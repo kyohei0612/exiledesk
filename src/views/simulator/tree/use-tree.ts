@@ -17,7 +17,7 @@ import { openForm } from "./tree-rebuild";
 import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
 import { currentTreeRecipe, currentTreeRecipeId, refreshBuilt, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
 import { tr } from "../../../i18n/lang"; import { flag } from "../../../web/release-flags";
-import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
+import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { eleDailyText, tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
 
 export type ModRow = ReturnType<typeof modListFor>[number];
 
@@ -453,7 +453,7 @@ const rowOfMod = (modId: string): ModRow | undefined => rows.value.find((r) => r
 
 // 当たりの札・始まりの MOD の文は use-tree-labels.ts (1 ファイル 500 行まで、11-16 整理 ③)
 const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => r.tiers.filter((x) => (x.modId ?? r.id) === modId); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
-const { aimLabel, aimShort, boxAimLabel, startModLabel } = makeAimLabels(rowOfMod, tiersOf);
+const { aimLabel, aimShort, boxAimLabel, startModLabel } = makeAimLabels(rowOfMod, tiersOf, (id, x) => (s.data.value ? eleDailyText(s.data.value, doc.value, id, x) : x));
 
 /** ツリーのベースのアイテム (値段の鍵を引く。骨は部位で顎骨・肋骨・鎖骨が変わる) */
 const treeItem = computed(() => (s.data.value ? freshItem(s.data.value, doc.value.base, doc.value.itemLevel, "rare") : null));

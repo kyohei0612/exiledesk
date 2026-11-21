@@ -8,7 +8,7 @@
  */
 import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, tierIndexOf, type AimTarget, type PatchData } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 
@@ -19,6 +19,15 @@ export const eleAnyOn = (): boolean => flag("eleAny");
 const singlesOff = shallowRef(false);
 export const setEleSinglesOff = (b: boolean): void => { singlesOff.value = b; };
 export const eleSinglesOff = (): boolean => singlesOff.value;
+/**
+ * (S-10h3 ②〜④) デイリーの「いずれか」のお題の木か: 挑戦の画面 (setEleSinglesOff を置いている間) か、順位から開いた木 (dailyPast) で完成形に「いずれか」がある時 (スイッチ dailyEleAll)。
+ * 箱の MOD の行・最終チェックの固まった外れの名前・「エミュで試す」が見る。シミュの木では false (見え方は変わらない)
+ */
+export const eleDailyOn = (doc?: Pick<TreeDoc, "dailyPast" | "memoAims"> | null): boolean =>
+  singlesOff.value || (flag("dailyEleAll" as Flag) && !!doc?.dailyPast && !!doc.memoAims?.some((a) => a.anyEle));
+/** デイリーの「いずれか」の木で、一般の火・冷気・雷耐性の MOD の文の元素の語を「いずれかの元素耐性」に (それ以外はそのまま) */
+export const eleDailyText = (data: PatchData, doc: Pick<TreeDoc, "dailyPast" | "memoAims"> | null | undefined, modId: string, text: string): string =>
+  eleDailyOn(doc) && isEleMod(data, modId) ? eleAnyText(text) : text;
 
 /** 一般の火・冷気・雷耐性の MOD か (エンジンの anyEleMod) */
 export const isEleMod = (data: PatchData, modId: string): boolean => anyEleMod(data, modId);
