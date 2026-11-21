@@ -239,6 +239,7 @@ const fracRows = computed(() => {
   const hit = g?.length ? rows.value.filter((r) => g.includes(r.m.modId)) : [];
   return hit.length >= 2 ? hit : [];
 });
+/** ✦ のまとめ行・小窓の行の名前: 札が行の名前を替える時 (「いずれかの元素耐性」、S-10h2 ④) は札の文、無ければ MOD の文 */ const fracText = (r: { m: StageMod; text: string }): string => (props.rowTags?.get(r.m.modId)?.replace ? props.rowTags.get(r.m.modId)!.text : r.text);
 const plainRows = computed(() => (fracRows.value.length ? rows.value.filter((r) => !fracRows.value.includes(r)) : rows.value));
 /**
  * まとめた行を枠ごとに開く (S-11c、スイッチ fracSplit。オーナー 11-13「フラクチャー３MOD、P1狙いMOD×３P1狙いMOD×３の３つならべないと」)。
@@ -248,7 +249,7 @@ const FRAC_SPLIT = flag("fracSplit");
 const fracSplit = computed(() => {
   const fr = fracRows.value;
   if (!FRAC_SPLIT || !fr.length) return null;
-  const names = fracNames(fr.map((r) => r.text)).join(" / ");
+  const names = fracNames(fr.map((r) => r.text), fr.map((r) => (props.rowTags?.get(r.m.modId)?.replace ? fracText(r) : null))).join(" / ");
   const sides = [...new Set(fr.map((r) => (r.side === "プレフィックス" ? "P" : "S")))];
   const tags = new Set(fr.map((r) => sideTier(r)));
   const one = sides.length === 1 ? (sides[0] === "P" ? "text-stage-prefix" : "text-stage-suffix") : "";
@@ -390,7 +391,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <p class="pb-0.5 text-[11px] text-white/45">{{ FRAC_ONE_ROW && fracSplit ? tr("この中のどれか 1 つが固定され、残りはフラクチャー無しの普通の MOD", "One of these gets fractured; the rest are normal (unfractured) mods") : tr("この中のどれか 1 つが固定される", "One of these gets fractured") }}</p>
             <p v-for="r in fracRows" :key="r.key" data-fracture-member :data-card-mod="r.m.modId" class="group/fm flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-mod-fractured hover:bg-white/[0.06]" :title="canFracture(r.m) ? tr('右クリックでフラクチャーの印を外す', 'Right-click to remove the fracture mark') : undefined" @click.stop="emit('jump', r.m.modId)" @contextmenu="onFracture($event, r.m)">
               <span class="min-w-7 shrink-0 whitespace-nowrap text-left font-bold tabular-nums" :class="r.side === 'プレフィックス' ? 'text-stage-prefix' : 'text-stage-suffix'">{{ sideTier(r) }}</span>
-              <span class="min-w-0 flex-1">{{ r.text }}</span>
+              <span class="min-w-0 flex-1">{{ fracText(r) }}</span>
               <button v-if="rowX(r.m)" type="button" data-row-remove :class="[ROW_X, 'group-hover/fm:opacity-100']" :title="tr('この MOD を外す', 'Remove this mod')" @click.stop="emit('remove', r.m.modId)">×</button>
             </p>
           </div>

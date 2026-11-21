@@ -13,7 +13,14 @@ function bare(t: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
-export function fracNames(texts: readonly string[]): string[] {
+/** fixed[i] が文なら、その行は頭と尻を落とさずその文 (数を抜くだけ) にする。札が行の名前を替える行 (「いずれかの元素耐性」、S-10h2 ④) */
+export function fracNames(texts: readonly string[], fixed?: readonly (string | null)[]): string[] {
+  if (fixed?.some((f) => f != null)) {
+    const rest = texts.filter((_, i) => fixed[i] == null);
+    const cut = fracNames(rest);
+    let k = 0;
+    return texts.map((_, i) => (fixed[i] != null ? bare(fixed[i]!) : cut[k++]!));
+  }
   const b = texts.map(bare);
   if (b.length < 2) return b;
   const en = b.every((s) => /^[\x20-\x7e]*$/.test(s));
