@@ -13,7 +13,7 @@ import { effectOf, isBone } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
 import { bodyOf, fracCountKey } from "./tree-box-shape";
-import { aimedList, eleBindOn, isMissMod, missAims, singlesAimed, type MissAims } from "./tree-miss";
+import { aimedList, eleBindOn, eleClaimOf, isMissMod, missAims, singlesAimed, type MissAims } from "./tree-miss";
 import { aimedIdOf, eleShown, eleAnyText } from "./tree-ele-any";
 import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tree-sample";
 import { isWhittleHand, lvClassOf, lvPart } from "./tree-whittle";
@@ -28,7 +28,7 @@ import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { RUNE_PREFIX } from "../../craft-stage/stage-runes";
@@ -57,7 +57,15 @@ const keptOfTree = (data: PatchData, doc: TreeDoc): Aim[] => {
 /** アイテムに付いている名前の印になりうる MOD (完成形の狙い (段は完成形以上)・置き石・残したい MOD・木の手のエッセンス / 合金)。回す時の印の絞りも同じ物 (tree-run) */
 // ✦ の印の狙い (2 つ持ち) は当たりの札と同じ段で見る (S-10g、heldGoal = 品に ✦ があれば普通側の段)
 // 完成形と同じ MOD の置き石が冒涜で付いている時は、その MOD を完成形の狙いに数えない (S-33h、stoneHeld)
-export const goalsOn =(data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => new Set(contentAims(data, doc).filter((a) => aimHeldOn(data, it, heldGoal(a, it), { sameText: true }) && !stoneHeld(data, doc, a, it)).map((a) => a.modId));
+export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => { const no = eleNosOn(data, contentAims(data, doc), it); return new Set(contentAims(data, doc).filter((a) => (no && a.anyEle ? no.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true })) && !stoneHeld(data, doc, a, it)).map((a) => a.modId)); };
+/**
+ * (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 品に付いている「いずれか」の番号 = 結び (eleClaimOf、前の品の番号の印を先に見る) で取った本。
+ * 数え (n 本付いていれば 1〜n 番) では ① が消えて ② が残った品も「① が付いている」になった。スイッチの外・「いずれか」の無い札は null (今までの数え)
+ */
+function eleNosOn(data: PatchData, aims: readonly Aim[], it: StageItem): Set<number> | null {
+  const any = aims.filter((a) => a.anyEle);
+  return any.length && eleBindOn() && flag("eleNoMark" as Flag) ? new Set([...eleClaimOf(it, missAims(data, any)).values()].map((t) => t.anyEle!)) : null;
+}
 /** 始まりの ☑ (始まりの MOD の完成形の狙いと ✦ の印) */
 export function startAimed(data: PatchData, doc: TreeDoc, it: StageItem): ReadonlySet<string> {
   const on = goalsOn(data, doc, it);
@@ -125,7 +133,9 @@ function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: Reado
   const keys = new Set<string>();
   for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(aimedIdOf(g)); }
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
-  for (const a of goals) if (a.anyEle && aimHeldOn(data, it, a, { sameText: true })) keys.add(a.modId);
+  // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
+  const claimed = eleNosOn(data, goals, it);
+  for (const a of goals) if (a.anyEle && (claimed ? claimed.has(a.anyEle) : aimHeldOn(data, it, a, { sameText: true }))) keys.add(a.modId);
   return { keys, miss, body: bodyOf(data, doc, it, eleJunk ? missAims(data, goals.filter((a) => !a.anyEle)) : miss) };
 }
 /**

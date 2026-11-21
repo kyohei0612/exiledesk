@@ -31,6 +31,7 @@ import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine
 import { sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
 import { flag } from "../../../web/release-flags";
+import { stampEleNos } from "./tree-miss";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
 /** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、S-71b) */
@@ -369,6 +370,7 @@ function sampleRaw(data: PatchData, doc: TreeDoc, boxId: string, seed: number): 
 export function sampleFrom(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, base: Sample, seed: number, boxId: string, aims: Aim[], baseSeed = seed): Sample {
   if (!p.hand || b.seen) return base;
   const h = p.hand, ha = handAims(doc, p.id, aims);
+  stampEleNos(data, doc, base.item); // 打つ前の品で「いずれか」の番号を MOD に付ける (① が消えても残りは ② のまま、S-10h2 ⑥・決め 4)
   const rs = seed ^ 0x5eed ^ [...pathKeyOf(doc, boxId)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 7); // 種は見本の番号と道の札 (S-74 A。箱の id だと組み直しで振り直されるだけで見本が変わった、bone3 の止まり 0 → 26)
   // 打った結果の並びは親の見本・手・種・打つ時のエンジンの設定で決まる (繰り返しの手は当たりの札も) ので覚えて、狙いが変わった時は分け直すだけ (S-71b ⑱、tree-rolls)。
   // 設定は木の tune でなく今の設定 (↩ で着く人の見本は sampleOf を通らずに打つ)

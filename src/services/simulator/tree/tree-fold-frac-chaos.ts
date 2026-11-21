@@ -13,7 +13,7 @@ import { bothOf, subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { treeOrder } from "./tree-order";
 import { flowDepth } from "./tree-flow-once";
 import type { StripFold } from "./tree-strip-fold";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 
@@ -149,9 +149,11 @@ function siblingKey(d: TreeDoc, b: TreeBox): string | null {
   for (let x: TreeBox | undefined = b, n = 0; x && n < 200; x = d.boxes[x.parent ?? ""], n++) if (x.out === "hit" && x.aim) names.push(`${x.aim.fractured ? "✦" : ""}${aimedIdOf(x.aim)}`);
   // (S-22d ②、スイッチ bothPartHide) 「2 つとも付いた」は名前の組が違うので、狙い 1 つだけの当たりと兄弟にしない (前は重ねの後ろに隠れた)
   const both = flag("bothPartHide") ? bothOf(b.junkKey).sort().join("+") : "";
+  // (S-10h2 ⑦・決め 4、スイッチ eleNoMark) 「いずれか」の ① が消えた箱と ② が消えた箱も残った本が違うので重ねない (前は ② が消えた箱が ① の後ろに隠れ、3 枝が 2 つに見えた)
+  const gone = flag("eleNoMark" as Flag) ? (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "" : "";
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱と外れの道の箱は重ねない
   const route = routeSet(d), on = route ? (route.has(b.id) ? "R" : "-") : "";
-  return JSON.stringify([hk, b.out, b.aim ? aimedIdOf(b.aim) : null, names.sort(), both, on]);
+  return JSON.stringify([hk, b.out, b.aim ? aimedIdOf(b.aim) : null, names.sort(), both, on, ...(gone ? [gone] : [])]);
 }
 
 /**

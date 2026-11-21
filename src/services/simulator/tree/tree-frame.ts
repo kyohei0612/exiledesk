@@ -23,7 +23,7 @@ import { docPartOf, itemKeyOf } from "./tree-sample-key";
 import { isRevealHand, veilPick } from "./tree-veil";
 import { carryFloors, floorKeyOf, handWhittleSide, isWhittleHand, lvClassOf, lvPart, rankVariants } from "./tree-whittle";
 import { bandCompare, frameGroupKey, frameHandOf, whittleCompare } from "./tree-whittle-scene";
-import type { MissAims } from "./tree-miss";
+import { carryEleNos, type MissAims } from "./tree-miss";
 import { withTreeTune } from "./tree-tune";
 import { setFlowShown } from "./tree-flow-once";
 import { reuseOf, stepSig } from "./tree-frame-reuse";
@@ -137,7 +137,7 @@ function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageIte
   // 削減の差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る・回す時と同じ)
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
   const rs = sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, f.item, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side);
-  if (rs === "tooMany") return rs;
+  if (rs === "tooMany") return rs; else for (const r of rs) carryEleNos(data, doc, f.item, r.item); // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
   let ocs = rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }));
   let noHit = false;
   if (b.hand!.repeat) { const hit = ocs.filter((x) => x.oc.out === "hit"); if (hit.length) { const t = hit.reduce((n, x) => n + x.r.p, 0); ocs = hit.map((x) => ({ ...x, r: { ...x.r, p: x.r.p / t } })); } else noHit = ocs.length > 0; }

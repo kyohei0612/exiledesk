@@ -19,7 +19,7 @@ import { BOX_H, BOX_W, boundsOf, type TreeDoc } from "../../../services/simulato
 import { drawnKids } from "../../../services/simulator/tree/tree-row-tops";
 import { pageZoom } from "../../../utils/zoom";
 import { VIEW_ONLY_MAX } from "../../../utils/use-phone";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { BAR_H, CALM_Z, FIT_MIN, LEFT_PAD, NEXT_H, OPEN_MIN, OPEN_QUIET, PAD_MIN, PHONE_MIN, VIEW_ONLY, WHEEL_RATE, WHEEL_STEP, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, edgeLimit, fitZoom, laneClear, levelsWith, openPlace, snapTo, zoomAt, type Area } from "./tree-cam-math";
 import { useTreeCamFollow } from "./use-tree-cam-follow";
 import { laneSize } from "./tree-lane-band";
@@ -210,8 +210,11 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const lv = fitLevel();
     if (lv == null) { await goHome(); return; }
     /** 今までの開く大きさで横が枠に入らない木か (スイッチ treeOpenStartLeft の時だけ見る) */
-    const wide = (l: number): boolean => late && openBounds().w * Math.max(l, OPEN_MIN) * pageZ.value > f.dimensions.value.width - laneW() - 2 * LEFT_PAD;
-    const place = (l: number): Promise<void> => (wide(l) ? startTop(CALM_Z, false, true) : startTop(Math.max(l, OPEN_MIN)));
+    const wideAt = (z: number): boolean => late && openBounds().w * z * pageZ.value > f.dimensions.value.width - laneW() - 2 * LEFT_PAD;
+    const wide = (l: number): boolean => wideAt(Math.max(l, OPEN_MIN));
+    // スイッチ openHalf (S-147b2、決め 5 = イ): PC はいつも 50% で始める (横に入る木は真ん中、入らない木はスタートを左上へ)。手を決めた後の 50% (S-147h) と同じ大きさ
+    const half = late && flag("openHalf" as Flag);
+    const place = (l: number): Promise<void> => (half ? startTop(CALM_Z, false, wideAt(CALM_Z)) : wide(l) ? startTop(CALM_Z, false, true) : startTop(Math.max(l, OPEN_MIN)));
     await place(lv);
     openAt = performance.now();
     if (!late) return;

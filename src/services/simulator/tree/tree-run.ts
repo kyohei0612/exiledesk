@@ -22,7 +22,7 @@ import { seenTo } from "./tree-foresee";
 import { fracRedoAdd, sureFracOn, sureFracRedo, sureFracture, useSureFrac, type FracRedo } from "./tree-sure-frac";
 import { defaultCapDiv } from "./run-price";
 import { essStopOf, goalMarks, goalStopAt, type GoalMark } from "./tree-goal-stop";
-import { lowTierOk, lowTierStopOf } from "./tree-low-tier";
+import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
 import { boxStreams, firstTryRun, mergeRetry, retryable, stopCounts, type RetryPart } from "./tree-run-retry";
 import { OUT_WORDS } from "./tree-out-words";
 
@@ -270,7 +270,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     if (!r.applied) {
       return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: r.reason ?? "", short: STOP.cantUse(r.reason ?? ""), item } });
     }
-    marks = goalMarks(data, doc, at, before, r.item, marks);
+    marks = goalMarks(data, doc, at, before, r.item, marks); carryEleNos(data, doc, before, r.item); // 「いずれか」の番号は打つ前の品から (S-10h2 ⑥・決め 4)
     const oc = sb.next ? null : boxOutcomeOf(data, doc, b, before, r.item, aims, aimed);
     // ☑ した狙いが低いティアで付いた人は、結果の箱へ行かずにここで止まる = 予期せぬ狙い MOD (S-33g、スイッチ lowTierBox。使った物は数える)
     const lt = oc ? lowTierStopOf(data, doc, b, oc, r.item, before, okLow) : null;

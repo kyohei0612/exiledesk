@@ -7,7 +7,7 @@
 import { ref } from "vue";
 import type { TreeDoc } from "./tree-model";
 import { toRecipeV1 } from "./tree-recipe-v1";
-import { DEV_BUILD, flag } from "../../../web/release-flags";
+import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
 import { unpackJson } from "../../craft-stage/share";
 
 declare const __TREE_BUILD__: string | undefined;
@@ -69,6 +69,11 @@ export function markDailyPast(tree: TreeDoc, done: TreeDoc, rebuilt: boolean): v
 export function dailyPastOf(d: TreeDoc): DailyPast | null {
   const p = d.dailyPast;
   return isPast(p) && (!p.key || p.key === picksKey(d)) ? p : null;
+}
+/** 提出の数の 1 行を打ち方を変えて出さなくなった間も、同じ高さの空きを残すか (木が上へ跳ねない、S-104d ③・決め 6 = ア、スイッチ dailyPastKeep)。残す時はその数 */
+export function dailyPastGap(d: TreeDoc): DailyPast | null {
+  const p = d.dailyPast;
+  return flag("dailyPastKeep" as Flag) && isPast(p) && !dailyPastOf(d) ? p : null;
 }
 
 /** 保存の形 tree の写しが今の組み方の版・同じ打ち方なら、組み上がった木 (例のアイテムは保存の形の物)。使えなければ null = 組み直す */
