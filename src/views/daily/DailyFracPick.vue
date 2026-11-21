@@ -16,7 +16,7 @@ import STAT_ORDER from "../../data/stat-order.json";
 import type { StartFrom } from "../../services/simulator/tree/tree-model";
 import type { DailyAim } from "./daily-api";
 import { NO_FRAC } from "./daily-aims";
-import { eleAllOn, eleCardTags, eleIdsFor } from "./daily-ele";
+import { eleAim, eleAllOn, eleCardTags } from "./daily-ele";
 import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import { flag } from "../../web/release-flags";
 import DailyEssNote from "./DailyEssNote.vue";
@@ -24,7 +24,7 @@ import type { TopicQuality } from "./daily-quality";
 import { withTopicQuality } from "./daily-quality-item";
 
 const props = defineProps<{ base: string; ilvl: number; aims: readonly DailyAim[]; /** 開発版の見本 (dev=frac) だけ: 2 段目から開く */ initialFrom?: StartFrom; /** (b) 白から確定フラクチャーだけの日 (D-03、fourOnlyOn)。1 段目を出さず、始め方を選び直させない */ fourOnly?: boolean; /** お題の id (注意書きの字を完成の物差しの日の門に合わせる、D-37e3) */ day?: string; /** 完成形の品質 (D-03d) */ quality?: TopicQuality | null }>();
-const emit = defineEmits<{ pick: [modId: string, from: StartFrom, fracTier?: number] }>();
+const emit = defineEmits<{ pick: [modId: string, from: StartFrom] }>();
 const t = useTree();
 /** 1 段目で選んだ始め方 (null = まだ選んでいない) */
 const from = ref<StartFrom | null>(props.fourOnly ? "four" : (props.initialFrom ?? null));
@@ -42,16 +42,10 @@ const aimText = (a: DailyAim): string => t.aimShort({ modId: a.modId, tier: a.ti
 /** 忍者産のお題の火・冷気・雷はカードでも「いずれかの元素耐性」の行 (D-06d ①、札は一覧のカードと同じ daily-ele の eleCardTags) */
 const cardTags = computed(() => { const d = s.data.value; return d && eleAllOn() ? eleCardTags(d, props.aims) : null; });
 /**
- * D-06d ①-a (スイッチ dailyEleAll): 「いずれか」で数える狙いの行は「いずれかの元素耐性」の字で出し、押すと下に火・冷気・雷の 3 つ (どの元素を ✦ にするか) を開く。
- * eleRow = その行の元素の MOD (「いずれか」でない行・スイッチが切れている間は空 = 押すとそのまま決まる)。eleOpen = 開いている行の番号
+ * D-06d ① (スイッチ dailyEleAll): 「いずれか」で数える狙いの行は「いずれかの元素耐性」の字で出す。押すとそのまま ✦ (元素は選ばせない、オーナー 11-21
+ * 「…それぞれ耐性を選ばせる必要ないよ」)。品に固める MOD はその行のお題の元の元素、木の完成形では「いずれか」の ✦ (daily-ele の eleGoals)
  */
-const eleRow = (a: DailyAim): string[] => { const d = s.data.value; return d && eleAllOn() ? eleIdsFor(d, a) : []; };
-const rowText = (a: DailyAim): string => (eleRow(a).length ? eleAnyText(aimText(a)) : aimText(a));
-const eleOpen = ref<number | null>(null);
-function pickRow(a: DailyAim, i: number): void {
-  if (!eleRow(a).length) { emit("pick", a.modId, chosen.value!.k); return; }
-  eleOpen.value = eleOpen.value === i ? null : i;
-}
+const rowText = (a: DailyAim): string => { const d = s.data.value; return d && eleAllOn() && eleAim(d, a) ? eleAnyText(aimText(a)) : aimText(a); };
 /** シミュの始め方の窓 (S-13) の (a) / (b) と同じ文 (1 か所 = tree-names の startFromWords、D-37j)。✦ は 1 つなので確定フラクチャーの素材は ×3 */
 const FROMS: Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> = startFromWords(1);
 /** 1 段目の文 (D-37l、11-09 夜にオーナーの言葉で言い直した)。細かい文 (FROMS の sub) は押す物の説明に */
@@ -128,14 +122,10 @@ watch(peek, (id) => {
         </p>
         <p v-else-if="fourOnly" class="mb-3 text-[13px] opacity-70" data-daily-frac-four-note>{{ tr(...SHORT.four.sub) }}</p>
         <ul class="daily-frac-list" :aria-label="tr('フラクチャー予定の MOD', 'Mod to fracture')">
-          <li v-for="(a, i) in ordered" :key="a.modId">
-            <button type="button" class="daily-frac-row" data-daily-frac-pick :data-mod="a.modId" @mouseenter="peek = a.modId" @mouseleave="peek = null" @focus="peek = a.modId" @blur="peek = null" @click="pickRow(a, i)" :aria-expanded="eleRow(a).length ? eleOpen === i : undefined">
+          <li v-for="a in ordered" :key="a.modId">
+            <button type="button" class="daily-frac-row" data-daily-frac-pick :data-mod="a.modId" @mouseenter="peek = a.modId" @mouseleave="peek = null" @focus="peek = a.modId" @blur="peek = null" @click="emit('pick', a.modId, chosen.k)">
               <span>{{ rowText(a) }}</span><small>{{ tierRankLabel(a.tier) }}</small>
             </button>
-            <!-- どの元素を ✦ にするか (D-06d ①-a): 選んだ元素の MOD が必ず付き、残りの「いずれか」はほかの元素で数える -->
-            <div v-if="eleOpen === i" class="daily-frac-ele" data-daily-frac-ele role="group" :aria-label="tr('フラクチャーする元素', 'Element to fracture')">
-              <button v-for="id in eleRow(a)" :key="id" type="button" class="g-btn sm" data-daily-frac-ele-pick :data-mod="id" @click="emit('pick', id, chosen!.k, a.tier)">{{ aimText({ ...a, modId: id }) }}</button>
-            </div>
           </li>
         </ul>
         <!-- フラクチャー無し (D-03・D-37j、11-12 のお題から): 並びと分けた金の枠のボタン (11-11 オーナー「ボタンがフラクチャー無しの目立つ感じで」)。白い品のまま始める、フラクチャーの費用は 0 -->

@@ -13,7 +13,7 @@ import type { DailyAim } from "./daily-api";
 import { genesisOver, genesisWhy, isGenesis, isGenesisLine } from "./daily-check";
 import { logPaste, pasteAfter } from "./paste-log";
 import { cleanQuality, type TopicQuality } from "./daily-quality";
-import { eleFracAims, eleGoals, eleTopicData } from "./daily-ele";
+import { eleGoals } from "./daily-ele";
 import { catalystQualityApplies, freshItem } from "../../services/craft-stage/engine";
 
 /**
@@ -123,10 +123,9 @@ export function setGoalQuality(d: TreeDoc, quality: TopicQuality | null | undefi
   if (quality.value > 20) d.goalQualityCap = quality.value; // 既定の上限 20% を超える品質 (ブリーチのエッセンス、E-70a) は上限も合わせる (シミュの貼る口と同じ)
 }
 /** お題の木を作る:✦ を 1 つ付け (フラクチャー無しなら付けない)、(a) フラクチャー済みから / (b) 白から確定フラクチャー (four)。始めの値段は数えない (D-03・D-37j)。木の中身は edit に渡す */
-export function fillTopicDoc(d: TreeDoc, aims: readonly DailyAim[], fractured: string, from: StartFrom = "fractured", quality?: TopicQuality | null, fracTier?: number): void {
+export function fillTopicDoc(d: TreeDoc, aims: readonly DailyAim[], fractured: string, from: StartFrom = "fractured", quality?: TopicQuality | null): void {
   setGoalQuality(d, quality);
-  // ✦ に「いずれか」の狙いの別の元素を選んだ時 (D-06d ①-a) は、その段の「いずれか」の狙い 1 つを ✦ の元素に置き換えて組む (fracTier = 選んだ行の段)
-  const list: Aim[] = eleFracAims(eleTopicData(), aims, fractured, fracTier).map((a) => ({ modId: a.modId, tier: a.tier, ...(a.modId === fractured ? { fractured: true as const } : {}) }));
+  const list: Aim[] = aims.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.modId === fractured ? { fractured: true as const } : {}) }));
   d.memoAims = eleGoals(list); // 忍者産のお題の火・冷気・雷は「いずれかの元素耐性」(D-06c、✦ の狙いは元素のまま。今のお題は setEleTopic が置く)
   delete d.ilvlFit; // アイテムレベルはお題のまま (適正へ下げない)
   d.fracAsked = true;
