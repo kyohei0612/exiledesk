@@ -10,7 +10,7 @@
  */
 import { BOX_W, type TreeDoc } from "./tree-model";
 import type { RowLayout } from "./tree-row-tops";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 type Row = [number, number];
 
@@ -64,6 +64,9 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
             // 見える縦の線 = 下に描く子がある親・縦に積んだ列の頭だけ (同じ枠への緑の線は linkChipHover で札に乗せた時だけ描くので数えない)。
             // その線の行き先がこの箱なら被りではない (理想手だけの絵で、まん中・右のレーンの手がそのまま下の箱へ行く所)
             if (a === p || !(kids.get(a)!.length > 0 || stackHead(a) || (!flag("linkChipHover") && linkDown.has(a))) || linkTo?.get(a)?.includes(k)) continue;
+            // (S-142p ⑦、スイッチ laneStemThru、開発版だけ・案) 子が全部この段の親の線は、この段の上の横の帯で曲がって箱を通らない (組む途中の 9 段目の空き、オーナーの絵 2)。
+            // この段より下の段へ通り抜ける線 (畳みで段を跨ぐ子) だけを被りに数える
+            if (flag("laneStemThru" as Flag) && kids.get(a)!.length > 0 && !stackHead(a) && !(!flag("linkChipHover") && linkDown.has(a)) &&!kids.get(a)!.some((c) => (L.rows.get(c) ?? r) > r)) continue;
             const cx = x.get(a)! + BOX_W / 2;
             if (cx > kx - gaps.leaf && cx < kx + BOX_W + gaps.leaf) { kx += BOX_W + gaps.deep; moved = true; }
           }
