@@ -80,11 +80,16 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
   // (S-142v、スイッチ laneStraight、開発版だけ・案) レーンは枝ごとの幅 (下の段まで) で兄弟の枝を右へ置き、どの理想手も 1 つ目の子が親の真下に続く
   if (flag("laneStraight" as Flag)) straightLane(x, kids, inLane, L.rows, ext, gaps.deep);
   else for (let r = 1; r < byRow.length; r++) placeRow(r, (id) => inLane.has(id), -Infinity);
-  const beside = flag("junkBesideLane" as Flag);
+  // (S-142p ⑨ 案、スイッチ junkOneCol、開発版だけ) 外れ・未設定の起点は木全体の理想手の一番右の縦の列のすぐ右 (どの段でも同じ列から)。
+  // 11-21 オーナー「縦レーン左から4列目ってはなしじゃないのそもそもこれ　未設定だからって理由で」「未設定は理想手の1レーン右側の縦にくるはず」
+  const oneCol = flag("junkOneCol" as Flag);
+  let laneRight = -Infinity;
+  if (oneCol) for (const id of inLane) if (x.has(id)) laneRight = Math.max(laneRight, x.get(id)! + ext(id)[1]);
+  const beside = !oneCol && flag("junkBesideLane" as Flag);
   if (beside) besideLane(x, byRow, up, inLane, ext, gaps.deep);
   // 残りは段ごとに、その段のレーンの一番右の箱の右から左詰め (11-21 オーナー「段ごとに詰めておｋ未設定に関しては。どうせ最終チェックおしたら並ばせるし」)
   for (let r = 1; r < byRow.length; r++) {
-    let right = -Infinity;
+    let right = oneCol ? laneRight : -Infinity;
     for (const id of byRow[r] ?? []) if (inLane.has(id) && x.has(id)) right = Math.max(right, x.get(id)! + ext(id)[1]);
     // (案 (ア)) 隣に置いた箱は動かさない。レーンを辿れない箱だけ今どおり右へ
     if (beside) for (const id of byRow[r] ?? []) if (x.has(id)) right = Math.max(right, x.get(id)! + ext(id)[1]);

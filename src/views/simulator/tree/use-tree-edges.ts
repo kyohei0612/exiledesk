@@ -12,6 +12,8 @@ import { LINE_Y, passBoxOn, passFlat, type RowLayout } from "../../../services/s
 import { annulLinks, annulStackOn, backTargets, FOLD_H, foldCard, foldOuts, homeMoveOn, linkTargets, stripFolds, stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
 import { stepOf } from "./tree-fail";
+/** 箱の上に乗る札 (結果の名前、TreeBox の -top-[10px]) が箱の上の辺からはみ出す高さ */
+const TAG_UP = 12;
 import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle"; import { flag, type Flag } from "../../../web/release-flags"; import { lvLook } from "./tree-whittle-marks";
 
 /**
@@ -152,9 +154,13 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const mid = !pass && !multi && (fold.value.folds.has(b.id) || (!!kids[0] && fold.value.folds.has(kids[0].id)));
     const midJy = mid ? (card ? py : p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2 : null;
     const jy = flat ? p.y : midJy ?? rowJy ?? top - (multi ? 2 : 1) * LINE_Y - CHIP_HALF;
-    const busY0 = midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));
+    // (S-142w 案、スイッチ busMidTag、開発版だけ) 横の線は手の札の下の縁と、次の段の箱の上の札 (「知性が付いた」など、箱の上の辺から TAG_UP はみ出す) の上の縁のちょうど間。
+    // 11-21 オーナー「この赤線したすぎない？ッての札の下枠ッとっ次の枠の上枠の間から赤線でるべきでは」(箱の上の辺で測ると札にくっついて見えた)
+    const midTag = flag("busMidTag" as Flag) && rowJy != null && midJy == null;
+    const busY0 = midTag ? (rowJy! + CHIP_HALF + top - TAG_UP) / 2 : midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));
     // ずらしても手の札の下の縁 + 12 より上へは上げない (段の間を倍にしても札に届かない)
-    const busY = busY0 - Math.max(0, Math.min(busShift.value.get(lead) ?? 0, busY0 - (jy + CHIP_HALF + 12)));
+    // (busMidTag) 重なりを避けるずらし (0・10・20 上へ) は、間の真ん中を中心に上下へ振る (上へだけだと一番上の線が手の札の下にくっついた)
+    const busY = busY0 + (midTag ? 10 : 0) - Math.max(0, Math.min(busShift.value.get(lead) ?? 0, busY0 + (midTag ? 10 : 0) - (jy + CHIP_HALF + 12)));
     const busYg = busY, busY0g = busY0;
     // 角丸の段付き (React Flow の smoothstep、見本の 3): 親の下から下りて、角を丸めて横へ、角を丸めて子の上の辺へ。
     // 外れ (赤) を先に描き、進む (灰) を上に重ねる (同じ横の棒を通る所は灰に見える)
@@ -167,7 +173,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
       const ey = k.q.y + STACK_IN;
       // (S-142p ⑧ 案 (イ)、スイッチ junkOneBus、開発版だけ) 外れ (赤) の線は親ごとにずらした棒でなく、子の段のすぐ上の 1 本の通り道 (子の上の辺 − LINE_Y / 2) を通る。
       // 親の札から真下へそこまで下り、横へ行って箱へ下りる (平行の赤線を何本も走らせない。同じ段の外れの線は重なって 1 本に見える)
-      const junkBus = flag("junkOneBus" as Flag) && k.c.out !== "hit" && k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && !side;
+      const junkBus = !midTag && flag("junkOneBus" as Flag) && k.c.out !== "hit" && k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && !side;
       const busY = junkBus ? Math.max(busY0g, k.q.y - LINE_Y / 2) : busYg;
       // hops = 横の棒が通り過ぎる別の札の縦の線の x (そこに半円の橋を掛ける、下の hopped)
       const mk = (hops: readonly number[]): string => !s ? `M ${px} ${busY - 10} L ${cx} ${cy}`
