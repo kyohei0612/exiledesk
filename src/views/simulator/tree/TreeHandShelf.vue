@@ -32,7 +32,7 @@ import { useSimShelf } from "../use-sim-shelf";
 import { infiniteAim } from "../../../services/simulator/tree/tree-outcome"; import { flag } from "../../../web/release-flags"; import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
 import { gradeKindOf, gradeOnly } from "../../../services/simulator/tree/tree-grade-keep";
 import { afterQualityOf, autoCatOf, dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, preFillOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
-import { modText, tr } from "../../../i18n/lang";
+import { modText, tr } from "../../../i18n/lang"; import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
 import { stageHelp } from "../../../state/for-share/craft-stage-help";
 import { useViewOnlyWidth } from "../../../utils/use-phone";
 import { simOp } from "../../../web/track";
@@ -79,7 +79,7 @@ function removeTags(it: StageItem, tags: Map<string, RowTag>): Map<string, RowTa
     // 残したい外れも札のまま。☑ の無い候補は選んで付けた MOD (エッセンス・冒涜・合金) も狙いも外れ MOD (11-07 オーナー「残したいMODで選択したらその他をハズレMOD扱いだろ」。
     // 前は選んで付けた MOD だけ名前のまま残した)。候補の外 (お告げで触らない側) は替えない。完成形に無いエッセンスの MOD もこの手で ☑ しないので外れ MOD (S-33c、11-07 夜)
     if (keep.has(m.modId)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; /* 「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④) */ if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); }
-    else putMiss(s.data.value!, out, t.doc.value, m, tr(`消えてよい MOD: ${modText(m)}`, `May be removed: ${modText(m)}`), { evenChosen: true });
+    else { const mt = eleDailyText(s.data.value!, t.doc.value, m.modId, modText(m)); putMiss(s.data.value!, out, t.doc.value, m, tr(`消えてよい MOD: ${mt}`, `May be removed: ${mt}`), { evenChosen: true }); } // デイリーの「いずれか」の木は元素の語を替える (D-06e ⑤)
   }
   return out;
 }

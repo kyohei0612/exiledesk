@@ -47,7 +47,7 @@ const lines = computed<Line[]>(() => {
     const row = t.rows.value.find((r) => is(r.id) || r.tiers.some((x) => is(x.modId)));
     const all = (row?.tiers ?? []).filter((x) => !x.modId || is(x.modId));
     const now = all.find((x) => x.tier === goal.tier);
-    const mk = (plain: boolean): Line => { const base = plain ? goal.plainTier ?? goal.tier : goal.tier; return { goal, plain, base, head: now?.text ?? row?.text ?? t.aimLabel(goal), locked: false, tiers: all.filter((x) => upOn.value || x.tier >= base).sort((a, z) => a.tier - z.tier) }; };
+    const mk = (plain: boolean): Line => { const base = plain ? goal.plainTier ?? goal.tier : goal.tier; return { goal, plain, base, head: goal.anyEle ? t.aimLabel(goal) : now?.text ?? row?.text ?? t.aimLabel(goal) /* 「いずれか」は借りた元素の行の文でなく狙いの名前 (S-10h ①) */, locked: false, tiers: all.filter((x) => upOn.value || x.tier >= base).sort((a, z) => a.tier - z.tier) }; };
     return dualOn.value && goal.fractured ? [mk(false), mk(true)] : [mk(false)];
   });
 });

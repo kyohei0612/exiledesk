@@ -9,6 +9,7 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { jaTypeName } from "../../../i18n/item-names-ja";
 import { tr } from "../../../i18n/lang";
+import { eleAnyText } from "../../../services/simulator/tree/tree-ele-any";
 
 /** ベースごとの MOD の行 (狙いの文を引く。データが替わったら作り直す) */
 const rowsByBase = new Map<string, ReturnType<typeof modListFor>>();
@@ -47,7 +48,9 @@ export function recipeSummary(tree: TreeDoc): RecipeSummary {
     const r = rowsFor(tree.base, tree.itemLevel).find((x) => x.id === a.modId || x.tiers.some((t) => t.modId === a.modId));
     // その段の数値の入った文 (use-tree の startModLabel と同じ引き方。行の template は「回避力 #」の形で数値が無い)
     const t = r?.tiers.filter((x) => (x.modId ?? r.id) === a.modId)[a.tier - 1];
-    first = `${a.fractured ? "✦ " : ""}${tierRankLabel(a.tier)} ${t?.text ?? r?.text ?? tr("(このベースに無い MOD)", "(mod not on this base)")}`;
+    const text = t?.text ?? r?.text;
+    // 「いずれか」の狙いは借りた元素の文でなく「いずれかの元素耐性」(S-10h ③)
+    first = `${a.fractured ? "✦ " : ""}${tierRankLabel(a.tier)} ${text ? (a.anyEle ? eleAnyText(text) : text) : tr("(このベースに無い MOD)", "(mod not on this base)")}`;
   }
   return { art: empty ? null : baseArt(tree.base), base: tr(jaTypeName(tree.base), tree.base), aims: aims.length, marks: aims.filter((x) => x.fractured).length, first, empty };
 }

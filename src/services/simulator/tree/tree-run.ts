@@ -13,6 +13,7 @@ import { fluxBlock } from "./tree-flux";
 import { MATCH, outBoxOf, RESTART, splitTo, type SplitBox } from "./tree-shape";
 import { withTreeTune } from "./tree-tune";
 import { modText, tr } from "../../../i18n/lang";
+import { eleAnyText } from "./tree-ele-any";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { type Aim, type OutKind, type TreeDoc } from "./tree-model";
 import { contentDiff, goalsOn, judgeMemo, nextAimed, startAimed, type Judge } from "./tree-judge";
@@ -355,7 +356,7 @@ export function stuckDetail(doc: TreeDoc, w: { item: StageItem; backs: readonly 
 function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits: Aim[] }): string {
   if (oc.out !== "hit") { const n = OUT_WORDS[oc.out]; return n ? tr(n[0], n[1]) : oc.out; }
   const mods = [...item.prefixes, ...item.suffixes];
-  const names = oc.hits.map((a) => { const t = targetsOf(data, [a]), m = mods.find((x) => isAimMod(x, t, aimOpts(data))); return m ? modText(m) : a.modId; });
+  const names = oc.hits.map((a) => { const t = targetsOf(data, [a]), m = mods.find((x) => isAimMod(x, t, aimOpts(data))); return m ? (a.anyEle ? eleAnyText(modText(m)) : modText(m)) : a.modId; }); // 「いずれか」の当たりは元素を出さない (S-10h2 ④)
   return tr(`当たり ${names.join("・")}`, `Hit ${names.join(", ")}`);
 }
 
