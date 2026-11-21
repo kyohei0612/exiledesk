@@ -16,8 +16,9 @@ import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailyNick from "./DailyNick.vue";
 import DailyRank from "./DailyRank.vue";
-import { flag, type Flag } from "../../web/release-flags";
+import { flag } from "../../web/release-flags";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
+import { eleTopicOf } from "./daily-ele";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
 /** 挑戦できない幅 (D-70 = 1280 未満。スイッチ dailyFit で D-70b = シミュの木と同じ 768 未満) */
@@ -43,8 +44,8 @@ const start = (): void => { if (devT) { location.assign(devTreeUrl(props.topic.i
 /** 終わった挑戦 (提出・諦めた・時間切れ)。ボタンは「挑戦済み」で押せない (D-35c、11-09 夜オーナー「提出後は戻ってきた際は挑戦済みにしてグレーアウト」) */
 const over = computed(() => !!t.value && (!!t.value.ended || left.value <= 0));
 /** 完成形のカードに出す狙い: 締めた日はお題の狙い (D-37e)、今日のお題は挑戦済みの人だけ挑戦の控えの狙い (D-37e2)。挑戦前・挑戦中は伏せたまま (D-32b) */
-/** 忍者産のお題は火・冷気・雷を「いずれかの元素耐性」で見せる (D-06c) */
-const eleCard = computed(() => flag("dailyEleAny" as Flag) && !props.topic.fromBox);
+/** 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で見せる (D-06c。決めは挑戦の画面と同じ 1 か所) */
+const eleCard = computed(() => eleTopicOf(props.topic.fromBox, cardAims.value));
 const cardAims = computed(() => props.topic.aims ?? (TRIED_CARD && over.value && t.value?.aims?.length ? t.value.aims : null));
 /** 完成形のカードの品質 (D-03d): 狙いと同じ出し分け */
 const cardQuality = computed(() => (props.topic.aims ? props.topic.quality : t.value?.quality) ?? null);

@@ -47,14 +47,14 @@ import { getTry, leftMs, SOLVE_RATE, startTry, TIME_LIMIT_MS, updateTry, type Da
 const props = defineProps<{ topic: DailyTopic }>();
 // 完成の物差しの日の門 (D-35b ④⑤): 今開いているお題の日を物差しに知らせる (新しい物差しは NEW_JUDGE_FROM の日のお題から。開発版はどの日でも)
 watch(() => props.topic.id, (id) => setJudgeDay(id), { immediate: true });
-// 忍者産のお題は火・冷気・雷を「いずれかの元素耐性」で狙う・数える (D-06c、daily-ele。木の組み・完成の判定が見る)
-watch([() => props.topic.fromBox, () => s.data.value], ([b, d]) => setEleTopic(b, d), { immediate: true });
 const t = useTree();
 /** 開発版だけ: 状態ごとに開く見本 (daily-dev-states.ts)。この間はサーバーにも端末の控えにも書かない */
 const dev = devState();
 const devNoAims = ref(false);
 /** サーバーの返りが来るまでは null (端末の写しを先に出すと古い時刻が見える) */
 const tryOf = ref<DailyTry | null>(null);
+// 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で狙う・数える (D-06c、daily-ele。木の組み・完成の判定が見る)。印は狙い (挑戦の控え、締めた日はお題) から
+watch([() => props.topic.fromBox, () => s.data.value, () => tryOf.value?.aims ?? props.topic.aims], ([b, d, a]) => setEleTopic(b, d, a), { immediate: true });
 const treeOn = ref(false);
 const art = computed(() => baseArt(props.topic.base));
 
@@ -150,7 +150,7 @@ watch(treeOn, (on) => {
   startObs = new MutationObserver(find);
   startObs.observe(root, { childList: true, subtree: true });
 }, { immediate: true, flush: "post" });
-onBeforeUnmount(() => startObs?.disconnect());
+onBeforeUnmount(() => { startObs?.disconnect(); setEleTopic(null); }); // 挑戦の画面を出たらシミュの木へ「いずれか」の印 (手の窓の単体の行を出さない、D-06d ②) を残さない
 function restart(): void {
   restarting.value = false;
   if (!tryOf.value || over.value) return;

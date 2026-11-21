@@ -10,6 +10,7 @@ import { parseItemText } from "../src/services/simulator/paste/item-text";
 import { htcBaseInfo } from "../src/services/htc/patch";
 import { jaTypeName } from "../src/i18n/item-names-ja";
 import { classOfBase, devSamples, essenceSwap, floorAims,nextFullSample, planWeek, slotOfClass, topicOfPlan, TOPIC_ILVL, type DailySample, type GenAim } from "../src/views/daily/daily-gen";
+import { eleAnyAims } from "../src/views/daily/daily-ele";
 import { boxCheck, boxModsOk, fullMods } from "../src/views/daily/daily-check";
 import { awardsOf, type Award, type DayResult } from "../src/views/daily/daily-titles";
 import { perBoxOn, runCost, topicPrice } from "../src/views/daily/daily-cost";
@@ -247,7 +248,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       if (checked) builtMarks.set(p.day, checked);
       return { day: p.day, slot: p.slot, itemClass: classOfBase(base), base, baseJa: jaTypeName(base), sampleId: g?.sampleId ?? p.sampleId, ilvl: g?.ilvl ?? TOPIC_ILVL, aims, ...(checked ? { checked } : {}) };
     });
-    body.week = { week: inp.week, samples: samples.map((s) => ({ ...s, itemClass: classOfBase(s.base) })), plan: rows.filter(Boolean) };
+    body.week = { week: inp.week, samples: samples.map((s) => ({ ...s, itemClass: classOfBase(s.base) })), plan: rows.filter(Boolean).map((p) => (p!.aims ? { ...p!, aims: eleAnyAims(data, p!.aims) } : p)) }; // 火・冷気・雷は「いずれか」で持つ (D-06e。書く所だけで置き換え、比べ・差し替えの中は元の狙いのまま)
     log.push(`予定: ${rows.map((r, i) => `${"月火水木金土日"[i]} ${r ? r.base : "—"}`).join("・")}`);
     plan = rows.flatMap((r) => (r ? [{ day: r.day, base: r.base, aims: r.aims, ilvl: r.ilvl, slot: r.slot, sampleId: r.sampleId }] : []));
   }
@@ -303,7 +304,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   const isFull = (p: PlanDay): boolean => !!p.aims && fullMods(data, p.base, p.aims);
   const marked = (d: string): string | null => builtMarks.get(d) ?? inp.plan.find((p) => p.day === d)?.checked ?? null;
   const fixes = ahead.filter(([a, b]) => a !== b || (marking && isFull(b) && marked(b.day) !== RULES_VER)).map(([, b]) => b);
-  if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims, ...(marking && isFull(p) ? { checked: RULES_VER } : {}) }));
+  if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) }));
   const short = ahead.filter(([, b]) => !isFull(b)).map(([, b]) => b.day);
   // 取り直しも印の列がある D1 (= D-80f を出した後) だけ。列を本番に当てるまでは前の動きのまま (忍者を取りに行かない)
   if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しの合図、D-80f)`); }
@@ -321,11 +322,11 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       const it = JSON.parse(pick.b.item) as { base: string; ilvl: number; quality?: unknown };
       const cls = classOfBase(it.base);
       const q = cleanQuality(it.quality);
-      body.topic = { day: inp.target, boxId: pick.b.id, slot: (cls && slotOfClass(cls)) ?? weekdayOf(no), itemClass: cls, base: it.base, baseJa: jaTypeName(it.base), ilvl: it.ilvl, aims: pick.aims, ...snap(q), engineVer, rulesVer: RULES_VER };
+      body.topic = { day: inp.target, boxId: pick.b.id, slot: (cls && slotOfClass(cls)) ?? weekdayOf(no), itemClass: cls, base: it.base, baseJa: jaTypeName(it.base), ilvl: it.ilvl, aims: eleAnyAims(data, pick.aims), ...snap(q), engineVer, rulesVer: RULES_VER };
       log.push(`お題 ${inp.target}: 投稿 ${pick.b.id} (${it.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else if (day?.aims) {
       const q = day.sampleId ? samplesOf(data, inp.items).quality.get(day.sampleId) : null;
-      body.topic = { day: inp.target, sampleId: day.sampleId, slot: day.slot, itemClass: classOfBase(day.base), base: day.base, baseJa: jaTypeName(day.base), ilvl: day.ilvl, aims: day.aims, ...snap(q), engineVer, rulesVer: RULES_VER };
+      body.topic = { day: inp.target, sampleId: day.sampleId, slot: day.slot, itemClass: classOfBase(day.base), base: day.base, baseJa: jaTypeName(day.base), ilvl: day.ilvl, aims: day.aims && eleAnyAims(data, day.aims), ...snap(q), engineVer, rulesVer: RULES_VER };
       log.push(`お題 ${inp.target}: 予定 (${day.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else log.push(`お題 ${inp.target}: 出せる物が無い`);
     // お題の知らせ (D-85b) に付ける品の絵の元を、お題の写しに一緒に残す (Worker はエンジンを持たないので MOD の側をここで引く)

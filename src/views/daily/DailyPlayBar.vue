@@ -15,6 +15,7 @@ import { pickedBoxItem } from "../simulator/tree/tree-picked";
 import { flag } from "../../web/release-flags";
 const MOD_WIN = flag("simModList");
 import { goDaily } from "./daily-open";
+import { eleListFolds } from "./daily-ele";
 import type { DailyAim } from "./daily-api";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailySaveRecipe from "./DailySaveRecipe.vue";
@@ -28,6 +29,8 @@ const listOpen = ref(false);
 const asking = ref(!!props.devGiveUp);
 /** 何も付いていない品 (MOD 一覧の中身、D-37d) */
 const blank = computed(() => { const d = s.data.value; try { return d ? freshItem(d, props.base, props.ilvl, "rare") : null; } catch { return null; } });
+/** 「いずれか」のお題では火・冷気・雷を「いずれかの元素耐性」の 1 行に畳み、開かせない (D-06e ⑤、表の口 U-12i2)。開いた時に読み直す (今のお題は setEleTopic が置く) */
+const eleFolds = computed(() => { const d = s.data.value, b = blank.value; return listOpen.value && d && b ? eleListFolds(d, b) : []; });
 </script>
 
 <template>
@@ -44,9 +47,9 @@ const blank = computed(() => { const d = s.data.value; try { return d ? freshIte
     </div>
 
     <!-- スイッチ simModList: シミュの帯と同じ窓 (棚 + 表)。品は今までどおり何も付いていない品 (D-37d)、棚は木の棚と同じ物 -->
-    <ModListWin v-if="MOD_WIN" :open="listOpen" :blank="blank" :box-item="listOpen && tree ? pickedBoxItem : null" :hidden="treeHidden" @close="listOpen = false" />
+    <ModListWin v-if="MOD_WIN" :open="listOpen" :blank="blank" :box-item="listOpen && tree ? pickedBoxItem : null" :hidden="treeHidden" :folds="eleFolds" fold-shut @close="listOpen = false" />
     <ModalShell v-else :open="listOpen" :title="tr('このベースに付く MOD (何も付いていない状態)', 'Mods for this base (nothing attached)')" width="w-[1100px] max-w-[96vw]" @close="listOpen = false">
-      <div data-daily-modlist-body class="p-2"><ModTable v-if="blank" overlay :data="s.data.value" :item="blank" /></div>
+      <div data-daily-modlist-body class="p-2"><ModTable v-if="blank" overlay :data="s.data.value" :item="blank" :folds="eleFolds" fold-shut /></div>
     </ModalShell>
     <DailyGiveUpAsk :id="id" :open="asking" :dev="dev" @close="asking = false" @done="asking = false; goDaily({ view: 'list' })" />
   </div>

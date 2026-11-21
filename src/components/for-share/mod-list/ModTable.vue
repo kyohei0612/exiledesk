@@ -78,6 +78,8 @@ const props = withDefaults(defineProps<{
   folds?: readonly ModFold[];
   /** 選んでいる畳む行に印を付ける (rowOn と同じ見た目) */
   foldOn?: (f: ModFold) => boolean;
+  /** 畳む行を開かせない (U-12i2、デイリーの MOD 一覧の窓)。▸ を出さず押せない、% と棒は仲間の行の今の % (share) の合計 */
+  foldShut?: boolean;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"], closeAfter: '[data-mod-pick]:not(.on), [data-rec="aim-decide"], [data-mod-add-menu] [role="menuitem"]:not([aria-disabled="true"])' });
 
 const rows = computed(() => (props.data && props.item ? modListFor(props.data, props.item) : []));
@@ -108,19 +110,20 @@ function viewOf(items: readonly ListRow[]): ViewEntry[] {
     if (done.has(f.key)) continue;
     done.add(f.key);
     out.push({ r, f, sub: false });
-    if (foldOpen.value.has(f.key)) for (const id of f.members) { const m = items.find((x) => x.id === id); if (m) out.push({ r: m, f: null, sub: true }); }
+    if (!props.foldShut && foldOpen.value.has(f.key)) for (const id of f.members) { const m = items.find((x) => x.id === id); if (m) out.push({ r: m, f: null, sub: true }); }
   }
   return out;
 }
 /** 畳んだ後の系統の数 */
 const foldedLen = (items: readonly ListRow[]): number => viewOf(items).filter((e) => !e.sub).length;
 /** 棒の 100% (畳む行の % も入れる) */
-const barTop = (items: readonly ListRow[]): number => Math.max(colTop(items), ...viewOf(items).map((e) => e.f?.share ?? 0));
+const foldShare = (f: ModFold, items: readonly ListRow[]): number => (props.foldShut ? items.filter((r) => f.members.includes(r.id)).reduce((n, r) => n + shareOf(r), 0) : f.share);
+const barTop = (items: readonly ListRow[]): number => Math.max(colTop(items), ...viewOf(items).map((e) => (e.f ? foldShare(e.f, items) : 0)));
 function toggleFold(key: string, ev: Event): void {
   keepPlace(ev.currentTarget as Element, () => { const n = new Set(foldOpen.value); if (n.has(key)) n.delete(key); else n.add(key); foldOpen.value = n; });
 }
 /** 仲間の行へ飛ぶ時は畳む行を開く */
-function openFoldOf(id: string): void { const f = foldOf(id); if (f && !foldOpen.value.has(f.key)) foldOpen.value = new Set([...foldOpen.value, f.key]); }
+function openFoldOf(id: string): void { if (props.foldShut) return; const f = foldOf(id); if (f && !foldOpen.value.has(f.key)) foldOpen.value = new Set([...foldOpen.value, f.key]); }
 
 /** 節の並び (既定)。普通 → ルーン → 冒涜 → 創生の樹など → 異界 → エッセンス (2026-10-11 オーナー)。エッセンスはマジック用とレア用を 1 つの節に */
 const GROUPS: ModGroup[] = ["normal", "rune", "desecrated", "special", "otherworldly", "essence"];
@@ -371,17 +374,17 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           <!-- 畳む行 (U-12i): ▸ で仲間の行を下に開く。ティアの列は差し込み (段のプルダウン)、Lv は「‐」。棒は行の後ろに敷く -->
           <div v-if="f" class="mb-1" :data-fold-key="f.key">
             <div class="relative flex items-center gap-0 overflow-hidden rounded-md" :class="props.foldOn?.(f) ? 'bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''">
-              <span class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(f.share / barTop(col.items)) * 100}%` }" />
+              <span class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(foldShare(f, col.items) / barTop(col.items)) * 100}%` }" />
               <slot name="fold-lead" :fold="f" />
-              <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldOpen.has(f.key)" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition hover:bg-white/[0.05]" @click="toggleFold(f.key, $event)">
+              <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldShut ? undefined : foldOpen.has(f.key)" :disabled="foldShut" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition" :class="foldShut ? 'cursor-default' : 'hover:bg-white/[0.05]'" @click="toggleFold(f.key, $event)">
                 <span class="flex min-w-0 items-center gap-x-1 gap-y-0.5 leading-tight" :class="wrapCls">
-                  <span class="w-3 shrink-0 text-[10px] text-[var(--exile-color-text-tertiary)]" aria-hidden="true">{{ foldOpen.has(f.key) ? "▾" : "▸" }}</span>
+                  <span v-if="!foldShut" class="w-3 shrink-0 text-[10px] text-[var(--exile-color-text-tertiary)]" aria-hidden="true">{{ foldOpen.has(f.key) ? "▾" : "▸" }}</span>
                   <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" :title="ONE ? f.text : undefined">{{ f.text }}</span>
                   <span v-for="g in f.tags ?? []" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                 </span>
               </button>
               <span class="relative flex shrink-0 items-center gap-1 pr-2 tabular-nums">
-                <span class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']">{{ pct(f.share) }}</span>
+                <span class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']">{{ pct(foldShare(f, col.items)) }}</span>
                 <!-- U-12j: Lv の「‐」は出さず、差し込み (段の選び・付ける) を行の右端へ詰める (オーナー 11-15「いずれかはレベルのとこ無視で右詰め」) -->
                 <span class="flex min-w-6 whitespace-nowrap text-[12px]" :class="ONE ? 'justify-end' : 'justify-center'"><slot name="fold-tier" :fold="f" /></span>
                 <span v-if="!ONE" class="w-7 text-[12px] text-[var(--exile-color-text-tertiary)]" :class="COL">‐</span>

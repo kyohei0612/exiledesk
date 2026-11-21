@@ -16,6 +16,8 @@ import STAT_ORDER from "../../data/stat-order.json";
 import type { StartFrom } from "../../services/simulator/tree/tree-model";
 import type { DailyAim } from "./daily-api";
 import { NO_FRAC } from "./daily-aims";
+import { eleAim, eleAllOn, eleCardTags } from "./daily-ele";
+import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import { flag } from "../../web/release-flags";
 import DailyEssNote from "./DailyEssNote.vue";
 import type { TopicQuality } from "./daily-quality";
@@ -37,6 +39,13 @@ const card = computed(() => {
   return it && data ? withTopicQuality(data, it, props.quality) : it;
 });
 const aimText = (a: DailyAim): string => t.aimShort({ modId: a.modId, tier: a.tier });
+/** 忍者産のお題の火・冷気・雷はカードでも「いずれかの元素耐性」の行 (D-06d ①、札は一覧のカードと同じ daily-ele の eleCardTags) */
+const cardTags = computed(() => { const d = s.data.value; return d && eleAllOn() ? eleCardTags(d, props.aims) : null; });
+/**
+ * D-06d ① (スイッチ dailyEleAll): 「いずれか」で数える狙いの行は「いずれかの元素耐性」の字で出す。押すとそのまま ✦ (元素は選ばせない、オーナー 11-21
+ * 「…それぞれ耐性を選ばせる必要ないよ」)。品に固める MOD はその行のお題の元の元素、木の完成形では「いずれか」の ✦ (daily-ele の eleGoals)
+ */
+const rowText = (a: DailyAim): string => { const d = s.data.value; return d && eleAllOn() && eleAim(d, a) ? eleAnyText(aimText(a)) : aimText(a); };
 /** シミュの始め方の窓 (S-13) の (a) / (b) と同じ文 (1 か所 = tree-names の startFromWords、D-37j)。✦ は 1 つなので確定フラクチャーの素材は ×3 */
 const FROMS: Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> = startFromWords(1);
 /** 1 段目の文 (D-37l、11-09 夜にオーナーの言葉で言い直した)。細かい文 (FROMS の sub) は押す物の説明に */
@@ -87,7 +96,7 @@ watch(peek, (id) => {
     <div class="daily-frac-body">
       <!-- 完成形のカード (両方の段で同じ、D-37l) -->
       <div class="daily-frac-card" data-daily-frac-card>
-        <StageItemCard v-if="card" :item="card" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="400" compact tier-at-least />
+        <StageItemCard v-if="card" :item="card" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="400" compact tier-at-least :row-tags="cardTags" />
         <p v-else class="text-[14px] opacity-70">{{ tr("読み込み中", "Loading") }}</p>
         <DailyEssNote v-if="card" :day="day" :quality="quality" style="max-width: 400px" />
       </div>
@@ -115,7 +124,7 @@ watch(peek, (id) => {
         <ul class="daily-frac-list" :aria-label="tr('フラクチャー予定の MOD', 'Mod to fracture')">
           <li v-for="a in ordered" :key="a.modId">
             <button type="button" class="daily-frac-row" data-daily-frac-pick :data-mod="a.modId" @mouseenter="peek = a.modId" @mouseleave="peek = null" @focus="peek = a.modId" @blur="peek = null" @click="emit('pick', a.modId, chosen.k)">
-              <span>{{ aimText(a) }}</span><small>{{ tierRankLabel(a.tier) }}</small>
+              <span>{{ rowText(a) }}</span><small>{{ tierRankLabel(a.tier) }}</small>
             </button>
           </li>
         </ul>
