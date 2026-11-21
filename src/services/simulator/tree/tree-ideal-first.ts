@@ -4,7 +4,7 @@
  * 覚えておく物は無く、手の付き方だけで決まる (開き直しても同じ)
  */
 import type { TreeDoc } from "./tree-model";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 export interface IdealPath {
   /** 組んでいる道の箱 (スタートから一番下の手の箱まで。道の先の結果の箱は含まない。buildHitsFirst の間は当たりの道の箱を全部) */ path: ReadonlySet<string>;
@@ -24,6 +24,23 @@ export function idealPath(d: TreeDoc): IdealPath | null {
   if (m?.key === key) return m.v;
   const v = hitsWalk(d);
   memo.set(d, { key, v });
+  return v;
+}
+/** 描く所のレーンの道は「外れが消えた」も入れるか (S-142p ⑥、スイッチ laneGone、開発版だけ) */
+export const laneGoneOn = (): boolean => flag("laneGone" as Flag);
+const laneMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath | null }>();
+/**
+ * (S-142p ⑥) 描く所 (レーン・1 列・隠す間) の道。laneGone の間は消去などの「外れが消えた」もたどる (理想手で狙った消去の後もレーンが続く)。
+ * 自動の ↩・幹のまとめ (tree-judge-link) と「次へ」の順は idealPath のまま (前の実験 junkGoneHit は自動の ↩ まで変えて完成率が落ちた = S-50g)
+ */
+export function lanePath(d: TreeDoc): IdealPath | null {
+  const ip = idealPath(d);
+  if (!ip || !laneGoneOn()) return ip;
+  const key = Object.values(d.boxes).map((b) => `${b.id}:${b.out}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}`).join("|");
+  const m = laneMemo.get(d);
+  if (m?.key === key) return m.v;
+  const v = hitsWalk(d, true);
+  laneMemo.set(d, { key, v });
   return v;
 }
 /** 箱の「次へ」の順 (buildHitsFirst の ① の間の当たりの道の未設定だけ。ほかは null = 今どおり上の段から) */
@@ -50,7 +67,8 @@ const RANK = ["hit", "any", "pass", "branch", "lost", "junkGone", "junk", "block
  * (S-142j ⑤) 当たりの道 = スタートから完成への道の結果だけをたどった箱を全部。灰色は無し (どの箱も押せる)。
  * 当たりの道に未設定が残る間 (①) の「次へ」の順は、当たりの道を左の枝から深く → その後に残りを上の段から。道は左端の幹のために返す
  */
-function hitsWalk(d: TreeDoc): IdealPath {
+function hitsWalk(d: TreeDoc, gone = false): IdealPath {
+  const onSide = (out: string | undefined): boolean => onHitSide(out) || (gone && out === "junkGone");
   const path = new Set<string>(), order: string[] = [];
   const open = (id: string): boolean => { const b = d.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
   const kids = (id: string): string[] => (d.boxes[id]?.outs ?? []).filter((o) => !!d.boxes[o]).map((o, i) => ({ o, i })).sort((a, z) => RANK.indexOf(d.boxes[a.o]!.out) - RANK.indexOf(d.boxes[z.o]!.out) || a.i - z.i).map((x) => x.o);
@@ -58,7 +76,7 @@ function hitsWalk(d: TreeDoc): IdealPath {
     if (path.has(id)) return;
     path.add(id);
     if (open(id) && id !== "start") order.push(id);
-    for (const k of kids(id)) if (onHitSide(d.boxes[k]!.out)) dfs(k);
+    for (const k of kids(id)) if (onSide(d.boxes[k]!.out)) dfs(k);
   };
   dfs("start");
   if (open("start")) order.unshift("start");
