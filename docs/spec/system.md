@@ -1,8 +1,7 @@
 # 設計図 — 全体のシステム (Y-xx)
 
 持ち主: ブラック。型は `docs/spec/README.md` の「3. 書き方の型」。大本 (G-xx) が先。
-2026-10-28 に、ARCHITECTURE.md・server/live/README.md・server/web の設定と頭の説明・docs/org/analytics/ (README・notes)・docs/org/dev/README.md・各部の README・メモ (analytics-logs・web-ads-domain-plan・ads-page-model・web-english・feedback-local-first・api-probing-policy・feedback-web-only-for-now・feedback-replies ほか) から集めて書いた (オーナー 10-28「あと全体システム」)。
-10-28 夕に今日の直しを入れた (オーナー「全体新しい修正追加に伴い設計図等更新。」): ⑦ の答え (Y-17 ジェムコラプトを Web から外した・Y-66 D1 は 3 GB で整理・Y-71 の例外・Y-76 無料のまま・/tree/ を消した)、Y-35 レシピのカード絵 (OK 済み・出し待ち)。
+2026-10-28 に作った (オーナー 10-28「あと全体システム」)。経緯は `history/system.md`。
 地図 (どこに何があるか) は `docs/ARCHITECTURE.md`、持ち主は `docs/org/owners.txt`。この紙は「全体がどう動くべきか・部品どうしの境目の決まり」だけを持つ。
 
 ## ① この紙の範囲
@@ -19,7 +18,7 @@
 | 言葉 | 意味 |
 |---|---|
 | 画面 | `pnpm build:web` が作る静的なファイル (dist-web)。server/web の静的な置き場から配る |
-| web の Worker | server/web (`move-gate.js`)。シェアの /s/・/og/・/r/ だけを受ける |
+| web の Worker | server/web (`move-gate.js`)。シェアの /s/・/og/・/r/ と、消した住所 (410・301、Y-84) だけを受ける |
 | live の Worker | server/live (`exiledesk-live.exiledesk.workers.dev`)。/boot.json・/log・/event・/feedback・cron |
 | D1 | `exiledesk-logs` 1 つ。記録 (logs)・記録しない端末 (nolog)・要望の画像・シェア (shares・recipe_shares、列 card = レシピのカード絵の値 0013)・Discord の写し・AI の評価と見解。大きさは 10-28 に 79 MB、3 GB を超えたら古い記録から消す (Y-66) |
 | KV | `LIVE` 1 つ。配信の状態・相場・本日の訪問者・要望 fb:・返事 fbr:・異常 alertlog:・前の nolog のリスト |
@@ -34,7 +33,7 @@
 | スイッチ | RELEASED だけ | RELEASED だけ | 全部 | 全部 |
 | 広告の枠 | 出さない (審査中、Y-22) | 出さない | 場所だけ | 場所だけ |
 | /boot.json | 本番の live | 手元の Worker (404 → 相場の控え)。`--live` で本番を読む | 本番の live を読むだけ | 本番の live を読むだけ |
-| 記録 (/log・/event) | 本番の D1・AE | 手元で捨てる | 送らない | 送らない |
+| 記録 (/log・/event、Y-64) | 本番の D1・AE | 手元で捨てる | 送らない | 送らない |
 | D1 (シェア) | 本番 | 手元の写し | 手元の写し | — |
 | 要望を送る | 本番 | 手元 | 本番に届く (Y-71 の例外) | 本番に届く (Y-71 の例外) |
 
@@ -53,7 +52,7 @@
 
 ### B. 画面の全体 (ページ)
 
-- **Y-10 クラフト台は `/`、ほかの画面は別のページ**: エミュのクラフト台は `/`、それ以外は `?page=<名前>` (base・routes・feedback・guide・recipes・sim-base / sim-mods / sim-tree・daily・skins)、コースは `?course=<id>`。ページごとに URL と題を変え、履歴に積む (戻るで前のページ)。daily (デイリークラフトチャレンジ、開発版だけ) の中身は `daily.md` (D-xx)。
+- **Y-10 クラフト台は `/`、ほかの画面は別のページ**: エミュのクラフト台は `/`、それ以外は `?page=<名前>` (base・routes・feedback・guide・recipes・sim-base / sim-mods / sim-tree・daily・skins)、コースは `?course=<id>`。ページごとに URL と題を変え、履歴に積む (戻るで前のページ)。daily (デイリークラフトチャレンジ) の中身は `daily.md` (D-xx)。
   - 有効。出どころ: オーナー 10-18 (メモ ads-page-model)、10-22〜25 (web/page.ts の頭)。確かめ: `src/web/page.ts` の表と画面。
 - **Y-11 新しい機能はページを移る形で作る**: 新しい機能・チュートリアルは「1 つの画面の中の切り替え」でなく、ページを移る形 (URL・題が変わる) で考える。MOD 一覧は重ねる窓のまま (M-17)。
   - 有効。出どころ: オーナー 10-18「チュートリアルも今後の実装もなにかとページ変える形にする」(メモ ads-page-model)。確かめ: 画面。
@@ -68,7 +67,7 @@
 - **Y-16 外から来る URL の形は変えない**: 外に出た URL の形 (`/?base=<英語名>`・`?lang=`・`?nolog=`・`#recipe=`・`/r/<id>`・`/s/<id>`・`web.exiledesk.workers.dev`) は約束として残す。古い長い `#recipe=` もそのまま開く。`workers_dev: true` を消さない。
   - 有効。出どころ: 10-11 (workers.dev を切って 404 になった、server/web/wrangler.jsonc)、10-26 (recipe-share.js)。確かめ: 本番で古い形の URL を開く。
 - **Y-17 ジェムコラプトは Web に出さない**: Web 版からジェムコラプトの入口 (スイッチ gemCorrupt・`?page=gem-corrupt`・track の `mode:gem-corrupt`・Web 専用の `GemCorruptWebPanel.vue`・`web-materials.ts`) を外す。開発版にも出さない。アプリと共有のコード (`views/gem-corrupt/` のアプリが使う物・gem-watch) は消さずに残し、Web から読まれないだけにする (Y-03)。
-  - 有効 (10-28 に外した: エミュ部長 75151d72b がクラフト台のタブ、デザイン部長が page.ts・track.ts・release-flags.ts の gemCorrupt と Web 専用の `GemCorruptWebPanel.vue`・`web-materials.ts`・`tests/gem-corrupt-web.test.ts` を消した。戻す時は git の 23f1d1d9 の頃から)。出どころ: オーナー 10-28「ジェムコラ一旦コードからも非表示でおｋかなり先になる」(前は 10-16「ジェムコラプトは内緒」でスイッチの下)。確かめ: `grep -rn "gem-corrupt\|gemCorrupt" src/web src/views/craft-stage` が 0、Web の入口から `views/gem-corrupt/` への import が無い。
+  - 有効。出どころ: オーナー 10-28「ジェムコラ一旦コードからも非表示でおｋかなり先になる」(経緯は記録の紙)。確かめ: `grep -rn "gem-corrupt\|gemCorrupt" src/web src/views/craft-stage` が 0、Web の入口から `views/gem-corrupt/` への import が無い。
 
 ### C. 広告の枠
 
@@ -91,38 +90,36 @@
 
 ### D. サーバー: 配信 (server/web)
 
-- **Y-30 web の Worker を通るのは /s/*・/og/*・/r/* だけ**: トップ・読み物・絵・JS・CSS・ads.txt は静的な置き場から直接配る (枠に数えず、上限を越えても止まらない)。Worker を通す道を足す時はサーバー管理人に聞き、オーナーの OK の後。
+- **Y-30 web の Worker を通るのは /s/*・/og/*・/r/* と、消した住所 (Y-84) だけ**: トップ・読み物・絵・JS・CSS・ads.txt は静的な置き場から直接配る (枠に数えず、上限を越えても止まらない)。消したベース・記事の住所だけは 410 / 301 を返すために Worker を通す (Y-84、wrangler.jsonc の run_worker_first に並べる)。Worker を通す道を足す時はサーバー管理人に聞き、オーナーの OK の後。
   - 有効。出どころ: オーナー OK 10-25 (docs/org/analytics/notes/2026-10-25-www-redirect-rule.md、Bot の巡回が web の Worker の 6〜8 割)、docs/org/skins/README.md 5。確かめ: server/web/wrangler.jsonc の run_worker_first、Y-101。
 - **Y-31 www の Bot 向けの 301 は Redirect Rules**: www.exiledesk.com → exiledesk.com の Bot 向けの 301 は Cloudflare の Redirect Rules (オーナーのダッシュボード) が返す。人は www でも 200 のまま、web.html の script でデータごと移る。workers.dev の 301 はやめた。
   - 有効。出どころ: オーナー OK 10-25 (同上)。確かめ: `node scripts/check-www-redirect.mjs` (本番を見るだけ)。
 - **Y-32 シェアの短いリンクは D1 に置き、押した時だけサーバーへ**: スパムの運試しは `/s/<id>` (カード絵 `/og/`、表 shares。デイリーの提出のシェアも同じ道と表で、中身の `kd = daily` の時だけページとカード絵を `server/web/daily-card.js` が作る = D-38)、シミュのレシピは `/r/<id>` (og:title の小さなページ、人は `/#recipe=` へ、表 recipe_shares)。同じ中身は同じ id、連打の制限は同じ表で数える (/r/ は同じ IP から 10 分に 20 本・全体 1 日 2,000 本)。KV は使わない。シミュの組み立ての共有そのものは `#recipe=` の URL でサーバーに置かない。シミュの木の短いリンク `/tree/` (live の tree-share.ts・TREE_SHARE) は 10-28 に消した (オーナー「消す」、672890ee8)。エミュの工程の共有も無い (M-65)。
   - 有効 (/tree/ の表は v0.1.639 の出しの前に本番の D1 で `migrations/0012_drop_tree_shares.sql` を当てて落とした、docs/pending-release.md の v0.1.639)。/tree/ のサーバーのコード消し (672890ee8、10-28) は 10-31 の server/live の deploy (Version 8c1c9665、v0.1.651 と一緒) で本番に出た。本番の /tree/zzzzzzzz は 404。出どころ: 10-18 (0007_shares)・オーナー 10-26「シェア URL なっがい」(recipe-share.js)。確かめ: 本番で /r/<id>・/s/<id>・/og/ が 200。
-  - **Y-32b X のシェアの文に基本のハッシュタグ**: X に出す文 (デイリーの提出・エミュの運試し・シミュのレシピ) の終わりに、日本語は `#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`、英語は `#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`。デイリーはこれに `#デイリークラフト` / `#DailyCraft` を足す (`daily-share.ts` の SHARE_TAGS_*)。URL 込みで X の字数に収まる数。開発版 (11-11 145141bb9・この commit)。出どころ: オーナー 11-11「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」。確かめ: 画面 (X の投稿の窓に出る文)。
+  - **Y-32b X のシェアの文に基本のハッシュタグ**: X に出す文 (デイリーの提出・エミュの運試し・シミュのレシピ) の終わりに、日本語は `#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`、英語は `#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`。デイリーはこれに `#デイリークラフト` / `#DailyCraft` を足す (`daily-share.ts` の SHARE_TAGS_*)。URL 込みで X の字数に収まる数。有効。出どころ: オーナー 11-11「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」。確かめ: 画面 (X の投稿の窓に出る文)。
 - **Y-33 1 つ前の版の塊も一緒に置く**: 出す時は 1 つ前の版の /assets/ の塊も残して置く (`keep-prev-assets.mjs`)。開いたままのタブ・出した直後の古い web.html が前の塊を取っても 404 にしない。
   - 有効。出どころ: 10-25 最終チェック長 (案 docs/org/design/notes/2026-10-23-keep-prev-assets.md)。確かめ: コードを読む (scripts/keep-prev-assets.mjs が build:web の中で前の版の塊を残す)。出した後に別には見ない (R-10、前は出した直後に前の版の塊を 1 つ取って 200)。
 - **Y-34 サービスワーカーは送り物とシェアに触らない**: HTML は通信を先に (つながらない時・4 秒待っても返らない時は前の物、通信は裏で続けて次の分に取っておく。11-09 オーナーの Chrome が「読み込んでいます」のまま止まった → 「直して」)、/assets/・絵・音・フォントは一度使った物を取っておく、/boot.json は通信を先に (つながらない時は最後の値)。記録・要望の送り物と /s/・/og/ には触らない。
   - 有効 (4 秒待っても返らない時は前の物、は v0.1.688 で本番、11-09)。出どころ: オーナー 10-17「ホーム画面に追加」「オフラインでも動く」(public/sw.js)。確かめ: コードを読む。
-- **Y-35 レシピのシェアのカード絵**: `/r/<id>` の og:image はレシピ用のカード絵 `/og/r/<id>.png` (1200×630、PC・スマホ共通の 1 枚、`server/web/recipe-card.js`、作り方はスパムの運試しのカード `og-card.js` と同じ workers-og)。そのレシピだけの絵に見せる: ① レシピの名前を大きな題 (1 行、長ければ「…」。保存の既定の名前の日付・時刻は出さない: 時刻付きの日付はどこでも消し、ベースの名前のすぐ後ろの日付も消す。後ろに人の付けた言葉があればその部分だけ、無ければベースの名前。名前なし・開発版の見本の木の名前「見本: …」もベースの名前 = 人が付けた名前だけ題に出す。og:title も同じ) ② 完成品をゲームのアイテムの札 (レアの見出し `ui-art/ihead-rare` を PNG にした物にベースの名前、MOD の行、フラクチャーは ◆ とその色、4 行 + 「ほか N 個」) とベースの絵 ③ 右の額にそのレシピの木の形の影絵 (code の中の箱と線、当たりは明るく外れは暗く) ④ 額の豪華さは完成の割合が高いほど上 (90% 以上 = 金の二重枠・角の飾り・強い光、50〜89% = 金の二重枠、それ未満 = 細い枠)。割合が低い・費用が高いの札 (至難・沼) は出さない (10-28 に一度作って外した)。左 (題・ベースの絵・完成品の札) を大きく広く、右の額は細く木の影絵は軽く。額の下に「100 人で完成 ○%」(一番大きい字) と平均の費用 (神聖のオーブの絵)。手の数は出さない (10-28 オーナー「手は意味わかんないから無くしていい」「見本はレシピ名を保存してないやつならベースの名前で出してあげて。」)。スマホの X のタイムライン (約 340px 幅) でも題・割合・格が読める大きさ。字は日英 (`l`)。
+- **Y-35 レシピのシェアのカード絵**: `/r/<id>` の og:image はレシピ用のカード絵 `/og/r/<id>.png` (1200×630、PC・スマホ共通の 1 枚、`server/web/recipe-card.js`、作り方はスパムの運試しのカード `og-card.js` と同じ workers-og)。そのレシピだけの絵に見せる: ① レシピの名前を大きな題 (1 行、長ければ「…」。保存の既定の名前の日付・時刻は出さない: 時刻付きの日付はどこでも消し、ベースの名前のすぐ後ろの日付も消す。後ろに人の付けた言葉があればその部分だけ、無ければベースの名前。名前なし・開発版の見本の木の名前「見本: …」もベースの名前 = 人が付けた名前だけ題に出す。og:title も同じ) ② 完成品をゲームのアイテムの札 (レアの見出し `ui-art/ihead-rare` を PNG にした物にベースの名前、MOD の行、フラクチャーは ◆ とその色、4 行 + 「ほか N 個」) とベースの絵 ③ 右の額にそのレシピの木の形の影絵 (code の中の箱と線、当たりは明るく外れは暗く) ④ 額の豪華さは完成の割合が高いほど上 (90% 以上 = 金の二重枠・角の飾り・強い光、50〜89% = 金の二重枠、それ未満 = 細い枠)。割合が低い・費用が高いの札 (至難・沼) は出さない。左 (題・ベースの絵・完成品の札) を大きく広く、右の額は細く木の影絵は軽く。額の下に「100 人で完成 ○%」(一番大きい字) と平均の費用 (神聖のオーブの絵)。手の数は出さない。スマホの X のタイムライン (約 340px 幅) でも題・割合・格が読める大きさ。字は日英 (`l`)。
   - 割合・費用はサーバーでは回さない (Y-01)。シェアを押した時に画面が持っている値を `POST /r/new` に一緒に送る: 本文を JSON `{ code, card }` にし、card = `{ l: "ja"|"en", bn: ベースの表示名 (40 字), a: ベースの絵のファイル名 (base-art、/og-art/<a>.png), m: [[MOD の文 (80 字), 1 ならフラクチャー]] (8 つまで), p: 完成の割合 % (0〜100), n: 回した人数, c: 平均の費用 (神), o: 神聖のオーブの絵の URL (web.poecdn.com だけ) }。手の数 s は送らない (送られても捨てる)` (どれも無くてよい、変な値は捨てる、JSON は 3,000 字まで)。D1 の `recipe_shares` に列 `card` (0013) で置く。id は今までどおり code だけから決まる (同じ木は同じ id)、card は最初に届いた物 (無い行に後から届けば足す)。本文がただの文字の時 (今の画面・古い形) も受ける。
   - card の無い古いレシピは、名前・code の中のベースの英語名・木の影絵だけのカード (MOD・割合・格は出さない)。
-  - 出し分けは `server/web/recipe-share.js` の `RECIPE_CARD` (閉じている間は card の列に触らず og:image は /web/og.png、JSON の本文は受けて card を捨てる)。開ける時は先に 0013 を本番の D1 に当てる。画面が JSON で送るのは、この版の server/web が本番に出た後。
-  - 有効 (スイッチ `RECIPE_CARD` (server/web)・`recipeCard` (画面)、v0.1.639 で本番。0011〜0013 は出す前に本番の D1 に当てた、docs/pending-release.md の v0.1.639)。OK はオーナー 10-28「カードOK」「ツリーの形出るの神やね」。頼みの言葉: 「レシピのシェア時のカードもみたいなXに流す用のちっさい画像」「レシピ用に魔改造して欲しいなそのカード絵」)。画面の側 (`src/views/simulator/recipe-share.ts`・シェアのボタン) はシミュ部長。確かめ: 本番にシェアされた木と見本の木で、手元の workerd から見本の絵 (90% 以上の豪華な額・細い枠・英語・card の無い古いレシピ) とスマホ幅に縮めた物を作って見た。オーナー 10-28「人によってレシピの内容変わるからさ　特別感出して欲しいんだよな」「PCでもスマホでもここは多分絵は固定だからな。」「99%はぬまが絶対あるってわけね」「沼やな」「あと、時間日付は不要ね」「達成率低い方がレア演出やけど100%に近い方がええに決まっとるやろ」「あとこのカードなら左側は大きくしたいツリーが軽く出るのはいいね」「これならぬまとかしなんとかいらんな、」「手は意味わかんないから無くしていい」「見本はレシピ名を保存してないやつならベースの名前で出してあげて。」
+  - 出し分けは `server/web/recipe-share.js` の `RECIPE_CARD` (閉じる時は card の列に触らず og:image は /web/og.png、JSON の本文は受けて card を捨てる)。
+  - 有効。出どころ: オーナー 10-28「レシピのシェア時のカードもみたいなXに流す用のちっさい画像」(経緯は記録の紙)。画面の側 (`src/views/simulator/recipe-share.ts`・シェアのボタン) はシミュ部長。確かめ: 手元の workerd から見本の絵 (90% 以上の豪華な額・細い枠・英語・card の無い古いレシピ) とスマホ幅に縮めた物を作って見る。
 
 ### E. サーバー: 受け口 (server/live)
 
 - **Y-40 開いた時にサーバーへ聞くのは /boot.json 1 回**: 画面が開いた時に live へ聞くのは /boot.json 1 回 (配信 + 相場 + 本日の訪問者)。ブラウザは次の相場の取り直し (毎時 0 分) の少し後まで覚える。45 分放置して戻った時だけ読み直す。
-  - 有効。出どころ: 10-10 (前は開くたびに 3 回)、src/web/boot.ts・server/live/src/index.ts。確かめ: 棚卸しの数え方 (1 人 1 訪問 2〜4 回)。覚える時間の書き方の食い違いは「直す所」。
+  - 有効。出どころ: 10-10 (前は開くたびに 3 回)、src/web/boot.ts・server/live/src/index.ts。確かめ: 棚卸しの数え方 (1 人 1 訪問 2〜4 回)。
 - **Y-41 /boot.json が取れなくても画面は動く**: /boot.json が取れない (枠を使い切った・落ちた) 時は、ビルドで画面と一緒に置いた相場の控え `/market-fallback.json` で動く。
   - 有効。出どころ: 10-10 (boot.ts)。確かめ: 1460 (手元の Worker は /boot.json が 404 → 控えで開く)、Y-103。
 - **Y-42 外への問い合わせはサーバーの cron だけ**: 相場 (poe2scout) は 1 時間おき、配信 (YouTube / Twitch) は 8 時間おき、アイコンは 1 日 1 回、Discord の読みは毎朝 9:03。見る人の数で外への問い合わせを増やさない。ブラウザは poe2scout を直に叩かず、要る時は `/api/poe2scout/…` の中継 (端のキャッシュ 10 分)。
   - 有効。出どころ: オーナー 10-10「8 時間に 1 回でええな」「相場も 1 時間に 1 回」、10-24・10-26 (Discord)。確かめ: server/live/wrangler.jsonc の triggers、index.ts の scheduled。
-- **Y-42b 公式トレードはオーナーが見る**: AI は公式トレードを数えない・API を叩かない。検索の URL (`?q=`) を作って渡すだけ。
-  - 有効。出どころ: オーナー 11-05「次から俺が調べるよ URL渡して貰ったら調べるよ」。確かめ: 渡した URL をオーナーが開く。
-- **Y-43 要望・バグは KV と D1 に期限付きで置く**: `POST /feedback` は KV `fb:` に 90 日 (同じ IP から 1 時間 10 件、bot よけの欄、画面の状態の添付は 192 KB まで = 11-14 に 96 KB から、木と置いた順の記録のため U-05e。Discord の本文の終わりの 1 行は送った画面と PC / スマホ =「シミュレーター · PC」「デイリー 11-13 · 挑戦中 · スマホ」、context.scene の無い前の版は今まで通り)、画像は D1 `fb_images` に 90 日 (毎朝の cron が消す、後から足せるのは送った端末だけ)、返事は KV `fbr:` に 180 日 (置き方は R-20)。送った端末は id を覚え、開いた時と 45 分後に `/feedback/replies` で聞く。
+- **Y-43 要望・バグは KV と D1 に期限付きで置く**: `POST /feedback` は KV `fb:` に 90 日 (同じ IP から 1 時間 10 件、bot よけの欄、画面の状態の添付は 192 KB まで (木と置いた順の記録のため U-05e)。Discord の本文の終わりの 1 行は送った画面と PC / スマホ =「シミュレーター · PC」「デイリー 11-13 · 挑戦中 · スマホ」、context.scene の無い前の版は今まで通り)、画像は D1 `fb_images` に 90 日 (毎朝の cron が消す、後から足せるのは送った端末だけ)、返事は KV `fbr:` に 180 日 (置き方は R-20)。送った端末は id を覚え、開いた時と 45 分後に `/feedback/replies` で聞く。
   - 有効。出どころ: オーナー 10-11・10-14 (メモ feedback-replies)。確かめ: `https://exiledesk-live.exiledesk.workers.dev/feedback/replies?ids=<id>`。
 - **Y-44 異常は控えるだけ、すぐ Discord に送らない**: 相場の中継が落ちた・サーバーのエラーは KV `alertlog:` に控える (同じ物は 6 時間に 1 回、2 日残す)。毎朝の AI の評価と見解の材料にする。人が送った物 = 要望・バグと、デイリーのクラフト箱の投稿 (D-20b、11-12。行き先は秘密 `BOX_WEBHOOK`、無ければ要望と同じ `DISCORD_WEBHOOK`) は、届いた時にそのまま流す (控えるだけにしない)。
   - 有効。出どころ: 10-26 (server/live/README.md)。確かめ: `scripts/pull-server-notes.mjs <日>`。
-- **Y-45 #日報 は毎朝の AI の評価と見解の全文だけ**: (11-16 チャンネル名は #日報・報告 に。例外 = お題が決まった時の「今日のお題」1 通、D-85b) 毎朝 9 時に予定のタスクが D1 の記録と異常・要望・Discord を読んで `docs/org/analytics/daily/<日>-ai.md` を書き、D1 `ai_review` に置き、Worker が #日報 へ流す (同じ日は 1 回)。数字だけの日報・記録の件数は流さない。md の最後に「## 裏の作業」の節を置き、16:00 の切り替え (D-59 の回し方、昨日のお題の shown_by が roll か)・締め・箱の wait の残り・月曜は週の取得の state・サーバーの異常・wrangler の認証切れを 1 つ 1 行の ○ / × で書く。× は冒頭の 3 行の次に「⚠ 裏の作業」の 1 行で、オーナーがする事を添える。読むだけで直さない (オーナー 11-09「分析君にサーバーとかそこらへん全部管理してもらったら」)。
+- **Y-45 #日報・報告 は毎朝の AI の評価と見解の全文だけ**: (例外 = お題が決まった時の「今日のお題」1 通、D-85b) 毎朝 9 時に予定のタスクが D1 の記録と異常・要望・Discord を読んで `docs/org/analytics/daily/<日>-ai.md` を書き、D1 `ai_review` に置き、Worker が #日報・報告 へ流す (同じ日は 1 回)。数字だけの日報・記録の件数は流さない。md の最後に「## 裏の作業」の節を置き、16:00 の切り替え (D-59 の回し方、昨日のお題の shown_by が roll か)・締め・箱の wait の残り・月曜は週の取得の state・サーバーの異常・wrangler の認証切れを 1 つ 1 行の ○ / × で書く。× は冒頭の 3 行の次に「⚠ 裏の作業」の 1 行で、オーナーがする事を添える。読むだけで直さない (経緯は記録の紙)。
   - 有効。出どころ: オーナー 10-26「既定の報告はいらなくなった」。確かめ: `node scripts/post-ai-review.mjs <日> --dry`。
 - **Y-45b 日報の形**: 1 通 1,500 字まで。数字 1 行・良い 2・気になる 2・次の手 2・要望と不具合・裏の作業 1 行。人の ID は書かない。
   - 有効。出どころ: オーナー 11-10「日報長くね？1メッセージでいいし」。確かめ: `node scripts/post-ai-review.mjs <日> --dry` の字数。
@@ -137,26 +134,27 @@
   - 有効。出どころ: E-01〜04、ARCHITECTURE.md。確かめ: engine.md の確かめ方。
 - **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe2scout → live の cron (毎時) → KV `market` → /boot.json → 画面 (表示の通貨は `state/display-currency.ts`)。ビルドの時に控え `market-fallback.json` を作る。
   - 有効。出どころ: 10-07・10-10 (boot.ts・market.ts)。確かめ: /boot.json の market.at が 1 時間以内。
-- **Y-52 外の API を試しに叩かない**: Claude・部長は調べ物で外の API (poe2scout・公式の取引所・poe.ninja) を叩かない。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
-  - 有効。出どころ: 09-16 (取引所のレート制限が 25 分続きオーナーのアプリが止まった、メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。
-- **Y-53 Y-52 の例外 = デイリーの週の取得 (poe.ninja)**: 週 1 回、家の PC の予定のタスク (`scripts/daily-fetch-home.mjs`) だけが poe.ninja の上位プレイヤーの装備を取る (D-80b)。Workers からは Cloudflare の確認ページで弾かれる (11-08〜09 の本番の初回で 9 回中 7 回 403・取れた品 0) ので、server/live の cron の取得は止めのスイッチ (`ninja_ctl` の stop = 1) で止めたまま。Claude・部長が手で叩くのは今までどおり Y-52 (試しは先に断って 1 回だけ)。 — 有効 (11-09 から) / オーナー 11-09「全部ね修正に関係ある長今」(家の PC から週 1・作者に聞く・取れない週は前の週、の 3 つとも)
+- **Y-52 外の API を試しに叩かない**: Claude・部長は調べ物で外の API (poe2scout・poe.ninja) を叩かない。公式の取引所 (トレード) は Y-42b。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
+  - 有効。出どころ: 09-16 (メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。
+- **Y-42b 公式トレードはオーナーが見る**: AI は公式トレードを数えない・API を叩かない。検索の URL (`?q=`) を作って渡すだけ。
+  - 有効。出どころ: オーナー 11-05「次から俺が調べるよ URL渡して貰ったら調べるよ」。確かめ: 渡した URL をオーナーが開く。
+- **Y-53 Y-52 の例外 = デイリーの週の取得 (poe.ninja)**: 週 1 回、家の PC の予定のタスク (`scripts/daily-fetch-home.mjs`) だけが poe.ninja の上位プレイヤーの装備を取る (D-80b)。Workers からは Cloudflare の確認ページで弾かれるので、server/live の cron の取得は止めのスイッチ (`ninja_ctl` の stop = 1) で止めたまま。Claude・部長が手で叩くのは今までどおり Y-52 (試しは先に断って 1 回だけ)。
   - 取る時間・窓・PC が点いていなかった週は D-80e (予定のタスクは次に開いた時に回る)。
-  - 回し方: Worker と同じコード (`server/live/src/ninja/` の `ninjaTick`) を、D1 の代わりに手元の空の SQLite (migrations を当てた物、`node:sqlite`) で最後まで回し、続けて同じ PC で週の予定まで組んで (D-80e)、締めた後の `ninja_job` の行・`daily_fetch_items`・週の型と予定 (`daily_samples`・`daily_plan`) を 1 つのファイルで `wrangler d1 execute --remote --file` (オーナーの wrangler のログイン) で本番の D1 に写す。組む所はエンジンを使うので Workers の無料の枠 (Y-76、CPU 10ms・3MB) に入らず、サーバーでは組まない (11-09 の案 A、オーナー「Aかな」)。名前の入った控え (`ninja_memo`) は手元のメモリの中だけで、写さない (D-80c)。鍵は使わない (Y-90)。
+  - 回し方: Worker と同じコード (`server/live/src/ninja/` の `ninjaTick`) を、D1 の代わりに手元の空の SQLite (migrations を当てた物、`node:sqlite`) で最後まで回し、続けて同じ PC で週の予定まで組んで (D-80e)、締めた後の `ninja_job` の行・`daily_fetch_items`・週の型と予定 (`daily_samples`・`daily_plan`) を 1 つのファイルで `wrangler d1 execute --remote --file` (オーナーの wrangler のログイン) で本番の D1 に写す。組む所はエンジンを使うので Workers の無料の枠 (Y-76、CPU 10ms・3MB) に入らず、サーバーでは組まない。名前の入った控え (`ninja_memo`) は手元のメモリの中だけで、写さない (D-80c)。鍵は使わない (Y-90)。
   - 確認ページ (HTTP 403・`cf-mitigated: challenge`・HTML の返り) が 1 本でも出たら、そこで以降の問い合わせを 0 にして止める。名乗り (User-Agent) を変える・別の口を使う・確認を解くはしない。その週は品 0 の `ninja_job` (state = stopped・errors に訳) だけを写し、前の週の品のまま (D-80e)。
   - 口・選び方・間隔・エラーの時はアプリ (`src-tauri/src/poe_ninja_client/`) のまま: 間隔 2.5 秒から、429 で倍 (上限 10 秒) + Retry-After (無ければ 3 秒から倍、最大 120 秒) だけ全部止めて 8 回まで、5xx は 3 回まで、ほかの 4xx・形の違いは即その取得を失敗に。違うのはビルドの人数 10 → 3 (下限も 3) と、待ちを起動の間 (D1 の時刻) で持つ事だけ。1 アセ 10 分の打ち切りは、ゆっくり取る形なので持たない。
-  - 本数 (頁の数) の上限: 1 週 1 回の起動で 400 本まで (index-state 1・build-index-state 1・search と character の残り。7 アセ × ビルド 3 × 3 人の選び方で見込み 100〜250 本、11-09 の手元の試しで 112 本)。超えたらその週は取れた分で締める。取り直しの起動はしない (週 1 回)。
+  - 本数 (頁の数) の上限: 1 週 1 回の起動で 400 本まで (index-state 1・build-index-state 1・search と character の残り。7 アセ × ビルド 3 × 3 人の選び方で見込み 100〜250 本)。超えたらその週は取れた分で締める。取り直しの起動はしない (週 1 回)。
   - 止め: D1 `ninja_ctl` の `stop` = 1 で取らない (`wrangler d1 execute exiledesk-logs --remote --command "INSERT OR REPLACE INTO ninja_ctl VALUES ('stop','1')"`)。ninja から連絡・ブロックがあれば止めてオーナーへ。止まっても前の週の分でデイリーは回る。
   - 残す物は D-80c・D-80b (アカウント名・キャラ名は取得の途中だけ)。ここで持つのは `daily_fetch_items` (部位・ベース・MOD の文・アカウントのハッシュ) と、結果の異常の控え (`alert`) 1 行 → 日報。
-  - 有効 (11-10 整理: 予定のタスク `exiledesk-daily-weekly-items` (11-15 に全部自動で作り直し、前の名前 exiledesk-daily-fetch-weekly) が 11-09 から週 1 回回る、D-80e は v0.1.689 で本番。前は「仮 (作った・本番に出ていない)」)。出どころ: オーナー 11-05「週 1 回だけ自動で取る」「アプリの挙動まんま使えばいいか…アプリでその方法やエラー時の回し方も熟知してんのに」「今回サーバーが取るからマジで引っかからないならゆっくり取れるよね24時間」「そうだね3人が丸いか」。ninja の案内の「builds・character は内部用」を伝えた上での決め。確かめ: `server/live/src/ninja/`。
+  - 有効。出どころ: オーナー 11-05「週 1 回だけ自動で取る」(経緯は記録の紙)。確かめ: `server/live/src/ninja/`。
 
 ### G. 記録と分析
 
 - **Y-60 画面は logRecord を呼ぶだけ**: 記録は画面から `logRecord(kind, data)` (`src/utils/log-record.ts`) を呼ぶだけ。送るのは `log-sender.ts` が画面を離れる時にまとめて 1 回 (1 時間に 1 回まで)。操作の印 (`src/web/track.ts`) も同じ便。新しい画面・機能には分析に使える物を残す。
   - 有効。出どころ: オーナー 10-09「分析に使えるやつは全てログに、サーバー重くならない仕組みで」「アクセス最低限に」(メモ analytics-logs)。確かめ: 窓なしで `__exiledeskLog` を横取り。
-  - **足取りの記録 (11-02)**: どこで止まったかを分ける物は次の形で残す。どれも `logRecord` の 1 便で、D1 の行も Worker の回数も増えない。`ui` {n: 印の名前, x?: 80 字, s: 開いてから何秒目か} = 印のうち AE にしか無かった物の写し (要望の開く・送る、`tree-recipe:*`、`trade:*`、`routes:luck|place`、`sim:fromEmu`)・JS のエラー (よそのスクリプトの ext: を除き 1 訪問 5 件まで)・`lang` (切り替え)・`link` (外と読み物へのリンク、ホストとパスの頭だけ、1 訪問 20 件まで)。`stay` {s: 見ていた秒, load?: 開くまでの ms, ops?: {undo, reset}} = タブを隠す時に 1 件 (エミュの戻しは回数だけ)。`visit` に lang (開いた時の言語)・langFrom (url = `?lang=` / saved = この端末で前に選んだ / browser = 一度も選んでいないのでブラウザの言語)・w (窓の幅)。`lang` {from, to, s} = 言語を押して替えた時に 1 件 (11-10、印 `lang:*` は AE にしか無く D1 で数えられなかった)。`tree_recipe_open` {ok} = 共有のレシピを開いた・壊れていた。`blog_read` {slug, lang, p: 読んだ深さ %, s} = 記事を離れる時。シミュの `sim_trail` の操作に attach-open・pick-goal-mod (詳しく = 付け方)・goal-blocked (詳しく = 断りの文の頭)・remove-goal-mod・mark-fracture・goal-need-mod・goal-need-quality・goal-undecided・goal-done (詳しく = 狙いの数)・start-ask・start-go (white | multi | fractured | four)・cancel "start-ask"・report-open。
-  - 仮 (足取りの記録は 11-02。ブログの `blog_read` と台本 `analyze-logs.py` だけ先に入り、画面の分はシミュ・チュートリアル・デザインの各部が差分を入れた後に有効、どれもまだ本番に出ていない)。出どころ: オーナー 11-02「これ作らせてくれ 他にもこういった分析の幅が広がるようなものすべてチェックして必要なら全て追加で」。増える量は 1 日 30 KB ほど (今の 1.4 MB の約 2%)。
-  - visit の lang・langFrom・w と `lang` の記録は 11-10 に作った (v0.1.709 で本番。11-02 の時点では visit の lang・w は書いただけで入っていなかった)。出どころ: オーナー 11-10「足しておいて」(X のレシピから来た約 500 人の何語かが数えられなかった)。確かめ: 窓なしで `__exiledeskLog` を横取り。
-  - 1 便の上限は本文 500,000 字 (受け口 512 KB に収める、`log-sender.ts`・`_blog-client.js`)。11-02 までは最後の 200 件だけ送っていて、1 時間で 200 件を超えた人の古い記録が落ちていた。これで増えるのはたくさん打つ人の便だけで、1 便の最大が約 160 KB から 500 KB へ、1 日は多くて約 1.25 MB 増える (11-01 の分で 200 件近い 11 便が全部落としていた場合の上限。普通の訪問は変わらない)。この時の 1 日 2.7 MB なら今の 88 MB から 3 GB まで約 3 年。
+  - 1 便の上限は本文 500,000 字 (受け口 512 KB に収める、`log-sender.ts`・`_blog-client.js`)。
+- **Y-60b 足取りの記録**: どこで止まったかを分ける物は次の形で残す。どれも `logRecord` の 1 便で、D1 の行も Worker の回数も増えない。`ui` {n: 印の名前, x?: 80 字, s: 開いてから何秒目か} = 印のうち AE にしか無かった物の写し (要望の開く・送る、`tree-recipe:*`、`trade:*`、`routes:luck|place`、`sim:fromEmu`)・JS のエラー (よそのスクリプトの ext: を除き 1 訪問 5 件まで)・`lang` (切り替え)・`link` (外と読み物へのリンク、ホストとパスの頭だけ、1 訪問 20 件まで)。`stay` {s: 見ていた秒, load?: 開くまでの ms, ops?: {undo, reset}} = タブを隠す時に 1 件 (エミュの戻しは回数だけ)。`visit` に lang (開いた時の言語)・langFrom (url = `?lang=` / saved = この端末で前に選んだ / browser = 一度も選んでいないのでブラウザの言語)・w (窓の幅)。`lang` {from, to, s} = 言語を押して替えた時に 1 件 (11-10、印 `lang:*` は AE にしか無く D1 で数えられなかった)。`tree_recipe_open` {ok} = 共有のレシピを開いた・壊れていた。`blog_read` {slug, lang, p: 読んだ深さ %, s} = 記事を離れる時。シミュの `sim_trail` の操作に attach-open・pick-goal-mod (詳しく = 付け方)・goal-blocked (詳しく = 断りの文の頭)・remove-goal-mod・mark-fracture・goal-need-mod・goal-need-quality・goal-done (詳しく = 狙いの数)・start-ask・start-go (white | multi | fractured | four)・cancel "start-ask"・report-open。
+  - 有効。出どころ: オーナー 11-02「これ作らせてくれ 他にもこういった分析の幅が広がるようなものすべてチェックして必要なら全て追加で」(経緯は記録の紙)。確かめ: 窓なしで `__exiledeskLog` を横取り。
 - **Y-61 記録は D1、印は AE**: 記録は D1 `logs` に 1 まとまり 1 行 (中身はサーバーで解かない)、操作の印と画面のエラーは AE (3 か月)。本日の訪問者は Cloudflare の集計を 1 時間に 1 回数えて KV に置き、/boot.json に乗せる (来た人ごとに数えない)。
   - 有効。出どころ: 10-09・10-11・10-15 (index.ts の updateVisitors)。確かめ: `scripts/pull-logs.mjs <日>`、D1 は `wrangler d1 execute exiledesk-logs --remote`。
 - **Y-62 人が分かる物を記録しない**: 記録に名前・IP・ログイン情報を入れない。cookie は使わない。端末の印 (uid) は端末の乱数。
@@ -176,9 +174,8 @@
 ### H. 環境・スイッチ・1 日の枠
 
 - **Y-70 開発版は手元だけ**: 環境は 本番・1460・1461・1440 の 4 つ (② の表)。Cloudflare の上に開発版を置かない (web-dev は 10-24 に消した、作り直さない)。作る・確かめる・見張り・モンキーは 1440 (R-15)。本番の作り (1460 / 1461、1 回 5 分) を立てる時・数・見る物は R-09。オーナーが触るのは R-13。
-
+  - 有効。出どころ: オーナー 10-23「開発版は絶対ローカル」(経緯は記録の紙)。確かめ: —。
 - **Y-70b 開発版 1440 で本番の短い URL を開ける (11-16)**: 手元の開発サーバー (vite serve) だけに `/r/<id>` の口を置き、本番 `https://exiledesk.com/r/<id>` の返す HTML から `#recipe=` の中身を抜いて `/web.html#recipe=…` へ送る (付けた ?off= などはそのまま渡す)。向きは本番 → 開発だけで、開発から本番へは送らない。本番・server/web・D1 は触らない (読むのは本番の公開の URL 1 回だけ)。レシピの URL を貼る欄 (レシピのページ・ベースを選ぶページ・ツリーの上の帯) に短い URL を貼って「開く」/ Enter でも開く: 画面が `/r/<id>` の HTML を読んで中身を抜く (開発版は `?raw=1` でこの口が本番の HTML をそのまま返す、本番の画面は同じ所の `/r/<id>` を読む)。作り `scripts/vite-recipe-short.mjs` (apply: "serve")・`recipe-share` の shortCodeOf。 — 有効 (開発版だけ) / オーナー 11-16「本番から開発は実装してもいいでしょ。毎回用意してもらうのめんどくさいし」(ブラック 115 経由)
-  - 有効。出どころ: オーナー 10-23「開発版は絶対ローカル」・10-24 (メモ feedback-local-first)、10-29 夜 確かめの削り方 (オーナー「おｋそれで」、前は出す前の見張りも 1460 / 1461)、1460 で見る物を「開くか・JS のエラー 0」だけにしたのは 10-31 オーナー「A」(R-09)。確かめ: —。
 - **Y-70c 開発版 1440 は画面に入らない所の書き込みで読み直さない (11-18)**: 開発サーバー (vite.web.config.ts の server.watch.ignored) は progress/・docs/・tests/・server/・shots/・dist/・dist-web/・*.md・*.log・*.out を見張らない。前はほかのセッションの書き込み (回しの記録・設計図・テストの出力) のたびに開いているページが丸ごと読み直され、共有 URL を開く途中なら `#recipe=` が落ちてベース選びへ移り (開いた後に URL から外すため)、画面の確かめも途中で止まった。src の書き換えは今どおり読み直す。本番の作りは変わらない。 — 有効 (開発版だけ) / シミュ手伝い 93 の調べ (1440 の出力に page reload docs/…・progress/… が数十秒おき)、ブラック 134 の案 A
 - **Y-71 手元の環境は本番に書かない**: 1460 / 1461 は本番の wrangler.jsonc のまま workerd で立てるが、D1 は手元の写し、記録は Y-64。dist-web (本番に出す物) を触らない。
   - 有効。出どころ: 10-24 (docs/org/analytics/notes/2026-10-24-local-prod-env.md、scripts/preview-prod.mjs)。確かめ: Y-102。
@@ -200,8 +197,8 @@
   - 有効。出どころ: オーナー 10-10 (メモ web-english)、10-17 (?lang=)。確かめ: `src/i18n/lang.ts`、英語の画面で日本語 0 (U-83)。
 - **Y-81 読み物の英語は /en/ の同じ道**: 読み物の英語は `/en/<同じ道>` に置き、hreflang で日英を結ぶ。英語のページからツールへは `/?lang=en&…`。canonical は exiledesk.com。
   - 有効。出どころ: 10-17 (/en/bases/)、10-22 (ブログ、docs/org/blog/README.md 6)。確かめ: dist-web の head。
-- **Y-82 自動で作った一覧は noindex**: データから自動で作った一覧 (/cosmetics/) は noindex (follow) にしてサイトマップから外す。ページとリンクは人が使う一覧として残す。index に戻すのはオーナーの OK の後。ベースの一覧 (/bases/) は 10-31 に撤回して Y-84 へ (ページごと消して 410)。
-  - 有効 (/bases/ の分は撤回、Y-84)。出どころ: オーナー OK 10-22 (「有用性の低いコンテンツ」対策、build-seo-pages.mjs)、10-25 (コスメも同じ)。確かめ: dist-web の meta robots と sitemap.xml。
+- **Y-82 自動で作った一覧は noindex**: データから自動で作った一覧 (/cosmetics/) は noindex (follow) にしてサイトマップから外す。ページとリンクは人が使う一覧として残す。index に戻すのはオーナーの OK の後。ベースの一覧 (/bases/) は Y-84。
+  - 有効。出どころ: オーナー OK 10-22 (「有用性の低いコンテンツ」対策、build-seo-pages.mjs)。確かめ: dist-web の meta robots と sitemap.xml。
 - **Y-83 検索の入口は人が書いた記事**: 検索に出すページはブログ・FAQ など人が書いて独自の数字のある物 (書き方は docs/org/blog/README.md)。巡回だけの Bot (SemrushBot) は robots.txt で止める。
   - 有効。出どころ: オーナー 10-22 (AdSense 不合格への答え)、10-25 (robots.txt)。確かめ: public/robots.txt、Search Console。
 - **Y-84 ベースのページ (/bases/・/en/bases/) は消して 410 を返す**: build-seo-pages.mjs はベースのページを作らず (MAKE_BASES = false、サイトマップだけ書く)、`/bases`・`/bases/*`・`/en/bases`・`/en/bases/*` は Worker (server/web/gone.js) が 410 Gone と小さい案内 (クラフト台・ブログへ) を返す。ヘッダー・フッター (読み物の HTML・ビルドの台本・クラフト台の WebFooter.vue)・トップ (web.html の noscript)・固定ページの本文から「ベース一覧」の導線を日英いっしょに外す。robots.txt では止めない (Googlebot が 410 を見に来られるように)。Search Console の「削除」で接頭辞 `https://exiledesk.com/bases/`・`https://exiledesk.com/en/bases/` を隠すのはオーナー。`/?base=` (Y-16) はそのまま。410 の分だけ Worker を通るのは Y-101 の例外 (Bot の巡回が残る間だけ枠を食う)。
@@ -230,11 +227,11 @@
 
 ## ⑤ 不変条件 (どんな時も成り立つ事)
 
-- **Y-100** 画面の操作 (打つ・回す・スパムシミュ・シミュ・チュートリアル) の間、Worker への取り物は 0 (共有を押した・要望を送った・離れる時の /log、デイリーの名前決め・スタート・提出・投稿の押した時の 1 回と、順位の行を押してレシピを開いた時の記録 (D-50e、11-12) の押した時の 1 回と、挑戦の間だけの木の控え (15 秒まとめて 1 回 + 離れる時に 1 回、D-57b、11-12) = D-57 と、返事の合図 (`/force.txt` の 2 行目) が自分の送った要望の id を含んだ時の返事の問い合わせ 1 回 (U-36 の replyPush) を除く)。
+- **Y-100** 画面の操作 (打つ・回す・スパムシミュ・シミュ・チュートリアル) の間、Worker への取り物は 0。除く物: 共有を押した・要望を送った・離れる時の /log、返事の合図 (`/force.txt` の 2 行目) が自分の送った要望の id を含んだ時の返事の問い合わせ 1 回 (U-36 の replyPush)、デイリーの押した時の 1 回と挑戦の間の木の控え (D-57)。
   - 確かめ: 見張り `scripts/app-watch/emu.mjs` (release.md R-37。クラフト台・MOD 一覧・スパムシミュの間)。シミュの操作の間は棚卸し 10-25 の数え方 (シミュ部長 23 本目)。
-- **Y-101** トップ (/)・読み物・ads.txt・/assets/・絵は Worker を通らない (上限を越えても止まらない)。
+- **Y-101** トップ (/)・読み物・ads.txt・/assets/・絵は Worker を通らない (上限を越えても止まらない。Y-84 の消した住所だけ例外)。
   - 確かめ: server/web/wrangler.jsonc の run_worker_first、本番で叩いて Worker の回数が増えない (棚卸し 10-25 の数え方)。
-- **Y-102** 1460・1461・1440 から本番の D1 (logs・shares)・AE に記録が届かない。
+- **Y-102** 1460・1461・1440 から本番の D1 (logs・shares)・AE に記録が届かない (決めは Y-64)。
   - 確かめ: 見張り `scripts/app-watch/` (release.md R-36〜38。no-log.ts・preview-prod.mjs の送り先と、画面の送り)。本番の D1 に手元の版の記録が無いかはサーバー管理人の日報。
 - **Y-103** /boot.json が取れなくても画面は相場の控えで開いて動く。
   - 確かめ: 1460 (既定は /boot.json が 404)。
