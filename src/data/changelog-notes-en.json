@@ -1,4 +1,26 @@
 {
+  "0.1.774": [
+    "Simulator tree: sibling boxes with no craft placed yet now stack onto the left slot as soon as the slot appears (they no longer jump together the moment you place a craft)",
+    "Simulator tree: when the same item state appears at a shallow and a deeper step, the follow-up branch is now always drawn under the shallower one (paths no longer appear cut off midway)",
+    "Simulator tree: you can now build the ideal paths one lane at a time. Miss boxes stay hidden until every ideal lane is built, then appear together to the right of the ideal lanes. Boxes that would sit under another branch's vertical line are shifted one lane to the right",
+    "Simulator tree: each ideal path now runs straight down in its own column from where it branches to the finish. Where paths merge into the same box, lines no longer cut across the neighboring column",
+    "Simulator tree: result boxes after a Catalyst now read \"Quality raised\"",
+    "Simulator tree: Annulment follow-ups now fold one way. The Annulment craft chip shows \"×n\" (the number of folded boxes) at its top right, with only the box where it stops below. Click ×n to slide the hidden boxes out",
+    "Daily: when you press Done, the reason now names \"any Elemental Resistance\" targets as such (they used to show the Fire Resistance name, etc.)",
+    "Daily: the line at the top of the list now matches how ranks are counted: \"the lower the score (cost ÷ finish rate), the higher you rank\"",
+    "Simulator tree: ideal paths now run straight. The follow-up of the right-hand branch at a split sits directly under its parent, and the ideal path continues to the finish even after an Annulment removes the miss",
+    "Simulator tree: Miss and unset boxes now start from the column to the right of all ideal paths",
+    "Simulator tree: for a Greater two-target craft, hits on only one target stay hidden until Done when a \"both targets\" result exists",
+    "Simulator tree: Annulment follow-ups placed by hand on a miss path also fold into the Annulment chip's \"×n\", and Chaos follow-ups and closed ✦ branches from Fracturing now stack like sibling boxes",
+    "Simulator tree: the line from an Annulment chip back to an earlier step now shows in blue only on hover",
+    "Simulator tree: steps where a Catalyst only raises Quality are now drawn as regular boxes",
+    "Simulator tree: small fixes to lines and layout (only lines passing through a step push boxes aside, the height of the line from a craft chip to its child boxes, Annulment folds now line up with sibling stacks)",
+    "Fixed craft chips and lines disappearing, and saved choices being dropped, when reopening a shared recipe",
+    "Simulator tree: two \"any Elemental Resistance\" targets keep their ①② numbers on boxes, cards, kept mods and Annulment results",
+    "Simulator tree: trees now open at 50% zoom",
+    "Daily: copies no longer jump when you change a craft",
+    "Simulator tree: trees targeting \"any Elemental Resistance\" no longer offer single Fire/Cold/Lightning rows in the craft window"
+  ],
   "0.1.773": [
     "Daily: Fire, Cold and Lightning Resistance challenges (not from posted boxes) are now aimed and counted as \"any Elemental Resistance\", and the challenge card lists one line per resistance",
     "Simulator: \"any Elemental Resistance\" on the final-item card now shows one line per resistance"
