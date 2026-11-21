@@ -8,10 +8,13 @@ import { busLevels, CHIP_HALF, HAND_DY, hopPath, roundPath, type Pos, type Seg }
 import { nudgeLines, segsOfPts } from "./tree-lines-nudge";
 import { gridRoute, sideRoute } from "./tree-lines-grid";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
-import { LINE_Y, type RowLayout } from "../../../services/simulator/tree/tree-row-tops";
+import { LINE_Y, passBoxOn, passFlat, type RowLayout } from "../../../services/simulator/tree/tree-row-tops";
 import { annulLinks, annulStackOn, backTargets, FOLD_H, foldCard, foldOuts, homeMoveOn, linkTargets, stripFolds, stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
-import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle"; import { flag } from "../../../web/release-flags"; import { lvLook } from "./tree-whittle-marks";
+import { stepOf } from "./tree-fail";
+/** 箱の上に乗る札 (結果の名前、TreeBox の -top-[10px]) が箱の上の辺からはみ出す高さ */
+const TAG_UP = 12;
+import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle"; import { flag, type Flag } from "../../../web/release-flags"; import { lvLook } from "./tree-whittle-marks";
 
 /**
  * 進む線 (2026-10-22 整列の定義、オーナー「クソ汚い」の後): 普通の木の図と同じ直角の線。親の下から 1 本下りて (途中に手の札)、
@@ -60,7 +63,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   /** (S-142j ③、スイッチ hitsSide) ↩ の畳み: 親 → 戻り先の箱 (手の札に乗せた時だけ青い線) */
   const backs = computed(() => backTargets(doc.value, fold.value.folds));
   /** 戻りの青い線が避ける箱 (描く箱だけ) */
-  const avoid = computed(() => backs.value.size || (homeMoveOn() && links.value.size) ? boxes.value.filter((b) => b.out !== "pass" && !fold.value.hidden.has(b.id) && !mergedAway(doc.value, b) && !bandAway(doc.value, b)).map((b) => ({ id: b.id, ...posOf(b), w: BOX_W, h: heightOf?.(b.id) || BOX_H })) : []);
+  const avoid = computed(() => backs.value.size || (homeMoveOn() && links.value.size) ? boxes.value.filter((b) => (b.out !== "pass" || passBoxOn()) && !fold.value.hidden.has(b.id) && !mergedAway(doc.value, b) && !bandAway(doc.value, b)).map((b) => ({ id: b.id, ...posOf(b), w: BOX_W, h: heightOf?.(b.id) || BOX_H })) : []);
   /**
    * 手の札 (px, jy) から戻り先の箱の横の辺の真ん中への道 (S-145 の探し方 sideRoute、ほかの箱を避ける)。通れなければ箱の間の列と段の間を折れて進む (gridRoute)、それも無ければ右の外を回る
    * (11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」)
@@ -123,7 +126,9 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   }), LANE_GAP()));
   // 分かれ目 (手の無い箱) も、札を「分かれ目」にして同じ線で下の行の箱へ
   const edges = computed(() => boxes.value.filter((b) => (b.hand || b.split) && (outsOf(b).length || links.value.has(b.id) || backs.value.has(b.id))).map((b) => {
-    const p = posOf(b), pass = b.out === "pass";
+    const p = posOf(b), boxed = passBoxOn(), pass = b.out === "pass" && !boxed;
+    // (S-31c 案) passBox = 通り抜けも普通の箱 / passRow = 箱は無いまま段の高さを取り、手の札は段の札の高さ (線は箱の上の端から札まで通す)
+    const flat = passFlat(b);
     // 通り抜けは箱が無いので、手の札を箱の上の端の所に置き、そこから下りる
     // まとめて描かない箱 (案 A) は、まとめ先の箱へ直に線を引く (同じまとめ先が 2 つあれば 1 本)
     const kids = [...new Map(outsOf(b).map((o) => { const to = toOf(o); return [to, { id: to, c: doc.value.boxes[to]!, q: posOf(doc.value.boxes[to]!) }] as const; })).values()];
@@ -133,7 +138,9 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // 同じ手の帯の組は組の結果で札・枝分かれの高さを決める (組の線が同じ所を通る)
     // 枠ごとに 1 本ずつの時 (S-65c ⑫、スイッチ treeLaneOwnHand) は、帯 → 手の札 → 結果の箱の線を枠の色に (どの枠の枝かを線で追える。11-12 オーナー「線が無いと分かりづらい」)
     const lane: LvClass | null = flag("treeLaneOwnHand") && bandFrom(b) ? lvPart(b.junkKey) ?? null : null, tone = lane ? `rgb(${lvLook(lane).rgb})` : null;
-    const bf = bandFrom(b), lead = bf?.lead ?? b.id, gk = bf && bf.group.length > 1 ? [...new Set(groupOuts(b).map(toOf))] : kids.length ? kids.map((k) => k.id) : links.value.get(b.id) ?? [];
+    // (S-28i ④ (ウ)、スイッチ annulStackFit) 下の子が無く直の線だけの時、自分の箱より上の段の行き先 (同じ段の兄弟の左の枠など) は札の高さに使わない (前は札が箱の中に入った)
+    const below = (k: string): boolean => !flag("annulStackFit" as Flag) || posOf(doc.value.boxes[k]!).y > p.y + (heightOf?.(b.id) || BOX_H);
+    const bf = bandFrom(b), lead = bf?.lead ?? b.id, gk = bf && bf.group.length > 1 ? [...new Set(groupOuts(b).map(toOf))] : kids.length ? kids.map((k) => k.id) : (links.value.get(b.id) ?? []).filter(below);
     // 子が ↩ の畳みだけ (描く子も直に線も無い) の時は、手の札を親の下 LINE_Y に (段の決めがあればその段の札の高さ)
     const top = gk.length ? Math.min(...gk.map((k) => posOf(doc.value.boxes[k]!).y)) : p.y + (heightOf?.(b.id) || BOX_H) + 2 * LINE_Y + 2 * CHIP_HALF, multi = gk.length > 1;
     // 帯の中の枠の箱は帯の真下から (手の名前は帯の中なので札は出さない、band)
@@ -141,15 +148,20 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const px = bf?.col ?? p.x + BOX_W / 2, py = bf?.y ?? (pass ? p.y : p.y + (card ? FOLD_H : BOX_H));
     // 段を揃える (S-68): 札はその段の一番下の枠 + LINE_Y、枝分かれは札の下 + LINE_Y (同じ段の札・枝分かれは同じ高さ)
     const Lr = layout?.() ?? null, r = Lr?.rows.get(lead);
-    const rowJy = Lr && r != null && !pass ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : null;
+    const rowJy = Lr && r != null && !flat ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : null;
     // 畳んだ消去の続きの札の上下 (人の消去の箱 → 札・札 → 止まった箱) は、手の札を前の箱の下端と次の箱の上端の真ん中に (上下の線を同じ長さ。
     // 段の札の高さに揃えると、背の低い札の下の線だけ長くなった。11-07 オーナー「消去と前の枠と次のわくの間において欲しい…不細工にならないように線の長さが」)
     const mid = !pass && !multi && (fold.value.folds.has(b.id) || (!!kids[0] && fold.value.folds.has(kids[0].id)));
     const midJy = mid ? (card ? py : p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2 : null;
-    const jy = pass ? p.y : midJy ?? rowJy ?? top - (multi ? 2 : 1) * LINE_Y - CHIP_HALF;
-    const busY0 = midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));
+    const jy = flat ? p.y : midJy ?? rowJy ?? top - (multi ? 2 : 1) * LINE_Y - CHIP_HALF;
+    // (S-142w 案、スイッチ busMidTag、開発版だけ) 横の線は手の札の下の縁と、次の段の箱の上の札 (「知性が付いた」など、箱の上の辺から TAG_UP はみ出す) の上の縁のちょうど間。
+    // 11-21 オーナー「この赤線したすぎない？ッての札の下枠ッとっ次の枠の上枠の間から赤線でるべきでは」(箱の上の辺で測ると札にくっついて見えた)
+    const midTag = flag("busMidTag" as Flag) && rowJy != null && midJy == null;
+    const busY0 = midTag ? (rowJy! + CHIP_HALF + top - TAG_UP) / 2 : midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));
     // ずらしても手の札の下の縁 + 12 より上へは上げない (段の間を倍にしても札に届かない)
-    const busY = busY0 - Math.max(0, Math.min(busShift.value.get(lead) ?? 0, busY0 - (jy + CHIP_HALF + 12)));
+    // (busMidTag) 重なりを避けるずらし (0・10・20 上へ) は、間の真ん中を中心に上下へ振る (上へだけだと一番上の線が手の札の下にくっついた)
+    const busY = busY0 + (midTag ? 10 : 0) - Math.max(0, Math.min(busShift.value.get(lead) ?? 0, busY0 + (midTag ? 10 : 0) - (jy + CHIP_HALF + 12)));
+    const busYg = busY, busY0g = busY0;
     // 角丸の段付き (React Flow の smoothstep、見本の 3): 親の下から下りて、角を丸めて横へ、角を丸めて子の上の辺へ。
     // 外れ (赤) を先に描き、進む (灰) を上に重ねる (同じ横の棒を通る所は灰に見える)
     // 縦に積んだ箱 (S-142j): 同じ x の兄弟の下の箱は、列の左の脇 (STACK_SIDE) を下りて箱の横から入る (上の箱の裏を通ると上の箱の続きに見える)
@@ -157,8 +169,12 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // (S-142j ③、スイッチ hitsSide) 描く子が無い (↩ の畳みだけ・同じ枠へ直に線だけ) 箱は親の線を手の札で止める (真下に別の親の子の箱を置ける。11-14 オーナー「下に来るはず」)
     const onlyCards = !kids.length;
     const to = kids.map((k) => {
-      const side = under(k), cx = side ? k.q.x - STACK_SIDE : midOf(k.id), cy = k.q.y - (k.c.out === "pass" ? PASS_R : 0), dx = cx - px, r = Math.min(10, Math.abs(dx) / 2), s = Math.sign(dx);
+      const side = under(k), cx = side ? k.q.x - STACK_SIDE : midOf(k.id), cy = k.q.y - (passFlat(k.c) ? PASS_R : 0), dx = cx - px, r = Math.min(10, Math.abs(dx) / 2), s = Math.sign(dx);
       const ey = k.q.y + STACK_IN;
+      // (S-142p ⑧ 案 (イ)、スイッチ junkOneBus、開発版だけ) 外れ (赤) の線は親ごとにずらした棒でなく、子の段のすぐ上の 1 本の通り道 (子の上の辺 − LINE_Y / 2) を通る。
+      // 親の札から真下へそこまで下り、横へ行って箱へ下りる (平行の赤線を何本も走らせない。同じ段の外れの線は重なって 1 本に見える)
+      const junkBus = !midTag && flag("junkOneBus" as Flag) && k.c.out !== "hit" && k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && !side;
+      const busY = junkBus ? Math.max(busY0g, k.q.y - LINE_Y / 2) : busYg;
       // hops = 横の棒が通り過ぎる別の札の縦の線の x (そこに半円の橋を掛ける、下の hopped)
       const mk = (hops: readonly number[]): string => !s ? `M ${px} ${busY - 10} L ${cx} ${cy}`
         : `M ${px} ${busY - 10} L ${px} ${busY - r} Q ${px} ${busY} ${px + s * r} ${busY} `
@@ -200,7 +216,11 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const segs: Seg[] = [{ x0: px, y0: py, x1: px, y1: onlyCards ? jy + CHIP_HALF : busY }, ...kids.flatMap((k) => { const cx = under(k) ? k.q.x - STACK_SIDE : midOf(k.id), y1 = under(k) ? k.q.y + STACK_IN : k.q.y; return [{ x0: px, y0: busY, x1: cx, y1: busY }, { x0: cx, y0: busY, x1: cx, y1 }]; }), ...linkSegs];
     // ↩ の畳みの戻り先への青い線 (手の札に乗せた時だけ描く。TreeCanvas)
     const backLines = (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).map((t) => ({ id: t, d: backPath(px, jy, t) }));
-    return { id: b.id, hand: b.hand, split: b.split?.length, band: !!bf, backLines, chip: lead === b.id, links: (links.value.get(b.id) ?? []).length, backs: backLines.length, lane, stemColor: tone ?? LINE.fwd, jx: px, jy, stem: bf?.turn != null ? `M ${bf.x} ${py} L ${bf.x} ${bf.turn} L ${px} ${bf.turn} L ${px} ${busY - 10}` : `M ${px} ${py} L ${px} ${onlyCards ? jy : busY - 10}`, to, segs, lsegs: linkSegs };
+    // (S-146d 案、スイッチ backOnlyTag) 下に描く行き先が無く ↩ (前の段へ) だけの札は、乗せる前から札の下に小さな「↩ n」を出す (消去の札 ×n の下が空に見えた、r4 の 6 段目)
+    const backOnly = !to.length && backLines.length > 0;
+    // (S-146d ②、11-21 オーナー「戻る段を表示してあげたらいいかもな…7段目とかｎ段目へみたいな感じで探せるし」) 戻り先の段の番号 (左の「n 段目」と同じ数え、小さい順・重なりなし)
+    const backSteps = backOnly ? [...new Set(backLines.map((l) => stepOf(doc.value, l.id)))].sort((a, z) => a - z) : [];
+    return { id: b.id, hand: b.hand, split: b.split?.length, band: !!bf, backLines, backOnly, backSteps, chip: lead === b.id, links: (links.value.get(b.id) ?? []).length, backs: backLines.length, lane, stemColor: tone ?? LINE.fwd, jx: px, jy, stem: bf?.turn != null ? `M ${bf.x} ${py} L ${bf.x} ${bf.turn} L ${px} ${bf.turn} L ${px} ${busY - 10}` : `M ${px} ${py} L ${px} ${onlyCards ? jy : busY - 10}`, to, segs, lsegs: linkSegs };
   }));
   /**
    * 札の幅の上限 (ツリーの座標): 同じ高さの隣の札の真ん中までの近い方の距離 − 12 (両方がその幅でも重ならない)。隣が無ければ CHIP_MAX。

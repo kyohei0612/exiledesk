@@ -10,7 +10,7 @@
  */
 import { BOX_W, type TreeDoc } from "./tree-model";
 import type { RowLayout } from "./tree-row-tops";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 type Row = [number, number];
 
@@ -64,6 +64,9 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
             // 見える縦の線 = 下に描く子がある親・縦に積んだ列の頭だけ (同じ枠への緑の線は linkChipHover で札に乗せた時だけ描くので数えない)。
             // その線の行き先がこの箱なら被りではない (理想手だけの絵で、まん中・右のレーンの手がそのまま下の箱へ行く所)
             if (a === p || !(kids.get(a)!.length > 0 || stackHead(a) || (!flag("linkChipHover") && linkDown.has(a))) || linkTo?.get(a)?.includes(k)) continue;
+            // (S-142p ⑦、スイッチ laneStemThru、開発版だけ・案) 子が全部この段の親の線は、この段の上の横の帯で曲がって箱を通らない (組む途中の 9 段目の空き、オーナーの絵 2)。
+            // この段より下の段へ通り抜ける線 (畳みで段を跨ぐ子) だけを被りに数える
+            if (flag("laneStemThru" as Flag) && kids.get(a)!.length > 0 && !stackHead(a) && !(!flag("linkChipHover") && linkDown.has(a)) &&!kids.get(a)!.some((c) => (L.rows.get(c) ?? r) > r)) continue;
             const cx = x.get(a)! + BOX_W / 2;
             if (cx > kx - gaps.leaf && cx < kx + BOX_W + gaps.leaf) { kx += BOX_W + gaps.deep; moved = true; }
           }
@@ -74,14 +77,89 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
     }
   };
   if (!lane) { for (let r = 1; r < byRow.length; r++) placeRow(r, () => true, -Infinity); return x; }
-  for (let r = 1; r < byRow.length; r++) placeRow(r, (id) => inLane.has(id), -Infinity);
+  // (S-142v、スイッチ laneStraight、開発版だけ・案) レーンは枝ごとの幅 (下の段まで) で兄弟の枝を右へ置き、どの理想手も 1 つ目の子が親の真下に続く
+  if (flag("laneStraight" as Flag)) straightLane(x, kids, inLane, L.rows, ext, gaps.deep);
+  else for (let r = 1; r < byRow.length; r++) placeRow(r, (id) => inLane.has(id), -Infinity);
+  // (S-142p ⑨ 案、スイッチ junkOneCol、開発版だけ) 外れ・未設定の起点は木全体の理想手の一番右の縦の列のすぐ右 (どの段でも同じ列から)。
+  // 11-21 オーナー「縦レーン左から4列目ってはなしじゃないのそもそもこれ　未設定だからって理由で」「未設定は理想手の1レーン右側の縦にくるはず」
+  const oneCol = flag("junkOneCol" as Flag);
+  let laneRight = -Infinity;
+  if (oneCol) for (const id of inLane) if (x.has(id)) laneRight = Math.max(laneRight, x.get(id)! + ext(id)[1]);
+  const beside = !oneCol && flag("junkBesideLane" as Flag);
+  if (beside) besideLane(x, byRow, up, inLane, ext, gaps.deep);
   // 残りは段ごとに、その段のレーンの一番右の箱の右から左詰め (11-21 オーナー「段ごとに詰めておｋ未設定に関しては。どうせ最終チェックおしたら並ばせるし」)
   for (let r = 1; r < byRow.length; r++) {
-    let right = -Infinity;
+    let right = oneCol ? laneRight : -Infinity;
     for (const id of byRow[r] ?? []) if (inLane.has(id) && x.has(id)) right = Math.max(right, x.get(id)! + ext(id)[1]);
-    placeRow(r, (id) => !inLane.has(id), right + gaps.deep);
+    // (案 (ア)) 隣に置いた箱は動かさない。レーンを辿れない箱だけ今どおり右へ
+    if (beside) for (const id of byRow[r] ?? []) if (x.has(id)) right = Math.max(right, x.get(id)! + ext(id)[1]);
+    placeRow(r, (id) => !inLane.has(id) && !(beside && x.has(id)), right + gaps.deep);
   }
   return x;
+}
+
+/**
+ * (S-142v、スイッチ laneStraight、開発版だけ・案) 理想手のレーンをまっすぐに。11-21 オーナー「下の段に被ったら横にずれる上ごとルールなら理想手は基本的にまっすぐなはずだが」。
+ * 段ごとに詰める並べ (placeRow) は上の段が下の段の広がりを知らないので、分かれ目の左の枝の 2 本目が下の段で右の枝の真下に入り、右の枝の続きが押されて曲がる (r3 の 11 段目)。
+ * かわりに枝 (レーンの箱とその下のレーンの箱) ごとに段ごとの左右の端を持ち、1 つ目の子は親の真下、2 つ目からは前の兄弟の枝のどの段とも被らない一番左に置く (= 被った側を上ごと右へ)
+ */
+function straightLane(x: Map<string, number>, kids: ReadonlyMap<string, string[]>, inLane: ReadonlySet<string>, rows: ReadonlyMap<string, number>, ext: (id: string) => Row, gap: number): void {
+  /** 枝の段ごとの [左, 右] (枝の頭の x を 0 とする) と、枝の中の箱の x (同じく 0 から) */
+  type Br = { edge: Map<number, Row>; xs: Map<string, number> };
+  const merge = (to: Br, b: Br, o: number): void => {
+    for (const [r, [l, h]] of b.edge) { const e = to.edge.get(r); to.edge.set(r, e ? [Math.min(e[0], l + o), Math.max(e[1], h + o)] : [l + o, h + o]); }
+    for (const [id, v] of b.xs) to.xs.set(id, v + o);
+  };
+  const branch = (id: string): Br => {
+    const me: Br = { edge: new Map(), xs: new Map([[id, 0]]) };
+    const r = rows.get(id);
+    if (r != null) me.edge.set(r, ext(id));
+    const ks = kids.get(id)!.filter((k) => inLane.has(k));
+    let acc: Br | null = null, last = 0;
+    ks.forEach((k, i) => {
+      const b = branch(k);
+      let o = 0;
+      if (i > 0) {
+        o = last + BOX_W + gap;
+        for (const [rr, [l]] of b.edge) { const e = acc!.edge.get(rr); if (e) o = Math.max(o, e[1] + gap - l); }
+      }
+      if (!acc) acc = { edge: new Map(), xs: new Map() };
+      merge(acc, b, o); last = o;
+    });
+    if (acc) merge(me, acc, 0);
+    return me;
+  };
+  const s = x.get("start")!;
+  for (const [id, v] of branch("start").xs) x.set(id, s + v);
+}
+
+/**
+ * (S-142p ⑧ 案 (ア)、スイッチ junkBesideLane、開発版だけ) レーンの外の箱 (外れ・未設定とその下) を、レーンの右の端の後ろでなく、
+ * 自分のレーン (一番近い上のレーンの箱の列) のすぐ右に段ごとに左から並べる。足りない分だけ右のレーンを全部の段で同じだけ右へ広げる
+ * (レーンの箱の列は段を跨いでそろったまま)。外れへの横の線はレーン 1 本分の短さになる
+ */
+function besideLane(x: Map<string, number>, byRow: string[][], up: ReadonlyMap<string, string>, inLane: ReadonlySet<string>, ext: (id: string) => Row, gap: number): void {
+  const laneXs = [...new Set([...inLane].filter((id) => x.has(id)).map((id) => x.get(id)!))].sort((a, z) => a - z);
+  const colOf = (lx: number): number => laneXs.indexOf(lx);
+  const anchor = (id: string): string | null => { let p = up.get(id); while (p && !inLane.has(p)) p = up.get(p); return p ?? null; };
+  /** 列ごとのレーンの箱の右の端 (列の左から、手の札の幅込み) */
+  const laneRight = laneXs.map(() => BOX_W);
+  for (const id of inLane) if (x.has(id)) { const c = colOf(x.get(id)!); laneRight[c] = Math.max(laneRight[c]!, ext(id)[1]); }
+  /** 段・列ごとの外の箱 (木の並びのまま) */
+  const groups: Array<Map<number, string[]>> = byRow.map((ids) => {
+    const m = new Map<number, string[]>();
+    for (const id of ids ?? []) { if (inLane.has(id) || id === "start") continue; const a = anchor(id); if (!a || !x.has(a)) continue; const c = colOf(x.get(a)!); m.set(c, [...(m.get(c) ?? []), id]); }
+    return m;
+  });
+  const widthOf = (ids: string[]): number => ids.reduce((w, id) => { const e = ext(id); return w + (e[1] - e[0]) + gap; }, 0);
+  const need = laneXs.map((_, c) => Math.max(0, ...groups.map((m) => (m.get(c)?.length ? laneRight[c]! + gap + widthOf(m.get(c)!) : 0))));
+  const shift: number[] = [];
+  for (let c = 0, add = 0; c < laneXs.length; c++) { shift[c] = add; const room = c + 1 < laneXs.length ? laneXs[c + 1]! - laneXs[c]! : Infinity; add += Math.max(0, need[c]! - room); }
+  for (const id of inLane) if (x.has(id)) x.set(id, x.get(id)! + shift[colOf(x.get(id)!)]!);
+  for (const m of groups) for (const [c, ids] of m) {
+    let kx = laneXs[c]! + shift[c]! + laneRight[c]! + gap;
+    for (const id of ids) { const e = ext(id); x.set(id, kx - e[0]); kx += e[1] - e[0] + gap; }
+  }
 }
 
 /**

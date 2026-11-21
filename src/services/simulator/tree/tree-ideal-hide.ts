@@ -7,9 +7,9 @@
  * 狙い無しの手の結果 (打った後・外れが消えた) と当たりの箱は隠さない。完成 (main) の印が 1 つでも付いた木は何も隠さない (完成を押すと一気に出る)。
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
-import type { TreeDoc } from "./tree-model";
+import type { TreeBox, TreeDoc } from "./tree-model";
 import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
-import { idealPath } from "./tree-ideal-first";
+import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
 
 /** 隠す結果の種類 (狙いを持って打って狙い通りにいかなかった結果) */
@@ -26,14 +26,21 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   const bs = Object.values(d.boxes);
   // (S-142p、スイッチ laneBuild、開発版だけ・案) 完成を押した後も、理想手のレーン (当たりの道) に未設定が残る間は隠したまま。
   // レーンを全部組み終えた時に未設定をまとめて出す (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく。を繰り返したら」「そのあとに未設定が多分右側に出現する」)
-  if (bs.some((b) => b.done === "main") && !(flag("laneBuild" as Flag) && (idealPath(d)?.order?.length ?? 0) > 0)) return NONE;
+  if (bs.some((b) => b.done === "main") && !(flag("laneBuild" as Flag) && (lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
   const key = bs.map((b) => `${b.id}:${b.out}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? (b.autoBack ? "a" : "b") : ""}${b.done ?? ""}`).join("|");
   const m = memo.get(d);
   if (m?.key === key) return m.v;
-  const v = new Set(bs.filter((b) => HIDE_OUT.has(b.out) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack)).map((b) => b.id));
+  const part = flag("bothPartHide" as Flag), route = routeSet(d);
+  // (S-142t 案、スイッチ idealRule) 理想手の道の箱は隠さない
+  const v = new Set(bs.filter((b) => (HIDE_OUT.has(b.out) || (part && bothPart(d, b))) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack) && !route?.has(b.id)).map((b) => b.id));
   memo.set(d, { key, v });
   return v;
 }
+/**
+ * (S-22d ②、スイッチ bothPartHide) 2 つ狙いの片方だけ当たり = 同じ手の結果に「2 つとも付いた」の箱があり、自分は狙い 1 つだけの当たり (もう 1 つは外れ MOD)。
+ * 外れの道として隠す。11-21 オーナー「２ＭＯＤ狙いＭＯＤとしてねらってんなら1個ハズレＭＯＤの道はハズレの道としてだから非表示では　１ＭＯＤで狙ってんなら理想手通りだから表示」
+ */
+export const bothPart = (d: TreeDoc, b: TreeBox): boolean => bothPartOf(d, b);
 
 /**
  * (S-142n3 案、開発版で URL に ?idealOnly を付けた時だけ) 理想手だけを描く試し: スタートから当たり・打った後・通り抜け・分かれ目の結果だけを辿った箱
@@ -44,6 +51,9 @@ const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]
 export const idealOnlyOn = (): boolean => DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).has("idealOnly");
 export function idealOnlyHidden(d: TreeDoc): ReadonlySet<string> {
   if (!idealOnlyOn() || !d.boxes.start) return NONE;
+  // (S-142t 案、スイッチ idealRule) 理想手の道の 1 つの辿り (外れが消えたも入れ、偉大の片方だけ当たりは外す)
+  const route = routeSet(d);
+  if (route) return new Set(Object.keys(d.boxes).filter((id) => !route.has(id)));
   const path = new Set<string>();
   const walk = (id: string): void => { if (path.has(id)) return; path.add(id); for (const k of d.boxes[id]?.outs ?? []) if (IDEAL_SIDE.has(d.boxes[k]?.out ?? "")) walk(k); };
   walk("start");

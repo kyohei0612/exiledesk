@@ -7,6 +7,7 @@
  * 名前の印 (S-60) は modId で持つので、「いずれか」の狙いの modId は火・冷気・雷の modId を 1 つずつ使う (札を分ける。置けるのは元素を決めた物と合わせて 3 つまで)。
  */
 import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, tierIndexOf, type AimTarget, type PatchData } from "../../craft-stage/engine";
+import { shallowRef } from "vue";
 import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
@@ -14,6 +15,10 @@ import type { Aim, TreeDoc } from "./tree-model";
 /** まとめる系統 (一般の火・冷気・雷耐性。全ての元素耐性・混沌・2 元素・冒涜・エッセンスの耐性は今のまま) = エンジンの物 */
 export const ELE_FAMILIES = ANY_ELE_FAMILIES;
 export const eleAnyOn = (): boolean => flag("eleAny");
+/** (S-10h3) 手の窓で火・冷気・雷の単体の行を出さない口 (デイリーの D-06d が使う。シミュの木では使わない = 既定 false) */
+const singlesOff = shallowRef(false);
+export const setEleSinglesOff = (b: boolean): void => { singlesOff.value = b; };
+export const eleSinglesOff = (): boolean => singlesOff.value;
 
 /** 一般の火・冷気・雷耐性の MOD か (エンジンの anyEleMod) */
 export const isEleMod = (data: PatchData, modId: string): boolean => anyEleMod(data, modId);
