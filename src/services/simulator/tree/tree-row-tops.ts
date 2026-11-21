@@ -8,7 +8,7 @@
  */
 import { BOX_W, type TreeBox, type TreeDoc } from "./tree-model";
 import { foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { flowDepth } from "./tree-flow-once";
 
 /** 縦の線 1 本の長さ (箱 → 札・札 → 枝分かれ・枝分かれ → 箱、枝分かれの無い時は札 → 箱) */
@@ -16,7 +16,7 @@ import { flowDepth } from "./tree-flow-once";
  * (S-31c 案、開発版だけ) カタリストの通り抜け (品質だけ上げた後、out = pass) の描き方。passBox = 「品質を上げた後」の箱を描く (11-21 オーナーの答えで (イ) を入れた。(ア) の passRow = 箱を描かず段の高さだけ取る形はやめた)。
  * 切ると今の形 (高さ 0、札が上に詰まる)
  */
-export const passBoxOn = (): boolean => flag("passBox" as Flag);
+export const passBoxOn = (): boolean => flag("passBox");
 export const passTallOn = (): boolean => passBoxOn();
 /** 通り抜けを箱の無い高さ 0 の点として扱うか (今の形) */
 export const passFlat = (b: TreeBox): boolean => b.out === "pass" && !passTallOn();

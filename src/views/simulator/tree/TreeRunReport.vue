@@ -19,7 +19,7 @@ import { tr } from "../../../i18n/lang";
 import { driveHead } from "./hole-check";
 import { simOp } from "../../../web/track";
 import TreeGoalStop from "./TreeGoalStop.vue";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
 /** note = 見出しの下の 1 行 (スマホの 10 人の「振れます」、S-94e。11-07〜11-10 は 100 人で渡していなかった) */
@@ -47,7 +47,7 @@ const rest = computed(() => uses.value.slice(SHOW).reduce((a, u) => a + u.div, 0
 /** 一番お金を使った箱 (1 人あたり、上位 3) */
 const spend = computed(() => Object.entries(props.result.boxes).filter(([, b]) => b.spend > 0.005).sort((a, z) => z[1].spend - a[1].spend).slice(0, 3));
 /** (S-70d、スイッチ runSumWords) 見出しの言葉・確定フラクチャーの内訳・始まりの品の行 */
-const words = flag("runSumWords" as Flag);
+const words = flag("runSumWords");
 /** 確定フラクチャーの行の内訳: オーブ・お告げ 3 回分と、当たるまでの作り直し 2 回分 (神) */
 const redoLine = (b: { spend: number; redo?: number }): string => tr(`オーブ・お告げ 3 回分 ${div(b.spend - (b.redo ?? 0))} 神 ／ 当たるまでの作り直し 2 回分 ${div(b.redo ?? 0)} 神`, `orb + omens ×3 ${div(b.spend - (b.redo ?? 0))} div / redo ×2 until it lands ${div(b.redo ?? 0)} div`);
 /** 確定フラクチャーで足した始まりの品 (1 人あたりの数・神)。値段が無ければ神は — */

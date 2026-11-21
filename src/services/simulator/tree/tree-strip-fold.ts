@@ -9,7 +9,7 @@
 import { ref, type Ref } from "vue";
 import { effectOf } from "./tree-hands";
 import { subtree, type TreeBox, type TreeDoc } from "./tree-model";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 import { frontOf } from "./tree-front-path";
 import { treeOrder } from "./tree-order";
@@ -34,7 +34,7 @@ export interface StripFold { head: string; mids: string[]; stops: string[]; step
  * (S-28i ③、スイッチ annulStack、開発版だけ) 消去の続きは人が置いた消去の箱 (head = keep) を普通に描き、その手の札 1 枚に ×n (n = 隠した箱の数)、
  * 下に止まった箱だけを並べる (annulHeadFolds。カオスは S-28h ② の札のまま)。開くと下へ滑る (use-fold-slide)
  */
-export const annulStackOn = (): boolean => flag("annulStack" as Flag);
+export const annulStackOn = (): boolean => flag("annulStack");
 /** 札 (TreeStripFold) を描く畳みか (重ねる畳み・直に線・↩ の畳みは札を描かない) */
 export const foldCard = (folds: ReadonlyMap<string, StripFold>, id: string): boolean => { const f = folds.get(id); return !!f && !f.stack && !f.link && !f.back; };
 /** 縦に重ねる畳み (head の箱を前に描く、S-28i) */
@@ -124,7 +124,7 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱 (理想手で狙った消去の「外れが消えた」と続き) は間の箱にせず、止まった箱と同じに描く
   const route = routeSet(d);
   // (S-28j 案、スイッチ annulHandFold、開発版だけ) 外れの道で人が 1 手ずつ置いた消去の続きも、一番上の人の消去の札 ×n に畳む (r4 の 22 手。前は自動の消去だけ畳んだ)
-  const hand = flag("annulHandFold" as Flag);
+  const hand = flag("annulHandFold");
   const midOf = (b: TreeBox): boolean => (inner(b) || (hand && isAnnul(b) && !b.done)) && !route?.has(b.id);
   for (const h of Object.values(d.boxes)) {
     if (!isAnnul(h) || h.autoAnnul) continue;
@@ -169,9 +169,9 @@ const drawnTarget = (d: TreeDoc, t: string, hidden: ReadonlySet<string>, keeps?:
   return t;
 };
 /** (S-146c 案、スイッチ annulBackHover、開発版だけ) 消去の札からの線も、前の段へ戻る行き先は乗せた時だけの青い線にするか */
-const annulBackOn = (): boolean => flag("annulBackHover" as Flag);
+const annulBackOn = (): boolean => flag("annulBackHover");
 /** (S-28i ④、スイッチ annulStackFit) 消去の畳みが組む線を兄弟の重ねと合わせるか */
-const annulFitOn = (): boolean => annulStackOn() && flag("annulStackFit" as Flag);
+const annulFitOn = (): boolean => annulStackOn() && flag("annulStackFit");
 const keepMemo = new WeakMap<ReadonlyMap<string, StripFold>, Map<string, string>>();
 /**
  * (S-28i ④) 兄弟の重ね (S-28h ④) で後ろに重ねた枠の頭 → 左の枠。重ねた枠を指す線は左の枠へ引く (S-28h ④ の「ほかの親の手の札からも左の枠へ線」)。

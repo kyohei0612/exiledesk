@@ -8,12 +8,12 @@
  * 描く場所だけ (木の中身・回す・精査・保存は変えない)
  */
 import type { TreeDoc } from "./tree-model";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { laneGoneOn, routeSet } from "./tree-ideal-first";
 
 /** 完成への道の結果 (S-142j ⑤ の当たりの道と同じ辿り) */
 const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]);
-export const idealLineOn = (): boolean => flag("idealLine" as Flag);
+export const idealLineOn = (): boolean => flag("idealLine");
 
 /** スタートから当たりの側だけでたどれる箱 */
 export function idealSide(d: TreeDoc): Set<string> {

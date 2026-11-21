@@ -10,7 +10,7 @@
  */
 import { familiesOf, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTarget, isInfiniteEssence } from "../../craft-stage/apply-essence";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { subtree, type Aim, type TreeDoc } from "./tree-model";
 import { aimTargetOf } from "./tree-ele-any";
 import { effectOf } from "./tree-hands";
@@ -22,7 +22,7 @@ import { sameAimMod } from "./tree-hand-core";
  * 箱 id とその下の手で、段で結果が変わる物: 削減 (MOD レベル)・目標を決めた神 (値) があれば all、エッセンス / 合金は同格以上の比べ (S-33e) の相手の系統だけ
  */
 function tierSensitiveBelow(data: PatchData, doc: TreeDoc, id: string, item: StageItem): { all: boolean; fams: Set<string> } {
-  const fams = new Set<string>(), whittleToo = !flag("aimFloorWhittle" as Flag);
+  const fams = new Set<string>(), whittleToo = !flag("aimFloorWhittle");
   for (const x of subtree(doc, id)) {
     const h = doc.boxes[x]?.hand;
     if (!h) continue;

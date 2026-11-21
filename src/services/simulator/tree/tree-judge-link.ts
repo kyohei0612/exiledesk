@@ -11,7 +11,7 @@ import { DIVINE_LT, isDivineAim } from "./tree-divine";
 import { effectOf, isRuneHand } from "./tree-hands";
 import { treeOrder } from "./tree-order";
 import { outKey } from "./tree-recipe-v1";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { hitsOn, idealPath } from "./tree-ideal-first";
 
 /** (スイッチ joinChainFix、S-50h) 表 FLAGS の行はブラックが入れる。入るまでは名前だけ (開発版では入り、本番では RELEASED に足すまで切れる) */
@@ -263,7 +263,7 @@ const liftHeld = new WeakSet<TreeDoc>();
 export function holdLift(doc: TreeDoc, on: boolean): void { if (on) liftHeld.add(doc); else liftHeld.delete(doc); }
 /** 木全体で、手のある箱の手と下を浅い段の手の無い同じ枠の箱へ移す (S-51e)。S-51d の幹のまとめの後に呼ぶ。移したら true */
 export function liftToShallow(doc: TreeDoc, judge: () => Judge): boolean {
-  if (!flag("trunkShallow" as Flag) || liftHeld.has(doc)) return false;
+  if (!flag("trunkShallow") || liftHeld.has(doc)) return false;
   let changed = false;
   for (let n = 0; n < 64; n++) {
     const j = judge(), cmp = shallow(doc);

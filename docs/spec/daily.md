@@ -281,7 +281,7 @@
 - **D-60e 完成形のカードの段の札はエミュと同じ**: お題の完成形 (挑戦の木の右の窓・MOD 一覧) のカードは、エッセンス・合金で付く MOD (D-04b で替えた・足した物も) の段の札を、エミュ・シミュと同じく P0 / S0 と出し、横に「エッセンス」「合金」の札 (StageItemCard の `cardTierName`・`craftedKindOf`、スイッチ essCard)。デイリーだけ別の出し方にしない。 — 有効 / オーナー 11-11「ア」(全部のカードで今のまま S0。完成形のエッセンスの MOD の「S0」の問いへの答え、元の決めは 10-24「トレードと同じ 0」)
 - **D-61 広告**: 一覧・お題・投稿のページは文章のページで両脇の枠 (Y-20)。挑戦のページ (`daily-start`、フラクチャー選び・木) は操作の画面なので枠なし (WebApp の `textPage` から外した、11-05 デイリー部長 3)。投稿の中のエミュ (`q=post-emu`、D-12) も操作の画面なので枠なし。幅 1279 以下の下の記事・チャンネルの段も、シミュの木と同じく出さない。 — 有効 (v0.1.688 で本番)
 - **D-62 日英**: U-60〜62。用語集に足す残りは ⑦ の 3。 — 有効 (v0.1.688 で本番)
-- **D-63 スイッチ**: デイリーの土台は `daily`。個別の仕組みのスイッチ (dailyShare・dailyLive・dailyFit・dailyNumLine など) は名前を `daily` で始めるのが基本 (例外 sureFracAll・nickWidth・emuToDaily・recipeFrozen など)。名前と本番かどうかは `src/web/release-flags.ts` の FLAGS・RELEASED が正で、項目の状態の語と合わせる。 — 有効 / 出どころ 11-21 の設計図の見直し (実物はスイッチが多数)
+- **D-63 スイッチ**: デイリーの土台は `daily`。個別の仕組みのスイッチ (dailyShare・dailyLive・dailyFit・dailyNumLine など) は名前を `daily` で始めるのが基本 (例外 sureFracAll・nickWidth・emuToDaily・recipeFrozen など)。名前と本番かどうかは `src/web/release-flags-list.ts` の FLAGS・`release-flags.ts` の RELEASED が正で、項目の状態の語と合わせる。 — 有効 / 出どころ 11-21 の設計図の見直し (実物はスイッチが多数)
 
 ## ⑤ 不変条件
 

@@ -14,7 +14,7 @@ import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../ser
 import { stepOf } from "./tree-fail";
 /** 箱の上に乗る札 (結果の名前、TreeBox の -top-[10px]) が箱の上の辺からはみ出す高さ */
 const TAG_UP = 12;
-import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle"; import { flag, type Flag } from "../../../web/release-flags"; import { lvLook } from "./tree-whittle-marks";
+import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle"; import { flag } from "../../../web/release-flags"; import { lvLook } from "./tree-whittle-marks";
 
 /**
  * 進む線 (2026-10-22 整列の定義、オーナー「クソ汚い」の後): 普通の木の図と同じ直角の線。親の下から 1 本下りて (途中に手の札)、
@@ -157,7 +157,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // 枠ごとに 1 本ずつの時 (S-65c ⑫、スイッチ treeLaneOwnHand) は、帯 → 手の札 → 結果の箱の線を枠の色に (どの枠の枝かを線で追える。11-12 オーナー「線が無いと分かりづらい」)
     const lane: LvClass | null = flag("treeLaneOwnHand") && bandFrom(b) ? lvPart(b.junkKey) ?? null : null, tone = lane ? `rgb(${lvLook(lane).rgb})` : null;
     // (S-28i ④ (ウ)、スイッチ annulStackFit) 下の子が無く直の線だけの時、自分の箱より上の段の行き先 (同じ段の兄弟の左の枠など) は札の高さに使わない (前は札が箱の中に入った)
-    const below = (k: string): boolean => !flag("annulStackFit" as Flag) || posOf(doc.value.boxes[k]!).y > p.y + (heightOf?.(b.id) || BOX_H);
+    const below = (k: string): boolean => !flag("annulStackFit") || posOf(doc.value.boxes[k]!).y > p.y + (heightOf?.(b.id) || BOX_H);
     const bf = bandFrom(b), lead = bf?.lead ?? b.id, gk = bf && bf.group.length > 1 ? [...new Set(groupOuts(b).map(toOf))] : kids.length ? kids.map((k) => k.id) : (links.value.get(b.id) ?? []).filter(below);
     // 子が ↩ の畳みだけ (描く子も直に線も無い) の時は、手の札を親の下 LINE_Y に (段の決めがあればその段の札の高さ)
     const top = gk.length ? Math.min(...gk.map((k) => posOf(doc.value.boxes[k]!).y)) : p.y + (heightOf?.(b.id) || BOX_H) + 2 * LINE_Y + 2 * CHIP_HALF, multi = gk.length > 1;
@@ -175,7 +175,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // (S-142w 案、スイッチ busMidTag、開発版だけ) 横の線は手の札の下の縁と、次の段の箱の上の札 (「知性が付いた」など、箱の上の辺から TAG_UP はみ出す) の上の縁のちょうど間。
     // 11-21 オーナー「この赤線したすぎない？ッての札の下枠ッとっ次の枠の上枠の間から赤線でるべきでは」(箱の上の辺で測ると札にくっついて見えた)
     // 畳んだ消去の続きの札 (midJy) の線も同じ組に入れる (やめた案 10 イの通り道に乗っていた線。イを消すとずらしで札にくっついた)
-    const midTag = flag("busMidTag" as Flag) && ((rowJy != null && midJy == null) || (midJy != null && !flat));
+    const midTag = flag("busMidTag") && ((rowJy != null && midJy == null) || (midJy != null && !flat));
     // (busMidTag) 札の下の縁は札の本物の背で測る (手 + お告げ 2 つの 3 行の札は見込みの CHIP_HALF より 15 高い。同じ行き先の段の組の中で一番下の札の縁にそろえる)
     const row = midTag ? busRow.value.get(lead) : undefined, half = chipHalfOf(b), chipBot = row && row.bot > -Infinity ? row.bot : (midJy ?? rowJy ?? 0) + half;
     const busY0 = midTag ? (chipBot + top - TAG_UP) / 2 : midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));

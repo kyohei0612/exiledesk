@@ -8,7 +8,7 @@
  */
 import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, tierIndexOf, type AimTarget, type PatchData } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 
@@ -24,7 +24,7 @@ export const eleSinglesOff = (): boolean => singlesOff.value;
  * 箱の MOD の行・最終チェックの固まった外れの名前・「エミュで試す」が見る。シミュの木では false (見え方は変わらない)
  */
 export const eleDailyOn = (doc?: Pick<TreeDoc, "dailyPast" | "memoAims"> | null): boolean =>
-  singlesOff.value || (flag("dailyEleAll" as Flag) && !!doc?.dailyPast && !!doc.memoAims?.some((a) => a.anyEle));
+  singlesOff.value || (flag("dailyEleAll") && !!doc?.dailyPast && !!doc.memoAims?.some((a) => a.anyEle));
 /** デイリーの「いずれか」の木で、一般の火・冷気・雷耐性の MOD の文の元素の語を「いずれかの元素耐性」に (それ以外はそのまま) */
 export const eleDailyText = (data: PatchData, doc: Pick<TreeDoc, "dailyPast" | "memoAims"> | null | undefined, modId: string, text: string): string =>
   eleDailyOn(doc) && isEleMod(data, modId) ? eleAnyText(text) : text;

@@ -39,7 +39,7 @@ const hooks = existsSync(hookDir) ? readdirSync(hookDir) : [];
 const scripts = walk(path.join(R, "scripts")).filter((f) => /\.(mjs|js|ts|cjs|ps1|py)$/.test(f));
 const tests = walk(path.join(R, "tests")).filter((f) => /\.test\.ts$/.test(f));
 const flagsT = rd("src/web/release-flags.ts");
-const flagNames = [...flagsT.matchAll(/^\s{2}([A-Za-z][A-Za-z0-9]+):\s/gm)].map((m) => m[1]);
+const flagNames = [...rd("src/web/release-flags-list.ts").matchAll(/^\s{2}([A-Za-z][A-Za-z0-9]+):\s/gm)].map((m) => m[1]);
 const FL = flagsT.split(/\r?\n/); const ra = FL.findIndex((l) => /^const RELEASED\b/.test(l)); let rb = ra; while (rb < FL.length && !/^\]\)/.test(FL[rb])) rb++;
 const released = new Set((FL.slice(ra, rb).join("\n").replace(/\/\/.*$/gm, "").match(/"[A-Za-z0-9]+"/g) || []).map((x) => x.slice(1, -1)));
 const wts = git("worktree", "list", "--porcelain").split(/\r?\n/).filter((l) => l.startsWith("worktree ")).map((l) => l.slice(9));

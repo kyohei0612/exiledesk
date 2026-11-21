@@ -10,7 +10,7 @@
  */
 import { BOX_W, type TreeDoc } from "./tree-model";
 import type { RowLayout } from "./tree-row-tops";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 type Row = [number, number];
 
@@ -66,7 +66,7 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
             if (a === p || !(kids.get(a)!.length > 0 || stackHead(a) || (!flag("linkChipHover") && linkDown.has(a))) || linkTo?.get(a)?.includes(k)) continue;
             // (S-142p ⑦、スイッチ laneStemThru、開発版だけ・案) 子が全部この段の親の線は、この段の上の横の帯で曲がって箱を通らない (組む途中の 9 段目の空き、オーナーの絵 2)。
             // この段より下の段へ通り抜ける線 (畳みで段を跨ぐ子) だけを被りに数える
-            if (flag("laneStemThru" as Flag) && kids.get(a)!.length > 0 && !stackHead(a) && !(!flag("linkChipHover") && linkDown.has(a)) &&!kids.get(a)!.some((c) => (L.rows.get(c) ?? r) > r)) continue;
+            if (flag("laneStemThru") && kids.get(a)!.length > 0 && !stackHead(a) && !(!flag("linkChipHover") && linkDown.has(a)) &&!kids.get(a)!.some((c) => (L.rows.get(c) ?? r) > r)) continue;
             const cx = x.get(a)! + BOX_W / 2;
             if (cx > kx - gaps.leaf && cx < kx + BOX_W + gaps.leaf) { kx += BOX_W + gaps.deep; moved = true; }
           }
@@ -78,11 +78,11 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
   };
   if (!lane) { for (let r = 1; r < byRow.length; r++) placeRow(r, () => true, -Infinity); return x; }
   // (S-142v、スイッチ laneStraight、開発版だけ・案) レーンは枝ごとの幅 (下の段まで) で兄弟の枝を右へ置き、どの理想手も 1 つ目の子が親の真下に続く
-  if (flag("laneStraight" as Flag)) straightLane(x, kids, inLane, L.rows, ext, gaps.deep);
+  if (flag("laneStraight")) straightLane(x, kids, inLane, L.rows, ext, gaps.deep);
   else for (let r = 1; r < byRow.length; r++) placeRow(r, (id) => inLane.has(id), -Infinity);
   // (S-142p ⑨ 案、スイッチ junkOneCol、開発版だけ) 外れ・未設定の起点は木全体の理想手の一番右の縦の列のすぐ右 (どの段でも同じ列から)。
   // 11-21 オーナー「縦レーン左から4列目ってはなしじゃないのそもそもこれ　未設定だからって理由で」「未設定は理想手の1レーン右側の縦にくるはず」
-  const oneCol = flag("junkOneCol" as Flag);
+  const oneCol = flag("junkOneCol");
   let laneRight = -Infinity;
   if (oneCol) for (const id of inLane) if (x.has(id)) laneRight = Math.max(laneRight, x.get(id)! + ext(id)[1]);
   // 残りは段ごとに、その段のレーンの一番右の箱の右から左詰め (11-21 オーナー「段ごとに詰めておｋ未設定に関しては。どうせ最終チェックおしたら並ばせるし」)

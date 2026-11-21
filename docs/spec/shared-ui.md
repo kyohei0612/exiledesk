@@ -179,7 +179,7 @@
 
 ### G. スイッチ
 
-- **U-70 OK 前の UI はスイッチの下**: 見た目・操作の変更は `src/web/release-flags.ts` の FLAGS に名前と説明 (中身・commit) を 1 行足し、`flag("名前") ? 新しい形 : 本番の形` で作る。本番のビルドで切れ、開発版・dev サーバーで入る (G-08)。
+- **U-70 OK 前の UI はスイッチの下**: 見た目・操作の変更は `src/web/release-flags-list.ts` の FLAGS に名前と説明 (中身・commit) を 1 行足し、`flag("名前") ? 新しい形 : 本番の形` で作る (`as Flag` で名前だけ渡さない。表は 11-21 に release-flags.ts から分けた)。本番のビルドで切れ、開発版・dev サーバーで入る (G-08)。
   - 有効。出どころ: オーナー 10-24「今本番に出てるやつそっくり出す」(docs/org/dev/notes/2026-10-24-main-release.md)。確かめ: 本番の作り (preview:prod) で前の形・--dev で新しい形の両方。
 - **U-71 CSS だけの直し**: CSS だけの直しは `:root[data-flag-名前の小文字] …` の下に書く (main.ts の markFlags が入っているスイッチを <html> に印)。
   - 有効。出どころ: 同上。確かめ: 同上。

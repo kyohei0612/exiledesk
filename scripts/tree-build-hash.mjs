@@ -32,8 +32,10 @@ async function walk(dir) {
 export async function onFlags(root = process.cwd(), dev = process.env.VITE_DEV_PREVIEW === "1") {
   const src = (await readFile(join(root, "src/web/release-flags.ts"), "utf8")).replace(/\r\n/g, "\n");
   const part = (head, end) => { const i = src.indexOf(head); if (i < 0) throw new Error(`release-flags.ts に ${head} が無い`); return src.slice(i + head.length, src.indexOf(end, i)); };
+  // 名前 → 中身の表 FLAGS は 11-21 に release-flags-list.ts へ分けた (RELEASED は release-flags.ts のまま)
+  const listSrc = (await readFile(join(root, "src/web/release-flags-list.ts"), "utf8")).replace(/\r\n/g, "\n");
   const list = dev
-    ? [...part("export const FLAGS = {", "\n};").matchAll(/^ {2}"?([A-Za-z0-9_]+)"?\s*:/gm)].map((m) => m[1])
+    ? [...listSrc.slice(listSrc.indexOf("export const FLAGS = {")).matchAll(/^ {2}"?([A-Za-z0-9_]+)"?\s*:/gm)].map((m) => m[1])
     : [...part("const RELEASED: ReadonlySet<Flag> = new Set<Flag>([", "]);").replace(/\/\/.*$/gm, "").matchAll(/"([A-Za-z0-9_]+)"/g)].map((m) => m[1]);
   return [...new Set(list)].sort();
 }

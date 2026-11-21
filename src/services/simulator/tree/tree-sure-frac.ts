@@ -11,7 +11,7 @@ import { FRACTURE_POOL } from "../sim-odds";
 import { newlyFractured } from "./tree-frac-pick";
 import { effectOf, engineOmens } from "./tree-hands";
 import { fractureMarks, multiFracWhite, startsFractured, type Hand, type TreeDoc } from "./tree-model";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 
 /**
@@ -82,7 +82,7 @@ export const sureFracRedo = (): number => (flag("sureFracAll") ? FRACTURE_POOL -
 export type FracRedo = Record<string, { div: number; items: number }>;
 /** 作り直し分を箱 at に足す (まとめの内訳 S-70d、スイッチ runSumWords の間だけ数える。100 人回しの数は変えない) */
 export function fracRedoAdd(acc: FracRedo, at: string, div: number, items: number): void {
-  if (!flag("runSumWords" as Flag) || (!div && !items)) return;
+  if (!flag("runSumWords") || (!div && !items)) return;
   const a = (acc[at] ??= { div: 0, items: 0 });
   a.div += div; a.items += items;
 }

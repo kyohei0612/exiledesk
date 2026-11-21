@@ -14,7 +14,7 @@
 | 開発版の作り (1461) | `pnpm preview:prod -- --dev --head` で立つ開発版のビルド (スイッチ全部オン、`window.__simMonkey` あり)。commit 済みの HEAD から作業場 `ExileDesk-preview` で作る。見張りは 10-29 から dev 1440 で回すので、開発版のビルドに関わる物を見る時だけ立てる (オーナーの確かめには使わない、R-13)。http://dev.exiledesk.localhost:1461/ |
 | dev サーバー (1440) | `pnpm dev:web`。直しが数秒で入る。作る・確かめる・見張り (R-15) 用 (スイッチ全部オン、`window.__simMonkey` あり)。オーナーの確かめもここ (ブラックの「確認して」の時、R-13) |
 | 作業場 | `C:/Users/kyohei/ExileDesk-preview` (detached の git worktree)。本体の書きかけを入れずに作る・出す所 |
-| スイッチ | `release-flags.ts` の `FLAGS` (名前 → 中身) と `RELEASED` (本番に入れた名前の一覧) |
+| スイッチ | `release-flags-list.ts` の `FLAGS` (名前 → 中身、11-21 に分けた) と `release-flags.ts` の `RELEASED` (本番に入れた名前の一覧)・`flag()` |
 | 裏方 | 利用者の画面・動きが変わらない変更 (録画モード・計測・読み物のページ・絵の差し替え・見張りの台本など) |
 | 見張り | `scripts/sim-watch/watch.mjs`。見本の木を窓なし Chrome で開き、前 (基準) と違う所と、どの木でも成り立つ決まり (⑤) を数える。シミュ以外は `scripts/app-watch/` (static・emu・pages、R-35〜38) |
 | 基準 | `scripts/sim-watch/baseline.json` の `dev` (開発版 = 10-29 から dev 1440 で `--dev`。前は 1461) と `prod` (1460、10-28 の数のまま)。前の数・札・表示・決まりの合わない所。30 人の欄 (`run30`・`runStuck30`) は R-17 の時 (動きをわざと変えた時など) だけ取る。出す条件ではない (R-15) |

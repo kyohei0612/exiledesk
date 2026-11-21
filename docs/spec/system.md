@@ -180,7 +180,7 @@
 - **Y-71 手元の環境は本番に書かない**: 1460 / 1461 は本番の wrangler.jsonc のまま workerd で立てるが、D1 は手元の写し、記録は Y-64。dist-web (本番に出す物) を触らない。
   - 有効。出どころ: 10-24 (docs/org/analytics/notes/2026-10-24-local-prod-env.md、scripts/preview-prod.mjs)。確かめ: Y-102。
   - 例外: 開発版 (1440・1461) から要望を送ると本番に届く (preview-prod.mjs「本番の /boot.json を読むだけ。要望を送ると本番に届く」)。有効。出どころ: オーナー 10-28「おｋ」(今のまま)。
-- **Y-72 本番と開発版の分け目はスイッチ 1 か所**: 本番に出していない物の出し分けは `src/web/release-flags.ts` (FLAGS・RELEASED・`flag()`) 1 か所で、開発版の印は `DEV_BUILD` (`import.meta.env.DEV` か `VITE_DEV_PREVIEW=1`)。書き方は U-70〜73、開け方は R-02。
+- **Y-72 本番と開発版の分け目はスイッチ 1 か所**: 本番に出していない物の出し分けは `src/web/release-flags.ts` (RELEASED・`flag()`、名前 → 中身の表 FLAGS は隣の `release-flags-list.ts`) 1 か所で、開発版の印は `DEV_BUILD` (`import.meta.env.DEV` か `VITE_DEV_PREVIEW=1`)。書き方は U-70〜73、開け方は R-02。
   - 有効。出どころ: オーナー 10-24「今本番に出てるやつそっくり出す」。確かめ: コードを読む (`flag()` と RELEASED、本番のビルドでは DEV_BUILD が偽)。開発版の側は dev 1440。広告の枠 (`utils/ads.ts` の AD_FRAMES) も DEV_BUILD を使う (10-28)。
 - **Y-73 1 日の枠は Worker の回数で数え、操作で増やさない**: 枠に数えるのは Worker が動いた回数だけ (静的なファイルは数えない)。どの画面でも操作で Worker への取り物を増やさない (Y-01・Y-30・Y-40)。普段は枠の 1 割以下に収める。
   - 有効。出どころ: 10-23 (開発版だけで 11.9 万回、docs/org/analytics/notes/2026-10-23-workers-limit.md)・10-25 棚卸し (1 人 1 訪問 2〜4 回、月 10 万 PV でも 1 日 1 万弱)。確かめ: Cloudflare の集計 (毎朝、サーバー管理人)。

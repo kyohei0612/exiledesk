@@ -22,7 +22,7 @@ import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
 import { restoreWhittlePre } from "./tree-whittle-pre";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、S-107d) */
 function sameMarkLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
@@ -216,8 +216,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
   // (スイッチ liftReplay、S-51e ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
   // 組み直しの途中は自動の ↩ で深い兄弟に手が付き、浅い箱の下の決めの置き場が無かった (11-21 オーナー r2・r3: 2 回目の消去の後のカオス・完全な高貴が「前の版の決め」で外れた)
-  for (let n = 0; n < (flag("liftReplay" as Flag) ? 4 : 1); n++) {
-    const keys0 = flag("liftReplay" as Flag) ? pathKeysOf(d) : null;
+  for (let n = 0; n < (flag("liftReplay") ? 4 : 1); n++) {
+    const keys0 = flag("liftReplay") ? pathKeysOf(d) : null;
     holdLift(d, false);
     if (!liftToShallow(d, () => judgeMemo(data, d))) break;
     linkLeftovers(data, d); mergeIntoBacked(data, d);
