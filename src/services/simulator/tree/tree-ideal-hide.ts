@@ -8,7 +8,7 @@
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
 import type { TreeBox, TreeDoc } from "./tree-model";
-import { DEV_BUILD, flag } from "../../../web/release-flags";
+import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
 import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
 
@@ -27,6 +27,9 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   // (S-142p、スイッチ laneBuild、開発版だけ・案) 完成を押した後も、理想手のレーン (当たりの道) に未設定が残る間は隠したまま。
   // レーンを全部組み終えた時に未設定をまとめて出す (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく。を繰り返したら」「そのあとに未設定が多分右側に出現する」)
   if (bs.some((b) => b.done === "main") && !(flag("laneBuild") && (lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
+  // (S-142n4、スイッチ idealHideAll、開発版だけ・案) 完成の印が 1 つも無い間は、理想手の道の外を手のある箱も枝ごと全部隠す = 理想手を組む形。
+  // 戻すで完成の前まで戻った時に、完成の後に組んだ外れの道 (手のある外れの箱とその下) が出たままだった (11-22 オーナー「ハズレMDOも表示されない理想手を組む形に戻して」)
+  if (flag("idealHideAll" as Flag) && !bs.some((b) => b.done === "main") && d.boxes.start) return offPath(d);
   const key = bs.map((b) => `${b.id}:${b.out}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? (b.autoBack ? "a" : "b") : ""}${b.done ?? ""}`).join("|");
   const m = memo.get(d);
   if (m?.key === key) return m.v;
@@ -51,6 +54,10 @@ const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]
 export const idealOnlyOn = (): boolean => DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).has("idealOnly");
 export function idealOnlyHidden(d: TreeDoc): ReadonlySet<string> {
   if (!idealOnlyOn() || !d.boxes.start) return NONE;
+  return offPath(d);
+}
+/** 理想手の道の外の箱 (S-142t ① の辿り、スイッチ idealRule が閉じていれば S-142r の当たりの道) */
+function offPath(d: TreeDoc): ReadonlySet<string> {
   // (S-142t 案、スイッチ idealRule) 理想手の道の 1 つの辿り (外れが消えたも入れ、偉大の片方だけ当たりは外す)
   const route = routeSet(d);
   if (route) return new Set(Object.keys(d.boxes).filter((id) => !route.has(id)));
