@@ -77,7 +77,9 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
     }
   };
   if (!lane) { for (let r = 1; r < byRow.length; r++) placeRow(r, () => true, -Infinity); return x; }
-  for (let r = 1; r < byRow.length; r++) placeRow(r, (id) => inLane.has(id), -Infinity);
+  // (S-142v、スイッチ laneStraight、開発版だけ・案) レーンは枝ごとの幅 (下の段まで) で兄弟の枝を右へ置き、どの理想手も 1 つ目の子が親の真下に続く
+  if (flag("laneStraight" as Flag)) straightLane(x, kids, inLane, L.rows, ext, gaps.deep);
+  else for (let r = 1; r < byRow.length; r++) placeRow(r, (id) => inLane.has(id), -Infinity);
   const beside = flag("junkBesideLane" as Flag);
   if (beside) besideLane(x, byRow, up, inLane, ext, gaps.deep);
   // 残りは段ごとに、その段のレーンの一番右の箱の右から左詰め (11-21 オーナー「段ごとに詰めておｋ未設定に関しては。どうせ最終チェックおしたら並ばせるし」)
@@ -89,6 +91,41 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
     placeRow(r, (id) => !inLane.has(id) && !(beside && x.has(id)), right + gaps.deep);
   }
   return x;
+}
+
+/**
+ * (S-142v、スイッチ laneStraight、開発版だけ・案) 理想手のレーンをまっすぐに。11-21 オーナー「下の段に被ったら横にずれる上ごとルールなら理想手は基本的にまっすぐなはずだが」。
+ * 段ごとに詰める並べ (placeRow) は上の段が下の段の広がりを知らないので、分かれ目の左の枝の 2 本目が下の段で右の枝の真下に入り、右の枝の続きが押されて曲がる (r3 の 11 段目)。
+ * かわりに枝 (レーンの箱とその下のレーンの箱) ごとに段ごとの左右の端を持ち、1 つ目の子は親の真下、2 つ目からは前の兄弟の枝のどの段とも被らない一番左に置く (= 被った側を上ごと右へ)
+ */
+function straightLane(x: Map<string, number>, kids: ReadonlyMap<string, string[]>, inLane: ReadonlySet<string>, rows: ReadonlyMap<string, number>, ext: (id: string) => Row, gap: number): void {
+  /** 枝の段ごとの [左, 右] (枝の頭の x を 0 とする) と、枝の中の箱の x (同じく 0 から) */
+  type Br = { edge: Map<number, Row>; xs: Map<string, number> };
+  const merge = (to: Br, b: Br, o: number): void => {
+    for (const [r, [l, h]] of b.edge) { const e = to.edge.get(r); to.edge.set(r, e ? [Math.min(e[0], l + o), Math.max(e[1], h + o)] : [l + o, h + o]); }
+    for (const [id, v] of b.xs) to.xs.set(id, v + o);
+  };
+  const branch = (id: string): Br => {
+    const me: Br = { edge: new Map(), xs: new Map([[id, 0]]) };
+    const r = rows.get(id);
+    if (r != null) me.edge.set(r, ext(id));
+    const ks = kids.get(id)!.filter((k) => inLane.has(k));
+    let acc: Br | null = null, last = 0;
+    ks.forEach((k, i) => {
+      const b = branch(k);
+      let o = 0;
+      if (i > 0) {
+        o = last + BOX_W + gap;
+        for (const [rr, [l]] of b.edge) { const e = acc!.edge.get(rr); if (e) o = Math.max(o, e[1] + gap - l); }
+      }
+      if (!acc) acc = { edge: new Map(), xs: new Map() };
+      merge(acc, b, o); last = o;
+    });
+    if (acc) merge(me, acc, 0);
+    return me;
+  };
+  const s = x.get("start")!;
+  for (const [id, v] of branch("start").xs) x.set(id, s + v);
 }
 
 /**
