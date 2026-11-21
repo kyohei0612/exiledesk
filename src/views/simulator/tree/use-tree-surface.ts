@@ -11,7 +11,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import type { TreeBox as Box, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { bandAway } from "../../../services/simulator/tree/tree-band";
-import { CHIP_K, laneMarks, laneYs, rowLayout } from "../../../services/simulator/tree/tree-row-tops";
+import { CHIP_K, laneMarks, laneYs, passBoxOn, rowLayout } from "../../../services/simulator/tree/tree-row-tops";
 import { placeTree } from "../../../services/simulator/tree/tree-place";
 import type { KeptOrder } from "../../../services/simulator/tree/tree-place-order";
 import { useStripOpen } from "../../../services/simulator/tree/tree-strip-fold";
@@ -96,8 +96,8 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   setStackOff(() => tutOn.value); // (S-28h ④) チュートリアルのコースの中は兄弟の枠を畳まない (目印 T-13 の箱が消えるため)
   const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes, p.stuckAt), toggle: (head: string): void => void slide.toggle(head) };
   /** 描く箱 (品質だけ上げた後の通り抜け pass は箱を描かず、打つ手の札の下に次の札か＋、tree-model の OutKind) */
-  const shown = computed(() => boxes.value.filter((b) => b.out !== "pass" && !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
-  const passes = computed(() => boxes.value.filter((b) => b.out === "pass"));
+  const shown = computed(() => boxes.value.filter((b) => (b.out !== "pass" || passBoxOn()) && !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
+  const passes = computed(() => boxes.value.filter((b) => b.out === "pass" && !passBoxOn())); // (S-31c 案 passBox) 箱を描く時は箱の＋
   /** 開いた時は箱を上の段から順に出す (データが来てから。use-tree-reveal.ts) */
   const rv = useTreeReveal(shown, () => !!s.data.value, opened, t.bigStepNow);
   /** 出ている箱どうしの線と札だけ描く (通り抜けは箱が無いので数えない) */

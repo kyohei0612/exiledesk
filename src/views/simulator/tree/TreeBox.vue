@@ -14,7 +14,7 @@ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue"
 import { craftStage as s } from "../../../state/craft-stage";
 import { boxCardOf } from "./box-card";
 import { previewUse } from "../../../services/craft-stage/engine";
-import { LINE_Y } from "../../../services/simulator/tree/tree-row-tops";
+import { LINE_Y, passBoxOn } from "../../../services/simulator/tree/tree-row-tops";
 import { CHIP_HALF } from "./tree-lines";
 import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model-ops";
 import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
@@ -78,7 +78,7 @@ const CARD_W = BOX_W - 16;
 /** 当たりの箱の「次の手が未定」は赤くせず静かな印だけ (足りない所には数える。10-26 オーナー「一旦整理してA」) */
 /** 同じ段の箱は縦の大きさも揃える: 中身は上詰め、下の行は下の辺へ (S-141b、スイッチ rowFit)。中身だけの高さ = 箱の高さ − 伸ばした分 (fill) を測って use-row-fit へ */
 const rootEl = ref<HTMLElement>(), fillEl = ref<HTMLElement>();
-const fitH = computed(() => (props.x === undefined && props.box.out !== "pass" ? rowFitOf(sd.doc.value, props.box.id) : 0));
+const fitH = computed(() => (props.x === undefined && (props.box.out !== "pass" || passBoxOn()) ? rowFitOf(sd.doc.value, props.box.id) : 0));
 let ro: ResizeObserver | null = null;
 onMounted(() => { if (props.x !== undefined || !rootEl.value) return; ro = new ResizeObserver(() => { const r = rootEl.value; if (r) setNatural(props.box.id, Math.round(r.offsetHeight - (fillEl.value?.offsetHeight ?? 0))); }); ro.observe(rootEl.value); });
 onBeforeUnmount(() => ro?.disconnect());
