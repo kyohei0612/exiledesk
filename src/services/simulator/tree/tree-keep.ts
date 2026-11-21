@@ -4,11 +4,11 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { omensFor, parseKey, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
-import { isMissMod, missAims } from "./tree-miss";
+import { eleBindOn, eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
@@ -24,6 +24,23 @@ export const keptAimsOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undef
 export function keptAimedOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, aimed: ReadonlySet<string> | null | undefined): ReadonlySet<string> | null | undefined {
   const k = keptAimsOf(data, doc, h);
   return k ? new Set([...k, ...fractureMarks(doc)].map((a) => a.modId)) : aimed;
+}
+
+/** 打つ前の品 before で「いずれか」の n 番が取った MOD (番号は完成形の「いずれか」の並び = 手の窓の eleAimOf と同じ結び eleClaimOf、スイッチ eleBind) */
+export function eleClaimedOf(data: PatchData, doc: TreeDoc, before: StageItem): ReadonlyMap<number, StageMod> {
+  const any = (doc.memoAims ?? []).filter((a) => a.anyEle);
+  if (!any.length || !eleBindOn()) return new Map();
+  return new Map([...eleClaimOf(before, missAims(data, any))].map(([m, t]) => [t.anyEle!, m] as const));
+}
+/**
+ * 残したい MOD を決めた手 (S-27・S-27d) の「いずれか」の札を、打つ前の品でその番号が取った MOD の元素の普通の札にする (S-10h2 ⑤)。
+ * 「いずれか」のまま数えると、☑ した方が消えても残った別の元素耐性が当たりを取り直して「外れが消えた」になった
+ * (11-22 オーナー「１MODしかえらんでないのにどっちも残る判定になる」)。取った MOD が無い札はそのまま。品に付いた「いずれか」の札は数えから外す (tree-outcome の countedAims)
+ */
+export function pinEleKeep(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem): Hand | null | undefined {
+  if (!isKeepHand(h) || !h.keep.some((a) => a.anyEle)) return h;
+  const got = eleClaimedOf(data, doc, before);
+  return { ...h, keep: h.keep.map((a) => { const m = a.anyEle ? got.get(a.anyEle) : undefined; if (!m) return a; const { anyEle: _n, eleTiers: _t, eleSkip: _s, ...r } = a; return { ...r, modId: m.modId }; }) };
 }
 
 /** goneOf の覚え (1 手ごとに人の数だけ呼ぶ。手と MOD の組が同じなら同じ) */

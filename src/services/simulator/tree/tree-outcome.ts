@@ -18,7 +18,7 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge";
-import { goalTierOf, gotOf, isSwapEssence, keptAimedOf, keptAimsOf, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
+import { eleClaimedOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable";
 import { sureFracMissing, sureFracOn } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
@@ -225,8 +225,8 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   if (key && after === before) { const hold = essenceHold(data, before, key); if (hold) return { out: hold === "blocked" || flag("essSameStop") ? "blocked" : "hit", hits: [] }; }
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
   const am = withoutUnaimed(data, doc, before, aimed, noStones(data, doc, h, keptAimedOf(data, doc, h, aimed)));
-  const aims = countedAims(data, doc, h, before, aims0, aimed);
-  const raw = boxOutcomeRaw(data, doc, h, own, before, after, aims);
+  const hp = pinEleKeep(data, doc, h, before), aims = countedAims(data, doc, hp, before, aims0, aimed); // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
+  const raw = boxOutcomeRaw(data, doc, hp, own, before, after, aims);
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
     const fo = withGot(data, nextKeyed(doc, h, raw, before, after, am), before, after, got);
@@ -314,7 +314,7 @@ function countedAims(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   const am = noStones(data, doc, h, keptAimedOf(data, doc, h, aimed));
   if (!am) return [...aims0];
   const counted = keptPlus(data, doc, h, mineOf(data, before, aims0, am));
-  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, a.modId));
+  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, a.modId) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
 }
 /**
  * ☑ の無い完成形の MOD は残したい MOD に選んであってもこの人では外れ (消えたら外れが消えた、S-22・S-27d)。自動で写した消去の残したい MOD を、
@@ -455,7 +455,7 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
         // 消えて「狙いが消えた」になるのは打つ前の ☑ で付いた狙いだけ = 回す時の handOutcome と同じ札 (countedAims)。☑ の無い完成形の MOD は外れなので、
         // 骨が消しても外れの側 (外れ・未発現のまま なら打った後) に入る (11-07。前は木の狙い全部で数え、☑ の無い完成形の MOD が消えると手を置く時だけ「狙いが消えた」の箱が出た。
         // 10-28 モンキー 6 の錬金術の打った後のキャストも同じ)。残したい MOD を決めた骨は、その MOD が消えた時だけ狙いが消えた (S-27d、countedAims の中)
-        const held = countedAims(data, doc, h, it, aims, aimed);
+        const held = countedAims(data, doc, pinEleKeep(data, doc, h, it), it, aims, aimed);
         const lostOf = (o: { item: StageItem }): number => aimDiff(data, it, o.item, held, { sameText: true }).lost.length;
         if (outs.some((o) => lostOf(o))) veiledLost = true;
         // 狙いを消さない結果があるか (満杯の側で全部が狙いなら、骨は必ず狙いを消す = 当たり・外れ・打った後の箱は起こらない。10-28 冒涜まわりの確かめ)
