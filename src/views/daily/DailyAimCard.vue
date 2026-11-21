@@ -8,7 +8,8 @@ import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { craftStage as s } from "../../state/craft-stage";
 import { usePhone } from "../../utils/use-phone";
-import { tierRankLabel } from "../../services/craft-stage/engine";
+import { anyEleMod, tierRankLabel } from "../../services/craft-stage/engine";
+import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import { eleCardTags } from "./daily-ele";
 import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
 import { withTopicQuality } from "./daily-quality-item";
@@ -37,7 +38,10 @@ const item = computed(() => {
   return it && data ? withTopicQuality(data, it, props.quality) : it;
 });
 // 「いずれか」の行の札は daily-ele の 1 か所で作る (フラクチャーを選ぶ画面のカードと同じ、D-06d ①)
-const eleTags = computed((): Map<string, RowTag> | null => { const data = s.data.value; return props.ele && data ? eleCardTags(data, props.aims, props.fractured) : null; });
+// 投稿の確かめ (読んだ品の ✦) も「いずれか」の字で (D-06e ⑤ = 単体の行を出さない。✦ の印は品の側で出る)。一覧・締めた日のカードはもともと fractured を渡さない
+const eleTags = computed((): Map<string, RowTag> | null => { const data = s.data.value; return props.ele && data ? eleCardTags(data, props.aims) : null; });
+/** カードに乗らない狙いの字: 「いずれか」で見せるカードは火・冷気・雷の語を替える (D-06e ⑤。印つきの狙いは字がもう「いずれか」) */
+const leftText = (a: DailyAim): string => { const data = s.data.value, t = tr(a.ja, a.en); return props.ele && data && anyEleMod(data, a.modId) ? eleAnyText(t) : t; };
 /** カードに乗らなかった狙い (枠が足りない等)。黙って消さず文で下に出す */
 const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.find((a) => a.modId === x.modId)).filter((a): a is DailyAim => !!a));
 </script>
@@ -48,7 +52,7 @@ const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.fin
     <p v-else class="text-[14px] opacity-70">{{ tr("読み込み中", "Loading") }}</p>
     <DailyEssNote v-if="essNote && item" :day="day" :quality="quality" :style="{ width: '100%', maxWidth: `${width ?? (phone ? 340 : 400)}px` }" />
     <ul v-if="left.length" data-daily-aim-left class="mt-2 text-[14px]">
-      <li v-for="a in left" :key="a.modId">{{ tr(`カードに乗らない狙い: ${a.ja}`, `Not on the card: ${a.en}`) }} <small>{{ tierRankLabel(a.tier) }}</small></li>
+      <li v-for="a in left" :key="a.modId">{{ tr("カードに乗らない狙い: ", "Not on the card: ") }}{{ leftText(a) }} <small>{{ tierRankLabel(a.tier) }}</small></li>
     </ul>
   </div>
 </template>
