@@ -150,7 +150,7 @@ watch(treeOn, (on) => {
   startObs = new MutationObserver(find);
   startObs.observe(root, { childList: true, subtree: true });
 }, { immediate: true, flush: "post" });
-onBeforeUnmount(() => startObs?.disconnect());
+onBeforeUnmount(() => { startObs?.disconnect(); setEleTopic(null); }); // 挑戦の画面を出たらシミュの木へ「いずれか」の印 (手の窓の単体の行を出さない、D-06d ②) を残さない
 function restart(): void {
   restarting.value = false;
   if (!tryOf.value || over.value) return;

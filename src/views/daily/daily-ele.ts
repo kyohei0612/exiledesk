@@ -8,7 +8,7 @@
  * 今のお題がどちらか (と、木を組む時のデータ) は挑戦の画面・16:00 の検算が setEleTopic で置く (daily-judge-day の setJudgeDay と同じ置き方)
  */
 import { anyEleIds, anyEleMod, type PatchData, type StageMod } from "../../services/craft-stage/engine";
-import { eleAnyText, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
+import { eleAnyText, setEleSinglesOff, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
 import type { Aim } from "../../services/simulator/tree/tree-model";
 import { flag, type Flag } from "../../web/release-flags";
 import { tr } from "../../i18n/lang";
@@ -20,6 +20,7 @@ let topicData: PatchData | null = null;
 export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchData | null): void {
   on = flag("dailyEleAny" as Flag) && fromBox === false;
   if (data) topicData = data;
+  setEleSinglesOff(on && flag("dailyEleAll" as Flag)); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 S-10h3)
 }
 export const eleTopicNow = (): boolean => on;
 /** 今のお題のデータ (setEleTopic が置いた物) */
