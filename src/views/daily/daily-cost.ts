@@ -137,7 +137,7 @@ export function markMet(data: PatchData, doc: TreeDoc, aims: readonly { modId: s
  */
 export function runCost(data: PatchData, topic: { base: string; ilvl: number; aims: readonly GenAim[]; seed: number; perBox?: boolean; /** 箱の投稿のお題か (false = 忍者産。火・冷気・雷を「いずれか」で数える D-06c。無ければ元素ごと) */ fromBox?: boolean; /** お題の日 (日の門を見る。無ければ前の物差し) */ day?: string; /** お題の品質 (D-03d、無ければ品質を見ない) */ quality?: TopicQuality | null }, recipe: string | Record<string, unknown>, price: (key: string) => number): { cost: number; rate: number } | null {
   setJudgeDay(topic.day);
-  setEleTopic(topic.fromBox, data);
+  setEleTopic(topic.fromBox, data, topic.aims);
   const raw = typeof recipe === "string" ? (JSON.parse(recipe) as Record<string, unknown>) : recipe;
   // シミュの「いずれかの元素耐性」(S-10h ④) に読み替えさせない印 (daily-open.ts と同じ)。お題の判定は元素ごと
   const doc = rebuildTree(data, healRecipeV1({ ...raw, eleAny: 1 }));

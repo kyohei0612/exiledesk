@@ -8,8 +8,8 @@ import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { craftStage as s } from "../../state/craft-stage";
 import { usePhone } from "../../utils/use-phone";
-import { anyEleMod, tierRankLabel } from "../../services/craft-stage/engine";
-import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
+import { tierRankLabel } from "../../services/craft-stage/engine";
+import { eleCardTags } from "./daily-ele";
 import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
 import { withTopicQuality } from "./daily-quality-item";
 import { placeWithSlots } from "../simulator/tree/tree-slot-mods";
@@ -23,12 +23,6 @@ import type { TopicQuality } from "./daily-quality";
 /** ele = 忍者産のお題 (D-06c): 火・冷気・雷の狙いを 1 本ずつ「いずれかの元素耐性」の行で見せる (2 つなら 2 行。「× n」の 1 行では 1 つで完成と読めるため、オーナー 11-20。✦ の狙いは元素のまま) */
 const props = defineProps<{ ele?: boolean; base: string; ilvl: number; aims: readonly DailyAim[]; width?: number; essNote?: boolean; fractured?: readonly boolean[]; /** お題の id (注意書きの字を完成の物差しの日の門に合わせる、D-37e3) */ day?: string; /** 完成形の品質 (D-03d)。カードの品質の行に出す */ quality?: TopicQuality | null }>();
 const phone = usePhone();
-/** 「いずれか」で見せる狙い (段の厳しい順。行ごとに札を付ける) */
-const eleRows = computed(() => {
-  const data = s.data.value;
-  if (!props.ele || !data) return [];
-  return props.aims.filter((a, i) => !props.fractured?.[i] && anyEleMod(data, a.modId)).sort((x, y) => x.tier - y.tier);
-});
 const placed = computed(() => {
   const data = s.data.value;
   if (!data) return null;
@@ -42,12 +36,8 @@ const item = computed(() => {
   const it = placed.value?.item ?? null, data = s.data.value;
   return it && data ? withTopicQuality(data, it, props.quality) : it;
 });
-const eleTags = computed((): Map<string, RowTag> | null => {
-  const n = eleRows.value.length;
-  if (!n) return null;
-  const title = n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で完成`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で完成", "Any one of fire / cold / lightning at this tier or better");
-  return new Map(eleRows.value.map((a): [string, RowTag] => [a.modId, { text: eleAnyText(tr(a.ja, a.en)), replace: true, tone: "info", title }]));
-});
+// 「いずれか」の行の札は daily-ele の 1 か所で作る (フラクチャーを選ぶ画面のカードと同じ、D-06d ①)
+const eleTags = computed((): Map<string, RowTag> | null => { const data = s.data.value; return props.ele && data ? eleCardTags(data, props.aims, props.fractured) : null; });
 /** カードに乗らなかった狙い (枠が足りない等)。黙って消さず文で下に出す */
 const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.find((a) => a.modId === x.modId)).filter((a): a is DailyAim => !!a));
 </script>

@@ -8,21 +8,38 @@
  * 今のお題がどちらか (と、木を組む時のデータ) は挑戦の画面・16:00 の検算が setEleTopic で置く (daily-judge-day の setJudgeDay と同じ置き方)
  */
 import { anyEleIds, anyEleMod, type PatchData, type StageMod } from "../../services/craft-stage/engine";
-import { eleAnyText, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
+import { eleAnyText, setEleSinglesOff, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
 import type { Aim } from "../../services/simulator/tree/tree-model";
 import { flag, type Flag } from "../../web/release-flags";
+import { tr } from "../../i18n/lang";
+import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
 
 let on = false;
 let topicData: PatchData | null = null;
-/** 今 判定・組み立てをしているお題が「いずれか」で狙うお題か (箱の投稿でない = fromBox が false の時だけ。分からない時は今までどおり元素ごと) */
-export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchData | null): void {
-  on = flag("dailyEleAny" as Flag) && fromBox === false;
+/**
+ * 今 判定・組み立てをしているお題が「いずれか」で狙うお題か: 箱の投稿でない (fromBox が false) か、取り込みで「いずれか」の印 (anyEle) を持った狙いがある (D-06e、箱のお題も)。
+ * 分からない時は今までどおり元素ごと
+ */
+export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchData | null, aims?: readonly { anyEle?: 1 }[] | null): void {
+  on = flag("dailyEleAny" as Flag) && (fromBox === false || !!aims?.some((a) => a.anyEle));
   if (data) topicData = data;
+  setEleSinglesOff(on && flag("dailyEleAll" as Flag)); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 S-10h3)
 }
 export const eleTopicNow = (): boolean => on;
+/** 今のお題のデータ (setEleTopic が置いた物) */
+export const eleTopicData = (): PatchData | null => topicData;
 
 /** その狙いを「いずれか」で数えるか (今のお題が忍者産で、狙いが一般の火・冷気・雷耐性) */
 export const eleAim = (data: PatchData, a: { modId: string }): boolean => on && anyEleMod(data, a.modId);
+
+/**
+ * お題を取り込む時 (16:00 の台本) に一般の火・冷気・雷耐性の狙いを「いずれか」で持つ (D-06e、スイッチ dailyEleAll。オーナー 11-21「自動で取得した瞬間にいずれか　に変えてね」)。
+ * 印 anyEle を足し、字も「いずれかの元素耐性 (幅)%」に。modId は元の元素のまま (段の幅の鍵・古い画面の読み)。カオス・全て・2 元素・冒涜は今のまま。スイッチが切れている間はそのまま
+ */
+export function eleAnyAims<A extends { modId: string; ja: string; en: string; anyEle?: 1 }>(data: PatchData, aims: readonly A[]): A[] {
+  if (!flag("dailyEleAll" as Flag)) return [...aims];
+  return aims.map((a) => (!a.anyEle && anyEleMod(data, a.modId) ? { ...a, anyEle: 1 as const, ja: eleAnyText(a.ja), en: eleAnyText(a.en) } : a));
+}
 
 /**
  * 「いずれか」で数える狙いのうち、品の MOD で埋まらない物 (段の厳しい順に割り当て。段が入れ子なので、厳しい狙いから届く MOD を 1 つずつ取れば足りるかが決まる)。
@@ -45,9 +62,32 @@ export function eleUnmet<A extends { modId: string; tier: number }>(data: PatchD
  */
 export const eleMissText = (data: PatchData, a: { modId: string }, text: string): string => (flag("dailyEleReason" as Flag) && eleAim(data, a) ? eleAnyText(text) : text);
 
-/** お題の木の完成形の狙いを「いずれか」に (✦ と冒涜で付ける物は元素のまま)。今のお題が忍者産でない・データが無い時はそのまま */
+/**
+ * D-06d (スイッチ dailyEleAll、オーナー 11-21「…それぞれ耐性を選ばせる必要ないよ」): フラクチャーを選ぶ画面も「いずれか」で見せ、押した行はそのまま ✦ (元素は選ばせない)。
+ * 品に固める MOD はその行のお題の元の元素、木の完成形の ✦ は「いずれか」の ✦ (eleGoals)
+ */
+export const eleAllOn = (): boolean => on && flag("dailyEleAll" as Flag);
+
+/**
+ * お題の完成形のカード (一覧・締めた日の DailyAimCard、フラクチャーを選ぶ画面) の「いずれか」の行の札 (D-06c ④・D-06d ①)。カードの行は 1 か所ここで作る。
+ * ✦ の狙い (fractured) と「いずれか」で数えない狙いは元素のまま。行が無ければ null
+ */
+export function eleCardTags(data: PatchData, aims: readonly { modId: string; tier: number; ja: string; en: string }[], fractured?: readonly boolean[]): Map<string, RowTag> | null {
+  const rows = aims.filter((a, i) => !fractured?.[i] && anyEleMod(data, a.modId)).sort((x, y) => x.tier - y.tier);
+  const n = rows.length;
+  if (!n) return null;
+  const title = n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で完成`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で完成", "Any one of fire / cold / lightning at this tier or better");
+  return new Map(rows.map((a): [string, RowTag] => [a.modId, { text: eleAnyText(tr(a.ja, a.en)), replace: true, tone: "info", title }]));
+}
+
+/**
+ * お題の木の完成形の狙いを「いずれか」に (冒涜で付ける物は元素のまま)。✦ の狙いは D-06d (dailyEleAll) の間は「いずれか」の ✦
+ * (シミュで「いずれか」を ✦ で付けた形 = S-10h ①、品に固める MOD はお題の元の元素のまま)、スイッチが切れている間は元素のまま (D-06c ②)。
+ * 今のお題が忍者産でない・データが無い時はそのまま
+ */
 export function eleGoals(list: Aim[], data: PatchData | null | undefined = topicData): Aim[] {
   if (!on || !data) return list;
-  const conv = list.map((a) => (!a.fractured && a.via !== "desecrated" && anyEleMod(data, a.modId) ? { ...a, anyEle: 1 } : a));
+  const fr = eleAllOn();
+  const conv = list.map((a) => ((fr || !a.fractured) && a.via !== "desecrated" && anyEleMod(data, a.modId) ? { ...a, anyEle: 1 } : a));
   return conv.some((a) => a.anyEle) ? tidyGoals(data, conv) : list;
 }
