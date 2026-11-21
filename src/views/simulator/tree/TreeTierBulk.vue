@@ -43,7 +43,9 @@ const lines = computed<Line[]>(() => {
   const at = (g: Aim): number => { const i = card.findIndex((m) => isAimMod(data, g, m.modId)); return i < 0 ? 999 : i; };
   const rank = (g: Aim): number => (sideOfMod(data, g.modId) === "prefix" ? 0 : 2) + (g.fractured ? 0 : 1);
   return [...t.goals.value].sort((a, z) => rank(a) - rank(z) || at(a) - at(z)).flatMap((goal) => {
-    const is = (id: string | undefined): boolean => !!id && isAimMod(data, goal, id);
+    // 「いずれか」の狙いは借りた元素の行の段を使う (段は火・冷気・雷で同じ並び。番号つきの札は単体の行と同じ MOD と見ないので、前は段の選びが空だった)
+    const key = goal.anyEle ? { modId: goal.modId, tier: goal.tier } : goal;
+    const is = (id: string | undefined): boolean => !!id && isAimMod(data, key, id);
     const row = t.rows.value.find((r) => is(r.id) || r.tiers.some((x) => is(x.modId)));
     const all = (row?.tiers ?? []).filter((x) => !x.modId || is(x.modId));
     const now = all.find((x) => x.tier === goal.tier);
