@@ -22,7 +22,7 @@ import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
 import { restoreWhittlePre } from "./tree-whittle-pre";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、S-107d) */
 function sameMarkLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
@@ -214,7 +214,27 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   holdAnnul(d, false);
   if (flag("treeNoAnnulAuto") && extendAnnul(data, d)) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
-  holdLift(d, false); if (liftToShallow(d, () => judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
+  // (スイッチ liftReplay、S-51e ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
+  // 組み直しの途中は自動の ↩ で深い兄弟に手が付き、浅い箱の下の決めの置き場が無かった (11-21 オーナー r2・r3: 2 回目の消去の後のカオス・完全な高貴が「前の版の決め」で外れた)
+  for (let n = 0; n < (flag("liftReplay" as Flag) ? 4 : 1); n++) {
+    const keys0 = flag("liftReplay" as Flag) ? pathKeysOf(d) : null;
+    holdLift(d, false);
+    if (!liftToShallow(d, () => judgeMemo(data, d))) break;
+    linkLeftovers(data, d); mergeIntoBacked(data, d);
+    if (!keys0) break;
+    const now = pathKeysOf(d), moved = new Set([...now].filter(([id, k]) => keys0.get(id) !== k).map(([id]) => id));
+    const roots = [...moved].filter((id) => !moved.has(d.boxes[id]?.parent ?? "") && placed.has(d.boxes[id]?.parent ?? ""));
+    const want = roots.flatMap((id): Array<[string, string, string]> => {
+      const par = d.boxes[id]!.parent!, [pk, pat] = placed.get(par)!, ck = childKeysOf(d, par, pk).find(([c]) => c === id)?.[1];
+      const sk = ck ? pat + ck.slice(pk.length) : null;
+      return sk && [...picks.keys()].some((p) => !used.has(p) && (p === sk || p.startsWith(`${sk}/`))) ? [[id, ck!, sk]] : [];
+    });
+    if (!want.length) break;
+    holdLift(d, true);
+    q.push(...want);
+    yield* drain(); flushBacks(); linkLeftovers(data, d); mergeIntoBacked(data, d);
+  }
+  holdLift(d, false);
   fillHeldHi(d); // ヒネコラで持つ削減の「高い」の枠は既定で打たない (S-39 ②b、11-11)
   linkAllSameHi(d); // 「エッセンスと同じ MOD (同格以上)」は押していなければ既定の統合 (保存・見直しで外れていても、S-33e ⑥)
   // 決めを打ち直した箱が後の見直しで消えた (同じ手なら戻るで下を畳んだ) 札も要確認
