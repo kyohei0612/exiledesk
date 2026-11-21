@@ -2,7 +2,7 @@
  * tree-hand-plan.ts — 箱の次に打つ手の決め方 (TreeHandShelf.vue から分けた、2026-10-24)。棚の画面 (TreeHandShelf)・手を決めた時の組み替え (SimTreePage の pickHand)・
  * 開発の時だけの猿の口 (sim-monkey.ts) が同じ関数を呼ぶ (別の打ち方を作らない、メモ feedback-sim-no-own-logic)。中身はエンジンの入口と木の関数を呼ぶだけ
  */
-import { treeOrder } from "../../../services/simulator/tree/tree-order"; import { nextEleOnly } from "../../../services/simulator/tree/tree-ele-any"; import { withEleReuse } from "../../../services/simulator/tree/tree-ele-reuse";
+import { treeOrder } from "../../../services/simulator/tree/tree-order"; import { eleMarkOf, nextEleOnly } from "../../../services/simulator/tree/tree-ele-any"; import { withEleReuse } from "../../../services/simulator/tree/tree-ele-reuse";
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { afterHandSet } from "../../../services/simulator/tree/tree-same-frame";
 import { foldMisses, holdsAt } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
@@ -126,7 +126,7 @@ export function handOf(p: HandPick): Hand {
     // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も (S-27d。消せる MOD が無い手には呼ぶ側が渡さない)
     // 「いずれか」の印 (番号・段の並び・数えない系統) は残す (S-10h2 ⑤⑦。前は modId と段だけにして、2 本 ☑ の消去の「狙いが消えた」が ①② に分かれず、
     // 兄弟枠への写し (S-190d ①) が借りた元素の札で比べて写らなかった = 11-22 レシピ 2 の b84→b87)。置いた後は木の揃え (tidyEleAny) が完成形どおりに直す
-    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.anyEle ? { anyEle: a.anyEle, ...(a.eleTiers?.length ? { eleTiers: [...a.eleTiers] } : {}), ...(a.eleSkip?.length ? { eleSkip: [...a.eleSkip] } : {}) } : {}) })) } : {}),
+    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a), ...(a.eleOne ? { eleOne: true } : {}) })) } : {}),
     ...(p.veil && isBone(p.held) ? { veil: p.veil } : {}),
     ...(p.targets?.length && rerollsValues(p.held) ? { targets: p.targets.map((x) => ({ ...x })), ...(p.foreReset ? { foreReset: true as const } : {}) } : {}),
   };
@@ -186,7 +186,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
       // 見本を幾つか見て、どれかに付いている完成の狙いは全部札に (見本 1 つだと、そこで冒涜で付いていた冷気耐性が札に入らず、ほかの人で固定された冷気耐性が外れの箱に入った、10-27 夜)
       const items = [item, ...[2, 3, 4].map((seed) => sampleOf(data, doc, boxId, seed).item)];
       const fixable = (it: StageItem): StageItem => { const ms = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !unfracturable(data, it, m)); return { ...it, prefixes: ms.filter((m) => m.side === "prefix"), suffixes: ms.filter((m) => m.side === "suffix") }; };
-      return alignEssenceAims(data, doc, (doc.memoAims ?? []).filter((a) => items.some((it) => aimHeldOn(data, fixable(it), a, { sameText: true }))).map((a) => ({ modId: a.modId, tier: a.tier })));
+      return alignEssenceAims(data, doc, (doc.memoAims ?? []).filter((a) => items.some((it) => aimHeldOn(data, fixable(it), a, { sameText: true }))).map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a) })));
     }
     return fractureMarks(doc).filter((a) => aimHeldOn(data, item, a, { sameText: true }));
   }

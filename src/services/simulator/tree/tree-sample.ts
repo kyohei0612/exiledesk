@@ -8,7 +8,7 @@
  */
 import { frameSample } from "./tree-frame";
 import { aimDone, aimHits, freshItem, mulberry32, stageTuning, type AimHitOpts, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
-import { aimTargetOf } from "./tree-ele-any"; import { tr } from "../../../i18n/lang";
+import { aimTargetOf, startEleClaim } from "./tree-ele-any"; import { tr } from "../../../i18n/lang";
 import { catalystFull, fractureStart, keepsMods } from "../../simulator/sim-engine";
 import { aimDiff, applyHand, canUse, sameAim, sameAimMod, startWith } from "./tree-hand-core";
 export { aimDiff } from "./tree-hand-core";
@@ -81,8 +81,10 @@ export function aimsOf(data: PatchData, doc: TreeDoc): Aim[] {
 }
 /** 始めのアイテムに付いている完成の狙い (印の ✦ でない物。札は完成形の設定の段。同じ MOD かはエンジンの sameAimTarget (sameAimMod) = 同じ文の別 modId も同じ) */
 export function startGoalAims(data: PatchData, doc: TreeDoc): Aim[] {
-  const goals = (doc.memoAims ?? []).filter((g) => !g.fractured);
-  return (doc.start?.mods ?? []).filter((m) => !m.fractured).flatMap((m) => goals.filter((g) => sameAimMod(data, g, m)).slice(0, 1));
+  const goals = (doc.memoAims ?? []).filter((g) => !g.fractured), mods = (doc.start?.mods ?? []).filter((m) => !m.fractured);
+  // 「いずれか」は付いた元素耐性から取る (S-10h2 ①、元素で比べない)。ほかは同じ MOD の狙い
+  const claim = startEleClaim(data, goals, mods);
+  return mods.flatMap((m) => { const g = claim.get(m); return g ? [g] : goals.filter((x) => !x.anyEle && sameAimMod(data, x, m)).slice(0, 1); });
 }
 
 /**

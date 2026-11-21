@@ -156,7 +156,7 @@ function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKi
   // ほかの人は、付いた狙いを全部持っていれば同じ種類・同じ側の鍵の o: の箱へ (付いた狙いを持たない人は今までどおり)
   if (ODD_OUTS.has(oc.out) && flag("oddShapes")) {
     if (oddOf(oc.junkKey).length) return b.outs.find((id) => doc.boxes[id]?.out === oc.out && doc.boxes[id]?.junkKey === oc.junkKey);
-    const k = after ? b.outs.find((id) => { const c = doc.boxes[id]; return !!c && c.out === oc.out && withoutOdd(c.junkKey) === oc.junkKey && oddFits(data, c.junkKey, after); }) : undefined;
+    const k = after ? b.outs.find((id) => { const c = doc.boxes[id]; return !!c && c.out === oc.out && withoutOdd(c.junkKey) === oc.junkKey && oddFits(data, c.junkKey, after, doc.memoAims ?? []); }) : undefined;
     if (k) return k;
   }
   // 外れの枝が側と種類で分かれている時は鍵の合う箱 (狙い無しの乱数のフラクチャー、スイッチ fracPick。外れ・打った後・外れが消えたの側 = S-65)。

@@ -48,7 +48,7 @@ export const boxAims = (b: { aim: Aim | null; anyOf?: Aim[] }): Aim[] => (b.anyO
 /** その箱が受ける結果の種類 (まとめた種類も) */
 export const boxOuts = (b: { out: TreeBox["out"]; mergedOuts?: OutKind[] }): Array<TreeBox["out"]> => [b.out, ...(b.mergedOuts ?? [])];
 /** 札の鍵 (同じ MOD + 同じ段以上 = 同じ札) */
-export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.stone ? "|s" : ""}`;
+export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}`; // 単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
 /** 打つ手: カレンシー + お告げ + (触媒の時) カタリストで品質を上げてから。repeat があれば当たるまで繰り返す */
 export interface Hand {
   currency: string; omens: string[];

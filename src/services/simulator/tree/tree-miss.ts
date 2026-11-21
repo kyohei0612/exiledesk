@@ -10,7 +10,7 @@ import { flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 import { placedAims } from "./tree-veil";
 import { looseTierOf } from "./tree-frac-dual";
-import { aimTargetOf } from "./tree-ele-any";
+import { aimedIdOf, aimTargetOf } from "./tree-ele-any";
 import { essEleAsNormal, essEleOn } from "./tree-ess-ele";
 
 /** 外れの式の相手 = 当たりに数える札を段の番号にした物 (1 回作って MOD ごとに使う) */
@@ -29,7 +29,14 @@ export function aimedMiss(data: PatchData, doc: TreeDoc, aimed?: ReadonlySet<str
 export function aimedList(data: PatchData, doc: TreeDoc, aimed?: ReadonlySet<string> | null, o: { stones?: boolean } = {}): Aim[] {
   const goals = doc.memoAims ?? [];
   if (!aimed) return [...goals];
-  return [...goals, ...(o.stones === false ? [] : placedAims(data, doc))].filter((a) => aimed.has(a.modId));
+  return [...goals, ...(o.stones === false ? [] : placedAims(data, doc))].filter((a) => aimed.has(a.modId)).concat(singlesAimed(doc, aimed));
+}
+/** ☑ の単体の元素 (印 `<modId>#1`、tree-ele-any の aimedIdOf) の札 = 木の当たりの箱・残したい MOD の eleOne の狙い (元素を決めた狙いとして当てる、S-10h ⑩) */
+export function singlesAimed(doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] {
+  if (![...aimed].some((id) => id.endsWith("#1"))) return [];
+  const out = new Map<string, Aim>(); // 印 (`<modId>#1`) ごとに 1 つ
+  for (const b of Object.values(doc.boxes)) for (const a of [...(b.aim ? [b.aim] : []), ...(b.anyOf ?? []), ...(b.hand?.keep ?? [])]) { const k = aimedIdOf(a); if (a.eleOne && aimed.has(k) && !out.has(k)) out.set(k, { modId: a.modId, tier: a.tier, eleOne: true }); }
+  return [...out.values()];
 }
 /** MOD が札 t に当たるか (エッセンスの火・冷気・雷耐性は値で一般の段に読み替えても見る = S-10h ⑨、スイッチ essEleHit) */
 const hitsOne = (m: StageMod, t: AimTarget, x: MissAims): boolean => {
@@ -52,7 +59,10 @@ export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, 
   // 発現した冒涜の MOD は隠れた枠の場所に入る (並びの位置が付いた順にならない) ので、取る順の後ろに回す (レビュワー 2 の R2-a: 骨 → 高貴で火を狙う → 発現で冷気、の冷気が先に取っていた)
   const mods = [...all.filter((m) => !m.desecrated), ...all.filter((m) => m.desecrated)];
   const seen = new Set<number>(); // 同じ番号の札が 2 つ並んでも (完成形と置き石の重なりなど) 取るのは 1 本
-  for (const t of any) { if (seen.has(t.anyEle!)) continue; seen.add(t.anyEle!); const m = mods.find((y) => !out.has(y) && !y.unrevealed && hitsOne(y, t, x)); if (m) out.set(m, t); }
+  // 「いずれか」でない札 (手の窓で単体で選んだ火・冷気・雷 = eleOne など) が当たる MOD は取らない (その札の当たり。S-10h2 ①・根 3: 前は単体の雷の後に
+  // 「いずれか」で冷気が付くと、1 番が雷を取って冷気が外れになった)
+  const plainHit = (y: StageMod): boolean => x.targets.some((t) => !t.anyEle && hitsOne(y, t, x));
+  for (const t of any) { if (seen.has(t.anyEle!)) continue; seen.add(t.anyEle!); const m = mods.find((y) => !out.has(y) && !y.unrevealed && !plainHit(y) && hitsOne(y, t, x)); if (m) out.set(m, t); }
   if (!byX) { byX = new WeakMap(); bindMemo.set(item, byX); }
   byX.set(x, out);
   return out;

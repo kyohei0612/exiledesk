@@ -315,7 +315,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       return heldIdx(it).filter((i) => !r.has(canon[i]!) && !seen.has(canon[i]!) && !!seen.add(canon[i]!));
     };
     /** it が満たし rep が満たさない狙い (同じ MOD は 1 つ) */
-    const oddOn = (it: StageItem, rep: StageItem): Aim[] => oddIdx(it, rep).map((i) => ({ modId: sigAims[i]!.modId, tier: sigAims[i]!.tier }));
+    const oddOn = (it: StageItem, rep: StageItem): Aim[] => oddIdx(it, rep).map((i) => ({ modId: sigAims[i]!.modId, tier: sigAims[i]!.tier, ...(sigAims[i]!.anyEle ? { anyEle: sigAims[i]!.anyEle } : {}) })); // 「いずれか」の印は鍵に残す (S-10h2、根 1)
     const famSig = (it: StageItem): string => (fams.size ? [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed && famOf(data, m.modId).some((x) => fams.has(x))).map((m) => m.modId).sort().join(",") : "");
     /** 枝 brs (元の箱の代表 from に手を当てた物) から、箱 o の代表を選ぶ。箱の配置に合う枝 = その箱の手で行き先の無い結果が一番少ない枝 (手の無い箱・枝 1 つは重い方) */
     const bestOf = (o: string, brs: Br[], from: Frame): Frame => {

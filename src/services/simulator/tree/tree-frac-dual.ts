@@ -9,6 +9,7 @@
 import { flag } from "../../../web/release-flags";
 import type { StageItem } from "../../craft-stage/engine";
 import type { Aim } from "./tree-model";
+import { eleMarkOf } from "./tree-ele-any";
 
 /** 2 つ持ちが効く狙い (✦ の印があり、普通側の段が ✦ 側と違う) */
 const dual = (a: Aim): a is Aim & { plainTier: number } => flag("fracDual") && !!a.fractured && a.plainTier != null && a.plainTier !== a.tier;
@@ -23,7 +24,7 @@ const hasFixed = (it: StageItem): boolean => [...it.prefixes, ...it.suffixes].so
  */
 export function phaseAim(a: Aim, goal: Aim | undefined, it: StageItem): Aim {
   if (!goal || !dual(goal)) return a;
-  return { modId: a.modId, tier: hasFixed(it) ? goal.plainTier : goal.tier };
+  return { modId: a.modId, tier: hasFixed(it) ? goal.plainTier : goal.tier, ...eleMarkOf(a) }; // 「いずれか」の印は残す (S-10h2、根 1)
 }
 /**
  * 完成形の狙いが品に付いているかを見る時の段 (スイッチ fracPlainMark): 当たりの札 (phaseAim) と同じく、品に ✦ があれば普通側・無ければ ✦ 側。

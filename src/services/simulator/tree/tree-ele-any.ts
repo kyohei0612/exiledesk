@@ -50,6 +50,27 @@ export function aimTargetOf(data: PatchData, a: EleAimLike, tier = a.tier): EleT
   return t;
 }
 
+/**
+ * 始まりの品の MOD (段は T) のうち「いずれか」の狙いが取る物 → 取った狙い (S-10h2 ①、根 2 = 借りた元素の modId と実物を直に比べない)。
+ * 段の厳しい本から順に、まだ取られていない一番前の段に届く一般の火・冷気・雷耐性 (✦ と元素を決めた狙いの系統は取らない)。
+ * 前は完成形が借りた元素の modId で比べ、借りた火なら「いずれか」付き・冷気なら外れと元素で変わった
+ */
+export function startEleClaim<M extends { modId: string; tier: number; fractured?: unknown }>(data: PatchData, goals: readonly Aim[], mods: readonly M[]): Map<M, Aim> {
+  const out = new Map<M, Aim>(), any = goals.filter((g) => g.anyEle && !g.fractured).sort((a, b) => a.anyEle! - b.anyEle!);
+  for (const g of any) {
+    const m = mods.find((x) => !x.fractured && !out.has(x) && isEleMod(data, x.modId) && !g.eleSkip?.includes(data.mods.get(x.modId)?.family ?? "") && x.tier <= g.tier);
+    if (m) out.set(m, g);
+  }
+  return out;
+}
+/**
+ * ☑ の印 (modId の組) での手の窓で単体で選んだ火・冷気・雷 (eleOne) の名前 = `<modId>#1` (S-10h2 ②・根 3)。☑ の印は modId の組なので、単体の火と
+ * 火を借りた「いずれか」1 番が同じ印になり、単体の火を ☑ すると 1 番も付いた扱い (冷気なら付かない) になっていた
+ */
+export const aimedIdOf = (a: { modId: string; eleOne?: boolean }): string => (a.eleOne ? `${a.modId}#1` : a.modId);
+/** 札の「いずれか」の印 (番号・段の並び・数えない系統) だけ。札を {modId, tier} に作り直す所で印を落とさない (S-10h2 の根 1、印が落ちると借りた元素を決めた狙いになる) */
+export const eleMarkOf = (a: EleAimLike): Pick<EleAimLike, "anyEle" | "eleTiers" | "eleSkip"> =>
+  a.anyEle ? { anyEle: a.anyEle, ...(a.eleTiers?.length ? { eleTiers: [...a.eleTiers] } : {}), ...(a.eleSkip?.length ? { eleSkip: [...a.eleSkip] } : {}) } : {};
 const noEle = <A extends EleAimLike>(a: A): A => { if (a.anyEle == null && a.eleSkip == null && a.eleTiers == null) return a; const { anyEle: _n, eleSkip: _s, eleTiers: _t, ...r } = a; return r as A; };
 /**
  * 完成形の狙いの「いずれか」を揃える: 札の modId (前からの物はそのまま、新しい物は空いた元素へ。空きが無い物は外す)・番号 (段の厳しい順、同じ段は火・冷気・雷の順)・
@@ -90,8 +111,11 @@ function syncAims(data: PatchData, d: TreeDoc): void {
   const { memoAims: _m, ...rest } = d;
   eachAim(rest, (a) => {
     if (a.eleOne) return; // 手の窓で単体で選んだ元素 (S-10h ⑩) は元素を決めた狙いのまま
-    const g = byId.get(a.modId);
-    if (g) { a.anyEle = g.anyEle; if (g.eleSkip?.length) a.eleSkip = [...g.eleSkip]; else delete a.eleSkip; if (g.eleTiers?.length) a.eleTiers = [...g.eleTiers]; else delete a.eleTiers; return; }
+    // 借りる元素が替わった札 (完成形に元素を決めた火を足して「いずれか」1 番が火 → 冷気に、など) は modId では見つからないので番号で引き、借りる元素も揃える
+    // (S-10h2 の根 1・S12: 前は印を消して、木の中の札が黙って火を決めた狙いに戻った)
+    const g = byId.get(a.modId) ?? (a.anyEle && a.anyEle <= any.length ? any.find((x) => x.anyEle === a.anyEle) : undefined);
+    if (g) {
+      a.modId = g.modId; a.anyEle = g.anyEle; if (g.eleSkip?.length) a.eleSkip = [...g.eleSkip]; else delete a.eleSkip; if (g.eleTiers?.length) a.eleTiers = [...g.eleTiers]; else delete a.eleTiers; return; }
     // 使い回しの札 (完成形に置いた本数より後の番号、S-10h ⑧ = tree-ele-reuse): 印は残し、数えない系統と段の並びを完成形に揃える
     if (a.anyEle && a.anyEle > any.length && any.length) {
       if (skip?.length) a.eleSkip = [...skip]; else delete a.eleSkip;

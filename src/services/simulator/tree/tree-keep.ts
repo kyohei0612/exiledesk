@@ -4,13 +4,14 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
 import { eleBindOn, eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
+import { aimedIdOf } from "./tree-ele-any";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { flag, type Flag } from "../../../web/release-flags";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants } from "./tree-whittle";
@@ -24,7 +25,7 @@ export const keptAimsOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undef
 /** 打つ前の ☑ の代わりに使う印 (残したい MOD + ✦ の印)。決めていない手は aimed のまま */
 export function keptAimedOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, aimed: ReadonlySet<string> | null | undefined): ReadonlySet<string> | null | undefined {
   const k = keptAimsOf(data, doc, h);
-  return k ? new Set([...k, ...fractureMarks(doc)].map((a) => a.modId)) : aimed;
+  return k ? new Set([...k, ...fractureMarks(doc)].map(aimedIdOf)) : aimed; // 単体の元素は `#1` の印 (S-10h2 ②)
 }
 
 /** 打つ前の品 before で「いずれか」の n 番が取った MOD (番号は完成形の「いずれか」の並び = 手の窓の eleAimOf と同じ結び eleClaimOf、スイッチ eleBind) */
@@ -32,6 +33,35 @@ export function eleClaimedOf(data: PatchData, doc: TreeDoc, before: StageItem): 
   const any = (doc.memoAims ?? []).filter((a) => a.anyEle);
   if (!any.length || !eleBindOn()) return new Map();
   return new Map([...eleClaimOf(before, missAims(data, any))].map(([m, t]) => [t.anyEle!, m] as const));
+}
+/**
+ * ☑ の modId の組のうち「いずれか」の札の物 (完成形の「いずれか」の modId と、使い回しの番号の札 = 「いずれか」の木で、打つ前の品の一般の火・冷気・雷耐性の
+ * modId のうち元素を決めた狙いでない物、S-10h ⑧)。これらは借りた元素の名前なので、消えた・付いたを modId (元素) で比べない (S-10h2、根 2)
+ */
+export function eleKeptIds(doc: TreeDoc, before: StageItem, kept: ReadonlySet<string> | null | undefined): Set<string> {
+  const goals = doc.memoAims ?? [], any = goals.filter((a) => a.anyEle);
+  if (!any.length) return new Set();
+  const plain = new Set(goals.filter((a) => !a.anyEle).map((a) => a.modId)), out = new Set(any.map((a) => a.modId));
+  const eleOn = new Set([...before.prefixes, ...before.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).map((m) => m.modId));
+  for (const id of kept ?? []) if (eleOn.has(id) && !plain.has(id)) out.add(id);
+  return out;
+}
+/**
+ * 増えた ✦ が狙いか (nextKeyOf の `f:` の a / j)。「いずれか」の木は打った後の品でその本が取った元素耐性なら、その本の札が ☑ にある時だけ狙い。
+ * 取られなかった元素耐性は借りた元素と同じ modId でも外れ (S-10h2 ①、根 2。前は ✦ の「いずれか」で火が固まると狙い側、冷気なら外れ側だった)
+ */
+export function starAimOf(data: PatchData, doc: TreeDoc, kept: ReadonlySet<string> | null | undefined, after: StageItem): ((m: StageMod) => boolean) | undefined {
+  const goals = doc.memoAims ?? [];
+  if (!goals.some((a) => a.anyEle)) return undefined;
+  const claimed = eleClaimedOf(data, doc, after);
+  if (!claimed.size) return undefined;
+  // ☑ の印は札の名前 (modId) の組。「いずれか」の札の名前は借りた元素なので、取った本の札の名前で引く
+  const marked = (id: string | undefined): boolean => !!id && !!kept?.has(id), anyIds = new Set(goals.filter((a) => a.anyEle).map((a) => a.modId));
+  return (m) => {
+    for (const [n, x] of claimed) if (x === m) return marked(goals.find((a) => a.anyEle === n)?.modId);
+    const id = m.modId;
+    return marked(id) && !anyIds.has(id);
+  };
 }
 /**
  * 残したい MOD を決めた手 (S-27・S-27d) の「いずれか」の札を、打つ前の品でその番号が取った MOD の元素の普通の札にする (S-10h2 ⑤)。
@@ -94,14 +124,16 @@ const SWAP = "e:";
  * ☑ が 1 つも無いパーフェクトエッセンス (全部消えてよい) の枝の鍵 `e:<消えた狙いの modId>` (外れが消えたら `e:j`)。消えた MOD ごとに 1 箱 (S-29)。
  * 狙いかは完成形の狙いで見る (見本ごとの印で見ると手を置く時と回す時で鍵がずれる)。☑ のある手は今までどおり ☑ の MOD が消えたかで分ける (鍵は付けない)
  */
-export function swapKeyOf(doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string | undefined {
+export function swapKeyOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string | undefined {
   if (!isSwapEssence(h) || !h?.keep || h.keep.length) return undefined;
   const left = new Set([...after.prefixes, ...after.suffixes].map((m) => m.modId));
   const gone = [...before.prefixes, ...before.suffixes].filter((m) => !m.fractured && !left.has(m.modId));
   if (!gone.length) return undefined;
-  const aim = new Set((doc.memoAims ?? []).map((a) => a.modId));
+  // 「いずれか」は打つ前の品でその本が取った元素耐性だけ狙い (鍵は取った本の札の modId)。取られなかった元素耐性は借りた元素と同じでも外れ (S-10h2 ①、根 2)
+  const goals = doc.memoAims ?? [], claimed = eleClaimedOf(data, doc, before), byMod = new Map([...claimed].map(([n, m]) => [m, goals.find((a) => a.anyEle === n)?.modId] as const));
+  const aim = new Set(goals.filter((a) => !claimed.size || !a.anyEle).map((a) => a.modId));
   // 未発現の MOD は外れと枠が違うので別の鍵 "u" (S-27d (ア))
-  return `${SWAP}${[...new Set(gone.map((m) => (m.unrevealed ? "u" : aim.has(m.modId) ? m.modId : "j")))].sort().join(",")}`;
+  return `${SWAP}${[...new Set(gone.map((m) => (m.unrevealed ? "u" : byMod.get(m) ?? (aim.has(m.modId) ? m.modId : "j"))))].sort().join(",")}`;
 }
 /**
  * ☑ のある (既定も) 入れ替える手 (パーフェクトエッセンス・カオス) の当たりで、未発現の MOD が入れ替わって消えた人の鍵 `e:u` (無ければ undefined)。

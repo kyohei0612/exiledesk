@@ -30,8 +30,11 @@ export function withEleReuse(data: PatchData, item: StageItem, pool: readonly Ai
   if (!room) return [...pool];
   const steps = any.map((a) => a.tier), loose = Math.max(...steps), lead = any[0]!;
   // 品に付いている「いずれか」の数 (緩い段で 1, 2, 3 番が付いているか)
+  // 手の窓で単体で選んだ火・冷気・雷 (eleOne) の元素は「いずれか」の数に入れない (S-10h2 ②・根 3: 前は単体 ☑ の元素も数えて使い回しの番号が 1 つずれた)
+  const oneFams = pool.filter((a) => a.eleOne).flatMap((a) => { const f = data.mods.get(a.modId)?.family; return f ? [f] : []; });
+  const skip = [...new Set([...(lead.eleSkip ?? []), ...oneFams])];
   let held = 0;
-  for (let n = 1; n <= MAX_ELE; n++) if (aimHeldOn(data, item, nth(lead, lead.modId, n, [], loose), { sameText: true })) held = n;
+  for (let n = 1; n <= MAX_ELE; n++) if (aimHeldOn(data, item, { ...nth(lead, lead.modId, n, [], loose), ...(skip.length ? { eleSkip: skip } : {}) }, { sameText: true })) held = n;
   const next = held + 1, top = Math.max(...any.map((a) => a.anyEle!));
   if (next > MAX_ELE || next <= top) return [...pool];
   const used = new Set(pool.map((a) => a.modId)), ids = eleIdsOf(data, lead.modId); // ☑ の鍵 (modId|段) が候補のほかの札とぶつからない元素を借りる

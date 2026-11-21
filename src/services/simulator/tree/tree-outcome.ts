@@ -10,7 +10,7 @@ import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./t
 import { fluxOn } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, fractureMarks, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
-import { sameAim, sameAimMod } from "./tree-hand-core";
+import { sameAim, sameAimMod } from "./tree-hand-core"; import { aimedIdOf } from "./tree-ele-any";
 import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { flag } from "../../../web/release-flags";
 import { isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
@@ -18,7 +18,7 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge";
-import { eleClaimedOf, eleLostKey, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
+import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable";
 import { sureFracMissing, sureFracOn } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
@@ -229,16 +229,16 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   const raw = boxOutcomeRaw(data, doc, hp, own, before, after, aims);
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
-    const fo = withGot(data, nextKeyed(doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
+    const fo = withGot(data, nextKeyed(data, doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
     // ☑ に無い狙いが固定された結果は外れ (当たりの箱は ☑ の札だけ = 手を置く時の onlyOf と同じ、S-22。前は当たりのまま行き先が無かった = 枝の外れ探しの rowFracStar b9、11-06)
     return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => x.modId === a.modId)) ? { ...fo, out: "junk", hits: [] } : fo;
   }
-  const oc = withGot(data, nextKeyed(doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
+  const oc = withGot(data, nextKeyed(data, doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
   // 数え上げられない手は当たりの人も形で分ける (S-21。組む間は鍵の合う箱が無いので今の 1 箱へ、整理で足す)
   const sc = oc.out === "hit" && h && mainSideOf(data, before, h) ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
   // ☑ の無いパーフェクトエッセンスは入れ替わって消えた MOD ごとに分ける (S-29 のエッセンスの枝)
   // ☑ のある入れ替える手の当たりは、未発現が消えた人だけ別の箱 (鍵 e:u、S-27d (ア))
-  const sw = swapKeyOf(doc, h, before, after) ?? (sc.out === "hit" && h && (isSwapEssence(h) || effectOf(h.currency) === "swap") ? veilSwapKeyOf(before, after) : undefined);
+  const sw = swapKeyOf(data, doc, h, before, after) ?? (sc.out === "hit" && h && (isSwapEssence(h) || effectOf(h.currency) === "swap") ? veilSwapKeyOf(before, after) : undefined);
   return withBoth(sw ? { ...sc, junkKey: joinKeys(sc.junkKey, sw) } : sc);
 }
 /**
@@ -256,11 +256,11 @@ function noStones(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, am:
   return st.size ? new Set([...am].filter((id) => !st.has(id))) : am;
 }
 /** 外れ・打った後・狙いが消えたに次の MOD 群の鍵を足す (S-65b の総則)。残したい MOD の消去は中身の鍵 (S-28e)、印の無い乱数のフラクチャーは S-41 の鍵のまま、当たりは ☑ の札 */
-function nextKeyed<T extends { out: OutKind; junkKey?: string }>(doc: TreeDoc, h: Hand | null | undefined, oc: T, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, eg?: string): T {
+function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, oc: T, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, eg?: string): T {
   if ((oc.out === "hit" && (oc as { hits?: readonly Aim[] }).hits?.length !== 0) || fracFree(doc, h)) return oc;
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
   // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
-  const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg) : undefined);
+  const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg) : undefined);
   return nk ? { ...oc, junkKey: joinKeys(oc.junkKey, nk) } : oc;
 }
 /**
@@ -273,7 +273,7 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
   const has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id);
   // 「いずれかの元素耐性」の札 (S-10h ③): 印の modId は札の名前で、付いた元素とは限らない (冷気で付いた見本の印も火の modId)。
   // 札の分は元素を見ず、一般の火・冷気・雷耐性の数が減ったかで 1 つの鍵 `ele` にする (前は冷気・雷で付いた見本だけ鍵が付かず、空の「狙いが消えた」の枠が出た)
-  const ele = new Set((doc?.memoAims ?? []).filter((a) => a.anyEle).map((a) => a.modId));
+  const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)
   const eles = (it: StageItem): number => [...it.prefixes, ...it.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).length;
   const gone = [...kept].filter((id) => !ele.has(id) && has(before, id) && !has(after, id)).sort();
   if (eg !== undefined) { if (eg) gone.push(eg); } else if ([...kept].some((id) => ele.has(id)) && eles(after) < eles(before)) gone.push("ele"); // 2 本以上 ☑ は消えた本の番号で (eleLostKey、S-10h2 ⑦)
@@ -285,7 +285,7 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
  */
 function namedGoneKey(doc: TreeDoc, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): string | undefined {
   if (!kept?.size) return undefined;
-  const goal = new Set((doc.memoAims ?? []).map((a) => a.modId)), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id);
+  const goal = new Set([...(doc.memoAims ?? []).map((a) => a.modId), ...eleKeptIds(doc, before, kept)]), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id);
   const n = [...kept].filter((id) => !goal.has(id) && has(before, id) && !has(after, id)).length;
   return n ? `n:${n}` : undefined;
 }/**
@@ -305,7 +305,7 @@ const pickedAims = (data: PatchData, before: StageItem, aims: readonly Aim[], pi
  */
 const keepAims = goalTierOf;
 /** 狙いに数える物 = ☑ で付いている物と、まだ付いていない物 (付いていて ☑ の無い完成形の MOD は外れ MOD) */
-const mineOf = (data: PatchData, before: StageItem, aims: readonly Aim[], aimed: ReadonlySet<string>): Aim[] => aims.filter((a) => aimed.has(a.modId) || !aimHeldOn(data, before, a, { sameText: true }));
+const mineOf = (data: PatchData, before: StageItem, aims: readonly Aim[], aimed: ReadonlySet<string>): Aim[] => aims.filter((a) => aimed.has(aimedIdOf(a)) || !aimHeldOn(data, before, a, { sameText: true }));
 /**
  * 打つ前の品 before で狙いに数える札 (回す時の handOutcome と手を置く時の possibleOutsOf で 1 つ): ☑ で付いた狙い・まだ付いていない狙い・残したい MOD。
  * 付いていて ☑ の無い完成形の MOD は入れない = 外れ (tree-miss の isMissMod の相手にこの札を渡すのと同じ、S-22・S-82)。aimed が無ければ木の狙いのまま
@@ -314,7 +314,7 @@ function countedAims(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   const am = noStones(data, doc, h, keptAimedOf(data, doc, h, aimed));
   if (!am) return [...aims0];
   const counted = keptPlus(data, doc, h, mineOf(data, before, aims0, am));
-  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, a.modId) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
+  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, aimedIdOf(a)) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
 }
 /**
  * ☑ の無い完成形の MOD は残したい MOD に選んであってもこの人では外れ (消えたら外れが消えた、S-22・S-27d)。自動で写した消去の残したい MOD を、
@@ -442,7 +442,7 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
     for (const it of all) {
       // 打たないエッセンス / 合金 (飛ばす / 塞がる、S-33e) は品のままの 1 枝
       // スイッチ essSameStop の間は打てない見本として飛ばす (その人はエッセンスの箱で止まり、S-33e ⑧)
-      if (essenceHold(data, it, h.currency)) { if (flag("essSameStop")) continue; const e =boxOutOf(handOutcome(data, doc, h, extra, extra, it, it, aims, aimed), freeSide); found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}` : ""}:${e.junkKey ?? ""}`, e); continue; }
+      if (essenceHold(data, it, h.currency)) { if (flag("essSameStop")) continue; const e =boxOutOf(handOutcome(data, doc, h, extra, extra, it, it, aims, aimed), freeSide); found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); continue; }
       const outs = stepOutcomes(data, it, h.currency, engineOmens(h))?.filter((o) => !o.void);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)
@@ -461,8 +461,8 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
         // 狙いを消さない結果があるか (満杯の側で全部が狙いなら、骨は必ず狙いを消す = 当たり・外れ・打った後の箱は起こらない。10-28 冒涜まわりの確かめ)
         if (outs.some((o) => !lostOf(o))) veiledKeep = true;
         const kept = keptAimedOf(data, doc, h, aimed);
-        for (const o of outs) { const sk = !lostOf(o) ? sideKeyOf(it, o.item) : undefined; if (sk) veiledSides.add(joinKeys(sk, nextKeyOf(it, o.item, kept, veilPick(h)))!); }
-        for (const o of outs) if (lostOf(o)) { const e = nextKeyed(doc, h, sided({ out: "lost", hits: [] }, it, o.item), it, o.item, kept, eleLostKey(data, doc, h, it, o.item)); if (e.junkKey) veiledLostKeys.add(e.junkKey); }
+        for (const o of outs) { const sk = !lostOf(o) ? sideKeyOf(it, o.item) : undefined; if (sk) veiledSides.add(joinKeys(sk, nextKeyOf(it, o.item, kept, veilPick(h), starAimOf(data, doc, kept, o.item)))!); }
+        for (const o of outs) if (lostOf(o)) { const e = nextKeyed(data, doc, h, sided({ out: "lost", hits: [] }, it, o.item), it, o.item, kept, eleLostKey(data, doc, h, it, o.item)); if (e.junkKey) veiledLostKeys.add(e.junkKey); }
         continue;
       }
       // 結果の分けは回す時と同じ handOutcome (当たりの札・付いた狙いの札 = 棚の当たりの候補 extra)
@@ -470,7 +470,7 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
         const oc = hitSideOf(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), it, o.item);
         // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、S-22d。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
         const e = boxOutOf(oc, freeSide);
-        found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}` : ""}:${e.junkKey ?? ""}`, e);
+        found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); // 単体の元素と「いずれか」は別の箱 (S-10h2 ②)
       }
     }
   }

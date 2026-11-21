@@ -4,6 +4,7 @@
  * 下限が上がって無くなった結果の箱だけ下ごと消す。ほかの手の替え (別のカレンシー・☑ を替えた) は今のまま全部消す (S-57)
  */
 import { flag } from "../../../web/release-flags";
+import { aimedIdOf } from "./tree-ele-any";
 import { aimKey, drop, subtree, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 /** 削減の手前の枠の鍵 (l:) を外す (tree-whittle の stripLv と同じ。tree-model から import されるので tree-whittle を import すると輪になりページが落ちた) */
 const stripLv = (k: string | undefined): string | undefined => k?.split(";").filter((x) => !x.startsWith("l:")).join(";") || undefined;
@@ -24,18 +25,18 @@ export const gradeKindOf = (c: string): string => gradeBase(c) ?? c;
 // スイッチ gradeKeepAll (S-57d2): ☑ の無い手の「印無し」と「狙い無し」(free) は同じ手と見る (手の窓は ☑ が無いと狙い無しを既定で付けるので、印の無い元の手と違うと見て下を作り直していた)。☑ は gradeOnly で別に比べる
 // 残したい MOD (keep) は gradeOnly で別に比べる: 格を上げてその手で消えなくなった MOD は窓の候補から抜けるので、新しい手の keep が元の keep に収まれば同じ手 (足したら別の手)
 const sig = (h: Hand): string => JSON.stringify({ ...h, currency: gradeBase(h.currency), catalystCount: undefined, quality: undefined, ...(flag("gradeKeepAll") ? { free: undefined, keep: undefined } : {}) });
-const keepFits = (was: Hand, now: Hand): boolean => { const old = new Set((was.keep ?? []).map((a) => a.modId)); return !flag("gradeKeepAll") || (!!was.keep === !!now.keep && (now.keep ?? []).every((a) => old.has(a.modId))); };
+const keepFits = (was: Hand, now: Hand): boolean => { const old = new Set((was.keep ?? []).map(aimedIdOf)); return !flag("gradeKeepAll") || (!!was.keep === !!now.keep && (now.keep ?? []).every((a) => old.has(aimedIdOf(a)))); };
 
 /** 結果の箱の種類 (結果・当たりの狙い・まとめた狙い・枝の鍵)。sameFree = 狙い無しの「打った後」と印無しの「外れ」を同じ種類と見る (S-57d2) */
 const outKey = (b: TreeBox, sameFree = false): string => `${sameFree && b.out === "any" ? "junk" : b.out}|${b.aim ? aimKey(b.aim) : ""}|${(b.anyOf ?? []).map(aimKey).sort().join()}|${b.junkKey ?? ""}`;
 /** 前の当たりの箱の狙い (☑ の組) */
-const hitAimsOf = (d: TreeDoc, b: TreeBox): string[] => [...new Set(b.outs.flatMap((o) => { const c = d.boxes[o]; return c?.out === "hit" ? [c.aim, ...(c.anyOf ?? [])].filter((a): a is Aim => !!a).map((a) => a.modId) : []; }))].sort();
+const hitAimsOf = (d: TreeDoc, b: TreeBox): string[] => [...new Set(b.outs.flatMap((o) => { const c = d.boxes[o]; return c?.out === "hit" ? [c.aim, ...(c.anyOf ?? [])].filter((a): a is Aim => !!a).map(aimedIdOf) : []; }))].sort();
 
 /** 同じ手の格だけの替えか (お告げ・☑・ほかの印は同じ)。aims = 新しい手の ☑ */
 export function gradeOnly(d: TreeDoc, b: TreeBox, hand: Hand, aims: readonly Aim[]): boolean {
   const was = b.hand;
   if (!flag("gradeKeep") || !was || was.currency === hand.currency || !gradeBase(hand.currency) || sig(was) !== sig(hand) || !keepFits(was, hand)) return false;
-  const now = [...new Set(aims.map((a) => a.modId))].sort();
+  const now = [...new Set(aims.map(aimedIdOf))].sort(); // 「いずれか」☑ → 単体の火に替えたのは別の手 (S-10h2 ②、単体は `#1`)
   // ☑ が無い手 (狙い無し) の前の当たりは狙いを持たないので比べない
   return !now.length || now.join() === hitAimsOf(d, b).join();
 }

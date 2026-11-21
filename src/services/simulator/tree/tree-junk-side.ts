@@ -15,12 +15,13 @@ export function sideKeyOf(before: StageItem, after: StageItem): string | undefin
  * `u:` 冒涜の未発現の増減 / `f:` 増えた ✦ の側と狙いか外れか (kept = 印)。
  * 消えた狙いの `x:` は 11-07 にやめた: ☑ の無い途中の狙いも外れになったので、消えた途中の狙いは外れの数で分かれる (S-27e・S-33c ④)
  */
-export function nextKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, noVeil = false): string | undefined {
+/** aimOf = 増えた ✦ が狙いか (渡すと kept の modId の代わり。「いずれか」の木は取った本で見る = tree-outcome の starAimOf、S-10h2 ①) */
+export function nextKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, noVeil = false, aimOf?: (m: StageMod) => boolean): string | undefined {
   const all = (it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes];
   const veil = (l: StageMod[]): number => l.filter((m) => m.unrevealed).length;
   const up = veil(after.prefixes) - veil(before.prefixes), us = veil(after.suffixes) - veil(before.suffixes);
   const star = all(after).find((m) => m.fractured && !all(before).some((x) => x.fractured && x.modId === m.modId));
-  const parts = [...((up || us) && !noVeil ? [`u:${up}|${us}`] : []), ...(star ? [`f:${star.side === "prefix" ? "p" : "s"}${kept?.has(star.modId) ? "a" : "j"}`] : [])];
+  const parts = [...((up || us) && !noVeil ? [`u:${up}|${us}`] : []), ...(star ? [`f:${star.side === "prefix" ? "p" : "s"}${(aimOf ? aimOf(star) : kept?.has(star.modId)) ? "a" : "j"}`] : [])];
   return parts.join(";") || undefined;
 }
 /** 名前の印の付いた完成形に無い MOD (エッセンス / 合金) が消えた鍵 `n:` を持つか (tree-outcome の namedGoneKey、箱の題の付け足し) */

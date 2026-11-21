@@ -7,7 +7,7 @@
  */
 import { aimHits, craftedKindOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { flag } from "../../../web/release-flags";
-import { sampleOf } from "./tree-sample";
+import { sampleOf, startGoalAims } from "./tree-sample";
 import { heldSets, MATCH, RESTART, shapeFits } from "./tree-shape";
 import { aimedMiss, isMissMod, type MissAims } from "./tree-miss";
 import type { TreeDoc } from "./tree-model";
@@ -57,10 +57,12 @@ export const bodyKinds = (body: string): string => {
  * `mixed:<id>` = どの箱とも同じにならない (片方の形の箱へつなぐと、もう片方の人がその箱の手を打てない。10-28 冒涜まわりの確かめ)。始まりは見本 1 つ
  */
 /** 箱が道で持っている狙いの MOD (道の当たりの札の組の全部 + 始まりから付いている完成の狙い) */
-export function heldOn(d: TreeDoc, id: string): Set<string> {
+export function heldOn(data: PatchData, d: TreeDoc, id: string): Set<string> {
   const out = new Set<string>(heldSets(d, id).flat().map((k) => k.split("|")[0]!));
+  // 始まりの完成の狙いは札の modId で (「いずれか」は付いた元素耐性が取った本の札 = 借りた元素と実物を直に比べない、S-10h2 ①)
+  for (const g of startGoalAims(data, d)) out.add(g.modId);
   const goals = new Set((d.memoAims ?? []).map((a) => a.modId));
-  for (const m of d.start?.mods ?? []) if (goals.has(m.modId)) out.add(m.modId);
+  for (const m of d.start?.mods ?? []) if (m.fractured && goals.has(m.modId)) out.add(m.modId); // ✦ は前のまま modId で
   return out;
 }
 /** 道で持っている狙いの MOD (modId の組) を当たりに数える札に (前の世代の形の鍵の体。置き石は数えない = 前のまま) */
@@ -68,7 +70,7 @@ export const heldMiss = (data: PatchData, d: TreeDoc, held: ReadonlySet<string>)
 export function boxBody(data: PatchData, d: TreeDoc, id: string, one = false): string | null {
   const s = sampleOf(data, d, id, 1);
   if (s.note === "none" || s.note?.startsWith("cant:")) return null;
-  const held = heldMiss(data, d, heldOn(d, id));
+  const held = heldMiss(data, d, heldOn(data, d, id));
   const body = bodyOf(data, d, s.item, held);
   if (id === "start" || one) return body;
   const kinds = new Set([body, ...[2, 3, 4].flatMap((k) => { const m = sampleOf(data, d, id, k); return m.note === "none" || m.note?.startsWith("cant:") ? [] : [bodyOf(data, d, m.item, held)]; })].map(bodyKinds));

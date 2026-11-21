@@ -13,8 +13,8 @@ import { effectOf, isBone } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
 import { bodyOf, fracCountKey } from "./tree-box-shape";
-import { aimedList, eleBindOn, isMissMod, missAims, type MissAims } from "./tree-miss";
-import { eleShown, eleAnyText } from "./tree-ele-any";
+import { aimedList, eleBindOn, isMissMod, missAims, singlesAimed, type MissAims } from "./tree-miss";
+import { aimedIdOf, eleShown, eleAnyText } from "./tree-ele-any";
 import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tree-sample";
 import { isWhittleHand, lvClassOf, lvPart } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
@@ -84,7 +84,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
   const base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => a.modId), ...outsideAimed(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null, prev, before)] : prev);
-  if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add(a.modId);
+  if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add(aimedIdOf(a)); // 単体の元素は `#1` の印 (S-10h2 ②)
   // 「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)
   if (b.out === "hit") for (const id of bothOf(b.junkKey)) base.add(id);
   // 狙いが消えた・狙いが付いた の箱は付いた狙いも ☑ (S-27d、ズレ 9)
@@ -121,9 +121,9 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
 // 精査の混ざり (tree-frame の bestOf) だけが使う: 狙い無しの手で 2 つ目の元素耐性が付いた人 (外れに数えない、S-10h ③) と外れが付いた人を同じ形と見る
 function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string>, eleJunk = false): { keys: Set<string>; miss: MissAims; body: string } {
   // (スイッチ veilStoneAim、S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
-  const goals = contentAims(data, doc).filter((a) => aimed.has(a.modId)), opts = aimOpts(data), miss = missAims(data, flag("veilStoneAim") ? [...goals, ...stonesOn(data, doc, it)] : goals);
+  const goals = [...contentAims(data, doc).filter((a) => aimed.has(a.modId)), ...singlesAimed(doc, aimed)], opts = aimOpts(data), miss = missAims(data, flag("veilStoneAim") ? [...goals, ...stonesOn(data, doc, it)] : goals); // 単体の元素の ☑ (#1) も札に (S-10h2 ②)
   const keys = new Set<string>();
-  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(g.modId); }
+  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(aimedIdOf(g)); }
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
   for (const a of goals) if (a.anyEle && aimHeldOn(data, it, a, { sameText: true })) keys.add(a.modId);
   return { keys, miss, body: bodyOf(data, doc, it, eleJunk ? missAims(data, goals.filter((a) => !a.anyEle)) : miss) };
@@ -194,7 +194,7 @@ export function blockMarkOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
   if (!memo) MARKS.set(it, (memo = new Map()));
   const mk = [...fams].sort().join(",") + "|" + [...aimed].sort().join(","), had = memo.get(mk);
   if (had !== undefined) return had;
-  const miss = missAims(data, contentAims(data, doc).filter((a) => aimed.has(a.modId))), out = new Set<string>();
+  const miss = missAims(data, [...contentAims(data, doc).filter((a) => aimed.has(a.modId)), ...singlesAimed(doc, aimed)]), out = new Set<string>();
   for (const m of near) if (isMissMod(m, miss, it)) for (const f of famsOf(m)) out.add(f);
   const r = [...out].sort().join("+");
   memo.set(mk, r);

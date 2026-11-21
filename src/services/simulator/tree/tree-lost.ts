@@ -5,13 +5,23 @@
  * 数え方は tree-run の heldSets と同じ: 道の当たりの箱で 1 つ増え、狙いが消えた箱を通ると 1 つ減る (エッセンスの消えたは付いた MOD が残る)
  */
 import { effectOf } from "./tree-hands";
-import { keepCut, type TreeDoc } from "./tree-model";
+import { keepCut, type Aim, type TreeDoc } from "./tree-model";
 
 const keyOf = (a: { modId: string; tier: number }): string => `${a.modId}/${a.tier}`;
 /** 始めのアイテムに付いている完成の狙い (どの道でも持って着く。tree-sample の startGoalAims と同じ、循環を避けて木の形から直に読む) */
 function startHeld(d: TreeDoc): Array<{ modId: string; tier: number }> {
   const goals = (d.memoAims ?? []).filter((g) => !g.fractured);
-  return (d.start?.mods ?? []).filter((m) => !m.fractured).flatMap((m) => goals.filter((g) => g.modId === m.modId).slice(0, 1).map((g) => ({ modId: g.modId, tier: g.tier })));
+  // 「いずれか」は借りた元素の modId で比べない (S-10h2 ①): 部位の同じ「いずれか」の札の modId のどれかなら、まだ取られていない本 1 つに数える
+  // (データを持たない数えなので、完成形が借りていない元素は見えない。手の窓から置く時は見本で見る holds が先、tree-model の setHand)
+  const any = goals.filter((g) => g.anyEle).sort((a, b) => a.anyEle! - b.anyEle!), taken = new Set<unknown>();
+  const anyBy = new Map(any.map((g) => [g.modId, g] as const)), plainBy = new Map<string, Aim>();
+  for (const g of goals) if (!g.anyEle && !plainBy.get(g.modId)) plainBy.set(g.modId, g);
+  return (d.start?.mods ?? []).filter((m) => !m.fractured).flatMap((m) => {
+    const e = anyBy.get(m.modId) ? any.find((g) => !taken.has(g) && m.tier <= g.tier) : undefined;
+    if (e) { taken.add(e); return [{ modId: e.modId, tier: e.tier }]; }
+    const g = plainBy.get(m.modId);
+    return g ? [{ modId: g.modId, tier: g.tier }] : [];
+  });
 }
 
 /** この箱の道で持っている狙いの数 (多い方の組。始まりの ✦ は当たりの箱ではないので数えない) */
