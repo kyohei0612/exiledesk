@@ -8,10 +8,18 @@
  */
 import { BOX_W, type TreeBox, type TreeDoc } from "./tree-model";
 import { foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { flowDepth } from "./tree-flow-once";
 
 /** 縦の線 1 本の長さ (箱 → 札・札 → 枝分かれ・枝分かれ → 箱、枝分かれの無い時は札 → 箱) */
+/**
+ * (S-31c 案、開発版だけ) カタリストの通り抜け (品質だけ上げた後、out = pass) の描き方。passBox = 「品質を上げた後」の箱を描く (11-21 オーナーの答えで (イ) を入れた。(ア) の passRow = 箱を描かず段の高さだけ取る形はやめた)。
+ * 切ると今の形 (高さ 0、札が上に詰まる)
+ */
+export const passBoxOn = (): boolean => flag("passBox" as Flag);
+export const passTallOn = (): boolean => passBoxOn();
+/** 通り抜けを箱の無い高さ 0 の点として扱うか (今の形) */
+export const passFlat = (b: TreeBox): boolean => b.out === "pass" && !passTallOn();
 export const LINE_Y = 48;
 /** 手の札の大きさの倍率 (S-142j ②、スイッチ hitsSide。11-14 オーナー「こいつも大きさ大きくしたろかサイズ小さいし1.5倍くらいかな全体的にこいつ」) */
 export const CHIP_K = flag("hitsSide") ? 1.5 : 1;
@@ -89,8 +97,8 @@ export function rowLayout(d: TreeDoc, heightOf: (id: string) => number): RowLayo
   for (const id of rows.keys()) { let y = 0; for (const k of stackEnds(d, d.boxes[id]!)) { if (!rows.has(k)) continue; off.set(k, y); y += heightOf(k) + STACK_GAP; } }
   for (let r = 0; r < by.length; r++) {
     const ids = by[r] ?? [];
-    bottom[r] = Math.max(top[r]!, ...ids.map((id) => top[r]! + (off.get(id) ?? 0) + (d.boxes[id]!.out === "pass" ? 0 : heightOf(id))));
-    branch[r] = ids.some((id) => d.boxes[id]!.out !== "pass" && branches(d, d.boxes[id]!));
+    bottom[r] = Math.max(top[r]!, ...ids.map((id) => top[r]! + (off.get(id) ?? 0) + (passFlat(d.boxes[id]!) ? 0 : heightOf(id))));
+    branch[r] = ids.some((id) => !passFlat(d.boxes[id]!) && branches(d, d.boxes[id]!));
     top[r + 1] = Math.round(bottom[r]! + LINE_Y + CHIP_Y + LINE_Y + (branch[r] ? LINE_Y : 0));
   }
   return { rows, top, bottom, branch, off };

@@ -5,7 +5,7 @@
  */
 import { reactive } from "vue";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { depthRows } from "../../../services/simulator/tree/tree-row-tops";
+import { depthRows, passBoxOn } from "../../../services/simulator/tree/tree-row-tops";
 import { flag } from "../../../web/release-flags";
 
 const natural = reactive(new Map<string, number>());
@@ -18,6 +18,6 @@ export function rowFitOf(d: TreeDoc, id: string): number {
   const rows = depthRows(d), r = rows.get(id);
   if (r == null) return 0;
   let max = 0;
-  for (const [x, rr] of rows) if (rr === r && d.boxes[x]?.out !== "pass") max = Math.max(max, natural.get(x) ?? 0);
+  for (const [x, rr] of rows) if (rr === r && (d.boxes[x]?.out !== "pass" || passBoxOn())) max = Math.max(max, natural.get(x) ?? 0);
   return max;
 }

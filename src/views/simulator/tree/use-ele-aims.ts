@@ -12,7 +12,7 @@
  * 品にもう付いている元素と、元素を決めた完成形の狙いの元素 (数えない系統) は出さない
  */
 import { computed, ref, type Ref } from "vue";
-import { ELE_FAMILIES, eleAnyOn, eleIdsOf, eleLaterOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
+import { ELE_FAMILIES, eleAnyOn, eleIdsOf, eleSinglesOff, eleLaterOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { eleBindOn } from "../../../services/simulator/tree/tree-miss";
 import { aimKey, bothOf, type Aim } from "../../../services/simulator/tree/tree-model";
 import type { StageItem } from "../../../services/craft-stage/engine";
@@ -59,7 +59,7 @@ export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem 
   /** 「いずれか」の鍵 → 出す単体 (元素の系統と、その元素の同じ段の札) */
   const singles = computed((): Record<string, EleSingle[]> => {
     const d = s.data.value, it = item.value, out: Record<string, EleSingle[]> = {};
-    if (!eleAnyOn() || !d || !it) return out;
+    if (eleSinglesOff() || !eleAnyOn() || !d || !it) return out; // (S-10h3) デイリーの D-06d は単体の行を出さない
     const on = new Set([...it.prefixes, ...it.suffixes].map((m) => m.family));
     for (const a of choices.value) {
       if (!a.anyEle) continue;
