@@ -7,7 +7,7 @@
  * カオス耐性・全ての元素耐性・2 元素・冒涜の耐性は今のまま (まとめるのはエンジンの anyEleMod の系統だけ)。
  * 今のお題がどちらか (と、木を組む時のデータ) は挑戦の画面・16:00 の検算が setEleTopic で置く (daily-judge-day の setJudgeDay と同じ置き方)
  */
-import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, modListFor, type ListRow, type PatchData, type StageItem, type StageMod } from "../../services/craft-stage/engine";
+import { anyEleIds, anyEleMod, modListFor, type PatchData, type StageItem, type StageMod } from "../../services/craft-stage/engine";
 import type { ModFold } from "../../components/for-share/mod-list/ModTable.vue";
 import { eleAnyText, setEleSinglesOff, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
 import type { Aim } from "../../services/simulator/tree/tree-model";
@@ -37,17 +37,11 @@ export const elePostOn = (): boolean => flag("dailyEleAny" as Flag) && flag("dai
  */
 export function eleListFolds(data: PatchData, item: StageItem): ModFold[] {
   if (!eleAllOn()) return [];
-  const all = modListFor(data, item);
-  // 一般の行 (anyEleMod) と、エッセンスの節の火・冷気・雷の行 (系統で見る。デザイン部長 11-21 の気づき) を節ごとに 1 つ
-  const famOf = (r: ListRow): string | undefined => data.mods.get(r.tiers[0]?.modId ?? r.id)?.family;
-  const sets: [string, ListRow[]][] = [
-    ["eleAny", all.filter((r) => r.group === "normal" && anyEleMod(data, r.tiers[0]?.modId ?? r.id))],
-    ...(["essence", "perfect_essence"] as const).map((g): [string, ListRow[]] => [`eleAny-${g}`, all.filter((r) => r.group === g && ANY_ELE_FAMILIES.includes(famOf(r) ?? ""))]),
-  ];
-  return sets.filter(([, rs]) => rs.length >= 2).map(([key, rs]) => {
-    const tags = ["fire", "cold", "lightning"].filter((g) => rs.some((r) => r.tags.includes(g)));
-    return { key, members: rs.map((r) => r.id), text: eleAnyText(rs[0]!.text), tags, share: rs.reduce((n, r) => n + r.share, 0) };
-  });
+  // 一般の行だけ。エッセンスの節は今のまま (オーナー 11-21「エッセンスは別やな。まぁデイリーでそもそもエッセンス如何にお題がなることないから…」)
+  const rs = modListFor(data, item).filter((r) => r.group === "normal" && anyEleMod(data, r.tiers[0]?.modId ?? r.id));
+  if (rs.length < 2) return [];
+  const tags = ["fire", "cold", "lightning"].filter((g) => rs.some((r) => r.tags.includes(g)));
+  return [{ key: "eleAny", members: rs.map((r) => r.id), text: eleAnyText(rs[0]!.text), tags, share: rs.reduce((n, r) => n + r.share, 0) }];
 }
 /** 今のお題のデータ (setEleTopic が置いた物) */
 export const eleTopicData = (): PatchData | null => topicData;
