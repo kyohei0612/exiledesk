@@ -75,7 +75,7 @@ function removeTags(it: StageItem, tags: Map<string, RowTag>): Map<string, RowTa
   // ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。外れのままなのは狙いでない外れ MOD だけ (外れの式 1 本 = 完成形の狙いに当たらない)
   const goals = aimedMiss(s.data.value!, t.doc.value);
   for (const m of [...it.prefixes, ...it.suffixes]) {
-    if (m.fractured || !cand.has(m.modId)) continue;
+    if (m.fractured || m.unrevealed || !cand.has(m.modId)) continue; // 未発現の枠は元の文のまま (木の箱のカード treeRowTags と同じ。11-21 オーナー「今のルール通りで」)
     // 残したい外れも札のまま。☑ の無い候補は選んで付けた MOD (エッセンス・冒涜・合金) も狙いも外れ MOD (11-07 オーナー「残したいMODで選択したらその他をハズレMOD扱いだろ」。
     // 前は選んで付けた MOD だけ名前のまま残した)。候補の外 (お告げで触らない側) は替えない。完成形に無いエッセンスの MOD もこの手で ☑ しないので外れ MOD (S-33c、11-07 夜)
     if (keep.has(m.modId)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; /* 「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④) */ if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); }
@@ -308,7 +308,7 @@ const only = later(handKey, onlyNow);
 const shownOnly = computed(() => {
   const b = t.doc.value.boxes[props.boxId], h = hand.value;
   // 骨の 3 択 (発現 / 狙い無し / 未発現) を替えるのは別の手 (今ある箱を出さない、S-32)
-  if (!only.value || !b?.hand || !h || b.hand.currency !== h.currency || b.hand.omens.join() !== h.omens.join() || b.hand.veil !== h.veil || !!b.hand.free !== !!h.free) return only.value;
+  if (!only.value || !b?.hand || !h || b.hand.currency !== h.currency || b.hand.omens.join() !== h.omens.join() || b.hand.veil !== h.veil || !!b.hand.free !== !!h.free || JSON.stringify(b.hand.keep ?? []) !== JSON.stringify(h.keep ?? [])) return only.value; // ☑ を替えた時も新しい数え (S-57。前は ☑ を外しても「狙いが消えた」が残った、11-21)
   const l = b.outs.map((o) => t.doc.value.boxes[o]).filter((c): c is NonNullable<typeof c> => !!c);
   return l.length > only.value.length ? l.map((c) => ({ out: c.out, aim: c.aim ?? null })) : only.value;
 });

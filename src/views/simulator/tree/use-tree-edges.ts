@@ -143,7 +143,8 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     return new Map(busSpans.value.flatMap((s) => (m.has(key(s.y)) ? [[s.id, m.get(key(s.y))!] as const] : [])));
   });
   // 分かれ目 (手の無い箱) も、札を「分かれ目」にして同じ線で下の行の箱へ
-  const edges = computed(() => boxes.value.filter((b) => (b.hand || b.split) && (outsOf(b).length || links.value.has(b.id) || backs.value.has(b.id))).map((b) => {
+  // 結果の箱があるのに線が 1 本も残らない手 (行き先が全部描かない箱 = S-142n2 で線を引かない) も札は出す (11-21 控え: 消去の ☑ を外して結果が「外れが消えた ↩ 兄弟の重ねの中の箱」1 つになり、札ごと消えて窓を開き直せなかった)
+  const edges = computed(() => boxes.value.filter((b) => (b.hand || b.split) && (outsOf(b).length || links.value.has(b.id) || backs.value.has(b.id) || (!!b.hand && b.outs.length > 0))).map((b) => {
     const p = posOf(b), boxed = passBoxOn(), pass = b.out === "pass" && !boxed;
     // (S-31c 案) passBox = 通り抜けも普通の箱 / passRow = 箱は無いまま段の高さを取り、手の札は段の札の高さ (線は箱の上の端から札まで通す)
     const flat = passFlat(b);
