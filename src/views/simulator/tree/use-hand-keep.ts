@@ -124,7 +124,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   /** 残したい MOD (aims) に選ばれた候補の品の MOD の modId (「いずれか」の候補は札の名前と品の元素が違うので、品の側の名前で引く) */
   const keptMods = computed((): Set<string> => { const ks = new Set(aims.value.map(aimKey)); return new Set(choices.value.filter((c) => ks.has(aimKey(c.aim))).map((c) => c.mod.modId)); });
   /** この手で消えない MOD の行の字も値はカードと同じ (木の数値は既定で段の下限、S-202 ②。前は元の品の値で、欄 27% / カード 25% と割れた) */
-  const fixedLabel = (m: StageMod): string => text(m);
+  // 「いずれか」が取った元素耐性は選べる行 (label) と同じ「いずれかの元素耐性 (段の幅)」(S-10h2 ④。前は「火耐性 +36%」と元素と値で出た、11-22 レシピの洗い)
+  const fixedLabel = (m: StageMod): string => { const d = s.data.value, it = o.item.value, e = d && it ? eleAimOf(d, it, m) : null; return e ? t.aimShort({ ...e, anyEle: 1 }) : text(m); };
   /**
    * 聞かないが欄は出す = 候補 1 つの消える手で、消えない狙いがある時 (S-27f、11-07 オーナー「残したいMODってのでまぁデフォでチェック欲しいね 一応ね」)。
    * ☑ 固定の行だけを見せ、打ち方・保存 (Hand.keep) は変えない

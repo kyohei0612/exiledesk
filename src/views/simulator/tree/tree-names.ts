@@ -11,6 +11,7 @@ import { goneAlloyAt } from "../../../services/simulator/tree/tree-box-shape";
 import { CATALYSING, effectOf, isCatalyst } from "../../../services/simulator/tree/tree-hands";
 import { bothOf, boxAims, fractureMarks, startRarity, startsFractured, type Hand, type SplitWhen, type StartFrom, type TreeBox, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
 import { useTree } from "./use-tree";
+import { bothPartOf } from "../../../services/simulator/tree/tree-ideal-first";
 import { isRevealHand, stoneGoneAt, stoneOnlyGoneBy, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
 import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side";
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
@@ -110,6 +111,11 @@ function junkSideHead(b: { out: TreeBox["out"]; mergedOuts?: Array<TreeBox["out"
  */
 /** 箱 b で消えた名前の印の MOD が全部合金か (tree-box-shape の goneAlloyAt) */
 const goneAlloy = (b: object): boolean => { const data = s.data.value, id = (b as { id?: string }).id; return !!data && !!id && goneAlloyAt(data, useTree().doc.value, id); };
+/**
+ * (S-22d2 ②、スイッチ bothPartHide) 2 つ狙いの片方だけ当たり = もう 1 つは外れ MOD が付いた箱。札は外れの赤と「外れ MOD が付いた (<狙い>も)」
+ * (11-21 オーナー「狙い通りにいかなかったんだからさ、ハズレ枠はすべて赤じゃね？ハズレMODがついた扱いにしないと一応狙い通りではないんだから」)。中の扱い (out = hit・回し方) は変えない
+ */
+export const halfHitBox = (b: object): boolean => flag("bothPartHide" as Flag) && bothPartOf(useTree().doc.value, b as TreeBox);
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
@@ -136,6 +142,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 当たりの箱の削減の手前の枠 (S-65c ①、11-10): 題に外れの MOD レベルの組を付ける
   const hl = b.out === "hit" && b.aim && !free && !fixed ? lvPart((b as { junkKey?: string }).junkKey) : null;
   if (hl) { const n = hitName(), [ja, en] = lvLabel(hl); return tr(`${n}が付いた (${ja})`, `${n} added (${en})`); }
+  if (b.out === "hit" && b.aim && !free && !fixed && halfHitBox(b)) { const n = hitName(); return tr(`外れ MOD が付いた (${n}も)`, `Miss mod added (with ${n})`); }
   if (b.out === "hit" && b.aim) { const n = hitName(); return free ? tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`) : fixed ? tr(`${n}が固定された`, `${n} fractured`) : tr(`${n}が付いた`, `${n} added`); }
   // 側 (「(プレフィックス)」など) は付けない (S-41、11-11 オーナー「おけ」。S-65 の題と同じ)
   if (free && b.out === "junk") return tr("外れ MOD がフラクチャーされた場合", "If a miss mod is fractured");

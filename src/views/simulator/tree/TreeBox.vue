@@ -25,7 +25,7 @@ import { SAME_HI } from "../../../services/simulator/tree/tree-outcome";
 import { lvLook } from "./tree-whittle-marks";
 import type { BandView } from "./use-tree-bands";
 import { bandsInto } from "../../../services/simulator/tree/tree-band";
-import { handLabel, handLines, headOf, OUT_LOOK, rarityName, splitWhenText, sureFracText, boxesEn } from "./tree-names";
+import { halfHitBox, handLabel, handLines, headOf, OUT_LOOK, rarityName, splitWhenText, sureFracText, boxesEn } from "./tree-names";
 import { boxArrow, orphanHits } from "./tree-fail";
 import { joinLook, joinNoWhy, useTreeJoin } from "./use-tree-join";
 import { foreseenAt, holdsAt, noHitHeld } from "../../../services/simulator/tree/tree-foresee";
@@ -113,7 +113,7 @@ const checkTitle = computed(() => (props.box.check ?? []).map((k) => tr(CHECK_PA
 // 外れの箱の道は ↩ 戻る と ＋ で枝を足すだけ、当たるまでは手を足す棚のカオススパムオーブで選ぶ)
 
 /** 結果ごとの名前・色・印 (tree-names.ts の OUT_LOOK、まとめた札と同じ) */
-const kind = computed(() => OUT_LOOK[props.box.out]);
+const kind = computed(() => (halfHitBox(props.box) ? OUT_LOOK.junk : OUT_LOOK[props.box.out])); // 2 つ狙いの片方だけ当たりは外れの赤 (S-22d2 ②)
 /** 「エッセンスと同じ MOD (同格以上)」の箱 (S-33e ⑥、ボタンで 統合 / 新しいツリー を切り替える) */
 const sameHi = computed(() => props.box.out === "blocked" && props.box.junkKey === SAME_HI);
 /** 同格以上の箱の 2 つのボタン (点いている方 = 今の選び、HI_OFF = 選んでいない方のグレー、S-33e ⑥) */
