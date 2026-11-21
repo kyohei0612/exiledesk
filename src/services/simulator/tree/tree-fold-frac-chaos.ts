@@ -7,7 +7,7 @@
  *      止まった所 (当たりの箱・カオスでない手・未設定・完成) は札の下に並べる。当たりの箱にカオスを置いた続きは畳まない
  */
 import { canSpam, effectOf } from "./tree-hands";
-import { subtree, type TreeBox, type TreeDoc } from "./tree-model";
+import { bothOf, subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { treeOrder } from "./tree-order";
 import { flowDepth } from "./tree-flow-once";
 import type { StripFold } from "./tree-strip-fold";
@@ -87,10 +87,13 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   if (!stackOn()) return;
   // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 S-142n・理想手だけの試し) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった
   const unseen = flag("stackHiddenSkip" as Flag) ? new Set([...idealHidden(d), ...idealOnlyHidden(d)]) : null;
+  const annulFit = flag("annulStack" as Flag) && flag("annulStackFit" as Flag);
   for (const b of Object.values(d.boxes)) {
     if (unseen?.has(b.id)) continue;
     // 手の無い枠も出た時から兄弟 (11-20 夜オーナー「枠が出来た瞬間兄弟だよね」)。完成・↩ の箱は手を置く枠でないので入れない
-    if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || out.has(b.id)) continue;
+    // (S-28i ④、スイッチ annulStackFit) 消去を置いた箱の縦の畳み (前の箱 = 自分を描く) は兄弟の組に入れる。前は外したので、兄弟が重ならず別の列に出た (r3 の 6 段目)
+    const ownDown = annulFit && out.get(b.id)?.keep === b.id && !out.get(b.id)?.kind;
+    if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || (out.has(b.id) && !ownDown)) continue;
     const frac = !!b.hand && effectOf(b.hand.currency) === "fracture";
     const k = frac ? "F" : siblingKey(d, b);
     if (k === null) continue;
@@ -132,7 +135,9 @@ function siblingKey(d: TreeDoc, b: TreeBox): string | null {
   if (!hk || b.out === "pass" || b.out === "start") return null;
   const names: string[] = [];
   for (let x: TreeBox | undefined = b, n = 0; x && n < 200; x = d.boxes[x.parent ?? ""], n++) if (x.out === "hit" && x.aim) names.push(`${x.aim.fractured ? "✦" : ""}${x.aim.modId}`);
-  return JSON.stringify([hk, b.out, b.aim?.modId ?? null, names.sort()]);
+  // (S-22d ②、スイッチ bothPartHide) 「2 つとも付いた」は名前の組が違うので、狙い 1 つだけの当たりと兄弟にしない (前は重ねの後ろに隠れた)
+  const both = flag("bothPartHide" as Flag) ? bothOf(b.junkKey).sort().join("+") : "";
+  return JSON.stringify([hk, b.out, b.aim?.modId ?? null, names.sort(), both]);
 }
 
 /**

@@ -31,6 +31,16 @@ it("reopen", async () => {
     if (process.env.TIDY) { const c = JSON.parse(JSON.stringify(d)) as TreeDoc; migrateStart(c); tidyEleAny(data, c); tidyJunk(c, true, data); for (const k of Object.keys(d)) delete (d as any)[k]; Object.assign(d, c); }
     const keys = new Set(pathKeysOf(d).values());
     if (process.env.BOXES) for (const [id, k] of pathKeysOf(d)) { const b = d.boxes[id]!; if (process.env.BOXES === "all" || k.length < 400) console.log("  box", id, b.out, b.hand ? b.hand.currency + "[" + (b.hand.omens ?? []).join(",") + "]" : "-", b.done ?? "", b.back ? "->" + b.back : "", "|", (process.env.FULL ? k : k.slice(-90))); }
+    if (process.env.FOLDS) {
+      // 畳み (S-28h・S-28i) と描かない箱を並べる。FOLDS=<段> でその段の箱も
+      const { stripFolds, stripHidden } = await import("../src/services/simulator/tree/tree-strip-fold");
+      const { flowDepth } = await import("../src/services/simulator/tree/tree-flow-once");
+      const fs = stripFolds(d), hid = stripHidden(d), dep = (id: string) => flowDepth(d, id);
+      const nm = (id: string) => { const b = d.boxes[id]; return b ? `${id}@${dep(id)}:${b.out}${b.aim ? "/" + b.aim.modId : ""}${b.hand ? "[" + b.hand.currency + "]" : ""}${b.autoAnnul ? "A" : ""}${b.back ? "->" + b.back : ""}${hid.has(id) ? "(隠)" : ""}` : id; };
+      for (const [k, f] of fs) if (f.stack || f.kind) console.log("  fold", k, f.kind ?? "annul", f.stack ? "stack" : "", "keep", f.keep, "cols", (f.cols ?? []).join(","), "\n     mids", f.mids.map(nm).join(" "), "\n     stops", f.stops.map(nm).join(" "));
+      const row = Number(process.env.FOLDS);
+      if (row) for (const b of Object.values(d.boxes)) if (dep(b.id) === row || dep(b.id) === row + 1) console.log("  row", nm(b.id), "parent", b.parent && nm(b.parent), "outs", b.outs.map(nm).join(" "));
+    }
     const miss = (rec.picks ?? []).filter((pk) => !keys.has(pk.at));
     console.log("droppedOld", d.droppedOld ?? 0, "orphans", d.orphans?.length ?? 0, "midDropped", d.midDropped ?? 0, "boxes", Object.keys(d.boxes).length);
     for (const pk of miss) console.log("  MISS", pk.at, pk.hand ? `${pk.hand.currency} [${(pk.hand.omens ?? []).join(",")}]` : "", pk.done ?? "");

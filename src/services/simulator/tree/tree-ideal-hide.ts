@@ -7,7 +7,7 @@
  * 狙い無しの手の結果 (打った後・外れが消えた) と当たりの箱は隠さない。完成 (main) の印が 1 つでも付いた木は何も隠さない (完成を押すと一気に出る)。
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
-import type { TreeDoc } from "./tree-model";
+import { bothOf, type TreeBox, type TreeDoc } from "./tree-model";
 import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
 import { lanePath } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
@@ -30,9 +30,18 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   const key = bs.map((b) => `${b.id}:${b.out}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? (b.autoBack ? "a" : "b") : ""}${b.done ?? ""}`).join("|");
   const m = memo.get(d);
   if (m?.key === key) return m.v;
-  const v = new Set(bs.filter((b) => HIDE_OUT.has(b.out) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack)).map((b) => b.id));
+  const part = flag("bothPartHide" as Flag);
+  const v = new Set(bs.filter((b) => (HIDE_OUT.has(b.out) || (part && bothPart(d, b))) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack)).map((b) => b.id));
   memo.set(d, { key, v });
   return v;
+}
+/**
+ * (S-22d ②、スイッチ bothPartHide) 2 つ狙いの片方だけ当たり = 同じ手の結果に「2 つとも付いた」の箱があり、自分は狙い 1 つだけの当たり (もう 1 つは外れ MOD)。
+ * 外れの道として隠す。11-21 オーナー「２ＭＯＤ狙いＭＯＤとしてねらってんなら1個ハズレＭＯＤの道はハズレの道としてだから非表示では　１ＭＯＤで狙ってんなら理想手通りだから表示」
+ */
+export function bothPart(d: TreeDoc, b: TreeBox): boolean {
+  if (b.out !== "hit" || bothOf(b.junkKey).length) return false;
+  return (d.boxes[b.parent ?? ""]?.outs ?? []).some((o) => { const c = d.boxes[o]; return c?.out === "hit" && bothOf(c.junkKey).length > 0; });
 }
 
 /**
