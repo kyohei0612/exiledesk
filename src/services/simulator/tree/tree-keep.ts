@@ -12,6 +12,7 @@ import { eleBindOn, eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
+import { flag, type Flag } from "../../../web/release-flags";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants } from "./tree-whittle";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
@@ -41,6 +42,19 @@ export function pinEleKeep(data: PatchData, doc: TreeDoc, h: Hand | null | undef
   if (!isKeepHand(h) || !h.keep.some((a) => a.anyEle)) return h;
   const got = eleClaimedOf(data, doc, before);
   return { ...h, keep: h.keep.map((a) => { const m = a.anyEle ? got.get(a.anyEle) : undefined; if (!m) return a; const { anyEle: _n, eleTiers: _t, eleSkip: _s, ...r } = a; return { ...r, modId: m.modId }; }) };
+}
+/**
+ * 狙いが消えた箱の鍵 (tree-outcome の lostKeyOf) の「いずれか」の分: 残したい MOD に「いずれか」を 2 本以上 ☑ した手は、消えた本の番号で `ele1`・`ele2`・`ele12` に分ける
+ * (2 本は別の MOD 2 つとしていつもの決まり = 消えた MOD ごとに箱、S-10h2 ⑦。11-22 オーナー「いずれか扱いを2セット別と考えるなら今のいつものルールに①②と分けるだけで
+ * ツリー自体は他のMODと一緒にした方が混乱は少ない」)。1 本だけ ☑ の手・決めていない手は undefined (今までの 1 つの鍵 `ele`)。スイッチ eleNoMark (⑥ と一緒に出す)
+ */
+export function eleLostKey(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string | undefined {
+  const ns = isKeepHand(h) && flag("eleNoMark" as Flag) ? h.keep.flatMap((a) => (a.anyEle ? [a.anyEle] : [])) : [];
+  if (ns.length < 2) return undefined;
+  // 取った元素の札 (pinEleKeep) が打った後の品に無い本 = 消えた本 (段は残したい MOD の段、当て方はエンジンの aimHeldOn)
+  const pinned = (pinEleKeep(data, doc, h, before) as Hand & { keep: Aim[] }).keep, keep = (h as Hand & { keep: Aim[] }).keep;
+  const gone = ns.filter((n) => { const i = keep.findIndex((a) => a.anyEle === n), p = pinned[i]; return !!p && !p.anyEle && !aimHeldOn(data, after, p); }).sort();
+  return gone.length ? `ele${gone.join("")}` : ""; // "" = 番号の分けをする手で、☑ の本は消えていない (☑ の無い元素耐性が減っても ele の鍵にしない)
 }
 
 /** goneOf の覚え (1 手ごとに人の数だけ呼ぶ。手と MOD の組が同じなら同じ) */

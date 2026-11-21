@@ -18,7 +18,7 @@ const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
 import { flag } from "../../../web/release-flags"; import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
 import { useTree } from "./use-tree";
-import { eleAnyText, eleNoText, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
+import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { modText, tr } from "../../../i18n/lang";
@@ -171,7 +171,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     // 「いずれか」が取った行は完成形と同じ「いずれかの元素耐性 (段の幅)」だけ。元素と値は出さない (見本は 1 人分の品で、元素はその人の乱数、S-10h2 ④、スイッチ eleBind)。
     // 取られなかった元素耐性は下の外れ MOD
     const claim = eleBindOn() ? eleClaimOf(it, miss).get(m) : undefined, cg = claim ? missList[miss.targets.indexOf(claim)] : undefined;
-    if (cg) { const text = eleNoText(useTree().aimShort({ ...cg, anyEle: 1 }), cg.anyEle, eleClaimOf(it, miss).size); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; }
+    if (cg) { const text = useTree().aimShort(eleShown(cg)); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; }
     if (any && isAimMod(m, anyT, o)) out.set(m.modId, { text: anyText, tone: "info", replace: true, title: tr(`どれか 1 つが付けば当たり (この見本は ${modText(m)})`, `Any one of these is a hit (this sample has ${modText(m)})`) });
     else if (isAimMod(m, bad, o)) out.set(m.modId, { text: tr("× 要らない", "× Unwanted"), tone: "bad" });
     // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ (「外れ MOD」にしない。当たりの扱いにはしない、箱も分けない。スイッチ goalMetTag、11-16 オーナー「Aで」)。

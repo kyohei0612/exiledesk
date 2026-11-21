@@ -453,7 +453,7 @@ const rowOfMod = (modId: string): ModRow | undefined => rows.value.find((r) => r
 
 // 当たりの札・始まりの MOD の文は use-tree-labels.ts (1 ファイル 500 行まで、11-16 整理 ③)
 const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => r.tiers.filter((x) => (x.modId ?? r.id) === modId); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
-const { aimLabel, aimShort, boxAimLabel, startModLabel } = makeAimLabels(rowOfMod, tiersOf, (id, x) => (s.data.value ? eleDailyText(s.data.value, doc.value, id, x) : x));
+const { aimLabel, aimShort, boxAimLabel, startModLabel } = makeAimLabels(rowOfMod, tiersOf, (id, x) => (s.data.value ? eleDailyText(s.data.value, doc.value, id, x) : x), () => (doc.value.memoAims ?? []).filter((a) => a.anyEle).length); // 「いずれか」2 本以上は ①② (S-10h2 ⑥)
 
 /** ツリーのベースのアイテム (値段の鍵を引く。骨は部位で顎骨・肋骨・鎖骨が変わる) */
 const treeItem = computed(() => (s.data.value ? freshItem(s.data.value, doc.value.base, doc.value.itemLevel, "rare") : null));

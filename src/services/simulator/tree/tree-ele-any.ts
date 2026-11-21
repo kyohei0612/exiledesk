@@ -141,10 +141,17 @@ export function tidyEleAny(data: PatchData, d: TreeDoc): void {
 }
 
 /** 狙いの文の元素の語を「いずれかの元素耐性」に (「火耐性 (41-45)%」→「いずれかの元素耐性 (41-45)%」、英語は "to Fire Resistance" → "to any Elemental Resistance")。S-10h ③ */
-export const eleAnyText = (text: string, n = 1): string =>
-  text.replace(/(火|冷気|雷)耐性/, "いずれかの元素耐性").replace(/(Fire|Cold|Lightning) Resistance/, "any Elemental Resistance") + (n > 1 ? tr(` (${n} つ目)`, ` (#${n})`) : "");
-/** 品の中で「いずれか」が取った行の頭の番号 ①②③ (取った行が 2 つ以上の時だけ。箱のカードと手の窓の残したい MOD で同じ番号、S-10h2 ⑥、スイッチ eleNoMark) */
-export const eleNoText = (text: string, n: number | undefined, many: number): string => (n && many >= 2 && flag("eleNoMark" as Flag) ? `${"①②③④⑤"[n - 1] ?? `(${n})`} ${text}` : text);
+/** many = 完成形の「いずれか」の本数。2 本以上の木は頭に番号 ①②③ (スイッチ eleNoMark、S-10h2 ⑥)、スイッチの外は今までどおり 2 本目から「(2 つ目)」 */
+export const eleAnyText = (text: string, n = 1, many = 0): string => {
+  const t = text.replace(/(火|冷気|雷)耐性/, "いずれかの元素耐性").replace(/(Fire|Cold|Lightning) Resistance/, "any Elemental Resistance");
+  if (eleNoOn() && many >= 2) return eleNoText(t, n);
+  return t + (n > 1 ? tr(` (${n} つ目)`, ` (#${n})`) : "");
+};
+/** 「いずれか」の番号 ①②③ を頭に (2 本は別の MOD 2 つとして、出る所どこでも同じ番号 = 完成形の並び、S-10h2 ⑥) */
+export const eleNoText = (text: string, n: number): string => `${"①②③④⑤"[n - 1] ?? `(${n})`} ${text}`;
+export const eleNoOn = (): boolean => flag("eleNoMark" as Flag);
+/** 箱のカード・残したい MOD・完成形のカードに渡す札の番号 (スイッチの外は今までどおり番号なし = 1) */
+export const eleShown = <A extends { anyEle?: number }>(a: A): A => (eleNoOn() || !a.anyEle ? a : { ...a, anyEle: 1 });
 
 /**
  * 手の窓の ☑ の候補の「いずれか」は、段ごとにまだ付いていない番号の小さい方から、その手で付く数まで (S-10h ②。偉大な高貴なら 2 つ目まで、置いた本数が上限)。
