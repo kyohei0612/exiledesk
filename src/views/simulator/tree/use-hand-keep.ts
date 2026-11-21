@@ -19,7 +19,7 @@ import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
 import { keepablesOf } from "./tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
-import { flag } from "../../../web/release-flags"; import { gradeKindOf } from "../../../services/simulator/tree/tree-grade-keep";
+import { flag } from "../../../web/release-flags"; import { eleNoText } from "../../../services/simulator/tree/tree-ele-any"; import { gradeKindOf } from "../../../services/simulator/tree/tree-grade-keep";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
 export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<StageItem | null>; held: Ref<string | null>; omens: Ref<string[]>; cardOf: (it: StageItem) => StageItem }) {
@@ -120,7 +120,9 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const text = (m: StageMod): string => { const it = o.item.value ? o.cardOf(o.item.value) : null; return modText((it ? [...it.prefixes, ...it.suffixes].find((x) => x.modId === m.modId) : null) ?? m); }; // 値はカードと同じ (cardOf、10-28 モンキー見た目 1: 欄 94% / カード 96%)
   /** 選べるのは狙いだけなので一覧の字はいつも MOD の名前 (前は乱数の外れを「外れ MOD」の字で並べた、S-83) */
   // 「いずれか」の候補は箱のカードと同じ「いずれかの元素耐性 (段の幅)」(元素と値は出さない、S-10h2 ④・D-06e ⑤)
-  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort({ ...c.aim, anyEle: 1 }) : text(c.mod));
+  // 「いずれか」が 2 本以上ある品はカードの行と同じ番号 ①② を頭に (S-10h2 ⑥)
+  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? eleNoText(t.aimShort({ ...c.aim, anyEle: 1 }), c.aim.anyEle, eleCount.value) : text(c.mod));
+  const eleCount = computed(() => { const d = s.data.value, it = o.item.value; return d && it ? eleClaimOf(it, missAims(d, wanted(d, it))).size : 0; });
   /** 残したい MOD (aims) に選ばれた候補の品の MOD の modId (「いずれか」の候補は札の名前と品の元素が違うので、品の側の名前で引く) */
   const keptMods = computed((): Set<string> => { const ks = new Set(aims.value.map(aimKey)); return new Set(choices.value.filter((c) => ks.has(aimKey(c.aim))).map((c) => c.mod.modId)); });
   /** この手で消えない MOD の行の字も値はカードと同じ (木の数値は既定で段の下限、S-202 ②。前は元の品の値で、欄 27% / カード 25% と割れた) */
