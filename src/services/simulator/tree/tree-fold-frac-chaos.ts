@@ -13,6 +13,7 @@ import { flowDepth } from "./tree-flow-once";
 import type { StripFold } from "./tree-strip-fold";
 import { flag, type Flag } from "../../../web/release-flags";
 import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
+import { routeSet } from "./tree-ideal-first";
 
 const isChaos = (b: TreeBox | undefined): boolean => !!b?.hand && canSpam(b.hand.currency) && !b.done;
 /** カオスの続きの中の箱 (当たりでない結果で、カオスの手が置かれた物) */
@@ -35,18 +36,20 @@ function fracFolds(d: TreeDoc, out: Map<string, StripFold>): void {
  * カオスの続きを札 1 枚 (head = c) にする。段の数 n は h を入れて数える
  */
 function chaosFolds(d: TreeDoc, out: Map<string, StripFold>): void {
+  // (S-142t 案、スイッチ idealRule) 理想手の道の箱 (狙い無しのカオスの打った後など) は札に入れない = 止まった所
+  const route = routeSet(d);
   for (const h of Object.values(d.boxes)) {
     // 始まり = カオスの箱で、親からカオスの続きで来ていない (親がカオスで自分が当たりでない、なら親の続きの中)
     if (!isChaos(h)) continue;
     const p = d.boxes[h.parent ?? ""];
     if (p && isChaos(p) && h.out !== "hit") continue;
     for (const c of chaosNext(d, h)) {
-      if (out.has(c.id)) continue;
+      if (out.has(c.id) || route?.has(c.id)) continue;
       const mids: string[] = [], stops: string[] = [];
       let steps = 0;
       const walk = (b: TreeBox, n: number): void => {
         mids.push(b.id); steps = Math.max(steps, n);
-        const next = new Set(chaosNext(d, b).map((x) => x.id));
+        const next = new Set(chaosNext(d, b).filter((x) => !route?.has(x.id)).map((x) => x.id));
         for (const o of b.outs) { const x = d.boxes[o]; if (!x) continue; if (next.has(o)) walk(x, n + 1); else stops.push(o); }
       };
       walk(c, 2);
@@ -137,7 +140,9 @@ function siblingKey(d: TreeDoc, b: TreeBox): string | null {
   for (let x: TreeBox | undefined = b, n = 0; x && n < 200; x = d.boxes[x.parent ?? ""], n++) if (x.out === "hit" && x.aim) names.push(`${x.aim.fractured ? "✦" : ""}${x.aim.modId}`);
   // (S-22d ②、スイッチ bothPartHide) 「2 つとも付いた」は名前の組が違うので、狙い 1 つだけの当たりと兄弟にしない (前は重ねの後ろに隠れた)
   const both = flag("bothPartHide" as Flag) ? bothOf(b.junkKey).sort().join("+") : "";
-  return JSON.stringify([hk, b.out, b.aim?.modId ?? null, names.sort(), both]);
+  // (S-142t 案、スイッチ idealRule) 理想手の道の箱と外れの道の箱は重ねない
+  const route = routeSet(d), on = route ? (route.has(b.id) ? "R" : "-") : "";
+  return JSON.stringify([hk, b.out, b.aim?.modId ?? null, names.sort(), both, on]);
 }
 
 /**
@@ -176,6 +181,8 @@ export function foldMirrors(d: TreeDoc, id: string, folds: ReadonlyMap<string, S
 /** 足す畳み全部。✦ の枝の中のカオスの続きも畳みを持つ (✦ の札を開いた時に畳んだ形で出る。閉じている間は ✦ の札の中で描かない) */
 export function fracChaosFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   fracFolds(d, out);
-  chaosFolds(d, out);
+  // (S-28k 案、S-28h ② をやめる、スイッチ chaosCardOff、開発版だけ) カオスの続きの札「≈ カオス × n 段・止まった所 m」は出さない。カオスのほかの結果は兄弟の重ね (④) でしまう
+  // (11-21 オーナー「他のカオスとかは逆になんもせんでええわ兄弟で畳まれるし」、やめた畳みが残っていた = ブラック 145 の絵 3)
+  if (!flag("chaosCardOff" as Flag)) chaosFolds(d, out);
   sameFolds(d, out);
 }

@@ -16,6 +16,7 @@ import { treeOrder } from "./tree-order";
 import { flowDepth, flowOnce } from "./tree-flow-once";
 import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { idealLineOn, lineHomes } from "./tree-ideal-line";
+import { routeSet } from "./tree-ideal-first";
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
@@ -119,15 +120,21 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
  * 間の箱が 1 つも無い (1 発目で全部止まった) 時は畳まない (11-21 オーナー「1発目消去打った瞬間下に消去手の札に枠数nでかいて、止まるところまでってイメージ」「いろんなルールごちゃってない？」)
  */
 function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
+  // (S-142t 案、スイッチ idealRule) 理想手の道の箱 (理想手で狙った消去の「外れが消えた」と続き) は間の箱にせず、止まった箱と同じに描く
+  const route = routeSet(d);
+  // (S-28j 案、スイッチ annulHandFold、開発版だけ) 外れの道で人が 1 手ずつ置いた消去の続きも、一番上の人の消去の札 ×n に畳む (r4 の 22 手。前は自動の消去だけ畳んだ)
+  const hand = flag("annulHandFold" as Flag);
+  const midOf = (b: TreeBox): boolean => (inner(b) || (hand && isAnnul(b) && !b.done)) && !route?.has(b.id);
   for (const h of Object.values(d.boxes)) {
     if (!isAnnul(h) || h.autoAnnul) continue;
+    if (hand && !route?.has(h.id) && isAnnul(d.boxes[h.parent ?? ""])) continue; // 上の消去の畳みの中
     const mids: string[] = [], stops: string[] = [], seen = new Set<string>();
     let steps = 1;
     const walk = (id: string, n: number): void => {
       const b = d.boxes[id];
       if (!b || seen.has(id)) return;
       seen.add(id);
-      if (!inner(b)) { stops.push(id); return; }
+      if (!midOf(b)) { stops.push(id); return; }
       mids.push(id); steps = Math.max(steps, n);
       for (const o of b.outs) walk(o, n + 1);
     };
@@ -160,6 +167,8 @@ const drawnTarget = (d: TreeDoc, t: string, hidden: ReadonlySet<string>, keeps?:
   for (let n = 0, seen = new Set<string>(); n < 50 && hidden.has(t) && !seen.has(t); n++) { seen.add(t); const k = keeps?.get(t); if (k) { t = k; continue; } const nx = d.boxes[t]?.back; if (!nx || !d.boxes[nx]) break; t = nx; }
   return t;
 };
+/** (S-146c 案、スイッチ annulBackHover、開発版だけ) 消去の札からの線も、前の段へ戻る行き先は乗せた時だけの青い線にするか */
+const annulBackOn = (): boolean => flag("annulBackHover" as Flag);
 /** (S-28i ④、スイッチ annulStackFit) 消去の畳みが組む線を兄弟の重ねと合わせるか */
 const annulFitOn = (): boolean => annulStackOn() && flag("annulStackFit" as Flag);
 const keepMemo = new WeakMap<ReadonlyMap<string, StripFold>, Map<string, string>>();
@@ -188,7 +197,11 @@ function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" 
     // (S-28i、スイッチ annulStack) 消去の畳みの中に隠れた箱から・隠れた箱への線は消去を置いた箱の札から。隠れた箱を辿った先は普通の線 (annulLinks)、
     // 見えている箱 (ほかの畳みを開いた時) へは今までの緑
     const r = one?.(c.parent, c.back);
-    if (r) { if (!r.plain && k === "link") for (const t of r.to) add(r.from, t); continue; }
+    if (r) {
+      // (S-146c 案、スイッチ annulBackHover) 辿った先が前の段の箱なら、乗せた時だけの青い線 (↩ と同じ)。前はいつも出る普通の線で上の段へ伸びた (r4 の 10 本)
+      for (const t of r.to) { const early = annulBackOn() && (t === "start" || depthOf(d, t) < depthOf(d, id)); if (early ? k === "back" : !r.plain && k === "link") add(r.from, t); }
+      continue;
+    }
     // 辿った時は緑 (同じ段か先) / 青 (前の段) を辿った先の箱で決め直す
     const t = drawnTarget(d, c.back, hidden, stackKeeps(folds)), far = t !== c.back;
     // (S-142j4、スイッチ linkHiddenSkip) 辿りが描かない箱 (完成まで隠す外れの箱 S-142n など、↩ を持たない) で止まったら線を引かない。
@@ -244,7 +257,7 @@ export function annulLinks(d: TreeDoc, folds = stripFolds(d)): Map<string, strin
     const c = d.boxes[id];
     if (!c?.parent || !c.back || !d.boxes[c.back]) continue;
     const r = one(c.parent, c.back);
-    if (r?.plain) for (const t of r.to) { const l = m.get(r.from) ?? []; if (!l.includes(t)) l.push(t); m.set(r.from, l); }
+    if (r?.plain) for (const t of r.to) { if (annulBackOn() && (t === "start" || depthOf(d, t) < depthOf(d, id))) continue; const l = m.get(r.from) ?? []; if (!l.includes(t)) l.push(t); m.set(r.from, l); }
   }
   return m;
 }

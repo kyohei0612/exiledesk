@@ -9,7 +9,7 @@
  */
 import type { TreeDoc } from "./tree-model";
 import { flag, type Flag } from "../../../web/release-flags";
-import { laneGoneOn } from "./tree-ideal-first";
+import { laneGoneOn, routeSet } from "./tree-ideal-first";
 
 /** 完成への道の結果 (S-142j ⑤ の当たりの道と同じ辿り) */
 const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]);
@@ -17,6 +17,8 @@ export const idealLineOn = (): boolean => flag("idealLine" as Flag);
 
 /** スタートから当たりの側だけでたどれる箱 */
 export function idealSide(d: TreeDoc): Set<string> {
+  const r = routeSet(d); // (S-142t 案、スイッチ idealRule) 理想手の道の 1 つの辿り
+  if (r) return new Set(r);
   const s = new Set<string>();
   // (S-142p ⑥、スイッチ laneGone) 消去などの「外れが消えた」もたどる (理想手で狙った消去の後も 1 列が続く)
   const gone = laneGoneOn(), side = (out: string): boolean => IDEAL_SIDE.has(out) || (gone && out === "junkGone");
