@@ -20,6 +20,7 @@ import { flag } from "../../../web/release-flags";
 const TRADE_SKILL = flag("tradeSkill");
 const ts = useTreeSearch();
 import { openEmuWithGoals } from "../../../state/for-share/sim-links";
+import { eleDailyOn } from "../../../services/simulator/tree/tree-ele-any";
 /** 完成形をエミュで試す (S-211、スイッチ simToEmu。完成形のカードの品をそのままエミュに載せる) */
 const SIM_TO_EMU = flag("simToEmu");
 import TreeTierBulk from "./TreeTierBulk.vue";
@@ -47,6 +48,8 @@ const PILL = "rounded-md border border-[#c9a45c]/60 bg-gradient-to-b from-[#3a2c
 const FOLD_KEY = "exiledesk.tree.goalFolded";
 const rarity = computed(() => rarityName(t.goalRarity.value));
 const n = computed(() => t.goals.value.length);
+/** エミュへ渡す狙い: デイリーの「いずれか」のお題の木は「いずれか」の狙いを渡さない (エミュに「いずれか」は無い、S-10h3 ④。オーナー 11-21「エミュは実装なしでおｋ」) */
+const emuGoals = () => (eleDailyOn(t.doc.value) ? t.goals.value.filter((g) => !g.anyEle) : t.goals.value);
 const marks = computed(() => t.goals.value.filter((a) => a.fractured).map((a) => a.modId));
 /** 段の「以上」は 2 段目より下の狙いがある時だけ (左の P / S の列が太くなる) */
 const atLeast = computed(() => t.goals.value.some((a) => a.tier > 1));
@@ -129,7 +132,7 @@ onBeforeUnmount(() => ro?.disconnect());
     <!-- 完成形をエミュで試す (S-211、畳んだ時も出す) -->
     <button v-if="SIM_TO_EMU && n" type="button" data-tree-goal-emu class="g-btn sm mt-1.5 w-full"
       :title="tr('完成形の品をそのままエミュに載せる (枠を超える時は同じベースの白で開く)', 'Open the final item as-is in the emulator (a fresh base if it exceeds the affix limits)')"
-      @click="void openEmuWithGoals(t.doc.value.base, t.doc.value.itemLevel, t.goals.value)">{{ tr("エミュで試す →", "Try in the emulator →") }}</button>
+      @click="void openEmuWithGoals(t.doc.value.base, t.doc.value.itemLevel, emuGoals())">{{ tr("エミュで試す →", "Try in the emulator →") }}</button>
     <TreeOrbAsk v-if="TIER_DOWN && orbAsk.length" :mod-ids="orbAsk" @close="orbAsk = []" />
     <TreeTierBulk v-if="tierOpen" @close="tierOpen = false" @lowered="(ids) => (orbAsk = [...new Set([...orbAsk, ...ids])])" />
   </div>

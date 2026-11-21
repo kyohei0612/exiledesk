@@ -20,6 +20,7 @@ import { frameIssues } from "./tree-frame-check";
 import { judgeMemo } from "./tree-judge";
 import { canPlay } from "./tree-judge-link";
 import { modText, tr } from "../../../i18n/lang";
+import { eleDailyText } from "./tree-ele-any";
 
 type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
@@ -199,7 +200,8 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
         if (!fixed.length || limitOf(rare, side) - fixed.length >= want) continue;
         stuckFix.add(b.id);
         const sideJa = side === "prefix" ? "プレフィックス" : "サフィックス", sideEn = side === "prefix" ? "prefix" : "suffix";
-        add(b.id, "fixedFull", tr(`固定された外れ MOD (${fixed.map(modText).join("・")}) で${sideJa}の枠が足りず、完成の狙い ${want} つが入りきらない (固定は消せないので、この枝は完成できない)`, `A fixed (fractured) miss mod (${fixed.map(modText).join(", ")}) leaves too few ${sideEn} slots for the ${want} final target(s) (fractured mods can't be removed, so this branch can never finish)`));
+        const fixedText = fixed.map((m) => eleDailyText(data, doc, m.modId, modText(m))); // デイリーの「いずれか」の木は元素の語を「いずれかの元素耐性」に (S-10h3 ③)
+        add(b.id, "fixedFull", tr(`固定された外れ MOD (${fixedText.join("・")}) で${sideJa}の枠が足りず、完成の狙い ${want} つが入りきらない (固定は消せないので、この枝は完成できない)`, `A fixed (fractured) miss mod (${fixedText.join(", ")}) leaves too few ${sideEn} slots for the ${want} final target(s) (fractured mods can't be removed, so this branch can never finish)`));
         break;
       }
     }
