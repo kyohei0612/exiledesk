@@ -290,7 +290,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
       odd.add(at);
       aimed = new Set([...aimed].filter((id) => aimsHeld(r.item).has(id)));
       const to = routeOf(data, doc, j, null, r.item, aimed);
-      if (!to) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: tr(`この手の結果「${outcomeText(data, r.item, oc)}」の箱が無く、形の合う箱も無い`, `No box for this craft's result "${outcomeText(data, r.item, oc)}", and no box matches the shape`), short: STOP.noOut(outcomeText(data, r.item, oc)), item: r.item, noBox: true, bug: true } });
+      if (!to) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: tr(`この手の結果「${outcomeText(data, r.item, oc, doc)}」の箱が無く、形の合う箱も無い`, `No box for this craft's result "${outcomeText(data, r.item, oc, doc)}", and no box matches the shape`), short: STOP.noOut(outcomeText(data, r.item, oc, doc)), item: r.item, noBox: true, bug: true } });
       item = r.item;
       at = to;
       continue;
@@ -353,10 +353,10 @@ export function stuckDetail(doc: TreeDoc, w: { item: StageItem; backs: readonly 
   const way = [...w.backs.map((id) => `↩ ${boxWord(doc, id)}`), ...(w.moved ?? []).map((id) => tr(`${boxWord(doc, id)} から移った`, `moved from ${boxWord(doc, id)}`))];
   return tr(`この人の MOD: ${mods || "無し"}${way.length ? `。来た道: ${way.join("・")}` : ""}`, `This run's mods: ${mods || "none"}${way.length ? `. Path: ${way.join(", ")}` : ""}`);
 }
-function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits: Aim[] }): string {
+function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits: Aim[] }, doc?: TreeDoc): string {
   if (oc.out !== "hit") { const n = OUT_WORDS[oc.out]; return n ? tr(n[0], n[1]) : oc.out; }
   const mods = [...item.prefixes, ...item.suffixes];
-  const names = oc.hits.map((a) => { const t = targetsOf(data, [a]), m = mods.find((x) => isAimMod(x, t, aimOpts(data))); return m ? (a.anyEle ? eleAnyText(modText(m)) : modText(m)) : a.modId; }); // 「いずれか」の当たりは元素を出さない (S-10h2 ④)
+  const names = oc.hits.map((a) => { const t = targetsOf(data, [a]), m = mods.find((x) => isAimMod(x, t, aimOpts(data))); return m ? (a.anyEle ? eleAnyText(modText(m), a.anyEle, (doc?.memoAims ?? []).filter((g) => g.anyEle).length) : modText(m)) : a.modId; }); // 「いずれか」の当たりは元素を出さない (S-10h2 ④)
   return tr(`当たり ${names.join("・")}`, `Hit ${names.join(", ")}`);
 }
 

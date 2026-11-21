@@ -50,7 +50,7 @@ export function recipeSummary(tree: TreeDoc): RecipeSummary {
     const t = r?.tiers.filter((x) => (x.modId ?? r.id) === a.modId)[a.tier - 1];
     const text = t?.text ?? r?.text;
     // 「いずれか」の狙いは借りた元素の文でなく「いずれかの元素耐性」(S-10h ③)
-    first = `${a.fractured ? "✦ " : ""}${tierRankLabel(a.tier)} ${text ? (a.anyEle ? eleAnyText(text) : text) : tr("(このベースに無い MOD)", "(mod not on this base)")}`;
+    first = `${a.fractured ? "✦ " : ""}${tierRankLabel(a.tier)} ${text ? (a.anyEle ? eleAnyText(text, a.anyEle, aims.filter((x) => x.anyEle).length) : text) : tr("(このベースに無い MOD)", "(mod not on this base)")}`;
   }
   return { art: empty ? null : baseArt(tree.base), base: tr(jaTypeName(tree.base), tree.base), aims: aims.length, marks: aims.filter((x) => x.fractured).length, first, empty };
 }

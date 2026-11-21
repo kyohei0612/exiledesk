@@ -115,7 +115,12 @@ const goneAlloy = (b: object): boolean => { const data = s.data.value, id = (b a
  * (S-22d2 ②、スイッチ bothPartHide) 2 つ狙いの片方だけ当たり = もう 1 つは外れ MOD が付いた箱。札は外れの赤と「外れ MOD が付いた (<狙い>も)」
  * (11-21 オーナー「狙い通りにいかなかったんだからさ、ハズレ枠はすべて赤じゃね？ハズレMODがついた扱いにしないと一応狙い通りではないんだから」)。中の扱い (out = hit・回し方) は変えない
  */
-export const halfHitBox = (b: object): boolean => flag("bothPartHide") && bothPartOf(useTree().doc.value, b as TreeBox);
+/** 狙いが消えた箱の鍵 `d:` の「いずれか」の消えた本の番号 (ele1 → [1]、ele12 → [1, 2]。tree-keep の eleLostKey) */
+const eleGoneNos = (k: string | undefined): number[] => {
+  const t = (/(?:^|;)d:([^;]*)/.exec(k ?? "")?.[1] ?? "").split(",").find((x) => /^ele\d+$/.test(x));
+  return t ? [...t.slice(3)].map(Number) : [];
+};
+export const halfHitBox =(b: object): boolean => flag("bothPartHide") && bothPartOf(useTree().doc.value, b as TreeBox);
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
@@ -159,7 +164,11 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で
   const base1 = namedGoneOf(k) ? (goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`)) : base0;
   // 偶然付いた狙いの箱 (S-21b、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
-  const base = oddOf(k).length ? tr(`${base1} · 狙いが付いた`, `${base1} · target added`) : base1;
+  const base2 = oddOf(k).length ? tr(`${base1} · 狙いが付いた`, `${base1} · target added`) : base1;
+  // 「いずれか」2 本以上 ☑ の消去で消えた本で分けた箱 (鍵 d: の ele1・ele2・ele12、S-10h2 ⑦) は、消えた本を完成形と同じ名前「① いずれかの元素耐性」で添える
+  // (2 つの「狙いが消えた」が並んで見分けられなかった。11-23 オーナー「ア　ツリー上での表示もこの狙いＭＯＤの名前に合わせて実装して」、S-10h2 ⑥)
+  const eg = b.out === "lost" ? eleGoneNos(k) : [], ga = eg.flatMap((n) => (doc0.memoAims ?? []).filter((a) => a.anyEle === n));
+  const base = ga.length ? tr(`${base2} (${ga.map((a) => modShort(aimShort(a))).join("・")})`, `${base2} (${ga.map((a) => modShort(aimShort(a))).join(", ")})`) : base2;
   // 削減の手で外れの順位で分けた箱 (S-65b): 順位の鍵があればいつも付ける
   // 削減の手前の枠 (S-65c): 外れの MOD レベルの組はいつも付ける
   const lk = lvPart(k), rk = k && b.parent ? (lk ? lvLabel(lk) : null) ?? rankLabel(k) ?? swl : null;
