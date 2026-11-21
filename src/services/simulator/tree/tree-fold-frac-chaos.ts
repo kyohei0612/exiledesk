@@ -11,6 +11,8 @@ import { subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { treeOrder } from "./tree-order";
 import { flowDepth } from "./tree-flow-once";
 import type { StripFold } from "./tree-strip-fold";
+import { flag, type Flag } from "../../../web/release-flags";
+import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 
 const isChaos = (b: TreeBox | undefined): boolean => !!b?.hand && canSpam(b.hand.currency) && !b.done;
 /** カオスの続きの中の箱 (当たりでない結果で、カオスの手が置かれた物) */
@@ -83,7 +85,10 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   const cmp = treeOrder(d), inside = new Set([...out.values()].flatMap((f) => f.mids.filter((id) => id !== f.head)));
   const byRow = new Map<string, TreeBox[]>();
   if (!stackOn()) return;
+  // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 S-142n・理想手だけの試し) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった
+  const unseen = flag("stackHiddenSkip" as Flag) ? new Set([...idealHidden(d), ...idealOnlyHidden(d)]) : null;
   for (const b of Object.values(d.boxes)) {
+    if (unseen?.has(b.id)) continue;
     // 手の無い枠も出た時から兄弟 (11-20 夜オーナー「枠が出来た瞬間兄弟だよね」)。完成・↩ の箱は手を置く枠でないので入れない
     if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || out.has(b.id)) continue;
     const frac = !!b.hand && effectOf(b.hand.currency) === "fracture";
