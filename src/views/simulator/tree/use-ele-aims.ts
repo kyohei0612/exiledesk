@@ -10,6 +10,8 @@
  * 「いずれか」が ☑ の間、単体 (同じ段以上) は「いずれか」に含まれる形で ☑ (押せない。別の狙いにならず、当たりの箱は「いずれか」1 つ)。
  * 「いずれか」を外すと単体を 1 つずつ ☑ でき、☑ した元素は元素を決めた手の狙い (札の eleOne) = 元素ごとに当たりの箱が分かれる。
  * 品にもう付いている元素と、元素を決めた完成形の狙いの元素 (数えない系統) は出さない
+ * 11-23 から完成形に「いずれか」を置いた木は単体の行を出さない (オーナー「いずれか耐性を最初に選んだらそれ以降は単機で出ないって話では」、S-10h ⑩)。
+ * 前に単体で ☑ して作った当たりの箱 (eleOne) は開いてもそのまま残る
  */
 import { computed, ref, type Ref } from "vue";
 import { ELE_FAMILIES, eleAnyOn, eleIdsOf, eleSinglesOff, eleLaterOf } from "../../../services/simulator/tree/tree-ele-any";
@@ -53,6 +55,9 @@ export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem 
   const singles = computed((): Record<string, EleSingle[]> => {
     const d = s.data.value, it = item.value, out: Record<string, EleSingle[]> = {};
     if (eleSinglesOff() || !eleAnyOn() || !d || !it) return out; // (S-10h3) デイリーの D-06d は単体の行を出さない
+    // 完成形に「いずれか」を置いた木は、以降の手の窓に火・冷気・雷の単体の行を出さない (S-10h2 ②・S-10h ⑩、11-23 オーナー「いずれか耐性を最初に選んだらそれ以降は単機で出ないって話では」)。
+    // 「いずれか」の候補は完成形の「いずれか」(と使い回しの番号 ⑧) からしか来ないので、候補に「いずれか」があればその木。元素を決めたい時は完成形の ▸ から選ぶ
+    if (choices.value.some((a) => a.anyEle)) return out;
     const on = new Set([...it.prefixes, ...it.suffixes].map((m) => m.family));
     for (const a of choices.value) {
       if (!a.anyEle) continue;
