@@ -8,7 +8,7 @@
  */
 import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, tierIndexOf, type AimTarget, type PatchData } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 

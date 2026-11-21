@@ -124,7 +124,9 @@ export function handOf(p: HandPick): Hand {
     // 目標の無い神 (神で数値の変わる狙いの MOD が無い) は狙い無し = 打った後の 1 箱 (S-202 ⑥・S-39 ⑤b)
     ...((p.free || (rerollsValues(p.held) && !p.targets?.length)) && !p.spam && (FREE_EFFECTS.includes(effectOf(p.held)) || effectOf(p.held) === "fracture") ? { free: true } : {}),
     // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も (S-27d。消せる MOD が無い手には呼ぶ側が渡さない)
-    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier })) } : {}),
+    // 「いずれか」の印 (番号・段の並び・数えない系統) は残す (S-10h2 ⑤⑦。前は modId と段だけにして、2 本 ☑ の消去の「狙いが消えた」が ①② に分かれず、
+    // 兄弟枠への写し (S-190d ①) が借りた元素の札で比べて写らなかった = 11-22 レシピ 2 の b84→b87)。置いた後は木の揃え (tidyEleAny) が完成形どおりに直す
+    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.anyEle ? { anyEle: a.anyEle, ...(a.eleTiers?.length ? { eleTiers: [...a.eleTiers] } : {}), ...(a.eleSkip?.length ? { eleSkip: [...a.eleSkip] } : {}) } : {}) })) } : {}),
     ...(p.veil && isBone(p.held) ? { veil: p.veil } : {}),
     ...(p.targets?.length && rerollsValues(p.held) ? { targets: p.targets.map((x) => ({ ...x })), ...(p.foreReset ? { foreReset: true as const } : {}) } : {}),
   };

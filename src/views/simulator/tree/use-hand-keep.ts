@@ -43,7 +43,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     const list = wanted(d, it);
     if (!list.some((a) => a.anyEle)) return null;
     const miss = missAims(d, list), t = eleClaimOf(it, miss).get(m), g = t ? list[miss.targets.indexOf(t)] : undefined;
-    return g?.anyEle ? { modId: g.modId, tier: g.tier, anyEle: g.anyEle } : null;
+    // 段の並び・数えない系統も札ごと (兄弟枠の写しの比べ aimHeldOn がエンジンの割り当てで見る、S-10h ②)
+    return g?.anyEle ? { modId: g.modId, tier: g.tier, anyEle: g.anyEle, ...(g.eleTiers?.length ? { eleTiers: g.eleTiers } : {}), ...(g.eleSkip?.length ? { eleSkip: g.eleSkip } : {}) } : null;
   }
   /**
    * 残したい MOD を聞くか = この品の乱数の外れを付きうる段に差し替えて当てた結果で、消えうる MOD が 2 つ以上 (S-27d の頭の 1 本、11-10 オーナー「3つともおｋ」)。
