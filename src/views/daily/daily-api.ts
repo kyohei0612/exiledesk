@@ -39,7 +39,7 @@ export type DailyTopic = { id: string; day: string; dayNo: number; base: string;
   out?: { ms: number; timeout?: true }[] };
 export type DailyRecord = { cost: number; rate: number; ms: number; at: number };
 /** startedAt = スタートを押した時刻 (サーバーの時計、D-32)。seed・prices はお題に固定した種と相場の写し (D-34)。fractured・from・tree はこの端末だけ */
-export type DailyTry = { topicId: string; startedAt: number; aims: DailyAim[]; /** 完成形の品質 (D-03d、始めた時にサーバーが返す。品質の無いお題は無し) */ quality?: TopicQuality;/** 終わった = 諦めた (D-37b) か提出した (D-35c)。木は見るだけ、提出できない */ ended?: boolean; /** 提出して終わった (D-35c) */ submitted?: boolean; seed?: number; prices?: unknown; fractured?: string; /** 始め方 (D-37j)。無ければ (a) フラクチャー済みから */ from?: StartFrom; tree?: string; /** 木を書いた時刻 (この端末。タブの写しと新しい方を開く、D-32・daily-tree-keep) */ treeAt?: number; /** 画面の組み上がった木の写し (縮めた文字、提出で tree に足して送る。D-50h、スイッチ dailyBuilt) */ builtZ?: string; /** レシピに写しで保存した時の打ち方 (D-36b・D-36c、この端末だけ) */ saved?: string; best?: DailyRecord; last?: DailyRecord; /** 提出の一言 (D-35e、この端末の控え。空 = 後から消した) */ note?: string; /** 後から一言を置いた時刻 (D-35e、少しの間だけ順位の自分の行に重ねる) */ noteAt?: number };
+export type DailyTry = { topicId: string; startedAt: number; aims: DailyAim[]; /** 完成形の品質 (D-03d、始めた時にサーバーが返す。品質の無いお題は無し) */ quality?: TopicQuality;/** 終わった = 諦めた (D-37b) か提出した (D-35c)。木は見るだけ、提出できない */ ended?: boolean; /** 提出して終わった (D-35c) */ submitted?: boolean; seed?: number; prices?: unknown; fractured?: string; /** ✦ に「いずれか」の別の元素を選んだ時の行の段 (D-06d ①-a、この端末だけ) */ fracTier?: number; /** 始め方 (D-37j)。無ければ (a) フラクチャー済みから */ from?: StartFrom; tree?: string; /** 木を書いた時刻 (この端末。タブの写しと新しい方を開く、D-32・daily-tree-keep) */ treeAt?: number; /** 画面の組み上がった木の写し (縮めた文字、提出で tree に足して送る。D-50h、スイッチ dailyBuilt) */ builtZ?: string; /** レシピに写しで保存した時の打ち方 (D-36b・D-36c、この端末だけ) */ saved?: string; best?: DailyRecord; last?: DailyRecord; /** 提出の一言 (D-35e、この端末の控え。空 = 後から消した) */ note?: string; /** 後から一言を置いた時刻 (D-35e、少しの間だけ順位の自分の行に重ねる) */ noteAt?: number };
 /** views = そのレシピを開いた人の数 (D-50e、1 人も開いていない行には無い) */
 export type DailyRankRow = { name: string; cost: number; rate: number; ms: number; me?: boolean; views?: number; /** 提出の一言 (D-35e、無い人は無し) */ note?: string };
 /** 提出の一言の字数の上限 (D-35e、サーバーの SUBMIT_NOTE_MAX と同じ) */
@@ -179,7 +179,7 @@ export async function startTry(id: string): Promise<DailyTry | StartError> {
   if (r.error !== undefined) return r.error === "closed" ? "closed" : "notToday";
   // 木を引き継ぐのは同じ挑戦 (始めた時刻が同じ) の時だけ
   const had = daily.local.tries[id], same = had?.startedAt === (r as DailyTry).startedAt;
-  daily.local.tries[id] = { ...(r as DailyTry), ...(same && had?.fractured ? { fractured: had.fractured } : {}), ...(same && had?.from ? { from: had.from } : {}), ...(same && had?.tree ? { tree: had.tree, ...(had.treeAt ? { treeAt: had.treeAt } : {}) } : {}), ...(same && had?.saved ? { saved: had.saved } : {}) };
+  daily.local.tries[id] = { ...(r as DailyTry), ...(same && had?.fractured ? { fractured: had.fractured, ...(had.fracTier != null ? { fracTier: had.fracTier } : {}) } : {}), ...(same && had?.from ? { from: had.from } : {}), ...(same && had?.tree ? { tree: had.tree, ...(had.treeAt ? { treeAt: had.treeAt } : {}) } : {}), ...(same && had?.saved ? { saved: had.saved } : {}) };
   // 端末の控えに木が無い (置き場が一杯で書けなかった) 時は、このタブの写しから続きを開く (D-32、11-18)
   const now = daily.local.tries[id]!, tab = tabTreeOf(id, now.startedAt);
   if (tab && (!now.tree || tab.at > (now.treeAt ?? 0))) { now.tree = tab.tree; now.treeAt = tab.at; if (tab.builtZ) now.builtZ = tab.builtZ; }
@@ -215,7 +215,7 @@ export async function syncTodayTry(id: string): Promise<void> {
   daily.local.tries[id] = now && now.startedAt === got.startedAt ? { ...now, ...got } : got;
   save();
 }
-export function updateTry(id: string, patch: Partial<Pick<DailyTry, "fractured" | "from" | "tree" | "saved" | "builtZ">>): void {
+export function updateTry(id: string, patch: Partial<Pick<DailyTry, "fractured" | "fracTier" | "from" | "tree" | "saved" | "builtZ">>): void {
   const t = daily.local.tries[id];
   if (!t) return;
   Object.assign(t, patch);

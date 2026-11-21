@@ -128,7 +128,7 @@ function openTree(): void {
   if (flag("recipeFrozen")) setCurrentTreeRecipe(null); // シミュで開いていたレシピの印を残さない = シミュに戻って上書きしてもデイリーの木が入らない (D-36f・S-100b ②)
   const saved = x.tree ? (JSON.parse(x.tree) as TreeDoc) : null;
   if (saved) { setGoalQuality(saved, x.quality); t.open(saved); } // 完成形の品質はお題から (D-03d)
-  else { t.startTreeWith(props.topic.base, props.topic.ilvl); t.edit((d) => fillTopicDoc(d, x.aims, x.fractured!, x.from, x.quality)); } // 完成形の品質 (D-03d)
+  else { t.startTreeWith(props.topic.base, props.topic.ilvl); t.edit((d) => fillTopicDoc(d, x.aims, x.fractured!, x.from, x.quality, x.fracTier)); } // 完成形の品質 (D-03d)
   treeOn.value = true;
   // 挑戦中の木と動作の控えをサーバーへ (D-57b)。見本・終わった挑戦では送らない
   if (!dev && !x.ended) liveStart(props.topic.id, x.startedAt);
@@ -157,14 +157,14 @@ function restart(): void {
   clearTimeout(saveT);
   liveAct("restart");
   treeOn.value = false;
-  if (dev) { tryOf.value = { ...tryOf.value, fractured: undefined, from: undefined, tree: undefined }; return; }
-  updateTry(props.topic.id, { fractured: undefined, from: undefined, tree: undefined });
+  if (dev) { tryOf.value = { ...tryOf.value, fractured: undefined, fracTier: undefined, from: undefined, tree: undefined }; return; }
+  updateTry(props.topic.id, { fractured: undefined, fracTier: undefined, from: undefined, tree: undefined });
   const x = getTry(props.topic.id);
   if (x) tryOf.value = { ...x };
 }
-function pick(modId: string, from: StartFrom): void {
-  if (dev && tryOf.value) { tryOf.value = { ...tryOf.value, fractured: modId, from }; openTree(); return; }
-  updateTry(props.topic.id, { fractured: modId, from });
+function pick(modId: string, from: StartFrom, fracTier?: number): void {
+  if (dev && tryOf.value) { tryOf.value = { ...tryOf.value, fractured: modId, fracTier, from }; openTree(); return; }
+  updateTry(props.topic.id, { fractured: modId, fracTier, from });
   tryOf.value = getTry(props.topic.id);
   openTree();
   liveAct("pick", { mod: modId, from });

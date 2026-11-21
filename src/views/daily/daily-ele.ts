@@ -11,6 +11,8 @@ import { anyEleIds, anyEleMod, type PatchData, type StageMod } from "../../servi
 import { eleAnyText, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
 import type { Aim } from "../../services/simulator/tree/tree-model";
 import { flag, type Flag } from "../../web/release-flags";
+import { tr } from "../../i18n/lang";
+import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
 
 let on = false;
 let topicData: PatchData | null = null;
@@ -20,6 +22,8 @@ export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchDat
   if (data) topicData = data;
 }
 export const eleTopicNow = (): boolean => on;
+/** 今のお題のデータ (setEleTopic が置いた物) */
+export const eleTopicData = (): PatchData | null => topicData;
 
 /** その狙いを「いずれか」で数えるか (今のお題が忍者産で、狙いが一般の火・冷気・雷耐性) */
 export const eleAim = (data: PatchData, a: { modId: string }): boolean => on && anyEleMod(data, a.modId);
@@ -44,6 +48,34 @@ export function eleUnmet<A extends { modId: string; tier: number }>(data: PatchD
  * text = 木の狙いの短い名前 (aimShort)。それ以外の狙い・スイッチが切れている間はそのまま
  */
 export const eleMissText = (data: PatchData, a: { modId: string }, text: string): string => (flag("dailyEleReason" as Flag) && eleAim(data, a) ? eleAnyText(text) : text);
+
+/** D-06d (スイッチ dailyEleAll、オーナー 11-21「aとAで」): フラクチャーを選ぶ画面も「いずれか」で見せ、✦ の元素は火・冷気・雷から選ぶ */
+export const eleAllOn = (): boolean => on && flag("dailyEleAll" as Flag);
+/** その狙いの元素の MOD (火・冷気・雷の順)。「いずれか」で数えない狙いは空 */
+export const eleIdsFor = (data: PatchData, a: { modId: string }): string[] => (eleAim(data, a) ? anyEleIds(data, a.modId) : []);
+/**
+ * ✦ にした元素の MOD がお題の狙いに無い時 (D-06d ①-a で別の元素を選んだ)、その段の「いずれか」の狙い 1 つを ✦ の元素に置き換えた並び。
+ * tier = 選んだ行の段 (無ければ一番緩い段)。✦ がお題の狙いにある・「いずれか」で数えない時はそのまま
+ */
+export function eleFracAims<A extends { modId: string; tier: number }>(data: PatchData | null | undefined, aims: readonly A[], fractured: string, tier?: number): readonly A[] {
+  if (!data || !eleAllOn() || aims.map((a) => a.modId).includes(fractured)) return aims;
+  const cand = aims.filter((a) => eleIdsFor(data, a).includes(fractured));
+  if (!cand.length) return aims;
+  const t = cand.find((a) => a.tier === tier) ?? [...cand].sort((x, y) => y.tier - x.tier)[0]!;
+  return aims.map((a) => (a === t ? { ...a, modId: fractured } : a));
+}
+
+/**
+ * お題の完成形のカード (一覧・締めた日の DailyAimCard、フラクチャーを選ぶ画面) の「いずれか」の行の札 (D-06c ④・D-06d ①)。カードの行は 1 か所ここで作る。
+ * ✦ の狙い (fractured) と「いずれか」で数えない狙いは元素のまま。行が無ければ null
+ */
+export function eleCardTags(data: PatchData, aims: readonly { modId: string; tier: number; ja: string; en: string }[], fractured?: readonly boolean[]): Map<string, RowTag> | null {
+  const rows = aims.filter((a, i) => !fractured?.[i] && anyEleMod(data, a.modId)).sort((x, y) => x.tier - y.tier);
+  const n = rows.length;
+  if (!n) return null;
+  const title = n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で完成`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で完成", "Any one of fire / cold / lightning at this tier or better");
+  return new Map(rows.map((a): [string, RowTag] => [a.modId, { text: eleAnyText(tr(a.ja, a.en)), replace: true, tone: "info", title }]));
+}
 
 /** お題の木の完成形の狙いを「いずれか」に (✦ と冒涜で付ける物は元素のまま)。今のお題が忍者産でない・データが無い時はそのまま */
 export function eleGoals(list: Aim[], data: PatchData | null | undefined = topicData): Aim[] {

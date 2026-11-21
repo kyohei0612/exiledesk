@@ -18,7 +18,7 @@ import { rebuildTree } from "../simulator/tree/tree-rebuild";
 import { tidyJunk } from "../simulator/tree/tree-hand-plan";
 import { NO_FRAC, fillTopicDoc } from "./daily-aims";
 import { lowHitOf } from "./daily-hit";
-import { eleAim, eleUnmet, setEleTopic } from "./daily-ele";
+import { eleAim, eleAllOn, eleIdsFor, eleUnmet, setEleTopic } from "./daily-ele";
 import type { GenAim } from "./daily-gen";
 import { freshItem } from "../../services/craft-stage/engine";
 import { marketStore } from "../../state/market-store";
@@ -141,11 +141,11 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   const raw = typeof recipe === "string" ? (JSON.parse(recipe) as Record<string, unknown>) : recipe;
   // シミュの「いずれかの元素耐性」(S-10h ④) に読み替えさせない印 (daily-open.ts と同じ)。お題の判定は元素ごと
   const doc = rebuildTree(data, healRecipeV1({ ...raw, eleAny: 1 }));
-  const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
+  const fracAim = doc.memoAims?.find((a) => a.fractured), frac = fracAim?.modId;
   // ✦ の無い木 = フラクチャー無し (11-12 のお題から選べる、D-03)。✦ があればお題の狙いの物だけ
-  if (doc.base !== topic.base || (frac && !topic.aims.some((a) => a.modId === frac))) return null;
+  if (doc.base !== topic.base || (frac && !topic.aims.some((a) => a.modId === frac || (eleAllOn() && eleIdsFor(data, a).includes(frac))))) return null;
   doc.itemLevel = topic.ilvl;
-  fillTopicDoc(doc, topic.aims, frac ?? NO_FRAC, doc.start?.from === "four" ? "four" : "fractured", topic.quality); // 始め方は提出の木のまま (D-37j)。完成形の品質はお題から (D-03d)
+  fillTopicDoc(doc, topic.aims, frac ?? NO_FRAC, doc.start?.from === "four" ? "four" : "fractured", topic.quality, fracAim?.tier); // ✦ に「いずれか」の別の元素を選んだ木はその段の狙いを置き換える (D-06d ①-a)。始め方は提出の木のまま (D-37j)。完成形の品質はお題から (D-03d)
   tidyJunk(doc, true, data); // 画面の木と同じ整理を 1 回 (組み直しの後に残る打てない先への ↩・つなぎを画面と同じに外す、D-35b 11-17)
   markMet(data, doc, topic.aims, topic.quality); // 完成形と同じ形の箱は完成 (D-35b ②、挑戦の木と同じ)
   if (unmetDone(data, doc, topic.aims, topic.quality).length) return null;

@@ -260,6 +260,8 @@ button.daily-row:hover { background: var(--skin-hover); color: var(--skin-title)
 .daily-frac-row { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 12px; text-align: left; font-size: 16px; color: var(--exile-color-text-link); }
 .daily-frac-row:hover { background: var(--skin-hover); }
 .daily-frac-row small { font-size: 13px; color: var(--skin-dim); }
+/* どの元素を ✦ にするか (D-06d ①-a): 行の下に字下げで火・冷気・雷の 3 つ */
+.daily-frac-ele { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 10px 28px; }
 /* 始め方の 2 択 (D-37j): 縦に 2 つ、見出しと一言 */
 .daily-frac-from { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
 .daily-frac-opt { display: flex; width: 100%; flex-direction: column; gap: 6px; padding: 14px 16px; text-align: left; background: var(--skin-panel); border: 1px solid var(--skin-line); }
