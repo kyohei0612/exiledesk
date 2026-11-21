@@ -27,7 +27,8 @@ export interface StripFold { head: string; mids: string[]; stops: string[]; step
   /** 行き先を指すだけの兄弟をまとめた 1 行 (S-142j ②、スイッチ hitsSide)。mids = まとめた箱 (head = 1 つ目の場所に札)、stops は無し */ ends?: true;
   /** (S-28h、スイッチ foldFracChaos) 畳んだ ✦ の枝 (frac) / カオスの続き (chaos) / 同じ流れの列 (same、③)。無ければ消去の続き */ kind?: "frac" | "chaos" | "same";
   /** (S-28h ③) 畳んだ同じ流れの列の頭 (head 込み、親は違ってよい) */ cols?: string[];
-  /** (S-28h ④) 兄弟の枠を左の枠 (keep) の後ろへ重ねる畳み: 札は描かず head も隠し、keep の後ろに重ねて角に ×n */ stack?: true; keep?: string }
+  /** (S-28h ④) 兄弟の枠を左の枠 (keep) の後ろへ重ねる畳み: 札は描かず head も隠し、keep の後ろに重ねて角に ×n */ stack?: true; keep?: string;
+  /** (S-28l、スイッチ fracStack) 重ねた ✦ の枝: 左の枠の手を替えても写さない (枝ごとに手が違う) */ noMirror?: true }
 
 /**
  * (S-28i ③、スイッチ annulStack、開発版だけ) 消去の続きは人が置いた消去の箱 (head = keep) を普通に描き、その手の札 1 枚に ×n (n = 隠した箱の数)、
