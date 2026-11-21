@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import ModalShell from "../../ui/ModalShell.vue";
-import ModTable from "./ModTable.vue";
+import ModTable, { type ModFold } from "./ModTable.vue";
 import ShelfButton from "../shelf/ShelfButton.vue";
 import { heldOmensOf } from "../shelf/held-omens";
 import { useHeldShares } from "./use-held-shares";
@@ -27,7 +27,7 @@ import { flag } from "../../../web/release-flags";
  * hidden = 帯に出さない物 (シミュの木の棚と同じ物を渡す)
  * startBox = 開いた時に箱の品から始める (箱の側のボタンから開く時、S-145h。渡さなければ今までどおり素の品から)
  */
-const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、S-145h) */ boxOnOf?: (r: ListRow) => boolean }>();
+const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、S-145h) */ boxOnOf?: (r: ListRow) => boolean; /** 畳む行と、開かせないか (表へそのまま。デイリーの「いずれかの元素耐性」、U-12i2) */ folds?: readonly ModFold[]; foldShut?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const onBox = ref(false);
 const item = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));
@@ -109,7 +109,7 @@ const MOD_HIDE = flag("modHide");
           :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="MOD_HIDE && !!sh.heldCands.value"
           :row-title="sh.rowTitle" :tier-title="sh.tierTitle" :share-title="sh.shareTitle"
           :share-head="sh.shareHead.value" :tone="sh.heldCands.value ? 'sky' : 'amber'" :section-late="sh.sectionLate"
-          :on-of="onBox && boxItem ? boxOnOf : undefined"
+          :on-of="onBox && boxItem ? boxOnOf : undefined" :folds="folds" :fold-shut="foldShut"
         />
       </div>
     </div>

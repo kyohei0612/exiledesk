@@ -19,6 +19,9 @@ import { cardOfScreen } from "./daily-post-card";
 import { floorAims } from "./daily-gen";
 import { allMods } from "../../services/craft-stage/engine";
 import DailyAimCard from "./DailyAimCard.vue";
+import { elePostOn } from "./daily-ele";
+/** 投稿はお題にする時に火・冷気・雷を「いずれか」で持つので、確かめのカード (送る絵もこのカードを読む) も「いずれか」で (D-06e ②⑤) */
+const ELE_POST = elePostOn();
 import DailyNick from "./DailyNick.vue";
 import CraftStage from "../craft-stage/CraftStage.vue";
 
@@ -124,7 +127,7 @@ const failText = (e: BoxError): string =>
         </div>
       </div>
       <!-- 狙いは完成形のカード (D-37e)。読めなかった行だけ文で下に -->
-      <DailyAimCard v-if="item.aims.length" data-daily-post-aims class="mb-3" :base="item.base" :ilvl="item.ilvl" :aims="item.aims" :fractured="fracs" :quality="item.quality" />
+      <DailyAimCard v-if="item.aims.length" data-daily-post-aims class="mb-3" :base="item.base" :ilvl="item.ilvl" :aims="item.aims" :fractured="fracs" :quality="item.quality" :ele="ELE_POST" />
       <p v-if="fracs.some(Boolean)" data-daily-post-frac-note class="mb-3 text-[14px] opacity-80">{{ tr("フラクチャーはお題には引き継がれません (挑戦する人が選びます)。", "Fractured mods aren't carried into the challenge (each challenger picks their own).") }}</p>
       <ul v-if="bads.length" class="mb-3 text-[15px]">
         <li v-for="b in bads" :key="b.line" data-daily-post-bad class="py-0.5 text-[var(--exile-color-signal-down)]">{{ b.line }} ({{ b.why }})</li>
