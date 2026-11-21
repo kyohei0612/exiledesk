@@ -36,10 +36,14 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
    * 前は MOD の名前どうしで比べて候補から落ち、欄が出ないまま全部消えてよい =「外れが消えただけ」1 通りになった (11-21 オーナー「消去が対応してないいずれかの元素に」)
    */
   function eleChoices(d: PatchData, it: StageItem, cs: Array<{ aim: Aim; mod: StageMod }>): Array<{ aim: Aim; mod: StageMod }> {
+    return cs.map((c) => { const a = eleAimOf(d, it, c.mod); return a ? { aim: a, mod: c.mod } : c; });
+  }
+  /** 品の MOD m を「いずれか」が取っていればその札 (名前は印の札の元素・番号つき)。取っていなければ null */
+  function eleAimOf(d: PatchData, it: StageItem, m: StageMod): Aim | null {
     const list = wanted(d, it);
-    if (!list.some((a) => a.anyEle)) return cs;
-    const miss = missAims(d, list), claim = eleClaimOf(it, miss);
-    return cs.map((c) => { const t = claim.get(c.mod), g = t ? list[miss.targets.indexOf(t)] : undefined; return g?.anyEle ? { aim: { modId: g.modId, tier: g.tier, anyEle: g.anyEle }, mod: c.mod } : c; });
+    if (!list.some((a) => a.anyEle)) return null;
+    const miss = missAims(d, list), t = eleClaimOf(it, miss).get(m), g = t ? list[miss.targets.indexOf(t)] : undefined;
+    return g?.anyEle ? { modId: g.modId, tier: g.tier, anyEle: g.anyEle } : null;
   }
   /**
    * 残したい MOD を聞くか = この品の乱数の外れを付きうる段に差し替えて当てた結果で、消えうる MOD が 2 つ以上 (S-27d の頭の 1 本、11-10 オーナー「3つともおｋ」)。
@@ -99,8 +103,9 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const fixedAims = computed((): Aim[] => {
     const d = s.data.value;
     if (!d) return [];
-    const goals = t.doc.value.memoAims ?? [];
-    return fixed.value.flatMap((m) => { const g = goals.find((x) => aimOn(d, m, x)); return g ? [{ modId: m.modId, tier: g.tier }] : []; });
+    const goals = t.doc.value.memoAims ?? [], it = o.item.value;
+    // 「いずれか」が取った元素耐性は「いずれか」の札で残す (S-10h2 ①。前は品の元素の名前の普通の狙いで残し、下の箱の ☑ の印に「いずれか」と同じ MOD が 2 つ並んだ = 11-22 フルチェック)
+    return fixed.value.flatMap((m) => { const e = it ? eleAimOf(d, it, m) : null; if (e) return [e]; const g = goals.find((x) => aimOn(d, m, x)); return g ? [{ modId: m.modId, tier: g.tier }] : []; });
   });
   /** 人が ☑ した候補だけ (「全部消えてよい」の欄はこれが空か) */
   const chosen = computed((): Aim[] => picks.value.filter((c) => checked.value.includes(aimKey(c.aim))).map((c) => c.aim));

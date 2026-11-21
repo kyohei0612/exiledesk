@@ -63,7 +63,9 @@ export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem 
     const on = new Set([...it.prefixes, ...it.suffixes].map((m) => m.family));
     for (const a of choices.value) {
       if (!a.anyEle) continue;
-      const list = eleIdsOf(d, a.modId).flatMap((id) => { const fam = d.mods.get(id)?.family ?? ""; return ELE_FAMILIES.includes(fam) && !on.has(fam) && !a.eleSkip?.includes(fam) ? [{ fam, aim: { modId: id, tier: a.tier, eleOne: true }, ...(locked.value && (a.anyEle ?? 0) >= 2 ? { locked: true } : {}) }] : []; });
+      // 2 本目から (品に元素耐性がもう付いている時) は単体の行を出さない (S-10h2 ②、11-22 オーナー「2つ目からはその耐性単機で狙う意味ないよね…この表示がおかしいじゃんね」。前は灰色の押せない ☑ で出した)
+      if (locked.value && a.anyEle >= 2) continue;
+      const list = eleIdsOf(d, a.modId).flatMap((id) => { const fam = d.mods.get(id)?.family ?? ""; return ELE_FAMILIES.includes(fam) && !on.has(fam) && !a.eleSkip?.includes(fam) ? [{ fam, aim: { modId: id, tier: a.tier, eleOne: true } }] : []; });
       if (list.length) out[aimKey(a)] = list;
     }
     return out;
