@@ -71,14 +71,14 @@ function removeTags(it: StageItem, tags: Map<string, RowTag>): Map<string, RowTa
   // 確定で消える (候補 1 つ) は聞かないので替えない。替えるのは消えうる候補の MOD だけ (光のお告げなら冒涜だけ、S-27b)
   // パーフェクトエッセンスは ☑ しなかった元の MOD も名前のまま (入れ替わって消えるだけ。S-29 のエッセンスの枝、11-07 オーナー「MODは固定だからハズレMODって出さんよね」)
   if (!keepAsk.value || k.isSwap.value) return tags;
-  const keep = new Set(k.aims.value.map((a) => a.modId)), cand = new Set(k.choices.value.map((c) => c.mod.modId)), out = new Map(tags);
+  const keep = new Set([...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)), out = new Map(tags);
   // ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。外れのままなのは狙いでない外れ MOD だけ (外れの式 1 本 = 完成形の狙いに当たらない)
   const goals = aimedMiss(s.data.value!, t.doc.value);
   for (const m of [...it.prefixes, ...it.suffixes]) {
     if (m.fractured || !cand.has(m.modId)) continue;
     // 残したい外れも札のまま。☑ の無い候補は選んで付けた MOD (エッセンス・冒涜・合金) も狙いも外れ MOD (11-07 オーナー「残したいMODで選択したらその他をハズレMOD扱いだろ」。
     // 前は選んで付けた MOD だけ名前のまま残した)。候補の外 (お告げで触らない側) は替えない。完成形に無いエッセンスの MOD もこの手で ☑ しないので外れ MOD (S-33c、11-07 夜)
-    if (keep.has(m.modId)) { if (tags.get(m.modId)?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tags.get(m.modId)!); }
+    if (keep.has(m.modId)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; /* 「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④) */ if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); }
     else putMiss(s.data.value!, out, t.doc.value, m, tr(`消えてよい MOD: ${modText(m)}`, `May be removed: ${modText(m)}`), { evenChosen: true });
   }
   return out;

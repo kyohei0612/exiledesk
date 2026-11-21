@@ -18,7 +18,7 @@ import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
 import { keepablesOf } from "./tree-row-tags";
-import { aimedList } from "../../../services/simulator/tree/tree-miss";
+import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
 import { flag } from "../../../web/release-flags"; import { gradeKindOf } from "../../../services/simulator/tree/tree-grade-keep";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
@@ -30,7 +30,17 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const isSwap = computed(() => isSwapEssenceKey(o.held.value));
   /** 比べる相手 (削減の差し替えで見る欲しい MOD) = カードの見本の ☑ の印の札 (枠を作る所・猿の口 planPick と同じ) */
   const wanted = (d: PatchData, it: StageItem): ReturnType<typeof aimedList> => aimedList(d, t.doc.value, aimedNow(d, it));
-  const choices = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return d && it && h ? keepChoicesOf(d, it, h, o.omens.value, wanted(d, it)) : []; });
+  const choices = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return d && it && h ? eleChoices(d, it, keepChoicesOf(d, it, h, o.omens.value, wanted(d, it))) : []; });
+  /**
+   * 「いずれか」が取った元素耐性の候補は「いずれか」の狙いの札で持つ (S-10h2 ①・S-27b)。印 (☑) の札の名前はお題・完成形の元の元素で、品に付いた元素と違うことがあり、
+   * 前は MOD の名前どうしで比べて候補から落ち、欄が出ないまま全部消えてよい =「外れが消えただけ」1 通りになった (11-21 オーナー「消去が対応してないいずれかの元素に」)
+   */
+  function eleChoices(d: PatchData, it: StageItem, cs: Array<{ aim: Aim; mod: StageMod }>): Array<{ aim: Aim; mod: StageMod }> {
+    const list = wanted(d, it);
+    if (!list.some((a) => a.anyEle)) return cs;
+    const miss = missAims(d, list), claim = eleClaimOf(it, miss);
+    return cs.map((c) => { const t = claim.get(c.mod), g = t ? list[miss.targets.indexOf(t)] : undefined; return g?.anyEle ? { aim: { modId: g.modId, tier: g.tier, anyEle: g.anyEle }, mod: c.mod } : c; });
+  }
   /**
    * 残したい MOD を聞くか = この品の乱数の外れを付きうる段に差し替えて当てた結果で、消えうる MOD が 2 つ以上 (S-27d の頭の 1 本、11-10 オーナー「3つともおｋ」)。
    * 1 つ以下は確定で消える = ☑ も 2 ページ目も出さず、結果は 1 箱 (光のお告げ + 冒涜 1 つなど、S-27b)。削減で枠が 2 つ以上に分かれる時もこの数えで聞く (前は別の数え whittleSplit)
@@ -47,7 +57,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     const d = s.data.value, it = o.item.value;
     if (!d || !it) return [];
     const am = new Set([...aimedNow(d, it), ...keepablesOf(d, t.doc.value, o.boxId, it)]);
-    return choices.value.filter((c) => am.has(c.mod.modId));
+    return choices.value.filter((c) => !!c.aim.anyEle || am.has(c.mod.modId)); // 「いずれか」の候補は ☑ の印の札 (wanted) が取った物だけ (eleChoices)
   });
   /** 残したい MOD の欄を出すか = 聞く手で、選べる狙いが 1 つ以上 (0 なら欄を出さず全部消えてよい) */
   const show = computed(() => ask.value && picks.value.length > 0);
@@ -104,7 +114,10 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   function none(e: Event): void { touched = true; checked.value = []; (e.target as HTMLInputElement).checked = true; }
   const text = (m: StageMod): string => { const it = o.item.value ? o.cardOf(o.item.value) : null; return modText((it ? [...it.prefixes, ...it.suffixes].find((x) => x.modId === m.modId) : null) ?? m); }; // 値はカードと同じ (cardOf、10-28 モンキー見た目 1: 欄 94% / カード 96%)
   /** 選べるのは狙いだけなので一覧の字はいつも MOD の名前 (前は乱数の外れを「外れ MOD」の字で並べた、S-83) */
-  const label = (c: { aim: Aim; mod: StageMod }): string => text(c.mod);
+  // 「いずれか」の候補は箱のカードと同じ「いずれかの元素耐性 (段の幅)」(元素と値は出さない、S-10h2 ④・D-06e ⑤)
+  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort({ ...c.aim, anyEle: 1 }) : text(c.mod));
+  /** 残したい MOD (aims) に選ばれた候補の品の MOD の modId (「いずれか」の候補は札の名前と品の元素が違うので、品の側の名前で引く) */
+  const keptMods = computed((): Set<string> => { const ks = new Set(aims.value.map(aimKey)); return new Set(choices.value.filter((c) => ks.has(aimKey(c.aim))).map((c) => c.mod.modId)); });
   /** この手で消えない MOD の行の字も値はカードと同じ (木の数値は既定で段の下限、S-202 ②。前は元の品の値で、欄 27% / カード 25% と割れた) */
   const fixedLabel = (m: StageMod): string => text(m);
   /**
@@ -112,6 +125,6 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
    * ☑ 固定の行だけを見せ、打ち方・保存 (Hand.keep) は変えない
    */
   const fixedOnly = computed(() => lone.value && fixed.value.length > 0);
-  return { isRemove, isSwap, choices, picks, show, fixed, ask, fixedOnly, checked, chosen, aims, toggle, none, label, fixedLabel };
+  return { isRemove, isSwap, choices, picks, show, fixed, ask, fixedOnly, checked, chosen, aims, keptMods, toggle, none, label, fixedLabel };
 }
 export type HandKeep = ReturnType<typeof useHandKeep>;
