@@ -8,7 +8,7 @@ import { busLevels, CHIP_HALF, HAND_DY, hopPath, roundPath, type Pos, type Seg }
 import { nudgeLines, segsOfPts } from "./tree-lines-nudge";
 import { gridRoute, sideRoute } from "./tree-lines-grid";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
-import { LINE_Y, passBoxOn, passFlat, type RowLayout } from "../../../services/simulator/tree/tree-row-tops";
+import { CHIP_K, LINE_Y, passBoxOn, passFlat, type RowLayout } from "../../../services/simulator/tree/tree-row-tops";
 import { annulLinks, annulStackOn, backTargets, FOLD_H, foldCard, foldOuts, homeMoveOn, linkTargets, stripFolds, stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
 import { stepOf } from "./tree-fail";
@@ -120,10 +120,28 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   /** 線の行き先 (まとめた箱はまとめ先、帯の中の枠の箱は帯の頭) */
   const toOf = (o: string): string => { const c0 = doc.value.boxes[o]!; return mergedAway(doc.value, c0) ? c0.back! : bandAway(doc.value, c0) ? bandHead(doc.value, o) : o; };
   // 同じ手の帯の組は先頭の分だけ (組の結果を全部入れて 1 本の棒)
-  const busShift = computed(() => busLevels(boxes.value.filter((b) => (b.hand || b.split) && outsOf(b).length && (bandFrom(b)?.lead ?? b.id) === b.id).map((b) => {
+  // 手の札の本物の背の半分の見込み: お告げのある札は名前を 1 行ずつ積む (スイッチ chipIconRows、TreeHandChip の rows)。1 行 18・上下 6 (r4 の実測 2 行 42・3 行 60) × 札の倍 CHIP_K
+  const chipHalfOf = (b: TreeBox): number => { const n = b.hand ? 1 + b.hand.omens.length : 1; return flag("chipIconRows") && n > 1 ? Math.max(CHIP_HALF, ((6 + 18 * n) * CHIP_K) / 2) : CHIP_HALF; };
+  /** 段をそろえた手の札の真ん中の高さ (S-68、下の edges の rowJy と同じ式。段の決めが無い・通り抜けの札は -Infinity) */
+  const rowJyOf = (b: TreeBox): number => { const Lr = layout?.() ?? null, r = Lr?.rows.get(bandFrom(b)?.lead ?? b.id); return Lr && r != null && !passFlat(b) ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : -Infinity; };
+  /** 畳んだ消去の続きの札 (下の edges の mid) の真ん中の高さ (前の箱の下端と次の箱の上端 top の真ん中)。違えば null */
+  const foldMidJy = (b: TreeBox, top: number): number | null => {
+    const ks = [...new Set(outsOf(b).map(toOf))];
+    if ((b.out === "pass" && !passBoxOn()) || ks.length > 1 || !(fold.value.folds.has(b.id) || (!!ks[0] && fold.value.folds.has(ks[0])))) return null;
+    const p = posOf(b), card = foldCard(fold.value.folds, b.id);
+    return (card ? bandFrom(b)?.y ?? p.y + FOLD_H : p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2;
+  };
+  const busSpans = computed(() => boxes.value.filter((b) => (b.hand || b.split) && outsOf(b).length && (bandFrom(b)?.lead ?? b.id) === b.id).map((b) => {
     const os = groupOuts(b), xs = [bandFrom(b)?.col ?? posOf(b).x + BOX_W / 2, ...os.map(toOf).map(midOf)];
-    return { id: b.id, x0: Math.min(...xs), x1: Math.max(...xs), y: Math.min(...os.map((o) => posOf(doc.value.boxes[toOf(o)]!).y)) - BUS_DY };
-  }), LANE_GAP()));
+    return { id: b.id, x0: Math.min(...xs), x1: Math.max(...xs), y: Math.min(...os.map((o) => posOf(doc.value.boxes[toOf(o)]!).y)) - BUS_DY, bot: (foldMidJy(b, Math.min(...os.map((o) => posOf(doc.value.boxes[toOf(o)]!).y))) ?? rowJyOf(b)) + chipHalfOf(b) };
+  }));
+  const busShift = computed(() => busLevels(busSpans.value, LANE_GAP()));
+  // (busMidTag) 同じ行き先の段の横の線の組ごとに、ずらしの一番大きい量 (線の本数 − 1 × 間) と、組の手の札の一番下の縁 (段の違う親・背の違う札・畳んだ消去の続きの札が混ざっても組の線は同じ真ん中から 0・間・間 × 2 で並ぶ)
+  const busRow = computed(() => {
+    const m = new Map<number, { top: number; bot: number }>(), key = (y: number): number => Math.round(y);
+    for (const s of busSpans.value) { const r = m.get(key(s.y)) ?? { top: 0, bot: -Infinity }; m.set(key(s.y), { top: Math.max(r.top, busShift.value.get(s.id) ?? 0), bot: Math.max(r.bot, s.bot) }); }
+    return new Map(busSpans.value.flatMap((s) => (m.has(key(s.y)) ? [[s.id, m.get(key(s.y))!] as const] : [])));
+  });
   // 分かれ目 (手の無い箱) も、札を「分かれ目」にして同じ線で下の行の箱へ
   const edges = computed(() => boxes.value.filter((b) => (b.hand || b.split) && (outsOf(b).length || links.value.has(b.id) || backs.value.has(b.id))).map((b) => {
     const p = posOf(b), boxed = passBoxOn(), pass = b.out === "pass" && !boxed;
@@ -156,12 +174,19 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const jy = flat ? p.y : midJy ?? rowJy ?? top - (multi ? 2 : 1) * LINE_Y - CHIP_HALF;
     // (S-142w 案、スイッチ busMidTag、開発版だけ) 横の線は手の札の下の縁と、次の段の箱の上の札 (「知性が付いた」など、箱の上の辺から TAG_UP はみ出す) の上の縁のちょうど間。
     // 11-21 オーナー「この赤線したすぎない？ッての札の下枠ッとっ次の枠の上枠の間から赤線でるべきでは」(箱の上の辺で測ると札にくっついて見えた)
-    const midTag = flag("busMidTag" as Flag) && rowJy != null && midJy == null;
-    const busY0 = midTag ? (rowJy! + CHIP_HALF + top - TAG_UP) / 2 : midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));
+    // 畳んだ消去の続きの札 (midJy) の線も同じ組に入れる (やめた案 10 イの通り道に乗っていた線。イを消すとずらしで札にくっついた)
+    const midTag = flag("busMidTag" as Flag) && ((rowJy != null && midJy == null) || (midJy != null && !flat));
+    // (busMidTag) 札の下の縁は札の本物の背で測る (手 + お告げ 2 つの 3 行の札は見込みの CHIP_HALF より 15 高い。同じ行き先の段の組の中で一番下の札の縁にそろえる)
+    const row = midTag ? busRow.value.get(lead) : undefined, half = chipHalfOf(b), chipBot = row && row.bot > -Infinity ? row.bot : (midJy ?? rowJy ?? 0) + half;
+    const busY0 = midTag ? (chipBot + top - TAG_UP) / 2 : midJy != null ? (midJy + CHIP_HALF + top) / 2 : (rowJy != null ? (multi ? rowJy + CHIP_HALF + LINE_Y : (rowJy + CHIP_HALF + top) / 2) : top - (multi ? LINE_Y : LINE_Y / 2));
     // ずらしても手の札の下の縁 + 12 より上へは上げない (段の間を倍にしても札に届かない)
-    // (busMidTag) 重なりを避けるずらし (0・10・20 上へ) は、間の真ん中を中心に上下へ振る (上へだけだと一番上の線が手の札の下にくっついた)
-    const busY = busY0 + (midTag ? 10 : 0) - Math.max(0, Math.min(busShift.value.get(lead) ?? 0, busY0 + (midTag ? 10 : 0) - (jy + CHIP_HALF + 12)));
-    const busYg = busY, busY0g = busY0;
+    // (busMidTag) 重なりを避けるずらし (0・間・間 × 2 上へ、間は LANE_GAP = 20) は、組の線の束の真ん中を間の真ん中に置く
+    // (前は間を 10 の前提で +10 だけ下げ、3 本の組の一番上の線が真ん中から 30 上 = 3 行の札の下にくっついた。r4 の 5 段目、11-21 オーナー「札の下枠と次の枠の上枠の間から」)
+    // 間が狭い時は線の間を詰め、札の下の縁・線・線・次の箱の上の札の縁を同じ間隔に (3 本の組で札との間が 14 しかなかった)
+    const lanes = midTag ? (row?.top ?? 0) / LANE_GAP() + 1 : 1, k = midTag && lanes > 1 ? Math.min(1, (top - TAG_UP - chipBot) / (lanes + 1) / LANE_GAP()) : 1;
+    const down = midTag ? ((row?.top ?? 0) * k) / 2 : 0;
+    const busY = busY0 + down - Math.max(0, Math.min((busShift.value.get(lead) ?? 0) * k, busY0 + down - (jy + (midTag ? half : CHIP_HALF) + 12)));
+    const busYg = busY;
     // 角丸の段付き (React Flow の smoothstep、見本の 3): 親の下から下りて、角を丸めて横へ、角を丸めて子の上の辺へ。
     // 外れ (赤) を先に描き、進む (灰) を上に重ねる (同じ横の棒を通る所は灰に見える)
     // 縦に積んだ箱 (S-142j): 同じ x の兄弟の下の箱は、列の左の脇 (STACK_SIDE) を下りて箱の横から入る (上の箱の裏を通ると上の箱の続きに見える)
@@ -171,10 +196,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const to = kids.map((k) => {
       const side = under(k), cx = side ? k.q.x - STACK_SIDE : midOf(k.id), cy = k.q.y - (passFlat(k.c) ? PASS_R : 0), dx = cx - px, r = Math.min(10, Math.abs(dx) / 2), s = Math.sign(dx);
       const ey = k.q.y + STACK_IN;
-      // (S-142p ⑧ 案 (イ)、スイッチ junkOneBus、開発版だけ) 外れ (赤) の線は親ごとにずらした棒でなく、子の段のすぐ上の 1 本の通り道 (子の上の辺 − LINE_Y / 2) を通る。
-      // 親の札から真下へそこまで下り、横へ行って箱へ下りる (平行の赤線を何本も走らせない。同じ段の外れの線は重なって 1 本に見える)
-      const junkBus = !midTag && flag("junkOneBus" as Flag) && k.c.out !== "hit" && k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && !side;
-      const busY = junkBus ? Math.max(busY0g, k.q.y - LINE_Y / 2) : busYg;
+      const busY = busYg;
       // hops = 横の棒が通り過ぎる別の札の縦の線の x (そこに半円の橋を掛ける、下の hopped)
       const mk = (hops: readonly number[]): string => !s ? `M ${px} ${busY - 10} L ${cx} ${cy}`
         : `M ${px} ${busY - 10} L ${px} ${busY - r} Q ${px} ${busY} ${px + s * r} ${busY} `
