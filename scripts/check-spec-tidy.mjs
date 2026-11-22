@@ -248,8 +248,8 @@ if (!only || only === "C") {
 // N 足すのでなく直す (案 A、G-29 ③ と同じねらい・オーナー 11-23)。commit の文 (フックが SPEC_TIDY_MSG で渡す。無ければ見ない) と合わせて見る:
 //   N-1 新しい番号の項目 (どの紙にも前に無かった番号) を足したら、文に「置き換え: <古い番号>」(その番号を同じ変更で消す・撤回の印・中身を直す。
 //       空白・句読点だけの差は直しに数えない) か「新規: 似た決まりは無い (探した言葉: …)」が要る。置き換えと書いた番号を消しも直しもしていなければ止める
-//   N-2 直し (文の 1 行目が fix / hotfix) で設計図に足すだけ (消した・直した行が 0) は、「新規: … (探した言葉: …)」が無ければ止める。
-//       行を書き換えても、古い行の字が全部順に新しい行に残る (行の中に書き足しただけ) なら直しに数えない
+//   N-2 直し (文の 1 行目が fix / hotfix) で設計図に足すだけ (消した・直した行が 0) は、「書き足し: <番号> (<訳>)」か「新規: … (探した言葉: …)」が
+//       無ければ止める。行を書き換えても、古い行の字が全部順に、頭も同じで新しい行に残る (行の中に書き足しただけ) なら直しに数えない
 const msg = process.env.SPEC_TIDY_MSG;
 if (msg !== undefined && (!only || only === "N")) {
   const NEW_WORD = /新規[:：][^\n]*探した(?:言葉|語)\s*[:：]?\s*[^\s:：)）]/.test(msg);
@@ -258,24 +258,45 @@ if (msg !== undefined && (!only || only === "N")) {
   const retractedNow = (id) => [...pn.values()].some((p) => [...p.items].some(([k, ln]) => k.replace(/'+$/, "") === id && retracted(ln, p.subs.get(k))));
   const added = [];
   for (const f of changed) for (const k of pn.get(f).items.keys()) { const id = k.replace(/'+$/, ""); if (!dOld.has(id) && !added.some(([, i]) => i === id)) added.push([f, id]); }
-  const repl = [...new Set([...msg.matchAll(/置き換え[:：]([^\n。]*)/g)].flatMap((m) => m[1].match(REF) || []))];
+  // 一言はかぎ括弧で引いた物 (「置き換え: <番号>」のような言葉の説明) を読まない。読むのは引用の閉じ (」) まで
+  const repl = [...new Set([...msg.matchAll(/(?<!「)置き換え[:：]([^\n。」]*)/g)].flatMap((m) => m[1].match(REF) || []))];
   const bare = (t) => t.replace(/[\s、。・,.:：;()（）「」『』[\]`*|—-]/g, "");
   const replOk = repl.filter((id) => dOld.has(id) && (!dNow.has(id) || retractedNow(id) || bare(textOf(pn, id)) !== bare(textOf(po, id))));
   const replBad = repl.filter((id) => !replOk.includes(id) && !added.some(([, i]) => i === id));
   for (const id of replBad) out.push(`[足すだけ] ${id} を「置き換え」と書いたが、この変更でその番号を消す・撤回の印を付ける・直すのどれもしていない。古い決まりを同じ commit で消すか直してから書き直す (G-29)`);
   if (added.length && !replOk.length && !NEW_WORD)
     out.push(`[足すだけ] ${added.slice(0, 3).map(([f, id]) => `${f}: ${id}`).join("・")} を新しい番号で足した。古い決まりを直す時は、古い方を同じ commit で消すか撤回の印を付け、commit の文に「置き換え: <古い番号>」。本当に似た決まりが無いなら「新規: 似た決まりは無い (探した言葉: <grep した言葉>)」の 1 行を書く (G-29)`);
-  if (/^(?:fix|hotfix)\b/i.test(msg.split(/\r?\n/).map((s) => s.trim()).find(Boolean) || "") && !NEW_WORD) {
-    // 古い行 a の字が全部順に新しい行 b に残る = 行の中に書き足しただけ
-    const kept = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
-    let plus = 0, minus = 0;
-    for (const f of changed) {
-      const cnt = new Map(), adds = [];
-      for (const ln of old.get(f).split(/\r?\n/)) cnt.set(ln, (cnt.get(ln) || 0) + 1);
-      for (const ln of now.get(f).split(/\r?\n/)) { const c = cnt.get(ln) || 0; if (c) cnt.set(ln, c - 1); else if (ln.trim()) { plus++; adds.push(ln); } }
-      for (const [ln, c] of cnt) if (c && ln.trim() && !adds.some((b) => b.length > ln.length && kept(ln, b))) minus += c;
+  // 「書き足し: <番号> (<前の文はそのまま正しい訳>)」= 同じ項目への言い足し (N-2 だけで通す)。番号はこの変更で中身を触った項目に限る
+  const touched = (id) => dOld.has(id) && bare(textOf(pn, id)) !== bare(textOf(po, id));
+  const addWords = [...msg.matchAll(/(?<!「)書き足し[:：]([^\n」]*)/g)];
+  const addIds = [...new Set(addWords.flatMap((m) => m[1].match(REF) || []))];
+  for (const id of addIds.filter((id) => !touched(id))) out.push(`[足すだけ] ${id} を「書き足し」と書いたが、この変更でその項目を触っていない。言い足した項目の番号を書く (G-29)`);
+  const ADD_WORD = addIds.length > 0 && addIds.every(touched) && addWords.some((m) => /[(（]\s*[^\s)）][^)）]*[)）]/.test(m[1]));
+  if (/^(?:fix|hotfix)\b/i.test(msg.split(/\r?\n/).map((s) => s.trim()).find(Boolean) || "") && !NEW_WORD && !ADD_WORD) {
+    // 古い行 a の字が全部順に新しい行 b に残り、行の頭 (10 字まで) も同じ = その行の中に書き足しただけ
+    const kept = (a, b) => { if (!b.startsWith(a.slice(0, 10))) return false; let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+    // 行の差を塊 (hunk) に割る (同じ行の並びを最長に取る)。塊ごとに、消した行と足した行を並びの順に組にする
+    const hunks = (a, b) => {
+      const n = a.length, m = b.length, w = m + 1, L = new Uint32Array((n + 1) * w), res = [];
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * w + j] = a[i] === b[j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+      let cur = null, i = 0, j = 0;
+      while (i < n || j < m) {
+        if (i < n && j < m && a[i] === b[j]) { if (cur) res.push(cur); cur = null; i++; j++; }
+        else if (j < m && (i >= n || L[i * w + j + 1] >= L[(i + 1) * w + j])) { (cur ??= { minus: [], plus: [] }).plus.push(b[j]); j++; }
+        else { (cur ??= { minus: [], plus: [] }).minus.push(a[i]); i++; }
+      }
+      if (cur) res.push(cur);
+      return res.map((h) => ({ minus: h.minus.filter((s) => s.trim()), plus: h.plus.filter((s) => s.trim()) })).filter((h) => h.minus.length || h.plus.length);
+    };
+    // 足すだけ = 書き足されただけの行の組 (隣の行を言い直しても、その行の組は足すだけ) と、言い直しの無い塊で増えた行。
+    //   直しと数えるのは行を丸ごと消した (消した行が足した行より多い) 塊だけ (ほかの所を 1 字言い換えても、足すだけは通さない)
+    let plus = 0, removed = false;
+    for (const f of changed) for (const h of hunks(old.get(f).split(/\r?\n/), now.get(f).split(/\r?\n/))) {
+      if (h.minus.length > h.plus.length) { removed = true; continue; }
+      const pairs = h.minus.map((ln, k) => kept(ln, h.plus[k]));
+      plus += pairs.filter(Boolean).length + (pairs.every(Boolean) ? h.plus.length - h.minus.length : 0);
     }
-    if (plus && !minus) out.push(`[足すだけ] 直し (fix) の commit で設計図に ${plus} 行足しただけで、元の行を直しても消してもいない。間違っていた決まりの行を同じ commit で直す・消す。本当に無かった決まりなら commit の文に「新規: 似た決まりは無い (探した言葉: …)」を書く (G-29)`);
+    if (plus && !removed) out.push(`[足すだけ] 直し (fix) の commit で設計図に ${plus} 行足しただけで、元の行を直しても消してもいない (行の中への書き足しも足すだけと数える)。① 間違っていた決まりの文を同じ commit で言い直す・消す (まずこれ)。② 前の文はそのまま正しく言い足しだけが要るなら、commit の文に「書き足し: <番号> (前の文はそのまま正しい: <訳>)」。③ 本当に無かった決まりなら「新規: 似た決まりは無い (探した言葉: …)」(G-29)`);
   }
 }
 

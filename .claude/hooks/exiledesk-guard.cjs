@@ -357,7 +357,8 @@ process.stdin.on("end", () => {
         // commit する中身 (index) を見る。commit -a / --all は作業中のファイルを見る。
         //    commit の文も渡す (案 A = 台本の N: 新しい番号の「置き換え: / 新規:」、直しで足すだけ)
         const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)(docs\/spec\/[^/]+\.md|CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
-        const targs = all ? [tidy, "--root", root] : [tidy, "--root", root, "--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])];
+        // --amend は作り直す commit 全体を見る (比べ元を HEAD~1 に。案 B の fixGaps と同じ)
+        const targs = [tidy, "--root", root, ...(amend ? ["--base", "HEAD~1"] : []), ...(all ? [] : ["--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])])];
         const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000, env: { ...process.env, SPEC_TIDY_MSG: text || msg } });
         // 止める行と、止めない知らせ (G-50 の後半) を分ける
         const all2 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
