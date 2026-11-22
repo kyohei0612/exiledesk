@@ -1,5 +1,5 @@
 /**
- * use-phone.ts — スマホの幅 (768 CSS px 未満) と指の端末 (hover の無い画面) の判定 (2026-10-22、4 か所の写しを 1 つに)
+ * use-phone.ts — スマホの形の幅 (PHONE_MAX 1280 CSS px 未満、U-53。見るだけの境は VIEW_ONLY_MAX 768 未満、S-94g) と指の端末 (hover の無い画面) の判定 (2026-10-22、4 か所の写しを 1 つに)
  */
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import { flag } from "../web/release-flags";
