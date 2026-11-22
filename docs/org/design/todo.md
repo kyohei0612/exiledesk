@@ -9,6 +9,7 @@
 ## AdSense の審査の間だけコスメの入口を隠す (10-27、スイッチ adReview) — 戻す段取り
 - 隠したのは上の切り替えタブの「コスメティック」だけ (ModeTabs.vue の SKINS_TAB_HIDDEN)。静的なページ (build-seo・build-blog・public) にコスメへのリンクは元から無く、コスメのページは noindex・sitemap 外。?page=skins と /cosmetics/ は直に開ける。
 - 審査が通ったら: ModeTabs.vue の `const SKINS_TAB_HIDDEN = flag("adReview");` を `false` に (説明の 2〜3 行はそのまま残す)。オーナーの OK の後で。
+- 11-22 (オーナー 11-23「Google広告載せない場所としてだしたい」): 審査を待たず、広告なしのページとして戻した (スイッチ skinsBack・Y-27、開発版だけ)。OK が出たら RELEASED に skinsBack を 1 行。静的な /cosmetics/ の台本 (スキン部の持ち物) の `ADS_ON_AUTO_PAGES` を外して空にするのはスキン部へ (今も false なので広告のコードは 0)
 
 ## 本番で隠すスイッチ (オーナー 10-24「今本番に出てるやつそっくり出す」) — 3d616bd1・338c1c25
 - src/web/release-flags.ts。使い方・入れた物・確かめは docs/org/dev/notes/2026-10-24-main-release.md の「スイッチの使い方」と「進み」。OK が出たら RELEASED に 1 行。

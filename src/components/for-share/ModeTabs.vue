@@ -18,6 +18,7 @@ import { tr } from "../../i18n/lang";
 import { PAGES_ON, treePage, dailyPage } from "../../state/web-page";
 import { closeTreePage, openDailyPage, openSkinsPage, openTreePage, topOfPage } from "../../web/page";
 import { usePhone } from "../../utils/use-phone";
+import { flag } from "../../web/release-flags";
 
 type Mode = "hand" | "sim";
 const props = defineProps<{ active?: Mode | null }>();
@@ -44,10 +45,10 @@ function pick(m: Mode): void {
   } else closeTreePage(() => { emit("pick", m); topOfPage(); });
 }
 /**
- * AdSense の審査が終わるまでコスメティックのタブを出さない (2026-10-27 オーナー「コスメのリンク外し」、模擬審査の 5「写した中身」に近い)。
- * ページ自体は ?page=skins を直に開けば見られる。スイッチ adReview (オーナーが見てから本番)。審査が通ったら戻す (段取りは docs/org/design/todo.md)
+ * コスメティックのタブ。10-27 に AdSense の審査対策で外した (スイッチ adReview、オーナー「コスメのリンク外し」) のを、
+ * 広告を載せないページとして戻す (スイッチ skinsBack、Y-27。オーナー 11-23「Google広告載せない場所としてだしたい…あのページ復活させて」)
  */
-const SKINS_TAB = false;
+const SKINS_TAB = flag("skinsBack");
 /** 右端の小さいタブ (コスメティック・デイリー)。Web だけ */
 const EXTRA = PAGES_ON && (SKINS_TAB || true);
 /** デイリーの挑戦中にほかの画面へ移った時の「挑戦へ戻る」札 (D-37g)。PC はタブの並びの右、スマホの形はタブの右に入らないので WebApp の細い帯。スイッチ daily の下 */
