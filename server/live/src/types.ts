@@ -53,6 +53,8 @@ export interface Env {
   EVENTS?: AnalyticsEngineDataset;
   /** 分析用の記録の置き場 (D1。POST /log のまとまりを 1 行ずつ。logs.ts) */
   LOGS?: D1Database;
+  /** デイリーの書ける口の IP ごとの回数の制限 (Cloudflare の Rate Limiting。wrangler.jsonc の ratelimits。無ければ制限なし = 手元・試し)。daily/routes.ts */
+  DAILY_RL?: { limit(o: { key: string }): Promise<{ success: boolean }> };
   YOUTUBE_API_KEY?: string;
   TWITCH_CLIENT_ID?: string;
   TWITCH_CLIENT_SECRET?: string;

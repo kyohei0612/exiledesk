@@ -65,6 +65,8 @@ export async function dailyRoute(req: Request, env: Env, url: URL, ctx: Executio
     return json({ error: "JSON ではない" }, 400);
   }
   const ip = req.headers.get("cf-connecting-ip") ?? "?";
+  // 誰でも書ける口は 1 IP 1 分 60 回まで (Cloudflare Rate Limiting、Y-94・オーナー 11-22 ア)。鍵つきの /daily/topic は外す。binding が無い手元・テストは制限なし
+  if (p !== "/daily/topic" && env.DAILY_RL && !(await env.DAILY_RL.limit({ key: ip })).success) return json({ error: "busy" }, 429);
   switch (p) {
     case "/daily/nick":
       return json(await nickPost(db, body, ip, now));
