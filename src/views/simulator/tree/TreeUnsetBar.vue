@@ -18,7 +18,7 @@ const emit = defineEmits<{ go: [id: string] }>();
 const ids = computed(() => {
   const d = props.doc;
   const set = [...new Set((props.issues ?? []).filter((x) => d.boxes[x.boxId]).map((x) => x.boxId))];
-  return set.sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142j ⑤)、ほかは上の段から
+  return set.sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)、ほかは上の段から
 });
 const at = ref(-1);
 // 未設定の顔ぶれが変わったら最初から (前は位置が残り、完成を押した後の 1 回目が 2 番目から始まった。猿 21 11-16)

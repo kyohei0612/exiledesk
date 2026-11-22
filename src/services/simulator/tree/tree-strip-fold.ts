@@ -1,5 +1,5 @@
 /**
- * tree-strip-fold.ts — 消去の続きを畳む (S-28g ③、11-06 オーナー「消去は例のごとく2段以上に消去の枝だけでなるなら省略で書いて展開できるように作りたいね。止まったところは必ず表示させて」)。
+ * tree-strip-fold.ts — 消去の続きを畳む (S-28i ①、11-06 オーナー「消去は例のごとく2段以上に消去の枝だけでなるなら省略で書いて展開できるように作りたいね。止まったところは必ず表示させて」)。
  * 消去の続き (tree-annul-chain の自動の消去 autoAnnul) のうち、結果がどれも消去で続くだけの箱が 2 段以上並ぶ所を、一番上の箱 (head) の場所に
  * 「消去 × n 段・止まり m」の札 1 枚で描き、ほかの続くだけの箱は描かない。札の下には札の中から出る箱 (止まった結果のある消去の箱・止まった箱) を並べる (head の描く子)。
  * 結果が 1 つでも止まった消去の箱は畳まず、止まった箱をその消去の下に普通に描く (11-08 オーナー「消去単品で止まった枝は畳む中に置かない」)。
@@ -21,9 +21,9 @@ import { lineHomes } from "./tree-ideal-line";
 export const FOLD_H = 64;
 /** 畳んだ続き: head = 札に描く箱 (根の最初の自動の消去の箱)、mids = 自動の消去の箱全部 (head 込み)、stops = 札の下に並べる止まった箱、steps = 消去の段の数 (根を含む) */
 export interface StripFold { head: string; mids: string[]; stops: string[]; steps: number; /** 札の中の箱へまとめた箱 (S-66)。止まった箱に数えず、スイッチ treeFoldMerged の下は畳んでいる間描かない */ tucked: string[];
-  /** (S-142j ③、スイッチ hitsSide) 行き先が同じ段か先 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) の畳み: 札も描かず、親の手の札から行き先の箱へ直に線 */ link?: true;
-  /** (S-142j ③、スイッチ hitsSide) ↩ (前の段へ戻る) の畳み: 札も描かず、親の手の札に乗せた時だけ戻り先へ青い線 */ back?: true;
-  /** 行き先を指すだけの兄弟をまとめた 1 行 (S-142j ②、スイッチ hitsSide)。mids = まとめた箱 (head = 1 つ目の場所に札)、stops は無し */ ends?: true;
+  /** (S-142s、スイッチ hitsSide) 行き先が同じ段か先 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) の畳み: 札も描かず、親の手の札から行き先の箱へ直に線 */ link?: true;
+  /** (S-142s、スイッチ hitsSide) ↩ (前の段へ戻る) の畳み: 札も描かず、親の手の札に乗せた時だけ戻り先へ青い線 */ back?: true;
+  /** 行き先を指すだけの兄弟をまとめた 1 行 (S-142s、スイッチ hitsSide)。mids = まとめた箱 (head = 1 つ目の場所に札)、stops は無し */ ends?: true;
   /** (S-28h、スイッチ foldFracChaos) 畳んだ ✦ の枝 (frac) / カオスの続き (chaos) / 同じ流れの列 (same、③)。無ければ消去の続き */ kind?: "frac" | "chaos" | "same";
   /** (S-28h ③) 畳んだ同じ流れの列の頭 (head 込み、親は違ってよい) */ cols?: string[];
   /** (S-28h ④) 兄弟の枠を左の枠 (keep) の後ろへ重ねる畳み: 札は描かず head も隠し、keep の後ろに重ねて角に ×n */ stack?: true; keep?: string;
@@ -64,7 +64,7 @@ const inner = (b: TreeBox | undefined): boolean => !!b?.autoAnnul && isAnnul(b);
  * 止まった箱をその消去の下に出す (11-08 オーナー「消去単品で止まった枝は畳む中に置かない」)
  */
 /**
- * (S-28g ⑤、スイッチ treeNoAnnulAuto、開発版だけ) 自動の消去の続きは 1 段でも・1 回で止まった枝も札 1 枚に畳み、止まった箱だけ下に並べる
+ * (S-28i ②、スイッチ treeNoAnnulAuto、開発版だけ) 自動の消去の続きは 1 段でも・1 回で止まった枝も札 1 枚に畳み、止まった箱だけ下に並べる
  * (11-12 オーナー「止まるところまでその際止まるところまで1枝でいいんじゃねって思うけど。」。このスイッチの下では上の 11-08 の「消去単品で止まった枝は畳まない」と「2 段以上」を変える)
  */
 
@@ -75,7 +75,7 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   annulHeadFolds(d, out);
   // (S-28h、スイッチ foldFracChaos) ✦ の枝 (開く 1 本のほか) とカオスの続きも札に畳む。消去の続きの中の箱は持たない
   fracChaosFolds(d, out);
-  // (S-142j ②、スイッチ hitsSide。前のスイッチ foldEnds は 11-14 にここへまとめた) 行き先を指すだけの箱は 1 つでも 1 行の札に畳む
+  // (S-142s、スイッチ hitsSide。前のスイッチ foldEnds は 11-14 にここへまとめた) 行き先を指すだけの箱は 1 つでも 1 行の札に畳む
   // (11-14 オーナー「2段以上ならまとめたるか」「もはや1段も同じ枠あるから非表示でいいだろうし」)
   for (const b of Object.values(d.boxes)) {
     const ends = b.outs.filter((o) => backOnly(d.boxes[o]));
@@ -124,19 +124,19 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
 /** 隠した箱の数 (札の ×n。前の箱 keep は数えない) */
 export const hiddenCount = (f: StripFold): number => f.mids.filter((id) => id !== f.keep).length;
 /**
- * (S-142j ②、スイッチ hitsSide) 畳む箱 = 行き先を指すだけで下に何も無い箱 (当たりの → 同じ中身の箱の続きへ・同じ枠へ・↩、完成でない・手も下も無い)。
+ * (S-142s、スイッチ hitsSide) 畳む箱 = 行き先を指すだけで下に何も無い箱 (当たりの → 同じ中身の箱の続きへ・同じ枠へ・↩、完成でない・手も下も無い)。
  * 自分の下に続きを持つ当たりは畳まない (11-14 オーナー「これもたたむし」)
  */
 const backOnly = (c: TreeBox | undefined): boolean => !!c && !!c.back && !c.done && !c.hand && !c.outs.length && c.out !== "pass";
 const depthOf = (d: TreeDoc, id: string): number => flowDepth(d, id);
 /** 行き先が同じ段か先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ。tree-fail の isForward と同じ見方、↩ は前の段) */
 const ahead = (d: TreeDoc, id: string): boolean => { const c = d.boxes[id], t = d.boxes[c?.back ?? ""]; return !!t && t.id !== "start" && depthOf(d, t.id) >= depthOf(d, id); };
-/** (S-142j ③) 札を描かず直に線を引く畳み: 親の箱 → 行き先の箱 (重なりは 1 つ) */
+/** (S-142s) 札を描かず直に線を引く畳み: 親の箱 → 行き先の箱 (重なりは 1 つ) */
 export const linkTargets = (d: TreeDoc, folds = stripFolds(d)): Map<string, string[]> => targetsOf(d, folds, "link");
-/** (S-142j ③) ↩ の畳み: 親の箱 → 戻り先の箱 (乗せた時だけ青い線) */
+/** (S-142s) ↩ の畳み: 親の箱 → 戻り先の箱 (乗せた時だけ青い線) */
 export const backTargets = (d: TreeDoc, folds = stripFolds(d)): Map<string, string[]> => targetsOf(d, folds, "back");
 /**
- * 描く行き先: 行き先がそれ自身も描かない畳みの箱 (指すだけの箱) なら、その先を辿って描く箱へ (S-142j ③)。
+ * 描く行き先: 行き先がそれ自身も描かない畳みの箱 (指すだけの箱) なら、その先を辿って描く箱へ (S-142s)。
  * 行き先が描かれない箱のままだと、画面の線の絞り (use-tree-surface の shownEdges) が手の札ごと落とした (悪辣のローブの木、11-16)
  */
 const drawnTarget = (d: TreeDoc, t: string, hidden: ReadonlySet<string>, keeps?: ReadonlyMap<string, string>): string => {
@@ -156,7 +156,7 @@ function stackKeeps(folds: ReadonlyMap<string, StripFold>): Map<string, string> 
   keepMemo.set(folds, m);
   return m;
 }
-/** (S-142j ③、linkChipHover) 描いた箱の ↩ の戻り先 (指すだけの箱なら辿った先の描く箱)。箱に乗せた時の青い弧に使う */
+/** (S-146b、linkChipHover) 描いた箱の ↩ の戻り先 (指すだけの箱なら辿った先の描く箱)。箱に乗せた時の青い弧に使う */
 export const drawnBackOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const b = d.boxes[id]?.back; return b && d.boxes[b] ? drawnTarget(d, b, stripHidden(d, folds)) : null; };
 function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" | "back"): Map<string, string[]> {
   const m = new Map<string, string[]>(), homes = k === "link" ? homesOf(d, folds) : new Map<string, Home>(), hidden = stripHidden(d, folds);
@@ -175,11 +175,11 @@ function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" 
     }
     // 辿った時は緑 (同じ段か先) / 青 (前の段) を辿った先の箱で決め直す
     const t = drawnTarget(d, c.back, hidden, stackKeeps(folds)), far = t !== c.back;
-    // (S-142j4、スイッチ linkHiddenSkip) 辿りが描かない箱 (完成まで隠す外れの箱 S-142n など、↩ を持たない) で止まったら線を引かない。
+    // (S-142n2、スイッチ linkHiddenSkip) 辿りが描かない箱 (完成まで隠す外れの箱 S-142n など、↩ を持たない) で止まったら線を引かない。
     // 前は描かない行き先が残り、画面の線の絞り (shownEdges) が手の札ごと落とした (r/PueJct9M の 5 段目のカオス、11-18)
     if (hidden.has(t)) continue;
     if ((far ? (t !== "start" && depthOf(d, t) >= depthOf(d, id) ? "link" : "back") : f.link ? "link" : "back") !== k) continue;
-    // (S-22g、スイッチ pathLeftCol) 行き先の箱をこの親の下に描く時は線を引かず、本物の親から線を引く
+    // (S-142d ④、スイッチ pathLeftCol) 行き先の箱をこの親の下に描く時は線を引かず、本物の親から線を引く
     if (!far && homes.get(c.back)?.via === id) { add(d.boxes[c.back]!.parent!, c.back); continue; }
     add(c.parent, t);
   }
@@ -231,16 +231,16 @@ export function annulLinks(d: TreeDoc, folds = stripFolds(d)): Map<string, strin
   }
   return m;
 }
-/** (S-22g、スイッチ pathLeftCol) 行き先の箱を描く親 (p) と、その親の子の並びで行き先の箱に置き換える畳んだ箱 (via) */
+/** (S-142d ④、スイッチ pathLeftCol) 行き先の箱を描く親 (p) と、その親の子の並びで行き先の箱に置き換える畳んだ箱 (via) */
 interface Home { p: string; via: string }
 const homeMemo = new WeakMap<ReadonlyMap<string, StripFold>, { front: ReadonlySet<string> | null; m: Map<string, Home> }>();
 /**
- * 同じ箱を本物の親と畳んだ箱の親の 2 か所以上が同じ段から指す時、木の並びで一番左の場所の親の下に描く (S-22g「組んでいる間も左から」、
+ * 同じ箱を本物の親と畳んだ箱の親の 2 か所以上が同じ段から指す時、木の並びで一番左の場所の親の下に描く (S-142d ④、
  * 11-16 オーナー「基本どこから始めても左から先にツリー作ってほしい」。前の newerHome = 人が最後に手を置いた方は、兄弟枠で右の箱の時刻が数 ms 後になり右に出たのでやめた)。
  * 描く場所だけ (木の形・回す・保存は変えない)。輪になる時・描かない箱が絡む時は動かさない
  */
 export function homesOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>): Map<string, Home> {
-  // (S-22g) 凍らせた道 (並べ直しの時の道) が変われば数え直す
+  // (S-142k ②) 凍らせた道 (並べ直しの時の道) が変われば数え直す
   const front = frontOf(d), memo = homeMemo.get(folds);
   if (memo && memo.front === front) return memo.m;
   const m = homesWith(d, folds, front);
@@ -248,7 +248,7 @@ export function homesOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>): Map<
   return m;
 }
 /**
- * 描く親を求める本体。front = 凍らせた道 (S-22g)。道の箱は、道が通る親 (凍らせた道に入っている親) の下に描く
+ * 描く親を求める本体。front = 凍らせた道 (S-142k ②)。道の箱は、道が通る親 (凍らせた道に入っている親) の下に描く
  * (本物の親が道に入っていれば動かさない。11-16 オーナー「完成品の最終チェックもなぜか完成版より左側に作られる」→ 道は描いている親でたどる、tree-front-path の frontPath)
  */
 function homesWith(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, front: ReadonlySet<string> | null): Map<string, Home> {
@@ -274,7 +274,7 @@ function homesWith(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, front: Rea
   for (const t of [...m.keys()]) { let x = upOf(t), n = 0; while (x && x !== t && n++ < 500) x = upOf(x); if (x === t) m.delete(t); }
   return m;
 }
-/** (S-22g) 道を凍らせる前の描く親 (凍らせた道を見ない = 開いた時・組んでいる間の描き方)。並べ直しの時の道はこれでたどる (tree-front-path の freezeFront) */
+/** (S-142k ②) 道を凍らせる前の描く親 (凍らせた道を見ない = 開いた時・組んでいる間の描き方)。並べ直しの時の道はこれでたどる (tree-front-path の freezeFront) */
 export function drawnUp(d: TreeDoc): (id: string) => string | null {
   const m = homesWith(d, stripFolds(d), null);
   return (id) => m.get(id)?.p ?? d.boxes[id]?.parent ?? null;
@@ -297,7 +297,7 @@ export function stripHidden(d: TreeDoc, folds: ReadonlyMap<string, StripFold> = 
 function hiddenRaw(d: TreeDoc, folds: ReadonlyMap<string, StripFold>): Set<string> {
   const s = new Set<string>();
   for (const f of folds.values()) for (const id of f.mids) if ((id !== f.head || f.link || f.back || f.stack) && id !== f.keep) s.add(id); // 直に線・↩・左の枠へ重ねる (S-28h ④) の畳みは札も描かない。縦の重ね (S-28i) は前の箱 (keep = head) を描く
-  // 札の中の箱へまとめた箱は、親も行き先も描かないので一緒に描かない (前は親子の線なしで札の横に浮いた。S-28g ③、11-12)
+  // 札の中の箱へまとめた箱は、親も行き先も描かないので一緒に描かない (前は親子の線なしで札の横に浮いた。S-28i ①、11-12)
   for (const f of folds.values()) for (const id of f.tucked) s.add(id);
   for (const id of idealHidden(d)) s.add(id); // 完成を押すまで隠す外れの箱 (S-142n、スイッチ idealHide)
   for (const id of idealOnlyHidden(d)) s.add(id); // 理想手だけを描く試し (S-142n3 案、開発版の ?idealOnly)
@@ -306,10 +306,10 @@ function hiddenRaw(d: TreeDoc, folds: ReadonlyMap<string, StripFold>): Set<strin
 /** 描く子 (札は止まった箱全部、描かない箱は子無し。札の親はそのまま = 札は親の子の箱の場所) */
 export function foldOuts(d: TreeDoc, b: TreeBox, folds = stripFolds(d), hidden = stripHidden(d, folds)): string[] {
   if (hidden.has(b.id)) return [];
-  const outs = (folds.get(b.id)?.stops ?? b.outs).filter((o) => !hidden.has(o)); // まとめた兄弟 (S-142j ②) は親の子から外す
+  const outs = (folds.get(b.id)?.stops ?? b.outs).filter((o) => !hidden.has(o)); // まとめた兄弟 (S-142s) は親の子から外す
   const homes = homesOf(d, folds);
   if (!homes.size) return outs;
-  // (S-22g、スイッチ pathLeftCol) 一番左の親は畳んだ箱の場所に行き先の箱を描き、本物の親の子からは外す
+  // (S-142d ④、スイッチ pathLeftCol) 一番左の親は畳んだ箱の場所に行き先の箱を描き、本物の親の子からは外す
   const via = new Map([...homes].map(([t, h]) => [h.via, t] as const));
   return [...(folds.get(b.id)?.stops ?? b.outs)].flatMap((o) => (via.has(o) && homes.get(via.get(o)!)!.p === b.id ? [via.get(o)!] : outs.includes(o) && !(homes.get(o) && homes.get(o)!.p !== b.id) ? [o] : []));
 }

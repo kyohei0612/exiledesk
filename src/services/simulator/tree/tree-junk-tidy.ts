@@ -14,7 +14,7 @@ export const junkPath = (b: TreeBox): boolean => JUNK.has(b.out);
 export const tidyOn = (): boolean => !(typeof window !== "undefined" && window.innerWidth < VIEW_ONLY_MAX);
 const open = (b: TreeBox): boolean => !b.hand && !b.back && !b.done && !b.split;
 /** 整理の後に残った、人が決める箱 (S-192 ③)。上の段から。完成を押すまで隠す外れの箱 (S-142n、idealHide) は数えない */
-export const unsetBoxes = (d: TreeDoc): string[] => Object.values(d.boxes).filter((b) => open(b) && !idealHidden(d).has(b.id)).map((b) => b.id).sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142j ⑤)
+export const unsetBoxes = (d: TreeDoc): string[] => Object.values(d.boxes).filter((b) => open(b) && !idealHidden(d).has(b.id)).map((b) => b.id).sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)
 /** ボタンの状態 (S-192): unset = 未設定 n つ (押す物が無い)、check = 最終チェック。整理は木を変えるたびに走るので「ハズレ整理」の状態は無い (S-201 ①) */
 export type TidyStep = "tidy" | "unset" | "check";
 export function tidyStep(d: TreeDoc): TidyStep {

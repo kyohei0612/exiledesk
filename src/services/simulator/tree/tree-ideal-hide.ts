@@ -46,7 +46,7 @@ export const bothPart = (d: TreeDoc, b: TreeBox): boolean => bothPartOf(d, b);
 
 /**
  * (S-142n3 案、開発版で URL に ?idealOnly を付けた時だけ) 理想手だけを描く試し: スタートから当たり・打った後・通り抜け・分かれ目の結果だけを辿った箱
- * (S-142j ⑤ の当たりの道と同じ辿り) のほかを全部描かない。並べ方は描く箱だけで今の並べ (S-142j) のまま。11-21 オーナー
+ * (S-142r の当たりの道と同じ辿り) のほかを全部描かない。並べ方は描く箱だけで今の並べ (S-142j) のまま。11-21 オーナー
  * 「この案Aで理想手のみを表示させて並べてみてくれるか」(ブラック 144 経由)。木の中身・回す・保存は触らない
  */
 const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]);

@@ -26,7 +26,7 @@ let docSeq = 0;
 const noOf = (d: TreeDoc): number => { let n = docNo.get(d); if (n === undefined) { n = ++docSeq; docNo.set(d, n); } return n; };
 
 /**
- * 組んでいる間の兄弟の順の控え (S-142g): 手を置く・戻す・打ち直すで、もう並んでいる兄弟の横の順を入れ替えない
+ * 組んでいる間の兄弟の順の控え (S-142d ③): 手を置く・戻す・打ち直すで、もう並んでいる兄弟の横の順を入れ替えない
  * (11-12 オーナー「今ついてる親の枠から子を設定した時に順番ごちゃつくのいやかも」)。木を開いた時 (レシピを開く・タブを替える・読み込み中) だけ空にして並べ直す
  */
 export const placeKept: KeptOrder = new Map();
@@ -41,13 +41,13 @@ export function useRowSettle(doc: Ref<TreeDoc>, measure: (id: string) => number 
   }, { flush: "post", immediate: true });
 }
 /**
- * 見やすい木へ並べ直す (S-142k、スイッチ treeTidyOnDone): 組んでいる間の順の控え (S-142g) を捨て、開き直しと同じ並べ (完成の道を左端・ほかは結果の順) に。
+ * 見やすい木へ並べ直す (S-142k、スイッチ treeTidyOnDone): 組んでいる間の順の控え (S-142d ③) を捨て、開き直しと同じ並べ (完成の道を左端・ほかは結果の順) に。
  * 完成を押した時と最終チェックを押した時に 1 回ずつ (11-13 オーナー「完成押した瞬間に見やすいツリーへ変えるのはいいね、後整頓タイミングは最中チェック押したらも整頓しよう」)
  */
 export function tidyView(doc: Ref<TreeDoc>, measure: (id: string) => number | undefined, chipW?: (id: string) => number | undefined, kept: KeptOrder = placeKept): void {
-  const up = drawnUp(doc.value); // 道は並べ直す前に描いていた親でたどる (控えを空にする前に。S-22g)
+  const up = drawnUp(doc.value); // 道は並べ直す前に描いていた親でたどる (控えを空にする前に。S-142k ②)
   kept.clear();
-  freezeFront(doc.value, kept, up); // (S-22g、スイッチ pathLeftCol) 今の一番進んだ道を凍らせて左の列へ (組んでいる間は凍らせ直さない)
+  freezeFront(doc.value, kept, up); // (S-142k ②、スイッチ pathLeftCol) 今の一番進んだ道を凍らせて左の列へ (組んでいる間は凍らせ直さない)
   settleAnnul(doc.value); // 消去の下の「形が変わる見込み」の札はここで消える (S-142l)
   if (placeTree(doc.value, boxHeightOf(measure), chipW, kept)) triggerRef(doc);
 }

@@ -1,5 +1,5 @@
 <!--
-  TreeStripFold.vue — 消去の続きを畳んだ札 (S-28g ③、前の S-28b の札の見た目のまま)。
+  TreeStripFold.vue — 消去の続きを畳んだ札 (S-28i ①、前の S-28b の札の見た目のまま)。
   根の最初の自動の消去の箱の場所に「消去 × n 段・止まった所 m」。止まった箱は札の下に並ぶ。押すと開く (Vue Flow の node-click、SimTreePage の onNodeClick)。
   中の箱に足りない所 (S-89b の「!」) や止まり (S-72) があれば赤で数を出す。fold = 開いた続きの「≈ 畳む」のボタン (head の箱の左)
 -->

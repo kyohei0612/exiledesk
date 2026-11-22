@@ -1,5 +1,5 @@
 /**
- * use-strip-fold.ts — 消去の続きを畳む画面の口 (S-28g ③、services/simulator/tree/tree-strip-fold.ts)。
+ * use-strip-fold.ts — 消去の続きを畳む画面の口 (S-28i ①、services/simulator/tree/tree-strip-fold.ts)。
  * 開いた / 畳んだは覚えない: 木を開いた時・タブを替えた時に畳んだ形へ戻す。足りない所・止まりへ寄る時は、その箱が畳んだ中にあれば先に開く
  */
 import { computed, nextTick, watch, type Ref } from "vue";
@@ -10,7 +10,7 @@ import { tr } from "../../../i18n/lang";
 import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";
 import { foldOf, resetStripFolds, stripChains, stripFolds, stripHidden, stripOpen, toggleStripFold } from "../../../services/simulator/tree/tree-strip-fold";
 
-/** まとめた ↩ だけの箱の行 (S-142j ②、スイッチ foldEnds): 行き先ごとに「外れ ×2 → 再度挑戦 · 10 段目へ戻る」 */
+/** まとめた ↩ だけの箱の行 (S-142s、スイッチ foldEnds): 行き先ごとに「外れ ×2 → 再度挑戦 · 10 段目へ戻る」 */
 function endsLines(d: TreeDoc, ids: readonly string[]): string[] {
   const by = new Map<string, string[]>();
   for (const id of ids) { const b = d.boxes[id]; if (!b) continue; const to = backLabelOf(d, b); by.set(to, [...(by.get(to) ?? []), b.out]); }

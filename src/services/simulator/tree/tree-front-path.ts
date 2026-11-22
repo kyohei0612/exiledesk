@@ -1,5 +1,5 @@
 /**
- * tree-front-path.ts — 一番進んだ箱までの道 (S-22g、スイッチ pathLeftCol)。
+ * tree-front-path.ts — 一番進んだ箱までの道 (S-142k ②、スイッチ pathLeftCol)。
  * 完成・最終チェックの並べ直し (S-142k の tidyView) の瞬間の道を並べの控え (KeptOrder) に凍らせ、並べ (tree-place・tree-place-wide) と描く親 (tree-strip-fold の homesOf) が使う。
  * 組んでいる間は凍らせ直さない (11-16 オーナー「完成品ボタン押した時と、最終チェク押した時それぞれ並び替えるか？　組み換えではなく並べ変え」)
  */
@@ -11,7 +11,7 @@ import { treeOrder } from "./tree-order";
 export const FRONT_KEY = "\u0000front";
 
 /**
- * (S-22g) 一番進んだ箱までの道 (始まりからその箱までの箱)。一番進んだ箱 = 完成の印の箱 (木の並びで前の物)、
+ * (S-142k ②) 一番進んだ箱までの道 (始まりからその箱までの箱)。一番進んだ箱 = 完成の印の箱 (木の並びで前の物)、
  * 無ければ道の上の 当たりの数 − 狙いが消えたの数 が一番多い箱 (同じなら深い方 → 木の並びで前の方)。11-16 オーナー「斜めになるな左から順につくってみて」
  */
 export function frontPath(d: TreeDoc, up: (id: string) => string | null = (id) => d.boxes[id]?.parent ?? null): Set<string> {

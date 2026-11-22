@@ -26,14 +26,14 @@ export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: 
   if (!d.boxes.start) return false;
   const before = new Map(Object.values(d.boxes).map((b) => [b.id, `${b.x},${b.y}`]));
   // 描く子を結果の順に (当たり → 狙いが消えた → 外れが消えた → 外れ、同じ順は作った順)。
-  // 完成への枝を左端、ほかは結果の順のまま (S-142j ③)。左へ寄せる決まりは S-22g の凍らせた道 1 つ (buildHitsFirst・treeIdealFirst の道の寄せは 11-16 にやめた、整理の決め)
-  /** (S-22g、スイッチ pathLeftCol) 完成・最終チェックの並べ直しの瞬間に凍らせた道 (控えにある時だけ。組んでいる間に凍らせ直さない) */
+  // 完成への枝を左端、ほかは結果の順のまま (S-142d ②)。左へ寄せる決まりは S-142k ② の凍らせた道 1 つ (buildHitsFirst・treeIdealFirst の道の寄せは 11-16 にやめた、整理の決め)
+  /** (S-142k ②、スイッチ pathLeftCol) 完成・最終チェックの並べ直しの瞬間に凍らせた道 (控えにある時だけ。組んでいる間に凍らせ直さない) */
   const homesWas = frontOf(d);
   const front = takeFront(d, kept);
   const reorder = wideOrder(d, front);
   /** (S-142j) 縦に積んだ箱 → 並べ方で数える 1 つ目の箱 (同じ x に置く) */
   const stacked = new Map<string, string>();
-  // 組んでいる間は、もう並んでいる兄弟の順を入れ替えない (S-142g、kept = 画面が持つ控え。無ければ毎回決まりどおり)
+  // 組んでいる間は、もう並んでいる兄弟の順を入れ替えない (S-142d ③、kept = 画面が持つ控え。無ければ毎回決まりどおり)
   const memo = new Map<string, string[]>();
   // (S-142k、スイッチ treeTidyOnDone) 組んでいる間に手を置いて新しく出た子の枠は、出た瞬間に 狙いどおり (当たり) → 未設定 → 残り (自動の ↩ など決まった物) の順。
   // 開いた時・並べ直しの時 (控えが空) と、もうある箱 (控えのある親) は今の順のまま (11-13 オーナー「狙い通りが一番左やね枝出る内の」「その次未設定って感じで」)
@@ -46,7 +46,7 @@ export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: 
     ks = reorder(l);
     if (fresh && !(kept!.get(id) ?? []).some((k) => ks!.includes(k))) ks = freshOrder(ks); // 子が全部新しい (手を置いた・替えた) 時だけ
     if (kept) ks = keepOrder(kept, id, ks);
-    // (S-22g、スイッチ pathLeftCol) 凍らせた道 1 本は、控えの順より前 = 兄弟の左端 (並べ直しの後もそのまま)
+    // (S-142k ②、スイッチ pathLeftCol) 凍らせた道 1 本は、控えの順より前 = 兄弟の左端 (並べ直しの後もそのまま)
     if (front) { const on = ks.filter((k) => front.has(k)); if (on.length) ks = [...on, ...ks.filter((k) => !front.has(k))]; }
     ks = bandsTogether(d, ks); // 帯の枠は帯の頭のすぐ右に (S-65c ⑫、スイッチ treeLaneOwnHand)
     // (S-142j) ↩ で戻るだけの箱が 2 つ以上なら 1 列に縦に積む: 並べ方では一番左の 1 つだけを数え、残りは同じ x に置く
@@ -56,7 +56,7 @@ export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: 
     return ks;
   };
   const L = rowLayout(d, heightOf);
-  // (S-142j ②、スイッチ hitsSide) 箱と箱の横の間は倍 (11-14 オーナー「枠通しの横枠だけど倍あげようか　詰めすぎてもね？」)
+  // (S-142j ③、スイッチ hitsSide) 箱と箱の横の間は倍 (11-14 オーナー「枠通しの横枠だけど倍あげようか　詰めすぎてもね？」)
   const g = 2;
   const links = linkTargets(d);
   const xs = wideX(d, L, kidsOf, chipW, { leaf: GAP_LEAF * g, deep: GAP_DEEP * g, reserve: false }, (id) => [...stacked.values()].includes(id), new Set(links.keys()), lanePath(d)?.path ?? null, links); // (S-142p、開発版だけ) 理想手のレーンを先に、残りはその右
@@ -68,7 +68,7 @@ export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: 
   // (S-142j) 縦に積んだ箱を 1 つ目の箱と同じ x、段の上の枠 + 下げ幅に置く
   for (const [k, head] of stacked) { const b = d.boxes[k]!, r = L.rows.get(k); b.x = d.boxes[head]!.x; if (r != null) b.y = L.top[r]! + (L.off.get(k) ?? 0); }
   centerMerged(d);
-  // (S-22g) 凍らせた道がこの木で初めて付いた・変わった時も描き直す (描く親 homesOf は道を見て描き移しを止めるので、位置が同じでも線が変わる)
+  // (S-142k ②) 凍らせた道がこの木で初めて付いた・変わった時も描き直す (描く親 homesOf は道を見て描き移しを止めるので、位置が同じでも線が変わる)
   const frontMoved = (homesWas?.size ?? 0) !== (front?.size ?? 0) || [...(front ?? [])].some((id) => !homesWas?.has(id));
   return frontMoved || Object.values(d.boxes).some((b) => before.get(b.id) !== `${b.x},${b.y}`);
 }

@@ -48,7 +48,7 @@ export function useTreeMerge(o: {
     const keepOf = (id: string, from: string, to: string): string | undefined => (mv && from !== mv && to !== mv ? before?.paths.get(id) : undefined);
     const pos = (id: string) => ({ ...o.posOf(d.boxes[id]!), w: BOX_W, h: o.heightOf?.(id) || BOX_H });
     const all = mergeReqs(d, pos);
-    // (S-142j ③、スイッチ hitsSide) 札も描かない畳みの箱からは引かない (位置が古いまま。線は use-tree-edges が手の札から行き先へ直に引く)
+    // (S-142s、スイッチ hitsSide) 札も描かない畳みの箱からは引かない (位置が古いまま。線は use-tree-edges が手の札から行き先へ直に引く)
     const hid = stripHidden(d), off = (id: string): boolean => hid.has(id.split(">")[0]!);
     const reqs = hid.size ? all.reqs.filter((r) => !off(r.id)) : all.reqs, lines = hid.size ? all.lines.filter((l) => !hid.has(l.from) && !hid.has(l.to)) : all.lines;
     // 避ける箱 = 描く箱。11-11 からまとめた箱も各親の下に描く (S-66) ので、描かないのはヒネコラのハズレの先頭へまとめた箱 (mergedAway) だけ。前は merged を全部外し、

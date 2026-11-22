@@ -42,10 +42,10 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 };
 /** (S-28h、スイッチ foldFracChaos) 畳んだ ✦ の枝の札の MOD の名前 (後ろの数の幅は外す) */
 const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, "");
-/** (S-142j ③、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
+/** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
 /**
- * (S-142j ③、スイッチ linkChipHover) 同じ枠へ・同じ中身の箱の続きへの緑の線と ↩ の青い線は描かず、手の札に乗せた時だけ、ほかを暗くして札から行き先の箱へ弧の矢印を流し、
+ * (S-146b、スイッチ linkChipHover) 同じ枠へ・同じ中身の箱の続きへの緑の線と ↩ の青い線は描かず、手の札に乗せた時だけ、ほかを暗くして札から行き先の箱へ弧の矢印を流し、
  * 行き先の箱を照らす (緑 = 同じ枠・青 = ↩)。11-14 オーナー「これも青と同じくホバー時に出るよーにしようか」「弧を描いた矢印でアニメーションつけてここにいくよーみたいな感じで」
  */
 type LinkTo = { link?: boolean };
@@ -128,7 +128,7 @@ const HEAD_TAG = 14;
             <path :d="e.stem" :stroke="e.stemColor" :stroke-width="edgeHot(e) ? 3.5 : 2" fill="none" />
             <path v-for="o in e.to.filter((x: LinkTo) => !hideLink(x))" :key="o.id" :data-tree-link-line="o.link || undefined" :d="o.d" :stroke="o.color" :stroke-width="edgeHot(e) && (edgeHot(e) === 'parent' || o.id === hoverBox) ? 3.5 : o.w ?? 2" stroke-linejoin="round" fill="none" />
           </g>
-          <!-- ↩ の畳みの戻り先への青い線は、手の札に乗せた時だけ (S-142j ③、11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」) -->
+          <!-- ↩ の畳みの戻り先への青い線は、手の札に乗せた時だけ (S-146b、11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」) -->
         </svg>
         <!-- (スイッチ linkChipHover) 乗せた手の札から行き先の箱への弧の矢印 (流れる点線。札の後ろ・箱の前) -->
         <svg v-if="spot" data-tree-spot class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" style="z-index: 4">

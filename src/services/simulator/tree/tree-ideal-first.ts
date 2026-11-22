@@ -1,5 +1,5 @@
 /**
- * tree-ideal-first.ts — 組む順 2 段の当たりの道と「次へ」の順 (S-142j ⑤、スイッチ buildHitsFirst)。
+ * tree-ideal-first.ts — 組む順 2 段の当たりの道と「次へ」の順 (S-142r、スイッチ buildHitsFirst)。
  * 前の S-142i (スイッチ treeIdealFirst、完成を押すまで組んでいる道の横の枝を灰色) は treeTidyOnDone (本番) の下で通らないので 11-16 に消した (整理 ①)。
  * 覚えておく物は無く、手の付き方だけで決まる (開き直しても同じ)
  */
@@ -7,7 +7,7 @@ import { bothOf, type TreeBox, type TreeDoc } from "./tree-model";
 
 export interface IdealPath {
   /** 組んでいる道の箱 (スタートから一番下の手の箱まで。道の先の結果の箱は含まない。buildHitsFirst の間は当たりの道の箱を全部) */ path: ReadonlySet<string>;
-  /** (buildHitsFirst) 当たりの道の未設定の箱を左の枝から深くの順 (「次へ」の順、S-142j ⑤ ①)。② の後は空 */ order?: readonly string[];
+  /** (buildHitsFirst) 当たりの道の未設定の箱を左の枝から深くの順 (「次へ」の順、S-142r ①)。② の後は空 */ order?: readonly string[];
 }
 
 const memo = new WeakMap<TreeDoc, { key: string; v: IdealPath | null }>();
@@ -60,7 +60,7 @@ export const onHitSide = (out: string | undefined): boolean => !!out && HIT_SIDE
 const RANK = ["hit", "any", "pass", "branch", "lost", "junkGone", "junk", "blocked"];
 
 /**
- * (S-142j ⑤) 当たりの道 = スタートから完成への道の結果だけをたどった箱を全部。灰色は無し (どの箱も押せる)。
+ * (S-142r) 当たりの道 = スタートから完成への道の結果だけをたどった箱を全部。灰色は無し (どの箱も押せる)。
  * 当たりの道に未設定が残る間 (①) の「次へ」の順は、当たりの道を左の枝から深く → その後に残りを上の段から。道は左端の幹のために返す
  */
 function hitsWalk(d: TreeDoc, gone = false, part = false): IdealPath {

@@ -34,7 +34,7 @@ onMounted(() => { if (wrap.value) { ro = new ResizeObserver(() => { cw.value = w
 onBeforeUnmount(() => ro?.disconnect());
 
 const PAD = 10;
-/** 消去の続きを畳む (S-28g ③): 隠した箱は描かず、止まった箱の線は札 (根の最初の自動の消去の箱、点線) から。押すと開く */
+/** 消去の続きを畳む (S-28i ①): 隠した箱は描かず、止まった箱の線は札 (根の最初の自動の消去の箱、点線) から。押すと開く */
 const folds = computed(() => stripFolds(q.doc.value));
 const hidden = computed(() => stripHidden(q.doc.value, folds.value));
 const lastToHead = computed(() => stopToHead(folds.value));

@@ -128,7 +128,7 @@ function straightLane(x: Map<string, number>, kids: ReadonlyMap<string, string[]
 
 /**
  * 兄弟の順: 完成の箱を下に持つ枝を左端、ほかは渡された順 (結果の順) のまま。
- * 左へ寄せる決まりは S-22g の凍らせた道 (スイッチ pathLeftCol) 1 つ (buildHitsFirst の当たりの道を左端にするのは 11-16 にやめた、整理の決め)
+ * 左へ寄せる決まりは S-142k ② の凍らせた道 (スイッチ pathLeftCol) 1 つ (buildHitsFirst の当たりの道を左端にするのは 11-16 にやめた、整理の決め)
  */
 export function wideOrder(d: TreeDoc, front: ReadonlySet<string> | null = null): (kids: string[]) => string[] {
   const memo = new Map<string, boolean>();
@@ -138,7 +138,7 @@ export function wideOrder(d: TreeDoc, front: ReadonlySet<string> | null = null):
     return v;
   };
   const first = hasDone;
-  // (S-22g、スイッチ pathLeftCol) 完成・最終チェックの並べ直しで凍らせた道 1 本をどの段でも左端に (道が左の列を縦に下りる)。その次に今までの順
+  // (S-142k ②、スイッチ pathLeftCol) 完成・最終チェックの並べ直しで凍らせた道 1 本をどの段でも左端に (道が左の列を縦に下りる)。その次に今までの順
   if (front) return (kids) => { const a = kids.filter((k) => front.has(k)), b = kids.filter((k) => !front.has(k)); return [...a, ...b.filter(first), ...b.filter((k) => !first(k))]; };
   return (kids) => [...kids.filter(first), ...kids.filter((k) => !first(k))];
 }

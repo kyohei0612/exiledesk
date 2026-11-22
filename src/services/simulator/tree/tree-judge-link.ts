@@ -148,7 +148,7 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (スイッチ handSplit、開発版だけ・実験) 次に打つ手が違えば幹にしない = 同じ中身でも 2 箱で残す (11-14 オーナー「同じＴ１モッド狙いたい時でもこの時は上級でこのときは完全でって動きに弱いのかな？」「なら２も足しといて実験で」)
   // 完成への道の手の結果は上の段の箱を幹にしない (S-50g、自動の ↩ の候補 autoTargets と同じ。要望 861a5393: 手を置くと上の消去の箱へ畳まれ、見直しで ↩ も外れて＋が進まなかった。スイッチ idealNoFold)
   const up = 0;
-  // (S-142j ⑤、スイッチ buildHitsFirst) 同じ中身は ① で先に組んだ当たりの道の箱を本物 = 当たりの道の箱と道の外の箱では、木の並びより道の箱を前にする
+  // (S-142r、スイッチ buildHitsFirst) 同じ中身は ① で先に組んだ当たりの道の箱を本物 = 当たりの道の箱と道の外の箱では、木の並びより道の箱を前にする
   const ip = idealPath(doc), onPath = (x: string): boolean => !!ip?.path.has(x);
   const earlier = (t: string): boolean => (ip && onPath(t) !== onPath(id) ? onPath(t) : cmp(t, id) < 0);
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && sameHand(t.hand, b.hand!) && !below.has(t.id) && earlier(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
@@ -219,7 +219,7 @@ export function foldAround(doc: TreeDoc, id: string, judge: () => Judge): void {
 
 /**
  * 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 手のある箱 id より木の並びで前にある、同じ枠の手の無い箱 (浅い方)。
- * id からその箱への ↩ が自動の ↩ の決まりで付けられる物だけ (autoTargets と同じ守り = 輪・カタリスト・S-50g)。当たりの道の箱から道の外の箱へは移さない (S-142j ⑤)
+ * id からその箱への ↩ が自動の ↩ の決まりで付けられる物だけ (autoTargets と同じ守り = 輪・カタリスト・S-50g)。当たりの道の箱から道の外の箱へは移さない (S-142r)
  */
 function shallowOpenOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const b = doc.boxes[id];

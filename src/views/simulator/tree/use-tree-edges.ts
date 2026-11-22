@@ -47,7 +47,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   /** 箱の真ん中 */
   const midOf = (id: string): number => posOf(doc.value.boxes[id]!).x + BOX_W / 2;
   /** 横の棒が同じ高さで横に重なる親どうしは段をずらす (tree-lines.ts の busLevels) */
-  // 畳んだ消去の続き (S-28g ③): 根の線は札へ、札の線は止まった箱へ、隠した箱からは引かない
+  // 畳んだ消去の続き (S-28i ①): 根の線は札へ、札の線は止まった箱へ、隠した箱からは引かない
   const fold = computed(() => { const folds = stripFolds(doc.value); return { folds, hidden: stripHidden(doc.value, folds) }; });
   /** (S-28h ③) 畳んだ同じ流れの列の頭 → 札。ほかの親の手の札からも札へ線を引く (並べ方では親の子にしない) */
   const sameTo = computed(() => new Map([...fold.value.folds.values()].flatMap((f) => (f.kind === "same" ? (f.cols ?? []).filter((c) => c !== f.head || f.stack).map((c) => [c, f.keep ?? f.head] as const) : [])))); // (④) 左の枠へ重ねた時は左の枠へ
@@ -58,9 +58,9 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const add = [...(sameTo.value.size && !fold.value.hidden.has(b.id) ? b.outs.flatMap((x) => sameTo.value.get(x) ?? []) : []), ...(annulTo.value.get(b.id) ?? [])];
     return add.length ? [...new Set([...o, ...add])] : o;
   };
-  /** (S-142j ③、スイッチ hitsSide) 札も描かず直に線を引く畳み: 親 → 行き先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) */
+  /** (S-142s、スイッチ hitsSide) 札も描かず直に線を引く畳み: 親 → 行き先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) */
   const links = computed(() => linkTargets(doc.value, fold.value.folds));
-  /** (S-142j ③、スイッチ hitsSide) ↩ の畳み: 親 → 戻り先の箱 (手の札に乗せた時だけ青い線) */
+  /** (S-142s、スイッチ hitsSide) ↩ の畳み: 親 → 戻り先の箱 (手の札に乗せた時だけ青い線) */
   const backs = computed(() => backTargets(doc.value, fold.value.folds));
   /** 戻りの青い線が避ける箱 (描く箱だけ) */
   const avoid = computed(() => backs.value.size || links.value.size ? boxes.value.filter((b) => !fold.value.hidden.has(b.id) && !mergedAway(doc.value, b) && !bandAway(doc.value, b)).map((b) => ({ id: b.id, ...posOf(b), w: BOX_W, h: heightOf?.(b.id) || BOX_H })) : []);
@@ -95,7 +95,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     return [{ x: px, y: jy }, { x: px, y: band }, { x: col, y: band }, { x: col, y: ty }, { x: tq.x + BOX_W, y: ty }];
   };
   const backPath = (px0: number, jy: number, t: string, lane = 0, stem: number | null = null): string => roundPath(backPts(px0, jy, t, lane, stem));
-  /** (S-22g・S-142j ③、スイッチ pathLeftCol) 縦・横の真っ直ぐな所がほかの描く箱を横切るか (行き先と出元の箱は除く。端から 4 内側で見る) */
+  /** (S-142d ④、スイッチ pathLeftCol) 縦・横の真っ直ぐな所がほかの描く箱を横切るか (行き先と出元の箱は除く。端から 4 内側で見る) */
   const pierces = (segs: readonly Seg[], skip: readonly string[]): boolean => avoid.value.some((a) => !skip.includes(a.id) && segs.some((g) => {
     const x0 = Math.min(g.x0, g.x1), x1 = Math.max(g.x0, g.x1), y0 = Math.min(g.y0, g.y1), y1 = Math.max(g.y0, g.y1);
     return x1 > a.x + 4 && x0 < a.x + a.w - 4 && y1 > a.y + 4 && y0 < a.y + a.h - 4;
@@ -146,7 +146,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   // 結果の箱があるのに線が 1 本も残らない手 (行き先が全部描かない箱 = S-142n2 で線を引かない) も札は出す (11-21 控え: 消去の ☑ を外して結果が「外れが消えた ↩ 兄弟の重ねの中の箱」1 つになり、札ごと消えて窓を開き直せなかった)
   const edges = computed(() => boxes.value.filter((b) => (b.hand || b.split) && (outsOf(b).length || links.value.has(b.id) || backs.value.has(b.id) || (!!b.hand && b.outs.length > 0))).map((b) => {
     const p = posOf(b), boxed = true, pass = b.out === "pass" && !boxed;
-    // (S-31c 案) passBox = 通り抜けも普通の箱 / passRow = 箱は無いまま段の高さを取り、手の札は段の札の高さ (線は箱の上の端から札まで通す)
+    // (S-31j) passBox = 通り抜けも普通の箱 / passRow = 箱は無いまま段の高さを取り、手の札は段の札の高さ (線は箱の上の端から札まで通す)
     const flat = passFlat(b);
     // 通り抜けは箱が無いので、手の札を箱の上の端の所に置き、そこから下りる
     // まとめて描かない箱 (案 A) は、まとめ先の箱へ直に線を引く (同じまとめ先が 2 つあれば 1 本)
@@ -206,7 +206,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
       const bad = k.c.out !== "hit" && k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch";
       return { id: k.id, w: 2, color: tone ?? (bad ? LINE.bad : LINE.fwd), kind: bad ? "bad" : "fwd", link: false, d: mk([]), bad, mk, h: s ? { x0: Math.min(px + s * r, cx - s * r), x1: Math.max(px + s * r, cx - s * r), y: busY } : null, pts: null as Pos[] | null };
     });
-    // (S-142j ③、スイッチ hitsSide) 同じ枠へ・同じ中身の箱の続きへの畳みは札も描かず、手の札の真ん中から真下へ伸ばし、行き先の箱の真ん中の高さで曲がって横から入る
+    // (S-142s、スイッチ hitsSide) 同じ枠へ・同じ中身の箱の続きへの畳みは札も描かず、手の札の真ん中から真下へ伸ばし、行き先の箱の真ん中の高さで曲がって横から入る
     // (11-14 オーナー「左の枠の真ん中めがけて横の線はそこで縦の線は消去の真ん中から下へのばして」「同じ枠系はそのごの枠へつなげばいいのでは」)
     // 手の札の真ん中から始める (札の裏を通って下の縁で切れない。CHIP_HALF は札の高さの見込みで本物より大きく、下の縁から始めると隙間が出た。11-14 オーナー「緑くっついてないぞ手の札に」)
     const linkY0 = jy, linkSegs: Seg[] = [], px0 = px;
@@ -216,7 +216,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     for (const t of links.value.get(b.id) ?? []) {
       const tq = posOf(doc.value.boxes[t]!), th = heightOf?.(t) || BOX_H, ty = tq.y + th / 2;
       const off = nth++ * LANE_GAP() * (tq.x + BOX_W / 2 < px0 ? -1 : 1), px = px0 + off;
-      // (S-22g・S-142j ③、スイッチ pathLeftCol) 真下へまっすぐ・L 字のどちらもほかの箱を貫通する時は、箱を避ける道 (S-145 の sideRoute) で行き先の横の辺の真ん中へ
+      // (S-142d ④、スイッチ pathLeftCol) 真下へまっすぐ・L 字のどちらもほかの箱を貫通する時は、箱を避ける道 (S-145 の sideRoute) で行き先の横の辺の真ん中へ
       // (11-14 オーナー「貫通してんのこれ」「Ｌ字は例だから。臨機応変にしてほしいけどそこは」)
       {
         const ex0 = tq.x + BOX_W / 2 < px ? tq.x + BOX_W : tq.x;
@@ -284,7 +284,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const list = nudged.value, keyOf = (e: { jx: number; jy: number }): string => `${Math.round(e.jx)},${Math.round(e.jy)}`;
     const vOf = (k: string, g: Seg) => ({ k, x: g.x0, y0: Math.min(g.y0, g.y1), y1: Math.max(g.y0, g.y1) });
     // 曲がる緑の縦の所も跨ぐ相手に入れる (o = その緑。自分は跨がない)
-    // (S-142j ③、スイッチ linkChipHover) 緑はふだん描かない = 緑の縦を跨ぐ橋は掛けない (見えない線の上に半円が浮く)
+    // (S-146b、スイッチ linkChipHover) 緑はふだん描かない = 緑の縦を跨ぐ橋は掛けない (見えない線の上に半円が浮く)
     const vert = [...list.flatMap((e) => e.segs.filter((g) => g.x0 === g.x1 && g.y0 !== g.y1 && !e.lsegs.includes(g)).map((g) => vOf(keyOf(e), g)))];
     return list.map((e) => {
       const k = keyOf(e);
