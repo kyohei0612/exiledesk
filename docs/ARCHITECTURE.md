@@ -31,16 +31,16 @@ Web の画面 (src/web/WebApp.vue → src/views/craft-stage/CraftStage.vue)
 
 | 部 (部長) | 画面 | 仕組み | 状態 | テスト |
 |---|---|---|---|---|
-| データ・エンジン (ジン部長 = データベース、出どころは poe2db が正・トレードは確かめ。画面と部品は持たない) | — | `services/craft-stage/` (spec/・入口 `engine.ts` 核 / `engine-sim.ts` / `engine-emu.ts`)・`services/htc/`・`services/mods/`・`services/items/`・`vendor/poe2htc/` | — | `tests/` の直下 |
+| データ・エンジン (ジン部長 = データベース、出どころは poe2db が正・トレードは確かめ。画面と部品は持たない) | — | `services/craft-stage/` (spec/・入口 `engine.ts` = 核)・`services/htc/`・`services/mods/`・`services/items/`・`vendor/poe2htc/` | — | `tests/` の直下 |
 | エミュの画面 (エミュ部長) | `views/craft-stage/` | エンジンの入口から取る | `state/emulator/` | — |
 | シミュの画面 (シミュ部長) | `views/simulator/` | `services/simulator/` (`htc/` はアプリ専用・凍結) | `state/simulator/` | `tests/tutorial/` |
 | チュートリアル (シミュ部長) | `views/tutorial/` (Video*・コース) | `services/tutorial/` | `state/tutorial/` | `tests/tutorial/` |
 | 画面の土台 (デザイン部長): 両方で一緒の部品・決まった挙動・見た目 | `components/` (`for-share/` = 棚・カード・MOD 表の土台)・`web/`・`composables/`・`utils/`・`web.html`・`style.css`・`styles/`・`i18n/lang.ts`・GLOSSARY.md | — | `state/for-share/` | — |
 | 共通 (データの境目、ジン部長) | — | `i18n/` のゲームのデータ・`services/money.ts`・`services/telemetry/` ほか | `state/` の直下 (`craft-stage.ts`・`web-page.ts`・`display-currency.ts` ほか) | — |
 
-エンジンの核 (ジン部長): `craft-stage/` の `types.ts`・`run-plan.ts`・`contract.ts`、乱数 `htc/rng.ts`。画面 (エミュ・シミュ・チュートリアル)・解析君は入口から取る (核は `engine.ts`、画面の要望の物は出した側だけが `engine-sim.ts` / `engine-emu.ts` から。分け方は org/emulator/notes/2026-10-22-entry-split-plan.md)。`services/simulator/htc/` はアプリ専用・凍結で Web から import しない。craft-stage/ に残した共通の境目: `share.ts`・`trade-search.ts`。htc/ の `buy-or-craft.ts`・`prices.ts`・`paste*.ts` もアプリ・各部がまたがって使うので htc/ に残した。scripts/ は今のまま 1 つのフォルダー。
+エンジンの核 (ジン部長): `craft-stage/` の `types.ts`・`run-plan.ts`・`contract.ts`、乱数 `htc/rng.ts`。画面 (エミュ・シミュ・チュートリアル)・解析君は入口から取る (核は `engine.ts`、画面の要望の物は出した側だけが `services/simulator/sim-engine.ts` / `services/emulator/emu-engine.ts` から。10-26 に craft-stage/ の engine-sim.ts・engine-emu.ts から移した。分け方は org/emulator/notes/2026-10-22-entry-split-plan.md)。`services/simulator/htc/` はアプリ専用・凍結で Web から import しない。craft-stage/ に残した共通の境目: `share.ts`・`trade-search.ts`。htc/ の `buy-or-craft.ts`・`prices.ts`・`paste*.ts` もアプリ・各部がまたがって使うので htc/ に残した。scripts/ は今のまま 1 つのフォルダー。
 
-コードを持たない部 (docs/org/): リサーチ長。出す前の猿は最終チェック長 (R-18、モンキー隊長は 10-31 にアーカイブ)。
+コードを持たない部 (docs/org/): リサーチ長。出す前の確かめは作った部長とオーナー (R-09・R-18、猿は回さない。モンキー隊長は 10-31 にアーカイブ)。
 
 ## 何を正とするか (同じ事を 2 か所でやらない)
 
@@ -81,12 +81,12 @@ Web の画面 (src/web/WebApp.vue → src/views/craft-stage/CraftStage.vue)
 
 - **Web**: 版上げと出し方は設計図 release.md の R-06・R-08 (`pnpm deploy:web` = `pnpm build:web` + `server/web` の deploy)。タグは打たない。
   `pnpm build:web` の最後に `scripts/build-seo-pages.mjs` が sitemap.xml を作る (ベースの読み物のページ `/bases/` は Y-84 で消して 410)。
-- **開発版**: 手元だけ。`pnpm preview:prod -- --dev` → http://dev.exiledesk.localhost:1461/ (本番と同じ Worker、チュートリアル・シミュレーターが開く、記録は送らない)。Cloudflare に開発版は置かない (Y-70、web-dev は 10-24 に消した)。オーナーの確かめは 1440 (R-13)、1461 は出す前の見張り用 (R-15)。
-- **サーバー**: `cd server/live && pnpm run deploy` (手順は `server/live/README.md`)。D1 は `exiledesk-logs`、KV は増やさない。
+- **開発版**: 手元だけ。`pnpm preview:prod -- --dev` → http://dev.exiledesk.localhost:1461/ (本番と同じ Worker、チュートリアル・シミュレーターが開く、記録は送らない)。Cloudflare に開発版は置かない (Y-70、web-dev は 10-24 に消した)。オーナーの確かめと見張りは 1440 (R-13・R-15)、1460 / 1461 を立てる時と見る物は R-09。
+- **サーバー**: `pnpm -C server/live run deploy` (cd をつながない = G-33、出すのは印が要る = G-38。手順は `server/live/README.md`)。D1 は `exiledesk-logs`、KV は増やさない。
 
 ## テスト
 
-- `pnpm -s exec vitest run <ファイル>` … 触った所だけ。全部は main への push で CI (`tests.yml`) が回す。
+- テストを回す・足すのはオーナーが言った時だけ (G-26d)。回す時は `pnpm -s exec vitest run <ファイル>` で触った所だけ。全部は main への push で CI (`tests.yml`) が回す。
 - カレンシーの動きを変えたら `tests/currency-spec-golden.test.ts` (結果の見張り) も。わざと変えた時は `GOLDEN_WRITE=1` で取り直す。
 - 期待値は外の正解 (出どころの順は E-01〜04 = poe2db が正・トレードは確かめ・Craft of Exile・オーナーのゲーム) から。自分のコードの写しでテストを作らない (G-22)。
 

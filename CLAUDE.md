@@ -5,7 +5,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 メモ = `~/.claude/projects/C--Users-kyohei-ExileDesk/memory/` の <名前>.md (古い物は `memory-archive-1029/`、一覧は INDEX.md)。
 
 ## いつも
-- 確認用の Chrome は窓なしで 1 つ、新しいページを開かず今ある空のページを使う (G-26d)。片付けは G-36。
+- 確認用の Chrome の使い方は G-26d、片付けは G-36。
 - フックは repo の `.claude/hooks/` (登録は `.claude/settings.json`)。セッションの最初に「【フック】ExileDesk の見張りが入っている」が出なければ、その PC はフックが入っていない (ブラックへ)。フックと登録の書き換えは印が要る (G-48)。
 - 1 ファイル 500 行まで (G-26d)。全体の地図は docs/ARCHITECTURE.md、計画は docs/roadmap-2026-10.md。
 - AI の組織 (ブラック・部長・係) = docs/org/。部長・係は自分の部の docs/org/<部>/README.md を先に読む (記録は notes/、やる事は todo.md)。
@@ -25,7 +25,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 | デイリー (クラフトチャレンジ) | daily.md (D-xx)、docs/org/daily/README.md、docs/craft-challenge.md、メモ screen-pointers |
 | シミュレーター (ツリー) | sim-tree.md・sim-tree-k.md (S-xx)、docs/org/simulator/README.md |
 | 両方の画面で一緒の部品 (for-share)・画面の挙動 (web/・composables・utils)・見た目 | shared-ui.md (U-xx)、docs/org/design/README.md、メモ screen-pointers |
-| 出す前の猿 (モンキー) | R-18・R-18c (最終チェック長) |
+| 出す前の確かめ (作った部長とオーナー、猿は回さない) | R-09・R-18 |
 | 英語の画面・用語 | U-60〜62・Y-80〜83、src/i18n/GLOSSARY.md、メモ screen-pointers |
 | リリース・更新内容・要望の返事 | release.md (R-xx)、docs/pending-release.md、メモ feedback-replies |
 | サーバー (server/live・server/web)・分析の記録 | system.md (Y-xx)、server/live/README.md、メモ analytics-logs |
