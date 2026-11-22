@@ -57,7 +57,11 @@ const keptOfTree = (data: PatchData, doc: TreeDoc): Aim[] => {
 /** アイテムに付いている名前の印になりうる MOD (完成形の狙い (段は完成形以上)・置き石・残したい MOD・木の手のエッセンス / 合金)。回す時の印の絞りも同じ物 (tree-run) */
 // ✦ の印の狙い (2 つ持ち) は当たりの札と同じ段で見る (S-10g、heldGoal = 品に ✦ があれば普通側の段)
 // 完成形と同じ MOD の置き石が冒涜で付いている時は、その MOD を完成形の狙いに数えない (S-33h、stoneHeld)
-export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => { const no = eleNosOn(data, contentAims(data, doc), it); return new Set(contentAims(data, doc).filter((a) => (no && a.anyEle ? no.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true })) && !stoneHeld(data, doc, a, it)).map((a) => a.modId)); };
+// 単体の元素の ☑ (印 `<modId>#1`。手の窓の単体・骨 / 発現の窓で選んだ火・冷気・雷 = eleOne) も、その元素が付いていれば印に残す (S-10h ⑩・S-10h2 ⑧)。
+// 前は印が modId だけの組で絞られて `#1` が落ち、骨で火・冷気・雷を選んだ 3 つの当たりと外れが同じ中身に見え、自動の ↩ で 1 本に畳まれた (11-24 オーナー r/itsZsY1o)
+const ELE_ONES = new WeakMap<TreeDoc, [number, Aim[]]>();
+const eleOnesOf = (doc: TreeDoc): Aim[] => onceHeld(ELE_ONES, doc, () => { const out = new Map<string, Aim>(); for (const b of Object.values(doc.boxes)) for (const a of [...(b.aim ? [b.aim] : []), ...(b.anyOf ?? []), ...(b.hand?.keep ?? [])]) if (a.eleOne && !out.has(aimedIdOf(a))) out.set(aimedIdOf(a), { modId: a.modId, tier: a.tier, eleOne: true }); return [...out.values()]; });
+export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => { const no = eleNosOn(data, contentAims(data, doc), it); const on = new Set(contentAims(data, doc).filter((a) => (no && a.anyEle ? no.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true })) && !stoneHeld(data, doc, a, it)).map((a) => a.modId)); for (const a of eleOnesOf(doc)) if (aimHeldOn(data, it, a, { sameText: true })) on.add(aimedIdOf(a)); return on; };
 /**
  * (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 品に付いている「いずれか」の番号 = 結び (eleClaimOf、前の品の番号の印を先に見る) で取った本。
  * 数え (n 本付いていれば 1〜n 番) では ① が消えて ② が残った品も「① が付いている」になった。スイッチの外・「いずれか」の無い札は null (今までの数え)
