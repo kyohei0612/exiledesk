@@ -11,6 +11,7 @@ import type { TreeBox, TreeDoc } from "./tree-model";
 import { DEV_BUILD } from "../../../web/release-flags";
 import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
+import { outRank } from "./tree-layout";
 
 /** 隠す結果の種類 (狙いを持って打って狙い通りにいかなかった結果) */
 const HIDE_OUT: ReadonlySet<string> = new Set(["junk", "lost", "blocked"]);
@@ -26,9 +27,9 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   // (S-142p、スイッチ laneBuild、開発版だけ・案) 完成を押した後も、理想手のレーン (当たりの道) に未設定が残る間は隠したまま。
   // レーンを全部組み終えた時に未設定をまとめて出す (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく。を繰り返したら」「そのあとに未設定が多分右側に出現する」)
   if (bs.some((b) => b.done === "main") && !((lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
-  // (S-142n4、スイッチ idealHideAll、開発版だけ・案) 完成の印が 1 つも無い間は、理想手の道の外を手のある箱も枝ごと全部隠す = 理想手を組む形。
+  // (S-142n4、スイッチ idealHideAll、開発版だけ・案) 完成の印が 1 つも無い間は、理想手の左のレーン 1 本の外を手のある箱も枝ごと全部隠す = 左の木を先に組む形 (11-24)。
   // 戻すで完成の前まで戻った時に、完成の後に組んだ外れの道 (手のある外れの箱とその下) が出たままだった (11-22 オーナー「ハズレMDOも表示されない理想手を組む形に戻して」)
-  if (!bs.some((b) => b.done === "main") && d.boxes.start) return offPath(d);
+  if (!bs.some((b) => b.done === "main") && d.boxes.start) return leftLaneOff(d);
   const key = bs.map((b) => `${b.id}:${b.out}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? (b.autoBack ? "a" : "b") : ""}${b.done ?? ""}`).join("|");
   const m = memo.get(d);
   if (m?.key === key) return m.v;
@@ -54,6 +55,25 @@ export const idealOnlyOn = (): boolean => DEV_BUILD && typeof location !== "unde
 export function idealOnlyHidden(d: TreeDoc): ReadonlySet<string> {
   if (!idealOnlyOn() || !d.boxes.start) return NONE;
   return offPath(d);
+}
+/**
+ * (S-142n4) 完成の印が無い間に描く = 理想手の道のうち左のレーン 1 本 (左の木)。ほかは理想手の枝も含めて全部隠す。
+ * 左のレーン = スタートから、理想手の子を兄弟の順 (結果の順 outRank → 手の結果の並び) に見て、下にまだ組む箱 (手・↩・完成 / 失敗・分かれ目の無い箱) が
+ * 残る一番左の子を辿った 1 本 (どこにも残らなければ一番左の子)。11-24 オーナー「左ツリーを途中分岐させようがまず一旦全部非表示にさせてくれ、
+ * 左ツリー完成ボタン後理想手のみ表示させてまず組ませる」(r/itsZsY1o、ブラック 154 経由)
+ */
+function leftLaneOff(d: TreeDoc): ReadonlySet<string> {
+  const route = routeSet(d);
+  if (!route) return offPath(d);
+  const open = (b: TreeBox): boolean => !b.hand && !b.back && !b.done && !b.split?.length;
+  const seen = new Set<string>(), hasOpen = (id: string): boolean => { if (seen.has(id)) return false; seen.add(id); const b = d.boxes[id]; return !!b && (open(b) || b.outs.some((k) => route.has(k) && hasOpen(k))); };
+  const lane = new Set<string>();
+  for (let id: string | undefined = "start", n = 0; id && !lane.has(id) && n < 500; n++) {
+    lane.add(id);
+    const kids: string[] = (d.boxes[id]?.outs ?? []).filter((k) => route.has(k) && d.boxes[k]).map((k, i) => ({ k, i })).sort((a, z) => outRank(d.boxes[a.k]!) - outRank(d.boxes[z.k]!) || a.i - z.i).map((x) => x.k);
+    id = kids.find((k) => { seen.clear(); return hasOpen(k); }) ?? kids[0];
+  }
+  return new Set(Object.keys(d.boxes).filter((id) => !lane.has(id)));
 }
 /** 理想手の道の外の箱 (S-142t ① の辿り、スイッチ idealRule が閉じていれば S-142r の当たりの道) */
 function offPath(d: TreeDoc): ReadonlySet<string> {

@@ -11,7 +11,7 @@ import { treeOrder } from "./tree-order";
 export const FRONT_KEY = "\u0000front";
 
 /**
- * (S-142k ②) 一番進んだ箱までの道 (始まりからその箱までの箱)。一番進んだ箱 = 完成の印の箱 (木の並びで前の物)、
+ * (S-142k ②) 一番進んだ箱までの道 (始まりからその箱までの箱)。一番進んだ箱 = 完成の印の箱 (今いちばん左に描いている物)、
  * 無ければ道の上の 当たりの数 − 狙いが消えたの数 が一番多い箱 (同じなら深い方 → 木の並びで前の方)。11-16 オーナー「斜めになるな左から順につくってみて」
  */
 export function frontPath(d: TreeDoc, up: (id: string) => string | null = (id) => d.boxes[id]?.parent ?? null): Set<string> {
@@ -27,7 +27,8 @@ export function frontPath(d: TreeDoc, up: (id: string) => string | null = (id) =
     return v;
   };
   const all = Object.values(d.boxes);
-  const mains = all.filter((b) => b.done === "main").map((b) => b.id).sort(order);
+  // 完成の箱が 2 つ以上なら、今いちばん左に描いている物 (並べ直す前の位置、同じなら木の並びで前) = 左の木を動かさない (11-24 オーナー r/itsZsY1o「左ツリーは動かさずに」)
+  const mains = all.filter((b) => b.done === "main").sort((a, z) => a.x - z.x || order(a.id, z.id)).map((b) => b.id);
   let best = mains[0];
   if (!best) {
     for (const b of all) {
