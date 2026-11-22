@@ -11,7 +11,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 - AI の組織 (ブラック・部長・係) = docs/org/。部長・係は自分の部の docs/org/<部>/README.md を先に読む (記録は notes/、やる事は todo.md)。
 
 ## 決まりの正 = 設計図 `docs/spec/`
-全体 README.md (大本 G-01〜08・進め方 G-20〜26・フック済み G-30 から)・system.md (Y)・engine.md (E)・emu.md (M)・sim-tree.md と sim-tree-k.md (S)・tutorial.md (T)・shared-ui.md (U)・release.md (R)・daily.md (D)。経緯の記録は `docs/spec/history/`。新しい事は「設計図に書く → オーナーの OK → 作る → 同じ commit で設計図を直す」(G-20)。メモ・docs/org は経緯、食い違ったら設計図が正。
+全体 README.md (大本 G-01〜08・進め方 G-20〜26・フック済み G-30 から)・system.md (Y)・engine.md (E)・emu.md (M)・sim-tree.md・sim-tree-i2.md (並べ方)・sim-tree-k.md (S)・tutorial.md (T)・shared-ui.md (U)・release.md (R)・daily.md (D)。経緯の記録は `docs/spec/history/`。新しい事は「設計図に書く → オーナーの OK → 作る → 同じ commit で設計図を直す」(G-20)。メモ・docs/org は経緯、食い違ったら設計図が正。
 
 ## 作業 → 先に読む物
 | 作業 | 読む物 |
@@ -23,7 +23,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 | エミュの画面 (UI、views/craft-stage) | emu.md (M-xx)、docs/org/emu/README.md、docs/decisions/001-craft-stage.md、メモ screen-pointers |
 | チュートリアル・コース | tutorial.md (T-xx) |
 | デイリー (クラフトチャレンジ) | daily.md (D-xx)、docs/org/daily/README.md、docs/craft-challenge.md、メモ screen-pointers |
-| シミュレーター (ツリー) | sim-tree.md・sim-tree-k.md (S-xx)、docs/org/simulator/README.md |
+| シミュレーター (ツリー) | sim-tree.md・sim-tree-i2.md (並べ方)・sim-tree-k.md (S-xx)、docs/org/simulator/README.md |
 | 両方の画面で一緒の部品 (for-share)・画面の挙動 (web/・composables・utils)・見た目 | shared-ui.md (U-xx)、docs/org/design/README.md、メモ screen-pointers |
 | 出す前の確かめ (作った部長とオーナー、猿は回さない) | R-09・R-18 |
 | 英語の画面・用語 | U-60〜62・Y-80〜83、src/i18n/GLOSSARY.md、メモ screen-pointers |
