@@ -82,7 +82,8 @@ const tail = (ln) => { const i = ln.lastIndexOf(" — "); return i < 0 ? "" : ln
 const stateOf = (ln, sub = []) => {
   const t = tail(ln);
   if (new RegExp(`^ — \`?${STATE_HEAD}`).test(t)) return t.slice(3).replace(/`/g, "");
-  const inl = ln.match(new RegExp(`状態[:：]?\\s*\`?(${STATE_HEAD}[^。]*)`));
+  // 「状態 有効」のようにかぎ括弧で引いた字は状態でない (書き方の説明の文)
+  const inl = ln.match(new RegExp(`(?<!「)状態[:：]?\\s*\`?(${STATE_HEAD}[^。]*)`));
   if (inl) return inl[1].replace(/`/g, "");
   for (const s of sub) {
     const m = s.match(new RegExp(`^\\s+-\\s*(?:状態[:：]?\\s*)?\`?(${STATE_HEAD}[^。]*)`));
