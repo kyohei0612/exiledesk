@@ -99,9 +99,10 @@ const openParts = computed(() => (openSet.value ? openSet.value.parts.map(itemCa
     </div>
 
     <div class="g-panel px-4 py-3 text-[13px] max-md:px-3">
-      <!-- 断り (オーナー「DB 調べって話と責任持てませんって話」) -->
-      <p data-skins-note class="mb-3 text-[12px] leading-relaxed text-[var(--exile-color-text-secondary)]">
-        {{ tr("PoE1 で出た MTX (マイクロトランザクション) のうち PoE2 でも使える物を、poe2db を元にまとめた一覧です (PoE2 で出た物は除く。今ショップで買える物は札に値段)。ゲームで実際に使えるか・見た目どおりに動くかは保証しません。", "PoE1 MTX (microtransactions) that are also usable in PoE2, listed from poe2db (items released in PoE2 are left out; items currently sold in the shop show their price). We can't guarantee that each skin works or looks as expected in the game.") }}
+      <!-- 断り (オーナー「DB 調べって話と責任持てませんって話」、11-23「注意目立たせないと簡潔に書いて目立たせて」= 枠と「!」の印の注意の帯) -->
+      <p data-skins-note role="note" class="mb-3 flex items-start gap-2.5 rounded-lg border border-amber-300/50 bg-amber-400/10 px-3 py-2 text-[14px] leading-snug text-amber-100 max-md:text-[13px]">
+        <span aria-hidden="true" class="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-amber-400 text-[13px] font-bold leading-none text-black">!</span>
+        <span class="min-w-0"><b class="font-bold text-amber-200">{{ tr("注意:", "Note:") }}</b> {{ tr("PoE1 の MTX のうち PoE2 でも使える物の一覧です (poe2db 調べ)。ゲームで使えるか・見た目どおりかは保証しません。", "PoE1 MTX that are also usable in PoE2 (from poe2db). We can't guarantee they work or look right in the game.") }}</span>
       </p>
 
       <div class="flex flex-wrap items-center gap-2">

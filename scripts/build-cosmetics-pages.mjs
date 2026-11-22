@@ -58,7 +58,7 @@ main{padding-top:24px;padding-bottom:48px}h1{font-size:24px;margin:0 0 4px;color
 h2{font-size:17px;margin:28px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line);color:var(--accent)}
 a{color:var(--link)}.cta{display:inline-block;margin:6px 0 4px;padding:8px 18px;border:1px solid #8a6a32;border-radius:6px;background:#2a1f12;color:var(--accent);text-decoration:none;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--sub);font-weight:400}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.note{color:var(--sub);font-size:13px}.crumb{font-size:12px;color:var(--sub);margin-bottom:8px}
+.note{color:var(--sub);font-size:13px}.warn{display:flex;align-items:flex-start;gap:10px;margin:12px 0 8px;padding:8px 12px;border:1px solid #c9a24a80;border-radius:8px;background:#3a2c1280;color:#fbe7b8;font-size:14px;line-height:1.5}.warn i{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:#f0b84a;color:#000;font-style:normal;font-weight:700;font-size:13px;line-height:1}.warn b{color:#ffd98a}.crumb{font-size:12px;color:var(--sub);margin-bottom:8px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}}
 .card{position:relative}.card em{position:absolute;top:8px;left:8px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:10px;color:#bfe9d0;background:#1d4a3299;border-radius:99px;padding:1px 8px}.card i{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:700;color:#f3d38a;background:#5a3f1a99;border-radius:99px;padding:1px 8px}
 .card{display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);text-decoration:none;text-align:center;line-height:1.35}.card:hover{border-color:#8a6a32}
@@ -127,8 +127,8 @@ ${AD_TAG}<script defer src="/pv.js" data-screen="cosmetics:${esc(path.replace(/^
 </html>
 `;
   const note = ja
-    ? `<p class="note">poe2db の Microtransactions の一覧を元にした一覧です (PoE2 で出た物は除く。今ショップで買える物は札に値段)。ゲームで実際に使えるか・見た目どおりに動くかは保証しません。カードを押すと poe2db のページが開きます。</p>`
-    : `<p class="note">Based on the poe2db Microtransactions list (items released in PoE2 are left out; items currently sold in the shop show their price). We can't guarantee that each item works or looks as expected in the game. Click a card to open it on poe2db.</p>`;
+    ? `<p class="warn" role="note"><i aria-hidden="true">!</i><span><b>注意:</b> PoE1 の MTX のうち PoE2 でも使える物の一覧です (poe2db 調べ)。ゲームで使えるか・見た目どおりかは保証しません。</span></p><p class="note">カードを押すと poe2db のページが開きます。</p>`
+    : `<p class="warn" role="note"><i aria-hidden="true">!</i><span><b>Note:</b> PoE1 MTX that are also usable in PoE2 (from poe2db). We can't guarantee they work or look right in the game.</span></p><p class="note">Click a card to open it on poe2db.</p>`;
   const cta = `<p><a class="cta" href="${L.skins}">${ja ? "名前で探す・種類で絞る (ExileDesk のコスメティックの一覧)" : "Search and filter (ExileDesk cosmetics list)"}</a></p>`;
   /** 発売が新しい順 (build-mtx-web.mjs の o、一式は中の一番新しい物)、日付が分からない物は最後で名前の順 (アプリの一覧と同じ) */
   const sortByNew = (list) => [...list].sort((a, b) => (b.o ?? -1) - (a.o ?? -1) || L.name(a).localeCompare(L.name(b), code));
