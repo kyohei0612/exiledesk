@@ -5,8 +5,9 @@
 //   D 向き: エンジンの紙に足した文が画面の紙の番号 (M・S・D・T・U) を指す (「遊びごとの上書き」の一覧 E-100 番台の表は除く)
 //   E 向き: シミュ・デイリー・チュートリアルの紙に足した文が「エミュと同じ」で決まりを指す (E か U の番号を一緒に書けば通す)
 //   写しの知らせ (止めない): エンジン以外の紙に足した文にゲームの数があり E 番号が無い。控えは <tmp>/exiledesk-spec-copy-notes.log
+//   N 足すのでなく直す: 新しい番号には commit の文の「置き換え: / 新規:」、直しで足すだけは止める (環境変数 SPEC_TIDY_MSG = commit の文がある時だけ)
 // 見るのは base (既定 HEAD) から「増えた分」だけ。前からある物では止めない (直す・短くする・移すは通る)。
-// 使い方: node scripts/check-spec-tidy.mjs [--root <dir>] [--base <rev>] [--index [--worktree a.md,b.md]] [--only A|C] [--warn]
+// 使い方: [SPEC_TIDY_MSG=<文>] node scripts/check-spec-tidy.mjs [--root <dir>] [--base <rev>] [--index [--worktree a.md,b.md]] [--only A|C|N] [--warn]
 //   落ちる時は 1 行ずつ訳を出して exit 1。--warn は出すだけで exit 0。
 import { readFileSync, readdirSync, existsSync, appendFileSync } from "node:fs";
 import os from "node:os";
@@ -105,7 +106,7 @@ const retracted = (ln, sub = []) => /^\s*(?:- \*\*|\|)[^*|]*\(撤回/.test(ln) |
 const out = [];
 const notes = [];
 
-if (only !== "A") {
+if (!only || only === "C") {
   // C-1 同じ番号が 2 行 (増えた分)
   for (const f of changed) {
     const before = new Set(po.get(f).dup);
@@ -135,7 +136,7 @@ if (only !== "A") {
   }
 }
 
-if (only !== "C") {
+if (!only || only === "A") {
   // A 経緯を項目に足した。文 (。区切り) のうち base のどの紙にも無かった文だけを「足した文」と数える (項目の間で移した文は数えない)
   // 行をまたいで文をつながない (項目の全文は見出しの行と字下げの行を改行でつなぐ)
   const sents = (ln) => ln.split(/(?<=。)|(?<=\) )(?=[^\s])|\n/).map((s) => s.trim()).filter((s) => s.length >= 8);
@@ -198,11 +199,8 @@ if (only !== "C") {
   }
 }
 
-// F 撤回の指し・状態の型・RELEASED の突き合わせ (11-22、設計図レビューの高 2・3)。今の設計図に多くあるので、書き直し (spec-fix-docs) が済むまでは
-//   増えた分を「警告・止めない」で出す。済んだらブラックの合図で RULES_F_BLOCK を true にして止めに替える。--list-f は増えた分でなく全部を出す (書き直し用)
-// 11-22 ブラックの合図 (設計図の書き直しが済み、main で 0 件) で止めに替えた
-const RULES_F_BLOCK = true;
-if (only !== "A") {
+// F 撤回の指し・状態の型・RELEASED の突き合わせ (G-46)。増えた分を止める。--list-f は増えた分でなく全部を出す
+if (!only || only === "C") {
   const retractedIds = new Set();
   for (const p of pn.values()) for (const [id, ln] of p.items) if (retracted(ln, p.subs.get(id))) retractedIds.add(id.replace(/'+$/, ""));
   const readSrc = (f) => head ? git("show", `${head}:${f}`) ?? "" : useIndex ? git("show", `:${f}`) ?? "" : existsSync(path.join(root, f)) ? readFileSync(path.join(root, f), "utf8") : "";
@@ -220,20 +218,20 @@ if (only !== "A") {
       // F-1 有効な項目の文が撤回の番号を今の決まりとして指す (同じ文に撤回・置き換えなどの言葉があれば通す)
       for (const s of full(p, id0).split(/(?<=。)|\n/)) {
         if (SOFT.test(s)) continue;
-        for (const r of new Set(s.match(REF) || [])) if (r !== id && retractedIds.has(r)) res.set(`${f}:${id}:撤回:${r}`, `[警告・止めない] ${f}: ${id} は撤回した ${r} を今の決まりとして指している。置き換えた番号に指し替える (G-29)`);
+        for (const r of new Set(s.match(REF) || [])) if (r !== id && retractedIds.has(r)) res.set(`${f}:${id}:撤回:${r}`, `[止め] ${f}: ${id} は撤回した ${r} を今の決まりとして指している。置き換えた番号に指し替える (G-29)`);
       }
       // F-2 状態の型: 「有効 (開発版だけ…)」は README 3 の型の外 / F-3 RELEASED との突き合わせ (状態の段の「スイッチ X」だけ見る)
       // 状態は 3 つの書き方のどれでも読む (11-22 まで末尾「 — 」の形だけ = system・emu・shared-ui・README・release が素通りだった)
       const seg = stateOf(ln, sub).split(" / ")[0]; if (!seg) continue;
       if (/^有効/.test(seg) && /開発版だけ/.test(seg) && !/本番待ち/.test(seg))
-        res.set(`${f}:${id}:型`, `[警告・止めない] ${f}: ${id} の状態「${seg.slice(0, 30)}」は型の外。出す物なら「オーナー OK 済み・本番待ち (スイッチ X)」、本番に入れない道具なら「開発用の道具 (本番に入らない)」(README 3)`);
+        res.set(`${f}:${id}:型`, `[止め] ${f}: ${id} の状態「${seg.slice(0, 30)}」は型の外。出す物なら「オーナー OK 済み・本番待ち (スイッチ X)」、本番に入れない道具なら「開発用の道具 (本番に入らない)」(README 3)`);
       if (!released.size) continue;
       for (const m of seg.matchAll(/スイッチ\s*((?:`?[A-Za-z]\w*`?\s*[・、,]?\s*)+)/g)) {
         const wait = /本番待ち/.test(seg.slice(Math.max(0, m.index - 40), m.index));
         for (const n of m[1].match(/[A-Za-z]\w*/g) || []) {
           if (!flagNames.has(n)) continue;
-          if (wait && released.has(n)) res.set(`${f}:${id}:出た:${n}`, `[警告・止めない] ${f}: ${id} は本番待ちと書くが、スイッチ ${n} は RELEASED (本番) にある。「有効」に直す (R-03 ②)`);
-          if (!wait && /^有効/.test(seg) && !released.has(n)) res.set(`${f}:${id}:出ていない:${n}`, `[警告・止めない] ${f}: ${id} は有効と書くが、スイッチ ${n} は RELEASED に無い (本番に出ていない)。「オーナー OK 済み・本番待ち (スイッチ ${n})」に`);
+          if (wait && released.has(n)) res.set(`${f}:${id}:出た:${n}`, `[止め] ${f}: ${id} は本番待ちと書くが、スイッチ ${n} は RELEASED (本番) にある。「有効」に直す (R-03 ②)`);
+          if (!wait && /^有効/.test(seg) && !released.has(n)) res.set(`${f}:${id}:出ていない:${n}`, `[止め] ${f}: ${id} は有効と書くが、スイッチ ${n} は RELEASED に無い (本番に出ていない)。「オーナー OK 済み・本番待ち (スイッチ ${n})」に`);
         }
       }
     }
@@ -242,7 +240,37 @@ if (only !== "A") {
   const fNow = findF(pn);
   const fOld = process.argv.includes("--list-f") ? new Map() : findF(po);
   const fNew = [...fNow].filter(([k]) => !fOld.has(k) && (process.argv.includes("--list-f") || changed.includes(k.split(":")[0]))).map(([, v]) => v);
-  if (RULES_F_BLOCK) out.push(...fNew.map((v) => v.replace("[警告・止めない] ", "[止め] "))); else if (fNew.length) console.log(fNew.join("\n"));
+  out.push(...fNew);
+}
+
+// N 足すのでなく直す (案 A、G-29 ③ と同じねらい・オーナー 11-23)。commit の文 (フックが SPEC_TIDY_MSG で渡す。無ければ見ない) と合わせて見る:
+//   N-1 新しい番号の項目 (どの紙にも前に無かった番号) を足したら、文に「置き換え: <古い番号>」(その番号を同じ変更で消す・撤回の印・直す) か
+//       「新規: 似た決まりは無い (探した言葉: …)」が要る。置き換えと書いた番号を消しも直しもしていなければ止める
+//   N-2 直し (文の 1 行目が fix / hotfix) で設計図に足すだけ (消した・直した行が 0) は、「新規: … (探した言葉: …)」が無ければ止める
+const msg = process.env.SPEC_TIDY_MSG;
+if (msg !== undefined && (!only || only === "N")) {
+  const NEW_WORD = /新規[:：][^\n]*探した(?:言葉|語)[:：]?\s*\S/.test(msg);
+  const dNow = defs(pn), dOld = defs(po);
+  const textOf = (pm, id) => [...pm.values()].flatMap((p) => [...p.items.keys()].filter((k) => k.replace(/'+$/, "") === id).map((k) => full(p, k))).join("\n");
+  const retractedNow = (id) => [...pn.values()].some((p) => [...p.items].some(([k, ln]) => k.replace(/'+$/, "") === id && retracted(ln, p.subs.get(k))));
+  const added = [];
+  for (const f of changed) for (const k of pn.get(f).items.keys()) { const id = k.replace(/'+$/, ""); if (!dOld.has(id) && !added.some(([, i]) => i === id)) added.push([f, id]); }
+  const repl = [...new Set([...msg.matchAll(/置き換え[:：]([^\n。]*)/g)].flatMap((m) => m[1].match(REF) || []))];
+  const replOk = repl.filter((id) => dOld.has(id) && (!dNow.has(id) || retractedNow(id) || textOf(pn, id) !== textOf(po, id)));
+  const replBad = repl.filter((id) => !replOk.includes(id) && !added.some(([, i]) => i === id));
+  for (const id of replBad) out.push(`[足すだけ] ${id} を「置き換え」と書いたが、この変更でその番号を消す・撤回の印を付ける・直すのどれもしていない。古い決まりを同じ commit で消すか直してから書き直す (G-29)`);
+  if (added.length && !replOk.length && !NEW_WORD)
+    out.push(`[足すだけ] ${added.slice(0, 3).map(([f, id]) => `${f}: ${id}`).join("・")} を新しい番号で足した。古い決まりを直す時は、古い方を同じ commit で消すか撤回の印を付け、commit の文に「置き換え: <古い番号>」。本当に似た決まりが無いなら「新規: 似た決まりは無い (探した言葉: <grep した言葉>)」の 1 行を書く (G-29)`);
+  if (/^(?:fix|hotfix)\b/i.test(msg.split(/\r?\n/).map((s) => s.trim()).find(Boolean) || "") && !NEW_WORD) {
+    let plus = 0, minus = 0;
+    for (const f of changed) {
+      const cnt = new Map();
+      for (const ln of old.get(f).split(/\r?\n/)) cnt.set(ln, (cnt.get(ln) || 0) + 1);
+      for (const ln of now.get(f).split(/\r?\n/)) { const c = cnt.get(ln) || 0; if (c) cnt.set(ln, c - 1); else if (ln.trim()) plus++; }
+      for (const [ln, c] of cnt) if (c && ln.trim()) minus += c;
+    }
+    if (plus && !minus) out.push(`[足すだけ] 直し (fix) の commit で設計図に ${plus} 行足しただけで、元の行を直しても消してもいない。間違っていた決まりの行を同じ commit で直す・消す。本当に無かった決まりなら commit の文に「新規: 似た決まりは無い (探した言葉: …)」を書く (G-29)`);
+  }
 }
 
 // 知らせは止めない。数えるために 1 行ずつ控える (過去の commit への当て直し --head の時は控えない)

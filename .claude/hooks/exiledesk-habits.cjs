@@ -3,7 +3,7 @@
 // Stop (G-36・G-45 ③): 返事を終える時に、このセッションが残したスクリーンショット・確認の Chrome・自分で立てた dev サーバー・止め残りの子プロセス・
 //   「済み」で終わらず伸びていない回しの記録を知らせる (1 回だけ止めて片付けさせる)
 // UserPromptSubmit (G-30・G-48 は始まりと compact の後に 1 回、G-53 ① は画面を直した後に 1 回、【控え】【終わり】は並びが変わった時だけ = 11-18 の整理)
-// (G-37・G-54 ①): セッションの会話が長くなったら (25 万トークンで控えを立て、35 万で引き継ぎを書いて交代する) よう差し込む (メモ feedback-request-rules の 4)
+// (G-37・G-54 ①): セッションの会話が長くなったら (25 万トークンで控えを立て、35 万で引き継ぎを書いて交代する) よう差し込む
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -40,7 +40,7 @@ process.stdin.on("end", () => {
       try { ver = execSync('git log -1 --format=%h_%cd --date=short -- .claude/hooks scripts/check-spec-tidy.mjs', { cwd: REPO, encoding: "utf8", windowsHide: true, timeout: 4000, stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
       process.stdout.write(`【フック】ExileDesk の見張りが入っている (.claude/hooks/、版 ${ver || "不明"})。\n${RULES}\n`);
     }
-    // 控えはオーナーが話した番に立てる (ほかの番では立たずに許可のカードになる。オーナー 11-06「2500上限で2000超えたら立ち上げる」「他部長も2000超えたら報告してくるからそこはどうするの」)
+    // 控えはオーナーが話した番に立てる (ほかの番では立たずに許可のカードになる、G-37。数え方は G-54 ① の会話の量)
     // 部長は報告だけ、ブラックはオーナーの番に自分と部長の分をまとめて立てる。部長の数はブラックの番にこのフックが数えて出す
     // デスクトップのセッションの紙 (1,000 枚ほど) を全部読むのはブラックのオーナーの番だけ。ほかは自分の 1 枚だけ読む
     const ownInfo = ownSession(sid);

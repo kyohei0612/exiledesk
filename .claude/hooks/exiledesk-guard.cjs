@@ -7,6 +7,8 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+// 足すのでなく直す (案 B と commit の文の取り出し)。このファイルの隣の部品
+const fixonly = require(path.join(__dirname, "fixonly.cjs"));
 
 const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 // repo の中の物 (.claude/hooks/、入口 run.cjs が main の作業場の物を読む)。道はこのファイルの置き場から引く
@@ -113,9 +115,9 @@ function engineGrowth(files, root = REPO) {
 // エンジンの控え (G-42、オーナー 11-03「フックしといてくれ」): エンジンを含む commit の時だけ golden を回し (約 25 秒)、新しく増えた落ちを返す。
 // 控え (tests/golden/currency-golden.json) を取り直す commit は、文に「設計図どおり」(何の決まりどおりに変わったか) が要る
 // dir = commit する作業ツリー (git -C の先か cwd)。台本が無ければ「回らなかった」で止める (黙って通さない)
-// エンジンのコード (G-35・G-42・G-51 の範囲、11-22): 持ち物の表 docs/org/owners.txt で「ジン」の src (craft-stage・htc・mods・items・vendor/poe2htc・sim-engine・emu-engine)
-// と src/services/craft-stage/ の全部 (境目の共通の物も前どおり)。表は root の scripts/owner-of.mjs で引き、引けない時は craft-stage だけ
-// src のファイルの持ち主の組 [[部, ファイル]…] (owners.txt を root の owner-of.mjs で引く)。引けない時は null
+// エンジンのコード (G-35・G-42・G-51 の範囲): 持ち物の表 docs/org/owners.txt で「ジン」の src (craft-stage・htc・mods・items・vendor/poe2htc・sim-engine・emu-engine)
+// と src/services/craft-stage/ の全部 (境目の共通の物も)。表は root の scripts/owner-of.mjs で引き、引けない時は止める (ownersWhy)
+// srcOwners = src のファイルの持ち主の組 [[部, ファイル]…]。引けない時は null
 const srcRel = (files, root) => {
   const pre = String(root).replace(/\\/g, "/").replace(/[.*+?^${}()|[\]]/g, "\\$&");
   return [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^src\//.test(f));
@@ -162,12 +164,10 @@ function goldenBreaks(cmd, dir, files, engine = []) {
   }
 }
 
-// 更新内容 (G-44): 出す版の日本語・英語の文が同じ数あり、changelog.json のその版が文と同じ数か。足りなければ理由を返す
 // 出しの見張り (G-38・G-44・G-42) の判定。コマンドを区切り (; & | 改行) ごとに見て、1 つでも当たれば出し:
 // prod = 本番の出し (deploy:web・bump-version.mjs) / web = deploy:web /
 // direct = サーバーの口を直に呼ぶ・wrangler deploy (--dry-run の区切りは除く)。bare は heredoc と -m の文を除いた物
-// 読むだけの区切り (git show / log / grep / diff、grep・rg・cat・head・tail・sed -n・Select-String・Get-Content など) は字が入っていても出しと見ない (11-22、再レビュー 2)
-// deploy:web-dev は 10-24 に消した (Y-70)。字があっても本番の出しの deploy:web とは別の語なので当たらない
+// 読むだけの区切り (git show / log / grep / diff、grep・rg・cat・head・tail・sed -n・Select-String・Get-Content など) は字が入っていても出しと見ない
 const PROD_WEB = /\bdeploy:web(?![\w:-])/;
 const READ_ONLY = /^\s*(?:git\s+(?:-C\s+\S+\s+|--no-pager\s+)*(?:show|log|grep|diff|blame|status)\b|(?:grep|rg|cat|head|tail|less|wc|awk|echo|Select-String|Get-Content|type|findstr)\b|sed\s+-n\b)/i;
 function releaseKinds(bare) {
@@ -183,6 +183,7 @@ function releaseKinds(bare) {
         /\bpnpm\b[^\n]*(?:--dir|-C)\s+\S*server[\\/](?:web|live)\S*\s+deploy(?![:\w-])/.test(seg))),
   };
 }
+// 更新内容 (G-44): 出す版の日本語・英語の文が同じ数あり、changelog.json のその版が文と同じ数か。足りなければ理由を返す
 function changelogMissing(cmd, input) {
   const dir = (cmd.match(/(?:--dir|-C)\s+("[^"]+"|'[^']+'|\S+)/)?.[1] || "").replace(/^["']|["']$/g, "") || input.cwd || process.cwd();
   try {
@@ -252,7 +253,7 @@ process.stdin.on("end", () => {
   if (plan) {
     const p = String(plan);
     if (!/progress[\\/]/.test(p) || !/-run\.log/.test(p))
-      block("立てる頼みの文に進み具合の決まりが要る (G-45): 「進み具合は <共有メモ>\\progress\\<名前>.md の一番上の 今・詰まり・更新 を段ごとに書き換え、回す時は progress\\<名前>-run.log に区切りごとに 1 行足し、Monitor で 1 分ごとに見る」を足してもう一度");
+      block("立てる頼みの文に進み具合の決まりが要る (G-45): 「進み具合は <共有メモ>\\progress\\<名前>.md の一番上の 今・詰まり・更新 を段ごとに書き換え、回す時は progress\\<名前>-run.log に区切りごとに 1 行足し、Monitor で見る (grep --line-buffered -E \"済み|中止|エラー|止ま|詰ま\")」を足してもう一度");
   }
 
   if (tool === "Bash" || tool === "PowerShell") {
@@ -325,12 +326,20 @@ process.stdin.on("end", () => {
       const golden = goldenBreaks(msg, root, list, engine);
       if (golden.length) block(`エンジンの控え golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
       const owned = (srcOwners(list, root) || []).filter(([o]) => SPEC_DEPTS.has(o)).map(([, f]) => f);
-      const code = [...new Set([...engine, ...owned, ...list.filter((f) => /src\/(services\/(simulator|emulator|craft-stage)|views\/(simulator|craft-stage)|components\/for-share|state\/for-share)\//.test(f))])];
+      const code = [...new Set([...engine, ...owned])];
       // 経緯の紙 (docs/spec/history/) だけでは設計図を直した事にしない (11-22、再レビュー 2)
       const spec = list.some((f) => /docs\/spec\/(?!history\/)/.test(f));
       const num = /\b[GYEMSURTD]-\d{2,3}[a-z]?\b/.test(msg);
       if (code.length && !spec && !num)
         block(`設計図が先 (G-20): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る。設計図に無い事なら先に設計図に書く`);
+      // 足すのでなく直す (案 B、G-29 ③ と同じねらい・オーナー 11-23): 直し (fix) の commit で新しい部品・スイッチを足すだけで古い道を消していなければ、一言を求める
+      // commit -a / --all は作業中の物が全部入る (設計図の見張りも同じ)
+      const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
+      const text = fixonly.commitText(ecmd, root) || (amend ? git("log -1 --format=%B") : "");
+      if (fixonly.isFix(text) && !fixonly.FIX_WORD.test(text)) {
+        const added = fixonly.fixGaps(root, { pending, all, amend });
+        if (added.length) block(fixonly.fixWhy(added));
+      }
       // 枝の突き合わせを回す知らせ (G-51、オーナー 11-12「新しい挙動や追加の際だろうなそれやる時。」「ア」): エンジンの挙動か木の分け方の commit で、
       //    このセッションに scripts/sim-watch/branch を回した跡が無ければ 1 行知らせる (止めない)
       if (engine.length || list.some((f) => /src\/services\/simulator\/tree\/tree-(outcome|model|shape|hands)\.ts$/.test(f))) {
@@ -343,23 +352,21 @@ process.stdin.on("end", () => {
       const tidy = path.join(root, "scripts", "check-spec-tidy.mjs");
       const maps = list.some((f) => /(^|\/)(CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
       if ((list.some((f) => /docs\/spec\//.test(f)) || maps) && fs.existsSync(tidy)) {
-        // commit する中身 (index) を見る (11-22)。commit -a / --all は作業中の物が全部入るので、前どおり作業中のファイルを見る
-        const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
+        // commit する中身 (index) を見る。commit -a / --all は作業中のファイルを見る。
+        //    commit の文も渡す (案 A = 台本の N: 新しい番号の「置き換え: / 新規:」、直しで足すだけ)
         const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)(docs\/spec\/[^/]+\.md|CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
         const targs = all ? [tidy, "--root", root] : [tidy, "--root", root, "--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])];
-        const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000 });
-        // 止める行と、止めない警告 (撤回の指し・状態の型・RELEASED の突き合わせ、書き直しが済むまで) を分ける。警告は知らせで返す
+        const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000, env: { ...process.env, SPEC_TIDY_MSG: text || msg } });
+        // 止める行と、止めない知らせ (G-50 の後半) を分ける
         const all2 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
-        const lines = all2.filter((l) => !/^\[(警告|知らせ)/.test(l));
+        const lines = all2.filter((l) => !/^\[知らせ/.test(l));
         // 台本が落ちた・時間切れ・立ち上がらない (0 と 1 以外) は黙って通さず止める (11-22、再レビュー 2)
         //    (落ちた時の node も 1 を返すので、1 なのに理由の行が無い時も落ちと見る)
         if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !lines.length))
           block(`設計図の見張り (G-46) が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`);
         if (r.status === 1 && lines.length)
           block(`設計図の散らばり (G-29・G-46・G-47): ${lines.slice(0, 4).join(" / ")}`);
-        const warns = all2.filter((l) => /^\[警告/.test(l));
-        if (warns.length) notes.push(`設計図の警告 ${warns.length} 件 (G-46、今は止めない): ${warns.slice(0, 3).join(" / ")}`);
-        // 写しの知らせ (G-50 の後半、止めない) も届ける (11-22 までは [警告 の行だけ拾っていた)
+        // 写しの知らせ (G-50 の後半、止めない) を届ける
         const tips = all2.filter((l) => /^\[知らせ/.test(l));
         if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-50、止めない): ${tips.slice(0, 2).join(" / ")}`);
       }
