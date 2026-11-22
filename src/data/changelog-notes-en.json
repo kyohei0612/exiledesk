@@ -1,4 +1,9 @@
 {
+  "0.1.779": [
+    "The Cosmetics tab is back in the top bar",
+    "Fixed daily final tallies sometimes counting submissions that aimed for two \"any elemental resistance\" mods as 0% complete",
+    "Fixed the simulator merging misses into the hit box for crafts aiming at \"any elemental resistance\" (e.g. Greater Exalted), which overstated success rates; misses now get their own box"
+  ],
   "0.1.778": [
     "Fixed recipes opened from the daily rankings sometimes losing later steps (showing \"unset\" or a short tree)"
   ],

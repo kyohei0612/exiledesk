@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.779",
+  "date": "2026-11-22",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "上のタブにコスメティックを戻しました",
+    "en": "The Cosmetics tab is back in the top bar"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの締めの集計で、いずれかの元素耐性を 2 本狙った提出が完成 0 と数えられることがあったのを直しました",
+    "en": "Fixed daily final tallies sometimes counting submissions that aimed for two \"any elemental resistance\" mods as 0% complete"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、いずれかの元素耐性を狙った偉大なる高貴などの外れが当たりの箱へ合わさって見え、完成率が多めに出ていたのを直しました (外れの箱が分かれて出ます)",
+    "en": "Fixed the simulator merging misses into the hit box for crafts aiming at \"any elemental resistance\" (e.g. Greater Exalted), which overstated success rates; misses now get their own box"
+   }
+  ]
+ },
+ {
   "v": "0.1.778",
   "date": "2026-11-22",
   "items": [
@@ -1192,18 +1216,6 @@
     "area": "",
     "text": "デイリーの順位に、その日の挑戦・提出・諦め・時間切れの人数と、諦めた人の一覧 (名前は出さず粘った時間) を出すようにしました。今週の各日にも挑戦した人数を出します。水曜のお題の札を「オフハンド」にしました",
     "en": "Daily: the ranking now shows how many players tried, submitted, gave up or timed out, plus an anonymous list of those who gave up with how long they lasted. Each day this week also shows its player count, and Wednesday's tag is now 'Off-hand'."
-   }
-  ]
- },
- {
-  "v": "0.1.739",
-  "date": "2026-11-14",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで、挑戦中に別のタブから今日の順位のレシピを開くと確認の窓が出ない不具合を直しました",
-    "en": "Fixed a bug where opening today's recipe from the Daily ranking in another tab during a challenge skipped the confirmation."
    }
   ]
  }
