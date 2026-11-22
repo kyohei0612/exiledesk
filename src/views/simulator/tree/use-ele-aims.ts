@@ -10,12 +10,14 @@
  * 「いずれか」が ☑ の間、単体 (同じ段以上) は「いずれか」に含まれる形で ☑ (押せない。別の狙いにならず、当たりの箱は「いずれか」1 つ)。
  * 「いずれか」を外すと単体を 1 つずつ ☑ でき、☑ した元素は元素を決めた手の狙い (札の eleOne) = 元素ごとに当たりの箱が分かれる。
  * 品にもう付いている元素と、元素を決めた完成形の狙いの元素 (数えない系統) は出さない
- * 11-23 から完成形に「いずれか」を置いた木は単体の行を出さない (オーナー「いずれか耐性を最初に選んだらそれ以降は単機で出ないって話では」、S-10h ⑩)。
+ * 品に「いずれか」が取った元素耐性が 1 つでも付いた後の手の窓は単体の行を出さない (S-10h ⑩。11-23 オーナー「いずれか耐性を最初に選んだらそれ以降は単機で出ないって話では」
+ *「まだなにも付けてない状態ならいずれか耐性のしたに3耐性選べないといけないはず」)。
  * 前に単体で ☑ して作った当たりの箱 (eleOne) は開いてもそのまま残る
  */
 import { computed, ref, type Ref } from "vue";
 import { ELE_FAMILIES, eleAnyOn, eleIdsOf, eleSinglesOff, eleLaterOf } from "../../../services/simulator/tree/tree-ele-any";
-import { aimKey, bothOf, type Aim } from "../../../services/simulator/tree/tree-model";
+import { aimKey, bothOf, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { eleClaimedOf } from "../../../services/simulator/tree/tree-keep";
 import type { StageItem } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import { tr } from "../../../i18n/lang";
@@ -47,17 +49,17 @@ export function useEleSecond(choices: Ref<readonly Aim[]>) {
 // ② 火・冷気・雷の単体の ☑ (S-10h ⑩)
 export interface EleSingle { fam: string; aim: Aim; locked?: boolean }
 
-/** init = 前に決めた手の当たりの狙い (単体の札 eleOne から ☑ を戻す) */
-export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem | null | undefined>, init: readonly Aim[] = []) {
+/** init = 前に決めた手の当たりの狙い (単体の札 eleOne から ☑ を戻す)、doc = 今の木 (品に「いずれか」が取った元素耐性があるかを見る) */
+export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem | null | undefined>, init: readonly Aim[] = [], doc: () => TreeDoc | null = () => null) {
   /** 単体で ☑ した物 (modId|段) */
   const picked = ref<string[]>(init.filter((a) => a.eleOne).map(aimKey));
   /** 「いずれか」の鍵 → 出す単体 (元素の系統と、その元素の同じ段の札) */
   const singles = computed((): Record<string, EleSingle[]> => {
     const d = s.data.value, it = item.value, out: Record<string, EleSingle[]> = {};
     if (eleSinglesOff() || !eleAnyOn() || !d || !it) return out; // (S-10h3) デイリーの D-06d は単体の行を出さない
-    // 完成形に「いずれか」を置いた木は、以降の手の窓に火・冷気・雷の単体の行を出さない (S-10h2 ②・S-10h ⑩、11-23 オーナー「いずれか耐性を最初に選んだらそれ以降は単機で出ないって話では」)。
-    // 「いずれか」の候補は完成形の「いずれか」(と使い回しの番号 ⑧) からしか来ないので、候補に「いずれか」があればその木。元素を決めたい時は完成形の ▸ から選ぶ
-    if (choices.value.some((a) => a.anyEle)) return out;
+    // 品に「いずれか」が取った元素耐性が付いた後は単体の行を出さない (S-10h ⑩)。まだ 1 つも付いていない (1 MOD 目) 間は「いずれか」の下に火・冷気・雷を出す
+    const dc = doc();
+    if (dc && eleClaimedOf(d, dc, it).size) return out;
     const on = new Set([...it.prefixes, ...it.suffixes].map((m) => m.family));
     for (const a of choices.value) {
       if (!a.anyEle) continue;

@@ -8,7 +8,7 @@ import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./tree-hands";
 import { fluxOn } from "./tree-flux";
-import { aimKey, bothKeyOf, bothOf, boxAims, fractureMarks, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
+import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { aimedIdOf } from "./tree-ele-any";
 import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit"; import { flag } from "../../../web/release-flags";
@@ -20,7 +20,7 @@ import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge";
 import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable";
-import { sureFracMissing, sureFracOn } from "./tree-sure-frac";
+import { sureFracAim, sureFracOn } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
 
 /**
@@ -215,6 +215,8 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
     const fo = withGot(data, nextKeyed(data, doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
+    // 確定フラクチャー (S-43a): ✦ のどれが固まっても同じ 1 つの箱へ (どれが固まるかは回すたびに乱数、オーナー 11-23「そらいずれかの耐性でヒットしたら進むって話だから別に乱数で回したときすすめない？」)
+    if (fo.out === "hit" && own.length && sureFracOn(doc, h)) return { ...fo, hits: [...own] };
     // ☑ に無い狙いが固定された結果は外れ (当たりの箱は ☑ の札だけ = 手を置く時の onlyOf と同じ、S-22。前は当たりのまま行き先が無かった = 枝の外れ探しの rowFracStar b9、11-06)
     return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => x.modId === a.modId)) ? { ...fo, out: "junk", hits: [] } : fo;
   }
@@ -371,9 +373,9 @@ function boxOutOf(oc: Outcome, free: boolean): BoxOut {
  * extra = 棚の当たりの候補 (チェックした狙い・欲しい MOD のメモ)。足す・入れ替える手が「外れだけ」の時も外れだけ (11-06 から。前は null で当たりの箱を作って MOD を選ばせた)
  */
 export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null = null, extra: readonly Aim[] = []): BoxOut[] | null {
-  // デイリーの確定フラクチャー (D-03): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)
-  // (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた は確定の箱を作らず、下のいつもの結果へ。S-43a、スイッチ treeSureFracNeedMod)
-  if (sureFracOn(doc, h) && !sureFracMissing(data, doc, sampleOf(data, doc, boxId, 1).item, h)) return [{ out: "hit", aim: fractureMarks(doc)[0]! }];
+  // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)
+  // (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた は確定の箱を作らず、下のいつもの結果へ)
+  if (sureFracOn(doc, h)) { const aim = sureFracAim(data, doc, sampleOf(data, doc, boxId, 1).item, h); if (aim) return [{ out: "hit", aim }]; }
   // 印の無い木の狙い無しのフラクチャー: 固定されうる MOD ごとの箱 (「〇〇がフラクチャーされた場合」。スイッチ fracPick)
   if (fracFree(doc, h)) { const f = fracFreeOuts(data, doc, Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item)); const l = [...f.aims.map((x) => ({ out: "hit" as OutKind, aim: x })), ...f.junk.map((k) => ({ out: "junk" as OutKind, aim: null, junkKey: k }))]; return l.length ? l : null; }
   // 目標の数値を決めた神 (S-202): 目標の以上 / 未満 (届く割合が 0 か 1 の側は無し)

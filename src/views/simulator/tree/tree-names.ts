@@ -179,18 +179,15 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   return rk ? tr(`${base} (${rk[0]})`, `${base} (${rk[1]})`) : base;
 }
 /**
- * 確定フラクチャーの素材の倍と当たり (S-43・S-44): 固定されうる MOD の数 p (費用と同じ FRACTURE_POOL) と ✦ の数 k (p まで) で ×(p ÷ k)・k/p が閉じている間は ×3 = 33%。
- * 文は「×3 = 33%」の形 (日本語・英語で同じ)
+ * 確定フラクチャーの素材の倍と当たり (S-43a・E-104): ✦ の数によらず固定されうる MOD の数 (費用と同じ FRACTURE_POOL) で ×3 = 33% (オーナー 11-23「フラクチャーを通ったらその3倍にしたら？そもそものルール。グローバルにききそう」)。
+ * 文は「×3 = 33%」の形 (日本語・英語で同じ)。前の ✦ の数 k で ×(p ÷ k) にする式 (S-43 の撤回の残り) は消した
  */
-export function sureFracText(k: number): string {
-  const p = FRACTURE_POOL, n = Math.min(p, Math.max(1, k)), x = p / n;
-  return `×${Number.isInteger(x) ? x : x.toFixed(1)} = ${Math.round((n / p) * 100)}%`;
-}
+export const sureFracText = (): string => `×${FRACTURE_POOL} = ${Math.round(100 / FRACTURE_POOL)}%`;
 /**
  * フラクチャーの始め方 (a) / (b) の見出しと説明 (シミュの始め方の窓 TreeStartAsk、S-13)。文を持つのはここ 1 か所
- * (デイリーの始め方 DailyFracPick も同じ文の写しを持ち、言い回しが食い違っている = デイリー部へ。G-1 V-3 J-41)。k = ✦ の数 (素材の倍、S-43)
+ * (デイリーの始め方 DailyFracPick も同じ文の写しを持ち、言い回しが食い違っている = デイリー部へ。G-1 V-3 J-41)
  */
-export const startFromWords = (k = 1): Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> => { const x = sureFracText(k); return [
+export const startFromWords = (): Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> => { const x = sureFracText(); return [
   { k: "fractured", title: ["(a) フラクチャー済みから", "(a) From fractured"], sub: ["選んだ MOD が ✦ で付いたレアから始める (フラクチャーの費用は無し)", "Start from a rare with the chosen mod fractured (no fracture cost)"] },
   { k: "four", title: ["(b) 白から確定フラクチャー", "(b) From white, sure fracture"], sub: [`白 (ノーマル) のベースから始め、選んだ MOD をツリーの中でフラクチャー (必ず成功、素材 ${x} の費用込み)`, `Start from a white (normal) base and fracture the chosen mod in the tree (sure success, materials ${x} cost included)`] },
 ]; };

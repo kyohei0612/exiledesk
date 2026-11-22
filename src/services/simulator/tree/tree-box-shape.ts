@@ -9,6 +9,7 @@ import { aimHits, craftedKindOf, type PatchData, type StageItem, type StageMod }
 import { sampleOf } from "./tree-sample";
 import { aimedMiss, isMissMod, type MissAims } from "./tree-miss";
 import type { TreeDoc } from "./tree-model";
+import { sureFracDoc } from "./tree-sure-frac";
 
 /**
  * アイテムの体の鍵 (狙いの組以外の形)。
@@ -27,10 +28,12 @@ export function bodyOf(data: PatchData, d: TreeDoc, it: StageItem, aims?: MissAi
     return `${n}.${c}.${x}.${u}`;
   };
   // ✦ は完成形の狙い全部で見る (☑ は見ない、前から)。
-  // スイッチ fracSplit: 狙いの ✦ は数でなく「どの狙いが固定されているか」(modId の組) で見る = 固定された MOD が違う人は同じ箱にまとめない
-  // (S-11b、11-13 オーナー「イだろうねフラクチャー枠違うわけだし」。前は数だけで、F:冷気・雷は普通の人と F:雷・冷気は普通の人が同じ箱へ合流した = r/G9O1UdeA の b50 → b20)
+  // ✦ の印の無い木 (乱数のフラクチャー) は、狙いの ✦ を数でなく「どの狙いが固定されているか」(modId の組) で見る = 固定された MOD が違う人は同じ箱にまとめない
+  // (S-11b、11-13 オーナー「イだろうねフラクチャー枠違うわけだし」。r/G9O1UdeA の b50 → b20)。
+  // ✦ を置いた確定フラクチャーの木 (sureFracDoc) は数だけ = どの ✦ が固まっても同じ箱 (S-43a、オーナー 11-23「イ」= ブリーチリング 9 段目の 3 つ)
+  const split = !sureFracDoc(d);
   const gIds = (f: readonly StageMod[]): string => [...new Set(f.flatMap((m) => all.targets.filter((t) => aimHits(m, t, all.opts)).map((t) => t.modId)))].sort().join("+");
-  const fr = (ms: readonly StageMod[]): string => { const f = ms.filter((m) => m.fractured); const gf = f.filter((m) => !isMissMod(m, all, it)), g = gf.length; return `g${g ? `[${gIds(gf)}]` : g}j${f.length - g}`; };
+  const fr = (ms: readonly StageMod[]): string => { const f = ms.filter((m) => m.fractured); const gf = f.filter((m) => !isMissMod(m, all, it)), g = gf.length; return `g${g && split ? `[${gIds(gf)}]` : g}j${f.length - g}`; };
   return `${side(it.prefixes)}|${side(it.suffixes)}|✦${fr(it.prefixes)}.${fr(it.suffixes)}|${it.rarity}`;
 }
 /** 中身の鍵の ✦ の「どの狙いが固定か」(g[modId+modId]、スイッチ fracSplit) を数に戻す = 固定された MOD の違いだけを見ない鍵 (S-11b の写し) */

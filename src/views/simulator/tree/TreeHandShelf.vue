@@ -32,7 +32,7 @@ import { useSimShelf } from "../use-sim-shelf";
 import { infiniteAim } from "../../../services/simulator/tree/tree-outcome";  import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
 import { gradeKindOf, gradeOnly } from "../../../services/simulator/tree/tree-grade-keep";
 import { afterQualityOf, autoCatOf, dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, preFillOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
-import { modText, tr } from "../../../i18n/lang"; import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
+import { modText, tr } from "../../../i18n/lang"; import { eleDailyText, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { stageHelp } from "../../../state/for-share/craft-stage-help";
 import { useViewOnlyWidth } from "../../../utils/use-phone";
 import { simOp } from "../../../web/track";
@@ -182,7 +182,8 @@ function setBoneMode(m: "reveal" | "free" | "keep"): void {
 }
 const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => g.modId === x.aim!.modId)) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
 const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (S-33h、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (S-33f) は今のまま
-function addPicked(a: Aim): void { const st = !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => x.modId === a.modId); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
+// 窓で選んだ一般の火・冷気・雷耐性は元素を決めた狙い (eleOne)。完成形の「いずれか」は同じ元素の名前を借りるので、印が無いと「いずれか」に揃えられた (S-10h ⑩、11-23 オーナー「冒涜で火耐性を選ぶとなぜかいずれか耐性と表示される」)
+function addPicked(a0: Aim): void { const d = s.data.value, a: Aim = d && isEleMod(d, a0.modId) ? { ...a0, eleOne: true } : a0, st = !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => x.modId === a.modId && !x.anyEle); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
 function dropPicked(a: Aim): void { const d = s.data.value, g = d ? (checkedAims.value.find((x) => x.stone && sameAimMod(d, x, a)) ?? checkedAims.value.find((x) => sameAimMod(d, x, a))) : null; if (g) toggleAim(g); }
 const revealable = computed(() => !!item.value && !!unrevealedOf(item.value)); // 未発現の冒涜が付いた箱は棚に「発現」の札 (TreeRevealCard)
 const outOf = (o: Parameters<typeof outNameOf>[1], a?: Aim | null): string => outNameOf(hand.value, o, a, props.boxId);
@@ -195,7 +196,7 @@ const aimChoices = computed((): Aim[] => {
   return base.concat(boneVeil.value || held.value === "reveal" || addsRandomMod(held.value) ? extraAims.value.filter((x) => x.stone || !base.some((g) => sameAimMod(d, g, x))) : []);
 });
 /** 今は付けられない完成形の狙い (グレーで並べ、ホバーで訳。11-08 オーナー「狙いMODは必ず表示で付けれないならグレーアウト」。骨の発現は TreeVeilCheck が持つ) */
-const ele2 = useEleSecond(aimChoices), ele1 = useEleSingles(aimChoices, item, props.current && !props.current.free ? (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim ? [x.aim] : []; }) : []); // ele2 =「☐ 2 個目の MOD も狙う」と単発の手の灰色の 2 本目を出さない (S-10h ②)、ele1 =「いずれか」の下の火・冷気・雷の単体の ☑ (S-10h ⑩)
+const ele2 = useEleSecond(aimChoices), ele1 = useEleSingles(aimChoices, item, props.current && !props.current.free ? (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim ? [x.aim] : []; }) : [], () => t.doc.value); // ele2 =「☐ 2 個目の MOD も狙う」と単発の手の灰色の 2 本目を出さない (S-10h ②)、ele1 =「いずれか」の下の火・冷気・雷の単体の ☑ (S-10h ⑩)
 const lockedAims = computed(() => (noMod.value || boneVeil.value || held.value === "reveal" ? [] : lockedAimRows(s.data.value, item.value, ele2.lockGoals(t.goals.value), aimChoices.value, hand.value, (a) => t.aimLabel(a))));
 /** チェックした狙い (候補にある物だけ) */
 const checkedAims = computed((): Aim[] => aimChoices.value.filter((a) => checked.value.includes(aimKey(a)))); const pickedAims = computed((): Aim[] => ele1.apply(checkedAims.value)); // pickedAims = 「いずれか」を外して単体で ☑ した元素も (S-10h ⑩。単体の札は「いずれか」と鍵が同じことがあるので ☑ の並びには入れない)

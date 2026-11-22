@@ -33,8 +33,8 @@ const hasMarks = goals.value.some((a) => a.fractured);
 const onePicks = ref<string[]>(hasMarks ? goals.value.filter((a) => a.fractured).map(aimKey) : []);
 const multiWhite = computed(() => onePicks.value.length > 1);
 const from = ref<StartFrom>(t.doc.value.start?.from ?? "fractured");
-// (a) / (b) の文は tree-names の startFromWords 1 か所 (素材の倍は ✦ の数で、S-43)
-const FROMS = computed(() => startFromWords(1));
+// (a) / (b) の文は tree-names の startFromWords 1 か所 (素材の倍は ✦ の数によらず ×3、S-43a)
+const FROMS = computed(() => startFromWords());
 /**
  * (スイッチ fracSetting、開発版だけ) 見出しを「フラクチャー設定」に、説明を 1 か所の注意書きに (11-16 オーナー、owner-frac-panel-1116.png)。
  * 注意書きは見出しの下 (11-16 オーナーが見本 A を選んだ)

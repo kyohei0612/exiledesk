@@ -126,7 +126,7 @@ export function setGoalQuality(d: TreeDoc, quality: TopicQuality | null | undefi
 export function fillTopicDoc(d: TreeDoc, aims: readonly DailyAim[], fractured: string, from: StartFrom = "fractured", quality?: TopicQuality | null): void {
   setGoalQuality(d, quality);
   const list: Aim[] = aims.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.modId === fractured ? { fractured: true as const } : {}) }));
-  d.memoAims = eleGoals(list); // 忍者産のお題の火・冷気・雷は「いずれかの元素耐性」(D-06c、✦ の狙いは元素のまま。今のお題は setEleTopic が置く)
+  d.memoAims = eleGoals(list); // 忍者産のお題の火・冷気・雷は「いずれかの元素耐性」(D-06c、✦ の狙いも「いずれか」の ✦ = D-06d。今のお題は setEleTopic が置く)
   delete d.ilvlFit; // アイテムレベルはお題のまま (適正へ下げない)
   d.fracAsked = true;
   d.baseChosen = true;
@@ -134,7 +134,6 @@ export function fillTopicDoc(d: TreeDoc, aims: readonly DailyAim[], fractured: s
   migrateStart(d);
   d.start!.from = from;
   d.start!.price = 0;
-  d.start!.sureFrac = true; // デイリーの印: 「ベースから」のフラクチャーは選んだ MOD が必ず付き、費用は 3 回分 (D-03・S-43a)
   // フラクチャー無しで始めた木は、手の棚でフラクチャーのオーブを打たせない (S-13b、11-11 オーナー「フラクチャー無しはフラクチャーオーブ無いようにしないとね詰まるから」)
   if (list.some((a) => a.fractured)) delete d.start!.noFracOrb; else d.start!.noFracOrb = true;
   // 始めの品に MOD は付けない (お題の木の始めは白い品か ✦ 1 つだけ、D-03)。保存の木の始めに狙いの MOD を書き込んだ木を、検算がそのまま回して通していた (11-12)

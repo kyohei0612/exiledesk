@@ -1,8 +1,8 @@
 /**
- * tree-sure-frac.ts — デイリーの木だけの確定フラクチャー (D-03、11-09 オーナー「フラクチャーの際は確定でそのMODが付与され、ハズレは33％とする（3つに1回成功として費用はカウント）」→「おけ両方それでいい」)。
- * お題の木の印 (`TreeStart.sureFrac`、デイリーの fillTopicDoc が付ける) があり「ベースから」(start.from four) の時だけ、フラクチャーの手は
+ * tree-sure-frac.ts — 確定フラクチャー (D-03・S-43a、11-09 オーナー「フラクチャーの際は確定でそのMODが付与され、ハズレは33％とする（3つに1回成功として費用はカウント）」→「おけ両方それでいい」)。
+ * ✦ の印 (完成形の「フラクチャー」) があり「ベースから」(フラクチャー済みから始めない) 木は、デイリーもシミュも ✦ の数を問わず、フラクチャーの手は
  * エンジンの起こりうる結果 (stepOutcomes) のうち ✦ の印の MOD が固定された物だけを残す (外れの枝なし)。費用はその手を FRACTURE_POOL (3) 回分。
- * エンジンは変えない。印の無いシミュの木は今のまま (S-43 は 11-05 に撤回、11-05 オーナー「ツリーに勝手に足しやがって2度とすんなまじで」)
+ * エンジンは変えない。✦ の印の無い木は乱数のまま (S-41。S-43 は 11-05 に撤回、11-05 オーナー「ツリーに勝手に足しやがって2度とすんなまじで」)
  */
 import { aimHits, allMods, type PatchData, type StageApply, type StageItem } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
@@ -10,24 +10,25 @@ import { stepOutcomes } from "../sim-engine";
 import { FRACTURE_POOL } from "../sim-odds";
 import { newlyFractured } from "./tree-frac-pick";
 import { effectOf, engineOmens } from "./tree-hands";
-import { fractureMarks, multiFracWhite, startsFractured, type Hand, type TreeDoc } from "./tree-model";
+import { fractureMarks, startsFractured, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { tr } from "../../../i18n/lang";
 
 /**
- * この木のフラクチャーが確定か (ベースから・✦ の印がある木で、デイリーの印 か シミュの始め方「(b) 白から確定フラクチャー」= ✦ が 1 つ)。
- * ✦ が 2 つ以上で自動で白ベースからになった木 (S-13、窓は「白ベースから」) は乱数のまま。シミュの木はスイッチ simSureFrac (S-43a、オーナー 11-15「フラクチャー固定設定なのに失敗が枠出る」)
+ * この木のフラクチャーが確定か = ベースから (フラクチャー済みから始めない) で ✦ の印がある木 (✦ の数は問わない。2 つ以上で自動で白ベースからになった木も、✦ のどれか 1 つが固定)。
+ * S-43a、オーナー 11-15「フラクチャー固定設定なのに失敗が枠出る」・11-23「フラクチャー失敗はツリーには出さない約束のはず」
  */
-export const sureFracDoc = (doc: TreeDoc): boolean =>
-  !startsFractured(doc) && fractureMarks(doc).length > 0 && (!!doc.start?.sureFrac || (!multiFracWhite(doc)));
+export const sureFracDoc = (doc: TreeDoc): boolean => !startsFractured(doc) && fractureMarks(doc).length > 0;
 /** この木のこの手が確定フラクチャーか (確定の木のフラクチャーの手) */
 export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
   !!h && effectOf(h.currency) === "fracture" && sureFracDoc(doc);
 
 /**
- * 確定フラクチャーの結果: エンジンの結果のうち ✦ の印の MOD が新しく固定された物 (一番起こりやすい物)。
+ * 確定フラクチャーの結果: エンジンの結果のうち ✦ の印の MOD が新しく固定された物。外れ (✦ の無い MOD) は固まらない。
+ * ✦ の MOD が品に 2 つ以上ある時、どれが固まるかは rng を渡せば回すたびにエンジンの起こりやすさで乱数 (100 人回し)、渡さなければ一番起こりやすい物 (見本・配置の代表)。
+ * どれが固まっても同じ 1 つの箱「✦ のどれか」へ進む (S-43a、オーナー 11-23「そらいずれかの耐性でヒットしたら進むって話だから別に乱数で回したときすすめない？」)。
  * 印の MOD が固定される結果が無い (打てない・印の MOD がまだ付いていない) 時は null = 呼ぶ側はいつもどおり打つ
  */
-export function sureFracture(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand): StageApply | null {
+export function sureFracture(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand, rng?: () => number): StageApply | null {
   const marks = fractureMarks(doc);
   const hits = (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => {
     if (o.void) return false;
@@ -35,8 +36,20 @@ export function sureFracture(data: PatchData, doc: TreeDoc, item: StageItem, h: 
     return !!m && marks.some((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true }));
   });
   if (!hits.length) return null;
-  const best = hits.reduce((x, y) => (y.p > x.p ? y : x));
+  // 乱数は ✦ の候補が 2 つ以上の時だけ引く (1 つの木は回しの乱数の並びを変えない)
+  const many = !!rng && hits.length > 1;
+  let r = many ? rng!() * hits.reduce((n, o) => n + o.p, 0) : -1;
+  const best = many ? hits.find((o) => (r -= o.p) < 0) ?? hits[hits.length - 1]! : hits.reduce((x, y) => (y.p > x.p ? y : x));
   return { applied: true, item: best.item, added: [], removed: [] };
+}
+
+/**
+ * 確定フラクチャーの箱の札 = 見本で固定される ✦ の印の狙い (✦ の MOD が品に 1 つならその物、2 つ以上なら一番起こりやすい物)。固定されえなければ null。
+ * 回しではどの ✦ が固まってもこの 1 つの箱へ進む (tree-outcome の boxOutcomeOf)
+ */
+export function sureFracAim(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand): Aim | null {
+  const r = sureFracture(data, doc, item, h), m = r ? newlyFractured(item, r.item) : null;
+  return m ? fractureMarks(doc).find((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true })) ?? null : null;
 }
 
 /**

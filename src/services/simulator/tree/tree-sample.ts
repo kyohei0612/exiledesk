@@ -384,7 +384,7 @@ export function sampleFrom(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox
     const br = brs.find((x) => divineMet(x.item, h.targets ?? []) === (b.junkKey !== DIVINE_LT));
     if (br) return { item: handOut(br.item), note: base.note };
   }
-  // デイリーの確定フラクチャー (D-03): 見本も ✦ の MOD が固定された品 (外れの ✦ にならない)
+  // 確定フラクチャー (S-43a): 見本も ✦ の MOD が固定された品 (一番起こりやすい ✦) (外れの ✦ にならない)
   if (sureFracOn(doc, h)) { const r = sureFracture(data, doc, base.item, h); if (r) return { item: handOut(r.item), note: base.note }; }
   if (!h.repeat && keepsMods(data, base.item, h.currency, h.omens)) { const r = roll(0); if (r.applied) return { item: handOut(r.item), note: base.note }; from = 1; }
   let last: Roll | null = null;

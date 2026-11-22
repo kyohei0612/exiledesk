@@ -1,9 +1,7 @@
 /**
  * tree-fold-frac-chaos.ts — ✦ の枝とカオスの続きを札に畳む (S-28h、スイッチ foldFracChaos。11-19 オーナー「左枠にたたんでいいかも　カオススパムとかも」)。
  * 消去の札 (tree-strip-fold、S-28i ①) と同じ畳み (StripFold) を足すだけ。描く所だけで、木の中身・回す・精査・保存・段の数えは触らない。
- *   ① ✦ の枝: フラクチャーの手の結果に ✦ の当たりが 2 つ以上ある時、開くのは 1 本 (完成の印の箱を持つ枝、無ければ木の並びの 1 本目) だけ。
- *      (S-28l 案、スイッチ fracStack) ほかの ✦ の枝は札にせず開く枝の後ろへ重ねて角に ×n (兄弟の重ね ④ と同じ見た目、手は写さない)
- *      ほかの ✦ の当たりの箱は札 1 枚 (下の箱は全部畳む・止まった所は無し)。外れ MOD が固定された枝は畳まない
+ *   ① ✦ の枝の畳みは 11-23 に消した (確定フラクチャーの結果は「✦ のどれか」の箱 1 つ = S-43a で、✦ の当たりが 2 つ以上並ぶ事が無い)
  *   ② カオスの続き: カオスの手の箱の当たりでない結果の箱にまたカオスの手を置いた所から下 (カオスで続く箱) を札 1 枚。一番上のカオスの箱は見せる。
  *      止まった所 (当たりの箱・カオスでない手・未設定・完成) は札の下に並べる。当たりの箱にカオスを置いた続きは畳まない
  */
@@ -16,25 +14,6 @@ import type { StripFold } from "./tree-strip-fold";
 import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 
-
-/** ① ✦ の枝の畳み (head = 畳む ✦ の当たりの箱、mids = その下の全部) */
-function fracFolds(d: TreeDoc, out: Map<string, StripFold>): void {
-  const cmp = treeOrder(d);
-  for (const b of Object.values(d.boxes)) {
-    if (!b.hand || effectOf(b.hand.currency) !== "fracture") continue;
-    const fr = b.outs.map((o) => d.boxes[o]!).filter((c) => !!c && c.out === "hit" && !!c.aim?.fractured).sort((x, y) => cmp(x.id, y.id));
-    if (fr.length < 2) continue;
-    const keep = fr.find((c) => subtree(d, c.id).some((x) => d.boxes[x]?.done === "main")) ?? fr[0]!;
-    // (S-28l 案、スイッチ fracStack、開発版だけ) ほかの ✦ の枝は札にせず、兄弟の重ね (④) と同じく開く枝の後ろへ重ねて角に ×n。
-    // 枝どうしの手は違うので、重ねたまま開く枝の手を替えても写さない (noMirror)
-    {
-      const cols = fr.filter((c) => c !== keep && !out.has(c.id)).map((c) => c.id);
-      if (cols.length) out.set(cols[0]!, { head: cols[0]!, mids: cols.flatMap((id) => subtree(d, id)), stops: [], steps: cols.length, tucked: [], kind: "same", cols, keep: keep.id, stack: true, noMirror: true });
-      continue;
-    }
-    for (const c of fr) if (c !== keep && !out.has(c.id)) out.set(c.id, { head: c.id, mids: subtree(d, c.id), stops: [], steps: 0, tucked: [], kind: "frac" });
-  }
-}
 
 /**
  * ② カオスの続きの畳み。一番上のカオスの箱 (始まり h、当たりの箱なども多い) は見せ、その当たりでない結果にまたカオスを置いた箱 (c) から下の
@@ -163,9 +142,8 @@ export function foldMirrors(d: TreeDoc, id: string, folds: ReadonlyMap<string, S
   return out;
 }
 
-/** 足す畳み全部。✦ の枝の中のカオスの続きも畳みを持つ (✦ の札を開いた時に畳んだ形で出る。閉じている間は ✦ の札の中で描かない) */
+/** 足す畳み全部 (今は兄弟の重ね ④ だけ) */
 export function fracChaosFolds(d: TreeDoc, out: Map<string, StripFold>): void {
-  fracFolds(d, out);
   // (S-28k 案、S-28h ② をやめる、スイッチ chaosCardOff、開発版だけ) カオスの続きの札「≈ カオス × n 段・止まった所 m」は出さない。カオスのほかの結果は兄弟の重ね (④) でしまう
   // (11-21 オーナー「他のカオスとかは逆になんもせんでええわ兄弟で畳まれるし」、やめた畳みが残っていた = ブラック 145 の絵 3)
   sameFolds(d, out);

@@ -74,10 +74,10 @@ export const eleAllOn = (): boolean => on && flag("dailyEleAll");
 
 /**
  * お題の完成形のカード (一覧・締めた日の DailyAimCard、フラクチャーを選ぶ画面) の「いずれか」の行の札 (D-06c ④・D-06d ①)。カードの行は 1 か所ここで作る。
- * ✦ の狙い (fractured) と「いずれか」で数えない狙いは元素のまま。行が無ければ null
+ * ✦ の狙いも「いずれか」の行 (D-06d、オーナー 11-23「おススメでおk」= デイリーに単体の耐性は一切出さない)。「いずれか」で数えない狙いは元素のまま。行が無ければ null
  */
-export function eleCardTags(data: PatchData, aims: readonly { modId: string; tier: number; ja: string; en: string }[], fractured?: readonly boolean[]): Map<string, RowTag> | null {
-  const rows = aims.filter((a, i) => !fractured?.[i] && anyEleMod(data, a.modId)).sort((x, y) => x.tier - y.tier);
+export function eleCardTags(data: PatchData, aims: readonly { modId: string; tier: number; ja: string; en: string }[]): Map<string, RowTag> | null {
+  const rows = aims.filter((a) => anyEleMod(data, a.modId)).sort((x, y) => x.tier - y.tier);
   const n = rows.length;
   if (!n) return null;
   const title = n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で完成`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で完成", "Any one of fire / cold / lightning at this tier or better");
@@ -85,8 +85,8 @@ export function eleCardTags(data: PatchData, aims: readonly { modId: string; tie
 }
 
 /**
- * お題の木の完成形の狙いを「いずれか」に (冒涜で付ける物は元素のまま)。✦ の狙いは D-06d (dailyEleAll) の間は「いずれか」の ✦
- * (シミュで「いずれか」を ✦ で付けた形 = S-10h ①、品に固める MOD はお題の元の元素のまま)、スイッチが切れている間は元素のまま (D-06c ②)。
+ * お題の木の完成形の狙いを「いずれか」に (冒涜で付ける物は元素のまま)。✦ の狙いも「いずれか」の ✦
+ * (シミュで「いずれか」を ✦ で付けた形 = S-10h ①、品に固める MOD はお題の元の元素のまま。D-06c ②・D-06d、前のスイッチが切れている間の「✦ は元素のまま」は消した)。
  * 今のお題が忍者産でない・データが無い時はそのまま
  */
 /** 保存の名札「いずれか ①②」(S-10h2 ⑨) を開く時に戻す元素 = お題の「いずれか」が借りる元素 (番号の順)。お題が「いずれか」で無ければ undefined (決まった順で戻す) */
@@ -96,7 +96,6 @@ export function eleSlotPrefer(aims: readonly { modId: string; tier: number }[] |
 }
 export function eleGoals(list: Aim[], data: PatchData | null | undefined = topicData): Aim[] {
   if (!on || !data) return list;
-  const fr = eleAllOn();
-  const conv = list.map((a) => ((fr || !a.fractured) && a.via !== "desecrated" && anyEleMod(data, a.modId) ? { ...a, anyEle: 1 } : a));
+  const conv = list.map((a) => (a.via !== "desecrated" && anyEleMod(data, a.modId) ? { ...a, anyEle: 1 } : a));
   return conv.some((a) => a.anyEle) ? tidyGoals(data, conv) : list;
 }

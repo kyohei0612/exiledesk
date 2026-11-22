@@ -187,7 +187,7 @@ const costLine = computed(() => {
   // フラクチャーの始め方を決めていれば必ず出す (済みから / 前から ×3、10-24 夜オーナー「選んだ方はスタートの箱に見える形で」)
   const f = fractureMarks(sd.doc.value).length ? startOf(sd.doc.value).from : undefined;
   const b = t.baseCost.value?.best, c = t.startChoice.value;
-  const name = f === "four" && multiFracWhite(sd.doc.value) ? tr("白ベースから", "white base") : f === "four" ? tr(`フラクチャー前から ${sureFracText(fractureMarks(sd.doc.value).length).split(" ")[0]}`, `pre-fracture ${sureFracText(fractureMarks(sd.doc.value).length).split(" ")[0]}`) : f === "fractured" ? tr("フラクチャー済みから", "fractured") : b?.short ?? "";
+  const name = f === "four" && multiFracWhite(sd.doc.value) ? tr("白ベースから", "white base") : f === "four" ? tr(`フラクチャー前から ${sureFracText().split(" ")[0]}`, `pre-fracture ${sureFracText().split(" ")[0]}`) : f === "fractured" ? tr("フラクチャー済みから", "fractured") : b?.short ?? "";
   const cost = f ? c?.cost ?? null : b?.cost ?? null;
   if (cost == null) return name;
   const n = cost >= 100 ? cost.toFixed(0) : cost >= 10 ? cost.toFixed(1) : cost.toFixed(2);
