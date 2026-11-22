@@ -106,8 +106,23 @@ function engineGrowth(files, root = REPO) {
 // エンジンの控え (G-42、オーナー 11-03「フックしといてくれ」): エンジンを含む commit の時だけ golden を回し (約 25 秒)、新しく増えた落ちを返す。
 // 控え (tests/golden/currency-golden.json) を取り直す commit は、文に「設計図どおり」(何の決まりどおりに変わったか) が要る
 // dir = commit する作業ツリー (git -C の先か cwd)。台本が無ければ「回らなかった」で止める (黙って通さない)
-function goldenBreaks(cmd, dir, files) {
-  if (!files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden)/.test(f))) return [];
+// エンジンのコード (G-35・G-42・G-51 の範囲、11-22): 持ち物の表 docs/org/owners.txt で「ジン」の src (craft-stage・htc・mods・items・vendor/poe2htc・sim-engine・emu-engine)
+// と src/services/craft-stage/ の全部 (境目の共通の物も前どおり)。表は root の scripts/owner-of.mjs で引き、引けない時は craft-stage だけ
+function engineFiles(files, root = REPO) {
+  const pre = String(root).replace(/\\/g, "/").replace(/[.*+?^${}()|[\]]/g, "\\$&");
+  const rel = [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^src\//.test(f));
+  const stage = rel.filter((f) => /^src\/services\/craft-stage\//.test(f));
+  if (!rel.length) return [];
+  const dir = fs.existsSync(path.join(root, "scripts/owner-of.mjs")) ? root : REPO;
+  try {
+    const out = require("child_process").execFileSync("node", ["scripts/owner-of.mjs", ...rel], { cwd: dir, encoding: "utf8", windowsHide: true, timeout: 8000 });
+    const jin = out.split(/\r?\n/).map((l) => l.split("\t")).filter(([o, f]) => o === "ジン" && f).map(([, f]) => f);
+    return [...new Set([...stage, ...jin])];
+  } catch { return stage; }
+}
+
+function goldenBreaks(cmd, dir, files, engine = []) {
+  if (!engine.length && !files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden)/.test(f))) return [];
   if (files.some((f) => /(^|\/)tests\/golden\/currency-golden\.json$/.test(f)) && !/設計図どおり/.test(cmd))
     return ["控えを取り直す commit は、文に「設計図どおり」と、どの番号 (E-xx) のとおりに結果が変わったかを書く"];
   if (!fs.existsSync(path.join(dir, "scripts/check-golden.mjs"))) return [`golden が回らなかった (${dir} に scripts/check-golden.mjs が無い)`];
@@ -261,16 +276,17 @@ process.stdin.on("end", () => {
       if (foreign) block(foreignWhy(foreign));
       const growth = engineGrowth(list, root);
       if (growth.length) block(`エンジンの見張り (G-40): ${growth.slice(0, 3).join(" / ")}。エミュ⇄シミュは直に繋がず、エンジンの中身は関数を呼ぶ`);
-      const golden = goldenBreaks(msg, root, list);
+      const engine = engineFiles(list, root);
+      const golden = goldenBreaks(msg, root, list, engine);
       if (golden.length) block(`エンジンの控え golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
-      const code = list.filter((f) => /src\/(services\/(simulator|emulator|craft-stage)|views\/(simulator|craft-stage)|components\/for-share|state\/for-share)\//.test(f));
+      const code = [...new Set([...engine, ...list.filter((f) => /src\/(services\/(simulator|emulator|craft-stage)|views\/(simulator|craft-stage)|components\/for-share|state\/for-share)\//.test(f))])];
       const spec = list.some((f) => /docs\/spec\//.test(f));
       const num = /\b[GYEMSURTD]-\d{2,3}[a-z]?\b/.test(msg);
       if (code.length && !spec && !num)
         block(`設計図が先 (G-20): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る。設計図に無い事なら先に設計図に書く`);
       // 枝の突き合わせを回す知らせ (G-51、オーナー 11-12「新しい挙動や追加の際だろうなそれやる時。」「ア」): エンジンの挙動か木の分け方の commit で、
       //    このセッションに scripts/sim-watch/branch を回した跡が無ければ 1 行知らせる (止めない)
-      if (list.some((f) => /src\/services\/craft-stage\//.test(f) || /src\/services\/simulator\/tree\/tree-(outcome|model|shape|hands)\.ts$/.test(f))) {
+      if (engine.length || list.some((f) => /src\/services\/simulator\/tree\/tree-(outcome|model|shape|hands)\.ts$/.test(f))) {
         let ran = false;
         try { ran = fs.readFileSync(String(input.transcript_path || ""), "utf8").includes("sim-watch/branch/vitest.config"); } catch { ran = false; }
         if (!ran) notes.push("エンジンの挙動か木の分け方を変えた: 枝の突き合わせを変えた手で回す (S-210、KEY=<変えた手> … scripts/sim-watch/branch/README.md)。回さないなら訳を報告に 1 行");
