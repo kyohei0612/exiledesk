@@ -99,6 +99,7 @@ StageStep { currency: StageCurrency; omen?: string; seed: number;
 - 1 ファイル 500 行まで (目標 300)。Vue は `views/craft-stage/` にパネルを切り出し、composable は親で 1 回だけ呼ぶ。
 - Pinia 不要、`src/state/` に `reactive` シングルトン。scoped style 禁止、`src/style.css` の `@layer components`。
 - 検算は `scripts/check-craft-stage.mjs` (`bundleEntry` → `loadPatchSync` → seed 固定で 1 手ずつ → 期待の rarity / 枠数 / 段の下限を `NG:` で数える)。
+- (2026-11-24 追記) `scripts/check-craft-stage.mjs` は消した (中心は `tests/craft-stage.test.ts` に移した済み、オーナー「片付けもおすすめで消して」)。
 - 実装後は `pnpm dev` + アプリ本体で一度動かしてからリリース。
 
 ## 影響

@@ -154,7 +154,6 @@ scripts/build-rune-weights*.mjs      解析
 scripts/build-corruption-mods.mjs    解析
 scripts/_corruption-entry.ts         解析
 scripts/craft-stage-run.mjs          解析
-scripts/check-craft-stage*.mjs       解析
 tests/*.test.ts                      エミュ
 tests/golden/**                      解析
 # 10-26 オーナー: テストとデータの台本はジンでなく使って確かめる人へ (データを作る / 照らす台本 = 解析、エミュの画面と同じ答えかのテスト = エミュ)
@@ -259,7 +258,6 @@ scripts/preview-prod.mjs             サーバー
 scripts/compare-prod-local.mjs       サーバー
 public/robots.txt                    サーバー
 public/sw.js                         デザイン
-scripts/_monkey-*.ts                 モンキー
 scripts/check-www-redirect.mjs       サーバー
 src/state/stage-session.ts           デザイン
 
