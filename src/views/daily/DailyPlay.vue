@@ -15,7 +15,6 @@ import { useViewOnlyWidth } from "../../utils/use-phone";
 import SimTreePage from "../simulator/tree/SimTreePage.vue";
 import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
-import { fitDailySide } from "./daily-side-fit";
 import DailyEssNote from "./DailyEssNote.vue";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
@@ -275,9 +274,8 @@ function submitted(): void {
 const sideShut = ref(false);
 const giving = ref(false);
 let sideObs: MutationObserver | null = null;
-let sideFit: (() => void) | null = null;
 watch(treeOn, (on) => {
-  sideObs?.disconnect(); sideObs = null; sideFit?.(); sideFit = null;
+  sideObs?.disconnect(); sideObs = null;
   if (!on) return;
   void nextTick(() => {
     const side = document.querySelector<HTMLElement>("[data-daily-play] [data-tree-side]");
@@ -286,10 +284,9 @@ watch(treeOn, (on) => {
     look();
     sideObs = new MutationObserver(look);
     sideObs.observe(side, { attributes: true, attributeFilter: ["style"] });
-    if (!document.documentElement.hasAttribute("data-flag-dailysimcard")) sideFit = fitDailySide(side); // 欄の高さに収める (カードの倍率・ミニマップ、D-37m)。シミュの札のままの時 (D-37m2、スイッチ dailySimCard の印) は使わない
   });
 }, { immediate: true, flush: "post" });
-onBeforeUnmount(() => { sideObs?.disconnect(); sideFit?.(); });
+onBeforeUnmount(() => { sideObs?.disconnect(); });
 const actsTo = computed(() => (sideShut.value ? "[data-daily-play] [data-tree-frame]" : "[data-daily-play] [data-tree-side]"));
 const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : unmet.value.length ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : !run.value ? tr("100 人回すと提出できる", "Run 100 crafters to submit") : ""));
 /** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
