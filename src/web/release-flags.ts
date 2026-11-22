@@ -226,7 +226,8 @@ const OFF: ReadonlySet<string> = DEV_BUILD && typeof location !== "undefined" ? 
 /** そのスイッチが入っているか */
 export const flag = (f: Flag): boolean => (DEV_BUILD && !OFF.has(f)) || RELEASED.has(f);
 
-/** 入っているスイッチを <html data-flag-名前> に書く (CSS だけの直しはこの印の下に書く。main.ts が最初に 1 回) */
+/** 入っているスイッチを <html data-flag-名前> に書く (CSS だけの直しはこの印の下に書く。main.ts が最初に 1 回)。
+ *  本番に入ったスイッチの印は CSS から外す: :not([印]) の側は消し、[印] は同じ重さの :root に替える (詳細度を変えない。11-22 の中の掃除) */
 export function markFlags(): void {
   for (const f of Object.keys(FLAGS) as Flag[]) if (flag(f)) document.documentElement.setAttribute(`data-flag-${f.toLowerCase()}`, "");
 }

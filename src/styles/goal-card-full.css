@@ -1,67 +1,67 @@
 /*
- * 完成形の札は送り棒を出さず全部見せる (sim-tree.md S-78c、スイッチ goalCardFull = <html data-flag-goalcardfull>、2026-11-17)。
+ * 完成形の札は送り棒を出さず全部見せる (sim-tree.md S-78c、スイッチ goalCardFull は本番入り。:root:root の 2 つ目の :root は前の印 [data-flag-goalcardfull] の重さ (詳細度) を残す物、2026-11-17)。
  * オーナー 11-17「完成形の見本このバーなくて全体写す感じでやってくれ。」
  * 前は札の入れ物 (列の 60% まで) と札の中のカード (画面の高さ − 14rem まで) の 2 重に縦へ送り、縦の送り棒が幅を食って横の送り棒も出た。
  * 札は中身なりの高さにし、入らない時は右の列 (シミュの木・デイリーの挑戦とも [data-tree-side]) ごと縦に送る。
  * MOD の行を縮めず折り返すのは StageItemCard (tightTier の時だけ fit-text を止める)。
  */
-:root[data-flag-goalcardfull] [data-tree-side] {
+:root:root [data-tree-side] {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 /* 札の入れ物 (SimTreePage の max-h-[60%] overflow-y-auto・デイリーの D-37m2 の上書きも) は送らない */
-:root[data-flag-goalcardfull] [data-tree-side] > [data-tree-goal-side] {
+:root:root [data-tree-side] > [data-tree-goal-side] {
   max-height: none !important;
   overflow: visible !important;
 }
 /* 札の中のカードの入れ物 (TreeGoalCard の wrap) も送らない */
-:root[data-flag-goalcardfull] [data-tree-goal] > div.relative {
+:root:root [data-tree-goal] > div.relative {
   max-height: none;
   overflow: visible;
 }
 /* 札は右の列の幅いっぱいで、列を超えない (札の幅は TreeGoalCard が px で決め打ちしていて、列ごと縦に送る時の送り棒の分だけ
    右が切れた = 1280x720 で「Lv」「ティア調整」とカードの右の端が欠けた、11-17 夜)。中のカードも入れ物の幅を超えず、超える分は折り返す */
-:root[data-flag-goalcardfull] [data-tree-side] [data-tree-goal] {
+:root:root [data-tree-side] [data-tree-goal] {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box;
 }
-:root[data-flag-goalcardfull] [data-tree-goal] [data-stage-card] {
+:root:root [data-tree-goal] [data-stage-card] {
   max-width: 100%;
 }
 /* ベース・ティア調整 (MOD) の札はカードの字に重ねず、カードのすぐ下の右寄せの 1 行に並べる (11-17 ブラック 130「札が字に被っている」。
    前は種類の行・区切り線の右に浮かせていて、アイテムレベル・品質・暗黙の行に掛かった)。TreeGoalCard の位置の計算 (top) と区切り線の上下の空きは使わない */
-:root[data-flag-goalcardfull] [data-tree-goal] > div.relative {
+:root:root [data-tree-goal] > div.relative {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 4px;
 }
-:root[data-flag-goalcardfull] [data-tree-goal] > div.relative > :not([data-tree-goal-open]):not(.absolute) {
+:root:root [data-tree-goal] > div.relative > :not([data-tree-goal-open]):not(.absolute) {
   flex: 0 0 100%;
   min-width: 0;
 }
-:root[data-flag-goalcardfull] [data-tree-goal] > div.relative > [data-tree-goal-open],
-:root[data-flag-goalcardfull] [data-tree-goal] > div.relative > div.absolute {
+:root:root [data-tree-goal] > div.relative > [data-tree-goal-open],
+:root:root [data-tree-goal] > div.relative > div.absolute {
   position: static !important;
   transform: none !important;
   translate: none !important; /* Tailwind v4 の -translate-y-1/2 は translate の性質 */
   top: auto !important;
   margin-top: 2px;
 }
-:root[data-flag-goalcardfull] [data-tree-goal] [data-stage-card] .st-sep {
+:root:root [data-tree-goal] [data-stage-card] .st-sep {
   margin-top: 2px !important;
   margin-bottom: 2px !important;
 }
 /* 縮めずに折る行は語の切れ目で (「-1個」の数と単位の間で割らない。fit-text が折る時と同じ) */
-:root[data-flag-goalcardfull] [data-tree-goal] [data-stage-card] [data-fit-off="1"] {
+:root:root [data-tree-goal] [data-stage-card] [data-fit-off="1"] {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 /* 列ごと送る時もミニマップと倍率の道具は潰さない */
-:root[data-flag-goalcardfull] [data-tree-side] > div.flex-1 {
+:root:root [data-tree-side] > div.flex-1 {
   min-height: 200px;
 }

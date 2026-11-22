@@ -68,7 +68,7 @@
 .g-btn:disabled,
 .g-btn-red:disabled { filter: grayscale(0.8) brightness(0.6); cursor: default; }
 /* 字も薄く (絵を暗くするだけだと押せるボタンと同じ字の色に見えた。2026-10-23 モンキー ツリー 10)。本番はスイッチ monkey1023 が入るまで (release-flags.ts が <html> に印) */
-:root[data-flag-monkey1023] :is(.g-btn, .g-btn-red):disabled { opacity: 0.45; }
+:root:root :is(.g-btn, .g-btn-red):disabled { opacity: 0.45; }
 /* 小さいボタン (道具の帯など) */
 .g-btn.sm,
 .g-btn-red.sm { min-height: 28px; border-width: 0 18px; border-image-width: 0 18px; font-size: 12px; }
@@ -92,8 +92,8 @@
 .g-tab.on { background-image: url("/ui-art/tab-on.webp"); color: rgba(28, 20, 8, 1); font-weight: 700; text-shadow: 0 1px 0 rgba(255, 240, 200, 0.4); }
 /* 押せない札は .g-btn と同じく灰色に、ホバーでも光らせない (2026-10-24 オーナー、シミュの「2 完成の MOD」)。本番はスイッチ monkey1023 が入るまで前の形 */
 .g-tab:disabled { background-image: url("/ui-art/tab-off.webp"); opacity: 0.6; }
-:root[data-flag-monkey1023] .g-tab:disabled { background-image: url("/ui-art/tab-off.webp"); color: var(--exile-color-text-secondary); filter: grayscale(0.8) brightness(0.6); opacity: 0.45; cursor: not-allowed; }
-:root[data-flag-monkey1023] .g-tab.on:disabled { background-image: url("/ui-art/tab-on.webp"); color: rgba(28, 20, 8, 1); filter: grayscale(0.6); opacity: 0.7; } /* 選んでいる札は押せなくても何を選んでいるか見える (スパム中の段・決まったアイテムレベル) */
+:root:root .g-tab:disabled { background-image: url("/ui-art/tab-off.webp"); color: var(--exile-color-text-secondary); filter: grayscale(0.8) brightness(0.6); opacity: 0.45; cursor: not-allowed; }
+:root:root .g-tab.on:disabled { background-image: url("/ui-art/tab-on.webp"); color: rgba(28, 20, 8, 1); filter: grayscale(0.6); opacity: 0.7; } /* 選んでいる札は押せなくても何を選んでいるか見える (スパム中の段・決まったアイテムレベル) */
 /*
  * 画面の帯の中のタブは、画面名と同じ筆の字体 (2026-10-09 UI の指摘「同じ帯の中でフォントや大きさが揃っていない」: 画面名は筆、タブは
  * antique が日本語を持たずゴシックに落ちて太く見えた)。選んでいる札も太字にしない (金の札の上の太いゴシックがプラスチックっぽく見えた)
@@ -149,7 +149,7 @@
 .g-sec-title { font-family: var(--exile-font-family-brush); font-weight: 400; font-size: 20px; letter-spacing: 0.12em; line-height: 1.2; color: var(--exile-color-text-title); text-shadow: 0 2px 0 var(--exile-color-black); white-space: nowrap; }
 .g-sec-sub { font-size: 12px; color: var(--exile-color-text-tertiary); }
 @media (max-width: 767px) { .g-sec-title { font-size: 16px; letter-spacing: 0.06em; } }
-@media (min-width: 768px) and (max-width: 1279px) { :root[data-flag-twoshapes] .g-sec-title { font-size: 16px; letter-spacing: 0.06em; } } /* U-53 */
+@media (min-width: 768px) and (max-width: 1279px) { :root:root .g-sec-title { font-size: 16px; letter-spacing: 0.06em; } } /* U-53 */
 
 /* ============================================================
  * 全画面の置き換え (2026-10-09 オーナー「アプリ側も頼むわ他の場所も」)
@@ -330,7 +330,7 @@ button:is([class*="border-white/1"], [class*="border-white/2"], [class*="border-
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 /* スイッチ noCut (U-43・U-42、オーナー 10-28「賛成」): … で切らず、入らなければ折る。幅は親より広げない (max-width・overflow はそのまま) */
-:root[data-flag-nocut] button:is([class*="border-white/1"], [class*="border-white/2"], [class*="border-white/3"], [class*="border-amber-"], [class*="border-sky-"], [class*="border-[var(--exile-color-border-"]):is([class~="border"], [class*=" border "]):not([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-full"], .g-btn, .g-btn-red, .g-tab, .g-plain, [class~="text-left"], [class~="w-4"], [class~="w-5"], [class~="h-4"], [class~="h-5"], [class~="size-4"], [class~="size-5"]) {
+:root:root button:is([class*="border-white/1"], [class*="border-white/2"], [class*="border-white/3"], [class*="border-amber-"], [class*="border-sky-"], [class*="border-[var(--exile-color-border-"]):is([class~="border"], [class*=" border "]):not([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-full"], .g-btn, .g-btn-red, .g-tab, .g-plain, [class~="text-left"], [class~="w-4"], [class~="w-5"], [class~="h-4"], [class~="h-5"], [class~="size-4"], [class~="size-5"]) {
   white-space: normal;
   text-overflow: clip;
   overflow-wrap: anywhere;
@@ -410,7 +410,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--exile-color-ch
 }
 /* 同じ物を、スイッチ twoShapes の時は 1280 未満まで (U-53) */
 @media (min-width: 768px) and (max-width: 1279px) {
-  :root[data-flag-twoshapes] h1.g-tabbar.g-brush { flex: 1 1 100%; width: 100%; }
-  :root[data-flag-twoshapes] :has(> h1.g-tabbar.g-brush), :root[data-flag-twoshapes] :has(> * > h1.g-tabbar.g-brush) { flex-wrap: wrap; }
-  :root[data-flag-twoshapes] :has(> * > h1.g-tabbar.g-brush) > :has(> h1.g-tabbar.g-brush) { flex: 1 1 100%; }
+  :root:root h1.g-tabbar.g-brush { flex: 1 1 100%; width: 100%; }
+  :root:root :has(> h1.g-tabbar.g-brush), :root:root :has(> * > h1.g-tabbar.g-brush) { flex-wrap: wrap; }
+  :root:root :has(> * > h1.g-tabbar.g-brush) > :has(> h1.g-tabbar.g-brush) { flex: 1 1 100%; }
 }
