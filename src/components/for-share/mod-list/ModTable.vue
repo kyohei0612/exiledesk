@@ -15,7 +15,6 @@ import { keepPlace, revealOpened, scrollSectionTop, scrollToTop } from "../../..
 import { useDismiss } from "../../../utils/use-dismiss";
 import Disclosure from "../../ui/Disclosure.vue";
 import DataNote from "../../ui/DataNote.vue";
-import { flag } from "../../../web/release-flags";
 import { essName, sectionNote, tierName, toneOf } from "./stage-mod-list-look";
 import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
@@ -23,9 +22,7 @@ import { isPhoneWidth } from "../../../utils/use-phone";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
 /** 右の 3 列 (出やすさ・ティア・Lv) は見出しと値を真ん中揃えに (オーナー 10-28「真ん中ぞろえにしてくれるかズレてる」、tierWord と同じスイッチ) */
-const COL = flag("tierWord") ? "text-center" : "text-right";
-/** hideDim で全部消えた時の一言 (U-12d、開発版だけ) */
-const MOD_NONE = flag("modNone");
+const COL = "text-center";
 
 export interface ModSection { g: ModGroup; sid: string; label: string; rune: string | null; socketed: boolean; count: number; columns: Array<{ side: "prefix" | "suffix"; title: string; items: ListRow[]; top: number }> }
 /** 何行かを 1 行に畳む (U-12i。シミュの完成形の「いずれかの元素耐性」= 火・冷気・雷)。members = 畳む行の ListRow.id (開いた時はこの順)、share = 0〜1 */
@@ -137,22 +134,18 @@ const listEl = ref<HTMLElement | null>(null);
 // 開いた段の表は行の外を押す・Esc で閉じる (押した物には届ける。2026-10-22 オーナー「キャンセルは枠の外をクリックで」)
 // 棚・帯のカレンシーやお告げの札 (ShelfButton の data-rec="shelf:…") を押して持ち替えても閉じない (U-12g、スイッチ tierKeepHeld、
 // オーナー 11-13「ティア開いた状態でカレンシー持ち直した際閉じちゃうから開けっ放しでおｋ」)。同じ系統が新しい表にもあれば開いたまま
-const KEEP_ON_HOLD = flag("tierKeepHeld");
-useDismiss(() => !!expanded.value, [() => (expanded.value ? listEl.value?.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(expanded.value)}"]`) : null), ...props.keepOpen.map((q) => () => document.querySelector<HTMLElement>(q))], () => { expanded.value = null; }, { swallow: false, keep: KEEP_ON_HOLD ? '[data-rec^="mod:"], [data-rec^="shelf:"]' : '[data-rec^="mod:"]' });
+useDismiss(() => !!expanded.value, [() => (expanded.value ? listEl.value?.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(expanded.value)}"]`) : null), ...props.keepOpen.map((q) => () => document.querySelector<HTMLElement>(q))], () => { expanded.value = null; }, { swallow: false, keep: '[data-rec^="mod:"], [data-rec^="shelf:"]' });
 /** 少しの間光らせる行・枠で囲む段 (カードから飛んで来た時、jumpTo) */
 const flashKey = ref<string | null>(null);
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 const jumped = ref<{ key: string; modId: string; rank: string | null } | null>(null);
 const isJumpTier = (key: string, modId: string, rank: string): boolean => !!jumped.value && jumped.value.key === key && jumped.value.modId === modId && jumped.value.rank === rank;
 
-/** 段の表は MOD ごとに T1〜T3 だけ、T4 以下は「もっと見る」で開く (U-34、オーナー 11-05「T４以下は　長くなって邪魔でしょ」)。選んでいる段・飛んで来た段が T4 以下なら最初から全部 */
-const TIER_MORE = flag("tierMore");
 const SHOWN_TIERS = 3;
 const moreOpen = ref<string | null>(null);
 watch(expanded, () => { moreOpen.value = null; });
 function tierView(key: string, r: ListRow): { shown: ListTier[]; rest: number; forced: boolean } {
   const all = tiersOf(r);
-  if (!TIER_MORE) return { shown: all, rest: 0, forced: false };
   // 付かない段を隠す表 (hideDim) で T1〜T3 が全部隠れた時は、残った段の上から 3 段を出す (U-34、11-16)
   const top = all.some((t) => t.tier <= SHOWN_TIERS) ? all.filter((t) => t.tier <= SHOWN_TIERS) : all.slice(0, SHOWN_TIERS);
   const deep = all.filter((t) => !top.includes(t));
@@ -167,7 +160,7 @@ function toggleMore(key: string, e: Event): void {
 /** 選び終える手 (closeAfter) を押したら、画面の側の処理の後で段の表を閉じる。押した行は画面の同じ所に残す。小窓 (付け方) は body にあるので document で受ける */
 function onPicked(e: MouseEvent): void {
   const key = expanded.value;
-  if (!key || !flag("tierClose") || !(e.target instanceof Element) || !e.target.closest(props.closeAfter)) return;
+  if (!key || !(e.target instanceof Element) || !e.target.closest(props.closeAfter)) return;
   setTimeout(() => {
     if (expanded.value !== key) return;
     keepPlace(listEl.value?.querySelector(`[data-row-key="${CSS.escape(key)}"] [data-rec^="mod:"]`), () => { expanded.value = null; });
@@ -179,8 +172,6 @@ onBeforeUnmount(() => document.removeEventListener("click", onPicked, true));
 function toggleRow(key: string, ev: MouseEvent): void {
   const row = (ev.currentTarget as HTMLElement).closest("[data-row-key]"); keepPlace(ev.currentTarget as HTMLElement, () => { expanded.value = expanded.value === key ? null : key; }); if (expanded.value === key) revealOpened(row);
 }
-/** 検索中の節の数は絞った後の数、0 件の節は出さない (スイッチ aimTable、モンキー 10-31「31 系統のまま」) */
-const SEARCH_FIT = flag("aimTable");
 /** 種類ごとの節 (中身のある物だけ)。ルーンの特殊 MOD はルーンごとに別の節で、見出しはルーンの名前 (2026-10-04 オーナー) */
 const sections = computed((): ModSection[] => {
   const q = query.value.trim();
@@ -197,10 +188,10 @@ const sections = computed((): ModSection[] => {
       return { side, title: side === "prefix" ? tr("プレフィックス", "Prefix") : tr("サフィックス", "Suffix"), items, top: Math.max(0.0001, ...items.map((r) => r.share)) };
     });
     const socketed = rune != null && all.some((r) => r.socketed);
-    return { g, sid, label, rune, socketed, count: foldedLen(SEARCH_FIT || props.hideDim ? list : all), columns };
+    return { g, sid, label, rune, socketed, count: foldedLen(list), columns };
   })
     // 検索で 0 件の節は出さない。hideDim で行が 0 になった節も出さない (U-12d)
-    .filter((sec) => (!SEARCH_FIT || !q || sec.count) && (!props.hideDim || sec.count))
+    .filter((sec) => (!q || sec.count) && (!props.hideDim || sec.count))
     // 既定は GROUPS の並び。下へ回す節 (sectionLate) は一番下へ
     .map((sec, i) => ({ sec, i, off: props.sectionLate ? props.sectionLate(sec) : sec.rune != null && !sec.socketed }))
     .sort((a, b) => Number(a.off) - Number(b.off) || a.i - b.i)
@@ -214,7 +205,6 @@ function jump(g: string): void {
   if (phone && secClosed.value.has(g)) toggleSec(g);
   void nextTick(() => {
     const el = sectionEls.get(g);
-    if (!flag("tocJump")) { scrollToTop(el); return; }
     if (el && listEl.value) scrollSectionTop(el, listEl.value, tocH.value ? tocEl.value : null);
   });
 }
@@ -240,8 +230,6 @@ function observe(): void {
   for (const el of sectionEls.values()) io.observe(el);
 }
 watch(sections, () => void nextTick(observe), { immediate: true });
-/** 列の見出し (出やすさ・段・Lv) は目次の帯のすぐ下に留める (2026-10-23 モンキー 14「% の右の 2 つの数字に説明が無い」= 送ると見出しが消えていた)。スマホは目次が留まらないので 0 */
-const STICKY_HEAD = flag("monkey1023");
 const tocEl = ref<HTMLElement | null>(null);
 const tocH = ref(0);
 const measureToc = (): void => { const el = tocEl.value; tocH.value = el && getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0; };
@@ -253,41 +241,32 @@ function setSection(g: string, el: unknown): void {
   else sectionEls.delete(g);
 }
 /** まとめた行の段は MOD ごとにタグが違うので、段の表の行にその段の MOD のタグを出す (2026-10-18 オーナー) */
-/** 段ごとの付けるエッセンス・合金の名前 (エンジンの ListTier.essence。PC は横の列、スマホは文の下。本番はスイッチ essTier が入るまで前の段の名前) */
-const ESS_TIER = flag("essTier");
 /**
  * 段の表は入れている列の幅で組み方を変える (モンキー 10-27 夕の 10: シミュの完成の MOD で PC の半分の列にエッセンス名・ボタン 2 つが並び、MOD の文が 1 文字幅の縦書きになった)。
  * 列 42rem 未満 = エッセンス名を文の下へ (スマホと同じ)、32rem 未満 = 行を折り返して差し込みのボタンは 2 段目いっぱいに (スマホと同じ)
  */
-const NARROW = flag("tierNarrow");
-/** 段の行のエッセンス名は行の札と同じ枠付きのチップで文の後ろへ続け、入らなければ次の行の頭 (U-12b、スイッチ essChip。オーナー 10-29「枠は必要だねどのみち」) */
-const ESS_CHIP = flag("essChip");
 /**
  * U-12j (スイッチ modOneLine、オーナー 11-15「折り曲げて2行にしたくない」「やすさとティア逆だし右詰め」): PC は系統の行・畳む行の名前を 1 行で後ろを「…」(乗せると全文)。
  * 段の表は数を見出しと同じ並び・位置 (出やすさ・ティア・Lv) の 1 つの td に入れ、差し込みのボタン (tier-actions) は文と数の間。スマホ・狭い列はボタンを 2 段目へ (order-last)
  */
-const ONE = flag("modOneLine");
-const NUM_FIT = flag("tierNumFit");
 /** U-12j3 (スイッチ wordPhrase、オーナー「修正」): 名前と段の文は言葉の切れ目で折る (日本語だけ効く。英語は今までどおり) */
-const PHRASE = flag("wordPhrase") ? "[word-break:auto-phrase]" : "";
-const nameCls = [ONE ? "md:truncate" : "", PHRASE].join(" ");
-const wrapCls = ONE ? "flex-wrap md:flex-nowrap" : "flex-wrap";
+const PHRASE = "[word-break:auto-phrase]";
+const nameCls = ["md:truncate", PHRASE].join(" ");
+const wrapCls = "flex-wrap md:flex-nowrap";
 function tierRowShape(): string[] {
   const one = props.tierOneLine;
-  if (!ONE) return [one ? "max-md:items-center" : "max-md:flex-wrap max-md:[&>[data-tier-end]~td]:basis-full", NARROW && !one ? "@max-lg/tcol:flex @max-lg/tcol:flex-wrap @max-lg/tcol:[&>[data-tier-end]~td]:basis-full" : ""];
   return [one ? "max-md:items-center max-md:[&>[data-tier-text]~td:not([data-tier-end])]:order-last" : "max-md:flex-wrap max-md:[&>[data-tier-text]~td:not([data-tier-end])]:order-last max-md:[&>[data-tier-text]~td:not([data-tier-end])]:basis-full",
-    NARROW && !one ? "@max-lg/tcol:flex @max-lg/tcol:flex-wrap @max-lg/tcol:[&>[data-tier-text]~td:not([data-tier-end])]:order-last @max-lg/tcol:[&>[data-tier-text]~td:not([data-tier-end])]:basis-full" : ""];
+    !one ? "@max-lg/tcol:flex @max-lg/tcol:flex-wrap @max-lg/tcol:[&>[data-tier-text]~td:not([data-tier-end])]:order-last @max-lg/tcol:[&>[data-tier-text]~td:not([data-tier-end])]:basis-full" : ""];
 }
 /**
  * U-12k (スイッチ factionChips、オーナー 11-18「クルガルなのにMOD一覧に勢力が出てないからアマナムつければいいと誤解しちゃう」→ 案 A):
  * 勢力の混ざる冒涜の系統は見出しに混ざる勢力の札を全部 (アマナム → クルガル → ウラマン の順)、段の行にその段の MOD の勢力の札。
  * 札は全部の行で MOD の文の後ろ・タグの先頭 (オーナー 11-19「MODのケツでいいタグの配置　MOD名が見えん」)
  */
-const FACTIONS = flag("factionChips");
 const factionsOf = (tags: readonly string[]): string[] => FACTION_TAGS.filter((f) => tags.includes(f));
-const rowFactions = (r: ListRow): string[] => { if (!FACTIONS) { const f = factionOf(r.tags); return f ? [f] : []; } return factionsOf(r.tags); };
+const rowFactions = (r: ListRow): string[] => {  return factionsOf(r.tags); };
 /** 勢力の混ざる行: 札が 2〜3 つ増えて名前が切れるので、名前に 1 行目を丸ごと渡し、勢力の札とタグは 2 行目 (オーナー 11-19「MOD名が見えん」) */
-const mixedRow = (r: ListRow): boolean => FACTIONS && factionsOf(r.tags).length > 1;
+const mixedRow = (r: ListRow): boolean => factionsOf(r.tags).length > 1;
 const tierFaction = (r: ListRow, t: ListTier): string | null => {
   if (!mixedRow(r) || !t.modId) return null;
   const m = props.data?.mods.get(t.modId);
@@ -346,9 +325,9 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
     </div>
     <slot name="notes" />
 
-    <p v-if="SEARCH_FIT && query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
+    <p v-if="query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
     <!-- hideDim で全部の節が消えた時 (例: MOD が上限まで付いた品で高貴を持つ) は一言 (U-12d、オーナー 11-13「出そうか」) -->
-    <p v-else-if="MOD_NONE && props.hideDim && !query.trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
+    <p v-else-if="props.hideDim && !query.trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
     <section v-for="sec in sections" :key="sec.sid" :ref="(el) => setSection(sec.sid, el)" class="mb-4 scroll-mt-12">
       <h3 class="mb-3 mt-1 flex flex-wrap items-center gap-2 text-[13px] font-bold max-md:min-h-11 max-md:cursor-pointer" @click="phone && toggleSec(sec.sid)">
         <span class="rounded-full px-2.5 py-0.5" :class="toneOf(sec).tab">{{ sec.label }}</span>
@@ -361,8 +340,8 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
       </h3>
       <!-- プレ・サフィの左右は一覧の幅で決める (窓が狭い小さいパソコンは縦に積む。2026-10-11 オーナー) -->
       <div v-if="secShown(sec.sid)" class="grid gap-3 @4xl:grid-cols-2">
-        <div v-for="col in sec.columns" :key="col.side" class="min-w-0" :class="NARROW ? '@container/tcol' : ''">
-          <p data-mod-col-head class="mb-1 flex items-baseline gap-2 border-b border-white/10 pb-1 pr-2" :class="STICKY_HEAD ? 'sticky z-[5] bg-panel-toc/95 pt-0.5' : ''" :style="STICKY_HEAD ? { top: `${tocH + (tocH ? stickTop : 0)}px` } : undefined">
+        <div v-for="col in sec.columns" :key="col.side" class="min-w-0" :class="'@container/tcol'">
+          <p data-mod-col-head class="mb-1 flex items-baseline gap-2 border-b border-white/10 pb-1 pr-2" :class="'sticky z-[5] bg-panel-toc/95 pt-0.5'" :style="{ top: `${tocH + (tocH ? stickTop : 0)}px` }">
             <slot name="col-lead" :col="col" />
             <b class="whitespace-nowrap text-[var(--exile-color-text-primary)]">{{ col.title }}</b>
             <span class="whitespace-nowrap text-[var(--exile-color-text-tertiary)]">{{ foldedLen(col.items) }} {{ tr("系統", "groups") }}</span>
@@ -379,19 +358,18 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
               <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldShut ? undefined : foldOpen.has(f.key)" :disabled="foldShut" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition" :class="foldShut ? 'cursor-default' : 'hover:bg-white/[0.05]'" @click="toggleFold(f.key, $event)">
                 <span class="flex min-w-0 items-center gap-x-1 gap-y-0.5 leading-tight" :class="wrapCls">
                   <span v-if="!foldShut" class="w-3 shrink-0 text-[10px] text-[var(--exile-color-text-tertiary)]" aria-hidden="true">{{ foldOpen.has(f.key) ? "▾" : "▸" }}</span>
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" :title="ONE ? f.text : undefined">{{ f.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" :title="f.text">{{ f.text }}</span>
                   <span v-for="g in f.tags ?? []" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                 </span>
               </button>
               <span class="relative flex shrink-0 items-center gap-1 pr-2 tabular-nums">
                 <span class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']">{{ pct(foldShare(f, col.items)) }}</span>
                 <!-- U-12j: Lv の「‐」は出さず、差し込み (段の選び・付ける) を行の右端へ詰める (オーナー 11-15「いずれかはレベルのとこ無視で右詰め」) -->
-                <span class="flex min-w-6 whitespace-nowrap text-[12px]" :class="ONE ? 'justify-end' : 'justify-center'"><slot name="fold-tier" :fold="f" /></span>
-                <span v-if="!ONE" class="w-7 text-[12px] text-[var(--exile-color-text-tertiary)]" :class="COL">‐</span>
+                <span class="flex min-w-6 whitespace-nowrap text-[12px]" :class="'justify-end'"><slot name="fold-tier" :fold="f" /></span>
               </span>
             </div>
           </div>
-          <div v-else class="mb-1" :data-row-key="`${sec.sid}:${r.id}`" :class="[flashKey === `${sec.sid}:${r.id}` ? 'row-jump' : '', flag('aimTable') ? 'scroll-mt-8' : '', sub ? 'ml-5' : '']">
+          <div v-else class="mb-1" :data-row-key="`${sec.sid}:${r.id}`" :class="[flashKey === `${sec.sid}:${r.id}` ? 'row-jump' : '', 'scroll-mt-8', sub ? 'ml-5' : '']">
             <!-- 1 系統 1 行。後ろの棒が % (列の一番大きい物を 100%) -->
             <div class="flex items-center gap-0" :class="props.rowOn?.(r) ? 'rounded-md bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''">
             <slot name="row-lead" :row="r" />
@@ -409,8 +387,8 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
                 <span class="flex min-w-0 flex-1 items-center gap-x-1 gap-y-0.5 leading-tight" :class="mixedRow(r) ? 'flex-wrap' : wrapCls">
                   <!-- 勢力 (アマナム・クルガル・ウラマン) は文の頭に札で (2026-10-16 オーナー)。factionChips の時は文の後ろ・タグの先頭 (U-12k、オーナー 11-19「MODのケツでいい」) -->
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'md:basis-full' : '']" :title="ONE ? r.text : undefined"><span v-for="f in FACTIONS ? [] : rowFactions(r)" :key="f" data-faction class="mr-1 inline-block rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>{{ r.text }}</span>
-                  <span v-for="f in FACTIONS ? rowFactions(r) : []" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'md:basis-full' : '']" :title="r.text">{{ r.text }}</span>
+                  <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="essName(r, props.item)" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}</span>
                   <span v-if="props.onOf ? props.onOf(r) : r.on" class="shrink-0 whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span>
@@ -431,30 +409,19 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <tbody>
                   <tr v-for="t in tierView(`${sec.sid}:${r.id}`, r).shown" :key="`${t.modId ?? r.id}:${t.rank}`" class="group border-b border-white/5 max-md:flex" :class="[...tierRowShape(), tierDimOf(r, t) ? 'opacity-35' : '', isJumpTier(`${sec.sid}:${r.id}`, t.modId ?? r.id, t.rank) ? 'bg-amber-400/15 outline outline-2 outline-amber-300/80' : '']" :title="props.tierTitle ? props.tierTitle(r, t) : t.blockedBy ? blockedTitle(t) : undefined">
                     <slot name="tier-lead" :row="r" :tier="t" />
-                    <td v-if="!ONE" class="w-8 py-0.5 font-bold text-amber-200 max-md:shrink-0" :class="NARROW ? '@max-lg/tcol:shrink-0' : ''">{{ t.rank }}</td>
-                    <td data-tier-text class="py-0.5 text-stage-mod max-md:min-w-0 max-md:flex-1" :class="[NARROW ? '@max-lg/tcol:min-w-0 @max-lg/tcol:flex-1' : '', ONE ? 'pl-2' : '', PHRASE]">{{ t.text }}<span v-if="tierFaction(r, t)" data-tier-faction class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[tierFaction(r, t)!]?.cls">{{ tagLabel(tierFaction(r, t)!) }}</span><span v-for="g in tierTags(r, t)" :key="g" class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span><span v-if="isJumpTier(`${sec.sid}:${r.id}`, t.modId ?? r.id, t.rank)" data-jump-tier class="ml-1.5 rounded-sm bg-amber-400/25 px-1 py-px text-[10px] leading-none text-amber-100">{{ tr("付いている", "On item") }}</span><span v-if="ESS_CHIP && t.essence" data-ess-chip class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ tr(t.essence.ja, t.essence.en) }}</span><span v-else-if="ESS_TIER && t.essence" class="block text-[10px] leading-tight opacity-60" :class="NARROW ? 'hidden max-md:block @max-2xl/tcol:block' : 'md:hidden'">{{ tr(t.essence.ja, t.essence.en) }}</span></td>
+                    <td data-tier-text class="py-0.5 text-stage-mod max-md:min-w-0 max-md:flex-1" :class="['@max-lg/tcol:min-w-0 @max-lg/tcol:flex-1', 'pl-2', PHRASE]">{{ t.text }}<span v-if="tierFaction(r, t)" data-tier-faction class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[tierFaction(r, t)!]?.cls">{{ tagLabel(tierFaction(r, t)!) }}</span><span v-for="g in tierTags(r, t)" :key="g" class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span><span v-if="isJumpTier(`${sec.sid}:${r.id}`, t.modId ?? r.id, t.rank)" data-jump-tier class="ml-1.5 rounded-sm bg-amber-400/25 px-1 py-px text-[10px] leading-none text-amber-100">{{ tr("付いている", "On item") }}</span><span v-if="t.essence" data-ess-chip class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ tr(t.essence.ja, t.essence.en) }}</span></td>
                     <!-- 段の名前 (Zaffre など) は英語しか無いので出さない。エッセンスの節はエッセンスの名前なので出す (2026-10-18 オーナー) -->
-                    <template v-if="ESS_CHIP && t.essence" />
-                    <td v-else-if="ESS_TIER && t.essence" class="py-0.5 pl-2 whitespace-nowrap opacity-70 max-md:hidden" :class="NARROW ? '@max-2xl/tcol:hidden' : ''" data-ess-tier>{{ tr(t.essence.ja, t.essence.en) }}</td>
+                    <template v-if="t.essence" />
                     <td v-else-if="isEssenceGroup(r.group)" class="py-0.5 pl-2 opacity-60 max-md:hidden">{{ tierName(r, t.name) }}</td>
-                    <template v-if="!ONE">
-                    <td class="w-14 py-0.5 text-right tabular-nums opacity-70 max-md:shrink-0" :class="[NARROW ? '@max-lg/tcol:shrink-0' : '', props.tierOneLine ? 'max-md:w-11' : '']">Lv {{ t.ilvl }}</td>
-                    <td data-tier-end class="w-16 py-0.5 text-right tabular-nums opacity-70 max-md:shrink-0" :class="[props.tone === 'sky' ? 'text-sky-200' : '', NARROW ? '@max-lg/tcol:shrink-0' : '', props.tierOneLine ? 'max-md:w-10' : '']" :title="t.weight ? tr(`重み ${t.weight}`, `Weight ${t.weight}`) : undefined">{{ tierShareText(r, t) }}</td>
-                    <!-- スマホは行を折り返し、tier-actions の td (data-tier-end より後ろ) は 2 段目いっぱいに (MOD の文が 1〜3 文字ずつ縦に折れた、シミュ部長 29 10-25) -->
-                    <slot name="tier-actions" :row="r" :tier="t" />
-                    </template>
-                    <!-- U-12j: ボタンは文と数の間、数は見出し (出やすさ・ティア・Lv) と同じ幅・並び・右の空き (pr-2) -->
-                    <template v-else>
                     <slot name="tier-actions" :row="r" :tier="t" />
                     <!-- U-12j2 (tierNumFit): 横並び (スマホ・狭い列) の時は w-px を外して中身の幅に (前は 1px の欄から数が左の文へはみ出して重なった) -->
-                    <td data-tier-end class="w-px whitespace-nowrap py-0.5 pr-2 max-md:ml-auto max-md:shrink-0" :class="[NARROW ? '@max-lg/tcol:ml-auto @max-lg/tcol:shrink-0' : '', NUM_FIT ? (NARROW ? 'max-md:w-auto @max-lg/tcol:w-auto' : 'max-md:w-auto') : '']">
+                    <td data-tier-end class="w-px whitespace-nowrap py-0.5 pr-2 max-md:ml-auto max-md:shrink-0" :class="['@max-lg/tcol:ml-auto @max-lg/tcol:shrink-0', 'max-md:w-auto @max-lg/tcol:w-auto']">
                       <span class="flex items-center justify-end gap-1 tabular-nums">
                         <span class="w-14 opacity-80" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']" :title="t.weight ? tr(`重み ${t.weight}`, `Weight ${t.weight}`) : undefined">{{ tierShareText(r, t) }}</span>
                         <span class="font-bold text-amber-200" :class="[COL, tierW]">{{ t.rank }}</span>
                         <span class="w-7 opacity-70" :class="COL">{{ t.ilvl }}</span>
                       </span>
                     </td>
-                    </template>
                   </tr>
                 </tbody>
               </table>

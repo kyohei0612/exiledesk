@@ -3,7 +3,6 @@
 // 文字を打つ欄・写すための欄 (検索・URL の貼り付け・読むだけの input / textarea) と、選んだ文字の上は残す (オーナー 11-15「文字入力やコピペのとこ以外で禁止にしたらおｋ」)。
 // 右クリックで何かをする所 (持った物を離す・フラクチャーの印など) は自分の処理で preventDefault するので、
 // ここは document の泡の段で既定の動きを止めるだけ (伝わりは止めない = 今の処理はそのまま動く)。
-import { flag } from "../web/release-flags";
 
 const TYPING = 'input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]), textarea, [contenteditable]:not([contenteditable="false"])';
 
@@ -25,7 +24,7 @@ const keepHere = (e: MouseEvent): boolean => (e.target instanceof Element && !!e
  * 文字の欄・写す欄・選んだ文字の上ならメニューを残す (止めない)。閉じている間は今までどおりいつも止める
  */
 export function preventMenu(e: MouseEvent): void {
-  if (flag("noCtxMenu") && keepHere(e)) return;
+  if (keepHere(e)) return;
   e.preventDefault();
 }
 

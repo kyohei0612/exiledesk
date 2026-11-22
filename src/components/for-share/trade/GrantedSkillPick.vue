@@ -7,7 +7,6 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { grantedSkillsOf } from "./granted-skills";
 
 const props = defineProps<{ base: string | null | undefined }>();
@@ -17,12 +16,11 @@ const list = computed(() => grantedSkillsOf(props.base));
  * 品の上の帯の 1 行目 (StageQualityBar の上限・種類を選ぶ) と同じ高さ・字・枠に (U-12h、スイッチ qbarOneLine、オーナー 11-13「付与スキル太いな1行目と同じ太さでおｋ」)。
  * 閉じている間は前の形 (高さ 30・スマホ 40)
  */
-const SLIM = flag("qbarOneLine");
-const labelCls = SLIM ? "text-[11px] leading-none text-white/60" : "text-[12px] text-[var(--exile-color-text-secondary)]";
+const labelCls = "text-[11px] leading-none text-white/60";
 // 聖別の帯と 1 列に並べる時 (U-12h2、スイッチ barOneRow) は 1 行目の上限の欄と同じくらいの幅に
-const selCls = SLIM ? `h-6 ${flag("barOneRow") ? "max-w-[8rem]" : "max-w-[11rem]"} cursor-pointer rounded border bg-black/60 px-1` : "h-[30px] max-w-[11rem] cursor-pointer rounded border bg-black/60 px-1.5 max-md:h-10";
+const selCls = `h-6 ${"max-w-[8rem]"} cursor-pointer rounded border bg-black/60 px-1`;
 const onCls = "border-amber-300/70 text-amber-100";
-const offCls = SLIM ? "border-white/15 text-white/80" : "border-white/15 text-white/70";
+const offCls = "border-white/15 text-white/80";
 watch(list, (l) => { if (skill.value && !l.some((k) => k.en === skill.value)) skill.value = null; }, { immediate: true });
 </script>
 

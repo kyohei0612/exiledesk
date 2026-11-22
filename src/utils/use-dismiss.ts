@@ -10,7 +10,6 @@
  */
 import { onBeforeUnmount, watch, type Ref } from "vue";
 import { swallowNextClick } from "./swallow-click";
-import { flag } from "../web/release-flags";
 
 type El = Ref<HTMLElement | null | undefined> | (() => HTMLElement | null | undefined);
 
@@ -36,7 +35,6 @@ export function cancelTopIn(el: HTMLElement | null | undefined): boolean {
  * 本番ではスイッチ dismiss (release-flags.ts) が入るまで何もしない。opts.always: 本番でも前から外で閉じていた物 (説明の ? など) はいつも動く
  */
 export function useDismiss(active: () => boolean, inside: El[], cancel: () => void, opts: { swallow?: boolean; keep?: string; always?: boolean; escOnly?: boolean } = {}): void {
-  if (!opts.always && !flag("dismiss")) return;
   const keep = opts.keep ? `[data-dismiss-keep], ${opts.keep}` : "[data-dismiss-keep]";
   const els = (): HTMLElement[] => inside.map((e) => (typeof e === "function" ? e() : e.value)).filter((e): e is HTMLElement => !!e);
   const onDown = (e: PointerEvent): void => {

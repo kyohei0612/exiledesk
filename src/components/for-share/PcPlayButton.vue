@@ -4,13 +4,12 @@
  * スマホの端末 (phoneDevice) の時だけ出す。押すと呼ぶ側の go (PC の挑戦ボタンと同じ働き) を呼ぶ。
  * 挑戦のページは木を組む画面なので、スマホの端末では PC の画面になる (WebApp・utils/phone-pc-view.ts)。出せない時 (スイッチが切れている・PC のブラウザ) は slot の字をそのまま出す。
  */
-import { flag } from "../../web/release-flags";
 import { tr } from "../../i18n/lang";
 import { phoneDevice } from "../../utils/phone-pc-view";
 
 defineProps<{ resume?: boolean }>();
 const emit = defineEmits<{ go: [] }>();
-const on = flag("phonePcView") && phoneDevice();
+const on = phoneDevice();
 </script>
 
 <template>

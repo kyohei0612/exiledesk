@@ -7,16 +7,14 @@
  *   const reset = useArmed();  @click="reset.arm() && doReset()"  :class="reset.is() ? ARMED_CLASS : 'g-btn sm'"
  */
 import { getCurrentInstance, getCurrentScope, onScopeDispose, ref } from "vue";
-import { flag } from "../web/release-flags";
 import { useDismiss } from "./use-dismiss";
 
 export const ARMED_CLASS = "g-btn-red sm";
 const ARMED_MS = 3000;
-const ALL = flag("armAll");
 
 /** 直前の押下の先 (1 回目のボタンを知るため) */
 let lastDown: { el: Element; at: number } | null = null;
-if (ALL && typeof document !== "undefined") {
+if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", (e) => { if (e.target instanceof Element) lastDown = { el: e.target, at: e.timeStamp }; }, true);
 }
 function pressedButton(): HTMLElement | null {
@@ -40,13 +38,13 @@ export function useArmed(ms = ARMED_MS) {
     if (armed.value === key) { clear(); return true; }
     clearTimeout(timer);
     armed.value = key;
-    btn = ALL ? pressedButton() : null;
+    btn = pressedButton();
     if (!btn) timer = setTimeout(() => { armed.value = null; }, ms);
     return false;
   }
   const is = (key = "1"): boolean => armed.value === key;
   // 外の押下・Esc で戻す。ボタンが分からない時 (押下の先が取れない) は前と同じく時間で戻す (2 回目の押下まで外に数えないため)
-  if (ALL && getCurrentInstance()) useDismiss(() => armed.value !== null && !!btn, [() => btn], clear, { swallow: false });
+  if (getCurrentInstance()) useDismiss(() => armed.value !== null && !!btn, [() => btn], clear, { swallow: false });
   if (getCurrentScope()) onScopeDispose(() => clearTimeout(timer));
   return { armed, arm, is, clear };
 }

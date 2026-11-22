@@ -20,7 +20,7 @@ import { craftStage as s } from "../state/craft-stage";
 import { topic, topicAt } from "../state/tutorial/craft-topic";
 import { course } from "../state/tutorial/craft-course";
 import { endLesson, inLesson, startTopicAt } from "../state/tutorial/craft-lesson";
-import { basePage, baseUnpicked, dailyPage, DAILY_ON, type DailyView, feedbackPage, openRoutes, recipesPage, routesOpen, routesRunes, TREE_ON, treePage, routesTarget } from "../state/web-page";
+import { basePage, baseUnpicked, dailyPage, feedbackPage, openRoutes, recipesPage, routesOpen, routesRunes, routesTarget, treePage, type DailyView } from "../state/web-page";
 import { SIM_LOCKED } from "../state/craft-stage";
 import { TOPIC_COURSES } from "../services/tutorial/topic-courses";
 import { courseShown } from "../services/tutorial/course-release";
@@ -28,13 +28,11 @@ import { pageTick } from "../utils/ads";
 import { markTabArrive } from "../utils/tab-arrive";
 import { tr } from "../i18n/lang";
 import { track } from "./track";
-import { flag } from "./release-flags";
 import { backNav, remember } from "./page-memo";
 import { holdLeave } from "../state/simulator/tree-room";
 
 /** コスメティック = PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins、views/skins/SkinsPage.vue はスキン部長。2026-10-25 オーナー)。開発版だけ (スイッチ skins) */
 export const skinsPage = ref(false);
-export const SKINS_ON = flag("skins");
 
 /**
  * 戻って来た時 (戻る・記事から) に前の画面へ戻す写し (page-memo.ts、スイッチ emuFresh の下。10-25 オーナー「戻るは前の画面」)。
@@ -47,7 +45,7 @@ let courseBack = remember("course", () => (topic.value ? { id: topic.value.id, a
  * 送りの位置 (スイッチ backPlace、U-27、オーナー 10-28「戻るボタンだからね上のエミュとかのタブ押したらリセットだけど初めて訪問しましたみたいなくくりにしたい」)。
  * 履歴の番号 (edIdx) ごとに離れた時の位置を覚え、戻る / 進むで来た時はその位置へ。記事から戻った読み込みは page-memo の写し。上の切り替えタブは一番上から (topOfPage)
  */
-const BACK_PLACE = typeof window !== "undefined" && flag("backPlace");
+const BACK_PLACE = typeof window !== "undefined";
 const placeOf = new Map<number, number>();
 let lastY = 0;
 let yBack = BACK_PLACE ? remember("scrollY", () => (lastY > 0 ? lastY : null)) : undefined;
@@ -206,7 +204,6 @@ export function openRecipesPage(): void {
 
 /** クラフトの道 (ツリー) のページを開く (開発版だけ)。step = ツリーの中のどの段か (段だけ替えるのも、これ。履歴に積む) */
 export function openTreePage(step: TreeStep = "tree"): void {
-  if (!TREE_ON) return;
   const go = (): void => {
     s.hold(null);
     feedbackPage.value = false;
@@ -230,7 +227,6 @@ export function closeTreePage(then?: () => void): void {
 
 /** デイリークラフトチャレンジのページを開く (ヘッダーの「デイリー」・ページの中の移動。開発版だけ)。既定は一覧 */
 export function openDailyPage(to: DailyView = { view: "list" }): void {
-  if (!DAILY_ON) return;
   leaveThen(dailyQuery(to), () => {
     s.hold(null);
     feedbackPage.value = false;
@@ -242,7 +238,6 @@ export function openDailyPage(to: DailyView = { view: "list" }): void {
 }
 /** スキンの一覧のページを開く (ヘッダーの「コスメティック」。開発版だけ) */
 export function openSkinsPage(): void {
-  if (!SKINS_ON) return;
   leaveThen("page=skins", () => {
     s.hold(null);
     feedbackPage.value = false;
@@ -361,12 +356,12 @@ function apply(p: string): void {
     feedbackPage.value = false;
     if (p === "page=recipes" && !SIM_LOCKED) { recipesPage.value = true; return; }
     recipesPage.value = false;
-    if (p in TREE_PAGES && TREE_ON) { treeStep.value = TREE_PAGES[p]; treePage.value = true; return; }
+    if (p in TREE_PAGES) { treeStep.value = TREE_PAGES[p]; treePage.value = true; return; }
     treePage.value = false;
     const d = dailyOf(p);
-    if (d && DAILY_ON) { dailyPage.value = d; return; }
+    if (d) { dailyPage.value = d; return; }
     dailyPage.value = null;
-    if (p === "page=skins" && SKINS_ON) { skinsPage.value = true; return; }
+    if (p === "page=skins") { skinsPage.value = true; return; }
     skinsPage.value = false;
     if (p.startsWith("course=")) {
       const c = TOPIC_COURSES.find((x) => x.id === p.slice(7) && courseShown(x));
@@ -377,7 +372,7 @@ function apply(p: string): void {
     // スパムシミュレーターは URL からも開く (s.ready の後なので今のアイテムで「狙う MOD を選ぶ」から。途中の結果は再読み込みで消える。モンキー 10-23 の 2)
     if (p === "page=routes" && routesOpen.value) return;
     if (s.mode.value === "tutorial" || inLesson.value) { s.hold(null); endLesson(); s.mode.value = "hand"; }
-    if (p === "page=routes" && flag("monkey1023")) {
+    if (p === "page=routes") {
       leaveSubPages(); openRoutes();
       if (routesBack) { routesRunes.value = routesBack.runes; routesTarget.value = routesBack.target; routesBack = undefined; }
       return;
@@ -448,7 +443,7 @@ export function startPages(): void {
   // 比べるのは押された時刻 (e.timeStamp)。移った先の描画が重いと 2 回目のクリックが待たされ、配られる時には 300ms を過ぎていた (10-23 シミュ部長の確かめ)
   // 守っている間のクリックは守りを延ばす (8 連打だと 0.5 秒を過ぎた後ろのクリックがブログに当たった。10-23 ジン部長の確かめ)
   // 上の切り替えタブ (ModeTabs) は守らない。どのページでも同じ位置で、続けて押すとずっと捨てられて替わらなかった (10-23 オーナー「エミュとシミュを高速でタブ替えすると死ぬほど重い」)
-  if (flag("monkey1023")) for (const ev of ["click", "pointerdown"]) window.addEventListener(ev, (e) => { if (e.timeStamp - movedAt < MOVE_GUARD_MS && !(e.target as Element | null)?.closest?.("[data-mode-tab]")) { movedAt = e.timeStamp; e.preventDefault(); e.stopPropagation(); } }, { capture: true });
+  for (const ev of ["click", "pointerdown"]) window.addEventListener(ev, (e) => { if (e.timeStamp - movedAt < MOVE_GUARD_MS && !(e.target as Element | null)?.closest?.("[data-mode-tab]")) { movedAt = e.timeStamp; e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 }
 /** ページが替わった時刻と、その後クリックを受けない長さ */
 let movedAt = -Infinity;

@@ -21,7 +21,6 @@ import { shelfTag } from "../../../state/for-share/craft-stage-help";
 import { useShelf } from "../../../state/for-share/shelf-context";
 import { omenNote } from "../../../services/craft-stage/omens";
 import { omenBlock, omenTag as omenTagOf, parseKey } from "../../../services/craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import ModalShell from "../../ui/ModalShell.vue";
 import StageCurrencyCard from "../../../views/craft-stage/StageCurrencyCard.vue";
@@ -58,8 +57,7 @@ const badge = computed(() => {
  * 11-12 オーナー「上級は2縦完全は3縦」)。骨・エッセンスの格には棒の形が無いので字の札のまま。
  * 小さい形 (bare = MOD 一覧の窓の帯) はいつも棒、いつもの棚 (エミュ・木の手の棚) はスイッチ tierBars の下 (U-13d)
  */
-const TIER_BARS = flag("tierBars");
-const bars = computed((): number => { if ((!props.bare && !TIER_BARS) || props.nobadge || props.corner) return 0; const p = parseKey(props.k); return p.type !== "currency" ? 0 : p.strength === "greater" ? 2 : p.strength === "perfect" ? 3 : 0; });
+const bars = computed((): number => { if (props.nobadge || props.corner) return 0; const p = parseKey(props.k); return p.type !== "currency" ? 0 : p.strength === "greater" ? 2 : p.strength === "perfect" ? 3 : 0; });
 /** 札の印 (上級・完全など) を出しているか */
 const badgeShown = computed(() => !!badge.value && !props.nobadge && !props.corner && !bars.value);
 /** 札に出す名前。印があっても「(上級)」「(完全)」は外さない (U-13b の撤回、2026-11-08 オーナー「アイコンに完全上級ついててもやっぱりカレンシー名に上級完全ほしいみたい」) */
@@ -85,7 +83,7 @@ const omenTag = computed(() => {
 /** 今のアイテムでは意味が無い / 掛けると打てない (2026-10-10 オーナー「空きに勝手に入るから意味ないこと教えてあげた方がいい」) */
 /** 掛けると持った物が打てなくなる・掛けても意味が無い (エンジンの omenBlock)。灰色で押せない、理由は omenWarn の所に (2026-10-22 オーナー「進行不能」) */
 const omenNo = computed(() => {
-  if (!props.omen || !flag("omenRow")) return null;
+  if (!props.omen) return null;
   return shelf.omenBlock ? shelf.omenBlock(shelf.held.value, shelf.omens.value, props.k) : omenBlock(shelf.data.value, shelf.item.value, shelf.held.value, shelf.omens.value, props.k);
 });
 const omenWarn = computed(() => (props.omen ? omenNo.value ?? (shelf.omenBlock ? null : omenNote(props.k, shelf.item.value, shelf.data.value)) : null));
@@ -127,7 +125,7 @@ function openCard(el: HTMLElement): void {
 function leave(): void { stopWait(); hoverStack.leave(); }
 onBeforeUnmount(leave);
 /** 指の端末の説明 (U-13a)。まとめたアイコン (corner) は押すと段の欄が開くので、欄の中の 1 つずつで出す */
-const infoOn = computed(() => touchOnly && flag("shelfInfo") && !props.corner);
+const infoOn = computed(() => touchOnly && !props.corner);
 const infoOpen = ref(false);
 /**
  * 札の長押しで説明の窓 (2026-11-07 オーナー「長押しでも説明いいね」、後で「やっぱ長押しがイイかもね！はいらんな」で長押しだけに)。

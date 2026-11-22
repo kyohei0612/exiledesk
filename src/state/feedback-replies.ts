@@ -8,10 +8,9 @@
  */
 import { ref } from "vue";
 import { WEB_API_BASE } from "../web/config";
-import { flag } from "../web/release-flags";
 
 /** 返事のポップアップ (U-36、スイッチ replyPopup)。入っている時は更新の窓へ出さず popupReplies に入れ、次に押した時にポップアップ (web/ReplyAsk.vue) */
-export const REPLY_POPUP = typeof window !== "undefined" && flag("replyPopup");
+export const REPLY_POPUP = typeof window !== "undefined";
 
 const SENT_KEY = "exiledesk.feedback.sent";
 const SEEN_KEY = "exiledesk.feedback.replySeen";

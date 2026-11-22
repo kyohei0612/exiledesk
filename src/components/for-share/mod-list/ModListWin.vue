@@ -19,7 +19,6 @@ import { provideShelf } from "../../../state/for-share/shelf-context";
 import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
 import { baseNameOf, tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 /**
  * blank = 何も付いていない素の品 (開いた時はいつもこれ。オーナー 11-12「アイテムカードに何もついてない状態で見たいな話し」)。
@@ -71,8 +70,6 @@ const sh = useHeldShares(() => {
   const d = s.data.value, it = item.value, k = on.value;
   return props.open && d && it && k ? { data: d, item: it, key: k, omens: omens.value, name: nameOfKey(k, it) } : null;
 }, () => s.data.value);
-/** オンの間、その手で付かない MOD・ティアを出さない (U-12d) */
-const MOD_HIDE = flag("modHide");
 </script>
 
 <template>
@@ -106,7 +103,7 @@ const MOD_HIDE = flag("modHide");
       <div data-mod-win-table class="min-h-0 flex-1 px-3 pb-3 xl:overflow-y-auto">
         <ModTable
           overlay :data="s.data.value" :item="item"
-          :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="MOD_HIDE && !!sh.heldCands.value"
+          :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="!!sh.heldCands.value"
           :row-title="sh.rowTitle" :tier-title="sh.tierTitle" :share-title="sh.shareTitle"
           :share-head="sh.shareHead.value" :tone="sh.heldCands.value ? 'sky' : 'amber'" :section-late="sh.sectionLate"
           :on-of="onBox && boxItem ? boxOnOf : undefined" :folds="folds" :fold-shut="foldShut"

@@ -10,7 +10,6 @@
 -->
 <script setup lang="ts">
 import { type StageItem, type StageMod, bondedFor, isGem, allMods, unfracturable, classLabel, tagLabel, cardTierName, craftedKindOf, isEmotionMod } from "../../../services/craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 import STAT_ORDER from "../../../data/stat-order.json";
 import { fmtChance, isRareChance } from "../../../utils/format-pct";
 import { modText, nameOf, baseNameOf, tr } from "../../../i18n/lang";
@@ -21,7 +20,6 @@ import { implicitRows, propRows } from "../../../services/craft-stage/stage-prop
 import { runeArt } from "../../../components/art/rune-art";
 import { uniqueLines } from "../../../services/craft-stage/stage-uniques";
 import { rollLines } from "../../../services/craft-stage/roll-text";
-import { BASE_VALUES_ON, ONE_VALUE, augmentLineOf, modLineOf, shownModText } from "./base-values";
 import { fracNames } from "./frac-split";
 import { boostedMod, hasExtraCatalyst, scaledAugment } from "../../../services/craft-stage/stage-core";
 import { shownTags, TAG_STYLE } from "../../../services/craft-stage/mod-list";
@@ -34,6 +32,7 @@ import { vFitText } from "../../../utils/fit-text";
 import type { RowTag, RowToggle } from "./stage-item-row-tag";
 import { TIER } from "../../../state/for-share/tier-word";
 import { isPhoneWidth } from "../../../utils/use-phone";
+import { shownModText } from "./base-values";
 
 /**
  * minH: 枠の最低の高さ (px)。動画モードの撮影用で、一番長い時の高さを確保して中身は上詰めにする (手ごとに枠が伸び縮みしない)。
@@ -42,11 +41,9 @@ import { isPhoneWidth } from "../../../utils/use-phone";
 /** doomed: 今持っている物を打つと消える・入れ替わる・数値が変わる・固定される候補 (ゲームと同じく打つ前に色を付ける。2026-10-04 削減、2026-10-17 全部の手に) */
 /** qualityRow = modsOnly でも品質の行を出す (スマホのシミュの箱、S-94h。オーナー 11-01「カード内にゲーム仕様で品質かいてくれ」) */
 const props = defineProps<{ qualityRow?: boolean; /** modsOnly でもソケットの丸 (刺さったルーンの絵) の行を出す (シミュの結果の箱、S-81b) */ socketRow?: boolean; item: StageItem; /** カードの下の案内の代わりに出す 1 行 (聖別の見本、M-55) */ note?: string; /** 品質の行と暗黙の間の小さな見出し (シミュの完成形のカードの「完成形の MOD」、S-31d) */ modsHead?: string; added: readonly StageMod[]; removed: readonly StageMod[]; holding: boolean; flashKey: number; minH?: number; compact?: boolean; focus?: string | null; width?: number; showTags?: boolean; doomed?: readonly string[]; /** 付く空き (側ごとに光らせる枠の数。spec/preview.ts) */ open?: Record<"prefix" | "suffix", number> | null; /** MOD の行に × を出して外せる (手で打つ画面) */ removable?: boolean; /** 付いた瞬間の確率 (無ければステージの工程から。スパムシミュレーターの運試しは自分の物を渡す) */ chances?: ReadonlyMap<string, number> | null; /** MOD の行ごとの札 (modId → 文と色。シミュの「外れ MOD」など。渡さなければ出ない) */ rowTags?: ReadonlyMap<string, RowTag> | null; /** フラクチャーの印の MOD (modId)。2 つ以上付いていれば 1 行「フラクチャー MOD ×n」にまとめ、ホバーで中身 (シミュの完成形、2026-10-23 オーナー) */ fractureGroup?: readonly string[] | null; /** × を出さずに、MOD の行の右クリックで fracture を出す (シミュの完成形。removable なら言わなくても出る) */ fracturable?: boolean; clickFracture?: boolean; /** 明示の MOD の行にホバーした時だけ小さな × (remove を出す)。ルーン・暗黙・列の幅は変えない (シミュの完成形、2026-10-24 オーナー「アイテムにつく UI から × で消したい」) */ rowRemove?: boolean; /** 段を「S2 以上」(英語 S2+) と出す。狙いの段 (シミュの完成形、2026-10-24 オーナー「S2 なら S2 以上って書かんと」)。一番上の段 (1) には付けない */ tierAtLeast?: boolean; /** MOD の行だけ (題の帯・種類・アイテムレベル・品質・ベースの値・ソケット・ルーン・エンチャント・暗黙を出さない。シミュのツリーの箱の中の小さなカード、2026-10-26 オーナー「枠は現状のアイテムの枠」) */ modsOnly?: boolean; /** 左の段の札 (P1・S2 以上・暗黙) の列と右の空きを半分ほどに・字を 10px に、空いた分 MOD の文を 16px に (シミュの細い右の列の完成形、10-26 夜オーナー「ティアの表示は小さくていいから、その分文字大きく」) */ tightTier?: boolean; /** modsOnly でも題の帯 (ベース名) だけは出す (シミュのツリーの箱、10-26 夜オーナー「『不在のアミュレット』っていう感じで枠作ってほしい」) */ withTitle?: boolean; /** MOD の行の札の後ろに押せる札 (modId → 文字・押された状態。押すと toggle)。渡さなければ出ない (シミュの完成形の「途中で消える」、オーナー 10-27 夜) */ rowToggles?: ReadonlyMap<string, RowToggle> | null; /** MOD の行の束 (modId → 束の番号)。渡すと (束が無くて null でも) 並びは全部プレ → 全部サフィ、各側の中は ふつう → エッセンス・合金 (束の番号の順)、冒涜だけ一番下。渡さなければ並びは今のまま (シミュの完成形、S-30b・U-10) */ rowGroup?: ReadonlyMap<string, number> | null}>();
-/** 行の押せる札 (rowToggles)。スイッチ rowToggle が切れている間は渡されても出さない */
-const ROW_TOGGLE = flag("rowToggle");
 /** 完成形の札 (tightTier = シミュの右の列だけ) は MOD の行を縮めず折り返す (S-78c、スイッチ goalCardFull) */
-const fitOn = computed(() => !(flag("goalCardFull") && props.tightTier));
-const toggleOf = (m: StageMod): RowToggle | null => (ROW_TOGGLE && !m.unrevealed ? props.rowToggles?.get(m.modId) ?? null : null);
+const fitOn = computed(() => !props.tightTier);
+const toggleOf = (m: StageMod): RowToggle | null => (!m.unrevealed ? props.rowToggles?.get(m.modId) ?? null : null);
 /** 行の札の色 */
 const ROW_TAG_TONE: Record<RowTag["tone"], string> = { bad: "bg-rose-500/25 text-rose-200", warn: "bg-amber-500/25 text-amber-100", good: "bg-emerald-500/25 text-emerald-200", info: "bg-sky-500/20 text-sky-100" };
 /** replace の札を行の名前にする時の文字の色 */
@@ -146,9 +143,7 @@ const chanceOf = (m: { modId: string }): number | null => (props.chances ?? chan
 const implicits = computed(() => implicitRows(props.item).map((r) => ({ ...r, tags: props.showTags ? shownTags(r.tags) : [] })));
 const isNew = (m: StageMod): boolean => props.added.some((a) => a.modId === m.modId && !!a.fractured === !!m.fractured);
 /** 今付いた珍しい段 (付いた瞬間の確率 ≤ 0.2%)。神のオーブのフィルターのような枠・光の柱・文字の光を一瞬 (2026-10-16 オーナー「神のフィルターでエフェクト付きで」「一瞬文字光的なやつ」) */
-/** 左端の段の数字 (P3 の 3)。エッセンス・合金で付いた MOD はトレードと同じ 0 (エンジンの cardTierName、2026-10-24 オーナー。本番はスイッチ essCard が入るまで普通の段) */
-const ESS_CARD = flag("essCard");
-const tierLabel = (m: StageMod): string => (ESS_CARD && craftStage.data.value ? cardTierName(craftStage.data.value, m) : m.tierName ?? "");
+const tierLabel = (m: StageMod): string => (craftStage.data.value ? cardTierName(craftStage.data.value, m) : m.tierName ?? "");
 const tierNo = (m: StageMod): string => tierLabel(m).replace(/^T/, "");
 /** 行の左の札 (P3・S2)。tierAtLeast なら「S2 以上」/「S2+」(1 と、エッセンス・合金の 0 はそのまま。10-25 オーナー「P0 以上」が変) */
 const sideTier = (r: { side: string; m: StageMod }): string => {
@@ -172,7 +167,7 @@ function look(m: StageMod): { cls: string; tag: string } {
   // 液化した感情 (ジュエル) で付いた物はデリリウム (2026-10-11 オーナー「デリリウムに変えて」)
   if (isEmotionMod(m)) return { cls: "text-mod-crafted", tag: tr("デリリウム", "Delirium") };
   // エッセンスか合金かはエンジンの craftedKindOf (付け方の印ではなく MOD の出どころ。貼り付けた物も、2026-10-24 オーナー「冒涜よろしく MOD の横にエッセンス」。スイッチ essCard)
-  const kind = ESS_CARD && craftStage.data.value ? craftedKindOf(craftStage.data.value, m) : null;
+  const kind = craftStage.data.value ? craftedKindOf(craftStage.data.value, m) : null;
   if (kind) return { cls: "text-mod-crafted", tag: kind === "alloy" ? tr("合金", "Alloy") : tr("エッセンス", "Essence") };
   if (m.crafted) return { cls: "text-mod-crafted", tag: tr("エッセンス", "Essence") };
   // 要望 ㉙: 特殊 MOD のルーンの MOD (重みは仮定) / アルダーのルーンで属性を変えた MOD
@@ -198,9 +193,7 @@ const rows = computed(() => {
     // ゲームと同じ並び: プレ / サフィで分けず、説明文の表の順 (stat-order.json)。分からない物は後ろ (プレ → サフィのまま)
     const st = (r.m as { stats?: string[] }).stats?.[0] ?? (em?.tiers?.[0] as { stats?: string[] } | undefined)?.stats?.[0];
     const ord = st != null ? (STAT_ORDER as Record<string, number>)[st] ?? 1e9 : 1e9;
-    // 開発版は素の値の文 + 盛った値を小さく (2026-10-21 J11、base-values.ts)
-    const line = BASE_VALUES_ON ? modLineOf(props.item, r.m) : null;
-    return { ...r, text: line ? line.text : b ? modText(b) : modText(r.m), shown: line?.shown ?? null, boosted: line ? !!line.shown : !!b, tags, ord };
+    return { ...r, text: b ? modText(b) : modText(r.m), shown: null as string | null, boosted: !!b, tags, ord };
   });
   // 表に無い MOD が 1 つでもあると、表にある物だけ上に来てプレ・サフィが混ざる (ジュエルは表に無い MOD が多い)。その時はプレ → サフィで分ける
   // (2026-10-18 オーナー「なんでジュエルだけサフィとプレの順番がぐちゃぐちゃ」)
@@ -245,10 +238,9 @@ const plainRows = computed(() => (fracRows.value.length ? rows.value.filter((r) 
  * まとめた行を枠ごとに開く (S-11c、スイッチ fracSplit。オーナー 11-13「フラクチャー３MOD、P1狙いMOD×３P1狙いMOD×３の３つならべないと」)。
  * ✦ の行 1 つ (どれか 1 つが固定) + 残りの狙いの行 (印の数 − 1)。名前は短く (frac-split.ts)。閉じている間は「フラクチャー MOD ×n」の 1 行
  */
-const FRAC_SPLIT = flag("fracSplit");
 const fracSplit = computed(() => {
   const fr = fracRows.value;
-  if (!FRAC_SPLIT || !fr.length) return null;
+  if (!fr.length) return null;
   const names = fracNames(fr.map((r) => r.text), fr.map((r) => (props.rowTags?.get(r.m.modId)?.replace ? fracText(r) : null))).join(" / ");
   const sides = [...new Set(fr.map((r) => (r.side === "プレフィックス" ? "P" : "S")))];
   const tags = new Set(fr.map((r) => sideTier(r)));
@@ -264,7 +256,6 @@ const fracOpen = ref(false);
  * (スイッチ fracOneRow、開発版だけ) 枠ごとの行の時、カードは「P✦ フラクチャー: … のどれか 1 つ」の 1 行だけ (「残りのどれか」の行を出さない)。
  * 中身の小窓は下の行に被せず、P✦ の下に開いて下の行を押し下げる (11-16 オーナー「この場合Ｐ♦のみかな表示的には」、owner-frac-hover-1116.png)
  */
-const FRAC_ONE_ROW = flag("fracOneRow");
 const fracEl = ref<HTMLElement | null>(null);
 useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = false; }, { swallow: false });
 </script>
@@ -322,7 +313,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
         </span>
       </div>
       <!-- ルーンの効き目 (MOD とは別の行。ゲームと同じくプロパティの下) -->
-      <p v-for="(a, i) in item.augments ?? []" :key="'r' + i + a.key" class="stage-row-in text-stage-rune" :class="removable && !holding ? 'cursor-pointer hover:line-through' : ''" :title="removable && !holding ? tr(`${nameOf(a)} を外す`, `Remove ${nameOf(a)}`) : undefined" @click="!holding && onUnsocket($event, i + 1)" @contextmenu="onUnsocket($event, i + 1)">{{ BASE_VALUES_ON ? augmentLineOf(item, a).text : modText(scaledAugment(item, a)) }}<span v-if="BASE_VALUES_ON && augmentLineOf(item, a).shown" data-boosted-value class="ml-1 text-[10px] text-stage-boost" :title="tr('ソケットの効果で盛った効果', 'Boosted by socket effect')">({{ augmentLineOf(item, a).shown }})</span></p>
+      <p v-for="(a, i) in item.augments ?? []" :key="'r' + i + a.key" class="stage-row-in text-stage-rune" :class="removable && !holding ? 'cursor-pointer hover:line-through' : ''" :title="removable && !holding ? tr(`${nameOf(a)} を外す`, `Remove ${nameOf(a)}`) : undefined" @click="!holding && onUnsocket($event, i + 1)" @contextmenu="onUnsocket($event, i + 1)">{{ modText(scaledAugment(item, a)) }}</p>
       <!-- 絆 (Bonded): シャーマンの「マジの叡智」を取った人だけに効く行。ゲームのツールチップと同じくルーンの効き目の後に薄く (見せるだけ、11-05) -->
       <template v-for="(a, i) in item.augments ?? []" :key="'b' + i + a.key">
         <p v-if="bondedFor(a.en, item)" data-stage-bonded class="stage-row-in text-stage-rune opacity-50" :title="tr('絆: シャーマンの「マジの叡智」を取った時だけ効く', 'Bonded: only active with the Shaman\'s Wisdom of the Maji')">{{ tr("絆", "Bonded") }}: {{ tr(bondedFor(a.en, item)!.ja, bondedFor(a.en, item)!.en) }}</p>
@@ -347,8 +338,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
           <span class="shrink-0 text-left leading-tight text-white/45" :class="[tightTier ? 'text-[10px]' : 'text-[11px]', t.ranges.length ? (tightTier ? 'min-w-6' : 'min-w-7') : tightTier ? 'w-6' : 'w-7']">{{ tr("暗黙", "Impl.") }}<span v-if="t.ranges.length" class="block whitespace-nowrap text-[10px] tabular-nums text-white/40">[{{ rangeLabel(t.ranges) }}]</span></span>
           <!-- 入らなければ字を縮めて 1 行、10px でも入らなければ語の切れ目で折る (fit-text.ts、10-26 夜オーナー) -->
           <span v-fit-text="fitOn" class="min-w-0 flex-1 text-center text-rarity-magic">
-            <span v-if="BASE_VALUES_ON && t.boosted" :title="tr('素の値 (品質で盛る前)。小さい文は品質で盛った値', 'Base value (before quality). The small text is the boosted value')">{{ t.baseText }}<span data-boosted-value class="ml-1 text-[10px] text-stage-boost">({{ t.text }})</span></span>
-            <span v-else :class="t.boosted && !ONE_VALUE ? 'text-stage-boost' : ''" :title="t.boosted ? tr('品質で伸びた数値', 'Boosted by quality') : undefined">{{ t.text }}</span>
+            <span :title="t.boosted ? tr('品質で伸びた数値', 'Boosted by quality') : undefined">{{ t.text }}</span>
             <span v-for="g in t.tags" :key="g" class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] not-italic" :class="TAG_STYLE[g]!.cls">{{ tagLabel(g) }}</span>
           </span>
           <!-- 暗黙はティアが無いので、値を範囲の中で上下するボタン (MOD の行の ↓ の位置。2026-10-12 オーナー) -->
@@ -376,19 +366,14 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
               <span v-fit-text="fitOn" class="min-w-0 flex-1 text-center">{{ fracSplit.head.text }}</span>
               <span class="shrink-0" :class="modsOnly ? leftColW : sideColW" />
             </p>
-            <p v-for="i in FRAC_ONE_ROW ? 0 : fracSplit.rest.n" :key="`fr-rest-${i}`" data-fracture-rest class="flex cursor-pointer items-center gap-2 rounded px-2 py-0.5 text-rarity-magic hover:bg-white/[0.04]" @click.stop="fracOpen = !fracOpen">
-              <span class="shrink-0 whitespace-nowrap text-left font-bold tabular-nums" :class="[leftColW, tightTier ? 'text-[10px]' : 'text-[12px]', fracSplit.rest.cls]">{{ fracSplit.rest.tag }}</span>
-              <span v-fit-text="fitOn" class="min-w-0 flex-1 text-center">{{ fracSplit.rest.text }}</span>
-              <span class="shrink-0" :class="modsOnly ? leftColW : sideColW" />
-            </p>
           </template>
           <p v-else class="flex cursor-pointer items-center gap-2 rounded px-2 py-0.5 text-mod-fractured hover:bg-white/[0.04]" @click.stop="fracOpen = !fracOpen">
             <span class="shrink-0 text-left font-bold" :class="[leftColW, tightTier ? 'text-[10px]' : 'text-[12px]']">{{ [...new Set(fracRows.map((r) => (r.side === "プレフィックス" ? "P" : "S")))].join("·") }}</span>
             <span v-fit-text="fitOn" class="min-w-0 flex-1 text-center">{{ tr(`フラクチャー MOD ×${fracRows.length}`, `Fractured mod ×${fracRows.length}`) }}</span>
             <span class="shrink-0" :class="modsOnly ? leftColW : sideColW" />
           </p>
-          <div data-fracture-pop class="space-y-0.5 rounded border border-stage-frame-rare bg-stage-pop-bg/95 px-2 py-1.5 text-[12px]" :class="FRAC_ONE_ROW && fracSplit ? ['mx-1 mt-0.5', fracOpen ? 'block' : 'hidden group-hover/fg:block'] : ['absolute left-1/2 top-full z-30 w-max min-w-[260px] max-w-[440px] -translate-x-1/2 shadow-[0_6px_20px_rgba(0,0,0,0.7)]', fracOpen ? 'visible' : 'invisible group-hover/fg:visible']">
-            <p class="pb-0.5 text-[11px] text-white/45">{{ FRAC_ONE_ROW && fracSplit ? tr("この中のどれか 1 つが固定され、残りはフラクチャー無しの普通の MOD", "One of these gets fractured; the rest are normal (unfractured) mods") : tr("この中のどれか 1 つが固定される", "One of these gets fractured") }}</p>
+          <div data-fracture-pop class="space-y-0.5 rounded border border-stage-frame-rare bg-stage-pop-bg/95 px-2 py-1.5 text-[12px]" :class="fracSplit ? ['mx-1 mt-0.5', fracOpen ? 'block' : 'hidden group-hover/fg:block'] : ['absolute left-1/2 top-full z-30 w-max min-w-[260px] max-w-[440px] -translate-x-1/2 shadow-[0_6px_20px_rgba(0,0,0,0.7)]', fracOpen ? 'visible' : 'invisible group-hover/fg:visible']">
+            <p class="pb-0.5 text-[11px] text-white/45">{{ fracSplit ? tr("この中のどれか 1 つが固定され、残りはフラクチャー無しの普通の MOD", "One of these gets fractured; the rest are normal (unfractured) mods") : tr("この中のどれか 1 つが固定される", "One of these gets fractured") }}</p>
             <p v-for="r in fracRows" :key="r.key" data-fracture-member :data-card-mod="r.m.modId" class="group/fm flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-mod-fractured hover:bg-white/[0.06]" :title="canFracture(r.m) ? tr('右クリックでフラクチャーの印を外す', 'Right-click to remove the fracture mark') : undefined" @click.stop="emit('jump', r.m.modId)" @contextmenu="onFracture($event, r.m)">
               <span class="min-w-7 shrink-0 whitespace-nowrap text-left font-bold tabular-nums" :class="r.side === 'プレフィックス' ? 'text-stage-prefix' : 'text-stage-suffix'">{{ sideTier(r) }}</span>
               <span class="min-w-0 flex-1">{{ fracText(r) }}</span>
@@ -422,7 +407,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <!-- 未発現も消える候補ならオレンジ (削減のお告げは未発現を MOD レベル 1 で数える E-33。11-06 オーナー「なら冒涜未発現もオレンジになるはず」) -->
             <span v-else-if="r.m.unrevealed" data-unrevealed class="font-sans tracking-wider" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : 'text-stage-unrevealed [text-shadow:0_0_6px_rgba(140,220,80,0.75)]'" :title="r.text">{{ UNREVEALED_GLYPHS }}</span>
             <span v-else-if="r.shown" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : ''" :title="tr('素の値 (上乗せを抜いた値)。小さい数字は品質・効果・聖別で盛った値', 'Base value (without boosts). The small number is the boosted value')">{{ r.text }}<span data-boosted-value class="ml-1 text-[10px] tabular-nums text-stage-boost">({{ r.shown }})</span></span>
-            <span v-else :class="[isDoomed(r.m) ? 'font-bold text-stage-doomed' : r.boosted && !ONE_VALUE ? 'text-stage-boost' : '']" :title="r.boosted ? tr(`品質で伸びた数値 (素は ${modText(r.m)})`, `Boosted by quality (base: ${modText(r.m)})`) : undefined">{{ r.text }}</span>
+            <span v-else :class="[isDoomed(r.m) ? 'font-bold text-stage-doomed' : '']" :title="r.boosted ? tr(`品質で伸びた数値 (素は ${modText(r.m)})`, `Boosted by quality (base: ${modText(r.m)})`) : undefined">{{ r.text }}</span>
             <span v-if="rowTags?.get(r.m.modId)?.after" data-row-tag-after class="ml-1.5 whitespace-nowrap align-middle font-sans text-[12px] font-bold not-italic" :style="{ color: `rgb(${rowTags.get(r.m.modId)!.after!.rgb})`, textShadow: `0 0 6px rgba(${rowTags.get(r.m.modId)!.after!.rgb},0.7)` }" :title="rowTags.get(r.m.modId)!.after!.title">{{ rowTags.get(r.m.modId)!.after!.text }}</span>
             <span v-if="look(r.m).tag" class="whitespace-nowrap align-middle text-[10px] opacity-80" :class="modsOnly ? 'st-mo-tag ml-1' : 'ml-1.5'">{{ look(r.m).tag }}</span>
             <span v-for="t in r.tags" :key="t" class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] not-italic" :class="TAG_STYLE[t]!.cls">{{ tagLabel(t) }}</span>
@@ -455,7 +440,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
       <!-- ページの無いユニークは名前だけ (撮影用は注記も出さない) -->
       <p v-if="!rows.length && !uLines.length && !hidden && !isFlask(item.cls.category) && !isGem(item.cls.category) && !(compact && item.rarity === 'unique')" class="py-1 text-white/30">{{ item.rarity === "unique" ? (compact ? "" : tr("(このユニークの効果はデータに無い)", "(no data for this unique's effects)")) : tr("MOD なし", "No mods") }}</p>
       <!-- 消えた MOD (直前の手) -->
-      <p v-for="(m, i) in removed" :key="'x' + i + m.modId + flashKey" class="stage-mod-gone text-rose-300/80 line-through">{{ ONE_VALUE ? shownModText(item, m) : modText(m) }}</p>
+      <p v-for="(m, i) in removed" :key="'x' + i + m.modId + flashKey" class="stage-mod-gone text-rose-300/80 line-through">{{ shownModText(item, m) }}</p>
       <p v-if="item.corrupted" class="pt-1 font-bold text-stage-corrupt">{{ tr("コラプト", "Corrupted") }}</p>
       <p v-if="item.sanctified" class="pt-1 font-bold text-amber-200">{{ tr("聖別", "Sanctified") }}</p>
       <!-- 2026-09-29 に足したカレンシーの印 (apply-extra.ts) -->

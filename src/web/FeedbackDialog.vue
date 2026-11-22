@@ -20,7 +20,6 @@ import pkg from "../../package.json";
 import { tr } from "../i18n/lang";
 import ModalShell from "../components/ui/ModalShell.vue";
 import LinkText from "../components/ui/LinkText.vue";
-import { flag } from "./release-flags";
 
 /**
  * forId: 返事で「画像を下さい」と頼んだ要望の id (その要望に画像を足す。2026-10-14)。
@@ -87,10 +86,8 @@ function modLine(m: StageMod): string {
   const tier = m.tierIndex == null || !data ? "" : kind ? " T0" : ` T${tierRankOf(data, m.modId, m.tierIndex)}`;
   return `${m.modId}${tier}${kind ? ` (${KIND_JA[kind]})` : ""}${m.fractured ? " (固定)" : ""}${m.desecrated ? " (冒涜)" : ""}`;
 }
-/** 送った画面でまとめる (U-05e、スイッチ actLog)。閉じている間は今どおりエミュの状態で */
-const SCENE_ON = flag("actLog");
 /** 窓の下の一言を木の言い方にする画面 (シミュ・デイリー) */
-const treeScene = computed(() => SCENE_ON && props.open && ["sim", "daily"].includes(scenePage()));
+const treeScene = computed(() => props.open && ["sim", "daily"].includes(scenePage()));
 /** 置いた順の記録 (シミュの木の S-104c) を詰めた物。記録の無い端末・作れない時は null */
 async function actLogNow(): Promise<unknown> {
   try { const m = await import("../views/simulator/tree/act-log"); return await m.actLogCode(40_000); } catch { return null; }
@@ -100,7 +97,7 @@ async function contextNow(): Promise<unknown> {
   const it = s.item.value;
   const hand = s.log.value.length ? { plan: s.plan(), steps: s.log.value.length } : null;
   const d = diagNow();
-  const sc = SCENE_ON ? await sceneNow().catch(() => null) : null;
+  const sc = await sceneNow().catch(() => null);
   const emu = !sc || emuScene(sc.scene.page);
   return {
     version: pkg.version,
@@ -130,7 +127,7 @@ async function contextNow(): Promise<unknown> {
     // シミュの作りかけの木 (保存していなくても・別のページからでも。web/feedback-tree.ts、11-08 オーナー「1おけ」)。開くのは web.html?page=sim-tree#recipe=<code>
     treeDraft: treeDraftNow(),
     // 置いた順の記録 (詰めた code = JSON → deflate-raw → base64url、S-104c・U-05e)。どのページから送っても端末に残っている物を
-    ...(SCENE_ON ? { actLog: await actLogNow() } : {}),
+    ...({ actLog: await actLogNow() }),
   };
 }
 
@@ -197,7 +194,7 @@ async function send(): Promise<void> {
       <template v-else>
         <span v-if="!forId" class="text-[10px] opacity-40">{{ text.trim().length }} / 4000</span>
         <button type="button" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
-        <button type="button" class="g-btn-red sm" :class="flag('monkey1023') ? '' : 'disabled:opacity-40'" :disabled="!canSend" @click="send">{{ state === "sending" ? tr("送っています…", "Sending…") : tr("送る", "Send") }}</button>
+        <button type="button" class="g-btn-red sm" :disabled="!canSend" @click="send">{{ state === "sending" ? tr("送っています…", "Sending…") : tr("送る", "Send") }}</button>
       </template>
     </template>
   </ModalShell>

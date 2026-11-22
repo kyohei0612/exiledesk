@@ -6,7 +6,6 @@
 import ForceUpdateAsk from "./ForceUpdateAsk.vue";
 import ReplyAsk from "./ReplyAsk.vue";
 import LangAsk from "./LangAsk.vue";
-import { flag } from "./release-flags";
 import { FORCE_ON } from "./force-update";
 import { REPLY_POPUP } from "../state/feedback-replies";
 </script>
@@ -14,6 +13,6 @@ import { REPLY_POPUP } from "../state/feedback-replies";
 <template>
   <ForceUpdateAsk v-if="FORCE_ON" />
   <!-- 言語選び (U-37、スイッチ langAsk) は開いてすぐ。出している間は更新・返事を出さない -->
-  <LangAsk v-if="flag('langAsk')" />
+  <LangAsk />
   <ReplyAsk v-if="REPLY_POPUP" />
 </template>

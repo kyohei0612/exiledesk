@@ -13,16 +13,15 @@
  */
 import { ref, watch } from "vue";
 import pkg from "../../package.json";
-import { flag } from "./release-flags";
 import { leaveAsk } from "./page";
 import { craftStage } from "../state/craft-stage";
 
-export const FORCE_ON = typeof window !== "undefined" && flag("forceUpdate");
+export const FORCE_ON = typeof window !== "undefined";
 /**
  * 返事の合図 (U-36、スイッチ replyPush): /force.txt の 2 行目「返事 <要望の id の頭 8 字,…>」。押した時の同じ 1 回の読みで拾い、
  * onReplySignal で渡した物 (ReplyAsk.vue → feedback-replies の checkPushed) に頭の並びを渡す。Worker は通らない
  */
-export const REPLY_PUSH = typeof window !== "undefined" && flag("replyPush") && flag("replyPopup");
+export const REPLY_PUSH = typeof window !== "undefined";
 let replyHook: ((heads: string[]) => void) | null = null;
 export function onReplySignal(fn: (heads: string[]) => void): void { replyHook = fn; }
 
@@ -118,7 +117,6 @@ export function forceReload(): void {
 
 /** Web の入口で 1 回 (強制更新か返事のポップアップのどちらかが入っている時) */
 export function startForceUpdate(): void {
-  if (!FORCE_ON && !flag("replyPopup")) return;
   for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, onPress, { capture: true, passive: true });
   watch(() => craftStage.log.value.length, () => { lastCraftAt = performance.now(); });
 }

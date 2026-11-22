@@ -5,7 +5,6 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ text: string }>();
 
@@ -16,7 +15,6 @@ const TRAIL_RE = /[.,!?;:)]+$/;
 
 const parts = computed<Part[]>(() => {
   const s = props.text ?? "";
-  if (!flag("replyLink")) return [{ t: s }];
   const out: Part[] = [];
   let last = 0;
   for (const m of s.matchAll(URL_RE)) {

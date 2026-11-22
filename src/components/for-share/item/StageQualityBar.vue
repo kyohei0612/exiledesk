@@ -12,7 +12,6 @@ import { targetBlock } from "../../../services/craft-stage/spec/judge";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { computed, onBeforeUnmount } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 /** capLimit: 上限のプルダウンに出す値の上まで (シミュの完成形 = 届く上限、S-31)。エミュは渡さない (上限を手で広げて試す) */
 const props = defineProps<{ item: StageItem; capLimit?: number }>();
@@ -30,9 +29,7 @@ const extraCat = computed(() => hasExtraCatalyst(props.item.base));
  * 部位はエンジンの spec の対象 (targetBlock) から引く (2026-11-07 オーナー「品質の設定のとこだけどね出すのカタリスト」、前は部位の名前を画面で決めていた)。
  * 精製された物は名前で出す (種類の札だけだと指輪の物と見分けがつかない)。グラスピングメイルは下の別の欄
  */
-/** 種類の欄は「品質 (キャスターモッド)」→「キャスター」(帯に「品質」と出ているので。詰めた欄で字が切れていた。U-12h2、スイッチ barOneRow) */
-const SHORT_TYPE = flag("barOneRow");
-const shortType = (s: string) => (SHORT_TYPE ? s.replace(/^(品質|Quality)\s*[(（]\s*/, "").replace(/\s*(モッド|Modifiers)?\s*[)）]$/, "") : s);
+const shortType = (s: string) => s.replace(/^(品質|Quality)\s*[(（]\s*/, "").replace(/\s*(モッド|Modifiers)?\s*[)）]$/, "");
 const choices = computed(() => (extraCat.value ? [] : CATALYST_SPECS.flatMap((s) => {
   const p = parseKey(s.stageKey);
   const c = p.type === "catalyst" && !targetBlock(s.target, props.item) ? CATALYSTS.find((x) => x.tag === p.tag) : undefined;
@@ -65,7 +62,7 @@ onBeforeUnmount(stop);
 const caps = computed(() => { const top = props.capLimit; return [...new Set([natural.value, 20, 30, 40, 50, 60, 70, 80, maxQ.value])].filter((q) => top === undefined || q <= top || q === maxQ.value).sort((a, b) => a - b); });
 // 帯の中は全部 24px の高さに揃える (2026-10-18 オーナーの UI 点検「品質の行が浮いている」。高さと字の大きさがばらばらで 2 段に折れていた)
 // 押せない時は光らせない (モンキーテスト 10-23 の 8)。本番は OK まで前の形 (release-flags の monkeyEmu1023)
-const hover = flag("monkeyEmu1023") ? "enabled:hover:bg-white/10" : "hover:bg-white/10";
+const hover = "enabled:hover:bg-white/10";
 const btn = `g-plain grid size-6 place-items-center rounded border border-white/15 text-white/70 ${hover} disabled:opacity-30`;
 const wbtn = `g-plain h-6 rounded border border-white/15 px-1.5 text-white/70 ${hover} disabled:opacity-30`;
 const sel = "h-6 cursor-pointer rounded border border-white/15 bg-black/60 px-1 text-white/80";
@@ -73,11 +70,10 @@ const sel = "h-6 cursor-pointer rounded border border-white/15 bg-black/60 px-1 
  * 1 行に詰める (U-12h、スイッチ qbarOneLine、オーナー 11-13「2行目種類を選ぶを1行目へそしたら2行になるでしょ」): 品の上の帯は幅 347 (1440 の PC) で
  * 「種類を選ぶ」だけが 2 行目に落ちていた。種類の欄・% の欄・最小 / 最大の脇を詰めて品質系を 1 行に、2 行目は付与スキル (M-05) だけにする。スマホの狭い幅は今どおり折り返す
  */
-const ONE_LINE = flag("qbarOneLine");
 // スマホは字が大きいので詰めない (詰めると「種類を選」で切れた)。md 以上だけ
-const wbtnQ = ONE_LINE ? wbtn.replace("px-1.5", "px-1.5 md:px-1") : wbtn;
-const pctW = ONE_LINE ? "w-10 md:w-8" : "w-10";
-const typeW = ONE_LINE ? "w-[7rem] md:w-[5.75rem]" : "w-[7rem]";
+const wbtnQ = wbtn.replace("px-1.5", "px-1.5 md:px-1");
+const pctW = "w-10 md:w-8";
+const typeW = "w-[7rem] md:w-[5.75rem]";
 </script>
 
 <template>

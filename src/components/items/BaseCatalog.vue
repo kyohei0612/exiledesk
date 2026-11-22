@@ -18,11 +18,8 @@ import FAM_GLOW from "./fam-glow.json";
 import { glowOfStem, stemOf, todayUnique } from "./fam-today";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import popularData from "../../data/popular-bases.json";
-import { flag } from "../../web/release-flags";
 import { cameByTab, justPickedBase, markBasePick } from "../../utils/tab-arrive";
 import { vFitText } from "../../utils/fit-text";
-/** 開く・畳むの揃え (データが後から届いた時・スマホの頭)。本番は OK 待ち。開いた時に今の部位まで送るのは本番でも同じ (前は StageBasePage が呼んでいた) */
-const OPEN_FIX = flag("monkey1023");
 
 /** popular: 一番上に「人気のベース」の段を出す (初めての人のベース選び。2026-10-11 オーナー「解析で人気のベースをそのまま選択させる」) */
 const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean }>();
@@ -182,7 +179,7 @@ function risers(name: string): Array<Record<string, string>> {
 }
 function famArt(f: Family): string | null {
   // 今日のユニーク (fam-today.ts、毎日 9 時に変わる。スイッチ todayUnique、閉じている間は手で決めた 1 つ)
-  const today = plainArt.value ? null : flag("todayUnique") ? todayUnique(f.name, FAM_UNIQUE[f.name]) : FAM_UNIQUE[f.name] ?? null;
+  const today = plainArt.value ? null : todayUnique(f.name, FAM_UNIQUE[f.name]);
   const u = today && uniqueArt(today);
   if (u) return u;
   const pin = FAM_ART[f.name] && artOf(FAM_ART[f.name]!);
@@ -204,8 +201,7 @@ const family = ref<Family | null>(phone.value ? null : familyOfCls(cls.value));
  * PC の部位の並びは幅で流さず固定 (オーナー 10-27 夜「Windows のフル画面だと横に流れて見づらい、この形で固定」): 1 段目 片手武器 / 2 段目 両手武器 /
  * 3 段目 防具 + オフハンド / 4 段目 宝飾品・その他。タイルも大きく (1280 幅で防具 4 + オフハンド 4 が 1 行に入るまで)。スイッチ baseTiles
  */
-const TILES = flag("baseTiles");
-const FULL_ROW = new Set(TILES ? ["片手武器", "両手武器", "宝飾品・その他"] : ["宝飾品・その他"]);
+const FULL_ROW = new Set(["片手武器", "両手武器", "宝飾品・その他"]);
 const groupEls = new Map<string, HTMLElement>();
 const setGroupEl = (ja: string) => (el: unknown): void => { if (el instanceof HTMLElement) groupEls.set(ja, el); else groupEls.delete(ja); };
 const insertAfter = ref<string | null>(null);
@@ -266,7 +262,7 @@ function pickFamily(f: Family): void {
   // 属性の札は先頭 (筋力・無印) を選んだ状態で開いて、すぐベースを出す。札は上で切り替える
   // (2026-10-10 オーナー「押したら選ばせるんじゃなく最初から筋力のページ開いて上のタブで切り替え、アイコンと文字が挟まれると目が滑る」)
   if (f.variants.length) cls.value = f.variants.some((v) => v.cls === cls.value) ? cls.value : f.variants[0]!.cls;
-  void nextTick(() => { placeUnder(f); void nextTick(() => requestAnimationFrame(() => requestAnimationFrame(() => (phone.value && OPEN_FIX ? revealPhoneHead() : revealPanel())))); });
+  void nextTick(() => { placeUnder(f); void nextTick(() => requestAnimationFrame(() => requestAnimationFrame(() => (phone.value ? revealPhoneHead() : revealPanel())))); });
 }
 /**
  * スマホ: 部位を押すとタイルが一覧に置き換わってページが縮み、送りの位置はそのままなので、一覧の頭が画面の上の外に出て下の記事が映っていた
@@ -289,7 +285,7 @@ function revealPhoneHead(): void {
   holdClicks(glideRect(box, el, d));
 }
 // スマホで属性の札を替えた時 (一覧の長さが変わる) も、下が切れていれば送る
-watch(cls, (v, was) => { if (phone.value && OPEN_FIX && family.value && v && was && v !== was && !query.value.trim()) void nextTick(() => requestAnimationFrame(() => requestAnimationFrame(revealPhoneHead))); });
+watch(cls, (v, was) => { if (phone.value && family.value && v && was && v !== was && !query.value.trim()) void nextTick(() => requestAnimationFrame(() => requestAnimationFrame(revealPhoneHead))); });
 /**
  * 送っている間と止まってから少しの間は、一覧の中の押しを捨てる (送る前に狙ったベースの位置を押すと、滑ってきた上の札「知性」などに当たっていた。
  * 2026-10-24 モンキー初めての人の回、シミュの完成形の設定・エミュのベースのページとも)
@@ -314,7 +310,7 @@ function onClickCapture(e: MouseEvent): void {
  * MOD の所まで滑っていた (オーナー 10-28「ベースを選んで、最初の挙動でスクロールがMODから始まる」)
  */
 function onPick(en: string): void {
-  if (flag("backPlace")) markBasePick();
+  markBasePick();
   emit("pick", en);
 }
 const panelEl = (): HTMLElement | null => rootEl.value?.querySelector<HTMLElement>("[data-base-panel], [data-base-phone-list]") ?? null;
@@ -341,13 +337,13 @@ function revealPanel(bottomFirst = false): void {
 // 今のベースがある時 (選び直し) は、開いた時にその部位の一覧が全部見えるまで送る。エミュのベースのページもシミュの完成形の設定も同じ (2026-10-23 オーナー
 // 「展開した時の動きをエミュとシミュで一緒に」。前はエミュのページだけが自分で reveal を呼んでいた)。送る先は一番近い送りの箱 (ページ / 窓の本文)
 // 上のタブで来た直後は送らない (cameByTab、スイッチ backPlace)。ただし PC で一覧が開いている時は選び直しなので送る (U-27、スイッチ baseReopen。オーナー 11-01「展開してるのにスクロールしないから指輪ベースかえるときいやだ」)
-const tabStay = (): boolean => cameByTab() && (phone.value || !flag("baseReopen") || !!props.notChosen);
+const tabStay = (): boolean => cameByTab() && (phone.value || !!props.notChosen);
 onMounted(() => { void nextTick(() => { if (props.selected && family.value && !tabStay()) reveal(); else placeUnder(family.value); }); });
 // データや今のベースが後から届いた時 (?page=base を直に開く・再読み込み。最初は未選択の "" で作られる): 両方そろった最初の時に、
 // 今のベースの種類と部位を決め直し、開いた時と同じに送る (前は何も開かなかった、2026-10-23)
 const known = (): boolean => all.value.length > 0 && !!all.value.find((b) => b.en === props.selected);
 watch(known, (now, was) => {
-  if (!now || was || !OPEN_FIX) return;
+  if (!now || was) return;
   // 人が部位を開いていたら触らない (未選択から選んだ瞬間など)
   if (phone.value || family.value) return;
   cls.value = all.value.find((b) => b.en === props.selected)!.cls;
@@ -403,24 +399,24 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
     <!-- 部位 → 属性 / 元素 → ベース。スマホは 1 段ずつ、PC は部位のタイルを並べたまま、押したタイルの行の下に属性とベースを出す -->
     <template v-if="!query.trim()">
       <!-- PC は段を横に流して 2 行ほどに (縦に 1 段ずつだと、押した後の属性とベースが画面の下に押し出された) -->
-      <div v-if="!phone || !family" class="mb-3" :class="phone ? 'space-y-3' : TILES ? 'tiles-fit @container flex flex-wrap gap-x-5 gap-y-2' : 'flex flex-wrap gap-x-5 gap-y-2'">
+      <div v-if="!phone || !family" class="mb-3" :class="phone ? 'space-y-3' : 'tiles-fit @container flex flex-wrap gap-x-5 gap-y-2'">
         <template v-for="r in families" :key="r.ja">
           <!-- 行いっぱいの段 (FULL_ROW): 宝飾品・その他は PC では最後の行に (防具・オフハンドの行に詰めない)。baseTiles では片手・両手も 1 段ずつ -->
           <div :ref="setGroupEl(r.ja)" :class="!phone && FULL_ROW.has(r.ja) ? 'basis-full' : ''">
             <p data-base-group-head class="mb-0.5 text-[11px] opacity-50 md:text-[12px]">{{ tr(r.ja, r.en) }}</p>
             <!-- 部位のタイル: ゲームの絵 + 名前 (スマホ 3 列。2026-10-09 オーナー「各種武器はアイコン出してもいいね、装備もほかの」) -->
             <div :class="phone ? 'grid grid-cols-3 gap-x-1 gap-y-0.5' : 'flex flex-wrap gap-1'">
-              <button v-for="f in r.fams" :key="f.name" type="button" :data-rec="`family:${f.variants[0]?.cls.replace(/_(str_dex_int|str_dex|str_int|dex_int|str|dex|int|fire|cold|lightning|chaos|physical)$/, '') ?? f.name}`" class="g-plain flex flex-col items-center gap-0.5 px-1 pb-1.5 pt-1 text-center active:scale-95" :class="phone ? '' : [TILES ? 'tile-w rounded' : 'w-[112px] rounded', family?.name === f.name ? 'bg-[rgba(163,52,42,0.35)] ring-1 ring-[var(--exile-color-border-brass)]' : 'hover:bg-white/5']" :aria-expanded="!phone ? family?.name === f.name : undefined" @click="pickFamily(f)">
+              <button v-for="f in r.fams" :key="f.name" type="button" :data-rec="`family:${f.variants[0]?.cls.replace(/_(str_dex_int|str_dex|str_int|dex_int|str|dex|int|fire|cold|lightning|chaos|physical)$/, '') ?? f.name}`" class="g-plain flex flex-col items-center gap-0.5 px-1 pb-1.5 pt-1 text-center active:scale-95" :class="phone ? '' : ['tile-w rounded', family?.name === f.name ? 'bg-[rgba(163,52,42,0.35)] ring-1 ring-[var(--exile-color-border-brass)]' : 'hover:bg-white/5']" :aria-expanded="!phone ? family?.name === f.name : undefined" @click="pickFamily(f)">
                 <!-- ユニークの絵はゆっくり光る (脈打つ光 + 乗せると光が走る。2026-10-13 オーナー「光らせることできる？動きのある感じで」)。タイルごとに少しずらして一斉に光らない -->
-                <span class="grid place-items-center" :class="[phone ? 'relative aspect-square w-full' : TILES ? 'tile-slot' : 'size-16 md:size-20', family?.name === f.name && !phone ? 'g-slot on' : 'g-slot', plainArt ? '' : 'fam-slot']">
+                <span class="grid place-items-center" :class="[phone ? 'relative aspect-square w-full' : 'tile-slot', family?.name === f.name && !phone ? 'g-slot on' : 'g-slot', plainArt ? '' : 'fam-slot']">
                   <template v-if="!plainArt">
                     <span class="fam-aura" aria-hidden="true" />
                     <span v-for="(m, k) in risers(f.name)" :key="k" class="fam-rise" :style="m" aria-hidden="true" />
                   </template>
-                  <img v-if="famArt(f)" :key="famArt(f)!" :src="famArt(f)!" alt="" loading="lazy" class="object-contain" :class="[phone ? 'fam-ph' : TILES ? 'tile-img' : 'max-h-12 max-w-12 md:max-h-16 md:max-w-16', plainArt ? '' : 'fam-art']" draggable="false" @load="tintGlow" />
+                  <img v-if="famArt(f)" :key="famArt(f)!" :src="famArt(f)!" alt="" loading="lazy" class="object-contain" :class="[phone ? 'fam-ph' : 'tile-img', plainArt ? '' : 'fam-art']" draggable="false" @load="tintGlow" />
                 </span>
                 <!-- baseTiles の PC は名前を字を縮めて 1 行 (クォータースタッフが語の途中で折れた) -->
-                <span v-fit-text="TILES && !phone" class="g-antique leading-tight text-[var(--exile-color-text-primary)]" :class="phone ? 'text-[13px]' : TILES ? 'tile-name w-full' : 'text-[15px]'">{{ famLabel(f) }}</span>
+                <span v-fit-text="!phone" class="g-antique leading-tight text-[var(--exile-color-text-primary)]" :class="phone ? 'text-[13px]' : 'tile-name w-full'">{{ famLabel(f) }}</span>
                 <span v-if="f.variants.length > 1 && !JOINED.has(f.name)" class="text-[10px] leading-none opacity-50 md:text-[11px]">{{ tr(`${f.variants.length} 種`, `${f.variants.length} types`) }}</span>
               </button>
             </div>

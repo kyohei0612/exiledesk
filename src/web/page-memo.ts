@@ -9,7 +9,6 @@
  *   戻って来た読み込みで、離れた時と同じ URL の時だけ 1 回返す (記事のロゴで web.html に来た時は、スキンなど別のページの写しは返さない)。
  *   エミュのアイテムと工程は stage-session.ts (前からある写し) で、見分けはここの cameBack を使う
  */
-import { flag } from "./release-flags";
 
 const KEY = "exiledesk.page.memo.v1";
 
@@ -41,7 +40,7 @@ export function backNav(): boolean {
 }
 
 interface Memo { search: string; data: Record<string, unknown> }
-const ON = typeof window !== "undefined" && flag("emuFresh");
+const ON = typeof window !== "undefined";
 /** 読み込んだ時に返せる写し (戻って来た時・同じ URL の時だけ)。返したら消す */
 const restored: Record<string, unknown> = (() => {
   if (!ON) return {};

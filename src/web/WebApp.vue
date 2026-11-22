@@ -36,9 +36,8 @@ import { closeDailyPage, openFeedback, openGuide, page, skinsPage, treeStep } fr
 import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
 import { pageTick, sideAdW } from "../utils/ads";
-import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, TREE_ON, treePage } from "../state/web-page";
+import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
 import { prefetchWhenIdle } from "./prefetch";
-import { flag } from "./release-flags";
 import { initSiteSkin } from "../state/site-skin";
 const SideReads = defineAsyncComponent(() => import("./SideReads.vue")); // 右の列の読み物 (関係する記事・新しい記事・使い方、/blog/index.json)
 const SkinsPage = defineAsyncComponent(() => import("../views/skins/SkinsPage.vue")); // コスメティック = PoE2 で使える PoE1 のスキンの一覧 (2026-10-25、開発版だけ。中身はスキン部長)
@@ -53,7 +52,7 @@ const dailyFile = Object.values(import.meta.glob<{ default: Component }>("../vie
 const DailyPage = dailyFile ? defineAsyncComponent(dailyFile) : null;
 /** デイリーの挑戦中にエミュ・シミュへ移った先の「挑戦へ戻る」帯 (D-37g)。スイッチ daily の下 */
 const goingFile = Object.values(import.meta.glob<{ default: Component }>("../views/daily/DailyGoingPill.vue"))[0];
-const DailyGoingPill = flag("daily") && goingFile ? defineAsyncComponent(goingFile) : null;
+const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
 const StageRecipesPage = defineAsyncComponent(() => import("../views/simulator/StageRecipesPage.vue")); // シミュレーターのレシピのページ (2026-10-21) // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
 import { inLesson } from "../state/tutorial/craft-lesson";
 import { isPhoneWidth } from "../utils/use-phone";
@@ -61,7 +60,6 @@ import { setPcView, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-v
 import { turned } from "../utils/turn-page";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
-import { coverFromBoot } from "../views/simulator/tree/tree-loading";
 
 const guideOn = computed(() => craftStage.mode.value === "tutorial" || inLesson.value);
 
@@ -114,7 +112,7 @@ onMounted(() => {
   for (const ev of ["pointerdown", "keydown", "wheel"] as const) window.addEventListener(ev, onActive, { passive: true, capture: true });
   document.addEventListener("visibilitychange", onVisible);
   // シミュレーター (ツリー) の塊は、開いてから読むのでなく手が空いた時に先に読む (開発版だけ。2026-10-23 オーナー「裏で読み込んでおいて」)
-  if (TREE_ON) prefetchWhenIdle(loadTree);
+  prefetchWhenIdle(loadTree);
 });
 onBeforeUnmount(() => {
   for (const ev of ["pointerdown", "keydown", "wheel"] as const) window.removeEventListener(ev, onActive, { capture: true });
@@ -157,7 +155,7 @@ function fitZoom(): void {
   // iPad など: 縮めると字が 7〜8 px になって読めないので、1280 未満は等倍、それより広くても 0.85 倍より小さくしない (並びは幅に合わせて折り返す。2026-10-10)
   // 幅はいつも「縦のスクロールバーがある時の幅」(innerWidth − スクロールバーの太さ)。innerWidth のままだと外枠が 10 px 横にはみ出し (2026-10-22 はみ出しの見張り)、
   // clientWidth (今バーがあるか次第) だと、高さが画面ぎりぎりのページでバーが出る → 縮む → 消える → 戻る を毎フレームくり返して CPU が回りっぱなしだった (2026-10-23 シミュ部長)
-  const cw = flag("fitZoom") ? window.innerWidth - SCROLLBAR : document.documentElement.clientWidth || window.innerWidth;
+  const cw = window.innerWidth - SCROLLBAR;
   const z = phone.value || window.innerWidth < 1280 ? 1 : Math.min(1.6, Math.max(0.85, cw / DESIGN_WIDTH));
   document.documentElement.style.zoom = String(z);
   // 等倍の時は幅を決め打ちしない (innerWidth は縦のスクロールバーの分も入っていて、768〜1279 px で 10 px 横にはみ出した。2026-10-13 ランダム操作の確かめ)
@@ -170,12 +168,9 @@ window.addEventListener("orientationchange", fitZoom);
 window.visualViewport?.addEventListener("resize", fitZoom);
 // スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦のページ) は、横持ち (か「横向きで表示」で回している間) だけ PC の画面を縮めて出す (U-53d・S-94l・D-70c、スイッチ phonePcView)。
 // 縦持ちの間はスマホの画面のまま、ヘッダーの下を TurnSideways の案内にする。離れたら元のスマホの画面へ。替えた後に幅を測り直す
-const PC_PLAY = flag("phonePcView");
-if (PC_PLAY) {
-  watch(() => !feedbackPage.value && !recipesPage.value
-    && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => { pcTreeShown.value = on; }, { immediate: true });
-  watch(() => wantPc(turned.value), (on) => { setPcView(on); fitZoom(); }, { immediate: true });
-}
+watch(() => !feedbackPage.value && !recipesPage.value
+  && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => { pcTreeShown.value = on; }, { immediate: true });
+watch(() => wantPc(turned.value), (on) => { setPcView(on); fitZoom(); }, { immediate: true });
 </script>
 
 <template>
@@ -199,7 +194,6 @@ if (PC_PLAY) {
       <span v-if="phone" class="ml-auto shrink-0 max-[374px]:[&_button]:!px-1.5" data-rec-part="header-lang"><LangSwitch /></span>
       <!-- 1024 px 未満は飾りの札 (画面名・アプリ版) を出さない (768 px で帯が詰まって「日本語」が縦に折れた。2026-10-13) -->
       <!-- siteLook の入では出さない (U-49、オーナー 11-03「あとここクラフトステージはずしておｋいらんからな」) -->
-      <span v-if="!flag('siteLook')" class="whitespace-nowrap rounded border border-white/15 px-1.5 py-0.5 opacity-70 max-lg:hidden" :class="phone ? 'hidden' : ''">{{ tr("クラフトステージ", "Craft Stage") }}</span>
       <!-- 本日の訪問者 (9:00 から、1 時間ごとに数え直す。2026-10-11 オーナー)。数えられていない時は出さない -->
       <!-- 録画モードは訪問者を隠すので、右寄せの押さえだけ置く -->
       <span v-if="REC && !phone" class="ml-auto" />
@@ -214,7 +208,7 @@ if (PC_PLAY) {
       <!-- デイリー・コスメティックの入口は上の切り替えタブの右端 (ModeTabs、2026-10-25 オーナー「ここの右端が良いな、目立たんし」) -->
       <!-- ブログ (読み物への入口、2026-10-22 AdSense の再申請。開発版だけ) -->
       <!-- PC の開発版は外す (スイッチ noHeaderBlog、右の欄の「新しい記事・すべて見る」で足りる。オーナー 10-25)。スマホは右の欄が下に回るので残す (同「スマホ版はヘッダーにブログを出していい」) -->
-      <a v-if="BLOG_ON && (phone || !flag('noHeaderBlog'))" data-rec-part="header-blog" :href="tr('/blog/', '/en/blog/')" class="g-btn sm" :class="phone ? PHONE_ICON : ''" :title="phone ? tr('ブログ', 'Blog') : undefined" :aria-label="phone ? tr('ブログ', 'Blog') : undefined"><template v-if="phone"><Icon name="book" class="size-4" /><span :class="PHONE_LABEL">{{ tr("ブログ", "Blog") }}</span></template><template v-else>{{ tr("ブログ", "Blog") }}</template></a>
+      <a v-if="BLOG_ON && phone" data-rec-part="header-blog" :href="tr('/blog/', '/en/blog/')" class="g-btn sm" :class="phone ? PHONE_ICON : ''" :title="phone ? tr('ブログ', 'Blog') : undefined" :aria-label="phone ? tr('ブログ', 'Blog') : undefined"><template v-if="phone"><Icon name="book" class="size-4" /><span :class="PHONE_LABEL">{{ tr("ブログ", "Blog") }}</span></template><template v-else>{{ tr("ブログ", "Blog") }}</template></a>
       <button type="button" data-rec-part="header-help" class="g-btn sm" :class="[phone ? PHONE_ICON : '', guideOn ? 'on' : '']" :aria-pressed="guideOn" :title="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" :aria-label="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" @click="openGuide"><template v-if="phone"><Icon name="help" class="size-4" /><span :class="PHONE_LABEL">{{ tr("使い方", "Guide") }}</span></template><template v-else>{{ tr("使い方・コツ", "Guide & Tips") }}</template></button>
       <button type="button" data-rec-part="header-feedback" class="g-btn sm" :class="[phone ? PHONE_ICON : '', feedbackPage ? 'on' : '']" :aria-pressed="feedbackPage" :aria-label="phone ? tr('要望・バグを送る', 'Send feedback') : undefined" :title="tr('要望やバグを送る (今の画面の状態も一緒に届きます)', 'Send feedback or bug reports (the current screen state is sent along)')" @click="imageAskFor = null; openFeedback()"><template v-if="phone"><Icon name="message" class="size-4" /><span :class="[PHONE_LABEL, tr('', '!text-[8px] tracking-tighter')]">{{ tr("要望", "Feedback") }}</span></template><template v-else>{{ tr("要望・バグを送る", "Send feedback") }}</template></button>
       <!-- 支援 (投げ銭)。リンクが 1 つも無ければ出さない (2026-10-10) -->
@@ -240,8 +234,8 @@ if (PC_PLAY) {
     <PressPopups /><!-- 次に押した時に出すポップアップ: 強制更新 (U-35)・要望への返事 (U-36)。web/force-update.ts -->
     <LeaveConfirm /><!-- ツリーの作りかけで外へ移る前の確かめ (web/page.ts の setLeaveGuard) -->
     <ToTop /><!-- スマホの「上へ戻る」(全部の画面の右下) -->
-    <TreeLoadingCover v-if="coverFromBoot()" /><!-- 共有 URL で開いた時は頁を読み始めた時から木が入るまで「レシピ読み込み中…」(S-196f2、スイッチ sharedOpenCover) -->
-    <TurnSideways v-if="PC_PLAY" /><!-- スマホで木を組む画面が縦持ちなら「画面の向きのロックを解除し、スマホを横にしてください」(U-53d) -->
+    <TreeLoadingCover /><!-- 共有 URL で開いた時は頁を読み始めた時から木が入るまで「レシピ読み込み中…」(S-196f2、スイッチ sharedOpenCover) -->
+    <TurnSideways /><!-- スマホで木を組む画面が縦持ちなら「画面の向きのロックを解除し、スマホを横にしてください」(U-53d) -->
     <!-- スマホの広告の枠: 上の帯の下に 1 つ。棚・「ベースを変える」から指 1 本分離す (誤タップは規約違反。utils/ads.ts) -->
     <div v-if="phone && textPage" class="mb-4 flex justify-center pt-2 empty:hidden"><AdSlot id="phone-top" :w="320" :h="100" :tick="pageTick" /></div>
     <component :is="DailyGoingPill" v-if="DailyGoingPill" />

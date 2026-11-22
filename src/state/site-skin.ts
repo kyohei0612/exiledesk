@@ -6,7 +6,6 @@
  */
 import { ref, watch } from "vue";
 import { skinVars, type Skin } from "../views/daily/skin/skin";
-import { flag } from "../web/release-flags";
 import { tr } from "../i18n/lang";
 
 export const SITE_SKIN_KEY = "exiledesk.site.skin";
@@ -50,8 +49,7 @@ function read(): SiteSkinChoice {
   const u = fromUrl();
   if (u) return u;
   // 色の選びを出さない間は既定 (覚えた答えは消さない、U-49c)
-  if (flag("skinHide")) return "default";
-  try { return localStorage.getItem(SITE_SKIN_KEY) ?? "default"; } catch { return "default"; }
+  return "default";
 }
 export const siteSkin = ref<SiteSkinChoice>(read());
 
@@ -95,7 +93,6 @@ function apply(): void {
 
 /** 入口で 1 回。日替わりは開いたままでも 16:00 JST で替わるよう 10 分ごとに見直す */
 export function initSiteSkin(): void {
-  if (!flag("siteLook")) return;
   apply();
   watch(siteSkin, apply);
   setInterval(() => { if (siteSkin.value === "daily") apply(); }, 10 * 60_000);

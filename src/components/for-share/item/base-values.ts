@@ -8,11 +8,7 @@ import { craftStage } from "../../../state/craft-stage";
 import { modText } from "../../../i18n/lang";
 import { boostedMod, retext, scaledAugment } from "../../../services/craft-stage/stage-core";
 import type { StageAugment } from "../../../services/craft-stage/types";
-import { flag } from "../../../web/release-flags";
 
-/** 札の MOD の数は 1 つ (E-96b、スイッチ oneValue): 聖別・品質・効果を掛けた後の値だけを出し、素の値 + 括弧の出し方 (baseValues) を止める */
-export const ONE_VALUE = flag("oneValue");
-export const BASE_VALUES_ON = flag("baseValues") && !ONE_VALUE;
 
 /** 値を短く (2 つ以上は「a-b」) */
 const valuesText = (vs: readonly number[]): string => vs.join("-");
@@ -48,4 +44,4 @@ export function shownModText(item: StageItem, m: StageMod): string {
 }
 
 /** 工程の履歴・小さいカード・スマホの帯の MOD の文: oneValue は品 (item) の上で見える値、baseValues は素の値 (聖別の前)、ほかは今の文 (J11 ④) */
-export const stageModText = (m: StageMod, item?: StageItem): string => (ONE_VALUE && item ? shownModText(item, m) : BASE_VALUES_ON ? baseModText(m) : modText(m));
+export const stageModText = (m: StageMod, item?: StageItem): string => (item ? shownModText(item, m) : modText(m));

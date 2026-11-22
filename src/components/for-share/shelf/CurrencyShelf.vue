@@ -22,7 +22,6 @@ import Disclosure from "../../ui/Disclosure.vue";
 import { useShelf } from "../../../state/for-share/shelf-context";
 import { bonesFor, CRAFT_RUNE_KEYS, essenceShelf, nameOfKey, OMEN_GROUPS, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { TIER } from "../../../state/for-share/tier-word";
 import { isPhoneWidth } from "../../../utils/use-phone";
 
@@ -53,22 +52,8 @@ function onInnerScroll(): void { essOpen.value = null; placeAnchor(); }
  */
 const holder = ref<HTMLElement | null>(null);
 function dropHolder(): void { holder.value?.remove(); holder.value = null; }
-/** 本番 (スイッチ omenRow が切れている間) の置き場: アイコンのすぐ下に重ねて出す (棚は押し下げない。前の作り) */
-const ROW = flag("omenRow");
 const anchor = ref<{ style: Record<string, string> } | null>(null);
-function placeOver(): void {
-  const k = craftStage.held.value, r = root.value;
-  if (!k || !r || props.inlineHeld) { anchor.value = null; return; }
-  const btn = [...r.querySelectorAll<HTMLElement>(`[data-key="${CSS.escape(k)}"], [data-ess-keys~="${CSS.escape(k)}"]`)].find((b) => b.offsetParent && !b.closest("[data-held-box]") && !b.closest(".ess-anchor"));
-  if (!btn) { anchor.value = null; return; }
-  anchor.value = { style: popPlace(r, btn) };
-  void nextTick(() => {
-    const pop = r.querySelector<HTMLElement>(".held-anchor .held-pop-in");
-    if (pop && anchor.value) anchor.value = { style: popPlace(r, btn, pop) };
-  });
-}
 function placeAnchor(): void {
-  if (!ROW) { placeOver(); return; }
   const k = craftStage.held.value, r = root.value;
   if (!k || !r || props.inlineHeld) { dropHolder(); return; }
   let btn = [...r.querySelectorAll<HTMLElement>(`[data-key="${CSS.escape(k)}"], [data-ess-keys~="${CSS.escape(k)}"]`)].find((b) => b.offsetParent && !b.closest("[data-held-row]") && !b.closest(".ess-anchor"));
@@ -182,9 +167,8 @@ const usableCount = computed(() => usableAll.value.reduce((a, x) => a + x.keys.l
  * 節が丸ごと消えた訳 (スイッチ shelfWhy、U-13・S-30c): 棚に載る物が全部打てない時だけ「エッセンス: 理由」を 1 行。理由はエンジンの useReason、多い物を 1 つ。
  * 詰まり「ブリーチの後の箱でエッセンスの列が丸ごと消え、訳が画面に出ない」
  */
-const SHELF_WHY = flag("shelfWhy");
 const shelfWhy = computed(() => {
-  if (!SHELF_WHY || craftStage.item.value?.rarity === "normal") return []; // 真っ白は打てないのが当たり前なので出さない (オーナー 10-31)
+  if (craftStage.item.value?.rarity === "normal") return []; // 真っ白は打てないのが当たり前なので出さない (オーナー 10-31)
   void craftStage.omens.value;
   const why = (k: string): string | null => (craftStage.usableBare ?? craftStage.usable)(k);
   const line = (label: string, keys: string[]): { label: string; reason: string }[] => {

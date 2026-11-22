@@ -7,7 +7,6 @@
  */
 import { craftStage } from "../state/craft-stage";
 import { noLog } from "../utils/no-log";
-import { flag } from "./release-flags";
 
 const SEL = 'button, [role="button"], [role="tab"], input[type="checkbox"], input[type="radio"], [data-ui]';
 const MAX_NAMES = 100;
@@ -44,7 +43,7 @@ export function uiName(el: Element): string {
 }
 
 function count(el: Element | null): void {
-  if (!el || !flag("uiTally") || noLog()) return;
+  if (!el || noLog()) return;
   if (craftStage.play.value === "lesson" || pauses.some((f) => f())) return;
   const n = uiName(el);
   if (!tally.has(n) && tally.size >= MAX_NAMES) return;
