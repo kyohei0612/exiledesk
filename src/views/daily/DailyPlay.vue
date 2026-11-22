@@ -17,10 +17,10 @@ import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
 import DailyEssNote from "./DailyEssNote.vue";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
-import { toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
+import { eleSlotsBack, toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
 import { fillTopicDoc, setGoalQuality } from "./daily-aims";
-import { eleMissText, setEleTopic } from "./daily-ele";
+import { eleMissText, eleSlotPrefer, setEleTopic } from "./daily-ele";
 import { isGenesis } from "./daily-check";
 import { liveAct, liveDoc, liveStart, liveStop } from "./daily-live";
 import { doneOkOf, fourOnlyOn, missingAims, perBoxOn, qualityShort, setJudgeDay, topicPrice, unmetDone } from "./daily-cost";
@@ -125,7 +125,7 @@ function openTree(): void {
   treeStep.value = "tree";
   justOpened = true; doneSeen = new Set(); doneNote.value = null;
   setCurrentTreeRecipe(null); // シミュで開いていたレシピの印を残さない = シミュに戻って上書きしてもデイリーの木が入らない (D-36f・S-100b ②)
-  const saved = x.tree ? (JSON.parse(x.tree) as TreeDoc) : null;
+  const saved = x.tree ? eleSlotsBack(JSON.parse(x.tree) as TreeDoc, eleSlotPrefer(x.aims)) : null; // 「いずれか ①②」の名札はお題の元素へ (S-10h2 ⑨)
   if (saved) { setGoalQuality(saved, x.quality); t.open(saved); } // 完成形の品質はお題から (D-03d)
   else { t.startTreeWith(props.topic.base, props.topic.ilvl); t.edit((d) => fillTopicDoc(d, x.aims, x.fractured!, x.from, x.quality)); } // 完成形の品質 (D-03d)
   treeOn.value = true;

@@ -16,8 +16,9 @@ import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { rebuildTree } from "../simulator/tree/tree-rebuild";
 import { tidyJunk } from "../simulator/tree/tree-hand-plan";
 import { NO_FRAC, fillTopicDoc } from "./daily-aims";
-import { eleAim, setEleTopic } from "./daily-ele";
+import { eleAim, eleSlotPrefer, setEleTopic } from "./daily-ele";
 import { fillBothAims } from "./daily-both-aims";
+import { eleSlotsBack } from "../../services/simulator/tree/tree-ele-slot";
 import type { GenAim } from "./daily-gen";
 import { freshItem } from "../../services/craft-stage/engine";
 import { marketStore } from "../../state/market-store";
@@ -124,7 +125,8 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   // 順位から開く道 (daily-open) と同じく、「2 つとも付いた」箱の手の ☑ が保存で落ちた提出を補ってから組み直す (D-50b・D-58、11-23。補わないと木が途中で切れて完成 0)
   fillBothAims(raw as { picks?: unknown; memoAims?: unknown });
   // シミュの「いずれかの元素耐性」(S-10h ④) に読み替えさせない印 (daily-open.ts と同じ)。お題の判定は元素ごと
-  const doc = rebuildTree(data, healRecipeV1({ ...raw, eleAny: 1 }));
+  // 写しの「いずれか ①②」の名札 (S-10h2 ⑨) はお題の元素へ戻す (決まった順の火・冷気で戻すと、冷気・雷のお題で完成の箱が合わず数えられない)
+  const doc = rebuildTree(data, healRecipeV1(eleSlotsBack({ ...raw, eleAny: 1 } as unknown as TreeDoc, eleSlotPrefer(topic.aims, data)) as unknown as Record<string, unknown>));
   const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
   // ✦ の無い木 = フラクチャー無し (11-12 のお題から選べる、D-03)。✦ があればお題の狙いの物だけ
   if (doc.base !== topic.base || (frac && !topic.aims.some((a) => a.modId === frac))) return null;

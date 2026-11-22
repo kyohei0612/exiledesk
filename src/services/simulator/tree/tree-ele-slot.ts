@@ -43,16 +43,29 @@ export function toEleSlots(rec: TreeDoc): TreeDoc {
   return out;
 }
 
-/** 名札の形 → 開いた木の形 (借りる元素へ戻す)。名札が無ければそのまま (同じ物を返す)。渡した物は書き換えない */
-export function fromEleSlots<D extends TreeDoc>(rec: D): D {
+/**
+ * 名札の形 → 開いた木の形 (借りる元素へ戻す)。名札が無ければそのまま (同じ物を返す)。渡した物は書き換えない。
+ * prefer = 開く所で分かる「いずれか」の借りる元素 (番号の順。デイリーのお題の元素・組み上がった木の写しの完成形)。同じ部位の物だけ使い、無い番号は決まった順
+ */
+export function fromEleSlots<D extends TreeDoc>(rec: D, prefer?: readonly string[]): D {
   if (!JSON.stringify({ ...rec, built: undefined, builtZ: undefined }).includes(SLOT)) return rec;
   const out = clone(rec);
-  // 完成形の元素を決めた狙いの元素 (冒涜で付ける物は除く = tidyGoals の数えない系統と同じ) を除いた火・冷気・雷の n 番目
-  const plain = new Set((out.memoAims ?? []).filter((a) => !a.anyEle && a.via !== "desecrated" && isEleId(a.modId)).map((a) => famOf(a.modId)));
+  // 元素を決めた狙いの元素 (完成形・手の ☑・残したい MOD。冒涜で付ける物は除く) を除いた火・冷気・雷の n 番目。
+  // 木の中の元素を決めた札 (残したい火など) も除く = 借りる元素がその札と同じ名にぶつからない (11-21 のくつの提出で、残したい火と ① が同じ名になった)
+  const plain = new Set<string>();
+  eachAim(out, (a: AimLike) => { if (!a.anyEle && a.via !== "desecrated" && isEleId(a.modId)) plain.add(famOf(a.modId)); });
   const free = ANY_ELE_FAMILIES.filter((f) => !plain.has(f));
-  const idOf = (head: string, n: number): string => `${head}${free[Math.min(n, free.length) - 1] ?? ANY_ELE_FAMILIES[0]}`;
+  const idOf = (head: string, n: number): string => { const p = prefer?.[n - 1]; return p && headOf(p) === head && isEleId(p) ? p : `${head}${free[Math.min(n, free.length) - 1] ?? ANY_ELE_FAMILIES[0]}`; };
   const back = (s: string): string => s.replace(SLOT_RE, (_x, head: string, n: string) => idOf(head, Number(n)));
   eachAim(out, (a: AimLike) => { if (a.modId.includes(SLOT)) a.modId = back(a.modId); });
   eachKey(out, back);
   return out;
+}
+
+/**
+ * 開く所で借りる元素が分かる時 (prefer あり) は、もう戻した木・名を借りた古い形でも、名札に付け直してから prefer の元素で戻す
+ * (番号と借りた元素は 1 対 1 なので付け直しで失う物は無い)。prefer が無ければ fromEleSlots と同じ
+ */
+export function eleSlotsBack<D extends TreeDoc>(rec: D, prefer?: readonly string[]): D {
+  return prefer?.length ? fromEleSlots(toEleSlots(rec) as D, prefer) : fromEleSlots(rec);
 }

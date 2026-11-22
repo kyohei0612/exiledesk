@@ -89,6 +89,11 @@ export function eleCardTags(data: PatchData, aims: readonly { modId: string; tie
  * (シミュで「いずれか」を ✦ で付けた形 = S-10h ①、品に固める MOD はお題の元の元素のまま)、スイッチが切れている間は元素のまま (D-06c ②)。
  * 今のお題が忍者産でない・データが無い時はそのまま
  */
+/** 保存の名札「いずれか ①②」(S-10h2 ⑨) を開く時に戻す元素 = お題の「いずれか」が借りる元素 (番号の順)。お題が「いずれか」で無ければ undefined (決まった順で戻す) */
+export function eleSlotPrefer(aims: readonly { modId: string; tier: number }[] | null | undefined, data: PatchData | null | undefined = topicData): string[] | undefined {
+  const g = eleGoals((aims ?? []).map((a) => ({ modId: a.modId, tier: a.tier })), data).filter((a) => a.anyEle).sort((x, y) => x.anyEle! - y.anyEle!).map((a) => a.modId);
+  return g.length ? g : undefined;
+}
 export function eleGoals(list: Aim[], data: PatchData | null | undefined = topicData): Aim[] {
   if (!on || !data) return list;
   const fr = eleAllOn();

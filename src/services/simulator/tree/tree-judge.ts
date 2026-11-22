@@ -80,6 +80,15 @@ export function outsideAimed(data: PatchData, doc: TreeDoc, h: Hand | null | und
   const mods = [...before.prefixes, ...before.suffixes].filter((m) => gone.has(m.modId)), o = aimOpts(data);
   return [...prev].filter((id) => { const g = contentAims(data, doc).find((a) => a.modId === id), ts = g ? targetsOf(data, [g]) : null; return !mods.some((m) => m.modId === id || (ts && isAimMod(m, ts, o))); });
 }
+/**
+ * 「いずれか」の当たりで付いた本の印 (S-10h2 ⑩、11-23): その本の札がもう印にある時 (① を消して ② が残った品に ② を ☑ して当たった、など) は、
+ * 印に無い一番小さい番号の「いずれか」の札。印は札の組なので、同じ札を足しても付いた元素耐性が印に入らず、当たりの箱が外れ (残った本 + 外れ 1 つ) と
+ * 同じ中身に見え、外れの人が自動の ↩ で当たりの箱に合わさった (11-22 やふやふの提出、デイリーの数えで 21 人が 2 本目の無い品で完成の箱へ)。無ければ undefined
+ */
+function eleFreeId(data: PatchData, doc: TreeDoc, a: Aim, base: ReadonlySet<string>): string | undefined {
+  if (!a.anyEle || a.eleOne || !base.has(aimedIdOf(a))) return undefined;
+  return contentAims(data, doc).filter((g) => g.anyEle && !g.eleOne).sort((x, y) => x.anyEle! - y.anyEle!).map((g) => aimedIdOf(g)).find((id) => !base.has(id));
+}
 /** 箱 boxId に着いた時の ☑ (prev = 着く前、item = 着いた時のアイテム、before = 打つ前のアイテム。打たずに着いた時は無し) */
 export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<string>, boxId: string, item: StageItem, before?: StageItem | null): ReadonlySet<string> {
   const b = doc.boxes[boxId];
@@ -92,7 +101,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
   const base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => a.modId), ...outsideAimed(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null, prev, before)] : prev);
-  if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add(aimedIdOf(a)); // 単体の元素は `#1` の印 (S-10h2 ②)
+  if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add(eleFreeId(data, doc, a, base) ?? aimedIdOf(a)); // 単体の元素は `#1` の印 (S-10h2 ②)
   // 「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)
   if (b.out === "hit") for (const id of bothOf(b.junkKey)) base.add(id);
   // 狙いが消えた・狙いが付いた の箱は付いた狙いも ☑ (S-27d、ズレ 9)

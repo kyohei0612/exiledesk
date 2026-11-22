@@ -7,7 +7,7 @@
 import { ref } from "vue";
 import type { TreeDoc } from "./tree-model";
 import { toRecipeV1 } from "./tree-recipe-v1";
-import { fromEleSlots } from "./tree-ele-slot";
+import { eleSlotsBack } from "./tree-ele-slot";
 import { DEV_BUILD } from "../../../web/release-flags";
 import { unpackJson } from "../../craft-stage/share";
 
@@ -48,11 +48,12 @@ const isPast = (p: unknown): p is DailyPast => !!p && typeof p === "object" && t
  * 写しが無い・読めない・提出の数が無い時は null (今どおり)
  */
 export async function fromDailyPast(tree0: TreeDoc): Promise<TreeDoc | null> {
-  const tree = fromEleSlots(tree0); // 写しは開いた木の形 = 例のアイテムの札も借りる元素へ (S-10h2 ⑪)
-  if (!isPast(tree.dailyPast) || typeof tree.builtZ !== "string" || !tree.builtZ) return null;
+  if (!isPast(tree0.dailyPast) || typeof tree0.builtZ !== "string" || !tree0.builtZ) return null;
   try {
-    const b = (await unpackJson(tree.builtZ)) as TreeDoc | null;
+    const b = (await unpackJson(tree0.builtZ as string)) as TreeDoc | null;
     if (!b?.boxes?.start) return null;
+    // 写しは開いた木の形 = 例のアイテムの札も写しの完成形が借りた元素へ (「いずれか ①②」の名札、S-10h2 ⑨)
+    const tree = eleSlotsBack(tree0, (b.memoAims ?? []).filter((a) => a.anyEle && !a.eleOne).sort((x, y) => x.anyEle! - y.anyEle!).map((a) => a.modId));
     const doc = JSON.parse(JSON.stringify(b)) as TreeDoc;
     delete doc.built;
     if (tree.examples) doc.examples = JSON.parse(JSON.stringify(tree.examples)) as NonNullable<TreeDoc["examples"]>;
