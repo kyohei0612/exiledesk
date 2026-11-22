@@ -11,14 +11,19 @@ import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 import { placedAims } from "./tree-veil";
 import { looseTierOf } from "./tree-frac-dual";
-import { aimedIdOf, aimTargetOf } from "./tree-ele-any";
+import { aimedIdOf, aimTargetOf, type EleTarget } from "./tree-ele-any";
 import { essEleAsNormal, essEleOn } from "./tree-ess-ele";
 
 /** 外れの式の相手 = 当たりに数える札を段の番号にした物 (1 回作って MOD ごとに使う) */
 export interface MissAims { readonly targets: readonly AimTarget[]; readonly opts: AimHitOpts }
 /** 当たりに数える札 (段の名前の T) から。✦ の印の狙いの 2 つ持ちは 2 つのうち下の段 (S-10g、looseTierOf) */
-export const missAims = (data: PatchData, aims: readonly Aim[]): MissAims =>
-  ({ targets: aims.map((a) => aimTargetOf(data, a, looseTierOf(a))), opts: { data, sameText: true } });
+export const missAims = (data: PatchData, aims: readonly Aim[]): MissAims => {
+  // 「いずれか」の札と同じ modId の元素を決めた札 (単体 ☑ = eleOne・✦ でない物) は、その「いずれか」の札の写し (S-10h2 ⑧)。デイリーのお題の木は完成形だけに
+  // 「いずれか」の印が付き、木の中の札 (消去の残したい雷など) は借りた元素の modId のまま = 印の無い同じ札。別の札にすると、その元素を「いずれか」が取らず
+  // ほかの元素耐性を取って外れが 1 つ減り、結果の箱と合わずに止まった (11-22 デイリー部、くつのお題 92% → 11%)。並び (targets と aims の番号) は変えない
+  const anyBy = new Map(aims.filter((a) => a.anyEle && !a.fractured).map((a) => [a.modId, a] as const));
+  return { targets: aims.map((a) => { const g = !a.anyEle && !a.eleOne && !a.fractured ? anyBy.get(a.modId) : undefined; return g ? aimTargetOf(data, g, looseTierOf(g)) : aimTargetOf(data, a, looseTierOf(a)); }), opts: { data, sameText: true } };
+};
 /**
  * ☑ (aimed、完成形の狙いと置き石の modId) で当たりに数える札。aimed が無い時は完成形の狙い全部 (置き石は入れない)。
  * stones = false で ☑ の置き石も入れない (前の世代の形の鍵の体。置き石を数えていなかった)
@@ -68,9 +73,10 @@ export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, 
   const mods = [...all.filter((m) => !m.desecrated), ...all.filter((m) => m.desecrated)];
   // 同じ番号の札が 2 つ並んでも (完成形と置き石の重なりなど) 取るのは 1 本
   const uniq = any.filter((t, i) => any.findIndex((u) => u.anyEle === t.anyEle) === i), nos = new Set(uniq.map((t) => t.anyEle!));
-  // 「いずれか」でない札 (手の窓で単体で選んだ火・冷気・雷 = eleOne など) が当たる MOD は取らない (その札の当たり。S-10h2 ①・根 3: 前は単体の雷の後に
-  // 「いずれか」で冷気が付くと、1 番が雷を取って冷気が外れになった)
-  const plainHit = (y: StageMod): boolean => x.targets.some((t) => !t.anyEle && hitsOne(y, t, x));
+  // 手の窓で単体で選んだ火・冷気・雷 (eleOne) の札が当たる MOD は取らない (その札の当たり。S-10h2 ①・根 3: 前は単体の雷の後に
+  // 「いずれか」で冷気が付くと、1 番が雷を取って冷気が外れになった)。単体でない元素を決めた札 (デイリーの木の中の札など) では止めない (S-10h2 ⑧、11-22:
+  // 「いずれか」でない札全部で止めると、残したい雷の札の雷を「いずれか」が取らず、外れが 1 つ減って結果の箱と合わなかった)
+  const plainHit = (y: StageMod): boolean => x.targets.some((t) => !t.anyEle && (t as EleTarget).eleOne && hitsOne(y, t, x));
   const can = (y: StageMod, t: AimTarget): boolean => !out.has(y) && !y.unrevealed && !plainHit(y) && hitsOne(y, t, x);
   // 前の品で取った番号の印 (eleNoOf) のある MOD はその番号の本が先に取る = ① が消えても残った本は ② のまま (S-10h2 ⑥、決め 4)。
   // 印の番号の本がこの札の並びに無い・その本に当たらない MOD は印の無い MOD と同じに扱う

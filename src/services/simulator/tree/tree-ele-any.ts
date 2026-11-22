@@ -35,7 +35,7 @@ export const isEleMod = (data: PatchData, modId: string): boolean => anyEleMod(d
 export const eleIdsOf = (data: PatchData, modId: string): string[] => anyEleIds(data, modId);
 
 /** 「いずれか」の札 (エンジンの AimTarget に anyEle・eleSkip・anyEleTiers) */
-export type EleTarget = AimTarget & { anyEle?: number; eleSkip?: readonly string[]; anyEleTiers?: readonly number[] };
+export type EleTarget = AimTarget & { anyEle?: number; eleSkip?: readonly string[]; anyEleTiers?: readonly number[]; /** 手の窓で単体で選んだ火・冷気・雷 (eleOne) の札。「いずれか」の取り合い (eleClaimOf) が当たる MOD を取らない相手 (S-10h2 ⑧) */ eleOne?: true };
 interface EleAimLike { modId: string; tier: number; anyEle?: number; eleSkip?: readonly string[]; eleTiers?: readonly number[]; eleOne?: boolean }
 /**
  * 狙い → エンジンの札 (段の番号。「いずれか」なら番号・数えない系統・置いた「いずれか」全部の段も)。tier を渡すとその段で。
@@ -43,6 +43,7 @@ interface EleAimLike { modId: string; tier: number; anyEle?: number; eleSkip?: r
  */
 export function aimTargetOf(data: PatchData, a: EleAimLike, tier = a.tier): EleTarget {
   const t: EleTarget = { modId: a.modId, minTierIndex: tierIndexOf(data, a.modId, tier) };
+  if (a.eleOne) t.eleOne = true;
   if (!a.anyEle) return t;
   t.anyEle = a.anyEle;
   if (a.eleSkip?.length) t.eleSkip = a.eleSkip;
