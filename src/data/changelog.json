@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.777",
+  "date": "2026-11-22",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの全体表示が、見えている箱だけに合わせて大きく映るようになりました",
+    "en": "The simulator tree's fit-to-view now sizes to the boxes you can see, so trees show larger"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、前の段へ戻るだけの手の札に、乗せる前から「↩ 前の段へ (n)」を出すようにしました",
+    "en": "In the simulator tree, cards whose results only go back now show \"↩ Earlier step (n)\" without hovering"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、アミュレットに完全なエッセンスを打つ枝で同じ当たりの箱が 2 つずつ出ていたのを直しました",
+    "en": "Fixed duplicate success boxes in the simulator when using a Perfect Essence on amulets"
+   }
+  ]
+ },
+ {
   "v": "0.1.776",
   "date": "2026-11-22",
   "items": [
@@ -1180,18 +1204,6 @@
     "area": "",
     "text": "スマホでデイリーの順位から開いたレシピが前に開いた物になる不具合を直しました",
     "en": "Fixed a bug on phones where a recipe opened from the Daily ranking could show a previously opened one."
-   }
-  ]
- },
- {
-  "v": "0.1.737",
-  "date": "2026-11-14",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの順位から開いたレシピが前に開いた人の物になる不具合を直しました",
-    "en": "Fixed a bug where opening a recipe from the Daily ranking could show a previously opened recipe instead."
    }
   ]
  }

@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.777 シミュの木の外枠を描く箱だけで数える S-147p (drawnBounds、オーナー 11-23「おk 出して」)・↩ だけの手の札に乗せる前から「↩ 前の段へ (n)」S-146d (backOnlyTag、オーナー 11-21「入れる」)。ブラック 151。fracture3 は入れない
+  "drawnBounds", "backOnlyTag",
   // 0.1.774 シミュの木の並べ (trunkShallow〜busMidTag)・カタリストの札・消去の畳み・いずれか 2 本の番号 (eleNoMark)・倍率 50% (openHalf)・デイリーの写し (dailyPastKeep)・デイリーのいずれか (dailyEleAll・dailyEleReason)。オーナー 11-23「済んだらリリースでおｋ」、ブラック 150。fracture3 は入れない
   "trunkShallow", "laneBuild", "idealLine", "catLabel", "annulStack", "dailyEleReason", "dailyEleAll",
   "laneStraight", "laneStemThru", "laneGone", "bothPartHide", "annulStackFit", "annulHandFold", "annulBackHover", "liftReplay",

@@ -1,4 +1,9 @@
 {
+  "0.1.777": [
+    "The simulator tree's fit-to-view now sizes to the boxes you can see, so trees show larger",
+    "In the simulator tree, cards whose results only go back now show \"↩ Earlier step (n)\" without hovering",
+    "Fixed duplicate success boxes in the simulator when using a Perfect Essence on amulets"
+  ],
   "0.1.776": [
     "The simulator tutorial now matches the current tree: the step that completes itself after the second Bone was removed (17 steps)"
   ],
