@@ -121,6 +121,24 @@ function goldenBreaks(cmd, dir, files) {
 }
 
 // 更新内容 (G-44): 出す版の日本語・英語の文が同じ数あり、changelog.json のその版が文と同じ数か。足りなければ理由を返す
+// 出しの見張り (G-38・G-44・G-42) の判定。コマンドを区切り (; & | 改行) ごとに見て、1 つでも当たれば出し:
+// prod = 本番の出し (deploy:web、-dev でない。bump-version.mjs) / web = deploy:web (-dev でない) / anyWeb = deploy:web か deploy:web-dev /
+// direct = サーバーの口を直に呼ぶ・wrangler deploy (--dry-run の区切りは除く)。bare は heredoc と -m の文を除いた物
+const PROD_WEB = /\bdeploy:web(?![\w:-])/;
+function releaseKinds(bare) {
+  const segs = String(bare).split(/[;&|\n]+/);
+  const any = (re) => segs.some((s) => re.test(s));
+  return {
+    web: any(PROD_WEB),
+    prod: any(PROD_WEB) || any(/bump-version\.mjs/),
+    anyWeb: any(/\bdeploy:web(?:-dev)?(?![\w:-])/),
+    direct: segs.some((seg) =>
+      !/--dry-run\b/.test(seg) &&
+      (/\bwrangler(?:\.cmd)?\b[^\n]*?\s(?:versions\s+)?deploy\b/.test(seg) ||
+        /\b(?:pnpm|npm|yarn)\b[^\n]*\brun\s+deploy(?![:\w-])/.test(seg) ||
+        /\bpnpm\b[^\n]*(?:--dir|-C)\s+\S*server[\\/](?:web|live)\S*\s+deploy(?![:\w-])/.test(seg))),
+  };
+}
 function changelogMissing(cmd, input) {
   const dir = (cmd.match(/(?:--dir|-C)\s+("[^"]+"|'[^']+'|\S+)/)?.[1] || "").replace(/^["']|["']$/g, "") || input.cwd || process.cwd();
   try {
@@ -268,26 +286,22 @@ process.stdin.on("end", () => {
 
     // 出しの見張り (G-38・44・42) は、heredoc の中身と -m の文を除いたコマンドで見る (commit の文に「deploy:web」と書いただけで止めない、11-07)
     const bare = ecmd.replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "").replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
-    const isRelease = /\bdeploy:web\b/.test(bare) || /bump-version\.mjs/.test(bare);
-    if (isRelease && !/deploy:web-dev/.test(bare) && !releaseOk())
-      block(`本番の出しは、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-08・R-02・R-03)`);
+    // 判定は releaseKinds (区切りごと。11-22 まではコマンド全体に deploy:web-dev の字があると本番の出しも通っていた)
+    const rel = releaseKinds(bare);
+    if (rel.prod && !releaseOk())
+      block(`本番の出し (deploy:web・bump-version.mjs) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・G-08・R-02・R-03)`);
     // サーバーの出しと直の出しも同じ印 (G-38、11-12 オーナー「問い1はア」): server/live・server/web の deploy の口を直に呼ぶ・wrangler deploy を直に打つ。
-    // 手元で立てるだけ (wrangler dev)・--dry-run・d1 / kv / tail / deployments の読みは出しではないので見ない (コマンドの区切りごとに見る)
-    const directDeploy = bare.split(/[;&|\n]+/).some((seg) =>
-      !/--dry-run\b/.test(seg) &&
-      (/\bwrangler(?:\.cmd)?\b[^\n]*?\s(?:versions\s+)?deploy\b/.test(seg) ||
-        /\b(?:pnpm|npm|yarn)\b[^\n]*\brun\s+deploy(?![:\w-])/.test(seg) ||
-        /\bpnpm\b[^\n]*(?:--dir|-C)\s+\S*server[\\/](?:web|live)\S*\s+deploy(?![:\w-])/.test(seg)));
-    if (directDeploy && !releaseOk())
+    // 手元で立てるだけ (wrangler dev)・--dry-run・d1 / kv / tail / deployments の読みは出しではないので見ない
+    if (rel.direct && !releaseOk())
       block(`サーバーの出し・直の出し (server/live・server/web の deploy、wrangler deploy) も、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・R-07)。手元で形だけ見るなら --dry-run`);
     // 更新内容の文が先 (G-44、オーナー 11-05「フックで」): v0.1.668 は notes を書く前の版上げで git の履歴 1418 件が本番に出た
-    if (/\bdeploy:web\b/.test(bare) && !/deploy:web-dev/.test(bare)) {
+    if (rel.web) {
       const why = changelogMissing(bare, input);
       if (why) block(`更新内容の文が先 (G-44、R-06): ${why}`);
     }
     // 出しの時も golden (G-42、11-07 オーナー OK = S6): 本番・開発版の出しは、出す作業場 (--dir / -C の先か cwd) で 1 回回す。
     // cherry-pick・merge で入ったエンジンの直しは commit の見張りを通らないので、ここで捕まえる
-    if (/\bdeploy:web(-dev)?\b/.test(bare)) {
+    if (rel.anyWeb) {
       const ddir = winPath((bare.match(/(?:--dir|-C)\s+("[^"]+"|'[^']+'|\S+)/) || [])[1] || "") || input.cwd || process.cwd();
       const golden = goldenBreaks("", path.resolve(ddir), ["src/services/craft-stage/"]);
       if (golden.length) block(`出す前の golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
