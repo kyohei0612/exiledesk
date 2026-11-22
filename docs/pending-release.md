@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スマホのデイリーの導線の直し (スイッチ無し、オーナー 11-23「見た目おk」、デイリー部長 daily-phone-fix) | 3cd3357db・cc2303560・1a577a98f・2c6f81aab | デイリー: 今日のお題に期間 (16:00〜翌 16:00) を表示。名前を決めた後の引き継ぎコードの窓を無くし、そのまま挑戦へ。スマホ・縦持ちのタブレットでは挑戦ボタンの下に注意と「横持ちで組みます」、前の日の順位のレシピは縦持ちのまま見られるように。今週のお題の名前の重なり・横向きの案内のボタンの並びを直した | Daily: Today's challenge now shows its period (16:00 to 16:00 the next day). The transfer code window after choosing a name is gone; you go straight to the challenge. On phones and portrait tablets, a note under the play button says you build in landscape, and yesterday's ranking recipes open in portrait. Fixed overlapping names in this week's challenges and the button layout of the turn-sideways guide |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
