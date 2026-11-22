@@ -11,6 +11,7 @@ import { readEleAny } from "../../../services/simulator/tree/tree-ele-any";
 import { aimsOf } from "../../../services/simulator/tree/tree-sample";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { autoTarget, foldToTrunks, graftDecided, holdLift, liftToShallow, offByParent, sameHandByContent } from "../../../services/simulator/tree/tree-judge-link";
+import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
 import { childKeysOf, isRecipeV1, pathKeysOf, premiseOf, toRecipeV1, type RecipeOrphan } from "../../../services/simulator/tree/tree-recipe-v1";
 import { alignEssenceAims, applyPick, arrivedSteps, kindOf, onlyOf } from "./tree-hand-plan"; import { linkAllSameHi } from "./tree-same-mod-sync";
 import { extendAnnul, holdAnnul, trimAnnul } from "./tree-annul-chain";
@@ -68,7 +69,7 @@ export async function rebuildInSteps(data: PatchData, src: TreeDoc, paint: (d: T
 }
 /** stepped = 開く時の順 (rebuildInSteps)。途中で返す木は決めの打ち終わった所まで */
 function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generator<TreeDoc | void, TreeDoc> {
-  const src = readEleAny(data, src0); // 前の木の火・冷気・雷の狙いは「いずれかの元素耐性」に読み替えて組む (S-10h ④、スイッチ eleAny)
+  const src = readEleAny(data, fromEleSlots(src0)); // 前の木の火・冷気・雷の狙いは「いずれかの元素耐性」に読み替えて組む (S-10h ④、スイッチ eleAny)
   const rec = toRecipeV1(src), d = premiseOf(rec, `exiledesk-tree/${TREE_SCHEMA_N}`);
   // 保存の例のアイテム (v2、S-200 ⑦) は開いた木に持たせ、配置の代表に使う (tree-frame)。打ち方の比べ (toRecipeV1) には入れない
   if (src.examples) d.examples = JSON.parse(JSON.stringify(src.examples)) as NonNullable<TreeDoc["examples"]>;
@@ -403,5 +404,5 @@ function linkLeftovers(data: PatchData, d: TreeDoc): void {
 
 /** 開く木の形 (use-tree の open): v1 の木は組み直す。データがまだ無ければ前提だけ (wait = データが来たら開き直す) */
 export function openForm(tree: TreeDoc, data: PatchData | null | undefined): { doc: TreeDoc; wait: boolean } {
-  return data ? { doc: rebuildTree(data, tree), wait: false } : { doc: premiseOf(toRecipeV1(tree), `exiledesk-tree/${TREE_SCHEMA_N}`), wait: true };
+  return data ? { doc: rebuildTree(data, tree), wait: false } : { doc: premiseOf(toRecipeV1(fromEleSlots(tree)), `exiledesk-tree/${TREE_SCHEMA_N}`), wait: true };
 }

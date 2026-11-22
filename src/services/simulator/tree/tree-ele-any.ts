@@ -97,7 +97,7 @@ export function tidyGoals(data: PatchData, goals: readonly Aim[]): Aim[] {
 }
 
 /** 木の中の狙いの形の物 (modId と段の T を持つ物。アイテムの MOD は tierIndex なので入らない) を全部 */
-function eachAim(x: unknown, f: (a: EleAimLike & Record<string, unknown>) => void, seen = new Set<unknown>()): void {
+export function eachAim(x: unknown, f: (a: EleAimLike & Record<string, unknown>) => void, seen = new Set<unknown>()): void {
   if (!x || typeof x !== "object" || seen.has(x)) return;
   seen.add(x);
   if (Array.isArray(x)) { for (const v of x) eachAim(v, f, seen); return; }

@@ -4,9 +4,10 @@
  * 今の決まりで組み直す (画面側 views/simulator/tree/tree-rebuild.ts)。決めは道の札 (S-106、⑦18 案 A) で箱に結ぶ。
  * 今の木 (schema 0〜2 の TreeDoc) から v1 への口は toRecipeV1 の 1 つだけ (S-108、⑦21 案 A。位置の読み替えは要らない)
  */
-import { boxAims, kindOfHand, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
+import { bothOf, boxAims, kindOfHand, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 import { CATALYSING, effectOf } from "./tree-hands";
 import type { StageItem } from "../../craft-stage/types";
+import { fromEleSlots } from "./tree-ele-slot";
 
 export const RECIPE_V1 = "exiledesk-recipe/1";
 /** 箱 1 つの人の決め。at = 道の札、hand = 打つ手 (☑ は aims、触媒の前のカタリストは pre)、ほかは箱の印 */
@@ -67,8 +68,23 @@ export function pathKeysOf(d: TreeDoc): Map<string, string> {
 }
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-/** 当たりの箱の ☑ (前の「どれか」は MOD ごとに分ける、⑦21) */
-const hitAimsOf = (d: TreeDoc, b: TreeBox): Aim[] => b.outs.flatMap((o) => (d.boxes[o]?.out === "hit" ? boxAims(d.boxes[o]!).map((a) => ({ ...a })) : []));
+/**
+ * 当たりの箱の ☑ (前の「どれか」は MOD ごとに分ける、⑦21)。「2 つとも付いた」箱 (鍵 a:、S-22d) の札は先頭の狙いだけなので、
+ * 組 (a:) にあってほかの当たりの箱に無い狙いも足す (S-10h2 ⑪: 偉大なる高貴でいずれか 2 本を ☑ すると ② は 1 本だけの箱が無く、☑ が ①① になって ② が落ちた)
+ */
+function hitAimsOf(d: TreeDoc, b: TreeBox): Aim[] {
+  const hits = b.outs.map((o) => d.boxes[o]).filter((c): c is TreeBox => c?.out === "hit");
+  const out = hits.flatMap((c) => boxAims(c).map((a) => ({ ...a })));
+  const have = new Set(out.filter((a) => !a.eleOne).map((a) => a.modId)), goals = new Map([...(d.memoAims ?? [])].reverse().map((g) => [g.modId, g] as const));
+  for (const c of hits) for (const id of bothOf(c.junkKey)) {
+    if (have.has(id)) continue;
+    const g = goals.get(id), lead = out.find((a) => a.anyEle && !a.eleOne);
+    // 完成形に無い札 (いずれかの使い回し = S-10h ⑧) は、付いた「いずれか」の次の番号で
+    const a: Aim | null = g ? clone(g) : lead ? { ...clone(lead), modId: id, anyEle: Math.max(...out.filter((x) => x.anyEle && !x.eleOne).map((x) => x.anyEle!)) + 1 } : null;
+    if (a) { out.push(a); have.add(id); }
+  }
+  return out;
+}
 const kind = (h: Hand) => kindOfHand(h, effectOf(h.currency));
 /** 触媒の前に足したカタリスト (品質 0 の通り抜け) の箱なら、その通り抜けの箱 (手は 1 つの決めにまとめる = applyPick の pre) */
 function preChildOf(d: TreeDoc, b: TreeBox): TreeBox | null {
@@ -128,7 +144,7 @@ export function premiseOf(rec: TreeDoc, schema: TreeDoc["schema"]): TreeDoc {
 const noOldKey = (k: string): string => k.replace(/\[([^\]]*)\]/g, (_, inner: string) => { const parts = inner.split(";").filter((x) => !x.startsWith("x:")); return parts.length ? `[${parts.join(";")}]` : ""; });
 /** 読んだ v1 の形を直す (picks の読めない物は要確認へ、捨てない) */
 export function healRecipeV1(raw: Record<string, unknown>): TreeDoc {
-  const d = clone(raw) as unknown as TreeDoc;
+  const d = fromEleSlots(clone(raw) as unknown as TreeDoc); // 「いずれか ①②」の名札は借りる元素へ戻す (S-10h2 ⑪)
   const ok = (p: unknown): p is RecipePick => !!p && typeof p === "object" && typeof (p as RecipePick).at === "string";
   const list = Array.isArray(d.picks) ? d.picks : [];
   const bad = list.filter((p) => !ok(p)).map((p): RecipeOrphan => ({ at: "?", why: "check", raw: p }));

@@ -30,6 +30,7 @@ import { reuseOf, stepSig } from "./tree-frame-reuse";
 import { holdsAt } from "./tree-foresee";
 import { sureFracOn, sureFracture } from "./tree-sure-frac";
 import { divineBranches, isDivineAim } from "./tree-divine";
+import { toEleSlots } from "./tree-ele-slot";
 import { fullExample, isRecipeV1, pathKeysOf, RECIPE_V2, slimExample, toRecipeV1, type RecipeExample } from "./tree-recipe-v1";
 import type { Aim, TreeBox, TreeDoc } from "./tree-model";
 import { ODD_OUTS, oddOf, withOddKey, withoutOdd } from "./tree-odd";
@@ -230,7 +231,9 @@ export function recipeOf(data: PatchData | null | undefined, d: TreeDoc, withBui
   const out: TreeDoc = ex && Object.keys(ex).length ? { ...rec, schema: RECIPE_V2, examples: JSON.parse(JSON.stringify(ex)) as Record<string, RecipeExample> } : rec;
   // 組み上がった木の写し (S-104b): 組んだ木なら今の作りで作る、保存の形なら持っている物をそのまま (版・打ち方の比べは開く時に tree-built がする)
   const built = !withBuilt ? undefined : isRecipeV1(d) ? d.built : data ? builtOf(d) : undefined;
-  return built ? { ...out, built: JSON.parse(JSON.stringify(built)) as TreeBuilt } : out;
+  // 「いずれか」の札は保存では ①② の名札 (S-10h2 ⑪)。組み上がった木の写しは開いた木の形のまま (tree-built の指紋と比べる)
+  const slotted = toEleSlots(out);
+  return built ? { ...slotted, built: JSON.parse(JSON.stringify(built)) as TreeBuilt } : slotted;
 }
 
 /** 例のアイテムから組んだ品の覚え (組み直しの 1 手ごとに配置を出し直すので、毎回作ると重い。品は同じ物を使い回す = 品の鍵の覚えも効く) */

@@ -7,6 +7,7 @@
 import { ref } from "vue";
 import type { TreeDoc } from "./tree-model";
 import { toRecipeV1 } from "./tree-recipe-v1";
+import { fromEleSlots } from "./tree-ele-slot";
 import { DEV_BUILD } from "../../../web/release-flags";
 import { unpackJson } from "../../craft-stage/share";
 
@@ -46,7 +47,8 @@ const isPast = (p: unknown): p is DailyPast => !!p && typeof p === "object" && t
  * デイリーの順位から開く木 (提出の数 dailyPast がある木) で、提出の木に入った写し builtZ があれば、組み方の版を比べず組み直さずにその木 (S-104d)。
  * 写しが無い・読めない・提出の数が無い時は null (今どおり)
  */
-export async function fromDailyPast(tree: TreeDoc): Promise<TreeDoc | null> {
+export async function fromDailyPast(tree0: TreeDoc): Promise<TreeDoc | null> {
+  const tree = fromEleSlots(tree0); // 写しは開いた木の形 = 例のアイテムの札も借りる元素へ (S-10h2 ⑪)
   if (!isPast(tree.dailyPast) || typeof tree.builtZ !== "string" || !tree.builtZ) return null;
   try {
     const b = (await unpackJson(tree.builtZ)) as TreeDoc | null;

@@ -6,6 +6,7 @@
 import { ref } from "vue";
 import { tr } from "../../i18n/lang";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
+import { toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { currentTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe } from "../../state/simulator/tree-recipes";
 import { withRoom } from "../../state/simulator/tree-room";
@@ -44,7 +45,7 @@ export const dailyKeptNow = ref<string | null>(null);
 /** 帯の「保存」(D-36e ①): 今の木をデイリーの中だけ (端末の控え = 読み直しで続きから開く物、D-32) に今すぐ書く。名前の窓もレシピ一覧も無し。開発の見本 (dev) は書かず印だけ */
 export function keepDailyNow(topicId: string, d: TreeDoc, dev: boolean): void {
   const v1 = v1Of(d);
-  if (!dev) { updateTry(topicId, { tree: v1 }); void keepDailyBuilt(topicId, d); }
+  if (!dev) { updateTry(topicId, { tree: JSON.stringify(toEleSlots(toRecipeV1(d))) }); void keepDailyBuilt(topicId, d); } // 控え = 提出の写しの形 (いずれかは ①② の名札、S-10h2 ⑪)
   dailyKeptNow.value = v1;
   track("daily:keep");
 }

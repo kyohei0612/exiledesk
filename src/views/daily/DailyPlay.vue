@@ -17,6 +17,7 @@ import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
 import DailyEssNote from "./DailyEssNote.vue";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
+import { toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
 import { fillTopicDoc, setGoalQuality } from "./daily-aims";
 import { eleMissText, setEleTopic } from "./daily-ele";
@@ -209,7 +210,7 @@ watch(() => t.doc.value, (d) => {
   if (d.base !== props.topic.base || !d.memoAims?.length) { openTree(); return; }
   if (doneGate(d)) return; // 完成は押した箱だけ (D-35b ②。自動で付けない)
   clearTimeout(saveT);
-  if (!dev) saveT = window.setTimeout(() => { updateTry(props.topic.id, { tree: JSON.stringify(toRecipeV1(d)) }); void keepDailyBuilt(props.topic.id, d); }, 500); // 写し = 提出した時の形のまま開く用 (D-50h)
+  if (!dev) saveT = window.setTimeout(() => { updateTry(props.topic.id, { tree: JSON.stringify(toEleSlots(toRecipeV1(d))) }); void keepDailyBuilt(props.topic.id, d); }, 500); // 写し = 提出した時の形のまま開く用 (D-50h)
   if (!dev) liveDoc(d);
 });
 const runUnmet = ref<ReadonlySet<string>>(new Set());
