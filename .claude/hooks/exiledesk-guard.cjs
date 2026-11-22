@@ -300,9 +300,13 @@ process.stdin.on("end", () => {
         const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)docs\/spec\/[^/]+\.md$/.test(f));
         const targs = all ? [tidy, "--root", root] : [tidy, "--root", root, "--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])];
         const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000 });
-        const lines = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
+        // 止める行と、止めない警告 (撤回の指し・状態の型・RELEASED の突き合わせ、書き直しが済むまで) を分ける。警告は知らせで返す
+        const all2 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
+        const lines = all2.filter((l) => !/^\[(警告|知らせ)/.test(l));
         if (r.status === 1 && lines.length)
           block(`設計図の散らばり (G-29・G-46・G-47): ${lines.slice(0, 4).join(" / ")}`);
+        const warns = all2.filter((l) => /^\[警告/.test(l));
+        if (warns.length) notes.push(`設計図の警告 ${warns.length} 件 (G-46、今は止めない): ${warns.slice(0, 3).join(" / ")}`);
       }
     }
 

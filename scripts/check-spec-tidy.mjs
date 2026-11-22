@@ -51,7 +51,7 @@ for (const f of files) {
   old.set(f, git("show", `${base}:${SPEC}/${f}`) ?? "");
 }
 const changed = files.filter((f) => now.get(f) !== old.get(f));
-if (!changed.length) process.exit(0);
+if (!changed.length && !process.argv.includes("--list-f")) process.exit(0);
 
 /** 紙を項目に割る: 番号の付いた行 = 1 項目 (同じ番号の 2 行目は「番号'」)。⑦ の章の中かも持つ */
 const parse = (text) => {
@@ -155,6 +155,51 @@ if (only !== "C") {
       }
     }
   }
+}
+
+// F 撤回の指し・状態の型・RELEASED の突き合わせ (11-22、設計図レビューの高 2・3)。今の設計図に多くあるので、書き直し (spec-fix-docs) が済むまでは
+//   増えた分を「警告・止めない」で出す。済んだらブラックの合図で RULES_F_BLOCK を true にして止めに替える。--list-f は増えた分でなく全部を出す (書き直し用)
+const RULES_F_BLOCK = false;
+if (only !== "A") {
+  const retractedIds = new Set();
+  for (const p of pn.values()) for (const [id, ln] of p.items) if (retracted(ln)) retractedIds.add(id.replace(/'+$/, ""));
+  const readSrc = (f) => head ? git("show", `${head}:${f}`) ?? "" : useIndex ? git("show", `:${f}`) ?? "" : existsSync(path.join(root, f)) ? readFileSync(path.join(root, f), "utf8") : "";
+  const relSrc = readSrc("src/web/release-flags.ts");
+  const relBody = (relSrc.match(/const RELEASED[^[]*\[([\s\S]*?)\]\s*\)/) || [])[1] || "";
+  const released = new Set([...relBody.replace(/\/\/[^\n]*/g, "").matchAll(/"([A-Za-z]\w*)"/g)].map((m) => m[1]));
+  const flagNames = new Set([...readSrc("src/web/release-flags-list.ts").matchAll(/^\s{2}([A-Za-z]\w*):/gm)].map((m) => m[1]));
+  const SOFT = /撤回|置き換|替え|前の|やめ|上書き|消し|代わり|history|記録の紙|古い|無くし|戻す/;
+  const findF = (pm) => {
+    const res = new Map(); // key → 文
+    for (const [f, p] of pm) for (const [id0, ln] of p.items) {
+      const id = id0.replace(/'+$/, "");
+      if (retracted(ln)) continue;
+      // F-1 有効な項目の文が撤回の番号を今の決まりとして指す (同じ文に撤回・置き換えなどの言葉があれば通す)
+      for (const s of ln.split(/(?<=。)/)) {
+        if (SOFT.test(s)) continue;
+        for (const r of new Set(s.match(REF) || [])) if (r !== id && retractedIds.has(r)) res.set(`${f}:${id}:撤回:${r}`, `[警告・止めない] ${f}: ${id} は撤回した ${r} を今の決まりとして指している。置き換えた番号に指し替える (G-29)`);
+      }
+      // F-2 状態の型: 「有効 (開発版だけ…)」は README 3 の型の外 / F-3 RELEASED との突き合わせ (状態の段の「スイッチ X」だけ見る)
+      const t = tail(ln); if (!t) continue;
+      const seg = t.slice(3).split(" / ")[0];
+      if (/^有効/.test(seg) && /開発版だけ/.test(seg) && !/本番待ち/.test(seg))
+        res.set(`${f}:${id}:型`, `[警告・止めない] ${f}: ${id} の状態「${seg.slice(0, 30)}」は型の外。開発版だけなら「オーナー OK 済み・本番待ち (スイッチ X)」(README 3)`);
+      if (!released.size) continue;
+      for (const m of seg.matchAll(/スイッチ\s*((?:`?[A-Za-z]\w*`?\s*[・、,]?\s*)+)/g)) {
+        const wait = /本番待ち/.test(seg.slice(Math.max(0, m.index - 40), m.index));
+        for (const n of m[1].match(/[A-Za-z]\w*/g) || []) {
+          if (!flagNames.has(n)) continue;
+          if (wait && released.has(n)) res.set(`${f}:${id}:出た:${n}`, `[警告・止めない] ${f}: ${id} は本番待ちと書くが、スイッチ ${n} は RELEASED (本番) にある。「有効」に直す (R-03 ②)`);
+          if (!wait && /^有効/.test(seg) && !released.has(n)) res.set(`${f}:${id}:出ていない:${n}`, `[警告・止めない] ${f}: ${id} は有効と書くが、スイッチ ${n} は RELEASED に無い (本番に出ていない)。「オーナー OK 済み・本番待ち (スイッチ ${n})」に`);
+        }
+      }
+    }
+    return res;
+  };
+  const fNow = findF(pn);
+  const fOld = process.argv.includes("--list-f") ? new Map() : findF(po);
+  const fNew = [...fNow].filter(([k]) => !fOld.has(k) && (process.argv.includes("--list-f") || changed.includes(k.split(":")[0]))).map(([, v]) => v);
+  if (RULES_F_BLOCK) out.push(...fNew.map((v) => v.replace("[警告・止めない] ", "[止め] "))); else if (fNew.length) console.log(fNew.join("\n"));
 }
 
 // 知らせは止めない。数えるために 1 行ずつ控える (過去の commit への当て直し --head の時は控えない)
