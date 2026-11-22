@@ -133,7 +133,7 @@ export async function refreshDaily(): Promise<void> {
   save();
 }
 
-const JST = 9 * 3600_000, H16 = 16 * 3600_000, DAY = 24 * 3600_000;
+export const JST = 9 * 3600_000, H16 = 16 * 3600_000, DAY = 24 * 3600_000;
 /** スタートの締め切り = 16:00 から 22 時間 50 分 = 14:50 (D-01) */
 const START_CLOSE = 22 * 3600_000 + 50 * 60_000;
 /** 16:00 JST 区切りの日の番号。その日の 16:00 の日付で呼ぶ */

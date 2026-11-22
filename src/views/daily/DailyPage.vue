@@ -16,7 +16,7 @@ import { pageZoom } from "../../utils/zoom";
 import { isPhoneWidth } from "../../utils/use-phone";
 import { daily, dayNoOf, getTry, myAwards, myBox, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
 import { baseArt } from "../../components/art/base-art";
-import { goDaily, seatListUnder, useRankRecipe } from "./daily-open";
+import { dropRecipeHash, goDaily, seatListUnder, useRankRecipe } from "./daily-open";
 import { DAILY_SKIN_KEY, skinById, skinOfDay, skinVars } from "./skin/skin";
 import DailyHero from "./DailyHero.vue";
 import DailyName from "./DailyName.vue";
@@ -36,6 +36,8 @@ const postEmu = computed(() => view.value === "detail" && q.value === "post-emu"
 const skins = computed(() => view.value === "detail" && q.value === "skins");
 // 挑戦の URL を直に開いた時は戻るで一覧へ (D-37k)
 seatListUnder();
+// 順位のレシピから戻った時に #recipe= を残さない (D-50b)
+onMounted(dropRecipeHash);
 
 /** 一覧の読み直しの合図 (称号を選んだ時) */
 const stamp = ref(0);
@@ -147,7 +149,8 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
             <p data-daily-week-note class="daily-week-note">{{ tr("投稿されたお題がある日は、そちらを優先します (下の部位と違うこともあります)", "On days with a posted challenge, the post comes first (it may differ from the slot below)") }}</p>
             <ul data-daily-pending class="daily-tiles">
               <li v-for="d in slots" :key="d.id" :data-daily-slot="d.today ? 'today' : d.t ? (solved(d.t) ? 'solved' : 'closed') : 'future'">
-                <button type="button" class="daily-tile" :disabled="!d.t" @click="d.t && goDaily({ view: 'detail', q: d.t.id })">
+                <!-- 今日の枠は押せない (今日の印だけ、上の今日のお題と同じ物になる。スマホのデイリーの導線 6、11-23) -->
+                <button type="button" class="daily-tile" :disabled="!d.t" :aria-current="d.today ? 'date' : undefined" @click="d.t && !d.today && goDaily({ view: 'detail', q: d.t.id })">
                   <span class="g-slot daily-tile-art" :class="d.today ? 'on' : ''"><img v-if="d.t" :src="baseArt(d.t.base) ?? undefined" alt="" /><b v-if="d.t && solved(d.t)" class="daily-tile-done">✓</b></span>
                   <span class="daily-tile-name">{{ d.t ? tr(d.t.baseJa, d.t.base) : tr(d.part.ja, d.part.en) }}</span>
                   <small>{{ d.label }}</small><small v-if="d.t">{{ tr(`MOD ${d.t.modCount} つ`, `${d.t.modCount} mods`) }}</small><small v-if="d.t" class="daily-tile-tries" data-daily-tile-tries>{{ tr(`${triedOf(d.t)} 人挑戦`, `${triedOf(d.t)} tried`) }}</small>

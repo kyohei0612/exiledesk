@@ -169,7 +169,11 @@
 .daily-tile-art { position: relative; display: grid; place-items: center; width: 58px; height: 58px; }
 .daily-tile-art img { width: 44px; height: 44px; object-fit: contain; }
 .daily-tile-done { position: absolute; right: 5px; bottom: 2px; font-size: 14px; color: var(--skin-title); text-shadow: 0 1px 2px var(--exile-color-black); }
-.daily-tile-name { min-width: 0; }
+/* 名前は枠の幅で折り返す (U-53c。縦に並べる flex の中で字の幅のまま伸び、隣の枠と重なっていた = スマホのデイリーの導線 7、11-23) */
+.daily-tile-name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+/* 今日の枠は押せない、今日の印だけ (導線 6、11-23。一覧の上の今日のお題と同じ物しか開かなかった) */
+.daily-tile[aria-current] { cursor: default; }
+.daily-tile[aria-current]:hover { background: none; color: inherit; }
 .daily-tile small { font-size: 12px; color: var(--skin-dim); white-space: nowrap; }
 [data-daily-slot="future"] .daily-tile { opacity: 0.45; }
 [data-daily-slot="today"] .daily-tile-name { color: var(--skin-title); }

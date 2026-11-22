@@ -10,7 +10,8 @@ import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
 import { useViewOnlyWidth } from "../../utils/use-phone";
 import { goDaily } from "./daily-open";
-import { canStartAt, getTry, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, type DailyTopic } from "./daily-api";
+import { canStartAt, DAY, getTry, H16, JST, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, type DailyTopic } from "./daily-api";
+import { phoneDevice } from "../../utils/phone-pc-view";
 import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
 import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
@@ -20,8 +21,16 @@ import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
 import { eleTopicOf } from "./daily-ele";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
-/** 挑戦できない幅 (D-70 = 1280 未満。スイッチ dailyFit で D-70b = シミュの木と同じ 768 未満) */
-const phone = useViewOnlyWidth();
+/** 挑戦できない幅 (D-70 = 768 未満) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
+const narrow = useViewOnlyWidth();
+const pcOn = phoneDevice();
+const phone = computed(() => narrow.value || pcOn);
+/** 今日のお題の期間 (16:00 から次の日の 16:00、JST。D-50k、導線 5) */
+const period = computed(() => {
+  const s = props.topic.dayNo * DAY + H16 - JST;
+  const md = (ms: number): string => { const d = new Date(ms + JST); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+  return `${md(s)} 16:00 〜 ${md(s + DAY)} 16:00`;
+});
 /** ラベルと数を離さない空き (D-50j、スイッチ dailyWrap。閉じている間は普通の空き) */
 const sp = " ";
 const art = computed(() => baseArt(props.topic.base));
@@ -82,6 +91,8 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
           <div class="daily-plate"><p class="daily-veil-name">{{ name }}</p></div>
           <p class="daily-meta">{{ tr(`狙う MOD${sp}${topic.modCount}${sp}つ、アイテムレベル${sp}${topic.ilvl}`, `${topic.modCount} target mods, item level${sp}${topic.ilvl}`) }}<template v-if="slot">{{ tr(`、${slot.ja}の日`, `, ${slot.en} day`) }}</template></p>
           <p v-if="topic.fromBox" class="daily-meta">{{ tr("クラフトボックスの投稿から", "From the craft box") }}</p>
+          <!-- 今日のお題の期間 (D-50k、日曜の昼に「今日のお題」が土曜の物で迷った、導線 5) -->
+          <p v-if="today" data-daily-period class="daily-meta">{{ tr(`期間 ${period}`, `${period} JST`) }}</p>
         </div>
       </div>
       <!-- 締めた日・挑戦済みの人は狙いを完成形のカードで (D-37e・D-37e2)。挑戦前・挑戦中の今日のお題は伏せたまま (D-32b) -->
@@ -90,6 +101,8 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         <p v-if="closed" data-daily-closed class="daily-sub">{{ tr("この日は締めた。お題と順位は見られるが、挑戦はできない。", "This day is closed. You can see the challenge and ranking, but not take it.") }}</p>
         <!-- スマホの端末は PC の挑戦ボタンと同じ働きの「PC 版を表示して挑戦」(D-70c、スイッチ dailyPcView)。出せない時は今の字 -->
         <PcPlayButton v-else-if="action && !over" :resume="!!t" @go="start"><p data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p></PcPlayButton>
+        <!-- 押す前に PC と同じ注意と「横持ちで組む」(D-70c、導線 3) -->
+        <p v-if="pcOn && !closed && action && !over" data-daily-pc-note class="daily-sub">{{ t ? tr("横持ちで組みます。", "You build it in landscape.") : tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。横持ちで組みます。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day. You build it in landscape.") }}</p>
         <p v-else data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p>
         <!-- スマホも提出の記録の行のすぐ下にシェア (PC と同じ並び、11-11 オーナー「シェアはやっぱこの画面だな」) -->
         <p v-if="t?.submitted && t.best" data-daily-solved class="mt-2 text-[14px]">{{ tr(`提出済み: 完成 1 個あたり ${t.best.cost} 神 (完成率 ${t.best.rate}%)`, `Submitted: ${t.best.cost} div per finished item (${t.best.rate}% finished)`) }}</p>

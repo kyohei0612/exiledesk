@@ -10,6 +10,15 @@ import { dailyPage, type DailyView } from "../../state/web-page";
 import { DAILY_BUILT, rankRecipeOf, viewPost } from "./daily-api";
 import { fillBothAims } from "./daily-both-aims";
 
+/**
+ * デイリーのページに戻った時、URL の #recipe= を外す (D-50b)。上の openRankRecipe は木を開くために一覧の履歴に #recipe= を置くので、
+ * ブラウザの戻るで一覧へ来るとそのまま残っていた (11-22 スマホのデイリーの導線 1)。履歴の番号 (state) はそのまま
+ */
+export function dropRecipeHash(): void {
+  if (!location.hash.startsWith("#recipe=")) return;
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 外せなくても読める */ }
+}
+
 /** 開けたら true。今日の分・木が無い・つながらない時は false (画面が一言出す) */
 export async function openRankRecipe(id: string, name: string, day: string): Promise<boolean> {
   const got = await rankRecipeOf(id, name);
