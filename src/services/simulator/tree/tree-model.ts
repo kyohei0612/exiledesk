@@ -360,7 +360,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 印の無い木の乱数のフラクチャー (hand.pick) は当たり + 外れ (どの MOD が固定されるかは乱数。起こりうる結果が取れない時の既定、要望 8a159e29)
   const want = only ? OUT_ORDER.filter((k) => only.some((o) => o.out === k)) : hand.pick === "random" ? (["hit", "junk"] as OutKind[]) : noLost ? outsOf.filter((k) => k !== "lost") : outsOf;
   // 「2 つとも付いた」の当たり (鍵 a:、S-22d) は狙いの一覧に入れず、下で鍵ごとの箱にする (入れると同じ狙いの鍵の無い箱が 2 つできた)
-  if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])); if (hs.length) aims = hs; }
+  // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = S-210 の枝の突き合わせ、11-22)
+  if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length) aims = hs; }
   // 当たりの箱は完成の狙いの順に並べる (手ごとに順が違った、10-26 モンキー 7 の 17)。完成の狙いに無い物は後ろ
   const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
   aims = [...aims].sort((x, y) => order(x) - order(y));
