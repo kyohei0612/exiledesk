@@ -1,4 +1,7 @@
 {
+  "0.1.780": [
+    "Made the notice at the top of the Cosmetics page shorter and easier to spot"
+  ],
   "0.1.779": [
     "The Cosmetics tab is back in the top bar",
     "Fixed daily final tallies sometimes counting submissions that aimed for two \"any elemental resistance\" mods as 0% complete",
