@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| コードの中だけの線 K1〜K4・A6 の直し (スイッチ無し、オーナー 11-23「おススメでおk」「おk 両方おすすめで」、ブラック 154): K1・K2 始まりの箱のベースの値段の比べ (✦ ちょうど 1 つだけ・始まりの MOD 2 つ以上も比べる、S-44b)・K3 前の木の読み替えで ✦・冒涜の火・冷気・雷も「いずれか」(S-10h ④)・K4 完成形の品の ✦ を数によらず (S-11c、見た目は同じ)・A6 4 MOD を買う道は (ベース代 + フラクチャー) × 3 (S-44、数は前と同じ)・開発版の口 `__simMonkey` を消した。K3 だけ利用者に見える、ほかは更新内容に書かない | a65423b84・a59a6d6ac | 前に保存した木を開いた時、フラクチャー (✦) や冒涜で狙う火・冷気・雷耐性も「いずれかの元素耐性」として読み込むようにしました | When you open a tree saved earlier, fire, cold and lightning resistance targets set to fracture (✦) or desecrate are now also read as "any Elemental Resistance" |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
