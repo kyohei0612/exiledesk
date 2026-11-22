@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * TurnSideways.vue — スマホで木を組む画面 (シミュの木・デイリーの挑戦、U-53d) が縦持ちの間、上のヘッダー (スマホの形) は出したまま、
- * その下を「画面の向きのロックを解除し、スマホを横にしてください」と「横向きで表示」の案内にする (スイッチ phonePcView、2026-11-17)。
+ * その下を「画面の向きのロックを解除し、画面を横にしてください」と「横向きで表示」の案内にする (スイッチ phonePcView、2026-11-17)。
  * 横にすると消えて、同じページのまま PC の画面で遊べる (utils/phone-pc-view.ts)。iPhone の Safari は向きを固定できないので案内で止める。挑戦の時間は止まらない。
  * 「横向きで表示」は端末は縦のまま中身を 90 度回して PC の画面を描く (utils/turn-page.ts)。回している間は右上に「横向き表示をやめる」。
  * 縦持ちの間は頁の幅はスマホのまま (案内の字は px)。ヘッダーから他の画面へ移れる (オーナー 11-17「ヘッダーはあったがええな」)。
@@ -35,16 +35,16 @@ function back(): void {
 <template>
   <!-- 回している間は右上に戻すボタン (もう一度押すとやめる) -->
   <button v-if="turned" type="button" class="g-btn sm turn-sideways-back" data-turn-sideways-unrotate @click="setTurned(false)">{{ tr("横向き表示をやめる", "Stop sideways view") }}</button>
-  <div v-if="on" data-turn-sideways role="alertdialog" :aria-label="tr('画面の向きのロックを解除し、スマホを横にしてください', 'Turn off rotation lock and turn your phone sideways')" class="turn-sideways">
+  <div v-if="on" data-turn-sideways role="alertdialog" :aria-label="tr('画面の向きのロックを解除し、画面を横にしてください', 'Turn off rotation lock and turn your screen sideways')" class="turn-sideways">
     <div class="turn-sideways-phone" aria-hidden="true"><span /></div>
-    <p class="turn-sideways-title">{{ tr("画面の向きのロックを解除し、スマホを横にしてください", "Turn off rotation lock and turn your phone sideways") }}</p>
+    <p class="turn-sideways-title">{{ tr("画面の向きのロックを解除し、画面を横にしてください", "Turn off rotation lock and turn your screen sideways") }}</p>
     <!-- ロックを外せない・外したくない時: 端末は縦のまま、中身を横向きに回して描く (オーナー 11-17「回転ボタンは９０度ロック中でも変えてくれる？」→「ならあったがええ」) -->
     <div class="turn-sideways-acts">
       <button type="button" class="g-btn turn-sideways-btn" data-turn-sideways-back @click="back">{{ tr("← 戻る", "← Back") }}</button>
       <button type="button" class="g-btn-red turn-sideways-btn" data-turn-sideways-rotate @click="setTurned(true)">{{ tr("横向きで表示", "Show sideways") }}</button>
     </div>
     <!-- 時間の一文はデイリーの挑戦の時だけ (シミュの木に時間は無い、d13 11-17) -->
-    <p class="turn-sideways-note">{{ tr("ロックを外さずに遊ぶ時に。押したらスマホを左へ倒して持つ。", "To play without turning off the lock. After tapping, hold the phone turned to the left.") }}<template v-if="dailyPage?.view === 'start'">{{ tr("挑戦の時間は止まりません。", " The challenge clock keeps running.") }}</template></p>
+    <p class="turn-sideways-note">{{ tr("ロックを外さずに遊ぶ時に。押したら端末を左へ倒して持つ。", "To play without turning off the lock. After tapping, hold the device turned to the left.") }}<template v-if="dailyPage?.view === 'start'">{{ tr("挑戦の時間は止まりません。", " The challenge clock keeps running.") }}</template></p>
   </div>
 </template>
 
@@ -59,7 +59,7 @@ function back(): void {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  padding: 0 28px 44px;
+  padding: 0 16px 44px;
   background: var(--exile-color-bg-canvas, #0b0a08);
   color: var(--exile-color-text-primary, #e8dcc0);
   text-align: center;
@@ -109,7 +109,7 @@ function back(): void {
 }
 .turn-sideways-btn {
   min-height: 48px;
-  padding: 0 24px;
+  padding: 0 10px;
   font-size: 16px;
 }
 .turn-sideways-note {

@@ -238,7 +238,7 @@ watch(() => wantPc(turned.value), (on) => { setPcView(on); fitZoom(); }, { immed
     <LeaveConfirm /><!-- ツリーの作りかけで外へ移る前の確かめ (web/page.ts の setLeaveGuard) -->
     <ToTop /><!-- スマホの「上へ戻る」(全部の画面の右下) -->
     <TreeLoadingCover /><!-- 共有 URL で開いた時は頁を読み始めた時から木が入るまで「レシピ読み込み中…」(S-196f2、スイッチ sharedOpenCover) -->
-    <TurnSideways /><!-- スマホで木を組む画面が縦持ちなら「画面の向きのロックを解除し、スマホを横にしてください」(U-53d) -->
+    <TurnSideways /><!-- スマホで木を組む画面が縦持ちなら「画面の向きのロックを解除し、画面を横にしてください」(U-53d) -->
     <!-- スマホの広告の枠: 上の帯の下に 1 つ。棚・「ベースを変える」から指 1 本分離す (誤タップは規約違反。utils/ads.ts) -->
     <div v-if="phone && textPage" class="mb-4 flex justify-center pt-2 empty:hidden"><AdSlot id="phone-top" :w="320" :h="100" :tick="pageTick" /></div>
     <component :is="DailyGoingPill" v-if="DailyGoingPill" />

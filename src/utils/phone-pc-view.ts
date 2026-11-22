@@ -5,7 +5,7 @@
  * 縦持ちの間は元のスマホの画面のまま、ヘッダーの下を for-share/TurnSideways.vue の案内 (横にしてください・横向きで表示) にする。
  * WebApp が木を組む画面かどうか (treeShown) と回しているか (turned) を見て setPcView を呼ぶ。
  */
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { isTouchOnly, PHONE_MAX } from "./use-phone";
 
 /** 木を組む画面の頁の幅 (U-53 の境と同じ) */
@@ -19,6 +19,9 @@ export const phoneDevice = (): boolean => typeof screen !== "undefined" && isTou
 
 /** 木を組む画面を出している (WebApp が書く) */
 export const treeShown = ref(false);
+/** 見るだけで開いた木 (デイリーの順位のレシピ D-50b)。立っている間は縦持ちの案内を出さず、縦持ちはスマホの見るだけの画面 (S-94) のまま。横持ちは今までどおり PC の画面。木を組む画面を離れたら倒す */
+export const peekTree = ref(false);
+watch(treeShown, (on) => { if (!on) peekTree.value = false; });
 /** 縦持ち (頁の形で見る。viewport を 1280 にしても縦持ちは縦長のまま、横持ちは横長) */
 export const portrait = ref(false);
 if (typeof matchMedia === "function") {
@@ -29,8 +32,8 @@ if (typeof matchMedia === "function") {
 /** 縦持ちの案内を出す時 (スマホの端末で木を組む画面、縦持ち、回していない)。turned は turn-page.ts から渡す */
 // 反応する値 (treeShown・portrait) を先に読む。phoneDevice() は反応しないので、先に偽で切れると向きの変わりを見張らなくなる (向きで screen.width が 1280 をまたぐ端末で縦に戻しても案内が出ない、d13 11-17)
 export const guideOn = (turned: boolean): boolean => {
-  const shown = treeShown.value, tall = portrait.value;
-  return shown && tall && !turned && phoneDevice();
+  const shown = treeShown.value, tall = portrait.value, peek = peekTree.value;
+  return shown && tall && !turned && !peek && phoneDevice();
 };
 
 /** 今 PC の画面にしている */
