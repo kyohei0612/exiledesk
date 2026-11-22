@@ -8,6 +8,7 @@ import { modListFor, tiersOfMod, type ListRow } from "../../services/craft-stage
 import { baseStatsOf } from "../../services/craft-stage/stage-bases";
 import { clientClassOf, ENGINE_CATEGORIES, handsOf, inGroup, kindOf } from "../../services/mods/item-classes";
 import { goalBlock } from "../../services/simulator/sim-engine";
+import { sharesFamily } from "../../services/mods/mod-rules";
 import { lang } from "../../i18n/lang";
 import { DAILY_TYPES } from "./daily-types";
 import { fullMods, noNormalBase } from "./daily-check";
@@ -117,6 +118,8 @@ export function fullAimsOfSample(data: PatchData, s: DailySample, ilvl = TOPIC_I
   return essenceFill(data, s.base, ilvl, aims);
 }
 
+/** 一覧の行 2 つが同じ系統か (系統の比べは mod-rules = E-11。行の id は MOD の id) */
+const sameRowFamily = (data: PatchData, r: ListRow, e: ListRow): boolean => { const a = data.mods.get(r.id), b = data.mods.get(e.id); return !!a && !!b && sharesFamily(a, b); };
 /**
  * フル MOD に 1 つ足りない忍者の品に、完全なエッセンスの MOD を 1 つ足してフル MOD にする (D-04b ②、11-11 オーナー「5 MODとかで必須にエッセンスなかったら足したら？6モッドに出来るやろ」)。
  * 宝飾品も同じ (11-11 オーナー「とにかく6モッドが条件絶対」「指輪なら他の指輪」)。もうエッセンスがある品・足しても付かない品は null = 呼ぶ側 (planWeek・nextFullSample) が同じ部位の別の品へ。
@@ -131,7 +134,7 @@ export function essenceFill(data: PatchData, base: string, ilvl: number, aims: r
   if (!ess.length || aims.some((a) => { const r = rowOfAim(rows, a); return !!r && r.group !== "normal"; })) return null;
   const norm = rows.filter((r) => r.group === "normal");
   const sideTotal = (side: string) => norm.filter((r) => r.side === side).reduce((n, r) => n + r.weight, 0) || 1;
-  const natural = (e: ListRow) => { const n = norm.find((x) => !!x.family && x.family === e.family); return n ? n.weight / sideTotal(n.side) : 0; };
+  const natural = (e: ListRow) => { const n = norm.find((x) => sameRowFamily(data, x, e)); return n ? n.weight / sideTotal(n.side) : 0; };
   const texts = aimTextsOf(data, base, ilvl);
   const plain = aims.map((a) => ({ modId: a.modId, tier: a.tier }));
   const cands = ess.map((e) => {
@@ -184,7 +187,7 @@ export function essenceSwap(data: PatchData, base: string, ilvl: number, aims: r
   // 11-11 オーナー「同じMODなら普通にエッセンスに変えたらええんやないかそもそもやが」)。順は 同じ系統 → 確率の高い方 → 持つ人が少ない方
   // ただし段 (数字) を下げる替え方はしない: 同じ系統でもエッセンスの値が狙いより小さければ替えない (11-11 オーナー「優先はMODのティアね同じ以下ならエッセンスで代用ってだけで、減らしてOKじゃないからな」)。
   // 値は字の数字の合計で比べる (同じ系統なら字の形が同じなので比べられる。近接スキルのレベル +4 とアタックスキルのレベル +2 は 4 > 2 で替えない)
-  const sameFam = (r: ListRow, e: ListRow) => !!r.family && r.family === e.family;
+  const sameFam = (r: ListRow, e: ListRow) => sameRowFamily(data, r, e);
   const valOf = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).reduce((n, x) => n + Number(x), 0);
   let best: { i: number; same: boolean; pct: number; held: number; to: GenAim; essence: string } | null = null;
   for (const e of ess) {

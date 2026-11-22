@@ -7,9 +7,8 @@ import type { PatchData } from "../../services/craft-stage/engine";
 import { healRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { runTree, withStartCost } from "../../services/simulator/tree/tree-run";
 import { runPrice, runShown } from "../../services/simulator/tree/run-price";
-import { aimOpts, sampleOf, targetsOf } from "../../services/simulator/tree/tree-sample";
-import { isAimMod } from "../../services/simulator/tree/tree-aim";
-import { tierNoOf } from "../../services/craft-stage/tier-rank";
+import { sampleOf } from "../../services/simulator/tree/tree-sample";
+import { aimModHit, unmetAims } from "../../services/simulator/tree/tree-hit";
 import type { StageItem, StageMod } from "../../services/craft-stage/engine";
 import { flag } from "../../web/release-flags";
 import { newJudgeNow, setJudgeDay } from "./daily-judge-day";
@@ -17,8 +16,7 @@ import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { rebuildTree } from "../simulator/tree/tree-rebuild";
 import { tidyJunk } from "../simulator/tree/tree-hand-plan";
 import { NO_FRAC, fillTopicDoc } from "./daily-aims";
-import { lowHitOf } from "./daily-hit";
-import { eleAim, eleUnmet, setEleTopic } from "./daily-ele";
+import { eleAim, setEleTopic } from "./daily-ele";
 import type { GenAim } from "./daily-gen";
 import { freshItem } from "../../services/craft-stage/engine";
 import { marketStore } from "../../state/market-store";
@@ -40,31 +38,16 @@ export const fourOnlyOn = (day: string): boolean => day.replace(/^d/, "") >= FOU
 export { NEW_JUDGE_FROM, newJudgeOn, setJudgeDay } from "./daily-judge-day";
 
 /**
- * その MOD がお題の狙い a に当たるか (D-35b: 完成は MOD の種類と段だけ、付けた手は問わない)。シミュと同じ isAimMod に加え、
- * エンジンの当たりが別物にするエッセンスの MOD と普通の MOD (どちらの向きも) を、同じ系統で効果の文も同じなら当たりにする。段は段の名前の T で比べる
- * (エッセンスの MOD の段の名前は普通の MOD の段に合わせてある、apply-essence の normalTierOf)。11-11 オーナー「このデイリーの形で完成にならないわけは」
- * (スペルクリティカルが上級エッセンスの版で付き、狙いの普通の MOD と別に見て提出を止めた)
+ * その MOD がお題の狙い a に当たるか (D-35b)。判定はシミュの当たりの置き場 tree-hit の aimModHit (オーナー 11-22、spec-fix-decisions.md の 3)。
+ * デイリーが決めるのは段の下の端で比べるか (D-35b ⑤、スイッチ dailyLowHit。日の門 NEW_JUDGE_FROM の日のお題から) だけ
  */
-export function dailyHit(data: PatchData, m: StageMod, a: { modId: string; tier: number }): boolean {
-  if (isAimMod(m, targetsOf(data, [a]), aimOpts(data))) return true;
-  if (m.unrevealed) return false;
-  // 値の下の端で比べる (D-35b ⑤、スイッチ dailyLowHit): 合金の 2 行の MOD・値が文に直に書かれた完全なエッセンス・共通の文の強化のエッセンスも、
-  // 段の幅の下の端がお題の段に届けば当たり。値の幅が普通の段と合わず自分の番号で読まれていたエッセンスは、届かなければ外れ。比べられない時だけ下の前の比べ方
-  // 効くのは日の門の日のお題から (NEW_JUDGE_FROM。前の日のお題は下の前の比べ方のまま)
-  if (flag("dailyLowHit") && newJudgeNow()) { const low = lowHitOf(data, a, m.modId, m.tierIndex); if (low !== null) return low; }
-  const want = data.mods.get(a.modId), got = data.mods.get(m.modId);
-  if (!want || !got || !want.family || got.family !== want.family || got.text !== want.text) return false;
-  return tierNoOf(m) <= a.tier;
-}
+export const dailyHit = (data: PatchData, m: StageMod, a: { modId: string; tier: number }): boolean => aimModHit(data, m, a, flag("dailyLowHit") && newJudgeNow());
 /**
- * 品の MOD で埋まらないお題の狙い。忍者産のお題の火・冷気・雷耐性 (D-06c、daily-ele) は違う元素で数える割り当て、ほかは 1 つずつ dailyHit。
+ * 品の MOD で埋まらないお題の狙い。忍者産のお題の火・冷気・雷耐性 (D-06c、daily-ele の eleAim) は違う元素で数える割り当て、ほかは 1 つずつ dailyHit (tree-hit の unmetAims)。
  * 完成の物差しはここ 1 つ (holdsAll・missingAims)
  */
-function unmetOf<A extends { modId: string; tier: number }>(data: PatchData, mods: readonly StageMod[], aims: readonly A[]): A[] {
-  const ele = aims.filter((a) => eleAim(data, a));
-  const miss = new Set<A>([...aims.filter((a) => !ele.includes(a) && !mods.some((m) => dailyHit(data, m, a))), ...eleUnmet(data, mods, ele, (m, a) => dailyHit(data, m, a))]);
-  return aims.filter((a) => miss.has(a));
-}
+const unmetOf = <A extends { modId: string; tier: number }>(data: PatchData, mods: readonly StageMod[], aims: readonly A[]): A[] =>
+  unmetAims(data, mods, aims, { low: flag("dailyLowHit") && newJudgeNow(), ele: (a) => eleAim(data, a) });
 const holdsAll = (data: PatchData, mods: readonly StageMod[], aims: readonly { modId: string; tier: number }[]): boolean => unmetOf(data, mods, aims).length === 0;
 
 /**
