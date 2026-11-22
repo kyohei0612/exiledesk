@@ -28,11 +28,9 @@ const seed = s.aimPicker.value?.seed ?? null;
 /** 選んでいる物 (決めるまで手元だけ) */
 /** スパムシミュレーターの当たり (web-page.ts の routesTarget。どれか 1 つが付いたら止める。2 つ以上は開発版だけ ROUTES_MAX) */
 const forRoutes = !!s.aimPicker.value?.routes;
-/** 選べる数: スパムシミュレーターは ROUTES_MAX (本番は 1 つ)、次の手で狙うは AIM_MAX まで */
+/** 選べる数: スパムシミュレーターは ROUTES_MAX (3 つ、M-60)、次の手で狙うは AIM_MAX まで */
 const MAX = forRoutes ? ROUTES_MAX : AIM_MAX;
-/** 1 つだけの時は選び直しで入れ替える (今まで通り) */
-const single = MAX === 1;
-const draft = ref<AimPick[]>(forRoutes ? (single ? [] : (routesTarget.value ?? []).map((t) => ({ ...t, label: "" }))) : [...s.aims.value].slice(0, MAX));
+const draft = ref<AimPick[]>(forRoutes ? (routesTarget.value ?? []).map((t) => ({ ...t, label: "" })) : [...s.aims.value].slice(0, MAX));
 if (seed && !draft.value.some((a) => a.modId === seed.modId)) draft.value = [...draft.value, seed].slice(-MAX);
 else if (seed) draft.value = draft.value.map((a) => (a.modId === seed.modId ? seed : a));
 
@@ -51,7 +49,7 @@ const full = computed(() => draft.value.length >= MAX);
 function whyNot(r: ListRow): string | null {
   if (r.on) return tr("付いている", "On item");
   if (r.blocked) return tr("同じ系統が付いている", "Same group on item");
-  if (full.value && !pickedOf(r) && !single) return tr(`${MAX} つまで`, `Max ${MAX}`);
+  if (full.value && !pickedOf(r)) return tr(`${MAX} つまで`, `Max ${MAX}`);
   return null;
 }
 /** チェック: どの段でも (付けば当たり) = このアイテムレベルで付く一番下の段以上 */
@@ -64,14 +62,14 @@ function toggle(r: ListRow, e?: Event): void {
   if (new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1) { table.value?.openRow(r.id); if (e?.target instanceof HTMLInputElement) { e.target.checked = false; } return; }
   const t = [...r.tiers].reverse().find((x) => x.ilvl <= s.itemLevel.value) ?? r.tiers[r.tiers.length - 1];
   const p = t ? pickOf(r, t) : null;
-  if (p) draft.value = single ? [p] : [...draft.value, p];
+  if (p) draft.value = [...draft.value, p];
 }
 function pickTier(r: ListRow, t: ListTier): void {
   const cur = pickedOf(r);
   if (!cur && whyNot(r)) return;
   const p = pickOf(r, t);
   if (!p) return;
-  draft.value = cur ? draft.value.map((a) => (a === cur ? p : a)) : single ? [p] : [...draft.value, p];
+  draft.value = cur ? draft.value.map((a) => (a === cur ? p : a)) : [...draft.value, p];
 }
 const isPickedTier = (r: ListRow, t: ListTier): boolean => { const c = pickedOf(r), { modId, idx } = idOf(r, t); return !!c && c.modId === modId && c.minTierIndex === idx; };
 const isCoveredTier = (r: ListRow, t: ListTier): boolean => { const c = pickedOf(r), { modId, idx } = idOf(r, t); return !!c && c.modId === modId && idx >= c.minTierIndex; };
@@ -108,7 +106,7 @@ function decide(): void {
   <!-- 窓の動き (Esc・後ろを押す・×・後ろのページを止める) は ModalShell (2026-10-10 これが原点) -->
   <ModalShell :open="true" rec="aim-dialog" :title="forRoutes ? tr('スパムで狙う MOD', 'Mod to spam for') : tr('次の手で狙う', 'Target next move')" :close-title="tr('やめる', 'Cancel')" full-on-phone :width="'w-[1120px] max-w-full'" body-class="px-3 py-2" @close="close">
     <template #header>
-      <span class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ draft.length }} / {{ MAX }} · {{ forRoutes ? (single ? tr("1 つ選ぶ", "Pick one") : tr("どれか 1 つ付いたら当たり", "Hit when any one rolls")) : tr("全部付いて当たり", "Hit when all roll") }}</span>
+      <span class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ draft.length }} / {{ MAX }} · {{ forRoutes ? tr("どれか 1 つ付いたら当たり", "Hit when any one rolls") : tr("全部付いて当たり", "Hit when all roll") }}</span>
     </template>
     <template #subheader>
       <p v-if="draft.length" class="mt-1 flex flex-wrap gap-1">

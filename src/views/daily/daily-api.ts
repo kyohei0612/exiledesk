@@ -294,7 +294,7 @@ export async function noteTry(id: string, note: string, now = Date.now()): Promi
  */
 export async function livePost(id: string, acts: readonly object[], last = false): Promise<boolean | null> {
   const a = auth(), t = daily.local.tries[id];
-  if (!a || !t || t.ended || (LIVE_NO_LOG && optedOut())) return false;
+  if (!a || !t || t.ended || optedOut()) return false; // 「記録しない」の端末から挑戦中の控えを送らない (D-57b)
   try {
     const r = await fetch(`${API}/daily/live`, { method: "POST", credentials: "omit", keepalive: last, headers: { "content-type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ ...a, id, tree: t.tree ?? null, acts }) });
     if (!r.ok) return null;
@@ -307,10 +307,6 @@ export async function livePost(id: string, acts: readonly object[], last = false
 
 /** その日の順位をスコアで並べるか (D-02b、出すまでは開発版の画面だけ) */
 export const rankByScore = (id: string): boolean => byScore(id, DEV_BUILD);
-/** 挑戦済み (提出・諦め・時間切れ) の人には今日のお題でも品の絵の代わりに完成形のカード (D-37e2、11-11 オーナー「挑戦済みならここアイテムカード完成形のMOD表示していいのでは挑戦後だし」)。オーナー 11-11 見た目「おｋ」で本番も */
-export const TRIED_CARD: boolean = true;
-/** 挑戦中 (始めて時間が残り・提出も諦めもしていない) も順位の数字と一言をぼかす (D-50、11-16 オーナー「ここモザイクかけてくれ」)。v0.1.745 で本番 (戻す時は false) */
-export const VEIL_PLAYING: boolean = true;
 /**
  * 順位 (D-50)。解決だけ、費用の安い順 (D-02b の日からはスコアの小さい順、同じなら使った時間の短い人)、それも同じなら先の人 (サーバーの並びのまま = 安定の並べ替え)。
  * 自分の行はサーバーの数が正 (回し直しで差し替えた数も出す、11-11 ブラック 82)。サーバーの表は 60 秒古いことがあるので、サーバーに自分の行がまだ無い間だけこの端末の記録を足す
@@ -341,8 +337,6 @@ export async function rankRecipeOf(id: string, name: string): Promise<{ recipe: 
 export const DAILY_BUILT: boolean = DEV_BUILD;
 /** 写しの上限 (縮めた字数)。超える木は写しを付けない (開く時は打ち方から組み直して注記、D-50h) */
 export const BUILT_Z_MAX = 16 * 1024;
-/** 「記録しない」の端末から挑戦中の控えを送らない (D-57b、オーナー 11-13「やめる」)。11-16 の出しから本番も true */
-export const LIVE_NO_LOG = true;
 /** 端末で「記録しない」を選んだか (utils/no-log.ts の控えと同じ鍵)。手元の開発版・録画の時の「送らない」は見ない = 開発版は手元の口に置くだけなので試せる */
 const optedOut = (): boolean => { try { return localStorage.getItem("exiledesk.noLog") === "1"; } catch { return false; } };
 /**

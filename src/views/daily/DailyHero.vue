@@ -10,7 +10,7 @@ import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
 import { useViewOnlyWidth } from "../../utils/use-phone";
 import { goDaily } from "./daily-open";
-import { canStartAt, getTry, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, TRIED_CARD, type DailyTopic } from "./daily-api";
+import { canStartAt, getTry, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, type DailyTopic } from "./daily-api";
 import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
 import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
@@ -45,7 +45,7 @@ const over = computed(() => !!t.value && (!!t.value.ended || left.value <= 0));
 /** 完成形のカードに出す狙い: 締めた日はお題の狙い (D-37e)、今日のお題は挑戦済みの人だけ挑戦の控えの狙い (D-37e2)。挑戦前・挑戦中は伏せたまま (D-32b) */
 /** 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で見せる (D-06c。決めは挑戦の画面と同じ 1 か所) */
 const eleCard = computed(() => eleTopicOf(props.topic.fromBox, cardAims.value));
-const cardAims = computed(() => props.topic.aims ?? (TRIED_CARD && over.value && t.value?.aims?.length ? t.value.aims : null));
+const cardAims = computed(() => props.topic.aims ?? (over.value && t.value?.aims?.length ? t.value.aims : null));
 /** 完成形のカードの品質 (D-03d): 狙いと同じ出し分け */
 const cardQuality = computed(() => (props.topic.aims ? props.topic.quality : t.value?.quality) ?? null);
 // 置き場でリセットされた挑戦は、端末の控えが終わったままだと「挑戦済み」で始め直せなかった (11-10、要望 c28f225a の後)。今日のお題で控えが終わっている時だけ、開いた時に 1 回サーバーに行があるかを聞く

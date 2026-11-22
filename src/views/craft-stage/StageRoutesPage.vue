@@ -14,7 +14,7 @@ import { aimRangeText } from "./aim-text";
 import { runePrep } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { craftStage as s, iconOf, nameOf, priceOf } from "../../state/craft-stage";
-import { ROUTES_MAX, ROUTES_MULTI_ON, routesLuck, routesOpen, routesRunes, routesShared, routesTarget } from "../../state/web-page";
+import { ROUTES_MAX, routesLuck, routesOpen, routesRunes, routesShared, routesTarget } from "../../state/web-page";
 import { revealNext } from "../../utils/keep-place";
 import StageRoutesIntro from "./StageRoutesIntro.vue";
 import StageRouteRunes from "./StageRouteRunes.vue";
@@ -73,10 +73,9 @@ const prep = computed(() => (s.data.value && !fromItem.value ? runePrep(s.data.v
  * 始めの状態を今のクラフトのアイテムにする (2026-10-22 要望 51092b58、オーナー「現在のクラフトを参照した状態からカオススパムできるようにしたらええんやない」)。
  * カオスの道だけ、フラクチャー・品質・ルーン込みでそのアイテムから打つ (route-race.ts の from)。2026-10-22 オーナー OK で本番へ (v0.1.593)。null = 決まりの形
  */
-const FROM_ON = true;
 const fromItem = shallowRef<StageItem | null>(null);
 /** 今のアイテムから始められるか (MOD のあるレアでコラプトしていない) はエンジンの routeFromBlock (M-63、オーナー 10-31「てかコラプトはカレンシーなくね」) */
-const canFrom = computed(() => FROM_ON && !!s.item.value && !routeFromBlock(s.item.value));
+const canFrom = computed(() => !!s.item.value && !routeFromBlock(s.item.value));
 /** 実際に打ち始める形: 今のアイテムに狙いのルーンが足りなければ嵌めた形 (M-63)。クラフト台は当たった形を置くまで変わらない */
 const fromWorn = computed(() => (fromItem.value && s.data.value ? wearAimRunes(s.data.value, fromItem.value, runeNeed.value) : null));
 const fromStart = computed(() => fromWorn.value?.item ?? null);
@@ -105,7 +104,7 @@ const shownRoutes = computed(() => (fromItem.value ? ROUTES.map((r) => (r.route 
 /** 回す順 (道 × 等級、無印から) はエンジンの ROUTE_ORDER */
 const ORDER = ROUTE_ORDER;
 
-/** 当たり (並べた物のどれか 1 つが付いたら止める。2 つ以上は開発版だけ ROUTES_MULTI_ON) */
+/** 当たり (並べた物のどれか 1 つが付いたら止める。ROUTES_MAX まで並べられる、M-60) */
 const t = computed(() => (routesTarget.value?.length ? routesTarget.value : null));
 /** 当たりごとの文・段・側 (狙いの札と内訳に出す) */
 const aims = computed(() => (t.value ?? []).flatMap((tt) => {
@@ -330,7 +329,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
             <button type="button" data-routes-from-rule class="g-tab !min-h-[28px] !px-2 !text-[12px]" :class="!fromItem ? 'on' : ''" :disabled="busy" @click="setFrom(false)">{{ tr("決まりの形", "Listed start") }}</button>
             <button type="button" data-routes-from-item class="g-tab !min-h-[28px] !px-2 !text-[12px]" :class="fromItem ? 'on' : ''" :disabled="busy || !canFrom" :title="tr('今のクラフトのアイテム (フラクチャー・付いている MOD・品質・ルーン込み) からカオススパム。クラフトのアイテムは変わらない', 'Chaos spam from the current craft item (fractures, mods, quality and runes included). The craft item itself is not changed')" @click="setFrom(true)">{{ tr("今のアイテムから (カオス)", "Current item (Chaos)") }}</button>
           </span>
-          <p class="mt-2 flex flex-wrap justify-center gap-2"><button type="button" data-routes-pick class="g-btn sm" :disabled="busy" @click="pickMod">{{ tr("MOD を選び直す", "Change mod") }}</button><button v-if="ROUTES_MULTI_ON && aims.length < ROUTES_MAX" type="button" data-routes-add class="g-btn sm" :disabled="busy" :title="tr(`当たりを ${ROUTES_MAX} つまで並べられる (どれか 1 つが付いたら止める)`, `Up to ${ROUTES_MAX} targets (stops when any one rolls)`)" @click="pickMod">{{ tr("＋ 当たりを足す", "+ Add target") }}</button></p>
+          <p class="mt-2 flex flex-wrap justify-center gap-2"><button type="button" data-routes-pick class="g-btn sm" :disabled="busy" @click="pickMod">{{ tr("MOD を選び直す", "Change mod") }}</button><button v-if="aims.length < ROUTES_MAX" type="button" data-routes-add class="g-btn sm" :disabled="busy" :title="tr(`当たりを ${ROUTES_MAX} つまで並べられる (どれか 1 つが付いたら止める)`, `Up to ${ROUTES_MAX} targets (stops when any one rolls)`)" @click="pickMod">{{ tr("＋ 当たりを足す", "+ Add target") }}</button></p>
           <!-- 計算開始 ⇔ 中止 (同じ場所のボタンが変わる) -->
           <p class="mt-2"><button type="button" data-routes-start class="min-h-11 w-full max-w-[16rem]" :class="busy ? 'g-btn' : 'g-btn-red'" :disabled="fromBlocked" @click="busy ? stop() : start()">{{ busy ? tr(`中止 (${rows.length} / ${ORDER.length})`, `Stop (${rows.length} / ${ORDER.length})`) : started ? tr(`別の ${RUNS} 人でもう一度計算`, `Again with another ${RUNS}`) : tr("計算開始", "Start") }}</button></p>
           <!-- 読み込み中 (計算の 100 人 × 道・等級 / 裏で 1 人回す)。2026-10-22 オーナー「待ち時間の表示が無いとバグってるのか分からない」 -->
