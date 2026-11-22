@@ -1,4 +1,4 @@
-// ExileDesk の PreToolUse の見張り (10-28 夜に始め、決まりの正は設計図 docs/spec/README.md ⑥ G-30〜54)
+// ExileDesk の PreToolUse の見張り (10-28 夜に始め、決まりの正は設計図 docs/spec/README.md ⑥ G-30〜58)
 // G-32 stash・autostash・add -A / G-33 cd のつなぎ / G-34 本体の reset --hard・ブランチの切り替え
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
 // G-38 本番の出し・G-39 RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
@@ -9,6 +9,8 @@ const os = require("os");
 const path = require("path");
 // 足すのでなく直す (案 B と commit の文の取り出し)。このファイルの隣の部品
 const fixonly = require(path.join(__dirname, "fixonly.cjs"));
+// commit の時の G-56 (古いスイッチ)
+const more = require(path.join(__dirname, "commit-more.cjs"));
 
 const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 // repo の中の物 (.claude/hooks/、入口 run.cjs が main の作業場の物を読む)。道はこのファイルの置き場から引く
@@ -16,9 +18,9 @@ const REPO = path.resolve(__dirname, "../..").replace(/\\/g, "/");
 // フックと登録 (.claude/hooks/・.claude/settings.json) の書き換えは、出しの印とは別の印が要る (オーナーの OK の後にブラックが置き、済んだら消す)
 const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs)|docs\/org\/owners\.txt)$/;
+const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs)|docs\/org\/owners\.txt)$/;
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
-const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|owners\.txt/i;
+const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|owners\.txt/i;
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
@@ -267,11 +269,11 @@ process.stdin.on("end", () => {
     // 作業場 ExileDesk-preview* での checkout / reset は出す・見張りの段取りなので通す
     const inPreview = /git\s+-C\s+["']?[^"'\s]*ExileDesk-preview/i.test(cmd);
 
-    if (gitRe(String.raw`stash\b`).test(cmd)) block("git stash は使わない (ほかの部長の書きかけが消える。R-08)");
+    if (gitRe(String.raw`stash\b`).test(cmd)) block("git stash は使わない (ほかの部長の書きかけが消える。G-32・R-08)");
     if (/--autostash\b/.test(cmd)) block("--autostash は使わない (G-32・R-08)");
-    if (gitRe(String.raw`add\s+(-A\b|--all\b|\.(\s|$|;|&))`).test(cmd)) block("git add -A / git add . は使わない。自分のファイルだけパスで add する (R-08)");
-    if (!inPreview && gitRe(String.raw`reset\s+--hard\b`).test(cmd)) block("git reset --hard は使わない (本体の書きかけが消える)");
-    if (!inPreview && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で)");
+    if (gitRe(String.raw`add\s+(-A\b|--all\b|\.(\s|$|;|&))`).test(cmd)) block("git add -A / git add . は使わない。自分のファイルだけパスで add する (G-32・R-08)");
+    if (!inPreview && gitRe(String.raw`reset\s+--hard\b`).test(cmd)) block("git reset --hard は使わない (本体の書きかけが消える。G-34)");
+    if (!inPreview && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で。G-34)");
     // G-48 (11-22): Bash / PowerShell からフック・台本・持ち物の表を書き換える (sed -i・>・tee・cp・Set-Content・writeFileSync など) のも印が要る。
     //    区切り (; & | 改行) ごとに、守る物の名前と書き換えの語が同じ区切りにあれば止める。heredoc の中身は見ない
     if (!fs.existsSync(HOOKS_MARK)) {
@@ -279,7 +281,7 @@ process.stdin.on("end", () => {
       const hit = noDoc.split(/[;&|\n]+/).find((s) => HOOK_NAME.test(s) && ((!READ_ONLY.test(s) && WRITE_VERB.test(s)) || new RegExp(String.raw`>\s*["']?[^\s;&|]*(?:${HOOK_NAME.source})`, "i").test(s)));
       if (hit) block(`${hooksWhy()}。Bash・PowerShell・台本からの書き換えも同じ (「${hit.trim().slice(0, 60)}」)`);
     }
-    if (/(^|[;&|]\s*)cd\s+[^;&|\n]+?\s*(&&|;)/.test(cmd)) block("cd をつながない (許可の窓で止まる。CLAUDE.md。git -C や絶対パスで)");
+    if (/(^|[;&|]\s*)cd\s+[^;&|\n]+?\s*(&&|;)/.test(cmd)) block("cd をつながない (許可の窓で止まる。G-33。git -C や絶対パスで)");
 
     // 設計図が先 (G-35、10-29 オーナー「全部フックでええんやないか」、G-20): エンジン・エミュ・シミュ・共通の部品のコードの commit は、
     //    同じ commit に docs/spec/ があるか、commit の文に設計図の番号 (S-50b・M-31・E-33 など) が要る
@@ -327,6 +329,9 @@ process.stdin.on("end", () => {
       if (engine === null) block(ownersWhy);
       const golden = goldenBreaks(msg, root, list, engine);
       if (golden.length) block(`エンジンの控え golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
+      // 古いスイッチ (G-56、オーナー 11-23「これは必要だよね開発に」)。今ある古い道の片付けが済むまでは止めず知らせるだけ (オーナー 11-23「おすすめでおk」)
+      const fa = more.flagAgeBreaks(root, list, { all, amend, pending });
+      if (fa.length) notes.push(`古いスイッチ (G-56): ${fa.slice(0, 3).join(" / ")}`);
       const owned = (srcOwners(list, root) || []).filter(([o]) => SPEC_DEPTS.has(o)).map(([, f]) => f);
       const code = [...new Set([...engine, ...owned])];
       // 経緯の紙 (docs/spec/history/) だけでは設計図を直した事にしない (11-22、再レビュー 2)
@@ -420,11 +425,19 @@ process.stdin.on("end", () => {
       if (!used) block("UI のファイルを触る前に、Skill ツールで frontend-design:frontend-design を読む (G-43)。読んだら同じ直しをもう一度");
     }
     if (/src\/web\/release-flags\.ts$/.test(fp)) {
-      const text = String(ti.new_string ?? ti.content ?? "") + (Array.isArray(ti.edits) ? ti.edits.map((e) => e.new_string || "").join("\n") : "");
-      const old = String(ti.old_string ?? "");
-      const touchesReleased = /RELEASED/.test(text) || /RELEASED/.test(old);
-      if (touchesReleased && !releaseOk())
-        block(`RELEASED への書き足し (本番で開ける) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-08・R-02)`);
+      // RELEASED の名前の出入りで見る (11-23 から: 字「RELEASED」を含まない、中の行だけの Edit も見る。前は抜けていた)
+      const q = (s) => new Set((String(s).replace(/\/\/.*$/gm, "").match(/"[A-Za-z0-9_]+"/g) || []).map((x) => x.slice(1, -1)));
+      const blk = (s) => { const a = s.indexOf("const RELEASED"); return a < 0 ? "" : s.slice(a, s.indexOf("]);", a)); };
+      const cur = (() => { try { return fs.readFileSync(fp, "utf8"); } catch { return ""; } })();
+      const eds = Array.isArray(ti.edits) ? ti.edits : ti.old_string != null ? [ti] : [];
+      const ins = eds.filter((x) => /RELEASED/.test(`${x.old_string || ""}${x.new_string || ""}`) || (x.old_string && blk(cur).includes(x.old_string)));
+      const [before, after] = ti.content != null ? [q(blk(cur)), q(blk(String(ti.content)))] : [q(ins.map((x) => x.old_string).join("\n")), q(ins.map((x) => x.new_string).join("\n"))];
+      const added = [...after].filter((n) => !before.has(n)), dropped = [...before].filter((n) => !after.has(n));
+      // 名前だけ残ったスイッチの片付け (G-56 ②): 足す名前が無く、消す名前がどれも表 (release-flags-list.ts) から先に消えていれば印なしで通す (本番の動きは変わらない)
+      const listNow = (() => { try { return fs.readFileSync(fp.replace(/release-flags\.ts$/, "release-flags-list.ts"), "utf8"); } catch { return null; } })();
+      const safeDrop = !added.length && listNow !== null && dropped.every((n) => !new RegExp(`^\\s{2}${n}\\s*:`, "m").test(listNow));
+      if ((added.length || dropped.length) && !releaseOk() && !safeDrop)
+        block(`RELEASED への書き足し (本番で開ける) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-39・G-08・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
     }
   }
   // 送る絵は先に見る (G-53 ②、オーナー 11-17「てか開発版めちゃくちゃやんUI」): SendUserFile の絵のどれかを、このセッションで Read した跡 (同じファイル名) が無ければ止める

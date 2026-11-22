@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ai = process.argv.indexOf("--root");
 const R = path.resolve(ai >= 0 ? process.argv[ai + 1] : process.cwd());
@@ -61,10 +62,12 @@ const now = {
 
 // --- 消せる候補
 const cand = [];
-// 読まれていないスイッチ (本番の表にあって、src のどこにも名前が出ない)
-const srcText = walk(path.join(R, "src")).filter((f) => /\.(ts|vue)$/.test(f) && !f.endsWith("web/release-flags.ts")).map((f) => readFileSync(f, "utf8")).join("\n");
-const unread = [...released].filter((n) => !new RegExp(`["'\`]${n}["'\`]`).test(srcText));
-if (unread.length) cand.push(`読まれていないスイッチ ${unread.length} 個 (本番の表から名前を消せる、印が要る): ${unread.slice(0, 8).join(" ")}${unread.length > 8 ? " …" : ""}`);
+// 本番のスイッチの古い道と名前だけの残り (数えは check-flag-age.mjs の 1 つ、G-56)
+const { flagAges } = await import(pathToFileURL(path.join(R, "scripts/check-flag-age.mjs")).href);
+const fa = flagAges(R);
+const unread = fa.rows.filter((r) => r.code === 0), oldPath = fa.rows.filter((r) => r.code > 0 && r.age >= fa.K);
+if (unread.length) cand.push(`名前だけ残っているスイッチ ${unread.length} 個 (FLAGS と RELEASED の両方から名前を消す): ${unread.slice(0, 8).map((r) => r.name).join(" ")}${unread.length > 8 ? " …" : ""}`);
+if (oldPath.length) cand.push(`${fa.K} 版より前に本番に入ったのに道が残るスイッチ ${oldPath.length} 個 (G-56、新しいスイッチを足すたびに知らせる): ${oldPath.slice(0, 8).map((r) => r.name).join(" ")}${oldPath.length > 8 ? " …" : ""}`);
 // 名前がどこにも出ない台本 (設計図・部の紙・ほかの台本・口・フック・自動の流れ・テスト・CLAUDE.md)
 const refs = [...walk(path.join(R, "docs")), ...walk(path.join(R, "scripts")), ...walk(path.join(R, "tests")), ...walk(path.join(R, ".github")), ...walk(hookDir), path.join(R, "package.json"), path.join(R, "CLAUDE.md"), ...walk(path.join(R, "server")).filter((f) => /package\.json$|\.md$/.test(f))]
   .filter((f) => /\.(md|mjs|js|ts|cjs|json|yml|txt)$/.test(f) && !/baseline|golden|trees(-old)?\.json/.test(f) && existsSync(f));
