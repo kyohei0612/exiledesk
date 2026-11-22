@@ -1,7 +1,7 @@
 /**
  * use-hand-keep.ts — 手の窓の「残したい MOD」(TreeHandShelf.vue から分けた、2026-10-31)。消去 (S-27、10-27 オーナー) と では
  * 消去でない消える手 (カオス・パーフェクトエッセンス・満杯の側の骨、S-27d、10-31 朝オーナー決め 7)。
- * 消去の既定 = 全部消えてよい (☑ 無し)、消える手の既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。候補が 1 つ以下なら聞かない (S-27b)
+ * 消去の既定 = 外れ MOD 以外の候補を全部 ☑ (11-24)、消える手の既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。候補が 1 つ以下なら聞かない (S-27b)
  */
 import { computed, ref, watch, type Ref } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -66,10 +66,15 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   });
   /** 残したい MOD の欄を出すか = 聞く手で、選べる狙いが 1 つ以上 (0 なら欄を出さず全部消えてよい) */
   const show = computed(() => ask.value && picks.value.length > 0);
-  /** 消える手の既定 = 持っている狙い (カードの見本の ☑ の印)。消去の既定は全部消えてよい (S-27。完成形に無いエッセンスの MOD は外れなので残す側に入れない = S-33c、11-07) */
+  /**
+   * 消える手の既定 = 持っている狙い (カードの見本の ☑ の印。完成形に無いエッセンスの MOD は外れなので残す側に入れない = S-33c、11-07)。
+   * 消去の既定 = 外れ MOD 以外の選べる候補を全部 ☑ (S-27、11-24 オーナー「残すMODデフォでは外れMOD以外のMODをチェック付けてほしい」)。
+   * 消去は全部の候補を残せないので、候補に外れ MOD が無い (選べる候補 = 消えうる MOD 全部) 時は ☑ 無し
+   */
   const defaults = (): string[] => {
     const d = s.data.value;
-    if (!d || isRemove.value) return [];
+    if (!d) return [];
+    if (isRemove.value) return picks.value.length < choices.value.length ? picks.value.map((c) => aimKey(c.aim)) : [];
     return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value)).map(aimKey);
   };
   /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (S-27f) */
