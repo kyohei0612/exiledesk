@@ -13,10 +13,17 @@ const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 const REPO = path.resolve(__dirname, "../..").replace(/\\/g, "/");
 // フックと登録 (.claude/hooks/・.claude/settings.json) の書き換えは、出しの印とは別の印が要る (オーナーの OK の後にブラックが置き、済んだら消す)
 const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
-const HOOK_FILE = /(^|\/)\.claude\/(hooks\/[^/]+|settings\.json)$/;
+// 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
+const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs)|docs\/org\/owners\.txt)$/;
+// Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
+const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|owners\.txt/i;
+const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
-const hooksWhy = () => `フックと登録 (.claude/hooks/・.claude/settings.json) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る`;
+const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-golden・check-engine-entry・check-release-tidy・owner-of・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
+// git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む (11-22: `git -c k=v commit`・`git --no-pager commit` で見張りが回らなかった)
+const GITP = String.raw`\bgit(?:\s+(?:-C\s+(?:"[^"]+"|'[^']+'|\S+)|-c\s+\S+|--no-pager|-P|--git-dir(?:=|\s+)\S+|--work-tree(?:=|\s+)\S+))*\s+`;
+const gitRe = (sub, flags = "") => new RegExp(GITP + sub, flags);
 
 // セッションの題の頭 → 触ってよい部 (owners.txt の部の名前)。ブラック・最終チェック長は全部の部を触るので載せない
 const DEPTS = [
@@ -240,21 +247,29 @@ process.stdin.on("end", () => {
     // 作業場 ExileDesk-preview* での checkout / reset は出す・見張りの段取りなので通す
     const inPreview = /git\s+-C\s+["']?[^"'\s]*ExileDesk-preview/i.test(cmd);
 
-    if (/\bgit\s+(-C\s+\S+\s+)?stash\b/.test(cmd)) block("git stash は使わない (ほかの部長の書きかけが消える。R-08)");
+    if (gitRe(String.raw`stash\b`).test(cmd)) block("git stash は使わない (ほかの部長の書きかけが消える。R-08)");
     if (/--autostash\b/.test(cmd)) block("--autostash は使わない (G-32・R-08)");
-    if (/\bgit\s+(-C\s+\S+\s+)?add\s+(-A\b|--all\b|\.(\s|$|;|&))/.test(cmd)) block("git add -A / git add . は使わない。自分のファイルだけパスで add する (R-08)");
-    if (!inPreview && /\bgit\s+(-C\s+\S+\s+)?reset\s+--hard\b/.test(cmd)) block("git reset --hard は使わない (本体の書きかけが消える)");
-    if (!inPreview && /\bgit\s+(-C\s+\S+\s+)?(switch|checkout)\s+(?!--\s)/.test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で)");
+    if (gitRe(String.raw`add\s+(-A\b|--all\b|\.(\s|$|;|&))`).test(cmd)) block("git add -A / git add . は使わない。自分のファイルだけパスで add する (R-08)");
+    if (!inPreview && gitRe(String.raw`reset\s+--hard\b`).test(cmd)) block("git reset --hard は使わない (本体の書きかけが消える)");
+    if (!inPreview && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で)");
+    // G-48 (11-22): Bash / PowerShell からフック・台本・持ち物の表を書き換える (sed -i・>・tee・cp・Set-Content・writeFileSync など) のも印が要る。
+    //    区切り (; & | 改行) ごとに、守る物の名前と書き換えの語が同じ区切りにあれば止める。heredoc の中身は見ない
+    if (!fs.existsSync(HOOKS_MARK)) {
+      const noDoc = cmd.replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "");
+      const hit = noDoc.split(/[;&|\n]+/).find((s) => HOOK_NAME.test(s) && ((!READ_ONLY.test(s) && WRITE_VERB.test(s)) || new RegExp(String.raw`>\s*["']?[^\s;&|]*(?:${HOOK_NAME.source})`, "i").test(s)));
+      if (hit) block(`${hooksWhy()}。Bash・PowerShell・台本からの書き換えも同じ (「${hit.trim().slice(0, 60)}」)`);
+    }
     if (/(^|[;&|]\s*)cd\s+[^;&|\n]+?\s*(&&|;)/.test(cmd)) block("cd をつながない (許可の窓で止まる。CLAUDE.md。git -C や絶対パスで)");
 
     // 設計図が先 (G-35、10-29 オーナー「全部フックでええんやないか」、G-20): エンジン・エミュ・シミュ・共通の部品のコードの commit は、
     //    同じ commit に docs/spec/ があるか、commit の文に設計図の番号 (S-50b・M-31・E-33 など) が要る
     const ecmd = expandVars(cmd);
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
-    if (/\bgit\s+(-C\s+\S+\s+)?commit\b/.test(ecmd)) {
+    if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
       const base = input.cwd || process.cwd();
-      const cdir = (ecmd.match(/\bgit\s+-C\s+("[^"]+"|'[^']+'|\S+)\s+commit\b/) || [])[1];
+      const pre = (ecmd.match(gitRe(String.raw`commit\b`)) || [""])[0];
+      const cdir = (pre.match(/\s-C\s+("[^"]+"|'[^']+'|\S+)/) || [])[1];
       const root = cdir ? path.resolve(base, winPath(cdir)) : base;
       // 場所を読めない commit (中身の分からない変数・$(…)) は、見張りが全部素通りになるので止める
       if (cdir && (/\$/.test(cdir) || !fs.existsSync(root)))
@@ -270,10 +285,10 @@ process.stdin.on("end", () => {
       }
       // 同じコマンドの git add / commit -- で入れるファイル (まだ index に無いので、設計図の見張りはその紙だけ作業中の物を読む)
       const pending = [];
-      for (const m of ecmd.matchAll(/\bgit\s+(?:-C\s+\S+\s+)?add\s+([^;&|\n]+)/g))
+      for (const m of ecmd.matchAll(gitRe(String.raw`add\s+([^;&|\n]+)`, "g")))
         m[1].split(/\s+/).filter((a) => a && !a.startsWith("-")).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       // commit の後の最後の「 -- 」からパス (後ろに ; echo などが続いても、文に ; があっても拾う)
-      const after = ecmd.slice(ecmd.search(/\bgit\s+(?:-C\s+\S+\s+)?commit\b/));
+      const after = ecmd.slice(ecmd.search(gitRe(String.raw`commit\b`)));
       const dd = after.lastIndexOf(" -- ");
       if (dd >= 0) after.slice(dd + 4).split(/[;&|\n]/)[0].split(/\s+/).filter(Boolean).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       const list = [...files].map((f) => f.replace(/\\/g, "/"));
@@ -327,7 +342,7 @@ process.stdin.on("end", () => {
     if (rel.direct && !releaseOk())
       block(`サーバーの出し・直の出し (server/live・server/web の deploy、wrangler deploy) も、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・R-07)。手元で形だけ見るなら --dry-run`);
     // 出しの最中は push しない (R-08b): 出しの印がある間の main への push は知らせる (出す人の版上げの push もあるので止めない)
-    if (releaseOk() && /\bgit\s+(?:-C\s+\S+\s+)?push\b/.test(bare) && !rel.prod)
+    if (releaseOk() && gitRe(String.raw`push\b`).test(bare) && !rel.prod)
       notes.push("本番の出しの印がある = 出しの最中 (R-08b)。出す人でなければ main へ push せず、ブラックの「push してよい」を待つ");
     // 更新内容の文が先 (G-44、オーナー 11-05「フックで」): v0.1.668 は notes を書く前の版上げで git の履歴 1418 件が本番に出た
     if (rel.web) {
