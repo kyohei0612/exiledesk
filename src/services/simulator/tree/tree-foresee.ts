@@ -10,8 +10,6 @@ import { tr } from "../../../i18n/lang";
 import { isWhittleHand, lvPart } from "./tree-whittle";
 // MOD が付かない・消えない・入れ替わらない手か (神・ヒネコラなど) はエンジンの keepsMods (sim-engine、11-07 オーナー「ゲームシステムはジンだけ」。前はここに同じ打ち方の写し)
 
-/** 本番でも出す (11-10 オーナー「おｋ」。前は開発版だけ = DEV_BUILD。棚のヒネコラ・予見したアイテムの棚の絞り、紫の枠、ハズレのまとめがこれを見る) */
-export const FORESEE_ON = true;
 
 
 /** 持った手のハズレ箱 (どれも出なかった、まとめ先の先頭) か */
@@ -23,13 +21,13 @@ export function missHubAt(doc: TreeDoc, id: string): boolean {
 /** ヒネコラの結果の箱 (予見したアイテム。ここの手は「持つ」)。S-39 ⑧: ハズレ箱に「持つ」印の手 (held) を置いた時もその手は持つ (もう 1 つ予見で見る) */
 export function holdsAt(doc: TreeDoc, id: string): boolean {
   const b = doc.boxes[id], p = b?.parent ? doc.boxes[b.parent] : undefined;
-  if (!FORESEE_ON || !b) return false;
+  if (!b) return false;
   if (p?.hand?.currency === "hinekora") return true;
   return !!b.hand?.held && missHubAt(doc, id);
 }
 
 /** ハズレ箱に次の持つ手を置けるか (S-39 ⑧、手の窓の「打つ / 持つ」の選び) */
-export const canHoldMore = (doc: TreeDoc, id: string): boolean => FORESEE_ON && missHubAt(doc, id);
+export const canHoldMore = (doc: TreeDoc, id: string): boolean => missHubAt(doc, id);
 
 /** 予見の鎖の上で持った手 (この箱の親から予見の箱まで、S-39 ⑧)。同じカレンシーを持たせないため */
 function heldAbove(doc: TreeDoc, id: string): string[] {
