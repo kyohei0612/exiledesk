@@ -22,7 +22,10 @@ const SPEC = "docs/spec";
 const NUM = "[GYEMSURTD]-\\d{2,3}[a-z]?\\d*x?";
 const DEF = new RegExp(`^\\s*(?:- \\*\\*|\\| ?\\*{0,2})(${NUM})(?![\\w〜])`);
 const REF = new RegExp(`(?<![A-Za-z0-9])${NUM}`, "g");
-const STATE = /有効|オーナー OK 済み|仮|未決|撤回|開発版だけ/;
+const STATE = /有効|オーナー OK 済み|仮|未決|撤回|開発版だけ|開発用の道具/;
+// 状態の頭の語 (README ③ の 6 つ)。状態の書き方は紙ごとに 3 つ (11-22 から 3 つとも読む):
+//   末尾「 — 有効 …」(daily・engine・sim-tree・tutorial) / 文中「状態 有効。」(README・release) / 次の行「  - 有効。出どころ …」(system・emu・shared-ui)
+const STATE_HEAD = "(?:有効|開発用の道具|オーナー OK 済み|仮|未決|撤回)";
 
 const git = (...a) => { try { return execFileSync("git", ["-C", root, ...a], { encoding: "utf8", maxBuffer: 1 << 27, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
 // --head <rev> = 作業場でなく、その commit の中身を見る (過去の commit への当て直し用)
@@ -55,23 +58,43 @@ if (!changed.length && !process.argv.includes("--list-f")) process.exit(0);
 
 /** 紙を項目に割る: 番号の付いた行 = 1 項目 (同じ番号の 2 行目は「番号'」)。⑦ の章の中かも持つ */
 const parse = (text) => {
-  const items = new Map(); const dup = []; let sec7 = false; const rows7 = [];
+  const items = new Map(); const dup = []; let sec7 = false; const rows7 = []; const subs = new Map();
+  let last = null; // 直前の「- **」の項目 (次の行の字下げの「  - 有効」をその項目の状態として持つ)
   for (const ln of text.split(/\r?\n/)) {
     if (/^## /.test(ln)) sec7 = /^## ⑦/.test(ln);
     const m = ln.match(DEF);
     if (sec7) { const r = ln.match(new RegExp(`^\\|[^|]*\\|\\s*(${NUM})\\s*\\|.*\\|\\s*([^|]*)\\|\\s*$`)); if (r) rows7.push({ id: r[1], state: r[2] }); continue; }
+    if (last && /^\s{2,}- /.test(ln) && !m) { subs.set(last, [...(subs.get(last) || []), ln]); continue; }
+    last = null;
     if (!m || !/^\s*- /.test(ln) && !/^\|/.test(ln)) continue;
     let id = m[1];
     if (items.has(id)) { dup.push(id); while (items.has(id)) id += "'"; }
     items.set(id, ln);
+    if (/^- \*\*/.test(ln)) last = id;
   }
-  return { items, dup, rows7 };
+  return { items, dup, rows7, subs };
 };
 const P = (map) => { const o = new Map(); for (const [f, t] of map) o.set(f, parse(t)); return o; };
 const pn = P(now), po = P(old);
 const defs = (pm) => { const s = new Set(); for (const p of pm.values()) for (const id of p.items.keys()) s.add(id.replace(/'+$/, "")); return s; };
 const tail = (ln) => { const i = ln.lastIndexOf(" — "); return i < 0 ? "" : ln.slice(i); };
-const retracted = (ln) => /^\s*(?:- \*\*|\|)[^*|]*\(撤回/.test(ln) || /^ — 撤回/.test(tail(ln));
+/** 項目の状態の段 (「有効 (…)」など、頭の語から)。3 つの書き方のどれでも返す。無ければ "" */
+const stateOf = (ln, sub = []) => {
+  const t = tail(ln);
+  if (new RegExp(`^ — \`?${STATE_HEAD}`).test(t)) return t.slice(3).replace(/`/g, "");
+  const inl = ln.match(new RegExp(`状態[:：]?\\s*\`?(${STATE_HEAD}[^。]*)`));
+  if (inl) return inl[1].replace(/`/g, "");
+  for (const s of sub) {
+    const m = s.match(new RegExp(`^\\s+-\\s*(?:状態[:：]?\\s*)?\`?(${STATE_HEAD}[^。]*)`));
+    if (m) return m[1].replace(/`/g, "");
+  }
+  return "";
+};
+/** 項目の全文 (見出しの行と、続く字下げの行) */
+const full = (p, id) => [p.items.get(id) || "", ...(p.subs.get(id) || [])].join(" ");
+/** 紙の項目の状態 (id → 状態の段) */
+const stOf = (p, id) => stateOf(p.items.get(id) || "", p.subs.get(id) || []);
+const retracted = (ln, sub = []) => /^\s*(?:- \*\*|\|)[^*|]*\(撤回/.test(ln) || /^撤回/.test(stateOf(ln, sub));
 const out = [];
 const notes = [];
 
@@ -87,13 +110,16 @@ if (only !== "A") {
   const mo = missOf(old, dold);
   for (const [r, f] of missOf(now, dn)) if (!mo.has(r) && changed.includes(f)) out.push(`[番号] ${f}: ${r} を指しているが、どの紙にもその番号の項目が無い`);
   // C-3 ⑦ の表は「仮」なのに本文は「有効」(増えた分)
-  const clash = (p) => p.rows7.filter((r) => /仮|未決/.test(r.state) && /^ — 有効/.test(tail(p.items.get(r.id) || ""))).map((r) => r.id);
+  const clash = (p) => p.rows7.filter((r) => /仮|未決/.test(r.state) && /^有効/.test(stOf(p, r.id))).map((r) => r.id);
   for (const f of changed) { const b = new Set(clash(po.get(f))); for (const id of clash(pn.get(f))) if (!b.has(id)) out.push(`[状態] ${f}: ${id} は ⑦ の表では仮・未決、本文は有効。どちらかを直す`); }
-  // C-4 触った項目に状態の語が無い (ほぼ全部の項目 = 95% に状態の語がある紙だけ見る。書き方の違う紙では止めない)
+  // C-4 触った項目に状態が無い。状態は 3 つの書き方のどれでも読む (11-22 まで末尾の形の紙だけ見ていた)。
+  //   ほぼ全部の項目 (90%) に状態がある紙だけ見る (書き直しの途中の紙では止めない)
   for (const f of changed) {
-    const its = [...pn.get(f).items].filter(([, ln]) => /^\s*- \*\*/.test(ln));
-    if (its.length < 10 || its.filter(([, ln]) => STATE.test(ln)).length / its.length < 0.95) continue;
-    for (const [id, ln] of its) if (po.get(f).items.get(id) !== ln && !STATE.test(ln)) out.push(`[状態] ${f}: ${id} の終わりに状態 (有効 / オーナー OK 済み・本番待ち / 仮 / 未決 / 撤回) が無い`);
+    const p = pn.get(f), q = po.get(f);
+    const has = (id, ln) => !!stOf(p, id) || STATE.test(ln);
+    const its = [...p.items].filter(([, ln]) => /^\s*- \*\*/.test(ln));
+    if (its.length < 10 || its.filter(([id, ln]) => has(id, ln)).length / its.length < 0.9) continue;
+    for (const [id, ln] of its) if (full(q, id) !== full(p, id) && !has(id, ln)) out.push(`[状態] ${f}: ${id} に状態 (有効 / 開発用の道具 / オーナー OK 済み・本番待ち / 仮 / 未決 / 撤回) が無い (末尾「 — 有効」・文中「状態 有効」・次の行「  - 有効」のどれか、README ③)`);
   }
 }
 
@@ -105,9 +131,11 @@ if (only !== "C") {
   // 出どころの引用 = 「オーナー + 日付 +「」と、続けて並ぶ「」「」。決まりの文の中の「オーナーの『たてて』」のような言葉は数えない
   const quotes = (s) => (s.match(/オーナー \d{1,2}-\d{1,2}[^「」。]{0,20}「/g) || []).length + (s.match(/」「/g) || []).length;
   for (const f of changed) {
-    for (const [id, ln] of pn.get(f).items) {
-      if (!/^\s*- \*\*/.test(ln)) continue;
-      const before = po.get(f).items.get(id) || "";
+    for (const [id, head] of pn.get(f).items) {
+      if (!/^\s*- \*\*/.test(head)) continue;
+      // 項目の全文 (次の行の「  - 有効。出どころ …」も入れる、11-22)
+      const ln = full(pn.get(f), id);
+      const before = po.get(f).items.has(id) ? full(po.get(f), id) : "";
       if (before === ln) continue;
       const add = sents(ln).filter((s) => !had.has(s) && !/記録の紙|docs\/spec\/history\//.test(s)); // 「前の形は記録の紙」と指すだけの文は数えない
       if (!add.length) continue;
@@ -117,7 +145,7 @@ if (only !== "C") {
       const why = [];
       const m1 = txt.match(/(?<![名手直目])前は[^。]{0,24}|以下は[^。]{0,24}(?:形|見方)|前の決め[^。]{0,16}|前の形[^。]{0,16}/);
       if (m1 && !/前の形は記録の紙|経緯は記録の紙/.test(m1[0])) why.push(`「${m1[0].slice(0, 22)}…」`);
-      if (!retracted(ln) && /[はをに]撤回(?!し)|撤回 \(\d|\(撤回/.test(txt)) why.push("撤回の話 (撤回は撤回の項目の 1 行に)");
+      if (!retracted(head, pn.get(f).subs.get(id)) && /[はをに]撤回(?!し)|撤回 \(\d|\(撤回/.test(txt)) why.push("撤回の話 (撤回は撤回の項目の 1 行に)");
       if (quotes(ln) - quotes(before) >= 2 || (!before && quotes(ln) >= 2)) why.push("オーナーの言葉が 2 つ以上 (出どころは 1 つ)");
       const m2 = txt.match(/\d+ 人中 \d+ 人/);
       if (m2) why.push(`不具合の話「${m2[0]}」`);
@@ -162,7 +190,7 @@ if (only !== "C") {
 const RULES_F_BLOCK = false;
 if (only !== "A") {
   const retractedIds = new Set();
-  for (const p of pn.values()) for (const [id, ln] of p.items) if (retracted(ln)) retractedIds.add(id.replace(/'+$/, ""));
+  for (const p of pn.values()) for (const [id, ln] of p.items) if (retracted(ln, p.subs.get(id))) retractedIds.add(id.replace(/'+$/, ""));
   const readSrc = (f) => head ? git("show", `${head}:${f}`) ?? "" : useIndex ? git("show", `:${f}`) ?? "" : existsSync(path.join(root, f)) ? readFileSync(path.join(root, f), "utf8") : "";
   const relSrc = readSrc("src/web/release-flags.ts");
   const relBody = (relSrc.match(/const RELEASED[^[]*\[([\s\S]*?)\]\s*\)/) || [])[1] || "";
@@ -173,17 +201,18 @@ if (only !== "A") {
     const res = new Map(); // key → 文
     for (const [f, p] of pm) for (const [id0, ln] of p.items) {
       const id = id0.replace(/'+$/, "");
-      if (retracted(ln)) continue;
+      const sub = p.subs.get(id0) || [];
+      if (retracted(ln, sub)) continue;
       // F-1 有効な項目の文が撤回の番号を今の決まりとして指す (同じ文に撤回・置き換えなどの言葉があれば通す)
-      for (const s of ln.split(/(?<=。)/)) {
+      for (const s of full(p, id0).split(/(?<=。)/)) {
         if (SOFT.test(s)) continue;
         for (const r of new Set(s.match(REF) || [])) if (r !== id && retractedIds.has(r)) res.set(`${f}:${id}:撤回:${r}`, `[警告・止めない] ${f}: ${id} は撤回した ${r} を今の決まりとして指している。置き換えた番号に指し替える (G-29)`);
       }
       // F-2 状態の型: 「有効 (開発版だけ…)」は README 3 の型の外 / F-3 RELEASED との突き合わせ (状態の段の「スイッチ X」だけ見る)
-      const t = tail(ln); if (!t) continue;
-      const seg = t.slice(3).split(" / ")[0];
+      // 状態は 3 つの書き方のどれでも読む (11-22 まで末尾「 — 」の形だけ = system・emu・shared-ui・README・release が素通りだった)
+      const seg = stateOf(ln, sub).split(" / ")[0]; if (!seg) continue;
       if (/^有効/.test(seg) && /開発版だけ/.test(seg) && !/本番待ち/.test(seg))
-        res.set(`${f}:${id}:型`, `[警告・止めない] ${f}: ${id} の状態「${seg.slice(0, 30)}」は型の外。開発版だけなら「オーナー OK 済み・本番待ち (スイッチ X)」(README 3)`);
+        res.set(`${f}:${id}:型`, `[警告・止めない] ${f}: ${id} の状態「${seg.slice(0, 30)}」は型の外。出す物なら「オーナー OK 済み・本番待ち (スイッチ X)」、本番に入れない道具なら「開発用の道具 (本番に入らない)」(README 3)`);
       if (!released.size) continue;
       for (const m of seg.matchAll(/スイッチ\s*((?:`?[A-Za-z]\w*`?\s*[・、,]?\s*)+)/g)) {
         const wait = /本番待ち/.test(seg.slice(Math.max(0, m.index - 40), m.index));

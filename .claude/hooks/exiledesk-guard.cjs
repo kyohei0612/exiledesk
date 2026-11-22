@@ -324,10 +324,17 @@ process.stdin.on("end", () => {
         // 止める行と、止めない警告 (撤回の指し・状態の型・RELEASED の突き合わせ、書き直しが済むまで) を分ける。警告は知らせで返す
         const all2 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
         const lines = all2.filter((l) => !/^\[(警告|知らせ)/.test(l));
+        // 台本が落ちた・時間切れ・立ち上がらない (0 と 1 以外) は黙って通さず止める (11-22、再レビュー 2)
+        //    (落ちた時の node も 1 を返すので、1 なのに理由の行が無い時も落ちと見る)
+        if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !lines.length))
+          block(`設計図の見張り (G-46) が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`);
         if (r.status === 1 && lines.length)
           block(`設計図の散らばり (G-29・G-46・G-47): ${lines.slice(0, 4).join(" / ")}`);
         const warns = all2.filter((l) => /^\[警告/.test(l));
         if (warns.length) notes.push(`設計図の警告 ${warns.length} 件 (G-46、今は止めない): ${warns.slice(0, 3).join(" / ")}`);
+        // 写しの知らせ (G-50 の後半、止めない) も届ける (11-22 までは [警告 の行だけ拾っていた)
+        const tips = all2.filter((l) => /^\[知らせ/.test(l));
+        if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-50、止めない): ${tips.slice(0, 2).join(" / ")}`);
       }
     }
 
