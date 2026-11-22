@@ -31,8 +31,8 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "gradeKeepAll", "eleBind", "goalDesecrate", "stuckOneLine",
   "hitSide", "fracPlainMark", "whittleFloor", "whittleNoSame",
   "sameNames", "goalTierEdge", "linkHiddenSkip",
-  // 0.1.750 シミュの「エミュで試す」でソケット・ルーンと完成形の札のとおりの品を載せる (S-211b・S-211c・E-29b)・右の列の頭を 1 行に (S-94hy)・右の列の幅を 1/1.3 に (S-78f2)。オーナー 11-18「だしって」、ブラック 132
-  "simToEmuAll", "sideHeadLine", "sideSlim",
+  // 0.1.750 シミュの「エミュで試す」でソケット・ルーンと完成形の札のとおりの品を載せる (S-211b・S-211c・E-29b)・右の列の頭を 1 行に (S-94hy)・右の列の幅を 1/1.3 に (S-78f2、11-23 にスイッチ sideSlim を畳んで side-like-daily.css へ)。オーナー 11-18「だしって」、ブラック 132
+  "simToEmuAll", "sideHeadLine",
   // 0.1.749 シミュの木の上の帯を詰める (S-94m、案 A)・失敗の箱へ入る比べでルーンの組を見ない (S-60g)・その箱の見本はルーン付きの人を先に (S-60g2、案 B)。オーナー 11-17「出して」、ブラック 132
   "barSlim", "failRuneFree", "failRuneSample",
   // 0.1.748 出し待ちの表で見た目 OK の物 (オーナー 11-17「出す準備 完了時」「んまぁおすすめで」、ブラック 129〜132): デイリーの木をシミュの設定のまま・数を 1 行・完成形の札をシミュのまま・文の折り方、完成形の札を送り棒なしで全部・ティア調整・字の大きさ・自動ルーンの行を出さない、右の列を上まで・幅・色のプルダウンを出さない、結果の箱のルーン・偶然付いた狙いの箱、スマホの URL の案内・横持ちの PC の画面、木を描く・配置を 1 回だけ作る、古いレシピの書き直し・保存 15 個と共有で聞く、手の札のアイコンを縦に。barSlim・failRuneSample・failRuneFree は入れない
