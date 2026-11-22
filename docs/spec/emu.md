@@ -32,7 +32,7 @@
 | 聖別の帯 | 聖別したアイテムの数値を決める欄 | `StageSanctifyBar.vue` |
 | 下の帯 (スマホ) | 持っている間に画面の下に固定で出る「使う / 離す」の帯 | `StagePhoneBar.vue` |
 | 上に貼るカード (スマホ) | 下へ送るとアイテムのカードそのものが画面の上に止まる (M-72) | `CraftStage.vue` の `[data-item-pin]` |
-| スマホ | 幅 768 CSS px 未満 (shared-ui.md) | `utils/use-phone.ts` |
+| スマホ | スマホの形 = 幅 1280 CSS px 未満 (U-53)。エミュの入口の見るだけの幅 768 未満 (S-94g) とは別 (shared-ui.md ②) | `utils/use-phone.ts` |
 
 ## ③ 決まり
 

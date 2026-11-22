@@ -22,7 +22,8 @@
 | 窓 | 重ねて出すモーダル | `components/ui/ModalShell.vue` |
 | 積み | 開いている物の並び。Esc は一番後ろ (最後に開いた物) | `utils/use-dismiss.ts`・ModalShell |
 | 2 回押し | 1 回目で赤くなり、もう一度で決まるボタン | `utils/use-armed.ts` |
-| スマホ | 幅 768 CSS px 未満 | `utils/use-phone.ts`・Tailwind `max-md:` |
+| スマホ (スマホの形) | 幅 1280 CSS px 未満 (U-53。形の境) | `utils/use-phone.ts` の PHONE_MAX・Tailwind `max-md:` (style.css の `@custom-variant` で 1280) |
+| 見るだけの幅 | 幅 768 CSS px 未満 (S-94g。シミュの木を組めない・デイリーの挑戦を始められない機能の境で、形は替えない) | `utils/use-phone.ts` の VIEW_ONLY_MAX・`useViewOnlyWidth` |
 | スイッチ | 本番で切れていて、開発版・dev サーバーで入る印 | 表 `src/web/release-flags-list.ts`・RELEASED `src/web/release-flags.ts` |
 | 開発版 | 手元の dev サーバー (1440) と `preview:prod -- --dev` (1461) | — |
 
@@ -295,7 +296,7 @@
 
 ### E. スマホ
 
-- **U-50 スマホの並び**: スマホ (幅 768 未満、`utils/use-phone.ts`・`max-md:`) は縦積み・横スクロール無し。決めるボタンは下の固定の帯 (safe-area 込み、下余白をいつも取る)、設定・結果は上に sticky。固定幅は `max-md:w-full`、横並びは `max-md:flex-wrap` か縦。PC の見た目は変えない。
+- **U-50 スマホの並び**: スマホの形 (幅 1280 未満 = U-53、`utils/use-phone.ts` の PHONE_MAX・`max-md:`。見るだけの幅 768 未満とは別、オーナー 11-22 (spec-fix-decisions.md の 1)) は縦積み・横スクロール無し。決めるボタンは下の固定の帯 (safe-area 込み、下余白をいつも取る)、設定・結果は上に sticky。固定幅は `max-md:w-full`、横並びは `max-md:flex-wrap` か縦。PC の見た目は変えない。
   - 有効。出どころ: オーナー 10-08・10-09 (メモ web-phone-layout)。確かめ: 画面 (mobile preset 375×812、`scrollWidth === innerWidth`)。
 - **U-51 スマホは省略しない**: スマホでは文・MOD・手・行き先を「…」や畳みで省略せず、折り返して全文。アイテム (MOD) は既定で開いたまま。見るためのタップで別のページ・別の画面へ飛ばさない (その場で開くか、重ねる窓で見せて閉じれば元の場所)。例外: MOD を複数まとめた「n つ」、エッセンスの段の名前の並べ方は今の形、持ったカレンシーの説明は既定で閉じる (U-29、開けば全文)。
   - 有効。出どころ: オーナー 10-26 (メモ feedback-phone-no-truncate、77e82fd7・305c4bb4)。確かめ: 画面 (共有メモ design7-phone-omit の前 / 後)。
