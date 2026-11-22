@@ -191,7 +191,6 @@ button.daily-row:hover { background: var(--skin-hover); color: var(--skin-title)
 /* 窓の中 */
 .daily-input { padding: 8px 10px; background: var(--skin-bg); border: 1px solid var(--skin-line); color: inherit; font-size: 15px; outline: none; }
 .daily-input:focus { border-color: var(--skin-title); }
-.daily-pass { padding: 10px; background: var(--skin-bg); font-family: var(--skin-font-name); font-size: 22px; letter-spacing: 0.08em; color: var(--skin-title); }
 
 /* 投稿 */
 .daily-post { padding: 36px 40px 40px; background: linear-gradient(180deg, var(--skin-panel), var(--skin-bg)); }

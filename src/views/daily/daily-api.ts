@@ -1,7 +1,7 @@
 /**
  * daily-api.ts — デイリーのサーバーの口 (D-56、server/live/src/daily/)。画面はここしか呼ばない。
  * 一覧 (GET /daily.json) は reactive な控え `daily.remote` に入れ、画面は同期の関数で読む。書く口 (名前・スタート・提出・札・投稿) は async。
- * この端末に残すのは名前の控え (nickId + 引き継ぎコード)・挑戦の写しと木 (D-32「木は端末に残す」)・自分の投稿 (D-15) だけ。
+ * この端末に残すのは名前の控え (nickId + 本人の確かめのコード、画面には出さない D-52)・挑戦の写しと木 (D-32「木は端末に残す」)・自分の投稿 (D-15) だけ。
  * 時刻の式 (16:00 区切り・14:50 締め切り・1 時間) は server/live/src/daily/time.ts と同じ (直す時は両方)。時刻と 1 日 1 回の正はサーバー (D-32)
  */
 import { reactive, toRaw } from "vue";
@@ -392,18 +392,18 @@ export function titleOfName(name: string): Title | null {
 export const myNick = (): DailyNick | null => daily.local.nick ?? null;
 /** 名前の断りの訳 (server/live/src/daily/nick.ts の NickError と同じ)。net = つながらない */
 export type NickError = "empty" | "long" | "url" | "reserved" | "bad" | "taken" | "wrong" | "busy" | "net";
-async function nickPost(body: { name: string; code?: string }): Promise<DailyNick | NickError> {
-  const r = await call<DailyNick | { error: NickError }>("/daily/nick", body);
+/**
+ * POST /daily/nick (決める)。返るコードは画面に出さず端末の控えにだけ置く (始める・提出の本人の確かめ、D-52)。
+ * コードで名前を戻す道は 11-23 に消した (オーナー「引き継ぎコードいらんわ」。サーバーの口は戻す形も受けるまま)
+ */
+export async function createNick(name: string): Promise<DailyNick | NickError> {
+  const r = await call<DailyNick | { error: NickError }>("/daily/nick", { name });
   if (!r) return "net";
   if ("error" in r) return r.error;
   daily.local.nick = r;
   save();
   return r;
 }
-/** POST /daily/nick (決める)。引き継ぎコードはここで 1 度だけ返る */
-export const createNick = (name: string): Promise<DailyNick | NickError> => nickPost({ name });
-/** POST /daily/nick (引き継ぎコードで戻す) */
-export const restoreNick = (name: string, code: string): Promise<DailyNick | NickError> => nickPost({ name, code });
 
 // --- 投稿 (D-11〜D-15・D-20) ---
 
