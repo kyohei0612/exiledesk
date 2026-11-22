@@ -8,7 +8,7 @@
 import { mulberry32, type PatchData, type StageApply, type StageItem } from "../../craft-stage/engine";
 import { isAimMod } from "./tree-aim";
 import { aimOpts, aimsOf, handAims, holdDocSig, outcomeOf, playHandSteps, sampleOf, SPAM_CAP, startItemOf as startOf, targetsOf } from "./tree-sample";
-import { boxOutcomeOf, essenceHold, passSameHi } from "./tree-outcome";
+import { boxOutcomeOf, passSameHi } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
 import { fluxBlock } from "./tree-flux";
 import { MATCH, outBoxOf, RESTART, splitTo, type SplitBox } from "./tree-shape";
 import { withTreeTune } from "./tree-tune";

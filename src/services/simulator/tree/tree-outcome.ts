@@ -11,7 +11,7 @@ import { fluxOn } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, fractureMarks, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { aimedIdOf } from "./tree-ele-any";
-import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { flag } from "../../../web/release-flags";
+import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit"; import { flag } from "../../../web/release-flags";
 import { isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
@@ -31,22 +31,7 @@ export const infiniteAim = (key: string | undefined): boolean => !!key && isInfi
 
 type Outcome = { out: OutKind; hits: Aim[]; junkKey?: string };
 
-/**
- * エッセンス / 合金を打たない時 (前の普通の MOD と系統が被る = S-33e): 飛ばす (同格以上) / 塞がる (エッセンスと同じ MOD)。打つ時は null。
- * 被るかはエンジンの E-56 (essenceTierVerdict) に聞き、同格以上かは木の決まりで値の下限どうしを比べる (11-08 夜オーナー「値で見るしかないよなエッセンスの同じMODファミリーなら」
- * 「MODの下限が24以下ならかな指標　下限値だけみたらいいよ」「これもツリーruleでしょ」): 付いている普通の MOD の段の値の幅の下限が、エッセンス / 合金で付く値の幅の下限以上なら同格以上。
- * 値が 2 つ以上ある MOD は全部の値で比べ、1 つでも下回ればエッセンスと同じ MOD。クラフト MOD・タグで被る時は今まで通り塞がる
- */
-export function essenceHold(data: PatchData, item: StageItem, key: string): "skip" | "blocked" | null {
-  if (effectOf(key) !== "essence") return null;
-  const v = essenceTierVerdict(data, item, key)?.verdict;
-  if (v !== "skip" && v !== "blocked") return null;
-  const t = isInfiniteEssence(key) ? null : essenceTarget(data, item, key), lows = t?.mod.tiers[essenceTierIndex(t.level, t.mod)]?.ranges.map((r) => r[0] ?? 0);
-  if (!t || !lows) return v;
-  const held = [...item.prefixes, ...item.suffixes];
-  const high = (f: string): boolean => held.some((m) => { const md = data.mods.get(m.modId); return !!md && familiesOf(md).includes(f) && !m.crafted && !isCraftedSource(md.source) && lows.every((lo, i) => (m.ranges[i]?.[0] ?? lo) >= lo); });
-  return familiesOf(t.mod).every(high) ? "skip" : "blocked";
-}
+// エッセンス / 合金を打たない時の同格以上 (S-33e、essenceHold) は当たりの判定の置き場 tree-hit.ts (オーナー 11-22、spec-fix-decisions.md の 3)
 /** 枝に分けられない手をエンジンで打って見る回数 (見本 1 つあたり。決まった乱数) */
 const RAW_DRAWS = 24;
 /** 手を置く時の結果の箱の形 (当たりは札 1 つ) */

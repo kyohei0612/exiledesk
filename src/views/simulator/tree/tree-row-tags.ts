@@ -18,6 +18,9 @@ const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
 import { flag } from "../../../web/release-flags"; import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
 import { useTree } from "./use-tree";
+import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
+/** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
+const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
 import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
@@ -59,7 +62,7 @@ export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m:
  */
 function eleDailyRow(d: PatchData, doc: TreeDoc, m: StageMod, it: StageItem, out: Map<string, RowTag>): void {
   if (!eleDailyOn(doc) || !isEleMod(d, m.modId)) return;
-  const meets = (g: Aim): boolean => { const id = eleIdsOf(d, g.modId).find((x) => d.mods.get(x)?.family === m.family); return !!id && !isMissMod(m, missAims(d, [{ modId: id, tier: g.tier }]), it); };
+  const meets = (g: Aim): boolean => { const md = d.mods.get(m.modId), id = eleIdsOf(d, g.modId).find((x) => { const a = d.mods.get(x); return !!a && !!md && sharesFamily(a, md); }); return !!id && !isMissMod(m, missAims(d, [{ modId: id, tier: g.tier }]), it); };
   const g = (doc.memoAims ?? []).filter((a) => isEleMod(d, a.modId) && meets(a)).sort((x, y) => x.tier - y.tier)[0];
   const text = g ? useTree().aimShort({ modId: g.modId, tier: g.tier, anyEle: 1 }) : eleAnyText(modText(m));
   out.set(m.modId, { text, tone: "info", replace: true, title: text });
@@ -186,14 +189,14 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       putMiss(d, out, doc, m, tr(`このツリーの狙いに当たらない MOD: ${mt}`, `Not one of this tree's target mods: ${mt}`), { cut });
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       const t = out.get(m.modId);
-      if (t && flag("lowTierBox") && !m.crafted && (doc.memoAims ?? []).some((a) => !a.anyEle && aimFams(d, a).includes(m.family) && isMissMod(m, missAims(d, [a])))) out.set(m.modId, { ...t, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
+      if (t && flag("lowTierBox") && !m.crafted && (doc.memoAims ?? []).some((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a])))) out.set(m.modId, { ...t, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
     }
   }
   // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (S-33e ②、11-08 オーナー「それ名前出していいよ」)
-  if (box?.id && box.out === "blocked") for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (m.family === f) out.delete(m.modId);
+  if (box?.id && box.out === "blocked") for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) out.delete(m.modId);
   // 「<狙い> 低ティア MOD」の箱 (S-33g) は、段の足りない狙いの MOD を名前で出す (題の狙いがどれか分かるように)
   const lt = box?.id ? lowTierAimOf(doc, doc.boxes[box.id]) : undefined; // 箱の鍵から狙いを引く
-  if (lt) { const fams = new Set(aimFams(d, lt)); for (const m of [...it.prefixes, ...it.suffixes]) if (fams.has(m.family)) out.delete(m.modId); }
+  if (lt) { const fams = new Set(aimFams(d, lt)); for (const m of [...it.prefixes, ...it.suffixes]) if ([...fams].some((f) => famOn(d, m, f))) out.delete(m.modId); }
   return out;
 }
 /** 「エッセンスと同じ MOD」の箱 id の品で、兄弟の箱のエッセンス / 合金を塞ぐ系統 (エンジンの E-56) */

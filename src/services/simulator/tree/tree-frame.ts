@@ -9,7 +9,7 @@
 import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
-import { boxOutcomeOf, essenceHold } from "./tree-outcome";
+import { boxOutcomeOf } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
 import { aimFloorItem } from "./tree-aim-floor";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";

@@ -6,13 +6,13 @@
  * 付いた時から外れ (札だけは MOD の文のまま = tree-row-tags の missTag)。✦ (フラクチャー) を外れの数に入れるかは呼ぶ側 (体では ✦ は別の欄)
  */
 import { toRaw } from "vue";
-import { aimHits, type AimHitOpts, type AimTarget, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { type AimHitOpts, type AimTarget, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 import { placedAims } from "./tree-veil";
 import { looseTierOf } from "./tree-frac-dual";
 import { aimedIdOf, aimTargetOf, type EleTarget } from "./tree-ele-any";
-import { essEleAsNormal, essEleOn } from "./tree-ess-ele";
+import { modHits } from "./tree-hit";
 
 /** 外れの式の相手 = 当たりに数える札を段の番号にした物 (1 回作って MOD ごとに使う) */
 export interface MissAims { readonly targets: readonly AimTarget[]; readonly opts: AimHitOpts }
@@ -44,12 +44,8 @@ export function singlesAimed(doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] {
   for (const b of Object.values(doc.boxes)) for (const a of [...(b.aim ? [b.aim] : []), ...(b.anyOf ?? []), ...(b.hand?.keep ?? [])]) { const k = aimedIdOf(a); if (a.eleOne && aimed.has(k) && !out.has(k)) out.set(k, { modId: a.modId, tier: a.tier, eleOne: true }); }
   return [...out.values()];
 }
-/** MOD が札 t に当たるか (エッセンスの火・冷気・雷耐性は値で一般の段に読み替えても見る = S-10h ⑨、スイッチ essEleHit) */
-const hitsOne = (m: StageMod, t: AimTarget, x: MissAims): boolean => {
-  if (aimHits(m, t, x.opts)) return true;
-  const n = essEleOn() ? essEleAsNormal(x.opts.data, m) : null;
-  return !!n && aimHits(n, t, x.opts);
-};
+/** MOD が札 t に当たるか (当たりの判定の置き場 tree-hit の modHits。エッセンスの火・冷気・雷耐性は値で一般の段に読み替えても見る = S-10h ⑨) */
+const hitsOne = (m: StageMod, t: AimTarget, x: MissAims): boolean => modHits(m, t, x.opts);
 /**
  * 「いずれか」の結び (S-10h2 ①、スイッチ eleBind): 品 item の中で「いずれか」の札は 1 本ずつ、品に先に付いた元素耐性 (並びの前の方) から当たりを取る
  * (段の厳しい本から順に、まだ取られていない一番前の当たる MOD)。取られなかった元素耐性は「いずれか」の当たりにならない = ほかの札に当たらなければ外れ。

@@ -11,7 +11,7 @@ import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
-import { essenceHold } from "./tree-outcome";
+import { essenceHold } from "./tree-hit";
 
 /** 狙い無しの手で付いた完成形の狙いの MOD (box = その手の箱、aimed = 後でその狙いを ☑ した手を通った)。src = どの手で付いたかだけの印 (S-33e ⑧、どの手でも) */
 export interface GoalMark { box: string; modId: string; aimed: boolean; src?: true }

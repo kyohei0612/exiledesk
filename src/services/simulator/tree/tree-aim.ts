@@ -5,7 +5,7 @@
 import { aimHeldIn, aimHits as hits, heldOdds, makeStageMod, type AimHitOpts, type AimTarget, type HeldOdds, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { isMissMod, type MissAims } from "./tree-miss";
 import { aimTargetOf } from "./tree-ele-any";
-import { withEssEle } from "./tree-ess-ele";
+import { withEssEle } from "./tree-hit";
 
 // 付きうる狙い (2026-10-23 エンジンの for-sim から戻した。中身はエンジンの核の heldOdds・aimHits を呼ぶだけ。10-25 に画面の tree-hand-plan から精査と一緒に使うここへ)
 /** 段の名前の T で言う狙い (T1 が一番上) */

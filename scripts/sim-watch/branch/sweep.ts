@@ -15,7 +15,7 @@ import { applyCurrency, freshItem, modListFor, mulberry32, type PatchData, type 
 import { stepOutcomes } from "../../../src/services/simulator/sim-engine";
 import { effectOf, engineOmens, isBone, isCatalyst } from "../../../src/services/simulator/tree/tree-hands";
 import type { Aim, TreeBox, TreeDoc } from "../../../src/services/simulator/tree/tree-model";
-import { boxOutcomeOf, essenceHold } from "../../../src/services/simulator/tree/tree-outcome";
+import { boxOutcomeOf } from "../../../src/services/simulator/tree/tree-outcome"; import { essenceHold } from "../../../src/services/simulator/tree/tree-hit";
 import { outBoxOf } from "../../../src/services/simulator/tree/tree-shape";
 import { aimsOf, handAims, playHand, sampleOf } from "../../../src/services/simulator/tree/tree-sample";
 import { sampleAimed } from "../../../src/services/simulator/tree/tree-judge";
