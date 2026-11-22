@@ -88,7 +88,7 @@ function endRename(v: string): void {
   renaming.value = false;
   if (!v.trim()) return;
   if (currentTreeRecipe.value) renameTreeRecipe(currentTreeRecipe.value.id, v);
-  else { const d = t.doc.value; withRoom(() => { saveTreeRecipe(v, d); track("tree-recipe:save"); }); } // 15 個ある時は 1 つ消してから (S-101b ①)
+  else { const d = t.doc.value; withRoom(() => { saveTreeRecipe(v, d); track("tree-recipe:save"); void nextTick(() => { savedNow.value = true; }); }); } // 15 個ある時は 1 つ消してから (S-101b ①)。✓ は保存のボタンと同じ (S-101d)
 }
 /**
  * 保存: 開いているレシピがあれば上書き (名前は聞かない)。まだ名前が無ければ名前の窓 (欄には最初からベースの名前と日時、そのまま「保存」でその名前。
@@ -133,7 +133,8 @@ function saveThenShare(): void {
   simAct("save");
   const name = defaultName(), d = t.doc.value;
   share.value = false; askShare.value = false;
-  withRoom(() => { saveTreeRecipe(name, d); track("tree-recipe:save-share"); savedNow.value = true; share.value = true; });
+  // ✓ は次の描き替えの後に立てる (保存で開いているレシピが替わると上の watch が消すので、その後。前はここで立てても消えて出なかった、S-101d)
+  withRoom(() => { saveTreeRecipe(name, d); track("tree-recipe:save-share"); share.value = true; void nextTick(() => { savedNow.value = true; }); });
 }
 
 // 「レシピ ▾」の窓

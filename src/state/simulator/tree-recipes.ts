@@ -9,6 +9,7 @@ import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { migrateTreeDoc } from "../../services/simulator/tree/tree-migrate";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
+import { toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import { craftStage } from "../craft-stage";
 import { clone, newId, parseList } from "./recipe-store-util";
 import { track } from "../../utils/track";
@@ -191,7 +192,10 @@ export function canOverwrite(id: string): boolean {
 export const touchedAtTree = (r: TreeRecipe): number => r.updatedAt;
 /** 中身が同じか (保存していない変更があるか)。箱の位置も木の一部として比べる */
 /** 打ち方だけを比べる (組み直した木と保存した形の打ち方が同じなら同じ、S-104) */
-export const sameTree = (a: TreeDoc, b: TreeDoc): boolean => JSON.stringify(toRecipeV1(a)) === JSON.stringify(toRecipeV1(b));
+// 「いずれかの元素耐性」は両側とも保存の名札「いずれか ①②」の形にそろえて比べる (S-101d。保存した物は名札・開いた木は借りた元素で、
+// 前は保存した直後も「保存していない変更」の点が残り「✓ 保存しました」が出なかった = 11-24 利用者「保存押しても保存されてないものあり」)
+const sameKey = (d: TreeDoc): string => JSON.stringify(toEleSlots(toRecipeV1(d)));
+export const sameTree = (a: TreeDoc, b: TreeDoc): boolean => sameKey(a) === sameKey(b);
 /** 保存する形 (打ち方の v1 + 開発版は例のアイテムの v2、S-104・S-200 ⑦)。比べ (sameTree) は打ち方だけ */
 const stored = (t: TreeDoc): TreeDoc => recipeOf(craftStage.data.value, t);
 
