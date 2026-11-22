@@ -9,6 +9,7 @@ import { closeDailyPage, openDailyPage } from "../../web/page";
 import { dailyPage, type DailyView } from "../../state/web-page";
 import { DAILY_BUILT, rankRecipeOf, viewPost } from "./daily-api";
 import { fillBothAims } from "./daily-both-aims";
+import { peekTree, phoneDevice } from "../../utils/phone-pc-view";
 
 /**
  * デイリーのページに戻った時、URL の #recipe= を外す (D-50b)。上の openRankRecipe は木を開くために一覧の履歴に #recipe= を置くので、
@@ -37,6 +38,8 @@ export async function openRankRecipe(id: string, name: string, day: string): Pro
   // #recipe= は一覧を閉じる前に置く (閉じると木のページが開き、開き直し resumeTree が #recipe= を見て前のレシピを戻さない。
   // 後に置くと、前に開いた昨日のレシピで今日のレシピが上書きされた、11-14 オーナーのスマホ。URL の書き直し urlFor は # を残す)
   history.replaceState(null, "", `${location.pathname}${location.search}#recipe=${code}`);
+  // スマホの端末は見るだけで開く (縦持ちは見るだけの画面 S-94 のまま、横にしての案内を出さない。11-23 スマホのデイリーの導線 1)
+  if (phoneDevice()) peekTree.value = true;
   closeDailyPage();
   openSharedRecipe();
   return true;
