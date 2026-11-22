@@ -1,4 +1,8 @@
 {
+  "0.1.775": [
+    "Fixed simulations stopping midway on items with two resistances in daily challenges that target any Elemental Resistance",
+    "Daily: the challenge announcement image now shows Fire, Cold and Lightning Resistance on challenges not from posted boxes as \"any Elemental Resistance\""
+  ],
   "0.1.774": [
     "Simulator tree: sibling boxes with no craft placed yet now stack onto the left slot as soon as the slot appears (they no longer jump together the moment you place a craft)",
     "Simulator tree: when the same item state appears at a shallow and a deeper step, the follow-up branch is now always drawn under the shallower one (paths no longer appear cut off midway)",

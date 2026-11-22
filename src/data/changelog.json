@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.775",
+  "date": "2026-11-22",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの「いずれかの元素耐性」のお題で、耐性 2 つの品がシミュの途中で止まる不具合を直しました",
+    "en": "Fixed simulations stopping midway on items with two resistances in daily challenges that target any Elemental Resistance"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリー: お題の知らせの絵で、忍者産のお題 (箱の投稿でないもの) の火・冷気・雷耐性を「いずれかの元素耐性」と書くようにしました",
+    "en": "Daily: the challenge announcement image now shows Fire, Cold and Lightning Resistance on challenges not from posted boxes as \"any Elemental Resistance\""
+   }
+  ]
+ },
+ {
   "v": "0.1.774",
   "date": "2026-11-22",
   "items": [
@@ -1180,18 +1198,6 @@
     "area": "",
     "text": "デイリーのお題にジュエルを出さないようにしました",
     "en": "Daily challenges no longer use Jewels."
-   }
-  ]
- },
- {
-  "v": "0.1.735",
-  "date": "2026-11-14",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "コルの狩りを差した手袋の、クリティカルヒット率と呪印・投射物スキルのレベルの MOD の重みを、一般のクリティカルダメージ・近接スキルのレベルと同じ段の値にしました (上の段ほど出にくい)",
-    "en": "Kolr's Hunt gloves: Critical Hit Chance and Mark/Projectile skill level mods now use the same tier weights as the regular Critical Damage Bonus and Melee skill level mods (higher tiers are rarer)."
    }
   ]
  }
