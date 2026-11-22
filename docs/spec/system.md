@@ -75,7 +75,7 @@
   - 有効。出どころ: オーナー 10-12・10-18「広告ありきで今後は開発版は出すように」(メモ web-ads-domain-plan・ads-page-model)。確かめ: 1440 / 1461 で枠の場所 (AD_FRAMES)。
 - **Y-21 出し直しはページを移った時だけ**: 時間で入れ替えない。ページを移った時だけ出し直し、同じ枠は 60 秒に 1 回まで。MOD 一覧の窓は広告なし・開け閉めで出し直さない。
   - 有効。出どころ: オーナー 10-12 (utils/ads.ts の頭)。確かめ: `AD_MIN_GAP_S`、開発版の枠の回数の表示。
-- **Y-22 審査が通るまで本番に広告を出さない**: AdSense の審査中は本番に枠を出さない (`ADS_LIVE = false`)、自動で作った読み物にも広告のコードを置かない (`ADS_ON_AUTO_PAGES = false`)。開発版だけ場所を見せる。通ったらスイッチ 1 つで出す。
+- **Y-22 審査が通るまで道具の画面と自動の読み物に広告を出さない**: AdSense の審査中は道具の画面 (web.html) に枠を出さない (`ADS_LIVE = false`)、自動で作った読み物にも広告のコードを置かない (`ADS_ON_AUTO_PAGES = false`)。開発版だけ場所を見せる。通ったらスイッチ 1 つで出す。ブログの記事だけは本番にコードを置く (Y-26)。
   - 有効。出どころ: オーナー 10-18 (メモ ads-page-model)、10-27 模擬審査 (docs/org/analytics/notes/2026-10-27-adsense-mock-review.md)。確かめ: 1460 で枠 0。
 - **Y-22b 審査の間は読み物と広告のコードを壊さない**: 審査の間、読み物のページ・AdSense のコード・ads.txt を壊さない。審査が通ったら隠したタブを戻す (段取りは `docs/org/design/todo.md`、コードがそこを指す)。
   - 有効。出どころ: 部の紙 (emu・design の README) にあった決まり (11-12 に設計図へ上げた)。確かめ: 1460 で読み物と ads.txt が開く。
@@ -207,13 +207,13 @@
 
 ### J. セキュリティ
 
-- **Y-90 鍵は wrangler の secret だけに置く**: 鍵・トークン (REFRESH_KEY・YOUTUBE_API_KEY・TWITCH_*・DISCORD_WEBHOOK・DISCORD_BOT_TOKEN・REPORT_WEBHOOK・CF_ANALYTICS_TOKEN) は wrangler の secret だけに置き、リポジトリ・手元のファイル・ログ・報告に書かない。手元に鍵を置かない。
+- **Y-90 鍵は wrangler の secret だけに置く**: 鍵・トークン (REFRESH_KEY・YOUTUBE_API_KEY・TWITCH_*・DISCORD_WEBHOOK・DISCORD_BOT_TOKEN・REPORT_WEBHOOK・BOX_WEBHOOK・CF_ANALYTICS_TOKEN) は wrangler の secret だけに置き、リポジトリ・手元のファイル・ログ・報告に書かない。手元に鍵を置かない。
   - 有効。出どころ: docs/org/analytics/README.md 4、メモ feedback-replies (鍵は手元に無い)。確かめ: 見張り `scripts/app-watch/static.mjs` (release.md R-36、今の作業の木だけ)。過去の commit・手元のファイル・ログ・報告の見張りは無い (10-29 に ⑦ の 7 から: 過去の commit は鍵を回した時に 1 回。自動にできない理由と代わりは docs/org/dev/app-watch.md)。
 - **Y-91 鍵の要る作業は wrangler の login か一時の合言葉で**: 要望の一覧・返事・D1 の読み出しは `wrangler kv` / `wrangler d1 execute --remote` (オーナーの login) で行う。鍵の口を手元で使う時は一時の合言葉で `wrangler dev --remote` を立て、終わったら PID で止めて .dev.vars を消す。
   - 有効。出どころ: 10-12・10-17 (メモ feedback-replies)、メモ stop-processes-by-pid。確かめ: 8799 などの LISTEN が 0。
 - **Y-92 CI に Cloudflare の鍵を置かない**: GitHub (CI) には Cloudflare の鍵を置かない。出すのは手元の `pnpm deploy:web` と server/live の deploy。
   - 有効。出どころ: 10-10 (静的なファイルで相場を配る案を鍵の要る所でやめた、boot.ts の頭)。確かめ: .github/workflows に Cloudflare の鍵が無い。
-- **Y-93 鍵の口はヘッダーだけで受ける**: 鍵の要る口 (/feedback.json・/feedback/<id>.json・/feedback/image/・/feedback/reply・/logs/day・/refresh・/errors.json・/kv-usage.json) は `x-exiledesk-key` のヘッダーだけで受け、URL に鍵を載せない。
+- **Y-93 鍵の口はヘッダーだけで受ける**: 鍵の要る口 (/feedback.json・/feedback/<id>.json・/feedback/image/・/feedback/reply・/logs/day・/refresh・/errors.json・/kv-usage.json・/daily/roll.json・/daily/topic) は `x-exiledesk-key` のヘッダーだけで受け、URL に鍵を載せない。
   - 有効。出どころ: 10-16 (`?key=` からヘッダーへ、メモ feedback-replies)。確かめ: index.ts の keyOk。
 - **Y-94 人が書ける口は数と大きさを絞る**: 誰でも書ける口 (/feedback・画像・/r/new・/s/new) は IP ごとの数の制限と大きさの上限を持ち、bot よけを置く。
   - 有効。出どころ: 各ファイルの頭 (feedback 10-07〜14、recipe-share.js 10-26)。確かめ: コードを読む、tests/live-worker.test.ts。
@@ -245,7 +245,7 @@
 - **新しいページ**: この紙と画面の紙に番号を足す (G-20) → `page.ts` に `?page=` と題・履歴 (デザイン部長) → 広告の枠・screen の記録・題の 3 つ (Y-13) → 枠の場所 (Y-20) → 英語 (U-60) → スイッチの下 (R-02)。
 - **新しいサーバーの口**: 計算をサーバーに持たせない (Y-01)。Worker を通る道を足すならサーバー管理人に聞き、1 人あたりの回数を棚卸しの表で見積もる (Y-73) → 置き場は D1 の表 (migrations に足す、Y-02) → 誰でも書ける口なら数と大きさの制限 (Y-94)、鍵の口はヘッダー (Y-93) → tests/live-worker.test.ts → 本番の設定はオーナーの OK (Y-75)。
 - **新しい記録**: 画面から `logRecord` を呼ぶだけ (Y-60)。人が分かる物を入れない (Y-62)。名前 (kind) をメモ analytics-logs と分析の台本 (`scripts/analyze-logs.py`) に足す。
-- **新しい読み物**: ビルドの台本で作る (Y-15)、日英 (Y-81)、自動で作る一覧なら noindex (Y-82)、広告のコードは審査が通るまで置かない (Y-22)、置くのはブログの記事だけ (Y-26)。
+- **新しい読み物**: ビルドの台本で作る (Y-15)、日英 (Y-81)、自動で作る一覧なら noindex (Y-82)、広告のコードはブログの記事だけに置き (Y-26)、自動の読み物には審査が通るまで置かない (Y-22)。
 - **新しい外のデータ**: 取りに行くのはサーバーの cron か作り直しの台本だけ (Y-42・Y-50)、取りに行く回数を先に決める (Y-52)。
 
 ## ⑦ 残っている仮・未決
