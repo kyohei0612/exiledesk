@@ -156,7 +156,7 @@ export function makeRules({ ev, sleep, count, bad, note, openTree, mode }) {
     }
   }
 
-  /** (A) つながった箱どうしは同じ形 (開発版の __simMonkey の形の関数。sameShape か shapeOf のどちらか) */
+  /** (A) つながった箱どうしは同じ中身 (R-30。開発版の __simMonkey の sameShape・shapeOf = 画面の判定 judgeOf の fitsBox・contents をそのまま通す。判定から離れた確かめは judge.mjs の J1) */
   async function checkLinkShape(t, doc) {
     const api = await ev(`(() => { const m = window.__simMonkey; return m ? { same: typeof m.sameShape === "function", of: typeof m.shapeOf === "function" } : null; })()`);
     if (!api?.same && !api?.of) { note.push(`${t.key}: (A) 形の関数を呼べない (${mode === "dev" ? "__simMonkey に sameShape / shapeOf が無い" : "本番の作りには __simMonkey が無い"})`); return; }

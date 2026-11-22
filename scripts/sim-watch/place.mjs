@@ -2,8 +2,7 @@
  * place.mjs — 箱の置き方の見張り (並べ方の章 S-148 の 1・2 と S-141・S-141b、10-28 深夜オーナー「なおってないなー…下の縦ラインに被ってる」「大きい奴に合わせた方が良いかもね」)。
  * 描いた箱の位置 (Vue Flow の箱の translate と大きさ) で数える:
  *  (P1) 箱どうしが重ならない
- *  (P2) 子の帯の真上に別の箱が無い = 子 c の親 p と同じ段に、p でも c の先祖でもない箱があり、c と横に重なる
- *     (S-142i のスイッチ treeIdealFirst の間は、下に子の無い箱の真下は道の子に使ってよいので数えない。--off に treeIdealFirst を入れると数える)
+ *  (P2 は外した: 子の帯の真上に別の箱が無い = 撤回した S-68b・S-142b の数えで、今の並べ S-142j では決まりでない。11-22 の中の掃除)
  *  (P3) 同じ段の箱の上の枠が揃う (S-142j ② で 1 列に縦に積んだ箱は列の頭だけで数える = 同じ x の箱は一番上だけ)
  *  (P4) 同じ段の箱の下の枠が揃う (S-141b、スイッチの下でだけ数える: --bottom)
  * 開いた時と、兄弟のいる手の無い箱にカオス (狙い無し) を --grow 回足した後の両方で数える (__simMonkey、開発版だけ)。
@@ -12,8 +11,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export const placeOf = (leafOk = false) => `(() => {
-  const leafOk = ${leafOk ? "true" : "false"};
+export const placeOf = () => `(() => {
   const d = window.__simMonkey.dump();
   const pos = {};
   for (const n of document.querySelectorAll(".vue-flow__node")) {
@@ -21,20 +19,10 @@ export const placeOf = (leafOk = false) => `(() => {
     const box = n.querySelector("[data-tree-box]");
     if (m && box) pos[n.getAttribute("data-id")] = { x: +m[1], y: +m[2], w: box.offsetWidth, h: box.offsetHeight };
   }
-  const anc = (id) => { const s = new Set(); for (let x = id; x; x = d.boxes[x]?.parent) s.add(x); return s; };
   const ids = Object.keys(pos), bad = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
     const a = pos[ids[i]], b = pos[ids[j]];
     if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push({ rule: "P1", what: ids[i] + " と " + ids[j] + " が重なる" });
-  }
-  for (const c of Object.values(d.boxes)) {
-    const p = c.parent, pc = pos[c.id], pp = pos[p]; if (!p || !pc || !pp) continue;
-    const up = anc(c.id);
-    for (const [id, b] of Object.entries(pos)) {
-      if (up.has(id) || Math.abs(b.y - pp.y) > 4) continue;
-      if (leafOk && !(d.boxes[id]?.outs ?? []).some((o) => pos[o])) continue;
-      if (b.x < pc.x + pc.w && b.x + b.w > pc.x) bad.push({ rule: "P2", what: id + " が " + c.id + " (親 " + p + ") の真上" });
-    }
   }
   // 段 = 深さ (描く箱だけ)
   const dep = (id) => { let n = 0; for (let x = d.boxes[id]; x?.parent; x = d.boxes[x.parent]) n++; return n; };
@@ -48,7 +36,7 @@ export const placeOf = (leafOk = false) => `(() => {
   }
   return JSON.stringify({ boxes: ids.length, bad: [...new Map(bad.map((b) => [b.rule + b.what, b])).values()] });
 })()`;
-export const PLACE = placeOf(false);
+export const PLACE = placeOf();
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { openChrome, sleep } = await import("./cdp.mjs");
@@ -60,8 +48,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const trees = [...JSON.parse(readFileSync(new URL("./trees.json", import.meta.url), "utf8")).trees, ...extra].filter((t) => !opt("--only") || t.key === opt("--only"));
   const c = await openChrome(Number(process.env.WATCH_PORT ?? 9372));
   let total = 0;
-  const leafOk = !(opt("--off") ?? "").split(",").includes("treeIdealFirst");
-  const count = async () => { const r = JSON.parse(await c.ev(placeOf(leafOk))); r.bad = r.bad.filter((b) => bottom || b.rule !== "P4"); return r; };
+  const count = async () => { const r = JSON.parse(await c.ev(placeOf())); r.bad = r.bad.filter((b) => bottom || b.rule !== "P4"); return r; };
   try {
     for (const t of trees) {
       await c.size(1660, 860, false);

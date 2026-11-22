@@ -24,11 +24,23 @@
     // 描いた箱 (まとめて描かない箱 S-66 は無い)。位置は木の座標 (x, y) と箱の大きさ
     const pos = {};
     for (const e of document.querySelectorAll("[data-tree-box]")) { const id = e.getAttribute("data-box-id"), b = d.boxes[id]; if (b) pos[id] = { x: b.x, y: b.y, w: e.offsetWidth, h: e.offsetHeight }; }
+    // 描いた木の線 (J7。画面の座標の点、[data-tree-edge] の id = 線の出元の親の箱) と、箱・手の札の画面の四角。線は模型で引き直さず描いた物を見る
+    const rectOf = (e) => { const r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
+    const rects = {};
+    for (const e of document.querySelectorAll("[data-tree-box]")) rects[e.getAttribute("data-box-id")] = rectOf(e);
+    for (const e of document.querySelectorAll("[data-tree-hand], [data-tree-split-chip]")) rects["札 " + (e.getAttribute("data-hand-of") ?? e.getAttribute("data-box-id"))] = rectOf(e);
+    const edges = [];
+    for (const g of document.querySelectorAll("[data-tree-edge]")) for (const el of g.querySelectorAll("path")) {
+      const n = el.getTotalLength(); if (!n) continue;
+      const m = el.getScreenCTM(), pts = [], step = Math.max(2, n / 400);
+      for (let t = 0; t <= n + 0.01; t += step) { const q = el.getPointAtLength(Math.min(t, n)); pts.push([m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]); }
+      edges.push({ from: g.getAttribute("data-edge-id"), k: m.a, pts });
+    }
     delete d.startRarity;
     // 完成形の段の読み方 (データの段の数と MOD の出どころ)。エッセンスの MOD は段の名前の T が普通の MOD の段で数えた物で完成形の段と合わないので、段の番号で比べる (tier-rank の tierIndexOf と同じ数え)
     const goals = {};
     for (const a of d.memoAims ?? []) { const mod = data.mods.get(a.modId); goals[a.modId] = { tiers: mod?.tiers.length ?? null, source: mod?.source ?? null }; }
-    return { doc: d, samples, pos, goals };
+    return { doc: d, samples, pos, goals, rects, edges };
   }
   /** 回した時の止まり (画面と同じ tree-run を種 1 で)。行き先へ移ろうとして箱が無い (noBox) を数える */
   function stops(n = 30) {

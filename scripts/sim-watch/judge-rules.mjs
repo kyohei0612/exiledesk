@@ -7,7 +7,7 @@
  *  J4 同じ段の、手の無い同じ中身の外れ側の箱はまとまる (S-66。削減の順位の鍵 w: が違えば別、S-65b)
  *  J5 当たりの見本は、親の見本が持っていた狙い + その箱の狙いを全部持つ (S-22b・S-24)。狙いが消えたの見本は持っていた狙いを 1 つ以上なくす
  *  J6 戻り先・行き先が空でない: ↩ の行き先の箱が木にある / 形の合う箱へ (match) は中身の同じ決めのある箱がある / 回して「行き先の箱が無い」で止まる人 0 (S-64・S-72)
- *  J7 縦の線・横線の上に別の箱が乗らない (S-142b・S-148。線は親の下の真ん中 → 子の上 24 の横線 → 子の上の真ん中)
+ *  J7 木の線の上に別の箱・手の札が乗らない (S-148 (2)。線は模型で引き直さず、画面に描いた [data-tree-edge] の線の点で見る。前は撤回した S-142b の線の引き方で数えていた)
  *  J8 狙い無しの手 (free) の結果は打った後だけ (当たりの箱を作らない、S-160・S-65)
  * どの決まりも、その箱を作った手 (親の手) の S-160 の行に数える (J3 は手の箱の行)。
  */
@@ -217,18 +217,18 @@ export function judgeTree(f, { key, row: rowHook } = {}) {
     look("J8", r);
     if (hits.length) bad("J8", r, id, `狙い無しの手 (${h.currency}) なのに当たりの箱が ${hits.length} つ: ${hits.map((o) => `${o} ${short(B[o].aim?.modId ?? "")}`).join("・")}`);
   }
-  // J7 線の上の箱
-  for (const [id, p] of Object.entries(pos)) {
-    const kids = (B[id]?.outs ?? []).filter((k) => pos[k]);
-    if (!kids.length) continue;
-    const ks = kids.map((k) => pos[k]), top = Math.min(...ks.map((k) => k.y)), cx = p.x + p.w / 2, bot = p.y + p.h, by = top - 24;
-    const segs = [[cx, bot, cx, by], [Math.min(cx, ...ks.map((k) => k.x + k.w / 2)), by, Math.max(cx, ...ks.map((k) => k.x + k.w / 2)), by], ...ks.map((k) => [k.x + k.w / 2, by, k.x + k.w / 2, k.y])];
-    const r = B[id].hand ? rowOf(B[id].hand, doc) : "(手なし)";
-    look("J7", r);
-    for (const [o, q] of Object.entries(pos)) {
-      if (o === id || kids.includes(o)) continue;
-      if (segs.some(([a, b2, c, e]) => c >= q.x && a <= q.x + q.w && e >= q.y && b2 <= q.y + q.h)) bad("J7", r, o, `${id} から子への線の上に乗っている`);
-    }
+  // J7 線の上の箱: 描いた木の線 (judge-page.js の edges) の点が、出元の箱・その手の札・行き先の子・線の端の箱でない箱 / 札の内側 (縁から 3 px 内) に入る
+  for (const e of f.edges ?? []) {
+    const id = e.from, k = Math.max(e.k || 1, 0.5), T = 4 * k;
+    if (!B[id]) continue;
+    const near = (r, [x, y]) => x >= r.x0 - T && x <= r.x1 + T && y >= r.y0 - T && y <= r.y1 + T;
+    const skip = new Set([id, "札 " + id, ...(B[id].outs ?? [])]);
+    for (const [o, r] of Object.entries(f.rects ?? {})) if (near(r, e.pts[0]) || near(r, e.pts.at(-1))) skip.add(o);
+    const r0 = B[id].hand ? rowOf(B[id].hand, doc) : "(手なし)";
+    look("J7", r0);
+    const hit = new Set();
+    for (const [x, y] of e.pts) for (const [o, r] of Object.entries(f.rects ?? {})) if (!skip.has(o) && x > r.x0 + 3 * k && x < r.x1 - 3 * k && y > r.y0 + 3 * k && y < r.y1 - 3 * k) hit.add(o);
+    for (const o of hit) bad("J7", r0, o.replace(/^札 /, ""), `${id} から子への線 (描いた線) の上に乗っている${o.startsWith("札 ") ? " (手の札)" : ""}`);
   }
   const rows = new Set(withHand.map((id) => rowOf(B[id].hand, doc)));
   rowHook?.(rows);

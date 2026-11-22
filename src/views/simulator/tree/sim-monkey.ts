@@ -20,9 +20,9 @@
  *   __simMonkey.setDone(id, on = true)               完成の印 (当たり・分かれ目の行の、次の手も戻りも無い箱だけ)。on = "fail" で失敗 (ここで終わり、結果の箱ならどれでも)
  *   await __simMonkey.check()                          テストラン (ルート精査) → { passed, done: [完成の箱], issues: [{ boxId, kind, text }] }
  *   await __simMonkey.result(n = 100, seed = 1)        画面の「100 人回す」と同じ値段 (相場、神建て) と始めの値段で回す → { finished, perItem, median, … }
- * 見張りの「つながった箱どうしは同じ形」(10-28 最終チェック長の頼み。中身は自動のつなぎと同じ tree-box-shape):
- *   __simMonkey.shapeOf(id)                            箱の形 { held: [狙いの組…], body: 体の鍵 (外れの側・種類・数、✦ の側、レアリティ。見本が作れない箱は null、見本ごとに外れの種類が違う箱は "mixed:<id>") } (箱が無ければ null)
- *   __simMonkey.sameShape(from, to)                    from の人が to へ行けるか (狙いの組が全部 to にある + 体が同じ。始まりへは冒涜を持たなければ true、"match"・"restart" は true)
+ * 見張りの「つながった箱どうしは同じ中身」(10-28 最終チェック長の頼み、R-30。中身は画面の判定 judgeOf の contents・fitsBox):
+ *   __simMonkey.shapeOf(id)                            箱の形 { held: [中身の鍵…], body: 中身の鍵 (見本ごとに違う箱は "mixed:<id>") } (箱が無い・判定が作れなければ null)
+ *   __simMonkey.sameShape(from, to)                    from の人が to へ行けるか (判定の fitsBox。"match"・"restart" は true、判定が作れなければ null)
  */
 import { baseCatalog, omenBlock, omensAllowedFor, useReason, type StageItem } from "../../../services/craft-stage/engine";
 import { CATALYSING } from "../../../services/simulator/tree/tree-hands";
@@ -30,7 +30,6 @@ import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { runTree } from "../../../services/simulator/tree/tree-run";
 import { blocksRun, checkTreeAsync } from "../../../services/simulator/tree/tree-check";
 import { sampleAimed } from "../../../services/simulator/tree/tree-judge";
-import { boxShape, sameShape } from "../../../services/simulator/tree/tree-box-shape";
 import { judgeOf } from "./tree-hand-plan"; import { clearHandAt } from "./tree-clear-hand";
 import { setAim, setBack, setDone, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { pruneBacks } from "../../../services/simulator/tree/tree-shape";
@@ -234,8 +233,9 @@ export function installSimMonkey(): () => void {
         prices: Object.fromEntries(memo), capDiv, capSteps: 20000 };
     },
     // 箱の中身 (見本の中身の鍵、見本ごとに違えば mixed) と「箱どうし」の判定 (S-50b。見張りが同じ物差しで見る)
-    shapeOf(id: string) { const d = s.data.value, j = judgeOf(t.doc.value); if (j) { const c = [...(j.contents(id) ?? [])].sort(); return t.doc.value.boxes[id] ? { held: c, body: c.length > 1 ? `mixed:${id}` : c[0] ?? null } : null; } return d ? boxShape(d, t.doc.value, id) : null; },
-    sameShape(from: string, to: string) { const d = s.data.value, j = judgeOf(t.doc.value); if (j) return to === "match" || to === "restart" ? true : j.fitsBox(from, to); return d ? sameShape(d, t.doc.value, from, to) : null; },
+    // 画面の判定 (judgeOf) だけを通す。判定が作れない (データの読み込み前) 時は null (前は別の作りの形 tree-box-shape の boxShape・sameShape へ落ちた、11-22 に外した)
+    shapeOf(id: string) { const j = judgeOf(t.doc.value); if (!j) return null; const c = [...(j.contents(id) ?? [])].sort(); return t.doc.value.boxes[id] ? { held: c, body: c.length > 1 ? `mixed:${id}` : c[0] ?? null } : null; },
+    sameShape(from: string, to: string) { const j = judgeOf(t.doc.value); if (!j) return null; return to === "match" || to === "restart" ? true : j.fitsBox(from, to); },
     /** 自動の ↩ の見直し (tree-shape の pruneBacks、judgeOne の下では箱どうしの判定) を写しに掛けて、外れる戻りの箱を返す (木は変えない) */
     prune(): string[] | null { const d = s.data.value; if (!d) return null; const x = JSON.parse(JSON.stringify(t.doc.value)) as TreeDoc; pruneBacks(d, x); return Object.keys(x.boxes).filter((id) => !!t.doc.value.boxes[id]?.back && !x.boxes[id]!.back); },
     /** 全部の箱の見本 seeds 個 (item・note) と ☑ ( のオン / オフで見本が同じかの見張り = scripts/sim-watch/light-edit.mjs) */
