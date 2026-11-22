@@ -54,7 +54,13 @@ for (const f of files) {
   old.set(f, git("show", `${base}:${SPEC}/${f}`) ?? "");
 }
 const changed = files.filter((f) => now.get(f) !== old.get(f));
-if (!changed.length && !process.argv.includes("--list-f")) process.exit(0);
+// 地図 (CLAUDE.md・docs/ARCHITECTURE.md) とフックの文 (.claude/hooks/*.cjs) も、どの紙にも無い番号を指したら止める (C-2、11-22 再レビュー 2)
+const hookList = head ? (git("ls-tree", "--name-only", `${head}:.claude/hooks`) || "").split(/\r?\n/).filter(Boolean).map((f) => `.claude/hooks/${f}`) : (git("ls-files", "--", ".claude/hooks") || "").split(/\r?\n/);
+const MAPS = ["CLAUDE.md", "docs/ARCHITECTURE.md", ...hookList.filter((f) => f.endsWith(".cjs"))];
+const readAny = (f) => head ? git("show", `${head}:${f}`) ?? "" : useIndex && !wt.has(path.basename(f)) ? git("show", `:${f}`) ?? "" : existsSync(path.join(root, f)) ? readFileSync(path.join(root, f), "utf8") : "";
+const mapNow = new Map(MAPS.map((f) => [f, readAny(f)])), mapOld = new Map(MAPS.map((f) => [f, git("show", `${base}:${f}`) ?? ""]));
+const mapsChanged = MAPS.filter((f) => mapNow.get(f) !== mapOld.get(f));
+if (!changed.length && !mapsChanged.length && !process.argv.includes("--list-f")) process.exit(0);
 
 /** 紙を項目に割る: 番号の付いた行 = 1 項目 (同じ番号の 2 行目は「番号'」)。⑦ の章の中かも持つ */
 const parse = (text) => {
@@ -110,6 +116,11 @@ if (only !== "A") {
   const missOf = (map, d) => { const s = new Map(); for (const [f, t] of map) for (const r of t.match(REF) || []) if (!d.has(r)) s.set(r, f); return s; };
   const mo = missOf(old, dold);
   for (const [r, f] of missOf(now, dn)) if (!mo.has(r) && changed.includes(f)) out.push(`[番号] ${f}: ${r} を指しているが、どの紙にもその番号の項目が無い`);
+  // 地図とフックの文: 前から無い番号は数えず、増えた分だけ
+  for (const f of mapsChanged) {
+    const before = new Set((mapOld.get(f).match(REF) || []).filter((r) => !dold.has(r)));
+    for (const r of new Set(mapNow.get(f).match(REF) || [])) if (!dn.has(r) && !before.has(r)) out.push(`[番号] ${f}: ${r} を指しているが、どの紙にもその番号の項目が無い (地図・フックの文も設計図の番号で指す)`);
+  }
   // C-3 ⑦ の表は「仮」なのに本文は「有効」(増えた分)
   const clash = (p) => p.rows7.filter((r) => /仮|未決/.test(r.state) && /^有効/.test(stOf(p, r.id))).map((r) => r.id);
   for (const f of changed) { const b = new Set(clash(po.get(f))); for (const id of clash(pn.get(f))) if (!b.has(id)) out.push(`[状態] ${f}: ${id} は ⑦ の表では仮・未決、本文は有効。どちらかを直す`); }

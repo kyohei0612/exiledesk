@@ -115,18 +115,38 @@ function engineGrowth(files, root = REPO) {
 // dir = commit する作業ツリー (git -C の先か cwd)。台本が無ければ「回らなかった」で止める (黙って通さない)
 // エンジンのコード (G-35・G-42・G-51 の範囲、11-22): 持ち物の表 docs/org/owners.txt で「ジン」の src (craft-stage・htc・mods・items・vendor/poe2htc・sim-engine・emu-engine)
 // と src/services/craft-stage/ の全部 (境目の共通の物も前どおり)。表は root の scripts/owner-of.mjs で引き、引けない時は craft-stage だけ
-function engineFiles(files, root = REPO) {
+// src のファイルの持ち主の組 [[部, ファイル]…] (owners.txt を root の owner-of.mjs で引く)。引けない時は null
+const srcRel = (files, root) => {
   const pre = String(root).replace(/\\/g, "/").replace(/[.*+?^${}()|[\]]/g, "\\$&");
-  const rel = [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^src\//.test(f));
-  const stage = rel.filter((f) => /^src\/services\/craft-stage\//.test(f));
+  return [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^src\//.test(f));
+};
+const ownerCache = new Map();
+function srcOwners(files, root = REPO) {
+  const rel = srcRel(files, root);
   if (!rel.length) return [];
+  const key = root + "\n" + rel.join("\n");
+  if (ownerCache.has(key)) return ownerCache.get(key);
   const dir = fs.existsSync(path.join(root, "scripts/owner-of.mjs")) ? root : REPO;
+  let res = null;
   try {
     const out = require("child_process").execFileSync("node", ["scripts/owner-of.mjs", ...rel], { cwd: dir, encoding: "utf8", windowsHide: true, timeout: 8000 });
-    const jin = out.split(/\r?\n/).map((l) => l.split("\t")).filter(([o, f]) => o === "ジン" && f).map(([, f]) => f);
-    return [...new Set([...stage, ...jin])];
-  } catch { return stage; }
+    res = out.split(/\r?\n/).map((l) => l.split("\t")).filter(([o, f]) => o && f);
+  } catch { res = null; }
+  ownerCache.set(key, res);
+  return res;
 }
+// 持ち物の表が引けない時は、src の入った commit を止める (11-22、再レビュー 2 = 黙って craft-stage だけに戻っていた)
+const ownersWhy = "持ち物の表 (docs/org/owners.txt) を scripts/owner-of.mjs で引けなかった (8 秒を超えた・台本が落ちた)。エンジンの範囲 (G-42) と設計図が先 (G-35) を見られないので止めた。もう一度か、ブラックへ";
+function engineFiles(files, root = REPO) {
+  const rel = srcRel(files, root);
+  const stage = rel.filter((f) => /^src\/services\/craft-stage\//.test(f));
+  if (!rel.length) return [];
+  const own = srcOwners(files, root);
+  if (!own) return null;
+  return [...new Set([...stage, ...own.filter(([o]) => o === "ジン").map(([, f]) => f)])];
+}
+// 設計図が先 (G-35) の範囲: 設計図の紙のある部の src (owners.txt のジン・エミュ・シミュ・チュートリアル・デイリー・デザイン、11-22 に daily・tutorial・web・state も入れた)
+const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン"]);
 
 function goldenBreaks(cmd, dir, files, engine = []) {
   if (!engine.length && !files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden)/.test(f))) return [];
@@ -293,15 +313,21 @@ process.stdin.on("end", () => {
       if (dd >= 0) after.slice(dd + 4).split(/[;&|\n]/)[0].split(/\s+/).filter(Boolean).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       const list = [...files].map((f) => f.replace(/\\/g, "/"));
       if (list.some((f) => HOOK_FILE.test(f)) && !fs.existsSync(HOOKS_MARK)) block(hooksWhy());
+      // フックを変える時は README ⑥ の表を同じ時に直す (⑥ の頭、11-22 から見張る)。決まりの変わらない直しは文にその G 番号を書けば通す
+      if (list.some((f) => /(^|\/)\.claude\/hooks\/[^/]+\.cjs$/.test(f)) && !list.some((f) => /(^|\/)docs\/spec\/README\.md$/.test(f)) && !/\bG-\d{2}[a-z]?\b/.test(msg))
+        block("フック (.claude/hooks/) を変える commit は、同じ commit で設計図 README ⑥ の表を直す (⑥ の頭)。決まりの変わらない直しなら commit の文にその番号 (G-38 など) を書く");
       const foreign = foreignFiles(input, list);
       if (foreign) block(foreignWhy(foreign));
       const growth = engineGrowth(list, root);
       if (growth.length) block(`エンジンの見張り (G-40): ${growth.slice(0, 3).join(" / ")}。エミュ⇄シミュは直に繋がず、エンジンの中身は関数を呼ぶ`);
       const engine = engineFiles(list, root);
+      if (engine === null) block(ownersWhy);
       const golden = goldenBreaks(msg, root, list, engine);
       if (golden.length) block(`エンジンの控え golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
-      const code = [...new Set([...engine, ...list.filter((f) => /src\/(services\/(simulator|emulator|craft-stage)|views\/(simulator|craft-stage)|components\/for-share|state\/for-share)\//.test(f))])];
-      const spec = list.some((f) => /docs\/spec\//.test(f));
+      const owned = (srcOwners(list, root) || []).filter(([o]) => SPEC_DEPTS.has(o)).map(([, f]) => f);
+      const code = [...new Set([...engine, ...owned, ...list.filter((f) => /src\/(services\/(simulator|emulator|craft-stage)|views\/(simulator|craft-stage)|components\/for-share|state\/for-share)\//.test(f))])];
+      // 経緯の紙 (docs/spec/history/) だけでは設計図を直した事にしない (11-22、再レビュー 2)
+      const spec = list.some((f) => /docs\/spec\/(?!history\/)/.test(f));
       const num = /\b[GYEMSURTD]-\d{2,3}[a-z]?\b/.test(msg);
       if (code.length && !spec && !num)
         block(`設計図が先 (G-20): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る。設計図に無い事なら先に設計図に書く`);
@@ -315,10 +341,11 @@ process.stdin.on("end", () => {
       // 設計図の散らばり (G-46 番号と状態の食い違い・G-47 経緯の書き足し、オーナー 11-11「散らばらないようにフックしっかり効かせてくれ」):
       //    設計図の入った commit は、その作業場の scripts/check-spec-tidy.mjs を回し、増えた分に落ちがあれば止める (台本の無い古い作業場は見ない)
       const tidy = path.join(root, "scripts", "check-spec-tidy.mjs");
-      if (spec && fs.existsSync(tidy)) {
+      const maps = list.some((f) => /(^|\/)(CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
+      if ((list.some((f) => /docs\/spec\//.test(f)) || maps) && fs.existsSync(tidy)) {
         // commit する中身 (index) を見る (11-22)。commit -a / --all は作業中の物が全部入るので、前どおり作業中のファイルを見る
         const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
-        const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)docs\/spec\/[^/]+\.md$/.test(f));
+        const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)(docs\/spec\/[^/]+\.md|CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
         const targs = all ? [tidy, "--root", root] : [tidy, "--root", root, "--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])];
         const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000 });
         // 止める行と、止めない警告 (撤回の指し・状態の型・RELEASED の突き合わせ、書き直しが済むまで) を分ける。警告は知らせで返す
