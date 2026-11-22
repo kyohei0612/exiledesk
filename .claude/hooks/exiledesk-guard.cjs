@@ -137,16 +137,18 @@ function goldenBreaks(cmd, dir, files, engine = []) {
 
 // 更新内容 (G-44): 出す版の日本語・英語の文が同じ数あり、changelog.json のその版が文と同じ数か。足りなければ理由を返す
 // 出しの見張り (G-38・G-44・G-42) の判定。コマンドを区切り (; & | 改行) ごとに見て、1 つでも当たれば出し:
-// prod = 本番の出し (deploy:web、-dev でない。bump-version.mjs) / web = deploy:web (-dev でない) / anyWeb = deploy:web か deploy:web-dev /
+// prod = 本番の出し (deploy:web・bump-version.mjs) / web = deploy:web /
 // direct = サーバーの口を直に呼ぶ・wrangler deploy (--dry-run の区切りは除く)。bare は heredoc と -m の文を除いた物
+// 読むだけの区切り (git show / log / grep / diff、grep・rg・cat・head・tail・sed -n・Select-String・Get-Content など) は字が入っていても出しと見ない (11-22、再レビュー 2)
+// deploy:web-dev は 10-24 に消した (Y-70)。字があっても本番の出しの deploy:web とは別の語なので当たらない
 const PROD_WEB = /\bdeploy:web(?![\w:-])/;
+const READ_ONLY = /^\s*(?:git\s+(?:-C\s+\S+\s+|--no-pager\s+)*(?:show|log|grep|diff|blame|status)\b|(?:grep|rg|cat|head|tail|less|wc|awk|echo|Select-String|Get-Content|type|findstr)\b|sed\s+-n\b)/i;
 function releaseKinds(bare) {
-  const segs = String(bare).split(/[;&|\n]+/);
+  const segs = String(bare).split(/[;&|\n]+/).filter((s) => !READ_ONLY.test(s));
   const any = (re) => segs.some((s) => re.test(s));
   return {
     web: any(PROD_WEB),
     prod: any(PROD_WEB) || any(/bump-version\.mjs/),
-    anyWeb: any(/\bdeploy:web(?:-dev)?(?![\w:-])/),
     direct: segs.some((seg) =>
       !/--dry-run\b/.test(seg) &&
       (/\bwrangler(?:\.cmd)?\b[^\n]*?\s(?:versions\s+)?deploy\b/.test(seg) ||
@@ -159,9 +161,13 @@ function changelogMissing(cmd, input) {
   try {
     const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
     const v = read("package.json").version;
-    const ja = read("src/data/changelog-notes.json")[v] || [];
+    const jaAll = read("src/data/changelog-notes.json");
+    const ja = jaAll[v] || [];
     const en = read("src/data/changelog-notes-en.json")[v] || [];
-    if (!ja.length) return `src/data/changelog-notes.json に ${v} の文が無い`;
+    // 裏方の版 (R-07) = 日本語に "0.1.N": [] と空で書き、英語も空・changelog.json も 0 件なら通す
+    const items0 = (read("src/data/changelog.json").find((e) => e.v === v) || {}).items || [];
+    if (Array.isArray(jaAll[v]) && !ja.length && !en.length && !items0.length) return "";
+    if (!ja.length) return `src/data/changelog-notes.json に ${v} の文が無い (裏方の版なら R-07 のとおり "${v}": [] と空で書く)`;
     if (en.length !== ja.length) return `src/data/changelog-notes-en.json の ${v} が日本語と同じ数 (${ja.length}) でない (${en.length})`;
     const items = (read("src/data/changelog.json").find((e) => e.v === v) || {}).items || [];
     if (items.length !== ja.length) return `src/data/changelog.json の ${v} が ${items.length} 件 (文は ${ja.length} 件)。node scripts/build-changelog.mjs で作り直す`;
@@ -320,14 +326,17 @@ process.stdin.on("end", () => {
     // 手元で立てるだけ (wrangler dev)・--dry-run・d1 / kv / tail / deployments の読みは出しではないので見ない
     if (rel.direct && !releaseOk())
       block(`サーバーの出し・直の出し (server/live・server/web の deploy、wrangler deploy) も、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・R-07)。手元で形だけ見るなら --dry-run`);
+    // 出しの最中は push しない (R-08b): 出しの印がある間の main への push は知らせる (出す人の版上げの push もあるので止めない)
+    if (releaseOk() && /\bgit\s+(?:-C\s+\S+\s+)?push\b/.test(bare) && !rel.prod)
+      notes.push("本番の出しの印がある = 出しの最中 (R-08b)。出す人でなければ main へ push せず、ブラックの「push してよい」を待つ");
     // 更新内容の文が先 (G-44、オーナー 11-05「フックで」): v0.1.668 は notes を書く前の版上げで git の履歴 1418 件が本番に出た
     if (rel.web) {
       const why = changelogMissing(bare, input);
       if (why) block(`更新内容の文が先 (G-44、R-06): ${why}`);
     }
-    // 出しの時も golden (G-42、11-07 オーナー OK = S6): 本番・開発版の出しは、出す作業場 (--dir / -C の先か cwd) で 1 回回す。
+    // 出しの時も golden (G-42、11-07 オーナー OK = S6): 本番の出しは、出す作業場 (--dir / -C の先か cwd) で 1 回回す。
     // cherry-pick・merge で入ったエンジンの直しは commit の見張りを通らないので、ここで捕まえる
-    if (rel.anyWeb) {
+    if (rel.web) {
       const ddir = winPath((bare.match(/(?:--dir|-C)\s+("[^"]+"|'[^']+'|\S+)/) || [])[1] || "") || input.cwd || process.cwd();
       const golden = goldenBreaks("", path.resolve(ddir), ["src/services/craft-stage/"]);
       if (golden.length) block(`出す前の golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
