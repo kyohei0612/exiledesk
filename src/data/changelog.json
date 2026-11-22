@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.778",
+  "date": "2026-11-22",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの順位からレシピを開くと、途中の決めが外れて「未設定」や短いツリーになることがあったのを直しました",
+    "en": "Fixed recipes opened from the daily rankings sometimes losing later steps (showing \"unset\" or a short tree)"
+   }
+  ]
+ },
+ {
   "v": "0.1.777",
   "date": "2026-11-22",
   "items": [
@@ -12,8 +24,8 @@
    {
     "kind": "",
     "area": "",
-    "text": "シミュレーターのツリーで、前の段へ戻るだけの手の札に、乗せる前から「↩ 前の段へ (n)」を出すようにしました",
-    "en": "In the simulator tree, cards whose results only go back now show \"↩ Earlier step (n)\" without hovering"
+    "text": "シミュレーターのツリーで、前の段へ戻るだけの手の札に、乗せる前から「↩ n 段目へ」の行き先を出すようにしました",
+    "en": "In the simulator tree, cards whose results only go back now show \"↩ To step n\" without hovering"
    },
    {
     "kind": "",
@@ -1192,18 +1204,6 @@
     "area": "",
     "text": "デイリーで、挑戦中に別のタブから今日の順位のレシピを開くと確認の窓が出ない不具合を直しました",
     "en": "Fixed a bug where opening today's recipe from the Daily ranking in another tab during a challenge skipped the confirmation."
-   }
-  ]
- },
- {
-  "v": "0.1.738",
-  "date": "2026-11-14",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "スマホでデイリーの順位から開いたレシピが前に開いた物になる不具合を直しました",
-    "en": "Fixed a bug on phones where a recipe opened from the Daily ranking could show a previously opened one."
    }
   ]
  }

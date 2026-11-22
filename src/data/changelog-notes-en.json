@@ -1,7 +1,10 @@
 {
+  "0.1.778": [
+    "Fixed recipes opened from the daily rankings sometimes losing later steps (showing \"unset\" or a short tree)"
+  ],
   "0.1.777": [
     "The simulator tree's fit-to-view now sizes to the boxes you can see, so trees show larger",
-    "In the simulator tree, cards whose results only go back now show \"↩ Earlier step (n)\" without hovering",
+    "In the simulator tree, cards whose results only go back now show \"↩ To step n\" without hovering",
     "Fixed duplicate success boxes in the simulator when using a Perfect Essence on amulets"
   ],
   "0.1.776": [
