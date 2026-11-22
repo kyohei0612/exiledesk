@@ -330,8 +330,8 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       log.push(`お題 ${inp.target}: 予定 (${day.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else log.push(`お題 ${inp.target}: 出せる物が無い`);
     // お題の知らせ (D-85b) に付ける品の絵の元を、お題の写しに一緒に残す (Worker はエンジンを持たないので MOD の側をここで引く)
-    const t = body.topic as { base: string; ilvl: number; aims: GenAim[]; typeSnap?: { quality?: TopicQuality } } | undefined;
-    const card = t ? topicCard(data, t.base, t.ilvl, t.aims, t.typeSnap?.quality ?? null) : null;
+    const t = body.topic as { base: string; ilvl: number; aims: GenAim[]; boxId?: string; typeSnap?: { quality?: TopicQuality } } | undefined;
+    const card = t ? topicCard(data, t.base, t.ilvl, t.aims, t.typeSnap?.quality ?? null, !!t.boxId) : null; // 忍者産は「いずれか」の字 (D-85b、決め 10)
     if (t && card) t.typeSnap = { ...(t.typeSnap ?? {}), card } as typeof t.typeSnap;
   } else log.push(`お題 ${inp.target}: もう出ている`);
   return { body, log };

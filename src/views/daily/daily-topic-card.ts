@@ -10,14 +10,24 @@ import { classJa } from "../../services/items/base-catalog";
 import { classOfBase } from "./daily-gen";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import type { TopicQuality } from "./daily-quality";
+import { anyEleMod } from "../../services/craft-stage/any-ele";
+import { flag } from "../../web/release-flags";
 
 /** n = 品の名前、a = ベースの絵のファイル名、h = 種類・アイテムレベル・品質の行、r = MOD の行 (s = 側、g = 札、t = 文)、l = 言語、k = 絵の見出しの種類 */
 export type TopicCard = { n: string; a: string | null; h: string[]; r: Array<{ s: "P" | "S"; g: string; t: string }>; l: "ja"; k: "topic" };
 
-export function topicCard(data: PatchData, base: string, ilvl: number, aims: ReadonlyArray<{ modId: string; tier: number; ja?: string; en?: string }>, quality: TopicQuality | null): TopicCard | null {
+/** 字の元素の語を「いずれか」に (tree-ele-any の eleAnyText と同じ字。台本の束ねで木の作りを引かないようここに) */
+const eleAnyText = (t: string): string => t.replace(/(火|冷気|雷)耐性/, "いずれかの元素耐性").replace(/(Fire|Cold|Lightning) Resistance/, "any Elemental Resistance");
+/**
+ * fromBox = 箱から出たお題。忍者産のお題 (fromBox が false) は一般の火・冷気・雷耐性の行を「いずれかの元素耐性」の字に (D-06c・D-85b、スイッチ dailyEleAny。
+ * 11-23 オーナーの決め 10 = ア、ブラック 150 経由。画面と同じく忍者産だけ。印 anyEle がもう付いた狙いは字も替え済み)
+ */
+export function topicCard(data: PatchData, base: string, ilvl: number, aims: ReadonlyArray<{ modId: string; tier: number; ja?: string; en?: string; anyEle?: 1 }>, quality: TopicQuality | null, fromBox = true): TopicCard | null {
+  const any = !fromBox && flag("dailyEleAny");
   const r = aims.slice(0, 12).map((a) => {
     const s: "P" | "S" = data.mods.get(a.modId)?.type === "suffix" ? "S" : "P";
-    const t = (a.ja || a.en || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const raw = (a.ja || a.en || "").replace(/\s+/g, " ").trim();
+    const t = (any && !a.anyEle && anyEleMod(data, a.modId) ? eleAnyText(raw) : raw).slice(0, 120);
     return t ? { s, g: `${s}${a.tier}${a.tier === 1 ? "" : " 以上"}`, t } : null;
   }).filter((x): x is TopicCard["r"][number] => !!x);
   if (!r.length) return null;
