@@ -8,7 +8,6 @@ import { tr, isEn } from "../../i18n/lang";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import { baseArtFile } from "../../components/art/base-art";
 import { packCard, sendShare, shareOrigin, shortIdOf } from "../craft-stage/use-spam-share";
-import { flag } from "../../web/release-flags";
 import { rankOf, SOLVE_RATE, topicOfId } from "./daily-api";
 
 /**
@@ -28,11 +27,9 @@ export type DailyShare ={ url: string; code: string; text: string; web: string }
  * 表はサーバーが上位 50 人まで返すので、載った人が 50 人を超える日は N が 50 で止まる (D-38)
  */
 export function placeOf(id: string, rate: number): { place: number | null; entered: number } {
-  const t = topicOfId(jaTypeName, id);
   const rows = rankOf(id), i = rows.findIndex((r) => r.me);
   const place = rate >= SOLVE_RATE && i >= 0 ? i + 1 : null;
-  if (flag("dailyShareRanked")) return { place, entered: Math.max(rows.length, place ?? 0) };
-  return { place, entered: Math.max(t?.tries ?? 0, rows.length, place ?? 0) };
+  return { place, entered: Math.max(rows.length, place ?? 0) };
 }
 
 /** シェアの中身 (URL・投稿の文)。お題が引けなければ null */

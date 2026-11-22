@@ -8,7 +8,6 @@
  */
 import type { ItemTextResult } from "../../services/simulator/paste/item-text-types";
 import { devLog } from "../../web/dev-log";
-import { flag } from "../../web/release-flags";
 import { logRecord } from "../../utils/log-record";
 
 export type PasteWhere = "daily" | "sim";
@@ -54,7 +53,7 @@ export function logPaste(where: PasteWhere, raw: string, r: ItemTextResult): voi
   try {
     const after = pasteAfter(r);
     devLog("paste-read", { where, chars: raw.length, text: cut(raw, 12000), after });
-    if (!flag("dailyPostSrc") || (!r.base && !looksItem(raw))) return;
+    if ((!r.base && !looksItem(raw))) return;
     const text = cleanPaste(raw, REC_MAX);
     if (!text || seen.has(text) || seen.size >= REC_N) return;
     seen.add(text);

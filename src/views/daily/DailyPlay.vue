@@ -4,14 +4,14 @@
   木はこのブラウザに覚え、開き直すと戻る。時間はスタートからの実際の時計で、ページを閉じても進む (D-32)。挑戦は 1 日 1 回で始め直せない (D-33)
 -->
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
 import { craftStage as s } from "../../state/craft-stage";
 import { treeStep } from "../../web/page";
 import { goDaily } from "./daily-open";
-import { usePhone, useViewOnlyWidth } from "../../utils/use-phone";
+import { useViewOnlyWidth } from "../../utils/use-phone";
 import SimTreePage from "../simulator/tree/SimTreePage.vue";
 import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
@@ -34,10 +34,10 @@ import DailySubmitAsk from "./DailySubmitAsk.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailyRestartAsk from "./DailyRestartAsk.vue";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
-import { dailyRecipeName, dailyUnsaved, keepDailyBuilt, saveDailyCopy } from "./daily-save";
-import { askLeave, closeDailyPage, setLayerLeaveGuard } from "../../web/page";
+import { keepDailyBuilt } from "./daily-save";
+import { closeDailyPage, setLayerLeaveGuard } from "../../web/page";
 import { DEV_RUN, DEV_RUN0, devState, devTry } from "./daily-dev-states";
-import { DEV_BUILD, flag } from "../../web/release-flags";
+import { DEV_BUILD } from "../../web/release-flags";
 import { setCurrentTreeRecipe } from "../../state/simulator/tree-recipes";
 /** 新しい始め方 (白から確定フラクチャー + フラクチャー無し、D-03) を出す日か。開発版は今日のお題でも出す (11-11 オーナー「開発版で触って挙動確認するわ。今日のデイリー出してくれ開発に」)、本番は FOUR_ONLY_FROM から */
 const fourOnlyHere = (id: string): boolean => DEV_BUILD || fourOnlyOn(id);
@@ -101,12 +101,11 @@ function devOpen(): void {
     if (dev === "done") { doneShown.value = { ...DEV_RUN }; asking.value = { ...DEV_RUN }; }
     if (dev === "submit0") asking.value = { ...DEV_RUN0 };
     if (dev === "done0") { doneShown.value = { ...DEV_RUN0 }; asking.value = { ...DEV_RUN0 }; }
-    if (dev === "leave" && !flag("dailySaveSplit")) askLeave(() => goDaily({ view: "list" }), () => saveDailyCopy(props.topic, dailyRecipeName(props.topic), t.doc.value));
   }, 300));
 }
 /** スマホの幅では挑戦しない (D-70)。URL を開いても始めず (時計を動かさない)、一覧へ戻る口だけ出す。幅が広がれば始める */
 /** 挑戦できない幅 (D-70 = 1280 未満。スイッチ dailyFit で D-70b = シミュの木と同じ 768 未満) */
-const phone = flag("dailyFit") ? useViewOnlyWidth() : usePhone();
+const phone = useViewOnlyWidth();
 watch([() => s.data.value, phone], () => { if (!phone.value) void begin(); }, { immediate: true });
 
 /** 始め方とフラクチャー予定の MOD を選ぶ画面 (D-37c・D-37j、DailyFracPick)。諦めた後は選ばない */
@@ -125,7 +124,7 @@ function openTree(): void {
   if (!x?.fractured) return;
   treeStep.value = "tree";
   justOpened = true; doneSeen = new Set(); doneNote.value = null;
-  if (flag("recipeFrozen")) setCurrentTreeRecipe(null); // シミュで開いていたレシピの印を残さない = シミュに戻って上書きしてもデイリーの木が入らない (D-36f・S-100b ②)
+  setCurrentTreeRecipe(null); // シミュで開いていたレシピの印を残さない = シミュに戻って上書きしてもデイリーの木が入らない (D-36f・S-100b ②)
   const saved = x.tree ? (JSON.parse(x.tree) as TreeDoc) : null;
   if (saved) { setGoalQuality(saved, x.quality); t.open(saved); } // 完成形の品質はお題から (D-03d)
   else { t.startTreeWith(props.topic.base, props.topic.ilvl); t.edit((d) => fillTopicDoc(d, x.aims, x.fractured!, x.from, x.quality)); } // 完成形の品質 (D-03d)
@@ -183,7 +182,7 @@ watch(() => t.startPage.value, (p) => { if (treeOn.value && p) t.startPage.value
  */
 function doneGate(d: TreeDoc): boolean {
   const data = s.data.value, x = tryOf.value;
-  if (!flag("dailyDoneCheck") || !data || !x || over.value) return false;
+  if (!data || !x || over.value) return false;
   if (keepNote) keepNote = false; else doneNote.value = null;
   const bad = unmetDone(data, d, x.aims, x.quality), opened = justOpened;
   justOpened = false;
@@ -236,15 +235,7 @@ onBeforeUnmount(() => { treeRunRig.value = null; });
 // 別の場所の木を持ち込まない (D-36): 貼り付けは入力欄の外では届かせない
 const noPaste = (e: ClipboardEvent): void => { if (!(e.target as HTMLElement | null)?.closest?.("input, textarea")) e.stopPropagation(); };
 window.addEventListener("paste", noPaste, true);
-// 離れる時にレシピへの保存をすすめる (D-36c)。聞くのは時間内で諦めていない間に、レシピに保存していない変更がある時だけ。自分のページへの移り (読み込み直し) は聞かない。
-// 置き場は web/page.ts の外の層の確かめ (一覧へ戻る・ブラウザの戻る / 進む・上のタブ・閉じる / 読み直す、U-28)。置くのは mount の時 (作り直しの時、古い画面が外した後に置く)
-const here = `page=daily-start&q=${props.topic.id}`;
-// スイッチ dailySaveSplit では窓を出さない (D-36e ③ 案 A: 木はいつも端末に残り「続きから始める」で戻れる)
-const SAVE_SPLIT = flag("dailySaveSplit");
-onMounted(() => SAVE_SPLIT || setLayerLeaveGuard({
-  ask: (to) => to !== here && treeOn.value && left.value > 0 && !getTry(props.topic.id)?.ended && dailyUnsaved(props.topic.id, t.doc.value),
-  save: () => saveDailyCopy(props.topic, dailyRecipeName(props.topic), t.doc.value),
-}));
+// 離れる時の窓は出さない (D-36e ③ 案 A: 木はいつも端末に残り「続きから始める」で戻れる)
 onBeforeUnmount(() => { liveStop(true); clearInterval(tick); clearTimeout(saveT); window.removeEventListener("paste", noPaste, true); setLayerLeaveGuard(null); });
 
 /** 今の木の 100 人の結果 (recipe-card の控え。組み替えると消える) */
@@ -254,7 +245,7 @@ const run = computed((): { rate: number; cost: number | null } | null => {
   if (c.n !== 100 || c.p == null) return null;
   if (c.c != null) return { rate: c.p, cost: c.c };
   // 完成 0 人は費用が無い (—) が、そのまま提出できる (D-35d、11-10 オーナー「完成率０でも別にいいと思う」)。順位には載らない
-  return flag("dailyZero") && c.p === 0 ? { rate: 0, cost: null } : null;
+  return c.p === 0 ? { rate: 0, cost: null } : null;
 });
 // 100 人回した結果も動作の列へ (D-57b)
 watch(run, (r) => { if (r && !dev) liveAct("run", { rate: r.rate, cost: r.cost }); });
@@ -300,8 +291,6 @@ watch(treeOn, (on) => {
 }, { immediate: true, flush: "post" });
 onBeforeUnmount(() => { sideObs?.disconnect(); sideFit?.(); });
 const actsTo = computed(() => (sideShut.value ? "[data-daily-play] [data-tree-frame]" : "[data-daily-play] [data-tree-side]"));
-/** 提出・諦めるを上の帯の右の札 (費用・完成率の左) に置く (D-37m2、スイッチ dailySimCard。11-17 オーナー「んまぁここにおいてもいいけどな」)。右の欄には出さない */
-const ACTS_TOP = flag("dailySimCard");
 const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : unmet.value.length ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : !run.value ? tr("100 人回すと提出できる", "Run 100 crafters to submit") : ""));
 /** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
 function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
@@ -344,7 +333,7 @@ const REFUSED: Record<StartError, () => string> = {
       </div>
       <div class="daily-time" data-daily-time><small>{{ tr("残り時間", "Time left") }}</small><b v-if="tryOf?.ended" data-daily-time-ended>{{ tr("終了", "Over") }}</b><b v-else role="timer" :aria-label="tr(`残り ${clock}`, `${clock} left`)">{{ clock }}</b></div>
       <div class="daily-band-score">
-        <div v-if="ACTS_TOP && treeOn && !picking" class="daily-acts daily-acts-top" data-daily-acts>
+        <div v-if="treeOn && !picking" class="daily-acts daily-acts-top" data-daily-acts>
           <button type="button" class="g-btn-red" data-daily-submit :disabled="!run || over || !!unmet.length" :title="submitTitle" @click="submit">{{ tr("これで提出", "Submit this") }}</button>
           <button v-if="!over" type="button" class="daily-acts-giveup" data-daily-giveup @click="giving = true">{{ tr("諦める", "Give up") }}</button>
         </div>
@@ -371,11 +360,7 @@ const REFUSED: Record<StartError, () => string> = {
     <Teleport v-if="treeOn && !picking" defer :to="actsTo">
       <DailyEssNote v-if="!sideShut" :day="topic.id" :quality="tryOf?.quality" />
       <!-- レシピに保存はシミュと同じく完成形のカードの下 (D-36e ②、スイッチ dailySaveSplit)。右の欄を閉じた時は出さない (帯の保存だけ、④) -->
-      <div v-if="SAVE_SPLIT && !sideShut" class="daily-save-recipe" data-daily-save-under><DailySaveRecipe :topic="topic" /></div>
-      <div v-if="!ACTS_TOP" class="daily-acts" data-daily-acts :data-daily-acts-shut="sideShut || undefined">
-        <button type="button" class="g-btn-red" data-daily-submit :disabled="!run || over || !!unmet.length" :title="submitTitle" @click="submit">{{ tr("これで提出", "Submit this") }}</button>
-        <button v-if="!over" type="button" class="daily-acts-giveup" data-daily-giveup @click="giving = true">{{ tr("諦める", "Give up") }}</button>
-      </div>
+      <div v-if="!sideShut" class="daily-save-recipe" data-daily-save-under><DailySaveRecipe :topic="topic" /></div>
     </Teleport>
     <!-- スタートからやり直す (D-37j、11-10): 木のスタートの箱の下。シミュの部品は触らず、スタートの箱 (下の段を持つ箱) の末尾へ差し込む -->
     <Teleport v-if="startBox && treeOn && !picking && !over" :to="startBox">

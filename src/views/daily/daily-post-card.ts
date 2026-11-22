@@ -5,7 +5,6 @@
  * 札の段だけは「お題になった時の段」(オーナー「お題になった時の段かなそこだけ変えてあげたい」): 送る時に揃え直した段 (floorAims の結果) が
  * 確かめの画面の段と違う行は、札をその段に差し替える (同じ行 = エッセンス・合金などはそのまま)
  */
-import { flag } from "../../web/release-flags";
 import { baseArtFile } from "../../components/art/base-art";
 import { lang } from "../../i18n/lang";
 
@@ -25,7 +24,6 @@ function ownText(el: HTMLElement): string {
  * was = 確かめの画面の狙い (MOD の id と段)、now = 送る時に揃え直した狙い、fractured = 狙いと同じ順のフラクチャーの印
  */
 export function cardOfScreen(root: ParentNode | null, base: string, was: ReadonlyArray<{ modId: string; tier: number }>, now: ReadonlyArray<{ modId: string; tier: number }>, fractured: readonly boolean[]): PostCard | undefined {
-  if (!flag("dailyBoxCard")) return undefined;
   const card = root?.querySelector<HTMLElement>("[data-stage-card]");
   if (!card) return undefined;
   const rowEls = [...card.querySelectorAll<HTMLElement>("p[data-card-mod]")];

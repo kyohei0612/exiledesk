@@ -8,7 +8,7 @@ import { DAILY_SKIN_KEY } from "./skin/skin";
 import { tr } from "../../i18n/lang";
 import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
-import { usePhone, useViewOnlyWidth } from "../../utils/use-phone";
+import { useViewOnlyWidth } from "../../utils/use-phone";
 import { goDaily } from "./daily-open";
 import { canStartAt, getTry, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, TRIED_CARD, type DailyTopic } from "./daily-api";
 import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
@@ -16,15 +16,14 @@ import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailyNick from "./DailyNick.vue";
 import DailyRank from "./DailyRank.vue";
-import { flag } from "../../web/release-flags";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
 import { eleTopicOf } from "./daily-ele";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
 /** 挑戦できない幅 (D-70 = 1280 未満。スイッチ dailyFit で D-70b = シミュの木と同じ 768 未満) */
-const phone = flag("dailyFit") ? useViewOnlyWidth() : usePhone();
+const phone = useViewOnlyWidth();
 /** ラベルと数を離さない空き (D-50j、スイッチ dailyWrap。閉じている間は普通の空き) */
-const sp = flag("dailyWrap") ? " " : " ";
+const sp = " ";
 const art = computed(() => baseArt(props.topic.base));
 const name = computed(() => tr(props.topic.baseJa, props.topic.base));
 const slot = computed(() => SLOT_NAMES[props.topic.slot] ?? null);
@@ -69,7 +68,7 @@ const share = ref<DailyShare | null>(null);
 const skinId = inject(DAILY_SKIN_KEY, null);
 watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props.topic.tries, skinId?.value] as const, async () => {
   const r = t.value?.submitted ? (t.value.best ?? t.value.last) : null;
-  share.value = flag("dailyShare") && r ? await dailyShare(props.topic.id, t.value!.best ? r.cost : null, r.rate, skinId?.value ?? null) : null;
+  share.value = r ? await dailyShare(props.topic.id, t.value!.best ? r.cost : null, r.rate, skinId?.value ?? null) : null;
 }, { immediate: true });
 </script>
 

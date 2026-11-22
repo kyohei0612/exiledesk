@@ -18,7 +18,6 @@ import type { DailyAim } from "./daily-api";
 import { NO_FRAC } from "./daily-aims";
 import { eleAim, eleAllOn, eleCardTags } from "./daily-ele";
 import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
-import { flag } from "../../web/release-flags";
 import DailyEssNote from "./DailyEssNote.vue";
 import type { TopicQuality } from "./daily-quality";
 import { withTopicQuality } from "./daily-quality-item";
@@ -51,10 +50,7 @@ const FROMS: Array<{ k: StartFrom; title: [string, string]; sub: [string, string
 /** 1 段目の文 (D-37l、11-09 夜にオーナーの言葉で言い直した)。細かい文 (FROMS の sub) は押す物の説明に */
 const SHORT: Record<StartFrom, { title: [string, string]; sub: [string, string] }> = {
   fractured: { title: ["フラクチャー付きのレアから", "From a fractured rare"], sub: ["1 MOD をフラクチャーした状態から始める", "Start with one mod already fractured"] },
-  four: { title: ["ベースから", "From the base"], sub: flag("sureFracAll")
-    // D-03f (スイッチ sureFracAll): 費用はフラクチャーまでに使った物全部の 3 倍
-    ? ["MOD の無い品から始める。フラクチャーは選んだ MOD が必ず付き、費用はここまでに使った物全部を 3 回に 1 回成功 (33%) として数える", "Start with no mods. Fracturing always fixes the chosen mod; everything spent up to it counts as 1 success in 3 tries (33%)"]
-    : ["MOD の無い品から始める。フラクチャーは選んだ MOD が必ず付き、費用は 3 回に 1 回成功 (33%) として数える", "Start with no mods. Fracturing always fixes the chosen mod; its cost counts as 1 success in 3 tries (33%)"] },
+  four: { title: ["ベースから", "From the base"], sub: ["MOD の無い品から始める。フラクチャーは選んだ MOD が必ず付き、費用はここまでに使った物全部を 3 回に 1 回成功 (33%) として数える", "Start with no mods. Fracturing always fixes the chosen mod; everything spent up to it counts as 1 success in 3 tries (33%)"] },
 };
 /**
  * 2 段目の MOD の行はカードと同じ並び (D-37l、11-09 夜オーナー「完成と並びが一致しない」)。カード (StageItemCard の rowGroup 無し) の並べ方の写し:
@@ -86,7 +82,7 @@ watch(peek, (id) => {
   const card = root.value?.querySelector("[data-daily-frac-card]");
   if (!card) return;
   for (const el of card.querySelectorAll("[data-frac-peek]")) el.removeAttribute("data-frac-peek");
-  if (id && flag("dailyNoFracNote")) for (const el of card.querySelectorAll(`[data-card-mod="${CSS.escape(id)}"]`)) el.setAttribute("data-frac-peek", "");
+  if (id) for (const el of card.querySelectorAll(`[data-card-mod="${CSS.escape(id)}"]`)) el.setAttribute("data-frac-peek", "");
 });
 </script>
 
@@ -116,9 +112,9 @@ watch(peek, (id) => {
           <button v-if="!fourOnly" type="button" class="g-btn sm" data-daily-frac-back @click="from = null">{{ tr("始め方を選び直す", "Change how to start") }}</button>
         </p>
         <!-- 上の説明も下と同じ注意書きの枠で (D-37j、11-12 オーナー「を注意書きで表示させてくれ」。「MOD の無い品から始める」は外した) -->
-        <p v-if="fourOnly && flag('dailyNoFracNote')" class="daily-frac-none-note daily-frac-top-note" data-daily-frac-four-note role="note">
+        <p v-if="fourOnly" class="daily-frac-none-note daily-frac-top-note" data-daily-frac-four-note role="note">
           <span aria-hidden="true">⚠</span>
-          <span>{{ tr("下記で選んだ MOD が、", "The mod you pick below ") }}<b>{{ tr("フラクチャーの時に必ず付与されます。", "is always applied when you fracture.") }}</b>{{ flag("sureFracAll") ? tr("費用は、フラクチャーまでに使った物全部を 3 回に 1 回成功 (33%) として数えます。", " Everything spent up to the fracture counts as 1 success in 3 tries (33%).") : tr("費用は 3 回に 1 回成功 (33%) として数えます。", " Its cost counts as 1 success in 3 tries (33%).") }}</span>
+          <span>{{ tr("下記で選んだ MOD が、", "The mod you pick below ") }}<b>{{ tr("フラクチャーの時に必ず付与されます。", "is always applied when you fracture.") }}</b>{{ tr("費用は、フラクチャーまでに使った物全部を 3 回に 1 回成功 (33%) として数えます。", " Everything spent up to the fracture counts as 1 success in 3 tries (33%).") }}</span>
         </p>
         <p v-else-if="fourOnly" class="mb-3 text-[13px] opacity-70" data-daily-frac-four-note>{{ tr(...SHORT.four.sub) }}</p>
         <ul class="daily-frac-list" :aria-label="tr('フラクチャー予定の MOD', 'Mod to fracture')">
@@ -132,15 +128,12 @@ watch(peek, (id) => {
         <div v-if="fourOnly" class="daily-frac-none">
           <span class="daily-frac-none-or">{{ tr("または", "or") }}</span>
           <button type="button" class="g-btn" data-daily-frac-none :data-mod="NO_FRAC" @click="emit('pick', NO_FRAC, 'four')">{{ tr("フラクチャー無しで始める", "Start without fracturing") }}</button>
-          <template v-if="flag('dailyNoFracNote')">
-            <small>{{ tr("MOD の無い白い品のまま始める", "Start from the plain base with no mods") }}</small>
+          <small>{{ tr("MOD の無い白い品のまま始める", "Start from the plain base with no mods") }}</small>
             <!-- 注意書き (D-37j、11-12 オーナー「目立たせて注意書き的な」): 金の縦線と一段明るい地。赤い光は残り時間だけ (D-60b) なので使わない -->
             <p class="daily-frac-none-note" data-daily-frac-none-note role="note">
               <span aria-hidden="true">⚠</span>
               <span>{{ tr("フラクチャーの費用は 0。", "Fracture cost is 0.") }}<b>{{ tr("代わりにフラクチャーオーブは打てません。", " In exchange, you cannot use a Fracturing Orb.") }}</b></span>
             </p>
-          </template>
-          <small v-else>{{ tr("MOD の無い白い品のまま始める (フラクチャーの費用は 0)", "Start from the plain base with no mods (no fracture cost)") }}</small>
         </div>
       </div>
     </div>

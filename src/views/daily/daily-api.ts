@@ -15,7 +15,7 @@ import type { PostCard } from "./daily-post-card";
 import type { TopicQuality } from "./daily-quality";
 import { awardsOf, shownAward, type Award, type DayResult } from "./daily-titles";
 import { byScore, rankCmp } from "./daily-score";
-import { DEV_BUILD, flag } from "../../web/release-flags";
+import { DEV_BUILD } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
 import { trackOnce } from "../../utils/track";
@@ -351,7 +351,7 @@ const optedOut = (): boolean => { try { return localStorage.getItem("exiledesk.n
  * 端末で「記録しない」を選んだ人 (Y-63) からは送らない。返りは見ない (届かなくても画面は変わらない)
  */
 export function viewPost(id: string, name: string): void {
-  if (!flag("dailyViews") || optedOut() || name === daily.local.nick?.name) return;
+  if (optedOut() || name === daily.local.nick?.name) return;
   void call("/daily/view", { ...(auth() ?? {}), id, name });
 }
 /** 卓の右 = 昨日の上位 3 人 (D-60d) */

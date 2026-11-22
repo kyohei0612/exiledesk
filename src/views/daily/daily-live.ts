@@ -13,7 +13,6 @@
  */
 import type { Hand, TreeDoc } from "../../services/simulator/tree/tree-model";
 import { actLogOpen, actLogStep, type ActPrev } from "../simulator/tree/act-log";
-import { flag } from "../../web/release-flags";
 import { trailNow } from "../../web/track";
 import { livePost } from "./daily-api";
 
@@ -84,13 +83,12 @@ const onHide = (): void => { if (document.visibilityState === "hidden") void sen
 
 /** 木を開いた時 (挑戦の画面、DailyPlay)。同じ挑戦の続きなら履歴はそのまま */
 export function liveStart(id: string, started: number): void {
-  if (!flag("dailyLive")) return;
   if (!stopped && id === topicId && started === startedAt) return;
   liveStop();
   topicId = id; startedAt = started; acts = []; dirty = false; prev = null; past = []; future = []; logPrev = null; lastEvAt = Date.now(); stopped = false;
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", onHide);
-  if (flag("actLog")) { const { k: _k, ...v } = actLogOpen(); push("open", v); } else push("open");
+  { const { k: _k, ...v } = actLogOpen(); push("open", v); }
 }
 /** 画面を離れた・挑戦が終わった。残りを 1 回送って止める */
 export function liveStop(final = false): void {
@@ -122,7 +120,7 @@ export function liveAct(k: string, extra?: Record<string, unknown>): void {
 /** 木が変わるたびに呼ぶ (DailyPlay の見張り)。前の木と見比べて、何をしたかを動作にする */
 export function liveDoc(d: TreeDoc): void {
   if (stopped) return;
-  if (flag("actLog")) logStep(d);
+  logStep(d);
   const now = sigOf(d), key = keyOf(now);
   if (!prev) { prev = now; past = [key]; mark(); return; }
   if (key === past[past.length - 1]) { mark(); return; } // 手と完成の印は同じ (場所・メモだけ)。木は送り直す

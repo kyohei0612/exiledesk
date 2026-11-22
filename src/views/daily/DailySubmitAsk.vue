@@ -9,15 +9,12 @@ import ModalShell from "../../components/ui/ModalShell.vue";
 import { rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
-import { flag } from "../../web/release-flags";
 
 /** cost = null は完成 0 人 (費用が無い = —、D-35d)。サーバーには 0 で送り、完成率 0% なので順位には載らない */
 const props = defineProps<{ id: string; open: boolean; cost: number | null; rate: number; /** 開発版の見本: 結果の窓から開く (dev=done) */ shown?: { cost: number | null; rate: number } | null; /** 開発版の見本: サーバーに送らない */ dev?: boolean }>();
 const emit = defineEmits<{ close: []; done: [] }>();
 const step = ref<"ask" | "sending" | "done">(props.shown ? "done" : "ask");
 const failed = ref(false);
-/** 提出の一言 (D-35e、スイッチ dailyNote): 任意・40 字まで。悪口・URL はサーバーが断り、ここに訳を出して書き直してもらう */
-const NOTE = flag("dailyNote");
 const note = ref("");
 const badNote = ref(false);
 const noteLen = computed(() => [...note.value.trim()].length);
@@ -33,7 +30,7 @@ async function send(): Promise<void> {
   badNote.value = false;
   step.value = "sending";
   if (!props.dev) await liveFlush(); // 終える前に最後の手を控えへ (D-57b)
-  const r: { ok: boolean; badNote?: boolean } = props.dev ? { ok: true } : await submitTry(props.id, props.cost ?? 0, props.rate, NOTE ? note.value : "");
+  const r: { ok: boolean; badNote?: boolean } = props.dev ? { ok: true } : await submitTry(props.id, props.cost ?? 0, props.rate, note.value);
   if (r.badNote) { step.value = "ask"; badNote.value = true; return; }
   if (!r.ok) { step.value = "ask"; failed.value = true; return; }
   sent.value = { cost: props.cost, rate: props.rate };
@@ -53,7 +50,7 @@ function close(): void {
       <p>{{ tr("提出すると今日の挑戦は終わり、出し直せません。", "Submitting ends today's challenge. You can't submit again.") }}</p>
       <p class="daily-submit-nums"><b>{{ costText(cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
       <p v-if="rate < SOLVE_RATE" data-daily-submit-zero>{{ tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).") }}</p>
-      <label v-if="NOTE" class="daily-submit-note" data-daily-submit-note>
+      <label class="daily-submit-note" data-daily-submit-note>
         <span>{{ tr("ひとこと (なくてもよい・順位の行に出る)", "A word (optional, shown on your ranking row)") }}</span>
         <input v-model="note" type="text" class="daily-input w-full" :maxlength="SUBMIT_NOTE_MAX" spellcheck="false" autocomplete="off" :disabled="step === 'sending'" :placeholder="tr('例: フラクチャーで 2 回ミスった', 'e.g. Missed the fracture twice')" @input="badNote = false" />
         <small>{{ noteLen }} / {{ SUBMIT_NOTE_MAX }}</small>

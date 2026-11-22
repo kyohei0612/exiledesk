@@ -8,10 +8,9 @@ import { tr } from "../../i18n/lang";
 import { baseArt } from "../../components/art/base-art";
 import { craftStage as s } from "../../state/craft-stage";
 import { emuPostAsk } from "../../state/emulator/to-daily";
-import { clearPostItem, loadPostItem, POST_OWN, postItem } from "../../state/emulator/post-slot";
+import { clearPostItem, loadPostItem, postItem } from "../../state/emulator/post-slot";
 import { goDaily } from "./daily-open";
 import { itemFromEmu, itemFromText, postBlock, postFractured, shownBad, type PostItem } from "./daily-aims";
-import { flag } from "../../web/release-flags";
 import { myNick, postBox, type BoxError, type DailyBoxItem } from "./daily-api";
 import { boxModsOk, genesisWhy } from "./daily-check";
 import { srcOfEmu, srcOfPaste, type PostSrc } from "./daily-post-src";
@@ -38,21 +37,17 @@ const asking = ref(false);
 /** フル MOD でない品の断り (送る前の block と、サーバーの not-full の返りで同じ文) */
 const notFull = (): string => tr("MOD の数がそのベースのプレ・サフィの上限の合計以上の品だけ投稿できる", "Only items with at least as many mods as the base allows (prefix + suffix limits) can be posted");
 /** ① の口の品。スイッチ dailyPostOwnItem の下では投稿の中のエミュで作った品 (エミュのタブとは別の品、D-12b)、閉じている間はエミュのタブの品 */
-const emu = computed(() => { const i = POST_OWN ? postItem.value : s.item.value; return i && allMods(i).length ? i : null; });
-/** 箱の投稿は MOD の数を問わない (D-14e、スイッチ dailyBoxAnyMods)。頭の文に一言を足す */
-const ANY_MODS = flag("dailyBoxAnyMods");
+const emu = computed(() => { const i = postItem.value; return i && allMods(i).length ? i : null; });
 /** 弾く訳 (D-14)。フル MOD でない品も送る前に止める (D-84、確かめの boxCheck と同じ boxModsOk。D-14e の下では MOD が 0 の時だけ) */
 const block = computed(() => {
   const p = item.value, d = s.data.value;
   if (!p) return null;
-  return postBlock(p, LOOSE) ?? (d && !boxModsOk(d, p.base, p.aims) ? notFull() : null); // 数の止めは D-14e (スイッチ dailyBoxAnyMods の下では MOD が 1 つ以上なら通す)
+  return postBlock(p, true) ?? (d && !boxModsOk(d, p.base, p.aims) ? notFull() : null); // 数の止めは D-14e (スイッチ dailyBoxAnyMods の下では MOD が 1 つ以上なら通す)
 });
-/** 止めるのは MOD の数が足りない時と MOD が 0 の時だけ (D-14b、スイッチ dailyPostLoose)。狙いに入らなかった行は赤字で見せるだけ */
-const LOOSE = flag("dailyPostLoose");
-/** 赤字で出す行 (LOOSE の時は読めなかった行だけ = 2 行で 1 つの MOD のもう 1 行・トレードの合計の行は出さない) */
-const bads = computed(() => (item.value ? shownBad(item.value, LOOSE) : []));
+/** 赤字で出す行 (true の時は読めなかった行だけ = 2 行で 1 つの MOD のもう 1 行・トレードの合計の行は出さない) */
+const bads = computed(() => (item.value ? shownBad(item.value, true) : []));
 /** 読んだ品のフラクチャーの印 (狙いと同じ順。確かめのカードに出すだけ、お題には引き継がない。D-14b) */
-const fracs = computed(() => (LOOSE && item.value ? postFractured(item.value) : []));
+const fracs = computed(() => (item.value ? postFractured(item.value) : []));
 /** 中のエミュの品を持って確かめの画面へ (D-12) */
 const takeEmu = (): void => { useEmu(); goDaily({ view: "detail", q: "post" }); };
 const useEmu = (it = emu.value): void => { const d = s.data.value; if (d && it) { why.value = null; redoWhy.value = null; item.value = itemFromEmu(d, it); src.value = srcOfEmu(); } };
@@ -69,7 +64,7 @@ function redo(): void {
   goDaily({ view: "detail", q: "post-emu" });
 }
 /** エミュの「デイリーに投稿 →」から来た時は、今の品で確かめの画面へ直行 (D-10)。合図はここで下ろす */
-watch(emuPostAsk, (v) => { if (v) { emuPostAsk.value = false; if (!props.inEmu) { const t = s.item.value; useEmu(POST_OWN ? (t && allMods(t).length ? t : null) : emu.value); } } }, { immediate: true }); // 合図の時はエミュのタブの品 (置き場はまだ emu)
+watch(emuPostAsk, (v) => { if (v) { emuPostAsk.value = false; if (!props.inEmu) { const t = s.item.value; useEmu((t && allMods(t).length ? t : null)); } } }, { immediate: true }); // 合図の時はエミュのタブの品 (置き場はまだ emu)
 function read(raw: string): void {
   const d = s.data.value;
   if (!d || !raw.trim()) return;
@@ -90,7 +85,7 @@ async function send(): Promise<void> {
   const card = cardOfScreen(document.querySelector("[data-daily-post]"), p.base, p.aims, floorAims(d, p.base, p.ilvl, p.aims), postFractured(p));
   const r = await postBox(d, { note: note.value.trim().slice(0, 80), base: p.base, baseJa: p.baseJa, ilvl: p.ilvl, aims: p.aims, ...(p.quality ? { quality: p.quality } : {}) }, src.value, card); // 品質 (D-03d)
   sending.value = false;
-  if (typeof r === "string") sendFail.value = r; else { sendFail.value = null; sent.value = r; if (POST_OWN) clearPostItem(); void nextTick(() => window.scrollTo(0, 0)); } // 送れた後の文は頭に出るので、頭へ送る (D-15b)
+  if (typeof r === "string") sendFail.value = r; else { sendFail.value = null; sent.value = r; clearPostItem(); void nextTick(() => window.scrollTo(0, 0)); } // 送れた後の文は頭に出るので、頭へ送る (D-15b)
 }
 const failText = (e: BoxError): string =>
   e === "busy" ? tr("投稿は 1 時間に 5 件まで。少し待って投稿し直す。", "Up to 5 posts per hour. Wait a bit and post again.")
@@ -109,7 +104,7 @@ const failText = (e: BoxError): string =>
     <CraftStage class="min-w-0 !h-auto !overflow-visible" />
   </div>
   <div v-else data-daily-post class="daily-post">
-    <button v-if="!sent && !(POST_OWN && item)" type="button" class="g-btn sm daily-post-back" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+    <button v-if="!sent && !item" type="button" class="g-btn sm daily-post-back" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
     <template v-if="sent">
       <h2 class="g-brush daily-post-title">{{ sent.status === "no" ? tr("投稿は通らなかった", "The post was rejected") : tr("箱に入った", "Added to the craft box") }}</h2>
       <p v-if="sent.status === 'no'" data-daily-post-why class="mb-4 text-[15px]">{{ sent.why === "bad-word" ? tr("名前か一言に使えない言葉がある。言葉を直して投稿し直す。", "The name or note has a banned word. Change it and post again.") : sent.why === "not-full" ? notFull() : sent.why === "no-mods" ? tr("お題にできる MOD が無い。", "No usable mods.") : sent.why === "genesis-2" ? genesisWhy() : sent.why === "no-normal" ? tr("ジュエルはお題にできない (ノーマルの無いベース。デイリーは白い品から始める)。", "Jewels can't be daily topics (no normal rarity; the daily starts from a plain base).") : sent.why }}</p>
@@ -132,7 +127,7 @@ const failText = (e: BoxError): string =>
       <ul v-if="bads.length" class="mb-3 text-[15px]">
         <li v-for="b in bads" :key="b.line" data-daily-post-bad class="py-0.5 text-[var(--exile-color-signal-down)]">{{ b.line }} ({{ b.why }})</li>
       </ul>
-      <p v-if="LOOSE && bads.length && item.aims.length" data-daily-post-bad-note class="mb-3 text-[14px] opacity-80">{{ tr("赤字の行はお題に入りません (読めた MOD だけがお題になります)。", "The lines in red won't be part of the challenge (only the mods that were read are used).") }}</p>
+      <p v-if="bads.length && item.aims.length" data-daily-post-bad-note class="mb-3 text-[14px] opacity-80">{{ tr("赤字の行はお題に入りません (読めた MOD だけがお題になります)。", "The lines in red won't be part of the challenge (only the mods that were read are used).") }}</p>
       <label class="mb-3 block text-[14px]">{{ tr("ひと言 (なくてもよい)", "A short note (optional)") }}
         <input v-model="note" data-daily-post-note type="text" maxlength="80" class="daily-input mt-1 w-full" />
       </label>
@@ -140,15 +135,14 @@ const failText = (e: BoxError): string =>
       <p v-if="block" data-daily-post-block class="mb-3 text-[14px] text-[var(--exile-color-signal-down)]">{{ block }}</p>
       <p v-if="redoWhy" data-daily-post-redo-why class="mb-3 text-[14px] text-[var(--exile-color-signal-down)]">{{ redoWhy }}</p>
       <div class="flex flex-wrap gap-2">
-        <button v-if="!POST_OWN" type="button" class="g-btn" @click="item = null">{{ tr("選び直す", "Choose again") }}</button>
-        <button v-if="POST_OWN" type="button" class="g-btn" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
-        <button v-if="POST_OWN" type="button" class="g-btn" data-daily-post-redo :title="tr('この品をデイリーの中のエミュレーターに載せて作り替える (エミュレーターのタブの品は変わらない)', 'Load this item into the Emulator inside Daily and rework it (your Emulator tab item is untouched)')" @click="redo">{{ tr("エミュレーターで作り直す", "Rework in the Emulator") }}</button>
+        <button type="button" class="g-btn" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+        <button type="button" class="g-btn" data-daily-post-redo :title="tr('この品をデイリーの中のエミュレーターに載せて作り替える (エミュレーターのタブの品は変わらない)', 'Load this item into the Emulator inside Daily and rework it (your Emulator tab item is untouched)')" @click="redo">{{ tr("エミュレーターで作り直す", "Rework in the Emulator") }}</button>
         <button type="button" class="g-btn-red" data-daily-post-send :disabled="!!block || sending" @click="send">{{ tr("投稿する", "Post") }}</button>
       </div>
     </template>
     <template v-else>
       <h2 class="g-brush daily-post-title">{{ tr("作ってほしい装備を投稿する", "Post an item to be crafted") }}</h2>
-      <p class="daily-post-lead">{{ tr("投稿した装備は 16:00 に機械が確かめて、通ればクラフトボックスに入り、次のお題に先に使われる。下のどちらかから選ぶ。", "Posted items are checked at 16:00 JST. If they pass they go into the craft box and are used first for the next challenge. Pick one of the two below.") }}<template v-if="ANY_MODS">{{ tr(" MOD の数はいくつでもよい (ベースの上限より少なくても投稿できる)。", " Any number of mods is fine (fewer than the base allows is OK).") }}</template></p>
+      <p class="daily-post-lead">{{ tr("投稿した装備は 16:00 に機械が確かめて、通ればクラフトボックスに入り、次のお題に先に使われる。下のどちらかから選ぶ。", "Posted items are checked at 16:00 JST. If they pass they go into the craft box and are used first for the next challenge. Pick one of the two below.") }}{{ tr(" MOD の数はいくつでもよい (ベースの上限より少なくても投稿できる)。", " Any number of mods is fine (fewer than the base allows is OK).") }}</p>
       <div class="daily-post-from">
         <section data-daily-from-emu>
           <h3 class="name mb-2 text-[17px] text-[var(--exile-color-text-title)]">{{ tr("エミュレーターのアイテムから", "From the Emulator") }}</h3>
