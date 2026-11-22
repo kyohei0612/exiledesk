@@ -1,4 +1,7 @@
 {
+  "0.1.782": [
+    "When you open a tree saved earlier, fire, cold and lightning resistance targets set to fracture (✦) or desecrate are now also read as \"any Elemental Resistance\""
+  ],
   "0.1.781": [
     "Daily: Today's challenge now shows its period (16:00 to 16:00 the next day). The transfer code window after choosing a name is gone; you go straight to the challenge. On phones and portrait tablets, a note under the play button says you build in landscape, and yesterday's ranking recipes open in portrait. Fixed overlapping names in this week's challenges and the button layout of the turn-sideways guide",
     "Simulator: In trees with ✦ set, failed fractures no longer appear (regardless of the number of ✦; materials cost 3x up to the fracture). Boxes with the same contents that differ only in which ✦ was fractured are now merged. Fixed fire resistance picked via desecration showing as \"any elemental resistance\", and on an item with no mods you can now pick fire, cold or lightning under \"any\". Daily ✦ resistances also use \"any elemental resistance\""

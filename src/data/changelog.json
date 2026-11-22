@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.782",
+  "date": "2026-11-23",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "前に保存した木を開いた時、フラクチャー (✦) や冒涜で狙う火・冷気・雷耐性も「いずれかの元素耐性」として読み込むようにしました",
+    "en": "When you open a tree saved earlier, fire, cold and lightning resistance targets set to fracture (✦) or desecrate are now also read as \"any Elemental Resistance\""
+   }
+  ]
+ },
+ {
   "v": "0.1.781",
   "date": "2026-11-22",
   "items": [
@@ -1212,17 +1224,5 @@
    }
   ],
   "pop": true
- },
- {
-  "v": "0.1.742",
-  "date": "2026-11-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで、別のタブや別の端末で今日のお題を提出・諦めた後に開くと「1 時間の挑戦を始める」が出たままになる不具合を直しました。開いた時とタブに戻った時に「挑戦済み」になります",
-    "en": "Daily: fixed today's challenge still showing \"Start the 1-hour challenge\" after you had already submitted or given up in another tab or on another device. It now shows as already challenged when you open the page or return to the tab."
-   }
-  ]
  }
 ]
