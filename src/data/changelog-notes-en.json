@@ -1,4 +1,7 @@
 {
+  "0.1.776": [
+    "The simulator tutorial now matches the current tree: the step that completes itself after the second Bone was removed (17 steps)"
+  ],
   "0.1.775": [
     "Fixed simulations stopping midway on items with two resistances in daily challenges that target any Elemental Resistance",
     "Daily: the challenge announcement image now shows Fire, Cold and Lightning Resistance on challenges not from posted boxes as \"any Elemental Resistance\""
