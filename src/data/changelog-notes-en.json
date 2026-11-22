@@ -1,4 +1,7 @@
 {
+  "0.1.783": [
+    "Simulator: Saving a tree with \"any elemental resistance\" now shows \"✓ Saved\" and clears the unsaved mark / Orb of Annulment's \"mods to keep\" now starts with every non-junk mod checked / Changing the craft in the hand window (picking another item, or releasing and picking it up again) now starts fresh instead of carrying over the earlier omens and checks; switching only the tier (e.g. Exalted → Greater) still keeps them (sibling boxes of the same shape now fold)"
+  ],
   "0.1.782": [
     "When you open a tree saved earlier, fire, cold and lightning resistance targets set to fracture (✦) or desecrate are now also read as \"any Elemental Resistance\""
   ],
