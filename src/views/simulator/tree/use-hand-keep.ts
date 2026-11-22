@@ -94,6 +94,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   // 初めは箱に置いてある手の物。前は同じ系へ持ち替えると箱の元の手の物に戻り、窓の中で替えた ☑ が消えた = レビュワー 2 の小 2)。覚えの無い系は既定
   const keepMemo = new Map<string, { checked: string[]; touched: boolean }>(o.current?.keep ? [[gradeKindOf(o.current.currency), { checked: o.current.keep.map(aimKey), touched: true }]] : []);
   watch(o.held, (h, was) => {
+    if (!h) { keepMemo.clear(); touched = false; return; } // 離したら覚えも消す = 持ち直しは既定 (お告げの omenMemo と同じ、S-57d2 ③c)
     if (was) keepMemo.set(gradeKindOf(was), { checked: [...checked.value], touched });
     const m = h ? keepMemo.get(gradeKindOf(h)) : undefined;
     touched = !!m?.touched;

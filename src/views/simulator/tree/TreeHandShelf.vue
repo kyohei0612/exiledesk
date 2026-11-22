@@ -256,10 +256,10 @@ function toggleFree(e: Event): void { const vWas = veilOn.value, om = [...omens.
 /** 確かめの窓 (S-57): 持つ・☑ を替えるでは何も出さず、下の箱が消える手をカードに打った瞬間に出す。続けるとそのまま打つ */
 const warnOpen = ref(false); // 消える数が 0 になったら窓を閉じてそのまま置く (S-57「0 なら窓を出さない」、猿 752 で「下の 0 箱が消えます」が出た) は下の watch(goneNow)
 // 持ち替えたら前の物のお告げは外す (エミュの M-13。元の手に持ち直したら元のお告げ)。スイッチ gradeKeepAll の間は下の覚えで決める
-/** (S-57d2、gradeKeepAll) 格の系ごとに最後のお告げを覚え、持ち替えたらその系のお告げに (同じ系の格の替えは引き継ぎ、別の系から戻ったら・離して持ち直したら戻る。初めは箱の手。掛けられない物は外す) */
+/** (S-57d2、gradeKeepAll) 格の系ごとに最後のお告げを覚え、持ち替えたらその系のお告げに (同じ系の格の替えは引き継ぎ、別の系から戻ったら戻る。初めは箱の手。掛けられない物は外す。離したら覚えも消す = 持ち直しはお告げ無し、S-57d2 ③c) */
 const omenMemo = new Map<string, string[]>(props.current ? [[gradeKindOf(props.current.currency), [...props.current.omens]]] : []);
 watch([held, omens], ([k, om], [was]) => {
-  if (!k) return;
+  if (!k) { omenMemo.clear(); return; } // 11-24 オーナー「1度付けて手の札付けなおした まさかバグかこれ」(離して持ち直すと前の光のお告げが戻り、兄弟が畳まれなかった)
   if (k === was) { omenMemo.set(gradeKindOf(k), [...om]); return; }
   const ok = new Set<string>(omensAllowedFor(k)), next = (omenMemo.get(gradeKindOf(k)) ?? []).filter((o) => ok.has(o) || (o === ECHO && isBone(k)));
   if (next.join() !== om.join()) omens.value = next;
