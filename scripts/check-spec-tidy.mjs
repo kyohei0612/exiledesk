@@ -98,7 +98,7 @@ const stateOf = (ln, sub = []) => {
   return "";
 };
 /** 項目の全文 (見出しの行と、続く字下げの行) */
-const full = (p, id) => [p.items.get(id) || "", ...(p.subs.get(id) || [])].join(" ");
+const full = (p, id) => [p.items.get(id) || "", ...(p.subs.get(id) || [])].join("\n");
 /** 紙の項目の状態 (id → 状態の段) */
 const stOf = (p, id) => stateOf(p.items.get(id) || "", p.subs.get(id) || []);
 const retracted = (ln, sub = []) => /^\s*(?:- \*\*|\|)[^*|]*\(撤回/.test(ln) || /^撤回/.test(stateOf(ln, sub));
@@ -137,7 +137,8 @@ if (only !== "A") {
 
 if (only !== "C") {
   // A 経緯を項目に足した。文 (。区切り) のうち base のどの紙にも無かった文だけを「足した文」と数える (項目の間で移した文は数えない)
-  const sents = (ln) => ln.split(/(?<=。)|(?<=\) )(?=[^\s])/).map((s) => s.trim()).filter((s) => s.length >= 8);
+  // 行をまたいで文をつながない (項目の全文は見出しの行と字下げの行を改行でつなぐ)
+  const sents = (ln) => ln.split(/(?<=。)|(?<=\) )(?=[^\s])|\n/).map((s) => s.trim()).filter((s) => s.length >= 8);
   const had = new Set();
   for (const t of old.values()) for (const ln of t.split(/\r?\n/)) for (const s of sents(ln)) had.add(s);
   // 出どころの引用 = 「オーナー + 日付 +「」と、続けて並ぶ「」「」。決まりの文の中の「オーナーの『たてて』」のような言葉は数えない
@@ -199,7 +200,8 @@ if (only !== "C") {
 
 // F 撤回の指し・状態の型・RELEASED の突き合わせ (11-22、設計図レビューの高 2・3)。今の設計図に多くあるので、書き直し (spec-fix-docs) が済むまでは
 //   増えた分を「警告・止めない」で出す。済んだらブラックの合図で RULES_F_BLOCK を true にして止めに替える。--list-f は増えた分でなく全部を出す (書き直し用)
-const RULES_F_BLOCK = false;
+// 11-22 ブラックの合図 (設計図の書き直しが済み、main で 0 件) で止めに替えた
+const RULES_F_BLOCK = true;
 if (only !== "A") {
   const retractedIds = new Set();
   for (const p of pn.values()) for (const [id, ln] of p.items) if (retracted(ln, p.subs.get(id))) retractedIds.add(id.replace(/'+$/, ""));
@@ -208,7 +210,7 @@ if (only !== "A") {
   const relBody = (relSrc.match(/const RELEASED[^[]*\[([\s\S]*?)\]\s*\)/) || [])[1] || "";
   const released = new Set([...relBody.replace(/\/\/[^\n]*/g, "").matchAll(/"([A-Za-z]\w*)"/g)].map((m) => m[1]));
   const flagNames = new Set([...readSrc("src/web/release-flags-list.ts").matchAll(/^\s{2}([A-Za-z]\w*):/gm)].map((m) => m[1]));
-  const SOFT = /撤回|置き換|替え|前の|やめ|上書き|消し|代わり|history|記録の紙|古い|無くし|戻す/;
+  const SOFT = /撤回|置き換|替え|前の|前は|やめ|上書き|消し|代わり|history|記録の紙|古い|無くし|戻す/;
   const findF = (pm) => {
     const res = new Map(); // key → 文
     for (const [f, p] of pm) for (const [id0, ln] of p.items) {
@@ -216,7 +218,7 @@ if (only !== "A") {
       const sub = p.subs.get(id0) || [];
       if (retracted(ln, sub)) continue;
       // F-1 有効な項目の文が撤回の番号を今の決まりとして指す (同じ文に撤回・置き換えなどの言葉があれば通す)
-      for (const s of full(p, id0).split(/(?<=。)/)) {
+      for (const s of full(p, id0).split(/(?<=。)|\n/)) {
         if (SOFT.test(s)) continue;
         for (const r of new Set(s.match(REF) || [])) if (r !== id && retractedIds.has(r)) res.set(`${f}:${id}:撤回:${r}`, `[警告・止めない] ${f}: ${id} は撤回した ${r} を今の決まりとして指している。置き換えた番号に指し替える (G-29)`);
       }
