@@ -218,7 +218,7 @@
 - **Y-94 人が書ける口は数と大きさを絞る**: 誰でも書ける口 (/feedback・画像・/r/new・/s/new) は IP ごとの数の制限と大きさの上限を持ち、bot よけを置く。
   - 有効。出どころ: 各ファイルの頭 (feedback 10-07〜14、recipe-share.js 10-26)。確かめ: コードを読む、tests/live-worker.test.ts。
 - **Y-94b デイリーの書ける口も IP ごとに数を絞る (11-22)**: `/daily/nick`・`/daily/box` は 1 IP 1 時間 5 件 (D1 で数える)、`/daily/view` は名前なしなら IP の印ごとに 1 行。これに加えて、デイリーの誰でも書ける口 (鍵つきの `/daily/topic` のほか全部) は 1 IP 1 分 60 回まで (Cloudflare の Rate Limiting の `DAILY_RL`。超えたら 429。binding の無い手元は絞らない)。大きさの上限は口ごとのまま。
-  - オーナー OK 済み・本番待ち (スイッチなし、次のサーバーの deploy で出る)。出どころ: オーナー 11-22 (spec-fix-decisions.md のその他 2)。確かめ: コードを読む (サーバー管理人、共有 progress/server2.md)。
+  - 有効 (11-22 に server/live を本番へ出した、版 6f396ce6)。出どころ: オーナー 11-22 (spec-fix-decisions.md のその他 2)。確かめ: 手元の wrangler dev で 61 回目から 429 と普段の遊び (nick→start→live→submit) が 200、本番で /daily/mine・/daily.json が 200 (本番の 429 は叩いていない。共有 progress/server2.md)。
 - **Y-95 秘密でない設定は書いてよい**: アカウント id・Web Analytics のサイト・Discord のサーバー id・KV / D1 の id は秘密ではなく wrangler.jsonc の vars に書く。
   - 有効。出どころ: server/live/wrangler.jsonc の説明。確かめ: —。
 
