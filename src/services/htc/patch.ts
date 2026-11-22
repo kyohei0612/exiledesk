@@ -21,7 +21,6 @@ import handFixes from "./poe2db-pool-fixes-hand.json";
 import { applyPoe2dbTagFixes } from "./poe2db-tag-fixes";
 import { applyAbyssSuffix } from "./poe2db-abyss-fix";
 import { applySpellTags } from "./spell-tags";
-import { flag } from "../../web/release-flags";
 import { applyPoe2dbValueFixes } from "./poe2db-value-fixes";
 import { applyPoe2dbImplicitFixes, implicitStatOrder } from "./poe2db-implicit-fixes";
 import runeWeights from "./rune-weights.json"; // E-03 公開値の無い重みは CoE (ルーンの特殊 MOD)
@@ -290,7 +289,7 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // poe2db (今のページ) に合わせる直しは最後 (分けた後の id で作ってある。scripts/build-poe2db-fixes.mjs)
   // タグも poe2db に合わせる (陣営・札のタグ。scripts/audit-poe2db-tags.mjs、2026-10-18)
   // アビスの紋章のサフィックスは本番で隠す OK 待ち (スイッチ abyssSuffix)
-  const abyss = flag("abyssSuffix") ? applyAbyssSuffix : (d: PatchData): PatchData => d;
+  const abyss = applyAbyssSuffix;
   // MOD が品に足すタグで付かなくなる組 (E-11i、spell-tags.ts)
   return applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))));
 }

@@ -9,7 +9,6 @@ import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { scrollToTop } from "../../utils/keep-place";
 import { course, topic } from "../tutorial/course-entry";
 import { restoredFromSession } from "../../state/stage-session";
-import { flag } from "../../web/release-flags";
 import { isPhoneWidth } from "../../utils/use-phone";
 
 function create() {
@@ -24,12 +23,6 @@ function create() {
   let chosen0 = "";
   try { chosen0 = localStorage.getItem(CHOSEN_KEY) ?? ""; } catch { /* 覚えられない時は選んでいない扱い */ }
   const chosenBase = ref(chosen0);
-  // 本番は OK まで前の形 (release-flags の baseChosen): 印は「一度でもベースを選んだか」(FIRST_BASE_KEY) だけ、写しから戻したらいつもクラフトの画面へ
-  const CHOSEN_ON = flag("baseChosen");
-  const FIRST_BASE_KEY = "exiledesk.stage.basePicked";
-  let pickedOnce = false;
-  try { pickedOnce = !!localStorage.getItem(FIRST_BASE_KEY); } catch { /* 覚えられない時は選んでいない扱い */ }
-  const picked = CHOSEN_ON ? !!chosenBase.value : pickedOnce;
   /**
    * Web の PC は「ベース未選択」から始める: ベース選びだけ開いて、アイテム・棚・MOD 一覧は選ぶまで出さない (シミュレーターの最初と同じ)。
    * 2026-10-10 オーナー「PC はベース選びから」「最初から指輪の画面出てるから違う、ベースから下は非表示」。
@@ -37,11 +30,11 @@ function create() {
    * ベースの読み物のページから ?base= で来た時は、選ぶ所を飛ばしてそのベースから
    */
   // スイッチ emuFresh (10-25 オーナー「エミュもリロードしたら基本最初から」): スマホの選んだ事のある人もベース選びから (ベースは覚えていないので、前は既定の金の指輪のクラフトの画面になっていた)
-  const emuNoBase = ref(!inApp && !URL_BASE && (!phone.value || !picked || flag("emuFresh")) && s.mode.value === "hand" && !s.log.value.length);
+  const emuNoBase = ref(!inApp && !URL_BASE && s.mode.value === "hand" && !s.log.value.length);
   // 録画モードで URL の最初の状態を入れた時もベースは決まっている (POE2Tube 要望 ㊷)
   watch(() => s.recPreset.value, (v) => { if (v) emuNoBase.value = false; }, { immediate: true });
   // 記事などから戻って写しから戻した時: 戻したベースが人の選んだ物の時だけクラフトの画面へ (既定の金の指輪の写しならベース選びのまま、2026-10-23)
-  watch(() => restoredFromSession.value, (v) => { if (v && (!CHOSEN_ON || chosenBase.value === s.base.value)) emuNoBase.value = false; }, { immediate: true });
+  watch(() => restoredFromSession.value, (v) => { if (v && (chosenBase.value === s.base.value)) emuNoBase.value = false; }, { immediate: true });
   // クラフトのコースを始めた時もベースは決まっている (2026-10-17)
   watch(() => course.value ?? topic.value, (c) => { if (c) emuNoBase.value = false; }, { immediate: true });
   // 投稿の中のエミュ (置き場 post、M-06c) は自分の印を持つ (エミュのタブでベースを選んでいても、投稿の中はベース選びから)
@@ -49,7 +42,7 @@ function create() {
   /** 人が選んだ印だけ付ける (今のベースを押し直した時はアイテムはそのまま) */
   function markChosen(en: string): void {
     chosenBase.value = en;
-    try { localStorage.setItem(CHOSEN_KEY, en); localStorage.setItem(FIRST_BASE_KEY, "1"); } catch { /* 無くてよい */ }
+    try { localStorage.setItem(CHOSEN_KEY, en); } catch { /* 無くてよい */ }
   }
   /** ベースを選ぶ (クラフト台。旧シミュレーターの狙い・順番などを空に戻す所は 10-23 に消した、ツリー特化) */
   function pickSimBase(en: string): void {

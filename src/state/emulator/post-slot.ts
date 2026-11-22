@@ -7,16 +7,14 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { craftStage as s } from "../craft-stage";
 import { dailyPage } from "../web-page";
-import { flag } from "../../web/release-flags";
 import type { Force, StageItem } from "../../services/craft-stage/engine";
 
-export const POST_OWN = flag("dailyPostOwnItem");
 /** 投稿用の置き場はまだベースを選んでいない (選ぶ画面から入った時はベース選びから。use-stage-base.ts が読む) */
 export const postNoBase = ref(true);
 /** 投稿の中で作っている品 (ベースを選ぶ・載せるまでは null)。投稿のページはエミュのタブにいる間もこれを読む */
 export const postItem = shallowRef<StageItem | null>(null);
 
-const inPostEmu = computed(() => POST_OWN && dailyPage.value?.view === "detail" && dailyPage.value.q === "post-emu");
+const inPostEmu = computed(() => dailyPage.value?.view === "detail" && dailyPage.value.q === "post-emu");
 /** エミュの置き場の最初の用意 (init の白の品・写しの戻し) が済むまでは切り替えない (済む前に切り替えると、その用意が投稿用に入る) */
 const emuReady = computed(() => s.play.value !== "emu" || !!s.item.value);
 // 切り替えは次の描きの前 (sync にしない = init・写しの戻しの途中で切り替わらない)。タブ移り・戻る / 進む・読み直しのどれで出入りしても、ページの URL だけで決まる

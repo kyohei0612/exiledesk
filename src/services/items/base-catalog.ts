@@ -12,14 +12,13 @@ import { classOfBase } from "../htc/bridge";
 import { baseStatsOf, FLASK_BASES, GEM_BASES } from "../craft-stage/stage-bases";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import removedBases from "./removed-bases.json";
-import { flag } from "../../web/release-flags";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { tr } from "../../i18n/lang";
 
 /** 能力値の要求 (ゲームの言葉で。2026-10-09 初見レビュー「手袋(dex_int) が読めない」) */
 const ATTR_JA: Record<string, string> = { str: "筋力", dex: "器用", int: "知性", str_dex: "筋力・器用", str_int: "筋力・知性", dex_int: "器用・知性", str_dex_int: "筋力・器用・知性" };
 // 3 属性 (str_dex_int) は 7 つ目の札 (スイッチ triAttr、10-28 オーナー「直し方は１案１で」。前は札が無くタイルから選べなかった)
-const A = (k: string, ja: string): Array<[string, string]> => ["str", "dex", "int", "str_dex", "str_int", "dex_int", ...(flag("triAttr") ? ["str_dex_int"] : [])].map((x) => [`${k}_${x}`, `${ja} (${ATTR_JA[x]})`]);
+const A = (k: string, ja: string): Array<[string, string]> => ["str", "dex", "int", "str_dex", "str_int", "dex_int", ...["str_dex_int"]].map((x) => [`${k}_${x}`, `${ja} (${ATTR_JA[x]})`]);
 const EL = (k: string, ja: string): Array<[string, string]> => [[k, ja], ...([["fire", "火"], ["cold", "冷気"], ["lightning", "雷"], ["chaos", "混沌"], ["physical", "物理"]] as const).map(([x, j]): [string, string] => [`${k}_${x}`, `${ja} (${j})`])];
 /** 種類の段 */
 export const CATALOG_ROWS: Array<{ ja: string; cls: Array<[string, string]> }> = [
@@ -90,9 +89,7 @@ export function classJa(cls: string, withAttr = true): string {
 /** ヴェリシウムで作る (最初から選ぶ物ではない) ベース */
 const RUNE_MADE = /^(Runeforged|Runemastered|Runefather's) /;
 /** 今のゲームに無いベース (取引所の一覧に無い物、removed-bases.json)。極寒のワンドなど (2026-10-10) */
-// [DNT] の 3 つ (c3a915a8) は本番で隠す OK 待ち (スイッチ dntBases)
-const DNT_1020 = new Set(["[DNT] Cragbreaker Staff", "[DNT] Driftwood Oar", "[DNT] Venerable Defender"]);
-const REMOVED = new Set<string>(removedBases.bases.filter((b) => flag("dntBases") || !DNT_1020.has(b)));
+const REMOVED = new Set<string>(removedBases.bases);
 export const isRemovedBase = (en: string): boolean => REMOVED.has(en);
 /**
  * ユニーク専用のベース (白・マジック・レアの品がゲームに無い。E-18d、ベースの選びから外す、スイッチ rareStartBase)。
@@ -102,7 +99,7 @@ const UNIQUE_ONLY = new Set([
   "Veridical Chain", "Warding Quarterstaff", "Twisted Wand", "Runic Fork", "Aberrant Sledge", "Venerable Defender", "Heartwood Shortbow", "Perching Staff",
   "Tethering Bands", "Primal Markings", "Ancient Mail", "Ancient Leggings", "Ancient Visor", "Ornate Ringmail", "Tenebrous Crown", "Glacial Fortress",
 ]);
-export const isUniqueOnlyBase = (en: string): boolean => UNIQUE_ONLY.has(en) && flag("rareStartBase");
+export const isUniqueOnlyBase = (en: string): boolean => UNIQUE_ONLY.has(en);
 
 const num = (v: number | [number, number] | undefined): string => (v === undefined ? "" : Array.isArray(v) ? `${v[0]}-${v[1]}` : String(v));
 /** 素の数値を 1 行に (範囲はそのまま) */
@@ -130,7 +127,7 @@ export interface CatalogRow { en: string; ja: string; cls: string; lvl: number; 
  * (スイッチ triAttr、10-28 オーナー案 1)。MOD の置き場は classOfBase の行のまま
  */
 const shelfCls = (row: string): string => {
-  const r = flag("triAttr") ? row.replace(/_ring_str_dex_int$/, "_str_dex_int") : row;
+  const r = row.replace(/_ring_str_dex_int$/, "_str_dex_int");
   if (CATALOG_CLS_JA.has(r)) return r;
   // どの札にも無い行 (トラーサスキャノンの Crossbows_cannon など、後ろの付け足しの付いた行) は、付け足しを 1 段ずつ外して札のある親に並べる。
   // 前は札が無く、検索でしか出なかった (11-10 要望「トラーサスキャノンが無い」、E-98)

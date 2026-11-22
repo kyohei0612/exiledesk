@@ -3,7 +3,6 @@
  * 運試しの欄 (StageRouteLuck.vue) と道のカード (StageRoutesPage.vue) が使う。クラフト台の形が変わるのはこれだけ (「← クラフトへ戻る」は開いた時のまま)。
  * 起点 = スパムシミュを開いた時のクラフト台 (開いている間は変わらない) の後ろに 1 行 (2026-10-22 オーナー)
  */
-import { flag } from "../../web/release-flags";
 import { mulberry32, type StageItem } from "../../services/craft-stage/engine";
 import { craftStage as s, priceOf } from "../../state/craft-stage";
 import { routesLuck, routesOpen, routesTarget } from "../../state/web-page";
@@ -24,7 +23,7 @@ export function runesFit(it: StageItem): boolean {
 export function placeOnStage(it: StageItem, row: Pick<RaceRow, "route" | "grade" | "people">, o: { cost: number; n: number; avg: boolean }): boolean {
   const before = s.log.value[s.log.value.length - 1];
   s.hold(null);
-  s.use(spamKey({ route: row.route, grade: row.grade, cost: o.cost, n: o.n, avg: o.avg, ...(flag("spam30") ? { people: row.people } : {}), rarity: it.rarity, mods: forcesOf(it), ...(it.augments?.length ? { runes: it.augments.map((a) => a.en) } : {}) }));
+  s.use(spamKey({ route: row.route, grade: row.grade, cost: o.cost, n: o.n, avg: o.avg, ...({ people: row.people }), rarity: it.rarity, mods: forcesOf(it), ...(it.augments?.length ? { runes: it.augments.map((a) => a.en) } : {}) }));
   if (s.log.value[s.log.value.length - 1] === before) return false;
   routesLuck.value = false;
   routesTarget.value = null;

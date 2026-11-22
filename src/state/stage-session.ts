@@ -10,7 +10,6 @@ import { ref } from "vue";
 import { craftStage as s } from "./craft-stage";
 import type { CraftStagePlan } from "../services/craft-stage/contract";
 import type { StartSpec } from "../services/craft-stage/run-plan";
-import { flag } from "../web/release-flags";
 import { cameBack } from "../web/page-memo";
 
 const KEY = "exiledesk.stage.session.v1";
@@ -19,7 +18,7 @@ const KEY = "exiledesk.stage.session.v1";
  * スイッチ emuFresh (10-25 オーナー「エミュもリロードしたら基本最初からのはず」): 写しを戻すのは戻って来た時だけ (見分けは全部のページで共通の page-memo.ts の cameBack:
  * 戻る・同じサイトのリンク・版替わりの自動の読み直し)。リロード・外から来た時は写しを消して初めから
  */
-const freshLoad = (): boolean => flag("emuFresh") && !cameBack();
+const freshLoad = (): boolean => !cameBack();
 
 /** 戻せる写しがあるか (craft-stage.ts が相場を待つ前に見る)。初めからの読み込みなら写しを消して false */
 export function hasUsableSession(): boolean {

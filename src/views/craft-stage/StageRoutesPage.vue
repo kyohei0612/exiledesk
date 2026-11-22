@@ -9,7 +9,7 @@
 -->
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
-import { type StageItem, type RouteKind, fillModText, tierDisplayRanges, stageRuneIds } from "../../services/craft-stage/engine";
+import { type StageItem, type RouteKind, stageRuneIds } from "../../services/craft-stage/engine";
 import { aimRangeText } from "./aim-text";
 import { runePrep } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
@@ -29,12 +29,11 @@ import { logRecord } from "../../utils/log-record";
 import HelpTip from "../../components/ui/HelpTip.vue";
 import BusyTag from "../../components/ui/BusyTag.vue";
 import DataNote from "../../components/ui/DataNote.vue";
-import { flag } from "../../web/release-flags";
 import { isPhoneWidth } from "../../utils/use-phone";
 
 const GRADE_JA: Record<Grade, [string, string]> = { perfect: ["完全", "Perfect"], greater: ["上級", "Greater"], base: ["無印", "Regular"] };
 /** 1 通りの人数。PC は 30 人 (M-61、スイッチ spam30。オーナー 10-31「後エミュのスパムだけど30人にして今100っしょなげーわパソコンでも」)。スマホは 10 人 (2026-10-19 スマホ相当で 100 人は 35 秒・画面が最長 9 秒固まった。オーナー「スマホだと 10 人だな規模感的に」) */
-const RUNS = isPhoneWidth() ? 10 : flag("spam30") ? 30 : 100;
+const RUNS = isPhoneWidth() ? 10 : 30;
 type Step = { k: string | null; ja: string; en: string };
 /** 道の名前 (文は画面。何をどの順に打つか・札の絵・主のカレンシー・等級はエンジンの ROUTE_DEFS = routeStep と同じ定義、M-60・engine-gaps ① 14) */
 const ROUTE_NAME: Record<RouteKind, [string, string]> = { augment: ["増強スパム", "Augment spam"], chaos: ["カオススパム", "Chaos spam"], exalt: ["高貴スパム", "Exalt spam"] };
@@ -106,8 +105,6 @@ const shownRoutes = computed(() => (fromItem.value ? ROUTES.map((r) => (r.route 
 /** 回す順 (道 × 等級、無印から) はエンジンの ROUTE_ORDER */
 const ORDER = ROUTE_ORDER;
 
-/** モンキーテスト 10-23 のエミュの直し (Esc は運試しの欄だけ・運試しの間の戻るを出さない・スマホの札の折り返し・題を 1 行・狙いの文を幅全部で)。本番は OK まで前の形 (release-flags の monkeyEmu1023) */
-const MONKEY = flag("monkeyEmu1023");
 /** 当たり (並べた物のどれか 1 つが付いたら止める。2 つ以上は開発版だけ ROUTES_MULTI_ON) */
 const t = computed(() => (routesTarget.value?.length ? routesTarget.value : null));
 /** 当たりごとの文・段・側 (狙いの札と内訳に出す) */
@@ -115,8 +112,7 @@ const aims = computed(() => (t.value ?? []).flatMap((tt) => {
   const m = s.data.value?.mods.get(tt.modId);
   if (!m) return [];
   // 当たりになる値の幅全部 (T8 以上なら T8 の下〜付く一番上の段の上。モンキーテスト 10-23 の 6)。本番は OK まで一番下の段の幅だけ
-  const tier = m.tiers[tt.minTierIndex];
-  const text = (MONKEY ? aimRangeText(m, tt.minTierIndex, ilvl.value) : fillModText(m, tier ? tierDisplayRanges(tier) : [])).replace(/\n/g, " / ");
+  const text = aimRangeText(m, tt.minTierIndex, ilvl.value).replace(/\n/g, " / ");
   // 段の札はエンジンの tierRankLabel (T1 は「以上」を付けない、D-04 と同じ)
   const rank = tierRankLabel(tierRankOf(s.data.value!, tt.modId, tt.minTierIndex));
   return [{ m, text, rank, side: m.type === "suffix" ? tr("サフィックス", "Suffix") : tr("プレフィックス", "Prefix"), label: `${text} (${rank})` }];
@@ -249,7 +245,7 @@ const placing = ref(false);
 const peopleDone = ref(0);
 /** 今出ている結果の人数 (前の 100 人のシェアはその人数のまま読む、M-61)。これから計算する文は RUNS のまま */
 const shownRuns = computed(() => rows.value[0]?.people ?? RUNS);
-const placePeople = computed(() => (flag("spam30") ? shownRuns.value : 100));
+const placePeople = computed(() => shownRuns.value);
 const placeTitle = computed(() => tr(`この道の一番安い等級で 1 人を当たるまで打ち、その形をクラフト台に置く (工程に 1 行、費用は ${placePeople.value} 人の平均。1 つ戻す・Ctrl+Z で消える)`, `Spam once with this route's cheapest grade until it hits and put that item on the craft stage (one step, cost = average of ${placePeople.value}; Undo / Ctrl+Z removes it)`));
 async function placeHit(r: RaceRow | null): Promise<void> {
   const tt = t.value;
@@ -285,7 +281,7 @@ function pickMod(): void { s.aimPicker.value = { seed: null, routes: true }; }
 /** Esc: 運試しの欄が開いていれば欄だけ閉じる (「閉じる」と同じ。モンキーテスト 10-23 の 1: ページごと閉じて結果が消えた)、無ければクラフトへ戻る */
 function onKey(e: KeyboardEvent): void {
   if (e.key !== "Escape" || s.aimPicker.value) return;
-  if (MONKEY && luckRow.value) { luckRow.value = null; return; }
+  if (luckRow.value) { luckRow.value = null; return; }
   back();
 }
 let before = 0;
@@ -296,7 +292,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
 <template>
   <section data-routes-page class="min-w-0 flex-1 p-4">
     <div class="mb-3 flex flex-wrap items-center gap-3">
-      <h1 class="g-tabbar g-brush flex min-w-0 flex-1 items-center px-8 text-[22px] max-md:!min-h-[40px] tracking-[0.18em] max-md:tracking-[0.04em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]" :class="MONKEY ? 'max-md:px-3 max-md:text-[14px] max-md:whitespace-nowrap' : 'max-md:px-6 max-md:text-[15px]'"><span class="g-plate">{{ tr("スパムシミュレーター", "Spam simulator") }}</span></h1>
+      <h1 class="g-tabbar g-brush flex min-w-0 flex-1 items-center px-8 text-[22px] max-md:!min-h-[40px] tracking-[0.18em] max-md:tracking-[0.04em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]" :class="'max-md:px-3 max-md:text-[14px] max-md:whitespace-nowrap'"><span class="g-plate">{{ tr("スパムシミュレーター", "Spam simulator") }}</span></h1>
       <span class="flex items-center gap-2">
         <button type="button" data-routes-back class="g-btn sm max-md:min-h-10" @click="back">{{ tr("← クラフトへ戻る", "← Back to craft") }}</button>
         <span class="text-[12px] opacity-60 max-md:hidden">{{ tr("Esc でも戻る", "Esc also goes back") }}</span>
@@ -354,10 +350,10 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
               <p class="text-[12px] tabular-nums text-[var(--exile-color-text-secondary)]">{{ tr("半分の人", "Half") }} {{ money(best.p50) }} · {{ tr("運が悪い 10 人に 1 人", "Unluckiest 1 in 10") }} {{ money(best.p90) }}</p>
             </div>
             <!-- スマホは横に並べ、収まらなければ折り返す (モンキーテスト 10-23 の 5: 2 つ並ぶと札から切れた) -->
-            <span class="flex shrink-0 flex-col items-stretch gap-1.5 max-md:w-full max-md:flex-row max-md:items-center" :class="MONKEY ? 'max-md:flex-wrap max-md:[&>button]:min-w-0 max-md:[&>button]:flex-auto max-md:[&>button]:whitespace-normal' : 'max-md:[&>button]:flex-1'">
+            <span class="flex shrink-0 flex-col items-stretch gap-1.5 max-md:w-full max-md:flex-row max-md:items-center" :class="'max-md:flex-wrap max-md:[&>button]:min-w-0 max-md:[&>button]:flex-auto max-md:[&>button]:whitespace-normal'">
             <button v-if="!busy && !luckOpen && bestLuck" type="button" data-route-luck-open class="g-btn-red" :title="tr(`この道の決まりで、${shownRuns} 人と同じ始めの状態から自分でスパムして運を比べる`, `Spam it yourself with this route from the same start and compare your luck with the ${shownRuns} people`)" @click="openLuck(bestLuck)">{{ tr("運試し", "Luck test") }}</button>
             <!-- 運試しの間は出さない (欄の中の同じ名前のボタンが運試しで当たった物を置く。こちらは別の 1 人を回すので違う物が載った。モンキーテスト 10-23 の 3) -->
-            <button v-if="!busy && (!MONKEY || !luckOpen) && bestLuck" type="button" data-route-place class="g-btn sm" :disabled="placing" :title="placeTitle" @click="placeHit(bestLuck)">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
+            <button v-if="!busy && (!luckOpen) && bestLuck" type="button" data-route-place class="g-btn sm" :disabled="placing" :title="placeTitle" @click="placeHit(bestLuck)">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
             <button v-if="!busy" type="button" data-route-recompute class="g-btn sm" :title="tr(`別の ${RUNS} 人でもう一度全部の道を計算する (乱数を変える)`, `Run all routes again with a different ${RUNS} people (new random seed)`)" @click="recompute">{{ tr("再計算", "Recompute") }}</button>
             <span v-if="!busy && round > 1" class="text-center text-[10px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${round} 回目の ${RUNS} 人`, `${RUNS} people, run ${round}`) }}</span>
             </span>
@@ -434,7 +430,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           <!-- この道で運試し (道の中で一番安い等級。運試しの欄は一番安い欄の下に出す) -->
           <p v-if="!offRoute(r.route) && !busy && bestIn(r.route)" class="mt-auto pt-3 text-center">
             <button type="button" :data-route-luck-card="r.route" class="g-btn sm" :class="luckRow === bestIn(r.route) ? 'on' : ''" :title="tr(`${tr(r.ja, r.en)}の一番安い等級 (${tr(...GRADE_JA[bestIn(r.route)!.grade])}) で運試し`, `Luck test with ${r.en} at its cheapest grade (${GRADE_JA[bestIn(r.route)!.grade][1]})`)" @click="openLuck(bestIn(r.route))">{{ tr("運試し", "Luck test") }}</button>
-            <button v-if="!MONKEY || !(luckRow && luckRow.route === r.route)" type="button" :data-route-place-card="r.route" class="g-btn sm ml-2" :disabled="placing" :title="placeTitle" @click="placeHit(bestIn(r.route))">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
+            <button v-if="!(luckRow && luckRow.route === r.route)" type="button" :data-route-place-card="r.route" class="g-btn sm ml-2" :disabled="placing" :title="placeTitle" @click="placeHit(bestIn(r.route))">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
           </p>
           <p v-if="placeMiss && !busy && bestIn(r.route)" class="mt-1 text-center text-[11px] text-rose-300">{{ placeMiss === "rune" ? tr("ルーンを嵌められないので置けない", "Can't place it: the rune can't be socketed") : tr("上限の手数までに付かなかった。もう一度押して", "Didn't hit within the use cap. Press again") }}</p>
         </article>

@@ -18,7 +18,6 @@ import { DISPOSE_JA } from "../apply-dispose";
 import type { StageItem, StageRarity } from "../types";
 import type { CurrencySpec, Limit, Target } from "./types";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 /** レアリティの組 → 一言 (今の関数の文) */
 function rarityReason(rs: readonly StageRarity[]): string {
@@ -63,8 +62,8 @@ export const RARE_START_BASES: ReadonlySet<string> = new Set([
  * 創生の樹のベース = レア (E-18c、スイッチ rareStartBase、11-20 オーナー「A」= MOD なしのレアから)、ほか = ノーマル。新品はここから、これより下の品にはレアリティを対象にする手を打てない
  */
 export function startRarityOf(base: string, category: string): "normal" | "magic" | "rare" {
-  if (inGroup(category, "jewel") && flag("jewelMagic")) return "magic";
-  if (RARE_START_BASES.has(base) && flag("rareStartBase")) return "rare";
+  if (inGroup(category, "jewel")) return "magic";
+  if (RARE_START_BASES.has(base)) return "rare";
   return "normal";
 }
 const RANK: Record<string, number> = { normal: 0, magic: 1, rare: 2 };

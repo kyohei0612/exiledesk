@@ -28,7 +28,6 @@ import StageQualityBar from "../../components/for-share/item/StageQualityBar.vue
 import GrantedSkillPick from "../../components/for-share/trade/GrantedSkillPick.vue";
 import { tradeSkill } from "../../state/emulator/trade-skill";
 import StageSanctifyBar from "./StageSanctifyBar.vue";
-import { flag } from "../../web/release-flags";
 import StageAimPanel from "./StageAimPanel.vue";
 import StageForesight from "./StageForesight.vue";
 import StageBasePage from "./StageBasePage.vue";
@@ -111,7 +110,7 @@ function onKey(e: KeyboardEvent): void {
   // 1 手戻す: R (2026-10-11 オーナー「Ctrl+Z はデフォルトみたいな存在だから R でいい」)。Ctrl+Z も残す
   // やり直し: Ctrl+Shift+Z・Ctrl+Y (スイッチ emuRedo、U-25 シミュのツリーと同じ鍵。オーナー 10-28「統一で」)
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
-  const redoKey = flag("emuRedo") && mod && ((e.shiftKey && k === "z") || (!e.shiftKey && k === "y"));
+  const redoKey = mod && ((e.shiftKey && k === "z") || (!e.shiftKey && k === "y"));
   const undoKey = !redoKey && ((!mod && !e.altKey && k === "r") || (mod && k === "z"));
   if ((undoKey || redoKey) && !e.repeat && !typing && !dialog && (s.mode.value === "hand" || s.replay.value)) { e.preventDefault(); if (!inLesson.value) (redoKey ? s.redo() : s.undo()); } // コースの間は戻さない (もう一度で)
 }
@@ -124,8 +123,8 @@ const shelfEl = ref<HTMLElement | null>(null);
 // 「1 手戻す」も外に数えない = 持ったまま戻す (M-14、スイッチ undoKeepHeld。オーナー 10-29「どうせもっかい打つ人多いだろうからね」)
 // 押せる物 (ボタン・入力・選び箱・リンク・タブ) も外に数えない = 持ったまま押せて、その動きだけする。放すのは何も無い所・右クリック・Esc (M-12b、スイッチ heldKeepOnButtons。
 // オーナー 11-12「持ったまま色々いじれるようにしてくれ。ボタンじゃないところで放しておｋ」)。次の手で狙うの欄 (行・「回す」) は今までどおり外に数える (行は持ち替え、M-12・M-32)
-const HELD_KEEP = flag("heldKeepOnButtons") ? ", :is(button, a[href], input, select, textarea, label, summary, [role=button], [role=tab]):not([data-aim-panel] *)" : "";
-useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list]${flag("undoKeepHeld") ? ", [data-rec=undo]" : ""}${HELD_KEEP}` });
+const HELD_KEEP = ", :is(button, a[href], input, select, textarea, label, summary, [role=button], [role=tab]):not([data-aim-panel] *)";
+useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list]${", [data-rec=undo]"}${HELD_KEEP}` });
 /** 持っている物に掛けられるお告げ (欄は HeldOmens.vue。ここは slot を出すかだけ) */
 const heldOmens = computed(() => heldOmensOf(s.held.value));
 /** 持っている物を打つ前に光らせる: 変わる候補の MOD (オレンジの文字) と付く空き (緑の枠)。エンジンの previewUse から (2026-10-17 オーナー、前は削減のカオスだけ) */
@@ -170,16 +169,10 @@ function setImplicit(line: number, values: number[]): void {
   if (last && last.out.currency.startsWith(`${IMPLICIT_SET}${line}:`)) s.undo();
   s.use(implicitSetKey(line, values));
 }
-/** 聖別の数値 (聖別の帯)。続けて変えた分は 1 手にまとめる (品質と同じ) */
-/** 聖別の帯は本番では OK まで出さない (release-flags の sanctifyBar。v0.1.589 から本番は帯の所だけ隠していた) */
-const SANCTIFY_BAR = flag("sanctifyBar");
-const BAR_ONE_ROW = flag("barOneRow");
-/** サイト全体の見た目 (U-48・U-49、題の帯を全幅にして音・表示通貨は帯の下) */
-const SITE_LOOK = flag("siteLook");
 /** 聖別の倍率を決めている間のカードの見本 (今の値 × 倍率、スイッチ sanctifyHint、M-55)。打つまでアイテムは変わらない。打てない時は null */
 const sanctifySample = computed(() => {
   const it = s.item.value, d = s.data.value;
-  if (!flag("sanctifyHint") || !it || !d || s.replay.value || sanctifyK.value == null || !s.omens.value.includes(OMEN_KEY.sanctification) || s.usable("divine")) return null;
+  if (!it || !d || s.replay.value || sanctifyK.value == null || !s.omens.value.includes(OMEN_KEY.sanctification) || s.usable("divine")) return null;
   return sanctifyPreview(d, it, sanctifyK.value / 100);
 });
 function setSanctify(k: number | "max" | "min"): void {
@@ -229,25 +222,18 @@ function pickMode(m: typeof s.mode.value): void {
     <div v-show="!subPage"><!-- ベース選びのページの間は中身を隠す (消さないので戻ると元のまま) -->
     <!-- スイッチ siteLook: 大きい題の帯はクラフト台では出さず、使い方・コツのページだけ (U-49、オーナー 11-03「ベース選ぶところだけ」「ずっとおっても邪魔」)。
          音・表示通貨・色は下の切り替えタブの行の右端 -->
-    <h1 v-if="SITE_LOOK && guidePage" class="g-tabbar g-brush flex items-center text-[22px] max-md:text-[15px] text-[var(--exile-color-text-title)]"><span class="g-plate">{{ tr("使い方・コツ", "Guide & Tips") }}</span></h1>
-    <div v-if="!SITE_LOOK || ((s.mode.value === 'tutorial' || inLesson) && !s.replay.value && !TUTORIAL_LOCKED)" class="mb-3 flex items-start justify-between gap-4">
+    <h1 v-if="guidePage" class="g-tabbar g-brush flex items-center text-[22px] max-md:text-[15px] text-[var(--exile-color-text-title)]"><span class="g-plate">{{ tr("使い方・コツ", "Guide & Tips") }}</span></h1>
+    <div v-if="(s.mode.value === 'tutorial' || inLesson) && !s.replay.value && !TUTORIAL_LOCKED" class="mb-3 flex items-start justify-between gap-4">
       <div class="min-w-0 flex-1" data-rec-part="title">
         <!-- 画面名は他の画面と同じ窓の題の帯 (TabBar の .g-tabbar) -->
-        <h1 v-if="!SITE_LOOK" class="g-tabbar g-brush flex items-center px-8 text-[22px] max-md:!min-h-[40px] max-md:px-6 max-md:text-[17px] tracking-[0.18em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]"><span class="g-plate">{{ guidePage ? tr("使い方・コツ", "Guide & Tips") : tr("クラフトステージ", "Craft Stage") }}</span></h1>
         <CourseHost v-if="(s.mode.value === 'tutorial' || inLesson) && !s.replay.value && !TUTORIAL_LOCKED" part="header" :guide-page="guidePage" />
-        <p v-else-if="!SITE_LOOK" class="mt-1 text-xs text-[var(--exile-color-text-secondary)] max-md:hidden">{{ tr("カレンシー・骨・エッセンスを押して持ち、アイテムを押すと 1 回使います (持ったまま連打できます)。お告げは持っている物の下に出るので、押して掛けます。確率はクラフト計算機と同じ規則です。", "Click a currency, Abyssal Bone or essence to hold it, then click the item to use it once (keep clicking while holding). Omens for it appear below the held item; click to apply. Chances follow the craft calculator's rules.") }}</p>
       </div>
       <!-- シミュレーションの時はシミュレーションだけの表示通貨 (タブの行の右端) を使う。スマホは縦に積む (横に並べると題が 2 行に折れる) -->
-      <div v-if="!SITE_LOOK" class="flex shrink-0 items-center gap-2 max-md:flex-col-reverse max-md:items-end">
-        <!-- 使った時の音のオン / オフ (2026-10-16 ゲームと同じ音。端末に覚える) -->
-        <button v-show="s.mode.value === 'hand' && !s.replay.value" type="button" data-sfx-toggle class="g-btn sm shrink-0 !px-1 max-md:min-h-10" :aria-pressed="!sfxOff" :aria-label="sfxOff ? tr('使った時の音を出す', 'Turn use sounds on') : tr('使った時の音を消す', 'Turn use sounds off')" :title="sfxOff ? tr('使った時の音を出す', 'Turn use sounds on') : tr('使った時の音を消す', 'Turn use sounds off')" @click="setSfxOff(!sfxOff)"><Icon :name="sfxOff ? 'volume-x' : 'volume'" class="size-4" :class="sfxOff ? 'opacity-50' : ''" /></button>
-        <CurrencyPicker v-show="s.mode.value === 'hand' || !!s.replay.value" data-rec-part="display-currency" />
-      </div>
     </div>
 
     <!-- 手で打つ / シミュレーション (2026-10-05、実験。オーナー「ステージにもう 1 個タブ作ってやってみるか」) -->
     <!-- 再生中も消さずに隠す (スイッチ siteLook の時は右端の表示通貨を残すので、行は出したままタブだけ隠す) -->
-    <div v-show="!s.replay.value || SITE_LOOK" data-rec-part="tabs" class="mb-4 flex flex-wrap items-center gap-1.5">
+    <div v-show="true" data-rec-part="tabs" class="mb-4 flex flex-wrap items-center gap-1.5">
       <!-- スマホは 2 つで横幅を分ける (170px ずつだと 375px の画面からはみ出した。2026-10-13) -->
       <!-- Web の使い方・コツ・コースのページはタブではなく、ほかのページと同じ「← クラフトへ戻る」(2026-10-18 オーナー) -->
       <button v-if="!inApp && (guidePage || inLesson)" type="button" data-guide-back class="g-btn sm max-md:min-h-10" @click="s.hold(null); endLesson(); s.mode.value = 'hand'">{{ tr("← クラフトへ戻る", "← Back to craft") }}</button>
@@ -257,9 +243,8 @@ function pickMode(m: typeof s.mode.value): void {
         <button v-if="!TUTORIAL_LOCKED && inApp" type="button" role="tab" :aria-selected="s.mode.value === 'tutorial' || inLesson" class="g-tab min-w-[170px] gap-1.5 !inline-flex max-md:min-w-0 max-md:flex-1 max-md:!px-1 max-md:!text-[12px]" :class="s.mode.value === 'tutorial' || inLesson ? 'on' : ''" @click="s.hold(null); endLesson(); s.mode.value = 'tutorial'">{{ tr("チュートリアル", "Tutorial") }}</button><!-- β は外した (入門〜中級の 6 コースを公開。2026-10-18 オーナーの UI 点検) -->
       </ModeTabs>
       <!-- 本番の作りだけ: 前の旧シミュの「1 つ戻す」の置き場 (#sim-tools、中身は空) の箱を戻す。スマホで全幅の 2 行目になり、行の間 6px が下の中身の位置を決めていた (本番と照らした差、シミュ部長 18 本目 10-24) -->
-      <div v-if="!flag('sim')" class="ml-auto flex items-center gap-1.5 text-[12px] max-md:w-full max-md:flex-wrap" aria-hidden="true" />
       <!-- スイッチ siteLook: 音・表示通貨・色はタブの行の右端に右寄せ (U-49、オーナー 11-03「上に詰めていいよ」) -->
-      <div v-if="SITE_LOOK" data-stage-top-tools class="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:shrink">
+      <div data-stage-top-tools class="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:shrink">
         <button v-show="s.mode.value === 'hand' && !s.replay.value" type="button" data-sfx-toggle class="g-btn sm shrink-0 !px-1 max-md:min-h-10" :aria-pressed="!sfxOff" :aria-label="sfxOff ? tr('使った時の音を出す', 'Turn use sounds on') : tr('使った時の音を消す', 'Turn use sounds off')" :title="sfxOff ? tr('使った時の音を出す', 'Turn use sounds on') : tr('使った時の音を消す', 'Turn use sounds off')" @click="setSfxOff(!sfxOff)"><Icon :name="sfxOff ? 'volume-x' : 'volume'" class="size-4" :class="sfxOff ? 'opacity-50' : ''" /></button>
         <CurrencyPicker v-show="s.mode.value === 'hand' || !!s.replay.value" data-rec-part="display-currency" />
         <!-- サイト全体の色の皮 (既定 / 日替わり / 12 か月、U-49b) -->
@@ -300,10 +285,9 @@ function pickMode(m: typeof s.mode.value): void {
         </div>
         <!-- 2 行目: 付与スキルの選び (嘆きの / 前兆の / 不在のアミュレットだけ。取引所の検索にも効く。M-05・U-12f、スイッチ tradeSkill、オーナー 11-13「1行目品質系の設定おいて二行目に付与スキルでプルダウン」) -->
         <!-- 聖別した品は聖別の帯を付与スキルの横に並べて 1 列に・カードの枠に食い込まない (U-12h2、スイッチ barOneRow、オーナー 11-19「聖別時はどれでもの横に置こうか1列で」) -->
-        <div v-if="BAR_ONE_ROW && !courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-4 flex w-full max-w-[480px] flex-wrap items-center justify-end gap-x-3 gap-y-1 empty:hidden max-md:-mb-2"><GrantedSkillPick v-if="flag('tradeSkill')" v-model="tradeSkill" :base="s.item.value.base" /><StageSanctifyBar v-if="SANCTIFY_BAR && s.item.value.sanctified" data-rec-part="sanctify" class="w-auto!" :item="s.item.value" @set="setSanctify" /></div>
-        <div v-else-if="flag('tradeSkill') && !courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-6 flex w-full max-w-[480px] justify-end empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /></div>
+        <div v-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-4 flex w-full max-w-[480px] flex-wrap items-center justify-end gap-x-3 gap-y-1 empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /><StageSanctifyBar v-if="s.item.value.sanctified" data-rec-part="sanctify" class="w-auto!" :item="s.item.value" @set="setSanctify" /></div>
+        <div v-else-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-6 flex w-full max-w-[480px] justify-end empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /></div>
         <!-- 聖別の数値を決める帯 (聖別したアイテムだけ、品質の帯の下。2026-10-20) -->
-        <div v-if="!BAR_ONE_ROW && SANCTIFY_BAR && !courseHidesEmulator && s.item.value?.sanctified && !s.replay.value" class="-mb-6 w-full max-w-[480px] max-md:-mb-2"><StageSanctifyBar data-rec-part="sanctify" :item="s.item.value" @set="setSanctify" /></div>
         <!-- スマホはカードそのものを上に貼る (下へ送っても打っている物が見える。前の文字だけの要約の帯の代わり、オーナー 11-10「今打ってるアイテムカードから固定に」) -->
         <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls]" :style="fx ? { '--fx': fx.color } : undefined">
         <StageItemCard

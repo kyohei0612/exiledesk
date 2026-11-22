@@ -9,14 +9,12 @@
 import { watch } from "vue";
 import { omensAllowedFor } from "../../services/craft-stage/engine";
 import { craftStage as s, setUndoOmensTo } from "../craft-stage";
-import { flag } from "../../web/release-flags";
 
 /** カレンシーのキー → そのカレンシーに掛けていたお告げ */
 const memo = new Map<string, string[]>();
 
 /** CraftStage.vue の setup で 1 回呼ぶ。lesson = チュートリアルのコースの間か */
 export function useOmenMemory(lesson: () => boolean): void {
-  if (!flag("omenPerHeld")) return;
   // 持ち替えと同じ流れでお告げを入れる所 (狙うの行) が後から入れられるよう、持ち替えのその場で入れ替える (sync)
   // 最後に持っていた物 (離した後に別の物を持った時も、前の物の分を控える)
   let last: string | null = null;
@@ -30,7 +28,7 @@ export function useOmenMemory(lesson: () => boolean): void {
     s.omens.value = [...(memo.get(next) ?? [])];
   }, { flush: "sync" });
   // 1 手戻した手が別のカレンシーの手なら、食ったお告げは今の物ではなくその手のカレンシーの控えへ戻す (M-14、スイッチ undoKeepHeld)
-  if (flag("undoKeepHeld")) setUndoOmensTo((cur, ate) => {
+  setUndoOmensTo((cur, ate) => {
     if (cur === last || s.mode.value !== "hand" || s.replay.value || lesson()) return false;
     memo.set(cur, [...new Set([...(memo.get(cur) ?? []), ...ate])]);
     return true;

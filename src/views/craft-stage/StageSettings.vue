@@ -14,10 +14,9 @@ import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { computed, ref, watch } from "vue";
 import { useStageBase } from "./use-stage-base";
 import StageBasePicker from "./StageBasePicker.vue";
-import { DAILY_ON, PAGES_ON, TREE_ON, basePage, dailyPage } from "../../state/web-page";
+import { dailyPage, PAGES_ON, basePage } from "../../state/web-page";
 import { openDailyPost } from "../../state/emulator/to-daily";
-import { openSimWithItem, openTreeWith } from "../../state/for-share/sim-links";
-import { flag } from "../../web/release-flags";
+import { openSimWithItem } from "../../state/for-share/sim-links";
 import { craftStage } from "../../state/craft-stage";
 import pkg from "../../../package.json";
 import HelpTip from "../../components/ui/HelpTip.vue";
@@ -28,15 +27,13 @@ import { phoneDevice } from "../../utils/phone-pc-view";
 defineProps<{ phone: boolean }>();
 const s = craftStage;
 const inApp = isTauriRuntime();
-/** 「シミュレーターへ」(持っているアイテムを渡す)。閉じている間は前の白紙の木 */
-const EMU_TO_SIM = flag("emuToSim");
 /** シミュへ持っていく入口はシミュを見るだけの幅 (768 未満) では出さない (M-06、オーナー 11-01「エミュのMOD群をシミュへ持っていくようなボタンはいらない」) */
 const viewOnly = useViewOnlyWidth();
 /** シミュの phoneGoalSteps と同じ条件 (エミュからシミュのファイルを読まない G-40 ので共通の部品から組む) */
-const PHONE_GOAL = (): boolean => flag("phoneGoalSteps") && flag("phonePcView") && phoneDevice();
-const TO_SIM_ON = computed(() => TREE_ON && (!viewOnly.value || PHONE_GOAL()) && s.mode.value === "hand" && !!s.item.value); // スマホの端末はシミュでベース・完成の MOD を組めるので出す (S-94l2)
+const PHONE_GOAL = (): boolean => phoneDevice();
+const TO_SIM_ON = computed(() => (!viewOnly.value || PHONE_GOAL()) && s.mode.value === "hand" && !!s.item.value); // スマホの端末はシミュでベース・完成の MOD を組めるので出す (S-94l2)
 /** 「デイリーに投稿 →」(D-10・M-06b、スイッチ emuToDaily)。スマホの幅でも出す。投稿の中のエミュ (D-12) では帯の「この品で投稿へ」と 2 重になるので出さない */
-const TO_DAILY_ON = computed(() => flag("emuToDaily") && DAILY_ON && s.mode.value === "hand" && !!s.item.value && dailyPage.value?.q !== "post-emu");
+const TO_DAILY_ON = computed(() => s.mode.value === "hand" && !!s.item.value && dailyPage.value?.q !== "post-emu");
 const hasMods = computed(() => !!s.item.value && allMods(s.item.value).length > 0);
 const { handNoBase, pickSimBase } = useStageBase();
 /** 道具の帯のボタン (ゲームの 3 枚ボタン、src/styles/game-ui.css) */
@@ -83,8 +80,6 @@ const stageModGroups = computed<ModGroup[]>(() => {
 const TRADE_BASE_KEY = "exiledesk.stage.tradeWithBase";
 const tradeWithBase = ref((() => { try { return localStorage.getItem(TRADE_BASE_KEY) === "1"; } catch { return false; } })());
 watch(tradeWithBase, (v) => { try { localStorage.setItem(TRADE_BASE_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても動く */ } });
-/** 取引所の検索の付与スキル (U-12f、スイッチ tradeSkill)。選びは品の上の帯の 2 行目 (CraftStage.vue、M-05) */
-const TRADE_SKILL = flag("tradeSkill");
 async function searchStageMods(): Promise<void> {
   const d = s.data.value, it = s.item.value;
   // MOD は各 MOD の段の下限まで、普通 / フラクチャー / 冒涜のどれでも (2026-10-08 オーナー「ティアだけは下限でおｋ」)。
@@ -92,7 +87,7 @@ async function searchStageMods(): Promise<void> {
   if (!d || !it || !stageModGroups.value.length) return;
   // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
   const { searchModGroups } = await import("../../services/craft-stage/trade-search");
-  await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: TRADE_SKILL ? tradeSkill.value : null, ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
+  await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
 }
 /** 白に戻す (2 回押し。2026-10-10 動きの揃え 7: utils/use-armed.ts) */
 const resetArm = useArmed();
@@ -121,9 +116,8 @@ function armReset(): void {
     <button type="button" data-rec="reset" :class="resetArm.is() ? ARMED_CLASS : btn" :disabled="!s.log.value.length && !s.startMods.value.length && !s.startPlaced.value" @click="armReset">{{ resetArm.is() ? tr("もう一度押すと白に戻す", "Click again to reset") : tr("白に戻す", "Reset") }}</button>
     <button type="button" data-rec="undo" :class="btn" :disabled="!s.log.value.length && !s.startMods.value.length" :title="tr('R / Ctrl+Z (まだ打っていない時は始めの MOD を 1 つ外す)', 'R / Ctrl+Z (before any use, removes one starting mod)')" @click="s.undo()">{{ tr("1 手戻す", "Undo") }}</button>
     <!-- 今のベースとアイテムレベルで白紙のクラフトの道 (ツリー) へ (開発版だけ、10-22 オーナー「全部のベースで使える」案 1) -->
-    <button v-if="TO_SIM_ON && !EMU_TO_SIM && s.item.value" type="button" data-tree-from-stage :class="btn" :title="tr('このベースとアイテムレベルで白紙のクラフトの道 (ツリー) を開く (前のツリーは 1 つ戻すで戻せる)', 'Open a blank craft route tree with this base and item level (undo restores the previous tree)')" @click="void openTreeWith(s.item.value.base, curIlvl ?? 82)">{{ tr("このベースでクラフトの道へ →", "Craft route tree with this base →") }}</button>
     <!-- 持っているアイテムをそのままシミュへ (MOD を全部その段以上の完成の狙いに、フラクチャー済みは ✦ の印のまま。2026-10-26 夜オーナー「忍者コピーに似てる」、印は 10-27、スイッチ emuToSim) -->
-    <button v-if="TO_SIM_ON && EMU_TO_SIM && s.item.value" type="button" data-sim-from-stage :class="btn" :title="tr(`このアイテム (ベース・アイテムレベル・付いている MOD 全部) をシミュレーターへ。MOD はその${TIER}以上の完成の狙いに入る`, 'Send this item (base, item level and all its mods) to the simulator. Its mods become final targets at that tier or better')" @click="void openSimWithItem(s.item.value)">{{ tr("シミュレーターへ →", "To the simulator →") }}</button>
+    <button v-if="TO_SIM_ON && s.item.value" type="button" data-sim-from-stage :class="btn" :title="tr(`このアイテム (ベース・アイテムレベル・付いている MOD 全部) をシミュレーターへ。MOD はその${TIER}以上の完成の狙いに入る`, 'Send this item (base, item level and all its mods) to the simulator. Its mods become final targets at that tier or better')" @click="void openSimWithItem(s.item.value)">{{ tr("シミュレーターへ →", "To the simulator →") }}</button>
     <!-- 今の品をデイリーのクラフトボックスの投稿へ (確かめの画面へ直行。MOD が 1 つ以上で押せる。D-10・M-06b、スイッチ emuToDaily) -->
     <button v-if="TO_DAILY_ON" type="button" data-daily-from-stage :class="btn" :disabled="!hasMods" :title="hasMods ? tr('このアイテムをデイリーのクラフトボックスに投稿する (確かめの画面へ)', 'Post this item to the Daily craft box (opens the confirm screen)') : tr('MOD を付けると押せる', 'Add mods first')" @click="openDailyPost()">{{ tr("デイリーに投稿 →", "Post to Daily →") }}</button>
     <button v-if="inApp" type="button" :class="btn" class="max-md:hidden" :disabled="!s.log.value.length" :title="tr('打った手を 16:9 の撮影用画面で 1 手ずつ再生 (Space 再生 / ← → 1 手 / Esc 閉じる)', 'Replay each step on a 16:9 recording screen (Space play / ← → step / Esc close)')" @click="s.hold(null); s.video.value = { from: 0, autoplay: false, controls: true }">{{ tr("動画モード", "Video mode") }}</button>
