@@ -17,6 +17,7 @@ import { rebuildTree } from "../simulator/tree/tree-rebuild";
 import { tidyJunk } from "../simulator/tree/tree-hand-plan";
 import { NO_FRAC, fillTopicDoc } from "./daily-aims";
 import { eleAim, setEleTopic } from "./daily-ele";
+import { fillBothAims } from "./daily-both-aims";
 import type { GenAim } from "./daily-gen";
 import { freshItem } from "../../services/craft-stage/engine";
 import { marketStore } from "../../state/market-store";
@@ -119,7 +120,9 @@ export function markMet(data: PatchData, doc: TreeDoc, aims: readonly { modId: s
 export function runCost(data: PatchData, topic: { base: string; ilvl: number; aims: readonly GenAim[]; seed: number; perBox?: boolean; /** 箱の投稿のお題か (false = 忍者産。火・冷気・雷を「いずれか」で数える D-06c。無ければ元素ごと) */ fromBox?: boolean; /** お題の日 (日の門を見る。無ければ前の物差し) */ day?: string; /** お題の品質 (D-03d、無ければ品質を見ない) */ quality?: TopicQuality | null }, recipe: string | Record<string, unknown>, price: (key: string) => number): { cost: number; rate: number } | null {
   setJudgeDay(topic.day);
   setEleTopic(topic.fromBox, data, topic.aims);
-  const raw = typeof recipe === "string" ? (JSON.parse(recipe) as Record<string, unknown>) : recipe;
+  const raw = typeof recipe === "string" ? (JSON.parse(recipe) as Record<string, unknown>) : structuredClone(recipe);
+  // 順位から開く道 (daily-open) と同じく、「2 つとも付いた」箱の手の ☑ が保存で落ちた提出を補ってから組み直す (D-50b・D-58、11-23。補わないと木が途中で切れて完成 0)
+  fillBothAims(raw as { picks?: unknown; memoAims?: unknown });
   // シミュの「いずれかの元素耐性」(S-10h ④) に読み替えさせない印 (daily-open.ts と同じ)。お題の判定は元素ごと
   const doc = rebuildTree(data, healRecipeV1({ ...raw, eleAny: 1 }));
   const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
