@@ -21,7 +21,7 @@ import { BOX_H, BOX_W, type Aim, type TreeBox as Box, type TreeDoc } from "../..
 import { tr } from "../../../i18n/lang";
 import { flag } from "../../../web/release-flags";
 import { useTreeSurface, type PageCtx } from "./use-tree-surface";
-import { spotArc, spotCss, spotZoomRim, type SpotArc } from "./tree-spot-arc";
+import { spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { downStack, drawnBackOf, foldCard, hiddenCount } from "../../../services/simulator/tree/tree-strip-fold";
 
 type Lane = { text: string };
@@ -49,7 +49,7 @@ const hoverChip = ref<string | null>(null);
  * 行き先の箱を照らす (緑 = 同じ枠・青 = ↩)。11-14 オーナー「これも青と同じくホバー時に出るよーにしようか」「弧を描いた矢印でアニメーションつけてここにいくよーみたいな感じで」
  */
 type LinkTo = { link?: boolean };
-const hideLink = (o: LinkTo): boolean => !!o.link && flag("linkChipHover");
+const hideLink = (o: LinkTo): boolean => !!o.link;
 type SpotEdge = { id: string; jx: number; jy: number; to: Array<{ id: string; link?: boolean }>; backLines?: Array<{ id: string }> };
 /** 箱の本体の高さ (下の削減の帯を入れない。弧は本体の下の辺へ着く = 帯の下で止まらない、11-16 B2) */
 // 横向きで表示 (頁を 90 度回す) の間の指は木の枠で先に受け、頁の向きに戻して動かす・つまむ (use-turn-touch、S-94l)
@@ -80,8 +80,8 @@ const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   return { key: b.id, arcs, css: spotCss(b.id, lit, [], k) };
 };
 const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null => {
-  const id = hoverChip.value, e = id && flag("linkChipHover") ? (shownEdges.value as SpotEdge[]).find((x) => x.id === id) : null;
-  if (!e) return flag("linkChipHover") && !hoverChip.value ? boxSpot() : null;
+  const id = hoverChip.value, e = id ? (shownEdges.value as SpotEdge[]).find((x) => x.id === id) : null;
+  if (!e) return !hoverChip.value ? boxSpot() : null;
   const ts = [...e.to.filter((o) => o.link).map((o) => ({ id: o.id, back: false })), ...(e.backLines ?? []).map((l) => ({ id: l.id, back: true }))].filter((x) => doc.value.boxes[x.id]);
   if (!ts.length) return null;
   // 出口は札の上の辺 (行き先が札より下なら下の辺) に、行き先の左右の順に等間隔 (札の幅 200 を本数 + 1 で割る。弧の決まり 1、交わらない)。札は倍率の逆数で描くので幅と高さも inv 倍
@@ -97,44 +97,8 @@ const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null =
   const chips = [{ id: e.id, back: mine }, ...peers];
   return { key: e.id, arcs, css: spotCss(e.id, [...ts, ...chips], chips, k) };
 });
-/**
- * (linkChipHover) 照らしている間、縮めて見ていれば行き先の箱を写し (読むだけ、押した時の等倍の窓の 2/3) で箱の上に重ねる (11-14 オーナー「ライトアップ中は拡大表示してあげてね飛び先の枠」)。
- * 行き先が 2 つ以上で等倍だと重なる時は、重ならない所まで全部を同じだけ小さくする (今の木の倍率より小さくはしない)
- */
 /** 箱の上の辺から上に出る頭の札の高さ (箱の px。札 18 の半分強 + 縁、TreeBox の -top-[10px]・head-a) */
 const HEAD_TAG = 14;
-const spotZoom = computed((): { items: Array<{ id: string; h: number; dy: number }>; k: number } | null => {
-  const z = v.flow.viewport.value.zoom, ids = [...new Set(spot.value?.arcs.map((a) => a.id) ?? [])].filter((id) => doc.value.boxes[id]);
-  if (!ids.length || z >= 1 || flag("spotNoZoom")) return null; // (スイッチ spotNoZoom) 写しを重ねず光る縁の強調だけ (11-16 オーナー「もう強調表示だけでいいや」)
-  const hOf = (id: string): number => v.flow.findNode(id)?.dimensions.height || BOX_H, c = ids.map((id) => ({ x: posOf(doc.value.boxes[id]!).x + BOX_W / 2, y: posOf(doc.value.boxes[id]!).y + hOf(id) / 2, h: hOf(id) }));
-  // 大きさは縮めて見ている時に箱を押した等倍の窓の 1/1.5 (11-14 オーナー「もう1.5倍小さくていいぞサイズ」)
-  let s = 1 / 1.5;
-  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) s = Math.min(s, Math.max((Math.abs(c[i]!.x - c[j]!.x) * z) / BOX_W, (Math.abs(c[i]!.y - c[j]!.y) * z) / ((c[i]!.h + c[j]!.h) / 2)));
-  const k = Math.max(1, s / z), ci = chipInv.value;
-  // 写しが乗せた手の札 (2 行の札・1.5 倍の大きさで見積もる、11-14 オーナー「手の札と被るの気持ち悪いね」)・その元の箱にかぶる時は、かぶらない所まで下へずらす (隣の箱どうしで起きやすい。11-14 オーナー「被るくらいなら今の奴と、下にずらした方が良いね拡大したの枠だけど」)
-  const e = (shownEdges.value as SpotEdge[]).find((x) => x.id === hoverChip.value), src = e ? doc.value.boxes[e.id] : undefined;
-  const obs = [...(e ? [{ x0: e.jx - 160 * ci, x1: e.jx + 160 * ci, y0: e.jy - 40 * ci, y1: e.jy + 40 * ci }] : []),
-    ...(src ? [{ x0: posOf(src).x, x1: posOf(src).x + BOX_W, y0: posOf(src).y, y1: posOf(src).y + hOf(src.id) }] : [])];
-  // 写しどうしもかぶらない: 上の写しから順に (同じ高さは左から) 置き、置いた写しも後の写しが避ける物に足す (11-14 オーナー「枠同士重なる→修正」)
-  const order = ids.map((_, i) => i).sort((a, b) => c[a]!.y - c[b]!.y || c[a]!.x - c[b]!.x);
-  const dys = new Map<string, number>();
-  for (const i of order) {
-    // 写しの上の辺から上に出る頭の札 (結果の種類の札、箱の上に半分出る) の分も写しに数える (11-14 Alice07 の b31 で下の写しの札が上の写しに隠れた)
-    const q = c[i]!, x0 = q.x - (BOX_W * k) / 2, x1 = q.x + (BOX_W * k) / 2, y0 = q.y - q.h / 2 - HEAD_TAG * k, y1 = q.y - q.h / 2 + q.h * k;
-    // ずらした先でまたかぶる時 (元の箱の下に札がある・ほかの写しがある) は、その下までもう一度ずらす
-    let dy = 0;
-    for (let n = 0; n <= obs.length; n++) {
-      const hit = obs.filter((o) => o.x1 > x0 && o.x0 < x1 && o.y1 > y0 + dy && o.y0 < y1 + dy);
-      if (!hit.length) break;
-      dy = Math.max(dy, Math.max(...hit.map((o) => o.y1)) + 12 * ci - y0);
-    }
-    dys.set(ids[i]!, dy);
-    obs.push({ x0, x1, y0: y0 + dy, y1: y1 + dy });
-  }
-  const items = ids.map((id, i) => ({ id, h: c[i]!.h, dy: dys.get(id) ?? 0 }));
-  return { items, k };
-});
-const backLinesOf =(id: string | null): Array<{ id: string; d: string }> => (id ? (shownEdges.value.find((e: { id: string }) => e.id === id) as { backLines?: Array<{ id: string; d: string }> } | undefined)?.backLines ?? [] : []);
 </script>
 
 <template>
@@ -144,7 +108,7 @@ const backLinesOf =(id: string | null): Array<{ id: string; d: string }> => (id 
   <component :is="'style'" v-if="spot">{{ spot.css }}</component>
   <!-- (S-28h ③) 引き戸で滑っている間だけ隠す箱・線・手の札 -->
   <component :is="'style'" v-if="slideCss">{{ slideCss }}</component>
-  <div ref="canvasEl" data-tree-canvas data-overflow-ok :data-spot="spot?.key" class="absolute inset-0 touch-none" :class="hand ? 'cursor-grab' : ''" :style="{ zoom: 1 / pageZ, ...grid, ...(flag('laneEdge') && !t.needBase.value ? { clipPath: `inset(0 0 0 ${laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)}px)` } : {}) }" @wheel="v.onWheel">
+  <div ref="canvasEl" data-tree-canvas data-overflow-ok :data-spot="spot?.key" class="absolute inset-0 touch-none" :class="hand ? 'cursor-grab' : ''" :style="{ zoom: 1 / pageZ, ...grid, ...(!t.needBase.value ? { clipPath: `inset(0 0 0 ${laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)}px)` } : {}) }" @wheel="v.onWheel">
     <VueFlow :id="flowId" :default-viewport="{ x: 0, y: 0, zoom: pageZ }" :min-zoom="v.minZoom.value" :max-zoom="v.maxZoom.value"
       :nodes-draggable="false" :nodes-connectable="false" :elements-selectable="false"
       :pan-on-drag="true" :pan-on-scroll="false" :zoom-on-scroll="false" :zoom-activation-key-code="null" :zoom-on-double-click="false" :zoom-on-pinch="false"
@@ -165,7 +129,6 @@ const backLinesOf =(id: string | null): Array<{ id: string; d: string }> => (id 
             <path v-for="o in e.to.filter((x: LinkTo) => !hideLink(x))" :key="o.id" :data-tree-link-line="o.link || undefined" :d="o.d" :stroke="o.color" :stroke-width="edgeHot(e) && (edgeHot(e) === 'parent' || o.id === hoverBox) ? 3.5 : o.w ?? 2" stroke-linejoin="round" fill="none" />
           </g>
           <!-- ↩ の畳みの戻り先への青い線は、手の札に乗せた時だけ (S-142j ③、11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」) -->
-          <path v-for="l in flag('linkChipHover') ? [] : backLinesOf(hoverChip)" :key="`back-${l.id}`" data-tree-back-line :data-back-to="l.id" :d="l.d" :stroke="LINE.back" stroke-width="3" stroke-linejoin="round" fill="none" filter="drop-shadow(0 0 4px rgba(95,208,224,0.8))" />
         </svg>
         <!-- (スイッチ linkChipHover) 乗せた手の札から行き先の箱への弧の矢印 (流れる点線。札の後ろ・箱の前) -->
         <svg v-if="spot" data-tree-spot class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" style="z-index: 4">
@@ -181,12 +144,7 @@ const backLinesOf =(id: string | null): Array<{ id: string; d: string }> => (id 
         <TreeStripFold v-for="f in rv.done.value ? sf.opens.value : []" :key="`refold-${f.head}`" :head="f.head" :kind="f.kind" :fold="refoldAt(f)" @toggle="sf.toggle(f.head)" />
         <!-- (S-28h ④) 兄弟の枠を左の枠の後ろへ重ねた形と角の ×n -->
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
-        <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="flag('linkChipHover') && hoverChip === e.id ? e.links : 0" :backs="flag('linkChipHover') && hoverChip === e.id ? e.backs : 0" :back-only="flag('backOnlyTag') && e.backOnly && hoverChip !== e.id ? e.backs : 0" :back-steps="e.backSteps" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
-        <!-- (linkChipHover) 照らしている間の行き先の箱の写し (読むだけ・押せない。箱の上の辺の真ん中を軸に大きく = 下へ伸びる) -->
-        <div v-for="{ id, h, dy } in spotZoom?.items ?? []" :key="`spot-zoom-${id}`" data-tree-spot-zoom :data-spot-zoom-of="id" :data-spot-zoom-dy="Math.round(dy) || undefined" class="pointer-events-none absolute z-[6] rounded-xl"
-          :style="{ left: `${posOf(doc.boxes[id]!).x}px`, top: `${posOf(doc.boxes[id]!).y + dy}px`, width: `${BOX_W}px`, height: `${h}px`, transform: `scale(${spotZoom!.k})`, transformOrigin: '50% 0', boxShadow: '0 0 0 2px rgba(255,255,255,0.08), 0 10px 30px rgba(0,0,0,0.7)' }">
-          <TreeBox :box="doc.boxes[id]!" :x="0" :y="0" :removable="false" :selected="false" :back-label="backLabel(doc.boxes[id]!)" :view-only="true" :style="spotZoomRim(spot?.arcs.some((a) => a.id === id && a.back) ?? false, (2 * inv) / spotZoom!.k)" />
-        </div>
+        <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? e.links : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="flag('backOnlyTag') && e.backOnly && hoverChip !== e.id ? e.backs : 0" :back-steps="e.backSteps" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->
         <button v-for="b in rv.done.value ? passes.filter((x: Box) => !x.hand && !x.back) : []" :key="`pass-${b.id}`" type="button" data-tree-pass-next :data-box-id="b.id" class="nodrag nopan pointer-events-auto absolute z-[5] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/70 bg-[#1d1812] text-amber-200 hover:bg-amber-500/30"
           :class="viewOnly || hand ? '!pointer-events-none opacity-60' : ''" :style="{ left: `${posOf(b).x + BOX_W / 2}px`, top: `${posOf(b).y}px`, scale: String(inv) }" :title="tr('次に打つ手を足す', 'Add the next craft')" @click="startLink(b)"><Icon name="plus" class="size-4" /></button>

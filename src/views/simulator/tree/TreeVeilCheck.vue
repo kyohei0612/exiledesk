@@ -24,9 +24,6 @@ import { ECHO } from "../../../services/simulator/tree/tree-hands";
 import type { Aim, Hand } from "../../../services/simulator/tree/tree-model";
 import { revealPool, type ListRow, type ListTier, type StageItem } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
-/** 発現で出ない MOD・段を灰色でなく出さない (U-12d、スイッチ modHide。エミュの MOD 一覧と同じ) */
-const MOD_HIDE = flag("modHide");
 
 /** 骨の 3 択 (TreeHandShelf の boneMode)。reveal = 発現 (☑ の MOD)、free = 発現させて狙い無し、keep = 未発現のまま */
 export type BoneMode = "reveal" | "free" | "keep";
@@ -34,15 +31,12 @@ export type BoneMode = "reveal" | "free" | "keep";
 /** chosen = 手の窓で ☑ の付いた MOD (extra = 窓で選んだ置き石。スイッチ veilMulti の間、窓の ☑ とボタンの下のタグに使う) */
 const props = defineProps<{ modelValue: boolean; mode?: BoneMode; big?: boolean; noCheck?: boolean; boxId: string; item: StageItem | null; hand: Hand | null; echo?: boolean; plain?: boolean; chosen?: ReadonlyArray<{ aim: Aim; label: string; extra?: boolean }> }>();
 const emit = defineEmits<{ "update:modelValue": [boolean]; mode: [BoneMode]; add: [Aim]; drop: [Aim]; echo: [boolean] }>();
-/** 窓で続けて選ぶ (押すたびに ☑ を付け外し、閉じるまで選び続ける) + 選んだ MOD をタグで並べる (S-32c、スイッチ veilMulti) */
-const MULTI = flag("veilMulti");
 /**
  * (スイッチ veilPickKeep、開発版だけ) 11-16 オーナー (owner-manifest-label / tier-pick / tier-decide-spot-1116.png):
  * ① 発現の札は括弧の説明をやめる ② 段を ☑ しても開いた段の表を閉じない ③ 窓の見出しの右に「決定」(× で閉じても選んだ物はそのまま)
  * ④ (S-32d ④) 上の ☑ 狙い MOD で発現になる (TreeHandShelf の toggleAim)。◉ は「冒涜で発現 MOD を追加」= 押すたびに MOD 一覧を開く (「選ぶ」ボタンは出さない)。
  *    反響の ☑ はやめ、反響は右のお告げの列から。「使用用途: ブロッキング等…」の説明も消す (11-16 オーナー「その発現ボタンは冒涜で発現MODを追加って名前に…説明ブロッキングも省けるでしょ」)
  */
-const PICK_KEEP = flag("veilPickKeep");
 /** この手の窓で、完成の狙いの候補にある MOD を窓から選んだ物 (置き石でなくてもタグに出す = 窓で選んだ物は必ずタグに出る) */
 const pickedHere = ref<Aim[]>([]);
 const sameMod = (x: Aim, a: Aim): boolean => { const d = s.data.value; return !!d && sameAimMod(d, x, a); };
@@ -52,13 +46,13 @@ const tags = computed(() => (props.chosen ?? []).filter((c) => c.extra || picked
 const isChosen = (modId: string): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }));
 function dropTag(a: Aim): void { pickedHere.value = pickedHere.value.filter((p) => !sameMod(p, a)); emit("drop", a); }
 const MODES = computed((): Array<{ k: BoneMode; label: string }> => [
-  { k: "reveal", label: PICK_KEEP ? tr("冒涜で発現 MOD を追加", "Add a mod to reveal") : tr("発現 (選んだ MOD が出れば当たり)", "Reveal (a hit if a picked mod shows up)") },
+  { k: "reveal", label: tr("冒涜で発現 MOD を追加", "Add a mod to reveal") },
   { k: "free", label: tr("狙い無し (発現させて、出た MOD は外れ)", "No target (reveal it; the mod counts as a miss)") },
   { k: "keep", label: tr("未発現 (未発現のまま付ける)", "Unrevealed (leave it unrevealed)") },
 ]);
 /** 発現は MOD を選んでから (選ぶまで丸は移さない。10-28 オーナー「発現させるオンで狙い無しは無し」) */
 function onMode(k: BoneMode): void {
-  if (k === "reveal" && (PICK_KEEP || props.mode !== "reveal")) { picking.value = true; return; } // ④ 追加は押すたびに一覧を開く
+  if (k === "reveal") { picking.value = true; return; } // ④ 追加は押すたびに一覧を開く
   emit("mode", k);
 }
 const picking = ref(false);
@@ -77,7 +71,6 @@ const dimTier = (r: ListRow, x: ListTier): boolean => (pool.value ? !poolTier(r,
 /** 「発現で選ぶ」を出す段 = 灰色でない行の灰色でない段 */
 const pickable = (r: ListRow, x: ListTier): boolean => !dimRow(r) && !dimTier(r, x) && (pool.value != null || shares.heldTierShare(r, x) > 0);
 function pick(a: Aim): void {
-  if (!MULTI) { picking.value = false; emit("add", a); return; }
   // 窓は開いたまま。☑ の付いた MOD をもう一度押すと外す
   if (isChosen(a.modId)) { dropTag(a); return; }
   pickedHere.value = [...pickedHere.value, a];
@@ -91,16 +84,11 @@ function pick(a: Aim): void {
   <template v-if="!noCheck">
     <template v-for="m in MODES" :key="m.k">
       <label data-tree-hand-veil :data-veil-mode="m.k" class="flex cursor-pointer items-center" :class="big ? 'min-h-11 gap-3 rounded-lg border border-white/10 bg-black/20 px-3' : 'min-h-7 gap-2'">
-        <input type="radio" class="shrink-0" :class="big ? 'size-5' : ''" :checked="mode === m.k" @change="($event.target as HTMLInputElement).checked = mode === m.k; onMode(m.k)" @click="PICK_KEEP && m.k === 'reveal' && mode === 'reveal' && (picking = true)" /><!-- 選ばれている丸は押しても change が来ないので click で開く (④) -->
+        <input type="radio" class="shrink-0" :class="big ? 'size-5' : ''" :checked="mode === m.k" @change="($event.target as HTMLInputElement).checked = mode === m.k; onMode(m.k)" @click="m.k === 'reveal' && mode === 'reveal' && (picking = true)" /><!-- 選ばれている丸は押しても change が来ないので click で開く (④) -->
         <span class="min-w-0 break-words">{{ m.label }}</span>
       </label>
       <template v-if="mode === m.k && m.k !== 'keep'">
-        <label v-if="!PICK_KEEP" data-tree-hand-veil-echo class="flex cursor-pointer items-center" :class="big ? 'min-h-11 gap-3 rounded-lg border border-white/10 bg-black/20 px-3' : 'min-h-7 gap-2 pl-5'">
-          <input type="checkbox" class="shrink-0" :class="big ? 'size-5' : ''" :checked="!!echo" @change="emit('echo', ($event.target as HTMLInputElement).checked)" />
-          <span class="min-w-0 break-words">{{ handName(ECHO) }} ({{ tr("候補を 1 回引き直す", "reroll the options once") }})</span>
-        </label>
-        <button v-if="m.k === 'reveal' && !PICK_KEEP" type="button" data-tree-hand-veil-more class="g-btn sm self-start" :class="big ? '!min-h-11' : 'ml-5'" @click="picking = true">{{ tr("発現で選ぶ MOD を選ぶ", "Pick the mod to reveal") }}</button>
-        <div v-if="m.k === 'reveal' && MULTI && tags.length" data-tree-hand-veil-tags class="flex flex-wrap gap-1" :class="big ? '' : 'ml-5'">
+        <div v-if="m.k === 'reveal' && tags.length" data-tree-hand-veil-tags class="flex flex-wrap gap-1" :class="big ? '' : 'ml-5'">
           <span v-for="c in tags" :key="c.aim.modId" data-tree-hand-veil-tag class="inline-flex min-h-6 max-w-full items-center gap-1 rounded border border-[var(--exile-color-border-brass)] bg-black/30 pl-2 text-[11px]" :class="big ? '!min-h-10 text-[13px]' : ''">
             <span class="min-w-0 truncate">{{ c.label }}</span>
             <button type="button" data-tree-hand-veil-untag class="shrink-0 rounded px-1.5 leading-none opacity-70 hover:bg-white/10 hover:opacity-100" :class="big ? 'min-h-10 min-w-10' : 'min-h-6'" :title="tr('外す', 'Remove')" :aria-label="tr(`${c.label} を外す`, `Remove ${c.label}`)" @click="dropTag(c.aim)">×</button>
@@ -114,24 +102,24 @@ function pick(a: Aim): void {
     <span class="min-w-0 break-words">{{ handName(ECHO) }} ({{ tr("候補を 1 回引き直す", "reroll the options once") }})</span>
   </label>
   <button v-if="noCheck" type="button" data-tree-hand-veil-more :data-tree-hand-add-aim="plain ? '' : undefined" class="g-btn sm self-start" :class="big ? '!min-h-11' : ''" @click="picking = true">{{ plain ? tr("＋ 狙いの MOD を足す", "+ Add a target mod") : tr("発現で選ぶ MOD を選ぶ", "Pick the mod to reveal") }}</button>
-  <div v-if="noCheck && MULTI && tags.length" data-tree-hand-veil-tags class="flex flex-wrap gap-1">
+  <div v-if="noCheck && tags.length" data-tree-hand-veil-tags class="flex flex-wrap gap-1">
     <span v-for="c in tags" :key="c.aim.modId" data-tree-hand-veil-tag class="inline-flex min-h-6 max-w-full items-center gap-1 rounded border border-[var(--exile-color-border-brass)] bg-black/30 pl-2 text-[11px]" :class="big ? '!min-h-10 text-[13px]' : ''">
       <span class="min-w-0 truncate">{{ c.label }}</span>
       <button type="button" data-tree-hand-veil-untag class="shrink-0 rounded px-1.5 leading-none opacity-70 hover:bg-white/10 hover:opacity-100" :class="big ? 'min-h-10 min-w-10' : 'min-h-6'" :title="tr('外す', 'Remove')" :aria-label="tr(`${c.label} を外す`, `Remove ${c.label}`)" @click="dropTag(c.aim)">×</button>
     </span>
   </div>
   <!-- エミュの「このベースに付く MOD」の重ね窓と同じ枠 (CraftStage.vue の ModalShell と同じ大きさ、スマホは画面いっぱい) と同じ表 (S-38) -->
-  <ModalShell :open="picking" rec="tree-veil-mods" :title="tr('このベースに付く MOD', 'Mods for this base')" :close-title="MULTI ? tr('閉じる', 'Close') : tr('閉じる (選ばない)', 'Close (pick nothing)')" width="w-[75%] h-[75%] max-[48rem]:h-auto" full-on-phone body-class="px-3 pb-3" @close="picking = false">
-    <template #header><button v-if="PICK_KEEP && MULTI" type="button" data-tree-hand-veil-decide class="g-btn sm order-last ml-auto" @click="picking = false">{{ tr("決定", "Done") }}</button><span class="g-sec-sub max-[48rem]:hidden">{{ plain ? tr('狙いに足す MOD (段の「狙う」で当たりに)', 'Mod to target (use Target on a tier)') : tr('発現で選ぶ MOD (段の「発現で選ぶ」で当たりに)', 'Mod to pick when revealing (use Pick on a tier)') }}</span></template>
+  <ModalShell :open="picking" rec="tree-veil-mods" :title="tr('このベースに付く MOD', 'Mods for this base')" :close-title="tr('閉じる', 'Close')" width="w-[75%] h-[75%] max-[48rem]:h-auto" full-on-phone body-class="px-3 pb-3" @close="picking = false">
+    <template #header><button type="button" data-tree-hand-veil-decide class="g-btn sm order-last ml-auto" @click="picking = false">{{ tr("決定", "Done") }}</button><span class="g-sec-sub max-[48rem]:hidden">{{ plain ? tr('狙いに足す MOD (段の「狙う」で当たりに)', 'Mod to target (use Target on a tier)') : tr('発現で選ぶ MOD (段の「発現で選ぶ」で当たりに)', 'Mod to pick when revealing (use Pick on a tier)') }}</span></template>
     <div data-tree-hand-veil-pick>
       <ModTable
-        overlay :data="s.data.value" :item="item" :close-after="PICK_KEEP && MULTI ? '[data-rec=&quot;aim-decide&quot;]' : undefined"
-        :share="shares.shareOf" :tier-share="shares.tierShareOf" :row-dim="dimRow" :tier-dim="dimTier" :hide-dim="MOD_HIDE" :row-title="shares.rowTitle" :tier-title="shares.tierTitle" :share-title="shares.shareTitle"
+        overlay :data="s.data.value" :item="item" :close-after="'[data-rec=&quot;aim-decide&quot;]'"
+        :share="shares.shareOf" :tier-share="shares.tierShareOf" :row-dim="dimRow" :tier-dim="dimTier" :hide-dim="true" :row-title="shares.rowTitle" :tier-title="shares.tierTitle" :share-title="shares.shareTitle"
         :share-head="shares.shareHead.value" :tone="shares.heldCands.value ? 'sky' : 'amber'" :section-late="shares.sectionLate"
       >
         <template #tier-actions="{ row: r, tier: tt }">
           <td class="py-0.5 pl-2 text-right">
-            <button v-if="pickable(r, tt)" type="button" data-mod-pick data-tree-hand-veil-tier class="tbtn" :class="MULTI && isChosen(tt.modId ?? r.id) ? 'on' : ''" :aria-pressed="MULTI ? isChosen(tt.modId ?? r.id) : undefined" :title="MULTI && isChosen(tt.modId ?? r.id) ? tr('押すと外す', 'Click to remove') : (plain ? tr(`${tt.rank} 以上が付いたら当たり`, `A hit if ${tt.rank}+ lands`) : tr(`${tt.rank} 以上が発現で選べたら当たり`, `A hit if ${tt.rank}+ is revealed`))" @click.stop="pick({ modId: tt.modId ?? r.id, tier: tt.tier })">{{ MULTI && isChosen(tt.modId ?? r.id) ? tr("☑ 選んだ", "☑ Picked") : plain ? tr("狙う", "Target") : tr("発現で選ぶ", "Pick") }}</button>
+            <button v-if="pickable(r, tt)" type="button" data-mod-pick data-tree-hand-veil-tier class="tbtn" :class="isChosen(tt.modId ?? r.id) ? 'on' : ''" :aria-pressed="isChosen(tt.modId ?? r.id)" :title="isChosen(tt.modId ?? r.id) ? tr('押すと外す', 'Click to remove') : (plain ? tr(`${tt.rank} 以上が付いたら当たり`, `A hit if ${tt.rank}+ lands`) : tr(`${tt.rank} 以上が発現で選べたら当たり`, `A hit if ${tt.rank}+ is revealed`))" @click.stop="pick({ modId: tt.modId ?? r.id, tier: tt.tier })">{{ isChosen(tt.modId ?? r.id) ? tr("☑ 選んだ", "☑ Picked") : plain ? tr("狙う", "Target") : tr("発現で選ぶ", "Pick") }}</button>
           </td>
         </template>
       </ModTable>

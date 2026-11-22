@@ -7,8 +7,7 @@ import { nextTick, watch, type Ref } from "vue";
 import type { useVueFlow } from "@vue-flow/core";
 import { BOX_H, BOX_W, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { bandHead } from "../../../services/simulator/tree/tree-band";
-import { flag } from "../../../web/release-flags";
-import { BAR_H, CALM_Z, HELD_MS, NEXT_H, OPEN_MIN, OPEN_QUIET, extentOf, isOut, nudgeInto } from "./tree-cam-math";
+import { BAR_H, CALM_Z, HELD_MS, OPEN_MIN, OPEN_QUIET, extentOf, isOut, nudgeInto } from "./tree-cam-math";
 
 /** use-tree-flow.ts から渡す物 (視点を書く口と、開いた時の寄りの様子) */
 export type TreeCam = {
@@ -56,7 +55,7 @@ export function useTreeCamFollow(doc: Ref<TreeDoc>, f: ReturnType<typeof useVueF
     seen = new Set(now);
     // スイッチ treeCalmCamera (S-147h): 木を変えた後は視点を動かさない (1 つ戻す・打ち直しで木の頭へ飛んで見失った)。大きさだけ、50% より大きければ今見ている真ん中を軸に 50% へ
     // (木を開く・タブを替えるで箱の数が変わった時は開いた時の寄りが決めるので、その間に openView が呼ばれたら触らない)
-    if (flag("treeCalmCamera")) { const o = cam.opens(); if (!holding) { await nextTick(); await nextTick(); if (o === cam.opens() && !holding && !(flag("treeOpenStartLeft") && performance.now() - cam.openAt() < OPEN_QUIET) && f.viewport.value.zoom > CALM_Z * pageZ.value + 1e-3) await cam.setZoom(CALM_Z); } return; }
+    { const o = cam.opens(); if (!holding) { await nextTick(); await nextTick(); if (o === cam.opens() && !holding && !(performance.now() - cam.openAt() < OPEN_QUIET) && f.viewport.value.zoom > CALM_Z * pageZ.value + 1e-3) await cam.setZoom(CALM_Z); } return; }
     if (!fresh.length || holding) return;
     await nextTick(); await nextTick();
     // スイッチ nextInView (S-147c): 箱の高さが測れて並べ直しが済むまで待つ
@@ -100,7 +99,7 @@ export function useTreeCamFollow(doc: Ref<TreeDoc>, f: ReturnType<typeof useVueF
   async function holdBox(id: string, edit: () => string): Promise<void> {
     const was = doc.value.boxes[id], seen = drawnBox(id);
     if (!was || !seen) { edit(); return; }
-    const { x: x0, y: y0, zoom: z } = f.viewport.value, sx = spot?.id === id ? spot.sx : seen.x * z + x0, sy = spot?.id === id ? spot.sy : seen.y * z + y0, changed = !!was.hand;
+    const { x: x0, y: y0, zoom: z } = f.viewport.value, sx = spot?.id === id ? spot.sx : seen.x * z + x0, sy = spot?.id === id ? spot.sy : seen.y * z + y0;
     spot = null;
     holding = true;
     try {
@@ -108,42 +107,15 @@ export function useTreeCamFollow(doc: Ref<TreeDoc>, f: ReturnType<typeof useVueF
       // 手を決めた箱を、その後しばらくの並べ直しの軸にする (S-147h)
       held = { id: bandHead(doc.value, to), at: performance.now() };
       // S-147h: 50% より大きい時は 50% へ縮めて、触った箱を同じ場所に (50% 以下ならその大きさのまま)
-      const zc = flag("treeCalmCamera") && z > CALM_Z * pageZ.value + 1e-3 ? CALM_Z * pageZ.value : z;
+      const zc = z > CALM_Z * pageZ.value + 1e-3 ? CALM_Z * pageZ.value : z;
       const put = async (): Promise<void> => { const b = drawnBox(to); if (b) await cam.put(sx - b.x * zc, sy - b.y * zc, zc); };
       const kidsOf = (): NonNullable<typeof was>[] => (doc.value.boxes[to]?.outs ?? []).flatMap((k) => doc.value.boxes[k] ?? []);
       await put();
       await nextTick(); await nextTick();
       await settled(() => sig([bandHead(doc.value, to), to, ...kidsOf().map((b) => b.id)]));
       await put();
-      const kids = kidsOf();
-      if (!kids.length || flag("treeCalmCamera")) return; // S-147h: 触った箱を同じ場所に保つだけ (結果の箱へは寄せない)
-      // 未設定の帯は 0 の時も置くので (TreeUnsetBar)、木の面の高さは札が出ても変わらない。帯の高さを下に空けて数える
-      const { x, y } = f.viewport.value, w = f.dimensions.value.width, h = f.dimensions.value.height - BAR_H * pageZ.value, m = 8;
-      const e = extentOf(kids, heightOf);
-      const head = BOX_H * z / 2;
-      if (changed && e.l * z + x < w - m && e.r * z + x > m && e.t * z + y < h - m - head && e.t * z + y > m) return;
-      const n = nudgeInto(e, { x, y, zoom: z }, w, h, m);
-      if (n.x !== x || n.y !== y) await cam.put(n.x, n.y, z);
     } finally { holding = false; }
   }
-  /**
-   * 箱の背や置き場が変わった (言葉の切り替え・中身の変わり。箱は同じ) 時、変わる前に＋まで全部見えていた箱は、＋が木の面の下へ出たら見える所まで最小限だけ上へ寄せる
-   * (上端は見えたまま)。どの幅・高さでも同じ (11-10 最終チェック: 英語にすると箱の背が伸び、＋が木の面の下へ出て「未設定 → 次へ」の札の裏で押せなかった)
-   */
-  let laid = new Map<string, { y: number; h: number }>();
-  watch(() => f.getNodes.value.map((n) => `${n.id}:${n.position.y}:${n.dimensions.height}`).join("|"), async () => {
-    const was = laid, now = new Map(f.getNodes.value.map((n) => [n.id, { y: n.position.y, h: n.dimensions.height || BOX_H }] as const));
-    laid = now;
-    if (holding || flag("treeCalmCamera") || !was.size || was.size !== now.size || [...now.keys()].some((k) => !was.has(k))) return;
-    const { x, y, zoom: z } = f.viewport.value, h = f.dimensions.value.height, m = 8;
-    // はみ出した箱 (前は＋まで見えていて、今は＋が木の面の下へ出た) だけで寄せる。上限はその箱の上端 (ほかの見えていた箱の上端では止めない = 1920 で上の段の箱が止めていた)
-    // 見えていたかは木の面の中にあれば良い (余白 0。NEXT_H は＋の下端より数 px 大きいので、余白を取ると下端ぎりぎりの＋が漏れた = 1660・1920 の試し)
-    const over = [...was].filter(([, o]) => o.y * z + y >= 0 && (o.y + o.h + NEXT_H) * z + y <= h).map(([k]) => now.get(k)!).filter((o) => (o.y + o.h + NEXT_H) * z + y > h - m);
-    if (!over.length) return;
-    const bottom = Math.max(...over.map((o) => o.y + o.h + NEXT_H)), top = Math.min(...over.map((o) => o.y));
-    const ny = Math.max(h - m - bottom * z, m - top * z);
-    if (ny < y) await cam.put(x, ny, z);
-  });
   /**
    * 木を変えて並びが動いた時 (1 つ戻す・やり直し・手を消す・箱の背が変わった後の並べ直し) も、見ていた箱を画面の同じ場所に (S-147h)。
    * 並べ方は始まりの箱を動かさず親を子の真ん中に置くので、視点をそのままにすると見ていた枝が横へずれた (11-12 オーナー「特にツリーがどっかいくしカメラもキモイ」)。
@@ -154,16 +126,15 @@ export function useTreeCamFollow(doc: Ref<TreeDoc>, f: ReturnType<typeof useVueF
     const was = posWas, now = new Map(f.getNodes.value.map((n) => [n.id, { x: n.position.x, y: n.position.y }] as const));
     posWas = now;
     const t = performance.now(), { x, y, zoom: z } = f.viewport.value, w = f.dimensions.value.width, h = f.dimensions.value.height;
-    if (holding || !flag("treeCalmCamera") || !was.size || !w || !h || t - cam.openAt() < OPEN_QUIET || f.getNodes.value.some((n) => n.dragging)) return;
+    if (holding || !was.size || !w || !h || t - cam.openAt() < OPEN_QUIET || f.getNodes.value.some((n) => n.dragging)) return;
     // S-142h (スイッチ treeGrowRight): 右へだけ広がるので、見えていた箱のどれかが動いていなければ視点はそのまま (右へ送られた箱を軸にしない)
-    const grow = flag("treeGrowRight");
     let best: string | null = null, near = Infinity;
     for (const [id, o] of was) {
       const p = now.get(id);
       if (!p) continue;
       const sx = (o.x + BOX_W / 2) * z + x, sy = (o.y + BOX_H / 2) * z + y;
       if (sx < 0 || sy < 0 || sx > w || sy > h) continue;
-      if (grow && p.x === o.x && p.y === o.y) return;
+      if (p.x === o.x && p.y === o.y) return;
       const far = id === held?.id && t - held.at < HELD_MS ? -1 : Math.hypot(sx - w / 2, sy - h / 2);
       if (far < near) { near = far; best = id; }
     }

@@ -4,11 +4,8 @@
  * 11-19 オーナー「スマホでレシピ開くと横で、読み込み中も一部さわれちゃうでしょ、画面バグって。読み込み中で統一してええよ。」)。外すのは木を組む方 (use-tree-open) と読めない時 (recipe-share)
  */
 import { ref } from "vue";
-import { flag } from "../../../web/release-flags";
 
-/** 共有 URL で開いた時に最初から覆うか */
-export const coverFromBoot = (): boolean => flag("sharedOpenWait") && flag("sharedOpenCover");
-const atBoot = coverFromBoot() && typeof location !== "undefined" && location.hash.startsWith("#recipe=");
+const atBoot = typeof location !== "undefined" && location.hash.startsWith("#recipe=");
 
 /** 開いている間 (木は触れない。読み込み中の覆いを出す) */
 export const treeLoading = ref(atBoot);

@@ -8,12 +8,10 @@
  * 描く場所だけ (木の中身・回す・精査・保存は変えない)
  */
 import type { TreeDoc } from "./tree-model";
-import { flag } from "../../../web/release-flags";
-import { laneGoneOn, routeSet } from "./tree-ideal-first";
+import { routeSet } from "./tree-ideal-first";
 
 /** 完成への道の結果 (S-142j ⑤ の当たりの道と同じ辿り) */
 const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]);
-export const idealLineOn = (): boolean => flag("idealLine");
 
 /** スタートから当たりの側だけでたどれる箱 */
 export function idealSide(d: TreeDoc): Set<string> {
@@ -21,7 +19,7 @@ export function idealSide(d: TreeDoc): Set<string> {
   if (r) return new Set(r);
   const s = new Set<string>();
   // (S-142p ⑥、スイッチ laneGone) 消去などの「外れが消えた」もたどる (理想手で狙った消去の後も 1 列が続く)
-  const gone = laneGoneOn(), side = (out: string): boolean => IDEAL_SIDE.has(out) || (gone && out === "junkGone");
+  const gone = true, side = (out: string): boolean => IDEAL_SIDE.has(out) || (gone && out === "junkGone");
   const w = (id: string): void => { if (s.has(id)) return; s.add(id); for (const k of d.boxes[id]?.outs ?? []) if (side(d.boxes[k]?.out ?? "")) w(k); };
   if (d.boxes.start) w("start");
   return s;

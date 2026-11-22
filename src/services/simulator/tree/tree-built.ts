@@ -7,7 +7,7 @@
 import { ref } from "vue";
 import type { TreeDoc } from "./tree-model";
 import { toRecipeV1 } from "./tree-recipe-v1";
-import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
+import { DEV_BUILD } from "../../../web/release-flags";
 import { unpackJson } from "../../craft-stage/share";
 
 declare const __TREE_BUILD__: string | undefined;
@@ -73,7 +73,7 @@ export function dailyPastOf(d: TreeDoc): DailyPast | null {
 /** 提出の数の 1 行を打ち方を変えて出さなくなった間も、同じ高さの空きを残すか (木が上へ跳ねない、S-104d ③・決め 6 = ア、スイッチ dailyPastKeep)。残す時はその数 */
 export function dailyPastGap(d: TreeDoc): DailyPast | null {
   const p = d.dailyPast;
-  return flag("dailyPastKeep" as Flag) && isPast(p) && !dailyPastOf(d) ? p : null;
+  return isPast(p) && !dailyPastOf(d) ? p : null;
 }
 
 /** 保存の形 tree の写しが今の組み方の版・同じ打ち方なら、組み上がった木 (例のアイテムは保存の形の物)。使えなければ null = 組み直す */
@@ -82,7 +82,6 @@ export function fromBuilt(tree: TreeDoc): TreeDoc | null {
   if (!TREE_BUILD || !b || !b.doc?.boxes?.start) return null;
   // 組み方の版が違う写しは、古いレシピとして写しのまま見るだけにする (S-104e、スイッチ oldRecipeView)。無ければ今どおり組み直す
   const old = b.v !== TREE_BUILD;
-  if (old && !flag("oldRecipeView")) return null;
   try { if (b.rec !== recOf(tree)) return null; } catch { return null; }
   const doc = JSON.parse(JSON.stringify(b.doc)) as TreeDoc;
   if (tree.examples) doc.examples = JSON.parse(JSON.stringify(tree.examples)) as NonNullable<TreeDoc["examples"]>;
@@ -102,6 +101,6 @@ export const sameShown = (a: TreeDoc, b: TreeDoc): boolean => {
 };
 export const markOldSame = (b: TreeBuilt): void => { sameOld.value = new Set([...sameOld.value, oldKey(b)]); };
 /** 古い写しのまま開いたが、今の決まりで組み直しても同じ木と分かった (印も 1 行も出さない、S-104g ⑥) */
-export const isOldSame = (d: TreeDoc): boolean => !!d.oldBuilt && flag("recipeFrozen") && sameOld.value.has(oldKey(d.oldBuilt));
+export const isOldSame = (d: TreeDoc): boolean => !!d.oldBuilt && sameOld.value.has(oldKey(d.oldBuilt));
 /** 古いレシピ (S-104e) の印のある木か (印の間は 100 人回す・最終チェックを止め、触る前に今の決まりで組み直す) */
-export const isOldRecipe = (d: TreeDoc): boolean => !!d.oldBuilt && flag("oldRecipeView") && !isOldSame(d);
+export const isOldRecipe = (d: TreeDoc): boolean => !!d.oldBuilt && !isOldSame(d);

@@ -15,7 +15,6 @@ import pkg from "../../../../package.json";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { toRecipeV1, type RecipePick } from "../../../services/simulator/tree/tree-recipe-v1";
 import { TREE_BUILD } from "../../../services/simulator/tree/tree-built";
-import { flag } from "../../../web/release-flags";
 
 /** 時刻の無い 1 行 (受け手が時刻・秒を付ける) */
 export type ActStepLine = { k: "open" | "snap" | "base" | "p" | "p-" } & Record<string, unknown>;
@@ -97,7 +96,6 @@ export const actLogOpen = (): ActStepLine => ({ k: "open", app: pkg.version, bui
  * 木の画面で呼ぶ (SimTreePage)。開いている間 (loading) は見比べず、開き終わったら丸ごとの形を 1 行。その後は木が変わるたびに前と見比べて行を足す
  */
 export function useActLog(doc: Ref<TreeDoc>, loading: Ref<boolean>): void {
-  if (!flag("actLog")) return;
   load();
   let prev: ActPrev | null = null;
   push({ ms: Date.now(), ...actLogOpen() });

@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
-import { claimCover, coverFromBoot, treeLoading } from "./tree-loading";
+import { claimCover, treeLoading } from "./tree-loading";
 
 const KINDS = ["keydown", "keyup", "keypress", "wheel", "touchstart", "touchmove", "pointerdown", "mousedown", "click", "dblclick", "contextmenu"] as const;
 /** 読み込み中は操作を窓の手前で止める (覆いの外のキー・ホイールも) */
@@ -14,7 +14,7 @@ const KINDS = ["keydown", "keyup", "keypress", "wheel", "touchstart", "touchmove
 const held = ref(false);
 watch(treeLoading, (v, was) => {
   held.value = false;
-  if (v || !was || !coverFromBoot()) return;
+  if (v || !was) return;
   held.value = true;
   const t0 = performance.now(), look = (): void => { if (!held.value) return; if (document.querySelector("[data-tree-box]") || performance.now() - t0 > 3000) held.value = false; else requestAnimationFrame(look); };
   requestAnimationFrame(look);

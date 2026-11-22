@@ -4,7 +4,6 @@
  * (おすすめ = やり直す前に使った費用はその人の費用に足す・1 人 3 回まで、超えたら止まりで終わり)。tree-run.ts が 500 行に届いたので分けた。
  */
 import { mulberry32 } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 
 /** 箱ごとの列 (perBox)。種・何人目・箱の名前を混ぜて 1 本ずつ作る。やり直しも同じ列の続きを引く (同じ木なら同じ数) */
 export function boxStreams(seed: number, i: number): (box: string) => () => number {
@@ -34,7 +33,7 @@ export interface RetryPart {
 }
 
 /** 予期せぬ狙い MOD (S-33g ②・S-33e ⑧・低いティア S-33g) で止まり、まだやり直せる人か */
-export const retryable = (p: RetryPart): boolean => flag("goalRetry") && p.end === "stuck" && !!(p.goalAt || p.essAt || p.ltAt) && (p.retried?.length ?? 0) < GOAL_RETRY_MAX;
+export const retryable = (p: RetryPart): boolean => p.end === "stuck" && !!(p.goalAt || p.essAt || p.ltAt) && (p.retried?.length ?? 0) < GOAL_RETRY_MAX;
 
 const addFracRedo = (a: RetryPart["fracRedo"], b: RetryPart["fracRedo"]): NonNullable<RetryPart["fracRedo"]> => {
   const out: NonNullable<RetryPart["fracRedo"]> = {};

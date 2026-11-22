@@ -10,7 +10,6 @@
  */
 import { familiesOf, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTarget, isInfiniteEssence } from "../../craft-stage/apply-essence";
-import { flag } from "../../../web/release-flags";
 import { subtree, type Aim, type TreeDoc } from "./tree-model";
 import { aimTargetOf } from "./tree-ele-any";
 import { effectOf } from "./tree-hands";
@@ -22,7 +21,7 @@ import { sameAimMod } from "./tree-hand-core";
  * 箱 id とその下の手で、段で結果が変わる物: 削減 (MOD レベル)・目標を決めた神 (値) があれば all、エッセンス / 合金は同格以上の比べ (S-33e) の相手の系統だけ
  */
 function tierSensitiveBelow(data: PatchData, doc: TreeDoc, id: string, item: StageItem): { all: boolean; fams: Set<string> } {
-  const fams = new Set<string>(), whittleToo = !flag("aimFloorWhittle");
+  const fams = new Set<string>(), whittleToo = false;
   for (const x of subtree(doc, id)) {
     const h = doc.boxes[x]?.hand;
     if (!h) continue;
@@ -47,8 +46,7 @@ function stonesUp(doc: TreeDoc, o: string): Aim[] {
  * 替える物が無い・替えない箱は null。「いずれかの元素耐性」(S-10h) は割り当てで数えるので替えない
  */
 export function aimFloorItem(data: PatchData, doc: TreeDoc, o: string, from: StageItem, item: StageItem, aimed: ReadonlySet<string>): StageItem | null {
-  if (!flag("aimFloor")) return null;
-  const veil = flag("aimFloorVeil"), sens = tierSensitiveBelow(data, doc, o, item);
+  const veil = true, sens = tierSensitiveBelow(data, doc, o, item);
   // (S-200 ③、スイッチ aimFloorVeil) 冒涜・発現の窓で段を選んで置いた MOD (置き石 S-33h、完成形の狙いには数えない) は、道の上の置き石の当たりの箱の札の段の一番下。
   // 段はオーナーが選んだ物なので下に削減があっても替える (100 人回しは本当の乱数のまま)
   const stones = veil ? stonesUp(doc, o) : [];

@@ -13,11 +13,9 @@ import { freshItem, type ListRow } from "../../../services/craft-stage/engine";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { aimHeldOn } from "../../../services/simulator/tree/tree-aim";
 import { treeHidden } from "../use-sim-shelf";
-import { flag } from "../../../web/release-flags";
 import { useTree } from "./use-tree";
 import { boxModsId, closeBoxMods } from "./tree-box-mods";
 
-const ON = flag("treeBoxModList");
 const t = useTree();
 /** 開いている箱 (木から消えた箱は無し) */
 const id = computed(() => (boxModsId.value && t.doc.value.boxes[boxModsId.value] ? boxModsId.value : null));
@@ -39,5 +37,5 @@ const boxOnOf = (r: ListRow): boolean => [r.id, ...r.tiers.map((x) => x.modId ??
 </script>
 
 <template>
-  <ModListWin v-if="ON && id" :open="open":blank="blank" :box-item="boxItem" :box-on-of="boxOnOf" start-box :hidden="treeHidden" @close="closeBoxMods" />
+  <ModListWin v-if="id" :open="open":blank="blank" :box-item="boxItem" :box-on-of="boxOnOf" start-box :hidden="treeHidden" @close="closeBoxMods" />
 </template>

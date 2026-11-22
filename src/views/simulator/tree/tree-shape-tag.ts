@@ -6,7 +6,6 @@
  * 組み上がった木を入れる時にも opened が進むので、そこで取り直す。前は箱の置き場の掛け直しの時に取り、組み上がる前の木で取って全部の消去に札が出た)
  */
 import { shallowRef } from "vue";
-import { flag } from "../../../web/release-flags";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { isAnnulHand } from "./tree-annul-chain";
 
@@ -24,7 +23,6 @@ export function settleAnnul(d: TreeDoc): void {
 }
 /** この箱の上に、控えの後に置いた消去の手の箱があるか (= 札の箱)。opened = 開いた回数 */
 export function shapeTagOf(d: TreeDoc, id: string, opened: number): boolean {
-  if (!flag("annulShapeTag")) return false;
   void tidied.value;
   if (opened !== settledOpen) { settledOpen = opened; settled = annulIds(d); }
   for (let p = d.boxes[id]?.parent; p; p = d.boxes[p]?.parent) {

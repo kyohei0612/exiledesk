@@ -7,7 +7,7 @@
  */
 import { aimHits, OMEN_KEY, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
-import { isInfiniteEssence } from "../../craft-stage/apply-essence"; import { flag } from "../../../web/release-flags";
+import { isInfiniteEssence } from "../../craft-stage/apply-essence"; 
 import { addsRandomMod, effectOf, isBone } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
 import { docHeld, sampleOf } from "./tree-sample";
@@ -77,18 +77,18 @@ export const stonesOn = (data: PatchData, doc: TreeDoc, it: StageItem): Aim[] =>
  */
 export const stoneGoneAt = (data: PatchData, doc: TreeDoc, boxId: string): boolean => {
   const b = doc.boxes[boxId];
-  if (!flag("veilStoneAim") || b?.out !== "junkGone" || !b.parent || !goalStones(data, doc).length) return false;
+  if (b?.out !== "junkGone" || !b.parent || !goalStones(data, doc).length) return false;
   const was = sampleOf(data, doc, b.parent, 1).item, now = sampleOf(data, doc, boxId, 1).item;
   return !!was && !!now && stonesOn(data, doc, was).length > 0 && stonesOn(data, doc, now).length === 0;
 };
 /** (スイッチ veilStoneAim) 箱 boxId で手 h を打つと置き石だけが消える (光のお告げの消去 = 冒涜の MOD だけ消す、冒涜は 1 品 1 つ E-60)。手の窓の「結果の箱」の文 */
 export const stoneOnlyGoneBy = (data: PatchData, doc: TreeDoc, boxId: string, h: Pick<Hand, "currency" | "omens"> | null | undefined): boolean => {
-  if (!flag("veilStoneAim") || !h || effectOf(h.currency) !== "remove" || !h.omens.includes(OMEN_KEY.light) || !goalStones(data, doc).length || !doc.boxes[boxId]) return false;
+  if (!h || effectOf(h.currency) !== "remove" || !h.omens.includes(OMEN_KEY.light) || !goalStones(data, doc).length || !doc.boxes[boxId]) return false;
   const it = sampleOf(data, doc, boxId, 1).item;
   return !!it && stonesOn(data, doc, it).length > 0;
 };
 /** 無限のエッセンスの窓で ☑ した能力値の当たりの箱か (完成形に無くても選べる = 置き石と同じ扱い、S-33d。スイッチ treeInfinitePick) */
-const infinitePicked = (key: string | undefined): boolean => !!key && flag("treeInfinitePick") && isInfiniteEssence(key);
+const infinitePicked = (key: string | undefined): boolean => !!key && isInfiniteEssence(key);
 /** 置き石 = 発現で選んだ MOD。残したい MOD の既定に入らず、消えても「狙いが消えた」にしない (S-33) */
 export const stoneAims = (data: PatchData, doc: TreeDoc): Aim[] => placedAims(data, doc);
 /** 手で付ける MOD が 1 つに決まるエッセンスの MOD (無限のエッセンスは決まらないので無し) */

@@ -6,17 +6,13 @@
  * ハズレの人は手を使わず (費用も無し)、持つ前のアイテムのまま、ハズレ箱の手 (別のカレンシー) か ↩ へ (見本は tree-sample、回すのは tree-run)
  */
 import type { TreeDoc } from "./tree-model";
-import { bandsOn } from "./tree-band";
-import { isWhittleHand, lvPart } from "./tree-whittle";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
+import { isWhittleHand, lvPart } from "./tree-whittle";
 // MOD が付かない・消えない・入れ替わらない手か (神・ヒネコラなど) はエンジンの keepsMods (sim-engine、11-07 オーナー「ゲームシステムはジンだけ」。前はここに同じ打ち方の写し)
 
 /** 本番でも出す (11-10 オーナー「おｋ」。前は開発版だけ = DEV_BUILD。棚のヒネコラ・予見したアイテムの棚の絞り、紫の枠、ハズレのまとめがこれを見る) */
 export const FORESEE_ON = true;
 
-/** 予見の枠で持つ手を複数 (S-39 ⑧、11-11 オーナー「おｋ」、スイッチ heldMulti) */
-const multiOn = (): boolean => flag("heldMulti");
 
 /** 持った手のハズレ箱 (どれも出なかった、まとめ先の先頭) か */
 export function missHubAt(doc: TreeDoc, id: string): boolean {
@@ -29,11 +25,11 @@ export function holdsAt(doc: TreeDoc, id: string): boolean {
   const b = doc.boxes[id], p = b?.parent ? doc.boxes[b.parent] : undefined;
   if (!FORESEE_ON || !b) return false;
   if (p?.hand?.currency === "hinekora") return true;
-  return !!b.hand?.held && multiOn() && missHubAt(doc, id);
+  return !!b.hand?.held && missHubAt(doc, id);
 }
 
 /** ハズレ箱に次の持つ手を置けるか (S-39 ⑧、手の窓の「打つ / 持つ」の選び) */
-export const canHoldMore = (doc: TreeDoc, id: string): boolean => FORESEE_ON && multiOn() && missHubAt(doc, id);
+export const canHoldMore = (doc: TreeDoc, id: string): boolean => FORESEE_ON && missHubAt(doc, id);
 
 /** 予見の鎖の上で持った手 (この箱の親から予見の箱まで、S-39 ⑧)。同じカレンシーを持たせないため */
 function heldAbove(doc: TreeDoc, id: string): string[] {
@@ -55,7 +51,7 @@ export const noHitHeld = (doc: TreeDoc, id: string): boolean => holdsAt(doc, id)
 export function foldMisses(doc: TreeDoc, id: string): void {
   if (!holdsAt(doc, id)) return;
   // 削減の手前の枠で持つ削減 (S-39 ②b、スイッチ whittleBands): 枠ごとに 打つ = ハズレにまとめない (ふつうの削減の結果を使う) / 打たない = 当たりも全部ハズレ
-  const b0 = doc.boxes[id], lvHeld = bandsOn() && !!b0 && isWhittleHand(b0.hand) && !!lvPart(b0.junkKey);
+  const b0 = doc.boxes[id], lvHeld = !!b0 && isWhittleHand(b0.hand) && !!lvPart(b0.junkKey);
   // 印の無い前の木 (11-11 ブラック 79 の OK): 低い = 打つ、同じ・高い = 打たない にそろえる
   if (lvHeld && !b0!.hand!.noUse && !b0!.hand!.useHeld) { if (lvPart(b0!.junkKey) === "lo") b0!.hand!.useHeld = true; else b0!.hand!.noUse = true; }
   if (lvHeld && !b0!.hand!.noUse) return;
@@ -81,7 +77,7 @@ export const seenTo = (doc: TreeDoc, id: string): string => { const b = doc.boxe
 /** ハズレ箱で、予見で見た手と同じカレンシーを持った時の理由 (予見の結果は決まっているので、使っても見た結果と同じ。木では別の乱数になるので持たせない) */
 export function foreseeBlock(doc: TreeDoc, id: string, key: string): string | null {
   // 持つ手を複数 (S-39 ⑧) の時は、予見の鎖の上で持った手のどれとも同じなら止める (前の手のハズレの人は、その手を予見で見ている)
-  const b = doc.boxes[id], seen = multiOn() ? heldAbove(doc, id) : [b?.seen && b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined];
+  const seen = heldAbove(doc, id);
   return seen.includes(key) ? tr("予見で見た手と同じ (同じ結果になる)。別のカレンシー・神のオーブ・↩ ヒネコラの前から選ぶ", "Same as the foreseen craft (same result). Pick another currency, a Divine Orb, or return to before Hinekora") : null;
 }
 

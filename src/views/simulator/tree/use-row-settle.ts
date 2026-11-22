@@ -12,7 +12,6 @@ import type { KeptOrder } from "../../../services/simulator/tree/tree-place-orde
 import { freezeFront } from "../../../services/simulator/tree/tree-front-path";
 import { drawnUp, stripFoldKey } from "../../../services/simulator/tree/tree-strip-fold";
 import { setSigShown } from "../../../services/simulator/tree/tree-frame";
-import { flag } from "../../../web/release-flags";
 import { settleAnnul } from "./tree-shape-tag";
 
 /** 箱の高さ (画面が測った値、まだなら見込み) */
@@ -46,7 +45,6 @@ export function useRowSettle(doc: Ref<TreeDoc>, measure: (id: string) => number 
  * 完成を押した時と最終チェックを押した時に 1 回ずつ (11-13 オーナー「完成押した瞬間に見やすいツリーへ変えるのはいいね、後整頓タイミングは最中チェック押したらも整頓しよう」)
  */
 export function tidyView(doc: Ref<TreeDoc>, measure: (id: string) => number | undefined, chipW?: (id: string) => number | undefined, kept: KeptOrder = placeKept): void {
-  if (!flag("treeTidyOnDone")) return;
   const up = drawnUp(doc.value); // 道は並べ直す前に描いていた親でたどる (控えを空にする前に。S-22g)
   kept.clear();
   freezeFront(doc.value, kept, up); // (S-22g、スイッチ pathLeftCol) 今の一番進んだ道を凍らせて左の列へ (組んでいる間は凍らせ直さない)

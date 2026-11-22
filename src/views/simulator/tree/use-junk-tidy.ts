@@ -7,7 +7,6 @@ import { guideOn, tidyOn, tidyStep, unsetBoxes } from "../../../services/simulat
 import { NOTICE_KINDS, type CheckIssue } from "../../../services/simulator/tree/tree-check";
 import type { TreeBox, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { tidyJunk } from "./tree-hand-plan";
-import { flag } from "../../../web/release-flags";
 import { lanePath } from "../../../services/simulator/tree/tree-ideal-first";
 import { idealHidden } from "../../../services/simulator/tree/tree-ideal-hide";
 
@@ -18,7 +17,7 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   /** 「組むに戻る」を押している間は案内を止める。木は何も変えない (一方通行にしない、S-198) */
   const paused = ref(false);
   // 整理は木を変えるたびに自動なので、案内を止めた後も「ハズレ整理」のボタンは出さず「未設定 n つ」のまま (S-192、スイッチ noTidyBtn)。案内へは完成の押し直し・最終チェックで戻る
-  const step = computed(() => (paused.value && raw.value === "unset" && !flag("noTidyBtn") ? "tidy" : raw.value));
+  const step = computed(() => raw.value);
   const guide = computed(() => guideOn(doc.value) && !paused.value && !passed.value);
   const busy = ref(false);
   /** スタートだけの木は整理する物が無い (押せなくする、S-192) */
@@ -31,7 +30,7 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   const shownIssues = computed(() => { const hid = idealHidden(doc.value), l = guide.value ? (issues.value ?? []).filter((x) => targets.value.has(x.boxId)) : issues.value; return hid.size && l ? l.filter((x) => !hid.has(x.boxId)) : l; }); // 隠した外れの箱 (S-142n) は数えない
   /** 完成を押し直したら案内へ戻る */
   // noTidyBtn: 完成の箱の数で見る (前は押した印 doneNow の数で、完成を外して押し直しても印が残って数が増えず戻らなかった。戻る道は名残の「ハズレ整理」だけだった)
-  watch(() => Object.values(doc.value.boxes).filter((b) => (flag("noTidyBtn") ? b.done === "main" : b.doneNow)).length, (n, was) => { if (n > was) paused.value = false; });
+  watch(() => Object.values(doc.value.boxes).filter((b) => (b.done === "main")).length, (n, was) => { if (n > was) paused.value = false; });
   /** 最終チェックが未設定で止めた時の続き。未設定が全部決まったら押し直さずに走らせる (S-190c)。「組むに戻る」・合格で捨てる */
   let resume: (() => void) | null = null;
   watch(step, (st) => { if (st === "check" && resume && !busy.value) { const f = resume; resume = null; f(); } });
@@ -47,7 +46,7 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   }
   const settledOf = (b: TreeBox): boolean => guide.value && !!b.back && !!b.autoBack && !targets.value.has(b.id);
   // (S-142p ⑤、スイッチ laneBuild、開発版だけ・案) 組み終えた理想手のレーンの箱は薄くしない (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく」)
-  const lane = computed(() => (flag("laneBuild") ? lanePath(doc.value)?.path ?? null : null));
+  const lane = computed(() => (lanePath(doc.value)?.path ?? null));
   const dimOf = (b: TreeBox): boolean => (guide.value && !targets.value.has(b.id) && !settledOf(b) && !lane.value?.has(b.id));
   return { on, step, unset, guide, busy, empty, sort, shownIssues, press: (): void => { if (step.value === "tidy") void sort(); }, back: () => { paused.value = true; }, dimOf, settledOf, targetOf: (b: TreeBox) => targets.value.has(b.id), finalLit: computed(() => guide.value && raw.value === "check" && !targets.value.size) };
 }

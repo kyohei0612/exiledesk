@@ -15,7 +15,6 @@ import { handBlockAt } from "../../../services/simulator/tree/tree-copy-block";
 import { fitsAt } from "./tree-copy-fit";
 import { craftStage } from "../../../state/craft-stage";
 import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
-import { flag } from "../../../web/release-flags";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 
@@ -26,7 +25,7 @@ const fracHit = (d: TreeDoc, id: string): boolean => { const b = d.boxes[id]; co
 /** 兄弟枠に入る・写す元になれる箱 = 手・↩・完成 / 失敗が無く、人が手を消した箱 (sameOff) でもない (11-16 オーナー「自動で置いたやつを編集したり消したりするときはその枠だけで良さそうやね」) */
 const open = (d: TreeDoc, id: string): boolean => { const b = d.boxes[id]; return !!b && (KINDS.has(b.out) || fracHit(d, id)) && !b.hand && !b.back && !b.done && !b.sameOff && !lvFrame(b); };
 /** 削減の手前の枠 (S-65c、鍵 l:) は兄弟枠に入れない = 写す先にも写す元にもしない (S-190d2、スイッチ whittleNoSame。11-18 オーナー「あと同じと高いは未設定でおｋよデフォ」) */
-const lvFrame = (b: TreeBox): boolean => flag("whittleNoSame") && !!lvPart(b.junkKey);
+const lvFrame = (b: TreeBox): boolean => !!lvPart(b.junkKey);
 
 /** id の箱と同じ外れの種類のほかの箱 (決めの有無は見ない、木の並びの順)。同じ手の親の同じ種類の結果。フラクチャーで固定された箱どうしは固定された狙いも同じ物だけ */
 export function frameMates(d: TreeDoc, id: string): TreeBox[] {
@@ -38,11 +37,11 @@ export function frameMates(d: TreeDoc, id: string): TreeBox[] {
   // 残っている MOD の数が同じ箱だけ (スイッチ sameModCount、11-16 オーナー「2と3はそれでおｋ」)
   const data = craftStage.data.value;
   if (!data || !all.length) return all;
-  const n = flag("sameModCount") ? modCountOf(data, d, id) : null;
+  const n = modCountOf(data, d, id);
   const byCount = n === null ? all : all.filter((o) => modCountOf(data, d, o.id) === n);
   // 名前の組 (カードに名前で出る MOD = ☑ の狙い・置き石・残した MOD・✦ で固定された MOD) も同じ箱だけ (S-190d、スイッチ sameNames、11-18 オーナー
   // 「理想MODの手が兄弟枠になぜか設定されるのおかしいね」「フラクチャーの中身が違うぞ」)。代表の品 (配置) から取る (レビュワー 1 の B-r1)。取れない箱は括らない (B-n1)
-  if (!flag("sameNames") || !byCount.length) return byCount;
+  if (!byCount.length) return byCount;
   const frames = frameOfDoc(data, d).frames, nameOf = (x: string): string | null => {
     const f = frames.get(x);
     return f ? JSON.stringify([[...f.aimed].sort(), [...f.item.prefixes, ...f.item.suffixes].filter((m) => m.fractured).map((m) => m.modId).sort()]) : null;
@@ -58,7 +57,7 @@ function modCountOf(data: PatchData, d: TreeDoc, id: string): number {
 
 /** id の箱と同じ外れの、まだ決めていないほかの箱 (木の並びの順)。id が決め済み・外れでなければ空 */
 export function sameJunkOf(d: TreeDoc, id: string): string[] {
-  if (!flag("junkSameHand") || !open(d, id)) return [];
+  if (!open(d, id)) return [];
   return frameMates(d, id).filter((o) => open(d, o.id)).map((o) => o.id);
 }
 
@@ -74,7 +73,6 @@ const pickKey = (p: { hand: Hand; pre: string | null; aims: Aim[] }): string => 
  * 写した手でまた新しくできた箱にも続けて写す。何か写したら true (呼ぶ側の edit の中で、整理の前に呼ぶ)
  */
 export function fillLaterSame(data: PatchData, d: TreeDoc, before: ReadonlySet<string>): boolean {
-  if (!flag("junkSameHand") || !flag("sameLater")) return false;
   const tried = new Set<string>();
   let any = false;
   for (let round = 0; round < 50; round++) {

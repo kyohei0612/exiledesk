@@ -10,7 +10,6 @@
  * 次の削減は鍵の順位に合う外れを差し替えない (見本の MOD レベルがその順位の代わり)
  */
 import { candidates, makeStageMod, OMEN_KEY, omenSideOf, orbFloor, parseKey, sideOfMod, whittleLevel, type PatchData, type StageItem, type StageMod, type StageSide } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 import { effectiveCls, without } from "../../craft-stage/stage-core";
 import { engineOmens } from "./tree-hands";
 import { isMissMod, missAims, type MissAims } from "./tree-miss";
@@ -248,7 +247,7 @@ const floorsOf = (it: StageItem): ReadonlyMap<string, number> | undefined => FLO
 export const floorKeyOf = (it: StageItem): string => { const f = floorsOf(it); return f?.size ? JSON.stringify([...f].sort()) : ""; };
 /** 手の段の下限 (E-11d、エンジンの orbFloor。上級の王者・高貴・カオス 35 など)。オーブでない手・下限の無い手は 0 (S-65c6、スイッチ whittleFloor) */
 const handFloorOf = (key: string | undefined): number => {
-  if (!key || !flag("whittleFloor")) return 0;
+  if (!key) return 0;
   const k = parseKey(key);
   return k.type === "currency" ? orbFloor(k.kind, k.strength) : 0;
 };

@@ -13,7 +13,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, w
 import type { NodeMouseEvent } from "@vue-flow/core";
 import "@vue-flow/core/dist/style.css";
 import Icon from "../../../components/ui/Icon.vue";
-import TreeMemoFloat from "./TreeMemoFloat.vue";
 import TreeCanvasTools from "./TreeCanvasTools.vue"; import TreeTopTools from "./TreeTopTools.vue"; import TreeRunSum from "./TreeRunSum.vue"; import TreeUnsetBar from "./TreeUnsetBar.vue";
 import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import SiteSkinPicker from "../../../components/for-share/SiteSkinPicker.vue";
@@ -58,7 +57,6 @@ import { installSimMonkey } from "./sim-monkey";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
 import { backTargetsOf } from "./tree-merge";
-import { flag } from "../../../web/release-flags";
 import { phoneGoalSteps } from "../phone/phone-goal-steps";
 const t = useTree();
 const doc = t.doc;
@@ -90,8 +88,7 @@ const glowAim = ref<string | null>(null);
  * 描き面 (TreeCanvas、作りは use-tree-surface.ts)。スイッチ tabKeep の中は一度開いたタブごとに 1 枚、外は 1 枚 (S-09c)。
  * 置き場の手は出ている面 (cur) へ届ける: 視点 v・畳み・帯・＋・乗せた箱・整列
  */
-const KEEP = flag("tabKeep");
-const liveKey = computed(() => (KEEP ? (t.tabDocs.value, tabKeyAt(t.active.value)) : 0));
+const liveKey = computed(() => (t.tabDocs.value, tabKeyAt(t.active.value)));
 const surfs = shallowReactive(new Map<number, Surface>());
 const cur = computed(() => surfs.get(liveKey.value) ?? null);
 const S = (): Surface => cur.value!;
@@ -107,8 +104,6 @@ const v = new Proxy({ zoom, viewOnly, pageZ } as unknown as Flow, { get: (o, k) 
 /** 全画面 (帯のボタン。スイッチ treeTrim で外した、前は視点の持ち物) */
 const full = ref(false);
 const toggleFull = (): void => { full.value = !full.value; };
-const TWO_ROWS = flag("barTwoRows"); // 上の帯を 2 行に: 1 行目 = 手順と割合の札、2 行目 = 残りを小さく、送り棒なし (S-94k、スイッチ barTwoRows)
-const ONE_ROW = flag("treeTrim") && !TWO_ROWS; // 上の帯を全部 1 行・左詰め (戻す・白紙も)、入らない幅は折り返さず帯の中を横に送る (S-94j、スイッチ treeTrim、オーナー 11-14「全部1行で左詰めで」)
 // 猿の台本が呼ぶ口 window.__simMonkey (開発の時だけ、sim-monkey.ts)
 onBeforeUnmount(installSimMonkey());
 
@@ -178,7 +173,7 @@ const backLabel = (b: Box): string => backLabelOf(doc.value, b); // 縮めた時
 function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = null, only: OnlyOut = null): void {
   const id = panel.value!.id, q = takeQuitAll(); // q = 確かめの窓で「削減を全部やめる」を選んだ (S-65c5)
   const same = sameJunkOf(doc.value, id); // 同じ外れのほかの決めていない箱にもいつも同じ手 (S-190d、スイッチ junkSameHand)
-  const mirrors = flag("foldFracChaos") ? foldMirrors(doc.value, id, stripFolds(doc.value)) : []; // (S-28h ④) 畳んだ兄弟の同じ場所にも替えた手
+  const mirrors = foldMirrors(doc.value, id, stripFolds(doc.value)); // (S-28h ④) 畳んだ兄弟の同じ場所にも替えた手
   simAct("hand", kind);
   // 外れの箱で打つ前の箱・同じ形の箱と同じ手は applyPick (tree-shape の sameHandReturn) が戻す (S-51。前の sameHandRetry は本番の goalShape で使われなくなったので消した)
   let at = id;
@@ -219,7 +214,7 @@ function closeHand(): void { simOp("cancel", "hand-pick"); panel.value = null; }
 function skipChaos(): void { const id = panel.value!.id, data = s.data.value; if (!data) return; simOp("chaos-skip"); void v.holdBox(id, () => { t.edit((d) => { chaosSkip(data, d, id); S().tidyOf(d); }); return id; }); panel.value = null; }
 /** 下の＋を押した = 打つ手の棚を開き、同時にツリーの箱をつなげる / つなげないで色分けする (箱を押せばそこへつなぐ、棚で選べば新しい箱) */
 /** 箱の × = この箱を作った手 (親の手) を消す。結果の箱すべてとその下も消え、親は手を選び直せる形に (10-27 オーナー、TreeBox の rm) */
-function removeHandOf(id: string): void { const p = doc.value.boxes[id]?.parent; if (!p) return; const ms = flag("foldFracChaos") ? foldMirrors(doc.value, p, stripFolds(doc.value)) : []; /* (S-28h ④) 畳んだ兄弟の同じ場所の手も消す */ askLane(doc.value, p, (d) => clearHandAt(d, p), () => { simOp("remove-hand"); t.edit((d) => { clearHandAt(d, p); for (const m of ms) if (d.boxes[m]?.hand) clearHandAt(d, m); }); }); }
+function removeHandOf(id: string): void { const p = doc.value.boxes[id]?.parent; if (!p) return; const ms = foldMirrors(doc.value, p, stripFolds(doc.value)); /* (S-28h ④) 畳んだ兄弟の同じ場所の手も消す */ askLane(doc.value, p, (d) => clearHandAt(d, p), () => { simOp("remove-hand"); t.edit((d) => { clearHandAt(d, p); for (const m of ms) if (d.boxes[m]?.hand) clearHandAt(d, m); }); }); }
 function startLink(b: Box): void { simOp("plus"); panel.value = { kind: "hand", id: b.id }; } // 打つ手の重ね窓 (戻り先へは窓の「既にある箱へ戻す」か＋の引っ張り)
 /** 縮めて見ている時に押した箱の編集のポップアップ (use-tree-pop.ts) */
 const { pop, popEl, popStyle, popDo, popBoxH } = useTreePop(doc, v);
@@ -277,7 +272,7 @@ const jt = useJunkTidy(doc, t.edit, (id) => void goIssue(id), issues, passed);
 const holeN = computed(() => issueGroups(jt.shownIssues.value, doc.value).length);
 // 開いた時に黙って外した木の途中の余った印の数を要望に添える (画面には出さない、S-107d・U-05f。スイッチ actLog)
 // 数は開き終えた後の組み直しで書かれ、#recipe からの開きでは loading が替わらない事もあるので、数そのものを見る (11-14 デザイン 8: ワンドで midDropped 2 なのに openIssues が null)
-watch(() => doc.value.midDropped, (n) => { if (flag("actLog")) noteOpenHealth({ midUnset: n ?? 0 }); }, { immediate: true });
+watch(() => doc.value.midDropped, (n) => { noteOpenHealth({ midUnset: n ?? 0 }); }, { immediate: true });
 // 1 人目の歩き: 始めに描いている木が全部入る大きさへ、歩きの間は動かさない、回し終わったら押す前の視点へ (S-147o)
 const tr100 = useTreeRun(doc, t.startPrice, t.treePrice, (id) => goIssue(id), (_id, i) => { if (!i) void v.walkFit(); });
 watch(() => tr100.running.value, (on) => { if (!on) void v.walkBack(); });
@@ -356,7 +351,7 @@ const glowOf = (b: Box): boolean => {
   return b.out === "hit" && !!b.aim && aimKey(b.aim) === g;
 };
 /** 描き面へ渡す物 (全部の面で同じ。use-tree-surface の PageCtx) */
-const pageCtx: PageCtx = { keep: KEEP, liveKey, t, hand, panel, drag, jt, tr100, glowOf, issueOf, issueBoxes: () => issues.value?.map((x) => x.boxId) ?? [], stuckAt: () => tr100.result.value?.stuckAt ?? null,
+const pageCtx: PageCtx = { keep: true, liveKey, t, hand, panel, drag, jt, tr100, glowOf, issueOf, issueBoxes: () => issues.value?.map((x) => x.boxId) ?? [], stuckAt: () => tr100.result.value?.stuckAt ?? null,
   startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick, onAddHit,
   register: (k, api) => { if (api) surfs.set(k, api as Surface); else surfs.delete(k); } };
 /**
@@ -366,7 +361,7 @@ const pageCtx: PageCtx = { keep: KEEP, liveKey, t, hand, panel, drag, jt, tr100,
 let plainSwitch = false;
 watch(() => t.active.value, () => { plainSwitch = true; }, { flush: "sync" });
 watch(t.opened, () => { plainSwitch = false; }, { flush: "sync" });
-function onSwitched(): void { const keepView = KEEP && plainSwitch; plainSwitch = false; if (!keepView && cur.value) void v.openView(); }
+function onSwitched(): void { const keepView = plainSwitch; plainSwitch = false; if (!keepView && cur.value) void v.openView(); }
 /** 線を全部表示 (帯のボタン): どの面も同じにする */
 const setLines = (on: boolean): void => { for (const c of surfs.values()) c.linesAll.value = on; };
 </script>
@@ -391,7 +386,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <!-- 流れの 4 段の帯 (今どこにいるか、10-24 オーナー): 上のタブの下、木の枠の中の一番上に小さく (10-26 夜オーナー「普通出すのはタブの下」「ここは枠内でしょ」)。右上の「← 戻る」は置かない -->
       <!-- 11-11 オーナー「上も余りまくってるし」「1行でいいだろこんなん」: 手順の段と下の帯を 1 行に並べる。入りきらない幅だけ帯が次の行へ折り返す (帯の basis は道具が全部見える幅 950px、帯の中は今までどおり横に送る) -->
       <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (S-104d) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->
-      <div data-tree-head class="flex min-w-0 items-center gap-x-3 gap-y-1.5" :class="TWO_ROWS ? 'flex-col !items-start' : ONE_ROW ? 'flex-nowrap' : 'flex-wrap'">
+      <div data-tree-head class="flex min-w-0 items-center gap-x-3 gap-y-1.5" :class="'flex-col !items-start'">
       <div class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-tree-flow-step]]:!min-h-[26px] [&_[data-tree-flow-step]]:!text-[12px]">
         <TreeFlowSteps :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
@@ -399,22 +394,21 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       </div>
       <!-- 帯は 1 行 (10-26 夜オーナー「1 行で表示させてくれ」「必要なのは下段」「テストで回すと 100 人で回すは上の枠内上部でおけ」): 穴チェック・足りない所・100 人回す・結果、タブ、道具。
            幅で形を変えない (字を短くしない・隠さない)。入らない幅は帯の中を横に送る (11-08 夜オーナー「pxみじけーやつは苦労させろ精神」、S-94g)。名前・保存・レシピは右の列の完成形の窓の下。ベースが無い空の形の間は「レシピ ▾」と「メモ」だけ (10-23 オーナー) -->
-      <div class="relative flex min-w-0 items-center gap-1.5" :data-tree-bar-two="TWO_ROWS || undefined" :class="TWO_ROWS ? 'w-full flex-wrap gap-y-1 text-[12px] [&_button]:!text-[12px] [&_button]:!min-h-[26px] [&_button]:!py-0.5' : 'flex-[1_1_950px] text-[13px]'">
+      <div class="relative flex min-w-0 items-center gap-1.5" :data-tree-bar-two="true" :class="'w-full flex-wrap gap-y-1 text-[12px] [&_button]:!text-[12px] [&_button]:!min-h-[26px] [&_button]:!py-0.5'">
         <!-- 足りない所の一覧 = 「足りない所 n ▾」を押した時だけ帯の下に落ちる窓 (枠の外・Esc で閉じる、10-26 夜オーナー) -->
         <TreeIssues v-if="jt.shownIssues.value?.length && issuesShown && issuesOpen" class="absolute left-0 top-full z-40 mt-1" :issues="jt.shownIssues.value" :doc="doc" :busy="checkBusy" :lower="false" :box-name="boxName" @go="goIssue" @close="issuesOpen = false" @report="reportTreeBug(doc)" /><TreeBugReport />
         <TreeRecipeBar v-if="t.needBase.value" data-tree-own @opened="v.openView()" />
         <!-- 横に送る所 (浮く窓 = 足りない所の一覧・レシピの窓は送りの外に置く。送りの中に置くと切れる) -->
-        <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin]" :class="TWO_ROWS ? 'flex-[0_1_auto] !flex-wrap gap-y-1 !overflow-visible' : ONE_ROW ? 'flex-[0_1_auto]' : 'flex-1'">
+        <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin]" :class="'flex-[0_1_auto] !flex-wrap gap-y-1 !overflow-visible'">
         <template v-if="!t.needBase.value">
           <TreeRunBar v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :ready="!!s.data.value && !checking" :test="{ busy: checking || jt.busy.value, passed, holes: holeN, shown: issuesOpen }" :tidy="{ on: jt.on.value, step: jt.step.value, unset: holeN, guide: jt.guide.value, busy: jt.busy.value, empty: jt.empty.value, finalLit: jt.finalLit.value }" @tidy="jt.press" @tidy-back="jt.back" :halted="tr100.halted.value" :drive="tr100.test.value" @test="onTest" @holes-on="openIssues" @list="onTopUnset" @run="tr100.run" @go="goIssue" />
           <TreeRunSum class="shrink-0" v-model:shown="tr100.shown.value" v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" />
         </template>
         <!-- ベースが無い空の形でも、ほかの木があればタブを出す (前の木へ戻れない行き止まりだった、10-24 夜オーナー「一方通行が多い」) -->
-        <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" compact no-mod :class="ONE_ROW || TWO_ROWS ? 'shrink-0' : 'flex-1'" @switched="onSwitched" />
-        <span v-else-if="!ONE_ROW && !TWO_ROWS" class="flex-1" />
+        <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" compact no-mod :class="'shrink-0'" @switched="onSwitched" />
         </div>
         <!-- 戻す・やり直し・白紙は送りの外 (いつも見える。1280 未満の窓で送りの後ろに隠れた、猿 21 11-16) -->
-        <span class="flex shrink-0 items-center" :class="ONE_ROW || TWO_ROWS ? '' : 'ml-auto'"><TreeTabs mod-only /></span>
+        <span class="flex shrink-0 items-center"><TreeTabs mod-only /></span>
         <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
       </div>
       </div>
@@ -432,8 +426,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         </div><TreeUnsetBar v-if="!t.needBase.value && issuesShown" :issues="jt.shownIssues.value" :n="holeN" :doc="doc" @go="goIssue" />        <!-- 0 完成形の設定の札 (木の箱にせず、木を送っても見える左上。10-23 オーナー)。スイッチ goalCard で完成形のアイテム枠 (10-25 オーナー)。木は札 1 本分 (44px) 下から描く (畳んだ札が下の箱を隠した、10-26 ブラック 12 代目) -->
         <!-- ページの zoom を枠だけ打ち消す (中は実質 1 倍。Vue Flow の座標とマウスが揃う、use-tree-flow.ts)。格子は Vue Flow の送りと倍率に合わせる。ホイールは決まった段へ 1 段ずつ (use-tree-flow の onWheel) -->
         <!-- 描き面 (Vue Flow と箱・線・札・回した層・段の札、TreeCanvas.vue)。スイッチ tabKeep の中は一度開いたタブごとに 1 枚、隠れた面は止めて残す (S-09c)。v-show は外の枠に (部品に付けると替えるたびに面を描き直す) -->
-        <template v-if="KEEP"><div v-for="k in alive" :key="k" v-show="k === liveKey" class="contents" :data-tree-tab-key="k"><TreeCanvas :tab-key="k" :page="pageCtx" /></div></template>
-        <TreeCanvas v-else :tab-key="0" :page="pageCtx" />
+        <div v-for="k in alive" :key="k" v-show="k === liveKey" class="contents" :data-tree-tab-key="k"><TreeCanvas :tab-key="k" :page="pageCtx" /></div>
         <!-- 今の状態の札 (左上に浮かべる。ツリーを押し下げない) -->
         <!-- 縮めて見ている間の案内 (「縮めて見ている間は箱を押すと…」) は出さない (10-26 夜オーナー「上の黒い表示欄…視認性が悪い」)。手の時だけ (戻り先を選ぶ形は 11-08 夜に無くした、S-52b) -->
         <p v-if="hand" data-tree-mode-pill class="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 flex items-center gap-2 rounded-full border border-white/10 bg-[#15110c]/95 px-3 py-1 text-[12px] text-[#d8ccb4] shadow-[0_4px_14px_rgba(0,0,0,0.6)]">
@@ -467,7 +460,6 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       </div>
     </div>
     <!-- 欲しい MOD とメモの浮かぶ窓 (ページの中で一番上、ツリーを押しても閉じない) -->
-    <TreeMemoFloat v-model:open="memoOpen" v-model:glow="glowAim" :avoid="panel ? `${panel.kind}:${panel.id}:${full}` : null" />
     </template>
   </section>
 </template>

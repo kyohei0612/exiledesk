@@ -6,12 +6,11 @@
  */
 import { ref, watch } from "vue";
 import { treeRecipes } from "./tree-recipes";
-import { flag } from "../../web/release-flags";
 
 /** 保存できる数 */
 export const RECIPE_CAP = 15;
 /** 15 個あって新しく保存できない */
-export const roomFull = (): boolean => flag("saveCap15") && treeRecipes.value.length >= RECIPE_CAP;
+export const roomFull = (): boolean => treeRecipes.value.length >= RECIPE_CAP;
 /** 1 つ消すのを待っている保存 (null = 窓を出していない) */
 export const roomAsk = ref<(() => void) | null>(null);
 

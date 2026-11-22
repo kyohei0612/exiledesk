@@ -10,10 +10,9 @@ import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { tr } from "../../../i18n/lang";
 import { RUN_N } from "./use-tree-run";
 import { simOp } from "../../../web/track";
-import { flag } from "../../../web/release-flags";
 import { isOldRecipe } from "../../../services/simulator/tree/tree-built";
 import { useTree } from "./use-tree";
-import { finalLockedWhy, finalName, finalTitle, holeBusy, holeName, holesCount, holesShowTitle, holeTitle, runLockedWhy } from "./hole-check";
+import { finalLockedWhy, finalName, finalTitle, holeBusy, holeName, holesCount, holeTitle, runLockedWhy } from "./hole-check";
 
 /** test = 穴チェック (use-tree-check: 回している・今の道で合格・見つけた穴の数)。合格するまで「100 人回す」は灰色で押せない (S-70)。halted = 止まった人が出て途中で止めた */
 const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean }>();
@@ -23,7 +22,7 @@ const locked = computed(() => (frozenOld.value ? false : !props.test.passed || o
 /** 古いレシピ (S-104e): 印の間は 100 人回す・最終チェック (穴チェック) を押せない */
 const old = computed(() => isOldRecipe(useTree().doc.value));
 /** (スイッチ recipeFrozen、S-104g ②) 古いレシピでも押せる。押すと今の決まりで組み直し、穴チェックが済んでから回す (古い箱のままでは回さない) */
-const frozenOld = computed(() => old.value && flag("recipeFrozen"));
+const frozenOld = computed(() => old.value);
 const renewing = ref(false);
 async function renewThen(run: boolean): Promise<void> {
   if (renewing.value) return;
@@ -69,8 +68,7 @@ watch(() => props.running, (on, was) => {
   <!-- 未設定の札 = 一覧の窓の開け閉めだけ (11-08 オーナー「押したら未設定マーク消えるけどツリーの その挙動削除して未設定一覧ってので矢印の挙動に変えてくれ」「未設定もっかい押したら閉じるで」)。
        箱の ! は消さない (前の 10-25 の「押すとオフ」は撤回)。shown = 一覧を開いている。
        スイッチ unsetTopJump の間は出さない (下の「! 未設定 n つ ▸ 次へ」があるので。一覧は箱の右上の ! から。11-14 オーナー「なら上の未設定削除してええやろ」、S-89b) -->
-  <button v-else-if="test.holes && !test.busy && !flag('unsetTopJump')" type="button" data-tree-test-holes data-tree-test-list :aria-expanded="test.shown" class="shrink-0 whitespace-nowrap rounded-full border border-rose-400 bg-rose-700/90 px-2 text-[12px] font-bold text-white transition-colors hover:bg-rose-600" :class="test.shown ? 'shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]' : ''" :title="test.shown ? tr('未設定の一覧を閉じる', 'Close the list of unset boxes') : holesShowTitle()" @click="emit('list')">{{ holesCount(test.holes) }} {{ test.shown ? "▴" : "▾" }}</button>
-  <button type="button" data-tree-run class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : test.passed ? (flag('runNoLines') ? tr(`${RUN_N} 人をエンジンで回し、箱ごとに来た人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${RUN_N} times with the engine and overlay how many reached each box (prices: the base price from the summary + current market)`) : tr(`${RUN_N} 人をエンジンで回し、通った道と人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${RUN_N} times with the engine and overlay the paths taken (prices: the base price from the summary + current market)`)) : tr('未設定を直すと回せる。押すと一覧を開く', 'Fix what is unset to run. Click to open the list')" @click="onRun">{{ tr(`${RUN_N} 人回す`, `Run ${RUN_N}`) }}</button><span v-if="renewing" data-tree-old-renew-note class="shrink-0 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("新しい版で組み直してから回します", "Rebuilding with current rules before running") }}</span>
+  <button type="button" data-tree-run class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : test.passed ? tr(`${RUN_N} 人をエンジンで回し、箱ごとに来た人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${RUN_N} times with the engine and overlay how many reached each box (prices: the base price from the summary + current market)`) : tr('未設定を直すと回せる。押すと一覧を開く', 'Fix what is unset to run. Click to open the list')" @click="onRun">{{ tr(`${RUN_N} 人回す`, `Run ${RUN_N}`) }}</button><span v-if="renewing" data-tree-old-renew-note class="shrink-0 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("新しい版で組み直してから回します", "Rebuilding with current rules before running") }}</span>
   <span v-if="lockWhy" data-tree-run-why class="shrink-0 whitespace-nowrap text-[12px] opacity-70">{{ lockWhy }}</span>
   <Teleport defer to="[data-tree-frame]"><TreeRunReport v-if="report && result && !running" :result="result" :test="drive" @close="report = false" @go="(id) => emit('go', id)" /></Teleport>
 </template>

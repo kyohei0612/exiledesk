@@ -8,7 +8,6 @@
  */
 import { BOX_W, type TreeBox, type TreeDoc } from "./tree-model";
 import { foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
-import { flag } from "../../../web/release-flags";
 import { flowDepth } from "./tree-flow-once";
 
 /** 縦の線 1 本の長さ (箱 → 札・札 → 枝分かれ・枝分かれ → 箱、枝分かれの無い時は札 → 箱) */
@@ -16,13 +15,12 @@ import { flowDepth } from "./tree-flow-once";
  * (S-31c 案、開発版だけ) カタリストの通り抜け (品質だけ上げた後、out = pass) の描き方。passBox = 「品質を上げた後」の箱を描く (11-21 オーナーの答えで (イ) を入れた。(ア) の passRow = 箱を描かず段の高さだけ取る形はやめた)。
  * 切ると今の形 (高さ 0、札が上に詰まる)
  */
-export const passBoxOn = (): boolean => flag("passBox");
-export const passTallOn = (): boolean => passBoxOn();
+export const passTallOn = (): boolean => true;
 /** 通り抜けを箱の無い高さ 0 の点として扱うか (今の形) */
 export const passFlat = (b: TreeBox): boolean => b.out === "pass" && !passTallOn();
 export const LINE_Y = 48;
 /** 手の札の大きさの倍率 (S-142j ②、スイッチ hitsSide。11-14 オーナー「こいつも大きさ大きくしたろかサイズ小さいし1.5倍くらいかな全体的にこいつ」) */
-export const CHIP_K = flag("hitsSide") ? 1.5 : 1;
+export const CHIP_K = 1.5;
 /** 手の札の高さ (tree-lines の CHIP_HALF × 2) */
 export const CHIP_Y = 40 * CHIP_K;
 /** 整列の行の見込みの間 (整列の後に settleRows が親ごとに掛け直す) */
@@ -75,9 +73,8 @@ export const STACK_GAP = 28;
  * 並べ方では 1 つ目だけを数え、残りは同じ x で段の中に縦に積む (11-13 オーナー「スッカスカやん」、横幅を詰める)
  */
 export const stackEnds = (d: TreeDoc, b: TreeBox): string[] => {
-  if (!flag("treeWideFit")) return [];
   // (スイッチ hitsSide) 積むのは外れ側だけ。当たり・打った後 (→ 同じ中身の箱の続きへ など) は横に並べる (11-14 オーナー「当たりだけ横に出して他たためば？」)
-  const side = (c: TreeBox): boolean => !flag("hitsSide") || c.out === "junk" || c.out === "junkGone" || c.out === "lost";
+  const side = (c: TreeBox): boolean => c.out === "junk" || c.out === "junkGone" || c.out === "lost";
   const ends = drawnKids(d, b).filter((k) => { const c = d.boxes[k]!; return !!c.back && !c.done && c.out !== "pass" && !drawnKids(d, c).length && side(c); });
   // (スイッチ hitsSide) 畳んだ箱は描かない (札も無い、S-142j ③)
   return ends.length >= 2 ? ends : [];

@@ -19,7 +19,6 @@ import { BOX_H, BOX_W, boundsOf, type TreeDoc } from "../../../services/simulato
 import { drawnKids } from "../../../services/simulator/tree/tree-row-tops";
 import { pageZoom } from "../../../utils/zoom";
 import { VIEW_ONLY_MAX } from "../../../utils/use-phone";
-import { flag, type Flag } from "../../../web/release-flags";
 import { BAR_H, CALM_Z, FIT_MIN, LEFT_PAD, NEXT_H, OPEN_MIN, OPEN_QUIET, PAD_MIN, PHONE_MIN, VIEW_ONLY, WHEEL_RATE, WHEEL_STEP, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, edgeLimit, fitZoom, laneClear, levelsWith, openPlace, snapTo, zoomAt, type Area } from "./tree-cam-math";
 import { useTreeCamFollow } from "./use-tree-cam-follow";
 import { laneSize } from "./tree-lane-band";
@@ -50,7 +49,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   function wholeZoom(): number | null {
     const w = f.dimensions.value.width, h = f.dimensions.value.height;
     if (!w || !h) return null;
-    return fitZoom(bounds.value, startX(), w, h, topY(), treeBottom(), flag("treeGrowRight")) / pageZ.value;
+    return fitZoom(bounds.value, startX(), w, h, topY(), treeBottom(), true) / pageZ.value;
   }
   /**
    * 今の木で使える段。20% でも全体が入らない PC の木だけ、全体が入る倍率まで下に足す (S-147d、10-26 夜の 10% の点は開いた時の話で、開いた時は 75% のまま)
@@ -69,7 +68,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     await (clear ? zoomPut(n.x, n.y, n.zoom) : put(n.x, n.y, n.zoom));
   }
   /** スイッチ treeZoomLane (S-147k): 大きさを変えた後に段の札の帯にかぶる箱を横だけ帯の外へ。PC の木だけ (スマホの形 U-53 は今のまま) */
-  const laneOn = (): boolean => flag("treeZoomLane") && innerWidth >= VIEW_ONLY_MAX;
+  const laneOn = (): boolean => innerWidth >= VIEW_ONLY_MAX;
   function zoomPut(x: number, y: number, zoom: number): Promise<unknown> {
     if (!laneOn()) return put(x, y, zoom);
     return put(laneX(x, y, zoom), y, zoom);
@@ -98,7 +97,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const dir = wheelAcc < 0 ? 1 : -1;
     wheelAcc = 0;
     // スイッチ treeFineWheel (S-147i): 1 回で今の大きさの 1 割 (段に吸い付かない)。マウスの下の点を軸に、下限・上限で止める
-    if (flag("treeFineWheel")) {
+    {
       const vp = f.viewport.value, to = Math.min(maxZoom.value, Math.max(minZoom.value, vp.zoom * (dir > 0 ? WHEEL_RATE : 1 / WHEEL_RATE)));
       const n = zoomAt(vp, f.screenToFlowCoordinate({ x: e.clientX, y: e.clientY }), to);
       if (to !== vp.zoom) void zoomPut(n.x, n.y, n.zoom);
@@ -132,7 +131,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
    */
   function openBounds(): Area {
     const d = doc.value, st = d.boxes.start;
-    if (!st || !flag("treeOpenStartLeft")) return bounds.value;
+    if (!st) return bounds.value;
     const seen = new Set<string>();
     const go = (id: string): void => { const b = d.boxes[id]; if (!b || seen.has(id)) return; seen.add(id); for (const k of drawnKids(d, b)) go(k); };
     go("start");
@@ -143,13 +142,13 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   function fitLevel(): number | null {
     const b = openBounds(), w = f.dimensions.value.width - laneW(), h = f.dimensions.value.height;
     if (!w || !h) return null;
-    const fz = fitZoom(b, startX(), w, h, topY(), treeBottom(), flag("treeGrowRight")) / pageZ.value;
+    const fz = fitZoom(b, startX(), w, h, topY(), treeBottom(), true) / pageZ.value;
     return [...levels()].reverse().find((l) => l <= Math.min(1, fz) + 1e-6) ?? levels()[0]!;
   }
   /** 開いた時の置き場を段 lv で (式は tree-cam-math の openPlace。完成形の窓は木の枠の外の右の列へ移したので、窓を避けて下げる処理は外した、10-26 夜) */
   function placeOf(lv: number, left = false): { x: number; y: number; z: number } {
     const lw = laneW();
-    return openPlace(openBounds(), startX(), lw, f.dimensions.value.width - lw, lv * pageZ.value, topY(), flag("treeGrowRight"), left);
+    return openPlace(openBounds(), startX(), lw, f.dimensions.value.width - lw, lv * pageZ.value, topY(), true, left);
   }
   /**
    * fitAll = 下の段が枠の外に出るなら、収まるまで倍率を 1 段ずつ下げる (全体表示だけ。PC は木の全体が入る倍率まで S-147d、スマホは FIT_MIN まで)。
@@ -205,7 +204,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     openAt = performance.now();
     // スイッチ treeOpenStartLeft (S-142h): 箱の並べ直し (use-row-settle、同じ番の後ろで動く) が済んでから置く。前は並べ直す前の位置 (枝が左へ伸びた形) で置き、始まりの箱が右端に出た。
     // 横に入らない木 (今までの開く大きさ = 75% 以上で横が枠に入らない) は 50% で始まりの箱を左上へ、入る木は今までどおり (その大きさで真ん中)
-    const late = flag("treeOpenStartLeft") && innerWidth >= VIEW_ONLY_MAX, mine = opens; // スマホの形 (U-53) は今のまま
+    const late = innerWidth >= VIEW_ONLY_MAX, mine = opens; // スマホの形 (U-53) は今のまま
     if (late) { await nextTick(); if (mine !== opens) return; }
     const lv = fitLevel();
     if (lv == null) { await goHome(); return; }
@@ -213,7 +212,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const wideAt = (z: number): boolean => late && openBounds().w * z * pageZ.value > f.dimensions.value.width - laneW() - 2 * LEFT_PAD;
     const wide = (l: number): boolean => wideAt(Math.max(l, OPEN_MIN));
     // スイッチ openHalf (S-147b2、決め 5 = イ): PC はいつも 50% で始める (横に入る木は真ん中、入らない木はスタートを左上へ)。手を決めた後の 50% (S-147h) と同じ大きさ
-    const half = late && flag("openHalf" as Flag);
+    const half = late;
     const place = (l: number): Promise<void> => (half ? startTop(CALM_Z, false, wideAt(CALM_Z)) : wide(l) ? startTop(CALM_Z, false, true) : startTop(Math.max(l, OPEN_MIN)));
     await place(lv);
     openAt = performance.now();
@@ -275,7 +274,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   watch(() => `${f.viewport.value.x}|${f.viewport.value.y}|${f.viewport.value.zoom}|${shapeKey()}`, () => {
     // スイッチ treeZoomLane (S-147k): ここは描き直しの前なので帯はまだ前の倍率の幅。倍率 z の幅で数える (古い幅で端を数えると、帯の右へ出した箱を帯の下へ押し戻した)
     const d = doc.value, { x, y, zoom: z } = f.viewport.value, lw = laneOn() ? laneWAt(z) : laneW(), w = f.dimensions.value.width - lw;
-    if (!flag("treeOpenStartLeft") || innerWidth < VIEW_ONLY_MAX || !d.boxes.start || w <= 0) return;
+    if (innerWidth < VIEW_ONLY_MAX || !d.boxes.start || w <= 0) return;
     const b = openBounds(), ns = f.getNodes.value;
     const x0 = Math.min(b.x, ...ns.map((n) => n.position.x)), { mx, my } = edgeLimit(b, x0, Math.min(b.y, ...ns.map((n) => n.position.y)), lw, w, z, topY());
     if (x > mx + 0.5 || y > my + 0.5) void put(Math.min(x, mx), Math.min(y, my), z);

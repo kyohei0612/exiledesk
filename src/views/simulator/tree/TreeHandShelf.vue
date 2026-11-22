@@ -29,7 +29,7 @@ import { putMiss } from "./tree-row-tags"; import { aimedMiss, isMissMod } from 
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree";
 import { useSimShelf } from "../use-sim-shelf";
-import { infiniteAim } from "../../../services/simulator/tree/tree-outcome"; import { flag } from "../../../web/release-flags"; import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
+import { infiniteAim } from "../../../services/simulator/tree/tree-outcome";  import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
 import { gradeKindOf, gradeOnly } from "../../../services/simulator/tree/tree-grade-keep";
 import { afterQualityOf, autoCatOf, dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, preFillOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
 import { modText, tr } from "../../../i18n/lang"; import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
@@ -182,7 +182,7 @@ function setBoneMode(m: "reveal" | "free" | "keep"): void {
 }
 const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => g.modId === x.aim!.modId)) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
 const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (S-33h、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (S-33f) は今のまま
-function addPicked(a: Aim): void { const st = flag("veilStone") && !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => x.modId === a.modId); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
+function addPicked(a: Aim): void { const st = !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => x.modId === a.modId); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
 function dropPicked(a: Aim): void { const d = s.data.value, g = d ? (checkedAims.value.find((x) => x.stone && sameAimMod(d, x, a)) ?? checkedAims.value.find((x) => sameAimMod(d, x, a))) : null; if (g) toggleAim(g); }
 const revealable = computed(() => !!item.value && !!unrevealedOf(item.value)); // 未発現の冒涜が付いた箱は棚に「発現」の札 (TreeRevealCard)
 const outOf = (o: Parameters<typeof outNameOf>[1], a?: Aim | null): string => outNameOf(hand.value, o, a, props.boxId);
@@ -239,7 +239,7 @@ const divNeed = computed(() => (item.value ? [...item.value.prefixes, ...item.va
 const noModTitle = (): string => tr("この手は MOD を付けない・消さない・入れ替えない (狙い無しだけ)", "This craft adds, removes and swaps no mods (no target only)");
 /** チェックの一覧を出す (MOD が付く・入れ替わる手) */
 /** 「狙い無し」の ☑ を出すか (PC・スマホ共通) */
-const freeShown = computed(() => !spam.value && (!isInfinite.value || flag("treeInfinitePick")) && !boneVeil.value);
+const freeShown = computed(() => !spam.value && !boneVeil.value);
 const showAims = computed(() => !divOn.value && (canFree.value || (isInfinite.value && aimChoices.value.length > 0)));
 /** 狙い無し = MOD を 1 つもチェックしていない。当たるまで繰り返す時は狙い無しも「どれでも」も無い (MOD を 1 つ以上チェックするまで確定しない、10-25 オーナー) */
 const freeOn = computed(() => showAims.value && !spam.value && !pickedAims.value.length && !(boneVeil.value && boneMode.value === "reveal")); // 骨の発現は狙い無しにしない (10-28 オーナー)。骨の狙い無し・未発現は狙い無しの手
@@ -255,11 +255,10 @@ function toggleFree(e: Event): void { const vWas = veilOn.value, om = [...omens.
 /** 確かめの窓 (S-57): 持つ・☑ を替えるでは何も出さず、下の箱が消える手をカードに打った瞬間に出す。続けるとそのまま打つ */
 const warnOpen = ref(false); // 消える数が 0 になったら窓を閉じてそのまま置く (S-57「0 なら窓を出さない」、猿 752 で「下の 0 箱が消えます」が出た) は下の watch(goneNow)
 // 持ち替えたら前の物のお告げは外す (エミュの M-13。元の手に持ち直したら元のお告げ)。スイッチ gradeKeepAll の間は下の覚えで決める
-watch(held, (k, old) => { if (k && old && !flag("gradeKeepAll")) omens.value = k === props.current?.currency ? [...props.current.omens] : []; });
 /** (S-57d2、gradeKeepAll) 格の系ごとに最後のお告げを覚え、持ち替えたらその系のお告げに (同じ系の格の替えは引き継ぎ、別の系から戻ったら・離して持ち直したら戻る。初めは箱の手。掛けられない物は外す) */
 const omenMemo = new Map<string, string[]>(props.current ? [[gradeKindOf(props.current.currency), [...props.current.omens]]] : []);
 watch([held, omens], ([k, om], [was]) => {
-  if (!flag("gradeKeepAll") || !k) return;
+  if (!k) return;
   if (k === was) { omenMemo.set(gradeKindOf(k), [...om]); return; }
   const ok = new Set<string>(omensAllowedFor(k)), next = (omenMemo.get(gradeKindOf(k)) ?? []).filter((o) => ok.has(o) || (o === ECHO && isBone(k)));
   if (next.join() !== om.join()) omens.value = next;
@@ -388,14 +387,14 @@ function ok(): void {
       </div>
       <p v-if="preCat" data-tree-hand-pre-cat class="text-[12px] text-sky-200/90">{{ tr(`前に「${handName(preCat)} (品質を最大まで)」の手を足す (札を押すとカタリストを替えられる)`, `Adds "${handName(preCat)} (to max quality)" before this (click its chip to change the catalyst)`) }}</p>
       <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (S-42、S-43 は 11-05 に撤回) -->
-      <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand) ?? (sureFrac ? (flag("sureFracAll") ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("選んだ MOD が必ず固定される。費用はフラクチャーのオーブ 3 個分", "The chosen mod is always fractured. Costs 3 Fracturing Orbs")) : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
+      <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand) ?? (sureFrac ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
       <!-- 足す手: 当たりの箱にする狙いをチェック (複数可)。チェックした MOD ごとに当たり、どれも付かなければ外れ、0 個 = 狙い無し (10-25 オーナー) -->
       <TreeDivinePick v-if="divOn && item" :item="item" :aims="t.goals.value" :targets="divTargets" :fore-reset="divReset" :problem="problem" :start="(modId, vi) => (item ? divineStart(t.doc.value, boxId, item, { modId, vi }) : null)" @targets="divTargets = $event" @fore-reset="divReset = $event" @decide="ok" @cancel="release()" /> <TreeHeldPick v-if="hand && item" :box-id="boxId" :hand="hand" :item="item" />
       <div v-if="showAims && !phone" data-tree-hand-aims class="flex flex-col gap-1 text-[12px]">
         <span v-if="spam && !pickedAims.length" data-tree-hand-aim-need class="text-rose-200/90">{{ tr("狙う MOD を選んで", "Pick a target mod") }}</span>
         <span v-else-if="noMod" data-tree-hand-nomod class="opacity-80">{{ noModTitle() }}</span>
         <span v-else class="opacity-80">{{ tr("狙う MOD (☑ の MOD ごとに当たりの箱を作る。どれか 1 つ付けば当たり)", "Target mods (one hit box per ☑ mod; any one landing is a hit)") }}</span>
-        <TreeAimRows :aims="ele2.rows(flag('veilMulti') && (boneVeil || held === 'reveal' || addsRandomMod(held)) ? aimChoices.filter((a) => !extraOf(a)) : aimChoices)" :seconds="ele2.seconds.value" :singles="ele1.singles.value" :shown-of="(a, f) => ele1.shown(a, f, checked.includes(aimKey(a)))" @single="onSingle" :checked="checkedAims.map(aimKey)" :no-mod="noMod" :no-mod-title="noModTitle()" :free="freeShown" :frac-ids="item ? [...item.prefixes, ...item.suffixes].filter((m) => m.fractured).map((m) => m.modId) : []" @toggle="toggleAim"><template #mid><TreeAimLocked :rows="lockedAims" />
+        <TreeAimRows :aims="ele2.rows((boneVeil || held === 'reveal' || addsRandomMod(held)) ? aimChoices.filter((a) => !extraOf(a)) : aimChoices)" :seconds="ele2.seconds.value" :singles="ele1.singles.value" :shown-of="(a, f) => ele1.shown(a, f, checked.includes(aimKey(a)))" @single="onSingle" :checked="checkedAims.map(aimKey)" :no-mod="noMod" :no-mod-title="noModTitle()" :free="freeShown" :frac-ids="item ? [...item.prefixes, ...item.suffixes].filter((m) => m.fractured).map((m) => m.modId) : []" @toggle="toggleAim"><template #mid><TreeAimLocked :rows="lockedAims" />
         <!-- 狙い無し (MOD とは排他。前はお告げの列の札、10-25 オーナー「狙い無しも左のチェックに付けるといいね」) -->
         <TreeVeilCheck v-if="boneVeil || held === 'reveal' || addsRandomMod(held)" :no-check="held === 'reveal' || addsRandomMod(held)" :plain="addsRandomMod(held)" :box-id="boxId" :item="item" :hand="hand" :model-value="veilOn || held === 'reveal'" :mode="boneMode" @mode="setBoneMode" @update:model-value="setVeil" @add="addPicked" :chosen="checkedAims.map((a) => ({ aim: a, label: t.aimLabel(a), extra: extraOf(a) }))" @drop="dropPicked" :echo="echo" @echo="(v) => (omens = v ? [...omens.filter((o) => o !== ECHO), ECHO] : omens.filter((o) => o !== ECHO))" /></template>
         <label v-if="freeShown" data-tree-hand-free class="flex min-h-7 cursor-pointer items-center gap-2" :title="tr('狙い無し (空きを 1 つ埋めるだけ。当たり / 外れに分けない)', 'No target (just fill an open slot; no hit / miss split)')">

@@ -11,7 +11,6 @@ import { FRACTURE_POOL } from "../sim-odds";
 import { newlyFractured } from "./tree-frac-pick";
 import { effectOf, engineOmens } from "./tree-hands";
 import { fractureMarks, multiFracWhite, startsFractured, type Hand, type TreeDoc } from "./tree-model";
-import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 
 /**
@@ -19,7 +18,7 @@ import { tr } from "../../../i18n/lang";
  * ✦ が 2 つ以上で自動で白ベースからになった木 (S-13、窓は「白ベースから」) は乱数のまま。シミュの木はスイッチ simSureFrac (S-43a、オーナー 11-15「フラクチャー固定設定なのに失敗が枠出る」)
  */
 export const sureFracDoc = (doc: TreeDoc): boolean =>
-  !startsFractured(doc) && fractureMarks(doc).length > 0 && (!!doc.start?.sureFrac || (flag("simSureFrac") && !multiFracWhite(doc)));
+  !startsFractured(doc) && fractureMarks(doc).length > 0 && (!!doc.start?.sureFrac || (!multiFracWhite(doc)));
 /** この木のこの手が確定フラクチャーか (確定の木のフラクチャーの手) */
 export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
   !!h && effectOf(h.currency) === "fracture" && sureFracDoc(doc);
@@ -47,7 +46,7 @@ export function sureFracture(data: PatchData, doc: TreeDoc, item: StageItem, h: 
  * フラクチャーそのものが打てない品 (MOD が 4 つ無い等) はエンジンの断りに任せる = false
  */
 export const sureFracMissing = (data: PatchData, doc: TreeDoc, item: StageItem, h: Hand | null | undefined): boolean =>
-  flag("treeSureFracNeedMod") && sureFracOn(doc, h) && !!stepOutcomes(data, item, h!.currency, engineOmens(h!))?.some((o) => !o.void) && !sureFracture(data, doc, item, h!);
+  sureFracOn(doc, h) && !!stepOutcomes(data, item, h!.currency, engineOmens(h!))?.some((o) => !o.void) && !sureFracture(data, doc, item, h!);
 
 /**
  * 確定フラクチャーが置けない訳 (sureFracMissing の時だけ): "desecrated" = ✦ の MOD が冒涜で付いた物として品にある (E-41 で固定されない)、
@@ -72,17 +71,16 @@ export const sureFracWhyText = (why: "desecrated" | "none"): string =>
 export function useSureFrac(h: Hand, use: (key: string, n: number) => void, uses: Readonly<Record<string, number>> = {}, itemUses: Readonly<Record<string, number>> = {}, redoUse: (key: string, n: number) => void = use): void {
   use(h.currency, FRACTURE_POOL);
   for (const o of engineOmens(h)) use(o, FRACTURE_POOL);
-  if (!flag("sureFracAll")) return;
   // 作り直しの分 (それまでの使った物の 2 回分) は redoUse へ (まとめの内訳 S-70d。数は同じ)
   for (const [k, n] of Object.entries(uses)) { const d = n - (itemUses[k] ?? 0); if (d > 0) redoUse(k, d * (FRACTURE_POOL - 1)); }
 }
 /** 確定フラクチャーで足す始まりの品の数 (スイッチ sureFracAll の間は 2 = 3 回分のうち足りない分、閉じている間は 0) */
-export const sureFracRedo = (): number => (flag("sureFracAll") ? FRACTURE_POOL - 1 : 0);
+export const sureFracRedo = (): number => (FRACTURE_POOL - 1);
 /** 箱ごとの確定フラクチャーの作り直し分 (神と、足した始まりの品の数) */
 export type FracRedo = Record<string, { div: number; items: number }>;
 /** 作り直し分を箱 at に足す (まとめの内訳 S-70d、スイッチ runSumWords の間だけ数える。100 人回しの数は変えない) */
 export function fracRedoAdd(acc: FracRedo, at: string, div: number, items: number): void {
-  if (!flag("runSumWords") || (!div && !items)) return;
+  if ((!div && !items)) return;
   const a = (acc[at] ??= { div: 0, items: 0 });
   a.div += div; a.items += items;
 }

@@ -30,7 +30,6 @@ import { clearRolls, handOut, rollAt, type Roll } from "./tree-rolls";
 import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine";
 import { sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
-import { flag } from "../../../web/release-flags";
 import { stampEleNos } from "./tree-miss";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
@@ -390,7 +389,7 @@ export function sampleFrom(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox
   if (!h.repeat && keepsMods(data, base.item, h.currency, h.omens)) { const r = roll(0); if (r.applied) return { item: handOut(r.item), note: base.note }; from = 1; }
   let last: Roll | null = null;
   // 外れは枠だけ (S-200 ③、スイッチ junkFrameOnly): 外れが木の狙いの族を取った結果は後回し (ほかに無ければ使う)
-  const gf = flag("junkFrameOnly") ? goalFamilies(data, doc, aims) : null;
+  const gf = goalFamilies(data, doc, aims);
   let avoid: StageItem | null = null, okAlt: StageItem | null = null;
   // 箱の形 (道の狙いの組) に合う結果だけ、無ければ合わなかった最初の結果 (途中で狙いが消えた結果が当たりの見本になった、10-28 見張り。boxShape)
   // 道の狙いの組 (heldSets) では絞らない。見本 = 親の見本にエンジンで打った結果 (大本 1)

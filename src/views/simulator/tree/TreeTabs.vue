@@ -11,7 +11,6 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem } from "../../../services/craft-stage/engine";
 import { treeHidden } from "../use-sim-shelf";
 import { pickedBoxItem } from "./tree-picked";
-import { flag } from "../../../web/release-flags";
 import Icon from "../../../components/ui/Icon.vue";
 import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
@@ -26,8 +25,6 @@ const emit = defineEmits<{ switched: [] }>();
 defineProps<{ compact?: boolean; modOnly?: boolean; noMod?: boolean }>();
 const FLAT = "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#15110c]/95 px-1.5 ring-1 ring-white/10 text-[12px] text-sim-body hover:bg-white/10 hover:text-white";
 const t = useTree();
-/** 帯の「MOD 一覧」(スイッチ simModList、PC の帯だけ): 棚 + MOD の表の窓 (共通の ModListWin)。見るだけで木には何もしない */
-const MOD_WIN = flag("simModList");
 const modWin = ref(false);
 /** 窓で見る品 = 木のベース・アイテムレベルの何も付いていない品 (確率を確かめるだけの窓。箱とはつながない、オーナー 11-12「アイテムカードに何もついてない状態で見たい」) */
 const modItem = computed(() => { const d = s.data.value; try { return modWin.value && d && !t.needBase.value ? freshItem(d, t.doc.value.base, t.doc.value.itemLevel, "rare") : null; } catch { return null; } });
@@ -47,7 +44,7 @@ function close(i: number): void {
   const active = i === t.active.value, d = active ? t.doc.value : t.tabDocs.value[i];
   if (!d || !unsaved(d, active)) { go(); return; }
   // 15 個ある時は一覧の窓で 1 つ消してから保存 (今開いている木の保存先は替えない、S-101b ①)
-  askLeave(go, () => { if (active) quickSave(); else withRoom(() => { const now = currentTreeRecipe.value?.id ?? null; saveTreeRecipe(autoName(d), d); if (flag("saveCap15")) setCurrentTreeRecipe(now); }); });
+  askLeave(go, () => { if (active) quickSave(); else withRoom(() => { const now = currentTreeRecipe.value?.id ?? null; saveTreeRecipe(autoName(d), d); setCurrentTreeRecipe(now); }); });
 }
 /** 名前を変えているタブ (null = 変えていない) */
 const editing = ref<number | null>(null);
@@ -80,8 +77,8 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocDown, tru
 
 <template>
   <span v-if="modOnly" class="contents">
-    <button v-if="MOD_WIN && !t.needBase.value" type="button" data-tree-modlist :class="FLAT" :title="tr('このベースに付く MOD とカレンシーの棚 (棚の物を押すと、それで付く MOD だけと確率)', 'Mods for this base with the currency shelf (pick a currency to see only what it can roll)')" @click="modWin = true"><span>{{ tr("MOD 一覧", "Mod list") }}</span></button>
-    <ModListWin v-if="MOD_WIN" :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" @close="modWin = false" />
+    <button v-if="!t.needBase.value" type="button" data-tree-modlist :class="FLAT" :title="tr('このベースに付く MOD とカレンシーの棚 (棚の物を押すと、それで付く MOD だけと確率)', 'Mods for this base with the currency shelf (pick a currency to see only what it can roll)')" @click="modWin = true"><span>{{ tr("MOD 一覧", "Mod list") }}</span></button>
+    <ModListWin :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" @close="modWin = false" />
   </span>
   <div v-else data-tree-tabs class="flex items-center gap-1.5">
     <!-- タブは縮めない (幅で形を変えない。入らない幅は上の帯ごと横に送る、11-08 夜オーナー「pxみじけーやつは苦労させろ精神」) -->
@@ -97,9 +94,9 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocDown, tru
     <template v-if="compact">
       <button type="button" data-tree-tab-add :class="FLAT" :aria-label="tr('新しいツリー', 'New tree')" :title="tr('新しいツリーを白紙から作る (ベース選びから)', 'Start a new tree from scratch (choose a base first)')" @click="add"><Icon name="plus" class="size-4" /><span class="">{{ tr("新規", "New") }}</span></button>
       <button type="button" data-tree-tab-copy :class="FLAT" :aria-label="tr('コピー', 'Copy')" :title="tr('今のツリーを丸ごと写して新しいタブで開く (元は変わらない)', 'Copy this whole tree into a new tab (the original stays)')" @click="copy"><Icon name="copy" class="size-4" /><span class="">{{ tr("コピー", "Copy") }}</span></button>
-      <button v-if="MOD_WIN && !noMod && !t.needBase.value" type="button" data-tree-modlist :class="FLAT" :title="tr('このベースに付く MOD とカレンシーの棚 (棚の物を押すと、それで付く MOD だけと確率)', 'Mods for this base with the currency shelf (pick a currency to see only what it can roll)')" @click="modWin = true"><span>{{ tr("MOD 一覧", "Mod list") }}</span></button>
+      <button v-if="!noMod && !t.needBase.value" type="button" data-tree-modlist :class="FLAT" :title="tr('このベースに付く MOD とカレンシーの棚 (棚の物を押すと、それで付く MOD だけと確率)', 'Mods for this base with the currency shelf (pick a currency to see only what it can roll)')" @click="modWin = true"><span>{{ tr("MOD 一覧", "Mod list") }}</span></button>
       <!-- 押している箱の品 (tree-picked) は読むたびに見本を作るので、窓が開いている時だけ渡す。箱が無ければ窓は切り替えを出さない -->
-      <ModListWin v-if="MOD_WIN && !noMod" :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" @close="modWin = false" />
+      <ModListWin v-if="!noMod" :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" @close="modWin = false" />
     </template>
     <template v-else>
       <button type="button" data-tree-tab-add class="g-btn sm inline-flex shrink-0 items-center gap-1" :aria-label="tr('新しいツリー', 'New tree')" :title="tr('新しいツリーを白紙から作る (ベース選びから)', 'Start a new tree from scratch (choose a base first)')" @click="add"><Icon name="plus" class="size-3.5" /><span class="max-[48rem]:hidden">{{ tr("新しいツリー", "New tree") }}</span></button>

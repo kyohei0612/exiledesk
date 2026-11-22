@@ -22,7 +22,6 @@ import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
 import { restoreWhittlePre } from "./tree-whittle-pre";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
-import { flag } from "../../../web/release-flags";
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、S-107d) */
 function sameMarkLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
@@ -77,7 +76,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   holdAnnul(d, true); holdLift(d, true); // 保存の手を置き直す間は、手を置くたびの消去の続きを止める (終わりの見直しで 1 段ずつ足す、S-28g ⑤ オ)
   const picks = new Map((rec.picks ?? []).map((p) => [p.at, p]));
   // スイッチ treeBothNoCopy (S-106b): 保存に「2 つとも付いた」の札 (鍵 a:、S-22d) が 1 つでもあれば、決めの無いその箱に隣の「1 つだけ付いた」箱の決めを写さない
-  const noBoth = flag("treeBothNoCopy") && [...picks.keys()].some((k) => BOTH_KEY.test(k));
+  const noBoth = [...picks.keys()].some((k) => BOTH_KEY.test(k));
   // 保存の札とその上の札の全部 (子の札を探す時に、決めのある道か見る)
   const onPath = new Set([...picks.keys()].flatMap((k) => k.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))));
   // 完成の箱とその上の札 (先に打つ)
@@ -174,7 +173,6 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
    * (11-13 オーナー案 A「分かれた箱には合流先の下の手をそのまま写して自動で組む」、ブラック 97 経由。r/G9O1UdeA の b50 → b20)。写した後は普通の箱
    */
   function* carryFrac(): Generator<TreeDoc> {
-    if (!flag("fracSplit")) return;
     for (let n = 0; n < 8; n++) {
       const j = judgeMemo(data, d), saved = (id: string): string | null => { const at = placed.get(id)?.[1]; return at && picks.has(at) ? at : null; };
       let moved = false;
@@ -204,7 +202,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // (スイッチ treeNoAnnulAuto、S-28g ⑤) 消去の続きは 1 回に 1 段ずつ、そのたびに保存の決めを置く。☑ のある消去は前に保存した決めが下にある箱だけ続ける (toward)。
   // 足した箱の札は replay で付く。保存の消去の下の続きが道の先で何度も出るので回数は多めに (変わらなくなれば抜ける)
   const toward = (id: string): boolean => { const at = placed.get(id)?.[1]; return !!at && [...picks.keys()].some((k) => k.startsWith(`${at}/`)); };
-  for (let n = 0; n < (flag("treeNoAnnulAuto") ? 48 : 4); n++) {
+  for (let n = 0; n < 48; n++) {
     const trimmed = trimAnnul(data, d), before = new Set(Object.keys(d.boxes));
     if (!extendAnnul(data, d, undefined, toward) && !trimmed) break;
     yield* replay(Object.keys(d.boxes).filter((id) => !before.has(id)));
@@ -212,12 +210,12 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   }
   // 保存の決めを置き終えたら、☑ の無い消去 (全部消えてよい) の残りの枝を止まる所まで続ける (スイッチ treeNoAnnulAuto。閉じている時は上でもう続いている)
   holdAnnul(d, false);
-  if (flag("treeNoAnnulAuto") && extendAnnul(data, d)) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
+  if (extendAnnul(data, d)) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
   // (スイッチ liftReplay、S-51e ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
   // 組み直しの途中は自動の ↩ で深い兄弟に手が付き、浅い箱の下の決めの置き場が無かった (11-21 オーナー r2・r3: 2 回目の消去の後のカオス・完全な高貴が「前の版の決め」で外れた)
-  for (let n = 0; n < (flag("liftReplay") ? 4 : 1); n++) {
-    const keys0 = flag("liftReplay") ? pathKeysOf(d) : null;
+  for (let n = 0; n < 4; n++) {
+    const keys0 = pathKeysOf(d);
     holdLift(d, false);
     if (!liftToShallow(d, () => judgeMemo(data, d))) break;
     linkLeftovers(data, d); mergeIntoBacked(data, d);
@@ -247,7 +245,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // 札の箱の無い前の版の決め (gone) は木に入れずに外し、数だけ帯に出す。次の保存にも持ち越さない (S-107b。前は要確認に残し、置き場の無い物がスタートの「!」になった)
   const notGone = orphans.filter((o) => o.why !== "gone"), dropped = orphans.length - notGone.length;
   // 前の版で分かれていた箱がまとまって同じ完成 / 失敗の印が重なった余りは要確認に残さない (数えない・帯にも出さない、S-107d スイッチ actLog)
-  const keyOf = flag("actLog") ? new Map([...pathKeysOf(d)].map(([id, k]) => [k, id])) : null;
+  const keyOf = new Map([...pathKeysOf(d)].map(([id, k]) => [k, id]));
   const unSame = keyOf ? notGone.filter((o) => !sameMarkLeft(d, keyOf, o)) : notGone;
   // 木の途中 (印の箱が手を持つ) の余った印も画面に出さず外し、数だけ控える (要望に添える。11-14 オーナー「未設定と出さないでいいんやない　真のエラーは止まるだし」)
   const kept = keyOf ? unSame.filter((o) => !midLeft(d, keyOf, o)) : unSame;
@@ -328,7 +326,7 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   if (hit) return hit;
   // (スイッチ oddCarry) 偶然付いた狙いの鍵 (`o:`、S-21b) は組み直しで付く段がずれる (消去の続きの 1 段目 / 2 段目)。道の全部の段から o: を外して同じ札の決めとして読む
   // (11-18 オーナー eEn6Yd8f「直してからだすで」: 版が変わって組み直すと、2 段目の o: の箱の下に置いた偉大な高貴・骨・フラクチャー・消去が付かずに消えた)
-  if (flag("oddCarry")) {
+  {
     const unodd = (k: string): string => k.replace(/;o:[^\];]*/g, "").replace(/\[o:[^\];]*;?/g, "[").replace(/\[\]/g, "");
     // o: の無い兄弟と同じ札になってもよい (中身は兄弟と同じ形 + 付いた狙い。兄弟の下に決めが無ければ o: の箱の決めとして読むだけ)
     const want = unodd(at + tail), odd = [...onPath].find((k) => k !== at + tail && unodd(k) === want);

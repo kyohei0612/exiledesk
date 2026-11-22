@@ -11,7 +11,6 @@ import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
 import { craftStage } from "../craft-stage";
 import { clone, newId, parseList } from "./recipe-store-util";
-import { flag } from "../../web/release-flags";
 import { track } from "../../utils/track";
 import { readZ, writeZ, Z_AT, Z_KEY } from "./tree-recipe-z";
 
@@ -46,7 +45,7 @@ function keepUnread(xs: unknown[]): void {
     const seen = new Set(cur.map((x) => JSON.stringify(x)));
     const all = [...cur, ...xs.filter((x) => !seen.has(JSON.stringify(x)))];
     // (recipeRoom、S-101c ⑤) 合わせて 20 万字まで。超えたら古い物 (頭) から捨てる
-    if (flag("recipeRoom")) while (all.length > 1 && JSON.stringify(all).length > UNREAD_MAX) all.shift();
+    while (all.length > 1 && JSON.stringify(all).length > UNREAD_MAX) all.shift();
     localStorage.setItem(UNREAD, JSON.stringify(all));
   } catch { /* 無くてよい */ }
 }
@@ -61,7 +60,7 @@ function readList(): unknown[] {
   if (!old?.length) return z;
   const atRaw = localStorage.getItem(Z_AT);
   // (スイッチ recipeRoom、S-101c) 移した時刻が無い = 移しが途中で止まった (置き場が一杯で書けなかった)。今の鍵の一覧を元の並びのまま正とし、Z にしか無い物だけ前に足す
-  if (atRaw == null && flag("recipeRoom")) return mergeInto(old, z, 0);
+  if (atRaw == null) return mergeInto(old, z, 0);
   return mergeInto(z, old, Number(atRaw) || 0);
 }
 /** base に、add のうち更新が at より後の物を id で足す (無い物は add の並びのまま頭へ、ある物は更新の新しい方) */
@@ -73,15 +72,15 @@ function mergeInto(base: unknown[], add: unknown[], at: number): unknown[] {
     if (!r || typeof r.updatedAt !== "number" || r.updatedAt <= at) continue;
     const i = ids.get(r.id);
     if (i === undefined) fresh.push(x);
-    else if (flag("recipeFrozen")) {
+    else {
       // (S-100b ④) 同じ id でも置き換えない。中身 (木) が違えば別のレシピとして足す。同じ木がもうあれば足さない (読むたびに増えないように)
       const tree = JSON.stringify((x as { tree?: unknown }).tree);
       const id2 = `${String(r.id)}-b`, all = [...out, ...fresh];
       if (!ids.has(id2) && !all.some((y) => JSON.stringify((y as { tree?: unknown })?.tree) === tree)) fresh.push({ ...(x as object), id: id2 });
-    } else if (r.updatedAt > ((out[i] as { updatedAt?: number })?.updatedAt ?? 0)) out[i] = x;
+    }
   }
   // 前は 1 つずつ頭へ足していて並びが逆になった (recipeRoom の前の形)
-  return flag("recipeRoom") ? [...fresh, ...out] : [...fresh.reverse(), ...out];
+  return [...fresh, ...out];
 }
 function read(): TreeRecipe[] {
   try {
@@ -97,21 +96,13 @@ function read(): TreeRecipe[] {
  * = 読み替え (normalizeTreeRecipe → migrateTreeDoc) は開く時と表示だけで、別のレシピを保存しても置き場の中身は変わらない
  */
 const rawOf = new WeakMap<TreeRecipe, unknown>();
-const asStored = (v: TreeRecipe[]): TreeRecipe[] => (flag("recipeFrozen") ? v.map((r) => (rawOf.get(toRaw(r)) as TreeRecipe | undefined) ?? r) : v);
+const asStored = (v: TreeRecipe[]): TreeRecipe[] => v.map((r) => (rawOf.get(toRaw(r)) as TreeRecipe | undefined) ?? r);
 /** 書く (スイッチ saveCap15 の間は詰めた一覧 Z へ = tree-recipe-z。本体は先に書き、入らなければ控えを空ける) */
 function write(v: TreeRecipe[]): void {
-  if (flag("saveCap15")) {
-    try { writeZ(asStored(v)); recipeWriteFailed.value = false; return; } catch { /* 下で空けて書き直す */ }
-    if (flag("recipeRoom") && freeOldBak()) try { writeZ(asStored(v)); recipeWriteFailed.value = false; return; } catch { /* 下で知らせる */ }
-    failed();
-    return;
-  }
-  try {
-    const prev = localStorage.getItem(TREE_RECIPES_KEY), pl = parseList(prev);
-    if (pl) localStorage.setItem(BAK, prev!);
-    localStorage.setItem(TREE_RECIPES_KEY, JSON.stringify(asStored(v)));
-    recipeWriteFailed.value = false;
-  } catch { failed(); }
+  try { writeZ(asStored(v)); recipeWriteFailed.value = false; return; } catch { /* 下で空けて書き直す */ }
+  if (freeOldBak()) try { writeZ(asStored(v)); recipeWriteFailed.value = false; return; } catch { /* 下で知らせる */ }
+  failed();
+  return;
 }
 /**
  * (スイッチ recipeRoom、S-101c) 書けなかった印 (置き場が一杯)。前は黙って捨て、画面の中だけ保存・消したように見えて、読み直すと前の一覧へ戻った
@@ -119,7 +110,6 @@ function write(v: TreeRecipe[]): void {
  */
 export const recipeWriteFailed = ref(false);
 function failed(): void {
-  if (!flag("recipeRoom")) return;
   if (!recipeWriteFailed.value) track("recipe:write-failed", roomNote());
   recipeWriteFailed.value = true;
   try { console.warn("[ExileDesk] レシピをこの端末に保存できませんでした (ブラウザーの保存の枠が一杯)"); } catch { /* 無くてよい */ }
@@ -136,11 +126,10 @@ function freeOldBak(): boolean {
 export const treeRecipes = ref<TreeRecipe[]>(read());
 /** (スイッチ saveCap15) 今の鍵の一覧を Z へ移し、今の鍵と控えを消して保存の枠を空ける (移した時刻を残す)。古い版のタブは自分の持つ一覧を今の鍵へ書き直せる */
 function moveToZ(): void {
-  if (!flag("saveCap15")) return;
   try {
     if (localStorage.getItem(TREE_RECIPES_KEY) == null && localStorage.getItem(Z_KEY) != null) return;
     // (recipeRoom) 入らなければ古い鍵の控えを空けて書き直す。Z に書けて移した時刻を残せてから古い鍵を消す (順は前と同じ)
-    try { writeZ(asStored(treeRecipes.value)); } catch (e) { if (!flag("recipeRoom") || !freeOldBak()) throw e; writeZ(asStored(treeRecipes.value)); }
+    try { writeZ(asStored(treeRecipes.value)); } catch (e) { if (!freeOldBak()) throw e; writeZ(asStored(treeRecipes.value)); }
     localStorage.setItem(Z_AT, String(Date.now()));
     localStorage.removeItem(TREE_RECIPES_KEY);
     localStorage.removeItem(BAK);
@@ -150,7 +139,7 @@ moveToZ();
 function reloadTreeRecipes(): void { treeRecipes.value = read(); }
 try { window.addEventListener("storage", (e) => { if (e.key === TREE_RECIPES_KEY || e.key === Z_KEY) reloadTreeRecipes(); }); } catch { /* 無くてよい */ }
 function put(v: TreeRecipe[]): void {
-  const next = flag("recipeFrozen") ? mergeDisk(v) : v;
+  const next = mergeDisk(v);
   treeRecipes.value = next;
   write(next);
 }
@@ -196,7 +185,6 @@ export const currentTreeRecipe = computed(() => treeRecipes.value.find((r) => r.
  * (呼ぶ側は上書きせず別のレシピとして保存する)。スイッチが切れている時はいつも true
  */
 export function canOverwrite(id: string): boolean {
-  if (!flag("recipeFrozen")) return true;
   return id === currentTreeRecipeId.value && currentAt !== null && currentAt === atOf(id);
 }
 /** 一覧の並び・「更新」に出す時刻 */
@@ -218,19 +206,6 @@ export function overwriteTreeRecipe(id: string, tree: TreeDoc): void {
   const now = Date.now();
   put(treeRecipes.value.map((r) => (r.id === id ? { ...r, tree: stored(tree), updatedAt: now } : r)));
   if (id === currentTreeRecipeId.value) currentAt = now;
-}
-/**
- * (S-104f、スイッチ builtRefresh) 古いレシピを今の決まりで組み直した木 tree の写しで、保存したレシピ id の写しを書き直す。
- * 打ち方が保存と同じ時だけ。名前・更新の時刻は変えない (一覧の並びは動かない)。書き直したら true
- */
-export function refreshBuilt(id: string, tree: TreeDoc): boolean {
-  const r = treeRecipes.value.find((x) => x.id === id);
-  // (スイッチ recipeFrozen、S-100b ①) 保存したレシピは人が保存し直すまで変えない = 組み直しで写しを書き直さない
-  if (!flag("builtRefresh") || flag("recipeFrozen") || !r || !sameTree(r.tree, tree)) return false;
-  const next = stored(tree);
-  if (!next.built) return false;
-  put(treeRecipes.value.map((x) => (x.id === id ? { ...x, tree: next } : x)));
-  return true;
 }
 export function renameTreeRecipe(id: string, name: string): void {
   const n = name.trim();
@@ -316,13 +291,11 @@ function roomNote(): string {
     return `${Math.round((sum / ROOM_CHARS) * 100)}% ${top}:${topN}`;
   } catch { return "?"; }
 }
-if (flag("recipeRoom")) {
-  // (S-101c ⑥) 使っていない古い鍵を消す (全体図の前の覚え。今は minimap3・minimap4)
-  try { localStorage.removeItem("exiledesk.tree.minimap2"); } catch { /* 無くてよい */ }
-  // (S-101c ⑦) 開いた時に置き場が枠の 8 割を超えていたら記録に 1 行 (記録しない印の人は送らない = track の中)
-  try {
-    let sum = 0;
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) ?? ""; sum += k.length + (localStorage.getItem(k)?.length ?? 0); }
-    if (sum > ROOM_CHARS * 0.8) track("storage:near-full", roomNote());
-  } catch { /* 数えられなくてよい */ }
-}
+// (S-101c ⑥) 使っていない古い鍵を消す (全体図の前の覚え。今は minimap3・minimap4)
+try { localStorage.removeItem("exiledesk.tree.minimap2"); } catch { /* 無くてよい */ }
+// (S-101c ⑦) 開いた時に置き場が枠の 8 割を超えていたら記録に 1 行 (記録しない印の人は送らない = track の中)
+try {
+  let sum = 0;
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) ?? ""; sum += k.length + (localStorage.getItem(k)?.length ?? 0); }
+  if (sum > ROOM_CHARS * 0.8) track("storage:near-full", roomNote());
+} catch { /* 数えられなくてよい */ }

@@ -15,22 +15,11 @@ import { useTree } from "./use-tree";
 import { rarityName } from "./tree-names";
 import GrantedSkillPick from "../../../components/for-share/trade/GrantedSkillPick.vue";
 import { useTreeSearch } from "./use-tree-search";
-import { flag } from "../../../web/release-flags";
-/** 付与スキルの選び (U-12f、スイッチ tradeSkill。付与スキルの付くベースの時だけ出る。選んだスキルは結果の窓の「取引所で探す」に効く) */
-const TRADE_SKILL = flag("tradeSkill");
 const ts = useTreeSearch();
 import { openEmuWithGoals } from "../../../state/for-share/sim-links";
 import { eleDailyOn } from "../../../services/simulator/tree/tree-ele-any";
-/** 完成形をエミュで試す (S-211、スイッチ simToEmu。完成形のカードの品をそのままエミュに載せる) */
-const SIM_TO_EMU = flag("simToEmu");
 import TreeTierBulk from "./TreeTierBulk.vue";
 import TreeOrbAsk from "./TreeOrbAsk.vue";
-/** MOD の札の左の「ティア調整」で狙いを全部並べて段の下限を選ぶ (S-10f、スイッチ tierDown) */
-const TIER_DOWN = flag("tierDown");
-/** 狙いのある間は MOD の札を出さずティア調整 1 つ (スイッチ goalTierOnly) */
-const GOAL_TIER_ONLY = flag("goalTierOnly");
-/** 札の下の「◇ ルーン (自動)」の行を出さない (S-31g2、11-17 オーナー「OK 消していいよ完成品の下」) */
-const NO_AUTO_RUNE = flag("goalNoAutoRune");
 const tierOpen = ref(false);
 /** 段を下げた MOD (オーブをどうしますかの注意書きの対象、× で閉じる) */
 const orbAsk = ref<string[]>([]);
@@ -81,11 +70,10 @@ function place(): void {
   const bh = modBtn.value?.offsetHeight ?? 0; // 札の並び (ティア調整・MOD) の高さ
   if (spaced && bh) spaced.style.marginTop = spaced.style.marginBottom = `${Math.ceil(((bh + 4) / ZOOM - 8) / 2)}px`;
   modTop.value = mid(sep);
-  if (TIER_EDGE) balanceRows(card);
+  balanceRows(card);
 }
 /** 段の札を枠ぎりぎりに寄せた時 (S-78h、スイッチ goalTierEdge)、MOD の行の右の空きの幅をその行の左の札と同じにして、MOD の文をカードの真ん中にそろえる
  *  (11-18 オーナー「MOD名の真ん中ちょっとずれてる？」。札の幅は行ごとに違う = P1 と「S3 以上」で文が左右に揺れていた) */
-const TIER_EDGE = flag("goalTierEdge");
 function balanceRows(card: HTMLElement): void {
   for (const p of card.querySelectorAll<HTMLElement>(".space-y-1.px-4 p.flex")) {
     const kids = [...p.children].filter((e): e is HTMLElement => e.tagName === "SPAN");
@@ -106,7 +94,7 @@ onBeforeUnmount(() => ro?.disconnect());
 </script>
 
 <template>
-  <GrantedSkillPick v-if="TRADE_SKILL" v-model="ts.skill.value" class="mb-1.5 px-0.5" :base="t.doc.value.base" />
+  <GrantedSkillPick v-model="ts.skill.value" class="mb-1.5 px-0.5" :base="t.doc.value.base" />
   <div data-tree-goal class="pointer-events-auto max-w-[calc(100vw-2rem)] select-none rounded-xl border-[1.5px] bg-gradient-to-b from-[#221b10]/95 to-[#120e08]/95 p-1.5 text-[12px] shadow-[0_6px_20px_rgba(0,0,0,0.6)]"
     :style="{ borderColor: `rgba(${RGB},${t.goalPage.value ? 0.95 : 0.7})`, width: `${Math.round(CARD_W * ZOOM) + 14}px` }">
     <button type="button" data-tree-goal-fold class="flex w-full items-center gap-1.5 rounded-md px-0.5 text-left hover:bg-white/[0.04] h-7" :aria-expanded="!folded" :title="folded ? tr('完成形のアイテムを出す', 'Show the final item') : tr('畳む', 'Collapse')" @click="toggleFold">
@@ -121,19 +109,18 @@ onBeforeUnmount(() => ro?.disconnect());
       <!-- ベースは名前の帯のすぐ下の種類の行の右、MOD は MOD の上の区切り線の右 (上下を札の高さだけ空ける、11-05) (10-25 オーナー「ベースのとこにベースボタン、その下に MOD ボタン」)。文字に重ならない小さな札 -->
       <button v-if="baseTop != null" type="button" data-tree-goal-open="base" class="absolute right-2 z-10 -translate-y-1/2" :class="PILL" :style="{ top: `${baseTop ?? 0}px` }" :title="tr('ベース・レアリティ・アイテムレベルを選ぶ', 'Choose the base, rarity and item level') + ` (${rarity})`" @click="t.goalPage.value = 1">{{ tr("ベース", "Base") }}</button>
       <div v-if="modTop != null" ref="modBtn" class="absolute right-2 z-10 flex -translate-y-1/2 gap-1" :style="{ top: `${modTop}px` }">
-        <button v-if="TIER_DOWN && n" type="button" data-tree-goal-tier :class="PILL" :title="tr('狙うMODの一括ティア調整 (段の下限を下げる)', 'Adjust target mod tiers (lower the minimum tier)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
+        <button v-if="n" type="button" data-tree-goal-tier :class="PILL" :title="tr('狙うMODの一括ティア調整 (段の下限を下げる)', 'Adjust target mod tiers (lower the minimum tier)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
         <!-- 狙いのある間は MOD を出さずティア調整 1 つ (スイッチ goalTierOnly、11-13 オーナー「ここのMODってボタンをティア調整にかえてほしいっていみだった」。選び直しは上の段の「2 完成の MOD」) -->
-        <button v-if="!(GOAL_TIER_ONLY && TIER_DOWN && n)" type="button" data-tree-goal-open="mods" :class="PILL" :title="tr('完成の MOD を決める (狙いにする・フラクチャーの印)', 'Set the final mods (targets and fracture marks)')" @click="t.goalPage.value = 2">{{ tr("MOD", "Mods") }}</button>
+        <button v-if="!n" type="button" data-tree-goal-open="mods" :class="PILL" :title="tr('完成の MOD を決める (狙いにする・フラクチャーの印)', 'Set the final mods (targets and fracture marks)')" @click="t.goalPage.value = 2">{{ tr("MOD", "Mods") }}</button>
       </div>
       <!-- 自動で嵌めた扱いのルーン (完成形は規格外、10-26 オーナー「MOD選んだら自動で設定って話で、アイテム枠に表示させようか」)。スイッチ goalNoAutoRune (S-31g2) の下では出さない = 札の中のソケットの絵で見える、11-17 オーナー「OK 消していいよ完成品の下」 -->
-      <p v-if="!NO_AUTO_RUNE && t.goalItem.value?.item.augments?.length" data-tree-goal-runes class="mt-0.5 px-1 text-[#9fd3ff]/80 text-[13px]" :title="tr('完成の狙いに要るルーン (特殊 MOD の分・クラフト MOD 2 つ目のアストリッドの創造性) を自動で嵌めた扱い。ツリーではそのルーンの手・2 つ目のクラフト MOD の手から効く', 'Runes the targets need (for special mods, and Astrid’s Creativity for a 2nd crafted mod) are socketed automatically. In the tree they apply from that rune or crafted-mod step')">◇ {{ tr("ルーン (自動)", "Runes (auto)") }}: {{ t.goalItem.value.item.augments.map((a) => tr(a.ja, a.en)).join(tr("・", ", ")) }}</p>
       <!-- カードの枠に乗らない狙い (TreeGoalPage と同じ。どれかが付けば当たり) -->
     </div>
     <!-- 完成形をエミュで試す (S-211、畳んだ時も出す) -->
-    <button v-if="SIM_TO_EMU && n" type="button" data-tree-goal-emu class="g-btn sm mt-1.5 w-full"
+    <button v-if="n" type="button" data-tree-goal-emu class="g-btn sm mt-1.5 w-full"
       :title="tr('完成形の品をそのままエミュに載せる (枠を超える時は同じベースの白で開く)', 'Open the final item as-is in the emulator (a fresh base if it exceeds the affix limits)')"
       @click="void openEmuWithGoals(t.doc.value.base, t.doc.value.itemLevel, emuGoals())">{{ tr("エミュで試す →", "Try in the emulator →") }}</button>
-    <TreeOrbAsk v-if="TIER_DOWN && orbAsk.length" :mod-ids="orbAsk" @close="orbAsk = []" />
+    <TreeOrbAsk v-if="orbAsk.length" :mod-ids="orbAsk" @close="orbAsk = []" />
     <TreeTierBulk v-if="tierOpen" @close="tierOpen = false" @lowered="(ids) => (orbAsk = [...new Set([...orbAsk, ...ids])])" />
   </div>
 </template>

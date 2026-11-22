@@ -161,7 +161,7 @@
 | TreeFlowSteps (1〜4 の帯)・TreeBasePick・TreeGoalPage・TreePasteBox | 無し | — |
 | TreeRecipeBar・TreeTabs・シェア・白紙・チュートリアル | 無し | — |
 | 保存 | デイリーの中の保存 (D-36e ①)・レシピへ写しで保存は完成形のカードの下 (D-36b・D-36e ②)。離れる時の窓は出さない (D-36e ③) | デザイン部長: `web/page.ts` の外の層の確かめの口 (setLayerLeaveGuard、11-09 済み) |
-| メモの窓 (TreeMemoFloat) | 使う (棚の浮かぶ窓を兼ねるので) | そのまま |
+| メモの窓 | 無し (S-145e で帯の「メモ」を出さず、PC の浮かぶ窓 TreeMemoFloat は 11-22 に消した。オーナー 11-22 spec-fix-decisions.md の中の掃除) | — |
 | 上の帯 | デイリーの物 (D-37m) | 新しく作る = `views/daily/` |
 | 完成形を変える物 (ティア調整・フラクチャーの ✦ / 普通側の段・エミュで試す・付与スキルの選び) | 無し (お題で決まる) | — |
 

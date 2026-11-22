@@ -5,13 +5,12 @@
  */
 import { aimHits, useReason, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { isFluxHand } from "./tree-hands";
 import type { Aim, TreeDoc } from "./tree-model";
 import { aimsOf } from "./tree-sample";
 import { sameAimMod } from "./tree-hand-core";
 
-export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key) && flag("treeFlux");
+export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key);
 
 /** 打てるかを見る狙い = 木の当たりの箱の狙い + 完成形の狙い */
 export function fluxAims(data: PatchData, doc: TreeDoc): Aim[] {

@@ -10,7 +10,6 @@ import { provideShelf, simHidden } from "../../state/for-share/shelf-context";
 import { OMEN_KEY, toggleOmen as toggleHeld, useReason, type StageItem } from "../../services/craft-stage/engine";
 import { tr } from "../../i18n/lang";
 import { FORESEE_ON } from "../../services/simulator/tree/tree-foresee";
-import { flag } from "../../web/release-flags";
 
 /**
  * ツリーの棚だけで出さない物 (10-24 オーナー「要望があれば戻す」温度感。消さずに出さないだけ、戻す時はここ 1 か所):
@@ -28,8 +27,7 @@ export const TREE_HIDDEN = new Set<string>([OMEN_KEY.sanctification, OMEN_KEY.bl
  * フラックス (耐性の変換) はスイッチ treeFlux の間は木の棚に出す (確定の 1 箱 + 札、S-31h、要望 37931ca5・オーナー 11-13「結構使えそう」。デイリーの木も同じ棚)。
  * 閉じている間は前のまま出さない (S-20、10-31 朝オーナー決め 5 の B、エミュには残す)
  */
-const FLUX_KEYS = new Set(["flux_fire", "flux_cold", "flux_lightning", "flux_chaos"]);
-const fluxHidden = (key: string): boolean => FLUX_KEYS.has(key) && !flag("treeFlux");
+const fluxHidden = (_key: string): boolean => false;
 /** ルーンはクラフト以外も消さず、エミュの棚と同じく畳んだ節に出す (S-20・S-31f、11-05 オーナー「いつでもルーンは展開して使えるように」) */
 /**
  * ヒネコラの髪束 (予見) は木の棚に出す。神のオーブは予見したアイテムの時だけ (予見を消す手、S-39・開発版だけ = FORESEE_ON。
@@ -37,9 +35,9 @@ const fluxHidden = (key: string): boolean => FLUX_KEYS.has(key) && !flag("treeFl
  */
 const foreseeShown = (key: string, it: StageItem | null | undefined): boolean => FORESEE_ON && (key === "hinekora" || (key === "divine" && !!it?.foreseen));
 /** 腐食のお告げは品をコラプトして先へ進めず、デイリーでは提出もできないので木の棚に出さない (S-20c、スイッチ treeNoPutrefaction、11-11 オーナー「腐食のオーブ消してあと。シミュでのカレンシー」) */
-const putrefyHidden = (key: string): boolean => key === OMEN_KEY.putrefaction && flag("treeNoPutrefaction");
+const putrefyHidden = (key: string): boolean => key === OMEN_KEY.putrefaction;
 /** 錬金のオーブは木の棚に出さない = 新しく置けない (S-20d、スイッチ treeNoAlchemy、11-12 オーナー「錬金消してもいいけどなシミュ」。もう置いてある錬金の手は棚を通らずに開くので残る) */
-const alchemyHidden = (key: string): boolean => key === "alchemy" && flag("treeNoAlchemy");
+const alchemyHidden = (key: string): boolean => key === "alchemy";
 /** it = 棚に渡したアイテム (無ければ予見の例外は神のオーブに効かない) */
 export const treeHidden = (key: string, it?: StageItem | null): boolean => !foreseeShown(key, it) && (simHidden(key) || TREE_HIDDEN.has(key) || fluxHidden(key) || putrefyHidden(key) || alchemyHidden(key));
 

@@ -7,7 +7,6 @@
  */
 import { familiesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTierVerdict } from "../../craft-stage/apply-essence";
-import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
@@ -25,11 +24,11 @@ const hitAimsOf = (doc: TreeDoc, id: string): Aim[] => (doc.boxes[id]?.outs ?? [
 /** 1 手ごとに呼ぶ (箱 at の手で before → after)。消えた MOD の印は捨て、☑ の手を通った印に aimed、狙い無しの手で付いた完成形の狙いに印を足す */
 export function goalMarks(data: PatchData, doc: TreeDoc, at: string, before: StageItem, after: StageItem, marks: readonly GoalMark[]): GoalMark[] {
   // どの手で付いたか (S-33e ⑧): 新しく付いた MOD は全部この手の箱に
-  const src: GoalMark[] = flag("essSameStop") ? [...marks.filter((g) => g.src && held(after, g.modId)), ...modsOf(after).filter((m) => !held(before, m.modId)).map((m) => ({ box: at, modId: m.modId, aimed: false, src: true as const }))] : [];
+  const src: GoalMark[] = [...marks.filter((g) => g.src && held(after, g.modId)), ...modsOf(after).filter((m) => !held(before, m.modId)).map((m) => ({ box: at, modId: m.modId, aimed: false, src: true as const }))];
   return [...src, ...goalOnly(data, doc, at, before, after, marks.filter((g) => !g.src))];
 }
 function goalOnly(data: PatchData, doc: TreeDoc, at: string, before: StageItem, after: StageItem, marks: readonly GoalMark[]): GoalMark[] {
-  if (!flag("goalMetTag") || !doc.memoAims?.length) return [];
+  if (!doc.memoAims?.length) return [];
   const hits = hitAimsOf(doc, at);
   if (hits.length) {
     const t = missAims(data, hits);
@@ -46,7 +45,7 @@ function goalOnly(data: PatchData, doc: TreeDoc, at: string, before: StageItem, 
  * 狙い無しの手で偶然付いた狙いを持ったまま形の合う箱が無く止まった人を予期せぬ狙い MOD に数える (前は「狙いが付いた」の箱を足していた)
  */
 export const goalStopAt = (marks: readonly GoalMark[], item: StageItem, noBox = false): string | undefined => {
-  const loose = noBox && flag("oddStop");
+  const loose = noBox;
   return marks.find((g) => !g.src && (g.aimed || loose) && held(item, g.modId))?.box;
 };
 
@@ -55,7 +54,7 @@ export const goalStopAt = (marks: readonly GoalMark[], item: StageItem, noBox = 
  * box = その MOD が付いた手の箱 (始まりから付いていた等で分からなければ無し)。打てる・スイッチ off は null
  */
 export function essStopOf(data: PatchData, key: string, item: StageItem, marks: readonly GoalMark[]): { box?: string; why: string } | null {
-  if (!flag("essSameStop") || !essenceHold(data, item, key)) return null;
+  if (!essenceHold(data, item, key)) return null;
   const fams = essenceTierVerdict(data, item, key)?.families ?? [];
   const m = modsOf(item).find((x) => { const md = data.mods.get(x.modId); return !!md && !x.crafted && familiesOf(md).some((f) => fams.includes(f)); });
   const box = m ? marks.find((g) => g.src && held(item, g.modId) === m)?.box : undefined;

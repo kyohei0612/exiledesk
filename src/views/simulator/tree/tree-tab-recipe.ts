@@ -5,7 +5,6 @@
  * 前は替えても印が残り、①で保存すると②で開いたレシピが①の木で上書きされ、一覧に同じ中身が 2 つ並んだ
  */
 import { currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes";
-import { flag } from "../../../web/release-flags";
 import { clearTabKeys, dropTabKey, tabKeyAt } from "./tree-tab-keys";
 
 /** 開いたレシピを読み込み終えた時の打ち方の形 (S-03c。tree-save の unsaved・markOpened が読み書きする) */
@@ -21,7 +20,6 @@ const marks: Array<Mark | undefined> = [];
 /** タブを替える時 (use-tree の setActive): from のタブの印をしまい、to のタブの印を出す (新しいタブ・写したタブは無し) */
 export function swapTabRecipe(from: number | null, to: number): void {
   tabKeyAt(to); // 新しいタブの描き面の番号もここで振る (S-09c)
-  if (!flag("tabRecipe")) return;
   if (from !== null) marks[from] = { id: currentTreeRecipeId.value, opened: openedMark.v };
   const m = marks[to];
   marks[to] = undefined;
@@ -34,6 +32,5 @@ export function dropTabRecipe(i: number): void { marks.splice(i, 1); dropTabKey(
 export function clearTabRecipes(): void { marks.length = 0; clearTabKeys(); }
 /** このレシピを開いているほかのタブ (無ければ -1)。一覧・帯でそのレシピを押した時に読み込み直さずそのタブへ移る */
 export function tabOfRecipe(id: string, active: number): number {
-  if (!flag("tabRecipe")) return -1;
   return marks.findIndex((m, i) => i !== active && m?.id === id);
 }

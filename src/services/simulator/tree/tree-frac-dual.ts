@@ -6,15 +6,14 @@
  * - 外れの式・残したい MOD: どちらかの段を満たせば狙い (固定の前の候補も、固定の後の残りも外れに数えない) = 2 つのうち下の段
  * 予定外の MOD が固定された枠は今どおり外れ (フラクチャーの判定は変えない)。
  */
-import { flag } from "../../../web/release-flags";
 import type { StageItem } from "../../craft-stage/engine";
 import type { Aim } from "./tree-model";
 import { eleMarkOf } from "./tree-ele-any";
 
 /** 2 つ持ちが効く狙い (✦ の印があり、普通側の段が ✦ 側と違う) */
-const dual = (a: Aim): a is Aim & { plainTier: number } => flag("fracDual") && !!a.fractured && a.plainTier != null && a.plainTier !== a.tier;
+const dual = (a: Aim): a is Aim & { plainTier: number } => !!a.fractured && a.plainTier != null && a.plainTier !== a.tier;
 /** 普通側の段 (無ければ ✦ 側と同じ) */
-export const plainTierOf = (a: Aim): number => (flag("fracDual") && a.fractured && a.plainTier != null ? a.plainTier : a.tier);
+export const plainTierOf = (a: Aim): number => (a.fractured && a.plainTier != null ? a.plainTier : a.tier);
 /** 外れの式・残したい MOD で使う段 = 2 つのうち下の段 (T の数の大きい方) */
 export const looseTierOf = (a: Aim): number => (dual(a) ? Math.max(a.tier, a.plainTier) : a.tier);
 /** 品に ✦ (固定された MOD) が付いているか */
@@ -31,4 +30,4 @@ export function phaseAim(a: Aim, goal: Aim | undefined, it: StageItem): Aim {
  * 名前の印 (tree-judge の goalsOn = 箱の中身の比べ・100 人回しの印) に使う。前は ✦ 側の段だけで見て、✦ が付いた後のカオスで普通側の段
  * (T3) の狙いが付いた当たりの箱が、名前の印を落として親のカオスの箱と同じ中身になり、まとめられて消えた (11-18 オーナー「これは明確にバグ」r/7M2JJAoj)
  */
-export const heldGoal = <A extends Aim>(goal: A, it: StageItem): A => (flag("fracPlainMark") && dual(goal) && hasFixed(it) ? { ...goal, tier: goal.plainTier } : goal);
+export const heldGoal = <A extends Aim>(goal: A, it: StageItem): A => (dual(goal) && hasFixed(it) ? { ...goal, tier: goal.plainTier } : goal);

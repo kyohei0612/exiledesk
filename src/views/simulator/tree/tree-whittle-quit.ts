@@ -9,7 +9,6 @@ import { craftStage } from "../../../state/craft-stage";
 import { clearHand, subtree, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { isWhittleHand, lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { frameSiblings } from "../../../services/simulator/tree/tree-whittle-scene";
-import { flag } from "../../../web/release-flags";
 import { applyPick, type OnlyOut } from "./tree-hand-plan"; import { syncSameMod } from "./tree-same-mod-sync";
 import { syncWhittlePre } from "./tree-whittle-pre";
 import { syncLowTier } from "./tree-low-tier-sync";
@@ -58,7 +57,7 @@ export function answerQuit(ok: boolean): void {
  */
 export function quitChoiceOf(doc: TreeDoc, id: string, h: Hand | null): { frames: number; others: number } | null {
   const b = doc.boxes[id];
-  if (!flag("treeWhittleQuit") || !h || isWhittleHand(h) || !b || !lvPart(b.junkKey) || !isWhittleHand(b.hand)) return null;
+  if (!h || isWhittleHand(h) || !b || !lvPart(b.junkKey) || !isWhittleHand(b.hand)) return null;
   const fs = framesOf(doc, id), others = fs.filter((x) => x.id !== id && isWhittleHand(x.hand)).length;
   return others ? { frames: fs.length, others } : null;
 }

@@ -9,7 +9,6 @@ import { stepOutcomes } from "../../../services/simulator/sim-engine";
 import type { Hand, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
-import { flag } from "../../../web/release-flags";
 
 /** 狙い無しの手 (消去は「残したい MOD」無し = 全部消えてよい、S-28f) */
 const handOf = (currency: string): Hand => (currency === "annul"
@@ -21,7 +20,7 @@ export const CHAOS_SKIP_STEPS = ["transmute", "augment", "regal", "annul"] as co
 /** この箱でボタンを出すか: スタートの箱・まだ手が無い・品がノーマルで MOD 無し・変成が打てる */
 export function chaosSkipOk(data: PatchData | null, d: TreeDoc, id: string): boolean {
   const b = d.boxes[id];
-  if (!flag("chaosSkip") || !data || !b || b.out !== "start" || b.hand) return false;
+  if (!data || !b || b.out !== "start" || b.hand) return false;
   const it = sampleOf(data, d, id, 1).item;
   if (it.rarity !== "normal" || it.prefixes.length + it.suffixes.length > 0) return false;
   return !!stepOutcomes(data, it, "transmute", [])?.some((o) => !o.void);

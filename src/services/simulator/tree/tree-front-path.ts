@@ -6,7 +6,6 @@
 import type { TreeDoc } from "./tree-model";
 import type { KeptOrder } from "./tree-place-order";
 import { treeOrder } from "./tree-order";
-import { flag } from "../../../web/release-flags";
 
 /** 控えの中で凍らせた道を入れる鍵 (箱の id とは重ならない) */
 export const FRONT_KEY = "\u0000front";
@@ -45,7 +44,7 @@ export function frontPath(d: TreeDoc, up: (id: string) => string | null = (id) =
 
 /** 並べ直しの瞬間 (tidyView) に今の道を控えへ凍らせる。控えを空にする (木を開いた時) と一緒に忘れる。up = 描いている親 (tree-strip-fold の drawnUp) */
 export function freezeFront(d: TreeDoc, kept: KeptOrder, up?: (id: string) => string | null): void {
-  if (flag("pathLeftCol")) kept.set(FRONT_KEY, [...frontPath(d, up)]);
+  kept.set(FRONT_KEY, [...frontPath(d, up)]);
 }
 
 /** 控えの中身に凍らせた道以外があるか (凍らせた道だけの控えは「空」= 開いた・並べ直しの時と同じに扱う) */
@@ -56,7 +55,7 @@ const shown = new WeakMap<TreeDoc, ReadonlySet<string>>();
 
 /** 控えから凍らせた道を取り出し、その木の物として覚える (並べの頭で呼ぶ) */
 export function takeFront(d: TreeDoc, kept: KeptOrder | undefined): ReadonlySet<string> | null {
-  const l = flag("pathLeftCol") ? kept?.get(FRONT_KEY) : undefined;
+  const l = kept?.get(FRONT_KEY);
   const s = l ? new Set(l.filter((id) => !!d.boxes[id])) : null;
   if (s?.size) shown.set(d, s); else shown.delete(d);
   return s?.size ? s : null;

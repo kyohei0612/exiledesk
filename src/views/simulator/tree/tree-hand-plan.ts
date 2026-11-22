@@ -17,7 +17,7 @@ import { canSpam, CATALYSING, ECHO, effectOf, engineOmens, isBone, isCatalyst, i
 import { aimsOf, handProblem, holdDocSig, possibleOutsOf, sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { handBlockOn } from "../../../services/simulator/tree/tree-hand-block";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
-import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outcome"; import { linkAllSameHi, syncSameHiUnder, syncSameMod } from "./tree-same-mod-sync"; import { flag } from "../../../web/release-flags"; import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
+import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outcome"; import { linkAllSameHi, syncSameHiUnder, syncSameMod } from "./tree-same-mod-sync";  import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
 import { goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
 import { aimedList } from "../../../services/simulator/tree/tree-miss";
@@ -171,7 +171,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
     // 当たりにするのは完成の狙いの MOD だけ。狙いで無い MOD が付くだけのエッセンス (冒涜の外れを無限のエッセンスで置き換える等) は当たりを作らず、
     // applyPick が結果を「付いた」の箱 1 つにする (10-25 オーナー「ここに関してはあたりなんてもんは存在しない」、前は筋力・器用さ・知性の当たり 3 つ + 狙いが消えたで 4 つ出た)
     const goals = [...(doc.memoAims ?? []), ...aimsOf(data, doc)];
-    return flag("treeInfinitePick") && infiniteAim(h.currency) ? out : out.filter((a) => goals.some((g) => sameAimMod(data, g, a))); // 無限は完成形に無くても選べる (S-33d)
+    return infiniteAim(h.currency) ? out : out.filter((a) => goals.some((g) => sameAimMod(data, g, a))); // 無限は完成形に無くても選べる (S-33d)
   }
   // 液化した感情 = 付く MOD は感情ごとに決まっている (版は空きのある側から等しく、E-73)。エッセンスと同じくエンジンの結果で新しく付いた完成の狙いを札に
   // (11-03 シミュ部長 68: 確率の表 reachableAims は感情の MOD を知らず、軽蔑・獰猛の ☑ が空で当たりの箱が作れなかった)
@@ -301,7 +301,7 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   // 未発現 + 左側の抹消 + 削減の狙い無しが「打った後」1 箱、既定は札の無い当たりの箱になった = 11-11 枝のフルチェック)
   if (data && syncBeforeHand(data, d, at, h) && only) { const ab = d.boxes[at]!, was = ab.hand; ab.hand = h; only = onlyOf(data, d, at, h, null, aims); ab.hand = was; }
   // 格だけ替えた (S-57d・S-57d2) か = 下の手を残す替え。残した下は最後に新しい下限で数え直す (スイッチ gradeKeepAll)
-  const graded = flag("gradeKeepAll") && !!d.boxes[at]?.hand && gradeOnly(d, d.boxes[at]!, h, aims);
+  const graded = !!d.boxes[at]?.hand && gradeOnly(d, d.boxes[at]!, h, aims);
   setHand(d, at, h, kind, aims, only, undefined, holdsAimOf(d, at));
   if (data) fillMissOuts(data, d, at);
   if (trunk) { graftDecided(d, trunk, id); clearHand(d, trunk); setBack(d, trunk, id); d.boxes[trunk]!.autoBack = true; d.boxes[trunk]!.handBack = { ...h }; }

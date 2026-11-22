@@ -15,8 +15,8 @@ import type { StageItem } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, newTree, startOf, startRarity, type Aim, type StartFrom, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
 import { openForm } from "./tree-rebuild";
 import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
-import { currentTreeRecipe, currentTreeRecipeId, refreshBuilt, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
-import { tr } from "../../../i18n/lang"; import { flag } from "../../../web/release-flags";
+import { currentTreeRecipe, currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
+import { tr } from "../../../i18n/lang"; 
 import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { eleDailyText, tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
 
 export type ModRow = ReturnType<typeof modListFor>[number];
@@ -106,7 +106,7 @@ const focusRecipeTab = (id: string): boolean => { const i = tabOfRecipe(id, acti
 /** タブを替える (1 つ戻すは替えたタブの分から) */
 function switchTab(i: number): void {
   if (i === active.value || !tabDocs.value[i]) return;
-  if (flag("tabKeep")) setActive(i, tabDocs.value[i]!, active.value, true); else setActive(i, cloneDoc(tabDocs.value[i]!)); // tabKeep (S-09c): 写さずタブの木そのもの (木は変えるたびに新しい物なので別のタブと混ざらない。面の木と同じ物なので面を描き直さない)
+  setActive(i, tabDocs.value[i]!, active.value, true); // tabKeep (S-09c): 写さずタブの木そのもの (木は変えるたびに新しい物なので別のタブと混ざらない。面の木と同じ物なので面を描き直さない)
   showTab();
 }
 /** タブを替えた・閉じた後の画面: ベースを選ぶ前の白紙のタブはベース選びから、ほかは完成形の設定を閉じてその木へ (完成形の設定の窓の上のタブから替えた時、10-24 モンキー初めての人の回 8) */
@@ -251,16 +251,16 @@ function open(tree: TreeDoc, stepped = false): void {
   // (S-65e ⑥、スイッチ hitSide) 保存したレシピを開いて組み直しただけなら「保存していない」にしない (共有 URL と同じ markOpened。今の決まりで箱が分かれて打ち方の形がずれても、触るまでは作りかけでない)。
   // 開く木がそのレシピの保存そのものの時だけ (作りかけの下書き tree-draft-open は保存と違うので印を付けない)
   const rec = currentTreeRecipe.value;
-  if (stepped && rec && rec.tree === tree && flag("hitSide")) openedHook.mark?.(rec.id); // tree-save が入れた口 (tree-tab-recipe の openedHook)。ツリーの画面は tree-save を読むので入っている
+  if (stepped && rec && rec.tree === tree) openedHook.mark?.(rec.id); // tree-save が入れた口 (tree-tab-recipe の openedHook)。ツリーの画面は tree-save を読むので入っている
   if (stepped && s.data.value) { void openStepped(s.data.value, tree, doc, () => { needBase.value = false; opened.value++; }, putTree); return; }
   // (S-196f、スイッチ sharedOpenWait) データがまだの時は読み込み中のまま待ち、来たら組む方で開く (前は待つ間に白紙の木が見えてベース選びへ移った)
-  if (stepped && flag("sharedOpenWait")) { loading.value = true; const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); return; }
+  if (stepped) { loading.value = true; const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); return; }
   const f = openForm(tree, s.data.value);
   if (f.wait) { const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); }
   putTree(f.doc);
 }
 /** 古いレシピ (S-104e) を写しを使わず打ち方から今の決まりで組み直す (開くのと同じ覆い。1 つ戻すで古い木へ戻れる)。組んだ木 (捨てた・データがまだの時は null) */
-const renewOld = (): Promise<TreeDoc | null> => (s.data.value && !loading.value ? openStepped(s.data.value, doc.value, doc, () => { needBase.value = false; opened.value++; }, putTree, true).then((d) => { const id = currentTreeRecipeId.value; if (d && id) refreshBuilt(id, d); return d; }) : Promise.resolve(null)); // 保存したレシピの写しを今の版へ (S-104f)
+const renewOld = (): Promise<TreeDoc | null> => (s.data.value && !loading.value ? openStepped(s.data.value, doc.value, doc, () => { needBase.value = false; opened.value++; }, putTree, true) : Promise.resolve(null)); // 古いレシピを今の決まりで組み直す。保存したレシピの写しは書き直さない (S-100b ①)
 /**
  * 白紙に戻す = 木を最初からやり直す: スタートの箱 (ベース・Lv・スタートの MOD) と完成形の設定は残し、スタートから下の箱・手だけを消す
  * (10-26 夜オーナー「スタート以外を消す意味。だけど MOD ごと消してるから直してくれ」。前は newTree で全部作り直し、狙いとスタートの MOD まで消えた)

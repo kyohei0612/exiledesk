@@ -10,7 +10,6 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { rebuildInSteps } from "./tree-rebuild";
 import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
 import { checkOldSame } from "./tree-old-same";
-import { flag } from "../../../web/release-flags";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、S-196f2) */
 import { treeLoading } from "./tree-loading";
@@ -39,7 +38,7 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
       doc.value = openFrom!; openFrom = null; treeLoading.value = false;
       if (done) put(done);
       // (スイッチ recipeFrozen、S-104g ⑥) 古い写しのまま開いた木は、裏で 1 回組み直して差が無ければ古いレシピの印を出さない
-      if (done?.oldBuilt && !fresh && flag("recipeFrozen")) void checkOldSame(data, tree, doc);
+      if (done?.oldBuilt && !fresh) void checkOldSame(data, tree, doc);
     }
   }
   return no === openNo ? done : null;

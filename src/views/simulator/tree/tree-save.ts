@@ -17,7 +17,7 @@ import { fmtDate } from "../recipe-share";
 import { track } from "../../../utils/track";
 import { useTree } from "./use-tree";
 import { blankTree, draftCode, openDraftTree } from "./tree-draft-open";
-import { openedHook, openedMark, type OpenedAs } from "./tree-tab-recipe"; import { flag } from "../../../web/release-flags";
+import { openedHook, openedMark, type OpenedAs } from "./tree-tab-recipe"; 
 import { roomFull, withRoom } from "../../../state/simulator/tree-room";
 
 /**
@@ -33,7 +33,7 @@ export function unsaved(d: TreeDoc, current = true): boolean {
   if (!cur && current && challengeTree(d)) return false;
   const openedAs = openedMark.v ?? storedOpened();
   // (スイッチ recipeFrozen、S-104g ④) 古いレシピを今の決まりで組み直した木は、保存の写し (前の版) と違うので保存していない変更 (保存し直すまで置き場は変えない)
-  if (cur && flag("recipeFrozen") && TREE_BUILD && cur.tree.built && cur.tree.built.v !== TREE_BUILD && !d.oldBuilt) return true;
+  if (cur && TREE_BUILD && cur.tree.built && cur.tree.built.v !== TREE_BUILD && !d.oldBuilt) return true;
   if (cur) return !(openedAs?.id === cur.id && openedAs.at === cur.updatedAt && openedAs.v1 === v1Of(d)) && !sameTree(d, cur.tree);
   return !!d.memoAims?.length || Object.keys(d.boxes).length > 1;
 }
@@ -72,8 +72,8 @@ openedHook.mark = markOpened;
  * 今の決まりで箱が分かれた木は保存と打ち方の形がずれて「保存していない」になった。読み直した後も、開いたままの形と同じなら作りかけに数えない
  */
 const OPENED_KEY = "exiledesk.treeOpenedAs";
-function storeOpened(m: OpenedAs): void { if (flag("hitSide")) try { sessionStorage.setItem(OPENED_KEY, JSON.stringify(m)); } catch { /* 覚えられなくてもよい */ } }
-function storedOpened(): OpenedAs { if (!flag("hitSide")) return null; try { return JSON.parse(sessionStorage.getItem(OPENED_KEY) ?? "null") as OpenedAs; } catch { return null; } }
+function storeOpened(m: OpenedAs): void { try { sessionStorage.setItem(OPENED_KEY, JSON.stringify(m)); } catch { /* 覚えられなくてもよい */ } }
+function storedOpened(): OpenedAs {  try { return JSON.parse(sessionStorage.getItem(OPENED_KEY) ?? "null") as OpenedAs; } catch { return null; } }
 /** エミュから入れた直後の木 (JSON)。そのままなら作りかけに数えない。tree-paste.ts の requestEmuItem が入れる */
 let pristine: string | null = null;
 export function markPristine(d: TreeDoc | null): void { pristine = d ? JSON.stringify(d) : null; }

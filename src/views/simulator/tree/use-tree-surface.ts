@@ -11,7 +11,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import type { TreeBox as Box, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { bandAway } from "../../../services/simulator/tree/tree-band";
-import { CHIP_K, laneMarks, laneYs, passBoxOn, rowLayout } from "../../../services/simulator/tree/tree-row-tops";
+import { CHIP_K, laneMarks, laneYs, rowLayout } from "../../../services/simulator/tree/tree-row-tops";
 import { placeTree } from "../../../services/simulator/tree/tree-place";
 import type { KeptOrder } from "../../../services/simulator/tree/tree-place-order";
 import { useStripOpen } from "../../../services/simulator/tree/tree-strip-fold";
@@ -28,7 +28,6 @@ import { useTreeMerge } from "./use-tree-merge";
 import { useTreePlus } from "./use-tree-plus";
 import { useTreeBands } from "./use-tree-bands";
 import { backLabelOf } from "./tree-fail";
-import { flag } from "../../../web/release-flags";
 import { pauseTree, provideSurfaceDoc } from "./tree-surface";
 import type { useTree } from "./use-tree";
 import type { useJunkTidy } from "./use-junk-tidy";
@@ -86,7 +85,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
    */
   const inv = computed(() => (viewOnly.value ? 1 : zoom.value < 1 ? 1 / zoom.value : Math.max(1, 1 / (zoom.value * pageZ.value))));
   /** 線の上の手の札の倍率の逆数。(スイッチ chipShrink) 札は戻さず木と一緒に小さく = 1 (11-16 オーナー「Aで」、S-142j ③。hitsSide の 1.5 倍 CHIP_K はそのまま) */
-  const chipInv = computed(() => (flag("chipShrink") ? 1 : inv.value));
+  const chipInv = computed(() => 1);
   // ドラッグ中は Vue Flow の箱だけが動き、離した時に 1 回だけ組み替える (置き場の startDrag)。線は引っ張っている位置に合わせる
   const posOf = (b: Box): { x: number; y: number } => (p.drag.value?.id === b.id ? { x: p.drag.value.x, y: p.drag.value.y } : { x: b.x, y: b.y });
   const boxes = computed(() => Object.values(doc.value.boxes));
@@ -96,8 +95,8 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   setStackOff(() => tutOn.value); // (S-28h ④) チュートリアルのコースの中は兄弟の枠を畳まない (目印 T-13 の箱が消えるため)
   const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes, p.stuckAt), toggle: (head: string): void => void slide.toggle(head) };
   /** 描く箱 (品質だけ上げた後の通り抜け pass は箱を描かず、打つ手の札の下に次の札か＋、tree-model の OutKind) */
-  const shown = computed(() => boxes.value.filter((b) => (b.out !== "pass" || passBoxOn()) && !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
-  const passes = computed(() => boxes.value.filter((b) => b.out === "pass" && !passBoxOn())); // (S-31c 案 passBox) 箱を描く時は箱の＋
+  const shown = computed(() => boxes.value.filter((b) => !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
+  const passes = computed(() => [] as typeof boxes.value); // (S-31c 案 passBox) 箱を描く時は箱の＋
   /** 開いた時は箱を上の段から順に出す (データが来てから。use-tree-reveal.ts) */
   const rv = useTreeReveal(shown, () => !!s.data.value, opened, t.bigStepNow);
   /** 出ている箱どうしの線と札だけ描く (通り抜けは箱が無いので数えない) */

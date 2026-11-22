@@ -9,7 +9,6 @@ import { handProblem, playHand } from "./tree-sample";
 import { sureFracWhy, sureFracWhyText } from "./tree-sure-frac";
 import type { TreeDoc } from "./tree-model";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { OUT_WORDS } from "./tree-out-words";
 import { effectOf } from "./tree-hands";
 
@@ -38,7 +37,7 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
     if (!doc.boxes[m.box] || doc.boxes[m.box]!.hand?.repeat) continue;
     // スイッチ essSameStop の間、エッセンス / 合金の手の「エッセンスと同じ MOD」は箱を作らず予期せぬ狙い MOD で止めて作り直す決まり (S-33e ⑧) なので未設定に数えない
     // (11-16 オーナー「なんで未設定なのあそこ」、r/VeImcb7b のヒステリーの箱: 前の狙い無しの高貴で普通のクリティカルが付いた人)
-    if (flag("essSameStop") && m.oc.out === "blocked" && effectOf(doc.boxes[m.box]!.hand?.currency ?? "") === "essence") continue;
+    if (m.oc.out === "blocked" && effectOf(doc.boxes[m.box]!.hand?.currency ?? "") === "essence") continue;
     const ja = OUT_WORDS[m.oc.out]?.[0] ?? m.oc.out, en = OUT_WORDS[m.oc.out]?.[1] ?? m.oc.out; // 名前の表は tree-out-words (整理 ③-6)
     // from がその箱自身 = ↩ でなく、この箱に入る形の違う枝 (狙い無しの結果を 1 箱にした any など)
     add({ boxId: m.box, kind: "frameMiss", text: m.from && m.from !== m.box
@@ -57,7 +56,7 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
   // 1 つの箱に中身 (枠) の違う形が着く = 結果を分けきれていない (S-27d (ア)、11-11 ごめんね 41 人)。合格は止めない知らせ
   // スイッチ treeEndNoMix (S-201b): 完成 / 失敗の印の付いた終わりの箱 (下に手も戻りも無い) は、混ざってもその先で打つ手が無く止まらないので出さない (未設定に数えない)
   const endBox = (id: string): boolean => { const b = doc.boxes[id]; return !!b?.done && !b.hand && !b.back && !b.split; };
-  for (const id of fr.mixed) if (doc.boxes[id] && !(flag("treeEndNoMix") && endBox(id))) add({ boxId: id, kind: "frameMix", text: tr("この箱に中身の違う形の人が着く (結果が 2 通り以上なのに箱が 1 つ。下の手が片方の形にしか合わないと止まる)", "Runs with different contents arrive at this box (two or more outcomes share one box; the next craft may fit only one of them)") });
+  for (const id of fr.mixed) if (doc.boxes[id] && !endBox(id)) add({ boxId: id, kind: "frameMix", text: tr("この箱に中身の違う形の人が着く (結果が 2 通り以上なのに箱が 1 つ。下の手が片方の形にしか合わないと止まる)", "Runs with different contents arrive at this box (two or more outcomes share one box; the next craft may fit only one of them)") });
   for (const b of Object.values(doc.boxes)) {
     const why = cantHandOf(data, doc, b.id);
     if (why) add({ boxId: b.id, kind: "cantUse", text: tr(`この箱の形では手が打てない: ${why}`, `The craft can't be used in this box's shape: ${why}`) });

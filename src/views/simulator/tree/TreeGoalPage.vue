@@ -35,8 +35,6 @@ import { useTree } from "./use-tree";
 import { orphanHits } from "./tree-fail";
 import { openTreePage, treeStep } from "../../../web/page";
 import { useTapFracture } from "../phone/use-tap-fracture";
-import TreeGoalQuality from "./TreeGoalQuality.vue";
-import { qualityUndecided } from "./tree-goal-quality";
 import { useGoalShown } from "./use-goal-shown";
 import { isCraftAim } from "./tree-way-mods";
 import { useEditReset } from "./use-edit-reset";
@@ -46,19 +44,10 @@ import TreeEleAnyPick from "./TreeEleAnyPick.vue";
 import TreeGoalRunes from "./TreeGoalRunes.vue";
 import { wayName } from "./tree-attach";
 import { simOp } from "../../../web/track";
-import { flag } from "../../../web/release-flags";
 import { phoneGoalSteps } from "../phone/phone-goal-steps";
 import TreeTierBulk from "./TreeTierBulk.vue";
 import { useEleFold } from "./use-ele-fold";
-/** 狙うMODの一括ティア調整をここにも (S-10f、スイッチ tierDown。✦ の段はここで決める、11-13 オーナー「次MOD選びの段階でティア調整ボタンは配置しておくべき」) */
-const TIER_DOWN = flag("tierDown");
-/** (スイッチ resetDim、開発版だけ) 木を消す確かめの帯が出ている間は、ほかを暗くして押せなくし帯だけ明るく (S-67b、11-16 オーナー「これが出たら全部グレーアウトでここだけライトアップ」) */
-const RESET_DIM = flag("resetDim");
-/** 品質の欄を出さず「決めた」も品質で止めない (S-31i) */
-const NO_QUALITY = flag("noGoalQuality");
 const tierOpen = ref(false);
-/** 見本の MOD はツリーで狙いにできる、の注意書き (S-10e、スイッチ aimGroups) */
-const AIM_NOTE = flag("aimGroups");
 /** 段の行のボタンを「付ける」1 つに (S-10b) */
 
 
@@ -219,9 +208,6 @@ const tapFrac = useTapFracture();
 function markFracture(modId: string, tier: number): void { simOp("mark-fracture"); t.toggleFracture(modId, tier); }
 /** ツリーへ (「決めた」・流れの帯の 3 / 4): 完成の狙いがあれば「フラクチャーから / 白ベースから」の窓を出してから (どの入口から来ても同じ) */
 const startAsk = ref<null | (() => void)>(null);
-/** 品質の 2 択・カタリストの種類が未定のまま「決めた」を押した (押した後だけ欄の下に理由を出す、S-31c) */
-const qualityTried = ref(false);
-const qualityWarn = computed(() => (qualityTried.value ? qualityUndecided(t.doc.value, t.goalItem.value?.item) : null));
 /** 完成形が MOD 0 個のまま進もうとした時の注意 (レアリティは問わない、S-10c)。ノーマルに狙いを付けた時は訳も出す */
 const needMod = ref<[string, string] | null>(null);
 function askNeedMod(): boolean {
@@ -233,7 +219,6 @@ function askNeedMod(): boolean {
 }
 function toTree(after?: () => void): void {
   if (askNeedMod()) return;
-  if (!NO_QUALITY && qualityUndecided(t.doc.value, t.goalItem.value?.item)) { simOp("goal-need-quality"); qualityTried.value = true; document.querySelector("[data-tree-goal-quality]")?.scrollIntoView({ block: "nearest" }); return; }
   simOp("goal-done", t.goals.value.length);
   const go = (): void => edits.leave(() => { closeNow(); after?.(); });
   // 狙いが無い時はフラクチャーにする物が無いので聞かずに進む (答えた扱い)
@@ -284,7 +269,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <!-- 木が 2 つ以上ある時はタブもここに (新しいツリーのベース選びの間も前の木へ戻れる、10-24 モンキー初めての人の回 8) -->
       <TreeTabs v-if="t.tabDocs.value.length > 1" class="px-3 pb-2" />
       <!-- 完成形の注意書き B (S-10e、スイッチ aimGroups。11-16 オーナー「B」= 「注意」の札 + 1 本の枠、owner-snaps/49-ele/goal-note-B.png) -->
-      <p v-if="AIM_NOTE && step === 2" data-tree-goal-note role="note" class="mx-3 mb-2 flex items-center gap-3 rounded-md border border-amber-400/70 bg-[rgba(20,12,4,0.72)] py-2 pl-2 pr-3.5 shadow-[0_0_14px_rgba(232,176,72,0.12)] max-[48rem]:items-start">
+      <p v-if="step === 2" data-tree-goal-note role="note" class="mx-3 mb-2 flex items-center gap-3 rounded-md border border-amber-400/70 bg-[rgba(20,12,4,0.72)] py-2 pl-2 pr-3.5 shadow-[0_0_14px_rgba(232,176,72,0.12)] max-[48rem]:items-start">
         <span class="shrink-0 rounded-sm bg-[#e8b048] px-2.5 py-0.5 text-[13px] font-extrabold tracking-[0.08em] text-[#1b1206]">{{ tr("注意", "Note") }}</span>
         <span class="min-w-0 break-words text-[14.5px] leading-normal text-[#f1e6cf]"><b class="font-bold text-[#f6d58e]">{{ tr("狙いたい MOD は全部ここで選んでください", "Pick every mod you want to aim for here") }}</b>{{ tr("（元素耐性を 2 つ・3 つ狙うなら「いずれかの元素耐性」をここで 1 本付け、2 つ目からはツリーの手の窓で ☑）。完成形は見本で、ツリーではここで選んだ物を狙い MOD として使います", " (for two or three elemental resistances, add \"any Elemental Resistance\" once here and tick #2 / #3 in the tree's hand window). The final item is an example; the tree uses the mods you pick here as target mods.") }}</span>
       </p>
@@ -294,8 +279,8 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <button type="button" data-tree-ilvl-note-close class="shrink-0 rounded px-1 opacity-60 hover:bg-white/10 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="t.ilvlNote.value = null">×</button>
       </p>
       <!-- 今ある木の前提を変えた: 木はスタートだけに戻る (S-67) -->
-      <div v-if="edits.ask.value && RESET_DIM" data-tree-edit-reset-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
-      <div v-if="edits.ask.value" ref="resetAskEl" data-tree-edit-reset-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] mx-3 mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="RESET_DIM ? 'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]' : 'z-10'">
+      <div v-if="edits.ask.value" data-tree-edit-reset-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
+      <div v-if="edits.ask.value" ref="resetAskEl" data-tree-edit-reset-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] mx-3 mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]'">
         <p class="min-w-0 flex-1 break-words">{{ tr(`この変更で今のツリー (スタートの下の箱 ${edits.ask.value.boxes} 個) は消え、スタートからやり直します。保存しますか?`, `This change clears the current tree (${boxesEn(edits.ask.value.boxes)} below the start) and starts over from the start. Save it first?`) }}</p>
         <button type="button" data-tree-edit-reset-save class="g-btn sm" @click="edits.answer('save')">{{ tr("保存して変える", "Save and change") }}</button>
         <button type="button" data-tree-edit-reset-ok class="g-btn sm" @click="edits.answer('drop')">{{ tr("保存せず変える", "Change without saving") }}</button>
@@ -320,8 +305,8 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       </div>
       <!-- ベースを替えると今の木が消える時だけ、1 回確かめる (上に貼り付けて、一覧を送っていても見える所に) -->
       <!-- 帯の間はほかを暗くして押せなくする (S-67b と同じ膜、11-16 オーナー「2修正」。前は別のベースを押すと帯の名前が替わった) -->
-      <div v-if="asking && RESET_DIM" data-tree-base-ask-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
-      <div v-if="asking" ref="askEl" data-tree-base-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="RESET_DIM ? 'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]' : 'z-10'">
+      <div v-if="asking" data-tree-base-ask-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
+      <div v-if="asking" ref="askEl" data-tree-base-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]'">
         <p class="min-w-0 flex-1 max-[48rem]:basis-full">{{ tr(`${jaTypeName(asking)} の白紙から組み直します。今のツリー (スタートの下の箱 ${t.lostOnBase.value} 個) が消えます。完成の狙いは ${jaTypeName(asking)} にも付く物だけ残ります (1 つ戻すで戻せます)。`, `Start over from a blank ${asking}. This tree (${boxesEn(t.lostOnBase.value)} below the start) will be removed. Final targets that ${asking} can roll are kept (Undo brings it back).`) }}</p>
         <!-- 保存は名前を聞かずその場で (開いていたレシピなら上書き、tree-save.ts。10-26 オーナー「保存しますかって聞かれたら保存でおｋ」) -->
         <button type="button" data-tree-base-save class="g-btn sm" @click="changeBase(true)">{{ tr("保存して替える", "Save and change") }}</button>
@@ -370,10 +355,9 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => x.modId === id))" />
         <!-- 完成形の品質 (31% 以上はブリーチのエッセンスを木で打つ、行は完成形に足さない = S-31) -->
         <!-- 見本の MOD はツリーで狙いにできる (S-10e、スイッチ aimGroups。11-13 オーナー「フラクチャーで設定した場合でも狙いMODとして定めることが出来るんだなって思うよね」) -->
-        <ul v-if="AIM_NOTE && t.goalItem.value" data-tree-goal-aim-note class="list-disc pl-5 text-[12px] leading-snug text-sim-dim"><li>{{ tr("上記の見本に入れた MOD (フラクチャーの候補も) は、ツリーで狙い MOD として設定できます。同じ MOD をもう一度足す必要はありません", "Mods in the item above (fracture candidates too) can be set as target mods in the tree. No need to add the same mod again") }}</li></ul>
-        <button v-if="TIER_DOWN && t.goals.value.length" type="button" data-tree-goal-tier-step2 class="g-btn sm self-end" :title="tr('狙うMODの一括ティア調整 (フラクチャーの候補 ✦ の段もここで決める)', 'Adjust target mod tiers (set fracture candidate tiers here too)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
+        <ul v-if="t.goalItem.value" data-tree-goal-aim-note class="list-disc pl-5 text-[12px] leading-snug text-sim-dim"><li>{{ tr("上記の見本に入れた MOD (フラクチャーの候補も) は、ツリーで狙い MOD として設定できます。同じ MOD をもう一度足す必要はありません", "Mods in the item above (fracture candidates too) can be set as target mods in the tree. No need to add the same mod again") }}</li></ul>
+        <button v-if="t.goals.value.length" type="button" data-tree-goal-tier-step2 class="g-btn sm self-end" :title="tr('狙うMODの一括ティア調整 (フラクチャーの候補 ✦ の段もここで決める)', 'Adjust target mod tiers (set fracture candidate tiers here too)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
         <TreeTierBulk v-if="tierOpen" frac @close="tierOpen = false" />
-        <TreeGoalQuality v-if="t.goalItem.value && !NO_QUALITY" :warn="qualityWarn" />
         <!-- 自動で嵌めた扱いのルーン (TreeGoalCard と同じ、10-26 オーナー) -->
         <TreeGoalRunes />
         <p v-if="t.goalItem.value?.note" data-tree-goal-problem class="rounded-md border border-rose-400/50 bg-[#2a1416] px-2 py-1 text-[12px] text-rose-100">{{ tr(`付けられない狙いがある: ${t.goalItem.value.note}`, `A target can't be added: ${t.goalItem.value.note}`) }}</p>

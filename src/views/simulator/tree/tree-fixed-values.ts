@@ -10,7 +10,6 @@ import { retext } from "../../../services/simulator/sim-engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { copyOfSample } from "../../../services/simulator/tree/tree-judge";
 import { DIVINE_LT, divineStart } from "../../../services/simulator/tree/tree-divine";
-import { flag } from "../../../web/release-flags";
 
 const LOW_ROLL = (): number => 0;
 
@@ -21,14 +20,7 @@ export function fixedValues(data: PatchData, doc: TreeDoc, item: StageItem, boxI
     /** その段が MOD にある (段の名前 T が 1 以上) */
     const has = (i: number): boolean => i >= 0 && tierRankOf(data, m.modId, i) > 0;
     if (!def || !has(m.tierIndex)) return m;
-    // フラクチャーした MOD も品に付いている段のまま (S-202 ②、スイッチ treeFracKeepTier)。スイッチの外は完成形の印の段の値に書き換える (10-27 モンキー 9 の 8)
-    const mark = m.fractured && !flag("treeFracKeepTier") ? goals.find((a) => a.fractured && a.modId === m.modId) : undefined;
-    const ti = mark ? tierIndexOf(data, mark.modId, mark.tier) : -1;
-    if (mark && has(ti) && ti !== m.tierIndex) {
-      const mt = makeStageMod(def, m.side, ti, LOW_ROLL);
-      const pv = mark.values?.length === mt.values.length ? mark.values : null;
-      return pv ? { ...m, tierIndex: ti, values: [...pv], ...retext({ ...m, tierIndex: ti }, pv, data) } : { ...m, tierIndex: ti, values: mt.values, textJa: mt.textJa, textEn: mt.textEn };
-    }
+    // フラクチャーした MOD も品に付いている段のまま (S-202 ②)
     // 道の手前の神の目標 (S-202): 以上の枝を通った箱は目標の値 (貼った値より先)
     const dv = boxId ? m.values.map((x, i) => divineStart(doc, boxId, { ...item, prefixes: [{ ...m, fractured: false }], suffixes: [] }, { modId: m.modId, vi: i }) ?? x) : null;
     const lowAt = makeStageMod(def, m.side, m.tierIndex, LOW_ROLL).values;

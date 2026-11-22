@@ -10,7 +10,6 @@
  */
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { mergedAway, mergedSameRow } from "../../../services/simulator/tree/tree-merge-open";
-import { flag } from "../../../web/release-flags";
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { judgeOf } from "./tree-hand-plan";
@@ -43,7 +42,7 @@ export function joinSameShape(doc: TreeDoc, id: string): void {
 function mergeIds(doc: TreeDoc): Set<string> {
   // 同じ段の同じ枠へまとめた箱 (S-66) からは引かない (描かない箱は親の線がまとめ先へ入り、描く箱は下の札「→ 同じ枠へ (n 段目)」で示す。11-11)
   // スイッチ treeLinesOnHover: 描いているまとめた箱からも引く (乗せた時だけ緑で出す、S-145)
-  const hov = flag("treeLinesOnHover") && flag("treeOwnHeight");
+  const hov = true;
   return new Set(Object.values(doc.boxes).filter((b) => b.back && !b.hand && !b.outs.length && b.parent && (!mergedSameRow(doc, b) || (hov && !mergedAway(doc, b)))).map((b) => b.id));
 }
 

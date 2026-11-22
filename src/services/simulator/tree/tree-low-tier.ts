@@ -5,7 +5,6 @@
  * 判定は外れの式 (tree-miss の isMissMod = エンジンの aimHits、段の番号) と系統 (E-11a) だけ。前に作った低ティアの箱 (鍵 lt:<modId>) の名前・見分けは残す (前の木を開いた時)
  */
 import { familiesOf, type PatchData, type StageItem } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import { boxAims, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
@@ -47,10 +46,10 @@ export function lowTierAimOf(doc: TreeDoc, b: (Pick<TreeBox, "out" | "junkKey"> 
  * ほかの元素が塞がらないので見ない
  */
 export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKind }, after: StageItem, before?: StageItem, okLow?: ReadonlySet<string>): { why: string } | null {
-  if (!flag("lowTierBox") || !b.hand || effectOf(b.hand.currency) === "essence" || oc.out === "hit" || oc.out === "lost" || oc.out === "blocked") return null;
+  if (!b.hand || effectOf(b.hand.currency) === "essence" || oc.out === "hit" || oc.out === "lost" || oc.out === "blocked") return null;
   // (スイッチ lowTierJunk) この手で低い段が付いた人 (打つ前は持っていない) は止めず外れ MOD と同じ扱い = 結果の箱へ。止めるのは前の手で付いていた人だけ (11-16 オーナー「低ティアの扱いってそもそも1つ前に出た時云々じゃないの？」)
   // A を ☑ した手で付いた低い段 (okLow、lowTierOk) は前から持っていても止めない (外れの箱が ↩ で同じカオスへ戻った人、S-33g ①)
-  const junkNow = flag("lowTierJunk") && !!before;
+  const junkNow = !!before;
   const a = pickedOf(doc, b).find((x) => !x.anyEle && holdsLowTier(data, after, x) && !(junkNow && (!holdsLowTier(data, before!, x) || !!okLow?.has(lowTierKey(x)))));
   if (!a) return null;
   return { why: junkNow
@@ -62,7 +61,6 @@ export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { o
  * その手が ☑ した狙いで、打つ前は持たず後で低い段を持つ物を足し、低い段を持たなくなった物は外す
  */
 export function lowTierOk(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, ok: ReadonlySet<string>): ReadonlySet<string> {
-  if (!flag("lowTierJunk")) return ok;
   const goal = new Map((doc.memoAims ?? []).map((g) => [lowTierKey(g), g] as const));
   const next = new Set([...ok].filter((m) => { const g = goal.get(m); return !!g && holdsLowTier(data, after, g); }));
   for (const x of pickedOf(doc, b)) if (!x.anyEle && holdsLowTier(data, after, x) && !holdsLowTier(data, before, x)) next.add(lowTierKey(x));

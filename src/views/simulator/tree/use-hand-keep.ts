@@ -19,7 +19,7 @@ import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
 import { keepablesOf } from "./tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
-import { flag } from "../../../web/release-flags"; import { eleShown } from "../../../services/simulator/tree/tree-ele-any"; import { gradeKindOf } from "../../../services/simulator/tree/tree-grade-keep";
+ import { eleShown } from "../../../services/simulator/tree/tree-ele-any"; import { gradeKindOf } from "../../../services/simulator/tree/tree-grade-keep";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
 export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<StageItem | null>; held: Ref<string | null>; omens: Ref<string[]>; cardOf: (it: StageItem) => StageItem }) {
@@ -89,7 +89,6 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   // 初めは箱に置いてある手の物。前は同じ系へ持ち替えると箱の元の手の物に戻り、窓の中で替えた ☑ が消えた = レビュワー 2 の小 2)。覚えの無い系は既定
   const keepMemo = new Map<string, { checked: string[]; touched: boolean }>(o.current?.keep ? [[gradeKindOf(o.current.currency), { checked: o.current.keep.map(aimKey), touched: true }]] : []);
   watch(o.held, (h, was) => {
-    if (!flag("gradeKeepAll")) { touched = false; return; }
     if (was) keepMemo.set(gradeKindOf(was), { checked: [...checked.value], touched });
     const m = h ? keepMemo.get(gradeKindOf(h)) : undefined;
     touched = !!m?.touched;

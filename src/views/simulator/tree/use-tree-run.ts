@@ -16,7 +16,6 @@ import { noteCardRun } from "../recipe-card";
 import { track } from "../../../utils/track";
 import { capDivOf, runPrice } from "../../../services/simulator/tree/run-price";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 /** 回す人数 (帯の「100 人回した時」と同じ) */
 export const RUN_N = 100;
@@ -50,8 +49,6 @@ const PACE_MS = 60;
 /** 試しの 30 人 (test) は 1 人の途中でもこの間ごとに画面へ返す (11-09 猿: 見本のアミュで 1 人 0.24 秒ずつ 30 回固まった)。100 人回しは今までどおり 1 人ずつ */
 const SLICE_MS = 30;
 type Person1 = Parameters<NonNullable<TreeRunOpts["onPerson"]>>[0];
-/** 1 人目の 1 箱の間の元 (ms)。1 人目は 1 箱 20ms = この 1.5 倍の速さ (S-72d) */
-const FRAME_MS = 30;
 /** (スイッチ walkFast、S-72d 11-19) 1 箱の間 (ms、1900 箱ほどの道が約 5 秒で光り切る) と長い道の歩き全体の上限 (ms)。オーナー「5秒くらいでいいかな」「1900箱の目安ね」 */
 const WALK_FAST_MS = 2.6;
 const WALK_FAST_TOTAL = 5000;
@@ -111,7 +108,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     const capDiv = capDivOf(priceIn);
     // 種・値段を外から持たせている間は使い回さない (精査は種 1・木の相場で回している)
     // 1 人目の挑戦 (S-72c、スイッチ firstTry) は 100 人回しだけ。精査の 30 人には居ないので使い回さない
-    const first = flag("firstTry") && !opt.test && !view;
+    const first = !opt.test && !view;
     if (re && !rig && !first && seed === 1 && re.key === routeKeyOf(d) && re.startCost === startCost() && re.run.persons.every((p) => p.cost < capDiv)) {
       await nextTick();
       if (my === token) { raw.value = re.run; running.value = false; logRun(); }
@@ -134,8 +131,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
       const path = p1.visits.filter((v) => d.boxes[v.box] && d.boxes[v.box]!.out !== "pass");
       // 最初から一番速く = 1 箱 20ms、長い道は歩き全体を約 13 秒 (20 秒の 1.5 倍の速さ) に収める。輪の早送りは無し (S-72d)
       // (スイッチ walkFast、S-72d 11-19) 1 箱約 2.6ms・歩き全体を 5 秒までに (道は最後まで光らせる)
-      const fast = flag("walkFast");
-      const ms = Math.min(fast ? WALK_FAST_MS : Math.round(FRAME_MS / 1.5), (fast ? WALK_FAST_TOTAL : 20000 / 1.5) / Math.max(1, path.length));
+      const ms = Math.min(WALK_FAST_MS, WALK_FAST_TOTAL / Math.max(1, path.length));
       // 通った箱 (足跡)。全体表示の小さい倍率で速く進んでも、どこを通ったか残る (10-22 オーナー「機能してる？」、光る枠だけでは見えなかった)
       const trail = new Set<string>();
       const w0 = performance.now();

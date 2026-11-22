@@ -6,7 +6,6 @@
  * フラクチャー済みは ✦ のどれか 1 つが固定された物 (S-42「どの ✦ が固定されても当たり」)
  */
 import { computed, ref } from "vue";
-import { flag } from "../../../web/release-flags";
 import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem, minIlvlFor, tierIndexOf } from "../../../services/craft-stage/engine";
 import { startRarityOf } from "../../../services/craft-stage/spec/judge";
@@ -49,7 +48,7 @@ export function useTreeSearch() {
   /** 探せるか (4 MOD・フラクチャー済みは ✦ が要る) */
   const can = (k: TreeSearchKind): boolean => (k === "white" ? !noWhite.value : !!fracStats(k === "four" ? "explicit" : "fractured"));
   /** skill = 付与スキル (英語の名前、U-12f・スイッチ tradeSkill。null = どれでも) */
-  async function search(k: TreeSearchKind, skill: string | null = flag("tradeSkill") ? grantedSkill.value : null): Promise<void> {
+  async function search(k: TreeSearchKind, skill: string | null = grantedSkill.value): Promise<void> {
     const base = t.doc.value.base;
     const gs = skill ? { grantedSkill: skill } : {};
     if (k === "white") return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: "normal", ilvlMin: ilvlMin.value, stats: [], noSanctified: true }));

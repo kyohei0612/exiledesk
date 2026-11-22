@@ -8,7 +8,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { aimKey, fractureMarks, type Aim } from "../../../services/simulator/tree/tree-model";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { allMods } from "../../../services/craft-stage/engine";
@@ -19,7 +18,6 @@ import type { EleSingle } from "./use-ele-aims";
 const props = defineProps<{ aims: readonly Aim[]; checked: readonly string[]; noMod: boolean; noModTitle: string; big?: boolean; free?: boolean; fracIds?: readonly string[]; seconds?: Readonly<Record<string, Aim>>; singles?: Readonly<Record<string, EleSingle[]>>; shownOf?: (a: Aim, fam: string) => boolean }>();
 const emit = defineEmits<{ toggle: [a: Aim]; single: [a: Aim, fam: string] }>();
 const t = useTree();
-const ON = flag("aimGroups");
 /** 同じ MOD か (木の狙いの比べ sameAimMod。段は見ない) */
 const same = (x: Aim, a: Aim): boolean => { const d = s.data.value; return !!d && sameAimMod(d, x, a); };
 /** 完成形のカードの順 (プレ → サフィ、カードの行の順)。カードに無い狙いは完成形の設定の順で後ろ */
@@ -36,7 +34,6 @@ const fractured = computed(() => !!props.fracIds?.length);
 const isFixed = (a: Aim): boolean => !!props.fracIds?.some((id) => same({ modId: id, tier: a.tier }, a));
 const isFrac = (a: Aim): boolean => marks.value.some((g) => same(g, a));
 const groups = computed((): Array<{ key: string; title: string | null; list: Aim[] }> => {
-  if (!ON) return [{ key: "all", title: null, list: [...props.aims] }];
   // 狙い MOD の段にはフラクチャーの候補も混ぜる (11-16 オーナー「プレ候補は狙いMODにも混ぜる約束やろ　両対応させるはず」、S-22e)。☑ は段ごとに別 (下の rowOn)
   const all = [...props.aims].sort((a, b) => rank(a) - rank(b)), fr = all.filter(isFrac);
   if (!marks.value.length) return [{ key: "rest", title: null, list: all }];
@@ -55,7 +52,7 @@ const on = (a: Aim): boolean => props.checked.includes(aimKey(a));
  * どちらかに ☑ があれば手の当たりの狙い (付けば当たり) は同じ。どの段で付けたかは窓の中だけで覚え、開き直した手はフラクチャーの候補の段に出す
  */
 const ticks = ref(new Set<string>());
-const dual = (a: Aim): boolean => ON && marks.value.length > 0 && !fractured.value && isFrac(a);
+const dual = (a: Aim): boolean => marks.value.length > 0 && !fractured.value && isFrac(a);
 const rowOn = (a: Aim, g: string): boolean => {
   if (!dual(a) || !on(a)) return on(a);
   const k = aimKey(a), any = ticks.value.has(`frac|${k}`) || ticks.value.has(`rest|${k}`);
@@ -97,6 +94,6 @@ const head = "mt-1.5 text-[11px] font-bold text-amber-200/80 first:mt-0";
     </template>
   </template>
   <slot name="mid" />
-  <span v-if="ON && free && marks.length" data-tree-hand-aim-group data-group="free" :class="head">{{ tr("狙い無し", "No target") }}</span>
+  <span v-if="free && marks.length" data-tree-hand-aim-group data-group="free" :class="head">{{ tr("狙い無し", "No target") }}</span>
   <slot />
 </template>

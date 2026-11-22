@@ -14,7 +14,6 @@ import { autoTarget, foldAround, linkByContent, pruneByContent } from "../../../
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { clearHand, setHand, subtree, type Hand, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import type { PatchData } from "../../../services/craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 
 /** 続ける段の上限 (消せる MOD は多くて 8 なので届かない、壊れた木の止め) */
 const DEPTH_MAX = 12;
@@ -33,15 +32,14 @@ export function extendAnnul(data: PatchData, d: TreeDoc, roots?: readonly string
   // 残したい MOD (☑) のある消去は、狙いの残る結果の箱では続けない = 置いた手の結果の箱だけ (全部外れになった箱からは続ける)。☑ の無い消去 (全部消えてよい) は今までどおり止まる所まで続ける。
   // 開く時 (toward) は 1 回に 1 段だけ続け、呼ぶ側がそのたびに保存の決めを置く (まとめて続けてから置くと、続きの下の保存の決めが置かれない木があった = オーナーの木の 11 個)。
   // ☑ のある消去は開く時だけ、前に保存した決めへ着くのに要る箱に限って続ける (自動の消去は保存していないので、続けないと下の人の決めの置き場が無くなる)
-  const stop = flag("treeNoAnnulAuto");
   const keeps = (h: Hand): boolean => !!h.keep?.length;
   // 開いている途中の木は、保存の手を置き直すたびの続き (applyPick・整理から来る toward 無しの呼び) を止める。続きは開く側が 1 段ずつ足す
-  if (stop && !toward && opening.has(d)) return 0;
+  if (!toward && opening.has(d)) return 0;
   // お告げ付きの消去は続けない (人が置いた分だけ。11-08 オーナー「お告げありの消去は自動でやらない」)
   const plain = (id: string): boolean => { const h = d.boxes[id]?.hand; return isAnnulHand(h) && !h.omens.length; };
   let front = (roots ?? Object.values(d.boxes).filter((b) => isAnnulHand(b.hand)).map((b) => b.id)).filter(plain);
   let made = 0;
-  for (let depth = 0; depth < (stop && toward ? 1 : DEPTH_MAX) && front.length; depth++) {
+  for (let depth = 0; depth < (toward ? 1 : DEPTH_MAX) && front.length; depth++) {
     const kids = front.flatMap((id) => d.boxes[id]!.outs).filter((id) => open(d.boxes[id]));
     if (!kids.length) break;
     // 配置は段の頭で 1 回 (つなぎ・まとめは子の代表を変えないので、後の決めにもそのまま使う)
@@ -54,7 +52,7 @@ export function extendAnnul(data: PatchData, d: TreeDoc, roots?: readonly string
       // (11-12 オーナー「何か1つでも残ってたら自動で消去は無しで１つずつ手打ち。その中で全部ハズレになる瞬間あるでしょ？その時からは自動って話ね。」)
       // 残したい MOD に選んだ物 (完成形に無いエッセンスの MOD も選べる、S-27b) が品に残っている間も狙いが残る箱 = 続けない
       const keptOn = (): boolean => !!f && [...f.item.prefixes, ...f.item.suffixes].some((m) => (h?.keep ?? []).some((a) => sameAimMod(data, a, { modId: m.modId, tier: 1 })));
-      if (!open(b) || !f || f.note || !isAnnulHand(h) || (stop && (toward ? !toward(id) : keeps(h) && (j.holdsAim(id) || keptOn())))) return [];
+      if (!open(b) || !f || f.note || !isAnnulHand(h) || (toward ? !toward(id) : keeps(h) && (j.holdsAim(id) || keptOn()))) return [];
       // MOD が 1 つ (✦ も数える) になるまで続ける = 最後はプレ 1 つかサフィ 1 つ (11-06 オーナー「0になるまでじゃなくて１MODになるまでな サフィプレ1つずつになるだろ最終」。
       // 前は消去の結果が 1 つの所で止め、全部消えてよい消去が [エッセンス / ✦] で止まった)。消せる MOD が無い (結果 0) 時も止める。
       // 残したい MOD が消える枝は消せる物に数えない (残したい MOD は木の側の物でエンジンは知らない。同じ MOD かはエンジンの当て方 sameAimMod、✦ はエンジンが消さない)。
@@ -63,7 +61,7 @@ export function extendAnnul(data: PatchData, d: TreeDoc, roots?: readonly string
       // (スイッチ annulLastOne) 数えるのは消せる MOD だけ (✦・残すと決めた MOD を引く)。✦ + 1 MOD の箱は続けず未設定で出す = カオスを打てる最後の形
       // (11-14 オーナー「一応カオススパム用で１MOD残してね？」。前は ✦ も数え、✦ だけの箱まで消してから人がカオスに替えていた)
       const all = [...f.item.prefixes, ...f.item.suffixes];
-      const mods = flag("annulLastOne") ? all.filter((m) => !m.fractured && !kept(m)).length : all.length;
+      const mods = all.filter((m) => !m.fractured && !kept(m)).length;
       return mods > 1 && (stepOutcomes(data, f.item, h.currency, engineOmens(h)) ?? []).some((o) => !o.void && !(o.removed ?? []).some(kept)) ? [{ id, h }] : [];
     });
     if (!go.length) break;

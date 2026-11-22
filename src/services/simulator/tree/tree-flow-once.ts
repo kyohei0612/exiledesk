@@ -5,7 +5,6 @@
  * 覚えるのは画面に出ている木だけ (組み替えの途中の写し = edit の中の木は書き換えながら引くので毎回作る)。frameSigOnce (S-196d) と同じ考え
  */
 import type { TreeDoc } from "./tree-model";
-import { flag } from "../../../web/release-flags";
 
 let shown: TreeDoc | null = null;
 /** 画面に出ている木を知らせる (tree-frame の setSigShown から) */
@@ -17,7 +16,7 @@ let memo = new Map<string, { d: TreeDoc; dep: unknown; v: unknown }>(), clearing
  * 返す物は呼ぶ側で書き換えない (書き換える所は写してから)
  */
 export function flowOnce<T>(name: string, d: TreeDoc, dep: unknown, make: () => T): T {
-  if (d !== shown || !flag("drawOnce")) return make();
+  if (d !== shown) return make();
   const had = memo.get(name);
   if (had && had.d === d && had.dep === dep) return had.v as T;
   const v = make();

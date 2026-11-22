@@ -12,7 +12,6 @@ import type { TreeDoc } from "./tree-model";
 import { centerMerged, drawnKids, rowLayout, stackEnds } from "./tree-row-tops";
 import { outRank } from "./tree-layout";
 import { bandsTogether } from "./tree-band";
-import { flag } from "../../../web/release-flags";
 import { keepOrder, type KeptOrder } from "./tree-place-order";
 import { wideOrder, wideX } from "./tree-place-wide";
 import { frontOf, keptHasOrder, takeFront } from "./tree-front-path";
@@ -38,7 +37,7 @@ export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: 
   const memo = new Map<string, string[]>();
   // (S-142k、スイッチ treeTidyOnDone) 組んでいる間に手を置いて新しく出た子の枠は、出た瞬間に 狙いどおり (当たり) → 未設定 → 残り (自動の ↩ など決まった物) の順。
   // 開いた時・並べ直しの時 (控えが空) と、もうある箱 (控えのある親) は今の順のまま (11-13 オーナー「狙い通りが一番左やね枝出る内の」「その次未設定って感じで」)
-  const fresh = keptHasOrder(kept) && flag("treeTidyOnDone"), unset = fresh ? new Set(unsetBoxes(d)) : null;
+  const fresh = keptHasOrder(kept), unset = fresh ? new Set(unsetBoxes(d)) : null;
   const freshOrder = (ks: string[]): string[] => { const g = (k: string): number => (d.boxes[k]?.out === "hit" ? 0 : unset!.has(k) ? 1 : 2); return ks.map((k, i) => ({ k, i })).sort((a, z) => g(a.k) - g(z.k) || a.i - z.i).map((x) => x.k); };
   const kidsOf = (id: string): string[] => {
     let ks = memo.get(id);
@@ -58,9 +57,9 @@ export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: 
   };
   const L = rowLayout(d, heightOf);
   // (S-142j ②、スイッチ hitsSide) 箱と箱の横の間は倍 (11-14 オーナー「枠通しの横枠だけど倍あげようか　詰めすぎてもね？」)
-  const g = flag("hitsSide") ? 2 : 1;
+  const g = 2;
   const links = linkTargets(d);
-  const xs = wideX(d, L, kidsOf, chipW, { leaf: GAP_LEAF * g, deep: GAP_DEEP * g, reserve: !flag("hitsSide") }, (id) => [...stacked.values()].includes(id), new Set(links.keys()), flag("laneBuild") ? lanePath(d)?.path ?? null : null, links); // (S-142p、開発版だけ) 理想手のレーンを先に、残りはその右
+  const xs = wideX(d, L, kidsOf, chipW, { leaf: GAP_LEAF * g, deep: GAP_DEEP * g, reserve: false }, (id) => [...stacked.values()].includes(id), new Set(links.keys()), lanePath(d)?.path ?? null, links); // (S-142p、開発版だけ) 理想手のレーンを先に、残りはその右
   for (const [id, x] of xs) {
     const b = d.boxes[id]!, r = L.rows.get(id);
     b.x = Math.round(x);

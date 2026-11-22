@@ -10,7 +10,6 @@ import { subtree, type Aim, type Hand, type HandKind, type TreeDoc } from "../..
 import { applyPick, type OnlyOut } from "./tree-hand-plan";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { frameSiblings } from "../../../services/simulator/tree/tree-whittle-scene";
-import { flag } from "../../../web/release-flags";
 
 /** 聞いている間の中身 (null = 聞いていない)。n = 消える手の数、go = 「消して進む」でやる事 */
 export const laneAsk = ref<{ n: number; go: () => void } | null>(null);
@@ -36,14 +35,14 @@ export const laneText = (n: number): string => tr(`この削減で分けたほ�
  * ほかの枠の手が消えなければ空の字 (今までの字のまま)
  */
 export function laneNoteOf(doc: TreeDoc, id: string, h: Hand | null, kind: HandKind | null, aims: Aim[], pre: string | null, only: OnlyOut): string {
-  if (!flag("treeLaneAsk") || !h || !kind) return "";
+  if (!h || !kind) return "";
   const n = laneLossOf(toRaw(doc), id, (d) => { applyPick(d, id, h, kind, aims, pre, only); });
   return n ? laneText(n) : "";
 }
 
 /** 箱 id の手を変える前に通す口: ほかの枠の手が消えるなら聞き、消えなければすぐ go。told = 手の窓の確かめでもう伝えた (聞かない) */
 export function askLane(doc: TreeDoc, id: string, op: (d: TreeDoc) => void, go: () => void, told = false): void {
-  const n = flag("treeLaneAsk") && !told ? laneLossOf(doc, id, op) : 0;
+  const n = !told ? laneLossOf(doc, id, op) : 0;
   if (n) laneAsk.value = { n, go }; else go();
 }
 

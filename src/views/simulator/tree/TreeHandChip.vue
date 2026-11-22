@@ -15,7 +15,6 @@ import { parseRuneKey } from "../../../services/craft-stage/engine";
 import { isWhittleHand, type LvClass } from "../../../services/simulator/tree/tree-whittle";
 import { lvLook } from "./tree-whittle-marks";
 import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
-import { flag } from "../../../web/release-flags";
 
 /** hand が無い = 分かれ目の札 (split = 行の数。打たずに分ける、10-22) */
 /** room = 札の幅の上限 (ツリーの座標、use-tree-edges の chipRoom) */
@@ -52,7 +51,7 @@ const maxW = computed(() => `${Math.round(props.room / (props.inv * CHIP_K))}px`
 /** 札の名前 (カレンシー・お告げ)。2 つ以上は 1 つずつ行に分け頭に「・」、行の中は折らず札は横に太くなってよい (S-142m、11-16 オーナー「・で区切って3行にしてくれ」) */
 const names = computed(() => (props.hand ? [props.hand.currency, ...props.hand.omens].map((k) => handName(k)) : []));
 /** (スイッチ chipIconRows、S-142m) 2 つ以上の札はアイコンを横に並べず、名前の行ごとに頭へ縦に積む (11-17 オーナー「横じゃなく縦に重ねてくれ 全部ね手の札」)。アイコンの無い物は同じ幅を空ける */
-const rows = computed(() => (props.hand && flag("chipIconRows") && names.value.length > 1 ? [props.hand.currency, ...props.hand.omens].map((k) => ({ k, icon: iconOf(k), name: handName(k) })) : null));
+const rows = computed(() => (props.hand && names.value.length > 1 ? [props.hand.currency, ...props.hand.omens].map((k) => ({ k, icon: iconOf(k), name: handName(k) })) : null));
 /** 札の倍率 (画面の倍率の戻し × 札の大きさ、スイッチ hitsSide で 1.5 倍) */
 const sc = computed(() => String(props.inv * CHIP_K));
 /**

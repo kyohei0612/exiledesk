@@ -14,7 +14,6 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { useDismiss } from "../../../utils/use-dismiss";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { fixedAfter, isAimMod, lowerGoalTier, lowerPlainTier, pinPlainTier } from "../../../services/simulator/tree/tree-tier-down";
-import { flag } from "../../../web/release-flags";
 import { sideOfMod } from "../../../services/craft-stage/engine";
 import { runTreeSteps } from "../../../services/simulator/tree/tree-run";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
@@ -30,10 +29,8 @@ useDismiss(() => true, [box], () => emit("close"));
 
 /** plain = ✦ の印の狙いの普通側の行 (S-10g、fracDual)、base = その行の今の段 */
 interface Line { goal: Aim; head: string; locked: boolean; plain: boolean; base: number; tiers: { tier: number; text: string; ilvl: number }[] }
-/** 2 つ持ち (S-10g): ✦ の印が 2 つ以上の時、✦ の狙いを ✦ 側 / 普通側の 2 行に (どこから開いても) */
-const DUAL = flag("fracDual");
-const upOn = computed(() => flag("tierUp"));
-const dualOn = computed(() => DUAL && t.goals.value.filter((a) => a.fractured).length >= 2);
+const upOn = computed(() => true);
+const dualOn = computed(() => t.goals.value.filter((a) => a.fractured).length >= 2);
 /** 狙いごとの行 (この MOD の段だけ。今の段から下へ) */
 const lines = computed<Line[]>(() => {
   const data = s.data.value;

@@ -17,7 +17,6 @@ import { pauseUiTallyWhen } from "../../../web/ui-tally";
 import { DRAFT_WHY, ECHO_OMEN, SPELL, TUT_GOALS, goalMatches, isTutorialDoc, rolesOf, tutorialDoc, type Role, type TutNames } from "./tut-route";
 import { wayName } from "../tree/tree-attach";
 import { liveSteps, tutData, type TutStepDef } from "./tut-data";
-import { flag } from "../../../web/release-flags";
 import { aimSel, aimsChecked, checked, doneButton, handOpen, holding, inFrame, keepSel, omenOn, omensOnNow, shelfSel, shown } from "./tut-dom";
 import { overviewOpen, phoneIndex, phoneNow } from "./use-sim-tutorial-phone";
 
@@ -56,7 +55,7 @@ const pickOk = (d: TreeDoc, st: Extract<TutStepDef, { kind: "pick" }>): boolean 
 /** 完成形 = 4 つが付け方どおり、ほかは無し、品質は狙わない */
 const goalOk = (d: TreeDoc): boolean => {
   const aims = d.memoAims ?? [];
-  return aims.length === TUT_GOALS.length && TUT_GOALS.every((g) => goalMatches(aims.find((a) => a.modId === g.modId), g)) && (flag("noGoalQuality") || (!!d.goalQualityNo && !d.goalQualityOn));
+  return aims.length === TUT_GOALS.length && TUT_GOALS.every((g) => goalMatches(aims.find((a) => a.modId === g.modId), g));
 };
 /** 始め方: フラクチャー済みから (✦ の MOD は start.mods でなく完成形の印から読む = tree-start-choice) */
 const startOk = (d: TreeDoc): boolean => !!d.fracAsked && d.start?.from === "fractured" && (d.memoAims ?? []).some((a) => a.fractured && a.modId === SPELL);
@@ -120,7 +119,7 @@ export function inChecks(st: HandStep, k: (s: string) => string, names: TutNames
   if (st.aim && shown(aimSel(st.aim)) && !checked(aimSel(st.aim))) return { key: k("aim"), target: aimSel(st.aim), draft: say(`狙う MOD の「${names.mod(st.aim)}」に ☑ を入れる`, `Check "${names.mod(st.aim)}" under target mods`) };
   if (st.free && shown("[data-tree-hand-free]") && !checked("[data-tree-hand-free]")) return { key: k("free"), target: "[data-tree-hand-free]", draft: say("「狙い無し」に ☑ を入れる (何が付いても次へ)", "Check \"No target\" (anything counts)") };
   // 反響を外した人へ掛け直しを案内する。veilPickKeep の間は骨の窓の反響の ☑ が無いので、右のお告げの列だけを指す (S-32d ④)
-  const veilEcho = !flag("veilPickKeep");
+  const veilEcho = false;
   if (st.omens.includes(ECHO_OMEN) && !omenOn(ECHO_OMEN) && !(veilEcho && checked("[data-tree-hand-veil-echo]"))) {
     const sel = !veilEcho || shown(`[data-held-omens] [data-key="${ECHO_OMEN}"]`) ? `[data-held-omens] [data-key="${ECHO_OMEN}"]` : "[data-tree-hand-veil-echo]";
     return { key: k("echo"), target: sel, draft: say(`お告げ「${names.item(ECHO_OMEN)}」を掛ける (発現の候補を 1 回引き直す)`, `Apply "${names.item(ECHO_OMEN)}" (rerolls the reveal options once)`) };
@@ -155,7 +154,6 @@ function pcNow(c: TutCtx): TutNow {
     return attachScene(k, st.mod, st.tier, st.way, false, say(`「${names.mod(st.mod)}」の T${st.tier} の「付ける」→「${w}」`, `"${names.mod(st.mod)}" T${st.tier}: "Add" → "${w}"`));
   }
   if (st.kind === "goal") {
-    if (!flag("noGoalQuality") && (!d.goalQualityNo || d.goalQualityOn)) return { key: k("quality"), target: "[data-tree-goal-quality-no]", draft: say("「品質は狙わない」に ☑ を入れる", "Check \"No quality\"") };
     return { key: k("main"), target: "[data-tree-goal-done]", draft: say("「決めた (ツリーへ)」を押す", "Click \"Done (back to the tree)\"") };
   }
   if (st.kind === "start") return startScene(c, k);

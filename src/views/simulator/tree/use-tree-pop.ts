@@ -6,7 +6,6 @@ import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { BOX_H, BOX_W, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { useDismiss } from "../../../utils/use-dismiss";
 import type { useTreeFlow } from "./use-tree-flow";
-import { flag } from "../../../web/release-flags";
 
 export function useTreePop(doc: Ref<TreeDoc>, v: ReturnType<typeof useTreeFlow>) {
   const { viewOnly, pageZ } = v;
@@ -18,7 +17,7 @@ export function useTreePop(doc: Ref<TreeDoc>, v: ReturnType<typeof useTreeFlow>)
   const popSize = ref({ w: 0, h: 0 });
   /** 中の箱の本当の高さ (MOD の多い箱は最低の高さ BOX_H より高い)。スイッチ treePopFit: 窓の中の枠をこの高さにして、窓の地と置き場の数えが箱の下の「完成」「失敗」まで届く (S-147e2) */
   const boxH = ref(0);
-  const popBoxH = computed(() => (flag("treePopFit") ? Math.max(BOX_H, boxH.value) : BOX_H));
+  const popBoxH = computed(() => Math.max(BOX_H, boxH.value));
   // 測った値で窓の高さが変わるので次のコマで書く (同じコマで書くと ResizeObserver loop の知らせ、猿 21 11-16)
   let popRaf = 0;
   const popRo = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { cancelAnimationFrame(popRaf); popRaf = requestAnimationFrame(() => { const e = popEl.value; if (e) { popSize.value = { w: e.offsetWidth, h: e.offsetHeight }; boxH.value = e.querySelector<HTMLElement>("[data-tree-box-wrap]")?.offsetHeight ?? 0; } }); });
@@ -36,7 +35,7 @@ export function useTreePop(doc: Ref<TreeDoc>, v: ReturnType<typeof useTreeFlow>)
     let left = Math.max(8, Math.min(W / Z - pw - 8, ((b.x + BOX_W / 2) * z + x) / Z - BOX_W / 2 - 12));
     let top = Math.max(8, Math.min(top0 + H / Z - ph - 8, ((b.y + BOX_H / 2) * z + y) / Z - BOX_H / 2 - 12));
     // スイッチ treePopFit (S-147j): 下の限りは木の枠の下の端、未設定の帯が出ていれば帯の上 (窓の高さは箱の本当の高さ込み = popBoxH)
-    if (flag("treePopFit")) {
+    {
       const fr = popEl.value?.offsetParent as HTMLElement | null, bar = fr?.querySelector<HTMLElement>("[data-tree-unset-bar]")?.parentElement;
       const bottom = bar ? bar.offsetTop : fr?.clientHeight;
       if (bottom) top = Math.max(8, Math.min(top, bottom - ph - 8));

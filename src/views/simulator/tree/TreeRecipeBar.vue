@@ -23,9 +23,8 @@ import { simAct, simOp } from "../../../web/track";
 import { tr } from "../../../i18n/lang";
 import { toCss } from "../../../utils/zoom";
 import { withRoom } from "../../../state/simulator/tree-room";
-import { flag } from "../../../web/release-flags";
 /** (スイッチ recipeFullNotice、S-101c ②) この端末に保存できなかった時の赤い 1 行。× で閉じる (次に書けなかった時にまた出る)、次に書けたら消える */
-const fullNotice = computed(() => flag("recipeFullNotice") && recipeWriteFailed.value);
+const fullNotice = computed(() => recipeWriteFailed.value);
 const closeFull = (): void => { recipeWriteFailed.value = false; };
 
 const t = useTree();
@@ -128,7 +127,7 @@ function saveAs(): void {
 const askShare = ref(false);
 function openShare(): void {
   share.value = !share.value; pop.value = false; naming.value = false;
-  askShare.value = share.value && flag("shareSaveAsk") && !currentTreeRecipe.value && !props.view;
+  askShare.value = share.value && !currentTreeRecipe.value && !props.view;
 }
 function saveThenShare(): void {
   simAct("save");

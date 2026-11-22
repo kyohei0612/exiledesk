@@ -9,7 +9,6 @@ import { sideRoute } from "./tree-lines-grid";
 import { joinPath, mergeReqs } from "./tree-merge";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
-import { flag } from "../../../web/release-flags";
 
 /** 合流の線を引き直す前に、入力 (箱の位置・高さ) が変わらないのを待つ時間 */
 const SETTLE_MS = 120;
@@ -54,7 +53,7 @@ export function useTreeMerge(o: {
     const reqs = hid.size ? all.reqs.filter((r) => !off(r.id)) : all.reqs, lines = hid.size ? all.lines.filter((l) => !hid.has(l.from) && !hid.has(l.to)) : all.lines;
     // 避ける箱 = 描く箱。11-11 からまとめた箱も各親の下に描く (S-66) ので、描かないのはヒネコラのハズレの先頭へまとめた箱 (mergedAway) だけ。前は merged を全部外し、
     // 戻りの線がまとめた箱の上を通った (オーナーの木 lfUrzYOg の b26→b7 と b19、線の見張り L3。S-145、スイッチ treeOwnHeight)
-    const drawnBox = (id: string): boolean => (flag("treeOwnHeight") ? !mergedAway(d, d.boxes[id]!) : !d.boxes[id]!.merged);
+    const drawnBox = (id: string): boolean => (!mergedAway(d, d.boxes[id]!));
     // 統合の線 (当たり → 同じ状態の当たり) は向き合う辺どうしを、ほかの箱を避けて結ぶ (tree-merge の joinPath)
     const joinPaths = new Map<string, string>();
     // 手の札は幅が名前で変わるので広めに見る (札の幅の多くは 200 より狭い)。札は画面の大きさで一定 (倍率が低いと木の座標で広い) なので、
@@ -125,11 +124,8 @@ export function useTreeMerge(o: {
     if (inputKey) { if (drawn.size >= 8) drawn.delete(drawn.keys().next().value!); drawn.set(inputKey, { lines, paths }); }
     return { lines, paths };
   }
-  /** 帯の「線を全部表示」(このブラウザに覚える) */
-  const KEY = "exiledesk.tree.lines-all";
   // スイッチ simNoLineMemo: 帯の「線」を出さないので、覚えた入は見ず全員「切」(統合の線は乗せた箱だけ) に固定。覚えた値は書き換えない
-  const linesAll = ref((() => { try { return !flag("simNoLineMemo") && localStorage.getItem(KEY) === "1"; } catch { return false; } })());
-  watch(linesAll, (on) => { try { if (!flag("simNoLineMemo")) localStorage.setItem(KEY, on ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
+  const linesAll = ref(false);
   /** 乗せている箱 (線を濃く) と、少し待ってから出すホバーのカード (全部の箱・戻り先を選んでいる時の候補の箱も。オーナー 10-22「全てカードが出るように」) */
   const hoverBox = ref<string | null>(null);
   const cardBox = ref<string | null>(null);

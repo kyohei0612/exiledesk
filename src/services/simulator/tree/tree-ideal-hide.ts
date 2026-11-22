@@ -8,7 +8,7 @@
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
 import type { TreeBox, TreeDoc } from "./tree-model";
-import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
+import { DEV_BUILD } from "../../../web/release-flags";
 import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
 
@@ -19,21 +19,20 @@ const memo = new WeakMap<TreeDoc, { key: string; v: ReadonlySet<string> }>();
 
 /** 今隠す箱 (スイッチが閉じている・完成の印がある木は空) */
 export function idealHidden(d: TreeDoc): ReadonlySet<string> {
-  if (!flag("idealHide")) return NONE;
   return flowOnce("ideal", d, null, () => hiddenRaw(d)); // 画面の木は同じ流れで 1 回 (S-196i、スイッチ drawOnce)
 }
 function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   const bs = Object.values(d.boxes);
   // (S-142p、スイッチ laneBuild、開発版だけ・案) 完成を押した後も、理想手のレーン (当たりの道) に未設定が残る間は隠したまま。
   // レーンを全部組み終えた時に未設定をまとめて出す (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく。を繰り返したら」「そのあとに未設定が多分右側に出現する」)
-  if (bs.some((b) => b.done === "main") && !(flag("laneBuild") && (lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
+  if (bs.some((b) => b.done === "main") && !((lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
   // (S-142n4、スイッチ idealHideAll、開発版だけ・案) 完成の印が 1 つも無い間は、理想手の道の外を手のある箱も枝ごと全部隠す = 理想手を組む形。
   // 戻すで完成の前まで戻った時に、完成の後に組んだ外れの道 (手のある外れの箱とその下) が出たままだった (11-22 オーナー「ハズレMDOも表示されない理想手を組む形に戻して」)
-  if (flag("idealHideAll" as Flag) && !bs.some((b) => b.done === "main") && d.boxes.start) return offPath(d);
+  if (!bs.some((b) => b.done === "main") && d.boxes.start) return offPath(d);
   const key = bs.map((b) => `${b.id}:${b.out}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? (b.autoBack ? "a" : "b") : ""}${b.done ?? ""}`).join("|");
   const m = memo.get(d);
   if (m?.key === key) return m.v;
-  const part = flag("bothPartHide"), route = routeSet(d);
+  const part = true, route = routeSet(d);
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱は隠さない
   const v = new Set(bs.filter((b) => (HIDE_OUT.has(b.out) || (part && bothPart(d, b))) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack) && !route?.has(b.id)).map((b) => b.id));
   memo.set(d, { key, v });

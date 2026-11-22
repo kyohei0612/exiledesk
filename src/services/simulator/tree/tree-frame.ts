@@ -34,7 +34,6 @@ import { fullExample, isRecipeV1, pathKeysOf, RECIPE_V2, slimExample, toRecipeV1
 import type { Aim, TreeBox, TreeDoc } from "./tree-model";
 import { ODD_OUTS, oddOf, withOddKey, withoutOdd } from "./tree-odd";
 import { builtOf, type TreeBuilt } from "./tree-built";
-import { flag } from "../../../web/release-flags";
 
 /** 箱の配置: 代表の品・☑・枠の鍵。note = 決まりで出せなかった訳 (tooMany = 枝が多すぎる手、nobranch = この箱へ行く枝が無い、split = 分かれ目の下) */
 export interface Frame { item: StageItem; aimed: ReadonlySet<string>; key: string; p: number; note: string | null; /** 代表のほかにこの箱へ着く枝の品 (重い順、見本の種 2 以降 = 「見本を幾つか見る」所が 1 品の答えにならないように) */ alts?: readonly StageItem[] }
@@ -56,8 +55,6 @@ const missKey = (oc: Outcome): string => `${oc.out}${oc.hits.length ? `:${oc.hit
 const LOOK = 8;
 /** 重い順の LOOK の外から足す、外れの印 (g) の違う枝の数の上限 (1 箱ごと。多いと 8 MOD ワンドの開きが 0.5 → 1.1 秒) */
 const MARKED = 2;
-/** (S-21b) 狙いの MOD の組の違う軽い枝に手を当てる上限 */
-const ODD = 3;
 
 /**
  * 手の起こりうる行き先 (打たない)。数え上げで表せない手 (ルーン・品質・無限のエッセンスなど結果が 1 つに決まる物) は決まった種で 1 回当てるだけ、
@@ -178,7 +175,7 @@ let sigNow = new WeakMap<TreeDoc, string>(), sigClear = false, sigShown: TreeDoc
 /** 画面に出ている木を知らせる (use-row-settle が木を替えるたびに呼ぶ) */
 export const setSigShown = (d: TreeDoc): void => { sigShown = d; setFlowShown(d); };
 const sigOf = (doc: TreeDoc): string => {
-  if (!flag("frameSigOnce") || doc !== sigShown) return sigFull(doc);
+  if (doc !== sigShown) return sigFull(doc);
   let s = sigNow.get(doc);
   if (s === undefined) {
     sigNow.set(doc, (s = sigFull(doc)));
@@ -241,7 +238,7 @@ const EXAMPLES = new WeakMap<RecipeExample, { start: string; item: StageItem }>(
 
 /** (スイッチ aimsOnce) 配置を作る間は木を書き換えないので、1 回の囲み (holdDocSig、鍵は要る時だけ) の中で作る = 狙いの組・置き石・木の族を箱ごとに作り直さない */
 export function frameTree(data: PatchData, doc: TreeDoc): FrameTree {
-  return flag("aimsOnce") ? holdDocSig(doc, () => frameTreeIn(data, doc), true) : frameTreeIn(data, doc);
+  return holdDocSig(doc, () => frameTreeIn(data, doc), true);
 }
 function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
   return withTreeTune(doc, () => {
@@ -267,7 +264,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     // 親の手が削減なら、消えた MOD の MOD レベルを残った外れの下限に (S-65b、A-r1)。欲しい MOD は枝を作る時 (splitRaw) と同じ whittleCompare
     const exFloored = (o: string, ex: StageItem, from: Pick<Frame, "item" | "aimed">): StageItem => {
       const pid = doc.boxes[o]?.parent ?? "", ph = doc.boxes[pid]?.hand;
-      if (!flag("whittleFloor") || !ph || floorKeyOf(ex)) return ex;
+      if (!ph || floorKeyOf(ex)) return ex;
       const pex = exOf(pid), before = pex ?? from.item;
       if (pex && pex !== from.item && !floorKeyOf(pex)) carryFloors(data, from.item, pex, null);
       const wanted = isWhittleHand(ph) ? whittleCompare(data, doc, ph, from.aimed, before).wanted : null;
@@ -286,10 +283,10 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     let src: Src | undefined;
     /** ほかの形の枝で見本を埋めた箱 → その枝の元 (スイッチ oddStale: 元が替わったら埋め直してよい) */
     const setBy = new Map<string, Src>();
-    const stale = (s: Src | undefined): boolean => !!s && flag("oddStale") && frames.get(s[0]) !== s[1];
-    const cant: FrameCant[] = [], fams = treeFamilies(data, doc), gf = flag("junkFrameOnly") ? goalFamilies(data, doc, aims) : null;
+    const stale = (s: Src | undefined): boolean => !!s && frames.get(s[0]) !== s[1];
+    const cant: FrameCant[] = [], fams = treeFamilies(data, doc), gf = goalFamilies(data, doc, aims);
     // (S-196j) 木全体の鍵 = 箱の外の木 (と完成形の狙い・置き石)・中身の狙いの組・木の族・保存の例の札。始まりの代表は中身が同じなら前の物そのもの (下の段の覚えを使うため)
-    const reuse = flag("frameReuse") ? reuseOf(data, [part, contentAimsKey(data, doc), [...fams].sort().join(","), doc.examples ? Object.keys(doc.examples).sort().join(",") : ""].join("\n")) : null;
+    const reuse = reuseOf(data, [part, contentAimsKey(data, doc), [...fams].sort().join(","), doc.examples ? Object.keys(doc.examples).sort().join(",") : ""].join("\n"));
     if (reuse) { const s0 = frames.get("start")!, r0 = reuse.start; if (r0 && r0.key === s0.key && r0.note === s0.note && [...r0.aimed].sort().join() === [...s0.aimed].sort().join() && itemKeyOf(r0.item) === itemKeyOf(s0.item)) frames.set("start", r0); else reuse.start = s0; }
     /** 木の族を塞ぎうる MOD の組 (狙いも入る粗い分け。印の違う枝を探すだけ) */
     /** (S-21b) 満たしている完成形・木の狙いの組 (段の足りない物は満たさない = エンジンの aimHeldOn。偶然狙いが付いた枝を見分けるだけ) */
@@ -327,7 +324,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       // 1 つの箱に枠の違う品が着く (結果が 2 通り以上なのに箱が 1 つ = S-27d (ア) の外れ、11-11 ごめんね)。「どれか」の当たり・まとめた箱は人が選んだので見ない
       // 比べは箱をつなぐ時と同じ (keyForBox: この箱の手が要る時だけエッセンス・冒涜の外れの数を見る、S-201c。前は丸ごと比べ、消去の箱に偽の未設定 = r/y5msCmTe の b28)
       // 「いずれか」の狙いがある木は、余分に付いた元素耐性 (外れに数えない、S-10h ③) と外れを同じ形と見る (eleJunk。数・行き先は fitsItem のまま)。(スイッチ oddMixSkip、S-21b2) 外れ・打った後の箱では、この手で完成形の狙いが偶然付いた形 (冒涜で付いた置き石の枠 S-33h も) を比べに入れない = 回すと先へ進むか予期せぬで作り直す人 (r/VK1opGjg の b90)
-      const anyEle = (doc.memoAims ?? []).some((a) => a.anyEle), mixKey = (fr: Frame): string => keyForBox(doc, o, anyEle ? frameKeyOf(contentOf(data, doc, fr.item, fr.aimed, true)) : fr.key), plain = flag("oddMixSkip") && ODD_OUTS.has(c.out) ? all.filter((fr) => !oddIdx(fr.item, from.item).length) : all, mixAll = plain.length ? plain : all;
+      const anyEle = (doc.memoAims ?? []).some((a) => a.anyEle), mixKey = (fr: Frame): string => keyForBox(doc, o, anyEle ? frameKeyOf(contentOf(data, doc, fr.item, fr.aimed, true)) : fr.key), plain = ODD_OUTS.has(c.out) ? all.filter((fr) => !oddIdx(fr.item, from.item).length) : all, mixAll = plain.length ? plain : all;
       if (!c.anyOf?.length && !c.mergedOuts?.length && !c.merged && new Set(mixAll.map(mixKey)).size > 1) mixed.add(o);
       // 重い順の LOOK に入らない枝も、木の族を塞ぐ MOD の組が違えば 1 つずつ当てる (外れの印 (g) の違う枝、代表には選ばない)
       const seenSig = new Set(heavy.map((r) => famSig(r.item))), marks = new Set(all.map((fr) => blockMarkOf(data, doc, fr.item, fr.aimed))), marked: Frame[] = [];
@@ -368,12 +365,6 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       if (at) { const keys = new Set([markOf(best)]); for (const fr of [...all, ...marked]) { const k = markOf(fr); if (!keys.has(k)) { keys.add(k); hit.push(fr); extra.push({ at, f: fr, from: o, src }); } } }
       // (スイッチ oddShapes、S-21b) 代表と上で手を当てた枝のほか、付いている完成形の狙いの MOD の組が違う枝 (重い枝も) にも手を当てる。
       // 枠の鍵・外れの印が代表と同じでも、偶然狙いが付いた人は次の手の後に形が分かれる (バナナの 4 段目「打った後」の受け流し)。代表・見本には使わない
-      if (at && ODD_OUTS.has(c.out) && flag("oddShapes") && !flag("oddStop")) { // oddStop (S-21b 11-18): 箱を足さず、その人は予期せぬ狙い MOD で止めて作り直す
-        // 代表 (と上で当てた枝) に無い狙いを持つ枝だけ、まだ当てていない狙いごとに重い順の 1 本 (狙いが減った枝・同じ狙いの 2 本目は当てない = 組む時間)
-        const covered = new Set(hit.flatMap((fr) => [...heldSet(fr.item)]));
-        let n = 0;
-        for (const r of sorted) { if (n >= ODD) break; if (!anyAimMod(r.item, covered)) continue; const fresh = oddIdx(r.item, best.item).map((i) => canon[i]!).filter((k) => !covered.has(k)); if (!fresh.length) continue; for (const k of fresh) covered.add(k); extra.push({ at, f: pick(r), from: o, odd: true, src }); n++; }
-      }
       // 数値の両端の形 (前の rollEnds) は当てない: 木の数値は既定で段の下限、数値を決めるのは神の目標 (S-202 ②、11-06 オーナー)
       const alts = [...all, ...marked].filter((fr) => fr !== best).map((fr) => fr.item);
       return alts.length ? { ...best, alts } : best;
@@ -432,7 +423,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
         if (!v) continue;
         // 保存の例のアイテム (S-200 ⑦) がこの枠の組・兄弟の枠と同じ中身なら、差し替えた品の代わりに例を代表にする = 開き直しても組んだ時と同じ見本 (スイッチ treeLaneExample。見本の見た目だけ、割合 p は差し替えの物のまま)
         // 保存の例の外れが木の狙いの族を段の足りない形で取っていれば使わない (スイッチ junkFrameOnly、レビュワー 1 の 10)
-        const ex0 = flag("treeLaneExample") ? exOf(o) : null, ex = ex0 && !itemTaking(data, ex0, gf) ? exFloored(o, ex0, f) : null;
+        const ex0 = exOf(o), ex = ex0 && !itemTaking(data, ex0, gf) ? exFloored(o, ex0, f) : null;
         let rep: Pick<Frame, "item" | "aimed" | "key"> = { item: v.item, aimed: sib.aimed, key: sib.key };
         if (ex) { const am = nextAimed(data, doc, f.aimed, o, ex, f.item), key = frameKeyOf(contentOf(data, doc, ex, am)), w = whittleCompare(data, doc, wh, am, ex); if (key === sib.key && lvClassOf(ex, w.miss, w.side) === want) rep = { item: ex, aimed: am, key }; }
         return { ...sib, ...rep, p: sib.p * v.p, alts: undefined };
