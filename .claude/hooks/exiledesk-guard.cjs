@@ -23,9 +23,8 @@ const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
 const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-golden・check-engine-entry・check-release-tidy・owner-of・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
-// git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む (11-22: `git -c k=v commit`・`git --no-pager commit` で見張りが回らなかった)
-const GITP = String.raw`\bgit(?:\s+(?:-C\s+(?:"[^"]+"|'[^']+'|\S+)|-c\s+\S+|--no-pager|-P|--git-dir(?:=|\s+)\S+|--work-tree(?:=|\s+)\S+))*\s+`;
-const gitRe = (sub, flags = "") => new RegExp(GITP + sub, flags);
+// git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む。式は部品 fixonly.cjs の GITP 1 つ
+const gitRe = (sub, flags = "") => new RegExp(fixonly.GITP + sub, flags);
 
 // セッションの題の頭 → 触ってよい部 (owners.txt の部の名前)。ブラック・最終チェック長は全部の部を触るので載せない
 const DEPTS = [
@@ -298,6 +297,9 @@ process.stdin.on("end", () => {
       // git の外 (台本の置き場など) では git の文句を止めの理由に混ぜない
       const git = (args) => { try { return require("child_process").execSync(`git ${args}`, { cwd: root, encoding: "utf8", windowsHide: true, timeout: 5000, stdio: ["ignore", "pipe", "ignore"] }); } catch { return ""; } };
       git("diff --cached --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
+      // commit -a / --all は作業中の追われているファイルが全部入る (設計図の見張り・案 B も同じ物を見る)
+      const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
+      if (all) git("diff HEAD --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
       const amend = /--amend\b/.test(ecmd);
       let msg = ecmd;
       if (amend) {
@@ -329,16 +331,16 @@ process.stdin.on("end", () => {
       const code = [...new Set([...engine, ...owned])];
       // 経緯の紙 (docs/spec/history/) だけでは設計図を直した事にしない (11-22、再レビュー 2)
       const spec = list.some((f) => /docs\/spec\/(?!history\/)/.test(f));
-      const num = /\b[GYEMSURTD]-\d{2,3}[a-z]?\b/.test(msg);
+      const num = fixonly.numRe().test(msg);
       if (code.length && !spec && !num)
         block(`設計図が先 (G-20): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る。設計図に無い事なら先に設計図に書く`);
       // 足すのでなく直す (案 B、G-29 ③ と同じねらい・オーナー 11-23): 直し (fix) の commit で新しい部品・スイッチを足すだけで古い道を消していなければ、一言を求める
-      // commit -a / --all は作業中の物が全部入る (設計図の見張りも同じ)
-      const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
-      const text = fixonly.commitText(ecmd, root) || (amend ? git("log -1 --format=%B") : "");
-      if (fixonly.isFix(text) && !fixonly.FIX_WORD.test(text)) {
+      //    文が読めない (-F - に流したなど) 時は、fix の字がコマンドにあって足すだけなら、読める書き方を求める
+      const ct = fixonly.commitText(ecmd, root);
+      const text = ct.text || (amend && !ct.unreadable ? git("log -1 --format=%B") : "");
+      if ((fixonly.isFix(text) && !fixonly.FIX_WORD.test(text)) || (ct.unreadable && /\b(?:hot)?fix\b/i.test(ecmd))) {
         const added = fixonly.fixGaps(root, { pending, all, amend });
-        if (added.length) block(fixonly.fixWhy(added));
+        if (added.length) block(ct.unreadable ? fixonly.unreadWhy : fixonly.fixWhy(added));
       }
       // 枝の突き合わせを回す知らせ (G-51、オーナー 11-12「新しい挙動や追加の際だろうなそれやる時。」「ア」): エンジンの挙動か木の分け方の commit で、
       //    このセッションに scripts/sim-watch/branch を回した跡が無ければ 1 行知らせる (止めない)

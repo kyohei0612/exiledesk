@@ -1,35 +1,51 @@
 // 足すのでなく直す (G-29 ③ と同じねらい、オーナー 11-23「間違ったコードやルールは削除してから修正したルールで書き直す」)。
-// exiledesk-guard.cjs が commit の時に呼ぶ部品 (このファイルだけでは動かない)。
-//   commitText: commit の文 (heredoc・-m・-F) を取り出す。設計図の見張り (scripts/check-spec-tidy.mjs の N) にも渡す
+// exiledesk-guard.cjs が commit の時に呼ぶ部品と、見張りで共通の式 (このファイルだけでは動かない)。
+//   NUM: 設計図の番号の書き方 (guard・scripts/check-spec-tidy.mjs もここを読む)。GITP: git の前の全体の口
+//   commitText: commit の文 (here-string・heredoc・-m・-F) を取り出す。設計図の見張り (check-spec-tidy の N) にも渡す
 //   fixGaps (案 B): 直し (fix) の commit で、新しい部品 (ファイル・一番外の関数) やスイッチを足すだけで古い道を消していなければ、足した物の一覧を返す
 const fs = require("fs");
 const path = require("path");
 const cp = require("child_process");
 
-// commit の文。heredoc の中身 → -m / --message (いくつでも、git と同じく空行でつなぐ) → -F / --file の中身。取れなければ ""
+const NUM = String.raw`[GYEMSURTD]-\d{2,3}[a-z]?\d*x?`;
+const numRe = (flags = "") => new RegExp(String.raw`(?<![A-Za-z0-9])${NUM}`, flags);
+// git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む
+const GITP = String.raw`\bgit(?:\s+(?:-C\s+(?:"[^"]+"|'[^']+'|\S+)|-c\s+\S+|--no-pager|-P|--git-dir(?:=|\s+)\S+|--work-tree(?:=|\s+)\S+))*\s+`;
+
+// commit の文。commit の位置より後ろだけを見る (前の別の heredoc を取り違えない):
+//   PowerShell の here-string (@'…'@・@"…"@) → heredoc → -m / --message (いくつでも、空行でつなぐ) → -F / --file の紙。
+//   { text, unreadable } を返す。unreadable = -F - に流した・-m の中身が読めないなど、文があるのに取れなかった
 function commitText(ecmd, root) {
-  const doc = ecmd.match(/<<-?\s*["']?(\w+)["']?[^\n]*\n([\s\S]*?)\n\1(?=\s|$|\))/);
-  if (doc) return doc[2];
-  const at = ecmd.search(/\bcommit\b/);
-  const rest = at < 0 ? "" : ecmd.slice(at);
-  const ms = [...rest.matchAll(/(?:^|\s)(?:-m|--message)(?:\s+|=)("(?:[^"\\]|\\.)*"|'[^']*'|[^\s;&|]+)/g)].map((m) => m[1].replace(/^(["'])([\s\S]*)\1$/, "$2"));
-  if (ms.length) return ms.join("\n\n");
+  const at = ecmd.search(new RegExp(GITP + String.raw`commit\b`));
+  if (at < 0) return { text: "", unreadable: false };
+  const rest = ecmd.slice(at);
+  const ps = rest.match(/@(['"])\r?\n([\s\S]*?)\r?\n\1@/);
+  if (ps) return { text: ps[2], unreadable: false };
+  const doc = rest.match(/<<-?\s*["']?(\w+)["']?[^\n]*\n([\s\S]*?)\n\1(?=\s|$|\))/);
+  if (doc) return { text: doc[2], unreadable: false };
+  // -m は -am のようにまとめた口でも読む
+  const ms = [...rest.matchAll(/(?:^|\s)(?:-[a-zA-Z]*m|--message)(?:\s+|=)("(?:[^"\\]|\\.)*"|'[^']*'|[^\s;&|]+)/g)].map((m) => m[1].replace(/^(["'])([\s\S]*)\1$/, "$2"));
+  const good = ms.filter((m) => !/^@["']?$|^\$\(/.test(m));
+  if (good.length) return { text: good.join("\n\n"), unreadable: false };
+  if (ms.length) return { text: "", unreadable: true };
   const f = (rest.match(/(?:^|\s)(?:-F|--file)(?:\s+|=)("[^"]+"|'[^']+'|[^\s;&|]+)/) || [])[1];
-  if (f && f !== "-") try { return fs.readFileSync(path.resolve(root, f.replace(/^["']|["']$/g, "")), "utf8"); } catch {}
-  return "";
+  if (f === "-") return { text: "", unreadable: true };
+  if (f) try { return { text: fs.readFileSync(path.resolve(root, f.replace(/^["']|["']$/g, "")), "utf8"), unreadable: false }; } catch { return { text: "", unreadable: true }; }
+  return { text: "", unreadable: false };
 }
 // 文の 1 行目が fix / hotfix で始まる = 不具合の直し
 const isFix = (text) => /^(?:fix|hotfix)\b/i.test((String(text).split(/\r?\n/).map((s) => s.trim()).find(Boolean) || ""));
 // 通す一言: 「消した古い道: …」か「古い道は無い: …」と、同じ行に設計図の番号
-const FIX_WORD = /(?:消した古い道|古い道は無い)[:：][^\n]*?(?<![A-Za-z0-9])[GYEMSURTD]-\d{2,3}[a-z]?\d*/;
+const FIX_WORD = new RegExp(String.raw`(?:消した古い道|古い道は無い)[:：][^\n]*?(?<![A-Za-z0-9])${NUM}`);
 
 // 見るコード: src・server の .ts / .vue / .js (テストは除く)
 const CODE = (f) => /^(src|server)\//.test(f) && /\.(ts|tsx|js|mjs|cjs|vue)$/.test(f) && !/(^|\/)(tests?|__tests__|__mocks__)\/|\.(test|spec)\.[a-z]+$/.test(f);
-// 一番外 (字下げ 0) の関数: function f / const f = (…) => / const f = function
-const FN = /^(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]*)?=\s*(?:async\s+)?(?:function\b|(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]*?)?=>)/;
-// スイッチ = release-flags-list.ts の 2 字下げの鍵
+// 一番外 (字下げ 0) の関数: function f / const f = (…) => / const f = <T>(…) => / const f = function
+const FN = /^(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=]*)?=\s*(?:async\s+)?(?:function\b|(?:<[^>]*>\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*(?::[^=]*?)?=>)/;
+// スイッチ = release-flags-list.ts の 2 字下げの鍵と、一番外の大文字の切り替え (const X_MODE = true / false)
 const FLAG_FILE = /(^|\/)src\/web\/release-flags-list\.ts$/;
 const FLAG = /^ {2}([A-Za-z]\w*):/;
+const TOGGLE = /^(?:export\s+)?(?:const|let)\s+([A-Z][A-Z0-9_]*)\s*(?::\s*boolean\s*)?=\s*(?:true|false)\b/;
 
 // 差分 (-U0) を読んで、ファイルごとの足した行・消した行にする
 function parseDiff(text, out) {
@@ -68,19 +84,20 @@ function fixGaps(root, { pending = [], all = false, amend = false } = {}) {
     }
   }
   const files = [...new Set([...diffs.keys(), ...status.keys()])].filter(CODE);
-  const names = (lines) => lines.map((l) => { const m = l.match(FN); return m && (m[1] || m[2]); }).filter(Boolean);
-  const plusFn = new Set(files.flatMap((f) => names(diffs.get(f)?.plus || [])));
-  const minusFn = new Set(files.flatMap((f) => names(diffs.get(f)?.minus || [])));
-  const flagsOf = (k) => files.filter((f) => FLAG_FILE.test(f)).flatMap((f) => (diffs.get(f)?.[k] || []).map((l) => (l.match(FLAG) || [])[1]).filter(Boolean));
-  const plusFlag = new Set(flagsOf("plus")), minusFlag = new Set(flagsOf("minus"));
+  const pick = (re, k, only = () => true) => new Set(files.filter(only).flatMap((f) => (diffs.get(f)?.[k] || []).map((l) => { const m = l.match(re); return m && (m[1] || m[2]); }).filter(Boolean)));
+  const plusFn = pick(FN, "plus"), minusFn = pick(FN, "minus");
+  const plusFlag = new Set([...pick(FLAG, "plus", (f) => FLAG_FILE.test(f)), ...pick(TOGGLE, "plus")]);
+  const minusFlag = new Set([...pick(FLAG, "minus", (f) => FLAG_FILE.test(f)), ...pick(TOGGLE, "minus")]);
   const added = [
     ...files.filter((f) => status.get(f) === "A").map((f) => `ファイル ${f}`),
     ...[...plusFn].filter((n) => !minusFn.has(n)).map((n) => `関数 ${n}`),
     ...[...plusFlag].filter((n) => !minusFlag.has(n)).map((n) => `スイッチ ${n}`),
   ];
+  // 消した古い道がどこかに 1 つあれば通す (止めすぎを避ける。足した物と消した物の組までは見ない)
   const removed = files.some((f) => status.get(f) === "D") || [...minusFn].some((n) => !plusFn.has(n)) || [...minusFlag].some((n) => !plusFlag.has(n));
   return removed ? [] : added;
 }
 const fixWhy = (added) => `足すのでなく直す (案 B、G-29 ③ と同じねらい): 直し (fix) の commit で ${added.slice(0, 4).join("・")}${added.length > 4 ? " ほか" : ""} を足したが、古い道 (前の関数・ファイル・スイッチ) を消していない。間違った古い道は同じ commit で消してから書き直す。消した物が関数の中だけ・本当に古い道が無いなら、commit の文に「消した古い道: <何を消したか> (設計図の番号)」か「古い道は無い: <理由> (設計図の番号)」の 1 行を書く (例「古い道は無い: 新しい種類のお告げで前の扱いが無かった (E-33)」)`;
+const unreadWhy = "commit の文を見張りが読めない (-F - に流した・-m の中身が $(…) など)。直し (fix) の commit は、文を -m \"…\"・heredoc (-F - <<'EOF')・PowerShell の here-string (-m @'…'@) のどれかで書く (案 B の一言を読むため)";
 
-module.exports = { commitText, isFix, FIX_WORD, fixGaps, fixWhy };
+module.exports = { NUM, numRe, GITP, commitText, isFix, FIX_WORD, fixGaps, fixWhy, unreadWhy };
