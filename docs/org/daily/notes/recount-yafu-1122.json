@@ -1,0 +1,9 @@
+{
+ "what": "デイリー 11-22 やふやふの提出 (打ち方はオーナーが外れの枝を埋めた木、recipe-swap-yafu-1122.json) を 16:00 の検算と同じ runCost (お題の種・相場の写し、100 人、0.1.779 = main 050d2181d の作り) で 1 回回し、daily_tries の cost・rate を書き換えた (オーナー 11-23「入れ替えてデイリー乱数で1度回して正規の値段ださせたら？」)。recipe・checked は触っていない。本番の提出に組み上がった写し builtZ は無い (DAILY_BUILT は開発版だけ) ので、順位から開く木は打ち方から組み直す = オーナーの木。戻す時は before の cost・rate を同じ行へ。",
+ "topic_id": "d2026-11-22",
+ "nick_id": "n95a32935fad64355",
+ "before": { "cost": 75.7, "rate": 90, "score": 84.1 },
+ "after": { "cost": 75.7, "rate": 100, "score": 75.7 },
+ "others": [{ "name": "バナナ", "cost": 157.4, "rate": 100, "score": 157.4 }],
+ "order": "前後とも やふやふ 1 位・バナナ 2 位 (入れ替わりなし)"
+}
