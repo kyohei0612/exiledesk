@@ -8,6 +8,7 @@ import { openSharedRecipe } from "../../state/for-share/sim-links";
 import { closeDailyPage, openDailyPage } from "../../web/page";
 import { dailyPage, type DailyView } from "../../state/web-page";
 import { DAILY_BUILT, rankRecipeOf, viewPost } from "./daily-api";
+import { fillBothAims } from "./daily-both-aims";
 
 /** 開けたら true。今日の分・木が無い・つながらない時は false (画面が一言出す) */
 export async function openRankRecipe(id: string, name: string, day: string): Promise<boolean> {
@@ -19,6 +20,8 @@ export async function openRankRecipe(id: string, name: string, day: string): Pro
   viewPost(id, name);
   // シミュの「いずれかの元素耐性」(S-10h) の読み替えをさせない印。お題の判定は元素ごとなので、写しも元素ごとの狙いのまま開く (シミュ部長 49 と合わせ、11-14)
   if (t && typeof t === "object") (t as { eleAny?: number }).eleAny = 1;
+  // 「2 つとも付いた」箱の手の ☑ が保存で落ちた提出 (いずれか 2 本を偉大なる高貴などで狙った手) は、開く前に補う (11-23、daily-both-aims)
+  if (t && typeof t === "object") fillBothAims(t as { picks?: unknown; memoAims?: unknown });
   // 提出した時の形のまま開く印 (D-50h): 提出の数を渡す。写し builtZ は提出の木に入ったまま。受けるのはシミュの口 (版を比べず写しで開く・写しが無ければ注記)
   if (DAILY_BUILT && t && typeof t === "object" && got.cost != null && got.rate != null) (t as { dailyPast?: { cost: number; rate: number } }).dailyPast = { cost: got.cost, rate: got.rate };
   const code = await packJson({ v: 2, n: `${name} (${day})`, t });
