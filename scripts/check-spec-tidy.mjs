@@ -6,7 +6,7 @@
 //   E 向き: シミュ・デイリー・チュートリアルの紙に足した文が「エミュと同じ」で決まりを指す (E か U の番号を一緒に書けば通す)
 //   写しの知らせ (止めない): エンジン以外の紙に足した文にゲームの数があり E 番号が無い。控えは <tmp>/exiledesk-spec-copy-notes.log
 // 見るのは base (既定 HEAD) から「増えた分」だけ。前からある物では止めない (直す・短くする・移すは通る)。
-// 使い方: node scripts/check-spec-tidy.mjs [--root <dir>] [--base <rev>] [--only A|C] [--warn]
+// 使い方: node scripts/check-spec-tidy.mjs [--root <dir>] [--base <rev>] [--index [--worktree a.md,b.md]] [--only A|C] [--warn]
 //   落ちる時は 1 行ずつ訳を出して exit 1。--warn は出すだけで exit 0。
 import { readFileSync, readdirSync, existsSync, appendFileSync } from "node:fs";
 import os from "node:os";
@@ -26,13 +26,28 @@ const STATE = /有効|オーナー OK 済み|仮|未決|撤回|開発版だけ/;
 
 const git = (...a) => { try { return execFileSync("git", ["-C", root, ...a], { encoding: "utf8", maxBuffer: 1 << 27, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
 // --head <rev> = 作業場でなく、その commit の中身を見る (過去の commit への当て直し用)
+// --index = commit する中身 (index) を見る (フック G-46 の既定、11-22。作業中のファイルを見るとほかの書きかけで止まり、add の後の直しで通っていた)。
+//   --worktree a.md,b.md = 同じコマンドの git add / commit -- で入れる紙。まだ index に無いので、その紙だけ作業中のファイルを読む
 const head = arg("--head");
+const useIndex = !head && process.argv.includes("--index");
+const wt = new Set((arg("--worktree") || "").split(",").filter(Boolean).map((f) => path.basename(f.replace(/\\/g, "/"))));
+const onDisk = (f) => existsSync(path.join(root, SPEC, f));
 const files = head
   ? (git("ls-tree", "--name-only", `${head}:${SPEC}`) || "").split(/\r?\n/).filter((f) => f.endsWith(".md"))
-  : existsSync(path.join(root, SPEC)) ? readdirSync(path.join(root, SPEC)).filter((f) => f.endsWith(".md")) : [];
+  : useIndex
+    ? [...new Set([
+        ...(git("ls-files", "--", SPEC) || "").split(/\r?\n/).map((f) => f.slice(SPEC.length + 1)).filter((f) => f && !f.includes("/") && f.endsWith(".md")),
+        ...[...wt].filter((f) => f.endsWith(".md") && onDisk(f)),
+      ])]
+    : onDisk("") ? readdirSync(path.join(root, SPEC)).filter((f) => f.endsWith(".md")) : [];
+const read = (f) => {
+  if (head) return git("show", `${head}:${SPEC}/${f}`) ?? "";
+  if (useIndex && !wt.has(f)) return git("show", `:${SPEC}/${f}`) ?? "";
+  return onDisk(f) ? readFileSync(path.join(root, SPEC, f), "utf8") : "";
+};
 const now = new Map(), old = new Map();
 for (const f of files) {
-  now.set(f, head ? git("show", `${head}:${SPEC}/${f}`) ?? "" : readFileSync(path.join(root, SPEC, f), "utf8"));
+  now.set(f, read(f));
   old.set(f, git("show", `${base}:${SPEC}/${f}`) ?? "");
 }
 const changed = files.filter((f) => now.get(f) !== old.get(f));

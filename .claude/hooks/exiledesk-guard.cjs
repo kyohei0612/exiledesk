@@ -247,12 +247,14 @@ process.stdin.on("end", () => {
         git("diff-tree --no-commit-id --name-only -r HEAD").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
         msg += "\n" + git("log -1 --format=%B");
       }
+      // 同じコマンドの git add / commit -- で入れるファイル (まだ index に無いので、設計図の見張りはその紙だけ作業中の物を読む)
+      const pending = [];
       for (const m of ecmd.matchAll(/\bgit\s+(?:-C\s+\S+\s+)?add\s+([^;&|\n]+)/g))
-        m[1].split(/\s+/).filter((a) => a && !a.startsWith("-")).forEach((f) => files.add(winPath(f)));
+        m[1].split(/\s+/).filter((a) => a && !a.startsWith("-")).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       // commit の後の最後の「 -- 」からパス (後ろに ; echo などが続いても、文に ; があっても拾う)
       const after = ecmd.slice(ecmd.search(/\bgit\s+(?:-C\s+\S+\s+)?commit\b/));
       const dd = after.lastIndexOf(" -- ");
-      if (dd >= 0) after.slice(dd + 4).split(/[;&|\n]/)[0].split(/\s+/).filter(Boolean).forEach((f) => files.add(winPath(f)));
+      if (dd >= 0) after.slice(dd + 4).split(/[;&|\n]/)[0].split(/\s+/).filter(Boolean).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       const list = [...files].map((f) => f.replace(/\\/g, "/"));
       if (list.some((f) => HOOK_FILE.test(f)) && !fs.existsSync(HOOKS_MARK)) block(hooksWhy());
       const foreign = foreignFiles(input, list);
@@ -277,7 +279,11 @@ process.stdin.on("end", () => {
       //    設計図の入った commit は、その作業場の scripts/check-spec-tidy.mjs を回し、増えた分に落ちがあれば止める (台本の無い古い作業場は見ない)
       const tidy = path.join(root, "scripts", "check-spec-tidy.mjs");
       if (spec && fs.existsSync(tidy)) {
-        const r = require("child_process").spawnSync(process.execPath, [tidy, "--root", root], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+        // commit する中身 (index) を見る (11-22)。commit -a / --all は作業中の物が全部入るので、前どおり作業中のファイルを見る
+        const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
+        const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)docs\/spec\/[^/]+\.md$/.test(f));
+        const targs = all ? [tidy, "--root", root] : [tidy, "--root", root, "--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])];
+        const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000 });
         const lines = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
         if (r.status === 1 && lines.length)
           block(`設計図の散らばり (G-29・G-46・G-47): ${lines.slice(0, 4).join(" / ")}`);
