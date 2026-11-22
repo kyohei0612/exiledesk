@@ -1,6 +1,6 @@
 /**
  * tree-hand-plan.ts — 箱の次に打つ手の決め方 (TreeHandShelf.vue から分けた、2026-10-24)。棚の画面 (TreeHandShelf)・手を決めた時の組み替え (SimTreePage の pickHand)・
- * 開発の時だけの猿の口 (sim-monkey.ts) が同じ関数を呼ぶ (別の打ち方を作らない、メモ feedback-sim-no-own-logic)。中身はエンジンの入口と木の関数を呼ぶだけ
+ * 枝の突き合わせの台本 (scripts/sim-watch/branch の sweep) が同じ関数を呼ぶ (別の打ち方を作らない、メモ feedback-sim-no-own-logic)。中身はエンジンの入口と木の関数を呼ぶだけ
  */
 import { treeOrder } from "../../../services/simulator/tree/tree-order"; import { eleMarkOf, nextEleOnly } from "../../../services/simulator/tree/tree-ele-any"; import { withEleReuse } from "../../../services/simulator/tree/tree-ele-reuse";
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
@@ -217,7 +217,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
 }
 /**
  * 次に打つ手の窓の「当たりの箱にする MOD」の候補 = 付く MOD を選べない手 (FREE_EFFECTS) で付きうる完成の狙い (狙い無しでも繰り返しでもない形で hitAimsOf に聞く)。
- * 画面 (TreeHandShelf) と猿の口 (sim-monkey の hitChoices・add の opt.hitAims) が同じ物を呼ぶ
+ * 画面 (TreeHandShelf) と、なぜ付かないかの一言 (tree-aim-why) が同じ物を呼ぶ
  */
 export function hitChoicesOf(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem, p: Pick<HandPick, "held" | "omens" | "echo" | "veil">, goals: readonly Aim[]): Aim[] {
   // 印の無い木の乱数のフラクチャーも ☑ で狙いを選べる (候補 = 見本に付いている完成の狙い。スイッチ fracPick)
@@ -449,7 +449,7 @@ export function shelfKeysOf(data: PatchData, it: StageItem): string[] {
 /** 棚で持った物の残り (お告げ以外)。hitAims = 当たりの箱にする MOD (modId の並び、[] = 狙い無し。渡さないと付きうる狙い全部) */
 export type PickOpt = Omit<HandPick, "held" | "omens"> & { hitAims?: string[] };
 /**
- * 棚で選んだ物 → 手を決める時に渡す物一式 (棚の窓の決め方と同じ。猿の口 sim-monkey の add が呼ぶ)。problem があれば確定させない
+ * 棚で選んだ物 → 手を決める時に渡す物一式 (棚の窓の決め方と同じ。枝の突き合わせの台本 sweep も呼ぶ)。problem があれば確定させない
  */
 export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageItem, key: string, omens: string[], opt: PickOpt, goals: readonly Aim[]) {
   const afterQ = afterQualityOf(doc, id), autoCat = autoCatOf(data, doc, it);

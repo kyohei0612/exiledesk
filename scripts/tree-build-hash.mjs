@@ -11,7 +11,7 @@ import { join, relative } from "node:path";
 const ROOTS = ["src/services/simulator", "src/services/craft-stage", "src/services/htc", "src/vendor/poe2htc", "src/views/simulator/tree"];
 const EXT = /\.(ts|js|mjs|json)$/;
 /** 組み直しの結果 (箱・まとめ・判定) を変えない物 = 回す・最終チェック・題・画面の見張り・貼る口・値段 (入れると出しごとにほぼ毎回変わる、11-10 の数え) */
-const SKIP = /tree-run\.ts|tree-check\.ts|tree-frame-check|run-price|tree-base-cost|hole-check|[\\/]use-tree|tree-names|tree-open-first|tree-whittle-hint|tree-whittle-marks|sim-monkey|tree-dev-log|tree-lines|[\\/]paste[\\/]|start-cost|recipe-worker/;
+const SKIP = /tree-run\.ts|tree-check\.ts|tree-frame-check|run-price|tree-base-cost|hole-check|[\\/]use-tree|tree-names|tree-open-first|tree-whittle-hint|tree-whittle-marks|tree-dev-log|tree-lines|[\\/]paste[\\/]|start-cost|recipe-worker/;
 
 async function walk(dir) {
   const out = [];

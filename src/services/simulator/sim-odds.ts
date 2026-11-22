@@ -54,15 +54,13 @@ export function chaosAfterFix(data: PatchData, blank: StageItem, key: string, fi
  */
 /** 「3 MOD + 壁」で固定されうる MOD の数 (フラクチャーは MOD 4 つから、壁 1 つは固定されない)。S-43・S-44 の文 (sureFracText・tree-base-cost の札) も費用もこの数 */
 export const FRACTURE_POOL = 3;
-/** all = 候補を全部置く (✦ が複数の木の「4 MOD を買ってフラクチャー」= ✦ の MOD を全部持つベースを買う。FRACTURE_POOL まで、残りがほかの MOD。10-28 オーナー) */
-export function fractureOdds(data: PatchData, blank: StageItem, targets: readonly OddsTarget[], others = FRACTURE_POOL - 1, all0 = false): number {
+export function fractureOdds(data: PatchData, blank: StageItem, targets: readonly OddsTarget[], others = FRACTURE_POOL - 1): number {
   const t = targets[0];
   if (!t) return 0;
   const hit = modFor(data, t.modId, t.minTierIndex);
-  const more = all0 ? targets.slice(1, 1 + others).map((x) => modFor(data, x.modId, x.minTierIndex)) : [];
-  const filler = Array.from({ length: others - more.length }, (_, i) => ({ ...modFor(data, `(ほか ${i + 1})`, 0), family: `(ほか ${i + 1})`, side: (i % 2 ? hit.side : hit.side === "prefix" ? "suffix" : "prefix") as StageSide }));
+  const filler = Array.from({ length: others }, (_, i) => ({ ...modFor(data, `(ほか ${i + 1})`, 0), family: `(ほか ${i + 1})`, side: (i % 2 ? hit.side : hit.side === "prefix" ? "suffix" : "prefix") as StageSide }));
   const wall: StageMod = { ...modFor(data, "(壁)", 0), family: "(壁)", side: hit.side === "prefix" ? "suffix" : "prefix", desecrated: true, unrevealed: { floor: 0, altered: false, faction: null } };
-  const all = [hit, ...more, ...filler, wall];
+  const all = [hit, ...filler, wall];
   const item: StageItem = { ...blank, rarity: "rare", prefixes: all.filter((m) => m.side === "prefix"), suffixes: all.filter((m) => m.side === "suffix") };
   return fractureHit(data, item, targets).p;
 }

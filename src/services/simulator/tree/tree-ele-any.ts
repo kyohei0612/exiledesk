@@ -131,7 +131,7 @@ function syncAims(data: PatchData, d: TreeDoc): void {
 }
 
 /**
- * 前の木の読み替え (S-10h ④ = オーナー「Aだね」): 印 eleAny の無い木の、完成形の一般の火・冷気・雷の狙い (✦ と冒涜で付ける物は除く) と、
+ * 前の木の読み替え (S-10h ④ = オーナー「Aだね」): 印 eleAny の無い木の、完成形の一般の火・冷気・雷の狙い (付け方 ふつう / ✦ / 冒涜 のどれも = S-10h ①) と、
  * 木の中の同じ札を「いずれかの元素耐性」にする (段はそのまま、数は元素の数)。印を付けて返す (渡した物は書き換えない)。スイッチの off はそのまま (デイリーのお題の木は開く側が印 eleAny を付ける = 読み替えない、S-10h ④)
  */
 export function readEleAny<D extends TreeDoc>(data: PatchData, src: D): D {
@@ -146,7 +146,7 @@ export function readEleAny<D extends TreeDoc>(data: PatchData, src: D): D {
   }
   const d = JSON.parse(JSON.stringify(src)) as D;
   d.eleAny = 1;
-  const conv = new Set((d.memoAims ?? []).filter((a) => !a.fractured && a.via !== "desecrated" && isEleMod(data, a.modId)).map((a) => a.modId));
+  const conv = new Set((d.memoAims ?? []).filter((a) => isEleMod(data, a.modId)).map((a) => a.modId));
   if (!conv.size) return d;
   eachAim(d, (a) => { if (conv.has(a.modId)) a.anyEle = 1; });
   d.memoAims = tidyGoals(data, d.memoAims ?? []);

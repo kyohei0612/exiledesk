@@ -362,15 +362,15 @@ function toggleFracture(modId: string, tier: number): void {
 const MID_ROLL = (): number => 0.5;
 /**
  * 完成形のアイテム (木のベースに狙いを付けられる所まで付けた物、エンジンの入口 placeMods)。狙いは MOD の枠を超えてよい (10-23 オーナー、止めない): 乗らない物は left。
- * 印の MOD を先に付ける。印が 1 つならその MOD を ✦ で (2 つ以上はカードの fractureGroup で 1 行にまとめる)。ノーマル・マジックの完成形は前と同じ startItemOf
+ * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = S-11c)。ノーマル・マジックの完成形は前と同じ startItemOf
  */
 const goalItem = computed((): { item: StageItem; note: string | null; left: Array<Aim & { reason: string }> } | null => {
   const data = s.data.value, d = doc.value;
   if (!data) return null;
   const plain = goals.value.map((a) => ({ modId: a.modId, tier: a.tier }));
   if (goalRarity.value !== "rare") return { ...startItemOf(data, { ...d, memoAims: plain, start: { rarity: goalRarity.value, mods: goalRarity.value === "normal" ? [] : plain } }, MID_ROLL), left: [] };
-  const marks = goals.value.filter((a) => a.fractured), one = marks.length === 1;
-  const order = [...marks, ...goals.value.filter((a) => !a.fractured)].map((a) => ({ modId: a.modId, tier: a.tier, ...(one && a.fractured ? { fractured: true } : {}) }));
+  const marks = goals.value.filter((a) => a.fractured);
+  const order = [...marks, ...goals.value.filter((a) => !a.fractured)].map((a) => ({ modId: a.modId, tier: a.tier, ...(a.fractured ? { fractured: true } : {}) }));
   // 枠を増やす MOD を先に付ける。枠の数はエンジンの limitOf (S-04b)。前の「途中で消える」物 (S-30) は 11-07 に撤回したので狙いの外の物は無い
   const r = placeWithSlots(data, d.base, d.itemLevel, order, [], MID_ROLL, goalRunesOf(d));
   // 貼り付けで取り込んだ狙いは貼った素の値で出す (段の中央でなく、10-25 オーナー「コピペした時数値の変更が若干ある」)
