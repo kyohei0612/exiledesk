@@ -16,7 +16,7 @@ import type { StageItem } from "../../craft-stage/engine";
 import { mayHoldAim } from "./tree-lost";
 import { effectOf } from "./tree-hands";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep";
-import { makeRoom, pushRight, ROOM, spread } from "./tree-model-layout";
+import { makeRoom, oldLayout, pushRight, ROOM, spread } from "./tree-model-layout";
 
 /**
  * any = 狙い無しの手の結果 (何が付いても次へ進む「打った後」、オーナー 10-22 の適当打ち)。
@@ -438,7 +438,7 @@ export function addHit(d: TreeDoc, parentId: string, after?: string): string | n
   p.outs.splice(at, 0, b.id);
   // 左隣の箱のすぐ右に置き、重なる箱だけ右へ押す (前は兄弟を全部並べ直して、手で動かした箱も動き、下の箱どうしが重なった)
   const left = at > 0 ? d.boxes[p.outs[at - 1]!]! : null;
-  if (left) { b.x = left.x + BOX_W + ROOM + 4; b.y = left.y; } else spread(d, parentId);
+  if (left && oldLayout()) { b.x = left.x + BOX_W + ROOM + 4; b.y = left.y; } else spread(d, parentId); // スイッチ drawnBounds の間は置かない (並べが置く、S-147p)
   pushRight(d);
   return b.id;
 }

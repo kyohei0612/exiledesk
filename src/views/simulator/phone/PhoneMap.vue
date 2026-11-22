@@ -7,7 +7,8 @@
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { BOX_H, BOX_W, boundsOf } from "../../../services/simulator/tree/tree-model";
+import { BOX_H, BOX_W } from "../../../services/simulator/tree/tree-model";
+import { treeBounds } from "../../../services/simulator/tree/tree-drawn-bounds";
 import { backTargetsOf } from "../tree/tree-merge";
 import { OUT_LOOK, outName } from "../tree/tree-names";
 import { mapFolded } from "./map-fold";
@@ -44,7 +45,7 @@ const refold = (): void => { for (const k of stripOpen.value) toggleStripFold(k)
 const view = computed(() => {
   const d = q.doc.value, bs = Object.values(d.boxes).filter((b) => !hidden.value.has(b.id));
   if (!bs.length) return null;
-  const bd = boundsOf(d);
+  const bd = treeBounds(d); // スイッチ drawnBounds の間は描く箱だけ (S-147p)
   // 箱が少ない木で箱が枠いっぱいに膨らまないよう、描く大きさは幅 64px まで (10-26 夜オーナー「始めの箱がばかでかい」、1 つで 264×92 になっていた)
   const s = Math.min((cw.value - PAD * 2) / Math.max(1, bd.w), (ch.value - PAD * 2) / Math.max(1, bd.h), 64 / BOX_W);
   const ox = (cw.value - bd.w * s) / 2 - bd.x * s, oy = (ch.value - bd.h * s) / 2 - bd.y * s;

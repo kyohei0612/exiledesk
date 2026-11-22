@@ -3,6 +3,7 @@
  * tree-model.ts が 500 行を超えたので分けた (中身はそのまま移した)
  */
 import { addHit, BOX_W, boxAims, boxOuts, drop, makeRoom, mk, pushRight, ROOM, spread, subtree, type Aim, type OutKind, type SplitWhen, type TreeDoc } from "./tree-model";
+import { oldLayout } from "./tree-model-layout";
 
 /** 手のある箱に結果の箱を 1 つ足す (未設定の箱、S-21) */
 export function addOut(d: TreeDoc, parentId: string, out: OutKind, junkKey: string | undefined): string {
@@ -50,7 +51,7 @@ export function splitOuts(d: TreeDoc, id: string): string[] {
     const n = mk(d, k, p.id);
     p.outs.splice(p.outs.indexOf(after) + 1, 0, n.id);
     const left = d.boxes[after]!;
-    n.x = left.x + BOX_W + ROOM + 4; n.y = left.y;
+    if (oldLayout()) { n.x = left.x + BOX_W + ROOM + 4; n.y = left.y; } // スイッチ drawnBounds の間は置かない (並べが置く、S-147p)
     made.push(n.id); after = n.id;
   }
   delete b.mergedOuts;

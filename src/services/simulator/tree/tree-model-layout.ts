@@ -1,12 +1,22 @@
 /**
  * tree-model-layout.ts — 箱の配置の小物 (tree-model.ts から分けた、1 ファイル 500 行まで、10-28)。中身は前のまま。呼ぶ所は tree-model の出し直しから
  */
+import { flag, type Flag } from "../../../web/release-flags";
 import { BOX_H, BOX_W, GAP_X, GAP_Y, subtree, type TreeBox, type TreeDoc } from "./tree-model";
+
+/** スイッチ drawnBounds (S-147p): 木の外枠を描く箱だけで数える (tree-drawn-bounds)。表 (FLAGS) の 1 行はデザインの持ち物なので足すまで as Flag */
+export const drawnBoundsOn = (): boolean => flag("drawnBounds" as Flag);
+/**
+ * 手を足した時だけ動かす古い継ぎはぎ (spread・makeRoom・slideSiblings・pushRight、S-68b・S-86 の撤回の残り) を使うか。
+ * 位置は並べ (tree-place の placeTree、S-140) が描く箱に全部付け直すので、継ぎはぎが効くのは描かない箱の位置だけ (S-147p)。
+ * スイッチ drawnBounds の間は止める (外枠も描く箱だけ)。本番に入ったら継ぎはぎごと消す (sim-clean の layout-patch.diff)
+ */
+export const oldLayout = (): boolean => !drawnBoundsOn();
 
 /** 矢印の先の箱を親の下に並べ直す (子の下の箱も一緒に動かす) */
 export function spread(d: TreeDoc, parentId: string): void {
   const p = d.boxes[parentId];
-  if (!p) return;
+  if (!p || !oldLayout()) return;
   const n = p.outs.length;
   p.outs.forEach((id, i) => {
     const b = d.boxes[id]!;
@@ -23,7 +33,7 @@ export const ROOM = 24;
  */
 export function makeRoom(d: TreeDoc, parentId: string): void {
   const p = d.boxes[parentId];
-  if (!p?.outs.length) return;
+  if (!p?.outs.length || !oldLayout()) return;
   const mine = new Set(p.outs.flatMap((o) => subtree(d, o)));
   const others = Object.values(d.boxes).filter((b) => !mine.has(b.id));
   const hit = (dx: number): boolean => [...mine].some((id) => {
@@ -59,6 +69,7 @@ function slideSiblings(d: TreeDoc, parentId: string, hidden: (b: TreeBox) => boo
  * 重なっている箱を右へ押す (押すのは重なった右側の箱とその下だけ、ほかは動かさない)。横に当たりを足した時 (オーナー 10-22「箱を追加した時に枠が他の箱とかぶる」)
  */
 export function pushRight(d: TreeDoc): void {
+  if (!oldLayout()) return;
   for (let n = 0; n < 400; n++) {
     const bs = Object.values(d.boxes);
     let moved = false;
