@@ -1,7 +1,7 @@
 /**
  * tut-data.ts — シミュのチュートリアルの手順と文 (src/data/sim-tutorial.json) の読み込みと、手元の dev だけの保存
  * (2026-10-26 夜オーナー「開発版で文字を俺が打つから保存と修正が開発版でできるような構造」)。
- *   steps   = 手順 (tutorial.md T-21 の 18 段。種類 pick / goal / start / hand / done / fail / unset / test / run / note、pick は完成形の MOD と付け方、hand は箱の役・打つ物・お告げ・狙い・発現・残したい MOD。
+ *   steps   = 手順 (tutorial.md T-21 の表の 19 段、本番は unless で外れて 17 段。種類 pick / goal / start / hand / done / fail / unset / test / run / note、pick は完成形の MOD と付け方、hand は箱の役・打つ物・お告げ・狙い・発現・残したい MOD。
  *             進む条件は木の中身を見る use-sim-tutorial)。スマホの順は持たず、役ごとの手から画面で求める (T-26、use-sim-tutorial-phone)
  *   texts   = 札の文 { 鍵: { ja, en } }。鍵は「手順の id.場面」(hand は plus / bar / hold / omen-off / omen / aim / aim-off / free / keep / use / wrong / missing、
  *             スマホだけの場面は p- を頭に付ける。ほかは main ほか)。空なら下書き (tut-route の既定の文)

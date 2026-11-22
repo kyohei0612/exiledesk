@@ -1,6 +1,6 @@
 /**
  * tut-route.ts — シミュのチュートリアル「不在のアミュレット (フラクチャー済み) から作る」の道 (2026-10-26 夜オーナー「案内に従ってやってもらって完成まで導く」)。
- * 道はオーナーが 1451 で組んだ木 (11-08 夜オーナー「これだな。キャスピは冒涜で付ける形でMOD一覧からやり直しで」「おけ　それで進めて」)。設計図 tutorial.md T-21 (PC、18 段):
+ * 道はオーナーが 1451 で組んだ木 (11-08 夜オーナー「これだな。キャスピは冒涜で付ける形でMOD一覧からやり直しで」「おけ　それで進めて」)。設計図 tutorial.md T-21 (PC、本番は 17 段):
  *   1〜4 完成形の MOD 一覧から 4 つを「付ける」(✦ スペル +3 = フラクチャー・スピリット = ふつう・キャスト = 冒涜・ルーンの合金 = ふつう)
  *   5 品質は狙わない → 決めた   6 始め方 (フラクチャー済みから)
  *   7 スタート: 高貴 (狙い無し) → p (打った後 プレ) / q (打った後 サフィ)
@@ -9,8 +9,8 @@
  *   10 sp: 骨 + 右手のネクロマンシー + アビスの反響 ☑ キャスト (発現) → c / cj (外れ)
  *   外れ・狙いが消えたの箱は、スイッチ idealHide (S-142n) の間は 13 の完成を押すまで隠れ、押すとまとめて出て未設定になる
  *   11 c: 高貴 (狙い無し) → f   12 f: ルーンの合金 (残したい MOD = スピリット) → w (当たり) / wl (狙いが消えた)   13 w: 完成
- *   14〜17 未設定の箱 (帯の「次へ」が寄る順): cj = 無限のパーフェクトエッセンス → ce = 骨 (10 と同じ手) → ch (ce の当たり) = 11 と同じ高貴で c へ畳む (S-50g で自動では戻らない、S-51d)
- *     / wl = 消去 (続きの消去と ↩ は自動、S-28e)。設計図 T-21 は 11-16 から 19 段
+ *   14〜17 未設定の箱 (帯の「次へ」が寄る順): cj = 無限のパーフェクトエッセンス → ce = 骨 (10 と同じ手) → ch (ce の当たり) は c へ自動の ↩ (スイッチ idealJoin の間は ch の手順を並びから外す、JSON の unless。閉じていれば 11 と同じ高貴で c へ畳む S-51d)
+ *     / wl = 消去 (続きの消去と ↩ は自動、S-28e)。設計図 T-21 の表は 19 段 (本番は 9・16 段が外れて 17 段)
  *   最終チェック ✓ → 100 人 → 終わる
  * ここは道の形と箱の見分けだけ。打つ・確率・当たりの判定はツリー (エンジン) の今の作りのまま
  */
@@ -21,7 +21,7 @@ import { OMEN_KEY, omenFor } from "../../../services/craft-stage/engine";
 import { flag } from "../../../web/release-flags";
 
 /** 下書きの文が今の木に合わせて言い分ける所 (開発版のスイッチ。閉じている本番は前の文のまま) */
-const SAME = (): boolean => flag("junkSameHand"), HIDE = (): boolean => flag("idealHide"), PICK_KEEP = (): boolean => flag("veilPickKeep");
+const SAME = (): boolean => flag("junkSameHand"), HIDE = (): boolean => flag("idealHide"), PICK_KEEP = (): boolean => flag("veilPickKeep"), JOIN = (): boolean => flag("idealJoin");
 /** 外れの行き先の一言: 隠す (S-142n) 間は「完成まで隠れる」、閉じていれば「自動で戻る (↩)」 */
 const missWord = (): [string, string] => HIDE()
   ? ["外れの箱は完成を押すまで隠れている (決めるのは完成の後)", "Miss boxes stay hidden until you mark done (decide them after)"]
@@ -73,7 +73,7 @@ export function rolesOf(d: TreeDoc): Partial<Record<Role, string>> {
   r.w = hitOf(r.f, WARD);
   r.wl = outOf(r.f, "lost");
   r.ce = outOf(r.cj, "junk");
-  // ce の骨の当たり (キャスト)。完成への道の結果は前の当たり c へ自動で戻らない (S-50g) ので、c と同じ高貴を置いて c へ畳ませる (S-51d)
+  // ce の骨の当たり (キャスト)。idealJoin の間は c へ自動の ↩ (手順 ch-exalt は並びから外れる)。閉じていれば c と同じ高貴を置いて c へ畳ませる (S-51d)
   r.ch = hitOf(r.ce, CAST);
   return r;
 }
@@ -116,7 +116,10 @@ export const DRAFT_WHY: Record<string, Why> = {
     ? ["狙いが全部揃った。この箱を完成にする (完成は人が押した箱だけ)。押すと、隠れていた外れの箱がまとめて出て「未設定」になる。上の帯の「次へ」で 1 つずつ決める", "All targets are in. Mark this box done (only boxes you mark are done). The hidden miss boxes then all appear as \"unset\"; decide them one by one from the top bar's \"Next\""]
     : ["狙いが全部揃った。この箱を完成にする (完成は人が押した箱だけ)。この後、上の帯の「未設定」の箱を 1 つずつ決める", "All targets are in. Mark this box done (only boxes you mark are done). Then decide the \"unset\" boxes from the top bar one by one"],
   "cj-dex": (n) => [`${n.mod(CAST)}が付かなかった人。サフィの外れを${n.item(DEX_KEY)}で置き換え、骨を打ち直す下準備にする`, `Runs that missed ${n.mod(CAST)}. Replace the suffix miss with ${n.item(DEX_KEY)} to get ready to desecrate again`],
-  "ce-bone": (n) => [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ自動で戻る (輪)。${n.mod(CAST)}が付いた箱は次の段で前の当たりの箱にまとめる`, `Desecrate again (same craft as on the Spirit box). A miss goes back to the box before the essence (a loop). The ${n.mod(CAST)} hit box is joined to the earlier hit box next`],
+  "ce-bone": (n) => JOIN()
+    // 完成への道の結果もまとめる (idealJoin、S-50g をやめた): 当たりも外れも中身の同じ前の箱へ自動の ↩ (16 段の高貴は要らない、T-21d ⑤)
+    ? [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ、${n.mod(CAST)}が付いた人は前の${n.mod(CAST)}の当たりの箱へ、どちらも中身が同じなので自動で戻る (↩)`, `Desecrate again (same craft as on the Spirit box). Misses go back to the box before the essence, and ${n.mod(CAST)} hits go back to the earlier ${n.mod(CAST)} hit box; both have the same mods, so they return by themselves (↩)`]
+    : [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ自動で戻る (輪)。${n.mod(CAST)}が付いた箱は次の段で前の当たりの箱にまとめる`, `Desecrate again (same craft as on the Spirit box). A miss goes back to the box before the essence (a loop). The ${n.mod(CAST)} hit box is joined to the earlier hit box next`],
   "ch-exalt": (n) => [`狙いどおりの当たりは前の箱へ自動では戻らない。前の${n.mod(CAST)}の当たりの箱と同じ手 (高貴・狙い無し) を置くと、中身が同じなので前の箱へまとまる (↩)`, `Hits on the planned route don't go back by themselves. Give it the same craft as the earlier ${n.mod(CAST)} hit box (Exalted, no target); with the same mods it joins that box (↩)`],
   "wl-annul": (n) => [`${n.mod(SPIRIT)}が消えた人は${n.item("annul")}で消して作り直す (どれが消えてもよい)。続きの消去は自動で付き、カオスの前の箱と同じ中身になった人はそこへ戻る (↩)`, `Runs that lost ${n.mod(SPIRIT)} start over with ${n.item("annul")} (anything may go). The next annuls are added for you, and runs that match the box before Chaos go back there (↩)`],
   test: () => ["未設定が 0 になったら「最終チェック」。✓ 合格が出るまで「100 人回す」は押せない", "With nothing left unset, press \"Final check\". \"Run 100\" stays locked until it shows ✓ Passed"],
