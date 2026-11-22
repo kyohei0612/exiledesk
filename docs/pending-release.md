@@ -6,7 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| シミュの 3 件の直し (スイッチ無し、オーナー 11-24「完了時だして」、ブラック 154): 保存の ✓ S-03b・消去の残したい MOD の既定 S-27・離したらお告げの覚えも消す S-57d2 ③c | 03a8d6a82・45b68420c・aef39135b | シミュレーター: いずれかの元素耐性の入った木で、保存しても「✓ 保存しました」が出ず未保存の印が残る所を直しました / 消去のオーブの「残す MOD」を、最初から外れ MOD 以外は全部チェック付きにしました / 手の窓でカレンシーを離して持ち直した時に、前のお告げが残らないようにしました (同じ形の兄弟の枠が畳まれなかった所) | Simulator: Saving a tree with "any elemental resistance" now shows "✓ Saved" and clears the unsaved mark / Orb of Annulment's "mods to keep" now starts with every non-junk mod checked / Releasing a currency in the hand window and picking it up again no longer brings back the earlier omen (sibling boxes of the same shape now fold) |
+| シミュの 3 件の直し (スイッチ無し、オーナー 11-24「完了時だして」、ブラック 154): 保存の ✓ S-03b・消去の残したい MOD の既定 S-27・手を替えたら前の手の覚えを引き継がない S-57d2 ①〜③ の書き直し | 03a8d6a82・45b68420c・aef39135b + 持ち越しの書き直し | シミュレーター: いずれかの元素耐性の入った木で、保存しても「✓ 保存しました」が出ず未保存の印が残る所を直しました / 消去のオーブの「残す MOD」を、最初から外れ MOD 以外は全部チェック付きにしました / 手の窓で手を替えたら (別の物へ持ち替え・離して持ち直し)、前の手のお告げ・チェックを引き継がず最初からにしました。格だけの替え (高貴 → 上級など) は今までどおり引き継ぎます (同じ形の兄弟の枠が畳まれなかった所) | Simulator: Saving a tree with "any elemental resistance" now shows "✓ Saved" and clears the unsaved mark / Orb of Annulment's "mods to keep" now starts with every non-junk mod checked / Changing the craft in the hand window (picking another item, or releasing and picking it up again) now starts fresh instead of carrying over the earlier omens and checks; switching only the tier (e.g. Exalted → Greater) still keeps them (sibling boxes of the same shape now fold) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

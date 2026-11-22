@@ -201,8 +201,7 @@ const lockedAims = computed(() => (noMod.value || boneVeil.value || held.value =
 /** チェックした狙い (候補にある物だけ) */
 const checkedAims = computed((): Aim[] => aimChoices.value.filter((a) => checked.value.includes(aimKey(a)))); const pickedAims = computed((): Aim[] => ele1.apply(checkedAims.value)); // pickedAims = 「いずれか」を外して単体で ☑ した元素も (S-10h ⑩。単体の札は「いずれか」と鍵が同じことがあるので ☑ の並びには入れない)
 /** チェックを自分で触ったか (新しい手の既定 = 狙い無し、を上書きしない)。持ち替えると既定に戻る */
-let touched = false;
-watch(held, () => { touched = false; });
+let touched = false; // 持ち替えで戻すのは下の watch(held) 1 か所
 /**
  * スマホ: 持ったら、お告げの欄 (無ければ持った札) の下の端が下の帯の上の端より 12px 上に来る所まで送る
  * (10-26 オーナー「右側のお告げが出たのに画面外のまま」。10-27 オーナー「めっちゃ下までスクロールされてる、下の枠は下のバーの上の枠を下限として少し px を空けて」)。
@@ -234,7 +233,6 @@ watch(noMod, (v) => { if (v) checked.value = []; }, { immediate: true });
 const divOn = computed(() => !!held.value && rerollsValues(held.value));
 const divTargets = ref<DivineTarget[]>(props.current?.targets ? props.current.targets.map((x) => ({ ...x })) : []);
 const divReset = ref(!!props.current?.foreReset);
-watch(held, (h) => { divTargets.value = h === props.current?.currency && props.current?.targets ? props.current.targets.map((x) => ({ ...x })) : []; divReset.value = h === props.current?.currency && !!props.current?.foreReset; });
 /** 決める値の数 (☑ の狙いの MOD で神が振り直す物の値の数) */
 const divNeed = computed(() => (item.value ? [...item.value.prefixes, ...item.value.suffixes].filter((m) => !m.fractured && !m.unrevealed && m.ranges.length && t.goals.value.some((a) => a.modId === m.modId)).reduce((n, m) => n + m.values.length, 0) : 0));
 const noModTitle = (): string => tr("この手は MOD を付けない・消さない・入れ替えない (狙い無しだけ)", "This craft adds, removes and swaps no mods (no target only)");
@@ -255,17 +253,17 @@ function toggleFree(e: Event): void { const vWas = veilOn.value, om = [...omens.
 }
 /** 確かめの窓 (S-57): 持つ・☑ を替えるでは何も出さず、下の箱が消える手をカードに打った瞬間に出す。続けるとそのまま打つ */
 const warnOpen = ref(false); // 消える数が 0 になったら窓を閉じてそのまま置く (S-57「0 なら窓を出さない」、猿 752 で「下の 0 箱が消えます」が出た) は下の watch(goneNow)
-// 持ち替えたら前の物のお告げは外す (エミュの M-13。元の手に持ち直したら元のお告げ)。スイッチ gradeKeepAll の間は下の覚えで決める
-/** (S-57d2、gradeKeepAll) 格の系ごとに最後のお告げを覚え、持ち替えたらその系のお告げに (同じ系の格の替えは引き継ぎ、別の系から戻ったら戻る。初めは箱の手。掛けられない物は外す。離したら覚えも消す = 持ち直しはお告げ無し、S-57d2 ③c) */
-const omenMemo = new Map<string, string[]>(props.current ? [[gradeKindOf(props.current.currency), [...props.current.omens]]] : []);
-watch([held, omens], ([k, om], [was]) => {
-  if (!k) { omenMemo.clear(); return; } // 11-24 オーナー「1度付けて手の札付けなおした まさかバグかこれ」(離して持ち直すと前の光のお告げが戻り、兄弟が畳まれなかった)
-  if (k === was) { omenMemo.set(gradeKindOf(k), [...om]); return; }
-  const ok = new Set<string>(omensAllowedFor(k)), next = (omenMemo.get(gradeKindOf(k)) ?? []).filter((o) => ok.has(o) || (o === ECHO && isBone(k)));
-  if (next.join() !== om.join()) omens.value = next;
-});
 /** 残したい MOD (消去 S-27 と の消える手 S-27d。use-hand-keep) */
 const k = useHandKeep({ boxId: props.boxId, current: props.current, item, held, omens, cardOf });
+/**
+ * 手を替えた時の持ち越しはここ 1 か所 (S-57d2 ③)。同じ系の格だけの替え (高貴 ↔ 上級、骨の保存された ↔ 古代) はお告げ (掛けられない物は外す)・☑・残したい MOD・発現を引き継ぐ。
+ * ほか (別の物へ・離して持ち直し・元の物へ戻る) は前の手の覚えを何も引き継がず既定から。箱の手は窓を開いた時だけ (11-24 オーナー「手を放すってか手を変えるって話でしょ」「お告げだけじゃなくて全てに言えること」)
+ */
+watch(held, (h, was) => {
+  touched = false;
+  if (h && was && gradeKindOf(h) === gradeKindOf(was)) { const ok = new Set<string>(omensAllowedFor(h)); omens.value = omens.value.filter((o) => ok.has(o) || (o === ECHO && isBone(h))); return; }
+  omens.value = []; checked.value = spam.value ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; boneFree.value = false; divTargets.value = []; divReset.value = false; catTo.value = 0; k.reset();
+});
 const keepAsk = k.ask;
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */
 const keepShow = computed(() => k.show.value || k.fixedOnly.value);

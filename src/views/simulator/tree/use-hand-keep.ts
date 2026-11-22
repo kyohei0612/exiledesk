@@ -19,7 +19,7 @@ import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
 import { keepablesOf } from "./tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
- import { eleShown } from "../../../services/simulator/tree/tree-ele-any"; import { gradeKindOf } from "../../../services/simulator/tree/tree-grade-keep";
+ import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
 export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<StageItem | null>; held: Ref<string | null>; omens: Ref<string[]>; cardOf: (it: StageItem) => StageItem }) {
@@ -90,16 +90,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const checked = ref<string[]>((o.current?.keep ?? []).map(aimKey));
   /** 自分で触ったか (持ち替えると既定に戻る)。前の手で残したい MOD を決めていればそれ */
   let touched = !!o.current?.keep;
-  // (S-57d2、スイッチ gradeKeepAll) 格の系ごとに最後の残したい MOD (☑ と自分で触ったか) を覚え、持ち替えたらその系の物にする (お告げの omenMemo と同じ。
-  // 初めは箱に置いてある手の物。前は同じ系へ持ち替えると箱の元の手の物に戻り、窓の中で替えた ☑ が消えた = レビュワー 2 の小 2)。覚えの無い系は既定
-  const keepMemo = new Map<string, { checked: string[]; touched: boolean }>(o.current?.keep ? [[gradeKindOf(o.current.currency), { checked: o.current.keep.map(aimKey), touched: true }]] : []);
-  watch(o.held, (h, was) => {
-    if (!h) { keepMemo.clear(); touched = false; return; } // 離したら覚えも消す = 持ち直しは既定 (お告げの omenMemo と同じ、S-57d2 ③c)
-    if (was) keepMemo.set(gradeKindOf(was), { checked: [...checked.value], touched });
-    const m = h ? keepMemo.get(gradeKindOf(h)) : undefined;
-    touched = !!m?.touched;
-    if (m) checked.value = [...m.checked];
-  });
+  /** 手を替えた時 (格だけの替えでない時) に既定へ戻す。呼ぶのは手の窓の持ち越しの 1 か所 (TreeHandShelf の watch(held)、S-57d2 ③)。格だけの替えは ☑ を引き継ぐ */
+  function reset(): void { touched = false; checked.value = defaults(); }
   watch(choices, () => { if (!touched) checked.value = defaults(); }, { immediate: true });
   /**
    * 手に残す MOD (Hand.keep) = ☑ した候補 + この手で消えない狙い (☑ 固定の行 fixed。窓が「自動で ☑」と見せる物)。
@@ -138,6 +130,6 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
    * ☑ 固定の行だけを見せ、打ち方・保存 (Hand.keep) は変えない
    */
   const fixedOnly = computed(() => lone.value && fixed.value.length > 0);
-  return { isRemove, isSwap, choices, picks, show, fixed, ask, fixedOnly, checked, chosen, aims, keptMods, toggle, none, label, fixedLabel };
+  return { isRemove, isSwap, choices, picks, show, fixed, ask, fixedOnly, checked, chosen, aims, keptMods, toggle, none, label, fixedLabel, reset };
 }
 export type HandKeep = ReturnType<typeof useHandKeep>;
