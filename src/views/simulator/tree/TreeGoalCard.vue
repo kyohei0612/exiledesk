@@ -130,12 +130,12 @@ onBeforeUnmount(() => ro?.disconnect());
    <html data-flag-goaltieredge>。シミュの右の列・デイリーの挑戦の札とも)。MOD の文の寄せは今どおり真ん中。
    11-18 オーナー「完成形のスナップ左詰めってMOD文字じゃなくてP1とS1とかを文字と近すぎるから枠ぎりぎりに表示してMODの横広く見せたいって意味ね」。
    札の列 (w-6 / w-9) は札の長さまで広げる (「S3 以上」は w-9 より長く、真ん中寄せの文の下に隠れていた)。カードの名前・種類の行は変えない */
-:root[data-flag-goaltieredge] [data-tree-goal] [data-stage-card] .space-y-1.px-4 { padding-left: 3px; padding-right: 3px; }
-:root[data-flag-goaltieredge] [data-tree-goal] [data-stage-card] .space-y-1.px-4 .flex.items-center.px-2 { padding-left: 0; padding-right: 0; }
+:root:root [data-tree-goal] [data-stage-card] .space-y-1.px-4 { padding-left: 3px; padding-right: 3px; }
+:root:root [data-tree-goal] [data-stage-card] .space-y-1.px-4 .flex.items-center.px-2 { padding-left: 0; padding-right: 0; }
 /* カードは札の枠の幅いっぱい (11-18 オーナー「完成見本カードの横幅が左はぎりぎりだけど右があいてる」: 右の列が広い 1920 でカードが幅 420 のまま左に寄り、右が空いていた)。
    右の列の幅は sideLikeDaily などで変わるので、決めた幅でなく枠に合わせる。MOD の行の右の空きは札と同じ幅 (balanceRows) */
-:root[data-flag-goaltieredge] [data-tree-goal] [data-stage-card] { width: 100% !important; }
-:root[data-flag-goaltieredge] [data-tree-goal] [data-stage-card] .text-left.font-bold.w-9,
-:root[data-flag-goaltieredge] [data-tree-goal] [data-stage-card] .text-left.font-bold.w-6,
-:root[data-flag-goaltieredge] [data-tree-goal] [data-stage-card] .text-left.leading-tight { width: auto; white-space: nowrap; }
+:root:root [data-tree-goal] [data-stage-card] { width: 100% !important; }
+:root:root [data-tree-goal] [data-stage-card] .text-left.font-bold.w-9,
+:root:root [data-tree-goal] [data-stage-card] .text-left.font-bold.w-6,
+:root:root [data-tree-goal] [data-stage-card] .text-left.leading-tight { width: auto; white-space: nowrap; }
 </style>
