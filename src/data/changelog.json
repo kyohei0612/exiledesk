@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.781",
+  "date": "2026-11-22",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリー: 今日のお題に期間 (16:00〜翌 16:00) を表示。名前を決めた後の引き継ぎコードの窓を無くし、そのまま挑戦へ。スマホ・縦持ちのタブレットでは挑戦ボタンの下に注意と「横持ちで組みます」、前の日の順位のレシピは縦持ちのまま見られるように。今週のお題の名前の重なり・横向きの案内のボタンの並びを直した",
+    "en": "Daily: Today's challenge now shows its period (16:00 to 16:00 the next day). The transfer code window after choosing a name is gone; you go straight to the challenge. On phones and portrait tablets, a note under the play button says you build in landscape, and yesterday's ranking recipes open in portrait. Fixed overlapping names in this week's challenges and the button layout of the turn-sideways guide"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: ✦ を置いた木ではフラクチャーの失敗が木に出ないように (✦ の数によらず、素材はフラクチャーまでの 3 倍)。中身が同じで固まった ✦ だけ違う箱を 1 つにまとめるように。冒涜で選んだ火耐性が「いずれかの元素耐性」と出るのを直し、何も付いていない品の手では「いずれか」の下で火・冷気・雷も選べるように。デイリーの ✦ の耐性も「いずれかの元素耐性」に揃えた",
+    "en": "Simulator: In trees with ✦ set, failed fractures no longer appear (regardless of the number of ✦; materials cost 3x up to the fracture). Boxes with the same contents that differ only in which ✦ was fractured are now merged. Fixed fire resistance picked via desecration showing as \"any elemental resistance\", and on an item with no mods you can now pick fire, cold or lightning under \"any\". Daily ✦ resistances also use \"any elemental resistance\""
+   }
+  ]
+ },
+ {
   "v": "0.1.780",
   "date": "2026-11-22",
   "items": [
@@ -1204,18 +1222,6 @@
     "area": "",
     "text": "デイリーで、別のタブや別の端末で今日のお題を提出・諦めた後に開くと「1 時間の挑戦を始める」が出たままになる不具合を直しました。開いた時とタブに戻った時に「挑戦済み」になります",
     "en": "Daily: fixed today's challenge still showing \"Start the 1-hour challenge\" after you had already submitted or given up in another tab or on another device. It now shows as already challenged when you open the page or return to the tab."
-   }
-  ]
- },
- {
-  "v": "0.1.741",
-  "date": "2026-11-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター・デイリーの木で、エッセンスの外れの付いた品に消去などを打つ形で、最終チェックが「中身の違う形の人が着く」と未設定を出す不具合を直しました",
-    "en": "Simulator and Daily trees: fixed the final check wrongly flagging a box as unset (\"runs with different contents arrive\") when an Orb of Annulment or similar is used on items with an essence miss."
    }
   ]
  }
