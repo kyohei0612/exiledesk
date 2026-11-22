@@ -1,5 +1,5 @@
 /**
- * _monkey-tree-walk.ts — 照らしの台本が木をエンジンだけで辿る所 (check-monkey-engine.mjs の完成・個数、2026-10-24 ジン部長)。
+ * _monkey-tree-walk.ts — 照らしの台本が木をエンジンだけで辿る所 (完成・個数、2026-10-24 ジン部長)。
  * ツリーの回す処理 (tree-run.ts) は読まない。打つのはエンジンの applyCurrency・revealOffers、当たりは aimHits (sameText)。
  * 箱の移り方 (形合わせ・戻り・打ち止め) はシミュ部長 19 本目が文にした決まり (共有メモ tree-shape-rules.md、da447a84 の時点) を、ここで書き起こした物。
  * エンジンを正として、ツリーの移し方がこの決まりどおりかを見るのが目的 (同じ数になれば決まりどおり)

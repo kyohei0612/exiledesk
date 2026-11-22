@@ -137,7 +137,7 @@ export function installSimMonkey(): () => void {
     },
     /**
      * その箱でツリーがエンジンに渡すアイテム (sampleOf の見本そのもの)。preItem = その箱の手が触媒のお告げを使う時に、前のカタリストで品質を入れた後 (TreeHandShelf の preFill と同じ)。
-     * ジン部長の照らし (scripts/check-monkey-engine.mjs) が stepOutcomes に渡す
+     * 照らしの台本が stepOutcomes に渡す
      */
     boxItem(id: string) {
       const d = s.data.value, smp = sample(id), b = t.doc.value.boxes[id];
@@ -238,11 +238,11 @@ export function installSimMonkey(): () => void {
     sameShape(from: string, to: string) { const j = judgeOf(t.doc.value); if (!j) return null; return to === "match" || to === "restart" ? true : j.fitsBox(from, to); },
     /** 自動の ↩ の見直し (tree-shape の pruneBacks、judgeOne の下では箱どうしの判定) を写しに掛けて、外れる戻りの箱を返す (木は変えない) */
     prune(): string[] | null { const d = s.data.value; if (!d) return null; const x = JSON.parse(JSON.stringify(t.doc.value)) as TreeDoc; pruneBacks(d, x); return Object.keys(x.boxes).filter((id) => !!t.doc.value.boxes[id]?.back && !x.boxes[id]!.back); },
-    /** 全部の箱の見本 seeds 個 (item・note) と ☑ ( のオン / オフで見本が同じかの見張り = scripts/sim-watch/light-edit.mjs) */
+    /** 全部の箱の見本 seeds 個 (item・note) と ☑ ( のオン / オフで見本が同じかを比べる用) */
     samples(seeds = 8) { const d = s.data.value; if (!d) return null; return Object.fromEntries(Object.keys(t.doc.value.boxes).sort().map((id) => [id, Array.from({ length: seeds }, (_, i) => { const x = sampleOf(d, t.doc.value, id, i + 1); return { item: x.item, note: x.note, aimed: [...sampleAimed(d, t.doc.value, id, i + 1)].sort() }; })])); },
     /**
      * 箱のカードで外れ MOD でないはずの行の数 = カードの品 (箱のカードと同じ見本と数値) のうち配置の ☑ の印の MOD (フラクチャー・未発現は数えない)。
-     * 見張り (scripts/sim-watch/watch.mjs の checkCards、R-34「外れ MOD でない行は配置の印とちょうど同じ」) が札の数と比べる。配置が無い箱は null
+     * 札の数と比べる用 (R-34「外れ MOD でない行は配置の印とちょうど同じ」)。配置が無い箱は null
      */
     aimedRows(id: string): number | null {
       const d = s.data.value, f = d ? frameOfDoc(d, t.doc.value).frames.get(id) : null;

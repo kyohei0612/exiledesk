@@ -72,7 +72,7 @@
 | `sim-watch/rebuild.mjs`・`rebuild-tree.js` | 見本の木の打ち直し (組み直しは build.mjs) |
 | `monkey-random.mjs` | でたらめに触る猿 (R-18 で回さない) |
 
-**残す (ブラックへ。決めが要る)**
+**2 回目に消した (オーナー 11-23「ア」= branch と cdp だけ残す)。下の表は消す前の呼ばれ方と記録。名前を指していた設計図の行は撤回か道具の言い方を消した (R-15〜R-17・R-35〜R-38 は撤回)**
 | 台本 | 呼ばれ方 | 記録 |
 |---|---|---|
 | `sim-watch/branch/` (S-210) | フック G-51 | あり (11-22 91c7e23df、誰も来ない箱 120 件) |
@@ -89,3 +89,5 @@
 | `check-monkey-engine.mjs` (+ `_monkey-engine-entry.ts` は check-tree-pool が使う) | 持ち物の表・src のコメント | 無し |
 | `compare-snaps.mjs` | 出し待ちの紙・analytics の手順 | 無し |
 | `sim-watch/cdp.mjs` | 部品 (ほぼ全部が使う) | — |
+
+**残した物**: `sim-watch/branch/` (S-210、フック G-51 が使う)・`sim-watch/cdp.mjs` (部品)・`_monkey-engine-entry.ts` と `_monkey-tree-walk.ts` (check-tree-pool が使う)。画面の口 `src/views/simulator/tree/sim-monkey.ts` (`__simMonkey`) は消した台本が使っていた物で、使い道が残るかはシミュ部長へ。

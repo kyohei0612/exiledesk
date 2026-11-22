@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-tree-pool.mjs — 照らし (check-monkey-engine) でツリーの数字がずれた箱を、箱に着いた実物で比べ直す (シミュ部長 25 本目、2026-10-25)。
+ * check-tree-pool.mjs — 照らしでツリーの数字がずれた箱を、箱に着いた実物で比べ直す (シミュ部長 25 本目、2026-10-25)。
  *   node scripts/check-tree-pool.mjs <猿のフォルダー (e-0 など)…> [--out <JSON>]
  * 照らしは手の箱の見本 1 つ (boxItem の raw) でエンジンの割合を出すが、ツリーの回しでは人ごとに着いた時のアイテムが違う (前の手の結果・戻り)。
  * ここでは同じ木を照らしと同じ設定 (300 人・seed 1・値段 1) で回し、手を打つ直前のアイテム (tree-run の onHand) ごとにエンジンの割合 (oddsOf・untilOf) を出して平均し、

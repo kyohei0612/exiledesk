@@ -22,7 +22,7 @@ import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
 const show = (it: StageItem): string => `${it.rarity} ${[...it.prefixes, ...it.suffixes].map((m) => `${m.side[0]}:${m.modId}#${m.tierName}${m.unrevealed ? "?" : ""}${m.fractured ? "✦" : ""}`).join(" ")}`;
 const pct = (m: Map<string, number>, n: number): string => [...m].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${((100 * v) / n).toFixed(1)}%`).join(" / ");
 
-/** RERUN=<猿の記録のフォルダー> OUT=<書き出すフォルダー> … 記録の tree.run を今の作りの runTree (100 人・seed 1・値段 1) で回し直して書き出す (照らしの check-monkey-engine.mjs に掛け直す用) */
+/** RERUN=<猿の記録のフォルダー> OUT=<書き出すフォルダー> … 記録の tree.run を今の作りの runTree (100 人・seed 1・値段 1) で回し直して書き出す */
 it.runIf(!!process.env.RERUN)("回し直し", () => {
   const data = loadPatch(), dir = process.env.RERUN!, out = process.env.OUT!;
   fs.mkdirSync(out, { recursive: true });

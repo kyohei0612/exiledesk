@@ -8,7 +8,7 @@
  * 送るのは木か動作が変わってから 15 秒まとめて 1 回 + 離れる時に 1 回 (Y-100 の例外、D-57)。終わった挑戦 (提出・諦め・時間切れ) では送らない。
  * 木の中身の見比べは置いた手と完成の印だけ (箱の場所・見た目だけの違いは動作に数えない)
  * 置いた順の記録 (スイッチ actLog、11-14 オーナー「すすめて、デイリーのバグで再現がこっちで出来んとあかんやろ」): open に版 (app・build)、木が変わるたびに
- *   シミュの共通の部品 (act-log.ts の actLogStep) で保存の形の差分 snap / base / p / p- も足す (こちらは scripts/sim-watch/act-replay.mjs で置いた順に組み直す)。
+ *   シミュの共通の部品 (act-log.ts の actLogStep) で保存の形の差分 snap / base / p / p- も足す。
  *   最初の snap は決めを抜いた前提だけにし、決めは p で 1 つずつ (1 行 4KB の上限に収める。続きから開いた木でも同じ)
  */
 import type { Hand, TreeDoc } from "../../services/simulator/tree/tree-model";

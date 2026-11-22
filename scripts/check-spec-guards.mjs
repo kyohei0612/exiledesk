@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 決まり → 見張り / テスト の表 (外のレビューの 2、オーナー 11-12「２やる」= 歯止めが中身を見る形に)。読むだけ・止めない。
-//   設計図の番号が、テスト (tests/)・見張り (scripts/sim-watch・app-watch・check-*.mjs)・フックの中に名前で出るかを数え、
+//   設計図の番号が、テスト (tests/)・見張り (scripts/sim-watch/branch・check-*.mjs)・フックの中に名前で出るかを数え、
 //   ① 紙は「見張り」と言うのに、どのテスト・見張りにも番号が出ない決まり ② テスト・見張りに番号が出るのに、紙の確かめ方に見張りと書いていない決まり を並べる。
 //   名前が出る = その決まりを確かめている、とは限らない (テストの名前の頭に番号を書く形「E-41: …」にそろえていくための表)。
 // 使い方: node scripts/check-spec-guards.mjs [--list] [--paper engine] [--root <dir>]   (pnpm check:spec-guards)
@@ -36,7 +36,6 @@ const says = (t) => {
 const guardFiles = [
   ...walk(path.join(R, "tests")).filter((f) => /\.(ts|mjs)$/.test(f)),
   ...walk(path.join(R, "scripts/sim-watch")).filter((f) => /\.(mjs|js|ts)$/.test(f)),
-  ...walk(path.join(R, "scripts/app-watch")).filter((f) => /\.(mjs|js|ts)$/.test(f)),
   ...readdirSync(path.join(R, "scripts")).filter((f) => /^check-.*\.mjs$/.test(f)).map((f) => path.join(R, "scripts", f).replace(/\\/g, "/")),
   ...walk(path.join(R, ".claude/hooks")),
 ];

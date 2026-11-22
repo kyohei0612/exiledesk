@@ -257,10 +257,8 @@ scripts/build-seo-pages.mjs          サーバー
 scripts/_pv-client.js               サーバー
 scripts/preview-prod.mjs             サーバー
 scripts/compare-prod-local.mjs       サーバー
-scripts/compare-snaps.mjs            サーバー
 public/robots.txt                    サーバー
 public/sw.js                         デザイン
-scripts/check-monkey-engine.mjs      モンキー
 scripts/_monkey-*.ts                 モンキー
 scripts/check-www-redirect.mjs       サーバー
 src/state/stage-session.ts           デザイン

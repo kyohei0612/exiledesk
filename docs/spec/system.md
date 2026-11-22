@@ -11,7 +11,7 @@
   - 結果が変わる物 (付き方・確率・打てるか・名前のデータ)、データの出どころの順 → `engine.md` (E-01〜04)。
   - 各画面の流れ・操作・表示 → `emu.md`・`sim-tree.md`・`tutorial.md`。
   - 共通の部品・決まった挙動 (ページの移り方 U-27・離れる時の確かめ U-28・英語の画面 U-60〜62・スイッチの書き方 U-70〜73) → `shared-ui.md`。
-  - 出し方 (版上げ・更新内容・スイッチの開け方・1461 の立て方・見張り・要望の返事の置き方) → `release.md`。
+  - 出し方 (版上げ・更新内容・スイッチの開け方・1461 の立て方・要望の返事の置き方) → `release.md`。
 
 ## ② 状態・用語の表
 
@@ -28,7 +28,7 @@
 
 環境 (細かい立て方は release.md の ② と R-13):
 
-| | 本番 exiledesk.com | 1460 本番の作り | 1461 開発版の作り (開発版のビルドを見る時だけ) | 1440 dev サーバー (作る・見張り・オーナーの確かめ R-13) |
+| | 本番 exiledesk.com | 1460 本番の作り | 1461 開発版の作り (開発版のビルドを見る時だけ) | 1440 dev サーバー (作る・オーナーの確かめ R-13) |
 |---|---|---|---|---|
 | スイッチ | RELEASED だけ | RELEASED だけ | 全部 | 全部 |
 | 広告の枠 | 出さない (審査中、Y-22) | 出さない | 場所だけ | 場所だけ |
@@ -175,7 +175,7 @@
 
 ### H. 環境・スイッチ・1 日の枠
 
-- **Y-70 開発版は手元だけ**: 環境は 本番・1460・1461・1440 の 4 つ (② の表)。Cloudflare の上に開発版を置かない (web-dev は 10-24 に消した、作り直さない)。作る・確かめる・見張りは 1440 (R-15。出す前の猿は回さない = R-18)。本番の作り (1460 / 1461、1 回 5 分) を立てる時・数・見る物は R-09。オーナーが触るのは R-13。
+- **Y-70 開発版は手元だけ**: 環境は 本番・1460・1461・1440 の 4 つ (② の表)。Cloudflare の上に開発版を置かない (web-dev は 10-24 に消した、作り直さない)。作る・確かめるは 1440 (出す前の猿は回さない = R-18)。本番の作り (1460 / 1461、1 回 5 分) を立てる時・数・見る物は R-09。オーナーが触るのは R-13。
   - 有効。出どころ: オーナー 10-23「開発版は絶対ローカル」(経緯は記録の紙)。確かめ: —。
 - **Y-70b 開発版 1440 で本番の短い URL を開ける (11-16)**: 手元の開発サーバー (vite serve) だけに `/r/<id>` の口を置き、本番 `https://exiledesk.com/r/<id>` の返す HTML から `#recipe=` の中身を抜いて `/web.html#recipe=…` へ送る (付けた ?off= などはそのまま渡す)。向きは本番 → 開発だけで、開発から本番へは送らない。本番・server/web・D1 は触らない (読むのは本番の公開の URL 1 回だけ)。レシピの URL を貼る欄 (レシピのページ・ベースを選ぶページ・ツリーの上の帯) に短い URL を貼って「開く」/ Enter でも開く: 画面が `/r/<id>` の HTML を読んで中身を抜く (開発版は `?raw=1` でこの口が本番の HTML をそのまま返す、本番の画面は同じ所の `/r/<id>` を読む)。作り `scripts/vite-recipe-short.mjs` (apply: "serve")・`recipe-share` の shortCodeOf。 — 開発用の道具 (本番に入らない) / オーナー 11-16「本番から開発は実装してもいいでしょ。毎回用意してもらうのめんどくさいし」(ブラック 115 経由)
 - **Y-70c 開発版 1440 は画面に入らない所の書き込みで読み直さない (11-18)**: 開発サーバー (vite.web.config.ts の server.watch.ignored) は progress/・docs/・tests/・server/・shots/・dist/・dist-web/・*.md・*.log・*.out を見張らない。前はほかのセッションの書き込み (回しの記録・設計図・テストの出力) のたびに開いているページが丸ごと読み直され、共有 URL を開く途中なら `#recipe=` が落ちてベース選びへ移り (開いた後に URL から外すため)、画面の確かめも途中で止まった。src の書き換えは今どおり読み直す。本番の作りは変わらない。 — 開発用の道具 (本番に入らない) / シミュ手伝い 93 の調べ (1440 の出力に page reload docs/…・progress/… が数十秒おき)、ブラック 134 の案 A
@@ -204,13 +204,13 @@
 - **Y-83 検索の入口は人が書いた記事**: 検索に出すページはブログ・FAQ など人が書いて独自の数字のある物 (書き方は docs/org/blog/README.md)。巡回だけの Bot (SemrushBot) は robots.txt で止める。
   - 有効。出どころ: オーナー 10-22 (AdSense 不合格への答え)、10-25 (robots.txt)。確かめ: public/robots.txt、Search Console。
 - **Y-84 ベースのページ (/bases/・/en/bases/) は消して 410 を返す**: build-seo-pages.mjs はベースのページを作らず (MAKE_BASES = false、サイトマップだけ書く)、`/bases`・`/bases/*`・`/en/bases`・`/en/bases/*` は Worker (server/web/gone.js) が 410 Gone と小さい案内 (クラフト台・ブログへ) を返す。ヘッダー・フッター (読み物の HTML・ビルドの台本・クラフト台の WebFooter.vue)・トップ (web.html の noscript)・固定ページの本文から「ベース一覧」の導線を日英いっしょに外す。robots.txt では止めない (Googlebot が 410 を見に来られるように)。Search Console の「削除」で接頭辞 `https://exiledesk.com/bases/`・`https://exiledesk.com/en/bases/` を隠すのはオーナー。`/?base=` (Y-16) はそのまま。410 の分だけ Worker を通るのは Y-101 の例外 (Bot の巡回が残る間だけ枠を食う)。
-  - 有効 (10-31。本番で /bases/gold-ring・/en/bases/ が 410 を確かめた)。オーナー OK「Aで」と導線の見た目「どっちもそれで出して」10-31、e86899700。出どころ: オーナー 10-31「ベースが消えないんだよな これいみないんじゃないかと思うが」→ 案 A (410 + Search Console の削除)「Aで」(ブラック 20 経由、リサーチ adsense-sc-1031.md)。前の noindex で残す決め (Y-82 の /bases/ の分、10-22) は撤回。確かめ: 出した後に `curl -I https://exiledesk.com/bases/gold-ring` が 410、dist-web に bases/ が無い、sitemap に /bases が無い、scripts/app-watch/static.mjs の Y-101 (/bases/* が run_worker_first にある)。
+  - 有効 (10-31。本番で /bases/gold-ring・/en/bases/ が 410 を確かめた)。オーナー OK「Aで」と導線の見た目「どっちもそれで出して」10-31、e86899700。出どころ: オーナー 10-31「ベースが消えないんだよな これいみないんじゃないかと思うが」→ 案 A (410 + Search Console の削除)「Aで」(ブラック 20 経由、リサーチ adsense-sc-1031.md)。前の noindex で残す決め (Y-82 の /bases/ の分、10-22) は撤回。確かめ: 出した後に `curl -I https://exiledesk.com/bases/gold-ring` が 410、dist-web に bases/ が無い、sitemap に /bases が無い、server/web/wrangler.jsonc の run_worker_first に /bases/* がある (Y-101)。
   - 追記 (11-09、有効 =本番入り): 整理した記事も同じ Worker で返す。消した記事 (gone.js の `BLOG_GONE`) は `/blog/<slug>`・`/en/blog/<slug>` (末尾の / あり・なし) が 410、ほかとまとめた記事 (`BLOG_MOVED`) は同じ言葉の受け皿の記事へ 301。足す時は wrangler.jsonc の run_worker_first に 4 本ずつ足す。消した住所を早く落とすため、build-seo-pages.mjs は一時サイトマップ `/sitemap-removed.xml` (消したベースのページ・整理した記事・前に消した読み物、lastmod は消した日、記事は gone.js から読む) も書く。robots.txt と sitemap.xml には書かず、オーナーが Search Console で送る。登録済みが今の頁数近くまで減ったら REMOVED_SITEMAP を false に戻す。出どころ: オーナー 11-09「レベル低いページ消したい」「出して」(ブラック 69 経由、表は docs/org/blog/notes/2026-11-09-article-review.md)。確かめ: 写しで消した記事 → 410、まとめた記事 → 受け皿へ 301、/sitemap-removed.xml → 200、static.mjs の Y-101 (記事の住所が run_worker_first にある)。
 
 ### J. セキュリティ
 
 - **Y-90 鍵は wrangler の secret だけに置く**: 鍵・トークン (REFRESH_KEY・YOUTUBE_API_KEY・TWITCH_*・DISCORD_WEBHOOK・DISCORD_BOT_TOKEN・REPORT_WEBHOOK・BOX_WEBHOOK・CF_ANALYTICS_TOKEN) は wrangler の secret だけに置き、リポジトリ・手元のファイル・ログ・報告に書かない。手元に鍵を置かない。
-  - 有効。出どころ: docs/org/analytics/README.md 4、メモ feedback-replies (鍵は手元に無い)。確かめ: 見張り `scripts/app-watch/static.mjs` (release.md R-36、今の作業の木だけ)。過去の commit・手元のファイル・ログ・報告の見張りは無い (10-29 に ⑦ の 7 から: 過去の commit は鍵を回した時に 1 回。自動にできない理由と代わりは docs/org/dev/app-watch.md)。
+  - 有効。出どころ: docs/org/analytics/README.md 4、メモ feedback-replies (鍵は手元に無い)。確かめ: コードを読む (今の作業の木の鍵の形)。過去の commit は鍵を回した時に 1 回。
 - **Y-91 鍵の要る作業は wrangler の login か一時の合言葉で**: 要望の一覧・返事・D1 の読み出しは `wrangler kv` / `wrangler d1 execute --remote` (オーナーの login) で行う。鍵の口を手元で使う時は一時の合言葉で `wrangler dev --remote` を立て、終わったら PID で止めて .dev.vars を消す。
   - 有効。出どころ: 10-12・10-17 (メモ feedback-replies)、メモ stop-processes-by-pid。確かめ: 8799 などの LISTEN が 0。
 - **Y-92 CI に Cloudflare の鍵を置かない**: GitHub (CI) には Cloudflare の鍵を置かない。出すのは手元の `pnpm deploy:web` と server/live の deploy。
@@ -232,17 +232,17 @@
 ## ⑤ 不変条件 (どんな時も成り立つ事)
 
 - **Y-100** 画面の操作 (打つ・回す・スパムシミュ・シミュ・チュートリアル) の間、Worker への取り物は 0。除く物: 共有を押した・要望を送った・離れる時の /log、返事の合図 (`/force.txt` の 2 行目) が自分の送った要望の id を含んだ時の返事の問い合わせ 1 回 (U-36 の replyPush)、デイリーの押した時の 1 回と挑戦の間の木の控え (D-57)。
-  - 確かめ: 見張り `scripts/app-watch/emu.mjs` (release.md R-37。クラフト台・MOD 一覧・スパムシミュの間)。シミュの操作の間は棚卸し 10-25 の数え方 (シミュ部長 23 本目)。
+  - 有効。確かめ: 画面 (開発者ツールの通信。クラフト台・MOD 一覧・スパムシミュの間)。シミュの操作の間は棚卸し 10-25 の数え方 (シミュ部長 23 本目)。
 - **Y-101** トップ (/)・読み物・ads.txt・/assets/・絵は Worker を通らない (上限を越えても止まらない。Y-84 の消した住所だけ例外)。
   - 確かめ: server/web/wrangler.jsonc の run_worker_first、本番で叩いて Worker の回数が増えない (棚卸し 10-25 の数え方)。
 - **Y-102** 1460・1461・1440 から本番の D1 (logs・shares)・AE に記録が届かない (決めは Y-64)。
-  - 確かめ: 見張り `scripts/app-watch/` (release.md R-36〜38。no-log.ts・preview-prod.mjs の送り先と、画面の送り)。本番の D1 に手元の版の記録が無いかはサーバー管理人の日報。
+  - 有効。確かめ: コードを読む (no-log.ts・preview-prod.mjs の送り先)。本番の D1 に手元の版の記録が無いかはサーバー管理人の日報。
 - **Y-103** /boot.json が取れなくても画面は相場の控えで開いて動く。
   - 確かめ: 1460 (既定は /boot.json が 404)。
 - **Y-104** 出した直後も、1 つ前の版の /assets/ の塊が 200。
-  - 確かめ: Y-33 と同じくコードを読む。出した後の確かめは R-10 (版の番号だけ) なので別には見ない (前は出した直後の確かめ docs/org/analytics/notes/2026-10-24-local-prod-env.md の (4))。(10-29 に ⑦ の 7 から: Y-104 は出した直後の本番だけ。自動にできない理由と代わりは docs/org/dev/app-watch.md)。
+  - 有効。確かめ: Y-33 と同じくコードを読む。出した後の確かめは R-10 (版の番号だけ) なので別には見ない (前は出した直後の確かめ docs/org/analytics/notes/2026-10-24-local-prod-env.md の (4))。(Y-104 は出した直後の本番だけ)。
 - **Y-105** 本番のページを移るたびに screen の記録が 1 つ出る (Y-13)。
-  - 確かめ: 見張り `scripts/app-watch/static.mjs` (release.md R-36。page.ts の分かれ道 → track.ts の screen の道。手元は記録しない作りなので画面では数えない)。本番の数はサーバー管理人の日報。
+  - 有効。確かめ: コードを読む (page.ts の分かれ道 → track.ts の screen の道。手元は記録しない作りなので画面では数えない)。本番の数はサーバー管理人の日報。
 
 ## ⑥ 新しい物を足す手順
 
@@ -254,4 +254,4 @@
 
 ## ⑦ 残っている仮・未決
 
-今は無し。10-28 に 1〜6 は片付いた (1 → Y-32 の /tree/、2 → Y-66、3 → Y-76、4 → Y-17、5 → Y-72、6 → Y-71 の例外)。7 (見張りの無い不変条件) は 10-29 に片付いた (最終チェック長、release.md R-36・R-37 の `scripts/app-watch/`、残りは Y-90・Y-104 の確かめへ)。番号はほかから指されるので付け替えない。
+今は無し。10-28 に 1〜6 は片付いた (1 → Y-32 の /tree/、2 → Y-66、3 → Y-76、4 → Y-17、5 → Y-72、6 → Y-71 の例外)。7 (見張りの無い不変条件) は 10-29 に片付いた (残りは Y-90・Y-104 の確かめへ)。番号はほかから指されるので付け替えない。

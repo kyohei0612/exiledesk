@@ -23,5 +23,5 @@
   - htc/ と src/views/htc-craft/ = アプリの旧計算機専用・凍結。Web から import しない、決まりの直しは Web 側だけ (S-113)。
 - 状態 src/state/simulator/ (木のレシピ tree-recipes)。サーバー server/live/src/sim.ts。
 - チュートリアル・コース: 画面 src/views/tutorial/ (差し込み口 CourseHost.vue)・仕組み src/services/tutorial/・状態 src/state/tutorial/ (判定は course-host.ts 1 か所)・テスト tests/tutorial/。設計図 tutorial.md。
-- 台本: scripts/_tree-*-probe・_sim-formula-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`)、scripts/sim-telemetry.mjs。出す前の見張りは scripts/sim-watch/ (手引き docs/org/dev/sim-watch.md、最終チェック長の道具)。AI 自動ツリー (S-170〜S-176) は scripts/ai-tree/README.md。
+- 台本: scripts/_tree-*-probe・_sim-formula-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`)、scripts/sim-telemetry.mjs。AI 自動ツリー (S-170〜S-176) は scripts/ai-tree/README.md。
 - 設計の記録 (notes/): 2026-10-22-manual-sim-design.md (ツリーの元の設計)・2026-10-22-tree-memo-window.md・2026-10-22-tree-look-remake.md・2026-10-23-tree-vueflow.md (Vue Flow の見え方)・2026-10-22-sim-own-logic.md (エンジンへ寄せた物の一覧)。いつ何を消したかは git の履歴。

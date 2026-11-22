@@ -25,7 +25,7 @@ const WEB = resolve(ROOT, "server/web");
 const args = process.argv.slice(2);
 const DEV = args.includes("--dev");
 const BUILD = !args.includes("--no-build");
-// --live: (a) でも相場・配信を本番の server/live から読む (本番と見比べる時、scripts/compare-snaps.mjs。分析の送りは照らしの台本の側で止める)
+// --live: (a) でも相場・配信を本番の server/live から読む (本番と見比べる時)
 const LIVE = args.includes("--live");
 const DEF = DEV ? 1461 : 1460;
 const PORT = Number(args[args.indexOf("--port") + 1]) || DEF;
