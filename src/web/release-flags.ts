@@ -32,7 +32,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "hitSide", "fracPlainMark", "whittleFloor", "whittleNoSame",
   "sameNames", "goalTierEdge", "linkHiddenSkip",
   // 0.1.750 シミュの「エミュで試す」でソケット・ルーンと完成形の札のとおりの品を載せる (S-211b・S-211c・E-29b)・右の列の頭を 1 行に (S-94hy)・右の列の幅を 1/1.3 に (S-78f2)。オーナー 11-18「だしって」、ブラック 132
-  "simToEmuRunes", "simToEmuAll", "sideHeadLine", "sideSlim",
+  "simToEmuAll", "sideHeadLine", "sideSlim",
   // 0.1.749 シミュの木の上の帯を詰める (S-94m、案 A)・失敗の箱へ入る比べでルーンの組を見ない (S-60g)・その箱の見本はルーン付きの人を先に (S-60g2、案 B)。オーナー 11-17「出して」、ブラック 132
   "barSlim", "failRuneFree", "failRuneSample",
   // 0.1.748 出し待ちの表で見た目 OK の物 (オーナー 11-17「出す準備 完了時」「んまぁおすすめで」、ブラック 129〜132): デイリーの木をシミュの設定のまま・数を 1 行・完成形の札をシミュのまま・文の折り方、完成形の札を送り棒なしで全部・ティア調整・字の大きさ・自動ルーンの行を出さない、右の列を上まで・幅・色のプルダウンを出さない、結果の箱のルーン・偶然付いた狙いの箱、スマホの URL の案内・横持ちの PC の画面、木を描く・配置を 1 回だけ作る、古いレシピの書き直し・保存 15 個と共有で聞く、手の札のアイコンを縦に。barSlim・failRuneSample・failRuneFree は入れない
@@ -42,9 +42,9 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "sideLikeDaily", "skinHide",
   "goalCardMinText", "boxRuneLine", "goalNoAutoRune",
   "oddShapes",
-  "dailyWrap", "phoneUrlShort",
+  "dailyWrap",
   "phonePcView", "drawOnce",
-  "builtRefresh", "saveCap15",
+  "saveCap15",
   "shareSaveAsk", "chipIconRows",
   "frameReuse",
   // 0.1.747 どの幅でも: MOD 一覧の目次の札を折り返す (U-53c、オーナー 11-17「見た目OK」)・デイリーの挑戦を 768 から (D-70b、11-17「デイリーおけ」)、シミュの木で理想の道の結果も同じ中身へまとめる (S-50g をやめる・S-51d を広げる)・箱の中身の狙いの組を配置の 1 回に 1 度だけ作る (S-196h、11-17「速度周りだから先出していいよ」、ブラック 129)
@@ -55,7 +55,6 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.746 シミュの木の兄弟枠: 残っている MOD の数が同じ箱だけで組む・後からできた箱にも写す (S-190d)、上の帯を 2 行に (S-94k) (オーナー 11-16 見た目 OK「後触ってみるから準備しておｋ」「おｋ全部準備でおｋ」→ 11-17「さき修正分今の奴以外だそうか」、ブラック 126・127)。fitWidth・fracture3 などほかは入れない
   "sameModCount",
   "sameLater",
-  "barTwoRows",
   // シミュの木のタブ: タブごとにレシピと保存の控えを持つ・替えても木を作り直さない・描く 1 回で控えの鍵を 1 回 (オーナー 11-14「出来てるやん。これ次出してね」→「1だして」、ブラック 105・106)。並べ方の実験 (hitsSide・newerHome・handSplit・buildHitsFirst・kidsUnderOwn・foldEnds) は入れない
   "tabRecipe",
   "tabKeep",
@@ -70,7 +69,6 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // デイリーの順位のひとことを PC は名前の右・スマホは名前の下に 2 行まで、名前の上限を全角 10 / 半角 20 に。シミュの消去 1 段は札に畳まない・完成形のカードはティア調整だけ (オーナー 11-13 絵を見て「スマホは下の行に戻して」「おｋ」→「他は出しておk」「ティア調整も一緒に出して修正後」、ブラック 102)。+ の直し idealNoFold は入れない (「プラスはまだ」)
   "dailyNoteSide",
   "nickWidth",
-  "annulFoldTwo",
   "goalTierOnly",
   // デイリーの提出のひとこと (提出の欄・後から書く / 直す / 消す) と要望の返事の URL を押せるリンクに (オーナー 11-13 絵を見て「みためおーけー」→「おーけー」、ブラック 101)
   "dailyNote",
@@ -82,7 +80,6 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "treeWideFit",
   "treeTidyOnDone",
   // 0.1.725 シミュの木: フラクチャーで固めた MOD を品の段と値のまま出す・共有の木を開いた時にスタートを左上に置き 50% から (オーナー 11-13「出して」「全部出し切っておけ」、ブラック 96)
-  "treeFracKeepTier",
   "treeOpenStartLeft",
   // 0.1.724 シミュの木: 削減の手をまとめてやめる入口 2 つ (S-65c5、オーナー 11-12 絵を見て「削減合格で」→「削減はあげておｋリリースで」、ブラック 95 の頼み)。閉じたままは treeFracKeepTier・treeOpenStartLeft (見た目の返事待ち)
   "treeWhittleQuit",
@@ -93,7 +90,6 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.722 無限のエッセンスの行の字と札の字・箱の鉛筆なし・確定フラクチャーの断り・シェアの人数・順位の閲覧 (E-92・U-13e・S-145e2・S-43a・D-38・D-50e、オーナー 11-12 絵を見て「スナップオッケー」→「削減まだだからそれ以外出しておけ」、ブラック 93 の頼み)。閉じたままは treeLaneAsk・treeLaneExample (削減の手を替える時の形が決まってから)
   "infiniteOneText",
   "infiniteTagAll",
-  "treeNoBoxNote",
   "treeSureFracNeedMod",
   "dailyShareRanked",
   "dailyViews",
@@ -102,8 +98,8 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.720 シミュの木の箱から開く「MOD 一覧」(S-145h、オーナー 11-12 開発版で触って「他全て合格だから即リリース準備で」、ブラック 91 の頼み)。閉じたままは treeGrowRight
   "treeBoxModList",
   // 0.1.719 開発版だけだった 21 個を全部 (シミュの木の並べ方・線・カメラ・ホイール・消去の自動・どの箱でも失敗・棚から腐食と錬金を外す・帯の MOD 一覧、エミュの付かない MOD を出さない・持ったままボタン・棚の格の棒・<0.1%、デイリーの始め方の注意書き・挑戦中の控え。オーナー 11-12「21個全部出して」、ブラック 91 の頼み)。閉じたままは無し
-  "treeNoPutrefaction", "treeOwnHeight", "noTidyBtn", "boxFixed", "oddsUnder01", "modHide", "simNoLineMemo", "simModList", "heldKeepOnButtons",
-  "treeNoAnnulAuto", "treeNoAlchemy", "treeLinesOnHover", "treeFoldMerged", "treeCalmCamera", "treeFineWheel", "treeFailAny", "dailyNoFracNote", "tierBars", "dailyLive",
+  "treeNoPutrefaction", "treeOwnHeight", "noTidyBtn", "oddsUnder01", "modHide", "simNoLineMemo", "simModList", "heldKeepOnButtons",
+  "treeNoAnnulAuto", "treeNoAlchemy", "treeLinesOnHover", "treeFoldMerged", "treeCalmCamera", "treeFineWheel", "dailyNoFracNote", "tierBars", "dailyLive",
   // 0.1.718 デイリーの完成の判定 (値の下限・完成を押した時に比べる、11-13 のお題から)・完成の仕組みの注意書き・エミュから「デイリーに投稿 →」・投稿の中のエミュは別の品・投稿を止めるのは MOD の数が足りない時だけ・貼った品の 2 行で 1 つの MOD・無限のエッセンスの手の窓・縮めた木の写しの窓・開き直しの決めの写し・クラフト箱の知らせの品の絵と貼った文の控え (オーナー 11-12「全部実装終わったら出していいよリリース今やってるやつ」、ブラック 90 の合図)
   "dailyDoneCheck", "dailyEssNote", "dailyRuleNote", "dailyLowHit", "emuToDaily", "dailyPostOwnItem", "dailyPostLoose", "pasteHybridPair",
   "treeInfinitePick", "treePopFit", "treeBothNoCopy", "dailyPostSrc", "dailyBoxCard",
@@ -120,16 +116,15 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 初めての人の言語選び (U-37) (オーナー 11-10 開いてすぐの絵を見て「すすめて」、ブラック 78 の頼み)
   "langAsk",
   // デイリーで完成 0% でも提出 (オーナー 11-10「完成率０でも別にいい」「一緒に出せる奴は出しておk」、v0.1.704)
-  "dailyZero",
   // データの OK 待ちで poe2db の裏付けがある物 (オーナー 10-24「データとれてるならそのまま出してええよ」、ジン部長)
-  "abyssSuffix", "skillPlus", "talismanWeight", "dntBases",
+  "abyssSuffix", "talismanWeight",
   // ルーンの「明示 MOD の強さ」は書いてある効果どおり (オーナー 10-24「ルーンも書いてある効果どおりやし出してええよ」)
   "runeMagnitude",
   // コスメティックのページ (オーナー 10-25「スキン出して OK、本番」。/cosmetics/ は noindex のまま)
   "skins",
   // OK 待ちの画面の直しを全部 (オーナー 10-25「全部一緒に出して OK」「ヘッダーのブログ外しも本番出して OK」)。閉じたままは sim・daily
-  "noHeaderBlog", "modeTabs", "dismiss", "tierClose", "fitZoom", "omenRow", "monkey1023", "baseValues", "weights", "essCard", "essTier",
-  "sanctifyBar", "monkeyEmu1023", "baseChosen", "tutorialUi",
+  "noHeaderBlog", "modeTabs", "dismiss", "fitZoom", "omenRow", "monkey1023", "baseValues", "weights", "essCard", "essTier",
+  "monkeyEmu1023", "baseChosen", "tutorialUi",
   // エミュはリロードでベース選びの空から (オーナー 10-25「emuFresh も本番出して OK」)
   "emuFresh",
   // シミュレーター (ツリー)。スマホはタブを出さず「PC で開いてください」(オーナー 10-25「A でいこう」「おけ、見た目OK 出して」)
@@ -145,16 +140,15 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // AdSense の審査対策: トップの説明文とコスメのタブ外し (オーナー 10-27「AdSense まわりは即リリースで OK」)
   "adReview",
   // シミュのスマホの直し・結果の画面・箱の形・カオススパムの札外し・段の表の狭い列 (オーナー 10-27 夕「品質関係以外一旦リリース」「まとめて入れて、ポップアップも出して」)。閉じたままは goalQuality・heldTags
-  "tierNarrow",
   // シミュの完成形の品質・クラフト MOD の途中で消える・消去を持った時のカード・フラクチャーを先に・ベース選びの 4 段・モンキー 2 回目の直し (オーナー 10-27 夜「修正後出しておけ、リリースじゃ」)。閉じたままは daily・simTutorial
   "rowToggle", "baseTiles",
   // ✦ の無い木のフラクチャー (要望 8a159e29)・整列の詰め直しと結果の箱を親のすぐ下に (精査の fixedFull も) (オーナー 10-27 夜 OK)
   // シミュ以外の OK 済み: 2 回押しは外・Esc で戻す・やり直し・ボタンの字を切らない・戻るで前の位置・スマホの説明を閉じる・段 → ティア (シミュの文も)・押してフラクチャー (シミュの完成形のカードも)・3 属性のベースの札 (オーナー 10-28「A」= シミュ以外だけ先に、ブラック 15 の「出して」)。シミュのスイッチは閉じたまま
-  "armAll", "emuRedo", "noCut", "backPlace", "phoneHelp", "tierWord", "triAttr",
+  "armAll", "emuRedo", "noCut", "backPlace", "tierWord", "triAttr",
   // 1 手戻すでも持ったまま・レシピのカード絵 (オーナー 10-29「全部出して」、ブラック 17 の「出して」。カード絵は D1 0013 と RECIPE_CARD の後)
   "undoKeepHeld",
   // 段の表のエッセンス・合金のチップと、画面の形をスマホと PC の 2 つに (オーナー 10-29 夕「おすすめ」= この 2 本だけ、ブラック 17 の「出して」)。シミュのスイッチは閉じたまま (古い共有レシピの完成が落ちるため)
-  "essChip", "twoShapes",
+  "twoShapes",
   // 完成形の品質の 2 択・ルーンの後の箱にも完成 (オーナー 10-29 深夜「２おｋ」、ブラック 18 の「進めて」)。boxShape は judgeOne・recipeV1 が閉じた本番の組み合わせで共有の木がスタートだけになる・whittleRank は judgeOne 無しでは枝が出ないので閉じたまま
   // シミュの OK 待ちを全部 (オーナー 10-29「次ぎだす時は全部だすぞ」、木の確かめ「いまんところ気になるところない」→ ブラック 19 の準備)。閉じたままは daily・simTutorial (チュートリアル係 T-09 の OK 待ち)
   // 乱数のフラクチャーの外れは側だけ・発現の窓の灰色・手を足した後の寄せは ＋ まで (オーナー 10-31「A　ちょくちょくださないとぱんくするよね」、ブラック 20 の頼み)。rowNear は見張りの L3 (線が札を横切る) の直しの後、oldBone は 10-31 に読み方が変わりシミュ部長の直しの後で閉じたまま
@@ -166,11 +160,9 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.658 サイト全体の見た目と 12 か月の色 (U-48・U-49・U-49b、オーナー 11-03 1440 で見て OK「いろいいじゃん合格」、ブラック 38 の頼み)。閉じたままは daily・simTutorial
   "siteLook",
   // 0.1.665 段の表の T4 以下は「もっと見る」(U-34、オーナー 11-05「それはリリースしておｋもっと見るＵＩ」、ブラック 43 の頼み)。閉じたままは daily・simTutorial
-  "tierMore",
   // 0.1.668 シミュのルーンをカードのソケットに置く・使用ルーン・エミュから枠で削らず取り込む (S-31f・S-20・S-31g・S-08d、オーナー 11-05 夜「おｋ　リリースでこれはフルチェック込みで」、猿 release-668 の後のブラック 44 の「出して」)。閉じたままは daily・simTutorial
   // 0.1.669 貼り付けの取り込みで付いている MOD を全部・ルーンは使用ルーンへ・聖別・ルーンの池の MOD (S-08e・S-08f・S-08g、オーナー 11-05「不具合系は出して」「不具合はモンキー不要ね」、ブラック 45 の頼み)。閉じたままは daily・simTutorial
   // 0.1.679 スマホの棚の長押しで説明 (U-13a、オーナー 11-07「おけスマホ」、ブラック 59 の頼み)。閉じたままは daily・simTutorial。一緒に出した shelfTierName (U-13b) は 11-08 に撤回して外した
-  "shelfInfo",
   // 0.1.685 シミュのチュートリアルの入口 (T-09・T-23、オーナー 11-09「おけ　だして」、0.1.684 で中身だけ出て入口が出ていなかった、ブラック 66 の頼み)。閉じたままは daily
   // 0.1.688 デイリークラフトチャレンジ (告知なし・窓なし、オーナー「デイリー雑に出していい」「内密でだしていい」、ブラック 67 の頼み)。閉じたままは無し
   "daily",
@@ -195,9 +187,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "sharedOpenWait",
   "dailyBoxAnyMods",
   "tierKeepHeld",
-  "modNone",
   "pasteDropOnly",
-  "runNoLines",
   "fracSplit",
   "aimGroups",
   "firstTry",
@@ -215,10 +205,9 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "noCtxMenu",
   "junkFrameOnly",
   "goalMetTag",
-  "lowTierBox", "junkSideTitle", "spotNoZoom", "fracSetting", "fracOneRow", "essEleHit", "veilPickKeep", "resetDim", "chipShrink",
+  "lowTierBox", "junkSideTitle", "fracSetting", "fracOneRow", "essEleHit", "veilPickKeep", "chipShrink",
   "essSameStop", "goalRetry", "aimFloor", "modOneLine", "oldRecipeView",
   // 2 完成の MOD の品質の欄を消す (オーナー 11-16 夕「そこ品質決めなくていんじゃね削除でいい気がする」、大改装の出しと一緒、ブラック 124)
-  "noGoalQuality",
   // ☑ した手で狙いが低いティアで付いた人を外れの箱へ (オーナー 11-16 夜「先低ティア扱いと未設定だけ直して即リリースしてくれるかそこ」、至急 0.1.744、ブラック 125)
   "lowTierJunk",
   // シミュの畳み・100 人回しのまとめ・削減 2 パターン・削減の下限・スマホで白紙からツリー・デイリーの並び a (オーナー 11-20 夜「出して」、ブラック 143)
