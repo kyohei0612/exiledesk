@@ -202,6 +202,7 @@ function edit(fn: (d: TreeDoc) => void, open = false): void {
   const same0 = !open && isOldSame(d) ? (delete d.oldBuilt, JSON.stringify(d)) : before; // 差の無い古いレシピ (S-104g ⑥) は触ったら古い写しを外す (保存の写しは今の版で作り直す)
   if (s.data.value && !open) tidyEleAny(s.data.value, d); // 変える前に印 (新しい木で元素を決めて選んだ狙いを読み替えない、S-10h ④)
   fn(d); if (!open) dropTouchedOrphans(doc.value, d); if (s.data.value) tidyEleAny(s.data.value, d); // 置き直した箱の要確認は外す (11-08)・いずれかの元素耐性を揃える / 前の木の読み替え (S-10h)
+  fitLevelIn(d); // 適正のレベルは整理の前に合わせる (S-01c。後から合わせると整理が前のレベルの品で走り、T2→T1 で ↩ が外れた、要望 5dd0d833)
   // 整理は木を変えるたびにその場で (S-201 ①、ハズレ整理のボタンは無い)。同じ組み替えの中なので 1 つ戻すで一緒に戻る
   if (d.boxes.start) tidyJunk(d, true); // 幅は見ない (S-197「同じ木は幅で変わらない」)
   const after = JSON.stringify(d);
@@ -420,12 +421,20 @@ function startTreeWith(base: string, itemLevel: number): void {
  * アイテムレベルの「適正」(オーナー 10-22「ベース → アイテムレベル適正 → ツリー」): 狙い (当たりの箱・始まりの MOD・欲しい MOD のメモ) の段が全部付く一番低いレベル
  * = 段の MOD レベルの一番高い物。狙いが無ければ null (今のレベルのまま)
  */
-const fitIlvl = computed<number | null>(() => {
-  const data = s.data.value, d = doc.value;
+function fitLevelOf(d: TreeDoc): number | null {
+  const data = s.data.value;
   if (!data) return null;
   const aims: Aim[] = [...Object.values(d.boxes).flatMap((b) => (b.out === "hit" && b.aim ? [b.aim] : [])), ...startOf(d).mods, ...(d.memoAims ?? [])];
   return minIlvlFor(data, aims);
-});
+}
+const fitIlvl = computed<number | null>(() => fitLevelOf(doc.value));
+/** 組み替えの中で適正のレベルを合わせる (S-01c。edit が整理の前に呼ぶ)。合わせた知らせは下の watch と同じ */
+function fitLevelIn(d: TreeDoc): void {
+  const lv = d.ilvlFit ? fitLevelOf(d) : null;
+  if (!lv || lv === d.itemLevel) return;
+  ilvlNote.value = { from: d.itemLevel, to: lv };
+  d.itemLevel = lv;
+}
 /** 適正を使う / 外す (使う時はすぐ合わせる。1 つ戻すで戻せる) */
 function setFit(on: boolean): void {
   edit((d) => { if (on) { d.ilvlFit = true; if (fitIlvl.value) d.itemLevel = fitIlvl.value; } else delete d.ilvlFit; });
