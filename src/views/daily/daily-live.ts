@@ -10,6 +10,7 @@
  * 置いた順の記録 (スイッチ actLog、11-14 オーナー「すすめて、デイリーのバグで再現がこっちで出来んとあかんやろ」): open に版 (app・build)、木が変わるたびに
  *   シミュの共通の部品 (act-log.ts の actLogStep) で保存の形の差分 snap / base / p / p- も足す。
  *   最初の snap は決めを抜いた前提だけにし、決めは p で 1 つずつ (1 行 4KB の上限に収める。続きから開いた木でも同じ)
+ * 3 本の木 (D-33b ⑧、スイッチ dailyTrees): 各行に木の番号 tr (1〜3)。木を替えたら tree-go を置き、見比べを捨てて替えた先の木の snap から
  */
 import type { Hand, TreeDoc } from "../../services/simulator/tree/tree-model";
 import { actLogOpen, actLogStep, type ActPrev } from "../simulator/tree/act-log";
@@ -38,6 +39,8 @@ let past: string[] = [];
 let future: string[] = [];
 /** 置いた順の記録の見比べの控え (actLog) */
 let logPrev: ActPrev | null = null;
+/** 今の木の番号 (D-33b ⑧、1〜3)。0 = 1 本の形 (番号を付けない) */
+let treeNo = 0;
 
 const sec = (): number => Math.max(0, Math.round((Date.now() - startedAt) / 1000));
 const handSig = (h: Hand | null): string => (h ? [h.currency, ...h.omens, h.catalyst ?? "", h.free ? "free" : "", h.repeat ? "spam" : "", h.held ? "held" : "", h.noUse ? "noUse" : "", h.veil ?? ""].filter(Boolean).join("+") : "");
@@ -50,7 +53,7 @@ const keyOf = (m: Map<string, BoxSig>): string => [...m].map(([id, s]) => `${id}
 
 function push(k: string, extra?: Record<string, unknown>): void {
   if (stopped) return;
-  acts.push({ t: sec(), k, ...extra });
+  acts.push({ t: sec(), k, ...(treeNo ? { tr: treeNo } : {}), ...extra });
   if (acts.length > BATCH * 3) acts.splice(0, acts.length - BATCH * 3);
   mark();
 }
@@ -85,7 +88,7 @@ const onHide = (): void => { if (document.visibilityState === "hidden") void sen
 export function liveStart(id: string, started: number): void {
   if (!stopped && id === topicId && started === startedAt) return;
   liveStop();
-  topicId = id; startedAt = started; acts = []; dirty = false; prev = null; past = []; future = []; logPrev = null; lastEvAt = Date.now(); stopped = false;
+  topicId = id; startedAt = started; acts = []; dirty = false; treeNo = 0; prev = null; past = []; future = []; logPrev = null; lastEvAt = Date.now(); stopped = false;
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", onHide);
   { const { k: _k, ...v } = actLogOpen(); push("open", v); }
@@ -109,6 +112,15 @@ export async function liveFlush(): Promise<void> {
   if (stopped) return;
   clearTimeout(timer); timer = 0;
   await Promise.race([send(true), new Promise<void>((ok) => setTimeout(ok, 3000))]);
+}
+/** 今の木を替えた (D-33b ⑧)。n = 1〜3。前の木との見比べを捨て、次の liveDoc でその木の snap から置き直す */
+export function liveTree(n: number): void {
+  if (n === treeNo) return;
+  const first = !treeNo;
+  treeNo = n;
+  if (first) return; // 開いた時の最初の番号 (替えた印は置かない)
+  push("tree-go");
+  prev = null; past = []; future = []; logPrev = null;
 }
 /** 木の外の動作 (始め方とフラクチャーの選び・やり直し・回した結果など) */
 export function liveAct(k: string, extra?: Record<string, unknown>): void {

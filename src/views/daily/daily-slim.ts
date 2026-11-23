@@ -8,7 +8,7 @@
 import type { DailyTry } from "./daily-api";
 
 /** 終わった前の日の挑戦から外す物: 相場の写し・種・木・木を書いた時刻・組み上がりの写し・レシピに保存した時の打ち方 */
-const BIG = ["prices", "seed", "tree", "treeAt", "builtZ", "saved"] as const;
+const BIG = ["prices", "seed", "tree", "treeAt", "builtZ", "saved", "run", "slots", "cur"] as const; // 回した結果・3 本の木 (D-33b) も
 
 /** 縮めてよい挑戦 = 今日のお題でなく、終わっている (諦め・提出の印、または 1 時間が過ぎた) */
 export const slimmable = (t: DailyTry, today: string, limitMs: number, now: number): boolean =>

@@ -9,9 +9,12 @@ import ModalShell from "../../components/ui/ModalShell.vue";
 import { rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
+import { scoreOf } from "./daily-score";
+import type { TreeChoice } from "./daily-trees";
 
 /** cost = null は完成 0 人 (費用が無い = —、D-35d)。サーバーには 0 で送り、完成率 0% なので順位には載らない */
-const props = defineProps<{ id: string; open: boolean; cost: number | null; rate: number; /** 開発版の見本: 結果の窓から開く (dev=done) */ shown?: { cost: number | null; rate: number } | null; /** 開発版の見本: サーバーに送らない */ dev?: boolean }>();
+const props = defineProps<{ id: string; open: boolean; cost: number | null; rate: number; /** 開発版の見本: 結果の窓から開く (dev=done) */ shown?: { cost: number | null; rate: number } | null; /** 開発版の見本: サーバーに送らない */ dev?: boolean;
+  /** 3 本の木 (D-33b ⑤): あれば頭に木の番号を並べ、最終チェックを通った木から選ぶ (最初はどれも選ばれていない)。pickTree = 選んだ木を今の木にする (送るのは今の木) */ choices?: readonly TreeChoice[]; pickTree?: (i: number) => void }>();
 const emit = defineEmits<{ close: []; done: [] }>();
 const step = ref<"ask" | "sending" | "done">(props.shown ? "done" : "ask");
 const failed = ref(false);
@@ -20,6 +23,15 @@ const badNote = ref(false);
 const noteLen = computed(() => [...note.value.trim()].length);
 /** 出した時の数 (出した後に木を見ても変わらない) */
 const sent = ref<{ cost: number | null; rate: number } | null>(props.shown ?? null);
+/** 選んだ木 (D-33b ⑤、null = まだ選んでいない) */
+const picked = ref<number | null>(null);
+const CIRCLED = "①②③";
+const treeName = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`);
+/** 送る数: 3 本の時は選んだ木の数、ほかは渡された数 */
+const nums = computed((): { cost: number | null; rate: number } | null => { if (!props.choices) return { cost: props.cost, rate: props.rate }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });
+/** 行のスコア (D-02b、完成 0 は —) */
+const scoreText = (r: { cost: number | null; rate: number }): string => { const v = r.cost != null && r.rate > 0 ? scoreOf(r.cost, r.rate) : null; return v == null ? "—" : String(v); };
+const whyText = (c: TreeChoice): string => (!c.started ? tr("始め方の前", "Not started") : c.unmet ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : tr("100 人回すと出せる", "Run 100 crafters to submit"));
 const solved = computed(() => (sent.value?.rate ?? 0) >= SOLVE_RATE);
 /** 費用の見せ方 (完成 0 人は —) */
 const costText = (c: number | null): string => (c == null ? "—" : `${c} ${tr("神", "div")}`);
@@ -28,12 +40,15 @@ const place = computed(() => { if (!solved.value) return null; const i = rankOf(
 async function send(): Promise<void> {
   failed.value = false;
   badNote.value = false;
+  const n = nums.value;
+  if (!n) return;
+  if (props.choices && picked.value != null) props.pickTree?.(picked.value); // 選んだ木を今の木に (D-33b ⑤)
   step.value = "sending";
   if (!props.dev) await liveFlush(); // 終える前に最後の手を控えへ (D-57b)
-  const r: { ok: boolean; badNote?: boolean } = props.dev ? { ok: true } : await submitTry(props.id, props.cost ?? 0, props.rate, note.value);
+  const r: { ok: boolean; badNote?: boolean } = props.dev ? { ok: true } : await submitTry(props.id, n.cost ?? 0, n.rate, note.value);
   if (r.badNote) { step.value = "ask"; badNote.value = true; return; }
   if (!r.ok) { step.value = "ask"; failed.value = true; return; }
-  sent.value = { cost: props.cost, rate: props.rate };
+  sent.value = { cost: n.cost, rate: n.rate };
   step.value = "done";
   emit("done");
 }
@@ -48,8 +63,16 @@ function close(): void {
   <ModalShell :open="open" :title="step === 'done' ? tr('提出した', 'Submitted') : tr('これで提出しますか?', 'Submit this?')" width="w-[440px] max-w-[94vw]" @close="close">
     <div v-if="step !== 'done'" data-daily-submit-ask class="flex flex-col gap-3 p-4 text-[14px]">
       <p>{{ tr("提出すると今日の挑戦は終わり、出し直せません。", "Submitting ends today's challenge. You can't submit again.") }}</p>
-      <p class="daily-submit-nums"><b>{{ costText(cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
-      <p v-if="rate < SOLVE_RATE" data-daily-submit-zero>{{ tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).") }}</p>
+      <div v-if="choices" class="daily-submit-trees" role="radiogroup" :aria-label="tr('出すツリー', 'Tree to submit')" data-daily-submit-trees>
+        <p class="daily-submit-trees-head">{{ tr("出すツリーを選んでください (最終チェックを通ったツリーだけ選べます)", "Choose the tree to submit (only trees that passed the final check)") }}</p>
+        <button v-for="c in choices" :key="c.i" type="button" role="radio" class="daily-submit-tree" :class="{ on: picked === c.i }" :aria-checked="picked === c.i" :disabled="!c.ok || step === 'sending'" :data-daily-submit-tree="c.i" @click="picked = c.i">
+          <b>{{ treeName(c.i) }}</b>
+          <template v-if="c.ok && c.run"><span>{{ costText(c.run.cost) }}</span><span>{{ c.run.rate }}%</span><span>{{ tr("スコア", "Score") }} {{ scoreText(c.run) }}</span></template>
+          <small v-else>{{ whyText(c) }}</small>
+        </button>
+      </div>
+      <p v-else class="daily-submit-nums"><b>{{ costText(cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
+      <p v-if="nums && nums.rate < SOLVE_RATE" data-daily-submit-zero>{{ tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).") }}</p>
       <label class="daily-submit-note" data-daily-submit-note>
         <span>{{ tr("ひとこと (なくてもよい・順位の行に出る)", "A word (optional, shown on your ranking row)") }}</span>
         <input v-model="note" type="text" class="daily-input w-full" :maxlength="SUBMIT_NOTE_MAX" spellcheck="false" autocomplete="off" :disabled="step === 'sending'" :placeholder="tr('例: フラクチャーで 2 回ミスった', 'e.g. Missed the fracture twice')" @input="badNote = false" />
@@ -59,7 +82,7 @@ function close(): void {
       <p v-if="failed" class="text-[var(--exile-color-signal-down)]">{{ tr("提出が届かなかった (つながらない・時間切れ・もう出した)。", "The submission didn't go through (connection, time is up, or already submitted).") }}</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="g-btn" data-daily-submit-cancel :disabled="step === 'sending'" @click="close">{{ tr("やめる", "Cancel") }}</button>
-        <button type="button" class="g-btn-red" data-daily-submit-ok :disabled="step === 'sending'" @click="send">{{ tr("提出する", "Submit") }}</button>
+        <button type="button" class="g-btn-red" data-daily-submit-ok :disabled="step === 'sending' || !nums" :title="!nums ? tr('出すツリーを選ぶと提出できる', 'Choose a tree to submit') : ''" @click="send">{{ tr("提出する", "Submit") }}</button>
       </div>
     </div>
     <div v-else data-daily-submit-done class="flex flex-col gap-3 p-4 text-[14px]">
@@ -80,6 +103,14 @@ function close(): void {
 .daily-submit-nums b { font-size: 20px; }
 .daily-submit-nums small { margin-right: 12px; opacity: 0.7; }
 .daily-submit-note { display: flex; flex-direction: column; gap: 4px; }
+.daily-submit-trees { display: flex; flex-direction: column; gap: 6px; }
+.daily-submit-trees-head { font-size: 13px; opacity: 0.8; }
+.daily-submit-tree { display: grid; grid-template-columns: 72px 1fr 52px 96px; align-items: baseline; gap: 8px; padding: 8px 10px; text-align: left; border: 1px solid var(--skin-line, rgba(255, 255, 255, 0.15)); border-radius: 6px; background: transparent; }
+.daily-submit-tree small { grid-column: 2 / -1; opacity: 0.6; }
+.daily-submit-tree:disabled { opacity: 0.5; cursor: not-allowed; }
+.daily-submit-tree:not(:disabled):hover { background: rgba(255, 255, 255, 0.05); }
+.daily-submit-tree:focus-visible { outline: 2px solid var(--skin-title, #d8b56a); outline-offset: 2px; }
+.daily-submit-tree.on { border-color: var(--skin-title, #d8b56a); background: rgba(216, 181, 106, 0.12); }
 .daily-submit-note > span { font-size: 13px; opacity: 0.8; }
 .daily-submit-note > small { align-self: flex-end; font-size: 12px; opacity: 0.6; }
 </style>
