@@ -8,7 +8,7 @@
  * 完成形の MOD は外れ = S-22・S-60。全部消えてよい消去の後は全部外れ、残したい MOD の消去の後はその MOD だけ)。カードの「外れ MOD」の札 (tree-row-tags) と同じ見方。
  * 呼ぶ側は自前の比べを持たない。1 回の組み替え・回し・精査の中で judgeMemo を 1 つ作って使う (木を替えたら作り直す)
  */
-import { catalystOf, catalystRoom, kindOf, occupiedFamiliesOf, OMEN_KEY, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { allMods, catalystOf, catalystRoom, craftedLimitOf, kindOf, occupiedFamiliesOf, OMEN_KEY, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { effectOf, isBone } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
@@ -293,6 +293,8 @@ export const needsDesecrated = (doc: TreeDoc, id: string): boolean => { const h 
 export const needsBoneFree = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && isBone(h.currency); };
 /** クラフト MOD を付ける手 (エッセンス・液化した感情) の箱か (クラフト MOD は 1 品 1 つ E-11h。クラフト MOD の外れを持つ人は打てないので、その数も合わせる、S-60d) */
 export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || kindOf(h.currency) === "emotion"); };
+/** (S-60d ②) 人にクラフト MOD の空きがあるか (アストリッドの創造性で枠が増えた人はクラフトの外れを持っていてもエッセンスを打てる、E-11h のエンジンの craftedSlot と同じ数え) */
+const craftRoom = (it: StageItem): boolean => allMods(it).filter((m) => m.crafted).length < craftedLimitOf(it);
 const LIGHT = OMEN_KEY.light;
 
 /** 見本の ☑ (見本の item ごと、木を替えて見本が作り直されたら別の物) */
@@ -402,9 +404,10 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     return out;
   };
   /** to と比べる中身 (to が光のお告げの手のある箱なら冒涜の発現済みの数も) */
-  const keyFor = (to: string, k: string): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to), needsBoneFree(doc, to)));
-  const setFor = (to: string, id: string): ReadonlySet<string> | null => {
-    const d = needsDesecrated(doc, to), c = needsCrafted(doc, to), a = needsBoneFree(doc, to), r = runeCutAt(doc, to);
+  // room = 人にクラフト MOD の空きがある (S-60d ②): エッセンスの手の箱へもエッセンスの外れの数を見ない (打てるので分けない)
+  const keyFor = (to: string, k: string, room = false): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to) && !room, needsBoneFree(doc, to)));
+  const setFor = (to: string, id: string, room = false): ReadonlySet<string> | null => {
+    const d = needsDesecrated(doc, to), c = needsCrafted(doc, to) && !room, a = needsBoneFree(doc, to), r = runeCutAt(doc, to);
     if (!d && !c) { const s = contents(id); return s && r ? new Set([...s].map(r)) : s; }
     const f = full(id);
     return f ? new Set([...f].map((k) => runesAt(doc, to, keyAt(k, d, c, a)))) : null;
@@ -468,23 +471,23 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       return [...a].every((k) => bc.has(fracCountKey(k)));
     },
     fitsItem(item, aimed, to) {
-      const b = setFor(to, to);
-      return (!b || b.has(keyFor(to, own(contentOf(data, doc, item, aimed))))) && lvFits(item, aimed, to);
+      const m = craftRoom(item), b = setFor(to, to, m);
+      return (!b || b.has(keyFor(to, own(contentOf(data, doc, item, aimed)), m))) && lvFits(item, aimed, to);
     },
     fitsLost(item, aimed, to) {
-      const b = setFor(to, to);
+      const m = craftRoom(item), b = setFor(to, to, m);
       if (!lvFits(item, aimed, to)) return false;
       if (!b) return true;
-      const k = aimCount(keyFor(to, own(contentOf(data, doc, item, aimed))));
+      const k = aimCount(keyFor(to, own(contentOf(data, doc, item, aimed)), m));
       return [...b].some((x) => aimCount(x) === k);
     },
     boxesOf(item, aimed, ok) {
-      const k = own(contentOf(data, doc, item, aimed));
-      return targets().filter((id) => !!setFor(id, id)?.has(keyFor(id, k)) && lvFits(item, aimed, id) && (!ok || ok(id)));
+      const k = own(contentOf(data, doc, item, aimed)), m = craftRoom(item);
+      return targets().filter((id) => !!setFor(id, id, m)?.has(keyFor(id, k, m)) && lvFits(item, aimed, id) && (!ok || ok(id)));
     },
     openOf(item, aimed) {
-      const k = own(contentOf(data, doc, item, aimed));
-      return Object.values(doc.boxes).filter((b) => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split && !!setFor(b.id, b.id)?.has(keyFor(b.id, k)) && lvFits(item, aimed, b.id)).map((b) => b.id).sort(treeOrder(doc));
+      const k = own(contentOf(data, doc, item, aimed)), m = craftRoom(item);
+      return Object.values(doc.boxes).filter((b) => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split && !!setFor(b.id, b.id, m)?.has(keyFor(b.id, k, m)) && lvFits(item, aimed, b.id)).map((b) => b.id).sort(treeOrder(doc));
     },
     aimedOf: (id) => samples(id).map(() => aimedAt(id)),
     // 置き石は完成形に無いので数えない (消えても狙いが消えたにしない、S-33)
