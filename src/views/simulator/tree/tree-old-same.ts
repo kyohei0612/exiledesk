@@ -12,8 +12,8 @@ import { rebuildInSteps } from "./tree-rebuild";
 import { tidyJunk } from "./tree-hand-plan";
 import { DEV_BUILD } from "../../../web/release-flags";
 
-/** 裏で組む時間の上限 (超えたら重い木 = 印を出したまま) */
-const SAME_MS = 4000;
+/** 裏で組む時間の上限 (超えたら重い木 = 印を出したまま)。4 秒では 100 箱ほどの普通の木 (r/BTjfYr79 で 3.6〜4.0 秒) が時間切れで帯を出したので 12 秒に (S-104g ⑥、11-24) */
+const SAME_MS = 12000;
 /** 比べている間 (古いレシピの 1 行を出さない = 差の無い木で一瞬出て消えない。印の決め = 100 人回す・触る前の組み直しは今どおり) */
 export const oldChecking = ref(false);
 

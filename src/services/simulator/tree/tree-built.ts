@@ -97,11 +97,27 @@ export function fromBuilt(tree: TreeDoc): TreeDoc | null {
  */
 const sameOld = ref<ReadonlySet<string>>(new Set());
 const oldKey = (b: TreeBuilt): string => { const s = JSON.stringify(b.doc); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `${b.v}\n${b.rec}\n${s.length}:${h}`; };
-/** 出す木の比べ (写し・例のアイテム・古い印・デイリーの数・開いた時の知らせ (前の版の決めを外した数 = 打ち方の比べにも入れない物)・箱の置き場所は入れない) */
-export const sameShown = (a: TreeDoc, b: TreeDoc): boolean => {
-  const pick = ({ built: _b, oldBuilt: _o, examples: _e, dailyPast: _p, builtZ: _z, droppedOld: _d, midDropped: _m, boxes, ...r }: TreeDoc) => stable({ ...r, boxes: Object.fromEntries(Object.entries(boxes).map(([k, { x: _x, y: _y, ...bx }]) => [k, bx])) });
-  return pick(a) === pick(b);
-};
+/** (S-104g ⑥) 比べで見ない箱の印: 置き場所と、編集の時だけ付く印 (最後に完成を押した印 doneNow・人が手を消した印 sameOff。組み直しでは付かない) */
+const NO_SHAPE = new Set(["x", "y", "doneNow", "sameOff"]);
+/**
+ * (S-104g ⑥) 出す木の形の指紋: 箱の番号をスタートからの道順 (outs の順に幅優先、届かない箱は後ろ) で振り直してから比べる。
+ * 組み直しは番号を頭から振るので、編集で付いた番号 (消した箱の抜け・置いた順) と違っても、同じ木なら同じ指紋。番号の数え (seq) も見ない
+ */
+function shapeOf(d: TreeDoc): string {
+  const { built: _b, oldBuilt: _o, examples: _e, dailyPast: _p, builtZ: _z, droppedOld: _d, midDropped: _m, seq: _s, boxes, ...r } = d;
+  const order: string[] = [], seen = new Set<string>(), q = ["start"];
+  while (q.length) { const i = q.shift()!; if (seen.has(i) || !boxes[i]) continue; seen.add(i); order.push(i); q.push(...boxes[i]!.outs); }
+  order.push(...Object.keys(boxes).filter((i) => !seen.has(i)).sort());
+  const no = new Map(order.map((i, n) => [i, `#${n}`]));
+  const ren = (v: unknown): unknown => typeof v === "string" ? (no.get(v) ?? v) : Array.isArray(v) ? v.map(ren)
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [no.get(k) ?? k, ren(x)])) : v;
+  return stable({ ...(ren(r) as object), boxes: order.map((i) => ren(Object.fromEntries(Object.entries(boxes[i]!).filter(([k]) => !NO_SHAPE.has(k))))) });
+}
+/**
+ * 出す木の比べ (写し・例のアイテム・古い印・デイリーの数・開いた時の知らせ (前の版の決めを外した数 = 打ち方の比べにも入れない物)・箱の置き場所は入れない)。
+ * 箱の番号・番号の数え・編集の時だけの印も見ない (S-104g ⑥。前は番号ごと比べて、手で組んだ木はほぼ全部「差あり」= 版が変わると帯が出た)
+ */
+export const sameShown = (a: TreeDoc, b: TreeDoc): boolean => shapeOf(a) === shapeOf(b);
 export const markOldSame = (b: TreeBuilt): void => { sameOld.value = new Set([...sameOld.value, oldKey(b)]); };
 /** 古い写しのまま開いたが、今の決まりで組み直しても同じ木と分かった (印も 1 行も出さない、S-104g ⑥) */
 export const isOldSame = (d: TreeDoc): boolean => !!d.oldBuilt && sameOld.value.has(oldKey(d.oldBuilt));
