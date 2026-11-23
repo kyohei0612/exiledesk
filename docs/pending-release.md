@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 中身の同じ前の版の木に「古いレシピ」の帯を出さない (S-104g ⑥、スイッチ無し、オーナー 11-24「見た目おｋ」) | a01a3c225 | 新しい版が出るたびに、前に保存した木に「古いレシピ」の帯が出ていたのを、中身が同じなら出さないように直しました | Saved trees no longer show the "old recipe" banner after an update when their contents are unchanged |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
