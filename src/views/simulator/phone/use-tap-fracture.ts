@@ -10,9 +10,11 @@ import { usePhone } from "../../../utils/use-phone";
 import { tr } from "../../../i18n/lang";
 import type { StageMod } from "../../../services/craft-stage/engine";
 import { useTree } from "../tree/use-tree";
+import { useEleFold } from "../tree/use-ele-fold";
 
 export function useTapFracture() {
   const t = useTree();
+  const ef = useEleFold();
   const phone = usePhone();
   /** 押すとフラクチャーになる形 = スマホの幅ならいつでも (PC の右クリックと同じ。始め方はツリーへ行く時の窓で決める、10-26 夜オーナー) */
   const on = computed(() => phone.value);
@@ -28,6 +30,8 @@ export function useTapFracture() {
   function tap(modId: string, m?: StageMod): void {
     const g = t.goals.value.find((a) => a.modId === modId);
     if (!g || (m?.desecrated && !g.fractured)) return;
+    // 「いずれか」の行は「いずれか」の 1 本そのものに ✦ (PC の TreeGoalPage の onCardFracture と同じ、11-23 オーナー)
+    if (g.anyEle) { ef.toggleFracture(g.tier); return; }
     // 付け外しは PC の右クリックと同じ use-tree の toggleFracture (印は 1 つだけ・始めの形も直す。前はここに写しがあった、B6)
     t.toggleFracture(g.modId, g.tier);
   }

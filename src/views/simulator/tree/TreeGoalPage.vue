@@ -237,6 +237,8 @@ function onCardFracture(m: StageMod): void {
   const g = t.goals.value.find((a) => a.modId === m.modId);
   // 冒涜の MOD は印を付けられない (付いている印を外すのはよい)
   if (m.desecrated && !g?.fractured) return;
+  // 「いずれか」の行は「いずれか」の 1 本そのものに ✦ (借りた元素の MOD を普通の狙いとして ✦ にしない、11-23 オーナー)
+  if (g?.anyEle) { simOp("mark-fracture"); ef.toggleFracture(g.tier); return; }
   if (g) markFracture(g.modId, g.tier);
 }
 /** 完成の MOD の段の説明 (日本語・英語の組、1 つの事 = 1 行。3 つ目が true の行は PC だけ = スマホに右クリックは無い、10-26 猿の 9) */
