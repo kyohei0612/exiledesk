@@ -252,10 +252,12 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     const exOf = (id: string): StageItem | null => {
       const e = keys ? doc.examples![keys.get(id) ?? ""] : undefined;
       if (!e) return null;
-      const had = EXAMPLES.get(e);
-      if (had?.start === st.item.base) return had.item;
+      // 鍵は始まりの品から写す欄 (ベースとアイテムレベル、fullExample)。前はベースだけで、ティア調整の決定で適正のレベルが 79 → 82 に戻った木が
+      // 79 の時に組んだ例の品を使い、同じ枠の自動の ↩ が外れて未設定が残った (要望 5dd0d833、T2 → T1)
+      const start = `${st.item.base}|${st.item.itemLevel}`, had = EXAMPLES.get(e);
+      if (had?.start === start) return had.item;
       const item = fullExample(st.item, e);
-      EXAMPLES.set(e, { start: st.item.base, item });
+      EXAMPLES.set(e, { start, item });
       return item;
     };
     /**

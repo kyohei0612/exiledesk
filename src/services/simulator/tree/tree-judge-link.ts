@@ -183,12 +183,13 @@ export function graftDecided(doc: TreeDoc, from: string, to: string): void {
 }
 /** 箱 x の手と下を消して自動の ↩ to (同じ手なら選んだ手を handBack に持つ = S-51)。x の下の人の決めは幹の同じ道へ移す (graftDecided) */
 function foldInto(doc: TreeDoc, x: string, to: string): void {
-  const b = doc.boxes[x]!, h = b.hand!, same = sameHand(doc.boxes[to]?.hand, h);
+  const b = doc.boxes[x]!, h = b.hand!, same = sameHand(doc.boxes[to]?.hand, h), auto = !!b.autoAnnul;
   if (same) graftDecided(doc, x, to);
   clearHand(doc, x);
   setBack(doc, x, to);
   b.autoBack = true;
-  if (same) b.handBack = { ...h };
+  // 自動の消去 (S-28g) は人の選んだ手ではないので控えにしない (控えは保存されて、開き直すと人の消去になった)
+  if (same && !auto) b.handBack = { ...h };
 }
 /**
  * 木全体で同じ中身の手のある箱を幹へまとめる (S-51d、開いた時の組み直しの終わり): 浅い箱から見て、幹のある箱を foldInto。
@@ -240,8 +241,10 @@ function liftInto(doc: TreeDoc, y: string, x: string): void {
   if (yb.autoAnnul) xb.autoAnnul = true;
   if (yb.touched) xb.touched = yb.touched;
   for (const c of xb.outs) doc.boxes[c]!.parent = x;
+  const auto = !!yb.autoAnnul;
   yb.hand = null; yb.outs = []; delete yb.autoAnnul; delete yb.noLost;
-  yb.back = x; yb.autoBack = true; yb.handBack = { ...h };
+  yb.back = x; yb.autoBack = true;
+  if (!auto) yb.handBack = { ...h }; // 自動の消去は控えにしない (foldInto と同じ)
 }
 /** 開いた時の組み直しで保存の手を置き直している木 (その間は移さず、組み直しの終わりに 1 回。途中で移すと、まだ置き直していない下の保存の手が行き先を失った) */
 const liftHeld = new WeakSet<TreeDoc>();

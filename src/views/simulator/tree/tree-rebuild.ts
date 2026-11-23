@@ -284,14 +284,14 @@ function relinkSameHand(data: PatchData, d: TreeDoc): void {
     const order = treeOrder(d);
     const hit = Object.values(d.boxes).sort((x, y) => order(y.id, x.id)).map((b) => (b.hand && b.out !== "start" && !b.split ? ([b.id, sameHandByContent(d, b.id, b.hand, j)] as const) : null)).find((x) => !!x?.[1]);
     if (!hit) return;
-    const [id, to] = hit, b = d.boxes[id]!, h = b.hand!;
+    const [id, to] = hit, b = d.boxes[id]!, h = b.hand!, auto = !!b.autoAnnul;
     // 下の人の決めは戻り先の同じ道へ移す (S-50f、前は消えて手袋 r1 を保存して開き直すと 86 人が止まった)
     if (to) graftDecided(d, id, to);
     clearHand(d, id);
     // 全部消えてよい消去の結果の箱も中身ごとに分かれているので、ほかの箱と同じくその箱へ (S-28d。前は「形の合う箱へ」= 一人ずつ止まる所へ)
     setBack(d, id, to);
     b.autoBack = true;
-    b.handBack = { ...h };
+    if (!auto) b.handBack = { ...h }; // 自動の消去は控えにしない (tree-judge-link の foldInto と同じ)
   }
 }
 
