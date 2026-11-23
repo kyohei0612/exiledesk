@@ -12,6 +12,7 @@ import DataNote from "../../../components/ui/DataNote.vue"; import { ODDS_NOTE }
 import { startOf, startRarity, startsFractured } from "../../../services/simulator/tree/tree-model";
 import { useTreeSearch, type TreeSearchKind } from "./use-tree-search";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
+import { redoLine } from "../../../services/simulator/tree/tree-run-swamp";
 import { useTree } from "./use-tree";
 import { handLabel, handName, headOf, outName, startName } from "./tree-names";
 import { stepOf } from "../../../services/simulator/tree/tree-goal-stop";
@@ -52,6 +53,8 @@ const oddN = computed(() => [props.result.goalStop, props.result.essStop, props.
 const bugStuck = computed(() => stuck.value.map(([id, n]) => [id, n - (props.result.stuckOdd?.[id] ?? 0)] as const).filter(([, n]) => n > 0));
 /** 沼った場所 (上限に届いた人が一番回っていた箱、多い順。青枠の箱と同じ) */
 const loops = computed(() => Object.entries(props.result.loopAt ?? {}).sort((a, z) => z[1] - a[1]));
+/** 沼った場所 (戻される元) ごとの、戻された先で打ち直した箱と 1 人あたりの回数 (S-72) */
+const redosOf = (from: string): Array<{ box: string; step: number; per: number }> => Object.entries(props.result.swampRedo ?? {}).filter(([, r]) => r.from === from).map(([box]) => ({ box, ...redoLine(t.doc.value, props.result.swampRedo, box)! }));
 /** 止まった理由 (最初の 1 人、tree-run の stuckWhy) */
 const whyOf = (id: string): string => props.result.stuckWhy[id]?.reason ?? "";
 /** 止まり方の 1 行の要約 (無い古い結果は詳しい文) */
@@ -93,7 +96,10 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         </div>
         <div v-if="loops.length" class="rounded-md border border-amber-400/40 bg-amber-900/20 px-2 py-1.5">
           <h4 class="mb-1 text-[12px] text-amber-200">{{ tr("沼った場所 (青枠の箱)", "Swamps (blue boxes)") }}</h4>
-          <button v-for="[id, n] in loops" :key="id" type="button" data-tree-test-drive-loop class="block w-full break-true py-0.5 text-left text-[12px] text-amber-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} の辺りで ${n} 人`, `${n} around ${boxName(id)}`) }}</button>
+          <template v-for="[id, n] in loops" :key="id">
+            <button type="button" data-tree-test-drive-loop class="block w-full break-true py-0.5 text-left text-[12px] text-amber-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} の辺りで ${n} 人`, `${n} around ${boxName(id)}`) }}</button>
+            <button v-for="r in redosOf(id)" :key="r.box" type="button" data-tree-test-drive-redo class="block w-full break-true pl-3 text-left text-[11px] text-amber-200/85 underline-offset-2 hover:underline" @click="emit('go', r.box)">{{ tr(`→ ${boxName(r.box)} で打ち直し 1 人あたり ${r.per} 回 (${r.step} 段目の外れで戻された)`, `→ redone ×${r.per} each at ${boxName(r.box)} (sent back by misses at step ${r.step})`) }}</button>
+          </template>
         </div>
       </div>
       <template v-else>
@@ -142,7 +148,11 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         <div class="text-rose-200">{{ tr(`止まり ${result.stuck} 人 · 沼った場所 ${result.capped} 人`, `${result.stuck} stuck · ${result.capped} swamped`) }}</div>
         <h4 v-if="bugStuck.length" class="mt-1 text-[12px] text-rose-200">{{ tr("ツリーの不具合 (直すと先へ進む)", "Tree problems (fix these to continue)") }}</h4>
         <button v-for="[id, n] in bugStuck" :key="id" type="button" data-tree-run-report-bug class="block w-full break-true py-0.5 text-left text-[12px] text-rose-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で ${n} 人`, `${n} at ${boxName(id)}`) }}<span v-if="shortOf(id)" class="block text-[11px] text-rose-200/85">→ {{ shortOf(id) }}</span></button>
-        <button v-for="[id, n] in loops" :key="id" type="button" data-tree-run-report-swamp class="block w-full truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-true text-left text-[12px] text-sky-200 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で沼った ${n} 人`, `${n} swamped at ${boxName(id)}`) }}</button>
+        <template v-for="[id, n] in loops" :key="id">
+          <button type="button" data-tree-run-report-swamp class="block w-full truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-true text-left text-[12px] text-sky-200 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で沼った ${n} 人`, `${n} swamped at ${boxName(id)}`) }}</button>
+          <!-- 戻された先で打ち直した箱は分けて出す (S-72、沼った場所 = 戻される元) -->
+          <button v-for="r in redosOf(id)" :key="r.box" type="button" data-tree-run-report-redo class="block w-full break-true pl-3 text-left text-[11px] text-sky-200/80 underline-offset-2 hover:underline" @click="emit('go', r.box)">{{ tr(`→ ${boxName(r.box)} で打ち直し 1 人あたり ${r.per} 回 (${r.step} 段目の外れで戻された)`, `→ redone ×${r.per} each at ${boxName(r.box)} (sent back by misses at step ${r.step})`) }}</button>
+        </template>
         <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" @go="emit('go', $event)" />
       </div>
       </template>

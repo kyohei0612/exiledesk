@@ -9,6 +9,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { BOX_H, BOX_W, type TreeBox } from "../../../services/simulator/tree/tree-model";
 import { boxWord, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
+import { redoLine } from "../../../services/simulator/tree/tree-run-swamp";
 import { useSurfaceDoc } from "./tree-surface";
 import type { MergeLine } from "./tree-merge";
 import { tr } from "../../../i18n/lang";
@@ -85,7 +86,7 @@ const marks = computed(() => !props.result ? [] : props.boxes.map((b) => {
   const p = props.posOf(b), inKey = b.parent ? `e:${b.parent}>${b.id}` : null;
   const outBack = b.back ? Object.keys(target.value).filter((k) => k.startsWith(`e:${b.id}>`)).reduce((a, k) => a + int(k), 0) : 0;
   const st = props.result!.boxes[b.id];
-  return { b, x: p.x, y: p.y, h: Math.max(BOX_H, props.heightOf?.(b.id) || 0), reach: int(`b:${b.id}`), inN: inKey ? int(inKey) : 0, outBack, stuck: int(`s:${b.id}`), moved: props.result!.moved[b.id] ?? 0, costIn: st?.costIn ?? 0, remain: st?.remain ?? 0 };
+  return { b, x: p.x, y: p.y, h: Math.max(BOX_H, props.heightOf?.(b.id) || 0), reach: int(`b:${b.id}`), inN: inKey ? int(inKey) : 0, outBack, stuck: int(`s:${b.id}`), moved: props.result!.moved[b.id] ?? 0, costIn: st?.costIn ?? 0, remain: st?.remain ?? 0, redo: redoLine(sd.doc.value, props.result!.swampRedo, b.id) };
 }));
 const div = (x: number): string => (x >= 100 ? x.toFixed(0) : x.toFixed(1));
 </script>
@@ -118,5 +119,8 @@ const div = (x: number): string => (x >= 100 ? x.toFixed(0) : x.toFixed(1));
     <!-- 着いてから形の合う別の箱へ移った人 (tree-run の settle。矢印の先と実際に進む箱が違う時) -->
     <span v-if="m.moved" data-tree-run-moved class="pointer-events-auto absolute z-20 -translate-y-1/2 whitespace-nowrap rounded-full border border-cyan-300/50 bg-[#0d1a1c]/95 px-2 text-[11px] tabular-nums text-cyan-100"
       :style="{ left: `${m.x + 6}px`, top: `${m.y + m.h + 13 + (m.stuck ? 22 : 0)}px` }" :title="tr('着いた後、狙いの組と外れの有無が合う別の箱へ移った人の数 (矢印の先と違う箱へ進んだ)', 'Runs that arrived here and then moved on to another box with the same targets and misses (not the arrow’s box)')">{{ tr(`↪ ${m.moved} 人は別の箱へ`, `↪ ${m.moved} moved on`) }}</span>
+    <!-- 沼った人が戻された先で打ち直した箱 (S-72、沼った場所 = 戻される元とは分けて出す): 戻される元の段と、沼った人 1 人あたりの戻された回数 -->
+    <span v-if="m.redo" data-tree-run-redo :data-box-id="m.b.id" class="pointer-events-auto absolute z-20 -translate-y-1/2 whitespace-nowrap rounded-full border border-sky-400/60 bg-[#0c1622]/95 px-2 text-[11px] tabular-nums text-sky-100"
+      :style="{ left: `${m.x + 6}px`, top: `${m.y + m.h + 13 + (m.stuck ? 22 : 0) + (m.moved ? 22 : 0)}px` }" :title="tr(`沼った人は ${m.redo.step} 段目の外れで前の段へ戻され、ここを 1 人あたり ${m.redo.per} 回打ち直した (沼った場所は ${m.redo.step} 段目の青枠の箱)`, `Swamped runs were sent back by misses at step ${m.redo.step} and redid this box ${m.redo.per} times each (the swamp is the blue box at step ${m.redo.step})`)">{{ tr(`↩ ${m.redo.step} 段目の外れで戻され ${m.redo.per} 回打ち直し`, `↩ sent back from step ${m.redo.step}, redone ×${m.redo.per}`) }}</span>
   </template>
 </template>

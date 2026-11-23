@@ -11,6 +11,7 @@ import { aimOpts, aimsOf, handAims, holdDocSig, outcomeOf, playHandSteps, sample
 import { boxOutcomeOf, passSameHi } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
 import { fluxBlock } from "./tree-flux";
 import { MATCH, outBoxOf, RESTART, splitTo, type SplitBox } from "./tree-shape";
+import { swampOf, type SwampRedo } from "./tree-run-swamp";
 import { withTreeTune } from "./tree-tune";
 import { modText, tr } from "../../../i18n/lang";
 import { eleAnyText } from "./tree-ele-any";
@@ -103,8 +104,10 @@ export interface TreeRunResult {
   unmetAt: Record<string, number>;
   /** 手が打てずに止まった箱の、最初の 1 人の理由・着いた形・通った戻りの箱 (古い順、重ねない)。精査がどの外れ・どの戻りが元かを出す (10-22) */
   stuckWhy: Record<string, { reason: string; /** 止まり方の 1 行の要約 (10 種、11-08。詳しい文は reason) */ short?: string; item: StageItem; backs: string[]; /** 着いてから形の合う箱へ移った時の、着いた箱 (古い順) */ moved?: string[]; noBox?: boolean; /** 未設定の箱 (手も戻りも無い) で止まった (oddStop の予期せぬに数えない) */ open?: boolean; /** 人が組んだ木の途中で行き先が無い止まり = サイトの不具合 (S-72f、札は要望へ促す 1 行) */ bug?: boolean; /** 当たるまでを この回数打っても当たらずに止まった (untilHit) */ spam?: number }>;
-  /** 打ち止めの人が最後の方で一番多く通った箱 (輪から出られない所。穴チェックの走行の「どこでループしたか」、10-27 オーナー) */
+  /** 沼った場所: 打ち止めの人を一番多く前の段へ戻した元の手の箱 (戻されない人は最後の方で一番多く通った箱、S-72・tree-run-swamp) */
   loopAt: Record<string, number>;
+  /** 戻された先で一番多く打ち直した箱 → 戻される元・人数・戻された回数の合計 (S-72、古い結果には無い) */
+  swampRedo?: SwampRedo;
   /** 手の結果に合う結果の箱が無かった人数 (箱ごと。結果が 1 通りとして箱を 1 つにした手で別の結果が出た等。形の合う箱があればそこへ進み、無ければ止まり) */
   unexpected: Record<string, number>;
   /** 予期せぬ狙い MOD で止まった人 (止まりにも数える) の、狙い無しの手の箱ごとの数 (S-33g ②、スイッチ goalMetTag) */
@@ -378,14 +381,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number): 
   for (const p of people) if (p.end === "stuck" && p.blame && p.blame !== p.at) p.at = p.blame;
   const oddLast = (p: Person): number => +!!(p.goalAt || p.essAt || p.ltAt); // 止まりの理由は木の不具合の人を先に (予期せぬ狙い MOD の人だけの箱はその理由)
   for (const p of [...people].sort((a, z) => oddLast(a) - oddLast(z))) if (p.end === "stuck") { stuckAt[p.at] = (stuckAt[p.at] ?? 0) + 1; if (p.why && !stuckWhy[p.at]) stuckWhy[p.at] = { ...p.why, backs: [...new Set(p.visits.map((v) => v.box).filter((id) => doc.boxes[id]?.back))], moved: [...new Set(p.visits.filter((v) => v.pass).map((v) => v.box))] }; }
-  const loopAt: Record<string, number> = {};
-  for (const p of people) {
-    if (p.end !== "capped") continue;
-    const tally = new Map<string, number>();
-    for (const v of p.visits.slice(-200)) tally.set(v.box, (tally.get(v.box) ?? 0) + 1);
-    const top = [...tally].sort((a, z) => z[1] - a[1])[0]?.[0];
-    if (top) loopAt[top] = (loopAt[top] ?? 0) + 1;
-  }
+  const { loopAt, redo: swampRedo } = swampOf(doc, people); // 沼った場所 = 戻される元 (S-72、tree-run-swamp)
   const unexpected: Record<string, number> = {};
   for (const p of people) for (const id of p.odd) unexpected[id] = (unexpected[id] ?? 0) + 1;
   const { goalStop, essStop, lowStop, stuckOdd } = stopCounts(people); // 予期せぬ狙い MOD の止まり (やり直した人の分も残す、S-33g ②)
@@ -418,7 +414,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number): 
     n, finished: fin.length,
     capped: people.filter((p) => p.end === "capped").length,
     stuck: people.filter((p) => p.end === "stuck").length,
-    stuckAt, failed: people.filter((p) => p.end === "failed").length, failAt, unmetAt, stuckWhy, loopAt, unexpected, goalStop, essStop, lowStop, stuckOdd, moved, perItem,
+    stuckAt, failed: people.filter((p) => p.end === "failed").length, failAt, unmetAt, stuckWhy, loopAt, swampRedo, unexpected, goalStop, essStop, lowStop, stuckOdd, moved, perItem,
     meanFinished: costs.length ? costs.reduce((a, b) => a + b, 0) / costs.length : NaN,
     median: q(0.5), p90: q(0.9), p10: q(0.1), uses, boxes, edges,
     restarts: people.reduce((a, p) => a + p.restarts, 0) / (n || 1),
