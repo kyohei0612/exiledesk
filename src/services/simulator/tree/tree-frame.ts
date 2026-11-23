@@ -393,6 +393,10 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       const same = (o: string, note: string | null): void => { frames.set(o, { ...f, note }); };
       // 代表を出せない箱 (枝の多すぎる手の下・分かれ目の下) の下も全部出せない = 見本の打ち直しのまま (S-200。前は 1 段下だけで、錬金術 → 骨の箱を白の品で数え、ノーマル・MOD なしの見本になった)
       if (f.note === "tooMany" || f.note === "split") { for (const o of kids) same(o, f.note); return; }
+      // 枝の来ない箱 (nobranch) の品は親の代表の借り物。その下も枝が来ない (借りた品にこの箱の手を当てた形を代表にしない、S-200 段階 3・4)。
+      // 前は借りた品から下を作り、エッセンスの当たりの箱 (枝がまだ無い) の下のルーンの結果がエッセンスの前の箱と同じ枠に見え、組み直しで保存のエッセンスが ↩ に吸われて完成の道が消えた
+      // (11-23 オーナー sibling の木の「完成した木がまた編集に戻る」)。ほかの形の枝で埋まった時は下を出し直す (walk(again))
+      if (f.note === "nobranch") { for (const o of kids) frames.set(o, { ...f, aimed: nextAimed(data, doc, f.aimed, o, f.item, f.item), note: "nobranch" }); return; }
       if (!b.hand) { for (const o of kids) same(o, b.split ? "split" : null); return; }
       const s = splitOf(data, doc, b, f, aims, part);
       if (s === "tooMany") { for (const o of kids) same(o, "tooMany"); return; }
