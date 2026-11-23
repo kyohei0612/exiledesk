@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.786 デイリーの挑戦の木を最初から 3 本・提出で木を選ぶ D-33b (dailyTrees、オーナー 11-23「出しておｋ3つ」)。ブラック 159
+  "dailyTrees",
   // 0.1.779 上のタブにコスメティックを戻す・ページは広告なし Y-27 (skinsBack、オーナー 11-23「コスメOK　一緒に出して」)。ブラック 152
   "skinsBack",
   // 0.1.777 シミュの木の外枠を描く箱だけで数える S-147p (drawnBounds、オーナー 11-23「おk 出して」)・↩ だけの手の札に乗せる前から「↩ 前の段へ (n)」S-146d (backOnlyTag、オーナー 11-21「入れる」)。ブラック 151。fracture3 は入れない

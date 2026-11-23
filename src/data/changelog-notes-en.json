@@ -1,4 +1,8 @@
 {
+  "0.1.786": [
+    "Simulator: fixed extra \"misses removed\" boxes and leftover unset boxes after lowering and restoring tiers in Tier Adjust, and auto-annul boxes turning into manual annuls after reopening",
+    "Daily: you can now build up to 3 trees (①②③) during a challenge, and choose which tree that passed the final check to submit"
+  ],
   "0.1.785": [
     "Simulator: the 100-run result now explains why the completion rate is low, and the \"stuck\" marker points to where the most crafts were spent",
     "Simulator: fixed a bug where, after changing or removing a craft and reopening a saved tree, the previous craft's path came back"
