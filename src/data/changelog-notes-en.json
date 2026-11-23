@@ -1,4 +1,8 @@
 {
+  "0.1.785": [
+    "Simulator: the 100-run result now explains why the completion rate is low, and the \"stuck\" marker points to where the most crafts were spent",
+    "Simulator: fixed a bug where, after changing or removing a craft and reopening a saved tree, the previous craft's path came back"
+  ],
   "0.1.784": [
     "Simulator: fixed fire/cold/lightning picks collapsing into one branch and the tree shifting when you press Complete",
     "Simulator: elemental resistances picked with Desecration/Omens no longer show up as unwanted mods",
