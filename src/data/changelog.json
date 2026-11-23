@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.787",
+  "date": "2026-11-23",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの木で、削減の帯の右に中身の無い枠と「×1」が出たり、手の札が段の左端にはぐれて重なったりしたのを直しました",
+    "en": "Fixed an empty box with \"×1\" next to the reduction band in the simulator tree, and step tags piling up at the left edge of the row"
+   }
+  ]
+ },
+ {
   "v": "0.1.786",
   "date": "2026-11-23",
   "items": [
@@ -1005,48 +1017,6 @@
     "area": "",
     "text": "シミュレーター: 大きいツリーのレシピを開く時と手を置く時の待ちをさらに短くしました",
     "en": "Simulator: opening large recipes and placing crafts in big trees is faster again"
-   }
-  ]
- },
- {
-  "v": "0.1.747",
-  "date": "2026-11-17",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 幅の狭い PC やタブレット (幅 768 以上) でも挑戦できるようにし、上の帯を画面の幅に合わせて並べ替えるようにしました",
-    "en": "Daily: you can now take the challenge on narrower PCs and tablets (768px and wider), and the top bar rearranges itself to fit the screen width"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧: 狭い画面やスマホでも、上の種類の切り替え (一般・冒涜専用・エッセンスなど) が折り返して全部見えるようにしました",
-    "en": "Mod list: the category tabs at the top (General, Desecrated, Essence, etc.) now wrap so all of them are visible on narrow screens and phones"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 箱から開く MOD 一覧で、狙いでない MOD まで「付いている」と表示されていたのを直しました",
-    "en": "Simulator: the mod list opened from a box no longer marks non-target mods as \"On item\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 消去を続けた先で同じ形の箱が 2 つに分かれて残ることがあったのを、1 つにまとめるように直しました",
-    "en": "Simulator: boxes with the same contents created further down an annul chain are now merged into one instead of being left as two"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 同じ中身の箱が上の段にあれば、狙い通りの結果からもそこへまとめるようにしました。手を置いていない同じ形の箱どうしもまとまり、同じ手を何度も置かずに済みます",
-    "en": "Simulator: results on the ideal path now also merge into an earlier box with the same contents, and unset boxes with the same contents merge too, so you no longer place the same craft repeatedly"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 大きいツリーで手を置く・替える・消す時と、レシピを開く時の待ちを短くしました",
-    "en": "Simulator: placing, changing, or removing a craft in large trees, and opening recipes, is now faster"
    }
   ]
  }

@@ -1,4 +1,7 @@
 {
+  "0.1.787": [
+    "Fixed an empty box with \"×1\" next to the reduction band in the simulator tree, and step tags piling up at the left edge of the row"
+  ],
   "0.1.786": [
     "Simulator: fixed extra \"misses removed\" boxes and leftover unset boxes after lowering and restoring tiers in Tier Adjust, and auto-annul boxes turning into manual annuls after reopening",
     "Daily: you can now build up to 3 trees (①②③) during a challenge, and choose which tree that passed the final check to submit"
