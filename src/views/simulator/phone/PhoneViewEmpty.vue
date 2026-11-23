@@ -12,6 +12,10 @@ import { openRecipesPage, openTreePage } from "../../../web/page";
 import { track } from "../../../utils/track";
 import { simOp } from "../../../web/track";
 import { tr } from "../../../i18n/lang";
+import { flag } from "../../../web/release-flags";
+
+/** チュートリアルを隠す間は「チュートリアルは PC で」を出さない (T-40) */
+const TUT_HIDE = flag("tutHide");
 
 const t = useTree();
 const list = computed(() => [...treeRecipes.value].sort((a, b) => touchedAtTree(b) - touchedAtTree(a)).slice(0, 8));
@@ -24,7 +28,7 @@ onMounted(() => void seedDevRecipes());
   <section data-phone-view-empty class="g-panel flex min-w-0 flex-col gap-3 px-3 py-4 text-[13px]">
     <div class="text-center">
       <p class="text-[16px] font-bold text-amber-200">{{ tr("ツリーを作るのは PC で", "Build trees on a PC") }}</p>
-      <p class="mt-1 text-[12px] text-sim-dim">{{ tr("チュートリアルは PC で", "The tutorial is on PC") }}</p>
+      <p v-if="!TUT_HIDE" class="mt-1 text-[12px] text-sim-dim">{{ tr("チュートリアルは PC で", "The tutorial is on PC") }}</p>
     </div>
     <p class="text-[12px] opacity-70">{{ tr("保存したレシピから開く", "Open a saved recipe") }}</p>
     <p v-if="!list.length" class="py-1 opacity-50">{{ tr("まだありません", "None yet") }}</p>

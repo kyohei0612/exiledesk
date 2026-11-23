@@ -27,6 +27,7 @@ import TreeTabs from "./TreeTabs.vue";
 import TreeStartAsk from "./TreeStartAsk.vue";
 import TreePasteBox from "./TreePasteBox.vue";
 import SimTutorialEntry from "../tutorial/SimTutorialEntry.vue";
+import { flag } from "../../../web/release-flags";
 import TreePasteNote from "./TreePasteNote.vue";
 import { pasteNote } from "./tree-paste";
 import { quickSave, unsaved } from "./tree-save";
@@ -58,7 +59,7 @@ const ef = useEleFold();
 const shown = useGoalShown();
 const step = computed(() => t.goalPage.value);
 /** チュートリアルは PC だけ (スマホの端末でベース選びを組む時は出さない、S-94l2) */
-const TUT_ON = !phoneGoalSteps();
+const TUT_ON = !phoneGoalSteps() && !flag("tutHide"); // チュートリアルを隠す間は入口を出さない (T-40)
 const asking = ref<string | null>(null);
 /** ベースを替えて外した狙いの文 (新しいベースに付かない物、2 の段の上に 1 行。次にベースを替える・閉じるまで) */
 const dropped = ref<string[]>([]);
