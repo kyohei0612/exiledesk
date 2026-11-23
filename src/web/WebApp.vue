@@ -39,6 +39,8 @@ import { pageTick, sideAdW } from "../utils/ads";
 import { flag } from "./release-flags";
 /** コスメティックは広告を載せないページ (Y-27、スイッチ skinsBack。オーナー 11-23「Google広告載せない場所としてだしたい」) */
 const SKINS_NO_AD = flag("skinsBack");
+/** チュートリアルを画面から隠す (T-40、スイッチ tutHide)。?page=guide・?course= の受け口は残す */
+const TUT_HIDE = flag("tutHide");
 import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";
@@ -212,7 +214,7 @@ watch(() => wantPc(turned.value), (on) => { setPcView(on); fitZoom(); }, { immed
       <!-- ブログ (読み物への入口、2026-10-22 AdSense の再申請。開発版だけ) -->
       <!-- PC の開発版は外す (スイッチ noHeaderBlog、右の欄の「新しい記事・すべて見る」で足りる。オーナー 10-25)。スマホは右の欄が下に回るので残す (同「スマホ版はヘッダーにブログを出していい」) -->
       <a v-if="BLOG_ON && phone" data-rec-part="header-blog" :href="tr('/blog/', '/en/blog/')" class="g-btn sm" :class="phone ? PHONE_ICON : ''" :title="phone ? tr('ブログ', 'Blog') : undefined" :aria-label="phone ? tr('ブログ', 'Blog') : undefined"><template v-if="phone"><Icon name="book" class="size-4" /><span :class="PHONE_LABEL">{{ tr("ブログ", "Blog") }}</span></template><template v-else>{{ tr("ブログ", "Blog") }}</template></a>
-      <button type="button" data-rec-part="header-help" class="g-btn sm" :class="[phone ? PHONE_ICON : '', guideOn ? 'on' : '']" :aria-pressed="guideOn" :title="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" :aria-label="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" @click="openGuide"><template v-if="phone"><Icon name="help" class="size-4" /><span :class="PHONE_LABEL">{{ tr("使い方", "Guide") }}</span></template><template v-else>{{ tr("使い方・コツ", "Guide & Tips") }}</template></button>
+      <button v-if="!TUT_HIDE" type="button" data-rec-part="header-help" class="g-btn sm" :class="[phone ? PHONE_ICON : '', guideOn ? 'on' : '']" :aria-pressed="guideOn" :title="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" :aria-label="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" @click="openGuide"><template v-if="phone"><Icon name="help" class="size-4" /><span :class="PHONE_LABEL">{{ tr("使い方", "Guide") }}</span></template><template v-else>{{ tr("使い方・コツ", "Guide & Tips") }}</template></button>
       <button type="button" data-rec-part="header-feedback" class="g-btn sm" :class="[phone ? PHONE_ICON : '', feedbackPage ? 'on' : '']" :aria-pressed="feedbackPage" :aria-label="phone ? tr('要望・バグを送る', 'Send feedback') : undefined" :title="tr('要望やバグを送る (今の画面の状態も一緒に届きます)', 'Send feedback or bug reports (the current screen state is sent along)')" @click="imageAskFor = null; openFeedback()"><template v-if="phone"><Icon name="message" class="size-4" /><span :class="[PHONE_LABEL, tr('', '!text-[8px] tracking-tighter')]">{{ tr("要望", "Feedback") }}</span></template><template v-else>{{ tr("要望・バグを送る", "Send feedback") }}</template></button>
       <!-- 支援 (投げ銭)。リンクが 1 つも無ければ出さない (2026-10-10) -->
       <button v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm" :class="phone ? '!min-h-8 !px-1.5 text-[11px]' : ''" :title="tr('ExileDesk を支援する', 'Support ExileDesk')" @click="supportOpen = true">{{ tr("支援する", "Support") }}</button>
