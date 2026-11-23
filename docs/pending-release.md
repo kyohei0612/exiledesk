@@ -6,6 +6,9 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| チュートリアルを隠す (T-40、スイッチ tutHide を開ける、上の「使い方・コツ」・/guide のボタン・シミュのベース選びとスマホの 2 か所、オーナー 11-23「いったんチュートリアルは非表示で進めよう」・11-24「見た目おｋ」) | f89d05216・01d7f72e7 | チュートリアルへの入口を一旦外しました (使い方は動画でお見せする予定です) | Temporarily removed the tutorial entry points (we plan to show how to use the tools in a video) |
+| ✦ の「いずれかの元素耐性」をフラクチャーの色に (U-10b、スイッチ無し、オーナー 11-24「見た目おｋ」) | f58604ae5 | フラクチャーした「いずれかの元素耐性」が青のままだったのを、フラクチャーの色で出すようにしました | Fractured "Any Elemental Resistance" now shows in the fractured colour instead of blue |
+| 完成形の「いずれかの元素耐性」を押すとその 1 本に ✦ (S-10h ①、スイッチ無し、オーナー 11-24「見た目おｋ」) | 25beb9a5d | 完成形で「いずれかの元素耐性」を押した時、火耐性が別に固定されていたのを、「いずれかの元素耐性」そのものをフラクチャーするように直しました | Clicking "Any Elemental Resistance" in the target item now fractures that mod itself instead of fixing Fire Resistance separately |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
