@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 手の札を付け替えた窓で「いずれかの元素耐性」が灰色になる直し (S-10h ⑩・S-10h2 ②、スイッチ無し、オーナー 11-23「見た目おｋ」) | 456768a4c | シミュの木で手の札を付け替えた時、「いずれかの元素耐性」が灰色で狙いに選べなかったのを直しました | Fixed "Any Elemental Resistance" being greyed out and unselectable as a target after swapping a step in the simulator tree |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
