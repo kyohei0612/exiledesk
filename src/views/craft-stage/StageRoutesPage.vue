@@ -9,7 +9,7 @@
 -->
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
-import { type StageItem, type RouteKind, stageRuneIds } from "../../services/craft-stage/engine";
+import { type StageItem, type RouteKind, freshItem, stageRuneIds } from "../../services/craft-stage/engine";
 import { aimRangeText } from "./aim-text";
 import { runePrep } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
@@ -276,7 +276,15 @@ const pct = (x: number): string => `${Math.max(2, Math.min(100, (x / maxCost.val
 const money = (x: number): string => displayCurrency.money(x);
 const fmtN = (n: number): string => (n >= 10 ? Math.round(n).toLocaleString() : n.toFixed(1));
 function back(): void { routesLuck.value = false; routesRunes.value = null; s.aimPicker.value = null; routesOpen.value = false; routesTarget.value = null; }
-function pickMod(): void { s.aimPicker.value = { seed: null, routes: true }; }
+/** 狙いの窓は打ち始める形で「付いている・同じ系統」を見る (決まりの形 = 白紙のベースに嵌めるルーン、今のアイテムからはその形。M-60a) */
+const pickItem = (): StageItem | null => {
+  if (fromStart.value) return fromStart.value;
+  const d = s.data.value, base = s.item.value?.base ?? s.base.value;
+  if (!d || !base) return null;
+  const fresh = freshItem(d, base, ilvl.value);
+  return prep.value ? prep.value(fresh) : fresh;
+};
+function pickMod(): void { s.aimPicker.value = { seed: null, routes: true, item: pickItem() }; }
 /** Esc: 運試しの欄が開いていれば欄だけ閉じる (「閉じる」と同じ。モンキーテスト 10-23 の 1: ページごと閉じて結果が消えた)、無ければクラフトへ戻る */
 function onKey(e: KeyboardEvent): void {
   if (e.key !== "Escape" || s.aimPicker.value) return;
