@@ -1,4 +1,7 @@
 {
+  "0.1.788": [
+    "Fixed \"Any Elemental Resistance\" being greyed out and unselectable as a target after swapping a step in the simulator tree"
+  ],
   "0.1.787": [
     "Fixed an empty box with \"×1\" next to the reduction band in the simulator tree, and step tags piling up at the left edge of the row"
   ],
