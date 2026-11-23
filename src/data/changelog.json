@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.789",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "チュートリアルへの入口を一旦外しました (使い方は動画でお見せする予定です)",
+    "en": "Temporarily removed the tutorial entry points (we plan to show how to use the tools in a video)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "フラクチャーした「いずれかの元素耐性」が青のままだったのを、フラクチャーの色で出すようにしました",
+    "en": "Fractured \"Any Elemental Resistance\" now shows in the fractured colour instead of blue"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "完成形で「いずれかの元素耐性」を押した時、火耐性が別に固定されていたのを、「いずれかの元素耐性」そのものをフラクチャーするように直しました",
+    "en": "Clicking \"Any Elemental Resistance\" in the target item now fractures that mod itself instead of fixing Fire Resistance separately"
+   }
+  ]
+ },
+ {
   "v": "0.1.788",
   "date": "2026-11-23",
   "items": [
@@ -873,30 +897,6 @@
     "area": "",
     "text": "シミュレーター: ルーンで付く MOD のある完成形も「エミュで試す」でそのまま開けるようにしました",
     "en": "Simulator: \"Try in Emulator\" now carries over sockets and runes, so targets with rune-granted mods open correctly"
-   }
-  ]
- },
- {
-  "v": "0.1.749",
-  "date": "2026-11-17",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ルーンだけが違う失敗の品を同じ箱にまとめ、ツリーが分かれすぎないようにしました",
-    "en": "Simulator: failed items that differ only by socketed runes now share one box, so trees branch less"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーの上のボタンの帯を細くして、ツリーを広く見られるようにしました",
-    "en": "Simulator: the button bar above the tree is slimmer, leaving more room for the tree"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: まとめた失敗の箱で、ルーンの付いた人がいればその見本を出すようにしました",
-    "en": "Simulator: merged failure boxes now show a rune-socketed example when one leads there"
    }
   ]
  }

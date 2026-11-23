@@ -1,4 +1,9 @@
 {
+  "0.1.789": [
+    "Temporarily removed the tutorial entry points (we plan to show how to use the tools in a video)",
+    "Fractured \"Any Elemental Resistance\" now shows in the fractured colour instead of blue",
+    "Clicking \"Any Elemental Resistance\" in the target item now fractures that mod itself instead of fixing Fire Resistance separately"
+  ],
   "0.1.788": [
     "Fixed \"Any Elemental Resistance\" being greyed out and unselectable as a target after swapping a step in the simulator tree"
   ],
