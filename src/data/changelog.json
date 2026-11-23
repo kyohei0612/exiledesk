@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.790",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "新しい版が出るたびに、前に保存した木に「古いレシピ」の帯が出ていたのを、中身が同じなら出さないように直しました",
+    "en": "Saved trees no longer show the \"old recipe\" banner after an update when their contents are unchanged"
+   }
+  ]
+ },
+ {
   "v": "0.1.789",
   "date": "2026-11-24",
   "items": [
@@ -869,35 +881,5 @@
    }
   ],
   "pop": true
- },
- {
-  "v": "0.1.750",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 右の欄の「閉じる」と「付与スキル」を 1 行にまとめました",
-    "en": "Simulator: \"Close\" and the granted-skill picker now share one row in the side panel"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 右の欄を少し細くして、ツリーを広く見られるようにしました",
-    "en": "Simulator: the side panel is a little narrower, leaving more room for the tree"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 「エミュで試す」で、エッセンスや冒涜の MOD・ルーンで増えたソケットなどがある完成形もそのまま開けるようにしました",
-    "en": "Simulator: \"Try in Emulator\" now opens targets as-is, including essence and desecrated mods and rune-added sockets"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ルーンで付く MOD のある完成形も「エミュで試す」でそのまま開けるようにしました",
-    "en": "Simulator: \"Try in Emulator\" now carries over sockets and runes, so targets with rune-granted mods open correctly"
-   }
-  ]
  }
 ]

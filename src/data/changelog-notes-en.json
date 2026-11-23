@@ -1,4 +1,7 @@
 {
+  "0.1.790": [
+    "Saved trees no longer show the \"old recipe\" banner after an update when their contents are unchanged"
+  ],
   "0.1.789": [
     "Temporarily removed the tutorial entry points (we plan to show how to use the tools in a video)",
     "Fractured \"Any Elemental Resistance\" now shows in the fractured colour instead of blue",
