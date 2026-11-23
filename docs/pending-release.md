@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュ: 自動の消去を開き直すと人の消去になる・ティア調整で T2 → T1 に戻すと未設定 2 つが残る (スイッチ無し) | d269872e3 | シミュレーター: ティア調整で段を下げて戻した時に「外れが消えた」の箱が増えて未設定が残る不具合と、自動で消した箱が開き直すと手で消した扱いになる不具合を直しました | Simulator: fixed extra "misses removed" boxes and leftover unset boxes after lowering and restoring tiers in Tier Adjust, and auto-annul boxes turning into manual annuls after reopening |
+| デイリー: 挑戦の木を最初から 3 本・提出の窓で最終チェックを通った木を選ぶ (D-33b、スイッチ dailyTrees) | 92eeb4394・2e0a500b1 | デイリー: 挑戦中にツリーを 3 本 (①②③) まで組めるようになりました。提出の時に、最終チェックを通ったツリーから出す 1 本を選べます | Daily: you can now build up to 3 trees (①②③) during a challenge, and choose which tree that passed the final check to submit |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
