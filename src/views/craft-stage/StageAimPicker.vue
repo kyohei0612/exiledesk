@@ -28,6 +28,8 @@ const seed = s.aimPicker.value?.seed ?? null;
 /** 選んでいる物 (決めるまで手元だけ) */
 /** スパムシミュレーターの当たり (web-page.ts の routesTarget。どれか 1 つが付いたら止める。2 つ以上は開発版だけ ROUTES_MAX) */
 const forRoutes = !!s.aimPicker.value?.routes;
+/** 付いている・同じ系統を見るアイテム: スパムシミュレーターは打ち始める形 (M-60a)、無ければクラフト台のアイテム */
+const listItem = s.aimPicker.value?.item ?? s.item.value;
 /** 選べる数: スパムシミュレーターは ROUTES_MAX (3 つ、M-60)、次の手で狙うは AIM_MAX まで */
 const MAX = forRoutes ? ROUTES_MAX : AIM_MAX;
 const draft = ref<AimPick[]>(forRoutes ? (routesTarget.value ?? []).map((t) => ({ ...t, label: "" })) : [...s.aims.value].slice(0, MAX));
@@ -114,7 +116,7 @@ function decide(): void {
       </p>
       <p v-else class="mt-1 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr(`狙う MOD にチェック (名前を押すと${TIER}を選べる)`, "Check the mods to target (click a name to pick a tier)") }}</p>
     </template>
-    <ModTable ref="table" overlay :data="s.data.value" :item="s.item.value" :groups="GROUPS" :share="shareRaw" :tier-share="tierShareRaw" :row-dim="rowDim" :tier-dim="tierDim" :row-on="(r) => !!pickedOf(r)" :tier-on="isPickedTier" tier-one-line>
+    <ModTable ref="table" overlay :data="s.data.value" :item="listItem" :groups="GROUPS" :share="shareRaw" :tier-share="tierShareRaw" :row-dim="rowDim" :tier-dim="tierDim" :row-on="(r) => !!pickedOf(r)" :tier-on="isPickedTier" tier-one-line>
       <template #row-lead="{ row: r }">
         <label class="flex w-8 shrink-0 cursor-pointer items-center justify-center self-stretch">
           <input type="checkbox" :checked="!!pickedOf(r)" :disabled="!pickedOf(r) && !!whyNot(r)" class="size-5 accent-amber-500" :aria-label="r.text" @change="toggle(r, $event)" />
