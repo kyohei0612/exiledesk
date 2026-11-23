@@ -6,6 +6,12 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュ: 骨・発現で火・冷気・雷を選んでも枝が 1 本に畳まれない・完成を押しても左の木がずれない | de840ac14・5fb71a1c6 | シミュレーター: 骨・発現で火・冷気・雷を選ぶと枝が 1 本にまとまる・完成を押すと木がずれる不具合を直しました | Simulator: fixed fire/cold/lightning picks collapsing into one branch and the tree shifting when you press Complete |
+| シミュ: 「いずれかの元素耐性」を独立した MOD に (冒涜の 3 耐性が外れ MOD と出ない) | f964a8b54・65a2d1034 | シミュレーター: 冒涜・発現で選んだ元素耐性が「外れ MOD」と出る不具合を直しました | Simulator: elemental resistances picked with Desecration/Omens no longer show up as unwanted mods |
+| スパム: 台に完成形があってもミニオン +4 などが灰色にならない | 1a0fb161a・a82df7717 | スパムシミュレーター: 台に完成形があると狙う MOD が灰色で選べない不具合を直しました | Spam simulator: target mods are no longer greyed out when the bench already has a finished item |
+| デイリー: 朝 9:00 に次の日のお題が置かれる (台本だけ、本番の作りに無関係) | 321a308ac | (書かない) | (none) |
+| シミュ: アストリッドの創造性で止まる・沼った場所を戻される元の箱に・付け直しで前の枝が戻る / 兄弟にカオス・完成した木が編集に戻る・T2→T1 で崩れる | f201dcf2b・b2e83b977・5d3aa6f80・b4f2f12d9・c805e17fb | シミュレーター: ルーン (アストリッドの創造性) の木で止まる・付け直すと前の結果が出る・完成した木が編集に戻る・ティア調整で木が一瞬崩れる不具合を直し、沼った場所を「戻される元」の箱に出すようにしました | Simulator: fixed stalls on rune (Astrid's Creativity) trees, old results reappearing after re-attaching, finished trees reopening in edit mode and the tree breaking briefly on tier change; the "stuck" marker now points to the step that sends runs back |
+| シミュ: 100 人回しの中止・試走 (10 人)・結果を隠すボタンを消す・アストリッドを先に差すと打てる手の訳 | 82358c9ed・3f2443df8・12060c8d2 | シミュレーター: 100 人回しに「中止」、10 人で回してみる「試走」を足しました。打てない手に「アストリッドの創造性を先に差すと打てる」と出ます | Simulator: added Stop for the 100-run and a 10-person Trial run; unusable steps now say when Astrid's Creativity first would make them usable |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
