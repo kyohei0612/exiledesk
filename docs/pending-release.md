@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 兄弟の重ねに削減の帯の中の枠を入れない (S-28h ⑤、スイッチ無し、オーナー 11-23「見た目おｋ」) | f0df1477d | シミュの木で、削減の帯の右に中身の無い枠と「×1」が出たり、手の札が段の左端にはぐれて重なったりしたのを直しました | Fixed an empty box with "×1" next to the reduction band in the simulator tree, and step tags piling up at the left edge of the row |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
