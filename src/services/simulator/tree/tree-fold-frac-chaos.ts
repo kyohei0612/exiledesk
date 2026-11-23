@@ -13,6 +13,7 @@ import { flowDepth } from "./tree-flow-once";
 import type { StripFold } from "./tree-strip-fold";
 import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
+import { bandAway, headBands } from "./tree-band";
 
 
 /**
@@ -50,8 +51,9 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   const cmp = treeOrder(d), inside = new Set([...out.values()].flatMap((f) => f.mids.filter((id) => id !== f.head)));
   const byRow = new Map<string, TreeBox[]>();
   if (!stackOn()) return;
-  // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 S-142n・理想手だけの試し) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった
-  const unseen = new Set([...idealHidden(d), ...idealOnlyHidden(d)]);
+  // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 S-142n・理想手だけの試し・削減の帯の頭に入る枠 S-65c ⑫) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった。
+  // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
+  const unseen = new Set([...idealHidden(d), ...idealOnlyHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);
   const annulFit = true;
   for (const b of Object.values(d.boxes)) {
     if (unseen?.has(b.id)) continue;
@@ -80,7 +82,8 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
       // 開くのは一番左の枠。完成の印を持つ列は畳まない (11-20 オーナー「2A」)
       const keep = ids[0]!, cols = ids.filter((id) => id !== keep && !done(id));
       if (!cols.length) continue;
-      const mids = cols.flatMap((id) => subtree(d, id));
+      // 帯の頭の箱を重ねる時は、帯の中のほかの枠 (描かない箱) の下も一緒にしまう (帯の頭の後ろに入るので、枠の手の札と結果だけが残らない)
+      const mids = cols.flatMap((id) => [id, ...headBands(d, id).map((x) => x.id).filter((x) => x !== id)]).flatMap((id) => subtree(d, id));
       for (const m of mids) inside.add(m);
       out.set(cols[0]!, { head: cols[0]!, mids, stops: [], steps: cols.length, tucked: [], kind: "same", cols, keep, stack: true });
     }
