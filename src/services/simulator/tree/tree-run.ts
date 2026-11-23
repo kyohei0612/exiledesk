@@ -11,7 +11,7 @@ import { aimOpts, aimsOf, handAims, holdDocSig, outcomeOf, playHandSteps, sample
 import { boxOutcomeOf, passSameHi } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
 import { fluxBlock } from "./tree-flux";
 import { MATCH, outBoxOf, RESTART, splitTo, type SplitBox } from "./tree-shape";
-import { swampOf, type SwampRedo } from "./tree-run-swamp";
+import { swampOf, type LowWhy, type SwampRedo } from "./tree-run-swamp";
 import { withTreeTune } from "./tree-tune";
 import { modText, tr } from "../../../i18n/lang";
 import { eleAnyText } from "./tree-ele-any";
@@ -109,7 +109,7 @@ export interface TreeRunResult {
   /** 沼った場所: 打ち止めの人を一番多く前の段へ戻した元の手の箱 (戻されない人は最後の方で一番多く通った箱、S-72・tree-run-swamp) */
   loopAt: Record<string, number>;
   /** 戻された先で一番多く打ち直した箱 → 戻される元・人数・戻された回数の合計 (S-72、古い結果には無い) */
-  swampRedo?: SwampRedo;
+  swampRedo?: SwampRedo; /** 完成率が低い訳 (S-72g、上限に届いた人の内訳と手の一番多い箱。上限に届いた人がいなければ無い) */ lowWhy?: LowWhy;
   /** 手の結果に合う結果の箱が無かった人数 (箱ごと。結果が 1 通りとして箱を 1 つにした手で別の結果が出た等。形の合う箱があればそこへ進み、無ければ止まり) */
   unexpected: Record<string, number>;
   /** 予期せぬ狙い MOD で止まった人 (止まりにも数える) の、狙い無しの手の箱ごとの数 (S-33g ②、スイッチ goalMetTag) */
@@ -365,7 +365,7 @@ function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits:
   return tr(`当たり ${names.join("・")}`, `Hit ${names.join(", ")}`);
 }
 
-function summarize(doc: TreeDoc, people: readonly Person[], startCost: number): TreeRunResult {
+function summarize(doc: TreeDoc, people: readonly Person[], startCost: number, cap: { div: number; steps: number }): TreeRunResult {
   const n = people.length;
   const fin = people.filter((p) => p.end === "done");
   const total = people.reduce((a, p) => a + p.cost, 0);
@@ -383,7 +383,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number): 
   for (const p of people) if (p.end === "stuck" && p.blame && p.blame !== p.at) p.at = p.blame;
   const oddLast = (p: Person): number => +!!(p.goalAt || p.essAt || p.ltAt); // 止まりの理由は木の不具合の人を先に (予期せぬ狙い MOD の人だけの箱はその理由)
   for (const p of [...people].sort((a, z) => oddLast(a) - oddLast(z))) if (p.end === "stuck") { stuckAt[p.at] = (stuckAt[p.at] ?? 0) + 1; if (p.why && !stuckWhy[p.at]) stuckWhy[p.at] = { ...p.why, backs: [...new Set(p.visits.map((v) => v.box).filter((id) => doc.boxes[id]?.back))], moved: [...new Set(p.visits.filter((v) => v.pass).map((v) => v.box))] }; }
-  const { loopAt, redo: swampRedo } = swampOf(doc, people); // 沼った場所 = 戻される元 (S-72、tree-run-swamp)
+  const { loopAt, redo: swampRedo, lowWhy } = swampOf(doc, people, cap); // 沼った場所 = 打ち直しの手が一番多い戻される元・完成率が低い訳 (S-72・S-72g、tree-run-swamp)
   const unexpected: Record<string, number> = {};
   for (const p of people) for (const id of p.odd) unexpected[id] = (unexpected[id] ?? 0) + 1;
   const { goalStop, essStop, lowStop, stuckOdd } = stopCounts(people); // 予期せぬ狙い MOD の止まり (やり直した人の分も残す、S-33g ②)
@@ -416,7 +416,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number): 
     n, finished: fin.length,
     capped: people.filter((p) => p.end === "capped").length,
     stuck: people.filter((p) => p.end === "stuck").length,
-    stuckAt, failed: people.filter((p) => p.end === "failed").length, failAt, unmetAt, stuckWhy, loopAt, swampRedo, unexpected, goalStop, essStop, lowStop, stuckOdd, moved, perItem,
+    stuckAt, failed: people.filter((p) => p.end === "failed").length, failAt, unmetAt, stuckWhy, loopAt, swampRedo, ...(lowWhy ? { lowWhy } : {}), unexpected, goalStop, essStop, lowStop, stuckOdd, moved, perItem,
     meanFinished: costs.length ? costs.reduce((a, b) => a + b, 0) / costs.length : NaN,
     median: q(0.5), p90: q(0.9), p10: q(0.1), uses, boxes, edges,
     restarts: people.reduce((a, p) => a + p.restarts, 0) / (n || 1),
@@ -478,11 +478,11 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
     people.push(p);
     opts.onPerson?.(p, i);
     // 止まった人は間引いても必ず知らせる (画面はその時点の止まりの箱で止める)
-    if (opts.onProgress && ((i + 1) % every === 0 || p.end === "stuck") && i + 1 < opts.n) opts.onProgress(summarize(doc, people, o.startCost));
+    if (opts.onProgress && ((i + 1) % every === 0 || p.end === "stuck") && i + 1 < opts.n) opts.onProgress(summarize(doc, people, o.startCost, { div: o.capDiv, steps: o.capSteps }));
     yield i + 1;
     if (opts.abort?.()) break;
   }
-  const out = summarize(doc, people, o.startCost);
+  const out = summarize(doc, people, o.startCost, { div: o.capDiv, steps: o.capSteps });
   if (opts.firstTry && !opts.abort?.()) {
     // 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun)
     const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1) : null;
