@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * daily-roll.mjs — デイリーの 16:00 の切り替え (設計図 D-59、2026-11-05)。予定のタスクで毎日 15:00 JST に回す (お題が替わるのは 16:00。15:00 の回は今の日をまだ締めず、前の日を ①b で締める、D-59。Y-45 と同じ形)。
+ * daily-roll.mjs — デイリーの 16:00 の切り替え (設計図 D-59、2026-11-05)。予定のタスクで毎朝 9:00 JST に回す (11-24 から。お題が替わるのは 16:00。9:00 の回は今の日をまだ締めず、前の日を ①b で締める、D-59。Y-45 と同じ形)。
  *   ① その週の予定が無ければ、週の取得 (Y-53) の品 → 型 → 月〜日の予定 (D-06)  ② 投稿の機械の確かめ (D-20)
  *   ③ 前の日を締める (順位・日の結果・称号、D-59 ①。--d1 の時は締めそびれた過去の日 (14 日まで) も先に締める ①b)  ④ 次のお題 (D-84)
  * エンジンを使う所は _daily-roll-entry.ts (画面と同じ関数)。この台本は GET /daily/roll.json を読んで POST /daily/topic に書くだけ。
  * 回らなかった日も Worker が週の予定からお題を出すので、毎日は止まらない (台本が回るのは投稿を使う・締める・称号のため)。何度回しても同じ物は二重に書かない。
  *
  *   EXILEDESK_LIVE_KEY=<server/live の REFRESH_KEY> node scripts/daily-roll.mjs [--day YYYY-MM-DD] [--dry]
- *     --day = 組む日 (16:00 に始まる日)。省くと、16:00 より前なら今日、後なら今の日 (遅れて回した時)
+ *     --day = 組む日 (16:00 に始まる日)。省くと、4:00〜16:00 JST なら次の日 (その日の 16:00 に出るお題 = 朝 9:00 の回)、16:00〜翌 4:00 なら今の日 (遅れて回した時。出ていれば書かない D-21)
  *     --dry = 組んだ物を出すだけで書かない
  *     --verify = 締めで上位 10 人を検算する (D-58、daily-cost.ts の runCost。画面もお題の種・値段で回す形 (11-10) が本番に出た後に始まった日の締めから付ける)
  *   EXILEDESK_LIVE_BASE で行き先を替える (手元の wrangler dev は http://localhost:8787。本番に書かない Y-71)
@@ -45,8 +45,10 @@ const JST = 9 * 3600e3, H16 = 16 * 3600e3, DAY = 86400e3;
 const now = Date.now();
 const curNo = Math.floor((now + JST - H16) / DAY);
 const sinceStart = (now + JST - H16) % DAY;
-// 16:00 の前 (= 今の日の終わり近く) なら次の日を、16:00 を過ぎていれば今の日を組む
-const target = dayArg && /^\d{4}-\d{2}-\d{2}$/.test(dayArg) ? dayArg : new Date((sinceStart > DAY - 2 * 3600e3 ? curNo + 1 : curNo) * DAY).toISOString().slice(0, 10);
+// 4:00〜16:00 JST (= 今の日の後ろ半分、朝 9:00 の回) なら次の日を、16:00〜翌 4:00 (遅れて回した時) なら今の日を組む (D-59)。
+// 11-23 まで境目が 14:00 (15:00 に回していた名残) のままで、9:00 の回が今の日を組んで「書く物は無い」で終わった
+const NEXT_FROM = 12 * 3600e3; // 16:00 からの時間。12 時間 = 翌 4:00
+const target = dayArg && /^\d{4}-\d{2}-\d{2}$/.test(dayArg) ? dayArg : new Date((sinceStart >= NEXT_FROM ? curNo + 1 : curNo) * DAY).toISOString().slice(0, 10);
 
 const headers = { "x-exiledesk-key": KEY, "content-type": "application/json" };
 const R = D1 ? await bundleEntry("server/live/src/daily/roll.ts") : null;
