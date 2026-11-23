@@ -21,7 +21,7 @@ import { useTree } from "./use-tree";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
-import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
+import { aimedIdOf, eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { modText, tr } from "../../../i18n/lang";
@@ -155,7 +155,10 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   const hitAm = box?.id && box.out === "hit" ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
   const hitHeld = hitAm ? (doc.memoAims ?? []).filter((g) => hitAm.has(g.modId)) : null;
   // 以降の箱でも見本に付いている置き石は狙い (S-33)。ルーンの手の後の箱も ☑ はその箱の見本で引く (markId。親の id で引くと遺産のルーンの後のソケット効果が「外れ MOD」と出た、11-06 ワンド b12)
-  const placed = box?.id ? placedAims(d, doc).filter((a) => aimedOfCard(d, doc, markId ?? box.id!, it)?.has(a.modId)) : [];
+  // 冒涜・骨の窓で火・冷気・雷を選んだ置き石 (eleOne) の印は `<modId>#1` (aimedIdOf、S-10h ⑩)。modId だけで引くと当たらず、置き石の次に手を足した箱から
+  // 3 元素の置き石だけ「外れ MOD」と出た (11-24 オーナー「冒涜で狙いを追加してブロックした後何か手の札を付けると耐性3元素のみハズレMODになる」)
+  const pam = box?.id ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
+  const placed = pam ? placedAims(d, doc).filter((a) => pam.has(aimedIdOf(a)) || pam.has(a.modId)) : [];
   // 完成形と同じ MOD の置き石 (S-33h) は名前の印の組に入らないので、冒涜で付いている間は札だけ置き石の名前 (外れ MOD にしない)
   for (const g of doc.memoAims ?? []) if (stoneHeld(d, doc, g, it)) placed.push(...goalStones(d, doc).filter((x) => sameAimMod(d, x, g)));
   // 外れ MOD の札は外れの式 1 本 (tree-miss の isMissMod): ここで決めた当たりに数える札 (☑ の狙い・置き石・この箱の当たりの札) に当たらない MOD
