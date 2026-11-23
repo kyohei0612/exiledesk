@@ -6,7 +6,7 @@
  *      止まった所 (当たりの箱・カオスでない手・未設定・完成) は札の下に並べる。当たりの箱にカオスを置いた続きは畳まない
  */
 import { effectOf } from "./tree-hands";
-import { aimedIdOf } from "./tree-ele-any";
+import { markOf } from "./tree-ele-mark";
 import { bothOf, subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { treeOrder } from "./tree-order";
 import { flowDepth } from "./tree-flow-once";
@@ -24,8 +24,8 @@ import { routeSet } from "./tree-ideal-first";
 export function handKeyOf(d: TreeDoc, b: TreeBox | undefined): string | null {
   const h = b?.hand;
   if (!h) return null;
-  const aims = b!.outs.map((o) => d.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => aimedIdOf(c!.aim!)).sort(); // 単体の元素 (eleOne) は「いずれか」と別の手 (S-10h2 ②・S-10h ⑩)
-  return JSON.stringify([h.currency, h.omens, (h.targets ?? []).map((t) => `${t.modId}:${t.vi}:${t.value}`).sort(), (h.keep ?? []).map(aimedIdOf).sort(), h.catalyst, !!h.free, !!h.noUse, aims]);
+  const aims = b!.outs.map((o) => d.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => markOf(d, c!.aim!)).sort(); // 単体の元素 (eleOne) は「いずれか」と別の手 (印が ele:<番号> と本物の modId で違う、S-10h2 ⑧)
+  return JSON.stringify([h.currency, h.omens, (h.targets ?? []).map((t) => `${t.modId}:${t.vi}:${t.value}`).sort(), (h.keep ?? []).map((a) => markOf(d, a)).sort(), h.catalyst, !!h.free, !!h.noUse, aims]);
 }
 /** 箱から下へ 1 段ずつ、置いた手の組 (手の無い段で止める)。full = 手の鍵で比べる (④)、無ければカレンシーの種類だけ (③) */
 function handLevels(d: TreeDoc, id: string, full = false): string[] {
@@ -99,14 +99,14 @@ function siblingKey(d: TreeDoc, b: TreeBox): string | null {
   const p = d.boxes[b.parent ?? ""], hk = handKeyOf(d, p);
   if (!hk || b.out === "pass" || b.out === "start") return null;
   const names: string[] = [];
-  for (let x: TreeBox | undefined = b, n = 0; x && n < 200; x = d.boxes[x.parent ?? ""], n++) if (x.out === "hit" && x.aim) names.push(`${x.aim.fractured ? "✦" : ""}${aimedIdOf(x.aim)}`);
+  for (let x: TreeBox | undefined = b, n = 0; x && n < 200; x = d.boxes[x.parent ?? ""], n++) if (x.out === "hit" && x.aim) names.push(`${x.aim.fractured ? "✦" : ""}${markOf(d, x.aim)}`);
   // (S-22d ②、スイッチ bothPartHide) 「2 つとも付いた」は名前の組が違うので、狙い 1 つだけの当たりと兄弟にしない (前は重ねの後ろに隠れた)
   const both = bothOf(b.junkKey).sort().join("+");
   // (S-10h2 ⑦・決め 4、スイッチ eleNoMark) 「いずれか」の ① が消えた箱と ② が消えた箱も残った本が違うので重ねない (前は ② が消えた箱が ① の後ろに隠れ、3 枝が 2 つに見えた)
   const gone = (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "";
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱と外れの道の箱は重ねない
   const route = routeSet(d), on = route ? (route.has(b.id) ? "R" : "-") : "";
-  return JSON.stringify([hk, b.out, b.aim ? aimedIdOf(b.aim) : null, names.sort(), both, on, ...(gone ? [gone] : [])]);
+  return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names.sort(), both, on, ...(gone ? [gone] : [])]);
 }
 
 /**
@@ -115,7 +115,7 @@ function siblingKey(d: TreeDoc, b: TreeBox): string | null {
  */
 export function foldMirrors(d: TreeDoc, id: string, folds: ReadonlyMap<string, StripFold>): string[] {
   const out: string[] = [], cmp = treeOrder(d);
-  const step = (x: TreeBox): string => `${x.out}|${x.aim ? aimedIdOf(x.aim) : ""}`;
+  const step = (x: TreeBox): string => `${x.out}|${x.aim ? markOf(d, x.aim) : ""}`;
   for (const f of folds.values()) {
     if (!f.stack || !f.keep || f.noMirror) continue;
     // 左の枠から id までの道 (結果の種類と、同じ種類の兄弟の中の何番目か)

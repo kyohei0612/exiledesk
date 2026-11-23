@@ -4,14 +4,14 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { ANY_ELE_FAMILIES, omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
 import { eleBindOn, eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
-import { aimedIdOf } from "./tree-ele-any";
+import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { flag, type Flag } from "../../../web/release-flags";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants } from "./tree-whittle";
@@ -25,7 +25,7 @@ export const keptAimsOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undef
 /** 打つ前の ☑ の代わりに使う印 (残したい MOD + ✦ の印)。決めていない手は aimed のまま */
 export function keptAimedOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, aimed: ReadonlySet<string> | null | undefined): ReadonlySet<string> | null | undefined {
   const k = keptAimsOf(data, doc, h);
-  return k ? new Set([...k, ...fractureMarks(doc)].map(aimedIdOf)) : aimed; // 単体の元素は `#1` の印 (S-10h2 ②)
+  return k ? new Set([...k, ...fractureMarks(doc)].map((a) => markOf(doc, a))) : aimed;
 }
 
 /** 打つ前の品 before で「いずれか」の n 番が取った MOD (番号は完成形の「いずれか」の並び = 手の窓の eleAimOf と同じ結び eleClaimOf、スイッチ eleBind) */
@@ -35,16 +35,11 @@ export function eleClaimedOf(data: PatchData, doc: TreeDoc, before: StageItem): 
   return new Map([...eleClaimOf(before, missAims(data, any))].map(([m, t]) => [t.anyEle!, m] as const));
 }
 /**
- * ☑ の modId の組のうち「いずれか」の札の物 (完成形の「いずれか」の modId と、使い回しの番号の札 = 「いずれか」の木で、打つ前の品の一般の火・冷気・雷耐性の
- * modId のうち元素を決めた狙いでない物、S-10h ⑧)。これらは借りた元素の名前なので、消えた・付いたを modId (元素) で比べない (S-10h2、根 2)
+ * ☑ の印の組のうち「いずれか」の印 (ele:<番号>、使い回しの番号の札 S-10h ⑧ も)。「いずれか」はどの元素耐性で付いても同じ札なので、消えた・付いたを元素 (modId) で比べない
+ * (S-10h2、根 2)。単体で選んだ火・冷気・雷はほかの MOD と同じ本物の modId の印なので入らない (S-10h2 ⑧)
  */
-export function eleKeptIds(doc: TreeDoc, before: StageItem, kept: ReadonlySet<string> | null | undefined): Set<string> {
-  const goals = doc.memoAims ?? [], any = goals.filter((a) => a.anyEle);
-  if (!any.length) return new Set();
-  const plain = new Set(goals.filter((a) => !a.anyEle).map((a) => a.modId)), out = new Set(any.map((a) => a.modId));
-  const eleOn = new Set([...before.prefixes, ...before.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).map((m) => m.modId));
-  for (const id of kept ?? []) if (eleOn.has(id) && !plain.has(id)) out.add(id);
-  return out;
+export function eleKeptIds(_doc: TreeDoc, _before: StageItem, kept: ReadonlySet<string> | null | undefined): Set<string> {
+  return new Set([...(kept ?? [])].filter(isEleMark));
 }
 /**
  * 増えた ✦ が狙いか (nextKeyOf の `f:` の a / j)。「いずれか」の木は打った後の品でその本が取った元素耐性なら、その本の札が ☑ にある時だけ狙い。
@@ -55,12 +50,11 @@ export function starAimOf(data: PatchData, doc: TreeDoc, kept: ReadonlySet<strin
   if (!goals.some((a) => a.anyEle)) return undefined;
   const claimed = eleClaimedOf(data, doc, after);
   if (!claimed.size) return undefined;
-  // ☑ の印は札の名前 (modId) の組。「いずれか」の札の名前は借りた元素なので、取った本の札の名前で引く
-  const marked = (id: string | undefined): boolean => !!id && !!kept?.has(id), anyIds = new Set(goals.filter((a) => a.anyEle).map((a) => a.modId));
+  // 「いずれか」が取った元素耐性はその本の印 (ele:<番号>) で、取られていない MOD は本物の modId の印で引く (S-10h2 ⑧)
+  const marked = (id: string): boolean => !!kept?.has(id);
   return (m) => {
-    for (const [n, x] of claimed) if (x === m) return marked(goals.find((a) => a.anyEle === n)?.modId);
-    const id = m.modId;
-    return marked(id) && !anyIds.has(id);
+    for (const [n, x] of claimed) if (x === m) return marked(eleMark(n));
+    return marked(m.modId);
   };
 }
 /**

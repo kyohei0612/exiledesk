@@ -9,20 +9,20 @@ import { toRaw } from "vue";
 import { type AimHitOpts, type AimTarget, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
-import { placedAims } from "./tree-veil";
+import { placedAims, singleEleAims } from "./tree-veil";
 import { looseTierOf } from "./tree-frac-dual";
-import { aimedIdOf, aimTargetOf, type EleTarget } from "./tree-ele-any";
+import { aimTargetOf, type EleTarget } from "./tree-ele-any";
+import { eleCopyOf, eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { modHits } from "./tree-hit";
 
 /** 外れの式の相手 = 当たりに数える札を段の番号にした物 (1 回作って MOD ごとに使う) */
 export interface MissAims { readonly targets: readonly AimTarget[]; readonly opts: AimHitOpts }
 /** 当たりに数える札 (段の名前の T) から。✦ の印の狙いの 2 つ持ちは 2 つのうち下の段 (S-10g、looseTierOf) */
 export const missAims = (data: PatchData, aims: readonly Aim[]): MissAims => {
-  // 「いずれか」の札と同じ modId の元素を決めた札 (単体 ☑ = eleOne・✦ でない物) は、その「いずれか」の札の写し (S-10h2 ⑧)。デイリーのお題の木は完成形だけに
-  // 「いずれか」の印が付き、木の中の札 (消去の残したい雷など) は借りた元素の modId のまま = 印の無い同じ札。別の札にすると、その元素を「いずれか」が取らず
-  // ほかの元素耐性を取って外れが 1 つ減り、結果の箱と合わずに止まった (11-22 デイリー部、くつのお題 92% → 11%)。並び (targets と aims の番号) は変えない
-  const anyBy = new Map(aims.filter((a) => a.anyEle && !a.fractured).map((a) => [a.modId, a] as const));
-  return { targets: aims.map((a) => { const g = !a.anyEle && !a.eleOne && !a.fractured ? anyBy.get(a.modId) : undefined; return g ? aimTargetOf(data, g, looseTierOf(g)) : aimTargetOf(data, a, looseTierOf(a)); }), opts: { data, sameText: true } };
+  // 「いずれか」の写しの札 (デイリーのお題の木の中の、借りた元素の modId のままの札) はその「いずれか」の札で当てる (写しの決めは tree-ele-mark の eleCopyOf 1 か所、S-10h2 ⑧)。
+  // 別の札にすると、その元素を「いずれか」が取らずほかの元素耐性を取って外れが 1 つ減り、結果の箱と合わずに止まった (11-22 デイリー部、くつのお題 92% → 11%)。並び (targets と aims の番号) は変えない
+  const any = aims.filter((a) => a.anyEle && !a.fractured);
+  return { targets: aims.map((a) => { const g = eleCopyOf(any, a); return g ? aimTargetOf(data, g, looseTierOf(g)) : aimTargetOf(data, a, looseTierOf(a)); }), opts: { data, sameText: true } };
 };
 /**
  * ☑ (aimed、完成形の狙いと置き石の modId) で当たりに数える札。aimed が無い時は完成形の狙い全部 (置き石は入れない)。
@@ -31,18 +31,12 @@ export const missAims = (data: PatchData, aims: readonly Aim[]): MissAims => {
 export function aimedMiss(data: PatchData, doc: TreeDoc, aimed?: ReadonlySet<string> | null, o: { stones?: boolean } = {}): MissAims {
   return missAims(data, aimedList(data, doc, aimed, o));
 }
-/** aimedMiss の札の並び (削減の手前の枠 S-65c の比べの相手 = 残したい MOD も同じ札で見る) */
+/** aimedMiss の札の並び (削減の手前の枠 S-65c の比べの相手 = 残したい MOD も同じ札で見る)。単体で選んだ火・冷気・雷の札もほかの MOD と同じく印で引く (印ごとに 1 つ) */
 export function aimedList(data: PatchData, doc: TreeDoc, aimed?: ReadonlySet<string> | null, o: { stones?: boolean } = {}): Aim[] {
   const goals = doc.memoAims ?? [];
   if (!aimed) return [...goals];
-  return [...goals, ...(o.stones === false ? [] : placedAims(data, doc))].filter((a) => aimed.has(a.modId)).concat(singlesAimed(doc, aimed));
-}
-/** ☑ の単体の元素 (印 `<modId>#1`、tree-ele-any の aimedIdOf) の札 = 木の当たりの箱・残したい MOD の eleOne の狙い (元素を決めた狙いとして当てる、S-10h ⑩) */
-export function singlesAimed(doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] {
-  if (![...aimed].some((id) => id.endsWith("#1"))) return [];
-  const out = new Map<string, Aim>(); // 印 (`<modId>#1`) ごとに 1 つ
-  for (const b of Object.values(doc.boxes)) for (const a of [...(b.aim ? [b.aim] : []), ...(b.anyOf ?? []), ...(b.hand?.keep ?? [])]) { const k = aimedIdOf(a); if (a.eleOne && aimed.has(k) && !out.has(k)) out.set(k, { modId: a.modId, tier: a.tier, eleOne: true }); }
-  return [...out.values()];
+  const seen = new Set<string>();
+  return [...goals, ...(o.stones === false ? [] : placedAims(data, doc)), ...singleEleAims(doc)].filter((a) => { const k = markOf(doc, a); if (!aimed.has(k) || seen.has(k)) return false; seen.add(k); return true; });
 }
 /** MOD が札 t に当たるか (当たりの判定の置き場 tree-hit の modHits。エッセンスの火・冷気・雷耐性は値で一般の段に読み替えても見る = S-10h ⑨) */
 const hitsOne = (m: StageMod, t: AimTarget, x: MissAims): boolean => modHits(m, t, x.opts);
@@ -85,6 +79,18 @@ export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, 
   return out;
 }
 export const eleBindOn = (): boolean => flag("eleBind");
+/**
+ * 品 item の MOD m の ☑ の印 (aimed にある物。無ければ undefined): 本物の MOD の印 (modId) か、「いずれか」がその MOD を取っていればその本の印 (ele:<番号>)。
+ * 取り方は完成形の「いずれか」全部と ☑ の単体の元素の札での結び (eleClaimOf、箱の中身の比べと同じ)。品の MOD の modId だけで引くと「いずれか」の取った元素耐性が印に当たらない
+ */
+export function modMarkOf(data: PatchData, doc: TreeDoc, item: StageItem, m: StageMod, aimed: ReadonlySet<string>): string | undefined {
+  const own = markOf(null, { modId: m.modId }); // 品の MOD そのものの印 (本物の MOD の印)
+  if (aimed.has(own)) return own;
+  const any = (doc.memoAims ?? []).filter((a) => a.anyEle);
+  if (!any.length || ![...aimed].some(isEleMark)) return undefined;
+  const t = eleClaimOf(item, missAims(data, [...any, ...singleEleAims(doc).filter((a) => aimed.has(markOf(doc, a)))])).get(m), k = t ? eleMark(t.anyEle!) : undefined;
+  return k && aimed.has(k) ? k : undefined;
+}
 /**
  * 手を打つ前の品 before の「いずれか」の番号の印を、完成形の「いずれか」全部の結びで付ける (S-10h2 ⑥、決め 4、スイッチ eleNoKeep)。
  * 打つ前に付けるので、打った後の品 (消去で ① が消えた品など) で残った MOD は前の番号のまま。打った後の品だけで結ぶと残りの 1 本が ① を取る

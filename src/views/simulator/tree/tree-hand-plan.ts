@@ -21,6 +21,7 @@ import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outc
 import { goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
 import { aimedList } from "../../../services/simulator/tree/tree-miss";
+import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
 import { depthOf, shallow, foldAround, graftDecided, joinableByContent, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
 import { joinSameHit } from "../../../services/simulator/tree/tree-shape";
@@ -108,7 +109,7 @@ export function keepAskOf(data: PatchData, item: StageItem, currency: string, om
   return keepChoicesOf(data, item, currency, omens, wanted).length > 1;
 }
 /** 消える手 (消去でない) の残したい MOD の既定 = 候補のうち ☑ の印 (持っている狙い) の物 (S-27d) */
-export const keepDefaultOf = (choices: ReadonlyArray<{ aim: Aim }>, aimed: ReadonlySet<string> | null, stones: readonly Aim[] = []): Aim[] => choices.filter((c) => aimed?.has(c.aim.modId) && !stones.some((a) => a.modId === c.aim.modId)).map((c) => c.aim);
+export const keepDefaultOf = (choices: ReadonlyArray<{ aim: Aim }>, aimed: ReadonlySet<string> | null, stones: readonly Aim[] = []): Aim[] => choices.filter((c) => aimed?.has(markOf(null, c.aim)) && !stones.some((a) => a.modId === c.aim.modId)).map((c) => c.aim);
 /** 棚で選んだ物 → 箱の手 */
 export function handOf(p: HandPick): Hand {
   const used = omensFor(p.held, [...p.omens]);
@@ -464,7 +465,7 @@ export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageIte
   // 残したい MOD に選べるのは外れ MOD 以外 (☑ の印 + まだ外れでない付けたエッセンス、S-27b、棚の窓 use-hand-keep の picks と同じ)
   const am = opt.keep ? new Set([...(aimedOfCard(data, doc, id, it) ?? []), ...keepablesOf(data, doc, id, it)]) : null;
   // 聞くかは棚の窓 (use-hand-keep の ask) と同じ数え = 比べる相手はカードの ☑ の印の札
-  const keep = opt.keep && keepAskOf(data, it, key, omens, aimedList(data, doc, aimedOfCard(data, doc, id, it) ?? sampleAimed(data, doc, id, 1))) ? opt.keep.filter((a) => !am || am.has(a.modId)) : undefined;
+  const keep = opt.keep && keepAskOf(data, it, key, omens, aimedList(data, doc, aimedOfCard(data, doc, id, it) ?? sampleAimed(data, doc, id, 1))) ? opt.keep.filter((a) => !am || am.has(markOf(doc, a))) : undefined;
   const hand = handOf({ held: key, omens, ...opt, keep, ...(pick ? { free: pick.free } : {}) }), kind = kindOf(hand);
   const aims = pick && !pick.free ? pick.aims : hitAimsOf(data, doc, id, it, hand, goals);
   const preCat = hand.omens.includes(CATALYSING) && !afterQ ? autoCat : null;

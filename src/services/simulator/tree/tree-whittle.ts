@@ -12,8 +12,9 @@
 import { candidates, makeStageMod, OMEN_KEY, omenSideOf, orbFloor, parseKey, sideOfMod, whittleLevel, type PatchData, type StageItem, type StageMod, type StageSide } from "../../craft-stage/engine";
 import { effectiveCls, without } from "../../craft-stage/stage-core";
 import { engineOmens } from "./tree-hands";
-import { isMissMod, missAims, type MissAims } from "./tree-miss";
-import type { Aim } from "./tree-model";
+import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
+import type { Aim, TreeDoc } from "./tree-model";
+import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
 
 export const WHITTLE = OMEN_KEY.whittling;
@@ -27,18 +28,19 @@ export const handWhittleSide = (h: { omens: readonly string[] } | null | undefin
  * 削減の比べで使う ☑ の印: 削減の手で残したい MOD を決めていれば (S-27b 11-10、枠に分かれる時の窓)、消える側の印のうち残したい MOD に無い物を外す
  * = ☑ を外した MOD は外れとして比べる (11-10 オーナー「狙いＭＯＤを名前ありＭＯＤなら残しＭＯＤとして選べるようにしてあげたら？」)。決めていない手はそのまま
  */
-export function whittleAimed<T extends ReadonlySet<string> | null | undefined>(data: PatchData, h: { omens: readonly string[]; keep?: readonly { modId: string }[] } | null | undefined, aimed: T, item?: StageItem | null): T | Set<string> {
+export function whittleAimed<T extends ReadonlySet<string> | null | undefined>(data: PatchData, doc: TreeDoc, h: { omens: readonly string[]; keep?: readonly Pick<Aim, "modId" | "anyEle" | "eleOne">[] } | null | undefined, aimed: T, item?: StageItem | null): T | Set<string> {
   if (!aimed || !h?.keep || !isWhittleHand(h)) return aimed;
-  const side = handWhittleSide(h), keep = new Set(h.keep.map((a) => a.modId));
+  const side = handWhittleSide(h), keep = new Set(h.keep.map((a) => markOf(doc, a)));
   // この手で消えない狙い (S-27e) も残したい MOD: 削減は MOD レベルが一番低い MOD を消すので、ほかの名前ありの狙いより MOD レベルが高い狙いは消えない。
   // 窓は自動で ☑ と見せるのに保存の手 (Hand.keep) に入っていない木 (11-10 の前に置いた手) でも、品から同じ答えにする (要望 0b039a19、11-10 オーナー
   // 「別にハズレMODとして扱おうがさ名前ありMODなんだから一緒でしょうに」。前は外れに数え、外れが差し替えの上限を超えて枠が割れなかった)
   if (item) {
-    const named = loose(item, side).filter((m) => aimed.has(m.modId));
-    const low = named.length ? Math.min(...named.map(lv)) : Infinity;
-    for (const m of named) if (lv(m) > low) keep.add(m.modId);
+    // 品の MOD の印は本物の modId か、「いずれか」が取った元素耐性ならその本の印 (tree-miss の modMarked)
+    const named = loose(item, side).flatMap((m) => { const k = modMarkOf(data, doc, item, m, aimed); return k ? [{ m, k }] : []; });
+    const low = named.length ? Math.min(...named.map((x) => lv(x.m))) : Infinity;
+    for (const x of named) if (lv(x.m) > low) keep.add(x.k);
   }
-  return new Set([...aimed].filter((id) => keep.has(id) || (!!side && sideOfMod(data, id) !== side)));
+  return new Set([...aimed].filter((id) => { const sid = markModId(doc, id); return keep.has(id) || (!!side && !!sid && sideOfMod(data, sid) !== side); }));
 }
 
 /** 削減の MOD レベル (未発現は 1) はエンジンの whittleLevel (whittleTargets と同じ物) */
@@ -52,7 +54,7 @@ type AimLike = Pick<Aim, "modId" | "tier">;
  * 差し替え (rankVariants) で見る欲しい MOD = 見本の ☑ の印 (打つ前の aimed、tree-judge の sampleAimed) の付いた狙いだけ (S-65b)。
  * 印の無い完成形の MOD は外れ MOD (S-22・S-60) なので、付いていれば差し替え、付いていなければ付きうる外れの重みに入れる。回す人の順位 (boxOutcomeOf の mineOf) と同じ見方。印が無ければ今のまま
  */
-export const aimedAims = <T extends AimLike>(aims: readonly T[], aimed: ReadonlySet<string> | null | undefined): readonly T[] => (aimed ? aims.filter((a) => aimed.has(a.modId)) : aims);
+export const aimedAims = <T extends AimLike & Pick<Aim, "anyEle" | "eleOne">>(doc: TreeDoc, aims: readonly T[], aimed: ReadonlySet<string> | null | undefined): readonly T[] => (aimed ? aims.filter((a) => aimed.has(markOf(doc, a))) : aims);
 /** 欲しい MOD の MOD レベル (低い順)。欲しい MOD か = 外れの式 (tree-miss の isMissMod、当たり方はエンジンの aimHits の sameText) */
 const wantedLevels = (it: StageItem, miss: MissAims, side?: StageSide | null): number[] => loose(it, side).filter((m) => !isMissMod(m, miss, it)).map(lv).sort((a, b) => a - b);
 /** 順位 = 欲しい MOD のうち MOD レベルがそれより低い物の数。同じ MOD レベルの物があれば「=」(E-33 どおりどちらも等しく消える) */

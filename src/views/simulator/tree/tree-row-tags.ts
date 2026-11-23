@@ -12,7 +12,7 @@ import { aimKey, type Aim, type Hand, type OutKind, type TreeDoc } from "../../.
 import { heldSets } from "../../../services/simulator/tree/tree-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { aimedOfCard } from "../../../services/simulator/tree/tree-judge";
-import { goalStones, midAims, placedAims, stoneHeld, stonesOn } from "../../../services/simulator/tree/tree-veil";
+import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } from "../../../services/simulator/tree/tree-veil";
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
@@ -21,7 +21,8 @@ import { useTree } from "./use-tree";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
-import { aimedIdOf, eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
+import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
+import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { modText, tr } from "../../../i18n/lang";
@@ -144,7 +145,8 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   const missBox = !!box?.id && !!box.out && box.out !== "start" && MISS_OUTS.includes(box.out);
   // 箱の中身 (S-60) と同じく、見本の ☑ で付いた狙い (tree-judge の sampleAimed、見本の打ち方の順) だけを狙い。道の当たりの組では数えない (大本 1)
   const am = missBox ? aimedOfCard(d, doc, box!.id!, it) : null;
-  const held: Aim[] = am ? (doc.memoAims ?? []).filter((g) => am.has(g.modId)).map((g) => ({ modId: g.modId, tier: g.tier, ...(eleBindOn() && g.anyEle ? { anyEle: g.anyEle, ...(g.eleSkip ? { eleSkip: g.eleSkip } : {}), ...(g.eleTiers ? { eleTiers: g.eleTiers } : {}) } : {}) })) : missBox ? heldOfSets(d, heldSets(doc, box!.id!)) : [];
+  // 印は札の印 (markOf: 「いずれか」は ele:<番号>、単体で選んだ火・冷気・雷はほかの MOD と同じ本物の modId = ☑ の単体の札も狙い、S-10h2 ⑧)
+  const held: Aim[] = am ? [...(doc.memoAims ?? []), ...singleEleAims(doc)].filter((g) => am.has(markOf(doc, g))).map((g) => ({ modId: g.modId, tier: g.tier, ...(g.eleOne ? { eleOne: true as const } : {}), ...(eleBindOn() && g.anyEle ? { anyEle: g.anyEle, ...(g.eleSkip ? { eleSkip: g.eleSkip } : {}), ...(g.eleTiers ? { eleTiers: g.eleTiers } : {}) } : {}) })) : missBox ? heldOfSets(d, heldSets(doc, box!.id!)) : [];
   // 始まりから付いている完成の狙いも狙い (道の当たりの札には無い。外れが固定された箱で始まりの ES が「外れ MOD」と出た、10-28。スイッチ boxShape)
   // 段は完成の狙いの段 (どの段でも狙いにすると、狙いの段に届かない低い段まで札が付かなかった、10-28 見張り bone3 b4)
   if (missBox && !am) for (const m of doc.start?.mods ?? []) { const g = (doc.memoAims ?? []).find((x) => x.modId === m.modId); if (g && !held.some((h) => h.modId === m.modId)) held.push({ modId: g.modId, tier: g.tier }); }
@@ -153,12 +155,10 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 当たりの箱も見本の ☑ で付いた狙いだけを狙い (S-22・S-60)。前は完成形の狙い全部を数え、☑ していない投射物ダメージがフラクチャーの当たりの箱で狙いの名前になった (11-05 動画の木 b11)
   // ルーンの手の後の箱は親の箱の見方を借りるが、☑ の印はその箱の見本で引く (markId。親の id では見本が違い引けず、狙い全部に戻った)
   const hitAm = box?.id && box.out === "hit" ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
-  const hitHeld = hitAm ? (doc.memoAims ?? []).filter((g) => hitAm.has(g.modId)) : null;
+  const hitHeld = hitAm ? [...(doc.memoAims ?? []), ...singleEleAims(doc)].filter((g) => hitAm.has(markOf(doc, g))) : null;
   // 以降の箱でも見本に付いている置き石は狙い (S-33)。ルーンの手の後の箱も ☑ はその箱の見本で引く (markId。親の id で引くと遺産のルーンの後のソケット効果が「外れ MOD」と出た、11-06 ワンド b12)
-  // 冒涜・骨の窓で火・冷気・雷を選んだ置き石 (eleOne) の印は `<modId>#1` (aimedIdOf、S-10h ⑩)。modId だけで引くと当たらず、置き石の次に手を足した箱から
-  // 3 元素の置き石だけ「外れ MOD」と出た (11-24 オーナー「冒涜で狙いを追加してブロックした後何か手の札を付けると耐性3元素のみハズレMODになる」)
   const pam = box?.id ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
-  const placed = pam ? placedAims(d, doc).filter((a) => pam.has(aimedIdOf(a)) || pam.has(a.modId)) : [];
+  const placed = pam ? placedAims(d, doc).filter((a) => pam.has(markOf(doc, a))) : [];
   // 完成形と同じ MOD の置き石 (S-33h) は名前の印の組に入らないので、冒涜で付いている間は札だけ置き石の名前 (外れ MOD にしない)
   for (const g of doc.memoAims ?? []) if (stoneHeld(d, doc, g, it)) placed.push(...goalStones(d, doc).filter((x) => sameAimMod(d, x, g)));
   // 外れ MOD の札は外れの式 1 本 (tree-miss の isMissMod): ここで決めた当たりに数える札 (☑ の狙い・置き石・この箱の当たりの札) に当たらない MOD

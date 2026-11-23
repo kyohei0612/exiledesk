@@ -12,6 +12,7 @@ import { addsRandomMod, effectOf, isBone } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
 import { docHeld, sampleOf } from "./tree-sample";
 import { sameAimMod } from "./tree-hand-core";
+import { markOf } from "./tree-ele-mark";
 
 /** 後から打つ発現の手のキー (エンジンの発現は reveal:N。どれを選ぶかは tree-sample の revealBy が ☑ で決める) */
 export const REVEAL_KEY = "reveal";
@@ -118,3 +119,14 @@ export function revealHitOf(data: PatchData, m: StageMod | null, own: readonly A
   if (!m) return null;
   return own.find((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true })) ?? null;
 }
+
+const SINGLES = new WeakMap<TreeDoc, [number, Aim[]]>();
+/**
+ * 木の中の単体で選んだ火・冷気・雷の札 (手の窓の単体の行・骨 / 発現の窓 = eleOne。当たりの箱の札・「どれか」の箱・残したい MOD)。印ごとに 1 つ (先に見つけた段)。
+ * 箱の中身の狙いの組 (tree-judge の contentAims) と ☑ の札の並び (tree-miss の aimedList) に入れる。ほかの MOD の札と同じく本物の modId の印で引く
+ */
+export const singleEleAims = (doc: TreeDoc): Aim[] => onceHeld(SINGLES, doc, () => {
+  const out = new Map<string, Aim>();
+  for (const b of Object.values(doc.boxes)) for (const a of [...(b.aim ? [b.aim] : []), ...(b.anyOf ?? []), ...(b.hand?.keep ?? [])]) if (a.eleOne && !out.has(markOf(null, a))) out.set(markOf(null, a), { modId: a.modId, tier: a.tier, eleOne: true });
+  return [...out.values()];
+});

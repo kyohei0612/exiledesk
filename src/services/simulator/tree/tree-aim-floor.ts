@@ -16,6 +16,7 @@ import { effectOf } from "./tree-hands";
 import { isWhittleHand } from "./tree-whittle";
 import { isDivineAim } from "./tree-divine";
 import { sameAimMod } from "./tree-hand-core";
+import { markOf } from "./tree-ele-mark";
 
 /**
  * 箱 id とその下の手で、段で結果が変わる物: 削減 (MOD レベル)・目標を決めた神 (値) があれば all、エッセンス / 合金は同格以上の比べ (S-33e) の相手の系統だけ
@@ -50,7 +51,7 @@ export function aimFloorItem(data: PatchData, doc: TreeDoc, o: string, from: Sta
   // (S-200 ③、スイッチ aimFloorVeil) 冒涜・発現の窓で段を選んで置いた MOD (置き石 S-33h、完成形の狙いには数えない) は、道の上の置き石の当たりの箱の札の段の一番下。
   // 段はオーナーが選んだ物なので下に削減があっても替える (100 人回しは本当の乱数のまま)
   const stones = veil ? stonesUp(doc, o) : [];
-  const goals = sens.all ? [] : (doc.memoAims ?? []).filter((a) => !a.anyEle && aimed.has(a.modId));
+  const goals = sens.all ? [] : (doc.memoAims ?? []).filter((a) => !a.anyEle && aimed.has(markOf(doc, a)));
   if (!goals.length && !stones.length) return null;
   const had = new Set([...from.prefixes, ...from.suffixes].map((m) => `${m.modId}|${m.tierIndex}`));
   let changed = false;

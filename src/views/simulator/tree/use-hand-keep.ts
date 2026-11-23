@@ -9,7 +9,7 @@ import type { PatchData, StageItem, StageMod } from "../../../services/craft-sta
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { aimedOfCard, outsideAimed, sampleAimed } from "../../../services/simulator/tree/tree-judge";
 import { fractureMarks } from "../../../services/simulator/tree/tree-model";
-import { stoneAims } from "../../../services/simulator/tree/tree-veil";
+import { singleEleAims, stoneAims } from "../../../services/simulator/tree/tree-veil";
 import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tree-model";
 import { isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
 import { keepAskOf, keepChoicesOf, keepDefaultOf } from "./tree-hand-plan";
@@ -19,6 +19,7 @@ import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
 import { keepablesOf } from "./tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
+import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
  import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
@@ -84,7 +85,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     const d = s.data.value, it = o.item.value, h = o.held.value;
     if (!d || !it || !h || !(ask.value || lone.value)) return [];
     const am = aimedNow(d, it), stay = new Set(outsideAimed(d, t.doc.value, { currency: h, omens: o.omens.value, catalyst: null, quality: 0 }, am, it));
-    const goals = [...(t.doc.value.memoAims ?? [])].filter((g) => stay.has(g.modId) && !fractureMarks(t.doc.value).some((f) => f.modId === g.modId));
+    // 印は札の印 (markOf、S-10h2 ⑧)。☑ の単体の火・冷気・雷もほかの MOD と同じく固定の行に
+    const goals = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value)].filter((g) => stay.has(markOf(t.doc.value, g)) && !fractureMarks(t.doc.value).some((f) => f.modId === g.modId));
     return [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !choices.value.some((c) => c.mod.modId === m.modId) && goals.some((g) => aimOn(d, m, g)));
   });
   const checked = ref<string[]>((o.current?.keep ?? []).map(aimKey));

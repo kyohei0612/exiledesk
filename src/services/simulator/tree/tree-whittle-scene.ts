@@ -39,7 +39,7 @@ export interface WhittleCompare { side: StageSide | null; wanted: Aim[]; miss: M
 /** h = 削減の手 (frameHandOf)、aimed = この品の ☑ の印 */
 export function whittleCompare(data: PatchData, doc: TreeDoc, h: Hand | { omens: readonly string[]; keep?: readonly { modId: string }[] } | null | undefined, aimed: ReadonlySet<string> | null | undefined, item?: StageItem | null): WhittleCompare {
   // item = 比べる品 (この手で消えない狙いを残したい MOD に数える、whittleAimed)
-  const wanted = aimedList(data, doc, whittleAimed(data, h, aimed, item));
+  const wanted = aimedList(data, doc, whittleAimed(data, doc, h, aimed, item));
   return { side: handWhittleSide(h), wanted, miss: missAims(data, wanted) };
 }
 

@@ -9,6 +9,7 @@ import { isFluxHand } from "./tree-hands";
 import type { Aim, TreeDoc } from "./tree-model";
 import { aimsOf } from "./tree-sample";
 import { sameAimMod } from "./tree-hand-core";
+import { markModId, markOf } from "./tree-ele-mark";
 
 export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key);
 
@@ -34,8 +35,10 @@ export function aimOnly(data: PatchData, item: StageItem, aims: readonly Aim[], 
 export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<string>, before: StageItem | null | undefined, item: StageItem): string[] {
   if (!before) return [];
   const on = (it: StageItem, modId: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true }));
-  if (![...prev].some((id) => on(before, id) && !on(item, id))) return [];
-  return fluxAims(data, doc).filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => a.modId);
+  // 印は札の印 (「いずれか」は ele:<番号>、tree-ele-mark)。品で引く時だけ札の modId に戻す
+  const onMark = (it: StageItem, id: string): boolean => { const m = markModId(doc, id); return !!m && on(it, m); };
+  if (![...prev].some((id) => onMark(before, id) && !onMark(item, id))) return [];
+  return fluxAims(data, doc).filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => markOf(doc, a));
 }
 /** 棚で打たせない理由: 狙いか名前の出ている (named) 耐性の MOD が無ければ打てない (「外れ MOD」の札の物は数えない)。フラックスでなければ null */
 export function fluxBlock(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined, key: string, named?: ReadonlySet<string> | null): string | null {

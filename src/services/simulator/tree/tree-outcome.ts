@@ -10,7 +10,7 @@ import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./t
 import { fluxOn } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
-import { sameAim, sameAimMod } from "./tree-hand-core"; import { aimedIdOf } from "./tree-ele-any";
+import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
 import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit"; import { flag } from "../../../web/release-flags";
 import { isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
@@ -111,7 +111,7 @@ function lvKeyed(data: PatchData, doc: TreeDoc, b: TreeBox, oc: Outcome, after: 
   // 当たりの箱も枠に分かれる (S-65c ①、11-10): 当たりは当たりの枠 (同じ狙い) だけ、外れ側は外れ側の枠だけに合わせる
   const fits = (c: TreeBox): boolean => (c.out === "lost") === (oc.out === "lost") && (c.out === "hit") === (oc.out === "hit") && (oc.out !== "hit" || boxAims(c).some((x) => oc.hits.some((a) => sameAim(data, a, x)))) && !!lvPart(c.junkKey) && stripLv(c.junkKey) === stripLv(oc.junkKey);
   if (oc.out === "blocked" || !b.outs.some((id) => { const c = doc.boxes[id]; return !!c && fits(c); })) return oc;
-  const am = aimed ? new Set([...aimed, ...oc.hits.map((a) => a.modId)]) : null;
+  const am = aimed ? new Set([...aimed, ...oc.hits.map((a) => markOf(doc, a))]) : null;
   // 比べるのは枠の削減の手のお告げで消える側の MOD だけ。手・札・側は枠を作る所と同じ (tree-whittle-scene)
   const at = b.outs.find((id) => { const c = doc.boxes[id]; return !!c && fits(c) && !!frameHandOf(doc, id); });
   const w = whittleCompare(data, doc, at ? frameHandOf(doc, at) : null, am, after);
@@ -239,7 +239,7 @@ function withBoth(oc: Outcome): Outcome {
 /** 残したい MOD を決めていない手は置き石を狙いに数えない (S-33)。残したければ人が ☑ */
 function noStones(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, am: ReadonlySet<string> | null | undefined): ReadonlySet<string> | null | undefined {
   if (!am || h?.keep) return am;
-  const st = new Set(stoneAims(data, doc).map((a) => a.modId));
+  const st = new Set(stoneAims(data, doc).map((a) => markOf(doc, a)));
   return st.size ? new Set([...am].filter((id) => !st.has(id))) : am;
 }
 /** 外れ・打った後・狙いが消えたに次の MOD 群の鍵を足す (S-65b の総則)。残したい MOD の消去は中身の鍵 (S-28e)、印の無い乱数のフラクチャーは S-41 の鍵のまま、当たりは ☑ の札 */
@@ -272,7 +272,7 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
  */
 function namedGoneKey(doc: TreeDoc, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): string | undefined {
   if (!kept?.size) return undefined;
-  const goal = new Set([...(doc.memoAims ?? []).map((a) => a.modId), ...eleKeptIds(doc, before, kept)]), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id);
+  const goal = new Set([...(doc.memoAims ?? []).map((a) => markOf(doc, a)), ...eleKeptIds(doc, before, kept)]), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id);
   const n = [...kept].filter((id) => !goal.has(id) && has(before, id) && !has(after, id)).length;
   return n ? `n:${n}` : undefined;
 }/**
@@ -292,7 +292,7 @@ const pickedAims = (data: PatchData, before: StageItem, aims: readonly Aim[], pi
  */
 const keepAims = goalTierOf;
 /** 狙いに数える物 = ☑ で付いている物と、まだ付いていない物 (付いていて ☑ の無い完成形の MOD は外れ MOD) */
-const mineOf = (data: PatchData, before: StageItem, aims: readonly Aim[], aimed: ReadonlySet<string>): Aim[] => aims.filter((a) => aimed.has(aimedIdOf(a)) || !aimHeldOn(data, before, a, { sameText: true }));
+const mineOf = (data: PatchData, doc: TreeDoc, before: StageItem, aims: readonly Aim[], aimed: ReadonlySet<string>): Aim[] => aims.filter((a) => aimed.has(markOf(doc, a)) || !aimHeldOn(data, before, a, { sameText: true }));
 /**
  * 打つ前の品 before で狙いに数える札 (回す時の handOutcome と手を置く時の possibleOutsOf で 1 つ): ☑ で付いた狙い・まだ付いていない狙い・残したい MOD。
  * 付いていて ☑ の無い完成形の MOD は入れない = 外れ (tree-miss の isMissMod の相手にこの札を渡すのと同じ、S-22・S-82)。aimed が無ければ木の狙いのまま
@@ -300,16 +300,16 @@ const mineOf = (data: PatchData, before: StageItem, aims: readonly Aim[], aimed:
 function countedAims(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Aim[] {
   const am = noStones(data, doc, h, keptAimedOf(data, doc, h, aimed));
   if (!am) return [...aims0];
-  const counted = keptPlus(data, doc, h, mineOf(data, before, aims0, am));
-  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, aimedIdOf(a)) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
+  const counted = keptPlus(data, doc, h, mineOf(data, doc, before, aims0, am));
+  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, markOf(doc, a)) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
 }
 /**
  * ☑ の無い完成形の MOD は残したい MOD に選んであってもこの人では外れ (消えたら外れが消えた、S-22・S-27d)。自動で写した消去の残したい MOD を、
  * 別の枝で ☑ 無しに付き直して ↩ で来た人が持っていて、消えると「狙いが消えた」で行き先が無かった (oWkFcwYX b11 の 11 人、11-07 エミュでの枝の確かめ)
  */
-function unaimedOn(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined, modId: string): boolean {
-  if (!aimed || aimed.has(modId)) return false;
-  const g = (doc.memoAims ?? []).find((x) => x.modId === modId);
+function unaimedOn(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined, mark: string): boolean {
+  if (!aimed || aimed.has(mark)) return false;
+  const g = (doc.memoAims ?? []).find((x) => markOf(doc, x) === mark);
   return !!g && aimHeldOn(data, before, g, { sameText: true });
 }
 /** 残したい MOD の印から unaimedOn の物を落とす (次の MOD 群の鍵も同じ見方) */

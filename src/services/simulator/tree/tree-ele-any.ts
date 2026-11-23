@@ -4,7 +4,8 @@
  * 一般の火・冷気・雷耐性のどれか 1 つが段以上で付けば当たり。2 つ・3 つ置いた時は違う元素で数える = 段の厳しい狙いから 1・2・3 番 (anyEle)、
  * n 番の狙いは段を満たす元素耐性が n 個あれば付いている (段が入れ子なので数えで組が決まる)。元素を決めた狙い (今までの狙い) の元素は数えない (eleSkip)。
  * 当たりの判定はエンジン (aimHits の札の anyEle・eleSkip、ジン)。ここは札を作る・番号を揃える・前の木を読み替えるだけ。
- * 名前の印 (S-60) は modId で持つので、「いずれか」の狙いの modId は火・冷気・雷の modId を 1 つずつ使う (札を分ける。置けるのは元素を決めた物と合わせて 3 つまで)。
+ * 札の modId は火・冷気・雷の modId を 1 つずつ使う (札を分ける。置けるのは元素を決めた物と合わせて 3 つまで)。名前の印 (S-60) は借りた modId でなく
+ * 「いずれか」の自分の印 ele:<番号> (tree-ele-mark の markOf、S-10h2 ⑧)。
  */
 import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, tierIndexOf, type AimTarget, type PatchData } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
@@ -64,11 +65,6 @@ export function startEleClaim<M extends { modId: string; tier: number; fractured
   }
   return out;
 }
-/**
- * ☑ の印 (modId の組) での手の窓で単体で選んだ火・冷気・雷 (eleOne) の名前 = `<modId>#1` (S-10h2 ②・根 3)。☑ の印は modId の組なので、単体の火と
- * 火を借りた「いずれか」1 番が同じ印になり、単体の火を ☑ すると 1 番も付いた扱い (冷気なら付かない) になっていた
- */
-export const aimedIdOf = (a: { modId: string; eleOne?: boolean }): string => (a.eleOne ? `${a.modId}#1` : a.modId);
 /** 札の「いずれか」の印 (番号・段の並び・数えない系統) だけ。札を {modId, tier} に作り直す所で印を落とさない (S-10h2 の根 1、印が落ちると借りた元素を決めた狙いになる) */
 export const eleMarkOf = (a: EleAimLike): Pick<EleAimLike, "anyEle" | "eleTiers" | "eleSkip"> =>
   a.anyEle ? { anyEle: a.anyEle, ...(a.eleTiers?.length ? { eleTiers: [...a.eleTiers] } : {}), ...(a.eleSkip?.length ? { eleSkip: [...a.eleSkip] } : {}) } : {};
