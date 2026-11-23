@@ -7,7 +7,7 @@
  * 引けなかった結果の箱は作れない印 (note) を返す (指名で付けて作らない)。分け方は設計 11 の表 (付いた > 消えた > 外れが減った > 外れ)
  */
 import { frameSample } from "./tree-frame";
-import { aimDone, aimHits, freshItem, mulberry32, stageTuning, type AimHitOpts, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimDone, aimHits, ASTRID_EN, freshItem, mulberry32, stageTuning, type AimHitOpts, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf, startEleClaim } from "./tree-ele-any"; import { tr } from "../../../i18n/lang";
 import { catalystFull, fractureStart, keepsMods } from "../../simulator/sim-engine";
 import { aimDiff, applyHand, canUse, sameAim, sameAimMod, startWith } from "./tree-hand-core";
@@ -220,7 +220,18 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
  * 判定はエンジンの入口の canUse (お告げ → 触媒の前のカタリスト → 手そのもの、繰り返しは 1 回分、乱数で決まる物は打てる扱い。B11 10-22)
  */
 export function handProblem(data: PatchData, item: StageItem, h: Hand): string | null {
-  return fracOnceBlock(item, h.currency) ?? canUse(data, item, h.currency, h.omens);
+  const why = fracOnceBlock(item, h.currency) ?? canUse(data, item, h.currency, h.omens);
+  return why && runeFirstNote(data, item, h) ? `${why} ${tr("→ アストリッドの創造性を先に差すと打てる (クラフト MOD の枠が増える)", "→ Socket Astrid's Creativity first to make this usable (more crafted mod slots)")}` : why;
+}
+const ASTRID_HAND = `rune:${ASTRID_EN}`;
+/**
+ * クラフト MOD の枠 (E-11h) が埋まって打てない手が、アストリッドの創造性を先に差せば打てるか (S-107c2、11-23 兄弟カオスの木の 11 段目)。
+ * 決まりは読まず、エンジンに差させて (差せない品・もう差した品は断られる) 差した品で打てるかを聞くだけ (G-40)
+ */
+function runeFirstNote(data: PatchData, item: StageItem, h: Hand): boolean {
+  if (h.currency === ASTRID_HAND) return false;
+  const r = playHand(data, item, { currency: ASTRID_HAND, omens: [], catalyst: null, quality: 0, repeat: null }, mulberry32(1));
+  return r.applied && !canUse(data, r.item, h.currency, h.omens);
 }
 /** 木ではフラクチャーは 1 回だけ (S-22e、オーナー 11-15): 固定がある品にはフラクチャーのオーブを置けない。エミュはエンジンの上限 (E-40) のまま。棚の灰色 (TreeHandShelf) も同じ訳 */
 export function fracOnceBlock(item: StageItem, key: string): string | null {
