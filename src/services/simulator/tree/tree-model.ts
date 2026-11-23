@@ -321,8 +321,9 @@ export function drop(d: TreeDoc, ids: readonly string[]): void {
   const gone = new Set(ids);
   for (const id of ids) delete d.boxes[id];
   for (const b of Object.values(d.boxes)) {
-    // 消した箱へまとめていた・つないでいた箱は、戻り先と一緒に自動の印・まとめの印も外す (印だけ残り、後で別の箱へつながった時に描かれず数えられた、10-28 夜オーナー「3 本から合流」)
-    if (b.back && gone.has(b.back)) { b.back = null; delete b.autoBack; delete b.merged; }
+    // 消した箱へまとめていた・つないでいた箱は、戻り先と一緒に自動の印・まとめの印も外す (印だけ残り、後で別の箱へつながった時に描かれず数えられた、10-28 夜オーナー「3 本から合流」)。
+    // 同じ手で戻った控え (handBack) も外して未設定へ (S-57。残ると保存の形 v1 がその箱の手として書き、開き直すと消した道の手が戻った、11-23)
+    if (b.back && gone.has(b.back)) { b.back = null; delete b.autoBack; delete b.merged; delete b.handBack; }
     for (const r of b.split ?? []) if (r.to && gone.has(r.to)) r.to = null;
   }
 }
