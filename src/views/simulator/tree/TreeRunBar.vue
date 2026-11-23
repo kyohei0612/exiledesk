@@ -8,15 +8,15 @@ import { computed, ref, watch } from "vue";
 import TreeRunReport from "./TreeRunReport.vue";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { tr } from "../../../i18n/lang";
-import { RUN_N } from "./use-tree-run";
+import { FEW_N, RUN_N } from "./use-tree-run";
 import { simOp } from "../../../web/track";
 import { isOldRecipe } from "../../../services/simulator/tree/tree-built";
 import { useTree } from "./use-tree";
 import { finalLockedWhy, finalName, finalTitle, holeBusy, holeName, holesCount, holeTitle, runLockedWhy } from "./hole-check";
 
 /** test = 穴チェック (use-tree-check: 回している・今の道で合格・見つけた穴の数)。合格するまで「100 人回す」は灰色で押せない (S-70)。halted = 止まった人が出て途中で止めた */
-const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null }>();
-const emit = defineEmits<{ run: []; go: [id: string]; test: []; holes: []; holesOn: []; /** 穴の一覧の窓を開く (札の横の ▾) */ list: []; /** ハズレ整理 (S-192) */ tidy: []; /** 完成の後の案内から組む所へ戻る (S-198) */ tidyBack: [] }>();
+const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number }>();
+const emit = defineEmits<{ /** few = 10 人回し (S-70e ⓪) */ run: [few?: boolean]; go: [id: string]; test: []; holes: []; holesOn: []; /** 穴の一覧の窓を開く (札の横の ▾) */ list: []; /** ハズレ整理 (S-192) */ tidy: []; /** 完成の後の案内から組む所へ戻る (S-198) */ tidyBack: [] }>();
 /** 穴チェックに合格していないので「100 人回す」を止める (回している間は別の理由) */
 const locked = computed(() => (frozenOld.value ? false : !props.test.passed || old.value));
 /** 古いレシピ (S-104e): 印の間は 100 人回す・最終チェック (穴チェック) を押せない */
@@ -24,7 +24,7 @@ const old = computed(() => isOldRecipe(useTree().doc.value));
 /** (スイッチ recipeFrozen、S-104g ②) 古いレシピでも押せる。押すと今の決まりで組み直し、穴チェックが済んでから回す (古い箱のままでは回さない) */
 const frozenOld = computed(() => old.value);
 const renewing = ref(false);
-async function renewThen(run: boolean): Promise<void> {
+async function renewThen(run: boolean, few = false): Promise<void> {
   if (renewing.value) return;
   renewing.value = true;
   try {
@@ -35,10 +35,10 @@ async function renewThen(run: boolean): Promise<void> {
       const t0 = setTimeout(() => { stop(); done(false); }, 60_000);
       const stop = watch(() => `${props.test.busy}|${props.test.passed}`, () => { if (props.test.busy) return; clearTimeout(t0); queueMicrotask(() => stop()); done(props.test.passed); });
     });
-    if (ok) emit("run"); else emit("holesOn");
+    if (ok) emit("run", few); else emit("holesOn");
   } finally { renewing.value = false; }
 }
-const onRun = (): void => { if (frozenOld.value) void renewThen(true); else if (props.test.passed) emit("run"); else emit("holesOn"); };
+const onRun = (few = false): void => { if (frozenOld.value) void renewThen(true, few); else if (props.test.passed) emit("run", few); else emit("holesOn"); };
 /**
  * 押せない訳 (乗せた時だけ帯の下に 1 行、S-70b)。前はボタンの title (ブラウザの吹き出し) と TreeRunSum の「100 人: まだ回していない」が 2 つ同時に出た
  * (オーナー 11-14「100人回すホバーで2種出るな」「回していないを今の合格すると回せる文言に変えるか」)。押せない間は title を付けず、押せる時は title だけ
@@ -68,9 +68,11 @@ watch(() => props.running, (on, was) => {
   <!-- 未設定の札 = 一覧の窓の開け閉めだけ (11-08 オーナー「押したら未設定マーク消えるけどツリーの その挙動削除して未設定一覧ってので矢印の挙動に変えてくれ」「未設定もっかい押したら閉じるで」)。
        箱の ! は消さない (前の 10-25 の「押すとオフ」は撤回)。shown = 一覧を開いている。
        スイッチ unsetTopJump の間は出さない (下の「! 未設定 n つ ▸ 次へ」があるので。一覧は箱の右上の ! から。11-14 オーナー「なら上の未設定削除してええやろ」、S-89b) -->
-  <button type="button" data-tree-run class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : test.passed ? tr(`${RUN_N} 人をエンジンで回し、箱ごとに来た人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${RUN_N} times with the engine and overlay how many reached each box (prices: the base price from the summary + current market)`) : tr('未設定を直すと回せる。押すと一覧を開く', 'Fix what is unset to run. Click to open the list')" @click="onRun">{{ tr(`${RUN_N} 人回す`, `Run ${RUN_N}`) }}</button><span v-if="renewing" data-tree-old-renew-note class="shrink-0 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("新しい版で組み直してから回します", "Rebuilding with current rules before running") }}</span>
+  <button type="button" data-tree-run class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : test.passed ? tr(`${RUN_N} 人をエンジンで回し、箱ごとに来た人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${RUN_N} times with the engine and overlay how many reached each box (prices: the base price from the summary + current market)`) : tr('未設定を直すと回せる。押すと一覧を開く', 'Fix what is unset to run. Click to open the list')" @click="onRun()">{{ tr(`${RUN_N} 人回す`, `Run ${RUN_N}`) }}</button>
+  <!-- 試走 = 10 人回す (S-70e ⓪、11-23 オーナー「ボタンの名前は試走って名前にしようかホバーで試走の中身教えてあげる感じで」): 100 人回すと同じ動きで人数だけ 10。押せない時の訳は 100 人回すと同じ (乗せた時に帯の下) -->
+  <button type="button" data-tree-run-few class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : tr(`試走: まず ${FEW_N} 人で回してみる (${RUN_N} 人回すと同じ動きで、早く目安を見る)`, `Trial run: try ${FEW_N} runs first (same as Run ${RUN_N}, a quick estimate)`)" @click="onRun(true)">{{ tr("試走", "Trial run") }}</button><span v-if="renewing" data-tree-old-renew-note class="shrink-0 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("新しい版で組み直してから回します", "Rebuilding with current rules before running") }}</span>
   <span v-if="lockWhy" data-tree-run-why class="shrink-0 whitespace-nowrap text-[12px] opacity-70">{{ lockWhy }}</span>
-  <Teleport defer to="[data-tree-frame]"><TreeRunReport v-if="report && result && !running" :result="result" :test="drive" :note="stopped ? tr(`中止したので ${RUN_N} 人のうち終わった ${stopped} 人だけの結果`, `Stopped: results for the ${stopped} of ${RUN_N} runs that finished`) : undefined" @close="report = false" @go="(id) => emit('go', id)" /></Teleport>
+  <Teleport defer to="[data-tree-frame]"><TreeRunReport v-if="report && result && !running" :result="result" :test="drive" :note="stopped ? tr(`中止したので ${planned ?? RUN_N} 人のうち終わった ${stopped} 人だけの結果`, `Stopped: results for the ${stopped} of ${planned ?? RUN_N} runs that finished`) : undefined" @close="report = false" @go="(id) => emit('go', id)" /></Teleport>
 </template>
 <style>
 /* 「100 人回す」(TreeRunBar の data-tree-run、灰色で押せない間も) に乗せた時だけ押せない訳を出す (S-70b)。置き場 SimTreePage の帯の送りの中で兄弟 */
@@ -78,6 +80,6 @@ watch(() => props.running, (on, was) => {
   /* 場所を取らない (横の物が詰まる、オーナー 11-14「全部1行で左詰めで」)。乗せた時は帯のすぐ下に浮かせて出す。
      帯の送り (data-tree-bar-scroll) は位置の基にならないので、浮いた字は送りに切られず、外の帯 (relative) の下に出る */
   [data-tree-run-why] { position: absolute; top: 100%; z-index: 40; margin-top: 2px; padding: 1px 8px; border-radius: 6px; background: rgba(21, 17, 12, 0.95); pointer-events: none; opacity: 0 !important; transition: opacity 120ms; }
-  [data-tree-bar-scroll]:has([data-tree-run]:hover) [data-tree-run-why] { opacity: 0.75 !important; }
+  [data-tree-bar-scroll]:has([data-tree-run]:hover, [data-tree-run-few]:hover) [data-tree-run-why] { opacity: 0.75 !important; }
 }
 </style>

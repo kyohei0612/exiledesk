@@ -19,6 +19,8 @@ import { tr } from "../../../i18n/lang";
 
 /** 回す人数 (帯の「100 人回した時」と同じ) */
 export const RUN_N = 100;
+/** 帯の「10 人回す」の人数 (S-70e ⓪。動きは 100 人回しと同じで人数だけ違う) */
+export const FEW_N = 10;
 /** 普段の 100 人回しの種 (S-70c): 押すたびに新しい数。開発版だけ URL の seed=<数> で決められる (前後を比べる台本用) */
 function freshSeed(): number {
   const fixed = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("seed")) : 0;
@@ -69,6 +71,8 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
   const running = ref(false);
   /** 中止した時の人数 (S-70e、帯の「中止」。押した時までに終わった人だけでまとめる)。null = 最後まで回した */
   const stopped = ref<number | null>(null);
+  /** 今 (か前に) 回した人数 (100 人回し = RUN_N・10 人回し = FEW_N・穴チェック = TEST_N)。帯の「回している n / 全部」・中止の文が読む */
+  const planned = ref(RUN_N);
   /** 止まった人が出て途中で止めた時の箱と人数 (10-22 オーナー「止まった瞬間 100 人回すの止めて修正しなよ」) */
   const halted = ref<{ box: string; n: number } | null>(null);
   /** 今の結果が穴チェックの走行か (帯・まとめの文と、費用を出さない) */
@@ -86,15 +90,15 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
   watch([() => routeKeyOf(doc.value), treeRunRig], ([key, rig], was) => { if (was && key === was[0] && rig === was[1]) return; token++; raw.value = null; running.value = false; halted.value = null; walk.value = null; test.value = false; stopped.value = null; });
   /** 開発版の記録 (S-197x)。test = 最終チェックの 30 人 */
   const logRun = (): void => { const r = result.value; if (r) devLog("tree-run", { test: test.value, n: r.n, finished: r.finished, failed: r.failed, swamped: r.capped, stuck: r.stuck, perItem: Math.round(r.perItem), loopAt: r.loopAt, stuckAt: r.stuckAt, failAt: r.failAt, boxes: Object.keys(doc.value.boxes).length }); };
-  /** opt.test = 穴チェックの走行 (TEST_N 人、1 人目の歩きは飛ばす、止まった人が出ても止めない) */
-  async function run(opt: { test?: boolean; reuse?: CheckRun | null } = {}): Promise<void> {
+  /** opt.test = 穴チェックの走行 (TEST_N 人、1 人目の歩きは飛ばす、止まった人が出ても止めない)。opt.few = 10 人回し (S-70e ⓪) */
+  async function run(opt: { test?: boolean; few?: boolean; reuse?: CheckRun | null } = {}): Promise<void> {
     const data = s.data.value;
     if (!data || running.value) return;
     // 記録の印 (1 押し 1 回、PC・スマホとも。画面を離れる時にまとめて POST /log、10-25 オーナー「回すボタンに記録足して」)
-    track(opt.test ? "sim:test" : "sim:run");
+    track(opt.test ? "sim:test" : opt.few ? "sim:run-few" : "sim:run");
     const my = ++token;
     // 1 人目を歩かせる。飛ばすのは穴チェックだけ (スマホの 10 人回し = 前の view は 11-23 に消した、S-70e ③)
-    running.value = true; raw.value = null; halted.value = null; stopped.value = null; test.value = !!opt.test; skip = !!opt.test; abort = false;
+    running.value = true; raw.value = null; halted.value = null; stopped.value = null; test.value = !!opt.test; skip = !!opt.test; abort = false; planned.value = opt.test ? TEST_N : opt.few ? FEW_N : RUN_N;
     const d = doc.value;
     // 精査で回した同じ 30 人を使い回す (S-71b)。走行は 1 人 鏡 2 個分の神で打ち止め (S-71) なので、誰も届いていない時だけ同じ結果になる
     const re = opt.reuse, rig = treeRunRig.value;
@@ -114,7 +118,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     const firstOf: { p: Person1 | null } = { p: null };
     // 1 人目が進む間は層の数字を出さない (光る箱だけ)
     let walking = true;
-    const g = runTreeSteps(data, d, { n: opt.test ? TEST_N : RUN_N, seed, perBox: rig?.perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), every: PROGRESS_EVERY, slice: opt.test ? SLICE_MS : 0, firstTry: first, abort: () => abort,
+    const g = runTreeSteps(data, d, { n: planned.value, seed, perBox: rig?.perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), every: PROGRESS_EVERY, slice: opt.test ? SLICE_MS : 0, firstTry: first, abort: () => abort,
       onProgress: (r) => { last = r; if (my === token && !walking) raw.value = r; },
       onPerson: (p, i) => { if (!i) firstOf.p = p; } });
     try {
@@ -151,7 +155,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         const r = withTreeTune(d, () => g.next());
         if (my !== token) return;
         // 中止 (S-70e) した結果はカード絵に載せない (100 人に足りない)
-        if (r.done) { raw.value = r.value; if (abort) stopped.value = r.value.n; else if (!opt.test) noteCardRun(d, withStartCost(r.value, startCost())); break; }
+        if (r.done) { raw.value = r.value; if (abort) stopped.value = r.value.n; else if (!opt.test && !opt.few) noteCardRun(d, withStartCost(r.value, startCost())); break; }
         // 飛ばした後は数字をゆっくり増やす間を取らず、30ms 計算するごとに画面を返すだけ
         // (前は飛ばしても 2 人ごとに間を取り、見本のアミュで結果まで 19 秒かかった。計算だけなら 100 人で 2 秒ほど、10-23 モンキー 7)
         if (skip) { if (performance.now() - t0 < 30) continue; await new Promise((res) => setTimeout(res, 0)); t0 = performance.now(); continue; }
@@ -165,5 +169,5 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
   const stuckBoxes = computed(() => Object.entries(result.value?.stuckAt ?? {}).sort((a, z) => z[1] - a[1]));
   /** 中止 (S-70e): 1 人目の歩きも飛ばし、今回している人は捨てて、それまでに終わった人だけでまとめる */
   const stop = (): void => { if (running.value && !test.value) { abort = true; skip = true; } };
-  return { result, running, stopped, halted, walk, test, run, stop, skipWalk: (): void => { skip = true; }, stuckBoxes };
+  return { result, running, stopped, planned, halted, walk, test, run, stop, skipWalk: (): void => { skip = true; }, stuckBoxes };
 }
