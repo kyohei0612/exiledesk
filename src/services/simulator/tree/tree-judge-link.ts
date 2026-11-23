@@ -260,17 +260,6 @@ export function liftToShallow(doc: TreeDoc, judge: () => Judge): boolean {
   return changed;
 }
 
-/** ↩ 先 to の手 (手の無い箱なら自動の ↩ をたどった先の手。輪・行き止まりは null) */
-function handAtBack(doc: TreeDoc, to: string): Hand | null {
-  const seen = new Set<string>();
-  for (let x: string | null = to; x && doc.boxes[x] && !seen.has(x); ) {
-    const t: TreeBox = doc.boxes[x]!;
-    if (t.hand) return t.hand;
-    seen.add(x);
-    x = t.autoBack ? t.back : null;
-  }
-  return null;
-}
 /** 手を決めるたびに自動の ↩ を全部「箱どうし」で見直す (合わない物は外して未設定、S-50b)。人が付けた ↩ は触らない。外したら true */
 export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
   let changed = false;
@@ -284,9 +273,6 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
     // (スイッチ joinChainFix、S-50h) 手の無い箱へ付けた自動の ↩ (idealJoin の openTrunk) は、その箱が後で自分も ↩ を持ったら選び直す。
     // そのままだと ↩ を鎖でたどり、自分の親 (idleLoop で外れる箱) へ着いて輪になった (r/VK1opGjg: 紋章の後にルーンを刺した箱 b88 → b87 → b83 = ルーンの箱)
     const tb = doc.boxes[b.back]!;
-    // (S-51f) 同じ手で戻った控え (handBack) は、戻り先 (手の無い箱なら自動の ↩ の先) の今の手が同じ時だけ。戻り先の手を替えた後も控えが残ると、
-    // 保存の形 v1 がその箱の手として書き、開き直すと前の手 (カオス) の道が戻った (オーナー 11-23 r/5g98EcH4)。違えば控えを捨て、ふつうの自動の ↩ として見直す
-    if (b.handBack && !sameHand(handAtBack(doc, b.back), b.handBack)) { delete b.handBack; changed = true; }
     if (!b.handBack && !tb.hand && !!tb.back) {
       b.back = null; delete b.autoBack; delete b.merged;
       const to = autoTarget(doc, b.id, j);

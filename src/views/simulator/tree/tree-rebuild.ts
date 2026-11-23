@@ -302,6 +302,16 @@ function relinkSameHand(data: PatchData, d: TreeDoc): void {
  */
 /** 「2 つとも付いた」の当たりの箱の鍵 (a:、S-22d) が札にある */
 const BOTH_KEY = /\[(?:[^\]]*;)?a:/;
+/** 札の末尾の鍵の名前 (`;u:`・`;w:` などの 1 字) で、from にあって to に無い物 */
+const tagsOf = (t: string): Set<string> => new Set([...t.matchAll(/[;[]([a-z]):/g)].map((m) => m[1]!));
+const strippedTags = (from: string, to: string): string[] => { const t = tagsOf(to); return [...tagsOf(from)].filter((x) => !t.has(x)); };
+/** 保存の札のどこかにその鍵があるか (保存が今の形でその鍵を書いている。保存ごとに 1 回数える) */
+const tagMemo = new WeakMap<ReadonlySet<string>, Set<string>>();
+function knownTag(onPath: ReadonlySet<string>, x: string): boolean {
+  let s = tagMemo.get(onPath);
+  if (!s) { s = new Set([...onPath].flatMap((k) => [...tagsOf(k)])); tagMemo.set(onPath, s); }
+  return s.has(x);
+}
 function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact: ReadonlySet<string>, noBoth = false): string {
   const bare = (t: string): string => t.replace(/\[[^\]]*\](~\d+)?$/, "");
   const swap = (t: string): string | null => (/^\/junk/.test(t) ? t.replace(/^\/junk/, "/any") : /^\/any/.test(t) ? t.replace(/^\/any/, "/junk") : null);
@@ -323,7 +333,10 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   // 未発現が入れ替わって消えた当たり (鍵 e:u、11-11 から分けた形 S-27d (ア)) は前の保存に無い形なので、鍵の無い札 (見本 = 外れが消えた形の決め) を写さない
   const newVeil = /[[;]e:[^\];]*\bu\b/.test(tail);
   const tries = [at + tail, at + recraft(tail), at + unrank(tail), at + unlv(tail), at + unlv(unrank(tail)), newVeil || (noBoth && BOTH_KEY.test(tail)) ? "\0" : at + bare(tail), ...(sw ? [at + sw, at + unrank(sw), at + bare(sw)] : []), ...(swapHit(bare(tail)) ? [at + swapHit(bare(tail))!] : []), ...(lj ? [at + lj] : []), ...lvSibs];
-  const hit = tries.find((k, i) => onPath.has(k) && (i < 6 || !exact.has(k) || lvSibs.includes(k)));
+  // (S-106b) 鍵を外した札 (unrank) が今の兄弟の札 (exact) と同じで、外した鍵を保存がもう知っている (保存のどこかの札にその鍵がある = 今の形の保存) なら取らない。
+  // 取ると、決めの無い箱 (手を消した・控えを捨てた) が兄弟の決めを拾い、開き直すと前の道が戻った (オーナー 11-23 r/5g98EcH4 の b34 を替えた後、側の鍵 u: を外して兄弟のカオス)
+  const sibOfNew = (k: string): boolean => exact.has(k) && k !== at + tail && strippedTags(tail, k.slice(at.length)).every((x) => knownTag(onPath, x));
+  const hit = tries.find((k, i) => onPath.has(k) && (i < 6 || !exact.has(k) || lvSibs.includes(k)) && !((i === 2 || i === 4) && sibOfNew(k)));
   if (hit) return hit;
   // (スイッチ oddCarry) 偶然付いた狙いの鍵 (`o:`、S-21b) は組み直しで付く段がずれる (消去の続きの 1 段目 / 2 段目)。道の全部の段から o: を外して同じ札の決めとして読む
   // (11-18 オーナー eEn6Yd8f「直してからだすで」: 版が変わって組み直すと、2 段目の o: の箱の下に置いた偉大な高貴・骨・フラクチャー・消去が付かずに消えた)

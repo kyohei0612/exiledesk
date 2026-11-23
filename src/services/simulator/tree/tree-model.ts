@@ -376,6 +376,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 手をやり直したら (同じ手を選び直した時も) 下は全部消して、今の品と今の手で結果を作り直す。下の手は残さない (S-57b、11-06 オーナー「そもそも手をやり直したら全リセットって話でしょ」。
   // 前は同じ手なら今の箱と先をそのまま残し、上の手で枠が変わった後の古い結果が残った)
   if (!kept) for (const o of b.outs) drop(d, subtree(d, o));
+  // この箱へ同じ手で戻っていた箱の控え (handBack) も同じリセット (S-57): 格だけの替えは新しい格へ付け替えて残す、同じ手はそのまま、ほかの替えは捨てる
+  resetBackers(d, id, b.hand, !!kept);
   // 当たりの箱は MOD ごと (10-26 オーナー「デフォではまとめないほうね」。まとめるのは人が「動きをまとめる」で選んだ箱だけ、joinSide)。
   // 前に「動きをまとめる」の箱 (anyOf) を通った道では、どれが付いているかが人ごとに違う (見本 1 人の付いていない狙いだけだと、別の物で着いた人の当たりに箱が無い)。
   // その一覧の狙いも当たりの箱に足す (もう付いている物は回す時に当たりに数えない = aimDiff は新しく付いた物だけ)。groupOf を渡した時だけ同じ側を 1 箱に
@@ -425,6 +427,30 @@ export function clearHand(d: TreeDoc, id: string): void {
   b.outs = [];
   b.hand = null;
   delete b.autoAnnul;
+}
+/**
+ * 手を替えた・消した箱 id へ同じ手で戻っていた箱 (手の無い箱の自動の ↩ をたどって id に着く、handBack を持つ箱) の控えを直す (S-57)。
+ * next = id の新しい手 (null = 消した)。控えが next と同じ手なら残す・grade (格だけの替え、S-57d) なら next へ付け替える・ほかは捨てる
+ * (残ると保存の形 v1 がその箱の手として書き、開き直すと前の手の道が戻った、オーナー 11-23 r/5g98EcH4)。
+ * 控えを捨てた ↩ はふつうの自動の ↩ として、手を決めた後の見直し (pruneByContent) が中身で見る。
+ * 呼ぶのは人が手を替えた (setHand・同じ手の箱へ戻る applyPick)・消した (clearHandAt) 時。中の組み替えの clearHand (同じ手のまま幹へ移す S-51c・S-51d) は呼ばない
+ */
+export function resetBackers(d: TreeDoc, id: string, next: Hand | null, grade = false): void {
+  const reaches = (x: TreeBox): boolean => {
+    const seen = new Set<string>();
+    for (let t: string | null = x.back; t && !seen.has(t); ) {
+      if (t === id) return true;
+      seen.add(t);
+      const tb: TreeBox | undefined = d.boxes[t];
+      t = tb && !tb.hand && tb.autoBack ? tb.back : null;
+    }
+    return false;
+  };
+  for (const x of Object.values(d.boxes)) {
+    if (!x.handBack || !x.autoBack || !reaches(x)) continue;
+    if (next && grade) x.handBack = { ...next };
+    else if (!next || !sameHand(x.handBack, next)) delete x.handBack;
+  }
 }
 
 /** 当たりの箱を横に足す (after の右、無ければ当たりの並びの最後) */

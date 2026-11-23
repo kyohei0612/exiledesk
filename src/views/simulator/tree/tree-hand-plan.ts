@@ -26,7 +26,7 @@ import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
 import { depthOf, shallow, foldAround, graftDecided, joinableByContent, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
 import { joinSameHit } from "../../../services/simulator/tree/tree-shape";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
-import { clearHand, fractureMarks, kindOfHand, setBack, setHand, subtree, type Aim, type DivineTarget, type Hand, type HandKind, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { clearHand, fractureMarks, resetBackers, kindOfHand, setBack, setHand, subtree, type Aim, type DivineTarget, type Hand, type HandKind, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { joinSameShape } from "./tree-merge";
 import { backChoicesOf } from "./use-tree-link";
 import { revealAimsOf, revealGoalAimsOf } from "./tree-reveal-aims";
@@ -293,7 +293,8 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   // 同じ枠・同じ手の箱が 2 つになる時は浅い方が幹 (S-51c、オーナー 11-04「浅い方でおk」): 相手が自分より深い段なら、自分に手を置いてから相手の下の決めを自分の下の同じ道へ移し (S-50f の graftDecided、自分の下の決めは上書きしない、11-17 係 g #1)、相手を ↩ 自分にする
   const trunk = found && depthOf(d, found) > depthOf(d, id) ? found : null;
   const to = trunk ? null : found;
-  if (to) { if (d.boxes[id]?.hand) clearHand(d, id); setBack(d, id, to); d.boxes[id]!.autoBack = true; d.boxes[id]!.handBack = { ...h }; afterHandSet(data, d, id, to, h, pre); return id; }
+  // この箱へ前の手で戻っていた控えは、同じ手でなければ捨てる (S-57)
+  if (to) { if (d.boxes[id]?.hand) { resetBackers(d, id, h); clearHand(d, id); } setBack(d, id, to); d.boxes[id]!.autoBack = true; d.boxes[id]!.handBack = { ...h }; afterHandSet(data, d, id, to, h, pre); return id; }
   const had = new Set(Object.keys(d.boxes));
   let at = id;
   if (pre) { setHand(d, id, { currency: pre, omens: [], catalyst: null, quality: 0 }, "quality"); at = d.boxes[id]!.outs[0]!; }

@@ -5,7 +5,7 @@
  * 前は手を替えた時だけそろえ、消した時は枠が残った (未設定の札が残り続けた)
  */
 import { craftStage } from "../../../state/craft-stage";
-import { clearHand, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { clearHand, resetBackers, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { syncSameMod } from "./tree-same-mod-sync";
 import { syncWhittlePre } from "./tree-whittle-pre";
 import { syncLowTier } from "./tree-low-tier-sync";
@@ -16,6 +16,7 @@ export function clearHandAt(d: TreeDoc, id: string): void {
   // 自動の消去の続きの途中の箱の手を人が消したら、その箱は空きのまま残す (自動の消去を足し直さない。上の自動と横の結果の箱の自動はそのまま。
   // S-28g ⑤ カ、スイッチ treeNoAnnulAuto。11-12 オーナー「今自動ルートの途中の結果を修正したい時、消去が全部消えちゃうから途中から手動で消して枝決めれるようにして自動処理しても」)
   const wasAuto = !!d.boxes[id]?.autoAnnul;
+  resetBackers(d, id, null); // この箱へ同じ手で戻っていた控えも捨てる (S-57)
   clearHand(d, id);
   if (wasAuto) d.boxes[id]!.noAnnul = true;
   if (d.boxes[id]) d.boxes[id]!.sameOff = true; // 手を消した箱はまた置いてもこの箱だけ (兄弟枠、S-190d)
