@@ -46,7 +46,7 @@ export async function treeShareUrl(r: { name: string; tree: TreeDoc }): Promise<
   return `${base}${RECIPE_SHARE_PREFIX}${code}`;
 }
 
-/** 短い URL の受け口 (サーバー 5 の server/web/recipe-share.js、10-26 夜オーナー OK)。アプリでも本番の住所 (短い URL は本番でしか開かない。開発版は短くしない = S-103b) */
+/** 短い URL の受け口 (サーバー 5 の server/web/recipe-share.js、10-26 夜オーナー OK)。アプリでも本番の住所 (本番の短い URL は本番でしか作らない。開発版は dev 1440 の預かりだけ = S-103b・Y-70b) */
 const SHORT_HOST = "https://exiledesk.com";
 /**
  * レシピの短い URL (https://exiledesk.com/r/<id>)。#recipe= の後ろの code をそのまま POST /r/new に送り { id } を受ける。
@@ -54,9 +54,17 @@ const SHORT_HOST = "https://exiledesk.com";
  */
 export async function treeShortUrl(r: { name: string; tree: TreeDoc }): Promise<string> {
   const long = await treeShareUrl(r);
-  // 開発版の作りは今の住所の長い URL (短い URL は本番へ飛び、本番に無い手から先を読めず止まる。S-103b、10-29 深夜オーナー「URLから開いたらなんかそこでとまってた」)
-  if (DEV_BUILD && !isTauriRuntime()) return long;
   const code = long.slice(long.indexOf(RECIPE_SHARE_PREFIX) + RECIPE_SHARE_PREFIX.length);
+  // 開発版の作りは本番の短い URL を作らない (本番へ飛び、本番に無い手から先を読めず止まる。S-103b、10-29 深夜オーナー「URLから開いたらなんかそこでとまってた」)。
+  // dev 1440 (vite serve) は開発サーバーが預かる短い URL (今の origin の /r/d-…、Y-70b、11-23 オーナー「てか開発版でもURL短くできんのかね」→ 案ア)。1461 などは長い URL
+  if (DEV_BUILD && !isTauriRuntime()) {
+    if (!import.meta.env.DEV) return long;
+    try {
+      const res = await fetch("/r/dev-new", { method: "POST", body: code });
+      const id = res.ok ? ((await res.json()) as { id?: unknown }).id : null;
+      return typeof id === "string" && /^d-[0-9a-f]{10}$/.test(id) ? `${location.origin}/r/${id}` : long;
+    } catch { return long; }
+  }
   try {
     // カード絵の値も一緒に (JSON { code, card }、スイッチ recipeCard。閉じている間はただの code)
     let card: ReturnType<typeof recipeCardOf> | null = null;
@@ -75,8 +83,9 @@ export async function treeShortUrl(r: { name: string; tree: TreeDoc }): Promise<
  */
 export async function copyRecipeUrl(r: { name: string; tree: TreeDoc }): Promise<{ ok: boolean; short: boolean }> {
   const url = treeShortUrl(r);
-  void url.then((u) => simAct("copy", u.startsWith(`${SHORT_HOST}/r/`) ? "short" : "long")); // シミュの操作の流れ (web/sim-trail)
-  const short = (u: string): boolean => u.startsWith(`${SHORT_HOST}/r/`);
+  // 短い URL = 本番の /r/<id> か、dev 1440 の今の origin の /r/d-… (Y-70b)
+  const short = (u: string): boolean => u.startsWith(`${SHORT_HOST}/r/`) || (import.meta.env.DEV && u.startsWith(`${location.origin}/r/`));
+  void url.then((u) => simAct("copy", short(u) ? "short" : "long")); // シミュの操作の流れ (web/sim-trail)
   try {
     if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("no ClipboardItem");
     await navigator.clipboard.write([new ClipboardItem({ "text/plain": url.then((u) => new Blob([u], { type: "text/plain" })) })]);
