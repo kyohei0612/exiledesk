@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュ: 100 人回しの結果に「完成率が低い訳」・沼った場所を使った手の数で選ぶ (S-72・S-72g) | b62768d1b | シミュレーター: 100 人回しの結果に「完成率が低い訳」を出し、沼った場所がいちばん手を使った所を指すようにしました | Simulator: the 100-run result now explains why the completion rate is low, and the "stuck" marker points to where the most crafts were spent |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
