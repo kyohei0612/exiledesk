@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.784",
+  "date": "2026-11-23",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 骨・発現で火・冷気・雷を選ぶと枝が 1 本にまとまる・完成を押すと木がずれる不具合を直しました",
+    "en": "Simulator: fixed fire/cold/lightning picks collapsing into one branch and the tree shifting when you press Complete"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 冒涜・発現で選んだ元素耐性が「外れ MOD」と出る不具合を直しました",
+    "en": "Simulator: elemental resistances picked with Desecration/Omens no longer show up as unwanted mods"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スパムシミュレーター: 台に完成形があると狙う MOD が灰色で選べない不具合を直しました",
+    "en": "Spam simulator: target mods are no longer greyed out when the bench already has a finished item"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: ルーン (アストリッドの創造性) の木で止まる・付け直すと前の結果が出る・完成した木が編集に戻る・ティア調整で木が一瞬崩れる不具合を直し、沼った場所を「戻される元」の箱に出すようにしました",
+    "en": "Simulator: fixed stalls on rune (Astrid's Creativity) trees, old results reappearing after re-attaching, finished trees reopening in edit mode and the tree breaking briefly on tier change; the \"stuck\" marker now points to the step that sends runs back"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 100 人回しに「中止」、10 人で回してみる「試走」を足しました。打てない手に「アストリッドの創造性を先に差すと打てる」と出ます",
+    "en": "Simulator: added Stop for the 100-run and a 10-person Trial run; unusable steps now say when Astrid's Creativity first would make them usable"
+   }
+  ]
+ },
+ {
   "v": "0.1.783",
   "date": "2026-11-23",
   "items": [
@@ -1107,24 +1143,6 @@
     "area": "",
     "text": "デイリー: 挑戦のツリーで、狙いがそろった箱に自動で「完成」が付かなくなりました。シミュレーターと同じく「完成」を押した箱だけが完成です (押していない箱は最終チェックで「未設定」に出ます)",
     "en": "Daily: in the challenge tree, boxes that meet the target are no longer marked \"Finished\" automatically. As in the Simulator, only boxes you mark as finished count (unmarked ones show as \"not set\" in the final check)"
-   }
-  ]
- },
- {
-  "v": "0.1.744",
-  "date": "2026-11-16",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーで、☑ した手で狙いの MOD が低いティアで付いた時に、作り直しで止まらず外れの道へ進むようにしました",
-    "en": "Simulator: in the tree, when a checked step adds a target mod at a low tier, the craft now continues down the miss path instead of stopping"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 最終チェックで、前の手で同じ系統が付いたエッセンスの手を「未設定」と数えないようにしました",
-    "en": "Simulator: the final check no longer counts an Essence step as \"not set\" when an earlier step already added the same mod group"
    }
   ]
  }

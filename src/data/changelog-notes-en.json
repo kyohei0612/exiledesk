@@ -1,4 +1,11 @@
 {
+  "0.1.784": [
+    "Simulator: fixed fire/cold/lightning picks collapsing into one branch and the tree shifting when you press Complete",
+    "Simulator: elemental resistances picked with Desecration/Omens no longer show up as unwanted mods",
+    "Spam simulator: target mods are no longer greyed out when the bench already has a finished item",
+    "Simulator: fixed stalls on rune (Astrid's Creativity) trees, old results reappearing after re-attaching, finished trees reopening in edit mode and the tree breaking briefly on tier change; the \"stuck\" marker now points to the step that sends runs back",
+    "Simulator: added Stop for the 100-run and a 10-person Trial run; unusable steps now say when Astrid's Creativity first would make them usable"
+  ],
   "0.1.783": [
     "Simulator: Saving a tree with \"any elemental resistance\" now shows \"✓ Saved\" and clears the unsaved mark / Orb of Annulment's \"mods to keep\" now starts with every non-junk mod checked / Changing the craft in the hand window (picking another item, or releasing and picking it up again) now starts fresh instead of carrying over the earlier omens and checks; switching only the tier (e.g. Exalted → Greater) still keeps them (sibling boxes of the same shape now fold)"
   ],
