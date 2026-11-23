@@ -52,6 +52,8 @@ export interface TreeRunOpts {
   /** every 人ごとに途中の結果 */
   onProgress?: (r: TreeRunResult) => void;
   every?: number;
+  /** 中止 (S-70e): 1 人終わるごとに見て、真ならそこまでの人だけでまとめを返す (1 人目の挑戦も回さない) */
+  abort?: () => boolean;
   /** 1 人終わるごとに、その人の通った箱 (順に、着いた時の費用) と終わり方。画面の「1 人目が木を進む」が読む (10-22) */
   onPerson?: (p: { end: End; at: string; cost: number; visits: readonly { box: string; cost: number; pass?: true }[]; why?: { reason: string; item: StageItem } }, i: number) => void;
   /** 手を打つ直前の箱とアイテム (照らしの台本が、箱に着いた実物ごとにエンジンの確率を出して比べる。シミュ 25 本目 10-25) */
@@ -478,9 +480,10 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
     // 止まった人は間引いても必ず知らせる (画面はその時点の止まりの箱で止める)
     if (opts.onProgress && ((i + 1) % every === 0 || p.end === "stuck") && i + 1 < opts.n) opts.onProgress(summarize(doc, people, o.startCost));
     yield i + 1;
+    if (opts.abort?.()) break;
   }
   const out = summarize(doc, people, o.startCost);
-  if (opts.firstTry) {
+  if (opts.firstTry && !opts.abort?.()) {
     // 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun)
     const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1) : null;
     const p = firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);

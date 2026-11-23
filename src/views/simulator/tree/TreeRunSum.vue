@@ -1,5 +1,5 @@
 <!--
-  TreeRunSum.vue — 100 人回した結果のまとまり (結果の文・早送り・飛ばす・止まり・打ち止め・結果のまとめ・結果を出す / 隠す)。TreeRunBar から分けた (10-26 夜):
+  TreeRunSum.vue — 100 人回した結果のまとまり (結果の文・飛ばす・中止・止まり・打ち止め・結果のまとめ)。「結果を隠す / 出す」は 11-23 に消した (S-70e)。TreeRunBar から分けた (10-26 夜):
   上の帯の 1 行に置く (オーナー「1 行で表示させてくれ」)。PC の形 (1280 以上、U-53) だけなので置き場は 1 つ (前は 1100px 未満で木の下の右の列にも出していた)
 -->
 <script setup lang="ts">
@@ -12,10 +12,9 @@ import { RUN_N } from "./use-tree-run";
     「100 人回す」に乗せた時は押せない訳だけを TreeRunBar が出す */
 
 /** halted = 止まった人が出て途中で止めた (何人目)。walk = 1 人目が進んでいる所 */
-defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; walk?: { step: number; total: number; cost: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 回す人数 (回す前の文。スマホは 10 人 = S-94e) */ n?: number }>();
-const shown = defineModel<boolean>("shown", { required: true });
+defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; walk?: { step: number; total: number; cost: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 回す人数 (回す前の文。スマホは 10 人 = S-94e) */ n?: number; /** 中止した時の人数 (S-70e) */ stopped?: number | null }>();
 const report = defineModel<boolean>("report", { required: true });
-const emit = defineEmits<{ go: [id: string]; skip: [] }>();
+const emit = defineEmits<{ go: [id: string]; skip: []; stop: [] }>();
 const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)) * 100)}`;
 /** 沼った人が一番回っていた箱 */
 const loopTop = (r: TreeRunResult): string | null => Object.entries(r.loopAt ?? {}).sort((a, z) => z[1] - a[1])[0]?.[0] ?? null;
@@ -33,15 +32,16 @@ const MINI = "shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-wh
       <template v-else-if="result && halted">{{ tr(`${halted.n} 人目で止まったので止めた (止まった箱を直して回し直す)`, `Stopped at run ${halted.n}: a run got stuck (fix the box and run again)`) }}</template>
       <template v-else-if="result && test">{{ driveSum(result.n, result.finished) }}</template>
       <!-- 止まった人・失敗した人も数で並べる (止まりで回すのをやめない、S-205 ③) -->
-      <template v-else-if="result">{{ tr(`${result.n} 人: 1 個 ${div(result.perItem)} 神 · 完成 ${pct(result)}%`, `${result.n} runs: ${div(result.perItem)} div/item · ${pct(result)}% done`) }}{{ result.stuck ? tr(` · 止まった ${result.stuck} 人`, ` · ${result.stuck} stuck`) : "" }}{{ result.failed ? tr(` · 失敗 ${result.failed} 人`, ` · ${result.failed} failed`) : "" }}</template>
+      <template v-else-if="result">{{ stopped ? tr("中止 · ", "Stopped · ") : "" }}{{ tr(`${result.n} 人: 1 個 ${div(result.perItem)} 神 · 完成 ${pct(result)}%`, `${result.n} runs: ${div(result.perItem)} div/item · ${pct(result)}% done`) }}{{ result.stuck ? tr(` · 止まった ${result.stuck} 人`, ` · ${result.stuck} stuck`) : "" }}{{ result.failed ? tr(` · 失敗 ${result.failed} 人`, ` · ${result.failed} failed`) : "" }}</template>
       <!-- 回す前は「—」を並べず言葉で (壊れて見えた、11-03 オーナー「A でおｋ」、S-70b) -->
       <template v-else>{{ tr(`${n ?? RUN_N} 人: まだ回していない`, `${n ?? RUN_N} runs: not run yet`) }}</template>
     </span>
     <button v-if="walk" type="button" data-tree-run-skip :class="MINI" :title="tr('1 人目を見ずに残りを回す', 'Skip run 1 and play the rest')" @click="emit('skip')">{{ tr("飛ばす", "Skip") }}</button>
+    <!-- 中止 (S-70e、11-23 オーナー「100 人回しの中止ボタン」): 回している間だけ。押した時に回している人は捨て、それまでに終わった人だけでまとめる。穴チェックの走行には出さない -->
+    <button v-if="running && !test" type="button" data-tree-run-stop :class="MINI" :title="tr('回すのをやめ、ここまでに終わった人だけで結果を出す', 'Stop and show results for the runs finished so far')" @click="emit('stop')">{{ tr("中止", "Stop") }}</button>
     <button v-for="[id, n] in running ? [] : stuck.slice(0, 1)" :key="id" type="button" data-tree-run-stuck-sum class="shrink-0 whitespace-nowrap rounded-full bg-rose-700/90 px-2 text-[12px] font-bold text-white hover:bg-rose-600" :title="tr('止まった箱へ寄る', 'Go to the stuck box')" @click="emit('go', id)">{{ tr(`止まり ${result?.stuck ?? n} 人`, `${result?.stuck ?? n} stuck`) }}</button>
     <!-- 沼った場所 = 上限に届いて止まった人。押すとその人たちが一番回っていた箱へ (loopAt、青枠の箱と同じ。S-72) -->
     <button v-if="result && !running && result.capped" type="button" data-tree-run-loop class="shrink-0 whitespace-nowrap rounded-full bg-rose-900/80 px-2 text-[12px] text-rose-100 hover:bg-rose-800" :title="tr('沼った場所 (青枠の箱) へ寄る', 'Go to the swamp (blue box)')" @click="loopTop(result) && emit('go', loopTop(result)!)">{{ tr(`沼った場所 ${result.capped} 人`, `${result.capped} swamped`) }}</button>
     <button v-if="result && !running && !halted" type="button" data-tree-run-report-open :class="MINI" :aria-pressed="report" @click="report = !report">{{ tr("結果のまとめ", "Summary") }}</button>
-    <button v-if="result && !running" type="button" data-tree-run-toggle :class="MINI" :aria-pressed="shown" @click="shown = !shown">{{ shown ? tr("結果を隠す", "Hide results") : tr("結果を出す", "Show results") }}</button>
   </span>
 </template>
