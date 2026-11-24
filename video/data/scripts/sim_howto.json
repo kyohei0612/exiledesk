@@ -1,0 +1,788 @@
+{
+  "schema": "poe2tube-script/1",
+  "title": "【PoE2】シミュレーターの使い方: 指輪のクラフトの道を白紙から組む",
+  "target_seconds": 600,
+  "result_file": "data/results/exiledesk_promo.json",
+  "final_step": 6,
+  "layout": "wide",
+  "planned_sections": 10,
+  "demos": {},
+  "sections": [
+    {
+      "name": "導入",
+      "target_seconds": 50,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "皆さん、いかがお過ごしでしょうか。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "PoE2 の最新情報を追ってるのだ！楽しみすぎるのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次が待ち遠しいわよね。その前に、今のうちにクラフトの練習をしておきましょう。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "proud",
+          "text": "見てほしいのだ！ライフも、マナも、キャストスピードも付いた指輪なのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3,
+            "zoom": "sim_goal"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "いい指輪ね。でも、これを作るのに、いくらかかると思う？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3,
+            "zoom": "sim_goal"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "troubled",
+          "text": "うーん、運次第なのだ。やってみないと分からないのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3,
+            "zoom": "sim_goal"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "proud",
+          "text": "打つ前に分かるの。完成するのは100%、1 個あたり神のオーブで107個くらいよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 23.6,
+            "hold": 23.6,
+            "zoom": "sim_result_top"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "打ってないのに、なんで分かるのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 23.6,
+            "hold": 23.6,
+            "zoom": "sim_result_top"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "ExileDesk に、新しくシミュレーターを作ったの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 10.8,
+            "hold": 10.8
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "sad",
+          "text": "……開発は、地獄の 1 か月でした。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 10.8,
+            "hold": 10.8
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "troubled",
+          "text": "急に遠い目をしないでほしいのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 10.8,
+            "hold": 10.8
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "作る手順を組むと、その手順で 100 人が打ったらどうなるかを、まとめて試してくれるのよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 15.0,
+            "hold": 23.6,
+            "mark": "sim_tools"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "前の動画のエミュレーターは 1 手ずつ試す道具。シミュレーターは、完成までの道を組む道具よ。",
+          "scene": {
+            "kind": "table",
+            "panel": {
+              "title": "2 つの道具",
+              "rows": [
+                [
+                  "道具",
+                  "できること"
+                ],
+                [
+                  "エミュレーター",
+                  "1 手ずつ試す"
+                ],
+                [
+                  "シミュレーター",
+                  "完成までの道を組む"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "troubled",
+          "text": "道を組むって、難しそうなのだ……。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3,
+            "zoom": "sim_start"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "happy",
+          "text": "大丈夫。今日は組み方を、何も無い所から一緒にやっていくわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3,
+            "zoom": "sim_start"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "地獄の 1 か月の成果、見せてもらうのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_intro",
+            "at": 1.3,
+            "hold": 1.3,
+            "zoom": "sim_start"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ツリーまでの道",
+      "target_seconds": 70,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "シミュレーターは、上の 4 つを順に進むの。ベース、完成の MOD、ツリー、結果よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 1.1,
+            "hold": 4.5,
+            "mark": "sim1_steps"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "灰色のは、まだ押せないのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 4.5,
+            "hold": 8.0,
+            "mark": "sim1_steps"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "前を決めると開くわ。まずは 1 のベース。作る品を選ぶ画面よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 8.0,
+            "hold": 12.0
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『宝飾品・その他』の指輪を押して、下の一覧からバイタリックリングを押すわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 12.0,
+            "hold": 19.0
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "アイテムレベルは『適正』のまま。合う数字が自動で入るの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 19.5,
+            "hold": 22.5,
+            "mark": "sim1_ilvl"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "指輪を選んだだけで、アイテムレベルまで入ったのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 28.8,
+            "hold": 31.5,
+            "zoom": "sim1_card0"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は 2 の完成の MOD。完成した時に付いていてほしい MOD を選ぶ画面よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 31.5,
+            "hold": 33.8,
+            "mark": "sim1_steps2"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "一覧の行を押すと、ティアの段が開くの。まず左の列の最大ライフ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 34.0,
+            "hold": 40.4
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "ティア 4 の『付ける』から『ふつう』。これでティア 4 以上なら完成と数えるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 40.4,
+            "hold": 46.0,
+            "zoom": "sim1_life"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "troubled",
+          "text": "一番上のティアじゃなくていいのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 46.0,
+            "hold": 50.0,
+            "zoom": "sim1_card1"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "全部一番上を狙うと、完成の確率がぐっと下がるの。どこで良しとするかを決められるのよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 46.0,
+            "hold": 50.0,
+            "zoom": "sim1_card1"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は最大マナ。ティア 3 の『付ける』から、今度は『フラクチャー』。消えないように固定する印よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 50.5,
+            "hold": 57.8,
+            "zoom": "sim1_mana"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "マナの % は、上の『エッセンス』のタブ。エッセンスでしか付かない MOD よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 59.9,
+            "hold": 67.5,
+            "zoom": "sim1_ess"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "右の列のキャストスピードは、ティア 3 の『付ける』から『冒涜』。骨で付ける MOD ね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 70.0,
+            "hold": 76.5,
+            "zoom": "sim1_cs"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "付けた MOD は、右のカードに並ぶのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 77.6,
+            "hold": 81.0,
+            "zoom": "sim1_card4"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "proud",
+          "text": "そう。これで作りたい物が決まったわ。『決めた (ツリーへ)』を押せば、次はツリーよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 81.0,
+            "hold": 86.0,
+            "mark": "sim1_go"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "いよいよ組むのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch1",
+            "at": 81.0,
+            "hold": 86.0,
+            "mark": "sim1_go"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ボタンを左上から",
+      "target_seconds": 100,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『決めた (ツリーへ)』を押すと、『どこから始める？』の窓が出るの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 2.01,
+            "hold": 6.23
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "上には、さっきフラクチャーにしたマナが出ているわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 4.23,
+            "hold": 7.53,
+            "mark": "sim2_dlg_mana"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "始め方は『白から確定フラクチャー』。白いベースから作って、木の中でマナを固定するの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 7.53,
+            "hold": 15.99,
+            "mark": "sim2_dlg_b"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "これがツリーの画面。ボタンを左上から順に見ていくわね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 16.55,
+            "hold": 21.11
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "一番上は、さっきの 4 つの段。1 や 2 を押せば、ベースや完成の MOD に戻って直せるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 21.11,
+            "hold": 27.45,
+            "zoom": "sim2_top",
+            "mark": "sim2_steps"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "隣の青い札は『割合・費用は目安』。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 27.45,
+            "hold": 29.79,
+            "zoom": "sim2_tip"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "ゲームは MOD の付きやすさを公表していないから、数字は目安として見てね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 29.79,
+            "hold": 31.79,
+            "zoom": "sim2_tip"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "札に乗せると、説明が出てきたのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 31.79,
+            "hold": 36.17,
+            "zoom": "sim2_tip"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次の段の左は『100 人回す』。組んだ道を 100 人に打たせて、完成率と費用を数えるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 36.67,
+            "hold": 43.67,
+            "zoom": "sim2_top",
+            "mark": "sim2_run"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "troubled",
+          "text": "灰色で、押せないのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 43.67,
+            "hold": 46.17,
+            "zoom": "sim2_top",
+            "mark": "sim2_run"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "道を最後まで組むと押せるわ。隣の『試走』は、まず 10 人だけで回して、早く目安を見るボタンよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 46.02,
+            "hold": 52.83,
+            "zoom": "sim2_top",
+            "mark": "sim2_trial"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『ツリー①』は、今のツリーのタブ。ダブルクリックで名前を変えられるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 52.83,
+            "hold": 58.13,
+            "zoom": "sim2_top",
+            "mark": "sim2_tab"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『新規』は白紙から新しいツリー。『コピー』は今のツリーを丸ごと写して、別のタブで開くの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 58.13,
+            "hold": 66.19,
+            "zoom": "sim2_top",
+            "mark": "sim2_newcopy"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『MOD 一覧』は、このベースに付く MOD とカレンシーの棚。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 66.19,
+            "hold": 71.03,
+            "zoom": "sim2_shelf"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "棚の物を押すと、それで付く MOD と確率だけが出るわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 71.23,
+            "hold": 77.23,
+            "zoom": "sim2_shelf"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "打つ前に、何が付くか見られるのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 73.23,
+            "hold": 80.23,
+            "zoom": "sim2_shelf"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『戻す』と隣の矢印は、1 つ戻すとやり直し。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 83.08,
+            "hold": 87.8,
+            "zoom": "sim2_top",
+            "mark": "sim2_undo"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『白紙』は 2 回押すと、スタートの箱だけに戻るの。これも『戻す』で戻せるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 87.93,
+            "hold": 91.69,
+            "zoom": "sim2_top",
+            "mark": "sim2_undo"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "真ん中がスタートの箱。今の指輪よ。左の『1 段目』は、何手目かの段ね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 92.39,
+            "hold": 100.93,
+            "zoom": "sim2_start"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "右は、さっき決めた完成形。『ティア調整』で、狙う MOD のティアをまとめて変えられるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 101.11,
+            "hold": 108.12,
+            "zoom": "sim2_goal"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "下の『エミュで試す』は、この完成形の指輪を、そのままエミュレーターに載せるボタンよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 108.26,
+            "hold": 114.26,
+            "zoom": "sim2_goal",
+            "mark": "sim2_emu"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "名前の下の『保存』はこのブラウザに残す、『レシピ』は保存した物を開く、",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 114.49,
+            "hold": 120.44,
+            "zoom": "sim2_goal",
+            "mark": "sim2_save"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "『シェア』は URL で人に渡すの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 120.55,
+            "hold": 123.35,
+            "zoom": "sim2_goal",
+            "mark": "sim2_save"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "右上の『閉じる』で、この右の列をしまって、ツリーを広く使えるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 123.53,
+            "hold": 128.53,
+            "zoom": "sim2_goal",
+            "mark": "sim2_close"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "下の赤い帯が、光ってるのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 129.05,
+            "hold": 133.91,
+            "mark": "sim2_band"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "まだ手を決めていない箱の数よ。『次へ』を押すと、その箱へ飛ぶの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 133.92,
+            "hold": 138.92,
+            "mark": "sim2_band"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "右下は見え方の道具。全体表示、引く・寄る、ミニマップよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 139.01,
+            "hold": 145.76,
+            "mark": "sim2_view"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "ボタンは分かったのだ。次は、箱の＋を押すのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 145.96,
+            "hold": 151.39,
+            "mark": "sim2_plus"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "proud",
+          "text": "ええ。次の章から、この＋で組んでいくわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch2",
+            "at": 149.39,
+            "hold": 153.39,
+            "mark": "sim2_plus"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from poe2tube.contracts.craft_stage import CraftStageResult
+from poe2tube.script.footage_names import FootageZoom
 from poe2tube.script.panel import Panel
 from poe2tube.script.reading import normalize_speech
 
@@ -48,25 +49,6 @@ PANEL_KINDS = ("icons", "table")  # POE2Tube 側で描く図 (script/panel.py)
 MAIN = "main"  # compare_with でメインの実演を指す (demo の省略 = メインと同じ)
 Element = Literal["fire", "cold", "lightning", "chaos"]
 Highlight = Literal["added", "rarity", "name", "cost", "step"]
-# 録画の寄る所 (capture/footage.py の ZOOM_BOX、kyohei 2026-10-12「拡大させたりして親切心」)
-FootageZoom = Literal[
-    "card",
-    "history",
-    "modlist",
-    "tiers",
-    "aim",
-    "reveal",
-    "header",
-    "offers",
-    "card_rune",
-    "spam_open",
-    "spam_stats",
-    "spam_luck",
-    "rel_app",
-    "rel_course",
-    "rel_step1",
-    "rel_step2",
-]
 
 CHARS_PER_MINUTE = 400  # 実測 (2026-09-28): 1.2 倍速 + 話速正規化で 2,502 字 → 370 秒 ≈ 405 字/分
 
