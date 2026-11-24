@@ -79,9 +79,9 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   // (S-142s、スイッチ hitsSide。前のスイッチ foldEnds は 11-14 にここへまとめた) 行き先を指すだけの箱は 1 つでも 1 行の札に畳む
   // (11-14 オーナー「2段以上ならまとめたるか」「もはや1段も同じ枠あるから非表示でいいだろうし」)
   for (const b of Object.values(d.boxes)) {
-    // (S-142s、スイッチ pointShow) 指すだけの箱は外れの ↩ も含め全部畳まず、親の手の下に横に描く (11-25 オーナー「おｋ　流石に枠表示だな Bdane全部」。r/MXmUB7yN の 17 段目)
-    if (flag("pointShow")) break;
-    const ends = b.outs.filter((o) => backOnly(d.boxes[o]));
+    // (S-142s、スイッチ pointShow) 当たり・打った後の指すだけの箱は畳まず、親の手の下に横に描く。外れ側は今どおり畳む
+    // (11-25 オーナー「戻るのは戻していいよ前の仕様で好きだし。…ならこれ当たりMODだけしっかり出すでいいな確かに」。r/MXmUB7yN の 17 段目)
+    const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !(flag("pointShow") && hitSide(d.boxes[o]!)));
     // その手の子に未設定 (手も行き先も無い・完成でない) が 1 つでもあれば ↩ は畳まない (11-14 オーナー「そもそも未設定あるならたたまないけど」)。
     // → 同じ枠へ・→ 同じ中身の箱の続きへ は未設定の兄弟がいても畳む (11-16 オーナー「同じ枠で2周目から変えるなんてことはないから畳むでOK」)
     const open = b.outs.some((o) => unset(d.boxes[o]));
@@ -113,8 +113,7 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
       const b = d.boxes[id];
       if (!b || seen.has(id)) return;
       seen.add(id);
-      // (S-142s、スイッチ pointShow) 指すだけの箱 (↩ のある・手も下も無い) は札の中に隠さず、止まった箱と同じに札の下に出す (11-25 オーナー「Bdane全部」)
-      if (!midOf(b) || (flag("pointShow") && backOnly(b))) { stops.push(id); return; }
+      if (!midOf(b)) { stops.push(id); return; }
       mids.push(id); steps = Math.max(steps, n);
       for (const o of b.outs) walk(o, n + 1);
     };
@@ -132,6 +131,8 @@ export const hiddenCount = (f: StripFold): number => f.mids.filter((id) => id !=
  * 自分の下に続きを持つ当たりは畳まない (11-14 オーナー「これもたたむし」)
  */
 const backOnly = (c: TreeBox | undefined): boolean => !!c && !!c.back && !c.done && !c.hand && !c.outs.length && c.out !== "pass";
+/** 当たり・打った後 (狙い無しの手の結果) の箱 */
+const hitSide = (c: TreeBox): boolean => c.out === "hit" || c.out === "any";
 const depthOf = (d: TreeDoc, id: string): number => flowDepth(d, id);
 /** 行き先が同じ段か先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ。tree-fail の isForward と同じ見方、↩ は前の段) */
 const ahead = (d: TreeDoc, id: string): boolean => { const c = d.boxes[id], t = d.boxes[c?.back ?? ""]; return !!t && t.id !== "start" && depthOf(d, t.id) >= depthOf(d, id); };
