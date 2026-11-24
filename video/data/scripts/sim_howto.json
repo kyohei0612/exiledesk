@@ -1068,6 +1068,264 @@
           }
         }
       ]
+    },
+    {
+      "name": "骨からカオスでライフまで",
+      "target_seconds": 80,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "6 段目の箱から続けるわ。次は骨。指輪には鎖骨を使うの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 1.62,
+            "hold": 10.1,
+            "track": true,
+            "rate": 1.21
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "棚の骨の所から、保存された鎖骨を持って、カードを押すわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 10.1,
+            "hold": 15.78,
+            "track": true,
+            "rate": 1.36
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "箱に、中身の見えない MOD が付いたのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 15.78,
+            "hold": 22.12,
+            "track": true,
+            "rate": 2.09
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "それが未発現の冒涜の MOD。中身は後で決まるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 22.12,
+            "hold": 25.64,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "これで MOD が 4 つ。フラクチャーオーブが打てるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 25.64,
+            "hold": 31.05,
+            "track": true,
+            "rate": 1.76
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "フラクチャーって、何をするのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 31.05,
+            "hold": 33.06,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "MOD を 1 つ、消えないように固定する手よ。どれが固定されるかは、ゲームでは選べないの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 33.06,
+            "hold": 37.02,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "シミュレーターでは、完成形で印を付けた最大マナを固定する手になるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 37.02,
+            "hold": 40.53,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "3 回に 1 回しか当たらないから、費用は 3 倍で数えるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 40.53,
+            "hold": 43.73,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "未発現の MOD は、固定されないのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 43.73,
+            "hold": 45.74,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "ええ。フラクチャーは冒涜の MOD を選ばないの。だから先に、骨で数をそろえたのよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 45.74,
+            "hold": 53.12,
+            "track": true,
+            "rate": 1.28
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "最大マナに『フラクチャー』の字が付いたのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 53.12,
+            "hold": 58.66,
+            "track": true,
+            "rate": 1.54
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "固定された印よ。ここからは消去でもカオスでも消えないわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 58.66,
+            "hold": 62.18,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は消去のオーブを 2 回。マナは固定されているから、消えるのはほかの MOD よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 62.18,
+            "hold": 75.28,
+            "track": true,
+            "rate": 2.57
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "最大マナは、残ったままなのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 75.28,
+            "hold": 78.03,
+            "track": true,
+            "rate": 1.04
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "最後はカオスオーブ。今度は『狙い MOD』の最大ライフに ☑ を付けるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 78.03,
+            "hold": 90.79,
+            "track": true,
+            "rate": 2.5
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "最大ライフが付いた箱が出たのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 90.79,
+            "hold": 96.53,
+            "track": true,
+            "rate": 2.07
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "外れた時は、さっきと同じ。同じ中身の箱へ自動で戻って、打ち直すわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 96.53,
+            "hold": 101.54,
+            "track": true,
+            "rate": 1.04
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "次は何を打つのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 101.54,
+            "hold": 104.1,
+            "track": true,
+            "rate": 1.59
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は高貴なオーブとお告げ。次の章で見せるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch4",
+            "at": 104.1,
+            "hold": 106.61,
+            "track": true
+          }
+        }
+      ]
     }
   ]
 }

@@ -41,8 +41,19 @@ def dlg(p: Page) -> Locator:
     return p.locator(HAND_DLG)
 
 
+FOCUS: list[str] = []  # 空でない時、＋はこの字を全部含む箱のうち一番下 (章 4)。"!" の頭は含まない字
+PLUS = "button[title^='次に打つ手を足す']"
+
+
 def plus(p: Page) -> Locator:
-    return p.locator("button[title^='次に打つ手を足す']").filter(visible=True).first
+    if not FOCUS:
+        return p.locator(PLUS).filter(visible=True).first
+    ns = p.locator(".vue-flow__node")
+    for t in FOCUS:
+        ns = ns.filter(has_not_text=t[1:]) if t.startswith("!") else ns.filter(has_text=t)
+    ns = ns.filter(has=p.locator(PLUS))
+    k = max(range(ns.count()), key=lambda i: (ns.nth(i).bounding_box() or {"y": -1})["y"])
+    return ns.nth(k).locator(PLUS).first
 
 
 def shelf(p: Page, name: str) -> Locator:

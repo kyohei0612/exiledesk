@@ -35,6 +35,7 @@ from record_app_rec import Screencast
 from sim_ch1 import c_ch1
 from sim_ch2 import c_ch2, ready_mods
 from sim_ch3 import c_ch3, to_tree
+from sim_ch4 import c_ch4, to_six
 
 log = structlog.get_logger()
 SHORT = "https://exiledesk.com/r/3hFbZyZj"
@@ -43,7 +44,7 @@ SHORT = "https://exiledesk.com/r/3hFbZyZj"
 ORIGIN = os.environ.get("SIM_ORIGIN", "https://exiledesk.com/")
 BLANK = ORIGIN + "?rec=1&lang=ja&page=sim-tree"
 LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim10-run.log"
-ALL = ["sim_intro", "sim_ch1", "sim_ch2", "sim_ch3"]
+ALL = ["sim_intro", "sim_ch1", "sim_ch2", "sim_ch3", "sim_ch4"]
 UNHIDE_ASIDE = r"""
 () => { for (const s of document.querySelectorAll('style'))
   if (s.textContent.includes('aside { display: none'))
@@ -100,6 +101,12 @@ def open_tree3(p: Page) -> None:
     to_tree(p)
 
 
+def open_six(p: Page) -> None:
+    """白紙から章 3 の終わり (6 段目) まで作った所 (章 4 はここから録る)."""
+    open_blank(p)
+    to_six(p)
+
+
 def fx(p: Page) -> None:
     p.evaluate(CURSOR_JS, APP_FX_FIXED)
     # CURSOR_JS はアプリのサイドバー (aside) を隠す。シミュの右の列も aside なので隠す決まりから外す
@@ -133,9 +140,13 @@ def c_intro(p: Page, h: Hand) -> dict[str, Any]:
     return res
 
 
-CLIPS = {"sim_intro": c_intro, "sim_ch1": c_ch1, "sim_ch2": c_ch2, "sim_ch3": c_ch3}
+CLIPS = {
+    "sim_intro": c_intro, "sim_ch1": c_ch1, "sim_ch2": c_ch2, "sim_ch3": c_ch3, "sim_ch4": c_ch4,
+}
 # 無い物は open_tree (オーナーの木)
-OPEN = {"sim_ch1": open_blank, "sim_ch2": open_mods, "sim_ch3": open_tree3}
+OPEN = {
+    "sim_ch1": open_blank, "sim_ch2": open_mods, "sim_ch3": open_tree3, "sim_ch4": open_six,
+}
 
 
 def main() -> None:
