@@ -9,7 +9,7 @@
 import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
-import { boxOutcomeOf } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
+import { boxOutcomeOf } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
 import { aimFloorItem } from "./tree-aim-floor";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
@@ -64,7 +64,7 @@ const MARKED = 2;
 function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly Aim[] = [], lvMiss?: MissAims, lvSide?: StageSide | null): Br[] | "tooMany" {
   const h = b.hand!, key = h.currency;
   let rs: Br[];
-  if (isRevealHand(key)) rs = [{ p: 1, item }];
+  if (isRevealHand(key) || runeSkip(data, item, key)) rs = [{ p: 1, item }]; // もう刺さったルーンの手は素通り (tree-rune-held)
   // 打たないエッセンス / 合金 (飛ばす / 塞がる、S-33e) は品のままの 1 枝 (boxOutcomeOf が塞がった / 当たりへ分ける)
   else if (essenceHold(data, item, key)) return [{ p: 1, item }];
   // 目標の数値を決めた神 (S-202): 目標の以上 / 未満の 2 枝 (予見リセットは以上の 1 枝)

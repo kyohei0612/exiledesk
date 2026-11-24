@@ -23,7 +23,7 @@ import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type Tree
 import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
-import { fluxAimed, fluxOn } from "./tree-flux";
+import { fluxAimed, fluxOn } from "./tree-flux"; import { onceRune } from "./tree-rune-held";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
@@ -281,7 +281,7 @@ const noRunes = (k: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, "
 const ownRuneOf = (doc: TreeDoc, to: string): string | null => (flag("runeHandOwn") && runeHandAt(doc, to) ? doc.boxes[to]!.hand!.currency.slice(RUNE_PREFIX.length).replace(/@\d+$/, "") : null);
 const ownRunes = (k: string, r: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, (_, set: string, n: string) => `~r${set.split("+").includes(r) ? r : ""}.${n}`);
 /** 箱 to へ入る比べのルーンの見方 (見ない・その手のルーンだけ・全部 = null) */
-const runeCutAt = (doc: TreeDoc, to: string): ((k: string) => string) | null => { if (runeFreeAt(doc, to)) return noRunes; const r = ownRuneOf(doc, to); return r ? (k) => ownRunes(k, r) : null; };
+const runeCutAt = (doc: TreeDoc, to: string): ((k: string) => string) | null => { if (runeFreeAt(doc, to)) return noRunes; const r = ownRuneOf(doc, to); return r ? (onceRune(r) ? noRunes : (k) => ownRunes(k, r)) : null; }; // 1 つまでのルーンは刺さっているかも見ない (tree-rune-held)
 const runesAt = (doc: TreeDoc, to: string, k: string): string => runeCutAt(doc, to)?.(k) ?? k;
 const keyAt = (k: string, d: boolean, c: boolean, a = false): string => k.replace(/#d(\d+\.\d+)#c(\d+\.\d+)#a(\d+)$/, (_, xd: string, xc: string, xa: string) => `${d ? `#d${xd}` : ""}${c ? `#c${xc}` : ""}${a ? `#a${xa}` : ""}`);
 /**

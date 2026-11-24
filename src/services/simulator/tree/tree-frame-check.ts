@@ -4,7 +4,7 @@
  * 輪・完成に着かない道は精査の 2) (矢印を逆に辿る) がもう見ている。11-11 から最終チェックは人を回さずこれと精査の形の見方だけ (S-201 ②)。前の 30 人を残していた間の書き置き: 精査で確かめられない物 (行き先の無い結果・完成の条件) は合格を止めない知らせ (frameMiss・frameDone)
  */
 import { mulberry32, type PatchData } from "../../craft-stage/engine";
-import { frameOfDoc } from "./tree-frame";
+import { frameOfDoc } from "./tree-frame"; import { runeSkip } from "./tree-rune-held";
 import { handProblem, playHand } from "./tree-sample";
 import { sureFracWhy, sureFracWhyText } from "./tree-sure-frac";
 import type { TreeDoc } from "./tree-model";
@@ -20,7 +20,7 @@ export interface FrameIssue { boxId: string; kind: "frameMiss" | "cantUse" | "fr
  */
 export function cantHandOf(data: PatchData, doc: TreeDoc, id: string): string | null {
   const b = doc.boxes[id], f = b?.hand ? frameOfDoc(data, doc).frames.get(id) : undefined;
-  if (!b?.hand || !f || f.note) return null;
+  if (!b?.hand || !f || f.note || runeSkip(data, f.item, b.hand.currency)) return null; // もう刺さったルーンの手は素通り (S-60g3、tree-rune-held)
   const why = handProblem(data, f.item, b.hand);
   if (why && !playHand(data, f.item, { ...b.hand, repeat: null }, mulberry32(1)).applied) return why;
   // デイリーの確定フラクチャーが置けない品 (選んだ MOD が無い・冒涜で付いた) に残っている手 = 直す前に置いた木を開いた時 (S-43a)

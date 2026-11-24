@@ -52,7 +52,7 @@ import { useTreeTune } from "./use-tree-tune";
 import { ODDS_NOTE, runPrice, useTreeRun } from "./use-tree-run";
 import TreeRunBar from "./TreeRunBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue";
-import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { setSameHiOwn } from "./tree-same-mod-sync"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes } from "./tree-rune-ask"; import { fillLaterSame, pickFoldMirrors, pickSameJunk, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
+import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { setSameHiOwn } from "./tree-same-mod-sync"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, pickFoldMirrors, pickSameJunk, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
 import { backTargetsOf } from "./tree-merge";
@@ -172,7 +172,7 @@ function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = nul
   const same = sameJunkOf(doc.value, id); // 同じ外れのほかの決めていない箱にもいつも同じ手 (S-190d、スイッチ junkSameHand)
   const mirrors = foldMirrors(doc.value, id, stripFolds(doc.value)); // (S-28h ④) 畳んだ兄弟の同じ場所にも替えた手
   const first = !doc.value.boxes[id]?.hand && !doc.value.boxes[id]?.sameOff; // 初めて手を置く箱か。付け直し・替え (手があった・人が消した箱) でできた箱へは兄弟枠の手を写さない (S-190d ③、11-23)
-  const redo = first ? [] : redoMatesOf(doc.value, id); // 決め直し = 写しで入った手のまま人が触っていない兄弟へも写し直す (S-190d、スイッチ checkMissOpen)
+  const redo = first ? [] : redoMatesOf(doc.value, id); // 決め直し = 写しで入った手のまま人が触っていない兄弟へも写し直す (S-190d ④、スイッチ checkMissOpen)
   simAct("hand", kind);
   // 外れの箱で打つ前の箱・同じ形の箱と同じ手は applyPick (tree-shape の sameHandReturn) が戻す (S-51。前の sameHandRetry は本番の goalShape で使われなくなったので消した)
   let at = id;
@@ -280,8 +280,9 @@ async function onTest(): Promise<void> {
   tidyNow(); // 最終チェックを押した時も見やすい木へ (S-142k)。整理で未設定が出たらそこで止め、全部決まったら押し直さずに続ける (S-190・S-190c)
   if (jt.on.value && await jt.sort(() => void onTest())) return;
   await onCheck();
-  // 刺し忘れのルーン (S-201d): 止まる前に入れるか聞き、入れたらもう一度最終チェック
-  const data = s.data.value;
+  // 刺し忘れのルーン (S-201d): 止まる手の前にルーンの手を自動で置いて (S-201d の自動) もう一度最終チェック。置けなかった所が残れば止まる前に入れるか聞く
+  const data = s.data.value, misses = data && issues.value?.some((x) => x.kind === "runeMiss") ? runeMisses(data, doc.value) : [];
+  if (data && misses.length) { let n = 0; t.edit((d) => { n = runesBefore(data, d, misses); if (n) S().tidyOf(d); }); if (n) { simOp("rune-before"); await onTest(); return; } }
   if (data && issues.value?.some((x) => x.kind === "runeMiss")) askRunes(data, doc.value, (list) => { simOp("rune-put"); t.edit((d) => { putRunes(data, d, list); S().tidyOf(d); }); void onTest(); });
 }
 // 流れの帯の 4 (結果) = 100 人回し終えた (止まって止めた時は開かない、帯の「結果のまとめ」と同じ)。帯を押すと 1・2 = 完成形の設定の窓、3 = ツリー、4 = 結果のまとめ
