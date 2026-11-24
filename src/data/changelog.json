@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.795",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "今日のデイリーのお題は聖別を入れて組むクラフトです。ミニオンスキルのレベルはフラクチャーできなくなりました (注意書きも出ます)",
+    "en": "Today’s Daily topic is meant to be crafted with Sanctification. Minion skill levels can no longer be fractured (a note now says so)"
+   }
+  ]
+ },
+ {
   "v": "0.1.794",
   "date": "2026-11-24",
   "items": [
@@ -770,18 +782,6 @@
     "area": "",
     "text": "デイリーの挑戦中にページを読み直すと、端末の保存場所が一杯の時にツリーが最初からになる不具合を直しました",
     "en": "Fixed an issue in the daily challenge where reloading the page reset the tree to the start when the browser's storage was full"
-   }
-  ]
- },
- {
-  "v": "0.1.755",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、未設定の箱で止まった人が「予期せぬ狙い MOD」に数えられてしまう不具合を直しました",
-    "en": "Fixed an issue in the Simulator tree where items that stopped at an unset box were counted as \"unexpected target mod\""
    }
   ]
  }
