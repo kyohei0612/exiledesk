@@ -1,4 +1,7 @@
 {
+  "0.1.792": [
+    "On phones, trees now show in landscape with the PC layout. In portrait you will see a prompt with a \"Turn sideways\" button, and if you turn back to portrait with unsaved changes, you can choose to save and close (the old \"Show sideways\" button has been removed)"
+  ],
   "0.1.791": [
     "Fixed the \"Show sideways\" view on phones shrinking into a small block in the corner"
   ],

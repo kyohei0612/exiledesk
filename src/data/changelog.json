@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.792",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホでツリーを開いた時、縦持ちでは「横向きで見る画面です」の案内と「横に向ける」ボタンを出し、横にすると PC と同じ画面で見られるようにしました。横で作ったツリーを保存せずに縦へ戻した時は、保存して閉じるかを聞きます (画面を回す「横向きで表示」はなくなりました)",
+    "en": "On phones, trees now show in landscape with the PC layout. In portrait you will see a prompt with a \"Turn sideways\" button, and if you turn back to portrait with unsaved changes, you can choose to save and close (the old \"Show sideways\" button has been removed)"
+   }
+  ]
+ },
+ {
   "v": "0.1.791",
   "date": "2026-11-24",
   "items": [
@@ -770,42 +782,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、組み直した後の骨の下の箱の見本が、1 回打っただけで MOD が 2 つ増えて見える時がある不具合を直しました",
     "en": "Fixed an issue in the Simulator tree where, after a rebuild, sample items under a Bone step could show two new mods after a single use"
-   }
-  ]
- },
- {
-  "v": "0.1.752",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの内部の整理 (画面の変わりはありません)",
-    "en": "Internal cleanup in the Simulator (no visible changes)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで「諦める」を押した後、スマホで画面が動かなくなることがあった問題を直しました",
-    "en": "Fixed an issue where the Daily page could freeze on phones after pressing \"Give up\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "スマホでシミュレーターのツリーを指で動かした時の挙動を直しました (「横向きで表示」の時の向きのずれ・拡大縮小の帯に届かない問題)",
-    "en": "Fixed touch controls for the Simulator tree on phones (wrong drag direction in rotated view, zoom bar out of reach)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、骨などを打った後の「狙いが付いた」箱の見本に、打つ前に無い MOD が付いて見えることがあった問題を直しました",
-    "en": "Fixed an issue in the Simulator tree where \"aim hit by chance\" boxes could show mods that weren't on the item before the craft"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "版が変わった後に保存したツリーを開くと、「狙いが付いた」箱の下に置いた手が消えることがあった問題を直しました",
-    "en": "Fixed an issue where crafts placed under \"aim hit by chance\" boxes could disappear when reopening a saved tree after an update"
    }
   ]
  }
