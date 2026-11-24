@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| iPhone でも「横に向ける」で横の画面に (U-53d、スイッチ無し、オーナー 11-24「ボタン押したら傾けるか　それにしてくれ」、デザイン部長 2 代目) | 90be4d500 | スマホでツリーを縦に持っている時の「横に向ける」で、向きのロックを掛けたままでも画面を横にして PC と同じ画面で見られるようにしました (iPhone でも使えます。左下の「横向きをやめる」で戻ります) | On phones, "Turn sideways" now shows the tree in the PC layout even with rotation lock on, including on iPhone ("Stop sideways" at the bottom left returns to portrait) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
