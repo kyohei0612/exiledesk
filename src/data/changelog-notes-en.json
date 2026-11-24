@@ -1,4 +1,7 @@
 {
+  "0.1.793": [
+    "On phones, \"Turn sideways\" now shows the tree in the PC layout even with rotation lock on, including on iPhone. Leaving the tree returns to portrait, and if you have unsaved changes you can choose to save and close"
+  ],
   "0.1.792": [
     "On phones, trees now show in landscape with the PC layout. In portrait you will see a prompt with a \"Turn sideways\" button, and if you turn back to portrait with unsaved changes, you can choose to save and close (the old \"Show sideways\" button has been removed)"
   ],

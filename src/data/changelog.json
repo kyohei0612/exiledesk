@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.793",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホでツリーを縦に持っている時の「横に向ける」で、向きのロックを掛けたままでも画面を横にして PC と同じ画面で見られるようにしました (iPhone でも使えます)。ツリーから出る時は縦の画面に戻り、保存していない変更があれば保存して閉じるかを聞きます",
+    "en": "On phones, \"Turn sideways\" now shows the tree in the PC layout even with rotation lock on, including on iPhone. Leaving the tree returns to portrait, and if you have unsaved changes you can choose to save and close"
+   }
+  ]
+ },
+ {
   "v": "0.1.792",
   "date": "2026-11-24",
   "items": [
@@ -770,18 +782,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、狙い無しの手で偶然狙いの MOD が付いた人のための箱を作らず、「予期せぬ狙い MOD」で止めて作り直すようにしました (未設定の箱が減ります)",
     "en": "In the Simulator tree, items that roll a target mod by chance on an untargeted step no longer get their own boxes; they now stop as \"unexpected target mod\" and restart (fewer unset boxes)"
-   }
-  ]
- },
- {
-  "v": "0.1.753",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、組み直した後の骨の下の箱の見本が、1 回打っただけで MOD が 2 つ増えて見える時がある不具合を直しました",
-    "en": "Fixed an issue in the Simulator tree where, after a rebuild, sample items under a Bone step could show two new mods after a single use"
    }
   ]
  }
