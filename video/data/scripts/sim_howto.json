@@ -1326,6 +1326,235 @@
           }
         }
       ]
+    },
+    {
+      "name": "お告げで枠を選ぶ",
+      "target_seconds": 75,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "11 段目の箱から続けるわ。次は高貴なオーブに、『右側の高貴なお告げ』を足すの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 1.62,
+            "hold": 12.51,
+            "track": true,
+            "rate": 1.19
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "右側って、何のことなのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 12.51,
+            "hold": 14.01,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "右側はサフィックスのこと。カードで S の付いた MOD よ。このお告げがあると、高貴はサフィックスだけを足すの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 14.01,
+            "hold": 20.82,
+            "track": true,
+            "rate": 1.05
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "狙いは無いから、☑ は『狙い無し』のまま。カードを押すわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 20.82,
+            "hold": 24.28,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "S の所に、外れの MOD が 1 つ付いたのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 24.28,
+            "hold": 29.87,
+            "track": true,
+            "rate": 1.82
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "それでいいの。この外れは、次の手で消すための MOD なのよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 29.87,
+            "hold": 32.87,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は精神のパーフェクトエッセンス。棚のエッセンスの所にあるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 32.87,
+            "hold": 38.73,
+            "track": true,
+            "rate": 1.39
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "パーフェクトエッセンスは、MOD を 1 つ消して、決まった MOD を 1 つ足すの。消える MOD は選べないわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 38.73,
+            "hold": 44.4,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "じゃあ、最大ライフが消えるかもしれないのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 44.4,
+            "hold": 46.41,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "そこで『右側の結晶化のお告げ』を足すの。エッセンスで消えるのが、サフィックスだけになるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 46.41,
+            "hold": 50.09,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "サフィックスは、さっき付けた外れだけ。だから、消えるのは必ずその外れよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 50.09,
+            "hold": 56.31,
+            "track": true,
+            "rate": 1.25
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "最大マナが 4% 増える MOD が付いたのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 56.31,
+            "hold": 61.98,
+            "track": true,
+            "rate": 1.69
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "これが精神のエッセンスの MOD。指輪だと、最大マナが増えるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 61.98,
+            "hold": 65.0,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "エッセンスの MOD は、1 つのアイテムに 1 つまで。もうエッセンスと合金は使えないわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 65.0,
+            "hold": 69.0,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "ここは、当たりと外れが無いのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 69.0,
+            "hold": 70.52,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "お告げのおかげで、結果は 1 通り。だから次の箱も 1 つだけよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 70.52,
+            "hold": 74.02,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "次は何を打つのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 74.02,
+            "hold": 76.55,
+            "track": true,
+            "rate": 1.57
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "最後の手、骨の発現よ。次の章で見せるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch5",
+            "at": 76.55,
+            "hold": 79.06,
+            "track": true
+          }
+        }
+      ]
     }
   ]
 }
