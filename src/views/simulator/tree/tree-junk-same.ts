@@ -57,19 +57,32 @@ function modCountOf(data: PatchData, d: TreeDoc, id: string): number {
 }
 
 /**
- * 写し直す兄弟 (S-190d ④、スイッチ checkMissOpen。11-24 オーナー「1 つくって」): 元の箱 id で手を決め直す (☑ の付け直しも) 前に呼ぶ。
- * 兄弟枠で手を持つ箱のうち、写しで入った手のまま人が触っていない物 = 置いた時刻 (touched) がほかの兄弟か元の箱と 1 秒以内 (1 回の写しで一緒に置かれた)・
- * 下に後から人が置いた手が無い・手を消した印や自動の消去でない。写しはつながりを残さないので時刻で見る (古い木にも効く)
+ * 替え直す兄弟 (S-190d ④、スイッチ checkMissOpen。11-25 オーナー「途中で手を替えたら下の木・兄弟の写し・同じ枠の関係は全部リセット」→ 案の「おｋ」):
+ * 元の箱 id で手を決め直す (☑ の付け直しも) 前に呼ぶ。兄弟枠で、替える前の元の箱と同じ手 (触媒の前の手・☑ の狙いまで) を持つ箱は、人が置いた物も含めて全部
+ * (手を消した印・自動の消去・↩・完成 / 失敗は除く)。違う手を人が選んだ兄弟はそのまま。替え直すと兄弟の下の手も消える (数は redoGoneOf)
  */
 export function redoMatesOf(d: TreeDoc, id: string): string[] {
   const b = d.boxes[id];
   if (!flag("checkMissOpen") || !b?.hand || b.sameOff) return [];
-  const mates = frameMates(d, id).filter((o) => !!o.hand && !!o.touched && !o.sameOff && !o.autoAnnul && !o.back && !o.done);
+  const mine = handPickOf(d, b);
+  if (!mine) return [];
+  const same = (o: TreeBox): boolean => { const p = handPickOf(d, o); return !!p && sameHand(p.hand, mine.hand) && pickKey(p) === pickKey(mine); };
+  const mates = frameMates(d, id).filter((o) => !!o.hand && !o.sameOff && !o.autoAnnul && !o.back && !o.done);
+  // 1 回の写しで一緒に置かれた兄弟 (置いた時刻がほかの兄弟か元の箱と 1 秒以内) も。前に元の箱だけ替えて古い手のまま残った兄弟 (r/QbtWB318 の b47・b49・b51) を拾う
   const stamps = [{ id, t: b.touched }, ...mates.map((o) => ({ id: o.id, t: o.touched }))].filter((x): x is { id: string; t: number } => !!x.t);
-  const batch = (o: TreeBox): boolean => stamps.some((x) => x.id !== o.id && Math.abs(x.t - o.touched!) <= 1000);
-  const later = (o: TreeBox): boolean => subtree(d, o.id).some((x) => x !== o.id && (d.boxes[x]?.touched ?? 0) > o.touched! + 1000);
-  return mates.filter((o) => batch(o) && !later(o)).map((o) => o.id);
+  const batch = (o: TreeBox): boolean => !!o.touched && stamps.some((x) => x.id !== o.id && Math.abs(x.t - o.touched!) <= 1000);
+  return mates.filter((o) => same(o) || batch(o)).map((o) => o.id);
 }
+/** 替え直す兄弟の下で消える人の手の数 (兄弟の箱そのものは数えない。棚の「替えると下の n 箱が消える」の行・確かめの窓に足す) */
+export function redoGoneOf(d: TreeDoc, id: string): { mates: number; hands: number } {
+  const ids = redoMatesOf(d, id);
+  const hands = new Set(ids.flatMap((m) => subtree(d, m).filter((x) => x !== m && !!d.boxes[x]?.hand && !d.boxes[x]?.autoAnnul)));
+  return { mates: ids.length, hands: hands.size };
+}
+/** (S-190d、スイッチ checkMissOpen) 手を替えた箱に時刻の印 (下に後からできた箱へ、替える前の兄弟枠の手を写さない)。呼ぶ側の edit の中で */
+export const markRedo = (d: TreeDoc, ids: readonly string[], t: number): void => { if (flag("checkMissOpen")) for (const id of ids) { const b = d.boxes[id]; if (b) b.redoAt = t; } };
+/** 箱の上の道 (自分も) で一番新しい手を替えた時刻 (無ければ 0) */
+const redoAbove = (d: TreeDoc, id: string): number => { let t = 0; for (let b: TreeBox | undefined = d.boxes[id], n = 0; b && n < 400; b = b.parent ? d.boxes[b.parent] : undefined, n++) t = Math.max(t, b.redoAt ?? 0); return t; };
 
 /** id の箱と同じ外れの、まだ決めていないほかの箱 (木の並びの順)。id が決め済み・外れでなければ空 */
 export function sameJunkOf(d: TreeDoc, id: string): string[] {
@@ -96,7 +109,9 @@ export function fillLaterSame(data: PatchData, d: TreeDoc, before: ReadonlySet<s
     for (const id of Object.keys(d.boxes)) {
       if (before.has(id) || tried.has(id) || !open(d, id)) continue;
       tried.add(id);
-      const from = frameMates(d, id).filter((o) => o.hand && !o.sameOff && !o.autoAnnul);
+      // 上の道で手を替えた箱の下なら、替えた時より前に置かれた兄弟の手は写す元にしない (S-190d、11-25 オーナー「同じ枠の関係は全部リセット」)
+      const r = redoAbove(d, id);
+      const from = frameMates(d, id).filter((o) => o.hand && !o.sameOff && !o.autoAnnul && (!r || (o.touched ?? 0) >= r));
       const picks = from.map((o) => handPickOf(d, o)!);
       if (!picks.length) continue;
       const p = picks[0]!;
