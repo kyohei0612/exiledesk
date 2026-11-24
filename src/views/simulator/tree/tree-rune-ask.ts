@@ -12,11 +12,14 @@ import { runeMisses, runeName, type RuneMiss } from "../../../services/simulator
 import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
 
 /** 聞いている間の中身 (null = 聞いていない)。go = 「入れる」でやる事 */
-export const runeAsk = ref<{ n: number; names: string; go: () => void } | null>(null);
+export const runeAsk = ref<{ n: number; names: string; aim?: boolean; go: () => void } | null>(null);
 
 /** 窓の本文 */
-export const runeAskText = (n: number, names: string): string => tr(`${names}の刺し忘れがあるため、${n} か所で止まります。止まる前に${names}を入れますか？`,
-  `${names} is missing, so runs stop at ${n} place${n === 1 ? "" : "s"}. Socket ${names} before they stop?`);
+export const runeAskText = (n: number, names: string, aim = false): string => aim
+  ? tr(`${names}の刺し忘れがあるため、${n} か所で止まるか狙いの MOD が出ません。その手の前に${names}を入れますか？`,
+    `${names} is missing, so runs stop or can't roll the target mod at ${n} place${n === 1 ? "" : "s"}. Socket ${names} before that craft?`)
+  : tr(`${names}の刺し忘れがあるため、${n} か所で止まります。止まる前に${names}を入れますか？`,
+    `${names} is missing, so runs stop at ${n} place${n === 1 ? "" : "s"}. Socket ${names} before they stop?`);
 
 /** 刺し忘れの箱ごとに ↩ を外して、足りないルーンの手を置く (1 つ目のルーン。手のある箱・もう ↩ の無い箱は飛ばす) */
 export function putRunes(data: PatchData, d: TreeDoc, list: readonly RuneMiss[]): void {
@@ -34,7 +37,7 @@ export function askRunes(data: PatchData, doc: TreeDoc, put: (list: RuneMiss[]) 
   const list = runeMisses(data, doc);
   if (!list.length) return;
   const names = [...new Set(list.flatMap((m) => m.runes))].map((en) => runeName(en, list[0]!.item)).join(tr("・", ", "));
-  runeAsk.value = { n: list.length, names, go: () => put(list) };
+  runeAsk.value = { n: list.length, names, aim: list.some((m) => m.aim), go: () => put(list) };
 }
 
 /** 窓の答え (true = 入れる、false = そのまま = 印は残る) */
