@@ -8,7 +8,7 @@
  * 完成形の MOD は外れ = S-22・S-60。全部消えてよい消去の後は全部外れ、残したい MOD の消去の後はその MOD だけ)。カードの「外れ MOD」の札 (tree-row-tags) と同じ見方。
  * 呼ぶ側は自前の比べを持たない。1 回の組み替え・回し・精査の中で judgeMemo を 1 つ作って使う (木を替えたら作り直す)
  */
-import { allMods, catalystOf, catalystRoom, craftedLimitOf, kindOf, occupiedFamiliesOf, OMEN_KEY, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { allMods, catalystOf, catalystRoom, craftedKindOf, craftedLimitOf, kindOf, occupiedFamiliesOf, OMEN_KEY, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { effectOf, isBone } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
@@ -151,7 +151,7 @@ function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: Reado
   // (スイッチ veilStoneAim、S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
   const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, flag("veilStoneAim") ? [...goals, ...stonesOn(data, doc, it)] : goals);
   const keys = new Set<string>();
-  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(markOf(doc, g)); }
+  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(markOf(doc, g)); const w = g && flag("wayJoin") && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); } // (スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
   // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
   const claimed = eleNosOn(data, goals, it);
@@ -166,7 +166,7 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
   const f = frameOfDoc(data, doc).frames.get(to);
   if (!f || f.note) return [];
   const a = contentParts(data, doc, it, aimed), b = contentParts(data, doc, f.item, f.aimed), opts = aimOpts(data), out: string[] = [];
-  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle && eleBindOn() ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
+  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒E]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle && eleBindOn() ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
   for (const id of [...a.keys].sort()) if (!b.keys.has(id)) out.push(tr(`狙い「${aimText(it, id)}」が付いている`, `has the target "${aimText(it, id)}"`));
   for (const id of [...b.keys].sort()) if (!a.keys.has(id)) out.push(tr(`狙い「${aimText(f.item, id)}」が無い`, `lacks the target "${aimText(f.item, id)}"`));
   // 体 (bodyOf の `n.c.x.u|n.c.x.u|✦…|レアリティ`): 外れの数 (種類は見ない = junkOne)・未発現、光のお告げ・骨 / エッセンスの手の箱へは冒涜 / クラフトの外れの数も (keyFor と同じ)
@@ -178,8 +178,8 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
     const ja = side === "prefix" ? "プレ" : "サフィ";
     const names = (side === "prefix" ? it.prefixes : it.suffixes).filter(isJunk).map((m) => modText(m)).join(tr("・", ", "));
     if (n + c + x !== n2 + c2 + x2) out.push(tr(`${ja}の外れ ${n + c + x} (見本 ${n2 + c2 + x2})${names ? `: ${names}` : ""}`, `${n + c + x} ${side} miss (example ${n2 + c2 + x2})${names ? `: ${names}` : ""}`));
-    else if (needsDesecrated(doc, to) && x !== x2) out.push(tr(`${ja}の冒涜の外れ ${x} (見本 ${x2})`, `${x} desecrated ${side} miss (example ${x2})`));
-    else if (needsCrafted(doc, to) && c !== c2) out.push(tr(`${ja}のエッセンスの外れ ${c} (見本 ${c2})`, `${c} essence ${side} miss (example ${c2})`));
+    else if ((needsDesecrated(doc, to) || flag("wayJoin")) && x !== x2) out.push(tr(`${ja}の冒涜の外れ ${x} (見本 ${x2})`, `${x} desecrated ${side} miss (example ${x2})`));
+    else if ((needsCrafted(doc, to) || flag("wayJoin")) && c !== c2) out.push(tr(`${ja}のエッセンスの外れ ${c} (見本 ${c2})`, `${c} essence ${side} miss (example ${c2})`));
     if (u !== u2) out.push(tr(`${ja}の未発現 ${u} (見本 ${u2})`, `${u} unrevealed ${side} (example ${u2})`));
   });
   if (pa[2] !== pb[2]) out.push(tr("フラクチャーの付き方が違う", "different fractured mods"));
@@ -249,7 +249,7 @@ const runesOf = (it: StageItem): string => (it.augments ?? []).map((a) => a.en).
  */
 function junkOne(body: string): string {
   const [p = "", s = "", ...rest] = body.split("|");
-  const side = (v: string): [string, number, number] => { const [n = 0, c = 0, x = 0, u = 0] = v.split(".").map(Number); return [`${n + c + x}.${u}`, x, c]; };
+  const side = (v: string): [string, number, number] => { const [n = 0, c = 0, x = 0, u = 0] = v.split(".").map(Number); return [`${flag("wayJoin") ? `${n}.${c}.${x}` : n + c + x}.${u}`, x, c]; }; // (スイッチ wayJoin) 外れも普通・エッセンス・冒涜の数を分けて見る
   const [pp, px, pc] = side(p), [ss, sx, sc] = side(s);
   return `${[pp, ss, ...rest].join("|")}#d${px}.${sx}#c${pc}.${sc}`;
 }
