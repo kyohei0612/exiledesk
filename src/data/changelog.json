@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.794",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホでツリーを横の画面にしている時、指や文字の拡大で画面が崩れないようにしました。スマホを横に倒した直後の画面の乱れも見えないようにしました",
+    "en": "On phones, zooming in on the sideways tree view no longer breaks the layout, and the brief jumble right after turning the phone sideways is now hidden"
+   }
+  ]
+ },
+ {
   "v": "0.1.793",
   "date": "2026-11-24",
   "items": [
@@ -770,18 +782,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、未設定の箱で止まった人が「予期せぬ狙い MOD」に数えられてしまう不具合を直しました",
     "en": "Fixed an issue in the Simulator tree where items that stopped at an unset box were counted as \"unexpected target mod\""
-   }
-  ]
- },
- {
-  "v": "0.1.754",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、狙い無しの手で偶然狙いの MOD が付いた人のための箱を作らず、「予期せぬ狙い MOD」で止めて作り直すようにしました (未設定の箱が減ります)",
-    "en": "In the Simulator tree, items that roll a target mod by chance on an untargeted step no longer get their own boxes; they now stop as \"unexpected target mod\" and restart (fewer unset boxes)"
    }
   ]
  }

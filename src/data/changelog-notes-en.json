@@ -1,4 +1,7 @@
 {
+  "0.1.794": [
+    "On phones, zooming in on the sideways tree view no longer breaks the layout, and the brief jumble right after turning the phone sideways is now hidden"
+  ],
   "0.1.793": [
     "On phones, \"Turn sideways\" now shows the tree in the PC layout even with rotation lock on, including on iPhone. Leaving the tree returns to portrait, and if you have unsaved changes you can choose to save and close"
   ],
