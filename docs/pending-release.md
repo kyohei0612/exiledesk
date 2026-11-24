@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| Discord の返事への返事を別の送り手 (ExileDesk 返事) の 1 通に (U-36、**サーバー server/live の出しだけ**。使う人の画面は変わらないので更新内容に書かない) | 78ab0108a | — | — |
 | デイリーの完成率 0% の提出も順位の表に載せる (D-35g、11-24 のお題から、スイッチ無し。**サーバー server/live の出しも要る**。オーナー 11-24「他はおｋ」) | 2030d2ca1 | デイリーで完成率 0% のまま提出した人も順位の表に載るようにしました (完成した人の下に提出の早い順)。 | Daily Challenge: submissions with a 0% finish rate now appear in the ranking, below those who finished, in order of submission. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
