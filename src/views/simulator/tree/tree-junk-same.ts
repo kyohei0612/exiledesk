@@ -7,7 +7,8 @@
  * 手を消した箱 (sameOff) は兄弟枠に入れず、写す元にもしない
  */
 import type { PatchData } from "../../../services/craft-stage/engine";
-import { sameHand, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { sameHand, subtree, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { flag } from "../../../web/release-flags";
 import { handPickOf } from "../../../services/simulator/tree/tree-recipe-v1";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
@@ -53,6 +54,21 @@ export function frameMates(d: TreeDoc, id: string): TreeBox[] {
 /** 箱の見本の品に残っている MOD の数 (見本が作れなければ -1 = どの箱とも別扱いにしない) */
 function modCountOf(data: PatchData, d: TreeDoc, id: string): number {
   try { const it = sampleOf(data, d, id, 1)?.item; return it ? it.prefixes.length + it.suffixes.length : -1; } catch { return -1; }
+}
+
+/**
+ * 写し直す兄弟 (S-190d ④、スイッチ checkMissOpen。11-24 オーナー「1 つくって」): 元の箱 id で手を決め直す (☑ の付け直しも) 前に呼ぶ。
+ * 兄弟枠で手を持つ箱のうち、写しで入った手のまま人が触っていない物 = 置いた時刻 (touched) がほかの兄弟か元の箱と 1 秒以内 (1 回の写しで一緒に置かれた)・
+ * 下に後から人が置いた手が無い・手を消した印や自動の消去でない。写しはつながりを残さないので時刻で見る (古い木にも効く)
+ */
+export function redoMatesOf(d: TreeDoc, id: string): string[] {
+  const b = d.boxes[id];
+  if (!flag("checkMissOpen") || !b?.hand || b.sameOff) return [];
+  const mates = frameMates(d, id).filter((o) => !!o.hand && !!o.touched && !o.sameOff && !o.autoAnnul && !o.back && !o.done);
+  const stamps = [{ id, t: b.touched }, ...mates.map((o) => ({ id: o.id, t: o.touched }))].filter((x): x is { id: string; t: number } => !!x.t);
+  const batch = (o: TreeBox): boolean => stamps.some((x) => x.id !== o.id && Math.abs(x.t - o.touched!) <= 1000);
+  const later = (o: TreeBox): boolean => subtree(d, o.id).some((x) => x !== o.id && (d.boxes[x]?.touched ?? 0) > o.touched! + 1000);
+  return mates.filter((o) => batch(o) && !later(o)).map((o) => o.id);
 }
 
 /** id の箱と同じ外れの、まだ決めていないほかの箱 (木の並びの順)。id が決め済み・外れでなければ空 */

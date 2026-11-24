@@ -52,7 +52,7 @@ import { useTreeTune } from "./use-tree-tune";
 import { ODDS_NOTE, runPrice, useTreeRun } from "./use-tree-run";
 import TreeRunBar from "./TreeRunBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue";
-import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { setSameHiOwn } from "./tree-same-mod-sync"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes } from "./tree-rune-ask"; import { fillLaterSame, pickFoldMirrors, pickSameJunk, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
+import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { setSameHiOwn } from "./tree-same-mod-sync"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes } from "./tree-rune-ask"; import { fillLaterSame, pickFoldMirrors, pickSameJunk, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
 import { backTargetsOf } from "./tree-merge";
@@ -172,13 +172,14 @@ function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = nul
   const same = sameJunkOf(doc.value, id); // 同じ外れのほかの決めていない箱にもいつも同じ手 (S-190d、スイッチ junkSameHand)
   const mirrors = foldMirrors(doc.value, id, stripFolds(doc.value)); // (S-28h ④) 畳んだ兄弟の同じ場所にも替えた手
   const first = !doc.value.boxes[id]?.hand && !doc.value.boxes[id]?.sameOff; // 初めて手を置く箱か。付け直し・替え (手があった・人が消した箱) でできた箱へは兄弟枠の手を写さない (S-190d ③、11-23)
+  const redo = first ? [] : redoMatesOf(doc.value, id); // 決め直し = 写しで入った手のまま人が触っていない兄弟へも写し直す (S-190d、スイッチ checkMissOpen)
   simAct("hand", kind);
   // 外れの箱で打つ前の箱・同じ形の箱と同じ手は applyPick (tree-shape の sameHandReturn) が戻す (S-51。前の sameHandRetry は本番の goalShape で使われなくなったので消した)
   let at = id;
   // 組み替えは tree-hand-plan の applyPick
   // 足した直後に重ならないよう整列まで (10-26 夜オーナー「横はそのままずらして、位置の整頓まで」。下の＋も同じ)
   // 視点は holdBox (S-147e)。削減の手を打ち直してほかの枠の手が消える時、手の窓の確かめ「この手以降は削除されます」(下の箱が消える時に出る) で伝えていなければ先に聞く (S-65c4)
-  askLane(doc.value, id, (d) => { pickQuit(q, d, id, h, kind, aims, pre, only); }, () => { void v.holdBox(id, () => { t.edit((d) => { const before = new Set(Object.keys(d.boxes)); at = holdLinks(() => pickQuit(q, d, id, h, kind, aims, pre, only)); if (same.length && s.data.value) pickSameJunk(s.data.value, d, id, same, h, kind, aims, pre); if (mirrors.length && s.data.value) pickFoldMirrors(s.data.value, d, id, mirrors, h, kind, aims, pre); if (first && s.data.value) fillLaterSame(s.data.value, d, before); fillHeldDefaults(d, id); S().tidyOf(d); }); return at; });
+  askLane(doc.value, id, (d) => { pickQuit(q, d, id, h, kind, aims, pre, only); }, () => { void v.holdBox(id, () => { t.edit((d) => { const before = new Set(Object.keys(d.boxes)); at = holdLinks(() => pickQuit(q, d, id, h, kind, aims, pre, only)); if (same.length && s.data.value) pickSameJunk(s.data.value, d, id, same, h, kind, aims, pre); if (mirrors.length && s.data.value) pickFoldMirrors(s.data.value, d, id, mirrors, h, kind, aims, pre); if (redo.length && s.data.value) pickFoldMirrors(s.data.value, d, id, redo, h, kind, aims, pre); if (first && s.data.value) fillLaterSame(s.data.value, d, before); fillHeldDefaults(d, id); S().tidyOf(d); }); return at; });
     panel.value = null; }, q || drawnBelow(doc.value, id).length > 0);
 }
 /**
