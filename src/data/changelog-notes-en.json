@@ -1,4 +1,9 @@
 {
+  "0.1.798": [
+    "Daily Challenge 100-run results now draw each run's luck from the sequence of crafts and outcomes instead of box names, so the same recipe gives the same cost wherever it is opened from",
+    "In the simulator's start window, bases with no normal version (such as the Genesis Tree rings) now say \"from a rare with no mods\" instead of \"from a white base\"",
+    "Fixed the start box sometimes landing cut off in the top-left when picking Gold Ring right after opening the simulator tree"
+  ],
   "0.1.797": [
     "In the simulator and Daily 100-run results, each run may now make up to 50,000 crafts instead of 20,000, so routes that repeat cheap crafts are no longer stopped after spending only about 20% of their budget"
   ],

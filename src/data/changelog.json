@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.798",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの 100 人回しで、運の決め方を箱の名前でなく打った手と結果の道筋にしました。同じレシピなら、どこから開いても同じ費用になります",
+    "en": "Daily Challenge 100-run results now draw each run's luck from the sequence of crafts and outcomes instead of box names, so the same recipe gives the same cost wherever it is opened from"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの始め方の窓で、白 (ノーマル) が無いベース (創生の樹の指輪など) は「MOD なしのレアから」と出すようにしました",
+    "en": "In the simulator's start window, bases with no normal version (such as the Genesis Tree rings) now say \"from a rare with no mods\" instead of \"from a white base\""
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーを開いてすぐ金の指輪を選ぶと、スタートの箱が左上に寄って切れることがあったのを直しました",
+    "en": "Fixed the start box sometimes landing cut off in the top-left when picking Gold Ring right after opening the simulator tree"
+   }
+  ]
+ },
+ {
   "v": "0.1.797",
   "date": "2026-11-24",
   "items": [
@@ -758,18 +782,6 @@
     "area": "",
     "text": "デイリー: 終わった日の挑戦の記録を小さくして、端末の保存場所がいっぱいになりシミュレーターのレシピが保存できなくなる事があったのを直した",
     "en": "Daily: finished days' challenge records are now kept small, fixing cases where the browser storage filled up and Simulator recipes could no longer be saved"
-   }
-  ]
- },
- {
-  "v": "0.1.758",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: カタリストを挟んだ先でも、品質がもう満杯の時や触媒の高貴で使い切った後は、前の同じ形の箱へ自動で戻るように (同じ手を置き直さなくてよい)",
-    "en": "Simulator: boxes after a catalyst now auto-return to the earlier box with the same shape when the quality is already full or was used up by Omen of Catalysing Exaltation, so you no longer have to place the same craft again"
    }
   ]
  }
