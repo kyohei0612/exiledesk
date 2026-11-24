@@ -7,6 +7,7 @@ import { computed } from "vue";
 import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem } from "../../../services/craft-stage/engine";
+import { startRarityOf } from "../../../services/craft-stage/spec/judge";
 import { goneAlloyAt } from "../../../services/simulator/tree/tree-box-shape";
 import { CATALYSING, effectOf, isCatalyst } from "../../../services/simulator/tree/tree-hands";
 import { bothOf, boxAims, fractureMarks, startRarity, startsFractured, type Hand, type SplitWhen, type StartFrom, type TreeBox, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
@@ -185,12 +186,19 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
 export const sureFracText = (): string => `×${FRACTURE_POOL} = ${Math.round(100 / FRACTURE_POOL)}%`;
 /**
  * フラクチャーの始め方 (a) / (b) の見出しと説明 (シミュの始め方の窓 TreeStartAsk、S-13)。文を持つのはここ 1 か所
- * (デイリーの始め方 DailyFracPick も同じ文の写しを持ち、言い回しが食い違っている = デイリー部へ。G-1 V-3 J-41)
+ * (デイリーの始め方 DailyFracPick も同じ物を使う、D-37j)。白の無いベース (E-18c) は白と言わず「MOD なしのレア」(S-13c)
  */
-export const startFromWords = (): Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> => { const x = sureFracText(); return [
+export const startFromWords = (): Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> => { const x = sureFracText(), b = startBaseWords(); return [
   { k: "fractured", title: ["(a) フラクチャー済みから", "(a) From fractured"], sub: ["選んだ MOD が ✦ で付いたレアから始める (フラクチャーの費用は無し)", "Start from a rare with the chosen mod fractured (no fracture cost)"] },
-  { k: "four", title: ["(b) 白から確定フラクチャー", "(b) From white, sure fracture"], sub: [`白 (ノーマル) のベースから始め、選んだ MOD をツリーの中でフラクチャー (必ず成功、素材 ${x} の費用込み)`, `Start from a white (normal) base and fracture the chosen mod in the tree (sure success, materials ${x} cost included)`] },
+  { k: "four", title: noWhiteBase.value ? ["(b) MOD なしのレアから確定フラクチャー", "(b) From a blank rare, sure fracture"] : ["(b) 白から確定フラクチャー", "(b) From white, sure fracture"], sub: [`${b[0]}から始め、選んだ MOD をツリーの中でフラクチャー (必ず成功、素材 ${x} の費用込み)`, `Start from ${b[1]} and fracture the chosen mod in the tree (sure success, materials ${x} cost included)`] },
 ]; };
+/**
+ * 木のベースが白・マジックの無いベースか (E-18c の 21 個、`startRarityOf` が rare。新品は MOD なしのレアから)。
+ * 始め方の窓 (S-13c)・デイリーの始め方・取引所の白の札 (use-tree-search) が聞く 1 か所
+ */
+export const noWhiteBase = computed(() => !!baseItem.value && startRarityOf(baseItem.value.base, baseItem.value.cls.category) === "rare");
+/** 始まりの品の言い方 (白ベース / 白の無いベースは MOD なしのレア、S-13c) */
+export const startBaseWords = (): [string, string] => (noWhiteBase.value ? ["MOD なしのレア", "a rare with no mods"] : ["白 (ノーマル) のベース", "a white (normal) base"]);
 /** 値段のキー (カレンシー・お告げ・骨・エッセンス・カタリスト) → 画面の言語の名前 (クラフト台の棚と同じ) */
 export const handName = (key: string): string => nameOfKey(key, baseItem.value);
 /** 値段のキー → 絵 (骨の絵も部位で変わるので木のベースで引く。前はクラフト台のアイテムで引いていた、10-28) */

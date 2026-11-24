@@ -11,7 +11,7 @@ import { tr } from "../../../i18n/lang";
 import { aimKey, type StartFrom } from "../../../services/simulator/tree/tree-model";
 import { applyStartChoice } from "./tree-start-choice";
 import { useTree } from "./use-tree";
-import { startFromWords } from "./tree-names";
+import { noWhiteBase, startBaseWords, startFromWords } from "./tree-names";
 import { simOp } from "../../../web/track";
 
 const emit = defineEmits<{ done: []; close: [] }>();
@@ -40,9 +40,11 @@ const FROMS = computed(() => startFromWords());
  * 注意書きは見出しの下 (11-16 オーナーが見本 A を選んだ)
  */
 const NOTE_CLS = "break-words rounded border border-amber-400/50 bg-amber-950/40 px-2.5 py-1.5 text-[12px] font-semibold leading-relaxed text-amber-200";
-const noteText = computed(() => multiWhite.value
-  ? tr("⚠ ✦ が 2 つ以上なので、白 (ノーマル) のベースから始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)。フラクチャー済みから始めるなら ✦ を 1 つにする", "⚠ With 2 or more ✦ you start from a white (normal) base and fracture in the tree (a hit if any ✦ is fixed). To start from a fractured item, keep just one ✦")
-  : tr("⚠ ✦ が 1 つならフラクチャー済みからも始められる。2 つ以上なら白 (ノーマル) のベースから始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)", "⚠ With one ✦ you can also start from a fractured item. With 2 or more you start from a white (normal) base and fracture in the tree (a hit if any ✦ is fixed)"));
+/** 始まりの品の言い方は tree-names の startBaseWords 1 か所 (白の無いベース E-18c は「MOD なしのレア」、S-13c) */
+const noteText = computed(() => { const [ja, en] = startBaseWords(); return multiWhite.value
+  ? tr(`⚠ ✦ が 2 つ以上なので、${ja}から始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)。フラクチャー済みから始めるなら ✦ を 1 つにする`, `⚠ With 2 or more ✦ you start from ${en} and fracture in the tree (a hit if any ✦ is fixed). To start from a fractured item, keep just one ✦`)
+  : tr(`⚠ ✦ が 1 つならフラクチャー済みからも始められる。2 つ以上なら${noWhiteBase.value ? " " : ""}${ja}から始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)`, `⚠ With one ✦ you can also start from a fractured item. With 2 or more you start from ${en} and fracture in the tree (a hit if any ✦ is fixed)`); });
+const whiteTitle = computed(() => (noWhiteBase.value ? tr("MOD なしのレアから (フラクチャー無し)", "From a blank rare (no fracture)") : tr("白ベースから (フラクチャー無し)", "From a white base (no fracture)")));
 /* ✦ を複数 (10-28 オーナー「✦ を複数設定してよい」「フラクチャーせずに開始にするなよとは思う」): MOD は ☑ で選び、既定は印のある MOD
  * (無ければ完成の MOD 全部 = ✦ 付きで始めるのを勧める)。☑ を全部外すと白ベースから (フラクチャー無し、一番下)
  */
@@ -79,7 +81,7 @@ function decide(): void {
       <label v-if="!multiWhite" data-tree-start-ask-white class="g-item flex cursor-pointer items-start gap-2 bg-black/50 px-3 py-2.5 hover:bg-white/[0.06]" :class="!onePicks.length ? 'bg-[rgba(163,52,42,0.35)]' : ''">
         <input type="radio" :checked="!onePicks.length" class="mt-1.5 shrink-0" @change="onePicks = []" />
         <span class="flex min-w-0 flex-col gap-1">
-          <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ tr("白ベースから (フラクチャー無し)", "From a white base (no fracture)") }}</b>
+          <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ whiteTitle }}</b>
           <span class="text-[12px] opacity-70">{{ tr("✦ を付けない。狙いが全部ランダムで付くまで回すので、ふつうは高くつく", "No ✦. Every target has to roll at random, so it usually costs more") }}</span>
         </span>
       </label>
