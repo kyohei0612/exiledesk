@@ -4,16 +4,23 @@
  * (おすすめ = やり直す前に使った費用はその人の費用に足す・1 人 3 回まで、超えたら止まりで終わり)。tree-run.ts が 500 行に届いたので分けた。
  */
 import { mulberry32 } from "../../craft-stage/engine";
+import { flag } from "../../../web/release-flags";
+import { pathKeyOf } from "./tree-run-path";
+import type { TreeDoc } from "./tree-model";
 
 /** 箱ごとの列 (perBox)。種・何人目・箱の名前を混ぜて 1 本ずつ作る。やり直しも同じ列の続きを引く (同じ木なら同じ数) */
-export function boxStreams(seed: number, i: number): (box: string) => () => number {
-  const m = new Map<string, () => number>();
+// (スイッチ pathRng、D-58b) doc を渡すと鍵は箱の名前でなく道筋 (tree-run-path の pathKeyOf) = 組み直して名前が変わっても同じ木なら同じ数。
+// 同じ人が同じ箱へ何度来ても同じ列の続きを引く (目はだぶらない)。閉じている間は今のまま箱の名前
+export function boxStreams(seed: number, i: number, doc?: TreeDoc): (box: string) => () => number {
+  const m = new Map<string, () => number>(), keys = new Map<string, string>();
+  const keyOf = (box: string): string => { if (!doc || !flag("pathRng")) return box; const hit = keys.get(box); if (hit !== undefined) return hit; const k = pathKeyOf(doc, box); keys.set(box, k); return k; };
   return (box) => {
-    let f = m.get(box);
+    const key = keyOf(box);
+    let f = m.get(key);
     if (!f) {
       let h = 2166136261 ^ seed;
-      for (const c of `${i}|${box}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-      m.set(box, (f = mulberry32(h >>> 0)));
+      for (const c of `${i}|${key}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+      m.set(key, (f = mulberry32(h >>> 0)));
     }
     return f;
   };

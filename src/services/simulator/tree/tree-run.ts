@@ -467,7 +467,7 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
   for (let i = 0; i < opts.n; i++) {
     // 細切れの時は 1 区切りごとに holdDocSig で包む (覚えは捨てて作り直すだけ = 結果は同じ)。無ければ今までどおり 1 人を一気に
     // 予期せぬ狙い MOD で止まった人は最初からやり直す (S-33g ②、スイッチ goalRetry。同じ乱数の列の続き・費用は足す・1 人 3 回まで、tree-run-retry)
-    const pick = opts.perBox ? boxStreams(opts.seed, i) : null;
+    const pick = opts.perBox ? boxStreams(opts.seed, i, doc) : null;
     let p: Person | null = null;
     do {
       const g = runOne(data, doc, aims, j, rng, pick, o);
@@ -486,7 +486,7 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
   const out = summarize(doc, people, o.startCost, { div: o.capDiv, steps: o.capSteps });
   if (opts.firstTry && !opts.abort?.()) {
     // 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun)
-    const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1) : null;
+    const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc) : null;
     const p = firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
     out.firstTry = { end: p.end, cost: p.cost, restarts: p.restarts };
   }
