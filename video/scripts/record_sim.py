@@ -1,17 +1,18 @@
 """ウェブ版のシミュレーター (本番 exiledesk.com) を操作して録る。シミュの使い方の回の画面.
 
-木はオーナーの r/si9bqWQa (保存名「チュートリアル」)。開いて読むだけ、保存・共有は押さない。
+木はオーナーの r/3hFbZyZj (金の指輪、11-24 に作り直し)。開いて読むだけ、保存・共有は押さない。
 短い URL で木を読んでから、同じタブで録画モード (?rec=1&lang=ja&page=sim-tree) に開き直す
 (短い URL のままだと録画モードの口が付かない、11-24 の下見)。
 
 録る物 (1 つ 1 ファイル + 押した時刻 <clip>.events.json + 画面の数字 <clip>.json):
   sim_intro  開いた所 (完成形のカード・スタートの箱) → 全体表示 → 最終チェック → 100 人回す → 結果
-  sim_ch1    白紙から: 1 ベース (指輪 → バイタリックリング) → 2 完成の MOD
+  sim_ch1    白紙から: 1 ベース (指輪 → 金の指輪) → 2 完成の MOD
              (ライフ T4・マナ T3 フラクチャー・エッセンスのマナ %・キャストスピード T3 冒涜)
              → 「決めた」に指す (押さない)。
              木は開かない。寄る所の位置は <clip>.json の boxes (footage.py の CONTENT に写す)
   sim_ch2    章 1 の形を録らずに作り → 「決めた」→ (b) 白から確定フラクチャー
              → ツリーのボタンを左上から
+  sim_ch3    章 2 の終わり (ツリーの画面) を録らずに作り → ＋ → 高貴 → カオス → 高貴 + お告げ
 
     python scripts/record_sim.py output/app_rec
     python scripts/record_sim.py output/app_rec sim_intro
@@ -32,13 +33,14 @@ from record_app_js import APP_FX_FIXED, CURSOR_JS
 from record_app_rec import Screencast
 from sim_ch1 import c_ch1
 from sim_ch2 import c_ch2, ready_mods
+from sim_ch3 import c_ch3, to_tree
 
 log = structlog.get_logger()
-SHORT = "https://exiledesk.com/r/si9bqWQa"
+SHORT = "https://exiledesk.com/r/3hFbZyZj"
 # 白紙 (保存の無いブラウザ) はベース選びから
 BLANK = "https://exiledesk.com/?rec=1&lang=ja&page=sim-tree"
-LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim5-run.log"
-ALL = ["sim_intro", "sim_ch1", "sim_ch2"]
+LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim7-run.log"
+ALL = ["sim_intro", "sim_ch1", "sim_ch2", "sim_ch3"]
 UNHIDE_ASIDE = r"""
 () => { for (const s of document.querySelectorAll('style'))
   if (s.textContent.includes('aside { display: none'))
@@ -89,6 +91,12 @@ def open_mods(p: Page) -> None:
     ready_mods(p)
 
 
+def open_tree3(p: Page) -> None:
+    """白紙から章 2 の終わり (ツリーの画面) まで作った所 (章 3 はここから録る)."""
+    open_blank(p)
+    to_tree(p)
+
+
 def fx(p: Page) -> None:
     p.evaluate(CURSOR_JS, APP_FX_FIXED)
     # CURSOR_JS はアプリのサイドバー (aside) を隠す。シミュの右の列も aside なので隠す決まりから外す
@@ -122,8 +130,9 @@ def c_intro(p: Page, h: Hand) -> dict[str, Any]:
     return res
 
 
-CLIPS = {"sim_intro": c_intro, "sim_ch1": c_ch1, "sim_ch2": c_ch2}
-OPEN = {"sim_ch1": open_blank, "sim_ch2": open_mods}  # 無い物は open_tree (オーナーの木)
+CLIPS = {"sim_intro": c_intro, "sim_ch1": c_ch1, "sim_ch2": c_ch2, "sim_ch3": c_ch3}
+# 無い物は open_tree (オーナーの木)
+OPEN = {"sim_ch1": open_blank, "sim_ch2": open_mods, "sim_ch3": open_tree3}
 
 
 def main() -> None:
