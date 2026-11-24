@@ -27,10 +27,15 @@ let busy = false;
 /** 箱の高さ (頁の CSS px)。幅 1280 の横画面 = 1280 × 1280 / 縦の高さ */
 const boxH = (): number => (window.innerWidth * window.innerWidth) / Math.max(1, readRealH());
 
+/** 最後に箱を描いた時の頁の幅 × 高さ */
+let laidKey = "";
+const sizeKey = (): string => `${window.innerWidth}x${readRealH()}`;
+
 function lay(): void {
   const b = document.body, app = document.getElementById("app");
   const z = parseFloat(document.documentElement.style.zoom) || 1;
   const W = window.innerWidth, H = readRealH();
+  laidKey = `${W}x${H}`;
   const wu = W / z, hu = boxH() / z;
   // Web 版の min-height: 100% (style.css) を外さないと箱の高さが効かない
   b.style.cssText = `${saved?.body ?? ""};position:fixed;left:0;top:0;margin:0;width:${wu}px;height:${hu}px;min-height:0;max-height:${hu}px;overflow:hidden;transform-origin:0 0;transform:translateX(${wu}px) rotate(90deg) scale(${H / W})`;
@@ -51,8 +56,11 @@ export function setTurned(on: boolean): void {
       window.dispatchEvent(new Event("resize"));
       lay();
       window.addEventListener("resize", onResize);
+      window.visualViewport?.addEventListener("resize", onResize);
+      settle();
     } else {
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       if (ownH) Object.defineProperty(window, "innerHeight", ownH); else delete (window as { innerHeight?: number }).innerHeight;
       document.body.style.cssText = saved?.body ?? "";
       if (app) app.style.cssText = saved?.app ?? "";
@@ -86,3 +94,18 @@ export function unturnRect(r: { left: number; top: number; right: number; width:
 
 /** 回している間にアドレス帯などで高さが変わったら、箱を引き直す */
 function onResize(): void { if (turned.value && !busy) lay(); }
+
+/**
+ * 回した直後は頁の幅がまだスマホの幅 (約 390) で、その後に WebApp が viewport を 1280 に替える。iPhone の Safari はこの替わりで
+ * resize を出さない (か幅が替わる前に出す) ので、スマホの幅で描いた箱が 390/1280 ≈ 0.3 倍に縮んで左上に残った (オーナー 11-24「ひだりしたでかたまる」)。
+ * 回してから約 2 秒は毎フレーム頁の幅・高さを見て、替わっていたら resize を出して (WebApp の fitZoom・木の高さ) 箱を描き直す
+ */
+function settle(): void {
+  const until = performance.now() + 2000;
+  const tick = (): void => {
+    if (!turned.value) return;
+    if (sizeKey() !== laidKey && !busy) { window.dispatchEvent(new Event("resize")); lay(); }
+    if (performance.now() < until) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
