@@ -7,6 +7,8 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | シミュの最終チェック: アストリッドの創造性の刺し忘れを止まりに数えて入れるか聞く窓 (S-201d)・狙い無しのカオスで完成へ着かない箱を未設定に (S-201e)、スイッチ checkMissOpen (開発版だけ、出す時は RELEASED に足す)。オーナー 11-24「刺し忘れポップおｋ」→「手の上限だけ出して」 | ea375798e・スイッチ 055c2c0ba と包み | シミュレーターの最終チェックで、アストリッドの創造性を差さないまま合流して止まる所があると「止まる前に入れますか？」と聞くようにしました ([入れる] で自動で差します)。狙う MOD を選んでいないカオスオーブで完成へ進まない箱も未設定として知らせます | The simulator's final check now asks "Insert it before it gets stuck?" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset |
+| シミュの始め方の窓: 白 (ノーマル) の無いベース (創生の樹・割れた湖の指輪など 21 個、E-18c) では「白」と言わず「MOD なしのレア」の字に (S-13、デイリーの同じ字も一緒)、スイッチ無し。オーナー 11-24「あーそゆことね見た目おｋ」 | 4d36f026d | シミュレーターの始め方の窓で、白 (ノーマル) が無いベース (創生の樹の指輪など) は「MOD なしのレアから」と出すようにしました | In the simulator's start window, bases with no normal version (such as the Genesis Tree rings) now say "from a rare with no mods" instead of "from a white base" |
+| シミュの木: 木の頁から入って金の指輪を選ぶとスタートの箱が左上・100% で切れた直し (S-147a、開いた時の寄せの前の位置を戻る先に覚えない)、スイッチ無し。動画の撮り直しが待っている | 0f2fad82a | シミュレーターのツリーを開いてすぐ金の指輪を選ぶと、スタートの箱が左上に寄って切れることがあったのを直しました | Fixed the start box sometimes landing cut off in the top-left when picking Gold Ring right after opening the simulator tree |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
