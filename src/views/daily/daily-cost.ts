@@ -36,6 +36,20 @@ export const perBoxOn = (day: string): boolean => day.replace(/^d/, "") >= BOX_S
 export const FOUR_ONLY_FROM = "2026-11-12";
 /** その日のお題が (b) だけか (始め方の窓は (a) を出さない) */
 export const fourOnlyOn = (day: string): boolean => day.replace(/^d/, "") >= FOUR_ONLY_FROM;
+/**
+ * お題ごとにフラクチャー予定に選べない MOD と注意書き (D-03g、11-24 オーナー「単純にこのお題では聖別視野に入れたクラフトです的な注意書きから、フラクチャー禁止したいんよねミニオン4」)。
+ * キーはお題の日 "YYYY-MM-DD"。始め方の 2 段目 (DailyFracPick) はこの MOD の行を出さず注意書きを出し、検算 (runCost) はこの MOD を ✦ にした提出を数えない
+ */
+export const NO_FRAC_AIMS: Readonly<Record<string, { mods: readonly string[]; note: readonly [string, string] }>> = {
+  "2026-11-24": {
+    mods: ["Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon"],
+    note: ["このお題は聖別を入れて組むクラフトです。ミニオンのレベルはフラクチャーできません。", "This topic is meant to be crafted with Sanctification. Minion skill levels cannot be fractured."],
+  },
+};
+/** その日のお題でフラクチャーできない MOD の決まり (無ければ null) */
+export const noFracOf = (day: string | undefined): (typeof NO_FRAC_AIMS)[string] | null => (day ? NO_FRAC_AIMS[day.replace(/^d/, "")] ?? null : null);
+/** その MOD をその日のお題でフラクチャーできないか */
+export const fracBanned = (day: string | undefined, modId: string): boolean => !!noFracOf(day)?.mods.includes(modId);
 /** 完成の物差しの日の門 (新しい物差しは NEW_JUDGE_FROM の日のお題から。中身は daily-judge-day.ts) */
 export { NEW_JUDGE_FROM, newJudgeOn, setJudgeDay } from "./daily-judge-day";
 
@@ -130,6 +144,7 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
   // ✦ の無い木 = フラクチャー無し (11-12 のお題から選べる、D-03)。✦ があればお題の狙いの物だけ
   if (doc.base !== topic.base || (frac && !topic.aims.some((a) => a.modId === frac))) return null;
+  if (frac && fracBanned(topic.day, frac)) return null; // その日のお題でフラクチャーできない MOD (D-03g)
   doc.itemLevel = topic.ilvl;
   fillTopicDoc(doc, topic.aims, frac ?? NO_FRAC, doc.start?.from === "four" ? "four" : "fractured", topic.quality); // 始め方は提出の木のまま (D-37j)。完成形の品質はお題から (D-03d)
   tidyJunk(doc, true, data); // 画面の木と同じ整理を 1 回 (組み直しの後に残る打てない先への ↩・つなぎを画面と同じに外す、D-35b 11-17)

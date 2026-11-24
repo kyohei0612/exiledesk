@@ -21,6 +21,7 @@ import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import DailyEssNote from "./DailyEssNote.vue";
 import type { TopicQuality } from "./daily-quality";
 import { withTopicQuality } from "./daily-quality-item";
+import { noFracOf } from "./daily-cost";
 
 const props = defineProps<{ base: string; ilvl: number; aims: readonly DailyAim[]; /** 開発版の見本 (dev=frac) だけ: 2 段目から開く */ initialFrom?: StartFrom; /** (b) 白から確定フラクチャーだけの日 (D-03、fourOnlyOn)。1 段目を出さず、始め方を選び直させない */ fourOnly?: boolean; /** お題の id (注意書きの字を完成の物差しの日の門に合わせる、D-37e3) */ day?: string; /** 完成形の品質 (D-03d) */ quality?: TopicQuality | null }>();
 const emit = defineEmits<{ pick: [modId: string, from: StartFrom] }>();
@@ -70,6 +71,9 @@ const ordered = computed<readonly DailyAim[]>(() => {
   const at = (a: DailyAim): number => rank.get(a.modId) ?? rows.length + props.aims.indexOf(a);
   return [...props.aims].sort((x, y) => at(x) - at(y));
 });
+/** このお題でフラクチャーできない MOD と注意書き (D-03g、表は daily-cost の NO_FRAC_AIMS)。その MOD の行は出さない */
+const noFrac = computed(() => noFracOf(props.day));
+const pickable = computed(() => ordered.value.filter((a) => !noFrac.value?.mods.includes(a.modId)));
 const chosen = computed(() => FROMS.find((o) => o.k === from.value) ?? null);
 /**
  * 右の MOD に乗せている間 (キーボードで選んでいる間も)、左のカードの同じ MOD の行をフラクチャーの色で見せる = 「これを選ぶとこの行がフラクチャーになる」の下見。
@@ -117,8 +121,13 @@ watch(peek, (id) => {
           <span>{{ tr("下記で選んだ MOD が、", "The mod you pick below ") }}<b>{{ tr("フラクチャーの時に必ず付与されます。", "is always applied when you fracture.") }}</b>{{ tr("費用は、フラクチャーまでに使った物全部を 3 回に 1 回成功 (33%) として数えます。", " Everything spent up to the fracture counts as 1 success in 3 tries (33%).") }}</span>
         </p>
         <p v-else-if="fourOnly" class="mb-3 text-[13px] opacity-70" data-daily-frac-four-note>{{ tr(...SHORT.four.sub) }}</p>
+        <!-- お題ごとのフラクチャーできない MOD の注意書き (D-03g)。上の注意書きと同じ枠 -->
+        <p v-if="noFrac" class="daily-frac-none-note daily-frac-top-note" data-daily-frac-ban-note role="note">
+          <span aria-hidden="true">⚠</span>
+          <span><b>{{ tr(...noFrac.note) }}</b></span>
+        </p>
         <ul class="daily-frac-list" :aria-label="tr('フラクチャー予定の MOD', 'Mod to fracture')">
-          <li v-for="a in ordered" :key="a.modId">
+          <li v-for="a in pickable" :key="a.modId">
             <button type="button" class="daily-frac-row" data-daily-frac-pick :data-mod="a.modId" @mouseenter="peek = a.modId" @mouseleave="peek = null" @focus="peek = a.modId" @blur="peek = null" @click="emit('pick', a.modId, chosen.k)">
               <span>{{ rowText(a) }}</span><small>{{ tierRankLabel(a.tier) }}</small>
             </button>
