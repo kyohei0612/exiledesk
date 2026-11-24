@@ -13,7 +13,7 @@ from typing import Any
 
 from playwright.sync_api import Locator, Page
 from record_app import Hand, mark, pause, wait
-from sim_ch1 import box, btn, press
+from sim_ch1 import base_card, box, btn, press
 
 
 def _attach(p: Page, tier: str, how: str) -> None:
@@ -30,7 +30,7 @@ def ready_mods(p: Page) -> None:
     """白紙から章 1 の形まで (録らない)."""
     btn(p, "指輪").click()
     p.wait_for_timeout(1000)
-    btn(p, "金の指輪").click()
+    base_card(p, "金の指輪").click()  # 上の帯の「1 ベース 金の指輪」ではなく一覧のカード
     p.wait_for_url("**page=sim-mods**", timeout=15000)
     p.wait_for_timeout(1500)
     btn(p, "最大ライフ (100-119)").click()

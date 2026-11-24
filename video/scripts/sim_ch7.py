@@ -46,6 +46,14 @@ def reach(p: Page, node: Locator) -> Locator:
     return p.locator(f'[data-tree-run-reach][data-box-id="{nid}"]').first
 
 
+def dodge(p: Page, h: Hand, x: float) -> None:
+    """「消去 + 光のお告げ」の箱の下を回って x へ (箱に乗ると戻りの点線が光ってちらつく)."""
+    e = box(nbox(p, "消去のオーブ", "光のお告げ"))
+    y = max(h.y, e[3] + 40)
+    h.glide(h.x, y, 400)
+    h.glide(x, y, 700)
+
+
 def union(*ls: Locator) -> list[int]:
     bs = [box(x) for x in ls]
     xs0, ys0, xs1, ys1 = zip(*bs, strict=True)
@@ -87,7 +95,8 @@ def c_ch7(p: Page, h: Hand) -> dict[str, Any]:
     mark("開いた")
     wait(0.5)
     line(0)  # 最終チェック
-    wait(1.0)
+    dodge(p, h, box(nbox(p, "キャストスピード"))[0] - 120)  # 左の空きへ逃がしてから上へ
+    wait(0.3)
     push(p, h, btn(p, "最終チェック"), "最終チェックを押した")
     ok = p.get_by_text("合格", exact=False).filter(visible=True).first
     ok.wait_for(timeout=30000)
@@ -149,6 +158,7 @@ def c_ch7(p: Page, h: Hand) -> dict[str, Any]:
     tag = reach(p, miss)
     def tr() -> list[int]:
         return grow(box(tag), 5, 4, 4)
+    dodge(p, h, box(miss)[0] - 60)  # 外れの箱の左の空きへ (下の箱に乗らない)
     cam(grow(union(miss, tag), 120, 60, 40), TREE_X)  # 札が小さいので外れの箱に寄る
     wait(1.0)
     hl(tr)

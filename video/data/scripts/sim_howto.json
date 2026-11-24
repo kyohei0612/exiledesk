@@ -5,7 +5,7 @@
   "result_file": "data/results/exiledesk_promo.json",
   "final_step": 6,
   "layout": "wide",
-  "planned_sections": 10,
+  "planned_sections": 9,
   "demos": {},
   "sections": [
     {
@@ -1823,7 +1823,7 @@
             "kind": "footage",
             "clip": "sim_ch7",
             "at": 1.62,
-            "hold": 6.97,
+            "hold": 6.94,
             "track": true
           }
         },
@@ -1834,10 +1834,10 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 6.97,
-            "hold": 9.9,
+            "at": 6.94,
+            "hold": 9.75,
             "track": true,
-            "rate": 1.73
+            "rate": 1.66
           }
         },
         {
@@ -1847,10 +1847,10 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 9.9,
-            "hold": 18.55,
+            "at": 9.75,
+            "hold": 18.29,
             "track": true,
-            "rate": 1.68
+            "rate": 1.66
           }
         },
         {
@@ -1860,20 +1860,20 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 18.55,
-            "hold": 20.06,
+            "at": 18.29,
+            "hold": 19.8,
             "track": true
           }
         },
         {
           "speaker": "metan",
           "emotion": "normal",
-          "text": "1 個あたり、神のオーブで 102 個。完成は 100% よ。",
+          "text": "1 個あたり、神のオーブで 101 個。完成は 100% よ。",
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 20.06,
-            "hold": 25.25,
+            "at": 19.8,
+            "hold": 25.0,
             "track": true,
             "rate": 1.31
           }
@@ -1885,21 +1885,21 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 25.25,
-            "hold": 31.14,
+            "at": 25.0,
+            "hold": 30.74,
             "track": true,
-            "rate": 1.27
+            "rate": 1.24
           }
         },
         {
           "speaker": "zundamon",
           "emotion": "surprised",
-          "text": "46 個から 188 個まで、こんなに違うのだ……。",
+          "text": "38 個から 212 個まで、こんなに違うのだ……。",
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 31.14,
-            "hold": 33.64,
+            "at": 30.74,
+            "hold": 33.24,
             "track": true
           }
         },
@@ -1910,8 +1910,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 33.64,
-            "hold": 38.32,
+            "at": 33.24,
+            "hold": 37.89,
             "track": true
           }
         },
@@ -1922,20 +1922,20 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 38.32,
-            "hold": 40.84,
+            "at": 37.89,
+            "hold": 40.4,
             "track": true
           }
         },
         {
           "speaker": "metan",
           "emotion": "normal",
-          "text": "1 人あたり 5.5 個で、神のオーブ 47 個分。骨の外れが多いほど、ここが増えるの。",
+          "text": "1 人あたり 6.1 個で、神のオーブ 52 個分。骨の外れが多いほど、ここが増えるの。",
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 40.84,
-            "hold": 45.82,
+            "at": 40.4,
+            "hold": 45.38,
             "track": true
           }
         },
@@ -1946,8 +1946,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 45.82,
-            "hold": 47.36,
+            "at": 45.38,
+            "hold": 46.91,
             "track": true
           }
         },
@@ -1958,10 +1958,10 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 47.36,
-            "hold": 53.64,
+            "at": 46.91,
+            "hold": 53.93,
             "track": true,
-            "rate": 1.29
+            "rate": 1.44
           }
         },
         {
@@ -1971,10 +1971,132 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch7",
-            "at": 53.64,
-            "hold": 57.95,
+            "at": 53.93,
+            "hold": 58.25,
             "track": true,
             "rate": 1.32
+          }
+        }
+      ]
+    },
+    {
+      "name": "お礼",
+      "target_seconds": 40,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "今日は、組んで、回して、費用まで見たわね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 57.95,
+            "hold": 57.95
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "最後に、お礼を言わせてほしいの。",
+          "scene": {
+            "kind": "talk"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "このシミュレーターは、皆さんの要望に支えられて、ここまで来たの。",
+          "scene": {
+            "kind": "talk"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "やふやふさん、ごめんねさん、猫ごたつさん、ありがとうなのだ！",
+          "scene": {
+            "kind": "table",
+            "panel": {
+              "title": "ありがとう！",
+              "rows": [
+                [
+                  "要望をくれた皆さん"
+                ],
+                [
+                  "やふやふさん"
+                ],
+                [
+                  "ごめんねさん"
+                ],
+                [
+                  "猫ごたつさん"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "要望やバグを送ってくれた皆さん、本当にありがとう。",
+          "scene": {
+            "kind": "table",
+            "panel": {
+              "title": "ありがとう！",
+              "rows": [
+                [
+                  "そして"
+                ],
+                [
+                  "要望・バグを送ってくれた皆さん"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "happy",
+          "text": "使ってもらえるのが、一番の励みよ。",
+          "scene": {
+            "kind": "talk"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "地獄の 1 か月が報われるのだ！",
+          "scene": {
+            "kind": "talk"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "happy",
+          "text": "ふふ、報われたわね。",
+          "scene": {
+            "kind": "talk"
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "これからも、気になった所は右上の『要望・バグを送る』から教えてね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 57.95,
+            "hold": 57.95,
+            "zoom": "sim8_feedback",
+            "mark": "sim8_feedback_btn"
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "待ってるのだ！",
+          "scene": {
+            "kind": "talk"
           }
         }
       ]

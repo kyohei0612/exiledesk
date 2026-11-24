@@ -69,4 +69,6 @@ FootageZoom = Literal[
     "sim3_hit",
     "sim3_tag3",
     "sim3_box4",
+    "sim8_feedback",
+    "sim8_feedback_btn",
 ]

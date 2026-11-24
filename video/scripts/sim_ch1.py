@@ -17,6 +17,12 @@ def btn(p: Page, text: str) -> Locator:
     return p.locator("button").filter(has_text=text).filter(visible=True).first
 
 
+def base_card(p: Page, name: str) -> Locator:
+    """ベースの一覧のカード (上の帯の「1 ベース <名前>」は外す、11-25 シミュ部長の調べ)."""
+    loc = p.locator("button").filter(has_text=name).filter(has_not_text="ベース")
+    return loc.filter(visible=True).first
+
+
 def box(loc: Locator) -> list[int]:
     b: Any = loc.bounding_box()
     return [round(b["x"]), round(b["y"]), round(b["x"] + b["width"]), round(b["y"] + b["height"])]
@@ -73,7 +79,7 @@ def c_ch1(p: Page, h: Hand) -> dict[str, Any]:
     mark("指輪の所")
     wait(1.0)
     press(p, h, ring, 800, 0.8)
-    vit = btn(p, "金の指輪")
+    vit = base_card(p, "金の指輪")
     bring(p, vit, 640)
     mark("一覧")
     h.glide_to(vit, 800)
