@@ -7,6 +7,7 @@ footage の画面は「録画の at 秒目から流し、hold 秒目で止めて
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -111,14 +112,24 @@ CONTENT: dict[str, Box] = {
     "sim2_newcopy": (397, 185, 547, 215),  # 新規・コピー
     "sim2_shelf": (250, 145, 1670, 520),  # MOD 一覧の棚と上の行 (付く確率)
     "sim2_undo": (641, 185, 830, 215),  # 戻す・矢印・白紙
-    "sim2_start": (40, 225, 620, 430),  # スタートの箱と 1 段目
+    "sim2_start": (40, 240, 900, 430),  # スタートの箱と 1 段目
     "sim2_goal": (1470, 140, 1870, 570),  # 右の完成形 (ティア調整・エミュで試す・保存)
     "sim2_emu": (1482, 477, 1860, 509),  # エミュで試す
     "sim2_save": (1474, 526, 1747, 563),  # 保存・レシピ・シェア
     "sim2_close": (1474, 147, 1548, 175),  # 閉じる
     "sim2_band": (655, 677, 862, 725),  # 赤い帯 (ページを上へずらした後)
     "sim2_view": (1671, 679, 1868, 728),  # 右下の見え方の道具 (ずらした後)
-    "sim2_plus": (212, 488, 260, 536),  # 箱の ＋
+    "sim2_plus": (765, 383, 814, 431),  # 箱の ＋
+    # 章 3 (record_sim の sim_ch3、白紙から 変成 → 王者 → 消去 → カオス → 高貴 + お告げ。開発版)
+    "sim3_card": (125, 160, 684, 392),  # 次に打つ手の窓: 左のカード
+    "sim3_shelf": (700, 160, 1800, 330),  # 次に打つ手の窓: 右の棚
+    "sim3_checks": (126, 490, 682, 925),  # 窓の左下の ☑ の一覧
+    "sim3_nothing": (126, 829, 682, 910),  # 狙い無し
+    "sim3_tag1": (713, 404, 866, 430),  # 線の上の手の札 (変成のオーブ 狙い無し)
+    "sim3_frac": (126, 560, 682, 615),  # フラクチャーの候補の最大マナ
+    "sim3_hit": (758, 340, 860, 447),  # カオスの後の箱 (最大マナ、背景を引いた後)
+    "sim3_tag3": (689, 443, 890, 494),  # 2 行の札 (高貴 + 偉大なる高貴なお告げ)
+    "sim3_box4": (773, 388, 806, 421),  # 次の箱の ＋ (ページを上へずらした後)
 }
 # 下はテロップ (y 926〜) と左下の顔 (y 842〜) が重なる → 見せたい物は画面の上から SAFE までに収める
 # (kyohei 2026-10-12「下のテロップとキャラを把握しながら画面合成」)
@@ -127,11 +138,11 @@ MARGIN = 0.03
 MAX_ZOOM = 2.5  # これより寄らない (小さい物に寄り過ぎると何の画面か分からない)
 
 
-def box_for(rect: Box, safe: float = SAFE) -> Box:
+def box_for(rect: Box, safe: float = SAFE, max_zoom: float = MAX_ZOOM) -> Box:
     """見せたい物が、画面の上から safe 割の中に収まる 16:9 の枠 (録画の外にははみ出さない)."""
     x0, y0, x1, y1 = rect
     h = max((y1 - y0) / (safe - 2 * MARGIN), (x1 - x0) * 9 / 16 / (1 - 2 * MARGIN))
-    h = min(max(h, 1080 / MAX_ZOOM), 1080.0)
+    h = min(max(h, 1080 / max_zoom), 1080.0)
     w = h * 16 / 9
     bx = min(max((x0 + x1) / 2 - w / 2, 0.0), 1920 - w)
     by = min(max(y0 - MARGIN * h, 0.0), 1080 - h)
@@ -150,3 +161,58 @@ def zoom_box(prev: Box, cur: Box, t: float) -> Box:
     e = e * e * (3 - 2 * e)
     a, b, c, d = (p + (q - p) * e for p, q in zip(prev, cur, strict=True))
     return (a, b, c, d)
+
+
+# --- 録画の道筋 (scene.track): 撮りの台本が「寄り {"z": [x0,y0,x1,y1] | null, "m": ...}」の
+# 印を <clip>.events.json に残し、その時刻 (録画の秒) から寄り先と赤い枠を替える。行の中でも操作に
+# 合わせて「付ける所に寄る → 付いた所に寄る」と動く (kyohei 2026-11-24「つけるところ拡大」)
+TRACK_SECONDS = 0.6
+# 道筋の寄りはここまで (kyohei 2026-11-24「アップしすぎて訳分からん もうちょっと引きで」)
+TRACK_MAX_ZOOM = 1.4
+Track = list[tuple[float, Box, Box | None]]
+
+
+def camera_track(clip: str, root: Path = FOOTAGE_DIR) -> Track:
+    """録画の横の events から寄りの道筋 [(録画の秒, 寄る枠, 赤い枠)]。無ければ空."""
+    src = root / f"{clip}.events.json"
+    if not src.exists():
+        return []
+    out: Track = []
+    zb: Box = FULL
+    for e in json.loads(src.read_text(encoding="utf-8")):
+        what = str(e.get("what", ""))
+        if what.startswith("印 "):  # 寄りはそのまま、赤い枠だけ替える (止まった絵で測った枠 / 消す)
+            m = json.loads(what[2:]).get("m")
+            out.append((float(e["t"]), zb, tuple(m) if m else None))
+            continue
+        if not what.startswith("寄り "):
+            continue
+        d = json.loads(what[3:])
+        z, m = d.get("z"), d.get("m")
+        x = float(d.get("x") or TRACK_MAX_ZOOM)  # 木の小さい箱は台本が上限を上げる (x)
+        zb = box_for(tuple(z), max_zoom=x) if z else FULL
+        out.append((float(e["t"]), zb, tuple(m) if m else None))
+    return out
+
+
+def track_at(track: Track, ct: float) -> tuple[Box, Box | None]:
+    """録画の ct 秒目の寄る枠と赤い枠 (TRACK_SECONDS 秒でなめらかに替え、枠は寄り終えてから)."""
+    i = next((k for k in range(len(track) - 1, -1, -1) if track[k][0] <= ct), -1)
+    if i < 0:
+        return FULL, None
+    t0, cur, mk = track[i]
+    prev = track[i - 1][1] if i > 0 else FULL
+    e = min(1.0, max(0.0, ct - t0) / TRACK_SECONDS)
+    if e >= 1.0 or cur == prev:  # 寄りが動かない (枠だけ替える) 時はすぐ
+        return cur, mk
+    e = e * e * (3 - 2 * e)
+    a, b, c, d = (p + (q - p) * e for p, q in zip(prev, cur, strict=True))
+    return (a, b, c, d), None
+
+
+def clip_time(
+    at: float, hold: float | None, t: float, rate: float, frames: int, fps: float
+) -> float:
+    """行の頭から t 秒の時の録画の秒 (shot_at と同じ止め方)."""
+    last = (frames - 1) / fps if hold is None else min((frames - 1) / fps, hold)
+    return max(0.0, min(last, at + max(0.0, t) * rate))

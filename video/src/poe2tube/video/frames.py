@@ -16,7 +16,17 @@ import structlog
 from PIL import Image
 
 from poe2tube.capture.anim import anim_frames, anim_query, holds_first
-from poe2tube.capture.footage import CONTENT, FULL, ZOOM_BOX, footage_frames, shot_at, zoom_box
+from poe2tube.capture.footage import (
+    CONTENT,
+    FULL,
+    ZOOM_BOX,
+    camera_track,
+    clip_time,
+    footage_frames,
+    shot_at,
+    track_at,
+    zoom_box,
+)
 from poe2tube.capture.views import shot_for
 from poe2tube.config.settings import get_settings
 from poe2tube.contracts.craft_stage import CraftStageResult
@@ -160,6 +170,7 @@ def cue_frames(
     box_from = box_to if foot else FULL
     if foot and prev is not None and prev_section == c.section and prev.scene.kind == "footage":
         box_from = ZOOM_BOX.get(prev.scene.zoom or "", FULL)
+    track = camera_track(sc.clip) if foot and sc.track and sc.clip else []
     if foot and prev is not None and prev_section == c.section:
         ps = prev.scene
         if ps.kind == "footage" and ps.clip and ps.clip != sc.clip:
@@ -183,6 +194,9 @@ def cue_frames(
             shot = shot_at(foot, fps, sc.at or 0.0, sc.hold, tl, sc.rate)
             box = zoom_box(box_from, box_to, tl)
             mk = CONTENT.get(sc.mark) if sc.mark else None
+            if track:  # 録画の道筋で寄る (行の中でも操作に合わせて替わる)
+                ct = clip_time(sc.at or 0.0, sc.hold, tl, sc.rate, len(foot), fps)
+                box, mk = track_at(track, ct)
             layer = render_panel_layer(
                 c.line, res, stage_shot=shot, final_step=fin, crop=box, mark=mk
             )

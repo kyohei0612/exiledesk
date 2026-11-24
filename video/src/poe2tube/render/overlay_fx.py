@@ -203,11 +203,24 @@ def tight_spaces(text: str) -> str:
 
 
 def draw_emphasis_text(
-    img: Image.Image, text: str, center: tuple[int, int], max_w: int, size: int = 62
+    img: Image.Image, text: str, center: tuple[int, int], max_w: int, size: int = 62,
+    split: bool = False,
 ) -> None:
-    """テロップ本文: 強調語 (数字・ティア・個数) だけ GiftCut スタイル、他は普通の文字で並べる."""
+    """テロップ本文: 強調語 (数字・ティア・個数) だけ GiftCut スタイル、他は普通の文字で並べる.
+
+    小さくしても 1 行に入らない長い文は、真ん中に近い句読点で 2 行に分ける
+    (kyohei 2026-11-24 の章 3「台詞が右端で切れる」)。"""
     parts = [p for p in EMPHASIS.split(text) if p]
     d = ImageDraw.Draw(img)
+    if split and d.textlength(text, font=font(40)) > max_w:
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "。、！？"]
+        if cuts:
+            k = min(cuts, key=lambda i: abs(i - len(text) / 2))
+            s = min(size, 40)
+            for dy, row in ((-0.55, text[:k]), (0.62, text[k:])):
+                xy = (center[0], int(center[1] + dy * s))
+                draw_emphasis_text(img, row, xy, max_w, s, split=False)
+            return
     while True:
         f = font(size)
         pieces: list[tuple[str, Image.Image | None, int]] = []

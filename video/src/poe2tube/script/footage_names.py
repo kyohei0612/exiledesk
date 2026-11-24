@@ -60,4 +60,13 @@ FootageZoom = Literal[
     "sim2_band",
     "sim2_view",
     "sim2_plus",
+    "sim3_card",
+    "sim3_shelf",
+    "sim3_checks",
+    "sim3_nothing",
+    "sim3_tag1",
+    "sim3_frac",
+    "sim3_hit",
+    "sim3_tag3",
+    "sim3_box4",
 ]

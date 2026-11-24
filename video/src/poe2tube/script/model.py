@@ -160,6 +160,11 @@ class Scene(BaseModel):
     mark: FootageZoom | None = Field(
         default=None, description="footage: 寄らずに赤い枠で囲って示す所 (zoom と同じ名前)"
     )
+    track: bool = Field(
+        default=False,
+        description="footage: 寄り・印を録画の道筋 (<clip>.events.json の「寄り」) で決める "
+        "(行の中でも操作に合わせて寄り先が替わる。zoom / mark より先)",
+    )
 
     def key(self) -> tuple[object, ...]:
         """見た目が同じ場面かを比べる鍵 (実演・クイズの答えと札の違いも別の画面とみなす)."""
@@ -195,6 +200,7 @@ class Scene(BaseModel):
             self.rate,
             self.zoom,
             self.mark,
+            self.track,
         )
 
     @model_validator(mode="before")
@@ -224,8 +230,10 @@ class Scene(BaseModel):
             raise ValueError("choices / answer / badges / countdown は quiz 専用")
         if (self.kind == "footage") != (self.clip is not None and self.at is not None):
             raise ValueError("footage には clip と at が必要 (clip / at / hold は footage 専用)")
-        if (self.zoom is not None or self.mark is not None) and self.kind != "footage":
-            raise ValueError("zoom / mark は footage 専用")
+        if (
+            self.zoom is not None or self.mark is not None or self.track
+        ) and self.kind != "footage":
+            raise ValueError("zoom / mark / track は footage 専用")
         if self.hold is not None and (self.at is None or self.hold < self.at):
             raise ValueError("footage の hold は at より後")
         if (self.kind == "tiers") != (self.mod is not None):

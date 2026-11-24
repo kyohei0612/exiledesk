@@ -431,8 +431,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 2.0,
-            "hold": 6.29
+            "at": 1.99,
+            "hold": 6.07
           }
         },
         {
@@ -442,8 +442,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 4.24,
-            "hold": 7.61,
+            "at": 4.09,
+            "hold": 7.36,
             "mark": "sim2_dlg_mana"
           }
         },
@@ -454,8 +454,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 7.61,
-            "hold": 16.0,
+            "at": 7.36,
+            "hold": 15.66,
             "mark": "sim2_dlg_b"
           }
         },
@@ -466,8 +466,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 16.56,
-            "hold": 21.06
+            "at": 16.21,
+            "hold": 20.43
           }
         },
         {
@@ -477,8 +477,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 21.06,
-            "hold": 27.16,
+            "at": 20.43,
+            "hold": 26.45,
             "zoom": "sim2_top",
             "mark": "sim2_steps"
           }
@@ -490,8 +490,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 27.16,
-            "hold": 29.45,
+            "at": 26.45,
+            "hold": 28.73,
             "zoom": "sim2_tip"
           }
         },
@@ -502,8 +502,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 29.45,
-            "hold": 31.44,
+            "at": 28.73,
+            "hold": 30.69,
             "zoom": "sim2_tip"
           }
         },
@@ -514,8 +514,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 31.44,
-            "hold": 35.78,
+            "at": 30.69,
+            "hold": 34.97,
             "zoom": "sim2_tip"
           }
         },
@@ -526,8 +526,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 36.28,
-            "hold": 43.27,
+            "at": 35.46,
+            "hold": 42.44,
             "zoom": "sim2_top",
             "mark": "sim2_run"
           }
@@ -539,8 +539,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 43.27,
-            "hold": 45.66,
+            "at": 42.44,
+            "hold": 44.8,
             "zoom": "sim2_top",
             "mark": "sim2_run"
           }
@@ -552,8 +552,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 45.51,
-            "hold": 52.21,
+            "at": 44.65,
+            "hold": 51.31,
             "zoom": "sim2_top",
             "mark": "sim2_trial"
           }
@@ -565,8 +565,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 52.21,
-            "hold": 57.46,
+            "at": 51.31,
+            "hold": 56.43,
             "zoom": "sim2_top",
             "mark": "sim2_tab"
           }
@@ -578,8 +578,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 57.46,
-            "hold": 65.32,
+            "at": 56.43,
+            "hold": 64.25,
             "zoom": "sim2_top",
             "mark": "sim2_newcopy"
           }
@@ -591,8 +591,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 65.32,
-            "hold": 69.98,
+            "at": 64.25,
+            "hold": 68.68,
             "zoom": "sim2_shelf"
           }
         },
@@ -603,8 +603,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 70.18,
-            "hold": 76.2,
+            "at": 68.87,
+            "hold": 74.84,
             "zoom": "sim2_shelf"
           }
         },
@@ -615,8 +615,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 72.19,
-            "hold": 79.23,
+            "at": 70.83,
+            "hold": 77.82,
             "zoom": "sim2_shelf"
           }
         },
@@ -627,8 +627,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 82.1,
-            "hold": 86.84,
+            "at": 80.64,
+            "hold": 85.3,
             "zoom": "sim2_top",
             "mark": "sim2_undo"
           }
@@ -640,8 +640,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 86.97,
-            "hold": 90.64,
+            "at": 85.43,
+            "hold": 89.05,
             "zoom": "sim2_top",
             "mark": "sim2_undo"
           }
@@ -653,8 +653,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 91.33,
-            "hold": 99.79,
+            "at": 89.72,
+            "hold": 98.07,
             "zoom": "sim2_start"
           }
         },
@@ -665,8 +665,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 99.97,
-            "hold": 107.04,
+            "at": 98.25,
+            "hold": 105.23,
             "zoom": "sim2_goal"
           }
         },
@@ -677,8 +677,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 107.19,
-            "hold": 113.15,
+            "at": 105.37,
+            "hold": 111.29,
             "zoom": "sim2_goal",
             "mark": "sim2_emu"
           }
@@ -690,8 +690,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 113.38,
-            "hold": 119.28,
+            "at": 111.52,
+            "hold": 117.38,
             "zoom": "sim2_goal",
             "mark": "sim2_save"
           }
@@ -703,8 +703,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 119.39,
-            "hold": 122.13,
+            "at": 117.49,
+            "hold": 120.23,
             "zoom": "sim2_goal",
             "mark": "sim2_save"
           }
@@ -716,8 +716,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 122.31,
-            "hold": 127.31,
+            "at": 120.41,
+            "hold": 125.36,
             "zoom": "sim2_goal",
             "mark": "sim2_close"
           }
@@ -729,8 +729,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 127.83,
-            "hold": 132.64,
+            "at": 125.87,
+            "hold": 130.66,
             "mark": "sim2_band"
           }
         },
@@ -741,8 +741,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 132.65,
-            "hold": 137.71,
+            "at": 130.67,
+            "hold": 135.64,
             "mark": "sim2_band"
           }
         },
@@ -753,8 +753,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 137.8,
-            "hold": 144.59,
+            "at": 135.73,
+            "hold": 142.14,
             "mark": "sim2_view"
           }
         },
@@ -765,8 +765,8 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 144.79,
-            "hold": 150.25,
+            "at": 142.34,
+            "hold": 147.6,
             "mark": "sim2_plus"
           }
         },
@@ -777,9 +777,294 @@
           "scene": {
             "kind": "footage",
             "clip": "sim_ch2",
-            "at": 148.25,
-            "hold": 152.25,
+            "at": 145.6,
+            "hold": 149.6,
             "mark": "sim2_plus"
+          }
+        }
+      ]
+    },
+    {
+      "name": "実際に組み始める",
+      "target_seconds": 90,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "ここから実際に組んでいくわ。スタートの箱の＋を押すと、『次に打つ手』の窓が開くの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 1.62,
+            "hold": 11.18,
+            "track": true,
+            "rate": 1.1
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "左が今のアイテム、右がカレンシーの棚。棚から持って、左のカードを押すと、それが次の手になるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 11.18,
+            "hold": 19.04,
+            "track": true,
+            "rate": 1.17
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "白い指輪だから、まずは変成のオーブ。青にして、MOD を 1 つ付けるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 19.04,
+            "hold": 23.36,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "左の下に、MOD の ☑ がずらっと出てきたのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 23.36,
+            "hold": 26.18,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "☑ を付けた MOD が付けば当たり、という印よ。ここは何が付いてもいいから、『狙い無し』のまま。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 26.18,
+            "hold": 32.65,
+            "track": true,
+            "rate": 1.05
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "左のカードを押すと、手が置かれて、次の箱が出るの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 32.65,
+            "hold": 38.56,
+            "track": true,
+            "rate": 1.57
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "線の上に、『変成のオーブ 狙い無し』の札が付いたのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 38.56,
+            "hold": 45.22,
+            "track": true,
+            "rate": 1.67
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "それが打った手の札よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 45.22,
+            "hold": 46.73,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は王者のオーブ。黄色にして、MOD をもう 1 つ足すわ。これも狙い無し。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 46.73,
+            "hold": 59.78,
+            "track": true,
+            "rate": 2.69
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "外れの MOD が 2 つになったのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 59.78,
+            "hold": 61.99,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は消去のオーブ。MOD を 1 つ消すの。どれが消えてもいいわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 61.99,
+            "hold": 72.86,
+            "track": true,
+            "rate": 2.65
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "外れが 1 つだけの箱になったのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 72.86,
+            "hold": 75.05,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次はカオスオーブ。MOD を 1 つ消して、1 つ足す手よ。今度は『フラクチャーの候補』の最大マナに ☑ を付けるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 75.05,
+            "hold": 87.49,
+            "track": true,
+            "rate": 1.68
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "最大マナが付いた箱が出たのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 87.49,
+            "hold": 92.71,
+            "track": true,
+            "rate": 2.0
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "☑ を付けた MOD が付けば、当たりの箱へ進むの。外れたら、同じ中身の箱へ自動で戻って、カオスを打ち直すわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 92.71,
+            "hold": 99.21,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は、高貴なオーブにお告げを足すわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 99.21,
+            "hold": 104.49,
+            "track": true,
+            "rate": 1.99
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "お告げの枠から『偉大なる高貴なお告げ』を押すと、MOD が 2 つ付くの。☑ は狙い無しのまま。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 104.49,
+            "hold": 114.89,
+            "track": true,
+            "rate": 1.6
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "線の札が 2 行になったのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 114.89,
+            "hold": 117.49,
+            "track": true,
+            "rate": 1.17
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "お告げも、同じ手の札にまとめて書かれるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 117.49,
+            "hold": 120.1,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "proud",
+          "text": "持つ、☑ を選ぶ、カードを押す。手はぜんぶこの繰り返しよ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 120.1,
+            "hold": 126.0,
+            "track": true,
+            "rate": 1.33
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "次は何を打つのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 126.0,
+            "hold": 128.43,
+            "track": true,
+            "rate": 1.51
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は骨。次の章で見せるわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch3",
+            "at": 128.43,
+            "hold": 130.93,
+            "track": true,
+            "rate": 1.21
           }
         }
       ]

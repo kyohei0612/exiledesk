@@ -250,4 +250,5 @@ def _telop(img: Image.Image, line: Line, compact: bool = False) -> None:
     # 数字・ティア・個数だけ GiftCut スタイルで強調 (overlay_fx)
     cx = (left + 40 + w - 60) // 2 if compact else w // 2
     center = (cx, y0 + (h - bottom - y0) // 2 - 2)
-    draw_emphasis_text(img, tight_spaces(line.text), center, w - 240 - (left - 90), size)
+    max_w = w - 240 - (left - 90)
+    draw_emphasis_text(img, tight_spaces(line.text), center, max_w, size, split=True)

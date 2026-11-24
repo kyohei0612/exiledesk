@@ -1,161 +1,176 @@
 """シミュの使い方の回 章 3「実際に組み始める」の操作 (record_sim.py の sim_ch3).
 
-録る前に章 2 の終わり (ツリーの画面、(b) 白から確定フラクチャー) まで作り (open_tree3、録らない)、
-スタートの箱の＋ → 次に打つ手の窓 → 高貴 (狙い無し) → カードを押す
-→ カオス (フラクチャーの候補の最大マナに ☑) → 高貴 + 偉大なる高貴なお告げ。
-木の保存・共有・100 人回す・試走は押さない。
-寄る・印の所は boxes で返す (footage.py の CONTENT に写す)。
+録る前に章 2 の終わり (ツリーの画面) まで作り (録らない)、＋ → 次に打つ手の窓 → 変成 → 王者 → 消去
+→ カオス (最大マナに ☑) → 高貴 + 偉大なる高貴なお告げ (オーナーの木の 1〜6 段目)。
+寄る・印の所は「寄り」の印で events に残す (footage.py の camera_track、台本は scene.track)。
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from playwright.sync_api import Locator, Page
+from playwright.sync_api import Page
 from record_app import Hand, mark, wait
-from sim_ch1 import box, btn, press
-from sim_ch2 import LIFT, lift, point, ready_mods, tap_at
+from sim_ch1 import press
+from sim_ch2 import point
+from sim_tree_cam import (
+    TREE_X,
+    box,
+    cam,
+    card_cam,
+    dlg,
+    drag_up,
+    follow,
+    grow,
+    hl,
+    landed,
+    line,
+    node,
+    nothing,
+    nrect,
+    off,
+    open_hand,
+    pick,
+    plus,
+    put_card,
+    put_hand,
+    shelf,
+    show_tree,
+    tag,
+    to_tree,
+)
 
-CARD = (404, 300)  # 窓の左のカード (押すと手が置かれる)
-
-
-def to_tree(p: Page) -> None:
-    """章 1 の形から ツリーの画面まで (録らない、章 2 で見せた押し方)."""
-    ready_mods(p)
-    btn(p, "決めた").click()
-    p.wait_for_timeout(1500)
-    p.get_by_text("(b) 白から確定フラクチャー", exact=False).filter(visible=True).first.click()
-    p.wait_for_timeout(800)
-    btn(p, "これで始める").click()
-    p.wait_for_url("**page=sim-tree**", timeout=15000)
-    p.wait_for_timeout(3000)
-
-
-def dlg(p: Page) -> Locator:
-    return p.locator("[role=dialog]")
-
-
-def plus(p: Page) -> Locator:
-    return p.locator("button[title^='次に打つ手を足す']").filter(visible=True).first
-
-
-def shelf(p: Page, name: str) -> Locator:
-    return dlg(p).get_by_text(name, exact=True).filter(visible=True).first
-
-
-def nothing(p: Page) -> Locator:
-    return dlg(p).get_by_text("狙い無し (何が付いても次へ)", exact=False).filter(visible=True).first
-
-
-def open_hand(p: Page, h: Hand, name: str) -> None:
-    press(p, h, plus(p), 900, 0.5)
-    dlg(p).first.wait_for(timeout=10000)
-    mark(name)
-    wait(0.8)
-
-
-def put_card(p: Page, h: Hand, name: str) -> None:
-    tap_at(p, h, CARD[0], CARD[1], 800)
-    p.locator("[role=dialog]").first.wait_for(state="detached", timeout=10000)
-    mark(name)
-    wait(0.8)
-
-
-def tag(p: Page, text: str) -> Locator:
-    """線の上の手の札 (木の中)."""
-    return p.locator("[data-tree-hand-name]").filter(has_text=text).filter(visible=True).last
+__all__ = ["c_ch3", "to_tree"]
 
 
 def c_ch3(p: Page, h: Hand) -> dict[str, Any]:
-    boxes: dict[str, list[int]] = {}
+    cam(None)
     mark("開いた")
-    wait(1.0)
-    # 1: スタートの箱の＋ → 次に打つ手の窓
-    boxes["plus1"] = box(plus(p))
-    point(h, plus(p), "＋に乗せた", 2.0)
+    wait(0.5)
+    line(0)  # スタートの箱の＋を押すと、次に打つ手の窓
+    cam(grow(node(p), 260, 140, 120), TREE_X)
+    hl(lambda: grow(box(plus(p)), 4, 4, 4))
+    point(h, plus(p), "＋に乗せた", 3.0)
     open_hand(p, h, "手の窓")
-    wait(2.5)
-    # 2: 左が今のアイテム、右がカレンシーの棚
-    boxes["dlg_card"] = [125, 160, 684, 392]
-    boxes["dlg_shelf"] = [700, 160, 1800, 330]
+    wait(2.0)
+    line(1)  # 左が今のアイテム、右がカレンシーの棚
+    card_cam(p)
     h.glide(404, 250, 800)
     mark("左のカード")
-    wait(2.5)
-    h.glide(1100, 245, 900)
+    wait(2.2)
+    sl = dlg(p).locator("[data-tree-shelf]").first
+    cam(grow(box(sl), 10, 10, 10))
+    hl(lambda: grow(box(sl), 4, 4, 4))
+    h.glide(1000, 245, 900)
     mark("右の棚")
-    wait(3.0)
-    # 3: 高貴なオーブを持つ
-    press(p, h, shelf(p, "高貴なオーブ"), 900, 0.5)
-    mark("高貴を持った")
-    wait(2.5)
-    # 4〜5: 左の下の ☑ の一覧・狙い無し
-    boxes["dlg_checks"] = [126, 490, 682, 960]
+    wait(2.0)
+    line(2)  # 白い指輪だから変成のオーブ
+    pick(p, h, shelf(p, "変成のオーブ"), "変成を持った")
+    wait(2.0)
+    line(3)  # 左の下の ☑ の一覧
+    cam(grow(box(dlg(p).locator("[data-tree-hand-aims]").first), 10, 10, 10))
     h.glide(300, 700, 900)
     mark("☑ の一覧")
-    wait(3.0)
-    boxes["nothing"] = box(nothing(p))
-    point(h, nothing(p), "狙い無し", 6.0)
-    # 6: 右のお告げの並び
-    boxes["omens"] = [700, 340, 1795, 530]
-    h.glide(900, 440, 900)
-    mark("お告げの枠")
-    wait(4.5)
-    # 7〜8: 左のカードを押す → 次の箱・線の上の札
+    wait(2.0)
+    line(4)  # 狙い無し
+    cam(nrect(p))
+    hl(lambda: nrect(p))
+    point(h, nothing(p), "狙い無し", 4.8)
+    off()
+    line(5)  # 左のカードを押すと次の箱
+    card_cam(p)
+    wait(0.6)
     put_card(p, h, "カードを置いた")
-    wait(2.5)
-    t1 = tag(p, "高貴なオーブ")
-    boxes["tag1"] = box(t1.locator("xpath=ancestor::*[contains(@class,'rounded')][1]"))
-    point(h, t1, "手の札", 3.5)
-    # 9〜11: ×1 (案の答え待ち。xone で差し替える)
-    xone(p, h, boxes)
-    # 12: 次はカオス。フラクチャーの候補の最大マナに ☑
-    open_hand(p, h, "手の窓 2")
-    press(p, h, shelf(p, "カオスオーブ"), 900, 0.5)
-    mark("カオスを持った")
-    wait(3.0)
-    frac = dlg(p).locator("input[type=checkbox]").filter(visible=True).first
-    boxes["frac"] = [126, 560, 682, 615]
-    press(p, h, frac, 900, 0.5)
-    mark("マナに ☑")
-    wait(3.0)
-    put_card(p, h, "カオスを置いた")
-    # 13〜14: 当たりの箱「最大マナが付いた」
-    hit = p.get_by_text("最大マナが付いた", exact=False).filter(visible=True).first
-    boxes["hit"] = box(hit)[:2] + [box(hit)[2] + 46, box(hit)[3] + 66]
-    point(h, hit, "マナの箱", 9.0)
-    # 15〜16: 高貴 + 偉大なる高貴なお告げ (狙い無しのまま)
-    open_hand(p, h, "手の窓 3")
-    press(p, h, shelf(p, "高貴なオーブ"), 900, 0.5)
-    mark("高貴を持った 3")
+    landed(p, h)
+    wait(0.8)
+    line(6)  # 線の上の札
+    t1 = tag(p, "変成のオーブ")
+    if box(t1)[1] < 260:  # 札が上の帯の裏に隠れたら、木を少し下へ戻す
+        drag_up(p, h, box(t1)[1] - 330, 300)
+    cam(grow(box(t1), 264, 164, 204), TREE_X)
+    hl(lambda: grow(box(t1), 4, 4, 4))  # 札の実寸 (左の絵から「狙い無し」まで)
+    point(h, t1, "手の札", 3.0)
+    off()
+    line(7)  # それが打った手の札
     wait(1.5)
-    press(p, h, dlg(p).get_by_text("偉大なる高貴", exact=False).first, 900, 0.5)
-    mark("お告げを押した")
-    wait(4.0)
-    point(h, nothing(p), "狙い無し 3", 2.0)
+    line(8)  # 王者 (狙い無し)
+    put_hand(p, h, "王者のオーブ", 2)
+    line(9)  # 外れが 2 つ
+    point(h, p.get_by_text("外れ MOD", exact=True).filter(visible=True).last, "外れ 2 つ", 1.6)
+    off()
+    line(10)  # 消去
+    put_hand(p, h, "消去のオーブ", 3)
+    line(11)  # 外れが 1 つ
+    point(h, p.get_by_text("外れ MOD", exact=True).filter(visible=True).last, "外れ 1 つ", 1.6)
+    off()
+    line(12)  # カオス。フラクチャーの候補の最大マナに ☑
+    cam(None)
+    open_hand(p, h, "手の窓 4")
+    pick(p, h, shelf(p, "カオスオーブ"), "カオスを持った")
+    wait(1.2)
+    frac = dlg(p).locator("input[type=checkbox]").filter(visible=True).first
+    def fr() -> list[int]:  # 見出し (候補) から行まで
+        return grow(box(frac.locator("xpath=ancestor::label[1]")), 8, 30, 6)
+    cam(grow(fr(), 0, 60, 120))
+    hl(fr)
+    press(p, h, frac, 800, 0.05)
+    off()
+    mark("マナに ☑")
+    wait(1.2)
+    card_cam(p)
+    wait(0.5)
+    put_card(p, h, "カオスを置いた")
+    line(13)  # 当たりの箱 (中身に最大マナ)
+    cam(None)
+    hit = p.get_by_text("最大マナ +125", exact=True).filter(visible=True).first
+    follow(p, h, hit, 380, 560)
+    hn = hit.locator("xpath=ancestor::*[contains(@class,'vue-flow__node')][1]")
+    cam(grow(box(hn), 260, 140, 120), TREE_X)
+    hl(lambda: box(hn))
+    point(h, hit, "マナの箱", 1.5)
+    off()
+    line(14)  # 外れたら戻って打ち直す
+    wait(6.5)
+    line(15)  # 高貴にお告げ
+    cam(None)
+    follow(p, h, plus(p))
+    open_hand(p, h, "手の窓 5")
+    pick(p, h, shelf(p, "高貴なオーブ"), "高貴を持った")
+    wait(0.5)
+    line(16)  # 偉大なる高貴なお告げ (狙い無しのまま)
+    pick(p, h, dlg(p).get_by_text("偉大なる高貴", exact=False).first, "お告げを押した")
+    wait(1.0)
+    cr = grow(box(dlg(p).locator("[data-tree-hand-card]").first), 10, 10, 10)
+    cam(cr)  # 空きの 4 行でカードが縦に伸びる (枠は付けない)
+    wait(1.4)
+    cam(nrect(p))
+    hl(lambda: nrect(p))
+    point(h, nothing(p), "狙い無し 5", 1.2)
+    off()
+    cam(cr)
+    wait(0.4)
     put_card(p, h, "お告げを置いた")
-    # 17〜18: 札が 2 行
+    line(17)  # 札が 2 行
+    cam(None)
     t3 = tag(p, "偉大なる高貴")
-    boxes["tag3"] = box(t3)[:2] + [box(t3)[2] + 60, box(t3)[3] + 12]
-    point(h, t3, "2 行の札", 6.0)
-    # 19: 持つ、☑ を選ぶ、カードを押す (木を引いて見せる)
-    h.glide(1100, 600, 900)
-    mark("繰り返し")
-    wait(5.0)
-    # 20〜21: 次の箱 (案の答え待ち。last で差し替える)
-    last(p, h, boxes)
-    return {"boxes": boxes, "url": p.url}
-
-
-def xone(p: Page, h: Hand, boxes: dict[str, list[int]]) -> None:
-    """9 の後半〜11 の ×1 (今の本番の白紙の木では出ない。ブラックの答えで決める)."""
-    mark("×1")
-    wait(6.0)
-
-
-def last(p: Page, h: Hand, boxes: dict[str, list[int]]) -> None:
-    """20〜21 の 4 段目の箱 (テロップに隠れるので上へずらす)."""
-    lift(p, LIFT)
-    mark("上へずらした")
+    follow(p, h, t3, 380, 600)
+    cam(grow(box(t3), 264, 164, 204), TREE_X)
+    hl(lambda: grow(box(t3), 4, 4, 4))
+    point(h, t3, "2 行の札", 1.0)
+    off()
+    line(18)  # 同じ手の札にまとめて
+    wait(2.6)
+    line(19)  # 持つ、☑ を選ぶ、カードを押す (組み上がった木を幹に寄ったまま流す)
+    cam(None)
+    show_tree(p, h)
+    line(20)  # 次の箱
     plus4 = plus(p)
-    boxes["box4"] = box(plus4)
-    point(h, plus4, "次の箱", 6.0)
+    follow(p, h, plus4, 420, 560)
+    cam(grow(node(p), 260, 140, 120), TREE_X)
+    hl(lambda: grow(box(plus4), 4, 4, 4))
+    point(h, plus4, "次の箱", 0.8)
+    off()
+    line(21)
+    wait(2.5)
+    mark("終わり")
+    return {"url": p.url}

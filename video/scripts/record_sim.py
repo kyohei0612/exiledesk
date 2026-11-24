@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -37,9 +38,11 @@ from sim_ch3 import c_ch3, to_tree
 
 log = structlog.get_logger()
 SHORT = "https://exiledesk.com/r/3hFbZyZj"
-# 白紙 (保存の無いブラウザ) はベース選びから
-BLANK = "https://exiledesk.com/?rec=1&lang=ja&page=sim-tree"
-LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim7-run.log"
+# 白紙 (保存の無いブラウザ) はベース選びから。直しが本番より先の時は
+# SIM_ORIGIN=http://localhost:1440/web.html で開発版を撮る (sim_intro は短い URL なので本番のまま)
+ORIGIN = os.environ.get("SIM_ORIGIN", "https://exiledesk.com/")
+BLANK = ORIGIN + "?rec=1&lang=ja&page=sim-tree"
+LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim10-run.log"
 ALL = ["sim_intro", "sim_ch1", "sim_ch2", "sim_ch3"]
 UNHIDE_ASIDE = r"""
 () => { for (const s of document.querySelectorAll('style'))
