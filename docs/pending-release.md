@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スマホの木は横持ちの PC の画面だけ・縦は案内だけ (U-53d、スイッチ無し、オーナー 11-24「OK 入ったら出して」) | 4bd6af409 | スマホでツリーを開いた時、縦持ちでは「横向きで見る画面です」の案内と「横に向ける」ボタンを出し、横にすると PC と同じ画面で見られるようにしました。横で作ったツリーを保存せずに縦へ戻した時は、保存して閉じるかを聞きます (画面を回す「横向きで表示」はなくなりました) | On phones, trees now show in landscape with the PC layout. In portrait you will see a prompt with a "Turn sideways" button, and if you turn back to portrait with unsaved changes, you can choose to save and close (the old "Show sideways" button has been removed) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
