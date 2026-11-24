@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.797",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターとデイリーの 100 人回しで、1 人が打てる手の数を 20,000 回から 50,000 回に増やしました。安い手をくり返す道が、お金を 2 割ほどしか使わないうちに止まって完成に数えられなかったのを直します",
+    "en": "In the simulator and Daily 100-run results, each run may now make up to 50,000 crafts instead of 20,000, so routes that repeat cheap crafts are no longer stopped after spending only about 20% of their budget"
+   }
+  ]
+ },
+ {
   "v": "0.1.796",
   "date": "2026-11-24",
   "items": [
@@ -758,24 +770,6 @@
     "area": "",
     "text": "シミュレーター: カタリストを挟んだ先でも、品質がもう満杯の時や触媒の高貴で使い切った後は、前の同じ形の箱へ自動で戻るように (同じ手を置き直さなくてよい)",
     "en": "Simulator: boxes after a catalyst now auto-return to the earlier box with the same shape when the quality is already full or was used up by Omen of Catalysing Exaltation, so you no longer have to place the same craft again"
-   }
-  ]
- },
- {
-  "v": "0.1.757",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 冒涜の発現の窓で選んだ MOD が、完成形に同じ MOD があると低い段の狙いに替わり、光のお告げの消去で「狙いが消えた」と戻っていたのを直す (選んだ段のまま別の狙いに)",
-    "en": "Simulator: a mod picked in the Desecrated reveal window no longer turns into a lower-tier target when the finished item has the same mod, and Omen of Light no longer reports \"target removed\" for it (it stays a separate target at the chosen tier)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 発現で狙う手で、候補 3 つ (反響のお告げなら引き直しの 3 つも) に狙いの MOD が出ても 1 つ目しか選んでいなかったのを直す (確率が窓の % どおりに)",
-    "en": "Simulator: when revealing for a target, the run now picks the target mod if it appears anywhere among the 3 candidates (and the reroll with Omen of Abyssal Echoes), not only the first one, so the odds match the window %"
    }
   ]
  }

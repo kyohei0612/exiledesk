@@ -1,4 +1,7 @@
 {
+  "0.1.797": [
+    "In the simulator and Daily 100-run results, each run may now make up to 50,000 crafts instead of 20,000, so routes that repeat cheap crafts are no longer stopped after spending only about 20% of their budget"
+  ],
   "0.1.796": [
     "Daily Challenge: submissions with a 0% finish rate now appear in the ranking (below those who finished, in order of submission), and their recipes can be opened too."
   ],
