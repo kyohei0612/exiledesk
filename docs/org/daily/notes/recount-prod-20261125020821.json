@@ -1,0 +1,89 @@
+{
+ "applied": false,
+ "at": "20261125020821",
+ "day": "2026-11-24",
+ "ver": "0.1.797 (a58def9e8) の写し・束ねは DEV=false (スイッチ全部閉じ)・runCost (16:00 の検算と同じ、打ち方から組み直し 100 人・お題の種)",
+ "note": "読むだけ。本番の提出は書き換えていない。before = 今の daily_tries の数、prod797 = 0.1.797 で組み直して回した数",
+ "rows": [
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nebea3da903fa4956",
+   "name": "バナナ",
+   "before": {
+    "cost": 2426,
+    "rate": 91
+   },
+   "prod797": {
+    "cost": 1981.5,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 1252590,
+   "at": 1795508978557
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nbd79699b49eb484c",
+   "name": "ごめんね",
+   "before": {
+    "cost": 2802.7,
+    "rate": 99
+   },
+   "prod797": {
+    "cost": 2802.7,
+    "rate": 99
+   },
+   "same": true,
+   "usedMs": 829372,
+   "at": 1795509345866
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "n1894a87fe173428a",
+   "name": "MusePlayer",
+   "before": {
+    "cost": 0,
+    "rate": 0
+   },
+   "prod797": {
+    "cost": null,
+    "rate": 0
+   },
+   "same": false,
+   "usedMs": 2263438,
+   "at": 1795511178341
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nc610d20aa1a04995",
+   "name": "1",
+   "before": {
+    "cost": 1397.8,
+    "rate": 100
+   },
+   "prod797": {
+    "cost": 1351.2,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 3564944,
+   "at": 1795528139879
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "n95a32935fad64355",
+   "name": "やふやふ",
+   "before": {
+    "cost": 1827.1,
+    "rate": 100
+   },
+   "prod797": {
+    "cost": 1595.7,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 1239600,
+   "at": 1795535893207
+  }
+ ]
+}
