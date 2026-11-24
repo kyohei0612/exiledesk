@@ -124,7 +124,8 @@ export function leaveUnsaved(): boolean {
  * 縦持ちの案内の「戻る / 閉じる」(U-53d ③⑤): このサイトの中で前の画面があればブラウザの戻る、無ければ fallback。
  * ans = "save" は保存の手を呼んでから、true は保存せずに (どちらも離れる時の窓は重ねて出さない)、null はふだんの戻る (要ればいつもの窓で聞く)
  */
-export function closeTurned(fallback: () => void, ans: true | "save" | null = null): void {
+export function closeTurned(fallback: () => void, ans: true | "save" | null = null, to?: () => void): void {
+  if (to && ans !== null) { leaveAsk.value = to; answerLeave(ans); return; }
   const back = histOf() > 0;
   const go = (): void => { if (!back) { fallback(); return; } if (ans !== null) popThrough = true; history.back(); };
   if (ans === null) { go(); return; }
@@ -140,9 +141,21 @@ function mustAsk(to: string): boolean {
   // シミュのレシピのページから外へ出る時も聞く (StageRecipesPage も登録する。10-24 夜 シミュ部長 21 本目)
   return (treePage.value || recipesPage.value) && !(to in TREE_PAGES) && !!leaveGuard?.(to);
 }
+/**
+ * 頁を回している間 (iPhone の「横に向ける」、U-53d) にツリーから出ようとして聞く時の受け手 (TurnSideways が置く)。
+ * 回したままの窓は出さず、回すのを外して縦の案内で「保存して閉じる / 保存せずに閉じる」を聞く (11-24 オーナー「間に途中で戻したときのあの例の画面だせばいいのでは」)。
+ * take = 案内で聞ける (保存の手がある・デイリーの挑戦の外の層でない)。true を返したら受け取った (窓は出さない)
+ */
+let turnedOut: ((go: () => void, take: boolean) => boolean) | null = null;
+export function setTurnedOut(fn: ((go: () => void, take: boolean) => boolean) | null): void { turnedOut = fn; }
+/** 離れる前に聞く (回している間は縦の案内へ、ふだんは LeaveConfirm) */
+function askOut(go: () => void): void {
+  if (turnedOut?.(go, !layerGuard && guardCanSave.value)) return;
+  leaveAsk.value = go;
+}
 /** to へ移る前に、確かめが要れば聞いてから、要らなければすぐ移る */
 function leaveThen(to: string, go: () => void): void {
-  if (mustAsk(to)) leaveAsk.value = go;
+  if (mustAsk(to)) askOut(go);
   else go();
 }
 /**
@@ -458,7 +471,7 @@ export function startPages(): void {
     // 保存していない変更がある: 履歴の元の位置 (ツリー) へ戻してから聞く (積み直さないので、やめた後の戻るもすぐ聞く)。「保存せずに終了」なら行こうとした所へ (その 1 回は聞かない)
     popBack = true;
     history.go(step);
-    leaveAsk.value = () => { popThrough = true; history.go(-step); };
+    askOut(() => { popThrough = true; history.go(-step); });
   });
   // 閉じる・読み直す・外のリンク (ブログなど) はブラウザの確かめ
   // 新しい版の直後の自動の読み直し (web.html の __staleReload が __staleGo を立てる) では聞かない。作りかけの木はシミュが pagehide で取っておき、読み直した後に戻す (2026-10-26 オーナー「A で」、シミュ部長 30)

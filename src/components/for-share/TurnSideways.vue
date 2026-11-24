@@ -4,21 +4,22 @@
  * その下を「横向きで見る画面です」と「← 戻る」の案内にする (スイッチ phonePcView、2026-11-17)。
  * 横にすると何も押さずに消えて、同じページのまま PC の画面で遊べる (utils/phone-pc-view.ts)。挑戦の時間は止まらない。
  * 縦持ちで木は見せない (11-24 オーナー「縦画面でツリーはもう見れんって話でええと思う」)。「横に向ける」は端末の向きを横に固定し、出来ない端末 (iPhone) は頁を 90 度回す
- * (utils/turn-page.ts、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)。回している間は左下に「横向きをやめる」。
+ * (utils/turn-page.ts、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)。回した状態はツリーから出る時のいつものボタン (上のタブ・戻るなど) で外れる (11-24 オーナー「他のツリーから出る時のボタン押したらでいいんじゃね戻すのそもそも」、左下の「横向きをやめる」はやめた)。
+ * その時に保存していない変更があれば、回すのを外してこの案内で⑤を聞き、閉じたら押した先へ (オーナー「間に途中で戻したときのあの例の画面だせばいいのでは」)。
  * 11-24 オーナー「導線しっかり使って」: ① 何の画面か・やる事 ② 横に倒せば押さずに PC の画面 ③ 戻る先を書く ④ 共有のレシピなら何のツリーか。
  * ⑤ (オーナー「縦に戻したら保存して閉じるか保存せず閉じるかきいてあげたらええ」) 横で組んだシミュの木に保存していない変更がある時は「保存して閉じる / 保存せずに閉じる」。
  * デイリーの挑戦は木がいつも端末に残るので聞かない (D-36e ③)。
  * 縦持ちの間は頁の幅はスマホのまま (案内の字は px)。ヘッダーから他の画面へ移れる (オーナー 11-17「ヘッダーはあったがええな」)。
  */
-import { computed, defineAsyncComponent, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { roomAsk } from "../../state/simulator/tree-room";
 import { tr, isEn } from "../../i18n/lang";
 import { jaTypeName } from "../../i18n/item-names-ja";
-import { guideOn, treeShown, turnByButton } from "../../utils/phone-pc-view";
+import { guideOn, turnByButton } from "../../utils/phone-pc-view";
 import { setTurned, turned } from "../../utils/turn-page";
 import { dailyPage } from "../../state/web-page";
 import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
-import { canGoBack, closeTurned, leaveUnsaved, openDailyPage, openTreePage } from "../../web/page";
+import { canGoBack, closeTurned, leaveUnsaved, openDailyPage, openTreePage, setTurnedOut } from "../../web/page";
 
 const on = computed(() => guideOn());
 const daily = computed(() => dailyPage.value?.view === "start");
@@ -27,7 +28,23 @@ const daily = computed(() => dailyPage.value?.view === "start");
  * (SimTreePage の setLeaveGuard)、その前 = 頁の幅がまだ PC の時に読む (sync)。縦の間は木を触れないので控えのままでよい
  */
 const unsaved = ref(false);
-watch(on, (v) => { unsaved.value = v && !daily.value && leaveUnsaved(); }, { flush: "sync", immediate: true });
+/**
+ * 頁を回している間 (iPhone) にツリーから出るボタン (上のタブ・戻るなど) を押して、保存していない変更がある時の行き先 (11-24 オーナー「間に途中で戻したときのあの例の画面だせばいいのでは」)。
+ * 回したままの窓は出さず、回すのを外してこの案内で「保存して閉じる / 保存せずに閉じる」を聞き、閉じたら押した先へ。「横に向ける」で回した画面へ戻ればやめる。
+ * 聞けない時 (デイリーの挑戦・保存の手が無い) は回すのだけ外し、いつもの窓 (LeaveConfirm) を縦で出す
+ */
+const outGo = ref<(() => void) | null>(null);
+setTurnedOut((go, take) => {
+  if (!turned.value) return false;
+  if (take) outGo.value = go;
+  setTurned(false);
+  return take;
+});
+onBeforeUnmount(() => setTurnedOut(null));
+watch(on, (v) => {
+  if (!v) outGo.value = null;
+  unsaved.value = v && !daily.value && (!!outGo.value || leaveUnsaved());
+}, { flush: "sync", immediate: true });
 // 案内を出したら頁の上へ (ヘッダーのすぐ下から案内が見えるように)
 watch(on, (v) => { if (v) window.scrollTo(0, 0); });
 
@@ -69,14 +86,12 @@ const RoomModal = defineAsyncComponent(() => import("../../views/simulator/tree/
 const roomWait = computed(() => on.value && !!roomAsk.value);
 /**
  * 「横に向ける」(11-24 オーナー「横に向けるボタンも表示しといてねここで色々選択できるように」「ボタン押したら傾けるか」): 端末の向きを横に固定する (全画面)、
- * 出来ない端末 (iPhone) は頁を回す。「横向きをやめる」で回すのをやめて縦の案内へ (保存していなければ⑤で聞く)
+ * 出来ない端末 (iPhone) は頁を回す。回した頁はツリーを離れた時に外れる (phone-pc-view の releaseTurn。保存していなければ離れる時の確かめ U-28 の窓が聞く)
  */
 const turn = (): void => { void turnByButton(); };
-const turnedNow = computed(() => turned.value && treeShown.value);
-const unturn = (): void => setTurned(false);
 const back = (): void => closeTurned(fallback);
-const saveClose = (): void => closeTurned(fallback, "save");
-const dropClose = (): void => closeTurned(fallback, true);
+const saveClose = (): void => closeTurned(fallback, "save", outGo.value ?? undefined);
+const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefined);
 </script>
 
 <template>
@@ -108,8 +123,6 @@ const dropClose = (): void => closeTurned(fallback, true);
     <p v-if="daily" class="turn-sideways-note">{{ tr("挑戦の時間は止まりません。ツリーはこの端末に残ります。", "The challenge clock keeps running. Your tree stays on this device.") }}</p>
     <RoomModal v-if="roomWait" />
   </div>
-  <!-- 頁を回している間 (縦のまま横の画面)。回った頁の中に出すので横向きで読める -->
-  <button v-if="turnedNow" type="button" class="g-btn sm turn-sideways-undo" data-turn-sideways-undo @click="unturn">{{ tr("横向きをやめる", "Stop sideways") }}</button>
 </template>
 
 <style scoped>
@@ -195,13 +208,6 @@ const dropClose = (): void => closeTurned(fallback, true);
 }
 /* 横に向ける (案内の主の手、幅は保存の枠と揃える) */
 .turn-sideways-turn { width: 100%; max-width: 300px; }
-/* 回している間の「横向きをやめる」(左下、木の拡大の操作 = 右下とぶつけない。窓 z-300 より下) */
-.turn-sideways-undo {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 250;
-}
 /* ⑤ 保存を聞く枠 */
 .turn-sideways-ask {
   margin-top: 4px;
