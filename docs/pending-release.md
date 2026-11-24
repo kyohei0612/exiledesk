@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スマホの「横向きで表示」が左下に小さく固まる直し (U-53d、スイッチ無し、オーナー 11-24 OK) | 74c968dd0 | スマホの「横向きで表示」で、画面が左下に小さく固まる不具合を直しました | Fixed the "Show sideways" view on phones shrinking into a small block in the corner |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
