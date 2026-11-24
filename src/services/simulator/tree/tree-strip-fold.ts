@@ -16,6 +16,7 @@ import { flowDepth, flowOnce } from "./tree-flow-once";
 import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
+import { flag } from "../../../web/release-flags";
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
@@ -78,6 +79,8 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   // (S-142s、スイッチ hitsSide。前のスイッチ foldEnds は 11-14 にここへまとめた) 行き先を指すだけの箱は 1 つでも 1 行の札に畳む
   // (11-14 オーナー「2段以上ならまとめたるか」「もはや1段も同じ枠あるから非表示でいいだろうし」)
   for (const b of Object.values(d.boxes)) {
+    // (S-142s、スイッチ pointShow) 指すだけの箱は外れの ↩ も含め全部畳まず、親の手の下に横に描く (11-25 オーナー「おｋ　流石に枠表示だな Bdane全部」。r/MXmUB7yN の 17 段目)
+    if (flag("pointShow")) break;
     const ends = b.outs.filter((o) => backOnly(d.boxes[o]));
     // その手の子に未設定 (手も行き先も無い・完成でない) が 1 つでもあれば ↩ は畳まない (11-14 オーナー「そもそも未設定あるならたたまないけど」)。
     // → 同じ枠へ・→ 同じ中身の箱の続きへ は未設定の兄弟がいても畳む (11-16 オーナー「同じ枠で2周目から変えるなんてことはないから畳むでOK」)
@@ -110,7 +113,8 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
       const b = d.boxes[id];
       if (!b || seen.has(id)) return;
       seen.add(id);
-      if (!midOf(b)) { stops.push(id); return; }
+      // (S-142s、スイッチ pointShow) 指すだけの箱 (↩ のある・手も下も無い) は札の中に隠さず、止まった箱と同じに札の下に出す (11-25 オーナー「Bdane全部」)
+      if (!midOf(b) || (flag("pointShow") && backOnly(b))) { stops.push(id); return; }
       mids.push(id); steps = Math.max(steps, n);
       for (const o of b.outs) walk(o, n + 1);
     };
