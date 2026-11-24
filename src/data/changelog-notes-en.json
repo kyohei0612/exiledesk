@@ -1,4 +1,7 @@
 {
+  "0.1.791": [
+    "Fixed the \"Show sideways\" view on phones shrinking into a small block in the corner"
+  ],
   "0.1.790": [
     "Saved trees no longer show the \"old recipe\" banner after an update when their contents are unchanged"
   ],
