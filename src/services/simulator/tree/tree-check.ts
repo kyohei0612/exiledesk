@@ -22,6 +22,7 @@ import { canPlay } from "./tree-judge-link";
 import { modText, tr } from "../../../i18n/lang";
 import { eleDailyText } from "./tree-ele-any";
 import { runeMisses, runeMissText } from "./tree-rune-miss";
+import { flag } from "../../../web/release-flags";
 
 type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
@@ -171,7 +172,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
 
   // 0b の続き (S-201d): 戻り先のすぐの手は打てても、戻り先に差さっているルーンがこの箱の品に無く、そのルーンが無いと戻り先から下の手が打てない
   // (アストリッドの創造性が無いまま合流して 2 つ目のエッセンスで止まる、11-24)。0b と同じく止まりで、最終チェックの窓 (TreeRuneAsk) が数えるので種類は runeMiss (未設定に数える)
-  for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && x.kind === "open")) add(m.from, "runeMiss", runeMissText(doc, m));
+  if (flag("checkMissOpen")) for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && x.kind === "open")) add(m.from, "runeMiss", runeMissText(doc, m));
 
   // 1) 形だけで分かる穴: 決めていない芽・MOD を選んでいない当たり
   // 始まりの MOD は自由 (無くてよい、10-22 オーナー)。付けられない時は見本の理由を出す
@@ -237,7 +238,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     if (b.back || b.split) add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
     else if (b.hand && b.outs.every((o) => !reach.has(o))) {
       // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミスなので未設定 (S-201e)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる
-      if (b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, "open", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
+      if (flag("checkMissOpen") && b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, "open", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
       else add(b.id, "noDone", tr("この先は完成の箱へ一度も着かない", "Nothing below this ever reaches a done box"));
     }
   }
