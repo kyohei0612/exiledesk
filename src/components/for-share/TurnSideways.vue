@@ -2,8 +2,9 @@
 /**
  * TurnSideways.vue — スマホで木を組む画面 (シミュの木・デイリーの挑戦、U-53d) が縦持ちの間、上のヘッダー (スマホの形) は出したまま、
  * その下を「横向きで見る画面です」と「← 戻る」の案内にする (スイッチ phonePcView、2026-11-17)。
- * 横にすると何も押さずに消えて、同じページのまま PC の画面で遊べる (utils/phone-pc-view.ts)。iPhone の Safari は向きを固定できないので案内で止める。挑戦の時間は止まらない。
- * 縦持ちで木は見せない (11-24 オーナー「縦画面でツリーはもう見れんって話でええと思う」)。頁を回す「横向きで表示」は 11-24 にやめた。
+ * 横にすると何も押さずに消えて、同じページのまま PC の画面で遊べる (utils/phone-pc-view.ts)。挑戦の時間は止まらない。
+ * 縦持ちで木は見せない (11-24 オーナー「縦画面でツリーはもう見れんって話でええと思う」)。「横に向ける」は端末の向きを横に固定し、出来ない端末 (iPhone) は頁を 90 度回す
+ * (utils/turn-page.ts、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)。回している間は左下に「横向きをやめる」。
  * 11-24 オーナー「導線しっかり使って」: ① 何の画面か・やる事 ② 横に倒せば押さずに PC の画面 ③ 戻る先を書く ④ 共有のレシピなら何のツリーか。
  * ⑤ (オーナー「縦に戻したら保存して閉じるか保存せず閉じるかきいてあげたらええ」) 横で組んだシミュの木に保存していない変更がある時は「保存して閉じる / 保存せずに閉じる」。
  * デイリーの挑戦は木がいつも端末に残るので聞かない (D-36e ③)。
@@ -13,7 +14,8 @@ import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { roomAsk } from "../../state/simulator/tree-room";
 import { tr, isEn } from "../../i18n/lang";
 import { jaTypeName } from "../../i18n/item-names-ja";
-import { guideOn, turnByButton } from "../../utils/phone-pc-view";
+import { guideOn, treeShown, turnByButton } from "../../utils/phone-pc-view";
+import { setTurned, turned } from "../../utils/turn-page";
 import { dailyPage } from "../../state/web-page";
 import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
 import { canGoBack, closeTurned, leaveUnsaved, openDailyPage, openTreePage } from "../../web/page";
@@ -66,12 +68,12 @@ const backLabel = computed(() => {
 const RoomModal = defineAsyncComponent(() => import("../../views/simulator/tree/TreeRoomModal.vue"));
 const roomWait = computed(() => on.value && !!roomAsk.value);
 /**
- * 「横に向ける」(11-24 オーナー「横に向けるボタンも表示しといてねここで色々選択できるように」): 端末の向きを横に固定する (全画面)。
- * 出来ない端末 (iPhone) は押した時に「この端末はボタンで向きを替えられません」と一言 (次に案内を出すまで)
+ * 「横に向ける」(11-24 オーナー「横に向けるボタンも表示しといてねここで色々選択できるように」「ボタン押したら傾けるか」): 端末の向きを横に固定する (全画面)、
+ * 出来ない端末 (iPhone) は頁を回す。「横向きをやめる」で回すのをやめて縦の案内へ (保存していなければ⑤で聞く)
  */
-const turnFailed = ref(false);
-watch(on, () => { turnFailed.value = false; });
-async function turn(): Promise<void> { turnFailed.value = !(await turnByButton()); }
+const turn = (): void => { void turnByButton(); };
+const turnedNow = computed(() => turned.value && treeShown.value);
+const unturn = (): void => setTurned(false);
 const back = (): void => closeTurned(fallback);
 const saveClose = (): void => closeTurned(fallback, "save");
 const dropClose = (): void => closeTurned(fallback, true);
@@ -87,10 +89,9 @@ const dropClose = (): void => closeTurned(fallback, true);
     <p class="turn-sideways-title">{{ tr("このツリーは横向きで見る画面です", "This tree is shown in landscape") }}</p>
     <p class="turn-sideways-sub">
       {{ tr("スマホを横に倒すと PC と同じ画面になります。", "Turn your phone sideways and the full PC layout appears.") }}<br>
-      {{ tr("横にならない時は、向きのロックを外してください。", "If it doesn't rotate, turn off rotation lock.") }}
+      {{ tr("ロック中は「横に向ける」を押してください。", "With rotation lock on, tap \"Turn sideways\".") }}
     </p>
     <button type="button" class="g-btn turn-sideways-btn turn-sideways-turn" data-turn-sideways-turn @click="turn">{{ tr("横に向ける", "Turn sideways") }}</button>
-    <p v-if="turnFailed" class="turn-sideways-fail" data-turn-sideways-fail role="status">{{ tr("この端末はボタンで向きを替えられません。スマホを横に倒してください。", "This device can't rotate by button. Turn your phone sideways.") }}</p>
     <!-- ⑤ 横で組んだ木に保存していない変更がある時 (シミュの木だけ) -->
     <div v-if="unsaved" class="turn-sideways-ask" data-turn-sideways-ask>
       <p class="turn-sideways-ask-t">{{ tr("保存していない変更があります", "You have unsaved changes") }}</p>
@@ -107,6 +108,8 @@ const dropClose = (): void => closeTurned(fallback, true);
     <p v-if="daily" class="turn-sideways-note">{{ tr("挑戦の時間は止まりません。ツリーはこの端末に残ります。", "The challenge clock keeps running. Your tree stays on this device.") }}</p>
     <RoomModal v-if="roomWait" />
   </div>
+  <!-- 頁を回している間 (縦のまま横の画面)。回った頁の中に出すので横向きで読める -->
+  <button v-if="turnedNow" type="button" class="g-btn sm turn-sideways-undo" data-turn-sideways-undo @click="unturn">{{ tr("横向きをやめる", "Stop sideways") }}</button>
 </template>
 
 <style scoped>
@@ -192,12 +195,12 @@ const dropClose = (): void => closeTurned(fallback, true);
 }
 /* 横に向ける (案内の主の手、幅は保存の枠と揃える) */
 .turn-sideways-turn { width: 100%; max-width: 300px; }
-.turn-sideways-fail {
-  margin: -4px 0 0;
-  max-width: 22em;
-  font-size: 13px;
-  line-height: 1.6;
-  color: rgb(252 211 77);
+/* 回している間の「横向きをやめる」(左下、木の拡大の操作 = 右下とぶつけない。窓 z-300 より下) */
+.turn-sideways-undo {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 250;
 }
 /* ⑤ 保存を聞く枠 */
 .turn-sideways-ask {

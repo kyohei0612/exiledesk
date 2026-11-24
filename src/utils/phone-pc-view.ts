@@ -1,11 +1,13 @@
 /**
  * phone-pc-view.ts — スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦) は、横持ちの時だけ PC と同じ画面を全体表示で縮めて出す (U-53d・S-94l・D-70c、2026-11-24)
- * その間は頁の viewport を width=1280 (U-53 の境) にする。指の拡大縮小は止めない (maximum-scale・user-scalable を付けない)。頁は回さない (回すのは端末に任せる)。
+ * その間は頁の viewport を width=1280 (U-53 の境) にする。指の拡大縮小は止めない (maximum-scale・user-scalable を付けない)。
+ * 頁は回さない (回すのは端末に任せる)。ただし縦の案内の「横に向ける」で端末の向きを固定できない時 (iPhone) だけ、頁を回す (utils/turn-page.ts、11-24 オーナー)。
  * 幅の判定 (usePhone・useViewOnlyWidth・CSS の境) は頁の幅を見るので、この間は全部 PC 扱いになる (スマホの見るだけの木 S-94 は出ない)。PC のブラウザは viewport を見ないので変わらない。
  * 縦持ちの間は木を見せず、スマホの画面のままヘッダーの下を「画面を横にしてください」の案内 (for-share/TurnSideways.vue) にする。WebApp が木を組む画面かどうか (treeShown) を見て setPcView を呼ぶ。
  */
 import { ref, watch } from "vue";
 import { isTouchOnly, PHONE_MAX } from "./use-phone";
+import { setTurned, turned } from "./turn-page";
 
 /** 木を組む画面の頁の幅 (U-53 の境と同じ) */
 export const PC_VIEW_WIDTH = 1280;
@@ -45,8 +47,8 @@ export function setPcView(on: boolean): void {
   if (meta.content !== before) catchUp();
 }
 
-/** 今 PC の画面にすべきか (木を組む画面で横持ち) */
-export const wantPc = (): boolean => treeShown.value && !portrait.value;
+/** 今 PC の画面にすべきか (木を組む画面で横持ち、か縦のまま「横に向ける」で頁を回している) */
+export const wantPc = (): boolean => treeShown.value && (!portrait.value || turned.value);
 
 /**
  * viewport を替えた後、iPhone は window の resize を出さない (visualViewport の resize だけ、か何も出さない)。
@@ -65,7 +67,9 @@ function kick(): void {
 }
 function catchUp(): void {
   if (typeof window === "undefined") return;
-  heard = sizeKey();
+  // 替えた直後に 1 回は必ず出す (meta を替えた時点で頁の幅はもう新しい値のことがあり、その値を「聞いた」とすると 1 回も出さず、
+  // 縦のまま頁を回した時にスマホの見るだけの木が残った。11-24 回す形の確かめ)
+  heard = "";
   const running = performance.now() < until;
   until = performance.now() + 2000;
   if (running) return;
@@ -78,8 +82,8 @@ if (typeof window !== "undefined") {
 }
 /** 縦持ちの案内を出す時 (スマホの端末で木を組む画面、縦持ち)。反応する値 (treeShown・portrait) を先に読む (phoneDevice() は反応しない) */
 export const guideOn = (): boolean => {
-  const shown = treeShown.value, tall = portrait.value;
-  return shown && tall && phoneDevice();
+  const shown = treeShown.value, tall = portrait.value, round = turned.value;
+  return shown && tall && !round && phoneDevice();
 };
 
 /**
@@ -93,7 +97,8 @@ export const canTurnByButton = (): boolean =>
 /** 横に固定した (木を組む画面を離れたら外す) */
 let turnedByButton = false;
 export async function turnByButton(): Promise<boolean> {
-  if (!canTurnByButton()) return false;
+  // 向きを固定できない端末 (iPhone) は頁を回す (turn-page、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)
+  if (!canTurnByButton()) { setTurned(true); return true; }
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
     await (screen.orientation as LockOrientation).lock!("landscape");
@@ -101,11 +106,13 @@ export async function turnByButton(): Promise<boolean> {
     return true;
   } catch {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    return false;
+    setTurned(true); // 固定を断られた時 (全画面を許さない設定など) も頁を回す
+    return true;
   }
 }
 /** 木を組む画面を離れたら、ボタンで固定した向きと全画面を外す (縦の画面へ戻れるように) */
 export function releaseTurn(): void {
+  if (turned.value) setTurned(false);
   if (!turnedByButton) return;
   turnedByButton = false;
   try { screen.orientation.unlock(); } catch { /* 外せなくても進む */ }
@@ -113,4 +120,6 @@ export function releaseTurn(): void {
 }
 if (typeof window !== "undefined") {
   watch(treeShown, (on) => { if (!on) releaseTurn(); });
+  // 頁を回している間に端末を本当に横へ倒したら回すのをやめる (そのまま横持ちの PC の画面になる。回したままだと横の画面で中身が縦になる)
+  watch(portrait, (tall) => { if (!tall && turned.value) setTurned(false); });
 }
