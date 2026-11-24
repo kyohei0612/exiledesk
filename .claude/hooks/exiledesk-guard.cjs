@@ -2,7 +2,7 @@
 // G-32 stash・autostash・add -A / G-33 cd のつなぎ / G-34 本体の reset --hard・ブランチの切り替え
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
 // G-38 本番の出し・G-39 RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
-// G-43 画面のファイルは frontend-design を読んでから / G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-58 動画の章の読みの確かめ
+// G-43 画面のファイルは frontend-design を読んでから / G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-58 動画の章の読みの確かめ / G-59 返事は強制で
 // 止める時は exit 2 + stderr に理由 (Claude に返る)
 const fs = require("fs");
 const os = require("os");
@@ -289,6 +289,9 @@ process.stdin.on("end", () => {
     // G-58 動画の章を作る前の読みの確かめ (隣の reading-check.cjs)
     const rd = require(path.join(__dirname, "reading-check.cjs")).readingBlock(ecmd, REPO);
     if (rd) block(rd);
+    // G-59 要望の返事は強制で届ける (隣の reply-check.cjs)
+    const rp = require(path.join(__dirname, "reply-check.cjs")).replyBlock(ecmd, REPO);
+    if (rp) block(rp);
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
     if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
