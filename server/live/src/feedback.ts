@@ -200,12 +200,12 @@ export async function notifyDiscord(webhook: string, fb: Feedback, fetchFn: Fetc
   // 画面が付けた日本語のまとめ (何を作っていて、どこまで打ったか)。前の版から来た物には無いので、その時は今まで通り
   const summary = (fb.context as { summaryJa?: unknown } | null)?.summaryJa;
   const sumLines = Array.isArray(summary) ? summary.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 600)) : [];
-  const reply = fb.replyTo ? `↩ 返事 · 元の要望 ${fb.replyTo}${fb.replyHead ? `: ${fb.replyHead.slice(0, 80)}` : ""}` : "";
+  // 返事への返事 (U-36): 本文の上には足さず、いちばん下の小さい行にまとめる (新しい要望と同じ 1 通の形)
+  const reply = fb.replyTo ? ` · ↩ 返事 · 元の要望 ${fb.replyTo}${fb.replyHead ? `: ${fb.replyHead.replace(/\s+/g, " ").slice(0, 80)}` : ""}` : "";
   const content = [
     // 送った人 (ブラウザの番号 context.uid の頭) を目立つ所に、要望の id は最後の行に小さく (返事を置く時に使う)。
     // 前は「送った人 ◯ · id ◯」と並んで、1 件ごとに変わる id が送った人の印に見えた (2026-10-16 要望 cd3cf0e3「同じ人なのに ID が違う」)
     `**${head}** 👤 **${await senderTag(fb)}** ${images.length ? `🖼${images.length} ` : ""}${fb.contact ? `(${fb.contact}) ` : ""}· ${jst} JST`,
-    reply,
     fb.text.slice(0, 1200),
     "",
     // 短く (2026-10-12 オーナー「長くなるから打った手・最後の手・状態・流れはいらない、JSON だけでいい」): 作っている物と今の MOD・PC かスマホか・エラーだけ。手順と流れは添付の JSON に
@@ -213,10 +213,10 @@ export async function notifyDiscord(webhook: string, fb: Feedback, fetchFn: Fetc
     // 送った画面と PC / スマホ (U-05e。scene の無い前の版は PC / スマホだけ)
     sumLines.length ? [sceneJa(fb.context), deviceJa(fb.context)].filter(Boolean).join(" · ") : state ? `状態: ${state}` : "",
     firstErr ? `直近のエラー: ${String(firstErr).slice(0, 160)}` : "",
-  ].filter(Boolean).join("\n").slice(0, 1900) + `\n-# 要望の id ${fb.id}`;
+  ].filter(Boolean).join("\n").slice(0, 1900) + `\n-# 要望の id ${fb.id}${reply}`;
   try {
     const form = new FormData();
-    form.append("payload_json", JSON.stringify({ content, allowed_mentions: { parse: [] } }));
+    form.append("payload_json", JSON.stringify({ content, allowed_mentions: { parse: [] }, ...(fb.replyTo ? { username: "ExileDesk 返事" } : {}) }));
     // IP は Discord に送らない (2026-10-16 オーナー。Discord では 90 日で消えない。IP は KV の要望にだけ残る)
     const { ip: _ip, ...shared } = fb;
     if (fb.context) form.append("files[0]", new Blob([JSON.stringify(shared, null, 1)], { type: "application/json" }), `feedback-${fb.id}.json`);
