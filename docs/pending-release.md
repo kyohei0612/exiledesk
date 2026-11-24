@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | シミュの最終チェック: アストリッドの創造性の刺し忘れを止まりに数えて入れるか聞く窓 (S-201d)・狙い無しのカオスで完成へ着かない箱を未設定に (S-201e)、スイッチ無し。オーナー 11-24「刺し忘れポップおｋ」 | ea375798e | シミュレーターの最終チェックで、アストリッドの創造性を差さないまま合流して止まる所があると「止まる前に入れますか？」と聞くようにしました ([入れる] で自動で差します)。狙う MOD を選んでいないカオスオーブで完成へ進まない箱も未設定として知らせます | The simulator's final check now asks "Insert it before it gets stuck?" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset |
+| シミュ・デイリーの 100 人回しの 1 人の手の上限を 20,000 → 50,000 (S-71、スイッチ無し)。オーナー 11-24「アで」。出した後に今日 (11-24) のお題の提出をデイリーの数え直し (D-58c) で数え直す (変わるのはバナナの 1 本、2377 神 75% → 約 2426 神 91%、ブラック 164 の頼みで) | 6eba08c98 | シミュレーターとデイリーの 100 人回しで、1 人が打てる手の数を 20,000 回から 50,000 回に増やしました。安い手をくり返す道が、お金を 2 割ほどしか使わないうちに止まって完成に数えられなかったのを直します | In the simulator and Daily 100-run results, each run may now make up to 50,000 crafts instead of 20,000, so routes that repeat cheap crafts are no longer stopped after spending only about 20% of their budget |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
