@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | シミュの最終チェック: アストリッドの創造性の刺し忘れを止まりに数えて入れるか聞く窓 (S-201d)・狙い無しのカオスで完成へ着かない箱を未設定に (S-201e)、スイッチ checkMissOpen (開発版だけ、出す時は RELEASED に足す)。オーナー 11-24「刺し忘れポップおｋ」→「手の上限だけ出して」 | ea375798e・スイッチ 055c2c0ba と包み | シミュレーターの最終チェックで、アストリッドの創造性を差さないまま合流して止まる所があると「止まる前に入れますか？」と聞くようにしました ([入れる] で自動で差します)。狙う MOD を選んでいないカオスオーブで完成へ進まない箱も未設定として知らせます | The simulator's final check now asks "Insert it before it gets stuck?" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset |
+| シミュの木の同じ枠: 同じ中身は付き方 (✦・冒涜・エッセンスなど) まで同じ時だけ 1 箱、別の道から来た同じ中身は次の手が違っても前の箱へ ↩ でまとめる (S-51d・S-60e)、スイッチ wayJoin (開発版だけ、出す時は RELEASED に足す)。オーナー 11-25「おｋこれじゃあ同じ枠は準備においておｋ」 | ea3845b52・スイッチ d5a80812b | シミュレーターのツリーで、別の道から同じアイテムに着いた箱は、次に打つ手が違っても 1 つの箱にまとめて ↩ で戻すようにしました。MOD が同じでもフラクチャー・冒涜・エッセンスなど付き方が違う時は別の箱のままです | In the simulator tree, boxes that reach the same item by different routes now merge into one box with a ↩, even if the next step differs. Items with the same mods but added differently (Fracture, Desecrate, Essence, etc.) stay as separate boxes |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
