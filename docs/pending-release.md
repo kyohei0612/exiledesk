@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スマホの木の横の画面で拡大しても崩れない・倒した直後は覆いで並べ直しを隠す (U-53d、スイッチ無し、オーナー 11-24「横画面OK」、ブラック 163) | 62d7ba5a7 | スマホでツリーを横の画面にしている時、指や文字の拡大で画面が崩れないようにしました。スマホを横に倒した直後の画面の乱れも見えないようにしました | On phones, zooming in on the sideways tree view no longer breaks the layout, and the brief jumble right after turning the phone sideways is now hidden |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
