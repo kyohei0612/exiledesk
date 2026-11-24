@@ -38,7 +38,7 @@ export interface TreeRunOpts {
   startCost?: number;
   /** 1 人の打ち止め (神、既定 = 相場の値段 (runPrice) なら鏡 2 個分、ほかは 2000。S-71・run-price の defaultCapDiv) */
   capDiv?: number;
-  /** 1 人の手の上限 (既定 20000) */
+  /** 1 人の手の上限 (既定 CAP_STEPS = 50,000、S-71) */
   capSteps?: number;
   /** 狙いの札 (既定 = ツリーの当たりの箱の札、aimsOf)。分かれ目の箱だけで組んだツリーは当たりの箱が無いので渡す */
   aims?: Aim[];
@@ -140,6 +140,7 @@ export interface TreeRunResult {
 export type End = "done" | "capped" | "stuck" | "failed";
 interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number } }
 
+/** 1 人の手の上限 (S-71、11-24 に 20,000 → 50,000。100,000 は沼る木の 100 人回しが 5 倍に延びた) */ export const CAP_STEPS = 50000;
 const startItemOf = (data: PatchData, doc: TreeDoc, rng: () => number): StageItem => startOf(data, doc, rng).item;
 /** 止まった人のアイテム → その時の ☑ */
 const STOP_AIMED = new WeakMap<StageItem, ReadonlySet<string>>();
@@ -457,7 +458,7 @@ export function runTree(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): TreeR
  */
 export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): Generator<number, TreeRunResult> {
   const untilHit = opts.untilHit ?? new Set(Object.values(doc.boxes).filter((b) => b.hand?.repeat && b.hand.repeat.max == null).map((b) => b.id));
-  const o = { price: opts.price, startCost: opts.startCost ?? 0, capDiv: opts.capDiv ?? defaultCapDiv(opts.price), capSteps: opts.capSteps ?? 20000, start: opts.start, untilHit, onHand: opts.onHand, slice: opts.slice ?? 0, doneOk: opts.doneOk };
+  const o = { price: opts.price, startCost: opts.startCost ?? 0, capDiv: opts.capDiv ?? defaultCapDiv(opts.price), capSteps: opts.capSteps ?? CAP_STEPS, start: opts.start, untilHit, onHand: opts.onHand, slice: opts.slice ?? 0, doneOk: opts.doneOk };
   const aims = opts.aims ?? aimsOf(data, doc);
   const j = judgeMemo(data, doc);
   const rng = mulberry32(opts.seed);
