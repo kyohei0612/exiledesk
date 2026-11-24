@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの完成率 0% の提出も順位の表に載せる (D-35g、11-24 のお題から、スイッチ無し。**サーバー server/live の出しも要る**。オーナー 11-24「他はおｋ」) | 2030d2ca1 | デイリーで完成率 0% のまま提出した人も順位の表に載るようにしました (完成した人の下に提出の早い順)。 | Daily Challenge: submissions with a 0% finish rate now appear in the ranking, below those who finished, in order of submission. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
