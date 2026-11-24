@@ -2,7 +2,7 @@
 // G-32 stash・autostash・add -A / G-33 cd のつなぎ / G-34 本体の reset --hard・ブランチの切り替え
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
 // G-38 本番の出し・G-39 RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
-// G-43 画面のファイルは frontend-design を読んでから / G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え
+// G-43 画面のファイルは frontend-design を読んでから / G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-58 動画の章の読みの確かめ
 // 止める時は exit 2 + stderr に理由 (Claude に返る)
 const fs = require("fs");
 const os = require("os");
@@ -286,6 +286,9 @@ process.stdin.on("end", () => {
     // 設計図が先 (G-35、10-29 オーナー「全部フックでええんやないか」、G-20): エンジン・エミュ・シミュ・共通の部品のコードの commit は、
     //    同じ commit に docs/spec/ があるか、commit の文に設計図の番号 (S-50b・M-31・E-33 など) が要る
     const ecmd = expandVars(cmd);
+    // G-58 動画の章を作る前の読みの確かめ (隣の reading-check.cjs)
+    const rd = require(path.join(__dirname, "reading-check.cjs")).readingBlock(ecmd, REPO);
+    if (rd) block(rd);
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
     if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
