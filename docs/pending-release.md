@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 11-24 のデイリーはミニオンのレベルをフラクチャー予定に選べない・注意書き 1 行・検算で数えない (D-03g、オーナー 11-24「OK　Aで　だして」、ブラック 163) | 001c8bdc3 (+ 控え 6b5549d31) | 今日のデイリーのお題は聖別を入れて組むクラフトです。ミニオンスキルのレベルはフラクチャーできなくなりました (注意書きも出ます) | Today’s Daily topic is meant to be crafted with Sanctification. Minion skill levels can no longer be fractured (a note now says so) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
