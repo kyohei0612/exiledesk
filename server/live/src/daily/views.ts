@@ -5,7 +5,8 @@
  * 自分のレシピを自分で開いた分は置かない。画面に返すのは行の数だけ (GET /daily.json の順位の views)。誰が見たかを読む口は無い (scripts/daily-views.mjs が D1 を直に読む)
  */
 import { authNick, ipHash, nameKey } from "./nick";
-import { dayNoOf, noOfId, SOLVE_RATE } from "./time";
+import { dayNoOf, noOfId } from "./time";
+import { rankWhereSql } from "../../../../src/views/daily/daily-score";
 
 /** 1 人が同じレシピを開き直した回数の上限 (これより先は数えない) */
 const OPENS_MAX = 999;
@@ -18,7 +19,7 @@ export async function dailyView(db: D1Database, b: Body, ip: string, now: number
   if (no == null || no > dayNoOf(now) || !name || name.length > 40) return { error: "id" };
   // 見られた人 = その日の順位に載る提出がある名前だけ (レシピを返す口と同じ条件)
   const owner = await db
-    .prepare(`SELECT t.nick_id FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id WHERE t.topic_id = ? AND n.name_key = ? AND t.rate >= ${SOLVE_RATE} AND t.cost IS NOT NULL AND (t.checked IS NULL OR t.checked >= 0)`)
+    .prepare(`SELECT t.nick_id FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id WHERE t.topic_id = ? AND n.name_key = ? AND ${rankWhereSql(id)}`)
     .bind(id, nameKey(name))
     .first<{ nick_id: string }>();
   if (!owner) return { error: "none" };

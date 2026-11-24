@@ -9,7 +9,7 @@ import ModalShell from "../../components/ui/ModalShell.vue";
 import { rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
-import { scoreOf } from "./daily-score";
+import { scoreOf, zeroRanked } from "./daily-score";
 import type { TreeChoice } from "./daily-trees";
 
 /** cost = null は完成 0 人 (費用が無い = —、D-35d)。サーバーには 0 で送り、完成率 0% なので順位には載らない */
@@ -36,7 +36,9 @@ const solved = computed(() => (sent.value?.rate ?? 0) >= SOLVE_RATE);
 /** 費用の見せ方 (完成 0 人は —) */
 const costText = (c: number | null): string => (c == null ? "—" : `${c} ${tr("神", "div")}`);
 /** 今の順位 (順位に載る時だけ。サーバーの表が古くても自分の記録は端末の物で入る) */
-const place = computed(() => { if (!solved.value) return null; const i = rankOf(props.id).findIndex((r) => r.me); return i < 0 ? null : i + 1; });
+/** 0% の提出も順位に載せる日 (D-35g) */
+const zeroOn = computed(() => zeroRanked(props.id));
+const place = computed(() => { if (!solved.value && !zeroOn.value) return null; const i = rankOf(props.id).findIndex((r) => r.me); return i < 0 ? null : i + 1; });
 async function send(): Promise<void> {
   failed.value = false;
   badNote.value = false;
@@ -72,7 +74,7 @@ function close(): void {
         </button>
       </div>
       <p v-else class="daily-submit-nums"><b>{{ costText(cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
-      <p v-if="nums && nums.rate < SOLVE_RATE" data-daily-submit-zero>{{ tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).") }}</p>
+      <p v-if="nums && nums.rate < SOLVE_RATE" data-daily-submit-zero>{{ zeroOn ? tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、順位の表には完成した人の下に載ります。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it; it's listed below those who finished.") : tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).") }}</p>
       <label class="daily-submit-note" data-daily-submit-note>
         <span>{{ tr("ひとこと (なくてもよい・順位の行に出る)", "A word (optional, shown on your ranking row)") }}</span>
         <input v-model="note" type="text" class="daily-input w-full" :maxlength="SUBMIT_NOTE_MAX" spellcheck="false" autocomplete="off" :disabled="step === 'sending'" :placeholder="tr('例: フラクチャーで 2 回ミスった', 'e.g. Missed the fracture twice')" @input="badNote = false" />
@@ -87,7 +89,7 @@ function close(): void {
     </div>
     <div v-else data-daily-submit-done class="flex flex-col gap-3 p-4 text-[14px]">
       <p class="daily-submit-nums"><b>{{ costText(sent!.cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ sent!.rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
-      <p v-if="solved">{{ place ? tr(`今の順位は ${place} 位。`, `You're #${place} right now.`) : tr("順位は少し後に出ます。", "Your place shows up shortly.") }}</p>
+      <p v-if="solved || zeroOn">{{ place ? tr(`今の順位は ${place} 位。`, `You're #${place} right now.`) : tr("順位は少し後に出ます。", "Your place shows up shortly.") }}</p>
       <p v-else>{{ tr("完成 0 の記録。順位には載りません。", "Nothing finished, so this isn't ranked.") }}</p>
       <p class="text-[13px] opacity-80">{{ tr("今日の挑戦はこれで終わり。ツリーは見るだけで開けます。", "Today's challenge is over. You can still view the tree.") }}</p>
       <div class="flex justify-end gap-2">

@@ -14,7 +14,7 @@ import type { PostSrc } from "./daily-post-src";
 import type { PostCard } from "./daily-post-card";
 import type { TopicQuality } from "./daily-quality";
 import { awardsOf, shownAward, type Award, type DayResult } from "./daily-titles";
-import { byScore, rankCmp } from "./daily-score";
+import { byScore, rankCmp, zeroRanked } from "./daily-score";
 import { DEV_BUILD } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
@@ -303,7 +303,13 @@ export async function submitTry(id: string, cost: number, rate: number, note = "
   return { ok: true, best: t.best ?? null };
 }
 /** 提出の後から一言を足す・直す・消すか (D-35e): 今日のお題で、この端末から提出して順位に載る記録がある時 */
-export const canEditNote = (id: string, now = Date.now()): boolean => id === todayId(now) && !!daily.local.tries[id]?.submitted && !!daily.local.tries[id]?.best;
+export const canEditNote = (id: string, now = Date.now()): boolean => id === todayId(now) && !!rankedRecord(id);
+/** 順位の表に載る自分の記録: 解決 (best)、0% も載せる日 (D-35g) は提出した 0% の記録 (last) も。無ければ undefined */
+export function rankedRecord(id: string): DailyRecord | undefined {
+  const t = daily.local.tries[id];
+  if (!t?.submitted) return undefined;
+  return t.best ?? (zeroRanked(id) ? t.last : undefined);
+}
 /** 置いた一言を自分の行に重ねる間 (順位の表は 60 秒の写し、D-35e) */
 const NOTE_FRESH_MS = 120_000;
 /** POST /daily/note (D-35e)。空で消す。返り: ok / bad (悪口・URL) / fail (つながらない・今日でない・提出していない) */
@@ -343,7 +349,7 @@ export const rankByScore = (id: string): boolean => byScore(id, DEV_BUILD);
  * 自分の行はサーバーの数が正 (回し直しで差し替えた数も出す、11-11 ブラック 82)。サーバーの表は 60 秒古いことがあるので、サーバーに自分の行がまだ無い間だけこの端末の記録を足す
  */
 export function rankOf(id: string): DailyRankRow[] {
-  const me = daily.local.nick?.name, mine = daily.local.tries[id], best = mine?.best;
+  const me = daily.local.nick?.name, mine = daily.local.tries[id], best = rankedRecord(id);
   // 後から置いた一言 (D-35e) は置いた直後だけ端末の物を重ねる (サーバーの表が追いつくまで)
   const fresh = mine?.noteAt != null && Date.now() - mine.noteAt < NOTE_FRESH_MS;
   const withNote = (r: DailyRankRow): DailyRankRow => { if (!fresh) return r; const { note: _n, ...rest } = r; return mine!.note ? { ...rest, note: mine!.note } : rest; };
@@ -390,7 +396,7 @@ function myResults(): DayResult[] {
     const top = topicOfId((x) => x, t.topicId);
     if (!top || t.topicId >= today) return [];
     const rows = rankOf(t.topicId), place = t.best ? rows.findIndex((r) => r.me) + 1 : 0;
-    return [{ day: t.topicId.slice(1), nick: nick.name, place: place || null, cost: t.best?.cost ?? 0, rate: (t.best ?? t.last)?.rate ?? 0, ms: (t.best ?? t.last)?.ms ?? 0, solvedN: rows.length, enteredN: top.tries, slot: top.slot, base: top.base }];
+    return [{ day: t.topicId.slice(1), nick: nick.name, place: place || null, cost: t.best?.cost ?? 0, rate: (t.best ?? t.last)?.rate ?? 0, ms: (t.best ?? t.last)?.ms ?? 0, solvedN: rows.filter((r) => r.rate >= SOLVE_RATE).length, enteredN: top.tries, slot: top.slot, base: top.base }];
   });
 }
 /** 自分の称号 (計算し直して覚える。消した称号は昔の称号で残る)。控えは toRaw に書く (computed の中から呼ばれるので画面を揺らさない) */

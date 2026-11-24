@@ -19,6 +19,7 @@ import DailyNick from "./DailyNick.vue";
 import DailyRank from "./DailyRank.vue";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
 import { eleTopicOf } from "./daily-ele";
+import { zeroRanked } from "./daily-score";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
 /** 挑戦できない幅 (D-70 = 768 未満) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
@@ -73,6 +74,8 @@ const action = computed(() => {
 });
 /** 提出した挑戦の X シェア (D-38、スイッチ dailyShare。RELEASED に足すのはオーナーの「出して」の後)。完成 0 の提出 (last だけ) もそのまま */
 const share = ref<DailyShare | null>(null);
+/** 0% の提出も順位に載せる日 (D-35g)。「順位に載らない」の字を出さない */
+const zeroOn = computed(() => zeroRanked(props.topic.id));
 /** 今の皮 (カードの色を合わせる。ページの外で開いた時は無し = 元の真鍮の色) */
 const skinId = inject(DAILY_SKIN_KEY, null);
 watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props.topic.tries, skinId?.value] as const, async () => {
@@ -106,7 +109,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         <p v-else data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p>
         <!-- スマホも提出の記録の行のすぐ下にシェア (PC と同じ並び、11-11 オーナー「シェアはやっぱこの画面だな」) -->
         <p v-if="t?.submitted && t.best" data-daily-solved class="mt-2 text-[14px]">{{ tr(`提出済み: 完成 1 個あたり ${t.best.cost} 神 (完成率 ${t.best.rate}%)`, `Submitted: ${t.best.cost} div per finished item (${t.best.rate}% finished)`) }}</p>
-        <p v-else-if="t?.submitted && t.last" class="mt-2 text-[14px] opacity-80">{{ tr(`順位に載らない記録: 完成率 ${t.last.rate}%`, `Not ranked: ${t.last.rate}% finished`) }}</p>
+        <p v-else-if="t?.submitted && t.last" class="mt-2 text-[14px] opacity-80">{{ zeroOn ? tr(`提出済み: 完成なし (完成率 ${t.last.rate}%)`, `Submitted: nothing finished (${t.last.rate}% finished)`) : tr(`順位に載らない記録: 完成率 ${t.last.rate}%`, `Not ranked: ${t.last.rate}% finished`) }}</p>
         <a v-if="share" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
       </template>
       <template v-else>
@@ -120,7 +123,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         <p v-else-if="!t" class="daily-sub">{{ tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day.") }}</p>
         <p v-else-if="t.ended && !t.submitted && !t.last" data-daily-gave-up class="daily-sub">{{ tr("今日の挑戦は諦めた。次のお題は 16:00。", "You gave up today's challenge. The next one opens at 16:00.") }}</p>
         <p v-else-if="t.best" data-daily-solved class="mt-2 text-[14px]">{{ tr(`提出済み: 完成 1 個あたり ${t.best.cost} 神 (完成率 ${t.best.rate}%)`, `Submitted: ${t.best.cost} div per finished item (${t.best.rate}% finished)`) }}</p>
-        <p v-else-if="t.last" class="mt-2 text-[14px] opacity-80">{{ tr(`順位に載らない記録: 完成率 ${t.last.rate}%`, `Not ranked: ${t.last.rate}% finished`) }}</p>
+        <p v-else-if="t.last" class="mt-2 text-[14px] opacity-80">{{ zeroOn ? tr(`提出済み: 完成なし (完成率 ${t.last.rate}%)`, `Submitted: nothing finished (${t.last.rate}% finished)`) : tr(`順位に載らない記録: 完成率 ${t.last.rate}%`, `Not ranked: ${t.last.rate}% finished`) }}</p>
         <a v-if="share" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
       </template>
     </div>

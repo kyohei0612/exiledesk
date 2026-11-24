@@ -9,6 +9,7 @@ import { jaTypeName } from "../../i18n/item-names-ja";
 import { baseArtFile } from "../../components/art/base-art";
 import { packCard, sendShare, shareOrigin, shortIdOf } from "../craft-stage/use-spam-share";
 import { rankOf, SOLVE_RATE, topicOfId } from "./daily-api";
+import { zeroRanked } from "./daily-score";
 
 /**
  * 検索に引っかかる基本のハッシュタグ (11-11 オーナー「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」)。
@@ -20,7 +21,7 @@ const SHARE_TAGS_EN = "#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk #DailyCraft"
 export type DailyShare ={ url: string; code: string; text: string; web: string };
 
 /**
- * その時の順位 (今日の順位の表での位、完成 0 は null) と「/ N 人」の N。
+ * その時の順位 (今日の順位の表での位、前の日の完成 0 は null。0% も載せる日 D-35g は 0% の行の位) と「/ N 人」の N。
  * N = 順位の表に載った人数 (押した時にこの端末に出ている順位の表の行の数、自分の行を含む。スイッチ dailyShareRanked、
  * 11-12 オーナー「スマホだけどランキング人数おかしい」→「イ」= 表は 3 行なのにシェアは「1 位 / 6 人」だった)。
  * 閉じている間は前の数え方 = 挑戦した人数 (途中・諦めた人・始めずに諦めた人も入る)。
@@ -28,7 +29,8 @@ export type DailyShare ={ url: string; code: string; text: string; web: string }
  */
 export function placeOf(id: string, rate: number): { place: number | null; entered: number } {
   const rows = rankOf(id), i = rows.findIndex((r) => r.me);
-  const place = rate >= SOLVE_RATE && i >= 0 ? i + 1 : null;
+  // 0% も載せる日 (D-35g) は表の自分の位をそのまま。前の日の 0% は「順位なし」
+  const place = (rate >= SOLVE_RATE || zeroRanked(id)) && i >= 0 ? i + 1 : null;
   return { place, entered: Math.max(rows.length, place ?? 0) };
 }
 

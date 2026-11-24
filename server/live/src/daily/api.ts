@@ -7,7 +7,7 @@ import { authNick, hasBadWord, ipHash } from "./nick";
 import type { BoxCard, BoxPost } from "./box-notify";
 import { viewCounts } from "./views";
 import { turnoutOf, type TurnRow } from "./turnout";
-import { byScore, rankOrderSql } from "../../../../src/views/daily/daily-score";
+import { byScore, rankOrderSql, rankWhereSql, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
 import { canStartAt, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, TIME_LIMIT_MS, weekdayOf, weekOf } from "./time";
 
@@ -65,9 +65,10 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
   }
 }
 
-/** 解決の順位 (D-50): 解決だけ・検算で外れた物は除く・費用の安い順 (D-02b の日からはスコアの小さい順、並べは daily-score.ts の 1 か所)・同じなら先に出した人 */
+/** 順位 (D-50): 解決だけ・検算で外れた物は除く・費用の安い順 (D-02b の日からはスコアの小さい順、並べは daily-score.ts の 1 か所)・同じなら先に出した人。
+ * ZERO_RANK_FROM の日からは完成 0% の提出も、完成した人の下に出した順で載せる (D-35g) */
 const rankSql = (topicId: string): string => `SELECT n.name, t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
-  WHERE t.topic_id = ? AND t.rate >= ${SOLVE_RATE} AND t.cost IS NOT NULL AND (t.checked IS NULL OR t.checked >= 0) ORDER BY ${rankOrderSql(byScore(topicId))} LIMIT ?`;
+  WHERE t.topic_id = ? AND ${rankWhereSql(topicId)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId))} LIMIT ?`;
 
 function topicOut(t: TopicRow, tries: number, closed: boolean): Record<string, unknown> {
   const aims = JSON.parse(t.aims) as Aim[], no = noOfId(t.id)!, quality = qualityOfSnap(t.type_snap);
@@ -106,7 +107,8 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
     const views = rows.length ? await viewCounts(db, t.id) : new Map<string, number>();
     ranks[t.id] = views.size ? rows.map((r) => (views.has(r.name) ? { ...r, views: views.get(r.name) } : r)) : rows;
   }
-  const yesterday = ranks[idOf(today - 1)]?.slice(0, 3) ?? [];
+  // 昨日の上位 3 人は完成した人だけ (0% の行 D-35g は入れない)
+  const yesterday = (ranks[idOf(today - 1)] ?? []).filter((r) => ((r as { rate: number }).rate ?? 0) >= SOLVE_RATE).slice(0, 3);
   const names = [...new Set(Object.values(ranks).flat().map((r) => (r as { name: string }).name))];
   return { now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, yesterdayTop: yesterday, titles: await titlesOf(db, names) };
 }
@@ -326,7 +328,7 @@ export async function dailyBoxStatus(db: D1Database, ids: string[]): Promise<unk
 
 /**
  * GET /daily/recipe.json?id=&name=: 順位の行のレシピ (D-50b、オーナー 11-05「ランキングーはレシピ見れるようにできるよね」)。
- * 締めた日と今日 (今日は見る前に画面が「見たら諦めた扱い」の窓を出す、D-50c)。順位と同じ条件 = 解決・検算で外れていない行だけ
+ * 締めた日と今日 (今日は見る前に画面が「見たら諦めた扱い」の窓を出す、D-50c)。順位と同じ条件 = 順位に載る行 (0% も載せる日は 0% の提出も、D-35g)・検算で外れていない行だけ
  */
 export async function dailyRecipe(db: D1Database, id: string, name: string, now: number): Promise<{ recipe: string | null; cost?: number; rate?: number } | { error: string }> {
   const no = noOfId(id);
@@ -334,7 +336,7 @@ export async function dailyRecipe(db: D1Database, id: string, name: string, now:
   // 今日のお題も返す (D-50c、カンニングの窓は画面が出す)。来ていない日は無い
   if (no > dayNoOf(now)) return { error: "open" };
   const r = await db
-    .prepare(`SELECT t.recipe, t.cost, t.rate FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id WHERE t.topic_id = ? AND n.name = ? AND t.rate >= ${SOLVE_RATE} AND t.cost IS NOT NULL AND (t.checked IS NULL OR t.checked >= 0)`)
+    .prepare(`SELECT t.recipe, t.cost, t.rate FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id WHERE t.topic_id = ? AND n.name = ? AND ${rankWhereSql(id)}`)
     .bind(id, name)
     .first<{ recipe: string | null; cost: number | null; rate: number | null }>();
   // 提出の数 (順位と同じ) も返す = 組み上がった木の写しで開いた時に出す (D-50h)

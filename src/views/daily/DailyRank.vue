@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
-import { canEditNote, canStillTry, getTry, myNick, rankByScore, rankOf, type DailyTopic } from "./daily-api";
+import { canEditNote, canStillTry, getTry, myNick, rankByScore, rankOf, SOLVE_RATE, type DailyTopic } from "./daily-api";
 import { scoreOf } from "./daily-score";
 import { usePhone } from "../../utils/use-phone";
 import { useRankRecipe } from "./daily-open";
@@ -65,7 +65,7 @@ function peeked(): void {
             <span v-else class="daily-rank-who flex-1" :class="{ side: noteSide }"><DailyName :name="r.name" /><small class="daily-rank-note" data-daily-rank-note :class="{ 'daily-veiled': veiled }" :title="veiled ? undefined : r.note">{{ tr("「", "“") }}{{ veiled ? tr("ひとことはまだ見えない", "Hidden for now") : r.note }}{{ tr("」", "”") }}</small></span>
             <span v-if="showTime" class="daily-num w-12 daily-rank-time" :class="{ 'daily-veiled': veiled }">{{ num(mins(r.ms), tr("00 分", "00m")) }}</span>
             <span class="daily-num w-10" :class="{ 'daily-veiled': veiled }">{{ num(`${r.rate}%`, "00%") }}</span>
-            <component :is="score ? 'span' : 'b'" class="daily-num w-16" :class="[score ? 'daily-rank-cost' : 'daily-points', { 'daily-veiled': veiled }]">{{ busy === r.name ? tr("開いている", "Opening") : num(`${r.cost} ${tr("神", "div")}`, `000.0 ${tr("神", "div")}`) }}</component>
+            <component :is="score ? 'span' : 'b'" class="daily-num w-16" :class="[score ? 'daily-rank-cost' : 'daily-points', { 'daily-veiled': veiled }]">{{ busy === r.name ? tr("開いている", "Opening") : num(r.rate >= SOLVE_RATE ? `${r.cost} ${tr("神", "div")}` : "—", `000.0 ${tr("神", "div")}`) }}</component>
             <b v-if="score" class="daily-num daily-points w-14" data-daily-rank-score :class="{ 'daily-veiled': veiled }">{{ num(String(scoreOf(r.cost, r.rate) ?? "—"), "000.0") }}</b>
             <span class="daily-num daily-rank-views" data-daily-rank-views :class="{ 'daily-veiled': veiled }">{{ num(r.views ? String(r.views) : "—", "00") }}</span>
             <!-- スマホの形の幅は一言を行の 2 行目に、行の幅いっぱい・2 行まで (D-35e2) -->

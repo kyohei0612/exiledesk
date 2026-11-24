@@ -11,6 +11,7 @@ import { baseArt } from "../../components/art/base-art";
 import { craftStage as s } from "../../state/craft-stage";
 import { treeStep } from "../../web/page";
 import { goDaily } from "./daily-open";
+import { zeroRanked } from "./daily-score";
 import { useViewOnlyWidth } from "../../utils/use-phone";
 import SimTreePage from "../simulator/tree/SimTreePage.vue";
 import { useTree } from "../simulator/tree/use-tree";
@@ -354,7 +355,7 @@ function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
 function submittedNote(): string {
   const r = tryOf.value?.last;
   if (!r) return tr("提出した挑戦。ツリーは見るだけ。", "Submitted. You can view the tree.");
-  return r.rate >= SOLVE_RATE ? tr(`提出した: 完成 1 個あたり ${r.cost} 神 (完成率 ${r.rate}%)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: ${r.cost} div per finished item (${r.rate}% finished). Today's challenge is over; the tree is view-only.`) : tr(`提出した: 完成 0 で順位に載らない記録。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished, so not ranked. Today's challenge is over; the tree is view-only.`);
+  return r.rate >= SOLVE_RATE ? tr(`提出した: 完成 1 個あたり ${r.cost} 神 (完成率 ${r.rate}%)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: ${r.cost} div per finished item (${r.rate}% finished). Today's challenge is over; the tree is view-only.`) : zeroRanked(props.topic.id) ? tr(`提出した: 完成 0 の記録 (順位は完成した人の下に載る)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished (ranked below those who finished). Today's challenge is over; the tree is view-only.`) : tr(`提出した: 完成 0 で順位に載らない記録。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished, so not ranked. Today's challenge is over; the tree is view-only.`);
 }
 const REFUSED: Record<StartError, () => string> = {
   closed: () => tr("今日のスタートは 14:50 で締めた。次のお題は 16:00。", "Today's start closed at 14:50. The next challenge opens at 16:00."),
