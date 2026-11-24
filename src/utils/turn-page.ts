@@ -9,36 +9,33 @@
  * 窓の置き場・木の帯の幅が、どの部品も手を入れずに頁の向きで揃う。弱い所: select などブラウザの窓は回らない。
  */
 import { ref } from "vue";
+import { overrideHeight, pageH, pageW } from "./page-size";
 
 /** 今回している */
 export const turned = ref(false);
 
 let saved: { body: string; app: string; html: string } | null = null;
-/** 本物の innerHeight (window か、その上の型に付いている) */
-const ownH = Object.getOwnPropertyDescriptor(window, "innerHeight");
-const realGet = ((): (() => number) | null => {
-  for (let o: object | null = window; o; o = Object.getPrototypeOf(o)) {
-    const d = Object.getOwnPropertyDescriptor(o, "innerHeight");
-    if (d?.get) return d.get as () => number;
-    if (d && "value" in d) return null;
-  }
-  return null;
-})();
-const readRealH = (): number => (realGet ? realGet.call(window) : (ownH?.value as number | undefined) ?? document.documentElement.clientHeight);
 let busy = false;
 
-/** 箱の高さ (頁の CSS px)。幅 1280 の横画面 = 1280 × 1280 / 縦の高さ */
-const boxH = (): number => (window.innerWidth * window.innerWidth) / Math.max(1, readRealH());
+/**
+ * 箱の高さ (頁の CSS px)。幅 1280 の横画面 = 1280 × 1280 / 縦の高さ。
+ * 頁の幅・高さは page-size から読む: 指の拡大・文字の拡大で動かないので、拡大しても箱を引き直さない (11-24 オーナー「スマホで文字を拡大してみたら画面がバグる」→ 案ア)
+ */
+const boxH = (): number => (pageW() * pageW()) / Math.max(1, pageH());
 
-/** 最後に箱を描いた時の頁の幅 × 高さ */
-let laidKey = "";
-const sizeKey = (): string => `${window.innerWidth}x${readRealH()}`;
+/** 最後に箱を描いた時の頁の幅・高さ */
+let laid = { w: 0, h: 0 };
+/**
+ * 頁の形が箱を描いた時から動いたか。拡大の間は見えている所の幅・高さが整数に丸められて縦横比が 0.1% ほど揺れるので、
+ * 0.5% より小さな揺れでは引き直さない (アドレス帯の出入りは 10% ほど動く)
+ */
+const moved = (): boolean => Math.abs(pageW() - laid.w) > 1 || Math.abs(pageH() - laid.h) > laid.h * 0.005;
 
 function lay(): void {
   const b = document.body, app = document.getElementById("app");
   const z = parseFloat(document.documentElement.style.zoom) || 1;
-  const W = window.innerWidth, H = readRealH();
-  laidKey = `${W}x${H}`;
+  const W = pageW(), H = pageH();
+  laid = { w: W, h: H };
   const wu = W / z, hu = boxH() / z;
   // Web 版の min-height: 100% (style.css) を外さないと箱の高さが効かない
   b.style.cssText = `${saved?.body ?? ""};position:fixed;left:0;top:0;margin:0;width:${wu}px;height:${hu}px;min-height:0;max-height:${hu}px;overflow:hidden;transform-origin:0 0;transform:translateX(${wu}px) rotate(90deg) scale(${H / W})`;
@@ -53,7 +50,7 @@ export function setTurned(on: boolean): void {
     const html = document.documentElement, app = document.getElementById("app");
     if (on) {
       saved = { body: document.body.style.cssText, app: app?.style.cssText ?? "", html: html.style.overflow };
-      Object.defineProperty(window, "innerHeight", { configurable: true, get: boxH });
+      overrideHeight(boxH);
       installShim();
       html.style.overflow = "hidden";
       turned.value = true;
@@ -65,7 +62,7 @@ export function setTurned(on: boolean): void {
     } else {
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
-      if (ownH) Object.defineProperty(window, "innerHeight", ownH); else delete (window as { innerHeight?: number }).innerHeight;
+      overrideHeight(null);
       removeShim();
       document.body.style.cssText = saved?.body ?? "";
       if (app) app.style.cssText = saved?.app ?? "";
@@ -85,8 +82,8 @@ function turnMap(): { s: number; wu: number } | null {
   if (!turned.value) return null;
   // 箱・指の位置は頁の拡大 (html の zoom) の後のピクセルで返るので、translateX の W / z (拡大前) に z を掛けた W で戻す
   // (前は W / z のままで、拡大 0.85 の時に位置が 104px ずれ、木の高さが短く測られて下が空いた。11-24 回す形の確かめ)
-  const W = window.innerWidth;
-  return { s: readRealH() / W, wu: W };
+  const W = pageW();
+  return { s: pageH() / W, wu: W };
 }
 /** 画面の点 (clientX, clientY) → 頁の点 */
 export function unturnPoint(x: number, y: number): { x: number; y: number } {
@@ -99,8 +96,8 @@ export function unturnRect(r: { left: number; top: number; right: number; width:
   return t ? { left: r.top / t.s, top: (t.wu - r.right) / t.s, width: r.height / t.s, height: r.width / t.s } : { left: r.left, top: r.top, width: r.width, height: r.height };
 }
 
-/** 回している間にアドレス帯などで高さが変わったら、箱を引き直す */
-function onResize(): void { if (turned.value && !busy) lay(); }
+/** 回している間にアドレス帯などで頁の縦横比が変わったら、箱を引き直す (拡大では頁の幅・高さが動かないので引き直さない) */
+function onResize(): void { if (turned.value && !busy && moved()) lay(); }
 
 /**
  * 回した直後は頁の幅がまだスマホの幅 (約 390) で、その後に WebApp が viewport を 1280 に替える。iPhone の Safari はこの替わりで
@@ -111,7 +108,7 @@ function settle(): void {
   const until = performance.now() + 2000;
   const tick = (): void => {
     if (!turned.value) return;
-    if (sizeKey() !== laidKey && !busy) { window.dispatchEvent(new Event("resize")); lay(); }
+    if (moved() && !busy) { window.dispatchEvent(new Event("resize")); lay(); }
     if (performance.now() < until) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

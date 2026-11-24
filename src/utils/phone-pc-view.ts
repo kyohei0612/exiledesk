@@ -8,6 +8,7 @@
 import { ref, watch } from "vue";
 import { isTouchOnly, PHONE_MAX } from "./use-phone";
 import { setTurned, turned } from "./turn-page";
+import { setSteady } from "./page-size";
 
 /** 木を組む画面の頁の幅 (U-53 の境と同じ) */
 export const PC_VIEW_WIDTH = 1280;
@@ -25,7 +26,31 @@ export const portrait = ref(false);
 if (typeof matchMedia === "function") {
   const mq = matchMedia("(orientation: portrait)");
   portrait.value = mq.matches;
-  mq.addEventListener("change", () => { portrait.value = mq.matches; });
+  mq.addEventListener("change", () => { portrait.value = mq.matches; startSettle(); });
+}
+
+/**
+ * 端末を倒した直後、頁の形が落ち着くまで (幅が 1280 ⇄ スマホの幅に替わって測り直す間) 木を組む画面を地の色の幕で覆う
+ * (11-24 オーナー「普通に画面を横向きにすると画面がぐちゃっとなってからなので結構体感気持ち悪い」)。
+ * iPhone は倒すと先にスマホの幅で並べ、その後 viewport 1280 に替えて縮め直すので、途中の形 (見るだけの木・拡大のずれ) が見えた。
+ * 頁の幅・高さが 0.25 秒動かず、PC の画面にすべき時は幅が 1280 になったら外す (長くても 1.5 秒)。幕は for-share/TurnSideways.vue が出す
+ */
+export const settling = ref(false);
+let settleId = 0;
+function startSettle(): void {
+  if (typeof window === "undefined" || !treeShown.value || !phoneDevice()) return;
+  const id = ++settleId, t0 = performance.now();
+  settling.value = true;
+  let last = "", since = t0;
+  const tick = (): void => {
+    if (id !== settleId) return;
+    const now = performance.now(), k = `${window.innerWidth}x${Math.round(window.innerHeight)}`;
+    if (k !== last) { last = k; since = now; }
+    const ready = !wantPc() || window.innerWidth === PC_VIEW_WIDTH;
+    if ((ready && now - since >= 250) || now - t0 >= 1500) { settling.value = false; return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 
 /** 今 PC の画面にしている */
@@ -44,6 +69,8 @@ export function setPcView(on: boolean): void {
     if (base !== null && meta.content !== base) meta.content = base;
     pcViewOn.value = false;
   }
+  // PC の画面の間は頁の幅・高さを指の拡大・文字の拡大で動かさない (utils/page-size、11-24 オーナー「スマホで文字を拡大してみたら画面がバグる」→ 案ア)
+  setSteady(pcViewOn.value);
   if (meta.content !== before) catchUp();
 }
 

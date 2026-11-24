@@ -9,13 +9,14 @@
  * 11-24 オーナー「導線しっかり使って」: ① 何の画面か・やる事 ② 横に倒せば押さずに PC の画面 ③ 戻る先を書く ④ 共有のレシピなら何のツリーか。
  * ⑤ (オーナー「縦に戻したら保存して閉じるか保存せず閉じるかきいてあげたらええ」) 横で組んだシミュの木に保存していない変更がある時は「保存して閉じる / 保存せずに閉じる」。
  * デイリーの挑戦は木がいつも端末に残るので聞かない (D-36e ③)。
+ * 端末を倒した直後は、頁の形が落ち着くまで地の色の幕で覆う (phone-pc-view の settling、11-24 オーナー「画面がぐちゃっとなってからなので結構体感気持ち悪い」)。
  * 縦持ちの間は頁の幅はスマホのまま (案内の字は px)。ヘッダーから他の画面へ移れる (オーナー 11-17「ヘッダーはあったがええな」)。
  */
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { roomAsk } from "../../state/simulator/tree-room";
 import { tr, isEn } from "../../i18n/lang";
 import { jaTypeName } from "../../i18n/item-names-ja";
-import { guideOn, turnByButton } from "../../utils/phone-pc-view";
+import { guideOn, settling, turnByButton } from "../../utils/phone-pc-view";
 import { setTurned, turned } from "../../utils/turn-page";
 import { dailyPage } from "../../state/web-page";
 import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
@@ -123,9 +124,22 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
     <p v-if="daily" class="turn-sideways-note">{{ tr("挑戦の時間は止まりません。ツリーはこの端末に残ります。", "The challenge clock keeps running. Your tree stays on this device.") }}</p>
     <RoomModal v-if="roomWait" />
   </div>
+  <!-- 端末を倒した直後の幕 (並べ直しの途中を見せない。落ち着いたら薄く消す) -->
+  <Transition name="turn-curtain">
+    <div v-if="settling" class="turn-curtain" aria-hidden="true" data-turn-curtain />
+  </Transition>
 </template>
 
 <style scoped>
+.turn-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: var(--exile-color-bg-canvas, #0b0a08);
+  pointer-events: none;
+}
+.turn-curtain-leave-active { transition: opacity 0.18s ease-out; }
+.turn-curtain-leave-to { opacity: 0; }
 /* ヘッダー (スマホの形、h-11 = 44px) の下を全部覆う。ヘッダーは押せるまま */
 .turn-sideways {
   position: fixed;
