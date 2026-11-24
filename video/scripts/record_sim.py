@@ -38,6 +38,7 @@ from sim_ch3 import c_ch3, to_tree
 from sim_ch4 import c_ch4, to_six
 from sim_ch5 import c_ch5, to_eleven
 from sim_ch6 import c_ch6, to_thirteen
+from sim_ch7 import c_ch7, to_fourteen
 
 log = structlog.get_logger()
 SHORT = "https://exiledesk.com/r/3hFbZyZj"
@@ -45,8 +46,8 @@ SHORT = "https://exiledesk.com/r/3hFbZyZj"
 # SIM_ORIGIN=http://localhost:1440/web.html で開発版を撮る (sim_intro は短い URL なので本番のまま)
 ORIGIN = os.environ.get("SIM_ORIGIN", "https://exiledesk.com/")
 BLANK = ORIGIN + "?rec=1&lang=ja&page=sim-tree"
-LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim12-run.log"
-ALL = ["sim_intro", "sim_ch1", "sim_ch2", "sim_ch3", "sim_ch4", "sim_ch5", "sim_ch6"]
+LOG = Path(__file__).resolve().parents[2] / "progress" / "video-sim13-run.log"
+ALL = ["sim_intro", "sim_ch1", "sim_ch2", "sim_ch3", "sim_ch4", "sim_ch5", "sim_ch6", "sim_ch7"]
 UNHIDE_ASIDE = r"""
 () => { for (const s of document.querySelectorAll('style'))
   if (s.textContent.includes('aside { display: none'))
@@ -121,6 +122,12 @@ def open_thirteen(p: Page) -> None:
     to_thirteen(p)
 
 
+def open_fourteen(p: Page) -> None:
+    """白紙から章 6 の終わり (14 段目) まで作った所 (章 7 はここから録る)."""
+    open_blank(p)
+    to_fourteen(p)
+
+
 def fx(p: Page) -> None:
     p.evaluate(CURSOR_JS, APP_FX_FIXED)
     # CURSOR_JS はアプリのサイドバー (aside) を隠す。シミュの右の列も aside なので隠す決まりから外す
@@ -157,11 +164,13 @@ def c_intro(p: Page, h: Hand) -> dict[str, Any]:
 CLIPS = {
     "sim_intro": c_intro, "sim_ch1": c_ch1, "sim_ch2": c_ch2, "sim_ch3": c_ch3, "sim_ch4": c_ch4,
     "sim_ch5": c_ch5, "sim_ch6": c_ch6,
+    "sim_ch7": c_ch7,
 }
 # 無い物は open_tree (オーナーの木)
 OPEN = {
     "sim_ch1": open_blank, "sim_ch2": open_mods, "sim_ch3": open_tree3, "sim_ch4": open_six,
     "sim_ch5": open_eleven, "sim_ch6": open_thirteen,
+    "sim_ch7": open_fourteen,
 }
 
 

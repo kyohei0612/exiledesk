@@ -1810,6 +1810,174 @@
           }
         }
       ]
+    },
+    {
+      "name": "回して費用を見る",
+      "target_seconds": 55,
+      "lines": [
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "まずは『最終チェック』を押すわ。合格すると、『100 人回す』が押せるようになるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 1.62,
+            "hold": 6.97,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "『合格』と出たのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 6.97,
+            "hold": 9.9,
+            "track": true,
+            "rate": 1.73
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は『100 人回す』。この木のとおりに 100 人が打ったら、どうなるかを数えるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 9.9,
+            "hold": 18.55,
+            "track": true,
+            "rate": 1.68
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "すぐに結果が出たのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 18.55,
+            "hold": 20.06,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "1 個あたり、神のオーブで 102 個。完成は 100% よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 20.06,
+            "hold": 25.25,
+            "track": true,
+            "rate": 1.31
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "下の 3 つは、運の良い 10%、真ん中、運の悪い 10% の人の費用よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 25.25,
+            "hold": 31.14,
+            "track": true,
+            "rate": 1.27
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "46 個から 188 個まで、こんなに違うのだ……。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 31.14,
+            "hold": 33.64,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "その下は、カレンシー別の数。一番お金がかかったのは、光のお告げね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 33.64,
+            "hold": 38.32,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "骨が外れた時に、消去と一緒に使うお告げなのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 38.32,
+            "hold": 40.84,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "1 人あたり 5.5 個で、神のオーブ 47 個分。骨の外れが多いほど、ここが増えるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 40.84,
+            "hold": 45.82,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "箱の上の小さな数字は、何なのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 45.82,
+            "hold": 47.36,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "その箱を通った人の数よ。外れの箱は、100 人のうち 85 人が通ったの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 47.36,
+            "hold": 53.64,
+            "track": true,
+            "rate": 1.29
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "これで、組んで、回して、費用まで分かったわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 53.64,
+            "hold": 57.95,
+            "track": true,
+            "rate": 1.32
+          }
+        }
+      ]
     }
   ]
 }
