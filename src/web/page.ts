@@ -108,7 +108,31 @@ export function setLeaveGuard(fn: ((to: string) => boolean) | null, opts?: { sav
   leaveGuard = fn;
   leaveSave = (fn && opts?.save) || null;
   guardCanSave.value = !!leaveSave;
+  guardVer.value++;
 }
+/** setLeaveGuard を替えた回数 (縦持ちの案内の leaveUnsaved が読み直すため) */
+const guardVer = ref(0);
+/**
+ * スマホの縦持ちの案内 (for-share/TurnSideways、U-53d ⑤) で保存を聞くか: 今のページの離れる時の確かめが「聞く」(保存していない変更あり) で、保存の手もある。
+ * デイリーの挑戦 (外の層) は木がいつも端末に残るので聞かない (D-36e ③)
+ */
+export function leaveUnsaved(): boolean {
+  void guardVer.value;
+  return !layerGuard && guardCanSave.value && (treePage.value || recipesPage.value) && !!leaveGuard?.("unload");
+}
+/**
+ * 縦持ちの案内の「戻る / 閉じる」(U-53d ③⑤): このサイトの中で前の画面があればブラウザの戻る、無ければ fallback。
+ * ans = "save" は保存の手を呼んでから、true は保存せずに (どちらも離れる時の窓は重ねて出さない)、null はふだんの戻る (要ればいつもの窓で聞く)
+ */
+export function closeTurned(fallback: () => void, ans: true | "save" | null = null): void {
+  const back = histOf() > 0;
+  const go = (): void => { if (!back) { fallback(); return; } if (ans !== null) popThrough = true; history.back(); };
+  if (ans === null) { go(); return; }
+  leaveAsk.value = go;
+  answerLeave(ans);
+}
+/** 縦持ちの案内の「戻る」で前の画面へ戻れるか (無ければ fallback の行き先を出す) */
+export const canGoBack = (): boolean => histOf() > 0;
 /** 聞いている間の「保存せずに終了」で移る先 (null = 聞いていない)。LeaveConfirm.vue が出す */
 export const leaveAsk = ref<(() => void) | null>(null);
 function mustAsk(to: string): boolean {

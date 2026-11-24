@@ -1,50 +1,111 @@
 <script setup lang="ts">
 /**
  * TurnSideways.vue — スマホで木を組む画面 (シミュの木・デイリーの挑戦、U-53d) が縦持ちの間、上のヘッダー (スマホの形) は出したまま、
- * その下を「画面の向きのロックを解除し、画面を横にしてください」と「横向きで表示」の案内にする (スイッチ phonePcView、2026-11-17)。
- * 横にすると消えて、同じページのまま PC の画面で遊べる (utils/phone-pc-view.ts)。iPhone の Safari は向きを固定できないので案内で止める。挑戦の時間は止まらない。
- * 「横向きで表示」は端末は縦のまま中身を 90 度回して PC の画面を描く (utils/turn-page.ts)。回している間は右上に「横向き表示をやめる」。
+ * その下を「横向きで見る画面です」と「← 戻る」の案内にする (スイッチ phonePcView、2026-11-17)。
+ * 横にすると何も押さずに消えて、同じページのまま PC の画面で遊べる (utils/phone-pc-view.ts)。iPhone の Safari は向きを固定できないので案内で止める。挑戦の時間は止まらない。
+ * 縦持ちで木は見せない (11-24 オーナー「縦画面でツリーはもう見れんって話でええと思う」)。頁を回す「横向きで表示」は 11-24 にやめた。
+ * 11-24 オーナー「導線しっかり使って」: ① 何の画面か・やる事 ② 横に倒せば押さずに PC の画面 ③ 戻る先を書く ④ 共有のレシピなら何のツリーか。
+ * ⑤ (オーナー「縦に戻したら保存して閉じるか保存せず閉じるかきいてあげたらええ」) 横で組んだシミュの木に保存していない変更がある時は「保存して閉じる / 保存せずに閉じる」。
+ * デイリーの挑戦は木がいつも端末に残るので聞かない (D-36e ③)。
  * 縦持ちの間は頁の幅はスマホのまま (案内の字は px)。ヘッダーから他の画面へ移れる (オーナー 11-17「ヘッダーはあったがええな」)。
  */
-import { computed, onBeforeUnmount, watch } from "vue";
-import { tr } from "../../i18n/lang";
-import { guideOn, portrait, treeShown } from "../../utils/phone-pc-view";
-import { setTurned, turned } from "../../utils/turn-page";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
+import { roomAsk } from "../../state/simulator/tree-room";
+import { tr, isEn } from "../../i18n/lang";
+import { jaTypeName } from "../../i18n/item-names-ja";
+import { guideOn, turnByButton } from "../../utils/phone-pc-view";
 import { dailyPage } from "../../state/web-page";
-import { openDailyPage, openTreePage } from "../../web/page";
+import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
+import { canGoBack, closeTurned, leaveUnsaved, openDailyPage, openTreePage } from "../../web/page";
 
-const on = computed(() => guideOn(turned.value));
-// 回すのは、端末を本当に横にした時・木を組む画面を離れた時にやめる
-watch([portrait, treeShown], ([p, t]) => { if (!p || !t) setTurned(false); });
+const on = computed(() => guideOn());
+const daily = computed(() => dailyPage.value?.view === "start");
+/**
+ * 保存していない変更があるか。縦に戻した時に控える: 縦の幅に替わると木のページは見るだけの幅と見て離れる時の確かめを外すので
+ * (SimTreePage の setLeaveGuard)、その前 = 頁の幅がまだ PC の時に読む (sync)。縦の間は木を触れないので控えのままでよい
+ */
+const unsaved = ref(false);
+watch(on, (v) => { unsaved.value = v && !daily.value && leaveUnsaved(); }, { flush: "sync", immediate: true });
 // 案内を出したら頁の上へ (ヘッダーのすぐ下から案内が見えるように)
 watch(on, (v) => { if (v) window.scrollTo(0, 0); });
-onBeforeUnmount(() => setTurned(false));
+
 /**
- * 戻る (オーナー 11-17「戻るボタンもな」): このサイトの中で前の画面があればブラウザの戻る (= 木の前に居た所)。
- * 無い時 (共有の URL で直に開いた等) は、デイリーの挑戦ならお題の画面、シミュの木なら完成形の MOD の段へ。挑戦の時間は止まらない
+ * 今の木のベース (英名)。木のページの部品は最初に読まない塊なので、案内を出した時に借りる (木のページが開いていれば読み込み済み)。
+ * レシピが 15 個で一覧に足さずに開いた共有のレシピ (S-101b ②) は名前が無いので、ベースだけ出す
  */
-function back(): void {
-  const idx = (history.state as { edIdx?: unknown } | null)?.edIdx;
-  if (typeof idx === "number" && idx > 0) { history.back(); return; }
+const treeBase = ref("");
+watch(on, (v) => {
+  if (!v || daily.value) return;
+  void import("../../views/simulator/tree/use-tree").then((m) => { treeBase.value = m.useTree().doc.value.base ?? ""; }, () => { treeBase.value = ""; });
+}, { immediate: true });
+/** 何のツリーか (シミュの木。開いているレシピの名前、名前にベースが入っていなければベースも) */
+const what = computed((): { name: string; base: string } | null => {
+  if (daily.value) return null;
+  const r = currentTreeRecipe.value, en = r?.tree.base || treeBase.value;
+  const b = en ? (isEn.value ? en : jaTypeName(en)) : "";
+  if (!r) return b ? { name: b, base: "" } : null;
+  return { name: r.name, base: b && !r.name.includes(b) && !r.name.includes(en) ? b : "" };
+});
+
+/** 前の画面が無い時 (共有の URL で直に開いた等) の行き先: デイリーの挑戦ならお題の画面、シミュの木なら完成形の MOD の段。挑戦の時間は止まらない */
+function fallback(): void {
   const d = dailyPage.value;
   if (d?.view === "start" && d.q) openDailyPage({ view: "detail", q: d.q });
   else openTreePage("mods");
 }
+/** 戻る先の名前 (オーナー 11-17「戻るボタンもな」、11-24 迷わず戻れるように行き先を書く) */
+const backLabel = computed(() => {
+  void on.value; // 出すたびに読み直す (履歴は反応しない)
+  if (canGoBack()) return tr("← 前の画面に戻る", "← Back to previous page");
+  return daily.value ? tr("← お題に戻る", "← Back to the challenge") : tr("← 完成形の MOD に戻る", "← Back to target mods");
+});
+/**
+ * レシピが 15 個ある時の「保存して閉じる」は「1 つ消す」窓の待ちになる (S-101b ①、閉じるのは消して保存した後)。
+ * その窓は木の画面 (TreeOverlays) にあり縦の間は出ていないので、待ちがある時だけここで後から読んで出す
+ */
+const RoomModal = defineAsyncComponent(() => import("../../views/simulator/tree/TreeRoomModal.vue"));
+const roomWait = computed(() => on.value && !!roomAsk.value);
+/**
+ * 「横に向ける」(11-24 オーナー「横に向けるボタンも表示しといてねここで色々選択できるように」): 端末の向きを横に固定する (全画面)。
+ * 出来ない端末 (iPhone) は押した時に「この端末はボタンで向きを替えられません」と一言 (次に案内を出すまで)
+ */
+const turnFailed = ref(false);
+watch(on, () => { turnFailed.value = false; });
+async function turn(): Promise<void> { turnFailed.value = !(await turnByButton()); }
+const back = (): void => closeTurned(fallback);
+const saveClose = (): void => closeTurned(fallback, "save");
+const dropClose = (): void => closeTurned(fallback, true);
 </script>
 
 <template>
-  <!-- 回している間は右上に戻すボタン (もう一度押すとやめる) -->
-  <button v-if="turned" type="button" class="g-btn sm turn-sideways-back" data-turn-sideways-unrotate @click="setTurned(false)">{{ tr("横向き表示をやめる", "Stop sideways view") }}</button>
-  <div v-if="on" data-turn-sideways role="alertdialog" :aria-label="tr('画面の向きのロックを解除し、画面を横にしてください', 'Turn off rotation lock and turn your screen sideways')" class="turn-sideways">
+  <div v-if="on" data-turn-sideways role="alertdialog" :aria-label="tr('このツリーは横向きで見る画面です', 'This tree is shown in landscape')" class="turn-sideways">
+    <p v-if="what" class="turn-sideways-what" data-turn-sideways-what>
+      <span class="turn-sideways-what-k">{{ tr("レシピ", "Recipe") }}</span>
+      <b>{{ what.name }}</b><span v-if="what.base" class="turn-sideways-what-base">{{ what.base }}</span>
+    </p>
     <div class="turn-sideways-phone" aria-hidden="true"><span /></div>
-    <p class="turn-sideways-title">{{ tr("画面の向きのロックを解除し、画面を横にしてください", "Turn off rotation lock and turn your screen sideways") }}</p>
-    <!-- ロックを外せない・外したくない時: 端末は縦のまま、中身を横向きに回して描く (オーナー 11-17「回転ボタンは９０度ロック中でも変えてくれる？」→「ならあったがええ」) -->
-    <div class="turn-sideways-acts">
-      <button type="button" class="g-btn turn-sideways-btn" data-turn-sideways-back @click="back">{{ tr("← 戻る", "← Back") }}</button>
-      <button type="button" class="g-btn-red turn-sideways-btn" data-turn-sideways-rotate @click="setTurned(true)">{{ tr("横向きで表示", "Show sideways") }}</button>
+    <p class="turn-sideways-title">{{ tr("このツリーは横向きで見る画面です", "This tree is shown in landscape") }}</p>
+    <p class="turn-sideways-sub">
+      {{ tr("スマホを横に倒すと PC と同じ画面になります。", "Turn your phone sideways and the full PC layout appears.") }}<br>
+      {{ tr("横にならない時は、向きのロックを外してください。", "If it doesn't rotate, turn off rotation lock.") }}
+    </p>
+    <button type="button" class="g-btn turn-sideways-btn turn-sideways-turn" data-turn-sideways-turn @click="turn">{{ tr("横に向ける", "Turn sideways") }}</button>
+    <p v-if="turnFailed" class="turn-sideways-fail" data-turn-sideways-fail role="status">{{ tr("この端末はボタンで向きを替えられません。スマホを横に倒してください。", "This device can't rotate by button. Turn your phone sideways.") }}</p>
+    <!-- ⑤ 横で組んだ木に保存していない変更がある時 (シミュの木だけ) -->
+    <div v-if="unsaved" class="turn-sideways-ask" data-turn-sideways-ask>
+      <p class="turn-sideways-ask-t">{{ tr("保存していない変更があります", "You have unsaved changes") }}</p>
+      <div class="turn-sideways-acts">
+        <button type="button" class="g-btn turn-sideways-btn" data-turn-sideways-save @click="saveClose">{{ tr("保存して閉じる", "Save and close") }}</button>
+        <button type="button" class="g-btn turn-sideways-btn" data-turn-sideways-drop @click="dropClose">{{ tr("保存せずに閉じる", "Close without saving") }}</button>
+      </div>
+      <p class="turn-sideways-note">{{ tr("横に戻せば、そのまま続けられます。", "Turn it sideways again to keep going.") }}</p>
     </div>
-    <!-- 時間の一文はデイリーの挑戦の時だけ (シミュの木に時間は無い、d13 11-17) -->
-    <p class="turn-sideways-note">{{ tr("ロックを外さずに遊ぶ時に。押したら端末を左へ倒して持つ。", "To play without turning off the lock. After tapping, hold the device turned to the left.") }}<template v-if="dailyPage?.view === 'start'">{{ tr("挑戦の時間は止まりません。", " The challenge clock keeps running.") }}</template></p>
+    <div v-else class="turn-sideways-acts">
+      <button type="button" class="g-btn turn-sideways-btn" data-turn-sideways-back @click="back">{{ backLabel }}</button>
+    </div>
+    <!-- 時間の一文はデイリーの挑戦の時だけ (シミュの木に時間は無い、d13 11-17)。木は端末に残る (D-32) -->
+    <p v-if="daily" class="turn-sideways-note">{{ tr("挑戦の時間は止まりません。ツリーはこの端末に残ります。", "The challenge clock keeps running. Your tree stays on this device.") }}</p>
+    <RoomModal v-if="roomWait" />
   </div>
 </template>
 
@@ -58,13 +119,36 @@ function back(): void {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 0 16px 44px;
+  justify-content: safe center; /* 背の低い画面 (iPhone SE) で入りきらない時は上から並べて送る (真ん中のままだと上が切れて届かない) */
+  gap: 14px;
+  padding: 0 20px 44px;
   background: var(--exile-color-bg-canvas, #0b0a08);
   color: var(--exile-color-text-primary, #e8dcc0);
   text-align: center;
   touch-action: none;
+  overflow-y: auto;
 }
+/* ④ 何のツリーか (共有のレシピを開いた人に) */
+.turn-sideways-what {
+  margin: 0 0 4px;
+  max-width: 24em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.turn-sideways-what b { word-break: break-word; color: var(--exile-color-text-title, #e6c77a); }
+.turn-sideways-what-k {
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.6;
+}
+.turn-sideways-what-base { font-size: 13px; opacity: 0.7; }
 /* 縦の板が横へ倒れる絵 (縦 ⇄ 横をゆっくり行き来。動きを減らす設定の時は倒れた形で止める) */
 .turn-sideways-phone {
   width: 44px;
@@ -99,7 +183,40 @@ function back(): void {
   line-height: 1.45;
   color: var(--exile-color-text-title, #e6c77a);
 }
-/* 戻る (左・控えめ) と横向きで表示 (右・主) を横に並べる。入らない幅 (320 など) は折り返す */
+.turn-sideways-sub {
+  margin: 0;
+  max-width: 24em;
+  font-size: 14px;
+  line-height: 1.7;
+  opacity: 0.85;
+}
+/* 横に向ける (案内の主の手、幅は保存の枠と揃える) */
+.turn-sideways-turn { width: 100%; max-width: 300px; }
+.turn-sideways-fail {
+  margin: -4px 0 0;
+  max-width: 22em;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgb(252 211 77);
+}
+/* ⑤ 保存を聞く枠 */
+.turn-sideways-ask {
+  margin-top: 4px;
+  width: 100%;
+  max-width: 300px;
+  padding: 12px 12px 6px;
+  border: 1px solid rgb(251 191 36 / 0.45);
+  border-radius: 8px;
+  background: rgb(251 191 36 / 0.06);
+}
+.turn-sideways-ask-t {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(252 211 77);
+}
+.turn-sideways-ask .turn-sideways-acts { flex-direction: column; align-items: stretch; margin-top: 0; gap: 10px; }
+/* 戻る */
 .turn-sideways-acts {
   margin-top: 6px;
   display: flex;
@@ -109,20 +226,14 @@ function back(): void {
 }
 .turn-sideways-btn {
   min-height: 48px;
-  padding: 0 10px;
+  padding: 0 14px;
   font-size: 16px;
 }
 .turn-sideways-note {
+  margin: 8px 0 0;
   max-width: 24em;
   font-size: 13px;
   line-height: 1.6;
   opacity: 0.65;
-}
-/* 回している間の戻すボタン: 回した箱 (body) の右上に留める */
-.turn-sideways-back {
-  position: fixed;
-  top: 6px;
-  right: 8px;
-  z-index: 9999;
 }
 </style>

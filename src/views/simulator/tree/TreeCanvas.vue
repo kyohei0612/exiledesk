@@ -4,8 +4,7 @@
   スイッチ tabKeep の中はタブごとに 1 枚 (置き場が v-show で並べる)、外は 1 枚
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { attachTurnTouch } from "./use-turn-touch";
+import { computed, ref } from "vue";
 import { VueFlow } from "@vue-flow/core";
 import Icon from "../../../components/ui/Icon.vue";
 import TreeBox from "./TreeBox.vue";
@@ -52,11 +51,6 @@ type LinkTo = { link?: boolean };
 const hideLink = (o: LinkTo): boolean => !!o.link;
 type SpotEdge = { id: string; jx: number; jy: number; to: Array<{ id: string; link?: boolean }>; backLines?: Array<{ id: string }> };
 /** 箱の本体の高さ (下の削減の帯を入れない。弧は本体の下の辺へ着く = 帯の下で止まらない、11-16 B2) */
-// 横向きで表示 (頁を 90 度回す) の間の指は木の枠で先に受け、頁の向きに戻して動かす・つまむ (use-turn-touch、S-94l)
-const canvasEl = ref<HTMLElement | null>(null);
-let offTurn: (() => void) | null = null;
-onMounted(() => { if (canvasEl.value) offTurn = attachTurnTouch(canvasEl.value, { vp: () => v.flow.viewport.value, put: v.put, pageZ: () => pageZ.value, min: () => v.minZoom.value, max: () => v.maxZoom.value }); });
-onBeforeUnmount(() => offTurn?.());
 /** (S-28h ④) 左の枠の後ろへ重ねている兄弟の畳み (左の枠が描かれている物だけ) */
 const stacks = computed(() => [...sf.folds.value.values()].filter((f) => f.stack && f.keep && doc.value.boxes[f.keep] && !sf.hidden.value.has(f.keep)));
 /** (S-28i) 縦の重ねの前の箱の手の札 (後ろに同じ段々で札を重ねる)。大きさは描いた札から、無ければ見込み */
@@ -108,7 +102,7 @@ const HEAD_TAG = 14;
   <component :is="'style'" v-if="spot">{{ spot.css }}</component>
   <!-- (S-28h ③) 引き戸で滑っている間だけ隠す箱・線・手の札 -->
   <component :is="'style'" v-if="slideCss">{{ slideCss }}</component>
-  <div ref="canvasEl" data-tree-canvas data-overflow-ok :data-spot="spot?.key" class="absolute inset-0 touch-none" :class="hand ? 'cursor-grab' : ''" :style="{ zoom: 1 / pageZ, ...grid, ...(!t.needBase.value ? { clipPath: `inset(0 0 0 ${laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)}px)` } : {}) }" @wheel="v.onWheel">
+  <div data-tree-canvas data-overflow-ok :data-spot="spot?.key" class="absolute inset-0 touch-none" :class="hand ? 'cursor-grab' : ''" :style="{ zoom: 1 / pageZ, ...grid, ...(!t.needBase.value ? { clipPath: `inset(0 0 0 ${laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)}px)` } : {}) }" @wheel="v.onWheel">
     <VueFlow :id="flowId" :default-viewport="{ x: 0, y: 0, zoom: pageZ }" :min-zoom="v.minZoom.value" :max-zoom="v.maxZoom.value"
       :nodes-draggable="false" :nodes-connectable="false" :elements-selectable="false"
       :pan-on-drag="true" :pan-on-scroll="false" :zoom-on-scroll="false" :zoom-activation-key-code="null" :zoom-on-double-click="false" :zoom-on-pinch="false"

@@ -62,7 +62,6 @@ const StageRecipesPage = defineAsyncComponent(() => import("../views/simulator/S
 import { inLesson } from "../state/tutorial/craft-lesson";
 import { isPhoneWidth } from "../utils/use-phone";
 import { setPcView, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
-import { turned } from "../utils/turn-page";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
 
@@ -171,11 +170,11 @@ window.addEventListener("resize", fitZoom);
 // 向きを変えた時・幅が変わったのに resize が来ない時もある (2026-10-13 確かめで外枠が 1024px のまま残った)
 window.addEventListener("orientationchange", fitZoom);
 window.visualViewport?.addEventListener("resize", fitZoom);
-// スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦のページ) は、横持ち (か「横向きで表示」で回している間) だけ PC の画面を縮めて出す (U-53d・S-94l・D-70c、スイッチ phonePcView)。
-// 縦持ちの間はスマホの画面のまま、ヘッダーの下を TurnSideways の案内にする。離れたら元のスマホの画面へ。替えた後に幅を測り直す
+// スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦のページ) は、横持ちの時だけ PC の画面を縮めて出す (U-53d・S-94l・D-70c)。
+// 縦持ちの間はスマホの画面のまま、ヘッダーの下を TurnSideways の案内 (木は見せない)。離れたら元のスマホの画面へ。替えた後に幅を測り直す
 watch(() => !feedbackPage.value && !recipesPage.value
   && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => { pcTreeShown.value = on; }, { immediate: true });
-watch(() => wantPc(turned.value), (on) => { setPcView(on); fitZoom(); }, { immediate: true });
+watch(() => wantPc(), (on) => { setPcView(on); fitZoom(); }, { immediate: true });
 </script>
 
 <template>
