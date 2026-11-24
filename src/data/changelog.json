@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.796",
+  "date": "2026-11-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで完成率 0% のまま提出した人も順位の表に載り、そのレシピも開けるようにしました (完成した人の下に提出の早い順)。",
+    "en": "Daily Challenge: submissions with a 0% finish rate now appear in the ranking (below those who finished, in order of submission), and their recipes can be opened too."
+   }
+  ]
+ },
+ {
   "v": "0.1.795",
   "date": "2026-11-24",
   "items": [
@@ -764,24 +776,6 @@
     "area": "",
     "text": "シミュレーター: 発現で狙う手で、候補 3 つ (反響のお告げなら引き直しの 3 つも) に狙いの MOD が出ても 1 つ目しか選んでいなかったのを直す (確率が窓の % どおりに)",
     "en": "Simulator: when revealing for a target, the run now picks the target mod if it appears anywhere among the 3 candidates (and the reroll with Omen of Abyssal Echoes), not only the first one, so the odds match the window %"
-   }
-  ]
- },
- {
-  "v": "0.1.756",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの挑戦の「保存」はデイリーの中だけに。シミュのレシピへの保存は完成形の下の「レシピに保存」から",
-    "en": "In the daily challenge, \"Save\" now keeps the tree inside the daily. To save it as a Simulator recipe, use \"Save as recipe\" under the final item"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの挑戦中にページを読み直すと、端末の保存場所が一杯の時にツリーが最初からになる不具合を直しました",
-    "en": "Fixed an issue in the daily challenge where reloading the page reset the tree to the start when the browser's storage was full"
    }
   ]
  }

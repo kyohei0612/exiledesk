@@ -1,4 +1,7 @@
 {
+  "0.1.796": [
+    "Daily Challenge: submissions with a 0% finish rate now appear in the ranking (below those who finished, in order of submission), and their recipes can be opened too."
+  ],
   "0.1.795": [
     "Today’s Daily topic is meant to be crafted with Sanctification. Minion skill levels can no longer be fractured (a note now says so)"
   ],
