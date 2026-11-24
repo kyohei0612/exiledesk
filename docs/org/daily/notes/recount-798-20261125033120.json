@@ -1,0 +1,91 @@
+{
+ "applied": true,
+ "at": "20261125033120",
+ "day": "2026-11-24",
+ "ver": "0.1.798 (6d6eb3fcb) の写し・束ねは DEV=false (本番の形、pathRng は RELEASED で入り)・runCost (16:00 の検算と同じ、打ち方から組み直し 100 人・お題の種)",
+ "note": "D-58c: 運の引き方を替えた版なので、組み直した数そのものに置き換える (オーナー OK 11-25)。before = 今の daily_tries の数、prod798 = 0.1.798 で組み直して回した数",
+ "rows": [
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nebea3da903fa4956",
+   "name": "バナナ",
+   "before": {
+    "cost": 1981.5,
+    "rate": 100
+   },
+   "prod798": {
+    "cost": 1774.1,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 1252590,
+   "at": 1795508978557
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nbd79699b49eb484c",
+   "name": "ごめんね",
+   "before": {
+    "cost": 2802.7,
+    "rate": 99
+   },
+   "prod798": {
+    "cost": 2692.7,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 829372,
+   "at": 1795509345866
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "n1894a87fe173428a",
+   "name": "MusePlayer",
+   "before": {
+    "cost": 0,
+    "rate": 0
+   },
+   "prod798": {
+    "cost": null,
+    "rate": 0
+   },
+   "same": false,
+   "usedMs": 2263438,
+   "at": 1795511178341
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nc610d20aa1a04995",
+   "name": "1",
+   "before": {
+    "cost": 1351.2,
+    "rate": 100
+   },
+   "prod798": {
+    "cost": 1449,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 3564944,
+   "at": 1795528139879
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "n95a32935fad64355",
+   "name": "やふやふ",
+   "before": {
+    "cost": 1595.7,
+    "rate": 100
+   },
+   "prod798": {
+    "cost": 1539.8,
+    "rate": 100
+   },
+   "same": false,
+   "usedMs": 1239600,
+   "at": 1795535893207
+  }
+ ],
+ "appliedAt": "2026-11-25T03:35 JST",
+ "applyNote": "D-58c (運の引き方を替えた 0.1.798 は組み直した数に置き換え)。オーナーの「当てて」の後。書いたのは 1・やふやふ・バナナ・ごめんねの 4 行 (daily_tries の cost・rate)、MusePlayer (0%) は触らない"
+}
