@@ -192,6 +192,11 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   f.onMoveStart((e) => { if (walkSet && (e.event as { sourceEvent?: unknown } | undefined)?.sourceEvent) walkTouched = true; });
   /** 開いた時の寄りを呼んだ回数 (S-147h: 木を変えた後の縮めが、木を開く・タブを替える時の寄りを上書きしないように見る) */
   let opens = 0;
+  /**
+   * 開いた時の寄せが一度でも済んだか。済む前の寄り (Vue Flow の既定 = 左上・100%) は keepView で覚えない: 木の頁が出た直後にベース選びへ移ると寄せの前の寄りを覚え、
+   * 同じベース (最初の木 = 金の指輪) で戻った時にそこへ戻してスタートが左上で切れた (11-24、動画の撮り)
+   */
+  let placed = false;
   /** 最後に開いた時の寄りを掛けた時刻 (その直後の並べ直しでは視点を動かさない) */
   let openAt = -OPEN_QUIET;
   /**
@@ -215,6 +220,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const half = late;
     const place = (l: number): Promise<void> => (half ? startTop(CALM_Z, false, wideAt(CALM_Z)) : wide(l) ? startTop(CALM_Z, false, true) : startTop(Math.max(l, OPEN_MIN)));
     await place(lv);
+    placed = true;
     openAt = performance.now();
     if (!late) return;
     // 箱の背が測れた後の並べ直しで木の幅が変わった時だけ、人が動かしていなければ置き直す
@@ -231,7 +237,8 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   /** 木の中身の目印 (ベースと箱の数。変わっていたら前の寄りは別の木の物) */
   const docKey = (): string => `${doc.value.base}|${Object.keys(doc.value.boxes).length}`;
   // 木の枠が隠れて幅 0 の間の寄りは覚えない (開いた時の寄せが効いていない寄りを、戻った時にそのまま戻してしまう。スイッチ viewFromZero)
-  const keepView = (): void => { if (!f.dimensions.value.width) { kept = null; return; } const v = f.getViewport(); kept = { x: v.x, y: v.y, zoom: v.zoom, key: docKey() }; };
+  // 開いた時の寄せがまだ一度も済んでいない面の寄り (Vue Flow の既定 = 左上・100%) も覚えない (placed)
+  const keepView = (): void => { if (!f.dimensions.value.width || !placed) { kept = null; return; } const v = f.getViewport(); kept = { x: v.x, y: v.y, zoom: v.zoom, key: docKey() }; };
   /**
    * 覚えた寄りへ戻す。覚えていない・木が変わった (新しいツリーでベースを選んだ等) 時は開いた時の寄り
    * (前は新しい木でも開く前の寄り (0, 0) へ戻し、スタートの箱が左上の完成形の窓の下に入った、10-26 夜オーナー「めっちゃかぶるやん」)
