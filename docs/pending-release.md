@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの最終チェック: アストリッドの創造性の刺し忘れを止まりに数えて入れるか聞く窓 (S-201d)・狙い無しのカオスで完成へ着かない箱を未設定に (S-201e)、スイッチ無し。オーナー 11-24「刺し忘れポップおｋ」 | ea375798e | シミュレーターの最終チェックで、アストリッドの創造性を差さないまま合流して止まる所があると「止まる前に入れますか？」と聞くようにしました ([入れる] で自動で差します)。狙う MOD を選んでいないカオスオーブで完成へ進まない箱も未設定として知らせます | The simulator's final check now asks "Insert it before it gets stuck?" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
