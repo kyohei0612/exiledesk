@@ -1,0 +1,57 @@
+{
+ "applied": true,
+ "at": "20261124191933",
+ "day": "2026-11-24",
+ "rows": [
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nebea3da903fa4956",
+   "name": "バナナ",
+   "before": {
+    "cost": 2377,
+    "rate": 75
+   },
+   "old": {
+    "cost": 1932.5,
+    "rate": 84
+   },
+   "neu": {
+    "cost": 1981.5,
+    "rate": 100
+   },
+   "after": {
+    "cost": 2426,
+    "rate": 91
+   },
+   "why": null,
+   "usedMs": 1252590,
+   "at": 1795508978557,
+   "matchOld": false
+  },
+  {
+   "topicId": "d2026-11-24",
+   "nickId": "nbd79699b49eb484c",
+   "name": "ごめんね",
+   "before": {
+    "cost": 2894.8,
+    "rate": 81
+   },
+   "old": {
+    "cost": 2894.8,
+    "rate": 81
+   },
+   "neu": {
+    "cost": 2802.7,
+    "rate": 99
+   },
+   "after": {
+    "cost": 2802.7,
+    "rate": 99
+   },
+   "why": null,
+   "usedMs": 829372,
+   "at": 1795509345866,
+   "matchOld": true
+  }
+ ]
+}
