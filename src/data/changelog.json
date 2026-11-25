@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.810",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの投稿の案内と投稿の後の画面で、機械が確かめる時刻を正しい「毎朝 9:00」に直しました",
+    "en": "Fixed the daily post screens to show the correct check time (9:00 JST each morning)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、外れの付き方で分かれた箱の名前に関係の無い「外れは一番下」などが付いていたのを直しました",
+    "en": "Fixed tree boxes split by how misses were added showing an unrelated \"miss lowest\" rank in their title"
+   }
+  ]
+ },
+ {
   "v": "0.1.809",
   "date": "2026-11-25",
   "items": [
@@ -806,18 +824,6 @@
     "area": "",
     "text": "デイリー: 一覧から昨日の上位を外し、PC では順位を広く・品を右端に並べてひとことが切れないようにしました",
     "en": "Daily: the list no longer shows yesterday’s top players; on PC the ranking is wider and items sit on the right so comments are not cut off"
-   }
-  ]
- },
- {
-  "v": "0.1.770",
-  "date": "2026-11-20",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 創生の樹でしか付かない MOD があるお題は、その MOD がフラクチャー済みの品からツリーで始まるようにしました。今日のお題の挑戦はリセットしました",
-    "en": "Daily: challenges with a mod only the Genesis Tree can add now start in the tree from an item with that mod already fractured. Today's challenge attempts have been reset"
    }
   ]
  }
