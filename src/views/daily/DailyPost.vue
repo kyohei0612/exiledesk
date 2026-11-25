@@ -1,6 +1,6 @@
 <!--
   DailyPost.vue — お題の投稿 (D-11〜D-15)。エミュはタブへ移らず、このページの中で開いて作る (D-12、?page=daily&q=post-emu)。口は 2 か所: 上 = エミュのアイテム、下 = poe.ninja / トレード / ゲームのコピーを貼る欄 (読みは 1 つ)。
-  どちらも同じ確かめの画面へ。投稿は機械が確かめて、通れば箱へ、落ちれば訳を出す (D-20)。サーバーの口 (daily-api → POST /daily/box) へ送り、16:00 の台本がもう一度確かめる
+  どちらも同じ確かめの画面へ。投稿は機械が確かめて、通れば箱へ、落ちれば訳を出す (D-20)。サーバーの口 (daily-api → POST /daily/box) へ送り、毎朝 9:00 の台本がもう一度確かめる (D-59)
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
@@ -115,7 +115,7 @@ const failText = (e: BoxError): string =>
     <template v-if="sent">
       <h2 class="g-brush daily-post-title">{{ sent.status === "no" ? tr("投稿は通らなかった", "The post was rejected") : tr("箱に入った", "Added to the craft box") }}</h2>
       <p v-if="sent.status === 'no'" data-daily-post-why class="mb-4 text-[15px]">{{ sent.why === "bad-word" ? tr("名前か一言に使えない言葉がある。言葉を直して投稿し直す。", "The name or note has a banned word. Change it and post again.") : sent.why === "not-full" ? notFull() : sent.why === "no-mods" ? tr("お題にできる MOD が無い。", "No usable mods.") : sent.why === "genesis-2" ? genesisWhy() : sent.why === "no-normal" ? tr("ジュエルはお題にできない (ノーマルの無いベース。デイリーは白い品から始める)。", "Jewels can't be daily topics (no normal rarity; the daily starts from a plain base).") : sent.why }}</p>
-      <p v-else-if="sent.status === 'wait'" data-daily-post-wait class="mb-4 text-[15px]">{{ tr("16:00 に機械が確かめて、通れば箱のお題になる。段の下限は全部 T1 になる。", "It's checked at 16:00 JST, and if it passes it becomes a challenge from the box. Every mod becomes T1 (top tier).") }}</p>
+      <p v-else-if="sent.status === 'wait'" data-daily-post-wait class="mb-4 text-[15px]">{{ tr("毎朝 9:00 に機械が確かめて、通れば箱のお題になる。段の下限は全部 T1 になる。", "It's checked at 9:00 JST each morning, and if it passes it becomes a challenge from the box. Every mod becomes T1 (top tier).") }}</p>
       <p v-else class="mb-4 text-[15px]">{{ tr("箱の投稿は 16:00 のお題に先に使われる。段の下限は全部 T1 になる。", "Posts in the box are used first for the 16:00 challenge. Every mod becomes T1 (top tier).") }}</p>
       <button type="button" class="g-btn" data-daily-post-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button>
     </template>
@@ -147,7 +147,7 @@ const failText = (e: BoxError): string =>
     </template>
     <template v-else>
       <h2 class="g-brush daily-post-title">{{ tr("作ってほしい装備を投稿する", "Post an item to be crafted") }}</h2>
-      <p class="daily-post-lead">{{ tr("投稿した装備は 16:00 に機械が確かめて、通ればクラフトボックスに入り、次のお題に先に使われる。下のどちらかから選ぶ。", "Posted items are checked at 16:00 JST. If they pass they go into the craft box and are used first for the next challenge. Pick one of the two below.") }}{{ tr(" MOD の数はいくつでもよい (ベースの上限より少なくても投稿できる)。", " Any number of mods is fine (fewer than the base allows is OK).") }}</p>
+      <p class="daily-post-lead">{{ tr("投稿した装備は毎朝 9:00 に機械が確かめて、通ればクラフトボックスに入り、次のお題に先に使われる。下のどちらかから選ぶ。", "Posted items are checked at 9:00 JST each morning. If they pass they go into the craft box and are used first for the next challenge. Pick one of the two below.") }}{{ tr(" MOD の数はいくつでもよい (ベースの上限より少なくても投稿できる)。", " Any number of mods is fine (fewer than the base allows is OK).") }}</p>
       <div class="daily-post-from">
         <section data-daily-from-emu>
           <h3 class="name mb-2 text-[17px] text-[var(--exile-color-text-title)]">{{ tr("エミュレーターのアイテムから", "From the Emulator") }}</h3>

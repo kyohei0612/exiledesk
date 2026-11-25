@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの投稿の確かめの時刻の字 (D-20・D-59、スイッチ無しの字の直し、投稿の後の画面・投稿の案内・一覧の自分の投稿の札。オーナーの見た目の OK 待ち) | (この commit、daily-post-time) | デイリーの投稿の案内と投稿の後の画面で、機械が確かめる時刻を正しい「毎朝 9:00」に直した | Fixed the daily post screens to show the correct check time (9:00 JST each morning) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
