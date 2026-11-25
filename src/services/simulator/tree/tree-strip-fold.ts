@@ -78,10 +78,14 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   fracChaosFolds(d, out);
   // (S-142s、スイッチ hitsSide。前のスイッチ foldEnds は 11-14 にここへまとめた) 行き先を指すだけの箱は 1 つでも 1 行の札に畳む
   // (11-14 オーナー「2段以上ならまとめたるか」「もはや1段も同じ枠あるから非表示でいいだろうし」)
+  // (案 S-51g、スイッチ sameOnce) 指すだけの箱は当たり・打った後も畳み、手の札のホバーで行き先を見せる。理想手の道の箱だけは畳まない
+  // (11-25 オーナー「同じ枠ならそもそも枠いらないから手の札ホバーで行先を格みたいな従来通りの動きでおｋ」「理想手以外かな？多分」)
+  const same = flag("sameOnce"), route = same ? routeSet(d) : null;
   for (const b of Object.values(d.boxes)) {
     // (S-142s、スイッチ pointShow) 当たり・打った後の指すだけの箱は畳まず、親の手の下に横に描く。外れ側は今どおり畳む
     // (11-25 オーナー「戻るのは戻していいよ前の仕様で好きだし。…ならこれ当たりMODだけしっかり出すでいいな確かに」。r/MXmUB7yN の 17 段目)
-    const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !(flag("pointShow") && hitSide(d.boxes[o]!)));
+    const shown = (c: TreeBox): boolean => flag("pointShow") && hitSide(c) && (!same || !!route?.has(c.id));
+    const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !shown(d.boxes[o]!));
     // その手の子に未設定 (手も行き先も無い・完成でない) が 1 つでもあれば ↩ は畳まない (11-14 オーナー「そもそも未設定あるならたたまないけど」)。
     // → 同じ枠へ・→ 同じ中身の箱の続きへ は未設定の兄弟がいても畳む (11-16 オーナー「同じ枠で2周目から変えるなんてことはないから畳むでOK」)
     const open = b.outs.some((o) => unset(d.boxes[o]));
