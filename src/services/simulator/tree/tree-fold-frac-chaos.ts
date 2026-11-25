@@ -15,6 +15,7 @@ import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
 import { flag } from "../../../web/release-flags";
+import { mateData, mateKey } from "./tree-mates";
 
 
 /**
@@ -64,7 +65,9 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
     if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || (out.has(b.id) && !ownDown)) continue;
     // (スイッチ sibOne、S-28h ④) フラクチャーを置いた箱も親の手と名前の組で組む = 親の手を問わない組 "F" を外す (オーナー 11-25「フラクチャーはおけ」)
     const frac = !flag("sibOne") && !!b.hand && effectOf(b.hand.currency) === "fracture";
-    const k = frac ? "F" : siblingKey(d, b);
+    // (スイッチ sibOne、兄弟の整理 ③ の試作) 写す兄弟と同じ鍵 (tree-mates の mateKey) で組む。段はこの下で足す
+    const md = flag("sibOne") ? mateData() : null;
+    const k = frac ? "F" : md ? mateKey(md, d, b.id) : siblingKey(d, b);
     if (k === null) continue;
     const r = `${flowDepth(d, b.id)}|${k}`;
     byRow.set(r, [...(byRow.get(r) ?? []), b]);
