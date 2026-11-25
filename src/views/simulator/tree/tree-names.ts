@@ -17,6 +17,7 @@ import { isRevealHand, stoneGoneAt, stoneOnlyGoneBy, veilKeep, veilPick } from "
 import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side";
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
+import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
 import { tr } from "../../../i18n/lang"; import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
 
@@ -165,7 +166,8 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で
   const base1 = namedGoneOf(k) ? (goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`)) : base0;
   // 偶然付いた狙いの箱 (S-21b、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
-  const base2 = oddOf(k).length ? tr(`${base1} · 狙いが付いた`, `${base1} · target added`) : base1;
+  const wl = wayLabelOf(k), base1w = wl ? tr(`${base1} (${wl[0]})`, `${base1} (${wl[1]})`) : base1; // 外れの付き方で分けた枝 (鍵 w:、S-60e2) は付き方を添える
+  const base2 = oddOf(k).length ? tr(`${base1w} · 狙いが付いた`, `${base1w} · target added`) : base1w;
   // 「いずれか」2 本以上 ☑ の消去で消えた本で分けた箱 (鍵 d: の ele1・ele2・ele12、S-10h2 ⑦) は、消えた本を完成形と同じ名前「① いずれかの元素耐性」で添える
   // (2 つの「狙いが消えた」が並んで見分けられなかった。11-23 オーナー「ア　ツリー上での表示もこの狙いＭＯＤの名前に合わせて実装して」、S-10h2 ⑥)
   const eg = b.out === "lost" ? eleGoneNos(k) : [], ga = eg.flatMap((n) => (doc0.memoAims ?? []).filter((a) => a.anyEle === n));

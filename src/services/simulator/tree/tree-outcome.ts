@@ -17,7 +17,7 @@ import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
-import { aimedOfSample, sampleAimed } from "./tree-judge";
+import { aimedOfSample, sampleAimed } from "./tree-judge"; import { wayKeyOf } from "./tree-way-key";
 import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
@@ -248,7 +248,8 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
   // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
   const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg) : undefined);
-  return nk ? { ...oc, junkKey: joinKeys(oc.junkKey, nk) } : oc;
+  const all = joinKeys(nk, wayKeyOf(data, doc, before, after, kept)); // 外れの付き方の増減も枝の鍵に (S-60e2、スイッチ wayBranch。比べ contentOf と同じ体で数える)
+  return all ? { ...oc, junkKey: joinKeys(oc.junkKey, all) } : oc;
 }
 /**
  * 狙いが消えた結果の、消えた残したい MOD の鍵 `d:<modId>,…` (S-27d (ア)「結果が 2 通り以上なら枠に分ける」)。

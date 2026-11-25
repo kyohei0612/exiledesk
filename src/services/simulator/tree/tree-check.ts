@@ -28,11 +28,13 @@ type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noD
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
 /** 合格を止めない知らせ: 戻り先と外れの体だけ違う (S-73)・完成にしていない完成の箱 (S-77、印は付けるが止めない) */
 export const NOTICE_KINDS: readonly CheckKind[] = ["shapeBody", "unfinished", "frameMiss", "frameDone", "frameMix"];
+/** 知らせか (スイッチ wayBranch の間、下に手のある箱に中身の違う形が着く frameMix は合格を止める = 知らせでない、S-27d の見張りの直し ア 11-25) */
+export const isNotice = (k: CheckKind): boolean => NOTICE_KINDS.includes(k) && !(k === "frameMix" && flag("wayBranch"));
 /**
  * 100 人回すを止める足りない所 = 未設定 (open) だけ (S-205 ③、11-07 オーナー「未設定がないならそのまま数値だしておｋ」)。
  * 止まり・輪・打てない手などは一覧に知らせとして残し、回した結果に止まった人の数で出る
  */
-export const blocksRun = (k: CheckKind): boolean => k === "open" || k === "runeMiss"; // 刺し忘れのルーンの止まりも未設定 (S-201d)
+export const blocksRun = (k: CheckKind): boolean => k === "open" || k === "runeMiss" || (k === "frameMix" && flag("wayBranch")); // 刺し忘れのルーンの止まりも未設定 (S-201d)
 /** text = 1 行の要約、detail = 開いた時だけ出す詳しい文 (止まりの訳、11-08) */
 export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string }
 

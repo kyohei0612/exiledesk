@@ -4,7 +4,7 @@
  */
 import { computed, ref, watch, type Ref } from "vue";
 import { guideOn, tidyOn, tidyStep, unsetBoxes } from "../../../services/simulator/tree/tree-junk-tidy";
-import { NOTICE_KINDS, type CheckIssue } from "../../../services/simulator/tree/tree-check";
+import { isNotice, type CheckIssue } from "../../../services/simulator/tree/tree-check";
 import type { TreeBox, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { tidyJunk } from "./tree-hand-plan";
 import { lanePath } from "../../../services/simulator/tree/tree-ideal-first";
@@ -23,7 +23,7 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   /** スタートだけの木は整理する物が無い (押せなくする、S-192) */
   const empty = computed(() => Object.keys(doc.value.boxes).length <= 1);
   /** 最終チェックで止まる人を送り出す箱 (S-72 の原因の箱) */
-  const stuck = computed(() => [...new Set((issues.value ?? []).filter((x) => !NOTICE_KINDS.includes(x.kind) && doc.value.boxes[x.boxId]).map((x) => x.boxId))]);
+  const stuck = computed(() => [...new Set((issues.value ?? []).filter((x) => !isNotice(x.kind) && doc.value.boxes[x.boxId]).map((x) => x.boxId))]);
   /** 光る箱 */
   const targets = computed(() => new Set(!guide.value ? [] : raw.value === "unset" ? unset.value : raw.value === "check" ? stuck.value : []));
   /** 帯の数も光る箱と同じ物差し (S-89b) */
