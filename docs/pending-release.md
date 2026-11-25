@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | wayBranch (シミュの枝不足 エ＋ア、S-60e2・S-201f。オーナー 11-25「不足枝おｋ」) | 9e4bf4750・ad6b077e6 (スイッチ 6c04dd643) | シミュの木: 外れの付き方 (エッセンス・合金など) が違う形も必ず別の枝に分け、足りない枝は「未設定」に出すように。回すと途中で止まる木のまま最終チェックが通らないように | Simulator tree: results that differ only by how a junk mod was added (essence, alloy, etc.) now always get their own branch, and missing branches show as unset, so a tree that would stall mid-run no longer passes the final check |
+| replySignal (返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む、U-36。オーナー 11-25「返事だけの道おｋ」。signal は置き済み f348a5df。本番に入った後の返事は reply.txt に足して pnpm deploy:signal だけ、入るまでは force.txt の 2 行目も) | b03de150a・e11dad765・4f9520941 | (中の物、書かない) | (internal, not listed) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
