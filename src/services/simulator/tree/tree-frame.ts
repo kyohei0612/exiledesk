@@ -26,7 +26,7 @@ import { bandCompare, frameGroupKey, frameHandOf, whittleCompare } from "./tree-
 import { carryEleNos, type MissAims } from "./tree-miss";
 import { withTreeTune } from "./tree-tune";
 import { setFlowShown } from "./tree-flow-once";
-import { reuseOf, stepSig } from "./tree-frame-reuse";
+import { keepSame, reuseOf, stepSig } from "./tree-frame-reuse";
 import { holdsAt } from "./tree-foresee";
 import { sureFracOn, sureFracture } from "./tree-sure-frac";
 import { divineBranches, isDivineAim } from "./tree-divine";
@@ -384,7 +384,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       const sig = stepSig(doc, b, kids), had = reuse.steps.get(id);
       if (had && had.f === f && had.sig === sig) { for (const [o, fr] of had.kids) frames.set(o, fr); extra.push(...had.extra); miss.push(...had.miss); cant.push(...had.cant); for (const x of had.mixed) mixed.add(x); continue; }
       const e0 = extra.length, m0 = miss.length, c0 = cant.length, x0 = mixed.size;
-      step(id, b, f, kids);
+      step(id, b, f, kids); keepSame(had, frames); // 子の代表が前と同じ中身なら前の物 (下の段の覚えが効く)
       reuse.steps.set(id, { f, sig, kids: kids.flatMap((o) => { const fr = frames.get(o); return fr ? [[o, fr] as [string, Frame]] : []; }), extra: extra.slice(e0), miss: miss.slice(m0), cant: cant.slice(c0), mixed: [...mixed].slice(x0) });
     } };
     /** 配置の 1 段: 箱 id (代表 f) の手から子の箱の代表を決める */
