@@ -50,6 +50,7 @@
 | 左側 (P) / 右側 (S) / 両側 (P・S) に外れ MOD が付いた (シミュの外れの箱の題、S-65d) | Miss mod added on the left (prefix) / on the right (suffix) / on both sides (prefix & suffix) |
 | 予期せぬ狙い MOD で止まった ○人 (シミュの 100 人回しの止まりの欄) | ○ stopped by an unexpected target mod |
 | 予測不可 / 予測不可 ○ 回 (シミュの 100 人回しの予期せぬ狙い MOD のカードの札と止まりの欄の頭の行の 3 つ目、S-33e ⑨) | unpredictable / ○ unpredictable |
+| 不具合を送る (シミュの止まりのカードの押し口、S-72h) | Send bug |
 | 詳細 (ボタン) | Details |
 | 満杯 | Full |
 | 空き | Open slot |
