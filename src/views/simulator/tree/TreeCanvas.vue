@@ -4,7 +4,7 @@
   スイッチ tabKeep の中はタブごとに 1 枚 (置き場が v-show で並べる)、外は 1 枚
 -->
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { VueFlow } from "@vue-flow/core";
 import Icon from "../../../components/ui/Icon.vue";
 import TreeBox from "./TreeBox.vue";
@@ -14,6 +14,9 @@ import TreeHandChip from "./TreeHandChip.vue";
 import TreeMergeLayer from "./TreeMergeLayer.vue";
 import TreeRunLayer from "./TreeRunLayer.vue";
 import TreeLaneTags from "./TreeLaneTags.vue";
+import TreeZoomHold from "./TreeZoomHold.vue";
+import { usePaneSizes } from "./use-pane-sizes";
+import { flag } from "../../../web/release-flags";
 import { LINE } from "./use-tree-edges";
 import { laneBandW } from "./tree-lane-band";
 import { BOX_H, BOX_W, type Aim, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -25,7 +28,16 @@ import { downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../..
 type Lane = { text: string };
 type ChipEdge = { chip?: unknown };
 const props = defineProps<{ tabKey: number; page: PageCtx }>();
+/** (S-09c2) 木を動かしても面の中身を作り直さない */
+const PANE_HOLD = flag("paneHold");
 const root = ref<HTMLElement | null>(null);
+/** (S-09c2) 倍率と移動が掛かる層 (Vue Flow の .vue-flow__transformationpane)。面の中身を Teleport でここへ出す (出来るまで待つ) */
+const paneEl = ref<HTMLElement | null>(null);
+onMounted(() => {
+  let n = 0;
+  const find = (): void => { paneEl.value = root.value?.querySelector<HTMLElement>(".vue-flow__transformationpane") ?? null; if (!paneEl.value && n++ < 60) requestAnimationFrame(find); };
+  find();
+});
 // 置き場の手と窓 (全部の面で同じ物) と、この面の作り (テンプレートは切り出す前と同じ名前で使う。ref は上の段なので自動で外れる)
 const { t, hand, panel, jt, glowOf, tr100, issueOf, startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick } = props.page;
 const { flowId, pageZ, grid, lanes, v, sf, doc, plus, backLabel, viewOnly, zoom, inv, chipInv, bd, onPlus, hoverBox, shownEdges, edgeHot, rv, posOf, chipRoom, passes, merged, linesAll, shown, plusLine, slideCss } = useTreeSurface(props.tabKey, props.page, root);
@@ -60,10 +72,13 @@ const stacks = computed(() => [...sf.folds.value.values()].filter((f) => f.stack
 const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: number } | null => {
   const e = (shownEdges.value as Array<{ id: string; jx: number; jy: number; chip?: unknown }>).find((x) => x.id === id && x.chip);
   if (!e) return null;
-  const el = root.value?.querySelector<HTMLElement>(`[data-tree-hand][data-hand-of="${id}"]`);
-  return { x: e.jx, y: e.jy, w: el?.offsetWidth || 150, h: el?.offsetHeight || 28, k: chipInv.value };
+  // (S-09c2、paneHold) 大きさは控えから (無ければ前と同じく描いた札から)
+  const c = sizes.hand(id), el = c ? null : root.value?.querySelector<HTMLElement>(`[data-tree-hand][data-hand-of="${id}"]`);
+  return { x: e.jx, y: e.jy, w: (c ? c.w : el?.offsetWidth) || 150, h: (c ? c.h : el?.offsetHeight) || 28, k: chipInv.value };
 };
-const bodyH = (id: string): number => root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight || v.flow.findNode(id)?.dimensions.height || BOX_H;
+/** (S-09c2、スイッチ paneHold) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない)。閉じている時は控えず、前と同じく毎回 DOM から読む */
+const sizes = usePaneSizes(root, PANE_HOLD, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
+const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
 /**
  * (linkChipHover) ↩ を持つ描いた箱 (「↩ n 段目へ戻る」の枠) に乗せた時も、手の札と同じく戻り先を照らし、箱の上の辺から青い弧で引っ張る
  * (11-16 オーナー「前の段に戻るは青線で引っ張るんでしょライトアップして　手の札と枠両方実装しないとダメじゃね」)
@@ -120,8 +135,13 @@ const HEAD_TAG = 14;
           @clear-back="t.edit((d: TreeDoc) => clearBack(d, id))" @done="onDone(doc.boxes[id]!)" @fail="onFail(doc.boxes[id]!)"
           @note="panel = { kind: 'note', id }" @base="t.goalPage.value = 1" @issue="openIssues" @back-go="goBack(doc.boxes[id]!)" @checked="t.edit((d: TreeDoc) => { delete d.boxes[id]!.check; })" @hover="(on) => (hoverBox = on ? id : hoverBox === id ? null : hoverBox)" />
       </template>
-      <!-- Vue Flow の倍率と移動が掛かる層: 線は箱の後ろ (z-index -1)、打つ手の札・引っ張る線・戻りの弧は箱の前 -->
-      <template #zoom-pane>
+    </VueFlow>
+  </div>
+      <!-- Vue Flow の倍率と移動が掛かる層 (.vue-flow__transformationpane) の一番後ろへ出す: 線は箱の後ろ (z-index -1)、打つ手の札・引っ張る線・戻りの弧は箱の前。
+           (S-09c2、スイッチ paneHold) Vue Flow の #zoom-pane に置くと、Vue Flow が木を動かすたびに中身をまるごと描き直させる (渡すだけの差し込み口なので値が同じでも替える) ため、
+           この面の描き方の中に置いて Teleport で層へ出す。中身は包みの部品の中で描き、使う値が替わった時だけ描き直す。閉じている時は視点の印で前と同じく動かすたびに描き直す -->
+      <Teleport v-if="paneEl" :to="paneEl">
+        <TreeZoomHold :tick="PANE_HOLD ? undefined : `${v.flow.viewport.value.x}|${v.flow.viewport.value.y}|${v.flow.viewport.value.zoom}`">
         <svg data-tree-lines class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" style="z-index: -1">
           <!-- 札 → 下の箱は矢印なしで箱の上の縁までまっすぐ (箱 → 札の線と同じ形、10-25 オーナー「ここと同じにしようか」) -->
           <g v-for="e in shownEdges" :key="e.id" data-tree-edge :data-edge-id="e.id" :data-hot="edgeHot(e) || undefined" :opacity="hoverBox && !edgeHot(e) ? 0.3 : 1" :filter="edgeHot(e) ? 'drop-shadow(0 0 4px rgba(243,194,107,0.9))' : undefined">
@@ -156,9 +176,8 @@ const HEAD_TAG = 14;
           <defs><marker id="tree-arrow-drag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" :fill="LINE.back" /></marker></defs>
           <path v-if="plusLine" data-tree-plus-line :d="plusLine" :stroke="LINE.back" stroke-width="3" stroke-linecap="round" fill="none" marker-end="url(#tree-arrow-drag)" />
         </svg>
-      </template>
-    </VueFlow>
-  </div>
+        </TreeZoomHold>
+      </Teleport>
   </div>
 </template>
 

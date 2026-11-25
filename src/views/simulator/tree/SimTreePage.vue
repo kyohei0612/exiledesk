@@ -18,7 +18,7 @@ import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import SiteSkinPicker from "../../../components/for-share/SiteSkinPicker.vue";
 import PhoneViewPage from "../phone/PhoneViewPage.vue";
 import TreeJewelNote from "./TreeJewelNote.vue"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
-import { isViewOnly, useViewOnly } from "../../../utils/view-only";
+import { isViewOnly, useViewOnly } from "../../../utils/view-only"; import { guideOn } from "../../../utils/phone-pc-view";
 import TreeBox from "./TreeBox.vue"; import { useTreeDraft } from "./use-tree-draft"; import { useActLog } from "./act-log";
 import TreeOverlays from "./TreeOverlays.vue"; import SimTutorialGuide from "../tutorial/SimTutorialGuide.vue"; import TreeGoalCard from "./TreeGoalCard.vue"; import { simAct, simOp } from "../../../web/track";
 import { tidyView } from "./use-row-settle";
@@ -66,6 +66,8 @@ const viewWidth = useViewOnly();
 /** スマホの端末はベース選び・完成の MOD を組める (S-94l2、phoneGoalSteps)。見るだけはツリーの段だけ */
 const PHONE_GOAL = phoneGoalSteps();
 const viewPhone = computed(() => viewWidth.value && !(PHONE_GOAL && treeStep.value !== "tree"));
+/** (U-53d2 ①、スイッチ guideNoTree) スマホの縦の案内の間は木の頁を何も描かない (案内の下に隠れる。前は案内の裏で見るだけの画面を描き、向きを替えるたびに木ごと作り直していた) */
+const noTreeUnderGuide = computed(() => flag("guideNoTree") && guideOn());
 // エンジンの設定 (触媒・聖別の倍率・MOD の重み) は開いている間この木の値 (use-tree-tune.ts)
 useTreeTune(doc, t.edit);
 /** 右の欄 (箱を選んだ時だけ) */
@@ -379,7 +381,8 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = S-196f2) -->
-    <PhoneViewPage v-if="viewPhone" />
+    <template v-if="noTreeUnderGuide" />
+    <PhoneViewPage v-else-if="viewPhone" />
     <template v-else>
     <!-- 題の帯「クラフトの道 (ツリー)」はツリーのページでは出さない (10-26 夜オーナー「いらんわ」)。流れの帯は木の枠の中の一番上 -->
     <!-- ベース選びの段だけ、エミュのベース選び (StageBasePage) と同じ「ベースを選ぶ」の銘板の帯 (U-49。11-03 オーナー「ヘッダー表示してあげていいよシミュも」) -->

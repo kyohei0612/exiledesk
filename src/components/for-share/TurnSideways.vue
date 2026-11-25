@@ -21,6 +21,9 @@ import { setTurned, turned } from "../../utils/turn-page";
 import { dailyPage } from "../../state/web-page";
 import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
 import { canGoBack, closeTurned, leaveUnsaved, openDailyPage, openTreePage, setTurnedOut } from "../../web/page";
+import { flag } from "../../web/release-flags";
+/** (U-53d2 ②、スイッチ guideTiltStop) 絵は 3 回揺れて横に倒れた形で止まる */
+const TILT_STOP = flag("guideTiltStop");
 
 const on = computed(() => guideOn());
 const daily = computed(() => dailyPage.value?.view === "start");
@@ -101,7 +104,7 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
       <span class="turn-sideways-what-k">{{ tr("レシピ", "Recipe") }}</span>
       <b>{{ what.name }}</b><span v-if="what.base" class="turn-sideways-what-base">{{ what.base }}</span>
     </p>
-    <div class="turn-sideways-phone" aria-hidden="true"><span /></div>
+    <div class="turn-sideways-phone" :class="{ 'turn-sideways-phone-stop': TILT_STOP }" aria-hidden="true"><span /></div>
     <p class="turn-sideways-title">{{ tr("このツリーは横向きで見る画面です", "This tree is shown in landscape") }}</p>
     <p class="turn-sideways-sub">
       {{ tr("スマホを横に倒すと PC と同じ画面になります。", "Turn your phone sideways and the full PC layout appears.") }}<br>
@@ -198,6 +201,8 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
   border-radius: 3px;
   background: currentColor;
 }
+/* (U-53d2 ②) 3 回で止める: 行き来の 3 回目は倒れる向きなので、そのまま横の形で残す */
+.turn-sideways-phone-stop { animation-iteration-count: 3; animation-fill-mode: forwards; }
 @keyframes turn-sideways-tilt {
   from { transform: rotate(0deg); }
   to { transform: rotate(-90deg); }
