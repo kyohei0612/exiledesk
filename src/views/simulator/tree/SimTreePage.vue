@@ -314,7 +314,7 @@ const checkBusy = computed((): { text: string; n?: number; of?: number } | null 
   const p = progress.value;
   return !p ? { text: tr("精査の準備中", "Preparing") } : p.phase === "walk" ? { text: tr("5 人を辿っている", "Walking runs"), n: p.n, of: p.of } : { text: tr("30 人を回している", "Running"), n: p.n, of: p.of };
 });
-async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; await S().sf.openFor(id); void v.reveal(S().bd.drawnId(id), true); } // 箱の無い要確認 (S-89c ③) は寄らない
+async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; const at = S().sf.shownUp(id); await S().sf.openFor(at); void v.reveal(S().bd.drawnId(at), true); } // (S-72h) 描かない箱は描く一番近い親へ // 箱の無い要確認 (S-89c ③) は寄らない
 /** 整列して、全体に合わせる (1 つ戻すで元の並びへ)。出ている面の木・高さ・札の幅・並べの控えで */
 function tidyNow(): void { const c = S(); tidyView(c.doc, c.measureBox, c.chipNatural, c.kept); }
 watch(() => panel.value?.id, (id) => { if (id) { v.noteSpot(id); setTimeout(() => void v.revealSpot(id), 0); } });

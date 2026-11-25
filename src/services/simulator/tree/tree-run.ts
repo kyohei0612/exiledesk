@@ -105,7 +105,7 @@ export interface TreeRunResult {
   /** 完成の箱に着いたが doneOk が false を返した人の箱ごとの数 (failed・failAt にも入っている。doneOk を渡さない時は空) */
   unmetAt: Record<string, number>;
   /** 手が打てずに止まった箱の、最初の 1 人の理由・着いた形・通った戻りの箱 (古い順、重ねない)。精査がどの外れ・どの戻りが元かを出す (10-22) */
-  stuckWhy: Record<string, { reason: string; /** 止まり方の 1 行の要約 (10 種、11-08。詳しい文は reason) */ short?: string; item: StageItem; backs: string[]; /** 着いてから形の合う箱へ移った時の、着いた箱 (古い順) */ moved?: string[]; noBox?: boolean; /** 未設定の箱 (手も戻りも無い) で止まった (oddStop の予期せぬに数えない) */ open?: boolean; /** 人が組んだ木の途中で行き先が無い止まり = サイトの不具合 (S-72f、札は要望へ促す 1 行) */ bug?: boolean; /** 当たるまでを この回数打っても当たらずに止まった (untilHit) */ spam?: number }>;
+  stuckWhy: Record<string, { reason: string; /** 止まり方の 1 行の要約 (10 種、11-08。詳しい文は reason) */ short?: string; item: StageItem; backs: string[]; /** 着いてから形の合う箱へ移った時の、着いた箱 (古い順) */ moved?: string[]; noBox?: boolean; /** 未設定の箱 (手も戻りも無い) で止まった (oddStop の予期せぬに数えない) */ open?: boolean; /** 人が組んだ木の途中で行き先が無い止まり = サイトの不具合 (S-72f、札は要望へ促す 1 行) */ bug?: boolean; /** 当たるまでを この回数打っても当たらずに止まった (untilHit) */ spam?: number; /** 中身の違いで止まった時の手の箱と行き先の箱・違う所 (止まりのカード、S-72h) */ from?: string; to?: string; diff?: string[] }>;
   /** 沼った場所: 打ち止めの人を一番多く前の段へ戻した元の手の箱 (戻されない人は最後の方で一番多く通った箱、S-72・tree-run-swamp) */
   loopAt: Record<string, number>;
   /** 戻された先で一番多く打ち直した箱 → 戻される元・人数・戻された回数の合計 (S-72、古い結果には無い) */
@@ -138,7 +138,7 @@ export interface TreeRunResult {
 }
 
 export type End = "done" | "capped" | "stuck" | "failed";
-interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** 止まりの窓の中身 (打てなかった手・邪魔した MOD、スイッチ stopWin) */ oddWhat?: OddWhat; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number } }
+interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** 止まりの窓の中身 (打てなかった手・邪魔した MOD、スイッチ stopWin) */ oddWhat?: OddWhat; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number; from?: string; to?: string; diff?: string[] } }
 
 /** 1 人の手の上限 (S-71、11-24 に 20,000 → 50,000。100,000 は沼る木の 100 人回しが 5 倍に延びた) */ export const CAP_STEPS = 50000;
 const startItemOf = (data: PatchData, doc: TreeDoc, rng: () => number): StageItem => startOf(data, doc, rng).item;
@@ -306,7 +306,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 結果の箱の中身と違えば中身の同じ箱へ (S-64)。無ければ結果の箱で止まる (未設定)
     arrive(next, item, before);
     const to = routeOf(data, doc, j, next, item, aimed);
-    if (!to) { visits.push({ box: next, cost }); return fin({ end: "stuck", cost, at: next, visits, uses, restarts, odd, why: { ...otherShapeText(data, doc, at, next, item, aimed), item, noBox: true, bug: true } }); }
+    if (!to) { visits.push({ box: next, cost }); return fin({ end: "stuck", cost, at: next, visits, uses, restarts, odd, why: { ...otherShapeText(data, doc, at, next, item, aimed), item, noBox: true, bug: true, from: at, to: next } }); }
     if (to !== next) { visit(next, true); blame = next; item = passSameHi(data, doc, b, next, to, item); }
     at = to;
   }
@@ -323,7 +323,7 @@ export function boxWord(doc: TreeDoc, id: string): string {
 /**
  * 手の結果が結果の箱の見本と違う形で、同じ形の箱も無くて止まった人の文 (S-64): 元の手の箱を名指しし、次に押す物まで書く
  */
-function otherShapeText(data: PatchData, doc: TreeDoc, from: string, to: string, item: StageItem, aimed: ReadonlySet<string>): { reason: string; short: string } {
+function otherShapeText(data: PatchData, doc: TreeDoc, from: string, to: string, item: StageItem, aimed: ReadonlySet<string>): { reason: string; short: string; diff: string[] } {
   // 名前は品で引く (骨は部位で名前が変わる。品が無いと鍵「desecrate_ancient」のまま出た、要望 b3956330)
   const h = doc.boxes[from]?.hand, name = h ? nameOfKey(h.currency, item) : "";
   // 違う所は判定 (fitsItem) と同じ部品から (tree-judge の contentDiff)。言えない時だけ前の側の数
@@ -332,7 +332,7 @@ function otherShapeText(data: PatchData, doc: TreeDoc, from: string, to: string,
   const whyJa = s ? `見本 ${ja(s.item)}・この人 ${ja(item)}` : `違う所: ${diff.join("・")}`, whyEn = s ? `example ${en(s.item)}, this run ${en(item)}` : `differs: ${diff.join(", ")}`;
   const reason = tr(`${boxWord(doc, from)}の手「${name}」の後に、${boxWord(doc, to)}の見本と形の違う人がいる (${whyJa})。この形の箱がツリーに無い。次に押す物: ${boxWord(doc, from)}の手を替えるか、同じ形の箱に手を決める (手を決めると、この人はその箱へ進む)`,
     `After "${name}" at ${boxWord(doc, from)}, some runs differ from the example at ${boxWord(doc, to)} (${whyEn}). No box has this shape. Next: change the craft at ${boxWord(doc, from)}, or give a box of the same shape a craft (this run then moves there)`);
-  return { reason, short: STOP.shape(diff[0] ?? (s ? tr(`見本 ${ja(s.item)}・この人 ${ja(item)}`, `example ${en(s.item)}, this run ${en(item)}`) : "")) };
+  return { reason, diff, short: STOP.shape(diff[0] ?? (s ? tr(`見本 ${ja(s.item)}・この人 ${ja(item)}`, `example ${en(s.item)}, this run ${en(item)}`) : "")) };
 }
 /**
  * 止まり方の 1 行の要約 (10 種、11-08 オーナー「普通に日本語がいみわからんな要約の」→ 前の部長の案に「それでおｋ」)。
