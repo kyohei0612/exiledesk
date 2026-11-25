@@ -118,8 +118,8 @@ onBeforeUnmount(() => ro?.disconnect());
     </div>
     <!-- 完成形をエミュで試す (S-211、畳んだ時も出す) -->
     <button v-if="n" type="button" data-tree-goal-emu class="g-btn sm mt-1.5 w-full"
-      :title="tr('完成形の品をそのままエミュに載せる (枠を超える時は同じベースの白で開く)', 'Open the final item as-is in the emulator (a fresh base if it exceeds the affix limits)')"
-      @click="void openEmuWithGoals(t.doc.value.base, t.doc.value.itemLevel, emuGoals())">{{ tr("エミュで試す →", "Try in the emulator →") }}</button>
+      :title="tr('完成形の品をそのままエミュレーターに載せる (枠を超える時は同じベースの白で開く)', 'Open the final item as-is in the emulator (a fresh base if it exceeds the affix limits)')"
+      @click="void openEmuWithGoals(t.doc.value.base, t.doc.value.itemLevel, emuGoals())">{{ tr("エミュレーターで試す →", "Try in the emulator →") }}</button><!-- 略さない (11-25 オーナー「ちゃんとエミュレーターへって書いてあげて」) -->
     <TreeOrbAsk v-if="orbAsk.length" :mod-ids="orbAsk" @close="orbAsk = []" />
     <TreeTierBulk v-if="tierOpen" @close="tierOpen = false" @lowered="(ids) => (orbAsk = [...new Set([...orbAsk, ...ids])])" />
   </div>
