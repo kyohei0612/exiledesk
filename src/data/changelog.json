@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.809",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、前の段へ戻るだけの細い箱を出さず、手の札の横に「↩ n 段目へ」と出すようにしました",
+    "en": "In the Simulator tree, results that only go back to an earlier step no longer show as a thin box; the craft tag shows \"↩ To step n\" instead"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、アビスのエッセンスの紋章がプレフィックスに付く場合とサフィックスに付く場合を、1 つにまとめず 2 つの枝で出すようにしました",
+    "en": "In the Simulator tree, the Essence of the Abyss mark landing on a prefix and on a suffix now show as two separate branches instead of one"
+   }
+  ]
+ },
+ {
   "v": "0.1.808",
   "date": "2026-11-25",
   "items": [
@@ -800,36 +818,6 @@
     "area": "",
     "text": "デイリー: 創生の樹でしか付かない MOD があるお題は、その MOD がフラクチャー済みの品からツリーで始まるようにしました。今日のお題の挑戦はリセットしました",
     "en": "Daily: challenges with a mod only the Genesis Tree can add now start in the tree from an item with that mod already fractured. Today's challenge attempts have been reset"
-   }
-  ]
- },
- {
-  "v": "0.1.769",
-  "date": "2026-11-20",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: ツリーの「外れ MOD」の行に段の数 (P1 など) を出さないようにしました",
-    "en": "Simulator: miss mod rows in the tree no longer show a tier number (P1 etc.)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: 狙うMODの一括ティア調整で、一度下げた段を上げ直せるようにしました",
-    "en": "Simulator: in Adjust target mod tiers, you can now raise a tier again after lowering it"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧: スマホで段の表の右の数字が MOD の文に重なっていたのを直しました",
-    "en": "Mod list: on phones, the numbers on the right of the tier table no longer overlap the mod text"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧: MOD の文が言葉の途中で折り返さないようにしました",
-    "en": "Mod list: Japanese mod text now wraps between words instead of mid-word"
    }
   ]
  }

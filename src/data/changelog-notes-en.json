@@ -1,4 +1,8 @@
 {
+  "0.1.809": [
+    "In the Simulator tree, results that only go back to an earlier step no longer show as a thin box; the craft tag shows \"↩ To step n\" instead",
+    "In the Simulator tree, the Essence of the Abyss mark landing on a prefix and on a suffix now show as two separate branches instead of one"
+  ],
   "0.1.808": [
     "Emulator and Simulator: Essence of the Abyss now places the Mark of the Abyssal Lord on a random open side (prefix or suffix) after removing a mod, instead of always the removed mod's side"
   ],
