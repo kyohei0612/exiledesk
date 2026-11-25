@@ -9,7 +9,6 @@ import type { PatchData } from "../../craft-stage/engine";
 import { bothOf, type TreeDoc } from "./tree-model";
 import { markOf } from "./tree-ele-mark";
 import { frameOfDoc } from "./tree-frame";
-import { sampleOf } from "./tree-sample";
 import { lvPart } from "./tree-whittle";
 import { routeSet } from "./tree-ideal-first";
 import { handKeyOf } from "./tree-fold-frac-chaos";
@@ -19,19 +18,27 @@ let dataOf: () => PatchData | null | undefined = () => null;
 export const setMateData = (f: () => PatchData | null | undefined): void => { dataOf = f; };
 export const mateData = (): PatchData | null | undefined => dataOf();
 
-/** 箱 id の兄弟の鍵。同じ鍵の箱どうしが兄弟 (段は問わない) */
-export function mateKey(data: PatchData, d: TreeDoc, id: string): string | null {
+/**
+ * 木の全部の箱の兄弟の鍵を 1 回で (箱 id → 鍵、入れない箱は null)。代表の品の枠 (frameOfDoc) と理想手の道 (routeSet) は 1 回だけ作る
+ * (前は箱ごとに作り、木全体の印を毎回作り直して戦争屋の弓 184 箱で 1 手 8 秒、11-25 オーナー「前みたいに一瞬で」)。
+ * 呼ぶ側は 1 回の描き・1 回の写しの中で使い回し、木を変えたら作り直す
+ */
+export function mateKeys(data: PatchData, d: TreeDoc): Map<string, string | null> {
+  const frames = frameOfDoc(data, d).frames, route = routeSet(d), out = new Map<string, string | null>();
+  for (const b of Object.values(d.boxes)) out.set(b.id, keyOf(d, b.id, frames.get(b.id), route));
+  return out;
+}
+type Frame = { aimed: Iterable<string>; item: { prefixes: Array<{ modId: string; fractured?: boolean }>; suffixes: Array<{ modId: string; fractured?: boolean }> } };
+function keyOf(d: TreeDoc, id: string, f: Frame | undefined, route: ReadonlySet<string> | null): string | null {
   const b = d.boxes[id];
-  if (!b || b.out === "pass" || b.out === "start" || lvPart(b.junkKey)) return null;
+  if (!b || b.out === "pass" || b.out === "start" || lvPart(b.junkKey) || !f) return null;
   const hk = handKeyOf(d, d.boxes[b.parent ?? ""]);
   if (!hk) return null;
-  const f = frameOfDoc(data, d).frames.get(id);
-  if (!f) return null;
-  const names = JSON.stringify([[...f.aimed].sort(), [...f.item.prefixes, ...f.item.suffixes].filter((m) => m.fractured).map((m) => m.modId).sort()]);
-  let n = -1;
-  try { const it = sampleOf(data, d, id, 1)?.item; if (it) n = it.prefixes.length + it.suffixes.length; } catch { /* 見本が作れない = -1 */ }
+  const mods = [...f.item.prefixes, ...f.item.suffixes];
+  const names = JSON.stringify([[...f.aimed].sort(), mods.filter((m) => m.fractured).map((m) => m.modId).sort()]);
   const both = bothOf(b.junkKey).sort().join("+");
   const gone = (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "";
-  const route = routeSet(d), on = route ? (route.has(b.id) ? "R" : "-") : "";
-  return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names, n, both, gone, on]);
+  const on = route ? (route.has(b.id) ? "R" : "-") : "";
+  // 残っている MOD の数は代表の品から (前は箱ごとに見本を作り直した)
+  return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names, mods.length, both, gone, on]);
 }

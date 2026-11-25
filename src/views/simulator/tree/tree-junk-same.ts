@@ -7,7 +7,7 @@
  * 手を消した箱 (sameOff) は兄弟枠に入れず、写す元にもしない
  */
 import type { PatchData } from "../../../services/craft-stage/engine";
-import { sameHand, subtree, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { clearHand, sameHand, subtree, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { flag } from "../../../web/release-flags";
 import { handPickOf } from "../../../services/simulator/tree/tree-recipe-v1";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
@@ -18,7 +18,8 @@ import { craftStage } from "../../../state/craft-stage";
 import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
-import { mateKey } from "../../../services/simulator/tree/tree-mates";
+import { mateKeys } from "../../../services/simulator/tree/tree-mates";
+import { routeSet } from "../../../services/simulator/tree/tree-ideal-first";
 
 /** 同じ外れに数える結果の種類 (当たり・完成への道・塞がった箱は入れない) */
 const KINDS = new Set(["junk", "junkGone", "lost", "any"]);
@@ -32,10 +33,10 @@ const lvFrame = (b: TreeBox): boolean => !!lvPart(b.junkKey);
 /** id の箱と同じ外れの種類のほかの箱 (決めの有無は見ない、木の並びの順)。同じ手の親の同じ種類の結果。フラクチャーで固定された箱どうしは固定された狙いも同じ物だけ */
 export function frameMates(d: TreeDoc, id: string): TreeBox[] {
   const b = d.boxes[id];
-  // (スイッチ sibOne、兄弟の整理 ③ の試作) 重ねる兄弟と同じ鍵 (tree-mates の mateKey、段は問わない・当たりも入れる) で組む
+  // (スイッチ sibOne、兄弟の整理 ③ の試作) 重ねる兄弟と同じ鍵 (tree-mates の mateKeys、段は問わない・当たりも入れる) で組む
   if (flag("sibOne")) {
-    const data = craftStage.data.value, k = data ? mateKey(data, d, id) : null;
-    return k === null ? [] : Object.values(d.boxes).filter((o) => o.id !== id && mateKey(data!, d, o.id) === k);
+    const data = craftStage.data.value, keys = data ? mateKeys(data, d) : null, k = keys?.get(id) ?? null; // 鍵は 1 回で全部 (箱ごとに作ると 1 手 8 秒)
+    return k === null ? [] : Object.values(d.boxes).filter((o) => o.id !== id && keys!.get(o.id) === k);
   }
   const ph = b?.parent ? d.boxes[b.parent]?.hand : null;
   if (!b || !ph || !(KINDS.has(b.out) || fracHit(d, id)) || lvFrame(b)) return [];
@@ -69,6 +70,12 @@ function modCountOf(data: PatchData, d: TreeDoc, id: string): number {
  */
 export function redoMatesOf(d: TreeDoc, id: string): string[] {
   const b = d.boxes[id];
+  // (スイッチ sibOne、11-25 オーナー「理想手で変えたら兄弟リセットはあたりまえよね」「理想手だけそのルールにしたら多分上手くいくはず」)
+  // 理想手の道の箱で替えた時 = 手のある兄弟を全部 (個別に替えた兄弟も) 新しい手に置き直し、兄弟の木も消す。道の外の兄弟で替えた時 = その箱だけ (替え直す兄弟なし)
+  if (flag("sibOne")) {
+    if (!b?.hand || b.sameOff || !routeSet(d)?.has(id)) return [];
+    return frameMates(d, id).filter((o) => (!!o.hand || !!o.sameOff) && !o.autoAnnul && !o.back && !o.done).map((o) => o.id);
+  }
   if (!flag("checkMissOpen") || !b?.hand || b.sameOff) return [];
   const mine = handPickOf(d, b);
   if (!mine) return [];
@@ -144,6 +151,20 @@ export function pickFoldMirrors(data: PatchData, d: TreeDoc, src: string, ids: r
   }
 }
 
+/**
+ * (スイッチ sibOne、S-190d) 理想手の道の箱で手を替えた時、兄弟 ids は前の手・下の木・印 (手を消した印も) を持たない新しい木として生まれ直し、新しい手を写す
+ * (11-25 オーナー「理想手だけ変えると兄弟にも毎回新しいツリーとして生まれ変わるから写されるでいいかな」)。打てない・設定が意味を持たない兄弟は手の無い枠に戻す。呼ぶ側の edit の中で、src に置いた後
+ */
+export function rebornMates(data: PatchData, d: TreeDoc, src: string, ids: readonly string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void {
+  for (const id of ids) {
+    const b = d.boxes[id];
+    if (!b || b.done) continue;
+    clearHand(d, id); delete b.sameOff; delete b.touched; delete b.redoAt;
+    if (!playable(data, d, id, h, pre) || !fitsAt(data, d, src, id, h, aims)) continue;
+    holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
+  }
+}
+
 /** 決めた手を同じ外れのほかの箱にも置く (呼ぶ側の edit の中で、元の箱 src に置いた後)。間に自動でつながった箱・設定が意味を持たない箱 (fitsAt) は飛ばす */
 export function pickSameJunk(data: PatchData, d: TreeDoc, src: string, ids: string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void {
   for (const id of ids) {
@@ -151,3 +172,6 @@ export function pickSameJunk(data: PatchData, d: TreeDoc, src: string, ids: stri
     holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
   }
 }
+/** 決め直しの兄弟へ新しい手を置く (スイッチ sibOne = 生まれ直し rebornMates、閉じている間は前の置き直し pickFoldMirrors) */
+export const putRedo = (data: PatchData, d: TreeDoc, src: string, ids: readonly string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void =>
+  (flag("sibOne") ? rebornMates : pickFoldMirrors)(data, d, src, ids, h, kind, aims, pre);
