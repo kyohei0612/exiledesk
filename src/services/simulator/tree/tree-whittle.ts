@@ -62,8 +62,8 @@ export function rankCode(wanted: readonly number[], x: number): string {
   const below = wanted.filter((w) => w < x).length;
   return wanted.includes(x) ? `${below}=` : `${below}`;
 }
-/** 鍵の外れの順位の部分 (無ければ空) */
-const codesOf = (key: string | undefined): string[] => key?.split(";").find((s) => s.startsWith("w:"))?.slice(2).split(",").filter(Boolean) ?? [];
+/** 鍵の外れの順位の部分 (無ければ空)。順位の形 `w:0,1=` だけ読む: 付き方の鍵 `w:-1.0|0.0` (S-60e2、tree-way-key) も同じ頭の字で、順位と読むと題に「外れは下から 0 番目」が付いた */
+const codesOf = (key: string | undefined): string[] => key?.split(";").find((s) => /^w:[\d=,]+$/.test(s))?.slice(2).split(",").filter(Boolean) ?? [];
 
 /** 側の鍵と順位の鍵を 1 つに (どちらも無ければ undefined) */
 export const joinKeys = (side: string | undefined, rank: string | undefined): string | undefined => [side, rank].filter(Boolean).join(";") || undefined;
