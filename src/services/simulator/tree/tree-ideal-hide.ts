@@ -8,7 +8,7 @@
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
 import type { TreeBox, TreeDoc } from "./tree-model";
-import { DEV_BUILD } from "../../../web/release-flags";
+import { DEV_BUILD, flag } from "../../../web/release-flags";
 import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
 import { outRank } from "./tree-layout";
@@ -29,13 +29,16 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   if (bs.some((b) => b.done === "main") && !((lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
   // (S-142n4、スイッチ idealHideAll、開発版だけ・案) 完成の印が 1 つも無い間は、理想手の左のレーン 1 本の外を手のある箱も枝ごと全部隠す = 左の木を先に組む形 (11-24)。
   // 戻すで完成の前まで戻った時に、完成の後に組んだ外れの道 (手のある外れの箱とその下) が出たままだった (11-22 オーナー「ハズレMDOも表示されない理想手を組む形に戻して」)
-  if (!bs.some((b) => b.done === "main") && d.boxes.start) return leftLaneOff(d);
+  // (S-142n4 ②、スイッチ builtShow) 完成の印が無くてもレーンを移さず、組んだ枝はそのまま描く (11-25 オーナー r/hq6tgo6r「実際完成しないからそのまま表示したら？」)
+  if (!bs.some((b) => b.done === "main") && d.boxes.start && !flag("builtShow")) return leftLaneOff(d);
   const key = bs.map((b) => `${b.id}:${b.out}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? (b.autoBack ? "a" : "b") : ""}${b.done ?? ""}`).join("|");
   const m = memo.get(d);
   if (m?.key === key) return m.v;
   const part = true, route = routeSet(d);
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱は隠さない
   const v = new Set(bs.filter((b) => (HIDE_OUT.has(b.out) || (part && bothPart(d, b))) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack) && !route?.has(b.id)).map((b) => b.id));
+  // (S-142n4 ②、スイッチ builtShow) 結果が全部隠す箱になる手 (☑ の無い古の冒涜など) は、その結果を未設定で出す (最後に置いた手の行き先が消えない)
+  if (flag("builtShow")) for (const b of bs) if (b.hand && b.outs.length && b.outs.every((o) => v.has(o))) for (const o of b.outs) v.delete(o);
   memo.set(d, { key, v });
   return v;
 }
