@@ -13,7 +13,7 @@ import { lang } from "../../i18n/lang";
 import { DAILY_TYPES } from "./daily-types";
 import { fullMods, noNormalBase } from "./daily-check";
 
-export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1 };
+export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1; /** 箱の投稿の「聖別あり難易度」で選んだフラクチャーできない MOD (D-14f。お題の狙いへそのまま引き継ぎ、D-03g と同じに扱う) */ noFrac?: 1 };
 /** 型の 1 品。mods = 接頭・接尾の行の名前 (エンジンの行の id の / の後ろ) と段。暗黙は持たない (D-06) */
 export type DailySample = { id: string; base: string; mods: Array<{ name: string; tier: number }>; n: number };
 /** 週の予定の 1 日 (daily_plan) */

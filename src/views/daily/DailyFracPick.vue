@@ -72,7 +72,7 @@ const ordered = computed<readonly DailyAim[]>(() => {
   return [...props.aims].sort((x, y) => at(x) - at(y));
 });
 /** このお題でフラクチャーできない MOD と注意書き (D-03g、表は daily-cost の NO_FRAC_AIMS)。その MOD の行は出さない */
-const noFrac = computed(() => noFracOf(props.day));
+const noFrac = computed(() => noFracOf(props.day, props.aims)); // 箱の投稿で選んだ物 (狙いの印、D-14f) も
 const pickable = computed(() => ordered.value.filter((a) => !noFrac.value?.mods.includes(a.modId)));
 const chosen = computed(() => FROMS.find((o) => o.k === from.value) ?? null);
 /**

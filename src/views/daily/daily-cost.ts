@@ -51,10 +51,22 @@ export const NO_FRAC_AIMS: Readonly<Record<string, { mods: readonly string[]; no
     note: ["このお題は聖別を入れて組むクラフトです。スペルスキルのレベル +4 はフラクチャーできません。", "This topic is meant to be crafted with Sanctification. The +4 Spell Skill level mod cannot be fractured."],
   },
 };
-/** その日のお題でフラクチャーできない MOD の決まり (無ければ null) */
-export const noFracOf = (day: string | undefined): (typeof NO_FRAC_AIMS)[string] | null => (day ? NO_FRAC_AIMS[day.replace(/^d/, "")] ?? null : null);
-/** その MOD をその日のお題でフラクチャーできないか */
-export const fracBanned = (day: string | undefined, modId: string): boolean => !!noFracOf(day)?.mods.includes(modId);
+/**
+ * そのお題でフラクチャーできない MOD の決まり (無ければ null)。日付の表 (NO_FRAC_AIMS) が先、無ければお題の狙いの印 (箱の投稿の「聖別あり難易度」、D-14f) から作る。
+ * 印の注意書きは「このお題は聖別を入れて組むクラフトです。<MOD の文> はフラクチャーできません。」
+ */
+export const noFracOf = (day: string | undefined, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): (typeof NO_FRAC_AIMS)[string] | null => {
+  const byDay = day ? NO_FRAC_AIMS[day.replace(/^d/, "")] : undefined;
+  if (byDay) return byDay;
+  const marked = aims?.filter((a) => a.noFrac) ?? [];
+  if (!marked.length) return null;
+  return {
+    mods: marked.map((a) => a.modId),
+    note: [`このお題は聖別を入れて組むクラフトです。${marked.map((a) => a.ja).join("・")} はフラクチャーできません。`, `This topic is meant to be crafted with Sanctification. ${marked.map((a) => a.en).join(", ")} cannot be fractured.`],
+  };
+};
+/** その MOD をそのお題でフラクチャーできないか (日付の表か、お題の狙いの印) */
+export const fracBanned = (day: string | undefined, modId: string, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): boolean => !!noFracOf(day, aims)?.mods.includes(modId);
 /** 完成の物差しの日の門 (新しい物差しは NEW_JUDGE_FROM の日のお題から。中身は daily-judge-day.ts) */
 export { NEW_JUDGE_FROM, newJudgeOn, setJudgeDay } from "./daily-judge-day";
 
@@ -149,7 +161,7 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
   // ✦ の無い木 = フラクチャー無し (11-12 のお題から選べる、D-03)。✦ があればお題の狙いの物だけ
   if (doc.base !== topic.base || (frac && !topic.aims.some((a) => a.modId === frac))) return null;
-  if (frac && fracBanned(topic.day, frac)) return null; // その日のお題でフラクチャーできない MOD (D-03g)
+  if (frac && fracBanned(topic.day, frac, topic.aims)) return null; // そのお題でフラクチャーできない MOD (D-03g、箱の投稿で選んだ物 D-14f も)
   doc.itemLevel = topic.ilvl;
   fillTopicDoc(doc, topic.aims, frac ?? NO_FRAC, doc.start?.from === "four" ? "four" : "fractured", topic.quality); // 始め方は提出の木のまま (D-37j)。完成形の品質はお題から (D-03d)
   tidyJunk(doc, true, data); // 画面の木と同じ整理を 1 回 (組み直しの後に残る打てない先への ↩・つなぎを画面と同じに外す、D-35b 11-17)
