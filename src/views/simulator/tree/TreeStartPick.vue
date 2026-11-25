@@ -6,7 +6,7 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, socketCapOf } from "../../../services/craft-stage/engine";
+import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, multiFracWhite, START_JUNK, startOf, startRarity, type Aim, type TreeStart } from "../../../services/simulator/tree/tree-model";
 import { startFitsMagic } from "../../../services/simulator/tree/tree-model-start";
 import { flag } from "../../../web/release-flags";
@@ -43,6 +43,17 @@ const runeEnOfMod = (modId: string): string | null => { const id = s.data.value?
 const add = (a: Aim): void => change((x) => { x.mods.push({ modId: a.modId, tier: a.tier }); const en = runeEnOfMod(a.modId); if (en && !(x.runes ?? []).includes(en)) x.runes = [...(x.runes ?? []), en]; });
 const remove = (i: number): void => change((x) => { x.mods.splice(i, 1); });
 const junkLeft = computed(() => Math.max(0, START_JUNK - st.value.mods.length));
+/** (S-12e、スイッチ startShape) 始まりの外れ MOD: 側ごとの数だけ (何の MOD かは見ない)。側の空き (エンジンの limitOf) まで足せる */
+const SIDES = ["prefix", "suffix"] as const;
+const junkN = (side: (typeof SIDES)[number]): number => (fromWhite.value ? st.value.junk?.[side] ?? 0 : 0);
+const used = computed(() => st.value.mods.length + junkN("prefix") + junkN("suffix"));
+const sideRoom = (side: (typeof SIDES)[number]): boolean => {
+  const d = s.data.value, it = fresh.value;
+  return !!d && !!it && st.value.mods.filter((m) => sideOfMod(d, m.modId) === side).length + junkN(side) < limitOf(it, side);
+};
+const junkTag = (side: (typeof SIDES)[number]): string => (side === "prefix" ? tr("P 外れ MOD", "P Miss mod") : tr("S 外れ MOD", "S Miss mod"));
+const addJunkMod = (side: (typeof SIDES)[number]): void => change((x) => { x.junk = { ...x.junk, [side]: (x.junk?.[side] ?? 0) + 1 }; });
+const removeJunkMod = (side: (typeof SIDES)[number]): void => change((x) => { const n = (x.junk?.[side] ?? 0) - 1; const j = { ...x.junk }; if (n > 0) j[side] = n; else delete j[side]; if (Object.keys(j).length) x.junk = j; else delete x.junk; });
 
 /** 差せるルーン (今のゲームに有るルーンのうち、このベースのレアに差せる物。ソウルコアなどは出さない) とソケットの上限 */
 const fresh = computed(() => (s.data.value ? freshItem(s.data.value, t.doc.value.base, t.doc.value.itemLevel, "rare") : null));
@@ -94,24 +105,32 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
     <!-- ＋ = 狙いの MOD を付けて始める (印ありは外れを差し替える) -->
     <!-- フラクチャー前からは白から始まるので＋の MOD は無し -->
     <div v-if="fromWhite || !(marks.length && st.from === 'four')" data-tree-start-plus class="flex flex-col gap-1 text-[13px]">
-      <p>{{ marks.length && !fromWhite ? tr(`＋ 外れを狙いの MOD に差し替える (${st.mods.length} / ${plusMax})`, `+ Replace miss mods with targets (${st.mods.length} / ${plusMax})`) : tr(`＋ 始まりに付いている MOD (${st.mods.length} / ${plusMax})`, `+ Mods already on the start (${st.mods.length} / ${plusMax})`) }}</p>
+      <p>{{ marks.length && !fromWhite ? tr(`＋ 外れを狙いの MOD に差し替える (${st.mods.length} / ${plusMax})`, `+ Replace miss mods with targets (${st.mods.length} / ${plusMax})`) : tr(`＋ 始まりに付いている MOD (${used} / ${plusMax})`, `+ Mods already on the start (${used} / ${plusMax})`) }}</p>
       <div v-for="(m, i) in st.mods" :key="m.modId" data-tree-start-row class="flex min-w-0 items-center gap-1.5 rounded-md bg-sky-500/15 px-2 py-1">
         <span class="min-w-0 flex-1 truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-words text-sim-crafted" :title="t.startModLabel(m)">{{ t.startModLabel(m) }}</span>
         <button type="button" data-tree-start-remove class="shrink-0 px-1 opacity-60 hover:opacity-100" :title="tr('外す', 'Remove')" @click="remove(i)">×</button>
       </div>
-      <div v-if="st.mods.length < plusMax" class="flex flex-wrap gap-1">
+      <!-- (S-12e) 始まりの外れ MOD の行 (側ごとの数だけ、何の MOD かは 1 例) -->
+      <template v-for="side in SIDES" :key="side">
+        <div v-for="k in junkN(side)" :key="`${side}-${k}`" data-tree-start-junk :data-side="side" class="flex min-w-0 items-center gap-1.5 rounded-md bg-white/[0.06] px-2 py-1">
+          <span class="min-w-0 flex-1 truncate opacity-80">{{ junkTag(side) }}</span>
+          <button type="button" data-tree-start-junk-remove class="shrink-0 px-1 opacity-60 hover:opacity-100" :title="tr('外す', 'Remove')" @click="removeJunkMod(side)">×</button>
+        </div>
+      </template>
+      <div v-if="used < plusMax" class="flex flex-wrap gap-1">
+        <template v-if="fromWhite"><button v-for="side in SIDES.filter(sideRoom)" :key="side" type="button" data-tree-start-junk-add :data-side="side" class="g-tab !min-h-[26px] !px-2 !text-[12px]" :title="tr('狙いでない MOD を 1 つ付けて始める (どの MOD かは見ない)', 'Start with one non-target mod (which mod does not matter)')" @click="addJunkMod(side)">{{ side === "prefix" ? tr("＋ 外れ MOD (プレ)", "+ Miss mod (prefix)") : tr("＋ 外れ MOD (サフィ)", "+ Miss mod (suffix)") }}</button></template>
         <button v-for="a in addable" :key="a.modId" type="button" data-tree-start-add class="g-tab !min-h-[26px] max-w-full !px-2 !text-[12px] max-[48rem]:whitespace-normal max-[48rem]:text-left" :title="t.startModLabel(a)" @click="add(a)"><span class="truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-words">＋ {{ t.startModLabel(a) }}</span></button>
         <span v-if="!addable.length" class="text-[12px] opacity-60">{{ t.goals.value.length ? tr("足せる狙いが無い (印・＋済み)", "No more targets to add") : tr("完成の狙いがまだ無い (0 完成形の設定で決める)", "No final targets yet (set them in 0 Final item)") }}</span>
       </div>
       <!-- (S-12c・S-12d) 始まりの格: マジックの枠 (プレ 1・サフィ 1) に入る形だけマジック / レアを選べる -->
-      <label v-if="fromWhite && st.mods.length && fitsMagic" data-tree-start-rarity class="flex items-center gap-2">
+      <label v-if="fromWhite && used && fitsMagic" data-tree-start-rarity class="flex items-center gap-2">
         <span class="flex-1">{{ tr("始まりの格", "Start rarity") }}</span>
         <select class="h-7 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="st.asRare ? 'rare' : 'magic'" @change="setAsRare(($event.target as HTMLSelectElement).value === 'rare')">
           <option value="magic">{{ tr("マジックで始める", "Start as Magic") }}</option>
           <option value="rare">{{ tr("レアで始める", "Start as Rare") }}</option>
         </select>
       </label>
-      <p v-else-if="fromWhite && st.mods.length" data-tree-start-rarity-fixed class="text-[12px] opacity-70">{{ tr("レアで始める (同じ側に 2 つ以上あるのでマジックにならない)", "Starts as Rare (2+ mods on one side can't be Magic)") }}</p>
+      <p v-else-if="fromWhite && used" data-tree-start-rarity-fixed class="text-[12px] opacity-70">{{ tr("レアで始める (同じ側に 2 つ以上あるのでマジックにならない)", "Starts as Rare (2+ mods on one side can't be Magic)") }}</p>
     </div>
     <!-- ルーン (ソケットの上限まで。セールの凱旋のサフィックス +1・コルの狩りのマークスマン MOD など) -->
     <div v-if="cap || runes.length" data-tree-start-runes class="flex flex-col gap-1 text-[13px]">

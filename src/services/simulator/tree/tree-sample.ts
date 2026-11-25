@@ -9,7 +9,7 @@
 import { frameSample } from "./tree-frame";
 import { aimDone, aimHits, ASTRID_EN, freshItem, mulberry32, stageTuning, type AimHitOpts, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf, startEleClaim } from "./tree-ele-any"; import { tr } from "../../../i18n/lang";
-import { catalystFull, fractureStart, keepsMods } from "../../simulator/sim-engine";
+import { addJunk, catalystFull, fractureStart, keepsMods } from "../../simulator/sim-engine";
 import { aimDiff, applyHand, canUse, sameAim, sameAimMod, startWith } from "./tree-hand-core";
 export { aimDiff } from "./tree-hand-core";
 import { pathKeyOf } from "./tree-recipe-v1";
@@ -203,7 +203,7 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   // 作り方 (ルーン → 指名の MOD、マジックはノーマルから) はエンジンの入口の startWith (B10 10-22)
   // フラクチャー前から (印あり・start.from four) は必ず白 (ノーマル)。始まりの MOD も付けない (10-24 夜オーナー)
   // (S-12c、スイッチ startShape) ✦ の印のある白ベースからの木も ＋MOD を付けたまま、格は数と側で (レアを選んだ時だけレアの新品から)
-  if (!startsFractured(doc)) return startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: marks.length && !flag("startShape") ? [] : st.mods, runes: st.runes }, rng);
+  if (!startsFractured(doc)) return withJunk(data, doc, startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: marks.length && !flag("startShape") ? [] : st.mods, runes: st.runes }, rng), rng);
   // ルーンを先に差したレアから (ソケットは規格外の数のまま、ルーンの MOD の候補のルーンは付く時に入れ替わる)
   const pre = startWith(data, doc.base, doc.itemLevel, { rarity: "rare", mods: [], runes: st.runes }, rng);
   if (pre.note) return pre;
@@ -214,6 +214,23 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   const avoid = (doc.memoAims ?? []).filter((a) => !a.fractured).map((a) => ({ modId: a.modId, tier: a.tier }));
   const r = fractureStart(data, doc.base, doc.itemLevel, cands, rng, { junk: START_JUNK, extra: st.mods, from, avoid });
   return { item: r.item, note: r.note };
+}
+/**
+ * (S-12e、スイッチ startShape) フラクチャー済みから始めない木の始まりの外れ MOD: 側ごとの数だけエンジンの addJunk で付ける
+ * (白は変成・マジックは増強・レアは高貴の素の手、その側に付くまで引き直す)。完成の狙いと ＋ の MOD は外れに付けない (段は問わず)。
+ * 中身は外れの数だけ見る (S-60e) ので、どの MOD が付くかは 1 例
+ */
+function withJunk(data: PatchData, doc: TreeDoc, s: Sample, rng: () => number): Sample {
+  const j = startOf(doc).junk;
+  if (!flag("startShape") || s.note || !j || !((j.prefix ?? 0) + (j.suffix ?? 0))) return s;
+  const avoid = [...(doc.memoAims ?? []), ...startOf(doc).mods].map((a) => ({ modId: a.modId, tier: a.tier }));
+  let item = s.item;
+  for (const side of ["prefix", "suffix"] as const) for (let i = 0; i < (j[side] ?? 0); i++) {
+    const r = addJunk(data, item, rng, { avoid, side });
+    if (r.note) return { item, note: r.note };
+    item = r.item;
+  }
+  return { item, note: null };
 }
 
 /**
