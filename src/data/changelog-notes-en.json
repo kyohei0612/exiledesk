@@ -1,4 +1,11 @@
 {
+  "0.1.801": [
+    "The simulator's paste import now reads more two-line Essence mods (such as Accuracy with Attack Speed, or Physical Damage with all Attributes) and items with two +1 lines from Alloys",
+    "Saved simulator trees now open faster from the second time on",
+    "Fixed the simulator tree sometimes disappearing after changing the window width",
+    "Fixed \"Try in the emulator\" from the simulator putting \"any Elemental Resistance\" on the finished item as a fixed one such as Fire Resistance (that slot is now left open)",
+    "Simulator tree operations are now even faster"
+  ],
   "0.1.800": [
     "When posting to the Daily craft box, you can now tick \"Sanctification challenge\" and pick one mod that can't be fractured. On the day that item becomes the challenge, that mod can't be chosen for the fracture.",
     "The simulator's paste import can now read mods written on two lines, such as Alloys",

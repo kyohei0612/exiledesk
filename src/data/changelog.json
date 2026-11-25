@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.801",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの貼り付けで、2 行で 1 つのエッセンス (命中と攻撃速度・物理ダメージと全能力値など) や、+1 の行が 2 つある合金の品をもっと読めるようにしました",
+    "en": "The simulator's paste import now reads more two-line Essence mods (such as Accuracy with Attack Speed, or Physical Damage with all Attributes) and items with two +1 lines from Alloys"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで保存したツリーを、2 回目から速く開けるようにしました",
+    "en": "Saved simulator trees now open faster from the second time on"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで画面の幅を変えるとツリーが見えなくなることがあったのを直しました",
+    "en": "Fixed the simulator tree sometimes disappearing after changing the window width"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターから「エミュで試す」で、完成形の「いずれかの元素耐性」が火耐性などに決め打ちで載っていたのを直しました (枠を空けて渡します)",
+    "en": "Fixed \"Try in the emulator\" from the simulator putting \"any Elemental Resistance\" on the finished item as a fixed one such as Fire Resistance (that slot is now left open)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの操作をさらに軽くしました",
+    "en": "Simulator tree operations are now even faster"
+   }
+  ]
+ },
+ {
   "v": "0.1.800",
   "date": "2026-11-25",
   "items": [
@@ -758,18 +794,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、アビサルの紋章の後にルーンを刺した箱などの戻り先が輪になり、最終チェックで行き止まりが出ていたのを直しました",
     "en": "Fixed a loop in simulator trees where boxes such as \"rune socketed after the Abyssal mark\" returned in a circle and showed dead ends in the final check"
-   }
-  ]
- },
- {
-  "v": "0.1.761",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 前の版で保存したレシピでも、今の版で組み直して中身が変わらない時は「古いレシピ」の表示を出さないようにしました",
-    "en": "Simulator: recipes saved in an earlier version no longer show the \"Old recipe\" notice when rebuilding with current rules would not change them"
    }
   ]
  }
