@@ -27,7 +27,7 @@ import type { ItemTextBoost, ItemTextCorruption, ItemTextImplicit, ItemTextMod, 
 import { lowTierOf, pairLines, solveLines, splitSums, tierOf, type SolveLine, type Solution } from "./item-text-solve"; 
 import { SANCTIFY_MAX, SANCTIFY_MIN } from "../../craft-stage/stage-tuning";
 import { addPoolRunes, readRuneSockets, runePoolMods } from "./item-text-runes";
-import { absorbFixed, hybridStatsOf, lineStatsOf } from "./item-text-hybrid";
+import { absorbFixed, fromVirtual, hybridStatsOf, lineStatsOf, withFixedLines } from "./item-text-hybrid";
 
 const REASON: Readonly<Record<ItemTextSkipCode, ItemTextWords>> = {
   noBase: { ja: "ベースが分からない (MOD の置き場が決まらない)", en: "Unknown base type (the mod pool cannot be chosen)" },
@@ -325,7 +325,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
   }
   // 2 行以上で 1 つの MOD の「もう 1 行」は、その MOD に当たった行と束ねて値を全部使う (S-08h、スイッチ pasteHybridPair)。束ねられなかった行は今までどおり 1 つに数えた行
   for (const p of picked) {
-    const got = p.fixed ? null : pairLines(p.mod, p.b, parts, matchKey);
+    const got = p.fixed ? null : pairLines(p.mod, p.b, parts, matchKey, hybridStatsOf(data));
     if (got) { const b2: Body = { ...got.body, paired: true }; used[used.indexOf(p.b)] = b2; p.b = b2; for (const b of got.used) parts.splice(parts.indexOf(b), 1); }
   }
   for (const b of parts) out.skipped.push(skip(b.line, "hybridPart"));
@@ -375,7 +375,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
   for (const p of free) poolIds.add(p.mod.id);
   // エッセンス・合金・冒涜の MOD は置き場の池に無い物もある (クラスの表で付く、見本 n1 の火耐性 34% (crafted))。同じクラスの普通でない MOD も足す
   for (const m of data.mods.values()) if (modCls && m.id.startsWith(modCls + "/") && String(m.source ?? "normal") !== "normal") poolIds.add(m.id);
-  const pool = [...[...poolIds].map((id) => data.mods.get(id)).filter((m): m is Mod => !!m && !/\/Rune_/.test(m.id)), ...runePoolMods(data, out.base!.en)].filter((m) => m.type === "prefix" || m.type === "suffix");
+  const pool = [...[...poolIds].map((id) => data.mods.get(id)).filter((m): m is Mod => !!m && !/\/Rune_/.test(m.id)), ...runePoolMods(data, out.base!.en)].filter((m) => m.type === "prefix" || m.type === "suffix").map(withFixedLines);
   const linePct = (i: number, m: Mod): number => pctOf(boostsFor(m, free[i]!.b));
   const solveIn: SolveLine[] = free.map((p) => ({ stats: lineStats(p), values: p.b.values, note: p.b.note, own: p.mod, ...(p.b.side ? { side: p.b.side } : {}), ...(p.b.tradeTier !== undefined ? { tradeTier: p.b.tradeTier } : {}) }));
   const sols = free.length ? solveLines({
@@ -400,7 +400,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
       // 和の行の分け方は仮: その MOD が取りうる幅 (ほかの MOD の段の幅を引いた残りと自分の段の幅の重なり)。和でない値は [v, v]
       const range = summed ? statsOf(pk.mod).map((_, j): [number, number] => { const x = split.get(`${n}:${j}`); return x ? [x.lo, x.hi] : [one(j), one(j)]; }) : undefined;
       const shown = summed ? raw.map((v, j) => Math.trunc(v * (1 + linePct(pk.lines[j]!, pk.mod) / 100))).map(Math.abs) : [...vals];
-      list.push({ b, mod: pk.mod, solved: { index: pk.tier, values: raw, shown, summed, ...(range ? { range } : {}), ...(summed && sol.tentative ? { guess: true } : {}) }, at: used.indexOf(main) });
+      list.push(fromVirtual({ b, mod: pk.mod, solved: { index: pk.tier, values: raw, shown, summed, ...(range ? { range } : {}), ...(summed && sol.tentative ? { guess: true } : {}) }, at: used.indexOf(main) }));
     }
     absorb(list, skipped);
     const primary = new Set(sol.picks.map((pk) => pk.lines[0]!));

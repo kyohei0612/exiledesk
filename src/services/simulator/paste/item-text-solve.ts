@@ -309,10 +309,11 @@ export function tierOf(mod: Mod, shown: readonly number[], pct: number, level: n
  * 2 行以上で 1 つの MOD (アーマー / 最大 ES など) の行を、MOD の文の行の順 (= 能力値の順) に束ねて 1 つの行にする (S-08h)。
  * main = その MOD に当たった行、parts = 「もう 1 行」と読まれた行。MOD の文の行が全部そろい、# の数が能力値の数と合う時だけ束ねる (そろわなければ null = 今までどおり)。
  * 束ねた行は値が能力値の数だけあるので、solveLines が全部の値の入る段を探す (同じ段に収まらない組は unexplained のまま)
+ * 能力値を持たない 2 行のエッセンス / 合金は lent (借りた能力値、item-text-hybrid の hybridStatsOf) で数える (S-08h2。前は束ねずにもう 1 行を捨て、値も片方だけになっていた)
  */
-export function pairLines<B extends { line: string; text: string; template: string | null; values: number[] }>(mod: Mod, main: B, parts: readonly B[], key: (s: string) => string): { body: B; used: B[] } | null {
+export function pairLines<B extends { line: string; text: string; template: string | null; values: number[] }>(mod: Mod, main: B, parts: readonly B[], key: (s: string) => string, lent?: (m: Mod) => readonly string[]): { body: B; used: B[] } | null {
   const ls = (mod.text ?? "").split("\n"), need = ls.map((l) => (l.match(/#/g) ?? []).length);
-  if (ls.length < 2 || !main.template || need.reduce((a, n) => a + n, 0) !== ownStats(mod).length) return null;
+  if (ls.length < 2 || !main.template || need.reduce((a, n) => a + n, 0) !== (ownStats(mod).length || (lent?.(mod).length ?? 0))) return null;
   // 貼った行の型は符号を落としている (「# to Armour」)、MOD の文は「+# to Armour」= 符号を外して比べる
   const k = (s: string): string => key(s).replace(/[+-]/g, "");
   const fits = (b: B, j: number): boolean => !!b.template && k(ls[j]!) === k(b.template) && b.values.length === need[j];
