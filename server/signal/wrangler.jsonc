@@ -1,0 +1,15 @@
+{
+  // 返事の合図だけの別サイト (U-36・R-20・G-59、オーナー 11-25「返事だけの道おｋ」)。
+  // Worker のコードは無く、public/ の静的なファイルだけ (Worker を起こさない = Y-100 の取り物 0・Y-101、KV・D1 も使わない Y-02)。
+  // 中身は public/reply.txt (1 行「返事 <要望の id の頭 8 字,…>」) と public/_headers (よそのページから読める・残さない) の 2 本だけ。
+  // 出すのは `pnpm deploy:signal` (scripts/deploy-signal.mjs が 2 本だけかを見てから置く)。本番のサイト (server/web) とは別。
+  "$schema": "../live/node_modules/wrangler/config-schema.json",
+  "name": "exiledesk-signal",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "signal.exiledesk.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "none"
+  }
+}

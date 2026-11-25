@@ -1,0 +1,4 @@
+/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache, max-age=0
+  X-Content-Type-Options: nosniff
