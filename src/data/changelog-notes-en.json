@@ -1,4 +1,8 @@
 {
+  "0.1.799": [
+    "Today's Daily challenge now notes that +4 to Level of all Spell Skills cannot be Fractured",
+    "The Daily submission confirmation screen no longer shows red text from internal parsing details"
+  ],
   "0.1.798": [
     "Daily Challenge 100-run results now draw each run's luck from the sequence of crafts and outcomes instead of box names, so the same recipe gives the same cost wherever it is opened from",
     "In the simulator's start window, bases with no normal version (such as the Genesis Tree rings) now say \"from a rare with no mods\" instead of \"from a white base\"",
