@@ -191,7 +191,16 @@ function famArt(f: Family): string | null {
 }
 /** 選んだ部位 (属性の札を出す)。1 種類しかない部位はそのまま種類を選ぶ。PC は今のベースの部位から開く */
 const familyOfCls = (c: string | null): Family | null => (c ? families.value.flatMap((r) => r.fams).find((f) => f.variants.some((v) => v.cls === c)) ?? null : null);
-const family = ref<Family | null>(phone.value ? null : familyOfCls(cls.value));
+/** 部位の中のベースが全部 lock の時の理由 (タイルも灰色・押しても開かない、U-16)。1 つでも選べれば null */
+function famLock(f: Family): string | null {
+  if (!props.lock) return null;
+  const rows = all.value.filter((b) => f.variants.some((v) => v.cls === b.cls));
+  const why = rows.map((b) => props.lock!(b.en));
+  return rows.length && why.every(Boolean) ? why[0]! : null;
+}
+/** 開ける部位だけ (灰色の部位は今のベースがその中でも開かない) */
+const openable = (f: Family | null): Family | null => (f && !famLock(f) ? f : null);
+const family = ref<Family | null>(phone.value ? null : openable(familyOfCls(cls.value)));
 /**
  * PC は押した部位のタイルの行のすぐ下に、属性の札とベースのカードを出す。同じタイルをもう一度押すと畳む、別のタイルならその行の下に開き直す
  * (2026-10-10 オーナー「選んだアイコンの 1 行下に表示すべき、同じアイコンクリックでたたむ、他のベースなら別の一覧がアイコンの下に」)。
@@ -251,6 +260,7 @@ function fold(): void {
 /** 一覧を開き直した回数 (BaseCardGrid の key。変えると「もっと見る」が畳んだ状態に戻る) */
 const openSeq = ref(0);
 function pickFamily(f: Family): void {
+  if (famLock(f)) return; // 灰色の部位は開かない
   // PC で開いている部位をもう一度押したら畳む
   if (!phone.value && family.value?.name === f.name) { fold(); return; }
   if (rootEl.value) rootEl.value.style.minHeight = "";
@@ -347,7 +357,7 @@ watch(known, (now, was) => {
   // 人が部位を開いていたら触らない (未選択から選んだ瞬間など)
   if (phone.value || family.value) return;
   cls.value = all.value.find((b) => b.en === props.selected)!.cls;
-  family.value = familyOfCls(cls.value);
+  family.value = openable(familyOfCls(cls.value));
   void nextTick(() => { if (family.value && !tabStay()) reveal(); });
 });
 /**
@@ -406,7 +416,7 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
             <p data-base-group-head class="mb-0.5 text-[11px] opacity-50 md:text-[12px]">{{ tr(r.ja, r.en) }}</p>
             <!-- 部位のタイル: ゲームの絵 + 名前 (スマホ 3 列。2026-10-09 オーナー「各種武器はアイコン出してもいいね、装備もほかの」) -->
             <div :class="phone ? 'grid grid-cols-3 gap-x-1 gap-y-0.5' : 'flex flex-wrap gap-1'">
-              <button v-for="f in r.fams" :key="f.name" type="button" :data-rec="`family:${f.variants[0]?.cls.replace(/_(str_dex_int|str_dex|str_int|dex_int|str|dex|int|fire|cold|lightning|chaos|physical)$/, '') ?? f.name}`" class="g-plain flex flex-col items-center gap-0.5 px-1 pb-1.5 pt-1 text-center active:scale-95" :class="phone ? '' : ['tile-w rounded', family?.name === f.name ? 'bg-[rgba(163,52,42,0.35)] ring-1 ring-[var(--exile-color-border-brass)]' : 'hover:bg-white/5']" :aria-expanded="!phone ? family?.name === f.name : undefined" @click="pickFamily(f)">
+              <button v-for="f in r.fams" :key="f.name" type="button" :data-rec="`family:${f.variants[0]?.cls.replace(/_(str_dex_int|str_dex|str_int|dex_int|str|dex|int|fire|cold|lightning|chaos|physical)$/, '') ?? f.name}`" class="g-plain flex flex-col items-center gap-0.5 px-1 pb-1.5 pt-1 text-center active:scale-95" :class="[phone ? '' : ['tile-w rounded', family?.name === f.name ? 'bg-[rgba(163,52,42,0.35)] ring-1 ring-[var(--exile-color-border-brass)]' : famLock(f) ? '' : 'hover:bg-white/5'], famLock(f) ? 'cursor-not-allowed opacity-50 grayscale active:scale-100' : '']" :aria-expanded="!phone && !famLock(f) ? family?.name === f.name : undefined" :aria-disabled="famLock(f) ? true : undefined" :title="famLock(f) ?? undefined" @click="pickFamily(f)">
                 <!-- ユニークの絵はゆっくり光る (脈打つ光 + 乗せると光が走る。2026-10-13 オーナー「光らせることできる？動きのある感じで」)。タイルごとに少しずらして一斉に光らない -->
                 <span class="grid place-items-center" :class="[phone ? 'relative aspect-square w-full' : 'tile-slot', family?.name === f.name && !phone ? 'g-slot on' : 'g-slot', plainArt ? '' : 'fam-slot']">
                   <template v-if="!plainArt">
@@ -418,6 +428,8 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
                 <!-- baseTiles の PC は名前を字を縮めて 1 行 (クォータースタッフが語の途中で折れた) -->
                 <span v-fit-text="!phone" class="g-antique leading-tight text-[var(--exile-color-text-primary)]" :class="phone ? 'text-[13px]' : 'tile-name w-full'">{{ famLabel(f) }}</span>
                 <span v-if="f.variants.length > 1 && !JOINED.has(f.name)" class="text-[10px] leading-none opacity-50 md:text-[11px]">{{ tr(`${f.variants.length} 種`, `${f.variants.length} types`) }}</span>
+                <!-- 灰色の部位の理由: 指の端末はタイルの下に出しっぱなし (PC は title) -->
+                <span v-if="phone && famLock(f)" class="text-[10px] leading-tight text-[var(--exile-color-text-primary)]">{{ famLock(f) }}</span>
               </button>
             </div>
           </div>
