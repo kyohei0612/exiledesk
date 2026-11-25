@@ -1,5 +1,5 @@
 /*
- * 右の列の頭: 「▸ 閉じる」と「付与スキル [どれでも ▾]」を 1 行に (sim-tree.md S-94hy、スイッチ sideHeadLine は本番入り。:root:root の 2 つ目の :root は前の印 [data-flag-sideheadline] の重さ (詳細度) を残す物、2026-11-17)。
+ * 右の列の頭: 「▸ 閉じる」と「付与スキル [どれでも ▾]」を 1 行に (sim-tree.md S-94hy、スイッチ sideHeadLine は本番入り。:root:root の 2 つ目の :root は前のスイッチの印の重さ (詳細度) を残す物、2026-11-17)。
  * オーナー 11-17「付与スキルの左側に閉じるボタンにして1行にしようかここ」。
  * 閉じる (SimTreePage の data-tree-side-toggle) は列の頭、付与スキル (TreeGoalCard の GrantedSkillPick) は完成形の札の上で、親が違うので
  * 付与スキルが出ている時だけ閉じるを列の左上に浮かせ、付与スキルの行を右に寄せて同じ高さに並べる。付与スキルが無いベースは今どおり。
