@@ -3,7 +3,7 @@
  * MOD の一覧はエンジンの入口の modListFor (クラフト台の MOD 一覧と同じ行。自前の表は作らない)。ベースとアイテムレベルは木の base・itemLevel (始まりの箱で選ぶ、10-22。前は金の指輪 ilvl 82 に固定)
  */
 import { computed, ref, shallowRef, watch } from "vue";
-import { craftStage as s } from "../../../state/craft-stage";
+import { craftStage as s } from "../../../state/craft-stage"; import { jewelBlocked, jewelLockOf } from "./tree-jewel-lock";
 import { priceOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { makeBaseCost } from "./use-tree-cost"; import { makeAimLabels } from "./use-tree-labels";
 import { freshItem, modListFor } from "../../../services/craft-stage/engine";
@@ -251,6 +251,8 @@ const putTree = (t: TreeDoc): void => { needBase.value = false; opened.value++; 
 function open(tree: TreeDoc, stepped = false): void {
   // (S-65e ⑥、スイッチ hitSide) 保存したレシピを開いて組み直しただけなら「保存していない」にしない (共有 URL と同じ markOpened。今の決まりで箱が分かれて打ち方の形がずれても、触るまでは作りかけでない)。
   // 開く木がそのレシピの保存そのものの時だけ (作りかけの下書き tree-draft-open は保存と違うので印を付けない)
+  // (S-12f、スイッチ jewelLock) ジュエルの木は理由を出して開かない (木・レシピは消さない)。データがまだなら来てから見る (組む方は来てから open し直す)
+  if (jewelLockOf(s.data.value, tree.base)) { jewelBlocked.value = tree.base; return; }
   const rec = currentTreeRecipe.value;
   if (stepped && rec && rec.tree === tree) openedHook.mark?.(rec.id); // tree-save が入れた口 (tree-tab-recipe の openedHook)。ツリーの画面は tree-save を読むので入っている
   if (stepped && s.data.value) { void openStepped(s.data.value, tree, doc, () => { needBase.value = false; opened.value++; }, putTree); return; }

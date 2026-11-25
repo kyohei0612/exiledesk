@@ -20,7 +20,7 @@ import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { goalBlockLoose } from "./tree-goal-cap";
 import { rowBlockLines } from "../../../services/simulator/sim-engine";
 import { TIER } from "../../../state/for-share/tier-word";
-import TreeBasePick from "./TreeBasePick.vue";
+import TreeBasePick from "./TreeBasePick.vue"; import { jewelLockOf } from "./tree-jewel-lock";
 import TreeRecipeBar from "./TreeRecipeBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue";
 import TreeTabs from "./TreeTabs.vue";
@@ -318,8 +318,8 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       </div>
       <!-- エミュのベースのページと同じ作り (共通の BasePickBody: 帯 + ベースの一覧、未選択の時は人気のベースを上に)。帯はシミュの説明で「すぐ試す」は無し (10-23 オーナー) -->
       <!-- key: 白紙の判定が後から立つと (上の watch)、一覧は金の指輪の部位を開いた形で作られた後で、指輪の 1 回目の押しが畳むだけになっていた (猿 8 匹中 8 匹、10-25)。未選択に変わったら作り直して部位を閉じる -->
-      <BasePickBody :key="unpicked ? 'unpicked' : 'picked'" :not-chosen="!t.doc.value.baseChosen" :selected="unpicked ? '' : t.doc.value.base" :popular="unpicked" :intro="false" :quick="false"
-        @pick="pick" />
+      <BasePickBody :key="unpicked ? 'unpicked' : 'picked'" :not-chosen="!t.doc.value.baseChosen" :selected="unpicked ? '' : t.doc.value.base" :popular="unpicked" :intro="false" :quick="false" :lock="(en) => jewelLockOf(s.data.value, en)"
+        @pick="pick" /><!-- ジュエルは灰色・ホバーで理由 (S-12f、スイッチ jewelLock) -->
     </div>
     <!-- スマホの形 (1280 未満、U-53) は縦に積む (完成形のカードが上、表は全部の幅。横に並べると表が 1 文字幅に潰れた、10-23 デザイン部長の気づき・メモ web-phone-layout) -->
     <!-- 表とカード (480) を横に並べると表の名前の列が細く縦に折れる幅はスマホと同じくカードを上・表を下に積む。1700 未満 (1280 で横に並べると列が 385px で名前とタグが 2 行に折れた、11-16 オーナー「アとアで」S-10d ②) -->
