@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの 100 人回しの止まり (ツリーの不具合) を赤いカードに・押すとその箱へ・「不具合を送る」は押した瞬間に送り「送りました」で押せない・同じ不具合は 1 回だけ・3 回続けたら 1 分 (残り秒) (S-72h、スイッチ stopCard、オーナー 11-25「止まりカード見た目おｋ」。サーバーの別の数えは 47c55d08f で済み) | df9197929・この行の commit | シミュレーターの結果のまとめで、木の不具合で止まった所を赤いカードで出し、押すとその箱へ移るようにしました。サイトの不具合はカードの「不具合を送る」を押すだけで届きます | In the simulator results, runs stuck on a tree bug now show as red cards that jump to the box. For site bugs, press "Send bug" on the card and it's sent right away |
 | シミュの 100 人回しの予期せぬ狙い MOD のカードを「予測不可」・茶色に、止まりの欄の頭の行の 3 つ目に「予測不可 n 回」(S-33e ⑨、スイッチ unpredict、オーナー 11-25「見た目おｋ」) | 2e0f798a5 | シミュレーターの結果のまとめで、作り直しになった回数のカードを「止まり」でなく「予測不可」として茶色で出し、欄の頭に「予測不可 n 回」を足しました | In the simulator results, the restart card now reads "Unpredictable" in brown, and the section header adds "n unpredictable" |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
