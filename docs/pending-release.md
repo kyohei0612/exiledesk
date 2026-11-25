@@ -6,7 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| シミュの木: 完成の印が無くても組んだ枝をそのまま描く・結果が外れだけの手の外れを未設定で出す (スイッチ builtShow、S-142n4b、r/hq6tgo6r。見た目の OK 待ち) | fix(sim) builtShow の commit | シミュレーター: 完成をまだ押していないツリーでも、組んだ枝がそのまま表示されるようにしました (最後に置いた手の枝が消えて見えることがありました) | Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear) |
+| シミュの木: 完成の印が無くても組んだ枝をそのまま描く・結果が外れだけの手の外れを未設定で出す (スイッチ builtShow、S-142n4b、r/hq6tgo6r。オーナー 11-25「見た目おｋ」) | fix(sim) builtShow の commit | シミュレーター: 完成をまだ押していないツリーでも、組んだ枝がそのまま表示されるようにしました (最後に置いた手の枝が消えて見えることがありました) | Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
