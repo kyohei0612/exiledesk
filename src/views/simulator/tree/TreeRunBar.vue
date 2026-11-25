@@ -15,7 +15,7 @@ import { useTree } from "./use-tree";
 import { finalLockedWhy, finalName, finalTitle, holeBusy, holeName, holesCount, holeTitle, runLockedWhy } from "./hole-check";
 
 /** test = 穴チェック (use-tree-check: 回している・今の道で合格・見つけた穴の数)。合格するまで「100 人回す」は灰色で押せない (S-70)。halted = 止まった人が出て途中で止めた */
-const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean; /** まだ見ていない要確認 (S-201 ③、スイッチ stopWin) */ confirm?: number }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number }>();
+const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean; /** まだ見ていない要確認 (S-201 ③、スイッチ stopWin) */ confirm?: number }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number; /** 合格・要確認の札の置き場 (S-94k2、スイッチ barRight。無ければここ) */ passTo?: string }>();
 const emit = defineEmits<{ /** few = 10 人回し (S-70e ⓪) */ run: [few?: boolean]; go: [id: string]; test: []; holes: []; holesOn: []; /** 穴の一覧の窓を開く (札の横の ▾) */ list: []; /** ハズレ整理 (S-192) */ tidy: []; /** 完成の後の案内から組む所へ戻る (S-198) */ tidyBack: [] }>();
 /** 穴チェックに合格していないので「100 人回す」を止める (回している間は別の理由) */
 const locked = computed(() => (frozenOld.value ? false : !props.test.passed || old.value));
@@ -65,8 +65,11 @@ watch(() => props.running, (on, was) => {
     <template v-else>{{ holeName() }}</template>
   </button>
   <!-- 要確認が残る間は「✓ 合格」でなく黄色い「要確認 n」(S-201 ③、オーナー「要確認の癖に合格は」)。全部「このままでいい」を押すと合格に変わる -->
+  <!-- (S-94k2、barRight) 合格・要確認の札は押した後に出る物なので 2 行目の右端 (passTo) へ。ここに残すと札の有無で 100 人回すが動いた -->
+  <Teleport defer :to="passTo ?? 'body'" :disabled="!passTo">
   <span v-if="!test.passed && !test.busy && test.confirm" data-tree-test-confirm class="shrink-0 whitespace-nowrap rounded-full border border-amber-300/70 bg-amber-400/15 px-2 text-[12px] font-bold text-amber-200">{{ tr(`要確認 ${test.confirm}`, `${test.confirm} to review`) }}</span>
   <span v-if="test.passed && !test.busy" data-tree-test-ok class="shrink-0 whitespace-nowrap rounded-full bg-emerald-700/80 px-2 text-[12px] font-bold text-white">{{ tr("✓ 合格", "✓ Passed") }}</span>
+  </Teleport>
   <!-- 未設定の札 = 一覧の窓の開け閉めだけ (11-08 オーナー「押したら未設定マーク消えるけどツリーの その挙動削除して未設定一覧ってので矢印の挙動に変えてくれ」「未設定もっかい押したら閉じるで」)。
        箱の ! は消さない (前の 10-25 の「押すとオフ」は撤回)。shown = 一覧を開いている。
        スイッチ unsetTopJump の間は出さない (下の「! 未設定 n つ ▸ 次へ」があるので。一覧は箱の右上の ! から。11-14 オーナー「なら上の未設定削除してええやろ」、S-89b) -->
