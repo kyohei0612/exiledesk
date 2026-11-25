@@ -10,7 +10,7 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import type { CheckIssue } from "../../../services/simulator/tree/tree-check";
 import { holesCount } from "./hole-check";
 import { nextCmp } from "../../../services/simulator/tree/tree-ideal-first";
-import { isConfirm, type ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
+import { isUnset, type ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import TreeConfirmBar from "./TreeConfirmBar.vue";
 
 /** n = 未設定の数 (困り事の出た箱の数、箱の無い木の不具合も 1 つ。上の札・一覧の見出しと同じ数、11-08) */
@@ -19,7 +19,7 @@ const emit = defineEmits<{ go: [id: string]; hand: [id: string]; ack: [key: stri
 /** 未設定の箱 (上の段から、同じ段は左から) */
 const ids = computed(() => {
   const d = props.doc;
-  const set = [...new Set((props.issues ?? []).filter((x) => d.boxes[x.boxId] && !isConfirm(x)).map((x) => x.boxId))];
+  const set = [...new Set((props.issues ?? []).filter((x) => d.boxes[x.boxId] && isUnset(x)).map((x) => x.boxId))];
   return set.sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)、ほかは上の段から
 });
 const at = ref(-1);

@@ -45,7 +45,7 @@ import { useArmed } from "../../../utils/use-armed";
 import { backLabelOf } from "./tree-fail";
 import { useTreeCheck } from "./use-tree-check";
 import { noteOpenHealth } from "../../../web/feedback-scene";
-import TreeIssues from "./TreeIssues.vue";import TreeBugReport, { reportTreeBug } from "./TreeBugReport.vue"; import { issueGroups } from "./hole-check"; import { isConfirm } from "../../../services/simulator/tree/tree-confirm";
+import TreeIssues from "./TreeIssues.vue";import TreeBugReport, { reportTreeBug } from "./TreeBugReport.vue"; import { issueGroups } from "./hole-check"; import { isUnset } from "../../../services/simulator/tree/tree-confirm";
 import TreePanelPage from "./TreePanelPage.vue";
 import BusyTag from "../../../components/ui/BusyTag.vue";
 import { useTreeTune } from "./use-tree-tune";
@@ -269,7 +269,7 @@ function openIssues(): void { simOp("open-missing"); issuesShown.value = true; i
 // 100 人回す (結果は木の上に重ねる層だけ、use-tree-run.ts・TreeRunLayer.vue。値段 = 始め方のベースの値段 (結果のまとめで入れる、use-tree の startPrice) + 今の相場)
 const jt = useJunkTidy(doc, t.edit, (id) => void goIssue(id), issues, passed);
 /** 未設定の数 = 困り事の出た箱の数。左上の札・赤い札・一覧の見出し・下の帯で同じ (S-89b、11-08 オーナー「足りない所と下の未設定の数字が合わない」) */
-const holeN = computed(() => issueGroups(jt.shownIssues.value?.filter((x) => !isConfirm(x)), doc.value).length); // 要確認 (S-201 ③) は数えない
+const holeN = computed(() => issueGroups(jt.shownIssues.value?.filter(isUnset), doc.value).length); // 要確認 (S-201 ③) と合格を止めない知らせ (stopWin の間、案ア) は数えない
 // 開いた時に黙って外した木の途中の余った印の数を要望に添える (画面には出さない、S-107d・U-05f。スイッチ actLog)
 // 数は開き終えた後の組み直しで書かれ、#recipe からの開きでは loading が替わらない事もあるので、数そのものを見る (11-14 デザイン 8: ワンドで midDropped 2 なのに openIssues が null)
 watch(() => doc.value.midDropped, (n) => { noteOpenHealth({ midUnset: n ?? 0 }); }, { immediate: true });
