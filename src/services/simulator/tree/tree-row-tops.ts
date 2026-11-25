@@ -9,6 +9,7 @@
 import { BOX_W, type TreeBox, type TreeDoc } from "./tree-model";
 import { foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
 import { flowDepth } from "./tree-flow-once";
+import { underGap } from "./tree-chip-under";
 
 /** 縦の線 1 本の長さ (箱 → 札・札 → 枝分かれ・枝分かれ → 箱、枝分かれの無い時は札 → 箱) */
 /**
@@ -96,7 +97,8 @@ export function rowLayout(d: TreeDoc, heightOf: (id: string) => number): RowLayo
     const ids = by[r] ?? [];
     bottom[r] = Math.max(top[r]!, ...ids.map((id) => top[r]! + (off.get(id) ?? 0) + (passFlat(d.boxes[id]!) ? 0 : heightOf(id))));
     branch[r] = ids.some((id) => !passFlat(d.boxes[id]!) && branches(d, d.boxes[id]!));
-    top[r + 1] = Math.round(bottom[r]! + LINE_Y + CHIP_Y + LINE_Y + (branch[r] ? LINE_Y : 0));
+    // (S-142s2、スイッチ backUnder) 下の枠に札がある手の札の段は、その枠の分だけ広げる
+    top[r + 1] = Math.round(bottom[r]! + LINE_Y + CHIP_Y + LINE_Y + (branch[r] ? LINE_Y : 0) + underGap(d, ids, CHIP_K, CHIP_Y));
   }
   return { rows, top, bottom, branch, off };
 }

@@ -12,6 +12,7 @@ import { CHIP_K, LINE_Y, type RowLayout, passFlat } from "../../../services/simu
 import { annulLinks, FOLD_H, foldCard, foldOuts, stripFolds, stripHidden, linkTargets, backTargets } from "../../../services/simulator/tree/tree-strip-fold";
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
 import { stepOf } from "./tree-fail";
+import { TAG_ROW, underKinds } from "../../../services/simulator/tree/tree-chip-under";
 import { flag } from "../../../web/release-flags";
 /** 箱の上に乗る札 (結果の名前、TreeBox の -top-[10px]) が箱の上の辺からはみ出す高さ */
 const TAG_UP = 12;
@@ -122,7 +123,10 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   const toOf = (o: string): string => { const c0 = doc.value.boxes[o]!; return mergedAway(doc.value, c0) ? c0.back! : bandAway(doc.value, c0) ? bandHead(doc.value, o) : o; };
   // 同じ手の帯の組は先頭の分だけ (組の結果を全部入れて 1 本の棒)
   // 手の札の本物の背の半分の見込み: お告げのある札は名前を 1 行ずつ積む (スイッチ chipIconRows、TreeHandChip の rows)。1 行 18・上下 6 (r4 の実測 2 行 42・3 行 60) × 札の倍 CHIP_K
-  const chipHalfOf = (b: TreeBox): number => { const n = b.hand ? 1 + b.hand.omens.length : 1; return n > 1 ? Math.max(CHIP_HALF, ((6 + 18 * n) * CHIP_K) / 2) : CHIP_HALF; };
+  // (S-142s2、スイッチ backUnder) 下の枠に札がある札は、下の縁を枠の背だけ下に (段の間は tree-row-tops の underGap で広げてある)
+  const chipHalfOf = (b: TreeBox): number => { const n = b.hand ? 1 + b.hand.omens.length : 1; return (n > 1 ? Math.max(CHIP_HALF, ((6 + 18 * n) * CHIP_K) / 2) : CHIP_HALF) + (underTags(b) ? TAG_ROW * CHIP_K : 0); };
+  /** 下の枠に札が出るか (札の部品と同じ tree-chip-under の underKinds。↩ は戻り先の箱がある時) */
+  const underTags = (b: TreeBox): boolean => flag("backUnder") && !!b.hand && underKinds(doc.value, b.id, b.hand, { lane: bandFrom(b) ? lvPart(b.junkKey) ?? null : null, backs: (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).length }).length > 0;
   /** 段をそろえた手の札の真ん中の高さ (S-68、下の edges の rowJy と同じ式。段の決めが無い・通り抜けの札は -Infinity) */
   const rowJyOf = (b: TreeBox): number => { const Lr = layout?.() ?? null, r = Lr?.rows.get(bandFrom(b)?.lead ?? b.id); return Lr && r != null && !passFlat(b) ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : -Infinity; };
   /** 畳んだ消去の続きの札 (下の edges の mid) の真ん中の高さ (前の箱の下端と次の箱の上端 top の真ん中)。違えば null */
