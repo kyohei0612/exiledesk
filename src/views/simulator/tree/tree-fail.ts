@@ -14,7 +14,6 @@ import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { craftStage as s } from "../../../state/craft-stage";
 import { addsRandomMod } from "../../../services/simulator/tree/tree-hands";
 import { veilPick } from "../../../services/simulator/tree/tree-veil";
-import { flag } from "../../../web/release-flags";
 import { hitSide, pointsOnly } from "../../../services/simulator/tree/tree-same";
 
 /** 箱の段 (始まり = 1 段目、画面の段の並び。戻り方の文は全部「n 段目へ戻る」、10-26 オーナー「始めに戻るはなんかややこしい話だから普通にどこに戻るかいつも通り書く」「1段目へ戻るとかにするか？全て、矢印は違うから段が同じもどり方でも」) */
@@ -57,12 +56,8 @@ export function isRetry(doc: TreeDoc, id: string): boolean {
 }
 /** 戻りの札の文: 「n 段目へ戻る」、再度挑戦なら「再度挑戦 · n 段目へ戻る」(英語の案は Retry · Back to step n、notes/2026-10-26-failure-behavior.md) */
 export function backText(doc: TreeDoc, id: string, to: string): string {
-  // (案 S-51g、スイッチ sameOnce) 同じ中身の本体を指すだけの札 (当たりの合流・同じ枠のまとめ) は文を 2 つに: 「n 段目の箱へ」(同じ段・先) /「n 段目へ戻る」(前の段、S-87d)
-  if (flag("sameOnce") && sameJoin(doc, id, to)) { const n = stepOf(doc, to); return isForward(doc, id, to) ? tr(`${n} 段目の箱へ`, `To the box at step ${n}`) : tr(`${n} 段目へ戻る`, `Back to step ${n}`); }
-  // 当たりの箱を別の道の同じ状態の当たりの箱へまとめた (tree-shape の joinSameHit、10-26 夜) は戻りでなく合流
-  if (doc.boxes[id]?.out === "hit" && doc.boxes[id]?.back !== MATCH && doc.boxes[to]?.out === "hit") { const n = stepOf(doc, to); return tr(`同じ中身の箱の続きへ (${n} 段目)`, `Continues from the same-content box (step ${n})`); } // 11-12 に替えた (S-87。前の「同じ MOD 群のため統合」は削減の枠の「同じ」と同じ字で読み違えた)
-  // 同じ段の同じ枠へまとめた箱 (S-66、11-11): 親の真下に描き「同じ枠へ (n 段目)」
-  if (doc.boxes[id] && mergedSameRow(doc, doc.boxes[id]!)) { const n = stepOf(doc, to); return tr(`同じ枠へ (${n} 段目)`, `Same box (step ${n})`); }
+  // (S-51g) 同じ中身の本体を指すだけの札 (当たりの合流・同じ枠のまとめ) は文を 2 つに: 「n 段目の箱へ」(同じ段・先) /「n 段目へ戻る」(前の段、S-87d)
+  if (sameJoin(doc, id, to)) { const n = stepOf(doc, to); return isForward(doc, id, to) ? tr(`${n} 段目の箱へ`, `To the box at step ${n}`) : tr(`${n} 段目へ戻る`, `Back to step ${n}`); }
   const step = stepBackText(doc, to, id);
   return isRetry(doc, id) ? tr(`再度挑戦 · ${step}`, `Retry · ${step}`) : step;
 }
@@ -71,14 +66,13 @@ export function backText(doc: TreeDoc, id: string, to: string): string {
 function sameJoin(doc: TreeDoc, id: string, to: string): boolean {
   const b = doc.boxes[id];
   if (!b) return false;
-  // (案 S-51g) 指すだけの当たり・打った後 (手・完成・下の無い ↩ だけの箱) も同じ中身の本体への合流
-  if (flag("sameOnce") && hitSide(b) && b.back !== MATCH && pointsOnly(b)) return true;
+  // (S-51g) 指すだけの当たり・打った後 (手・完成・下の無い ↩ だけの箱) も同じ中身の本体への合流
+  if (hitSide(b) && b.back !== MATCH && pointsOnly(b)) return true;
   return (b.out === "hit" && b.back !== MATCH && doc.boxes[to]?.out === "hit") || mergedSameRow(doc, b);
 }
 export function boxArrow(doc: TreeDoc, id: string): string {
   const b = doc.boxes[id];
-  if (flag("sameOnce") && b?.back && b.back !== RESTART && sameJoin(doc, id, b.back)) return isForward(doc, id, b.back) ? "→" : "↩"; // (案 S-51g) 前の段への合流は ↩
-  if (b?.back && b.out === "hit" && doc.boxes[b.back]?.out === "hit") return "→";
+  if (b?.back && b.back !== RESTART && sameJoin(doc, id, b.back)) return isForward(doc, id, b.back) ? "→" : "↩"; // (S-51g) 前の段への合流は ↩
   return b?.back === RESTART ? "↩" : routeArrow(doc, id, backTargetsOf(doc, id));
 }
 /** 戻りの種類 (戻り方 5 つのうち戻る 3 つと、自動・形の合う箱。次の手・完成は戻りでない) */
@@ -113,10 +107,8 @@ export function routeText(doc: TreeDoc, id: string, name?: (id: string) => strin
   if (k === "restart") return tr("↩ ベースから作り直し", "↩ Start over from a new base");
   if (!to.length) return tr("↩ 形の合う箱が無い (回すとここで止まる)", "↩ No box of the same shape (runs stop here)");
   const note = qualityNote(doc, id);
-  // 同じ段の同じ枠へまとめた箱 (S-66): 親の真下に描き、行き先は「→ 同じ枠へ (n 段目)」(11-11 オーナー「線がごちゃつくよりいいな　採用で」)
-  if (mergedSameRow(doc, b)) return tr(`→ 同じ枠へ (${stepOf(doc, to[0]!)} 段目)${note}${name ? `: ${name(to[0]!)}` : ""}`, `→ Same box (step ${stepOf(doc, to[0]!)})${note}${name ? `: ${name(to[0]!)}` : ""}`);
-  // 形の合う箱へ (10-27 (a)) は統合でなく「n 段目へ戻る」(来た道で形が違い、同じ MOD 群とは限らない)
-  if (b.out === "hit" && k !== "match" && to.every((x) => doc.boxes[x]?.out === "hit")) return `→ ${backText(doc, id, to[0]!)}${note}${name ? `: ${to.map(name).join(tr("・", ", "))}` : ""}`;
+  // (S-51g) 同じ中身の本体への合流 (同じ枠のまとめ S-66・当たりの合流) は「→ n 段目の箱へ」/「↩ n 段目へ戻る」の 2 つ
+  if (sameJoin(doc, id, to[0]!)) return `${boxArrow(doc, id)} ${backText(doc, id, to[0]!)}${note}${name ? `: ${name(to[0]!)}` : ""}`;
   // 戻り方の文は全部「n 段目へ戻る」(同じ手をもう一度・始め・自動・選んだ箱も。どの箱かは矢印で分かる)。スマホは矢印が無いので行き先の名前を添える
   const steps = [...new Set(to.map((x) => stepOf(doc, x)))].sort((a, b) => a - b);
   const names = name ? `: ${to.map(name).join(tr("・", ", "))}` : "";

@@ -43,9 +43,9 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, "");
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
-/** (S-51g、スイッチ sameOnce) 手の札 → 行き先 → 線の本数 */
-const linkN = computed(() => (flag("sameOnce") ? linkCounts(doc.value, sf.folds.value) : null));
-/** 手の札の「行き先は同じ枠へ (n)」の n = 線の本数 (sameOnce の外は行き先の箱の数) */
+/** (S-51g) 手の札 → 行き先 → 線の本数 */
+const linkN = computed(() => linkCounts(doc.value, sf.folds.value));
+/** 手の札の「行き先は同じ枠へ (n)」の n = 線の本数 */
 const linkSum = (id: string, n: number): number => { const m = linkN.value?.get(id); return m ? [...m.values()].reduce((a, b) => a + b, 0) : n; };
 /**
  * (S-146b、スイッチ linkChipHover) 同じ枠へ・同じ中身の箱の続きへの緑の線と ↩ の青い線は描かず、手の札に乗せた時だけ、ほかを暗くして札から行き先の箱へ弧の矢印を流し、
