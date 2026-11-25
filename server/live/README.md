@@ -34,7 +34,7 @@ Cloudflare Workers (無料枠) で動き、**ドメインは要らない** (`exi
 
 ## 要望・バグ (Web 版の「要望・バグを送る」)
 
-- `POST /feedback` に届いた物を KV に 90 日残す (同じ IP から 1 時間 10 件まで、bot よけの欄あり)
+- `POST /feedback` に届いた物を KV に 90 日残す (同じ IP から 1 分 1 件・1 時間 10 件まで、bot よけの欄あり。シミュの「不具合を送る」= kind bug + context.from "treeStop" だけは 3 件続けてまで・4 件目から 1 分あける・1 時間 20 件、断ると 429 と retryAfter 秒。設計図 Y-43b)
 - `GET /feedback.json (ヘッダー x-exiledesk-key: <REFRESH_KEY>)` で新しい順の一覧 (添付 = 送った人の画面の状態: ベース・狙い・パターン)
 - Discord にも流すなら: Discord のサーバー設定 → 連携サービス → ウェブフック → 新しいウェブフック → 「ウェブフック URL をコピー」→ `npx wrangler secret put DISCORD_WEBHOOK` に貼る → `pnpm run deploy`
 

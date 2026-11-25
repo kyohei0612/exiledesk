@@ -256,7 +256,7 @@ describe("操作の印と日報 (events / monitor)", () => {
     expect(posts).toBe(0);
     expect((await kv.list({ prefix: "alertlog:" })).keys.length).toBe(1);
     expect(await allowIp(kv, "9.9.9.9", 1_000_000)).toBeNull();
-    expect(await allowIp(kv, "9.9.9.9", 1_010_000)).toMatch(/1 分に 1 件/);
+    expect((await allowIp(kv, "9.9.9.9", 1_010_000))?.error).toMatch(/1 分に 1 件/);
     expect(await allowIp(kv, "9.9.9.9", 1_070_000)).toBeNull();
   });
 });

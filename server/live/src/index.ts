@@ -27,7 +27,7 @@ import { buildState } from "./state";
 import { fetchTwitch, fetchTwitchAvatars, getAppToken, twitchChannels } from "./twitch";
 import { fetchYoutube, fetchYoutubeAvatars, type Latest, youtubeChannels } from "./youtube";
 import { getImage, MAX_IMAGES, notifyImagesDiscord, parseImages, pruneImages, saveImages } from "./feedback-images";
-import { allowIp, FEEDBACK_ID_RE, getFeedback, getReplies, listFeedback, notifyDiscord, parseFeedback, saveFeedback, saveReply, type Feedback } from "./feedback";
+import { allowIp, allowTreeStop, FEEDBACK_ID_RE, isTreeStopBug, getFeedback, getReplies, listFeedback, notifyDiscord, parseFeedback, saveFeedback, saveReply, type Feedback } from "./feedback";
 import { DATASET, parseBatch, sql, usersBetween, writeEvents } from "./events";
 import { dayLogs, saveLog } from "./logs";
 import { pruneLogsDaily } from "./logs-prune";
@@ -194,8 +194,9 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     const p = parseFeedback(body);
     if (!p.ok) return json({ error: p.why }, p.why === "bot" ? 200 : 400);
     const ip = req.headers.get("cf-connecting-ip") ?? "?";
-    const limited = await allowIp(env.LIVE, ip);
-    if (limited) return json({ error: limited }, 429);
+    // シミュの止まりのカードの「不具合を送る」だけ別の数え (3 件続けてまで、4 件目からは 1 分あける。Y-43b)
+    const limited = isTreeStopBug(p.kind, p.context) ? await allowTreeStop(env.LIVE, ip) : await allowIp(env.LIVE, ip);
+    if (limited) return json(limited, 429, { "retry-after": String(limited.retryAfter) });
     const im = parseImages((body as { images?: unknown }).images);
     if (!im.ok) return json({ error: im.why }, 400);
     const fb: Feedback = { id: crypto.randomUUID().slice(0, 8), at: new Date().toISOString(), kind: p.kind, text: p.text, contact: p.contact, context: p.context, ua: req.headers.get("user-agent") ?? "", ip };
@@ -216,7 +217,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     if (!im.ok || !im.images.length) return json({ error: im.ok ? "画像が無い" : im.why }, 400, CORS);
     const ip = req.headers.get("cf-connecting-ip") ?? "?";
     const limited = await allowIp(env.LIVE, ip);
-    if (limited) return json({ error: limited }, 429, CORS);
+    if (limited) return json(limited, 429, { ...CORS, "retry-after": String(limited.retryAfter) });
     const fb = await getFeedback(env.LIVE, addImg[1]!);
     const uid = (body as { uid?: unknown }).uid;
     const owner = (fb?.context as { uid?: unknown } | null)?.uid;

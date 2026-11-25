@@ -56,15 +56,44 @@ export function parseFeedback(body: unknown): Parsed {
   return { ok: true, kind, text, contact, context };
 }
 
-/** 同じ IP の数 (KV)。1 分に 1 件・1 時間に 10 件を超えたら理由を返す (通れば null) */
-export async function allowIp(kv: KVNamespace, ip: string, now = Date.now()): Promise<string | null> {
+/** 断った時の理由と、あと何秒で送れるか (画面がボタンに残り秒を出す、Y-43b) */
+export interface Limited { error: string; retryAfter: number }
+const secsTo = (ms: number) => Math.max(1, Math.ceil(ms / 1000));
+
+/** 同じ IP の数 (KV)。1 分に 1 件・1 時間に 10 件を超えたら理由と残り秒を返す (通れば null) */
+export async function allowIp(kv: KVNamespace, ip: string, now = Date.now()): Promise<Limited | null> {
   const minKey = `fbmin:${ip}:${Math.floor(now / 60e3)}`;
-  if (Number((await kv.get(minKey)) ?? 0) >= PER_MINUTE) return "続けて送れるのは 1 分に 1 件";
+  if (Number((await kv.get(minKey)) ?? 0) >= PER_MINUTE) return { error: "続けて送れるのは 1 分に 1 件", retryAfter: secsTo(60e3 - (now % 60e3)) };
   const hourKey = `fbip:${ip}:${Math.floor(now / 3600e3)}`;
   const n = Number((await kv.get(hourKey)) ?? 0);
-  if (n >= PER_HOUR) return "送りすぎ (1 時間に 10 件まで)";
+  if (n >= PER_HOUR) return { error: "送りすぎ (1 時間に 10 件まで)", retryAfter: secsTo(3600e3 - (now % 3600e3)) };
   await kv.put(minKey, "1", { expirationTtl: 120 });
   await kv.put(hourKey, String(n + 1), { expirationTtl: 3700 });
+  return null;
+}
+
+/**
+ * シミュの止まりのカードの「不具合を送る」(S-72h) だけの別の数え (Y-43b、2026-11-25 オーナー「一応3回連続までおｋとして4回目以降は1分のインターバルにしようか　表示も出してあげて」)。
+ * 印は kind=bug かつ context.from="treeStop"。同じ IP で 3 件までは続けて送れ、4 件目からは前の送りから 1 分あける (1 分以上あいたら数え直し)。
+ * 乱用よけに 1 時間 20 件まで。ふつうの要望 (allowIp) とは別に数える
+ */
+export const TREE_STOP_BURST = 3;
+export const TREE_STOP_GAP_MS = 60e3;
+export const TREE_STOP_PER_HOUR = 20;
+export function isTreeStopBug(kind: Feedback["kind"], context: unknown): boolean {
+  return kind === "bug" && (context as { from?: unknown } | null)?.from === "treeStop";
+}
+export async function allowTreeStop(kv: KVNamespace, ip: string, now = Date.now()): Promise<Limited | null> {
+  const hourKey = `fbtsh:${ip}:${Math.floor(now / 3600e3)}`;
+  const h = Number((await kv.get(hourKey)) ?? 0);
+  if (h >= TREE_STOP_PER_HOUR) return { error: `送りすぎ (不具合を送るは 1 時間に ${TREE_STOP_PER_HOUR} 件まで)`, retryAfter: secsTo(3600e3 - (now % 3600e3)) };
+  const runKey = `fbts:${ip}`;
+  const prev = (await kv.get(runKey, "json")) as { n?: number; last?: number } | null;
+  const gap = prev?.last ? now - prev.last : Infinity;
+  const run = gap < TREE_STOP_GAP_MS ? Number(prev?.n ?? 0) : 0;
+  if (run >= TREE_STOP_BURST) return { error: `続けて送れるのは ${TREE_STOP_BURST} 件まで (次は前の送りから 1 分あける)`, retryAfter: secsTo(TREE_STOP_GAP_MS - gap) };
+  await kv.put(runKey, JSON.stringify({ n: run + 1, last: now }), { expirationTtl: 120 });
+  await kv.put(hourKey, String(h + 1), { expirationTtl: 3700 });
   return null;
 }
 
