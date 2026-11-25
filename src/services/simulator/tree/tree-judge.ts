@@ -151,7 +151,7 @@ export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed
   // (S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
   const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, [...goals, ...stonesOn(data, doc, it)]);
   const keys = new Set<string>();
-  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(markOf(doc, g)); const w = g && flag("wayJoin") && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); } // (スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
+  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(markOf(doc, g)); const w = g && flag("wayJoin") && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); if (g && m.abyssMark && flag("markSide")) keys.add(`${markOf(doc, g)}@${m.side === "prefix" ? "p" : "s"}`); } // (スイッチ markSide、S-60) 名前の印のうちアビサルロードの紋章だけはどちらの側にも付く (E-52) ので「印@p」「印@s」も入れる = 側違いは別の中身 (r/P0faWp98)。(スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
   // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
   const claimed = eleNosOn(data, goals, it);
@@ -166,7 +166,7 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
   const f = frameOfDoc(data, doc).frames.get(to);
   if (!f || f.note) return [];
   const a = contentParts(data, doc, it, aimed), b = contentParts(data, doc, f.item, f.aimed), opts = aimOpts(data), out: string[] = [];
-  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒E]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
+  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒Eps]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
   for (const id of [...a.keys].sort()) if (!b.keys.has(id)) out.push(tr(`狙い「${aimText(it, id)}」が付いている`, `has the target "${aimText(it, id)}"`));
   for (const id of [...b.keys].sort()) if (!a.keys.has(id)) out.push(tr(`狙い「${aimText(f.item, id)}」が無い`, `lacks the target "${aimText(f.item, id)}"`));
   // 体 (bodyOf の `n.c.x.u|n.c.x.u|✦…|レアリティ`): 外れの数 (種類は見ない = junkOne)・未発現、光のお告げ・骨 / エッセンスの手の箱へは冒涜 / クラフトの外れの数も (keyFor と同じ)
