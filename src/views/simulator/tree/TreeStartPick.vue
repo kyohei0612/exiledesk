@@ -26,6 +26,8 @@ function change(fn: (x: TreeStart) => void): void { t.edit((d) => { migrateStart
 const shape = flag("startShape");
 const fromWhite = computed(() => shape && !(marks.value.length && st.value.from !== "four"));
 const fitsMagic = computed(() => startFitsMagic(t.doc.value, s.data.value));
+/** このベースにマジックがあるか (E-18c の白・マジックの無いベースはエンジンの新品がレアから。選びを出さない) */
+const magicBase = computed(() => !!s.data.value && freshItem(s.data.value, t.doc.value.base, t.doc.value.itemLevel, "magic").rarity === "magic");
 const setAsRare = (on: boolean): void => change((x) => { if (on) x.asRare = true; else delete x.asRare; });
 /** ＋で足せる数: このベースのレアの枠 (エンジンの limitOf)、印ありなら ✦ の 1 つを引く (10-25 外れは付けず ✦ だけから) */
 const plusMax = computed(() => {
@@ -123,14 +125,14 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
         <span v-if="!addable.length" class="text-[12px] opacity-60">{{ t.goals.value.length ? tr("足せる狙いが無い (印・＋済み)", "No more targets to add") : tr("完成の狙いがまだ無い (0 完成形の設定で決める)", "No final targets yet (set them in 0 Final item)") }}</span>
       </div>
       <!-- (S-12c・S-12d) 始まりの格: マジックの枠 (プレ 1・サフィ 1) に入る形だけマジック / レアを選べる -->
-      <label v-if="fromWhite && used && fitsMagic" data-tree-start-rarity class="flex items-center gap-2">
+      <label v-if="fromWhite && used && fitsMagic && magicBase" data-tree-start-rarity class="flex items-center gap-2">
         <span class="flex-1">{{ tr("始まりの格", "Start rarity") }}</span>
         <select class="h-7 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="st.asRare ? 'rare' : 'magic'" @change="setAsRare(($event.target as HTMLSelectElement).value === 'rare')">
           <option value="magic">{{ tr("マジックで始める", "Start as Magic") }}</option>
           <option value="rare">{{ tr("レアで始める", "Start as Rare") }}</option>
         </select>
       </label>
-      <p v-else-if="fromWhite && used" data-tree-start-rarity-fixed class="text-[12px] opacity-70">{{ tr("レアで始める (同じ側に 2 つ以上あるのでマジックにならない)", "Starts as Rare (2+ mods on one side can't be Magic)") }}</p>
+      <p v-else-if="fromWhite && used && magicBase" data-tree-start-rarity-fixed class="text-[12px] opacity-70">{{ tr("レアで始める (同じ側に 2 つ以上あるのでマジックにならない)", "Starts as Rare (2+ mods on one side can't be Magic)") }}</p>
     </div>
     <!-- ルーン (ソケットの上限まで。セールの凱旋のサフィックス +1・コルの狩りのマークスマン MOD など) -->
     <div v-if="cap || runes.length" data-tree-start-runes class="flex flex-col gap-1 text-[13px]">
