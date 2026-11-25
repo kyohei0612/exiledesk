@@ -448,8 +448,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
 .tbtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); border-color: rgba(232, 200, 120, 0.55); color: var(--exile-color-btn-hover-text); }
 .tbtn:disabled { opacity: 0.35; cursor: not-allowed; }
 .tbtn.on { border-color: rgba(239, 90, 70, 0.75); background: rgba(160, 40, 30, 0.35); color: var(--exile-color-btn-on-text); }
-@media (max-width: 767px) { .tbtn { height: 34px; padding: 0 12px; font-size: 12px; } }
-@media (min-width: 768px) and (max-width: 1279px) { :root:root .tbtn { height: 34px; padding: 0 12px; font-size: 12px; } } /* U-53 */
+@media (max-width: 1279px) { :root:root .tbtn { height: 34px; padding: 0 12px; font-size: 12px; } } /* U-53 */
 /* 目次はどの幅でも折り返して全部見せる (横送りで右の札が隠れない、U-53c・スイッチ fitWidth) */
 :root:root [data-mod-toc] { flex-wrap: wrap; overflow-x: visible; }
 :root:root [data-mod-toc] > button { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; text-align: left; } /* 目次より長い札 (320 の「創生の樹など (カレンシーでは付かない)」) は字を折る */

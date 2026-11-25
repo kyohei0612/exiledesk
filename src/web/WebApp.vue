@@ -39,6 +39,7 @@ import { pageTick, sideAdW } from "../utils/ads";
 import { flag } from "./release-flags";
 /** チュートリアルを画面から隠す (T-40、スイッチ tutHide)。?page=guide・?course= の受け口は残す */
 const TUT_HIDE = flag("tutHide");
+const TWO_ONLY = flag("twoOnly");
 import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";
@@ -58,7 +59,7 @@ const goingFile = Object.values(import.meta.glob<{ default: Component }>("../vie
 const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
 const StageRecipesPage = defineAsyncComponent(() => import("../views/simulator/StageRecipesPage.vue")); // シミュレーターのレシピのページ (2026-10-21) // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
 import { inLesson } from "../state/tutorial/craft-lesson";
-import { isPhoneWidth } from "../utils/use-phone";
+import { isPhoneWidth, PHONE_MAX } from "../utils/use-phone";
 import { setPcView, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
@@ -158,7 +159,7 @@ function fitZoom(): void {
   // 幅はいつも「縦のスクロールバーがある時の幅」(innerWidth − スクロールバーの太さ)。innerWidth のままだと外枠が 10 px 横にはみ出し (2026-10-22 はみ出しの見張り)、
   // clientWidth (今バーがあるか次第) だと、高さが画面ぎりぎりのページでバーが出る → 縮む → 消える → 戻る を毎フレームくり返して CPU が回りっぱなしだった (2026-10-23 シミュ部長)
   const cw = window.innerWidth - SCROLLBAR;
-  const z = phone.value || window.innerWidth < 1280 ? 1 : Math.min(1.6, Math.max(0.85, cw / DESIGN_WIDTH));
+  const z = phone.value || window.innerWidth < PHONE_MAX ? 1 : Math.min(1.6, Math.max(0.85, cw / DESIGN_WIDTH));
   document.documentElement.style.zoom = String(z);
   // 等倍の時は幅を決め打ちしない (innerWidth は縦のスクロールバーの分も入っていて、768〜1279 px で 10 px 横にはみ出した。2026-10-13 ランダム操作の確かめ)
   frame.value = { w: z === 1 ? 0 : cw / z, h: window.innerHeight / z };
@@ -171,7 +172,11 @@ window.visualViewport?.addEventListener("resize", fitZoom);
 // スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦のページ) は、横持ちの時だけ PC の画面を縮めて出す (U-53d・S-94l・D-70c)。
 // 縦持ちの間はスマホの画面のまま、ヘッダーの下を TurnSideways の案内 (木は見せない)。離れたら元のスマホの画面へ。替えた後に幅を測り直す
 watch(() => !feedbackPage.value && !recipesPage.value
-  && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => { pcTreeShown.value = on; }, { immediate: true });
+  && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => {
+  pcTreeShown.value = on;
+  // 木を組む画面の印 (U-53e、スイッチ twoOnly): この中は木の部品の詰め vo: を効かせず、PC のブラウザの狭い窓でも PC の木のまま (style.css)
+  if (TWO_ONLY) document.documentElement.toggleAttribute("data-tree-build", on);
+}, { immediate: true });
 watch(() => wantPc(), (on) => { setPcView(on); fitZoom(); }, { immediate: true });
 </script>
 

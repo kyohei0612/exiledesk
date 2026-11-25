@@ -21,7 +21,7 @@ function show(e: MouseEvent, key: string): void {
   <div v-for="r in rows" :key="r.key" data-tree-hand-aim-locked :data-aim="r.key" class="flex min-w-0 flex-col" :aria-label="`${r.label} (${tr('付けられない', 'not available')}: ${r.why.join(' / ')})`" @mouseenter="!big && show($event, r.key)" @mouseleave="tip = null">
     <span class="flex min-w-0 cursor-not-allowed items-center gap-2 opacity-40" :class="big ? 'min-h-11' : 'min-h-7'">
       <input type="checkbox" disabled :class="big ? 'size-5 shrink-0' : ''" />
-      <span class="min-w-0" :class="big ? 'break-words' : 'truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-words'">{{ r.label }}</span>
+      <span class="min-w-0" :class="big ? 'break-words' : 'truncate vo:overflow-visible vo:whitespace-normal vo:break-words'">{{ r.label }}</span>
     </span>
     <ul v-if="big" data-tree-hand-aim-why class="mb-1 ml-7 list-disc pl-4 text-[12px] text-[var(--exile-color-text-tertiary)]">
       <li v-for="w in r.why" :key="w">{{ w }}</li>

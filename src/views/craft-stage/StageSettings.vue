@@ -6,7 +6,7 @@
 import { TIER } from "../../state/for-share/tier-word";
 import { itemLevelKey } from "../../services/emulator/emu-engine";
 import { allMods, inGroup, ITEM_LEVEL_SET, SANCTIFIED_REASON } from "../../services/craft-stage/engine";
-import { useViewOnlyWidth } from "../../utils/use-phone";
+import { useViewOnly } from "../../utils/view-only";
 import { ARMED_CLASS, useArmed } from "../../utils/use-armed";
 import { tr } from "../../i18n/lang";
 import { inLesson } from "../tutorial/course-entry";
@@ -28,7 +28,7 @@ defineProps<{ phone: boolean }>();
 const s = craftStage;
 const inApp = isTauriRuntime();
 /** シミュへ持っていく入口はシミュを見るだけの幅 (768 未満) では出さない (M-06、オーナー 11-01「エミュのMOD群をシミュへ持っていくようなボタンはいらない」) */
-const viewOnly = useViewOnlyWidth();
+const viewOnly = useViewOnly();
 /** シミュの phoneGoalSteps と同じ条件 (エミュからシミュのファイルを読まない G-40 ので共通の部品から組む) */
 const PHONE_GOAL = (): boolean => phoneDevice();
 const TO_SIM_ON = computed(() => (!viewOnly.value || PHONE_GOAL()) && s.mode.value === "hand" && !!s.item.value); // スマホの端末はシミュでベース・完成の MOD を組めるので出す (S-94l2)

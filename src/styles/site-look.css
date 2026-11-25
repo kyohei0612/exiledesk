@@ -44,7 +44,7 @@
 }
 
 /* スマホの形 (1280 未満、U-53): 帯 44px・銘板 72px (0.439 倍、羽は横だけ 0.7 に詰めて窓を広く)。390 の窓は 220px まで
-   (一番長い題「PoE2 で使える PoE1 のスキン」が 15px で 210px ほど。380 未満は字を 13px に) */
+   (一番長い題「PoE2 で使える PoE1 のスキン」が 15px で 210px ほど。375 未満は字を 13px に) */
 @media (max-width: 1279px) {
   :root:root h1.g-tabbar.g-brush { min-height: 44px !important; margin-top: 16px; padding: 0 8px !important; }
   :root:root h1.g-tabbar.g-brush > .g-plate {
@@ -61,8 +61,8 @@
   /* 長い題 (.g-plate-long = スキンの「PoE2 で使える PoE1 のスキン」) は字を小さく。390 で窓に 35px ほど余る */
   :root:root h1.g-tabbar.g-brush > .g-plate-long { font-size: 13px; letter-spacing: 0.01em; }
 }
-/* 380 未満 (360・320): 羽をもう少し詰め、字も小さく。320 でも長い題が窓に入る */
-@media (max-width: 379px) {
+/* 375 未満 (360・320): 羽をもう少し詰め、字も小さく。320 でも長い題が窓に入る */
+@media (max-width: 374px) {
   :root:root h1.g-tabbar.g-brush > .g-plate { max-width: calc(100% - 112px); border-width: 40px 56px 10px; border-image-width: 40px 56px 10px; font-size: 13px; letter-spacing: 0.02em; }
   :root:root h1.g-tabbar.g-brush > .g-plate-long { font-size: 11.5px; letter-spacing: 0; }
 }
@@ -232,7 +232,7 @@
   :root:root[data-site-skin] h1.g-tabbar.g-brush > .g-plate::before { inset: -40px -66px -10px; border-width: 40px 66px 10px; border-image-width: 40px 66px 10px; }
   :root:root[data-site-skin] [data-stage-table] :is([data-rec-part="history"], section[data-mod-list]).g-panel::before { inset: -14px -2px auto; }
 }
-@media (max-width: 379px) {
+@media (max-width: 374px) {
   :root:root[data-site-skin] h1.g-tabbar.g-brush > .g-plate::before { inset: -40px -56px -10px; border-width: 40px 56px 10px; border-image-width: 40px 56px 10px; }
 }
 

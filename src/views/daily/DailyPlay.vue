@@ -12,7 +12,7 @@ import { craftStage as s } from "../../state/craft-stage";
 import { treeStep } from "../../web/page";
 import { goDaily } from "./daily-open";
 import { zeroRanked } from "./daily-score";
-import { useViewOnlyWidth } from "../../utils/use-phone";
+import { useViewOnly } from "../../utils/view-only";
 import SimTreePage from "../simulator/tree/SimTreePage.vue";
 import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
@@ -113,7 +113,7 @@ function devOpen(): void {
 }
 /** スマホの幅では挑戦しない (D-70)。URL を開いても始めず (時計を動かさない)、一覧へ戻る口だけ出す。幅が広がれば始める */
 /** 挑戦できない幅 (D-70 = 1280 未満。スイッチ dailyFit で D-70b = シミュの木と同じ 768 未満) */
-const phone = useViewOnlyWidth();
+const phone = useViewOnly();
 watch([() => s.data.value, phone], () => { if (!phone.value) void begin(); }, { immediate: true });
 
 /** 始め方とフラクチャー予定の MOD を選ぶ画面 (D-37c・D-37j、DailyFracPick)。諦めた後は選ばない */

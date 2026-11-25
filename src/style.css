@@ -30,6 +30,17 @@
 @custom-variant xl {
   @media (width >= 80rem) { @slot; }
 }
+/* シミュの木の部品の詰め (U-53e、スイッチ twoOnly)。vo: = スマホの形 (1280 未満) で効く。ただし木を組む画面 (html の data-tree-build = WebApp の pcTreeShown) の中は
+   PC のブラウザの狭い窓でも PC の木のまま効かない。pcv: はその逆。スイッチが切れている間は前の 768 (max-[48rem] / min-[48rem]) */
+@custom-variant vo {
+  @media (width < 48rem) { &:where(:root:not([data-flag-twoonly]) *) { @slot; } }
+  @media (width < 80rem) { &:where(:root[data-flag-twoonly]:not([data-tree-build]) *) { @slot; } }
+}
+@custom-variant pcv {
+  @media (width >= 48rem) { &:where(:root:not([data-flag-twoonly]) *) { @slot; } }
+  @media (width >= 80rem) { &:where(:root[data-flag-twoonly] *) { @slot; } }
+  &:where(:root[data-flag-twoonly][data-tree-build] *) { @slot; }
+}
 
 /* ============================================================
  * ExileDesk Design Tokens (visual-concept.md §4 / §9.1 準拠)
@@ -384,23 +395,10 @@ html.web-page body { overflow-y: visible; }
    横は clip で切っているので、はみ出すと見切れて気付けない (要望 ea383d1e の発現の候補、768 px のアイテムのカード)。
    浮いている窓 (absolute・fixed) は親が小さいと縮んでしまうので除く */
 #app :is([class^="w-["], [class*=" w-["]):not(.absolute, .fixed) { max-width: 100%; }
-/* スマホ (Web 版、幅 768 px 未満): ページ全体を指で縦に送る。PC は各画面の中で送るので body は固定のまま
-   (2026-10-08 オーナー「スクロールができんな Web 版スマホ」: body の overflow: hidden で指の送りが効かなかった) */
-@media (max-width: 767px) {
-  html, body, #app { height: auto; min-height: 100%; max-width: 100vw; }
-  /* 横は送らない (縦だけ。横は目一杯に広げる) */
-  /* hidden だと body が送りの箱になり、position: sticky (狙う MOD の完成図を上に貼る) が効かない。clip は箱にならない (2026-10-09) */
-  html, body { overflow-x: clip; }
-  body { overflow-y: visible; -webkit-overflow-scrolling: touch; }
-  /* スマホあるある: 二度押しの拡大と押した時の青い光を止める、長押しの画像メニューを出さない (2026-10-08) */
-  #app { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  /* iOS Safari は 16px 未満の入力欄に触ると勝手に拡大 (12px なら 1.33 倍) して戻らず、横に送れる状態になる。
-     text-[12px] などの class に負けないよう !important (2026-10-08 オーナー iPhone「横スクロールはあるんよな」= 表示通貨の選択欄で拡大していた) */
-  input, select, textarea { font-size: 16px !important; }
-  img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-}
-/* 同じ物を 1280 未満まで (U-53)。:root:root の 2 つ目の :root は前のスイッチの印の重さを残す物 */
-@media (min-width: 768px) and (max-width: 1279px) {
+/* スマホの形 (1280 未満、U-53): ページ全体を指で縦に送る。PC は各画面の中で送るので body は固定のまま (2026-10-08 オーナー「スクロールができんな Web 版スマホ」)。
+   横は clip (hidden だと body が送りの箱になり sticky が効かない)、二度押しの拡大・押した時の青い光・長押しの画像メニューを止める、
+   iOS Safari の 16px 未満の入力欄の勝手な拡大を止める (!important、2026-10-08)。:root:root の 2 つ目の :root は前のスイッチの印の重さを残す物。前は 767 と 768〜1279 の 2 つに分けて同じ物を書いていた (U-53e で 1 本に) */
+@media (max-width: 1279px) {
   :root:root, :root:root body, :root:root #app { height: auto; min-height: 100%; max-width: 100vw; }
   :root:root, :root:root body { overflow-x: clip; }
   :root:root body { overflow-y: visible; -webkit-overflow-scrolling: touch; }

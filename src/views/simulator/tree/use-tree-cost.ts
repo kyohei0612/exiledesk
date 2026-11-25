@@ -9,10 +9,10 @@ import { freshItem } from "../../../services/craft-stage/engine";
 import { treeBaseCost } from "../../../services/simulator/tree/tree-base-cost";
 import { withLoopsSoon } from "../../../services/simulator/start-cost";
 import { fractureMarks, newTree, startOf, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { VIEW_ONLY_MAX } from "../../../utils/use-phone";
+import { isViewOnly } from "../../../utils/view-only";
 
 /** 木を組める幅か (見るだけの幅 = S-94g の外)。窓の大きさが変わったら追う */
-const wideNow = (): boolean => typeof window === "undefined" || window.innerWidth >= VIEW_ONLY_MAX;
+const wideNow = (): boolean => typeof window === "undefined" || !isViewOnly();
 const wide = ref(wideNow());
 if (typeof window !== "undefined") window.addEventListener("resize", () => { wide.value = wideNow(); });
 

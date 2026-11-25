@@ -259,7 +259,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
 
 <template>
   <!-- ページで出している間は高さを決めず、本文の送りの箱も外す (ページごと送る。1 の段 = 10-23 オーナー「エミュと同じ展開時の表示の仕方」、2 の段 = 10-24 オーナー「一覧の中に別のスクロールの箱を作らない」)。窓の時は窓の本文 1 つで送る -->
-  <ModalShell :open="true" :inline="asPage" :closable="!(asPage && unpicked) && fracDone" rec="tree-goal" :title="tr('0 完成形の設定', '0 Final item')" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" :width="asPage ? (step === 1 ? 'w-full max-[48rem]:!border-0 max-[48rem]:[border-image:none] max-[48rem]:!bg-none max-[48rem]:!p-0' : 'w-full') : 'w-[88%] h-[86%] max-[48rem]:h-full'" full-on-phone :body-class="asPage ? (step === 1 ? 'px-3 pb-3 max-[48rem]:px-2 !overflow-visible' : 'px-3 pb-3 !overflow-visible') : 'px-3 pb-3'" @close="close">
+  <ModalShell :open="true" :inline="asPage" :closable="!(asPage && unpicked) && fracDone" rec="tree-goal" :title="tr('0 完成形の設定', '0 Final item')" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" :width="asPage ? (step === 1 ? 'w-full vo:!border-0 vo:[border-image:none] vo:!bg-none vo:!p-0' : 'w-full') : 'w-[88%] h-[86%] vo:h-full'" full-on-phone :body-class="asPage ? (step === 1 ? 'px-3 pb-3 vo:px-2 !overflow-visible' : 'px-3 pb-3 !overflow-visible') : 'px-3 pb-3'" @close="close">
     <template #subheader>
       <!-- 流れの 4 段の帯 (ツリーのページの上と同じ部品 TreeFlowSteps、10-24 オーナー)。初手 (ベース未選択) の間は 2 から先は押せない。右端に保存したレシピから開く -->
       <div data-tree-goal-steps class="flex flex-wrap items-center gap-2 px-3 pb-2">
@@ -272,13 +272,13 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <!-- 木が 2 つ以上ある時はタブもここに (新しいツリーのベース選びの間も前の木へ戻れる、10-24 モンキー初めての人の回 8) -->
       <TreeTabs v-if="t.tabDocs.value.length > 1" class="px-3 pb-2" />
       <!-- 完成形の注意書き B (S-10e、スイッチ aimGroups。11-16 オーナー「B」= 「注意」の札 + 1 本の枠、owner-snaps/49-ele/goal-note-B.png) -->
-      <p v-if="step === 2" data-tree-goal-note role="note" class="mx-3 mb-2 flex items-center gap-3 rounded-md border border-amber-400/70 bg-[rgba(20,12,4,0.72)] py-2 pl-2 pr-3.5 shadow-[0_0_14px_rgba(232,176,72,0.12)] max-[48rem]:items-start">
+      <p v-if="step === 2" data-tree-goal-note role="note" class="mx-3 mb-2 flex items-center gap-3 rounded-md border border-amber-400/70 bg-[rgba(20,12,4,0.72)] py-2 pl-2 pr-3.5 shadow-[0_0_14px_rgba(232,176,72,0.12)] vo:items-start">
         <span class="shrink-0 rounded-sm bg-[#e8b048] px-2.5 py-0.5 text-[13px] font-extrabold tracking-[0.08em] text-[#1b1206]">{{ tr("注意", "Note") }}</span>
         <span class="min-w-0 break-words text-[14.5px] leading-normal text-[#f1e6cf]"><b class="font-bold text-[#f6d58e]">{{ tr("狙いたい MOD は全部ここで選んでください", "Pick every mod you want to aim for here") }}</b>{{ tr("（元素耐性を 2 つ・3 つ狙うなら「いずれかの元素耐性」をここで 1 本付け、2 つ目からはツリーの手の窓で ☑）。完成形は見本で、ツリーではここで選んだ物を狙い MOD として使います", " (for two or three elemental resistances, add \"any Elemental Resistance\" once here and tick #2 / #3 in the tree's hand window). The final item is an example; the tree uses the mods you pick here as target mods.") }}</span>
       </p>
       <!-- 適正でアイテムレベルを変えた時の一言 (10-24 オーナー: 黙って変わると気づかない、文字は最低限で閉じられる形) -->
       <p v-if="t.ilvlNote.value && t.ilvlNote.value.to === t.doc.value.itemLevel" data-tree-ilvl-note class="flex min-w-0 items-center gap-2 px-3 pb-2 text-[12px] text-amber-200/90">
-        <span class="min-w-0 truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-words">{{ tr(`アイテムレベルを ${t.ilvlNote.value.to} に合わせました (適正)`, `Item level set to ${t.ilvlNote.value.to} (fit)`) }}</span>
+        <span class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words">{{ tr(`アイテムレベルを ${t.ilvlNote.value.to} に合わせました (適正)`, `Item level set to ${t.ilvlNote.value.to} (fit)`) }}</span>
         <button type="button" data-tree-ilvl-note-close class="shrink-0 rounded px-1 opacity-60 hover:bg-white/10 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="t.ilvlNote.value = null">×</button>
       </p>
       <!-- 今ある木の前提を変えた: 木はスタートだけに戻る (S-67) -->
@@ -295,7 +295,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <span class="min-w-0 flex-1 break-words">{{ tr(`完成の狙いに無い当たりの箱がツリーに ${orphans.length} 個残っている: ${orphanNames}`, `${boxesEn(orphans.length, "hit ")} in the tree use a target that is no longer final: ${orphanNames}`) }}</span>
         <button type="button" data-tree-goal-undo class="g-btn sm shrink-0" :disabled="!t.canUndo.value" @click="t.undo">{{ tr("1 つ戻す", "Undo") }}</button>
       </p>
-      <p v-if="step === 2 && dropped.length" data-tree-goal-dropped class="min-w-0 truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-words px-3 pb-2 text-[12px] text-rose-200/80" :title="dropped.join('\n')">{{ tr(`このベースに付かない狙いを外した: ${dropped.join("・")}`, `Removed targets this base can't roll: ${dropped.join(", ")}`) }}</p>
+      <p v-if="step === 2 && dropped.length" data-tree-goal-dropped class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words px-3 pb-2 text-[12px] text-rose-200/80" :title="dropped.join('\n')">{{ tr(`このベースに付かない狙いを外した: ${dropped.join("・")}`, `Removed targets this base can't roll: ${dropped.join(", ")}`) }}</p>
     </template>
     <div v-if="step === 1" data-tree-goal-base class="flex min-w-0 flex-col gap-3">
       <!-- 初めての時だけ、何ができるかの 1 行 (前は共通の BasePickBody の枠の箱。枠を重ねず字だけに、11-03 オーナー「ここのUIがあまりにも終わってる」) -->
@@ -304,13 +304,13 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
            チュートリアルは段の札の右のボタン 1 つ (11-03 オーナー、前は金の帯と貼り付けの帯が横に並んでいた) -->
       <div class="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2 border-b border-white/10 pb-3">
         <TreeBasePick />
-        <TreePasteBox class="min-w-[420px] flex-1 max-[48rem]:min-w-0 max-[48rem]:basis-full" @done="onPasted" />
+        <TreePasteBox class="min-w-[420px] flex-1 vo:min-w-0 vo:basis-full" @done="onPasted" />
       </div>
       <!-- ベースを替えると今の木が消える時だけ、1 回確かめる (上に貼り付けて、一覧を送っていても見える所に) -->
       <!-- 帯の間はほかを暗くして押せなくする (S-67b と同じ膜、11-16 オーナー「2修正」。前は別のベースを押すと帯の名前が替わった) -->
       <div v-if="asking" data-tree-base-ask-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
       <div v-if="asking" ref="askEl" data-tree-base-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]'">
-        <p class="min-w-0 flex-1 max-[48rem]:basis-full">{{ tr(`${jaTypeName(asking)} の白紙から組み直します。今のツリー (スタートの下の箱 ${t.lostOnBase.value} 個) が消えます。完成の狙いは ${jaTypeName(asking)} にも付く物だけ残ります (1 つ戻すで戻せます)。`, `Start over from a blank ${asking}. This tree (${boxesEn(t.lostOnBase.value)} below the start) will be removed. Final targets that ${asking} can roll are kept (Undo brings it back).`) }}</p>
+        <p class="min-w-0 flex-1 vo:basis-full">{{ tr(`${jaTypeName(asking)} の白紙から組み直します。今のツリー (スタートの下の箱 ${t.lostOnBase.value} 個) が消えます。完成の狙いは ${jaTypeName(asking)} にも付く物だけ残ります (1 つ戻すで戻せます)。`, `Start over from a blank ${asking}. This tree (${boxesEn(t.lostOnBase.value)} below the start) will be removed. Final targets that ${asking} can roll are kept (Undo brings it back).`) }}</p>
         <!-- 保存は名前を聞かずその場で (開いていたレシピなら上書き、tree-save.ts。10-26 オーナー「保存しますかって聞かれたら保存でおｋ」) -->
         <button type="button" data-tree-base-save class="g-btn sm" @click="changeBase(true)">{{ tr("保存して替える", "Save and change") }}</button>
         <button type="button" data-tree-base-ok class="g-btn sm" @click="changeBase(false)">{{ tr("保存せず替える", "Change without saving") }}</button>
@@ -353,7 +353,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <!-- 完成形のカード (ページの送りでも見えるよう上に留める。上端から 12px = ページの留まる物の top-3 と同じ、11-03) -->
       <!-- カードはエミュと同じ既定の幅 (480、スマホは全幅。10-24 オーナー「アイテム絵はシミュと同じ」) -->
       <!-- 右の列は貼り付けない (sticky だと列が画面より高い時に品質・ルーンの下が見切れた。窓全体の 1 つのスクロールで左の一覧と一緒に動く、11-08 夜オーナー「スクロールのセットで動かしちゃっていいよ」) -->
-      <div data-tree-goal-card class="flex shrink-0 flex-col gap-2 max-[106.25rem]:order-first min-[48rem]:w-[480px] min-[48rem]:max-w-full">
+      <div data-tree-goal-card class="flex shrink-0 flex-col gap-2 max-[106.25rem]:order-first pcv:w-[480px] pcv:max-w-full">
         <p v-if="tapFrac.on.value" data-tree-goal-tap-frac class="break-words rounded border border-[#a3342a]/60 bg-[rgba(163,52,42,0.25)] px-2 py-1.5 text-[13px] text-mod-fractured">{{ tapFrac.note.value }}</p>
         <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => x.modId === id))" />
         <!-- 完成形の品質 (31% 以上はブリーチのエッセンスを木で打つ、行は完成形に足さない = S-31) -->
@@ -365,18 +365,18 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <TreeGoalRunes />
         <p v-if="t.goalItem.value?.note" data-tree-goal-problem class="rounded-md border border-rose-400/50 bg-[#2a1416] px-2 py-1 text-[12px] text-rose-100">{{ tr(`付けられない狙いがある: ${t.goalItem.value.note}`, `A target can't be added: ${t.goalItem.value.note}`) }}</p>
         <!-- 次へ (決めた) は使用ルーンの下 = 長い説明の上 (11-08 夜オーナー「このUIならこの長ったらしい説明の上でいいな」。前はカードの上 = S-10d)。スマホは窓の一番下 -->
-        <div class="py-1 max-[48rem]:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
+        <div class="py-1 vo:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
         <!-- 説明は 1 つの事 = 1 行 (10-24 オーナー「・で区切って行で分ける、1 行は折り返して OK」)。PC も既定で畳む (11-08 夜オーナー「畳んでくれ説明文」) -->
         <details data-tree-goal-help-wrap :open="helpOpen" @toggle="helpOpen = ($event.target as HTMLDetailsElement).open">
           <summary class="cursor-pointer text-[12px] opacity-70">{{ tr("狙い・フラクチャーの使い方", "How targets and fracture work") }}</summary>
           <ul data-tree-goal-help class="flex list-disc flex-col gap-0.5 pl-4 text-[12px] opacity-70">
             <li data-tree-goal-attach-help>{{ tr("付ける: 付け方 (ふつう・フラクチャー・冒涜) を選ぶ。その付け方で出ない物は灰色で、押すと訳。冒涜は付け方の覚えだけ (何個でも)。エッセンスの MOD は「ふつう」で付ける", "Add: pick how it is added (Normal / Fracture / Desecrate). Greyed ways can't give that mod; click for why. Desecrate is only a note (any number). Essence mods use Normal") }}</li>
-            <li v-for="(line, k) in HELP" :key="k" :class="line[2] ? 'max-[48rem]:hidden' : ''">{{ tr(line[0], line[1]) }}</li>
+            <li v-for="(line, k) in HELP" :key="k" :class="line[2] ? 'vo:hidden' : ''">{{ tr(line[0], line[1]) }}</li>
           </ul>
         </details>
       </div>
       <!-- スマホはカードの列が上に積まれるので、「決めた」は窓の一番下 (一覧の後) に普通に置く (貼り付けない、S-10d) -->
-      <div class="py-2 min-[48rem]:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
+      <div class="py-2 pcv:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
     </div>
     <!-- 下の帯は 2 完成の MOD の段だけで「← ベース」を控えめに。ベースの段の「次へ」は出さない (ベースを押すと 2 へ進む。10-23 オーナー「ベース決めないと進めないし、どのみち」)。
          「決めた」(決める手の赤 g-btn-red、1 画面 1 つ) はカードと説明の下へ移した (10-24 オーナー) -->

@@ -18,7 +18,7 @@ import { BOX_H, BOX_W, type TreeDoc } from "../../../services/simulator/tree/tre
 import { drawnBoxes, treeBounds } from "../../../services/simulator/tree/tree-drawn-bounds";
 import { drawnKids } from "../../../services/simulator/tree/tree-row-tops";
 import { pageZoom } from "../../../utils/zoom";
-import { VIEW_ONLY_MAX } from "../../../utils/use-phone";
+import { isViewOnly } from "../../../utils/view-only";
 import { BAR_H, CALM_Z, FIT_MIN, LEFT_PAD, NEXT_H, OPEN_MIN, OPEN_QUIET, PAD_MIN, PHONE_MIN, VIEW_ONLY, WHEEL_RATE, WHEEL_STEP, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, edgeLimit, fitZoom, laneClear, levelsWith, openPlace, snapTo, zoomAt, type Area } from "./tree-cam-math";
 import { useTreeCamFollow } from "./use-tree-cam-follow";
 import { laneSize } from "./tree-lane-band";
@@ -54,7 +54,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   /**
    * 今の木で使える段。20% でも全体が入らない PC の木だけ、全体が入る倍率まで下に足す (S-147d、10-26 夜の 10% の点は開いた時の話で、開いた時は 75% のまま)
    */
-  const levels = (): readonly number[] => (innerWidth < VIEW_ONLY_MAX ? ZOOM_LEVELS : levelsWith(wholeZoom()));
+  const levels = (): readonly number[] => (isViewOnly() ? ZOOM_LEVELS : levelsWith(wholeZoom()));
   const snapZoom = (z: number): number => snapTo(levels(), z);
 
   /** 倍率を変える (段に吸い付く。at = 軸にする画面の点 (clientX / clientY)、無ければ画面の真ん中。clear = 段の札の帯にかぶる箱を寄せる (人が大きさを変えた時、S-147k)) */
@@ -68,7 +68,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     await (clear ? zoomPut(n.x, n.y, n.zoom) : put(n.x, n.y, n.zoom));
   }
   /** スイッチ treeZoomLane (S-147k): 大きさを変えた後に段の札の帯にかぶる箱を横だけ帯の外へ。PC の木だけ (スマホの形 U-53 は今のまま) */
-  const laneOn = (): boolean => innerWidth >= VIEW_ONLY_MAX;
+  const laneOn = (): boolean => !isViewOnly();
   function zoomPut(x: number, y: number, zoom: number): Promise<unknown> {
     if (!laneOn()) return put(x, y, zoom);
     return put(laneX(x, y, zoom), y, zoom);
@@ -106,7 +106,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     void stepZoom(dir, { x: e.clientX, y: e.clientY });
   }
   /** 一番上の箱を置く高さ (0 完成形の設定は枠の左上の札、10-23。スマホは札 (高さ約 110px) の下へ) */
-  const topY = (): number => (innerWidth < VIEW_ONLY_MAX ? 130 : 40);
+  const topY = (): number => (isViewOnly() ? 130 : 40);
   /**
    * 木の下の端 (ツリーの座標)。箱の高さは Vue Flow が測った物 (中のアイテムの枠で BOX_H より高い) + 下の＋の分
    * (前は BOX_H で数え、全体表示でも下の段の箱が枠の外に 124px 切れた、10-26 モンキー 8 の 1)
@@ -157,7 +157,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   async function startTop(lv: number, fitAll = false, left = false): Promise<void> {
     let p = placeOf(lv, left);
     const h = f.dimensions.value.height;
-    const ls = levels(), low = innerWidth < VIEW_ONLY_MAX ? FIT_MIN : 0;
+    const ls = levels(), low = isViewOnly() ? FIT_MIN : 0;
     for (let i = ls.indexOf(lv); fitAll && i > 0 && ls[i - 1]! >= low && treeBottom() * p.z + p.y > h - PAD_MIN; i--) p = placeOf(ls[i - 1]!);
     await put(p.x, p.y, p.z);
   }
@@ -166,7 +166,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const lv = fitLevel();
     if (lv == null) return;
     // スマホの形 (U-53) は 50% より小さくしない (20% で箱の字が読めなかった、10-22)
-    if (!whole && (innerWidth < VIEW_ONLY_MAX)) await startTop(Math.max(lv, PHONE_MIN));
+    if (!whole && (isViewOnly())) await startTop(Math.max(lv, PHONE_MIN));
     else await startTop(lv, true);
   }
   /** 100 人回しの歩きの前の視点 (戻す先) と、歩きの始めに置いた視点 (人が動かしたかを見る)。S-147o */
@@ -209,7 +209,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     openAt = performance.now();
     // スイッチ treeOpenStartLeft (S-142h): 箱の並べ直し (use-row-settle、同じ番の後ろで動く) が済んでから置く。前は並べ直す前の位置 (枝が左へ伸びた形) で置き、始まりの箱が右端に出た。
     // 横に入らない木 (今までの開く大きさ = 75% 以上で横が枠に入らない) は 50% で始まりの箱を左上へ、入る木は今までどおり (その大きさで真ん中)
-    const late = innerWidth >= VIEW_ONLY_MAX, mine = opens; // スマホの形 (U-53) は今のまま
+    const late = !isViewOnly(), mine = opens; // スマホの形 (U-53) は今のまま
     if (late) { await nextTick(); if (mine !== opens) return; }
     const lv = fitLevel();
     if (lv == null) { await goHome(); return; }
@@ -281,7 +281,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   watch(() => `${f.viewport.value.x}|${f.viewport.value.y}|${f.viewport.value.zoom}|${shapeKey()}`, () => {
     // スイッチ treeZoomLane (S-147k): ここは描き直しの前なので帯はまだ前の倍率の幅。倍率 z の幅で数える (古い幅で端を数えると、帯の右へ出した箱を帯の下へ押し戻した)
     const d = doc.value, { x, y, zoom: z } = f.viewport.value, lw = laneOn() ? laneWAt(z) : laneW(), w = f.dimensions.value.width - lw;
-    if (innerWidth < VIEW_ONLY_MAX || !d.boxes.start || w <= 0) return;
+    if (isViewOnly() || !d.boxes.start || w <= 0) return;
     const b = openBounds(), ns = f.getNodes.value;
     const x0 = Math.min(b.x, ...ns.map((n) => n.position.x)), { mx, my } = edgeLimit(b, x0, Math.min(b.y, ...ns.map((n) => n.position.y)), lw, w, z, topY());
     if (x > mx + 0.5 || y > my + 0.5) void put(Math.min(x, mx), Math.min(y, my), z);
@@ -318,7 +318,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   const leftAt = (z: number): number => (laneOn() ? laneWAt(z) : laneW()) + LEFT_PAD;
   const leftSeen = (): boolean => { const x0 = leftEdge(), { x, zoom: z } = f.viewport.value; return x0 != null && x0 * z + x >= leftAt(z) - 1; };
   const onResizeLeft = (): void => {
-    if (innerWidth < VIEW_ONLY_MAX) return;
+    if (isViewOnly()) return;
     leftWas ??= leftSeen();
     clearTimeout(leftT);
     leftT = window.setTimeout(() => {
