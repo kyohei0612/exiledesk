@@ -32,7 +32,10 @@ export interface Aim { modId: string; tier: number; /** フラクチャーの印
   /** ✦ の印の狙いの普通側の段 (固定されなかった時に要る段、S-10g・スイッチ fracDual)。無ければ tier と同じ。tier は ✦ 側 (フラクチャーの候補の段) */ plainTier?: number;
   /** 付け方の覚え (完成の狙いだけ、S-10b)。冒涜で付ける狙い。木の判定には使わない */ via?: "desecrated"; /** 置き石の印 (S-33h): 冒涜・発現の窓で選んだ MOD。完成形に同じ MOD があっても別の狙い (段は選んだ段、完成形の数えに入れない) */ stone?: true;
   /** 前の作りで完成形の品質のために自動で足したブリーチのエッセンスの MOD の印 (読むだけ。開く時に tree-migrate が狙いから外す、S-31 の撤回 11-07) */ forQuality?: true;
-  /** 貼り付けで取り込んだ素の値 (完成の狙いだけ。完成形のカードにそのまま出す、段の中央でなく。段を替えたら外す、10-25 オーナー「コピペした時数値の変更が若干ある」) */ values?: number[]; /** いずれかの元素耐性の n 番 (S-10h、tree-ele-any) と数えない系統 (元素を決めた狙いの系統)・置いた「いずれか」全部の段 (厳しい順、エンジンの割り当て anyEleTiers へ) */ anyEle?: number; eleSkip?: readonly string[]; eleTiers?: readonly number[]; /** 手の窓で「いずれか」を外して単体で選んだ火・冷気・雷 (元素を決めた手の狙い。「いずれか」の印を写さない、S-10h ⑩ use-ele-aims) */ eleOne?: boolean }
+  /** 貼り付けで取り込んだ素の値 (完成の狙いだけ。完成形のカードにそのまま出す、段の中央でなく。段を替えたら外す、10-25 オーナー「コピペした時数値の変更が若干ある」) */ values?: number[]; /** いずれかの元素耐性の n 番 (S-10h、tree-ele-any) と数えない系統 (元素を決めた狙いの系統)・置いた「いずれか」全部の段 (厳しい順、エンジンの割り当て anyEleTiers へ) */ anyEle?: number; eleSkip?: readonly string[]; eleTiers?: readonly number[]; /** 手の窓で「いずれか」を外して単体で選んだ火・冷気・雷 (元素を決めた手の狙い。「いずれか」の印を写さない、S-10h ⑩ use-ele-aims) */ eleOne?: boolean;
+  /** 外した段の T (S-38c、スイッチ tierSkip): tier 以上のうちこの段は当たりでない (例 tier 3・skip [1] = T2・T3 だけ)。当て方はエンジンの skipTiers (aimTargetOf が渡す) */ skip?: number[] }
+/** 外した段の並び (小さい順・重ね無し)。無ければ空 */
+export const skipOf = (a: { skip?: readonly number[] }): number[] => [...new Set(a.skip ?? [])].sort((x, y) => x - y);
 /**
  * 繰り返し (2026-10-22 オーナー「外れ・狙いが消えたの行き先に一番使うのがカオススパム」): 当たりのどれかが付くまで同じ手を打ち続ける。
  * max = 打つ回数の上限 (null = 上限なし)。今はカオススパムだけ画面に出すが、高貴をもう一度・消去にも同じ形で付けられる
@@ -48,7 +51,7 @@ export const boxAims = (b: { aim: Aim | null; anyOf?: Aim[] }): Aim[] => (b.anyO
 /** その箱が受ける結果の種類 (まとめた種類も) */
 export const boxOuts = (b: { out: TreeBox["out"]; mergedOuts?: OutKind[] }): Array<TreeBox["out"]> => [b.out, ...(b.mergedOuts ?? [])];
 /** 札の鍵 (同じ MOD + 同じ段以上 = 同じ札) */
-export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}`; // 単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
+export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.skip?.length ? `|x${skipOf(a).join(".")}` : ""}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}`; // 単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
 /** 打つ手: カレンシー + お告げ + (触媒の時) カタリストで品質を上げてから。repeat があれば当たるまで繰り返す */
 export interface Hand {
   currency: string; omens: string[];

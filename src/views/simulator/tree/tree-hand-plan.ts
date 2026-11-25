@@ -26,7 +26,7 @@ import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
 import { depthOf, shallow, foldAround, graftDecided, joinableByContent, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
 import { joinSameHit } from "../../../services/simulator/tree/tree-shape";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
-import { clearHand, fractureMarks, resetBackers, kindOfHand, setBack, setHand, subtree, type Aim, type DivineTarget, type Hand, type HandKind, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { clearHand, fractureMarks, resetBackers, kindOfHand, setBack, setHand, skipOf, subtree, type Aim, type DivineTarget, type Hand, type HandKind, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { joinSameShape } from "./tree-merge";
 import { backChoicesOf } from "./use-tree-link";
 import { revealAimsOf, revealGoalAimsOf } from "./tree-reveal-aims";
@@ -250,9 +250,11 @@ export function onlyOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pr
   const l = holdDocSig(doc, () => possibleOutsOf(data, doc, boxId, h, preCat, hitAims), true); // 数える間は木が変わらないので鍵は 1 回だけ (S-71e ①)
   if (!l || !hitAims.length) return l;
   // チェックした狙いでない当たり (木のほかの狙いが付いた) は外れとして数える (当たりの箱はチェックした札だけ)
-  const out = l.map((e) => (e.out === "hit" && e.aim && !hitAims.some((a) => a.modId === e.aim!.modId && a.tier === e.aim!.tier) ? { out: "junk" as OutKind, aim: null } : e));
-  return out.filter((e, i) => out.findIndex((x) => x.out === e.out && x.aim?.modId === e.aim?.modId && x.aim?.tier === e.aim?.tier && x.junkKey === e.junkKey) === i);
+  const out = l.map((e) => (e.out === "hit" && e.aim && !hitAims.some((a) => sameTier(a, e.aim!)) ? { out: "junk" as OutKind, aim: null } : e));
+  return out.filter((e, i) => out.findIndex((x) => x.out === e.out && (x.aim && e.aim ? sameTier(x.aim, e.aim) : x.aim === e.aim) && x.junkKey === e.junkKey) === i);
 }
+/** 同じ MOD・同じ段・同じ外した段 (S-38c) */
+const sameTier = (a: Aim, b: Aim): boolean => a.modId === b.modId && a.tier === b.tier && skipOf(a).join() === skipOf(b).join();
 /** この箱の見本に打てない手は確定させない (お告げが効かない・消せる物が無い等。オーナー 10-22「進行不能」、tree-sample の handProblem) */
 export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Aim[], preCat: string | null, preFill: StageApply | null): string | null {
   // 前に足すカタリストが入らないベース (装飾品だけに入る。前は触媒のお告げの「品質が要る」と出た、10-22 13 通り組んだ #16)

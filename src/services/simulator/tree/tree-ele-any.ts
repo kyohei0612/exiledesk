@@ -53,7 +53,7 @@ export const eleIdsOf = (data: PatchData, modId: string): string[] => anyEleIds(
 
 /** 「いずれか」の札 (エンジンの AimTarget に anyEle・eleSkip・anyEleTiers) */
 export type EleTarget = AimTarget & { anyEle?: number; eleSkip?: readonly string[]; anyEleTiers?: readonly number[]; /** 手の窓で単体で選んだ火・冷気・雷 (eleOne) の札。「いずれか」の取り合い (eleClaimOf) が当たる MOD を取らない相手 (S-10h2 ⑧) */ eleOne?: true };
-interface EleAimLike { modId: string; tier: number; anyEle?: number; eleSkip?: readonly string[]; eleTiers?: readonly number[]; eleOne?: boolean }
+interface EleAimLike { modId: string; tier: number; skip?: readonly number[]; anyEle?: number; eleSkip?: readonly string[]; eleTiers?: readonly number[]; eleOne?: boolean }
 /**
  * 狙い → エンジンの札 (段の番号。「いずれか」なら番号・数えない系統・置いた「いずれか」全部の段も)。tier を渡すとその段で。
  * 全部の段 (eleTiers) を渡すと、付いているかはエンジンの割り当て (厳しい本から順に良い元素耐性を当てる、S-10h ②) で見る
@@ -61,6 +61,7 @@ interface EleAimLike { modId: string; tier: number; anyEle?: number; eleSkip?: r
 export function aimTargetOf(data: PatchData, a: EleAimLike, tier = a.tier): EleTarget {
   const t: EleTarget = { modId: a.modId, minTierIndex: tierIndexOf(data, a.modId, tier) };
   if (a.eleOne) t.eleOne = true;
+  if (a.skip?.length) t.skipTiers = a.skip; // 外した段 (S-38c、エンジンの skipTiers)。「いずれか」の割り当ては外しを見ない
   if (!a.anyEle) return t;
   t.anyEle = a.anyEle;
   if (a.eleSkip?.length) t.eleSkip = a.eleSkip;

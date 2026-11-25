@@ -403,7 +403,8 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
     return [...extra.filter((a) => got.includes(a)).map((a) => ({ out: "hit" as OutKind, aim: a })), ...(got.includes(null) ? [{ out: "junk" as OutKind, aim: null }] : [])];
   }
   // 消去もほかの手と同じ狙いの並び (残したい MOD は keptAimedOf の印で見る、S-27d。11-04 に消去だけの見方は撤回)
-  const tree = aimsOf(data, doc), aims = [...tree, ...extra.filter((a) => !tree.some((x) => sameAim(data, x, a)))];
+  // 手の ☑ に段を外した同じ狙い (S-38c) があれば完成の狙いの代わりにそれで数える (外した段が完成の狙いで当たりにならないように)
+  const tree = aimsOf(data, doc).map((x) => extra.find((a) => a.skip?.length && a.modId === x.modId && a.tier === x.tier && (a.anyEle ?? 0) === (x.anyEle ?? 0)) ?? x), aims = [...tree, ...extra.filter((a) => !tree.some((x) => sameAim(data, x, a)))];
   const found = new Map<string, BoxOut>();
   // 見本の中身だけで見る (持って着きうる狙いを足した形は作らない、狙いが消えうるのは見本に付いている狙い。大本 1)
   /** 未発現が付く手 (冒涜の骨): 当たり / 外れは発現で選ぶ候補で分かれるので見ない。消える側 (狙いが消えた) だけ発現の前の形で見る */

@@ -18,7 +18,7 @@ import { aimTargetOf, ELE_FAMILIES } from "./tree-ele-any";
 import { effectOf } from "./tree-hands";
 
 type ModOf = NonNullable<ReturnType<PatchData["mods"]["get"]>>;
-type AimLike = { modId: string; tier: number };
+type AimLike = { modId: string; tier: number; skip?: readonly number[] };
 
 // ── ① エッセンスの火・冷気・雷耐性を値で一般の段に読み替える (S-10h ⑨、スイッチ essEleHit。オーナー 11-16「Bで　グレーターはエッセンスの方…実装はしてくれ」) ──
 // 当たりを見る前に、エッセンスの耐性の MOD の写しを「同じ部位・同じ系統の一般の MOD で、段の値の下限が付いた値以下の一番上の段」として足して渡す。品・表示・E-11h の数えは元の MOD のまま
@@ -132,7 +132,7 @@ export function aimModHit(data: PatchData, m: StageMod, a: AimLike, low: boolean
   if (low) { const r = lowHitOf(data, a, m.modId, m.tierIndex); if (r !== null) return r; }
   const want = data.mods.get(a.modId), got = data.mods.get(m.modId);
   if (!want || !got || !sharesFamily(want, got) || got.text !== want.text) return false;
-  return tierNoOf(m) <= a.tier;
+  return tierNoOf(m) <= a.tier && !a.skip?.includes(tierNoOf(m)); // 外した段は当たりでない (S-38c)
 }
 
 // ── ③ 「いずれか」で数える狙いの割り当てと、狙いの全部 (デイリーの完成 D-06c・D-35b) ──

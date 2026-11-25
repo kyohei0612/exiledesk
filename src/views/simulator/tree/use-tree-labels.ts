@@ -18,7 +18,13 @@ export function makeAimLabels(rowOfMod: (modId: string) => ModRow | undefined, t
     if (!a) return "";
     const r = rowOfMod(a.modId);
     const side = r ? (r.side === "prefix" ? tr("プレ", "Prefix") : tr("サフィ", "Suffix")) : "";
-    return `${tierRankLabel(a.tier)} ${side} ${aimText(a)}`;
+    return `${a.skip?.length ? skipRankLabel(a.tier, a.skip) : tierRankLabel(a.tier)} ${side} ${aimText(a)}`;
+  }
+  /** 段を外した狙いの段の札 (S-38c): 残っている段を「T2・T3」、3 つ以上続く所は「T4〜T8」 */
+  function skipRankLabel(tier: number, skip: readonly number[]): string {
+    const on = Array.from({ length: tier }, (_, i) => i + 1).filter((x) => !skip.includes(x)), runs: number[][] = [];
+    for (const x of on) { const r = runs[runs.length - 1]; if (r && r[r.length - 1] === x - 1) r.push(x); else runs.push([x]); }
+    return runs.map((r) => (r.length >= 3 ? `T${r[0]}〜T${r[r.length - 1]}` : r.map((x) => `T${x}`).join("・"))).join("・");
   }
   /** 段の文の数値 ((a-b) か 1 つの数) */
   const NUM = /\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;
