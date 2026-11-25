@@ -14,6 +14,7 @@ import type { StripFold } from "./tree-strip-fold";
 import { idealHidden, idealOnlyHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
+import { flag } from "../../../web/release-flags";
 
 
 /**
@@ -61,7 +62,8 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
     // (S-28i ④、スイッチ annulStackFit) 消去を置いた箱の縦の畳み (前の箱 = 自分を描く) は兄弟の組に入れる。前は外したので、兄弟が重ならず別の列に出た (r3 の 6 段目)
     const ownDown = annulFit && out.get(b.id)?.keep === b.id && !out.get(b.id)?.kind;
     if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || (out.has(b.id) && !ownDown)) continue;
-    const frac = !!b.hand && effectOf(b.hand.currency) === "fracture";
+    // (スイッチ sibOne、S-28h ④) フラクチャーを置いた箱も親の手と名前の組で組む = 親の手を問わない組 "F" を外す (オーナー 11-25「フラクチャーはおけ」)
+    const frac = !flag("sibOne") && !!b.hand && effectOf(b.hand.currency) === "fracture";
     const k = frac ? "F" : siblingKey(d, b);
     if (k === null) continue;
     const r = `${flowDepth(d, b.id)}|${k}`;
