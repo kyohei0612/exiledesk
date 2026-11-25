@@ -6,8 +6,10 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの手の札の札を下の 1 行へ (スイッチ backUnder、S-142s2。オーナー 11-26「札は全部下で統一」、見た目 11-26「OK次」) | d52da0367・61e48ffe1 | シミュレーターのツリーで、手のカードに付く札 (▼ 低い・▲ 高い・未発現・↩ n 段目へ など) をカードのすぐ下の 1 行にまとめました | Simulator tree: tags on a step card (▼ lower, ▲ higher, unrevealed, ↩ back to step n, etc.) now sit in one row just below the card |
+| スマホの縦の案内の間は木を組まない (スイッチ guideBuildLater、U-53d2b。オーナー 11-26「おすすめで」、見た目 11-26「アだけど速度改善詰めてまだここだけ継続」) | f66bc535e | スマホで縦持ちの「横にして」の案内が出ている間はツリーを組まず、横にした時に組むようにしました。案内のボタンがすぐ効きます | On phones, the Simulator tree is built when you rotate to landscape instead of behind the "rotate" guide, so the guide's buttons respond right away |
 | スマホの木の重さ (スイッチ guideNoTree・paneHold・guideTiltStop・busySpin、U-53d2・S-09c2・S-196k。オーナー 11-26「④全部やって」「読み込み中の際は読み込み中のくるくる出した方が良くね？スマホ」、見た目 11-26「みためおけ」) | e63e1ab65・cfda09e31 | スマホでシミュレーターのツリーを軽くしました。縦持ちの案内の裏でツリーを描かない・ツリーを動かす時に中身を作り直さない・「横にして」の絵は 3 回揺れて止まる・読み込み中は回る輪を先に出す | Made the Simulator tree lighter on phones: no tree drawn behind the "rotate" guide, no rebuild while panning, the rotate hint stops after 3 wiggles, and a spinner shows while loading |
-| デイリーの初心者コース (スイッチ dailyEasy、D-39〜D-39d・D-50k・D-85b ②。オーナー 11-26 決め 1〜8 ア・窓は案 A・「初心者用のデイリーのお題もディスコの通知くれ…」、見た目 11-26「みためおけ」)。出す前に本番 D1 に 0022 を当てる (サーバー管理人、ブラック経由) | 36d36d254 | デイリーに初心者コースを追加しました。同じお題で狙う MOD は 4 つ (プレフィックス 2・サフィックス 2、T4 以上)。始める時にハード / 初心者を選び、順位も別々の表です | Added a Beginner course to the Daily: same base, 4 target mods (2 prefixes, 2 suffixes, T4 or better). Pick Hard or Beginner when you start; each has its own ranking |
+| デイリーの初心者コース (スイッチ dailyEasy、D-39〜D-39d・D-50k・D-85b ②。オーナー 11-26 決め 1〜8 ア・窓は案 A・「初心者用のデイリーのお題もディスコの通知くれ…」、見た目 11-26「みためおけ」)。出す前に本番 D1 に 0022 を当てる (サーバー管理人、ブラック経由) | 36d36d254・f66bc535e (窓の注意書きの 1 字落ち、見た目 11-26「OK」) | デイリーに初心者コースを追加しました。同じお題で狙う MOD は 4 つ (プレフィックス 2・サフィックス 2、T4 以上)。始める時にハード / 初心者を選び、順位も別々の表です | Added a Beginner course to the Daily: same base, 4 target mods (2 prefixes, 2 suffixes, T4 or better). Pick Hard or Beginner when you start; each has its own ranking |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
