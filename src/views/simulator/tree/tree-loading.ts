@@ -9,6 +9,8 @@ const atBoot = typeof location !== "undefined" && location.hash.startsWith("#rec
 
 /** 開いている間 (木は触れない。読み込み中の覆いを出す) */
 export const treeLoading = ref(atBoot);
+/** (U-53d2b、スイッチ guideBuildLater) スマホの縦の案内の間、組み直しを横にするまで待っている (覆いは出さず、押すのも止めない。木はまだ触れない) */
+export const treeWaitTurn = ref(false);
 /** 置いてある覆いの番号 (古い順)。頁の外枠と木の頁の両方に置いた時は先の 1 つだけ描く */
 const covers = ref<number[]>([]);
 let coverNo = 0;
@@ -18,4 +20,5 @@ export function claimCover(): { first: () => boolean; drop: () => void } {
   return { first: () => covers.value[0] === no, drop: () => { covers.value = covers.value.filter((x) => x !== no); } };
 }
 // 読みが止まった時に画面ごと触れなくしない: 頁を開いた時から覆って 60 秒たっても外れなければ外す
-if (atBoot) setTimeout(() => { treeLoading.value = false; }, 60_000);
+// (U-53d2b) 縦の案内の間に組むのを待っている間は外さない (外すと白紙の木と見てベース選びへ移る)
+if (atBoot) setTimeout(() => { if (!treeWaitTurn.value) treeLoading.value = false; }, 60_000);

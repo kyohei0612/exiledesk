@@ -67,6 +67,10 @@ const notes = (): string[] => [
   .daily-course-card h3 { font-size: 19px; }
   .daily-course-n b { font-size: 36px; }
   .daily-course-d { width: 100%; margin: 0; white-space: normal; }
-  .daily-course-note li { font-size: 14px; }
+  /* 390 の幅で注意書きの最後の 1 字だけが次の行へ落ちた (11-26): 帯の内の余白と字間を詰める。目立たせ方 (枠・左の太線・⚠・太字) はそのまま */
+  .daily-course-note { padding: 10px 8px; }
+  .daily-course-note li { gap: 5px; font-size: 13.5px; letter-spacing: 0; }
 }
+/* それでも折り返す幅では、最後の行が 1 字だけにならないように割る */
+.daily-course-note li { text-wrap: pretty; }
 </style>

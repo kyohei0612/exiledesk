@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
-import { claimCover, treeLoading } from "./tree-loading";
+import { claimCover, treeLoading, treeWaitTurn } from "./tree-loading";
 import { flag } from "../../../web/release-flags";
 import { guideOn } from "../../../utils/phone-pc-view";
 
@@ -42,7 +42,8 @@ function calm(t0: number): void {
   };
   requestAnimationFrame(tick);
 }
-const busy = computed(() => treeLoading.value || held.value);
+/** (U-53d2b、スイッチ guideBuildLater) 縦の案内の間に組むのを待っている時は覆わず止めない (案内の「横に向ける」・ヘッダーを押せる。木は描いていない) */
+const busy = computed(() => (treeLoading.value || held.value) && !treeWaitTurn.value);
 const stop = (e: Event): void => { if (!busy.value) return; e.preventDefault(); e.stopImmediatePropagation(); };
 const on = (): void => { for (const k of KINDS) window.addEventListener(k, stop, { capture: true, passive: false }); };
 const off = (): void => { for (const k of KINDS) window.removeEventListener(k, stop, { capture: true }); };

@@ -13,7 +13,9 @@ import { checkOldSame } from "./tree-old-same";
 import { flag } from "../../../web/release-flags";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、S-196f2) */
-import { treeLoading } from "./tree-loading";
+import { treeLoading, treeWaitTurn } from "./tree-loading";
+import { watch } from "vue";
+import { guideOn, settling } from "../../../utils/phone-pc-view";
 export { treeLoading };
 let openNo = 0, openFrom: TreeDoc | null = null;
 
@@ -22,16 +24,47 @@ const frame = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok
 /** (S-196k、スイッチ busySpin) 2 コマ返す: 2 つ目のコマの前に 1 つ目が描かれているので、覆いと回る輪を描き終えてから組み直しで塞ぐ */
 const frames2 = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok, 200); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0))); });
 const BUSY_SPIN = flag("busySpin");
+/**
+ * (U-53d2b、スイッチ guideBuildLater) スマホの縦の案内の間は組み直しを待つ (案内の下に木は描かないので、縦の間に組む要が無い。
+ * 前は大の木で約 10 秒、案内の上に覆いを出して案内のボタンも効かなかった)。案内が消えたら (横にした・「横に向ける」・木の画面を離れた)、
+ * 向きの幕 (settling) が外れるのを待ってから組む。別の木を開いたら待つのをやめる
+ */
+const BUILD_LATER = flag("guideBuildLater");
+let quitWait: (() => void) | null = null;
+function guideGone(): Promise<void> {
+  return new Promise((ok) => {
+    const stop = watch(() => guideOn(), (on) => { if (!on) end(); });
+    const end = (): void => { stop(); quitWait = null; treeWaitTurn.value = false; ok(); };
+    quitWait = end;
+  });
+}
+/** 向きの幕が外れるまで (長くても 2 秒) */
+function settled(): Promise<void> {
+  return new Promise((ok) => {
+    if (!settling.value) { ok(); return; }
+    const t = setTimeout(end, 2000), stop = watch(settling, (v) => { if (!v) end(); });
+    function end(): void { clearTimeout(t); stop(); ok(); }
+  });
+}
 
 /** fresh = 写しを使わず打ち方から今の決まりで組み直す (古いレシピの組み直し S-104e)。組めた木を返す (別の木を開いて捨てた時は null) */
 export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowRef<TreeDoc>, start: () => void, put: (t: TreeDoc) => void, fresh = false): Promise<TreeDoc | null> {
   const tree = fresh ? (({ built: _b, oldBuilt: _o, builtZ: _z, dailyPast: _p, ...r }) => r as TreeDoc)(tree0) : tree0;
   const no = ++openNo;
+  quitWait?.(); // 前の木が縦の案内の間で待っていたら捨てる
   openFrom ??= doc.value;
   treeLoading.value = true; start();
   let done: TreeDoc | null = null;
   try {
     await (BUSY_SPIN ? frames2() : frame());
+    if (BUILD_LATER && no === openNo && guideOn()) {
+      treeWaitTurn.value = true;
+      await guideGone();
+      if (no === openNo) {
+        treeLoading.value = true; // 念のため (組む間は必ず覆う)
+        await settled(); await frames2();
+      }
+    }
     // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
     // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・S-104d)
     const past = no === openNo ? await fromDailyPast(tree) : null;
