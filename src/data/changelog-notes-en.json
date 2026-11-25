@@ -1,4 +1,8 @@
 {
+  "0.1.806": [
+    "Simulator: in the target mod window, clicking a \"☑ Selected\" tier now removes just that tier (e.g. skip T1 and target T2–T3)",
+    "Simulator: the starting rarity now follows the mods you add at the start, and you can add \"Junk mod (prefix)\" / \"(suffix)\""
+  ],
   "0.1.805": [
     "Simulator tree: results that differ only by how a junk mod was added (essence, alloy, etc.) now always get their own branch, and missing branches show as unset, so a tree that would stall mid-run no longer passes the final check",
     "Simulator: jewels can no longer be picked because their mod weights are not public (greyed out in base selection, with the reason on hover)",

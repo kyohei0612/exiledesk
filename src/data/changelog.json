@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.806",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 狙う MOD の窓で「☑ 選んだ」の段を押すとその段だけ外せるように (例: T1 だけ外して T2・T3 を狙う)",
+    "en": "Simulator: in the target mod window, clicking a \"☑ Selected\" tier now removes just that tier (e.g. skip T1 and target T2–T3)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: スタートで付けた MOD の数と側で白・マジック・レアが決まり、「外れ MOD (プレ)」「(サフィ)」も付けられるように",
+    "en": "Simulator: the starting rarity now follows the mods you add at the start, and you can add \"Junk mod (prefix)\" / \"(suffix)\""
+   }
+  ]
+ },
+ {
   "v": "0.1.805",
   "date": "2026-11-25",
   "items": [
@@ -812,24 +830,6 @@
     "area": "",
     "text": "クラフト台のアイテムの MOD の数値を 1 つにしました。聖別・品質を掛けた後の値をそのまま出し、括弧の小さい数値をやめました。消えた MOD の行と工程の記録も同じ数値で並びます",
     "en": "Item mod values on the crafting bench now show a single number: the value after Sanctification and quality, with no small number in parentheses. Removed mods and the craft history use the same values"
-   }
-  ]
- },
- {
-  "v": "0.1.766",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 冒涜で完成形と同じ MOD を置き石に選んだ時、付いている間は外れ MOD に数えず、消去で消えた箱は「置き石が消えた」と出すようにしました",
-    "en": "Simulator: a placed mod picked with Desecration that matches a target mod no longer counts as a miss while it is on the item, and removing it now shows \"Placed mod removed\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 別のルーンを刺した品も、ルーンを刺す手の箱へ戻って進めるようにしました (100 人回しで止まっていた人が完成まで進みます)",
-    "en": "Simulator: items that already have a different rune can now return to a rune step and continue (runs that used to get stuck now finish)"
    }
   ]
  }
