@@ -15,7 +15,7 @@
 import { computed, ref, watch, type Ref, nextTick } from "vue";
 import { useVueFlow } from "@vue-flow/core";
 import { BOX_H, BOX_W, type TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { drawnBoundsOn, drawnBoxes, treeBounds } from "../../../services/simulator/tree/tree-drawn-bounds";
+import { drawnBoxes, treeBounds } from "../../../services/simulator/tree/tree-drawn-bounds";
 import { drawnKids } from "../../../services/simulator/tree/tree-row-tops";
 import { pageZoom } from "../../../utils/zoom";
 import { VIEW_ONLY_MAX } from "../../../utils/use-phone";
@@ -41,7 +41,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   const minZoom = computed(() => (levels()[0] ?? ZOOM_MIN) * pageZ.value);
   const maxZoom = computed(() => ZOOM_MAX * pageZ.value);
   const full = ref(false);
-  const bounds = computed(() => treeBounds(doc.value)); // スイッチ drawnBounds の間は描く箱だけ (S-147p)
+  const bounds = computed(() => treeBounds(doc.value)); // 描く箱だけ (S-147p)
   /** 始まりの箱の左の端 (無ければ null) */
   const startX = (): number | null => doc.value.boxes.start?.x ?? null;
 
@@ -111,7 +111,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
    * 木の下の端 (ツリーの座標)。箱の高さは Vue Flow が測った物 (中のアイテムの枠で BOX_H より高い) + 下の＋の分
    * (前は BOX_H で数え、全体表示でも下の段の箱が枠の外に 124px 切れた、10-26 モンキー 8 の 1)
    */
-  const treeBottom = (): number => Math.max(...(drawnBoundsOn() ? drawnBoxes(doc.value) : Object.values(doc.value.boxes)).map((b) => b.y + (f.findNode(b.id)?.dimensions.height || BOX_H) + NEXT_H));
+  const treeBottom = (): number => Math.max(...drawnBoxes(doc.value).map((b) => b.y + (f.findNode(b.id)?.dimensions.height || BOX_H) + NEXT_H));
   /**
    * 木の面の左に重ねた段の札の帯の幅 (画面の px = 木の面の px、TreeLaneTags の inside)。開いた時の寄せはこの分を左に空けて、
    * 左端の箱が「n 段目」の下に入らないように (11-11 オーナー「この点線をツリー中として」で帯を木の面の中へ移した)

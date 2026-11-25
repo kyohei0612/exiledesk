@@ -16,7 +16,6 @@ import type { StageItem } from "../../craft-stage/engine";
 import { mayHoldAim } from "./tree-lost";
 import { effectOf } from "./tree-hands";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep";
-import { makeRoom, oldLayout, pushRight, ROOM, spread } from "./tree-model-layout";
 
 /**
  * any = 狙い無しの手の結果 (何が付いても次へ進む「打った後」、オーナー 10-22 の適当打ち)。
@@ -405,8 +404,6 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 前は外れが消えた → 外れの前の箱 (S-50d の残り)・全部消えてよい消去 → 回す時に形の合う箱 (MATCH_BACK、S-28d)
   if (kind === "free") addHits(d, b, aims, order);
   if (kept) graftOuts(d, b, kept);
-  spread(d, id);
-  makeRoom(d, id);
   healLost(d);
 }
 
@@ -417,8 +414,6 @@ function addHits(d: TreeDoc, b: TreeBox, aims: readonly Aim[], order: (a: Aim) =
   if (!add.length) return;
   const at = b.outs.reduce((n, o, i) => (d.boxes[o]!.out === "hit" ? i + 1 : n), 0);
   b.outs.splice(at, 0, ...add.map((a) => { const h = mk(d, "hit", b.id); h.aim = { ...a }; return h.id; }));
-  spread(d, b.id);
-  makeRoom(d, b.id);
 }
 
 /** 前は「狙いが消えた」を作らなかった箱に、狙いを持って着く道ができたら足していた。人は中身の同じ箱にしか入らない (judgeOne、大本 1) ので何もしない (呼ぶ所が多いので名前だけ残す、R5) */
@@ -465,11 +460,7 @@ export function addHit(d: TreeDoc, parentId: string, after?: string): string | n
   const b = mk(d, "hit", parentId);
   const hits = p.outs.filter((o) => d.boxes[o]!.out === "hit");
   const at = after && p.outs.includes(after) ? p.outs.indexOf(after) + 1 : hits.length ? p.outs.indexOf(hits[hits.length - 1]!) + 1 : 0;
-  p.outs.splice(at, 0, b.id);
-  // 左隣の箱のすぐ右に置き、重なる箱だけ右へ押す (前は兄弟を全部並べ直して、手で動かした箱も動き、下の箱どうしが重なった)
-  const left = at > 0 ? d.boxes[p.outs[at - 1]!]! : null;
-  if (left && oldLayout()) { b.x = left.x + BOX_W + ROOM + 4; b.y = left.y; } else spread(d, parentId); // スイッチ drawnBounds の間は置かない (並べが置く、S-147p)
-  pushRight(d);
+  p.outs.splice(at, 0, b.id); // 位置は並べ (placeTree) が置く (S-147p)
   return b.id;
 }
 
@@ -485,7 +476,6 @@ export function removeHit(d: TreeDoc, id: string): void {
   const p = d.boxes[d.boxes[id]!.parent!]!;
   p.outs = p.outs.filter((o) => o !== id);
   drop(d, subtree(d, id));
-  spread(d, p.id);
 }
 
 export function setAim(d: TreeDoc, id: string, aim: Aim | null): void {
@@ -519,6 +509,6 @@ export function setDone(d: TreeDoc, id: string, v: TreeBox["done"]): void {
 }
 
 // 箱の配置の小物 (並べ直す・空ける・押す・ずらす・外枠) は tree-model-layout.ts に分けた (1 ファイル 500 行まで、10-28)。呼ぶ所はここから
-export { boundsOf, makeRoom, moveBox, pushRight, ROOM, shift, spread } from "./tree-model-layout";
+export { boundsOf, moveBox, shift } from "./tree-model-layout";
 // ✦ の印・スタートのレアリティ・新しい木は tree-model-start.ts に分けた (11-16 整理 ③)。呼ぶ所はここから
 export { fractureMarks, multiFracWhite, newTree, START_JUNK, startRarity, startsFractured } from "./tree-model-start";

@@ -2,16 +2,13 @@
  * tree-model-ops.ts — 木の箱の「まとめる・分ける」(動きをまとめる・同じ形でまとめる、10-26 オーナー) と分かれ目の行の操作。
  * tree-model.ts が 500 行を超えたので分けた (中身はそのまま移した)
  */
-import { addHit, BOX_W, boxAims, boxOuts, drop, makeRoom, mk, pushRight, ROOM, spread, subtree, type Aim, type OutKind, type SplitWhen, type TreeDoc } from "./tree-model";
-import { oldLayout } from "./tree-model-layout";
+import { addHit, boxAims, boxOuts, drop, mk, subtree, type Aim, type OutKind, type SplitWhen, type TreeDoc } from "./tree-model";
 
 /** 手のある箱に結果の箱を 1 つ足す (未設定の箱、S-21) */
 export function addOut(d: TreeDoc, parentId: string, out: OutKind, junkKey: string | undefined): string {
   const c = mk(d, out, parentId);
   if (junkKey) c.junkKey = junkKey;
   d.boxes[parentId]!.outs.push(c.id);
-  spread(d, parentId);
-  makeRoom(d, parentId);
   return c.id;
 }
 
@@ -38,8 +35,6 @@ export function absorbOuts(d: TreeDoc, id: string, ids: readonly string[]): void
   for (const o of ids) { const c = d.boxes[o]; if (!c) continue; for (const k of boxOuts(c)) if (k !== b.out) outs.add(k as OutKind); drop(d, subtree(d, o)); }
   p.outs = p.outs.filter((o) => !ids.includes(o));
   if (outs.size) b.mergedOuts = [...outs]; else delete b.mergedOuts;
-  // 消えた箱の所を詰める (横の箱を並べ直す、healLost と同じ)
-  spread(d, p.id);
 }
 /** まとめた結果の箱を種類ごとの箱に戻す (この箱は元の種類のまま、ほかの種類は横に。狙いが消えたは今までどおり始めに戻る) */
 export function splitOuts(d: TreeDoc, id: string): string[] {
@@ -50,12 +45,9 @@ export function splitOuts(d: TreeDoc, id: string): string[] {
   for (const k of b.mergedOuts) {
     const n = mk(d, k, p.id);
     p.outs.splice(p.outs.indexOf(after) + 1, 0, n.id);
-    const left = d.boxes[after]!;
-    if (oldLayout()) { n.x = left.x + BOX_W + ROOM + 4; n.y = left.y; } // スイッチ drawnBounds の間は置かない (並べが置く、S-147p)
     made.push(n.id); after = n.id;
   }
   delete b.mergedOuts;
-  pushRight(d);
   return made;
 }
 /** 同じ側で手も戻りも完成も無い横の当たりの箱 (動きをまとめられる相手)。groupOf = 狙いの側。プレとサフィはまとめない */
@@ -96,8 +88,6 @@ export function setSplit(d: TreeDoc, id: string): void {
   const c = mk(d, "branch", id);
   b.outs = [c.id];
   b.split = [{ when: {}, to: c.id }];
-  spread(d, id);
-  makeRoom(d, id);
 }
 /** 分かれ目をやめる (行の箱とその下を消して、ふつうの箱に戻す) */
 export function clearSplit(d: TreeDoc, id: string): void {
@@ -114,8 +104,6 @@ export function addSplitRow(d: TreeDoc, id: string, when: SplitWhen): void {
   const c = mk(d, "branch", id);
   b.split.splice(b.split.length - 1, 0, { when: JSON.parse(JSON.stringify(when)) as SplitWhen, to: c.id });
   b.outs = b.split.map((r) => r.to!).filter((x) => !!d.boxes[x]);
-  spread(d, id);
-  makeRoom(d, id);
 }
 /** 分かれ目の i 行目の条件を替える (「それ以外」の行は替えない) */
 export function setSplitWhen(d: TreeDoc, id: string, i: number, when: SplitWhen): void {

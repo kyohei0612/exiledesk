@@ -16,7 +16,7 @@ import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } f
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
-import { flag } from "../../../web/release-flags"; import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
+import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
 import { useTree } from "./use-tree";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
@@ -52,8 +52,8 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
 type MissOpts = { evenChosen?: boolean; cut?: ReadonlySet<string> };
 export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): RowTag | null => {
   const mid = opts.evenChosen ? undefined : midAims(d, doc).find((a) => a.modId === m.modId);
-  // 外れは中身が何でも同じ箱なので段の数は出さない (スイッチ missNoTier、S-82b。オーナー 11-20「段はいらんね」)
-  return mid && !opts.cut?.has(aimKey(mid)) ? null : { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, ...(flag("missNoTier") ? { noTier: true } : {}) };
+  // 外れは中身が何でも同じ箱なので段の数は出さない (S-82b。オーナー 11-20「段はいらんね」)
+  return mid && !opts.cut?.has(aimKey(mid)) ? null : { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
 /** 行に外れ MOD の札を置く (完成形に無いエッセンスの MOD は置かない = 文のまま) */
 export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): void => { const t = missTag(d, doc, m, title, opts); if (t) out.set(m.modId, t); };
@@ -141,7 +141,6 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 完成の狙い (完成形の MOD) も狙いに数える (10-27 夕モンキー 1: エッセンスで付いた完成形の MOD が「外れ MOD」と出た)
   // 外れの箱 (外れ・狙いが消えた・外れが消えた・打った後) は、その箱まで来た道で付いている狙いだけを狙いに数える。☑ の無い MOD はそのカレンシーでは外れ扱いなので、
   // ☑ していない完成形の MOD が付いていても「外れ MOD」(10-27 夜オーナー、モンキー 2 回目 7。スイッチ junkByCheck)
-  const met = flag("goalMetTag"); // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ (下の goalAll)
   const missBox = !!box?.id && !!box.out && box.out !== "start" && MISS_OUTS.includes(box.out);
   // 箱の中身 (S-60) と同じく、見本の ☑ で付いた狙い (tree-judge の sampleAimed、見本の打ち方の順) だけを狙い。道の当たりの組では数えない (大本 1)
   const am = missBox ? aimedOfCard(d, doc, box!.id!, it) : null;
@@ -164,7 +163,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 外れ MOD の札は外れの式 1 本 (tree-miss の isMissMod): ここで決めた当たりに数える札 (☑ の狙い・置き石・この箱の当たりの札) に当たらない MOD
   const missList: Aim[] = [...(missBox ? held : hitHeld ?? [...aimsOf(d, doc), ...(doc.memoAims ?? [])]), ...placed, ...(ownAim ? [ownAim] : [])];
   const miss = missAims(d, missList), bad = targetsOf(d, unwanted.map((u) => ({ modId: u, tier: 99 }))), o = aimOpts(d);
-  const goalMiss = aimedMiss(d, doc), goalAll = met ? missAims(d, doc.memoAims ?? []) : null;
+  const goalMiss = aimedMiss(d, doc), goalAll = missAims(d, doc.memoAims ?? []); // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ
   /** ✦ の MOD を完成形の「いずれか」が取っていればその狙い (取る順は品全体で、eleClaimOf) */
   const goalsM = (doc.memoAims ?? []).some((g) => g.anyEle) ? missAims(d, doc.memoAims ?? []) : null;
   let fracClaim: ReturnType<typeof eleClaimOf> | null = null;
@@ -185,7 +184,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     if (cg) { const text = useTree().aimShort(eleShown(cg)); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; }
     if (any && isAimMod(m, anyT, o)) out.set(m.modId, { text: anyText, tone: "info", replace: true, title: tr(`どれか 1 つが付けば当たり (この見本は ${mt})`, `Any one of these is a hit (this sample has ${mt})`) });
     else if (isAimMod(m, bad, o)) out.set(m.modId, { text: tr("× 要らない", "× Unwanted"), tone: "bad" });
-    // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ (「外れ MOD」にしない。当たりの扱いにはしない、箱も分けない。スイッチ goalMetTag、11-16 オーナー「Aで」)。
+    // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ (「外れ MOD」にしない。当たりの扱いにはしない、箱も分けない。11-16 オーナー「Aで」)。
     // 小さい「予期せぬ狙い MOD」の札は付けない (11-16 オーナー「予期せぬ狙いMODってカードには書かなくておkだねそもそも」、止まりの欄と詳細は残す)
     else if (goalAll && isMissMod(m, miss, it) && !isMissMod(m, goalAll, it)) eleDailyRow(d, doc, m, it, out);
     else if (isMissMod(m, miss, it)) {

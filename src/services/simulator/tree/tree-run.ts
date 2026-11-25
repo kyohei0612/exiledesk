@@ -112,7 +112,7 @@ export interface TreeRunResult {
   swampRedo?: SwampRedo; /** 完成率が低い訳 (S-72g、上限に届いた人の内訳と手の一番多い箱。上限に届いた人がいなければ無い) */ lowWhy?: LowWhy;
   /** 手の結果に合う結果の箱が無かった人数 (箱ごと。結果が 1 通りとして箱を 1 つにした手で別の結果が出た等。形の合う箱があればそこへ進み、無ければ止まり) */
   unexpected: Record<string, number>;
-  /** 予期せぬ狙い MOD で止まった人 (止まりにも数える) の、狙い無しの手の箱ごとの数 (S-33g ②、スイッチ goalMetTag) */
+  /** 予期せぬ狙い MOD で止まった人 (止まりにも数える) の、狙い無しの手の箱ごとの数 (S-33g ②) */
   goalStop?: Record<string, number>; /** エッセンス / 合金と同じ系統が前の手で付いて止まった人の、付いた手の箱ごとの数 (S-33e ⑧、スイッチ essSameStop) */ essStop?: Record<string, number>; /** ☑ した狙いが低いティアで付いて止まった人の、その手の箱ごとの数 (S-33g、スイッチ lowTierBox) */ lowStop?: Record<string, number>; /** 止まりで終わった人のうち予期せぬ狙い MOD で止まった人 (止まった箱ごと。止まりの欄で (a) と (b) を分ける) */ stuckOdd?: Record<string, number>; /** 止まりの窓 (S-33e ⑧、スイッチ stopWin): 止めた手の箱 × 原因 × 打てなかったエッセンス / 合金ごとの回数と邪魔した MOD の回数 */ stopWin?: Record<string, StopWinRow>;
   /** 着いた箱 (手の結果の箱・戻り先) の形が実物と違い、形の合う箱へ移した人数 (箱ごと、settle。照らしの台本は形合わせを辿らないので、これのある木は比べ方が違う、10-24) */
   moved: Record<string, number>;

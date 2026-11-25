@@ -18,14 +18,9 @@ import type { Aim, TreeBox, TreeDoc } from "../../../services/simulator/tree/tre
 import { newTree } from "../../../services/simulator/tree/tree-model";
 import { wayOfAim, type AttachWay } from "../tree/tree-attach";
 import { OMEN_KEY, omenFor } from "../../../services/craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 
-/** 下書きの文が今の木に合わせて言い分ける所 (開発版のスイッチ。閉じている本番は前の文のまま) */
-const SAME = (): boolean => flag("junkSameHand"), HIDE = (): boolean => flag("idealHide"), PICK_KEEP = (): boolean => flag("veilPickKeep"), JOIN = (): boolean => flag("idealJoin");
-/** 外れの行き先の一言: 隠す (S-142n) 間は「完成まで隠れる」、閉じていれば「自動で戻る (↩)」 */
-const missWord = (): [string, string] => HIDE()
-  ? ["外れの箱は完成を押すまで隠れている (決めるのは完成の後)", "Miss boxes stay hidden until you mark done (decide them after)"]
-  : ["外れは中身の同じ箱へ自動で戻る (↩)", "Misses go back to a box with the same mods by themselves (↩)"];
+const missWord = (): [string, string] =>
+  ["外れの箱は完成を押すまで隠れている (決めるのは完成の後)", "Miss boxes stay hidden until you mark done (decide them after)"];
 
 export const TUT_BASE = "Absent Amulet";
 export const TUT_ILVL = 75;
@@ -96,30 +91,26 @@ export const DRAFT_WHY: Record<string, Why> = {
   "p-chaos": (n) => {
     const [mj, me] = missWord();
     // 兄弟枠 (S-190d): 同じ高貴の「打った後」のサフィ側の箱にも同じカオスがその場で入る = 9 段目 (q) は並びから外れる
-    const [sj, se] = SAME() ? [`サフィ側の「打った後」の箱にも同じ手が自動で入り、そちらの${n.mod(SPIRIT)}も同じ当たりの箱にまとまる。`, `The same craft goes onto the suffix "after" box too, and its ${n.mod(SPIRIT)} hits join the same box. `] : ["", ""];
+    const [sj, se] = [`サフィ側の「打った後」の箱にも同じ手が自動で入り、そちらの${n.mod(SPIRIT)}も同じ当たりの箱にまとまる。`, `The same craft goes onto the suffix "after" box too, and its ${n.mod(SPIRIT)} hits join the same box. `];
     return [`${n.item("chaos")}は MOD を 1 つ消して 1 つ付ける。☑ した${n.mod(SPIRIT)}が付けば当たり。${sj}${mj}`, `${n.item("chaos")} removes one mod and adds one. The checked ${n.mod(SPIRIT)} is a hit. ${se}${me}`];
   },
   "q-chaos": (n) => {
     const [mj, me] = missWord();
     return [`サフィ側の箱にも同じ手。${n.mod(SPIRIT)}が付けば前の当たりの箱にまとまる。${mj}`, `Same craft on the suffix box. A ${n.mod(SPIRIT)} hit joins the earlier hit box. ${me}`];
   },
-  "sp-bone": (n) => PICK_KEEP()
+  "sp-bone": (n) =>
     // 骨の窓の作り直し (S-32d ④): ☑ した狙いがそのまま発現で狙う MOD、反響は右のお告げの列 (骨を持つと既定で掛かる)
-    ? [`骨で冒涜する。${n.item(DEX_NECRO)}でサフィに付ける。${n.mod(CAST)}に ☑ を入れるとそのまま発現で狙う MOD になり、発現で選べた人が当たり。${n.item(ECHO_OMEN)}は右のお告げの列で掛ける (発現の候補を 1 回引き直す)${HIDE() ? "。外れの箱は完成まで隠れている" : ""}`,
-      `Desecrate with a Bone. ${n.item(DEX_NECRO)} puts it on a suffix. Checking ${n.mod(CAST)} makes it the mod to reveal; runs that can pick it are hits. Apply ${n.item(ECHO_OMEN)} from the omen list on the right (rerolls the options once)${HIDE() ? ". The miss box stays hidden until done" : ""}`]
-    : [`骨で冒涜する。${n.item(DEX_NECRO)}でサフィに、${n.item(ECHO_OMEN)}で発現の候補を 1 回引き直せる。${n.mod(CAST)}を ☑ すると発現で選べた人が当たり`, `Desecrate with a Bone. ${n.item(DEX_NECRO)} puts it on a suffix and ${n.item(ECHO_OMEN)} rerolls the options once. Check ${n.mod(CAST)}: runs that can pick it are hits`],
+    [`骨で冒涜する。${n.item(DEX_NECRO)}でサフィに付ける。${n.mod(CAST)}に ☑ を入れるとそのまま発現で狙う MOD になり、発現で選べた人が当たり。${n.item(ECHO_OMEN)}は右のお告げの列で掛ける (発現の候補を 1 回引き直す)。外れの箱は完成まで隠れている`,
+      `Desecrate with a Bone. ${n.item(DEX_NECRO)} puts it on a suffix. Checking ${n.mod(CAST)} makes it the mod to reveal; runs that can pick it are hits. Apply ${n.item(ECHO_OMEN)} from the omen list on the right (rerolls the options once). The miss box stays hidden until done`],
   "c-exalt": () => ["合金は MOD を 1 つ消して付けるので、消える役の外れを先に狙い無しでプレへ足す", "The alloy removes a mod when it adds, so first add a filler to the prefixes with no target"],
-  "f-ward": (n) => HIDE()
-    ? [`${n.item(WARD_KEY)}で〆。足した外れが消えれば完成、${n.mod(SPIRIT)}が消えた人は「狙いが消えた」の箱へ (完成を押すまで隠れている、決めるのは完成の後)`, `Finish with ${n.item(WARD_KEY)}. If the filler goes it's done; runs that lose ${n.mod(SPIRIT)} go to the "target lost" box (hidden until you mark done; decide it after)`]
-    : [`${n.item(WARD_KEY)}で〆。足した外れが消えれば完成、${n.mod(SPIRIT)}が消えた人は「狙いが消えた」の箱へ (中身が灰色、決めるのは完成の後)`, `Finish with ${n.item(WARD_KEY)}. If the filler goes it's done; runs that lose ${n.mod(SPIRIT)} go to the "target lost" box (grey; decide it after marking done)`],
-  done: () => HIDE()
-    ? ["狙いが全部揃った。この箱を完成にする (完成は人が押した箱だけ)。押すと、隠れていた外れの箱がまとめて出て「未設定」になる。上の帯の「次へ」で 1 つずつ決める", "All targets are in. Mark this box done (only boxes you mark are done). The hidden miss boxes then all appear as \"unset\"; decide them one by one from the top bar's \"Next\""]
-    : ["狙いが全部揃った。この箱を完成にする (完成は人が押した箱だけ)。この後、上の帯の「未設定」の箱を 1 つずつ決める", "All targets are in. Mark this box done (only boxes you mark are done). Then decide the \"unset\" boxes from the top bar one by one"],
+  "f-ward": (n) =>
+    [`${n.item(WARD_KEY)}で〆。足した外れが消えれば完成、${n.mod(SPIRIT)}が消えた人は「狙いが消えた」の箱へ (完成を押すまで隠れている、決めるのは完成の後)`, `Finish with ${n.item(WARD_KEY)}. If the filler goes it's done; runs that lose ${n.mod(SPIRIT)} go to the "target lost" box (hidden until you mark done; decide it after)`],
+  done: () =>
+    ["狙いが全部揃った。この箱を完成にする (完成は人が押した箱だけ)。押すと、隠れていた外れの箱がまとめて出て「未設定」になる。上の帯の「次へ」で 1 つずつ決める", "All targets are in. Mark this box done (only boxes you mark are done). The hidden miss boxes then all appear as \"unset\"; decide them one by one from the top bar's \"Next\""],
   "cj-dex": (n) => [`${n.mod(CAST)}が付かなかった人。サフィの外れを${n.item(DEX_KEY)}で置き換え、骨を打ち直す下準備にする`, `Runs that missed ${n.mod(CAST)}. Replace the suffix miss with ${n.item(DEX_KEY)} to get ready to desecrate again`],
-  "ce-bone": (n) => JOIN()
+  "ce-bone": (n) =>
     // 完成への道の結果もまとめる (idealJoin、S-50g をやめた): 当たりも外れも中身の同じ前の箱へ自動の ↩ (16 段の高貴は要らない、T-21d ⑤)
-    ? [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ、${n.mod(CAST)}が付いた人は前の${n.mod(CAST)}の当たりの箱へ、どちらも中身が同じなので自動で戻る (↩)`, `Desecrate again (same craft as on the Spirit box). Misses go back to the box before the essence, and ${n.mod(CAST)} hits go back to the earlier ${n.mod(CAST)} hit box; both have the same mods, so they return by themselves (↩)`]
-    : [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ自動で戻る (輪)。${n.mod(CAST)}が付いた箱は次の段で前の当たりの箱にまとめる`, `Desecrate again (same craft as on the Spirit box). A miss goes back to the box before the essence (a loop). The ${n.mod(CAST)} hit box is joined to the earlier hit box next`],
+    [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ、${n.mod(CAST)}が付いた人は前の${n.mod(CAST)}の当たりの箱へ、どちらも中身が同じなので自動で戻る (↩)`, `Desecrate again (same craft as on the Spirit box). Misses go back to the box before the essence, and ${n.mod(CAST)} hits go back to the earlier ${n.mod(CAST)} hit box; both have the same mods, so they return by themselves (↩)`],
   "ch-exalt": (n) => [`狙いどおりの当たりは前の箱へ自動では戻らない。前の${n.mod(CAST)}の当たりの箱と同じ手 (高貴・狙い無し) を置くと、中身が同じなので前の箱へまとまる (↩)`, `Hits on the planned route don't go back by themselves. Give it the same craft as the earlier ${n.mod(CAST)} hit box (Exalted, no target); with the same mods it joins that box (↩)`],
   "wl-annul": (n) => [`${n.mod(SPIRIT)}が消えた人は${n.item("annul")}で消して作り直す (どれが消えてもよい)。続きの消去は自動で付き、カオスの前の箱と同じ中身になった人はそこへ戻る (↩)`, `Runs that lost ${n.mod(SPIRIT)} start over with ${n.item("annul")} (anything may go). The next annuls are added for you, and runs that match the box before Chaos go back there (↩)`],
   test: () => ["未設定が 0 になったら「最終チェック」。✓ 合格が出るまで「100 人回す」は押せない", "With nothing left unset, press \"Final check\". \"Run 100\" stays locked until it shows ✓ Passed"],

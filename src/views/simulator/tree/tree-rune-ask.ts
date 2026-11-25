@@ -7,7 +7,7 @@ import { ref } from "vue";
 import { tr } from "../../../i18n/lang";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import { RUNE_PREFIX } from "../../../services/craft-stage/stage-runes";
-import { GAP_Y, makeRoom, setBack, shift, spread, subtree, type Hand, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { GAP_Y, setBack, shift, subtree, type Hand, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { runeMisses, runeName, type RuneMiss } from "../../../services/simulator/tree/tree-rune-miss";
 import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
 
@@ -83,8 +83,6 @@ function insertAt(data: PatchData, d: TreeDoc, id: string, en: string): boolean 
   if (keep.autoAnnul) r.autoAnnul = true;
   for (const o of outs) { d.boxes[o]!.parent = r.id; shift(d, o, 0, GAP_Y); }
   x.autoRune = true; delete x.touched; // 自動で置いた印 (人の置いた時刻は付けない)
-  spread(d, r.id);
-  makeRoom(d, r.id);
   return true;
 }
 

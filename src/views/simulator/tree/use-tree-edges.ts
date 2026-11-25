@@ -239,7 +239,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const segs: Seg[] = [{ x0: px, y0: py, x1: px, y1: onlyCards ? jy + CHIP_HALF : busY }, ...kids.flatMap((k) => { const cx = under(k) ? k.q.x - STACK_SIDE : midOf(k.id), y1 = under(k) ? k.q.y + STACK_IN : k.q.y; return [{ x0: px, y0: busY, x1: cx, y1: busY }, { x0: cx, y0: busY, x1: cx, y1 }]; }), ...linkSegs];
     // ↩ の畳みの戻り先への青い線 (手の札に乗せた時だけ描く。TreeCanvas)
     const backLines = (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).map((t) => ({ id: t, d: backPath(px, jy, t) }));
-    // (S-146d 案、スイッチ backOnlyTag) 下に描く行き先が無く ↩ (前の段へ) だけの札は、乗せる前から札の下に小さな「↩ n」を出す (消去の札 ×n の下が空に見えた、r4 の 6 段目)
+    // (S-146d) 下に描く行き先が無く ↩ (前の段へ) だけの札は、乗せる前から札の下に小さな「↩ n」を出す (消去の札 ×n の下が空に見えた、r4 の 6 段目)
     const backOnly = !to.length && backLines.length > 0;
     // (S-146d ②、11-21 オーナー「戻る段を表示してあげたらいいかもな…7段目とかｎ段目へみたいな感じで探せるし」) 戻り先の段の番号 (左の「n 段目」と同じ数え、小さい順・重なりなし)
     const backSteps = backOnly ? [...new Set(backLines.map((l) => stepOf(doc.value, l.id)))].sort((a, z) => a - z) : [];
