@@ -248,15 +248,7 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
   // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
   const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg) : undefined);
-  const wk = flag("wayJoin") ? wayKeyOf(data, before, after, kept) : undefined; // 仮 (エの絵): 外れの付き方 (エッセンス / 冒涜) の側ごとの増減も枝の鍵に
-  const all = joinKeys(nk, wk);
-  return all ? { ...oc, junkKey: joinKeys(oc.junkKey, all) } : oc;
-}
-function wayKeyOf(data: PatchData, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): string | undefined {
-  const n = (l: StageMod[]): string => { const j = l.filter((m) => !m.fractured && !kept?.has(m.modId)); return `${j.filter((m) => isCraftedSource(data.mods.get(m.modId)?.source)).length}.${j.filter((m) => m.desecrated && !m.unrevealed).length}`; };
-  const d = (a: string, b: string): string => { const [x = 0, y = 0] = a.split(".").map(Number), [u = 0, v = 0] = b.split(".").map(Number); return `${u - x}.${v - y}`; };
-  const p = d(n(before.prefixes), n(after.prefixes)), s = d(n(before.suffixes), n(after.suffixes));
-  return p === "0.0" && s === "0.0" ? undefined : `w:${p}|${s}`;
+  return nk ? { ...oc, junkKey: joinKeys(oc.junkKey, nk) } : oc;
 }
 /**
  * 狙いが消えた結果の、消えた残したい MOD の鍵 `d:<modId>,…` (S-27d (ア)「結果が 2 通り以上なら枠に分ける」)。
