@@ -40,6 +40,8 @@ export { INFUSER_OVER, whittleTargets, whittleLevel } from "./apply-currency";
 export { isQualityCapMod, essenceKeyForTier, craftedLimitOf, astridsFor, ASTRID_EN } from "./apply-essence";
 // MOD を段から作る (数値の決め方は rng)・アイテムに MOD を足した形 (withMod)・MOD を 1 つ外した形 (without)・そのカタリストがその MOD を伸ばすか
 export { makeStageMod, withMod, without, catalystBoosts } from "./stage-core";
+// 2 行の MOD (エッセンス・合金) の値の無い固定の行 (「+1 to Level of all Spell Skills」) を 1 点の段の幅に足した写しと、写しから元へ戻す口 (E-57。シミュの貼り付けの解き方の池)
+export { fixedLinesOf, withFixedLines, realOfFixed, type FixedLine } from "./fixed-lines";
 // ソケットの上限・白の時からあるソケットの数 (規格外。エミュの新品とツリーのスタートが同じ数で始める)
 export { socketCapOf, baseSocketsOf } from "./stage-runes";
 export { dpsText } from "./stage-pob";

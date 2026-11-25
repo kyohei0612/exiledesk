@@ -13,6 +13,7 @@
   - 送信の上限: ユーザーの書き込みなしで 10 通ほどで止まる。区切りだけ送り、止まったら共有メモに書く (docs/org/README.md)。
 - 9 本目・10 本目への引き継ぎは git の履歴 (10-29 の md の整理で消した): 2026-10-26-todo-archive.md に移した。
 - 済んだ物 (FAQ の入れ物・名前の突き合わせ・お告げの下の設定・golden の取り直し・J11) は git の履歴 (10-29 の md の整理で消した): 2026-10-23-todo-archive.md に移した (本番の OK 待ちは docs/pending-release.md)。
+- 11-25 jin-fixedline: 2 行のクラフト MOD の固定の行 (合金「+1 to Level of all Spell Skills」) を段の幅に足した写しの口 `withFixedLines`・`realOfFixed`・`fixedLinesOf` (craft-stage/fixed-lines.ts、E-57) を入口に出した。使う所 (paste/item-text.ts・item-text-hybrid.ts) はシミュ部長 sim-stopwin2 が付け替える。対象はクラフト MOD だけ (冒涜の 2 行のメイス「15% reduced Attack Speed」は reduced の向きが要るので入れていない。要る時に足す)。外の正解とは照らしていない。
 - 貼り付けの読み取り parseItemText (item-text.ts) の残り: 日本語の Ctrl+Alt+C の見出し・日本語の注記の形 (見本が来たら notes/paste-samples/ に足して対応)。
 
 ## OK 待ち
