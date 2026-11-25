@@ -6,17 +6,10 @@ import { rememberSent, replyTo } from "../state/feedback-replies";
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { MAX_IMAGES, imagesFromClipboard, shrinkImage, type PickedImage } from "./feedback-images";
-import { craftStage } from "../state/craft-stage";
 import { WEB_API_BASE } from "./config";
-import { diagNow, track, trailNow } from "./track";
-import { feedbackSummaryJa } from "./feedback-summary";
-import { treeDraftNow } from "./feedback-tree";
-import { emuScene, scenePage, sceneNow } from "./feedback-scene";
-import { marketStore } from "../state/market-store";
-import { allMods } from "../services/craft-stage/stage-core";
-import { craftedKindOf, tierRankOf } from "../services/craft-stage/tier-rank";
-import type { StageMod } from "../services/craft-stage/types";
-import pkg from "../../package.json";
+import { track } from "./track";
+import { scenePage } from "./feedback-scene";
+import { sendFeedback, webUid } from "./feedback-send";
 import { tr } from "../i18n/lang";
 import ModalShell from "../components/ui/ModalShell.vue";
 import LinkText from "../components/ui/LinkText.vue";
@@ -74,83 +67,31 @@ watch(() => [props.open, props.prefill] as const, ([v, p]) => {
   }, () => {});
 }, { immediate: true });
 
-/**
- * 今の画面の状態 (本文が「使いづらい」「バグっぽい」だけでも、受けた側がすぐ再現・解析できる分を自動で付ける。2026-10-07 オーナー):
- * 版・URL・手で打つ / シミュレーション・ベース・直前の流れ・手で打った手順 (同じ seed で再生できる plan)・今のアイテム・
- * 直近の JS エラーと console・相場の状態。名前やログインの情報は入らない
- */
-const KIND_JA = { essence: "エッセンス", alloy: "合金" } as const;
-function modLine(m: StageMod): string {
-  const data = craftStage.data.value;
-  const kind = data ? craftedKindOf(data, m) : null;
-  const tier = m.tierIndex == null || !data ? "" : kind ? " T0" : ` T${tierRankOf(data, m.modId, m.tierIndex)}`;
-  return `${m.modId}${tier}${kind ? ` (${KIND_JA[kind]})` : ""}${m.fractured ? " (固定)" : ""}${m.desecrated ? " (冒涜)" : ""}`;
-}
 /** 窓の下の一言を木の言い方にする画面 (シミュ・デイリー) */
 const treeScene = computed(() => props.open && ["sim", "daily"].includes(scenePage()));
-/** 置いた順の記録 (シミュの木の S-104c) を詰めた物。記録の無い端末・作れない時は null */
-async function actLogNow(): Promise<unknown> {
-  try { const m = await import("../views/simulator/tree/act-log"); return await m.actLogCode(40_000); } catch { return null; }
-}
-async function contextNow(): Promise<unknown> {
-  const s = craftStage;
-  const it = s.item.value;
-  const hand = s.log.value.length ? { plan: s.plan(), steps: s.log.value.length } : null;
-  const d = diagNow();
-  const sc = await sceneNow().catch(() => null);
-  const emu = !sc || emuScene(sc.scene.page);
-  return {
-    version: pkg.version,
-    url: location.href,
-    // 端末の乱数の番号 (使い方の記録と同じ。名前とは結び付かない)。同じ人の要望だと知らせで分かるように (2026-10-12 オーナー)
-    uid: (() => { try { return localStorage.getItem("exiledesk.web.uid") ?? null; } catch { return null; } })(),
-    // デイリーの名前の id と名前 (端末の控え、views/daily/daily-api.ts の KEY)。困った人の今日の挑戦を `pnpm daily:reset-one <id>` で消せるように。引き継ぎコードは入れない (U-05d・D-37h4、11-10 オーナー「IDで追跡でいいんじゃね」)
-    daily: (() => { try { const n = (JSON.parse(localStorage.getItem("exiledesk.daily.v4") ?? "null") as { nick?: { id?: string; name?: string } } | null)?.nick; return n?.id && n.name ? { nickId: n.id, name: n.name } : null; } catch { return null; } })(),
-    // 受けた側が読む日本語のまとめ (何を作っていて、どこまで打ったか。Discord の本文に出る)
-    summaryJa: sc ? sc.summaryJa : (() => { try { return feedbackSummaryJa(); } catch { return []; } })(),
-    // 送った画面 (emu / sim / daily … とデイリーのお題・挑戦の状態・木の大きさ。U-05e)。サーバーは本文の 1 行に出す
-    ...(sc ? { scene: sc.scene } : {}),
-    mode: s.mode.value,
-    // エミュの欄はエミュ (とスパムシミュ) から送った時だけ (シミュ・デイリーから金の指輪が来ないように、U-05e)
-    ...(emu ? { base: s.base.value, itemLevel: s.itemLevel.value } : {}),
-    // T は段の名前 (T1 = 一番上)。tierIndex (0 = 一番下) のまま書くと逆になる (要望 ff4eb935、11-02)。
-    // エッセンス・合金で付いた MOD はアイテムのカードと同じ T0 と「(エッセンス)」「(合金)」(エンジンの craftedKindOf)
-    item: emu && it ? { rarity: it.rarity, sockets: it.sockets ?? 0, mods: allMods(it).map((m) => modLine(m)) } : null,
-    viewport: `${window.innerWidth}x${window.innerHeight}`,
-    lang: navigator.language,
-    market: { league: marketStore.league.value?.Value ?? null, fetchedAt: marketStore.fetchedAt.value, error: marketStore.error.value },
-    // 直前の流れ (何を押して、どこまで進んだか、何秒前か)。詰まった瞬間に送られることが多いので、これで再現の手がかりにする
-    trail: trailNow(),
-    errors: d.errors,
-    console: d.console,
-    hand: emu ? hand : null,
-    // シミュの作りかけの木 (保存していなくても・別のページからでも。web/feedback-tree.ts、11-08 オーナー「1おけ」)。開くのは web.html?page=sim-tree#recipe=<code>
-    treeDraft: treeDraftNow(),
-    // 置いた順の記録 (詰めた code = JSON → deflate-raw → base64url、S-104c・U-05e)。どのページから送っても端末に残っている物を
-    ...({ actLog: await actLogNow() }),
-  };
-}
 
 async function send(): Promise<void> {
   if (!canSend.value) return;
   state.value = "sending";
+  const imgs = images.value.map((x) => ({ mime: x.mime, b64: x.b64 }));
+  if (!props.forId) {
+    // 画面の状態を集めて POST /feedback へ送るのは共有の関数 (web/feedback-send.ts、U-05g。シミュの止まりの「不具合を送る」も同じ物)
+    const r = await sendFeedback({ kind: "request", text: text.value, website: website.value, images: imgs, replyTo: replyTo.value?.id ?? null });
+    if (!r.ok) { state.value = "error"; errorText.value = r.error; return; }
+    state.value = "sent";
+    text.value = "";
+    clearImages();
+    return;
+  }
   try {
-    const imgs = images.value.map((x) => ({ mime: x.mime, b64: x.b64 }));
-    const r = props.forId
-      // 頼まれた画像を、その要望に足す (送った端末の uid で本人と確かめる)
-      ? await fetch(`${WEB_API_BASE}/feedback/${encodeURIComponent(props.forId)}/images`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ uid: (() => { try { return localStorage.getItem("exiledesk.web.uid") ?? ""; } catch { return ""; } })(), text: text.value.trim(), images: imgs }),
-      })
-      : await fetch(`${WEB_API_BASE}/feedback`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind: "request", text: text.value.trim(), contact: "", website: website.value, context: await contextNow(), ...(imgs.length ? { images: imgs } : {}), ...(replyTo.value ? { replyTo: replyTo.value.id } : {}) }),
-      });
+    // 頼まれた画像を、その要望に足す (送った端末の uid で本人と確かめる)
+    const r = await fetch(`${WEB_API_BASE}/feedback/${encodeURIComponent(props.forId)}/images`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ uid: webUid() ?? "", text: text.value.trim(), images: imgs }),
+    });
     const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; id?: string };
     if (!r.ok || !j.ok) throw new Error(j.error ?? `${r.status}`);
-    // 直した時に返事を届けられるよう、この要望の id を覚える (state/feedback-replies.ts)
     if (j.id) rememberSent(j.id, text.value.trim());
     state.value = "sent";
     text.value = "";
