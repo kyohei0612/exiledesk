@@ -37,7 +37,8 @@ export function pathKeyOfBox(doc: TreeDoc, boxId: string, seed: number, alt: boo
   return `${partNo(part)}|${seed}|${alt ? 1 : 0}|${l.self}|${linkOf(doc, doc.boxes[boxId]?.parent, links).chain}|${l.strip ? whole() : 0}`;
 }
 /** アイテムの比べの文字 (部位の表 cls はベースで決まるので入れない) */
-export const itemKeyOf = (it: StageItem): string => JSON.stringify(it, (k, v: unknown) => (k === "cls" ? undefined : v));
+// cls は品の一番外にだけある (StageMod・StageAugment には無い) ので、外の cls を抜いて一度に JSON にする (前の 1 項目ずつ関数を通す形と同じ文字で速い)
+export const itemKeyOf = (it: StageItem): string => JSON.stringify({ ...it, cls: undefined });
 /** 木の前提 (箱・狙いより外。始まりの見本はこれと種だけで決まる) */
 export function premiseOf(doc: TreeDoc): string {
   const { boxes: _b, seq: _s, picks: _p, orphans: _o, droppedOld: _d, midDropped: _md, note: _n, tabNo: _t, tabName: _m, baseChosen: _c, examples: _x, ...rest } = doc;
