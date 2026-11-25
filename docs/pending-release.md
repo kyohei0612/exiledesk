@@ -8,6 +8,8 @@
 |---|---|---|---|
 | シミュの木: 完成の印が無くても組んだ枝をそのまま描く・結果が外れだけの手の外れを未設定で出す (スイッチ builtShow、S-142n4b、r/hq6tgo6r。オーナー 11-25「見た目おｋ」) | fix(sim) builtShow の commit | シミュレーター: 完成をまだ押していないツリーでも、組んだ枝がそのまま表示されるようにしました (最後に置いた手の枝が消えて見えることがありました) | Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear) |
 | シミュの木: 100 人回す・試走の間は帯の結果の文の幅を縮めず「中止」の場所を動かさない (スイッチ runHold、S-70e ③、要望 fb:8204384024605:24bbe4a1。オーナー 11-26「①OK」) | fix(sim) a87c934b7 | シミュレーター: 100 人回す・試走の最中に「中止」の場所が動かないようにしました (押した所に「+ 新規」が来て、新しいツリーに切り替わることがありました) | Simulator: The Stop button no longer moves while running 100 trials or a test run (clicking it could hit "+ New" and switch to a new tree) |
+| 画面の形: 768 の見るだけの境をやめ、形は 1280 の 1 本に (スイッチ twoOnly、U-53e。オーナー 11-26「③廃止で」→ 見た目「おｋ」) | fix(ui) adbb407fc | 画面の幅の切り替えを PC とスマホの 2 つに揃えました。PC のブラウザなら窓を狭くしてもシミュレーターのツリーを組めます | Screen layouts are now just PC and phone. On a PC browser you can build simulator trees even in a narrow window |
+| シミュの木の上の帯: + 新規〜白紙を 1 行目の右端へ、押した後に出る物 (合格・結果の文・中止など) を 2 行目の右端へ (スイッチ barRight、S-94k2。オーナー 11-26「割合費用目安の右がいいね」→ 見た目「おｋ」) | fix(sim) 96eb1a0a3 | シミュレーター: 上の帯のボタンが、回す前・回している間・回した後で動かないように並べ直しました | Simulator: The top bar buttons no longer shift around before, during, or after a run |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
