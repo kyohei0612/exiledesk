@@ -57,6 +57,8 @@ const bugStuck = computed(() => stuck.value.map(([id, n]) => [id, n - (props.res
 const loops = computed(() => Object.entries(props.result.loopAt ?? {}).sort((a, z) => z[1] - a[1]));
 /** 止まりの窓・沼った場所のカード (スイッチ stopWin) */
 const winOn = flag("stopWin");
+/** 頭の行の 3 つ目に「予測不可 n 回」、欄の外枠は赤でなく他の欄と同じ地 (赤は木の不具合の行だけ) (S-33e ⑨、スイッチ unpredict) */
+const oddOn = flag("unpredict");
 /** 沼った場所 (戻される元) ごとの、戻された先で打ち直した箱と 1 人あたりの手の数・約何回に 1 回当たるか (S-72) */
 const redosOf = (from: string): Redo[] => Object.entries(props.result.swampRedo ?? {}).filter(([, r]) => r.from === from).map(([box]) => ({ box, ...redoLine(t.doc.value, props.result.swampRedo, box)! }));
 type Redo = { box: string; step: number; per: number; oneIn: number | null };
@@ -182,8 +184,8 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         </div>
       </div>
       <!-- 止まり・沼った場所 -->
-      <div v-if="result.stuck || result.capped || oddN" data-tree-run-report-stuck class="rounded-md border border-rose-400/40 bg-rose-900/20 px-2 py-1.5">
-        <div class="text-rose-200">{{ tr(`止まり ${result.stuck} 人 · 沼った場所 ${result.capped} 人`, `${result.stuck} stuck · ${result.capped} swamped`) }}</div>
+      <div v-if="result.stuck || result.capped || oddN" data-tree-run-report-stuck class="rounded-md border px-2 py-1.5" :class="oddOn ? 'border-white/10 bg-white/[0.03]' : 'border-rose-400/40 bg-rose-900/20'">
+        <div :class="oddOn ? 'text-[#d9ccb4]' : 'text-rose-200'">{{ tr(`止まり ${result.stuck} 人 · 沼った場所 ${result.capped} 人`, `${result.stuck} stuck · ${result.capped} swamped`) }}<span v-if="oddOn && oddN" data-tree-run-report-odd class="text-[#e3c9a3]">{{ tr(` · 予測不可 ${oddN} 回`, ` · ${oddN} unpredictable`) }}</span></div>
         <h4 v-if="bugStuck.length" class="mt-1 text-[12px] text-rose-200">{{ tr("ツリーの不具合 (直すと先へ進む)", "Tree problems (fix these to continue)") }}</h4>
         <button v-for="[id, n] in bugStuck" :key="id" type="button" data-tree-run-report-bug class="block w-full break-true py-0.5 text-left text-[12px] text-rose-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で ${n} 人`, `${n} at ${boxName(id)}`) }}<span v-if="shortOf(id)" class="block text-[11px] text-rose-200/85">→ {{ shortOf(id) }}</span></button>
         <!-- (スイッチ stopWin、S-72) 沼った場所は止まりの窓と同じ形のカード -->
