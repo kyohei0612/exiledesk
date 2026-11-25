@@ -15,7 +15,7 @@ import { baseArt } from "../../components/art/base-art";
 import { gemArt } from "../../components/art/skill-art";
 import Disclosure from "../ui/Disclosure.vue";
 
-const props = defineProps<{ list: CatalogRow[]; selected?: string | null; note?: (en: string) => string; showCls?: boolean; /** 最初は 2 行だけ出して「もっと見る」で全部 (名前で探す時は全部) */ fold?: boolean; /** 人気の札を付けるベース (popular-bases.json) */ hot?: ReadonlySet<string> }>();
+const props = defineProps<{ list: CatalogRow[]; selected?: string | null; note?: (en: string) => string; showCls?: boolean; /** 最初は 2 行だけ出して「もっと見る」で全部 (名前で探す時は全部) */ fold?: boolean; /** 人気の札を付けるベース (popular-bases.json) */ hot?: ReadonlySet<string>; /** 選べないベース (文 = 理由。灰色・title・スマホはカードの下に 1 行・押しても pick しない、U-16) */ lock?: (en: string) => string | null }>();
 /** expand / collapse: 「もっと見る」で広げた・「たたむ」で畳んだ時 (親が伸びた一覧の下まで送る / 元の位置に戻す。2026-10-14) */
 const emit = defineEmits<{ pick: [en: string]; expand: []; collapse: [] }>();
 /** ベースの絵 (スキルジェムはジェムの絵) */
@@ -29,7 +29,7 @@ const touchOnly = isTouchOnly();
 /** マウスが動くのを待っている時の取り消し (画面が動いて下に来ただけでは開かない、utils/pointer-moved) */
 let stopWait = (): void => undefined;
 function enter(e: MouseEvent, b: CatalogRow): void {
-  if (touchOnly) return;
+  if (touchOnly || props.lock?.(b.en)) return;
   const el = e.currentTarget as HTMLElement;
   const open = (): void => {
     const r = el.getBoundingClientRect();
@@ -69,10 +69,12 @@ const rest = computed(() => Math.max(0, props.list.length - shown.value.length))
       v-for="b in shown"
       :key="b.en"
       :data-rec="`base:${b.en}`"
+      :aria-disabled="lock?.(b.en) ? true : undefined"
+      :title="lock?.(b.en) ?? undefined"
       type="button"
       class="g-plain g-item flex items-center gap-2 bg-clip-padding px-1 py-0.5 text-left transition max-md:flex-col max-md:gap-1 max-md:text-center"
-      :class="b.en === selected ? 'bg-[rgba(163,52,42,0.35)]' : 'bg-black/50 hover:bg-white/[0.06]'"
-      @click="leave(); emit('pick', b.en)"
+      :class="lock?.(b.en) ? 'cursor-not-allowed bg-black/50 opacity-50 grayscale' : b.en === selected ? 'bg-[rgba(163,52,42,0.35)]' : 'bg-black/50 hover:bg-white/[0.06]'"
+      @click="leave(); if (!lock?.(b.en)) emit('pick', b.en)"
       @mouseenter="enter($event, b)"
       @mouseleave="leave"
     >
@@ -90,6 +92,7 @@ const rest = computed(() => Math.max(0, props.list.length - shown.value.length))
         <span v-if="b.stats" class="block truncate max-md:overflow-visible max-md:whitespace-normal text-[11px] text-rarity-magic md:text-[13px]">{{ b.stats }}</span>
         <span v-if="b.implicit" class="block truncate max-md:overflow-visible max-md:whitespace-normal text-[11px] text-rarity-magic md:text-[13px]">{{ b.implicit }}</span>
         <span v-if="note?.(b.en)" class="block truncate max-md:overflow-visible max-md:whitespace-normal text-[10.5px] text-sky-300">{{ note(b.en) }}</span>
+        <span v-if="touchOnly && lock?.(b.en)" data-base-lock class="block text-[10.5px] text-white">{{ lock(b.en) }}</span>
       </span>
     </button>
     <p v-if="!list.length" class="col-span-full py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>

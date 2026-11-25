@@ -22,7 +22,7 @@ import { cameByTab, justPickedBase, markBasePick } from "../../utils/tab-arrive"
 import { vFitText } from "../../utils/fit-text";
 
 /** popular: 一番上に「人気のベース」の段を出す (初めての人のベース選び。2026-10-11 オーナー「解析で人気のベースをそのまま選択させる」) */
-const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean }>();
+const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean; /** 選べないベース: 文を返したらカードを灰色・その文をホバー (スマホはカードの下)・押しても選ばない (U-16。シミュのジュエル S-12f) */ lock?: (en: string) => string | null }>();
 const emit = defineEmits<{ pick: [en: string] }>();
 
 const all = computed(() => (props.data ? baseCatalog(props.data, !!props.extras) : []));
@@ -394,7 +394,7 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
     <!-- 人気のベース (初めての人のベース選び): 部位をまたいだ上位。押せばそのまま始まる -->
     <div v-if="popular && !query.trim() && popularTop.length && (!phone || !family)" class="mb-4">
       <p class="mb-1 text-[12px] text-amber-200/90 md:text-[13px]">{{ tr("人気のベース", "Popular bases") }}<span class="ml-2 text-[11px] opacity-60">{{ tr("みんながよく作っているベース", "What people craft most") }}</span></p>
-      <BaseCardGrid :list="popularTop" :selected="selected" :note="note" show-cls fold @pick="onPick" />
+      <BaseCardGrid :list="popularTop" :selected="selected" :note="note" :lock="lock" show-cls fold @pick="onPick" />
     </div>
     <!-- 部位 → 属性 / 元素 → ベース。スマホは 1 段ずつ、PC は部位のタイルを並べたまま、押したタイルの行の下に属性とベースを出す -->
     <template v-if="!query.trim()">
@@ -428,7 +428,7 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
             </div>
             <p v-if="!cls" class="py-1 text-[12px] opacity-60">{{ tr("属性を選ぶ", "Choose an attribute") }}</p>
             <!-- 開き直す・部位を選び直すたびに畳んだ状態 (2 行 + もっと見る) から (2026-10-13 オーナー「もっと見るは一番下に来るでしょ」: 前に広げたまま開いていた) -->
-            <div v-else-if="$slots.list" data-base-list-slot><slot name="list" :cls="cls" :pick="onPick" /></div><BaseCardGrid v-else :key="openSeq" :list="list" :selected="selected" :note="note" :hot="hot" fold @pick="onPick" @expand="revealMore" @collapse="foldMore" />
+            <div v-else-if="$slots.list" data-base-list-slot><slot name="list" :cls="cls" :pick="onPick" /></div><BaseCardGrid v-else :key="openSeq" :list="list" :selected="selected" :note="note" :lock="lock" :hot="hot" fold @pick="onPick" @expand="revealMore" @collapse="foldMore" />
           </div>
         </template>
       </div>
@@ -446,7 +446,7 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
     </template>
     <!-- ② ベースのカード: スマホ (1 段ずつの最後) と名前で探す時はここ -->
     <!-- スマホの一覧も PC と同じに、出た時・「もっと見る」で広げた時は下が切れていれば送り、「たたむ」で元の位置へ (2026-10-25 オーナー「スマホ版って展開したらスクロール追従無かったよね」) -->
-    <div v-if="!query.trim() && phone && cls && $slots.list" data-base-phone-list data-base-list-slot><slot name="list" :cls="cls" :pick="onPick" /></div><BaseCardGrid v-else-if="query.trim() || (phone && cls)" :data-base-phone-list="phone && !query.trim() ? '' : undefined" :list="list" :selected="selected" :note="note" :hot="hot" :show-cls="!!query.trim()" :fold="!query.trim()" @pick="onPick" @expand="revealMore" @collapse="foldMore" />
+    <div v-if="!query.trim() && phone && cls && $slots.list" data-base-phone-list data-base-list-slot><slot name="list" :cls="cls" :pick="onPick" /></div><BaseCardGrid v-else-if="query.trim() || (phone && cls)" :data-base-phone-list="phone && !query.trim() ? '' : undefined" :list="list" :selected="selected" :note="note" :lock="lock" :hot="hot" :show-cls="!!query.trim()" :fold="!query.trim()" @pick="onPick" @expand="revealMore" @collapse="foldMore" />
     <!-- 名前で探す欄は外した (2026-10-18 オーナー「ここで探すことは無い」)。装備 (ユニークの絵)・エフェクトを切るチェックは一番下 (同)。
          タイルを元のベースの絵にして、光と粒も出さない。このブラウザに覚える (2026-10-13 オーナー) -->
     <label class="mt-3 flex w-fit cursor-pointer items-center gap-1.5 text-[12px] text-[var(--exile-color-text-secondary)] md:text-[13px]" :title="tr('部位のタイルを元のベースの絵にして、光と動きを止める', 'Show the plain base art on the category tiles, without glow or motion')">
@@ -455,53 +455,5 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
   </div>
 </template>
 
-<style scoped>
-/* baseTiles (PC): タイルの幅は一覧の幅の 10% (下限 136px = 1280 幅で防具 4 + オフハンド 4 が 1 行、上限 200px)。広い画面は大きくして空きを埋める。絵と名前も同じ割合 (136px の時 96px・80px・16px) */
-.tiles-fit { --tw: clamp(136px, 10cqw, 200px); }
-.tile-w { width: var(--tw); }
-.tile-slot { width: calc(var(--tw) * 0.706); height: calc(var(--tw) * 0.706); }
-.tile-img { max-width: calc(var(--tw) * 0.588); max-height: calc(var(--tw) * 0.588); }
-.tile-name { font-size: calc(var(--tw) * 0.1176); }
-/*
- * 部位のタイルの絵: その絵の色 (--glow、tintGlow が枠に入れる) の光が動き続ける (2026-10-13 オーナー「脈打たなくていい、動いてる感じで」「アイコンに合った」)。
- * 後ろにその色のぼやっとした光 (fam-aura、動かさない)、その色の小さな光の粒が下から立ちのぼる (fam-rise、タイルごとにばらばら)。絵は同じ色でうっすら光ったまま。乗せると少し大きく明るく
- */
-.fam-slot { --glow: 255, 176, 80; position: relative; overflow: hidden; }
-.fam-art { position: relative; z-index: 1; filter: drop-shadow(0 0 5px rgba(var(--glow), 0.6)); transition: transform 0.25s ease-out, filter 0.25s ease-out; }
-/* スマホの絵は枠の真ん中に置いて、縦長の絵は上下に同じだけ枠からはみ出す (高さはタイルいっぱい、幅は 78% まで。10-27 オーナー「飛び出すんなら上の枠からもとびださんとかっこわり」) */
-.fam-ph { position: absolute; inset: 0; margin: auto; width: 78%; height: 100%; z-index: 1; }
-.fam-aura {
-  position: absolute;
-  inset: 10%;
-  border-radius: 50%;
-  /* 後ろのぼやっとした光は動かさない (2026-10-13 オーナー「動かんくていいな、うしろのぼやっと光は」) */
-  background: radial-gradient(circle, rgba(var(--glow), 0.32) 0%, rgba(var(--glow), 0.12) 45%, transparent 70%);
-  filter: blur(4px);
-  pointer-events: none;
-}
-.fam-rise {
-  position: absolute;
-  bottom: 10%;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: rgba(var(--glow), 0.95);
-  box-shadow: 0 0 6px 1px rgba(var(--glow), 0.8);
-  opacity: 0;
-  animation: fam-rise 3.4s ease-out infinite;
-  pointer-events: none;
-  z-index: 2;
-}
-/* 光の粒: 下から立ちのぼって消える (高さ・流れ・速さは粒ごと) */
-@keyframes fam-rise {
-  0% { transform: translate(0, 0); opacity: 0; }
-  15% { opacity: 1; }
-  100% { transform: translate(var(--dx), var(--up)); opacity: 0; }
-}
-button:hover .fam-art { transform: scale(1.08); filter: drop-shadow(0 0 8px rgba(var(--glow), 0.95)) drop-shadow(0 0 16px rgba(var(--glow), 0.45)) brightness(1.12); }
-button:hover .fam-aura { background: radial-gradient(circle, rgba(var(--glow), 0.45) 0%, rgba(var(--glow), 0.18) 45%, transparent 70%); }
-/* 動きを減らす設定の人には動かさない (光だけ) */
-@media (prefers-reduced-motion: reduce) {
-  .fam-rise { animation: none; display: none; }
-}
-</style>
+<!-- 部位のタイルの幅・光と粒 (BaseCatalog から中身を変えずに移した、11-25 の 500 行の上限) -->
+<style scoped src="./base-catalog-tiles.css"></style>
