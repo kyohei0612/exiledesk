@@ -20,6 +20,8 @@ import { tr } from "../../../i18n/lang";
 import { driveHead } from "./hole-check";
 import { simOp } from "../../../web/track";
 import TreeGoalStop from "./TreeGoalStop.vue";
+import TreeSwampCards from "./TreeSwampCards.vue";
+import { flag } from "../../../web/release-flags";
 
 /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
 /** note = 見出しの下の 1 行 (スマホの 10 人の「振れます」、S-94e。11-07〜11-10 は 100 人で渡していなかった) */
@@ -53,6 +55,8 @@ const oddN = computed(() => [props.result.goalStop, props.result.essStop, props.
 const bugStuck = computed(() => stuck.value.map(([id, n]) => [id, n - (props.result.stuckOdd?.[id] ?? 0)] as const).filter(([, n]) => n > 0));
 /** 沼った場所 (上限に届いた人が一番回っていた箱、多い順。青枠の箱と同じ) */
 const loops = computed(() => Object.entries(props.result.loopAt ?? {}).sort((a, z) => z[1] - a[1]));
+/** 止まりの窓・沼った場所のカード (スイッチ stopWin) */
+const winOn = flag("stopWin");
 /** 沼った場所 (戻される元) ごとの、戻された先で打ち直した箱と 1 人あたりの手の数・約何回に 1 回当たるか (S-72) */
 const redosOf = (from: string): Redo[] => Object.entries(props.result.swampRedo ?? {}).filter(([, r]) => r.from === from).map(([box]) => ({ box, ...redoLine(t.doc.value, props.result.swampRedo, box)! }));
 type Redo = { box: string; step: number; per: number; oneIn: number | null };
@@ -182,7 +186,9 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         <div class="text-rose-200">{{ tr(`止まり ${result.stuck} 人 · 沼った場所 ${result.capped} 人`, `${result.stuck} stuck · ${result.capped} swamped`) }}</div>
         <h4 v-if="bugStuck.length" class="mt-1 text-[12px] text-rose-200">{{ tr("ツリーの不具合 (直すと先へ進む)", "Tree problems (fix these to continue)") }}</h4>
         <button v-for="[id, n] in bugStuck" :key="id" type="button" data-tree-run-report-bug class="block w-full break-true py-0.5 text-left text-[12px] text-rose-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で ${n} 人`, `${n} at ${boxName(id)}`) }}<span v-if="shortOf(id)" class="block text-[11px] text-rose-200/85">→ {{ shortOf(id) }}</span></button>
-        <template v-for="[id, n] in loops" :key="id">
+        <!-- (スイッチ stopWin、S-72) 沼った場所は止まりの窓と同じ形のカード -->
+        <TreeSwampCards v-if="winOn" :result="result" @go="emit('go', $event)" />
+        <template v-for="[id, n] in winOn ? [] : loops" :key="id">
           <button type="button" data-tree-run-report-swamp class="block w-full break-true text-left text-[12px] text-sky-200 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${stepHand(id)} で沼った ${n} 人`, `${n} swamped at ${stepHand(id)}`) }}</button>
           <!-- 戻された先で打ち直した箱は分けて出す (S-72、沼った場所 = 戻される元) -->
           <button v-for="r in redosOf(id)" :key="r.box" type="button" data-tree-run-report-redo class="block w-full break-true pl-3 text-left text-[11px] text-sky-200/80 underline-offset-2 hover:underline" @click="emit('go', r.box)">{{ redoText(r) }}</button>
