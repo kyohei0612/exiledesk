@@ -20,7 +20,7 @@ function replyBlock(raw, repo) {
   try { line2 = fs.readFileSync(path.join(repo, "public", "force.txt"), "utf8").split(/\r?\n/)[1] || ""; } catch {}
   const miss = ids.filter((id) => !line2.toLowerCase().includes(id));
   if (!miss.length) return null;
-  return `要望の返事は強制で届ける (G-59・R-20・U-36): 先に本線の public/force.txt の 2 行目「返事 …」に ${miss.join(",")} を足して (1 週間を過ぎた id は消す) commit し、それから返事を置く。置いた後はオーナーの「出して」で最終チェック長が本番を同じ中身で置き直す (出しの印が要る)`;
+  return `要望の返事は強制で届ける (G-59・R-20・U-36): 先に本線の public/force.txt の 2 行目「返事 …」に ${miss.join(",")} を足して (1 週間を過ぎた id は消す) commit し、それから返事を置く。置いた後は最終チェック長が本番を同じ中身で置き直す (出しの印が要る。返事だけの時はオーナーの「置いて」が「出して」を兼ねる、画面のコードを出す時は「出して」)`;
 }
 
 module.exports = { replyBlock };
