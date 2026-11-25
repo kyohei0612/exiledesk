@@ -24,7 +24,7 @@ import { eleDailyText } from "./tree-ele-any";
 import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
 
-type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss";
+type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
 /** 合格を止めない知らせ: 戻り先と外れの体だけ違う (S-73)・完成にしていない完成の箱 (S-77、印は付けるが止めない) */
 export const NOTICE_KINDS: readonly CheckKind[] = ["shapeBody", "unfinished", "frameMiss", "frameDone", "frameMix"];
@@ -237,8 +237,9 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     if (reach.has(b.id) || (!b.hand && !b.back && !b.done && !b.split)) continue; // 決めていない芽は 1) で出している
     if (b.back || b.split) add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
     else if (b.hand && b.outs.every((o) => !reach.has(o))) {
-      // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミスなので未設定 (S-201e)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる
-      if (flag("checkMissOpen") && b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, "open", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
+      // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミス (S-201e)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる。
+      // スイッチ stopWin の間は未設定でなく要確認 (輪・届かないと一緒に tree-confirm で道ごとに数える、S-201 ③)
+      if (flag("checkMissOpen") && b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, flag("stopWin") ? "noAimSwap" : "open", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
       else add(b.id, "noDone", tr("この先は完成の箱へ一度も着かない", "Nothing below this ever reaches a done box"));
     }
   }
@@ -251,7 +252,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
 }
 
 /** 止まる・打てない物を先に (10-22 精査で靴の止まりが完成の札の ! の下に埋もれた) */
-const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noDone: 6 };
+const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, noDone: 6 };
 function ranked(list: readonly CheckIssue[]): CheckIssue[] {
   return list.map((x, i) => ({ x, i })).sort((a, z) => (RANK[a.x.kind] ?? 9) - (RANK[z.x.kind] ?? 9) || a.i - z.i).map((v) => v.x);
 }

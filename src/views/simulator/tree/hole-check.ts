@@ -47,7 +47,9 @@ export const driveSum = (n: number, done: number): string => tr(`穴チェック
 /** 走行の結果のまとめの見出し */
 export const driveHead = (n: number): string => tr(`穴チェック ${n} 人の結果`, `Gap check: ${n} runs`);
 /** 「100 人回す」を押せない理由 (PC は乗せた時、スマホは下の帯の上に文) */
-export const runLockedWhy = (busy: boolean, holes: number): string => (busy
+export const runLockedWhy = (busy: boolean, holes: number, confirm = 0): string => (busy
   ? tr("穴チェック中。合格すると回せる", "Gap check running. You can run once it passes")
   : holes ? tr(`穴チェックに合格すると回せる。未設定 ${holes} つを直す`, `Pass the gap check to run. Fix the ${holes} unset`)
+  // 要確認 (S-201 ③): 直すか「このままでいい」を押すと回せる
+  : confirm ? tr(`要確認 ${confirm} つを見て、直すか「このままでいい」を押すと回せる`, `Review the ${confirm} item(s): fix them or press Keep as is to run`)
   : tr("穴チェックに合格すると回せる", "Pass the gap check to run"));

@@ -1,0 +1,76 @@
+/**
+ * tree-confirm.ts — 最終チェックの「要確認」(S-201 ③、案 B、スイッチ stopWin。オーナー 11-25「b」)。
+ * 抜けられない輪・完成に着かない道・狙い無しのカオス (S-201e) は止まり (未設定) でなく要確認。数えは箱ごとでなく輪・道ごと
+ * (完成に着かない箱どうしを親子と ↩ でつないだまとまり 1 つ = 1 つ)。要確認が残る間は「100 人回す」を灰色、「このままでいい」を押せば回せる
+ */
+import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
+import { tr } from "../../../i18n/lang";
+import { flag } from "../../../web/release-flags";
+import type { CheckIssue } from "./tree-check";
+import type { TreeDoc } from "./tree-model";
+import { MATCH, RESTART } from "./tree-shape";
+
+/** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス) */
+const KINDS = new Set<string>(["loop", "noDone", "noAimSwap"]);
+/** この知らせは要確認か (スイッチ stopWin の間だけ。閉じている間は今のまま = 輪・届かないは知らせ、狙い無しのカオスは未設定) */
+export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => flag("stopWin") && KINDS.has(x.kind);
+
+/** 要確認 1 つ (輪・道 1 つ)。key = 頭の箱 + まとまりの箱 (木を変えて顔ぶれが変わると別の要確認 = 見た印も外れる) */
+export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string }
+
+const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
+/** 箱の手の名前 (画面は品のベースから引く口を渡す = ルームの名前も出る。無ければデータの名前) */
+const nameIn = (doc: TreeDoc, id: string, nameOf: (key: string) => string): string => { const h = doc.boxes[id]?.hand; return h ? nameOf(h.currency) : tr("箱", "box"); };
+const backOf = (doc: TreeDoc, id: string): string[] => {
+  const b = doc.boxes[id];
+  if (b?.split) return b.split.flatMap((r) => (r.to ? [r.to] : []));
+  if (!b?.back || b.back === MATCH) return [];
+  return [b.back === RESTART ? "start" : b.back];
+};
+
+/** 要確認の知らせを輪・道ごとにまとめる (上の段から、同じ段は左から) */
+export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null | undefined, nameOf: (key: string) => string = (k) => nameOfKey(k, null)): ConfirmGroup[] {
+  // 完成の箱が 1 つも無い木の「完成の箱がまだありません」(noDone) は輪・道でなく組みかけなので数えない
+  if (!Object.values(doc.boxes).some((b) => b.done === "main")) return [];
+  const hit = (issues ?? []).filter((x) => isConfirm(x) && doc.boxes[x.boxId]);
+  if (!hit.length) return [];
+  const ids = new Set(hit.map((x) => x.boxId));
+  const noAim = new Set(hit.filter((x) => x.kind === "noAimSwap").map((x) => x.boxId));
+  // まとまり = 要確認の箱どうしを親子・↩ でつないだ物 (完成に着かない箱は下も ↩ の先も完成に着かないので、輪 1 つ・道 1 つが 1 つにまとまる)
+  const up = new Map<string, string>([...ids].map((id) => [id, id]));
+  const root = (id: string): string => { let r = id; while (up.get(r) !== r) r = up.get(r)!; up.set(id, r); return r; };
+  const join = (a: string, b: string): void => { if (ids.has(a) && ids.has(b)) up.set(root(a), root(b)); };
+  for (const id of ids) {
+    const b = doc.boxes[id]!;
+    if (b.parent) join(id, b.parent);
+    for (const o of b.outs) join(id, o);
+    for (const t of backOf(doc, id)) join(id, t);
+  }
+  const by = new Map<string, string[]>();
+  for (const id of ids) by.set(root(id), [...(by.get(root(id)) ?? []), id]);
+  const at = (id: string): [number, number] => [depthOf(doc, id), doc.boxes[id]?.x ?? 0];
+  const cmp = (a: string, z: string): number => at(a)[0] - at(z)[0] || at(a)[1] - at(z)[1];
+  return [...by.values()].map((boxes) => {
+    const sorted = [...boxes].sort(cmp);
+    // 頭 = 狙い無しのカオスがあればその箱 (直す所)、無ければまとまりの一番上の手の箱
+    const aimBox = sorted.find((id) => noAim.has(id));
+    const head = aimBox ?? sorted.find((id) => doc.boxes[id]?.hand) ?? sorted[0]!;
+    const step = depthOf(doc, head) + 1;
+    const title = tr(`${step} 段目の${nameIn(doc, head, nameOf)}から先が完成に進みません`, `Nothing after the ${nameIn(doc, head, nameOf)} on step ${step} reaches a done box`);
+    // 戻り先 = 狙い無しのカオスはその打った後の ↩ の先、輪はまとまりの中の一番上の ↩ の先
+    const from = aimBox ? doc.boxes[aimBox]!.outs : boxes;
+    const backs = [...new Set(from.flatMap((id) => backOf(doc, id)))].sort(cmp);
+    const top = backs[0], topStep = top ? depthOf(doc, top) + 1 : 0, topName = top ? nameIn(doc, top, nameOf) : "";
+    const k = boxes.filter((id) => doc.boxes[id]?.hand).length;
+    const why = aimBox
+      ? top
+        ? tr(`狙う MOD が決まっていない (狙い無し) ので、打っても ${topStep} 段目の${topName}へ戻るだけ`, `No target mod is ticked, so every roll just returns to the ${topName} on step ${topStep}`)
+        : tr("狙う MOD が決まっていない (狙い無し) ので、当たりの箱が出ない", "No target mod is ticked, so no hit box ever appears")
+      : top
+        ? k > 1
+          ? tr(`外れが ↩ で ${topStep} 段目の${topName}へ戻り、${k} つの手の箱の間を回るだけで完成の箱へ着かない`, `Misses return (↩) to the ${topName} on step ${topStep} and just circle between ${k} crafts without reaching a done box`)
+          : tr(`外れが ↩ で ${topStep} 段目の${topName}へ戻るだけで、完成の箱へ着く道が無い`, `Misses only return (↩) to the ${topName} on step ${topStep}; no way to a done box`)
+        : tr("行き先が失敗か決めていない箱で終わり、完成の箱へ着く道が無い", "Every path ends in a fail or an undecided box; no way to a done box");
+    return { key: `${head}:${[...boxes].sort().join(",")}`, head, boxes: sorted, title, why, ...(aimBox ? { aimBox } : {}) };
+  }).sort((a, z) => cmp(a.head, z.head));
+}

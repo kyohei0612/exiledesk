@@ -15,7 +15,7 @@ import { useTree } from "./use-tree";
 import { finalLockedWhy, finalName, finalTitle, holeBusy, holeName, holesCount, holeTitle, runLockedWhy } from "./hole-check";
 
 /** test = 穴チェック (use-tree-check: 回している・今の道で合格・見つけた穴の数)。合格するまで「100 人回す」は灰色で押せない (S-70)。halted = 止まった人が出て途中で止めた */
-const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number }>();
+const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { on: boolean; step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean; /** まだ見ていない要確認 (S-201 ③、スイッチ stopWin) */ confirm?: number }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number }>();
 const emit = defineEmits<{ /** few = 10 人回し (S-70e ⓪) */ run: [few?: boolean]; go: [id: string]; test: []; holes: []; holesOn: []; /** 穴の一覧の窓を開く (札の横の ▾) */ list: []; /** ハズレ整理 (S-192) */ tidy: []; /** 完成の後の案内から組む所へ戻る (S-198) */ tidyBack: [] }>();
 /** 穴チェックに合格していないので「100 人回す」を止める (回している間は別の理由) */
 const locked = computed(() => (frozenOld.value ? false : !props.test.passed || old.value));
@@ -43,7 +43,7 @@ const onRun = (few = false): void => { if (frozenOld.value) void renewThen(true,
  * 押せない訳 (乗せた時だけ帯の下に 1 行、S-70b)。前はボタンの title (ブラウザの吹き出し) と TreeRunSum の「100 人: まだ回していない」が 2 つ同時に出た
  * (オーナー 11-14「100人回すホバーで2種出るな」「回していないを今の合格すると回せる文言に変えるか」)。押せない間は title を付けず、押せる時は title だけ
  */
-const lockWhy = computed(() => (props.running || !locked.value ? null : old.value ? tr("古いレシピのため 100 人で回せません (手を触る・組み直すと今の決まりで組み直します)", "Old recipe: can't run 100 (touching a craft or rebuilding rebuilds it with current rules)") : props.tidy?.on ? finalLockedWhy() : runLockedWhy(props.test.busy, props.test.holes)));
+const lockWhy = computed(() => (props.running || !locked.value ? null : old.value ? tr("古いレシピのため 100 人で回せません (手を触る・組み直すと今の決まりで組み直します)", "Old recipe: can't run 100 (touching a craft or rebuilding rebuilds it with current rules)") : props.tidy?.on && !props.test.confirm ? finalLockedWhy() : runLockedWhy(props.test.busy, props.test.holes, props.test.confirm)));
 /** 回し終えた後の結果のまとめ (TreeRunReport)。回し終えたら開き、止まって止めた時は開かない。TreeRunSum の「結果のまとめ」・流れの帯の 4 でまた開く (開閉は置き場が持つ) */
 const report = defineModel<boolean>("report", { required: true });
 watch(() => props.running, (on, was) => {
@@ -64,6 +64,8 @@ watch(() => props.running, (on, was) => {
     <template v-else-if="tidy?.on">{{ finalName() }}</template>
     <template v-else>{{ holeName() }}</template>
   </button>
+  <!-- 要確認が残る間は「✓ 合格」でなく黄色い「要確認 n」(S-201 ③、オーナー「要確認の癖に合格は」)。全部「このままでいい」を押すと合格に変わる -->
+  <span v-if="!test.passed && !test.busy && test.confirm" data-tree-test-confirm class="shrink-0 whitespace-nowrap rounded-full border border-amber-300/70 bg-amber-400/15 px-2 text-[12px] font-bold text-amber-200">{{ tr(`要確認 ${test.confirm}`, `${test.confirm} to review`) }}</span>
   <span v-if="test.passed && !test.busy" data-tree-test-ok class="shrink-0 whitespace-nowrap rounded-full bg-emerald-700/80 px-2 text-[12px] font-bold text-white">{{ tr("✓ 合格", "✓ Passed") }}</span>
   <!-- 未設定の札 = 一覧の窓の開け閉めだけ (11-08 オーナー「押したら未設定マーク消えるけどツリーの その挙動削除して未設定一覧ってので矢印の挙動に変えてくれ」「未設定もっかい押したら閉じるで」)。
        箱の ! は消さない (前の 10-25 の「押すとオフ」は撤回)。shown = 一覧を開いている。
