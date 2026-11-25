@@ -24,6 +24,17 @@ export function flowOnce<T>(name: string, d: TreeDoc, dep: unknown, make: () => 
   if (!clearing) { clearing = true; queueMicrotask(() => { memo = new Map(); clearing = false; }); }
   return v;
 }
+/**
+ * 組み替えの途中の木 d でも、fn の間は形 (親子・手・結果) を変えないと呼ぶ側が約束する時、その間だけ d を画面の木と同じに 1 回で覚える
+ * (手を置くたびの並べ直し placeTree が箱ごとに畳み・隠す箱を木全体から作り直し、戦争屋の弓 175 箱で 1.1 秒。11-25 オーナー「全部ツリー挙動一瞬にしてくれ」)。
+ * 入る時と出る時に覚えを捨てる (前の形の答えを持ち越さない)。fn の中で書き換えてよいのは箱の位置 (x・y) だけ
+ */
+export function flowScope<T>(d: TreeDoc, fn: () => T): T {
+  if (d === shown) return fn();
+  const was = shown;
+  shown = d; memo = new Map();
+  try { return fn(); } finally { shown = was; memo = new Map(); }
+}
 /** 箱の深さ (始まりから何段) を同じ流れの中で覚える */
 export function flowDepth(d: TreeDoc, id: string): number {
   const m = flowOnce("depth", d, null, () => new Map<string, number>());

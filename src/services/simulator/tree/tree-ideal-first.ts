@@ -4,6 +4,7 @@
  * 覚えておく物は無く、手の付き方だけで決まる (開き直しても同じ)
  */
 import { bothOf, type TreeBox, type TreeDoc } from "./tree-model";
+import { flowOnce } from "./tree-flow-once";
 
 export interface IdealPath {
   /** 組んでいる道の箱 (スタートから一番下の手の箱まで。道の先の結果の箱は含まない。buildHitsFirst の間は当たりの道の箱を全部) */ path: ReadonlySet<string>;
@@ -13,8 +14,8 @@ export interface IdealPath {
 const memo = new WeakMap<TreeDoc, { key: string; v: IdealPath | null }>();
 
 /** 組んでいる道 (buildHitsFirst の当たりの道。スイッチが閉じている・スタートが無い木は null) */
-export function idealPath(d: TreeDoc): IdealPath | null {
-  if (!d.boxes.start) return null;
+export const idealPath = (d: TreeDoc): IdealPath | null => (d.boxes.start ? flowOnce("path", d, null, () => pathRaw(d)) : null);
+function pathRaw(d: TreeDoc): IdealPath | null {
   // 木の形と手の付き方だけで決まるので、それを鍵にして同じ木では 1 回だけ数える (箱ごとに呼ばれる)
   const key = Object.values(d.boxes).map((b) => `${b.id}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}${b.doneNow ? "n" : ""}`).join("|");
   const m = memo.get(d);
@@ -88,7 +89,9 @@ function hitsWalk(d: TreeDoc, gone = false, part = false): IdealPath {
  * レーン・1 列・理想手だけの表示・畳み・重ね・隠すが全部この組を見る。自動の ↩・幹のまとめ (S-50g) と「次へ」の順は idealPath (当たりの道) のまま
  */
 const routeMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath }>();
-export function idealRoute(d: TreeDoc): IdealPath {
+/** 画面の木・並べ直しの間 (flowScope) は 1 回の描きで 1 回 (箱ごとに木全体の鍵を作ると 184 箱で 0.75 秒)。ほかは木の形の鍵で覚える */
+export const idealRoute = (d: TreeDoc): IdealPath => flowOnce("route", d, null, () => routeRaw(d));
+function routeRaw(d: TreeDoc): IdealPath {
   const key = Object.values(d.boxes).map((b) => `${b.id}:${b.out}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}:${b.junkKey ?? ""}`).join("|");
   const m = routeMemo.get(d);
   if (m?.key === key) return m.v;

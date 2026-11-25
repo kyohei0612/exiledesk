@@ -18,11 +18,14 @@ import { frontOf, keptHasOrder, takeFront } from "./tree-front-path";
 import { unsetBoxes } from "./tree-junk-tidy";
 import { linkTargets } from "./tree-strip-fold";
 import { lanePath } from "./tree-ideal-first";
+import { flowScope } from "./tree-flow-once";
 
 /** 兄弟の間: どちらも箱 1 つだけ / どちらかに下の段がある (戻り・再挑戦の線が箱の横へ 24 出て、ほかの箱から 10 以上離れて通れる、S-145) */
 const GAP_LEAF = 24, GAP_DEEP = 72;
 
-export function placeTree(d: TreeDoc, heightOf: (id: string) => number, chipW?: (id: string) => number | undefined, kept?: KeptOrder): boolean {
+/** 並べ直しの間は木の形を変えない (位置だけ) ので、畳み・隠す箱・深さは 1 回で覚える (flowScope) */
+export const placeTree = (d: TreeDoc, heightOf: (id: string) => number, chipW?: (id: string) => number | undefined, kept?: KeptOrder): boolean => flowScope(d, () => placeRaw(d, heightOf, chipW, kept));
+function placeRaw(d: TreeDoc, heightOf: (id: string) => number, chipW?: (id: string) => number | undefined, kept?: KeptOrder): boolean {
   if (!d.boxes.start) return false;
   const before = new Map(Object.values(d.boxes).map((b) => [b.id, `${b.x},${b.y}`]));
   // 描く子を結果の順に (当たり → 狙いが消えた → 外れが消えた → 外れ、同じ順は作った順)。
