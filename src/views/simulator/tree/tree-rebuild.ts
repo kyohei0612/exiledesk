@@ -109,6 +109,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
       if (b) {
         // 手を置いた時刻は保存の時刻へ戻す (組み直しで打ち直した今の時刻にしない = 開いただけでは「最後に置いた手」が変わらない)
         if (p.touched) b.touched = p.touched; else delete b.touched;
+        if (p.redoAt) b.redoAt = p.redoAt; // (S-190d、スイッチ sibOne) 手を替えた時刻の印も保存から戻す (開き直しても替える前の兄弟の手を写さない)
         if ((p.done || p.noAutoBack) && b.autoBack) { b.back = null; delete b.autoBack; delete b.merged; delete b.handBack; }
         if (p.done && !b.hand && !b.back) { b.done = p.done; decided.push(id); }
         if (p.note) b.note = p.note;

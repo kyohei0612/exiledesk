@@ -243,6 +243,7 @@ function liftInto(doc: TreeDoc, y: string, x: string): void {
   if (yb.noLost) xb.noLost = true; else delete xb.noLost;
   if (yb.autoAnnul) xb.autoAnnul = true;
   if (yb.touched) xb.touched = yb.touched;
+  if (yb.redoAt) xb.redoAt = yb.redoAt;
   for (const c of xb.outs) doc.boxes[c]!.parent = x;
   const auto = !!yb.autoAnnul;
   yb.hand = null; yb.outs = []; delete yb.autoAnnul; delete yb.noLost;

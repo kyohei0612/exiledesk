@@ -86,7 +86,8 @@ export function redoGoneOf(d: TreeDoc, id: string): { mates: number; hands: numb
   return { mates: ids.length, hands: hands.size };
 }
 /** (S-190d、スイッチ checkMissOpen) 手を替えた箱に時刻の印 (下に後からできた箱へ、替える前の兄弟枠の手を写さない)。呼ぶ側の edit の中で */
-export const markRedo = (d: TreeDoc, ids: readonly string[], t: number): void => { if (flag("checkMissOpen")) for (const id of ids) { const b = d.boxes[id]; if (b) b.redoAt = t; } };
+// (スイッチ sibOne) checkMissOpen が閉じていても付け、保存もする (兄弟ごと消えた後に同じ箱がまた出ると、替える前の兄弟の手が写って復活した。11-25 オーナー)
+export const markRedo = (d: TreeDoc, ids: readonly string[], t: number): void => { if (flag("checkMissOpen") || flag("sibOne")) for (const id of ids) { const b = d.boxes[id]; if (b) b.redoAt = t; } };
 /** 箱の上の道 (自分も) で一番新しい手を替えた時刻 (無ければ 0) */
 const redoAbove = (d: TreeDoc, id: string): number => { let t = 0; for (let b: TreeBox | undefined = d.boxes[id], n = 0; b && n < 400; b = b.parent ? d.boxes[b.parent] : undefined, n++) t = Math.max(t, b.redoAt ?? 0); return t; };
 
