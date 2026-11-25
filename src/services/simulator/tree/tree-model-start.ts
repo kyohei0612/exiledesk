@@ -3,6 +3,8 @@
  * 始まりの品 startOf と前の版の移し migrateStart は tree-model に残す。呼ぶ所は tree-model から (出し直している)
  */
 import { startOf, TREE_SCHEMA_N, type Aim, type TreeDoc, type TreeRarity } from "./tree-model";
+import { sideOfMod, type PatchData } from "../../craft-stage/engine";
+import { flag } from "../../../web/release-flags";
 
 /** フラクチャーの印 (完成の狙いのうち ✦ の候補。どれか 1 つが固定されればよい、10-23 オーナー) */
 export const fractureMarks = (d: TreeDoc): Aim[] => (d.memoAims ?? []).filter((a) => a.fractured);
@@ -19,11 +21,31 @@ export const START_JUNK = 0;
  * スタートのレアリティ (10-23 オーナー「切り替えのボタンは置かず印で決まる」): 印あり = レア (✦ + 外れ)、
  * 印なし = ＋ で足した MOD が無ければノーマル (白)、あればレア (完成形がマジックならマジック)
  */
-export function startRarity(d: TreeDoc): TreeRarity {
+export function startRarity(d: TreeDoc, data?: PatchData | null): TreeRarity {
   if (startsFractured(d)) return "rare";
+  if (flag("startShape")) return shapeRarity(d, data);
   if (fractureMarks(d).length) return "normal";
   if (!startOf(d).mods.length) return "normal";
   return d.goal?.rarity === "magic" ? "magic" : "rare";
+}
+/** 始まりの MOD (＋ と外れ) の側ごとの数。data が無ければ側は分からない (null) */
+export function startSides(d: TreeDoc, data?: PatchData | null): { prefix: number; suffix: number; total: number } | null {
+  const st = startOf(d), j = st.junk ?? {};
+  const total = st.mods.length + (j.prefix ?? 0) + (j.suffix ?? 0);
+  if (!data) return st.mods.length ? null : { prefix: j.prefix ?? 0, suffix: j.suffix ?? 0, total };
+  const p = st.mods.filter((m) => sideOfMod(data, m.modId) === "prefix").length;
+  return { prefix: p + (j.prefix ?? 0), suffix: st.mods.length - p + (j.suffix ?? 0), total };
+}
+/** 始まりの MOD がマジックの枠 (プレ 1・サフィ 1) に入るか (S-12c)。側が分からない時は数だけ (2 つまで) */
+export const startFitsMagic = (d: TreeDoc, data?: PatchData | null): boolean => { const s = startSides(d, data); return s ? s.total > 0 && s.prefix <= 1 && s.suffix <= 1 : startOf(d).mods.length <= 2; };
+/**
+ * (S-12c・S-12d、スイッチ startShape) フラクチャー済みから始めない木の格は付けた MOD で決める: 0 = 白、プレ 1・サフィ 1 まで = マジック (選びでレア)、ほか = レア。
+ * 品を作るのはエンジン (白に付けたらマジック・枠を超えたらレア)。✦ の印の有無は見ない
+ */
+function shapeRarity(d: TreeDoc, data?: PatchData | null): TreeRarity {
+  const st = startOf(d), n = st.mods.length + (st.junk?.prefix ?? 0) + (st.junk?.suffix ?? 0);
+  if (!n) return "normal";
+  return startFitsMagic(d, data) && !st.asRare ? "magic" : "rare";
 }
 export function newTree(base: string, itemLevel: number): TreeDoc {
   return {

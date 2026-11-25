@@ -28,7 +28,7 @@ import { withTreeTune } from "./tree-tune";
 import { setFlowShown } from "./tree-flow-once";
 import { keepSame, reuseOf, stepSig } from "./tree-frame-reuse";
 import { holdsAt } from "./tree-foresee";
-import { sureFracOn, sureFracture } from "./tree-sure-frac";
+import { fracKidAims, noMarkFrac, sureFracOn, sureFracOuts, sureFracture } from "./tree-sure-frac";
 import { divineBranches, isDivineAim } from "./tree-divine";
 import { toEleSlots } from "./tree-ele-slot";
 import { fullExample, isRecipeV1, pathKeysOf, RECIPE_V2, slimExample, toRecipeV1, type RecipeExample } from "./tree-recipe-v1";
@@ -131,10 +131,12 @@ function splitOf(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem
 /** 代表の品 f に箱 b の手を当てた枝を、行き先の箱ごとに分ける。当たるまでの手 (repeat) は当たりの枝だけ (当たるまで打ち続ける挙動) */
 function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem; aimed: ReadonlySet<string> }, aims: readonly Aim[]): Split | "tooMany" {
   // 確定フラクチャー (S-43a): ✦ の MOD が固定された 1 枝 (配置の代表は一番起こりやすい ✦) (印の MOD が固定されえない品はいつもどおり)
-  const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, f.item, b.hand!) : null;
+  // 印の無い木 (S-41b) は子の当たりの箱ごとの枝 (固定されてよい結果を起こりやすさで割り直す)
+  const kidOuts = noMarkFrac(doc, b.hand) ? sureFracOuts(data, doc, f.item, b.hand!, fracKidAims(doc, b.id)) : null, kidSum = kidOuts?.reduce((n, o) => n + o.p, 0) ?? 0;
+  const sure = kidOuts ? null : sureFracOn(doc, b.hand) ? sureFracture(data, doc, f.item, b.hand!) : null;
   // 削減の差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る・回す時と同じ)
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
-  const rs = sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, f.item, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side);
+  const rs = kidOuts?.length ? kidOuts.map((o) => ({ p: o.p / kidSum, item: o.item })) : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, f.item, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side);
   if (rs === "tooMany") return rs; else for (const r of rs) carryEleNos(data, doc, f.item, r.item); // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
   let ocs = rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }));
   let noHit = false;

@@ -108,7 +108,7 @@ const isFracture = computed(() => !!held.value && effectOf(held.value) === "frac
  */
 const echo = computed(() => omens.value.includes(ECHO));
 /** 付く MOD を選べない手 (足す・カオス。当たりの箱にする MOD のチェックと狙い無しを出す) */
-const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(held.value)) || (effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length)));
+const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(held.value)) || (effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length))); const fracAll = (): boolean => flag("startShape") && !!held.value && effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length; // (S-41c) 印の無い木のフラクチャーは ☑ を既定で狙いに
 /**
  * Esc: 持っている時は持った物を離すだけ (窓は閉じない。手のある箱も右クリックと同じ = 窓の文「Esc で手放す」どおり、10-31 ブラック 22)。2 回目の Esc で窓 (ModalShell) が閉じる = 何も替えない
  * (オーナー 10-22「枠の外・Esc で取り消し」)。前は window の捕まえる段で聞いていたが、窓の Esc が先に受けて持ったまま窓ごと閉じていた (10-27 モンキー 7 の残り)。
@@ -225,7 +225,7 @@ async function showOmens(): Promise<void> {
 }
 watch(held, (k) => { if (k && phone.value) void showOmens(); });
 // 新しい手の既定 = 狙い無し (10-26 夜オーナー「デフォルトは狙い無しでチェック付けといてくれ」)。当たるまで繰り返す手は狙い無しが無いので候補に全部チェック
-watch([aimChoices, spam], ([l, sp]) => { if (!props.current && !touched) checked.value = sp ? l.map(aimKey) : []; }, { immediate: true });
+watch([aimChoices, spam], ([l, sp]) => { if (!props.current && !touched) checked.value = sp || fracAll() ? l.map(aimKey) : []; }, { immediate: true });
 /** MOD が付かない・消えない・入れ替わらない手 (神・ヒネコラなど、エンジンの keepsMods): 狙いの ☑ はグレーアウト、狙い無しだけ (11-06 オーナー「狙い無しのみ表示でこのさいグレーアウトさせちゃっていいよ」) */
 const noMod = computed(() => { const d = s.data.value, it = shelfItem.value, h = held.value; return !!d && !!it && !!h && keepsMods(d, it, h, omens.value); });
 watch(noMod, (v) => { if (v) checked.value = []; }, { immediate: true });
@@ -262,7 +262,7 @@ const k = useHandKeep({ boxId: props.boxId, current: props.current, item, held, 
 watch(held, (h, was) => {
   touched = false;
   if (h && was && gradeKindOf(h) === gradeKindOf(was)) { const ok = new Set<string>(omensAllowedFor(h)); omens.value = omens.value.filter((o) => ok.has(o) || (o === ECHO && isBone(h))); return; }
-  omens.value = []; checked.value = spam.value ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; boneFree.value = false; divTargets.value = []; divReset.value = false; catTo.value = 0; k.reset();
+  omens.value = []; checked.value = spam.value || fracAll() ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; boneFree.value = false; divTargets.value = []; divReset.value = false; catTo.value = 0; k.reset();
 });
 const keepAsk = k.ask;
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */

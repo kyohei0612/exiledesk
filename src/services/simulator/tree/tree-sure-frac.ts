@@ -10,7 +10,8 @@ import { stepOutcomes } from "../sim-engine";
 import { FRACTURE_POOL } from "../sim-odds";
 import { newlyFractured } from "./tree-frac-pick";
 import { effectOf, engineOmens } from "./tree-hands";
-import { fractureMarks, startsFractured, type Aim, type Hand, type TreeDoc } from "./tree-model";
+import { boxAims, fractureMarks, startsFractured, type Aim, type Hand, type TreeDoc } from "./tree-model";
+import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 
 /**
@@ -20,7 +21,25 @@ import { tr } from "../../../i18n/lang";
 export const sureFracDoc = (doc: TreeDoc): boolean => !startsFractured(doc) && fractureMarks(doc).length > 0;
 /** この木のこの手が確定フラクチャーか (確定の木のフラクチャーの手) */
 export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
-  !!h && effectOf(h.currency) === "fracture" && sureFracDoc(doc);
+  !!h && effectOf(h.currency) === "fracture" && (sureFracDoc(doc) || noMarkFrac(doc, h));
+/**
+ * (S-41b、スイッチ startShape) 印の無い木の乱数のフラクチャーも外れの箱を出さず、狙い MOD が固定された結果だけ・使う物は 3 回分 (確定フラクチャーと同じ 1 つの決まり)。
+ * 印の木と違い、狙いごとの箱は分けたまま (☑ ありは ☑ の箱、狙い無しは固定されうる完成の狙いごとの箱)
+ */
+export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => flag("startShape") && !!h && effectOf(h.currency) === "fracture" && !fractureMarks(doc).length;
+/** 印の無い木のフラクチャーの手の箱の当たりの札 (子の当たりの箱の狙い) */
+export const fracKidAims = (doc: TreeDoc, boxId: string): Aim[] => (doc.boxes[boxId]?.outs ?? []).flatMap((o) => { const c = doc.boxes[o]; return c?.out === "hit" ? boxAims(c) : []; });
+/** 固定されてよい狙い: ✦ の印、印の無い木は own (子の当たりの箱の札)、無ければ完成の狙い全部 */
+const fracTargets = (doc: TreeDoc, own?: readonly Aim[]): readonly Aim[] => { const m = fractureMarks(doc); return m.length ? m : own?.length ? own : (doc.memoAims ?? []).filter((a) => !a.fractured); };
+/** エンジンの結果のうち、固定されてよい狙いが新しく固定された物 (確定フラクチャーの行き先の全部) */
+export function sureFracOuts(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand, own?: readonly Aim[]): Array<{ p: number; item: StageItem }> {
+  const t = fracTargets(doc, own);
+  return (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => {
+    if (o.void) return false;
+    const m = newlyFractured(item, o.item);
+    return !!m && t.some((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true }));
+  });
+}
 
 /**
  * 確定フラクチャーの結果: エンジンの結果のうち ✦ の印の MOD が新しく固定された物。外れ (✦ の無い MOD) は固まらない。
@@ -28,13 +47,8 @@ export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
  * どれが固まっても同じ 1 つの箱「✦ のどれか」へ進む (S-43a、オーナー 11-23「そらいずれかの耐性でヒットしたら進むって話だから別に乱数で回したときすすめない？」)。
  * 印の MOD が固定される結果が無い (打てない・印の MOD がまだ付いていない) 時は null = 呼ぶ側はいつもどおり打つ
  */
-export function sureFracture(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand, rng?: () => number): StageApply | null {
-  const marks = fractureMarks(doc);
-  const hits = (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => {
-    if (o.void) return false;
-    const m = newlyFractured(item, o.item);
-    return !!m && marks.some((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true }));
-  });
+export function sureFracture(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand, rng?: () => number, own?: readonly Aim[]): StageApply | null {
+  const hits = sureFracOuts(data, doc, item, h, own);
   if (!hits.length) return null;
   // 乱数は ✦ の候補が 2 つ以上の時だけ引く (1 つの木は回しの乱数の並びを変えない)
   const many = !!rng && hits.length > 1;

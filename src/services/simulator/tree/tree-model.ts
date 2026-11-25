@@ -175,7 +175,8 @@ export type TreeRarity = "normal" | "magic" | "rare";
 export type StartFrom = "fractured" | "four";
 export interface TreeStart { rarity: TreeRarity; mods: StartMod[]; runes?: string[]; prices?: TreeBasePrices; price?: number; from?: StartFrom;
   /** ✦ が 2 つ以上で白ベースからに自動で替えた (✦ が 1 つに戻ったらフラクチャー済みからへ戻す) */ autoWhite?: true;
-  /** デイリーの「フラクチャー無しで始める」の木の印: 手の棚でフラクチャーのオーブを打たせない (S-13b、D-03。シミュの木には付けない) */ noFracOrb?: true }
+  /** デイリーの「フラクチャー無しで始める」の木の印: 手の棚でフラクチャーのオーブを打たせない (S-13b、D-03。シミュの木には付けない) */ noFracOrb?: true;
+  /** マジックに入る形でもレアで始める (S-12d、スイッチ startShape) */ asRare?: true; /** 始まりの外れ MOD の数 (側ごと、何の MOD かは見ない。S-12e) */ junk?: { prefix?: number; suffix?: number } }
 /** 始め方ごとのベースの値段 (神、手入力。入れていない物は無い)。始まりの箱のベースの値段を比べる tree-base-cost.ts で使う */
 export interface TreeBasePrices { white?: number; four?: number; fractured?: number }
 export interface TreeDoc {

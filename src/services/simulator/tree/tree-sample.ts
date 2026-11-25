@@ -28,9 +28,9 @@ import { fracFree, junkKeyOf } from "./tree-frac-pick";
 import { mainSideOf } from "./tree-uncountable";
 import { clearRolls, handOut, rollAt, type Roll } from "./tree-rolls";
 import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine";
-import { sureFracOn, sureFracture } from "./tree-sure-frac";
+import { noMarkFrac, sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
-import { stampEleNos } from "./tree-miss";
+import { stampEleNos } from "./tree-miss"; import { flag } from "../../../web/release-flags";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
 /** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、S-71b) */
@@ -202,7 +202,8 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   const st = startOf(doc), marks = fractureMarks(doc);
   // 作り方 (ルーン → 指名の MOD、マジックはノーマルから) はエンジンの入口の startWith (B10 10-22)
   // フラクチャー前から (印あり・start.from four) は必ず白 (ノーマル)。始まりの MOD も付けない (10-24 夜オーナー)
-  if (!startsFractured(doc)) return startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc), mods: marks.length ? [] : st.mods, runes: st.runes }, rng);
+  // (S-12c、スイッチ startShape) ✦ の印のある白ベースからの木も ＋MOD を付けたまま、格は数と側で (レアを選んだ時だけレアの新品から)
+  if (!startsFractured(doc)) return startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: marks.length && !flag("startShape") ? [] : st.mods, runes: st.runes }, rng);
   // ルーンを先に差したレアから (ソケットは規格外の数のまま、ルーンの MOD の候補のルーンは付く時に入れ替わる)
   const pre = startWith(data, doc.base, doc.itemLevel, { rarity: "rare", mods: [], runes: st.runes }, rng);
   if (pre.note) return pre;
@@ -396,7 +397,7 @@ export function sampleFrom(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox
     if (br) return { item: handOut(br.item), note: base.note };
   }
   // 確定フラクチャー (S-43a): 見本も ✦ の MOD が固定された品 (一番起こりやすい ✦) (外れの ✦ にならない)
-  if (sureFracOn(doc, h)) { const r = sureFracture(data, doc, base.item, h); if (r) return { item: handOut(r.item), note: base.note }; }
+  if (sureFracOn(doc, h)) { const r = sureFracture(data, doc, base.item, h, undefined, noMarkFrac(doc, h) && b.aim ? [b.aim] : undefined); if (r) return { item: handOut(r.item), note: base.note }; }
   if (!h.repeat && keepsMods(data, base.item, h.currency, h.omens)) { const r = roll(0); if (r.applied) return { item: handOut(r.item), note: base.note }; from = 1; }
   let last: Roll | null = null;
   // 外れは枠だけ (S-200 ③、スイッチ junkFrameOnly): 外れが木の狙いの族を取った結果は後回し (ほかに無ければ使う)
