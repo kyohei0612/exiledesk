@@ -1,4 +1,7 @@
 {
+  "0.1.803": [
+    "The simulator tree no longer draws the same item twice. Hover a craft chip to see where it leads (two lines, light blue and green, when it points to both sides of a stacked box)"
+  ],
   "0.1.802": [
     "The simulator's final check now asks \"Insert it before it gets stuck?\" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset",
     "In the simulator's 100-run results, places where runs got stuck or swamped now show as matching cards (swamped in purple, stuck in red). The final check now lists loops that never finish and Chaos Orbs with no target separately as \"To review\", with a one-line reason; press \"Keep as is\" to run anyway. The \"Unset\" count at the bottom now only counts what must be fixed before you can run",

@@ -230,6 +230,8 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "dailySanctPost",
   // 0.1.802 シミュの最終チェックの刺し忘れの窓 S-201d・S-201e / 止まりの窓と要確認 S-33e ⑧・S-201 ③ / 木の同じ枠 S-51d・S-60e / 当たりの箱を畳まない S-142s / 兄弟を 1 本に S-190d・S-28h ④ (オーナー 11-25「よしだそうか」、ブラック 169)
   "checkMissOpen", "stopWin", "wayJoin", "pointShow", "sibOne",
+  // 0.1.803 シミュの木の同じ中身の箱は 1 回だけ描く・同じ枠を 2 つ指す時は線 2 本 (水色・緑) S-51g (オーナー 11-25「出して　合格」、ブラック 170)
+  "sameOnce",
 ]);
 
 /** 開発版・手元の dev サーバー (OK 待ちの物も全部入る) */

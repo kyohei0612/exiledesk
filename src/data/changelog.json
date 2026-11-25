@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.803",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木で、同じ中身のアイテムを 2 回描かないようにしました。行き先は手の札にカーソルを乗せると線で出ます (同じ枠を 2 つ指す時は水色と緑の 2 本)",
+    "en": "The simulator tree no longer draws the same item twice. Hover a craft chip to see where it leads (two lines, light blue and green, when it points to both sides of a stacked box)"
+   }
+  ]
+ },
+ {
   "v": "0.1.802",
   "date": "2026-11-25",
   "items": [
@@ -806,18 +818,6 @@
     "area": "",
     "text": "シミュレーター: 共有のレシピを開いた時、読み込みが終わるまで画面全体を「レシピ読み込み中…」にし、途中でボタンが押せて画面が崩れないようにしました",
     "en": "Simulator: Opening a shared recipe now shows \"Loading recipe…\" over the whole screen until it finishes, so buttons can no longer be pressed mid-load"
-   }
-  ]
- },
- {
-  "v": "0.1.763",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 狙い無しの冒涜などで狙いの MOD が偶然付いた人がいるだけで、最終チェックに「未設定」が出ていたのを直しました",
-    "en": "Simulator: Final Check no longer flags a box as unset just because a target mod was added by chance (e.g. an untargeted Desecrate)"
    }
   ]
  }
