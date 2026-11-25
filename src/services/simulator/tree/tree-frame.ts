@@ -19,7 +19,7 @@ import { aimsOf, docHeld, holdDocSig, playHand, putCapped, startItemOf } from ".
 import { aimHeldOn } from "./tree-aim";
 import { aimTargetOf } from "./tree-ele-any";
 import { blockMarkOf, contentAimsKey, contentOf, keyForBox, nextAimed, startAimed, treeFamilies } from "./tree-judge";
-import { docPartOf, itemKeyOf } from "./tree-sample-key";
+import { docPartOf, itemKeyOf, partNo } from "./tree-sample-key";
 import { isRevealHand, veilPick } from "./tree-veil";
 import { carryFloors, floorKeyOf, handWhittleSide, isWhittleHand, lvClassOf, lvPart, rankVariants } from "./tree-whittle";
 import { bandCompare, frameGroupKey, frameHandOf, whittleCompare } from "./tree-whittle-scene";
@@ -118,7 +118,7 @@ function outsOfMemo(data: PatchData, item: StageItem, b: TreeBox, wanted: readon
 const SPLITS = new WeakMap<PatchData, Map<string, Split | "tooMany">>();
 const SPLITS_MAX = 20000;
 const splitKeyOf = (doc: TreeDoc, b: TreeBox, f: { item: StageItem; aimed: ReadonlySet<string> }, part: string): string =>
-  JSON.stringify([part, b.out, b.aim, b.junkKey, b.hand, b.outs.map((o) => { const c = doc.boxes[o]; return c ? [o, c.out, c.aim, c.junkKey, c.mergedOuts, c.seen] : null; }), [...f.aimed].sort(), itemKeyOf(f.item)]);
+  JSON.stringify([partNo(part), b.out, b.aim, b.junkKey, b.hand, b.outs.map((o) => { const c = doc.boxes[o]; return c ? [o, c.out, c.aim, c.junkKey, c.mergedOuts, c.seen] : null; }), [...f.aimed].sort(), itemKeyOf(f.item)]);
 function splitOf(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem; aimed: ReadonlySet<string> }, aims: readonly Aim[], part: string): Split | "tooMany" {
   let m = SPLITS.get(data);
   if (!m) SPLITS.set(data, (m = new Map()));

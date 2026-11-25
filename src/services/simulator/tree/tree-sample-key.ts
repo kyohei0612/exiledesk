@@ -34,7 +34,7 @@ function linkOf(doc: TreeDoc, id: string | null | undefined, links?: Map<string,
 /** whole = 木全体の鍵の番号 (道に全部消えてよい消去がある箱だけ呼ぶ) */
 export function pathKeyOfBox(doc: TreeDoc, boxId: string, seed: number, alt: boolean, part: string, whole: () => number, links?: Map<string, PathLink>): string {
   const l = linkOf(doc, boxId, links);
-  return `${part}|${seed}|${alt ? 1 : 0}|${l.self}|${linkOf(doc, doc.boxes[boxId]?.parent, links).chain}|${l.strip ? whole() : 0}`;
+  return `${partNo(part)}|${seed}|${alt ? 1 : 0}|${l.self}|${linkOf(doc, doc.boxes[boxId]?.parent, links).chain}|${l.strip ? whole() : 0}`;
 }
 /** アイテムの比べの文字 (部位の表 cls はベースで決まるので入れない) */
 export const itemKeyOf = (it: StageItem): string => JSON.stringify(it, (k, v: unknown) => (k === "cls" ? undefined : v));
@@ -48,3 +48,7 @@ export function docPartOf(data: PatchData, doc: TreeDoc): string {
   const { boxes: _b, seq: _s, picks: _p, orphans: _o, droppedOld: _d, midDropped: _md, note: _n, tabNo: _t, tabName: _m, baseChosen: _c, examples: _x, ...rest } = doc;
   return JSON.stringify([rest, aimsOf(data, doc), placedAims(data, doc)], skipPos);
 }
+/** 木の前提の札 (docPartOf の長い文字) を短い番号に (枝の覚えの鍵に毎回長い文字を入れて JSON にしない、tree-frame の splitKeyOf)。番号は使い回さない = 表を空けても違う札が同じ番号にならない */
+const PART_NO = new Map<string, number>();
+let partSeq = 0;
+export const partNo = (p: string): number => { let n = PART_NO.get(p); if (n === undefined) { if (PART_NO.size >= 2000) PART_NO.clear(); PART_NO.set(p, (n = ++partSeq)); } return n; };
