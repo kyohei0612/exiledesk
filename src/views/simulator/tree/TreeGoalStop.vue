@@ -66,8 +66,8 @@ function line(id: string, n: number, kind: Kind): string {
     <template v-if="open && cards.length">
       <button v-for="r in cards.slice(0, WIN_MAX)" :key="`${r.kind}|${r.at}|${r.hand ?? ''}`" type="button" data-tree-stop-win :data-kind="r.kind" class="mt-1 flex w-full items-stretch gap-2 rounded border border-rose-400/25 bg-rose-950/30 p-1.5 text-left hover:border-rose-300/50" @click="emit('go', r.at)">
         <span class="flex w-14 shrink-0 flex-col items-center justify-center rounded bg-rose-900/50 py-1">
-          <span class="text-[20px] font-bold leading-none text-amber-200">{{ r.n }}</span>
-          <span class="mt-0.5 text-[10px] text-rose-100/90">{{ tr("回 止まり", r.n === 1 ? "stop" : "stops") }}</span>
+          <span class="flex items-baseline"><span class="text-[20px] font-bold leading-none text-amber-200">{{ r.n }}</span><span class="ml-px text-[10px] text-amber-200/80">{{ tr("回", "") }}</span></span>
+          <span class="mt-0.5 text-[10px] text-rose-100/90">{{ tr("止まり", r.n === 1 ? "stop" : "stops") }}</span>
         </span>
         <span class="min-w-0 flex-1">
           <span class="block break-words text-[12px] font-bold text-rose-50"><span v-if="headOf(r).name" class="text-violet-300">{{ headOf(r).name }} </span>{{ headOf(r).text }}</span>
