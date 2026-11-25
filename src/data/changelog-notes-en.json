@@ -1,4 +1,7 @@
 {
+  "0.1.808": [
+    "Emulator and Simulator: Essence of the Abyss now places the Mark of the Abyssal Lord on a random open side (prefix or suffix) after removing a mod, instead of always the removed mod's side"
+  ],
   "0.1.807": [
     "Simulator: sibling slots are no longer stacked when the hidden one has further steps, so its branch is visible from the start"
   ],
