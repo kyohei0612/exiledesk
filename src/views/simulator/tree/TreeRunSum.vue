@@ -7,12 +7,14 @@ import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { tr } from "../../../i18n/lang";
 import { driveSum } from "./hole-check";
 import { RUN_N } from "./use-tree-run";
+import { computed, nextTick, onUpdated, ref, watch } from "vue";
+import { flag } from "../../../web/release-flags";
 
 /** 回す前の「n 人: まだ回していない」は出さない (スイッチ treeTrim、S-70b。オーナー 11-14「回してないかどうかなんてわかる」)。
     「100 人回す」に乗せた時は押せない訳だけを TreeRunBar が出す */
 
 /** halted = 止まった人が出て途中で止めた (何人目)。walk = 1 人目が進んでいる所 */
-defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; walk?: { step: number; total: number; cost: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 回す人数 (回す前の文。スマホは 10 人 = S-94e) */ n?: number; /** 中止した時の人数 (S-70e) */ stopped?: number | null }>();
+const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; walk?: { step: number; total: number; cost: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 回す人数 (回す前の文。スマホは 10 人 = S-94e) */ n?: number; /** 中止した時の人数 (S-70e) */ stopped?: number | null }>();
 const report = defineModel<boolean>("report", { required: true });
 const emit = defineEmits<{ go: [id: string]; skip: []; stop: [] }>();
 const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)) * 100)}`;
@@ -20,11 +22,20 @@ const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)
 const loopTop = (r: TreeRunResult): string | null => Object.entries(r.loopAt ?? {}).sort((a, z) => z[1] - a[1])[0]?.[0] ?? null;
 const div = (x: number): string => (Number.isFinite(x) ? (x >= 100 ? x.toFixed(0) : x.toFixed(1)) : "—");
 /** 帯の中の小さなボタン (ゲームの絵の枠は 1 つ 58px あり 1 行に入らなかった) */
-const MINI = "shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-white/[0.04] px-2 py-0.5 text-[12px] text-sim-body hover:bg-white/10 hover:text-white aria-pressed:border-amber-400/60 aria-pressed:text-amber-100";
+/** (S-70e ③、スイッチ runHold) 回している間は文 + 飛ばすの枠を一番広かった幅より縮めない = 中止が左へ動かない (帯が縮んで中止の所に「+ 新規」が来ていた、要望 fb:8204384024605:24bbe4a1) */
+const hold = ref<HTMLElement | null>(null);
+const holdW = ref(0);
+const holding = computed(() => props.running && !props.test && flag("runHold"));
+const measure = (): void => { if (!holding.value || !hold.value) return; const w = hold.value.offsetWidth; /* CSS の px (getBoundingClientRect は html の拡大 zoom の分大きく、min-width に入れると増え続けた) */ if (w > holdW.value) holdW.value = w; };
+watch(holding, (on) => { if (!on) holdW.value = 0; else void nextTick(measure); });
+onUpdated(() => void nextTick(measure));
+const MINI ="shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-white/[0.04] px-2 py-0.5 text-[12px] text-sim-body hover:bg-white/10 hover:text-white aria-pressed:border-amber-400/60 aria-pressed:text-amber-100";
 </script>
 
 <template>
   <span class="flex min-w-0 items-center gap-1.5">
+    <!-- 文 + 飛ばすの枠 (S-70e ③、runHold で回している間は縮めない) -->
+    <span ref="hold" data-tree-run-hold class="flex shrink-0 items-center gap-1.5 empty:hidden" :class="holdW ? '!flex' : ''" :style="holdW ? { minWidth: `${holdW}px` } : undefined">
     <!-- 一番大事な数字なので切らない (縮めるのはレシピの名前、10-22 金の指輪の録画で完成 % が … で切れた) -->
     <span v-if="!(!walk && !result)" data-tree-run-sum class="shrink-0 whitespace-nowrap tabular-nums" :class="result && !running ? '' : 'opacity-70'">
       <template v-if="walk">{{ tr(`1 人目が進んでいる ${walk.step}/${walk.total} 箱 · ${div(walk.cost)} 神`, `Run 1 walking ${walk.step}/${walk.total} boxes · ${div(walk.cost)} div`) }}</template>
@@ -37,6 +48,7 @@ const MINI = "shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-wh
       <template v-else>{{ tr(`${n ?? RUN_N} 人: まだ回していない`, `${n ?? RUN_N} runs: not run yet`) }}</template>
     </span>
     <button v-if="walk" type="button" data-tree-run-skip :class="MINI" :title="tr('1 人目を見ずに残りを回す', 'Skip run 1 and play the rest')" @click="emit('skip')">{{ tr("飛ばす", "Skip") }}</button>
+    </span>
     <!-- 中止 (S-70e、11-23 オーナー「100 人回しの中止ボタン」): 回している間だけ。押した時に回している人は捨て、それまでに終わった人だけでまとめる。穴チェックの走行には出さない -->
     <button v-if="running && !test" type="button" data-tree-run-stop :class="MINI" :title="tr('回すのをやめ、ここまでに終わった人だけで結果を出す', 'Stop and show results for the runs finished so far')" @click="emit('stop')">{{ tr("中止", "Stop") }}</button>
     <button v-for="[id, n] in running ? [] : stuck.slice(0, 1)" :key="id" type="button" data-tree-run-stuck-sum class="shrink-0 whitespace-nowrap rounded-full bg-rose-700/90 px-2 text-[12px] font-bold text-white hover:bg-rose-600" :title="tr('止まった箱へ寄る', 'Go to the stuck box')" @click="emit('go', id)">{{ tr(`止まり ${result?.stuck ?? n} 人`, `${result?.stuck ?? n} stuck`) }}</button>
