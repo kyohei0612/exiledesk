@@ -1,4 +1,10 @@
 {
+  "0.1.811": [
+    "Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear)",
+    "Simulator: The Stop button no longer moves while running 100 trials or a test run (clicking it could hit \"+ New\" and switch to a new tree)",
+    "Screen layouts are now just PC and phone. On a PC browser you can build simulator trees even in a narrow window",
+    "Simulator: The top bar buttons no longer shift around before, during, or after a run"
+  ],
   "0.1.810": [
     "Fixed the daily post screens to show the correct check time (9:00 JST each morning)",
     "Fixed tree boxes split by how misses were added showing an unrelated \"miss lowest\" rank in their title"

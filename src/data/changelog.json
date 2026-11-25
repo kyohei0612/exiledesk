@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.811",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 完成をまだ押していないツリーでも、組んだ枝がそのまま表示されるようにしました (最後に置いた手の枝が消えて見えることがありました)",
+    "en": "Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 100 人回す・試走の最中に「中止」の場所が動かないようにしました (押した所に「+ 新規」が来て、新しいツリーに切り替わることがありました)",
+    "en": "Simulator: The Stop button no longer moves while running 100 trials or a test run (clicking it could hit \"+ New\" and switch to a new tree)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "画面の幅の切り替えを PC とスマホの 2 つに揃えました。PC のブラウザなら窓を狭くしてもシミュレーターのツリーを組めます",
+    "en": "Screen layouts are now just PC and phone. On a PC browser you can build simulator trees even in a narrow window"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 上の帯のボタンが、回す前・回している間・回した後で動かないように並べ直しました",
+    "en": "Simulator: The top bar buttons no longer shift around before, during, or after a run"
+   }
+  ]
+ },
+ {
   "v": "0.1.810",
   "date": "2026-11-25",
   "items": [
@@ -782,48 +812,6 @@
     "area": "",
     "text": "エミュ・シミュ・デイリー: 白もマジックも無いベース (創生の樹・割れた湖のニーモニックリング・黄昏の指輪など 21 個) は MOD なしのレアから始まるようにし、ユニーク専用のベース 16 個はベースの選びに出さないようにしました",
     "en": "Emulator / Simulator / Daily: bases with no Normal or Magic version (21 bases from the Genesis Tree and Sunder, like Mnemonic Ring and Twilight Ring) now start as Rare items with no mods, and the 16 unique-only bases are no longer shown in base selection"
-   }
-  ]
- },
- {
-  "v": "0.1.771",
-  "date": "2026-11-20",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: ✦ が複数の木で、フラクチャー後の ✦ の枝は 1 本だけ開いてほかを札 1 枚に、カオスを続けた所も「カオス × n 段」の札に、同じ手の兄弟の枠も左の枠の後ろに畳むようにしました (押すと開きます)",
-    "en": "Simulator: with several ✦ mods, only one ✦ branch after the Fracture stays open and the others fold into a card; repeated Chaos steps fold into a \"Chaos × n steps\" card, and sibling boxes from the same craft fold behind the leftmost one (click to open)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: 100 人回しの結果で、1 人あたりのカレンシー別の数と費用を上に出し、フラクチャーの作り直しで使った始まりの品も数えるようにしました",
-    "en": "Simulator: the 100-run result now shows per-run currency counts and cost near the top, including starting items used for fracture redos"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: 削減のお告げの枠 (低い・同じ・高い) の比べる相手を枠ごとにずれないようにし、左側・右側の抹消を使う削減では枠に分けないようにしました",
-    "en": "Simulator: Whittling frames (lower / same / higher) now compare against the same mod across the band, and Whittling with a side omen no longer splits into frames"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: 削減のお告げを使う手の前の箱でも、狙いの MOD を狙いの段の一番下の値で見せるようにしました",
-    "en": "Simulator: boxes before a Whittling craft now also show target mods at the lowest tier you aim for"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: スマホでもベース選びから木を作れるようにしました (ツリーは横持ちで)",
-    "en": "Simulator: you can now start a tree from base selection on phones (the tree itself in landscape)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 一覧から昨日の上位を外し、PC では順位を広く・品を右端に並べてひとことが切れないようにしました",
-    "en": "Daily: the list no longer shows yesterday’s top players; on PC the ranking is wider and items sit on the right so comments are not cut off"
    }
   ]
  }

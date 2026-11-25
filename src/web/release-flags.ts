@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.811 シミュの木を完成の印が無くても組んだ枝のまま描く S-142n4b (builtShow)・100 人回すの間は中止を動かさない S-70e ③ (runHold)・768 の境をやめ画面の形を 1280 の 1 本に U-53e (twoOnly)・帯の右の組の固定 S-94k2 (barRight)。オーナー 11-26「それ出しておk完了にしちゃおう」「あってる」、ブラック 175
+  "builtShow", "runHold", "twoOnly", "barRight",
   // 0.1.809 シミュの木の戻りの箱を手の札に畳む S-142s・S-51g (backFold)・深淵のエッセンスの紋章の側違いを 2 枝に S-60 (markSide)。オーナー 11-25「見た目おｋ」「なら出して」、ブラック 174
   "backFold", "markSide",
   // 0.1.807 シミュの木の兄弟の重ねで後ろの枠が深い時は重ねない S-28h ④ (sibDeeper)。オーナー 11-25「ア」「見た目おｋ」「出して」、ブラック 173
