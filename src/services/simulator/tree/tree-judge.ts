@@ -13,7 +13,7 @@ import { effectOf, isBone } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
 import { bodyOf, fracCountKey } from "./tree-box-shape";
-import { aimedList, eleBindOn, eleClaimOf, isMissMod, missAims, type MissAims } from "./tree-miss";
+import { aimedList, eleClaimOf, isMissMod, missAims, type MissAims } from "./tree-miss";
 import { eleShown, eleAnyText } from "./tree-ele-any";
 import { keyMarkOf, markOf } from "./tree-ele-mark";
 import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tree-sample";
@@ -29,7 +29,7 @@ import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { RUNE_PREFIX } from "../../craft-stage/stage-runes";
@@ -74,7 +74,7 @@ export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<strin
  */
 function eleNosOn(data: PatchData, aims: readonly Aim[], it: StageItem): Set<number> | null {
   const any = aims.filter((a) => a.anyEle);
-  return any.length && eleBindOn() && flag("eleNoMark" as Flag) ? new Set([...eleClaimOf(it, missAims(data, any)).values()].map((t) => t.anyEle!)) : null;
+  return any.length ? new Set([...eleClaimOf(it, missAims(data, any)).values()].map((t) => t.anyEle!)) : null;
 }
 /** 始まりの ☑ (始まりの MOD の完成形の狙いと ✦ の印) */
 export function startAimed(data: PatchData, doc: TreeDoc, it: StageItem): ReadonlySet<string> {
@@ -166,7 +166,7 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
   const f = frameOfDoc(data, doc).frames.get(to);
   if (!f || f.note) return [];
   const a = contentParts(data, doc, it, aimed), b = contentParts(data, doc, f.item, f.aimed), opts = aimOpts(data), out: string[] = [];
-  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒E]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle && eleBindOn() ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
+  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒E]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
   for (const id of [...a.keys].sort()) if (!b.keys.has(id)) out.push(tr(`狙い「${aimText(it, id)}」が付いている`, `has the target "${aimText(it, id)}"`));
   for (const id of [...b.keys].sort()) if (!a.keys.has(id)) out.push(tr(`狙い「${aimText(f.item, id)}」が無い`, `lacks the target "${aimText(f.item, id)}"`));
   // 体 (bodyOf の `n.c.x.u|n.c.x.u|✦…|レアリティ`): 外れの数 (種類は見ない = junkOne)・未発現、光のお告げ・骨 / エッセンスの手の箱へは冒涜 / クラフトの外れの数も (keyFor と同じ)

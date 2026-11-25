@@ -9,23 +9,21 @@
  */
 import { ANY_ELE_FAMILIES, aimHits, anyEleIds, anyEleMod, tierIndexOf, without, type AimTarget, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
-import { flag, type Flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 
 /** まとめる系統 (一般の火・冷気・雷耐性。全ての元素耐性・混沌・2 元素・冒涜・エッセンスの耐性は今のまま) = エンジンの物 */
 export const ELE_FAMILIES = ANY_ELE_FAMILIES;
-export const eleAnyOn = (): boolean => flag("eleAny");
 /** (S-10h3) 手の窓で火・冷気・雷の単体の行を出さない口 (デイリーの D-06d が使う。シミュの木では使わない = 既定 false) */
 const singlesOff = shallowRef(false);
 export const setEleSinglesOff = (b: boolean): void => { singlesOff.value = b; };
 export const eleSinglesOff = (): boolean => singlesOff.value;
 /**
- * (S-10h3 ②〜④) デイリーの「いずれか」のお題の木か: 挑戦の画面 (setEleSinglesOff を置いている間) か、順位から開いた木 (dailyPast) で完成形に「いずれか」がある時 (スイッチ dailyEleAll)。
+ * (S-10h3 ②〜④) デイリーの「いずれか」のお題の木か: 挑戦の画面 (setEleSinglesOff を置いている間) か、順位から開いた木 (dailyPast) で完成形に「いずれか」がある時。
  * 箱の MOD の行・最終チェックの固まった外れの名前・「エミュで試す」が見る。シミュの木では false (見え方は変わらない)
  */
 export const eleDailyOn = (doc?: Pick<TreeDoc, "dailyPast" | "memoAims"> | null): boolean =>
-  singlesOff.value || (flag("dailyEleAll") && !!doc?.dailyPast && !!doc.memoAims?.some((a) => a.anyEle));
+  singlesOff.value || (!!doc?.dailyPast && !!doc.memoAims?.some((a) => a.anyEle));
 /** デイリーの「いずれか」の木で、一般の火・冷気・雷耐性の MOD の文の元素の語を「いずれかの元素耐性」に (それ以外はそのまま) */
 export const eleDailyText = (data: PatchData, doc: Pick<TreeDoc, "dailyPast" | "memoAims"> | null | undefined, modId: string, text: string): string =>
   eleDailyOn(doc) && isEleMod(data, modId) ? eleAnyText(text) : text;
@@ -148,7 +146,6 @@ function syncAims(data: PatchData, d: TreeDoc): void {
  * 木の中の同じ札を「いずれかの元素耐性」にする (段はそのまま、数は元素の数)。印を付けて返す (渡した物は書き換えない)。スイッチの off はそのまま (デイリーのお題の木は開く側が印 eleAny を付ける = 読み替えない、S-10h ④)
  */
 export function readEleAny<D extends TreeDoc>(data: PatchData, src: D): D {
-  if (!eleAnyOn()) return src;
   if (src.eleAny) {
     // 段の並び (eleTiers) の無い前の保存 (11-15 夜より前) は、開いた時に揃え直す (割り当ての数え方、S-10h ②)
     if (!(src.memoAims ?? []).some((a) => a.anyEle && !a.eleTiers?.length)) return src;
@@ -171,7 +168,6 @@ export function readEleAny<D extends TreeDoc>(data: PatchData, src: D): D {
  * 書き換えるのは d そのもの
  */
 export function tidyEleAny(data: PatchData, d: TreeDoc): void {
-  if (!eleAnyOn()) return;
   if (!d.eleAny) { const r = readEleAny(data, d); for (const k of Object.keys(d)) delete (d as unknown as Record<string, unknown>)[k]; Object.assign(d, r); return; }
   if (!(d.memoAims ?? []).some((a) => a.anyEle) && !JSON.stringify(d.boxes).includes("\"anyEle\"")) return;
   d.memoAims = tidyGoals(data, d.memoAims ?? []);
@@ -182,14 +178,13 @@ export function tidyEleAny(data: PatchData, d: TreeDoc): void {
 /** many = 完成形の「いずれか」の本数。2 本以上の木は頭に番号 ①②③ (スイッチ eleNoMark、S-10h2 ⑥)、スイッチの外は今までどおり 2 本目から「(2 つ目)」 */
 export const eleAnyText = (text: string, n = 1, many = 0): string => {
   const t = text.replace(/(火|冷気|雷)耐性/, "いずれかの元素耐性").replace(/(Fire|Cold|Lightning) Resistance/, "any Elemental Resistance");
-  if (eleNoOn() && many >= 2) return eleNoText(t, n);
+  if (many >= 2) return eleNoText(t, n);
   return t + (n > 1 ? tr(` (${n} つ目)`, ` (#${n})`) : "");
 };
 /** 「いずれか」の番号 ①②③ を頭に (2 本は別の MOD 2 つとして、出る所どこでも同じ番号 = 完成形の並び、S-10h2 ⑥) */
 export const eleNoText = (text: string, n: number): string => `${"①②③④⑤"[n - 1] ?? `(${n})`} ${text}`;
-export const eleNoOn = (): boolean => flag("eleNoMark" as Flag);
 /** 箱のカード・残したい MOD・完成形のカードに渡す札の番号 (スイッチの外は今までどおり番号なし = 1) */
-export const eleShown = <A extends { anyEle?: number }>(a: A): A => (eleNoOn() || !a.anyEle ? a : { ...a, anyEle: 1 });
+export const eleShown = <A extends { anyEle?: number }>(a: A): A => a;
 
 /**
  * 手の窓の ☑ の候補の「いずれか」は、段ごとにまだ付いていない番号の小さい方から、その手で付く数まで (S-10h ②。偉大な高貴なら 2 つ目まで、置いた本数が上限)。

@@ -8,12 +8,11 @@ import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } fro
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
-import { eleBindOn, eleClaimOf, isMissMod, missAims } from "./tree-miss";
+import { eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
 import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { flag, type Flag } from "../../../web/release-flags";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants } from "./tree-whittle";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
@@ -31,7 +30,7 @@ export function keptAimedOf(data: PatchData, doc: TreeDoc, h: Hand | null | unde
 /** 打つ前の品 before で「いずれか」の n 番が取った MOD (番号は完成形の「いずれか」の並び = 手の窓の eleAimOf と同じ結び eleClaimOf、スイッチ eleBind) */
 export function eleClaimedOf(data: PatchData, doc: TreeDoc, before: StageItem): ReadonlyMap<number, StageMod> {
   const any = (doc.memoAims ?? []).filter((a) => a.anyEle);
-  if (!any.length || !eleBindOn()) return new Map();
+  if (!any.length) return new Map();
   return new Map([...eleClaimOf(before, missAims(data, any))].map(([m, t]) => [t.anyEle!, m] as const));
 }
 /**
@@ -73,7 +72,7 @@ export function pinEleKeep(data: PatchData, doc: TreeDoc, h: Hand | null | undef
  * ツリー自体は他のMODと一緒にした方が混乱は少ない」)。1 本だけ ☑ の手・決めていない手は undefined (今までの 1 つの鍵 `ele`)。スイッチ eleNoMark (⑥ と一緒に出す)
  */
 export function eleLostKey(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string | undefined {
-  const ns = isKeepHand(h) && flag("eleNoMark" as Flag) ? h.keep.flatMap((a) => (a.anyEle ? [a.anyEle] : [])) : [];
+  const ns = isKeepHand(h) ? h.keep.flatMap((a) => (a.anyEle ? [a.anyEle] : [])) : [];
   if (ns.length < 2) return undefined;
   // 取った元素の札 (pinEleKeep) が打った後の品に無い本 = 消えた本 (段は残したい MOD の段、当て方はエンジンの aimHeldOn)
   const pinned = (pinEleKeep(data, doc, h, before) as Hand & { keep: Aim[] }).keep, keep = (h as Hand & { keep: Aim[] }).keep;

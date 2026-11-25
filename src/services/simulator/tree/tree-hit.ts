@@ -13,7 +13,6 @@ import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence 
 import { tierNoOf } from "../../craft-stage/tier-rank";
 import { tierDisplayRanges } from "../../mods/stat-scale";
 import { hasFamily, sharesFamily } from "../../mods/mod-rules";
-import { flag } from "../../../web/release-flags";
 import { aimTargetOf, ELE_FAMILIES } from "./tree-ele-any";
 import { effectOf } from "./tree-hands";
 
@@ -22,7 +21,6 @@ type AimLike = { modId: string; tier: number; skip?: readonly number[] };
 
 // ── ① エッセンスの火・冷気・雷耐性を値で一般の段に読み替える (S-10h ⑨、スイッチ essEleHit。オーナー 11-16「Bで　グレーターはエッセンスの方…実装はしてくれ」) ──
 // 当たりを見る前に、エッセンスの耐性の MOD の写しを「同じ部位・同じ系統の一般の MOD で、段の値の下限が付いた値以下の一番上の段」として足して渡す。品・表示・E-11h の数えは元の MOD のまま
-export const essEleOn = (): boolean => flag("essEleHit");
 const isEss = (src: string | undefined): boolean => src === "essence" || src === "perfect_essence";
 /** 同じ部位 (head = modId の「/」まで)・同じ系統の一般の MOD (data.mods の並びで最初の物)。data ごとに覚える (付ける 1 回目が約 50ms だった、11-15 63) */
 const normalMemo = new WeakMap<PatchData, Map<string, ModOf | null>>();
@@ -53,14 +51,14 @@ export function essEleAsNormal(data: PatchData, m: StageMod): StageMod | null {
 }
 /** 当たりを見る MOD の並び: スイッチが入っていれば読み替えの写しを後ろに足す (元の MOD はそのまま = 狙いがエッセンスの MOD の時も今どおり当たる) */
 export function withEssEle(data: PatchData | undefined, mods: readonly StageMod[]): readonly StageMod[] {
-  if (!data || !essEleOn()) return mods;
+  if (!data) return mods;
   const add = mods.flatMap((m) => { const n = essEleAsNormal(data, m); return n ? [n] : []; });
   return add.length ? [...mods, ...add] : mods;
 }
 /** 木: MOD が札 t に当たるか (エンジンの aimHits、エッセンスの火・冷気・雷耐性は値で一般の段に読み替えても見る) */
 export function modHits(m: StageMod, t: AimTarget, o: AimHitOpts): boolean {
   if (aimHits(m, t, o)) return true;
-  const n = essEleOn() && o.data ? essEleAsNormal(o.data, m) : null;
+  const n = o.data ? essEleAsNormal(o.data, m) : null;
   return !!n && aimHits(n, t, o);
 }
 

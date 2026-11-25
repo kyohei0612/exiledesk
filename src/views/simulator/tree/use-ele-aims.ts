@@ -15,7 +15,7 @@
  * 前に単体で ☑ して作った当たりの箱 (eleOne) は開いてもそのまま残る
  */
 import { computed, ref, type Ref } from "vue";
-import { ELE_FAMILIES, eleAnyOn, eleIdsOf, eleSinglesOff, eleLaterOf } from "../../../services/simulator/tree/tree-ele-any";
+import { ELE_FAMILIES, eleIdsOf, eleSinglesOff, eleLaterOf } from "../../../services/simulator/tree/tree-ele-any";
 import { aimKey, bothOf, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { eleClaimedOf } from "../../../services/simulator/tree/tree-keep";
 import type { StageItem } from "../../../services/craft-stage/engine";
@@ -24,13 +24,12 @@ import { tr } from "../../../i18n/lang";
 
 // ① 2 個目の MOD も狙う (S-10h ②)
 /** 窓の「結果の箱」の文で「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) を名前で分ける (前は当たりが全部「当たり」で 1 つにまとまり、☐ を入れても文が変わらなかった)。スイッチ eleAny の下だけ */
-export const bothLabel = (o: { out: string; junkKey?: string }, plain: string): string => (eleAnyOn() && o.out === "hit" && bothOf(o.junkKey).length ? tr("当たり (2 つとも付いた)", "Hit (both landed)") : plain);
+export const bothLabel = (o: { out: string; junkKey?: string }, plain: string): string => (o.out === "hit" && bothOf(o.junkKey).length ? tr("当たり (2 つとも付いた)", "Hit (both landed)") : plain);
 
 export function useEleSecond(choices: Ref<readonly Aim[]>) {
   /** 1 本目の鍵 → 2 本目 */
   const seconds = computed((): Record<string, Aim> => {
     const out: Record<string, Aim> = {};
-    if (!eleAnyOn()) return out;
     for (const a of choices.value) { const p = eleLaterOf(a, choices.value); if (p && !out[aimKey(p)]) out[aimKey(p)] = a; }
     return out;
   });
@@ -40,7 +39,7 @@ export function useEleSecond(choices: Ref<readonly Aim[]>) {
     /** ☑ の行に並べる物 (2 本目を抜く) */
     rows: (l: readonly Aim[]): Aim[] => l.filter((a) => !isSecond(a)),
     /** 灰色の行の元にする完成形の狙い (候補にある本と同じ段の後の本を抜く) */
-    lockGoals: (goals: readonly Aim[]): Aim[] => (eleAnyOn() ? goals.filter((g) => !eleLaterOf(g, choices.value)) : [...goals]),
+    lockGoals: (goals: readonly Aim[]): Aim[] => goals.filter((g) => !eleLaterOf(g, choices.value)),
     /** 1 本目が外れた 2 本目の鍵を落とす */
     fix: (keys: readonly string[]): string[] => keys.filter((k) => !Object.entries(seconds.value).some(([p, b]) => aimKey(b) === k && !keys.includes(p))),
   };
@@ -56,7 +55,7 @@ export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem 
   /** 「いずれか」の鍵 → 出す単体 (元素の系統と、その元素の同じ段の札) */
   const singles = computed((): Record<string, EleSingle[]> => {
     const d = s.data.value, it = item.value, out: Record<string, EleSingle[]> = {};
-    if (eleSinglesOff() || !eleAnyOn() || !d || !it) return out; // (S-10h3) デイリーの D-06d は単体の行を出さない
+    if (eleSinglesOff() || !d || !it) return out; // (S-10h3) デイリーの D-06d は単体の行を出さない
     // 品に「いずれか」が取った元素耐性が付いた後は単体の行を出さない (S-10h ⑩)。まだ 1 つも付いていない (1 MOD 目) 間は「いずれか」の下に火・冷気・雷を出す
     const dc = doc();
     if (dc && eleClaimedOf(d, dc, it).size) return out;

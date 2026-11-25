@@ -7,7 +7,7 @@
 import { computed } from "vue";
 import { anyEleMod, limitOf, modListFor, tierRankLabel, type ListRow } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
-import { eleAnyOn, eleAnyText } from "../../../services/simulator/tree/tree-ele-any";
+import { eleAnyText } from "../../../services/simulator/tree/tree-ele-any";
 import { migrateStart, startRarity, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { simOp } from "../../../web/track";
 import type { ModFold } from "../../../components/for-share/mod-list/ModTable.vue";
@@ -21,7 +21,7 @@ export function useEleFold() {
   /** 一覧の一般の火・冷気・雷耐性の行 */
   const rows = computed((): ListRow[] => {
     const d = s.data.value, it = t.goalItem.value?.item;
-    if (!eleAnyOn() || !d || !it) return [];
+    if (!d || !it) return [];
     return modListFor(d, it, { withoutAnyEle: true }).filter((r) => r.group === "normal" && anyEleMod(d, r.tiers[0]?.modId ?? r.id));
   });
   /** 置いている「いずれか」の狙い (完成形の並びの順) */

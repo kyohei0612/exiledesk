@@ -7,7 +7,6 @@
  */
 import { toRaw } from "vue";
 import { type AimHitOpts, type AimTarget, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
-import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 import { placedAims, singleEleAims } from "./tree-veil";
 import { looseTierOf } from "./tree-frac-dual";
@@ -78,7 +77,6 @@ export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, 
   byX.set(x, out);
   return out;
 }
-export const eleBindOn = (): boolean => flag("eleBind");
 /**
  * 品 item の MOD m の ☑ の印 (aimed にある物。無ければ undefined): 本物の MOD の印 (modId) か、「いずれか」がその MOD を取っていればその本の印 (ele:<番号>)。
  * 取り方は完成形の「いずれか」全部と ☑ の単体の元素の札での結び (eleClaimOf、箱の中身の比べと同じ)。品の MOD の modId だけで引くと「いずれか」の取った元素耐性が印に当たらない
@@ -96,7 +94,6 @@ export function modMarkOf(data: PatchData, doc: TreeDoc, item: StageItem, m: Sta
  * 打つ前に付けるので、打った後の品 (消去で ① が消えた品など) で残った MOD は前の番号のまま。打った後の品だけで結ぶと残りの 1 本が ① を取る
  */
 export function stampEleNos(data: PatchData, doc: TreeDoc, before: StageItem): void {
-  if (!eleBindOn() || !flag("eleNoMark" as Flag)) return;
   const goals = (doc.memoAims ?? []).filter((a) => a.anyEle);
   if (!goals.length) return;
   for (const [m, t] of eleClaimOf(before, missAims(data, goals))) if (eleNoOf(m) !== t.anyEle) setEleNo(m, t.anyEle!);
@@ -112,7 +109,7 @@ const sameModAs = (a: StageMod, b: StageMod): boolean => copySig(a) === copySig(
  * before に無い MOD (この手で付いた MOD) の印は消す (前に別の品で付いた印を引きずらない)
  */
 export function carryEleNos(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem): void {
-  if (!eleBindOn() || !flag("eleNoMark" as Flag) || !(doc.memoAims ?? []).some((a) => a.anyEle)) return;
+  if (!(doc.memoAims ?? []).some((a) => a.anyEle)) return;
   stampEleNos(data, doc, before);
   const was = [...before.prefixes, ...before.suffixes].filter((m) => eleNoOf(m) !== undefined), used = new Set<StageMod>();
   for (const m of [...after.prefixes, ...after.suffixes]) {
@@ -126,7 +123,7 @@ export function carryEleNos(data: PatchData, doc: TreeDoc, before: StageItem, af
  * 渡さなければ前のまま (「いずれか」は段に届く元素耐性なら何本でも当たり)
  */
 export const isMissMod = (m: StageMod, x: MissAims, item?: StageItem | null): boolean => {
-  if (item && eleBindOn() && x.targets.some((t) => t.anyEle)) {
+  if (item && x.targets.some((t) => t.anyEle)) {
     if (x.targets.some((t) => !t.anyEle && hitsOne(m, t, x))) return false;
     return !eleClaimOf(item, x).has(m);
   }
