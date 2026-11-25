@@ -1,7 +1,6 @@
 # 設計図 — 全体のシステム (Y-xx)
 
-持ち主: ブラック。型は `docs/spec/README.md` の「3. 書き方の型」。大本 (G-xx) が先。
-2026-10-28 に作った (オーナー 10-28「あと全体システム」)。経緯は `history/system.md`。
+持ち主: ブラック。型は `docs/spec/README.md` の「3. 書き方の型」。大本 (G-xx) が先。経緯は `history/system.md`。
 地図 (どこに何があるか) は `docs/ARCHITECTURE.md`、持ち主は `docs/org/owners.txt`。この紙は「全体がどう動くべきか・部品どうしの境目の決まり」だけを持つ。
 
 ## ① この紙の範囲
@@ -87,8 +86,8 @@
   - 有効。出どころ: メモ web-ads-domain-plan。確かめ: コードを読む。
 - **Y-26 広告のコードはブログの記事だけ**: AdSense のコード (adsbygoogle.js・枠) はブログの記事 (`/blog/<slug>/`・`/en/blog/<slug>/`) だけに置く。トップ・道具の画面 (エミュ・シミュ・デイリー = web.html)・ブログの一覧・使い方・入門・固定ページ (About・お問い合わせ・プライバシー)・自動の読み物には置かない。トップはサイトの紐付けの印 `<meta name="google-adsense-account">` だけ (広告のコードは読まない)。ads.txt は変えない。Y-20〜23 の画面の枠は本番では出さないまま (`ADS_LIVE = false`、開発版の場所だけ)。道具の画面に戻すのは、読み物を足して審査が通った後にオーナーが決める。Y-22b の「AdSense のコードを壊さない」は記事の分。
   - 有効。出どころ: AdSense 3 回目の「有用性の低いコンテンツ」(Google の「広告枠の価値」= 読み物の無い操作の画面に広告を置かない)、オーナー 11-14「そだね」「記事オンリーやな」(ブラック 106 経由)。確かめ: 手元の本番の作り (1460) でトップ・道具の画面・一覧・固定ページの adsbygoogle / pagead が 0、記事に 1。
-- **Y-27 コスメティックは広告を載せない場所**: コスメティック (PoE2 で使える PoE1 のスキンの一覧、`?page=skins` と静的な `/cosmetics/`・`/en/cosmetics/`) には Google の広告を一切置かない。画面は両脇の縦長の枠 (page-left / page-right)・スマホの上の枠 (phone-top) を置かず (Y-20 の例外、WebApp の textPage から外す)、静的なページにも adsbygoogle.js を置かない (Y-22 の `ADS_ON_AUTO_PAGES` を審査の後に戻しても入れない)。審査で問題にならないよう `/cosmetics/` は noindex のまま・サイトマップに入れない (Y-82)。広告の無いページなので、10-27 に審査対策で外した上の切り替えタブの入口 (Y-22b・スイッチ adReview) は戻す。ほかのページの広告はそのまま。
-  - 有効 (0.1.779 で本番、スイッチ skinsBack を RELEASED に。オーナー 11-23「コスメOK　一緒に出して」)。出どころ: オーナー 11-23「Google広告載せない場所としてだしたいんだけどPOE1スキンのあのページ合ったじゃんあれ復活させて」(ブラック 151 経由)。確かめ: 1440 でタブから開いて AdSlot が 0・pagead / adsbygoogle の取り物が 0、ほかのページ (使い方) の枠は今どおり。
+- **Y-27 コスメティックは広告を載せない場所**: コスメティック (PoE2 で使える PoE1 のスキンの一覧、`?page=skins` と静的な `/cosmetics/`・`/en/cosmetics/`) には Google の広告を一切置かない。画面は両脇の縦長の枠 (page-left / page-right)・スマホの上の枠 (phone-top) を置かず (Y-20 の例外、WebApp の textPage から外す)、静的なページにも adsbygoogle.js を置かない (Y-22 の `ADS_ON_AUTO_PAGES` を審査の後に戻しても入れない)。審査で問題にならないよう `/cosmetics/` は noindex のまま・サイトマップに入れない (Y-82)。広告の無いページなので、上の切り替えタブに入口を出す (Y-22b で隠したタブの例外)。ほかのページの広告はそのまま。
+  - 有効。出どころ: オーナー 11-23「Google広告載せない場所としてだしたいんだけどPOE1スキンのあのページ合ったじゃんあれ復活させて」(ブラック 151 経由)。確かめ: 1440 でタブから開いて AdSlot が 0・pagead / adsbygoogle の取り物が 0、ほかのページ (使い方) の枠は今どおり。
 
 ### D. サーバー: 配信 (server/web)
 
@@ -96,13 +95,13 @@
   - 有効。出どころ: オーナー OK 10-25 (docs/org/analytics/notes/2026-10-25-www-redirect-rule.md、Bot の巡回が web の Worker の 6〜8 割)、docs/org/skins/README.md 5。確かめ: server/web/wrangler.jsonc の run_worker_first、Y-101。
 - **Y-31 www の Bot 向けの 301 は Redirect Rules**: www.exiledesk.com → exiledesk.com の Bot 向けの 301 は Cloudflare の Redirect Rules (オーナーのダッシュボード) が返す。人は www でも 200 のまま、web.html の script でデータごと移る。workers.dev の 301 はやめた。
   - 有効。出どころ: オーナー OK 10-25 (同上)。確かめ: `node scripts/check-www-redirect.mjs` (本番を見るだけ)。
-- **Y-32 シェアの短いリンクは D1 に置き、押した時だけサーバーへ**: スパムの運試しは `/s/<id>` (カード絵 `/og/`、表 shares。デイリーの提出のシェアも同じ道と表で、中身の `kd = daily` の時だけページとカード絵を `server/web/daily-card.js` が作る = D-38)、シミュのレシピは `/r/<id>` (og:title の小さなページ、人は `/#recipe=` へ、表 recipe_shares)。同じ中身は同じ id、連打の制限は同じ表で数える (/r/ は同じ IP から 10 分に 20 本・全体 1 日 2,000 本)。KV は使わない。シミュの組み立ての共有そのものは `#recipe=` の URL でサーバーに置かない。シミュの木の短いリンク `/tree/` (live の tree-share.ts・TREE_SHARE) は 10-28 に消した (オーナー「消す」、672890ee8)。エミュの工程の共有も無い (M-65)。
-  - 有効 (/tree/ の表は v0.1.639 の出しの前に本番の D1 で `migrations/0012_drop_tree_shares.sql` を当てて落とした、docs/pending-release.md の v0.1.639)。/tree/ のサーバーのコード消し (672890ee8、10-28) は 10-31 の server/live の deploy (Version 8c1c9665、v0.1.651 と一緒) で本番に出た。本番の /tree/zzzzzzzz は 404。出どころ: 10-18 (0007_shares)・オーナー 10-26「シェア URL なっがい」(recipe-share.js)。確かめ: 本番で /r/<id>・/s/<id>・/og/ が 200。
+- **Y-32 シェアの短いリンクは D1 に置き、押した時だけサーバーへ**: スパムの運試しは `/s/<id>` (カード絵 `/og/`、表 shares。デイリーの提出のシェアも同じ道と表で、中身の `kd = daily` の時だけページとカード絵を `server/web/daily-card.js` が作る = D-38)、シミュのレシピは `/r/<id>` (og:title の小さなページ、人は `/#recipe=` へ、表 recipe_shares)。同じ中身は同じ id、連打の制限は同じ表で数える (/r/ は同じ IP から 10 分に 20 本・全体 1 日 2,000 本)。KV は使わない。シミュの組み立ての共有そのものは `#recipe=` の URL でサーバーに置かない。シミュの木の短いリンク `/tree/` は無い (本番で 404)。エミュの工程の共有も無い (M-65)。
+  - 有効。出どころ: 10-18 (0007_shares)・オーナー 10-26「シェア URL なっがい」(recipe-share.js)。確かめ: 本番で /r/<id>・/s/<id>・/og/ が 200。
   - **Y-32b X のシェアの文に基本のハッシュタグ**: X に出す文 (デイリーの提出・エミュの運試し・シミュのレシピ) の終わりに、日本語は `#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`、英語は `#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`。デイリーはこれに `#デイリークラフト` / `#DailyCraft` を足す (`daily-share.ts` の SHARE_TAGS_*)。URL 込みで X の字数に収まる数。有効。出どころ: オーナー 11-11「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」。確かめ: 画面 (X の投稿の窓に出る文)。
 - **Y-33 1 つ前の版の塊も一緒に置く**: 出す時は 1 つ前の版の /assets/ の塊も残して置く (`keep-prev-assets.mjs`)。開いたままのタブ・出した直後の古い web.html が前の塊を取っても 404 にしない。
-  - 有効。出どころ: 10-25 最終チェック長 (案 docs/org/design/notes/2026-10-23-keep-prev-assets.md)。確かめ: コードを読む (scripts/keep-prev-assets.mjs が build:web の中で前の版の塊を残す)。出した後に別には見ない (R-10、前は出した直後に前の版の塊を 1 つ取って 200)。
-- **Y-34 サービスワーカーは送り物とシェアに触らない**: HTML は通信を先に (つながらない時・4 秒待っても返らない時は前の物、通信は裏で続けて次の分に取っておく。11-09 オーナーの Chrome が「読み込んでいます」のまま止まった → 「直して」)、/assets/・絵・音・フォントは一度使った物を取っておく、/boot.json は通信を先に (つながらない時は最後の値)。記録・要望の送り物と /s/・/og/ には触らない。
-  - 有効 (4 秒待っても返らない時は前の物、は本番入り、11-09)。出どころ: オーナー 10-17「ホーム画面に追加」「オフラインでも動く」(public/sw.js)。確かめ: コードを読む。
+  - 有効。出どころ: 10-25 最終チェック長 (案 docs/org/design/notes/2026-10-23-keep-prev-assets.md)。確かめ: コードを読む (scripts/keep-prev-assets.mjs が build:web の中で前の版の塊を残す)。出した後に別には見ない (R-10)。
+- **Y-34 サービスワーカーは送り物とシェアに触らない**: HTML は通信を先に (つながらない時・4 秒待っても返らない時は前の物、通信は裏で続けて次の分に取っておく)、/assets/・絵・音・フォントは一度使った物を取っておく、/boot.json は通信を先に (つながらない時は最後の値)。記録・要望の送り物と /s/・/og/ には触らない。
+  - 有効。出どころ: オーナー 10-17「ホーム画面に追加」「オフラインでも動く」(public/sw.js)・11-09「直して」(4 秒の待ち)。確かめ: コードを読む。
 - **Y-35 レシピのシェアのカード絵**: `/r/<id>` の og:image はレシピ用のカード絵 `/og/r/<id>.png` (1200×630、PC・スマホ共通の 1 枚、`server/web/recipe-card.js`、作り方はスパムの運試しのカード `og-card.js` と同じ workers-og)。そのレシピだけの絵に見せる: ① レシピの名前を大きな題 (1 行、長ければ「…」。保存の既定の名前の日付・時刻は出さない: 時刻付きの日付はどこでも消し、ベースの名前のすぐ後ろの日付も消す。後ろに人の付けた言葉があればその部分だけ、無ければベースの名前。名前なし・開発版の見本の木の名前「見本: …」もベースの名前 = 人が付けた名前だけ題に出す。og:title も同じ) ② 完成品をゲームのアイテムの札 (レアの見出し `ui-art/ihead-rare` を PNG にした物にベースの名前、MOD の行、フラクチャーは ◆ とその色、4 行 + 「ほか N 個」) とベースの絵 ③ 右の額にそのレシピの木の形の影絵 (code の中の箱と線、当たりは明るく外れは暗く) ④ 額の豪華さは完成の割合が高いほど上 (90% 以上 = 金の二重枠・角の飾り・強い光、50〜89% = 金の二重枠、それ未満 = 細い枠)。割合が低い・費用が高いの札 (至難・沼) は出さない。左 (題・ベースの絵・完成品の札) を大きく広く、右の額は細く木の影絵は軽く。額の下に「100 人で完成 ○%」(一番大きい字) と平均の費用 (神聖のオーブの絵)。手の数は出さない。スマホの X のタイムライン (約 340px 幅) でも題・割合・格が読める大きさ。字は日英 (`l`)。
   - 割合・費用はサーバーでは回さない (Y-01)。シェアを押した時に画面が持っている値を `POST /r/new` に一緒に送る: 本文を JSON `{ code, card }` にし、card = `{ l: "ja"|"en", bn: ベースの表示名 (40 字), a: ベースの絵のファイル名 (base-art、/og-art/<a>.png), m: [[MOD の文 (80 字), 1 ならフラクチャー]] (8 つまで), p: 完成の割合 % (0〜100), n: 回した人数, c: 平均の費用 (神), o: 神聖のオーブの絵の URL (web.poecdn.com だけ) }。手の数 s は送らない (送られても捨てる)` (どれも無くてよい、変な値は捨てる、JSON は 3,000 字まで)。D1 の `recipe_shares` に列 `card` (0013) で置く。id は今までどおり code だけから決まる (同じ木は同じ id)、card は最初に届いた物 (無い行に後から届けば足す)。本文がただの文字の時 (今の画面・古い形) も受ける。
   - card の無い古いレシピは、名前・code の中のベースの英語名・木の影絵だけのカード (MOD・割合・格は出さない)。
@@ -157,7 +156,7 @@
 - **Y-60 画面は logRecord を呼ぶだけ**: 記録は画面から `logRecord(kind, data)` (`src/utils/log-record.ts`) を呼ぶだけ。送るのは `log-sender.ts` が画面を離れる時にまとめて 1 回 (1 時間に 1 回まで)。操作の印 (`src/web/track.ts`) も同じ便。新しい画面・機能には分析に使える物を残す。
   - 有効。出どころ: オーナー 10-09「分析に使えるやつは全てログに、サーバー重くならない仕組みで」「アクセス最低限に」(メモ analytics-logs)。確かめ: 窓なしで `__exiledeskLog` を横取り。
   - 1 便の上限は本文 500,000 字 (受け口 512 KB に収める、`log-sender.ts`・`_blog-client.js`)。
-- **Y-60b 足取りの記録**: どこで止まったかを分ける物は次の形で残す。どれも `logRecord` の 1 便で、D1 の行も Worker の回数も増えない。`ui` {n: 印の名前, x?: 80 字, s: 開いてから何秒目か} = 印のうち AE にしか無かった物の写し (要望の開く・送る、`tree-recipe:*`、`trade:*`、`routes:luck|place`、`sim:fromEmu`)・JS のエラー (よそのスクリプトの ext: を除き 1 訪問 5 件まで)・`lang` (切り替え)・`link` (外と読み物へのリンク、ホストとパスの頭だけ、1 訪問 20 件まで)。`stay` {s: 見ていた秒, load?: 開くまでの ms, ops?: {undo, reset}} = タブを隠す時に 1 件 (エミュの戻しは回数だけ)。`visit` に lang (開いた時の言語)・langFrom (url = `?lang=` / saved = この端末で前に選んだ / browser = 一度も選んでいないのでブラウザの言語)・w (窓の幅)。`lang` {from, to, s} = 言語を押して替えた時に 1 件 (11-10、印 `lang:*` は AE にしか無く D1 で数えられなかった)。`tree_recipe_open` {ok} = 共有のレシピを開いた・壊れていた。`blog_read` {slug, lang, p: 読んだ深さ %, s} = 記事を離れる時。シミュの `sim_trail` の操作に attach-open・pick-goal-mod (詳しく = 付け方)・goal-blocked (詳しく = 断りの文の頭)・remove-goal-mod・mark-fracture・goal-need-mod・goal-need-quality・goal-done (詳しく = 狙いの数)・start-ask・start-go (white | multi | fractured | four)・cancel "start-ask"・report-open。
+- **Y-60b 足取りの記録**: どこで止まったかを分ける物は次の形で残す。どれも `logRecord` の 1 便で、D1 の行も Worker の回数も増えない。`ui` {n: 印の名前, x?: 80 字, s: 開いてから何秒目か} = 印のうち AE にしか無かった物の写し (要望の開く・送る、`tree-recipe:*`、`trade:*`、`routes:luck|place`、`sim:fromEmu`)・JS のエラー (よそのスクリプトの ext: を除き 1 訪問 5 件まで)・`lang` (切り替え)・`link` (外と読み物へのリンク、ホストとパスの頭だけ、1 訪問 20 件まで)。`stay` {s: 見ていた秒, load?: 開くまでの ms, ops?: {undo, reset}} = タブを隠す時に 1 件 (エミュの戻しは回数だけ)。`visit` に lang (開いた時の言語)・langFrom (url = `?lang=` / saved = この端末で前に選んだ / browser = 一度も選んでいないのでブラウザの言語)・w (窓の幅)。`lang` {from, to, s} = 言語を押して替えた時に 1 件。`tree_recipe_open` {ok} = 共有のレシピを開いた・壊れていた。`blog_read` {slug, lang, p: 読んだ深さ %, s} = 記事を離れる時。シミュの `sim_trail` の操作に attach-open・pick-goal-mod (詳しく = 付け方)・goal-blocked (詳しく = 断りの文の頭)・remove-goal-mod・mark-fracture・goal-need-mod・goal-need-quality・goal-done (詳しく = 狙いの数)・start-ask・start-go (white | multi | fractured | four)・cancel "start-ask"・report-open。
   - 有効。出どころ: オーナー 11-02「これ作らせてくれ 他にもこういった分析の幅が広がるようなものすべてチェックして必要なら全て追加で」(経緯は記録の紙)。確かめ: 窓なしで `__exiledeskLog` を横取り。
 - **Y-61 記録は D1、印は AE**: 記録は D1 `logs` に 1 まとまり 1 行 (中身はサーバーで解かない)、操作の印と画面のエラーは AE (3 か月)。本日の訪問者は Cloudflare の集計を 1 時間に 1 回数えて KV に置き、/boot.json に乗せる (来た人ごとに数えない)。
   - 有効。出どころ: 10-09・10-11・10-15 (index.ts の updateVisitors)。確かめ: `scripts/pull-logs.mjs <日>`、D1 は `wrangler d1 execute exiledesk-logs --remote`。
@@ -171,20 +170,20 @@
 - **Y-65 チュートリアルの手は記録しない**: チュートリアルの手は emu_use・履歴に入れず、`tutorial` {c: コース, e: start | clear} と、どの手で止まったかの `tutorial` {c, e: step | retry, i: 手の番号} (手の中身は入れない、11-02) だけ残す。
   - 有効。出どころ: オーナー 10-18「チュートリアルの手はいらない」、step・retry は 11-02「分析の幅が広がるようなものすべて」。確かめ: 窓なしで横取り。
 - **Y-66 D1 は 3 GB で古い記録から整理する**: D1 の記録 (`logs`) は期間でなく大きさで持つ。毎朝 9:00 (JST、cron `0 0 * * *`) に `server/live/src/logs-prune.ts` が ① D1 の大きさ (問い合わせの `meta.size_after`) が 3 GB 以下なら何もしない ② 超えていたら中身 (logs の body + 要望の画像) を数え、3 GB 以下なら消さない (SQLite は消しても入れ物が縮まないため) ③ 中身も超えていたら logs を古い日から日ごと消して 2.7 GB まで下げる (今日の分は残す、5,000 行ずつ)。消したら異常の控え `記録の整理` に残す。シェア・記録しない端末の表は消さない。今の大きさは毎朝の材料 (`pull-server-notes.mjs` の `d1`) に出し、AI の評価と見解の終わりに 1 行。
-  - 有効 (スイッチなし。logs-prune.ts は 10-31 の server/live の deploy = Version 8c1c9665、v0.1.651 と一緒で本番に出た。cron `0 0 * * *` も本番にある)。出どころ: オーナー 10-28「ギガで管理だな３ＧＢ上限で設定あふっれたら古い奴から整理」(D1 の無料の上限は 5 GB)。10-28 の大きさは 79 MB。確かめ: 手元の SQLite で 4 つの場合 (入れ物が以下・入れ物だけ超え・中身も超え・今日だけ残る) を回した (サーバー管理人 10-28)。本番で消えた事はまだ無い。
+  - 有効。出どころ: オーナー 10-28「ギガで管理だな３ＧＢ上限で設定あふっれたら古い奴から整理」(D1 の無料の上限は 5 GB)。確かめ: 手元の SQLite で 4 つの場合 (入れ物が以下・入れ物だけ超え・中身も超え・今日だけ残る) を回す。
 - **Y-67 押した数は端末で数えて 1 便に 1 件**: Web の押せる物 (ボタン・タブ・切り替え・選ぶ欄) を押した数を、端末の中で名前ごとに数え、離れる時の 1 便 (Y-60) に `ui_tally` {t: {名前: 回数}, s: 開いてから何秒目か} を 1 件だけ載せる (`src/web/ui-tally.ts`、D1 の行も問い合わせも増えない)。名前は付け札 `data-ui`、無ければその物の最初の `data-*` (値が 20 字までの英数なら `=値` も)、それも無ければ `?<近い親の data-*>`。ボタンの字・入力欄の中身は入れない (Y-62)。記録しない端末 (Y-63) とチュートリアルの中 (Y-65、エミュのコースとシミュのチュートリアル) は数えない。1 便 100 名前・1 名前 48 字まで。集計は `analyze-logs.py` の「押した数」(少ない順と、分母 = Web の画面の .vue の付け札の一覧で 0 回の物)。付け札の無い物は「辺り」しか分からないので、要る所だけ各部が `data-ui` を足す。
-  - 有効 (スイッチ uiTally、本番入り)。出どころ: オーナー 11-14「使ってないボタンとか把握したいし分析周りちょっと強化しようか色々無駄を削ごうか」「ボタンの数えも足してええよ」(きっかけ = 全画面を使っている人がいるか答えられなかった)。11-14 の棚卸しで Web の押せる所 595 のうち D1 で数えられたのは約 24%。増える量は 1 訪問 ~1 KB、1 日 ~0.3 MB の見込み。確かめ: 窓なしで `__exiledeskLog` を横取り。
+  - 有効。出どころ: オーナー 11-14「使ってないボタンとか把握したいし分析周りちょっと強化しようか色々無駄を削ごうか」「ボタンの数えも足してええよ」。確かめ: 窓なしで `__exiledeskLog` を横取り。
 
 ### H. 環境・スイッチ・1 日の枠
 
 - **Y-70 開発版は手元だけ**: 環境は 本番・1460・1461・1440 の 4 つ (② の表)。Cloudflare の上に開発版を置かない (web-dev は 10-24 に消した、作り直さない)。作る・確かめるは 1440 (出す前の猿は回さない = R-18)。本番の作り (1460 / 1461、1 回 5 分) を立てる時・数・見る物は R-09。オーナーが触るのは R-13。
   - 有効。出どころ: オーナー 10-23「開発版は絶対ローカル」(経緯は記録の紙)。確かめ: —。
-- **Y-70b 開発版 1440 の短い URL (11-16・11-23)**: 手元の開発サーバー (vite serve) だけに `/r/<id>` の口を置く。本番・server/web・D1 は触らない。 — 開発用の道具 (本番に入らない) / オーナー 11-16「本番から開発は実装してもいいでしょ。毎回用意してもらうのめんどくさいし」(ブラック 115 経由)・11-23「てか開発版でもURL短くできんのかね」→ 案ア「アで」(ブラック 160 経由)
+- **Y-70b 開発版 1440 の短い URL**: 手元の開発サーバー (vite serve) だけに `/r/<id>` の口を置く。本番・server/web・D1 は触らない。 — 開発用の道具 (本番に入らない) / オーナー 11-16「本番から開発は実装してもいいでしょ。毎回用意してもらうのめんどくさいし」(ブラック 115 経由)・11-23「てか開発版でもURL短くできんのかね」→ 案ア「アで」(ブラック 160 経由)
   - 本番の短い URL を開く: 本番 `https://exiledesk.com/r/<id>` の返す HTML から `#recipe=` の中身を抜いて `/web.html#recipe=…` へ送る (付けた ?off= などはそのまま渡す)。開発から本番へは送らない (読むのは本番の公開の URL 1 回だけ)。
   - 開発版の木の短い URL: 「URL をコピー」・X に出す の URL は `http://localhost:1440/r/d-<10 字>`。開発サーバーが中身を `~/.exiledesk/dev-short/<id>.txt` (repo の外 = git に入らない、worktree どうしで同じ所) に預かり (POST `/r/dev-new`)、開くと `/web.html#recipe=…` へ送る。開けるのはこの PC の開発版だけ。id は `d-` で始まり本番の id (8 字、`-` 無し) とぶつからない。預けられない時は長い URL。1461 などの本番の作りは今のまま長い URL (S-103b)。
   - レシピの URL を貼る欄 (レシピのページ・ベースを選ぶページ・ツリーの上の帯) に短い URL (本番・開発どちらも) を貼って「開く」/ Enter でも開く: 画面が `/r/<id>?raw=1` を読み、この口が `location.replace("/#recipe=…")` の HTML を返す (本番の画面は同じ所の `/r/<id>` を読む)。
   - 作り `scripts/vite-recipe-short.mjs` (apply: "serve")・`recipe-share` の treeShortUrl (`import.meta.env.DEV` の時だけ)・shortCodeOf。
-- **Y-70c 開発版 1440 は画面に入らない所の書き込みで読み直さない (11-18)**: 開発サーバー (vite.web.config.ts の server.watch.ignored) は progress/・docs/・tests/・server/・shots/・dist/・dist-web/・*.md・*.log・*.out を見張らない。前はほかのセッションの書き込み (回しの記録・設計図・テストの出力) のたびに開いているページが丸ごと読み直され、共有 URL を開く途中なら `#recipe=` が落ちてベース選びへ移り (開いた後に URL から外すため)、画面の確かめも途中で止まった。src の書き換えは今どおり読み直す。本番の作りは変わらない。 — 開発用の道具 (本番に入らない) / シミュ手伝い 93 の調べ (1440 の出力に page reload docs/…・progress/… が数十秒おき)、ブラック 134 の案 A
+- **Y-70c 開発版 1440 は画面に入らない所の書き込みで読み直さない**: 開発サーバー (vite.web.config.ts の server.watch.ignored) は progress/・docs/・tests/・server/・shots/・dist/・dist-web/・*.md・*.log・*.out を見張らない (ほかのセッションの書き込みで開いているページが読み直されない)。src の書き換えは読み直す。本番の作りは変わらない。 — 開発用の道具 (本番に入らない) / シミュ手伝い 93 の調べ (1440 の出力に page reload docs/…・progress/… が数十秒おき)、ブラック 134 の案 A
 - **Y-71 手元の環境は本番に書かない**: 1460 / 1461 は本番の wrangler.jsonc のまま workerd で立てるが、D1 は手元の写し、記録は Y-64。dist-web (本番に出す物) を触らない。
   - 有効。出どころ: 10-24 (docs/org/analytics/notes/2026-10-24-local-prod-env.md、scripts/preview-prod.mjs)。確かめ: Y-102。
   - 例外: 開発版 (1440・1461) から要望を送ると本番に届く (preview-prod.mjs「本番の /boot.json を読むだけ。要望を送ると本番に届く」)。有効。出どころ: オーナー 10-28「おｋ」(今のまま)。
@@ -210,8 +209,8 @@
 - **Y-83 検索の入口は人が書いた記事**: 検索に出すページはブログ・FAQ など人が書いて独自の数字のある物 (書き方は docs/org/blog/README.md)。巡回だけの Bot (SemrushBot) は robots.txt で止める。
   - 有効。出どころ: オーナー 10-22 (AdSense 不合格への答え)、10-25 (robots.txt)。確かめ: public/robots.txt、Search Console。
 - **Y-84 ベースのページ (/bases/・/en/bases/) は消して 410 を返す**: build-seo-pages.mjs はベースのページを作らず (MAKE_BASES = false、サイトマップだけ書く)、`/bases`・`/bases/*`・`/en/bases`・`/en/bases/*` は Worker (server/web/gone.js) が 410 Gone と小さい案内 (クラフト台・ブログへ) を返す。ヘッダー・フッター (読み物の HTML・ビルドの台本・クラフト台の WebFooter.vue)・トップ (web.html の noscript)・固定ページの本文から「ベース一覧」の導線を日英いっしょに外す。robots.txt では止めない (Googlebot が 410 を見に来られるように)。Search Console の「削除」で接頭辞 `https://exiledesk.com/bases/`・`https://exiledesk.com/en/bases/` を隠すのはオーナー。`/?base=` (Y-16) はそのまま。410 の分だけ Worker を通るのは Y-101 の例外 (Bot の巡回が残る間だけ枠を食う)。
-  - 有効 (10-31。本番で /bases/gold-ring・/en/bases/ が 410 を確かめた)。オーナー OK「Aで」と導線の見た目「どっちもそれで出して」10-31、e86899700。出どころ: オーナー 10-31「ベースが消えないんだよな これいみないんじゃないかと思うが」→ 案 A (410 + Search Console の削除)「Aで」(ブラック 20 経由、リサーチ adsense-sc-1031.md)。前の noindex で残す決め (Y-82 の /bases/ の分、10-22) は撤回。確かめ: 出した後に `curl -I https://exiledesk.com/bases/gold-ring` が 410、dist-web に bases/ が無い、sitemap に /bases が無い、server/web/wrangler.jsonc の run_worker_first に /bases/* がある (Y-101)。
-  - 追記 (11-09、有効 =本番入り): 整理した記事も同じ Worker で返す。消した記事 (gone.js の `BLOG_GONE`) は `/blog/<slug>`・`/en/blog/<slug>` (末尾の / あり・なし) が 410、ほかとまとめた記事 (`BLOG_MOVED`) は同じ言葉の受け皿の記事へ 301。足す時は wrangler.jsonc の run_worker_first に 4 本ずつ足す。消した住所を早く落とすため、build-seo-pages.mjs は一時サイトマップ `/sitemap-removed.xml` (消したベースのページ・整理した記事・前に消した読み物、lastmod は消した日、記事は gone.js から読む) も書く。robots.txt と sitemap.xml には書かず、オーナーが Search Console で送る。登録済みが今の頁数近くまで減ったら REMOVED_SITEMAP を false に戻す。出どころ: オーナー 11-09「レベル低いページ消したい」「出して」(ブラック 69 経由、表は docs/org/blog/notes/2026-11-09-article-review.md)。確かめ: 写しで消した記事 → 410、まとめた記事 → 受け皿へ 301、/sitemap-removed.xml → 200、static.mjs の Y-101 (記事の住所が run_worker_first にある)。
+  - 有効。出どころ: オーナー 10-31「ベースが消えないんだよな これいみないんじゃないかと思うが」→ 案 A (410 + Search Console の削除)「Aで」(ブラック 20 経由、リサーチ adsense-sc-1031.md)。確かめ: `curl -I https://exiledesk.com/bases/gold-ring` が 410、dist-web に bases/ が無い、sitemap に /bases が無い、server/web/wrangler.jsonc の run_worker_first に /bases/* がある (Y-101)。
+  - 記事も同じ: 整理した記事も同じ Worker で返す。消した記事 (gone.js の `BLOG_GONE`) は `/blog/<slug>`・`/en/blog/<slug>` (末尾の / あり・なし) が 410、ほかとまとめた記事 (`BLOG_MOVED`) は同じ言葉の受け皿の記事へ 301。足す時は wrangler.jsonc の run_worker_first に 4 本ずつ足す。消した住所を早く落とすため、build-seo-pages.mjs は一時サイトマップ `/sitemap-removed.xml` (消したベースのページ・整理した記事・前に消した読み物、lastmod は消した日、記事は gone.js から読む) も書く。robots.txt と sitemap.xml には書かず、オーナーが Search Console で送る。登録済みが今の頁数近くまで減ったら REMOVED_SITEMAP を false に戻す。出どころ: オーナー 11-09「レベル低いページ消したい」「出して」(ブラック 69 経由、表は docs/org/blog/notes/2026-11-09-article-review.md)。確かめ: 写しで消した記事 → 410、まとめた記事 → 受け皿へ 301、/sitemap-removed.xml → 200、記事の住所が run_worker_first にある (Y-101)。
 
 ### J. セキュリティ
 
@@ -243,10 +242,10 @@
   - 有効。確かめ: server/web/wrangler.jsonc の run_worker_first、server/signal/wrangler.jsonc に main が無い、本番で叩いて Worker の回数が増えない (棚卸し 10-25 の数え方)。
 - **Y-102** 1460・1461・1440 から本番の D1 (logs・shares)・AE に記録が届かない (決めは Y-64)。
   - 有効。確かめ: コードを読む (no-log.ts・preview-prod.mjs の送り先)。本番の D1 に手元の版の記録が無いかはサーバー管理人の日報。
-- **Y-103** /boot.json が取れなくても画面は相場の控えで開いて動く。
-  - 確かめ: 1460 (既定は /boot.json が 404)。
-- **Y-104** 出した直後も、1 つ前の版の /assets/ の塊が 200。
-  - 有効。確かめ: Y-33 と同じくコードを読む。出した後の確かめは R-10 (版の番号だけ) なので別には見ない (前は出した直後の確かめ docs/org/analytics/notes/2026-10-24-local-prod-env.md の (4))。(Y-104 は出した直後の本番だけ)。
+- **Y-103** /boot.json が取れなくても画面は相場の控えで開いて動く (Y-41)。
+  - 有効。確かめ: 1460 (既定は /boot.json が 404)。
+- **Y-104** 出した直後の本番でも、1 つ前の版の /assets/ の塊が 200 (Y-33)。
+  - 有効。確かめ: Y-33 と同じくコードを読む (出した後は R-10 の版の番号だけで、別には見ない)。
 - **Y-105** 本番のページを移るたびに screen の記録が 1 つ出る (Y-13)。
   - 有効。確かめ: コードを読む (page.ts の分かれ道 → track.ts の screen の道。手元は記録しない作りなので画面では数えない)。本番の数はサーバー管理人の日報。
 
@@ -260,4 +259,4 @@
 
 ## ⑦ 残っている仮・未決
 
-今は無し。10-28 に 1〜6 は片付いた (1 → Y-32 の /tree/、2 → Y-66、3 → Y-76、4 → Y-17、5 → Y-72、6 → Y-71 の例外)。7 (見張りの無い不変条件) は 10-29 に片付いた (残りは Y-90・Y-104 の確かめへ)。番号はほかから指されるので付け替えない。
+今は無し (片付いた物は記録の紙)。
