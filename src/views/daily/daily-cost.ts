@@ -45,6 +45,11 @@ export const NO_FRAC_AIMS: Readonly<Record<string, { mods: readonly string[]; no
     mods: ["Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon"],
     note: ["このお題は聖別を入れて組むクラフトです。ミニオンのレベルはフラクチャーできません。", "This topic is meant to be crafted with Sanctification. Minion skill levels cannot be fractured."],
   },
+  // 11-25 オーナー「今日のお題はこっちが任意で調整しよ。昨日と同じく聖別お題でスキル４不可にしてティア１オールで」(ブラック 167 経由)
+  "2026-11-25": {
+    mods: ["Wands/GlobalIncreaseSpellSkillGemLevelWeapon"],
+    note: ["このお題は聖別を入れて組むクラフトです。スペルスキルのレベル +4 はフラクチャーできません。", "This topic is meant to be crafted with Sanctification. The +4 Spell Skill level mod cannot be fractured."],
+  },
 };
 /** その日のお題でフラクチャーできない MOD の決まり (無ければ null) */
 export const noFracOf = (day: string | undefined): (typeof NO_FRAC_AIMS)[string] | null => (day ? NO_FRAC_AIMS[day.replace(/^d/, "")] ?? null : null);

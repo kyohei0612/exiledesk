@@ -10,7 +10,7 @@ import { craftStage as s } from "../../state/craft-stage";
 import { emuPostAsk } from "../../state/emulator/to-daily";
 import { clearPostItem, loadPostItem, postItem } from "../../state/emulator/post-slot";
 import { goDaily } from "./daily-open";
-import { itemFromEmu, itemFromText, postBlock, postFractured, shownBad, type PostItem } from "./daily-aims";
+import { itemFromEmu, itemFromText, postBlock, postFractured, type PostItem } from "./daily-aims";
 import { myNick, postBox, type BoxError, type DailyBoxItem } from "./daily-api";
 import { boxModsOk, genesisWhy } from "./daily-check";
 import { srcOfEmu, srcOfPaste, type PostSrc } from "./daily-post-src";
@@ -44,8 +44,6 @@ const block = computed(() => {
   if (!p) return null;
   return postBlock(p, true) ?? (d && !boxModsOk(d, p.base, p.aims) ? notFull() : null); // 数の止めは D-14e (スイッチ dailyBoxAnyMods の下では MOD が 1 つ以上なら通す)
 });
-/** 赤字で出す行 (true の時は読めなかった行だけ = 2 行で 1 つの MOD のもう 1 行・トレードの合計の行は出さない) */
-const bads = computed(() => (item.value ? shownBad(item.value, true) : []));
 /** 読んだ品のフラクチャーの印 (狙いと同じ順。確かめのカードに出すだけ、お題には引き継がない。D-14b) */
 const fracs = computed(() => (item.value ? postFractured(item.value) : []));
 /** 中のエミュの品を持って確かめの画面へ (D-12) */
@@ -124,10 +122,7 @@ const failText = (e: BoxError): string =>
       <!-- 狙いは完成形のカード (D-37e)。読めなかった行だけ文で下に -->
       <DailyAimCard v-if="item.aims.length" data-daily-post-aims class="mb-3" :base="item.base" :ilvl="item.ilvl" :aims="item.aims" :fractured="fracs" :quality="item.quality" :ele="ELE_POST" />
       <p v-if="fracs.some(Boolean)" data-daily-post-frac-note class="mb-3 text-[14px] opacity-80">{{ tr("フラクチャーはお題には引き継がれません (挑戦する人が選びます)。", "Fractured mods aren't carried into the challenge (each challenger picks their own).") }}</p>
-      <ul v-if="bads.length" class="mb-3 text-[15px]">
-        <li v-for="b in bads" :key="b.line" data-daily-post-bad class="py-0.5 text-[var(--exile-color-signal-down)]">{{ b.line }} ({{ b.why }})</li>
-      </ul>
-      <p v-if="bads.length && item.aims.length" data-daily-post-bad-note class="mb-3 text-[14px] opacity-80">{{ tr("赤字の行はお題に入りません (読めた MOD だけがお題になります)。", "The lines in red won't be part of the challenge (only the mods that were read are used).") }}</p>
+      <!-- 読めなかった行は出さない (中の読みの都合を見せると混乱する。D-14b、オーナー 11-25 案イ)。読めた MOD だけがカードに出てお題になる -->
       <label class="mb-3 block text-[14px]">{{ tr("ひと言 (なくてもよい)", "A short note (optional)") }}
         <input v-model="note" data-daily-post-note type="text" maxlength="80" class="daily-input mt-1 w-full" />
       </label>

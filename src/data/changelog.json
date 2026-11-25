@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.799",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "今日のデイリーのお題に、全てのスペルスキルのレベル +4 はフラクチャーできないという注意書きを出すようにしました",
+    "en": "Today's Daily challenge now notes that +4 to Level of all Spell Skills cannot be Fractured"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの投稿の確認画面で、読み取りの中の都合の赤字を出さないようにしました",
+    "en": "The Daily submission confirmation screen no longer shows red text from internal parsing details"
+   }
+  ]
+ },
+ {
   "v": "0.1.798",
   "date": "2026-11-25",
   "items": [
@@ -764,24 +782,6 @@
     "area": "",
     "text": "シミュレーター: ツリーで、冒涜で付いた MOD も狙いの段の一番下で表示するようにしました。発現で段を選んだ MOD は、選んだ段で表示されます (見た目だけで、100 人回しの結果は変わりません)",
     "en": "Simulator: in the tree, desecrated mods are now shown at the lowest tier you are aiming for, and mods placed through the reveal window show the tier you chose (display only; 100-player runs are unchanged)"
-   }
-  ]
- },
- {
-  "v": "0.1.759",
-  "date": "2026-11-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ブラウザーの保存の枠が一杯でレシピの保存・削除が黙って入らず、更新のたびに消したレシピが戻る・新しいレシピが消える事があったのを直しました (重複の控えを空け、一覧の並びを正す)",
-    "en": "Simulator: fixed recipes silently failing to save or delete when browser storage was full (deleted recipes came back and new ones vanished after updates). Duplicate backups are now cleared and the list order is restored."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 終わった日の挑戦の記録を小さくして、端末の保存場所がいっぱいになりシミュレーターのレシピが保存できなくなる事があったのを直した",
-    "en": "Daily: finished days' challenge records are now kept small, fixing cases where the browser storage filled up and Simulator recipes could no longer be saved"
    }
   ]
  }
