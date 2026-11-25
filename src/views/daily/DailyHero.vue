@@ -8,7 +8,7 @@ import { DAILY_SKIN_KEY } from "./skin/skin";
 import { tr } from "../../i18n/lang";
 import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
-import { useViewOnlyWidth } from "../../utils/use-phone";
+import { useViewOnly } from "../../utils/view-only";
 import { goDaily } from "./daily-open";
 import { canStartAt, DAY, getTry, H16, JST, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, type DailyTopic } from "./daily-api";
 import { phoneDevice } from "../../utils/phone-pc-view";
@@ -23,7 +23,7 @@ import { zeroRanked } from "./daily-score";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
 /** 挑戦できない幅 (D-70 = 768 未満) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
-const narrow = useViewOnlyWidth();
+const narrow = useViewOnly();
 const pcOn = phoneDevice();
 const phone = computed(() => narrow.value || pcOn);
 /** 今日のお題の期間 (16:00 から次の日の 16:00、JST。D-50k、導線 5) */

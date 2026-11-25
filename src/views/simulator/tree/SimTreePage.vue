@@ -18,7 +18,7 @@ import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import SiteSkinPicker from "../../../components/for-share/SiteSkinPicker.vue";
 import PhoneViewPage from "../phone/PhoneViewPage.vue";
 import TreeJewelNote from "./TreeJewelNote.vue"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
-import { VIEW_ONLY_MAX, useViewOnlyWidth } from "../../../utils/use-phone";
+import { isViewOnly, useViewOnly } from "../../../utils/view-only";
 import TreeBox from "./TreeBox.vue"; import { useTreeDraft } from "./use-tree-draft"; import { useActLog } from "./act-log";
 import TreeOverlays from "./TreeOverlays.vue"; import SimTutorialGuide from "../tutorial/SimTutorialGuide.vue"; import TreeGoalCard from "./TreeGoalCard.vue"; import { simAct, simOp } from "../../../web/track";
 import { tidyView } from "./use-row-settle";
@@ -62,7 +62,7 @@ import { phoneGoalSteps } from "../phone/phone-goal-steps";
 const t = useTree();
 const doc = t.doc;
 /** 見るだけの幅 (768 未満、S-94g) = 見るだけの 1 画面 PhoneViewPage。組む動き・ベース選びへの移り・離れる時の確かめは止める */
-const viewWidth = useViewOnlyWidth();
+const viewWidth = useViewOnly();
 /** スマホの端末はベース選び・完成の MOD を組める (S-94l2、phoneGoalSteps)。見るだけはツリーの段だけ */
 const PHONE_GOAL = phoneGoalSteps();
 const viewPhone = computed(() => viewWidth.value && !(PHONE_GOAL && treeStep.value !== "tree"));
@@ -137,10 +137,10 @@ function measureRow(): void {
   const z = pageZoom();
   // スマホの形 (1280 未満、U-53) はボタンが何段にも折り返して残りが 240px ほどになり、木がほとんど見えず道具の帯がスタートの箱に重なった (10-23 モンキー 5)。
   // 画面の高さの 7 割は取り、はみ出す分はページを縦に送る
-  const phoneMin = innerWidth < VIEW_ONLY_MAX ? Math.round((innerHeight / z) * 0.72) : 200;
+  const phoneMin = isViewOnly() ? Math.round((innerHeight / z) * 0.72) : 200;
   if (trimH !== innerHeight) { trim = 0; trimH = innerHeight; }
   rowH.value = Math.max(phoneMin, Math.floor(innerHeight / z - (el.getBoundingClientRect().top + window.scrollY) / z - ROW_BOTTOM) - trim);
-  if (innerWidth < VIEW_ONLY_MAX) return;
+  if (isViewOnly()) return;
   requestAnimationFrame(() => {
     const h = document.documentElement, over = h.scrollHeight - h.clientHeight;
     if (over > 0 && rowH.value > phoneMin) { const d = Math.ceil(over / Math.min(1, pageZoom())) + 1; trim += d; rowH.value = Math.max(phoneMin, rowH.value - d); }
@@ -374,7 +374,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
-  <section data-tree-page class="min-w-0 flex-1 p-4 max-[48rem]:px-2">
+  <section data-tree-page class="min-w-0 flex-1 p-4 vo:px-2">
     <!-- 768 未満は見るだけの 1 画面 (PhoneViewPage)、768 以上は PC の木で組む (S-94g。質問で進める形 PhoneTreePage は 11-08 夜に外した、オーナー「768組めそうならそれ以降はＰＣ表示でいいと思う」) -->
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
@@ -383,13 +383,13 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
     <template v-else>
     <!-- 題の帯「クラフトの道 (ツリー)」はツリーのページでは出さない (10-26 夜オーナー「いらんわ」)。流れの帯は木の枠の中の一番上 -->
     <!-- ベース選びの段だけ、エミュのベース選び (StageBasePage) と同じ「ベースを選ぶ」の銘板の帯 (U-49。11-03 オーナー「ヘッダー表示してあげていいよシミュも」) -->
-    <h1 v-if="t.goalInline.value && t.goalPage.value === 1" data-sim-base-band class="g-tabbar g-brush mb-3 flex min-w-0 items-center px-8 text-[22px] max-[48rem]:!min-h-[40px] max-[48rem]:px-6 max-[48rem]:text-[17px] tracking-[0.18em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]"><span class="g-plate">{{ tr("ベースを選ぶ", "Choose a base") }}</span></h1>
+    <h1 v-if="t.goalInline.value && t.goalPage.value === 1" data-sim-base-band class="g-tabbar g-brush mb-3 flex min-w-0 items-center px-8 text-[22px] vo:!min-h-[40px] vo:px-6 vo:text-[17px] tracking-[0.18em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]"><span class="g-plate">{{ tr("ベースを選ぶ", "Choose a base") }}</span></h1>
     <!-- エミュレーター / シミュレーター β の切り替え (エミュの画面の帯と同じ共通の部品、10-23 オーナー「帯を 1 つにして両方に」) -->
     <div class="mb-3 flex flex-wrap items-center gap-2"><ModeTabs /><SiteSkinPicker class="ml-auto" /></div><!-- 色はタブの行の右端 (U-49) -->
     <TreeJewelNote /><!-- ジュエルの木を開かなかった時の 1 行 (S-12f、スイッチ jewelLock) -->
     <TreeOverlays /><TreeHandPage v-if="panel?.kind === 'hand' && panelBox" :key="`h-${panel.id}`" :box-id="panel.id" :current="panelBox.hand" @pick="pickHand" @skip="skipChaos" @clear="clearHandOf" @close="closeHand" @aim="panel = { kind: 'aim', id: panel!.id }" />
     <TreePanelPage v-else-if="panel && panelBox" :key="`${panel.kind}-${panel.id}`" :kind="panel.kind === 'split' || panel.kind === 'note' ? panel.kind : 'aim'" :box-id="panel.id" :current="panel.add ? null : panelBox.aim" :adding="!!panel.add" @pick="pickAim" @close="simOp('cancel', panel?.add ? 'side-plus' : panel?.kind === 'aim' ? 'aim-pick' : panel?.kind ?? ''); panel = null" />
-    <div v-show="!t.goalInline.value" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex flex-col gap-2 px-3 pb-0.5 pt-2 max-[48rem]:px-0.5" :class="full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : '-mb-3.5'">
+    <div v-show="!t.goalInline.value" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex flex-col gap-2 px-3 pb-0.5 pt-2 vo:px-0.5" :class="full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : '-mb-3.5'">
       <!-- 流れの 4 段の帯 (今どこにいるか、10-24 オーナー): 上のタブの下、木の枠の中の一番上に小さく (10-26 夜オーナー「普通出すのはタブの下」「ここは枠内でしょ」)。右上の「← 戻る」は置かない -->
       <!-- 11-11 オーナー「上も余りまくってるし」「1行でいいだろこんなん」: 手順の段と下の帯を 1 行に並べる。入りきらない幅だけ帯が次の行へ折り返す (帯の basis は道具が全部見える幅 950px、帯の中は今までどおり横に送る) -->
       <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (S-104d) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->

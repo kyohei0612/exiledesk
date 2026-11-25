@@ -11,7 +11,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useDismiss } from "../../utils/use-dismiss";
 import Icon from "../../components/ui/Icon.vue";
-import { useViewOnlyWidth } from "../../utils/use-phone";
+import { useViewOnly } from "../../utils/view-only";
 import { quickSave, unsaved } from "./tree/tree-save";
 import { currentTreeRecipe, currentTreeRecipeId, duplicateTreeRecipe, exportTreeRecipes, importTreeRecipes, overwriteTreeRecipe, removeTreeRecipe, renameTreeRecipe, restoreTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe, touchedAtTree, treeRecipes, type TreeRecipe } from "../../state/simulator/tree-recipes";
 import { askLeave, openTreePage, setLeaveGuard } from "../../web/page";
@@ -29,7 +29,7 @@ import TreeRoomModal from "./tree/TreeRoomModal.vue";
 
 const t = useTree();
 /** シミュの見るだけの幅 (S-94d): できるのは 開く・URL をコピー・URL を貼って開く・消すだけ */
-const viewWidth = useViewOnlyWidth();
+const viewWidth = useViewOnly();
 const view = computed(() => viewWidth.value);
 const baseName = (r: TreeRecipe): string => tr(jaTypeName(r.tree.base), r.tree.base);
 /** 1 枚の要約 (ベースの絵・完成の狙い・印・空の木か。帯の小窓と同じ) */

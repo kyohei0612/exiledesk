@@ -104,7 +104,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
 </script>
 
 <template>
-  <section data-tree-run-report class="nodrag nopan pointer-events-auto absolute right-3 top-3 z-40 flex max-h-[calc(100%-24px)] w-[360px] flex-col overflow-hidden rounded-xl border border-amber-400/40 bg-[#14100b]/[0.97] text-[13px] text-[#e6dcc6] shadow-[0_10px_30px_rgba(0,0,0,0.7)] max-[48rem]:inset-x-2 max-[48rem]:bottom-2 max-[48rem]:top-auto max-[48rem]:max-h-[72%] max-[48rem]:w-auto">
+  <section data-tree-run-report class="nodrag nopan pointer-events-auto absolute right-3 top-3 z-40 flex max-h-[calc(100%-24px)] w-[360px] flex-col overflow-hidden rounded-xl border border-amber-400/40 bg-[#14100b]/[0.97] text-[13px] text-[#e6dcc6] shadow-[0_10px_30px_rgba(0,0,0,0.7)] vo:inset-x-2 vo:bottom-2 vo:top-auto vo:max-h-[72%] vo:w-auto">
     <header class="flex items-center gap-2 border-b border-white/10 px-3 py-2">
       <b class="text-[14px] text-amber-200">{{ test ? driveHead(result.n) : tr(`${result.n} 人回した結果`, `Result of ${result.n} runs`) }}</b>
       <DataNote v-if="!test" small :text="tr('目安', 'Estimate')" :hint="ODDS_NOTE(result.n)" />
@@ -155,7 +155,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
       <p v-if="result.firstTry" data-tree-run-first-try :data-end="result.firstTry.end" class="-mt-2 break-true text-[12px] leading-snug" :class="result.firstTry.end === 'done' ? 'text-emerald-200/90' : 'text-[#a99d86]'">{{ firstTryLine(result.firstTry) }}<span class="ml-1 opacity-70">{{ tr("1 人の例 (運でぶれる)", "One example run (luck varies)") }}</span></p>
       <!-- この始め方のベースの値段 (取引所の値段を手で入れる。入れると回し直さずに 1 個の神へ足し直す = use-tree-run の withStartCost、10-25 オーナー) -->
       <div data-tree-run-report-start class="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1.5">
-        <h4 class="mb-1 truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-true text-[12px] text-[#a99d86]">{{ tr(`ベースの値段 · ${startName(t.doc.value)}`, `Base price · ${startName(t.doc.value)}`) }}</h4>
+        <h4 class="mb-1 truncate vo:overflow-visible vo:whitespace-normal vo:break-true text-[12px] text-[#a99d86]">{{ tr(`ベースの値段 · ${startName(t.doc.value)}`, `Base price · ${startName(t.doc.value)}`) }}</h4>
         <div class="flex items-center gap-2">
           <NumStep data-tree-run-report-price :model-value="priceIn" width="w-24" placeholder-text="—" @update:model-value="t.setStartPrice" /><span>{{ tr("神", "div") }}</span>
           <button type="button" data-tree-run-report-search class="g-btn sm ml-auto" :disabled="!searchKind || !ts.can(searchKind)" :title="searchKind ? tr('取引所で探す (開くだけ。値段は手で入れる)', 'Search the trade site (opens it; type the price yourself)') : tr('ノーマル・フラクチャー済みの始め方で探せる', 'Available for normal and fractured starts')" @click="searchKind && ts.search(searchKind)">{{ tr("取引所で探す", "Search trade") }}</button>
@@ -174,14 +174,14 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
       <div v-if="!test" data-tree-run-report-uses>
         <h4 class="mb-1 text-[12px] text-[#a99d86]">{{ tr("カレンシー別の数 (1 人あたり)", "Currency used (per run)") }}</h4>
         <div v-for="u in uses.slice(0, SHOW)" :key="u.k" class="flex items-center gap-2 py-0.5">
-          <span class="min-w-0 flex-1 truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-true">{{ u.name }}</span>
+          <span class="min-w-0 flex-1 truncate vo:overflow-visible vo:whitespace-normal vo:break-true">{{ u.name }}</span>
           <span class="shrink-0 tabular-nums text-[#a99d86]">{{ tr(`${div(u.n)} 個`, `×${div(u.n)}`) }}</span>
           <span class="w-16 shrink-0 text-right tabular-nums">{{ div(u.div) }} {{ tr("神", "div") }}</span>
         </div>
         <div v-if="uses.length > SHOW" class="flex py-0.5 text-[#a99d86]"><span class="flex-1">{{ tr(`ほか ${uses.length - SHOW} 種`, `${uses.length - SHOW} more`) }}</span><span class="w-16 text-right tabular-nums">{{ div(rest) }} {{ tr("神", "div") }}</span></div>
         <!-- (S-70d) 確定フラクチャーで足した始まりの品 (作り直し)。上の合計と 1 個の値段が合うように -->
         <div v-if="startRedo" data-tree-run-report-start-redo class="flex items-center gap-2 py-0.5">
-          <span class="min-w-0 flex-1 truncate max-[48rem]:overflow-visible max-[48rem]:whitespace-normal max-[48rem]:break-true">{{ tr("始まりの品 (作り直し)", "Starting item (redo)") }}</span>
+          <span class="min-w-0 flex-1 truncate vo:overflow-visible vo:whitespace-normal vo:break-true">{{ tr("始まりの品 (作り直し)", "Starting item (redo)") }}</span>
           <span class="shrink-0 tabular-nums text-[#a99d86]">{{ tr(`${div(startRedo.n)} 個`, `×${div(startRedo.n)}`) }}</span>
           <span class="w-16 shrink-0 text-right tabular-nums">{{ div(startRedo.div) }} {{ tr("神", "div") }}</span>
         </div>
