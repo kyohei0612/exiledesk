@@ -40,7 +40,7 @@ import { catalystTagOf } from "../sim-engine/hand-effect";
  * ☑ した完成形に無いエッセンスは、その後の箱でも ☑ の印のある人には狙い (消えたら「狙いが消えた」)。前は完成形の札だけで絞り、☑ しても外れに戻って
  * 「エッセンスが消えて外れが残った」と「外れが消えてエッセンスが残った」が同じ枠で合流した (11-08 オーナー「エッセンスかも扱い　残す方の挙動かなこれ」)
  */
-const contentAims = (data: PatchData, doc: TreeDoc): Aim[] => (flag("aimsOnce") ? onceHeld(AIMS, doc, () => contentRaw(data, doc)) : contentRaw(data, doc));
+const contentAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(AIMS, doc, () => contentRaw(data, doc));
 /** 中身の狙いの組の鍵 (配置の覚え S-196j の木全体の鍵に入れる) */
 export const contentAimsKey = (data: PatchData, doc: TreeDoc): string => JSON.stringify(contentAims(data, doc));
 // 単体で選んだ火・冷気・雷の札 (eleOne) もほかの MOD の札と同じく入れる (印は本物の modId、S-10h2 ⑧)。同じ印の札がもうあれば足さない
@@ -52,7 +52,7 @@ const contentRaw = (data: PatchData, doc: TreeDoc): Aim[] => {
 /** ☑ の印 (aimed) の付いた中身の狙いの札 */
 const aimedAims = (data: PatchData, doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] => contentAims(data, doc).filter((a) => aimed.has(markOf(doc, a)));
 /**
- * (スイッチ aimsOnce) 狙いの組・木の族は木が変わらない間 (holdDocSig の 1 回の中) は 1 回だけ作る。どれも箱を全部なめるので、配置を作る間に箱ごとに作ると
+ * 狙いの組・木の族は木が変わらない間 (holdDocSig の 1 回の中) は 1 回だけ作る。どれも箱を全部なめるので、配置を作る間に箱ごとに作ると
  * 箱の数の 2 乗になった (171 箱の木で手を置く時の CPU の 6 割、11-17 オーナー「またつける時フリーズする」)。外 (木を書き換える途中) では毎回作る = 結果は同じ
  */
 const AIMS = new WeakMap<TreeDoc, [number, Aim[]]>(), FAMS_HELD = new WeakMap<TreeDoc, [number, ReadonlySet<string>]>();
@@ -148,8 +148,8 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
 // eleJunk = 体の外れの数えで「いずれか」の札を使わない (一般の火・冷気・雷耐性は全部外れの数に入る。付いている本数は keys の n 番で見る)。
 // 精査の混ざり (tree-frame の bestOf) だけが使う: 狙い無しの手で 2 つ目の元素耐性が付いた人 (外れに数えない、S-10h ③) と外れが付いた人を同じ形と見る
 export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string>, eleJunk = false): { keys: Set<string>; miss: MissAims; body: string } {
-  // (スイッチ veilStoneAim、S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
-  const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, flag("veilStoneAim") ? [...goals, ...stonesOn(data, doc, it)] : goals);
+  // (S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
+  const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, [...goals, ...stonesOn(data, doc, it)]);
   const keys = new Set<string>();
   for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) keys.add(markOf(doc, g)); const w = g && flag("wayJoin") && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); } // (スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
@@ -196,7 +196,7 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
 /** 木の族 = 完成形の狙いと、木の手で付けるエッセンスの MOD の系統 (E-11a)。外れの印 (S-200 ② の (g)) で見る */
 const FAMS = new WeakMap<PatchData, Map<string, ReadonlySet<string>>>();
 export function treeFamilies(data: PatchData, doc: TreeDoc): ReadonlySet<string> {
-  return flag("aimsOnce") ? onceHeld(FAMS_HELD, doc, () => familiesRaw(data, doc)) : familiesRaw(data, doc);
+  return onceHeld(FAMS_HELD, doc, () => familiesRaw(data, doc));
 }
 function familiesRaw(data: PatchData, doc: TreeDoc): ReadonlySet<string> {
   const ids = [...new Set([...(doc.memoAims ?? []).map((a) => a.modId), ...Object.values(doc.boxes).flatMap((b) => essenceModOf(b.hand?.currency) ?? [])])].sort();
@@ -259,26 +259,26 @@ export const looseKey = (k: string): string => k.replace(/#d\d+\.\d+#c\d+\.\d+#a
 /** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、S-201c) */
 export const keyForBox = (doc: TreeDoc, to: string, k: string): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to), needsBoneFree(doc, to)));
 /**
- * (スイッチ failRuneFree、S-60e) 失敗の箱 (外れ・狙いが消えた・外れが消えた) へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
+ * (S-60e) 失敗の箱 (外れ・狙いが消えた・外れが消えた) へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
  * ルーンは失敗で外れないので、失敗の道でルーン付きと無しの同じ形を別の箱にすると、ルーンの手をもう 1 回置かせることになる。当たり・打った後・完成の判定は今どおり見る
  */
 const FAIL_OUTS: ReadonlySet<string> = new Set(["junk", "lost", "junkGone"]);
 /** 失敗の箱か (S-60g の見本 = box-card の runeFirst は失敗の箱だけ) */
-export const failRuneFreeAt = (doc: TreeDoc, to: string): boolean => flag("failRuneFree") && FAIL_OUTS.has(doc.boxes[to]?.out ?? "") && !runeHandAt(doc, to);
+export const failRuneFreeAt = (doc: TreeDoc, to: string): boolean => FAIL_OUTS.has(doc.boxes[to]?.out ?? "") && !runeHandAt(doc, to);
 /** ルーンを刺す手の箱 (手の鍵 rune:<名前>[@n])。この箱へ入る比べはルーンの組を見る = 刺さった人は刺した後の箱へ移る (飛ばす) */
-const runeHandAt = (doc: TreeDoc, to: string): boolean => (flag("runeFreeAll") && !!doc.boxes[to]?.hand?.currency.startsWith(RUNE_PREFIX));
+const runeHandAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to]?.hand?.currency.startsWith(RUNE_PREFIX);
 /**
- * (スイッチ runeFreeAll、S-60g3 11-18) 箱の種類を問わず、ルーンを刺す手の箱以外へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
+ * (S-60g3 11-18) 箱の種類を問わず、ルーンを刺す手の箱以外へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
  * 失敗の道でルーンの付いた人が本線の当たりの箱へ戻れず、同じ中身・同じ手の箱をルーン付きでもう 1 本組ませていた (r/ub6AAuwK の b90 → b91、300 人中 254 人が止まり)
  */
-export const runeFreeAt = (doc: TreeDoc, to: string): boolean => flag("failRuneFree") && !!doc.boxes[to] && (flag("runeFreeAll") ? !runeHandAt(doc, to) : FAIL_OUTS.has(doc.boxes[to]!.out));
+export const runeFreeAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to] && !runeHandAt(doc, to);
 /** 中身の鍵の枠の ~r<ルーンの組>.<ソケット数> からルーンの組を外す */
 const noRunes = (k: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, "~r.$2");
 /**
- * (スイッチ runeHandOwn、runeFreeAll の時だけ) ルーンを刺す手の箱へ入る比べは、その手のルーンが刺さっているかだけを見る (ほかのルーンは見ない。ソケットの数は見る)。
+ * (S-60g3) ルーンを刺す手の箱へ入る比べは、その手のルーンが刺さっているかだけを見る (ほかのルーンは見ない。ソケットの数は見る)。
  * 前はルーンの組を全部見たので、外れの道で別のルーンを刺した人が本線のルーンの手の箱にも刺した後の箱にも合わず止まった (11-19 シミュ部長 sim-veil-named の 100 人中 49 人)
  */
-const ownRuneOf = (doc: TreeDoc, to: string): string | null => (flag("runeHandOwn") && runeHandAt(doc, to) ? doc.boxes[to]!.hand!.currency.slice(RUNE_PREFIX.length).replace(/@\d+$/, "") : null);
+const ownRuneOf = (doc: TreeDoc, to: string): string | null => (runeHandAt(doc, to) ? doc.boxes[to]!.hand!.currency.slice(RUNE_PREFIX.length).replace(/@\d+$/, "") : null);
 const ownRunes = (k: string, r: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, (_, set: string, n: string) => `~r${set.split("+").includes(r) ? r : ""}.${n}`);
 /** 箱 to へ入る比べのルーンの見方 (見ない・その手のルーンだけ・全部 = null) */
 const runeCutAt = (doc: TreeDoc, to: string): ((k: string) => string) | null => { if (runeFreeAt(doc, to)) return noRunes; const r = ownRuneOf(doc, to); return r ? (onceRune(r) ? noRunes : (k) => ownRunes(k, r)) : null; }; // 1 つまでのルーンは刺さっているかも見ない (tree-rune-held)
@@ -443,9 +443,9 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       // 箱どうしは枠 (配置) だけで比べる。to に置いた手 (触媒のお告げ・カタリストの n %・光のお告げ・骨・エッセンス) は見ない
       // (11-06 オーナー「同じ枠判定は見るところは枠だけでええからなその後のカレンシーは見なくていいから」、S-60c・S-60d の箱どうしの所を外した)
       if (from === to || !doc.boxes[from] || !doc.boxes[to]) return false;
-      // (スイッチ lowTierBox、S-33g ⑧) 低ティアの箱と違う箱 (普通の外れ・別の狙いの低ティア) は箱どうしでは同じ枠にしない = 自動の ↩・まとめの相手にしない。
+      // (S-33g ⑧) 低ティアの箱と違う箱 (普通の外れ・別の狙いの低ティア) は箱どうしでは同じ枠にしない = 自動の ↩・まとめの相手にしない。
       // 中身の鍵は低い段の A を外れ 1 つと数えるので同じに見えるが、低ティアの人は以後 A が付かない。人の行き先 (fitsItem) は変えない (11-16 オーナー「両方Ａで」)
-      if (flag("lowTierBox") && ltOf(from) !== ltOf(to)) return false;
+      if (ltOf(from) !== ltOf(to)) return false;
       const lf = lvOf(from), lt = lvOf(to);
       if (lf !== lt) {
         // 削減の手前の枠 (l:) を持たない箱 (削減を打った後など) は中身 (名前の印は ☑ どおり) が同じなら枠へ戻る (S-65c ⑩、11-10 オーナー「おｋ」。前は札で比べ、中身が全部同じでも枠に戻れず
@@ -454,7 +454,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
         if (!f || (!lvFits(f.item, f.aimed, to) && !isWhittleHand(doc.boxes[to]!.hand))) return false;
       }
       // to の中身に無い中身が from の見本に出たら、from の中身を作り切らずに違う枠 (同じ枠を探す自動の ↩ は、ほとんどの候補と最初の見本で違う。S-71b ⑲)
-      // (スイッチ failRuneFree) 失敗の箱へは刺さったルーンの組を見ずに比べる
+      // 失敗の箱へは刺さったルーンの組を見ずに比べる
       const rf = runeCutAt(doc, to), strip = (s: ReadonlySet<string> | null): ReadonlySet<string> | null => (s && rf ? new Set([...s].map(rf)) : s);
       const b = strip(contents(to));
       if (!b) return false;

@@ -324,8 +324,8 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   pinDivineMisses(d);
   // 同じ中身は木に 1 箱 (S-51d): 中身の同じ手のある箱が浅い所にあればこの箱を ↩ そこへ、深い所にあればそちらを ↩ この箱へ (手が違っても)
   if (data && d.boxes[at]?.hand) foldAround(d, at, () => judgeMemo(data, d));
-  if (data) syncSameHiUnder(data, d, at); // エッセンスの箱の下の「同格以上」(S-33e ⑦)
-  if (data) { syncSameMod(data, d, d.boxes[at]?.parent ?? null); syncWhittlePre(data, d, d.boxes[at]?.parent ?? null, at); syncLowTier(data, d, at); } // 削減の手前の枠 (S-65c)・低ティアの箱 (S-33g)
+  if (data) syncSameHiUnder(d, at); // エッセンスの箱の下の「同格以上」(S-33e ⑦)
+  if (data) { syncSameMod(d, d.boxes[at]?.parent ?? null); syncWhittlePre(data, d, d.boxes[at]?.parent ?? null, at); syncLowTier(data, d, at); } // 削減の手前の枠 (S-65c)・低ティアの箱 (S-33g)
   linkAllSameHi(d);
   if (data && graded) pruneGradeBelow(data, d, at, onlyOf);
   return at;

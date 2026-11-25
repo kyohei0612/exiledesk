@@ -1,40 +1,27 @@
 /**
  * tree-same-mod-sync.ts — 「エッセンスと同じ MOD」の箱 (S-33e ①・⑥・⑦) を手の結果にそろえる・既定の統合 (tree-hand-plan.ts が 500 行を超えたので分けた、11-16 整理 ③)
  */
-import type { PatchData } from "../../../services/craft-stage/engine";
-import { clearHand, drop, type TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { addOut } from "../../../services/simulator/tree/tree-model-ops";
+import { clearHand, drop, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
-import { needsSameHiUnder, needsSameMod, SAME_HI } from "../../../services/simulator/tree/tree-outcome";
+import { SAME_HI } from "../../../services/simulator/tree/tree-outcome";
 
 /**
- * 「エッセンスと同じ MOD」の箱 (S-33e ①) を箱 a の手の結果にそろえる: 結果の箱のエッセンス / 合金と同じ系統が前の手で付きうれば 1 つ足し、
- * 要らなくなった (エッセンスの手を外した・替えた) 手も ↩ も無い箱は消す。足した箱の id (無ければ null)
+ * 「エッセンスと同じ MOD」の箱 (S-33e ①・⑦) は作らない (S-33e ⑧、前の手で同じ系統が付いた人はエッセンスの箱で止まり)。
+ * 前の版の木に残った箱は、人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す。足した箱の id は無いのでいつも null
  */
-export function syncSameMod(data: PatchData, d: TreeDoc, a: string | null): string | null {
+export function syncSameMod(d: TreeDoc, a: string | null): string | null {
   const p = a ? d.boxes[a] : undefined;
   if (!p?.hand) return null;
-  let made: string | null = null;
-  for (const [hold, key] of [["blocked", undefined], ["skip", SAME_HI]] as const) {
-    const has = p.outs.find((id) => d.boxes[id]?.out === "blocked" && d.boxes[id]?.junkKey === key);
-    if (needsSameMod(data, d, p.id, hold)) {
-      const id = has ?? addOut(d, p.id, "blocked", key);
-      if (!has) made ??= id;
-      if (key) linkSameHi(d, id);
-      continue;
-    }
-    // 要らなくなった (エッセンスの手を外した・替えた) 箱は、人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す
-    const c = has ? d.boxes[has] : undefined;
-    if (c && !c.hand && (!c.back || c.autoBack) && !c.done) { drop(d, [c.id]); p.outs = p.outs.filter((o) => o !== c.id); }
-  }
-  return made;
+  for (const key of [undefined, SAME_HI]) dropStale(d, p, p.outs.find((id) => d.boxes[id]?.out === "blocked" && d.boxes[id]?.junkKey === key));
+  return null;
 }
-/** エッセンス / 合金の手の箱 e の下の「エッセンスと同じ MOD (同格以上)」(S-33e ⑦): 2 つ前より上の手で同格以上が付きうれば 1 つ足して統合、要らなければ人の決めの無い物を消す */
-export function syncSameHiUnder(data: PatchData, d: TreeDoc, e: string): void {
+/** エッセンス / 合金の手の箱 e の下の「エッセンスと同じ MOD (同格以上)」(S-33e ⑦): 作らない。前の版の木に残った物は人の決めが無ければ消す */
+export function syncSameHiUnder(d: TreeDoc, e: string): void {
   const p = d.boxes[e];
   if (!p?.hand || effectOf(p.hand.currency) !== "essence") return;
-  const has = p.outs.find((id) => d.boxes[id]?.out === "blocked" && d.boxes[id]?.junkKey === SAME_HI);
-  if (needsSameHiUnder(data, d, e)) { linkSameHi(d, has ?? addOut(d, e, "blocked", SAME_HI)); return; }
+  dropStale(d, p, p.outs.find((id) => d.boxes[id]?.out === "blocked" && d.boxes[id]?.junkKey === SAME_HI));
+}
+function dropStale(d: TreeDoc, p: TreeBox, has: string | undefined): void {
   const c = has ? d.boxes[has] : undefined;
   if (c && !c.hand && (!c.back || c.autoBack) && !c.done) { drop(d, [c.id]); p.outs = p.outs.filter((o) => o !== c.id); }
 }

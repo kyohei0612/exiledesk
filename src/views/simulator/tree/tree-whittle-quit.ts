@@ -27,7 +27,7 @@ export function quitWhittle(d: TreeDoc, id: string): void {
   if (!p || !data) return;
   dropOthers(d, id);
   if (isWhittleHand(d.boxes[id]?.hand)) clearHand(d, id);
-  syncSameMod(data, d, p);
+  syncSameMod(d, p);
   syncWhittlePre(data, d, p, id);
   syncLowTier(data, d, p); // 「<狙い> 低ティア MOD」の箱も (S-33g ③、レビュワー 1 の 27)
 }

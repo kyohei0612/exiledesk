@@ -11,7 +11,7 @@ import { fluxOn } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
-import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit"; import { flag } from "../../../web/release-flags";
+import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
 import { isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
@@ -78,19 +78,19 @@ function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: Stage
   // 当たりの箱が無い手 (残したい MOD が全部で当たりが起きない手) も、g: の箱を作った時の ☑ で付いた狙いを見る (S-27d)
   const got = [...own, ...b.outs.flatMap((id) => gotOf(doc.boxes[id]?.junkKey).map((m) => (doc.memoAims ?? []).find((g) => g.modId === m) ?? { modId: m, tier: 99 }))];
   const oc0 = handOutcome(data, doc, b.hand, own, got, before, after, aims0, aimed);
-  // 当たりの側の鍵 (S-65e、スイッチ hitSide) も、同じ鍵の当たりの箱がある時だけ (無ければ今どおり狙いの合う当たりの箱へ = 前の木・1 通りの当たりは変わらない)。
+  // 当たりの側の鍵 (S-65e) も、同じ鍵の当たりの箱がある時だけ (無ければ今どおり狙いの合う当たりの箱へ = 前の木・1 通りの当たりは変わらない)。
   // 箱の鍵は削減の手前の枠 (l:) を外して比べる (側の箱の下に枠ができると鍵が「s:0|1;l:lo」になり、完全一致では見つからず s: を外していた。レビュワー 2 の H-1)
   const hs = hitSideOf(oc0, before, after), oc = hs !== oc0 && b.outs.some((id) => doc.boxes[id]?.out === "hit" && stripLv(doc.boxes[id]?.junkKey) === hs.junkKey) ? hs : oc0;
   // 名前の印の MOD が消えた鍵 (n:) は、同じ鍵の結果の箱がある時だけ (S-65b2。無い = その形では 1 通りなので鍵を外した箱へ)
   return namedGoneOf(oc.junkKey) && !b.outs.some((id) => doc.boxes[id]?.junkKey === oc.junkKey) ? withoutNamed(oc) : oc;
 }
 /**
- * 当たりの側の鍵 (S-65e、スイッチ hitSide、11-18 r/PueJct9M): ほかの鍵の無い当たりに、打った後の側の形の鍵 (S-65 の s:) を付ける。
+ * 当たりの側の鍵 (S-65e、11-18 r/PueJct9M): ほかの鍵の無い当たりに、打った後の側の形の鍵 (S-65 の s:) を付ける。
  * 消える MOD のある手 (カオス) は、付いた狙いの側が同じでも消えた MOD の側でプレ・サフィの数が 2 通りになり、1 箱にまとめると片方の形の人が下の手に合わず止まった。
  * 付けるのは候補だけ: 洗い出し (possibleOutsOf) は同じ狙いで 2 通り以上の時だけ残し、回す時 (plainOutcomeOf) は同じ鍵の当たりの箱がある時だけ使う
  */
 function hitSideOf<T extends { out: OutKind; hits: readonly Aim[]; junkKey?: string }>(oc: T, before: StageItem, after: StageItem): T {
-  return flag("hitSide") && oc.out === "hit" && oc.hits.length && !oc.junkKey ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
+  return oc.out === "hit" && oc.hits.length && !oc.junkKey ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
 }
 /** 側の鍵だけの鍵 (S-65 の s:、ほかの鍵が並ばない) */
 const PURE_SIDE = /^s:-?\d+\|-?\d+$/;
@@ -161,43 +161,6 @@ export function sameModShown(data: PatchData, doc: TreeDoc, boxId: string, item:
 /** out を渡すと、人の結果と同じ側の箱 (狙いが消えたか・当たりかが同じ。狙い無しの「打った後」は外れと同じ側) に置いたエッセンスだけ (エッセンスの箱へ行かない人は「エッセンスと同じ MOD」に入れない、S-33e) */
 const sameModKids = (doc: TreeDoc, a: Pick<TreeBox, "outs">, out?: OutKind): string[] => a.outs.flatMap((id) => { const c = doc.boxes[id]; return c && c.out !== "blocked" && (!out || ((c.out === "lost") === (out === "lost") && (c.out === "hit") === (out === "hit"))) && c.hand && effectOf(c.hand.currency) === "essence" ? [c.hand.currency] : []; });
 /**
- * 箱 a の手の結果に「エッセンスと同じ MOD」の箱が要るか (S-33e ①、11-08 オーナー「エッセンス打つ前の枝だから、枠を増やすのはエッセンスの前に１つ枠を作る形になるよね」):
- * a の見本に a の手を打った結果のどれかが、結果の箱に置いたエッセンス / 合金と同じ系統の普通の MOD を低い段で持つ (E-56 の塞がる) 時だけ。前の手で付きようが無ければ作らない
- */
-export function needsSameMod(data: PatchData, doc: TreeDoc, aId: string, hold: "blocked" | "skip" = "blocked"): boolean {
-  // スイッチ essSameStop の間は作らない (S-33e ⑧。前の手で同じ系統が付いた人はエッセンスの箱で止まり = 予期せぬ狙い MOD の詳細へ)
-  const a = doc.boxes[aId], keys = a && !flag("essSameStop") ? sameModKids(doc, a) : [];
-  if (!a?.hand || !keys.length) return false;
-  for (let i = 1; i <= SINGLE_SEEDS; i++) {
-    const smp = sampleOf(data, doc, aId, i);
-    if (smp.note === "none" || smp.note?.startsWith("cant:")) continue;
-    const outs = stepOutcomes(data, smp.item, a.hand.currency, engineOmens(a.hand)) ?? [];
-    // エッセンスの手のある箱と同じ結果になる人だけ (11-11 枝のフルチェック: 左側の消去で外れが消えた人がエッセンスの MOD を持ったまま「塞がった」へ入り、外れが消えたの箱に誰も着かなかった)
-    const aims = aimsOf(data, doc), aimed = sampleAimed(data, doc, aId, i);
-    if (outs.some((o) => !o.void && sameModKids(doc, a, plainOutcomeOf(data, doc, a, smp.item, o.item, aims, aimed).out).some((k) => essenceHold(data, o.item, k) === hold))) return true;
-  }
-  return false;
-}
-/**
- * エッセンス / 合金の手の箱 eId の下に「エッセンスと同じ MOD (同格以上)」が要るか (S-33e ⑦、11-11 オーナー「A」): 1 つ前の手より上の手 (2 つ前から始まりまで) の結果で、
- * このエッセンスと同じ系統の普通の MOD を同格以上で持つ品が出うる時 (その人はここへ着いてエッセンスを打たない)。1 つ前の手の結果で付く人は 1 つ前の手の側の箱 (S-33e ⑥) へ行く
- */
-export function needsSameHiUnder(data: PatchData, doc: TreeDoc, eId: string): boolean {
-  const e = doc.boxes[eId], key = e?.hand?.currency;
-  if (!key || effectOf(key) !== "essence" || flag("essSameStop")) return false;
-  const p = e.parent ? doc.boxes[e.parent] : undefined;
-  for (let a = p?.parent ? doc.boxes[p.parent] : undefined; a; a = a.parent ? doc.boxes[a.parent] : undefined) {
-    if (!a.hand) continue;
-    for (let i = 1; i <= SINGLE_SEEDS; i++) {
-      const smp = sampleOf(data, doc, a.id, i);
-      if (smp.note === "none" || smp.note?.startsWith("cant:")) continue;
-      if (essenceHold(data, smp.item, key) === "skip") return true;
-      if ((stepOutcomes(data, smp.item, a.hand.currency, engineOmens(a.hand)) ?? []).some((o) => !o.void && essenceHold(data, o.item, key) === "skip")) return true;
-    }
-  }
-  return false;
-}
-/**
  * 手 h の結果の分け (1 本)。own = 当たりの札 (☑。箱なら当たりの箱の札、手を置く時は棚の当たりの候補)、got = 狙いが消えた人に付いたら g: の鍵にする狙い。
  * 鍵の順: 側 s: → 次の MOD 群 (u: 未発現・f: ✦) → 付いた狙い g: → パーフェクトエッセンスの入れ替わり e:
  */
@@ -205,9 +168,8 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   const key = h?.currency;
   // 目標の数値を決めた神 (S-202): 目標に届いたら以上、届かなければ未満
   if (isDivineAim(h)) return divineOutcome(after, h!);
-  // 打たなかったエッセンス / 合金 (品が変わらない): 塞がる = 塞がったの箱、飛ばす = 当たりの箱 (付く MOD は狙いに数えない = 打った後の形も受ける、S-33e)
-  // スイッチ essSameStop の間は同格以上も飛ばさず塞がる (S-33e ⑧。行き先の箱は作らないので止まり)
-  if (key && after === before) { const hold = essenceHold(data, before, key); if (hold) return { out: hold === "blocked" || flag("essSameStop") ? "blocked" : "hit", hits: [] }; }
+  // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧。行き先の箱は作らないので止まり)
+  if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
   const am = withoutUnaimed(data, doc, before, aimed, noStones(data, doc, h, keptAimedOf(data, doc, h, aimed)));
   const hp = pinEleKeep(data, doc, h, before), aims = countedAims(data, doc, hp, before, aims0, aimed); // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
@@ -334,7 +296,7 @@ function boxOutcomeRaw(data: PatchData, doc: TreeDoc, h: Hand | null | undefined
   if (key && isRuneHand(key)) return { out: "any", hits: [] };
   // 耐性のフラックスは確定の手: カタリストを手として打った時と同じ「打った後」の 1 箱へ (S-31h・S-31b)
   if (fluxOn(key)) return { out: "any", hits: [] };
-  if (key && infiniteAim(key)) return flag("treeInfinitePick") ? infiniteHit(data, outcomeOf(data, before, after, aims, key), own, before, after, key) : ownHits(data, outcomeOf(data, before, after, aims, key), own);
+  if (key && infiniteAim(key)) return infiniteHit(data, outcomeOf(data, before, after, aims, key), own, before, after, key);
   // 印の無い木の狙い無しのフラクチャー: 固定された MOD の箱 (スイッチ fracPick)
   if (fracFree(doc, h)) {
     const m = newlyFractured(before, after), hit = fracFreeHit(data, m, own);
@@ -431,9 +393,8 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
     const w = isWhittleHand(h) ? whittleCompare(data, doc, h, aimed, item) : null, bw = w ? bandCompare(data, doc, boxId, aimed, item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
     const all = w ? rankVariants(data, item, w.wanted, doc.boxes[boxId]?.junkKey, bw ? bw.miss : w.miss, w.side, bw?.side).map((v) => v.item) : [item];
     for (const it of all) {
-      // 打たないエッセンス / 合金 (飛ばす / 塞がる、S-33e) は品のままの 1 枝
-      // スイッチ essSameStop の間は打てない見本として飛ばす (その人はエッセンスの箱で止まり、S-33e ⑧)
-      if (essenceHold(data, it, h.currency)) { if (flag("essSameStop")) continue; const e =boxOutOf(handOutcome(data, doc, h, extra, extra, it, it, aims, aimed), freeSide); found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); continue; }
+      // 打たないエッセンス / 合金は打てない見本として飛ばす (その人はエッセンスの箱で止まり、S-33e ⑧)
+      if (essenceHold(data, it, h.currency)) continue;
       const outs = stepOutcomes(data, it, h.currency, engineOmens(h))?.filter((o) => !o.void);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)

@@ -22,7 +22,7 @@ export function clearHandAt(d: TreeDoc, id: string): void {
   if (d.boxes[id]) d.boxes[id]!.sameOff = true; // 手を消した箱はまた置いてもこの箱だけ (兄弟枠、S-190d)
   const data = craftStage.data.value;
   if (!data || !p) return;
-  syncSameMod(data, d, p);
+  syncSameMod(d, p);
   syncWhittlePre(data, d, p, id);
   syncLowTier(data, d, p); // 「<狙い> 低ティア MOD」の箱も (S-33g ③、レビュワー 1 の 27)
 }

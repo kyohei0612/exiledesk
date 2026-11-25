@@ -92,8 +92,8 @@ export function cutEssenceOf(d: PatchData, doc: TreeDoc, boxId: string, it: Stag
 export function keepablesOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
   const out = new Set<string>(aimedOfCard(d, doc, boxId, it) ?? []), mods = [...it.prefixes, ...it.suffixes];
   const cut = cutEssenceOf(d, doc, boxId, it);
-  // (スイッチ veilStoneAim、S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石も残したい MOD に選べる (外れ MOD にしない)
-  if (flag("veilStoneAim")) for (const a of stonesOn(d, doc, it)) for (const m of mods) if (m.desecrated && sameAimMod(d, a, { modId: m.modId, tier: 99 })) out.add(m.modId);
+  // (S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石も残したい MOD に選べる (外れ MOD にしない)
+  for (const a of stonesOn(d, doc, it)) for (const m of mods) if (m.desecrated && sameAimMod(d, a, { modId: m.modId, tier: 99 })) out.add(m.modId);
   for (const a of midAims(d, doc)) {
     if (cut.has(aimKey(a))) continue;
     for (const m of mods) if (!m.fractured && sameAimMod(d, a, { modId: m.modId, tier: 99 })) out.add(m.modId);
@@ -192,7 +192,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       putMiss(d, out, doc, m, tr(`このツリーの狙いに当たらない MOD: ${mt}`, `Not one of this tree's target mods: ${mt}`), { cut });
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       const t = out.get(m.modId);
-      if (t && flag("lowTierBox") && !m.crafted && (doc.memoAims ?? []).some((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a])))) out.set(m.modId, { ...t, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
+      if (t && !m.crafted && (doc.memoAims ?? []).some((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a])))) out.set(m.modId, { ...t, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
     }
   }
   // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (S-33e ②、11-08 オーナー「それ名前出していいよ」)
