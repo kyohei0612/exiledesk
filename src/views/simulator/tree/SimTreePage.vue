@@ -399,7 +399,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
         <DataNote v-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
         <!-- (S-94k2、barRight) 新規・コピー・MOD 一覧・戻す・白紙は 1 行目の右端 (中身が変わらない行なので、回しの前後・タブの数で動かない。オーナー 11-26「割合費用目安の右がいいね」) -->
-        <span v-if="barR" data-tree-bar-tools class="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-6 [&_button]:!min-h-6 [&_button]:!py-0 [&_button]:!text-[12px] [&_button]:!leading-[22px] [&_[data-tree-top-tools]]:!p-0"><!-- 背は 2 行目と同じ 24px (S-94m) -->
+        <span v-if="barR" data-tree-bar-tools class="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0"><!-- 背は 2 行目と同じ 26px -->
           <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" add-only @switched="onSwitched" /><TreeTabs mod-only />
           <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
         </span>
