@@ -40,7 +40,9 @@ export async function openEmuWithGoals(base: string, itemLevel: number, goals: R
   ]);
   // エミュをまだ開いていない時も載せた後に init (写しの戻し・白) で上書きされないよう、先にデータを読む (済みなら何もしない)
   await s.init();
-  const g = useTree().goalItem.value;
+  // 「いずれかの元素耐性」の行は渡さず枠を空ける (S-211d、オーナー 11-25)
+  const { dropAnyEleForEmu } = await import("../../services/simulator/tree/tree-ele-any");
+  const g0 = useTree().goalItem.value, g = g0 ? dropAnyEleForEmu(g0, useTree().goals.value) : null;
   closeTreePage(() => {
     s.play.value = "emu";
     s.mode.value = "hand";
