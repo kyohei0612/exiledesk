@@ -67,7 +67,7 @@ function line(id: string, n: number, kind: Kind): string {
   <div v-if="total" data-tree-goal-stop class="mt-1">
     <template v-if="cards.length">
       <TreeRunCard v-for="r in cards.slice(0, WIN_MAX)" :key="`${r.kind}|${r.at}|${r.hand ?? ''}`" data-tree-stop-win :data-kind="r.kind" tone="stop" :n="r.n" :unit="tr('回', '')" :label="tr('止まり', r.n === 1 ? 'stop' : 'stops')" @go="emit('go', r.box && r.kind === 'ess' && t.doc.value.boxes[r.box] ? r.box : r.at)">
-        {{ tr(`${headOf(r).step} 段目 `, `Step ${headOf(r).step} `) }}<span class="text-sky-300">{{ headOf(r).name }}</span>{{ headOf(r).text }}
+        {{ tr(`${headOf(r).step} 段目 `, `Step ${headOf(r).step} `) }}<span class="text-sky-300">{{ headOf(r).name }}</span><span class="whitespace-nowrap">{{ headOf(r).text }}</span>
         <template v-if="subOf(r)" #sub>{{ subOf(r) }}</template>
         <template #more>↻ {{ tr(`そのたび最初から作り直す (1 人 ${goalRetryMax()} 回まで)`, `Each time the run restarts from the start (up to ${goalRetryMax()} per run)`) }}</template>
       </TreeRunCard>
