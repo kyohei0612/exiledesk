@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.800",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのクラフト箱に投稿する時、「聖別あり難易度」にチェックを付けると、お題の MOD から 1 つ「フラクチャーできない MOD」を選べるようにしました。その品がお題になった日は、その MOD をフラクチャー予定に選べません。",
+    "en": "When posting to the Daily craft box, you can now tick \"Sanctification challenge\" and pick one mod that can't be fractured. On the day that item becomes the challenge, that mod can't be chosen for the fracture."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの貼り付けで、合金など 2 行で 1 つの MOD を読めるようにしました",
+    "en": "The simulator's paste import can now read mods written on two lines, such as Alloys"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの操作を軽くしました",
+    "en": "Simulator tree operations are now faster"
+   }
+  ]
+ },
+ {
   "v": "0.1.799",
   "date": "2026-11-25",
   "items": [
@@ -746,42 +770,6 @@
     "area": "",
     "text": "シミュレーター: 前の版で保存したレシピでも、今の版で組み直して中身が変わらない時は「古いレシピ」の表示を出さないようにしました",
     "en": "Simulator: recipes saved in an earlier version no longer show the \"Old recipe\" notice when rebuilding with current rules would not change them"
-   }
-  ]
- },
- {
-  "v": "0.1.760",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧: 勢力の違う冒涜の MOD がまとまった行に、混ざる勢力の札を全部出すようにしました。行を開くと MOD ごとの勢力も出ます。勢力の札は MOD 名の後ろに並べ、名前が隠れないようにしました",
-    "en": "Mod list: desecrated mod groups that mix factions now show every faction's label, and each tier row shows its own mod's faction. Faction labels now sit after the mod name so the name stays visible"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: レシピが保存できなかった時 (ブラウザーの保存の枠が一杯) に、赤い 1 行で知らせるようにしました",
-    "en": "Simulator: a red notice now appears when a recipe couldn't be saved because the browser's storage is full"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 保存したレシピが、版の更新や組み直しで勝手に変わらないようにしました。前の版のレシピは保存した時のまま開き、「新しい版で組み直す」で今の決まりに組み直せます",
-    "en": "Simulator: saved recipes no longer change on their own after updates or rebuilds. Recipes from earlier versions open as saved, and \"Rebuild with current rules\" rebuilds them"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ルーンを付けた後に失敗しても、ルーン無しと同じ道に戻るようにしました (同じ手の箱をもう一度組む必要がなく、100 人回しで止まらなくなりました)",
-    "en": "Simulator: items that fail after a rune is socketed now return to the same path as items without the rune, so you no longer need to build the same branch twice and runs no longer get stuck there"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーで、冒涜で付いた MOD も狙いの段の一番下で表示するようにしました。発現で段を選んだ MOD は、選んだ段で表示されます (見た目だけで、100 人回しの結果は変わりません)",
-    "en": "Simulator: in the tree, desecrated mods are now shown at the lowest tier you are aiming for, and mods placed through the reveal window show the tier you chose (display only; 100-player runs are unchanged)"
    }
   ]
  }
