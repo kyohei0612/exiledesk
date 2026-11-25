@@ -17,6 +17,7 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
+import { flag } from "../../../web/release-flags";
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
@@ -84,7 +85,8 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
     const ends = b.outs.filter((o) => backOnly(d.boxes[o]));
     // その手の子に未設定 (手も行き先も無い・完成でない) が 1 つでもあれば ↩ は畳まない (11-14 オーナー「そもそも未設定あるならたたまないけど」)。
     // → 同じ枠へ・→ 同じ中身の箱の続きへ は未設定の兄弟がいても畳む (11-16 オーナー「同じ枠で2周目から変えるなんてことはないから畳むでOK」)
-    const open = b.outs.some((o) => unset(d.boxes[o]));
+    // (S-142s、スイッチ backFold) 未設定の兄弟がいても ↩ は畳む (11-25 オーナー「おｋ　この方が良いよね」。細い ↩ の箱を出さず、手の札の右に「↩ n 段目へ」)
+    const open = !flag("backFold") && b.outs.some((o) => unset(d.boxes[o]));
     if (!ends.length || ends.some((id) => out.has(id))) continue;
     // 行き先が同じ段か先の箱は札も出さず直に線 (11-14 オーナー「表示せず枠を」「同じ枠系はそのごの枠へつなげばいいのでは」)。
     // 前の段へ戻る (↩) も札を出さず、手の札に乗せた時だけ青い線 (11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」)

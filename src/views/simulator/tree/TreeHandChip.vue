@@ -24,7 +24,7 @@ import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
  * links / backs = 畳んで線だけでつなぐ行き先の数 (同じ枠へ・↩、S-146b、スイッチ linkChipHover)。乗せて照らした時だけ渡す (0 なら出さない):
  * 札の上に「行き先は同じ枠へ」(緑)・「↩ 前の段へ戻る」(青)。11-14 オーナー「ライトアップ時に手の札の上のタグ表示が綺麗じゃない？」
  */
-const props = defineProps<{ hand: Hand | null; split?: number; id: string; x: number; y: number; inv: number; off: boolean; room: number; choice?: string; lane?: LvClass | null; links?: number; backs?: number; /** (S-146d 案、スイッチ backOnlyTag) 下に行き先が無く ↩ だけの札の、乗せる前の「↩ n」 */ backOnly?: number; /** (S-146d ②) 戻り先の段の番号 (左の「n 段目」と同じ)。あれば「↩ 2・3 段目へ」、無ければ前の「↩ 前の段へ (n)」 */ backSteps?: readonly number[] }>();
+const props = defineProps<{ hand: Hand | null; split?: number; id: string; x: number; y: number; inv: number; off: boolean; room: number; choice?: string; lane?: LvClass | null; links?: number; backs?: number; /** (S-146d 案、スイッチ backOnlyTag) 下に行き先が無く ↩ だけの札の、乗せる前の「↩ n」 */ backOnly?: number; /** (S-146d ②) 戻り先の段の番号 (左の「n 段目」と同じ)。あれば「↩ 2・3 段目へ」、無ければ前の「↩ 前の段へ (n)」 */ backSteps?: readonly number[]; /** (S-142s、スイッチ backFold) 描く子もある札の ↩ = 「↩ n 段目へ」を札の下でなく右に (下は子への線) */ backSide?: boolean }>();
 const backStepWord = computed(() => {
   const s = props.backSteps ?? [];
   if (!s.length) return tr(`↩ 前の段へ (${props.backOnly})`, `↩ Earlier step (${props.backOnly})`);
@@ -80,7 +80,7 @@ const whittleNoAim = computed(() => {
       <span v-if="links" data-tree-hand-link-tag class="rounded-sm border border-[#6fd08c]/70 bg-[#0f1a12] px-1.5 text-[#9fe3b4] shadow-[0_0_8px_rgba(111,208,140,0.5)]">{{ tr(links > 1 ? `行き先は同じ枠へ (${links})` : "行き先は同じ枠へ", links > 1 ? `Goes to the same box (${links})` : "Goes to the same box") }}</span>
       <span v-if="backs" data-tree-hand-back-tag class="rounded-sm border border-[#5fd0e0]/70 bg-[#0d181a] px-1.5 text-[#a3e6ef] shadow-[0_0_8px_rgba(95,208,224,0.5)]">{{ tr(backs > 1 ? `↩ 前の段へ戻る (${backs})` : "↩ 前の段へ戻る", backs > 1 ? `↩ Back to an earlier step (${backs})` : "↩ Back to an earlier step") }}</span>
     </span>
-    <span v-if="backOnly" data-tree-hand-back-only class="pointer-events-none absolute left-1/2 top-full mt-1 w-max -translate-x-1/2 whitespace-nowrap rounded-sm border border-[#5fd0e0]/40 bg-[#0d181a] px-1.5 text-[10px] font-semibold leading-4 text-[#a3e6ef]/80" :title="tr('乗せると戻り先へ線が出る', 'Hover to show where it goes back')">{{ backStepWord }}</span>
+    <span v-if="backOnly" data-tree-hand-back-only :class="backSide ? 'left-full top-1/2 ml-1.5 -translate-y-1/2' : 'left-1/2 top-full mt-1 -translate-x-1/2'" class="pointer-events-none absolute w-max whitespace-nowrap rounded-sm border border-[#5fd0e0]/40 bg-[#0d181a] px-1.5 text-[10px] font-semibold leading-4 text-[#a3e6ef]/80" :title="tr('乗せると戻り先へ線が出る', 'Hover to show where it goes back')">{{ backStepWord }}</span>
     <span v-if="lane && laneRgb" data-tree-hand-lane class="shrink-0 rounded-sm px-1 text-[10px] font-bold text-black" :style="{ background: `rgb(${laneRgb})` }">{{ tr(LANE[lane][0], LANE[lane][1]) }}</span>
     <span v-if="hold" data-tree-hand-hold class="shrink-0 rounded-sm bg-violet-400/25 px-1 text-[10px] text-violet-100" :title="tr('予見の枠: まだ使わずに持って結果を見る', 'Foresight: held, not used yet')">{{ tr("持つ", "Hold") }}</span>
     <span v-if="rows" data-tree-hand-name data-tree-hand-rows class="flex min-w-0 flex-col items-start">

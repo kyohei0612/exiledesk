@@ -12,6 +12,7 @@ import { CHIP_K, LINE_Y, type RowLayout, passFlat } from "../../../services/simu
 import { annulLinks, FOLD_H, foldCard, foldOuts, stripFolds, stripHidden, linkTargets, backTargets } from "../../../services/simulator/tree/tree-strip-fold";
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
 import { stepOf } from "./tree-fail";
+import { flag } from "../../../web/release-flags";
 /** 箱の上に乗る札 (結果の名前、TreeBox の -top-[10px]) が箱の上の辺からはみ出す高さ */
 const TAG_UP = 12;
 import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle";  import { lvLook } from "./tree-whittle-marks";
@@ -240,10 +241,12 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // ↩ の畳みの戻り先への青い線 (手の札に乗せた時だけ描く。TreeCanvas)
     const backLines = (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).map((t) => ({ id: t, d: backPath(px, jy, t) }));
     // (S-146d) 下に描く行き先が無く ↩ (前の段へ) だけの札は、乗せる前から札の下に小さな「↩ n」を出す (消去の札 ×n の下が空に見えた、r4 の 6 段目)
-    const backOnly = !to.length && backLines.length > 0;
+    // (S-142s、スイッチ backFold) 描く子もある手の札で ↩ を畳んだ時も「↩ n 段目へ」を出す (札の下は子への線があるので札の右に、backSide)
+    const backSide = flag("backFold") && to.length > 0 && backLines.length > 0;
+    const backOnly = (!to.length || backSide) && backLines.length > 0;
     // (S-146d ②、11-21 オーナー「戻る段を表示してあげたらいいかもな…7段目とかｎ段目へみたいな感じで探せるし」) 戻り先の段の番号 (左の「n 段目」と同じ数え、小さい順・重なりなし)
     const backSteps = backOnly ? [...new Set(backLines.map((l) => stepOf(doc.value, l.id)))].sort((a, z) => a - z) : [];
-    return { id: b.id, hand: b.hand, split: b.split?.length, band: !!bf, backLines, backOnly, backSteps, chip: lead === b.id, links: (links.value.get(b.id) ?? []).length, backs: backLines.length, lane, stemColor: tone ?? LINE.fwd, jx: px, jy, stem: bf?.turn != null ? `M ${bf.x} ${py} L ${bf.x} ${bf.turn} L ${px} ${bf.turn} L ${px} ${busY - 10}` : `M ${px} ${py} L ${px} ${onlyCards ? jy : busY - 10}`, to, segs, lsegs: linkSegs };
+    return { id: b.id, hand: b.hand, split: b.split?.length, band: !!bf, backLines, backOnly, backSide, backSteps, chip: lead === b.id, links: (links.value.get(b.id) ?? []).length, backs: backLines.length, lane, stemColor: tone ?? LINE.fwd, jx: px, jy, stem: bf?.turn != null ? `M ${bf.x} ${py} L ${bf.x} ${bf.turn} L ${px} ${bf.turn} L ${px} ${busY - 10}` : `M ${px} ${py} L ${px} ${onlyCards ? jy : busY - 10}`, to, segs, lsegs: linkSegs };
   }));
   /**
    * 札の幅の上限 (ツリーの座標): 同じ高さの隣の札の真ん中までの近い方の距離 − 12 (両方がその幅でも重ならない)。隣が無ければ CHIP_MAX。
