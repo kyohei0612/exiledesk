@@ -43,8 +43,9 @@ const sameMod = (x: Aim, a: Aim): boolean => { const d = s.data.value; return !!
 /** タグ = 窓で選んだ物 (置き石と、この窓で選んだ完成の狙いの候補) のうち ☑ の付いている物 */
 const tags = computed(() => (props.chosen ?? []).filter((c) => c.extra || pickedHere.value.some((p) => sameMod(p, c.aim))));
 /** 窓の段の MOD がタグにあるか (同じ MOD かはエンジンの当て方 sameAimMod) */
-// 段を渡した時はその段を選んだ時だけ (同じ系統のほかの段の行に「選んだ」を出さない。11-25 要望 1c89c52d、オーナー「選んだようにUIなるけど実際Ｔ１だけ」)
-const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }) && (tier == null || c.aim.tier === tier));
+// 段を渡した時は選んでいる段だけ = 押した段とその上の段 (狙いは「その段以上」、T の数字が小さいほど上)。下の段・別の MOD には出さない
+// (S-38c ②、11-25 オーナー「①狙いMODを押すとそこから上の段を自動選択→今これ ②選択したMOD以外もなぜか選んだ表記になる→バグ」。前の b4cfc55e2 は押した段の行だけにしていた)
+const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }) && (tier == null || tier <= c.aim.tier));
 function dropTag(a: Aim): void { pickedHere.value = pickedHere.value.filter((p) => !sameMod(p, a)); emit("drop", a); }
 const MODES = computed((): Array<{ k: BoneMode; label: string }> => [
   { k: "reveal", label: tr("冒涜で発現 MOD を追加", "Add a mod to reveal") },
