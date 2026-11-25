@@ -57,7 +57,7 @@ export async function checkReplies(): Promise<boolean> {
 /** 合図で聞いた id (この画面の間は同じ id で 2 度聞かない) */
 const pushedAsked = new Set<string>();
 /**
- * 返事の合図 (U-36、スイッチ replyPush): /force.txt の 2 行目の id の頭 (8 字) に、この端末で送ってまだ返事を見ていない要望が入っていたら 1 回だけ聞く。
+ * 返事の合図 (U-36、スイッチ replyPush): /force.txt の 2 行目 (と replySignal の時は signal.exiledesk.com/reply.txt) の id の頭 (8 字) に、この端末で送ってまだ返事を見ていない要望が入っていたら 1 回だけ聞く。
  * 入っていなければ Worker に聞かない (Y-100 の例外は「合図が自分の id を含んだ時の 1 回」)
  */
 export function checkPushed(heads: readonly string[]): void {

@@ -4,6 +4,7 @@
  *
  * - 合図: 静的なファイル /force.txt (public/force.txt、中身は「番号 入れる版」1 行。Worker を通らない = Y-100 の取り物 0)。
  *   オーナーが頼んだ時にブラックが番号を上げ、今の本番と同じ中身のまま置き直す。
+ *   返事の合図は別サイト signal.exiledesk.com/reply.txt からも読む (スイッチ replySignal、U-36)。
  * - 読む: 人が押した時 (クリック・鍵) に、前に読んでから 1 分以上たっていれば読む。押していない間・裏のタブは読まない。
  * - 出す: 番号が新しく、この画面の版が入れる版より古ければポップアップ (ForceUpdateAsk.vue)。押した手はそのまま効く。
  *   回している最中 (BusyTag が出ている)・打った直後の演出の間・文字の欄で打つ鍵・確かめの窓が開いている間は出さず、その後の押しで出す。
@@ -15,6 +16,7 @@ import { ref, watch } from "vue";
 import pkg from "../../package.json";
 import { leaveAsk } from "./page";
 import { craftStage } from "../state/craft-stage";
+import { flag } from "./release-flags";
 
 export const FORCE_ON = typeof window !== "undefined";
 /**
@@ -24,6 +26,8 @@ export const FORCE_ON = typeof window !== "undefined";
 export const REPLY_PUSH = typeof window !== "undefined";
 let replyHook: ((heads: string[]) => void) | null = null;
 export function onReplySignal(fn: (heads: string[]) => void): void { replyHook = fn; }
+/** 返事の合図だけの別サイト (server/signal、U-36・スイッチ replySignal)。開発版で手元に向ける時は VITE_SIGNAL */
+const SIGNAL_URL = ((import.meta.env.VITE_SIGNAL as string | undefined) ?? "https://signal.exiledesk.com").replace(/\/$/, "");
 
 /** ポップアップを出している */
 export const forceAsk = ref(false);
@@ -53,17 +57,30 @@ function older(a: string, b: string): boolean {
   return false;
 }
 
+async function readText(url: string): Promise<string> {
+  const res = await fetch(url, { cache: "no-store", credentials: "omit" });
+  return res.ok ? await res.text() : "";
+}
+/** 返事の行「返事 <id の頭,…>」の頭の並び (違う行は空) */
+const replyHeads = (line: string): string[] =>
+  /^(返事|reply)\s+/i.test(line.trim()) ? line.trim().replace(/^\S+\s+/, "").split(/[\s,]+/).filter(Boolean) : [];
+
 async function readSignal(): Promise<void> {
   if (reading) return;
   reading = true;
   lastRead = performance.now();
   try {
-    const res = await fetch(`/force.txt?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
-    const [first = "", second = ""] = (await res.text()).trim().split(/\r?\n/);
-    const [no, to] = first.trim().split(/\s+/);
-    const heads = /^(返事|reply)\s+/i.test(second.trim()) ? second.trim().replace(/^\S+\s+/, "").split(/[\s,]+/).filter(Boolean) : [];
+    const t = Date.now();
+    // /force.txt と別サイトの reply.txt を並べて読む (片方が読めなくてももう片方は効く)
+    const [force, sig] = await Promise.allSettled([
+      readText(`/force.txt?t=${t}`),
+      flag("replySignal") ? readText(`${SIGNAL_URL}/reply.txt?t=${t}`) : Promise.resolve(""),
+    ]);
+    const [first = "", second = ""] = (force.status === "fulfilled" ? force.value : "").trim().split(/\r?\n/);
+    const sigLine = (sig.status === "fulfilled" ? sig.value : "").trim().split(/\r?\n/)[0] ?? "";
+    const heads = [...new Set([...replyHeads(second), ...replyHeads(sigLine)])];
     if (REPLY_PUSH && heads.length) replyHook?.(heads);
+    const [no, to] = first.trim().split(/\s+/);
     if (FORCE_ON && Number(no) > 0 && to && /^\d+(\.\d+)*$/.test(to) && older(pkg.version, to)) forceReady.value = true;
   } catch { /* 読めなければ次の押しで */ } finally { reading = false; }
 }
