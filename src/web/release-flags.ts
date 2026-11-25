@@ -228,6 +228,8 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "pathRng",
   // 0.1.800 デイリーの箱の投稿で「聖別あり難易度」= フラクチャーできない MOD を 1 つまで選べる D-14f・D-03g (オーナー 11-25「おｋ　その形で」「出して」、ブラック 168)
   "dailySanctPost",
+  // 0.1.802 シミュの最終チェックの刺し忘れの窓 S-201d・S-201e / 止まりの窓と要確認 S-33e ⑧・S-201 ③ / 木の同じ枠 S-51d・S-60e / 当たりの箱を畳まない S-142s / 兄弟を 1 本に S-190d・S-28h ④ (オーナー 11-25「よしだそうか」、ブラック 169)
+  "checkMissOpen", "stopWin", "wayJoin", "pointShow", "sibOne",
 ]);
 
 /** 開発版・手元の dev サーバー (OK 待ちの物も全部入る) */

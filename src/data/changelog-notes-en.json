@@ -1,4 +1,11 @@
 {
+  "0.1.802": [
+    "The simulator's final check now asks \"Insert it before it gets stuck?\" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset",
+    "In the simulator's 100-run results, places where runs got stuck or swamped now show as matching cards (swamped in purple, stuck in red). The final check now lists loops that never finish and Chaos Orbs with no target separately as \"To review\", with a one-line reason; press \"Keep as is\" to run anyway. The \"Unset\" count at the bottom now only counts what must be fixed before you can run",
+    "In the simulator tree, boxes that reach the same item by different routes now merge into one box with a ↩, even if the next step differs. Items with the same mods but added differently (Fracture, Desecrate, Essence, etc.) stay as separate boxes",
+    "In the simulator tree, hit results that merge into an existing item are no longer collapsed; they now show under the parent step alongside the other hits. The ↩ on the miss side stays collapsed as before",
+    "In the simulator tree, sibling boxes from the same step now follow one consistent rule. Fracture boxes group like other siblings, and changing a step on the ideal path no longer brings back old sibling steps"
+  ],
   "0.1.801": [
     "The simulator's paste import now reads more two-line Essence mods (such as Accuracy with Attack Speed, or Physical Damage with all Attributes) and items with two +1 lines from Alloys",
     "Saved simulator trees now open faster from the second time on",

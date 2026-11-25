@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.802",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの最終チェックで、アストリッドの創造性を差さないまま合流して止まる所があると「止まる前に入れますか？」と聞くようにしました ([入れる] で自動で差します)。狙う MOD を選んでいないカオスオーブで完成へ進まない箱も未設定として知らせます",
+    "en": "The simulator's final check now asks \"Insert it before it gets stuck?\" when runs merge without Astrid's Creativity and would get stuck ([Insert] adds it for you). A Chaos Orb with no target mod that never reaches a done box is now flagged as unset"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの 100 人回しで、止まった所と沼った所を同じ形のカードで出すようにしました (沼は紫・止まりは赤)。最終チェックでは、完成へ進まない輪や狙いの無いカオスオーブを「未設定」と分けて「要確認」として出し、原因を 1 行で示します。「このままでいい」を押すと回せます。下の「未設定」には、直さないと回せない物だけを数えるようにしました",
+    "en": "In the simulator's 100-run results, places where runs got stuck or swamped now show as matching cards (swamped in purple, stuck in red). The final check now lists loops that never finish and Chaos Orbs with no target separately as \"To review\", with a one-line reason; press \"Keep as is\" to run anyway. The \"Unset\" count at the bottom now only counts what must be fixed before you can run"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、別の道から同じアイテムに着いた箱は、次に打つ手が違っても 1 つの箱にまとめて ↩ で戻すようにしました。MOD が同じでもフラクチャー・冒涜・エッセンスなど付き方が違う時は別の箱のままです",
+    "en": "In the simulator tree, boxes that reach the same item by different routes now merge into one box with a ↩, even if the next step differs. Items with the same mods but added differently (Fracture, Desecrate, Essence, etc.) stay as separate boxes"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、当たりの後に同じアイテムへ合流する箱も畳まず、親の手の下にほかの当たりと並べて出すようにしました。外れ側の ↩ は今までどおり畳みます",
+    "en": "In the simulator tree, hit results that merge into an existing item are no longer collapsed; they now show under the parent step alongside the other hits. The ↩ on the miss side stays collapsed as before"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、同じ手から出た兄弟の箱の扱いを 1 つの決まりに揃えました。フラクチャーの箱もほかの兄弟と同じにまとまり、理想手の道で手を替えた時に兄弟の手が勝手に戻ることも無くなりました",
+    "en": "In the simulator tree, sibling boxes from the same step now follow one consistent rule. Fracture boxes group like other siblings, and changing a step on the ideal path no longer brings back old sibling steps"
+   }
+  ]
+ },
+ {
   "v": "0.1.801",
   "date": "2026-11-25",
   "items": [
@@ -782,18 +818,6 @@
     "area": "",
     "text": "シミュレーター: 狙い無しの冒涜などで狙いの MOD が偶然付いた人がいるだけで、最終チェックに「未設定」が出ていたのを直しました",
     "en": "Simulator: Final Check no longer flags a box as unset just because a target mod was added by chance (e.g. an untargeted Desecrate)"
-   }
-  ]
- },
- {
-  "v": "0.1.762",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、アビサルの紋章の後にルーンを刺した箱などの戻り先が輪になり、最終チェックで行き止まりが出ていたのを直しました",
-    "en": "Fixed a loop in simulator trees where boxes such as \"rune socketed after the Abyssal mark\" returned in a circle and showed dead ends in the final check"
    }
   ]
  }
