@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの 100 人回しの予期せぬ狙い MOD のカードを「予測不可」・茶色に、止まりの欄の頭の行の 3 つ目に「予測不可 n 回」(S-33e ⑨、スイッチ unpredict、オーナー 11-25「見た目おｋ」) | 2e0f798a5 | シミュレーターの結果のまとめで、作り直しになった回数のカードを「止まり」でなく「予測不可」として茶色で出し、欄の頭に「予測不可 n 回」を足しました | In the simulator results, the restart card now reads "Unpredictable" in brown, and the section header adds "n unpredictable" |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
