@@ -17,7 +17,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.806 シミュの狙いの段を 1 つずつ外す S-38c ③ (tierSkip)・スタートの格と外れ MOD S-12c・S-12d・S-12e (startShape)。オーナー 11-25「見た目おｋ」「5 つとも OK」「出し待ち出して」、ブラック 173
   "tierSkip", "startShape",
   // 0.1.805 シミュの枝不足 S-60e2・S-201f (wayBranch)・シミュのジュエルを灰色・選べない S-12f・U-16 (jewelLock)・返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む U-36 (replySignal)。オーナー 11-25「不足枝おｋ」「ジュエルおｋ」「返事だけの道おｋ」「出して」、ブラック 172
-  "wayBranch", "jewelLock", "replySignal",
+  "wayBranch", "jewelLock",
   // 0.1.804 シミュの予期せぬ狙いのカードを「予測不可」・茶色に S-33e ⑨ (unpredict)・止まりカード・押すとその箱へ・「不具合を送る」S-72h (stopCard)。オーナー 11-25「見た目おｋ」「止まりカード見た目おｋ」「出して」、ブラック 171
   "unpredict", "stopCard",
   // 0.1.789 チュートリアルを画面から隠す T-40 (tutHide、オーナー 11-24「見た目おｋ」「入ったら出して」)。ブラック 161
