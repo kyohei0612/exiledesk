@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| wayBranch (シミュの枝不足 エ＋ア、S-60e2・S-201f。オーナー 11-25「不足枝おｋ」) | 9e4bf4750・ad6b077e6 (スイッチ 6c04dd643) | シミュの木: 外れの付き方 (エッセンス・合金など) が違う形も必ず別の枝に分け、足りない枝は「未設定」に出すように。回すと途中で止まる木のまま最終チェックが通らないように | Simulator tree: results that differ only by how a junk mod was added (essence, alloy, etc.) now always get their own branch, and missing branches show as unset, so a tree that would stall mid-run no longer passes the final check |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
