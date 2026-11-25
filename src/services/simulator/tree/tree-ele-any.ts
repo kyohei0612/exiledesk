@@ -7,7 +7,7 @@
  * 札の modId は火・冷気・雷の modId を 1 つずつ使う (札を分ける。置けるのは元素を決めた物と合わせて 3 つまで)。名前の印 (S-60) は借りた modId でなく
  * 「いずれか」の自分の印 ele:<番号> (tree-ele-mark の markOf、S-10h2 ⑧)。
  */
-import { ANY_ELE_FAMILIES, anyEleIds, anyEleMod, tierIndexOf, type AimTarget, type PatchData } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, aimHits, anyEleIds, anyEleMod, tierIndexOf, without, type AimTarget, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
 import { flag, type Flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
@@ -29,6 +29,22 @@ export const eleDailyOn = (doc?: Pick<TreeDoc, "dailyPast" | "memoAims"> | null)
 /** デイリーの「いずれか」の木で、一般の火・冷気・雷耐性の MOD の文の元素の語を「いずれかの元素耐性」に (それ以外はそのまま) */
 export const eleDailyText = (data: PatchData, doc: Pick<TreeDoc, "dailyPast" | "memoAims"> | null | undefined, modId: string, text: string): string =>
   eleDailyOn(doc) && isEleMod(data, modId) ? eleAnyText(text) : text;
+
+/**
+ * (S-211d) 「エミュで試す」へ渡す完成形の品から「いずれかの元素耐性」の行を外す (枠は空けておく)。札の品は借りた火・冷気・雷の modId で付けているので、
+ * そのまま渡すとエミュでは「火耐性」などの決め打ちになる (オーナー 11-25「いずれか耐性を選択時にエミュへ行くをするとバグるからそれもっていかないでいいよ。空けといてエミュはそこ」)。
+ * 元素を決めた狙いと同じ modId の MOD は残す。枠に入らなかった狙い (left) からも外す
+ */
+export function dropAnyEleForEmu<G extends { item: StageItem; left: Array<{ modId: string; anyEle?: number }> }>(g: G, goals: ReadonlyArray<{ modId: string; anyEle?: number }>): G {
+  // 当たりの比べはエンジンの aimHits (札の借りた modId の狙いに当たり、元素を決めた狙いには当たらない行だけ外す)
+  const tgt = (a: { modId: string }): AimTarget => ({ modId: a.modId, minTierIndex: 0 });
+  const anyT = goals.filter((a) => a.anyEle).map(tgt), keepT = goals.filter((a) => !a.anyEle).map(tgt);
+  if (!anyT.length) return g;
+  // 外すのはエンジンの without (MOD を 1 つ外した形) で 1 つずつ
+  const gone = [...g.item.prefixes, ...g.item.suffixes].filter((m) => anyT.some((t) => aimHits(m, t)) && !keepT.some((t) => aimHits(m, t)));
+  const item = gone.reduce((it, m) => without(it, m), g.item);
+  return { ...g, item, left: g.left.filter((a) => !a.anyEle) };
+}
 
 /** 一般の火・冷気・雷耐性の MOD か (エンジンの anyEleMod) */
 export const isEleMod = (data: PatchData, modId: string): boolean => anyEleMod(data, modId);
