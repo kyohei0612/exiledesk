@@ -24,7 +24,7 @@ import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
  * links / backs = 畳んで線だけでつなぐ行き先の数 (同じ枠へ・↩、S-146b、スイッチ linkChipHover)。乗せて照らした時だけ渡す (0 なら出さない):
  * 札の上に「行き先は同じ枠へ」(緑)・「↩ 前の段へ戻る」(青)。11-14 オーナー「ライトアップ時に手の札の上のタグ表示が綺麗じゃない？」
  */
-const props = defineProps<{ hand: Hand | null; split?: number; id: string; x: number; y: number; inv: number; off: boolean; room: number; choice?: string; lane?: LvClass | null; links?: number; backs?: number; /** (S-146d 案、スイッチ backOnlyTag) 下に行き先が無く ↩ だけの札の、乗せる前の「↩ n」 */ backOnly?: number; /** (S-146d ②) 戻り先の段の番号 (左の「n 段目」と同じ)。あれば「↩ 2・3 段目へ」、無ければ前の「↩ 前の段へ (n)」 */ backSteps?: readonly number[]; /** (S-142s、スイッチ backFold) 描く子もある札の ↩ = 「↩ n 段目へ」を札の下でなく右に (下は子への線) */ backSide?: boolean }>();
+const props = defineProps<{ hand: Hand | null; split?: number; id: string; x: number; y: number; inv: number; off: boolean; room: number; choice?: string; lane?: LvClass | null; links?: number; backs?: number; /** (S-146d 案、スイッチ backOnlyTag) 下に行き先が無く ↩ だけの札の、乗せる前の「↩ n」 */ backOnly?: number; /** (S-146d ②) 戻り先の段の番号 (左の「n 段目」と同じ)。あれば「↩ 2・3 段目へ」、無ければ前の「↩ 前の段へ (n)」 */ backSteps?: readonly number[]; /** (S-142s、スイッチ backFold) 描く子もある札の ↩ = 「↩ n 段目へ」を札の下でなく右に (下は子への線)。スイッチ backUnder で使わない (下へ揃える) */ backSide?: boolean }>();
 const backStepWord = computed(() => {
   const s = props.backSteps ?? [];
   if (!s.length) return tr(`↩ 前の段へ (${props.backOnly})`, `↩ Earlier step (${props.backOnly})`);
