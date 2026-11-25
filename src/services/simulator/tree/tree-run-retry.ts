@@ -26,13 +26,14 @@ export function boxStreams(seed: number, i: number, doc?: TreeDoc): (box: string
   };
 }
 
-/** やり直しの上限 (1 人あたり。超えたら止まりで終わる) */
+/** やり直しの上限 (1 人あたり。超えたら止まりで終わる)。止まりの窓 (スイッチ stopWin) の間は 10 回 (オーナー 11-25「予期せぬ起こったらやり直してくれ進むまで。10回上限にしようか」) */
 export const GOAL_RETRY_MAX = 3;
+export const goalRetryMax = (): number => (flag("stopWin") ? 10 : GOAL_RETRY_MAX);
 
 /** 予期せぬ狙い MOD で止まった時の中身 (止まりの窓 S-33e ⑧、スイッチ stopWin): hand = 打てなかったエッセンス / 合金の鍵 (ess だけ)・mod = 邪魔した (先に付いた) MOD */
-export interface OddWhat { hand?: string; mod?: string }
+export interface OddWhat { hand?: string; mod?: string; /** 打てなかったエッセンス / 合金の箱 */ box?: string }
 /** 止まりの窓の 1 組 (止めた手の箱 at × 原因 kind × 打てなかった手 hand) の回数と、邪魔した MOD ごとの回数 */
-export interface StopWinRow { kind: "goal" | "ess" | "low"; at: string; hand?: string; n: number; mods: Record<string, number> }
+export interface StopWinRow { kind: "goal" | "ess" | "low"; at: string; hand?: string; /** 打てなかったエッセンス / 合金の箱 (最初に数えた人の) */ box?: string; n: number; mods: Record<string, number> }
 
 /** やり直しで足し合わせる 1 人分の結果の形 (tree-run の Person のうち使う所) */
 export interface RetryPart {
@@ -45,7 +46,7 @@ export interface RetryPart {
 }
 
 /** 予期せぬ狙い MOD (S-33g ②・S-33e ⑧・低いティア S-33g) で止まり、まだやり直せる人か */
-export const retryable = (p: RetryPart): boolean => p.end === "stuck" && !!(p.goalAt || p.essAt || p.ltAt) && (p.retried?.length ?? 0) < GOAL_RETRY_MAX;
+export const retryable = (p: RetryPart): boolean => p.end === "stuck" && !!(p.goalAt || p.essAt || p.ltAt) && (p.retried?.length ?? 0) < goalRetryMax();
 
 const addFracRedo = (a: RetryPart["fracRedo"], b: RetryPart["fracRedo"]): NonNullable<RetryPart["fracRedo"]> => {
   const out: NonNullable<RetryPart["fracRedo"]> = {};
@@ -68,7 +69,7 @@ export function mergeRetry<P extends RetryPart>(prev: P, next: P): P {
 
 /**
  * 1 人目の挑戦 (S-72c): 予期せぬ狙い MOD で止まったら最初から作り直す (11-16 オーナー「1人目も予期せぬなら作り直しで」)。
- * 100 人の 3 回までの上限は無く、足した費用が打ち止めの神 (capDiv) を超えるか作り直しが手の上限 (capSteps) 回に届いたら打ち止め。one は 1 回分 (同じ乱数の列の続き)
+ * 100 人のやり直しの上限 (goalRetryMax) は無く、足した費用が打ち止めの神 (capDiv) を超えるか作り直しが手の上限 (capSteps) 回に届いたら打ち止め。one は 1 回分 (同じ乱数の列の続き)
  */
 export function firstTryRun<P extends RetryPart>(one: () => P, capDiv: number, capSteps: number): P {
   let p = one();
@@ -91,7 +92,7 @@ export function stopCounts(people: readonly (RetryPart & { at: string })[]): { g
   const addWin = (kind: StopWinRow["kind"], at: string, w?: OddWhat): void => {
     if (!win) return;
     const hand = kind === "ess" ? w?.hand : undefined, k = `${kind}|${at}|${hand ?? ""}`;
-    const r = (win[k] ??= { kind, at, ...(hand ? { hand } : {}), n: 0, mods: {} });
+    const r = (win[k] ??= { kind, at, ...(hand ? { hand } : {}), ...(hand && w?.box ? { box: w.box } : {}), n: 0, mods: {} });
     r.n++; if (w?.mod) add(r.mods, w.mod);
   };
   for (const p of people) {

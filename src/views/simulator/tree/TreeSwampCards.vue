@@ -2,6 +2,7 @@
   TreeSwampCards.vue — 100 人回しの結果の「沼った場所」を止まりの窓 (TreeGoalStop の案イ) と同じ形のカードで (S-72、スイッチ stopWin、開発版だけ)。
   オーナー 11-25「沼った場所もクソ分かりやすく変えようぜせっかくなら」→ 案「ア」。沼った場所ごとに 1 枚、多い順に 3 枚まで:
   左に大きく人数、主役「n 段目 <手> で沼る」、小さく戻される先 (と約何回に 1 回当たるか)、黄色で 1 人あたりの打ち直しの回数。押すとその箱へ寄る。
+  カードは止まりと同じ TreeRunCard (紫。オーナー 11-25「沼は紫で止まりは赤」)。
   数えは今のまま (loopAt・swampRedo、tree-run-swamp の redoLine)
 -->
 <script setup lang="ts">
@@ -12,6 +13,7 @@ import { stepOf } from "../../../services/simulator/tree/tree-goal-stop";
 import { useTree } from "./use-tree";
 import { handName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
+import TreeRunCard from "./TreeRunCard.vue";
 
 const props = defineProps<{ result: TreeRunResult }>();
 const emit = defineEmits<{ go: [id: string] }>();
@@ -37,17 +39,11 @@ function backText(from: string): string {
 
 <template>
   <div v-if="loops.length" data-tree-swamp-cards class="mt-1">
-    <button v-for="[id, n] in loops.slice(0, MAX)" :key="id" type="button" data-tree-swamp-card class="mt-1 flex w-full items-stretch gap-2 rounded border border-rose-400/25 bg-rose-950/30 p-1.5 text-left hover:border-rose-300/50" @click="emit('go', id)">
-      <span class="flex w-14 shrink-0 flex-col items-center justify-center rounded bg-rose-900/50 py-1">
-        <span class="flex items-baseline"><span class="text-[20px] font-bold leading-none text-amber-200">{{ n }}</span><span class="ml-px text-[10px] text-amber-200/80">{{ tr("人", "") }}</span></span>
-        <span class="mt-0.5 text-[10px] text-rose-100/90">{{ tr("沼る", "swamped") }}</span>
-      </span>
-      <span class="min-w-0 flex-1">
-        <span class="block break-words text-[12px] font-bold text-rose-50">{{ tr(`${at(id).step} 段目 `, `Step ${at(id).step} `) }}<span class="text-sky-300">{{ at(id).hand }}</span>{{ tr(" で沼る", ": runs get swamped") }}</span>
-        <span v-if="backText(id)" class="block break-words text-[10px] text-rose-200/70">{{ backText(id) }}</span>
-        <span v-if="redoOf(id)" class="mt-0.5 block text-[11px] text-rose-100">↻ {{ tr("打ち直し", "Redone") }} <b class="text-[13px] text-amber-200">{{ tr(`約 ${num(redoOf(id)!.per)} 回`, `~${num(redoOf(id)!.per)} times`) }}</b> {{ tr("/ 人", "per run") }}</span>
-      </span>
-    </button>
-    <p v-if="restN" class="mt-0.5 text-[10px] text-rose-200/70">{{ tr(`ほか ${restN} 人`, `${restN} more`) }}</p>
+    <TreeRunCard v-for="[id, n] in loops.slice(0, MAX)" :key="id" data-tree-swamp-card tone="swamp" :n="n" :unit="tr('人', '')" :label="tr('沼る', 'swamped')" @go="emit('go', id)">
+      {{ tr(`${at(id).step} 段目 `, `Step ${at(id).step} `) }}<span class="text-sky-300">{{ at(id).hand }}</span>{{ tr(" で沼る", ": runs get swamped") }}
+      <template v-if="backText(id)" #sub>{{ backText(id) }}</template>
+      <template v-if="redoOf(id)" #more>↻ {{ tr("打ち直し", "Redone") }} <b class="text-[13px] text-amber-200">{{ tr(`約 ${num(redoOf(id)!.per)} 回`, `~${num(redoOf(id)!.per)} times`) }}</b> {{ tr("/ 人", "per run") }}</template>
+    </TreeRunCard>
+    <p v-if="restN" class="mt-0.5 text-[10px] text-violet-200/75">{{ tr(`ほか ${restN} 人`, `${restN} more`) }}</p>
   </div>
 </template>

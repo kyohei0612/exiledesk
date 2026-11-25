@@ -6,6 +6,8 @@
   数えは tree-run (止まりの人数にも入っている)。行を押すとその手の箱へ寄る。もう 1 つの「木の不具合」は TreeRunReport が並べる
   (スイッチ stopWin、S-33e ⑧) 開いた中身を案イに: 止めた手ごとに左に大きく「n 回 止まり」、主役は打てなかったエッセンス / 合金の名前、
   邪魔した (先に付いた) MOD は ✕ と棒で多い順 3 つまで。手の長い一覧は出さない (オーナー 11-25「予期せぬはイ」「長い文章読まないからここも工夫して分かりやすくね」)
+  → 11-25 決め直し: 「詳細」と長い見出しは出さず、沼った場所と同じカード (TreeRunCard、赤) をそのまま並べる。主役「n 段目 <エッセンス> が打てない」、
+  補足「先に付いた: <MOD> ×n・…」、黄色「そのたび最初から作り直す (1 人 10 回まで)」(オーナー「予期せぬも詳細いらんしUI一緒にしてくれ沼と止まり」「沼は紫で止まりは赤」)
 -->
 <script setup lang="ts">
 import { computed, ref } from "vue";
@@ -16,7 +18,8 @@ import { flag } from "../../../web/release-flags";
 import type { StopWinRow } from "../../../services/simulator/tree/tree-run-retry";
 import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
-import { GOAL_RETRY_MAX } from "../../../services/simulator/tree/tree-run-retry";
+import { goalRetryMax } from "../../../services/simulator/tree/tree-run-retry";
+import TreeRunCard from "./TreeRunCard.vue";
 
 const props = defineProps<{ goalStop?: Record<string, number>; essStop?: Record<string, number>; lowStop?: Record<string, number>; /** 止まりの窓 (スイッチ stopWin。古い結果には無い) */ win?: Record<string, StopWinRow> }>();
 const emit = defineEmits<{ go: [id: string] }>();
@@ -35,17 +38,20 @@ const restN = computed(() => cards.value.slice(WIN_MAX).reduce((a, r) => a + r.n
 /** 邪魔した MOD の短い名前 (木の札と同じ modShort) */
 const modName = (id: string): string => modShort(t.aimShort({ modId: id, tier: 1 } as Aim));
 const modsOf = (r: StopWinRow): Array<[string, number]> => Object.entries(r.mods).sort((a, z) => z[1] - a[1]).slice(0, MOD_MAX);
-/** 主役の 1 行: 打てなかったエッセンス / 合金 (ess)、無ければ原因 */
-function headOf(r: StopWinRow): { name?: string; text: string } {
-  if (r.kind === "ess") return r.hand ? { name: handName(r.hand), text: tr("が打てない", " couldn't be used") } : { text: tr("エッセンス / 合金が打てない", "The essence / alloy couldn't be used") };
-  if (r.kind === "low") return { text: tr("狙いの MOD が低いティアで付いた", "A target mod was added at a low tier") };
-  return { text: tr("狙いの MOD が狙い無しの手で先に付いた", "A target mod was added early by an untargeted craft") };
+/** 主役の 1 行 = 「n 段目」・手の名前 (青)・原因。ess は打てなかったエッセンス / 合金の箱の段、ほかは止めた手の箱の段 */
+function headOf(r: StopWinRow): { step: number; name: string; text: string } {
+  const h = t.doc.value.boxes[r.at]?.hand, own = h ? handName(h.currency) : "";
+  if (r.kind === "ess") return { step: stepOf(t.doc.value, r.box && t.doc.value.boxes[r.box] ? r.box : r.at), name: r.hand ? handName(r.hand) : tr("エッセンス / 合金", "The essence / alloy"), text: tr("が打てない", " couldn't be used") };
+  if (r.kind === "low") return { step: stepOf(t.doc.value, r.at), name: own, text: tr(" で狙いの MOD が低いティアで付いた", " added a target mod at a low tier") };
+  return { step: stepOf(t.doc.value, r.at), name: own, text: tr(" で狙いの MOD が先に付いた", " added a target mod too early") };
 }
-/** 下の小さい 1 行 = どの段の何の手のせいか */
+/** 下の小さい 1 行 = 先に付いた MOD と回数 (多い順 3 つ)・ess はどの段の何の手で付いたか */
 function subOf(r: StopWinRow): string {
   const h = t.doc.value.boxes[r.at]?.hand, nm = h ? handName(h.currency) : "", step = stepOf(t.doc.value, r.at);
-  if (r.kind === "low") return tr(`${step} 段目の${nm}で付いた MOD`, `Added by the ${nm} at step ${step}`);
-  return tr(`${step} 段目の${nm}で先に付いた MOD のせい`, `Blocked by a mod added earlier by the ${nm} at step ${step}`);
+  const ms = modsOf(r).map(([id, n]) => `${modName(id)} ×${n}`).join(tr("・", ", "));
+  const by = r.kind === "ess" ? tr(` (${step} 段目の${nm}で)`, ` (by the ${nm} at step ${step})`) : "";
+  if (!ms) return r.kind === "ess" ? tr(`${step} 段目の${nm}で先に付いた MOD のせい`, `Blocked by a mod added earlier by the ${nm} at step ${step}`) : "";
+  return (r.kind === "ess" ? tr("先に付いた: ", "Added first: ") : tr("付いた: ", "Added: ")) + ms + by;
 }
 /** 1 行 = どの手の箱 → 原因 */
 function line(id: string, n: number, kind: Kind): string {
@@ -58,32 +64,23 @@ function line(id: string, n: number, kind: Kind): string {
 </script>
 
 <template>
-  <div v-if="total" data-tree-goal-stop class="mt-1 border-t border-rose-400/25 pt-1">
-    <div class="flex items-center gap-2 text-[12px] text-rose-100">
-      <span class="min-w-0 flex-1 break-words"><span class="text-amber-200">{{ tr("予期せぬ狙い MOD", "Unexpected target mod") }}</span> {{ tr(`${total} 回 (その回は最初から作り直す、${GOAL_RETRY_MAX} 回まで)`, `${total} time${total === 1 ? "" : "s"} (that run restarts from the start, up to ${GOAL_RETRY_MAX} times)`) }}</span>
-      <button type="button" data-tree-goal-stop-more class="g-btn sm shrink-0" :aria-expanded="open" @click="open = !open">{{ open ? tr("閉じる", "Close") : tr("詳細", "Details") }}</button>
+  <div v-if="total" data-tree-goal-stop class="mt-1">
+    <template v-if="cards.length">
+      <TreeRunCard v-for="r in cards.slice(0, WIN_MAX)" :key="`${r.kind}|${r.at}|${r.hand ?? ''}`" data-tree-stop-win :data-kind="r.kind" tone="stop" :n="r.n" :unit="tr('回', '')" :label="tr('止まり', r.n === 1 ? 'stop' : 'stops')" @go="emit('go', r.box && r.kind === 'ess' && t.doc.value.boxes[r.box] ? r.box : r.at)">
+        {{ tr(`${headOf(r).step} 段目 `, `Step ${headOf(r).step} `) }}<span class="text-sky-300">{{ headOf(r).name }}</span>{{ headOf(r).text }}
+        <template v-if="subOf(r)" #sub>{{ subOf(r) }}</template>
+        <template #more>↻ {{ tr(`そのたび最初から作り直す (1 人 ${goalRetryMax()} 回まで)`, `Each time the run restarts from the start (up to ${goalRetryMax()} per run)`) }}</template>
+      </TreeRunCard>
+      <p v-if="restN" class="mt-0.5 text-[10px] text-red-200/75">{{ tr(`ほか ${restN} 回`, `${restN} more`) }}</p>
+    </template>
+    <div v-else class="border-t border-rose-400/25 pt-1">
+      <div class="flex items-center gap-2 text-[12px] text-rose-100">
+        <span class="min-w-0 flex-1 break-words"><span class="text-amber-200">{{ tr("予期せぬ狙い MOD", "Unexpected target mod") }}</span> {{ tr(`${total} 回 (その回は最初から作り直す、${goalRetryMax()} 回まで)`, `${total} time${total === 1 ? "" : "s"} (that run restarts from the start, up to ${goalRetryMax()} times)`) }}</span>
+        <button type="button" data-tree-goal-stop-more class="g-btn sm shrink-0" :aria-expanded="open" @click="open = !open">{{ open ? tr("閉じる", "Close") : tr("詳細", "Details") }}</button>
+      </div>
+      <template v-if="open">
+        <button v-for="{ id, n, kind } in rows" :key="`${kind}${id}`" type="button" data-tree-goal-stop-row :data-kind="kind" class="block w-full break-words py-0.5 text-left text-[11px] leading-snug text-rose-200/90 underline-offset-2 hover:underline" @click="emit('go', id)">{{ line(id, n, kind) }}</button>
+      </template>
     </div>
-    <template v-if="open && cards.length">
-      <button v-for="r in cards.slice(0, WIN_MAX)" :key="`${r.kind}|${r.at}|${r.hand ?? ''}`" type="button" data-tree-stop-win :data-kind="r.kind" class="mt-1 flex w-full items-stretch gap-2 rounded border border-rose-400/25 bg-rose-950/30 p-1.5 text-left hover:border-rose-300/50" @click="emit('go', r.at)">
-        <span class="flex w-14 shrink-0 flex-col items-center justify-center rounded bg-rose-900/50 py-1">
-          <span class="flex items-baseline"><span class="text-[20px] font-bold leading-none text-amber-200">{{ r.n }}</span><span class="ml-px text-[10px] text-amber-200/80">{{ tr("回", "") }}</span></span>
-          <span class="mt-0.5 text-[10px] text-rose-100/90">{{ tr("止まり", r.n === 1 ? "stop" : "stops") }}</span>
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="block break-words text-[12px] font-bold text-rose-50"><span v-if="headOf(r).name" class="text-violet-300">{{ headOf(r).name }} </span>{{ headOf(r).text }}</span>
-          <span class="block break-words text-[10px] text-rose-200/70">{{ subOf(r) }}</span>
-          <span v-for="[id, n] in modsOf(r)" :key="id" data-tree-stop-win-mod class="mt-0.5 flex items-center gap-1.5 text-[11px] text-rose-100">
-            <span class="text-rose-400" aria-hidden="true">✕</span>
-            <span class="min-w-0 flex-1 break-words leading-tight">{{ modName(id) }}</span>
-            <span class="h-1.5 w-12 shrink-0 overflow-hidden rounded bg-rose-950"><span class="block h-full rounded bg-rose-500" :style="{ width: `${Math.round((n / r.n) * 100)}%` }" /></span>
-            <span class="w-6 shrink-0 text-right tabular-nums">{{ n }}</span>
-          </span>
-        </span>
-      </button>
-      <p v-if="restN" class="mt-0.5 text-[10px] text-rose-200/70">{{ tr(`ほか ${restN} 回`, `${restN} more`) }}</p>
-    </template>
-    <template v-else-if="open">
-      <button v-for="{ id, n, kind } in rows" :key="`${kind}${id}`" type="button" data-tree-goal-stop-row :data-kind="kind" class="block w-full break-words py-0.5 text-left text-[11px] leading-snug text-rose-200/90 underline-offset-2 hover:underline" @click="emit('go', id)">{{ line(id, n, kind) }}</button>
-    </template>
   </div>
 </template>
