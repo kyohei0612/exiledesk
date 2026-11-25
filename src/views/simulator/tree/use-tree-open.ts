@@ -10,6 +10,7 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { rebuildInSteps } from "./tree-rebuild";
 import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
 import { checkOldSame } from "./tree-old-same";
+import { flag } from "../../../web/release-flags";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、S-196f2) */
 import { treeLoading } from "./tree-loading";
@@ -18,6 +19,9 @@ let openNo = 0, openFrom: TreeDoc | null = null;
 
 /** 1 コマ返す (読み込み中の覆いを先に描く)。隠れたタブでも止まらない */
 const frame = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok, 100); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0)); });
+/** (S-196k、スイッチ busySpin) 2 コマ返す: 2 つ目のコマの前に 1 つ目が描かれているので、覆いと回る輪を描き終えてから組み直しで塞ぐ */
+const frames2 = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok, 200); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0))); });
+const BUSY_SPIN = flag("busySpin");
 
 /** fresh = 写しを使わず打ち方から今の決まりで組み直す (古いレシピの組み直し S-104e)。組めた木を返す (別の木を開いて捨てた時は null) */
 export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowRef<TreeDoc>, start: () => void, put: (t: TreeDoc) => void, fresh = false): Promise<TreeDoc | null> {
@@ -27,7 +31,7 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
   treeLoading.value = true; start();
   let done: TreeDoc | null = null;
   try {
-    await frame();
+    await (BUSY_SPIN ? frames2() : frame());
     // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
     // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・S-104d)
     const past = no === openNo ? await fromDailyPast(tree) : null;

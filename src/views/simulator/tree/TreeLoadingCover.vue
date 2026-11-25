@@ -7,6 +7,8 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
 import { claimCover, treeLoading } from "./tree-loading";
+import { flag } from "../../../web/release-flags";
+import { guideOn } from "../../../utils/phone-pc-view";
 
 const KINDS = ["keydown", "keyup", "keypress", "wheel", "touchstart", "touchmove", "pointerdown", "mousedown", "click", "dblclick", "contextmenu"] as const;
 /** 読み込み中は操作を窓の手前で止める (覆いの外のキー・ホイールも) */
@@ -16,9 +18,30 @@ watch(treeLoading, (v, was) => {
   held.value = false;
   if (v || !was) return;
   held.value = true;
-  const t0 = performance.now(), look = (): void => { if (!held.value) return; if (document.querySelector("[data-tree-box]") || performance.now() - t0 > 3000) held.value = false; else requestAnimationFrame(look); };
-  requestAnimationFrame(look);
+  const t0 = performance.now(), look = (): void => {
+    if (!held.value) return;
+    if (!(document.querySelector("[data-tree-box]") || performance.now() - t0 > 3000)) { requestAnimationFrame(look); return; }
+    if (BUSY_SPIN) calm(t0); else held.value = false;
+  };
+  // (S-196k、スイッチ busySpin) 縦の案内の間は木の箱を描かないので待たない
+  if (BUSY_SPIN && guideOn()) calm(t0); else requestAnimationFrame(look);
 });
+/**
+ * (S-196k、スイッチ busySpin) 木の箱が出た後も、画面の固まりが収まるまで覆ったまま (前は箱が出た所で外し、その後の描き込みで数秒押せない間が見えた)。
+ * コマの間が CALM_GAP 未満のコマが CALM_N 続いたら外す。開いてから CALM_MAX で必ず外す
+ */
+const BUSY_SPIN = flag("busySpin");
+const CALM_GAP = 80, CALM_N = 5, CALM_MAX = 10_000;
+function calm(t0: number): void {
+  let last = performance.now(), n = 0;
+  const tick = (now: number): void => {
+    if (!held.value) return;
+    n = now - last < CALM_GAP ? n + 1 : 0;
+    last = now;
+    if (n >= CALM_N || now - t0 > CALM_MAX) held.value = false; else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 const busy = computed(() => treeLoading.value || held.value);
 const stop = (e: Event): void => { if (!busy.value) return; e.preventDefault(); e.stopImmediatePropagation(); };
 const on = (): void => { for (const k of KINDS) window.addEventListener(k, stop, { capture: true, passive: false }); };

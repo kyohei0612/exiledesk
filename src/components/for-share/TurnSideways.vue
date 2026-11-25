@@ -16,7 +16,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue
 import { roomAsk } from "../../state/simulator/tree-room";
 import { tr, isEn } from "../../i18n/lang";
 import { jaTypeName } from "../../i18n/item-names-ja";
-import { guideOn, settling, turnByButton } from "../../utils/phone-pc-view";
+import { BUSY_SPIN, guideOn, settling, turnByButton } from "../../utils/phone-pc-view";
 import { setTurned, turned } from "../../utils/turn-page";
 import { dailyPage } from "../../state/web-page";
 import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
@@ -129,7 +129,13 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
   </div>
   <!-- 端末を倒した直後の幕 (並べ直しの途中を見せない。落ち着いたら薄く消す) -->
   <Transition name="turn-curtain">
-    <div v-if="settling" class="turn-curtain" aria-hidden="true" data-turn-curtain />
+    <div v-if="settling" class="turn-curtain" aria-hidden="true" data-turn-curtain>
+      <!-- (S-196k、スイッチ busySpin) 回る輪と「読み込み中…」。輪は transform で回すので、頁の作り直しで主の処理が塞がっても止まらない -->
+      <div v-if="BUSY_SPIN" class="turn-curtain-busy" data-turn-curtain-busy>
+        <span class="turn-curtain-ring" />
+        {{ tr("読み込み中…", "Loading…") }}
+      </div>
+    </div>
   </Transition>
 </template>
 
@@ -141,6 +147,28 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
   background: var(--exile-color-bg-canvas, #0b0a08);
   pointer-events: none;
 }
+.turn-curtain-busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--exile-color-text-title, #f1d9a6);
+}
+.turn-curtain-ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: turn-curtain-spin 0.9s linear infinite;
+  will-change: transform;
+}
+@keyframes turn-curtain-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .turn-curtain-ring { animation-duration: 2.4s; } }
 .turn-curtain-leave-active { transition: opacity 0.18s ease-out; }
 .turn-curtain-leave-to { opacity: 0; }
 /* ヘッダー (スマホの形、h-11 = 44px) の下を全部覆う。ヘッダーは押せるまま */
