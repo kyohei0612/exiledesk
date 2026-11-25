@@ -43,7 +43,8 @@ const sameMod = (x: Aim, a: Aim): boolean => { const d = s.data.value; return !!
 /** タグ = 窓で選んだ物 (置き石と、この窓で選んだ完成の狙いの候補) のうち ☑ の付いている物 */
 const tags = computed(() => (props.chosen ?? []).filter((c) => c.extra || pickedHere.value.some((p) => sameMod(p, c.aim))));
 /** 窓の段の MOD がタグにあるか (同じ MOD かはエンジンの当て方 sameAimMod) */
-const isChosen = (modId: string): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }));
+// 段を渡した時はその段を選んだ時だけ (同じ系統のほかの段の行に「選んだ」を出さない。11-25 要望 1c89c52d、オーナー「選んだようにUIなるけど実際Ｔ１だけ」)
+const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }) && (tier == null || c.aim.tier === tier));
 function dropTag(a: Aim): void { pickedHere.value = pickedHere.value.filter((p) => !sameMod(p, a)); emit("drop", a); }
 const MODES = computed((): Array<{ k: BoneMode; label: string }> => [
   { k: "reveal", label: tr("冒涜で発現 MOD を追加", "Add a mod to reveal") },
@@ -72,7 +73,8 @@ const dimTier = (r: ListRow, x: ListTier): boolean => (pool.value ? !poolTier(r,
 const pickable = (r: ListRow, x: ListTier): boolean => !dimRow(r) && !dimTier(r, x) && (pool.value != null || shares.heldTierShare(r, x) > 0);
 function pick(a: Aim): void {
   // 窓は開いたまま。☑ の付いた MOD をもう一度押すと外す
-  if (isChosen(a.modId)) { dropTag(a); return; }
+  if (isChosen(a.modId, a.tier)) { dropTag(a); return; }
+  if (isChosen(a.modId)) dropTag(a); // 同じ MOD の別の段を選んでいたら入れ替える
   pickedHere.value = [...pickedHere.value, a];
   emit("add", a);
 }
@@ -119,7 +121,7 @@ function pick(a: Aim): void {
       >
         <template #tier-actions="{ row: r, tier: tt }">
           <td class="py-0.5 pl-2 text-right">
-            <button v-if="pickable(r, tt)" type="button" data-mod-pick data-tree-hand-veil-tier class="tbtn" :class="isChosen(tt.modId ?? r.id) ? 'on' : ''" :aria-pressed="isChosen(tt.modId ?? r.id)" :title="isChosen(tt.modId ?? r.id) ? tr('押すと外す', 'Click to remove') : (plain ? tr(`${tt.rank} 以上が付いたら当たり`, `A hit if ${tt.rank}+ lands`) : tr(`${tt.rank} 以上が発現で選べたら当たり`, `A hit if ${tt.rank}+ is revealed`))" @click.stop="pick({ modId: tt.modId ?? r.id, tier: tt.tier })">{{ isChosen(tt.modId ?? r.id) ? tr("☑ 選んだ", "☑ Picked") : plain ? tr("狙う", "Target") : tr("発現で選ぶ", "Pick") }}</button>
+            <button v-if="pickable(r, tt)" type="button" data-mod-pick data-tree-hand-veil-tier class="tbtn" :class="isChosen(tt.modId ?? r.id, tt.tier) ? 'on' : ''" :aria-pressed="isChosen(tt.modId ?? r.id, tt.tier)" :title="isChosen(tt.modId ?? r.id, tt.tier) ? tr('押すと外す', 'Click to remove') : (plain ? tr(`${tt.rank} 以上が付いたら当たり`, `A hit if ${tt.rank}+ lands`) : tr(`${tt.rank} 以上が発現で選べたら当たり`, `A hit if ${tt.rank}+ is revealed`))" @click.stop="pick({ modId: tt.modId ?? r.id, tier: tt.tier })">{{ isChosen(tt.modId ?? r.id, tt.tier) ? tr("☑ 選んだ", "☑ Picked") : plain ? tr("狙う", "Target") : tr("発現で選ぶ", "Pick") }}</button>
           </td>
         </template>
       </ModTable>
