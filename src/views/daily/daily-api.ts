@@ -18,6 +18,7 @@ import { byScore, rankCmp, zeroRanked } from "./daily-score";
 import { DEV_BUILD } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
+import { takeCourse, type Course } from "./daily-course";
 import { trackOnce } from "../../utils/track";
 
 export const TIME_LIMIT_MS = 60 * 60 * 1000;
@@ -36,12 +37,14 @@ export type DailyTopic = { id: string; day: string; dayNo: number; base: string;
   /** 参加の数 (D-50g、server/live の turnout.ts)。挑戦 = 提出 + 諦め + 時間切れ + 挑戦中、始める前の諦めは入れない。古いサーバーは無し */
   turnout?: { tried: number; submitted: number; gaveUp: number; timeout: number; playing: number };
   /** 諦めた人の並び (D-50f)。名前は来ない。粘った時間の長い順、timeout = 時間切れ。古いサーバーは無し */
-  out?: { ms: number; timeout?: true }[] };
+  out?: { ms: number; timeout?: true }[];
+  /** 初心者コース (D-39・D-50k): 狙いの数 (無い日は無し)・締めた日の狙い・参加の数と諦めた人 (turnout・out はハード) */
+  easyN?: number; aimsEasy?: DailyAim[]; turnoutEasy?: DailyTopic["turnout"]; outEasy?: DailyTopic["out"] };
 export type DailyRecord = { cost: number; rate: number; ms: number; at: number };
 /** startedAt = スタートを押した時刻 (サーバーの時計、D-32)。seed・prices はお題に固定した種と相場の写し (D-34)。fractured・from・tree はこの端末だけ */
 export type DailyTry = { topicId: string; startedAt: number; aims: DailyAim[]; /** 完成形の品質 (D-03d、始めた時にサーバーが返す。品質の無いお題は無し) */ quality?: TopicQuality;/** 終わった = 諦めた (D-37b) か提出した (D-35c)。木は見るだけ、提出できない */ ended?: boolean; /** 提出して終わった (D-35c) */ submitted?: boolean; seed?: number; prices?: unknown; fractured?: string; /** 始め方 (D-37j)。無ければ (a) フラクチャー済みから */ from?: StartFrom; tree?: string; /** 木を書いた時刻 (この端末。タブの写しと新しい方を開く、D-32・daily-tree-keep) */ treeAt?: number; /** 画面の組み上がった木の写し (縮めた文字、提出で tree に足して送る。D-50h、スイッチ dailyBuilt) */ builtZ?: string; /** レシピに写しで保存した時の打ち方 (D-36b・D-36c、この端末だけ) */ saved?: string; best?: DailyRecord; last?: DailyRecord; /** 提出の一言 (D-35e、この端末の控え。空 = 後から消した) */ note?: string; /** 後から一言を置いた時刻 (D-35e、少しの間だけ順位の自分の行に重ねる) */ noteAt?: number;
   /** 今の木の 100 人回しの結果 (D-33b ④、木を替えても残す。key = 回した時の道の形の印、木を変えると合わなくなる) */ run?: TreeRun;
-  /** 3 本の木 (D-33b、スイッチ dailyTrees)。今の木 (cur) の中身は上の欄 (fractured・from・tree など) が持ち、slots[cur] は空。無い = 前の形の 1 本 = ツリー① */ slots?: DailySlot[]; cur?: number };
+  /** 3 本の木 (D-33b、スイッチ dailyTrees)。今の木 (cur) の中身は上の欄 (fractured・from・tree など) が持ち、slots[cur] は空。無い = 前の形の 1 本 = ツリー① */ slots?: DailySlot[]; cur?: number; /** コース (D-39、サーバーが返す。無い = ハード) */ course?: "easy" };
 /** 木の 100 人回しの結果 (D-33b ④)。cost = null は完成 0 人 */
 export type TreeRun = { rate: number; cost: number | null; key: string };
 /** 木 1 本分の控え (D-33b ③)。今の木はこの欄を DailyTry の上の欄に持つ */
@@ -62,7 +65,7 @@ export type DailyBoxItem = { id: string; at: number; note: string; base: string;
 type Title = { ja: string; en: string; rank: number };
 type WeekDay = { id: string; wd: number; md: string; today: boolean; t: DailyTopic | null };
 /** GET /daily.json の形 (server/live/src/daily/api.ts の dailyJson) */
-type Remote = { now: number; today: string; yesterday: string; week: WeekDay[]; yesterdayTopic: DailyTopic | null; ranks: Record<string, DailyRankRow[]>; yesterdayTop: DailyRankRow[]; titles: Record<string, Title> };
+type Remote = { now: number; today: string; yesterday: string; week: WeekDay[]; yesterdayTopic: DailyTopic | null; ranks: Record<string, DailyRankRow[]>; /** 初心者コースの順位 (D-50k、ranks はハード) */ ranksEasy?: Record<string, DailyRankRow[]>; yesterdayTop: DailyRankRow[]; titles: Record<string, Title> };
 type Local = { nick?: DailyNick; tries: Record<string, DailyTry>; box: DailyBoxItem[]; titlePick?: string; awards?: Award[] };
 
 const KEY = "exiledesk.daily.v4";
@@ -184,7 +187,9 @@ export type StartError = "notToday" | "closed" | "nick" | "net";
 export async function startTry(id: string): Promise<DailyTry | StartError> {
   const a = auth();
   if (!a) return "nick";
-  const r = await call<(DailyTry & { error?: undefined }) | { error: string }>("/daily/start", { ...a, id });
+  // 窓で選んだコース (D-39c)。続きから・選ばずに始める時は送らない (行があればサーバーは元のコースのまま返す)
+  const course = takeCourse();
+  const r = await call<(DailyTry & { error?: undefined }) | { error: string }>("/daily/start", { ...a, id, ...(course ? { course } : {}) });
   if (!r) return "net";
   // 合言葉が通らない = サーバーにこの名前が無い (置き場を作り直した等)。端末の名前を消して決め直してもらう
   if (r.error === "nick") { delete daily.local.nick; save(); return "nick"; }
@@ -348,12 +353,13 @@ export const rankByScore = (id: string): boolean => byScore(id, DEV_BUILD);
  * 順位 (D-50)。解決だけ、費用の安い順 (D-02b の日からはスコアの小さい順、同じなら使った時間の短い人)、それも同じなら先の人 (サーバーの並びのまま = 安定の並べ替え)。
  * 自分の行はサーバーの数が正 (回し直しで差し替えた数も出す、11-11 ブラック 82)。サーバーの表は 60 秒古いことがあるので、サーバーに自分の行がまだ無い間だけこの端末の記録を足す
  */
-export function rankOf(id: string): DailyRankRow[] {
-  const me = daily.local.nick?.name, mine = daily.local.tries[id], best = rankedRecord(id);
+export function rankOf(id: string, course: Course = "hard"): DailyRankRow[] {
+  // コースごとの表 (D-50k)。自分の記録を足すのは自分のコースの表だけ
+  const me = daily.local.nick?.name, mine = daily.local.tries[id], best = (mine?.course ?? "hard") === course ? rankedRecord(id) : undefined;
   // 後から置いた一言 (D-35e) は置いた直後だけ端末の物を重ねる (サーバーの表が追いつくまで)
   const fresh = mine?.noteAt != null && Date.now() - mine.noteAt < NOTE_FRESH_MS;
   const withNote = (r: DailyRankRow): DailyRankRow => { if (!fresh) return r; const { note: _n, ...rest } = r; return mine!.note ? { ...rest, note: mine!.note } : rest; };
-  const rows = (daily.remote?.ranks[id] ?? []).map((r) => (r.name === me ? withNote({ ...r, me: true }) : r));
+  const rows = ((course === "easy" ? daily.remote?.ranksEasy : daily.remote?.ranks)?.[id] ?? []).map((r) => (r.name === me ? withNote({ ...r, me: true }) : r));
   if (best && me && !rows.some((r) => r.me)) rows.push({ name: me, cost: best.cost, rate: best.rate, ms: best.ms, me: true, ...(mine?.note ? { note: mine.note } : {}) });
   const score = rankByScore(id);
   return rows.sort((a, b) => rankCmp(a, b, score));

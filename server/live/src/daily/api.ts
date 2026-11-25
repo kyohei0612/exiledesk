@@ -7,6 +7,7 @@ import { authNick, hasBadWord, ipHash } from "./nick";
 import type { BoxCard, BoxPost } from "./box-notify";
 import { viewCounts } from "./views";
 import { turnoutOf, type TurnRow } from "./turnout";
+import { courseOf, easyAimsOf, easyCols, type Course } from "./easy";
 import { byScore, rankOrderSql, rankWhereSql, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
 import { canStartAt, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, TIME_LIMIT_MS, weekdayOf, weekOf } from "./time";
@@ -23,8 +24,8 @@ const SUBMIT_NOTE_MAX = 40;
 const submitNoteBad = (s: string): boolean => hasBadWord(s) || /https?:|www\.|\.[a-z]{2,}\//i.test(s.normalize("NFKC"));
 
 type Aim = { modId: string; tier: number; ja: string; en: string };
-type TopicRow = { id: string; day: string; week: string; box_id: string | null; sample_id: string | null; slot: number; item_class: string | null; base: string; base_ja: string | null; ilvl: number; aims: string; prices: string | null; seed: number; shown_by: string; /** お題の写し (JSON)。品質 (D-03d) を {quality} で持つ */ type_snap?: string | null };
-type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; checked: number | null; gave_up_at?: number | null };
+type TopicRow = { id: string; day: string; week: string; box_id: string | null; sample_id: string | null; slot: number; item_class: string | null; base: string; base_ja: string | null; ilvl: number; aims: string; prices: string | null; seed: number; shown_by: string; /** お題の写し (JSON)。品質 (D-03d) を {quality} で持つ */ type_snap?: string | null; /** 初心者の狙い (D-39b、列 0022) */ aims_easy?: string | null };
+type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; checked: number | null; gave_up_at?: number | null; /** コース (D-39、空 = ハード、列 0022) */ course?: string | null };
 
 /**
  * 台本が回らなかった日 (今日まで) を週の予定から出す。出した後は変えない (INSERT OR IGNORE)。
@@ -36,12 +37,17 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
   const from = upTo - weekdayOf(upTo);
   const days = Array.from({ length: upTo - from + 1 }, (_, i) => dayName(from + i));
   const marks = days.map(() => "?").join(",");
-  type PlanRow = { day: string; week: string; slot: number; item_class: string | null; base: string; base_ja: string | null; sample_id: string | null; ilvl: number | null; aims: string; checked?: string | null };
+  type PlanRow = { day: string; week: string; slot: number; item_class: string | null; base: string; base_ja: string | null; sample_id: string | null; ilvl: number | null; aims: string; checked?: string | null; aims_easy?: string | null };
   const { results: plan } = await db
     .prepare(`SELECT p.* FROM daily_plan p LEFT JOIN daily_topics t ON t.day = p.day WHERE p.day IN (${marks}) AND t.day IS NULL AND p.aims IS NOT NULL ORDER BY p.day`)
     .bind(...days)
     .all<PlanRow>();
   if (!plan.length) return;
+  const easy = await easyCols(db);
+  /** 出したお題に初心者の狙いを写す (D-39b ⑥。列 0022 の無い D1 では何もしない) */
+  const easyTo = async (day: string, aimsEasy: string | null | undefined): Promise<void> => {
+    if (easy && aimsEasy) await db.prepare("UPDATE daily_topics SET aims_easy = ? WHERE id = ? AND aims_easy IS NULL").bind(aimsEasy, `d${day}`).run();
+  };
   // 前の日から順に 1 日ずつ (続けて落ちた日は、前の日に出した物をまた繰り返す)
   for (const p of plan) {
     if (!("checked" in p) || p.checked) {
@@ -49,6 +55,7 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
         .prepare("INSERT OR IGNORE INTO daily_topics (id, day, week, sample_id, slot, item_class, base, base_ja, ilvl, aims, prices, seed, shown_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'plan')")
         .bind(`d${p.day}`, p.day, p.week, p.sample_id, p.slot, p.item_class, p.base, p.base_ja, p.ilvl ?? 82, p.aims, prices, seedOfDay(p.day))
         .run();
+      await easyTo(p.day, p.aims_easy);
       continue;
     }
     const prev = await db.prepare("SELECT * FROM daily_topics WHERE day = ?").bind(dayName(dayNoOfName(p.day) - 1)).first<TopicRow>();
@@ -62,17 +69,22 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
         .prepare("INSERT OR IGNORE INTO daily_topics (id, day, week, sample_id, slot, item_class, base, base_ja, ilvl, aims, prices, seed, shown_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'plan')")
         .bind(`d${p.day}`, p.day, p.week, p.sample_id, p.slot, p.item_class, p.base, p.base_ja, p.ilvl ?? 82, p.aims, prices, seedOfDay(p.day))
         .run();
+    await easyTo(p.day, prev ? prev.aims_easy : p.aims_easy); // 繰り返しは前の日の初心者を写す
   }
 }
 
+/** コースで絞る (D-50k)。null = 列 0022 の無い D1 (絞らない) */
+const courseSql = (c: Course | null): string => (c == null ? "" : c === "easy" ? " AND t.course = 'easy'" : " AND COALESCE(t.course, '') <> 'easy'");
 /** 順位 (D-50): 解決だけ・検算で外れた物は除く・費用の安い順 (D-02b の日からはスコアの小さい順、並べは daily-score.ts の 1 か所)・同じなら先に出した人。
  * ZERO_RANK_FROM の日からは完成 0% の提出も、完成した人の下に出した順で載せる (D-35g) */
-const rankSql = (topicId: string): string => `SELECT n.name, t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
-  WHERE t.topic_id = ? AND ${rankWhereSql(topicId)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId))} LIMIT ?`;
+const rankSql = (topicId: string, course: Course | null = null): string => `SELECT n.name, t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
+  WHERE t.topic_id = ? AND ${rankWhereSql(topicId)}${courseSql(course)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId))} LIMIT ?`;
 
 function topicOut(t: TopicRow, tries: number, closed: boolean): Record<string, unknown> {
-  const aims = JSON.parse(t.aims) as Aim[], no = noOfId(t.id)!, quality = qualityOfSnap(t.type_snap);
+  const aims = JSON.parse(t.aims) as Aim[], no = noOfId(t.id)!, quality = qualityOfSnap(t.type_snap), easy = easyAimsOf(t);
   return {
+    // 初心者の狙いの数 (D-50k)。中身は狙いと同じく締めた日だけ (D-32b)
+    ...(easy ? { easyN: easy.length, ...(closed ? { aimsEasy: easy } : {}) } : {}),
     id: t.id, day: t.day.slice(5).replace("-", "/"), dayNo: no, base: t.base, baseJa: t.base_ja ?? t.base, ilvl: t.ilvl, modCount: aims.length, slot: t.slot, tries,
     // sample = 手の辞書の見本の型から出たお題 (週のファイルが無い時の控え、D-80。daily-gen.ts の devSamples の id は dev- で始まる)
     sample: !!t.sample_id?.startsWith("dev-"), fromBox: !!t.box_id, ...(closed ? { aims, ...(quality ? { quality } : {}) } : {}), // 品質 (D-03d) も狙いと同じく締めた日だけ
@@ -86,31 +98,42 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   const from = Math.min(monday, today - 1);
   const { results: topics } = await db.prepare("SELECT * FROM daily_topics WHERE day >= ? AND day <= ? ORDER BY day").bind(dayName(from), dayName(today)).all<TopicRow>();
   // 挑戦の行 (tries = 行の数、シェアの「n 人中」。参加の数と諦めた人の並びは turnout、D-50f・D-50g)
-  const turnRows = new Map<string, TurnRow[]>();
+  const turnRows = new Map<string, Array<TurnRow & { course?: string | null }>>();
+  const easyOn = await easyCols(db);
   if (topics.length) {
-    const { results } = await db.prepare(`SELECT topic_id, started_at, submitted_at, gave_up_at FROM daily_tries WHERE topic_id IN (${topics.map(() => "?").join(",")})`).bind(...topics.map((t) => t.id)).all<TurnRow>();
+    const { results } = await db.prepare(`SELECT topic_id, started_at, submitted_at, gave_up_at${easyOn ? ", course" : ""} FROM daily_tries WHERE topic_id IN (${topics.map(() => "?").join(",")})`).bind(...topics.map((t) => t.id)).all<TurnRow & { course?: string | null }>();
     for (const r of results) turnRows.set(r.topic_id, [...(turnRows.get(r.topic_id) ?? []), r]);
   }
   const byId = new Map(topics.map((t) => [t.id, t]));
+  /** 初心者のあるお題 (D-39)。列 0022 の無い D1 では無し */
+  const hasEasy = (t: TopicRow): boolean => easyOn && !!easyAimsOf(t);
   const out = (no: number) => {
     const t = byId.get(idOf(no));
     if (!t) return null;
-    const rows = turnRows.get(t.id) ?? [], turn = turnoutOf(rows, now);
-    return { ...topicOut(t, rows.length, no < today), turnout: turn.counts, out: turn.out };
+    const rows = turnRows.get(t.id) ?? [];
+    if (!hasEasy(t)) { const turn = turnoutOf(rows, now); return { ...topicOut(t, rows.length, no < today), turnout: turn.counts, out: turn.out }; }
+    // 参加の数と諦めた人はコースごと (D-50k)。turnout・out はハード、tries は 2 つの合計
+    const hard = turnoutOf(rows.filter((r) => courseOf(r.course) === "hard"), now), easy = turnoutOf(rows.filter((r) => courseOf(r.course) === "easy"), now);
+    return { ...topicOut(t, rows.length, no < today), turnout: hard.counts, out: hard.out, turnoutEasy: easy.counts, outEasy: easy.out };
   };
   const week = Array.from({ length: 7 }, (_, i) => ({ id: idOf(monday + i), wd: i, md: dayName(monday + i).slice(5).replace("-", "/"), today: monday + i === today, t: monday + i <= today ? out(monday + i) : null }));
-  const ranks: Record<string, unknown[]> = {};
-  for (const t of topics) {
+  const ranks: Record<string, unknown[]> = {}, ranksEasy: Record<string, unknown[]> = {};
+  const rankOf = async (t: TopicRow, course: Course | null): Promise<unknown[]> => {
     // 一言 (D-35e) の無い行は欄を付けない
-    const rows = (await db.prepare(rankSql(t.id)).bind(t.id, RANK_TOP).all<{ name: string; note?: string | null }>()).results.map(({ note, ...r }) => (note ? { ...r, note } : r));
+    const rows = (await db.prepare(rankSql(t.id, course)).bind(t.id, RANK_TOP).all<{ name: string; note?: string | null }>()).results.map(({ note, ...r }) => (note ? { ...r, note } : r));
     // レシピを開いた人の数 (D-50e)。1 人も開いていない行には欄を付けない (画面は「—」)
     const views = rows.length ? await viewCounts(db, t.id) : new Map<string, number>();
-    ranks[t.id] = views.size ? rows.map((r) => (views.has(r.name) ? { ...r, views: views.get(r.name) } : r)) : rows;
+    return views.size ? rows.map((r) => (views.has(r.name) ? { ...r, views: views.get(r.name) } : r)) : rows;
+  };
+  // 初心者のあるお題は順位をコースごとに (D-50k、ranks = ハード)。列の無い D1 は絞らない
+  for (const t of topics) {
+    ranks[t.id] = await rankOf(t, easyOn ? "hard" : null);
+    if (hasEasy(t)) ranksEasy[t.id] = await rankOf(t, "easy");
   }
   // 昨日の上位 3 人は完成した人だけ (0% の行 D-35g は入れない)
   const yesterday = (ranks[idOf(today - 1)] ?? []).filter((r) => ((r as { rate: number }).rate ?? 0) >= SOLVE_RATE).slice(0, 3);
-  const names = [...new Set(Object.values(ranks).flat().map((r) => (r as { name: string }).name))];
-  return { now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, yesterdayTop: yesterday, titles: await titlesOf(db, names) };
+  const names = [...new Set([...Object.values(ranks), ...Object.values(ranksEasy)].flat().map((r) => (r as { name: string }).name))];
+  return { now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, ...(Object.keys(ranksEasy).length ? { ranksEasy } : {}), yesterdayTop: yesterday, titles: await titlesOf(db, names) };
 }
 
 /** 名前 → 札の称号 (D-54): 選んだ物を持っていればそれ、無ければ格の一番高い物 */
@@ -131,8 +154,10 @@ const qualityField = (t: TopicRow): { quality?: { value: number; tag: string } }
   const q = qualityOfSnap(t.type_snap);
   return q ? { quality: q } : {};
 };
+/** 挑戦の行の返り。狙いは行のコースの物 (D-39、初心者の行は初心者の狙い。初心者の狙いが無ければお題の狙い) */
 const tryOut = (t: TryRow, topic: TopicRow) => ({
-  topicId: t.topic_id, startedAt: t.started_at, ...(t.gave_up_at ? { ended: true, gaveUpAt: t.gave_up_at } : {}), ...(t.submitted_at ? { ended: true, submitted: true } : {}), aims: JSON.parse(topic.aims) as Aim[], ...qualityField(topic), base: topic.base, ilvl: topic.ilvl, seed: topic.seed, prices: topic.prices ? JSON.parse(topic.prices) : null,
+  topicId: t.topic_id, startedAt: t.started_at, ...(t.gave_up_at ? { ended: true, gaveUpAt: t.gave_up_at } : {}), ...(t.submitted_at ? { ended: true, submitted: true } : {}),
+  ...(courseOf(t.course) === "easy" && easyAimsOf(topic) ? { course: "easy", aims: easyAimsOf(topic) as Aim[] } : { aims: JSON.parse(topic.aims) as Aim[] }), ...qualityField(topic), base: topic.base, ilvl: topic.ilvl, seed: topic.seed, prices: topic.prices ? JSON.parse(topic.prices) : null,
   ...(t.cost != null ? { best: t.rate! >= SOLVE_RATE ? { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at } : undefined, last: { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at } } : {}),
 });
 
@@ -151,7 +176,11 @@ export async function dailyStart(db: D1Database, b: Body, now: number, prices: s
     if (!(await db.prepare("SELECT 1 FROM daily_topics WHERE id = ?").bind(id).first())) return { error: "notToday" };
     return dailyStart(db, b, now, prices);
   }
-  await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at) VALUES (?, ?, ?)").bind(id, nick.id, now).run();
+  // コース (D-39): 初心者は初心者の狙いのあるお題で、列 0022 のある D1 だけ。ハードは今までどおり列を書かない (空 = ハード)
+  if (courseOf(b.course) === "easy") {
+    if (!(await easyCols(db)) || !easyAimsOf(topic)) return { error: "noEasy" };
+    await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at, course) VALUES (?, ?, ?, 'easy')").bind(id, nick.id, now).run();
+  } else await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at) VALUES (?, ?, ?)").bind(id, nick.id, now).run();
   const t = await db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<TryRow>();
   return tryOut(t!, topic);
 }

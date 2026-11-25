@@ -62,7 +62,8 @@ const devNoAims = ref(false);
 /** サーバーの返りが来るまでは null (端末の写しを先に出すと古い時刻が見える) */
 const tryOf = ref<DailyTry | null>(null);
 // 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で狙う・数える (D-06c、daily-ele。木の組み・完成の判定が見る)。印は狙い (挑戦の控え、締めた日はお題) から
-watch([() => props.topic.fromBox, () => s.data.value, () => tryOf.value?.aims ?? props.topic.aims], ([b, d, a]) => setEleTopic(b, d, a), { immediate: true });
+// 初心者コースの挑戦は「いずれか」にせず元素ごと (D-39b ⑧) = 箱のお題と同じ扱い
+watch([() => (tryOf.value?.course === "easy" ? true : props.topic.fromBox), () => s.data.value, () => tryOf.value?.aims ?? props.topic.aims], ([b, d, a]) => setEleTopic(b, d, a), { immediate: true });
 const treeOn = ref(false);
 const art = computed(() => baseArt(props.topic.base));
 

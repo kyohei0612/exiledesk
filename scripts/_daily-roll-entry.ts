@@ -17,6 +17,8 @@ import { perBoxOn, runCost, topicPrice } from "../src/views/daily/daily-cost";
 import { byScore, rankCmp } from "../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap, qualityOn, topicQuality, type TopicQuality } from "../src/views/daily/daily-quality";
 import { topicCard } from "../src/views/daily/daily-topic-card";
+import { easyAims } from "../src/views/daily/daily-gen";
+import { seedOfDay } from "../server/live/src/daily/time";
 /** お題の知らせの絵の元 (D-85b)。手元の確かめが同じ関数で作れるよう出す */
 export { topicCard };
 export { loadPatchSync } from "./_htc-bridge-entry";
@@ -42,7 +44,7 @@ const allDoneAt = (no: number): number => startAt(no + 1) - 9.5 * 60e3;
 type FetchItem = { slot: string; base: string; ilvl: number | null; quality: number | null; quality_kind: string | null; mods: string; fractured: string | null; desecrated: string | null; corrupted: number; sanctified?: number | null; who: string };
 type TopicRow = { id: string; day: string; slot: number; item_class: string | null; base: string; box_id: string | null; sample_id: string | null; seed?: number; prices?: string | null; ilvl?: number; aims?: string; /** お題の写し (品質 D-03d を {quality} で持つ) */ type_snap?: string | null };
 type BoxRow = { id: string; created: number; note: string; item: string; status: string; nick: string | null };
-type TryRow = { nick_id: string; name: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; recipe: string | null; checked: number | null };
+type TryRow = { nick_id: string; name: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; recipe: string | null; checked: number | null; /** コース (D-39、列 0022 のある D1 だけ。easy = 初心者) */ course?: string | null };
 type ResultRow = { day: string; nick_id: string; place: number | null; cost: number; rate: number; used_ms: number; solved_n: number; entered_n: number; slot: number; base: string };
 type AwardRow = { nick_id: string; title_id: string; title_ver: number; first_day: string; ja: string; en: string; rank: number; retired: number };
 /** checked = 台本の確かめの印 (D-80f)。表に列がある D1 の行だけがこの鍵を持つ (無い D1 では鍵ごと無い) */
@@ -53,6 +55,8 @@ export type RollInput = {
   plan: PlanRow[]; topics: TopicRow[]; box: BoxRow[]; tries: TryRow[]; results: ResultRow[]; awards: AwardRow[];
   /** 予定の表に確かめの印の列がある (D-80f)。その週の予定が無い日曜の組み立てでも分かる。古い材料には無い */
   planMarks?: boolean;
+  /** 初心者コースの列 (D-39、migrations/0022) がある。無い D1 には初心者の狙いを送らない (古い材料には無い) */
+  easyCols?: boolean;
 };
 
 // --- 型 (D-80c): 取った品の英語の文 → エンジンの行の名前と段 ---
@@ -208,6 +212,11 @@ export type RollOut = { body: Record<string, unknown>; log: string[] };
 export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyOn = false): RollOut {
   const log: string[] = [];
   const body: Record<string, unknown> = {};
+  /** 初心者の狙いを足す (D-39b)。列のある D1 だけ・初心者を出せないお題は足さない。種はその日の種 (お題と同じ) */
+  const withEasy = <T extends { day: string; base: string; ilvl: number; aims: GenAim[] | null }>(p: T): T & { aimsEasy?: GenAim[] } => {
+    const e = inp.easyCols && p.aims ? easyAims(data, p.base, p.ilvl, p.aims, seedOfDay(p.day)) : null;
+    return e ? { ...p, aimsEasy: e } : p;
+  };
   const no = noOf(inp.target), monday = no - weekdayOf(no);
   const historyBefore = (d: number) => inp.topics.filter((t) => noOf(t.day) < d).map((t) => ({ slot: t.slot, cls: t.item_class ?? classOfBase(t.base) ?? "", base: t.base }));
 
@@ -249,7 +258,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       if (checked) builtMarks.set(p.day, checked);
       return { day: p.day, slot: p.slot, itemClass: classOfBase(base), base, baseJa: jaTypeName(base), sampleId: g?.sampleId ?? p.sampleId, ilvl: g?.ilvl ?? TOPIC_ILVL, aims, ...(checked ? { checked } : {}) };
     });
-    body.week = { week: inp.week, samples: samples.map((s) => ({ ...s, itemClass: classOfBase(s.base) })), plan: rows.filter(Boolean).map((p) => (p!.aims ? { ...p!, aims: eleAnyAims(data, p!.aims) } : p)) }; // 火・冷気・雷は「いずれか」で持つ (D-06e。書く所だけで置き換え、比べ・差し替えの中は元の狙いのまま)
+    body.week = { week: inp.week, samples: samples.map((s) => ({ ...s, itemClass: classOfBase(s.base) })), plan: rows.filter(Boolean).map((p) => (p!.aims ? withEasy({ ...p!, aims: eleAnyAims(data, p!.aims) }) : p)) }; // 火・冷気・雷は「いずれか」で持つ (D-06e。書く所だけで置き換え、比べ・差し替えの中は元の狙いのまま)
     log.push(`予定: ${rows.map((r, i) => `${"月火水木金土日"[i]} ${r ? r.base : "—"}`).join("・")}`);
     plan = rows.flatMap((r) => (r ? [{ day: r.day, base: r.base, aims: r.aims, ilvl: r.ilvl, slot: r.slot, sampleId: r.sampleId }] : []));
   }
@@ -272,7 +281,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   // ③ 前の日を締める (D-59 ①)
   const ct = inp.topics.find((t) => t.day === inp.closing);
   const verify: Verify = verifyOn && ct?.aims ? makeVerify(data, { fromBox: !!ct.box_id, base: ct.base, ilvl: ct.ilvl ?? TOPIC_ILVL, aims: JSON.parse(ct.aims) as GenAim[], seed: ct.seed ?? 1, prices: ct.prices ?? null, perBox: perBoxOn(ct.day), day: ct.day, quality: qualityOfSnap(ct.type_snap) }) : () => null; // quality = お題の品質 (D-03d、無ければ品質を見ない) // day = 日の門 (新しい完成の物差しが効く日か、daily-cost.ts の NEW_JUDGE_FROM)
-  const close = closeDay(inp, verify);
+  const close = closeDay({ ...inp, tries: inp.tries.filter((t) => t.course !== "easy") }, verify);
   if (close) {
     body.close = close;
     log.push(`締め ${inp.closing}: 挑戦 ${inp.tries.length}・解決 ${(close.results as Array<{ place: number | null }>).filter((r) => r.place).length}`);
@@ -305,7 +314,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   const isFull = (p: PlanDay): boolean => !!p.aims && fullMods(data, p.base, p.aims);
   const marked = (d: string): string | null => builtMarks.get(d) ?? inp.plan.find((p) => p.day === d)?.checked ?? null;
   const fixes = ahead.filter(([a, b]) => a !== b || (marking && isFull(b) && marked(b.day) !== RULES_VER)).map(([, b]) => b);
-  if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) }));
+  if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) })).map(withEasy);
   const short = ahead.filter(([, b]) => !isFull(b)).map(([, b]) => b.day);
   // 取り直しも印の列がある D1 (= D-80f を出した後) だけ。列を本番に当てるまでは前の動きのまま (忍者を取りに行かない)
   if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しの合図、D-80f)`); }
@@ -331,9 +340,12 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       log.push(`お題 ${inp.target}: 予定 (${day.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else log.push(`お題 ${inp.target}: 出せる物が無い`);
     // お題の知らせ (D-85b) に付ける品の絵の元を、お題の写しに一緒に残す (Worker はエンジンを持たないので MOD の側をここで引く)
-    const t = body.topic as { base: string; ilvl: number; aims: GenAim[]; boxId?: string; typeSnap?: { quality?: TopicQuality } } | undefined;
+    const t = body.topic as { base: string; ilvl: number; aims: GenAim[]; aimsEasy?: GenAim[]; boxId?: string; typeSnap?: { quality?: TopicQuality } } | undefined;
+    if (t) Object.assign(t, withEasy({ day: inp.target, base: t.base, ilvl: t.ilvl, aims: t.aims }));
     const card = t ? topicCard(data, t.base, t.ilvl, t.aims, t.typeSnap?.quality ?? null, !!t.boxId) : null; // 忍者産は「いずれか」の字 (D-85b、決め 10)
-    if (t && card) t.typeSnap = { ...(t.typeSnap ?? {}), card } as typeof t.typeSnap;
+    // 初心者の 2 通目の絵の元 (D-85b ②)。初心者は「いずれか」にしない (D-39b ⑧) ので元素ごとの字 = 箱のお題と同じ扱い。見出しの下の行の頭に「初心者コース」
+    const easyCard = t?.aimsEasy ? topicCard(data, t.base, t.ilvl, t.aimsEasy, t.typeSnap?.quality ?? null, true) : null;
+    if (t && card) t.typeSnap = { ...(t.typeSnap ?? {}), card, ...(easyCard ? { cardEasy: { ...easyCard, h: ["初心者コース", ...easyCard.h] } } : {}) } as typeof t.typeSnap;
   } else log.push(`お題 ${inp.target}: もう出ている`);
   return { body, log };
 }

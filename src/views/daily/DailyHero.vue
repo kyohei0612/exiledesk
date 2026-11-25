@@ -15,6 +15,8 @@ import { phoneDevice } from "../../utils/phone-pc-view";
 import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
 import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
+import DailyCourseAsk from "./DailyCourseAsk.vue";
+import { courseOfTry, hasEasy, pickCourse, type Course } from "./daily-course";
 import DailyNick from "./DailyNick.vue";
 import DailyRank from "./DailyRank.vue";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
@@ -49,12 +51,22 @@ const asking = ref(false);
 const going = computed(() => !!t.value && left.value > 0 && !t.value.ended);
 const giving = ref(false);
 const go =(): void => goDaily({ view: "start", q: props.topic.id });
-const start = (): void => { if (devT) { location.assign(devTreeUrl(props.topic.id)); return; } if (t.value || myNick()) go(); else asking.value = true; };
+const start = (): void => {
+  if (devT) { location.assign(devTreeUrl(props.topic.id)); return; }
+  // 初心者のあるお題でまだ始めていない時は、先にコースの窓 (D-39c)
+  if (!t.value && hasEasy(props.topic)) { choosing.value = true; return; }
+  if (t.value || myNick()) go(); else asking.value = true;
+};
+/** コースの窓 (D-39c)。選んだら名前の窓 (D-51、決めていない時だけ) → 挑戦へ */
+const choosing = ref(false);
+function picked(c: Course): void { pickCourse(c); choosing.value = false; if (myNick()) go(); else asking.value = true; }
+/** 初心者コースの挑戦の札 (D-39d、ハードは出さない) */
+const easyTry = computed(() => hasEasy(props.topic) && courseOfTry(t.value) === "easy");
 /** 終わった挑戦 (提出・諦めた・時間切れ)。ボタンは「挑戦済み」で押せない (D-35c、11-09 夜オーナー「提出後は戻ってきた際は挑戦済みにしてグレーアウト」) */
 const over = computed(() => !!t.value && (!!t.value.ended || left.value <= 0));
 /** 完成形のカードに出す狙い: 締めた日はお題の狙い (D-37e)、今日のお題は挑戦済みの人だけ挑戦の控えの狙い (D-37e2)。挑戦前・挑戦中は伏せたまま (D-32b) */
 /** 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で見せる (D-06c。決めは挑戦の画面と同じ 1 か所) */
-const eleCard = computed(() => eleTopicOf(props.topic.fromBox, cardAims.value));
+const eleCard = computed(() => eleTopicOf(easyTry.value && !props.topic.aims ? true : props.topic.fromBox, cardAims.value)); // 初心者の挑戦の控えの狙いは元素ごと (D-39b ⑧)
 const cardAims = computed(() => props.topic.aims ?? (over.value && t.value?.aims?.length ? t.value.aims : null));
 /** 完成形のカードの品質 (D-03d): 狙いと同じ出し分け */
 const cardQuality = computed(() => (props.topic.aims ? props.topic.quality : t.value?.quality) ?? null);
@@ -96,6 +108,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
           <p v-if="topic.fromBox" class="daily-meta">{{ tr("クラフトボックスの投稿から", "From the craft box") }}</p>
           <!-- 今日のお題の期間 (D-50k、日曜の昼に「今日のお題」が土曜の物で迷った、導線 5) -->
           <p v-if="today" data-daily-period class="daily-meta">{{ tr(`期間 ${period}`, `${period} JST`) }}</p>
+          <p v-if="easyTry" data-daily-easy-tag class="daily-meta"><span class="daily-easy-tag">{{ t?.submitted ? tr("初心者コースで提出済み", "Submitted on Beginner") : tr("初心者コースで挑戦中", "Playing on Beginner") }}</span>{{ tr(` 狙う MOD ${t?.aims.length ?? 0} つ`, ` ${t?.aims.length ?? 0} target mods`) }}</p>
         </div>
       </div>
       <!-- 締めた日・挑戦済みの人は狙いを完成形のカードで (D-37e・D-37e2)。挑戦前・挑戦中の今日のお題は伏せたまま (D-32b) -->
@@ -128,6 +141,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
       </template>
     </div>
     <DailyRank :topic="topic" />
+    <DailyCourseAsk v-if="choosing" :topic="topic" :open="choosing" @close="choosing = false" @pick="picked" />
     <DailyNick v-if="asking" @done="asking = false; go()" @close="asking = false" />
     <DailyGiveUpAsk v-if="going" :id="topic.id" :open="giving" :dev="!!devT" @close="giving = false" @done="giving = false" />
   </section>

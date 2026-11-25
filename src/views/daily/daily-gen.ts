@@ -3,7 +3,7 @@
  * 型のファイル (D-80b・D-80c) = 取れた人の装備の 1 品ずつ (ベース・接頭と接尾の行の名前と段)。取るのはサーバー管理人 (D-91)、ここは読むだけ。
  * 週のファイルが 1 つも無い時は手の辞書 daily-types.ts から見本の型を作る (D-80 の控え)。乱数は mulberry32
  */
-import { freshItem, mulberry32, type PatchData } from "../../services/craft-stage/engine";
+import { freshItem, mulberry32, sideOfMod, type PatchData } from "../../services/craft-stage/engine";
 import { modListFor, tiersOfMod, type ListRow } from "../../services/craft-stage/mod-list";
 import { baseStatsOf } from "../../services/craft-stage/stage-bases";
 import { clientClassOf, ENGINE_CATEGORIES, handsOf, inGroup, kindOf } from "../../services/mods/item-classes";
@@ -295,4 +295,54 @@ export function devSamples(data: PatchData): DailySample[] {
     if (mods.length) out.push({ id: `dev-${ty.id}`, base: ty.base, mods, n: 1 });
   }
   return out;
+}
+
+// --- 初心者コース (D-39b) ---
+/** 初心者の狙いの数 (D-39b ②): 5 つ以上のお題は 4 つ、4 つ以下は 1 つ少なく。1 つ以下のお題は初心者なし (0) */
+export const easyCount = (n: number): number => (n > 4 ? 4 : n >= 2 ? n - 1 : 0);
+
+/** 初心者の狙いの段 (D-39b ⑦、オーナー 11-26「初心者用はティア４以上で全て構成」): T4 以上。お題の段がもっと緩い時はお題の段のまま (ハードより厳しくしない) */
+export const EASY_TIER = 4;
+
+/**
+ * お題の狙い (aims) から初心者の狙いを選ぶ (D-39b)。並びはお題の並びのまま、印 noFrac はそのまま写す。
+ * ① 各側から 2 つ。完璧な精髄・合金・創生の樹などクラフトの MOD (MOD 一覧の普通の節でない物) は、その側に普通の MOD が 2 つ無い時だけ入れる
+ * ② 足りない側は反対側で埋める (普通の MOD が先)。多すぎる時 (お題が 4 つ以下) はクラフトの MOD → 無作為の順で落とす
+ * ⑦ 普通の MOD の段は T4 以上 (EASY_TIER) に揃え、字もその段の物に引き直す。その段がアイテムレベルで出ない時はその下の段 → 持っている中で一番下 (floorTierOf と同じ並び)
+ * ⑧ 耐性は「いずれか」にしない: 印 anyEle を外し、字は元の元素 (modId) の物 (オーナー 11-26「いずれか耐性もなしで初心者は決定論で」)
+ * 初心者を出せないお題 (狙いが 1 つ以下) は null
+ */
+export function easyAims<A extends GenAim>(data: PatchData, base: string, ilvl: number, aims: readonly A[], seed: number): A[] | null {
+  const want = easyCount(aims.length);
+  if (!want) return null;
+  let rows: ListRow[] = [];
+  try { rows = modListFor(data, freshItem(data, base, ilvl)); } catch { /* 行が引けない時は全部を普通の MOD として扱う */ }
+  const rnd = mulberry32((seed ^ 0x5eed_ea5e) >>> 0);
+  const info = aims.map((a, i) => {
+    const r = rowOfAim(rows, a);
+    return { i, r, side: sideOfMod(data, a.modId) === "suffix" ? "S" : "P", plain: !r || r.group === "normal", key: rnd() };
+  });
+  // 側ごとの候補: 普通の MOD を無作為の順 → クラフトの MOD を無作為の順
+  const order = (side: string) => info.filter((x) => x.side === side).sort((x, y) => Number(y.plain) - Number(x.plain) || x.key - y.key);
+  const p = order("P"), s = order("S");
+  const pick = [...p.slice(0, 2), ...s.slice(0, 2)];
+  const rest = [...p.slice(2), ...s.slice(2)].sort((x, y) => Number(y.plain) - Number(x.plain) || x.key - y.key);
+  while (pick.length < want && rest.length) pick.push(rest.shift()!);
+  // 多すぎる時はクラフトの MOD から、次に無作為の順で落とす (各側 1 つは残す)
+  while (pick.length > want) {
+    const drop = [...pick].sort((x, y) => Number(x.plain) - Number(y.plain) || y.key - x.key).find((x) => pick.filter((z) => z.side === x.side).length > 1) ?? pick[pick.length - 1]!;
+    pick.splice(pick.indexOf(drop), 1);
+  }
+  const texts = aimTextsOf(data, base, ilvl);
+  return pick.sort((x, y) => x.i - y.i).map(({ i, r }) => {
+    const { anyEle: _any, ...a } = aims[i]!;
+    // クラフトの MOD (エッセンス・創生の樹など) は段が決まっているので動かさない
+    if (!r || r.group !== "normal") return { ...a } as A;
+    const goal = Math.max(EASY_TIER, a.tier);
+    const able = tiersOfMod(r, a.modId).filter((x) => x.ilvl <= ilvl).sort((x, y) => x.tier - y.tier);
+    const t = able.find((x) => x.tier === goal) ?? able.find((x) => x.tier > goal) ?? able[able.length - 1];
+    if (!t) return { ...a, tier: goal, ...(texts(a.modId, goal) ?? {}) } as A;
+    const modId = t.modId ?? r.id;
+    return { ...a, modId, tier: t.tier, ...(texts(modId, t.tier) ?? {}) } as A;
+  });
 }
