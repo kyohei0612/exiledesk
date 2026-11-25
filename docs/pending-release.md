@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| tierSkip (シミュの狙いの段を 1 つずつ外す、S-38c ③。オーナー 11-25「見た目おｋ」) | エンジン skipTiers 6cd91f68a・スイッチ 06c2df2a5・8c399e1f9 | シミュレーター: 狙う MOD の窓で「☑ 選んだ」の段を押すとその段だけ外せるように (例: T1 だけ外して T2・T3 を狙う) | Simulator: in the target mod window, clicking a "☑ Selected" tier now removes just that tier (e.g. skip T1 and target T2–T3) |
+| startShape (シミュのスタートの格と外れ MOD、S-12c・S-12d・S-12e。オーナー 11-25「5 つとも OK」「見た目おｋ」) | c615020ed・エンジン addJunk 6cd91f68a・5be0d96b4・b0ece2f8a | シミュレーター: スタートで付けた MOD の数と側で白・マジック・レアが決まり、「外れ MOD (プレ)」「(サフィ)」も付けられるように | Simulator: the starting rarity now follows the mods you add at the start, and you can add "Junk mod (prefix)" / "(suffix)" |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
