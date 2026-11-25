@@ -24,14 +24,14 @@ export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after
   return d.every(([c, x]) => c === 0 && x === 0) ? undefined : `${W}${d.map(([c, x]) => `${c}.${x}`).join("|")}`;
 }
 
-/** 鍵の付き方の言葉 (箱の題に添える。無ければ null)。例「エッセンス / 合金の外れが消えた」「冒涜の外れが付いた」 */
+/** 鍵の付き方の言葉 (箱の題に添える。無ければ null)。例「外れ (エッセンス・合金) が消えた」「外れ (冒涜) が付いた」。題が「外れが消えた」ならそれと置き換える (重ねない、ブラック 172) */
 export function wayLabelOf(k: string | undefined): [string, string] | null {
   const v = (k ?? "").split(";").find((s) => s.startsWith(W))?.slice(W.length);
   if (!v) return null;
   let c = 0, x = 0;
   for (const p of v.split("|")) { const [dc = 0, dx = 0] = p.split(".").map(Number); c += dc; x += dx; }
   const ja: string[] = [], en: string[] = [];
-  const say = (n: number, kj: string, ke: string): void => { if (n < 0) { ja.push(`${kj}の外れが消えた`); en.push(`${ke} miss removed`); } else if (n > 0) { ja.push(`${kj}の外れが付いた`); en.push(`${ke} miss added`); } };
-  say(c, "エッセンス / 合金", "essence / alloy"); say(x, "冒涜", "desecrated");
+  const say = (n: number, kj: string, ke: string): void => { if (n < 0) { ja.push(`外れ (${kj}) が消えた`); en.push(`Miss (${ke}) removed`); } else if (n > 0) { ja.push(`外れ (${kj}) が付いた`); en.push(`Miss (${ke}) added`); } };
+  say(c, "エッセンス・合金", "essence/alloy"); say(x, "冒涜", "desecrated");
   return ja.length ? [ja.join("・"), en.join(", ")] : null;
 }
