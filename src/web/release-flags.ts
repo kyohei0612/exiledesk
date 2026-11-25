@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.807 シミュの木の兄弟の重ねで後ろの枠が深い時は重ねない S-28h ④ (sibDeeper)。オーナー 11-25「ア」「見た目おｋ」「出して」、ブラック 173
+  "sibDeeper",
   // 0.1.806 シミュの狙いの段を 1 つずつ外す S-38c ③ (tierSkip)・スタートの格と外れ MOD S-12c・S-12d・S-12e (startShape)。オーナー 11-25「見た目おｋ」「5 つとも OK」「出し待ち出して」、ブラック 173
   "tierSkip", "startShape",
   // 0.1.805 シミュの枝不足 S-60e2・S-201f (wayBranch)・シミュのジュエルを灰色・選べない S-12f・U-16 (jewelLock)・返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む U-36 (replySignal)。オーナー 11-25「不足枝おｋ」「ジュエルおｋ」「返事だけの道おｋ」「出して」、ブラック 172

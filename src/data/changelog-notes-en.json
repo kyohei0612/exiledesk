@@ -1,4 +1,7 @@
 {
+  "0.1.807": [
+    "Simulator: sibling slots are no longer stacked when the hidden one has further steps, so its branch is visible from the start"
+  ],
   "0.1.806": [
     "Simulator: in the target mod window, clicking a \"☑ Selected\" tier now removes just that tier (e.g. skip T1 and target T2–T3)",
     "Simulator: the starting rarity now follows the mods you add at the start, and you can add \"Junk mod (prefix)\" / \"(suffix)\""

@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.807",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 兄弟の枠の後ろの方が先まで手を持つ時は重ねずに並べ、その先の枝が初めから見えるように",
+    "en": "Simulator: sibling slots are no longer stacked when the hidden one has further steps, so its branch is visible from the start"
+   }
+  ]
+ },
+ {
   "v": "0.1.806",
   "date": "2026-11-25",
   "items": [
@@ -818,18 +830,6 @@
     "area": "",
     "text": "エミュの品の上の帯: 聖別した品の聖別の倍率を付与スキルの横に並べて 2 行に収め、品質の種類の欄の字切れを直しました",
     "en": "Emulator: on sanctified items the sanctify controls now sit next to the granted skill picker, and the quality type box no longer cuts off its text"
-   }
-  ]
- },
- {
-  "v": "0.1.767",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "クラフト台のアイテムの MOD の数値を 1 つにしました。聖別・品質を掛けた後の値をそのまま出し、括弧の小さい数値をやめました。消えた MOD の行と工程の記録も同じ数値で並びます",
-    "en": "Item mod values on the crafting bench now show a single number: the value after Sanctification and quality, with no small number in parentheses. Removed mods and the craft history use the same values"
    }
   ]
  }
