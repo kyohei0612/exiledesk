@@ -120,7 +120,7 @@ export type Action =
   | { reroll: "values" }
   /** 固定以外の 1 つを固定する (フラクチャー「Fracture a random modifier」)。冒涜の MOD は選ばれない (2026-10-10 オーナーが実測) */
   | { fracture: true }
-  /** エッセンスの MOD を付ける (保証された MOD)。side: ofMod = MOD の側 / removedSide = 消した側 (アビサルロードの紋章) */
+  /** エッセンスの MOD を付ける (保証された MOD)。side: ofMod = MOD の側 / removedSide = 消した後に空いている側から等しく (アビサルロードの紋章、E-52) */
   | { addEssence: { side: "ofMod" | "removedSide" } }
   /** 品質を上げる (品質のカレンシー)。step: 1 回で上がる量の候補 (等分で引く) */
   | { quality: { steps: number[]; max: number } }

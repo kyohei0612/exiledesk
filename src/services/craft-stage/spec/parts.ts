@@ -59,7 +59,7 @@ export interface PartCtx {
   oneCatalyst?: boolean;
   /** 手の鍵そのもの (ルーン rune:<英語名>@n・感情 emotion:<英語名>・フラックス flux_<属性>) */
   runeKey?: string;
-  /** この手で前の部品が消した MOD (アビサルロードの紋章は消した側に付く) */
+  /** この手で前の部品が消した MOD (アビサルロードの紋章の下限 E-65 と、消したかどうか) */
   removedSoFar: StageMod[];
   /** 付く MOD の指名 (手順の再生、要望 ⑱-1)。足す順。足りない分は乱数。使った数は pickUsed */
   pick?: readonly Force[];
@@ -195,7 +195,8 @@ function fracture(ctx: PartCtx, item: StageItem): StageApply {
 type AddEssence = Extract<Action, { addEssence: unknown }>["addEssence"];
 /**
  * エッセンスの MOD を付ける。ofMod: その MOD の側 (空きが無ければ弾く、クラフト MOD どうしの系統がぶつかれば弾く)。
- * removedSide: アビサルロードの紋章 = 消した側、消していなければお告げの側か空いている側 (2026-10-03 SaVeQ 0.5.5 / poe2fun)
+ * removedSide: アビサルロードの紋章 = 消した後に空いている側から等しく 1 つ (消した側とは限らない。お告げは消す側だけを決める)。
+ * 消していなければお告げの側、お告げが無ければ空いている側から等しく (E-52、2026-11-25 オーナー「先に消える→ロード先をサフィかプレランダムで付く」)
  */
 function addEssence(ctx: PartCtx, item: StageItem, a: AddEssence): StageApply {
   const e = ctx.essence!;
@@ -203,7 +204,8 @@ function addEssence(ctx: PartCtx, item: StageItem, a: AddEssence): StageApply {
   if (a.side === "removedSide") {
     const omen = removeSideOf(ctx.mods);
     if (omen && !gone && !room(item, omen)) return skip(item, tr("お告げの側に外せる MOD も空きも無い", "No removable mod or open slot on the Omen's side"));
-    const side: StageSide | undefined = gone ? gone.side : omen ?? SIDES.find((x) => room(item, x));
+    const open = SIDES.filter((x) => room(item, x));
+    const side: StageSide | undefined = !gone && omen ? omen : open[Math.min(open.length - 1, Math.floor(ctx.rng() * open.length))];
     if (!side) return skip(item, tr("外せる MOD も空きも無い", "No removable mod or open slot"));
     // 消した元の MOD の段のレベルを覚える (E-65。未発現の冒涜は 1 = 下限は実質なし、オーナー 11-06)
     const mark: StageMod = { ...e.mod, side, abyssMark: true, ...(gone ? { markFrom: gone.modLevel } : {}) };

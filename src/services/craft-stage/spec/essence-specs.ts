@@ -6,7 +6,7 @@
  *   - パーフェクト・特別な物 (ヒステリー・ブリーチ・深淵 …)「Removes a random modifier and augments a Rare item with a new guaranteed modifier」
  *     = 消す + 保証の MOD (ADR-004 の決めたこと 2: 付ける側が埋まっている時はその側から消す、2026-10-14 オーナーがゲームで確認)
  * 付く MOD (どの部位に何が付くか) はエンジンのエッセンスの置き場 (item.cls.pools.essence = クライアントの EssenceMods) から引く。
- * 深淵のエッセンスだけ、付くのが「アビサルロードの紋章」(消した側に付く、次の骨が置き換える)。説明文は同じ。
+ * 深淵のエッセンスだけ、付くのが「アビサルロードの紋章」(消した後に空いている側から等しく 1 つに付く、次の骨が置き換える)。説明文は同じ。
  */
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";
 import { familyBlocked, hasFamily } from "../../mods/mod-rules";
@@ -57,7 +57,7 @@ export const PERFECT_ESSENCE_SPEC: CurrencySpec = { // E-51
   limits: [{ kind: "craftedSlot" }, { kind: "essenceFamilyFree" }],
   source: { ...ESSENCE_SOURCE, coe: "付ける側が埋まっている時はその側から消す (package.js の poe2_perfect_essence)" },
 };
-/** 深淵のエッセンス: 消した側にアビサルロードの紋章。消せる物が無ければお告げの側か空いている側 (2026-10-03 SaVeQ 0.5.5 / poe2fun) */
+/** 深淵のエッセンス: 消した後に空いている側から等しく 1 つにアビサルロードの紋章 (消した側とは限らない)。消せる物が無ければお告げの側か空いている側 (E-52、2026-11-25 オーナー) */
 export const ABYSS_ESSENCE_SPEC: CurrencySpec = { // E-52
   key: "essenceoftheabyss",
   stageKey: "essence:perfect:",
@@ -68,7 +68,7 @@ export const ABYSS_ESSENCE_SPEC: CurrencySpec = { // E-52
   // 消すのは消せる MOD (固定以外、未発現の冒涜も含む) から等しく 1 つ。未発現を必ず選ぶのではない (説明文「Removes a random modifier」、
   // 2026-11-06 オーナー「いれかわんねぇよ」「冒涜後エッセンス打つと普通に付与されるって話」)。発現済みの冒涜 MOD があると打てない (10-16 のまま)
   limits: [{ kind: "craftedSlot" }, { kind: "noRevealedDesecrated" }, { kind: "noAbyssMark" }],
-  source: { ...ESSENCE_SOURCE, community: "印は消した側に付く (SaVeQ 0.5.5 / poe2fun)", owner: "未発現の冒涜 MOD は残って印と並ぶ (2026-11-06 ゲームで確認)・発現済みがあると打てない (2026-10-16)" },
+  source: { ...ESSENCE_SOURCE, owner: "印は先に消してから空いている側に等しく付く・お告げは消す側だけ決める (2026-11-25)・未発現の冒涜 MOD は残って印と並ぶ (2026-11-06 ゲームで確認)・発現済みがあると打てない (2026-10-16)" },
 };
 /**
  * 合金 (Adaptive Alloy など 13 種): 英語の説明文はパーフェクトエッセンスと同じ、日本語は別の文。

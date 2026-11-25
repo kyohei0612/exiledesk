@@ -158,7 +158,10 @@ function runOnce(ctx: PartCtx, item: StageItem, a: Action): Step {
   const r = runPart(ctx, item, a);
   return r.applied ? ok(r.item, r.added, r.removed) : "skip";
 }
-/** 乱数で 2 通りに分かれる部品 (品質・カタリストの +1% / +2%): 目盛りの前半と後半を半々に打つ。同じ品になれば 1 枝 */
+/**
+ * 乱数で 2 通りに分かれる部品 (品質・カタリストの +1% / +2%、深淵のエッセンスの紋章のプレ / サフィ = E-52): 目盛りの前半と後半を半々に打つ。
+ * 同じ品になれば 1 枝 (紋章の空きが片側だけの時)
+ */
 function rollStep(ctx: PartCtx, item: StageItem, a: Action): Step {
   const rs = [0.25, 0.75].map((x) => runPart({ ...ctx, rng: () => x }, item, a));
   if (!rs[0]!.applied) return "skip";
@@ -243,7 +246,7 @@ function walk(data: PatchData, item: StageItem, key: string, omens: readonly str
           : "fracture" in a ? fractureStep(data, s.item)
           : "addUnrevealed" in a ? unrevealedStep(ctx, s.item, a.addUnrevealed)
           : "addEmotion" in a ? emotionStep(ctx, s.item, key)
-          : ROLL_PARTS(a) ? rollStep(ctx, s.item, a)
+          : ROLL_PARTS(a) || ("addEssence" in a && a.addEssence.side === "removedSide") ? rollStep(ctx, s.item, a)
           : runOnce(ctx, s.item, a);
         // 弾かれた枝は打つ前のまま (打つ処理は途中で弾かれたら手ごと不成立)。決まって弾かれる部品なら、その枝は不成立として数える
         if (r === "skip") { voids.push(s.p); continue; }
