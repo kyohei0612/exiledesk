@@ -120,7 +120,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
             <button type="button" data-tree-test-drive-stuck class="block w-full break-true text-left text-[12px] text-rose-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で ${n} 人`, `${n} at ${boxName(id)}`) }}<span v-if="shortOf(id)" class="block text-[11px] text-rose-200/85">→ {{ shortOf(id) }}</span></button>
             <details v-if="whyOf(id) && whyOf(id) !== shortOf(id)" class="text-[11px] text-rose-200/70"><summary class="cursor-pointer select-none">{{ tr("詳しく", "Details") }}</summary><p class="break-true">{{ whyOf(id) }}</p></details>
           </div>
-          <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" @go="emit('go', $event)" />
+          <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" :win="result.stopWin" @go="emit('go', $event)" />
         </div>
         <div v-if="loops.length" class="rounded-md border border-amber-400/40 bg-amber-900/20 px-2 py-1.5">
           <h4 class="mb-1 text-[12px] text-amber-200">{{ tr("沼った場所 (青枠の箱)", "Swamps (blue boxes)") }}</h4>
@@ -187,7 +187,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
           <!-- 戻された先で打ち直した箱は分けて出す (S-72、沼った場所 = 戻される元) -->
           <button v-for="r in redosOf(id)" :key="r.box" type="button" data-tree-run-report-redo class="block w-full break-true pl-3 text-left text-[11px] text-sky-200/80 underline-offset-2 hover:underline" @click="emit('go', r.box)">{{ redoText(r) }}</button>
         </template>
-        <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" @go="emit('go', $event)" />
+        <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" :win="result.stopWin" @go="emit('go', $event)" />
       </div>
       </template>
       <!-- 一番お金を使った箱 (S-70d 11-20 夜: スイッチ runSumWords の間は出さない。オーナー「なら金のかかった手いらんわ」) -->

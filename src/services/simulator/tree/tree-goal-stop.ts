@@ -44,21 +44,21 @@ function goalOnly(data: PatchData, doc: TreeDoc, at: string, before: StageItem, 
  * noBox = 形の合う箱が無くて止まった。スイッチ oddStop (S-21b、11-18 オーナー「それは予期せぬでしょりするんじゃなかったの」) の間は、☑ の手を通らなくても
  * 狙い無しの手で偶然付いた狙いを持ったまま形の合う箱が無く止まった人を予期せぬ狙い MOD に数える (前は「狙いが付いた」の箱を足していた)
  */
-export const goalStopAt = (marks: readonly GoalMark[], item: StageItem, noBox = false): string | undefined => {
-  const loose = noBox;
-  return marks.find((g) => !g.src && (g.aimed || loose) && held(item, g.modId))?.box;
-};
+export const goalStopAt = (marks: readonly GoalMark[], item: StageItem, noBox = false): string | undefined => goalStopMark(marks, item, noBox)?.box;
+/** goalStopAt の印そのもの (止まりの窓 S-33e ⑧ の「先に付いた MOD」= modId、スイッチ stopWin) */
+export const goalStopMark = (marks: readonly GoalMark[], item: StageItem, noBox = false): GoalMark | undefined =>
+  marks.find((g) => !g.src && (g.aimed || noBox) && held(item, g.modId));
 
 /**
  * エッセンス / 合金の手 key を品 item に打てない (前の手で同じ系統の普通の MOD が付いた = 塞がる・同格以上とも) 時の止まり (S-33e ⑧、スイッチ essSameStop)。
  * box = その MOD が付いた手の箱 (始まりから付いていた等で分からなければ無し)。打てる・スイッチ off は null
  */
-export function essStopOf(data: PatchData, key: string, item: StageItem, marks: readonly GoalMark[]): { box?: string; why: string } | null {
+export function essStopOf(data: PatchData, key: string, item: StageItem, marks: readonly GoalMark[]): { box?: string; why: string; /** 邪魔した (先に付いた同じ系統の) MOD */ mod?: string } | null {
   if (!essenceHold(data, item, key)) return null;
   const fams = essenceTierVerdict(data, item, key)?.families ?? [];
   const m = modsOf(item).find((x) => { const md = data.mods.get(x.modId); return !!md && !x.crafted && familiesOf(md).some((f) => fams.includes(f)); });
   const box = m ? marks.find((g) => g.src && held(item, g.modId) === m)?.box : undefined;
-  return { ...(box ? { box } : {}), why: tr("エッセンス / 合金と同じ系統の MOD が前の手で付いていて打てない (予期せぬ狙い MOD)", "A mod of the same group as the essence / alloy was added by an earlier craft, so it can't be used (unexpected target mod)") };
+  return { ...(box ? { box } : {}), ...(m ? { mod: m.modId } : {}), why: tr("エッセンス / 合金と同じ系統の MOD が前の手で付いていて打てない (予期せぬ狙い MOD)", "A mod of the same group as the essence / alloy was added by an earlier craft, so it can't be used (unexpected target mod)") };
 }
 
 /** 箱から始まりまでの段 (1 = 始まり。止まりの文の「n 段目」、tree-run の boxWord と同じ数え) */

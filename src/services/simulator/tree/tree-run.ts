@@ -22,9 +22,9 @@ import { routeOf } from "./tree-judge-link";
 import { seenTo } from "./tree-foresee";
 import { fracRedoAdd, sureFracOn, sureFracRedo, sureFracture, useSureFrac, type FracRedo } from "./tree-sure-frac";
 import { defaultCapDiv } from "./run-price";
-import { essStopOf, goalMarks, goalStopAt, type GoalMark } from "./tree-goal-stop";
+import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-stop";
 import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
-import { boxStreams, firstTryRun, mergeRetry, retryable, stopCounts, type RetryPart } from "./tree-run-retry";
+import { boxStreams, firstTryRun, mergeRetry, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
 import { OUT_WORDS } from "./tree-out-words";
 
 export interface TreeRunOpts {
@@ -113,7 +113,7 @@ export interface TreeRunResult {
   /** 手の結果に合う結果の箱が無かった人数 (箱ごと。結果が 1 通りとして箱を 1 つにした手で別の結果が出た等。形の合う箱があればそこへ進み、無ければ止まり) */
   unexpected: Record<string, number>;
   /** 予期せぬ狙い MOD で止まった人 (止まりにも数える) の、狙い無しの手の箱ごとの数 (S-33g ②、スイッチ goalMetTag) */
-  goalStop?: Record<string, number>; /** エッセンス / 合金と同じ系統が前の手で付いて止まった人の、付いた手の箱ごとの数 (S-33e ⑧、スイッチ essSameStop) */ essStop?: Record<string, number>; /** ☑ した狙いが低いティアで付いて止まった人の、その手の箱ごとの数 (S-33g、スイッチ lowTierBox) */ lowStop?: Record<string, number>; /** 止まりで終わった人のうち予期せぬ狙い MOD で止まった人 (止まった箱ごと。止まりの欄で (a) と (b) を分ける) */ stuckOdd?: Record<string, number>;
+  goalStop?: Record<string, number>; /** エッセンス / 合金と同じ系統が前の手で付いて止まった人の、付いた手の箱ごとの数 (S-33e ⑧、スイッチ essSameStop) */ essStop?: Record<string, number>; /** ☑ した狙いが低いティアで付いて止まった人の、その手の箱ごとの数 (S-33g、スイッチ lowTierBox) */ lowStop?: Record<string, number>; /** 止まりで終わった人のうち予期せぬ狙い MOD で止まった人 (止まった箱ごと。止まりの欄で (a) と (b) を分ける) */ stuckOdd?: Record<string, number>; /** 止まりの窓 (S-33e ⑧、スイッチ stopWin): 止めた手の箱 × 原因 × 打てなかったエッセンス / 合金ごとの回数と邪魔した MOD の回数 */ stopWin?: Record<string, StopWinRow>;
   /** 着いた箱 (手の結果の箱・戻り先) の形が実物と違い、形の合う箱へ移した人数 (箱ごと、settle。照らしの台本は形合わせを辿らないので、これのある木は比べ方が違う、10-24) */
   moved: Record<string, number>;
   /** 全員の合計 ÷ 完成数 (完成 0 なら NaN) */
@@ -138,7 +138,7 @@ export interface TreeRunResult {
 }
 
 export type End = "done" | "capped" | "stuck" | "failed";
-interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number } }
+interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** 止まりの窓の中身 (打てなかった手・邪魔した MOD、スイッチ stopWin) */ oddWhat?: OddWhat; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number } }
 
 /** 1 人の手の上限 (S-71、11-24 に 20,000 → 50,000。100,000 は沼る木の 100 人回しが 5 倍に延びた) */ export const CAP_STEPS = 50000;
 const startItemOf = (data: PatchData, doc: TreeDoc, rng: () => number): StageItem => startOf(data, doc, rng).item;
@@ -179,8 +179,8 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 止まった人の ☑ (止まりの文の外れの数え、tree-check の stuckText)。結果の形 (見張りの JSON) は変えない
     if (p.end === "stuck" && p.why) STOP_AIMED.set(p.why.item, aimed);
     // 未設定の箱 (手も戻りも無い) で止まった人は木の不具合のまま (oddStop の予期せぬに数えない、S-21b2。11-18 前は数えて作り直させ、未設定の止まりが隠れた)
-    const goalAt = p.end === "stuck" && !p.essAt && !p.ltAt ? goalStopAt(marks, p.why?.item ?? item, !!p.why?.noBox && !p.why?.open) : undefined;
-    return blame && p.end === "stuck" ? { ...p, blame, goalAt } : goalAt ? { ...p, goalAt } : p;
+    const gm = p.end === "stuck" && !p.essAt && !p.ltAt ? goalStopMark(marks, p.why?.item ?? item, !!p.why?.noBox && !p.why?.open) : undefined, goalAt = gm?.box, gw = gm ? { oddWhat: { mod: gm.modId } } : {};
+    return blame && p.end === "stuck" ? { ...p, blame, goalAt, ...gw } : goalAt ? { ...p, goalAt, ...gw } : p;
   };
   /** 付いている名前の印になりうる MOD (箱の中身の鍵と同じ口 goalsOn。前は完成形の狙いだけで、行き先探しの前にエッセンス / 合金の印が落ちた) */
   const aimsHeld = (it: StageItem): ReadonlySet<string> => goalsOn(data, doc, it);
@@ -271,7 +271,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at) : rng) : null;
     if (sure) { useSureFrac(b.hand, (k, n) => { spent.push([k, n]); }, uses, itemUses, (k, n) => { spent.push([k, n, 1]); }); const x = sureFracRedo(); cost += x * o.startCost; redo += x; fracRedoAdd(fracRedo, at, x * o.startCost, x); }
     // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は止まり (S-33e ⑧、スイッチ essSameStop)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」)
-    const es = sure ? null : essStopOf(data, b.hand.currency, item, marks); if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box } : {}), why: { reason: es.why, short: es.why, item } });
+    const es = sure ? null : essStopOf(data, b.hand.currency, item, marks); if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
     const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency, aimed) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
     if (!r.applied) {
       return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: r.reason ?? "", short: STOP.cantUse(r.reason ?? ""), item } });
@@ -280,7 +280,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     const oc = sb.next ? null : boxOutcomeOf(data, doc, b, before, r.item, aims, aimed);
     // ☑ した狙いが低いティアで付いた人は、結果の箱へ行かずにここで止まる = 予期せぬ狙い MOD (S-33g、スイッチ lowTierBox。使った物は数える)
     const lt = oc ? lowTierStopOf(data, doc, b, oc, r.item, before, okLow) : null;
-    if (lt) { for (const [k, n, rd] of spent) { use(k, n); if (rd) fracRedoAdd(fracRedo, at, o.price(k) * n, 0); } return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ltAt: at, why: { reason: lt.why, short: lt.why, item: r.item } }); }
+    if (lt) { for (const [k, n, rd] of spent) { use(k, n); if (rd) fracRedoAdd(fracRedo, at, o.price(k) * n, 0); } return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ltAt: at, oddWhat: { mod: lt.mod }, why: { reason: lt.why, short: lt.why, item: r.item } }); }
     okLow = lowTierOk(data, doc, b, before, r.item, okLow);
     const next = oc ? outBoxOf(data, doc, b, oc, r.item) : null;
     // 予見で当たり以外が見えた人: 手を使わず、アイテム・☑・費用は持つ前のまま、まとめたハズレ箱の手へ (S-39)
@@ -387,7 +387,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number, c
   const { loopAt, redo: swampRedo, lowWhy } = swampOf(doc, people, cap); // 沼った場所 = 打ち直しの手が一番多い戻される元・完成率が低い訳 (S-72・S-72g、tree-run-swamp)
   const unexpected: Record<string, number> = {};
   for (const p of people) for (const id of p.odd) unexpected[id] = (unexpected[id] ?? 0) + 1;
-  const { goalStop, essStop, lowStop, stuckOdd } = stopCounts(people); // 予期せぬ狙い MOD の止まり (やり直した人の分も残す、S-33g ②)
+  const { goalStop, essStop, lowStop, stuckOdd, stopWin } = stopCounts(people); // 予期せぬ狙い MOD の止まり (やり直した人の分も残す、S-33g ②)
   const moved: Record<string, number> = {};
   for (const p of people) for (const id of new Set(p.visits.filter((v) => v.pass).map((v) => v.box))) moved[id] = (moved[id] ?? 0) + 1;
   const acc: Record<string, { reach: number; visits: number; costIn: number; remain: number; spend: number; redo: number; redoItems: number }> = {};
@@ -417,7 +417,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number, c
     n, finished: fin.length,
     capped: people.filter((p) => p.end === "capped").length,
     stuck: people.filter((p) => p.end === "stuck").length,
-    stuckAt, failed: people.filter((p) => p.end === "failed").length, failAt, unmetAt, stuckWhy, loopAt, swampRedo, ...(lowWhy ? { lowWhy } : {}), unexpected, goalStop, essStop, lowStop, stuckOdd, moved, perItem,
+    stuckAt, failed: people.filter((p) => p.end === "failed").length, failAt, unmetAt, stuckWhy, loopAt, swampRedo, ...(lowWhy ? { lowWhy } : {}), unexpected, goalStop, essStop, lowStop, stuckOdd, ...(stopWin ? { stopWin } : {}), moved, perItem,
     meanFinished: costs.length ? costs.reduce((a, b) => a + b, 0) / costs.length : NaN,
     median: q(0.5), p90: q(0.9), p10: q(0.1), uses, boxes, edges,
     restarts: people.reduce((a, p) => a + p.restarts, 0) / (n || 1),

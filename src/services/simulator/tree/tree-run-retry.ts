@@ -29,12 +29,17 @@ export function boxStreams(seed: number, i: number, doc?: TreeDoc): (box: string
 /** やり直しの上限 (1 人あたり。超えたら止まりで終わる) */
 export const GOAL_RETRY_MAX = 3;
 
+/** 予期せぬ狙い MOD で止まった時の中身 (止まりの窓 S-33e ⑧、スイッチ stopWin): hand = 打てなかったエッセンス / 合金の鍵 (ess だけ)・mod = 邪魔した (先に付いた) MOD */
+export interface OddWhat { hand?: string; mod?: string }
+/** 止まりの窓の 1 組 (止めた手の箱 at × 原因 kind × 打てなかった手 hand) の回数と、邪魔した MOD ごとの回数 */
+export interface StopWinRow { kind: "goal" | "ess" | "low"; at: string; hand?: string; n: number; mods: Record<string, number> }
+
 /** やり直しで足し合わせる 1 人分の結果の形 (tree-run の Person のうち使う所) */
 export interface RetryPart {
   end: string; cost: number; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; odd: Set<string>;
-  goalAt?: string; essAt?: string; ltAt?: string;
+  goalAt?: string; essAt?: string; ltAt?: string; oddWhat?: OddWhat;
   /** やり直す前に予期せぬ狙い MOD で止まった所 (古い順。結果のまとめの「予期せぬ狙い MOD で止まった」の数えに残す) */
-  retried?: Array<{ goalAt?: string; essAt?: string; ltAt?: string }>;
+  retried?: Array<{ goalAt?: string; essAt?: string; ltAt?: string; oddWhat?: OddWhat }>;
   /** 確定フラクチャーで足した始まりの品の数と箱ごとの作り直し分 (S-43a・S-70d。やり直しの前の分も足す) */
   redo?: number; fracRedo?: Record<string, { div: number; items: number }>;
 }
@@ -51,7 +56,7 @@ const addFracRedo = (a: RetryPart["fracRedo"], b: RetryPart["fracRedo"]): NonNul
 export function mergeRetry<P extends RetryPart>(prev: P, next: P): P {
   const uses = { ...prev.uses };
   for (const [k, n] of Object.entries(next.uses)) uses[k] = (uses[k] ?? 0) + n;
-  const stop = { ...(prev.goalAt ? { goalAt: prev.goalAt } : {}), ...(prev.essAt ? { essAt: prev.essAt } : {}), ...(prev.ltAt ? { ltAt: prev.ltAt } : {}) };
+  const stop = { ...(prev.goalAt ? { goalAt: prev.goalAt } : {}), ...(prev.essAt ? { essAt: prev.essAt } : {}), ...(prev.ltAt ? { ltAt: prev.ltAt } : {}), ...(prev.oddWhat ? { oddWhat: prev.oddWhat } : {}) };
   return {
     ...next, cost: prev.cost + next.cost, uses, restarts: prev.restarts + next.restarts + 1, odd: new Set([...prev.odd, ...next.odd]),
     visits: [...prev.visits, ...next.visits.map((v) => ({ ...v, cost: v.cost + prev.cost }))],
@@ -78,12 +83,24 @@ export function firstTryRun<P extends RetryPart>(one: () => P, capDiv: number, c
  * 予期せぬ狙い MOD の止まりの数え (S-33g ②・S-33e ⑧・低いティア)。goal / ess / low = 止めた手の箱ごとの回数 (やり直した分も入れる)、
  * stuckOdd = 止まりで終わった人のうち予期せぬ狙い MOD で止まった人の、止まった箱ごとの人数 (止まりの欄で「予期せぬ」と「木の不具合」を分ける)
  */
-export function stopCounts(people: readonly (RetryPart & { at: string })[]): { goalStop: Record<string, number>; essStop: Record<string, number>; lowStop: Record<string, number>; stuckOdd: Record<string, number> } {
+export function stopCounts(people: readonly (RetryPart & { at: string })[]): { goalStop: Record<string, number>; essStop: Record<string, number>; lowStop: Record<string, number>; stuckOdd: Record<string, number>; stopWin?: Record<string, StopWinRow> } {
   const goalStop: Record<string, number> = {}, essStop: Record<string, number> = {}, lowStop: Record<string, number> = {}, stuckOdd: Record<string, number> = {};
   const add = (m: Record<string, number>, k: string): void => { m[k] = (m[k] ?? 0) + 1; };
+  // 止まりの窓 (スイッチ stopWin): 止めた手の箱 × 原因 × 打てなかった手ごとに回数と邪魔した MOD を数える
+  const win: Record<string, StopWinRow> | null = flag("stopWin") ? {} : null;
+  const addWin = (kind: StopWinRow["kind"], at: string, w?: OddWhat): void => {
+    if (!win) return;
+    const hand = kind === "ess" ? w?.hand : undefined, k = `${kind}|${at}|${hand ?? ""}`;
+    const r = (win[k] ??= { kind, at, ...(hand ? { hand } : {}), n: 0, mods: {} });
+    r.n++; if (w?.mod) add(r.mods, w.mod);
+  };
   for (const p of people) {
-    for (const s of [...(p.retried ?? []), ...(p.end === "stuck" ? [p] : [])]) { if (s.goalAt) add(goalStop, s.goalAt); if (s.essAt) add(essStop, s.essAt); if (s.ltAt) add(lowStop, s.ltAt); }
+    for (const s of [...(p.retried ?? []), ...(p.end === "stuck" ? [p] : [])]) {
+      if (s.goalAt) { add(goalStop, s.goalAt); addWin("goal", s.goalAt, s.oddWhat); }
+      if (s.essAt) { add(essStop, s.essAt); addWin("ess", s.essAt, s.oddWhat); }
+      if (s.ltAt) { add(lowStop, s.ltAt); addWin("low", s.ltAt, s.oddWhat); }
+    }
     if (p.end === "stuck" && (p.goalAt || p.essAt || p.ltAt)) add(stuckOdd, p.at);
   }
-  return { goalStop, essStop, lowStop, stuckOdd };
+  return { goalStop, essStop, lowStop, stuckOdd, ...(win ? { stopWin: win } : {}) };
 }
