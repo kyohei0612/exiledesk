@@ -120,7 +120,7 @@ def c_ch7(p: Page, h: Hand) -> dict[str, Any]:
     done = pan.get_by_text(re.compile(r"^\s*完成\s*\d+%\s*$")).first
     def head() -> list[int]:
         r = union(per, done)
-        return [r[0] - 90, r[1] - 12, r[2] + 8, r[3] + 10]  # 左の大きい数字まで
+        return [r[0] - 90, r[1] - 12, r[2] + 8, r[3] + 2]  # 左の数字まで・下は次の行に掛けない
     show(h, head, done, "1 個あたり", 3.5, beside=pan)
     line(5)  # 安い 10% / 中央 / 高い 10%
     lo = pan.get_by_text("安い 10%", exact=False).first

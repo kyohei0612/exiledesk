@@ -1,0 +1,191 @@
+{
+  "schema": "poe2tube-script/1",
+  "title": "【PoE2】クラフトの費用、打つ前に分かる？ クラフトシミュレーター #Shorts",
+  "target_seconds": 58,
+  "result_file": "data/results/exiledesk_promo.json",
+  "layout": "short",
+  "short_title": "打つ前に費用が分かる",
+  "demos": {},
+  "sections": [
+    {
+      "name": "打つ前に費用が分かる",
+      "target_seconds": 58,
+      "lines": [
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "クラフトの費用、打つ前に分かるのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 0.0,
+            "hold": 1.62,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "まずは『最終チェック』を押すわ。合格すると、『100 人回す』が押せるようになるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 1.62,
+            "hold": 6.94,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "happy",
+          "text": "『合格』と出たのだ！",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 6.94,
+            "hold": 9.75,
+            "track": true,
+            "rate": 1.66
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "次は『100 人回す』。この木のとおりに 100 人が打ったら、どうなるかを数えるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 9.75,
+            "hold": 18.29,
+            "track": true,
+            "rate": 1.66
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "すぐに結果が出たのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 18.29,
+            "hold": 19.8,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "1 個あたり、神のオーブで 101 個。完成は 100% よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 19.8,
+            "hold": 25.0,
+            "track": true,
+            "rate": 1.31
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "下の 3 つは、運の良い 10%、真ん中、運の悪い 10% の人の費用よ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 25.0,
+            "hold": 30.74,
+            "track": true,
+            "rate": 1.24
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "surprised",
+          "text": "38 個から 212 個まで、こんなに違うのだ……。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 30.74,
+            "hold": 33.24,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "その下は、カレンシー別の数。一番お金がかかったのは、光のお告げね。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 33.24,
+            "hold": 37.89,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "骨が外れた時に、消去と一緒に使うお告げなのだ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 37.89,
+            "hold": 40.4,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "1 人あたり 6.1 個で、神のオーブ 52 個分。骨の外れが多いほど、ここが増えるの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 40.4,
+            "hold": 45.38,
+            "track": true
+          }
+        },
+        {
+          "speaker": "zundamon",
+          "emotion": "normal",
+          "text": "箱の上の小さな数字は、何なのだ？",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 45.38,
+            "hold": 46.91,
+            "track": true
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "その箱を通った人の数よ。外れの箱は、100 人中 85 人が通ったの。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 46.91,
+            "hold": 53.93,
+            "track": true,
+            "rate": 1.44
+          }
+        },
+        {
+          "speaker": "metan",
+          "emotion": "normal",
+          "text": "組み方は本編で、白紙から順に見せているわ。",
+          "scene": {
+            "kind": "footage",
+            "clip": "sim_ch7",
+            "at": 53.93,
+            "hold": 58.25,
+            "track": true,
+            "rate": 1.32
+          }
+        }
+      ]
+    }
+  ]
+}

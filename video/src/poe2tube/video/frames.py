@@ -183,6 +183,7 @@ def cue_frames(
     # 同じ絵のコマは描き直さない (止まった画面 + 同じ口の形 + 同じ小道具の大きさ)。時間で変わる物
     # (付いた瞬間の文字・秒読み・章名のカード・手つきのコマ) がある時は使い回さない (2026-10-04)
     memo: dict[tuple[bool, int, float], Image.Image] = {}
+    foot_box = FULL
     for k in range(k0, k1):
         mouth = c.mouth_levels[k]
         t = k / fps
@@ -197,6 +198,7 @@ def cue_frames(
             if track:  # 録画の道筋で寄る (行の中でも操作に合わせて替わる)
                 ct = clip_time(sc.at or 0.0, sc.hold, tl, sc.rate, len(foot), fps)
                 box, mk = track_at(track, ct)
+            foot_box = box  # 縦は寄り具合で切り出す所を決める
             layer = render_panel_layer(
                 c.line, res, stage_shot=shot, final_step=fin, crop=box, mark=mk
             )
@@ -250,7 +252,7 @@ def cue_frames(
             tmp = frame_static.copy() if hit_step is not None else frame_static
             if hit_step is not None:
                 draw_hit(tmp, hit_step, tl - land)
-            out = compose_short(tmp, c.line, mouth, ctx.short_title, num)
+            out = compose_short(tmp, c.line, mouth, ctx.short_title, num, foot_box)
             if reuse:
                 memo[key] = out
             yield out
