@@ -18,7 +18,6 @@ import { tr } from "../../i18n/lang";
 import { PAGES_ON, treePage, dailyPage } from "../../state/web-page";
 import { closeTreePage, openDailyPage, openSkinsPage, openTreePage, topOfPage } from "../../web/page";
 import { usePhone } from "../../utils/use-phone";
-import { flag } from "../../web/release-flags";
 
 type Mode = "hand" | "sim";
 const props = defineProps<{ active?: Mode | null }>();
@@ -44,13 +43,8 @@ function pick(m: Mode): void {
     topOfPage();
   } else closeTreePage(() => { emit("pick", m); topOfPage(); });
 }
-/**
- * コスメティックのタブ。10-27 に AdSense の審査対策で外した (スイッチ adReview、オーナー「コスメのリンク外し」) のを、
- * 広告を載せないページとして戻す (スイッチ skinsBack、Y-27。オーナー 11-23「Google広告載せない場所としてだしたい…あのページ復活させて」)
- */
-const SKINS_TAB = flag("skinsBack");
-/** 右端の小さいタブ (コスメティック・デイリー)。Web だけ */
-const EXTRA = PAGES_ON && (SKINS_TAB || true);
+/** 右端の小さいタブ (コスメティック・デイリー)。Web だけ。コスメティックは広告を載せないページ (Y-27、オーナー 11-23「Google広告載せない場所としてだしたい…あのページ復活させて」) */
+const EXTRA = PAGES_ON;
 /** デイリーの挑戦中にほかの画面へ移った時の「挑戦へ戻る」札 (D-37g)。PC はタブの並びの右、スマホの形はタブの右に入らないので WebApp の細い帯。スイッチ daily の下 */
 const goingFile = Object.values(import.meta.glob<{ default: Component }>("../../views/daily/DailyGoingPill.vue"))[0];
 const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
@@ -69,7 +63,7 @@ const TAB = "g-tab min-w-[170px] gap-1.5 !inline-flex max-md:min-w-0 max-md:flex
       </button>
       <button v-if="EXTRA" type="button" role="tab" data-mode-tab="daily" :aria-selected="dailyOn" :class="[TAB_S, dailyOn ? 'on' : '']" @click="openDailyPage(); topOfPage()">{{ tr("デイリー", "Daily") }}</button>
       <slot />
-      <button v-if="EXTRA && SKINS_TAB" type="button" role="tab" data-mode-tab="skins" :aria-selected="false" :class="TAB_S" @click="openSkinsPage(); topOfPage()">{{ tr("コスメティック", "Cosmetics") }}</button>
+      <button v-if="EXTRA" type="button" role="tab" data-mode-tab="skins" :aria-selected="false" :class="TAB_S" @click="openSkinsPage(); topOfPage()">{{ tr("コスメティック", "Cosmetics") }}</button>
     </div>
     <component :is="DailyGoingPill" v-if="DailyGoingPill && !phone && seen" class="mode-tabs-going" />
   </div>

@@ -37,8 +37,6 @@ import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
 import { pageTick, sideAdW } from "../utils/ads";
 import { flag } from "./release-flags";
-/** コスメティックは広告を載せないページ (Y-27、スイッチ skinsBack。オーナー 11-23「Google広告載せない場所としてだしたい」) */
-const SKINS_NO_AD = flag("skinsBack");
 /** チュートリアルを画面から隠す (T-40、スイッチ tutHide)。?page=guide・?course= の受け口は残す */
 const TUT_HIDE = flag("tutHide");
 import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
@@ -92,7 +90,7 @@ const craftPage = computed(() => page.value === "");
 const PHONE_ICON = "!flex !h-10 !min-h-0 !w-9 max-[374px]:!w-[32px] max-[374px]:![border-inline-width:16px] max-[374px]:![border-image-width:0_16px] !min-w-0 shrink-0 flex-col items-center justify-center !gap-0.5 !p-0"; // 幅は前と同じ決め打ち (g-btn sm の左右の枠 18px ずつで中身の幅は 0、絵と名前は真ん中に寄せてはみ出させる)。375 未満は枠を 16px ずつにして 32px (320 で帯からはみ出した、10-26 夜)
 const PHONE_LABEL = "whitespace-nowrap text-[9px] leading-none";
 // デイリーの挑戦 (フラクチャー選び・木) は操作の画面なので枠を置かない (D-61)。一覧・お題・投稿は文章のページ。投稿の中のエミュ (q=post-emu、D-12) もエミュと同じ操作の画面なので置かない (オーナー 11-12「一旦広告審査まだだから広告なしで表示しておk」)
-const textPage = computed(() => page.value === "page=guide" || page.value.startsWith("course=") || (!!dailyPage.value && dailyPage.value.view !== "start" && dailyPage.value.q !== "post-emu") || (skinsPage.value && !SKINS_NO_AD));
+const textPage = computed(() => page.value === "page=guide" || page.value.startsWith("course=") || (!!dailyPage.value && dailyPage.value.view !== "start" && dailyPage.value.q !== "post-emu")); // コスメティックは広告を載せないページ (Y-27)
 /**
  * 45 分以上触らずに戻ってきた時 (タブを開き直した・何か押した時) は、相場とチャンネルだけ裏で取り直す。画面と作業中の物はそのまま
  * (2026-10-07 オーナー「45 分放置でリロードにしようかな」→ ページごと読み直すと手で打った手順などが消えるので、取り直しだけに)
