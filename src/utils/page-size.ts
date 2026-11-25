@@ -8,6 +8,8 @@
  * 回している間の innerHeight は turn-page が overrideHeight で上書きする。PC のブラウザは setSteady されないので元のまま
  */
 
+import { flag } from "../web/release-flags";
+
 type Getter = () => number;
 
 /** 元の innerWidth / innerHeight の読み手 (window か、その上の型に付いている getter) */
@@ -28,8 +30,20 @@ const rawH: Getter = hasWin ? rawOf("innerHeight", () => root().clientHeight) : 
 let steady = false;
 let over: Getter | null = null;
 
+/**
+ * (スイッチ pageWOnce、U-53d3) PC の画面の間の根の幅は、今の流れ (同じマイクロタスクの間) の中では 1 回だけ読む。
+ * 根の clientWidth を読むと、書き換えの途中の頁をその場で並べ直す。木を出す時に品のカード (StageItemCard) が作られるたびに幅を読み、
+ * カードの数だけ頁を並べ直していた (大の木を横にして出すまでの 18 秒のうち 1.5 秒、CPU 4 倍)。同じ流れの中で窓の大きさは変わらない
+ * (向き・大きさの変わりは別の流れの resize で届く)。値は毎回読むのと同じ
+ */
+let wNow: number | null = null;
+const steadyW = (): number => {
+  if (!flag("pageWOnce")) return root().clientWidth || rawW();
+  if (wNow === null) { wNow = root().clientWidth || rawW(); queueMicrotask(() => { wNow = null; }); }
+  return wNow;
+};
 /** 頁の幅 (CSS px)。PC の画面の間は拡大で動かない */
-export const pageW = (): number => (steady ? root().clientWidth || rawW() : rawW());
+export const pageW = (): number => (steady ? steadyW() : rawW());
 /** 頁の高さ (CSS px)。PC の画面の間は「頁の幅 × 見えている所の縦横比」で、拡大で動かない (アドレス帯の出入り・向きでは動く) */
 export const pageH = (): number => {
   if (!steady) return rawH();
@@ -38,7 +52,7 @@ export const pageH = (): number => {
 };
 
 /** PC の画面にしている間 = 拡大で動かさない (phone-pc-view が呼ぶ) */
-export function setSteady(on: boolean): void { steady = on; }
+export function setSteady(on: boolean): void { steady = on; wNow = null; }
 /** innerHeight を別の値に見せる (turn-page の回した箱の高さ)。null で戻す */
 export function overrideHeight(fn: Getter | null): void { over = fn; }
 
