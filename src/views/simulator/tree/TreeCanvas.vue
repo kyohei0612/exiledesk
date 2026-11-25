@@ -20,8 +20,8 @@ import { BOX_H, BOX_W, type Aim, type TreeBox as Box, type TreeDoc } from "../..
 import { tr } from "../../../i18n/lang";
 import { flag } from "../../../web/release-flags";
 import { useTreeSurface, type PageCtx } from "./use-tree-surface";
-import { spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
-import { downStack, drawnBackOf, foldCard, hiddenCount } from "../../../services/simulator/tree/tree-strip-fold";
+import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
+import { downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
 
 type Lane = { text: string };
 type ChipEdge = { chip?: unknown };
@@ -43,6 +43,10 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, "");
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
+/** (S-51g、スイッチ sameOnce) 手の札 → 行き先 → 線の本数 */
+const linkN = computed(() => (flag("sameOnce") ? linkCounts(doc.value, sf.folds.value) : null));
+/** 手の札の「行き先は同じ枠へ (n)」の n = 線の本数 (sameOnce の外は行き先の箱の数) */
+const linkSum = (id: string, n: number): number => { const m = linkN.value?.get(id); return m ? [...m.values()].reduce((a, b) => a + b, 0) : n; };
 /**
  * (S-146b、スイッチ linkChipHover) 同じ枠へ・同じ中身の箱の続きへの緑の線と ↩ の青い線は描かず、手の札に乗せた時だけ、ほかを暗くして札から行き先の箱へ弧の矢印を流し、
  * 行き先の箱を照らす (緑 = 同じ枠・青 = ↩)。11-14 オーナー「これも青と同じくホバー時に出るよーにしようか」「弧を描いた矢印でアニメーションつけてここにいくよーみたいな感じで」
@@ -76,12 +80,15 @@ const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
 const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null => {
   const id = hoverChip.value, e = id ? (shownEdges.value as SpotEdge[]).find((x) => x.id === id) : null;
   if (!e) return !hoverChip.value ? boxSpot() : null;
-  const ts = [...e.to.filter((o) => o.link).map((o) => ({ id: o.id, back: false })), ...(e.backLines ?? []).map((l) => ({ id: l.id, back: true }))].filter((x) => doc.value.boxes[x.id]);
+  // (S-51g、スイッチ sameOnce) 重ねた兄弟の表と裏を指す時は同じ枠へ線を本数分 (1 本目 水色・2 本目 緑)
+  const n = (to: string): number => (linkN.value?.get(e.id)?.get(to) ?? 1);
+  const ts: Array<{ id: string; back: boolean; nth?: number; tone?: string }> = [...e.to.filter((o) => o.link).flatMap((o) => Array.from({ length: n(o.id) }, (_, j) => (n(o.id) > 1 ? { id: o.id, back: false, nth: j, tone: SAME_TONES[j % SAME_TONES.length] } : { id: o.id, back: false }))), ...(e.backLines ?? []).map((l) => ({ id: l.id, back: true }))].filter((x) => doc.value.boxes[x.id]);
   if (!ts.length) return null;
   // 出口は札の上の辺 (行き先が札より下なら下の辺) に、行き先の左右の順に等間隔 (札の幅 200 を本数 + 1 で割る。弧の決まり 1、交わらない)。札は倍率の逆数で描くので幅と高さも inv 倍
   const order = ts.map((x) => posOf(doc.value.boxes[x.id]!).x).map((x, i) => [x, i] as const).sort((a, z) => a[0] - z[0]).map(([, i]) => i);
   const k = chipInv.value, step = (200 * k) / (ts.length + 1);
-  const arcs = ts.map((x, i) => ({ ...x, d: spotArc(e.jx + (order.indexOf(i) - (ts.length - 1) / 2) * step, e.jy + (posOf(doc.value.boxes[x.id]!).y > e.jy ? 14 : -14) * k, posOf(doc.value.boxes[x.id]!), bodyH(x.id)) }));
+  // 同じ枠への 2 本目からは着く所を右へ箱の幅の 3 割ずつずらす (重ねた後ろの枠の側。木の座標なので倍率は掛けない)
+  const arcs = ts.map((x, i) => { const q = posOf(doc.value.boxes[x.id]!), sh = (x.nth ?? 0) * BOX_W * 0.3; return { ...x, d: spotArc(e.jx + (order.indexOf(i) - (ts.length - 1) / 2) * step, e.jy + (q.y > e.jy ? 14 : -14) * k, { x: q.x + sh, y: q.y }, bodyH(x.id)) }; });
   // 関わる物を全部照らす: 乗せた札とその元の箱・行き先の箱・同じ行き先を指すほかの手の札とその元の箱 (11-14 オーナー「その範囲で全部ライトアップして」)
   const want = new Set(ts.map((x) => x.id)), mine = ts.every((x) => x.back);
   const peers = (shownEdges.value as SpotEdge[]).filter((o) => o.id !== e.id).flatMap((o) => {
@@ -130,15 +137,16 @@ const HEAD_TAG = 14;
             <marker id="tree-spot-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6fd08c" /></marker>
             <marker id="tree-spot-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" :fill="LINE.back" /></marker>
           </defs>
-          <path v-for="a in spot.arcs" :key="a.id" data-tree-spot-arc :data-spot-to="a.id" :data-spot-back="a.back || undefined" class="tree-spot-flow" :d="a.d" :stroke="a.back ? LINE.back : '#6fd08c'" stroke-width="4" stroke-linecap="round" fill="none"
-            :marker-end="a.back ? 'url(#tree-spot-blue)' : 'url(#tree-spot-green)'" :style="{ filter: a.back ? 'drop-shadow(0 0 6px rgba(95,208,224,0.9))' : 'drop-shadow(0 0 6px rgba(111,208,140,0.9))' }" />
+          <marker v-for="(c, i) in SAME_TONES" :id="`tree-spot-tone${i}`" :key="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" :fill="c" /></marker>
+          <path v-for="a in spot.arcs" :key="`${a.id}-${a.nth ?? 0}`" data-tree-spot-arc :data-spot-to="a.id" :data-spot-back="a.back || undefined" :data-spot-nth="a.nth" class="tree-spot-flow" :d="a.d" :stroke="a.back ? LINE.back : a.tone ?? '#6fd08c'" stroke-width="4" stroke-linecap="round" fill="none"
+            :marker-end="a.back ? 'url(#tree-spot-blue)' : a.tone ? `url(#tree-spot-tone${a.nth! % SAME_TONES.length})` : 'url(#tree-spot-green)'" :style="{ filter: a.back ? 'drop-shadow(0 0 6px rgba(95,208,224,0.9))' : `drop-shadow(0 0 6px ${a.tone ?? 'rgba(111,208,140,0.9)'})` }" />
         </svg>
         <!-- 矢印の上の札 = 打つ手 (押すと替える・消す)。戻りの矢印だけの箱から流れ込む線 -->
         <!-- 段の目印 (木の左の外、当たりの箱の揃った狙いの数) -->
         <TreeStripFold v-for="f in rv.done.value ? sf.opens.value : []" :key="`refold-${f.head}`" :head="f.head" :kind="f.kind" :fold="refoldAt(f)" @toggle="sf.toggle(f.head)" />
         <!-- (S-28h ④) 兄弟の枠を左の枠の後ろへ重ねた形と角の ×n -->
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
-        <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? e.links : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="flag('backOnlyTag') && e.backOnly && hoverChip !== e.id ? e.backs : 0" :back-steps="e.backSteps" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
+        <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="flag('backOnlyTag') && e.backOnly && hoverChip !== e.id ? e.backs : 0" :back-steps="e.backSteps" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->
         <button v-for="b in rv.done.value ? passes.filter((x: Box) => !x.hand && !x.back) : []" :key="`pass-${b.id}`" type="button" data-tree-pass-next :data-box-id="b.id" class="nodrag nopan pointer-events-auto absolute z-[5] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/70 bg-[#1d1812] text-amber-200 hover:bg-amber-500/30"
           :class="viewOnly || hand ? '!pointer-events-none opacity-60' : ''" :style="{ left: `${posOf(b).x + BOX_W / 2}px`, top: `${posOf(b).y}px`, scale: String(inv) }" :title="tr('次に打つ手を足す', 'Add the next craft')" @click="startLink(b)"><Icon name="plus" class="size-4" /></button>

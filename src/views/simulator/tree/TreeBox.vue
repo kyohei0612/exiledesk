@@ -31,6 +31,7 @@ import { foreseenAt, holdsAt, noHitHeld } from "../../../services/simulator/tree
 import { cantHandOf } from "../../../services/simulator/tree/tree-frame-check";
 import { LINE_Y } from "../../../services/simulator/tree/tree-row-tops";
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
+import { pointsOnly } from "../../../services/simulator/tree/tree-same";
 import { flag } from "../../../web/release-flags";
 
 const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (S-191・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
@@ -101,7 +102,7 @@ const sample = computed(() => sampled.value?.sample ?? null);
 const cardDoomed = computed((): readonly string[] => { const d = s.data.value, it = sample.value, h = props.box.hand; if (!d || !it || !h) return []; try { return previewUse(d, it, h.currency, h.omens, { essence: true })?.change ?? []; } catch { return []; } });
 const cardItem = computed(() => sampled.value?.item ?? null);
 /** (案 S-51g、スイッチ sameOnce) 同じ中身の本体を指すだけの箱 (手・完成・下が無く ↩ だけ) は中身を描かず札だけ。中身を描くのは本体の 1 箱 */
-const ptrOnly = computed(() => { const b = props.box; return flag("sameOnce") && !!b.back && b.back !== RESTART && b.back !== MATCH && !b.done && !b.hand && !b.outs.length && b.out !== "pass" && b.out !== "start"; });
+const ptrOnly = computed(() => { const b = props.box; return flag("sameOnce") && pointsOnly(b) && b.back !== RESTART && b.back !== MATCH; });
 /** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
 const runeNames = computed(() => (props.box.out !== "start" ? (cardItem.value?.augments ?? []).map((a) => tr(a.ja, a.en)).join(" · ") : ""));
 /** ヒネコラで持っている所は枠を紫に (S-39、開発版だけ。11-05 オーナー「枠を紫にしようかヒネコラで持ってる挙動」): hold = ヒネコラの結果の箱 (手は「持つ」)、seenOut = そこに持った手の結果の箱 */

@@ -15,6 +15,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { addsRandomMod } from "../../../services/simulator/tree/tree-hands";
 import { veilPick } from "../../../services/simulator/tree/tree-veil";
 import { flag } from "../../../web/release-flags";
+import { hitSide, pointsOnly } from "../../../services/simulator/tree/tree-same";
 
 /** 箱の段 (始まり = 1 段目、画面の段の並び。戻り方の文は全部「n 段目へ戻る」、10-26 オーナー「始めに戻るはなんかややこしい話だから普通にどこに戻るかいつも通り書く」「1段目へ戻るとかにするか？全て、矢印は違うから段が同じもどり方でも」) */
 export function stepOf(doc: TreeDoc, id: string): number {
@@ -71,7 +72,7 @@ function sameJoin(doc: TreeDoc, id: string, to: string): boolean {
   const b = doc.boxes[id];
   if (!b) return false;
   // (案 S-51g) 指すだけの当たり・打った後 (手・完成・下の無い ↩ だけの箱) も同じ中身の本体への合流
-  if (flag("sameOnce") && (b.out === "hit" || b.out === "any") && b.back !== MATCH && !b.hand && !b.done && !b.outs.length) return true;
+  if (flag("sameOnce") && hitSide(b) && b.back !== MATCH && pointsOnly(b)) return true;
   return (b.out === "hit" && b.back !== MATCH && doc.boxes[to]?.out === "hit") || mergedSameRow(doc, b);
 }
 export function boxArrow(doc: TreeDoc, id: string): string {

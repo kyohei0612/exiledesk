@@ -17,6 +17,7 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { flag } from "../../../web/release-flags";
+import { hitSide, pointsOnly } from "./tree-same";
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
@@ -78,13 +79,13 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   fracChaosFolds(d, out);
   // (S-142s、スイッチ hitsSide。前のスイッチ foldEnds は 11-14 にここへまとめた) 行き先を指すだけの箱は 1 つでも 1 行の札に畳む
   // (11-14 オーナー「2段以上ならまとめたるか」「もはや1段も同じ枠あるから非表示でいいだろうし」)
-  // (案 S-51g、スイッチ sameOnce) 指すだけの箱は当たり・打った後も畳み、手の札のホバーで行き先を見せる。理想手の道の箱だけは畳まない
-  // (11-25 オーナー「同じ枠ならそもそも枠いらないから手の札ホバーで行先を格みたいな従来通りの動きでおｋ」「理想手以外かな？多分」)
-  const same = flag("sameOnce"), route = same ? routeSet(d) : null;
+  // (S-51g、スイッチ sameOnce) 指すだけの箱は当たり・打った後も (理想手の道も) 畳み、手の札のホバーで行き先を見せる
+  // (11-25 オーナー「同じ枠ならそもそも枠いらないから手の札ホバーで行先を…従来通りの動きでおｋ」「理想手もア」)
+  const same = flag("sameOnce");
   for (const b of Object.values(d.boxes)) {
-    // (S-142s、スイッチ pointShow) 当たり・打った後の指すだけの箱は畳まず、親の手の下に横に描く。外れ側は今どおり畳む
+    // (S-142s、スイッチ pointShow。sameOnce の外だけ) 当たり・打った後の指すだけの箱は畳まず、親の手の下に横に描く。外れ側は今どおり畳む
     // (11-25 オーナー「戻るのは戻していいよ前の仕様で好きだし。…ならこれ当たりMODだけしっかり出すでいいな確かに」。r/MXmUB7yN の 17 段目)
-    const shown = (c: TreeBox): boolean => flag("pointShow") && hitSide(c) && (!same || !!route?.has(c.id));
+    const shown = (c: TreeBox): boolean => !same && flag("pointShow") && hitSide(c);
     const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !shown(d.boxes[o]!));
     // その手の子に未設定 (手も行き先も無い・完成でない) が 1 つでもあれば ↩ は畳まない (11-14 オーナー「そもそも未設定あるならたたまないけど」)。
     // → 同じ枠へ・→ 同じ中身の箱の続きへ は未設定の兄弟がいても畳む (11-16 オーナー「同じ枠で2周目から変えるなんてことはないから畳むでOK」)
@@ -132,11 +133,9 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
 export const hiddenCount = (f: StripFold): number => f.mids.filter((id) => id !== f.keep).length;
 /**
  * (S-142s、スイッチ hitsSide) 畳む箱 = 行き先を指すだけで下に何も無い箱 (当たりの → 同じ中身の箱の続きへ・同じ枠へ・↩、完成でない・手も下も無い)。
- * 自分の下に続きを持つ当たりは畳まない (11-14 オーナー「これもたたむし」)
+ * 自分の下に続きを持つ当たりは畳まない (11-14 オーナー「これもたたむし」)。見分けは tree-same の 1 つ (S-51g)
  */
-const backOnly = (c: TreeBox | undefined): boolean => !!c && !!c.back && !c.done && !c.hand && !c.outs.length && c.out !== "pass";
-/** 当たり・打った後 (狙い無しの手の結果) の箱 */
-const hitSide = (c: TreeBox): boolean => c.out === "hit" || c.out === "any";
+const backOnly = pointsOnly;
 const depthOf = (d: TreeDoc, id: string): number => flowDepth(d, id);
 /** 行き先が同じ段か先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ。tree-fail の isForward と同じ見方、↩ は前の段) */
 const ahead = (d: TreeDoc, id: string): boolean => { const c = d.boxes[id], t = d.boxes[c?.back ?? ""]; return !!t && t.id !== "start" && depthOf(d, t.id) >= depthOf(d, id); };
@@ -167,9 +166,21 @@ function stackKeeps(folds: ReadonlyMap<string, StripFold>): Map<string, string> 
 }
 /** (S-146b、linkChipHover) 描いた箱の ↩ の戻り先 (指すだけの箱なら辿った先の描く箱)。箱に乗せた時の青い弧に使う */
 export const drawnBackOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const b = d.boxes[id]?.back; return b && d.boxes[b] ? drawnTarget(d, b, stripHidden(d, folds)) : null; };
-function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" | "back"): Map<string, string[]> {
+/**
+ * (S-51g、スイッチ sameOnce) 手の札 → 描く行き先 → そこへまとまった元の行き先の数。重ねた兄弟 (S-28h ④) の表と裏を指していれば 2 = 乗せた時の線を 2 本
+ * (11-25 オーナー「線は同じ枠が２つでるなら2本だな」)
+ */
+export const linkCounts = (d: TreeDoc, folds = stripFolds(d)): Map<string, Map<string, number>> => flowOnce("linkCounts", d, folds, () => {
+  const c = new Map<string, Map<string, Set<string>>>();
+  targetsOf(d, folds, "link", c);
+  return new Map([...c].map(([p, m]) => [p, new Map([...m].map(([t, s]) => [t, s.size]))]));
+});
+function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" | "back", cnt?: Map<string, Map<string, Set<string>>>): Map<string, string[]> {
   const m = new Map<string, string[]>(), homes = k === "link" ? homesOf(d, folds) : new Map<string, Home>(), hidden = stripHidden(d, folds);
-  const add = (p: string, t: string): void => { const l = m.get(p) ?? []; if (!l.includes(t)) l.push(t); m.set(p, l); };
+  const add = (p: string, t: string, from = t): void => {
+    const l = m.get(p) ?? []; if (!l.includes(t)) l.push(t); m.set(p, l);
+    if (cnt) { const q = cnt.get(p) ?? new Map<string, Set<string>>(); q.set(t, (q.get(t) ?? new Set<string>()).add(from)); cnt.set(p, q); }
+  };
   const one = annulRoutes(d, folds, hidden);
   for (const f of folds.values()) if (f.link || f.back) for (const id of f.mids) {
     const c = d.boxes[id];
@@ -190,7 +201,7 @@ function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" 
     if ((far ? (t !== "start" && depthOf(d, t) >= depthOf(d, id) ? "link" : "back") : f.link ? "link" : "back") !== k) continue;
     // (S-142d ④、スイッチ pathLeftCol) 行き先の箱をこの親の下に描く時は線を引かず、本物の親から線を引く
     if (!far && homes.get(c.back)?.via === id) { add(d.boxes[c.back]!.parent!, c.back); continue; }
-    add(c.parent, t);
+    add(c.parent, t, c.back);
   }
   return m;
 }

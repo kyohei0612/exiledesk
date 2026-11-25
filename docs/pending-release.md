@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| sameOnce (シミュの木の同じ中身の箱は 1 回だけ描く S-51g、オーナー 11-25「おけ　理想手もア」、シミュ部長 sim-fastcheck2) | eb4f97d42・0a330760c・(この行の commit) | シミュレーターの木で、同じ中身のアイテムを 2 回描かないようにしました。行き先は手の札にカーソルを乗せると線で出ます (同じ枠を 2 つ指す時は水色と緑の 2 本) | The simulator tree no longer draws the same item twice. Hover a craft chip to see where it leads (two lines, light blue and green, when it points to both sides of a stacked box) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

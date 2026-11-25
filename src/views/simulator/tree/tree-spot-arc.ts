@@ -5,7 +5,13 @@
  */
 import { BOX_W } from "../../../services/simulator/tree/tree-model";
 
-export interface SpotArc { id: string; back: boolean; d: string }
+export interface SpotArc { id: string; back: boolean; d: string; /** (S-51g) 同じ枠へ 2 本以上の時の何本目 (0 から) と色 */ nth?: number; tone?: string }
+
+/**
+ * (S-51g、スイッチ sameOnce) 同じ枠 (重ねた兄弟の表と裏) へ 2 本以上の線を引く時の色: 1 本目 水色・2 本目 緑、3 本目から 黄・桃 を順に
+ * (11-25 オーナー「色分けもしたい水色と緑」)。1 本だけの時は今どおりの緑
+ */
+export const SAME_TONES = ["#67d4f5", "#6fd08c", "#f3d36b", "#f08fb8"] as const;
 
 /**
  * 手の札の上の辺の出口 (sx, sy) から箱 (左上 q・高さ h) への弧 (11-14 オーナー「弧のルールもうちょい練った方が良いかもね」→ 決まり 1〜5、ブラック 107 経由):
