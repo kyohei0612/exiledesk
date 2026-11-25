@@ -48,6 +48,7 @@ async function send(c: (typeof cards.value)[number]): Promise<void> {
 }
 const label = (key: string): string => sentKeys.value.has(key) ? tr("送りました", "Sent")
   : busy.value[key] === "sending" ? tr("送っています…", "Sending…")
+  : wait.value > 120 ? tr(`あと ${Math.ceil(wait.value / 60)} 分`, `Wait ${Math.ceil(wait.value / 60)} min`) // 1 時間の上限の断り (Y-43b) は長い
   : wait.value > 0 ? tr(`あと ${wait.value} 秒`, `Wait ${wait.value}s`)
   : busy.value[key] === "error" ? tr("送れなかった・もう一度送る", "Not sent. Send again")
   : tr("不具合を送る", "Send bug");

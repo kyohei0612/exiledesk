@@ -3,16 +3,10 @@
  * 押した瞬間送りましたに代わってそのアカウントから同じボタン押せないようにしてくれ」「3回連続までおｋとして4回目以降は1分のインターバルにしようか　表示も出してあげて」)。
  * 印は kind "bug" + context.from "treeStop" (サーバーはこの印だけ別に数える = 3 件続けてまで・4 件目から前の 1 件から 60 秒、断ると 429 と retryAfter 秒、Y-43b)。
  * 画面でも同じ数えを先にして押せなくする (サーバーは最後の守り)。同じ木・同じ箱・同じ止まり方は、このブラウザでは 1 回だけ (送った鍵を覚える)。
- * 付ける画面の状態は要望の窓と同じ部品から組む (版・URL・端末の番号・画面のまとめ・直前の流れ・JS エラー・作りかけの木・置いた順の記録)
+ * 送るのは要望の窓と同じ共有の関数 (web/feedback-send の sendFeedback、U-05g: 画面の状態を自動で付け、id を覚え、記録を打つ)
  */
 import { ref } from "vue";
-import pkg from "../../../../package.json";
-import { WEB_API_BASE } from "../../../web/config";
-import { diagNow, track, trailNow } from "../../../web/track";
-import { sceneNow } from "../../../web/feedback-scene";
-import { treeDraftNow } from "../../../web/feedback-tree";
-import { rememberSent } from "../../../state/feedback-replies";
-import { actLogCode } from "./act-log";
+import { sendFeedback } from "../../../web/feedback-send";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 
 const KEY = "exiledesk.tree.bugSent";
@@ -49,25 +43,10 @@ export type SendResult = { ok: true } | { ok: false; wait: number } | { ok: fals
 export async function sendTreeBug(key: string, box: string, text: string): Promise<SendResult> {
   const w = waitSec();
   if (w > 0) return { ok: false, wait: w };
-  try {
-    const sc = await sceneNow().catch(() => null), d = diagNow();
-    const context = {
-      from: "treeStop", stop: { box },
-      version: pkg.version, url: location.href,
-      uid: (() => { try { return localStorage.getItem("exiledesk.web.uid") ?? null; } catch { return null; } })(),
-      summaryJa: sc?.summaryJa ?? [], ...(sc ? { scene: sc.scene } : {}),
-      viewport: `${window.innerWidth}x${window.innerHeight}`, lang: navigator.language,
-      trail: trailNow(), errors: d.errors, console: d.console,
-      treeDraft: treeDraftNow(), actLog: await actLogCode(40_000).catch(() => null),
-    };
-    const r = await fetch(`${WEB_API_BASE}/feedback`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "bug", text, contact: "", website: "", context }) });
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; id?: string; retryAfter?: number };
-    if (r.status === 429) { const s = Math.max(1, Math.round(Number(j.retryAfter) || GAP)); waitUntil.value = Date.now() + s * 1000; return { ok: false, wait: s }; }
-    if (!r.ok || !j.ok) return { ok: false, error: j.error ?? `${r.status}` };
-    if (j.id) rememberSent(j.id, text);
-    const s = load(); s.keys.push(key); s.times.push(Date.now()); save(s);
-    sentKeys.value = new Set(s.keys);
-    track("feedback:sent");
-    return { ok: true };
-  } catch (e) { return { ok: false, error: String((e as Error).message ?? e) }; }
+  const r = await sendFeedback({ kind: "bug", text, context: { from: "treeStop", stop: { box } } });
+  if (!r.ok && r.retryAfter != null) { const s = Math.max(1, Math.round(r.retryAfter)); waitUntil.value = Date.now() + s * 1000; return { ok: false, wait: s }; }
+  if (!r.ok) return { ok: false, error: r.error };
+  const s = load(); s.keys.push(key); s.times.push(Date.now()); save(s);
+  sentKeys.value = new Set(s.keys);
+  return { ok: true };
 }
