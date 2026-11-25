@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| backFold (シミュの木: 未設定の兄弟がいても前の段へ戻るだけの箱を手の札に畳む S-142s・S-51g、オーナー 11-25「おｋ　この方が良いよね」) | 表 dd64b32a2・0bd17a39e | シミュレーターのツリーで、前の段へ戻るだけの細い箱を出さず、手の札の横に「↩ n 段目へ」と出すようにしました | In the Simulator tree, results that only go back to an earlier step no longer show as a thin box; the craft tag shows "↩ To step n" instead |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
