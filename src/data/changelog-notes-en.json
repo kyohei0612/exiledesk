@@ -1,4 +1,9 @@
 {
+  "0.1.800": [
+    "When posting to the Daily craft box, you can now tick \"Sanctification challenge\" and pick one mod that can't be fractured. On the day that item becomes the challenge, that mod can't be chosen for the fracture.",
+    "The simulator's paste import can now read mods written on two lines, such as Alloys",
+    "Simulator tree operations are now faster"
+  ],
   "0.1.799": [
     "Today's Daily challenge now notes that +4 to Level of all Spell Skills cannot be Fractured",
     "The Daily submission confirmation screen no longer shows red text from internal parsing details"
