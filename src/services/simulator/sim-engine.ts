@@ -36,7 +36,7 @@ export { armourReduction, esTimeline, attackRow, deflectChance, evadeChance, KIN
 // フラクチャーの候補から始めのアイテム (候補のどれかが ✦ のレア + 外れ 3) と、狙いを付けられる所まで付けた形 (枠を超えた残りを返す)。オーナーの決め 10-23
 export type { TierMod } from "./sim-engine/start-fracture";
 export type { RequiredRune } from "./sim-engine/start-fracture";
-export { fractureStart, placeMods, runeSocketed, requiredRunes } from "./sim-engine/start-fracture";
+export { fractureStart, addJunk, placeMods, runeSocketed, requiredRunes } from "./sim-engine/start-fracture";
 export { GOAL_RUNE_MAX, socketGoalRunes } from "./sim-engine/goal-runes";
 // 完成形の狙いの組にもう 1 つ足せるか (枠・系統・アイテムレベル・冒涜 1 つまで・クラフト MOD の上限。足せなければ理由の文、10-24 シミュ部長 19 本目)
 export { goalBlock, tagClash, TAG_CLASH } from "./sim-engine/start-fracture";

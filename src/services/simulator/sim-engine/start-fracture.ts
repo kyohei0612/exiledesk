@@ -62,20 +62,32 @@ export function fractureStart(data: PatchData, base: string, itemLevel: number, 
     if (!r.applied) return { item, fixed: { ...pick, fractured: true }, chances, note: r.reason ?? tr("足した MOD が付けられない", "Cannot add the extra mod") };
     item = r.item;
   }
-  const ts = [...candidates, ...(o.avoid ?? [])].map((c) => ({ modId: c.modId, minTierIndex: 0 })), opts = { data, sameText: true };
-  const isCand = (m: StageMod): boolean => ts.some((t) => hits(m, t, opts));
   for (let i = 0; i < junk; i++) {
-    let placed = false;
-    for (let k = 0; k < tries && !placed; k++) {
-      const x = applyCurrency(data, item, "exalt", rng);
-      if (!x.applied) return { item, fixed: { ...pick, fractured: true }, chances, note: x.reason ?? tr("外れの MOD が付けられない", "Cannot add a miss mod") };
-      if (x.added.some(isCand)) continue;
-      item = x.item;
-      placed = true;
-    }
-    if (!placed) return { item, fixed: { ...pick, fractured: true }, chances, note: tr("候補・避ける MOD でない MOD が付かなかった", "Could not roll a mod outside the candidates and the avoided mods") };
+    const r = addJunk(data, item, rng, { avoid: [...candidates, ...(o.avoid ?? [])], tries });
+    item = r.item;
+    if (r.note) return { item, fixed: { ...pick, fractured: true }, chances, note: r.note };
   }
   return { item, fixed: { ...pick, fractured: true }, chances, note: null };
+}
+
+/**
+ * 外れの MOD を 1 つ付ける (fractureStart の外れと S-12e のスタートの外れ MOD、11-25 ブラック 172)。打つのは核の applyCurrency の素の手:
+ * 白 = 変成 (付けるとマジック)・マジック = 増強・レア = 高貴。付いた MOD が avoid (完成の狙いなど) と同じ MOD・同じ系統で同じ文なら段を問わず引き直す (tries 回まで)。
+ * side を決めた時は違う側に付いた回も引き直す (側のお告げと同じく、その側の中の重みで引く)。
+ * 付けられない時は note に理由 (item は付ける前のまま)
+ */
+export function addJunk(data: PatchData, item: StageItem, rng: () => number, o: { avoid?: readonly TierMod[]; side?: StageMod["side"]; tries?: number } = {}): { item: StageItem; note: string | null } {
+  const tries = o.tries ?? 200;
+  const key = item.rarity === "normal" ? "transmute" : item.rarity === "magic" ? "augment" : "exalt";
+  const ts = (o.avoid ?? []).map((c) => ({ modId: c.modId, minTierIndex: 0 })), opts = { data, sameText: true };
+  const isAvoided = (m: StageMod): boolean => ts.some((t) => hits(m, t, opts));
+  for (let k = 0; k < tries; k++) {
+    const x = applyCurrency(data, item, key, rng);
+    if (!x.applied) return { item, note: x.reason ?? tr("外れの MOD が付けられない", "Cannot add a miss mod") };
+    if (x.added.some(isAvoided) || (o.side && x.added.some((m) => m.side !== o.side))) continue;
+    return { item: x.item, note: null };
+  }
+  return { item, note: o.side ? tr("その側に、候補・避ける MOD でない MOD が付かなかった", "Could not roll a mod on that side outside the candidates and the avoided mods") : tr("候補・避ける MOD でない MOD が付かなかった", "Could not roll a mod outside the candidates and the avoided mods") };
 }
 
 /**

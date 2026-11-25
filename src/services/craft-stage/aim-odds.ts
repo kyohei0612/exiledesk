@@ -26,8 +26,10 @@ import { ANY_ELE_FAMILIES } from "./any-ele";
  * eleSkip = 数えない系統 (元素を決めた狙いの系統)。modId は火・冷気・雷のどれか (段の数を見る札、S-10h ③)。
  * anyEleTiers = 置いた「いずれか」全部の段の T の数字 (厳しい順 = 小さい順、anyEle 番はその anyEle 番目)。付いているかは aimHeldIn の割り当てで見る。
  * 無ければ「当たる元素耐性が n 個」(全部同じ段の時と同じ答え)
+ * skipTiers = 外した段の T の数字 (段の名前の T、E-80): 「その段以上」のうち、ここにある段は当たりでない (例 T3 以上から T1 を外す = T2・T3 だけ当たり)。
+ * 無ければ今まで通り。「いずれか」の割り当て (anyEleTiers) は外しを見ない (11-25 ブラック 172)
  */
-export interface AimTarget { modId: string; minTierIndex: number; anyEle?: number; eleSkip?: readonly string[]; anyEleTiers?: readonly number[] }
+export interface AimTarget { modId: string; minTierIndex: number; anyEle?: number; eleSkip?: readonly string[]; anyEleTiers?: readonly number[]; skipTiers?: readonly number[] }
 /** 試す打ち方 (カレンシー + お告げ)。reveal = 付いている未発現の MOD を発現させる (反響込み) */
 export interface AimCombo { currency: string; omens: string[] }
 export interface AimOdd extends AimCombo { p: number; n: number }
@@ -63,13 +65,13 @@ export const hits = (m: StageMod, t: AimTarget, o?: AimHitOpts): boolean => {
   if (m.unrevealed) return false;
   if (t.anyEle) return eleHit(m, t, o);
   const want = o?.sameText ? o.data.mods.get(t.modId) : undefined;
-  if (!want) return m.modId === t.modId && m.tierIndex >= t.minTierIndex;
+  if (!want) return m.modId === t.modId && m.tierIndex >= t.minTierIndex && !t.skipTiers?.includes(tierNoOf(m));
   // エッセンスの MOD と一般の MOD は別物 (2026-10-24 オーナー): 狙いがエッセンスの MOD なら同じ modId だけ、段はエッセンス自身の段 (T1 = グレーター)。
   // 狙いが一般の MOD なら、エッセンスの MOD は同じ文でも当たらない
-  if (isEssenceSource(want.source)) return m.modId === t.modId && m.tierIndex >= t.minTierIndex;
+  if (isEssenceSource(want.source)) return m.modId === t.modId && m.tierIndex >= t.minTierIndex && !t.skipTiers?.includes(tierNoOf(m));
   if (isEssenceSource(o!.data.mods.get(m.modId)?.source)) return false;
   const same = m.modId === t.modId || (!!want.family && m.family === want.family && o!.data.mods.get(m.modId)?.text === want.text);
-  return same && tierNoOf(m) <= want.tiers.length - t.minTierIndex;
+  return same && tierNoOf(m) <= want.tiers.length - t.minTierIndex && !t.skipTiers?.includes(tierNoOf(m));
 };
 const isEssenceSource = isCraftedSource;
 /**
@@ -77,7 +79,7 @@ const isEssenceSource = isCraftedSource;
  * data があれば出どころ normal と段の名前の T で比べ、無ければ段の番号で比べる (3 元素とも段の数が同じ 8 なので同じ答え)
  */
 function eleHit(m: StageMod, t: AimTarget, o?: AimHitOpts): boolean {
-  if (!eleCounts(m, t, o)) return false;
+  if (!eleCounts(m, t, o) || t.skipTiers?.includes(tierNoOf(m))) return false;
   if (!o) return m.tierIndex >= t.minTierIndex;
   return tierNoOf(m) <= o.data.mods.get(t.modId)!.tiers.length - t.minTierIndex;
 }
@@ -124,6 +126,9 @@ export function sameAimTarget(data: PatchData, a: AimTarget, b: AimTarget, o: { 
   const tA = (ma?.tiers.length ?? 0) - a.minTierIndex, tB = (mb?.tiers.length ?? 0) - b.minTierIndex;
   // 「いずれかの元素耐性」は元素を見ない (両方なら同じ MOD、片方だけなら別物。S-10h ③)
   if (!!a.anyEle !== !!b.anyEle) return false;
+  // tier: true は外した段の組も同じか (skipTiers、E-80。並びは見ない)
+  const skipA = [...new Set(a.skipTiers ?? [])].sort().join(","), skipB = [...new Set(b.skipTiers ?? [])].sort().join(",");
+  if (o.tier && skipA !== skipB) return false;
   if (a.anyEle) return !o.tier || tA === tB;
   if (a.modId === b.modId) return !o.tier || a.minTierIndex === b.minTierIndex;
   if (!ma || !mb || isEssenceSource(ma.source) || isEssenceSource(mb.source)) return false;
