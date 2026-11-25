@@ -1,4 +1,8 @@
 {
+  "0.1.804": [
+    "In the simulator's 100-run results, runs stuck on a tree bug now show as red cards with the step where they stop and why. Click a card to jump to that box, and press \"Send bug\" on it to report the bug right away",
+    "In the simulator's 100-run results, the restart card now reads \"Unpredictable\" in brown instead of \"Stuck\", and the section header adds \"n unpredictable\""
+  ],
   "0.1.803": [
     "The simulator tree no longer draws the same item twice. Hover a craft chip to see where it leads (two lines, light blue and green, when it points to both sides of a stacked box)"
   ],

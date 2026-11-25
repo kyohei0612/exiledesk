@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.804 シミュの予期せぬ狙いのカードを「予測不可」・茶色に S-33e ⑨ (unpredict)・止まりカード・押すとその箱へ・「不具合を送る」S-72h (stopCard)。オーナー 11-25「見た目おｋ」「止まりカード見た目おｋ」「出して」、ブラック 171
+  "unpredict", "stopCard",
   // 0.1.789 チュートリアルを画面から隠す T-40 (tutHide、オーナー 11-24「見た目おｋ」「入ったら出して」)。ブラック 161
   "tutHide",
   // 0.1.786 デイリーの挑戦の木を最初から 3 本・提出で木を選ぶ D-33b (dailyTrees、オーナー 11-23「出しておｋ3つ」)。ブラック 159

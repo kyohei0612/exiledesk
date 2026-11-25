@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.804",
+  "date": "2026-11-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの 100 人回しの結果のまとめで、木の不具合で止まった所を赤いカードで出し、どの段のどの手の後で止まるかと原因を示すようにしました。カードを押すとその箱へ移ります。カードの「不具合を送る」を押すだけで不具合が届きます",
+    "en": "In the simulator's 100-run results, runs stuck on a tree bug now show as red cards with the step where they stop and why. Click a card to jump to that box, and press \"Send bug\" on it to report the bug right away"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの 100 人回しの結果のまとめで、作り直しになった回数のカードを「止まり」でなく「予測不可」として茶色で出し、欄の頭に「予測不可 n 回」を足しました",
+    "en": "In the simulator's 100-run results, the restart card now reads \"Unpredictable\" in brown instead of \"Stuck\", and the section header adds \"n unpredictable\""
+   }
+  ]
+ },
+ {
   "v": "0.1.803",
   "date": "2026-11-25",
   "items": [
@@ -806,18 +824,6 @@
     "area": "",
     "text": "シミュの木: 同じ形の前の箱との間にルーンを刺す手があっても、自動で上の箱へ戻すように",
     "en": "Simulator tree: boxes now link back up to the earlier matching box even when a rune-socketing step sits between them"
-   }
-  ]
- },
- {
-  "v": "0.1.764",
-  "date": "2026-11-19",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 共有のレシピを開いた時、読み込みが終わるまで画面全体を「レシピ読み込み中…」にし、途中でボタンが押せて画面が崩れないようにしました",
-    "en": "Simulator: Opening a shared recipe now shows \"Loading recipe…\" over the whole screen until it finishes, so buttons can no longer be pressed mid-load"
    }
   ]
  }
