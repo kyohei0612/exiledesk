@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | シミュの木: 完成の印が無くても組んだ枝をそのまま描く・結果が外れだけの手の外れを未設定で出す (スイッチ builtShow、S-142n4b、r/hq6tgo6r。オーナー 11-25「見た目おｋ」) | fix(sim) builtShow の commit | シミュレーター: 完成をまだ押していないツリーでも、組んだ枝がそのまま表示されるようにしました (最後に置いた手の枝が消えて見えることがありました) | Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear) |
+| シミュの木: 100 人回す・試走の間は帯の結果の文の幅を縮めず「中止」の場所を動かさない (スイッチ runHold、S-70e ③、要望 fb:8204384024605:24bbe4a1。オーナー 11-26「①OK」) | fix(sim) a87c934b7 | シミュレーター: 100 人回す・試走の最中に「中止」の場所が動かないようにしました (押した所に「+ 新規」が来て、新しいツリーに切り替わることがありました) | Simulator: The Stop button no longer moves while running 100 trials or a test run (clicking it could hit "+ New" and switch to a new tree) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
