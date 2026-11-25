@@ -14,6 +14,7 @@ import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { craftStage as s } from "../../../state/craft-stage";
 import { addsRandomMod } from "../../../services/simulator/tree/tree-hands";
 import { veilPick } from "../../../services/simulator/tree/tree-veil";
+import { flag } from "../../../web/release-flags";
 
 /** 箱の段 (始まり = 1 段目、画面の段の並び。戻り方の文は全部「n 段目へ戻る」、10-26 オーナー「始めに戻るはなんかややこしい話だから普通にどこに戻るかいつも通り書く」「1段目へ戻るとかにするか？全て、矢印は違うから段が同じもどり方でも」) */
 export function stepOf(doc: TreeDoc, id: string): number {
@@ -55,6 +56,8 @@ export function isRetry(doc: TreeDoc, id: string): boolean {
 }
 /** 戻りの札の文: 「n 段目へ戻る」、再度挑戦なら「再度挑戦 · n 段目へ戻る」(英語の案は Retry · Back to step n、notes/2026-10-26-failure-behavior.md) */
 export function backText(doc: TreeDoc, id: string, to: string): string {
+  // (案 S-51g、スイッチ sameOnce) 同じ中身の本体を指すだけの札 (当たりの合流・同じ枠のまとめ) は文を 2 つに: 「n 段目の箱へ」(同じ段・先) /「n 段目へ戻る」(前の段、S-87d)
+  if (flag("sameOnce") && sameJoin(doc, id, to)) { const n = stepOf(doc, to); return isForward(doc, id, to) ? tr(`${n} 段目の箱へ`, `To the box at step ${n}`) : tr(`${n} 段目へ戻る`, `Back to step ${n}`); }
   // 当たりの箱を別の道の同じ状態の当たりの箱へまとめた (tree-shape の joinSameHit、10-26 夜) は戻りでなく合流
   if (doc.boxes[id]?.out === "hit" && doc.boxes[id]?.back !== MATCH && doc.boxes[to]?.out === "hit") { const n = stepOf(doc, to); return tr(`同じ中身の箱の続きへ (${n} 段目)`, `Continues from the same-content box (step ${n})`); } // 11-12 に替えた (S-87。前の「同じ MOD 群のため統合」は削減の枠の「同じ」と同じ字で読み違えた)
   // 同じ段の同じ枠へまとめた箱 (S-66、11-11): 親の真下に描き「同じ枠へ (n 段目)」
@@ -63,8 +66,17 @@ export function backText(doc: TreeDoc, id: string, to: string): string {
   return isRetry(doc, id) ? tr(`再度挑戦 · ${step}`, `Retry · ${step}`) : step;
 }
 /** 箱の行き先の札の印: 当たりどうしの統合と前の段でない行き先は →、ほかは ↩ (PC の箱の札、S-87・S-87d) */
+/** 同じ中身の本体への合流の札 (当たりどうしの統合 S-87・同じ段の同じ枠のまとめ S-66) */
+function sameJoin(doc: TreeDoc, id: string, to: string): boolean {
+  const b = doc.boxes[id];
+  if (!b) return false;
+  // (案 S-51g) 指すだけの当たり・打った後 (手・完成・下の無い ↩ だけの箱) も同じ中身の本体への合流
+  if (flag("sameOnce") && (b.out === "hit" || b.out === "any") && b.back !== MATCH && !b.hand && !b.done && !b.outs.length) return true;
+  return (b.out === "hit" && b.back !== MATCH && doc.boxes[to]?.out === "hit") || mergedSameRow(doc, b);
+}
 export function boxArrow(doc: TreeDoc, id: string): string {
   const b = doc.boxes[id];
+  if (flag("sameOnce") && b?.back && b.back !== RESTART && sameJoin(doc, id, b.back)) return isForward(doc, id, b.back) ? "→" : "↩"; // (案 S-51g) 前の段への合流は ↩
   if (b?.back && b.out === "hit" && doc.boxes[b.back]?.out === "hit") return "→";
   return b?.back === RESTART ? "↩" : routeArrow(doc, id, backTargetsOf(doc, id));
 }
