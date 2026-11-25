@@ -311,6 +311,23 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     });
   };
   window.addEventListener("resize", onResize);
+  // 窓の幅を変える前に見えていた木の左端が、変えた後に枠の左の外へ出たら左端が見える所まで寄せる (S-147b。真ん中を保つ送りと倍率の保ちが重なって、
+  // r/VeImcb7b を 1920 で開いて 1280 へ縮めると左の箱が切れた)。縦と倍率はそのまま、揺れの終わりに 1 回
+  let leftWas: boolean | null = null, leftT = 0;
+  const leftEdge = (): number | null => (doc.value.boxes.start ? Math.min(openBounds().x, ...f.getNodes.value.map((n) => n.position.x)) : null);
+  const leftAt = (z: number): number => (laneOn() ? laneWAt(z) : laneW()) + LEFT_PAD;
+  const leftSeen = (): boolean => { const x0 = leftEdge(), { x, zoom: z } = f.viewport.value; return x0 != null && x0 * z + x >= leftAt(z) - 1; };
+  const onResizeLeft = (): void => {
+    if (innerWidth < VIEW_ONLY_MAX) return;
+    leftWas ??= leftSeen();
+    clearTimeout(leftT);
+    leftT = window.setTimeout(() => {
+      const was = leftWas, x0 = leftEdge(), { x, y, zoom: z } = f.viewport.value;
+      leftWas = null;
+      if (was && x0 != null && x0 * z + x < leftAt(z) - 1) void put(leftAt(z) - x0 * z, y, z);
+    }, 300);
+  };
+  window.addEventListener("resize", onResizeLeft);
   f.onPaneReady(() => { void openView(); });
   /** 段の札の帯 (枠の外の左の列、S-147f) の幅の増えた分。枠の左の端がその分右へ動くので、次の幅の変わりで箱が画面の同じ所に残るように送る */
   let laneD = 0;
@@ -326,5 +343,5 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     void put(vp.x + (w - old) / 2 - d / 2, vp.y, vp.zoom);
   });
 
-  return { put, flow: f, pageZ, zoom, viewOnly, minZoom, maxZoom, full, bounds, view, setZoom, zoomIn, zoomOut, onWheel, fit, walkFit, walkBack, openView, keepView, backView, goHome, resetZoom, toWorld, reveal, ...follow, toggleFull, centerOn, rectOf, laneShift, dispose: () => window.removeEventListener("resize", onResize) };
+  return { put, flow: f, pageZ, zoom, viewOnly, minZoom, maxZoom, full, bounds, view, setZoom, zoomIn, zoomOut, onWheel, fit, walkFit, walkBack, openView, keepView, backView, goHome, resetZoom, toWorld, reveal, ...follow, toggleFull, centerOn, rectOf, laneShift, dispose: () => { window.removeEventListener("resize", onResize); window.removeEventListener("resize", onResizeLeft); clearTimeout(leftT); } };
 }
