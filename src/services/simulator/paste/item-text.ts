@@ -27,6 +27,7 @@ import type { ItemTextBoost, ItemTextCorruption, ItemTextImplicit, ItemTextMod, 
 import { lowTierOf, pairLines, solveLines, splitSums, tierOf, type SolveLine, type Solution } from "./item-text-solve"; 
 import { SANCTIFY_MAX, SANCTIFY_MIN } from "../../craft-stage/stage-tuning";
 import { addPoolRunes, readRuneSockets, runePoolMods } from "./item-text-runes";
+import { absorbFixed, hybridStatsOf, lineStatsOf } from "./item-text-hybrid";
 
 const REASON: Readonly<Record<ItemTextSkipCode, ItemTextWords>> = {
   noBase: { ja: "ベースが分からない (MOD の置き場が決まらない)", en: "Unknown base type (the mod pool cannot be chosen)" },
@@ -363,8 +364,11 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
   const ownStats = (m: Mod): readonly string[] => (m.tiers[0] as { stats?: string[] } | undefined)?.stats ?? [];
   const byText = new Map<string, readonly string[]>();
   for (const m of data.mods.values()) if (modCls && m.id.startsWith(modCls + "/") && m.text && ownStats(m).length && !byText.has(m.text)) byText.set(m.text, ownStats(m));
-  const statsOf = (m: Mod): readonly string[] => (ownStats(m).length ? ownStats(m) : (m.text && byText.get(m.text)) || []);
-  const free =picked.filter((p) => !p.fixed && statsOf(p.mod).length > 0 && statsOf(p.mod).length === p.b.values.length);
+  // 2 行で 1 つのエッセンス / 合金 (ハイブリッド) は値のある行ごとに能力値を借りる (item-text-hybrid)
+  const hybridStats = hybridStatsOf(data);
+  const statsOf = (m: Mod): readonly string[] => (ownStats(m).length ? ownStats(m) : (m.text && byText.get(m.text)) || hybridStats(m));
+  const lineStats = (p: { b: Body; mod: Mod }): readonly string[] => lineStatsOf(p.mod, p.b.template, p.b.values, statsOf(p.mod));
+  const free =picked.filter((p) => !p.fixed && lineStats(p).length > 0 && lineStats(p).length === p.b.values.length);
   const rest: Entry[] = picked.filter((p) => !free.includes(p)).map((p) => ({ ...p, at: used.indexOf(p.b) }));
   const cls = classOfBase(data, out.base!.en);
   const poolIds = new Set([cls?.pools.normal, cls?.pools.essence, cls?.pools.desecrated, cls?.pools.otherworldly].flatMap((p) => (p ? [...p.prefixes, ...p.suffixes] : [])));
@@ -373,12 +377,13 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
   for (const m of data.mods.values()) if (modCls && m.id.startsWith(modCls + "/") && String(m.source ?? "normal") !== "normal") poolIds.add(m.id);
   const pool = [...[...poolIds].map((id) => data.mods.get(id)).filter((m): m is Mod => !!m && !/\/Rune_/.test(m.id)), ...runePoolMods(data, out.base!.en)].filter((m) => m.type === "prefix" || m.type === "suffix");
   const linePct = (i: number, m: Mod): number => pctOf(boostsFor(m, free[i]!.b));
-  const solveIn: SolveLine[] = free.map((p) => ({ stats: statsOf(p.mod), values: p.b.values, note: p.b.note, own: p.mod, ...(p.b.side ? { side: p.b.side } : {}), ...(p.b.tradeTier !== undefined ? { tradeTier: p.b.tradeTier } : {}) }));
+  const solveIn: SolveLine[] = free.map((p) => ({ stats: lineStats(p), values: p.b.values, note: p.b.note, own: p.mod, ...(p.b.side ? { side: p.b.side } : {}), ...(p.b.tradeTier !== undefined ? { tradeTier: p.b.tradeTier } : {}) }));
   const sols = free.length ? solveLines({
     lines: solveIn,
     pool, fixed: rest.map((p) => p.mod), limit: out.count.limit,
     levelOf: (m) => (/essence/.test(String(m.source)) ? Infinity : level), pctOf: linePct, statsOf, spreadOf: (i) => spread(free[i]!.b),
   }) : [];
+  const absorb = (list: Entry[], skipped: ItemTextSkip[]): void => { for (const x of absorbFixed(list)) skipped.push(skip(x.b.line, "hybridPart")); };
   /** 割り当て 1 通り → 出す行の並び (2 行にまたがる MOD は「a / b」の 1 つ、和の行は MOD ごとに値を割る) と、MOD に数えなかった行 */
   const entriesOf = (sol: Solution): { list: Entry[]; skipped: ItemTextSkip[] } => {
     const list: Entry[] = [...rest], skipped: ItemTextSkip[] = [];
@@ -387,7 +392,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
     const split = splitSums(sol, solveIn, linePct, per, statsOf);
     for (const [n, pk] of sol.picks.entries()) {
       const ls = [...new Set(pk.lines)], main = free[pk.lines[0]!]!.b;
-      const vals = statsOf(pk.mod).map((s, j) => { const l = free[pk.lines[j]!]!.b; return l.values[statsOf(free[pk.lines[j]!]!.mod).indexOf(s)] ?? 0; });
+      const vals = statsOf(pk.mod).map((s, j) => { const l = free[pk.lines[j]!]!.b; return l.values[solveIn[pk.lines[j]!]!.stats.indexOf(s)] ?? 0; });
       const b: Body = ls.length > 1 ? { ...main, text: ls.map((i) => free[i]!.b.text).join(" / "), values: vals } : { ...main, values: vals };
       const summed = pk.lines.some((i) => per[i]! > 1);
       const one = (j: number): number => unboost(signed(pk.mod, [vals[j]!]), linePct(pk.lines[j]!, pk.mod))[0]!;
@@ -397,6 +402,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
       const shown = summed ? raw.map((v, j) => Math.trunc(v * (1 + linePct(pk.lines[j]!, pk.mod) / 100))).map(Math.abs) : [...vals];
       list.push({ b, mod: pk.mod, solved: { index: pk.tier, values: raw, shown, summed, ...(range ? { range } : {}), ...(summed && sol.tentative ? { guess: true } : {}) }, at: used.indexOf(main) });
     }
+    absorb(list, skipped);
     const primary = new Set(sol.picks.map((pk) => pk.lines[0]!));
     free.forEach((p, i) => { if (per[i]! > 0 && !primary.has(i)) skipped.push(skip(p.b.line, "hybridPart")); });
     // どの組み合わせでも説明できない行: コラプトした物は今までどおり段に収まらないの印 (コラプトで値が変わったかは推し量らない)、ほかは読めなかった行
@@ -410,7 +416,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
     return { list: list.sort((a, c) => a.at - c.at), skipped };
   };
   const emit = (list: readonly Entry[], into: ItemTextMod[]): void => { for (const pk of list) emitOne(pk, into); };
-  if (!sols.length) emit([...picked.map((p) => ({ ...p, at: used.indexOf(p.b) }))], out.mods);
+  if (!sols.length) { const list: Entry[] = picked.map((p) => ({ ...p, at: used.indexOf(p.b) })); absorb(list, out.skipped); emit(list, out.mods); }
   else {
     const first = entriesOf(sols[0]!);
     emit(first.list, out.mods);
