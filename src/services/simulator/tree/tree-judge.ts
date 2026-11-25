@@ -17,7 +17,7 @@ import { aimedList, eleClaimOf, isMissMod, missAims, type MissAims } from "./tre
 import { eleShown, eleAnyText } from "./tree-ele-any";
 import { keyMarkOf, markOf } from "./tree-ele-mark";
 import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tree-sample";
-import { isWhittleHand, lvClassOf, lvPart } from "./tree-whittle";
+import { goalCut, isWhittleHand, lvClassOf, lvPart } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
@@ -85,7 +85,7 @@ export function startAimed(data: PatchData, doc: TreeDoc, it: StageItem): Readon
 export function outsideAimed(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, prev: ReadonlySet<string> | null | undefined, before: StageItem | null | undefined): string[] {
   if (!h || !prev || !before) return [];
   // 消えうるかは窓の候補と同じ数え (削減は外れを付きうる段に差し替えた結果も、S-27d の頭の 1 本)
-  const gone = goneOf(data, before, h.currency, h.omens, aimedList(data, doc, prev));
+  const gone = goneOf(data, before, h.currency, h.omens, aimedList(data, doc, prev), goalCut(data, doc));
   if (!gone) return [];
   const mods = [...before.prefixes, ...before.suffixes].filter((m) => gone.has(m.modId)), o = aimOpts(data);
   return [...prev].filter((id) => { const g = contentAims(data, doc).find((a) => markOf(doc, a) === id), ts = g ? targetsOf(data, [g]) : null; return !mods.some((m) => m.modId === id || (ts && isAimMod(m, ts, o))); });

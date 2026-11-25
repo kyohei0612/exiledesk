@@ -15,7 +15,7 @@ import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence 
 import { isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
-import { isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
+import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge"; import { wayKeyOf } from "./tree-way-key";
 import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
@@ -391,7 +391,7 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
     // 削減の手は外れを MOD レベルの範囲ごとの代わりに差し替えた形で見る (見本の外れ 1 つの MOD レベルで決めない、S-65b・tree-whittle)
     // 差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る所と同じ)
     const w = isWhittleHand(h) ? whittleCompare(data, doc, h, aimed, item) : null, bw = w ? bandCompare(data, doc, boxId, aimed, item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
-    const all = w ? rankVariants(data, item, w.wanted, doc.boxes[boxId]?.junkKey, bw ? bw.miss : w.miss, w.side, bw?.side).map((v) => v.item) : [item];
+    const all = w ? rankVariants(data, item, w.wanted, doc.boxes[boxId]?.junkKey, bw ? bw.miss : w.miss, w.side, bw?.side, goalCut(data, doc)).map((v) => v.item) : [item];
     for (const it of all) {
       // 打たないエッセンス / 合金は打てない見本として飛ばす (その人はエッセンスの箱で止まり、S-33e ⑧)
       if (essenceHold(data, it, h.currency)) continue;

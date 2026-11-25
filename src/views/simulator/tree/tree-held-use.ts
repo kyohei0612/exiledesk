@@ -6,7 +6,7 @@
 import { reactive } from "vue";
 import { craftStage } from "../../../state/craft-stage";
 import { boxAims, clearHand, type Aim, type Hand, type TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { handWhittleSide, isWhittleHand, LV_ORDER, lvClassesOf, lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle";
+import { goalCut, handWhittleSide, isWhittleHand, LV_ORDER, lvClassesOf, lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle";
 import { sampleAimed } from "../../../services/simulator/tree/tree-judge";
 import type { PatchData, StageItem } from "../../../services/craft-stage/engine";
 import { frameHandOf, frameSiblings, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
@@ -47,7 +47,7 @@ export function heldPickRows(data: PatchData, d: TreeDoc, id: string, item: Stag
   if (now.length) cls = now.map((r) => r.lv);
   // 側のお告げの削減はパターン 1 = 帯に割らない (S-65c7)
   else if (handWhittleSide(h)) cls = [];
-  else { const { wanted, side } = whittleCompare(data, d, h, sampleAimed(data, d, id, 1), item); cls = [...(lvClassesOf(data, item, wanted, side) ?? [])]; }
+  else { const { wanted, side } = whittleCompare(data, d, h, sampleAimed(data, d, id, 1), item); cls = [...(lvClassesOf(data, item, wanted, side, goalCut(data, d)) ?? [])]; }
   cls = LV_ORDER.filter((c) => cls.includes(c));
   if (cls.length < 2) return [];
   return cls.map((lv) => ({ lv, use: lv in mine ? mine[lv]! : now.find((r) => r.lv === lv)?.use ?? DEFAULT_USE[lv] ?? null }));

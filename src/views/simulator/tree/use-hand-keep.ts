@@ -19,6 +19,7 @@ import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
 import { keepablesOf } from "./tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
+import { goalCut } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
  import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 
@@ -31,7 +32,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const isSwap = computed(() => isSwapEssenceKey(o.held.value));
   /** 比べる相手 (削減の差し替えで見る欲しい MOD) = カードの見本の ☑ の印の札 (枠を作る所・猿の口 planPick と同じ) */
   const wanted = (d: PatchData, it: StageItem): ReturnType<typeof aimedList> => aimedList(d, t.doc.value, aimedNow(d, it));
-  const choices = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return d && it && h ? eleChoices(d, it, keepChoicesOf(d, it, h, o.omens.value, wanted(d, it))) : []; });
+  const choices = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return d && it && h ? eleChoices(d, it, keepChoicesOf(d, it, h, o.omens.value, wanted(d, it), goalCut(d, t.doc.value))) : []; });
   /**
    * 「いずれか」が取った元素耐性の候補は「いずれか」の狙いの札で持つ (S-10h2 ①・S-27b)。印 (☑) の札の名前はお題・完成形の元の元素で、品に付いた元素と違うことがあり、
    * 前は MOD の名前どうしで比べて候補から落ち、欄が出ないまま全部消えてよい =「外れが消えただけ」1 通りになった (11-21 オーナー「消去が対応してないいずれかの元素に」)
@@ -51,7 +52,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
    * 残したい MOD を聞くか = この品の乱数の外れを付きうる段に差し替えて当てた結果で、消えうる MOD が 2 つ以上 (S-27d の頭の 1 本、11-10 オーナー「3つともおｋ」)。
    * 1 つ以下は確定で消える = ☑ も 2 ページ目も出さず、結果は 1 箱 (光のお告げ + 冒涜 1 つなど、S-27b)。削減で枠が 2 つ以上に分かれる時もこの数えで聞く (前は別の数え whittleSplit)
    */
-  const ask = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return !!d && !!it && !!h && keepAskOf(d, it, h, o.omens.value, wanted(d, it)); });
+  const ask = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return !!d && !!it && !!h && keepAskOf(d, it, h, o.omens.value, wanted(d, it), goalCut(d, t.doc.value)); });
   /** カードの見本の ☑ の印 (箱のカードと同じ見本、S-82) */
   const aimedNow = (d: PatchData, it: StageItem | null): ReadonlySet<string> => (it && aimedOfCard(d, t.doc.value, o.boxId, it)) || sampleAimed(d, t.doc.value, o.boxId, 1);
   /**

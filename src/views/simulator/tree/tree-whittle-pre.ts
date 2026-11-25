@@ -11,7 +11,7 @@ import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { drop, subtree, type Hand, type OutKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { aimedOfSample, sampleAimed } from "../../../services/simulator/tree/tree-judge";
-import { handWhittleSide, isWhittleHand, LV_ORDER, lvClassesOf, lvClassOf, lvPart, stripLv, withLv, type LvClass } from "../../../services/simulator/tree/tree-whittle";
+import { goalCut, handWhittleSide, isWhittleHand, LV_ORDER, lvClassesOf, lvClassOf, lvPart, stripLv, withLv, type LvClass } from "../../../services/simulator/tree/tree-whittle";
 import { frameGroupKey as groupKey, frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { keepsMods } from "../../../services/simulator/sim-engine";
 import type { StageItem, StageSide } from "../../../services/craft-stage/engine";
@@ -64,7 +64,7 @@ export function syncWhittlePre(data: PatchData, d: TreeDoc, a: string | null, ch
         // 削減の手で残したい MOD を決めていれば、☑ を外した MOD は外れとして比べる (S-27b 11-10)
         // 比べるのは削減の手のお告げで消える側の MOD だけ (左側の抹消ならプレフィックス、11-10)。札と側は tree-whittle-scene の 1 つ
         const { wanted, miss, side } = whittleCompare(data, d, d.boxes[head]!.hand, aimed, item);
-        cls = lvClassesOf(data, item, wanted, side);
+        cls = lvClassesOf(data, item, wanted, side, goalCut(data, d));
         own = lvClassOf(item, miss, side);
         // 上の段で組の決まった枠の下 (MOD を変えない手だけを挟む) は、その組の枠だけ (S-65c ②b)
         const fixed = cls ? fixedLvOf(data, d, p.id, side, (x) => { const g = ft!.frames.get(x); if (g && !g.note) return g.item; const s = sampleOf(data, d, x, 1); return s && s.note !== "none" && !s.note?.startsWith("cant:") ? s.item : null; }) : null;

@@ -8,7 +8,7 @@ import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } fro
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
-import { eleClaimOf, isMissMod, missAims } from "./tree-miss";
+import { eleClaimOf, isMissMod, missAims, type MissAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
 import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
@@ -87,18 +87,18 @@ const GONE = new WeakMap<PatchData, Map<string, ReadonlySet<string> | null>>();
  * 削減は一番低い MOD レベルの MOD が消えるので、外れの MOD レベルをその外れが付いた手の池で出うる出方ごとに差し替えて見る (wanted = 欲しい MOD、tree-whittle の rankVariants)。
  * 差し替えた外れが消えたら元の外れが消えうる (11-07 オーナー「残したいMODの設定は2個以上候補ある時かな削減先が」)
  */
-export function goneOf(data: PatchData, item: StageItem, currency: string, omens: readonly string[], wanted: readonly Aim[] = []): ReadonlySet<string> | null {
+export function goneOf(data: PatchData, item: StageItem, currency: string, omens: readonly string[], wanted: readonly Aim[] = [], goal?: MissAims): ReadonlySet<string> | null {
   let m = GONE.get(data);
   if (!m) GONE.set(data, (m = new Map()));
   // 削減の手か・消える側は木のほかの所と同じ見方 (isWhittleHand・handWhittleSide = エンジンに渡すお告げで見る)
   const whittle = isWhittleHand({ omens }) && wanted.length > 0;
-  const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : [])].join("|");
+  const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : []), ...(whittle && goal ? ["g:" + goal.targets.map((t) => JSON.stringify(t)).join(",")] : [])].join("|");
   if (m.has(key)) return m.get(key)!;
   const mods = [...item.prefixes, ...item.suffixes], ids = new Set(mods.map((x) => x.modId)), miss = missAims(data, wanted);
   // 外れか = 外れの式 (tree-miss の isMissMod、当たり方はエンジンの aimHits の sameText)
   const junkOn = (side: string): string[] => mods.filter((x) => x.side === side && !x.fractured && isMissMod(x, miss, item)).map((x) => x.modId);
   // お告げは品を渡して効かない状態の物を落とす (omensFor の第 3 引数)
-  const outs = (whittle ? rankVariants(data, item, wanted, undefined, undefined, handWhittleSide({ omens })).map((v) => v.item) : [item]).flatMap((it) => stepOutcomes(data, it, currency, engineOmens({ omens: omensFor(currency, [...omens], it) }))?.filter((o) => !o.void) ?? []);
+  const outs = (whittle ? rankVariants(data, item, wanted, undefined, undefined, handWhittleSide({ omens }), undefined, goal).map((v) => v.item) : [item]).flatMap((it) => stepOutcomes(data, it, currency, engineOmens({ omens: omensFor(currency, [...omens], it) }))?.filter((o) => !o.void) ?? []);
   const out = outs.length ? new Set(outs.flatMap((o) => o.removed.flatMap((x) => (ids.has(x.modId) ? [x.modId] : junkOn(x.side))))) : null;
   if (m.size > 20000) m.clear();
   m.set(key, out);

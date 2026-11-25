@@ -16,10 +16,23 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
+import { flag } from "../../../web/release-flags";
 
 export const WHITTLE = OMEN_KEY.whittling;
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
 export const isWhittleHand = (h: { omens: readonly string[] } | null | undefined): boolean => !!h && engineOmens(h).includes(WHITTLE);
+/**
+ * (S-65b ⑤、スイッチ whittleGoalJunk) 削減の外れの差し替えで代わりにしない札 = 完成形の狙い (doc.memoAims)。スイッチが閉じていれば undefined (前どおり ☑ の印の札だけで篩う)。
+ * 要望 df65be50: 高貴 + 偉大で「冷気が付いた (外れも)」の箱の外れを、まだ付いていない雷耐性 T1 に差し替え、冷気と同じ MOD レベルで「狙いが消えた」の枝が出た
+ */
+const GOAL_CUT = new WeakMap<object, MissAims>();
+export function goalCut(data: PatchData, doc: Pick<TreeDoc, "memoAims">): MissAims | undefined {
+  if (!flag("whittleGoalJunk")) return undefined;
+  const g = doc.memoAims ?? [];
+  let m = GOAL_CUT.get(g);
+  if (!m) GOAL_CUT.set(g, (m = missAims(data, g)));
+  return m;
+}
 /** お告げで消える側が決まる時のその側 (左側の抹消 = プレフィックス・右側 = サフィックス)。決まらなければ null (エンジンの whittleTargets と同じ見方) */
 export const whittleSide = (omens: readonly string[]): StageSide | null => omens.map((o) => omenSideOf(o).remove).find((s): s is StageSide => !!s) ?? null;
 /** 削減の手の消える側 (削減でない手・側の決まらない手は null) */
@@ -52,7 +65,7 @@ const sameMod = (a: StageMod, b: StageMod): boolean => a.modId === b.modId && a.
 type AimLike = Pick<Aim, "modId" | "tier">;
 /**
  * 差し替え (rankVariants) で見る欲しい MOD = 見本の ☑ の印 (打つ前の aimed、tree-judge の sampleAimed) の付いた狙いだけ (S-65b)。
- * 印の無い完成形の MOD は外れ MOD (S-22・S-60) なので、付いていれば差し替え、付いていなければ付きうる外れの重みに入れる。回す人の順位 (boxOutcomeOf の mineOf) と同じ見方。印が無ければ今のまま
+ * 印の無い完成形の MOD は外れ MOD (S-22・S-60) なので、付いていれば差し替える。付いていない完成形の狙いは外れの代わりにしない (S-65b ⑤、goalCut)。回す人の順位 (boxOutcomeOf の mineOf) と同じ見方。印が無ければ今のまま
  */
 export const aimedAims = <T extends AimLike & Pick<Aim, "anyEle" | "eleOne">>(doc: TreeDoc, aims: readonly T[], aimed: ReadonlySet<string> | null | undefined): readonly T[] => (aimed ? aims.filter((a) => aimed.has(markOf(doc, a))) : aims);
 /** 欲しい MOD の MOD レベル (低い順)。欲しい MOD か = 外れの式 (tree-miss の isMissMod、当たり方はエンジンの aimHits の sameText) */
@@ -90,8 +103,8 @@ const FREE_MAX = 2;
  * 欲しい MOD が無い・差し替える外れが無ければ見本 1 つ (p 1)
  */
 /** lvSide = 枠の組で絞る時の比べる側 (帯の比べる手の側、S-65c7。undefined = side と同じ) */
-export function rankVariants(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, lvMiss?: MissAims, side?: StageSide | null, lvSide?: StageSide | null): Array<{ p: number; item: StageItem }> {
-  const all = rankVariantsAll(data, item, aims, boxKey, side), want = lvPart(boxKey);
+export function rankVariants(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, lvMiss?: MissAims, side?: StageSide | null, lvSide?: StageSide | null, goal?: MissAims): Array<{ p: number; item: StageItem }> {
+  const all = rankVariantsAll(data, item, aims, boxKey, side, goal), want = lvPart(boxKey);
   if (!want || all.length < 2) return all;
   // 削減の手前の枠 (S-65c) の箱は、その枠の組の出方だけ (枠に着く人は外れの MOD レベルがその組)。組の合う出方が無ければ今のまま。
   // 組の比べの相手は lvMiss (外れの式 aimedMiss = 回す時・判定と同じ)、無ければ aims
@@ -99,7 +112,7 @@ export function rankVariants(data: PatchData, item: StageItem, aims: readonly Ai
   return fit.length && t > 0 ? fit.map((v) => ({ p: v.p / t, item: v.item })) : all;
 }
 /** side = お告げで消える側 (handWhittleSide)。その側の残したい MOD とだけ比べ、その側の外れだけ差し替える (ほかの側は削減で消えない) */
-function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, side?: StageSide | null): Array<{ p: number; item: StageItem }> {
+function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, side?: StageSide | null, goal?: MissAims): Array<{ p: number; item: StageItem }> {
   const miss = missAims(data, aims);
   const w = wantedLevels(item, miss, side);
   if (!w.length) return [{ p: 1, item }];
@@ -112,13 +125,13 @@ function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLik
   // 狙いの MOD レベルも代表の品の段に頼らない (S-65c ②c): 完成形の段以上で付きうる段ごとに差し替える (MOD レベルの同じ段は 1 つ、代表の段を先に)
   const aimStates = aimVariants(data, item, miss, side);
   // 外れが上限を超える時は、外れごとに「一番低い外れの MOD レベル」と「その MOD レベルの外れ」だけを持ち回る (掛け算にしない、S-65c ②c)
-  if (free.length > FREE_MAX || aimStates.length > 1) return mergeBySignature(aimStates.flatMap((a, ai) => (free.length > FREE_MAX ? minJunkStates(data, a.item, free, miss, ai, floorsOf(item)) : codeStates(data, a.item, free, miss, side, floorsOf(item))).map((s) => ({ ...s, p: s.p * a.p }))), miss, side);
-  return codeStates(data, item, free, miss, side);
+  if (free.length > FREE_MAX || aimStates.length > 1) return mergeBySignature(aimStates.flatMap((a, ai) => (free.length > FREE_MAX ? minJunkStates(data, a.item, free, miss, ai, floorsOf(item), goal) : codeStates(data, a.item, free, miss, side, floorsOf(item), goal)).map((s) => ({ ...s, p: s.p * a.p }))), miss, side);
+  return codeStates(data, item, free, miss, side, floorsOf(item), goal);
 }
 /** 差し替えた品と割合と下限 */
 type VState = { p: number; item: StageItem; fl: Map<string, number> };
 /** 外れの差し替えの候補 (その外れの池・側の段ごと、外れだけ・下限以上) を、by の鍵ごとに重みの和と代わり (一番重い段) にまとめる */
-function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf: (m: StageMod) => string): { cur: StageMod; base: StageItem; floor: number; orb: number; total: number; by: Map<string, { w: number; top: number; mod: StageMod }> } | null {
+function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf: (m: StageMod) => string, goal?: MissAims): { cur: StageMod; base: StageItem; floor: number; orb: number; total: number; by: Map<string, { w: number; top: number; mod: StageMod }> } | null {
   const cur = s.item.prefixes.concat(s.item.suffixes).find((m) => sameMod(m, j));
   if (!cur) return null;
   const floor = s.fl.get(fKey(j)) ?? 0, orb = s.fl.get(oKey(j)) ?? 0;
@@ -136,7 +149,8 @@ function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf
       const sm0 = makeStageMod(c.mod, c.side, t.index, () => 0.5);
       const sm = j.desecrated ? { ...sm0, desecrated: true } : sm0;
       // 代わりは外れだけ (狙いに当たる段は入れない)
-      if (!isMissMod(sm, miss) || lv(sm) < floor) continue;
+      // (S-65b ⑤、スイッチ whittleGoalJunk) 完成形の狙いに段以上で当たる MOD も代わりにしない: 外れは付いた時に当たりにならなかった MOD なので、完成形の狙いの段には成れない
+      if (!isMissMod(sm, miss) || (goal && !isMissMod(sm, goal)) || lv(sm) < floor) continue;
       const key = keyOf(sm), e = by.get(key);
       total += t.w;
       if (!e) by.set(key, { w: t.w, top: t.w, mod: sm });
@@ -156,13 +170,13 @@ function nextState(s: VState, sub: NonNullable<ReturnType<typeof junkSubs>>, e: 
 const finish = (states: readonly VState[], item: StageItem): Array<{ p: number; item: StageItem }> =>
   states.map((s) => { if (s.item !== item && s.fl.size) FLOORS.set(s.item, s.fl); return { p: s.p, item: s.item }; });
 /** 外れが上限まで: 外れごとに欲しい MOD との順位 (rankCode) の出方の掛け算 (前からの作り) */
-function codeStates(data: PatchData, item: StageItem, free: readonly StageMod[], miss: MissAims, side?: StageSide | null, fl0: ReadonlyMap<string, number> | undefined = floorsOf(item)): Array<{ p: number; item: StageItem }> {
+function codeStates(data: PatchData, item: StageItem, free: readonly StageMod[], miss: MissAims, side?: StageSide | null, fl0: ReadonlyMap<string, number> | undefined = floorsOf(item), goal?: MissAims): Array<{ p: number; item: StageItem }> {
   const w = wantedLevels(item, miss, side);
   let states: VState[] = [{ p: 1, item, fl: new Map(fl0 ?? []) }];
   for (const j of free) {
     const next: VState[] = [];
     for (const s of states) {
-      const sub = junkSubs(data, s, j, miss, (m) => rankCode(w, lv(m)));
+      const sub = junkSubs(data, s, j, miss, (m) => rankCode(w, lv(m)), goal);
       if (!sub) { next.push(s); continue; }
       for (const e of sub.by.values()) next.push(nextState(s, sub, e));
     }
@@ -171,13 +185,13 @@ function codeStates(data: PatchData, item: StageItem, free: readonly StageMod[],
   return finish(states, item);
 }
 /** 外れが上限を超える: 外れの MOD レベルごとに差し替え、一番低い MOD レベルとその外れの組が同じ状態を 1 つにまとめながら進める (ai = 狙いの差し替えの番号) */
-function minJunkStates(data: PatchData, item: StageItem, free: readonly StageMod[], miss: MissAims, ai: number, fl0: ReadonlyMap<string, number> | undefined = floorsOf(item)): Array<{ p: number; item: StageItem }> {
+function minJunkStates(data: PatchData, item: StageItem, free: readonly StageMod[], miss: MissAims, ai: number, fl0: ReadonlyMap<string, number> | undefined = floorsOf(item), goal?: MissAims): Array<{ p: number; item: StageItem }> {
   type MS = VState & { lo: number; at: string };
   let states: MS[] = [{ p: 1, item, fl: new Map(fl0 ?? []), lo: Infinity, at: "" }];
   free.forEach((j, ji) => {
     const next = new Map<string, MS>();
     for (const s of states) {
-      const sub = junkSubs(data, s, j, miss, (m) => String(lv(m)));
+      const sub = junkSubs(data, s, j, miss, (m) => String(lv(m)), goal);
       const opts = sub ? [...sub.by.values()].map((e) => ({ st: nextState(s, sub, e), l: lv(e.mod) })) : [{ st: s as VState, l: lv(j) }];
       for (const { st, l } of opts) {
         const lo = Math.min(s.lo, l), at = l < s.lo ? `${ji}` : l === s.lo ? `${s.at},${ji}` : s.at, key = `${ai}|${lo}|${at}`, e = next.get(key);
@@ -303,11 +317,11 @@ export function lvClassOf(item: StageItem, miss: MissAims, side?: StageSide | nu
 /** MOD レベルが乱数の外れがあるか (エッセンス・未発現だけなら MOD レベルは決まっている) */
 const hasFreeJunk = (item: StageItem, miss: MissAims, side?: StageSide | null): boolean => loose(item, side).some((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed);
 /** データで付きうる組 (wanted = 残したい MOD の札、side = お告げで消える側)。乱数の外れが無い・残したい MOD が無ければ null (枠を分けない) */
-export function lvClassesOf(data: PatchData, item: StageItem, wanted: readonly AimLike[], side?: StageSide | null): Set<LvClass> | null {
+export function lvClassesOf(data: PatchData, item: StageItem, wanted: readonly AimLike[], side?: StageSide | null, goal?: MissAims): Set<LvClass> | null {
   const miss = missAims(data, wanted);
   if (!hasFreeJunk(item, miss, side) || !wantedLevels(item, miss, side).length) return null;
   const out = new Set<LvClass>();
-  for (const v of rankVariantsAll(data, item, wanted, undefined, side)) { const c = lvClassOf(v.item, miss, side); if (c) out.add(c); }
+  for (const v of rankVariantsAll(data, item, wanted, undefined, side, goal)) { const c = lvClassOf(v.item, miss, side); if (c) out.add(c); }
   return out.size ? out : null;
 }
 /** 枠の題の付け足し */

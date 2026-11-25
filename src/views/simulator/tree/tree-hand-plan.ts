@@ -20,7 +20,8 @@ import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outcome"; import { linkAllSameHi, syncSameHiUnder, syncSameMod } from "./tree-same-mod-sync";  import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
 import { goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
-import { aimedList } from "../../../services/simulator/tree/tree-miss";
+import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-miss";
+import { goalCut } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
 import { depthOf, shallow, foldAround, graftDecided, joinableByContent, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
@@ -91,10 +92,10 @@ export const FREE_EFFECTS: readonly string[] = PICK_EFFECTS; // 表は tree-hand
  * 消去の「残したい MOD」の候補 = この箱のアイテムに付いている MOD (✦ は消えないので出さない。10-27 オーナー「手の窓に今付いている MOD を全部並べる」)。
  * 持った手 (currency・お告げ) があれば、エンジンで打って消えうる MOD だけ (光のお告げなら冒涜だけ。1 つなら確定で消える = 聞かない、S-27b)
  */
-export function keepChoicesOf(data: PatchData, item: StageItem, currency?: string, omens: readonly string[] = [], wanted: readonly Aim[] = []): Array<{ aim: Aim; mod: StageMod }> {
+export function keepChoicesOf(data: PatchData, item: StageItem, currency?: string, omens: readonly string[] = [], wanted: readonly Aim[] = [], goal?: MissAims): Array<{ aim: Aim; mod: StageMod }> {
   const all = [...item.prefixes, ...item.suffixes].filter((m) => !m.fractured);
   // 消去でない手 (S-27d) は打てなければ候補無し (消去は前のまま、打てない時は全部を出す)
-  const gone = (currency ? goneOf(data, item, currency, omens, wanted) : null) ?? (currency && effectOf(currency) !== "remove" ? new Set<string>() : null);
+  const gone = (currency ? goneOf(data, item, currency, omens, wanted, goal) : null) ?? (currency && effectOf(currency) !== "remove" ? new Set<string>() : null);
   return all.filter((m) => !gone || gone.has(m.modId)).map((m) => ({ aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex) }, mod: m }));
 }
 /**
@@ -102,11 +103,11 @@ export function keepChoicesOf(data: PatchData, item: StageItem, currency?: strin
  * 消せる MOD の無い手 (高貴・ふつうのエッセンス・空きのある側の骨・ルーン・カタリスト・フラクチャー) は候補 0 なので聞かない。
  * 消えうるかはエンジンの stepOutcomes の答え (keepChoicesOf の goneOf) だけで見る (前はルーン・カタリスト・フラクチャーを手の種類で先に外す式があった)
  */
-export function keepAskOf(data: PatchData, item: StageItem, currency: string, omens: readonly string[], wanted: readonly Aim[] = []): boolean {
+export function keepAskOf(data: PatchData, item: StageItem, currency: string, omens: readonly string[], wanted: readonly Aim[] = [], goal?: MissAims): boolean {
   // 聞くかはこの品の乱数の外れを付きうる段に差し替えてエンジンで当てた結果で、消えうる MOD が 2 つ以上か (S-27d の頭の 1 本、11-10 オーナー「3つともおｋ」)。
   // wanted = 比べる相手 (☑ の印の札、tree-miss の aimedList)。差し替えても 1 通りなら聞かない = 11-08「カオス削減とかでも１MODしか確定で動かんのに残したいMODなんか選べるし」も守る。
   // 削減で外れの MOD レベルの枠が 2 つ以上に分かれる時 (S-65c) は、外れと比べる相手の両方が消えうるので聞く (前は別の数え whittleSplit を足していた)
-  return keepChoicesOf(data, item, currency, omens, wanted).length > 1;
+  return keepChoicesOf(data, item, currency, omens, wanted, goal).length > 1;
 }
 /** 消える手 (消去でない) の残したい MOD の既定 = 候補のうち ☑ の印 (持っている狙い) の物 (S-27d) */
 export const keepDefaultOf = (choices: ReadonlyArray<{ aim: Aim }>, aimed: ReadonlySet<string> | null, stones: readonly Aim[] = []): Aim[] => choices.filter((c) => aimed?.has(markOf(null, c.aim)) && !stones.some((a) => a.modId === c.aim.modId)).map((c) => c.aim);
@@ -474,7 +475,7 @@ export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageIte
   // 残したい MOD に選べるのは外れ MOD 以外 (☑ の印 + まだ外れでない付けたエッセンス、S-27b、棚の窓 use-hand-keep の picks と同じ)
   const am = opt.keep ? new Set([...(aimedOfCard(data, doc, id, it) ?? []), ...keepablesOf(data, doc, id, it)]) : null;
   // 聞くかは棚の窓 (use-hand-keep の ask) と同じ数え = 比べる相手はカードの ☑ の印の札
-  const keep = opt.keep && keepAskOf(data, it, key, omens, aimedList(data, doc, aimedOfCard(data, doc, id, it) ?? sampleAimed(data, doc, id, 1))) ? opt.keep.filter((a) => !am || am.has(markOf(doc, a))) : undefined;
+  const keep = opt.keep && keepAskOf(data, it, key, omens, aimedList(data, doc, aimedOfCard(data, doc, id, it) ?? sampleAimed(data, doc, id, 1)), goalCut(data, doc)) ? opt.keep.filter((a) => !am || am.has(markOf(doc, a))) : undefined;
   const hand = handOf({ held: key, omens, ...opt, keep, ...(pick ? { free: pick.free } : {}) }), kind = kindOf(hand);
   const aims = pick && !pick.free ? pick.aims : hitAimsOf(data, doc, id, it, hand, goals);
   const preCat = hand.omens.includes(CATALYSING) && !afterQ ? autoCat : null;
