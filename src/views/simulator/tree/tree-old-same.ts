@@ -1,12 +1,13 @@
 /**
  * tree-old-same.ts — 差の無い古いレシピは印を出さない (S-104g ⑥、スイッチ recipeFrozen)。
  * 古いレシピ (S-104e) として保存の写しのまま開いた木を、開いた後に裏で 1 回だけ今の決まりで組み直し (「新しい版で組み直す」と同じ組み方)、
- * 出す木が同じなら印を外す (tree-built の markOldSame)。置き場は触らない。組むのに SAME_MS を超える重い木・途中で木が替わった時は比べず印を出したまま
+ * 出す木が同じなら印を外し (tree-built の markOldSame)、手元の保存したレシピの写しの版を今の版に書き直す (tree-recipes の freshenBuilt。共有の写しは書かない)。組むのに SAME_MS を超える重い木・途中で木が替わった時は比べず印を出したまま
  */
 import { ref, type ShallowRef } from "vue";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import { migrateStart, type TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { markOldSame, sameShown } from "../../../services/simulator/tree/tree-built";
+import { markOldSame, sameShown, TREE_BUILD } from "../../../services/simulator/tree/tree-built";
+import { freshenBuilt } from "../../../state/simulator/tree-recipes";
 import { tidyEleAny } from "../../../services/simulator/tree/tree-ele-any";
 import { rebuildInSteps } from "./tree-rebuild";
 import { tidyJunk } from "./tree-hand-plan";
@@ -51,6 +52,7 @@ export async function checkOldSame(data: PatchData, tree: TreeDoc, doc: ShallowR
     if (DEV_BUILD) console.info("[old-same]", ok ? "同じ" : !re ? "組めない・時間切れ" : !live() ? "木が替わった・時間切れ" : "差あり", Math.round(performance.now() - t0) + "ms", re && !ok ? diffOf(shownOf(data, re), doc.value) : "");
     if (!ok) return false;
     markOldSame(ob);
+    freshenBuilt(ob, TREE_BUILD);
     return true;
   } catch { return false; } finally { oldChecking.value = false; }
 }

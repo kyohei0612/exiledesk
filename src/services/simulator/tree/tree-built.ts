@@ -29,8 +29,8 @@ const recOf = (d: TreeDoc): string => { const { examples: _e, built: _b, ...r } 
 
 /** 組み上がった木 d の写し (版が空・箱の無い保存の形なら作らない) */
 export function builtOf(d: TreeDoc): TreeBuilt | undefined {
-  // 古いレシピ (S-104e) は元の写しのまま (古い箱に今の版を付けない = 開き直しても古いレシピ)
-  if (d.oldBuilt) return JSON.parse(JSON.stringify(d.oldBuilt)) as TreeBuilt;
+  // 古いレシピ (S-104e) は元の写しのまま (古い箱に今の版を付けない = 開き直しても古いレシピ)。今の決まりで組み直しても同じと分かった写しは今の版 (S-104g ⑥)
+  if (d.oldBuilt) { const b = JSON.parse(JSON.stringify(d.oldBuilt)) as TreeBuilt; if (TREE_BUILD && isOldSame(d)) b.v = TREE_BUILD; return b; }
   if (!TREE_BUILD || !d.boxes?.start || d.schema?.startsWith("exiledesk-recipe/")) return undefined;
   const { examples: _e, built: _b, ...doc } = d, s = JSON.stringify(doc);
   // 大きすぎる木は写しを持たない (保存したレシピは手元の保存の場所に積むので。開く時は今どおり組み直す)
@@ -93,7 +93,7 @@ export function fromBuilt(tree: TreeDoc): TreeDoc | null {
 }
 /**
  * (スイッチ recipeFrozen、S-104g ⑥) 今の決まりで組み直しても出す木が同じと分かった古い写しの鍵 (版・打ち方の指紋・木の字数と指紋)。
- * このページの間だけ覚える (置き場は触らない = 保存の写しは古い版のまま。次に開いた時はまた裏で比べる)
+ * 手元の保存したレシピの写しは版を今の版に書き直す (tree-recipes の freshenBuilt、次からは組み直さず開く)。共有の写しは書かない = 次に開いた時はまた裏で比べる
  */
 const sameOld = ref<ReadonlySet<string>>(new Set());
 const oldKey = (b: TreeBuilt): string => { const s = JSON.stringify(b.doc); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `${b.v}\n${b.rec}\n${s.length}:${h}`; };

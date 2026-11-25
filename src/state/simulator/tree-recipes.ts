@@ -6,6 +6,7 @@
  */
 import { computed, ref, toRaw } from "vue";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
+import type { TreeBuilt } from "../../services/simulator/tree/tree-built";
 import { migrateTreeDoc } from "../../services/simulator/tree/tree-migrate";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
@@ -210,6 +211,22 @@ export function overwriteTreeRecipe(id: string, tree: TreeDoc): void {
   const now = Date.now();
   put(treeRecipes.value.map((r) => (r.id === id ? { ...r, tree: stored(tree), updatedAt: now } : r)));
   if (id === currentTreeRecipeId.value) currentAt = now;
+}
+/**
+ * (S-104g ⑥・S-100b ⑥) 今の決まりで組み直しても出す木が同じと分かった古い写し old を持つレシピは、写しの版だけを v (今の組み方の版) に書き直す = 次からは組み直さず開く。
+ * 写しの中身・打ち方・更新の時刻は変えない (上書きの比べ canOverwrite・開いたままの印を崩さない)。生の形 (S-100b ③) も版だけ同じに直す
+ */
+export function freshenBuilt(old: TreeBuilt, v: string): void {
+  const doc = JSON.stringify(old.doc);
+  const hit = (t: TreeDoc | undefined): boolean => !!t?.built && t.built.v === old.v && t.built.rec === old.rec && JSON.stringify(t.built.doc) === doc;
+  if (!v || v === old.v || !treeRecipes.value.some((r) => hit(r.tree))) return;
+  put(treeRecipes.value.map((r0) => {
+    const r = toRaw(r0);
+    if (!hit(r.tree)) return r;
+    const raw = rawOf.get(r) as TreeRecipe | undefined, next: TreeRecipe = { ...r, tree: { ...r.tree, built: { ...r.tree.built!, v } } };
+    if (raw?.tree?.built) rawOf.set(next, { ...raw, tree: { ...raw.tree, built: { ...raw.tree.built, v } } });
+    return next;
+  }));
 }
 export function renameTreeRecipe(id: string, name: string): void {
   const n = name.trim();
