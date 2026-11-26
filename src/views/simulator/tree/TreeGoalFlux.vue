@@ -9,17 +9,18 @@ import { computed } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { fluxed, goalFluxOf, GOAL_FLUX_KEYS } from "../../../services/simulator/tree/tree-goal-flux";
 import { useTree } from "./use-tree";
 
 const props = defineProps<{ pick?: boolean }>();
 const t = useTree();
-const on = computed(() => goalFluxOf(t.doc.value));
+/** ルーン・フラックスの欄 (TreeGoalRunes) に置いた後 (スイッチ fluxRune) は、札の下の欄も帯も出さない */
+const on = computed(() => (flag("fluxRune" as Flag) ? null : goalFluxOf(t.doc.value)));
 /** 完成形の耐性が変わるフラックス (変える物が無い物は出さない) */
 const choices = computed(() => {
   const d = s.data.value, it = t.goalItem.value?.item;
-  if (!flag("goalFlux") || !d || !it || t.goalRarity.value !== "rare") return [];
+  if (!flag("goalFlux") || flag("fluxRune" as Flag) || !d || !it || t.goalRarity.value !== "rare") return [];
   return GOAL_FLUX_KEYS.filter((k) => !!fluxed(d, it, k)).map((k) => ({ k, name: nameOfKey(k, null) }));
 });
 const set = (k: string): void => t.edit((d) => { if (k) d.goalFlux = k; else delete d.goalFlux; });

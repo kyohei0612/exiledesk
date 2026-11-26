@@ -16,7 +16,7 @@ import { fractureMarks, migrateStart, newTree, startOf, startRarity, type Aim, t
 import { openForm } from "./tree-rebuild";
 import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
 import { currentTreeRecipe, currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
-import { tr } from "../../../i18n/lang"; 
+import { tr } from "../../../i18n/lang"; import { flag, type Flag } from "../../../web/release-flags";
 import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { eleDailyText, tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
 
 export type ModRow = ReturnType<typeof modListFor>[number];
@@ -363,6 +363,9 @@ function toggleFracture(modId: string, tier: number): void {
 }
 /** 完成形のカードの値は幅の真ん中 (1 本の乱数を順に使うと、狙いを 1 つ外しただけで残りの MOD の値がずれた。10-24 夜 デザイン部長の気付き)。外れの選び方は無い指名の手なので固定でも止まらない */
 const MID_ROLL = (): number => 0.5;
+/** スイッチ goalLowValue (S-10・S-202 ②): 完成形の値も木の箱と同じ段の下限 (11-26 オーナー「基本全てティア下限で、乱数のみもちろんランダムで」)。打った時の数値はエンジンの乱数のまま */
+const LOW_ROLL = (): number => 0;
+const goalRoll = (): (() => number) => (flag("goalLowValue" as Flag) ? LOW_ROLL : MID_ROLL);
 /**
  * 完成形のアイテム (木のベースに狙いを付けられる所まで付けた物、エンジンの入口 placeMods)。狙いは MOD の枠を超えてよい (10-23 オーナー、止めない): 乗らない物は left。
  * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = S-11c)。ノーマル・マジックの完成形は前と同じ startItemOf
@@ -371,11 +374,11 @@ const goalItem = computed((): { item: StageItem; note: string | null; left: Arra
   const data = s.data.value, d = doc.value;
   if (!data) return null;
   const plain = goals.value.map((a) => ({ modId: a.modId, tier: a.tier }));
-  if (goalRarity.value !== "rare") return { ...startItemOf(data, { ...d, memoAims: plain, start: { rarity: goalRarity.value, mods: goalRarity.value === "normal" ? [] : plain } }, MID_ROLL), left: [] };
+  if (goalRarity.value !== "rare") return { ...startItemOf(data, { ...d, memoAims: plain, start: { rarity: goalRarity.value, mods: goalRarity.value === "normal" ? [] : plain } }, goalRoll()), left: [] };
   const marks = goals.value.filter((a) => a.fractured);
   const order = [...marks, ...goals.value.filter((a) => !a.fractured)].map((a) => ({ modId: a.modId, tier: a.tier, ...(a.fractured ? { fractured: true } : {}) }));
   // 枠を増やす MOD を先に付ける。枠の数はエンジンの limitOf (S-04b)。前の「途中で消える」物 (S-30) は 11-07 に撤回したので狙いの外の物は無い
-  const r = placeWithSlots(data, d.base, d.itemLevel, order, [], MID_ROLL, goalRunesOf(d));
+  const r = placeWithSlots(data, d.base, d.itemLevel, order, [], goalRoll(), goalRunesOf(d));
   // 貼り付けで取り込んだ狙いは貼った素の値で出す (段の中央でなく、10-25 オーナー「コピペした時数値の変更が若干ある」)
   // 文 (textJa / textEn) も値から作り直す (エンジンの retext。値だけ替えると文は段の中央のままだった)
   // 貼り付けの読みは「減少」を負の値で返し、エンジンの MOD の値は正の向きの物がある。符号が合わない時は差し替えない (文が崩れた、t1 の要求能力値)
