@@ -4,11 +4,12 @@
  * 打つ前と後で側ごとのエッセンス / 合金・冒涜の外れの数の増減が 0 でなければ鍵にする。比べだけ付き方で分けて枝が 1 本だと、
  * 片方の付き方の人が行き先と中身が違って止まった (消去・カオス・削減・パーフェクトエッセンス・満杯の骨。手ごとに分けず枝を作る所 1 か所で)
  */
-import type { PatchData, StageItem } from "../../craft-stage/engine";
+import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { flag } from "../../../web/release-flags";
 import { bodyOf } from "./tree-box-shape";
-import { contentParts } from "./tree-judge";
-import type { TreeDoc } from "./tree-model";
+import { aimedGoalsOf, contentMissOf, contentParts } from "./tree-judge";
+import { aimedMiss, isMissMod, type MissAims } from "./tree-miss";
+import type { Aim, TreeDoc } from "./tree-model";
 
 const W = "w:";
 /** 体の側 `n.c.x.u` のエッセンス / 合金 (c)・冒涜 (x) の数 */
@@ -20,7 +21,7 @@ const sidesOf = (data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySe
 let wayHold = 0, wayLast: { k: readonly unknown[]; v: string[] } | null = null;
 export function holdWayBefore<T>(fn: () => T): T {
   wayHold++;
-  try { return fn(); } finally { if (!--wayHold) wayLast = null; }
+  try { return fn(); } finally { if (!--wayHold) { wayLast = null; wayBefore = null; goalsLast = null; } }
 }
 function beforeSides(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined): string[] {
   if (!wayHold) return sidesOf(data, doc, before, aimed);
@@ -31,9 +32,55 @@ function beforeSides(data: PatchData, doc: TreeDoc, before: StageItem, aimed: Re
   return v;
 }
 
+/**
+ * (S-196l ⑥、スイッチ wayFast) 側ごとの c (エッセンス / 合金)・x (冒涜) の外れの数だけを、体 (bodyOf) と同じ式で直に数える。
+ * 前は結果 1 つごとに中身の鍵 (contentParts = 名前の印の組・✦・レアリティまで) を丸ごと作って文字から数を読んでいた。
+ * 外れの式 (isMissMod) は c・x に入りうる MOD (✦・未発現でない冒涜・エッセンス / 合金) にだけ当て、札 (☑ の札・置き石) は要る時だけ作る
+ */
+type Way = readonly [readonly [number, number], readonly [number, number]];
+let goalsLast: { k: readonly unknown[]; v: Aim[] } | null = null;
+function wayCounts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string> | null | undefined): Way {
+  let miss: MissAims | null = null;
+  const missOf = (): MissAims => {
+    if (miss) return miss;
+    if (!aimed) return (miss = aimedMiss(data, doc));
+    const k = [data, doc, aimed];
+    // 洗い出し・配置の分けの間 (木を書き換えない) は ☑ の札を 1 回だけ (結果ごとに同じ ☑)
+    let goals = wayHold && goalsLast && goalsLast.k.every((x, i) => x === k[i]) ? goalsLast.v : null;
+    if (!goals) { goals = aimedGoalsOf(data, doc, aimed); if (wayHold) goalsLast = { k, v: goals }; }
+    return (miss = contentMissOf(data, doc, it, goals));
+  };
+  const side = (ms: readonly StageMod[]): [number, number] => {
+    let c = 0, x = 0;
+    for (const m of ms) {
+      if (m.fractured || m.unrevealed) continue;
+      const des = !!m.desecrated;
+      if (!des && !(m.crafted || craftedKindOf(data, m))) continue;
+      if (!isMissMod(m, missOf(), it)) continue;
+      if (des) x++; else c++;
+    }
+    return [c, x];
+  };
+  return [side(it.prefixes), side(it.suffixes)];
+}
+let wayBefore: { k: readonly unknown[]; v: Way } | null = null;
+function beforeWay(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined): Way {
+  if (!wayHold) return wayCounts(data, doc, before, aimed);
+  const k = [data, doc, before, aimed];
+  if (wayBefore && wayBefore.k.every((x, i) => x === k[i])) return wayBefore.v;
+  const v = wayCounts(data, doc, before, aimed);
+  wayBefore = { k, v };
+  return v;
+}
+
 /** 打つ前 → 後の付き方の鍵 `w:<プレの c 増減>.<x 増減>|<サフィの c>.<x>` (増減が無ければ undefined) */
 export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem, aimed: ReadonlySet<string> | null | undefined): string | undefined {
   if (!flag("wayBranch")) return undefined;
+  if (flag("wayFast")) {
+    const b = beforeWay(data, doc, before, aimed), a = wayCounts(data, doc, after, aimed);
+    const d = [0, 1].map((i) => [a[i]![0] - b[i]![0], a[i]![1] - b[i]![1]] as const);
+    return d.every(([c, x]) => c === 0 && x === 0) ? undefined : `${W}${d.map(([c, x]) => `${c}.${x}`).join("|")}`;
+  }
   const b = beforeSides(data, doc, before, aimed), a = sidesOf(data, doc, after, aimed);
   const d = [0, 1].map((i) => { const [c0, x0] = cx(b[i]), [c1, x1] = cx(a[i]); return [c1 - c0, x1 - x0] as const; });
   return d.every(([c, x]) => c === 0 && x === 0) ? undefined : `${W}${d.map(([c, x]) => `${c}.${x}`).join("|")}`;

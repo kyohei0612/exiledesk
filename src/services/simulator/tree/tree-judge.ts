@@ -158,6 +158,10 @@ export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed
   for (const a of goals) if (a.anyEle && (claimed ? claimed.has(a.anyEle) : aimHeldOn(data, it, a, { sameText: true }))) keys.add(markOf(doc, a));
   return { keys, miss, body: bodyOf(data, doc, it, eleJunk ? missAims(data, goals.filter((a) => !a.anyEle)) : miss) };
 }
+/** contentParts の ☑ の札 (aimed の付いた中身の狙い)。外れの付き方の鍵の数え (tree-way-key の wayFast、S-196l ⑥) が結果ごとに作り直さないように */
+export const aimedGoalsOf = (data: PatchData, doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] => aimedAims(data, doc, aimed);
+/** contentParts の外れの札 (体の数えの札 = ☑ の札 + 品に冒涜で付いた完成形と同じ MOD の置き石) と同じ物 */
+export const contentMissOf = (data: PatchData, doc: TreeDoc, it: StageItem, goals: readonly Aim[]): MissAims => missAims(data, [...goals, ...stonesOn(data, doc, it)]);
 /**
  * この人 (item・aimed) が箱 to の代表の品 (配置) と違う所の言葉 (止まりの文、S-64)。判定 (fitsItem) と同じ部品で比べ、違う狙い・外れは MOD の名前で出す。
  * 前は見本と人の側の数だけを出し、違いが側の数の外にあると「見本 (プレ 2・サフィ 1) と形の違う人 (プレ 2・サフィ 1)」になった (要望 b3956330)

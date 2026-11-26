@@ -4,6 +4,7 @@
 
 ## やる事
 - (今は無し。ほかのサイトの広告の調べは notes/2026-10-22-ad-sites-survey.md)
+- (11-26 phone-heavy9 止め・引き継ぎ) オーナー「6秒を詰めて」= 冷えた組み直し: スイッチ wayFast (S-196l ⑥、外れの付き方の鍵を直に数える) を main へ。大の木の冷えた組み直し CPU1 1.43〜1.55 → 1.30〜1.31 秒 (台本、実機ではない)。歩ごとの木全体の引き直しは段の覚え (S-196j) で 0.1 秒前後 = 本命ではなかった。残りは新しく置いた手の数え上げと分けが洗い出し (possibleOutsOf) と配置の枝分け (splitRaw) で 2 回 = 共有すると分けの答えが変わりうる (箱の札を見る) ので決めが要る。内訳と台本は共有 progress/phone-heavy9.md
 - (11-26 止め・引き継ぎ) スマホで横にしてから木が出るまでの重さ (オーナー「速度改善詰めて」): 仮のスイッチ sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo (S-196l)・pageWOnce・rowsOnce (U-53d3) は main に入った (オーナーの OK 待ち)。今は大の木で 10.9〜12.0 秒 (CPU 4 倍の台本、実機ではない)。組み直しの小物削りはやめた (1 つ 1〜3%)。次は描く所の作りの形 = 共有 progress/phone-heavy8-render-plan.md (作っていない、ブラックの決め待ち)。台本と内訳は共有 progress/phone-heavy8.md (調べ係 phone-heavy8、ブラック 178)
 
 ## OK 待ち
