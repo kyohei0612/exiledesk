@@ -35,14 +35,16 @@ function go(id: string): void { if (id) emit("go", id); }
     </div>
     <p v-if="issues.length" data-tree-issues-what class="opacity-70">{{ holesWhat() }}</p>
     <div v-for="g in groups" :key="g.boxId || '-'" data-tree-issue-group :data-box-id="g.boxId || undefined" class="flex shrink-0 flex-col">
-      <button type="button" data-tree-issue-row class="flex min-h-7 items-start gap-2 rounded px-1 py-0.5 text-left hover:bg-white/5" @click="go(g.boxId)">
+      <!-- 行は button でなく押せる div: 一覧は上の帯 [data-tree-bar-two] の中に落ちるので、帯のボタンの背を 24px に決める物 (bar-slim.css) が当たり、
+           2 行に折れる文が次の行に重なった (11-27 やふやふさんの要望 c607952d「なんかバグってます」) -->
+      <div role="button" tabindex="0" data-tree-issue-row class="flex min-h-7 cursor-pointer items-start gap-2 rounded px-1 py-0.5 text-left hover:bg-white/5" @click="go(g.boxId)" @keydown.enter.prevent="go(g.boxId)" @keydown.space.prevent="go(g.boxId)">
         <span class="mt-0.5 shrink-0 rounded-sm bg-rose-600 px-1.5 text-[11px] font-bold text-white">!</span>
         <!-- 箱の名前と文は縦に積んで折り返し、全文 (… で切らない、10-26 ブラック 13) -->
         <span class="flex min-w-0 flex-col">
           <span class="break-words opacity-70">{{ head(g.boxId) }}</span>
           <span v-for="(x, i) in g.rows" :key="i" class="break-words">{{ x.text }}</span>
         </span>
-      </button>
+      </div>
       <!-- 詳しい文は開いた時だけ (止まりの訳、11-08) -->
       <details v-for="(x, i) in g.rows.filter((r) => r.detail)" :key="`d${i}`" data-tree-issue-detail class="ml-7 opacity-70"><summary class="cursor-pointer select-none">{{ tr("詳しく", "Details") }}</summary><p class="break-words">{{ x.detail }}</p></details>
       <button v-if="g.rows.some((x) => x.kind === 'orphan')" type="button" data-tree-issue-report class="g-btn sm ml-7 mt-0.5 self-start" @click="emit('report')">{{ tr("要望・バグを送る", "Send feedback") }}</button><!-- 一覧は閉じない: 要望の窓を閉じると一覧が開いたまま戻る (11-08 オーナー「なこして」) -->
