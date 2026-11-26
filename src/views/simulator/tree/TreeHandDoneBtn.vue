@@ -5,14 +5,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { useTree } from "./use-tree";
 import { handDoneShown } from "./tree-hand-done";
 
 const props = defineProps<{ boxId: string }>();
 const emit = defineEmits<{ done: [] }>();
 const t = useTree();
-const shown = computed(() => flag("handDone" as Flag) && handDoneShown(t.doc.value, props.boxId));
+const shown = computed(() => flag("handDone") && handDoneShown(t.doc.value, props.boxId));
 </script>
 
 <template>

@@ -13,7 +13,7 @@ import { treeStep } from "../../web/page";
 import { goDaily } from "./daily-open";
 import { zeroRanked } from "./daily-score";
 import { useViewOnly } from "../../utils/view-only";
-import SimTreePage from "../simulator/tree/SimTreePage.vue";
+import SimTreePage from "../simulator/tree/SimTreePage.vue"; import { setHandDoneOk } from "../simulator/tree/tree-hand-done";
 import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
 import DailyEssNote from "./DailyEssNote.vue";
@@ -262,7 +262,9 @@ watch([treeOn, tryOf, () => s.data.value], ([on, x, data]) => {
   const doneOk = ok && ((item: StageItem, box: string): boolean => { const r = ok(item); if (!r && !runUnmet.value.has(box)) runUnmet.value = new Set([...runUnmet.value, box]); return r; });
   treeRunRig.value = { seed: x!.seed!, price, startCost: 0, perBox: perBoxOn(props.topic.id), doneOk, n: runNOf(props.topic.id) }; // 箱ごとの乱数は D-58b の日から (検算と同じ)
 }, { immediate: true });
-onBeforeUnmount(() => { treeRunRig.value = null; });
+onBeforeUnmount(() => { treeRunRig.value = null; setHandDoneOk(null); });
+// 次に打つ手の窓の「完成」はお題の完成形を満たす箱だけ出す (シミュの口 S-145i。物差しは完成を押した時の精査 doneGate と同じ)
+setHandDoneOk((d, id) => { const data = s.data.value, x = tryOf.value; return !!data && !!x && !over.value && !missingAims(data, d, id, x.aims).length && !qualityShort(data, d, id, x.quality); });
 // 別の場所の木を持ち込まない (D-36): 貼り付けは入力欄の外では届かせない
 const noPaste = (e: ClipboardEvent): void => { if (!(e.target as HTMLElement | null)?.closest?.("input, textarea")) e.stopPropagation(); };
 window.addEventListener("paste", noPaste, true);
