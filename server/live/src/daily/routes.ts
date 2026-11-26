@@ -56,8 +56,8 @@ export async function dailyRoute(req: Request, env: Env, url: URL, ctx: Executio
   if (req.method !== "POST") return json({ error: "無い道" }, 404);
   // お題が決まったら #日報・報告 に 1 通 (D-85b)。15:00 の台本は --d1 で D1 に直に書くので、書いた後にここを叩く。体は読まず、D1 のお題で流していない物だけ流す (誰が叩いても 1 つのお題で 1 通まで)
   if (p === "/daily/topic-ping") return json({ ok: true, sent: await notifyTopics(env, now).catch(() => []) });
-  // 誰でも書ける口は 64KB まで。鍵つきの /daily/topic は週の型 (300 件ほどで 100KB) を一度に書くので 1MB まで (11-06)
-  if (Number(req.headers.get("content-length") ?? 0) > (p === "/daily/topic" ? 1024 : 64) * 1024) return json({ error: "large" }, 413);
+  // 誰でも書ける口は 64KB まで。鍵つきの /daily/topic は週の型 (300 件ほどで 100KB) を一度に書くので 1MB まで (11-06)。/daily/submit は木 1MB (D-56) が JSON の文字列に入って " が \" に膨らむ分も見て 2MB (11-27)
+  if (Number(req.headers.get("content-length") ?? 0) > (p === "/daily/topic" ? 1024 : p === "/daily/submit" ? 2048 : 64) * 1024) return json({ error: "large" }, 413);
   let body: Record<string, unknown>;
   try {
     body = (await req.json()) as Record<string, unknown>;

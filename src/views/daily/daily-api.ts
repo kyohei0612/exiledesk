@@ -14,6 +14,7 @@ import { byScore, rankCmp, zeroRanked } from "./daily-score";
 import { DEV_BUILD, flag } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
+import { RECIPE_MAX, recipeBytes, recipeKb, type RecipeLarge } from "./daily-recipe-size";
 import { takeCourse, type Course } from "./daily-course";
 import { trackOnce } from "../../utils/track";
 import { canStartAt, DAY, dayNoOf, endOf, H16, HARD_LIMIT_MS, JST, startOk, TIME_LIMIT_MS, todayId, untilRefresh, CLOSE_TEXT } from "./daily-time";
@@ -108,14 +109,13 @@ export function save(): void {
 
 /** 画面が読む控え。remote = 最後に読んだ GET /daily.json、failed = 読めなかった */
 export const daily = reactive<{ remote: Remote | null; failed: boolean; local: Local }>({ remote: null, failed: false, local: loadLocal() });
-
 /** 行き先。開発の時だけ手元の口 (`pnpm dev:daily-api` が立てる wrangler dev、VITE_DAILY_API で替えられる)。本番は WEB_API_BASE */
 const API = import.meta.env.DEV ? ((import.meta.env.VITE_DAILY_API as string | undefined) ?? "http://localhost:8797") : WEB_API_BASE;
 /** サーバーへ 1 回。POST は text/plain で送る (CORS の下見を出さない、no-log.ts と同じ)。つながらない・200 でない時は null */
 export async function call<T>(path: string, body?: unknown): Promise<T | null> {
   try {
     const r = await fetch(`${API}${path}`, body === undefined ? { credentials: "omit" } : { method: "POST", credentials: "omit", headers: { "content-type": "text/plain;charset=UTF-8" }, body: JSON.stringify(body) });
-    return r.ok ? ((await r.json()) as T) : null;
+    return r.ok ? ((await r.json()) as T) : r.status === 413 ? ({ error: "large" } as T) : null; // 413 = 体が大きすぎる (提出の木、D-56)
   } catch { return null; }
 }
 export const auth = (): { nickId: string; code: string } | null => { const n = daily.local.nick; return n ? { nickId: n.id, code: n.code } : null; };
@@ -341,11 +341,11 @@ function recipeToSend(t: DailyTry): string | null {
   try { return JSON.stringify({ ...(JSON.parse(t.tree) as Record<string, unknown>), builtZ: t.builtZ }); } catch { return t.tree; }
 }
 /** POST /daily/submit。1 回だけで、出したら挑戦は終わり (D-35c)。木 (recipe) も一緒に送る (D-55、検算 D-58 の材料)。1 時間 + 30 秒を過ぎたらサーバーが断る */
-export async function submitTry(id: string, cost: number, rate: number, note = "", now = Date.now()): Promise<{ ok: boolean; best: DailyRecord | null; /** 一言が悪口・URL で断られた (D-35e) */ badNote?: boolean }> {
-  const a = auth(), t = act(id);
-  if (!a || !t) return { ok: false, best: t?.best ?? null };
-  const r = await call<{ ok?: boolean; best?: DailyRecord | null; error?: string }>("/daily/submit", { ...a, id, ...(twoOn() ? { course: t.course ?? "hard" } : {}), cost, rate, recipe: recipeToSend(t), ...(note.trim() ? { note: note.trim() } : {}) });
-  if (r?.error === "note") return { ok: false, best: t.best ?? null, badNote: true };
+export async function submitTry(id: string, cost: number, rate: number, note = "", now = Date.now()): Promise<{ ok: boolean; best: DailyRecord | null; /** 一言が悪口・URL で断られた (D-35e) */ badNote?: boolean; /** 木が大きすぎる (D-56、送る前に数える・サーバーが断った時も) */ large?: RecipeLarge }> {
+  const a = auth(), t = act(id), recipe = t ? recipeToSend(t) : null, size = recipe ? recipeBytes(recipe) : 0;
+  if (!a || !t || size > RECIPE_MAX) return { ok: false, best: t?.best ?? null, ...(size > RECIPE_MAX ? { large: { kb: recipeKb(size), maxKb: recipeKb(RECIPE_MAX) } } : {}) };
+  const r = await call<{ ok?: boolean; best?: DailyRecord | null; error?: string; max?: number }>("/daily/submit", { ...a, id, ...(twoOn() ? { course: t.course ?? "hard" } : {}), cost, rate, recipe, ...(note.trim() ? { note: note.trim() } : {}) });
+  if (r?.error === "note" || r?.error === "large") return { ok: false, best: t.best ?? null, ...(r.error === "note" ? { badNote: true } : { large: { kb: recipeKb(size), maxKb: recipeKb(r.max ?? 48 * 1024) } }) }; // 古いサーバーは max を返さない (48KB)
   // 前に出していた (別の画面・別の PC) 時も終わりの印を付ける
   if (r?.error === undefined && (r as { done?: boolean } | null)?.done) { t.ended = true; t.submitted = true; save(); }
   if (!r?.ok) return { ok: false, best: t.best ?? null };

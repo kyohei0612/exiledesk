@@ -12,6 +12,7 @@ import { goDaily } from "./daily-open";
 import { scoreOf, zeroRanked } from "./daily-score";
 import { runNOf } from "./daily-cost";
 import type { TreeChoice } from "./daily-trees";
+import type { RecipeLarge } from "./daily-recipe-size";
 
 /** cost = null は完成 0 人 (費用が無い = —、D-35d)。サーバーには 0 で送り、完成率 0% なので順位には載らない */
 const props = defineProps<{ id: string; open: boolean; cost: number | null; rate: number; /** 開発版の見本: 結果の窓から開く (dev=done) */ shown?: { cost: number | null; rate: number } | null; /** 開発版の見本: サーバーに送らない */ dev?: boolean;
@@ -21,6 +22,8 @@ const step = ref<"ask" | "sending" | "done">(props.shown ? "done" : "ask");
 const failed = ref(false);
 const note = ref("");
 const badNote = ref(false);
+/** 木が大きすぎて送れない (D-56、上限 1MB)。出ている間は一般の「届かなかった」を出さない */
+const large = ref<RecipeLarge | null>(null);
 const noteLen = computed(() => [...note.value.trim()].length);
 /** 出した時の数 (出した後に木を見ても変わらない) */
 const sent = ref<{ cost: number | null; rate: number } | null>(props.shown ?? null);
@@ -33,6 +36,8 @@ const nums = computed((): { cost: number | null; rate: number } | null => { if (
 /** 行のスコア (D-02b、完成 0 は —) */
 const scoreText = (r: { cost: number | null; rate: number }): string => { const v = r.cost != null && r.rate > 0 ? scoreOf(r.cost, r.rate) : null; return v == null ? "—" : String(v); };
 const whyText = (c: TreeChoice): string => (!c.started ? tr("始め方の前", "Not started") : c.unmet ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : tr(`${runNOf(props.id)} 人回すと出せる`, `Run ${runNOf(props.id)} crafters to submit`));
+/** 上限の見せ方: 1024KB の倍は MB、ほかは KB (sp = 数と単位の間、日本語は詰める) */
+const maxText = (kb: number, sp = ""): string => (kb >= 1024 && kb % 1024 === 0 ? `${kb / 1024}${sp}MB` : `${kb}${sp}KB`);
 const solved = computed(() => (sent.value?.rate ?? 0) >= SOLVE_RATE);
 /** 費用の見せ方 (完成 0 人は —) */
 const costText = (c: number | null): string => (c == null ? "—" : `${c} ${tr("神", "div")}`);
@@ -43,13 +48,15 @@ const place = computed(() => { if (!solved.value && !zeroOn.value) return null; 
 async function send(): Promise<void> {
   failed.value = false;
   badNote.value = false;
+  large.value = null;
   const n = nums.value;
   if (!n) return;
   if (props.choices && picked.value != null) props.pickTree?.(picked.value); // 選んだ木を今の木に (D-33b ⑤)
   step.value = "sending";
   if (!props.dev) await liveFlush(); // 終える前に最後の手を控えへ (D-57b)
-  const r: { ok: boolean; badNote?: boolean } = props.dev ? { ok: true } : await submitTry(props.id, n.cost ?? 0, n.rate, note.value);
+  const r: { ok: boolean; badNote?: boolean; large?: RecipeLarge } = props.dev ? { ok: true } : await submitTry(props.id, n.cost ?? 0, n.rate, note.value);
   if (r.badNote) { step.value = "ask"; badNote.value = true; return; }
+  if (r.large) { step.value = "ask"; large.value = r.large; return; }
   if (!r.ok) { step.value = "ask"; failed.value = true; return; }
   sent.value = { cost: n.cost, rate: n.rate };
   step.value = "done";
@@ -82,6 +89,7 @@ function close(): void {
         <small>{{ noteLen }} / {{ SUBMIT_NOTE_MAX }}</small>
       </label>
       <p v-if="badNote" data-daily-submit-note-bad class="text-[var(--exile-color-signal-down)]">{{ tr("ひとことに使えない言葉か URL が入っている。書き直すか、消して提出してください。", "Your note has a word or URL that isn't allowed. Change it or clear it to submit.") }}</p>
+      <p v-if="large" data-daily-submit-large class="text-[var(--exile-color-signal-down)]">{{ tr(`木が大きすぎて送れません (${large.kb} KB / 上限 ${maxText(large.maxKb)})。`, `This tree is too big to send (${large.kb} KB / limit ${maxText(large.maxKb, " ")}).`) }}</p>
       <p v-if="failed" class="text-[var(--exile-color-signal-down)]">{{ tr("提出が届かなかった (つながらない・時間切れ・もう出した)。", "The submission didn't go through (connection, time is up, or already submitted).") }}</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="g-btn" data-daily-submit-cancel :disabled="step === 'sending'" @click="close">{{ tr("やめる", "Cancel") }}</button>

@@ -11,14 +11,14 @@ import { courseCol, courseOf, easyAimsOf, easyCols, twoCols, type Course } from 
 import { giveUpCourse, markOf, pickRow, rowEnd, rowEnded, wantOf, type TwoRow } from "./two";
 import { byScore, rankOrderSql, rankWhereSql, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
+import { RECIPE_MAX, recipeBytes } from "../../../../src/views/daily/daily-recipe-size";
 import { canStartCourse, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, weekdayOf, weekOf } from "./time";
 
 /** 1 日の順位に返す人数 */
 const RANK_TOP = 50;
-/** 投稿は同じ IP から 1 時間 5 件・item 4KB まで、recipe は 48KB まで (D-56。11-15 に 32KB から上げた = 打ち方に組み上がった木の写し builtZ を足すため、D-50h) */
+/** 投稿は同じ IP から 1 時間 5 件・item 4KB まで。提出の木 (recipe) は UTF-8 で 1MB まで (D-56・D-50h、上限の数は画面と共有の daily-recipe-size。11-27 に 48KB から上げた = 大きな木が黙って断られたため) */
 const BOX_PER_HOUR = 5;
 const ITEM_MAX = 4096;
-const RECIPE_MAX = 48 * 1024;
 const NOTE_MAX = 100;
 /** 提出の一言 (D-35e) は 40 字まで。悪口・URL は断る (書き直してもらう) */
 const SUBMIT_NOTE_MAX = 40;
@@ -238,7 +238,7 @@ export async function dailySubmit(db: D1Database, b: Body, now: number): Promise
   const cost = Number(b.cost), rate = Number(b.rate);
   const recipe = typeof b.recipe === "string" ? b.recipe : b.recipe == null ? null : JSON.stringify(b.recipe);
   if (!Number.isFinite(cost) || cost < 0 || cost > 1e9 || !Number.isFinite(rate) || rate < 0 || rate > 100) return { error: "value" };
-  if (recipe && recipe.length > RECIPE_MAX) return { error: "large" };
+  if (recipe && recipeBytes(recipe) > RECIPE_MAX) return { error: "large", size: recipeBytes(recipe), max: RECIPE_MAX };
   // 一言 (D-35e): 任意・40 字まで。悪口・URL は提出させずに断る (画面が訳を出して書き直してもらう)
   const note = noteOf(b.note);
   if (note && submitNoteBad(note)) return { ok: false, error: "note" };
