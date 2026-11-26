@@ -3,8 +3,6 @@
   使う順に最大 6 つ。ソケットより多ければ前から置き換えた形がカードに出る (嵌め方はエンジンの入口 socketGoalRunes)。
   効くのはカードの見た目と枠 (セールの凱旋のサフィ +1 など) だけで、完成の判定には入れない (オーナー 11-05「おｋ」)。
   完成の狙いに要るルーン (requiredRunes = ルーンの MOD・アストリッドの創造性) は「自動」で並べ、外せない。並べ替え・外すはこの欄の中だけ (木の手ではない)
-  スイッチ fluxRune (S-31k): 欄の名前は「ルーン・フラックス」、完成形の耐性フラックス (TreeDoc.goalFlux、1 つだけ) もここで選ぶ・見る。選んだ瞬間に完成形の札が変えた後の形 (use-goal-shown)。
-  オーナー 11-26「ルーンのとこに耐性フラックス置いてつけた瞬間変換してあげるか」「ア　ルーン・フラックス　って名前に変えよ」。ソケットの無い部位でも変わるフラックスがあれば欄を出す
 -->
 <script setup lang="ts">
 import { computed } from "vue";
@@ -13,9 +11,6 @@ import { GOAL_RUNE_MAX, requiredRunes } from "../../../services/simulator/sim-en
 import { CRAFT_RUNE_KEYS } from "../../../state/for-share/craft-stage-shelf";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOf, tr } from "../../../i18n/lang";
-import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
-import { flag } from "../../../web/release-flags";
-import { fluxed, goalFluxOf, GOAL_FLUX_KEYS } from "../../../services/simulator/tree/tree-goal-flux";
 import { useTree } from "./use-tree";
 
 const t = useTree();
@@ -40,18 +35,6 @@ const nameFor = (en: string): string => choices.value.find((c) => c.en === en)?.
 const effectFor = (en: string): string => choices.value.find((c) => c.en === en)?.effect ?? "";
 const list = computed(() => t.doc.value.goalRunes ?? []);
 const required = computed(() => (s.data.value ? requiredRunes(s.data.value, t.doc.value.base, t.doc.value.itemLevel, t.goals.value.map((a) => ({ modId: a.modId, tier: a.tier }))) : []));
-/** 欄に耐性フラックスも置くか (スイッチ goalFlux と fluxRune の両方) */
-const fluxOn = computed(() => flag("goalFlux") && flag("fluxRune"));
-const flux = computed(() => (fluxOn.value ? goalFluxOf(t.doc.value) : null));
-/** 完成形 (レア) の耐性が変わるフラックスだけ (変え方はエンジン、tree-goal-flux の fluxed) */
-const fluxChoices = computed(() => {
-  const d = s.data.value, it = t.goalItem.value?.item;
-  if (!fluxOn.value || !d || !it || t.goalRarity.value !== "rare") return [];
-  return GOAL_FLUX_KEYS.filter((k) => !!fluxed(d, it, k)).map((k) => ({ k, name: nameOfKey(k, null) }));
-});
-const setFlux = (k: string | null): void => t.edit((d) => { if (k) d.goalFlux = k; else delete d.goalFlux; });
-/** 足す欄の 1 つ: "flux:<key>" はフラックス (1 つだけ = 替える)、ほかはルーン */
-const pick = (v: string): void => { if (v.startsWith("flux:")) setFlux(v.slice(5)); else add(v); };
 const set = (next: string[]): void => t.edit((d) => { if (next.length) d.goalRunes = next.slice(0, GOAL_RUNE_MAX); else delete d.goalRunes; });
 const add = (en: string): void => { if (en && list.value.length < GOAL_RUNE_MAX) set([...list.value, en]); };
 const remove = (i: number): void => set(list.value.filter((_, j) => j !== i));
@@ -59,31 +42,20 @@ const move = (i: number, by: -1 | 1): void => { const n = [...list.value], j = i
 </script>
 
 <template>
-  <div v-if="cap || fluxChoices.length || flux" data-tree-goal-use-runes class="flex flex-col gap-1 px-1 text-[12px]">
+  <div v-if="cap" data-tree-goal-use-runes class="flex flex-col gap-1 px-1 text-[12px]">
     <div class="flex items-center gap-2">
-      <span v-if="fluxOn" class="flex-1 opacity-80">{{ cap ? tr(`ルーン・フラックス (ルーン ${list.length} / ${GOAL_RUNE_MAX})`, `Runes & Flux (runes ${list.length} / ${GOAL_RUNE_MAX})`) : tr("ルーン・フラックス", "Runes & Flux") }}</span>
-      <span v-else class="flex-1 opacity-80">{{ tr(`使用ルーン (${list.length} / ${GOAL_RUNE_MAX})`, `Runes used (${list.length} / ${GOAL_RUNE_MAX})`) }}</span>
-      <select v-if="(cap && list.length < GOAL_RUNE_MAX) || fluxChoices.length" data-tree-goal-rune-add :aria-label="fluxOn ? tr('ルーン・フラックスを足す', 'Add a rune or Flux') : tr('使用ルーンを足す', 'Add a rune')" class="h-7 max-w-[60%] rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="''" @change="pick(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
-        <option value="">{{ fluxOn ? tr("＋ 足す", "+ Add") : tr("＋ ルーンを足す", "+ Add a rune") }}</option>
-        <!-- 耐性フラックスは 1 つだけ (選び直すと替わる)。完成形の耐性が変わる物だけ -->
-        <optgroup v-if="fluxChoices.length" data-tree-goal-flux-group :label="tr('耐性フラックス (1 つ・最後に打つ)', 'Resistance Flux (one, used last)')"><option v-for="c in fluxChoices" :key="c.k" :value="`flux:${c.k}`">{{ c.name }}{{ c.k === flux ? tr(" (選んでいる)", " (chosen)") : "" }}</option></optgroup>
-        <template v-if="cap && list.length < GOAL_RUNE_MAX">
+      <span class="flex-1 opacity-80">{{ tr(`使用ルーン (${list.length} / ${GOAL_RUNE_MAX})`, `Runes used (${list.length} / ${GOAL_RUNE_MAX})`) }}</span>
+      <select v-if="list.length < GOAL_RUNE_MAX" data-tree-goal-rune-add :aria-label="tr('使用ルーンを足す', 'Add a rune')" class="h-7 max-w-[60%] rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="''" @change="add(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
+        <option value="">{{ tr("＋ ルーンを足す", "+ Add a rune") }}</option>
         <optgroup :label="tr('クラフトのルーン', 'Crafting runes')"><option v-for="r in craftChoices" :key="r.en" :value="r.en">{{ r.name }}{{ r.effect ? ` — ${r.effect}` : "" }}</option></optgroup>
         <optgroup :label="tr('その他のルーン', 'Other runes')"><option v-for="r in otherChoices" :key="r.en" :value="r.en">{{ r.name }}{{ r.effect ? ` — ${r.effect}` : "" }}</option></optgroup>
         <optgroup v-if="coreChoices.length" :label="tr('ソウルコア', 'Soul Cores')"><option v-for="r in coreChoices" :key="r.en" :value="r.en">{{ r.name }}{{ r.effect ? ` — ${r.effect}` : "" }}</option></optgroup>
         <optgroup v-if="idolChoices.length" :label="tr('アイドル', 'Idols')"><option v-for="r in idolChoices" :key="r.en" :value="r.en">{{ r.name }}{{ r.effect ? ` — ${r.effect}` : "" }}</option></optgroup>
-        </template>
       </select>
     </div>
     <!-- 完成の狙いに要るルーン (自動、外せない) -->
     <p v-for="r in required" :key="`auto-${r.en}`" data-tree-goal-rune-auto class="flex min-w-0 items-center gap-1.5 rounded-md bg-white/[0.04] px-2 py-1 text-[#9fd3ff]/80" :title="tr('完成の狙いに要るので自動で嵌めた扱い (外せない)', 'Socketed automatically because a target needs it (cannot be removed)')">
       <span class="min-w-0 flex-1 truncate vo:overflow-visible vo:whitespace-normal vo:break-words">{{ nameFor(r.en) }}</span><span class="shrink-0 opacity-70">{{ tr("自動", "Auto") }}</span>
-    </p>
-    <!-- 選んだ耐性フラックス (完成形の札はもう変えた形。完成は木の最後に打った後) -->
-    <p v-if="flux" data-tree-goal-flux class="flex min-w-0 items-center gap-1.5 rounded-md border border-violet-400/40 bg-violet-500/10 px-2 py-1" :title="tr('完成形の耐性をこのフラックスで変えた形にする。狙い (MOD 一覧・手の窓) は変える前の耐性のまま、木の最後にフラックスを打って完成', 'Shows the final item after this Flux. Targets stay the resistances before it; use the Flux last in the tree to finish')">
-      <span class="min-w-0 flex-1 truncate vo:overflow-visible vo:whitespace-normal vo:break-words text-violet-100">{{ nameOfKey(flux, null) }}</span>
-      <span class="shrink-0 opacity-70">{{ tr("最後に打つ", "Used last") }}</span>
-      <button type="button" data-tree-goal-flux-remove class="shrink-0 px-1 opacity-60 hover:opacity-100" :aria-label="tr(`${nameOfKey(flux, null)} を外す`, `Remove ${nameOfKey(flux, null)}`)" :title="tr('外す', 'Remove')" @click="setFlux(null)">×</button>
     </p>
     <ol v-if="list.length" class="flex flex-col gap-1">
       <li v-for="(en, i) in list" :key="`${en}-${i}`" data-tree-goal-rune class="flex min-w-0 items-center gap-1.5 rounded-md bg-white/[0.04] px-2 py-1">
@@ -94,6 +66,6 @@ const move = (i: number, by: -1 | 1): void => { const n = [...list.value], j = i
         <button type="button" data-tree-goal-rune-remove class="shrink-0 px-1 opacity-60 hover:opacity-100" :aria-label="tr(`${nameFor(en)} を外す`, `Remove ${nameFor(en)}`)" :title="tr('外す', 'Remove')" @click="remove(i)">×</button>
       </li>
     </ol>
-    <p v-else-if="cap" class="opacity-60">{{ tr("クラフトで使うルーンを使う順に選ぶ。ソケットより多ければ前から置き換えた形がカードに出る (完成の判定には入れない)", "Pick the runes your craft uses, in order. If there are more than sockets, the card shows them replacing from the first (not part of the finish check)") }}</p>
+    <p v-else class="opacity-60">{{ tr("クラフトで使うルーンを使う順に選ぶ。ソケットより多ければ前から置き換えた形がカードに出る (完成の判定には入れない)", "Pick the runes your craft uses, in order. If there are more than sockets, the card shows them replacing from the first (not part of the finish check)") }}</p>
   </div>
 </template>

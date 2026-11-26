@@ -11,6 +11,7 @@ import { useDismiss } from "../../../utils/use-dismiss";
 import Icon from "../../../components/ui/Icon.vue";
 import { ATTACH_WAYS, wayBlock, wayName, wayOfAim, type AttachWay } from "./tree-attach";
 import type { useEleFold } from "./use-ele-fold";
+import TreeFluxPick from "./TreeFluxPick.vue";
 
 const props = defineProps<{ ef: ReturnType<typeof useEleFold> }>();
 const n = computed(() => props.ef.placed.value.length);
@@ -64,11 +65,16 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
 </script>
 
 <template>
-  <span class="inline-flex items-center gap-1" @click.stop>
+  <!-- スマホ・狭い幅 (max-md) は段の選び・付けるの下にフラックスを積む (横に 3 つ並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
+  <span class="inline-flex items-center gap-1 max-md:flex-col max-md:items-end" @click.stop>
+    <span class="inline-flex items-center gap-1">
     <select data-tree-ele-any-tier :title="tr('この段以上で当たり', 'This tier or better')" class="w-[3.25rem] rounded border border-amber-300/40 bg-black/40 px-0.5 py-0 text-[11px] text-amber-100" :value="tier" @change="onTier(Number(($event.target as HTMLSelectElement).value))">
       <option v-for="x in ef.steps.value" :key="x.tier" :value="x.tier">{{ short(x.label) }}</option>
     </select>
     <button ref="btn" type="button" data-tree-ele-any-attach class="tbtn whitespace-nowrap" :class="here ? (here === 'fracture' ? 'on !text-mod-fractured' : 'on') : ''" :aria-expanded="open" :title="n ? tr('押すと付け方を替える・外す', 'Click to change how it is added, or remove it') : tr('この段以上を完成の狙いにする (付け方を選ぶ)', 'Make this tier or better a final target (choose how)')" @click.stop="toggle">{{ label }}<Icon name="chevron-down" class="ml-0.5 size-3" /></button>
+    </span>
+    <!-- 耐性フラックス (S-31k ①、スイッチ fluxBtn): 「付ける」の隣。完成形に置く元素 (先頭の行) をエンジンで変えるフラックスだけ -->
+    <TreeFluxPick v-if="ef.lead.value" :ef="ef" :mod-id="ef.lead.value" :tier="tier" :rank="short(ef.steps.value.find((x) => x.tier === tier)?.label ?? '')" :block="null" />
     <Teleport to="body">
       <div v-if="open" ref="menu" data-ele-any-ways role="menu" class="fixed z-[360] overflow-hidden rounded-md border border-[var(--exile-color-border-brass)] bg-[var(--exile-color-bg-elevated)] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.6)]" :style="style">
         <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr("付け方", "How to add") }}</p>

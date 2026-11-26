@@ -79,5 +79,7 @@ export function useEleFold() {
     const it = t.goalItem.value?.item, ids = new Set(placed.value.map((a) => a.modId));
     return it && ids.size ? { ...it, suffixes: it.suffixes.filter((m) => !ids.has(m.modId)) } : it ?? null;
   });
-  return { listItem, folds, foldOn: (f: ModFold): boolean => f.key === ELE_FOLD_KEY && placed.value.length > 0, steps, placed, canAdd, setTier, add, remove, room, setCount, setWay, setTierAll, toggleFracture };
+  /** 完成形に置く時の MOD (一番上の元素の行。耐性フラックスの行のボタン TreeFluxPick が変わるかを見る、S-31k) */
+  const lead = computed((): string | undefined => rows.value[0]?.tiers[0]?.modId ?? rows.value[0]?.id);
+  return { listItem, folds, foldOn: (f: ModFold): boolean => f.key === ELE_FOLD_KEY && placed.value.length > 0, steps, placed, lead, canAdd, setTier, add, remove, room, setCount, setWay, setTierAll, toggleFracture };
 }

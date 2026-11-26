@@ -24,6 +24,25 @@ export function fluxed(data: PatchData, item: StageItem, key: string): { item: S
   return r.applied && r.converted?.mods.length ? { item: r.item, pairs: r.converted.mods } : null;
 }
 
+const keysMemo = new Map<string, string[]>();
+/**
+ * その MOD (その段) を変える耐性フラックス (S-31k ①、スイッチ fluxBtn = MOD を決めるページの行の「フラックス」)。
+ * その MOD だけの品をベースに付けてエンジンで打った形から (変わる物が無いフラックスは入れない。耐性でない MOD は空)
+ */
+export function fluxKeysOf(data: PatchData, base: string, itemLevel: number, modId: string, tier: number): string[] {
+  const memo = `${base}|${itemLevel}|${modId}|${tier}`;
+  const hit = keysMemo.get(memo);
+  if (hit) return hit;
+  let out: string[] = [];
+  try {
+    const one = placeMods(data, base, itemLevel, [{ modId, tier }], mulberry32(1));
+    if (!one.left.length) out = GOAL_FLUX_KEYS.filter((k) => !!fluxed(data, one.item, k));
+  } catch { /* 付けられない MOD は変える物も無い */ }
+  if (keysMemo.size > 2000) keysMemo.clear();
+  keysMemo.set(memo, out);
+  return out;
+}
+
 const aimMemo = new Map<string, Aim[]>();
 /**
  * フラックスで変えた完成形の狙い (変わらない狙いは入れない)。1 つずつ狙いだけの品に付けてエンジンで打った形から (段は表どおり)。
