@@ -18,7 +18,7 @@ import { aimsOf, handProblem, holdDocSig, possibleOutsOf, sampleOf } from "../..
 import { handBlockOn } from "../../../services/simulator/tree/tree-hand-block";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outcome"; import { linkAllSameHi, syncSameHiUnder, syncSameMod } from "./tree-same-mod-sync";  import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
-import { goneOf } from "../../../services/simulator/tree/tree-keep";
+import { dualOn, goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
 import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut } from "../../../services/simulator/tree/tree-whittle";
@@ -96,7 +96,9 @@ export function keepChoicesOf(data: PatchData, item: StageItem, currency?: strin
   const all = [...item.prefixes, ...item.suffixes].filter((m) => !m.fractured);
   // 消去でない手 (S-27d) は打てなければ候補無し (消去は前のまま、打てない時は全部を出す)
   const gone = (currency ? goneOf(data, item, currency, omens, wanted, goal) : null) ?? (currency && effectOf(currency) !== "remove" ? new Set<string>() : null);
-  return all.filter((m) => !gone || gone.has(m.modId)).map((m) => ({ aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex) }, mod: m }));
+  // (S-27g、スイッチ dualMod) 同じ MOD の 2 つ目以降の候補は札に何番目か (nth) を持つ = 別々に ☑ できる (前は札が同じで片方を押すと両方に ☑ が付いた)
+  const seen = new Map<string, number>(), dual = dualOn();
+  return all.filter((m) => !gone || gone.has(m.modId)).map((m) => { const n = (seen.get(m.modId) ?? 0) + 1; seen.set(m.modId, n); return { aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex), ...(dual && n >= 2 ? { nth: n } : {}) }, mod: m }; });
 }
 /**
  * 残したい MOD を聞く手か = 消えうる MOD が 2 つ以上 (S-27b)。消去と では消去でない消える手 (カオス・パーフェクトエッセンス・満杯の側の骨、S-27d) も。
@@ -128,7 +130,7 @@ export function handOf(p: HandPick): Hand {
     // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も (S-27d。消せる MOD が無い手には呼ぶ側が渡さない)
     // 「いずれか」の印 (番号・段の並び・数えない系統) は残す (S-10h2 ⑤⑦。前は modId と段だけにして、2 本 ☑ の消去の「狙いが消えた」が ①② に分かれず、
     // 兄弟枠への写し (S-190d ①) が借りた元素の札で比べて写らなかった = 11-22 レシピ 2 の b84→b87)。置いた後は木の揃え (tidyEleAny) が完成形どおりに直す
-    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a), ...(a.eleOne ? { eleOne: true } : {}) })) } : {}),
+    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a), ...(a.eleOne ? { eleOne: true } : {}), ...(a.nth ? { nth: a.nth } : {}) })) } : {}), // 同じ MOD の何番目か (S-27g) も残す
     ...(p.veil && isBone(p.held) ? { veil: p.veil } : {}),
     ...(p.targets?.length && rerollsValues(p.held) ? { targets: p.targets.map((x) => ({ ...x })), ...(p.foreReset ? { foreReset: true as const } : {}) } : {}),
   };

@@ -27,7 +27,7 @@ export type OutKind = "hit" | "junk" | "junkGone" | "lost" | "any" | "pass" | "b
 /** fracture = フラクチャーのオーブ (10-22 オーナー「フラクチャーする所から回す」。結果 = 狙いが ✦ になった / 外れが ✦ になった) */
 export type HandKind = "add" | "remove" | "swap" | "spam" | "free" | "quality" | "essence" | "fracture";
 /** 狙い: MOD と段 (tier = T 何以上、1 = T1 だけ)。フラクチャーの時は「その段」 */
-export interface Aim { modId: string; tier: number; /** フラクチャーの印 (完成の狙いだけ。印の MOD のどれか 1 つが ✦ のレアからスタート、10-23 オーナー) */ fractured?: true;
+export interface Aim { modId: string; tier: number; /** 同じ MOD が品に 2 つ以上並ぶ時の何番目か (残したい MOD の 2 つ目以降だけ 2・3…。①② は見分けの印だけで MOD としては同じ、S-27g・スイッチ dualMod) */ nth?: number; /** フラクチャーの印 (完成の狙いだけ。印の MOD のどれか 1 つが ✦ のレアからスタート、10-23 オーナー) */ fractured?: true;
   /** ✦ の印の狙いの普通側の段 (固定されなかった時に要る段、S-10g・スイッチ fracDual)。無ければ tier と同じ。tier は ✦ 側 (フラクチャーの候補の段) */ plainTier?: number;
   /** 付け方の覚え (完成の狙いだけ、S-10b)。冒涜で付ける狙い。木の判定には使わない */ via?: "desecrated"; /** 置き石の印 (S-33h): 冒涜・発現の窓で選んだ MOD。完成形に同じ MOD があっても別の狙い (段は選んだ段、完成形の数えに入れない) */ stone?: true;
   /** 前の作りで完成形の品質のために自動で足したブリーチのエッセンスの MOD の印 (読むだけ。開く時に tree-migrate が狙いから外す、S-31 の撤回 11-07) */ forQuality?: true;
@@ -50,7 +50,7 @@ export const boxAims = (b: { aim: Aim | null; anyOf?: Aim[] }): Aim[] => (b.anyO
 /** その箱が受ける結果の種類 (まとめた種類も) */
 export const boxOuts = (b: { out: TreeBox["out"]; mergedOuts?: OutKind[] }): Array<TreeBox["out"]> => [b.out, ...(b.mergedOuts ?? [])];
 /** 札の鍵 (同じ MOD + 同じ段以上 = 同じ札) */
-export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.skip?.length ? `|x${skipOf(a).join(".")}` : ""}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}`; // 単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
+export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.skip?.length ? `|x${skipOf(a).join(".")}` : ""}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}${a.nth ? `|n${a.nth}` : ""}`; // (S-27g) 同じ MOD の 2 つ目の札は別の鍵。単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
 /** 打つ手: カレンシー + お告げ + (触媒の時) カタリストで品質を上げてから。repeat があれば当たるまで繰り返す */
 export interface Hand {
   currency: string; omens: string[];

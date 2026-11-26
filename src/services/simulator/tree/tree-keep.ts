@@ -14,6 +14,7 @@ import { looseTierOf } from "./tree-frac-dual";
 import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants, type WhittleGoal } from "./tree-whittle";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
 export const isKeepHand = (h: Hand | null | undefined): h is Hand & { keep: Aim[] } => !!h?.keep;
@@ -158,3 +159,28 @@ export function withGot<T extends { out: string; junkKey?: string }>(data: Patch
 export const gotOf = (key: string | undefined): string[] => key?.split(";").find((s) => s.startsWith(GOT))?.slice(GOT.length).split(",").filter(Boolean) ?? [];
 /** 鍵に付いた狙いがあるか (箱の題「狙いが消えた・狙いが付いた」) */
 export const hasGot = (key: string | undefined): boolean => gotOf(key).length > 0;
+
+/** (S-27g) 同じ MOD が 2 つ並んだ品の ①② のスイッチ (FLAGS の行はブラックが足す。それまで as Flag) */
+export const dualOn = (): boolean => flag("dualMod" as Flag);
+/**
+ * (S-27g) 残したい MOD に同じ MOD を何個残すか (modId → 個数)。2 つ目以降の札は nth (2・3…) を持つ。nth の無い重なりは ①② を分けられなかった前の保存なので 1 つと読む。
+ * 2 個以上の MOD だけ入れる (1 個は今までの「付いているか」の見方のまま)
+ */
+export function dualNeedOf(h: Hand | null | undefined): ReadonlyMap<string, number> {
+  const out = new Map<string, number>();
+  if (!dualOn() || !isKeepHand(h)) return out;
+  for (const a of h.keep) if (a.nth && a.nth >= 2) out.set(a.modId, Math.max(out.get(a.modId) ?? 1, a.nth));
+  return out;
+}
+/** 品に付いている MOD の数 (modId ごと、未発現は数えない) */
+const countsOf = (it: StageItem): Map<string, number> => { const n = new Map<string, number>(); for (const m of [...it.prefixes, ...it.suffixes]) if (!m.unrevealed) n.set(m.modId, (n.get(m.modId) ?? 0) + 1); return n; };
+/**
+ * (S-27g) ☑ した数より減った同じ MOD (modId)。打つ前に ☑ の数だけ付いていて、打った後に減った物 (全部消えた物は今までの見方で消えた = ここに入れない)。
+ * ①② は見分けの印だけなので、どちらが消えても同じ (オーナー 11-27「被ってるからまとまるイメージ」)
+ */
+export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after: StageItem): string[] {
+  const need = dualNeedOf(h);
+  if (!need.size) return [];
+  const b = countsOf(before), a = countsOf(after);
+  return [...need].filter(([id, n]) => (b.get(id) ?? 0) >= n && (a.get(id) ?? 0) < n && (a.get(id) ?? 0) > 0).map(([id]) => id).sort();
+}
