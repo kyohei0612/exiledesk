@@ -1,4 +1,11 @@
 {
+  "0.1.812": [
+    "Simulator goal: you can now pick a resistance Flux on the mod page. The goal shows the converted resistances (Void → 3 chaos resistances), and the tree counts completion after the Flux is used",
+    "Simulator tree: tags on a step card (▼ lower, ▲ higher, unrevealed, ↩ back to step n, etc.) now sit in one row just below the card",
+    "On phones, the Simulator tree is built when you rotate to landscape instead of behind the \"rotate\" guide, so the guide's buttons respond right away",
+    "Made the Simulator tree lighter on phones: no tree drawn behind the \"rotate\" guide, no rebuild while panning, the rotate hint stops after 3 wiggles, and a spinner shows while loading",
+    "Added a Beginner course to the Daily: same base, 4 target mods (2 prefixes, 2 suffixes, T4 or better). Pick Hard or Beginner when you start; each has its own ranking"
+  ],
   "0.1.811": [
     "Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear)",
     "Simulator: The Stop button no longer moves while running 100 trials or a test run (clicking it could hit \"+ New\" and switch to a new tree)",

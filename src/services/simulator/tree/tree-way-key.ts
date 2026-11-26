@@ -16,10 +16,25 @@ const cx = (side: string | undefined): [number, number] => { const [, c = 0, x =
 /** aimed = その人の ☑ の札 (無ければ完成形の狙い全部で外れを数える = bodyOf の既定) */
 const sidesOf = (data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string> | null | undefined): string[] => (aimed ? contentParts(data, doc, it, aimed).body : bodyOf(data, doc, it)).split("|");
 
+/** 洗い出し・配置の分けの間 (木を書き換えない、holdWayBefore) だけ、打つ前の品の側を 1 回だけ作る (S-196l ③、スイッチ sideOnce)。結果ごとに同じ打つ前の品の体を作り直していた */
+let wayHold = 0, wayLast: { k: readonly unknown[]; v: string[] } | null = null;
+export function holdWayBefore<T>(fn: () => T): T {
+  wayHold++;
+  try { return fn(); } finally { if (!--wayHold) wayLast = null; }
+}
+function beforeSides(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined): string[] {
+  if (!wayHold) return sidesOf(data, doc, before, aimed);
+  const k = [data, doc, before, aimed];
+  if (wayLast && wayLast.k.every((x, i) => x === k[i])) return wayLast.v;
+  const v = sidesOf(data, doc, before, aimed);
+  wayLast = { k, v };
+  return v;
+}
+
 /** 打つ前 → 後の付き方の鍵 `w:<プレの c 増減>.<x 増減>|<サフィの c>.<x>` (増減が無ければ undefined) */
 export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem, aimed: ReadonlySet<string> | null | undefined): string | undefined {
   if (!flag("wayBranch")) return undefined;
-  const b = sidesOf(data, doc, before, aimed), a = sidesOf(data, doc, after, aimed);
+  const b = beforeSides(data, doc, before, aimed), a = sidesOf(data, doc, after, aimed);
   const d = [0, 1].map((i) => { const [c0, x0] = cx(b[i]), [c1, x1] = cx(a[i]); return [c1 - c0, x1 - x0] as const; });
   return d.every(([c, x]) => c === 0 && x === 0) ? undefined : `${W}${d.map(([c, x]) => `${c}.${x}`).join("|")}`;
 }
