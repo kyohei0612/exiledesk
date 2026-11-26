@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの完成の MOD の表で、アイテムレベルに数を打った時に行の文が一番下の段の数で出ていたのを一番上の段に戻す (U-12l、スイッチ無しの直し。共有の level-rows.ts。オーナー 11-27「ティアの表示がシミュが最低ティアで表示されてることなんだけどMOD一覧の表記が」、ブラック 186「push してよい」) | a5cecddf7 | シミュレーターの完成形の MOD 一覧で、アイテムレベルを数で打った時に MOD の数値が一番下のティアの値で出ていたのを、付く一番上のティアの値に直した | In the Simulator final-item mod list, mod values showed the lowest tier's numbers when you typed an item level; they now show the highest tier available at that level |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
