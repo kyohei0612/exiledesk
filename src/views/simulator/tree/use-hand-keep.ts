@@ -12,6 +12,7 @@ import { fractureMarks } from "../../../services/simulator/tree/tree-model";
 import { singleEleAims, stoneAims } from "../../../services/simulator/tree/tree-veil";
 import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tree-model";
 import { dualOn, isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
+import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 /** 同じ MOD の何番目かの印 (S-27g) */
 export const NTH = ["①", "②", "③", "④"];
 import { keepAskOf, keepChoicesOf, keepDefaultOf } from "./tree-hand-plan";
@@ -78,8 +79,10 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const defaults = (): string[] => {
     const d = s.data.value;
     if (!d) return [];
-    if (isRemove.value) return picks.value.length < choices.value.length ? picks.value.map((c) => aimKey(c.aim)) : [];
-    return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value)).map(aimKey);
+    // (S-27g、スイッチ dualMod) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォで完成形にいる数はまじで正論だね」)
+    const need = dualOn() ? (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length) : undefined;
+    if (isRemove.value) return picks.value.length < choices.value.length ? picks.value.filter((c) => !need || (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
+    return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value), need).map(aimKey);
   };
   /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (S-27f) */
   const lone = computed(() => !isRemove.value && !ask.value && choices.value.length === 1);

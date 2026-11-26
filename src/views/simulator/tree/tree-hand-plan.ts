@@ -111,8 +111,8 @@ export function keepAskOf(data: PatchData, item: StageItem, currency: string, om
   // 削減で外れの MOD レベルの枠が 2 つ以上に分かれる時 (S-65c) は、外れと比べる相手の両方が消えうるので聞く (前は別の数え whittleSplit を足していた)
   return keepChoicesOf(data, item, currency, omens, wanted, goal).length > 1;
 }
-/** 消える手 (消去でない) の残したい MOD の既定 = 候補のうち ☑ の印 (持っている狙い) の物 (S-27d) */
-export const keepDefaultOf = (choices: ReadonlyArray<{ aim: Aim }>, aimed: ReadonlySet<string> | null, stones: readonly Aim[] = []): Aim[] => choices.filter((c) => aimed?.has(markOf(null, c.aim)) && !stones.some((a) => a.modId === c.aim.modId)).map((c) => c.aim);
+/** 消える手 (消去でない) の残したい MOD の既定 = 候補のうち ☑ の印 (持っている狙い) の物 (S-27d)。need = 同じ MOD を完成形で要る数 (S-27g、それを超える ② 以降は既定に入れない) */
+export const keepDefaultOf = (choices: ReadonlyArray<{ aim: Aim }>, aimed: ReadonlySet<string> | null, stones: readonly Aim[] = [], need?: (a: Aim) => number): Aim[] => choices.filter((c) => aimed?.has(markOf(null, c.aim)) && !stones.some((a) => a.modId === c.aim.modId) && (!need || (c.aim.nth ?? 1) <= need(c.aim))).map((c) => c.aim);
 /** 棚で選んだ物 → 箱の手 */
 export function handOf(p: HandPick): Hand {
   const used = omensFor(p.held, [...p.omens]);
