@@ -155,3 +155,8 @@
     - 6 入口の説明の箱 (`[data-base-intro]`): 線と丸みを外し、地の濃さと内側の影だけ。
     - 7 小見出し (`[data-base-group-head]`): 見出しの字 (Yuji Syuku)・題の金・字間 .12em。PC 17px、スマホ 15px。
     - 確かめ: 画面 (dev で入口とクラフト台 × PC 1660・390、JS エラー 0・横のはみ出し 0。4 はベースの行と外枠の中の他の面の左右の端がそろう)。絵は site-look/after-{1〜8}-{pc,390}.png と header-top-after-*.png。
+
+## 2026-11-27 U-10d MOD の 1 行の書き方・U-40b 小さいボタンの見た目 (デザイン部長 design-mod-text、ブラック 186)
+- 前は MOD の行の数が画面ごとに 5 通り (エミュ = 実の値だけ / シミュの完成形 = 段の下限とエミュから来た実の値が混ざる、要望 eef57d2d / デイリー = 下限 / 木の箱の名前 = 狙いの段の下限〜T1 の上限 / エミュの次の手で狙う = レベルを見た幅)。シミュの係 (sim-amu-tier2) が完成形だけ付く一番上の段の幅で出す案 goalRange (goal-range.ts、未 push) を作ったが、オーナー「ウ」で共通の mod-range.ts に吸い、goalRange は使わない。
+- 狙いの幅はア (狙いの段の下限〜一番上の上限)・イ (一番上の段の幅) の案に、オーナーはどちらでもなく「ｔ３ならＴ３の幅」。
+- .tbtn は ModTable の scoped でない style に、.tbtn-top は CraftStage と HeldOmens に同じ物が 2 つあった (重なる UI の洗い出しの 1 番)。CraftStage の写しはエミュのファイルなのでブラックが外す (patch)。

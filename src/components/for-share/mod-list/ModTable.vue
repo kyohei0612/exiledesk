@@ -447,18 +447,8 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
   </div>
 </template>
 
-<!-- 段の行のボタン (tbtn) はエミュ・シミュの差し込み (付ける・狙いにする) でも使うので scoped にしない (2026-10-18) -->
+<!-- 段の行のボタン (tbtn) の見た目は styles/game-ui.css (11-27 に寄せた)。目次の折り返しはエミュ・シミュの表で同じなので scoped にしない -->
 <style>
-/* 段の表のボタン: 細い行に合う小さく平たい物 (2026-10-10 オーナー「枠の細さに過剰」) */
-.tbtn {
-  display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 9px; white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; background: rgba(0, 0, 0, 0.35);
-  font-size: 11px; color: rgba(255, 255, 255, 0.82); transition: background 0.12s, border-color 0.12s;
-}
-.tbtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); border-color: rgba(232, 200, 120, 0.55); color: var(--exile-color-btn-hover-text); }
-.tbtn:disabled { opacity: 0.35; cursor: not-allowed; }
-.tbtn.on { border-color: rgba(239, 90, 70, 0.75); background: rgba(160, 40, 30, 0.35); color: var(--exile-color-btn-on-text); }
-@media (max-width: 1279px) { :root:root .tbtn { height: 34px; padding: 0 12px; font-size: 12px; } } /* U-53 */
 /* 目次はどの幅でも折り返して全部見せる (横送りで右の札が隠れない、U-53c・スイッチ fitWidth) */
 :root:root [data-mod-toc] { flex-wrap: wrap; overflow-x: visible; }
 :root:root [data-mod-toc] > button { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; text-align: left; } /* 目次より長い札 (320 の「創生の樹など (カレンシーでは付かない)」) は字を折る */
