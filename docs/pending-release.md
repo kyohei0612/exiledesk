@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの木の削減の置き石 (スイッチ whittleStone、S-65b ③、フルチェックの候補 H、オーナー「バグだから修正次第OKでいいよ」): 発現の窓で段を選んで置いた置き石を、削減の外れの差し替えで別の MOD に替えない (外れとしての比べはそのまま)。フルチェックの木 (金の指輪 11/26 16:29) の置き石の当たりの箱にカオス + 削減 = 結果が置き石の消えた 2 箱 → 置き石の残る 1 箱、削減の形 7 種 10 人でずれ 0 | 48dc8bc71 (表の行 4b2ab8320、as Flag 外し この commit) | シミュレーター: ツリーで冒涜の置き石を付けた箱にカオス + 削減を置くと、起こらない「置き石が消えた」結果が出ていたのを直しました。 | Simulator: Fixed the tree showing an impossible "placed mod removed" result when Chaos + Whittling was used on a box with a placed desecrated mod. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

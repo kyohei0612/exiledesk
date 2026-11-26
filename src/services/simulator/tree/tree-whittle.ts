@@ -16,7 +16,7 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { stoneAims } from "./tree-veil";
 
 export const WHITTLE = OMEN_KEY.whittling;
@@ -32,13 +32,12 @@ const GOAL_CUT = new WeakMap<object, MissAims>(), STONE_CUT = new WeakMap<object
  * MOD レベルは選んだ段で決まっているので差し替えない (エッセンスと同じ)。前は乱数の外れと同じく別の MOD に差し替え、置き石の消える起こらない枝ができた (フルチェックの候補 H)
  */
 export type WhittleGoal = MissAims & { readonly stones?: MissAims };
-const STONE: Flag = "whittleStone" as Flag;
 export function goalCut(data: PatchData, doc: TreeDoc): WhittleGoal | undefined {
   if (!flag("whittleGoalJunk")) return undefined;
   const g = doc.memoAims ?? [];
   let m = GOAL_CUT.get(g);
   if (!m) GOAL_CUT.set(g, (m = missAims(data, g)));
-  if (!flag(STONE)) return m;
+  if (!flag("whittleStone")) return m;
   const st = stoneAims(data, doc);
   if (!st.length) return m;
   const had = STONE_CUT.get(st);
