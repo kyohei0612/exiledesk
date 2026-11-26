@@ -77,6 +77,8 @@ const props = withDefaults(defineProps<{
   foldOn?: (f: ModFold) => boolean;
   /** 畳む行を開かせない (U-12i2、デイリーの MOD 一覧の窓)。▸ を出さず押せない、% と棒は仲間の行の今の % (share) の合計 */
   foldShut?: boolean;
+  /** アイテムレベルで段を絞る (U-12l)。一般の節の段を MOD レベル ≤ maxLevel だけに (tierOn の段は残す)、段が残らない行は出さない */
+  maxLevel?: number;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"], closeAfter: '[data-mod-pick]:not(.on), [data-rec="aim-decide"], [data-mod-add-menu] [role="menuitem"]:not([aria-disabled="true"])' });
 
 const rows = computed(() => (props.data && props.item ? modListFor(props.data, props.item) : []));
@@ -86,7 +88,10 @@ const shareOf = (r: ListRow): number => (props.share ? props.share(r) : cannowBa
 const dimOf = (r: ListRow): boolean => (props.rowDim ? props.rowDim(r) : r.blocked || (r.group === "rune" && !r.socketed));
 const tierDimOf = (r: ListRow, t: ListTier): boolean => (props.tierDim ? props.tierDim(r, t) : !!t.blockedBy);
 /** 出す段 (hideDim の時は薄くする段を外す、U-12d) */
-const tiersOf = (r: ListRow): ListTier[] => (props.hideDim ? r.tiers.filter((t) => !tierDimOf(r, t)) : r.tiers);
+const lvlOk = (r: ListRow, t: ListTier): boolean => props.maxLevel == null || r.group !== "normal" || t.ilvl <= props.maxLevel || !!props.tierOn?.(r, t);
+/** アイテムレベルで絞った段 (U-12l、maxLevel を渡さなければ全部) */
+const lvlTiersOf = (r: ListRow): ListTier[] => (props.maxLevel == null || r.group !== "normal" ? r.tiers : r.tiers.filter((t) => lvlOk(r, t)));
+const tiersOf = (r: ListRow): ListTier[] => (props.hideDim ? lvlTiersOf(r).filter((t) => !tierDimOf(r, t)) : lvlTiersOf(r));
 const tierShareText =(r: ListRow, t: ListTier): string => (props.tierShare ? props.tierShare(r, t) : !cannowBase(r) ? "0%" : tierFreeShare(r, t));
 const colTop = (items: readonly ListRow[]): number => Math.max(0.0001, ...items.map(shareOf));
 const pct = (x: number): string => fmtPct(x);
@@ -182,7 +187,7 @@ const sections = computed((): ModSection[] => {
   );
   return parts.map(({ g, sid, label, rune }): ModSection => {
     const all = rows.value.filter((r) => inGroup(r, g) && (rune == null || r.runeJa === rune));
-    const list = all.filter((r) => !(props.hideDim && dimOf(r)) && (!q || r.text.toLowerCase().includes(q.toLowerCase()) || r.tags.some((t) => TAG_STYLE[t]?.ja.includes(q) || t.replace(/_/g, " ").includes(q.toLowerCase()))));
+    const list = all.filter((r) => !(props.hideDim && dimOf(r)) && (props.maxLevel == null || r.group !== "normal" || lvlTiersOf(r).length > 0) && (!q || r.text.toLowerCase().includes(q.toLowerCase()) || r.tags.some((t) => TAG_STYLE[t]?.ja.includes(q) || t.replace(/_/g, " ").includes(q.toLowerCase()))));
     const columns = (["prefix", "suffix"] as const).map((side) => {
       const items = list.filter((r) => r.side === side).sort((a, b) => b.share - a.share || b.topLevel - a.topLevel);
       return { side, title: side === "prefix" ? tr("プレフィックス", "Prefix") : tr("サフィックス", "Suffix"), items, top: Math.max(0.0001, ...items.map((r) => r.share)) };
