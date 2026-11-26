@@ -10,7 +10,7 @@ import { runPrice, runShown } from "../../services/simulator/tree/run-price";
 import { sampleOf } from "../../services/simulator/tree/tree-sample";
 import { aimModHit, unmetAims } from "../../services/simulator/tree/tree-hit";
 import type { StageItem, StageMod } from "../../services/craft-stage/engine";
-import { flag } from "../../web/release-flags";
+import { DEV_BUILD, flag } from "../../web/release-flags";
 import { newJudgeNow, setJudgeDay } from "./daily-judge-day";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { rebuildTree } from "../simulator/tree/tree-rebuild";
@@ -30,8 +30,15 @@ export const RUN_N = 100;
 
 /** 乱数を「何人目 × どの箱」で決める最初のお題の日 (D-58b、11-11 オーナー「乱数同じの方が良いのやっぱり　この動きの後はこの乱数で統一的な」)。前の日は全員で 1 本の列のまま。11-11 の提出は出した後に保存のレシピで回し直して差し替える (11-11 オーナー「ランキングも今の奴に乱数同じでそのレシピで回して本物のランキングにしてあげるか全部入ったら」) */
 export const BOX_SEED_FROM = "2026-11-11";
-/** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) が箱ごとの乱数で回す日か。挑戦の画面・提出・16:00 の検算が同じここを見る */
-export const perBoxOn = (day: string): boolean => day.replace(/^d/, "") >= BOX_SEED_FROM;
+/**
+ * 運を「打つ前の品の場 × 打つ手」で引く最初のお題の日 (D-58d、スイッチ dailyField)。本番に入った後の最初の 16:00 のお題にする = 日付は出す時に決める (今は仮で閉じている)。
+ * 門より前の日は道筋の鍵 (D-58b) のまま。開発版はどの日のお題でも効く (newJudgeOn と同じ扱い)
+ */
+export const LUCK_FIELD_FROM = "2099-12-31";
+/** その日のお題が場の鍵で回す日か */
+export const luckFieldOn = (day: string): boolean => flag("dailyField") && (DEV_BUILD || day.replace(/^d/, "") >= LUCK_FIELD_FROM);
+/** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) が箱ごとの乱数で回す日か ("field" = 場の鍵、D-58d)。挑戦の画面・提出・16:00 の検算が同じここを見る */
+export const perBoxOn = (day: string): boolean | "field" => day.replace(/^d/, "") >= BOX_SEED_FROM && (luckFieldOn(day) ? "field" : true);
 /** 始め方を (b) 白から確定フラクチャーだけにする最初のお題の日 (D-03・D-37j、11-11 オーナー「２だねフラクチャー時の挙動は失敗費用含めたら絶対いいわ」)。前の日は (a) も選べたまま */
 export const FOUR_ONLY_FROM = "2026-11-12";
 /** その日のお題が (b) だけか (始め方の窓は (a) を出さない) */
@@ -149,7 +156,7 @@ export function markMet(data: PatchData, doc: TreeDoc, aims: readonly { modId: s
  * 狙い・段の下限・始めの値段 0 はお題から入れ直す (始め方 = フラクチャー済みから / 白から確定フラクチャーは提出の木のまま、D-37j) (提出の木の書き換えを効かせない)。
  * ベースが違う・フラクチャーが無い木・お題の狙いを満たさない完成の箱がある木 (D-35b) は null
  */
-export function runCost(data: PatchData, topic: { base: string; ilvl: number; aims: readonly GenAim[]; seed: number; perBox?: boolean; /** 箱の投稿のお題か (false = 忍者産。火・冷気・雷を「いずれか」で数える D-06c。無ければ元素ごと) */ fromBox?: boolean; /** お題の日 (日の門を見る。無ければ前の物差し) */ day?: string; /** お題の品質 (D-03d、無ければ品質を見ない) */ quality?: TopicQuality | null }, recipe: string | Record<string, unknown>, price: (key: string) => number): { cost: number; rate: number } | null {
+export function runCost(data: PatchData, topic: { base: string; ilvl: number; aims: readonly GenAim[]; seed: number; perBox?: boolean | "field"; /** 箱の投稿のお題か (false = 忍者産。火・冷気・雷を「いずれか」で数える D-06c。無ければ元素ごと) */ fromBox?: boolean; /** お題の日 (日の門を見る。無ければ前の物差し) */ day?: string; /** お題の品質 (D-03d、無ければ品質を見ない) */ quality?: TopicQuality | null }, recipe: string | Record<string, unknown>, price: (key: string) => number): { cost: number; rate: number } | null {
   setJudgeDay(topic.day);
   setEleTopic(topic.fromBox, data, topic.aims);
   const raw = typeof recipe === "string" ? (JSON.parse(recipe) as Record<string, unknown>) : structuredClone(recipe);
@@ -167,7 +174,7 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   tidyJunk(doc, true, data); // 画面の木と同じ整理を 1 回 (組み直しの後に残る打てない先への ↩・つなぎを画面と同じに外す、D-35b 11-17)
   markMet(data, doc, topic.aims, topic.quality); // 完成形と同じ形の箱は完成 (D-35b ②、挑戦の木と同じ)
   if (unmetDone(data, doc, topic.aims, topic.quality).length) return null;
-  return runShown(withStartCost(runTree(data, doc, { n: RUN_N, seed: topic.seed, price: runPrice(price), startCost: 0, perBox: !!topic.perBox, doneOk: doneOkOf(data, topic.aims, topic.quality) }), 0));
+  return runShown(withStartCost(runTree(data, doc, { n: RUN_N, seed: topic.seed, price: runPrice(price), startCost: 0, perBox: topic.perBox || false, doneOk: doneOkOf(data, topic.aims, topic.quality) }), 0));
 }
 
 /**
