@@ -24,7 +24,7 @@ import { fillTopicDoc, setGoalQuality } from "./daily-aims";
 import { eleMissText, eleSlotPrefer, setEleTopic } from "./daily-ele";
 import { isGenesis } from "./daily-check";
 import { liveAct, liveDoc, liveStart, liveStop } from "./daily-live";
-import { doneOkOf, fourOnlyOn, missingAims, perBoxOn, qualityShort, setJudgeDay, topicPrice, unmetDone } from "./daily-cost";
+import { doneOkOf, fourOnlyOn, missingAims, perBoxOn, qualityShort, runNOf, setJudgeDay, topicPrice, unmetDone } from "./daily-cost";
 import { qualityWords } from "./daily-quality-words";
 import { tierRankLabel, type StageItem } from "../../services/craft-stage/engine";
 import { treeRunRig } from "../simulator/tree/use-tree-run";
@@ -269,7 +269,7 @@ watch([treeOn, tryOf, () => s.data.value], ([on, x, data]) => {
   // 完成の箱に着いた人の品も見る (D-35b ④、検算と同じ物差し doneOkOf)。足りない人の着いた箱を控えて 1 行で知らせる
   const ok = doneOkOf(data!, x!.aims, x!.quality);
   const doneOk = ok && ((item: StageItem, box: string): boolean => { const r = ok(item); if (!r && !runUnmet.value.has(box)) runUnmet.value = new Set([...runUnmet.value, box]); return r; });
-  treeRunRig.value = { seed: x!.seed!, price, startCost: 0, perBox: perBoxOn(props.topic.id), doneOk }; // 箱ごとの乱数は D-58b の日から (検算と同じ)
+  treeRunRig.value = { seed: x!.seed!, price, startCost: 0, perBox: perBoxOn(props.topic.id), doneOk, n: runNOf(props.topic.id) }; // 箱ごとの乱数は D-58b の日から (検算と同じ)
 }, { immediate: true });
 onBeforeUnmount(() => { treeRunRig.value = null; });
 // 別の場所の木を持ち込まない (D-36): 貼り付けは入力欄の外では届かせない
@@ -352,7 +352,9 @@ watch(treeOn, (on) => {
 }, { immediate: true, flush: "post" });
 onBeforeUnmount(() => { sideObs?.disconnect(); });
 const actsTo = computed(() => (sideShut.value ? "[data-daily-play] [data-tree-frame]" : "[data-daily-play] [data-tree-side]"));
-const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : multi ? (canSubmit.value ? "" : tr("最終チェックを通ったツリーが無い (100 人回して、狙いを満たさない完成の箱を無くすと出せる)", "No tree has passed the final check (run 100 crafters with no finished box missing a target)")) : unmet.value.length ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : !run.value ? tr("100 人回すと提出できる", "Run 100 crafters to submit") : ""));
+/** このお題を回す人数 (D-58e、11-27 のお題から 50 人) */
+const runN = runNOf(props.topic.id);
+const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : multi ? (canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回して、狙いを満たさない完成の箱を無くすと出せる)`, `No tree has passed the final check (run ${runN} crafters with no finished box missing a target)`)) : unmet.value.length ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : !run.value ? tr(`${runN} 人回すと提出できる`, `Run ${runN} crafters to submit`) : ""));
 /** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
 function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
 /** 提出して終わった挑戦の一言 (今の記録は端末の控え = サーバーの返り) */

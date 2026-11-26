@@ -10,6 +10,7 @@ import { rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
 import { scoreOf, zeroRanked } from "./daily-score";
+import { runNOf } from "./daily-cost";
 import type { TreeChoice } from "./daily-trees";
 
 /** cost = null は完成 0 人 (費用が無い = —、D-35d)。サーバーには 0 で送り、完成率 0% なので順位には載らない */
@@ -31,7 +32,7 @@ const treeName = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i +
 const nums = computed((): { cost: number | null; rate: number } | null => { if (!props.choices) return { cost: props.cost, rate: props.rate }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });
 /** 行のスコア (D-02b、完成 0 は —) */
 const scoreText = (r: { cost: number | null; rate: number }): string => { const v = r.cost != null && r.rate > 0 ? scoreOf(r.cost, r.rate) : null; return v == null ? "—" : String(v); };
-const whyText = (c: TreeChoice): string => (!c.started ? tr("始め方の前", "Not started") : c.unmet ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : tr("100 人回すと出せる", "Run 100 crafters to submit"));
+const whyText = (c: TreeChoice): string => (!c.started ? tr("始め方の前", "Not started") : c.unmet ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : tr(`${runNOf(props.id)} 人回すと出せる`, `Run ${runNOf(props.id)} crafters to submit`));
 const solved = computed(() => (sent.value?.rate ?? 0) >= SOLVE_RATE);
 /** 費用の見せ方 (完成 0 人は —) */
 const costText = (c: number | null): string => (c == null ? "—" : `${c} ${tr("神", "div")}`);
@@ -74,7 +75,7 @@ function close(): void {
         </button>
       </div>
       <p v-else class="daily-submit-nums"><b>{{ costText(cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
-      <p v-if="nums && nums.rate < SOLVE_RATE" data-daily-submit-zero>{{ zeroOn ? tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、順位の表には完成した人の下に載ります。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it; it's listed below those who finished.") : tr("100 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。", "None of the 100 crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).") }}</p>
+      <p v-if="nums && nums.rate < SOLVE_RATE" data-daily-submit-zero>{{ zeroOn ? tr(`${runNOf(id)} 人とも完成まで届かない、とても難しい道でした。このまま提出でき、順位の表には完成した人の下に載ります。`, `None of the ${runNOf(id)} crafters finished, so this is a very hard route. You can still submit it; it's listed below those who finished.`) : tr(`${runNOf(id)} 人とも完成まで届かない、とても難しい道でした。このまま提出でき、今日の記録として残ります (順位には載りません)。`, `None of the ${runNOf(id)} crafters finished, so this is a very hard route. You can still submit it as today's record (it isn't ranked).`) }}</p>
       <label class="daily-submit-note" data-daily-submit-note>
         <span>{{ tr("ひとこと (なくてもよい・順位の行に出る)", "A word (optional, shown on your ranking row)") }}</span>
         <input v-model="note" type="text" class="daily-input w-full" :maxlength="SUBMIT_NOTE_MAX" spellcheck="false" autocomplete="off" :disabled="step === 'sending'" :placeholder="tr('例: フラクチャーで 2 回ミスった', 'e.g. Missed the fracture twice')" @input="badNote = false" />

@@ -27,6 +27,10 @@ import type { TopicQuality } from "./daily-quality";
 
 /** 回す人数 (S-70 の RUN_N と同じ) */
 export const RUN_N = 100;
+/** 回す人数を 50 人にする最初のお題の日 (D-58e、スイッチ dailyFifty)。乱数は全員で同じ (D-58d) なので 50 人でも順位は公平。門より前の日は 100 人のまま。開発版はどの日も 50 人 */
+export const FIFTY_FROM = "2026-11-27";
+/** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題を回す人数。挑戦の画面・提出の確かめ・16:00 の検算が同じここを見る */
+export const runNOf = (day?: string): number => (flag("dailyFifty") && (DEV_BUILD || (day ?? "").replace(/^d/, "") >= FIFTY_FROM) ? 50 : RUN_N);
 
 /** 乱数を「何人目 × どの箱」で決める最初のお題の日 (D-58b、11-11 オーナー「乱数同じの方が良いのやっぱり　この動きの後はこの乱数で統一的な」)。前の日は全員で 1 本の列のまま。11-11 の提出は出した後に保存のレシピで回し直して差し替える (11-11 オーナー「ランキングも今の奴に乱数同じでそのレシピで回して本物のランキングにしてあげるか全部入ったら」) */
 export const BOX_SEED_FROM = "2026-11-11";
@@ -174,7 +178,7 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   tidyJunk(doc, true, data); // 画面の木と同じ整理を 1 回 (組み直しの後に残る打てない先への ↩・つなぎを画面と同じに外す、D-35b 11-17)
   markMet(data, doc, topic.aims, topic.quality); // 完成形と同じ形の箱は完成 (D-35b ②、挑戦の木と同じ)
   if (unmetDone(data, doc, topic.aims, topic.quality).length) return null;
-  return runShown(withStartCost(runTree(data, doc, { n: RUN_N, seed: topic.seed, price: runPrice(price), startCost: 0, perBox: topic.perBox || false, doneOk: doneOkOf(data, topic.aims, topic.quality) }), 0));
+  return runShown(withStartCost(runTree(data, doc, { n: runNOf(topic.day), seed: topic.seed, price: runPrice(price), startCost: 0, perBox: topic.perBox || false, doneOk: doneOkOf(data, topic.aims, topic.quality) }), 0));
 }
 
 /**
