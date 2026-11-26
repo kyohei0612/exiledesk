@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | シミュのツリーで、パーフェクトエッセンス (アビスのエッセンスも) の後に途中の狙い (単体で選んだ元素耐性・耐性フラックスの先) が消えた時も「狙いが消えた」の箱に分ける (S-29、スイッチ無しの直し。要望 c607952d・ツリー② の偽の未設定、オーナー 11-27「Ｃでしょうがない。」) | 5eff3b834 | シミュレーターのツリーで、アビスのエッセンスなどの後に手を置いた箱まで「未設定」と出て最終チェックが通らなかったのを直した (途中で付けた耐性が消えた時も別の箱に分けます) | Fixed boxes after an Abyss Essence (and similar essences) in the Simulator tree being flagged as unset even when a next step was set, which blocked the final check (losing a resistance added mid-tree now goes to its own box) |
+| シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形 (赤) に: 要確認のカードは訳と直し方を上、輪の道 ①②③ は「▸ 詳細」で開き、開いている間は輪の箱だけ照らす (S-201 ④)。結果のまとめは完成率のすぐ下に 完成せず・止まり・沼る・予測不可 のカード、下の止まりの欄は無くす (S-72g)。スイッチ checkCard (RELEASED に足す。FLAGS の行は後で片付けの係、as Flag のまま)。オーナー 11-27「要確認おｋ」 | 3fbba9a1e・66fc34614・083d91c0d | シミュレーターの最終チェックの「要確認」を見やすくした (どこから先が完成に進まないか・訳・直し方を 1 枚のカードに、ループしている箱だけを照らします)。結果のまとめでも、完成しなかった訳・止まり・沼る所・予測不可を完成率のすぐ下にカードで並べます | The Simulator's final-check "Needs review" is easier to read: one card shows where the tree stops reaching done, why, and how to fix it, and only the looping boxes are highlighted. Run results now list why runs did not finish, stops, swamps and unpredictable spots as cards right under the finish rate |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
