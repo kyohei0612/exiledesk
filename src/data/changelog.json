@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.822",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木をスマホで触る時、箱の下の ＋ が押しやすくなりました (少し外れても、指が少し動いても反応します)",
+    "en": "In the Simulator tree on phones, the + under each box is now easier to tap (it responds even if you tap slightly off or your finger moves a little)"
+   }
+  ]
+ },
+ {
   "v": "0.1.821",
   "date": "2026-11-26",
   "items": [
@@ -716,18 +728,6 @@
     "area": "",
     "text": "シミュレーター: いずれかの元素耐性の入った木で、保存しても「✓ 保存しました」が出ず未保存の印が残る所を直しました / 消去のオーブの「残す MOD」を、最初から外れ MOD 以外は全部チェック付きにしました / 手の窓で手を替えたら (別の物へ持ち替え・離して持ち直し)、前の手のお告げ・チェックを引き継がず最初からにしました。格だけの替え (高貴 → 上級など) は今までどおり引き継ぎます (同じ形の兄弟の枠が畳まれなかった所)",
     "en": "Simulator: Saving a tree with \"any elemental resistance\" now shows \"✓ Saved\" and clears the unsaved mark / Orb of Annulment's \"mods to keep\" now starts with every non-junk mod checked / Changing the craft in the hand window (picking another item, or releasing and picking it up again) now starts fresh instead of carrying over the earlier omens and checks; switching only the tier (e.g. Exalted → Greater) still keeps them (sibling boxes of the same shape now fold)"
-   }
-  ]
- },
- {
-  "v": "0.1.782",
-  "date": "2026-11-23",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "前に保存した木を開いた時、フラクチャー (✦) や冒涜で狙う火・冷気・雷耐性も「いずれかの元素耐性」として読み込むようにしました",
-    "en": "When you open a tree saved earlier, fire, cold and lightning resistance targets set to fracture (✦) or desecrate are now also read as \"any Elemental Resistance\""
    }
   ]
  }

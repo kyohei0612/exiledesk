@@ -1,4 +1,7 @@
 {
+  "0.1.822": [
+    "In the Simulator tree on phones, the + under each box is now easier to tap (it responds even if you tap slightly off or your finger moves a little)"
+  ],
   "0.1.821": [
     "Simulator: Fixed the tree showing an impossible result in the \"same\" frame of Chaos + Whittling when a desecrated mod from an Ancient bone was on the item."
   ],
