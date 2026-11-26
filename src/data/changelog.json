@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.813",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、耐性フラックスで変わった MOD が完成形の段に届かない時、「低ティア」の札を付けて出し、その先も続けて組めるようにしました",
+    "en": "Simulator tree: when a Flux-converted mod falls short of the goal tier, it now shows with a \"low tier\" tag and you can keep building from it"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのお題の完成形に出す数値を、その段の一番低い数値にしました。段に入れば完成なので、数値を上げる手は要りません",
+    "en": "Daily goal mods now show the lowest value of their tier. Reaching the tier is enough to complete, so no need to raise the value"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーを組み直す処理を軽くしました。スマホで横に向けてから木が出るまでが速くなります。",
+    "en": "Made rebuilding the simulator tree lighter, so the tree appears faster after turning your phone sideways."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの成功率の計算で、同じ状態の品に同じ手を打てば、ツリーの組み方が違っても同じ結果になるようにしました (この日のお題から)。",
+    "en": "In the daily challenge, the same craft on an item in the same state now gives the same result no matter how the tree is built (from this day's topic on)."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの完成形のカードに出す MOD の数値を、ツリーの箱と同じくその段の一番低い数値にしました。",
+    "en": "The goal item card in the simulator now shows each mod at the lowest value of its tier, the same as the tree boxes."
+   }
+  ]
+ },
+ {
   "v": "0.1.812",
   "date": "2026-11-26",
   "items": [
@@ -818,24 +854,6 @@
     "area": "",
     "text": "「いずれかの元素耐性」を狙う木で、単体の火・冷気・雷の行が手の窓に出ないように",
     "en": "Simulator tree: trees targeting \"any Elemental Resistance\" no longer offer single Fire/Cold/Lightning rows in the craft window"
-   }
-  ]
- },
- {
-  "v": "0.1.773",
-  "date": "2026-11-20",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 火・冷気・雷耐性のお題 (箱の投稿でないもの) は「いずれかの元素耐性」で狙い・数えるようにし、お題のカードには狙いの数だけ 1 行ずつ書くようにしました",
-    "en": "Daily: Fire, Cold and Lightning Resistance challenges (not from posted boxes) are now aimed and counted as \"any Elemental Resistance\", and the challenge card lists one line per resistance"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: 完成形のカードの「いずれかの元素耐性」を、数だけ 1 行ずつ書くようにしました",
-    "en": "Simulator: \"any Elemental Resistance\" on the final-item card now shows one line per resistance"
    }
   ]
  }

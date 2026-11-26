@@ -34,7 +34,7 @@ export const BOX_SEED_FROM = "2026-11-11";
  * 運を「打つ前の品の場 × 打つ手」で引く最初のお題の日 (D-58d、スイッチ dailyField)。本番に入った後の最初の 16:00 のお題にする = 日付は出す時に決める (今は仮で閉じている)。
  * 門より前の日は道筋の鍵 (D-58b) のまま。開発版はどの日のお題でも効く (newJudgeOn と同じ扱い)
  */
-export const LUCK_FIELD_FROM = "2099-12-31";
+export const LUCK_FIELD_FROM = "2026-11-26";
 /** その日のお題が場の鍵で回す日か */
 export const luckFieldOn = (day: string): boolean => flag("dailyField") && (DEV_BUILD || day.replace(/^d/, "") >= LUCK_FIELD_FROM);
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) が箱ごとの乱数で回す日か ("field" = 場の鍵、D-58d)。挑戦の画面・提出・16:00 の検算が同じここを見る */
