@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
-import { canEditNote, canStillTry, getTry, myNick, rankByScore, rankOf, SOLVE_RATE, type DailyTopic } from "./daily-api";
+import { canEditNote, canStillTry, getTry, leftMs, myNick, rankByScore, rankOf, SOLVE_RATE, tryOfCourse, twoOn, type DailyTopic } from "./daily-api";
 import { scoreOf } from "./daily-score";
 import { usePhone } from "../../utils/use-phone";
 import { useRankRecipe } from "./daily-open";
@@ -33,7 +33,9 @@ const noteOpen = ref(false);
 const myNote = computed(() => rows.value.find((r) => r.me)?.note ?? "");
 const noteEditable = computed(() => canEditNote(props.topic.id, Date.now(), cur.value) && rows.value.some((r) => r.me));
 /** 挑戦前・挑戦中のぼかし (D-50): 今日のお題でまだ始めていない人と、始めてまだ終えていない人 (D-50、11-16 オーナー「ここモザイクかけてくれ」) は順位と名前だけ。数は画面に置かず仮の字をぼかす */
-const veiled = computed(() => score.value && !closed.value && (!getTry(props.topic.id) || canStillTry(props.topic.id)));
+/** 2 コース (D-39f ⑤) はタブのコースごと: そのコースを終えた (提出・諦め・時間切れ) 人には、もう片方のコースが残っていてもそのコースの数字を見せる (11-26 オーナー「ハードクリアしたらハードのランキングは見れないといけない」) */
+const courseOpen = (): boolean => { const t = tryOfCourse(props.topic.id, cur.value); return !t || (!t.ended && leftMs(t) > 0); };
+const veiled = computed(() => score.value && !closed.value && (twoOn() ? courseOpen() : !getTry(props.topic.id) || canStillTry(props.topic.id)));
 const num = (real: string, fake: string): string => (veiled.value ? fake : real);
 /** 締めた日 (狙いが見える日) か。行はいつも押せる。自分の行は窓なし・諦めの扱いもなしで開く (D-50c、11-11 オーナー「あと自分のレシピクリックして見れないじゃん」) */
 const closed = computed(() => !!props.topic.aims);
