@@ -1,4 +1,8 @@
 {
+  "0.1.816": [
+    "Daily: You can now take both the Hard and Beginner courses. Hard is 75 minutes (start by 14:45); Beginner has no time limit (start by 15:00, runs until 16:00). After finishing one, use \"Take on Hard\" or \"Mentor the Beginner course\" to try the other, and the ranking shows Mentor or Apprentice next to your name.",
+    "Simulator: Mods added by Breach essences and other essences in the tree are no longer counted as miss mods. Essence mods you check as mods to keep are now compared in Whittling, so the result splits by the miss mod level."
+  ],
   "0.1.815": [
     "Daily is temporarily under maintenance (back around 18:00 JST)."
   ],

@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.816 デイリーの 2 コース D-39e〜D-39g (dailyTwo、メンテ D-104 はこれで終わる)・シミュの木のエッセンスの MOD を名前で出し ☑ したら削減の比べる相手に S-33c・S-65c ④ (essKeep)。オーナー 11-26「おけ、それ完了後見た目OKとしてリリースで」「絵の見た目OK」、ブラック 181
+  "dailyTwo", "essKeep",
   // 0.1.814 シミュの側のお告げの削減も外れの MOD レベルで分ける S-65c7 ① (whittleSideLv)・削減の外れに完成形の狙いを入れない S-65b ⑤ (whittleGoalJunk)・削減の外れの割合を「いずれか」の結びで S-65b ⑤ (whittleFirstLv)・完成形の耐性フラックスを「付ける ⌄」から、木のフラックスはほかの手と同じ S-31k ①③・S-31h ⑤⑥ (fluxBtn)。オーナー 11-26「たてて」、ブラック 180
   "whittleSideLv", "whittleGoalJunk", "whittleFirstLv", "fluxBtn",
   // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare)・デイリーの 100 人回しの運を品の場 × 手で D-58d (dailyField、日の門 2026-11-26)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
