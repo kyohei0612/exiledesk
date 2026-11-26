@@ -234,7 +234,7 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
   // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
   const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg, data) : undefined);
-  const all = joinKeys(nk, wayKeyOf(data, doc, before, after, kept)); // 外れの付き方の増減も枝の鍵に (S-60e2、スイッチ wayBranch。比べ contentOf と同じ体で数える)
+  const rv = veilPick(h) && flag("veilWay") ? revealedOf(before, after) : null, all = joinKeys(nk, wayKeyOf(data, doc, before, after, kept, rv)); // 外れの付き方の増減も枝の鍵に (S-60e2、スイッチ wayBranch。比べ contentOf と同じ体で数える)。発現で選ぶ手で発現した MOD は付き方に数えない (箱は発現の前の形で作る ③ と同じ、スイッチ veilWay。前は鍵が合わず最初の外れの箱へ落ちた)
   return all ? { ...oc, junkKey: joinKeys(oc.junkKey, all) } : oc;
 }
 /**

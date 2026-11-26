@@ -39,7 +39,7 @@ function beforeSides(data: PatchData, doc: TreeDoc, before: StageItem, aimed: Re
  */
 type Way = readonly [readonly [number, number], readonly [number, number]];
 let goalsLast: { k: readonly unknown[]; v: Aim[] } | null = null;
-function wayCounts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string> | null | undefined): Way {
+function wayCounts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string> | null | undefined, skip?: StageMod | null): Way {
   let miss: MissAims | null = null;
   const missOf = (): MissAims => {
     if (miss) return miss;
@@ -53,7 +53,7 @@ function wayCounts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: Readonly
   const side = (ms: readonly StageMod[]): [number, number] => {
     let c = 0, x = 0;
     for (const m of ms) {
-      if (m.fractured || m.unrevealed) continue;
+      if (m.fractured || m.unrevealed || m === skip) continue;
       const des = !!m.desecrated;
       if (!des && !(m.crafted || craftedKindOf(data, m))) continue;
       if (!isMissMod(m, missOf(), it)) continue;
@@ -73,11 +73,14 @@ function beforeWay(data: PatchData, doc: TreeDoc, before: StageItem, aimed: Read
   return v;
 }
 
-/** 打つ前 → 後の付き方の鍵 `w:<プレの c 増減>.<x 増減>|<サフィの c>.<x>` (増減が無ければ undefined) */
-export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem, aimed: ReadonlySet<string> | null | undefined): string | undefined {
+/**
+ * 打つ前 → 後の付き方の鍵 `w:<プレの c 増減>.<x 増減>|<サフィの c>.<x>` (増減が無ければ undefined)。
+ * skip = 数えない MOD (発現で選ぶ骨の手の中で発現した MOD。箱は発現の前の形で作るので、スイッチ veilWay。wayFast の道だけ)
+ */
+export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem, aimed: ReadonlySet<string> | null | undefined, skip?: StageMod | null): string | undefined {
   if (!flag("wayBranch")) return undefined;
   if (flag("wayFast")) {
-    const b = beforeWay(data, doc, before, aimed), a = wayCounts(data, doc, after, aimed);
+    const b = beforeWay(data, doc, before, aimed), a = wayCounts(data, doc, after, aimed, skip);
     const d = [0, 1].map((i) => [a[i]![0] - b[i]![0], a[i]![1] - b[i]![1]] as const);
     return d.every(([c, x]) => c === 0 && x === 0) ? undefined : `${W}${d.map(([c, x]) => `${c}.${x}`).join("|")}`;
   }
