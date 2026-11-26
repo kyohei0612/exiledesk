@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの順位: 終えたコースの数字を見せる (D-39f ⑤、スイッチ無し・バグ直し。オーナー 11-26「修正次第OK」) | 1f8dada9a | デイリーでハードを終えた後、初心者がまだ残っていてもハードの順位の数字が見えるように | Daily: after finishing Hard, you can now see the Hard ranking numbers even while Beginner is still open |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
