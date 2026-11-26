@@ -8,7 +8,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
 import type { ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { confirmFocus, confirmWords, shownGroup } from "./confirm-focus";
 import { useTree } from "./use-tree";
 import TreeRunCard from "./TreeRunCard.vue";
@@ -32,8 +32,10 @@ const drawn = (id: string): boolean => !!document.querySelector(`[data-tree-box]
 /** カードの要確認 (頭が描かれていなければ、描かれている同じ手の箱を頭に) */
 const shown = computed(() => (cardOn && card.value && props.doc ? shownGroup(props.doc, card.value, drawn) : null));
 const words = computed(() => (shown.value && props.doc ? confirmWords(props.doc, shown.value, t.aimShort, drawn) : null));
+/** (S-201 ④、スイッチ confirmOne。表 FLAGS の行はデザインの持ち場なので足すまで as Flag で読む) 照らすのは輪の入口の箱 (頭) 1 つだけ (オーナー 11-27「複数選ばれちゃってる」) */
+const oneOn = flag("confirmOne" as Flag);
 // カードを開いている間だけ輪の箱を照らす (見た物も開いていれば照らす)
-watch(() => (shown.value ? `${shown.value.key}|${shown.value.head}` : null), (k) => { confirmFocus.value = k && shown.value ? { key: k, boxes: shown.value.boxes } : null; }, { immediate: true });
+watch(() => (shown.value ? `${shown.value.key}|${shown.value.head}` : null), (k) => { confirmFocus.value = k && shown.value ? { key: k, boxes: oneOn ? [shown.value.head] : shown.value.boxes } : null; }, { immediate: true });
 onBeforeUnmount(() => { confirmFocus.value = null; });
 /** 次の要確認へ (まだ見ていない物を先に。全部見たら順に回る) */
 function next(): void {
