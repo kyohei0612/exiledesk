@@ -4,6 +4,7 @@
 
 ## やる事
 - (今は無し。ほかのサイトの広告の調べは notes/2026-10-22-ad-sites-survey.md)
+- (11-26 止め・引き継ぎ) スマホで横にしてから木が出るまでの重さ (オーナー「速度改善詰めて」): 仮のスイッチ sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo (S-196l)・pageWOnce・rowsOnce (U-53d3) は main に入った (オーナーの OK 待ち)。今は大の木で 10.9〜12.0 秒 (CPU 4 倍の台本、実機ではない)。組み直しの小物削りはやめた (1 つ 1〜3%)。次は描く所の作りの形 = 共有 progress/phone-heavy8-render-plan.md (作っていない、ブラックの決め待ち)。台本と内訳は共有 progress/phone-heavy8.md (調べ係 phone-heavy8、ブラック 178)
 
 ## OK 待ち
 - (11-09 済み) ExileCon 2026 1 日目は Twitch の録画の音声を手元で起こして読んだ → notes/2026-11-09-twitch-exilecon-day1.md (新クラフト = リフォージ / クリムゾン・アイアン)。残りは 1.0 のパッチノート (発売の 1 週間前) でリフォージの説明文・置き場を取り直すこと
