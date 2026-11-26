@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.826",
+  "date": "2026-11-27",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの始め方を選ぶ画面で、完成形のカードにシミュレーターで組んでいた別の装備が出ることがあったのを直した",
+    "en": "Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの「未設定」の一覧で、長い説明の文が次の行に重なって読めなかったのを直した",
+    "en": "Fixed long explanations in the Simulator tree's list of unset steps overlapping the next line"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーをすぐ離れると、組んでいた木が後からほかの画面 (デイリーなど) に入り込むことがあったのを直した",
+    "en": "Fixed a tree you were building in the Simulator sometimes showing up on another screen (such as the daily challenge) after you quickly left the tree"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで大きなツリーを提出すると黙って届かなかったのを直し、1MB まで出せるようにした (超える時は大きすぎると出る)",
+    "en": "Fixed large trees silently failing to submit in the daily challenge. Trees up to 1 MB can now be submitted, and a message shows when a tree is too big"
+   }
+  ]
+ },
+ {
   "v": "0.1.825",
   "date": "2026-11-26",
   "items": [
@@ -716,24 +746,6 @@
     "area": "",
     "text": "シミュの木で、削減の帯の右に中身の無い枠と「×1」が出たり、手の札が段の左端にはぐれて重なったりしたのを直しました",
     "en": "Fixed an empty box with \"×1\" next to the reduction band in the simulator tree, and step tags piling up at the left edge of the row"
-   }
-  ]
- },
- {
-  "v": "0.1.786",
-  "date": "2026-11-23",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ティア調整で段を下げて戻した時に「外れが消えた」の箱が増えて未設定が残る不具合と、自動で消した箱が開き直すと手で消した扱いになる不具合を直しました",
-    "en": "Simulator: fixed extra \"misses removed\" boxes and leftover unset boxes after lowering and restoring tiers in Tier Adjust, and auto-annul boxes turning into manual annuls after reopening"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 挑戦中にツリーを 3 本 (①②③) まで組めるようになりました。提出の時に、最終チェックを通ったツリーから出す 1 本を選べます",
-    "en": "Daily: you can now build up to 3 trees (①②③) during a challenge, and choose which tree that passed the final check to submit"
    }
   ]
  }

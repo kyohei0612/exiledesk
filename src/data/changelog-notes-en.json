@@ -1,4 +1,10 @@
 {
+  "0.1.826": [
+    "Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target",
+    "Fixed long explanations in the Simulator tree's list of unset steps overlapping the next line",
+    "Fixed a tree you were building in the Simulator sometimes showing up on another screen (such as the daily challenge) after you quickly left the tree",
+    "Fixed large trees silently failing to submit in the daily challenge. Trees up to 1 MB can now be submitted, and a message shows when a tree is too big"
+  ],
   "0.1.825": [
     "In the Simulator, the item level \"Fit\" now uses the level where every tier up to the top one of each target mod can roll (so T2 and T1 stay reachable with Greater/Perfect orbs even when you aim for T3+). Typing an item level now limits the final mods list to what can roll at that level",
     "The emulator's \"Target next move\" now lists essences too (e.g. targeting Fire Resistance T3+ on a magic item shows the Greater fire resistance essence at 100%)",
