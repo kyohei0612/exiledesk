@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの完成形の数値を段の下限で (スイッチ dailyLowValue、D-60e2。オーナー 11-26「完成形のティアも下限で出してあげてそのティアの」、見た目 11-26「基本全てティア下限で、乱数のみもちろんランダムで」) | 0e0ca698d・4d757e0c6 | デイリーのお題の完成形に出す数値を、その段の一番低い数値にしました。段に入れば完成なので、数値を上げる手は要りません | Daily goal mods now show the lowest value of their tier. Reaching the tier is enough to complete, so no need to raise the value |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
