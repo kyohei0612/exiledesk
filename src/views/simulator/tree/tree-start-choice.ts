@@ -19,3 +19,13 @@ export function applyStartChoice(d: TreeDoc, key: string | readonly string[] | n
   d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && a.modId === m.modId));
   d.start!.rarity = startRarity(d);
 }
+/** (S-13d、スイッチ startBaseWay) 「ノーマルから (MOD 無し)」: スタートの ＋MOD・外れ MOD・格の選びを空にする (ルーンは残す) */
+export function clearStartMods(d: TreeDoc): void {
+  migrateStart(d);
+  d.start!.mods = [];
+  delete d.start!.junk;
+  delete d.start!.asRare;
+  d.start!.rarity = startRarity(d);
+}
+/** スタートに付けた物があるか (＋MOD か外れ MOD) */
+export const hasStartMods = (d: TreeDoc): boolean => !!d.start && (d.start.mods.length > 0 || !!d.start.junk?.prefix || !!d.start.junk?.suffix);

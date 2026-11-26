@@ -16,6 +16,8 @@ import { nameOf, tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
 import { sureFracText } from "./tree-names";
 
+/** 始め方の窓から開いた (S-13d): 印を変える道と白の一言は出さない (✦ はその窓の ☑ で選ぶ) */
+const props = defineProps<{ inAsk?: boolean }>();
 const t = useTree();
 const st = computed(() => startOf(t.doc.value));
 const marks = computed(() => fractureMarks(t.doc.value));
@@ -101,8 +103,8 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
         <button type="button" data-tree-start-from-k="four" class="g-tab !min-h-[26px] !px-2 !text-[12px]" :class="st.from === 'four' ? 'on' : ''" :title="tr(`4 MOD のレアにフラクチャー。必ず成功として、素材とオーブは ${sureFracText()}`, `Fracture a 4-mod rare. Counted as a sure success, with materials and orbs ${sureFracText()}`)" @click="t.setStartFrom('four')">{{ tr(`フラクチャー前から ${sureFracText().split(" ")[0]}`, `Pre-fracture ${sureFracText().split(" ")[0]}`) }}</button>
       </div>
     </div>
-    <p v-else data-tree-start-shape="white" class="rounded-md bg-white/[0.04] px-2 py-1.5 text-[13px]">{{ tr("白 (ノーマル) から始める。✦ から始めるなら 0 完成形の設定で MOD にフラクチャーの印を付ける", "Start from a white (normal) base. To start from ✦, mark mods as fractured in 0 Final item") }}</p>
-    <button type="button" data-tree-start-to-goal class="g-btn sm self-start" @click="t.startPage.value = false; t.goalPage.value = 2">{{ tr("0 完成形の設定で印を変える →", "Change the marks in 0 Final item →") }}</button>
+    <p v-else-if="!props.inAsk" data-tree-start-shape="white" class="rounded-md bg-white/[0.04] px-2 py-1.5 text-[13px]">{{ tr("白 (ノーマル) から始める。✦ から始めるなら 0 完成形の設定で MOD にフラクチャーの印を付ける", "Start from a white (normal) base. To start from ✦, mark mods as fractured in 0 Final item") }}</p>
+    <button v-if="!props.inAsk" type="button" data-tree-start-to-goal class="g-btn sm self-start" @click="t.startPage.value = false; t.goalPage.value = 2">{{ tr("0 完成形の設定で印を変える →", "Change the marks in 0 Final item →") }}</button>
 
     <!-- ＋ = 狙いの MOD を付けて始める (印ありは外れを差し替える) -->
     <!-- フラクチャー前からは白から始まるので＋の MOD は無し -->

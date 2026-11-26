@@ -17,7 +17,7 @@ import { previewUse } from "../../../services/craft-stage/engine";
 import { CHIP_HALF } from "./tree-lines";
 import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model-ops";
 import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
-import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag";
+import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag"; import { flag, type Flag } from "../../../web/release-flags";
 import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surface";
 import { setSameHiOwn } from "./tree-same-mod-sync";
 import { SAME_HI } from "../../../services/simulator/tree/tree-outcome";
@@ -213,6 +213,15 @@ const startTitle = computed(() => [
 const keep = (origin: string): Record<string, string> => (k.value > 1 ? { scale: String(k.value), transformOrigin: origin } : {});
 /** 横に字が並ぶボタンは zoom で戻す (scale は場所を取らず、スタートの「ベース」が右の「フラクチャー済みから」に被った。11-07 オーナー「UI崩れてなかったっけスタートフラクチャー枠のとこ」) */
 const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: String(k.value) } : {}));
+/** (S-12g、スイッチ startFar) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
+const startFar = computed(() => flag("startFar" as Flag) && props.box.out === "start" && props.plusFar != null);
+const startBtns = computed(() => !quiet.value || startFar.value);
+const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(plusK.value) } : keepFlow.value));
+/** ＋MOD に乗せた時の説明 (S-12g。スイッチが閉じている間は今の本番の字) */
+const plusModTitle = computed(() => (!flag("startFar" as Flag)
+  ? (marks.value.length ? tr("＋ MOD を足す (外れを差し替える)", "+ Add a mod (replaces a miss mod)") : tr("＋ 始まりに付いている MOD を足す", "+ Add a starting mod"))
+  : marks.value.length ? tr("スタートの MOD を任意で選べる (外れを狙いの MOD に差し替えられる)", "Choose the starting mods freely (replace miss mods with targets)")
+    : tr("スタートに付いている MOD を任意で選べる (狙いの MOD・外れ MOD・ルーン。付けた数と側でマジック・レアから始まる)", "Choose the starting mods freely (targets, miss mods, runes). The count and sides make it start as Magic or Rare")));
 
 </script>
 
@@ -274,11 +283,11 @@ const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: S
     </div>
     <!-- スタートのカードの下: 始め方・ベースの値段の 1 行と ＋MOD (スイッチ startCard。カードを押すと始まりの形の窓、ベースは名前の帯の下の文字から) -->
     <!-- 読むだけ (スマホの全体図・道、縮めて見ている時) はボタンを出さない (11-07 ux-review 19) -->
-    <div v-if="box.out === 'start'" data-tree-start-under class="mt-1 flex min-w-0 items-center gap-1.5" :style="{ minHeight: `${24 * k}px` }">
-      <button v-if="!quiet" type="button" data-tree-base class="nodrag shrink-0 rounded border border-white/15 px-1 text-[11px] leading-6 hover:bg-white/10" :style="keepFlow" :title="tr('ベースとアイテムレベルを選ぶ', 'Choose the base and item level')" @click.stop="emit('base')">{{ tr("ベース", "Base") }}</button>
-      <p v-if="startRest" data-tree-start-rest class="min-w-0 flex-1 break-words text-balance text-[11px] leading-4 tracking-tight opacity-70" :title="t.baseCost.value?.best ? `${tr('一番安い始め方', 'Cheapest start')}: ${t.baseCost.value.best.label} · ${startRest}` : startRest">{{ startRest }}</p>
+    <div v-if="box.out === 'start'" data-tree-start-under class="mt-1 flex min-w-0 items-center gap-1.5" :class="startFar ? 'flex-wrap justify-between' : ''" :style="{ minHeight: `${24 * k}px` }">
+      <button v-if="startBtns" type="button" data-tree-base class="nodrag shrink-0 rounded border border-white/15 px-1 text-[11px] leading-6 hover:bg-white/10" :style="startBtnZoom" :title="tr('ベースとアイテムレベルを選ぶ', 'Choose the base and item level')" @click.stop="emit('base')">{{ tr("ベース", "Base") }}</button>
+      <p v-if="startRest" data-tree-start-rest class="min-w-0 flex-1 break-words text-balance text-[11px] leading-4 tracking-tight opacity-70" :class="startFar ? 'order-first basis-full' : ''" :title="t.baseCost.value?.best ? `${tr('一番安い始め方', 'Cheapest start')}: ${t.baseCost.value.best.label} · ${startRest}` : startRest">{{ startRest }}</p>
       <span v-else class="flex-1" />
-      <button v-if="!quiet" type="button" data-tree-start-plus-btn class="nodrag flex h-6 shrink-0 items-center justify-center whitespace-nowrap rounded border border-white/15 px-1 text-[11px] leading-none hover:bg-white/10" :style="keepFlow" :title="marks.length ? tr('＋ MOD を足す (外れを差し替える)', '+ Add a mod (replaces a miss mod)') : tr('＋ 始まりに付いている MOD を足す', '+ Add a starting mod')" @click.stop="emit('aim')">{{ tr("＋MOD", "+Mod") }}</button>
+      <button v-if="startBtns" type="button" data-tree-start-plus-btn class="nodrag flex h-6 shrink-0 items-center justify-center whitespace-nowrap rounded border border-white/15 px-1 text-[11px] leading-none hover:bg-white/10" :style="startBtnZoom" :title="plusModTitle" @click.stop="emit('aim')">{{ tr("＋MOD", "+Mod") }}</button>
     </div>
 
 

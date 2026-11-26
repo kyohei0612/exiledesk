@@ -12,12 +12,13 @@ import { noWhiteBase } from "./tree-names";
 import { tradeFiltersFor } from "../../../services/htc/buy-or-craft";
 import { buildSpecQuery } from "../../../services/trade2/query/spec";
 import { openTradeQuery } from "../../../services/pob-check/trade-links";
-import { fractureMarks } from "../../../services/simulator/tree/tree-model";
+import { fractureMarks, startOf, startRarity } from "../../../services/simulator/tree/tree-model";
 import { useTree } from "./use-tree";
 
 /** 取引所の「MOD の数」の疑似 stat (4 以下 = 空きのあるレア、③ と同じ) */
 const AFFIX_COUNT = "pseudo.pseudo_number_of_affix_mods";
-export type TreeSearchKind = "white" | "four" | "fractured";
+/** plus = ✦ の無い始め方で ＋MOD・外れ MOD を付けたスタートの品 (マジック / レア、S-75b・スイッチ tradeRarity) */
+export type TreeSearchKind = "white" | "four" | "fractured" | "plus";
 type Filter = { id: string; min?: number };
 
 /** 取引所の検索の付与スキル (英語の名前、U-12f・スイッチ tradeSkill。null = どれでも)。選びは「0 完成形の設定」の上 (TreeGoalCard)、効くのは結果の窓の「取引所で探す」 */
@@ -40,11 +41,17 @@ export function useTreeSearch() {
     return per.every((fs) => fs.length) ? per : null;
   }
   /** 探せるか (4 MOD・フラクチャー済みは ✦ が要る)。白の無いベース (E-18c) は取引所に「白」が無いので白の札を出さない (判定は始め方の窓と 1 か所 = tree-names の noWhiteBase) */
-  const can = (k: TreeSearchKind): boolean => (k === "white" ? !noWhiteBase.value :!!fracStats(k === "four" ? "explicit" : "fractured"));
+  const can = (k: TreeSearchKind): boolean => (k === "plus" ? true : k === "white" ? !noWhiteBase.value : !!fracStats(k === "four" ? "explicit" : "fractured"));
   /** skill = 付与スキル (英語の名前、U-12f・スイッチ tradeSkill。null = どれでも) */
   async function search(k: TreeSearchKind, skill: string | null = grantedSkill.value): Promise<void> {
     const base = t.doc.value.base;
     const gs = skill ? { grantedSkill: skill } : {};
+    // (S-75b) スタートの品のレアリティ (マジック / レア) と ＋ の狙いの MOD (段の下限つき)。外れ MOD は何でもよいので入れない
+    if (k === "plus") {
+      const d = s.data.value, r = startRarity(t.doc.value);
+      const stats = d ? startOf(t.doc.value).mods.filter((m) => d.mods.get(m.modId)).flatMap((m) => tradeFiltersFor(d, [{ modId: m.modId, minTierIndex: tierIndexOf(d, m.modId, m.tier) }]).filters.map((x): Filter => ({ id: x.id, ...(x.min != null ? { min: x.min } : {}) }))) : [];
+      return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: r === "normal" ? "normal" : r, ilvlMin: ilvlMin.value, stats, noSanctified: true }));
+    }
     if (k === "white") return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: "normal", ilvlMin: ilvlMin.value, stats: [], noSanctified: true }));
     const per = fracStats(k === "four" ? "explicit" : "fractured");
     if (!per) return;
