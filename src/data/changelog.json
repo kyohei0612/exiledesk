@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.817",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: ツリーで削減の「低い」「同じ」「高い」の枠の後に高貴のオーブやフラクチャーなどを打って進むと、次の削減で起こらない枠に割れていたのを直しました。",
+    "en": "Simulator: Fixed Whittling in the tree splitting into frames that cannot happen when you continue from a \"Lower\", \"Same\" or \"Higher\" frame with an Exalted Orb, a Fracturing Orb or other currency."
+   }
+  ]
+ },
+ {
   "v": "0.1.816",
   "date": "2026-11-26",
   "items": [
@@ -734,30 +746,6 @@
     "area": "",
     "text": "デイリーの順位からレシピを開くと、途中の決めが外れて「未設定」や短いツリーになることがあったのを直しました",
     "en": "Fixed recipes opened from the daily rankings sometimes losing later steps (showing \"unset\" or a short tree)"
-   }
-  ]
- },
- {
-  "v": "0.1.777",
-  "date": "2026-11-22",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの全体表示が、見えている箱だけに合わせて大きく映るようになりました",
-    "en": "The simulator tree's fit-to-view now sizes to the boxes you can see, so trees show larger"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、前の段へ戻るだけの手の札に、乗せる前から「↩ n 段目へ」の行き先を出すようにしました",
-    "en": "In the simulator tree, cards whose results only go back now show \"↩ To step n\" without hovering"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、アミュレットに完全なエッセンスを打つ枝で同じ当たりの箱が 2 つずつ出ていたのを直しました",
-    "en": "Fixed duplicate success boxes in the simulator when using a Perfect Essence on amulets"
    }
   ]
  }
