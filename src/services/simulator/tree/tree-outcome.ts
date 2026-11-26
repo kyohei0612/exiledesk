@@ -22,6 +22,7 @@ import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isK
 import { mainSideOf } from "./tree-uncountable";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
+import { itemKeyOf } from "./tree-sample-key"; import { flag } from "../../../web/release-flags";
 
 /**
  * 無限のエッセンス (筋力・器用さ・知性のどれかがランダム) は ☑ した能力値だけ当たり、ほかが付いたら外れ MOD (10-27 オーナー「知性を選んだら知性が付いた = 当たり、
@@ -379,7 +380,7 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
   const smps = Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1)).filter((x) => x.note !== "none" && !x.note?.startsWith("cant:"));
   // 見本ごとの ☑ (付いていて ☑ の無い完成形の MOD は外れ MOD、消えても狙いが消えたにしない)
   for (let s = 1; s <= SINGLE_SEEDS; s++) sampleAimed(data, doc, boxId, s);
-  const seen = new Set<StageItem>();
+  const seen = new Set<StageItem>(), doneBodies = new Set<string>();
   /** エンジンが枝に分けられない手 (錬金など 3 つ以上足す・振り直す) で、エンジンそのもので打つと狙いが消える人がいたか (S-21a) */
   let rawLost = false;
   for (const [i, smp] of smps.entries()) {
@@ -395,7 +396,11 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
     for (const it of all) {
       // 打たないエッセンス / 合金は打てない見本として飛ばす (その人はエッセンスの箱で止まり、S-33e ⑧)
       if (essenceHold(data, it, h.currency)) continue;
+      // 中身と ☑ が前の見本と同じ品は分け終わっているので飛ばす (S-196l、スイッチ sameSmpOnce)。覚えるのは結果のあった品だけ = 結果の無い品の決まった乱数の打ち (rawLost) は今どおり
+      const bodyK = flag("sameSmpOnce") ? `${itemKeyOf(it)}#${[...aimed].sort().join(",")}` : null;
+      if (bodyK && doneBodies.has(bodyK)) continue;
       const outs = stepOutcomes(data, it, h.currency, engineOmens(h))?.filter((o) => !o.void);
+      if (bodyK && outs?.length) doneBodies.add(bodyK);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)
       if (!outs && !rawLost) for (let k = 0; k < RAW_DRAWS && !rawLost; k++) { const r = applyCurrency(data, it, h.currency, mulberry32(seed * 1000 + k), engineOmens(h)); if (r.applied && handOutcome(data, doc, h, extra, extra, it, r.item, aims, aimed).out === "lost") rawLost = true; }
