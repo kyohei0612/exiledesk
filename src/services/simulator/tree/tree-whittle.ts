@@ -16,7 +16,7 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 export const WHITTLE = OMEN_KEY.whittling;
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
@@ -152,7 +152,7 @@ function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf
       // (S-65b ⑤、スイッチ whittleGoalJunk) 完成形の狙いに段以上で当たる MOD も代わりにしない: 外れは付いた時に当たりにならなかった MOD なので、完成形の狙いの段には成れない
       // (スイッチ whittleFirstLv) 外れかは差し替えた品で見る (「いずれか」の結び、tree-miss の eleClaimOf): 冷気の狙いがあると火・雷の同じ段も当たりと数え、
       // 冷気 T1 (82) と同じ MOD レベルの外れ (火・雷 T1) を候補から外していた (11-26 オーナー「やっぱ側のお告げ3パーンでないね」)
-      const at = flag("whittleFirstLv" as Flag) ? withSame(base, sm, cur) : undefined;
+      const at = flag("whittleFirstLv") ? withSame(base, sm, cur) : undefined;
       if (!isMissMod(sm, miss, at) || (goal && !isMissMod(sm, goal, at)) || lv(sm) < floor) continue;
       const key = keyOf(sm), e = by.get(key);
       total += t.w;
