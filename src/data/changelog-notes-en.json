@@ -1,4 +1,11 @@
 {
+  "0.1.828": [
+    "Simulator tree: added a \"Done\" button next to \"Mod list\" in the next-craft window (shown only when the box can be marked done; in the daily challenge, only when it matches the target item)",
+    "Mods now show their tier's value range in faint text after the value (e.g. \"+47 to Spirit (47-50)\"), written the same way in the Emulator, Simulator and Daily",
+    "Large trees can now be shared with a short URL. If a short URL can't be made, you'll see a note",
+    "In the Simulator tree, when an item has the same mod twice, you can now pick each copy separately in \"mods to keep\" (by default only as many as the final item needs are checked). Items with one copy and two copies of a mod are now treated as different boxes",
+    "In the Simulator final-item mod list, mod values showed the lowest tier's numbers when you typed an item level; they now show the highest tier available at that level"
+  ],
   "0.1.827": [
     "Fixed boxes after an Abyss Essence (and similar essences) in the Simulator tree being flagged as unset even when a next step was set, which blocked the final check (losing a resistance added mid-tree now goes to its own box)",
     "The Simulator's final-check \"Needs review\" is easier to read: one card shows where the tree stops reaching done, why, and how to fix it, and only the looping boxes are highlighted. Run results now list why runs did not finish, stops, swamps and unpredictable spots as cards right under the finish rate",
