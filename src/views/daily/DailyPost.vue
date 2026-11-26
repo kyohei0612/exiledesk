@@ -24,12 +24,7 @@ import { elePostOn } from "./daily-ele";
 const ELE_POST = elePostOn();
 import DailyNick from "./DailyNick.vue";
 import DailySanctPick from "./DailySanctPick.vue";
-import { flag, type Flag } from "../../web/release-flags";
-import { isRingBase } from "./daily-ring";
-import DailyRingLock from "./DailyRingLock.vue";
-/** 指輪は投稿できない (D-14g、スイッチ dailyNoRing。表の行はまだ無いので as Flag) */
-const NO_RING = flag("dailyNoRing" as Flag);
-const ringPaste = (): string => tr("指輪は投稿できません", "Rings can't be posted");
+import { flag } from "../../web/release-flags";
 /** 聖別あり難易度 (D-14f、スイッチ dailySanctPost) */
 const SANCT = flag("dailySanctPost");
 const sanctOn = ref(false);
@@ -53,13 +48,10 @@ watch(item, () => { sanctOn.value = false; sanctPick.value = null; }); // 品が
 const notFull = (): string => tr("MOD の数がそのベースのプレ・サフィの上限の合計以上の品だけ投稿できる", "Only items with at least as many mods as the base allows (prefix + suffix limits) can be posted");
 /** ① の口の品。スイッチ dailyPostOwnItem の下では投稿の中のエミュで作った品 (エミュのタブとは別の品、D-12b)、閉じている間はエミュのタブの品 */
 const emu = computed(() => { const i = postItem.value; return i && allMods(i).length ? i : null; });
-/** エミュの品が指輪 (D-14g): 「このアイテムを使う」「この品で投稿へ」を灰色に */
-const emuRing = computed(() => NO_RING && isRingBase(emu.value?.base));
 /** 弾く訳 (D-14)。フル MOD でない品も送る前に止める (D-84、確かめの boxCheck と同じ boxModsOk。D-14e の下では MOD が 0 の時だけ) */
 const block = computed(() => {
   const p = item.value, d = s.data.value;
   if (!p) return null;
-  if (NO_RING && isRingBase(p.base)) return ringPaste(); // エミュの「デイリーに投稿 →」から指輪で来た時も送らない (D-14g)
   return postBlock(p, true) ?? (d && !boxModsOk(d, p.base, p.aims) ? notFull() : null); // 数の止めは D-14e (スイッチ dailyBoxAnyMods の下では MOD が 1 つ以上なら通す)
 });
 /** 読んだ品のフラクチャーの印 (狙いと同じ順。確かめのカードに出すだけ、お題には引き継がない。D-14b) */
@@ -86,7 +78,6 @@ function read(raw: string): void {
   if (!d || !raw.trim()) return;
   const r = itemFromText(d, raw);
   if (typeof r === "string") { why.value = r; item.value = null; src.value = undefined; return; }
-  if (NO_RING && isRingBase(r.base)) { why.value = ringPaste(); item.value = null; src.value = undefined; return; } // 忍者・トレードのコピーの指輪 (D-14g)
   why.value = null; item.value = r; src.value = srcOfPaste(raw, r.read);
 }
 const onPaste = (e: ClipboardEvent): void => { const v = e.clipboardData?.getData("text") ?? ""; if (v) { e.preventDefault(); text.value = v; read(v); } };
@@ -107,7 +98,6 @@ async function send(): Promise<void> {
 const failText = (e: BoxError): string =>
   e === "busy" ? tr("投稿は 1 時間に 5 件まで。少し待って投稿し直す。", "Up to 5 posts per hour. Wait a bit and post again.")
   : e === "same" ? tr("箱にもう、同じベースで MOD が 3 つ以上同じ品がある。ちがう品で投稿する。", "The craft box already has an item on this base with 3 or more of the same mods. Post a different item.") // D-20d
-  : e === "ring" ? ringPaste() // サーバーが指輪を断った (D-14g、スイッチが閉じていても)
   : e === "net" ? tr("サーバーにつながらない。少し待って投稿し直す。", "Couldn't reach the server. Try again in a moment.")
   : tr("この形では送れない。選び直す。", "This item can't be sent. Choose again.");
 </script>
@@ -117,8 +107,7 @@ const failText = (e: BoxError): string =>
     <div class="daily-post-emu-bar">
       <p class="min-w-0 flex-1">{{ tr("投稿する品をエミュレーターで作る。MOD を付けたら「この品で投稿へ」。", "Craft the item to post in the Emulator. Once it has mods, press \"Post this item\".") }}</p>
       <button type="button" class="g-btn sm" data-daily-post-emu-back @click="goDaily({ view: 'detail', q: 'post' })">{{ tr("投稿へ戻る", "Back to posting") }}</button>
-      <DailyRingLock v-if="emuRing" cls="g-btn-red sm" :label="tr('この品で投稿へ', 'Post this item')" />
-      <button v-else type="button" class="g-btn-red sm" data-daily-post-emu-take :disabled="!emu" :title="emu ? undefined : tr('MOD を付けると押せる', 'Add mods first')" @click="takeEmu()">{{ tr("この品で投稿へ", "Post this item") }}</button>
+      <button type="button" class="g-btn-red sm" data-daily-post-emu-take :disabled="!emu" :title="emu ? undefined : tr('MOD を付けると押せる', 'Add mods first')" @click="takeEmu()">{{ tr("この品で投稿へ", "Post this item") }}</button>
     </div>
     <CraftStage class="min-w-0 !h-auto !overflow-visible" />
   </div>
@@ -166,8 +155,7 @@ const failText = (e: BoxError): string =>
           <template v-if="emu">
             <p class="mb-3 text-[14px]">{{ tr(`${emu.baseJa}、MOD ${allMods(emu).length} つ`, `${emu.base}, ${allMods(emu).length} mods`) }}</p>
             <div class="flex flex-wrap gap-2">
-              <DailyRingLock v-if="emuRing" :label="tr('このアイテムを使う', 'Use this item')" />
-              <button v-else type="button" class="g-btn" data-daily-use-emu @click="useEmu()">{{ tr("このアイテムを使う", "Use this item") }}</button>
+              <button type="button" class="g-btn" data-daily-use-emu @click="useEmu()">{{ tr("このアイテムを使う", "Use this item") }}</button>
               <button type="button" class="g-btn" data-daily-go-emu @click="goDaily({ view: 'detail', q: 'post-emu' })">{{ tr("エミュレーターで作り直す", "Craft more in the Emulator") }}</button>
             </div>
           </template>
