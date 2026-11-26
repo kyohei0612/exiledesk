@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.824",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのお題を回す人数を 100 人から 50 人に (11/27 のお題から。軽くなり、順位の公平さは変わりません)",
+    "en": "Daily: crafts are now run 50 times instead of 100 (from the 11/27 challenge). Lighter on your PC; ranking stays fair"
+   }
+  ]
+ },
+ {
   "v": "0.1.823",
   "date": "2026-11-26",
   "items": [
@@ -692,42 +704,6 @@
     "area": "",
     "text": "シミュレーター: 手を替えたり箱を消したりした後に保存して開き直すと、前の手の道が戻ってくる不具合を直しました",
     "en": "Simulator: fixed a bug where, after changing or removing a craft and reopening a saved tree, the previous craft's path came back"
-   }
-  ]
- },
- {
-  "v": "0.1.784",
-  "date": "2026-11-23",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 骨・発現で火・冷気・雷を選ぶと枝が 1 本にまとまる・完成を押すと木がずれる不具合を直しました",
-    "en": "Simulator: fixed fire/cold/lightning picks collapsing into one branch and the tree shifting when you press Complete"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 冒涜・発現で選んだ元素耐性が「外れ MOD」と出る不具合を直しました",
-    "en": "Simulator: elemental resistances picked with Desecration/Omens no longer show up as unwanted mods"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "スパムシミュレーター: 台に完成形があると狙う MOD が灰色で選べない不具合を直しました",
-    "en": "Spam simulator: target mods are no longer greyed out when the bench already has a finished item"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ルーン (アストリッドの創造性) の木で止まる・付け直すと前の結果が出る・完成した木が編集に戻る・ティア調整で木が一瞬崩れる不具合を直し、沼った場所を「戻される元」の箱に出すようにしました",
-    "en": "Simulator: fixed stalls on rune (Astrid's Creativity) trees, old results reappearing after re-attaching, finished trees reopening in edit mode and the tree breaking briefly on tier change; the \"stuck\" marker now points to the step that sends runs back"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 100 人回しに「中止」、10 人で回してみる「試走」を足しました。打てない手に「アストリッドの創造性を先に差すと打てる」と出ます",
-    "en": "Simulator: added Stop for the 100-run and a 10-person Trial run; unusable steps now say when Astrid's Creativity first would make them usable"
    }
   ]
  }

@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.824 デイリーの回す人数を 11-27 のお題から 50 人に D-58e (dailyFifty)。オーナー 11-26「明日から乱数一緒なら50人にしようか100人だとPCが死ぬ」、ブラック 182
+  "dailyFifty",
   // 0.1.822 指の端末で木の箱の下の ＋ を押しやすく S-147q (plusTap)。オーナー 11-26「OK」、ブラック 182
   "plusTap",
   // 0.1.821 シミュの削減の外れの差し替えで骨の段の下限を持ち回る S-65c6 (whittleBoneFloor)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182
