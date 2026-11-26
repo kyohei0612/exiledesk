@@ -16,7 +16,7 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 export const WHITTLE = OMEN_KEY.whittling;
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
@@ -271,7 +271,7 @@ const cKey = (m: StageMod): string => `c|${fKey(m)}`;
  */
 export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: StageSide | null): StageItem {
   const w = wantedLevels(item, miss, side), free = loose(item, side).filter((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed);
-  if (!flag("whittleFrameBound" as Flag) || !w.length || free.length !== 1) return item;
+  if (!flag("whittleFrameBound") || !w.length || free.length !== 1) return item;
   const j = free[0]!, k = w[0]!, fl = new Map(floorsOf(item) ?? []);
   if (c !== "hi") fl.set(cKey(j), Math.min(fl.get(cKey(j)) ?? Infinity, c === "lo" ? k - 1 : k));
   if (c !== "lo") fl.set(fKey(j), Math.max(fl.get(fKey(j)) ?? 0, c === "eq" ? k : k + 1));
