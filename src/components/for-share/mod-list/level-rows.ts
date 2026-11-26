@@ -18,8 +18,9 @@ export function rowsAtLevel(rows: readonly ListRow[], maxLevel: number, keep?: (
     const tiers = r.tiers.filter((t) => fits(t) || !!keep?.(r, t));
     const live = tiers.filter(fits);
     if (!tiers.length) continue;
-    // 束ねた行 (段ごとに modId) は MOD ごとに残った一番上の段の文、束ねていない行は残った一番上の段の文
-    const tops = [...new Map(live.map((t) => [t.modId ?? r.id, t] as const)).values()];
+    // 束ねた行 (段ごとに modId) は MOD ごとに残った一番上の段の文、束ねていない行は残った一番上の段の文。
+    // 段は T1 → 下の順なので MOD ごとに最初の 1 つ (前は Map で後の物 = 一番下の段が残り、シミュの完成の MOD の行が最低ティアの数で出た、11-27 オーナー)
+    const tops = live.filter((t, i) => live.findIndex((x) => (x.modId ?? r.id) === (t.modId ?? r.id)) === i);
     const text = tops.length ? short(tops.map((t) => t.text)) : r.text;
     const weight = live.reduce((a, t) => a + t.weight, 0);
     const liveWeight = r.on || r.blocked ? 0 : live.filter((t) => !t.blockedBy).reduce((a, t) => a + t.weight, 0);
