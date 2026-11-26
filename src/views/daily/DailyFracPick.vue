@@ -5,7 +5,7 @@
   右の MOD に乗せている間だけ、左のカードの同じ行をフラクチャーの色で見せる (下見、スイッチ dailyNoFracNote、11-12。その前は 11-09 オーナー「ハイライトいらんかもな」で強調なし)。始めの値段はどちらも数えない (D-03)
 -->
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { useTree } from "../simulator/tree/use-tree";
@@ -13,7 +13,7 @@ import { startFromWords } from "../simulator/tree/tree-names";
 import { tierRankLabel } from "../../services/craft-stage/engine";
 import { craftStage as s } from "../../state/craft-stage";
 import STAT_ORDER from "../../data/stat-order.json";
-import type { StartFrom } from "../../services/simulator/tree/tree-model";
+import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
 import type { DailyAim } from "./daily-api";
 import { NO_FRAC } from "./daily-aims";
 import { eleAim, eleAllOn, eleCardTags } from "./daily-ele";
@@ -29,12 +29,21 @@ const t = useTree();
 /** 1 段目で選んだ始め方 (null = まだ選んでいない) */
 const from = ref<StartFrom | null>(props.fourOnly ? "four" : (props.initialFrom ?? null));
 /** 完成形のカードはお題の狙いを付けた形 (木の完成形と同じ作り)。選んだ後の木はお題から作り直すので、ここで狙いを入れても残らない */
-onMounted(() => {
+/** ここでお題から入れた木 (この画面では木を触らないので、共有の木がこれのままならお題の形) */
+const mine = shallowRef<TreeDoc | null>(null);
+function fillTopic(): void {
   t.startTreeWith(props.base, props.ilvl);
   t.edit((d) => { d.memoAims = props.aims.map((a) => ({ modId: a.modId, tier: a.tier })); d.goal = { rarity: "rare" }; delete d.ilvlFit; });
-});
+  mine.value = t.doc.value;
+}
+onMounted(fillTopic);
+/** 共有の木がここで入れたお題の木のままか。違う木 (シミュの作りかけの木の遅れた戻りなど) はカードに出さない */
+const topicNow = computed(() => !!mine.value && t.doc.value === mine.value);
+// 守り (11-26 要望 48c1057b「指輪のデイリーで上着の完成形が出た」): 付いた後に共有の木がお題と違う木に替わったら、お題の形に入れ直す
+watch(topicNow, (ok) => { if (!ok) fillTopic(); });
 // 完成形の品質 (D-03d) もカードに載せる (お題の完成形のカードと同じ口)
 const card = computed(() => {
+  if (!topicNow.value) return null;
   const it = t.goalItem.value?.item ?? null, data = s.data.value;
   return it && data ? withTopicQuality(data, it, props.quality) : it;
 });
