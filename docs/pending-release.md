@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| ilvlTop (シミュのアイテムレベル: 適正を狙いの MOD ごとの一番上のティアで数える = T3 以上を狙っても T2・T1 が付くレベル、数を打ったら完成の MOD の表をそのレベルまでで付く段だけに。S-01d、本番に入れる時に S-01c・S-10f2 の適正の文を直す。オーナー 11-26「次」「決まったやつまずは出そうか」、ブラック 183) | 3f11c7bdc・5c5199221 | シミュレーターのアイテムレベルの「適正」が、狙いの MOD の一番上のティアまで付くレベルになりました (T3 以上を狙っても上級・完全のオーブなどで T2・T1 も狙えます)。アイテムレベルに数を打つと、完成の MOD の表はそのレベルで付く MOD だけになります | In the Simulator, the item level "Fit" now uses the level where every tier up to the top one of each target mod can roll (so T2 and T1 stay reachable with Greater/Perfect orbs even when you aim for T3+). Typing an item level now limits the final mods list to what can roll at that level |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
