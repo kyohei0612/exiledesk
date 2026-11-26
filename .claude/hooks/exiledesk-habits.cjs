@@ -70,7 +70,7 @@ process.stdin.on("end", () => {
       // 【控え】【終わり】は並びが前に出した時と変わった時だけ出す (11-18。同じ一覧を毎番出さない。数の万の違いでは出し直さない)
       const key = (a) => a.map((s) => s.replace(/\s*\(\d+ 万\)$/, "")).join("・");
       if (longs.length && key(longs) !== st.longs)
-        process.stdout.write(`【控え】会話が ${man(SPARE)} を超えたセッション: ${longs.join("・")}。オーナーが話したこの番のうちに控えを立てて読ませて待たせる (上限 ${man(LONG)}、G-54 ①)。もう控えがあれば立てない。\n`);
+        process.stdout.write(`【控え】会話が ${man(SPARE)} を超えたセッション: ${longs.join("・")}。控えの頼みの紙を書き、オーナーに「たてて」を文で 1 行聞く。立てるのはオーナーの「たてて」の番だけ (上限 ${man(LONG)}、G-54 ①・G-26b (c)、オーナー 11-26「たてての返事がない限り立てないでいいよ」)。もう控えがあれば聞かない。\n`);
       st.longs = key(longs);
       // 終わり (G-37 ①、オーナー 11-16「てか終わりにするんでしょ上限の奴」): 上限を超えた・交代した前の物はアーカイブする
       const ends = endedSessions(tp, desk);
