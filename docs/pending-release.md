@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの始め方の画面の完成形のカードをお題の形に保つ (D-37j の守り、スイッチ無しの直し。要望 48c1057b、シミュの側の根の直しはシミュ部長が別に入れる) | ae4e62a93 | デイリーの始め方を選ぶ画面で、完成形のカードにシミュレーターで組んでいた別の装備が出ることがあったのを直した | Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
