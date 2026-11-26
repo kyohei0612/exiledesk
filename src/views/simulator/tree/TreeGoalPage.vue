@@ -176,6 +176,8 @@ const orphanNames = computed(() => [...new Set(orphans.value.map((id) => t.aimSh
  * 同じ MOD の段の替えは見ない (その MOD を除いた組で聞く)。適正の間はアイテムレベルが狙いに合わせて上がるので、レベルでは断らない。組・ベース・レベルが変わるまで覚える
  */
 const FIT_ILVL = 100;
+/** (S-01d ②、スイッチ ilvlTop) 数を打った時だけ、表の一般 MOD の段をそのアイテムレベルまでに絞る (適正の間は全部) */
+const ilvlCap = computed((): number | undefined => (flag("ilvlTop") && !t.doc.value.ilvlFit ? t.doc.value.itemLevel : undefined));
 let blockMemo = new Map<string, string | null>(), blockFor = "";
 function blockOf(modId: string, tier: number): string | null {
   const d = s.data.value, doc = t.doc.value;
@@ -329,7 +331,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
     <!-- スマホの形 (1280 未満、U-53) は縦に積む (完成形のカードが上、表は全部の幅。横に並べると表が 1 文字幅に潰れた、10-23 デザイン部長の気づき・メモ web-phone-layout) -->
     <!-- 表とカード (480) を横に並べると表の名前の列が細く縦に折れる幅はスマホと同じくカードを上・表を下に積む。1700 未満 (1280 で横に並べると列が 385px で名前とタグが 2 行に折れた、11-16 オーナー「アとアで」S-10d ②) -->
     <div v-else data-tree-goal-mods class="flex min-h-0 min-w-0 items-start gap-4 max-[106.25rem]:flex-col max-[106.25rem]:items-stretch">
-      <div class="min-w-0 flex-1"><ModTable overlay :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn">
+      <div class="min-w-0 flex-1"><ModTable overlay :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn" :max-level="ilvlCap">
         <!-- いずれかの元素耐性 (S-10h ①): 段の選び 1 つと「付ける ▾」(1 つ / 2 つ / 3 つ / 外す) だけ (11-16 オーナー「付けるボタンとティアボタンのみでおk」) -->
         <template #fold-tier>
           <TreeEleAnyPick :ef="ef" />
