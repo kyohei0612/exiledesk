@@ -1,4 +1,7 @@
 {
+  "0.1.819": [
+    "Simulator: Fixed the tree putting prefix and suffix results into the same box after a Desecration that picks the revealed mod."
+  ],
   "0.1.818": [
     "Simulator: Fixed the tree splitting the same \"Target lost\" result into two boxes when a target mod was removed and came back at a lower tier."
   ],
