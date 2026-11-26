@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.814",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、左側・右側の抹消のお告げを付けた削減も、外れ MOD の MOD レベルで「低い・同じ・高い」に分けて出すようにしました。",
+    "en": "In the simulator tree, Omen of Whittling combined with Omen of Sinistral/Dextral Erasure now also splits by the junk mod's level into lower / same / higher."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、外れ MOD の付いた品に削減のオーブを打つ所で、外れを完成形の狙いの MOD と読んで「狙いが消えた」の来ない枝が出ていたのを直しました。",
+    "en": "Fixed the simulator tree reading a junk mod as one of your goal mods when using Omen of Whittling, which created impossible \"goal mod removed\" branches."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、いずれかの元素耐性を狙った削減の割合のずれを直しました。",
+    "en": "Fixed the odds of Omen of Whittling branches when your goal includes \"any elemental resistance\"."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの完成形で、耐性のフラックスを MOD の「付ける」から選べるようにしました。ツリーのフラックスはほかのカレンシーと同じように、いつでも打てて完成にできます。",
+    "en": "In the simulator, you can now pick a resistance flux from a mod's \"Add\" menu in the goal item. Flux in the tree now works like any other currency: use it whenever it applies and mark the result as complete."
+   }
+  ]
+ },
+ {
   "v": "0.1.813",
   "date": "2026-11-26",
   "items": [
@@ -728,132 +758,6 @@
     "area": "",
     "text": "デイリー: お題の知らせの絵で、忍者産のお題 (箱の投稿でないもの) の火・冷気・雷耐性を「いずれかの元素耐性」と書くようにしました",
     "en": "Daily: the challenge announcement image now shows Fire, Cold and Lightning Resistance on challenges not from posted boxes as \"any Elemental Resistance\""
-   }
-  ]
- },
- {
-  "v": "0.1.774",
-  "date": "2026-11-22",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、手を置いていない兄弟の箱も、枠ができた時から左の枠へ重ねるように (手を置いた瞬間に急に重なる動きをやめました)",
-    "en": "Simulator tree: sibling boxes with no craft placed yet now stack onto the left slot as soon as the slot appears (they no longer jump together the moment you place a craft)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、同じ形の箱が浅い段と深い段にある時、続きの枝をいつも浅い段の方に描くように (道が途中で途切れて見えなくなりました)",
-    "en": "Simulator tree: when the same item state appears at a shallow and a deeper step, the follow-up branch is now always drawn under the shallower one (paths no longer appear cut off midway)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、理想の道 (当たりの道) を 1 本ずつ組めるように。全部組み終わるまで外れの箱は隠し、組み終えたら理想の道の右側にまとめて出します。縦の線が下の箱に重なる所は箱を右へずらします",
-    "en": "Simulator tree: you can now build the ideal paths one lane at a time. Miss boxes stay hidden until every ideal lane is built, then appear together to the right of the ideal lanes. Boxes that would sit under another branch's vertical line are shifted one lane to the right"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、理想の道が分かれた所から完成まで、それぞれ 1 列にまっすぐ並ぶように。同じ形の箱に合流する所で、線が隣の列を横切らなくなりました",
-    "en": "Simulator tree: each ideal path now runs straight down in its own column from where it branches to the finish. Where paths merge into the same box, lines no longer cut across the neighboring column"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、カタリストの結果の箱の札を「品質を上げた後」に",
-    "en": "Simulator tree: result boxes after a Catalyst now read \"Quality raised\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消去の続きの畳み方を 1 つに。消去の手の札の右上に「×n」(畳んだ箱の数) を出し、下には止まった箱だけを並べます。×n を押すと隠れていた箱が出てきます",
-    "en": "Simulator tree: Annulment follow-ups now fold one way. The Annulment craft chip shows \"×n\" (the number of folded boxes) at its top right, with only the box where it stops below. Click ×n to slide the hidden boxes out"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで完成を押した時の訳で、「いずれかの元素耐性」のお題をその名前で出すように (前は火耐性などの名前のままでした)",
-    "en": "Daily: when you press Done, the reason now names \"any Elemental Resistance\" targets as such (they used to show the Fire Resistance name, etc.)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの一覧の頭の説明を順位の数え方に合わせて「スコア (費用 ÷ 完成率) が小さいほど上位」に",
-    "en": "Daily: the line at the top of the list now matches how ranks are counted: \"the lower the score (cost ÷ finish rate), the higher you rank\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、理想の道をまっすぐに。分かれ目の右の枝の続きを親の真下に置き、消去で外れが消えた後も理想の道が完成まで続きます",
-    "en": "Simulator tree: ideal paths now run straight. The follow-up of the right-hand branch at a split sits directly under its parent, and the ideal path continues to the finish even after an Annulment removes the miss"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、外れ・未設定の箱はツリー全体の理想の道の右の列から並べるように",
-    "en": "Simulator tree: Miss and unset boxes now start from the column to the right of all ideal paths"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、偉大の 2 つ狙いの片方だけの当たりは、「2 つとも付いた」がある時は完成まで隠すように",
-    "en": "Simulator tree: for a Greater two-target craft, hits on only one target stay hidden until Done when a \"both targets\" result exists"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、外れの道で手で置いた消去の続きも消去の札「×n」にまとめ、カオスの続きの札とフラクチャーの開かない ✦ の枝は兄弟の箱と同じように重ねるように",
-    "en": "Simulator tree: Annulment follow-ups placed by hand on a miss path also fold into the Annulment chip's \"×n\", and Chaos follow-ups and closed ✦ branches from Fracturing now stack like sibling boxes"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消去の札から前の段へ戻る線はマウスを乗せた時だけ青で出すように",
-    "en": "Simulator tree: the line from an Annulment chip back to an earlier step now shows in blue only on hover"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、カタリストで品質だけ上げた段も普通の箱で描くように",
-    "en": "Simulator tree: steps where a Catalyst only raises Quality are now drawn as regular boxes"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの線と並びの細かい直し (縦の線を避けてずらすのは段を通り抜ける線だけ・手の札から子の箱への横の線の高さ・消去の畳みと兄弟の重ねの揃え)",
-    "en": "Simulator tree: small fixes to lines and layout (only lines passing through a step push boxes aside, the height of the line from a craft chip to its child boxes, Annulment folds now line up with sibling stacks)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "共有のレシピを開き直した時に、手の札・線が消えたり保存した決めが外れたりする不具合を直しました",
-    "en": "Fixed craft chips and lines disappearing, and saved choices being dropped, when reopening a shared recipe"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "「いずれかの元素耐性」を 2 本狙う木で、①② の番号が箱・カード・残したい MOD・消去の結果まで同じ本に付くように",
-    "en": "Simulator tree: two \"any Elemental Resistance\" targets keep their ①② numbers on boxes, cards, kept mods and Annulment results"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "木を初めて開く倍率を 50% に",
-    "en": "Simulator tree: trees now open at 50% zoom"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの写しで手を変えても木が跳ねないように",
-    "en": "Daily: copies no longer jump when you change a craft"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "「いずれかの元素耐性」を狙う木で、単体の火・冷気・雷の行が手の窓に出ないように",
-    "en": "Simulator tree: trees targeting \"any Elemental Resistance\" no longer offer single Fire/Cold/Lightning rows in the craft window"
    }
   ]
  }

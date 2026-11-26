@@ -1,4 +1,10 @@
 {
+  "0.1.814": [
+    "In the simulator tree, Omen of Whittling combined with Omen of Sinistral/Dextral Erasure now also splits by the junk mod's level into lower / same / higher.",
+    "Fixed the simulator tree reading a junk mod as one of your goal mods when using Omen of Whittling, which created impossible \"goal mod removed\" branches.",
+    "Fixed the odds of Omen of Whittling branches when your goal includes \"any elemental resistance\".",
+    "In the simulator, you can now pick a resistance flux from a mod's \"Add\" menu in the goal item. Flux in the tree now works like any other currency: use it whenever it applies and mark the result as complete."
+  ],
   "0.1.813": [
     "Simulator tree: when a Flux-converted mod falls short of the goal tier, it now shows with a \"low tier\" tag and you can keep building from it",
     "Daily goal mods now show the lowest value of their tier. Reaching the tier is enough to complete, so no need to raise the value",
