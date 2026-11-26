@@ -8,7 +8,7 @@ import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "..
 import { essenceTierVerdict } from "../../../services/craft-stage/apply-essence";
 import { aimHeldOn, isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
-import { goalFluxed } from "../../../services/simulator/tree/tree-goal-flux";
+import { goalFluxAims, goalFluxed } from "../../../services/simulator/tree/tree-goal-flux";
 import { aimKey, type Aim, type Hand, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { heldSets } from "../../../services/simulator/tree/tree-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
@@ -155,16 +155,18 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 当たりの箱も見本の ☑ で付いた狙いだけを狙い (S-22・S-60)。前は完成形の狙い全部を数え、☑ していない投射物ダメージがフラクチャーの当たりの箱で狙いの名前になった (11-05 動画の木 b11)
   // ルーンの手の後の箱は親の箱の見方を借りるが、☑ の印はその箱の見本で引く (markId。親の id では見本が違い引けず、狙い全部に戻った)
   const hitAm = box?.id && box.out === "hit" ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
-  const hitHeld = hitAm ? [...(doc.memoAims ?? []), ...singleEleAims(doc)].filter((g) => hitAm.has(markOf(doc, g))) : null;
+  // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙いも完成形の狙い (見本の形、S-31k ③。☑ なら名前、無ければほかの手と同じ外れ)
+  const goalsX: Aim[] = [...(doc.memoAims ?? []), ...(flag("fluxBtn" as Flag) ? goalFluxAims(d, doc) : [])];
+  const hitHeld = hitAm ? [...goalsX, ...singleEleAims(doc)].filter((g) => hitAm.has(markOf(doc, g))) : null;
   // 以降の箱でも見本に付いている置き石は狙い (S-33)。ルーンの手の後の箱も ☑ はその箱の見本で引く (markId。親の id で引くと遺産のルーンの後のソケット効果が「外れ MOD」と出た、11-06 ワンド b12)
   const pam = box?.id ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
   const placed = pam ? placedAims(d, doc).filter((a) => pam.has(markOf(doc, a))) : [];
   // 完成形と同じ MOD の置き石 (S-33h) は名前の印の組に入らないので、冒涜で付いている間は札だけ置き石の名前 (外れ MOD にしない)
   for (const g of doc.memoAims ?? []) if (stoneHeld(d, doc, g, it)) placed.push(...goalStones(d, doc).filter((x) => sameAimMod(d, x, g)));
   // 外れ MOD の札は外れの式 1 本 (tree-miss の isMissMod): ここで決めた当たりに数える札 (☑ の狙い・置き石・この箱の当たりの札) に当たらない MOD
-  const missList: Aim[] = [...(missBox ? held : hitHeld ?? [...aimsOf(d, doc), ...(doc.memoAims ?? [])]), ...placed, ...(ownAim ? [ownAim] : [])];
+  const missList: Aim[] = [...(missBox ? held : hitHeld ?? [...aimsOf(d, doc), ...goalsX]), ...placed, ...(ownAim ? [ownAim] : [])];
   const miss = missAims(d, missList), bad = targetsOf(d, unwanted.map((u) => ({ modId: u, tier: 99 }))), o = aimOpts(d);
-  const goalMiss = aimedMiss(d, doc), goalAll = missAims(d, doc.memoAims ?? []); // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ
+  const goalMiss = aimedMiss(d, doc), goalAll = missAims(d, goalsX); // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ
   /** ✦ の MOD を完成形の「いずれか」が取っていればその狙い (取る順は品全体で、eleClaimOf) */
   const goalsM = (doc.memoAims ?? []).some((g) => g.anyEle) ? missAims(d, doc.memoAims ?? []) : null;
   let fracClaim: ReturnType<typeof eleClaimOf> | null = null;
