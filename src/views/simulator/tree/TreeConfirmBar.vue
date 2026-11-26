@@ -22,6 +22,9 @@ const left = computed(() => props.groups.filter((g) => !props.acked.has(g.key)).
 /** 今カードを出している要確認 (-1 = 閉じている) */
 const at = ref(-1);
 watch(() => props.groups.map((g) => g.key).join("|"), () => { at.value = -1; });
+/** (スイッチ checkCard) 輪の道 ①②③ を開いているか (既定は閉じ。次の要確認へ移ると閉じる) */
+const detail = ref(false);
+watch(at, () => { detail.value = false; });
 const card = computed(() => (at.value >= 0 ? props.groups[at.value] ?? null : null));
 const seen = computed(() => !!card.value && props.acked.has(card.value.key));
 /** 木に描かれている箱か (重ねた兄弟の後ろの箱は描かれない) */
@@ -55,8 +58,12 @@ function keep(): void {
       <button type="button" data-tree-confirm-close class="absolute right-1.5 top-1.5 z-10 rounded px-1 text-[14px] leading-none text-red-100/50 hover:text-red-50" :aria-label="tr('閉じる', 'Close')" @click="at = -1">✕</button>
       <TreeRunCard plain tone="stop" class="!mt-0 !p-2" :n="words.step" :unit="tr('段目', '')" :label="tr('要確認', 'review')">
         <span class="pr-5">{{ tr(`${words.step} 段目 `, `Step ${words.step} `) }}<span class="text-sky-300">{{ words.hand }}</span>{{ tr(" から先が完成に進まない", ": nothing after it reaches done") }}<span v-if="seen" class="ml-1.5 font-normal text-emerald-300/80">{{ tr("✓ 見た", "✓ Seen") }}</span></span>
-        <template #sub><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug">{{ l }}</span></template>
-        <template #more><span data-confirm-why class="block font-bold">{{ words.why }}</span><span data-confirm-fix class="mt-0.5 block text-amber-200">{{ words.fix }}</span></template>
+        <!-- 上段に訳と直し方、①②③ の輪の道は「詳細」で開く (既定は閉じ。オーナー 11-27「アドバイスと直し方を上段にもっていって詳細ボタンで１から３を開くようにしようか」) -->
+        <template #more>
+          <span data-confirm-why class="block font-bold">{{ words.why }}</span><span data-confirm-fix class="mt-0.5 block text-amber-200">{{ words.fix }}</span>
+          <button type="button" data-tree-confirm-detail class="mt-1 block text-[11px] text-red-200/80 underline-offset-2 hover:text-red-50 hover:underline" :aria-expanded="detail" @click="detail = !detail">{{ detail ? tr("▾ 詳細を閉じる", "▾ Hide details") : tr("▸ 詳細 (輪の道 ①〜③)", "▸ Details (the loop, ①–③)") }}</button>
+          <span v-if="detail" data-confirm-paths class="mt-1 block border-t border-red-300/20 pt-1"><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug text-red-100/75">{{ l }}</span></span>
+        </template>
         <template v-if="!seen" #foot>
           <button type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown?.head ?? card.head)">{{ tr("その箱へ", "Go to box") }}</button>
           <button v-if="shown?.aimBox" type="button" data-tree-confirm-hand class="g-btn sm" @click="emit('hand', shown!.aimBox!)">{{ tr("手を開いて ☑ を付ける", "Open the craft and tick a target") }}</button>
