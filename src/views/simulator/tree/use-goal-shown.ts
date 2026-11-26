@@ -4,7 +4,7 @@
  * 品質が欲しい人は自分で木にブリーチを打つ。前は上限を 11% 以上超える時に「途中で消える」の行を自動で足していた)
  */
 import { computed } from "vue";
-import type { StageItem, StageMod } from "../../../services/craft-stage/engine";
+import { aimHits, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { useTree } from "./use-tree";
@@ -12,6 +12,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { fluxed, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
 import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 import { aimRows, bundleTag, craftBundle, desecratedBundle, desecratedTag, isCraftAim, isDesecratedAim } from "./tree-way-mods";
+import { flag, type Flag } from "../../../web/release-flags";
 
 export function useGoalShown() {
   const t = useTree();
@@ -40,6 +41,11 @@ export function useGoalShown() {
   const eleAll = computed(() => (t.doc.value.memoAims ?? []).filter((a) => a.anyEle));
   const item = computed((): StageItem | null => fluxView.value?.item ?? plainItem.value);
   /** 完成形に置いた耐性フラックス (S-31k 案 A、スイッチ goalFlux): カードは狙いの耐性をエンジンで変えた形。MOD 一覧・手の窓の狙いは変える前のまま */
+  /**
+   * (スイッチ fluxBtn) 完成形にフラックスを置いた時の「いずれか」の本の借りた modId。どのフラックスでも結果はその元素 (虚無は混沌) なので、
+   * カードは「いずれか」の札でなく変えた後の耐性 + 札「フラックス ← いずれかの元素耐性」
+   */
+  const anyFlux = computed((): Set<string> => (flag("fluxBtn" as Flag) && goalFluxOf(t.doc.value) ? new Set(eleAll.value.map((a) => a.modId)) : new Set()));
   const fluxView = computed(() => { const d = s.data.value, k = goalFluxOf(t.doc.value), it = plainItem.value; return d && k && it ? fluxed(d, it, k) : null; });
   const plainItem = computed((): StageItem | null => {
     const g = t.goalItem.value?.item, doc = t.doc.value;
@@ -59,17 +65,24 @@ export function useGoalShown() {
   });
   /** フラックスで変えた行の札「フラックス ← 火耐性」(行ごと = modId|変える前の文、StageItemCard の tagOf。名前は変える前の MOD の文から数値を除いた物) */
   const fluxTags = computed((): Array<readonly [string, RowTag]> => {
-    const fv = fluxView.value;
-    return (fv?.pairs ?? []).map(({ from, to }) => {
-      const was = modText(from).replace(/[+-]?\d+(\.\d+)?%?/g, "").replace(/^\s*to\s+/i, "").replace(/\s+/g, " ").trim();
-      return [`${to.modId}|${to.convertedFrom ?? ""}`, { text: tr(`フラックス ← ${was}`, `Flux ← ${was}`), tone: "info", title: tr(`完成形は最後に打つフラックスで変えた形 (狙いは変える前の ${was})`, `The final item after the last Flux (the target is ${was} before it)`) } as RowTag] as const;
+    const fv = fluxView.value, any = anyFlux.value;
+    const tagOf = (was: string): RowTag => ({ text: tr(`フラックス ← ${was}`, `Flux ← ${was}`), tone: "info", title: tr(`完成形は最後に打つフラックスで変えた形 (狙いは変える前の ${was})`, `The final item after the last Flux (the target is ${was} before it)`) });
+    const anyWas = tr("いずれかの元素耐性", "any Elemental Resistance");
+    const out: Array<readonly [string, RowTag]> = (fv?.pairs ?? []).map(({ from, to }) => {
+      // 「いずれか」の本は借りた元素の名前でなく「いずれかの元素耐性」(仮の火を出さない、11-26 オーナー)
+      const was = [...any].some((id) => aimHits(from, { modId: id, minTierIndex: 0 })) ? anyWas : modText(from).replace(/[+-]?\d+(\.\d+)?%?/g, "").replace(/^\s*to\s+/i, "").replace(/\s+/g, " ").trim();
+      return [`${to.modId}|${to.convertedFrom ?? ""}`, tagOf(was)] as const;
     });
+    // 借りた元素がフラックスの元素と同じ「いずれか」の本 (火炎 + 借りた火) は変わらないが、完成形はその元素の耐性 = 名前のまま札だけ
+    const changed = new Set((fv?.pairs ?? []).map((p) => p.from.modId));
+    for (const id of any) if (!changed.has(id)) out.push([id, tagOf(anyWas)] as const);
+    return out;
   });
   /** 束の札 (クラフト MOD「どれか n つ残る」・冒涜「どれか 1 つ」) */
   const tags = computed((): Map<string, RowTag> | null => {
     // いずれかの元素耐性の札 (S-10h ③)。カードは本ごとの行に「いずれかの元素耐性 (幅)%」(2 本以上は頭に ①②、スイッチ eleNoMark の外は番号なし。E-112・S-10h ①・S-10h2 ⑥)
     const b = bundle.value, ds = desecrated.value, ea = eleAll.value, n = ea.length, fx = fluxTags.value;
-    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...ea.map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
+    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...(anyFlux.value.size ? [] : ea).map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
   });
   /**
    * カードの並びの束 (StageItemCard の rowGroup): エッセンス・合金の MOD (束でなくても全部) = 1 で、ふつうの MOD の下・冒涜の上に

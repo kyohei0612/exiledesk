@@ -25,7 +25,7 @@ watch(() => props.ef.steps.value[0]?.tier, (x) => { if (x && !props.ef.steps.val
 function onTier(v: number): void { if (n.value) props.ef.setTierAll(v); else pending.value = v; }
 /** 置いている本の付け方 (1 本目の。置いていなければ null) */
 const here = computed((): AttachWay | null => wayOfAim(props.ef.placed.value[0]));
-/** 耐性フラックス (S-31k ①、スイッチ fluxBtn): 付け方の下に「◇ フラックス」、選ぶと小窓がフラックスを選ぶ形に (完成形に置く先頭の元素をエンジンで変える物だけ) */
+/** 耐性フラックス (S-31k ①、スイッチ fluxBtn): 付け方の下に「◇ フラックス」、選ぶと小窓がフラックスを選ぶ形に (火・冷気・雷のどれかを変える物 = 4 つ) */
 const fx = useFluxPick({ modId: () => props.ef.lead.value, tier: () => tier.value, aim: () => props.ef.placed.value[0], block: () => (props.ef.room.value < 1 ? tr("サフィックスの空きが無い", "No free suffix slot") : null), ef: props.ef });
 const fluxMode = ref(false);
 function pickFlux(k: string): void { const b = fx.choose(k); if (b) { why.value = b; return; } close(); }

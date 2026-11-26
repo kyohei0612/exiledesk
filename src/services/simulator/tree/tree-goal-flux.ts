@@ -4,7 +4,7 @@
  * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
  * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
  */
-import { applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { anyEleIds, applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
 import { flag } from "../../../web/release-flags";
@@ -41,6 +41,15 @@ export function fluxKeysOf(data: PatchData, base: string, itemLevel: number, mod
   if (keysMemo.size > 2000) keysMemo.clear();
   keysMemo.set(memo, out);
   return out;
+}
+
+/**
+ * 「いずれかの元素耐性」の段を変える耐性フラックス (火・冷気・雷のどれで付いても、そのどれかを変える物 = 火炎・冷却・雷撃・虚無の 4 つ)。
+ * 先頭の元素 (仮の火) だけで引くと火炎が出なかった (11-26 オーナー「仮で置く処理やめて？いずれか耐性で処理してくれ」)
+ */
+export function fluxKeysOfAny(data: PatchData, base: string, itemLevel: number, modId: string, tier: number): string[] {
+  const got = new Set(anyEleIds(data, modId).flatMap((id) => fluxKeysOf(data, base, itemLevel, id, tier)));
+  return GOAL_FLUX_KEYS.filter((k) => got.has(k));
 }
 
 const aimMemo = new Map<string, Aim[]>();
