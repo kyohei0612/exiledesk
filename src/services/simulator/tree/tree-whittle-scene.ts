@@ -11,10 +11,10 @@ import { aimedList, missAims, type MissAims } from "./tree-miss";
 import { aimKey, boxAims, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 import { handWhittleSide, isWhittleHand, lvPart, stripLv, whittleAimed } from "./tree-whittle";
 import type { StageItem, StageSide } from "../../craft-stage/engine";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** (S-65c7 ①、スイッチ whittleSideLv) 側のお告げの削減も帯 (低い・同じ・高い) に割る。閉じている間は前の 2 パターン (側のお告げの削減は 1 枠) */
-export const sideLv = (): boolean => flag("whittleSideLv" as Flag);
+export const sideLv = (): boolean => flag("whittleSideLv");
 
 /** 兄弟の枠の組の鍵: 種類・当たりの狙い (当たりは狙いごとに別の組)・枠 (l:) を外した鍵 */
 export const frameGroupKey = (c: Pick<TreeBox, "out" | "aim" | "anyOf" | "junkKey">): string => `${c.out}|${c.out === "hit" ? boxAims(c).map(aimKey).join(",") : ""}|${stripLv(c.junkKey) ?? ""}`;
