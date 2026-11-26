@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュのフラックスで低ティアになった MOD を続けて組める (スイッチ fluxLow、S-31h ⑤、要望 r/Arxl3TMg。オーナー 11-26「各自バグだと思うから修正してくれ」、見た目 11-26「フラックスOK」) | 35ed04c7c | シミュレーターのツリーで、耐性フラックスで変わった MOD が完成形の段に届かない時、「低ティア」の札を付けて出し、その先も続けて組めるようにしました | Simulator tree: when a Flux-converted mod falls short of the goal tier, it now shows with a "low tier" tag and you can keep building from it |
 | デイリーの完成形の数値を段の下限で (スイッチ dailyLowValue、D-60e2。オーナー 11-26「完成形のティアも下限で出してあげてそのティアの」、見た目 11-26「基本全てティア下限で、乱数のみもちろんランダムで」) | 0e0ca698d・4d757e0c6 | デイリーのお題の完成形に出す数値を、その段の一番低い数値にしました。段に入れば完成なので、数値を上げる手は要りません | Daily goal mods now show the lowest value of their tier. Reaching the tier is enough to complete, so no need to raise the value |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
