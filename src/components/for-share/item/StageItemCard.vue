@@ -45,6 +45,8 @@ const props = defineProps<{ qualityRow?: boolean; /** modsOnly でもソケッ�
 const fitOn = computed(() => !props.tightTier);
 const toggleOf = (m: StageMod): RowToggle | null => (!m.unrevealed ? props.rowToggles?.get(m.modId) ?? null : null);
 /** 行の札の色 */
+/** 行の札 (modId で引く。フラックスで変わった行は「modId|変える前の文」で先に引く = 同じ MOD が 3 本並んでも行ごとに札、シミュの完成形 S-31k) */
+const tagOf = (m: StageMod): RowTag | undefined => (m.convertedFrom ? props.rowTags?.get(`${m.modId}|${m.convertedFrom}`) : undefined) ?? props.rowTags?.get(m.modId);
 const ROW_TAG_TONE: Record<RowTag["tone"], string> = { bad: "bg-rose-500/25 text-rose-200", warn: "bg-amber-500/25 text-amber-100", good: "bg-emerald-500/25 text-emerald-200", info: "bg-sky-500/20 text-sky-100" };
 /** replace の札を行の名前にする時の文字の色 */
 const ROW_TAG_TEXT: Record<RowTag["tone"], string> = { bad: "text-orange-400" /* 外れ MOD はオレンジ (11-10 オーナー「外れＭＯＤもあと色変えてあっげ無いとねオレンジに」、消える候補は赤 = stage-doomed) */, warn: "text-amber-200", good: "text-emerald-300", info: "text-sky-200" };
@@ -148,7 +150,7 @@ const tierNo = (m: StageMod): string => tierLabel(m).replace(/^T/, "");
 /** 行の左の札 (P3・S2)。tierAtLeast なら「S2 以上」/「S2+」(1 と、エッセンス・合金の 0 はそのまま。10-25 オーナー「P0 以上」が変) */
 const sideTier = (r: { side: string; m: StageMod }): string => {
   // 札が段を出さないと言う行 (シミュの外れ MOD、S-82b) は側の字だけ
-  const n = props.rowTags?.get(r.m.modId)?.noTier ? "" : tierNo(r.m);
+  const n = tagOf(r.m)?.noTier ? "" : tierNo(r.m);
   return `${r.side === "プレフィックス" ? "P" : "S"}${n}${props.tierAtLeast && n && n !== "1" && n !== "0" ? tr(" 以上", "+") : ""}`;
 };
 const isRareNew = (m: StageMod): boolean => isNew(m) && chanceOf(m) != null && isRareChance(chanceOf(m)!);
@@ -232,7 +234,7 @@ const fracRows = computed(() => {
   const hit = g?.length ? rows.value.filter((r) => g.includes(r.m.modId)) : [];
   return hit.length >= 2 ? hit : [];
 });
-/** ✦ のまとめ行・小窓の行の名前: 札が行の名前を替える時 (「いずれかの元素耐性」、S-10h2 ④) は札の文、無ければ MOD の文 */ const fracText = (r: { m: StageMod; text: string }): string => (props.rowTags?.get(r.m.modId)?.replace ? props.rowTags.get(r.m.modId)!.text : r.text);
+/** ✦ のまとめ行・小窓の行の名前: 札が行の名前を替える時 (「いずれかの元素耐性」、S-10h2 ④) は札の文、無ければ MOD の文 */ const fracText = (r: { m: StageMod; text: string }): string => (tagOf(r.m)?.replace ? tagOf(r.m)!.text : r.text);
 const plainRows = computed(() => (fracRows.value.length ? rows.value.filter((r) => !fracRows.value.includes(r)) : rows.value));
 /**
  * まとめた行を枠ごとに開く (S-11c、スイッチ fracSplit。オーナー 11-13「フラクチャー３MOD、P1狙いMOD×３P1狙いMOD×３の３つならべないと」)。
@@ -241,7 +243,7 @@ const plainRows = computed(() => (fracRows.value.length ? rows.value.filter((r) 
 const fracSplit = computed(() => {
   const fr = fracRows.value;
   if (!fr.length) return null;
-  const names = fracNames(fr.map((r) => r.text), fr.map((r) => (props.rowTags?.get(r.m.modId)?.replace ? fracText(r) : null))).join(" / ");
+  const names = fracNames(fr.map((r) => r.text), fr.map((r) => (tagOf(r.m)?.replace ? fracText(r) : null))).join(" / ");
   const sides = [...new Set(fr.map((r) => (r.side === "プレフィックス" ? "P" : "S")))];
   const tags = new Set(fr.map((r) => sideTier(r)));
   const one = sides.length === 1 ? (sides[0] === "P" ? "text-stage-prefix" : "text-stage-suffix") : "";
@@ -403,18 +405,18 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <!-- 消える候補は文字をオレンジに (フラクチャーのくすんだ金色と被らない色。2026-10-07 オーナー「光るの文字にしようか、フラクチャーの色被らんようにオレンジで」) -->
             <!-- 未発現はゲームと同じく緑の崩れた文字 (中身は分からない。ホバーで「未発現の冒涜 MOD (側)」。2026-10-17 オーナー「アイテムについた冒涜未発現はこの感じ、全体的に緑」) -->
             <!-- 札で名前を替えた行 (外れ MOD など) も、消える候補ならオレンジ (10-27 シミュの手の窓で消去を持った時に外れの行だけ色が付かなかった) -->
-            <span v-if="rowTags?.get(r.m.modId)?.replace" data-row-tag-name :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : r.m.fractured && rowTags.get(r.m.modId)!.tone === 'info' ? '' : ROW_TAG_TEXT[rowTags.get(r.m.modId)!.tone]" :title="rowTags.get(r.m.modId)!.title">{{ rowTags.get(r.m.modId)!.text }}</span>
+            <span v-if="tagOf(r.m)?.replace" data-row-tag-name :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : r.m.fractured && tagOf(r.m)!.tone === 'info' ? '' : ROW_TAG_TEXT[tagOf(r.m)!.tone]" :title="tagOf(r.m)!.title">{{ tagOf(r.m)!.text }}</span>
             <!-- ✦ の行の「いずれか」などの名前 (tone info) は札の青を付けず行のフラクチャーの色のまま (11-24 オーナー「ツリーでもフラクチャー色にならない」r/YiLfv7uj) -->
             <!-- 未発現も消える候補ならオレンジ (削減のお告げは未発現を MOD レベル 1 で数える E-33。11-06 オーナー「なら冒涜未発現もオレンジになるはず」) -->
             <span v-else-if="r.m.unrevealed" data-unrevealed class="font-sans tracking-wider" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : 'text-stage-unrevealed [text-shadow:0_0_6px_rgba(140,220,80,0.75)]'" :title="r.text">{{ UNREVEALED_GLYPHS }}</span>
             <span v-else-if="r.shown" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : ''" :title="tr('素の値 (上乗せを抜いた値)。小さい数字は品質・効果・聖別で盛った値', 'Base value (without boosts). The small number is the boosted value')">{{ r.text }}<span data-boosted-value class="ml-1 text-[10px] tabular-nums text-stage-boost">({{ r.shown }})</span></span>
             <span v-else :class="[isDoomed(r.m) ? 'font-bold text-stage-doomed' : '']" :title="r.boosted ? tr(`品質で伸びた数値 (素は ${modText(r.m)})`, `Boosted by quality (base: ${modText(r.m)})`) : undefined">{{ r.text }}</span>
-            <span v-if="rowTags?.get(r.m.modId)?.after" data-row-tag-after class="ml-1.5 whitespace-nowrap align-middle font-sans text-[12px] font-bold not-italic" :style="{ color: `rgb(${rowTags.get(r.m.modId)!.after!.rgb})`, textShadow: `0 0 6px rgba(${rowTags.get(r.m.modId)!.after!.rgb},0.7)` }" :title="rowTags.get(r.m.modId)!.after!.title">{{ rowTags.get(r.m.modId)!.after!.text }}</span>
+            <span v-if="tagOf(r.m)?.after" data-row-tag-after class="ml-1.5 whitespace-nowrap align-middle font-sans text-[12px] font-bold not-italic" :style="{ color: `rgb(${tagOf(r.m)!.after!.rgb})`, textShadow: `0 0 6px rgba(${tagOf(r.m)!.after!.rgb},0.7)` }" :title="tagOf(r.m)!.after!.title">{{ tagOf(r.m)!.after!.text }}</span>
             <span v-if="look(r.m).tag" class="whitespace-nowrap align-middle text-[10px] opacity-80" :class="modsOnly ? 'st-mo-tag ml-1' : 'ml-1.5'">{{ look(r.m).tag }}</span>
             <span v-for="t in r.tags" :key="t" class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] not-italic" :class="TAG_STYLE[t]!.cls">{{ tagLabel(t) }}</span>
             <!-- 押せる札 (rowToggles): 文の続きなので、入らなければ v-fit-text が文と一緒に字を縮め、下限でも入らなければ行の下へ折る (メモ feedback-shrink-then-wrap) -->
             <button v-if="toggleOf(r.m)" type="button" data-row-toggle :aria-pressed="toggleOf(r.m)!.on" :disabled="toggleOf(r.m)!.disabled" class="g-plain ml-1.5 inline-block whitespace-nowrap rounded border px-1.5 py-px align-middle font-sans text-[10px] leading-[1.4] not-italic transition disabled:cursor-not-allowed disabled:opacity-35 max-md:px-2 max-md:py-0.5 max-md:text-[11px]" :class="toggleOf(r.m)!.on ? 'border-amber-300/70 bg-amber-500/25 text-amber-100' : 'border-white/20 bg-black/40 text-white/70 hover:border-amber-300/50 hover:text-white/90'" :title="toggleOf(r.m)!.title" @click.stop="emit('toggle', r.m.modId)" @contextmenu.stop>{{ toggleOf(r.m)!.text }}</button>
-            <span v-if="rowTags?.get(r.m.modId) && !rowTags.get(r.m.modId)!.replace" data-row-tag class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] font-sans not-italic" :class="ROW_TAG_TONE[rowTags.get(r.m.modId)!.tone]" :title="rowTags.get(r.m.modId)!.title">{{ rowTags.get(r.m.modId)!.text }}</span>
+            <span v-if="tagOf(r.m) && !tagOf(r.m)!.replace" data-row-tag class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] font-sans not-italic" :class="ROW_TAG_TONE[tagOf(r.m)!.tone]" :title="tagOf(r.m)!.title">{{ tagOf(r.m)!.text }}</span>
           </span>
           <!-- 右端 (↓・確率・×) は行ごとに中身が違うので枠の幅を決めておき、真ん中の文字をどの行もそろえる (2026-10-17 オーナー「% が無いからずれた、枠幅決めて中央ぞろえ」) -->
           <span v-if="!modsOnly || removable || chanceOf(r.m) != null" class="flex shrink-0 items-center justify-end gap-1" :class="sideColW">
