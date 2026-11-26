@@ -13,7 +13,7 @@ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue"
 import CurrencyShelf from "../../../components/for-share/shelf/CurrencyShelf.vue";
 import HeldOmens from "../../../components/for-share/shelf/HeldOmens.vue";
 import HeldCursor from "../../../components/for-share/shelf/HeldCursor.vue";
-import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem } from "../../../services/craft-stage/engine";
+import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
 import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
@@ -25,14 +25,14 @@ import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./Tr
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
 import { RESULT, RESULT_CAT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same";
-import { putMiss } from "./tree-row-tags"; import { aimedMiss, isMissMod } from "../../../services/simulator/tree/tree-miss"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
+import { heldTags } from "./tree-gone-tags"; import { goneOn } from "./tree-row-tags"; import { aimedMiss } from "../../../services/simulator/tree/tree-miss"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree";
 import { useSimShelf } from "../use-sim-shelf";
 import { infiniteAim } from "../../../services/simulator/tree/tree-outcome";  import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
 import { gradeKindOf, gradeOnly } from "../../../services/simulator/tree/tree-grade-keep";
 import { afterQualityOf, autoCatOf, dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, preFillOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
-import { modText, tr } from "../../../i18n/lang"; import { eleDailyText, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
+import { tr } from "../../../i18n/lang"; import { isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { stageHelp } from "../../../state/for-share/craft-stage-help";
 import { useViewOnly } from "../../../utils/view-only";
 import { simOp } from "../../../web/track";
@@ -64,25 +64,12 @@ const cardOf = (it: StageItem): StageItem => (s.data.value ? fixedValues(s.data.
 // 削減の手前の枠の印 (比べる相手・▼＝▲、S-65c ⑧) は持った手の札で替えた後にも同じ作りで付け直す (替える所が「比べる相手」を消し、外れ MOD の札を印の無い札で上書きしていた。11-10 オーナー「ここでもリンクさせてくれ」)
 const rowTags = (it: StageItem | null) => { if (!s.data.value || !it) return null; const c = cardFor(s.data.value, t.doc.value, props.boxId, it); return lvRowTags(s.data.value, t.doc.value, props.boxId, c.item, removeTags(c.item, c.tags)); };
 /**
- * 消去を持った時は、フラクチャー以外で ☑ の無い MOD を全部「外れ MOD」と出し、☑ の MOD はふだんの表示 (狙い) に戻す。☑ を変えるとすぐ変わる
- * (10-27 夜オーナー「全部消えてよいなら持った瞬間に外れ MOD 表示、残したい MOD に ☑ で狙い表示」。スイッチ heldTags)
+ * 残したい MOD を選ぶ手を持った時のカードの札 (☑ を変えるとすぐ変わる。10-27 夜オーナー、スイッチ heldTags)。作りは tree-gone-tags (S-27h、スイッチ goneTag = ☑ の無い候補は名前 + 「消えてもいい」)。
+ * ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。替えるのは消えうる候補の MOD だけ (光のお告げなら冒涜だけ、S-27b)
  */
-function removeTags(it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> {
-  // 確定で消える (候補 1 つ) は聞かないので替えない。替えるのは消えうる候補の MOD だけ (光のお告げなら冒涜だけ、S-27b)
-  // パーフェクトエッセンスは ☑ しなかった元の MOD も名前のまま (入れ替わって消えるだけ。S-29 のエッセンスの枝、11-07 オーナー「MODは固定だからハズレMODって出さんよね」)
-  if (!keepAsk.value || k.isSwap.value) return tags;
-  const keep = new Set([...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)), out = new Map(tags);
-  // ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。外れのままなのは狙いでない外れ MOD だけ (外れの式 1 本 = 完成形の狙いに当たらない)
-  const goals = aimedMiss(s.data.value!, t.doc.value);
-  for (const m of [...it.prefixes, ...it.suffixes]) {
-    if (m.fractured || m.unrevealed || !cand.has(m.modId)) continue; // 未発現の枠は元の文のまま (木の箱のカード treeRowTags と同じ。11-21 オーナー「今のルール通りで」)
-    // 残したい外れも札のまま。☑ の無い候補は選んで付けた MOD (エッセンス・冒涜・合金) も狙いも外れ MOD (11-07 オーナー「残したいMODで選択したらその他をハズレMOD扱いだろ」。
-    // 前は選んで付けた MOD だけ名前のまま残した)。候補の外 (お告げで触らない側) は替えない。完成形に無いエッセンスの MOD もこの手で ☑ しないので外れ MOD (S-33c、11-07 夜)
-    if (keep.has(m.modId)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; /* 「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④) */ if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); }
-    else { const mt = eleDailyText(s.data.value!, t.doc.value, m.modId, modText(m)); putMiss(s.data.value!, out, t.doc.value, m, tr(`消えてよい MOD: ${mt}`, `May be removed: ${mt}`), { evenChosen: true }); } // デイリーの「いずれか」の木は元素の語を替える (D-06e ⑤)
-  }
-  return out;
-}
+/** 残したい MOD・消えうる候補の見分け (品の MOD の modId で引く。前の removeTags の keep・cand と同じ) */
+const keepOf = () => { const keep = new Set([...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.has(m.modId), cand: (m: StageMod) => cand.has(m.modId), n: k.choices.value.length }; };
+const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, isSwap: k.isSwap.value, ...keepOf() }, aimedMiss(s.data.value!, t.doc.value));
 /** 当たりの MOD が決まっていない当たりの箱 (棚は出さずに先に MOD を選ばせる、tree-hand-plan の needAimOf) */
 const needAim = computed(() => needAimOf(t.doc.value, props.boxId, sample.value?.note));
 const held = ref<string | null>(props.current?.currency ?? null); /** カタリストの手の「何 % まで」(S-31b、スイッチ catHand) */ const catTo = ref(props.current?.quality ?? 0);
@@ -471,7 +458,7 @@ function ok(): void {
         <div class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-4 text-center">
           <p class="break-words text-[12px] text-sim-dim">{{ hand ? handLabel(hand) : handName(held) }}</p>
           <h2 class="mt-1 text-[17px] font-bold text-[#f0e4c8]">{{ tr("残したい MOD", "Mods to keep") }}</h2>
-          <p class="mt-1 break-words text-[12px] text-sim-dim">{{ tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は外れ MOD", "A ☑ mod removed = Target lost; unchecked mods are misses") }}</p>
+          <p class="mt-1 break-words text-[12px] text-sim-dim">{{ (goneOn() ? tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は消えてもいい", "A ☑ mod removed = Target lost; unchecked mods may go") : tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は外れ MOD", "A ☑ mod removed = Target lost; unchecked mods are misses")) }}</p>
           <div class="mt-3"><TreeKeepList big :k="k" :adds="addLabels" /></div>
           <p v-if="kind && !fracStopNote(s.data.value, t.doc.value, item, hand)" class="mt-2 break-words text-[12px] opacity-70">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
           <p v-if="problem" class="mt-1 break-words text-[12px] text-rose-200/90">{{ tr(`この箱では打てない: ${problem}`, `Can't be used on this box: ${problem}`) }}</p>

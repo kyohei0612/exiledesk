@@ -18,7 +18,7 @@ import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } f
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
 import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
-import { useTree } from "./use-tree"; import { flag } from "../../../web/release-flags";
+import { useTree } from "./use-tree"; import { flag, type Flag } from "../../../web/release-flags";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
@@ -50,11 +50,18 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
  * つけたエッセンスはそのままカードに表示させよう。」。前は「外れ MOD (エッセンス)」)。evenChosen = それでも札にする (固定された外れ・道の画面の赤い名前)。
  * cut = 付いた後に残したい MOD を選ぶ手を通ったエッセンスの MOD の札の鍵 aimKey (札にする、cutEssenceOf。midAims は木を回す外では毎回作り直すので物でなく鍵で比べる)
  */
+/** (S-27h) スイッチ goneTag (表 FLAGS の行はデザインの持ち場なので足すまで as Flag で読む。読むのはここ 1 か所) */
+export const goneOn = (): boolean => flag("goneTag" as Flag);
+/** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h、スイッチ goneTag) */
+export const goneTag = (mt: string, why?: string): RowTag => ({ text: tr("消えてもいい", "May go"), tone: "warn", title: why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`) });
 type MissOpts = { evenChosen?: boolean; cut?: ReadonlySet<string> };
 export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): RowTag | null => {
   const mid = opts.evenChosen ? undefined : midAims(d, doc).find((a) => a.modId === m.modId);
   // 外れは中身が何でも同じ箱なので段の数は出さない (S-82b。オーナー 11-20「段はいらんね」)
-  return mid && !opts.cut?.has(aimKey(mid)) ? null : { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
+  if (mid && !opts.cut?.has(aimKey(mid))) return null;
+  // (S-27h、スイッチ goneTag) 残したい MOD を選ぶ手で ☑ されず外れになった完成形に無いエッセンスの MOD は、名前のまま + 「消えてもいい」(オーナー 11-27「狙いMODがハズレMODに代わるの意味わからんし」)
+  if (mid && goneOn()) return goneTag(modText(m), title);
+  return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
 /** 行に外れ MOD の札を置く (完成形に無いエッセンスの MOD は置かない = 文のまま) */
 export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): void => { const t = missTag(d, doc, m, title, opts); if (t) out.set(m.modId, t); };
@@ -133,7 +140,9 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 全部消えてよい消去で作られた箱 (直線の途中と終わり) が「外れ MOD」
   // 候補の外の印 (S-27e) は箱の見本の ☑ で見る (下の外れの箱の見方)
   if (chainBox && !aimedOfCard(d, doc, box!.id!, it)) {
-    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) putMiss(d, out, doc, m, tr(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD: ${eleDailyText(d, doc, m.modId, modText(m))}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`), { cut });
+    // (S-27h、スイッチ goneTag) 名前のある MOD (完成形の狙い・木の手で付けたエッセンスの MOD) は名前のまま + 「消えてもいい」。乱数の外れは「外れ MOD」のまま
+    const named = goneOn() ? missAims(d, [...(doc.memoAims ?? []), ...midAims(d, doc)]) : null;
+    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) if (named && !isMissMod(m, named, it)) out.set(m.modId, goneTag(eleDailyText(d, doc, m.modId, modText(m)), tr(`全部消えてよい${nameOfKey("annul", null)}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`))); else putMiss(d, out, doc, m, tr(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD: ${eleDailyText(d, doc, m.modId, modText(m))}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`), { cut });
     return out;
   }
   const any = box?.anyOf && box.anyOf.length > 1 ? box.anyOf : null;
