@@ -80,6 +80,8 @@ export function autoTarget(doc: TreeDoc, id: string, j: Judge): string | null {
 const openTrunk = (t: TreeBox): boolean => !t.hand && !t.back && !t.done && !t.split && !t.merged && !t.noAutoBack && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
 /** 自動の ↩ の候補 (親 → 浅い段・先に作った箱の順) */
 export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
+  // (S-28m、スイッチ lastOneHand) 消去の結果で消せる MOD が最後の 1 つの箱は自動で戻さず、人が次の手を置く (オーナー 11-28「最後の1枠は自動で戻らないようにする」)
+  if (j.lastOne?.(id)) return [];
   const below = new Set(subtree(doc, id)), p = doc.boxes[id]?.parent ?? null;
   const rank = (t: string): number => (t === p ? 0 : 1);
   const cmp = shallow(doc);
@@ -282,6 +284,8 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
     // (スイッチ joinChainFix、S-50h) 手の無い箱へ付けた自動の ↩ (idealJoin の openTrunk) は、その箱が後で自分も ↩ を持ったら選び直す。
     // そのままだと ↩ を鎖でたどり、自分の親 (idleLoop で外れる箱) へ着いて輪になった (r/VK1opGjg: 紋章の後にルーンを刺した箱 b88 → b87 → b83 = ルーンの箱)
     const tb = doc.boxes[b.back]!;
+    // (S-28m) 消去の最後の 1 つの箱の自動の ↩ (前に保存した木) は外して未設定に (人が手を置く)
+    if (!b.handBack && j.lastOne?.(b.id)) { b.back = null; delete b.autoBack; delete b.merged; changed = true; continue; }
     if (!b.handBack && !tb.hand && !!tb.back) {
       b.back = null; delete b.autoBack; delete b.merged;
       const to = autoTarget(doc, b.id, j);

@@ -27,7 +27,7 @@ import { fluxAimed, fluxOn } from "./tree-flux"; import { onceRune } from "./tre
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
-import { heldGoal } from "./tree-frac-dual";
+import { heldGoal } from "./tree-frac-dual"; import { isLastOne } from "./tree-last-one";
 import { handBlockOn } from "./tree-hand-block";
 import { flag } from "../../../web/release-flags";
 import { modText, tr } from "../../../i18n/lang";
@@ -368,7 +368,7 @@ export interface Judge {
   /** 箱の見本にカタリストの品質が入っているか (品質を上げた後、S-31b) */
   afterQuality(id: string): boolean;
   /** (S-51d、スイッチ catBack) 箱の見本が全部、カタリスト currency を打ち直しても変わらない (同じ種類で品質が上限) か品質を使い切った (0) か。挟むカタリストを自動の ↩ の邪魔にしない */
-  catSkip?(id: string, currency: string): boolean;
+  catSkip?(id: string, currency: string): boolean; /** (S-28m、スイッチ lastOneHand) 消去の結果で消せる MOD が最後の 1 つの箱 = 自動の ↩ を探さない (tree-last-one) */ lastOne?(id: string): boolean;
   /** from の代表の品に to の手が打てるか (自動の ↩ の先を選ぶ時。枠の比べ fitsBox は手を見ないまま、S-60c。11-11 骨の発現の後の外れが骨の箱へ戻って打てなかった) */
   playsAt(from: string, to: string): boolean;
   /** 箱どうし: ✦ で固定された狙いの MOD だけが違い、ほかの中身は同じ (スイッチ fracSplit で分けた合流の写し、S-11b) */
@@ -505,6 +505,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, (doc.memoAims ?? []).filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
     holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every((x) => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))) && !fluxPending(data, doc, x.item); }); }, // 比べるのは完成形の見本の形 (スイッチ fluxBtn = フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ
     afterQuality: (id) => samples(id).slice(0, 1).some((s) => !!s.item.qualityTag && (s.item.catalystQuality ?? s.item.quality ?? 0) > 0),
+    lastOne: (id) => isLastOne(data, doc, id, samples(id)[0]?.item),
     catSkip: (id, cur) => { const ss = samples(id); return ss.length > 0 && ss.every((s) => catalystRoom(s.item, catalystTagOf(cur)).full || catalystOf(s.item).pct <= 0); },
   };
 }
