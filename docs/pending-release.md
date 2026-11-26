@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | デイリーのメンテナンスを窓でなくデイリーの画面の中身に・signal の maint.txt で一斉解除 (D-104 の置き換え。0.1.815 の出しで 1460 の確かめが通らず本番に入っていない、次の出しで入れる。本番は 6c5d679ed の窓の形) | 9ebc15c69 | (更新内容は次の出しで。0.1.815 の「一時メンテナンス中」の文のままでよければ無し) | (same) |
+| シミュの木のエッセンスの MOD (スイッチ essKeep、S-33c・S-65c ④、オーナー 11-26「絵の見た目OK」): ブリーチのエッセンスで付けた MOD も付いた時から名前で出す (箱の題の「外れ (エッセンス・合金) が付いた」に数えない)、残したい MOD に ☑ したエッセンスの MOD を削減の比べる相手に入れる = 外れの MOD レベルで「同じ」「高い」の枠に割れる | f2e0a5efd (表の行 123c700ad) | シミュレーター: ツリーでブリーチのエッセンスなどで付けた MOD が「外れ MOD」と数えられていたのを直しました。残したい MOD に ☑ したエッセンスの MOD は、削減の比べる相手に入り、外れの MOD レベルで枠が分かれるようになりました。 | Simulator: Mods added by Breach essences and other essences in the tree are no longer counted as miss mods. Essence mods you check as mods to keep are now compared in Whittling, so the result splits by the miss mod level. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
