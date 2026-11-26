@@ -68,7 +68,8 @@ const rowTags = (it: StageItem | null) => { if (!s.data.value || !it) return nul
  * ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。替えるのは消えうる候補の MOD だけ (光のお告げなら冒涜だけ、S-27b)
  */
 /** 残したい MOD・消えうる候補の見分け (品の MOD の modId で引く。前の removeTags の keep・cand と同じ) */
-const keepOf = () => { const keep = new Set([...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.has(m.modId), cand: (m: StageMod) => cand.has(m.modId), n: k.choices.value.length }; };
+// (S-27i、スイッチ goneMiss) 候補 1 つで外れに数える手は、札も打つ手と同じ残す MOD (loneKeep) で見る (前は既定の ☑ = 持っている狙いで見て、その 1 つが狙いだと札が出なかった)
+const keepOf = () => { const keep = new Set(loneGone.value ? loneKeep.value.map((a) => a.modId) : [...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.has(m.modId), cand: (m: StageMod) => cand.has(m.modId), n: k.choices.value.length }; };
 const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, isSwap: k.isSwap.value, ...keepOf() }, aimedMiss(s.data.value!, t.doc.value));
 /** 当たりの MOD が決まっていない当たりの箱 (棚は出さずに先に MOD を選ばせる、tree-hand-plan の needAimOf) */
 const needAim = computed(() => needAimOf(t.doc.value, props.boxId, sample.value?.note));
