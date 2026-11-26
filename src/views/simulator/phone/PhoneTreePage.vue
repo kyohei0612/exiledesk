@@ -8,7 +8,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 import Icon from "../../../components/ui/Icon.vue";
 import TreeRunReport from "../tree/TreeRunReport.vue";
-import { RUN_N, useTreeRun } from "../tree/use-tree-run";
+import { runN, useTreeRun } from "../tree/use-tree-run";
 import { craftStage as s } from "../../../state/craft-stage";
 import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import TreeOverlays from "../tree/TreeOverlays.vue";
@@ -159,7 +159,7 @@ const main = computed((): { kind: string; text: string; off?: boolean; go: () =>
   }
   if (c) return null;
   // 全部の道が決まった = 100 人回す (PC と同じ use-tree-run。1 人目が木を進む再生は木が無いので飛ばす)
-  return { kind: "run", text: run.running.value ? tr(`回している ${run.result.value?.n ?? 0} / ${RUN_N}`, `Running ${run.result.value?.n ?? 0} / ${RUN_N}`) : tr(`${RUN_N} 人回す`, `Run ${RUN_N}`), off: !s.data.value || run.running.value || runLocked.value, go: () => void run.run() };
+  return { kind: "run", text: run.running.value ? tr(`回している ${run.result.value?.n ?? 0} / ${runN.value}`, `Running ${run.result.value?.n ?? 0} / ${runN.value}`) : tr(`${runN.value} 人回す`, `Run ${runN.value}`), off: !s.data.value || run.running.value || runLocked.value, go: () => void run.run() };
 });
 /** 箱の質問へ (手のある箱は ②、無ければ親の ②) */
 function goBox(id: string): void {

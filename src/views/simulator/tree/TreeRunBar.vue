@@ -8,7 +8,7 @@ import { computed, ref, watch } from "vue";
 import TreeRunReport from "./TreeRunReport.vue";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { tr } from "../../../i18n/lang";
-import { FEW_N, RUN_N } from "./use-tree-run";
+import { FEW_N, runN } from "./use-tree-run";
 import { simOp } from "../../../web/track";
 import { isOldRecipe } from "../../../services/simulator/tree/tree-built";
 import { useTree } from "./use-tree";
@@ -73,11 +73,11 @@ watch(() => props.running, (on, was) => {
   <!-- 未設定の札 = 一覧の窓の開け閉めだけ (11-08 オーナー「押したら未設定マーク消えるけどツリーの その挙動削除して未設定一覧ってので矢印の挙動に変えてくれ」「未設定もっかい押したら閉じるで」)。
        箱の ! は消さない (前の 10-25 の「押すとオフ」は撤回)。shown = 一覧を開いている。
        スイッチ unsetTopJump の間は出さない (下の「! 未設定 n つ ▸ 次へ」があるので。一覧は箱の右上の ! から。11-14 オーナー「なら上の未設定削除してええやろ」、S-89b) -->
-  <button type="button" data-tree-run class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : test.passed ? tr(`${RUN_N} 人をエンジンで回し、箱ごとに来た人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${RUN_N} times with the engine and overlay how many reached each box (prices: the base price from the summary + current market)`) : tr('未設定を直すと回せる。押すと一覧を開く', 'Fix what is unset to run. Click to open the list')" @click="onRun()">{{ tr(`${RUN_N} 人回す`, `Run ${RUN_N}`) }}</button>
+  <button type="button" data-tree-run class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : test.passed ? tr(`${runN} 人をエンジンで回し、箱ごとに来た人数をツリーの上に重ねて出す (値段は結果のまとめで入れたベースの値段と今の相場)`, `Run ${runN} times with the engine and overlay how many reached each box (prices: the base price from the summary + current market)`) : tr('未設定を直すと回せる。押すと一覧を開く', 'Fix what is unset to run. Click to open the list')" @click="onRun()">{{ tr(`${runN} 人回す`, `Run ${runN}`) }}</button>
   <!-- 試走 = 10 人回す (S-70e ⓪、11-23 オーナー「ボタンの名前は試走って名前にしようかホバーで試走の中身教えてあげる感じで」): 100 人回すと同じ動きで人数だけ 10。押せない時の訳は 100 人回すと同じ (乗せた時に帯の下) -->
-  <button type="button" data-tree-run-few class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : tr(`試走: まず ${FEW_N} 人で回してみる (${RUN_N} 人回すと同じ動きで、早く目安を見る)`, `Trial run: try ${FEW_N} runs first (same as Run ${RUN_N}, a quick estimate)`)" @click="onRun(true)">{{ tr("試走", "Trial run") }}</button><span v-if="renewing" data-tree-old-renew-note class="shrink-0 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("新しい版で組み直してから回します", "Rebuilding with current rules before running") }}</span>
+  <button type="button" data-tree-run-few class="g-btn sm shrink-0 whitespace-nowrap" :disabled="running || !ready || locked" :data-run-locked="locked && !running ? '' : undefined" :title="locked && !running ? undefined : tr(`試走: まず ${FEW_N} 人で回してみる (${runN} 人回すと同じ動きで、早く目安を見る)`, `Trial run: try ${FEW_N} runs first (same as Run ${runN}, a quick estimate)`)" @click="onRun(true)">{{ tr("試走", "Trial run") }}</button><span v-if="renewing" data-tree-old-renew-note class="shrink-0 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("新しい版で組み直してから回します", "Rebuilding with current rules before running") }}</span>
   <span v-if="lockWhy" data-tree-run-why class="shrink-0 whitespace-nowrap text-[12px] opacity-70">{{ lockWhy }}</span>
-  <Teleport defer to="[data-tree-frame]"><TreeRunReport v-if="report && result && !running" :result="result" :test="drive" :note="stopped ? tr(`中止したので ${planned ?? RUN_N} 人のうち終わった ${stopped} 人だけの結果`, `Stopped: results for the ${stopped} of ${planned ?? RUN_N} runs that finished`) : undefined" @close="report = false" @go="(id) => emit('go', id)" /></Teleport>
+  <Teleport defer to="[data-tree-frame]"><TreeRunReport v-if="report && result && !running" :result="result" :test="drive" :note="stopped ? tr(`中止したので ${planned ?? runN} 人のうち終わった ${stopped} 人だけの結果`, `Stopped: results for the ${stopped} of ${planned ?? runN} runs that finished`) : undefined" @close="report = false" @go="(id) => emit('go', id)" /></Teleport>
 </template>
 <style>
 /* 「100 人回す」(TreeRunBar の data-tree-run、灰色で押せない間も) に乗せた時だけ押せない訳を出す (S-70b)。置き場 SimTreePage の帯の送りの中で兄弟 */

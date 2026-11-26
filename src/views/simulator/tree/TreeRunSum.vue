@@ -6,7 +6,7 @@
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { tr } from "../../../i18n/lang";
 import { driveSum } from "./hole-check";
-import { RUN_N } from "./use-tree-run";
+import { runN } from "./use-tree-run";
 import { computed, nextTick, onUpdated, ref, watch } from "vue";
 import { flag } from "../../../web/release-flags";
 
@@ -46,7 +46,7 @@ const MINI ="shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-whi
       <!-- 止まった人・失敗した人も数で並べる (止まりで回すのをやめない、S-205 ③) -->
       <template v-else-if="result">{{ stopped ? tr("中止 · ", "Stopped · ") : "" }}{{ tr(`${result.n} 人: 1 個 ${div(result.perItem)} 神 · 完成 ${pct(result)}%`, `${result.n} runs: ${div(result.perItem)} div/item · ${pct(result)}% done`) }}{{ result.stuck ? tr(` · 止まった ${result.stuck} 人`, ` · ${result.stuck} stuck`) : "" }}{{ result.failed ? tr(` · 失敗 ${result.failed} 人`, ` · ${result.failed} failed`) : "" }}</template>
       <!-- 回す前は「—」を並べず言葉で (壊れて見えた、11-03 オーナー「A でおｋ」、S-70b) -->
-      <template v-else>{{ tr(`${n ?? RUN_N} 人: まだ回していない`, `${n ?? RUN_N} runs: not run yet`) }}</template>
+      <template v-else>{{ tr(`${n ?? runN} 人: まだ回していない`, `${n ?? runN} runs: not run yet`) }}</template>
     </span>
     <button v-if="walk" type="button" data-tree-run-skip :class="MINI" :title="tr('1 人目を見ずに残りを回す', 'Skip run 1 and play the rest')" @click="emit('skip')">{{ tr("飛ばす", "Skip") }}</button>
     </span>

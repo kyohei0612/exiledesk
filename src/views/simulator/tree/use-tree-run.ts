@@ -32,7 +32,7 @@ function freshSeed(): number {
  */
 export const TEST_N = 30;
 /** 割合・費用の青の札の説明 (S-75b・U-18)。木の上の帯と結果のまとめの見出しで同じ。「・」の縦の箇条書きで出る (11-09 オーナー「区切った方が良いね　・　で縦にホバー時の説明」) */
-export const ODDS_NOTE = (n = RUN_N): string[] => [
+export const ODDS_NOTE = (n = runN.value): string[] => [
   tr("ゲームは MOD の付きやすさ (重み) を公表していない", "The game does not publish how likely each mod is (its weight)"),
   tr(`割合・費用は、サイトの重みの目安 (MOD 表の札のとおり) で ${n} 人を回して数えた物`, `Odds and costs come from ${n} runs using the site's estimated weights (see the notes on the mod table)`),
   tr("費用はベースの値段 (結果のまとめで入れる) と今の相場から", "Costs use the base price (entered in the summary) and current market prices"),
@@ -56,10 +56,12 @@ export { runPrice };
  * 木を外から持たせる画面 (デイリーの挑戦、D-41 ④) が回す時の種・値段・ベースの値段 (S-70c)。null = 普段 (押すたびに新しい種・木の相場・木のベースの値段)。
  * price は相場のまま (高貴建て、priceOfKey と同じ形)。神に直すのは runPrice。入れた画面が出る時に null に戻す
  */
-export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"] };
+export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 50 人)。無ければ RUN_N */ n?: number };
 /** 1 人目が進んでいる所 (今いる箱・何手目 / 全部・着いた時の費用 神・1 箱の間 ms・通った箱)。PC の木とスマホの全体図が同じ物を描く */
 export type TreeRunWalk = { box: string; step: number; total: number; cost: number; ms: number; trail: ReadonlySet<string> };
 export const treeRunRig = shallowRef<TreeRunRig | null>(null);
+/** 普段の回しの人数 (回すボタン・ホバー・まとめの字もこれ)。treeRunRig の n、無ければ RUN_N */
+export const runN = computed(() => treeRunRig.value?.n ?? RUN_N);
 /**
  * _onHalt = 前の「止まった人が出て止めた時 (その箱へ寄る)」。11-07 から止めずに最後まで回すので呼ばない (S-205 ③)。onWalk = 1 人目が箱に着いた時 (i = 何箱目、0 で全体を表示して、後は外れた時だけ見える所へ)。
  */
@@ -98,7 +100,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     track(opt.test ? "sim:test" : opt.few ? "sim:run-few" : "sim:run");
     const my = ++token;
     // 1 人目を歩かせる。飛ばすのは穴チェックだけ (スマホの 10 人回し = 前の view は 11-23 に消した、S-70e ③)
-    running.value = true; raw.value = null; halted.value = null; stopped.value = null; test.value = !!opt.test; skip = !!opt.test; abort = false; planned.value = opt.test ? TEST_N : opt.few ? FEW_N : RUN_N;
+    running.value = true; raw.value = null; halted.value = null; stopped.value = null; test.value = !!opt.test; skip = !!opt.test; abort = false; planned.value = opt.test ? TEST_N : opt.few ? FEW_N : runN.value;
     const d = doc.value;
     // 精査で回した同じ 30 人を使い回す (S-71b)。走行は 1 人 鏡 2 個分の神で打ち止め (S-71) なので、誰も届いていない時だけ同じ結果になる
     const re = opt.reuse, rig = treeRunRig.value;
