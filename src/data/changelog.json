@@ -1,5 +1,53 @@
 [
  {
+  "v": "0.1.825",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのアイテムレベルの「適正」が、狙いの MOD の一番上のティアまで付くレベルになりました (T3 以上を狙っても上級・完全のオーブなどで T2・T1 も狙えます)。アイテムレベルに数を打つと、完成の MOD の表はそのレベルで付く MOD だけになります",
+    "en": "In the Simulator, the item level \"Fit\" now uses the level where every tier up to the top one of each target mod can roll (so T2 and T1 stay reachable with Greater/Perfect orbs even when you aim for T3+). Typing an item level now limits the final mods list to what can roll at that level"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュの「次の手で狙う」にエッセンスも出るように (例: マジックの品で火耐性 T3 以上を狙うと、グレーターの火耐性のエッセンスが 100%)",
+    "en": "The emulator's \"Target next move\" now lists essences too (e.g. targeting Fire Resistance T3+ on a magic item shows the Greater fire resistance essence at 100%)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのお題の札を、初心者・ハードのコースごとの MOD の数と時間で見せるようにしました",
+    "en": "The daily challenge card now shows mods and time for each course (Beginner / Hard)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの今週のお題に初心者・ハードのタブを付け、コースごとの MOD の数と挑戦した人数を見られるようにしました",
+    "en": "Added Beginner / Hard tabs to this week's daily challenges, showing mods and players for each course"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーを縮めて見ても、スタートの箱の「ベース」「＋MOD」が押せるように",
+    "en": "The Start box keeps its Base and +Mod buttons when you zoom the tree out"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの始め方で、狙いの MOD や外れ MOD を付けたマジック・レアから始められるように",
+    "en": "You can now start a Simulator tree from a Magic or Rare item with target or miss mods already on it"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの「取引所で探す」が、始まりの品のレアリティ (マジック / レア) も絞って探すように",
+    "en": "Simulator's trade search now also filters by the starting item's rarity (Magic / Rare)"
+   }
+  ]
+ },
+ {
   "v": "0.1.824",
   "date": "2026-11-26",
   "items": [
@@ -686,24 +734,6 @@
     "area": "",
     "text": "デイリー: 挑戦中にツリーを 3 本 (①②③) まで組めるようになりました。提出の時に、最終チェックを通ったツリーから出す 1 本を選べます",
     "en": "Daily: you can now build up to 3 trees (①②③) during a challenge, and choose which tree that passed the final check to submit"
-   }
-  ]
- },
- {
-  "v": "0.1.785",
-  "date": "2026-11-23",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 100 人回しの結果に「完成率が低い訳」を出し、沼った場所がいちばん手を使った所を指すようにしました",
-    "en": "Simulator: the 100-run result now explains why the completion rate is low, and the \"stuck\" marker points to where the most crafts were spent"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 手を替えたり箱を消したりした後に保存して開き直すと、前の手の道が戻ってくる不具合を直しました",
-    "en": "Simulator: fixed a bug where, after changing or removing a craft and reopening a saved tree, the previous craft's path came back"
    }
   ]
  }
