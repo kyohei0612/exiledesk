@@ -40,7 +40,8 @@ export async function dailyRoute(req: Request, env: Env, url: URL, ctx: Executio
     return res;
   }
   if (req.method === "GET" && p === "/daily/recipe.json") {
-    const out = await dailyRecipe(db, url.searchParams.get("id") ?? "", url.searchParams.get("name") ?? "", now);
+    const c = url.searchParams.get("course");
+    const out = await dailyRecipe(db, url.searchParams.get("id") ?? "", url.searchParams.get("name") ?? "", now, c === "easy" || c === "hard" ? c : null); // course = 2 コースの人の行を選ぶ (D-39f)
     // 締めた日の行は変わらない (称号・検算で外れるのは締めの時だけ) ので 1 日覚えさせる。今日の分は安い提出で替わるので 60 秒、誤りは覚えない
     const closed = (noOfId(url.searchParams.get("id") ?? "") ?? Infinity) < dayNoOf(now);
     return json(out, "error" in out ? 400 : 200, { "cache-control": "error" in out ? "no-store" : `public, max-age=${closed ? 86400 : 60}` });
@@ -73,7 +74,7 @@ export async function dailyRoute(req: Request, env: Env, url: URL, ctx: Executio
     case "/daily/start":
       return json(await dailyStart(db, body, now, await prices()));
     case "/daily/mine":
-      return json(await dailyMine(db, body));
+      return json(await dailyMine(db, body, now));
     case "/daily/submit":
       return json(await dailySubmit(db, body, now));
     case "/daily/note":

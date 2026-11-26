@@ -7,10 +7,11 @@ import { authNick, hasBadWord, ipHash } from "./nick";
 import type { BoxCard, BoxPost } from "./box-notify";
 import { viewCounts } from "./views";
 import { turnoutOf, type TurnRow } from "./turnout";
-import { courseOf, easyAimsOf, easyCols, type Course } from "./easy";
+import { courseCol, courseOf, easyAimsOf, easyCols, twoCols, type Course } from "./easy";
+import { giveUpCourse, markOf, pickRow, rowEnd, rowEnded, wantOf, type TwoRow } from "./two";
 import { byScore, rankOrderSql, rankWhereSql, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
-import { canStartAt, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, TIME_LIMIT_MS, weekdayOf, weekOf } from "./time";
+import { canStartCourse, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, weekdayOf, weekOf } from "./time";
 
 /** 1 日の順位に返す人数 */
 const RANK_TOP = 50;
@@ -77,7 +78,7 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
 const courseSql = (c: Course | null): string => (c == null ? "" : c === "easy" ? " AND t.course = 'easy'" : " AND COALESCE(t.course, '') <> 'easy'");
 /** 順位 (D-50): 解決だけ・検算で外れた物は除く・費用の安い順 (D-02b の日からはスコアの小さい順、並べは daily-score.ts の 1 か所)・同じなら先に出した人。
  * ZERO_RANK_FROM の日からは完成 0% の提出も、完成した人の下に出した順で載せる (D-35g) */
-const rankSql = (topicId: string, course: Course | null = null): string => `SELECT n.name, t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
+const rankSql = (topicId: string, course: Course | null = null): string => `SELECT n.name, t.nick_id, t.started_at, ${course ? "t.course, " : ""}t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
   WHERE t.topic_id = ? AND ${rankWhereSql(topicId)}${courseSql(course)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId))} LIMIT ?`;
 
 function topicOut(t: TopicRow, tries: number, closed: boolean): Record<string, unknown> {
@@ -98,10 +99,12 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   const from = Math.min(monday, today - 1);
   const { results: topics } = await db.prepare("SELECT * FROM daily_topics WHERE day >= ? AND day <= ? ORDER BY day").bind(dayName(from), dayName(today)).all<TopicRow>();
   // 挑戦の行 (tries = 行の数、シェアの「n 人中」。参加の数と諦めた人の並びは turnout、D-50f・D-50g)
-  const turnRows = new Map<string, Array<TurnRow & { course?: string | null }>>();
-  const easyOn = await easyCols(db);
+  const turnRows = new Map<string, Array<TurnRow & { course?: string | null; nick_id?: string }>>();
+  const easyOn = await easyCols(db), two = easyOn && (await twoCols(db));
+  /** 行の時間の終わり (D-39e、時間切れの数え) */
+  const endFn = (r: TwoRow): number => rowEnd(r, two);
   if (topics.length) {
-    const { results } = await db.prepare(`SELECT topic_id, started_at, submitted_at, gave_up_at${easyOn ? ", course" : ""} FROM daily_tries WHERE topic_id IN (${topics.map(() => "?").join(",")})`).bind(...topics.map((t) => t.id)).all<TurnRow & { course?: string | null }>();
+    const { results } = await db.prepare(`SELECT topic_id, nick_id, started_at, submitted_at, gave_up_at${easyOn ? ", course" : ""} FROM daily_tries WHERE topic_id IN (${topics.map(() => "?").join(",")})`).bind(...topics.map((t) => t.id)).all<TurnRow & { course?: string | null; nick_id?: string }>();
     for (const r of results) turnRows.set(r.topic_id, [...(turnRows.get(r.topic_id) ?? []), r]);
   }
   const byId = new Map(topics.map((t) => [t.id, t]));
@@ -111,18 +114,24 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
     const t = byId.get(idOf(no));
     if (!t) return null;
     const rows = turnRows.get(t.id) ?? [];
-    if (!hasEasy(t)) { const turn = turnoutOf(rows, now); return { ...topicOut(t, rows.length, no < today), turnout: turn.counts, out: turn.out }; }
+    if (!hasEasy(t)) { const turn = turnoutOf(rows, now, endFn); return { ...topicOut(t, rows.length, no < today), turnout: turn.counts, out: turn.out }; }
     // 参加の数と諦めた人はコースごと (D-50k)。turnout・out はハード、tries は 2 つの合計
-    const hard = turnoutOf(rows.filter((r) => courseOf(r.course) === "hard"), now), easy = turnoutOf(rows.filter((r) => courseOf(r.course) === "easy"), now);
+    const hard = turnoutOf(rows.filter((r) => courseOf(r.course) === "hard"), now, endFn), easy = turnoutOf(rows.filter((r) => courseOf(r.course) === "easy"), now, endFn);
     return { ...topicOut(t, rows.length, no < today), turnout: hard.counts, out: hard.out, turnoutEasy: easy.counts, outEasy: easy.out };
   };
   const week = Array.from({ length: 7 }, (_, i) => ({ id: idOf(monday + i), wd: i, md: dayName(monday + i).slice(5).replace("-", "/"), today: monday + i === today, t: monday + i <= today ? out(monday + i) : null }));
   const ranks: Record<string, unknown[]> = {}, ranksEasy: Record<string, unknown[]> = {};
   const rankOf = async (t: TopicRow, course: Course | null): Promise<unknown[]> => {
     // 一言 (D-35e) の無い行は欄を付けない
-    const rows = (await db.prepare(rankSql(t.id, course)).bind(t.id, RANK_TOP).all<{ name: string; note?: string | null }>()).results.map(({ note, ...r }) => (note ? { ...r, note } : r));
+    type Raw = { name: string; nick_id: string; started_at: number; course?: string | null; note?: string | null };
+    const mine = turnRows.get(t.id) ?? [];
+    // 師範代 / 見習い (D-39g、2 コースの表の時だけ)。名前の id・始めた時刻・コースは返さない
+    const rows = (await db.prepare(rankSql(t.id, course)).bind(t.id, RANK_TOP).all<Raw>()).results.map(({ note, nick_id, started_at, course: c, ...r }) => {
+      const mark = two ? markOf({ course: c, started_at }, mine.filter((x) => x.nick_id === nick_id)) : null;
+      return { ...r, ...(note ? { note } : {}), ...(mark ? { mark } : {}) };
+    });
     // レシピを開いた人の数 (D-50e)。1 人も開いていない行には欄を付けない (画面は「—」)
-    const views = rows.length ? await viewCounts(db, t.id) : new Map<string, number>();
+    const views = rows.length ? await viewCounts(db, t.id, two ? course : null) : new Map<string, number>();
     return views.size ? rows.map((r) => (views.has(r.name) ? { ...r, views: views.get(r.name) } : r)) : rows;
   };
   // 初心者のあるお題は順位をコースごとに (D-50k、ranks = ハード)。列の無い D1 は絞らない
@@ -133,7 +142,7 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   // 昨日の上位 3 人は完成した人だけ (0% の行 D-35g は入れない)
   const yesterday = (ranks[idOf(today - 1)] ?? []).filter((r) => ((r as { rate: number }).rate ?? 0) >= SOLVE_RATE).slice(0, 3);
   const names = [...new Set([...Object.values(ranks), ...Object.values(ranksEasy)].flat().map((r) => (r as { name: string }).name))];
-  return { now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, ...(Object.keys(ranksEasy).length ? { ranksEasy } : {}), yesterdayTop: yesterday, titles: await titlesOf(db, names) };
+  return { ...(two ? { two: true } : {}), now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, ...(Object.keys(ranksEasy).length ? { ranksEasy } : {}), yesterdayTop: yesterday, titles: await titlesOf(db, names) };
 }
 
 /** 名前 → 札の称号 (D-54): 選んだ物を持っていればそれ、無ければ格の一番高い物 */
@@ -155,52 +164,73 @@ const qualityField = (t: TopicRow): { quality?: { value: number; tag: string } }
   return q ? { quality: q } : {};
 };
 /** 挑戦の行の返り。狙いは行のコースの物 (D-39、初心者の行は初心者の狙い。初心者の狙いが無ければお題の狙い) */
-const tryOut = (t: TryRow, topic: TopicRow) => ({
-  topicId: t.topic_id, startedAt: t.started_at, ...(t.gave_up_at ? { ended: true, gaveUpAt: t.gave_up_at } : {}), ...(t.submitted_at ? { ended: true, submitted: true } : {}),
+const tryOut = (t: TryRow, topic: TopicRow, two = false) => ({
+  topicId: t.topic_id, startedAt: t.started_at, ...(two ? { endsAt: rowEnd(t, true) } : {}), ...(t.gave_up_at ? { ended: true, gaveUpAt: t.gave_up_at } : {}), ...(t.submitted_at ? { ended: true, submitted: true } : {}),
   ...(courseOf(t.course) === "easy" && easyAimsOf(topic) ? { course: "easy", aims: easyAimsOf(topic) as Aim[] } : { aims: JSON.parse(topic.aims) as Aim[] }), ...qualityField(topic), base: topic.base, ilvl: topic.ilvl, seed: topic.seed, prices: topic.prices ? JSON.parse(topic.prices) : null,
   ...(t.cost != null ? { best: t.rate! >= SOLVE_RATE ? { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at } : undefined, last: { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at } } : {}),
 });
 
-/** POST /daily/start: 今日のお題だけ、14:50 まで、1 日 1 回 (もう始めていれば同じ挑戦を返し、始め直せない)。ここで初めて MOD を返す */
+/** 自分のその日の行 (始めた順)。2 コースの表では 2 行まで */
+const rowsOf = async (db: D1Database, id: string, nickId: string): Promise<TryRow[]> =>
+  (await db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ? ORDER BY started_at").bind(id, nickId).all<TryRow>()).results;
+/** 行を 1 つ指す WHERE (2 コースの表はコースも) */
+const rowWhere = (two: boolean): string => (two ? "topic_id = ? AND nick_id = ? AND course = ?" : "topic_id = ? AND nick_id = ?");
+const rowBind = (two: boolean, id: string, nickId: string, t: TryRow): unknown[] => (two ? [id, nickId, t.course ?? ""] : [id, nickId]);
+/** 2 コースの表 (D-39f) か */
+const twoOn = async (db: D1Database): Promise<boolean> => (await easyCols(db)) && (await twoCols(db));
+
+/**
+ * POST /daily/start: 今日のお題だけ、始めの締め切りまで、1 日 1 回 (もう始めていれば同じ挑戦を返し、始め直せない)。ここで初めて MOD を返す。
+ * 2 コースの表 (D-39f) ではコースごとに 1 回: course の行があればそれを返し、無ければもう片方が終わっている時だけ始める (終わっていなければ busy)。
+ * 締め切りはコースごと (D-39e、ハード 14:45・初心者 15:00)
+ */
 export async function dailyStart(db: D1Database, b: Body, now: number, prices: string | null): Promise<unknown> {
   const nick = await authNick(db, b.nickId, b.code);
   if (!nick) return { error: "nick" };
   const id = typeof b.id === "string" ? b.id : "";
   const topic = await db.prepare("SELECT * FROM daily_topics WHERE id = ?").bind(id).first<TopicRow>();
-  const had = await db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<TryRow>();
-  if (had && topic) return tryOut(had, topic);
+  const two = await twoOn(db);
+  const rows = await rowsOf(db, id, nick.id), want = wantOf(b.course);
+  const had = two ? pickRow(rows, want, now, true) : rows[0] ?? null;
+  if (had && topic) return tryOut(had, topic, two);
   if (id !== idOf(dayNoOf(now))) return { error: "notToday" };
-  if (!canStartAt(now)) return { error: "closed" };
+  const course: Course = courseOf(b.course);
+  if (!canStartCourse(now, course, two)) return { error: "closed" };
   if (!topic) {
     await settleFromPlan(db, dayNoOf(now), prices);
     if (!(await db.prepare("SELECT 1 FROM daily_topics WHERE id = ?").bind(id).first())) return { error: "notToday" };
     return dailyStart(db, b, now, prices);
   }
-  // コース (D-39): 初心者は初心者の狙いのあるお題で、列 0022 のある D1 だけ。ハードは今までどおり列を書かない (空 = ハード)
-  if (courseOf(b.course) === "easy") {
-    if (!(await easyCols(db)) || !easyAimsOf(topic)) return { error: "noEasy" };
-    await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at, course) VALUES (?, ?, ?, 'easy')").bind(id, nick.id, now).run();
-  } else await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at) VALUES (?, ?, ?)").bind(id, nick.id, now).run();
-  const t = await db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<TryRow>();
-  return tryOut(t!, topic);
+  // 2 つ目は 1 つ目が終わってから (D-39f ③)
+  if (two && rows.some((r) => !rowEnded(r, now, true))) return { error: "busy" };
+  // コース (D-39): 初心者は初心者の狙いのあるお題で、列 0022 のある D1 だけ。ハードは 2 コースの表では ''、前の表では列を書かない (空 = ハード)
+  if (course === "easy" && (!(await easyCols(db)) || !easyAimsOf(topic))) return { error: "noEasy" };
+  if (two) await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at, course) VALUES (?, ?, ?, ?)").bind(id, nick.id, now, courseCol(course)).run();
+  else if (course === "easy") await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at, course) VALUES (?, ?, ?, 'easy')").bind(id, nick.id, now).run();
+  else await db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at) VALUES (?, ?, ?)").bind(id, nick.id, now).run();
+  const after = await rowsOf(db, id, nick.id);
+  const t = two ? pickRow(after, course, now, true) : after[0];
+  return tryOut(t!, topic, two);
 }
 
 /**
  * POST /daily/mine: 自分の挑戦の行があるかだけを返す (読むだけ、始めない。11-10)。
- * 置き場で挑戦をリセットした人の端末の控え (時間切れ・終わった印) を捨てさせる用。始める口 (/daily/start) は行が無いと新しく始めるので一覧からは呼べない
+ * 置き場で挑戦をリセットした人の端末の控え (時間切れ・終わった印) を捨てさせる用。始める口 (/daily/start) は行が無いと新しく始めるので一覧からは呼べない。
+ * 2 コースの表では try = 今の行 (終わっていない行、無ければ最後に始めた行) と tries = 行全部 (始めた順、D-39f)
  */
-export async function dailyMine(db: D1Database, b: Body): Promise<unknown> {
+export async function dailyMine(db: D1Database, b: Body, now = Date.now()): Promise<unknown> {
   const nick = await authNick(db, b.nickId, b.code);
   if (!nick) return { error: "nick" };
   const id = typeof b.id === "string" ? b.id : "";
-  const had = await db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<TryRow>();
+  const two = await twoOn(db);
+  const rows = await rowsOf(db, id, nick.id), had = two ? pickRow(rows, null, now, true) : rows[0] ?? null;
   if (!had) return { has: false };
   // 自分の行の中身も返す (D-56b、11-15): 別のタブ・別の端末で挑戦した日も、画面の真ん中を「挑戦済み」にそろえる。本人だけ (合言葉) なので、始めた後の MOD を返してよい
   const topic = await db.prepare("SELECT * FROM daily_topics WHERE id = ?").bind(id).first<TopicRow>();
-  return { has: true, ...(topic ? { try: tryOut(had, topic) } : {}) };
+  return { has: true, ...(topic ? { try: tryOut(had, topic, two), ...(two ? { tries: rows.map((r) => tryOut(r, topic, true)) } : {}) } : {}) };
 }
 
-/** POST /daily/submit: 1 回だけ (出したら挑戦は終わり、D-35c。11-09 まで何回でも出せて一番安い解決を残した)。サーバーの始めた時刻から 1 時間 + 30 秒を過ぎたら受けない (D-32・D-56) */
+/** POST /daily/submit: 1 回だけ (出したら挑戦は終わり、D-35c。11-09 まで何回でも出せて一番安い解決を残した)。時間の終わり + 30 秒を過ぎたら受けない (D-32・D-39e・D-56)。2 コースの表は course で行を選ぶ */
 export async function dailySubmit(db: D1Database, b: Body, now: number): Promise<unknown> {
   const nick = await authNick(db, b.nickId, b.code);
   if (!nick) return { error: "nick" };
@@ -212,12 +242,13 @@ export async function dailySubmit(db: D1Database, b: Body, now: number): Promise
   // 一言 (D-35e): 任意・40 字まで。悪口・URL は提出させずに断る (画面が訳を出して書き直してもらう)
   const note = noteOf(b.note);
   if (note && submitNoteBad(note)) return { ok: false, error: "note" };
-  const t = await db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<TryRow>();
+  const two = await twoOn(db);
+  const rows = await rowsOf(db, id, nick.id), t = two ? pickRow(rows, wantOf(b.course), now, true) : rows[0] ?? null;
   const best = (r: TryRow | null) => (r && r.cost != null && r.rate! >= SOLVE_RATE ? { cost: r.cost, rate: r.rate, ms: r.submitted_at! - r.started_at, at: r.submitted_at } : null);
-  if (!t || t.gave_up_at || now > t.started_at + TIME_LIMIT_MS + SUBMIT_GRACE_MS) return { ok: false, best: best(t) };
+  if (!t || t.gave_up_at || now > rowEnd(t, two) + SUBMIT_GRACE_MS) return { ok: false, best: best(t) };
   // 出した後は受けない (D-35c)。同時に 2 回押されても 1 回目だけが書く (submitted_at IS NULL の時だけ書き替える)
   if (t.submitted_at) return { ok: false, done: true, best: best(t) };
-  const w = await db.prepare("UPDATE daily_tries SET submitted_at = ?, cost = ?, rate = ?, recipe = ?, note = ? WHERE topic_id = ? AND nick_id = ? AND submitted_at IS NULL").bind(now, cost, rate, recipe, note, id, nick.id).run();
+  const w = await db.prepare(`UPDATE daily_tries SET submitted_at = ?, cost = ?, rate = ?, recipe = ?, note = ? WHERE ${rowWhere(two)} AND submitted_at IS NULL`).bind(now, cost, rate, recipe, note, ...rowBind(two, id, nick.id, t)).run();
   if (!w.meta.changes) return { ok: false, done: true, best: best(t) };
   return { ok: true, best: best({ ...t, submitted_at: now, cost, rate }) };
 }
@@ -225,7 +256,7 @@ export async function dailySubmit(db: D1Database, b: Body, now: number): Promise
 /** 一言の整え (D-35e): 空白を 1 つに・前後を落とす・40 字まで。空は null */
 const noteOf = (v: unknown): string | null => (typeof v === "string" ? [...v.replace(/\s+/g, " ").trim()].slice(0, SUBMIT_NOTE_MAX).join("") || null : null);
 
-/** POST /daily/note: 提出の後から一言を足す・直す・消す (D-35e、11-13)。今日のお題で提出済みの行だけ。悪口・URL は提出と同じ表で断る、空は消す */
+/** POST /daily/note: 提出の後から一言を足す・直す・消す (D-35e、11-13)。今日のお題で提出済みの行だけ。悪口・URL は提出と同じ表で断る、空は消す。2 コースの表は course の行 (付けない時は最後に出した行) */
 export async function dailyNote(db: D1Database, b: Body, now: number): Promise<unknown> {
   const nick = await authNick(db, b.nickId, b.code);
   if (!nick) return { error: "nick" };
@@ -233,13 +264,17 @@ export async function dailyNote(db: D1Database, b: Body, now: number): Promise<u
   if (id !== idOf(dayNoOf(now))) return { ok: false, error: "notToday" };
   const note = noteOf(b.note);
   if (note && submitNoteBad(note)) return { ok: false, error: "note" };
-  const w = await db.prepare("UPDATE daily_tries SET note = ? WHERE topic_id = ? AND nick_id = ? AND submitted_at IS NOT NULL").bind(note, id, nick.id).run();
+  const two = await twoOn(db), want = wantOf(b.course);
+  const t = two ? (await rowsOf(db, id, nick.id)).filter((r) => r.submitted_at && (!want || courseOf(r.course) === want)).sort((x, y) => x.submitted_at! - y.submitted_at!).pop() : null;
+  if (two && !t) return { ok: false, error: "notSubmitted" };
+  const w = await db.prepare(`UPDATE daily_tries SET note = ? WHERE ${rowWhere(two)} AND submitted_at IS NOT NULL`).bind(note, ...(t ? rowBind(true, id, nick.id, t) : [id, nick.id])).run();
   return w.meta.changes ? { ok: true, note } : { ok: false, error: "notSubmitted" };
 }
 
 /**
  * POST /daily/giveup: 挑戦を提出なしで終える (D-37b)。今日のお題で、まだ終えていない時だけ。始め直しはできない (D-33 のまま)。
- * 始める前でも効く (D-50c、今日のレシピを見る前の諦め): 行が無ければ started_at = gave_up_at = 今 の行を入れる。14:50 の締めは見ない。
+ * 始める前でも効く (D-50c、今日のレシピを見る前の諦め): 行が無ければ started_at = gave_up_at = 今 の行を入れる。始めの締め切りは見ない。
+ * 2 コースの表 (D-39f ⑤) は course の行、付けない時は終わっていない行 → まだ始めていないコース。
  * 前に出した提出の記録は消さない (諦めた後の提出は受けない)。返りは start と同じ形 + ended
  */
 export async function dailyGiveup(db: D1Database, b: Body, now: number): Promise<unknown> {
@@ -247,17 +282,23 @@ export async function dailyGiveup(db: D1Database, b: Body, now: number): Promise
   if (!nick) return { error: "nick" };
   const id = typeof b.id === "string" ? b.id : "";
   if (id !== idOf(dayNoOf(now))) return { error: "notToday" };
-  if (!(await db.prepare("SELECT 1 FROM daily_topics WHERE id = ?").bind(id).first())) return { error: "notToday" };
+  const topic = await db.prepare("SELECT * FROM daily_topics WHERE id = ?").bind(id).first<TopicRow>();
+  if (!topic) return { error: "notToday" };
+  if (!(await twoOn(db))) {
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at, gave_up_at) VALUES (?, ?, ?, ?)").bind(id, nick.id, now, now),
+      db.prepare("UPDATE daily_tries SET gave_up_at = ? WHERE topic_id = ? AND nick_id = ? AND gave_up_at IS NULL").bind(now, id, nick.id),
+    ]);
+    const t = (await rowsOf(db, id, nick.id))[0];
+    return t ? tryOut(t, topic) : { error: "notStarted" };
+  }
+  const c = courseCol(giveUpCourse(await rowsOf(db, id, nick.id), wantOf(b.course), !!easyAimsOf(topic), now, true));
   await db.batch([
-    db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, started_at, gave_up_at) VALUES (?, ?, ?, ?)").bind(id, nick.id, now, now),
-    db.prepare("UPDATE daily_tries SET gave_up_at = ? WHERE topic_id = ? AND nick_id = ? AND gave_up_at IS NULL").bind(now, id, nick.id),
+    db.prepare("INSERT OR IGNORE INTO daily_tries (topic_id, nick_id, course, started_at, gave_up_at) VALUES (?, ?, ?, ?, ?)").bind(id, nick.id, c, now, now),
+    db.prepare("UPDATE daily_tries SET gave_up_at = ? WHERE topic_id = ? AND nick_id = ? AND course = ? AND gave_up_at IS NULL").bind(now, id, nick.id, c),
   ]);
-  const [t, topic] = await Promise.all([
-    db.prepare("SELECT * FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<TryRow>(),
-    db.prepare("SELECT * FROM daily_topics WHERE id = ?").bind(id).first<TopicRow>(),
-  ]);
-  if (!t || !topic) return { error: "notStarted" };
-  return tryOut(t, topic);
+  const t = (await rowsOf(db, id, nick.id)).find((r) => (r.course ?? "") === c);
+  return t ? tryOut(t, topic, true) : { error: "notStarted" };
 }
 
 /** POST /daily/title: 持っている称号だけ選べる。null で「一番格上」に戻す (D-54) */
@@ -359,13 +400,13 @@ export async function dailyBoxStatus(db: D1Database, ids: string[]): Promise<unk
  * GET /daily/recipe.json?id=&name=: 順位の行のレシピ (D-50b、オーナー 11-05「ランキングーはレシピ見れるようにできるよね」)。
  * 締めた日と今日 (今日は見る前に画面が「見たら諦めた扱い」の窓を出す、D-50c)。順位と同じ条件 = 順位に載る行 (0% も載せる日は 0% の提出も、D-35g)・検算で外れていない行だけ
  */
-export async function dailyRecipe(db: D1Database, id: string, name: string, now: number): Promise<{ recipe: string | null; cost?: number; rate?: number } | { error: string }> {
+export async function dailyRecipe(db: D1Database, id: string, name: string, now: number, course: Course | null = null): Promise<{ recipe: string | null; cost?: number; rate?: number } | { error: string }> {
   const no = noOfId(id);
   if (no == null || !name || name.length > 40) return { error: "id" };
   // 今日のお題も返す (D-50c、カンニングの窓は画面が出す)。来ていない日は無い
   if (no > dayNoOf(now)) return { error: "open" };
   const r = await db
-    .prepare(`SELECT t.recipe, t.cost, t.rate FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id WHERE t.topic_id = ? AND n.name = ? AND ${rankWhereSql(id)}`)
+    .prepare(`SELECT t.recipe, t.cost, t.rate FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id WHERE t.topic_id = ? AND n.name = ? AND ${rankWhereSql(id)}${course && (await easyCols(db)) ? courseSql(course) : ""}`)
     .bind(id, name)
     .first<{ recipe: string | null; cost: number | null; rate: number | null }>();
   // 提出の数 (順位と同じ) も返す = 組み上がった木の写しで開いた時に出す (D-50h)

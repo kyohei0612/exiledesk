@@ -84,11 +84,11 @@ async function dailyOf(): Promise<Scene["daily"]> {
   const topicId = v.q && /^d\d{4}-\d{2}-\d{2}$/.test(v.q) ? v.q : null;
   if (!topicId) return { view: v.view, topicId: null, state: null, minutes: null };
   // デイリーの控え (端末) は daily-api が持つ。デイリーのページを開いている時はもう読み込まれている
-  const { getTry, TIME_LIMIT_MS } = await import("../views/daily/daily-api");
+  const { getTry, leftMs } = await import("../views/daily/daily-api");
   const t = getTry(topicId);
   if (!t) return { view: v.view, topicId, state: "notYet", minutes: null };
   const minutes = Math.max(0, Math.round((Date.now() - t.startedAt) / 60_000));
-  const state: DailyState = t.submitted ? "submitted" : t.ended ? "gaveUp" : Date.now() > t.startedAt + TIME_LIMIT_MS ? "timeUp" : "playing";
+  const state: DailyState = t.submitted ? "submitted" : t.ended ? "gaveUp" : leftMs(t) <= 0 ? "timeUp" : "playing";
   return { view: v.view, topicId, state, minutes };
 }
 

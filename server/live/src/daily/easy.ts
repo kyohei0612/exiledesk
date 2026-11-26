@@ -19,6 +19,24 @@ export async function easyCols(db: D1Database): Promise<boolean> {
   return has;
 }
 
+let two: boolean | null = null;
+let twoAt = 0;
+/**
+ * 2 コースの挑戦 (D-39e・D-39f) の表 (migrations/0023 = daily_tries の主キーにコース) が D1 にあるか。
+ * ある時は覚え、無い時は 1 分ごとに見直す。無い間は今までどおり 1 回だけ・1 時間・14:50
+ */
+export async function twoCols(db: D1Database): Promise<boolean> {
+  if (two || (two === false && Date.now() - twoAt < 60_000)) return !!two;
+  twoAt = Date.now();
+  try {
+    const { results } = await db.prepare("PRAGMA table_info(daily_tries)").all<{ name: string; pk: number }>();
+    two = results.some((c) => c.name === "course" && c.pk > 0);
+  } catch { two = false; }
+  return !!two;
+}
+/** 行のコースの列の値 (2 コースの表は '' / 'easy'、主キーなので NULL にしない) */
+export const courseCol = (c: Course): string => (c === "easy" ? "easy" : "");
+
 /** お題の初心者の狙い (JSON の文)。無い・空の配列は null */
 export const easyAimsOf = (t: { aims_easy?: string | null }): unknown[] | null => {
   if (!t.aims_easy) return null;

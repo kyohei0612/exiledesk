@@ -83,7 +83,9 @@ export async function rollPost(db: D1Database, b: Body, prices: string | null): 
   const c = b.close as Body | undefined;
   if (c && str(c.day)) {
     const day = str(c.day)!, topicId = `d${day}`;
-    for (const k of arr(c.checked)) stmts.push(db.prepare("UPDATE daily_tries SET checked = ? WHERE topic_id = ? AND nick_id = ?").bind(num(k.checked), topicId, str(k.nickId)));
+    // 検算はハードの行だけ (D-59。2 コースの表では 1 人に初心者の行もある、D-39f)
+    const hardOnly = (await easyCols(db)) ? " AND COALESCE(course, '') <> 'easy'" : "";
+    for (const k of arr(c.checked)) stmts.push(db.prepare(`UPDATE daily_tries SET checked = ? WHERE topic_id = ? AND nick_id = ?${hardOnly}`).bind(num(k.checked), topicId, str(k.nickId)));
     for (const r of arr(c.results))
       stmts.push(
         db

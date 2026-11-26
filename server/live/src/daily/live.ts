@@ -4,7 +4,9 @@
  * 受けるのは挑戦の間だけ (スタートの後、提出・諦め・時間切れ + 30 秒の前)。画面は 15 秒まとめて 1 回 + 離れる時に 1 回 (Y-100 の例外 D-57)
  */
 import { authNick } from "./nick";
-import { SUBMIT_GRACE_MS, TIME_LIMIT_MS } from "./time";
+import { SUBMIT_GRACE_MS } from "./time";
+import { easyCols, twoCols } from "./easy";
+import { pickRow, rowEnd, wantOf } from "./two";
 
 /** 木は提出と同じ 32KB まで。動作は 1 行 4096 字・1 回 16KB・200 個まで、1 人 1 日の合計 512KB まで (超えた分は捨てる)。1 人 1 日 600 回まで。
  *  1 行と合計は 11-14 に 2048 字・256KB から上げた (箱の決めの差分 p の行は深い箱で 2KB を超える、D-57b) */
@@ -36,21 +38,25 @@ export async function dailyLive(db: D1Database, b: Body, now: number): Promise<u
   const nick = await authNick(db, b.nickId, b.code);
   if (!nick) return { error: "nick" };
   const id = typeof b.id === "string" ? b.id : "";
-  const t = await db.prepare("SELECT started_at, submitted_at, gave_up_at FROM daily_tries WHERE topic_id = ? AND nick_id = ?").bind(id, nick.id).first<{ started_at: number; submitted_at: number | null; gave_up_at: number | null }>();
+  // 2 コースの表 (D-39f) は course の行 (付けない時は終わっていない行)、控えもコースごと
+  const two = (await easyCols(db)) && (await twoCols(db));
+  type Row = { course?: string | null; started_at: number; submitted_at: number | null; gave_up_at: number | null };
+  const rows = (await db.prepare(`SELECT ${two ? "course, " : ""}started_at, submitted_at, gave_up_at FROM daily_tries WHERE topic_id = ? AND nick_id = ? ORDER BY started_at`).bind(id, nick.id).all<Row>()).results;
+  const t = two ? pickRow(rows, wantOf(b.course), now, true) : rows[0];
   if (!t) return { error: "notStarted" };
   // 終わった挑戦は受けない (画面は ended を見て送るのをやめる)
-  if (t.submitted_at || t.gave_up_at || now > t.started_at + TIME_LIMIT_MS + SUBMIT_GRACE_MS) return { ok: false, ended: true };
+  if (t.submitted_at || t.gave_up_at || now > rowEnd(t, two) + SUBMIT_GRACE_MS) return { ok: false, ended: true };
   const tree = typeof b.tree === "string" && b.tree.length <= TREE_MAX ? b.tree : null;
   const acts = actLines(b.acts);
   if (!tree && !acts) return { ok: false };
   const w = await db
     .prepare(
-      `INSERT INTO daily_live (topic_id, nick_id, first_at, at, n, tree, acts) VALUES (?1, ?2, ?3, ?3, 1, ?4, ?5)
-       ON CONFLICT (topic_id, nick_id) DO UPDATE SET at = excluded.at, n = daily_live.n + 1, tree = COALESCE(excluded.tree, daily_live.tree),
+      `INSERT INTO daily_live (topic_id, nick_id${two ? ", course" : ""}, first_at, at, n, tree, acts) VALUES (?1, ?2${two ? ", ?6" : ""}, ?3, ?3, 1, ?4, ?5)
+       ON CONFLICT (topic_id, nick_id${two ? ", course" : ""}) DO UPDATE SET at = excluded.at, n = daily_live.n + 1, tree = COALESCE(excluded.tree, daily_live.tree),
          acts = CASE WHEN length(daily_live.acts) + length(excluded.acts) <= ${ACTS_TOTAL_MAX} THEN daily_live.acts || excluded.acts ELSE daily_live.acts END
        WHERE daily_live.n < ${SENDS_MAX}`,
     )
-    .bind(id, nick.id, now, tree, acts)
+    .bind(id, nick.id, now, tree, acts, ...(two ? [t.course ?? ""] : []))
     .run();
   return { ok: !!w.meta.changes };
 }

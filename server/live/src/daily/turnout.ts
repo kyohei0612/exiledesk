@@ -11,7 +11,8 @@ export type Turnout = { tried: number; submitted: number; gaveUp: number; timeou
 /** 諦めた人の 1 行: ms = 始めてから諦めまで (時間切れは 1 時間)、timeout = 時間切れ */
 export type OutRow = { ms: number; timeout?: true };
 
-export function turnoutOf(rows: TurnRow[], now: number): { counts: Turnout; out: OutRow[] } {
+/** end = 行の時間の終わり (D-39e、2 コースの時はコースごと。無ければ始めてから 1 時間) */
+export function turnoutOf(rows: TurnRow[], now: number, end: (r: TurnRow) => number = (r) => r.started_at + TIME_LIMIT_MS): { counts: Turnout; out: OutRow[] } {
   const counts: Turnout = { tried: 0, submitted: 0, gaveUp: 0, timeout: 0, playing: 0 };
   const out: OutRow[] = [];
   for (const r of rows) {
@@ -19,11 +20,11 @@ export function turnoutOf(rows: TurnRow[], now: number): { counts: Turnout; out:
     if (r.gave_up_at) {
       if (r.gave_up_at <= r.started_at) continue; // 始める前の諦め
       counts.tried++; counts.gaveUp++;
-      out.push({ ms: Math.min(r.gave_up_at - r.started_at, TIME_LIMIT_MS) });
+      out.push({ ms: Math.min(r.gave_up_at - r.started_at, end(r) - r.started_at) });
       continue;
     }
     counts.tried++;
-    if (now > r.started_at + TIME_LIMIT_MS + SUBMIT_GRACE_MS) { counts.timeout++; out.push({ ms: TIME_LIMIT_MS, timeout: true }); }
+    if (now > end(r) + SUBMIT_GRACE_MS) { counts.timeout++; out.push({ ms: end(r) - r.started_at, timeout: true }); }
     else counts.playing++;
   }
   // 粘った時間の長い順 (同じなら時間切れが先)
