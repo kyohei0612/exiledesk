@@ -8,7 +8,7 @@
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
 import type { TreeBox, TreeDoc } from "./tree-model";
-import { DEV_BUILD, flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
 import { outRank } from "./tree-layout";
@@ -48,17 +48,8 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
  */
 export const bothPart = (d: TreeDoc, b: TreeBox): boolean => bothPartOf(d, b);
 
-/**
- * (S-142n3 案、開発版で URL に ?idealOnly を付けた時だけ) 理想手だけを描く試し: スタートから当たり・打った後・通り抜け・分かれ目の結果だけを辿った箱
- * (S-142r の当たりの道と同じ辿り) のほかを全部描かない。並べ方は描く箱だけで今の並べ (S-142j) のまま。11-21 オーナー
- * 「この案Aで理想手のみを表示させて並べてみてくれるか」(ブラック 144 経由)。木の中身・回す・保存は触らない
- */
+/** 当たりの道の結果 (S-142r。offPath の辿り) */
 const IDEAL_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]);
-export const idealOnlyOn = (): boolean => DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).has("idealOnly");
-export function idealOnlyHidden(d: TreeDoc): ReadonlySet<string> {
-  if (!idealOnlyOn() || !d.boxes.start) return NONE;
-  return offPath(d);
-}
 /**
  * (S-142n4) 完成の印が無い間に描く = 理想手の道のうち左のレーン 1 本 (左の木)。ほかは理想手の枝も含めて全部隠す。
  * 左のレーン = スタートから、理想手の子を兄弟の順 (結果の順 outRank → 手の結果の並び) に見て、下にまだ組む箱 (手・↩・完成 / 失敗・分かれ目の無い箱) が
