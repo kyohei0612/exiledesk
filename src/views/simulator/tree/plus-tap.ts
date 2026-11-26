@@ -10,9 +10,7 @@ import { isTouchOnly } from "../../../utils/use-phone";
 import { pageZoom } from "../../../utils/zoom";
 import { turned } from "../../../utils/turn-page";
 import { pageH, pageW } from "../../../utils/page-size";
-import { flag, type Flag } from "../../../web/release-flags";
-/** (表 release-flags-list への 1 行はデザインの持ち物なのでブラックへ頼む。lostTierDrop と同じ形) */
-const PLUS_TAP = "plusTap" as Flag;
+import { flag } from "../../../web/release-flags";
 
 /** 押せる所の横の幅 (画面の pt、Apple の目安) */
 const HIT_PT = 44;
@@ -22,7 +20,7 @@ const SLOP_PT = 9;
 const PLUS_PX = 28;
 
 /** スイッチが入っていて、指だけの端末 */
-export const plusTapOn = (): boolean => flag(PLUS_TAP) && isTouchOnly();
+export const plusTapOn = (): boolean => flag("plusTap") && isTouchOnly();
 
 /** 画面の拡大 (指の拡大・頁を縮めた分。PC は 1) */
 const vvScale = (): number => window.visualViewport?.scale ?? 1;
@@ -38,7 +36,7 @@ function ptPerCss(): number {
 
 /** 指の時の遊び (use-gesture の slop。拡大前の CSS px)。マウスの時は undefined = 今の 5 */
 export function touchSlop(e: PointerEvent): number | undefined {
-  if (e.pointerType !== "touch" || !flag(PLUS_TAP)) return undefined;
+  if (e.pointerType !== "touch" || !flag("plusTap")) return undefined;
   const k = ptPerCss();
   return k > 0 ? SLOP_PT / k : undefined;
 }
