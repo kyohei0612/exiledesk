@@ -1,5 +1,5 @@
 // シミュのレシピの短い URL (2026-10-26 オーナー「シェア URL なっがいし、コピー URL なっが」)。
-//   POST /r/new  … 本文 = #recipe= の後ろの文字 (16,000 字まで) → { id }。同じ中身は同じ id (SHA-256 から 8 文字)
+//   POST /r/new  … 本文 = #recipe= の後ろの文字 (200,000 字まで、11-27) → { id }。同じ中身は同じ id (SHA-256 から 8 文字)
 //   GET  /r/<id> … レシピの名前を og:title にした小さなページ。人は /#recipe=<code> へ移る (開く側は今の #recipe= の読みのまま、古い長い URL もそのまま)
 // 置き場は D1 exiledesk-logs の recipe_shares (server/live/migrations/0011)。KV は使わない。
 // 連打の制限は同じ表で数える: 同じ IP から 10 分に 20 本、全体で 1 日 2,000 本まで (もうある中身は数えずに返す)
@@ -7,7 +7,13 @@
 //   /r/<id> の og:image を /og/r/<id>(-c).png (recipe-card.js) にする。本文がただの code の時 (古い形) も今までどおり受ける
 import { cleanCard, readRecipeCard, recipeCardImage, recipeDesc, recipeTitle } from "./recipe-card.js";
 const ID = /^[0-9A-Za-z]{8}$/;
-const CODE = /^[A-Za-z0-9_-]{20,16000}$/;
+// code は 20 万字まで (11-27 オーナー「ア」、要望 ed480590 の 209 箱の木 = 24K 字が 16,000 字の上限で断られ、画面は黙って長い URL に戻していた)。
+// 本文の上限は code + カード絵の値 (3,000 字まで) + JSON の枠
+const CODE_MAX = 200000;
+const CODE = new RegExp(`^[A-Za-z0-9_-]{20,${CODE_MAX}}$`);
+// これより長い code は丸ごと展開して読まない (Workers の無料の枠 CPU 10ms、Y-76。手元の node で 24K 字 = JSON 900KB の読みが約 4ms)。
+// 頭だけ読んで名前とベースを取り、カード絵は名前とベースだけ (木の影絵は出さない = 読めない時と同じ形)
+const FULL_MAX = 16000;
 const IP_N = 20, IP_MS = 10 * 60 * 1000, DAY_N = 2000, DAY_MS = 24 * 60 * 60 * 1000;
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
@@ -28,12 +34,31 @@ export async function recipeIdOf(code) {
 
 /** code (deflate-raw + base64url の JSON、src/services/craft-stage/share.ts の packJson) → ツリーのレシピの名前と木 (カード絵の影絵とベースの英語名に使う)。形が違えば例外 */
 async function recipeOf(code) {
-  const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
-  const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
-  const v = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+  if (code.length > FULL_MAX) return recipeHeadOf(code);
+  const v = JSON.parse(await new Response(inflate(code)).text());
   // ツリーのレシピは { v: 2, n: 名前, t: 木 } (src/views/simulator/recipe-share.ts の PackedTree)
   if (!v || v.v !== 2 || !v.t || typeof v.t !== "object") throw new Error("form");
   return { name: typeof v.n === "string" && v.n.trim() ? v.n.trim().slice(0, 80) : null, tree: v.t };
+}
+/** code → 展開の流れ (deflate-raw) */
+function inflate(code) {
+  const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+  return new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+}
+/** 頭の形 = 画面の JSON.stringify({ v: 2, n, t: { schema, base, … } }) の並び。名前とベースだけ取る */
+const HEAD = /^\{"v":2,"n":("(?:[^"\\]|\\.)*"),"t":\{"schema":"(?:[^"\\]|\\.)*","base":("(?:[^"\\]|\\.)*")/;
+/** 長い code の頭 (展開した最初の 4,000 字まで) だけ読む。木は { base } だけ (影絵は空)。形が違えば例外 */
+async function recipeHeadOf(code) {
+  const reader = inflate(code).pipeThrough(new TextDecoderStream()).getReader();
+  let s = "";
+  try {
+    while (s.length < 4000) { const { done, value } = await reader.read(); if (done) break; s += value; }
+  } finally { reader.cancel().catch(() => { /* 止めるだけ */ }); }
+  const m = HEAD.exec(s);
+  if (!m) throw new Error("form");
+  const n = JSON.parse(m[1]), base = JSON.parse(m[2]);
+  return { name: typeof n === "string" && n.trim() ? n.trim().slice(0, 80) : null, tree: { base } };
 }
 /**
  * カード絵のスイッチ (Y-35、オーナーの OK 待ち)。false の間は今までどおり: card の列 (0013) に触らず、og:image はサイト共通の /web/og.png。
@@ -75,7 +100,7 @@ export async function recipeShare(request, env, ctx, now = Date.now()) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (request.method !== "POST" || !env.LOGS) return json({ error: "no" }, 405);
     const raw = (await request.text()).trim();
-    if (raw.length > 20000) return json({ error: "bad" }, 400);
+    if (raw.length > CODE_MAX + 4000) return json({ error: "bad" }, 400);
     let code = raw, card = null;
     if (raw.startsWith("{")) {
       let v;
