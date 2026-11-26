@@ -214,7 +214,9 @@ export function foldAround(doc: TreeDoc, id: string, judge: () => Judge): void {
   const tk = trunkOf(doc, id, judge());
   if (tk) { foldInto(doc, id, tk); liftToShallow(doc, judge); return; }
   for (let n = 0; n < 64; n++) {
-    const j = judge(), x = Object.values(doc.boxes).find((b) => b.id !== id && trunkOf(doc, b.id, j) === id);
+    // (S-196l ④、スイッチ foldPre) 幹が id になるのは id に手があり b が id と同じ枠の時だけ (trunkOf の篩いの一部) なので、先に見て木全体の幹探しを省く
+    const j = judge(), pre = flag("foldPre"), idHand = !!doc.boxes[id]?.hand;
+    const x = Object.values(doc.boxes).find((b) => b.id !== id && (!pre || (idHand && !!b.hand && j.fitsBox(b.id, id))) && trunkOf(doc, b.id, j) === id);
     if (!x) break;
     foldInto(doc, x.id, id);
   }
