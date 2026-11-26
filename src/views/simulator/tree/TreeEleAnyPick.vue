@@ -11,7 +11,7 @@ import { useDismiss } from "../../../utils/use-dismiss";
 import Icon from "../../../components/ui/Icon.vue";
 import { ATTACH_WAYS, wayBlock, wayName, wayOfAim, type AttachWay } from "./tree-attach";
 import type { useEleFold } from "./use-ele-fold";
-import TreeFluxPick from "./TreeFluxPick.vue";
+import { fluxShort, useFluxPick } from "./use-flux-pick";
 
 const props = defineProps<{ ef: ReturnType<typeof useEleFold> }>();
 const n = computed(() => props.ef.placed.value.length);
@@ -22,7 +22,11 @@ watch(() => props.ef.steps.value[0]?.tier, (x) => { if (x && !props.ef.steps.val
 function onTier(v: number): void { if (n.value) props.ef.setTierAll(v); else pending.value = v; }
 /** 置いている本の付け方 (1 本目の。置いていなければ null) */
 const here = computed((): AttachWay | null => wayOfAim(props.ef.placed.value[0]));
-const label = computed(() => { const w = here.value; return w ? `${w === "fracture" ? "✦" : "✓"} ${wayName(w)}${n.value > 1 ? ` ×${n.value}` : ""}` : tr("付ける", "Add"); });
+/** 耐性フラックス (S-31k ①、スイッチ fluxBtn): 付け方の下に「◇ フラックス」、選ぶと小窓がフラックスを選ぶ形に (完成形に置く先頭の元素をエンジンで変える物だけ) */
+const fx = useFluxPick({ modId: () => props.ef.lead.value, tier: () => tier.value, aim: () => props.ef.placed.value[0], block: () => (props.ef.room.value < 1 ? tr("サフィックスの空きが無い", "No free suffix slot") : null), ef: props.ef });
+const fluxMode = ref(false);
+function pickFlux(k: string): void { const b = fx.choose(k); if (b) { why.value = b; return; } close(); }
+const label = computed(() => { const w = here.value; return w ? `${w === "fracture" ? "✦" : "✓"} ${wayName(w)}${n.value > 1 ? ` ×${n.value}` : ""}${fx.here.value ? ` ${fluxShort(fx.nameOf(fx.here.value))}` : ""}` : tr("付ける", "Add"); });
 const blockOf = (w: AttachWay): string | null => (props.ef.room.value < 1 ? tr("サフィックスの空きが無い", "No free suffix slot") : wayBlock("normal", w));
 const why = ref<string | null>(null);
 function choose(w: AttachWay): void {
@@ -48,6 +52,7 @@ function place(): void {
 }
 function close(): void {
   open.value = false;
+  fluxMode.value = false;
   why.value = null;
   window.removeEventListener("scroll", close, true);
 }
@@ -65,24 +70,33 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
 </script>
 
 <template>
-  <!-- スマホ・狭い幅 (max-md) は段の選び・付けるの下にフラックスを積む (横に 3 つ並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
+  <!-- スマホ・狭い幅 (max-md) は段の選びの下に付けるを積む (「✓ ふつう ◇ 虚無」で横に並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
   <span class="inline-flex items-center gap-1 max-md:flex-col max-md:items-end" @click.stop>
-    <span class="inline-flex items-center gap-1">
     <select data-tree-ele-any-tier :title="tr('この段以上で当たり', 'This tier or better')" class="w-[3.25rem] rounded border border-amber-300/40 bg-black/40 px-0.5 py-0 text-[11px] text-amber-100" :value="tier" @change="onTier(Number(($event.target as HTMLSelectElement).value))">
       <option v-for="x in ef.steps.value" :key="x.tier" :value="x.tier">{{ short(x.label) }}</option>
     </select>
     <button ref="btn" type="button" data-tree-ele-any-attach class="tbtn whitespace-nowrap" :class="here ? (here === 'fracture' ? 'on !text-mod-fractured' : 'on') : ''" :aria-expanded="open" :title="n ? tr('押すと付け方を替える・外す', 'Click to change how it is added, or remove it') : tr('この段以上を完成の狙いにする (付け方を選ぶ)', 'Make this tier or better a final target (choose how)')" @click.stop="toggle">{{ label }}<Icon name="chevron-down" class="ml-0.5 size-3" /></button>
-    </span>
-    <!-- 耐性フラックス (S-31k ①、スイッチ fluxBtn): 「付ける」の隣。完成形に置く元素 (先頭の行) をエンジンで変えるフラックスだけ -->
-    <TreeFluxPick v-if="ef.lead.value" :ef="ef" :mod-id="ef.lead.value" :tier="tier" :rank="short(ef.steps.value.find((x) => x.tier === tier)?.label ?? '')" :block="null" />
     <Teleport to="body">
-      <div v-if="open" ref="menu" data-ele-any-ways role="menu" class="fixed z-[360] overflow-hidden rounded-md border border-[var(--exile-color-border-brass)] bg-[var(--exile-color-bg-elevated)] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.6)]" :style="style">
+      <div v-if="open" ref="menu" data-ele-any-ways role="menu" class="fixed z-[360] overflow-hidden rounded-md border bg-[var(--exile-color-bg-elevated)] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.6)]" :class="fluxMode ? 'border-violet-400/60' : 'border-[var(--exile-color-border-brass)]'" :style="style">
+        <!-- フラックスを選ぶポップ (付け方の「◇ フラックス」から。TreeAttachPick と同じ) -->
+        <template v-if="fluxMode">
+          <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr("打つフラックス (1 つ・木の最後)", "Flux to use (one, used last)") }}</p>
+          <button v-for="k in fx.keys.value" :key="k" type="button" role="menuitem" :data-flux-key="k" class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
+            :class="fx.blockNow.value ? 'cursor-not-allowed text-white/30' : fx.chosen.value === k ? 'text-violet-200' : 'text-[var(--exile-color-text-primary)] hover:bg-violet-500/15 hover:text-violet-100'"
+            :aria-disabled="!!fx.blockNow.value" :title="fx.blockNow.value ?? undefined" @click.stop="pickFlux(k)">{{ fx.chosen.value === k ? "✓ " : "" }}{{ fx.nameOf(k) }}</button>
+          <button v-if="fx.chosen.value" type="button" role="menuitem" data-flux-off class="flex w-full items-center border-t border-white/10 px-3 py-1.5 text-left text-[13px] text-rose-200 hover:bg-rose-500/15 vo:py-2.5" @click.stop="fx.off(); close()">{{ tr("フラックスを外す", "Remove the Flux") }}</button>
+          <p class="mx-3 mb-0.5 mt-1 break-words text-[10px] leading-snug text-[var(--exile-color-text-tertiary)]">{{ tr("完成形はフラックスを打った後の形。狙う MOD は変える前のまま", "The final item is shown after the Flux. Targets stay as before it") }}</p>
+          <p v-if="why" class="mx-2 mb-1 mt-1 break-words rounded bg-rose-500/10 px-2 py-1 text-[11px] text-rose-100">{{ why }}</p>
+        </template>
+        <template v-else>
         <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr("付け方", "How to add") }}</p>
         <button v-for="w in ATTACH_WAYS" :key="w" type="button" role="menuitem" :data-ele-any-way="w" class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
           :class="blockOf(w) ? 'cursor-not-allowed text-white/30' : here === w ? (w === 'fracture' ? 'text-mod-fractured' : 'text-amber-200') : 'text-[var(--exile-color-text-primary)] hover:bg-amber-500/15 hover:text-[#f3e2b8]'"
           :aria-disabled="!!blockOf(w)" :title="blockOf(w) ?? undefined" @click.stop="choose(w)">{{ here === w ? "✓ " : w === "fracture" ? "✦ " : "" }}{{ wayName(w) }}</button>
+        <button v-if="fx.keys.value.length" type="button" role="menuitem" data-attach-flux class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5" :class="fx.here.value ? 'text-violet-200' : 'text-[var(--exile-color-text-primary)] hover:bg-violet-500/15 hover:text-violet-100'" @click.stop="fluxMode = true; why = null">{{ fx.here.value ? "✓ " : "◇ " }}{{ fx.here.value ? fx.nameOf(fx.here.value) : tr("フラックス", "Flux") }}<span class="ml-auto opacity-60">›</span></button>
         <button v-if="n" type="button" role="menuitem" data-ele-any-off class="flex w-full items-center border-t border-white/10 px-3 py-1.5 text-left text-[13px] text-rose-200 hover:bg-rose-500/15 vo:py-2.5" @click.stop="off">{{ tr("外す", "Remove") }}</button>
         <p v-if="why" class="mx-2 mb-1 mt-1 break-words rounded bg-rose-500/10 px-2 py-1 text-[11px] text-rose-100">{{ why }}</p>
+        </template>
       </div>
     </Teleport>
   </span>

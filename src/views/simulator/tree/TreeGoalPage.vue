@@ -41,7 +41,6 @@ import { isCraftAim } from "./tree-way-mods";
 import { useEditReset } from "./use-edit-reset";
 import { useDismiss } from "../../../utils/use-dismiss";
 import TreeAttachPick from "./TreeAttachPick.vue";
-import TreeFluxPick from "./TreeFluxPick.vue";
 import TreeEleAnyPick from "./TreeEleAnyPick.vue";
 import TreeGoalRunes from "./TreeGoalRunes.vue";
 import TreeGoalFlux from "./TreeGoalFlux.vue";
@@ -330,7 +329,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
     <!-- スマホの形 (1280 未満、U-53) は縦に積む (完成形のカードが上、表は全部の幅。横に並べると表が 1 文字幅に潰れた、10-23 デザイン部長の気づき・メモ web-phone-layout) -->
     <!-- 表とカード (480) を横に並べると表の名前の列が細く縦に折れる幅はスマホと同じくカードを上・表を下に積む。1700 未満 (1280 で横に並べると列が 385px で名前とタグが 2 行に折れた、11-16 オーナー「アとアで」S-10d ②) -->
     <div v-else data-tree-goal-mods class="flex min-h-0 min-w-0 items-start gap-4 max-[106.25rem]:flex-col max-[106.25rem]:items-stretch">
-      <div class="min-w-0 flex-1"><ModTable overlay :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-mod-flux-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn">
+      <div class="min-w-0 flex-1"><ModTable overlay :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn">
         <!-- いずれかの元素耐性 (S-10h ①): 段の選び 1 つと「付ける ▾」(1 つ / 2 つ / 3 つ / 外す) だけ (11-16 オーナー「付けるボタンとティアボタンのみでおk」) -->
         <template #fold-tier>
           <TreeEleAnyPick :ef="ef" />
@@ -353,8 +352,6 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
             <button v-if="goalAt(tt.modId ?? r.id, tt.tier) === 'in'" type="button" data-mod-included class="px-2 text-[12px] opacity-60 hover:opacity-100" :title="tr(`狙いに含む。押すと ${tt.rank} 以上に絞る`, `Included in the target. Click to narrow to ${tt.rank}+`)" @click.stop="t.toggleGoal(tt.modId ?? r.id, tt.tier)">{{ tr("含む", "Included") }}</button>
             <!-- 付け方 4 択の「付ける」1 つ (S-10b) -->
             <TreeAttachPick v-else :mod-id="tt.modId ?? r.id" :tier="tt.tier" :rank="tt.rank" :group="r.group" :block="blockOf(tt.modId ?? r.id, tt.tier)" :aim="aimOfRow(tt.modId ?? r.id)" />
-            <!-- 耐性フラックスで変わる MOD だけ「付ける」の隣に「フラックス ▾」(S-31k ①、スイッチ fluxBtn。オーナー 11-26「フラックス効くMODにつけるボタンにフラックスってボタンも一緒に表示してポップアップでフラックス選ぶ形」) -->
-            <TreeFluxPick v-if="goalAt(tt.modId ?? r.id, tt.tier) !== 'in'" :mod-id="tt.modId ?? r.id" :tier="tt.tier" :rank="tt.rank" :block="blockOf(tt.modId ?? r.id, tt.tier)" :aim="aimOfRow(tt.modId ?? r.id)" />
           </td>
         </template>
       </ModTable></div>
@@ -381,7 +378,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
           <summary class="cursor-pointer text-[12px] opacity-70">{{ tr("狙い・フラクチャーの使い方", "How targets and fracture work") }}</summary>
           <ul data-tree-goal-help class="flex list-disc flex-col gap-0.5 pl-4 text-[12px] opacity-70">
             <li data-tree-goal-attach-help>{{ tr("付ける: 付け方 (ふつう・フラクチャー・冒涜) を選ぶ。その付け方で出ない物は灰色で、押すと訳。冒涜は付け方の覚えだけ (何個でも)。エッセンスの MOD は「ふつう」で付ける", "Add: pick how it is added (Normal / Fracture / Desecrate). Greyed ways can't give that mod; click for why. Desecrate is only a note (any number). Essence mods use Normal") }}</li>
-            <li v-if="fluxBtnOn" data-tree-goal-flux-help>{{ tr("フラックス: 耐性の段の「付ける」の隣。選ぶとその段を狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ、木の最後に打って完成)", "Flux: next to Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux, used last in the tree)") }}</li>
+            <li v-if="fluxBtnOn" data-tree-goal-flux-help>{{ tr("フラックス: 耐性の段の「付ける」の中の「◇ フラックス」から選ぶ。選ぶとその段を狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ、木の最後に打って完成)", "Flux: under Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux, used last in the tree)") }}</li>
             <li v-for="(line, k) in HELP" :key="k" :class="line[2] ? 'vo:hidden' : ''">{{ tr(line[0], line[1]) }}</li>
           </ul>
         </details>
