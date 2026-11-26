@@ -24,6 +24,7 @@ import DailyPlay from "./DailyPlay.vue";
 import DailyPost from "./DailyPost.vue";
 import DailySkins from "./DailySkins.vue";
 import { genesisWhy } from "./daily-check";
+import { dailyMaint, openMaint } from "./daily-maint";
 
 /** 今週のお題の各日に「n 人挑戦」(D-50g)。新しいサーバーは始める前の諦めを除いた数 (turnout.tried)、古いサーバーは行の数 (tries) */
 const triedOf = (t: DailyTopic): number => t.turnout?.tried ?? t.tries;
@@ -34,8 +35,11 @@ const post = computed(() => view.value === "detail" && (q.value === "post" || q.
 /** 投稿の中のエミュ (D-12)。中はエミュのタブと全く同じ見た目にするので、この間は外枠からデイリーの皮を外す (皮の枠の絵が中のエミュの面に重なり、工程と MOD 一覧の見出しを潰していた。オーナー 11-12「この投稿ページはエミュと全く同じデザインで作っておk」) */
 const postEmu = computed(() => view.value === "detail" && q.value === "post-emu");
 const skins = computed(() => view.value === "detail" && q.value === "skins");
+// メンテナンス中はページに入らず窓 (D-104)。入口 (web/page.ts) は持ち場の外なので、開いたらすぐ閉じて窓を出す
+const maint = dailyMaint();
+if (maint) { openMaint(); queueMicrotask(closeDailyPage); }
 // 挑戦の URL を直に開いた時は戻るで一覧へ (D-37k)
-seatListUnder();
+else seatListUnder();
 // 順位のレシピから戻った時に #recipe= を残さない (D-50b)
 onMounted(dropRecipeHash);
 
@@ -102,7 +106,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
 </script>
 
 <template>
-  <section data-daily-page :data-skinned="postEmu ? null : ''" :data-daily-skin="postEmu ? null : skin.id" :data-daily-view="post ? 'post' : skins ? 'skins' : view" class="daily-root min-w-0 flex-1" :style="postEmu ? undefined : { ...skinVars(skin), '--daily-z': String(pageZ) }">
+  <section v-if="!maint" data-daily-page :data-skinned="postEmu ? null : ''" :data-daily-skin="postEmu ? null : skin.id" :data-daily-view="post ? 'post' : skins ? 'skins' : view" class="daily-root min-w-0 flex-1" :style="postEmu ? undefined : { ...skinVars(skin), '--daily-z': String(pageZ) }">
     <DailyPlay v-if="view === 'start' && topic" :key="topic.id" :topic="topic" />
     <template v-else>
       <ModeTabs class="mb-3" :active="null" @pick="closeDailyPage" />
