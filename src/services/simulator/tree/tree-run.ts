@@ -65,9 +65,9 @@ export interface TreeRunOpts {
   slice?: number;
   /**
    * 乱数を「何人目 × どの箱」ごとの列にする (デイリー D-58b、11-11 オーナー「乱数同じの方が良いのやっぱり　この動きの後はこの乱数で統一的な」)。
-   * 無ければ今までどおり全員で 1 本の列を使った順。ある時は 1 人目の箱 b12 の 3 回目は、ほかの箱の手を替えても同じ数を引く (始めの品・作り直しは "start" の列)
+   * 無ければ今までどおり全員で 1 本の列を使った順。ある時は 1 人目の箱 b12 の 3 回目は、ほかの箱の手を替えても同じ数を引く (始めの品・作り直しは "start" の列)。"field" = デイリーの日の門の後 (D-58d、スイッチ dailyField): 打つ手の列は箱でなく打つ直前の品の場 × 手で引く (tree-run-field)
    */
-  perBox?: boolean;
+  perBox?: boolean | "field";
   /**
    * 完成の箱に着いた人の品を見て、完成に数えてよいかを返す (S-05b、デイリーが「お題の狙いを全部持つ品だけ完成」に使う)。
    * 無ければ今までどおり着いた人は全員完成。false の人はその箱の失敗と同じ数え (そこで終わり・費用は合計に入る・完成に数えない)、箱ごとの人数は結果の unmetAt
@@ -149,12 +149,12 @@ export const stopAimedOf = (item: StageItem): ReadonlySet<string> | null => STOP
 
 /** 輪の 1 周の記録 (手の費用か来訪。同じ順に足し直して、1 手ずつ回した時と同じ費用・来訪にする) */
 type LoopOp = { box: string; pass?: true } | { key: string; n: number };
-function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, rng0: () => number, pick: ((box: string) => () => number) | null, o: Required<Pick<TreeRunOpts, "price" | "startCost" | "capDiv" | "capSteps" | "untilHit" | "slice">> & Pick<TreeRunOpts, "start" | "onHand" | "doneOk"> & { retryFail?: boolean }): Generator<void, Person> {
+function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, rng0: () => number, pick: ReturnType<typeof boxStreams> | null, o: Required<Pick<TreeRunOpts, "price" | "startCost" | "capDiv" | "capSteps" | "untilHit" | "slice">> & Pick<TreeRunOpts, "start" | "onHand" | "doneOk"> & { retryFail?: boolean }): Generator<void, Person> {
   // 輪の早送り (S-71b): 乱数を引かない手だけで同じ箱・同じアイテム・同じ狙いへ戻ったら、この先は同じ周回しか起きないので、残りの周は打たずに記録だけ足す
   const light = !o.onHand;
   let rolls = 0, seenRolls = -1;
   // 引く列 (perBox の時は箱ごと、無ければ全員で 1 本)。輪の早送りは引いた回数 rolls で見るので、どの列から引いても数える
-  const rngOf = (box: string): (() => number) => { const f = pick ? pick(box) : rng0; return light ? (): number => { rolls++; return f(); } : f; };
+  const rngOf = (box: string, it?: StageItem, h?: Parameters<NonNullable<typeof pick>>[2]): (() => number) => { const f = pick ? pick(box, it, h) : rng0; return light ? (): number => { rolls++; return f(); } : f; };
   const rng = rngOf("start");
   const seen = new Map<string, { at: number; steps: number; cost: number }>();
   let ops: LoopOp[] = [];
@@ -268,11 +268,11 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     const spent: Array<[string, number, 1?]> = [];
     // 打たないエッセンス / 合金 (飛ばす / 塞がる、S-33e): 手を使わず品のまま、boxOutcomeOf が当たり / 塞がったの箱へ分ける。前は「打てません」で止まった
     // 確定フラクチャー (S-43a): ✦ の MOD のどれかが固定された品 (どれかは回すたびに乱数)、使う物は 3 回分
-    const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at) : rng, noMarkFrac(doc, b.hand) ? fracKidAims(doc, at) : undefined) : null; // 印の無い木は子の当たりの箱の札だけ (S-41b)
+    const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, noMarkFrac(doc, b.hand) ? fracKidAims(doc, at) : undefined) : null; // 印の無い木は子の当たりの箱の札だけ (S-41b)
     if (sure) { useSureFrac(b.hand, (k, n) => { spent.push([k, n]); }, uses, itemUses, (k, n) => { spent.push([k, n, 1]); }); const x = sureFracRedo(); cost += x * o.startCost; redo += x; fracRedoAdd(fracRedo, at, x * o.startCost, x); }
     // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は止まり (S-33e ⑧、スイッチ essSameStop)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」)
     const es = sure ? null : essStopOf(data, b.hand.currency, item, marks); if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, box: at, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
-    const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency, aimed) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
+    const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency, aimed) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
     if (!r.applied) {
       return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: r.reason ?? "", short: STOP.cantUse(r.reason ?? ""), item } });
     }
@@ -467,7 +467,7 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
   for (let i = 0; i < opts.n; i++) {
     // 細切れの時は 1 区切りごとに holdDocSig で包む (覚えは捨てて作り直すだけ = 結果は同じ)。無ければ今までどおり 1 人を一気に
     // 予期せぬ狙い MOD で止まった人は最初からやり直す (S-33g ②、スイッチ goalRetry。同じ乱数の列の続き・費用は足す・1 人 3 回まで、tree-run-retry)
-    const pick = opts.perBox ? boxStreams(opts.seed, i, doc) : null;
+    const pick = opts.perBox ? boxStreams(opts.seed, i, doc, opts.perBox === "field") : null;
     let p: Person | null = null;
     do {
       const g = runOne(data, doc, aims, j, rng, pick, o);
@@ -486,7 +486,7 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
   const out = summarize(doc, people, o.startCost, { div: o.capDiv, steps: o.capSteps });
   if (opts.firstTry && !opts.abort?.()) {
     // 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun)
-    const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc) : null;
+    const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, opts.perBox === "field") : null;
     const p = firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
     out.firstTry = { end: p.end, cost: p.cost, restarts: p.restarts };
   }

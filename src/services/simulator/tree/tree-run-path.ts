@@ -7,7 +7,7 @@
 import type { Aim, Hand, TreeBox, TreeDoc } from "./tree-model";
 
 /** 手の中身 (欄を名前の順に。見本で決まる quality・catalystCount は外す) */
-function handSig(h: Hand | null): string {
+export function handSig(h: Hand | null): string {
   if (!h) return "-";
   const o = h as unknown as Record<string, unknown>;
   return JSON.stringify(Object.keys(o).filter((k) => k !== "quality" && k !== "catalystCount" && o[k] !== undefined).sort().map((k) => [k, o[k]]));
