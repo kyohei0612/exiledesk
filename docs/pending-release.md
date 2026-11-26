@@ -6,10 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| シミュの木の削減の手前の枠 (スイッチ whittleFrameBound、S-65c ②b、オーナー 11-26「それ見た目というかバグだから修正次第OKでいいよ」「修正分出しておけ」): 「低い」「同じ」「高い」の枠の箱に高貴・フラクチャーなど MOD を変える手を置いて進んでも、その枠の外れの MOD レベルの幅を下の箱へ持ち回る = 次の削減で着かない枠・「狙いが消えた」の箱を作らない。sim-whittle-full4 が main d8596bc53 で形 6b'・9'・10' を画面で組み直し、エミュ 2000 人と枝が全部合った | 73abfeaf8・777ece923 (表の行 95d802dc4) | シミュレーター: ツリーで削減の「低い」「同じ」「高い」の枠の後に高貴のオーブやフラクチャーなどを打って進むと、次の削減で起こらない枠に割れていたのを直しました。 | Simulator: Fixed Whittling in the tree splitting into frames that cannot happen when you continue from a "Lower", "Same" or "Higher" frame with an Exalted Orb, a Fracturing Orb or other currency. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-11-26、v0.1.817、最終チェック長 90、オーナー 11-26「修正分出しておけ」、ブラック 181): origin/main d0c405473 までを出した = RELEASED に whittleFrameBound (シミュの木の削減の手前の枠の外れの MOD レベルの幅を高貴・フラクチャーなどの後も持ち回る S-65c ②b、73abfeaf8・777ece923)。開発版だけのまま: idealMerge。版上げ a274451e0。Web Version c5a182fb。5bca599fc (スイッチ lostTierDrop の下で閉じた物) は出しの最中に main へ入り、作りには入れていない (本番の挙動は同じ)。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
 済み (2026-11-26、v0.1.816、最終チェック長 90、オーナー 11-26「おけ、それ完了後見た目OKとしてリリースで」「絵の見た目OK」、ブラック 181): origin/main 70ddc7dd2 までを出した = 先に本番 D1 に migration 0023 (daily_tries・daily_live・daily_views を course 入りの主キーで作り直し。行の数 237・144・241 はそのまま、主キー 3 列を読んで確かめた。戻しの印 000023ca-0000007e-0000512f-7283a6741915d22c05091bc4f9b43585) → server/live (Version 8c475645、daily.json 200・two:true) → Web で RELEASED に dailyTwo (デイリーの 2 コース D-39e〜D-39g、5fffa6280・1157ac88d・35ee05292・b7d88472d、メンテ D-104 はこれで本番では終わる)・essKeep (シミュの木のエッセンスの MOD S-33c・S-65c ④、f2e0a5efd) + メンテを画面の中身に 9ebc15c69 (dailyTwo と一緒なので本番では出ない、更新内容に書かない)。開発版だけのまま: whittleFrameBound・idealMerge。版上げ 92378c148。Web Version 27aa45c5。型 0・1460 で web.html・デイリー (メンテ無し)・シミュのベース選びが開き JS エラー 0。更新内容 日英 2 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し
 
