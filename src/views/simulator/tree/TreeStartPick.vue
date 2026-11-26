@@ -123,7 +123,7 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
       </template>
       <div v-if="used < plusMax" class="flex flex-wrap gap-1">
         <template v-if="fromWhite"><button v-for="side in SIDES.filter(sideRoom)" :key="side" type="button" data-tree-start-junk-add :data-side="side" class="g-tab !min-h-[26px] !px-2 !text-[12px]" :title="tr('狙いでない MOD を 1 つ付けて始める (どの MOD かは見ない)', 'Start with one non-target mod (which mod does not matter)')" @click="addJunkMod(side)">{{ side === "prefix" ? tr("＋ 外れ MOD (プレ)", "+ Miss mod (prefix)") : tr("＋ 外れ MOD (サフィ)", "+ Miss mod (suffix)") }}</button></template>
-        <button v-for="a in addable" :key="a.modId" type="button" data-tree-start-add class="g-tab !min-h-[26px] max-w-full !px-2 !text-[12px] vo:whitespace-normal vo:text-left" :title="t.startModLabel(a)" @click="add(a)"><span class="truncate vo:overflow-visible vo:whitespace-normal vo:break-words">＋ {{ t.startModLabel(a) }}</span></button>
+        <button v-for="a in addable" :key="a.modId" type="button" data-tree-start-add class="g-tab !min-h-[26px] max-w-full !px-2 !text-[12px] vo:whitespace-normal vo:text-left vo:!px-3 vo:!py-1.5" :title="t.startModLabel(a)" @click="add(a)"><span class="truncate vo:overflow-visible vo:whitespace-normal vo:break-words">＋ {{ t.startModLabel(a) }}</span></button>
         <span v-if="!addable.length" class="text-[12px] opacity-60">{{ t.goals.value.length ? tr("足せる狙いが無い (印・＋済み)", "No more targets to add") : tr("完成の狙いがまだ無い (0 完成形の設定で決める)", "No final targets yet (set them in 0 Final item)") }}</span>
       </div>
       <!-- (S-12c・S-12d) 始まりの格: マジックの枠 (プレ 1・サフィ 1) に入る形だけマジック / レアを選べる -->
