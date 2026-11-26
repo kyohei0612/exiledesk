@@ -23,6 +23,7 @@ import HelpTip from "../../components/ui/HelpTip.vue";
 import { tradeSkill } from "../../state/emulator/trade-skill";
 import type { ModGroup } from "../../services/craft-stage/trade-search";
 import { phoneDevice } from "../../utils/phone-pc-view";
+import { flag } from "../../web/release-flags";
 
 defineProps<{ phone: boolean }>();
 const s = craftStage;
@@ -87,7 +88,9 @@ async function searchStageMods(): Promise<void> {
   if (!d || !it || !stageModGroups.value.length) return;
   // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
   const { searchModGroups } = await import("../../services/craft-stage/trade-search");
-  await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
+  // 今の品のレアリティで探す (M-05、スイッチ tradeRarity。前はユニーク以外で、マジックの品でもレアが出た)
+  const rarity = flag("tradeRarity") && (it.rarity === "normal" || it.rarity === "magic" || it.rarity === "rare") ? it.rarity : undefined;
+  await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
 }
 /** 白に戻す (2 回押し。2026-10-10 動きの揃え 7: utils/use-armed.ts) */
 const resetArm = useArmed();
