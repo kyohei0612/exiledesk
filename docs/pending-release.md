@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの完成形に耐性フラックス (スイッチ goalFlux、S-31k 案 A、要望 r/Arxl3TMg。オーナー 11-26「A」、見た目 11-26「おけ」) | 1b7c2a5fb・95b7a5e87・b4ceacb47 | シミュレーターの完成形で、MOD を決めるページから耐性フラックスを選べるようにしました。完成形は変えた後の耐性 (虚無なら混沌耐性 3 本) で出し、ツリーではフラックスを打った後を完成として数えます | Simulator goal: you can now pick a resistance Flux on the mod page. The goal shows the converted resistances (Void → 3 chaos resistances), and the tree counts completion after the Flux is used |
 | シミュの手の札の札を下の 1 行へ (スイッチ backUnder、S-142s2。オーナー 11-26「札は全部下で統一」、見た目 11-26「OK次」) | d52da0367・61e48ffe1 | シミュレーターのツリーで、手のカードに付く札 (▼ 低い・▲ 高い・未発現・↩ n 段目へ など) をカードのすぐ下の 1 行にまとめました | Simulator tree: tags on a step card (▼ lower, ▲ higher, unrevealed, ↩ back to step n, etc.) now sit in one row just below the card |
 | スマホの縦の案内の間は木を組まない (スイッチ guideBuildLater、U-53d2b。オーナー 11-26「おすすめで」、見た目 11-26「アだけど速度改善詰めてまだここだけ継続」) | f66bc535e | スマホで縦持ちの「横にして」の案内が出ている間はツリーを組まず、横にした時に組むようにしました。案内のボタンがすぐ効きます | On phones, the Simulator tree is built when you rotate to landscape instead of behind the "rotate" guide, so the guide's buttons respond right away |
 | スマホの木の重さ (スイッチ guideNoTree・paneHold・guideTiltStop・busySpin、U-53d2・S-09c2・S-196k。オーナー 11-26「④全部やって」「読み込み中の際は読み込み中のくるくる出した方が良くね？スマホ」、見た目 11-26「みためおけ」) | e63e1ab65・cfda09e31 | スマホでシミュレーターのツリーを軽くしました。縦持ちの案内の裏でツリーを描かない・ツリーを動かす時に中身を作り直さない・「横にして」の絵は 3 回揺れて止まる・読み込み中は回る輪を先に出す | Made the Simulator tree lighter on phones: no tree drawn behind the "rotate" guide, no rebuild while panning, the rotate hint stops after 3 wiggles, and a spinner shows while loading |
