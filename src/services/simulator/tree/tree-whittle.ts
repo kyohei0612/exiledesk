@@ -9,14 +9,14 @@
  * 結果の箱は、打つ前からあって残った外れの順位 (欲しい MOD に対して) を鍵に持つ (④、TreeBox.junkKey の `w:` の部分、側の鍵 `s:` とは `;` で並べる)。
  * 次の削減は鍵の順位に合う外れを差し替えない (見本の MOD レベルがその順位の代わり)
  */
-import { candidates, makeStageMod, OMEN_KEY, omenSideOf, orbFloor, parseKey, sideOfMod, whittleLevel, type PatchData, type StageItem, type StageMod, type StageSide } from "../../craft-stage/engine";
+import { candidates, makeStageMod, OMEN_KEY, omenSideOf, orbFloor, parseKey, planSpec, sideOfMod, whittleLevel, type PatchData, type StageItem, type StageMod, type StageSide } from "../../craft-stage/engine";
 import { effectiveCls, without } from "../../craft-stage/stage-core";
 import { engineOmens } from "./tree-hands";
 import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { stoneAims } from "./tree-veil";
 
 export const WHITTLE = OMEN_KEY.whittling;
@@ -305,6 +305,16 @@ const handFloorOf = (key: string | undefined): number => {
   return k.type === "currency" ? orbFloor(k.kind, k.strength) : 0;
 };
 /**
+ * (スイッチ whittleBoneFloor、S-65c6) 骨の段の下限 (古代の骨など、エンジンの手の計画 planSpec の addUnrevealed の floor)。骨でない手は 0。
+ * 前は骨の下限を持ち回らず、発現した冒涜の外れを下限より低い段に差し替え、起こらない「同じ」の枠の枝ができた (フルチェックの候補 G)
+ */
+const BONE_FLOOR: Flag = "whittleBoneFloor" as Flag;
+const boneFloorOf = (data: PatchData, item: StageItem, key: string | undefined): number => {
+  if (!key || !flag(BONE_FLOOR)) return 0;
+  const a = planSpec(data, item, key, [])?.actions.find((x) => "addUnrevealed" in x);
+  return a && "addUnrevealed" in a ? a.addUnrevealed.floor : 0;
+};
+/**
  * before に手を打った after へ下限を持ち回る。wanted = 削減の手の欲しい MOD (削減でなければ null): 消えた MOD の MOD レベルを、残った外れの下限に足す。
  * key = 打った手の鍵: その手の段の下限 (E-11d) を、この手で付いた MOD の下限にする (S-65c6。外れの差し替えで下限より低い段を数えない)
  */
@@ -317,8 +327,10 @@ export function carryFloors(data: PatchData, before: StageItem, after: StageItem
   const slotOf = (m: StageMod): string => `${m.side}|${m.modId}`;
   const had = am.filter((m) => bm.some((b) => slotOf(b) === slotOf(m)));
   for (const m of had) { const b = bm.find((x) => slotOf(x) === slotOf(m))!, f = was?.get(oKey(b)); if (f !== undefined) next.set(oKey(m), f); }
-  const hf = handFloorOf(key);
+  const hf = Math.max(handFloorOf(key), boneFloorOf(data, before, key));
   if (hf > 0) for (const m of am) if (!had.includes(m)) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, hf));
+  // 後から打つ発現 (S-32c) で出た MOD は、その側の未発現の冒涜が持っていた骨の段の下限 (エンジンの unrevealed.floor) を持つ (スイッチ whittleBoneFloor)
+  if (flag(BONE_FLOOR)) for (const m of am) if (!had.includes(m) && m.desecrated && !m.unrevealed) { const u = bm.find((b) => b.unrevealed && b.side === m.side)?.unrevealed?.floor ?? 0; if (u > 0) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, u)); }
   const gone = wanted ? bm.filter((b) => !am.some((m) => fKey(m) === fKey(b))) : [];
   // 外れかは rankVariants と同じ isMissMod (sameText・段も見る)
   if (gone.length) { const low = Math.min(...gone.map(lv)), miss = missAims(data, wanted!); for (const m of kept) if (isMissMod(m, miss, after)) next.set(fKey(m), Math.max(next.get(fKey(m)) ?? 0, low)); }
