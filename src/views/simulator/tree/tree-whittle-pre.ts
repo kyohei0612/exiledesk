@@ -12,7 +12,7 @@ import { drop, subtree, type Hand, type OutKind, type TreeBox, type TreeDoc } fr
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { aimedOfSample, sampleAimed } from "../../../services/simulator/tree/tree-judge";
 import { goalCut, handWhittleSide, isWhittleHand, LV_ORDER, lvClassesOf, lvClassOf, lvPart, stripLv, withLv, type LvClass } from "../../../services/simulator/tree/tree-whittle";
-import { frameGroupKey as groupKey, frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
+import { frameGroupKey as groupKey, frameHandOf, sideLv, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { keepsMods } from "../../../services/simulator/sim-engine";
 import type { StageItem, StageSide } from "../../../services/craft-stage/engine";
 
@@ -50,7 +50,8 @@ export function syncWhittlePre(data: PatchData, d: TreeDoc, a: string | null, ch
   for (const ids of groups.values()) {
     const holders = ids.filter((id) => isWhittleHand(d.boxes[id]!.hand));
     // 帯を割る手 (S-65c7、スイッチ whittleTwoWays): 側のお告げの無い削減の手 (パターン 2 = 付いている一番低い MOD と比べる)。側のお告げの手だけならパターン 1 = 帯に割らない
-    const head = holders.find((id) => !handWhittleSide(d.boxes[id]!.hand));
+    // (S-65c7 ①、スイッチ whittleSideLv) 側のお告げの削減も同じ部品で割る: 側の無い手が無ければ先頭の削減の手 (その手の側の一番低い残したい MOD と比べる)
+    const head = holders.find((id) => !handWhittleSide(d.boxes[id]!.hand)) ?? (sideLv() ? holders[0] : undefined);
     // 付きうる組 (どの箱の代表の品でも、乱数の外れは全部の出方に差し替えて見るので同じ答え)
     let cls: Set<LvClass> | null = null, own: LvClass | null = null;
     if (head) {
