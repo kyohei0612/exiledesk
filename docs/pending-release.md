@@ -6,10 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| シミュの木の削減の骨の段の下限 (スイッチ whittleBoneFloor、S-65c6、フルチェックの候補 G、オーナー「バグだから修正次第OKでいいよ」): 古代の骨などの段の下限を、骨で付いて発現した冒涜の外れにも持たせ、削減の外れの差し替えで下限より低い段に替えない。フルチェックの木 (金の指輪 11/26 16:29) で冒涜の外れのある「同じ」の枠の結果の「冒涜の外れが消えた」箱 1 → 0、削減の形 7 種 10 人でずれ 0 | db495bfb9 (表の行 113d7f27f、as Flag 外し この commit) | シミュレーター: ツリーで古代の骨で付いた冒涜の MOD がある時に、カオス + 削減の「同じ」の枠へ起こらない結果が出ていたのを直しました。 | Simulator: Fixed the tree showing an impossible result in the "same" frame of Chaos + Whittling when a desecrated mod from an Ancient bone was on the item. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-11-26、v0.1.821、最終チェック長 90、オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182): origin/main e2c6e8e93 までを出した = RELEASED に whittleBoneFloor (シミュの削減の外れの差し替えで骨の段の下限を持ち回る S-65c6、db495bfb9・e2c6e8e93、表の行 113d7f27f)。版上げ 29e654664。Web Version cf90ede3。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
 済み (2026-11-26、v0.1.820、最終チェック長 90、オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182): origin/main 4c0ace7c5 までを出した = RELEASED に whittleStone (シミュの削減の外れの差し替えで置き石を替えない S-65b ③、48dc8bc71・4c0ace7c5、表の行 4b2ab8320)。版上げ 3b5a7cea2。Web Version 6d8e358f。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
