@@ -22,7 +22,7 @@ import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isK
 import { mainSideOf } from "./tree-uncountable";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
-import { itemKeyOf } from "./tree-sample-key"; import { flag, type Flag } from "../../../web/release-flags"; import { stepOutsShared } from "./tree-step-memo";
+import { itemKeyOf } from "./tree-sample-key"; import { flag } from "../../../web/release-flags"; import { stepOutsShared } from "./tree-step-memo";
 
 /**
  * 無限のエッセンス (筋力・器用さ・知性のどれかがランダム) は ☑ した能力値だけ当たり、ほかが付いたら外れ MOD (10-27 オーナー「知性を選んだら知性が付いた = 当たり、
@@ -244,7 +244,7 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
  */
 function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, doc?: TreeDoc, eg?: string, data?: PatchData): string | undefined {
   if (!kept?.size) return undefined; // 完成形の段より下に付き直した狙いも消えた数に (S-27d (ア)、スイッチ lostTierDrop。前は modId だけ見て「消えた」の箱と形の同じ別の箱になった)
-  const g = (id: string): Aim | undefined => (data && doc && flag("lostTierDrop" as Flag) ? (doc.memoAims ?? []).find((a) => markOf(doc, a) === id) : undefined), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id) && (it === before || !g(id) || !aimHeldOn(data!, before, g(id)!, { sameText: true }) || aimHeldOn(data!, it, g(id)!, { sameText: true }));
+  const g = (id: string): Aim | undefined => (data && doc && flag("lostTierDrop") ? (doc.memoAims ?? []).find((a) => markOf(doc, a) === id) : undefined), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id) && (it === before || !g(id) || !aimHeldOn(data!, before, g(id)!, { sameText: true }) || aimHeldOn(data!, it, g(id)!, { sameText: true }));
   // 「いずれかの元素耐性」の札 (S-10h ③): 印の modId は札の名前で、付いた元素とは限らない (冷気で付いた見本の印も火の modId)。
   // 札の分は元素を見ず、一般の火・冷気・雷耐性の数が減ったかで 1 つの鍵 `ele` にする (前は冷気・雷で付いた見本だけ鍵が付かず、空の「狙いが消えた」の枠が出た)
   const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)

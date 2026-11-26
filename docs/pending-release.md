@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの木の狙いが消えた結果 (スイッチ lostTierDrop、S-27d (ア)、オーナー 11-26「それ見た目というかバグだから修正次第OKでいいよ」): 完成形の段より下に付き直した狙い (例 ライフ T5 が消えて T6 以下で付いた) も消えた数に入れ、消えたきりの人と形の同じ「狙いが消えた」の箱を 1 つにする。台本の再現 (金の指輪 マナ T3・ライフ T5、変成 → 王者 → 高貴 → カオス + 削減) で「同じ」の枠の狙いが消えた 3 箱 → 2 箱、木に無い 0・不具合 0 | 5bca599fc (表の行 c07b78b98、as Flag 外し この commit) | シミュレーター: ツリーで狙いの MOD が消えて低いティアで付き直した時に、同じ形の「狙いが消えた」の箱が 2 つに分かれていたのを直しました。 | Simulator: Fixed the tree splitting the same "Target lost" result into two boxes when a target mod was removed and came back at a lower tier. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
