@@ -14,7 +14,7 @@ import { CRAFT_RUNE_KEYS } from "../../../state/for-share/craft-stage-shelf";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOf, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { fluxed, goalFluxOf, GOAL_FLUX_KEYS } from "../../../services/simulator/tree/tree-goal-flux";
 import { useTree } from "./use-tree";
 
@@ -41,7 +41,7 @@ const effectFor = (en: string): string => choices.value.find((c) => c.en === en)
 const list = computed(() => t.doc.value.goalRunes ?? []);
 const required = computed(() => (s.data.value ? requiredRunes(s.data.value, t.doc.value.base, t.doc.value.itemLevel, t.goals.value.map((a) => ({ modId: a.modId, tier: a.tier }))) : []));
 /** 欄に耐性フラックスも置くか (スイッチ goalFlux と fluxRune の両方) */
-const fluxOn = computed(() => flag("goalFlux") && flag("fluxRune" as Flag));
+const fluxOn = computed(() => flag("goalFlux") && flag("fluxRune"));
 const flux = computed(() => (fluxOn.value ? goalFluxOf(t.doc.value) : null));
 /** 完成形 (レア) の耐性が変わるフラックスだけ (変え方はエンジン、tree-goal-flux の fluxed) */
 const fluxChoices = computed(() => {

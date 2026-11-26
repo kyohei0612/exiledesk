@@ -16,7 +16,7 @@ import { fractureMarks, migrateStart, newTree, startOf, startRarity, type Aim, t
 import { openForm } from "./tree-rebuild";
 import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
 import { currentTreeRecipe, currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
-import { tr } from "../../../i18n/lang"; import { flag, type Flag } from "../../../web/release-flags";
+import { tr } from "../../../i18n/lang"; import { flag } from "../../../web/release-flags";
 import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { eleDailyText, tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
 
 export type ModRow = ReturnType<typeof modListFor>[number];
@@ -365,7 +365,7 @@ function toggleFracture(modId: string, tier: number): void {
 const MID_ROLL = (): number => 0.5;
 /** スイッチ goalLowValue (S-10・S-202 ②): 完成形の値も木の箱と同じ段の下限 (11-26 オーナー「基本全てティア下限で、乱数のみもちろんランダムで」)。打った時の数値はエンジンの乱数のまま */
 const LOW_ROLL = (): number => 0;
-const goalRoll = (): (() => number) => (flag("goalLowValue" as Flag) ? LOW_ROLL : MID_ROLL);
+const goalRoll = (): (() => number) => (flag("goalLowValue") ? LOW_ROLL : MID_ROLL);
 /**
  * 完成形のアイテム (木のベースに狙いを付けられる所まで付けた物、エンジンの入口 placeMods)。狙いは MOD の枠を超えてよい (10-23 オーナー、止めない): 乗らない物は left。
  * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = S-11c)。ノーマル・マジックの完成形は前と同じ startItemOf
