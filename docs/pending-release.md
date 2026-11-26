@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの木の削減の手前の枠 (スイッチ whittleFrameBound、S-65c ②b、オーナー 11-26「それ見た目というかバグだから修正次第OKでいいよ」「修正分出しておけ」): 「低い」「同じ」「高い」の枠の箱に高貴・フラクチャーなど MOD を変える手を置いて進んでも、その枠の外れの MOD レベルの幅を下の箱へ持ち回る = 次の削減で着かない枠・「狙いが消えた」の箱を作らない。sim-whittle-full4 が main d8596bc53 で形 6b'・9'・10' を画面で組み直し、エミュ 2000 人と枝が全部合った | 73abfeaf8・777ece923 (表の行 95d802dc4) | シミュレーター: ツリーで削減の「低い」「同じ」「高い」の枠の後に高貴のオーブやフラクチャーなどを打って進むと、次の削減で起こらない枠に割れていたのを直しました。 | Simulator: Fixed Whittling in the tree splitting into frames that cannot happen when you continue from a "Lower", "Same" or "Higher" frame with an Exalted Orb, a Fracturing Orb or other currency. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
