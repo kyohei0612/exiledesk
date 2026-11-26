@@ -14,7 +14,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { useDismiss } from "../../../utils/use-dismiss";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { fixedAfter, isAimMod, lowerGoalTier, lowerPlainTier, pinPlainTier } from "../../../services/simulator/tree/tree-tier-down";
-import { sideOfMod } from "../../../services/craft-stage/engine";
+import { sideOfMod, tierRankLabel } from "../../../services/craft-stage/engine";
 import { runTreeSteps } from "../../../services/simulator/tree/tree-run";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
 import { capDivOf, runPrice } from "../../../services/simulator/tree/run-price";
@@ -136,11 +136,11 @@ function apply(): void {
       <div class="max-h-[60vh] overflow-y-auto">
         <div v-for="(l, i) in lines" :key="l.goal.modId + ':' + i" data-tree-tier-line :data-mod="l.goal.modId" :data-plain="l.plain ? '' : undefined" class="flex items-center gap-2 border-t border-white/[0.07] py-1.5">
           <span class="min-w-0 flex-1 truncate text-white/85" :title="l.head"><span v-if="l.goal.fractured && !l.plain" class="mr-1 text-[#9fd3ff]">✦</span><span v-if="dualOn && l.goal.fractured" data-tree-tier-side class="mr-1 rounded-sm px-1 text-[11px]" :class="l.plain ? 'bg-white/10 text-white/70' : 'bg-[#9fd3ff]/15 text-[#9fd3ff]'">{{ l.plain ? tr("フラクチャーしない時", "If not fractured") : tr("フラクチャー時", "If fractured") }}</span>{{ l.head }}</span>
-          <span v-if="l.locked" data-tree-tier-locked class="shrink-0 text-[12px] text-white/50">{{ tr(`T${l.goal.tier} 以上のまま (フラクチャーの候補は 2 完成の MOD で決める)`, `Stays T${l.goal.tier}+ (set fracture candidates in step 2)`) }}</span>
+          <span v-if="l.locked" data-tree-tier-locked class="shrink-0 text-[12px] text-white/50">{{ tr(`${tierRankLabel(l.goal.tier)} のまま (フラクチャーの候補は 2 完成の MOD で決める)`, `Stays ${tierRankLabel(l.goal.tier)} (set fracture candidates in step 2)`) }}</span>
           <template v-else>
             <select v-model.number="picked[i]" data-tree-tier-select :aria-label="tr(`${l.head} の段`, `${l.head} tier`)"
               class="w-[9.5rem] shrink-0 rounded border border-[#c9a45c]/50 bg-[#0f0b06] px-1 py-0.5 text-[12px] tabular-nums text-[#f2d27a]">
-              <option v-for="x in l.tiers" :key="x.tier" :value="x.tier">{{ tr(`T${x.tier} 以上`, `T${x.tier}+`) }}{{ x.tier === l.base ? tr(" (今)", " (now)") : "" }} · Lv{{ x.ilvl }}</option>
+              <option v-for="x in l.tiers" :key="x.tier" :value="x.tier">{{ tierRankLabel(x.tier) }}{{ x.tier === l.base ? tr(" (今)", " (now)") : "" }} · Lv{{ x.ilvl }}</option>
             </select>
             <span class="w-[6.5rem] shrink-0 text-right text-[12px] tabular-nums" :class="moved(l, i) ? 'text-emerald-300' : 'text-white/35'">
               <template v-if="!moved(l, i)">{{ tr("そのまま", "Unchanged") }}</template>
