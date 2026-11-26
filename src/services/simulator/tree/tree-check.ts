@@ -23,6 +23,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { eleDailyText } from "./tree-ele-any";
 import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
+import { fluxPending, goalFluxOf } from "./tree-goal-flux";
 
 type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
@@ -182,6 +183,9 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
   for (const b of boxes) {
     if (b.split?.some((r) => !r.to)) add(b.id, "open", tr("分かれ目の行き先を決めていない行がある (その形で来た人はここで止まる)", "A split row has no destination (runs of that shape stop here)"));
     if (!b.hand && !b.back && !b.done && !b.split && !dead.has(b.id)) add(b.id, "open", openText(b, b.out !== "start" && J.holdsAll(b.id)));
+    // 完成形に耐性フラックスを置いた木 (S-31k ③): 完成の箱の品にまだフラックスで変わる狙いの耐性があれば、打つ前の品 = 未設定 (最後にフラックスの手が要る)
+    const gf = goalFluxOf(doc), gfName = gf ? nameOfKey(gf, null) : "";
+    if (gf && b.done === "main" && fluxPending(data, doc, sampleOf(data, doc, b.id, 1).item)) add(b.id, "open", tr(`完成形は ${gfName} を打った後の形。最後に ${gfName} を打ってから完成にしてください`, `The final item is the shape after ${gfName}. Use ${gfName} last, then mark it finished`));
     if (b.out === "hit" && !b.aim) add(b.id, "noAim", tr("付く MOD を選んでいない", "No mod picked for this hit"));
     // フラクチャーの手は完成の MOD にフラクチャーの印がある木だけ (10-25 オーナー「最初にフラクチャーを決めないとフラクチャーオーブを打てないように」)。前に保存した印の無い木の手は穴に
     if (b.hand && effectOf(b.hand.currency) === "fracture" && b.hand.pick !== "random" && !fractureMarks(doc).length) add(b.id, "cantUse", tr("フラクチャーの印が無い (先に完成の MOD でフラクチャーを決めて)", "No fracture mark (set a fracture on the final mods first)"));

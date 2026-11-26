@@ -8,6 +8,7 @@ import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "..
 import { essenceTierVerdict } from "../../../services/craft-stage/apply-essence";
 import { aimHeldOn, isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
+import { goalFluxed } from "../../../services/simulator/tree/tree-goal-flux";
 import { aimKey, type Aim, type Hand, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { heldSets } from "../../../services/simulator/tree/tree-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
@@ -193,7 +194,8 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       const t = out.get(m.modId);
       const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
       // (S-31h ⑤、スイッチ fluxLow) フラックスで変わった狙いの系統の MOD は名前のまま、札「低ティア」(乗せると完成形の段)。外れ MOD にしない
-      if (low && m.convertedBy === "flux" && flag("fluxLow")) out.set(m.modId, { text: tr("低ティア", "Low tier"), tone: "warn", title: tr(`フラックスで変わった ${mt}。完成形の段 (${useTree().aimShort(low)}) に届かない (以後この狙いは付かない)`, `${mt} (converted by a flux) is below the goal tier (${useTree().aimShort(low)}); this target can no longer be added`) });
+      if (m.convertedBy === "flux" && goalFluxed(d, doc, m, it)) out.delete(m.modId); // 完成形に置いたフラックス (S-31k) で狙いどおりに変わった MOD は名前のまま
+      else if (low && m.convertedBy === "flux" && flag("fluxLow")) out.set(m.modId, { text: tr("低ティア", "Low tier"), tone: "warn", title: tr(`フラックスで変わった ${mt}。完成形の段 (${useTree().aimShort(low)}) に届かない (以後この狙いは付かない)`, `${mt} (converted by a flux) is below the goal tier (${useTree().aimShort(low)}); this target can no longer be added`) });
       else if (low) out.set(m.modId, { ...t!, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
     }
   }

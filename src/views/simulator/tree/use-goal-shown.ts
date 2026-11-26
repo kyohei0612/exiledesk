@@ -8,7 +8,8 @@ import type { StageItem, StageMod } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { useTree } from "./use-tree";
-import { tr } from "../../../i18n/lang";
+import { modText, tr } from "../../../i18n/lang";
+import { fluxed, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
 import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 import { aimRows, bundleTag, craftBundle, desecratedBundle, desecratedTag, isCraftAim, isDesecratedAim } from "./tree-way-mods";
 
@@ -37,7 +38,10 @@ export function useGoalShown() {
   });
   /** 「いずれかの元素耐性」の置いた本 (並びの順。カードには本の数だけ行を出し、行ごとに札) */
   const eleAll = computed(() => (t.doc.value.memoAims ?? []).filter((a) => a.anyEle));
-  const item = computed((): StageItem | null => {
+  const item = computed((): StageItem | null => fluxView.value?.item ?? plainItem.value);
+  /** 完成形に置いた耐性フラックス (S-31k 案 A、スイッチ goalFlux): カードは狙いの耐性をエンジンで変えた形。MOD 一覧・手の窓の狙いは変える前のまま */
+  const fluxView = computed(() => { const d = s.data.value, k = goalFluxOf(t.doc.value), it = plainItem.value; return d && k && it ? fluxed(d, it, k) : null; });
+  const plainItem = computed((): StageItem | null => {
     const g = t.goalItem.value?.item, doc = t.doc.value;
     if (!g) return null;
     const q = doc.goalQualityOn && doc.goalQuality ? { ...g, quality: doc.goalQuality, ...(doc.goalQualityTag ? { qualityTag: doc.goalQualityTag } : {}) } : g;
@@ -53,11 +57,19 @@ export function useGoalShown() {
     // 「いずれかの元素耐性」は本の数だけ行を出す (「× n」の 1 行では 1 つで完成と読めるため、11-20 オーナー。E-112・S-10h ①。見せるだけで木の判定は替えない)
     return ids.size ? { ...it, prefixes: mark(it.prefixes), suffixes: mark(it.suffixes) } : it;
   });
+  /** フラックスで変えた行の札「フラックス ← 火耐性」(行ごと = modId|変える前の文、StageItemCard の tagOf。名前は変える前の MOD の文から数値を除いた物) */
+  const fluxTags = computed((): Array<readonly [string, RowTag]> => {
+    const fv = fluxView.value;
+    return (fv?.pairs ?? []).map(({ from, to }) => {
+      const was = modText(from).replace(/[+-]?\d+(\.\d+)?%?/g, "").replace(/^\s*to\s+/i, "").replace(/\s+/g, " ").trim();
+      return [`${to.modId}|${to.convertedFrom ?? ""}`, { text: tr(`フラックス ← ${was}`, `Flux ← ${was}`), tone: "info", title: tr(`完成形は最後に打つフラックスで変えた形 (狙いは変える前の ${was})`, `The final item after the last Flux (the target is ${was} before it)`) } as RowTag] as const;
+    });
+  });
   /** 束の札 (クラフト MOD「どれか n つ残る」・冒涜「どれか 1 つ」) */
   const tags = computed((): Map<string, RowTag> | null => {
     // いずれかの元素耐性の札 (S-10h ③)。カードは本ごとの行に「いずれかの元素耐性 (幅)%」(2 本以上は頭に ①②、スイッチ eleNoMark の外は番号なし。E-112・S-10h ①・S-10h2 ⑥)
-    const b = bundle.value, ds = desecrated.value, ea = eleAll.value, n = ea.length;
-    return b || ds || ea.length ? new Map([...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...ea.map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
+    const b = bundle.value, ds = desecrated.value, ea = eleAll.value, n = ea.length, fx = fluxTags.value;
+    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...ea.map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
   });
   /**
    * カードの並びの束 (StageItemCard の rowGroup): エッセンス・合金の MOD (束でなくても全部) = 1 で、ふつうの MOD の下・冒涜の上に
@@ -71,5 +83,5 @@ export function useGoalShown() {
     for (const a of desecrated.value ?? []) m.set(a.modId, 2);
     return m.size ? m : null;
   });
-  return { item, tags, bundled, groups };
+  return { item, tags, bundled, groups, flux: fluxView };
 }

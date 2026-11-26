@@ -1,0 +1,63 @@
+/**
+ * tree-goal-flux.ts — 完成形に耐性フラックスの適用を置く (S-31k 案 A、スイッチ goalFlux、要望 r/Arxl3TMg)。
+ * オーナー 11-26「ルーンのとこに耐性フラックス置いてつけた瞬間変換してあげるか」「A」「そこはおｋ　あとはフラックスを付けて完成させる旨をＭＯＤ決めるところで実装出来たら終わり」。
+ * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
+ * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
+ */
+import { applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { tierRankOf } from "../../craft-stage/tier-rank";
+import { placeMods } from "../sim-engine";
+import { flag } from "../../../web/release-flags";
+import type { Aim, TreeDoc } from "./tree-model";
+import { fluxBlock } from "./tree-flux";
+import { isMissMod, missAims } from "./tree-miss";
+
+/** 選べる耐性のフラックス (棚の「フラックス」の節と同じ 4 つ。変え方はエンジン) */
+export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux_chaos"] as const;
+
+/** 完成形に置いた耐性フラックス (スイッチ goalFlux が閉じている間・置いていない木は null) */
+export const goalFluxOf = (doc: TreeDoc): string | null => (flag("goalFlux") && doc.goalFlux && (GOAL_FLUX_KEYS as readonly string[]).includes(doc.goalFlux) ? doc.goalFlux : null);
+
+/** 品にフラックスを打った形 (エンジンの applyCurrency)。打てなければ null。pairs = 変わった MOD の前と後 */
+export function fluxed(data: PatchData, item: StageItem, key: string): { item: StageItem; pairs: Array<{ from: StageMod; to: StageMod }> } | null {
+  const r = applyCurrency(data, item, key, mulberry32(1));
+  return r.applied && r.converted?.mods.length ? { item: r.item, pairs: r.converted.mods } : null;
+}
+
+const aimMemo = new Map<string, Aim[]>();
+/**
+ * フラックスで変えた完成形の狙い (変わらない狙いは入れない)。1 つずつ狙いだけの品に付けてエンジンで打った形から (段は表どおり)。
+ * フラックスで変わった MOD が完成形の段に届くかを見るのに使う (S-31h ⑤ の「低ティア」にしない)
+ */
+export function goalFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
+  const key = goalFluxOf(doc);
+  if (!key) return [];
+  const aims = doc.memoAims ?? [];
+  const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}`).join(",")}`;
+  const hit = aimMemo.get(memo);
+  if (hit) return hit;
+  const out: Aim[] = [];
+  for (const a of aims) {
+    if (a.fractured) continue; // フラクチャーした MOD は変わらない (E-22a)
+    try {
+      const one = placeMods(data, doc.base, doc.itemLevel, [{ modId: a.modId, tier: a.tier }], mulberry32(1));
+      const c = one.left.length ? null : fluxed(data, one.item, key)?.pairs[0]; // 狙い 1 つだけの品なので変わるのはその狙いの MOD
+      if (c) out.push({ modId: c.to.modId, tier: tierRankOf(data, c.to.modId, c.to.tierIndex) });
+    } catch { /* 付けられない狙いは変えた形も無い */ }
+  }
+  if (aimMemo.size > 200) aimMemo.clear();
+  aimMemo.set(memo, out);
+  return out;
+}
+
+/** フラックスで変わった MOD が完成形のフラックスで変えた狙いに段以上で当たるか (= 狙いどおりに変わった、カードは名前のまま) */
+export function goalFluxed(data: PatchData, doc: TreeDoc, m: StageMod, item: StageItem): boolean {
+  const ok = goalFluxAims(data, doc);
+  return ok.length > 0 && !isMissMod(m, missAims(data, ok), item);
+}
+
+/** 完成の判定の前: 品にまだ完成形のフラックスで変わる狙いの MOD があるか (= フラックスを打つ前の品。完成にしない、S-31k ③) */
+export function fluxPending(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined): boolean {
+  const key = goalFluxOf(doc);
+  return !!key && !!item && fluxBlock(data, doc, item, key) == null;
+}
