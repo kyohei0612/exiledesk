@@ -9,6 +9,7 @@ import { tr } from "../../i18n/lang";
 import { dailyPage } from "../../state/web-page";
 import { openDailyPage } from "../../web/page";
 import { getTry, leftMs, todayId } from "./daily-api";
+import { clockOf } from "./daily-clock";
 
 const now = ref(Date.now());
 const tick = setInterval(() => (now.value = Date.now()), 1000);
@@ -17,7 +18,7 @@ const id = computed(() => todayId(now.value));
 const left = computed(() => { const t = getTry(id.value); return t && !t.ended ? leftMs(t, now.value) : 0; });
 /** デイリーのページの中は一覧の「続ける」・挑戦の帯があるので出さない */
 const shown = computed(() => left.value > 0 && !dailyPage.value);
-const clock = computed(() => { const s = Math.ceil(left.value / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; });
+const clock = computed(() => clockOf(Math.ceil(left.value / 1000) * 1000, true)); // 1 時間を超える時 (初心者コース D-39e) は時:分:秒
 </script>
 
 <template>

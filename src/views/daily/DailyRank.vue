@@ -31,7 +31,7 @@ const noteWide = computed(() => phone.value);
 /** 提出の後から一言を足す・直す・消す (D-35e): 今日のお題で自分の行が表にある時だけ、表の下に 1 つ */
 const noteOpen = ref(false);
 const myNote = computed(() => rows.value.find((r) => r.me)?.note ?? "");
-const noteEditable = computed(() => canEditNote(props.topic.id) && rows.value.some((r) => r.me));
+const noteEditable = computed(() => canEditNote(props.topic.id, Date.now(), cur.value) && rows.value.some((r) => r.me));
 /** 挑戦前・挑戦中のぼかし (D-50): 今日のお題でまだ始めていない人と、始めてまだ終えていない人 (D-50、11-16 オーナー「ここモザイクかけてくれ」) は順位と名前だけ。数は画面に置かず仮の字をぼかす */
 const veiled = computed(() => score.value && !closed.value && (!getTry(props.topic.id) || canStillTry(props.topic.id)));
 const num = (real: string, fake: string): string => (veiled.value ? fake : real);
@@ -44,14 +44,14 @@ const { busy, failed, open } = useRankRecipe();
 const peekName = ref<string | null>(null);
 const nickFor = ref<string | null>(null);
 function press(name: string, me?: boolean): void {
-  if (me || !canStillTry(props.topic.id)) { void open(props.topic.id, name, props.topic.day); return; }
+  if (me || !canStillTry(props.topic.id)) { void open(props.topic.id, name, props.topic.day, cur.value); return; }
   if (!myNick() && !getTry(props.topic.id)) { nickFor.value = name; return; }
   peekName.value = name;
 }
 function peeked(): void {
   const name = peekName.value;
   peekName.value = null;
-  if (name) void open(props.topic.id, name, props.topic.day);
+  if (name) void open(props.topic.id, name, props.topic.day, cur.value);
 }
 </script>
 
@@ -70,8 +70,8 @@ function peeked(): void {
           <component :is="canOpen(r.me) ? 'button' : 'div'" :type="canOpen(r.me) ? 'button' : undefined" class="daily-rank-in" :class="canOpen(r.me) ? 'link' : ''" :disabled="canOpen(r.me) && !!busy" :data-daily-rank-open="canOpen(r.me) ? r.name : undefined"
             :title="canOpen(r.me) ? tr(`${r.name} のレシピをシミュレーターで開く`, `Open ${r.name}'s recipe in the Simulator`) : undefined" @click="canOpen(r.me) && press(r.name, r.me)">
             <span class="daily-place">{{ i + 1 }}</span>
-            <DailyName v-if="!r.note || noteWide" class="flex-1" :class="{ 'daily-rank-name1': noteWide && r.note }" :name="r.name" />
-            <span v-else class="daily-rank-who flex-1" :class="{ side: noteSide }"><DailyName :name="r.name" /><small class="daily-rank-note" data-daily-rank-note :class="{ 'daily-veiled': veiled }" :title="veiled ? undefined : r.note">{{ tr("「", "“") }}{{ veiled ? tr("ひとことはまだ見えない", "Hidden for now") : r.note }}{{ tr("」", "”") }}</small></span>
+            <DailyName v-if="!r.note || noteWide" class="flex-1" :class="{ 'daily-rank-name1': noteWide && r.note }" :name="r.name" :mark="r.mark" />
+            <span v-else class="daily-rank-who flex-1" :class="{ side: noteSide }"><DailyName :name="r.name" :mark="r.mark" /><small class="daily-rank-note" data-daily-rank-note :class="{ 'daily-veiled': veiled }" :title="veiled ? undefined : r.note">{{ tr("「", "“") }}{{ veiled ? tr("ひとことはまだ見えない", "Hidden for now") : r.note }}{{ tr("」", "”") }}</small></span>
             <span v-if="showTime" class="daily-num w-12 daily-rank-time" :class="{ 'daily-veiled': veiled }">{{ num(mins(r.ms), tr("00 分", "00m")) }}</span>
             <span class="daily-num w-10" :class="{ 'daily-veiled': veiled }">{{ num(`${r.rate}%`, "00%") }}</span>
             <component :is="score ? 'span' : 'b'" class="daily-num w-16" :class="[score ? 'daily-rank-cost' : 'daily-points', { 'daily-veiled': veiled }]">{{ busy === r.name ? tr("開いている", "Opening") : num(r.rate >= SOLVE_RATE ? `${r.cost} ${tr("神", "div")}` : "—", `000.0 ${tr("神", "div")}`) }}</component>
@@ -89,7 +89,7 @@ function peeked(): void {
     <p v-else class="text-[14px] opacity-70">{{ closed ? tr("この日は順位に載った人がいない。", "No one was ranked this day.") : tr("まだ誰も提出していない。最初の 1 人になれる。", "No one has submitted yet. You can be the first.") }}</p>
     <DailyTurnout :topic="view" where="list" :closed="closed" :veiled="veiled" />
     <DailyPeekAsk :id="topic.id" :name="peekName" @close="peekName = null" @done="peeked" />
-    <DailyNoteEdit :id="topic.id" :open="noteOpen" @close="noteOpen = false" />
+    <DailyNoteEdit :id="topic.id" :open="noteOpen" :course="cur" @close="noteOpen = false" />
     <DailyNick v-if="nickFor" @done="peekName = nickFor; nickFor = null" @close="nickFor = null" />
   </div>
 </template>

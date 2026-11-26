@@ -10,7 +10,8 @@ import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
 import { useViewOnly } from "../../utils/view-only";
 import { goDaily } from "./daily-open";
-import { canStartAt, DAY, getTry, H16, JST, leftMs, myNick, recheckTry, SLOT_NAMES, syncTodayTry, type DailyTopic } from "./daily-api";
+import { canStartAny, canStartCourse, CLOSE_TEXT, DAY, getTry, H16, JST, leftMs, myNick, nextCourse, recheckTry, SLOT_NAMES, syncTodayTry, triesOf, twoOn, type DailyTopic, type DailyTry } from "./daily-api";
+import { clockOf } from "./daily-clock";
 import { phoneDevice } from "../../utils/phone-pc-view";
 import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
 import DailyAimCard from "./DailyAimCard.vue";
@@ -45,7 +46,7 @@ const devT = devBack ? devBackTry(props.topic, devBack) : null;
 const t = computed(() => devT ?? getTry(props.topic.id));
 const left = computed(() => (t.value ? leftMs(t.value, props.now) : 0));
 const closed = computed(() => !!props.topic.aims);
-const clock = (ms: number): string => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const clock = clockOf;
 const asking = ref(false);
 /** 続けられる挑戦がある (時間が残り、諦めていない) */
 const going = computed(() => !!t.value && left.value > 0 && !t.value.ended);
@@ -55,6 +56,8 @@ const start = (): void => {
   if (devT) { location.assign(devTreeUrl(props.topic.id)); return; }
   // 初心者のあるお題でまだ始めていない時は、先にコースの窓 (D-39c)
   if (!t.value && hasEasy(props.topic)) { choosing.value = true; return; }
+  // 2 つ目のコース (D-39f ①): コースは決まっているので窓なしで始める
+  if (next.value && over.value) { pickCourse(next.value); if (myNick()) go(); else asking.value = true; return; }
   if (t.value || myNick()) go(); else asking.value = true;
 };
 /** コースの窓 (D-39c)。選んだら名前の窓 (D-51、決めていない時だけ) → 挑戦へ */
@@ -64,6 +67,13 @@ function picked(c: Course): void { pickCourse(c); choosing.value = false; if (my
 const easyTry = computed(() => hasEasy(props.topic) && courseOfTry(t.value) === "easy");
 /** 終わった挑戦 (提出・諦めた・時間切れ)。ボタンは「挑戦済み」で押せない (D-35c、11-09 夜オーナー「提出後は戻ってきた際は挑戦済みにしてグレーアウト」) */
 const over = computed(() => !!t.value && (!!t.value.ended || left.value <= 0));
+/** 2 コース (D-39e・D-39f、スイッチ dailyTwo): 次に挑めるコース (今の挑戦が終わっていて、まだ挑んでいないコース) と、それを今始められるか */
+const two = computed(() => !devT && twoOn());
+const next = computed<Course | null>(() => (two.value && props.today ? nextCourse(props.topic.id, hasEasy(props.topic), props.now) : null));
+const nextOpen = computed(() => !!next.value && canStartCourse(props.now, next.value));
+/** 終えた挑戦の記録の行 (2 コースはコースごと、1 コースは今の挑戦だけ) */
+const done = computed<DailyTry[]>(() => (two.value ? triesOf(props.topic.id).filter((x) => x.submitted) : t.value?.submitted ? [t.value] : []));
+const courseName = (x: DailyTry): string => (x.course === "easy" ? tr("初心者", "Beginner") : tr("ハード", "Hard"));
 /** 完成形のカードに出す狙い: 締めた日はお題の狙い (D-37e)、今日のお題は挑戦済みの人だけ挑戦の控えの狙い (D-37e2)。挑戦前・挑戦中は伏せたまま (D-32b) */
 /** 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で見せる (D-06c。決めは挑戦の画面と同じ 1 か所) */
 const eleCard = computed(() => eleTopicOf(easyTry.value && !props.topic.aims ? true : props.topic.fromBox, cardAims.value)); // 初心者の挑戦の控えの狙いは元素ごと (D-39b ⑧)
@@ -79,10 +89,14 @@ onUnmounted(() => document.removeEventListener("visibilitychange", sync));
 /** 押せる物: 始める (今日・14:50 まで) / 続きから始める (残りがある) / 挑戦済み (押せない) / 無し */
 const action = computed(() => {
   // 諦めた後も (木を開く前に諦めた = 今日の順位のレシピを見た D-50c も) 提出の後と同じく「挑戦済み」の灰色 (D-35c、11-09 オーナー「このURLは諦めた後か。ならなってないねボタンが」)
+  // 2 つ目のコースのボタン (D-39f ①): 初心者を終えた人は「ハードに挑戦する」、ハードを終えた人は「初心者へ指南する」。締め切りの後と 2 つ済んだ後は「挑戦済み」
+  if (over.value && next.value && nextOpen.value) return next.value === "hard" ? { label: tr("ハードに挑戦する", "Take on Hard"), sub: tr("75 分", "75 min"), next: true } : { label: tr("初心者へ指南する", "Mentor the Beginner course"), sub: tr("16:00 まで", "until 16:00"), next: true };
   if (over.value) return { label: tr("挑戦済み", "Already taken") };
   // 残り時間は 2 行目 (1 行に並べると狭い幅で字がボタンの枠の外に出た、11-09 オーナー「はみ出てるし」)
   if (t.value) return { label: tr("続きから始める", "Resume"), sub: tr(`残り ${clock(left.value)}`, `${clock(left.value)} left`) };
-  return props.today && !closed.value && canStartAt(props.now) ? { label: tr("1 時間の挑戦を始める", "Start the 1 hour challenge") } : null;
+  if (!props.today || closed.value) return null;
+  if (two.value) return canStartAny(props.now, hasEasy(props.topic)) ? { label: tr("挑戦を始める", "Start the challenge") } : null;
+  return canStartCourse(props.now, "hard") ? { label: tr("1 時間の挑戦を始める", "Start the 1 hour challenge") } : null;
 });
 /** 提出した挑戦の X シェア (D-38、スイッチ dailyShare。RELEASED に足すのはオーナーの「出して」の後)。完成 0 の提出 (last だけ) もそのまま */
 const share = ref<DailyShare | null>(null);
@@ -90,9 +104,12 @@ const share = ref<DailyShare | null>(null);
 const zeroOn = computed(() => zeroRanked(props.topic.id));
 /** 今の皮 (カードの色を合わせる。ページの外で開いた時は無し = 元の真鍮の色) */
 const skinId = inject(DAILY_SKIN_KEY, null);
-watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props.topic.tries, skinId?.value] as const, async () => {
+/** 2 コースはコースごとのシェア (D-39f ①、順位はそのコースの表) */
+const shares = ref<Array<DailyShare | null>>([]);
+watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props.topic.tries, skinId?.value, done.value.length] as const, async () => {
   const r = t.value?.submitted ? (t.value.best ?? t.value.last) : null;
-  share.value = r ? await dailyShare(props.topic.id, t.value!.best ? r.cost : null, r.rate, skinId?.value ?? null) : null;
+  share.value = r ? await dailyShare(props.topic.id, t.value!.best ? r.cost : null, r.rate, skinId?.value ?? null, courseOfTry(t.value)) : null;
+  shares.value = two.value ? await Promise.all(done.value.map((x) => { const y = x.best ?? x.last; return y ? dailyShare(props.topic.id, x.best ? y.cost : null, y.rate, skinId?.value ?? null, courseOfTry(x)) : null; })) : [];
 }, { immediate: true });
 </script>
 
@@ -116,7 +133,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
       <template v-if="phone">
         <p v-if="closed" data-daily-closed class="daily-sub">{{ tr("この日は締めた。お題と順位は見られるが、挑戦はできない。", "This day is closed. You can see the challenge and ranking, but not take it.") }}</p>
         <!-- スマホの端末は PC の挑戦ボタンと同じ働きの「PC 版を表示して挑戦」(D-70c、スイッチ dailyPcView)。出せない時は今の字 -->
-        <PcPlayButton v-else-if="action && !over" :resume="!!t" @go="start"><p data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p></PcPlayButton>
+        <PcPlayButton v-else-if="action && (!over || action.next)" :resume="!!t && !action.next" @go="start"><p data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p></PcPlayButton>
         <!-- 押す前に PC と同じ注意と「横持ちで組む」(D-70c、導線 3) -->
         <p v-if="pcOn && !closed && action && !over" data-daily-pc-note class="daily-sub">{{ t ? tr("横持ちで組みます。", "You build it in landscape.") : tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。横持ちで組みます。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day. You build it in landscape.") }}</p>
         <p v-else data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p>
@@ -127,21 +144,32 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
       </template>
       <template v-else>
         <div v-if="action" class="daily-start-row">
-          <button type="button" class="g-btn-red daily-start" data-daily-start :data-daily-done="over || undefined" :disabled="over" @click="start"><span>{{ action.label }}</span><small v-if="action.sub" class="daily-start-sub" data-daily-start-left>{{ action.sub }}</small></button>
+          <button type="button" class="g-btn-red daily-start" data-daily-start :data-daily-next="action.next ? next : undefined" :data-daily-done="(over && !action.next) || undefined" :disabled="over && !action.next" @click="start"><span>{{ action.label }}</span><small v-if="action.sub" class="daily-start-sub" data-daily-start-left>{{ action.sub }}</small></button>
           <!-- 続けられる間は横に諦める (D-37f、帯と同じ窓) -->
           <button v-if="going" type="button" class="g-btn daily-start-giveup" data-daily-hero-giveup @click="giving = true">{{ tr("諦める", "Give up") }}</button>
         </div>
+        <!-- 2 つ目のコースの下の 1 行と、締めた時の訳 (D-39f ①②) -->
+        <p v-if="action?.next" data-daily-next-note class="daily-sub">{{ next === "hard" ? tr("押すとすぐ 75 分が動き出す。", "The 75 minutes start as soon as you press.") : tr("押すとすぐ始まる。時間無制限で 16:00 まで。", "Starts as soon as you press. No time limit until 16:00.") }}</p>
+        <p v-else-if="over && next && !nextOpen" data-daily-next-closed class="daily-sub">{{ next === "hard" ? tr(`ハードは ${CLOSE_TEXT.hard} で締めた。`, `Hard closed at ${CLOSE_TEXT.hard}.`) : tr(`初心者は ${CLOSE_TEXT.easy} で締めた。`, `Beginner closed at ${CLOSE_TEXT.easy}.`) }}</p>
+        <template v-if="two && done.length">
+          <template v-for="(x, i) in done" :key="x.startedAt">
+            <p data-daily-solved class="mt-2 text-[14px]" :class="{ 'opacity-80': !x.best }">{{ x.best ? tr(`${courseName(x)}で提出済み: 完成 1 個あたり ${x.best.cost} 神 (完成率 ${x.best.rate}%)`, `${courseName(x)} submitted: ${x.best.cost} div per finished item (${x.best.rate}% finished)`) : tr(`${courseName(x)}で提出済み: 完成なし (完成率 ${x.last?.rate ?? 0}%)`, `${courseName(x)} submitted: nothing finished (${x.last?.rate ?? 0}% finished)`) }}</p>
+            <a v-if="shares[i]" data-daily-hero-share :href="shares[i]!.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, shares[i]!, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
+          </template>
+        </template>
         <p v-if="!t && closed" data-daily-closed class="daily-sub">{{ tr("この日は締めた。お題と順位は見られるが、挑戦はできない。", "This day is closed. You can see the challenge and ranking, but not take it.") }}</p>
-        <p v-else-if="!t && today && !action" data-daily-closed class="daily-sub">{{ tr("今日のスタートは 14:50 で締めた。次のお題は 16:00。", "Today's start closed at 14:50. The next challenge opens at 16:00.") }}</p>
+        <p v-else-if="!t && today && !action" data-daily-closed class="daily-sub">{{ two ? tr(`今日のスタートは締めた (ハード ${CLOSE_TEXT.hard}・初心者 ${CLOSE_TEXT.easy})。次のお題は 16:00。`, `Today's start has closed (Hard ${CLOSE_TEXT.hard}, Beginner ${CLOSE_TEXT.easy}). The next challenge opens at 16:00.`) : tr("今日のスタートは 14:50 で締めた。次のお題は 16:00。", "Today's start closed at 14:50. The next challenge opens at 16:00.") }}</p>
+        <p v-else-if="!t && two" class="daily-sub">{{ tr("押すとお題の MOD が開き、時間が動き出す (ハード 75 分・初心者は 16:00 まで)。ページを閉じても止まらない。挑戦はコースごとに 1 日 1 回。", "Pressing reveals the target mods and starts the clock (Hard 75 min, Beginner until 16:00). Closing the page doesn't stop it. One try per course per day.") }}</p>
         <p v-else-if="!t" class="daily-sub">{{ tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day.") }}</p>
+        <template v-else-if="two" />
         <p v-else-if="t.ended && !t.submitted && !t.last" data-daily-gave-up class="daily-sub">{{ tr("今日の挑戦は諦めた。次のお題は 16:00。", "You gave up today's challenge. The next one opens at 16:00.") }}</p>
         <p v-else-if="t.best" data-daily-solved class="mt-2 text-[14px]">{{ tr(`提出済み: 完成 1 個あたり ${t.best.cost} 神 (完成率 ${t.best.rate}%)`, `Submitted: ${t.best.cost} div per finished item (${t.best.rate}% finished)`) }}</p>
         <p v-else-if="t.last" class="mt-2 text-[14px] opacity-80">{{ zeroOn ? tr(`提出済み: 完成なし (完成率 ${t.last.rate}%)`, `Submitted: nothing finished (${t.last.rate}% finished)`) : tr(`順位に載らない記録: 完成率 ${t.last.rate}%`, `Not ranked: ${t.last.rate}% finished`) }}</p>
-        <a v-if="share" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
+        <a v-if="share && !two" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
       </template>
     </div>
     <DailyRank :topic="topic" />
-    <DailyCourseAsk v-if="choosing" :topic="topic" :open="choosing" @close="choosing = false" @pick="picked" />
+    <DailyCourseAsk v-if="choosing" :topic="topic" :open="choosing" :now="now" @close="choosing = false" @pick="picked" />
     <DailyNick v-if="asking" @done="asking = false; go()" @close="asking = false" />
     <DailyGiveUpAsk v-if="going" :id="topic.id" :open="giving" :dev="!!devT" @close="giving = false" @done="giving = false" />
   </section>

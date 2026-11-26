@@ -8,6 +8,7 @@ import { openSharedRecipe } from "../../state/for-share/sim-links";
 import { closeDailyPage, openDailyPage } from "../../web/page";
 import { dailyPage, type DailyView } from "../../state/web-page";
 import { DAILY_BUILT, rankRecipeOf, viewPost } from "./daily-api";
+import type { Course } from "./daily-course";
 import { fillBothAims } from "./daily-both-aims";
 
 /**
@@ -20,13 +21,13 @@ export function dropRecipeHash(): void {
 }
 
 /** 開けたら true。今日の分・木が無い・つながらない時は false (画面が一言出す) */
-export async function openRankRecipe(id: string, name: string, day: string): Promise<boolean> {
-  const got = await rankRecipeOf(id, name);
+export async function openRankRecipe(id: string, name: string, day: string, course?: Course): Promise<boolean> {
+  const got = await rankRecipeOf(id, name, course); // course = 2 コースの人の行 (D-39f)
   if (!got) return false;
   let t: unknown;
   try { t = JSON.parse(got.recipe); } catch { return false; }
   // 開けた時に 1 回、開いた記録を置く (D-50e。自分のレシピ・記録しない端末は送らない)
-  viewPost(id, name);
+  viewPost(id, name, course);
   // シミュの「いずれかの元素耐性」(S-10h) の読み替えをさせない印。お題の判定は元素ごとなので、写しも元素ごとの狙いのまま開く (シミュ部長 49 と合わせ、11-14)
   if (t && typeof t === "object") (t as { eleAny?: number }).eleAny = 1;
   // 「2 つとも付いた」箱の手の ☑ が保存で落ちた提出 (いずれか 2 本を偉大なる高貴などで狙った手) は、開く前に補う (11-23、daily-both-aims)
@@ -78,10 +79,10 @@ export function seatListUnder(): void {
 export function useRankRecipe() {
   const busy = ref<string | null>(null);
   const failed = ref<string | null>(null);
-  async function open(id: string, name: string, day: string): Promise<void> {
+  async function open(id: string, name: string, day: string, course?: Course): Promise<void> {
     if (busy.value) return;
     busy.value = name; failed.value = null;
-    const ok = await openRankRecipe(id, name, day);
+    const ok = await openRankRecipe(id, name, day, course);
     busy.value = null;
     if (!ok) failed.value = name;
   }

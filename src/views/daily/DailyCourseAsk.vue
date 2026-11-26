@@ -5,10 +5,14 @@
 <script setup lang="ts">
 import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
-import type { DailyTopic } from "./daily-api";
+import { canStartCourse, CLOSE_TEXT, twoOn, type DailyTopic } from "./daily-api";
 import { lastCourse, type Course } from "./daily-course";
 
-const props = defineProps<{ topic: DailyTopic; open: boolean }>();
+const props = defineProps<{ topic: DailyTopic; open: boolean; now?: number }>();
+/** 2 コース (D-39e): カードに時間と締め切り、締め切りを過ぎたコースのボタンは灰色 */
+const two = twoOn();
+const closedOf = (c: Course): boolean => two && !canStartCourse(props.now ?? Date.now(), c);
+const timeOf = (c: Course): string => (c === "hard" ? tr(`75 分・${CLOSE_TEXT.hard} まで`, `75 min, start by ${CLOSE_TEXT.hard}`) : tr(`時間無制限・${CLOSE_TEXT.easy} まで`, `No time limit, start by ${CLOSE_TEXT.easy}`));
 const emit = defineEmits<{ close: []; pick: [c: Course] }>();
 const last = lastCourse();
 const name = (): string => tr(props.topic.baseJa, props.topic.base);
@@ -18,8 +22,8 @@ const cards = (): Array<{ c: Course; ja: string; en: string; n: number; dja: str
 ];
 /** 注意書きの 3 点 (D-39c) */
 const notes = (): string[] => [
-  tr("押すとすぐ 1 時間が動き出します", "The hour starts as soon as you press"),
-  tr("挑戦は 1 日 1 回", "One try per day"),
+  two ? tr("押すとすぐ時間が動き出します", "The clock starts as soon as you press") : tr("押すとすぐ 1 時間が動き出します", "The hour starts as soon as you press"),
+  two ? tr("コースごとに 1 日 1 回", "One try per course per day") : tr("挑戦は 1 日 1 回", "One try per day"),
   tr("始めた後はコースを替えられません", "You can't switch courses after starting"),
 ];
 </script>
@@ -36,7 +40,8 @@ const notes = (): string[] => [
           <h3>{{ tr(k.ja, k.en) }}<span v-if="last === k.c" class="daily-course-last">{{ tr("前回", "Last") }}</span></h3>
           <p class="daily-course-n"><b>{{ k.n }}</b><span>{{ tr("狙う MOD", "target mods") }}</span></p>
           <p class="daily-course-d">{{ tr(k.dja, k.den) }}</p>
-          <button type="button" class="g-btn-red daily-course-go" :data-daily-course-go="k.c" @click="emit('pick', k.c)">{{ tr(`${k.ja}で始める`, `Start ${k.en}`) }}</button>
+          <p v-if="two" class="daily-course-time" data-daily-course-time>{{ timeOf(k.c) }}</p>
+          <button type="button" class="g-btn-red daily-course-go" :data-daily-course-go="k.c" :disabled="closedOf(k.c)" @click="emit('pick', k.c)">{{ closedOf(k.c) ? tr(`${CLOSE_TEXT[k.c]} で締めた`, `Closed at ${CLOSE_TEXT[k.c]}`) : tr(`${k.ja}で始める`, `Start ${k.en}`) }}</button>
         </section>
       </div>
       <div class="flex justify-end"><button type="button" class="g-btn" data-daily-course-cancel @click="emit('close')">{{ tr("やめる", "Cancel") }}</button></div>
@@ -58,6 +63,7 @@ const notes = (): string[] => [
 .daily-course-n span { font-size: 14px; color: var(--exile-color-text-secondary); }
 .daily-course-d { margin: 2px 0 8px; font-size: 13px; color: var(--exile-color-text-tertiary); white-space: nowrap; }
 .daily-course-go { width: 100%; min-height: 44px; font-size: 15px; }
+.daily-course-time { margin: -4px 0 8px; font-size: 14px; font-weight: 600; color: var(--exile-color-text-secondary); }
 .daily-course-note { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid rgba(220, 180, 90, 0.55); border-left: 4px solid #d8a640; background: rgba(216, 166, 64, 0.12); }
 .daily-course-note li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600; color: #f3e3bd; }
 .daily-course-warn { flex-shrink: 0; color: #f0b53c; }

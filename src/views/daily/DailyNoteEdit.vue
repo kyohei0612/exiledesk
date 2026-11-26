@@ -3,9 +3,11 @@
 import { computed, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
-import { getTry, noteTry, SUBMIT_NOTE_MAX } from "./daily-api";
+import { getTry, noteTry, SUBMIT_NOTE_MAX, tryOfCourse } from "./daily-api";
+import type { Course } from "./daily-course";
 
-const props = defineProps<{ id: string; open: boolean }>();
+/** course = 順位のタブのコース (D-39f、2 コースの人は行が 2 つ) */
+const props = defineProps<{ id: string; open: boolean; course?: Course }>();
 const emit = defineEmits<{ close: [] }>();
 const note = ref("");
 const had = ref(false);
@@ -14,11 +16,11 @@ const bad = ref(false);
 const failed = ref(false);
 const noteLen = computed(() => [...note.value.trim()].length);
 /** 開くたびに今の一言 (端末の控え) から始める */
-watch(() => props.open, (o) => { if (!o) return; note.value = getTry(props.id)?.note ?? ""; had.value = !!note.value; bad.value = failed.value = false; }, { immediate: true });
+watch(() => props.open, (o) => { if (!o) return; note.value = (props.course ? tryOfCourse(props.id, props.course) : getTry(props.id))?.note ?? ""; had.value = !!note.value; bad.value = failed.value = false; }, { immediate: true });
 async function put(text: string): Promise<void> {
   bad.value = failed.value = false;
   busy.value = true;
-  const r = await noteTry(props.id, text);
+  const r = await noteTry(props.id, text, Date.now(), props.course);
   busy.value = false;
   if (r === "bad") { bad.value = true; return; }
   if (r === "fail") { failed.value = true; return; }

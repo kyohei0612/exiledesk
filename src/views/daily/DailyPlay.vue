@@ -44,7 +44,8 @@ import { setCurrentTreeRecipe } from "../../state/simulator/tree-recipes";
 const fourOnlyHere = (id: string): boolean => DEV_BUILD || fourOnlyOn(id);
 import "./daily-play.css";
 import { pcViewOn } from "../../utils/phone-pc-view";
-import { getTry, leftMs, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
+import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
+import { clockOf } from "./daily-clock";
 import { flag } from "../../web/release-flags";
 import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices } from "./daily-trees";
 import DailyTreeTabs from "./DailyTreeTabs.vue";
@@ -71,12 +72,14 @@ const art = computed(() => baseArt(props.topic.base));
 const now = ref(Date.now());
 const tick = setInterval(() => (now.value = Date.now()), 1000);
 // 端末の時計がサーバーより遅いと 60:01 のように 1 時間を超えて見えるので、上は 1 時間で止める
-const left = computed(() => Math.min(TIME_LIMIT_MS, tryOf.value ? leftMs(tryOf.value, now.value) : TIME_LIMIT_MS));
+/** 挑戦の長さ (D-39e: 2 コースはハード 75 分・初心者は 16:00 まで、1 コースは 1 時間) */
+const limit = computed(() => (tryOf.value ? limitOfTry(tryOf.value) : TIME_LIMIT_MS));
+const left = computed(() => Math.min(limit.value, tryOf.value ? leftMs(tryOf.value, now.value) : limit.value));
 /** 時間切れか諦めた (D-37b)。木は見るだけ */
 const over = computed(() => left.value <= 0 || !!tryOf.value?.ended);
-const clock = computed(() => { const s2 = Math.max(0, Math.ceil(left.value / 1000)); const m = Math.floor(s2 / 60); return `${String(m).padStart(2, "0")}:${String(s2 % 60).padStart(2, "0")}`; });
+const clock = computed(() => clockOf(Math.ceil(left.value / 1000) * 1000, true));
 /** 残りの割合 (導火線の長さ、D-60b) */
-const fuse = computed(() => Math.max(0, Math.min(1, left.value / TIME_LIMIT_MS)));
+const fuse = computed(() => Math.max(0, Math.min(1, left.value / limit.value)));
 const heat = computed(() => (left.value < 60_000 ? "last" : left.value < 600_000 ? "near" : ""));
 
 /** 完成を押した時の精査 (doneGate、D-35b ③) の控え。見本の木は下の begin の中ですぐ開くので、木を開く所より前に置く */

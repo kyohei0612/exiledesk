@@ -14,7 +14,10 @@ import { closeDailyPage } from "../../web/page";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { pageZoom } from "../../utils/zoom";
 import { isPhoneWidth } from "../../utils/use-phone";
-import { daily, dayNoOf, getTry, myAwards, myBox, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
+import { daily, dayNoOf, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
+import { myBox } from "./daily-box-api";
+import { CLOSE_OF } from "./daily-time";
+import { flag } from "../../web/release-flags";
 import { baseArt } from "../../components/art/base-art";
 import { dropRecipeHash, goDaily, seatListUnder, useRankRecipe } from "./daily-open";
 import { DAILY_SKIN_KEY, skinById, skinOfDay, skinVars } from "./skin/skin";
@@ -69,7 +72,9 @@ const top3 = computed(() => yesterdayTop());
 const yTopic = computed(() => (daily.remote ? topicOfId(jaTypeName, daily.remote.yesterday) : null));
 const rec = useRankRecipe();
 
-const left = computed(() => untilRefresh(now.value));
+/** 2 コース (D-39e) は最後に始められるコースの締め切り (初心者のある日は 15:00・無い日はハードの 14:45) */
+const lastClose = computed(() => (twoOn() ? CLOSE_OF[flag("dailyEasy") && daily.remote?.week.find((d) => d.today)?.t?.easyN ? "easy" : "hard"] : undefined));
+const left = computed(() => untilRefresh(now.value, lastClose.value));
 const hm = (ms: number): string => { const m = Math.floor(ms / 60_000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 
 /** 自分の称号と札の選び (D-54)。空 = 一番格上 */
@@ -112,7 +117,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
     <template v-else>
       <ModeTabs class="mb-3" :active="null" @pick="closeDailyPage" />
       <!-- 遊び方の 1 行 (D-10c)。告知なしで来た人にも何の所か分かるように、一覧の頭だけ -->
-      <p v-if="view === 'list' && daily.remote" data-daily-how class="daily-how">{{ tr("毎日 16:00 に替わるお題を、1 時間でシミュレーターのツリーに組む。スコア (費用 ÷ 完成率) が小さいほど上位", "A new challenge every day at 16:00 JST: build its tree in the Simulator within an hour. The lower the score (cost ÷ finish rate), the higher you rank") }}</p>
+      <p v-if="view === 'list' && daily.remote" data-daily-how class="daily-how">{{ twoOn() ? tr("毎日 16:00 に替わるお題を、シミュレーターのツリーに組む (ハード 75 分・初心者は時間無制限)。スコア (費用 ÷ 完成率) が小さいほど上位", "A new challenge every day at 16:00 JST: build its tree in the Simulator (Hard 75 min, Beginner no time limit). The lower the score (cost ÷ finish rate), the higher you rank") : tr("毎日 16:00 に替わるお題を、1 時間でシミュレーターのツリーに組む。スコア (費用 ÷ 完成率) が小さいほど上位", "A new challenge every day at 16:00 JST: build its tree in the Simulator within an hour. The lower the score (cost ÷ finish rate), the higher you rank") }}</p>
       <DailyPost v-if="post" :in-emu="q === 'post-emu'" />
       <template v-else-if="skins">
         <p class="daily-clock">{{ tr(`今の皮: ${skin.ja}。押すと替わる。`, `Current skin: ${skin.en}. Click to switch.`) }} <button type="button" class="underline inline-block py-1 -my-1" data-daily-skin-auto @click="picked = null">{{ tr("日替わりに戻す", "Back to daily rotation") }}</button></p>
@@ -125,7 +130,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
       <div v-else-if="view === 'list'" ref="board" class="g-panel daily-board" :style="boardH ? { minHeight: `${boardH}px` } : {}">
         <DailyHero v-if="today" :topic="today" today :now="now" />
         <div data-daily-clock class="daily-clock">
-          <p><span :title="tr('毎日 16:00 に替わる', 'Changes daily at 16:00 JST')">{{ tr(`次のお題まで ${hm(left.next)}`, `Next challenge in ${hm(left.next)}`) }}</span><span data-daily-close :title="tr('スタートは毎日 14:50 まで', 'Starts close daily at 14:50 JST')">{{ left.close ? tr(`締め切りまで ${hm(left.close)}`, `Start closes in ${hm(left.close)}`) : tr("今日のスタートは締めた", "Today's start is closed") }}</span></p>
+          <p><span :title="tr('毎日 16:00 に替わる', 'Changes daily at 16:00 JST')">{{ tr(`次のお題まで ${hm(left.next)}`, `Next challenge in ${hm(left.next)}`) }}</span><span data-daily-close :title="twoOn() ? tr('スタートは毎日 ハード 14:45・初心者 15:00 まで', 'Starts close daily at 14:45 (Hard) / 15:00 (Beginner) JST') : tr('スタートは毎日 14:50 まで', 'Starts close daily at 14:50 JST')">{{ left.close ? tr(`締め切りまで ${hm(left.close)}`, `Start closes in ${hm(left.close)}`) : tr("今日のスタートは締めた", "Today's start is closed") }}</span></p>
           <p><span v-if="nick" data-daily-me>{{ tr("名前:", "Name:") }} <DailyName :name="nick.name" :stamp="stamp" /></span>
             <label v-if="awards.length" data-daily-title-pick>{{ tr("札:", "Title:") }} <select v-model="pick" class="g-input sm"><option value="">{{ tr("一番格上", "Highest") }}</option><option v-for="a in awards" :key="a.id" :value="a.id">{{ tr(a.ja, a.en) }}{{ a.retired ? tr(" (昔の称号)", " (retired)") : "" }}</option></select></label><button type="button" class="underline inline-block py-1 -my-1" data-daily-skins-open @click="goDaily({ view: 'detail', q: 'skins' })">{{ tr(`今日の色: ${skin.ja}`, `Today's colors: ${skin.en}`) }}</button></p>
         </div>

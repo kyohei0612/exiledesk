@@ -9,6 +9,7 @@ import { jaTypeName } from "../../i18n/item-names-ja";
 import { baseArtFile } from "../../components/art/base-art";
 import { packCard, sendShare, shareOrigin, shortIdOf } from "../craft-stage/use-spam-share";
 import { rankOf, SOLVE_RATE, topicOfId } from "./daily-api";
+import type { Course } from "./daily-course";
 import { zeroRanked } from "./daily-score";
 
 /**
@@ -27,20 +28,20 @@ export type DailyShare ={ url: string; code: string; text: string; web: string }
  * 閉じている間は前の数え方 = 挑戦した人数 (途中・諦めた人・始めずに諦めた人も入る)。
  * 表はサーバーが上位 50 人まで返すので、載った人が 50 人を超える日は N が 50 で止まる (D-38)
  */
-export function placeOf(id: string, rate: number): { place: number | null; entered: number } {
-  const rows = rankOf(id), i = rows.findIndex((r) => r.me);
+export function placeOf(id: string, rate: number, course: Course = "hard"): { place: number | null; entered: number } {
+  const rows = rankOf(id, course), i = rows.findIndex((r) => r.me); // そのコースの表 (D-50k・D-39f)
   // 0% も載せる日 (D-35g) は表の自分の位をそのまま。前の日の 0% は「順位なし」
   const place = (rate >= SOLVE_RATE || zeroRanked(id)) && i >= 0 ? i + 1 : null;
   return { place, entered: Math.max(rows.length, place ?? 0) };
 }
 
 /** シェアの中身 (URL・投稿の文)。お題が引けなければ null */
-export async function dailyShare(id: string, cost: number | null, rate: number, skin: string | null = null): Promise<DailyShare | null> {
+export async function dailyShare(id: string, cost: number | null, rate: number, skin: string | null = null, course: Course = "hard"): Promise<DailyShare | null> {
   const t = topicOfId(jaTypeName, id);
   if (!t) return null;
   const en = isEn.value;
   const name = en ? t.base : t.baseJa || t.base;
-  const { place, entered } = placeOf(id, rate);
+  const { place, entered } = placeOf(id, rate, course);
   const costText = cost == null || rate < SOLVE_RATE ? "—" : `${cost} ${tr("神", "div")}`;
   const code = await packCard([
     en ? "en" : "ja", t.base, name, null, null, baseArtFile(t.base), null, null, null, costText, null, null, null, null, null,

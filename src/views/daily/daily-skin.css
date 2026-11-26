@@ -162,6 +162,10 @@
 /* タグ (D-54): 1 位は金の銘の札、2〜10 位は石の札。絵のまま小さく */
 .daily-tag { display: inline-block; margin-left: 6px; padding: 0 9px; font-size: 12px; font-weight: 700; line-height: 20px; white-space: nowrap; color: var(--skin-text); background: url("/ui-art/tab.webp") center / 100% 100% no-repeat; vertical-align: 1px; }
 .daily-tag.top { padding: 0 3px; min-height: 22px; line-height: 22px; color: var(--skin-title); background: none; border-style: solid; border-color: transparent; border-width: 0 15px; border-image: url("/ui-art/ihead-rare-1.webp") 0 56 fill / 0 15px stretch; }
+/* 師範代・見習い (D-39g): 称号の札より小さく控えめに = 地なし・細い枠、師範代は淡い金・見習いは淡い緑 */
+.daily-mark { display: inline-block; margin-left: 5px; padding: 0 4px; font-size: 11px; font-weight: 600; line-height: 15px; white-space: nowrap; vertical-align: 1px; border: 1px solid; letter-spacing: 0.05em; }
+.daily-mark.mentor { color: #e6cf94; border-color: rgba(214, 180, 100, 0.55); }
+.daily-mark.apprentice { color: #a8dcc4; border-color: rgba(120, 200, 170, 0.5); }
 
 /* 今週の棚: 月〜日の 7 枠。今日は持った枠の絵、解決は印、これからは空き枠 */
 .daily-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
