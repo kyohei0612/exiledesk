@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| plusTap (シミュの木: 指の端末で箱の下の ＋ の押せる所を透明に横 44pt・下 22pt に広げ、押しと引っ張りの遊びを画面の上で 9pt に。PC のマウスは変わらない。S-147q、オーナー 11-26「OK」、ブラック 182) | c675522a4・a4eaab80d (表の行 f77a10e4c) | シミュレーターの木をスマホで触る時、箱の下の ＋ が押しやすくなりました (少し外れても、指が少し動いても反応します) | In the Simulator tree on phones, the + under each box is now easier to tap (it responds even if you tap slightly off or your finger moves a little) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
