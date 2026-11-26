@@ -16,7 +16,7 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 export const WHITTLE = OMEN_KEY.whittling;
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
@@ -131,10 +131,10 @@ function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLik
 /** 差し替えた品と割合と下限 */
 type VState = { p: number; item: StageItem; fl: Map<string, number> };
 /** 外れの差し替えの候補 (その外れの池・側の段ごと、外れだけ・下限以上) を、by の鍵ごとに重みの和と代わり (一番重い段) にまとめる */
-function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf: (m: StageMod) => string, goal?: MissAims): { cur: StageMod; base: StageItem; floor: number; orb: number; total: number; by: Map<string, { w: number; top: number; mod: StageMod }> } | null {
+function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf: (m: StageMod) => string, goal?: MissAims): { cur: StageMod; base: StageItem; floor: number; orb: number; ceil: number; total: number; by: Map<string, { w: number; top: number; mod: StageMod }> } | null {
   const cur = s.item.prefixes.concat(s.item.suffixes).find((m) => sameMod(m, j));
   if (!cur) return null;
-  const floor = s.fl.get(fKey(j)) ?? 0, orb = s.fl.get(oKey(j)) ?? 0;
+  const floor = s.fl.get(fKey(j)) ?? 0, orb = s.fl.get(oKey(j)) ?? 0, ceil = s.fl.get(cKey(j)) ?? Infinity;
   const base = without(s.item, cur);
   const by = new Map<string, { w: number; top: number; mod: StageMod }>();
   let total = 0;
@@ -153,20 +153,21 @@ function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf
       // (スイッチ whittleFirstLv) 外れかは差し替えた品で見る (「いずれか」の結び、tree-miss の eleClaimOf): 冷気の狙いがあると火・雷の同じ段も当たりと数え、
       // 冷気 T1 (82) と同じ MOD レベルの外れ (火・雷 T1) を候補から外していた (11-26 オーナー「やっぱ側のお告げ3パーンでないね」)
       const at = flag("whittleFirstLv") ? withSame(base, sm, cur) : undefined;
-      if (!isMissMod(sm, miss, at) || (goal && !isMissMod(sm, goal, at)) || lv(sm) < floor) continue;
+      if (!isMissMod(sm, miss, at) || (goal && !isMissMod(sm, goal, at)) || lv(sm) < floor || lv(sm) > ceil) continue;
       const key = keyOf(sm), e = by.get(key);
       total += t.w;
       if (!e) by.set(key, { w: t.w, top: t.w, mod: sm });
       else { e.w += t.w; if (t.w > e.top) { e.top = t.w; e.mod = sm; } }
     }
   }
-  return total > 0 ? { cur, base, floor, orb, total, by } : null;
+  return total > 0 ? { cur, base, floor, orb, ceil, total, by } : null;
 }
-/** 差し替えた外れの次の状態 (元の外れの下限を引き継ぐ) */
+/** 差し替えた外れの次の状態 (元の外れの下限・上限を引き継ぐ) */
 function nextState(s: VState, sub: NonNullable<ReturnType<typeof junkSubs>>, e: { w: number; mod: StageMod }): VState {
   const fl = new Map(s.fl);
-  fl.delete(fKey(sub.cur)); fl.delete(oKey(sub.cur));
+  fl.delete(fKey(sub.cur)); fl.delete(oKey(sub.cur)); fl.delete(cKey(sub.cur));
   if (sub.floor) fl.set(fKey(e.mod), sub.floor);
+  if (sub.ceil !== Infinity) fl.set(cKey(e.mod), sub.ceil);
   if (sub.orb) fl.set(oKey(e.mod), sub.orb);
   return { p: (s.p * e.w) / sub.total, item: withSame(sub.base, e.mod, sub.cur), fl };
 }
@@ -261,6 +262,23 @@ const FLOORS = new WeakMap<object, ReadonlyMap<string, number>>();
 const fKey = (m: StageMod): string => `${m.side}|${m.modId}|${m.tierIndex}`;
 /** 手の段の下限 (E-11d) の鍵。削減から来る下限 (fKey) と分けて持つ: こちらはエンジンの candidates に渡し「下限に届く段が無い系統は一番上の段」の決まりに任せる (S-65c6) */
 const oKey = (m: StageMod): string => `o|${fKey(m)}`;
+/** 削減の手前の枠 (S-65c) の組から来る外れの MOD レベルの上限の鍵 (「低い」= 比べる相手未満、「同じ」= 比べる相手ちょうど。S-65c ②b、スイッチ whittleFrameBound) */
+const cKey = (m: StageMod): string => `c|${fKey(m)}`;
+/**
+ * (S-65c ②b、スイッチ whittleFrameBound) 枠の組の決まった箱の品に、その組の外れの MOD レベルの幅を持たせる: 消える側の乱数の外れが 1 つなら、
+ * 「低い」= 上限 (比べる相手 − 1)・「同じ」= 下限 = 上限 = 比べる相手・「高い」= 下限 (比べる相手 + 1)。幅は MOD を変える手 (高貴・フラクチャーなど) の後も
+ * 残った外れに持ち回る (carryFloors) ので、次の削減の差し替え (rankVariants) が着かない組の外れを作らない。外れが 2 つ以上の組はどれが比べの外れか決まらないので付けない
+ */
+export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: StageSide | null): StageItem {
+  const w = wantedLevels(item, miss, side), free = loose(item, side).filter((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed);
+  if (!flag("whittleFrameBound" as Flag) || !w.length || free.length !== 1) return item;
+  const j = free[0]!, k = w[0]!, fl = new Map(floorsOf(item) ?? []);
+  if (c !== "hi") fl.set(cKey(j), Math.min(fl.get(cKey(j)) ?? Infinity, c === "lo" ? k - 1 : k));
+  if (c !== "lo") fl.set(fKey(j), Math.max(fl.get(fKey(j)) ?? 0, c === "eq" ? k : k + 1));
+  const out = { ...item };
+  FLOORS.set(out, fl);
+  return out;
+}
 const floorsOf = (it: StageItem): ReadonlyMap<string, number> | undefined => FLOORS.get(it) ?? FLOORS.get(originOf(it));
 /** 持ち回っている下限の比べの文字 (品の JSON の外にあるので、品の答えを覚える鍵に足す。tree-frame の outsOf の覚え) */
 export const floorKeyOf = (it: StageItem): string => { const f = floorsOf(it); return f?.size ? JSON.stringify([...f].sort()) : ""; };
@@ -277,7 +295,7 @@ const handFloorOf = (key: string | undefined): number => {
 export function carryFloors(data: PatchData, before: StageItem, after: StageItem, wanted: readonly AimLike[] | null, key?: string): void {
   const was = floorsOf(before), bm = loose(before), am = loose(after), next = new Map<string, number>();
   const kept = am.filter((m) => bm.some((b) => fKey(b) === fKey(m)));
-  for (const m of kept) { const f = was?.get(fKey(m)); if (f !== undefined) next.set(fKey(m), f); }
+  for (const m of kept) for (const k of [fKey(m), cKey(m)]) { const f = was?.get(k); if (f !== undefined) next.set(k, f); }
   // 手の段の下限は「同じ側・同じ MOD が前から有ったか」で見る (段は見ない): 枠の見本・差し替えで段だけ替わった MOD を、この手で付いた MOD と取り違えない
   // (11-18 91: e0N7mhG3 の削減の枠の見本でフラットの段が替わり、上級高貴の下限 35 が付いて「低い」が 15% → 31% にずれた)
   const slotOf = (m: StageMod): string => `${m.side}|${m.modId}`;

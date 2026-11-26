@@ -9,7 +9,7 @@
 import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
-import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held"; import { flag } from "../../../web/release-flags";
+import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held"; import { flag, type Flag } from "../../../web/release-flags";
 import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsShared } from "./tree-step-memo";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
@@ -22,7 +22,7 @@ import { blockMarkOf, contentAimsKey, contentOf, keyForBox, nextAimed, startAime
 import { docPartOf, itemKeyOf, partNo } from "./tree-sample-key";
 import { isRevealHand, veilPick } from "./tree-veil";
 import { carryFloors, floorKeyOf, goalCut, handWhittleSide, isWhittleHand, lvClassOf, lvPart, rankVariants } from "./tree-whittle";
-import { bandCompare, frameGroupKey, frameHandOf, whittleCompare } from "./tree-whittle-scene";
+import { bandCompare, frameBoundItem, frameGroupKey, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { carryEleNos, type MissAims } from "./tree-miss";
 import { withTreeTune } from "./tree-tune";
 import { setFlowShown } from "./tree-flow-once";
@@ -132,12 +132,12 @@ function splitOf(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem
 function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem; aimed: ReadonlySet<string> }, aims: readonly Aim[]): Split | "tooMany" {
   // 確定フラクチャー (S-43a): ✦ の MOD が固定された 1 枝 (配置の代表は一番起こりやすい ✦) (印の MOD が固定されえない品はいつもどおり)
   // 印の無い木 (S-41b) は子の当たりの箱ごとの枝 (固定されてよい結果だけ、エンジンの起こりやすさのまま)
-  const kidOuts = noMarkFrac(doc, b.hand) ? sureFracOuts(data, doc, f.item, b.hand!, fracKidAims(doc, b.id)) : null;
-  const sure = kidOuts ? null : sureFracOn(doc, b.hand) ? sureFracture(data, doc, f.item, b.hand!) : null;
+  const fi = isWhittleHand(b.hand!) ? f.item : frameBoundItem(data, doc, b.id, f.item, f.aimed); // 枠の箱に削減でない手 (高貴・フラクチャーなど) を置いた時は、組の外れの MOD レベルの幅を持たせた品から (S-65c ②b、スイッチ whittleFrameBound)
+  const kidOuts = noMarkFrac(doc, b.hand) ? sureFracOuts(data, doc, fi, b.hand!, fracKidAims(doc, b.id)) : null, sure = kidOuts ? null : sureFracOn(doc, b.hand) ? sureFracture(data, doc, fi, b.hand!) : null;
   // 削減の差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る・回す時と同じ)
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
-  const rs = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, f.item, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined);
-  if (rs === "tooMany") return rs; else for (const r of rs) carryEleNos(data, doc, f.item, r.item); // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
+  const rs = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined);
+  if (rs === "tooMany") return rs; else for (const r of rs) { carryEleNos(data, doc, f.item, r.item); if ((kidOuts?.length || sure) && r.item !== fi && flag("whittleFrameBound" as Flag)) carryFloors(data, fi, r.item, null, b.hand!.currency); } // 確定フラクチャーの枝も下限・上限を持ち回る (S-65b・S-65c ②b) // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
   let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) })), flag("sideOnce")); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (S-196l ③)
   let noHit = false;
   if (b.hand!.repeat) { const hit = ocs.filter((x) => x.oc.out === "hit"); if (hit.length) { const t = hit.reduce((n, x) => n + x.r.p, 0); ocs = hit.map((x) => ({ ...x, r: { ...x.r, p: x.r.p / t } })); } else noHit = ocs.length > 0; }
