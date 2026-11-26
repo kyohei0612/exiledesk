@@ -56,7 +56,8 @@ const pickedGoal = computed(() => (onePicks.value.length === 1 ? goals.value.fin
  * 後者はスタートの窓 (TreeStartPage) をこの窓の上に開き、「決めた」「キャンセル」でここへ戻る (11-26 夜オーナー)
  */
 const baseWay = flag("startBaseWay" as Flag);
-const way = ref<"normal" | "plus">(hasStartMods(t.doc.value) ? "plus" : "normal");
+// 既定は「MOD を追加したマジック・レアから」(11-26 夜オーナー「追加するボタンかな？そこはデフォで」)。何も付けなければノーマルからと同じ
+const way = ref<"normal" | "plus">("plus");
 const plusOpen = ref(false);
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 const restore = (old: TreeDoc): void => t.edit((d) => { for (const k of Object.keys(d)) delete (d as unknown as Record<string, unknown>)[k]; Object.assign(d, clone(old)); });
@@ -126,7 +127,7 @@ function decide(): void {
         </label>
         <div v-if="!onePicks.length && way === 'plus'" data-tree-start-base-plus-line class="flex min-w-0 items-center gap-2 pl-7 text-[12px]">
           <span class="min-w-0 flex-1 break-words text-sim-crafted">{{ plusLine || tr("まだ何も付けていない (このままならノーマルから)", "Nothing added yet (starts from Normal as is)") }}</span>
-          <button type="button" data-tree-start-base-plus-edit class="g-btn sm shrink-0" @click="openPlus">{{ tr("変える", "Change") }}</button>
+          <button type="button" data-tree-start-base-plus-edit class="g-btn sm shrink-0" @click="openPlus">{{ plusLine ? tr("変える", "Change") : tr("追加する", "Add") }}</button>
         </div>
       </section>
       <!-- パターン 1: 白ベースから (フラクチャー無し、オーナー「普通にフラクチャー無しで行く人もいる」) -->
