@@ -3,7 +3,8 @@
  * 枝でないかな失敗とかないだろうし。エッセンスみたいなもんやなこれ」: 木の外れの MOD は中身が見えないので数えない。打てるのは狙いの耐性の MOD が付いている時だけ、
  * 結果はカタリストの手と同じ「打った後」の 1 箱 (11-13 オーナー「カタリストは枠出るやろ下に」、tree-outcome)。変え方はエンジン (useReason) のまま、ここは狙いだけの品で打てるかを見るだけ
  */
-import { aimHits, useReason, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { flag, type Flag } from "../../../web/release-flags";
+import { aimHits, anyEleIds, useReason, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { isFluxHand } from "./tree-hands";
 import type { Aim, TreeDoc } from "./tree-model";
@@ -28,7 +29,9 @@ export function fluxAims(data: PatchData, doc: TreeDoc): Aim[] {
  */
 export function aimOnly(data: PatchData, item: StageItem, aims: readonly Aim[], named?: ReadonlySet<string> | null): StageItem {
   // named = 箱のカードで名前の出ている MOD (☑ の組、発現した MOD も入る)。狙いでなくても中身が見えているので数える (11-14 オーナー「発現MODの、名前ありにも対応させてくれ」)
-  const ids = [...aims.map((a) => a.modId), ...(named ?? [])];
+  // 「いずれか」の狙いは火・冷気・雷のどれで付いても狙いの MOD (スイッチ fluxBtn。前は借りた元素 = 仮の火だけで見て、冷気・雷で付いた品にフラックスが打てなかった。
+  // 11-26 オーナー「仮で置いてる火耐性全て削除して…いずれか耐性で処理してくれ」、S-31k ③)
+  const ids = [...aims.flatMap((a) => (a.anyEle && flag("fluxBtn" as Flag) ? anyEleIds(data, a.modId) : [a.modId])), ...(named ?? [])];
   const keep = (m: StageMod): boolean => ids.some((modId) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true }));
   return { ...item, prefixes: item.prefixes.filter(keep), suffixes: item.suffixes.filter(keep) };
 }

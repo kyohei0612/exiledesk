@@ -7,7 +7,7 @@
 import { anyEleIds, applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 import { fluxBlock } from "./tree-flux";
 import { isMissMod, missAims } from "./tree-miss";
@@ -67,11 +67,15 @@ export function goalFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
   const out: Aim[] = [];
   for (const a of aims) {
     if (a.fractured) continue; // フラクチャーした MOD は変わらない (E-22a)
-    try {
-      const one = placeMods(data, doc.base, doc.itemLevel, [{ modId: a.modId, tier: a.tier }], mulberry32(1));
-      const c = one.left.length ? null : fluxed(data, one.item, key)?.pairs[0]; // 狙い 1 つだけの品なので変わるのはその狙いの MOD
-      if (c) out.push({ modId: c.to.modId, tier: tierRankOf(data, c.to.modId, c.to.tierIndex) });
-    } catch { /* 付けられない狙いは変えた形も無い */ }
+    // 「いずれか」は火・冷気・雷のどれでも (スイッチ fluxBtn): 借りた元素 (仮の火) がフラックスの元素と同じ時 (火炎) も、変わる元素で変えた形を狙いに
+    const ids = a.anyEle && flag("fluxBtn" as Flag) ? anyEleIds(data, a.modId) : [a.modId];
+    for (const id of ids) {
+      try {
+        const one = placeMods(data, doc.base, doc.itemLevel, [{ modId: id, tier: a.tier }], mulberry32(1));
+        const c = one.left.length ? null : fluxed(data, one.item, key)?.pairs[0]; // 狙い 1 つだけの品なので変わるのはその狙いの MOD
+        if (c) { out.push({ modId: c.to.modId, tier: tierRankOf(data, c.to.modId, c.to.tierIndex) }); break; }
+      } catch { /* 付けられない狙いは変えた形も無い */ }
+    }
   }
   if (aimMemo.size > 200) aimMemo.clear();
   aimMemo.set(memo, out);
