@@ -7,6 +7,8 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | デイリーの始め方の画面の完成形のカードをお題の形に保つ (D-37j の守り、スイッチ無しの直し。要望 48c1057b、シミュの側の根の直しはシミュ部長が別に入れる) | ae4e62a93 | デイリーの始め方を選ぶ画面で、完成形のカードにシミュレーターで組んでいた別の装備が出ることがあったのを直した | Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target |
+| シミュのツリーの未設定の一覧で、2 行に折れる理由の文が次の行に重ならない (S-89b ③、スイッチ無しの直し。要望 c607952d) | 77acb8294 | シミュレーターのツリーの「未設定」の一覧で、長い説明の文が次の行に重なって読めなかったのを直した | Fixed long explanations in the Simulator tree's list of unset steps overlapping the next line |
+| シミュのツリーを離れた後に遅れて開く作りかけの木を捨てる (S-02 ①、スイッチ無しの直し。要望 48c1057b の根、上の行のデイリーの守りと組) | 937d365e8 | シミュレーターのツリーをすぐ離れると、組んでいた木が後からほかの画面 (デイリーなど) に入り込むことがあったのを直した | Fixed a tree you were building in the Simulator sometimes showing up on another screen (such as the daily challenge) after you quickly left the tree |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
