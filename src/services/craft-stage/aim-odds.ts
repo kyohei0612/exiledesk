@@ -58,8 +58,10 @@ function omenSets(kind: string): string[][] {
  * 当たりの判定の設定 (入口の aimHits)。sameText = 同じ系統で効果の文も同じ別の一般の modId も当たり (エッセンスの MOD とは互いに当たらない、10-24 オーナー。
  * 2026-10-22 オーナー「シミュ用の違いはエンジンの入口の設定で切り替える」)。その時の段は段の名前の T の数字で比べる (エッセンスの MOD の段の名前は
  * ふつうの MOD の段に合わせてある、apply-essence の normalTierOf)。省略 = 同じ modId だけ・段の番号で比べる (今まで通り)
+ * essence = sameText と一緒に渡すと、一般の MOD の狙いに同じ系統・同じ文のエッセンスの MOD も当たり (段は段の名前の T。狙いがエッセンスの MOD の時は
+ * 今どおり同じ modId だけ。エミュの次の手で狙う、11-26 オーナー)。省略 = 今どおり
  */
-export interface AimHitOpts { data: PatchData; sameText?: boolean }
+export interface AimHitOpts { data: PatchData; sameText?: boolean; essence?: boolean }
 /** 当たり = その狙いの MOD が付いている (未発現は数えない) */
 export const hits = (m: StageMod, t: AimTarget, o?: AimHitOpts): boolean => {
   if (m.unrevealed) return false;
@@ -67,9 +69,9 @@ export const hits = (m: StageMod, t: AimTarget, o?: AimHitOpts): boolean => {
   const want = o?.sameText ? o.data.mods.get(t.modId) : undefined;
   if (!want) return m.modId === t.modId && m.tierIndex >= t.minTierIndex && !t.skipTiers?.includes(tierNoOf(m));
   // エッセンスの MOD と一般の MOD は別物 (2026-10-24 オーナー): 狙いがエッセンスの MOD なら同じ modId だけ、段はエッセンス自身の段 (T1 = グレーター)。
-  // 狙いが一般の MOD なら、エッセンスの MOD は同じ文でも当たらない
+  // 狙いが一般の MOD なら、エッセンスの MOD は同じ文でも当たらない (設定 essence の時だけ、同じ系統・同じ文なら当たり = 下の比べ)
   if (isEssenceSource(want.source)) return m.modId === t.modId && m.tierIndex >= t.minTierIndex && !t.skipTiers?.includes(tierNoOf(m));
-  if (isEssenceSource(o!.data.mods.get(m.modId)?.source)) return false;
+  if (!o!.essence && isEssenceSource(o!.data.mods.get(m.modId)?.source)) return false;
   const same = m.modId === t.modId || (!!want.family && m.family === want.family && o!.data.mods.get(m.modId)?.text === want.text);
   return same && tierNoOf(m) <= want.tiers.length - t.minTierIndex && !t.skipTiers?.includes(tierNoOf(m));
 };
