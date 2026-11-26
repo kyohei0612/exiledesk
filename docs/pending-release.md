@@ -6,13 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| デイリーの始め方の画面の完成形のカードをお題の形に保つ (D-37j の守り、スイッチ無しの直し。要望 48c1057b、シミュの側の根の直しはシミュ部長が別に入れる) | ae4e62a93 | デイリーの始め方を選ぶ画面で、完成形のカードにシミュレーターで組んでいた別の装備が出ることがあったのを直した | Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target |
-| シミュのツリーの未設定の一覧で、2 行に折れる理由の文が次の行に重ならない (S-89b ③、スイッチ無しの直し。要望 c607952d) | 77acb8294 | シミュレーターのツリーの「未設定」の一覧で、長い説明の文が次の行に重なって読めなかったのを直した | Fixed long explanations in the Simulator tree's list of unset steps overlapping the next line |
-| シミュのツリーを離れた後に遅れて開く作りかけの木を捨てる (S-02 ①、スイッチ無しの直し。要望 48c1057b の根、上の行のデイリーの守りと組) | 937d365e8 | シミュレーターのツリーをすぐ離れると、組んでいた木が後からほかの画面 (デイリーなど) に入り込むことがあったのを直した | Fixed a tree you were building in the Simulator sometimes showing up on another screen (such as the daily challenge) after you quickly left the tree |
-| デイリーの提出の木の上限を 48KB → 1MB、超えたら送らずに提出の窓に訳 (D-56・D-50h、スイッチ無し。**server/live の deploy を画面より先に** = 画面が先だと 48KB〜1MB の木は古いサーバーに断られる (その時も同じ訳)。オーナー 11-27「1mbは賛成いったん」) | 797751723 | デイリーで大きなツリーを提出すると黙って届かなかったのを直し、1MB まで出せるようにした (超える時は大きすぎると出る) | Fixed large trees silently failing to submit in the daily challenge. Trees up to 1 MB can now be submitted, and a message shows when a tree is too big |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-11-27、v0.1.826、最終チェック長 91、オーナー 11-27「１おｋ」、ブラック 185): origin/main 75df0ed55 までを出した = 先に server/live (Version 98e64a69、daily.json 200。提出の木の上限 1MB D-56・D-50h、797751723) → Web でスイッチ無しの直し 4 つ (デイリーの始め方の画面の完成形のカードをお題の形に保つ D-37j、ae4e62a93・シミュのツリーの未設定の一覧の重なり S-89b ③、77acb8294・ツリーを離れた後に遅れて開く作りかけの木を捨てる S-02 ①、937d365e8・提出の木の上限 1MB の画面の側、797751723)。RELEASED の足し無し。版上げ 9a1219525。Web Version 3ead8018。設計図 D-37j・S-89b・S-02・D-56・D-50h は元から有効 (スイッチ無し) で書き換え無し。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 4 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し
 
 済み (2026-11-27、v0.1.825、最終チェック長 91、オーナー 11-26 夜「おｋ出して」、ブラック 184): origin/main 4172cf6bd までを出した = RELEASED に ilvlTop (シミュのアイテムレベルの適正を狙いの MOD ごとの一番上のティアで・打った数ならその数までの段だけ S-01d、3f11c7bdc・5c5199221。S-01c・S-10f2 の適正の文も合わせて直した)・aimEssence (エミュの次の手で狙うにエッセンスも M-31b、4472889d9)・dailyCardWords (デイリーのお題の札の文を 2 コースの形に D-39h、ced26c1cb)・dailyWeekTabs (今週のお題に初心者 / ハードのタブ D-39i、e954c4427)・startFar (木のスタートの箱を縮めても「ベース」「＋MOD」 S-12g、d6a337599)・startBaseWay (ベースの始め方を選ぶ S-13d、d6a337599・4dfe49dd3・c0aa36582)・tradeRarity (取引所で探す時にレアリティも S-75c・M-05、f8a8dc070・d6a337599)。startFar・startBaseWay は FLAGS の行がまだ無いので RELEASED に as Flag (ブラック 184 の ②、FLAGS の行は出した後にブラック)。版上げ c12af9ad6。Web Version 847be949。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 7 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
