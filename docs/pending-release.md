@@ -8,6 +8,8 @@
 |---|---|---|---|
 | シミュのフラックスで低ティアになった MOD を続けて組める (スイッチ fluxLow、S-31h ⑤、要望 r/Arxl3TMg。オーナー 11-26「各自バグだと思うから修正してくれ」、見た目 11-26「フラックスOK」) | 35ed04c7c | シミュレーターのツリーで、耐性フラックスで変わった MOD が完成形の段に届かない時、「低ティア」の札を付けて出し、その先も続けて組めるようにしました | Simulator tree: when a Flux-converted mod falls short of the goal tier, it now shows with a "low tier" tag and you can keep building from it |
 | デイリーの完成形の数値を段の下限で (スイッチ dailyLowValue、D-60e2。オーナー 11-26「完成形のティアも下限で出してあげてそのティアの」、見た目 11-26「基本全てティア下限で、乱数のみもちろんランダムで」) | 0e0ca698d・4d757e0c6 | デイリーのお題の完成形に出す数値を、その段の一番低い数値にしました。段に入れば完成なので、数値を上げる手は要りません | Daily goal mods now show the lowest value of their tier. Reaching the tier is enough to complete, so no need to raise the value |
+| スマホのシミュの木を組む重さの詰め 7 つ (スイッチ sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce、S-196l・U-53d3。見た目は変えない・組んだ木は前と同じ、数は台本で実機ではない。オーナー 11-26「他OK」、調べ係 phone-heavy5〜8) | 2d49c4465・5168a33af・753d801bd・06e82b18e・264a5d815・dec9c3c7a・dc2713c9c | シミュレーターのツリーを組み直す処理を軽くしました。スマホで横に向けてから木が出るまでが速くなります。 | Made rebuilding the simulator tree lighter, so the tree appears faster after turning your phone sideways. |
+| デイリーの 100 人回しの運を打つ直前の品の場 × 手で引く (スイッチ dailyField、D-58d・S-05c。日の門 LUCK_FIELD_FROM は仮 2099-12-31 = 出す時に本番に入った後の最初の 16:00 のお題の日へ直す。オーナー 11-26「おけ」「デイリーのみ回しは別乱数やろ明確に」「他OK」) | f3d38358e・78711815f | デイリーの成功率の計算で、同じ状態の品に同じ手を打てば、ツリーの組み方が違っても同じ結果になるようにしました (この日のお題から)。 | In the daily challenge, the same craft on an item in the same state now gives the same result no matter how the tree is built (from this day's topic on). |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
