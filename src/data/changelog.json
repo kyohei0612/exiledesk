@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.820",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: ツリーで冒涜の置き石を付けた箱にカオス + 削減を置くと、起こらない「置き石が消えた」結果が出ていたのを直しました。",
+    "en": "Simulator: Fixed the tree showing an impossible \"placed mod removed\" result when Chaos + Whittling was used on a box with a placed desecrated mod."
+   }
+  ]
+ },
+ {
   "v": "0.1.819",
   "date": "2026-11-26",
   "items": [
@@ -722,18 +734,6 @@
     "area": "",
     "text": "シミュレーター: ✦ を置いた木ではフラクチャーの失敗が木に出ないように (✦ の数によらず、素材はフラクチャーまでの 3 倍)。中身が同じで固まった ✦ だけ違う箱を 1 つにまとめるように。冒涜で選んだ火耐性が「いずれかの元素耐性」と出るのを直し、何も付いていない品の手では「いずれか」の下で火・冷気・雷も選べるように。デイリーの ✦ の耐性も「いずれかの元素耐性」に揃えた",
     "en": "Simulator: In trees with ✦ set, failed fractures no longer appear (regardless of the number of ✦; materials cost 3x up to the fracture). Boxes with the same contents that differ only in which ✦ was fractured are now merged. Fixed fire resistance picked via desecration showing as \"any elemental resistance\", and on an item with no mods you can now pick fire, cold or lightning under \"any\". Daily ✦ resistances also use \"any elemental resistance\""
-   }
-  ]
- },
- {
-  "v": "0.1.780",
-  "date": "2026-11-22",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "コスメティックのページの注意書きを短く、目立つ形にしました",
-    "en": "Made the notice at the top of the Cosmetics page shorter and easier to spot"
    }
   ]
  }
