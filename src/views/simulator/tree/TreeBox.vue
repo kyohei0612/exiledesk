@@ -35,6 +35,7 @@ import { pointsOnly } from "../../../services/simulator/tree/tree-same";
 
 const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (S-191・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
+  /** (S-147q) 指の端末で下の ＋ の押せる所の幅 (＋ の中の px、0 = 広げない。木の面が plus-tap で測る) */ plusHit?: number;
   /** スマホの道の画面: エッセンスの行は MOD の名前で出す (S-94h、tree-row-tags の routeRowTags) */ routeNames?: boolean;
   /** 削減の手前の枠の帯 (帯の頭の箱だけ、S-65c ⑫) */ bands?: BandView[];
   /** 見るだけの箱でも帯は押せる (縮めて見ている時。帯を押すとその枠の手の窓、S-147j) */ bandOn?: boolean }>();
@@ -174,6 +175,13 @@ const PLUS_Y = LINE_Y + CHIP_HALF;
 /** 倍率を上げても ＋ が枠に掛からない所まで下げる (半径 14 + 間 6) */
 const plusY = computed(() => Math.max(PLUS_Y, 20 * plusK.value));
 const plusOn = computed(() => free.value && (!quiet.value || !!props.plusFar) && !props.bands?.length);
+/** (S-147q) ＋ の透明の当たり: 横 plusHit・下 plusHit/2、上は箱の下の端まで (箱の中のボタンに掛けない。＋ の中は plusK 倍されるので割る) */
+const hitCss = computed(() => {
+  const w = props.plusHit ?? 0;
+  if (!w) return null;
+  const up = Math.min(w / 2, Math.max(0, (plusY.value - 2) / plusK.value));
+  return { width: `${w}px`, height: `${up + w / 2}px`, top: `calc(50% - ${up}px)` };
+});
 /** 帯の上の字 (組の名前と次の削減で消える物、11-10 案 ③ の見本と同じ) */
 const BAND_TXT: Record<string, [string, string, string, string]> = { lo: ["▼ 低い", "▼ Lower", "外れが消える", "miss goes"], eq: ["＝ 同じ", "= Same", "半々で消える", "50/50"], hi: ["▲ 高い", "▲ Higher", "狙いが消える", "keeper goes"] };
 /** スタートの形は印で決まる (10-23 オーナー): フラクチャーの印 (✦ の候補)・＋の MOD・1 行目の文 */
@@ -325,7 +333,7 @@ const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: S
     <span v-if="plusOn" data-tree-next-stem class="pointer-events-none absolute left-1/2 top-full w-0.5 -translate-x-1/2 bg-amber-400/40" :style="{ height: `${plusY}px` }" />
     <!-- 予見の枠では ＋ でなく「進む」(次に持つ手を選ぶ、11-05 オーナー「UI的には進むがイイかもね＋じゃなくて」) -->
     <button v-if="plusOn" type="button" data-tree-next :data-tree-foresee-next="hold ? '' : undefined" :style="{ scale: String(plusK), top: `calc(100% + ${plusY}px)` }" class="nodrag absolute left-1/2 flex h-7 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full border-2 bg-[#1d1812]" :class="hold ? 'whitespace-nowrap border-violet-300/80 px-3 text-[12px] font-bold text-violet-100 hover:bg-violet-500/30' : 'w-7 border-amber-400/70 text-amber-200 hover:bg-amber-500/30'"
-      :title="hold ? tr('予見したアイテムで次に持つ手を選ぶ (結果が見える)', 'Choose the next craft to hold on the foreseen item (its result is visible)') : tr('次に打つ手を足す。長押しで引っ張り箱の上で離すとその箱へ戻る', 'Add the next craft. Hold and drag onto a box to return there')" @pointerdown.stop="emit('plus', 'next', $event)" @click.stop><template v-if="hold">{{ tr("進む", "Next") }}</template><Icon v-else name="plus" class="size-4" /></button>
+      :title="hold ? tr('予見したアイテムで次に持つ手を選ぶ (結果が見える)', 'Choose the next craft to hold on the foreseen item (its result is visible)') : tr('次に打つ手を足す。長押しで引っ張り箱の上で離すとその箱へ戻る', 'Add the next craft. Hold and drag onto a box to return there')" @pointerdown.stop="emit('plus', 'next', $event)" @click.stop><span v-if="hitCss" data-tree-next-hit aria-hidden="true" class="absolute left-1/2 -translate-x-1/2" :style="hitCss" /><template v-if="hold">{{ tr("進む", "Next") }}</template><Icon v-else name="plus" class="size-4" /></button>
   </div>
   <!-- 削減の手前の枠の帯 (S-65c ⑫、11-10 オーナー案 ③): 枠ごとに 1 本、押すとその枠の手の窓 (未設定なら次に打つ手)。線は帯の真下から下へ。帯は枠の外のすぐ下 (追い 8) -->
   <div v-if="bands?.length" data-tree-bands class="relative mt-1 flex gap-1">

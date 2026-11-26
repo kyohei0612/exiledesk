@@ -6,6 +6,7 @@ import { computed, ref, type Ref } from "vue";
 import { BOX_H, BOX_W, setBack, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { gesture, HOLD_MS } from "./use-gesture";
 import { useTreeLink } from "./use-tree-link";
+import { touchSlop } from "./plus-tap";
 
 export function useTreePlus(o: {
   doc: Ref<TreeDoc>;
@@ -33,6 +34,7 @@ export function useTreePlus(o: {
     if (o.viewOnly.value) { if (kind === "next") o.startLink(b); return; } // 引いて見るだけの時も下の＋は押せる (S-147c)。引っ張ってつなぐのは寄ってから
     gesture(e, {
       holdMs: HOLD_MS,
+      slop: touchSlop(e), // (S-147q) 指の時は画面の上で 9pt。マウスは今の 5
       onStart: (q) => { plus.value = { id: b.id, kind, cx: q.clientX, cy: q.clientY, target: null }; plusAt(q.clientX, q.clientY); },
       onMove: (q) => plusAt(q.clientX, q.clientY),
       // 引っ張って離した (オーナー 10-22): 箱の上 = その箱へつなぐ (打つ手の窓は出さない)、何も無い所 = やめる (元のまま)
