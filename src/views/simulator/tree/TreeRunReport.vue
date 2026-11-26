@@ -22,7 +22,10 @@ import { simOp } from "../../../web/track";
 import TreeGoalStop from "./TreeGoalStop.vue";
 import TreeSwampCards from "./TreeSwampCards.vue";
 import TreeStopCards from "./TreeStopCards.vue";
+import TreeRunWhy from "./TreeRunWhy.vue";
 import { flag, type Flag } from "../../../web/release-flags";
+/** (スイッチ checkCard) 完成しなかった訳のカードを完成率のすぐ下に (オーナー 11-27) */
+const whyOn = flag("checkCard" as Flag);
 
 /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
 /** note = 見出しの下の 1 行 (スマホの 10 人の「振れます」、S-94e。11-07〜11-10 は 100 人で渡していなかった) */
@@ -146,8 +149,10 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         <span class="text-[26px] font-bold tabular-nums text-amber-100">{{ div(result.perItem) }}<small class="ml-1 text-[14px] font-normal">{{ tr("神 / 1 個", "div / item") }}</small></span>
         <span class="ml-auto tabular-nums" :class="pct < 100 ? 'text-rose-300' : 'text-emerald-300'">{{ tr(`完成 ${pct}%`, `${pct}% done`) }}</span>
       </div>
+      <!-- (スイッチ checkCard) 完成率のすぐ下に 完成率が低い訳・止まり・沼る・予測不可 のカード (オーナー 11-27)。下の止まりの欄は出さない -->
+      <TreeRunWhy v-if="whyOn" :result="result" :bug-stuck="bugStuck" @go="emit('go', $event)" />
       <!-- 完成率が低い訳 (S-72g): 何の上限で止まったか・手の一番多い所と当たりの割合。押すとその箱へ -->
-      <div v-if="lowWhy" data-tree-run-report-why class="-mt-1 rounded-md border border-rose-400/30 bg-rose-950/30 px-2 py-1.5 text-[12px] leading-snug">
+      <div v-else-if="lowWhy" data-tree-run-report-why class="-mt-1 rounded-md border border-rose-400/30 bg-rose-950/30 px-2 py-1.5 text-[12px] leading-snug">
         <h4 class="mb-0.5 text-rose-200">{{ tr("完成率が低い訳", "Why the finish rate is low") }}</h4>
         <p v-for="(l, i) in lowWhy.lines" :key="i" class="break-true text-rose-100/90">{{ l }}</p>
         <button v-if="lowWhy.top" type="button" data-tree-run-report-why-top class="mt-0.5 block w-full break-true text-left text-sky-200 underline-offset-2 hover:underline" @click="emit('go', lowWhy.top.box)">{{ topText(lowWhy.top) }}</button>
@@ -188,7 +193,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         </div>
       </div>
       <!-- 止まり・沼った場所 -->
-      <div v-if="result.stuck || result.capped || oddN" data-tree-run-report-stuck class="rounded-md border px-2 py-1.5" :class="oddOn ? 'border-white/10 bg-white/[0.03]' : 'border-rose-400/40 bg-rose-900/20'">
+      <div v-if="!whyOn && (result.stuck || result.capped || oddN)" data-tree-run-report-stuck class="rounded-md border px-2 py-1.5" :class="oddOn ? 'border-white/10 bg-white/[0.03]' : 'border-rose-400/40 bg-rose-900/20'">
         <div :class="oddOn ? 'text-[#d9ccb4]' : 'text-rose-200'">{{ tr(`止まり ${result.stuck} 人 · 沼った場所 ${result.capped} 人`, `${result.stuck} stuck · ${result.capped} swamped`) }}<span v-if="oddOn && oddN" data-tree-run-report-odd class="text-[#e3c9a3]">{{ tr(` · 予測不可 ${oddN} 回`, ` · ${oddN} unpredictable`) }}</span></div>
         <!-- (スイッチ stopCard、S-72h) 止まりも沼・予測不可と同じカード。原因は遊びの言葉、不具合はカードから要望へ -->
         <TreeStopCards v-if="cardOn" :result="result" :rows="bugStuck" @go="emit('go', $event)" />

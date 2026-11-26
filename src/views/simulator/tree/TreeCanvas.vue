@@ -25,6 +25,8 @@ import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
+import { confirmFocus } from "./confirm-focus";
+import { confirmSpot } from "./confirm-spot";
 
 type Lane = { text: string };
 type ChipEdge = { chip?: unknown };
@@ -96,9 +98,17 @@ const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const lit = [{ id: b.id, back: true }, { id: to, back: true }];
   return { key: b.id, arcs, css: spotCss(b.id, lit, [], k) };
 };
+/** (S-201 ③、スイッチ checkCard) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
+const drawnIds = computed(() => new Set(shown.value.map((b: Box) => b.id)));
+const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
+  const f = confirmFocus.value;
+  if (!f) return null;
+  const pos = (id: string): { x: number; y: number } | null => (drawnIds.value.has(id) && doc.value.boxes[id] && !foldCard(sf.folds.value, id) ? posOf(doc.value.boxes[id]!) : null);
+  return confirmSpot(doc.value, f.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value });
+};
 const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null => {
   const id = hoverChip.value, e = id ? (shownEdges.value as SpotEdge[]).find((x) => x.id === id) : null;
-  if (!e) return !hoverChip.value ? boxSpot() : null;
+  if (!e) return !hoverChip.value ? boxSpot() ?? loopSpot() : null;
   // (S-51g、スイッチ sameOnce) 重ねた兄弟の表と裏を指す時は同じ枠へ線を本数分 (1 本目 水色・2 本目 緑)
   const n = (to: string): number => (linkN.value?.get(e.id)?.get(to) ?? 1);
   const ts: Array<{ id: string; back: boolean; nth?: number; tone?: string }> = [...e.to.filter((o) => o.link).flatMap((o) => Array.from({ length: n(o.id) }, (_, j) => (n(o.id) > 1 ? { id: o.id, back: false, nth: j, tone: SAME_TONES[j % SAME_TONES.length] } : { id: o.id, back: false }))), ...(e.backLines ?? []).map((l) => ({ id: l.id, back: true }))].filter((x) => doc.value.boxes[x.id]);

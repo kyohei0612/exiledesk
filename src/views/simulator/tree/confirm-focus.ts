@@ -1,0 +1,102 @@
+/**
+ * confirm-focus.ts — 要確認のカード (S-201 ③、スイッチ checkCard) の言葉と、開いている間に木で照らす輪の箱。
+ * オーナー 11-27「要確認のループも正直文章が死ぬほど分かりづらいからパッと見て分かるようにループの原因となってる枠だけ表示して
+ * なんでここがループの原因となってるかしっかり分かるように出してあげてくれ」。
+ * 言葉は 3 つに分ける: 輪の道 (どこで何を打ち → どの結果に入り → ↩ どこへ戻るか)・抜けられない訳・直し方。
+ * 照らしは木の面 (TreeCanvas) が読む: 輪の箱と手の札だけ赤く残し、ほかを薄く、↩ を青い弧で引く (手の札に乗せた時の照らし spotCss と同じ作り)
+ */
+import { ref } from "vue";
+import { tr } from "../../../i18n/lang";
+import { backOf, type ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
+import { stepOf } from "../../../services/simulator/tree/tree-goal-stop";
+import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { handLabel, headOf, outName } from "./tree-names";
+
+/** 今カードを開いている要確認の輪の箱 (null = 照らさない) */
+export const confirmFocus = ref<{ key: string; boxes: readonly string[] } | null>(null);
+
+export interface ConfirmWords {
+  /** 頭の箱の段と手 (カードの左の大きな数字・主役) */
+  step: number; hand: string;
+  /** 輪の道 (1 行ずつ。打つ → 入る結果 → ↩ 戻る先) */
+  path: string[];
+  /** 抜けられない訳 */
+  why: string;
+  /** 直し方 (黄色の行) */
+  fix: string;
+}
+
+/** 箱の題 (木の札と同じ字)。スタートは「スタート」 */
+const titleOf = (doc: TreeDoc, id: string, aimShort: (a: NonNullable<TreeDoc["boxes"][string]["aim"]>) => string): string => {
+  const b = doc.boxes[id];
+  if (!b) return id;
+  if (id === "start") return tr("スタート", "Start");
+  return headOf(b, aimShort) || outName(b.out);
+};
+
+/**
+ * 頭の箱が木に描かれていない時 (重ねた兄弟の後ろの箱など) は、輪の中か ↩ の戻り先で同じ手を持ち描かれている箱を頭にする
+ * (狙い無しのカオスの外れが左側 (P) ↔ 右側 (S) の外れの箱を行き来する時、カードが見えない右側の箱を指していた)
+ */
+export function shownGroup(doc: TreeDoc, g: ConfirmGroup, drawn: (id: string) => boolean): ConfirmGroup {
+  if (drawn(g.head)) return g;
+  const cur = doc.boxes[g.head]?.hand?.currency;
+  const pool = [...new Set([...g.boxes, ...g.boxes.flatMap((id) => [...(doc.boxes[id]?.outs ?? []), id]).flatMap((id) => backOf(doc, id))])];
+  const alt = pool.find((id) => drawn(id) && !!cur && doc.boxes[id]?.hand?.currency === cur);
+  if (!alt) return g;
+  return { ...g, head: alt, boxes: [alt, ...g.boxes.filter((id) => id !== alt)], ...(g.aimBox ? { aimBox: alt } : {}) };
+}
+
+/** 要確認 1 つの言葉。drawn = 木に描かれている箱か (描かれていない戻り先は「重ねた後ろの箱」と書き添える) */
+export function confirmWords(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable<TreeDoc["boxes"][string]["aim"]>) => string, drawn: (id: string) => boolean = () => true): ConfirmWords {
+  const box = (id: string) => doc.boxes[id];
+  const head = box(g.head), step = stepOf(doc, g.head);
+  const hand = head?.hand ? handLabel(head.hand) : tr("箱", "box");
+  const at = (id: string): string => tr(`${stepOf(doc, id)} 段目「${titleOf(doc, id, aimShort)}」`, `step ${stepOf(doc, id)} "${titleOf(doc, id, aimShort)}"`)
+    + (drawn(id) ? "" : tr(" (重ねた後ろの箱)", " (the box stacked behind)"));
+  // ↩ の行き先 (輪の中の箱から出る物。狙い無しのカオスは打った後の結果の箱から)
+  const backs = (ids: readonly string[]): Array<{ from: string; to: string }> => ids.flatMap((id) => backOf(doc, id).map((to) => ({ from: id, to })));
+  if (g.aimBox) {
+    const outs = box(g.aimBox)?.outs ?? [];
+    const b = backs(outs)[0];
+    const into = outs[0] ? titleOf(doc, outs[0], aimShort) : tr("打った後", "after use");
+    return {
+      step, hand,
+      path: [
+        tr(`① ${at(g.aimBox)} の品に ${hand} を打つ`, `① Use ${hand} on ${at(g.aimBox)}`),
+        tr(`② 何が付いても「${into}」の 1 箱に入る (当たりの箱が無い)`, `② Whatever rolls, it lands in the one "${into}" box (no hit box)`),
+        b ? (b.to === g.aimBox ? tr(`③ ↩ ① の同じ箱へ戻り、また ${hand} を打つ`, `③ ↩ Back to the same box in ①, use ${hand} again`) : tr(`③ ↩ ${at(b.to)} へ戻る`, `③ ↩ Back to ${at(b.to)}`)) : tr("③ その先に完成の箱が無い", "③ No done box after that"),
+      ],
+      why: tr(`狙う MOD に ☑ が無いので、何回打っても当たりにならず、この輪から出られない`, `No target mod is ticked, so no roll ever counts as a hit and runs never leave this loop`),
+      fix: tr(`直し方: 手を開いて狙う MOD に ☑ を付ける (当たりの箱ができ、完成へ進める)`, `Fix: open the craft and tick a target mod (a hit box appears and runs can reach done)`),
+    };
+  }
+  const bs = backs(g.boxes);
+  const hands = g.boxes.filter((id) => box(id)?.hand);
+  if (bs.length) {
+    const top = bs.slice().sort((a, z) => stepOf(doc, a.to) - stepOf(doc, z.to))[0]!;
+    const walk = hands.map((id) => tr(`${stepOf(doc, id)} 段目 ${handLabel(box(id)!.hand!)}`, `step ${stepOf(doc, id)} ${handLabel(box(id)!.hand!)}`));
+    return {
+      step, hand,
+      path: [
+        tr(`① ${walk.join(" → ")} を打つ`, `① Use ${walk.join(" → ")}`),
+        tr(`② 外れると ${at(top.from)} に入る`, `② A miss lands in ${at(top.from)}`),
+        tr(`③ ↩ ${at(top.to)} へ戻り、また同じ手を打つ`, `③ ↩ Back to ${at(top.to)} and the same craft again`),
+      ],
+      why: hands.length > 1
+        ? tr(`この ${hands.length} つの手の結果に完成へ進む箱が無く、戻っては同じ手を打つだけで輪から出られない`, `None of these ${hands.length} crafts has a result that leads to done, so runs keep returning and never leave the loop`)
+        : tr(`この手の結果に完成へ進む箱が無く、戻っては同じ手を打つだけで輪から出られない`, `No result of this craft leads to done, so runs keep returning and never leave the loop`),
+      fix: tr(`直し方: 輪の中の結果のどれかを完成にするか、完成へ進む手を置く`, `Fix: mark one of the results in the loop done, or add a craft that leads to done`),
+    };
+  }
+  const ends = g.boxes.filter((id) => !box(id)?.hand && !box(id)?.split && !backOf(doc, id).length);
+  return {
+    step, hand,
+    path: [
+      tr(`① ${at(g.head)} から ${hand} を打つ`, `① Use ${hand} from ${at(g.head)}`),
+      tr(`② 行き先は ${ends.slice(0, 2).map(at).join("・") || tr("失敗の箱", "a fail box")} で終わる`, `② Paths end at ${ends.slice(0, 2).map(at).join(", ") || "a fail box"}`),
+    ],
+    why: tr(`この先の箱は失敗か決めていない箱で終わり、完成の箱へ着く道が無い`, `Every path from here ends in a fail or undecided box; none reaches done`),
+    fix: tr(`直し方: 終わりの箱を完成にするか、完成へ進む手を置く`, `Fix: mark an end box done, or add a craft that leads to done`),
+  };
+}

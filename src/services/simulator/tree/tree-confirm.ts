@@ -26,7 +26,8 @@ export interface ConfirmGroup { key: string; head: string; boxes: string[]; titl
 const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
 /** 箱の手の名前 (画面は品のベースから引く口を渡す = ルームの名前も出る。無ければデータの名前) */
 const nameIn = (doc: TreeDoc, id: string, nameOf: (key: string) => string): string => { const h = doc.boxes[id]?.hand; return h ? nameOf(h.currency) : tr("箱", "box"); };
-const backOf = (doc: TreeDoc, id: string): string[] => {
+/** 箱の ↩ の行き先 (分かれ目の ↩ も。スタートからやり直しは start)。要確認のカード (checkCard) が輪の道を書くのにも使う */
+export const backOf = (doc: TreeDoc, id: string): string[] => {
   const b = doc.boxes[id];
   if (b?.split) return b.split.flatMap((r) => (r.to ? [r.to] : []));
   if (!b?.back || b.back === MATCH) return [];

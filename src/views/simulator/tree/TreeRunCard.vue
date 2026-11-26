@@ -7,7 +7,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-const props = defineProps<{ n: number; unit: string; label: string; tone: "swamp" | "stop" | "odd" }>();
+/** plain = 押せる 1 枚でなく中にボタンを置く形 (要確認のカード、スイッチ checkCard)。下の行 (slot foot) にボタンを並べる */
+const props = defineProps<{ n: number; unit: string; label: string; tone: "swamp" | "stop" | "odd"; plain?: boolean }>();
 const emit = defineEmits<{ go: [] }>();
 /** 色の組 (枠と地・左の数字の地・下の札・主役・補足・黄色の行) */
 const TONES = {
@@ -19,7 +20,7 @@ const c = computed(() => TONES[props.tone]);
 </script>
 
 <template>
-  <button type="button" :data-tree-run-card="tone" class="mt-1 flex w-full items-stretch gap-2 rounded border p-1.5 text-left" :class="c.box" @click="emit('go')">
+  <component :is="plain ? 'div' : 'button'" :type="plain ? undefined : 'button'" :data-tree-run-card="tone" class="mt-1 flex w-full items-stretch gap-2 rounded border p-1.5 text-left" :class="c.box" @click="plain || emit('go')">
     <span class="flex min-w-14 shrink-0 flex-col px-1 items-center justify-center rounded py-1" :class="c.num">
       <span class="flex items-baseline"><span class="text-[20px] font-bold leading-none text-amber-200">{{ n }}</span><span v-if="unit" class="ml-px text-[10px] text-amber-200/80">{{ unit }}</span></span>
       <span class="mt-0.5 text-[10px]" :class="c.label">{{ label }}</span>
@@ -28,6 +29,7 @@ const c = computed(() => TONES[props.tone]);
       <span class="block break-words text-[12px] font-bold" :class="c.main"><slot /></span>
       <span v-if="$slots.sub" class="block break-words text-[10px]" :class="c.sub"><slot name="sub" /></span>
       <span v-if="$slots.more" class="mt-0.5 block text-[11px]" :class="c.more"><slot name="more" /></span>
+      <span v-if="$slots.foot" class="mt-1.5 flex flex-wrap gap-1.5"><slot name="foot" /></span>
     </span>
-  </button>
+  </component>
 </template>

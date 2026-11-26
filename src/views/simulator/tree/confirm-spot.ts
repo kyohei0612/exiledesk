@@ -1,0 +1,54 @@
+/**
+ * confirm-spot.ts — 要確認のカードを開いている間の木の照らし (S-201 ③、スイッチ checkCard)。
+ * 手の札に乗せた時の照らし (tree-spot-arc の spotCss・spotArc) と同じ作りで、輪の箱と手の札だけを残してほかを暗くし、↩ を青い弧で引く。
+ * 輪の箱の縁は要確認のカードと同じ赤、箱の上に役の札 (「ここで打つ」「↩ ここへ戻る」) を付ける (オーナー 11-27「ループの原因となってる枠だけ表示して」)
+ */
+import { tr } from "../../../i18n/lang";
+import { BOX_W, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
+
+type Edge = { id: string; jx: number; jy: number; backLines?: Array<{ id: string }> };
+type Pos = { x: number; y: number };
+
+/** 照らしの中身 (TreeCanvas の spot と同じ形)。key は描き面の data-spot */
+export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: readonly Edge[], at: {
+  posOf: (id: string) => Pos | null; bodyH: (id: string) => number; drawnBack: (id: string) => string | null; chipK: number; k: number;
+}): { key: string; arcs: SpotArc[]; css: string } | null {
+  const ids = new Set(boxes.filter((id) => doc.boxes[id]));
+  if (!ids.size) return null;
+  const arcs: SpotArc[] = [], backTo = new Set<string>();
+  // 手の札の ↩ (結果の箱が ↩ だけで描かれていない時、札の下の「↩ n 段目へ」) から戻り先へ
+  for (const e of edges) {
+    if (!ids.has(e.id)) continue;
+    for (const l of e.backLines ?? []) {
+      const q = at.posOf(l.id);
+      if (!q) continue;
+      backTo.add(l.id);
+      arcs.push({ id: l.id, back: true, d: spotArc(e.jx, e.jy + (q.y > e.jy ? 14 : -14) * at.chipK, q, at.bodyH(l.id)) });
+    }
+  }
+  // 描いた ↩ の箱から戻り先へ (箱の上の辺から)
+  for (const id of ids) {
+    const to = at.drawnBack(id), p = at.posOf(id), q = to ? at.posOf(to) : null;
+    if (!to || to === id || !p || !q) continue;
+    backTo.add(to);
+    arcs.push({ id: to, back: true, d: spotArc(p.x + BOX_W / 2, q.y < p.y ? p.y - 14 : p.y + at.bodyH(id), q, at.bodyH(to)) });
+  }
+  const lit = [...new Set([...ids, ...backTo])].filter((id) => at.posOf(id)).map((id) => ({ id, back: true }));
+  const chips = [...ids].filter((id) => doc.boxes[id]?.hand).map((id) => ({ id, back: true }));
+  if (!lit.length) return null;
+  const key = "confirm", root = `[data-tree-canvas][data-spot="${key}"]`, k = at.k;
+  const role = (id: string): string => {
+    const hand = ids.has(id) && !!doc.boxes[id]?.hand, back = backTo.has(id);
+    return hand && back ? tr("ここで打つ → ↩ ここへ戻る", "Craft here → ↩ back here") : hand ? tr("ここで打つ", "Craft here") : back ? tr("↩ ここへ戻る", "↩ Back here") : tr("輪の中", "In the loop");
+  };
+  const css = [
+    spotCss(key, lit, chips, k),
+    // 縁を赤に (要確認のカードと同じ色)。手の札も赤く光らせる
+    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"] { outline-color: #f87171; filter: drop-shadow(0 0 10px rgba(248,113,113,0.9)) brightness(1.12); }`),
+    ...chips.map((c) => `${root} [data-hand-of="${c.id}"] { filter: drop-shadow(0 0 8px rgba(248,113,113,0.95)); }`),
+    // 役の札 (箱の左上の外、画面で 12px の字)
+    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"]::before { content: ${JSON.stringify(role(b.id))}; position: absolute; right: calc(100% + ${8 * k}px); top: ${36 * k}px; z-index: 30; white-space: nowrap; font-size: ${13 * k}px; font-weight: 700; line-height: 1.5; padding: 0 ${6 * k}px; border-radius: ${4 * k}px; background: #b91c1c; color: #fff; box-shadow: 0 0 ${8 * k}px rgba(248,113,113,0.8); }`),
+  ].join("\n");
+  return { key, arcs, css };
+}

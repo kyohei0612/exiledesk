@@ -4,11 +4,19 @@
   「このままでいい」を全部押すと合格になり「100 人回す」が押せる (use-tree-check の passed)。押した物は「✓ 見た」で薄く残る
 -->
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
 import type { ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
+import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { flag, type Flag } from "../../../web/release-flags";
+import { confirmFocus, confirmWords, shownGroup } from "./confirm-focus";
+import { useTree } from "./use-tree";
+import TreeRunCard from "./TreeRunCard.vue";
 
-const props = defineProps<{ groups: readonly ConfirmGroup[]; acked: ReadonlySet<string> }>();
+const props = defineProps<{ groups: readonly ConfirmGroup[]; acked: ReadonlySet<string>; /** 木 (スイッチ checkCard のカードの言葉に使う) */ doc?: TreeDoc }>();
+/** (スイッチ checkCard、S-201 ③) 沼るカードと同じ形の赤いカード・輪の道 / 訳 / 直し方を分ける・開いている間は輪の箱だけ照らす */
+const cardOn = flag("checkCard" as Flag);
+const t = useTree();
 const emit = defineEmits<{ go: [id: string]; hand: [id: string]; ack: [key: string] }>();
 const left = computed(() => props.groups.filter((g) => !props.acked.has(g.key)).length);
 /** 今カードを出している要確認 (-1 = 閉じている) */
@@ -16,6 +24,14 @@ const at = ref(-1);
 watch(() => props.groups.map((g) => g.key).join("|"), () => { at.value = -1; });
 const card = computed(() => (at.value >= 0 ? props.groups[at.value] ?? null : null));
 const seen = computed(() => !!card.value && props.acked.has(card.value.key));
+/** 木に描かれている箱か (重ねた兄弟の後ろの箱は描かれない) */
+const drawn = (id: string): boolean => !!document.querySelector(`[data-tree-box][data-box-id="${CSS.escape(id)}"]`);
+/** カードの要確認 (頭が描かれていなければ、描かれている同じ手の箱を頭に) */
+const shown = computed(() => (cardOn && card.value && props.doc ? shownGroup(props.doc, card.value, drawn) : null));
+const words = computed(() => (shown.value && props.doc ? confirmWords(props.doc, shown.value, t.aimShort, drawn) : null));
+// カードを開いている間だけ輪の箱を照らす (見た物も開いていれば照らす)
+watch(() => (shown.value ? `${shown.value.key}|${shown.value.head}` : null), (k) => { confirmFocus.value = k && shown.value ? { key: k, boxes: shown.value.boxes } : null; }, { immediate: true });
+onBeforeUnmount(() => { confirmFocus.value = null; });
 /** 次の要確認へ (まだ見ていない物を先に。全部見たら順に回る) */
 function next(): void {
   const n = props.groups.length;
@@ -23,7 +39,7 @@ function next(): void {
   let i = (at.value + 1) % n;
   for (let k = 0; k < n && left.value && props.acked.has(props.groups[i]!.key); k++) i = (i + 1) % n;
   at.value = i;
-  emit("go", props.groups[i]!.head);
+  emit("go", cardOn && props.doc ? shownGroup(props.doc, props.groups[i]!, drawn).head : props.groups[i]!.head);
 }
 function keep(): void {
   if (!card.value) return;
@@ -34,7 +50,21 @@ function keep(): void {
 
 <template>
   <div data-tree-confirm class="pointer-events-none relative flex items-center">
-    <div v-if="card" data-tree-confirm-card :data-seen="seen ? '' : undefined" class="pointer-events-auto absolute bottom-full left-1/2 mb-2 w-[min(560px,calc(100vw-48px))] -translate-x-1/2 rounded-lg border bg-[#1d170c]/95 px-3.5 py-2.5 text-left shadow-[0_6px_24px_rgba(0,0,0,0.55)]" :class="seen ? 'border-amber-200/20' : 'border-amber-300/60'">
+    <!-- (スイッチ checkCard) 沼るカードと同じ形・止まりと同じ赤 (オーナー 11-27)。左に段、主役、輪の道、抜けられない訳、直し方、ボタン -->
+    <div v-if="card && words" data-tree-confirm-card data-confirm-card-v2 :data-seen="seen ? '' : undefined" class="pointer-events-auto absolute bottom-full left-1/2 mb-2 w-[min(560px,calc(100vw-48px))] -translate-x-1/2 rounded-lg bg-[#1a0f10]/95 shadow-[0_6px_24px_rgba(0,0,0,0.55)]" :class="seen ? 'opacity-70' : ''">
+      <button type="button" data-tree-confirm-close class="absolute right-1.5 top-1.5 z-10 rounded px-1 text-[14px] leading-none text-red-100/50 hover:text-red-50" :aria-label="tr('閉じる', 'Close')" @click="at = -1">✕</button>
+      <TreeRunCard plain tone="stop" class="!mt-0 !p-2" :n="words.step" :unit="tr('段目', '')" :label="tr('要確認', 'review')">
+        <span class="pr-5">{{ tr(`${words.step} 段目 `, `Step ${words.step} `) }}<span class="text-sky-300">{{ words.hand }}</span>{{ tr(" から先が完成に進まない", ": nothing after it reaches done") }}<span v-if="seen" class="ml-1.5 font-normal text-emerald-300/80">{{ tr("✓ 見た", "✓ Seen") }}</span></span>
+        <template #sub><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug">{{ l }}</span></template>
+        <template #more><span data-confirm-why class="block font-bold">{{ words.why }}</span><span data-confirm-fix class="mt-0.5 block text-amber-200">{{ words.fix }}</span></template>
+        <template v-if="!seen" #foot>
+          <button type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown?.head ?? card.head)">{{ tr("その箱へ", "Go to box") }}</button>
+          <button v-if="shown?.aimBox" type="button" data-tree-confirm-hand class="g-btn sm" @click="emit('hand', shown!.aimBox!)">{{ tr("手を開いて ☑ を付ける", "Open the craft and tick a target") }}</button>
+          <button type="button" data-tree-confirm-keep class="g-btn sm" :title="tr('この輪を残したまま回せるようにする (回した結果の沼った場所に出る)', 'Keep this loop and allow running (it shows up where runs got stuck)')" @click="keep">{{ tr("このままでいい", "Keep as is") }}</button>
+        </template>
+      </TreeRunCard>
+    </div>
+    <div v-else-if="card" data-tree-confirm-card :data-seen="seen ? '' : undefined" class="pointer-events-auto absolute bottom-full left-1/2 mb-2 w-[min(560px,calc(100vw-48px))] -translate-x-1/2 rounded-lg border bg-[#1d170c]/95 px-3.5 py-2.5 text-left shadow-[0_6px_24px_rgba(0,0,0,0.55)]" :class="seen ? 'border-amber-200/20' : 'border-amber-300/60'">
       <div class="flex items-start gap-2">
         <p class="min-w-0 flex-1 text-[13px] font-bold leading-snug" :class="seen ? 'text-amber-100/55' : 'text-amber-50'">
           {{ card.title }}<span v-if="seen" class="ml-1.5 text-[12px] font-normal text-emerald-300/80">{{ tr("✓ 見た", "✓ Seen") }}</span>

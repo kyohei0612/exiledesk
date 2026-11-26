@@ -45,6 +45,6 @@ function next(): void {
     <span>{{ holesCount(n) }}</span>
     <span v-if="n" class="text-rose-300">{{ tr("▸ 次へ", "▸ Next") }}</span>
   </button>
-  <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :acked="acked ?? new Set()" @go="(id) => emit('go', id)" @hand="(id) => emit('hand', id)" @ack="(k) => emit('ack', k)" />
+  <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :doc="doc" :acked="acked ?? new Set()" @go="(id) => emit('go', id)" @hand="(id) => emit('hand', id)" @ack="(k) => emit('ack', k)" />
   </div>
 </template>
