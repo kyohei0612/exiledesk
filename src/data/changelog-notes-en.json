@@ -1,4 +1,7 @@
 {
+  "0.1.818": [
+    "Simulator: Fixed the tree splitting the same \"Target lost\" result into two boxes when a target mod was removed and came back at a lower tier."
+  ],
   "0.1.817": [
     "Simulator: Fixed Whittling in the tree splitting into frames that cannot happen when you continue from a \"Lower\", \"Same\" or \"Higher\" frame with an Exalted Orb, a Fracturing Orb or other currency."
   ],

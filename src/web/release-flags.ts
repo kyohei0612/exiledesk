@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.818 シミュの狙いが消えた結果で完成形の段より下に付き直した狙いも消えた鍵に数える S-27d (ア) (lostTierDrop)。オーナー 11-26「修正分出しておけ」、ブラック 181
+  "lostTierDrop",
   // 0.1.817 シミュの削減の手前の枠の外れの MOD レベルの幅を高貴・フラクチャーなどの後も持ち回る S-65c ②b (whittleFrameBound)。オーナー 11-26「修正分出しておけ」、ブラック 181
   "whittleFrameBound",
   // 0.1.816 デイリーの 2 コース D-39e〜D-39g (dailyTwo、メンテ D-104 はこれで終わる)・シミュの木のエッセンスの MOD を名前で出し ☑ したら削減の比べる相手に S-33c・S-65c ④ (essKeep)。オーナー 11-26「おけ、それ完了後見た目OKとしてリリースで」「絵の見た目OK」、ブラック 181

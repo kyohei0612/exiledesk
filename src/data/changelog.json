@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.818",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: ツリーで狙いの MOD が消えて低いティアで付き直した時に、同じ形の「狙いが消えた」の箱が 2 つに分かれていたのを直しました。",
+    "en": "Simulator: Fixed the tree splitting the same \"Target lost\" result into two boxes when a target mod was removed and came back at a lower tier."
+   }
+  ]
+ },
+ {
   "v": "0.1.817",
   "date": "2026-11-26",
   "items": [
@@ -734,18 +746,6 @@
     "area": "",
     "text": "シミュレーターで、いずれかの元素耐性を狙った偉大なる高貴などの外れが当たりの箱へ合わさって見え、完成率が多めに出ていたのを直しました (外れの箱が分かれて出ます)",
     "en": "Fixed the simulator merging misses into the hit box for crafts aiming at \"any elemental resistance\" (e.g. Greater Exalted), which overstated success rates; misses now get their own box"
-   }
-  ]
- },
- {
-  "v": "0.1.778",
-  "date": "2026-11-22",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの順位からレシピを開くと、途中の決めが外れて「未設定」や短いツリーになることがあったのを直しました",
-    "en": "Fixed recipes opened from the daily rankings sometimes losing later steps (showing \"unset\" or a short tree)"
    }
   ]
  }
