@@ -84,7 +84,7 @@ const style = computed(() => ({ left: `${pos.value.left}px`, top: `${pos.value.t
       <div v-if="open" ref="menu" data-mod-attach-ways role="menu" class="fixed z-[360] overflow-hidden rounded-md border bg-[var(--exile-color-bg-elevated)] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.6)]" :class="fluxMode ? 'border-violet-400/60' : 'border-[var(--exile-color-border-brass)]'" :style="style">
         <!-- フラックスを選ぶポップ (付け方の「◇ フラックス」から。効くフラックスだけ) -->
         <template v-if="fluxMode">
-          <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr(`${rank} 以上に打つフラックス (1 つ・木の最後)`, `Flux for ${rank}+ (one, used last)`) }}</p>
+          <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr(`${rank} 以上に打つフラックス (1 つ)`, `Flux for ${rank}+ (one)`) }}</p>
           <button v-for="k in fx.keys.value" :key="k" type="button" role="menuitem" :data-flux-key="k" class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
             :class="fx.blockNow.value ? 'cursor-not-allowed text-white/30' : fx.chosen.value === k ? 'text-violet-200' : 'text-[var(--exile-color-text-primary)] hover:bg-violet-500/15 hover:text-violet-100'"
             :aria-disabled="!!fx.blockNow.value" :title="fx.blockNow.value ?? undefined" @click.stop="pickFlux(k)">{{ fx.chosen.value === k ? "✓ " : "" }}{{ fx.nameOf(k) }}</button>

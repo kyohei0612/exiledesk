@@ -4,7 +4,7 @@
  * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
  * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
  */
-import { anyEleIds, applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, anyEleIds, applyCurrency, mulberry32, tierIndexOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
 import { flag, type Flag } from "../../../web/release-flags";
@@ -88,8 +88,21 @@ export function goalFluxed(data: PatchData, doc: TreeDoc, m: StageMod, item: Sta
   return ok.length > 0 && !isMissMod(m, missAims(data, ok), item);
 }
 
-/** 完成の判定の前: 品にまだ完成形のフラックスで変わる狙いの MOD があるか (= フラックスを打つ前の品。完成にしない、S-31k ③) */
+/**
+ * 完成の判定の前: 品が完成形 (フラックスで変えた形) にまだ合っていないか (完成にしない、S-31k ③)。
+ * スイッチ fluxBtn: フラックスで変えた狙いが全部、品の別々の MOD に段以上で付いていれば合っている = いつでも完成 (フラックスを最後に打つ形に縛らない。
+ * 道の中で打った後に付いた耐性は変えなくてよい。11-26 オーナー「シミュはどんな手でも完成できるでしょいつでも」)。
+ * スイッチの外は前の形 = 品にまだそのフラックスで変わる狙いの MOD があれば打つ前
+ */
 export function fluxPending(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined): boolean {
   const key = goalFluxOf(doc);
-  return !!key && !!item && fluxBlock(data, doc, item, key) == null;
+  if (!key || !item) return false;
+  if (!flag("fluxBtn" as Flag)) return fluxBlock(data, doc, item, key) == null;
+  const mods = [...item.prefixes, ...item.suffixes], used = new Set<StageMod>();
+  return !goalFluxAims(data, doc).every((a) => {
+    const t = { modId: a.modId, minTierIndex: tierIndexOf(data, a.modId, a.tier) };
+    const m = mods.find((x) => !used.has(x) && aimHits(x, t));
+    if (m) used.add(m);
+    return !!m;
+  });
 }

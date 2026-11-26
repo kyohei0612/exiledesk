@@ -66,7 +66,7 @@ export function useGoalShown() {
   /** フラックスで変えた行の札「フラックス ← 火耐性」(行ごと = modId|変える前の文、StageItemCard の tagOf。名前は変える前の MOD の文から数値を除いた物) */
   const fluxTags = computed((): Array<readonly [string, RowTag]> => {
     const fv = fluxView.value, any = anyFlux.value;
-    const tagOf = (was: string): RowTag => ({ text: tr(`フラックス ← ${was}`, `Flux ← ${was}`), tone: "info", title: tr(`完成形は最後に打つフラックスで変えた形 (狙いは変える前の ${was})`, `The final item after the last Flux (the target is ${was} before it)`) });
+    const tagOf = (was: string): RowTag => ({ text: tr(`フラックス ← ${was}`, `Flux ← ${was}`), tone: "info", title: tr(`完成形はフラックスで変えた形 (狙いは変える前の ${was})`, `The final item after the Flux (the target is ${was} before it)`) });
     const anyWas = tr("いずれかの元素耐性", "any Elemental Resistance");
     const out: Array<readonly [string, RowTag]> = (fv?.pairs ?? []).map(({ from, to }) => {
       // 「いずれか」の本は借りた元素の名前でなく「いずれかの元素耐性」(仮の火を出さない、11-26 オーナー)
