@@ -15,7 +15,7 @@ import { mulberry32 } from "../../../services/craft-stage/engine";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
 import { tr } from "../../../i18n/lang";
 import { treeRowTags } from "./tree-row-tags";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import TreeStartPick from "./TreeStartPick.vue";
 import { useTree } from "./use-tree";
 import { useEditReset } from "./use-edit-reset";
@@ -29,7 +29,7 @@ if (!props.askMode) { edits.remember(); onBeforeUnmount(edits.forgetIfClosed); }
 const close = (): void => (props.askMode ? emit("cancel") : edits.leave(() => { t.startPage.value = false; }));
 const item = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.value, mulberry32(1)).item : null));
 /** (S-13d、スイッチ startBaseWay) 見本の外れ MOD の行は MOD の文でなく「外れ MOD」。札は木の箱と同じ 1 か所 (tree-row-tags の treeRowTags、スタートの箱の見方 = 完成の狙いに当たらない MOD が外れ。S-82b) */
-const baseWay = flag("startBaseWay" as Flag);
+const baseWay = flag("startBaseWay");
 const missTags = computed((): Map<string, RowTag> | null => (baseWay && item.value && s.data.value ? treeRowTags(s.data.value, t.doc.value, [], item.value, { out: "start" }) : null));
 </script>
 

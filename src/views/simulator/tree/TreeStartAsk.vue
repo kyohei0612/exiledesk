@@ -10,7 +10,7 @@ import ModalShell from "../../../components/ui/ModalShell.vue";
 import { tr } from "../../../i18n/lang";
 import { aimKey, startOf, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { applyStartChoice, clearStartMods, hasStartMods } from "./tree-start-choice";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import TreeStartPage from "./TreeStartPage.vue";
 import { useTree } from "./use-tree";
 import { noWhiteBase, rarityName, startBaseWords, startFromWords } from "./tree-names";
@@ -55,7 +55,7 @@ const pickedGoal = computed(() => (onePicks.value.length === 1 ? goals.value.fin
  * (S-13d、スイッチ startBaseWay) 「白ベースから」を「ベースの始め方を選ぶ」に: ノーマルから (MOD 無し) / MOD を追加したマジック・レアから (複数可)。
  * 後者はスタートの窓 (TreeStartPage) をこの窓の上に開き、「決めた」「キャンセル」でここへ戻る (11-26 夜オーナー)
  */
-const baseWay = flag("startBaseWay" as Flag);
+const baseWay = flag("startBaseWay");
 // 既定は「MOD を追加したマジック・レアから」(11-26 夜オーナー「追加するボタンかな？そこはデフォで」)。何も付けなければノーマルからと同じ
 const way = ref<"normal" | "plus">("plus");
 const plusOpen = ref(false);
