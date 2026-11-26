@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| dailyFifty: デイリーの回す人数を 11-27 のお題から 50 人に (D-58e、日の門 FIFTY_FROM。オーナー 11-26「明日から乱数一緒なら50人にしようか」) | a5e5bbbbc (人数の口 fd16ef962) | デイリーのお題を回す人数を 100 人から 50 人に (11/27 のお題から。軽くなり、順位の公平さは変わりません) | Daily: crafts are now run 50 times instead of 100 (from the 11/27 challenge). Lighter on your PC; ranking stays fair |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
