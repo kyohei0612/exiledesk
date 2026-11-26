@@ -16,7 +16,7 @@ import { quickSave, unsaved } from "./tree/tree-save";
 import { currentTreeRecipe, currentTreeRecipeId, duplicateTreeRecipe, exportTreeRecipes, importTreeRecipes, overwriteTreeRecipe, removeTreeRecipe, renameTreeRecipe, restoreTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe, touchedAtTree, treeRecipes, type TreeRecipe } from "../../state/simulator/tree-recipes";
 import { askLeave, openTreePage, setLeaveGuard } from "../../web/page";
 import { treePage } from "../../state/web-page";
-import { copyRecipeUrl, fmtDate, seedDevRecipes, useRecipeUrl } from "./recipe-share";
+import { LONG_COPIED, copyRecipeUrl, fmtDate, seedDevRecipes, useRecipeUrl } from "./recipe-share";
 import { noteOpenFrom, useTree } from "./tree/use-tree";
 import { recipeSummary } from "./tree/recipe-summary";
 import { useArmed, ARMED_CLASS } from "../../utils/use-armed";
@@ -104,10 +104,11 @@ function endRename(r: TreeRecipe, v: string): void { if (renaming.value !== r.id
 
 // 共有 = URL をコピー (共有・管理は URL が主、オーナー 10-22「URL で基本、共有・管理だね」。X に投稿は計算を繋いだ後)
 async function copyUrl(r: TreeRecipe): Promise<void> {
-  const { ok } = await copyRecipeUrl(r); // 短い URL (だめなら長い URL、10-26 夜オーナー OK)
+  const { ok, tooLong } = await copyRecipeUrl(r); // 短い URL (だめなら長い URL、10-26 夜オーナー OK)
   track("tree-recipe:url");
-  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時だけ
+  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (S-101c2)
   if (!ok) say(tr("コピーできませんでした", "Couldn't copy"));
+  else if (tooLong) say(LONG_COPIED());
 }
 
 // URL を貼って開く

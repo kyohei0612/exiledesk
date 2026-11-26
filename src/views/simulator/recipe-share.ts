@@ -32,16 +32,20 @@ const RECIPE_SHARE_PREFIX = "#recipe=";
 type PackedTree = { v: 2; n: string; t: TreeDoc };
 
 /** ツリーのレシピの code (#recipe= の後ろ)。打ち方 (v1、S-104) + 例のアイテム (v2、S-200 ⑦)。開く側は v1・v2 も前の木も migrateTreeDoc で読む */
-export async function treeCodeOf(r: { name: string; tree: TreeDoc }): Promise<string> {
+export async function treeCodeOf(r: { name: string; tree: TreeDoc }, max = DRAFT_CODE_MAX): Promise<string> {
   const code = await packJson({ v: 2, n: r.name, t: recipeOf(craftStage.data.value, r.tree) } satisfies PackedTree);
-  // 組み上がった木の写し (S-104b) を入れて短い URL の受け口の上限 (server/web/recipe-share.js の 20,000 字、カード絵込み) に届きそうな時は、写し無し (開く人が組み直す) にする
-  return code.length <= SHORT_CODE_MAX ? code : packJson({ v: 2, n: r.name, t: recipeOf(craftStage.data.value, r.tree, false) } satisfies PackedTree);
+  // 組み上がった木の写し (S-104b) を入れて上限に届く時は、写し無し (開く人が組み直す) にする
+  return code.length <= max ? code : packJson({ v: 2, n: r.name, t: recipeOf(craftStage.data.value, r.tree, false) } satisfies PackedTree);
 }
-/** 短い URL に乗せる code の字数の上限 (受け口の上限 20,000 字から、一緒に送るカード絵の値 (3,000 字まで) と JSON の枠を引いた物) */
-const SHORT_CODE_MAX = 16_500;
+/** 作りかけの木の控え (要望に添える物、use-tree-draft) で写しを入れる上限。共有の上限を上げた時 (11-27) も控えは前の大きさのまま */
+const DRAFT_CODE_MAX = 16_500;
+/** 短い URL に乗せる code の字数の上限 = 受け口の code の上限 (server/web/recipe-share.js の CODE_MAX 200,000 字、11-27 オーナー「ア」。前は 16,000 字で、要望 ed480590 の 209 箱の木が断られていた) */
+const SHORT_CODE_MAX = 200_000;
+/** 短い URL を作れなかった時、長い URL がこれより長ければ知らせる (Discord の 1 回の字数の上限 2,000 字。S-101c2) */
+const LONG_URL_OK = 2_000;
 /** ツリーのレシピの URL (#recipe= の頭は同じ。開くと読む側が v で見分ける) */
 export async function treeShareUrl(r: { name: string; tree: TreeDoc }): Promise<string> {
-  const code = await treeCodeOf(r);
+  const code = await treeCodeOf(r, SHORT_CODE_MAX);
   const base = isTauriRuntime() ? "https://exiledesk.com/" : `${location.origin}${location.pathname}`;
   return `${base}${RECIPE_SHARE_PREFIX}${code}`;
 }
@@ -79,22 +83,28 @@ export async function treeShortUrl(r: { name: string; tree: TreeDoc }): Promise<
 }
 /**
  * レシピの URL をクリップボードへ (短い URL、だめなら長い URL)。Safari は await の後の writeText を断るので、押した瞬間に
- * ClipboardItem に Promise を渡して書く (無ければ・断られたら writeText)。ok = 書けた、short = 短い URL だった
+ * ClipboardItem に Promise を渡して書く (無ければ・断られたら writeText)。ok = 書けた、short = 短い URL だった、tooLong = 短い URL を作れず長い URL が Discord などに貼れない長さ (S-101c2)
  */
-export async function copyRecipeUrl(r: { name: string; tree: TreeDoc }): Promise<{ ok: boolean; short: boolean }> {
+export async function copyRecipeUrl(r: { name: string; tree: TreeDoc }): Promise<{ ok: boolean; short: boolean; tooLong: boolean }> {
   const url = treeShortUrl(r);
-  // 短い URL = 本番の /r/<id> か、dev 1440 の今の origin の /r/d-… (Y-70b)
-  const short = (u: string): boolean => u.startsWith(`${SHORT_HOST}/r/`) || (import.meta.env.DEV && u.startsWith(`${location.origin}/r/`));
-  void url.then((u) => simAct("copy", short(u) ? "short" : "long")); // シミュの操作の流れ (web/sim-trail)
+  void url.then((u) => simAct("copy", shortUrl(u) ? "short" : "long")); // シミュの操作の流れ (web/sim-trail)
+  const done = (u: string): { ok: boolean; short: boolean; tooLong: boolean } => ({ ok: true, short: shortUrl(u), tooLong: longUrlTooLong(u) });
   try {
     if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("no ClipboardItem");
     await navigator.clipboard.write([new ClipboardItem({ "text/plain": url.then((u) => new Blob([u], { type: "text/plain" })) })]);
-    return { ok: true, short: short(await url) };
+    return done(await url);
   } catch {
     const u = await url;
-    return navigator.clipboard.writeText(u).then(() => ({ ok: true, short: short(u) }), () => ({ ok: false, short: false }));
+    return navigator.clipboard.writeText(u).then(() => done(u), () => ({ ok: false, short: false, tooLong: false }));
   }
 }
+/** 短い URL = 本番の /r/<id> か、dev 1440 の今の origin の /r/d-… (Y-70b) */
+function shortUrl(u: string): boolean { return u.startsWith(`${SHORT_HOST}/r/`) || (import.meta.env.DEV && u.startsWith(`${location.origin}/r/`)); }
+/** 短い URL を作れず、長い URL が Discord などに貼れない長さ (S-101c2。小さい木で回線が悪かっただけの時は今どおり黙って長い URL) */
+export function longUrlTooLong(u: string): boolean { return !shortUrl(u) && u.length > LONG_URL_OK; }
+/** S-101c2 の 1 行 (コピー・X) */
+export const LONG_COPIED = (): string => tr("短い URL を作れなかったので、長い URL をコピーしました (Discord などには貼れない事があります)", "Couldn't make a short URL, so the long URL was copied (it may not paste into Discord and similar apps)");
+export const LONG_NO_X = (): string => tr("短い URL を作れなかったので、X に出せませんでした", "Couldn't make a short URL, so this can't be posted to X");
 
 
 /** 開発版だけ: 見本のレシピを保存したレシピに足す (dev-recipes。同じ名前があれば足さない。10-26 モンキー 7 の 23) */

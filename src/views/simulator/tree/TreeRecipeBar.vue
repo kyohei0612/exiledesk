@@ -12,7 +12,7 @@ import Icon from "../../../components/ui/Icon.vue";
 import { canOverwrite, currentTreeRecipe, recipeWriteFailed, removeTreeRecipe, renameTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe, touchedAtTree, treeRecipes, type TreeRecipe } from "../../../state/simulator/tree-recipes";
 import { feedbackPage } from "../../../state/web-page";
 import { askLeave, openRecipesPage } from "../../../web/page";
-import { copyRecipeUrl, fmtDate, seedDevRecipes, closeNewer, sharedNewer, treeShortUrl, useRecipeUrl } from "../recipe-share";
+import { LONG_COPIED, LONG_NO_X, longUrlTooLong, copyRecipeUrl, fmtDate, seedDevRecipes, closeNewer, sharedNewer, treeShortUrl, useRecipeUrl } from "../recipe-share";
 import { xIntentUrl } from "../../../services/craft-stage/share";
 import { noteOpenFrom, useTree } from "./use-tree";
 import { autoName, quickSave, unsaved } from "./tree-save";
@@ -77,7 +77,7 @@ watch(() => currentTreeRecipe.value?.id, () => { savedNow.value = false; });
 
 const note = ref("");
 let noteT = 0;
-function say(text: string): void { note.value = text; clearTimeout(noteT); noteT = window.setTimeout(() => { note.value = ""; }, 3_000); }
+function say(text: string, ms = 3_000): void { note.value = text; clearTimeout(noteT); noteT = window.setTimeout(() => { note.value = ""; }, ms); }
 
 // 名前を変える (その場で。保存していない木は名前を付けて保存)
 const renaming = ref(false);
@@ -155,11 +155,12 @@ const { url, urlNote, openUrl, onPaste } = useRecipeUrl({
 });
 async function copyUrl(): Promise<void> {
   const name = currentTreeRecipe.value?.name ?? defaultName();
-  const { ok } = await copyRecipeUrl({ name, tree: t.doc.value }); // 短い URL (だめなら長い URL、10-26 夜オーナー OK)
+  const { ok, tooLong } = await copyRecipeUrl({ name, tree: t.doc.value }); // 短い URL (だめなら長い URL、10-26 夜オーナー OK)
   track("tree-recipe:url");
   pop.value = false; share.value = false;
-  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時だけ
+  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (S-101c2)
   if (!ok) say(tr("コピーできませんでした", "Couldn't copy"));
+  else if (tooLong) say(LONG_COPIED(), 8_000);
 }
 /** レシピの行の × を押した行 (その行の中で「消しますか?」、別の画面へ行かない) */
 const askDel = ref<string | null>(null);
@@ -177,6 +178,8 @@ async function shareX(): Promise<void> {
   const url = await treeShortUrl({ name, tree: t.doc.value });
   track("tree-recipe:x");
   share.value = false;
+  // 短い URL を作れず長い URL が X に乗らない長さの時は X を開かず 1 行 (S-101c2)
+  if (longUrlTooLong(url)) { w?.close(); say(LONG_NO_X(), 8_000); return; }
   const to = xIntentUrl(url, tr(`ExileDesk のシミュレーターで組んだクラフトの道「${name}」\n#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`, `My craft route on ExileDesk Simulator: "${name}"\n#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`));
   if (w) w.location.href = to; else window.open(to, "_blank");
 }
