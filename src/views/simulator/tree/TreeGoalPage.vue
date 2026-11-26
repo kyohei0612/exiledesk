@@ -27,7 +27,7 @@ import TreeTabs from "./TreeTabs.vue";
 import TreeStartAsk from "./TreeStartAsk.vue";
 import TreePasteBox from "./TreePasteBox.vue";
 import SimTutorialEntry from "../tutorial/SimTutorialEntry.vue";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import TreePasteNote from "./TreePasteNote.vue";
 import { pasteNote } from "./tree-paste";
 import { quickSave, unsaved } from "./tree-save";
@@ -244,7 +244,7 @@ function onCardFracture(m: StageMod): void {
   if (g) markFracture(g.modId, g.tier);
 }
 /** 行の「フラックス」(S-31k ①、スイッチ fluxBtn) の説明を出すか */
-const fluxBtnOn = computed(() => flag("goalFlux") && flag("fluxBtn" as Flag));
+const fluxBtnOn = computed(() => flag("goalFlux") && flag("fluxBtn"));
 /** 段の行の MOD の今の狙い (元素を決めた狙い。「付ける」と「フラックス」で同じ物を渡す) */
 const aimOfRow = (id: string): Aim | undefined => t.goals.value.find((a) => a.modId === id && !a.anyEle);
 /** 完成の MOD の段の説明 (日本語・英語の組、1 つの事 = 1 行。3 つ目が true の行は PC だけ = スマホに右クリックは無い、10-26 猿の 9) */

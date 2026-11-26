@@ -12,9 +12,9 @@ import Icon from "../../../components/ui/Icon.vue";
 import { ATTACH_WAYS, wayBlock, wayName, wayOfAim, type AttachWay } from "./tree-attach";
 import type { useEleFold } from "./use-ele-fold";
 import { fluxShort, useFluxPick } from "./use-flux-pick";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 /** (スイッチ fluxBtn) 狭い幅で段の選びの下に付けるを積むのはフラックスの札が付く時だけ (本番の作りは前どおり横に並べる) */
-const stackNarrow = flag("fluxBtn" as Flag);
+const stackNarrow = flag("fluxBtn");
 
 const props = defineProps<{ ef: ReturnType<typeof useEleFold> }>();
 const n = computed(() => props.ef.placed.value.length);

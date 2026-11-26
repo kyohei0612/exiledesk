@@ -29,7 +29,7 @@ import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { RUNE_PREFIX } from "../../craft-stage/stage-runes";
@@ -48,7 +48,7 @@ const contentRaw = (data: PatchData, doc: TreeDoc): Aim[] => {
   // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙いも中身の狙い (見本の形 = カードで名前、S-31k ③)
   const out = [...(doc.memoAims ?? []), ...placedAims(data, doc), ...keptOfTree(data, doc), ...midAims(data, doc)], seen = new Set(out.map((a) => markOf(doc, a)));
   // 印 (modId) が完成形のほかの狙いと同じでも段が違えば足す (虚無で火耐性 T2 → 混沌耐性 T2 と完成形の混沌耐性 T1 など。印はどちらかが付いていれば付く = goalsOn)
-  if (flag("fluxBtn" as Flag)) for (const a of goalFluxAims(data, doc)) if (!out.some((x) => markOf(doc, x) === markOf(doc, a) && x.tier === a.tier)) { seen.add(markOf(doc, a)); out.push(a); }
+  if (flag("fluxBtn")) for (const a of goalFluxAims(data, doc)) if (!out.some((x) => markOf(doc, x) === markOf(doc, a) && x.tier === a.tier)) { seen.add(markOf(doc, a)); out.push(a); }
   for (const a of singleEleAims(doc)) if (!seen.has(a.modId)) { seen.add(a.modId); out.push(a); }
   return out;
 };
@@ -83,7 +83,7 @@ function eleNosOn(data: PatchData, aims: readonly Aim[], it: StageItem): Set<num
 export function startAimed(data: PatchData, doc: TreeDoc, it: StageItem): ReadonlySet<string> {
   const on = goalsOn(data, doc, it);
   // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙い (見本の形) と同じ始まりの MOD も ☑ (S-31k ③)
-  const mods = (doc.start?.mods ?? []).filter((m) => !m.fractured), fx = flag("fluxBtn" as Flag) ? goalFluxAims(data, doc).filter((a) => mods.some((m) => sameAimMod(data, a, m))) : [];
+  const mods = (doc.start?.mods ?? []).filter((m) => !m.fractured), fx = flag("fluxBtn") ? goalFluxAims(data, doc).filter((a) => mods.some((m) => sameAimMod(data, a, m))) : [];
   return new Set([...startGoalAims(data, doc), ...fx, ...fractureMarks(doc)].map((a) => markOf(doc, a)).filter((id) => on.has(id)));
 }
 /** 打つ前の印のうち、この手で消えない MOD の物 (S-27e、候補の外は自動で残したい MOD。お告げの有無では分けない) */
@@ -454,7 +454,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       if (from === to || !doc.boxes[from] || !doc.boxes[to]) return false;
       // (S-33g ⑧) 低ティアの箱と違う箱 (普通の外れ・別の狙いの低ティア) は箱どうしでは同じ枠にしない = 自動の ↩・まとめの相手にしない。
       // 中身の鍵は低い段の A を外れ 1 つと数えるので同じに見えるが、低ティアの人は以後 A が付かない。人の行き先 (fitsItem) は変えない (11-16 オーナー「両方Ａで」)
-      if (ltOf(from) !== ltOf(to) || (flag("fluxLow") && !flag("fluxBtn" as Flag) && fluxLowKey(data, doc, frameAt(from)?.item) !== fluxLowKey(data, doc, frameAt(to)?.item))) return false; // (S-31h ⑤、スイッチ fluxBtn の間は無し = ほかの手と同じ枠) フラックスで変わった低い段の狙いの有無が違えば別の枠
+      if (ltOf(from) !== ltOf(to) || (flag("fluxLow") && !flag("fluxBtn") && fluxLowKey(data, doc, frameAt(from)?.item) !== fluxLowKey(data, doc, frameAt(to)?.item))) return false; // (S-31h ⑤、スイッチ fluxBtn の間は無し = ほかの手と同じ枠) フラックスで変わった低い段の狙いの有無が違えば別の枠
       const lf = lvOf(from), lt = lvOf(to);
       if (lf !== lt) {
         // 削減の手前の枠 (l:) を持たない箱 (削減を打った後など) は中身 (名前の印は ☑ どおり) が同じなら枠へ戻る (S-65c ⑩、11-10 オーナー「おｋ」。前は札で比べ、中身が全部同じでも枠に戻れず

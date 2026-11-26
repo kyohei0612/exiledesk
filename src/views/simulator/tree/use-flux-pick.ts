@@ -9,7 +9,7 @@ import { tr } from "../../../i18n/lang";
 import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { fluxKeysOf, fluxKeysOfAny, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
 import { attachIn, wayOfAim } from "./tree-attach";
 import { useTree } from "./use-tree";
@@ -35,7 +35,7 @@ export function useFluxPick(src: FluxPickSrc): {
   /** この段を変えるフラックス (スイッチ goalFlux・fluxBtn、完成形がレアの時だけ) */
   const keys = computed((): string[] => {
     const d = s.data.value, doc = t.doc.value, id = src.modId();
-    if (!flag("goalFlux") || !flag("fluxBtn" as Flag) || !d || !id || t.goalRarity.value !== "rare") return [];
+    if (!flag("goalFlux") || !flag("fluxBtn") || !d || !id || t.goalRarity.value !== "rare") return [];
     return (src.ef ? fluxKeysOfAny : fluxKeysOf)(d, doc.base, doc.itemLevel, id, src.tier()); // 「いずれか」は火・冷気・雷のどれでも (仮の火で引かない)
   });
   const chosen = computed(() => goalFluxOf(t.doc.value));

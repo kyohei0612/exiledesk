@@ -9,14 +9,14 @@ import { computed } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { fluxed, goalFluxOf, GOAL_FLUX_KEYS } from "../../../services/simulator/tree/tree-goal-flux";
 import { useTree } from "./use-tree";
 
 const props = defineProps<{ pick?: boolean }>();
 const t = useTree();
 /** MOD の行の「フラックス」(TreeFluxPick、スイッチ fluxBtn) に移した後は、札の下の欄も帯も出さない (オーナー 11-26「今のやつ全部廃止」) */
-const btnOn = computed(() => flag("fluxBtn" as Flag));
+const btnOn = computed(() => flag("fluxBtn"));
 const on = computed(() => (btnOn.value ? null : goalFluxOf(t.doc.value)));
 /** 完成形の耐性が変わるフラックス (変える物が無い物は出さない) */
 const choices = computed(() => {
