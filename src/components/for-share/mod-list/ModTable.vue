@@ -20,6 +20,8 @@ import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
 import { isPhoneWidth } from "../../../utils/use-phone";
+import { flag } from "../../../web/release-flags";
+import { PICK_CLOSE } from "./pick-close";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
 /** 右の 3 列 (出やすさ・ティア・Lv) は見出しと値を真ん中揃えに (オーナー 10-28「真ん中ぞろえにしてくれるかズレてる」、tierWord と同じスイッチ) */
@@ -167,7 +169,8 @@ function toggleMore(key: string, e: Event): void {
 /** 選び終える手 (closeAfter) を押したら、画面の側の処理の後で段の表を閉じる。押した行は画面の同じ所に残す。小窓 (付け方) は body にあるので document で受ける */
 function onPicked(e: MouseEvent): void {
   const key = expanded.value;
-  if (!key || !(e.target instanceof Element) || !e.target.closest(props.closeAfter)) return;
+  // スイッチ pickClose の下は全部の画面で 1 つの決まり PICK_CLOSE (U-12m)。画面ごとの closeAfter は使わない
+  if (!key || !(e.target instanceof Element) || !e.target.closest(flag("pickClose") ? PICK_CLOSE : props.closeAfter)) return;
   setTimeout(() => {
     if (expanded.value !== key) return;
     keepPlace(listEl.value?.querySelector(`[data-row-key="${CSS.escape(key)}"] [data-rec^="mod:"]`), () => { expanded.value = null; });
