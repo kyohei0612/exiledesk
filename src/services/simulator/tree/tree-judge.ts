@@ -23,13 +23,13 @@ import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type Tree
 import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
-import { fluxAimed, fluxLowKey, fluxOn } from "./tree-flux"; import { onceRune } from "./tree-rune-held"; import { fluxPending } from "./tree-goal-flux";
+import { fluxAimed, fluxLowKey, fluxOn } from "./tree-flux"; import { onceRune } from "./tree-rune-held"; import { fluxPending, goalFluxAims, judgeGoals } from "./tree-goal-flux";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { RUNE_PREFIX } from "../../craft-stage/stage-runes";
@@ -45,7 +45,9 @@ const contentAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(AIMS, doc
 export const contentAimsKey = (data: PatchData, doc: TreeDoc): string => JSON.stringify(contentAims(data, doc));
 // 単体で選んだ火・冷気・雷の札 (eleOne) もほかの MOD の札と同じく入れる (印は本物の modId、S-10h2 ⑧)。同じ印の札がもうあれば足さない
 const contentRaw = (data: PatchData, doc: TreeDoc): Aim[] => {
+  // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙いも中身の狙い (見本の形 = カードで名前、S-31k ③)
   const out = [...(doc.memoAims ?? []), ...placedAims(data, doc), ...keptOfTree(data, doc), ...midAims(data, doc)], seen = new Set(out.map((a) => markOf(doc, a)));
+  if (flag("fluxBtn" as Flag)) for (const a of goalFluxAims(data, doc)) if (!seen.has(markOf(doc, a))) { seen.add(markOf(doc, a)); out.push(a); }
   for (const a of singleEleAims(doc)) if (!seen.has(a.modId)) { seen.add(a.modId); out.push(a); }
   return out;
 };
@@ -79,7 +81,9 @@ function eleNosOn(data: PatchData, aims: readonly Aim[], it: StageItem): Set<num
 /** 始まりの ☑ (始まりの MOD の完成形の狙いと ✦ の印) */
 export function startAimed(data: PatchData, doc: TreeDoc, it: StageItem): ReadonlySet<string> {
   const on = goalsOn(data, doc, it);
-  return new Set([...startGoalAims(data, doc), ...fractureMarks(doc)].map((a) => markOf(doc, a)).filter((id) => on.has(id)));
+  // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙い (見本の形) と同じ始まりの MOD も ☑ (S-31k ③)
+  const mods = (doc.start?.mods ?? []).filter((m) => !m.fractured), fx = flag("fluxBtn" as Flag) ? goalFluxAims(data, doc).filter((a) => mods.some((m) => sameAimMod(data, a, m))) : [];
+  return new Set([...startGoalAims(data, doc), ...fx, ...fractureMarks(doc)].map((a) => markOf(doc, a)).filter((id) => on.has(id)));
 }
 /** 打つ前の印のうち、この手で消えない MOD の物 (S-27e、候補の外は自動で残したい MOD。お告げの有無では分けない) */
 export function outsideAimed(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, prev: ReadonlySet<string> | null | undefined, before: StageItem | null | undefined): string[] {
@@ -497,7 +501,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     // 置き石は完成形に無いので数えない (消えても狙いが消えたにしない、S-33)
     // 当たるかは外れの式 1 本 (☑ の完成形の狙いに当たる = 外れでない。同じ文の別 modId も持っている狙い。前は modId で見た)
     holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, (doc.memoAims ?? []).filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
-    holdsAll(id) { const goals = doc.memoAims ?? [], ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every((x) => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))) && !fluxPending(data, doc, x.item); }); }, // 完成形にフラックスを置いた木は打った後だけ (S-31k ③)
+    holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every((x) => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))) && !fluxPending(data, doc, x.item); }); }, // 比べるのは完成形の見本の形 (スイッチ fluxBtn = フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ
     afterQuality: (id) => samples(id).slice(0, 1).some((s) => !!s.item.qualityTag && (s.item.catalystQuality ?? s.item.quality ?? 0) > 0),
     catSkip: (id, cur) => { const ss = samples(id); return ss.length > 0 && ss.every((s) => catalystRoom(s.item, catalystTagOf(cur)).full || catalystOf(s.item).pct <= 0); },
   };

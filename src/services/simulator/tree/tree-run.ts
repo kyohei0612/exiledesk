@@ -270,7 +270,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 確定フラクチャー (S-43a): ✦ の MOD のどれかが固定された品 (どれかは回すたびに乱数)、使う物は 3 回分
     const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, noMarkFrac(doc, b.hand) ? fracKidAims(doc, at) : undefined) : null; // 印の無い木は子の当たりの箱の札だけ (S-41b)
     if (sure) { useSureFrac(b.hand, (k, n) => { spent.push([k, n]); }, uses, itemUses, (k, n) => { spent.push([k, n, 1]); }); const x = sureFracRedo(); cost += x * o.startCost; redo += x; fracRedoAdd(fracRedo, at, x * o.startCost, x); }
-    // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は止まり (S-33e ⑧、スイッチ essSameStop)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」)
+    // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は止まり (S-33e ⑧、スイッチ essSameStop)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」。スイッチ fluxBtn の間は飛ばさず、ほかの手と同じくエンジンで打てなければ止まり = S-31h ⑥)
     const es = sure ? null : essStopOf(data, b.hand.currency, item, marks); if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, box: at, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
     const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency, aimed) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
     if (!r.applied) {

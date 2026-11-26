@@ -4,7 +4,7 @@
  * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
  * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
  */
-import { aimHits, anyEleIds, applyCurrency, mulberry32, tierIndexOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { anyEleIds, applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
 import { flag, type Flag } from "../../../web/release-flags";
@@ -52,19 +52,19 @@ export function fluxKeysOfAny(data: PatchData, base: string, itemLevel: number, 
   return GOAL_FLUX_KEYS.filter((k) => got.has(k));
 }
 
-const aimMemo = new Map<string, Aim[]>();
+const pairMemo = new Map<string, Array<{ from: Aim; to: Aim }>>();
 /**
- * フラックスで変えた完成形の狙い (変わらない狙いは入れない)。1 つずつ狙いだけの品に付けてエンジンで打った形から (段は表どおり)。
- * フラックスで変わった MOD が完成形の段に届くかを見るのに使う (S-31h ⑤ の「低ティア」にしない)
+ * 完成形の狙いとそれをフラックスで変えた狙いの組 (変わらない狙いは入れない)。1 つずつ狙いだけの品に付けてエンジンで打った形から (段は表どおり)。
+ * 変えた先は単体の札 (eleOne = 印は本物の modId。「いずれか」の印にしない)
  */
-export function goalFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
+export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim; to: Aim }> {
   const key = goalFluxOf(doc);
   if (!key) return [];
   const aims = doc.memoAims ?? [];
-  const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}`).join(",")}`;
-  const hit = aimMemo.get(memo);
-  if (hit) return hit;
-  const out: Aim[] = [];
+  const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}#${a.anyEle ?? ""}#${a.fractured ? 1 : ""}`).join(",")}`;
+  const hit = pairMemo.get(memo);
+  if (hit && hit.every((x) => aims.includes(x.from))) return hit; // 組の from は狙いの札そのもの (judgeGoals が札で引く)。札が作り直されていれば引き直す
+  const out: Array<{ from: Aim; to: Aim }> = [];
   for (const a of aims) {
     if (a.fractured) continue; // フラクチャーした MOD は変わらない (E-22a)
     // 「いずれか」は火・冷気・雷のどれでも (スイッチ fluxBtn): 借りた元素 (仮の火) がフラックスの元素と同じ時 (火炎) も、変わる元素で変えた形を狙いに
@@ -73,13 +73,32 @@ export function goalFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
       try {
         const one = placeMods(data, doc.base, doc.itemLevel, [{ modId: id, tier: a.tier }], mulberry32(1));
         const c = one.left.length ? null : fluxed(data, one.item, key)?.pairs[0]; // 狙い 1 つだけの品なので変わるのはその狙いの MOD
-        if (c) { out.push({ modId: c.to.modId, tier: tierRankOf(data, c.to.modId, c.to.tierIndex) }); break; }
+        if (c) {
+          // 変えた先は単体の札 (eleOne = 印は本物の modId。火・冷気・雷でも「いずれか」の印に読み替えない)
+          out.push({ from: a, to: { modId: c.to.modId, tier: tierRankOf(data, c.to.modId, c.to.tierIndex), eleOne: true } });
+          break;
+        }
       } catch { /* 付けられない狙いは変えた形も無い */ }
     }
   }
-  if (aimMemo.size > 200) aimMemo.clear();
-  aimMemo.set(memo, out);
+  if (pairMemo.size > 200) pairMemo.clear();
+  pairMemo.set(memo, out);
   return out;
+}
+/**
+ * フラックスで変えた完成形の狙い (変わらない狙いは入れない)。
+ * フラックスで変わった MOD が完成形の段に届くかを見るのに使う (S-31h ⑤ の「低ティア」にしない)
+ */
+export const goalFluxAims = (data: PatchData, doc: TreeDoc): Aim[] => goalFluxPairs(data, doc).map((x) => x.to);
+/**
+ * (スイッチ fluxBtn) 完成の案内 (holdsAll) で比べる狙い = 完成形の見本の形: フラックスで変わる狙いは変えた後の狙いに替える (S-31k ③)。
+ * スイッチの外・フラックスを置いていない木は完成形の狙いのまま
+ */
+export function judgeGoals(data: PatchData, doc: TreeDoc): Aim[] {
+  const goals = doc.memoAims ?? [];
+  if (!flag("fluxBtn" as Flag)) return goals;
+  const pairs = goalFluxPairs(data, doc);
+  return pairs.length ? goals.map((g) => pairs.find((x) => x.from === g)?.to ?? g) : goals;
 }
 
 /** フラックスで変わった MOD が完成形のフラックスで変えた狙いに段以上で当たるか (= 狙いどおりに変わった、カードは名前のまま) */
@@ -89,20 +108,11 @@ export function goalFluxed(data: PatchData, doc: TreeDoc, m: StageMod, item: Sta
 }
 
 /**
- * 完成の判定の前: 品が完成形 (フラックスで変えた形) にまだ合っていないか (完成にしない、S-31k ③)。
- * スイッチ fluxBtn: フラックスで変えた狙いが全部、品の別々の MOD に段以上で付いていれば合っている = いつでも完成 (フラックスを最後に打つ形に縛らない。
- * 道の中で打った後に付いた耐性は変えなくてよい。11-26 オーナー「シミュはどんな手でも完成できるでしょいつでも」)。
- * スイッチの外は前の形 = 品にまだそのフラックスで変わる狙いの MOD があれば打つ前
+ * 完成の判定の前: 品が完成形 (フラックスで変えた形) にまだ合っていないか (完成にしない、S-31k ③ の前の形 = 品にまだそのフラックスで変わる狙いの MOD があれば打つ前)。
+ * スイッチ fluxBtn の間は見ない (木だけの特別な判定を置かず、完成はほかの手と同じ判定。11-26 オーナー「フラックス関係一旦前作ったルール的なやつ削除した方がいいよ」)
  */
 export function fluxPending(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined): boolean {
   const key = goalFluxOf(doc);
-  if (!key || !item) return false;
-  if (!flag("fluxBtn" as Flag)) return fluxBlock(data, doc, item, key) == null;
-  const mods = [...item.prefixes, ...item.suffixes], used = new Set<StageMod>();
-  return !goalFluxAims(data, doc).every((a) => {
-    const t = { modId: a.modId, minTierIndex: tierIndexOf(data, a.modId, a.tier) };
-    const m = mods.find((x) => !used.has(x) && aimHits(x, t));
-    if (m) used.add(m);
-    return !!m;
-  });
+  if (!key || !item || flag("fluxBtn" as Flag)) return false;
+  return fluxBlock(data, doc, item, key) == null;
 }
