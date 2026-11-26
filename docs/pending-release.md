@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| MOD の 1 行の書き方を全部の画面で 1 つに: アイテムのカード (エミュ・シミュの完成形・デイリーのお題) の MOD の行の後ろに薄い字でその段の幅 (U-10d、スイッチ modLine を RELEASED に)。木の箱の名前も狙いの段の幅に (シミュの 1 行、ブラックの commit)。小さいボタンの見た目を 1 か所に (U-40b、見た目は同じ)。オーナー 11-27「そろえておk　表示は一定にしようどこも」 | 3b83d55e2 | MOD の数値の後ろに、そのティアの数値の幅を薄い字で出すようにした (例「スピリット +47 (47-50)」)。エミュレーター・シミュレーター・デイリーのどこでも同じ書き方です | Mods now show their tier's value range in faint text after the value (e.g. "+47 to Spirit (47-50)"), written the same way in the Emulator, Simulator and Daily |
 | シミュの大きな木 (約 140 箱超え) の共有で短い URL が作れず、黙って長い URL (Discord に貼れない・X に出せない) になっていたのを直す: 短い URL に乗せる上限を 20 万字に、それでも作れず長い URL が 2,000 字を超える時だけ一言 (S-101c2・S-104b・Y-35b、スイッチ無しの直し。要望 ed480590、オーナー 11-27「ア」・文は見た目の OK 無しで)。**出す時はサーバー (server/web の recipe-share.js、ce0f20036) を画面より先に** (画面だけ先だと、写し込みで 16,000 字を超える約 70 箱からの木も今の受け口に断られて長い URL になる) | 画面 bb274f001・サーバー ce0f20036 | 大きなツリーでもシェアの短い URL を作れるようにしました。短い URL を作れなかった時は一言出します | Large trees can now be shared with a short URL. If a short URL can't be made, you'll see a note |
 | シミュの完成の MOD の表で、アイテムレベルに数を打った時に行の文が一番下の段の数で出ていたのを一番上の段に戻す (U-12l、スイッチ無しの直し。共有の level-rows.ts。オーナー 11-27「ティアの表示がシミュが最低ティアで表示されてることなんだけどMOD一覧の表記が」、ブラック 186「push してよい」) | a5cecddf7 | シミュレーターの完成形の MOD 一覧で、アイテムレベルを数で打った時に MOD の数値が一番下のティアの値で出ていたのを、付く一番上のティアの値に直した | In the Simulator final-item mod list, mod values showed the lowest tier's numbers when you typed an item level; they now show the highest tier available at that level |
 
