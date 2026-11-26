@@ -10,6 +10,7 @@ import { TIER } from "../../state/for-share/tier-word";
 import { REVEAL } from "../../services/emulator/emu-engine";
 import { OMEN_KEY, aimChainMode, omensAllowedFor, stepCost, aimChain, aimCombos, aimDone, type AimCombo, type AimOdd, aimLabel } from "../../services/craft-stage/engine";
 import { recNext } from "../../utils/rec-mode";
+import { flag } from "../../web/release-flags";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { fmtPct } from "../../utils/format-pct";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -48,8 +49,11 @@ const showAll = ref(false);
 let gen = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** 当たり方はエンジンの aimHits の sameText (同じ系統・同じ文の別 MOD も当たり。スパムシミュ・木と同じ、11-07 ブラック 57 の決め) */
-const hitOf = (d: PatchData) => ({ data: d, sameText: true });
+/**
+ * 当たり方はエンジンの aimHits の sameText (同じ系統・同じ文の別 MOD も当たり。スパムシミュ・木と同じ、11-07 ブラック 57 の決め)。
+ * スイッチ aimEssence: 同じ系統・同じ文のエッセンスの MOD も当たり (essence の口、M-31b。11-26 オーナー「狙えるならエッセンスも対象にしてくれ」)
+ */
+const hitOf = (d: PatchData) => ({ data: d, sameText: true, essence: flag("aimEssence") });
 const done = computed(() => (s.item.value && s.data.value ? aimDone(s.item.value, s.aims.value, hitOf(s.data.value)) : false));
 
 /** 今のアイテムと狙いで出し直す (少しずつ。画面を止めない) */
