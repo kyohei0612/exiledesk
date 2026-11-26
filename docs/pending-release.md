@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| goneTag (S-27h、オーナー 11-27「見た目OK」) | 6c7c0b460・8f0096080 | シミュのツリーで残したい MOD を選ぶ手 (消去・カオスなど) を持った時、チェックの無い MOD を「外れ MOD」と書かず名前のまま出し、横に「消えてもいい」の札を付けるように | In the simulator tree, when holding a craft that lets you pick mods to keep (Annulment, Chaos, etc.), unchecked mods now keep their names with a small "May go" tag instead of showing as "Bad mod" |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

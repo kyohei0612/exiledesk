@@ -18,7 +18,7 @@ import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } f
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
 import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
-import { useTree } from "./use-tree"; import { flag, type Flag } from "../../../web/release-flags";
+import { useTree } from "./use-tree"; import { flag } from "../../../web/release-flags";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
@@ -50,8 +50,8 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
  * つけたエッセンスはそのままカードに表示させよう。」。前は「外れ MOD (エッセンス)」)。evenChosen = それでも札にする (固定された外れ・道の画面の赤い名前)。
  * cut = 付いた後に残したい MOD を選ぶ手を通ったエッセンスの MOD の札の鍵 aimKey (札にする、cutEssenceOf。midAims は木を回す外では毎回作り直すので物でなく鍵で比べる)
  */
-/** (S-27h) スイッチ goneTag (表 FLAGS の行はデザインの持ち場なので足すまで as Flag で読む。読むのはここ 1 か所) */
-export const goneOn = (): boolean => flag("goneTag" as Flag);
+/** (S-27h) スイッチ goneTag (読むのはここ 1 か所) */
+export const goneOn = (): boolean => flag("goneTag");
 /** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h、スイッチ goneTag) */
 export const goneTag = (mt: string, why?: string): RowTag => ({ text: tr("消えてもいい", "May go"), tone: "warn", title: why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`) });
 type MissOpts = { evenChosen?: boolean; cut?: ReadonlySet<string> };
