@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュのツリーで、パーフェクトエッセンス (アビスのエッセンスも) の後に途中の狙い (単体で選んだ元素耐性・耐性フラックスの先) が消えた時も「狙いが消えた」の箱に分ける (S-29、スイッチ無しの直し。要望 c607952d・ツリー② の偽の未設定、オーナー 11-27「Ｃでしょうがない。」) | 5eff3b834 | シミュレーターのツリーで、アビスのエッセンスなどの後に手を置いた箱まで「未設定」と出て最終チェックが通らなかったのを直した (途中で付けた耐性が消えた時も別の箱に分けます) | Fixed boxes after an Abyss Essence (and similar essences) in the Simulator tree being flagged as unset even when a next step was set, which blocked the final check (losing a resistance added mid-tree now goes to its own box) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
