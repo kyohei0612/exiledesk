@@ -10,7 +10,7 @@ import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, un
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
 import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held"; import { flag } from "../../../web/release-flags";
-import { aimFloorItem } from "./tree-aim-floor";
+import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsShared } from "./tree-step-memo";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
 import { engineOmens, isCatalyst } from "./tree-hands";
@@ -81,7 +81,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
       if (s) rs.push(...s.filter((r) => !r.void).map((r) => { carryFloors(data, v.item, r.item, wanted, key); return { p: v.p * r.p, item: r.item }; }));
     }
   } else {
-    const s = stepOutcomesOrTooMany(data, item, key, engineOmens(h), { merge: (r) => itemKeyOf(r.item) });
+    const s = flag("outsShare") ? stepOutsShared(data, item, key, engineOmens(h)) : stepOutcomesOrTooMany(data, item, key, engineOmens(h), { merge: (r) => itemKeyOf(r.item) }); // 洗い出しと同じ数え上げ (S-196l ⑦)
     if (s === "tooMany") return s;
     if (s) rs = s.filter((r) => !r.void);
     else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens }); rs = r.applied ? [{ p: 1, item: r.item }] : []; }
