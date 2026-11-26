@@ -87,10 +87,11 @@ export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after
 }
 
 /** 鍵の付き方の言葉 (箱の題に添える。無ければ null)。例「外れ (エッセンス・合金) が消えた」「外れ (冒涜) が付いた」。題が「外れが消えた」ならそれと置き換える (重ねない、ブラック 172) */
-export function wayLabelOf(k: string | undefined): [string, string] | null {
+// named = この箱を作った手 (木の手のエッセンス / 合金) が付けた名前の印の MOD の数 (S-33c。外れの「付いた」の数から引く、スイッチ essKeep)
+export function wayLabelOf(k: string | undefined, named = 0): [string, string] | null {
   const v = (k ?? "").split(";").find((s) => s.startsWith(W))?.slice(W.length);
   if (!v) return null;
-  let c = 0, x = 0;
+  let c = -named, x = 0;
   for (const p of v.split("|")) { const [dc = 0, dx = 0] = p.split(".").map(Number); c += dc; x += dx; }
   const ja: string[] = [], en: string[] = [];
   const say = (n: number, kj: string, ke: string): void => { if (n < 0) { ja.push(`外れ (${kj}) が消えた`); en.push(`Miss (${ke}) removed`); } else if (n > 0) { ja.push(`外れ (${kj}) が付いた`); en.push(`Miss (${ke}) added`); } };

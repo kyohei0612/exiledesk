@@ -22,7 +22,7 @@ import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
-import { essenceModOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
+import { essenceModsOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
 import { fluxAimed, fluxLowKey, fluxOn } from "./tree-flux"; import { onceRune } from "./tree-rune-held"; import { fluxPending, goalFluxAims, judgeGoals } from "./tree-goal-flux";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
@@ -126,8 +126,9 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   if (ODD_OUTS.has(b.out)) for (const a of oddAimsOf(b.junkKey)) base.add(markOf(doc, a));
   // 木の手のエッセンス / 合金で付けた完成形に無い MOD は、付いた時に名前の印 (カードで名前のまま、S-33c)。外れるのは後の残したい MOD の窓で選ばれなかった時だけ (上の keep)。
   // 11-08 オーナー「エッセンスと合金 一度付けた奴で名前がハズレＭＯＤになるのは残すを選択しなかった場合とかどうかね」
-  const e = essenceModOf(b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined);
-  if (e) for (const a of midAims(data, doc)) if (sameAimMod(data, a, { modId: e, tier: 99 })) base.add(markOf(doc, a));
+  // (スイッチ essKeep) ブリーチのエッセンス (鍵に modId が無い) も付けた MOD に名前の印 (essenceModsOf)
+  const es = essenceModsOf(data, b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined);
+  if (es.length) for (const a of midAims(data, doc)) if (es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 }))) base.add(markOf(doc, a));
   // 耐性のフラックスで狙いの MOD を変えた先も狙い (S-31h)
   if (fluxOn(b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined)) for (const id of fluxAimed(data, doc, prev, before, item)) base.add(id);
   const on = goalsOn(data, doc, item);
@@ -208,7 +209,7 @@ export function treeFamilies(data: PatchData, doc: TreeDoc): ReadonlySet<string>
   return onceHeld(FAMS_HELD, doc, () => familiesRaw(data, doc));
 }
 function familiesRaw(data: PatchData, doc: TreeDoc): ReadonlySet<string> {
-  const ids = [...new Set([...(doc.memoAims ?? []).map((a) => a.modId), ...Object.values(doc.boxes).flatMap((b) => essenceModOf(b.hand?.currency) ?? [])])].sort();
+  const ids = [...new Set([...(doc.memoAims ?? []).map((a) => a.modId), ...Object.values(doc.boxes).flatMap((b) => essenceModsOf(data, b.hand?.currency))])].sort();
   let m = FAMS.get(data);
   if (!m) FAMS.set(data, (m = new Map()));
   const k = ids.join(","), had = m.get(k);

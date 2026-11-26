@@ -18,6 +18,8 @@ import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simula
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
+import { essenceModsOf } from "../../../services/simulator/tree/tree-veil";
+import { flag } from "../../../web/release-flags";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
 import { tr } from "../../../i18n/lang"; import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
 
@@ -167,7 +169,9 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const base1 = namedGoneOf(k) ? (goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`)) : base0;
   // 偶然付いた狙いの箱 (S-21b、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
   // 外れの付き方で分けた枝 (鍵 w:、S-60e2): 題が「外れが消えた」なら付き方の形「外れ (エッセンス・合金) が消えた」に置き換え、ほかは付き方を添える (言葉を重ねない)
-  const wl = wayLabelOf(k), gone = tr("外れが消えた", "Miss removed"), base1w = !wl ? base1 : base1.startsWith(gone) ? tr(wl[0], wl[1]) + base1.slice(gone.length) : tr(`${base1} (${wl[0]})`, `${base1} (${wl[1]})`);
+  // (スイッチ essKeep) 木の手のエッセンス / 合金で付いた MOD は名前の印 (S-33c) なので「外れ (エッセンス・合金) が付いた」に数えない (鍵 w: は打つ前の印で数えるので、付けた 1 つを言葉から引く)
+  const crafted = flag("essKeep") && !!ph && !!s.data.value && essenceModsOf(s.data.value, ph.currency).length > 0;
+  const wl = wayLabelOf(k, crafted ? 1 : 0), gone = tr("外れが消えた", "Miss removed"), base1w = !wl ? base1 : base1.startsWith(gone) ? tr(wl[0], wl[1]) + base1.slice(gone.length) : tr(`${base1} (${wl[0]})`, `${base1} (${wl[1]})`);
   const base2 = oddOf(k).length ? tr(`${base1w} · 狙いが付いた`, `${base1w} · target added`) : base1w;
   // 「いずれか」2 本以上 ☑ の消去で消えた本で分けた箱 (鍵 d: の ele1・ele2・ele12、S-10h2 ⑦) は、消えた本を完成形と同じ名前「① いずれかの元素耐性」で添える
   // (2 つの「狙いが消えた」が並んで見分けられなかった。11-23 オーナー「ア　ツリー上での表示もこの狙いＭＯＤの名前に合わせて実装して」、S-10h2 ⑥)

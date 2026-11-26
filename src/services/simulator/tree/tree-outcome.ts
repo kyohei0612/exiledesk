@@ -12,7 +12,7 @@ import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, 
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
 import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
-import { isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
+import { essenceModsOf, midAims, isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
@@ -110,15 +110,27 @@ function lvKeyed(data: PatchData, doc: TreeDoc, b: TreeBox, oc: Outcome, after: 
   // 箱の種類の比べは行き先の選び (tree-shape の outBoxOf の鍵の合わせ) と同じ: 狙い無しの手の箱は「打った後」で、人の結果は外れ = 種類でなく狙いが消えたかどうかで合わせる
   // (11-10 1 外れの試し: 種類で比べて枠の鍵が付かず、高い枠の 29 人が先頭の低い枠に着いてから移り、低い枠の札が 100 人になった)
   // 当たりの箱も枠に分かれる (S-65c ①、11-10): 当たりは当たりの枠 (同じ狙い) だけ、外れ側は外れ側の枠だけに合わせる
-  const fits = (c: TreeBox): boolean => (c.out === "lost") === (oc.out === "lost") && (c.out === "hit") === (oc.out === "hit") && (oc.out !== "hit" || boxAims(c).some((x) => oc.hits.some((a) => sameAim(data, a, x)))) && !!lvPart(c.junkKey) && stripLv(c.junkKey) === stripLv(oc.junkKey);
+  // (スイッチ essKeep) 当たりの箱の無い手 (狙い無しのエッセンスなど) の当たりは「打った後」の箱に合わせる (行き先の選び outBoxOf と同じ)。前は当たりの人が枠に合わず、エッセンスの MOD を残したい MOD にした削減の枠に代表も人も着かなかった
+  const hit = oc.out === "hit" && (!flag("essKeep") || b.outs.some((id) => doc.boxes[id]?.out === "hit"));
+  const fits = (c: TreeBox): boolean => (c.out === "lost") === (oc.out === "lost") && (c.out === "hit") === hit && (!hit || boxAims(c).some((x) => oc.hits.some((a) => sameAim(data, a, x)))) && !!lvPart(c.junkKey) && stripLv(c.junkKey) === stripLv(oc.junkKey);
   if (oc.out === "blocked" || !b.outs.some((id) => { const c = doc.boxes[id]; return !!c && fits(c); })) return oc;
-  const am = aimed ? new Set([...aimed, ...oc.hits.map((a) => markOf(doc, a))]) : null;
+  const am = aimed ? new Set([...aimed, ...oc.hits.map((a) => markOf(doc, a)), ...craftMarks(data, doc, b.hand, after)]) : null;
   // 比べるのは枠の削減の手のお告げで消える側の MOD だけ。手・札・側は枠を作る所と同じ (tree-whittle-scene)
   const at = b.outs.find((id) => { const c = doc.boxes[id]; return !!c && fits(c) && !!frameHandOf(doc, id); });
   const w = whittleCompare(data, doc, at ? frameHandOf(doc, at) : null, am, after);
   const c = lvClassOf(after, w.miss, w.side);
   return c ? { ...oc, junkKey: withLv(oc.junkKey, c) } : oc;
 }
+/**
+ * (スイッチ essKeep) 手 h (木の手のエッセンス / 合金) が付けた完成形に無い MOD の名前の印 (S-33c。打った後の印 tree-judge の nextAimed と同じ物)。
+ * 枠の行き先 (lvKeyed) は打つ前の印 + 当たりの札で比べ、完成形に無いエッセンスは当たりの札が空なので、足さないとその MOD を比べる相手に入れず枠に着かなかった
+ * (11-26 ブリーチのエッセンスでサフィの外れと入れ替わった箱、2000 人中 593 人が木に無い結果)
+ */
+const craftMarks = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, after: StageItem): string[] => {
+  if (!flag("essKeep") || !h) return [];
+  const es = essenceModsOf(data, h.currency);
+  return es.length ? midAims(data, doc).filter((a) => es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 })) && aimHeldOn(data, after, a, { sameText: true })).map((a) => markOf(doc, a)) : [];
+};
 /** 「エッセンスと同じ MOD (同格以上)」の箱の鍵 (S-33e ⑥。前の手でエッセンスと同格以上の同じ系統が付いた人) */
 export const SAME_HI = "hi";
 /**

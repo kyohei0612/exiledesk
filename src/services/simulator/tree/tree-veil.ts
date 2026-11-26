@@ -7,7 +7,8 @@
  */
 import { aimHits, OMEN_KEY, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
-import { isInfiniteEssence } from "../../craft-stage/apply-essence"; 
+import { isInfiniteEssence, isQualityCapMod } from "../../craft-stage/apply-essence";
+import { flag } from "../../../web/release-flags";
 import { addsRandomMod, effectOf, isBone } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
 import { docHeld, sampleOf } from "./tree-sample";
@@ -97,6 +98,19 @@ const ESSENCE_MOD = new Map<string, string | null>();
 export const essenceModOf = (key: string | undefined): string | null => { const had = ESSENCE_MOD.get(key ?? ""); if (had !== undefined) return had; const r = essenceModRaw(key); ESSENCE_MOD.set(key ?? "", r); return r; };
 /** 鍵の読みはエンジンの parseKey (essence の modId。ブリーチは modId 無し) */
 const essenceModRaw = (key: string | undefined): string | null => { const k = key ? parseKey(key) : null; return k?.type === "essence" && k.modId && !isInfiniteEssence(key!) ? k.modId : null; };
+/** ブリーチのエッセンスで付く MOD (品質の最大値の系統。指輪とアミュレットで別の modId) */
+const BREACH_IDS = new WeakMap<PatchData, string[]>();
+const breachIds = (data: PatchData): string[] => { let r = BREACH_IDS.get(data); if (!r) BREACH_IDS.set(data, (r = [...data.mods.keys()].filter((id) => isQualityCapMod(data, id)))); return r; };
+/**
+ * 手で付ける MOD の候補 (essenceModOf の物。ブリーチのエッセンスは鍵 essence:breach に modId が無いので品質の最大値の MOD、S-33c)。
+ * (スイッチ essKeep) 閉じている間はブリーチを拾わない = 前どおり、付いた時から「外れ MOD」で ☑ しても比べる相手に入らない
+ */
+export const essenceModsOf = (data: PatchData, key: string | undefined): string[] => {
+  const e = essenceModOf(key);
+  if (e) return [e];
+  const k = key ? parseKey(key) : null;
+  return flag("essKeep") && k?.type === "essence" && k.breach ? breachIds(data) : [];
+};
 /**
  * 木の手で打つエッセンスの MOD のうち完成形に無い物。付いた時から外れ (S-33c、11-07 オーナー「そもそも狙いモッドじゃないエッセンスでしょ例外なくハズレMODと同じ扱いで
  * ハズレMOD エッセンスって表示でいいよ」。前の「途中の狙い」= 道の上で狙いと同じ印は撤回)。使うのはカードの行を「外れ MOD」にせず MOD の文のまま出す所だけ
@@ -105,7 +119,7 @@ const essenceModRaw = (key: string | undefined): string | null => { const k = ke
 export const midAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(MID, doc, () => midRaw(data, doc));
 function midRaw(data: PatchData, doc: TreeDoc): Aim[] {
   const goals = doc.memoAims ?? [], out = new Map<string, Aim>();
-  for (const b of Object.values(doc.boxes)) { const k = essenceModOf(b.hand?.currency); const a: Aim = { modId: k ?? "", tier: 99 }; if (k && !goals.some((g) => sameAimMod(data, g, a))) out.set(k, a); }
+  for (const b of Object.values(doc.boxes)) for (const k of essenceModsOf(data, b.hand?.currency)) { const a: Aim = { modId: k, tier: 99 }; if (!goals.some((g) => sameAimMod(data, g, a))) out.set(k, a); }
   return [...out.values()];
 }
 

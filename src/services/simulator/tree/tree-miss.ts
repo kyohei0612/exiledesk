@@ -8,7 +8,8 @@
 import { toRaw } from "vue";
 import { type AimHitOpts, type AimTarget, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import type { Aim, TreeDoc } from "./tree-model";
-import { placedAims, singleEleAims } from "./tree-veil";
+import { midAims, placedAims, singleEleAims } from "./tree-veil";
+import { flag } from "../../../web/release-flags";
 import { looseTierOf } from "./tree-frac-dual";
 import { aimTargetOf, type EleTarget } from "./tree-ele-any";
 import { eleCopyOf, eleMark, isEleMark, markOf } from "./tree-ele-mark";
@@ -35,7 +36,10 @@ export function aimedList(data: PatchData, doc: TreeDoc, aimed?: ReadonlySet<str
   const goals = doc.memoAims ?? [];
   if (!aimed) return [...goals];
   const seen = new Set<string>();
-  return [...goals, ...(o.stones === false ? [] : placedAims(data, doc)), ...singleEleAims(doc)].filter((a) => { const k = markOf(doc, a); if (!aimed.has(k) || seen.has(k)) return false; seen.add(k); return true; });
+  // (スイッチ essKeep) ☑ した木の手のエッセンス / 合金の MOD (完成形に無い物) も札 = 削減の比べる相手・消えうる MOD の数えに入る (S-33c「☑ したエッセンスは完成形に狙いを 1 つ足したのと同じ」・S-65c ④)。
+  // 前は ☑ していても札に無く、削減の枠が割れなかった (11-26 オーナー、ブリーチのエッセンス + 外れの指輪)
+  const mid = flag("essKeep") ? midAims(data, doc) : [];
+  return [...goals, ...(o.stones === false ? [] : placedAims(data, doc)), ...singleEleAims(doc), ...mid].filter((a) => { const k = markOf(doc, a); if (!aimed.has(k) || seen.has(k)) return false; seen.add(k); return true; });
 }
 /** MOD が札 t に当たるか (当たりの判定の置き場 tree-hit の modHits。エッセンスの火・冷気・雷耐性は値で一般の段に読み替えても見る = S-10h ⑨) */
 const hitsOne = (m: StageMod, t: AimTarget, x: MissAims): boolean => modHits(m, t, x.opts);
