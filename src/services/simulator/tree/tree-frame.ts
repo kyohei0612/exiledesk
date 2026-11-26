@@ -9,7 +9,7 @@
 import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
-import { boxOutcomeOf } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
+import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held"; import { flag } from "../../../web/release-flags";
 import { aimFloorItem } from "./tree-aim-floor";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
@@ -138,7 +138,7 @@ function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageIte
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
   const rs = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, f.item, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined);
   if (rs === "tooMany") return rs; else for (const r of rs) carryEleNos(data, doc, f.item, r.item); // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
-  let ocs = rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }));
+  let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) })), flag("sideOnce")); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (S-196l ③)
   let noHit = false;
   if (b.hand!.repeat) { const hit = ocs.filter((x) => x.oc.out === "hit"); if (hit.length) { const t = hit.reduce((n, x) => n + x.r.p, 0); ocs = hit.map((x) => ({ ...x, r: { ...x.r, p: x.r.p / t } })); } else noHit = ocs.length > 0; }
   const to = new Map<string, Br[]>(), lost: Split["lost"] = new Map();

@@ -17,7 +17,7 @@ import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
-import { aimedOfSample, sampleAimed } from "./tree-judge"; import { wayKeyOf } from "./tree-way-key";
+import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key";
 import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
@@ -348,9 +348,17 @@ function boxOutOf(oc: Outcome, free: boolean): BoxOut {
  * extra = 棚の当たりの候補 (チェックした狙い・欲しい MOD のメモ)。足す・入れ替える手が「外れだけ」の時も外れだけ (11-06 から。前は null で当たりの箱を作って MOD を選ばせた)
  */
 export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null = null, extra: readonly Aim[] = []): BoxOut[] | null {
-  if (!flag("beforeOnce")) return possibleOutsIn(data, doc, boxId, h, pre, extra);
+  return holdBefore(() => possibleOutsIn(data, doc, boxId, h, pre, extra), flag("beforeOnce"));
+}
+/**
+ * 木を書き換えない間 (洗い出し・配置の分け) の覚え: counts = 打つ前の数え (beforeCounts、S-196l ②)、スイッチ sideOnce = 打つ前の品の側 (wayKeyOf、S-196l ③)。
+ * 配置の分け (tree-frame の splitRaw) は sideOnce の時に両方
+ */
+export function holdBefore<T>(fn: () => T, counts: boolean): T {
+  const run = flag("sideOnce") ? () => holdWayBefore(fn) : fn;
+  if (!counts) return run();
   const was = beforeOn; beforeOn = true;
-  try { return possibleOutsIn(data, doc, boxId, h, pre, extra); } finally { beforeOn = was; if (!was) beforeMemo = null; }
+  try { return run(); } finally { beforeOn = was; if (!was) beforeMemo = null; }
 }
 function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null, extra: readonly Aim[]): BoxOut[] | null {
   // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)
