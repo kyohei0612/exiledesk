@@ -18,6 +18,7 @@ import DataNote from "../../ui/DataNote.vue";
 import { essName, sectionNote, tierName, toneOf } from "./stage-mod-list-look";
 import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
+import { rowsAtLevel } from "./level-rows";
 import { isPhoneWidth } from "../../../utils/use-phone";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
@@ -81,17 +82,18 @@ const props = withDefaults(defineProps<{
   maxLevel?: number;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"], closeAfter: '[data-mod-pick]:not(.on), [data-rec="aim-decide"], [data-mod-add-menu] [role="menuitem"]:not([aria-disabled="true"])' });
 
-const rows = computed(() => (props.data && props.item ? modListFor(props.data, props.item) : []));
+const rows = computed(() => {
+  const all = props.data && props.item ? modListFor(props.data, props.item) : [];
+  // アイテムレベルで一般の節を絞り、文・Lv・出やすさも残った段で (U-12l)
+  return props.maxLevel == null ? all : rowsAtLevel(all, props.maxLevel, props.tierOn);
+});
 /** 今は付かない行は 0% (骨を持っていない時の式、use-held-shares の canRollNow) */
 const cannowBase = (r: ListRow): boolean => canRollNow(r, false);
 const shareOf = (r: ListRow): number => (props.share ? props.share(r) : cannowBase(r) ? r.share : 0);
 const dimOf = (r: ListRow): boolean => (props.rowDim ? props.rowDim(r) : r.blocked || (r.group === "rune" && !r.socketed));
 const tierDimOf = (r: ListRow, t: ListTier): boolean => (props.tierDim ? props.tierDim(r, t) : !!t.blockedBy);
 /** 出す段 (hideDim の時は薄くする段を外す、U-12d) */
-const lvlOk = (r: ListRow, t: ListTier): boolean => props.maxLevel == null || r.group !== "normal" || t.ilvl <= props.maxLevel || !!props.tierOn?.(r, t);
-/** アイテムレベルで絞った段 (U-12l、maxLevel を渡さなければ全部) */
-const lvlTiersOf = (r: ListRow): ListTier[] => (props.maxLevel == null || r.group !== "normal" ? r.tiers : r.tiers.filter((t) => lvlOk(r, t)));
-const tiersOf = (r: ListRow): ListTier[] => (props.hideDim ? lvlTiersOf(r).filter((t) => !tierDimOf(r, t)) : lvlTiersOf(r));
+const tiersOf = (r: ListRow): ListTier[] => (props.hideDim ? r.tiers.filter((t) => !tierDimOf(r, t)) : r.tiers);
 const tierShareText =(r: ListRow, t: ListTier): string => (props.tierShare ? props.tierShare(r, t) : !cannowBase(r) ? "0%" : tierFreeShare(r, t));
 const colTop = (items: readonly ListRow[]): number => Math.max(0.0001, ...items.map(shareOf));
 const pct = (x: number): string => fmtPct(x);
@@ -187,7 +189,7 @@ const sections = computed((): ModSection[] => {
   );
   return parts.map(({ g, sid, label, rune }): ModSection => {
     const all = rows.value.filter((r) => inGroup(r, g) && (rune == null || r.runeJa === rune));
-    const list = all.filter((r) => !(props.hideDim && dimOf(r)) && (props.maxLevel == null || r.group !== "normal" || lvlTiersOf(r).length > 0) && (!q || r.text.toLowerCase().includes(q.toLowerCase()) || r.tags.some((t) => TAG_STYLE[t]?.ja.includes(q) || t.replace(/_/g, " ").includes(q.toLowerCase()))));
+    const list = all.filter((r) => !(props.hideDim && dimOf(r)) && (!q || r.text.toLowerCase().includes(q.toLowerCase()) || r.tags.some((t) => TAG_STYLE[t]?.ja.includes(q) || t.replace(/_/g, " ").includes(q.toLowerCase()))));
     const columns = (["prefix", "suffix"] as const).map((side) => {
       const items = list.filter((r) => r.side === side).sort((a, b) => b.share - a.share || b.topLevel - a.topLevel);
       return { side, title: side === "prefix" ? tr("プレフィックス", "Prefix") : tr("サフィックス", "Suffix"), items, top: Math.max(0.0001, ...items.map((r) => r.share)) };
