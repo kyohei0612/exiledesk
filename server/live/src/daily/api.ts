@@ -12,6 +12,7 @@ import { giveUpCourse, markOf, pickRow, rowEnd, rowEnded, wantOf, type TwoRow } 
 import { byScore, rankOrderSql, rankWhereSql, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
 import { RECIPE_MAX, recipeBytes } from "../../../../src/views/daily/daily-recipe-size";
+import { isRingBase } from "../../../../src/views/daily/daily-ring";
 import { canStartCourse, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, weekdayOf, weekOf } from "./time";
 
 /** 1 日の順位に返す人数 */
@@ -372,6 +373,8 @@ export async function dailyBox(db: D1Database, b: Body, ip: string, now: number)
   const quality = cleanQuality(b.quality);
   const core = { base: b.base, baseJa: b.baseJa, ilvl: b.ilvl, aims, ...(quality ? { quality } : {}) };
   if (typeof b.base !== "string" || !b.base || !Number.isInteger(b.ilvl) || !aims.length) return { error: "item" };
+  // 指輪は受けない (D-14g、画面を通らない送りの守り。箱に今ある指輪の投稿はそのまま)
+  if (isRingBase(b.base)) return { error: "ring" };
   if (JSON.stringify(core).length > ITEM_MAX) return { error: "large" };
   // 貼った元の文と読んだ結果かエミュから来た印 (D-14c)・絵の元 (D-20c)。品の欄の中に足して残すだけで、確かめ・お題には使わない。上限は品の上限と別に切る
   const src = srcOf(b.src), card = cardOf(b.card);
