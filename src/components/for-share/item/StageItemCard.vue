@@ -405,7 +405,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <!-- 消える候補は文字をオレンジに (フラクチャーのくすんだ金色と被らない色。2026-10-07 オーナー「光るの文字にしようか、フラクチャーの色被らんようにオレンジで」) -->
             <!-- 未発現はゲームと同じく緑の崩れた文字 (中身は分からない。ホバーで「未発現の冒涜 MOD (側)」。2026-10-17 オーナー「アイテムについた冒涜未発現はこの感じ、全体的に緑」) -->
             <!-- 札で名前を替えた行 (外れ MOD など) も、消える候補ならオレンジ (10-27 シミュの手の窓で消去を持った時に外れの行だけ色が付かなかった) -->
-            <span v-if="tagOf(r.m)?.replace" data-row-tag-name :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : r.m.fractured && tagOf(r.m)!.tone === 'info' ? '' : ROW_TAG_TEXT[tagOf(r.m)!.tone]" :title="tagOf(r.m)!.title">{{ tagOf(r.m)!.text }}</span>
+            <span v-if="tagOf(r.m)?.replace" data-row-tag-name :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : tagOf(r.m)!.keepColor || (r.m.fractured && tagOf(r.m)!.tone === 'info') ? '' : ROW_TAG_TEXT[tagOf(r.m)!.tone]" :title="tagOf(r.m)!.title">{{ tagOf(r.m)!.text }}</span>
             <!-- ✦ の行の「いずれか」などの名前 (tone info) は札の青を付けず行のフラクチャーの色のまま (11-24 オーナー「ツリーでもフラクチャー色にならない」r/YiLfv7uj) -->
             <!-- 未発現も消える候補ならオレンジ (削減のお告げは未発現を MOD レベル 1 で数える E-33。11-06 オーナー「なら冒涜未発現もオレンジになるはず」) -->
             <span v-else-if="r.m.unrevealed" data-unrevealed class="font-sans tracking-wider" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : 'text-stage-unrevealed [text-shadow:0_0_6px_rgba(140,220,80,0.75)]'" :title="r.text">{{ UNREVEALED_GLYPHS }}</span>

@@ -6,6 +6,8 @@ export interface RowTag {
   title?: string;
   /** true なら MOD の文の代わりに text を行の名前として出す (札の印は出さない。シミュの外れ MOD の行) */
   replace?: boolean;
+  /** replace の名前の字を行の元の色 (MOD の青など) のままにする (tone の色を付けない。U-10c、シミュの完成形の段の幅の札) */
+  keepColor?: boolean;
   /** true なら行の左の札を側の字だけにする (段の数を出さない。「P 外れ MOD」、未発現の行と同じ形。シミュの外れ MOD の行、S-82b) */
   noTier?: boolean;
   /** MOD の文 (または replace の名前) のすぐ後ろに置く色付きの印 (rgb = "r,g,b")。シミュの削減の手前の枠の ▼ 低い / ＝ 同じ / ▲ 高い (S-65c) */
