@@ -83,15 +83,15 @@ export { NEW_JUDGE_FROM, newJudgeOn, setJudgeDay } from "./daily-judge-day";
 
 /**
  * その MOD がお題の狙い a に当たるか (D-35b)。判定はシミュの当たりの置き場 tree-hit の aimModHit (オーナー 11-22、spec-fix-decisions.md の 3)。
- * デイリーが決めるのは段の下の端で比べるか (D-35b ⑤、スイッチ dailyLowHit。日の門 NEW_JUDGE_FROM の日のお題から) だけ
+ * デイリーが決めるのは段の下の端で比べるか (D-35b ⑤。日の門 NEW_JUDGE_FROM の日のお題から) だけ
  */
-export const dailyHit = (data: PatchData, m: StageMod, a: { modId: string; tier: number }): boolean => aimModHit(data, m, a, flag("dailyLowHit") && newJudgeNow());
+export const dailyHit = (data: PatchData, m: StageMod, a: { modId: string; tier: number }): boolean => aimModHit(data, m, a, newJudgeNow());
 /**
  * 品の MOD で埋まらないお題の狙い。忍者産のお題の火・冷気・雷耐性 (D-06c、daily-ele の eleAim) は違う元素で数える割り当て、ほかは 1 つずつ dailyHit (tree-hit の unmetAims)。
  * 完成の物差しはここ 1 つ (holdsAll・missingAims)
  */
 const unmetOf = <A extends { modId: string; tier: number }>(data: PatchData, mods: readonly StageMod[], aims: readonly A[]): A[] =>
-  unmetAims(data, mods, aims, { low: flag("dailyLowHit") && newJudgeNow(), ele: (a) => eleAim(data, a) });
+  unmetAims(data, mods, aims, { low: newJudgeNow(), ele: (a) => eleAim(data, a) });
 const holdsAll = (data: PatchData, mods: readonly StageMod[], aims: readonly { modId: string; tier: number }[]): boolean => unmetOf(data, mods, aims).length === 0;
 
 /**
@@ -107,14 +107,14 @@ export function qualityShort(data: PatchData, doc: TreeDoc, boxId: string, q: To
 }
 
 /**
- * 回す時に完成の箱へ着いた人の品を見る物差し (D-35b ④、スイッチ dailyDoneCheck。シミュの回しの口 doneOk = S-05b へ渡す)。
+ * 回す時に完成の箱へ着いた人の品を見る物差し (D-35b ④。シミュの回しの口 doneOk = S-05b へ渡す)。
  * お題の狙いを段の下限まで全部持つ人だけ完成に数え、足りない人はその箱の失敗と同じ数え (そこで終わり・費用は合計に入る)。
  * 完成の精査 (missingAims) は箱の見本の品 1 つを見るので、見本は満たすが着く人の一部は満たさない箱 (最後の手の ☑ の段がお題より緩い時など) を回す所で受ける。
- * 挑戦の画面 (DailyPlay の treeRunRig) と 16:00 の検算 (runCost) が同じここを呼ぶ。スイッチが切れている間と、日の門 (NEW_JUDGE_FROM) より前の日のお題は undefined = 今までどおり全員完成
+ * 挑戦の画面 (DailyPlay の treeRunRig) と 16:00 の検算 (runCost) が同じここを呼ぶ。日の門 (NEW_JUDGE_FROM) より前の日のお題は undefined = 今までどおり全員完成
  */
 export const doneOkOf = (data: PatchData, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null): ((item: StageItem) => boolean) | undefined =>
-  // 品質のあるお題 (D-03d) は品質も見る (品質つきのお題は日の門 QUALITY_FROM の後にしか無いので、スイッチ・日の門に関係なく)
-  (flag("dailyDoneCheck") && newJudgeNow()) || q ? (item) => holdsAll(data, [...item.prefixes, ...item.suffixes], aims) && qualityMet(item, q) : undefined;
+  // 品質のあるお題 (D-03d) は品質も見る (品質つきのお題は日の門 QUALITY_FROM の後にしか無いので、日の門に関係なく)
+  newJudgeNow() || q ? (item) => holdsAll(data, [...item.prefixes, ...item.suffixes], aims) && qualityMet(item, q) : undefined;
 
 /**
  * 完成の箱のうち、お題の狙いを段の下限まで全部持っていない物の id (D-35b)。シミュでは完成は人が決める (S-05) が、デイリーで完成に数えるのは狙いを満たした品だけ。

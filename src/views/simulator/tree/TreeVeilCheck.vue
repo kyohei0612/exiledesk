@@ -24,7 +24,6 @@ import { ECHO } from "../../../services/simulator/tree/tree-hands";
 import type { Aim, Hand } from "../../../services/simulator/tree/tree-model";
 import { revealPool, type ListRow, type ListTier, type StageItem } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { nextSkipAim, tierChosen } from "./tree-tier-skip";
 
 /** 骨の 3 択 (TreeHandShelf の boneMode)。reveal = 発現 (☑ の MOD)、free = 発現させて狙い無し、keep = 未発現のまま */
@@ -47,7 +46,7 @@ const tags = computed(() => (props.chosen ?? []).filter((c) => c.extra || picked
 /** 窓の段の MOD がタグにあるか (同じ MOD かはエンジンの当て方 sameAimMod) */
 // 段を渡した時は選んでいる段だけ = 押した段とその上の段 (狙いは「その段以上」、T の数字が小さいほど上)。下の段・別の MOD には出さない
 // (S-38c ②、11-25 オーナー「①狙いMODを押すとそこから上の段を自動選択→今これ ②選択したMOD以外もなぜか選んだ表記になる→バグ」。前の b4cfc55e2 は押した段の行だけにしていた)
-const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }) && (tier == null || (flag("tierSkip") ? tierChosen(c.aim, tier) : tier <= c.aim.tier)));
+const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }) && (tier == null || tierChosen(c.aim, tier)));
 function dropTag(a: Aim): void { pickedHere.value = pickedHere.value.filter((p) => !sameMod(p, a)); emit("drop", a); }
 const MODES = computed((): Array<{ k: BoneMode; label: string }> => [
   { k: "reveal", label: tr("冒涜で発現 MOD を追加", "Add a mod to reveal") },
@@ -76,7 +75,7 @@ const dimTier = (r: ListRow, x: ListTier): boolean => (pool.value ? !poolTier(r,
 const pickable = (r: ListRow, x: ListTier): boolean => !dimRow(r) && !dimTier(r, x) && (pool.value != null || shares.heldTierShare(r, x) > 0);
 function pick(a: Aim): void {
   // (S-38c、スイッチ tierSkip) 同じ MOD を選んでいたら段を押すたびに次の狙い (tree-tier-skip の nextSkipAim: 選んでいる段は外す・外した上の段は選び直す・下の段はそこへ下げる)
-  const c = flag("tierSkip") ? tags.value.find((x) => sameMod(x.aim, a))?.aim : undefined;
+  const c = tags.value.find((x) => sameMod(x.aim, a))?.aim;
   if (c) { const n = nextSkipAim(c, a.tier); if (!n) { dropTag(c); return; } pickedHere.value = [...pickedHere.value.filter((p) => !sameMod(p, c)), n]; emit("swap", c, n); return; }
   // 窓は開いたまま。☑ の付いた MOD をもう一度押すと外す
   if (isChosen(a.modId, a.tier)) { dropTag(a); return; }

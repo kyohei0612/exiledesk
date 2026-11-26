@@ -5,7 +5,6 @@
  *   ② カオスの続き: カオスの手の箱の当たりでない結果の箱にまたカオスの手を置いた所から下 (カオスで続く箱) を札 1 枚。一番上のカオスの箱は見せる。
  *      止まった所 (当たりの箱・カオスでない手・未設定・完成) は札の下に並べる。当たりの箱にカオスを置いた続きは畳まない
  */
-import { effectOf } from "./tree-hands";
 import { markOf } from "./tree-ele-mark";
 import { bothOf, subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { treeOrder } from "./tree-order";
@@ -57,17 +56,15 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
   const unseen = new Set([...idealHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);
   const annulFit = true;
-  const md = flag("sibOne") ? mateData() : null, keys = md ? mateKeys(md, d) : null; // (スイッチ sibOne) 兄弟の鍵は 1 回の描きで 1 回
+  const md = mateData(), keys = md ? mateKeys(md, d) : null; // 兄弟の鍵は 1 回の描きで 1 回
   for (const b of Object.values(d.boxes)) {
     if (unseen?.has(b.id)) continue;
     // 手の無い枠も出た時から兄弟 (11-20 夜オーナー「枠が出来た瞬間兄弟だよね」)。完成・↩ の箱は手を置く枠でないので入れない
     // (S-28i ④、スイッチ annulStackFit) 消去を置いた箱の縦の畳み (前の箱 = 自分を描く) は兄弟の組に入れる。前は外したので、兄弟が重ならず別の列に出た (r3 の 6 段目)
     const ownDown = annulFit && out.get(b.id)?.keep === b.id && !out.get(b.id)?.kind;
     if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || (out.has(b.id) && !ownDown)) continue;
-    // (スイッチ sibOne、S-28h ④) フラクチャーを置いた箱も親の手と名前の組で組む = 親の手を問わない組 "F" を外す (オーナー 11-25「フラクチャーはおけ」)
-    const frac = !flag("sibOne") && !!b.hand && effectOf(b.hand.currency) === "fracture";
-    // (スイッチ sibOne、兄弟の整理 ③ の試作) 写す兄弟と同じ鍵 (tree-mates の mateKeys) で組む。段はこの下で足す
-    const k = frac ? "F" : keys ? keys.get(b.id) ?? null : siblingKey(d, b);
+    // (S-28h ④) 写す兄弟と同じ鍵 (tree-mates の mateKeys) で組む。フラクチャーを置いた箱も親の手と名前の組で組む (オーナー 11-25「フラクチャーはおけ」)。段はこの下で足す
+    const k = keys ? keys.get(b.id) ?? null : siblingKey(d, b);
     if (k === null) continue;
     const r = `${flowDepth(d, b.id)}|${k}`;
     byRow.set(r, [...(byRow.get(r) ?? []), b]);

@@ -153,7 +153,7 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const earlier = (t: string): boolean => (ip && onPath(t) !== onPath(id) ? onPath(t) : cmp(t, id) < 0);
   // (スイッチ wayJoin、S-51d) 次に打つ手で分けるのは同じ親の箱だけ。別の道 (親が違う) から来た同じ中身は、次の手が違っても前の箱 (幹) へまとめ、幹の手を使う
   // (オーナー 11-25「全く同じ付き方の箱はたとえそのルートが違う付き方でも箱はまとめるべき」。r/d-aa2aed0aab 10 段目の上級の高貴 / 完全の高貴)
-  const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (flag("wayJoin") && t.parent !== b.parent);
+  const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || t.parent !== b.parent;
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
 }
 /** 人の決めのある箱か (手・完成 / 失敗・人の ↩・分かれ目) */

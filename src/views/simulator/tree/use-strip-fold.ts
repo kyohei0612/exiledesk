@@ -7,7 +7,6 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { backLabelOf } from "./tree-fail";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";
 import { foldOf, resetStripFolds, stripChains, stripFolds, stripHidden, stripOpen, toggleStripFold } from "../../../services/simulator/tree/tree-strip-fold";
 
@@ -38,17 +37,16 @@ export function useStripFold(doc: Ref<TreeDoc>, opened: Ref<number>, active: Ref
   async function openFor(id: string): Promise<void> {
     const f = foldOf(doc.value, id);
     if (!f) return;
-    // (スイッチ stopCard、S-72h) もう開いている続きは閉じない (前は 2 回目の寄せで畳み直して、寄る先が消えた)
-    if (flag("stopCard") && stripOpen.value.has(f.head)) return;
+    // (S-72h) もう開いている続きは閉じない (前は 2 回目の寄せで畳み直して、寄る先が消えた)
+    if (stripOpen.value.has(f.head)) return;
     toggleStripFold(f.head);
     await nextTick(); await nextTick();
   }
   /**
-   * 寄る先 (S-72h、スイッチ stopCard): 描かない箱 (↩ だけの箱・札の下に並ぶ止まった所など) で、開ける畳みにも入っていない箱は、描く一番近い親の箱。
+   * 寄る先 (S-72h): 描かない箱 (↩ だけの箱・札の下に並ぶ止まった所など) で、開ける畳みにも入っていない箱は、描く一番近い親の箱。
    * 前は描かない箱の座標 (0, 0) へ寄って、18 段目の止まりを押すと木の左上 (2 段目) へ飛んだ (11-25 オーナー「クリックしたら18段目に行く予定だと思うけど2段目に飛ぶ」)
    */
   function shownUp(id: string): string {
-    if (!flag("stopCard")) return id;
     const d = doc.value;
     let at = id;
     for (let i = 0; i < 200 && hidden.value.has(at) && !foldOf(d, at) && d.boxes[at]?.parent; i++) at = d.boxes[at]!.parent!;

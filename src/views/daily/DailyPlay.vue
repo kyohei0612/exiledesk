@@ -18,10 +18,9 @@ import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
 import DailyEssNote from "./DailyEssNote.vue";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
-import { eleSlotsBack, toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
+import { toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
-import { fillTopicDoc, setGoalQuality } from "./daily-aims";
-import { eleMissText, eleSlotPrefer, setEleTopic } from "./daily-ele";
+import { eleMissText, setEleTopic } from "./daily-ele";
 import { isGenesis } from "./daily-check";
 import { liveAct, liveDoc, liveStart, liveStop } from "./daily-live";
 import { doneOkOf, fourOnlyOn, missingAims, perBoxOn, qualityShort, runNOf, setJudgeDay, topicPrice, unmetDone } from "./daily-cost";
@@ -46,12 +45,9 @@ import "./daily-play.css";
 import { pcViewOn } from "../../utils/phone-pc-view";
 import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
-import { flag } from "../../web/release-flags";
 import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices } from "./daily-trees";
 import DailyTreeTabs from "./DailyTreeTabs.vue";
 import { liveTree } from "./daily-live";
-/** 木は最初から 3 本 (D-33b、スイッチ dailyTrees) */
-const multi = flag("dailyTrees");
 
 const props = defineProps<{ topic: DailyTopic }>();
 // 完成の物差しの日の門 (D-35b ④⑤): 今開いているお題の日を物差しに知らせる (新しい物差しは NEW_JUDGE_FROM の日のお題から。開発版はどの日でも)
@@ -97,7 +93,7 @@ async function begin(): Promise<void> {
   starting = false;
   if (typeof r === "string") { refused.value = r; return; }
   tryOf.value = r;
-  if ((r.fractured || (multi && anyStarted(r))) && !treeOn.value) openTree();
+  if ((r.fractured || anyStarted(r)) && !treeOn.value) openTree();
 }
 /** 開発版の見本を開く (一度だけ)。窓の状態はここで開く */
 let devDone = false;
@@ -107,7 +103,7 @@ function devOpen(): void {
   const x = devTry(props.topic, dev);
   if (!x) { devNoAims.value = true; return; }
   tryOf.value = x;
-  if (x.fractured || (multi && anyStarted(x))) openTree();
+  if (x.fractured || anyStarted(x)) openTree();
   void nextTick(() => setTimeout(() => {
     if (dev === "submit") asking.value = { ...DEV_RUN };
     if (dev === "done") { doneShown.value = { ...DEV_RUN }; asking.value = { ...DEV_RUN }; }
@@ -133,19 +129,14 @@ watch([tryOf, genesisAim], () => void nextTick(() => { const x = tryOf.value, g 
 /** お題の木を開く。覚えた木があればそれを、無ければお題から白紙で */
 function openTree(): void {
   const x = tryOf.value;
-  if (!x || !(x.fractured || (multi && anyStarted(x)))) return;
+  if (!x || !(x.fractured || anyStarted(x))) return;
   treeStep.value = "tree";
   justOpened = true; doneSeen = new Set(); doneNote.value = null;
   setCurrentTreeRecipe(null); // シミュで開いていたレシピの印を残さない = シミュに戻って上書きしてもデイリーの木が入らない (D-36f・S-100b ②)
-  if (multi) openTrees(x, props.topic.base, props.topic.ilvl); // 3 本をタブ 1〜3 に (D-33b)
-  else {
-    const saved = x.tree ? eleSlotsBack(JSON.parse(x.tree) as TreeDoc, eleSlotPrefer(x.aims)) : null; // 「いずれか ①②」の名札はお題の元素へ (S-10h2 ⑨)
-    if (saved) { setGoalQuality(saved, x.quality); t.open(saved); } // 完成形の品質はお題から (D-03d)
-    else { t.startTreeWith(props.topic.base, props.topic.ilvl); t.edit((d) => fillTopicDoc(d, x.aims, x.fractured!, x.from, x.quality)); } // 完成形の品質 (D-03d)
-  }
+  openTrees(x, props.topic.base, props.topic.ilvl); // 3 本をタブ 1〜3 に (D-33b)
   treeOn.value = true;
   // 挑戦中の木と動作の控えをサーバーへ (D-57b)。見本・終わった挑戦では送らない
-  if (!dev && !x.ended) { liveStart(props.topic.id, x.startedAt); if (multi) liveTree((x.cur ?? 0) + 1); }
+  if (!dev && !x.ended) { liveStart(props.topic.id, x.startedAt); liveTree((x.cur ?? 0) + 1); }
 }
 /**
  * スタートからやり直す (D-37j、11-10 オーナー「タイマーは進むけどスタートのやり直しができるボタンを最初のカードに」)。
@@ -171,7 +162,7 @@ function restart(): void {
   clearTimeout(saveT); saveFn = null;
   liveAct("restart");
   // 3 本の時は今の木だけ始め方の 2 段へ (ほかの木は残る、D-33b ③)。ほかに始めた木が無ければ前のまま
-  if (multi && slotsOf(tryOf.value).some((sl, i) => i !== (tryOf.value!.cur ?? 0) && !!sl.fractured)) {
+  if (slotsOf(tryOf.value).some((sl, i) => i !== (tryOf.value!.cur ?? 0) && !!sl.fractured)) {
     const clear = { fractured: undefined, from: undefined, tree: undefined, builtZ: undefined, run: undefined };
     if (dev) tryOf.value = { ...tryOf.value, ...clear };
     else { updateTry(props.topic.id, clear); const x = getTry(props.topic.id); if (x) tryOf.value = { ...x }; }
@@ -186,7 +177,7 @@ function restart(): void {
 }
 function pick(modId: string, from: StartFrom): void {
   // 3 本で木がもう開いている時は今のタブの木だけをお題の木に (D-33b ②)
-  const inTabs = multi && treeOn.value;
+  const inTabs = treeOn.value;
   if (dev && tryOf.value) { tryOf.value = { ...tryOf.value, fractured: modId, from }; if (inTabs) loadSlot(tryOf.value, { fractured: modId, from }, props.topic.base, props.topic.ilvl); else openTree(); return; }
   updateTry(props.topic.id, { fractured: modId, from });
   tryOf.value = getTry(props.topic.id);
@@ -238,8 +229,8 @@ watch(() => t.doc.value, (d) => {
   if (!treeOn.value) return;
   const x = tryOf.value;
   // 3 本: 始め方の前の木はお題のベースの空の木のまま (上に始め方の 2 段)。ほかの木は外れたらその木だけ戻す (D-33b ⑦)
-  if (multi && x && !x.fractured) { if (d.base !== props.topic.base) t.startTreeWith(props.topic.base, props.topic.ilvl); return; }
-  if (d.base !== props.topic.base || !d.memoAims?.length) { if (multi && x) loadSlot(x, slotsOf(x)[x.cur ?? 0]!, props.topic.base, props.topic.ilvl); else openTree(); return; }
+  if (x && !x.fractured) { if (d.base !== props.topic.base) t.startTreeWith(props.topic.base, props.topic.ilvl); return; }
+  if (d.base !== props.topic.base || !d.memoAims?.length) { if (x) loadSlot(x, slotsOf(x)[x.cur ?? 0]!, props.topic.base, props.topic.ilvl); else openTree(); return; }
   if (doneGate(d)) return; // 完成は押した箱だけ (D-35b ②。自動で付けない)
   clearTimeout(saveT);
   if (!dev) { saveFn = () => { updateTry(props.topic.id, { tree: JSON.stringify(toEleSlots(toRecipeV1(d))) }); void keepDailyBuilt(props.topic.id, d); }; saveT = window.setTimeout(flushSave, 500); } // 写し = 提出した時の形のまま開く用 (D-50h)
@@ -248,7 +239,7 @@ watch(() => t.doc.value, (d) => {
 /** 今の木を替える (D-33b ①)。今の木を書き切ってから、控えとタブを替える */
 function goTree(k: number): void {
   const x = tryOf.value;
-  if (!multi || !x || k === (x.cur ?? 0)) return;
+  if (!x || k === (x.cur ?? 0)) return;
   flushSave();
   if (dev) tryOf.value = swapSlot({ ...x }, k);
   else { switchTreeSlot(props.topic.id, k); const y = getTry(props.topic.id); if (y) tryOf.value = { ...y }; }
@@ -281,14 +272,14 @@ onBeforeUnmount(() => { liveStop(true); clearInterval(tick); clearTimeout(saveT)
 /** 今の木の 100 人の結果。画面で回した結果 (liveRun) が無ければ、その木の控え (木を替えても残す、D-33b ④) を木の形が回した時のままの時だけ */
 const run = computed((): { rate: number; cost: number | null } | null => {
   const r = liveRun.value;
-  if (r || !multi || !treeOn.value) return r;
+  if (r || !treeOn.value) return r;
   const kept = (dev ? tryOf.value : getTry(props.topic.id))?.run;
   return kept && kept.key === runKeyOf(t.doc.value) ? { rate: kept.rate, cost: kept.cost } : null;
 });
 /** 3 本の木の提出の行 (D-33b ⑤)。タブ i = 木 i */
 const choices = computed(() => {
   const data = s.data.value, x = dev ? tryOf.value : getTry(props.topic.id);
-  if (!multi || !treeOn.value || !data || !x) return [];
+  if (!treeOn.value || !data || !x) return [];
   void tryOf.value; void x.run; void x.slots; void x.cur;
   const cur = x.cur ?? 0, docs = t.tabDocs.value.map((d, i) => (i === cur ? t.doc.value : d));
   return treeChoices(data, x, docs, run.value);
@@ -316,17 +307,14 @@ const asking = ref<{ cost: number | null; rate: number } | null>(null);
 const doneShown = ref<{ cost: number | null; rate: number } | null>(null);
 function submit(): void {
   if (over.value || !canSubmit.value) return;
-  if (multi) { flushSave(); asking.value = { ...(run.value ?? { rate: 0, cost: null }) }; return; } // 3 本: 木は窓で選ぶ (D-33b ⑤)
-  const r = run.value;
-  if (!r || unmet.value.length) return;
-  asking.value = { ...r };
+  flushSave(); asking.value = { ...(run.value ?? { rate: 0, cost: null }) }; // 3 本: 木は窓で選ぶ (D-33b ⑤)
 }
 /** 提出の窓で選んだ木を今の木にしてから送る (D-33b ⑤。送るのは今の木の控え) */
 function pickTree(k: number): void { goTree(k); flushSave(); }
 /** 「これで提出」を押せるか。3 本の時は最終チェックを通った木が 1 本でもあれば (D-33b ⑤) */
-const canSubmit = computed(() => (multi ? choices.value.some((c) => c.ok) : !!run.value && !unmet.value.length));
+const canSubmit = computed(() => choices.value.some((c) => c.ok));
 // 回した結果を木の控えへ (D-33b ④)
-watch(liveRun, (r) => { if (r && multi && !dev && tryOf.value && !over.value) updateTry(props.topic.id, { run: { ...r, key: runKeyOf(t.doc.value) } }); });
+watch(liveRun, (r) => { if (r && !dev && tryOf.value && !over.value) updateTry(props.topic.id, { run: { ...r, key: runKeyOf(t.doc.value) } }); });
 /** 出した: 挑戦は終わり (木は見るだけ・札も窓も出ない)。控えの中身は daily-api が書き替えたので写し直して画面に効かせる */
 function submitted(): void {
   if (dev && tryOf.value && asking.value) { tryOf.value = { ...tryOf.value, ended: true, submitted: true, last: { ...asking.value, cost: asking.value.cost ?? 0, ms: 0, at: Date.now() } }; return; }
@@ -354,7 +342,7 @@ onBeforeUnmount(() => { sideObs?.disconnect(); });
 const actsTo = computed(() => (sideShut.value ? "[data-daily-play] [data-tree-frame]" : "[data-daily-play] [data-tree-side]"));
 /** このお題を回す人数 (D-58e、11-27 のお題から 50 人) */
 const runN = runNOf(props.topic.id);
-const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : multi ? (canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回して、狙いを満たさない完成の箱を無くすと出せる)`, `No tree has passed the final check (run ${runN} crafters with no finished box missing a target)`)) : unmet.value.length ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : !run.value ? tr(`${runN} 人回すと提出できる`, `Run ${runN} crafters to submit`) : ""));
+const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回して、狙いを満たさない完成の箱を無くすと出せる)`, `No tree has passed the final check (run ${runN} crafters with no finished box missing a target)`)));
 /** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
 function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
 /** 提出して終わった挑戦の一言 (今の記録は端末の控え = サーバーの返り) */
@@ -396,7 +384,7 @@ const REFUSED: Record<StartError, () => string> = {
       </div>
       <div class="daily-time" data-daily-time><small>{{ tr("残り時間", "Time left") }}</small><b v-if="tryOf?.ended" data-daily-time-ended>{{ tr("終了", "Over") }}</b><b v-else role="timer" :aria-label="tr(`残り ${clock}`, `${clock} left`)">{{ clock }}</b></div>
       <div class="daily-band-score">
-        <div v-if="treeOn && (multi || !picking)" class="daily-acts daily-acts-top" data-daily-acts>
+        <div v-if="treeOn" class="daily-acts daily-acts-top" data-daily-acts>
           <button type="button" class="g-btn-red" data-daily-submit :disabled="over || !canSubmit" :title="submitTitle" @click="submit">{{ tr("これで提出", "Submit this") }}</button>
           <button v-if="!over" type="button" class="daily-acts-giveup" data-daily-giveup @click="giving = true">{{ tr("諦める", "Give up") }}</button>
         </div>
@@ -414,12 +402,12 @@ const REFUSED: Record<StartError, () => string> = {
     <!-- 完成を押した時の精査の訳 (D-35b ③)。注意書きと同じ金の縦線の枠 -->
     <p v-if="doneNote && treeOn && !over" data-daily-done-note class="daily-note daily-done-note" role="alert"><span aria-hidden="true">⚠</span><span>{{ doneNote }}</span></p>
 
-    <DailySubmitAsk v-if="asking" :id="topic.id" :open="!!asking" :cost="asking.cost" :rate="asking.rate" :shown="doneShown" :dev="!!dev" :choices="multi ? choices : undefined" :pick-tree="pickTree" @close="asking = null" @done="submitted" />
+    <DailySubmitAsk v-if="asking" :id="topic.id" :open="!!asking" :cost="asking.cost" :rate="asking.rate" :shown="doneShown" :dev="!!dev" :choices="choices" :pick-tree="pickTree" @close="asking = null" @done="submitted" />
     <p v-if="devNoAims" class="daily-note">{{ tr("開発の見本: このお題の狙いが見えない (締めた日のお題か、この端末で始めたお題の id を q に)。", "Dev sample: this topic's targets aren't visible (use a closed day's id or one you started here).") }}</p>
-    <DailyTreeTabs v-if="multi && treeOn" :choices="choices" :cur="tryOf?.cur ?? 0" @go="goTree" />
+    <DailyTreeTabs v-if="treeOn" :choices="choices" :cur="tryOf?.cur ?? 0" @go="goTree" />
     <DailyFracPick v-if="picking" :base="topic.base" :ilvl="topic.ilvl" :aims="tryOf!.aims" :quality="tryOf!.quality":initial-from="dev === 'frac' ? 'fractured' : undefined" :four-only="fourOnlyHere(topic.id)" :day="topic.id" @pick="pick" />
     <!-- 3 本の時は始め方を選ぶ間も木の画面を残す (外すとシミュの木のタブが白紙に戻る、D-33b) -->
-    <SimTreePage v-if="treeOn && (multi || !picking)" v-show="!picking" />
+    <SimTreePage v-if="treeOn" v-show="!picking" />
     <p v-else-if="!refused && !picking && !treeOn" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
     <!-- 提出 (主) と諦める (控えめ) は完成形のカードの下。右の欄を閉じた時は木の枠の右上の「完成形」の下 (D-37m) -->
     <Teleport v-if="treeOn && !picking" defer :to="actsTo">

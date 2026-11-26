@@ -4,7 +4,6 @@
  */
 import { startOf, TREE_SCHEMA_N, type Aim, type TreeDoc, type TreeRarity } from "./tree-model";
 import { sideOfMod, type PatchData } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 
 /** フラクチャーの印 (完成の狙いのうち ✦ の候補。どれか 1 つが固定されればよい、10-23 オーナー) */
 export const fractureMarks = (d: TreeDoc): Aim[] => (d.memoAims ?? []).filter((a) => a.fractured);
@@ -23,10 +22,7 @@ export const START_JUNK = 0;
  */
 export function startRarity(d: TreeDoc, data?: PatchData | null): TreeRarity {
   if (startsFractured(d)) return "rare";
-  if (flag("startShape")) return shapeRarity(d, data);
-  if (fractureMarks(d).length) return "normal";
-  if (!startOf(d).mods.length) return "normal";
-  return d.goal?.rarity === "magic" ? "magic" : "rare";
+  return shapeRarity(d, data);
 }
 /** 始まりの MOD (＋ と外れ) の側ごとの数。data が無ければ側は分からない (null) */
 export function startSides(d: TreeDoc, data?: PatchData | null): { prefix: number; suffix: number; total: number } | null {

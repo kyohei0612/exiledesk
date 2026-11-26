@@ -8,7 +8,6 @@ import { bothOf, boxAims, kindOfHand, type Aim, type Hand, type TreeBox, type Tr
 import { CATALYSING, effectOf } from "./tree-hands";
 import type { StageItem } from "../../craft-stage/types";
 import { fromEleSlots } from "./tree-ele-slot";
-import { flag } from "../../../web/release-flags";
 
 export const RECIPE_V1 = "exiledesk-recipe/1";
 /** 箱 1 つの人の決め。at = 道の札、hand = 打つ手 (☑ は aims、触媒の前のカタリストは pre)、ほかは箱の印 */
@@ -124,7 +123,7 @@ export function toRecipeV1(d: TreeDoc): TreeDoc {
     if (b.noAutoBack) p.noAutoBack = true;
     if (b.ownTree) p.ownTree = true;
     if (b.touched && p.hand) p.touched = b.touched;
-    if (b.redoAt && p.hand && flag("sibOne")) p.redoAt = b.redoAt;
+    if (b.redoAt && p.hand) p.redoAt = b.redoAt;
     if (b.back && !b.autoBack && !b.handBack) { const to = b.back === "match" || b.back === "restart" ? b.back : keys.get(b.back); if (to) p.back = to; else orphans.push({ at, why: "back", raw: { back: b.back } }); }
     if (b.split) orphans.push({ at, why: "split", raw: { split: clone(b.split) } });
     if (b.check) orphans.push({ at, why: "check", raw: clone(b.checkRaw ?? null) });

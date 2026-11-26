@@ -14,7 +14,6 @@ import { computed, ref } from "vue";
 import { stepOf } from "../../../services/simulator/tree/tree-goal-stop";
 import { useTree } from "./use-tree";
 import { handLabel, handName, modShort } from "./tree-names";
-import { flag } from "../../../web/release-flags";
 import type { StopWinRow } from "../../../services/simulator/tree/tree-run-retry";
 import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
@@ -26,7 +25,6 @@ const emit = defineEmits<{ go: [id: string] }>();
 const t = useTree();
 const open = ref(false);
 /** 予測不可の呼び名・茶色 (S-33e ⑨、スイッチ unpredict。オーナー 11-25「止まりが0人だけど止まりって出るの違うね。これ予測不可の話でしょ」) */
-const odd = flag("unpredict");
 type Kind = "goal" | "ess" | "low";
 const rows = computed(() => ([["goal", props.goalStop], ["ess", props.essStop], ["low", props.lowStop]] as const)
   .flatMap(([kind, m]) => Object.entries(m ?? {}).map(([id, n]) => ({ id, n, kind: kind as Kind })))
@@ -35,7 +33,7 @@ const total = computed(() => rows.value.reduce((a, r) => a + r.n, 0));
 const hand = (id: string): string => { const h = t.doc.value.boxes[id]?.hand; return h ? handLabel(h) : ""; };
 /** 案イの組 (止めた手 × 原因 × 打てなかった手)。多い順に 3 組まで、残りは「ほか n 回」 */
 const WIN_MAX = 3, MOD_MAX = 3;
-const cards = computed(() => (flag("stopWin") && props.win ? Object.values(props.win) : []).filter((r) => t.doc.value.boxes[r.at]?.hand).sort((a, z) => z.n - a.n));
+const cards = computed(() => (props.win ? Object.values(props.win) : []).filter((r) => t.doc.value.boxes[r.at]?.hand).sort((a, z) => z.n - a.n));
 const restN = computed(() => cards.value.slice(WIN_MAX).reduce((a, r) => a + r.n, 0));
 /** 邪魔した MOD の短い名前 (木の札と同じ modShort) */
 const modName = (id: string): string => modShort(t.aimShort({ modId: id, tier: 1 } as Aim));
@@ -68,12 +66,12 @@ function line(id: string, n: number, kind: Kind): string {
 <template>
   <div v-if="total" data-tree-goal-stop class="mt-1">
     <template v-if="cards.length">
-      <TreeRunCard v-for="r in cards.slice(0, WIN_MAX)" :key="`${r.kind}|${r.at}|${r.hand ?? ''}`" data-tree-stop-win :data-kind="r.kind" :tone="odd ? 'odd' : 'stop'" :n="r.n" :unit="tr('回', '')" :label="odd ? tr('予測不可', 'unpredictable') : tr('止まり', r.n === 1 ? 'stop' : 'stops')" @go="emit('go', r.box && r.kind === 'ess' && t.doc.value.boxes[r.box] ? r.box : r.at)">
+      <TreeRunCard v-for="r in cards.slice(0, WIN_MAX)" :key="`${r.kind}|${r.at}|${r.hand ?? ''}`" data-tree-stop-win :data-kind="r.kind" tone="odd" :n="r.n" :unit="tr('回', '')" :label="tr('予測不可', 'unpredictable')" @go="emit('go', r.box && r.kind === 'ess' && t.doc.value.boxes[r.box] ? r.box : r.at)">
         {{ tr(`${headOf(r).step} 段目 `, `Step ${headOf(r).step} `) }}<span class="text-sky-300">{{ headOf(r).name }}</span><span class="whitespace-nowrap">{{ headOf(r).text }}</span>
         <template v-if="subOf(r)" #sub>{{ subOf(r) }}</template>
         <template #more>↻ {{ tr(`そのたび最初から作り直す (1 人 ${goalRetryMax()} 回まで)`, `Each time the run restarts from the start (up to ${goalRetryMax()} per run)`) }}</template>
       </TreeRunCard>
-      <p v-if="restN" class="mt-0.5 text-[10px]" :class="odd ? 'text-[#d8bf9c]/75' : 'text-red-200/75'">{{ tr(`ほか ${restN} 回`, `${restN} more`) }}</p>
+      <p v-if="restN" class="mt-0.5 text-[10px] text-[#d8bf9c]/75">{{ tr(`ほか ${restN} 回`, `${restN} more`) }}</p>
     </template>
     <div v-else class="border-t border-rose-400/25 pt-1">
       <div class="flex items-center gap-2 text-[12px] text-rose-100">

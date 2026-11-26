@@ -11,9 +11,6 @@ import type { Aim, TreeDoc } from "./tree-model";
 import { aimsOf } from "./tree-sample";
 import { sameAimMod } from "./tree-hand-core";
 import { isEleMark, markModId, markOf } from "./tree-ele-mark";
-import { familiesOf } from "../../craft-stage/engine";
-import { isMissMod, missAims } from "./tree-miss";
-import { aimFams } from "./tree-junk-frame";
 import { goalFluxAims } from "./tree-goal-flux";
 
 export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key);
@@ -57,20 +54,6 @@ export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
     if (!marked.some((m) => !after.some((x) => aimHits(x, { modId: m.modId, minTierIndex: 0 }, { data })))) return [];
   } else if (![...prev].some((id) => onMark(before, id) && !onMark(item, id))) return [];
   return fluxAims(data, doc).filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => markOf(doc, a));
-}
-/**
- * (S-31h ⑤、スイッチ fluxLow) 品がフラックスで変わった MOD で、完成形の狙い (「いずれか」は除く) の系統を段の足りない形で持つ狙いの modId (並べて , つなぎ。無ければ "")。
- * 外れと同じ中身に見えても以後その狙いは付かないので、持つ箱と持たない箱を同じ枠にしない (tree-judge の fitsBox)。カードは名前 +「低ティア」(tree-row-tags)
- */
-export function fluxLowKey(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined): string {
-  const all = item ? [...item.prefixes, ...item.suffixes].filter((m) => m.convertedBy === "flux" && !m.unrevealed) : [];
-  if (!item || !all.length) return "";
-  // 完成形に置いたフラックス (S-31k) で変えた狙いに段以上で当たる MOD は、狙いどおりに変わった物なので低い段にしない。持つ箱は外れの箱と別の枠 (印 goalFlux)
-  const ok = goalFluxAims(data, doc), okMiss = ok.length ? missAims(data, ok) : null, good = (m: StageMod): boolean => !!okMiss && !isMissMod(m, okMiss, item);
-  const conv = all.filter((m) => !good(m)), mark = all.some(good) ? ["goalFlux"] : [];
-  // 段の足りない形 = 狙いの系統で、狙いの外れの式 (isMissMod) に当たる変わった MOD (tree-low-tier の holdsLowTier と同じ見方を変わった MOD だけで)
-  const low = (a: Aim): boolean => { const fams = new Set(aimFams(data, a)), x = missAims(data, [a]); return conv.some((m) => { const md = data.mods.get(m.modId); return !!md && familiesOf(md).some((f) => fams.has(f)) && isMissMod(m, x, item); }); };
-  return [...(doc.memoAims ?? []).filter((a) => !a.anyEle && low(a)).map((a) => a.modId).sort(), ...mark].join(",");
 }
 /** 棚で打たせない理由: 狙いか名前の出ている (named) 耐性の MOD が無ければ打てない (「外れ MOD」の札の物は数えない)。フラックスでなければ null */
 export function fluxBlock(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined, key: string, named?: ReadonlySet<string> | null): string | null {

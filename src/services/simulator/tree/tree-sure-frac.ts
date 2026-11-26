@@ -11,7 +11,6 @@ import { FRACTURE_POOL } from "../sim-odds";
 import { newlyFractured } from "./tree-frac-pick";
 import { effectOf, engineOmens } from "./tree-hands";
 import { boxAims, fractureMarks, startsFractured, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 
 /**
@@ -26,7 +25,7 @@ export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
  * (S-41b、スイッチ startShape) 印の無い木の乱数のフラクチャーも外れの箱を出さず、狙い MOD が固定された結果だけ・使う物は 3 回分 (確定フラクチャーと同じ 1 つの決まり)。
  * 印の木と違い、狙いごとの箱は分けたまま (☑ ありは ☑ の箱、狙い無しは固定されうる完成の狙いごとの箱)
  */
-export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => flag("startShape") && !!h && effectOf(h.currency) === "fracture" && !fractureMarks(doc).length;
+export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => !!h && effectOf(h.currency) === "fracture" && !fractureMarks(doc).length;
 /** 印の無い木のフラクチャーの手の箱の当たりの札 (子の当たりの箱の狙い) */
 export const fracKidAims = (doc: TreeDoc, boxId: string): Aim[] => (doc.boxes[boxId]?.outs ?? []).flatMap((o) => { const c = doc.boxes[o]; return c?.out === "hit" ? boxAims(c) : []; });
 /** 固定されてよい狙い: ✦ の印、印の無い木は own (子の当たりの箱の札)、無ければ完成の狙い全部 */

@@ -9,7 +9,6 @@ import { computed } from "vue";
 import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, multiFracWhite, START_JUNK, startOf, startRarity, type Aim, type TreeStart } from "../../../services/simulator/tree/tree-model";
 import { startFitsMagic } from "../../../services/simulator/tree/tree-model-start";
-import { flag } from "../../../web/release-flags";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOf, tr } from "../../../i18n/lang";
@@ -25,8 +24,7 @@ const marks = computed(() => fractureMarks(t.doc.value));
 /** 始まりの形を書き換える (前の版の形は先に今の形へ。レアリティは印と＋から決まる。1 つ戻すで戻せる) */
 function change(fn: (x: TreeStart) => void): void { t.edit((d) => { migrateStart(d); fn(d.start!); d.start!.rarity = startRarity(d, s.data.value); }); }
 /** (S-12c・S-12d、スイッチ startShape) フラクチャー済みから始めない木は ＋MOD の数と側で格、マジックに入る形はマジック / レアを選べる */
-const shape = flag("startShape");
-const fromWhite = computed(() => shape && !(marks.value.length && st.value.from !== "four"));
+const fromWhite = computed(() => !(marks.value.length && st.value.from !== "four"));
 const fitsMagic = computed(() => startFitsMagic(t.doc.value, s.data.value));
 /** このベースにマジックがあるか (E-18c の白・マジックの無いベースはエンジンの新品がレアから。選びを出さない) */
 const magicBase = computed(() => !!s.data.value && freshItem(s.data.value, t.doc.value.base, t.doc.value.itemLevel, "magic").rarity === "magic");

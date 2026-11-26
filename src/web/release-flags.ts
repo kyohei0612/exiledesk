@@ -33,7 +33,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.814 シミュの側のお告げの削減も外れの MOD レベルで分ける S-65c7 ① (whittleSideLv)・削減の外れに完成形の狙いを入れない S-65b ⑤ (whittleGoalJunk)・削減の外れの割合を「いずれか」の結びで S-65b ⑤ (whittleFirstLv)・完成形の耐性フラックスを「付ける ⌄」から、木のフラックスはほかの手と同じ S-31k ①③・S-31h ⑤⑥ (fluxBtn)。オーナー 11-26「たてて」、ブラック 180
   "whittleSideLv", "whittleGoalJunk", "whittleFirstLv", "fluxBtn",
   // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare)・デイリーの 100 人回しの運を品の場 × 手で D-58d (dailyField、日の門 2026-11-26)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
-  "fluxLow", "dailyLowValue", "sameSmpOnce", "beforeOnce", "sideOnce", "foldPre", "effectMemo", "pageWOnce", "rowsOnce", "wayFast", "outsShare", "dailyField", "goalLowValue",
+  "dailyLowValue", "sameSmpOnce", "beforeOnce", "sideOnce", "foldPre", "effectMemo", "pageWOnce", "rowsOnce", "wayFast", "outsShare", "dailyField", "goalLowValue",
   // 0.1.812 シミュの完成形に耐性フラックス S-31k (goalFlux)・手の札の札を下の 1 行へ S-142s2 (backUnder)・スマホの縦の案内の間は組まない U-53d2b (guideBuildLater)・スマホの木の重さ U-53d2・S-09c2・S-196k (guideNoTree・paneHold・guideTiltStop・busySpin)・デイリーの初心者コース D-39 (dailyEasy)。オーナー 11-26「だして」、ブラック 177
   "goalFlux", "backUnder", "guideBuildLater", "guideNoTree", "paneHold", "guideTiltStop", "busySpin", "dailyEasy",
   // 0.1.811 シミュの木を完成の印が無くても組んだ枝のまま描く S-142n4b (builtShow)・100 人回すの間は中止を動かさない S-70e ③ (runHold)・768 の境をやめ画面の形を 1280 の 1 本に U-53e (twoOnly)・帯の右の組の固定 S-94k2 (barRight)。オーナー 11-26「それ出しておk完了にしちゃおう」「あってる」、ブラック 175
@@ -43,7 +43,6 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.807 シミュの木の兄弟の重ねで後ろの枠が深い時は重ねない S-28h ④ (sibDeeper)。オーナー 11-25「ア」「見た目おｋ」「出して」、ブラック 173
   "sibDeeper",
   // 0.1.806 シミュの狙いの段を 1 つずつ外す S-38c ③ (tierSkip)・スタートの格と外れ MOD S-12c・S-12d・S-12e (startShape)。オーナー 11-25「見た目おｋ」「5 つとも OK」「出し待ち出して」、ブラック 173
-  "tierSkip", "startShape",
   // 0.1.805 シミュの枝不足 S-60e2・S-201f (wayBranch)・シミュのジュエルを灰色・選べない S-12f・U-16 (jewelLock)・返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む U-36 (replySignal)。オーナー 11-25「不足枝おｋ」「ジュエルおｋ」「返事だけの道おｋ」「出して」、ブラック 172
   "wayBranch", "jewelLock",
   // 0.1.804 シミュの予期せぬ狙いのカードを「予測不可」・茶色に S-33e ⑨ (unpredict)・止まりカード・押すとその箱へ・「不具合を送る」S-72h (stopCard)。オーナー 11-25「見た目おｋ」「止まりカード見た目おｋ」「出して」、ブラック 171
@@ -51,23 +50,15 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.789 チュートリアルを画面から隠す T-40 (tutHide、オーナー 11-24「見た目おｋ」「入ったら出して」)。ブラック 161
   "tutHide",
   // 0.1.786 デイリーの挑戦の木を最初から 3 本・提出で木を選ぶ D-33b (dailyTrees、オーナー 11-23「出しておｋ3つ」)。ブラック 159
-  "dailyTrees",
   // 0.1.774 シミュの木の並べ (trunkShallow〜busMidTag)・カタリストの札・消去の畳み・いずれか 2 本の番号 (eleNoMark)・倍率 50% (openHalf)・デイリーの写し (dailyPastKeep)・デイリーのいずれか (dailyEleAll・dailyEleReason)。オーナー 11-23「済んだらリリースでおｋ」、ブラック 150。fracture3 は入れない
-  "dailyEleReason", "dailyEleAll",
   // 0.1.751 格の持ち替えで下を残す・お告げの引き継ぎ (S-57d2)・いずれかの元素耐性の結び (S-10h2)・完成形の冒涜 (E-60c)・止まりの 1 行 (S-72f)・当たりを側ごとの箱に (S-65e)・フラクチャー後のカオス (S-10g)・削減の枝 (S-65c6・S-190d2)・兄弟枠 (S-190d)・完成見本の段の札 (S-78h)・隠れた行き先の手の札 (S-142n2)。オーナー 11-18「だして」、ブラック 135
-  "goalTierEdge",
   // 0.1.718 デイリーの完成の判定 (値の下限・完成を押した時に比べる、11-13 のお題から)・完成の仕組みの注意書き・エミュから「デイリーに投稿 →」・投稿の中のエミュは別の品・投稿を止めるのは MOD の数が足りない時だけ・貼った品の 2 行で 1 つの MOD・無限のエッセンスの手の窓・縮めた木の写しの窓・開き直しの決めの写し・クラフト箱の知らせの品の絵と貼った文の控え (オーナー 11-12「全部実装終わったら出していいよリリース今やってるやつ」、ブラック 90 の合図)
-  "dailyDoneCheck", "dailyLowHit",
   // 0.1.773 デイリーの忍者産のお題の火・冷気・雷耐性を「いずれかの元素耐性」で狙う・数える D-06c (オーナー 11-20 夜「おk 出して」、ブラック 143)
-  "dailyEleAny",
   // 0.1.798 デイリーの 100 人回しの運を箱の名前でなく手の道筋で決める D-58b (オーナー 11-25「デイリー出して新しいやり方で回してみて」、ブラック 166)
-  "pathRng",
   // 0.1.800 デイリーの箱の投稿で「聖別あり難易度」= フラクチャーできない MOD を 1 つまで選べる D-14f・D-03g (オーナー 11-25「おｋ　その形で」「出して」、ブラック 168)
-  "dailySanctPost",
   // 0.1.802 シミュの最終チェックの刺し忘れの窓 S-201d・S-201e / 止まりの窓と要確認 S-33e ⑧・S-201 ③ / 木の同じ枠 S-51d・S-60e / 当たりの箱を畳まない S-142s / 兄弟を 1 本に S-190d・S-28h ④ (オーナー 11-25「よしだそうか」、ブラック 169)
-  "checkMissOpen", "stopWin", "wayJoin", "pointShow", "sibOne",
+  "stopWin",
   // 0.1.803 シミュの木の同じ中身の箱は 1 回だけ描く・同じ枠を 2 つ指す時は線 2 本 (水色・緑) S-51g (オーナー 11-25「出して　合格」、ブラック 170)
-  "sameOnce",
 ]);
 
 /** 開発版・手元の dev サーバー (OK 待ちの物も全部入る) */

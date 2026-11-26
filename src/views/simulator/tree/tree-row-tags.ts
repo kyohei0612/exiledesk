@@ -195,11 +195,9 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       const t = out.get(m.modId);
       const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
-      // (S-31h ⑤、スイッチ fluxLow) フラックスで変わった狙いの系統の MOD は名前のまま、札「低ティア」(乗せると完成形の段)。外れ MOD にしない
       // スイッチ fluxBtn の間はフラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
       if (flag("fluxBtn")) { if (low) out.set(m.modId, { ...t!, text: tr("外れ MOD (低ティア)", "Miss (low tier)") }); }
       else if (m.convertedBy === "flux" && goalFluxed(d, doc, m, it)) out.delete(m.modId); // 完成形に置いたフラックス (S-31k) で狙いどおりに変わった MOD は名前のまま
-      else if (low && m.convertedBy === "flux" && flag("fluxLow")) out.set(m.modId, { text: tr("低ティア", "Low tier"), tone: "warn", title: tr(`フラックスで変わった ${mt}。完成形の段 (${useTree().aimShort(low)}) に届かない (以後この狙いは付かない)`, `${mt} (converted by a flux) is below the goal tier (${useTree().aimShort(low)}); this target can no longer be added`) });
       else if (low) out.set(m.modId, { ...t!, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
     }
   }

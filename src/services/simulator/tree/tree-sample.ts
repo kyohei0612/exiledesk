@@ -30,7 +30,7 @@ import { clearRolls, handOut, rollAt, type Roll } from "./tree-rolls";
 import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine";
 import { noMarkFrac, sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
-import { stampEleNos } from "./tree-miss"; import { flag } from "../../../web/release-flags";
+import { stampEleNos } from "./tree-miss";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
 /** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、S-71b) */
@@ -203,7 +203,7 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   // 作り方 (ルーン → 指名の MOD、マジックはノーマルから) はエンジンの入口の startWith (B10 10-22)
   // フラクチャー前から (印あり・start.from four) は必ず白 (ノーマル)。始まりの MOD も付けない (10-24 夜オーナー)
   // (S-12c、スイッチ startShape) ✦ の印のある白ベースからの木も ＋MOD を付けたまま、格は数と側で (レアを選んだ時だけレアの新品から)
-  if (!startsFractured(doc)) return withJunk(data, doc, startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: marks.length && !flag("startShape") ? [] : st.mods, runes: st.runes }, rng), rng);
+  if (!startsFractured(doc)) return withJunk(data, doc, startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: st.mods, runes: st.runes }, rng), rng);
   // ルーンを先に差したレアから (ソケットは規格外の数のまま、ルーンの MOD の候補のルーンは付く時に入れ替わる)
   const pre = startWith(data, doc.base, doc.itemLevel, { rarity: "rare", mods: [], runes: st.runes }, rng);
   if (pre.note) return pre;
@@ -222,7 +222,7 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
  */
 function withJunk(data: PatchData, doc: TreeDoc, s: Sample, rng: () => number): Sample {
   const j = startOf(doc).junk;
-  if (!flag("startShape") || s.note || !j || !((j.prefix ?? 0) + (j.suffix ?? 0))) return s;
+  if (s.note || !j || !((j.prefix ?? 0) + (j.suffix ?? 0))) return s;
   const avoid = [...(doc.memoAims ?? []), ...startOf(doc).mods].map((a) => ({ modId: a.modId, tier: a.tier }));
   let item = s.item;
   for (const side of ["prefix", "suffix"] as const) for (let i = 0; i < (j[side] ?? 0); i++) {

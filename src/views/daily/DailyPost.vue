@@ -19,18 +19,12 @@ import { cardOfScreen } from "./daily-post-card";
 import { floorAims } from "./daily-gen";
 import { allMods } from "../../services/craft-stage/engine";
 import DailyAimCard from "./DailyAimCard.vue";
-import { elePostOn } from "./daily-ele";
-/** 投稿はお題にする時に火・冷気・雷を「いずれか」で持つので、確かめのカード (送る絵もこのカードを読む) も「いずれか」で (D-06e ②⑤) */
-const ELE_POST = elePostOn();
 import DailyNick from "./DailyNick.vue";
 import DailySanctPick from "./DailySanctPick.vue";
-import { flag } from "../../web/release-flags";
-/** 聖別あり難易度 (D-14f、スイッチ dailySanctPost) */
-const SANCT = flag("dailySanctPost");
 const sanctOn = ref(false);
 const sanctPick = ref<number | null>(null);
 /** 送る狙い: 聖別あり難易度で選んだ 1 つに印 noFrac (D-14f)。チェックだけで選ばない時は今のまま */
-const sentAims = (aims: readonly DailyAim[]): DailyAim[] => aims.map((a, i) => (SANCT && sanctOn.value && sanctPick.value === i ? { ...a, noFrac: 1 as const } : a));
+const sentAims = (aims: readonly DailyAim[]): DailyAim[] => aims.map((a, i) => (sanctOn.value && sanctPick.value === i ? { ...a, noFrac: 1 as const } : a));
 import CraftStage from "../craft-stage/CraftStage.vue";
 
 /** inEmu = このページの中でエミュを開いている (D-12)。中はいつものエミュの画面そのまま、上にデイリーの帯 1 本 */
@@ -130,9 +124,9 @@ const failText = (e: BoxError): string =>
         </div>
       </div>
       <!-- 狙いは完成形のカード (D-37e)。読めなかった行だけ文で下に -->
-      <DailyAimCard v-if="item.aims.length" data-daily-post-aims class="mb-3" :base="item.base" :ilvl="item.ilvl" :aims="item.aims" :fractured="fracs" :quality="item.quality" :ele="ELE_POST" />
+      <DailyAimCard v-if="item.aims.length" data-daily-post-aims class="mb-3" :base="item.base" :ilvl="item.ilvl" :aims="item.aims" :fractured="fracs" :quality="item.quality" ele />
       <p v-if="fracs.some(Boolean)" data-daily-post-frac-note class="mb-3 text-[14px] opacity-80">{{ tr("フラクチャーはお題には引き継がれません (挑戦する人が選びます)。", "Fractured mods aren't carried into the challenge (each challenger picks their own).") }}</p>
-      <DailySanctPick v-if="SANCT && item.aims.length" v-model:on="sanctOn" v-model:pick="sanctPick" :aims="item.aims" />
+      <DailySanctPick v-if="item.aims.length" v-model:on="sanctOn" v-model:pick="sanctPick" :aims="item.aims" />
       <!-- 読めなかった行は出さない (中の読みの都合を見せると混乱する。D-14b、オーナー 11-25 案イ)。読めた MOD だけがカードに出てお題になる -->
       <label class="mb-3 block text-[14px]">{{ tr("ひと言 (なくてもよい)", "A short note (optional)") }}
         <input v-model="note" data-daily-post-note type="text" maxlength="80" class="daily-input mt-1 w-full" />

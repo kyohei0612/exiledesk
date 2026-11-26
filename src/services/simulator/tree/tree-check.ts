@@ -175,7 +175,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
 
   // 0b の続き (S-201d): 戻り先のすぐの手は打てても、戻り先に差さっているルーンがこの箱の品に無く、そのルーンが無いと戻り先から下の手が打てない
   // (アストリッドの創造性が無いまま合流して 2 つ目のエッセンスで止まる、11-24)。0b と同じく止まりで、最終チェックの窓 (TreeRuneAsk) が数えるので種類は runeMiss (未設定に数える)
-  if (flag("checkMissOpen")) for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && x.kind === "open")) add(m.from, "runeMiss", runeMissText(doc, m));
+  for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && x.kind === "open")) add(m.from, "runeMiss", runeMissText(doc, m));
 
   // 1) 形だけで分かる穴: 決めていない芽・MOD を選んでいない当たり
   // 始まりの MOD は自由 (無くてよい、10-22 オーナー)。付けられない時は見本の理由を出す
@@ -245,8 +245,8 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     if (b.back || b.split) add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
     else if (b.hand && b.outs.every((o) => !reach.has(o))) {
       // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミス (S-201e)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる。
-      // スイッチ stopWin の間は未設定でなく要確認 (輪・届かないと一緒に tree-confirm で道ごとに数える、S-201 ③)
-      if (flag("checkMissOpen") && b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, flag("stopWin") ? "noAimSwap" : "open", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
+      // 未設定でなく要確認 (輪・届かないと一緒に tree-confirm で道ごとに数える、S-201 ③)
+      if (b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, "noAimSwap", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
       else add(b.id, "noDone", tr("この先は完成の箱へ一度も着かない", "Nothing below this ever reaches a done box"));
     }
   }

@@ -76,7 +76,7 @@ function place(): void {
   modTop.value = mid(sep);
   balanceRows(card);
 }
-/** 段の札を枠ぎりぎりに寄せた時 (S-78h、スイッチ goalTierEdge)、MOD の行の右の空きの幅をその行の左の札と同じにして、MOD の文をカードの真ん中にそろえる
+/** 段の札を枠ぎりぎりに寄せた時 (S-78h)、MOD の行の右の空きの幅をその行の左の札と同じにして、MOD の文をカードの真ん中にそろえる
  *  (11-18 オーナー「MOD名の真ん中ちょっとずれてる？」。札の幅は行ごとに違う = P1 と「S3 以上」で文が左右に揺れていた) */
 function balanceRows(card: HTMLElement): void {
   // (U-53d3 ②、スイッチ rowsOnce) 行ごとに読んで書くと次の行の読みで頁を並べ直すので、全部の行の札の幅を先に読んでから書く (行の札の幅はほかの行の右の空きで変わらない)
@@ -135,8 +135,7 @@ onBeforeUnmount(() => ro?.disconnect());
 </template>
 
 <style>
-/* 段の札 (P1・S1・P3 以上・P·S✦・暗黙) をカードの左の枠ぎりぎりに寄せ、札と MOD の文の間を空けて文の欄を横に広くする (S-78h、スイッチ goalTierEdge =
-   <html data-flag-goaltieredge>。シミュの右の列・デイリーの挑戦の札とも)。MOD の文の寄せは今どおり真ん中。
+/* 段の札 (P1・S1・P3 以上・P·S✦・暗黙) をカードの左の枠ぎりぎりに寄せ、札と MOD の文の間を空けて文の欄を横に広くする (S-78h。シミュの右の列・デイリーの挑戦の札とも)。MOD の文の寄せは今どおり真ん中。
    11-18 オーナー「完成形のスナップ左詰めってMOD文字じゃなくてP1とS1とかを文字と近すぎるから枠ぎりぎりに表示してMODの横広く見せたいって意味ね」。
    札の列 (w-6 / w-9) は札の長さまで広げる (「S3 以上」は w-9 より長く、真ん中寄せの文の下に隠れていた)。カードの名前・種類の行は変えない */
 :root:root [data-tree-goal] [data-stage-card] .space-y-1.px-4 { padding-left: 3px; padding-right: 3px; }

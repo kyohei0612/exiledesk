@@ -4,7 +4,6 @@
  * (おすすめ = やり直す前に使った費用はその人の費用に足す・1 人 3 回まで、超えたら止まりで終わり)。tree-run.ts が 500 行に届いたので分けた。
  */
 import { mulberry32 } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 import { pathKeyOf } from "./tree-run-path";
 import { fieldKeyOf } from "./tree-run-field";
 import type { StageItem } from "../../craft-stage/engine";
@@ -17,7 +16,7 @@ import type { Hand, TreeDoc } from "./tree-model";
 // 同じ人が同じ場に同じ手で k 回目に来たら同じ列の k 番目。"start" (始めの品・作り直し) は item が無いので今のまま
 export function boxStreams(seed: number, i: number, doc?: TreeDoc, field?: boolean): (box: string, item?: StageItem, hand?: Hand | null) => () => number {
   const m = new Map<string, () => number>(), keys = new Map<string, string>();
-  const keyOf = (box: string): string => { if (!doc || !flag("pathRng")) return box; const hit = keys.get(box); if (hit !== undefined) return hit; const k = pathKeyOf(doc, box); keys.set(box, k); return k; };
+  const keyOf = (box: string): string => { if (!doc) return box; const hit = keys.get(box); if (hit !== undefined) return hit; const k = pathKeyOf(doc, box); keys.set(box, k); return k; };
   return (box, item, hand) => {
     const key = field && item ? fieldKeyOf(item, hand ?? null) : keyOf(box);
     let f = m.get(key);
@@ -30,9 +29,9 @@ export function boxStreams(seed: number, i: number, doc?: TreeDoc, field?: boole
   };
 }
 
-/** やり直しの上限 (1 人あたり。超えたら止まりで終わる)。止まりの窓 (スイッチ stopWin) の間は 10 回 (オーナー 11-25「予期せぬ起こったらやり直してくれ進むまで。10回上限にしようか」) */
+/** やり直しの上限 (1 人あたり。超えたら止まりで終わる)。止まりの窓では 10 回 (オーナー 11-25「予期せぬ起こったらやり直してくれ進むまで。10回上限にしようか」) */
 export const GOAL_RETRY_MAX = 3;
-export const goalRetryMax = (): number => (flag("stopWin") ? 10 : GOAL_RETRY_MAX);
+export const goalRetryMax = (): number => 10;
 
 /** 予期せぬ狙い MOD で止まった時の中身 (止まりの窓 S-33e ⑧、スイッチ stopWin): hand = 打てなかったエッセンス / 合金の鍵 (ess だけ)・mod = 邪魔した (先に付いた) MOD */
 export interface OddWhat { hand?: string; mod?: string; /** 打てなかったエッセンス / 合金の箱 */ box?: string }
@@ -91,8 +90,8 @@ export function firstTryRun<P extends RetryPart>(one: () => P, capDiv: number, c
 export function stopCounts(people: readonly (RetryPart & { at: string })[]): { goalStop: Record<string, number>; essStop: Record<string, number>; lowStop: Record<string, number>; stuckOdd: Record<string, number>; stopWin?: Record<string, StopWinRow> } {
   const goalStop: Record<string, number> = {}, essStop: Record<string, number> = {}, lowStop: Record<string, number> = {}, stuckOdd: Record<string, number> = {};
   const add = (m: Record<string, number>, k: string): void => { m[k] = (m[k] ?? 0) + 1; };
-  // 止まりの窓 (スイッチ stopWin): 止めた手の箱 × 原因 × 打てなかった手ごとに回数と邪魔した MOD を数える
-  const win: Record<string, StopWinRow> | null = flag("stopWin") ? {} : null;
+  // 止まりの窓: 止めた手の箱 × 原因 × 打てなかった手ごとに回数と邪魔した MOD を数える
+  const win: Record<string, StopWinRow> = {};
   const addWin = (kind: StopWinRow["kind"], at: string, w?: OddWhat): void => {
     if (!win) return;
     const hand = kind === "ess" ? w?.hand : undefined, k = `${kind}|${at}|${hand ?? ""}`;

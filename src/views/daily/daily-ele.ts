@@ -1,5 +1,5 @@
 /**
- * daily-ele.ts — 忍者産のお題の火・冷気・雷耐性を「いずれかの元素耐性」で狙う (D-06c、スイッチ dailyEleAny、オーナー 11-20 夜「Aで」)。
+ * daily-ele.ts — 忍者産のお題の火・冷気・雷耐性を「いずれかの元素耐性」で狙う (D-06c、オーナー 11-20 夜「Aで」)。
  *
  * お題の狙いの JSON は変えない (印も持たせない)。お題が箱の投稿でない (忍者の週の型・予定から出た) 時だけ、
  * ① 挑戦の木の完成形の一般の火・冷気・雷の狙いを、シミュの「いずれかの元素耐性」(S-10h、tree-ele-any の tidyGoals) にする (✦ を付けた狙いは元素のまま)
@@ -11,7 +11,6 @@ import { anyEleMod, modListFor, type PatchData, type StageItem } from "../../ser
 import type { ModFold } from "../../components/for-share/mod-list/ModTable.vue";
 import { eleAnyText, setEleSinglesOff, tidyGoals } from "../../services/simulator/tree/tree-ele-any";
 import type { Aim } from "../../services/simulator/tree/tree-model";
-import { flag } from "../../web/release-flags";
 import { tr } from "../../i18n/lang";
 import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
 
@@ -24,13 +23,11 @@ let topicData: PatchData | null = null;
 export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchData | null, aims?: readonly { anyEle?: 1 }[] | null): void {
   on = eleTopicOf(fromBox, aims);
   if (data) topicData = data;
-  setEleSinglesOff(on && flag("dailyEleAll")); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 S-10h3)
+  setEleSinglesOff(on); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 S-10h3)
 }
 export const eleTopicNow = (): boolean => on;
 /** そのお題を「いずれか」で見せるか (setEleTopic と同じ決め。今のお題でないカード = 一覧・締めた日のお題のカードが使う) */
-export const eleTopicOf = (fromBox: boolean | null | undefined, aims?: readonly { anyEle?: 1 }[] | null): boolean => flag("dailyEleAny") && (fromBox === false || !!aims?.some((a) => a.anyEle));
-/** クラフト箱の投稿の画面: 投稿はお題にする時に「いずれか」で持つので、カードも「いずれか」で見せる (D-06e ②⑤、スイッチ dailyEleAll) */
-export const elePostOn = (): boolean => flag("dailyEleAny") && flag("dailyEleAll");
+export const eleTopicOf = (fromBox: boolean | null | undefined, aims?: readonly { anyEle?: 1 }[] | null): boolean => (fromBox === false || !!aims?.some((a) => a.anyEle));
 /**
  * 挑戦の帯の「MOD 一覧」: 一般の火・冷気・雷耐性を「いずれかの元素耐性」の 1 行に畳み、開かせない (D-06e ⑤。出やすさは 3 行の合計、表の foldShut)。
  * 今のお題を「いずれか」で見せる時 (eleAllOn) だけ。行が 2 つ未満なら畳まない
@@ -50,27 +47,26 @@ export const eleTopicData = (): PatchData | null => topicData;
 export const eleAim = (data: PatchData, a: { modId: string }): boolean => on && anyEleMod(data, a.modId);
 
 /**
- * お題を取り込む時 (16:00 の台本) に一般の火・冷気・雷耐性の狙いを「いずれか」で持つ (D-06e、スイッチ dailyEleAll。オーナー 11-21「自動で取得した瞬間にいずれか　に変えてね」)。
- * 印 anyEle を足し、字も「いずれかの元素耐性 (幅)%」に。modId は元の元素のまま (段の幅の鍵・古い画面の読み)。カオス・全て・2 元素・冒涜は今のまま。スイッチが切れている間はそのまま
+ * お題を取り込む時 (16:00 の台本) に一般の火・冷気・雷耐性の狙いを「いずれか」で持つ (D-06e。オーナー 11-21「自動で取得した瞬間にいずれか　に変えてね」)。
+ * 印 anyEle を足し、字も「いずれかの元素耐性 (幅)%」に。modId は元の元素のまま (段の幅の鍵・古い画面の読み)。カオス・全て・2 元素・冒涜は今のまま
  */
 export function eleAnyAims<A extends { modId: string; ja: string; en: string; anyEle?: 1 }>(data: PatchData, aims: readonly A[]): A[] {
-  if (!flag("dailyEleAll")) return [...aims];
   return aims.map((a) => (!a.anyEle && anyEleMod(data, a.modId) ? { ...a, anyEle: 1 as const, ja: eleAnyText(a.ja), en: eleAnyText(a.en) } : a));
 }
 
 // 「いずれか」で数える狙いの割り当て (完成の判定 ②) は当たりの判定の置き場 tree-hit の eleUnmet (オーナー 11-22、spec-fix-decisions.md の 3)。ここは eleAim で「どの狙いが『いずれか』か」を渡すだけ
 
 /**
- * 完成を押した時の訳 (D-35b ③) の狙いの名前: 「いずれか」で数える狙いは元素の語を「いずれかの元素耐性」に (完成形のカードと同じ字、番号は付けない。D-06c ⑥、スイッチ dailyEleReason)。
- * text = 木の狙いの短い名前 (aimShort)。それ以外の狙い・スイッチが切れている間はそのまま
+ * 完成を押した時の訳 (D-35b ③) の狙いの名前: 「いずれか」で数える狙いは元素の語を「いずれかの元素耐性」に (完成形のカードと同じ字、番号は付けない。D-06c ⑥)。
+ * text = 木の狙いの短い名前 (aimShort)。それ以外の狙いはそのまま
  */
-export const eleMissText = (data: PatchData, a: { modId: string }, text: string): string => (flag("dailyEleReason") && eleAim(data, a) ? eleAnyText(text) : text);
+export const eleMissText = (data: PatchData, a: { modId: string }, text: string): string => (eleAim(data, a) ? eleAnyText(text) : text);
 
 /**
- * D-06d (スイッチ dailyEleAll、オーナー 11-21「…それぞれ耐性を選ばせる必要ないよ」): フラクチャーを選ぶ画面も「いずれか」で見せ、押した行はそのまま ✦ (元素は選ばせない)。
+ * D-06d (オーナー 11-21「…それぞれ耐性を選ばせる必要ないよ」): フラクチャーを選ぶ画面も「いずれか」で見せ、押した行はそのまま ✦ (元素は選ばせない)。
  * 品に固める MOD はその行のお題の元の元素、木の完成形の ✦ は「いずれか」の ✦ (eleGoals)
  */
-export const eleAllOn = (): boolean => on && flag("dailyEleAll");
+export const eleAllOn = (): boolean => on;
 
 /**
  * お題の完成形のカード (一覧・締めた日の DailyAimCard、フラクチャーを選ぶ画面) の「いずれか」の行の札 (D-06c ④・D-06d ①)。カードの行は 1 か所ここで作る。
