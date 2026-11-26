@@ -21,6 +21,7 @@ import { eleDailyOn } from "../../../services/simulator/tree/tree-ele-any";
 import TreeTierBulk from "./TreeTierBulk.vue";
 import TreeOrbAsk from "./TreeOrbAsk.vue";
 import TreeGoalFlux from "./TreeGoalFlux.vue";
+import { flag } from "../../../web/release-flags";
 const tierOpen = ref(false);
 /** 段を下げた MOD (オーブをどうしますかの注意書きの対象、× で閉じる) */
 const orbAsk = ref<string[]>([]);
@@ -54,6 +55,8 @@ function place(): void {
   const w = wrap.value, card = w?.querySelector<HTMLElement>("[data-stage-card]");
   // 隠れていて大きさ 0 の間は測らない (0 で測ると札が見出しの帯の上に乗った、10-26 モンキー 8 の 3。見えたら下の ResizeObserver で測り直す)
   if (!card || !card.getBoundingClientRect().height) return;
+  // (U-53d3 ②、スイッチ rowsOnce) 札の並びの高さは区切り線の空きで変わらないので、書く前に読む (前は書いた後に読み、そのたびに頁を並べ直した)
+  const once = flag("rowsOnce"), bh0 = once ? modBtn.value?.offsetHeight ?? 0 : 0;
   // 縮めたカードの中の行も見た目の位置で測る (getBoundingClientRect)
   const mid = (e: Element | null | undefined): number | null => {
     if (!w || !e) return null;
@@ -68,7 +71,7 @@ function place(): void {
   // (行の右を空けると文が v-fit-text で縮んで読めない)。区切り線は縮めたカードの中なので px は ZOOM で割り戻す
   if (spaced && spaced !== sep) spaced.style.marginTop = spaced.style.marginBottom = "";
   spaced = sep as HTMLElement | null;
-  const bh = modBtn.value?.offsetHeight ?? 0; // 札の並び (ティア調整・MOD) の高さ
+  const bh = once ? bh0 : modBtn.value?.offsetHeight ?? 0; // 札の並び (ティア調整・MOD) の高さ
   if (spaced && bh) spaced.style.marginTop = spaced.style.marginBottom = `${Math.ceil(((bh + 4) / ZOOM - 8) / 2)}px`;
   modTop.value = mid(sep);
   balanceRows(card);
@@ -76,13 +79,17 @@ function place(): void {
 /** 段の札を枠ぎりぎりに寄せた時 (S-78h、スイッチ goalTierEdge)、MOD の行の右の空きの幅をその行の左の札と同じにして、MOD の文をカードの真ん中にそろえる
  *  (11-18 オーナー「MOD名の真ん中ちょっとずれてる？」。札の幅は行ごとに違う = P1 と「S3 以上」で文が左右に揺れていた) */
 function balanceRows(card: HTMLElement): void {
+  // (U-53d3 ②、スイッチ rowsOnce) 行ごとに読んで書くと次の行の読みで頁を並べ直すので、全部の行の札の幅を先に読んでから書く (行の札の幅はほかの行の右の空きで変わらない)
+  const once = flag("rowsOnce"), later: Array<[HTMLElement, string]> = [];
   for (const p of card.querySelectorAll<HTMLElement>(".space-y-1.px-4 p.flex")) {
     const kids = [...p.children].filter((e): e is HTMLElement => e.tagName === "SPAN");
     const lab = kids[0], txt = kids.find((e) => e.classList.contains("flex-1")), right = kids[kids.length - 1];
     if (!lab || !txt || !right || right === txt || right === lab) continue;
     const w = `${lab.offsetWidth}px`;
-    if (right.style.width !== w) right.style.width = right.style.minWidth = w;
+    if (once) later.push([right, w]);
+    else if (right.style.width !== w) right.style.width = right.style.minWidth = w;
   }
+  for (const [right, w] of later) if (right.style.width !== w) right.style.width = right.style.minWidth = w;
 }
 const modBtn = ref<HTMLElement | null>(null);
 let spaced: HTMLElement | null = null;
