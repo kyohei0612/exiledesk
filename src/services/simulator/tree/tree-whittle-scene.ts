@@ -9,7 +9,7 @@
 import type { PatchData } from "../../craft-stage/engine";
 import { aimedList, missAims, type MissAims } from "./tree-miss";
 import { aimKey, boxAims, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
-import { boundToLv, handWhittleSide, isWhittleHand, lvPart, stripLv, whittleAimed } from "./tree-whittle";
+import { boundToLv, goalCut, handWhittleSide, isWhittleHand, lvPart, stripLv, whittleAimed } from "./tree-whittle";
 import type { StageItem, StageSide } from "../../craft-stage/engine";
 import { flag } from "../../../web/release-flags";
 
@@ -62,5 +62,5 @@ export function frameBoundItem(data: PatchData, doc: TreeDoc, id: string, item: 
   const c = lvPart(doc.boxes[id]?.junkKey);
   if (!c) return item;
   const w = whittleCompare(data, doc, frameHandOf(doc, id), aimed, item);
-  return boundToLv(item, w.miss, c, w.side);
+  return boundToLv(item, w.miss, c, w.side, goalCut(data, doc));
 }

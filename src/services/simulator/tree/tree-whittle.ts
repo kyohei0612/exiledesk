@@ -4,7 +4,7 @@
  * ランダムに付いた外れ MOD を、データ (その部位・アイテムレベル・側で付きうる MOD と重み) の MOD レベルの範囲ごとの代わりに差し替えて打ち直す (①):
  * 範囲 = 消せる欲しい MOD (フラクチャー以外の狙い) の MOD レベルのどれより低い / 同じ / 間 / どれより高い。割合はその範囲の重みの和 ÷ 付きうる外れ全部の重み。
  * 消える的は MOD レベルだけで決まる (エンジンの whittleTargets、✦ 以外は何でも。11-07 オーナー「削減はMODレベルだったらなんでも対象よ」)。
- * 差し替えるのは MOD レベルが乱数の外れ (一般・ルーンの池・狙い無しで発現した冒涜)。エッセンス (段が決まる) と未発現 (MOD レベル 1、E-33) は見本のまま (③)。
+ * 差し替えるのは MOD レベルが乱数の外れ (一般・ルーンの池・狙い無しで発現した冒涜)。エッセンス (段が決まる)・置き石 (選んだ段、スイッチ whittleStone) と未発現 (MOD レベル 1、E-33) は見本のまま (③)。
  * 前は冒涜とルーンの池の外れも差し替えず、見本の 1 つの MOD レベルの枝しか出なかった。一番上で並ぶ物の無い MOD は消えないので、その枝はエンジンの枝に出ない (②)。
  * 結果の箱は、打つ前からあって残った外れの順位 (欲しい MOD に対して) を鍵に持つ (④、TreeBox.junkKey の `w:` の部分、側の鍵 `s:` とは `;` で並べる)。
  * 次の削減は鍵の順位に合う外れを差し替えない (見本の MOD レベルがその順位の代わり)
@@ -16,7 +16,8 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
+import { stoneAims } from "./tree-veil";
 
 export const WHITTLE = OMEN_KEY.whittling;
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
@@ -25,14 +26,29 @@ export const isWhittleHand = (h: { omens: readonly string[] } | null | undefined
  * (S-65b ⑤、スイッチ whittleGoalJunk) 削減の外れの差し替えで代わりにしない札 = 完成形の狙い (doc.memoAims)。スイッチが閉じていれば undefined (前どおり ☑ の印の札だけで篩う)。
  * 要望 df65be50: 高貴 + 偉大で「冷気が付いた (外れも)」の箱の外れを、まだ付いていない雷耐性 T1 に差し替え、冷気と同じ MOD レベルで「狙いが消えた」の枝が出た
  */
-const GOAL_CUT = new WeakMap<object, MissAims>();
-export function goalCut(data: PatchData, doc: Pick<TreeDoc, "memoAims">): MissAims | undefined {
+const GOAL_CUT = new WeakMap<object, MissAims>(), STONE_CUT = new WeakMap<object, { of: MissAims; cut: WhittleGoal }>();
+/**
+ * 削減の篩い。stones = (スイッチ whittleStone、S-65b ③) 木の置き石 (tree-veil の stoneAims = 発現の窓で段を選んで置いた MOD)。置き石は外れとして比べるが、
+ * MOD レベルは選んだ段で決まっているので差し替えない (エッセンスと同じ)。前は乱数の外れと同じく別の MOD に差し替え、置き石の消える起こらない枝ができた (フルチェックの候補 H)
+ */
+export type WhittleGoal = MissAims & { readonly stones?: MissAims };
+const STONE: Flag = "whittleStone" as Flag;
+export function goalCut(data: PatchData, doc: TreeDoc): WhittleGoal | undefined {
   if (!flag("whittleGoalJunk")) return undefined;
   const g = doc.memoAims ?? [];
   let m = GOAL_CUT.get(g);
   if (!m) GOAL_CUT.set(g, (m = missAims(data, g)));
-  return m;
+  if (!flag(STONE)) return m;
+  const st = stoneAims(data, doc);
+  if (!st.length) return m;
+  const had = STONE_CUT.get(st);
+  if (had?.of === m) return had.cut;
+  const cut: WhittleGoal = { ...m, stones: missAims(data, st) };
+  STONE_CUT.set(st, { of: m, cut });
+  return cut;
 }
+/** 品 it の MOD m が置き石か (WhittleGoal の stones に当たる。無ければ false) */
+const isStone = (goal: WhittleGoal | undefined, it: StageItem) => (m: StageMod): boolean => !!goal?.stones && !isMissMod(m, goal.stones, it);
 /** お告げで消える側が決まる時のその側 (左側の抹消 = プレフィックス・右側 = サフィックス)。決まらなければ null (エンジンの whittleTargets と同じ見方) */
 export const whittleSide = (omens: readonly string[]): StageSide | null => omens.map((o) => omenSideOf(o).remove).find((s): s is StageSide => !!s) ?? null;
 /** 削減の手の消える側 (削減でない手・側の決まらない手は null) */
@@ -103,7 +119,7 @@ const FREE_MAX = 2;
  * 欲しい MOD が無い・差し替える外れが無ければ見本 1 つ (p 1)
  */
 /** lvSide = 枠の組で絞る時の比べる側 (帯の比べる手の側、S-65c7。undefined = side と同じ) */
-export function rankVariants(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, lvMiss?: MissAims, side?: StageSide | null, lvSide?: StageSide | null, goal?: MissAims): Array<{ p: number; item: StageItem }> {
+export function rankVariants(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, lvMiss?: MissAims, side?: StageSide | null, lvSide?: StageSide | null, goal?: WhittleGoal): Array<{ p: number; item: StageItem }> {
   const all = rankVariantsAll(data, item, aims, boxKey, side, goal), want = lvPart(boxKey);
   if (!want || all.length < 2) return all;
   // 削減の手前の枠 (S-65c) の箱は、その枠の組の出方だけ (枠に着く人は外れの MOD レベルがその組)。組の合う出方が無ければ今のまま。
@@ -112,7 +128,7 @@ export function rankVariants(data: PatchData, item: StageItem, aims: readonly Ai
   return fit.length && t > 0 ? fit.map((v) => ({ p: v.p / t, item: v.item })) : all;
 }
 /** side = お告げで消える側 (handWhittleSide)。その側の残したい MOD とだけ比べ、その側の外れだけ差し替える (ほかの側は削減で消えない) */
-function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, side?: StageSide | null, goal?: MissAims): Array<{ p: number; item: StageItem }> {
+function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, side?: StageSide | null, goal?: WhittleGoal): Array<{ p: number; item: StageItem }> {
   const miss = missAims(data, aims);
   const w = wantedLevels(item, miss, side);
   if (!w.length) return [{ p: 1, item }];
@@ -120,7 +136,8 @@ function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLik
   const junk = loose(item, side).filter((m) => isMissMod(m, miss, item));
   const code = codesOf(boxKey)[0];
   if (code !== undefined && junk.length && rankCode(w, Math.min(...junk.map(lv))) === code) return [{ p: 1, item }];
-  const free = junk.filter((m) => !m.crafted && !m.unrevealed);
+  // 置き石 (goal.stones) は MOD レベルが選んだ段で決まっているので差し替えない (スイッチ whittleStone)
+  const stone = isStone(goal, item), free = junk.filter((m) => !m.crafted && !m.unrevealed && !stone(m));
   if (!free.length) return [{ p: 1, item }];
   // 狙いの MOD レベルも代表の品の段に頼らない (S-65c ②c): 完成形の段以上で付きうる段ごとに差し替える (MOD レベルの同じ段は 1 つ、代表の段を先に)
   const aimStates = aimVariants(data, item, miss, side);
@@ -269,8 +286,8 @@ const cKey = (m: StageMod): string => `c|${fKey(m)}`;
  * 「低い」= 上限 (比べる相手 − 1)・「同じ」= 下限 = 上限 = 比べる相手・「高い」= 下限 (比べる相手 + 1)。幅は MOD を変える手 (高貴・フラクチャーなど) の後も
  * 残った外れに持ち回る (carryFloors) ので、次の削減の差し替え (rankVariants) が着かない組の外れを作らない。外れが 2 つ以上の組はどれが比べの外れか決まらないので付けない
  */
-export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: StageSide | null): StageItem {
-  const w = wantedLevels(item, miss, side), free = loose(item, side).filter((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed);
+export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: StageSide | null, goal?: WhittleGoal): StageItem {
+  const stone = isStone(goal, item), w = wantedLevels(item, miss, side), free = loose(item, side).filter((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed && !stone(m));
   if (!flag("whittleFrameBound") || !w.length || free.length !== 1) return item;
   const j = free[0]!, k = w[0]!, fl = new Map(floorsOf(item) ?? []);
   if (c !== "hi") fl.set(cKey(j), Math.min(fl.get(cKey(j)) ?? Infinity, c === "lo" ? k - 1 : k));
@@ -336,11 +353,11 @@ export function lvClassOf(item: StageItem, miss: MissAims, side?: StageSide | nu
   return a < b ? "lo" : a === b ? "eq" : "hi";
 }
 /** MOD レベルが乱数の外れがあるか (エッセンス・未発現だけなら MOD レベルは決まっている) */
-const hasFreeJunk = (item: StageItem, miss: MissAims, side?: StageSide | null): boolean => loose(item, side).some((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed);
+const hasFreeJunk = (item: StageItem, miss: MissAims, side?: StageSide | null, goal?: WhittleGoal): boolean => { const stone = isStone(goal, item); return loose(item, side).some((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed && !stone(m)); };
 /** データで付きうる組 (wanted = 残したい MOD の札、side = お告げで消える側)。乱数の外れが無い・残したい MOD が無ければ null (枠を分けない) */
-export function lvClassesOf(data: PatchData, item: StageItem, wanted: readonly AimLike[], side?: StageSide | null, goal?: MissAims): Set<LvClass> | null {
+export function lvClassesOf(data: PatchData, item: StageItem, wanted: readonly AimLike[], side?: StageSide | null, goal?: WhittleGoal): Set<LvClass> | null {
   const miss = missAims(data, wanted);
-  if (!hasFreeJunk(item, miss, side) || !wantedLevels(item, miss, side).length) return null;
+  if (!hasFreeJunk(item, miss, side, goal) || !wantedLevels(item, miss, side).length) return null;
   const out = new Set<LvClass>();
   for (const v of rankVariantsAll(data, item, wanted, undefined, side, goal)) { const c = lvClassOf(v.item, miss, side); if (c) out.add(c); }
   return out.size ? out : null;

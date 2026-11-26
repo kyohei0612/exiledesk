@@ -8,12 +8,12 @@ import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } fro
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
-import { eleClaimOf, isMissMod, missAims, type MissAims } from "./tree-miss";
+import { eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
 import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { handWhittleSide, isWhittleHand, joinKeys, rankVariants } from "./tree-whittle";
+import { handWhittleSide, isWhittleHand, joinKeys, rankVariants, type WhittleGoal } from "./tree-whittle";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
 export const isKeepHand = (h: Hand | null | undefined): h is Hand & { keep: Aim[] } => !!h?.keep;
@@ -87,12 +87,12 @@ const GONE = new WeakMap<PatchData, Map<string, ReadonlySet<string> | null>>();
  * 削減は一番低い MOD レベルの MOD が消えるので、外れの MOD レベルをその外れが付いた手の池で出うる出方ごとに差し替えて見る (wanted = 欲しい MOD、tree-whittle の rankVariants)。
  * 差し替えた外れが消えたら元の外れが消えうる (11-07 オーナー「残したいMODの設定は2個以上候補ある時かな削減先が」)
  */
-export function goneOf(data: PatchData, item: StageItem, currency: string, omens: readonly string[], wanted: readonly Aim[] = [], goal?: MissAims): ReadonlySet<string> | null {
+export function goneOf(data: PatchData, item: StageItem, currency: string, omens: readonly string[], wanted: readonly Aim[] = [], goal?: WhittleGoal): ReadonlySet<string> | null {
   let m = GONE.get(data);
   if (!m) GONE.set(data, (m = new Map()));
   // 削減の手か・消える側は木のほかの所と同じ見方 (isWhittleHand・handWhittleSide = エンジンに渡すお告げで見る)
   const whittle = isWhittleHand({ omens }) && wanted.length > 0;
-  const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : []), ...(whittle && goal ? ["g:" + goal.targets.map((t) => JSON.stringify(t)).join(",")] : [])].join("|");
+  const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : []), ...(whittle && goal ? ["g:" + goal.targets.map((t) => JSON.stringify(t)).join(",")] : []), ...(whittle && goal?.stones ? ["st:" + goal.stones.targets.map((t) => JSON.stringify(t)).join(",")] : [])].join("|");
   if (m.has(key)) return m.get(key)!;
   const mods = [...item.prefixes, ...item.suffixes], ids = new Set(mods.map((x) => x.modId)), miss = missAims(data, wanted);
   // 外れか = 外れの式 (tree-miss の isMissMod、当たり方はエンジンの aimHits の sameText)
