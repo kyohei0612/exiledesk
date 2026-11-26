@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.821 シミュの削減の外れの差し替えで骨の段の下限を持ち回る S-65c6 (whittleBoneFloor)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182
+  "whittleBoneFloor",
   // 0.1.820 シミュの削減の外れの差し替えで置き石を替えない S-65b ③ (whittleStone)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182
   "whittleStone",
   // 0.1.819 シミュの発現で選ぶ骨の手で発現した冒涜の MOD を外れの付き方に数えない S-60e2 (veilWay)。オーナー 11-26「修正分出しておけ」、ブラック 182

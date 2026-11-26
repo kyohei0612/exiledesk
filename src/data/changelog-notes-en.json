@@ -1,4 +1,7 @@
 {
+  "0.1.821": [
+    "Simulator: Fixed the tree showing an impossible result in the \"same\" frame of Chaos + Whittling when a desecrated mod from an Ancient bone was on the item."
+  ],
   "0.1.820": [
     "Simulator: Fixed the tree showing an impossible \"placed mod removed\" result when Chaos + Whittling was used on a box with a placed desecrated mod."
   ],
