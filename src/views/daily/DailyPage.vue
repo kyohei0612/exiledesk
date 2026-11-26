@@ -14,7 +14,7 @@ import { closeDailyPage } from "../../web/page";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { pageZoom } from "../../utils/zoom";
 import { isPhoneWidth } from "../../utils/use-phone";
-import { daily, dayNoOf, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
+import { daily, dayNoOf, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, tryOfCourse, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
 import { myBox } from "./daily-box-api";
 import { CLOSE_OF } from "./daily-time";
 import { flag } from "../../web/release-flags";
@@ -29,6 +29,8 @@ import DailySkins from "./DailySkins.vue";
 import { genesisWhy } from "./daily-check";
 import { dailyMaint } from "./daily-maint";
 import DailyMaint from "./DailyMaint.vue";
+import DailyRankTabs from "./DailyRankTabs.vue";
+import { courseOfTry, courseTopic, hasEasy, lastCourse, type Course } from "./daily-course";
 
 /** 今週のお題の各日に「n 人挑戦」(D-50g)。新しいサーバーは始める前の諦めを除いた数 (turnout.tried)、古いサーバーは行の数 (tries) */
 const triedOf = (t: DailyTopic): number => t.turnout?.tried ?? t.tries;
@@ -84,6 +86,20 @@ const pick = computed({ get: () => { void stamp.value; return myTitlePick() ?? "
 /** 今週の棚: 月〜日の 7 枠。来ていない日は曜日の部位だけ出す (D-05・D-60d) */
 const WD: readonly (readonly [string, string])[] = [["月", "Mon"], ["火", "Tue"], ["水", "Wed"], ["木", "Thu"], ["金", "Fri"], ["土", "Sat"], ["日", "Sun"]];
 const slots = computed(() => week.value.map((d) => ({ ...d, label: `${tr(...WD[d.wd]!)} ${d.md}`, part: SLOT_NAMES[d.wd]! })));
+/** 今週の棚のコースのタブ (D-39i、スイッチ dailyWeekTabs): 初心者のある日が今週に 1 つでもある時だけ。最初は今日の挑戦のコース、無ければ最後に選んだコース。押しても lastCourse は書かない (見るだけ) */
+const weekTabs = computed(() => flag("dailyWeekTabs") && week.value.some((d) => hasEasy(d.t)));
+const weekPicked = ref<Course | null>(null);
+const weekCourse = computed<Course>({
+  get: () => (weekTabs.value ? weekPicked.value ?? (today.value && getTry(today.value.id) ? courseOfTry(getTry(today.value.id)) : lastCourse()) : "hard"),
+  set: (c) => { weekPicked.value = c; },
+});
+/** 棚の 1 日の数と ✓ (タブの無い時は今の本番の形)。初心者のタブで初心者の無い日は none */
+const tileOf = (t: DailyTopic): { none: boolean; mods: number; tried: number | undefined; done: boolean } => {
+  if (!weekTabs.value) return { none: false, mods: t.modCount, tried: triedOf(t), done: solved(t) };
+  const c = weekCourse.value;
+  if (c === "easy" && !hasEasy(t)) return { none: true, mods: 0, tried: undefined, done: false };
+  return { none: false, mods: courseTopic(t, c).modCount, tried: c === "easy" ? t.turnoutEasy?.tried : triedOf(t), done: !!tryOfCourse(t.id, c)?.best };
+};
 
 /** 1 ページ目は PC で窓の高さいっぱいの 1 枚 (スクロールさせない)。足りない窓ではページが伸びる */
 const board = ref<HTMLElement | null>(null);
@@ -157,13 +173,14 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
             <div class="g-sec-head"><h3 class="g-sec-title">{{ tr("今週のお題", "This week's challenges") }}</h3></div>
             <!-- 投稿の優先 (D-84、11-09 夜オーナー「投稿のお題を優先いたしますって注意書きがいるね」) -->
             <p data-daily-week-note class="daily-week-note">{{ tr("投稿されたお題がある日は、そちらを優先します (下の部位と違うこともあります)", "On days with a posted challenge, the post comes first (it may differ from the slot below)") }}</p>
-            <ul data-daily-pending class="daily-tiles">
+            <DailyRankTabs v-if="weekTabs" v-model="weekCourse" week />
+            <ul data-daily-pending class="daily-tiles" :data-daily-week-course="weekTabs ? weekCourse : null">
               <li v-for="d in slots" :key="d.id" :data-daily-slot="d.today ? 'today' : d.t ? (solved(d.t) ? 'solved' : 'closed') : 'future'">
                 <!-- 今日の枠は押せない (今日の印だけ、上の今日のお題と同じ物になる。スマホのデイリーの導線 6、11-23) -->
                 <button type="button" class="daily-tile" :disabled="!d.t" :aria-current="d.today ? 'date' : undefined" @click="d.t && !d.today && goDaily({ view: 'detail', q: d.t.id })">
-                  <span class="g-slot daily-tile-art" :class="d.today ? 'on' : ''"><img v-if="d.t" :src="baseArt(d.t.base) ?? undefined" alt="" /><b v-if="d.t && solved(d.t)" class="daily-tile-done">✓</b></span>
+                  <span class="g-slot daily-tile-art" :class="d.today ? 'on' : ''"><img v-if="d.t" :src="baseArt(d.t.base) ?? undefined" alt="" /><b v-if="d.t && tileOf(d.t).done" class="daily-tile-done">✓</b></span>
                   <span class="daily-tile-name">{{ d.t ? tr(d.t.baseJa, d.t.base) : tr(d.part.ja, d.part.en) }}</span>
-                  <small>{{ d.label }}</small><small v-if="d.t">{{ tr(`MOD ${d.t.modCount} つ`, `${d.t.modCount} mods`) }}</small><small v-if="d.t" class="daily-tile-tries" data-daily-tile-tries>{{ tr(`${triedOf(d.t)} 人挑戦`, `${triedOf(d.t)} tried`) }}</small>
+                  <small>{{ d.label }}</small><small v-if="d.t && tileOf(d.t).none" data-daily-tile-no-easy>{{ tr("初心者なし", "No Beginner") }}</small><template v-else-if="d.t"><small>{{ tr(`MOD ${tileOf(d.t).mods} つ`, `${tileOf(d.t).mods} mods`) }}</small><small v-if="tileOf(d.t).tried != null" class="daily-tile-tries" data-daily-tile-tries>{{ tr(`${tileOf(d.t).tried} 人挑戦`, `${tileOf(d.t).tried} tried`) }}</small></template>
                 </button>
               </li>
             </ul>

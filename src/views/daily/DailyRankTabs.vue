@@ -1,23 +1,25 @@
 <!--
   DailyRankTabs.vue — 順位のタブ「ハード n 人」「初心者 n 人」(D-50k、スイッチ dailyEasy)。n = そのコースの挑戦の数 (D-50g と同じ数え、古いサーバーは数なし)。
-  初心者のあるお題だけ DailyRank が出す。選んだコースは v-model で DailyRank へ
+  初心者のあるお題だけ DailyRank が出す。選んだコースは v-model で DailyRank へ。
+  week = 今週のお題の棚の上のタブ (D-39i、スイッチ dailyWeekTabs): 同じ形で「初心者」「ハード」の順・人数なし
 -->
 <script setup lang="ts">
 import { tr } from "../../i18n/lang";
 import type { DailyTopic } from "./daily-api";
 import type { Course } from "./daily-course";
 
-const props = defineProps<{ topic: DailyTopic }>();
+const props = defineProps<{ topic?: DailyTopic; week?: boolean }>();
 const course = defineModel<Course>({ required: true });
-const tabs = (): Array<{ c: Course; ja: string; en: string; n: number | undefined }> => [
-  { c: "hard", ja: "ハード", en: "Hard", n: props.topic.turnout?.tried },
-  { c: "easy", ja: "初心者", en: "Beginner", n: props.topic.turnoutEasy?.tried },
-];
+const tabs = (): Array<{ c: Course; ja: string; en: string; n: number | undefined }> => {
+  const hard = { c: "hard" as const, ja: "ハード", en: "Hard", n: props.topic?.turnout?.tried };
+  const easy = { c: "easy" as const, ja: "初心者", en: "Beginner", n: props.topic?.turnoutEasy?.tried };
+  return props.week ? [{ ...easy, n: undefined }, { ...hard, n: undefined }] : [hard, easy];
+};
 </script>
 
 <template>
-  <div class="daily-rank-tabs" role="tablist" data-daily-rank-tabs>
-    <button v-for="t in tabs()" :key="t.c" type="button" role="tab" class="daily-rank-tab" :class="{ on: course === t.c }" :aria-selected="course === t.c" :data-daily-rank-tab="t.c" @click="course = t.c">
+  <div class="daily-rank-tabs" role="tablist" :data-daily-rank-tabs="week ? null : ''" :data-daily-week-tabs="week ? '' : null">
+    <button v-for="t in tabs()" :key="t.c" type="button" role="tab" class="daily-rank-tab" :class="{ on: course === t.c }" :aria-selected="course === t.c" :data-daily-rank-tab="week ? null : t.c" :data-daily-week-tab="week ? t.c : null" @click="course = t.c">
       {{ tr(t.ja, t.en) }}<small v-if="t.n != null" class="daily-num">{{ tr(` ${t.n} 人`, ` ${t.n}`) }}</small>
     </button>
   </div>
