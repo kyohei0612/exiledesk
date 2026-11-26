@@ -6,10 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| plusTap (シミュの木: 指の端末で箱の下の ＋ の押せる所を透明に横 44pt・下 22pt に広げ、押しと引っ張りの遊びを画面の上で 9pt に。PC のマウスは変わらない。S-147q、オーナー 11-26「OK」、ブラック 182) | c675522a4・a4eaab80d (表の行 f77a10e4c) | シミュレーターの木をスマホで触る時、箱の下の ＋ が押しやすくなりました (少し外れても、指が少し動いても反応します) | In the Simulator tree on phones, the + under each box is now easier to tap (it responds even if you tap slightly off or your finger moves a little) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-11-26、v0.1.822、最終チェック長 90、オーナー 11-26「OK」、ブラック 182): origin/main cd6fbd152 までを出した = RELEASED に plusTap (指の端末で木の箱の下の ＋ を押しやすく S-147q、c675522a4・a4eaab80d、表の行 f77a10e4c)。版上げ b7155c008。Web Version 19375c0e。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
 済み (2026-11-26、v0.1.821、最終チェック長 90、オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182): origin/main e2c6e8e93 までを出した = RELEASED に whittleBoneFloor (シミュの削減の外れの差し替えで骨の段の下限を持ち回る S-65c6、db495bfb9・e2c6e8e93、表の行 113d7f27f)。版上げ 29e654664。Web Version cf90ede3。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
