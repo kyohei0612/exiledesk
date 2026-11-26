@@ -1,6 +1,6 @@
 [package]
 name = "exiledesk"
-version = "0.1.814"
+version = "0.1.815"
 description = "A Tauri App"
 authors = ["you"]
 edition = "2021"

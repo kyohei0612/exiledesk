@@ -1,4 +1,7 @@
 {
+  "0.1.815": [
+    "Daily is temporarily under maintenance (back around 18:00 JST)."
+  ],
   "0.1.814": [
     "In the simulator tree, Omen of Whittling combined with Omen of Sinistral/Dextral Erasure now also splits by the junk mod's level into lower / same / higher.",
     "Fixed the simulator tree reading a junk mod as one of your goal mods when using Omen of Whittling, which created impossible \"goal mod removed\" branches.",

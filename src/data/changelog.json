@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.815",
+  "date": "2026-11-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーを一時メンテナンス中にしました (18:00 頃再開予定)。",
+    "en": "Daily is temporarily under maintenance (back around 18:00 JST)."
+   }
+  ]
+ },
+ {
   "v": "0.1.814",
   "date": "2026-11-26",
   "items": [
@@ -740,24 +752,6 @@
     "area": "",
     "text": "シミュレーターのチュートリアルを今のツリーに合わせ、骨の打ち直しの後に自動で済む段を外しました (17 段)",
     "en": "The simulator tutorial now matches the current tree: the step that completes itself after the second Bone was removed (17 steps)"
-   }
-  ]
- },
- {
-  "v": "0.1.775",
-  "date": "2026-11-22",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの「いずれかの元素耐性」のお題で、耐性 2 つの品がシミュの途中で止まる不具合を直しました",
-    "en": "Fixed simulations stopping midway on items with two resistances in daily challenges that target any Elemental Resistance"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: お題の知らせの絵で、忍者産のお題 (箱の投稿でないもの) の火・冷気・雷耐性を「いずれかの元素耐性」と書くようにしました",
-    "en": "Daily: the challenge announcement image now shows Fire, Cold and Lightning Resistance on challenges not from posted boxes as \"any Elemental Resistance\""
    }
   ]
  }
