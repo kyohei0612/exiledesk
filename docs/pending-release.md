@@ -8,7 +8,7 @@
 |---|---|---|---|
 | シミュの側のお告げ (左側・右側の抹消) の削減も外れの MOD レベルで 低い・同じ・高い の枠に分ける (スイッチ whittleSideLv、S-65c7 ①。2 手目から。オーナー 11-26 見た目「🆗」、1 枠の箱の題は「ア」= 低いの題のまま、初手を割るのは後でやる) | 4674ba595・02c965f3c | シミュレーターのツリーで、左側・右側の抹消のお告げを付けた削減も、外れ MOD の MOD レベルで「低い・同じ・高い」に分けて出すようにしました。 | In the simulator tree, Omen of Whittling combined with Omen of Sinistral/Dextral Erasure now also splits by the junk mod's level into lower / same / higher. |
 | シミュの削減で外れの中身に完成形の狙いを入れない (スイッチ whittleGoalJunk、S-65b ⑤、要望 df65be50。普通の削減も側の削減も同じ所。オーナー 11-26「各自バグだと思うから修正してくれ」→ 絵 whittle-snap-1〜4 →「ア」) | 465e5e829 | シミュレーターのツリーで、外れ MOD の付いた品に削減のオーブを打つ所で、外れを完成形の狙いの MOD と読んで「狙いが消えた」の来ない枝が出ていたのを直しました。 | Fixed the simulator tree reading a junk mod as one of your goal mods when using Omen of Whittling, which created impossible "goal mod removed" branches. |
-| シミュの削減の外れの割合を「いずれか」の結びで正す (スイッチ whittleFirstLv、S-65b ⑤・S-65c8。箱の形は変えない、冷気 T1 の指輪で 同じ 約 2.4% が抜けていた。オーナー 11-26「いずれかは3耐性を狙いだからな、どれかが当たりだからループさせて、ハズレは…変わらんやろ」) | ca67e07ea | シミュレーターのツリーで、いずれかの元素耐性を狙った削減の割合のずれを直しました。 | Fixed the odds of Omen of Whittling branches when your goal includes "any elemental resistance". |
+| シミュの削減の外れの割合を「いずれか」の結びで正す (スイッチ whittleFirstLv、S-65b ⑤。箱の形は変えない、冷気 T1 の指輪で 同じ 約 2.4% が抜けていた。オーナー 11-26「いずれかは3耐性を狙いだからな、どれかが当たりだからループさせて、ハズレは…変わらんやろ」) | ca67e07ea | シミュレーターのツリーで、いずれかの元素耐性を狙った削減の割合のずれを直しました。 | Fixed the odds of Omen of Whittling branches when your goal includes "any elemental resistance". |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
