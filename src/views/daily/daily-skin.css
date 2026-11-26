@@ -84,6 +84,10 @@
 .daily-aim-card { display: flex; flex-direction: column; align-items: center; margin-bottom: 14px; }
 .daily-veil-name { font-family: var(--skin-font-name); font-size: 20px; line-height: 1.2; color: var(--skin-title); text-align: center; word-break: keep-all; }
 .daily-meta { margin-top: 5px; font-size: 14px; color: var(--skin-dim); }
+/* 札のコースの行 (D-39h): 1 行ずつ折らない・始める前の一文はボタンの上 */
+.daily-course-line { white-space: nowrap; }
+.daily-course-line + .daily-course-line { margin-top: 2px; }
+.daily-before-note { margin: 0 0 8px; text-align: center; }
 .daily-easy-tag { display: inline-block; padding: 1px 8px; border: 1px solid var(--skin-title); color: var(--skin-title); letter-spacing: 0.06em; } /* 初心者コースの挑戦の札 (D-39d) */
 .daily-start { min-height: 46px; width: 100%; font-size: 16px; flex-direction: column; gap: 0; }
 .daily-start-sub { font-size: 12px; font-weight: 400; letter-spacing: 0.04em; opacity: 0.85; }

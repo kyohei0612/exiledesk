@@ -23,6 +23,7 @@ import DailyRank from "./DailyRank.vue";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
 import { eleTopicOf } from "./daily-ele";
 import { zeroRanked } from "./daily-score";
+import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
 /** 挑戦できない幅 (D-70 = 768 未満) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
@@ -98,6 +99,11 @@ const action = computed(() => {
   if (two.value) return canStartAny(props.now, hasEasy(props.topic)) ? { label: tr("挑戦を始める", "Start the challenge") } : null;
   return canStartCourse(props.now, "hard") ? { label: tr("1 時間の挑戦を始める", "Start the 1 hour challenge") } : null;
 });
+/** 札の文を 2 コースの形に (D-39h、スイッチ dailyCardWords): コースごとの MOD の数と時間の行・始める前の一文はボタンの上 */
+const words = computed(() => two.value && flag("dailyCardWords"));
+const easyN = computed(() => (hasEasy(props.topic) ? props.topic.easyN ?? 0 : 0));
+/** 始める前の一文 (ボタンの上、オーナー 11-26「始めると初心者・ハードが選べ、それぞれ 1 回ずつ挑戦可能。ただし一度開始すると制限時間は止まらない」) */
+const beforeNote = computed(() => (easyN.value ? tr("始めると初心者・ハードが選べ、それぞれ 1 回ずつ挑戦可能。ただし一度開始すると制限時間は止まらない。", "When you start, you choose Beginner or Hard, and you can try each once. Once started, the clock doesn't stop.") : tr("挑戦は 1 回。ただし一度開始すると制限時間は止まらない。", "One try. Once started, the clock doesn't stop.")));
 /** 提出した挑戦の X シェア (D-38、スイッチ dailyShare。RELEASED に足すのはオーナーの「出して」の後)。完成 0 の提出 (last だけ) もそのまま */
 const share = ref<DailyShare | null>(null);
 /** 0% の提出も順位に載せる日 (D-35g)。「順位に載らない」の字を出さない */
@@ -121,7 +127,11 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         <span class="daily-veil-frame"><img v-if="art" :src="art" alt="" class="daily-veil-art" :class="t || closed ? 'open' : ''" /></span>
         <div class="min-w-0">
           <div class="daily-plate"><p class="daily-veil-name">{{ name }}</p></div>
-          <p class="daily-meta">{{ tr(`狙う MOD${sp}${topic.modCount}${sp}つ、アイテムレベル${sp}${topic.ilvl}`, `${topic.modCount} target mods, item level${sp}${topic.ilvl}`) }}<template v-if="slot">{{ tr(`、${slot.ja}の日`, `, ${slot.en} day`) }}</template></p>
+          <template v-if="words">
+            <p v-if="easyN" data-daily-course-line="easy" class="daily-meta daily-course-line">{{ tr(`初心者: ${easyN} MOD 制限時間なし`, `Beginner: ${easyN} mods, no time limit`) }}</p>
+            <p data-daily-course-line="hard" class="daily-meta daily-course-line">{{ tr(`ハード: ${topic.modCount} MOD 制限時間あり`, `Hard: ${topic.modCount} mods, timed`) }}</p>
+          </template>
+          <p v-else class="daily-meta">{{ tr(`狙う MOD${sp}${topic.modCount}${sp}つ、アイテムレベル${sp}${topic.ilvl}`, `${topic.modCount} target mods, item level${sp}${topic.ilvl}`) }}<template v-if="slot">{{ tr(`、${slot.ja}の日`, `, ${slot.en} day`) }}</template></p>
           <p v-if="topic.fromBox" class="daily-meta">{{ tr("クラフトボックスの投稿から", "From the craft box") }}</p>
           <!-- 今日のお題の期間 (D-50k、日曜の昼に「今日のお題」が土曜の物で迷った、導線 5) -->
           <p v-if="today" data-daily-period class="daily-meta">{{ tr(`期間 ${period}`, `${period} JST`) }}</p>
@@ -131,18 +141,21 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
       <!-- 締めた日・挑戦済みの人は狙いを完成形のカードで (D-37e・D-37e2)。挑戦前・挑戦中の今日のお題は伏せたまま (D-32b) -->
       <DailyAimCard v-if="cardAims" data-daily-aims ess-note :day="topic.id" :base="topic.base" :ilvl="topic.ilvl" :aims="cardAims" :quality="cardQuality" :ele="eleCard" />
       <template v-if="phone">
+        <!-- 始める前の一文はボタンの上 (D-39h、スイッチ dailyCardWords) -->
+        <p v-if="words && pcOn && !closed && !t && action" data-daily-before-note class="daily-sub daily-before-note">{{ beforeNote }}{{ tr(" 横持ちで組みます。", " You build it in landscape.") }}</p>
         <p v-if="closed" data-daily-closed class="daily-sub">{{ tr("この日は締めた。お題と順位は見られるが、挑戦はできない。", "This day is closed. You can see the challenge and ranking, but not take it.") }}</p>
         <!-- スマホの端末は PC の挑戦ボタンと同じ働きの「PC 版を表示して挑戦」(D-70c、スイッチ dailyPcView)。出せない時は今の字 -->
         <PcPlayButton v-else-if="action && (!over || action.next)" :resume="!!t && !action.next" @go="start"><p data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p></PcPlayButton>
         <!-- 押す前に PC と同じ注意と「横持ちで組む」(D-70c、導線 3) -->
-        <p v-if="pcOn && !closed && action && (!over || action.next)" data-daily-pc-note class="daily-sub">{{ action.next ? (next === "hard" ? tr("押すとすぐ 75 分が動き出す。横持ちで組みます。", "The 75 minutes start as soon as you press. You build it in landscape.") : tr("押すとすぐ始まる。時間無制限で、挑戦は 16:00 まで。横持ちで組みます。", "Starts as soon as you press. No time limit; the try runs until 16:00. You build it in landscape.")) : t ? tr("横持ちで組みます。", "You build it in landscape.") : two ? tr("押すとお題の MOD が開き、時間が動き出す (ハード 75 分・初心者は 16:00 まで)。ページを閉じても止まらない。挑戦はコースごとに 1 日 1 回。横持ちで組みます。", "Pressing reveals the target mods and starts the clock (Hard 75 min, Beginner until 16:00). Closing the page doesn't stop it. One try per course per day. You build it in landscape.") : tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。横持ちで組みます。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day. You build it in landscape.") }}</p>
-        <p v-else data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p>
+        <p v-if="pcOn && !closed && action && (!over || action.next) && !(words && !t)" data-daily-pc-note class="daily-sub">{{ action.next ? (next === "hard" ? tr("押すとすぐ 75 分が動き出す。横持ちで組みます。", "The 75 minutes start as soon as you press. You build it in landscape.") : tr("押すとすぐ始まる。時間無制限で、挑戦は 16:00 まで。横持ちで組みます。", "Starts as soon as you press. No time limit; the try runs until 16:00. You build it in landscape.")) : t ? tr("横持ちで組みます。", "You build it in landscape.") : two ? tr("押すとお題の MOD が開き、時間が動き出す (ハード 75 分・初心者は 16:00 まで)。ページを閉じても止まらない。挑戦はコースごとに 1 日 1 回。横持ちで組みます。", "Pressing reveals the target mods and starts the clock (Hard 75 min, Beginner until 16:00). Closing the page doesn't stop it. One try per course per day. You build it in landscape.") : tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。横持ちで組みます。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day. You build it in landscape.") }}</p>
+        <p v-else-if="!(words && pcOn && !t && action)" data-daily-pc-only class="text-[14px] opacity-80">{{ tr("挑戦は幅の広い画面 (PC) で", "Open on a wider screen (PC) to take the challenge") }}</p>
         <!-- スマホも提出の記録の行のすぐ下にシェア (PC と同じ並び、11-11 オーナー「シェアはやっぱこの画面だな」) -->
         <p v-if="t?.submitted && t.best" data-daily-solved class="mt-2 text-[14px]">{{ tr(`提出済み: 完成 1 個あたり ${t.best.cost} 神 (完成率 ${t.best.rate}%)`, `Submitted: ${t.best.cost} div per finished item (${t.best.rate}% finished)`) }}</p>
         <p v-else-if="t?.submitted && t.last" class="mt-2 text-[14px] opacity-80">{{ zeroOn ? tr(`提出済み: 完成なし (完成率 ${t.last.rate}%)`, `Submitted: nothing finished (${t.last.rate}% finished)`) : tr(`順位に載らない記録: 完成率 ${t.last.rate}%`, `Not ranked: ${t.last.rate}% finished`) }}</p>
         <a v-if="share" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
       </template>
       <template v-else>
+        <p v-if="words && !t && today && action" data-daily-before-note class="daily-sub daily-before-note">{{ beforeNote }}</p>
         <div v-if="action" class="daily-start-row">
           <button type="button" class="g-btn-red daily-start" data-daily-start :data-daily-next="action.next ? next : undefined" :data-daily-done="(over && !action.next) || undefined" :disabled="over && !action.next" @click="start"><span>{{ action.label }}</span><small v-if="action.sub" class="daily-start-sub" data-daily-start-left>{{ action.sub }}</small></button>
           <!-- 続けられる間は横に諦める (D-37f、帯と同じ窓) -->
@@ -159,6 +172,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         </template>
         <p v-if="!t && closed" data-daily-closed class="daily-sub">{{ tr("この日は締めた。お題と順位は見られるが、挑戦はできない。", "This day is closed. You can see the challenge and ranking, but not take it.") }}</p>
         <p v-else-if="!t && today && !action" data-daily-closed class="daily-sub">{{ two ? tr(`今日のスタートは締めた (ハード ${CLOSE_TEXT.hard}・初心者 ${CLOSE_TEXT.easy})。次のお題は 16:00。`, `Today's start has closed (Hard ${CLOSE_TEXT.hard}, Beginner ${CLOSE_TEXT.easy}). The next challenge opens at 16:00.`) : tr("今日のスタートは 14:50 で締めた。次のお題は 16:00。", "Today's start closed at 14:50. The next challenge opens at 16:00.") }}</p>
+        <template v-else-if="!t && words" />
         <p v-else-if="!t && two" class="daily-sub">{{ tr("押すとお題の MOD が開き、時間が動き出す (ハード 75 分・初心者は 16:00 まで)。ページを閉じても止まらない。挑戦はコースごとに 1 日 1 回。", "Pressing reveals the target mods and starts the clock (Hard 75 min, Beginner until 16:00). Closing the page doesn't stop it. One try per course per day.") }}</p>
         <p v-else-if="!t" class="daily-sub">{{ tr("押すとお題の MOD が開き、1 時間が動き出す。ページを閉じても止まらない。挑戦は 1 日 1 回。", "Pressing reveals the target mods and starts 1 hour. Closing the page doesn't stop it. One try per day.") }}</p>
         <template v-else-if="two" />
