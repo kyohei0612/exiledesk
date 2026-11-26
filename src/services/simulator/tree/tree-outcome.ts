@@ -19,7 +19,7 @@ import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stri
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key";
 import { eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
-import { mainSideOf } from "./tree-uncountable";
+import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
 import { itemKeyOf } from "./tree-sample-key"; import { flag } from "../../../web/release-flags"; import { stepOutsShared } from "./tree-step-memo";
@@ -217,8 +217,8 @@ function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined,
   const k = [data, doc, h, before, aims0, aimed];
   if (beforeOn && beforeMemo && beforeMemo.k.every((x, i) => x === k[i])) return beforeMemo.v;
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
-  const am = withoutUnaimed(data, doc, before, aimed, noStones(data, doc, h, keptAimedOf(data, doc, h, aimed)));
-  const hp = pinEleKeep(data, doc, h, before), v = { am, hp, aims: countedAims(data, doc, hp, before, aims0, aimed) }; // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
+  const mid = swapMidAims(data, doc, h, before, aimed), am0 = withoutUnaimed(data, doc, before, aimed, noStones(data, doc, h, keptAimedOf(data, doc, h, aimed))), am = mid.length && am0 ? new Set([...am0, ...mid.map((a) => markOf(doc, a))]) : am0; // 途中の狙いも消えたら狙いが消えた (S-29、tree-swap-mid)
+  const hp = pinEleKeep(data, doc, h, before), v = { am, hp, aims: [...countedAims(data, doc, hp, before, aims0, aimed), ...mid] }; // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
   if (beforeOn) beforeMemo = { k, v };
   return v;
 }
