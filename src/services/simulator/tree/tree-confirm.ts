@@ -5,20 +5,19 @@
  */
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { blocksRun, type CheckIssue } from "./tree-check";
 import type { TreeDoc } from "./tree-model";
 import { MATCH, RESTART } from "./tree-shape";
 
 /** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス) */
 const KINDS = new Set<string>(["loop", "noDone", "noAimSwap"]);
-/** この知らせは要確認か (スイッチ stopWin の間だけ。閉じている間は今のまま = 輪・届かないは知らせ、狙い無しのカオスは未設定) */
-export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => flag("stopWin") && KINDS.has(x.kind);
+/** この知らせは要確認か */
+export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind);
 /**
- * 下の帯・上の札の「未設定 n つ」に数えるか (案ア、オーナー 11-25「あ」)。スイッチ stopWin の間は直さないと回せない物 (合格を止める = blocksRun) だけ。
- * 合格を止めない知らせ (↩ の中身違いなど) は数えず、箱の印・一覧では今までどおり見られる。閉じている間は今のまま (要確認でない物は全部)
+ * 下の帯・上の札の「未設定 n つ」に数えるか (案ア、オーナー 11-25「あ」)。直さないと回せない物 (合格を止める = blocksRun) だけ。
+ * 合格を止めない知らせ (↩ の中身違いなど) は数えず、箱の印・一覧では今までどおり見られる
  */
-export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) && (!flag("stopWin") || blocksRun(x.kind));
+export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) && blocksRun(x.kind);
 
 /** 要確認 1 つ (輪・道 1 つ)。key = 頭の箱 + まとまりの箱 (木を変えて顔ぶれが変わると別の要確認 = 見た印も外れる) */
 export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string }

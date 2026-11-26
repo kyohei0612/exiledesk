@@ -8,14 +8,14 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
 import type { ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { confirmFocus, confirmWords, shownGroup } from "./confirm-focus";
 import { useTree } from "./use-tree";
 import TreeRunCard from "./TreeRunCard.vue";
 
 const props = defineProps<{ groups: readonly ConfirmGroup[]; acked: ReadonlySet<string>; /** 木 (スイッチ checkCard のカードの言葉に使う) */ doc?: TreeDoc }>();
 /** (スイッチ checkCard、S-201 ③) 沼るカードと同じ形の赤いカード・輪の道 / 訳 / 直し方を分ける・開いている間は輪の箱だけ照らす */
-const cardOn = flag("checkCard" as Flag);
+const cardOn = flag("checkCard");
 const t = useTree();
 const emit = defineEmits<{ go: [id: string]; hand: [id: string]; ack: [key: string] }>();
 const left = computed(() => props.groups.filter((g) => !props.acked.has(g.key)).length);
