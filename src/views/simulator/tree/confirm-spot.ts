@@ -13,6 +13,8 @@ type Pos = { x: number; y: number };
 /** 照らしの中身 (TreeCanvas の spot と同じ形)。key は描き面の data-spot */
 export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: readonly Edge[], at: {
   posOf: (id: string) => Pos | null; bodyH: (id: string) => number; drawnBack: (id: string) => string | null; chipK: number; k: number;
+  /** 役の札の倍率 = 木の画面での倍率の逆数 (50% 以下の見るだけの倍率でも札の字は画面で 13px のまま。無ければ k) */
+  lk?: number;
 }): { key: string; arcs: SpotArc[]; css: string } | null {
   const ids = new Set(boxes.filter((id) => doc.boxes[id]));
   if (!ids.size) return null;
@@ -37,7 +39,7 @@ export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: reado
   const lit = [...new Set([...ids, ...backTo])].filter((id) => at.posOf(id)).map((id) => ({ id, back: true }));
   const chips = [...ids].filter((id) => doc.boxes[id]?.hand).map((id) => ({ id, back: true }));
   if (!lit.length) return null;
-  const key = "confirm", root = `[data-tree-canvas][data-spot="${key}"]`, k = at.k;
+  const key = "confirm", root = `[data-tree-canvas][data-spot="${key}"]`, k = at.k, lk = at.lk ?? k;
   const role = (id: string): string => {
     const hand = ids.has(id) && !!doc.boxes[id]?.hand, back = backTo.has(id);
     return hand && back ? tr("ここで打つ → ↩ ここへ戻る", "Craft here → ↩ back here") : hand ? tr("ここで打つ", "Craft here") : back ? tr("↩ ここへ戻る", "↩ Back here") : tr("輪の中", "In the loop");
@@ -45,10 +47,11 @@ export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: reado
   const css = [
     spotCss(key, lit, chips, k),
     // 縁を赤に (要確認のカードと同じ色)。手の札も赤く光らせる
-    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"] { outline-color: #f87171; filter: drop-shadow(0 0 10px rgba(248,113,113,0.9)) brightness(1.12); }`),
+    // 輪の箱は前に出す (左の役の札が隣の薄い箱の下に潜らない)
+    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"] { z-index: 1000 !important; outline-color: #f87171; filter: drop-shadow(0 0 10px rgba(248,113,113,0.9)) brightness(1.12); }`),
     ...chips.map((c) => `${root} [data-hand-of="${c.id}"] { filter: drop-shadow(0 0 8px rgba(248,113,113,0.95)); }`),
     // 役の札 (箱の左上の外、画面で 12px の字)
-    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"]::before { content: ${JSON.stringify(role(b.id))}; position: absolute; right: calc(100% + ${8 * k}px); top: ${36 * k}px; z-index: 30; white-space: nowrap; font-size: ${13 * k}px; font-weight: 700; line-height: 1.5; padding: 0 ${6 * k}px; border-radius: ${4 * k}px; background: #b91c1c; color: #fff; box-shadow: 0 0 ${8 * k}px rgba(248,113,113,0.8); }`),
+    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"]::before { content: ${JSON.stringify(role(b.id))}; position: absolute; right: calc(100% + ${8 * lk}px); top: ${36 * k}px; z-index: 30; white-space: nowrap; font-size: ${13 * lk}px; font-weight: 700; line-height: 1.5; padding: 0 ${6 * lk}px; border-radius: ${4 * lk}px; background: #b91c1c; color: #fff; box-shadow: 0 0 ${8 * lk}px rgba(248,113,113,0.8); }`),
   ].join("\n");
   return { key, arcs, css };
 }
