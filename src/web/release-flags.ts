@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に S-201 ④・S-72g (checkCard、FLAGS の行はまだ無いので as Flag)・付け方を選んだら段の表を閉じるを全部の画面で U-12m (pickClose)。オーナー 11-27「出しておｋ」、ブラック 186
+  "checkCard" as Flag, "pickClose",
   // 0.1.825 シミュのアイテムレベルの適正を狙いの一番上のティアで S-01d (ilvlTop)・エミュの次の手で狙うにエッセンス M-31b (aimEssence)・デイリーのお題の札を 2 コースの形に D-39h (dailyCardWords)・今週のお題に初心者 / ハードのタブ D-39i (dailyWeekTabs)・木のスタートの箱を縮めても押せる S-12g (startFar)・ベースの始め方を選ぶ S-13d (startBaseWay)・取引所で探す時にレアリティも S-75c (tradeRarity)。startFar・startBaseWay の FLAGS の行は 11-27 に足した (fed24bc57)。オーナー 11-26 夜「おｋ出して」、ブラック 184
   "ilvlTop", "aimEssence", "dailyCardWords", "dailyWeekTabs", "tradeRarity", "startFar", "startBaseWay",
   // 0.1.824 デイリーの回す人数を 11-27 のお題から 50 人に D-58e (dailyFifty)。オーナー 11-26「明日から乱数一緒なら50人にしようか100人だとPCが死ぬ」、ブラック 182

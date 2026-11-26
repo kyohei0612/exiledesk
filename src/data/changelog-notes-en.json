@@ -1,4 +1,9 @@
 {
+  "0.1.827": [
+    "Fixed boxes after an Abyss Essence (and similar essences) in the Simulator tree being flagged as unset even when a next step was set, which blocked the final check (losing a resistance added mid-tree now goes to its own box)",
+    "The Simulator's final-check \"Needs review\" is easier to read: one card shows where the tree stops reaching done, why, and how to fix it, and only the looping boxes are highlighted. Run results now list why runs did not finish, stops, swamps and unpredictable spots as cards right under the finish rate",
+    "In the Simulator final-item mod list, the tier list now closes after you pick how to add a mod, the same as in the Emulator"
+  ],
   "0.1.826": [
     "Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target",
     "Fixed long explanations in the Simulator tree's list of unset steps overlapping the next line",
