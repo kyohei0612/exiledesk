@@ -172,8 +172,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧。行き先の箱は作らないので止まり)
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
-  const am = withoutUnaimed(data, doc, before, aimed, noStones(data, doc, h, keptAimedOf(data, doc, h, aimed)));
-  const hp = pinEleKeep(data, doc, h, before), aims = countedAims(data, doc, hp, before, aims0, aimed); // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
+  const { am, hp, aims } = beforeCounts(data, doc, h, before, aims0, aimed);
   const raw = boxOutcomeRaw(data, doc, hp, own, before, after, aims);
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
@@ -198,6 +197,18 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
 function withBoth(oc: Outcome): Outcome {
   const k = oc.out === "hit" ? bothKeyOf(oc.hits) : undefined;
   return k ? { ...oc, junkKey: joinKeys(oc.junkKey, k) } : oc;
+}
+type BeforeCounts = { am: ReadonlySet<string> | null | undefined; hp: Hand | null | undefined; aims: Aim[] };
+/** 洗い出し (possibleOutsOf) の間だけ、打つ前の品で決まる数えを見本ごとに 1 回 (S-196l ②、スイッチ beforeOnce)。洗い出しの間は木を書き換えないので、同じ物の組なら同じ答え */
+let beforeOn = false, beforeMemo: { k: readonly unknown[]; v: BeforeCounts } | null = null;
+function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): BeforeCounts {
+  const k = [data, doc, h, before, aims0, aimed];
+  if (beforeOn && beforeMemo && beforeMemo.k.every((x, i) => x === k[i])) return beforeMemo.v;
+  // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
+  const am = withoutUnaimed(data, doc, before, aimed, noStones(data, doc, h, keptAimedOf(data, doc, h, aimed)));
+  const hp = pinEleKeep(data, doc, h, before), v = { am, hp, aims: countedAims(data, doc, hp, before, aims0, aimed) }; // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
+  if (beforeOn) beforeMemo = { k, v };
+  return v;
 }
 /** 残したい MOD を決めていない手は置き石を狙いに数えない (S-33)。残したければ人が ☑ */
 function noStones(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, am: ReadonlySet<string> | null | undefined): ReadonlySet<string> | null | undefined {
@@ -337,6 +348,11 @@ function boxOutOf(oc: Outcome, free: boolean): BoxOut {
  * extra = 棚の当たりの候補 (チェックした狙い・欲しい MOD のメモ)。足す・入れ替える手が「外れだけ」の時も外れだけ (11-06 から。前は null で当たりの箱を作って MOD を選ばせた)
  */
 export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null = null, extra: readonly Aim[] = []): BoxOut[] | null {
+  if (!flag("beforeOnce")) return possibleOutsIn(data, doc, boxId, h, pre, extra);
+  const was = beforeOn; beforeOn = true;
+  try { return possibleOutsIn(data, doc, boxId, h, pre, extra); } finally { beforeOn = was; if (!was) beforeMemo = null; }
+}
+function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null, extra: readonly Aim[]): BoxOut[] | null {
   // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)
   // (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた は確定の箱を作らず、下のいつもの結果へ)
   // (S-41b、スイッチ startShape) 印の無い木のフラクチャー: 外れの箱を作らず、☑ (狙い無しは固定されうる完成の狙い) ごとの当たりの箱だけ
