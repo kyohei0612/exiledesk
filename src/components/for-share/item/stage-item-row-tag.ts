@@ -10,6 +10,10 @@ export interface RowTag {
   keepColor?: boolean;
   /** true なら行の左の札を側の字だけにする (段の数を出さない。「P 外れ MOD」、未発現の行と同じ形。シミュの外れ MOD の行、S-82b) */
   noTier?: boolean;
+  /** 行の左の札の段の字を替える (「P4 以下」の「4 以下」。シミュの低い段の狙いの行、S-33g ④) */
+  tierNo?: string;
+  /** 行の左の札と replace の名前を同じ色に (rgb = "r,g,b"。tone の色より先。シミュの低い段の狙いの行、S-33g ④) */
+  rgb?: string;
   /** MOD の文 (または replace の名前) のすぐ後ろに置く色付きの印 (rgb = "r,g,b")。シミュの削減の手前の枠の ▼ 低い / ＝ 同じ / ▲ 高い (S-65c) */
   after?: { text: string; rgb: string; title?: string };
 }
