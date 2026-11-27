@@ -12,7 +12,7 @@ import { goalFluxAims, goalFluxed } from "../../../services/simulator/tree/tree-
 import { aimKey, type Aim, type Hand, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { heldSets } from "../../../services/simulator/tree/tree-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { aimedOfCard } from "../../../services/simulator/tree/tree-judge";
+import { aimedOfCard } from "../../../services/simulator/tree/tree-judge"; import { revealKeepOn } from "../../../services/simulator/tree/tree-whittle";
 import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } from "../../../services/simulator/tree/tree-veil";
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
@@ -68,6 +68,8 @@ export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, 
   if (mid && !opts.cut?.has(aimKey(mid))) return null;
   // (S-27h、スイッチ goneTag) 残したい MOD を選ぶ手で ☑ されず外れになった完成形に無いエッセンスの MOD は、名前のまま + 「消えてもいい」(オーナー 11-27「狙いMODがハズレMODに代わるの意味わからんし」)
   if (mid && goneOn()) return goneTag(modText(m), title);
+  // (S-33、スイッチ revealKeep) 発現した置き石も名前のある狙いと同じ: ☑ されずに外れになっても名前のまま + 「消えてもいい」(オーナー 11-28「ア＋イで」)
+  if (!mid && goneOn() && revealKeepOn() && m.desecrated && !m.unrevealed && placedAims(d, doc).some((a) => a.modId === m.modId)) return goneTag(modText(m), title);
   return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
 /** 低い段の行の色 (r,g,b) = 薄い紫 (オーナー 11-28「紫で」、6 案の E) */

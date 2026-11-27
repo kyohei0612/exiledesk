@@ -16,10 +16,12 @@ import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
 import type { Aim, TreeDoc } from "./tree-model";
 import { markModId, markOf } from "./tree-ele-mark";
 import { originOf } from "./tree-rolls";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { stoneAims } from "./tree-veil";
 
 export const WHITTLE = OMEN_KEY.whittling;
+/** (S-27e2・S-33、スイッチ revealKeep) 発現させた置き石を名前のある狙いと同じに扱う・削減で消えない狙いを外れ込みの一番低い MOD レベルで見る */
+export const revealKeepOn = (): boolean => flag("revealKeep" as Flag);
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
 export const isWhittleHand = (h: { omens: readonly string[] } | null | undefined): boolean => !!h && engineOmens(h).includes(WHITTLE);
 /**
@@ -65,12 +67,25 @@ export function whittleAimed<T extends ReadonlySet<string> | null | undefined>(d
   if (item) {
     // 品の MOD の印は本物の modId か、「いずれか」が取った元素耐性ならその本の印 (tree-miss の modMarked)
     const named = loose(item, side).flatMap((m) => { const k = modMarkOf(data, doc, item, m, aimed); return k ? [{ m, k }] : []; });
-    const low = named.length ? Math.min(...named.map((x) => lv(x.m))) : Infinity;
+    // (S-27e2、スイッチ revealKeep) 一番低い MOD レベルは外れも入れて見る: 外れが一番低い品 (帯 lo) では削減は外れを消すので、名前ありの狙いは全部消えない。
+    // 前は名前ありの中の一番低い物だけで見て、その狙い (発現させた置き石など) を消えうるに数え、☑ が無いと外れに落ちた (要望 497b2edc の木の 12 段目)
+    const pool = revealKeepOn() ? loose(item, side) : named.map((x) => x.m);
+    const low = pool.length ? Math.min(...pool.map(lv)) : Infinity;
     for (const x of named) if (lv(x.m) > low) keep.add(x.k);
   }
   return new Set([...aimed].filter((id) => { const sid = markModId(doc, id); return keep.has(id) || (!!side && !!sid && sideOfMod(data, sid) !== side); }));
 }
 
+/**
+ * (S-27e2、スイッチ revealKeep) 外れの MOD レベルが「低い」の枠 (鍵 l:lo) の箱に置く削減の手で、消えない MOD か = 消える側の消せる MOD (✦ 以外) のうち
+ * 一番低い MOD レベルより上の物。その枠の外れはもう一番低いと決まっているので、削減は外れを消す (残したい MOD の窓の候補から外す)。枠でない箱・削減でない手は false
+ */
+export function whittleSafeOf(item: StageItem, h: { omens: readonly string[] } | null | undefined, junkKey: string | undefined): (m: StageMod) => boolean {
+  if (!revealKeepOn() || !isWhittleHand(h) || lvPart(junkKey) !== "lo") return () => false;
+  const ls = loose(item, handWhittleSide(h));
+  const low = ls.length ? Math.min(...ls.map(lv)) : Infinity;
+  return (m) => !m.fractured && lv(m) > low;
+}
 /** 削減の MOD レベル (未発現は 1) はエンジンの whittleLevel (whittleTargets と同じ物) */
 const lv = whittleLevel;
 /** 削減で消えうる MOD (✦ 以外)。side = お告げで消える側が決まる時はその側だけ (11-10、左側の抹消でサフィの残したい MOD と比べて枠が割れなかった) */
