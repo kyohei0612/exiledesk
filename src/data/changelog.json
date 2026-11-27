@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.835",
+  "date": "2026-11-27",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "貼り付けの読み取りで、フラックスなどで積み上げた同じ元素耐性の行 (例: 冷気耐性 +324%) を読めるようにしました。あわせて完成の判定を、狙い 1 つに MOD 1 つの割り当てで数えるようにしました。",
+    "en": "Pasted items now read stacked single-element resistance lines (e.g. +324% to Cold Resistance from Flux), and completion now matches each target to its own modifier one-to-one."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの 2 コースの日に、ハードを終えた後でハードの順位から他人のレシピを開くと、まだ遊んでいない初心者まで諦めた扱いになり遊べなくなっていたのを直しました。順位の「諦めて見る」はそのコースだけに掛かり、終えたコースの順位とレシピは窓なしで見られます。",
+    "en": "On two-course days, opening another player's recipe from the Hard ranking after finishing Hard no longer forfeits your unplayed Beginner run. \"Give up and view\" now applies only to that course, and rankings and recipes of a course you finished open without the prompt."
+   }
+  ]
+ },
+ {
   "v": "0.1.834",
   "date": "2026-11-27",
   "items": [
@@ -890,18 +908,6 @@
     "area": "",
     "text": "デイリーで完成率 0% のまま提出した人も順位の表に載り、そのレシピも開けるようにしました (完成した人の下に提出の早い順)。",
     "en": "Daily Challenge: submissions with a 0% finish rate now appear in the ranking (below those who finished, in order of submission), and their recipes can be opened too."
-   }
-  ]
- },
- {
-  "v": "0.1.795",
-  "date": "2026-11-24",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "今日のデイリーのお題は聖別を入れて組むクラフトです。ミニオンスキルのレベルはフラクチャーできなくなりました (注意書きも出ます)",
-    "en": "Today’s Daily topic is meant to be crafted with Sanctification. Minion skill levels can no longer be fractured (a note now says so)"
    }
   ]
  }

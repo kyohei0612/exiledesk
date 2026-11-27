@@ -1,4 +1,8 @@
 {
+  "0.1.835": [
+    "Pasted items now read stacked single-element resistance lines (e.g. +324% to Cold Resistance from Flux), and completion now matches each target to its own modifier one-to-one.",
+    "On two-course days, opening another player's recipe from the Hard ranking after finishing Hard no longer forfeits your unplayed Beginner run. \"Give up and view\" now applies only to that course, and rankings and recipes of a course you finished open without the prompt."
+  ],
   "0.1.834": [
     "Fixed the Simulator's Run 100 and Trial run sometimes showing results for more runs than were on screen when you pressed Stop",
     "In the Daily challenge, Run 50 and Trial run are now split across background workers (same results, shorter wait)",

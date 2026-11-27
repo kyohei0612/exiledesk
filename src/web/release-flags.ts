@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.835 貼り付けで積み上げた元素耐性の行を読み、完成の判定を狙いと MOD の 1 対 1 に S-08l・E-73a (eleStack)・デイリーの 2 コースの日の順位の窓と諦めをコースごとに D-50c2 (peekCourse、要望 7691bc31)。オーナー 11-28「1おｋ」「おｋ」「出して」、ブラック 194
+  "eleStack", "peekCourse",
   // 0.1.834 デイリーの挑戦の 50 人回し・試走も作業員で手分け (場の鍵の日のお題だけ) S-71i ⑤ (dailyWorkers)。オーナー「アで　出して」、ブラック 193
   "dailyWorkers",
   // 0.1.832 シミュの 100 人回しと試走を作業員 (Web Worker) で手分け S-71i (runWorkers)。オーナー 11-28「ツリーの軽くなる確認まだ？　出して欲しいんだけど」、ブラック 191
