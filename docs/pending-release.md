@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スイッチ無し: 手の窓の狙い MOD の並び (S-22e、オーナー 11-28 r8DVNr8K「おｋ」、シミュ部長 sim-next2) | b93719ad0 | シミュレーターの「次に打つ手」の窓で、狙い MOD がプレフィックス → サフィックスの順に並ぶように (フラクチャーの候補が 2 つ以上ある時にサフィックスの後ろへプレフィックスが回っていました) | Simulator "next craft" window: target mods now list prefixes before suffixes (with 2+ fracture candidates, prefixes could appear after suffixes) |
+| スイッチ無し: クラフトボックスの読み取りで合金の強さを数える (E-15a、ジン部長 jin-alloy の口、シミュ部長 sim-next2) | b93719ad0 | アイテムの文を貼り付けて読む時、合金の「明示耐性モッドの強さ」を数えるように (強さで上がった耐性も元のティアで読めます) | When pasting item text, alloy "explicit resistance modifier magnitude" is now counted (boosted resistances read as their original tier) |
 | dailyIdle (D-50g2、オーナー 11-28「離席は非表示でおｋ」「見た目おk」、ブラック 189) | 548c8b66d | デイリーの初心者コースで、最後の手から 1 時間何もしていない人を「挑戦中」と挑戦の人数に数えないように (手を打てば戻ります) | Daily Beginner course: players idle for an hour since their last action are no longer counted as "playing" or in the player count (they come back once they act again) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
