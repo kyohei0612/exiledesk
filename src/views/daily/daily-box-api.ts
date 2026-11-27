@@ -12,7 +12,7 @@ import { auth, call, daily, save, type DailyBoxItem } from "./daily-api";
 /** 投稿の断りの訳。item・large = 形が悪い、busy = 1 時間 5 件を越えた、same = 同じベースで狙いの MOD が 3 つ以上同じ品が箱にある (D-20d)、net = つながらない */
 export type BoxError = "item" | "large" | "busy" | "same" | "net";
 /**
- * POST /daily/box。段の下限は D-04 (全部 T1) に揃え、先にこの端末で機械の確かめ (D-20) をする。
+ * POST /daily/box。段の下限は D-04 (全部 T2) に揃え、先にこの端末で機械の確かめ (D-20) をする。
  * 落ちた物は送らずに訳を付けて残し、通った物は送る (サーバーは wait で受け、16:00 の台本がもう一度確かめて ok / no にする)
  */
 export async function postBox(data: PatchData, item: Omit<DailyBoxItem, "id" | "at" | "status" | "why">, src?: PostSrc, card?: PostCard): Promise<DailyBoxItem | BoxError> {
