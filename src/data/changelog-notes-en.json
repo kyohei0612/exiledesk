@@ -1,4 +1,8 @@
 {
+  "0.1.836": [
+    "Fixed the Simulator tree dropping the \"miss removed\" branch and the steps placed under it when reopening a tree that uses the Omen of Whittling. Mods revealed with Desecration no longer turn into \"miss mods\" after whittling, and are treated like your other target mods. The mod compared by whittling is now tagged with where it goes (\"Removed\", \"50% removed\" or \"Stays\").",
+    "Fixed the Simulator tree's right column starting below the top bar. The minimap now starts closed and no longer overlaps the zoom tools."
+  ],
   "0.1.835": [
     "Pasted items now read stacked single-element resistance lines (e.g. +324% to Cold Resistance from Flux), and completion now matches each target to its own modifier one-to-one.",
     "On two-course days, opening another player's recipe from the Hard ranking after finishing Hard no longer forfeits your unplayed Beginner run. \"Give up and view\" now applies only to that course, and rankings and recipes of a course you finished open without the prompt."
