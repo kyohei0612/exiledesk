@@ -15,5 +15,5 @@ const on = computed(() => { const n = t.goals.value.filter((a) => a.anyEle).leng
 </script>
 
 <template>
-  <p v-if="on" data-tree-goal-any-note class="mt-1.5 rounded border-l-2 border-amber-400/70 bg-amber-400/[.08] px-2 py-1 leading-snug text-amber-100/90" :class="props.big ? 'text-[13px]' : 'text-[12px]'">{{ tr("いずれかの元素耐性は 2 つ目・3 つ目も狙える: 木の「次に打つ手」の窓で ☑ (段はこの行と同じ)。付いた箱で「完成」を押す", "Any Elemental Resistance can be aimed for a 2nd / 3rd time: tick it in the tree's \"next craft\" window (same tier as this line), then press \"Done\" on the box where it landed") }}</p>
+  <p v-if="on" data-tree-goal-any-note class="mt-1.5 rounded border-l-2 border-amber-400/70 bg-amber-400/[.08] px-2 py-1 leading-snug text-amber-100/90" :class="props.big ? 'text-[13px]' : 'text-[12px]'">{{ tr("いずれかの元素耐性は繰り返し狙い MOD で狙うことができます。", "Any Elemental Resistance can be picked as a target mod again and again.") }}</p>
 </template>
