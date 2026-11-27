@@ -21,6 +21,7 @@ import { eleDailyOn } from "../../../services/simulator/tree/tree-ele-any";
 import TreeTierBulk from "./TreeTierBulk.vue";
 import TreeOrbAsk from "./TreeOrbAsk.vue";
 import TreeGoalFlux from "./TreeGoalFlux.vue";
+import TreeGoalAnyNote from "./TreeGoalAnyNote.vue";
 import { flag } from "../../../web/release-flags";
 const tierOpen = ref(false);
 /** 段を下げた MOD (オーブをどうしますかの注意書きの対象、× で閉じる) */
@@ -115,6 +116,7 @@ onBeforeUnmount(() => ro?.disconnect());
     <div v-if="!folded" ref="wrap" class="relative mt-1 max-h-[calc(100vh-14rem)] overflow-y-auto overflow-x-hidden">
       <div :style="{ zoom: ZOOM }"><StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="CARD_W" compact tight-tier :fracture-group="marks" :tier-at-least="atLeast" /></div>
       <TreeGoalFlux /><!-- 完成形に置いた耐性フラックス (S-31k) の 1 行 -->
+      <TreeGoalAnyNote /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (S-22h ①) -->
       <!-- ベースは名前の帯のすぐ下の種類の行の右、MOD は MOD の上の区切り線の右 (上下を札の高さだけ空ける、11-05) (10-25 オーナー「ベースのとこにベースボタン、その下に MOD ボタン」)。文字に重ならない小さな札 -->
       <button v-if="baseTop != null" type="button" data-tree-goal-open="base" class="absolute right-2 z-10 -translate-y-1/2" :class="PILL" :style="{ top: `${baseTop ?? 0}px` }" :title="tr('ベース・レアリティ・アイテムレベルを選ぶ', 'Choose the base, rarity and item level') + ` (${rarity})`" @click="t.goalPage.value = 1">{{ tr("ベース", "Base") }}</button>
       <div v-if="modTop != null" ref="modBtn" class="absolute right-2 z-10 flex -translate-y-1/2 gap-1" :style="{ top: `${modTop}px` }">
