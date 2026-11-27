@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.834 デイリーの挑戦の 50 人回し・試走も作業員で手分け (場の鍵の日のお題だけ) S-71i ⑤ (dailyWorkers)。オーナー「アで　出して」、ブラック 193
+  "dailyWorkers",
   // 0.1.832 シミュの 100 人回しと試走を作業員 (Web Worker) で手分け S-71i (runWorkers)。オーナー 11-28「ツリーの軽くなる確認まだ？　出して欲しいんだけど」、ブラック 191
   "runWorkers",
   // 0.1.831 シミュの木を狭い窓で開いた時に右の列が木を潰さない S-94hx2 (narrowTree)・元素耐性の繰り返し狙いと複数選択の一言・注意の帯を消す S-22h (orAimNote)・要確認の箱の札を枠の右の外に S-201 ④ (confirmTagIn)・縮める時の箱の中のボタンの大きさを縮め終わってから 1 回 S-71b ㉔ (zoomSettle)。オーナー 11-28「出しておk」、ブラック 191

@@ -1,4 +1,9 @@
 {
+  "0.1.834": [
+    "Fixed the Simulator's Run 100 and Trial run sometimes showing results for more runs than were on screen when you pressed Stop",
+    "In the Daily challenge, Run 50 and Trial run are now split across background workers (same results, shorter wait)",
+    "In the Simulator's Run 100, the first run now walks the tree at a pace that shows every box and path it passes through without skipping (long paths finish within 10 seconds)"
+  ],
   "0.1.833": [
     "Fixed a Daily bug where \"Submit this\" stayed disabled after passing and running 50 crafters"
   ],
