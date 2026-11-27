@@ -18,13 +18,15 @@ export const newJudgeOn = (day: string | null | undefined): boolean => DEV_BUILD
 
 /**
  * 初心者コースの新しい決まり (完成は完成形との完全一致 D-39j・段は T3 以上 D-39b ⑦) が効く最初のお題の日 (スイッチ dailyEasyExact)。
- * 出す時に本番に入った後の最初の 16:00 のお題に直す (今は仮)。門より前の日のお題は前の決まり (外れ MOD があっても完成・段は T4 以上)。開発版はどの日のお題でも効く。
+ * 11-27 のお題から (オーナー 11-28「ティア３ね今日からやる」)。門より前の日のお題は前の決まり (外れ MOD があっても完成・段は T4 以上)。開発版はどの日のお題でも効く。
  * 9:00 の台本は本番の形のスイッチで回るので、出すまでは前の決まりで初心者の狙いを置く
  */
-export const EASY_EXACT_FROM = "2026-11-29";
+export const EASY_EXACT_FROM = "2026-11-27";
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題に初心者の新しい決まりが効くか */
 export const easyNewOn = (day: string | null | undefined): boolean =>
-  flag("dailyEasyExact") && (DEV_BUILD || (!!day && day.replace(/^d/, "") >= EASY_EXACT_FROM));
+  (flag("dailyEasyExact") || easyNewEnv()) && (DEV_BUILD || (!!day && day.replace(/^d/, "") >= EASY_EXACT_FROM));
+/** 出す前に台本 (9:00・直す口) で初心者の狙いを新しい決まり (T3) で置く時は DAILY_EASY_NEW=1 (11-28 オーナー「ティア３ね今日からやる」、初回は手動)。画面 (ブラウザー) には process が無いので効かない */
+const easyNewEnv = (): boolean => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DAILY_EASY_NEW === "1";
 
 /** 今 判定しているお題の日。挑戦の画面 (DailyPlay) がお題を開いた時と、検算 (runCost) が回す前に置く */
 let judgeDay: string | null = null;
