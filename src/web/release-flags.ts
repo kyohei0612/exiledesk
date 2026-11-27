@@ -41,16 +41,13 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare)・デイリーの 100 人回しの運を品の場 × 手で D-58d (dailyField、日の門 2026-11-26)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
   "dailyLowValue", "sameSmpOnce", "beforeOnce", "sideOnce", "foldPre", "effectMemo", "pageWOnce", "rowsOnce", "wayFast", "outsShare", "dailyField", "goalLowValue",
   // 0.1.812 シミュの完成形に耐性フラックス S-31k (goalFlux)・手の札の札を下の 1 行へ S-142s2 (backUnder)・スマホの縦の案内の間は組まない U-53d2b (guideBuildLater)・スマホの木の重さ U-53d2・S-09c2・S-196k (guideNoTree・paneHold・guideTiltStop・busySpin)・デイリーの初心者コース D-39 (dailyEasy)。オーナー 11-26「だして」、ブラック 177
-  "goalFlux", "backUnder", "guideBuildLater", "guideNoTree", "paneHold", "guideTiltStop", "busySpin", "dailyEasy",
+  "goalFlux", "backUnder", "guideBuildLater", "guideNoTree", "paneHold", "guideTiltStop", "busySpin",
   // 0.1.811 シミュの木を完成の印が無くても組んだ枝のまま描く S-142n4b (builtShow)・100 人回すの間は中止を動かさない S-70e ③ (runHold)・768 の境をやめ画面の形を 1280 の 1 本に U-53e (twoOnly)・帯の右の組の固定 S-94k2 (barRight)。オーナー 11-26「それ出しておk完了にしちゃおう」「あってる」、ブラック 175
   "builtShow", "runHold", "twoOnly", "barRight",
   // 0.1.809 シミュの木の戻りの箱を手の札に畳む S-142s・S-51g (backFold)・深淵のエッセンスの紋章の側違いを 2 枝に S-60 (markSide)。オーナー 11-25「見た目おｋ」「なら出して」、ブラック 174
-  "backFold", "markSide",
   // 0.1.807 シミュの木の兄弟の重ねで後ろの枠が深い時は重ねない S-28h ④ (sibDeeper)。オーナー 11-25「ア」「見た目おｋ」「出して」、ブラック 173
-  "sibDeeper",
   // 0.1.806 シミュの狙いの段を 1 つずつ外す S-38c ③ (tierSkip)・スタートの格と外れ MOD S-12c・S-12d・S-12e (startShape)。オーナー 11-25「見た目おｋ」「5 つとも OK」「出し待ち出して」、ブラック 173
   // 0.1.805 シミュの枝不足 S-60e2・S-201f (wayBranch)・シミュのジュエルを灰色・選べない S-12f・U-16 (jewelLock)・返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む U-36 (replySignal)。オーナー 11-25「不足枝おｋ」「ジュエルおｋ」「返事だけの道おｋ」「出して」、ブラック 172
-  "wayBranch", "jewelLock",
   // 0.1.804 シミュの予期せぬ狙いのカードを「予測不可」・茶色に S-33e ⑨ (unpredict)・止まりカード・押すとその箱へ・「不具合を送る」S-72h (stopCard)。オーナー 11-25「見た目おｋ」「止まりカード見た目おｋ」「出して」、ブラック 171
   // 0.1.789 チュートリアルを画面から隠す T-40 (tutHide、オーナー 11-24「見た目おｋ」「入ったら出して」)。ブラック 161
   "tutHide",
