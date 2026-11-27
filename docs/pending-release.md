@@ -7,10 +7,11 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | lapTwo (S-201g ⑥⑦。オーナー 11-28「2週目のやつ見た目おk」、シミュ部長 sim-stop4・sim-stop6、ブラック 191) | e7687ca9a・e65963e69 | シミュレーターの最終チェックで、↩ で戻った 2 周目に同じ手で止まる要確認を 1 つにまとめ、戻った先に「2 周目はここから」の札を出すようにしました。抜けられない輪は原因の手と ↩ に札が付きます | In the Simulator's final check, "needs review" items where runs that loop back with ↩ stop at the same craft on their second lap are now merged into one, with a "Lap 2 starts here" tag on the box they return to. For loops that can't be escaped, the craft and ↩ causing it are tagged |
-| スイッチ無しの直し: 50 人の日に提出できない (D-58e、オーナー 11-28「50人で提出が出来ないんだが？　至急調査」、ブラック 191。至急 R-04 でこの 1 件だけ出す) | (この commit) | デイリーで、50 人回して合格しても「これで提出」が押せなかった不具合を直しました | Fixed a Daily bug where "Submit this" stayed disabled after passing and running 50 crafters |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-11-28、v0.1.833、至急 R-04、最終チェック長 92、オーナー 11-28「おｋ　強制で」、ブラック 191・192): origin/main e3ddab51b までを出した = スイッチ無しの直し (デイリーの 50 人の日 D-58e に 50 人回して合格しても「これで提出」が押せなかった、5150a989d) の 1 行だけ。lapTwo は表に残す (98bb199d0 はスイッチ lowTierBranch の後ろで本番は同じ)。強制更新つき (U-35、force.txt 1 行目「15 0.1.833」)。版上げ 17d65db5d。Web Version ebe17047 (本番 web-BN2_eLMq.js に 0.1.833 が 2 個)。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 1 行ずつ (表の文のまま)。サーバー・ポップアップ・要望の返事無し
 
 済み (2026-11-28、v0.1.832、最終チェック長 92、オーナー 11-28「ツリーの軽くなる確認まだ？　出して欲しいんだけど」、ブラック 191): origin/main c96cad9dd までを出した = RELEASED に runWorkers (シミュの 100 人回しと試走を作業員 (Web Worker) で手分け S-71i、f7087dcad)。版上げ 6f58c92e8。Web Version d47a7133 (本番 web-rmJQZKdy.js に 0.1.832 が 2 個、作業員の塊 tree-run-worker-D1HMOwyx.js は本番で 200)。設計図 S-71i を本番に。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0、1460 で作業員の塊が 200・type module で立てて読み込みのエラー無し (100 人回しそのものは押していない)。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
