@@ -17,6 +17,8 @@ import { flag, type Flag } from "../../../web/release-flags";
 const stackNarrow = flag("fluxBtn");
 /** (S-10h ⑪、スイッチ eleSample) 見本の数のプルダウン */
 const sampleOn = flag("eleSample" as Flag);
+/** (S-10h ⑪b、スイッチ eleSampleFit) 「ふつう」を折らず、プルダウンは狭い決まった幅 */
+const sampleFit = flag("eleSampleFit" as Flag);
 
 const props = defineProps<{ ef: ReturnType<typeof useEleFold> }>();
 const n = computed(() => props.ef.placed.value.length);
@@ -105,12 +107,12 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
         <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr("付け方", "How to add") }}</p>
         <div v-for="w in ATTACH_WAYS" :key="w" class="flex items-center">
           <button type="button" role="menuitem" :data-ele-any-way="w" class="flex min-w-0 flex-1 items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
-            :class="blockOf(w) ? 'cursor-not-allowed text-white/30' : here === w ? (w === 'fracture' ? 'text-mod-fractured' : 'text-amber-200') : 'text-[var(--exile-color-text-primary)] hover:bg-amber-500/15 hover:text-[#f3e2b8]'"
+            :class="[sampleFit ? 'shrink-0 whitespace-nowrap' : '', blockOf(w) ? 'cursor-not-allowed text-white/30' : here === w ? (w === 'fracture' ? 'text-mod-fractured' : 'text-amber-200') : 'text-[var(--exile-color-text-primary)] hover:bg-amber-500/15 hover:text-[#f3e2b8]']"
             :aria-disabled="!!blockOf(w)" :title="blockOf(w) ?? undefined" @click.stop="w === 'normal' ? chooseShow(here === 'normal' ? ef.shown.value : 1) : choose(w)">{{ here === w ? "✓ " : w === "fracture" ? "✦ " : "" }}{{ wayName(w) }}</button>
           <!-- 見本の数 (S-10h ⑪): ふつうの横に 1〜3 のプルダウン (オーナー 11-28「追加数　１－３プルダウンでいんじゃね？分かりやすいし」) -->
           <label v-if="w === 'normal' && sampleOn" class="mr-2 inline-flex shrink-0 items-center gap-1 text-[10px] text-[var(--exile-color-text-tertiary)]" :title="tr('見本の数 (完成形のカードに並べる行の数。木の判定は変わらない)', 'Sample count (rows shown on the final item card; the tree logic does not change)')" @click.stop>
             {{ tr("見本", "Show") }}
-            <select data-ele-any-show :value="here === 'normal' ? ef.shown.value : 1" class="h-6 rounded border border-white/20 bg-[#16120d] px-1 text-[12px] text-[var(--exile-color-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300/70" @change="chooseShow(Number(($event.target as HTMLSelectElement).value))">
+            <select data-ele-any-show :class="sampleFit ? 'w-11' : ''" :value="here === 'normal' ? ef.shown.value : 1" class="h-6 rounded border border-white/20 bg-[#16120d] px-1 text-[12px] text-[var(--exile-color-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300/70" @change="chooseShow(Number(($event.target as HTMLSelectElement).value))">
               <option v-for="k in [1, 2, 3]" :key="k" :value="k" :disabled="!!showBlock(k)">{{ k }}{{ showBlock(k) && k > 1 ? tr(" (空き不足)", " (no room)") : "" }}</option>
             </select>
           </label>
