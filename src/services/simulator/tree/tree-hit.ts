@@ -15,6 +15,7 @@ import { tierDisplayRanges } from "../../mods/stat-scale";
 import { hasFamily, sharesFamily } from "../../mods/mod-rules";
 import { aimTargetOf, ELE_FAMILIES } from "./tree-ele-any";
 import { effectOf } from "./tree-hands";
+import { flag, type Flag } from "../../../web/release-flags";
 
 type ModOf = NonNullable<ReturnType<PatchData["mods"]["get"]>>;
 type AimLike = { modId: string; tier: number; skip?: readonly number[] };
@@ -155,8 +156,27 @@ export function eleUnmet<A extends AimLike>(data: PatchData, mods: readonly Stag
 export function unmetAims<A extends AimLike>(data: PatchData, mods: readonly StageMod[], aims: readonly A[], o: { low: boolean; ele: (a: A) => boolean }): A[] {
   const hit = (m: StageMod, a: AimLike): boolean => aimModHit(data, m, a, o.low);
   const ele = aims.filter(o.ele);
+  if (flag("eleStack" as Flag)) return oneToOne(mods, aims, (m, a) => (ele.includes(a) ? anyEleIds(data, a.modId).some((id) => hit(m, { modId: id, tier: a.tier })) : hit(m, a)));
   const miss = new Set<A>([...aims.filter((a) => !ele.includes(a) && !mods.some((m) => hit(m, a))), ...eleUnmet(data, mods, ele, hit)]);
   return aims.filter((a) => miss.has(a));
+}
+
+/**
+ * (スイッチ eleStack、S-08l・E-73a) 狙いと品の MOD を 1 対 1 に割り当て、埋まらない狙いを返す (1 つの MOD は狙い 1 つだけ満たす)。
+ * フラックスで同じ元素耐性が並ぶ品は、同じ狙いが n 行あれば MOD も n 個要る。割り当ては増やせる道を探す形 (段の入れ子に頼らず、狙いの並びで答えが変わらない)
+ */
+function oneToOne<A extends AimLike>(mods: readonly StageMod[], aims: readonly A[], fits: (m: StageMod, a: A) => boolean): A[] {
+  const owner = new Array<number>(mods.length).fill(-1);
+  const take = (ai: number, seen: Set<number>): boolean => {
+    for (let mi = 0; mi < mods.length; mi++) {
+      if (seen.has(mi) || !fits(mods[mi]!, aims[ai]!)) continue;
+      seen.add(mi);
+      if (owner[mi]! < 0 || take(owner[mi]!, seen)) { owner[mi] = ai; return true; }
+    }
+    return false;
+  };
+  const miss = aims.filter((_, ai) => !take(ai, new Set()));
+  return aims.filter((a) => miss.includes(a));
 }
 
 // ── ④ エッセンス / 合金を打たない時の同格以上 (木の枝 S-33e) ──
