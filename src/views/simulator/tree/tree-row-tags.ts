@@ -70,6 +70,13 @@ export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, 
   if (mid && goneOn()) return goneTag(modText(m), title);
   return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
+/**
+ * 完成形の狙い a の系統で段の足りない MOD の行 (S-33g ④)。スイッチ lowTierBranch の間は「外れ MOD (低ティア)」でなく MOD の名前と段 (P5 など) で出し、
+ * 色は外れと同じオレンジ、乗せると「低ティア (完成形は <a>)」(11-28 オーナー「低いティアはネームドで出さんといけなくね」「いや名前出てないか確認くらいして」)。切ると前の札
+ */
+const lowRow = (t: RowTag, m: StageMod, a: Aim): RowTag => flag("lowTierBranch")
+  ? { ...t, text: modText(m), noTier: undefined, title: tr(`低ティア (完成形は ${useTree().aimShort(a)}): ${modText(m)}`, `Low tier (final target is ${useTree().aimShort(a)}): ${modText(m)}`) }
+  : { ...t, text: tr("外れ MOD (低ティア)", "Miss (low tier)") };
 /** 行に外れ MOD の札を置く (完成形に無いエッセンスの MOD は置かない = 文のまま) */
 export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): void => { const t = missTag(d, doc, m, title, opts); if (t) out.set(m.modId, t); };
 /**
@@ -213,9 +220,9 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       const t = out.get(m.modId);
       const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
       // スイッチ fluxBtn の間はフラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
-      if (flag("fluxBtn")) { if (low) out.set(m.modId, { ...t!, text: tr("外れ MOD (低ティア)", "Miss (low tier)") }); }
+      if (flag("fluxBtn")) { if (low) out.set(m.modId, lowRow(t!, m, low)); }
       else if (m.convertedBy === "flux" && goalFluxed(d, doc, m, it)) out.delete(m.modId); // 完成形に置いたフラックス (S-31k) で狙いどおりに変わった MOD は名前のまま
-      else if (low) out.set(m.modId, { ...t!, text: tr("外れ MOD (低ティア)", "Miss (low tier)") });
+      else if (low) out.set(m.modId, lowRow(t!, m, low));
     }
   }
   // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (S-33e ②、11-08 オーナー「それ名前出していいよ」)
