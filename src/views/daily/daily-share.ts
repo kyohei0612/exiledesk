@@ -1,7 +1,8 @@
 /**
  * daily-share.ts — デイリーの提出の後の X シェア (D-38、11-11 オーナー「デイリー挑戦終わった画面でシェアできるようにしたいな流石に」)。
  * 仕組みはエミュの運試しのシェア (M-65、use-spam-share.ts) と同じ: 中身を縮めて短い id にし、押した時に POST /s/new で置いて /s/<id> の X のカード。
- * 中身の並びは server/web/og-card.js の PACK と同じ (先頭 15 個は運試しの物で空け、16 番目から kd = "daily"・dy = お題の id・rt = 完成率・pl = 順位・pe = 「/ N 人」の N (placeOf、順位の表に載った人数。スイッチ dailyShareRanked が閉じている間は挑戦した人数)・21 番目 sk = その時の皮の id、無ければ null = 元の真鍮の色)。
+ * 中身の並びは server/web/og-card.js の PACK と同じ (先頭 15 個は運試しの物で空け、16 番目から kd = "daily"・dy = お題の id・rt = 完成率・pl = 順位・pe = 「/ N 人」の N (placeOf、順位の表に載った人数。スイッチ dailyShareRanked が閉じている間は挑戦した人数)・21 番目 sk = その時の皮の id、無ければ null = 元の真鍮の色・
+ * 23 番目 sc = 1 なら 10 番目 c は順位のスコア (D-02b の scoreOf、神を付けない数) でカードの札は「スコア」。sc の無いシェアは c = 完成 1 個あたりの費用 (「○ 神」)。スイッチ dailyShareScore、D-38)。
  * カードの絵は server/web/daily-card.js、カードを押した先はその日のお題のページ。木 (レシピ) は入れない
  */
 import { tr, isEn } from "../../i18n/lang";
@@ -10,7 +11,8 @@ import { baseArtFile } from "../../components/art/base-art";
 import { packCard, sendShare, shareOrigin, shortIdOf } from "../craft-stage/use-spam-share";
 import { rankOf, SOLVE_RATE, topicOfId } from "./daily-api";
 import type { Course } from "./daily-course";
-import { zeroRanked } from "./daily-score";
+import { byScore, scoreOf, zeroRanked } from "./daily-score";
+import { flag } from "../../web/release-flags";
 
 /**
  * 検索に引っかかる基本のハッシュタグ (11-11 オーナー「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」)。
@@ -42,18 +44,27 @@ export async function dailyShare(id: string, cost: number | null, rate: number, 
   const en = isEn.value;
   const name = en ? t.base : t.baseJa || t.base;
   const { place, entered } = placeOf(id, rate, course);
-  const costText = cost == null || rate < SOLVE_RATE ? "—" : `${cost} ${tr("神", "div")}`;
+  // スコアで出す (スイッチ dailyShareScore、11-28 オーナー「神のオーブでいくらかネタバレしちゃうと実力発揮しないからスコアでおｋ」
+  // 「表示するのはスコアね内部処理」= 順位を決めるスコアそのもの。完成率 100% の時だけ費用と同じ数)。スコアで並べる前の日 (SCORE_FROM) は費用のまま
+  const score = flag("dailyShareScore") && byScore(id);
+  const scoreNum = cost == null || rate < SOLVE_RATE ? null : scoreOf(cost, rate);
+  const costText = cost == null || rate < SOLVE_RATE ? "—" : score ? String(scoreNum ?? "—") : `${cost} ${tr("神", "div")}`;
   const code = await packCard([
     en ? "en" : "ja", t.base, name, null, null, baseArtFile(t.base), null, null, null, costText, null, null, null, null, null,
-    "daily", id, rate, place, entered, skin,
+    "daily", id, rate, place, entered, skin, null, score ? 1 : null,
   ]);
   const url = `${shareOrigin()}/s/${await shortIdOf(code)}`;
   const day = id.replace(/^d\d{4}-/, "").replace("-", "/");
   const rankLine = place ? tr(`${place} 位 / ${entered} 人`, `#${place} of ${entered}`) : tr("順位なし (完成 0)", "unranked (nothing finished)");
-  const text = tr(
-    `デイリークラフトチャレンジ ${day} 「${name}」 完成 1 個あたり ${costText}・完成率 ${rate}%・${rankLine}\n${SHARE_TAGS_JA}`,
-    `Daily Craft Challenge ${day} "${name}": ${costText} per finished item, ${rate}% finished, ${rankLine}\n${SHARE_TAGS_EN}`,
-  );
+  const text = score
+    ? tr(
+      `デイリークラフトチャレンジ ${day} 「${name}」 スコア ${costText}・完成率 ${rate}%・${rankLine}\n${SHARE_TAGS_JA}`,
+      `Daily Craft Challenge ${day} "${name}": score ${costText}, ${rate}% finished, ${rankLine}\n${SHARE_TAGS_EN}`,
+    )
+    : tr(
+      `デイリークラフトチャレンジ ${day} 「${name}」 完成 1 個あたり ${costText}・完成率 ${rate}%・${rankLine}\n${SHARE_TAGS_JA}`,
+      `Daily Craft Challenge ${day} "${name}": ${costText} per finished item, ${rate}% finished, ${rankLine}\n${SHARE_TAGS_EN}`,
+    );
   return { url, code, text, web: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}` };
 }
 
