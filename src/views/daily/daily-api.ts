@@ -300,11 +300,12 @@ export function switchTreeSlot(id: string, k: number): void {
   keepTabTree(id, t.startedAt, t.tree, t.builtZ, t.treeAt ?? Date.now(), t.slots, t.cur);
 }
 /** POST /daily/giveup (D-37b)。提出なしで終える。始め直しはできない (D-33)。始めていない時も諦めの印を置く (今日の順位のレシピを見る前、D-50c)。終えられたら true */
-export async function giveUpTry(id: string): Promise<boolean> {
+export async function giveUpTry(id: string, want?: Course): Promise<boolean> {
   const a = auth();
   if (!a) return false;
   // 2 コース (D-39f ⑤): 今の挑戦が終わっていなければそのコース、終わっていればまだ挑んでいないコース (サーバーが選ぶ)
-  const cur = act(id), course = twoOn() && cur && !tryOver(cur) ? (cur.course ?? "hard") : null;
+  // want = 順位のタブのコース (D-50c ②、スイッチ peekCourse): そのコースだけを諦めにする
+  const cur = act(id), course = twoOn() && want ? want : twoOn() && cur && !tryOver(cur) ? (cur.course ?? "hard") : null;
   const r = await call<(DailyTry & { error?: undefined }) | { ended?: undefined; error: string }>("/daily/giveup", { ...a, id, ...(course ? { course } : {}) });
   if (!r?.ended) return false;
   const t = twoOn() ? triesOf(id).find((x) => x.startedAt === r.startedAt && (x.course ?? "hard") === (r.course ?? "hard")) : daily.local.tries[id];

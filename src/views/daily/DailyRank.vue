@@ -13,6 +13,7 @@ import DailyNoteEdit from "./DailyNoteEdit.vue";
 import DailyTurnout from "./DailyTurnout.vue";
 import DailyRankTabs from "./DailyRankTabs.vue";
 import { courseOfTry, courseTopic, hasEasy, lastCourse, type Course } from "./daily-course";
+import { flag, type Flag } from "../../web/release-flags";
 
 const props = defineProps<{ topic: DailyTopic }>();
 /** 見ているコース (D-50k)。最初は自分の挑戦のコース、まだ始めていなければこの端末で最後に選んだコース (D-39d) */
@@ -45,8 +46,11 @@ const { busy, failed, open } = useRankRecipe();
 /** 窓を出している名前 (D-50c) と、名前を決めてから窓へ進む名前 (諦めの印は名前に置く、D-51) */
 const peekName = ref<string | null>(null);
 const nickFor = ref<string | null>(null);
+/** (D-50c ②、スイッチ peekCourse) 2 コースの日は窓と諦めをタブのコースごと: そのコースを終えた人は窓なしで開き、もう片方のコースは残る (オーナー 11-27「ア」) */
+const peekCourse = computed<Course | null>(() => (twoOn() && tabs.value && flag("peekCourse" as Flag) ? cur.value : null));
 function press(name: string, me?: boolean): void {
-  if (me || !canStillTry(props.topic.id)) { void open(props.topic.id, name, props.topic.day, cur.value); return; }
+  const still = canStillTry(props.topic.id) && (!peekCourse.value || courseOpen());
+  if (me || !still) { void open(props.topic.id, name, props.topic.day, cur.value); return; }
   if (!myNick() && !getTry(props.topic.id)) { nickFor.value = name; return; }
   peekName.value = name;
 }
@@ -90,7 +94,7 @@ function peeked(): void {
     </template>
     <p v-else class="text-[14px] opacity-70">{{ closed ? tr("この日は順位に載った人がいない。", "No one was ranked this day.") : tr("まだ誰も提出していない。最初の 1 人になれる。", "No one has submitted yet. You can be the first.") }}</p>
     <DailyTurnout :topic="view" where="list" :closed="closed" :veiled="veiled" />
-    <DailyPeekAsk :id="topic.id" :name="peekName" @close="peekName = null" @done="peeked" />
+    <DailyPeekAsk :id="topic.id" :name="peekName" :course="peekCourse" @close="peekName = null" @done="peeked" />
     <DailyNoteEdit :id="topic.id" :open="noteOpen" :course="cur" @close="noteOpen = false" />
     <DailyNick v-if="nickFor" @done="peekName = nickFor; nickFor = null" @close="nickFor = null" />
   </div>

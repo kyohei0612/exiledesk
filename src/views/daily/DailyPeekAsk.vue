@@ -8,21 +8,26 @@ import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
 import { giveUpTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
+import type { Course } from "./daily-course";
 
-const props = defineProps<{ id: string; name: string | null }>();
+/** course = 順位のタブのコース (D-50c ②、スイッチ peekCourse)。その時はそのコースだけを諦めにし、文もコースの名前で言う */
+const props = defineProps<{ id: string; name: string | null; course?: Course | null }>();
 const emit = defineEmits<{ close: []; done: [] }>();
 const failed = ref(false);
 async function peek(): Promise<void> {
   failed.value = false;
   await liveFlush(); // 挑戦の画面から来た時は最後の手を控えへ (D-57b、挑戦中でなければ何もしない)
-  if (await giveUpTry(props.id)) emit("done"); else failed.value = true;
+  if (await giveUpTry(props.id, props.course ?? undefined)) emit("done"); else failed.value = true;
 }
+const courseJa = (c: Course): string => (c === "easy" ? "初心者" : "ハード");
+const courseEn = (c: Course): string => (c === "easy" ? "Beginner" : "Hard");
 </script>
 
 <template>
   <ModalShell :open="!!name" :title="tr('今日のレシピを見る', 'View today\'s recipe')" width="w-[420px] max-w-[94vw]" @close="emit('close')">
     <div data-daily-peek-ask class="flex flex-col gap-3 p-4 text-[14px]">
-      <p>{{ tr(`${name} のレシピの中身を見ると、今日の挑戦は諦めた扱いになり、もう挑戦できない。前に出した提出の記録は残る。`, `Viewing ${name}'s recipe counts as giving up today's challenge; you can't take it afterwards. Earlier submissions stay on record.`) }}</p>
+      <p v-if="course">{{ tr(`${name} のレシピの中身を見ると、今日の${courseJa(course)}の挑戦は諦めた扱いになり、${courseJa(course)}はもう挑戦できない。もう片方のコースはそのまま遊べる。前に出した提出の記録は残る。`, `Viewing ${name}'s recipe counts as giving up today's ${courseEn(course)} challenge; you can't take ${courseEn(course)} afterwards. The other course stays playable. Earlier submissions stay on record.`) }}</p>
+      <p v-else>{{ tr(`${name} のレシピの中身を見ると、今日の挑戦は諦めた扱いになり、もう挑戦できない。前に出した提出の記録は残る。`, `Viewing ${name}'s recipe counts as giving up today's challenge; you can't take it afterwards. Earlier submissions stay on record.`) }}</p>
       <p v-if="failed" class="text-[var(--exile-color-signal-down)]">{{ tr("諦めの印を置けなかった (つながらない)。もう一度押す。", "Couldn't record giving up (connection). Try again.") }}</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="g-btn" @click="emit('close')">{{ tr("見ない", "Don't view") }}</button>
