@@ -389,7 +389,7 @@ const REFUSED: Record<StartError, () => string> = {
         <!-- サーバーの返りの前・断られた時も戻る口は残す (11-05 オーナー「一度続きからにはいったら戻るすべが１つもない」) -->
         <div v-else class="daily-band2" data-daily-band2>
           <div class="daily-band2-btns">
-            <button type="button" class="g-btn sm" data-daily-leave @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+            <button type="button" class="g-btn sm" data-daily-leave @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
           </div>
         </div>
       </div>
