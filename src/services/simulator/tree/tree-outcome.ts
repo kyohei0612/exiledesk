@@ -21,7 +21,7 @@ import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefor
 import { dualGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
-import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
+import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { lowTierBranchOf } from "./tree-low-tier";
 import { itemKeyOf } from "./tree-sample-key"; import { flag } from "../../../web/release-flags"; import { stepOutsShared } from "./tree-step-memo";
 
 /**
@@ -70,8 +70,8 @@ export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: 
   if (oc.out !== "blocked") for (const [hold, key] of [["blocked", undefined], ["skip", SAME_HI]] as const) {
     if (b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === key) && sameModKids(doc, b, oc.out).some((k) => essenceHold(data, after, k) === hold)) return { out: "blocked", hits: [], ...(key ? { junkKey: key } : {}) };
   }
-  // その道で初めて ☑ した狙いを段の足りない形で持つ人は「<狙い> 低ティア MOD」の箱へ (S-33g、その箱がある時だけ)
-  return lvKeyed(data, doc, b, oc, after, aimed);
+  // ☑ したこの手で狙いが低い段で付いた人は「<狙い> が低い段で付いた」の箱へ (S-33g ①、その箱がある時だけ)
+  return lvKeyed(data, doc, b, lowTierBranchOf(data, doc, b, oc, before, after), after, aimed); // スイッチ lowTierBranch の間だけ
 }
 /** 箱 b の手の結果 (「エッセンスと同じ MOD」・削減の枠の振り分けの前の本体) */
 function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {

@@ -131,7 +131,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 同格以上 (鍵 hi) は「(同格以上)」を足す (S-33e ⑥)
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
   const lt = lowTierModOf(b.junkKey);
-  if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
+  if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return flag("lowTierBranch") ? tr(`${n} が低い段で付いた`, `${n} added at a low tier`) : tr(`${n} 低ティア MOD`, `${n} low-tier mod`); } // スイッチ lowTierBranch は S-33g ①
   if (b.out === "blocked") return sameModHead(b.parent ?? null) + (b.junkKey === "hi" ? tr(" (同格以上)", " (same tier or higher)") : "");
   // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");

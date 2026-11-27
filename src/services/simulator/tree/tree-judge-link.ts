@@ -13,6 +13,7 @@ import { treeOrder } from "./tree-order";
 import { outKey } from "./tree-recipe-v1";
 import { idealPath } from "./tree-ideal-first";
 import { flag } from "../../../web/release-flags";
+import { isLowTierBox } from "./tree-low-tier";
 
 const RESTART = "restart";
 /** 作った順 (箱の id は b<番号>、始まりが先) */
@@ -327,6 +328,8 @@ export function routeOf(data: PatchData, doc: TreeDoc, j: Judge, at: string | nu
   // 狙いが消えた箱はどの狙いが消えたかを見ない (箱の鍵と同じ、fitsLost)
   const fits = !!at && (j.fitsItem(item, aimed, at) || (doc.boxes[at]?.out === "lost" && j.fitsLost(item, aimed, at)));
   if (at && (doc.boxes[at]?.done || (fits && !unknownOpen))) return at;
+  // 「<狙い> が低い段で付いた」の箱 (S-33g ①、スイッチ lowTierBranch) は、その手で低い段が付いた人だけが着く (lowTierBranchOf)。中身は外れの人と同じに見えるので、中身の比べで外れの箱へ移さずここに留める (未設定ならここで止まる = 行き先は人が決める)
+  if (at && flag("lowTierBranch") && isLowTierBox(doc.boxes[at])) return at;
   const all = j.boxesOf(item, aimed);
   if (unknownOpen && !all.length) return at;
   const playable = all.find((id) => { const h = doc.boxes[id]?.hand; return !h || canPlay(data, item, h); });
