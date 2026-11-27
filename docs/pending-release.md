@@ -6,10 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| runWorkers (S-71i、案ウ。オーナー 11-28「おｋオススメ」、シミュ部長 sim-load6、ブラック 191) | f7087dcad | シミュレーターの「100 人回す」と「試走」を、PC の CPU を何本か使って並べて回すようにし、重い木でも結果が 3〜4 倍ほど早く出ます (数え方は今と同じで、同じ木でも押すたびに少し変わります) | Simulator "Run 100" and "Trial run" now use several CPU cores in parallel, so results come about 3-4x faster on heavy trees (same counting; numbers still vary a little each run) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-11-28、v0.1.832、最終チェック長 92、オーナー 11-28「ツリーの軽くなる確認まだ？　出して欲しいんだけど」、ブラック 191): origin/main c96cad9dd までを出した = RELEASED に runWorkers (シミュの 100 人回しと試走を作業員 (Web Worker) で手分け S-71i、f7087dcad)。版上げ 6f58c92e8。Web Version d47a7133 (本番 web-rmJQZKdy.js に 0.1.832 が 2 個、作業員の塊 tree-run-worker-D1HMOwyx.js は本番で 200)。設計図 S-71i を本番に。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0、1460 で作業員の塊が 200・type module で立てて読み込みのエラー無し (100 人回しそのものは押していない)。更新内容 日英 1 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
 済み (2026-11-28、v0.1.831、最終チェック長 92、オーナー 11-28「出しておk」、ブラック 191): origin/main 91e99ccc3 までを出した = RELEASED に narrowTree (シミュの木を狭い窓で開いた時に右の列が木を潰さない・手の窓の棚をカードの下へ・上の段の道具を折り返す S-94hx2、13034f6da・3d5746b74)・orAimNote (元素耐性の繰り返し狙いと複数選択の一言・MOD を決める画面の「注意」の帯を消す S-22h、73706388e・482eda725・9c3f972e5)・confirmTagIn (要確認の箱の札を枠の右の外に S-201 ④、0395d3dc3・9c3f972e5)・zoomSettle (縮める時の箱の中のボタン・＋ の大きさを縮め終わってから 1 回 S-71b ㉔、0395d3dc3・969ef0003)。版上げ d8399cca3。Web Version fc37a71e (本番 web-aC7tYnJT.js に 0.1.831 が 2 個)。設計図 S-94hx2・S-22h・S-201 ④・S-71b ㉔ を本番に (S-10e ② の「注意」の帯の文は記録の紙へ)。型 0・1460 で web.html・シミュのベース選び・デイリーが開き JS エラー 0。更新内容 日英 4 行ずつ (表の文のまま)。強制更新・ポップアップ・要望の返事無し、サーバーは触らず
 
