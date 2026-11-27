@@ -43,11 +43,14 @@ export function useStripFold(doc: Ref<TreeDoc>, opened: Ref<number>, active: Ref
     await nextTick(); await nextTick();
   }
   /**
-   * 寄る先 (S-72h): 描かない箱 (↩ だけの箱・札の下に並ぶ止まった所など) で、開ける畳みにも入っていない箱は、描く一番近い親の箱。
+   * 寄る先 (S-72h): 描かない箱 (↩ だけの箱・札の下に並ぶ止まった所など) で、開ける畳みにも入っていない箱は、描く一番近い親の箱。左の枠へ重ねた箱は重ねた先の枠
    * 前は描かない箱の座標 (0, 0) へ寄って、18 段目の止まりを押すと木の左上 (2 段目) へ飛んだ (11-25 オーナー「クリックしたら18段目に行く予定だと思うけど2段目に飛ぶ」)
    */
   function shownUp(id: string): string {
     const d = doc.value;
+    // 左の枠へ重ねて描く同じ流れの箱 (S-28h ④ の stack) は、重ねた先の枠 (＋ と札はそこに出る) へ。親をたどると ＋ の無い箱へ寄った (11-28 オーナーの木 bOoQzIcm「未設定おすと画面とぶ」)
+    const st = folds.value.get(id);
+    if (hidden.value.has(id) && st?.stack && st.keep && d.boxes[st.keep] && !hidden.value.has(st.keep)) return st.keep;
     let at = id;
     for (let i = 0; i < 200 && hidden.value.has(at) && !foldOf(d, at) && d.boxes[at]?.parent; i++) at = d.boxes[at]!.parent!;
     return at;
