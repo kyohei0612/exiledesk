@@ -17,6 +17,7 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
+import { annulBackOn } from "./tree-last-one";
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
@@ -101,7 +102,11 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱 (理想手で狙った消去の「外れが消えた」と続き) は間の箱にせず、止まった箱と同じに描く
   const route = routeSet(d);
   // (S-28j 案、スイッチ annulHandFold、開発版だけ) 外れの道で人が 1 手ずつ置いた消去の続きも、一番上の人の消去の札 ×n に畳む (r4 の 22 手。前は自動の消去だけ畳んだ)
-  const midOf = (b: TreeBox): boolean => (inner(b) || (isAnnul(b) && !b.done)) && !route?.has(b.id);
+  // (スイッチ annulBack) 人が置いた消去で、結果に前の段への ↩ がある箱 (戻る枝) は間の箱にせず、箱と手の札を描く = 先に進む枝の隣に戻る枝が見え、
+  // 要確認で光らせる「最後に戻った枝の最初の札と箱」になる (オーナー 11-28「戻る枝プラス手の札に消去で戻して欲しい」→ 案「要確認おけ」。d-c89742ab5f の 19 段目)
+  const back = annulBackOn();
+  const returns = (b: TreeBox): boolean => b.outs.some((o) => { const c = d.boxes[o]; return !!c && backOnly(c) && !ahead(d, o); });
+  const midOf = (b: TreeBox): boolean => (inner(b) || (isAnnul(b) && !b.done && !(back && returns(b)))) && !route?.has(b.id);
   for (const h of Object.values(d.boxes)) {
     if (!isAnnul(h) || h.autoAnnul) continue;
     if (!route?.has(h.id) && isAnnul(d.boxes[h.parent ?? ""])) continue; // 上の消去の畳みの中

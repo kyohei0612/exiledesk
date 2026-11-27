@@ -34,6 +34,16 @@ const upTo = (doc: TreeDoc, id: string): string[] => { const out: string[] = [];
 export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; look: Record<string, SpotLook> } {
   const look: Record<string, SpotLook> = {};
   for (const id of upTo(doc, g.head)) look[id] = { tone: "lap1", role: tr("1 周目", "Lap 1") };
+  // (S-201g ⑧、スイッチ annulBack) 止まる箱をお尻に、↩ の先まで道を照らし、最後に戻った枝の最初の札と箱 (branch) を黄色で「ここの手を替える」。
+  // ↩ の先の「ここへ戻る」は出さない (オーナー 11-28「前までそこの道光らしてたけどツリーが続いてたからそこを変えてもまたツリーが伸びて直らんかった」)
+  if (g.stopAt && g.branch && flag("annulBack" as Flag)) {
+    const lk: Record<string, SpotLook> = {}, stop = g.stopAt, down = upTo(doc, stop);
+    for (const to of backOf(doc, g.head)) { const i = down.indexOf(to); for (const id of i >= 0 ? down.slice(i) : [stop]) lk[id] = { tone: "lap2", role: "" }; }
+    lk[g.head] = { tone: "lap2", role: backOf(doc, g.head).map((to) => tr(`↩ ${stepOf(doc, to)} 段目へ戻る (品質 0)`, `↩ Back to step ${stepOf(doc, to)} (quality 0)`)).join(" ・ ") };
+    lk[g.branch] = { tone: "back", role: tr("ここの手を替える", "Change this craft") };
+    lk[stop] = { tone: "stop", role: tr("品質が無くて止まる", "Stops: no quality") };
+    return { boxes: Object.keys(lk), look: lk };
+  }
   // (S-201g ⑥、スイッチ lapTwo) 止まる ↩ をまとめたカード: ↩ の箱ごとの 1 周目と、↩ の先 (2 周目の始まり) に「2 周目はここから」
   if (g.stopAt && flag("lapTwo" as Flag)) {
     // 札は 3 種類だけ: 止まる箱・↩ の箱「↩ n 段目へ戻る (品質 0)」・↩ の先「ここへ戻る」。1 周目は照らさない (オーナー 11-28「1週目とかいらんし」)

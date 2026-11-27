@@ -14,6 +14,7 @@ import { outKey } from "./tree-recipe-v1";
 import { idealPath } from "./tree-ideal-first";
 import { flag, type Flag } from "../../../web/release-flags";
 import { isLowTierBox } from "./tree-low-tier";
+import { annulBackOn, ownAnnulOut } from "./tree-last-one";
 
 const RESTART = "restart";
 /** 作った順 (箱の id は b<番号>、始まりが先) */
@@ -161,7 +162,9 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (オーナー 11-25「全く同じ付き方の箱はたとえそのルートが違う付き方でも箱はまとめるべき」。r/d-aa2aed0aab 10 段目の上級の高貴 / 完全の高貴)
   // (S-28m、スイッチ lastOneHand) 消去の最後の 1 つの箱は人が置いた手なので、別の道でも同じ手の箱にだけ重ねる (前は手の違う幹 = 品質のエッセンスの箱へ畳まれ、置いたカオスが消えた)
   // (スイッチ veilSame) 発現のさせ方だけが違う骨の手は別の道でも重ねない = 下の形が違い、下の人の決めを幹へ移せず落ちた (要望 3f7043fc: 開き直すとアビスの骨の 2 箱が 1 つになり下の手 2 つが落ちた)
-  const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !j.lastOne?.(id) && !(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
+  // (スイッチ annulBack) 一番下の段に限らず、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
+  const own = annulBackOn() ? ownAnnulOut(doc, id) : !!j.lastOne?.(id);
+  const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !own &&!(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
 }
 /** 人の決めのある箱か (手・完成 / 失敗・人の ↩・分かれ目) */
