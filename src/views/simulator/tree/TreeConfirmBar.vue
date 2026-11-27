@@ -75,10 +75,10 @@ function keep(): void {
           <button v-if="!pathOn" type="button" data-tree-confirm-detail class="mt-1 block text-[11px] text-amber-200/80 underline-offset-2 hover:text-amber-50 hover:underline" :aria-expanded="detail" @click="detail = !detail">{{ detail ? tr("▾ 詳細を閉じる", "▾ Hide details") : shown?.stopAt ? tr("▸ 詳細 (止まる道 ①〜③)", "▸ Details (the path, ①–③)") : tr("▸ 詳細 (輪の道 ①〜③)", "▸ Details (the loop, ①–③)") }}</button>
           <span v-if="detail && !pathOn" data-confirm-paths class="mt-1 block border-t border-amber-300/20 pt-1"><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug text-amber-100/75">{{ l }}</span></span>
         </template>
-        <template v-if="!seen" #foot>
+        <template v-if="!seen && !pathOn" #foot>
           <button v-if="!pathOn" type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown ? goOf(shown, drawn) : card.head)">{{ tr("その箱へ", "Go to box") }}</button>
           <button v-if="shown?.aimBox" type="button" data-tree-confirm-hand class="g-btn sm" @click="emit('hand', shown!.aimBox!)">{{ tr("手を開いて ☑ を付ける", "Open the craft and tick a target") }}</button>
-          <button type="button" data-tree-confirm-keep class="g-btn sm" :title="tr('この輪を残したまま回せるようにする (回した結果の沼った場所に出る)', 'Keep this loop and allow running (it shows up where runs got stuck)')" @click="keep">{{ tr("このままでいい", "Keep as is") }}</button>
+          <button v-if="!pathOn" type="button" data-tree-confirm-keep class="g-btn sm" :title="tr('この輪を残したまま回せるようにする (回した結果の沼った場所に出る)', 'Keep this loop and allow running (it shows up where runs got stuck)')" @click="keep">{{ tr("このままでいい", "Keep as is") }}</button>
         </template>
       </TreeRunCard>
     </div>
@@ -98,7 +98,7 @@ function keep(): void {
     </div>
     <button type="button" data-tree-confirm-bar :data-left="left" class="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 py-1 pl-1.5 pr-3 text-[13px] font-bold hover:bg-[#2a2210]"
       :class="left ? 'border-amber-300 bg-[#1d170c]/95 text-amber-50 shadow-[0_0_16px_rgba(252,211,77,0.4)]' : 'border-amber-200/30 bg-[#1d170c]/90 text-amber-100/60'"
-      :title="tr('完成に着かない輪・道 (止まりではない)。押すと順にその箱へ寄り、原因を出す。「このままでいい」を全部押すと回せる', 'Loops or paths that never reach a done box (not a stop). Click to visit each and see why. Press Keep as is on all of them to run')" @click="next">
+      :title="pathOn ? tr('最終チェックで分かった止まり・輪 (全部直すまで試走・100 人回すは押せない)。押すと順にその箱へ寄り、通る道を照らす', 'Stops and loops found by the final check (no runs until all are fixed). Click to visit each and light up its path') : tr('完成に着かない輪・道 (止まりではない)。押すと順にその箱へ寄り、原因を出す。「このままでいい」を全部押すと回せる', 'Loops or paths that never reach a done box (not a stop). Click to visit each and see why. Press Keep as is on all of them to run')" @click="next">
       <span class="flex size-5 items-center justify-center rounded-full text-[12px]" :class="left ? 'bg-amber-400 text-[#1d170c]' : 'bg-amber-200/30 text-amber-50'">{{ left ? "?" : "✓" }}</span>
       <span>{{ left ? tr(`要確認 ${left}`, `${left} to review`) : tr(`要確認 ${groups.length} 見た`, `${groups.length} reviewed`) }}</span>
       <span class="text-amber-300">{{ pathOn ? tr("・次へ", "· Next") : tr("▸ 次へ", "▸ Next") }}</span>
