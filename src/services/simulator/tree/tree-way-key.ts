@@ -1,5 +1,5 @@
 /**
- * tree-way-key.ts — 枝も外れの付き方で分ける鍵 `w:` (S-60e2、スイッチ wayBranch、11-25 オーナー「おｋ　エ＋アで作って」)。
+ * tree-way-key.ts — 枝も外れの付き方で分ける鍵 `w:` (S-60e2、11-25 オーナー「おｋ　エ＋アで作って」)。
  * 行き先の比べ (tree-judge の contentOf) が数える体 (bodyOf の側ごとの `普通.エッセンス / 合金.冒涜.未発現`) をそのまま使い、
  * 打つ前と後で側ごとのエッセンス / 合金・冒涜の外れの数の増減が 0 でなければ鍵にする。比べだけ付き方で分けて枝が 1 本だと、
  * 片方の付き方の人が行き先と中身が違って止まった (消去・カオス・削減・パーフェクトエッセンス・満杯の骨。手ごとに分けず枝を作る所 1 か所で)
@@ -78,7 +78,6 @@ function beforeWay(data: PatchData, doc: TreeDoc, before: StageItem, aimed: Read
  * skip = 数えない MOD (発現で選ぶ骨の手の中で発現した MOD。箱は発現の前の形で作るので、スイッチ veilWay。wayFast の道だけ)
  */
 export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem, aimed: ReadonlySet<string> | null | undefined, skip?: StageMod | null): string | undefined {
-  if (!flag("wayBranch")) return undefined;
   if (flag("wayFast")) {
     const b = beforeWay(data, doc, before, aimed), a = wayCounts(data, doc, after, aimed, skip);
     const d = [0, 1].map((i) => [a[i]![0] - b[i]![0], a[i]![1] - b[i]![1]] as const);

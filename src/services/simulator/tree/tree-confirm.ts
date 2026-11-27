@@ -18,7 +18,7 @@ const KINDS = new Set<string>(["loop", "noDone", "noAimSwap", "catBack"]);
  */
 const ONE = new Set<string>(["catBack", "backHand", "runeMiss", "frameMix"]);
 /** この知らせは要確認か */
-export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind) || (ONE.has(x.kind) && flag("stopConfirm") && (x.kind !== "frameMix" || flag("wayBranch")));
+export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind) || (ONE.has(x.kind) && flag("stopConfirm"));
 /**
  * 下の帯・上の札の「未設定 n つ」に数えるか (案ア、オーナー 11-25「あ」)。直さないと回せない物 (合格を止める = blocksRun) だけ。
  * 合格を止めない知らせ (↩ の中身違いなど) は数えず、箱の印・一覧では今までどおり見られる
