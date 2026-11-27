@@ -4,10 +4,10 @@
 -->
 <script setup lang="ts">
 import { tr } from "../../../i18n/lang";
-import { flag, type Flag } from "../../../web/release-flags"; // orAimNote の表の行はデザインの持ち場なので足すまで as Flag
+import { flag } from "../../../web/release-flags";
 
 const props = defineProps<{ checked: number; plain: string; big?: boolean }>();
-const on = (): boolean => flag("orAimNote" as Flag) && props.checked >= 2;
+const on = (): boolean => flag("orAimNote") && props.checked >= 2;
 </script>
 
 <template>

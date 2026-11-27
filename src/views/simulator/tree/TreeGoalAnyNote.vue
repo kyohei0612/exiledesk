@@ -5,13 +5,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag, type Flag } from "../../../web/release-flags"; // orAimNote の表の行はデザインの持ち場なので足すまで as Flag
+import { flag } from "../../../web/release-flags";
 import { eleDailyOn } from "../../../services/simulator/tree/tree-ele-any";
 import { useTree } from "./use-tree";
 
 const props = defineProps<{ big?: boolean }>();
 const t = useTree();
-const on = computed(() => { const n = t.goals.value.filter((a) => a.anyEle).length; return flag("orAimNote" as Flag) && n > 0 && n < 3 && !eleDailyOn(t.doc.value); });
+const on = computed(() => { const n = t.goals.value.filter((a) => a.anyEle).length; return flag("orAimNote") && n > 0 && n < 3 && !eleDailyOn(t.doc.value); });
 </script>
 
 <template>
