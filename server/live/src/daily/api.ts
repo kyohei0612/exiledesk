@@ -104,7 +104,8 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   /** 行の時間の終わり (D-39e、時間切れの数え) */
   const endFn = (r: TwoRow): number => rowEnd(r, two);
   if (topics.length) {
-    const { results } = await db.prepare(`SELECT topic_id, nick_id, started_at, submitted_at, gave_up_at${easyOn ? ", course" : ""} FROM daily_tries WHERE topic_id IN (${topics.map(() => "?").join(",")})`).bind(...topics.map((t) => t.id)).all<TurnRow & { course?: string | null; nick_id?: string }>();
+    // 離席 (D-50g2) は挑戦中の控えを最後に受けた時刻 (daily_live.at) で見る。木の列は読まない
+    const { results } = await db.prepare(`SELECT t.topic_id, t.nick_id, t.started_at, t.submitted_at, t.gave_up_at${easyOn ? ", t.course" : ""}, l.at AS last_at FROM daily_tries t LEFT JOIN daily_live l ON l.topic_id = t.topic_id AND l.nick_id = t.nick_id${two ? " AND l.course = t.course" : ""} WHERE t.topic_id IN (${topics.map(() => "?").join(",")})`).bind(...topics.map((t) => t.id)).all<TurnRow & { course?: string | null; nick_id?: string }>();
     for (const r of results) turnRows.set(r.topic_id, [...(turnRows.get(r.topic_id) ?? []), r]);
   }
   const byId = new Map(topics.map((t) => [t.id, t]));
@@ -116,7 +117,7 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
     const rows = turnRows.get(t.id) ?? [];
     if (!hasEasy(t)) { const turn = turnoutOf(rows, now, endFn); return { ...topicOut(t, rows.length, no < today), turnout: turn.counts, out: turn.out }; }
     // 参加の数と諦めた人はコースごと (D-50k)。turnout・out はハード、tries は 2 つの合計
-    const hard = turnoutOf(rows.filter((r) => courseOf(r.course) === "hard"), now, endFn), easy = turnoutOf(rows.filter((r) => courseOf(r.course) === "easy"), now, endFn);
+    const hard = turnoutOf(rows.filter((r) => courseOf(r.course) === "hard"), now, endFn), easy = turnoutOf(rows.filter((r) => courseOf(r.course) === "easy"), now, endFn, true);
     return { ...topicOut(t, rows.length, no < today), turnout: hard.counts, out: hard.out, turnoutEasy: easy.counts, outEasy: easy.out };
   };
   const week = Array.from({ length: 7 }, (_, i) => ({ id: idOf(monday + i), wd: i, md: dayName(monday + i).slice(5).replace("-", "/"), today: monday + i === today, t: monday + i <= today ? out(monday + i) : null }));

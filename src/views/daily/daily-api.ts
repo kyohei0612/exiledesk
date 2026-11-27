@@ -15,7 +15,7 @@ import { DEV_BUILD, flag } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
 import { RECIPE_MAX, recipeBytes, recipeKb, type RecipeLarge } from "./daily-recipe-size";
-import { takeCourse, type Course } from "./daily-course";
+import { awayOff, takeCourse, type Course } from "./daily-course";
 import { trackOnce } from "../../utils/track";
 import { canStartAt, DAY, dayNoOf, endOf, H16, HARD_LIMIT_MS, JST, startOk, TIME_LIMIT_MS, todayId, untilRefresh, CLOSE_TEXT } from "./daily-time";
 export { canStartAt, CLOSE_TEXT, DAY, dayNoOf, H16, HARD_LIMIT_MS, JST, TIME_LIMIT_MS, todayId, untilRefresh };
@@ -33,7 +33,7 @@ export type DailyAim = GenAim;
 /** 一覧に出す形。aims は締めた日だけ入る (D-32b) */
 export type DailyTopic = { id: string; day: string; dayNo: number; base: string; baseJa: string; ilvl: number; modCount: number; slot: number; tries: number; sample: boolean; fromBox: boolean; aims?: DailyAim[]; /** 完成形の品質 (D-03d)。aims と同じく締めた日だけ、品質の無いお題は無し */ quality?: TopicQuality;
   /** 参加の数 (D-50g、server/live の turnout.ts)。挑戦 = 提出 + 諦め + 時間切れ + 挑戦中、始める前の諦めは入れない。古いサーバーは無し */
-  turnout?: { tried: number; submitted: number; gaveUp: number; timeout: number; playing: number };
+  turnout?: { tried: number; submitted: number; gaveUp: number; timeout: number; playing: number; /** 離席 (初心者だけ、D-50g2)。画面が読んだ直後に引く (awayOff) */ away?: number };
   /** 諦めた人の並び (D-50f)。名前は来ない。粘った時間の長い順、timeout = 時間切れ。古いサーバーは無し */
   out?: { ms: number; timeout?: true }[];
   /** 初心者コース (D-39・D-50k): 狙いの数 (無い日は無し)・締めた日の狙い・参加の数と諦めた人 (turnout・out はハード) */
@@ -140,7 +140,7 @@ export async function refreshDaily(): Promise<void> {
   if (import.meta.env.DEV) await devFollowReset();
   const r = await call<Remote>("/daily.json");
   daily.failed = !r;
-  if (r) daily.remote = r;
+  if (r) daily.remote = awayOff(r);
   const ids = daily.local.box.filter((b) => b.status === "wait" || b.status === "ok").map((b) => b.id);
   if (!ids.length) return;
   const st = await call<{ box: Array<{ id: string; status: DailyBoxItem["status"]; why: string | null }> }>(`/daily/box.json?ids=${ids.join(",")}`);
