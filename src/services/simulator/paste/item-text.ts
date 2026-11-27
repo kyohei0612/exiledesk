@@ -16,7 +16,7 @@ import { classOfBase, sideLimits } from "../../htc/bridge";
 import { catalystTagFromLabel } from "../../htc/quality";
 import { matchKey } from "../../htc/bridge-index";
 import { tierDisplayRanges } from "../../mods/stat-scale";
-import { catalystBoosts, magnitudeTagOf } from "../../craft-stage/stage-core";
+import { catalystBoosts, magnitudeTagOfMod } from "../../craft-stage/stage-core";
 import { RUNES, runeCategoryOf, runeEffectFor } from "../../craft-stage/stage-runes";
 import { matchCorruption } from "../../mods/corruption";
 import { anointOfLine } from "../../mods/anoint";
@@ -346,7 +346,8 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
     if (se > 0) out2.push({ kind: "sideEffect", pct: se });
     // ルーンの「明示 ○○ MOD の強さが N% 増加」(stage-core の magnitudePct と同じ決まり: その種類のタグを持つ明示 MOD に、自分自身には掛けない)
     const mg = picked.filter((p) => p.mod !== m).reduce((a, p) => {
-      const tag = magnitudeTagOf((p.mod.tiers[0] as { stats?: string[] } | undefined)?.stats?.[0]);
+      // 段に能力値の無い MOD (合金) もクライアントの表から種類を引く (エンジンの口 magnitudeTagOfMod、E-15a)
+      const tag = magnitudeTagOfMod(p.mod);
       return tag && (m.tags ?? []).includes(tag) ? a + (p.b.values[0] ?? 0) : a;
     }, 0);
     if (mg > 0) out2.push({ kind: "magnitude", pct: mg });

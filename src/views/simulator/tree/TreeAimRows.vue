@@ -10,7 +10,7 @@ import { computed, ref } from "vue";
 import { tr } from "../../../i18n/lang";
 import { aimKey, fractureMarks, type Aim } from "../../../services/simulator/tree/tree-model";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { allMods } from "../../../services/craft-stage/engine";
+import { allMods, sideOfMod } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import { useTree } from "./use-tree";
 import type { EleSingle } from "./use-ele-aims";
@@ -20,12 +20,18 @@ const emit = defineEmits<{ toggle: [a: Aim]; single: [a: Aim, fam: string] }>();
 const t = useTree();
 /** 同じ MOD か (木の狙いの比べ sameAimMod。段は見ない) */
 const same = (x: Aim, a: Aim): boolean => { const d = s.data.value; return !!d && sameAimMod(d, x, a); };
-/** 完成形のカードの順 (プレ → サフィ、カードの行の順)。カードに無い狙いは完成形の設定の順で後ろ */
+/**
+ * 完成形のカードの順 (プレ → サフィ、カードの行の順)。先に MOD の側 (エンジンの sideOfMod) で分け、側の中をカードの順、カードに無い狙いはその側の後ろ (完成形の設定の順)。
+ * カードに載らない狙い (✦ が 2 つ以上で載らなかったほかの ✦ など) も側は守る (11-28 オーナー r8DVNr8K「狙いMODのプレサフィがぐちゃる」。前はカードに無い狙いを側によらず全部後ろへ回し、サフィ → プレ → サフィになった)。
+ * 「いずれか」はカードでは元素を決めた MOD (狙いの modId と同じ) で載るので、いずれかの印を外して比べる (印のままだとどの行とも同じになる)
+ */
 const rank = (a: Aim): number => {
-  const it = t.goalItem.value?.item, card = it ? allMods(it).findIndex((m) => same({ modId: m.modId, tier: a.tier }, a)) : -1;
-  if (card >= 0) return card;
+  const d = s.data.value, side = d && sideOfMod(d, a.modId) === "suffix" ? 1000 : 0;
+  const key: Aim = a.anyEle ? { modId: a.modId, tier: a.tier } : a;
+  const it = t.goalItem.value?.item, card = it ? allMods(it).findIndex((m) => same({ modId: m.modId, tier: a.tier }, key)) : -1;
+  if (card >= 0) return side + card;
   const g = t.goals.value.findIndex((x) => same(x, a));
-  return g >= 0 ? 100 + g : 999;
+  return side + (g >= 0 ? 100 + g : 999);
 };
 const marks = computed(() => fractureMarks(t.doc.value));
 /** 箱の品にもうフラクチャーが付いているか (フラクチャーの手の後の箱) */
