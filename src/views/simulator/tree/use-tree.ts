@@ -251,7 +251,7 @@ const putTree = (t: TreeDoc): void => { needBase.value = false; opened.value++; 
 function open(tree: TreeDoc, stepped = false): void {
   // (S-65e ⑥、スイッチ hitSide) 保存したレシピを開いて組み直しただけなら「保存していない」にしない (共有 URL と同じ markOpened。今の決まりで箱が分かれて打ち方の形がずれても、触るまでは作りかけでない)。
   // 開く木がそのレシピの保存そのものの時だけ (作りかけの下書き tree-draft-open は保存と違うので印を付けない)
-  // (S-12f、スイッチ jewelLock) ジュエルの木は理由を出して開かない (木・レシピは消さない)。データがまだなら来てから見る (組む方は来てから open し直す)
+  // (S-12f) ジュエルの木は理由を出して開かない (木・レシピは消さない)。データがまだなら来てから見る (組む方は来てから open し直す)
   if (jewelLockOf(s.data.value, tree.base)) { jewelBlocked.value = tree.base; return; }
   const rec = currentTreeRecipe.value;
   if (stepped && rec && rec.tree === tree) openedHook.mark?.(rec.id); // tree-save が入れた口 (tree-tab-recipe の openedHook)。ツリーの画面は tree-save を読むので入っている
