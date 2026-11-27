@@ -33,9 +33,13 @@ type PackedTree = { v: 2; n: string; t: TreeDoc };
 
 /** ツリーのレシピの code (#recipe= の後ろ)。打ち方 (v1、S-104) + 例のアイテム (v2、S-200 ⑦)。開く側は v1・v2 も前の木も migrateTreeDoc で読む */
 export async function treeCodeOf(r: { name: string; tree: TreeDoc }, max = DRAFT_CODE_MAX): Promise<string> {
-  const code = await packJson({ v: 2, n: r.name, t: recipeOf(craftStage.data.value, r.tree) } satisfies PackedTree);
-  // 組み上がった木の写し (S-104b) を入れて上限に届く時は、写し無し (開く人が組み直す) にする
-  return code.length <= max ? code : packJson({ v: 2, n: r.name, t: recipeOf(craftStage.data.value, r.tree, false) } satisfies PackedTree);
+  const t = recipeOf(craftStage.data.value, r.tree);
+  const code = await packJson({ v: 2, n: r.name, t } satisfies PackedTree);
+  if (code.length <= max || !t.built) return code;
+  // 組み上がった木の写し (S-104b) を入れて上限に届く時は、写し無し (開く人が組み直す) にする。
+  // 写し無しは同じ形から写しを外すだけ (recipeOf の写し無しと同じ物)。前は recipeOf をもう 1 回呼び、大きな木は例のアイテムを 2 回作っていた (11-28 sim-load 案 5)
+  const { built: _built, ...bare } = t;
+  return packJson({ v: 2, n: r.name, t: bare } satisfies PackedTree);
 }
 /** 作りかけの木の控え (要望に添える物、use-tree-draft) で写しを入れる上限。共有の上限を上げた時 (11-27) も控えは前の大きさのまま */
 const DRAFT_CODE_MAX = 16_500;

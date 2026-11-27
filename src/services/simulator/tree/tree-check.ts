@@ -11,7 +11,7 @@ import { isMissMod, missAims } from "./tree-miss";
 import { CATALYSING, effectOf, engineOmens, isCatalyst } from "./tree-hands";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf"; // 名前はクラフト台の棚と同じ (データの名前、10-28 オーナー「名前はエンジンのデータベース参照で固定」)
 import { fractureMarks, type TreeBox, type TreeDoc } from "./tree-model";
-import { aimsOf, handAims, sampleOf, startItemOf } from "./tree-sample";
+import { aimsOf, handAims, holdDocSig, sampleOf, startItemOf } from "./tree-sample";
 import type { TreeRunResult } from "./tree-run";
 import { depthRows } from "./tree-row-tops";
 import { MATCH, RESTART } from "./tree-shape";
@@ -131,12 +131,17 @@ function capSpam(data: PatchData, doc: TreeDoc): { doc: TreeDoc; capped: Set<str
   return { doc: capped.size || dead.size ? { ...doc, boxes } : doc, capped, dead };
 }
 function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, CheckIssue[]> {
-  const { doc, dead } = capSpam(data, doc0);
+  // チェックの間は木を書き換えないので、見本 (配置の代表の品) の鍵 = 木を丸ごと文字にするのは木ごとに 1 回だけ (holdDocSig の囲み)。
+  // 前は箱ごとの見本のたびに作り、大きな木 (351 箱) で最終チェックの 9 割だった (11-28 sim-load 案 3)。答えは同じ
+  const { doc, dead } = holdDocSig(doc0, () => capSpam(data, doc0), true);
   const out: CheckIssue[] = [];
   for (const id of dead) out.push({ boxId: id, kind: "cantUse", text: tr("この手で付く狙いが無い (当たりの狙いはこのカレンシーでは付かない。当たるまで繰り返すと終わらないので、精査はここで止まる扱い)", "No target this craft can add (this currency can't add the hit's target; repeating would never end, so the check treats this box as a stop)") });
   const add = (boxId: string, kind: CheckKind, text: string, detail?: string): void => { if (!out.some((x) => x.boxId === boxId && x.kind === kind)) out.push({ boxId, kind, text, ...(detail ? { detail } : {}) }); };
   // 木のチェック (S-201 ②): 打たずに配置の木を辿り、行き先の無い結果・代表で打てない手・完成の条件に届かない完成の箱
-  for (const x of frameIssues(data, doc0)) add(x.boxId, x.kind, x.text);
+  for (const x of holdDocSig(doc0, () => frameIssues(data, doc0), true)) add(x.boxId, x.kind, x.text);
+  return holdDocSig(doc, () => checkRest(data, doc, dead, out, add), true);
+}
+function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out: CheckIssue[], add: (boxId: string, kind: CheckKind, text: string, detail?: string) => void): CheckIssue[] {
   const boxes = Object.values(doc.boxes);
   const aims = aimsOf(data, doc);
   /** 判定 (戻り先の比べ・辿りの行き先はこれだけ、S-50b・S-73) */
