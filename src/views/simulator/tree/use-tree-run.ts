@@ -48,9 +48,11 @@ const PACE_MS = 60;
 /** 試しの 30 人 (test) は 1 人の途中でもこの間ごとに画面へ返す (11-09 猿: 見本のアミュで 1 人 0.24 秒ずつ 30 回固まった)。100 人回しは今までどおり 1 人ずつ */
 const SLICE_MS = 30;
 type Person1 = Parameters<NonNullable<TreeRunOpts["onPerson"]>>[0];
-/** (スイッチ walkFast、S-72d 11-19) 1 箱の間 (ms、1900 箱ほどの道が約 5 秒で光り切る) と長い道の歩き全体の上限 (ms)。オーナー「5秒くらいでいいかな」「1900箱の目安ね」 */
-const WALK_FAST_MS = 2.6;
-const WALK_FAST_TOTAL = 5000;
+/** (S-72d ②、11-27) 1 人目の歩きは 1 画面に 1 箱 (目安の 1 箱の間 ms = 60 枚 / 秒) と、長い道の歩き全体の上限 (ms)。前は 1 箱 2.6ms・全体 5 秒で、描く前に箱が飛んでいた */
+const WALK_FRAME_MS = 1000 / 60;
+const WALK_TOTAL = 10000;
+/** 次の描き直しまで待つ (画面の無い所・裏のタブは 16ms。裏のタブは描き直しが止まるので待たない) */
+const nextFrame = (): Promise<void> => new Promise((res) => (typeof requestAnimationFrame === "function" && typeof document !== "undefined" && !document.hidden ? requestAnimationFrame(() => res()) : setTimeout(res, 16)));
 
 /** 回す時の値段 (相場は高貴建て → 神に直す) は services の run-price 1 か所 (デイリーの検算と同じ数え方) */
 export { runPrice };
@@ -174,9 +176,9 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
       firstOf.p = got1;
       const p1 = firstOf.p!;
       const path = p1.visits.filter((v) => d.boxes[v.box] && d.boxes[v.box]!.out !== "pass");
-      // 最初から一番速く = 1 箱 20ms、長い道は歩き全体を約 13 秒 (20 秒の 1.5 倍の速さ) に収める。輪の早送りは無し (S-72d)
-      // (スイッチ walkFast、S-72d 11-19) 1 箱約 2.6ms・歩き全体を 5 秒までに (道は最後まで光らせる)
-      const ms = Math.min(WALK_FAST_MS, WALK_FAST_TOTAL / Math.max(1, path.length));
+      // (S-72d ②、11-27) 1 画面 (描き直し 1 回) に 1 箱ずつ進め、通った箱と道を全部描く (オーナー「全部の道見えるギリギリの早さ」)。
+      // 長い道だけ歩き全体を WALK_TOTAL に収めるよう、遅れた分を 1 画面で何箱か進める (飛ばした箱も足跡に残す)
+      const ms = Math.max(WALK_FRAME_MS, WALK_TOTAL / Math.max(1, path.length));
       // 通った箱 (足跡)。全体表示の小さい倍率で速く進んでも、どこを通ったか残る (10-22 オーナー「機能してる？」、光る枠だけでは見えなかった)
       const trail = new Set<string>();
       const w0 = performance.now();
@@ -184,10 +186,9 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         trail.add(path[i]!.box);
         walk.value = { box: path[i]!.box, step: i + 1, total: path.length, cost: path[i]!.cost, ms, trail: new Set(trail) };
         onWalk(path[i]!.box, i);
-        await new Promise((res) => setTimeout(res, ms));
+        await nextFrame();
         if (my !== token) return;
-        // 描き直しが 1 箱の間に追いつかない時は、時間どおりの所まで進む (飛ばした箱も足跡に残す)。前は描くたびに遅れ、オーナーの木 (6,849 箱) で 1 箱 30〜130ms に落ちていた
-        const at = Math.min(path.length, Math.floor((performance.now() - w0) / ms));
+        const at = Math.min(path.length, Math.floor(((performance.now() - w0) / WALK_TOTAL) * path.length));
         for (let k = i + 1; k < at; k++) trail.add(path[k]!.box);
         if (at > i + 1) i = at - 1; // 次は at 番目の箱 (ループの i++ の後)
       }
