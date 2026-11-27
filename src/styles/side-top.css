@@ -10,31 +10,30 @@
  * 木の中の style が変わるたびに板と木の中の全要素の様式を計算し直し、動かし・拡大がカクカクした。印を 2 つ重ねるのは前と同じ重さ (詳細度) にするため。
  * --st-r は板の右の余白と同じにする (板の中の物の右の空き = 列の幅 + 8px で、列の左の線から 8px 離れる)。
  *
- * (S-71b ㉕、スイッチ treeNoHas) スイッチが入っている間は「木の頭がある板」を :has(> [data-tree-head]) で見ず、SimTreePage が板に付ける印 data-tree-panel で、
+ * (S-71b ㉕) 「木の頭がある板」を :has(> [data-tree-head]) で見ず、SimTreePage が板に付ける印 data-tree-panel で、
  * 「ミニマップが出ている」を :has(svg[data-tree-minimap]) で見ず TreeCanvasTools の印 data-tree-map-on で見る (縮める 1 歩ごとに画面のほぼ全部 約 8,800 要素の様式を計算し直していた)。
  * 決まりの中身・重さ (詳細度) は前と同じ: :root:root を :root[印] に、:has(> [data-tree-head]) を [data-tree-panel] に、:has(svg[…]) を div[…][data-tree-map-on] に替えただけ。
- * 閉じている間の前の :has の決まりは src/views/simulator/tree/tree-side-has.css (置いてあるだけで重いので、閉じている時だけ SimTreePage が木を描く前に足す)。本番に入れる時は [印] を :root に戻す。
  */
-/* スイッチ treeNoHas が入っている間 (印で見る) */
-:root[data-flag-treenohas] .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
+/* 印で見る */
+:root:root .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
   --st-w: 298px;
   --st-t: 8px;
   --st-r: 12px;
   --st-b: 2px;
   position: relative;
 }
-:root[data-flag-treenohas] [data-daily-play] .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
+:root:root [data-daily-play] .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
   --st-w: var(--daily-side-w, 298px);
   --st-t: 0px;
   --st-r: 0px;
   --st-b: 6px;
 }
 /* 板の中の物 (古いレシピ・デイリーの過去の札・帯・木の段) は列の分だけ右を空ける */
-:root[data-flag-treenohas] .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] > * {
+:root:root .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] > * {
   padding-right: calc(var(--st-w) + 8px);
 }
 /* 列は板の上の余白から下の余白まで、右の余白の内側 */
-:root[data-flag-treenohas] .g-panel[data-tree-panel] [data-tree-side] {
+:root:root .g-panel[data-tree-panel] [data-tree-side] {
   position: absolute !important;
   top: var(--st-t, 8px);
   right: var(--st-r, 12px);
@@ -43,10 +42,10 @@
   padding-top: 0 !important;
 }
 /* 倍率の道具はミニマップを開いている間はミニマップの枠の右下に重ねる (下の段を無くす)。閉じている時・デイリーで隠す時は今のまま */
-:root[data-flag-treenohas] div[data-tree-tools][data-tree-map-on] {
+:root:root div[data-tree-tools][data-tree-map-on] {
   position: relative;
 }
-:root[data-flag-treenohas] div[data-tree-tools][data-tree-map-on] > [role="toolbar"] {
+:root:root div[data-tree-tools][data-tree-map-on] > [role="toolbar"] {
   position: absolute;
   right: 6px;
   bottom: 6px;

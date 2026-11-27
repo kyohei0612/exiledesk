@@ -1,4 +1,14 @@
 {
+  "0.1.830": [
+    "Simulator \"next craft\" window: target mods now list prefixes before suffixes (with 2+ fracture candidates, prefixes could appear after suffixes)",
+    "When pasting item text, alloy \"explicit resistance modifier magnitude\" is now counted (boosted resistances read as their original tier)",
+    "Daily Beginner course: players idle for an hour since their last action are no longer counted as \"playing\" or in the player count (they come back once they act again)",
+    "Simulator 100-run: when a craft with checked targets happened to add a different unchecked goal mod, the run stopped as \"no box to go to\" (site bug); it now counts as an unexpected target mod and restarts. Stop cards now show only the heading and how to fix it",
+    "Simulator tree: zooming in and out is lighter (less stutter when zooming large trees)",
+    "Simulator \"Unset → Next\": fixed the camera sometimes jumping to a parent box without a + instead of the stacked box",
+    "Simulator tree: dragging the tree around is smoother",
+    "Simulator final check (hole check) is faster on large trees"
+  ],
   "0.1.829": [
     "In the simulator tree, when holding a craft that lets you pick mods to keep (Annulment, Chaos, etc.), unchecked mods now keep their names with a small \"May go\" tag instead of showing as \"Bad mod\"",
     "In the simulator tree, a box where only one removable mod is left after Annulment no longer jumps back automatically; you choose the next craft yourself (the same craft still loops back to the same box)",

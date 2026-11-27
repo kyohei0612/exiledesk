@@ -29,12 +29,12 @@
 :root:root [data-tree-page] [data-tree-side] {
   width: var(--side-like-w) !important;
 }
-/* (S-71b ㉕、スイッチ treeNoHas が入っている間) 前の 2 つ (右の列を上まで通す形の列の幅・ミニマップを閉じている間の欄の下限。閉じている間は tree-side-has.css) を :has でなく印で見る (side-top.css の頭の説明)。重さ (詳細度) は同じ。
+/* (S-71b ㉕) 前の 2 つ (右の列を上まで通す形の列の幅・ミニマップを閉じている間の欄の下限) を :has でなく印で見る (side-top.css の頭の説明)。重さ (詳細度) は同じ。
    ミニマップの欄の印 data-tree-map-on は SimTreePage が付ける (欄にミニマップが出ている時だけ)。div:not(div[…]) は前の :not(:has(svg[…])) と同じ重さにするため */
-:root:root[data-flag-treenohas] .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
+:root:root:root .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
   --st-w: var(--side-like-w);
 }
-:root[data-flag-treenohas] [data-tree-side] > div.flex-1:not(div[data-tree-map-on]) {
+:root:root [data-tree-side] > div.flex-1:not(div[data-tree-map-on]) {
   min-height: 0 !important;
   flex: 1 0 auto !important;
 }
