@@ -13,6 +13,7 @@ import type { TreeTune } from "./tree-tune";
 import type { RecipeExample, RecipeOrphan, RecipePick } from "./tree-recipe-v1";
 import type { DailyPast, TreeBuilt } from "./tree-built";
 import type { StageItem } from "../../craft-stage/engine";
+import { flag, type Flag } from "../../../web/release-flags";
 import { mayHoldAim } from "./tree-lost";
 import { effectOf } from "./tree-hands";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep";
@@ -348,7 +349,8 @@ const GROUPED: readonly HandKind[] = ["add", "swap", "spam"];
 /** 同じ手か (カレンシーとお告げ。違えば結果が同じでも下を消す、S-57) */
 /** 神の目標 (S-202) も比べる = 目標の違う神は別の手 (同じ手の戻り S-51 で別の目標の神の箱へ戻らない) */
 const targetsKey = (h: Hand): string => (h.targets ?? []).map((t) => `${t.modId}:${t.vi}:${t.value}`).sort().join();
-export const sameHand = (a: Hand, b: Hand): boolean => a.currency === b.currency && a.omens.join() === b.omens.join() && targetsKey(a) === targetsKey(b);
+// (スイッチ veilSame、S-51) 骨の手の発現のさせ方が違えば別の手
+export const sameHand = (a: Hand, b: Hand): boolean => a.currency === b.currency && a.omens.join() === b.omens.join() && targetsKey(a) === targetsKey(b) && (!flag("veilSame" as Flag) || (a.veil ?? "") === (b.veil ?? ""));
 export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims: readonly Aim[] = [], only: ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null = null, groupOf?: (a: Aim) => string, holds?: boolean): void {
   // holds = この箱の見本に消せる ☑ の狙いがあるか (tree-hand-plan の holdsAimOf)。渡すと道の数え (mayHoldAim) の代わり (大本 1)
   const hold = (): boolean => holds ?? mayHoldAim(d, id);

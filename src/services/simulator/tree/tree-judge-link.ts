@@ -12,7 +12,7 @@ import { effectOf, isRuneHand } from "./tree-hands";
 import { treeOrder } from "./tree-order";
 import { outKey } from "./tree-recipe-v1";
 import { idealPath } from "./tree-ideal-first";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { isLowTierBox } from "./tree-low-tier";
 
 const RESTART = "restart";
@@ -21,7 +21,10 @@ export const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (l
 /** 同じ中身の候補の決め手 = 木の並び (上の段 → 道の並び、削減の枠は 低い→同じ→高い → 箱の番号、S-50e の足し・tree-order)。前は段と箱の番号で、開き直すと行き先が入れ替わった */
 export const shallow = (doc: TreeDoc): ((x: string, y: string) => number) => treeOrder(doc);
 const keepSig = (h: Hand): string => (h.keep ?`k:${h.keep.map((a) => a.modId).sort().join()}` : "");
-const sameHand = (x: Hand | null | undefined, h: Hand): boolean => !!x && x.currency === h.currency &&[...x.omens].sort().join() === [...h.omens].sort().join() && keepSig(x) === keepSig(h);
+/** (スイッチ veilSame、S-51・S-51d) 骨の手の発現のさせ方 (発現させない / 発現させる) が違うか。違えば別の手 */
+const veilDiff = (x: Hand, h: Hand): boolean => flag("veilSame" as Flag) && (x.veil ?? "") !== (h.veil ?? "");
+const sameKind = (x: Hand | null | undefined, h: Hand): boolean => !!x && x.currency === h.currency &&[...x.omens].sort().join() === [...h.omens].sort().join() && keepSig(x) === keepSig(h);
+const sameHand = (x: Hand | null | undefined, h: Hand): boolean => sameKind(x, h) && !veilDiff(x!, h);
 
 /**
  * 人が × で ↩ を外した箱の、結果が 1 通りの手の先の箱で中身が同じ物か (S-50、木 xIH1EiqP の b11 → b13)。
@@ -157,7 +160,8 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (スイッチ wayJoin、S-51d) 次に打つ手で分けるのは同じ親の箱だけ。別の道 (親が違う) から来た同じ中身は、次の手が違っても前の箱 (幹) へまとめ、幹の手を使う
   // (オーナー 11-25「全く同じ付き方の箱はたとえそのルートが違う付き方でも箱はまとめるべき」。r/d-aa2aed0aab 10 段目の上級の高貴 / 完全の高貴)
   // (S-28m、スイッチ lastOneHand) 消去の最後の 1 つの箱は人が置いた手なので、別の道でも同じ手の箱にだけ重ねる (前は手の違う幹 = 品質のエッセンスの箱へ畳まれ、置いたカオスが消えた)
-  const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !j.lastOne?.(id));
+  // (スイッチ veilSame) 発現のさせ方だけが違う骨の手は別の道でも重ねない = 下の形が違い、下の人の決めを幹へ移せず落ちた (要望 3f7043fc: 開き直すとアビスの骨の 2 箱が 1 つになり下の手 2 つが落ちた)
+  const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !j.lastOne?.(id) && !(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
 }
 /** 人の決めのある箱か (手・完成 / 失敗・人の ↩・分かれ目) */
