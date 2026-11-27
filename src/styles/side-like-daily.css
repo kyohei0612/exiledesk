@@ -29,14 +29,12 @@
 :root:root [data-tree-page] [data-tree-side] {
   width: var(--side-like-w) !important;
 }
-/* 右の列を上まで通す形 (side-top.css) の列の幅と、板の中の物の右の空き */
-:root:root:root .g-panel:has(> [data-tree-head])[data-tree-side-open][data-tree-side-open] {
+/* (S-71b ㉕、スイッチ treeNoHas が入っている間) 前の 2 つ (右の列を上まで通す形の列の幅・ミニマップを閉じている間の欄の下限。閉じている間は tree-side-has.css) を :has でなく印で見る (side-top.css の頭の説明)。重さ (詳細度) は同じ。
+   ミニマップの欄の印 data-tree-map-on は SimTreePage が付ける (欄にミニマップが出ている時だけ)。div:not(div[…]) は前の :not(:has(svg[…])) と同じ重さにするため */
+:root:root[data-flag-treenohas] .g-panel[data-tree-panel][data-tree-side-open][data-tree-side-open] {
   --st-w: var(--side-like-w);
 }
-/* ミニマップを閉じている間は、ミニマップの欄の下限 (200px、goal-card-full.css・daily-play.css) を持たない。
-   倍率の道具の 1 行だけの高さで、空きがあれば列の下に寄る (下限が残ると欄の下で道具が切れた、11-17 d15) */
-:root:root [data-tree-side] > div:has(> [data-tree-tools]):not(:has(svg[data-tree-minimap])),
-:root:root [data-tree-side] > div.flex-1:not(:has(svg[data-tree-minimap])) {
+:root[data-flag-treenohas] [data-tree-side] > div.flex-1:not(div[data-tree-map-on]) {
   min-height: 0 !important;
   flex: 1 0 auto !important;
 }
