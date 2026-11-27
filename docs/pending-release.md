@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| runWorkers (S-71i、案ウ。オーナー 11-28「おｋオススメ」、シミュ部長 sim-load6、ブラック 191) | f7087dcad | シミュレーターの「100 人回す」と「試走」を、PC の CPU を何本か使って並べて回すようにし、重い木でも結果が 3〜4 倍ほど早く出ます (数え方は今と同じで、同じ木でも押すたびに少し変わります) | Simulator "Run 100" and "Trial run" now use several CPU cores in parallel, so results come about 3-4x faster on heavy trees (same counting; numbers still vary a little each run) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
