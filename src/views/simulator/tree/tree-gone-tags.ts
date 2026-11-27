@@ -12,7 +12,7 @@ import { midAims, placedAims } from "../../../services/simulator/tree/tree-veil"
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
 import { modText, tr } from "../../../i18n/lang";
-import { goneOn, goneTag, putMiss } from "./tree-row-tags";
+import { goneOn, goneTag, missWhy, putMiss } from "./tree-row-tags";
 
 
 export interface HeldKeep {
@@ -40,8 +40,8 @@ export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<st
     // ☑ した候補はふだんの表示。「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④)。残したい外れも札のまま
     if (k.kept(m)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); continue; }
     const mt = eleDailyText(d, doc, m.modId, modText(m)); // デイリーの「いずれか」の木は元素の語を替える (D-06e ⑤)
-    if (named && isMissMod(m, named, it)) out.set(m.modId, { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title: tr(`この手で消えてもいい外れ MOD: ${mt}`, `Miss mod this craft may remove: ${mt}`), noTier: true });
-    else if (on) out.set(m.modId, goneTag(mt)); else putMiss(d, out, doc, m, tr(`消えてよい MOD: ${mt}`, `May be removed: ${mt}`), { evenChosen: true });
+    if (named && isMissMod(m, named, it)) out.set(m.modId, { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title: missWhy("この手で消えてもいい外れ MOD", "Miss mod this craft may remove", mt, ["この手で消えてもいい", "this craft may remove it"]), noTier: true });
+    else if (on) out.set(m.modId, goneTag(mt)); else putMiss(d, out, doc, m, missWhy("消えてよい MOD", "May be removed", mt, ["この手で消えてもいい", "this craft may remove it"]), { evenChosen: true });
   }
   return out;
 }
