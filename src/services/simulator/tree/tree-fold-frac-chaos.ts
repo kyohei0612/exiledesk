@@ -13,7 +13,6 @@ import type { StripFold } from "./tree-strip-fold";
 import { idealHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
-import { flag } from "../../../web/release-flags";
 import { mateData, mateKeys } from "./tree-mates";
 
 
@@ -75,9 +74,9 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
     for (const b of row.filter((x) => !inside.has(x.id)).sort((x, y) => cmp(x.id, y.id))) {
       const lv = handLevels(d, b.id, true);
       // 手の無い枠どうしは 1 つの組 (どれかに手を置くと兄弟へ写る)。手のある組には入れない = 写した先で打てずに手の無いまま残った枠は重なりから出て開く (今のまま)
-      // (スイッチ sibDeeper、S-28h ④) 後ろの枠に左の枠 (組の 1 本目) より深い段の手がある時は組に入れない = 開いて出す。左の枠が完成で止まった段の手もこれに入る
+      // (S-28h ④) 後ろの枠に左の枠 (組の 1 本目) より深い段の手がある時は組に入れない = 開いて出す。左の枠が完成で止まった段の手もこれに入る
       // (11-25 オーナー「ア」、r/itsZsY1o のカオスの後の兄弟: 左は当たりに完成、後ろは当たりにカタリスト (火) と続きで、×1 を押すまでその枝が出なかった)
-      const g = groups.find((x) => (x.lv.length === 0) === (lv.length === 0) && sameFlow(x.lv, lv) && !(flag("sibDeeper") && lv.length > x.lv.length));
+      const g = groups.find((x) => (x.lv.length === 0) === (lv.length === 0) && sameFlow(x.lv, lv) && lv.length <= x.lv.length);
       if (g) g.ids.push(b.id); else groups.push({ lv, ids: [b.id] });
     }
     for (const { ids } of groups) {
