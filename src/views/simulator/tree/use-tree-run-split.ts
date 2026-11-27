@@ -5,8 +5,9 @@
  * 値段の表に無い鍵・作業員の失敗の時は SplitFall を投げる → 呼ぶ側 (use-tree-run) が 1 本の回しでやり直す
  */
 import { DEV_BUILD } from "../../../web/release-flags";
-import { noteStopAimed, summarize, type Person, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
+import { noteStopAimed, summarize, type Person, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
+import type { StageItem } from "../../../services/craft-stage/engine";
 import type { SplitIn, SplitOut } from "../../../services/simulator/tree/tree-run-worker";
 import { ESSENCE_KEYS, PRICE_KEYS } from "../../../services/craft-stage/engine";
 import { CRAFT_RUNE_KEYS } from "../../../state/for-share/craft-stage-shelf";
@@ -53,11 +54,13 @@ function priceTable(doc: TreeDoc, price: (k: string) => number): Record<string, 
 }
 
 export interface SplitArgs { doc: TreeDoc; seed: number; n: number; price: (k: string) => number; capDiv: number; startCost: number; firstTry: boolean }
+/** 1 人目の挑戦の返り */
+export type SplitFirst = { f: NonNullable<TreeRunResult["firstTry"]>; item?: StageItem; at?: string };
 export interface SplitSrc {
   /** i 人目 (番号の順) が届くまで待つ */
   person(i: number): Promise<Person>;
-  /** 1 人目の挑戦 (firstTry の時だけ) */
-  first(): Promise<TreeRunResult["firstTry"]>;
+  /** 1 人目の挑戦 (firstTry の時だけ)。完成で終わった時は品と箱も (デイリーの doneOk をかける、S-71i ⑤) */
+  first(): Promise<SplitFirst>;
   /** 止める (作業員を捨てる) */
   stop(): void;
 }
@@ -70,7 +73,7 @@ export function splitStart(a: SplitArgs): SplitSrc {
   const t0 = performance.now();
   const people: (Person | undefined)[] = new Array(a.n);
   const wait = new Map<number | "first", { res: (v: never) => void; rej: (e: unknown) => void }>();
-  let firstVal: TreeRunResult["firstTry"] | undefined, failed: SplitFall | null = null, stopped = false;
+  let firstVal: SplitFirst | undefined, failed: SplitFall | null = null, stopped = false;
   const jobs: Array<number | "first"> = [0, ...(a.firstTry ? ["first" as const] : []), ...Array.from({ length: a.n - 1 }, (_, k) => k + 1)];
   const fail = (why: string): void => {
     if (failed || stopped) return;
@@ -97,7 +100,7 @@ export function splitStart(a: SplitArgs): SplitSrc {
         people[m.i] = p;
         const h = wait.get(m.i); if (h) { wait.delete(m.i); h.res(p as never); }
       } else {
-        firstVal = m.f as TreeRunResult["firstTry"];
+        firstVal = { f: m.f as SplitFirst["f"], ...(m.item ? { item: m.item as StageItem, at: m.at } : {}) };
         const h = wait.get("first"); if (h) { wait.delete("first"); h.res(firstVal as never); }
       }
       if (!jobs.length && people.every(Boolean) && (!a.firstTry || firstVal)) devLog("tree-run-split", { n: a.n, workers: ws.length, ms: Math.round(performance.now() - t0) });
@@ -123,3 +126,16 @@ export function splitStart(a: SplitArgs): SplitSrc {
 
 /** 届いた人の数え (tree-run の runTreeSteps の最後と同じ summarize) */
 export const splitSum = (doc: TreeDoc, people: readonly Person[], startCost: number, capDiv: number, capSteps: number): TreeRunResult => summarize(doc, people, startCost, { div: capDiv, steps: capSteps });
+
+/**
+ * デイリーの完成の物差し (S-71i ⑤): 作業員は doneOk 無しで回すので、完成の箱に着いた人に画面の側で doneOk をかける。
+ * 足りない人は tree-run の runOne の doneOk と同じ形 (その箱の失敗・unmet、品は持たない) に直す。doneOk が無ければそのまま
+ */
+export function splitDoneOk(p: Person, ok: TreeRunOpts["doneOk"]): Person {
+  if (!ok || p.end !== "done" || !p.why || ok(p.why.item, p.at)) return p;
+  const { why: _why, ...rest } = p;
+  return { ...rest, end: "failed", unmet: true };
+}
+/** 1 人目の挑戦に同じ物差しをかける */
+export const splitFirstOk = (x: SplitFirst, ok: TreeRunOpts["doneOk"]): SplitFirst["f"] =>
+  ok && x.f.end === "done" && x.item && x.at !== undefined && !ok(x.item, x.at) ? { ...x.f, end: "failed" } : x.f;

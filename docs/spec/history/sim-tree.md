@@ -2879,3 +2879,7 @@ null の普段は木の相場・木のベースの値段で、種は「100 人�
 ## S-10e ② 完成の MOD の段の頭の「注意」の帯 (11-13 から、0.1.831 の S-22h ④ で出さなくなった)
 
 前の決まり: 完成の MOD の段の頭 (流れの帯・タブの下) に全幅の注意書き: 塗りの「注意」の札 + 1 本の枠の 1 行「**狙いたい MOD は全部ここで選んでください**（元素耐性を 2 つ・3 つ狙うなら「いずれかの元素耐性」をここで 1 本付け、2 つ目からはツリーの手の窓で ☑）。完成形は見本で、ツリーではここで選んだ物を狙い MOD として使います」(英語 Note / Pick every mod you want to aim for here (for two or three elemental resistances, add "any Elemental Resistance" once here and tick #2 / #3 in the tree's hand window). The final item is an example; the tree uses the mods you pick here as target mods.)。括弧の中は S-10h ①⑧ に合わせる。
+
+## S-71i の経緯
+
+- ⑤ デイリーの挑戦の回しも手分け (11-27): オーナー「デイリーの同じ乱数ルールでもいけるんやないの？」「根本ルール実装したよね？確率同じなら乱数合わせるやつ」、ブラック 192 経由。比べ (今日のお題 Akoyan Spear・50 人・同じ種、オーナーの木 fC1h73q6) は手分け / 1 本で完成・失敗・止まり・1 人目の挑戦の費用が同じ、秒 約 11 / 約 38 (シミュ部長 sim-load9)

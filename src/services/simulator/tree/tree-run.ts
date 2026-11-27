@@ -481,10 +481,14 @@ export function personAt(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st: R
   return p;
 }
 /** 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun) */
-export function firstTryOf(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, { o, aims, j }: ReturnType<typeof runSetup>): NonNullable<TreeRunResult["firstTry"]> {
-  const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, opts.perBox === "field") : null;
-  const p = firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
+export function firstTryOf(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st: ReturnType<typeof runSetup>): NonNullable<TreeRunResult["firstTry"]> {
+  const p = firstTryPerson(data, doc, opts, st);
   return { end: p.end, cost: p.cost, restarts: p.restarts };
+}
+/** 1 人目の挑戦の 1 人そのもの (手分けの作業員が完成の品を返す、S-71i ⑤) */
+export function firstTryPerson(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, { o, aims, j }: ReturnType<typeof runSetup>): Person {
+  const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, opts.perBox === "field") : null;
+  return firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
 }
 function runIn(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): TreeRunResult {
   const g = runTreeSteps(data, doc, opts);

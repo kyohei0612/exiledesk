@@ -4,7 +4,7 @@
  * エンジンのデータはここで読む。値段は表で受け、表に無い鍵が出たら miss で返す (画面の側が 1 本の回しでやり直す)
  */
 import { loadHtcPatch } from "../../htc/patch";
-import { firstTryOf, personAt, runSetup, stopAimedOf, type TreeRunOpts } from "./tree-run";
+import { firstTryPerson, personAt, runSetup, stopAimedOf, type TreeRunOpts } from "./tree-run";
 import { withTreeTune } from "./tree-tune";
 import { lang, type Lang } from "../../../i18n/lang";
 import type { TreeDoc } from "./tree-model";
@@ -18,7 +18,7 @@ export type SplitIn =
 /** 作業員 → 画面の側 (p は tree-run の Person の写し、aimed = 止まった人の ☑) */
 export type SplitOut =
   | { t: "one"; id: number; i: number; p: unknown; aimed?: string[] }
-  | { t: "first"; id: number; f: unknown }
+  | { t: "first"; id: number; f: unknown; /** 完成で終わった時の品と箱 */ item?: unknown; at?: string }
   | { t: "miss"; id: number; keys: string[] }
   | { t: "err"; id: number; msg: string };
 
@@ -47,9 +47,10 @@ async function onJob(m: SplitIn): Promise<void> {
     const aimed = p.end === "stuck" && p.why ? stopAimedOf(p.why.item) : null;
     post({ t: "one", id: m.id, i: m.i, p, ...(aimed ? { aimed: [...aimed] } : {}) });
   } else {
-    const f = withTreeTune(c.doc, () => firstTryOf(d, c.doc, c.opts, c.setup));
+    const p = withTreeTune(c.doc, () => firstTryPerson(d, c.doc, c.opts, c.setup));
     if (miss.size) { post({ t: "miss", id: m.id, keys: [...miss] }); return; }
-    post({ t: "first", id: m.id, f });
+    // 完成の人は品と箱も返す (デイリーの物差し doneOk は画面の側でかける、S-71i ⑤)
+    post({ t: "first", id: m.id, f: { end: p.end, cost: p.cost, restarts: p.restarts }, ...(p.end === "done" && p.why ? { item: p.why.item, at: p.at } : {}) });
   }
 }
 

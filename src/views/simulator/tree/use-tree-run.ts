@@ -9,7 +9,7 @@ import { devLog } from "../../../web/dev-log";
 import { computed, nextTick, ref, shallowRef, watch, type Ref } from "vue";
 import { CAP_STEPS, runTreeSteps, withStartCost, type Person, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { flag } from "../../../web/release-flags";
-import { SplitFall, splitOk, splitStart, splitSum, type SplitSrc } from "./use-tree-run-split";
+import { SplitFall, splitDoneOk, splitFirstOk, splitOk, splitStart, splitSum, type SplitSrc } from "./use-tree-run-split";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -126,7 +126,9 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     // 1 人目が進む間は層の数字を出さない (光る箱だけ)
     let walking = true;
     // 普段の 100 人回し・試走は作業員に手分け (S-71i、スイッチ runWorkers)。運の列は人ごと (perBox "field") なので、作業員に任せられずに 1 本で回し直しても同じ数
-    const split = !rig && !opt.test && flag("runWorkers");
+    // デイリーの挑戦の回しも、場の鍵の日のお題なら手分け (S-71i ⑤、スイッチ dailyWorkers)。完成の物差し doneOk は届いた人に画面の側でかける
+    const split = !opt.test && flag("runWorkers") && (!rig || (flag("dailyWorkers") && rig.perBox === "field"));
+    const okd = (p: Person): Person => splitDoneOk(p, rig?.doneOk);
     const perBox = split ? "field" as const : rig?.perBox;
     const runOpts = { n: planned.value, seed, perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), firstTry: first };
     /** 1 人目 (届くまで待つ)・1 人目が届いた時の結果 (done = 1 人目で全部終わった)・次の 1 人 */
@@ -138,13 +140,13 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         const got: Person[] = [];
         const sum = (ps: readonly Person[]): TreeRunResult => splitSum(d, ps, runOpts.startCost, capDiv, CAP_STEPS);
         src = {
-          first: async () => { const p = await sp.person(0); if (my !== token) return null; got.push(p); last = sum(got); return p; },
+          first: async () => { const p = okd(await sp.person(0)); if (my !== token) return null; got.push(p); last = sum(got); return p; },
           done: () => (runOpts.n <= 1 && !first ? sum(got) : null),
           step: async () => {
             // 中止は見せた所まで (1 本の回しと同じ)。作業員は先に回し終えていることがあるが、届いた全員で数えると画面の 40 人が「中止 · 100 人」になった (sim-load7 11-27)
             if (abort) { sp.stop(); return { done: true, value: sum(got) }; }
-            if (got.length >= runOpts.n) { const out = sum(got); if (first) out.firstTry = await sp.first(); return { done: true, value: out }; }
-            const p = await sp.person(got.length); got.push(p);
+            if (got.length >= runOpts.n) { const out = sum(got); if (first) out.firstTry = splitFirstOk(await sp.first(), rig?.doneOk); return { done: true, value: out }; }
+            const p = okd(await sp.person(got.length)); got.push(p);
             if ((got.length % PROGRESS_EVERY === 0 || p.end === "stuck") && got.length < runOpts.n) { last = sum(got); if (my === token && !walking) raw.value = last; }
             return { done: false, value: got.length };
           },
