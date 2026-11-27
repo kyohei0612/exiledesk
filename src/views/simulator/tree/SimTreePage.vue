@@ -437,7 +437,8 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       </div>
       </div>
       <!-- PC の形 (1280 以上、U-53) だけ。1100px 未満で右の列を木の下へ回す分かれ道は消した -->
-      <div ref="row" class="relative flex min-h-0 gap-2 h-[var(--row-h)]" :class="full ? 'flex-1' : ''" :style="full ? {} : { '--row-h': `${rowH}px` }">
+      <!-- relative は狭い窓の引き出しの間だけ (S-94hx2)。広い窓で付けると右の列の基準が板からこの段へ移り、「右の列を上まで通す形」(side-top.css) が崩れて列が帯の下へ下がった (0.1.831〜0.1.835) -->
+      <div ref="row" class="flex min-h-0 gap-2 h-[var(--row-h)]" :class="[full ? 'flex-1' : '', sideNarrow ? 'relative' : '']" :style="full ? {} : { '--row-h': `${rowH}px` }">
         <!-- ツリー (暗い地 + ドットの格子、見本の 1)。枠の上・左に浮かぶ物は置かない (完成形の窓・道具・ミニマップは右の列、10-26 夜オーナー) -->
         <!-- overflow-clip: hidden だと枠の外の箱にフォーカス・寄せが来た時にブラウザが枠ごとスクロールし、枠が上へずれて下が描かれなかった (11-06、未設定の「次へ」の後) -->
         <!-- 段の札の列も木の枠と同じくページの zoom を打ち消す (送りと倍率は枠の中の座標。打ち消さないと札が zoom 倍に伸び、下の段ほどずれた、11-08 ayqOgcD9 オーナー「段がバグってる」) -->
