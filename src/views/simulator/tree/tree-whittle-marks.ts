@@ -13,6 +13,14 @@ import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whit
 import { headBands } from "../../../services/simulator/tree/tree-band";
 import { frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { tr } from "../../../i18n/lang";
+import { flag, type Flag } from "../../../web/release-flags";
+
+/** (S-65c9、スイッチ whittleGone) 比べる相手の行の札 = 次の削減でその MOD がどうなるか (枠の組ごと) */
+const goneOf = (c: LvClass): RowTag => (({
+  hi: { text: tr("消える", "Removed"), tone: "bad", title: tr("外れの MOD レベルの方が高いので、次の削減でこの MOD が消える", "The miss has a higher mod level, so whittling removes this mod") },
+  eq: { text: tr("半々で消える", "50% removed"), tone: "warn", title: tr("外れと MOD レベルが同じなので、次の削減でこの MOD か外れが半々で消える", "Same mod level as the miss: whittling removes this mod or the miss, half and half") },
+  lo: { text: tr("残る", "Stays"), tone: "info", title: tr("外れの MOD レベルの方が低いので、次の削減では外れが消えてこの MOD は残る", "The miss has a lower mod level, so whittling removes the miss and this mod stays") },
+}) satisfies Record<LvClass, RowTag>)[c];
 
 /** 組の色 (r,g,b): 低い = 緑・同じ = 金黄・高い = 紅 (今の外れの赤橙と分ける、見比べ 11-10) と字 */
 const LOOK: Record<LvClass, { rgb: string; ja: string; en: string; tja: string; ten: string }> = {
@@ -48,6 +56,8 @@ export function lvRowTags(data: PatchData, doc: TreeDoc, id: string, item: Stage
     : { text: tr(L.ja, L.en), rgb: L.rgb, title: tr(L.tja, L.ten) } });
   // 比べる相手は名前の行のまま、後ろに小さな札 (今の札があればそれを残す)
   const wantKey = want.modId;
+  // (S-65c9、スイッチ whittleGone) 札は枠ごとの行き先: 高い = 消える・同じ = 半々で消える・低い = 残る (11-28 深夜オーナー「比べる相手が消えるにしようか下の表示」)
+  if (out.get(wantKey) === undefined && flag("whittleGone" as Flag)) out.set(wantKey, goneOf(c));
   if (out.get(wantKey) === undefined) out.set(wantKey, { text: tr("比べる相手", "Compared"), tone: "info", title: tr("外れ以外で MOD レベルが一番低い MOD (削減で次に消える物)。外れ MOD の ▼ ＝ ▲ はこれと比べた", "The lowest-level mod other than the miss (the next to go with whittling). The miss's ▼ = ▲ compares with this") });
   return out;
 }
