@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| dailyIdle (D-50g2、オーナー 11-28「離席は非表示でおｋ」「見た目おk」、ブラック 189) | 548c8b66d | デイリーの初心者コースで、最後の手から 1 時間何もしていない人を「挑戦中」と挑戦の人数に数えないように (手を打てば戻ります) | Daily Beginner course: players idle for an hour since their last action are no longer counted as "playing" or in the player count (they come back once they act again) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
