@@ -7,12 +7,13 @@
   同じ木・同じ箱・同じ止まり方は 1 回だけ、3 回続けて送った後は 1 分あける (残りの秒を出す)。作りは tree-bug-send (オーナー 11-25)
 -->
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed } from "vue";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { useTree } from "./use-tree";
 import { tr } from "../../../i18n/lang";
 import { stopReport, stopWords } from "./tree-stop-words";
-import { bugKey, sendTreeBug, sentKeys, waitSec } from "./tree-bug-send";
+import { bugKey } from "./tree-bug-send";
+import { useBugSend } from "./use-bug-send";
 import TreeRunCard from "./TreeRunCard.vue";
 import { flag } from "../../../web/release-flags";
 
@@ -28,34 +29,9 @@ const cards = computed(() => props.rows.slice(0, MAX).map(([id, n]) => {
   return { id, n, w, s: stopWords(t.doc.value, id, w), key: bugKey(t.doc.value, id, `${w?.reason ?? ""}|${(w?.diff ?? []).join(",")}`) };
 }));
 const restN = computed(() => props.rows.slice(MAX).reduce((a, [, n]) => a + n, 0));
-/** 送っている・送れなかったカード (鍵ごと) */
-const busy = ref<Record<string, "sending" | "error">>({});
-/** 待つ秒の数え下げ (待つ間だけ 1 秒ごとに数え直す) */
-const wait = ref(waitSec());
-let tick: ReturnType<typeof setInterval> | null = null;
-function startTick(): void {
-  wait.value = waitSec();
-  if (tick || wait.value <= 0) return;
-  tick = setInterval(() => { wait.value = waitSec(); if (wait.value <= 0 && tick) { clearInterval(tick); tick = null; } }, 1000);
-}
-startTick();
-onBeforeUnmount(() => { if (tick) clearInterval(tick); });
-async function send(c: (typeof cards.value)[number]): Promise<void> {
-  if (busy.value[c.key] === "sending" || sentKeys.value.has(c.key)) return;
-  if (waitSec() > 0) { startTick(); return; } // 別のタブで送った等で待ちに入っていた時も数え下げを出す
-  busy.value = { ...busy.value, [c.key]: "sending" };
-  const r = await sendTreeBug(c.key, c.id, stopReport(t.doc.value, c.id, c.w, c.n, props.result.n));
-  const rest = { ...busy.value };
-  delete rest[c.key];
-  busy.value = r.ok || "wait" in r ? rest : { ...rest, [c.key]: "error" };
-  startTick();
-}
-const label = (key: string): string => sentKeys.value.has(key) ? tr("送りました", "Sent")
-  : busy.value[key] === "sending" ? tr("送っています…", "Sending…")
-  : wait.value > 120 ? tr(`あと ${Math.ceil(wait.value / 60)} 分`, `Wait ${Math.ceil(wait.value / 60)} min`) // 1 時間の上限の断り (Y-43b) は長い
-  : wait.value > 0 ? tr(`あと ${wait.value} 秒`, `Wait ${wait.value}s`)
-  : busy.value[key] === "error" ? tr("送れなかった・もう一度送る", "Not sent. Send again")
-  : tr("不具合を送る", "Send bug");
+/** 「不具合を送る」の状態 (予測不可のカードと同じ口) */
+const bs = useBugSend(), sentKeys = bs.sentKeys;
+const send = (c: (typeof cards.value)[number]): Promise<void> => bs.send(c.key, c.id, () => stopReport(t.doc.value, c.id, c.w, c.n, props.result.n));
 </script>
 
 <template>
@@ -67,9 +43,7 @@ const label = (key: string): string => sentKeys.value.has(key) ? tr("送りま�
         <template #more>→ {{ c.s.fix }}</template>
       </TreeRunCard>
       <div v-if="c.s.bug" class="mt-0.5 flex justify-end">
-        <button type="button" data-tree-stop-send :data-sent="sentKeys.has(c.key) || undefined" class="g-btn sm" :disabled="sentKeys.has(c.key) || busy[c.key] === 'sending' || wait > 0"
-          :title="wait > 0 && !sentKeys.has(c.key) ? tr('続けて送れるのは 3 回まで。前に送ってから 1 分あけると送れる', 'You can send 3 in a row. Wait a minute after the last one') : undefined"
-          @click="send(c)">{{ label(c.key) }}</button>
+        <button type="button" data-tree-stop-send :data-sent="sentKeys.has(c.key) || undefined" class="g-btn sm" :disabled="bs.disabled(c.key)" :title="bs.title(c.key)" @click="send(c)">{{ bs.label(c.key) }}</button>
       </div>
     </div>
     <p v-if="restN" class="mt-0.5 text-[10px] text-red-200/75">{{ tr(`ほか ${restN} 人`, `${restN} more`) }}</p>

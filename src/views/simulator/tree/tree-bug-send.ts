@@ -39,11 +39,11 @@ export function waitSec(now = Date.now()): number {
 }
 
 export type SendResult = { ok: true } | { ok: false; wait: number } | { ok: false; error: string };
-/** その場で送る。key = bugKey、text = 何が起きたか (stopReport の文) */
-export async function sendTreeBug(key: string, box: string, text: string): Promise<SendResult> {
+/** その場で送る。key = bugKey、text = 何が起きたか (stopReport の文)。odd = 予測不可のカードから (S-33e ⑨、スイッチ oddSend。原因の種類 goal / ess / low。数えと待ちは止まりと同じ) */
+export async function sendTreeBug(key: string, box: string, text: string, odd?: string): Promise<SendResult> {
   const w = waitSec();
   if (w > 0) return { ok: false, wait: w };
-  const r = await sendFeedback({ kind: "bug", text, context: { from: "treeStop", stop: { box } } });
+  const r = await sendFeedback({ kind: "bug", text, context: { from: "treeStop", stop: { box, ...(odd ? { odd } : {}) } } });
   if (!r.ok && r.retryAfter != null) { const s = Math.max(1, Math.round(r.retryAfter)); waitUntil.value = Date.now() + s * 1000; return { ok: false, wait: s }; }
   if (!r.ok) return { ok: false, error: r.error };
   const s = load(); s.keys.push(key); s.times.push(Date.now()); save(s);
