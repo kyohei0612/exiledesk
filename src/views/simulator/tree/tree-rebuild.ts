@@ -23,6 +23,7 @@ import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
 import { restoreWhittlePre } from "./tree-whittle-pre";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
+import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、S-107d) */
 function sameMarkLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
@@ -213,6 +214,9 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // 保存の決めを置き終えたら、☑ の無い消去 (全部消えてよい) の残りの枝を止まる所まで続ける (スイッチ treeNoAnnulAuto。閉じている時は上でもう続いている)
   holdAnnul(d, false);
   if (extendAnnul(data, d)) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
+  // (S-51d の見る時、スイッチ foldLate) 消去の続きで足した箱の同じ中身・同じ手の組も幹へまとめる (前は消去の続きの前にだけ見て、ツリー② の 8 段目の品質のエッセンス b42・b43 が 2 箱で残った)。
+  // 浅い段への移しは下の liftToShallow の見直しで (holdLift の間は foldToTrunks の中で移さない)
+  if (flag("foldLate" as Flag) && foldToTrunks(d, () => judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
   // (スイッチ liftReplay、S-51e ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
   // 組み直しの途中は自動の ↩ で深い兄弟に手が付き、浅い箱の下の決めの置き場が無かった (11-21 オーナー r2・r3: 2 回目の消去の後のカオス・完全な高貴が「前の版の決め」で外れた)
