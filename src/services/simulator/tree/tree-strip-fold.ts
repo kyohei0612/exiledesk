@@ -17,7 +17,6 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
-import { flag } from "../../../web/release-flags";
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
@@ -83,14 +82,11 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   // (11-25 オーナー「同じ枠ならそもそも枠いらないから手の札ホバーで行先を…従来通りの動きでおｋ」「理想手もア」)
   for (const b of Object.values(d.boxes)) {
     const ends = b.outs.filter((o) => backOnly(d.boxes[o]));
-    // その手の子に未設定 (手も行き先も無い・完成でない) が 1 つでもあれば ↩ は畳まない (11-14 オーナー「そもそも未設定あるならたたまないけど」)。
-    // → 同じ枠へ・→ 同じ中身の箱の続きへ は未設定の兄弟がいても畳む (11-16 オーナー「同じ枠で2周目から変えるなんてことはないから畳むでOK」)
-    // (S-142s、スイッチ backFold) 未設定の兄弟がいても ↩ は畳む (11-25 オーナー「おｋ　この方が良いよね」。細い ↩ の箱を出さず、手の札の右に「↩ n 段目へ」)
-    const open = !flag("backFold") && b.outs.some((o) => unset(d.boxes[o]));
+    // (S-142s) 未設定の兄弟がいても ↩ は畳む (11-25 オーナー「おｋ　この方が良いよね」。細い ↩ の箱を出さず、手の札の右に「↩ n 段目へ」)。→ 同じ枠へ・→ 同じ中身の箱の続きへ も畳む
     if (!ends.length || ends.some((id) => out.has(id))) continue;
     // 行き先が同じ段か先の箱は札も出さず直に線 (11-14 オーナー「表示せず枠を」「同じ枠系はそのごの枠へつなげばいいのでは」)。
     // 前の段へ戻る (↩) も札を出さず、手の札に乗せた時だけ青い線 (11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」)
-    const links = ends.filter((id) => ahead(d, id)), backs = open ? [] : ends.filter((id) => !ahead(d, id));
+    const links = ends.filter((id) => ahead(d, id)), backs = ends.filter((id) => !ahead(d, id));
     if (links.length) out.set(links[0]!, { head: links[0]!, mids: links, stops: [], steps: 0, tucked: [], ends: true, link: true });
     if (backs.length) out.set(backs[0]!, { head: backs[0]!, mids: backs, stops: [], steps: 0, tucked: [], ends: true, back: true });
   }
@@ -296,8 +292,6 @@ export function drawnUp(d: TreeDoc): (id: string) => string | null {
   const m = homesWith(d, stripFolds(d), null);
   return (id) => m.get(id)?.p ?? d.boxes[id]?.parent ?? null;
 }
-/** 未設定の子 (手も行き先も無い・完成でない・通り抜けでない) */
-const unset = (c: TreeBox | undefined): boolean => !!c && !c.hand && !c.back && !c.done && c.out !== "pass" && !c.outs.length;
 /** 今畳んでいる続き (開いた物を除く) */
 export const stripFolds = (d: TreeDoc): Map<string, StripFold> => {
   const open = stripOpen.value; // 開いた印は覚えの外 (読んでおくと描きの computed が開け閉めで掛け直る)
