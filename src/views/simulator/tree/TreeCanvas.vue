@@ -104,7 +104,7 @@ const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const f = confirmFocus.value;
   if (!f) return null;
   const pos = (id: string): { x: number; y: number } | null => (drawnIds.value.has(id) && doc.value.boxes[id] && !foldCard(sf.folds.value, id) ? posOf(doc.value.boxes[id]!) : null);
-  return confirmSpot(doc.value, f.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value) });
+  return confirmSpot(doc.value, f.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value), ...(f.look ? { look: f.look } : {}) });
 };
 const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null => {
   const id = hoverChip.value, e = id ? (shownEdges.value as SpotEdge[]).find((x) => x.id === id) : null;

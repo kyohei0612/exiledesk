@@ -4,14 +4,14 @@
 import { computed, ref, triggerRef, watch, type Ref } from "vue";
 import { pruneBacks } from "../../../services/simulator/tree/tree-shape";
 import { markStill } from "../../../services/simulator/tree/tree-sample";
-import { blocksRun, checkTreeAsync, unsetIssues, type CheckIssue, type CheckPrice, type CheckProgress } from "../../../services/simulator/tree/tree-check";
+import { checkTreeAsync, unsetIssues, type CheckIssue, type CheckPrice, type CheckProgress } from "../../../services/simulator/tree/tree-check";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { fractureMarks, startOf, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { track } from "../../../utils/track";
 import { pathKeysOf } from "../../../services/simulator/tree/tree-recipe-v1";
 import { tr } from "../../../i18n/lang";
-import { confirmGroups, isConfirm } from "../../../services/simulator/tree/tree-confirm";
+import { confirmGroups, isConfirm, isUnset } from "../../../services/simulator/tree/tree-confirm";
 
 /** 精査で回した 30 人 (key = その時の道の形) */
 export type CheckRun = { key: string; startCost: number; run: TreeRunResult };
@@ -114,7 +114,7 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
       const now = [...(await checkTreeAsync(d, doc.value, (p) => { progress.value = p; issues.value = p.partial; }, price, (run) => { if (price) lastRun = { key, startCost: price.startCost, run }; })), ...orphanIssues(doc.value)];
       issues.value = now;
       // 合格 (100 人回せる) を止めるのは未設定だけ (S-205 ③)。ほかの足りない所は一覧に残す知らせ
-      if (!now.some((x) => blocksRun(x.kind)) && key === routeKey.value) passedKey.value = key;
+      if (!now.some((x) => isUnset(x)) && key === routeKey.value) passedKey.value = key; // 要確認 (スイッチ stopConfirm で移した止まりも) は「このままでいい」で見る (confirmLeft)
     } finally {
       checking.value = false; progress.value = null;
     }

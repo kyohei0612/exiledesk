@@ -9,6 +9,7 @@ import type { TreeBox, TreeDoc } from "../../../services/simulator/tree/tree-mod
 import { tidyJunk } from "./tree-hand-plan";
 import { lanePath } from "../../../services/simulator/tree/tree-ideal-first";
 import { idealHidden } from "../../../services/simulator/tree/tree-ideal-hide";
+import { closeConfirm } from "./confirm-focus";
 
 export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) => void, go: (id: string) => void, issues: Ref<CheckIssue[] | null>, passed: Ref<boolean>) {
   const on = computed(() => tidyOn());
@@ -48,5 +49,5 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   // (S-142p ⑤、スイッチ laneBuild、開発版だけ・案) 組み終えた理想手のレーンの箱は薄くしない (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく」)
   const lane = computed(() => (lanePath(doc.value)?.path ?? null));
   const dimOf = (b: TreeBox): boolean => (guide.value && !targets.value.has(b.id) && !settledOf(b) && !lane.value?.has(b.id));
-  return { on, step, unset, guide, busy, empty, sort, shownIssues, press: (): void => { if (step.value === "tidy") void sort(); }, back: () => { paused.value = true; }, dimOf, settledOf, targetOf: (b: TreeBox) => targets.value.has(b.id), finalLit: computed(() => guide.value && raw.value === "check" && !targets.value.size) };
+  return { on, step, unset, guide, busy, empty, sort, shownIssues, press: (): void => { if (step.value === "tidy") void sort(); }, back: () => { paused.value = true; closeConfirm(); } /* 要確認のカードと道の照らしも閉じて木全体を明るく (オーナー 11-28) */, dimOf, settledOf, targetOf: (b: TreeBox) => targets.value.has(b.id), finalLit: computed(() => guide.value && raw.value === "check" && !targets.value.size) };
 }

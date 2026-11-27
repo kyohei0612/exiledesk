@@ -25,7 +25,7 @@ import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag, type Flag } from "../../../web/release-flags";
 import { fluxPending, goalFluxOf } from "./tree-goal-flux";
 
-type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap" | "catBack";
+type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
 /** 合格を止めない知らせ: 戻り先と外れの体だけ違う (S-73)・完成にしていない完成の箱 (S-77、印は付けるが止めない) */
 export const NOTICE_KINDS: readonly CheckKind[] = ["shapeBody", "unfinished", "frameMiss", "frameDone", "frameMix"];
@@ -170,7 +170,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     if (!to?.hand || to.done) continue;
     const s = sampleOf(data, doc, b.id, 1);
     if (s.note === "none" || s.note?.startsWith("cant:") || canPlay(data, s.item, to.hand)) continue;
-    add(b.id, "open", tr(`戻り先の手 (${nameOfKey(to.hand.currency, null)}) がこの箱の品に打てない (戻った人はそこで止まる)。直し方: ここに次の手を置くか、打てる箱へ戻す`, `The return target's craft (${nameOfKey(to.hand.currency, null)}) can't be used on this box's item (runs that return stop there). Fix: add a next craft here, or return to a box where it can be used`));
+    add(b.id, flag("stopConfirm" as Flag) ? "backHand" : "open", tr(`戻り先の手 (${nameOfKey(to.hand.currency, null)}) がこの箱の品に打てない (戻った人はそこで止まる)。直し方: ここに次の手を置くか、打てる箱へ戻す`, `The return target's craft (${nameOfKey(to.hand.currency, null)}) can't be used on this box's item (runs that return stop there). Fix: add a next craft here, or return to a box where it can be used`));
   }
 
   // 0b の続き (S-60f ②、スイッチ catBackQ): 戻り先のすぐの手は打てても、戻った品のカタリストの品質が 0 (前の触媒のお告げで使い切った) なら、
@@ -183,12 +183,12 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     if (s.note === "none" || s.note?.startsWith("cant:") || (catQ(s.item) && !catUsedAbove(doc, b.id))) continue;
     const at = catOmenBelow(doc, to.id);
     // 未設定でなく要確認 (オーナー 11-28「んまぁ未設定ではないよね？止まる枝があるなら要確認かなどっちかっていうと」。止まるのは 2 周目の人だけで、木の形は組めている)
-    if (at && !out.some((x) => x.boxId === b.id && (x.kind === "open" || x.kind === "catBack"))) { add(b.id, "catBack", tr(`戻った品は品質が無い (前の${nameOfKey(CATALYSING, null)}で使った) ので、戻り先から下の${depthOf(doc, at)}段目の${nameOfKey(CATALYSING, null)}が打てない (2 周目の人はそこで止まる)。直し方: 戻り先とその手の間にカタリストの手を置くか、カタリストの手の前の箱へ戻す`, `This item has no quality left (used by the earlier ${nameOfKey(CATALYSING, null)}), so the ${nameOfKey(CATALYSING, null)} at row ${depthOf(doc, at)} below the return target can't be used (second-lap runs stop there). Fix: add a catalyst craft between the return target and that craft, or return to a box before the catalyst craft`)); const last = out[out.length - 1]; if (last?.boxId === b.id && last.kind === "catBack") last.stopAt = at; }
+    if (at && !out.some((x) => x.boxId === b.id && (x.kind === "open" || x.kind === "catBack" || x.kind === "backHand"))) { add(b.id, "catBack", tr(`戻った品は品質が無い (前の${nameOfKey(CATALYSING, null)}で使った) ので、戻り先から下の${depthOf(doc, at)}段目の${nameOfKey(CATALYSING, null)}が打てない (2 周目の人はそこで止まる)`, `This item has no quality left (used by the earlier ${nameOfKey(CATALYSING, null)}), so the ${nameOfKey(CATALYSING, null)} at row ${depthOf(doc, at)} below the return target can't be used (second-lap runs stop there)`)); const last = out[out.length - 1]; if (last?.boxId === b.id && last.kind === "catBack") last.stopAt = at; }
   }
 
   // 0b の続き (S-201d): 戻り先のすぐの手は打てても、戻り先に差さっているルーンがこの箱の品に無く、そのルーンが無いと戻り先から下の手が打てない
   // (アストリッドの創造性が無いまま合流して 2 つ目のエッセンスで止まる、11-24)。0b と同じく止まりで、最終チェックの窓 (TreeRuneAsk) が数えるので種類は runeMiss (未設定に数える)
-  for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && x.kind === "open")) add(m.from, "runeMiss", runeMissText(doc, m));
+  for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && (x.kind === "open" || x.kind === "backHand"))) add(m.from, "runeMiss", runeMissText(doc, m));
 
   // 1) 形だけで分かる穴: 決めていない芽・MOD を選んでいない当たり
   // 始まりの MOD は自由 (無くてよい、10-22 オーナー)。付けられない時は見本の理由を出す
@@ -305,7 +305,7 @@ function catOmenBelow(doc: TreeDoc, id: string): string | null {
   }
   return null;
 }
-const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, catBack: 5, noDone: 6 };
+const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, catBack: 5, backHand: 5, noDone: 6 };
 function ranked(list: readonly CheckIssue[]): CheckIssue[] {
   return list.map((x, i) => ({ x, i })).sort((a, z) => (RANK[a.x.kind] ?? 9) - (RANK[z.x.kind] ?? 9) || a.i - z.i).map((v) => v.x);
 }

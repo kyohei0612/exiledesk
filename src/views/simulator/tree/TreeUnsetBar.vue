@@ -12,6 +12,7 @@ import { holesCount } from "./hole-check";
 import { nextCmp } from "../../../services/simulator/tree/tree-ideal-first";
 import { isUnset, type ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import TreeConfirmBar from "./TreeConfirmBar.vue";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** n = 未設定の数 (困り事の出た箱の数、箱の無い木の不具合も 1 つ。上の札・一覧の見出しと同じ数、11-08) */
 const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[]; acked?: ReadonlySet<string> }>();
@@ -23,6 +24,8 @@ const ids = computed(() => {
   return set.sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)、ほかは上の段から
 });
 const at = ref(-1);
+/** (スイッチ stopConfirm) 未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
+const hide0 = flag("stopConfirm" as Flag);
 // 未設定の顔ぶれが変わったら最初から (前は位置が残り、完成を押した後の 1 回目が 2 番目から始まった。猿 21 11-16)
 watch(() => ids.value.join(","), () => { at.value = -1; });
 function next(): void {
@@ -38,7 +41,7 @@ function next(): void {
   <!-- 11-11 オーナー「基本的に動かせる奴全部枠内におさめてほしい」: 帯は地も線も無し、札だけを木の面の下の真ん中に浮かせる (木の面・段の札は枠の下まで)。寄せは札の分を下に空けて数える (use-tree-flow の BAR_GAP) -->
   <!-- 要確認がある時 (S-201 ③) は「未設定 0」も薄く並べ、未設定と要確認を分けて見せる -->
   <div data-tree-unset-strip class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-11 items-center justify-center gap-2">
-  <button v-if="n || confirms?.length" type="button" data-tree-unset-bar :disabled="!n" class="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 py-1 pl-1.5 pr-3 text-[13px] font-bold"
+  <button v-if="n || (confirms?.length && !hide0)" type="button" data-tree-unset-bar :disabled="!n" class="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 py-1 pl-1.5 pr-3 text-[13px] font-bold"
     :class="n ? 'border-rose-500 bg-[#1a0f10]/95 text-rose-100 shadow-[0_0_16px_rgba(244,63,94,0.45)] hover:bg-[#2a1416]' : 'border-rose-500/25 bg-[#1a0f10]/80 text-rose-100/40'"
     :title="tr('手も戻りも完成も決めていない箱 (＋ が出ている箱)。押すと順にその箱へ寄る', 'Boxes with no next step, return or finish yet (the ones showing ＋). Click to jump to each in turn')" @click="next">
     <span class="flex size-5 items-center justify-center rounded-full text-[12px] text-white" :class="n ? 'bg-rose-600' : 'bg-rose-600/30'">!</span>

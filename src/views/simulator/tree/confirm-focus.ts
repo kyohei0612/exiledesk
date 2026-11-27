@@ -14,8 +14,33 @@ import { handLabel, headOf, outName } from "./tree-names";
 import { CATALYSING } from "../../../services/simulator/tree/tree-hands";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 
-/** 今カードを開いている要確認の輪の箱 (null = 照らさない) */
-export const confirmFocus = ref<{ key: string; boxes: readonly string[] } | null>(null);
+/** 今カードを開いている要確認の輪の箱 (null = 照らさない)。look = 箱ごとの色と役の札 (スイッチ stopConfirm の道の照らし) */
+export const confirmFocus = ref<{ key: string; boxes: readonly string[]; look?: Readonly<Record<string, SpotLook>> } | null>(null);
+/** 「組むに戻る」で要確認のカードを閉じる合図 (数が変わったら閉じる。照らしも消えて木全体が明るく戻る、オーナー 11-28) */
+export const confirmClose = ref(0);
+export const closeConfirm = (): void => { confirmFocus.value = null; confirmClose.value++; };
+
+/** 照らす箱 1 つの色と役の札 (lap = 何周目、stop = ここで止まる) */
+export interface SpotLook { tone: "lap1" | "lap2" | "stop" | "back"; role: string }
+/** スタートから id までの箱 (上から順、id も入れる) */
+const upTo = (doc: TreeDoc, id: string): string[] => { const out: string[] = []; for (let b: TreeDoc["boxes"][string] | undefined = doc.boxes[id]; b; b = b.parent ? doc.boxes[b.parent] : undefined) out.unshift(b.id); return out; };
+/**
+ * (スイッチ stopConfirm) 要確認 1 つの通る道 (オーナー 11-28「それぞれ要確認でその枠表示して通った道全てライトアップ」)。
+ * 1 周目 = スタートから頭の箱まで。止まる ↩ (stopAt) は ↩ の先から止まる手の箱までが 2 周目、止まる手の箱は赤。輪は輪の箱も足す
+ */
+export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; look: Record<string, SpotLook> } {
+  const look: Record<string, SpotLook> = {};
+  for (const id of upTo(doc, g.head)) look[id] = { tone: "lap1", role: tr("1 周目", "Lap 1") };
+  if (g.stopAt) {
+    const to = backOf(doc, g.head)[0], down = upTo(doc, g.stopAt), i = to ? down.indexOf(to) : -1;
+    look[g.head] = { tone: "back", role: tr("↩ ここから戻る", "↩ Returns from here") };
+    for (const id of i >= 0 ? down.slice(i) : [to, g.stopAt].filter((x): x is string => !!x)) look[id] = { tone: "lap2", role: tr("2 周目", "Lap 2") };
+    look[g.stopAt] = { tone: "stop", role: tr("2 周目はここで止まる", "Lap 2 stops here") };
+  } else {
+    for (const id of g.boxes) look[id] = { tone: "stop", role: g.kind ? tr("ここで止まる", "Stops here") : tr("輪の中", "In the loop") };
+  }
+  return { boxes: Object.keys(look), look };
+}
 
 export interface ConfirmWords {
   /** 頭の箱の段と手 (カードの左の大きな数字・主役) */
@@ -77,7 +102,19 @@ function confirmWordsOf(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable
         tr(`③ ${at(g.stopAt)} の ${stopHand} が品質が無くて打てず、そこで止まる`, `③ ${stopHand} at ${at(g.stopAt)} needs quality, so the run stops there`),
       ],
       why: tr(`1 周目は品質があるので通れるが、↩ で戻った 2 周目の人は品質が無く、${cat}が打てない`, `The first lap has quality and passes, but runs that come back (↩) have none, so ${cat} can't be used`),
-      fix: tr(`直し方: 戻り先とその手の間にカタリストの手を置くか、カタリストの手の前の箱へ戻す`, `Fix: add a catalyst craft between the return target and that craft, or return to a box before the catalyst craft`),
+      fix: "", // 直し方は出さない (オーナー 11-28「2週目って事は大多数最後の消去の所の戻り方間違ってるから手前にカタリスト置くアドバイスは違う。理由だけでおｋ」)
+    };
+  }
+  // (スイッチ stopConfirm) 最終チェックで分かる止まり 1 つ (戻り先の手が打てない・ルーンの刺し忘れ・中身の違う形が着く)。文は知らせの文 (理由と直し方を分ける)
+  if (g.kind) {
+    const [why, fix] = g.why.split(/。(?=直し方|Fix)/);
+    const tail = g.kind === "frameMix" ? tr(" に中身の違う形の人が着く", ": runs of different shapes arrive here")
+      : g.kind === "runeMiss" ? tr(" で止まる人がいる (ルーンの刺し忘れ)", ": runs stop here (a missing rune)")
+      : tr(" で止まる人がいる (↩ の先の手が打てない)", ": runs stop here (the craft after ↩ can't be used)");
+    return {
+      step, hand: head?.hand ? hand : titleOf(doc, g.head, aimShort), tail,
+      path: [tr(`① スタートから ${at(g.head)} まで来る`, `① Runs reach ${at(g.head)} from the start`), tr(`② ${why ?? g.why}`, `② ${why ?? g.why}`)],
+      why: why ?? g.why, fix: fix ?? "",
     };
   }
   // ↩ の行き先 (輪の中の箱から出る物。狙い無しのカオスは打った後の結果の箱から)

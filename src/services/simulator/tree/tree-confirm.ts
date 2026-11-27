@@ -8,11 +8,17 @@ import { tr } from "../../../i18n/lang";
 import { blocksRun, type CheckIssue } from "./tree-check";
 import type { TreeDoc } from "./tree-model";
 import { MATCH, RESTART } from "./tree-shape";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス・品質の無い 2 周目が触媒のお告げで止まる ↩ = catBack、S-60f 11-28) */
 const KINDS = new Set<string>(["loop", "noDone", "noAimSwap", "catBack"]);
+/**
+ * (スイッチ stopConfirm、S-201 ③ 11-28) 最終チェックを押して初めて分かる止まりも要確認 (オーナー「要確認でおｋ 未設定ではないからな最終チェック押せるって事は」):
+ * 戻り先の手が打てない (backHand)・ルーンの刺し忘れ (runeMiss)・下に手のある箱に中身の違う形が着く (frameMix)。輪・道とまとめず 1 つずつ
+ */
+const ONE = new Set<string>(["catBack", "backHand", "runeMiss", "frameMix"]);
 /** この知らせは要確認か */
-export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind);
+export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind) || (ONE.has(x.kind) && flag("stopConfirm" as Flag) && (x.kind !== "frameMix" || flag("wayBranch")));
 /**
  * 下の帯・上の札の「未設定 n つ」に数えるか (案ア、オーナー 11-25「あ」)。直さないと回せない物 (合格を止める = blocksRun) だけ。
  * 合格を止めない知らせ (↩ の中身違いなど) は数えず、箱の印・一覧では今までどおり見られる
@@ -21,7 +27,8 @@ export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) &
 
 /** 要確認 1 つ (輪・道 1 つ)。key = 頭の箱 + まとまりの箱 (木を変えて顔ぶれが変わると別の要確認 = 見た印も外れる) */
 export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string;
-  /** (catBack) 品質の無い 2 周目の人が止まる触媒のお告げの手の箱。頭 = 止まる人が通る ↩ の箱 (S-60f、11-28) */ stopAt?: string }
+  /** (catBack) 品質の無い 2 周目の人が止まる触媒のお告げの手の箱。頭 = 止まる人が通る ↩ の箱 (S-60f、11-28) */ stopAt?: string;
+  /** (1 つずつの要確認、スイッチ stopConfirm) 知らせの種類 (カードの言葉を分ける) */ kind?: string }
 
 const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
 /** 箱の手の名前 (画面は品のベースから引く口を渡す = ルームの名前も出る。無ければデータの名前) */
@@ -40,16 +47,18 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
   if (!Object.values(doc.boxes).some((b) => b.done === "main")) return [];
   const all = (issues ?? []).filter((x) => isConfirm(x) && doc.boxes[x.boxId]);
   if (!all.length) return [];
-  // 止まる ↩ (catBack) は輪・道とまとめず 1 つずつ (直すのはその ↩ の箱、止まるのは下の触媒のお告げ)
-  const cat = all.filter((x) => x.kind === "catBack" && x.stopAt && doc.boxes[x.stopAt]).map((x): ConfirmGroup => {
+  // 止まる ↩ (catBack) は輪・道とまとめず 1 つずつ (直すのはその ↩ の箱、止まるのは下の触媒のお告げ)。スイッチ stopConfirm の 3 つも 1 つずつ
+  const cat = all.filter((x) => ONE.has(x.kind) && (x.kind !== "catBack" || (x.stopAt && doc.boxes[x.stopAt]))).map((x): ConfirmGroup => {
+    const at = depthOf(doc, x.boxId) + 1;
+    if (x.kind !== "catBack") return { key: `${x.kind}:${x.boxId}`, head: x.boxId, boxes: [x.boxId], kind: x.kind, title: tr(`${at} 段目: ${x.text}`, `Step ${at}: ${x.text}`), why: x.text };
     const stop = x.stopAt!, stopStep = depthOf(doc, stop) + 1;
     return {
-      key: `cat:${x.boxId}:${stop}`, head: x.boxId, boxes: [x.boxId, stop], stopAt: stop,
-      title: tr(`${depthOf(doc, x.boxId) + 1} 段目の ↩ で戻った人が ${stopStep} 段目の${nameIn(doc, stop, nameOf)}で止まります`, `Runs returning (↩) from step ${depthOf(doc, x.boxId) + 1} stop at the ${nameIn(doc, stop, nameOf)} on step ${stopStep}`),
+      key: `cat:${x.boxId}:${stop}`, head: x.boxId, boxes: [x.boxId, stop], stopAt: stop, kind: x.kind,
+      title: tr(`${at} 段目の ↩ で戻った人が ${stopStep} 段目の${nameIn(doc, stop, nameOf)}で止まります`, `Runs returning (↩) from step ${at} stop at the ${nameIn(doc, stop, nameOf)} on step ${stopStep}`),
       why: x.text,
     };
   });
-  const hit = all.filter((x) => x.kind !== "catBack");
+  const hit = all.filter((x) => !ONE.has(x.kind));
   const ids = new Set(hit.map((x) => x.boxId));
   const noAim = new Set(hit.filter((x) => x.kind === "noAimSwap").map((x) => x.boxId));
   // まとまり = 要確認の箱どうしを親子・↩ でつないだ物 (完成に着かない箱は下も ↩ の先も完成に着かないので、輪 1 つ・道 1 つが 1 つにまとまる)
