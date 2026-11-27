@@ -1,8 +1,8 @@
 // デイリークラフトチャレンジの結果の X のカード (設計図 daily.md D-38、2026-11-11 オーナー「デイリー挑戦終わった画面でシェアできるようにしたいな流石に」)。
 // 置き場・短い id・キャッシュは og-card.js の運試しのカードと同じ (/s/<id>・/og/<id>.png・POST /s/new)。中身の並び PACK の kd = "daily" の時だけここで作る。
 // 見た目はオーナー 11-11 の選び (案 D-3「３で真ん中かな」「見た目おｋ」): 経緯は設計図 D-38
-// 中身: l=ja|en, b=ベースの英語名, bn=ベースの表示名, a=ベースの絵のファイル名, c=完成 1 個あたりの費用 (完成 0 は —),
-//       dy=お題の id (d2026-11-11), rt=完成率, pl=その時の順位 (完成 0 は無し), pe=挑戦した人数, sk=シェアした人の皮 (D-60 の id)。木 (レシピ) は入れない
+// 中身: l=ja|en, b=ベースの英語名, bn=ベースの表示名, a=ベースの絵のファイル名, c=完成 1 個あたりの費用 (完成 0 は —。sc=1 の時は順位のスコアで神を付けない数),
+//       dy=お題の id (d2026-11-11), rt=完成率, pl=その時の順位 (完成 0 は無し), pe=挑戦した人数, sk=シェアした人の皮 (D-60 の id), sc=1 なら c はスコア (2026-11-28)。木 (レシピ) は入れない
 import { ImageResponse } from "workers-og";
 import { dataUrl, esc, font, pngSize } from "./og-card.js";
 // 皮の数字 (src/views/daily/skin/skin.ts の SKINS の写し。scripts/build-og-skin-art.py がカードの飾りの絵と一緒に書く)
@@ -31,6 +31,7 @@ export function readDaily(get) {
     place: num(get("pl"), 100000) || null,
     entered: num(get("pe"), 100000) ?? 0,
     skin: Object.hasOwn(SKINS, get("sk") ?? "") ? get("sk") : null,
+    score: get("sc") === "1",
   };
 }
 
@@ -38,7 +39,9 @@ const T = (c, ja, en) => (c.en ? en : ja);
 const dayText = (c) => (c.day ? `${Number(c.day.slice(6, 8))}/${Number(c.day.slice(9, 11))}` : "");
 const rankText = (c) => (c.place ? T(c, `${c.place} 位 / ${c.entered} 人`, `#${c.place} of ${c.entered}`) : c.rate === 0 ? T(c, "順位なし (完成 0)", "Unranked (nothing finished)") : T(c, "順位なし", "Unranked"));
 const titleOf = (c) => T(c, `デイリークラフトチャレンジ ${dayText(c)} 「${c.baseName}」 ${rankText(c)}`, `Daily Craft Challenge ${dayText(c)} "${c.baseName}" ${rankText(c)}`);
-const descOf = (c) => T(c, `完成 1 個あたり ${c.cost}・完成率 ${c.rate}% — ExileDesk のデイリー (毎日 16:00 に替わるお題を 1 時間で組む)`, `${c.cost} per finished item, ${c.rate}% finished — ExileDesk Daily (a new challenge every day at 16:00 JST, 1 hour to build)`);
+// sc の付いたシェアは費用でなく順位のスコア (神の値段を出さない。2026-11-28 オーナー「スコアでおｋ」)
+const costHead = (c) => (c.score ? T(c, `スコア ${c.cost}`, `Score ${c.cost}`) : T(c, `完成 1 個あたり ${c.cost}`, `${c.cost} per finished item`));
+const descOf = (c) => T(c, `${costHead(c)}・完成率 ${c.rate}% — ExileDesk のデイリー (毎日 16:00 に替わるお題を 1 時間で組む)`, `${costHead(c)}, ${c.rate}% finished — ExileDesk Daily (a new challenge every day at 16:00 JST, 1 hour to build)`);
 
 /** X などが読むページ。人は JS でその日のお題のページへ (オーナー 11-11「そーやね」) */
 export function dailySharePage(url, c, img) {
@@ -92,7 +95,7 @@ export async function dailyCardImage(url, env, c) {
   const placeUnit = c.place ? T(c, "位", "") : "";
   // 順位なしで「(完成 0)」と書くのは完成率 0% の時だけ (完成があっても、その時の順位の表に自分の行が無いと順位なしで来る)
   const placeTail = c.place ? T(c, `/ ${c.entered} 人`, `of ${c.entered}`) : c.rate === 0 ? T(c, "(完成 0)", "(nothing finished)") : "";
-  const costLabel = T(c, "完成 1 個あたり", "Cost per item"), rateLabel = T(c, "完成率", "Finished");
+  const costLabel = c.score ? T(c, "スコア", "Score") : T(c, "完成 1 個あたり", "Cost per item"), rateLabel = T(c, "完成率", "Finished");
   const antiqueText = [c.baseName, placeBig, placeUnit, plate, c.cost, `${c.rate}%`, "0123456789#/%.—"].join("");
   const plainText = ["ExileDesk", head, placeTail, costLabel, rateLabel, "exiledesk.com0123456789/"].join("");
   const [antique, bold, regular] = await Promise.all([font(antiqueText, 0, "Zen+Antique"), font(plainText, 800), font(plainText, 500)]);
