@@ -1,4 +1,7 @@
 {
+  "0.1.833": [
+    "Fixed a Daily bug where \"Submit this\" stayed disabled after passing and running 50 crafters"
+  ],
   "0.1.832": [
     "Simulator \"Run 100\" and \"Trial run\" now use several CPU cores in parallel, so results come about 3-4x faster on heavy trees (same counting; numbers still vary a little each run)"
   ],

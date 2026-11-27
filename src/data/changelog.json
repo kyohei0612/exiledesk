@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.833",
+  "date": "2026-11-27",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで、50 人回して合格しても「これで提出」が押せなかった不具合を直しました",
+    "en": "Fixed a Daily bug where \"Submit this\" stayed disabled after passing and running 50 crafters"
+   }
+  ]
+ },
+ {
   "v": "0.1.832",
   "date": "2026-11-27",
   "items": [
@@ -878,18 +890,6 @@
     "area": "",
     "text": "スマホでツリーを横の画面にしている時、指や文字の拡大で画面が崩れないようにしました。スマホを横に倒した直後の画面の乱れも見えないようにしました",
     "en": "On phones, zooming in on the sideways tree view no longer breaks the layout, and the brief jumble right after turning the phone sideways is now hidden"
-   }
-  ]
- },
- {
-  "v": "0.1.793",
-  "date": "2026-11-24",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "スマホでツリーを縦に持っている時の「横に向ける」で、向きのロックを掛けたままでも画面を横にして PC と同じ画面で見られるようにしました (iPhone でも使えます)。ツリーから出る時は縦の画面に戻り、保存していない変更があれば保存して閉じるかを聞きます",
-    "en": "On phones, \"Turn sideways\" now shows the tree in the PC layout even with rotation lock on, including on iPhone. Leaving the tree returns to portrait, and if you have unsaved changes you can choose to save and close"
    }
   ]
  }
