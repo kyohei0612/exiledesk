@@ -1,4 +1,17 @@
 {
+  "0.1.829": [
+    "In the simulator tree, when holding a craft that lets you pick mods to keep (Annulment, Chaos, etc.), unchecked mods now keep their names with a small \"May go\" tag instead of showing as \"Bad mod\"",
+    "In the simulator tree, a box where only one removable mod is left after Annulment no longer jumps back automatically; you choose the next craft yourself (the same craft still loops back to the same box)",
+    "In the simulator tree, a craft on an item with a single mod (no checkbox to show) now counts that mod as \"May go\" too, with the tag on the card",
+    "In the simulator tree, boxes with the same item and the same craft are now merged into one when a tree is opened",
+    "In the simulator's final check, opening a \"to review\" card now highlights only the box where the loop starts",
+    "In the Daily Challenge Beginner course, only an item with exactly the target mods counts as finished (an extra mod no longer counts). Beginner target tiers are now T3 or better",
+    "Daily topics from the Craft Box are now drawn at random from the submissions each day (before, earlier submissions could be picked first)",
+    "The simulator's final check now flags trees that stop on the second loop after Catalysing Exaltation used up the quality, instead of passing them",
+    "In the simulator tree, mods that only happened to roll on the sample item are no longer named on tags; they show as \"Bad mod\" (a mod other than your targets)",
+    "The simulator's final check now shows every stopping point as a yellow \"to review\" card, and \"Next\" highlights the path taken to it, colored by loop. Test run and 100-run stay disabled until every review is fixed",
+    "The Daily Challenge \"This week\" tabs are now in the same order as the rankings: Hard, then Beginner"
+  ],
   "0.1.828": [
     "Simulator tree: added a \"Done\" button next to \"Mod list\" in the next-craft window (shown only when the box can be marked done; in the daily challenge, only when it matches the target item)",
     "Mods now show their tier's value range in faint text after the value (e.g. \"+47 to Spirit (47-50)\"), written the same way in the Emulator, Simulator and Daily",

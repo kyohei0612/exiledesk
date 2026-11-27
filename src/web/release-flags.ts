@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに S-201 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188
+  "goneTag", "goneMiss", "lastOneHand", "foldLate", "confirmOne", "catBackQ", "seedMiss", "stopConfirm", "dailyEasyExact", "dailyBoxDraw", "dailyWeekHardFirst",
   // 0.1.828 シミュの木で同じ MOD 2 つの残したい MOD を ①② で S-27g・S-60 (dualMod)・MOD の 1 行の後ろに段の幅を全部の画面で U-10d (modLine)・次に打つ手の窓に「完成」 S-145i (handDone)。オーナー 11-27「だして」「一緒に」、ブラック 186
   "dualMod", "modLine", "handDone",
   // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に S-201 ④・S-72g (checkCard)・付け方を選んだら段の表を閉じるを全部の画面で U-12m (pickClose)。オーナー 11-27「出しておｋ」、ブラック 186
