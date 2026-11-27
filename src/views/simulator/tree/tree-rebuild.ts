@@ -22,6 +22,7 @@ import { oldVeil, veilKeep } from "../../../services/simulator/tree/tree-veil";
 import { effectOf, isFixedHand } from "../../../services/simulator/tree/tree-hands";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
 import { restoreWhittlePre } from "./tree-whittle-pre";
+import { dropAnyFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { refillWhittleOuts } from "./tree-whittle-refill";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
@@ -77,6 +78,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // 保存の例のアイテム (v2、S-200 ⑦) は開いた木に持たせ、配置の代表に使う (tree-frame)。打ち方の比べ (toRecipeV1) には入れない
   if (src.examples) d.examples = JSON.parse(JSON.stringify(src.examples)) as NonNullable<TreeDoc["examples"]>;
   migrateStart(d);
+  dropAnyFlux(data, d); // (S-31k ⑦、スイッチ eleNoFlux) 「いずれか」の本に付いたフラックスは開く時に外す
   holdAnnul(d, true); holdLift(d, true); // 保存の手を置き直す間は、手を置くたびの消去の続きを止める (終わりの見直しで 1 段ずつ足す、S-28g ⑤ オ)
   const picks = new Map((rec.picks ?? []).map((p) => [p.at, p]));
   // スイッチ treeBothNoCopy (S-106b): 保存に「2 つとも付いた」の札 (鍵 a:、S-22d) が 1 つでもあれば、決めの無いその箱に隣の「1 つだけ付いた」箱の決めを写さない

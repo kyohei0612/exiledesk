@@ -20,6 +20,20 @@ export const goalFluxOf = (doc: TreeDoc): string | null => (flag("goalFlux") && 
 
 /** (S-31k ⑥、スイッチ fluxOnly) フラックスはそれを選んだ狙い (印 flux) だけに掛ける。印の無い前の木は今までどおり変わる狙い全部 */
 export const fluxOnlyOn = (): boolean => flag("fluxOnly" as Flag);
+/** (S-31k ⑦) 「いずれかの元素耐性」にはフラックスを付けない・打たない (オーナー 11-28 深夜「いずれか耐性にはフラックスでつけれんくしておｋ」「色々実装不足だから」) */
+export const eleNoFluxOn = (): boolean => flag("eleNoFlux" as Flag);
+/**
+ * (S-31k ⑦) 開いた木の「いずれか」の本に付いたフラックスを外す: 印のある木は「いずれか」の本の印だけ外し、印が無くなれば完成形のフラックスも外す。
+ * 印の無い前の木 (変わる狙い全部に掛けていた形) は、「いずれか」でない狙いのうちそのフラックスで変わる物に印を付け直す (無ければフラックスを外す)。スイッチ fluxOnly が閉じている間は何もしない
+ */
+export function dropAnyFlux(data: PatchData, d: TreeDoc): void {
+  if (!eleNoFluxOn() || !fluxOnlyOn() || !d.goalFlux) return;
+  const list = d.memoAims ?? [];
+  if (!list.some((a) => a.anyEle)) return;
+  if (list.some((a) => a.flux)) for (const a of list) { if (a.anyEle) delete a.flux; }
+  else for (const a of list) if (!a.anyEle && !a.fractured && fluxKeysOf(data, d.base, d.itemLevel, a.modId, a.tier).includes(d.goalFlux)) a.flux = true;
+  if (!list.some((a) => a.flux)) delete d.goalFlux;
+}
 /** フラックスを掛ける狙い (印のある狙い。スイッチが閉じている・印の無い前の木は null = 変わる狙い全部) */
 export function fluxMarked(doc: TreeDoc): Aim[] | null {
   if (!fluxOnlyOn()) return null;

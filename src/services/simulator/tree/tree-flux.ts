@@ -3,7 +3,7 @@
  * 枝でないかな失敗とかないだろうし。エッセンスみたいなもんやなこれ」: 木の外れの MOD は中身が見えないので数えない。打てるのは狙いの耐性の MOD が付いている時だけ、
  * 結果はカタリストの手と同じ「打った後」の 1 箱 (11-13 オーナー「カタリストは枠出るやろ下に」、tree-outcome)。変え方はエンジン (useReason) のまま、ここは狙いだけの品で打てるかを見るだけ
  */
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { aimHits, anyEleIds, useReason, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { isFluxHand } from "./tree-hands";
@@ -55,11 +55,18 @@ export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   } else if (![...prev].some((id) => onMark(before, id) && !onMark(item, id))) return [];
   return fluxAims(data, doc).filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => markOf(doc, a));
 }
+/** (S-31k ⑦) 「いずれか」の狙いのある木で、品に火・冷気・雷の耐性 (「いずれか」の狙いの MOD) が付いているか */
+function anyEleOn(data: PatchData, doc: TreeDoc, item: StageItem): boolean {
+  const ids = fluxAims(data, doc).filter((a) => a.anyEle).flatMap((a) => anyEleIds(data, a.modId));
+  return ids.length > 0 && [...item.prefixes, ...item.suffixes].some((m) => ids.some((modId) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true })));
+}
 /** 棚で打たせない理由: 狙いか名前の出ている (named) 耐性の MOD が無ければ打てない (「外れ MOD」の札の物は数えない)。フラックスでなければ null */
 export function fluxBlock(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined, key: string, named?: ReadonlySet<string> | null): string | null {
   if (!fluxOn(key) || !item) return null;
   // スイッチ fluxBtn: 木だけの見張りを置かない = 打てるかはほかのカレンシーと同じくエンジン (handProblem の useReason) だけで、品そのもの (外れ MOD の耐性も) に打つ。
   // 11-26 オーナー「フラックス関係一旦前作ったルール的なやつ削除した方がいいよ…ツリーではフラックス打てるようになったら打てるでしょ」(S-31h ⑥)
+  // (S-31k ⑦、スイッチ eleNoFlux) 「いずれかの元素耐性」を狙う木では、火・冷気・雷の耐性の付いた品に打たない (いずれか + フラックスの木の道はまだ作っていない)
+  if (flag("eleNoFlux" as Flag) && anyEleOn(data, doc, item)) return tr("「いずれかの元素耐性」にはフラックスを打てない (まだ作っていない)", "Fluxes can't be used on \"any elemental resistance\" yet");
   if (flag("fluxBtn")) return null;
   return useReason(data, aimOnly(data, item, fluxAims(data, doc), named), key, []) ? tr("変えられる耐性 MOD が無い (「外れ MOD」には打たない)", "No resistance mod to convert (not used on junk mods)") : null;
 }
