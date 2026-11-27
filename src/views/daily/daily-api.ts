@@ -163,8 +163,14 @@ export const canStartAny = (now: number, easy: boolean): boolean => canStartCour
 export const endOfTry = (t: Pick<DailyTry, "startedAt" | "course" | "endsAt">): number => endOf(t, twoOn());
 /** 挑戦の長さ (帯の導火線の分母) */
 export const limitOfTry = (t: Pick<DailyTry, "startedAt" | "course" | "endsAt">): number => endOfTry(t) - t.startedAt;
-/** 今の挑戦 = 2 つ目があれば 2 つ目、無ければ 1 つ目 (画面・帯・提出はこれ) */
-const act = (id: string): DailyTry | undefined => daily.local.tries2?.[id] ?? daily.local.tries[id];
+/**
+ * 今の挑戦 = 2 つ目があれば 2 つ目、無ければ 1 つ目 (画面・帯・提出はこれ)。
+ * ただし 2 つ目が終わっていて 1 つ目がまだ終わっていない時は 1 つ目 (D-50c2: 初心者の挑戦中にハードの順位を見てハードだけ諦めると、諦めの行が後から 2 つ目に入る。初心者は続けられるまま)
+ */
+const act = (id: string): DailyTry | undefined => {
+  const a = daily.local.tries2?.[id], b = daily.local.tries[id];
+  return a && b && tryOver(a) && !tryOver(b) ? b : (a ?? b);
+};
 /** その日の自分の挑戦 (始めた順、2 つまで) */
 export const triesOf = (id: string): DailyTry[] => [daily.local.tries[id], daily.local.tries2?.[id]].filter((x): x is DailyTry => !!x);
 /** そのコースの挑戦 */
