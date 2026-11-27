@@ -12,6 +12,7 @@ import { sharesFamily } from "../../services/mods/mod-rules";
 import { lang } from "../../i18n/lang";
 import { DAILY_TYPES } from "./daily-types";
 import { fullMods, noNormalBase } from "./daily-check";
+import { easyNewOn } from "./daily-judge-day";
 
 export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1; /** 箱の投稿の「聖別あり難易度」で選んだフラクチャーできない MOD (D-14f。お題の狙いへそのまま引き継ぎ、D-03g と同じに扱う) */ noFrac?: 1 };
 /** 型の 1 品。mods = 接頭・接尾の行の名前 (エンジンの行の id の / の後ろ) と段。暗黙は持たない (D-06) */
@@ -301,18 +302,21 @@ export function devSamples(data: PatchData): DailySample[] {
 /** 初心者の狙いの数 (D-39b ②): 5 つ以上のお題は 4 つ、4 つ以下は 1 つ少なく。1 つ以下のお題は初心者なし (0) */
 export const easyCount = (n: number): number => (n > 4 ? 4 : n >= 2 ? n - 1 : 0);
 
-/** 初心者の狙いの段 (D-39b ⑦、オーナー 11-26「初心者用はティア４以上で全て構成」): T4 以上。お題の段がもっと緩い時はお題の段のまま (ハードより厳しくしない) */
-export const EASY_TIER = 4;
+/**
+ * 初心者の狙いの段 (D-39b ⑦、オーナー 11-28「初心者コース　ティア3以上」→ ブラック経由の「イ」): T3 以上。お題の段がもっと緩い時はお題の段のまま (ハードより厳しくしない)。
+ * 日の門 EASY_EXACT_FROM (daily-judge-day.ts、完全一致 D-39j と同じ) より前の日のお題は T4 以上のまま
+ */
+export const easyTierOf = (day: string | null | undefined): number => (easyNewOn(day) ? 3 : 4);
 
 /**
  * お題の狙い (aims) から初心者の狙いを選ぶ (D-39b)。並びはお題の並びのまま、印 noFrac はそのまま写す。
  * ① 各側から 2 つ。完璧な精髄・合金・創生の樹などクラフトの MOD (MOD 一覧の普通の節でない物) は、その側に普通の MOD が 2 つ無い時だけ入れる
  * ② 足りない側は反対側で埋める (普通の MOD が先)。多すぎる時 (お題が 4 つ以下) はクラフトの MOD → 無作為の順で落とす
- * ⑦ 普通の MOD の段は T4 以上 (EASY_TIER) に揃え、字もその段の物に引き直す。その段がアイテムレベルで出ない時はその下の段 → 持っている中で一番下 (floorTierOf と同じ並び)
+ * ⑦ 普通の MOD の段は T3 以上 (easyTierOf、門より前の日は T4 以上) に揃え、字もその段の物に引き直す。その段がアイテムレベルで出ない時はその下の段 → 持っている中で一番下 (floorTierOf と同じ並び)
  * ⑧ 耐性は「いずれか」にしない: 印 anyEle を外し、字は元の元素 (modId) の物 (オーナー 11-26「いずれか耐性もなしで初心者は決定論で」)
  * 初心者を出せないお題 (狙いが 1 つ以下) は null
  */
-export function easyAims<A extends GenAim>(data: PatchData, base: string, ilvl: number, aims: readonly A[], seed: number): A[] | null {
+export function easyAims<A extends GenAim>(data: PatchData, base: string, ilvl: number, aims: readonly A[], seed: number, /** お題の日 (段の日の門、無ければ前の T4) */ day?: string): A[] | null {
   const want = easyCount(aims.length);
   if (!want) return null;
   let rows: ListRow[] = [];
@@ -338,7 +342,7 @@ export function easyAims<A extends GenAim>(data: PatchData, base: string, ilvl: 
     const { anyEle: _any, ...a } = aims[i]!;
     // クラフトの MOD (エッセンス・創生の樹など) は段が決まっているので動かさない
     if (!r || r.group !== "normal") return { ...a } as A;
-    const goal = Math.max(EASY_TIER, a.tier);
+    const goal = Math.max(easyTierOf(day), a.tier);
     const able = tiersOfMod(r, a.modId).filter((x) => x.ilvl <= ilvl).sort((x, y) => x.tier - y.tier);
     const t = able.find((x) => x.tier === goal) ?? able.find((x) => x.tier > goal) ?? able[able.length - 1];
     if (!t) return { ...a, tier: goal, ...(texts(a.modId, goal) ?? {}) } as A;

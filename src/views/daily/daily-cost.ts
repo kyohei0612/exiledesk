@@ -11,7 +11,7 @@ import { sampleOf } from "../../services/simulator/tree/tree-sample";
 import { aimModHit, unmetAims } from "../../services/simulator/tree/tree-hit";
 import type { StageItem, StageMod } from "../../services/craft-stage/engine";
 import { DEV_BUILD, flag } from "../../web/release-flags";
-import { newJudgeNow, setJudgeDay } from "./daily-judge-day";
+import { easyNewOn, newJudgeNow, setJudgeDay } from "./daily-judge-day";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { rebuildTree } from "../simulator/tree/tree-rebuild";
 import { tidyJunk } from "../simulator/tree/tree-hand-plan";
@@ -92,14 +92,8 @@ export const dailyHit = (data: PatchData, m: StageMod, a: { modId: string; tier:
  */
 const unmetOf = <A extends { modId: string; tier: number }>(data: PatchData, mods: readonly StageMod[], aims: readonly A[]): A[] =>
   unmetAims(data, mods, aims, { low: newJudgeNow(), ele: (a) => eleAim(data, a) });
-/**
- * 初心者コースの完成を完成形との完全一致だけにする最初のお題の日 (D-39j、スイッチ dailyEasyExact)。出す時に本番に入った後の最初の 16:00 のお題に直す (今は仮)。
- * 門より前の日のお題と、ハードのコースは今までどおり (狙いを全部持てば外れ MOD があっても完成)。開発版はどの日のお題でも効く
- */
-export const EASY_EXACT_FROM = "2026-11-29";
-/** その挑戦 (お題の id か日付・コース) が完全一致で完成を見るか (D-39j) */
-export const exactOn = (day: string, course?: string | null): boolean =>
-  course === "easy" && flag("dailyEasyExact") && (DEV_BUILD || day.replace(/^d/, "") >= EASY_EXACT_FROM);
+/** その挑戦 (お題の id か日付・コース) が完全一致で完成を見るか (D-39j)。日の門は daily-judge-day.ts の EASY_EXACT_FROM。ハードは今までどおり (狙いを全部持てば外れ MOD があっても完成) */
+export const exactOn = (day: string, course?: string | null): boolean => course === "easy" && easyNewOn(day);
 /** 完全一致の時、品の MOD のうち完成形の狙いのどれにも当たらない物 (外れ MOD、D-39j)。狙いより MOD が多い時は当たっていても多い分を外れに数える */
 const extraOf = (data: PatchData, mods: readonly StageMod[], aims: readonly { modId: string; tier: number }[]): StageMod[] => {
   const off = mods.filter((m) => !aims.some((a) => dailyHit(data, m, a)));

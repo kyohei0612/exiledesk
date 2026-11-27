@@ -217,7 +217,9 @@ export type RollOut = { body: Record<string, unknown>; log: string[] };
  */
 export function pickBox<T extends { b: { item: string } }>(box: readonly T[], base: string | null, day: string, no: number): T | null {
   const same = base ? box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === base) : [];
-  if (!flag("dailyBoxDraw")) return same[0] ?? (box.length ? box[Math.abs(Math.imul(no, 2654435761)) % box.length]! : null);
+  // 出す前に 1 回だけ新しい引き方で置き直す時は DAILY_BOX_DRAW=1 (直す口 --redo と一緒、オーナー 11-28「今回のクラフト箱も再度抽選で決めてくれ」)
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DAILY_BOX_DRAW === "1";
+  if (!flag("dailyBoxDraw") && !env) return same[0] ?? (box.length ? box[Math.abs(Math.imul(no, 2654435761)) % box.length]! : null);
   const from = same.length ? same : box;
   // 日の種は似た字の日どうしで下の桁が偏るので、かき混ぜてから割る (murmur3 の仕上げ)
   let h = seedOfDay(`box:${day}`);
@@ -230,7 +232,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   const body: Record<string, unknown> = {};
   /** 初心者の狙いを足す (D-39b)。列のある D1 だけ・初心者を出せないお題は足さない。種はその日の種 (お題と同じ) */
   const withEasy = <T extends { day: string; base: string; ilvl: number; aims: GenAim[] | null }>(p: T): T & { aimsEasy?: GenAim[] } => {
-    const e = inp.easyCols && p.aims ? easyAims(data, p.base, p.ilvl, p.aims, seedOfDay(p.day)) : null;
+    const e = inp.easyCols && p.aims ? easyAims(data, p.base, p.ilvl, p.aims, seedOfDay(p.day), p.day) : null;
     return e ? { ...p, aimsEasy: e } : p;
   };
   const no = noOf(inp.target), monday = no - weekdayOf(no);
@@ -344,6 +346,8 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const day = planned ? toFull(planned) : null;
     const box = checkedBox.filter((x) => x.status === "ok" && x.b.created < startAt(no) && boxModsOk(data, (JSON.parse(x.b.item) as { base: string }).base, x.aims)); // 箱は D-14e (スイッチ dailyBoxAnyMods の下では数を問わない)
     const pick = pickBox(box, day?.base ?? null, inp.target, no);
+    // 抽選の候補を記録に残す (D-84b。どの投稿の中から引いたかを後から見られるように)
+    log.push(`箱の候補 ${box.length} (予定のベース ${day?.base ?? "なし"} と同じ ${box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === day?.base).length}): ${box.map((x) => `${x.b.id} ${(JSON.parse(x.b.item) as { base: string }).base}`).join("・")}`);
     if (pick) {
       const it = JSON.parse(pick.b.item) as { base: string; ilvl: number; quality?: unknown };
       const cls = classOfBase(it.base);
