@@ -8,7 +8,7 @@
 import { limitOf, mulberry32, sideOfMod, SIDES, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { aimHeldOn, reachableAims } from "./tree-aim";
 import { isMissMod, missAims } from "./tree-miss";
-import { CATALYSING, effectOf, engineOmens } from "./tree-hands";
+import { CATALYSING, effectOf, engineOmens, isCatalyst } from "./tree-hands";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf"; // 名前はクラフト台の棚と同じ (データの名前、10-28 オーナー「名前はエンジンのデータベース参照で固定」)
 import { fractureMarks, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimsOf, handAims, sampleOf, startItemOf } from "./tree-sample";
@@ -22,7 +22,7 @@ import { canPlay } from "./tree-judge-link";
 import { modText, tr } from "../../../i18n/lang";
 import { eleDailyText } from "./tree-ele-any";
 import { runeMisses, runeMissText } from "./tree-rune-miss";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { fluxPending, goalFluxOf } from "./tree-goal-flux";
 
 type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap";
@@ -173,6 +173,18 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     add(b.id, "open", tr(`戻り先の手 (${nameOfKey(to.hand.currency, null)}) がこの箱の品に打てない (戻った人はそこで止まる)。直し方: ここに次の手を置くか、打てる箱へ戻す`, `The return target's craft (${nameOfKey(to.hand.currency, null)}) can't be used on this box's item (runs that return stop there). Fix: add a next craft here, or return to a box where it can be used`));
   }
 
+  // 0b の続き (S-60f ②、スイッチ catBackQ): 戻り先のすぐの手は打てても、戻った品のカタリストの品質が 0 (前の触媒のお告げで使い切った) なら、
+  // 戻り先から下でカタリストの手より先に触媒のお告げの手があると、2 周目の人はそこで止まる (品質は箱の中身に入れない S-60b ので、戻り先の代表の品 = 1 周目の品では見えない。
+  // 11-28 オーナーの木 d-53e22ff418: 触媒のお告げの高貴 → 消去で最大品質のエッセンスが消えた → ↩ エッセンスの箱 → 品質 0 のまま触媒のお告げの高貴で止まり、最終チェックは合格だった)
+  if (flag("catBackQ" as Flag)) for (const b of boxes) {
+    const to = b.back && b.back !== MATCH && b.back !== RESTART ? doc.boxes[b.back] : undefined;
+    if (!to?.hand || to.done) continue;
+    const s = sampleOf(data, doc, b.id, 1);
+    if (s.note === "none" || s.note?.startsWith("cant:") || (catQ(s.item) && !catUsedAbove(doc, b.id))) continue;
+    const at = catOmenBelow(doc, to.id);
+    if (at && !out.some((x) => x.boxId === b.id && x.kind === "open")) add(b.id, "open", tr(`戻った品は品質が無い (前の${nameOfKey(CATALYSING, null)}で使った) ので、戻り先から下の${depthOf(doc, at)}段目の${nameOfKey(CATALYSING, null)}が打てない (2 周目の人はそこで止まる)。直し方: 戻り先とその手の間にカタリストの手を置くか、カタリストの手の前の箱へ戻す`, `This item has no quality left (used by the earlier ${nameOfKey(CATALYSING, null)}), so the ${nameOfKey(CATALYSING, null)} at row ${depthOf(doc, at)} below the return target can't be used (second-lap runs stop there). Fix: add a catalyst craft between the return target and that craft, or return to a box before the catalyst craft`));
+  }
+
   // 0b の続き (S-201d): 戻り先のすぐの手は打てても、戻り先に差さっているルーンがこの箱の品に無く、そのルーンが無いと戻り先から下の手が打てない
   // (アストリッドの創造性が無いまま合流して 2 つ目のエッセンスで止まる、11-24)。0b と同じく止まりで、最終チェックの窓 (TreeRuneAsk) が数えるので種類は runeMiss (未設定に数える)
   for (const m of runeMisses(data, doc)) if (!out.some((x) => x.boxId === m.from && x.kind === "open")) add(m.from, "runeMiss", runeMissText(doc, m));
@@ -259,6 +271,39 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
 }
 
 /** 止まる・打てない物を先に (10-22 精査で靴の止まりが完成の札の ! の下に埋もれた) */
+/** 品にカタリストの品質が入っているか (tree-judge の afterQuality と同じ見方) */
+const catQ = (it: StageItem): boolean => !!it.qualityTag && (it.catalystQuality ?? it.quality ?? 0) > 0;
+/**
+ * 箱 id に着いた品は、来た道でカタリストの品質を触媒のお告げで使い切った後か (上の箱へ辿り、カタリストの手より先に触媒のお告げの手に会う)。
+ * 見本の品は箱の中身から作るので品質が残って見える (品質は中身に入らない S-60b)。お告げが品質を全部使うのは試走の品で見た (11-28、品質 60 → 0)
+ */
+function catUsedAbove(doc: TreeDoc, id: string): boolean {
+  for (let x = doc.boxes[doc.boxes[id]?.parent ?? ""]; x; x = doc.boxes[x.parent ?? ""]) {
+    if (x.hand?.omens.includes(CATALYSING)) return true;
+    if (x.hand && isCatalyst(x.hand.currency)) return false;
+  }
+  return false;
+}
+/** 箱の段 (始まり = 1。表示の「n 段目」と同じ数え) */
+const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let x = doc.boxes[id]; x; x = doc.boxes[x.parent ?? ""]) n++; return n; };
+/**
+ * 箱 id から下 (手の結果の子へ。子の ↩ の先も辿る: 同じ中身の箱へまとめた ↩ の先に手がある、S-51d) で、カタリストの手より先に着く触媒のお告げの手の箱 (無ければ null)
+ */
+function catOmenBelow(doc: TreeDoc, id: string): string | null {
+  const kids = new Map<string, string[]>();
+  for (const b of Object.values(doc.boxes)) if (b.parent) kids.set(b.parent, [...(kids.get(b.parent) ?? []), b.id]);
+  const seen = new Set<string>(), todo = [id];
+  while (todo.length) {
+    const x = todo.shift()!, b = doc.boxes[x];
+    if (!b || seen.has(x)) continue;
+    seen.add(x);
+    if (b.hand?.omens.includes(CATALYSING)) return x;
+    if (b.hand && isCatalyst(b.hand.currency)) continue; // 品質が戻るので、この先は止まらない
+    todo.push(...(kids.get(x) ?? []));
+    if (b.back && b.back !== MATCH) todo.push(b.back === RESTART ? "start" : b.back);
+  }
+  return null;
+}
 const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, noDone: 6 };
 function ranked(list: readonly CheckIssue[]): CheckIssue[] {
   return list.map((x, i) => ({ x, i })).sort((a, z) => (RANK[a.x.kind] ?? 9) - (RANK[z.x.kind] ?? 9) || a.i - z.i).map((v) => v.x);
