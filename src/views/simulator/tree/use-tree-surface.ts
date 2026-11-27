@@ -8,6 +8,7 @@
 import { computed, effectScope, getCurrentInstance, onBeforeUnmount, ref, shallowRef, triggerRef, watch, type Ref } from "vue";
 import type { NodeMouseEvent } from "@vue-flow/core";
 import { craftStage as s } from "../../../state/craft-stage";
+import { flag } from "../../../web/release-flags";
 import type { TreeBox as Box, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { bandAway } from "../../../services/simulator/tree/tree-band";
@@ -84,7 +85,18 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
    * 縮めて組んでいる時 (75〜99%) の倍率の逆数: 押せる物だけ大きさを戻す。100% 以上でページの zoom が 1 未満 (1280 幅で 0.85) の時はその分も戻す
    * (箱の中の押せる物が 24px を切った、オーナー 10-22 OK。1920 以上は今のまま)。75% でまで戻すと 1.57 倍になり箱の中で重なった (zoom-steps 29 件) ので 75% は前のまま
    */
-  const inv = computed(() => (viewOnly.value ? 1 : zoom.value < 1 ? 1 / zoom.value : Math.max(1, 1 / (zoom.value * pageZ.value))));
+  const invNow = computed(() => (viewOnly.value ? 1 : zoom.value < 1 ? 1 / zoom.value : Math.max(1, 1 / (zoom.value * pageZ.value))));
+  // 縮めている間 (ホイール・つまみ) は押せる物の倍率を変えず、倍率が 0.15 秒止まってから 1 回だけ変える (S-71b ㉔)。
+  // 1 歩ごとに変えると箱と札を全部描き直し、箱の背が変わって置き直し・線の道探し・大きさの見張りが毎回走った (オーナーの木 tClXbHsJ で縮める 1 回 0.2 秒)
+  // 一望 (75% 未満) の ＋ の大きさ・ループの印 (TreeCanvas の 1 / zoom) も同じ: 止まった倍率 zoomRest で描く
+  // (スイッチ zoomSettle) 閉じている間は前のとおり 1 歩ごとに合わせる
+  const settleOn = flag("zoomSettle");
+  const inv = ref(invNow.value), zoomRest = ref(zoom.value);
+  let invT = 0;
+  const settle = (): void => { clearTimeout(invT); if (!settleOn) { inv.value = invNow.value; zoomRest.value = zoom.value; return; } invT = window.setTimeout(() => { inv.value = invNow.value; zoomRest.value = zoom.value; }, 150); };
+  watch(invNow, (n) => { if (n === 1) inv.value = n; settle(); });
+  watch(zoom, settle);
+  onBeforeUnmount(() => clearTimeout(invT));
   /** 線の上の手の札の倍率の逆数。(スイッチ chipShrink) 札は戻さず木と一緒に小さく = 1 (11-16 オーナー「Aで」、S-142m。hitsSide の 1.5 倍 CHIP_K はそのまま) */
   const chipInv = computed(() => 1);
   // ドラッグ中は Vue Flow の箱だけが動き、離した時に 1 回だけ組み替える (置き場の startDrag)。線は引っ張っている位置に合わせる
@@ -141,6 +153,6 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const api = { key, doc, kept, v, sf, rv, bd, plus, hoverBox, cardBox, linesAll, measureBox, chipNatural, tidyOf };
   p.register(key, api);
   onBeforeUnmount(() => p.register(key, null));
-  return { ...api, slideCss: slide.css, flowId, pageZ, zoom, viewOnly, inv, chipInv, grid, lanes, posOf, shown, passes, shownEdges, edgeHot, chipRoom, merged, plusLine, onPlus, backLabel };
+  return { ...api, slideCss: slide.css, flowId, pageZ, zoom, viewOnly, inv, zoomRest, chipInv, grid, lanes, posOf, shown, passes, shownEdges, edgeHot, chipRoom, merged, plusLine, onPlus, backLabel };
 }
 export type Surface = ReturnType<typeof useTreeSurface>;
