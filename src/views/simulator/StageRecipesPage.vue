@@ -26,6 +26,8 @@ import { jaTypeName } from "../../services/trade2/localize";
 import { tr } from "../../i18n/lang";
 import { withRoom } from "../../state/simulator/tree-room";
 import TreeRoomModal from "./tree/TreeRoomModal.vue";
+import WebFooter from "../../web/WebFooter.vue";
+import { flag, type Flag } from "../../web/release-flags";
 
 const t = useTree();
 /** シミュの見るだけの幅 (S-94d): できるのは 開く・URL をコピー・URL を貼って開く・消すだけ */
@@ -225,5 +227,7 @@ onBeforeUnmount(() => { clearTimeout(noteT); const y = before; requestAnimationF
     </div>
     <!-- 15 個ある時に新しく保存しようとした時の一覧の窓 (S-101b ①) -->
     <TreeRoomModal />
+    <!-- 一番下の決まり事 (U-39、スイッチ pageFooter): レシピの一覧は読むページなので出す -->
+    <WebFooter v-if="flag('pageFooter' as Flag)" class="mt-10" />
   </section>
 </template>

@@ -17,7 +17,8 @@ import { isPhoneWidth } from "../../utils/use-phone";
 import { daily, dayNoOf, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, tryOfCourse, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
 import { myBox } from "./daily-box-api";
 import { CLOSE_OF } from "./daily-time";
-import { flag } from "../../web/release-flags";
+import { flag, type Flag } from "../../web/release-flags";
+import WebFooter from "../../web/WebFooter.vue";
 import { baseArt } from "../../components/art/base-art";
 import { dropRecipeHash, goDaily, seatListUnder, useRankRecipe } from "./daily-open";
 import { DAILY_SKIN_KEY, skinById, skinOfDay, skinVars } from "./skin/skin";
@@ -200,6 +201,8 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
         <DailyHero :topic="topic" :today="topic.id === todayId()" :now="now" />
       </div>
       <p v-else class="daily-note">{{ tr("このお題はまだ無い。お題は毎日 16:00 に出る。", "This challenge isn't out yet. A new one opens every day at 16:00 JST.") }} <button type="button" class="g-btn sm" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button></p>
+      <!-- 一番下の決まり事 (U-39、スイッチ pageFooter): 読むページなので出す。挑戦 (木を組む) では出さない -->
+      <WebFooter v-if="flag('pageFooter' as Flag)" class="mt-10" />
     </template>
   </section>
 </template>

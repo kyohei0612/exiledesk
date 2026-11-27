@@ -51,7 +51,7 @@ import BusyTag from "../../../components/ui/BusyTag.vue";
 import { useTreeTune } from "./use-tree-tune";
 import { ODDS_NOTE, runPrice, useTreeRun } from "./use-tree-run";
 import TreeRunBar from "./TreeRunBar.vue";
-import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag } from "../../../web/release-flags"; import { confirmFocus, confirmOpening } from "./confirm-focus";
+import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag, type Flag } from "../../../web/release-flags"; import WebFooter from "../../../web/WebFooter.vue"; import { confirmFocus, confirmOpening } from "./confirm-focus";
 /** (S-94k2、スイッチ barRight) 新規〜白紙は 1 行目の右端、押した後に出る物は 2 行目の右端 */
 const barR = flag("barRight");
 /** (S-71b ㉕、スイッチ treeNoHas) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
@@ -484,6 +484,8 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       </div>
     </div>
     <!-- 欲しい MOD とメモの浮かぶ窓 (ページの中で一番上、ツリーを押しても閉じない) -->
+    <!-- 一番下の決まり事はベース選びの段だけ (U-39、スイッチ pageFooter)。ツリー・完成形の MOD は作業の画面なので出さない -->
+    <WebFooter v-if="flag('pageFooter' as Flag) && t.goalInline.value && t.goalPage.value === 1" class="mt-10" />
     </template>
   </section>
 </template>
