@@ -48,10 +48,13 @@ process.stdin.on("end", () => {
     const prompt = String(input.prompt || "");
     // 部長の報告・自動チェックの番は、頭に system-reminder などが付くので文の中のどこかで見る (11-07 オーナーの番だけに出す)
     const ownerTurn = !/<cross-session-message|<side-sessions-event|<task-notification|【自動チェック|Another Claude session sent a message/.test(prompt);
+    // 11-29 オーナー「限界きたら教えてくらいでええよな」: 25 万は紙だけ (送らない・聞かない)、知らせ・「たてて」は 35 万 (限界) の時だけ
     if (n >= LONG)
-      process.stdout.write(`【長さ】このセッションの会話は ${man(n)} になった (${man(LONG)} で交代の決まり、G-37・G-54 ①)。今の頼みの区切りで引き継ぎを書いて止まり、控えに交代する (ブラックならオーナーに交代を言う)。\n`);
-    else if (n >= SPARE && !black && firstTime(sid, SPARE))
-      process.stdout.write(`【長さ】このセッションの会話は ${man(n)} (${man(SPARE)} を超えた、上限は ${man(LONG)})。ブラックに「${man(SPARE)} 超え」と 1 行だけ報告して仕事は続ける。控えはブラックがオーナーの番に立てる。\n`);
+      process.stdout.write(black
+        ? `【長さ】このセッションの会話は ${man(n)} = 限界 (G-37・G-54 ①)。控えがまだ無ければオーナーに「限界が来たので『たてて』をください」と 1 行。控えが入ったら引き継いで止まる。\n`
+        : `【長さ】このセッションの会話は ${man(n)} = 限界 (G-37・G-54 ①)。今の頼みの区切りで引き継ぎ (控えの紙) を書いて止まる。控えがまだ無ければブラックに「限界・控えの紙 <道>」と 1 行だけ送る (知らせるのはこの時だけ)。\n`);
+    else if (n >= SPARE && firstTime(sid, SPARE))
+      process.stdout.write(`【長さ】このセッションの会話は ${man(n)} (${man(SPARE)} を超えた、限界は ${man(LONG)})。控えの頼みの紙を書いて仕事は続ける。ブラックにもオーナーにも送らない・聞かない (G-26b (f))。紙の「読む物」は今の節・前の紙の一番上の「最新」だけに絞る (古い節・表の全文を読ませない)。${black ? "" : "1 つの頼みが済んでいれば、次の頼みを積まずに「済んだ」を送って閉じる (G-54 ⑤)。"}\n`);
     // 控えが入ったら題から「控え」を外す (G-37 ②、オーナー 11-16「控えのままじゃん名前」): 題に「控え」が残ったまま commit したら毎番出す
     const tail = readTail(tp, 3_000_000);
     if (ownInfo && /控え/.test(ownInfo.title) && /"command":"[^"]*\bgit\b[^"]*\bcommit\b/.test(tail))
@@ -66,11 +69,11 @@ process.stdin.on("end", () => {
     if (black && ownerTurn) {
       const desk = desktopSessions();
       const longs = longSessions(tp, desk);
-      if (n >= SPARE && !handedOver(desk.get(sid), desk)) longs.unshift(`ブラック自身 (${man(n)})`);
+      if (n >= LONG && !handedOver(desk.get(sid), desk)) longs.unshift(`ブラック自身 (${man(n)})`);
       // 【控え】【終わり】は並びが前に出した時と変わった時だけ出す (11-18。同じ一覧を毎番出さない。数の万の違いでは出し直さない)
       const key = (a) => a.map((s) => s.replace(/\s*\(\d+ 万\)$/, "")).join("・");
       if (longs.length && key(longs) !== st.longs)
-        process.stdout.write(`【控え】会話が ${man(SPARE)} を超えたセッション: ${longs.join("・")}。控えの頼みの紙を書き、オーナーに「たてて」を文で 1 行聞く。立てるのはオーナーの「たてて」の番だけ (上限 ${man(LONG)}、G-54 ①・G-26b (c)、オーナー 11-26「たてての返事がない限り立てないでいいよ」)。もう控えがあれば聞かない。\n`);
+        process.stdout.write(`【控え】会話が ${man(LONG)} (限界) を超えたセッション: ${longs.join("・")}。控えがまだ無ければ、オーナーに「限界が来たので『たてて』をください」と文で 1 行聞く (25 万では聞かない)。立てるのはオーナーの「たてて」の番だけ (G-54 ①・G-26b (c)、オーナー 11-29「限界きたら教えてくらいでええよな」)。もう控えがあれば聞かない。\n`);
       st.longs = key(longs);
       // 終わり (G-37 ①、オーナー 11-16「てか終わりにするんでしょ上限の奴」): 上限を超えた・交代した前の物はアーカイブする
       const ends = endedSessions(tp, desk);
@@ -237,7 +240,7 @@ function longSessions(self, desk) {
       // 交代した前の物 (題に「(前」) は控えでなく【終わり】の方に出す (G-37 ①)
       if (info && (info.archived || handedOver(info, desk) || /[(（]前/.test(info.title))) continue;
       const n = ctxTokens(p);
-      if (n < SPARE) continue;
+      if (n < LONG) continue;
       const m = readHead(p, 60000).match(/あなたは([^\s。、,(（\\"]{2,30})/);
       out.push(`${info && info.title ? info.title.split(/[：:]/)[0].trim() : m ? m[1] : f.slice(0, 8)} (${man(n)})`);
     }
@@ -257,7 +260,8 @@ function endedSessions(self, desk) {
       if (path.resolve(p) === path.resolve(self) || !fs.existsSync(p)) continue;
       const before = /[(（]前/.test(info.title);
       const n = ctxTokens(p);
-      if (before || n >= LONG) out.push(`${info.title || cli.slice(0, 8)} (${man(n)})`);
+      // 限界を超えても控えがまだ無い物は【控え】の方に出す (11-29)。【終わり】は交代した前の物と控えの立った物だけ
+      if (before || (n >= LONG && handedOver(info, desk))) out.push(`${info.title || cli.slice(0, 8)} (${man(n)})`);
     }
   }
   return out;
