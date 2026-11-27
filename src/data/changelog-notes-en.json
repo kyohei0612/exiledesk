@@ -1,4 +1,7 @@
 {
+  "0.1.832": [
+    "Simulator \"Run 100\" and \"Trial run\" now use several CPU cores in parallel, so results come about 3-4x faster on heavy trees (same counting; numbers still vary a little each run)"
+  ],
   "0.1.831": [
     "Simulator tree in narrow windows (e.g. 390px wide): the right column no longer squeezes the tree (the goal panel opens as a drawer via \"◂ Goal\"). In the \"next craft\" window the shelf moves below the card, and the top toolbar (New, Copy, Mod list, Undo, Clear) wraps to the next line instead of being cut off",
     "Simulator: the goal and mod-picking screens now note that any elemental resistance can be targeted with a repeated target mod, and the \"next craft\" window notes that you can pick several target mods. The confusing \"Note\" banner at the top of the mod-picking screen is gone",
