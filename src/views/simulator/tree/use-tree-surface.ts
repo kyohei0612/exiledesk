@@ -92,11 +92,12 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   // (スイッチ zoomSettle) 閉じている間は前のとおり 1 歩ごとに合わせる
   const settleOn = flag("zoomSettle");
   const inv = ref(invNow.value), zoomRest = ref(zoom.value);
-  let invT = 0;
-  const settle = (): void => { clearTimeout(invT); if (!settleOn) { inv.value = invNow.value; zoomRest.value = zoom.value; return; } invT = window.setTimeout(() => { inv.value = invNow.value; zoomRest.value = zoom.value; }, 150); };
+  let invT = 0, invF = 0;
+  // 0.15 秒はその歩の描きが終わった次のコマから数える (遅い端末で 1 歩の描きが重いと、縮めている途中で止まったと見なして並べ直しが何度も走った、11-27)
+  const settle = (): void => { clearTimeout(invT); cancelAnimationFrame(invF); if (!settleOn) { inv.value = invNow.value; zoomRest.value = zoom.value; return; } invF = requestAnimationFrame(() => { invT = window.setTimeout(() => { inv.value = invNow.value; zoomRest.value = zoom.value; }, 150); }); };
   watch(invNow, (n) => { if (n === 1) inv.value = n; settle(); });
   watch(zoom, settle);
-  onBeforeUnmount(() => clearTimeout(invT));
+  onBeforeUnmount(() => { clearTimeout(invT); cancelAnimationFrame(invF); });
   /** 線の上の手の札の倍率の逆数。(スイッチ chipShrink) 札は戻さず木と一緒に小さく = 1 (11-16 オーナー「Aで」、S-142m。hitsSide の 1.5 倍 CHIP_K はそのまま) */
   const chipInv = computed(() => 1);
   // ドラッグ中は Vue Flow の箱だけが動き、離した時に 1 回だけ組み替える (置き場の startDrag)。線は引っ張っている位置に合わせる
