@@ -58,8 +58,6 @@ export interface SplitSrc {
   person(i: number): Promise<Person>;
   /** 1 人目の挑戦 (firstTry の時だけ) */
   first(): Promise<TreeRunResult["firstTry"]>;
-  /** 届いた人を番号の順に (中止の時の数え) */
-  got(): Person[];
   /** 止める (作業員を捨てる) */
   stop(): void;
 }
@@ -119,7 +117,6 @@ export function splitStart(a: SplitArgs): SplitSrc {
   return {
     person: (i) => await1(i, () => people[i]),
     first: () => await1("first", () => firstVal),
-    got: () => people.filter((p): p is Person => !!p),
     stop: () => { if (stopped) return; stopped = true; if (people.every(Boolean) && (!a.firstTry || firstVal)) return; dropPool(); },
   };
 }
