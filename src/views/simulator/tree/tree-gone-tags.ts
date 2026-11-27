@@ -7,7 +7,8 @@
  */
 import type { PatchData, StageItem, StageMod } from "../../../services/craft-stage/engine";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
-import { isMissMod, type MissAims } from "../../../services/simulator/tree/tree-miss";
+import { isMissMod, missAims, type MissAims } from "../../../services/simulator/tree/tree-miss";
+import { midAims, placedAims } from "../../../services/simulator/tree/tree-veil";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
 import { modText, tr } from "../../../i18n/lang";
@@ -31,12 +32,16 @@ export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<st
   // パーフェクトエッセンスは ☑ しなかった元の MOD も名前のまま (入れ替わって消えるだけ。S-29 のエッセンスの枝、11-07 オーナー「MODは固定だからハズレMODって出さんよね」)
   if (k.isSwap || !(k.ask || (on && k.n === 1))) return tags;
   const out = new Map(tags);
+  // 名前のある MOD = 完成形の狙い・木の手で付けたエッセンスの MOD (S-33c)・置き石 (S-33h)。これ以外 (乱数で付いた外れ) は ☑ が無くても「外れ MOD」のまま
+  // (S-27h2、11-28 オーナー「ハズレMODの中身はハズレMODのはず。なんでここMOD名でるの？…残すMODの消えるMOD表記はハズレMODはハズレMODのままでおｋ」)
+  const named = on ? missAims(d, [...(doc.memoAims ?? []), ...midAims(d, doc), ...placedAims(d, doc)]) : null;
   for (const m of [...it.prefixes, ...it.suffixes]) {
     if (m.fractured || m.unrevealed || !k.cand(m)) continue; // 未発現の枠は元の文のまま (木の箱のカード treeRowTags と同じ。11-21 オーナー「今のルール通りで」)
     // ☑ した候補はふだんの表示。「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④)。残したい外れも札のまま
     if (k.kept(m)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); continue; }
     const mt = eleDailyText(d, doc, m.modId, modText(m)); // デイリーの「いずれか」の木は元素の語を替える (D-06e ⑤)
-    if (on) out.set(m.modId, goneTag(mt)); else putMiss(d, out, doc, m, tr(`消えてよい MOD: ${mt}`, `May be removed: ${mt}`), { evenChosen: true });
+    if (named && isMissMod(m, named, it)) out.set(m.modId, { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title: tr(`この手で消えてもいい外れ MOD: ${mt}`, `Miss mod this craft may remove: ${mt}`), noTier: true });
+    else if (on) out.set(m.modId, goneTag(mt)); else putMiss(d, out, doc, m, tr(`消えてよい MOD: ${mt}`, `May be removed: ${mt}`), { evenChosen: true });
   }
   return out;
 }
