@@ -24,7 +24,7 @@ const ids = computed(() => {
   return set.sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)、ほかは上の段から
 });
 const at = ref(-1);
-/** (スイッチ stopConfirm) 未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
+/** (スイッチ stopConfirm) 帯は「未設定 n 個・次へ」(要確認と同じ形、オーナー 11-28「未設定〇個・次へ が分かりやすいUIかと」)。未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
 const hide0 = flag("stopConfirm" as Flag);
 // 未設定の顔ぶれが変わったら最初から (前は位置が残り、完成を押した後の 1 回目が 2 番目から始まった。猿 21 11-16)
 watch(() => ids.value.join(","), () => { at.value = -1; });
@@ -45,8 +45,8 @@ function next(): void {
     :class="n ? 'border-rose-500 bg-[#1a0f10]/95 text-rose-100 shadow-[0_0_16px_rgba(244,63,94,0.45)] hover:bg-[#2a1416]' : 'border-rose-500/25 bg-[#1a0f10]/80 text-rose-100/40'"
     :title="tr('手も戻りも完成も決めていない箱 (＋ が出ている箱)。押すと順にその箱へ寄る', 'Boxes with no next step, return or finish yet (the ones showing ＋). Click to jump to each in turn')" @click="next">
     <span class="flex size-5 items-center justify-center rounded-full text-[12px] text-white" :class="n ? 'bg-rose-600' : 'bg-rose-600/30'">!</span>
-    <span>{{ holesCount(n) }}</span>
-    <span v-if="n" class="text-rose-300">{{ tr("▸ 次へ", "▸ Next") }}</span>
+    <span>{{ hide0 ? tr(`未設定 ${n} 個`, `${n} unset`) : holesCount(n) }}</span>
+    <span v-if="n" class="text-rose-300">{{ hide0 ? tr("・次へ", "· Next") : tr("▸ 次へ", "▸ Next") }}</span>
   </button>
   <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :doc="doc" :acked="acked ?? new Set()" @go="(id) => emit('go', id)" @hand="(id) => emit('hand', id)" @ack="(k) => emit('ack', k)" />
   </div>

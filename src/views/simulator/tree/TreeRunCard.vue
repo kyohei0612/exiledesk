@@ -14,8 +14,8 @@ const emit = defineEmits<{ go: [] }>();
 const TONES = {
   swamp: { box: "border-violet-400/30 bg-violet-950/40 hover:border-violet-300/60", num: "bg-violet-800/55", label: "text-violet-100/90", main: "text-violet-50", sub: "text-violet-200/75", more: "text-violet-100" },
   stop: { box: "border-red-400/30 bg-red-950/40 hover:border-red-300/60", num: "bg-red-800/55", label: "text-red-100/90", main: "text-red-50", sub: "text-red-200/75", more: "text-red-100" },
-  // review = 要確認のカード (S-201g): 黄色 (オーナー 11-28「紛らわしいから要確認の枠は黄色だな流石にここの色」。止まり / 未設定の赤と分ける)
-  review: { box: "border-amber-400/40 bg-amber-950/40 hover:border-amber-300/60", num: "bg-amber-700/55", label: "text-amber-100/90", main: "text-amber-50", sub: "text-amber-200/75", more: "text-amber-100" },
+  // review = 要確認のカード (S-201g): 下の帯と同じ黄色 (amber-300) (オーナー 11-28「紛らわしいから要確認の枠は黄色だな流石にここの色」。止まり / 未設定の赤と分ける)
+  review: { box: "border-2 border-amber-300 bg-[#1d170c] shadow-[0_0_16px_rgba(252,211,77,0.4)]", num: "border border-amber-300/70 bg-[#1d170c]", label: "text-amber-300", main: "text-amber-50", sub: "text-amber-100/75", more: "text-amber-100" }, // 下の帯「? 要確認 n ▸ 次へ」と同じ形 (黒い地・黄色の枠と字、オーナー 11-28「下の枠のような形で見た目整えて欲しいかな」)
   odd: { box: "border-[#b08a5e]/30 bg-[#2a1d12]/70 hover:border-[#c9a274]/60", num: "bg-[#6e4c2e]/60", label: "text-[#ead6b8]/90", main: "text-[#f5e8d4]", sub: "text-[#d8bf9c]/75", more: "text-[#eedcc0]" },
 } as const;
 const c = computed(() => TONES[props.tone]);
