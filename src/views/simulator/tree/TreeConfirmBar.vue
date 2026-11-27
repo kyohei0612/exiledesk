@@ -63,15 +63,15 @@ function keep(): void {
 <template>
   <div data-tree-confirm class="pointer-events-none relative flex items-center">
     <!-- (スイッチ checkCard) 沼るカードと同じ形・止まりと同じ赤 (オーナー 11-27)。左に段、主役、輪の道、抜けられない訳、直し方、ボタン -->
-    <div v-if="card && words" data-tree-confirm-card data-confirm-card-v2 :data-seen="seen ? '' : undefined" class="pointer-events-auto absolute bottom-full left-1/2 mb-2 w-[min(560px,calc(100vw-48px))] -translate-x-1/2 rounded-lg bg-[#1a0f10]/95 shadow-[0_6px_24px_rgba(0,0,0,0.55)]" :class="seen ? 'opacity-70' : ''">
-      <button type="button" data-tree-confirm-close class="absolute right-1.5 top-1.5 z-10 rounded px-1 text-[14px] leading-none text-red-100/50 hover:text-red-50" :aria-label="tr('閉じる', 'Close')" @click="at = -1; closeConfirm()">✕</button>
-      <TreeRunCard plain tone="stop" class="!mt-0 !p-2" :n="words.step" :unit="tr('段目', '')" :label="tr('要確認', 'review')">
+    <div v-if="card && words" data-tree-confirm-card data-confirm-card-v2 :data-seen="seen ? '' : undefined" class="pointer-events-auto absolute bottom-full left-1/2 mb-2 w-[min(560px,calc(100vw-48px))] -translate-x-1/2 rounded-lg bg-[#1d170c]/95 shadow-[0_6px_24px_rgba(0,0,0,0.55)]" :class="seen ? 'opacity-70' : ''">
+      <button type="button" data-tree-confirm-close class="absolute right-1.5 top-1.5 z-10 rounded px-1 text-[14px] leading-none text-amber-100/50 hover:text-amber-50" :aria-label="tr('閉じる', 'Close')" @click="at = -1; closeConfirm()">✕</button>
+      <TreeRunCard plain tone="review" class="!mt-0 !p-2" :n="words.step" :unit="tr('段目', '')" :label="tr('要確認', 'review')">
         <span class="pr-5">{{ tr(`${words.step} 段目 `, `Step ${words.step} `) }}<span class="text-sky-300">{{ words.hand }}</span>{{ words.tail }}<span v-if="seen" class="ml-1.5 font-normal text-emerald-300/80">{{ tr("✓ 見た", "✓ Seen") }}</span></span>
         <!-- 上段に訳と直し方、①②③ の輪の道は「詳細」で開く (既定は閉じ。オーナー 11-27「アドバイスと直し方を上段にもっていって詳細ボタンで１から３を開くようにしようか」) -->
         <template #more>
           <span data-confirm-why class="block font-bold">{{ words.why }}</span><span v-if="words.fix" data-confirm-fix class="mt-0.5 block text-amber-200">{{ words.fix }}</span>
-          <button type="button" data-tree-confirm-detail class="mt-1 block text-[11px] text-red-200/80 underline-offset-2 hover:text-red-50 hover:underline" :aria-expanded="detail" @click="detail = !detail">{{ detail ? tr("▾ 詳細を閉じる", "▾ Hide details") : shown?.stopAt ? tr("▸ 詳細 (止まる道 ①〜③)", "▸ Details (the path, ①–③)") : tr("▸ 詳細 (輪の道 ①〜③)", "▸ Details (the loop, ①–③)") }}</button>
-          <span v-if="detail" data-confirm-paths class="mt-1 block border-t border-red-300/20 pt-1"><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug text-red-100/75">{{ l }}</span></span>
+          <button type="button" data-tree-confirm-detail class="mt-1 block text-[11px] text-amber-200/80 underline-offset-2 hover:text-amber-50 hover:underline" :aria-expanded="detail" @click="detail = !detail">{{ detail ? tr("▾ 詳細を閉じる", "▾ Hide details") : shown?.stopAt ? tr("▸ 詳細 (止まる道 ①〜③)", "▸ Details (the path, ①–③)") : tr("▸ 詳細 (輪の道 ①〜③)", "▸ Details (the loop, ①–③)") }}</button>
+          <span v-if="detail" data-confirm-paths class="mt-1 block border-t border-amber-300/20 pt-1"><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug text-amber-100/75">{{ l }}</span></span>
         </template>
         <template v-if="!seen" #foot>
           <button type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown ? goOf(shown, drawn) : card.head)">{{ tr("その箱へ", "Go to box") }}</button>

@@ -8,8 +8,8 @@ import { BOX_W, type TreeDoc } from "../../../services/simulator/tree/tree-model
 import { spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 
 type Edge = { id: string; jx: number; jy: number; backLines?: Array<{ id: string }> };
-/** (スイッチ stopConfirm) 道の色: 1 周目 水色・2 周目 橙・止まる / 戻る箱 赤 */
-const TONE: Record<string, string> = { lap1: "56,189,248", lap2: "251,146,60", stop: "248,113,113", back: "248,113,113" };
+/** (スイッチ stopConfirm) 道の色: 1 周目 水色・2 周目 橙・止まる / 戻る箱 黄色 */
+const TONE: Record<string, string> = { lap1: "56,189,248", lap2: "251,146,60", stop: "252,211,77", back: "252,211,77" }; // 止まる / 戻る箱は要確認の黄色 (オーナー 11-28「要確認の枠は黄色」)
 type Pos = { x: number; y: number };
 
 /** 照らしの中身 (TreeCanvas の spot と同じ形)。key は描き面の data-spot */
@@ -49,7 +49,7 @@ export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: reado
     const hand = ids.has(id) && !!doc.boxes[id]?.hand, back = backTo.has(id);
     return hand && back ? tr("ここで打つ → ↩ ここへ戻る", "Craft here → ↩ back here") : hand ? tr("ここで打つ", "Craft here") : back ? tr("↩ ここへ戻る", "↩ Back here") : tr("輪の中", "In the loop");
   };
-  const rgbOf = (id: string): string => TONE[at.look?.[id]?.tone ?? "stop"]!;
+  const rgbOf = (id: string): string => (at.look ? TONE[at.look[id]?.tone ?? "stop"]! : "248,113,113"); // 道の照らしでない時 (スイッチ stopConfirm の外) は今の赤
   const css = [
     spotCss(key, lit, chips, k),
     // 縁を赤に (要確認のカードと同じ色)。手の札も赤く光らせる

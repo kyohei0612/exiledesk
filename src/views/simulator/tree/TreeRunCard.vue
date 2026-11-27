@@ -8,12 +8,14 @@
 import { computed } from "vue";
 
 /** plain = 押せる 1 枚でなく中にボタンを置く形 (要確認のカード、スイッチ checkCard)。下の行 (slot foot) にボタンを並べる */
-const props = defineProps<{ n: number; unit: string; label: string; tone: "swamp" | "stop" | "odd"; plain?: boolean }>();
+const props = defineProps<{ n: number; unit: string; label: string; tone: "swamp" | "stop" | "odd" | "review"; plain?: boolean }>();
 const emit = defineEmits<{ go: [] }>();
 /** 色の組 (枠と地・左の数字の地・下の札・主役・補足・黄色の行) */
 const TONES = {
   swamp: { box: "border-violet-400/30 bg-violet-950/40 hover:border-violet-300/60", num: "bg-violet-800/55", label: "text-violet-100/90", main: "text-violet-50", sub: "text-violet-200/75", more: "text-violet-100" },
   stop: { box: "border-red-400/30 bg-red-950/40 hover:border-red-300/60", num: "bg-red-800/55", label: "text-red-100/90", main: "text-red-50", sub: "text-red-200/75", more: "text-red-100" },
+  // review = 要確認のカード (S-201g): 黄色 (オーナー 11-28「紛らわしいから要確認の枠は黄色だな流石にここの色」。止まり / 未設定の赤と分ける)
+  review: { box: "border-amber-400/40 bg-amber-950/40 hover:border-amber-300/60", num: "bg-amber-700/55", label: "text-amber-100/90", main: "text-amber-50", sub: "text-amber-200/75", more: "text-amber-100" },
   odd: { box: "border-[#b08a5e]/30 bg-[#2a1d12]/70 hover:border-[#c9a274]/60", num: "bg-[#6e4c2e]/60", label: "text-[#ead6b8]/90", main: "text-[#f5e8d4]", sub: "text-[#d8bf9c]/75", more: "text-[#eedcc0]" },
 } as const;
 const c = computed(() => TONES[props.tone]);
