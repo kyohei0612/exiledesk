@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | lapTwo (S-201g ⑥⑦。オーナー 11-28「2週目のやつ見た目おk」、シミュ部長 sim-stop4・sim-stop6、ブラック 191) | e7687ca9a・e65963e69 | シミュレーターの最終チェックで、↩ で戻った 2 周目に同じ手で止まる要確認を 1 つにまとめ、戻った先に「2 周目はここから」の札を出すようにしました。抜けられない輪は原因の手と ↩ に札が付きます | In the Simulator's final check, "needs review" items where runs that loop back with ↩ stop at the same craft on their second lap are now merged into one, with a "Lap 2 starts here" tag on the box they return to. For loops that can't be escaped, the craft and ↩ causing it are tagged |
+| 中止の数え (S-71i ②、スイッチ無しの直し = 本番の手分けの不具合。ブラック 192 の「作ってください」11-27、シミュ部長 sim-load7) | 96c312156 | シミュレーターの 100 人回しと試走で中止を押した時、画面に出ていた人数より多い人数の結果が出ることがあったのを直しました | Fixed the Simulator's Run 100 and Trial run sometimes showing results for more runs than were on screen when you pressed Stop |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
