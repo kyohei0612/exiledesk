@@ -19,6 +19,7 @@ import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simula
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
+import { sampleOf } from "../../../services/simulator/tree/tree-sample"; import type { Aim } from "../../../services/simulator/tree/tree-model"; import { lowKindOn, type LowKind } from "./tree-low-kind";
 import { essenceModsOf } from "../../../services/simulator/tree/tree-veil";
 import { flag } from "../../../web/release-flags";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
@@ -126,13 +127,24 @@ const eleGoneNos = (k: string | undefined): number[] => {
   return t ? [...t.slice(3)].map(Number) : [];
 };
 export const halfHitBox =(b: object): boolean => bothPartOf(useTree().doc.value, b as TreeBox);
+/**
+ * (S-33g ①、スイッチ lowTierBranch) 「<A> が低い段で付いた」の箱の題を、箱の見本の品 (カードに出ている品) で言い分ける (オーナー 11-28「題も直して…狙い以下でまずそこ表示」):
+ * A と同じ MOD の低い段 = 「<A> が T<A の段 + 1> 以下で付いた」、同じ系統の別の MOD = 「<A> と同じ系統の別の MOD が付いた」
+ */
+function lowHead(b: object, a: Aim | undefined, n: string): string {
+  const data = s.data.value, id = (b as { id?: string }).id;
+  let k: LowKind | null = null;
+  if (data && id && a) { try { const it = sampleOf(data, useTree().doc.value, id, 1).item; k = it ? lowKindOn(data, it, a) : null; } catch { k = null; } }
+  if (k === "other") return tr(`${n} と同じ系統の別の MOD が付いた`, `Another mod of the ${n} group was added`);
+  return a ? tr(`${n} が T${a.tier + 1} 以下で付いた`, `${n} added at T${a.tier + 1} or lower`) : tr(`${n} が低い段で付いた`, `${n} added at a low tier`);
+}
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
   // 同格以上 (鍵 hi) は「(同格以上)」を足す (S-33e ⑥)
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
   const lt = lowTierModOf(b.junkKey);
-  if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return flag("lowTierBranch") ? tr(`${n} が低い段で付いた`, `${n} added at a low tier`) : tr(`${n} 低ティア MOD`, `${n} low-tier mod`); } // スイッチ lowTierBranch は S-33g ①
+  if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return flag("lowTierBranch") ? lowHead(b, a, n) : tr(`${n} 低ティア MOD`, `${n} low-tier mod`); } // スイッチ lowTierBranch は S-33g ①
   if (b.out === "blocked") return sameModHead(b.parent ?? null) + (b.junkKey === "hi" ? tr(" (同格以上)", " (same tier or higher)") : "");
   // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");

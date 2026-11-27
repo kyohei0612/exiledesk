@@ -270,6 +270,37 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const v = f.viewport.value, nx = laneX(v.x, v.y, v.zoom), bx = b.x * v.zoom + nx;
     if (nx !== v.x && bx >= 0 && bx + BOX_W * v.zoom <= w) await put(nx, v.y, v.zoom);
   }
+  /**
+   * (S-201 ④ ア、スイッチ confirmTagIn) 要確認の照らしの札 (箱の右の外の ::before) が木の枠の右で切れる時、寄った箱 id を枠の左から出さない分だけ木を左へ送る
+   * (オーナー 11-28「ア」。右端の箱の「2 周目はここから・↩ ここから戻る」が「2 周」で切れた)。札の幅は描いた ::before を測る (札の CSS が描かれる 2 こま後)
+   */
+  async function tagsInView(id: string): Promise<void> {
+    const frames = (): Promise<unknown> => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const m = 12;
+    // 送るだけで入らない時は、頭の箱を左の端に留めたまま縮める (札の字は画面の大きさのまま描くので、縮めた後に測り直す。3 回まで)
+    for (let i = 0; i < 3; i++) {
+      await frames();
+      const pane = inRoot(".vue-flow")?.getBoundingClientRect(), head = inRoot(`.vue-flow__node[data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
+      if (!pane || !head) return;
+      const left = Math.max(pane.left, inRoot("[data-tree-lane-band]")?.getBoundingClientRect().right ?? pane.left) + m, edge = pane.right - m;
+      let right = -Infinity;
+      for (const n of (root?.() ?? document).querySelectorAll<HTMLElement>(".vue-flow__node")) {
+        const r = n.getBoundingClientRect();
+        if (r.right <= pane.left || r.left >= pane.right || r.bottom <= pane.top || r.top >= pane.bottom) continue; // 枠の外の箱の札は見ない (前は窓の外の箱まで数えて送りすぎた)
+        const cs = getComputedStyle(n, "::before");
+        if (!cs.content || cs.content === "none" || cs.content === "normal") continue;
+        const k = n.offsetWidth ? r.width / n.offsetWidth : 1;
+        right = Math.max(right, r.left + (parseFloat(cs.left) + parseFloat(cs.width) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * k);
+      }
+      const over = right - edge, room = head.left - left, v = f.viewport.value;
+      if (!(over > 0.5)) return;
+      if (over <= room) { await put(v.x - over, v.y, v.zoom); return; }
+      const z = Math.max(minZoom.value, v.zoom * Math.max(0.5, (edge - left) / Math.max(1, right - head.left)));
+      if (z >= v.zoom - 1e-4) { if (room > 0) await put(v.x - room, v.y, v.zoom); return; }
+      const hx = (head.left - pane.left - v.x) / v.zoom, hy = (head.top - pane.top - v.y) / v.zoom;
+      await put(left - pane.left - hx * z, head.top - pane.top - hy * z, z);
+    }
+  }
   // 木を変えた後の視点 (手を決める・箱が増える / 減る・箱の背、S-147c・S-147e・S-147h) は use-tree-cam-follow.ts
   const follow = useTreeCamFollow(doc, f, { pageZ, put, center, setZoom: (z: number) => setZoom(z, undefined, false), openView, reveal, opens: () => opens, openAt: () => openAt });
   /**
@@ -348,5 +379,5 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     void put(vp.x + (w - old) / 2 - d / 2, vp.y, vp.zoom);
   });
 
-  return { put, flow: f, pageZ, zoom, viewOnly, minZoom, maxZoom, full, bounds, view, setZoom, zoomIn, zoomOut, onWheel, fit, walkFit, walkBack, openView, keepView, backView, goHome, resetZoom, toWorld, reveal, ...follow, toggleFull, centerOn, rectOf, laneShift, dispose: () => { window.removeEventListener("resize", onResize); window.removeEventListener("resize", onResizeLeft); clearTimeout(leftT); } };
+  return { put, flow: f, pageZ, zoom, viewOnly, minZoom, maxZoom, full, bounds, view, setZoom, zoomIn, zoomOut, onWheel, fit, walkFit, walkBack, openView, keepView, backView, goHome, resetZoom, toWorld, reveal, tagsInView, ...follow, toggleFull, centerOn, rectOf, laneShift, dispose: () => { window.removeEventListener("resize", onResize); window.removeEventListener("resize", onResizeLeft); clearTimeout(leftT); } };
 }
