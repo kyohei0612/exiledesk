@@ -16,7 +16,7 @@ import TreeRunLayer from "./TreeRunLayer.vue";
 import TreeLaneTags from "./TreeLaneTags.vue";
 import TreeZoomHold from "./TreeZoomHold.vue";
 import { usePaneSizes } from "./use-pane-sizes";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { LINE } from "./use-tree-edges";
 import { laneBandW } from "./tree-lane-band";
 import { BOX_H, BOX_W, type Aim, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -25,7 +25,7 @@ import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
-import { confirmFocus } from "./confirm-focus";
+import { confirmFocus, drawnLook } from "./confirm-focus";
 import { confirmSpot } from "./confirm-spot";
 
 type Lane = { text: string };
@@ -35,6 +35,8 @@ const props = defineProps<{ tabKey: number; page: PageCtx }>();
 const PANE_HOLD = flag("paneHold");
 /** (S-142s2、スイッチ backUnder) 札の下の「↩ n 段目へ」は乗せた時も消さない (下の枠の背が変わって札が動かない) */
 const BACK_UNDER = flag("backUnder");
+/** (S-201g ⑥、スイッチ lapTwo。表 FLAGS の行はブラックが足すまで as Flag) 要確認の照らしの札を描く箱へ寄せる */
+const LAP_TWO = flag("lapTwo" as Flag);
 const root = ref<HTMLElement | null>(null);
 /** (S-09c2) 倍率と移動が掛かる層 (Vue Flow の .vue-flow__transformationpane)。面の中身を Teleport でここへ出す (出来るまで待つ) */
 const paneEl = ref<HTMLElement | null>(null);
@@ -104,7 +106,9 @@ const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const f = confirmFocus.value;
   if (!f) return null;
   const pos = (id: string): { x: number; y: number } | null => (drawnIds.value.has(id) && doc.value.boxes[id] && !foldCard(sf.folds.value, id) ? posOf(doc.value.boxes[id]!) : null);
-  return confirmSpot(doc.value, f.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value), ...(f.look ? { look: f.look } : {}) });
+  // (スイッチ lapTwo) 描かない箱 (重ねた先の枠など) の照らしと札は描く箱へ寄せる (↩ 先の 11 段目のカオスの「2 周目はここから」、S-201g ⑥)
+  const g = LAP_TWO ? drawnLook(f.boxes, f.look, (id) => !!pos(id), (id) => sf.shownUp(id)) : { boxes: [...f.boxes], look: f.look };
+  return confirmSpot(doc.value, g.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value), ...(g.look ? { look: g.look } : {}) });
 };
 const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null => {
   const id = hoverChip.value, e = id ? (shownEdges.value as SpotEdge[]).find((x) => x.id === id) : null;
