@@ -5,7 +5,7 @@
  * 1 行 = 能力値 (stat) の組と値。MOD 1 つは自分の能力値ごとに、同じ印 (✦・冒涜・クラフト) のその能力値の行へ値を足す。
  * - ハイブリッド (能力値 2 つ以上の MOD) は 2 行にまたがる (poe.ninja・ゲームのコピーは分かれて出る、見本 n6)
  * - 同じ能力値の MOD が 2 つ以上なら、その行の値は和 (トレード・ゲームのコピーは同じ文の行を 1 行に足して出す、見本 t3 の「スピリットが80%増加する」、n1 のレアリティ 35%)
- * 守る事: 系統は 1 つまで (mod-rules の familyBlocked)、プレ・サフィの枠、各値がその段の幅 (品質などの上乗せ込み)、行の印 (✦ の行は ✦ の MOD だけ等)。
+ * 守る事: 系統は 1 つまで (mod-rules の familyBlocked。単体の元素耐性はフラックスで重なるので例外 E-73a、スイッチ eleStack)、プレ・サフィの枠、各値がその段の幅 (品質などの上乗せ込み)、行の印 (✦ の行は ✦ の MOD だけ等)。
  * 一番もっともらしい割り当て (読めない行が少ない > 和の行が少ない > 2 行にまたがる MOD が少ない > 印どおりの出どころ) を先頭に、ほかの読み方も返す。
  * どの組み合わせでも説明できない行は unexplained (推し量らない)
  */
@@ -13,6 +13,7 @@ import type { Mod } from "../../../vendor/poe2htc/engine/types";
 import { familyBlocked, occupiedKeysOf } from "../../mods/mod-rules";
 import { tierDisplayRanges } from "../../mods/stat-scale";
 import { rawValue } from "../../htc/quality";
+import { flag, type Flag } from "../../../web/release-flags";
 
 export interface SolveLine {
   /** 能力値の id (MOD の tiers[].stats の並び。行の値と同じ数) */
@@ -65,6 +66,16 @@ export interface SolveCtx {
 const ownStats = (m: Mod): readonly string[] => (m.tiers[0] as { stats?: string[] } | undefined)?.stats ?? [];
 const NODES = 200_000;
 const KEEP = 6;
+/**
+ * (E-73a、スイッチ eleStack) 単体の元素耐性 (火・冷気・雷・混沌) の系統は重ねてよい: 耐性のフラックスで元素を変えた MOD は付いている同じ系統と並ぶ (E-11a の例外)。
+ * 冷気耐性 T1 を 5 つ並べた品 (デイリーのクラフト箱 winter さん、オーナー「ア」11-28) の行を読む。系統 1 つだけの MOD に限り、その系統の鍵を外して塞ぎを見る
+ */
+const STACK_RES = /^(Fire|Cold|Lightning|Chaos)Resistance$/;
+function stackTaken(mod: Mod, taken: ReadonlySet<string>): ReadonlySet<string> {
+  const fs = mod.families ?? [mod.family];
+  if (fs.length !== 1 || !STACK_RES.test(fs[0] ?? "") || !taken.has(fs[0]!) || !flag("eleStack" as Flag)) return taken;
+  const t = new Set(taken); t.delete(fs[0]!); return t;
+}
 
 /** reduced (段の値が全部 0 以下) の MOD に当てる時は、行の値を負にする */
 const negative = (m: Mod): boolean => m.tiers.length > 0 && m.tiers.every((t) => t.ranges.length > 0 && t.ranges.every(([, hi]) => hi <= 0));
@@ -230,7 +241,7 @@ export function solveLines(ctx: SolveCtx): Solution[] {
     for (const c of cands[i]!) {
       const side = c.mod.type;
       if ((side === "prefix" || side === "suffix") && count[side] >= ctx.limit[side]) continue;
-      if (familyBlocked(c.mod, taken)) continue;
+      if (familyBlocked(c.mod, stackTaken(c.mod, taken))) continue; // 単体の元素耐性は重ねてよい (E-73a、スイッチ eleStack)
       // 塞ぐ鍵 = 系統 + 足すタグ (E-11i)。タグは別の MOD も足すので、戻す時は自分が新しく塞いだ鍵だけ外す
       const keys = occupiedKeysOf(c.mod);
       const level = ctx.levelOf(c.mod);
