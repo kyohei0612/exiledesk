@@ -48,7 +48,7 @@ export function useTreeSearch() {
     const gs = skill ? { grantedSkill: skill } : {};
     // (S-75b) スタートの品のレアリティ (マジック / レア) と ＋ の狙いの MOD (段の下限つき)。外れ MOD は何でもよいので入れない
     if (k === "plus") {
-      const d = s.data.value, r = startRarity(t.doc.value);
+      const d = s.data.value, r = startRarity(t.doc.value, d);
       const stats = d ? startOf(t.doc.value).mods.filter((m) => d.mods.get(m.modId)).flatMap((m) => tradeFiltersFor(d, [{ modId: m.modId, minTierIndex: tierIndexOf(d, m.modId, m.tier) }]).filters.map((x): Filter => ({ id: x.id, ...(x.min != null ? { min: x.min } : {}) }))) : [];
       return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: r === "normal" ? "normal" : r, ilvlMin: ilvlMin.value, stats, noSanctified: true }));
     }

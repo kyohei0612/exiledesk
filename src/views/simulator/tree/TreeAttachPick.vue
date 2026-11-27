@@ -11,7 +11,10 @@ import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { toCss } from "../../../utils/zoom";
 import { useDismiss } from "../../../utils/use-dismiss";
 import Icon from "../../../components/ui/Icon.vue";
-import { ATTACH_WAYS, attachIn, detachIn, wayBlock, wayName, wayOfAim, type AttachWay } from "./tree-attach";
+import { attachIn, detachIn, wayBlock, wayName, wayOfAim, waysOf, wayTag, type AttachWay } from "./tree-attach";
+import { craftStage as s } from "../../../state/craft-stage";
+import { freshItem } from "../../../services/craft-stage/engine";
+import { genesisBase, isGenesisMod } from "../../../services/simulator/tree/tree-genesis";
 import { useTree } from "./use-tree";
 import { simOp } from "../../../web/track";
 import { fluxShort, useFluxPick } from "./use-flux-pick";
@@ -19,18 +22,27 @@ import { fluxShort, useFluxPick } from "./use-flux-pick";
 const props = defineProps<{ modId: string; tier: number; rank: string; /** 一覧の行の群れ (normal・desecrated・essence など) */ group?: string; /** 狙いの組に足せない訳 (どの付け方でも同じ。tree-goal-cap) */ block: string | null; /** この MOD の今の狙い (段は別でもよい) */ aim?: Aim }>();
 const t = useTree();
 /** この段が今の狙いの段なら付け方 */
-const here = computed((): AttachWay | null => (props.aim?.tier === props.tier ? wayOfAim(props.aim) : null));
+const here = computed((): AttachWay | null => (props.aim?.tier === props.tier ? wayOfAim(props.aim, props.group) : null));
+/** 付け方の並び (創生の樹など = 始まりに付ける・✦、S-08j2) */
+const ways = computed(() => waysOf(props.group));
+/** (S-08j2) 創生の樹の MOD か・木のベースが創生の樹から出るか */
+const gen = computed(() => {
+  const d = s.data.value;
+  if (!d || props.group !== "special") return undefined;
+  const it = freshItem(d, t.doc.value.base, t.doc.value.itemLevel, "rare");
+  return { genesis: isGenesisMod(d, props.modId), baseOk: genesisBase(t.doc.value.base, it.cls.category) };
+});
 /** 付け方の訳 (足せない訳が先) */
-const blockOf = (w: AttachWay): string | null => (here.value ? null : props.block) ?? wayBlock(props.group, w);
+const blockOf = (w: AttachWay): string | null => (here.value ? null : props.block) ?? wayBlock(props.group, w, gen.value);
 const why = ref<string | null>(null);
 function choose(w: AttachWay): void {
   const b = blockOf(w);
   if (b) { simOp("goal-blocked", b); why.value = b; return; }
   simOp("pick-goal-mod", w);
-  t.edit((d) => attachIn(d, props.modId, props.tier, w));
+  t.edit((d) => attachIn(d, props.modId, props.tier, w, s.data.value));
   close();
 }
-function detach(): void { simOp("remove-goal-mod"); t.edit((d) => detachIn(d, props.modId)); close(); }
+function detach(): void { simOp("remove-goal-mod"); t.edit((d) => detachIn(d, props.modId, s.data.value)); close(); }
 /** 耐性フラックス (S-31k ①、スイッチ fluxBtn): 付け方の下に「◇ フラックス」1 つ、選ぶと小窓がフラックスを選ぶ形に替わる (オーナー 11-26「フラックス選択時さらにポップでフラックスどれか決める感じ」) */
 const fx = useFluxPick({ modId: () => props.modId, tier: () => props.tier, aim: () => props.aim, block: () => props.block });
 const fluxMode = ref(false);
@@ -38,7 +50,7 @@ function pickFlux(k: string): void { const b = fx.choose(k); if (b) { why.value 
 const label = computed(() => {
   const w = here.value;
   if (!w) return tr("付ける", "Add");
-  const name = `${w === "fracture" ? "✦" : "✓"} ${wayName(w)}${fx.here.value ? ` ${fluxShort(fx.nameOf(fx.here.value))}` : ""}`;
+  const name = `${w === "fracture" ? "✦" : "✓"} ${wayTag(w)}${fx.here.value ? ` ${fluxShort(fx.nameOf(fx.here.value))}` : ""}`;
   return props.tier === 1 ? name : tr(`${name} (${props.rank} 以上)`, `${name} (${props.rank}+)`);
 });
 
@@ -95,7 +107,7 @@ const style = computed(() => ({ left: `${pos.value.left}px`, top: `${pos.value.t
         <template v-else>
         <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr(`${rank} 以上の付け方`, `How to add ${rank}+`) }}</p>
         <!-- 付けられない物も残して灰色。disabled にすると乗せても理由が出ないので aria-disabled (エミュと同じ) -->
-        <button v-for="w in ATTACH_WAYS" :key="w" type="button" role="menuitem" class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
+        <button v-for="w in ways" :key="w" type="button" role="menuitem" class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
           :class="blockOf(w) ? 'cursor-not-allowed text-white/30' : here === w ? (w === 'fracture' ? 'text-mod-fractured' : 'text-amber-200') : 'text-[var(--exile-color-text-primary)] hover:bg-amber-500/15 hover:text-[#f3e2b8]'"
           :data-attach-way="w" :aria-disabled="!!blockOf(w)" :title="blockOf(w) ?? undefined" @click.stop="choose(w)">{{ here === w ? "✓ " : w === "fracture" ? "✦ " : "" }}{{ wayName(w) }}</button>
         <!-- 耐性フラックスで変わる段だけ「◇ フラックス」(選ぶと次のポップでどのフラックスか決める) -->

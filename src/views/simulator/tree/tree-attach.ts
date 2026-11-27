@@ -6,22 +6,32 @@
  */
 import { tr } from "../../../i18n/lang";
 import { migrateStart, startRarity, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import type { PatchData } from "../../../services/craft-stage/engine";
+import { dropStartMod, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
 
-export type AttachWay = "normal" | "fracture" | "desecrated";
+/** start = 始まりに付ける (S-08j2、スイッチ genesisStart): 創生の樹の MOD だけ。狙い (ふつうと同じ) にしてスタートの ＋MOD にも入れる */
+export type AttachWay = "normal" | "fracture" | "desecrated" | "start";
 export const ATTACH_WAYS: readonly AttachWay[] = ["normal", "fracture", "desecrated"];
+const GENESIS_WAYS: readonly AttachWay[] = ["start", "fracture"];
+/** その行の付け方の並び (創生の樹など = special の行は「始まりに付ける」と ✦、S-08j2) */
+export const waysOf = (group: string | undefined): readonly AttachWay[] => (genesisOn() && group === "special" ? GENESIS_WAYS : ATTACH_WAYS);
+/** 付けた後のボタンの名前 (始まりに付けた物は「始まり」) */
+export const wayTag = (w: AttachWay): string => (w === "start" ? tr("始まり", "Start") : wayName(w));
 
 /** 付け方の名前 */
 export const wayName = (w: AttachWay): string =>
-  w === "normal" ? tr("ふつう", "Normal") : w === "fracture" ? tr("フラクチャー", "Fracture") : tr("冒涜", "Desecrate");
+  w === "start" ? tr("始まりに付ける", "Start with it") : w === "normal" ? tr("ふつう", "Normal") : w === "fracture" ? tr("フラクチャー", "Fracture") : tr("冒涜", "Desecrate");
 
 /** その狙いの付け方 (狙いでなければ null) */
-export const wayOfAim = (a: Aim | undefined): AttachWay | null => (!a ? null : a.fractured ? "fracture" : a.via === "desecrated" ? "desecrated" : "normal");
+export const wayOfAim = (a: Aim | undefined, group?: string): AttachWay | null => (!a ? null : a.fractured ? "fracture" : a.via === "desecrated" ? "desecrated" : genesisOn() && group === "special" ? "start" : "normal");
 
 const isDesecratedGroup = (g: string | undefined): boolean => g === "desecrated" || g === "otherworldly";
 const isEssenceGroup = (g: string | undefined): boolean => g === "essence" || g === "perfect_essence";
 
 /** その行の MOD がその付け方で出ない訳 (出るなら null)。group は MOD 一覧の行の群れ */
-export function wayBlock(group: string | undefined, w: AttachWay): string | null {
+export function wayBlock(group: string | undefined, w: AttachWay, g?: { genesis: boolean; baseOk: boolean }): string | null {
+  // (S-08j2) 始まりに付けるのは創生の樹の MOD を、創生の樹から出る部位に (指輪・アミュレット・帯・Grasping Mail、割れた湖の 8 ベースは外す)
+  if (w === "start") return !g?.genesis ? tr("創生の樹の MOD だけ始まりに付けられる", "Only Genesis Tree mods can be added to the start") : !g.baseOk ? tr("創生の樹から出ない部位", "This base doesn't come from the Genesis Tree") : null;
   // 創生の樹など (ベースの special の置き場) はカレンシーでは付かない。フラクチャーの印だけは前の「フラクチャー」ボタンと同じく付けられる
   if (group === "special" && w !== "fracture") return tr("カレンシーでは付かない MOD (創生の樹など)", "Not from currency (Genesis Tree etc.)");
   if (w === "normal") {
@@ -33,7 +43,7 @@ export function wayBlock(group: string | undefined, w: AttachWay): string | null
 }
 
 /** その段以上をその付け方の狙いにする (段が違えば替える。✦ はフラクチャーの時だけ、via は冒涜の時だけ) */
-export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay): void {
+export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay, data?: PatchData | null): void {
   const list = d.memoAims ?? [];
   let g = list.find((a) => a.modId === modId && !a.anyEle); // 「いずれかの元素耐性」(S-10h) は元素を決めた狙いと別
   if (!g) { g = { modId, tier }; list.push(g); }
@@ -44,14 +54,18 @@ export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay):
   migrateStart(d);
   // ✦ の MOD はスタートの＋の MOD から外す (use-tree の toggleFracture と同じ)
   d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && a.modId === m.modId));
-  d.start!.rarity = startRarity(d);
+  // (S-08j2) 始まりに付ける = スタートの ＋MOD にも同じ段で (品はレアから = startRarity の startHasGenesis)
+  if (w === "start") d.start!.mods = putStartMod(d.start!.mods, modId, tier);
+  d.start!.rarity = startRarity(d, data);
 }
 
 /** 狙いから外す */
-export function detachIn(d: TreeDoc, modId: string): void {
+export function detachIn(d: TreeDoc, modId: string, data?: PatchData | null): void {
   const all = d.memoAims ?? [], hit = all.find((a) => a.modId === modId && !a.anyEle) ?? all.find((a) => a.modId === modId), next = all.filter((a) => a !== hit); // 元素を決めた狙いを先に (S-10h)
   if (next.length) d.memoAims = next; else delete d.memoAims;
   migrateStart(d);
-  d.start!.rarity = startRarity(d);
+  // (S-08j2) 創生の樹の MOD を外すとスタートの ＋ からも抜ける
+  if (data && genesisOn() && isGenesisMod(data, modId)) d.start!.mods = dropStartMod(d.start!.mods, modId);
+  d.start!.rarity = startRarity(d, data);
 }
 
