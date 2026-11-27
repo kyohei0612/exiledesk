@@ -75,7 +75,7 @@ const yTopic = computed(() => (daily.remote ? topicOfId(jaTypeName, daily.remote
 const rec = useRankRecipe();
 
 /** 2 コース (D-39e) は最後に始められるコースの締め切り (初心者のある日は 15:00・無い日はハードの 14:45) */
-const lastClose = computed(() => (twoOn() ? CLOSE_OF[flag("dailyEasy") && daily.remote?.week.find((d) => d.today)?.t?.easyN ? "easy" : "hard"] : undefined));
+const lastClose = computed(() => (twoOn() ? CLOSE_OF[daily.remote?.week.find((d) => d.today)?.t?.easyN ? "easy" : "hard"] : undefined));
 const left = computed(() => untilRefresh(now.value, lastClose.value));
 const hm = (ms: number): string => { const m = Math.floor(ms / 60_000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 

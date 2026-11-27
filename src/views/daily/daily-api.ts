@@ -323,7 +323,7 @@ export function canStillTry(id: string, now = Date.now()): boolean {
     const stored = st[k]?.[id];
     if (stored && stored.startedAt !== daily.local[k]?.[id]?.startedAt) (daily.local[k] ??= {})[id] = stored;
   }
-  const t = act(id), easy = flag("dailyEasy") && !!daily.remote?.week.find((d) => d.id === id)?.t?.easyN;
+  const t = act(id), easy = !!daily.remote?.week.find((d) => d.id === id)?.t?.easyN;
   if (!t) return twoOn() ? canStartAny(now, easy) : canStartAt(now);
   if (!t.ended && leftMs(t, now) > 0) return true;
   // 2 コース (D-39f ⑤): もう片方のコースをまだ始められる間も挑戦できる

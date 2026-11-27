@@ -1,6 +1,5 @@
 /**
  * daily-course.ts — 初心者コース (D-39) の画面の所。お題がコースを持つか・コースごとのお題の顔 (数・狙い・参加の数)・この端末で最後に選んだコース (D-39d)。
- * スイッチ dailyEasy が閉じている間は全部ハードだけ (今のまま)
  */
 import { flag } from "../../web/release-flags";
 import type { DailyTopic, DailyTry } from "./daily-api";
@@ -8,8 +7,8 @@ import type { DailyTopic, DailyTry } from "./daily-api";
 export type Course = "hard" | "easy";
 const LAST_KEY = "exiledesk.daily.lastCourse";
 
-/** 初心者コースのあるお題か (スイッチと、サーバーが初心者の数を返したか) */
-export const hasEasy = (t: Pick<DailyTopic, "easyN"> | null | undefined): boolean => flag("dailyEasy") && !!t?.easyN;
+/** 初心者コースのあるお題か (サーバーが初心者の数を返したか) */
+export const hasEasy = (t: Pick<DailyTopic, "easyN"> | null | undefined): boolean => !!t?.easyN;
 /** 挑戦の控えのコース (無い = ハード) */
 export const courseOfTry = (t: Pick<DailyTry, "course"> | null | undefined): Course => (t?.course === "easy" ? "easy" : "hard");
 
