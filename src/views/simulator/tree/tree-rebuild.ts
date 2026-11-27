@@ -22,6 +22,7 @@ import { oldVeil, veilKeep } from "../../../services/simulator/tree/tree-veil";
 import { effectOf, isFixedHand } from "../../../services/simulator/tree/tree-hands";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
 import { restoreWhittlePre } from "./tree-whittle-pre";
+import { refillWhittleOuts } from "./tree-whittle-refill";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
@@ -242,6 +243,17 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
     yield* drain(); flushBacks(); linkLeftovers(data, d); mergeIntoBacked(data, d);
   }
   holdLift(d, false);
+  // (S-65c8、スイッチ whittleRefill) 下に置き場の無い保存の決めが残る削減の箱は、手を置く時と同じ数えで欠けた結果の箱を足して置き直す (置いた時の木に戻すだけ)
+  if (flag("whittleRefill" as Flag)) for (let n = 0; n < 4; n++) {
+    const left = (id: string): boolean => { const at = placed.get(id)?.[1]; return !!at && [...picks.keys()].some((k) => !used.has(k) && k.startsWith(`${at}/`)); };
+    const before = new Set(Object.keys(d.boxes)), add = refillWhittleOuts(data, d, left);
+    if (!add.length) break;
+    // 足した箱も保存の札の組 (低い・同じ…) の枠に割ってから置き直す (親を打ち直した時の restoreWhittlePre と同じ)
+    for (const par of new Set(add.map((id) => d.boxes[id]!.parent!))) restoreWhittlePre(d, par, placed.get(par)![1], onPath);
+    yield* replay(Object.keys(d.boxes).filter((id) => !before.has(id)));
+    for (let m = 0; m < 4; m++) { const lv = Object.keys(d.boxes).filter((id) => !!lvPart(d.boxes[id]!.junkKey) && !placed.has(id)); if (!lv.length) break; yield* replay(lv); }
+    linkLeftovers(data, d); mergeIntoBacked(data, d);
+  }
   fillHeldHi(d); // ヒネコラで持つ削減の「高い」の枠は既定で打たない (S-39 ②b、11-11)
   linkAllSameHi(d); // 「エッセンスと同じ MOD (同格以上)」は押していなければ既定の統合 (保存・見直しで外れていても、S-33e ⑥)
   // 決めを打ち直した箱が後の見直しで消えた (同じ手なら戻るで下を畳んだ) 札も要確認
