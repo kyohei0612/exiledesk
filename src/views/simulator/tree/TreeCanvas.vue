@@ -4,7 +4,7 @@
   スイッチ tabKeep の中はタブごとに 1 枚 (置き場が v-show で並べる)、外は 1 枚
 -->
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { VueFlow } from "@vue-flow/core";
 import Icon from "../../../components/ui/Icon.vue";
 import TreeBox from "./TreeBox.vue";
@@ -25,7 +25,7 @@ import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
-import { confirmFocus, drawnLook } from "./confirm-focus";
+import { confirmFocus, confirmOpening, drawnLook } from "./confirm-focus";
 import { confirmSpot } from "./confirm-spot";
 
 type Lane = { text: string };
@@ -102,6 +102,28 @@ const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
 };
 /** (S-201 ③、スイッチ checkCard) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
 const drawnIds = computed(() => new Set(shown.value.map((b: Box) => b.id)));
+/**
+ * (S-201g ⑥、スイッチ lapTwo) 要確認を開いたら、札を付ける箱 (↩ の箱・↩ の先・止まる箱) を隠している重ね・消去の畳みを開く
+ * (札を描く箱へ寄せない。前は重ねの左の枠 = 本線の箱に「2 周目はここから」が付いた = d-ff66)。開いた物は閉じない
+ */
+if (LAP_TWO) watch(() => confirmFocus.value?.key, (k) => { confirmOpening.p = openTagged(k); });
+/** 開き終わるまで (寄った後の札を枠に収める送り = goIssue の tagsInView はこれを待つ。前は開く前に測り、開いた後の右端の札が枠で切れた) */
+async function openTagged(k: string | undefined): Promise<void> {
+  const f = confirmFocus.value;
+  if (!k || !f?.look) return;
+  for (const id of Object.keys(f.look)) {
+    if (!f.look[id]?.role) continue;
+    if (foldCard(sf.folds.value, id)) { await sf.toggle(id); await nextTick(); await nextTick(); } // 畳みの頭 (×n の札で描く箱) は開いて普通の箱に
+    if (!sf.hidden.value.has(id)) continue;
+    // 兄弟の重ね (S-28h ④) の後ろの枠: 閉じている重ね (頭が隠れている) だけ頭を開く (×n を押したのと同じ。開いている重ねを押し直すと閉じる)
+    const sts = [...sf.folds.value.values()].filter((x) => x.stack && sf.hidden.value.has(x.head));
+    const st = sts.find((x) => x.head === id || x.cols?.includes(id)) ?? sts.find((x) => x.mids.includes(id));
+    if (st) { await sf.toggle(st.head); await nextTick(); } // 引き戸が終わるまで待つ (動いている間の次の押しは効かない。前は 0.45 秒の待ちで、大きな重ね b10 の並べ直しが長いと次の重ね b39 が開かなかった = d-ff66)
+    if (!sf.hidden.value.has(id)) continue;
+    await sf.openFor(id);
+    if (sf.hidden.value.has(id)) await sf.openFor(sf.shownUp(id));
+  }
+}
 const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const f = confirmFocus.value;
   if (!f) return null;

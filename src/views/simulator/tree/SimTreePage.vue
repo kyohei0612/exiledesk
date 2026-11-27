@@ -51,7 +51,7 @@ import BusyTag from "../../../components/ui/BusyTag.vue";
 import { useTreeTune } from "./use-tree-tune";
 import { ODDS_NOTE, runPrice, useTreeRun } from "./use-tree-run";
 import TreeRunBar from "./TreeRunBar.vue";
-import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag } from "../../../web/release-flags"; import { confirmFocus } from "./confirm-focus";
+import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag } from "../../../web/release-flags"; import { confirmFocus, confirmOpening } from "./confirm-focus";
 /** (S-94k2、スイッチ barRight) 新規〜白紙は 1 行目の右端、押した後に出る物は 2 行目の右端 */
 const barR = flag("barRight");
 /** (S-71b ㉕、スイッチ treeNoHas) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
@@ -324,7 +324,7 @@ const checkBusy = computed((): { text: string; n?: number; of?: number } | null 
   const p = progress.value;
   return !p ? { text: tr("精査の準備中", "Preparing") } : p.phase === "walk" ? { text: tr("5 人を辿っている", "Walking runs"), n: p.n, of: p.of } : { text: tr("30 人を回している", "Running"), n: p.n, of: p.of };
 });
-async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; const at = S().sf.shownUp(id); await S().sf.openFor(at); const to = S().bd.drawnId(at); await v.reveal(to, true); if (flag("confirmTagIn") && confirmFocus.value) void v.tagsInView(to); } // (S-201 ④ ア) 要確認の照らしの札が右で切れたら左へ送る // (S-72h) 描かない箱は描く一番近い親へ // 箱の無い要確認 (S-89c ③) は寄らない
+async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; const at = S().sf.shownUp(id); await S().sf.openFor(at); const to = S().bd.drawnId(at); await v.reveal(to, true); if (flag("confirmTagIn") && confirmFocus.value) { await confirmOpening.p; void v.tagsInView(to); } } // (S-201 ④ ア) 要確認の照らしの札が右で切れたら左へ送る // (S-72h) 描かない箱は描く一番近い親へ // 箱の無い要確認 (S-89c ③) は寄らない
 /** 整列して、全体に合わせる (1 つ戻すで元の並びへ)。出ている面の木・高さ・札の幅・並べの控えで */
 function tidyNow(): void { const c = S(); tidyView(c.doc, c.measureBox, c.chipNatural, c.kept); }
 watch(() => panel.value?.id, (id) => { if (id) { v.noteSpot(id); setTimeout(() => void v.revealSpot(id), 0); } });

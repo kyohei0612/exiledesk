@@ -108,7 +108,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const slide = useFoldSlide(doc, () => root.value);
   setMateData(() => s.data.value); // (スイッチ sibOne) 重ねる兄弟も写す兄弟と同じ鍵 (品の名前の組・MOD の数) で組むため
   setStackOff(() => tutOn.value); // (S-28h ④) チュートリアルのコースの中は兄弟の枠を畳まない (目印 T-13 の箱が消えるため)
-  const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes, p.stuckAt), toggle: (head: string): void => void slide.toggle(head) };
+  const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes, p.stuckAt), toggle: (head: string): Promise<void> => slide.toggle(head) }; // 引き戸が終わるまで待てる (動いている間の次の押しは効かない)
   /** 描く箱 (品質だけ上げた後の通り抜け pass は箱を描かず、打つ手の札の下に次の札か＋、tree-model の OutKind) */
   const shown = computed(() => boxes.value.filter((b) => !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
   const passes = computed(() => [] as typeof boxes.value); // (S-31j passBox) 箱を描く時は箱の＋

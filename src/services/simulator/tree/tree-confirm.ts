@@ -62,7 +62,7 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
     return {
       key: `cat:${stop}:${backs.join(",")}`, head, boxes: [...backs, stop], stopAt: stop, kind: "catBack", backs,
       title: toStep
-        ? tr(`${toStep} 段目へ ↩ で戻った 2 周目の人が ${stopStep} 段目の${sName}で止まります`, `Second-lap runs that return (↩) to step ${toStep} stop at the ${sName} on step ${stopStep}`)
+        ? tr(`${toStep} 段目へ ↩ で戻った人が ${stopStep} 段目の${sName}で止まります (品質 0)`, `Runs that return (↩) to step ${toStep} stop at the ${sName} on step ${stopStep} (no quality)`)
         : tr(`↩ で戻った人が ${stopStep} 段目の${sName}で止まります`, `Runs returning (↩) stop at the ${sName} on step ${stopStep}`),
       why: x.text,
     };
