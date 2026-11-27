@@ -139,7 +139,8 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
           first: async () => { const p = await sp.person(0); if (my !== token) return null; got.push(p); last = sum(got); return p; },
           done: () => (runOpts.n <= 1 && !first ? sum(got) : null),
           step: async () => {
-            if (abort) { sp.stop(); return { done: true, value: sum(sp.got()) }; }
+            // 中止は見せた所まで (1 本の回しと同じ)。作業員は先に回し終えていることがあるが、届いた全員で数えると画面の 40 人が「中止 · 100 人」になった (sim-load7 11-27)
+            if (abort) { sp.stop(); return { done: true, value: sum(got) }; }
             if (got.length >= runOpts.n) { const out = sum(got); if (first) out.firstTry = await sp.first(); return { done: true, value: out }; }
             const p = await sp.person(got.length); got.push(p);
             if ((got.length % PROGRESS_EVERY === 0 || p.end === "stuck") && got.length < runOpts.n) { last = sum(got); if (my === token && !walking) raw.value = last; }
