@@ -259,7 +259,7 @@ const keepAsk = k.ask;
  * 残したい MOD = この手で消えない狙い (☑ 固定) だけを持たせる (窓で ☑ を全部外したのと同じ)。オーナー 11-28「消えてもいいMODに選ばれたらそれはハズレMODとして扱うこと内部処理」
  */
 /** (S-94hx2、スイッチ narrowTree) 品のカードと棚が横に並ばない幅では棚をカードの下へ回す (前は棚が右端の細い列に押し込まれた) */
-const WRAP = flag("narrowTree" as Flag);
+const WRAP = flag("narrowTree");
 const loneGone = computed(() => flag("goneMiss" as Flag) && goneOn() && !keepAsk.value && !k.isSwap.value && k.choices.value.length === 1);
 const loneKeep = computed((): Aim[] => k.aims.value.filter((a) => !k.chosen.value.some((x) => aimKey(x) === aimKey(a))));
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */

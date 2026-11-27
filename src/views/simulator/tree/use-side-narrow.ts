@@ -4,7 +4,7 @@
  * 前は 390 幅で右の列が 277px を取り、木の枠が 13px に潰れて完成形が木の上に乗っていた (11-26 sim-fluxbtn4 の気づき)。
  */
 import { onBeforeUnmount, ref, watch, type Ref } from "vue";
-import { flag, type Flag } from "../../../web/release-flags"; // narrowTree の表の行はデザインの持ち場なので足すまで as Flag
+import { flag } from "../../../web/release-flags";
 
 /** 狭い間に開いた右の列 (木の上に浮かぶ引き出し) の見た目。位置は side-top.css (デザインの持ち場) のまま */
 export const NARROW_SIDE = "z-30 rounded-lg bg-[#0c0a08]/95 p-2 shadow-[0_10px_30px_rgba(0,0,0,0.7)]";
@@ -29,7 +29,7 @@ export function useSideNarrow(row: Ref<HTMLElement | null>) {
     if (!el || typeof ResizeObserver === "undefined") return;
     // 測るのは板 (.g-panel、左右の余白 px-3 = 24px を引く)。木の列は右の列を出すと side-top.css で狭まるので、列で測ると形が行き来する
     const panel = el.closest<HTMLElement>(".g-panel") ?? el;
-    ro = new ResizeObserver(() => { narrow.value = flag("narrowTree" as Flag) && panel.getBoundingClientRect().width - (panel === el ? 0 : 24) < SIDE_NARROW_PX; });
+    ro = new ResizeObserver(() => { narrow.value = flag("narrowTree") && panel.getBoundingClientRect().width - (panel === el ? 0 : 24) < SIDE_NARROW_PX; });
     ro.observe(panel);
   }, { immediate: true });
   watch(narrow, (v) => { if (!v) peek.value = false; });
