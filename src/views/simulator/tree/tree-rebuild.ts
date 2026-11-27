@@ -14,6 +14,7 @@ import { autoTarget, foldToTrunks, graftDecided, holdLift, liftToShallow, offByP
 import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
 import { childKeysOf, isRecipeV1, pathKeysOf, premiseOf, toRecipeV1, type RecipeOrphan } from "../../../services/simulator/tree/tree-recipe-v1";
 import { alignEssenceAims, applyPick, arrivedSteps, kindOf, onlyOf } from "./tree-hand-plan"; import { linkAllSameHi } from "./tree-same-mod-sync";
+import { syncLowTierBranch } from "./tree-low-tier-sync";
 import { extendAnnul, holdAnnul, trimAnnul } from "./tree-annul-chain";
 import { junkPath } from "../../../services/simulator/tree/tree-junk-tidy";
 import { judgeMemo } from "../../../services/simulator/tree/tree-judge";
@@ -198,6 +199,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   yield* replay(added);
   if (added.length) { relinkSameHand(data, d); foldToTrunks(d, () => judgeMemo(data, d)); linkLeftovers(data, d); mergeIntoBacked(data, d); }
   if (added.length) for (const id of Object.keys(d.boxes)) foldMisses(d, id); // ↩ で着く人の結果の箱もハズレへ (S-39)
+  // 「<狙い> が低い段で付いた」の未設定の箱 (S-33g ①、スイッチ lowTierBranch) も開いた時に足す。保存の決め (鍵 lt:) があれば打ち直す
+  const ltWas = new Set(Object.keys(d.boxes)); if (syncLowTierBranch(data, d)) yield* replay(Object.keys(d.boxes).filter((id) => !ltWas.has(id)));
   // 消去の続き (S-28g): つなぎのそろった木で、同じ枠ができた自動の消去を畳み、空いた消去の結果を続ける (手を決める時と同じ)
   // 続けた消去で足した箱に保存の決めがあれば打ち直し、打ち直した人の手と同じ枠になった自動の消去はまた畳む (S-28g ②「保存の決めがある箱は自動の手を外してから置く」・
   // 「後から木に同じ枠の手のある箱ができたら…畳む」)。前は打ち直しの途中は ↩ で止まっていた箱が終わりの見直しで ↩ が外れて消去が続き、足した箱の保存の決めを読まず、
