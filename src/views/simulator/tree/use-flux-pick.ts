@@ -6,11 +6,11 @@
  */
 import { computed, type ComputedRef } from "vue";
 import { tr } from "../../../i18n/lang";
-import type { Aim } from "../../../services/simulator/tree/tree-model";
+import { aimKey, type Aim } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { flag } from "../../../web/release-flags";
-import { fluxKeysOf, fluxKeysOfAny, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
+import { fluxKeysOf, fluxKeysOfAny, fluxOnlyOn, goalFluxOf, markFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { attachIn, wayOfAim } from "./tree-attach";
 import { useTree } from "./use-tree";
 import type { useEleFold } from "./use-ele-fold";
@@ -41,7 +41,8 @@ export function useFluxPick(src: FluxPickSrc): {
   const chosen = computed(() => goalFluxOf(t.doc.value));
   const aimed = computed(() => src.aim()?.tier === src.tier());
   /** この段が狙いで、完成形のフラックスがこの MOD を変える時のそのフラックス (ボタンの字に足す) */
-  const here = computed(() => (aimed.value && chosen.value && keys.value.includes(chosen.value) ? chosen.value : null));
+  // (S-31k ⑥、スイッチ fluxOnly) フラックスを選んだ狙い (印 flux) だけ。印の無い前の木は今までどおり
+  const here = computed(() => (aimed.value && chosen.value && keys.value.includes(chosen.value) && (!fluxOnlyOn() || !(t.doc.value.memoAims ?? []).some((a) => a.flux) || !!src.aim()?.flux) ? chosen.value : null));
   /** 選べない訳: フラクチャーした MOD は変わらない (E-22a)・狙いに足せない */
   const blockNow = computed((): string | null => {
     if (aimed.value && src.aim()?.fractured) return tr("フラクチャーした MOD はフラックスで変わらない", "Fractured mods aren't changed by a Flux");
@@ -55,13 +56,22 @@ export function useFluxPick(src: FluxPickSrc): {
     const way = wayOfAim(src.aim()) ?? "normal", id = src.modId()!, tier = src.tier();
     if (src.ef) {
       if (!aimed.value) src.ef.setWay(way, tier); // 「いずれか」は 1 本に置き直す (付け方を選ぶのと同じ)
-      t.edit((d) => { d.goalFlux = k; });
+      t.edit((d) => { markFlux(d, k, (a) => !!a.anyEle && a.tier === tier); d.goalFlux = k; });
     } else {
-      t.edit((d) => { if (!aimed.value) attachIn(d, id, tier, way); d.goalFlux = k; });
+      t.edit((d) => { if (!aimed.value) attachIn(d, id, tier, way); markFlux(d, k, (a) => !a.anyEle && aimKey(a) === aimKey({ modId: id, tier })); d.goalFlux = k; });
     }
     return null;
   }
-  function off(): void { simOp("remove-goal-flux"); t.edit((d) => { delete d.goalFlux; }); }
+  /** 外す: (スイッチ fluxOnly) この狙いの印だけ外し、印が無くなればフラックスも外す。スイッチの外は完成形のフラックスを外す */
+  function off(): void {
+    simOp("remove-goal-flux");
+    t.edit((d) => {
+      if (!fluxOnlyOn()) { delete d.goalFlux; return; }
+      const mine = src.aim(), list = d.memoAims ?? [];
+      for (const a of list) if (a.flux && (src.ef ? a.anyEle : !!mine && !a.anyEle && aimKey(a) === aimKey(mine))) delete a.flux;
+      if (!list.some((a) => a.flux)) delete d.goalFlux;
+    });
+  }
   return { keys, chosen, here, blockNow, nameOf: (k) => nameOfKey(k, null), choose, off };
 }
 

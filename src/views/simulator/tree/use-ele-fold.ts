@@ -13,6 +13,7 @@ import { simOp } from "../../../web/track";
 import type { ModFold } from "../../../components/for-share/mod-list/ModTable.vue";
 import { useTree } from "./use-tree";
 import type { AttachWay } from "./tree-attach";
+import { dropFluxIfNone } from "../../../services/simulator/tree/tree-goal-flux";
 
 export const ELE_FOLD_KEY = "eleAny";
 
@@ -43,8 +44,9 @@ export function useEleFold() {
     if (!lead) return;
     simOp("pick-goal-ele-any");
     t.edit((d: TreeDoc) => {
-      const list = d.memoAims ?? [], rest = list.filter((a) => !a.anyEle), next = [...rest, ...f(list.filter((a) => a.anyEle), lead)];
+      const list = d.memoAims ?? [], rest = list.filter((a) => !a.anyEle), had = list.some((a) => a.anyEle && a.flux), next = [...rest, ...f(list.filter((a) => a.anyEle), lead)];
       if (next.length) d.memoAims = next; else delete d.memoAims;
+      dropFluxIfNone(d, had); // (S-31k ⑥) フラックスを掛けた「いずれか」を外したらフラックスも
       migrateStart(d);
       d.start!.rarity = startRarity(d);
     });
@@ -63,7 +65,7 @@ export function useEleFold() {
   /** n 本を同じ段で置き直す (0 = 全部外す) */
   const setCount = (n: number, tier: number): void => change((_xs, lead) => Array.from({ length: n }, (_, i) => ({ modId: lead, tier, anyEle: i + 1 })));
   /** 付け方を選んで 1 本置き直す (S-10h ①、ふつう / ✦ フラクチャー / 冒涜 = tree-attach。前の 2・3 本の木も 1 本になる。2 本目からは手の窓で使い回す ⑧) */
-  const setWay = (w: AttachWay, tier: number): void => change((_xs, lead) => { const a: Aim = { modId: lead, tier, anyEle: 1 }; if (w === "fracture") a.fractured = true; else if (w === "desecrated") a.via = "desecrated"; return [a]; }); // 狙いの札の印 (tree-attach の attachIn と同じ)
+  const setWay = (w: AttachWay, tier: number): void => change((xs, lead) => { const a: Aim = { modId: lead, tier, anyEle: 1 }; if (w === "fracture") a.fractured = true; else if (w === "desecrated") a.via = "desecrated"; if (w !== "fracture" && xs.some((x) => x.flux)) a.flux = true; return [a]; }); // フラックスの印 (S-31k ⑥) は付け方を選び直しても残す (✦ はフラックスで変わらない) // 狙いの札の印 (tree-attach の attachIn と同じ)
   /**
    * 完成形のカードの「いずれか」の行を押した = 「いずれか」の 1 本そのものの ✦ を付け外す (中の火・冷気・雷を 1 つずつ ✦ にしない)。
    * 付け方を選び直すのと同じく 1 本に置き直す (setWay)。11-23 オーナー「いずれかで付けたものはくりっくしたらいずれか耐性そのものがフラクチャーされるようにして」

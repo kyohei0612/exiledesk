@@ -8,6 +8,7 @@ import { tr } from "../../../i18n/lang";
 import { migrateStart, startRarity, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import { dropStartMod, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
+import { dropFluxIfNone } from "../../../services/simulator/tree/tree-goal-flux";
 
 /** start = 始まりに付ける (S-08j2、スイッチ genesisStart): 創生の樹の MOD だけ。狙い (ふつうと同じ) にしてスタートの ＋MOD にも入れる */
 export type AttachWay = "normal" | "fracture" | "desecrated" | "start";
@@ -63,6 +64,7 @@ export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay, 
 export function detachIn(d: TreeDoc, modId: string, data?: PatchData | null): void {
   const all = d.memoAims ?? [], hit = all.find((a) => a.modId === modId && !a.anyEle) ?? all.find((a) => a.modId === modId), next = all.filter((a) => a !== hit); // 元素を決めた狙いを先に (S-10h)
   if (next.length) d.memoAims = next; else delete d.memoAims;
+  dropFluxIfNone(d, !!hit?.flux); // (S-31k ⑥) フラックスを掛けた狙いを外したらフラックスも
   migrateStart(d);
   // (S-08j2) 創生の樹の MOD を外すとスタートの ＋ からも抜ける
   if (data && genesisOn() && isGenesisMod(data, modId)) d.start!.mods = dropStartMod(d.start!.mods, modId);

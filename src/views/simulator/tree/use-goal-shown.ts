@@ -9,7 +9,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { useTree } from "./use-tree";
 import { modText, tr } from "../../../i18n/lang";
-import { fluxed, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
+import { fluxedGoal, fluxMarked, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
 import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 import { aimRows, bundleTag, craftBundle, desecratedBundle, desecratedTag, isCraftAim, isDesecratedAim } from "./tree-way-mods";
 import { flag } from "../../../web/release-flags";
@@ -45,8 +45,8 @@ export function useGoalShown() {
    * (スイッチ fluxBtn) 完成形にフラックスを置いた時の「いずれか」の本の借りた modId。どのフラックスでも結果はその元素 (虚無は混沌) なので、
    * カードは「いずれか」の札でなく変えた後の耐性 + 札「フラックス ← いずれかの元素耐性」
    */
-  const anyFlux = computed((): Set<string> => (flag("fluxBtn") && goalFluxOf(t.doc.value) ? new Set(eleAll.value.map((a) => a.modId)) : new Set()));
-  const fluxView = computed(() => { const d = s.data.value, k = goalFluxOf(t.doc.value), it = plainItem.value; return d && k && it ? fluxed(d, it, k) : null; });
+  const anyFlux = computed((): Set<string> => (flag("fluxBtn") && goalFluxOf(t.doc.value) ? new Set((fluxMarked(t.doc.value) ? eleAll.value.filter((a) => a.flux) : eleAll.value).map((a) => a.modId)) : new Set())); // (S-31k ⑥) 印のある本だけ
+  const fluxView = computed(() => { const d = s.data.value, k = goalFluxOf(t.doc.value), it = plainItem.value; return d && k && it ? fluxedGoal(d, t.doc.value, it, k) : null; });
   const plainItem = computed((): StageItem | null => {
     const g = t.goalItem.value?.item, doc = t.doc.value;
     if (!g) return null;

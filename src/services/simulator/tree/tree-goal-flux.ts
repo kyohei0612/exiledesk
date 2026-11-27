@@ -4,10 +4,10 @@
  * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
  * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
  */
-import { anyEleIds, applyCurrency, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, anyEleIds, applyCurrency, mulberry32, without, withMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 import { fluxBlock } from "./tree-flux";
 import { isMissMod, missAims } from "./tree-miss";
@@ -18,6 +18,41 @@ export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux
 /** 完成形に置いた耐性フラックス (スイッチ goalFlux が閉じている間・置いていない木は null) */
 export const goalFluxOf = (doc: TreeDoc): string | null => (flag("goalFlux") && doc.goalFlux && (GOAL_FLUX_KEYS as readonly string[]).includes(doc.goalFlux) ? doc.goalFlux : null);
 
+/** (S-31k ⑥、スイッチ fluxOnly) フラックスはそれを選んだ狙い (印 flux) だけに掛ける。印の無い前の木は今までどおり変わる狙い全部 */
+export const fluxOnlyOn = (): boolean => flag("fluxOnly" as Flag);
+/** フラックスを掛ける狙い (印のある狙い。スイッチが閉じている・印の無い前の木は null = 変わる狙い全部) */
+export function fluxMarked(doc: TreeDoc): Aim[] | null {
+  if (!fluxOnlyOn()) return null;
+  const m = (doc.memoAims ?? []).filter((a) => a.flux);
+  return m.length ? m : null;
+}
+/**
+ * 完成形のカードに出すフラックスの形: 品にエンジンで打った形のうち、印のある狙いの行だけを変えた形 (S-31k ⑥)。
+ * ほかの耐性の行は変える前のまま (フラックスを選んだ後に「ふつう」で付けた冷気耐性が混沌耐性に変わっていた、オーナー 11-28)
+ */
+export function fluxedGoal(data: PatchData, doc: TreeDoc, item: StageItem, key: string): { item: StageItem; pairs: Array<{ from: StageMod; to: StageMod }> } | null {
+  const marked = fluxMarked(doc);
+  if (!marked) return fluxed(data, item, key);
+  // 印の無い狙いの行は外して打ち、打った後に戻す (同じ MOD かはエンジンの aimHits)
+  const hits = (m: StageMod, as: readonly Aim[]): boolean => as.some((a) => aimHits(m, { modId: a.modId, minTierIndex: 0 }));
+  const plain = (doc.memoAims ?? []).filter((a) => !a.flux);
+  const keep = [...item.prefixes, ...item.suffixes].filter((m) => hits(m, plain) && !hits(m, marked));
+  const r = fluxed(data, keep.reduce((it, m) => without(it, m), item), key);
+  return r ? { item: keep.reduce((it, m) => withMod(it, m), r.item), pairs: r.pairs } : null;
+}
+/**
+ * フラックスを選んだ狙いに印を付ける (スイッチ fluxOnly。閉じている間は何もしない)。完成形のフラックスは 1 つなので、違うフラックスに選び直した時はほかの狙いの印を外す
+ */
+export function markFlux(d: TreeDoc, key: string, pick: (a: Aim) => boolean): void {
+  if (!fluxOnlyOn()) return;
+  const list = d.memoAims ?? [];
+  if (d.goalFlux !== key) for (const a of list) delete a.flux;
+  for (const a of list) if (pick(a)) a.flux = true;
+}
+/** 狙いを外した後: 印のある狙いが無くなったら完成形のフラックスも外す (印の無い前の木はそのまま) */
+export function dropFluxIfNone(d: TreeDoc, hadMark: boolean): void {
+  if (fluxOnlyOn() && hadMark && !(d.memoAims ?? []).some((a) => a.flux)) delete d.goalFlux;
+}
 /** 品にフラックスを打った形 (エンジンの applyCurrency)。打てなければ null。pairs = 変わった MOD の前と後 */
 export function fluxed(data: PatchData, item: StageItem, key: string): { item: StageItem; pairs: Array<{ from: StageMod; to: StageMod }> } | null {
   const r = applyCurrency(data, item, key, mulberry32(1));
@@ -60,8 +95,8 @@ const pairMemo = new Map<string, Array<{ from: Aim; to: Aim }>>();
 export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim; to: Aim }> {
   const key = goalFluxOf(doc);
   if (!key) return [];
-  const aims = doc.memoAims ?? [];
-  const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}#${a.anyEle ?? ""}#${a.fractured ? 1 : ""}`).join(",")}`;
+  const aims = fluxMarked(doc) ?? doc.memoAims ?? []; // (S-31k ⑥) 印のある狙いだけ
+  const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}#${a.anyEle ?? ""}#${a.fractured ? 1 : ""}#${a.flux ? 1 : ""}`).join(",")}`;
   const hit = pairMemo.get(memo);
   if (hit && hit.every((x) => aims.includes(x.from))) return hit; // 組の from は狙いの札そのもの (judgeGoals が札で引く)。札が作り直されていれば引き直す
   const out: Array<{ from: Aim; to: Aim }> = [];
