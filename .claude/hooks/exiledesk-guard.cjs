@@ -17,6 +17,8 @@ const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 const REPO = path.resolve(__dirname, "../..").replace(/\\/g, "/");
 // フックと登録 (.claude/hooks/・.claude/settings.json) の書き換えは、出しの印とは別の印が要る (オーナーの OK の後にブラックが置き、済んだら消す)
 const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
+// 係がサーバーを立ててよい印 (G-60、ブラックが 1 行 1 つ題の中の名前を書き、済んだら消す)
+const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
 // 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
 const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs)|docs\/org\/owners\.txt)$/;
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
@@ -59,19 +61,25 @@ function expandVars(cmd) {
 }
 
 // デスクトップのセッションの題を session_id から引く (全セッションの JSON を読むので一度引いたら覚える)。引けなければ空
+// セッションの id (local_…)。sessionTitle が覚えに書いた物を読む (G-60)
+function sessionLocal(id) {
+  if (!id) return "";
+  sessionTitle(id);
+  try { return JSON.parse(fs.readFileSync(path.join(os.tmpdir(), "exiledesk-session-titles.json"), "utf8"))["L" + id] || ""; } catch { return ""; }
+}
 function sessionTitle(id) {
   if (!id) return "";
   const cache = path.join(os.tmpdir(), "exiledesk-session-titles.json");
   let seen = {};
   try { seen = JSON.parse(fs.readFileSync(cache, "utf8")); } catch {}
-  if (seen[id]) return seen[id];
+  if (seen[id] && ("L" + id) in seen) return seen[id];
   const walk = (d, depth) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
       if (e.isDirectory() && depth < 2) { const t = walk(p, depth + 1); if (t) return t; }
       else if (e.isFile() && e.name.startsWith("local_") && e.name.endsWith(".json")) {
         const text = fs.readFileSync(p, "utf8");
-        if (text.includes(id)) { const j = JSON.parse(text); if (j.cliSessionId === id) return j.title || ""; }
+        if (text.includes(id)) { const j = JSON.parse(text); if (j.cliSessionId === id) { seen["L" + id] = j.sessionId || ""; return j.title || ""; } }
       }
     }
     return "";
@@ -245,6 +253,23 @@ process.stdin.on("end", () => {
     const m = String(ti.model || "");
     if (!m) block("係を立てる時は model を書く (G-54 ③)。考えの要る役 (ブラック・その控え・部長) は今のモデル (claude-opus-5-5)、サーバー係のような手順だけの役は claude-sonnet-5-5");
     if (/サーバー係/.test(String(ti.title || "")) && /opus|fable/i.test(m)) block("サーバー係は Sonnet (claude-sonnet-5-5) で立てる (G-54 ③)");
+  }
+
+  // G-60 係は自分でサーバーを立てない (オーナー 11-29「セッションでされると気づかないからこれフックね立てる許可はブラックで許可を出す」「そやで結構止まるんよな」)
+  // 係の許可の窓はオーナーが気づかず止まる。ブラック・サーバー係は通す。ほかは印 SERVER_MARK (1 行 1 つ、題の中の名前) に自分の題の名前があれば通す
+  {
+    const sc = tool === "Bash" || tool === "PowerShell" ? String(ti.command || "") : "";
+    const sb = sc.replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "").replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
+    const server = (tool === "mcp__Claude_Browser__preview_start" && ti.name) ||
+      /(?:^|[\s;&|(])(?:npx\s+|pnpm\s+(?:exec\s+)?)?vite(?:\.cmd)?(?=\s|$)(?![^\n;&|]*\bbuild\b)|\b(?:pnpm|npm|yarn)(?:\s+-\S+)*\s+(?:run\s+)?(?:dev(?::\S+)?|preview(?::\S+)?|serve|start)(?=\s|$)|\bwrangler(?:\.cmd)?\s+(?:pages\s+)?dev\b|(?:^|[\s;&|(])(?:npx\s+)?(?:serve|http-server|live-server)(?=\s|$)|\bpython3?\s+-m\s+http\.server\b/.test(sb);
+    if (server) {
+      const title = sessionTitle(String(input.session_id || ""));
+      let ok = !title || /^ブラック|サーバー係/.test(title);
+      // 印の行はセッションの id (local_…、頭の 8 字でも可) か cli の id
+      const ids = [String(input.session_id || ""), sessionLocal(String(input.session_id || ""))].filter(Boolean);
+      if (!ok) { try { ok = fs.readFileSync(SERVER_MARK, "utf8").split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length >= 8).some((n) => ids.some((i) => i.startsWith(n))); } catch {} }
+      if (!ok) block(`係は自分でサーバー (dev サーバー・preview・wrangler dev など) を立てない (G-60)。係の許可の窓はオーナーが気づかず止まる。今ある開発版 http://localhost:1440 (サーバー係) で足りるならそれを使う。どうしても要る時はブラックに「質問: サーバーを立てたい = 何を・port・訳」と 1 行送り、ブラックが印 ~/.claude/exiledesk-server-ok にこのセッションの id (${ids[1] || ids[0]}) の行を足すのを待つ`);
+    }
   }
 
   // 回し物の見張り (G-45、オーナー 11-06「さっきの見張りルールフックしといて」「1分毎に結果をそのセッションに出すとブラックやセッション見た奴が中止するか否か即わかる」)
