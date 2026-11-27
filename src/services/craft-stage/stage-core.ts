@@ -240,19 +240,27 @@ function fillEn(text: string, values: readonly number[]): string {
  * (critical・speed・chaos・physical・fire・cold・lightning・mana・elemental_damage)。自分自身 (強さの MOD) には掛けない
  */
 const MAGNITUDE_TAG = /^(?:heist_enchantment_([a-z]+)_mod_effect|local_explicit_(elemental_damage)_mod_effect)_\+%$/;
-/** stat が「明示 ○○ MOD の強さ」ならその種類のタグ (fire・speed・elemental_damage …)、違えば null */
+/** stat が「明示 ○○ MOD の強さ」ならその種類のタグ (fire・speed・elemental_damage・resistance …)、違えば null */
 export function magnitudeTagOf(stat: string | undefined): string | null {
   const hit = stat ? MAGNITUDE_TAG.exec(stat) : null;
   return hit ? hit[1] ?? hit[2] ?? null : null;
 }
+/**
+ * MOD の段 (tierIndex) が「明示 ○○ MOD の強さ」ならその種類のタグ。段に stats の無い MOD (エッセンス・合金) はクライアントの表 (filledStatsOf) で見る。
+ * 合金 Sovereign Alloy「#% increased Explicit Resistance Modifier magnitudes」(アミュレット・ベルト・指輪) = heist_enchantment_resistance_mod_effect_+% → resistance。
+ * エミュの品の MOD (makeStageMod が stats を埋める) と貼り付けの読み取り (MOD の表のまま) が同じ物を引くための 1 本 (11-28 E-15b)
+ */
+export function magnitudeTagOfMod(mod: { id: string; tiers: readonly unknown[] }, tierIndex = 0): string | null {
+  const own = (mod.tiers[tierIndex] as { stats?: string[] } | undefined)?.stats ?? [];
+  return magnitudeTagOf((own.length ? own : filledStatsOf(mod.id, tierIndex)?.stats ?? [])[0]);
+}
 export function magnitudePct(item: StageItem, m: StageMod, data?: PatchData): number {
-   // 本番で隠す OK 待ち (スイッチ runeMagnitude)
   const tags = data?.mods.get(m.modId)?.tags ?? m.tags ?? [];
   let pct = 0;
   for (const x of allMods(item)) {
     if (x === m || x.unrevealed || !x.values.length) continue;
-    const stat = (x.stats ?? (data?.mods.get(x.modId)?.tiers[x.tierIndex] as { stats?: string[] } | undefined)?.stats ?? [])[0];
-    const tag = magnitudeTagOf(stat);
+    const mod = data?.mods.get(x.modId);
+    const tag = x.stats?.length ? magnitudeTagOf(x.stats[0]) : mod ? magnitudeTagOfMod(mod, x.tierIndex) : null;
     if (tag && tags.includes(tag)) pct += x.values[0] ?? 0;
   }
   return pct;

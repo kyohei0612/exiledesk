@@ -368,3 +368,10 @@ docs/spec/engine.md から整理で外した文を、そのまま写した物。
 
 - **E-92 MOD の文はエンジンが作る。** `craft-stage/stage-core.ts` の `makeStageMod`・`withValues`・`retext`・`boostedMod` が `textJa`/`textEn` を埋め、画面は `i18n/lang.ts` の `modText(m)` で出す。画面で # を埋めない。説明文のまま入っている MOD (無限のエッセンスの「筋力、器用さまたは知性」) は付いた 1 つの文で出す (`ONE_OF_TEXT`)。日本語の文はほかの MOD と同じ引き方 (`jaOfModLine`) で引く。値が負の「減少する」「低下する」(日本語) と「reduced」「less」(英語) の文は、ゲームの表示と同じく数字を正で出す (`NEGATIVE_WORDS`・`NEGATIVE_WORDS_EN`、値 `values` は負のまま)。 — 有効 / G-06、日本語 09-30 (要望 ㉑)・英語 10-28 (⑦8、「-24% reduced」が 81 MOD) / 見張り: `check-engine-entry` E (文の # を自分で埋める)、確かめ: 10-28 ジンの台本 (全 MOD × 全段で「-数 reduced / less」が 81 → 0)
 
+
+## E-15a (11-28 合金の耐性の強さ、ジン部長 jin-alloy)
+
+- ルーンの強さは 10-21 J11 にオーナーの決めで入れた (設計図の項目は無かった)。11-28 デイリーのクラフト箱の投稿 (winter さんの仄暗い指輪「冷気耐性 +81%」、品質 (冷気) 50%・合金 30%) が読めず、エンジンで割り戻す決めで項目にした
+- 根: 合金の MOD は MOD の表 (vendor mods.json) の段の stats が空。エミュの品は makeStageMod が mod-stats.json から埋めるので前から効いていた (手元の台本で 45 → 81)。貼り付けの読み取り (item-text.ts) は段の stats しか見ず強さ 0
+- 外の正解: クライアントの Mods 表 AlloyEffectOfResistanceMods1 の Stat1 = heist_enchantment_resistance_mod_effect_+%。poe2db の Sovereign Alloy は指輪・アミュレット・ベルトの (20—30)%。足し算は PoB (PoE2) の Item.lua (品質の倍率 valueScalar に強さ / 100 を足す。一部は要約で読んだだけ)。実物の 81 は足し算 (45 × 1.8) と合うが、掛け算でも 42 なら 81 なので決め手ではない
+- サフィックスに積み上げた「冷気耐性 +324%」(T1 4 つ分) は普通のクラフトで作れないので読めないままで正しい (E-05)
