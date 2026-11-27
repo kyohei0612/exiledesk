@@ -4,7 +4,7 @@
  * 品質が欲しい人は自分で木にブリーチを打つ。前は上限を 11% 以上超える時に「途中で消える」の行を自動で足していた)
  */
 import { computed } from "vue";
-import { aimHits, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { aimHits, limitOf, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { useTree } from "./use-tree";
@@ -12,7 +12,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { fluxedGoal, fluxMarked, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
 import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 import { aimRows, bundleTag, craftBundle, desecratedBundle, desecratedTag, isCraftAim, isDesecratedAim } from "./tree-way-mods";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 export function useGoalShown() {
   const t = useTree();
@@ -61,7 +61,12 @@ export function useGoalShown() {
     const ids = new Set((doc.memoAims ?? []).filter((a) => !a.fractured && isDesecratedAim(d, a)).map((a) => a.modId));
     const mark = (ms: readonly StageMod[]): StageMod[] => ms.map((m) => (ids.has(m.modId) ? { ...m, desecrated: true } : m));
     // 「いずれかの元素耐性」は本の数だけ行を出す (「× n」の 1 行では 1 つで完成と読めるため、11-20 オーナー。E-112・S-10h ①。見せるだけで木の判定は替えない)
-    return ids.size ? { ...it, prefixes: mark(it.prefixes), suffixes: mark(it.suffixes) } : it;
+    const it2 = ids.size ? { ...it, prefixes: mark(it.prefixes), suffixes: mark(it.suffixes) } : it;
+    // 「いずれか」の見本の数 (S-10h ⑪): ふつうで 1 本だけ置いた時、カードに同じ行を足す (サフィの空きがある時だけ)。見せるだけ
+    const one = eleAll.value.length === 1 ? eleAll.value[0]! : null;
+    const twin = flag("eleSample" as Flag) && one?.show && !one.fractured && !one.via ? it2.suffixes.find((m) => m.modId === one.modId) : undefined;
+    const more = twin ? Math.min(one!.show! - 1, limitOf(it2, "suffix") - it2.suffixes.length) : 0; // 見本の数 − 1 行を足す (サフィの空きまで)
+    return twin && more > 0 ? { ...it2, suffixes: [...it2.suffixes, ...Array.from({ length: more }, () => ({ ...twin }))] } : it2;
   });
   /** フラックスで変えた行の札「フラックス ← 火耐性」(行ごと = modId|変える前の文、StageItemCard の tagOf。名前は変える前の MOD の文から数値を除いた物) */
   const fluxTags = computed((): Array<readonly [string, RowTag]> => {

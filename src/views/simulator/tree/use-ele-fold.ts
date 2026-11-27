@@ -65,12 +65,14 @@ export function useEleFold() {
   /** n 本を同じ段で置き直す (0 = 全部外す) */
   const setCount = (n: number, tier: number): void => change((_xs, lead) => Array.from({ length: n }, (_, i) => ({ modId: lead, tier, anyEle: i + 1 })));
   /** 付け方を選んで 1 本置き直す (S-10h ①、ふつう / ✦ フラクチャー / 冒涜 = tree-attach。前の 2・3 本の木も 1 本になる。2 本目からは手の窓で使い回す ⑧) */
-  const setWay = (w: AttachWay, tier: number): void => change((xs, lead) => { const a: Aim = { modId: lead, tier, anyEle: 1 }; if (w === "fracture") a.fractured = true; else if (w === "desecrated") a.via = "desecrated"; if (w !== "fracture" && xs.some((x) => x.flux)) a.flux = true; return [a]; }); // フラックスの印 (S-31k ⑥) は付け方を選び直しても残す (✦ はフラックスで変わらない) // 狙いの札の印 (tree-attach の attachIn と同じ)
+  const setWay = (w: AttachWay, tier: number, show?: 2 | 3): void => change((xs, lead) => { const a: Aim = { modId: lead, tier, anyEle: 1 }; if (w === "fracture") a.fractured = true; else if (w === "desecrated") a.via = "desecrated"; else if (show) a.show = show; if (w !== "fracture" && xs.some((x) => x.flux)) a.flux = true; return [a]; }); // フラックスの印 (S-31k ⑥) は付け方を選び直しても残す (✦ はフラックスで変わらない) // 狙いの札の印 (tree-attach の attachIn と同じ)
   /**
    * 完成形のカードの「いずれか」の行を押した = 「いずれか」の 1 本そのものの ✦ を付け外す (中の火・冷気・雷を 1 つずつ ✦ にしない)。
    * 付け方を選び直すのと同じく 1 本に置き直す (setWay)。11-23 オーナー「いずれかで付けたものはくりっくしたらいずれか耐性そのものがフラクチャーされるようにして」
    */
   const toggleFracture = (tier: number): void => setWay(placed.value.some((a) => a.fractured) ? "normal" : "fracture", tier);
+  /** 見本の数 (S-10h ⑪、ふつうの 1 本の時だけ。見せるだけ) */
+  const shown = computed((): number => (placed.value.length === 1 && placed.value[0]!.show && !placed.value[0]!.fractured && !placed.value[0]!.via ? placed.value[0]!.show : 1));
   /** 置いた本の段を全部替える */
   const setTierAll = (tier: number): void => change((xs) => xs.map((a) => ({ ...a, tier })));
   /**
@@ -83,5 +85,5 @@ export function useEleFold() {
   });
   /** 完成形に置く時の MOD (一番上の元素の行。耐性フラックスの行のボタン TreeFluxPick が変わるかを見る、S-31k) */
   const lead = computed((): string | undefined => rows.value[0]?.tiers[0]?.modId ?? rows.value[0]?.id);
-  return { listItem, folds, foldOn: (f: ModFold): boolean => f.key === ELE_FOLD_KEY && placed.value.length > 0, steps, placed, lead, canAdd, setTier, add, remove, room, setCount, setWay, setTierAll, toggleFracture };
+  return { listItem, folds, foldOn: (f: ModFold): boolean => f.key === ELE_FOLD_KEY && placed.value.length > 0, steps, placed, shown, lead, canAdd, setTier, add, remove, room, setCount, setWay, setTierAll, toggleFracture };
 }

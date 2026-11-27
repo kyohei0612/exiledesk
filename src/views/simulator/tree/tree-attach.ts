@@ -10,18 +10,18 @@ import type { PatchData } from "../../../services/craft-stage/engine";
 import { dropStartMod, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
 import { dropFluxIfNone } from "../../../services/simulator/tree/tree-goal-flux";
 
-/** start = 始まりに付ける (S-08j2、スイッチ genesisStart): 創生の樹の MOD だけ。狙い (ふつうと同じ) にしてスタートの ＋MOD にも入れる */
+/** start = 創生の樹の MOD の「ふつう」(S-08j2、スイッチ genesisStart): 狙い (ふつうと同じ) にしてスタートの ＋MOD にも入れる */
 export type AttachWay = "normal" | "fracture" | "desecrated" | "start";
 export const ATTACH_WAYS: readonly AttachWay[] = ["normal", "fracture", "desecrated"];
-const GENESIS_WAYS: readonly AttachWay[] = ["start", "fracture"];
+const GENESIS_WAYS: readonly AttachWay[] = ["start", "fracture", "desecrated"];
 /** その行の付け方の並び (創生の樹など = special の行は「始まりに付ける」と ✦、S-08j2) */
 export const waysOf = (group: string | undefined): readonly AttachWay[] => (genesisOn() && group === "special" ? GENESIS_WAYS : ATTACH_WAYS);
 /** 付けた後のボタンの名前 (始まりに付けた物は「始まり」) */
-export const wayTag = (w: AttachWay): string => (w === "start" ? tr("始まり", "Start") : wayName(w));
+export const wayTag = (w: AttachWay): string => wayName(w);
 
 /** 付け方の名前 */
 export const wayName = (w: AttachWay): string =>
-  w === "start" ? tr("始まりに付ける", "Start with it") : w === "normal" ? tr("ふつう", "Normal") : w === "fracture" ? tr("フラクチャー", "Fracture") : tr("冒涜", "Desecrate");
+  w === "start" || w === "normal" ? tr("ふつう", "Normal") : w === "fracture" ? tr("フラクチャー", "Fracture") : tr("冒涜", "Desecrate");
 
 /** その狙いの付け方 (狙いでなければ null) */
 export const wayOfAim = (a: Aim | undefined, group?: string): AttachWay | null => (!a ? null : a.fractured ? "fracture" : a.via === "desecrated" ? "desecrated" : genesisOn() && group === "special" ? "start" : "normal");
@@ -32,8 +32,9 @@ const isEssenceGroup = (g: string | undefined): boolean => g === "essence" || g 
 /** その行の MOD がその付け方で出ない訳 (出るなら null)。group は MOD 一覧の行の群れ */
 export function wayBlock(group: string | undefined, w: AttachWay, g?: { genesis: boolean; baseOk: boolean; full?: boolean }): string | null {
   // (S-08j2) 始まりに付けるのは創生の樹の MOD を、創生の樹から出る部位に (指輪・アミュレット・帯・Grasping Mail、割れた湖の 8 ベースは外す)
-  if (w === "start") return !g?.genesis ? tr("創生の樹の MOD だけ始まりに付けられる", "Only Genesis Tree mods can be added to the start") : !g.baseOk ? tr("創生の樹から出ない部位", "This base doesn't come from the Genesis Tree") : g.full ? tr("創生の樹の MOD は 5 つまで", "Up to 5 Genesis Tree mods") : null;
+  if (w === "start") return !g?.genesis ? tr("カレンシーでは付かない MOD (✦ フラクチャーだけ)", "Not from currency (Fracture only)") : !g.baseOk ? tr("創生の樹から出ない部位", "This base doesn't come from the Genesis Tree") : g.full ? tr("創生の樹の MOD は 5 つまで", "Up to 5 Genesis Tree mods") : null;
   // 創生の樹など (ベースの special の置き場) はカレンシーでは付かない。フラクチャーの印だけは前の「フラクチャー」ボタンと同じく付けられる
+  if (group === "special" && w === "desecrated") return tr("創生の樹などの MOD は冒涜では付かない", "Genesis Tree mods don't come from Desecration");
   if (group === "special" && w !== "fracture") return tr("カレンシーでは付かない MOD (創生の樹など)", "Not from currency (Genesis Tree etc.)");
   if (w === "normal") {
     if (isDesecratedGroup(group)) return tr("冒涜専用 MOD は骨でしか付かない", "Desecrated-only mods only roll from a Bone");

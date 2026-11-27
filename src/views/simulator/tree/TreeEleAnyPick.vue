@@ -12,9 +12,11 @@ import Icon from "../../../components/ui/Icon.vue";
 import { ATTACH_WAYS, wayBlock, wayName, wayOfAim, type AttachWay } from "./tree-attach";
 import type { useEleFold } from "./use-ele-fold";
 import { fluxShort, useFluxPick } from "./use-flux-pick";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 /** (スイッチ fluxBtn) 狭い幅で段の選びの下に付けるを積むのはフラックスの札が付く時だけ (本番の作りは前どおり横に並べる) */
 const stackNarrow = flag("fluxBtn");
+/** (S-10h ⑪、スイッチ eleSample) 見本の数のプルダウン */
+const sampleOn = flag("eleSample" as Flag);
 
 const props = defineProps<{ ef: ReturnType<typeof useEleFold> }>();
 const n = computed(() => props.ef.placed.value.length);
@@ -29,13 +31,21 @@ const here = computed((): AttachWay | null => wayOfAim(props.ef.placed.value[0])
 const fx = useFluxPick({ modId: () => props.ef.lead.value, tier: () => tier.value, aim: () => props.ef.placed.value[0], block: () => (props.ef.room.value < 1 ? tr("サフィックスの空きが無い", "No free suffix slot") : null), ef: props.ef });
 const fluxMode = ref(false);
 function pickFlux(k: string): void { const b = fx.choose(k); if (b) { why.value = b; return; } close(); }
-const label = computed(() => { const w = here.value; return w ? `${w === "fracture" ? "✦" : "✓"} ${wayName(w)}${n.value > 1 ? ` ×${n.value}` : ""}${fx.here.value ? ` ${fluxShort(fx.nameOf(fx.here.value))}` : ""}` : tr("付ける", "Add"); });
+const label = computed(() => { const w = here.value; return w ? `${w === "fracture" ? "✦" : "✓"} ${wayName(w)}${n.value > 1 ? ` ×${n.value}` : ""}${props.ef.shown.value > 1 ? tr(` (見本 ${props.ef.shown.value})`, ` (sample ${props.ef.shown.value})`) : ""}${fx.here.value ? ` ${fluxShort(fx.nameOf(fx.here.value))}` : ""}` : tr("付ける", "Add"); });
 const blockOf = (w: AttachWay): string | null => (props.ef.room.value < 1 ? tr("サフィックスの空きが無い", "No free suffix slot") : wayBlock("normal", w));
 const why = ref<string | null>(null);
 function choose(w: AttachWay): void {
   const b = blockOf(w);
   if (b) { why.value = b; return; }
   props.ef.setWay(w, tier.value);
+  close();
+}
+/** 見本の数 (S-10h ⑪): 「ふつう」の横の 1〜3 のプルダウン。k = 完成形のカードに同じ行を k 行 (見せるだけ)。k はサフィの空きが k つある時だけ */
+const showBlock = (k: number): string | null => blockOf("normal") ?? (k > 1 && props.ef.room.value < k ? tr(`サフィックスの空きが ${props.ef.room.value} つだけ`, `Only ${props.ef.room.value} free suffix slot(s)`) : null);
+function chooseShow(k: number): void {
+  const b = showBlock(k);
+  if (b) { why.value = b; return; }
+  props.ef.setWay("normal", tier.value, k === 2 || k === 3 ? k : undefined);
   close();
 }
 function off(): void { props.ef.setCount(0, tier.value); close(); }
@@ -93,9 +103,18 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
         </template>
         <template v-else>
         <p class="px-3 pb-1 pt-0.5 text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr("付け方", "How to add") }}</p>
-        <button v-for="w in ATTACH_WAYS" :key="w" type="button" role="menuitem" :data-ele-any-way="w" class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
-          :class="blockOf(w) ? 'cursor-not-allowed text-white/30' : here === w ? (w === 'fracture' ? 'text-mod-fractured' : 'text-amber-200') : 'text-[var(--exile-color-text-primary)] hover:bg-amber-500/15 hover:text-[#f3e2b8]'"
-          :aria-disabled="!!blockOf(w)" :title="blockOf(w) ?? undefined" @click.stop="choose(w)">{{ here === w ? "✓ " : w === "fracture" ? "✦ " : "" }}{{ wayName(w) }}</button>
+        <div v-for="w in ATTACH_WAYS" :key="w" class="flex items-center">
+          <button type="button" role="menuitem" :data-ele-any-way="w" class="flex min-w-0 flex-1 items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5"
+            :class="blockOf(w) ? 'cursor-not-allowed text-white/30' : here === w ? (w === 'fracture' ? 'text-mod-fractured' : 'text-amber-200') : 'text-[var(--exile-color-text-primary)] hover:bg-amber-500/15 hover:text-[#f3e2b8]'"
+            :aria-disabled="!!blockOf(w)" :title="blockOf(w) ?? undefined" @click.stop="w === 'normal' ? chooseShow(here === 'normal' ? ef.shown.value : 1) : choose(w)">{{ here === w ? "✓ " : w === "fracture" ? "✦ " : "" }}{{ wayName(w) }}</button>
+          <!-- 見本の数 (S-10h ⑪): ふつうの横に 1〜3 のプルダウン (オーナー 11-28「追加数　１－３プルダウンでいんじゃね？分かりやすいし」) -->
+          <label v-if="w === 'normal' && sampleOn" class="mr-2 inline-flex shrink-0 items-center gap-1 text-[10px] text-[var(--exile-color-text-tertiary)]" :title="tr('見本の数 (完成形のカードに並べる行の数。木の判定は変わらない)', 'Sample count (rows shown on the final item card; the tree logic does not change)')" @click.stop>
+            {{ tr("見本", "Show") }}
+            <select data-ele-any-show :value="here === 'normal' ? ef.shown.value : 1" class="h-6 rounded border border-white/20 bg-[#16120d] px-1 text-[12px] text-[var(--exile-color-text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300/70" @change="chooseShow(Number(($event.target as HTMLSelectElement).value))">
+              <option v-for="k in [1, 2, 3]" :key="k" :value="k" :disabled="!!showBlock(k)">{{ k }}{{ showBlock(k) && k > 1 ? tr(" (空き不足)", " (no room)") : "" }}</option>
+            </select>
+          </label>
+        </div>
         <button v-if="fx.keys.value.length" type="button" role="menuitem" data-attach-flux class="flex w-full items-center px-3 py-1.5 text-left text-[13px] vo:py-2.5" :class="fx.here.value ? 'text-violet-200' : 'text-[var(--exile-color-text-primary)] hover:bg-violet-500/15 hover:text-violet-100'" @click.stop="fluxMode = true; why = null">{{ fx.here.value ? "✓ " : "◇ " }}{{ fx.here.value ? fx.nameOf(fx.here.value) : tr("フラックス", "Flux") }}<span class="ml-auto opacity-60">›</span></button>
         <button v-if="n" type="button" role="menuitem" data-ele-any-off class="flex w-full items-center border-t border-white/10 px-3 py-1.5 text-left text-[13px] text-rose-200 hover:bg-rose-500/15 vo:py-2.5" @click.stop="off">{{ tr("外す", "Remove") }}</button>
         <p v-if="why" class="mx-2 mb-1 mt-1 break-words rounded bg-rose-500/10 px-2 py-1 text-[11px] text-rose-100">{{ why }}</p>

@@ -45,8 +45,7 @@ import TreeEleAnyPick from "./TreeEleAnyPick.vue";
 import TreeGoalRunes from "./TreeGoalRunes.vue";
 import TreeGoalFlux from "./TreeGoalFlux.vue";
 import TreeGoalAnyNote from "./TreeGoalAnyNote.vue";
-import { wayName, wayTag } from "./tree-attach";
-import { genesisOn } from "../../../services/simulator/tree/tree-genesis";
+import { wayName } from "./tree-attach";
 import { simOp } from "../../../web/track";
 import { phoneGoalSteps } from "../phone/phone-goal-steps";
 import TreeTierBulk from "./TreeTierBulk.vue";
@@ -343,7 +342,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
              前はフラクチャーが左にあり、狙いでない段で押すと狙いに足して印も付けたので、狙いにするつもりで印が付いた (10-23 オーナー「印を付けていないのに ✦ スタート」) -->
         <!-- 狙いの MOD の行に札 (印ありは ✦ の色)、段の表では狙いの段の左に色の帯 (行の色、10-24 オーナー「フラクチャーにした行は色を変えて」) -->
         <template #row-badge="{ row: r }">
-          <span v-if="rowGoal(r)" data-mod-goal-badge class="whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="rowGoal(r)!.fractured ? 'bg-mod-fractured/25 text-mod-fractured' : 'bg-amber-400/20 text-amber-100'">{{ rowGoal(r)!.fractured ? "✦ " : rowGoal(r)!.via ? `${wayName(rowGoal(r)!.via!)} ` : genesisOn() && r.group === "special" ? `${wayTag("start")} ` : "" }}{{ tierRankLabel(rowGoal(r)!.tier) }}</span>
+          <span v-if="rowGoal(r)" data-mod-goal-badge class="whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="rowGoal(r)!.fractured ? 'bg-mod-fractured/25 text-mod-fractured' : 'bg-amber-400/20 text-amber-100'">{{ rowGoal(r)!.fractured ? "✦ " : rowGoal(r)!.via ? `${wayName(rowGoal(r)!.via!)} ` : "" }}{{ tierRankLabel(rowGoal(r)!.tier) }}</span>
         </template>
         <template #row-open="{ row: r }">
           <p v-for="b in rowBlocks(r)" :key="b.why" data-mod-block-why class="mt-1 break-words rounded-md bg-rose-500/10 px-2 py-1 text-[12px] text-rose-100">{{ b.ranks ? `${b.ranks}: ` : "" }}{{ tr(`押せない: ${b.why}。替えるなら完成形のカードの × で外す`, `Can't pick: ${b.why}. To swap, remove one with × on the final item card`) }}</p>
