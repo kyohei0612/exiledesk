@@ -22,7 +22,7 @@ import { canPlay } from "./tree-judge-link";
 import { modText, tr } from "../../../i18n/lang";
 import { eleDailyText } from "./tree-ele-any";
 import { runeMisses, runeMissText } from "./tree-rune-miss";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { fluxPending, goalFluxOf } from "./tree-goal-flux";
 
 type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
@@ -170,13 +170,13 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     if (!to?.hand || to.done) continue;
     const s = sampleOf(data, doc, b.id, 1);
     if (s.note === "none" || s.note?.startsWith("cant:") || canPlay(data, s.item, to.hand)) continue;
-    add(b.id, flag("stopConfirm" as Flag) ? "backHand" : "open", tr(`戻り先の手 (${nameOfKey(to.hand.currency, null)}) がこの箱の品に打てない (戻った人はそこで止まる)。直し方: ここに次の手を置くか、打てる箱へ戻す`, `The return target's craft (${nameOfKey(to.hand.currency, null)}) can't be used on this box's item (runs that return stop there). Fix: add a next craft here, or return to a box where it can be used`));
+    add(b.id, flag("stopConfirm") ? "backHand" : "open", tr(`戻り先の手 (${nameOfKey(to.hand.currency, null)}) がこの箱の品に打てない (戻った人はそこで止まる)。直し方: ここに次の手を置くか、打てる箱へ戻す`, `The return target's craft (${nameOfKey(to.hand.currency, null)}) can't be used on this box's item (runs that return stop there). Fix: add a next craft here, or return to a box where it can be used`));
   }
 
   // 0b の続き (S-60f ②、スイッチ catBackQ): 戻り先のすぐの手は打てても、戻った品のカタリストの品質が 0 (前の触媒のお告げで使い切った) なら、
   // 戻り先から下でカタリストの手より先に触媒のお告げの手があると、2 周目の人はそこで止まる (品質は箱の中身に入れない S-60b ので、戻り先の代表の品 = 1 周目の品では見えない。
   // 11-28 オーナーの木 d-53e22ff418: 触媒のお告げの高貴 → 消去で最大品質のエッセンスが消えた → ↩ エッセンスの箱 → 品質 0 のまま触媒のお告げの高貴で止まり、最終チェックは合格だった)
-  if (flag("catBackQ" as Flag)) for (const b of boxes) {
+  if (flag("catBackQ")) for (const b of boxes) {
     const to = b.back && b.back !== MATCH && b.back !== RESTART ? doc.boxes[b.back] : undefined;
     if (!to?.hand || to.done) continue;
     const s = sampleOf(data, doc, b.id, 1);

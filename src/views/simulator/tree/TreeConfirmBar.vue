@@ -37,7 +37,7 @@ const oneOn = flag("confirmOne" as Flag);
 // カードを開いている間だけ輪の箱を照らす (見た物も開いていれば照らす)
 /** (スイッチ stopConfirm) カードの「その箱へ」は出さない (帯の「次へ」で寄るので。オーナー 11-28「要確認押したら次へいくからその箱へもいらんしな」)。帯は「要確認 n・次へ」 */
 /** (スイッチ stopConfirm) 「次へ」で寄る時に通る道を全部照らす (1 周目 水色・2 周目 橙・止まる箱 赤、オーナー 11-28)。「組むに戻る」で閉じて木全体を明るく戻す */
-const pathOn = flag("stopConfirm" as Flag);
+const pathOn = flag("stopConfirm");
 watch(() => (shown.value ? `${shown.value.key}|${shown.value.head}` : null), (k) => {
   if (!k || !shown.value) { confirmFocus.value = null; return; }
   if (pathOn && props.doc) { const p = confirmPath(props.doc, shown.value); confirmFocus.value = { key: k, boxes: p.boxes, look: p.look }; return; }

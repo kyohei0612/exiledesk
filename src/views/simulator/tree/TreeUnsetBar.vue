@@ -12,7 +12,7 @@ import { holesCount } from "./hole-check";
 import { nextCmp } from "../../../services/simulator/tree/tree-ideal-first";
 import { isUnset, type ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import TreeConfirmBar from "./TreeConfirmBar.vue";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** n = 未設定の数 (困り事の出た箱の数、箱の無い木の不具合も 1 つ。上の札・一覧の見出しと同じ数、11-08) */
 const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[]; acked?: ReadonlySet<string> }>();
@@ -25,7 +25,7 @@ const ids = computed(() => {
 });
 const at = ref(-1);
 /** (スイッチ stopConfirm) 帯は「未設定 n 個・次へ」(要確認と同じ形、オーナー 11-28「未設定〇個・次へ が分かりやすいUIかと」)。未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
-const hide0 = flag("stopConfirm" as Flag);
+const hide0 = flag("stopConfirm");
 // 未設定の顔ぶれが変わったら最初から (前は位置が残り、完成を押した後の 1 回目が 2 番目から始まった。猿 21 11-16)
 watch(() => ids.value.join(","), () => { at.value = -1; });
 function next(): void {
