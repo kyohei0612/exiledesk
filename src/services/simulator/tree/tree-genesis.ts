@@ -16,6 +16,9 @@ export const isGenesisMod = (data: PatchData, modId: string): boolean => !!data.
 const GENESIS_CATS = new Set(["Rings", "Amulets", "Belts"]);
 const FRAGMENTED = new Set(["Dusk Ring", "Gloam Ring", "Penumbra Ring", "Tenebrous Ring", "Dusk Amulet", "Gloam Amulet", "Penumbra Amulet", "Tenebrous Amulet"]);
 
+/** 1 つの品に付く創生の樹の MOD の数の上限 (S-08j2 ③、オーナー 11-28「創生の樹は５MODマックス」) */
+export const GENESIS_MAX = 5;
+
 type StartMod = { modId: string; tier: number };
 /** スタートの ＋MOD の一覧の出し入れ (同じ MOD は 1 つ。一覧の持ち方だけで、当たりの比べではない) */
 const byId = (mods: readonly StartMod[]): Map<string, StartMod> => new Map(mods.map((x) => [x.modId, x]));

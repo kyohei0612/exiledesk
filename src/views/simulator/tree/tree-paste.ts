@@ -21,7 +21,7 @@ import { track } from "../../../utils/track";
 import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
 import { freshItem, maxQualityOf, tierRankOf } from "../../../services/craft-stage/engine";
-import { genesisBase, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
+import { GENESIS_MAX, genesisBase, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
 import { markPristine, quickSave, unsaved } from "./tree-save";
 import { logPaste } from "../../daily/paste-log";
 
@@ -151,7 +151,7 @@ function setAims(aims: Aim[]): void {
     // (S-08j2、スイッチ genesisStart) 創生の樹の行は「始まりに付ける」と同じ: スタートの ＋MOD にも同じ段で入れる (品はレアから。木から出ない部位は狙いだけ)
     const data = s.data.value;
     if (data && genesisOn() && genesisBase(d.base, freshItem(data, d.base, d.itemLevel, "rare").cls.category))
-      for (const a of aims) if (!a.fractured && isGenesisMod(data, a.modId)) d.start!.mods = putStartMod(d.start!.mods, a.modId, a.tier);
+      for (const a of aims.filter((x) => !x.fractured && isGenesisMod(data, x.modId)).slice(0, GENESIS_MAX)) d.start!.mods = putStartMod(d.start!.mods, a.modId, a.tier);
     d.start!.rarity = startRarity(d, data);
   });
 }

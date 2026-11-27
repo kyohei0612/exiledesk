@@ -29,9 +29,9 @@ const isDesecratedGroup = (g: string | undefined): boolean => g === "desecrated"
 const isEssenceGroup = (g: string | undefined): boolean => g === "essence" || g === "perfect_essence";
 
 /** その行の MOD がその付け方で出ない訳 (出るなら null)。group は MOD 一覧の行の群れ */
-export function wayBlock(group: string | undefined, w: AttachWay, g?: { genesis: boolean; baseOk: boolean }): string | null {
+export function wayBlock(group: string | undefined, w: AttachWay, g?: { genesis: boolean; baseOk: boolean; full?: boolean }): string | null {
   // (S-08j2) 始まりに付けるのは創生の樹の MOD を、創生の樹から出る部位に (指輪・アミュレット・帯・Grasping Mail、割れた湖の 8 ベースは外す)
-  if (w === "start") return !g?.genesis ? tr("創生の樹の MOD だけ始まりに付けられる", "Only Genesis Tree mods can be added to the start") : !g.baseOk ? tr("創生の樹から出ない部位", "This base doesn't come from the Genesis Tree") : null;
+  if (w === "start") return !g?.genesis ? tr("創生の樹の MOD だけ始まりに付けられる", "Only Genesis Tree mods can be added to the start") : !g.baseOk ? tr("創生の樹から出ない部位", "This base doesn't come from the Genesis Tree") : g.full ? tr("創生の樹の MOD は 5 つまで", "Up to 5 Genesis Tree mods") : null;
   // 創生の樹など (ベースの special の置き場) はカレンシーでは付かない。フラクチャーの印だけは前の「フラクチャー」ボタンと同じく付けられる
   if (group === "special" && w !== "fracture") return tr("カレンシーでは付かない MOD (創生の樹など)", "Not from currency (Genesis Tree etc.)");
   if (w === "normal") {

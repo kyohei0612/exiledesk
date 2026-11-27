@@ -14,7 +14,7 @@ import Icon from "../../../components/ui/Icon.vue";
 import { attachIn, detachIn, wayBlock, wayName, wayOfAim, waysOf, wayTag, type AttachWay } from "./tree-attach";
 import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem } from "../../../services/craft-stage/engine";
-import { genesisBase, isGenesisMod } from "../../../services/simulator/tree/tree-genesis";
+import { GENESIS_MAX, genesisBase, isGenesisMod } from "../../../services/simulator/tree/tree-genesis";
 import { useTree } from "./use-tree";
 import { simOp } from "../../../web/track";
 import { fluxShort, useFluxPick } from "./use-flux-pick";
@@ -30,7 +30,10 @@ const gen = computed(() => {
   const d = s.data.value;
   if (!d || props.group !== "special") return undefined;
   const it = freshItem(d, t.doc.value.base, t.doc.value.itemLevel, "rare");
-  return { genesis: isGenesisMod(d, props.modId), baseOk: genesisBase(t.doc.value.base, it.cls.category) };
+  // 創生の樹の MOD は 5 つまで (S-08j2 ③): この MOD を除いた創生の樹の狙いの数
+  const others = new Set(t.goals.value.filter((a) => isGenesisMod(d, a.modId)).map((a) => a.modId));
+  others.delete(props.modId);
+  return { genesis: isGenesisMod(d, props.modId), baseOk: genesisBase(t.doc.value.base, it.cls.category), full: others.size >= GENESIS_MAX };
 });
 /** 付け方の訳 (足せない訳が先) */
 const blockOf = (w: AttachWay): string | null => (here.value ? null : props.block) ?? wayBlock(props.group, w, gen.value);
