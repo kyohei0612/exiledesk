@@ -1055,7 +1055,7 @@ dependencies = [
 
 [[package]]
 name = "exiledesk"
-version = "0.1.832"
+version = "0.1.833"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

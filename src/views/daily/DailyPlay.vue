@@ -294,11 +294,11 @@ const choices = computed(() => {
   const cur = x.cur ?? 0, docs = t.tabDocs.value.map((d, i) => (i === cur ? t.doc.value : d));
   return treeChoices(data, x, docs, run.value);
 });
-/** 画面で今回した 100 人の結果 (recipe-card の控え。組み替えると消える) */
+/** 画面で今回した結果 (recipe-card の控え。組み替えると消える)。人数はお題の回す人数 (D-58e の 50 人の日は 50、runNOf) と同じ時だけ = 試走 10 人は数えない */
 const liveRun = computed((): { rate: number; cost: number | null } | null => {
   if (!treeOn.value) return null;
   const c = recipeCardOf(t.doc.value);
-  if (c.n !== 100 || c.p == null) return null;
+  if (c.n !== runNOf(props.topic.id) || c.p == null) return null;
   if (c.c != null) return { rate: c.p, cost: c.c };
   // 完成 0 人は費用が無い (—) が、そのまま提出できる (D-35d、11-10 オーナー「完成率０でも別にいいと思う」)。順位には載らない
   return c.p === 0 ? { rate: 0, cost: null } : null;
