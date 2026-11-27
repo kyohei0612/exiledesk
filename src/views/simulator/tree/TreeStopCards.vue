@@ -14,6 +14,10 @@ import { tr } from "../../../i18n/lang";
 import { stopReport, stopWords } from "./tree-stop-words";
 import { bugKey, sendTreeBug, sentKeys, waitSec } from "./tree-bug-send";
 import TreeRunCard from "./TreeRunCard.vue";
+import { flag } from "../../../web/release-flags";
+
+/** (S-72h、スイッチ stopShort) カードは見出しと「→ 直し方」の 2 つだけ (間の何が起きたかの文は出さない。不具合を送る中身には残す)。オーナー 11-28「止まる理由も長いし…上のタイトルと→から最後までの2項目でおｋ」 */
+const SHORT = flag("stopShort");
 
 const props = defineProps<{ result: TreeRunResult; rows: ReadonlyArray<readonly [string, number]> }>();
 const emit = defineEmits<{ go: [id: string] }>();
@@ -59,7 +63,7 @@ const label = (key: string): string => sentKeys.value.has(key) ? tr("送りま�
     <div v-for="c in cards" :key="c.id" data-tree-stop-card>
       <TreeRunCard tone="stop" :n="c.n" :unit="tr('人', '')" :label="tr('止まり', 'stuck')" @go="emit('go', c.id)">
         {{ tr(`${c.s.step} 段目 `, `Step ${c.s.step} `) }}<span class="text-sky-300">{{ c.s.hand }}</span>{{ c.s.head }}
-        <template v-if="c.s.cause" #sub>{{ c.s.cause }}</template>
+        <template v-if="c.s.cause && !SHORT" #sub>{{ c.s.cause }}</template>
         <template #more>→ {{ c.s.fix }}</template>
       </TreeRunCard>
       <div v-if="c.s.bug" class="mt-0.5 flex justify-end">

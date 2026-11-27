@@ -29,13 +29,11 @@ export function goalMarks(data: PatchData, doc: TreeDoc, at: string, before: Sta
 }
 function goalOnly(data: PatchData, doc: TreeDoc, at: string, before: StageItem, after: StageItem, marks: readonly GoalMark[]): GoalMark[] {
   if (!doc.memoAims?.length) return [];
-  const hits = hitAimsOf(doc, at);
-  if (hits.length) {
-    const t = missAims(data, hits);
-    return marks.filter((g) => held(after, g.modId)).map((g) => { const m = held(before, g.modId); return !g.aimed && m && !isMissMod(m, t, before) ? { ...g, aimed: true } : g; });
-  }
-  const out = marks.filter((g) => held(after, g.modId)), goal = missAims(data, doc.memoAims);
-  for (const m of modsOf(after)) if (!held(before, m.modId) && !m.fractured && !m.unrevealed && !isMissMod(m, goal, after)) out.push({ box: at, modId: m.modId, aimed: false });
+  const hits = hitAimsOf(doc, at), goal = missAims(data, doc.memoAims);
+  const t = hits.length ? missAims(data, hits) : null;
+  const out = t ? marks.filter((g) => held(after, g.modId)).map((g) => { const m = held(before, g.modId); return !g.aimed && m && !isMissMod(m, t, before) ? { ...g, aimed: true } : g; }) : marks.filter((g) => held(after, g.modId));
+  // 新しく付いた完成形の狙い: 狙い無しの手は全部、☑ のある手は ☑ に無い狙いだけ (S-21b2「☑ に無い狙いの手」。11-28 木 oqNt1q3Z の 8 段目、☑ 詠唱速度のカオスで火ダメージが付いた人が木の不具合で止まった)
+  for (const m of modsOf(after)) if (!held(before, m.modId) && !m.fractured && !m.unrevealed && !isMissMod(m, goal, after) && (!t || isMissMod(m, t, after))) out.push({ box: at, modId: m.modId, aimed: false });
   return out;
 }
 
