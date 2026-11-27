@@ -7,7 +7,9 @@
  */
 import { devLog } from "../../../web/dev-log";
 import { computed, nextTick, ref, shallowRef, watch, type Ref } from "vue";
-import { runTreeSteps, withStartCost, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
+import { CAP_STEPS, runTreeSteps, withStartCost, type Person, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
+import { flag } from "../../../web/release-flags";
+import { SplitFall, splitOk, splitStart, splitSum, type SplitSrc } from "./use-tree-run-split";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -86,18 +88,20 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
   /** 中止を押した (S-70e)。回しの本体が 1 人終わるごとに見る */
   let abort = false;
   let token = 0;
+  /** 手分けで回している所 (S-71i)。組み替え・回し直しで止める */
+  let live: SplitSrc | null = null;
   // 組み替えたら結果を消す (回している途中なら止める)
   // 道の形・種と値段が同じなら何もしない。箱の置き直し (use-row-settle の triggerRef) でも呼ばれ、回し始めに箱の高さが変わると回しを止めていた
   // (11-07 猿「100 人回すが全体表示に引くだけで回らない」。treeRunRig が shallowRef なので値が同じでも呼ばれる)
-  watch([() => routeKeyOf(doc.value), treeRunRig], ([key, rig], was) => { if (was && key === was[0] && rig === was[1]) return; token++; raw.value = null; running.value = false; halted.value = null; walk.value = null; test.value = false; stopped.value = null; });
+  watch([() => routeKeyOf(doc.value), treeRunRig], ([key, rig], was) => { if (was && key === was[0] && rig === was[1]) return; token++; live?.stop(); live = null; raw.value = null; running.value = false; halted.value = null; walk.value = null; test.value = false; stopped.value = null; });
   /** 開発版の記録 (S-197x)。test = 最終チェックの 30 人 */
   const logRun = (): void => { const r = result.value; if (r) devLog("tree-run", { test: test.value, n: r.n, finished: r.finished, failed: r.failed, swamped: r.capped, stuck: r.stuck, perItem: Math.round(r.perItem), loopAt: r.loopAt, stuckAt: r.stuckAt, failAt: r.failAt, boxes: Object.keys(doc.value.boxes).length }); };
   /** opt.test = 穴チェックの走行 (TEST_N 人、1 人目の歩きは飛ばす、止まった人が出ても止めない)。opt.few = 10 人回し (S-70e ⓪) */
-  async function run(opt: { test?: boolean; few?: boolean; reuse?: CheckRun | null } = {}): Promise<void> {
+  async function run(opt: { test?: boolean; few?: boolean; reuse?: CheckRun | null; /** 手分けに任せられずに 1 本で回し直す時 (S-71i) */ one?: boolean } = {}): Promise<void> {
     const data = s.data.value;
     if (!data || running.value) return;
     // 記録の印 (1 押し 1 回、PC・スマホとも。画面を離れる時にまとめて POST /log、10-25 オーナー「回すボタンに記録足して」)
-    track(opt.test ? "sim:test" : opt.few ? "sim:run-few" : "sim:run");
+    if (!opt.one) track(opt.test ? "sim:test" : opt.few ? "sim:run-few" : "sim:run");
     const my = ++token;
     // 1 人目を歩かせる。飛ばすのは穴チェックだけ (スマホの 10 人回し = 前の view は 11-23 に消した、S-70e ③)
     running.value = true; raw.value = null; halted.value = null; stopped.value = null; test.value = !!opt.test; skip = !!opt.test; abort = false; planned.value = opt.test ? TEST_N : opt.few ? FEW_N : runN.value;
@@ -117,18 +121,56 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
       return;
     }
     let last: TreeRunResult | null = null;
-    const firstOf: { p: Person1 | null } = { p: null };
     // 1 人目が進む間は層の数字を出さない (光る箱だけ)
     let walking = true;
-    const g = runTreeSteps(data, d, { n: planned.value, seed, perBox: rig?.perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), every: PROGRESS_EVERY, slice: opt.test ? SLICE_MS : 0, firstTry: first, abort: () => abort,
-      onProgress: (r) => { last = r; if (my === token && !walking) raw.value = r; },
-      onPerson: (p, i) => { if (!i) firstOf.p = p; } });
+    // 普段の 100 人回し・試走は作業員に手分け (S-71i、スイッチ runWorkers)。運の列は人ごと (perBox "field") なので、作業員に任せられずに 1 本で回し直しても同じ数
+    const split = !rig && !opt.test && flag("runWorkers");
+    const perBox = split ? "field" as const : rig?.perBox;
+    const runOpts = { n: planned.value, seed, perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), firstTry: first };
+    /** 1 人目 (届くまで待つ)・1 人目が届いた時の結果 (done = 1 人目で全部終わった)・次の 1 人 */
+    let src: { first: () => Promise<Person1 | null>; done: () => TreeRunResult | null; step: () => Promise<IteratorResult<number, TreeRunResult>> } | null = null;
+    if (split && !opt.one && splitOk()) {
+      try {
+        const sp = splitStart({ doc: d, seed, n: runOpts.n, price: priceIn, capDiv, startCost: runOpts.startCost, firstTry: first });
+        live = sp;
+        const got: Person[] = [];
+        const sum = (ps: readonly Person[]): TreeRunResult => splitSum(d, ps, runOpts.startCost, capDiv, CAP_STEPS);
+        src = {
+          first: async () => { const p = await sp.person(0); if (my !== token) return null; got.push(p); last = sum(got); return p; },
+          done: () => (runOpts.n <= 1 && !first ? sum(got) : null),
+          step: async () => {
+            if (abort) { sp.stop(); return { done: true, value: sum(sp.got()) }; }
+            if (got.length >= runOpts.n) { const out = sum(got); if (first) out.firstTry = await sp.first(); return { done: true, value: out }; }
+            const p = await sp.person(got.length); got.push(p);
+            if ((got.length % PROGRESS_EVERY === 0 || p.end === "stuck") && got.length < runOpts.n) { last = sum(got); if (my === token && !walking) raw.value = last; }
+            return { done: false, value: got.length };
+          },
+        };
+      } catch (e) { if (!(e instanceof SplitFall)) throw e; src = null; }
+    }
+    const firstOf: { p: Person1 | null } = { p: null };
+    if (!src) {
+      const g = runTreeSteps(data, d, { ...runOpts, every: PROGRESS_EVERY, slice: opt.test ? SLICE_MS : 0, abort: () => abort,
+        onProgress: (r) => { last = r; if (my === token && !walking) raw.value = r; },
+        onPerson: (p, i) => { if (!i) firstOf.p = p; } });
+      let f0: IteratorResult<number, TreeRunResult> | null = null;
+      src = {
+        first: async () => {
+          // 細切れの時は 1 回目で 1 人目が終わらないので、終わるまで画面を返しながら進める
+          f0 = withTreeTune(d, () => g.next());
+          while (!f0.done && !firstOf.p) { await new Promise((res) => setTimeout(res, 0)); if (my !== token) return null; f0 = withTreeTune(d, () => g.next()); }
+          return firstOf.p;
+        },
+        done: () => (f0?.done ? f0.value : null),
+        step: () => Promise.resolve(withTreeTune(d, () => g.next())),
+      };
+    }
     try {
       // 1 人目: 通った箱を順に光らせる (品質だけ上げた後の箱は絵が無いので飛ばす)
-      let f0 = withTreeTune(d, () => g.next());
-      // 細切れの時は 1 回目で 1 人目が終わらないので、終わるまで画面を返しながら進める
-      while (!f0.done && !firstOf.p) { await new Promise((res) => setTimeout(res, 0)); if (my !== token) return; f0 = withTreeTune(d, () => g.next()); }
-      if (my !== token) return;
+      let got1: Person1 | null;
+      try { got1 = await src.first(); } catch (e) { if (!(e instanceof SplitFall) || my !== token) throw e; running.value = false; live = null; return run({ ...opt, one: true }); }
+      if (my !== token || !got1) return;
+      firstOf.p = got1;
       const p1 = firstOf.p!;
       const path = p1.visits.filter((v) => d.boxes[v.box] && d.boxes[v.box]!.out !== "pass");
       // 最初から一番速く = 1 箱 20ms、長い道は歩き全体を約 13 秒 (20 秒の 1.5 倍の速さ) に収める。輪の早送りは無し (S-72d)
@@ -149,12 +191,14 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         if (at > i + 1) i = at - 1; // 次は at 番目の箱 (ループの i++ の後)
       }
       walk.value = null; walking = false;
-      raw.value = f0.done ? f0.value : last;
+      const end0 = src.done();
+      raw.value = end0 ?? last;
       // 止まった人が出ても最後まで回し、止まった人の数を結果に出す (S-205 ③、11-07 オーナー「未設定がないならそのまま数値だしておｋ」。前は 1 人目が止まったら残りを回さなかった)
-      if (f0.done) return;
+      if (end0) return;
       let t0 = performance.now();
       for (;;) {
-        const r = withTreeTune(d, () => g.next());
+        let r: IteratorResult<number, TreeRunResult>;
+        try { r = await src.step(); } catch (e) { if (!(e instanceof SplitFall) || my !== token) throw e; running.value = false; live = null; return run({ ...opt, one: true }); }
         if (my !== token) return;
         // 中止 (S-70e) した結果はカード絵に載せない (100 人に足りない)
         if (r.done) { raw.value = r.value; if (abort) stopped.value = r.value.n; else if (!opt.test && !opt.few) noteCardRun(d, withStartCost(r.value, startCost())); break; }
@@ -165,7 +209,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         await new Promise((res) => setTimeout(res, wait));
         if (!(r.value % EVERY)) t0 = performance.now();
       }
-    } finally { if (my === token) { running.value = false; walk.value = null; logRun(); } }
+    } finally { if (my === token) { running.value = false; walk.value = null; live = null; logRun(); } }
   }
   /** 止まり・打ち止めの箱 (多い順) */
   const stuckBoxes = computed(() => Object.entries(result.value?.stuckAt ?? {}).sort((a, z) => z[1] - a[1]));

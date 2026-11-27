@@ -138,14 +138,14 @@ export interface TreeRunResult {
 }
 
 export type End = "done" | "capped" | "stuck" | "failed";
-interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** 止まりの窓の中身 (打てなかった手・邪魔した MOD、スイッチ stopWin) */ oddWhat?: OddWhat; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number; from?: string; to?: string; diff?: string[] } }
+export interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** 止まりの窓の中身 (打てなかった手・邪魔した MOD、スイッチ stopWin) */ oddWhat?: OddWhat; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number; from?: string; to?: string; diff?: string[] } }
 
 /** 1 人の手の上限 (S-71、11-24 に 20,000 → 50,000。100,000 は沼る木の 100 人回しが 5 倍に延びた) */ export const CAP_STEPS = 50000;
 const startItemOf = (data: PatchData, doc: TreeDoc, rng: () => number): StageItem => startOf(data, doc, rng).item;
 /** 止まった人のアイテム → その時の ☑ */
 const STOP_AIMED = new WeakMap<StageItem, ReadonlySet<string>>();
 /** 止まりの記録 (stuckWhy) のアイテムの人の ☑ (分からなければ null) */
-export const stopAimedOf = (item: StageItem): ReadonlySet<string> | null => STOP_AIMED.get(item) ?? null;
+export const stopAimedOf = (item: StageItem): ReadonlySet<string> | null => STOP_AIMED.get(item) ?? null; /** 作業員から受けた止まりの品に ☑ を付け直す (手分け S-71i、写しは別の物になる) */ export const noteStopAimed = (item: StageItem, aimed: ReadonlySet<string>): void => { STOP_AIMED.set(item, aimed); };
 
 /** 輪の 1 周の記録 (手の費用か来訪。同じ順に足し直して、1 手ずつ回した時と同じ費用・来訪にする) */
 type LoopOp = { box: string; pass?: true } | { key: string; n: number };
@@ -366,7 +366,7 @@ function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits:
   return tr(`当たり ${names.join("・")}`, `Hit ${names.join(", ")}`);
 }
 
-function summarize(doc: TreeDoc, people: readonly Person[], startCost: number, cap: { div: number; steps: number }): TreeRunResult {
+export function summarize(doc: TreeDoc, people: readonly Person[], startCost: number, cap: { div: number; steps: number }): TreeRunResult {
   const n = people.length;
   const fin = people.filter((p) => p.end === "done");
   const total = people.reduce((a, p) => a + p.cost, 0);
@@ -431,22 +431,7 @@ function summarize(doc: TreeDoc, people: readonly Person[], startCost: number, c
  * 1 個・平均・中央・安い / 高い 10% を出し直す。箱ごとの来た時の費用は、着く前の作り直しを数えていないので、ベースの値段 1 個分だけずらす。
  * 打ち止め (神の上限) の判定は回した時の値段のまま
  */
-export function withStartCost(r: TreeRunResult, startCost: number): TreeRunResult {
-  const d = startCost - r.startCost;
-  if (!d || !r.persons) return r;
-  const persons = r.persons.map((p) => ({ ...p, cost: p.cost + d * (1 + p.restarts + (p.redo ?? 0)) }));
-  const total = persons.reduce((a, p) => a + p.cost, 0);
-  const costs = persons.filter((p) => p.done).map((p) => p.cost).sort((a, b) => a - b);
-  const q = (p: number): number => (costs.length ? costs[Math.min(costs.length - 1, Math.floor(p * costs.length))]! : NaN);
-  const boxes: Record<string, BoxStat> = {};
-  for (const [id, b] of Object.entries(r.boxes)) boxes[id] = { ...b, costIn: b.visits ? b.costIn + d : b.costIn, ...(b.redoItems ? { spend: b.spend + d * b.redoItems, redo: (b.redo ?? 0) + d * b.redoItems } : {}) };
-  return {
-    ...r, startCost, persons, boxes,
-    perItem: r.finished ? total / r.finished : NaN,
-    meanFinished: costs.length ? costs.reduce((a, b) => a + b, 0) / costs.length : NaN,
-    median: q(0.5), p90: q(0.9), p10: q(0.1),
-  };
-}
+export { withStartCost } from "./tree-run-cost"; // ベースの値段を替えた時の足し直し (500 行の上限で分けた、S-71i)
 
 /** ツリーどおりに n 人を 1 人ずつ打つ (木の設定 tune で打つ) */
 export function runTree(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): TreeRunResult {
@@ -457,11 +442,7 @@ export function runTree(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): TreeR
  * 木の設定 (tune) は呼ぶ側が next() ごとに withTreeTune で包む (tree-check の checkTreeAsync)
  */
 export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): Generator<number, TreeRunResult> {
-  const untilHit = opts.untilHit ?? new Set(Object.values(doc.boxes).filter((b) => b.hand?.repeat && b.hand.repeat.max == null).map((b) => b.id));
-  const o = { price: opts.price, startCost: opts.startCost ?? 0, capDiv: opts.capDiv ?? defaultCapDiv(opts.price), capSteps: opts.capSteps ?? CAP_STEPS, start: opts.start, untilHit, onHand: opts.onHand, slice: opts.slice ?? 0, doneOk: opts.doneOk };
-  const aims = opts.aims ?? aimsOf(data, doc);
-  const j = judgeMemo(data, doc);
-  const rng = mulberry32(opts.seed);
+  const { o, aims, j } = runSetup(data, doc, opts), rng = mulberry32(opts.seed);
   const people: Person[] = [];
   const every = Math.max(1, opts.every ?? 10);
   for (let i = 0; i < opts.n; i++) {
@@ -484,13 +465,26 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
     if (opts.abort?.()) break;
   }
   const out = summarize(doc, people, o.startCost, { div: o.capDiv, steps: o.capSteps });
-  if (opts.firstTry && !opts.abort?.()) {
-    // 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun)
-    const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, opts.perBox === "field") : null;
-    const p = firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
-    out.firstTry = { end: p.end, cost: p.cost, restarts: p.restarts };
-  }
+  if (opts.firstTry && !opts.abort?.()) out.firstTry = firstTryOf(data, doc, opts, { o, aims, j });
   return out;
+}
+/** 回しの設定 (runTreeSteps と手分けの作業員 S-71i が同じここ。木が変わらない間は 1 回だけ作る) */
+export function runSetup(data: PatchData, doc: TreeDoc, opts: TreeRunOpts) {
+  const untilHit = opts.untilHit ?? new Set(Object.values(doc.boxes).filter((b) => b.hand?.repeat && b.hand.repeat.max == null).map((b) => b.id));
+  return { o: { price: opts.price, startCost: opts.startCost ?? 0, capDiv: opts.capDiv ?? defaultCapDiv(opts.price), capSteps: opts.capSteps ?? CAP_STEPS, start: opts.start, untilHit, onHand: opts.onHand, slice: opts.slice ?? 0, doneOk: opts.doneOk }, aims: opts.aims ?? aimsOf(data, doc), j: judgeMemo(data, doc) };
+}
+/** 人ごとの列 (perBox) の i 人目を最後まで (やり直し込み)。手分けの作業員 (S-71i) が呼ぶ。runTreeSteps の 1 人と同じ (slice は使わない) */
+export function personAt(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st: ReturnType<typeof runSetup>, i: number): Person {
+  const pick = boxStreams(opts.seed, i, doc, opts.perBox === "field"), rng = mulberry32(opts.seed);
+  let p: Person | null = null;
+  do { const g = runOne(data, doc, st.aims, st.j, rng, pick, { ...st.o, slice: 0 }); const q = holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); p = p ? mergeRetry(p, q) : q; } while (retryable(p));
+  return p;
+}
+/** 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun) */
+export function firstTryOf(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, { o, aims, j }: ReturnType<typeof runSetup>): NonNullable<TreeRunResult["firstTry"]> {
+  const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, opts.perBox === "field") : null;
+  const p = firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
+  return { end: p.end, cost: p.cost, restarts: p.restarts };
 }
 function runIn(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): TreeRunResult {
   const g = runTreeSteps(data, doc, opts);
