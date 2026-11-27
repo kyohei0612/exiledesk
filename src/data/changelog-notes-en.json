@@ -1,4 +1,10 @@
 {
+  "0.1.831": [
+    "Simulator tree in narrow windows (e.g. 390px wide): the right column no longer squeezes the tree (the goal panel opens as a drawer via \"◂ Goal\"). In the \"next craft\" window the shelf moves below the card, and the top toolbar (New, Copy, Mod list, Undo, Clear) wraps to the next line instead of being cut off",
+    "Simulator: the goal and mod-picking screens now note that any elemental resistance can be targeted with a repeated target mod, and the \"next craft\" window notes that you can pick several target mods. The confusing \"Note\" banner at the top of the mod-picking screen is gone",
+    "Simulator: when a review card is open, the role tags on boxes (\"1st lap\", \"In the loop\", etc.) now sit just outside the box's right edge (on the leftmost column they used to hide under the row labels)",
+    "Simulator tree: while zooming out (wheel or pinch), buttons and \"+\" marks in boxes now resize once after you stop, so zooming stays smooth even on slower PCs"
+  ],
   "0.1.830": [
     "Simulator \"next craft\" window: target mods now list prefixes before suffixes (with 2+ fracture candidates, prefixes could appear after suffixes)",
     "When pasting item text, alloy \"explicit resistance modifier magnitude\" is now counted (boosted resistances read as their original tier)",

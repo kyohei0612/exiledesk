@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.831 シミュの木を狭い窓で開いた時に右の列が木を潰さない S-94hx2 (narrowTree)・元素耐性の繰り返し狙いと複数選択の一言・注意の帯を消す S-22h (orAimNote)・要確認の箱の札を枠の右の外に S-201 ④ (confirmTagIn)・縮める時の箱の中のボタンの大きさを縮め終わってから 1 回 S-71b ㉔ (zoomSettle)。オーナー 11-28「出しておk」、ブラック 191
+  "narrowTree", "orAimNote", "confirmTagIn", "zoomSettle",
   // 0.1.830 デイリーの初心者で 1 時間何もしていない人を挑戦中に数えない D-50g2 (dailyIdle)・シミュの 100 人回しの止まりのカードを見出しと直し方だけに S-72h (stopShort)・木の拡大縮小を軽く S-71b ㉕ (treeNoHas、tree-side-has.css を消し CSS の印を :root に戻した)。オーナー 11-28「軽くする奴は見た目のやつやないから終わり次第だして」、ブラック 190
   "dailyIdle", "stopShort", "treeNoHas",
   // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに S-201 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188
