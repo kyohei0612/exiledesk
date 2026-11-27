@@ -70,8 +70,8 @@ export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, 
   if (mid && goneOn()) return goneTag(modText(m), title);
   return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
-/** 低い段の行の色 (r,g,b)。色はオーナーの決め待ち (11-28「何色がイイかな」)。開発の手元だけ ?lowRgb=r,g,b で試せる (決まったら消す) */
-const LOW_RGB = (import.meta.env.DEV && typeof location !== "undefined" && new URLSearchParams(location.search).get("lowRgb")) || "226,226,226";
+/** 低い段の行の色 (r,g,b) = 薄い紫 (オーナー 11-28「紫で」、6 案の E) */
+const LOW_RGB = "205,182,245";
 /**
  * 完成形の狙い a の系統で a に当たらない MOD の行 (S-33g ④、スイッチ lowTierBranch。切ると前の札「外れ MOD (低ティア)」)。11-28 オーナー「狙いがT3ならT4以下ってまず左は表示して、
  * そのT4のMODを表示。で右側に低ティアMODって白色で書こうかそのMOD、ティア全て白で」:
