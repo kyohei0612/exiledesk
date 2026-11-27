@@ -92,7 +92,26 @@ export const dailyHit = (data: PatchData, m: StageMod, a: { modId: string; tier:
  */
 const unmetOf = <A extends { modId: string; tier: number }>(data: PatchData, mods: readonly StageMod[], aims: readonly A[]): A[] =>
   unmetAims(data, mods, aims, { low: newJudgeNow(), ele: (a) => eleAim(data, a) });
-const holdsAll = (data: PatchData, mods: readonly StageMod[], aims: readonly { modId: string; tier: number }[]): boolean => unmetOf(data, mods, aims).length === 0;
+/**
+ * 初心者コースの完成を完成形との完全一致だけにする最初のお題の日 (D-39j、スイッチ dailyEasyExact)。出す時に本番に入った後の最初の 16:00 のお題に直す (今は仮)。
+ * 門より前の日のお題と、ハードのコースは今までどおり (狙いを全部持てば外れ MOD があっても完成)。開発版はどの日のお題でも効く
+ */
+export const EASY_EXACT_FROM = "2026-11-29";
+/** その挑戦 (お題の id か日付・コース) が完全一致で完成を見るか (D-39j) */
+export const exactOn = (day: string, course?: string | null): boolean =>
+  course === "easy" && flag("dailyEasyExact") && (DEV_BUILD || day.replace(/^d/, "") >= EASY_EXACT_FROM);
+/** 完全一致の時、品の MOD のうち完成形の狙いのどれにも当たらない物 (外れ MOD、D-39j)。狙いより MOD が多い時は当たっていても多い分を外れに数える */
+const extraOf = (data: PatchData, mods: readonly StageMod[], aims: readonly { modId: string; tier: number }[]): StageMod[] => {
+  const off = mods.filter((m) => !aims.some((a) => dailyHit(data, m, a)));
+  return off.length || mods.length <= aims.length ? off : mods.slice(aims.length);
+};
+const holdsAll = (data: PatchData, mods: readonly StageMod[], aims: readonly { modId: string; tier: number }[], exact = false): boolean =>
+  unmetOf(data, mods, aims).length === 0 && (!exact || !extraOf(data, mods, aims).length);
+/** その箱の見本の品の外れ MOD (完全一致の挑戦だけ、D-39j。それ以外と見本が読めない箱は無し) */
+export function extraMods(data: PatchData, doc: TreeDoc, boxId: string, aims: readonly { modId: string; tier: number }[], exact: boolean): StageMod[] {
+  if (!exact) return [];
+  try { const it = sampleOf(data, doc, boxId, 1).item; return extraOf(data, [...it.prefixes, ...it.suffixes], aims); } catch { return []; }
+}
 
 /**
  * 品がお題の品質 (D-03d) に届いているか = カタリストの種類が同じで % がお題以上。品質の無いお題 (q = null) はいつも届いている (今までどおり)。
@@ -112,16 +131,16 @@ export function qualityShort(data: PatchData, doc: TreeDoc, boxId: string, q: To
  * 完成の精査 (missingAims) は箱の見本の品 1 つを見るので、見本は満たすが着く人の一部は満たさない箱 (最後の手の ☑ の段がお題より緩い時など) を回す所で受ける。
  * 挑戦の画面 (DailyPlay の treeRunRig) と 16:00 の検算 (runCost) が同じここを呼ぶ。日の門 (NEW_JUDGE_FROM) より前の日のお題は undefined = 今までどおり全員完成
  */
-export const doneOkOf = (data: PatchData, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null): ((item: StageItem) => boolean) | undefined =>
-  // 品質のあるお題 (D-03d) は品質も見る (品質つきのお題は日の門 QUALITY_FROM の後にしか無いので、日の門に関係なく)
-  newJudgeNow() || q ? (item) => holdsAll(data, [...item.prefixes, ...item.suffixes], aims) && qualityMet(item, q) : undefined;
+export const doneOkOf = (data: PatchData, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null, exact = false): ((item: StageItem) => boolean) | undefined =>
+  // 品質のあるお題 (D-03d) は品質も見る (品質つきのお題は日の門 QUALITY_FROM の後にしか無いので、日の門に関係なく)。完全一致の挑戦 (D-39j) は外れ MOD の付いた人も完成に数えない
+  newJudgeNow() || q || exact ? (item) => holdsAll(data, [...item.prefixes, ...item.suffixes], aims, exact) && qualityMet(item, q) : undefined;
 
 /**
  * 完成の箱のうち、お題の狙いを段の下限まで全部持っていない物の id (D-35b)。シミュでは完成は人が決める (S-05) が、デイリーで完成に数えるのは狙いを満たした品だけ。
  * 箱の見本の品 (sampleOf) で見る。当たりの判定は dailyHit (シミュの isAimMod + 同じ文のエッセンスの版)
  */
-export function unmetDone(data: PatchData, doc: TreeDoc, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null): string[] {
-  return Object.values(doc.boxes).filter((b) => b.done === "main").filter((b) => missingAims(data, doc, b.id, aims).length > 0 || qualityShort(data, doc, b.id, q)).map((b) => b.id);
+export function unmetDone(data: PatchData, doc: TreeDoc, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null, /** 完全一致の挑戦 (D-39j、exactOn) は外れ MOD の付いた完成も満たさない */ exact = false): string[] {
+  return Object.values(doc.boxes).filter((b) => b.done === "main").filter((b) => missingAims(data, doc, b.id, aims).length > 0 || qualityShort(data, doc, b.id, q) || extraMods(data, doc, b.id, aims, exact).length > 0).map((b) => b.id);
 }
 /**
  * その箱の見本の品に足りないお題の狙い (D-35b)。完成の判定の物差しはここ 1 つ = unmetDone (提出・16:00 の検算) と、完成を押した時の精査 (D-35b ③、DailyPlay) が同じ物を呼ぶ。

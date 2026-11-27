@@ -19,6 +19,7 @@ import { cleanQuality, qualityOfSnap, qualityOn, topicQuality, type TopicQuality
 import { topicCard } from "../src/views/daily/daily-topic-card";
 import { easyAims } from "../src/views/daily/daily-gen";
 import { seedOfDay } from "../server/live/src/daily/time";
+import { flag } from "../src/web/release-flags";
 /** お題の知らせの絵の元 (D-85b)。手元の確かめが同じ関数で作れるよう出す */
 export { topicCard };
 export { loadPatchSync } from "./_htc-bridge-entry";
@@ -209,6 +210,21 @@ function closeDay(inp: RollInput, verify: Verify): Record<string, unknown> | nul
 
 export type RollOut = { body: Record<string, unknown>; log: string[] };
 
+/**
+ * 箱からお題の投稿を 1 つ選ぶ (D-84 ①②)。① その日の予定のベースの投稿 ② 無ければ箱の全部。
+ * スイッチ dailyBoxDraw の下では、①② とも候補の中からお題の日の種 (seedOfDay = お題の種と同じ式) で抽選する = 同じ日・同じ候補なら直す口 (--redo) でも同じ投稿、日が替われば別の目 (D-84b、オーナー 11-28「クラフト箱は本当にランダム？提出順になってる気がするが」)。
+ * 閉じている間は前の形 = ① は提出の一番前、② は日の番号の式
+ */
+export function pickBox<T extends { b: { item: string } }>(box: readonly T[], base: string | null, day: string, no: number): T | null {
+  const same = base ? box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === base) : [];
+  if (!flag("dailyBoxDraw")) return same[0] ?? (box.length ? box[Math.abs(Math.imul(no, 2654435761)) % box.length]! : null);
+  const from = same.length ? same : box;
+  // 日の種は似た字の日どうしで下の桁が偏るので、かき混ぜてから割る (murmur3 の仕上げ)
+  let h = seedOfDay(`box:${day}`);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); h = (h ^ (h >>> 16)) >>> 0;
+  return from.length ? from[h % from.length]! : null;
+}
+
 export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyOn = false): RollOut {
   const log: string[] = [];
   const body: Record<string, unknown> = {};
@@ -327,7 +343,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const planned = plan.find((p) => p.day === inp.target);
     const day = planned ? toFull(planned) : null;
     const box = checkedBox.filter((x) => x.status === "ok" && x.b.created < startAt(no) && boxModsOk(data, (JSON.parse(x.b.item) as { base: string }).base, x.aims)); // 箱は D-14e (スイッチ dailyBoxAnyMods の下では数を問わない)
-    const pick = box.find((x) => day && JSON.parse(x.b.item).base === day.base) ?? (box.length ? box[Math.abs(Math.imul(no, 2654435761)) % box.length]! : null);
+    const pick = pickBox(box, day?.base ?? null, inp.target, no);
     if (pick) {
       const it = JSON.parse(pick.b.item) as { base: string; ilvl: number; quality?: unknown };
       const cls = classOfBase(it.base);

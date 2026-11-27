@@ -11,7 +11,7 @@ import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { eleSlotsBack, toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import { fillTopicDoc, setGoalQuality } from "./daily-aims";
 import { eleSlotPrefer } from "./daily-ele";
-import { unmetDone } from "./daily-cost";
+import { exactOn, unmetDone } from "./daily-cost";
 import { slotsOf, TREE_N, type DailySlot, type DailyTry, type TreeRun } from "./daily-api";
 
 /** 文字の短い印 */
@@ -69,7 +69,7 @@ export function treeChoices(data: PatchData, x: DailyTry, docs: readonly (TreeDo
     const d = docs[i], started = slotStarted(sl);
     const kept: TreeRun | undefined = sl.run;
     const run = !started || !d ? null : i === cur ? curRun : kept && sl.tree && kept.key === hashText(sl.tree) ? { rate: kept.rate, cost: kept.cost } : null;
-    const unmet = started && d ? unmetDone(data, d, x.aims, x.quality).length : 0;
+    const unmet = started && d ? unmetDone(data, d, x.aims, x.quality, exactOn(x.topicId, x.course)).length : 0;
     return { i, started, run, unmet, ok: !!run && !unmet };
   });
 }

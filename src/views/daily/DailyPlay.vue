@@ -23,7 +23,7 @@ import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-mode
 import { eleMissText, setEleTopic } from "./daily-ele";
 import { isGenesis } from "./daily-check";
 import { liveAct, liveDoc, liveStart, liveStop } from "./daily-live";
-import { doneOkOf, fourOnlyOn, missingAims, perBoxOn, qualityShort, runNOf, setJudgeDay, topicPrice, unmetDone } from "./daily-cost";
+import { doneOkOf, exactOn, extraMods, fourOnlyOn, missingAims, perBoxOn, qualityShort, runNOf, setJudgeDay, topicPrice, unmetDone } from "./daily-cost";
 import { qualityWords } from "./daily-quality-words";
 import { tierRankLabel, type StageItem } from "../../services/craft-stage/engine";
 import { treeRunRig } from "../simulator/tree/use-tree-run";
@@ -197,18 +197,22 @@ watch(() => t.startPage.value, (p) => { if (treeOn.value && p) t.startPage.value
  * 開いた時に残っていた満たさない印 (古い挑戦の木) は外して知らせる。ほかの手を替えて後から満たさなくなった印は触らない (今までどおり提出の所で止まる。外すと「戻す」で戻れなくなる)。
  * 見るだけの木 (提出済み・諦めた・時間切れ) は触らない。シミュの部品は触らない (シミュでは完成は人が決める、S-05)。手を入れたら true
  */
+/** この挑戦は完成形との完全一致で完成を見るか (初心者コース、D-39j) */
+const exactOf = (x: DailyTry): boolean => exactOn(x.topicId, x.course);
 function doneGate(d: TreeDoc): boolean {
   const data = s.data.value, x = tryOf.value;
   if (!data || !x || over.value) return false;
   if (keepNote) keepNote = false; else doneNote.value = null;
-  const bad = unmetDone(data, d, x.aims, x.quality), opened = justOpened;
+  const ex = exactOf(x), bad = unmetDone(data, d, x.aims, x.quality, ex), opened = justOpened;
   justOpened = false;
   const fresh = opened ? bad : bad.filter((id) => !doneSeen.has(id));
   doneSeen = new Set(Object.values(d.boxes).filter((b) => b.done === "main" && !fresh.includes(b.id)).map((b) => b.id));
   if (!fresh.length) return false;
   keepNote = true;
   if (opened || !t.canUndo.value) {
-    doneNote.value = x.quality // 品質のあるお題は品質も (D-03d)
+    doneNote.value = ex // 初心者の完全一致 (D-39j)
+      ? tr(`完成形を満たさない「完成」の印を ${fresh.length} つ外しました。初心者コースで完成にできるのは、完成形と同じ MOD だけを持つ箱${x.quality ? `で ${qualityWords(x.quality)}の物` : ""}だけです。`, `Removed ${fresh.length} "finished" mark(s) that don't match the target item. In the Beginner course, only boxes with exactly the target mods${x.quality ? ` and ${qualityWords(x.quality)}` : ""} can be finished.`)
+      : x.quality // 品質のあるお題は品質も (D-03d)
       ? tr(`完成形を満たさない「完成」の印を ${fresh.length} つ外しました。デイリーで完成にできるのは、完成形の MOD を全部持ち、${qualityWords(x.quality)}の箱だけです。`, `Removed ${fresh.length} "finished" mark(s) that don't match the target item. In the daily challenge, only boxes with every target mod and ${qualityWords(x.quality)} can be finished.`)
       : tr(`完成形を満たさない「完成」の印を ${fresh.length} つ外しました。デイリーで完成にできるのは、完成形の MOD を全部持つ箱だけです。`, `Removed ${fresh.length} "finished" mark(s) that don't match the target item. In the daily challenge, only boxes with every target mod can be finished.`);
     t.edit((doc) => { for (const id of fresh) if (doc.boxes[id]) doc.boxes[id]!.done = null; });
@@ -216,7 +220,11 @@ function doneGate(d: TreeDoc): boolean {
     const miss = missingAims(data, d, fresh[0]!, x.aims).map((a) => `${eleMissText(data, a, t.aimShort({ modId: a.modId, tier: a.tier }))} (${tierRankLabel(a.tier)})`);
     // 品質が足りない時も同じ 1 行に (D-03d)
     if (x.quality && qualityShort(data, d, fresh[0]!, x.quality)) miss.push(qualityWords(x.quality));
-    doneNote.value = tr(`完成にできません。完成形に足りない MOD: ${miss.join("・")}`, `Can't mark this as finished. Missing from the target item: ${miss.join(", ")}`);
+    // 初心者の完全一致 (D-39j): 完成形に無い MOD が付いた箱は、その MOD を出す
+    const extra = extraMods(data, d, fresh[0]!, x.aims, ex).map((m) => `${tr(m.textJa, m.textEn)} (${m.tierName})`);
+    doneNote.value = !miss.length && extra.length
+      ? tr(`完成にできません。初心者コースは完成形と同じ MOD だけで完成です。完成形に無い MOD: ${extra.join("・")}`, `Can't mark this as finished. In the Beginner course, the item must have exactly the target mods. Not in the target item: ${extra.join(", ")}`)
+      : tr(`完成にできません。完成形に足りない MOD: ${miss.join("・")}${extra.length ? `。完成形に無い MOD: ${extra.join("・")}` : ""}`, `Can't mark this as finished. Missing from the target item: ${miss.join(", ")}${extra.length ? `. Not in the target item: ${extra.join(", ")}` : ""}`);
     t.undo();
   }
   return true;
@@ -258,13 +266,13 @@ watch([treeOn, tryOf, () => s.data.value], ([on, x, data]) => {
   if (treeRunRig.value && key === rigKey) return;
   rigKey = key;
   // 完成の箱に着いた人の品も見る (D-35b ④、検算と同じ物差し doneOkOf)。足りない人の着いた箱を控えて 1 行で知らせる
-  const ok = doneOkOf(data!, x!.aims, x!.quality);
+  const ok = doneOkOf(data!, x!.aims, x!.quality, exactOf(x!));
   const doneOk = ok && ((item: StageItem, box: string): boolean => { const r = ok(item); if (!r && !runUnmet.value.has(box)) runUnmet.value = new Set([...runUnmet.value, box]); return r; });
   treeRunRig.value = { seed: x!.seed!, price, startCost: 0, perBox: perBoxOn(props.topic.id), doneOk, n: runNOf(props.topic.id) }; // 箱ごとの乱数は D-58b の日から (検算と同じ)
 }, { immediate: true });
 onBeforeUnmount(() => { treeRunRig.value = null; setHandDoneOk(null); });
 // 次に打つ手の窓の「完成」はお題の完成形を満たす箱だけ出す (シミュの口 S-145i。物差しは完成を押した時の精査 doneGate と同じ)
-setHandDoneOk((d, id) => { const data = s.data.value, x = tryOf.value; return !!data && !!x && !over.value && !missingAims(data, d, id, x.aims).length && !qualityShort(data, d, id, x.quality); });
+setHandDoneOk((d, id) => { const data = s.data.value, x = tryOf.value; return !!data && !!x && !over.value && !missingAims(data, d, id, x.aims).length && !qualityShort(data, d, id, x.quality) && !extraMods(data, d, id, x.aims, exactOf(x)).length; });
 // 別の場所の木を持ち込まない (D-36): 貼り付けは入力欄の外では届かせない
 const noPaste = (e: ClipboardEvent): void => { if (!(e.target as HTMLElement | null)?.closest?.("input, textarea")) e.stopPropagation(); };
 window.addEventListener("paste", noPaste, true);
@@ -302,7 +310,7 @@ watch(run, (r) => { if (!r && runUnmet.value.size) runUnmet.value = new Set(); }
 /** 今も完成の印のある箱だけ数える (印を外した・失敗に替えた箱は知らせない) */
 const runUnmetN = computed(() => (run.value ? [...runUnmet.value].filter((id) => t.doc.value.boxes[id]?.done === "main").length : 0));
 /** お題の狙いを満たさない完成の箱 (D-35b)。あれば提出できない (シミュでは完成は人が決めるが、デイリーで完成に数えるのは狙いを満たした品だけ) */
-const unmet = computed(() => (treeOn.value && s.data.value && tryOf.value ? unmetDone(s.data.value, t.doc.value, tryOf.value.aims, tryOf.value.quality) : []));
+const unmet = computed(() => (treeOn.value && s.data.value && tryOf.value ? unmetDone(s.data.value, t.doc.value, tryOf.value.aims, tryOf.value.quality, exactOf(tryOf.value)) : []));
 /** 提出の確かめと結果の窓 (D-35c)。出したら挑戦は終わり */
 const asking = ref<{ cost: number | null; rate: number } | null>(null);
 /** 開発版の見本の「終わった後の結果」(dev=done) */
