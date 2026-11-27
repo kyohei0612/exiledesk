@@ -7,10 +7,10 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | goneTag (S-27h、オーナー 11-27「見た目OK」) | 6c7c0b460・8f0096080 | シミュのツリーで残したい MOD を選ぶ手 (消去・カオスなど) を持った時、チェックの無い MOD を「外れ MOD」と書かず名前のまま出し、横に「消えてもいい」の札を付けるように | In the simulator tree, when holding a craft that lets you pick mods to keep (Annulment, Chaos, etc.), unchecked mods now keep their names with a small "May go" tag instead of showing as "Bad mod" |
-| lastOneHand (S-28m、オーナー 11-28「見た目おｋ」) | 87e42c38c・e9834ef60 | シミュのツリーで、消去の後に消せる MOD が最後の 1 つになった箱は、前の段へ自動で戻さず次の手を自分で置けるように (同じ手なら同じ枠へ戻る) | In the simulator tree, a box where only one removable mod is left after Annulment no longer jumps back automatically; you choose the next craft yourself (the same craft still loops back to the same box) |
-| goneMiss (S-27i、オーナー 11-28「見た目おｋ」) | 87e42c38c・e9834ef60 | シミュのツリーで、MOD が 1 つだけでチェックを出せない手 (カオスなど) も、その MOD は「消えてもいい」として数えるように (カードにも札) | In the simulator tree, a craft on an item with a single mod (no checkbox to show) now counts that mod as "May go" too, with the tag on the card |
-| foldLate (S-51d、オーナー 11-28「見た目おｋ」) | 0f57ff5fc | シミュのツリーを開いた時、同じ中身で同じ手の箱が 2 つ残らず 1 つにまとまるように | In the simulator tree, boxes with the same item and the same craft are now merged into one when a tree is opened |
-| confirmOne (S-201 ④、オーナー 11-28「見た目おｋ」) | 9087278ac | シミュの最終チェックで要確認のカードを開いた時、照らす箱を輪の入口の箱 1 つだけに | In the simulator's final check, opening a "to review" card now highlights only the box where the loop starts |
+| lastOneHand (S-28m、オーナー 11-28「見た目おｋ」) | 7fc3969ce・b494fbfc0 | シミュのツリーで、消去の後に消せる MOD が最後の 1 つになった箱は、前の段へ自動で戻さず次の手を自分で置けるように (同じ手なら同じ枠へ戻る) | In the simulator tree, a box where only one removable mod is left after Annulment no longer jumps back automatically; you choose the next craft yourself (the same craft still loops back to the same box) |
+| goneMiss (S-27i、オーナー 11-28「見た目おｋ」) | 7fc3969ce・b494fbfc0 | シミュのツリーで、MOD が 1 つだけでチェックを出せない手 (カオスなど) も、その MOD は「消えてもいい」として数えるように (カードにも札) | In the simulator tree, a craft on an item with a single mod (no checkbox to show) now counts that mod as "May go" too, with the tag on the card |
+| foldLate (S-51d、オーナー 11-28「見た目おｋ」) | 6787835d5 | シミュのツリーを開いた時、同じ中身で同じ手の箱が 2 つ残らず 1 つにまとまるように | In the simulator tree, boxes with the same item and the same craft are now merged into one when a tree is opened |
+| confirmOne (S-201 ④、オーナー 11-28「見た目おｋ」) | 745c30bf0 | シミュの最終チェックで要確認のカードを開いた時、照らす箱を輪の入口の箱 1 つだけに | In the simulator's final check, opening a "to review" card now highlights only the box where the loop starts |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
