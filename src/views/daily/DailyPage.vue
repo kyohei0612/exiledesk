@@ -197,7 +197,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
         </div>
       </div>
       <div v-else-if="topic" class="g-panel daily-board one">
-        <button type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+        <button type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
         <DailyHero :topic="topic" :today="topic.id === todayId()" :now="now" />
       </div>
       <p v-else class="daily-note">{{ tr("このお題はまだ無い。お題は毎日 16:00 に出る。", "This challenge isn't out yet. A new one opens every day at 16:00 JST.") }} <button type="button" class="g-btn sm" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button></p>

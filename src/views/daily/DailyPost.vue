@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
+import { flag, type Flag } from "../../web/release-flags";
 import { tr } from "../../i18n/lang";
 import { baseArt } from "../../components/art/base-art";
 import { craftStage as s } from "../../state/craft-stage";
@@ -106,7 +107,7 @@ const failText = (e: BoxError): string =>
     <CraftStage class="min-w-0 !h-auto !overflow-visible" />
   </div>
   <div v-else data-daily-post class="daily-post">
-    <button v-if="!sent && !item" type="button" class="g-btn sm daily-post-back" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+    <button v-if="!sent && !item" type="button" class="g-btn sm daily-post-back" data-daily-back @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
     <template v-if="sent">
       <h2 class="g-brush daily-post-title">{{ sent.status === "no" ? tr("投稿は通らなかった", "The post was rejected") : tr("箱に入った", "Added to the craft box") }}</h2>
       <p v-if="sent.status === 'no'" data-daily-post-why class="mb-4 text-[15px]">{{ sent.why === "bad-word" ? tr("名前か一言に使えない言葉がある。言葉を直して投稿し直す。", "The name or note has a banned word. Change it and post again.") : sent.why === "not-full" ? notFull() : sent.why === "no-mods" ? tr("お題にできる MOD が無い。", "No usable mods.") : sent.why === "genesis-2" ? genesisWhy() : sent.why === "no-normal" ? tr("ジュエルはお題にできない (ノーマルの無いベース。デイリーは白い品から始める)。", "Jewels can't be daily topics (no normal rarity; the daily starts from a plain base).") : sent.why }}</p>
@@ -135,7 +136,7 @@ const failText = (e: BoxError): string =>
       <p v-if="block" data-daily-post-block class="mb-3 text-[14px] text-[var(--exile-color-signal-down)]">{{ block }}</p>
       <p v-if="redoWhy" data-daily-post-redo-why class="mb-3 text-[14px] text-[var(--exile-color-signal-down)]">{{ redoWhy }}</p>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="g-btn" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+        <button type="button" class="g-btn" data-daily-back @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
         <button type="button" class="g-btn" data-daily-post-redo :title="tr('この品をデイリーの中のエミュレーターに載せて作り替える (エミュレーターのタブの品は変わらない)', 'Load this item into the Emulator inside Daily and rework it (your Emulator tab item is untouched)')" @click="redo">{{ tr("エミュレーターで作り直す", "Rework in the Emulator") }}</button>
         <button type="button" class="g-btn-red" data-daily-post-send :disabled="!!block || sending" @click="send">{{ tr("投稿する", "Post") }}</button>
       </div>

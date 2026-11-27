@@ -374,7 +374,7 @@ const REFUSED: Record<StartError, () => string> = {
     <p>{{ tr("挑戦は幅の広い画面 (PC) で。始めた挑戦の時間は止まらない。", "Open on a wider screen (PC) to take the challenge. A started challenge keeps its clock running.") }}</p>
     <!-- スマホの端末は「PC 版を表示して挑戦」で、このページのまま PC の画面にして始める (D-70c、スイッチ dailyPcView) -->
     <div class="mt-2"><PcPlayButton /></div>
-    <button type="button" class="g-btn sm mt-2" data-daily-leave @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
+    <button type="button" class="g-btn sm mt-2" data-daily-leave @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
   </div>
   <!-- data-daily-bar-tools (D-40b、スイッチ dailyBarTools): 木の帯の新規・コピーを daily-skin.css で隠す印 -->
   <div v-else data-daily-play :data-daily-heat="heat || undefined" :data-daily-tree="treeOn || undefined" :data-daily-phone-pc="pcViewOn || undefined" :data-daily-bar-tools="flag('dailyBarTools' as Flag) || undefined">
