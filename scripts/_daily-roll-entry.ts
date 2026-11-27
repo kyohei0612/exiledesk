@@ -220,7 +220,8 @@ export function pickBox<T extends { b: { item: string } }>(box: readonly T[], ba
   // 出す前に 1 回だけ新しい引き方で置き直す時は DAILY_BOX_DRAW=1 (直す口 --redo と一緒、オーナー 11-28「今回のクラフト箱も再度抽選で決めてくれ」)
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DAILY_BOX_DRAW === "1";
   if (!flag("dailyBoxDraw") && !env) return same[0] ?? (box.length ? box[Math.abs(Math.imul(no, 2654435761)) % box.length]! : null);
-  const from = same.length ? same : box;
+  // 候補は id の順に並べてから引く (箱の並びは直す口で戻した投稿が前に来るなどで替わるので、並びに引きの目を左右させない)
+  const from = [...(same.length ? same : box)].sort((x, y) => ((x.b as { id?: string }).id ?? "").localeCompare((y.b as { id?: string }).id ?? ""));
   // 日の種は似た字の日どうしで下の桁が偏るので、かき混ぜてから割る (murmur3 の仕上げ)
   let h = seedOfDay(`box:${day}`);
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); h = (h ^ (h >>> 16)) >>> 0;

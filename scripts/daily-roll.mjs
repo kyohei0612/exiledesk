@@ -140,6 +140,8 @@ moreAndAgain();
  */
 async function pingTopic() {
   if (!body.topic) return;
+  // 置き直しの後の知らせを後で手で出す時は DAILY_NO_PING=1 (知らせの文を決めてから POST /daily/topic-ping を叩く、11-28)
+  if (process.env.DAILY_NO_PING === "1") { console.log("お題の知らせ (D-85b): DAILY_NO_PING=1 なので出さない (後で topic-ping を叩く)"); return; }
   try {
     const r = await fetch(`${BASE}/daily/topic-ping`, { method: "POST", signal: AbortSignal.timeout(15000) });
     console.log(`お題の知らせ (D-85b): ${r.status} ${(await r.text()).slice(0, 120)}`);
