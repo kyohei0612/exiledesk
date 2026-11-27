@@ -11,6 +11,8 @@ import { backOf, type ConfirmGroup } from "../../../services/simulator/tree/tree
 import { stepOf } from "../../../services/simulator/tree/tree-goal-stop";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { handLabel, headOf, outName } from "./tree-names";
+import { CATALYSING } from "../../../services/simulator/tree/tree-hands";
+import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 
 /** 今カードを開いている要確認の輪の箱 (null = 照らさない) */
 export const confirmFocus = ref<{ key: string; boxes: readonly string[] } | null>(null);
@@ -24,6 +26,8 @@ export interface ConfirmWords {
   why: string;
   /** 直し方 (黄色の行) */
   fix: string;
+  /** 見出しの手の後ろ (既定「から先が完成に進まない」。止まる ↩ は「で止まる人がいる」) */
+  tail: string;
 }
 
 /** 箱の題 (木の札と同じ字)。スタートは「スタート」 */
@@ -47,13 +51,35 @@ export function shownGroup(doc: TreeDoc, g: ConfirmGroup, drawn: (id: string) =>
   return { ...g, head: alt, boxes: [alt, ...g.boxes.filter((id) => id !== alt)], ...(g.aimBox ? { aimBox: alt } : {}) };
 }
 
+/** 寄る箱 (照らす箱)。止まる ↩ (stopAt) の ↩ の箱が重ねた後ろで描かれていなければ、止まる手の箱へ */
+export const goOf = (g: ConfirmGroup, drawn: (id: string) => boolean): string => (g.stopAt && !drawn(g.head) ? g.stopAt : g.head);
+
 /** 要確認 1 つの言葉。drawn = 木に描かれている箱か (描かれていない戻り先は「重ねた後ろの箱」と書き添える) */
 export function confirmWords(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable<TreeDoc["boxes"][string]["aim"]>) => string, drawn: (id: string) => boolean = () => true): ConfirmWords {
+  const w = confirmWordsOf(doc, g, aimShort, drawn);
+  return { ...w, tail: w.tail || tr(" から先が完成に進まない", ": nothing after it reaches done") };
+}
+function confirmWordsOf(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable<TreeDoc["boxes"][string]["aim"]>) => string, drawn: (id: string) => boolean): Omit<ConfirmWords, "tail"> & { tail?: string } {
   const box = (id: string) => doc.boxes[id];
   const head = box(g.head), step = stepOf(doc, g.head);
   const hand = head?.hand ? handLabel(head.hand) : tr("箱", "box");
   const at = (id: string): string => tr(`${stepOf(doc, id)} 段目「${titleOf(doc, id, aimShort)}」`, `step ${stepOf(doc, id)} "${titleOf(doc, id, aimShort)}"`)
     + (drawn(id) ? "" : tr(" (重ねた後ろの箱)", " (the box stacked behind)"));
+  // 止まる ↩ (S-60f、11-28 オーナー「止まる枝があるなら要確認」): 品質を使い切った品が ↩ で戻り、下の触媒のお告げで止まる。見出しは止まる手
+  if (g.stopAt) {
+    const stop = box(g.stopAt), to = backOf(doc, g.head)[0], cat = nameOfKey(CATALYSING, null);
+    const stopHand = stop?.hand ? handLabel(stop.hand) : tr("箱", "box");
+    return {
+      step: stepOf(doc, g.stopAt), hand: stopHand, tail: tr(" で止まる人がいる (↩ で戻った 2 周目)", ": runs that came back (↩) stop here"),
+      path: [
+        tr(`① 前の${cat}で品質を使った品が ${at(g.head)} に入る`, `① An item whose quality was used by the earlier ${cat} lands in ${at(g.head)}`),
+        to ? tr(`② ↩ ${at(to)} へ戻る (品質は 0 のまま)`, `② ↩ Back to ${at(to)} (quality still 0)`) : tr("② ↩ で戻る (品質は 0 のまま)", "② ↩ Back (quality still 0)"),
+        tr(`③ ${at(g.stopAt)} の ${stopHand} が品質が無くて打てず、そこで止まる`, `③ ${stopHand} at ${at(g.stopAt)} needs quality, so the run stops there`),
+      ],
+      why: tr(`1 周目は品質があるので通れるが、↩ で戻った 2 周目の人は品質が無く、${cat}が打てない`, `The first lap has quality and passes, but runs that come back (↩) have none, so ${cat} can't be used`),
+      fix: tr(`直し方: 戻り先とその手の間にカタリストの手を置くか、カタリストの手の前の箱へ戻す`, `Fix: add a catalyst craft between the return target and that craft, or return to a box before the catalyst craft`),
+    };
+  }
   // ↩ の行き先 (輪の中の箱から出る物。狙い無しのカオスは打った後の結果の箱から)
   const backs = (ids: readonly string[]): Array<{ from: string; to: string }> => ids.flatMap((id) => backOf(doc, id).map((to) => ({ from: id, to })));
   if (g.aimBox) {

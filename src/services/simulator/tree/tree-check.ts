@@ -25,7 +25,7 @@ import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag, type Flag } from "../../../web/release-flags";
 import { fluxPending, goalFluxOf } from "./tree-goal-flux";
 
-type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap";
+type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap" | "catBack";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
 /** 合格を止めない知らせ: 戻り先と外れの体だけ違う (S-73)・完成にしていない完成の箱 (S-77、印は付けるが止めない) */
 export const NOTICE_KINDS: readonly CheckKind[] = ["shapeBody", "unfinished", "frameMiss", "frameDone", "frameMix"];
@@ -37,7 +37,7 @@ export const isNotice = (k: CheckKind): boolean => NOTICE_KINDS.includes(k) && !
  */
 export const blocksRun = (k: CheckKind): boolean => k === "open" || k === "runeMiss" || (k === "frameMix" && flag("wayBranch")); // 刺し忘れのルーンの止まりも未設定 (S-201d)
 /** text = 1 行の要約、detail = 開いた時だけ出す詳しい文 (止まりの訳、11-08) */
-export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string }
+export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string; /** (catBack) 戻った人が止まる箱 (戻り先から下の触媒のお告げの手) */ stopAt?: string }
 
 /** 精査の進み (walk = 5 人を辿る、run = 30 人回す) */
 export interface CheckProgress { phase: "walk" | "run"; n: number; of: number; /** ここまでに見つかった穴 (辿った人から順に足す、10-22 オーナー「読み込みながら徐々に出す」) */ partial: CheckIssue[] }
@@ -182,7 +182,8 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, C
     const s = sampleOf(data, doc, b.id, 1);
     if (s.note === "none" || s.note?.startsWith("cant:") || (catQ(s.item) && !catUsedAbove(doc, b.id))) continue;
     const at = catOmenBelow(doc, to.id);
-    if (at && !out.some((x) => x.boxId === b.id && x.kind === "open")) add(b.id, "open", tr(`戻った品は品質が無い (前の${nameOfKey(CATALYSING, null)}で使った) ので、戻り先から下の${depthOf(doc, at)}段目の${nameOfKey(CATALYSING, null)}が打てない (2 周目の人はそこで止まる)。直し方: 戻り先とその手の間にカタリストの手を置くか、カタリストの手の前の箱へ戻す`, `This item has no quality left (used by the earlier ${nameOfKey(CATALYSING, null)}), so the ${nameOfKey(CATALYSING, null)} at row ${depthOf(doc, at)} below the return target can't be used (second-lap runs stop there). Fix: add a catalyst craft between the return target and that craft, or return to a box before the catalyst craft`));
+    // 未設定でなく要確認 (オーナー 11-28「んまぁ未設定ではないよね？止まる枝があるなら要確認かなどっちかっていうと」。止まるのは 2 周目の人だけで、木の形は組めている)
+    if (at && !out.some((x) => x.boxId === b.id && (x.kind === "open" || x.kind === "catBack"))) { add(b.id, "catBack", tr(`戻った品は品質が無い (前の${nameOfKey(CATALYSING, null)}で使った) ので、戻り先から下の${depthOf(doc, at)}段目の${nameOfKey(CATALYSING, null)}が打てない (2 周目の人はそこで止まる)。直し方: 戻り先とその手の間にカタリストの手を置くか、カタリストの手の前の箱へ戻す`, `This item has no quality left (used by the earlier ${nameOfKey(CATALYSING, null)}), so the ${nameOfKey(CATALYSING, null)} at row ${depthOf(doc, at)} below the return target can't be used (second-lap runs stop there). Fix: add a catalyst craft between the return target and that craft, or return to a box before the catalyst craft`)); const last = out[out.length - 1]; if (last?.boxId === b.id && last.kind === "catBack") last.stopAt = at; }
   }
 
   // 0b の続き (S-201d): 戻り先のすぐの手は打てても、戻り先に差さっているルーンがこの箱の品に無く、そのルーンが無いと戻り先から下の手が打てない
@@ -304,7 +305,7 @@ function catOmenBelow(doc: TreeDoc, id: string): string | null {
   }
   return null;
 }
-const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, noDone: 6 };
+const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, catBack: 5, noDone: 6 };
 function ranked(list: readonly CheckIssue[]): CheckIssue[] {
   return list.map((x, i) => ({ x, i })).sort((a, z) => (RANK[a.x.kind] ?? 9) - (RANK[z.x.kind] ?? 9) || a.i - z.i).map((v) => v.x);
 }

@@ -9,8 +9,8 @@ import { blocksRun, type CheckIssue } from "./tree-check";
 import type { TreeDoc } from "./tree-model";
 import { MATCH, RESTART } from "./tree-shape";
 
-/** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス) */
-const KINDS = new Set<string>(["loop", "noDone", "noAimSwap"]);
+/** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス・品質の無い 2 周目が触媒のお告げで止まる ↩ = catBack、S-60f 11-28) */
+const KINDS = new Set<string>(["loop", "noDone", "noAimSwap", "catBack"]);
 /** この知らせは要確認か */
 export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind);
 /**
@@ -20,7 +20,8 @@ export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.k
 export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) && blocksRun(x.kind);
 
 /** 要確認 1 つ (輪・道 1 つ)。key = 頭の箱 + まとまりの箱 (木を変えて顔ぶれが変わると別の要確認 = 見た印も外れる) */
-export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string }
+export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string;
+  /** (catBack) 品質の無い 2 周目の人が止まる触媒のお告げの手の箱。頭 = 止まる人が通る ↩ の箱 (S-60f、11-28) */ stopAt?: string }
 
 const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
 /** 箱の手の名前 (画面は品のベースから引く口を渡す = ルームの名前も出る。無ければデータの名前) */
@@ -37,8 +38,18 @@ export const backOf = (doc: TreeDoc, id: string): string[] => {
 export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null | undefined, nameOf: (key: string) => string = (k) => nameOfKey(k, null)): ConfirmGroup[] {
   // 完成の箱が 1 つも無い木の「完成の箱がまだありません」(noDone) は輪・道でなく組みかけなので数えない
   if (!Object.values(doc.boxes).some((b) => b.done === "main")) return [];
-  const hit = (issues ?? []).filter((x) => isConfirm(x) && doc.boxes[x.boxId]);
-  if (!hit.length) return [];
+  const all = (issues ?? []).filter((x) => isConfirm(x) && doc.boxes[x.boxId]);
+  if (!all.length) return [];
+  // 止まる ↩ (catBack) は輪・道とまとめず 1 つずつ (直すのはその ↩ の箱、止まるのは下の触媒のお告げ)
+  const cat = all.filter((x) => x.kind === "catBack" && x.stopAt && doc.boxes[x.stopAt]).map((x): ConfirmGroup => {
+    const stop = x.stopAt!, stopStep = depthOf(doc, stop) + 1;
+    return {
+      key: `cat:${x.boxId}:${stop}`, head: x.boxId, boxes: [x.boxId, stop], stopAt: stop,
+      title: tr(`${depthOf(doc, x.boxId) + 1} 段目の ↩ で戻った人が ${stopStep} 段目の${nameIn(doc, stop, nameOf)}で止まります`, `Runs returning (↩) from step ${depthOf(doc, x.boxId) + 1} stop at the ${nameIn(doc, stop, nameOf)} on step ${stopStep}`),
+      why: x.text,
+    };
+  });
+  const hit = all.filter((x) => x.kind !== "catBack");
   const ids = new Set(hit.map((x) => x.boxId));
   const noAim = new Set(hit.filter((x) => x.kind === "noAimSwap").map((x) => x.boxId));
   // まとまり = 要確認の箱どうしを親子・↩ でつないだ物 (完成に着かない箱は下も ↩ の先も完成に着かないので、輪 1 つ・道 1 つが 1 つにまとまる)
@@ -77,5 +88,5 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
           : tr(`外れが ↩ で ${topStep} 段目の${topName}へ戻るだけで、完成の箱へ着く道が無い`, `Misses only return (↩) to the ${topName} on step ${topStep}; no way to a done box`)
         : tr("行き先が失敗か決めていない箱で終わり、完成の箱へ着く道が無い", "Every path ends in a fail or an undecided box; no way to a done box");
     return { key: `${head}:${[...boxes].sort().join(",")}`, head, boxes: sorted, title, why, ...(aimBox ? { aimBox } : {}) };
-  }).sort((a, z) => cmp(a.head, z.head));
+  }).concat(cat).sort((a, z) => cmp(a.head, z.head));
 }

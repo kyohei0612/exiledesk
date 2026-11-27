@@ -9,7 +9,7 @@ import { tr } from "../../../i18n/lang";
 import type { ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { flag, type Flag } from "../../../web/release-flags";
-import { confirmFocus, confirmWords, shownGroup } from "./confirm-focus";
+import { confirmFocus, confirmWords, goOf, shownGroup } from "./confirm-focus";
 import { useTree } from "./use-tree";
 import TreeRunCard from "./TreeRunCard.vue";
 
@@ -35,7 +35,7 @@ const words = computed(() => (shown.value && props.doc ? confirmWords(props.doc,
 /** (S-201 ④、スイッチ confirmOne。表 FLAGS の行はデザインの持ち場なので足すまで as Flag で読む) 照らすのは輪の入口の箱 (頭) 1 つだけ (オーナー 11-27「複数選ばれちゃってる」) */
 const oneOn = flag("confirmOne" as Flag);
 // カードを開いている間だけ輪の箱を照らす (見た物も開いていれば照らす)
-watch(() => (shown.value ? `${shown.value.key}|${shown.value.head}` : null), (k) => { confirmFocus.value = k && shown.value ? { key: k, boxes: oneOn ? [shown.value.head] : shown.value.boxes } : null; }, { immediate: true });
+watch(() => (shown.value ? `${shown.value.key}|${shown.value.head}` : null), (k) => { confirmFocus.value = k && shown.value ? { key: k, boxes: oneOn ? [goOf(shown.value, drawn)] : shown.value.boxes } : null; }, { immediate: true });
 onBeforeUnmount(() => { confirmFocus.value = null; });
 /** 次の要確認へ (まだ見ていない物を先に。全部見たら順に回る) */
 function next(): void {
@@ -44,7 +44,7 @@ function next(): void {
   let i = (at.value + 1) % n;
   for (let k = 0; k < n && left.value && props.acked.has(props.groups[i]!.key); k++) i = (i + 1) % n;
   at.value = i;
-  emit("go", cardOn && props.doc ? shownGroup(props.doc, props.groups[i]!, drawn).head : props.groups[i]!.head);
+  emit("go", cardOn && props.doc ? goOf(shownGroup(props.doc, props.groups[i]!, drawn), drawn) : props.groups[i]!.head);
 }
 function keep(): void {
   if (!card.value) return;
@@ -59,15 +59,15 @@ function keep(): void {
     <div v-if="card && words" data-tree-confirm-card data-confirm-card-v2 :data-seen="seen ? '' : undefined" class="pointer-events-auto absolute bottom-full left-1/2 mb-2 w-[min(560px,calc(100vw-48px))] -translate-x-1/2 rounded-lg bg-[#1a0f10]/95 shadow-[0_6px_24px_rgba(0,0,0,0.55)]" :class="seen ? 'opacity-70' : ''">
       <button type="button" data-tree-confirm-close class="absolute right-1.5 top-1.5 z-10 rounded px-1 text-[14px] leading-none text-red-100/50 hover:text-red-50" :aria-label="tr('閉じる', 'Close')" @click="at = -1">✕</button>
       <TreeRunCard plain tone="stop" class="!mt-0 !p-2" :n="words.step" :unit="tr('段目', '')" :label="tr('要確認', 'review')">
-        <span class="pr-5">{{ tr(`${words.step} 段目 `, `Step ${words.step} `) }}<span class="text-sky-300">{{ words.hand }}</span>{{ tr(" から先が完成に進まない", ": nothing after it reaches done") }}<span v-if="seen" class="ml-1.5 font-normal text-emerald-300/80">{{ tr("✓ 見た", "✓ Seen") }}</span></span>
+        <span class="pr-5">{{ tr(`${words.step} 段目 `, `Step ${words.step} `) }}<span class="text-sky-300">{{ words.hand }}</span>{{ words.tail }}<span v-if="seen" class="ml-1.5 font-normal text-emerald-300/80">{{ tr("✓ 見た", "✓ Seen") }}</span></span>
         <!-- 上段に訳と直し方、①②③ の輪の道は「詳細」で開く (既定は閉じ。オーナー 11-27「アドバイスと直し方を上段にもっていって詳細ボタンで１から３を開くようにしようか」) -->
         <template #more>
           <span data-confirm-why class="block font-bold">{{ words.why }}</span><span data-confirm-fix class="mt-0.5 block text-amber-200">{{ words.fix }}</span>
-          <button type="button" data-tree-confirm-detail class="mt-1 block text-[11px] text-red-200/80 underline-offset-2 hover:text-red-50 hover:underline" :aria-expanded="detail" @click="detail = !detail">{{ detail ? tr("▾ 詳細を閉じる", "▾ Hide details") : tr("▸ 詳細 (輪の道 ①〜③)", "▸ Details (the loop, ①–③)") }}</button>
+          <button type="button" data-tree-confirm-detail class="mt-1 block text-[11px] text-red-200/80 underline-offset-2 hover:text-red-50 hover:underline" :aria-expanded="detail" @click="detail = !detail">{{ detail ? tr("▾ 詳細を閉じる", "▾ Hide details") : shown?.stopAt ? tr("▸ 詳細 (止まる道 ①〜③)", "▸ Details (the path, ①–③)") : tr("▸ 詳細 (輪の道 ①〜③)", "▸ Details (the loop, ①–③)") }}</button>
           <span v-if="detail" data-confirm-paths class="mt-1 block border-t border-red-300/20 pt-1"><span v-for="(l, i) in words.path" :key="i" data-confirm-path class="block text-[11px] leading-snug text-red-100/75">{{ l }}</span></span>
         </template>
         <template v-if="!seen" #foot>
-          <button type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown?.head ?? card.head)">{{ tr("その箱へ", "Go to box") }}</button>
+          <button type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown ? goOf(shown, drawn) : card.head)">{{ tr("その箱へ", "Go to box") }}</button>
           <button v-if="shown?.aimBox" type="button" data-tree-confirm-hand class="g-btn sm" @click="emit('hand', shown!.aimBox!)">{{ tr("手を開いて ☑ を付ける", "Open the craft and tick a target") }}</button>
           <button type="button" data-tree-confirm-keep class="g-btn sm" :title="tr('この輪を残したまま回せるようにする (回した結果の沼った場所に出る)', 'Keep this loop and allow running (it shows up where runs got stuck)')" @click="keep">{{ tr("このままでいい", "Keep as is") }}</button>
         </template>
