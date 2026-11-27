@@ -5,6 +5,7 @@
  */
 import { computed } from "vue";
 import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
+import { marketStore } from "../../../state/market-store";
 import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem } from "../../../services/craft-stage/engine";
 import { startRarityOf } from "../../../services/craft-stage/spec/judge";
@@ -209,7 +210,16 @@ export const startBaseWords = (): [string, string] => (noWhiteBase.value ? ["MOD
 /** 値段のキー (カレンシー・お告げ・骨・エッセンス・カタリスト) → 画面の言語の名前 (クラフト台の棚と同じ) */
 export const handName = (key: string): string => nameOfKey(key, baseItem.value);
 /** 値段のキー → 絵 (骨の絵も部位で変わるので木のベースで引く。前はクラフト台のアイテムで引いていた、10-28) */
-export const handIcon = (key: string): string => iconOfKey(key, baseItem.value);
+export const handIcon = (key: string): string => {
+  // 木のベースと相場の表が同じ間は鍵ごとに 1 回だけ引く (相場の行を毎回探すと、縮めるたびに札を描き直す大きな木で重い、S-71b ㉓)。
+  // 2 つを読むのは描き直しの見張りを前と同じに残すため
+  const it = baseItem.value, rows = marketStore.items.value;
+  if (iconMemo.item !== it || iconMemo.rows !== rows) { iconMemo.item = it; iconMemo.rows = rows; iconMemo.map.clear(); }
+  let v = iconMemo.map.get(key);
+  if (v === undefined) { v = iconOfKey(key, it); iconMemo.map.set(key, v); }
+  return v;
+};
+const iconMemo: { item: unknown; rows: unknown; map: Map<string, string> } = { item: null, rows: null, map: new Map() };
 
 /**
  * 手の中身を 1 つずつ (先に打つカタリスト・カレンシー (残す MOD・狙い無し・発現などの付け足し込み)・お告げ…)。

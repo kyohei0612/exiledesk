@@ -278,11 +278,16 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
    */
   // 手を置いて木の形 (箱の左・上の端) が変わった時も掛け直す (11-17、オーナー「Aでおｋ」。前は視点が動いた時だけで、置いた後の寄せの後に端より右に残り、掴んだ 1 歩目に左へ飛んだ)
   const shapeKey = (): string => { const ns = f.getNodes.value; let x = Infinity, y = Infinity; for (const n of ns) { if (n.position.x < x) x = n.position.x; if (n.position.y < y) y = n.position.y; } return `${ns.length}|${Math.round(x)}|${Math.round(y)}`; };
-  watch(() => `${f.viewport.value.x}|${f.viewport.value.y}|${f.viewport.value.zoom}|${shapeKey()}`, () => {
+  // 動かす・拡大する 1 歩ごとに木を全部辿らない (S-71b ㉓): 木が変わらず (doc の知らせ・箱の並びが同じ) 視点だけ動いた間は前の範囲を使う
+  let docTick = 0, edgeMemo: { tick: number; ns: unknown; sk: string; b: Area } | null = null;
+  watch(doc, () => { docTick++; }, { flush: "sync" });
+  watch(() => `${shapeKey()}|${f.viewport.value.x}|${f.viewport.value.y}|${f.viewport.value.zoom}`, (key) => {
     // スイッチ treeZoomLane (S-147k): ここは描き直しの前なので帯はまだ前の倍率の幅。倍率 z の幅で数える (古い幅で端を数えると、帯の右へ出した箱を帯の下へ押し戻した)
     const d = doc.value, { x, y, zoom: z } = f.viewport.value, lw = laneOn() ? laneWAt(z) : laneW(), w = f.dimensions.value.width - lw;
     if (isViewOnly() || !d.boxes.start || w <= 0) return;
-    const b = openBounds(), ns = f.getNodes.value;
+    const ns = f.getNodes.value, sk = key.split("|", 3).join("|");
+    if (!edgeMemo || edgeMemo.tick !== docTick || edgeMemo.ns !== ns || edgeMemo.sk !== sk) edgeMemo = { tick: docTick, ns, sk, b: openBounds() };
+    const b = edgeMemo.b;
     const x0 = Math.min(b.x, ...ns.map((n) => n.position.x)), { mx, my } = edgeLimit(b, x0, Math.min(b.y, ...ns.map((n) => n.position.y)), lw, w, z, topY());
     if (x > mx + 0.5 || y > my + 0.5) void put(Math.min(x, mx), Math.min(y, my), z);
   }, { flush: "sync" });

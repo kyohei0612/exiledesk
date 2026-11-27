@@ -6,23 +6,25 @@
  * 木の高さ (SimTreePage の rowH) は段の位置で測るので、段の並びは変えない (display: contents にすると測れない)。
  * 右の列を閉じている時 (v-show の display: none) は今のまま。シミュの木もデイリーの挑戦の木 (DailyPlay の中の SimTreePage) も同じ。
  * 板の内側の余白は板ごとに違う (シミュ = SimTreePage の pt-2・px-3・pb-0.5、デイリー = daily の CSS で 0・0・6px) ので、列の位置は変数で持つ。
+ * 「右の列が開いている」は板の印 data-tree-side-open (SimTreePage が付ける) で見る (S-71b ㉒)。前の :has([data-tree-side]:not([style*=…])) は
+ * 木の中の style が変わるたびに板と木の中の全要素の様式を計算し直し、動かし・拡大がカクカクした。印を 2 つ重ねるのは前と同じ重さ (詳細度) にするため。
  * --st-r は板の右の余白と同じにする (板の中の物の右の空き = 列の幅 + 8px で、列の左の線から 8px 離れる)。
  */
-:root:root .g-panel:has(> [data-tree-head]):has([data-tree-side]:not([style*="display: none"])) {
+:root:root .g-panel:has(> [data-tree-head])[data-tree-side-open][data-tree-side-open] {
   --st-w: 298px;
   --st-t: 8px;
   --st-r: 12px;
   --st-b: 2px;
   position: relative;
 }
-:root:root [data-daily-play] .g-panel:has(> [data-tree-head]):has([data-tree-side]:not([style*="display: none"])) {
+:root:root [data-daily-play] .g-panel:has(> [data-tree-head])[data-tree-side-open][data-tree-side-open] {
   --st-w: var(--daily-side-w, 298px);
   --st-t: 0px;
   --st-r: 0px;
   --st-b: 6px;
 }
 /* 板の中の物 (古いレシピ・デイリーの過去の札・帯・木の段) は列の分だけ右を空ける */
-:root:root .g-panel:has(> [data-tree-head]):has([data-tree-side]:not([style*="display: none"])) > * {
+:root:root .g-panel:has(> [data-tree-head])[data-tree-side-open][data-tree-side-open] > * {
   padding-right: calc(var(--st-w) + 8px);
 }
 /* 列は板の上の余白から下の余白まで、右の余白の内側 */

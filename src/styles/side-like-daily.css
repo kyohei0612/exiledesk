@@ -30,7 +30,7 @@
   width: var(--side-like-w) !important;
 }
 /* 右の列を上まで通す形 (side-top.css) の列の幅と、板の中の物の右の空き */
-:root:root:root .g-panel:has(> [data-tree-head]):has([data-tree-side]:not([style*="display: none"])) {
+:root:root:root .g-panel:has(> [data-tree-head])[data-tree-side-open][data-tree-side-open] {
   --st-w: var(--side-like-w);
 }
 /* ミニマップを閉じている間は、ミニマップの欄の下限 (200px、goal-card-full.css・daily-play.css) を持たない。
