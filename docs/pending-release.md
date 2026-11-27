@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| lapTwo (S-201g ⑥⑦。オーナー 11-28「2週目のやつ見た目おk」、シミュ部長 sim-stop4・sim-stop6、ブラック 191) | e7687ca9a・e65963e69 | シミュレーターの最終チェックで、↩ で戻った 2 周目に同じ手で止まる要確認を 1 つにまとめ、戻った先に「2 周目はここから」の札を出すようにしました。抜けられない輪は原因の手と ↩ に札が付きます | In the Simulator's final check, "needs review" items where runs that loop back with ↩ stop at the same craft on their second lap are now merged into one, with a "Lap 2 starts here" tag on the box they return to. For loops that can't be escaped, the craft and ↩ causing it are tagged |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
