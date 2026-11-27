@@ -321,6 +321,9 @@ button.daily-row:hover { background: var(--skin-hover); color: var(--skin-title)
 [data-daily-play] [data-tree-start-under],
 [data-daily-play] [data-tree-note-mark],
 [data-daily-play] [data-tree-run-report-start] { display: none; }
+/* (D-40b、スイッチ dailyBarTools) 帯の右寄せ (S-94k2) で新規・コピーがタブの組の外 (帯の右端) に出て上の隠しから漏れた。挑戦の木では出さない (オーナー 11-28「デイリーに新規とコピーがあるのややこしい」) */
+[data-daily-play][data-daily-bar-tools] [data-tree-tab-add],
+[data-daily-play][data-daily-bar-tools] [data-tree-tab-copy] { display: none; }
 [data-daily-play] [data-tree-goal-side] { pointer-events: none; }
 [data-daily-play] [data-tree-frame] { background: var(--skin-bg); }
 [data-daily-play] .g-panel { background: linear-gradient(180deg, var(--skin-panel), var(--skin-bg)) border-box; }

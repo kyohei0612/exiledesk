@@ -37,7 +37,7 @@ import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { keepDailyBuilt } from "./daily-save";
 import { closeDailyPage, setLayerLeaveGuard } from "../../web/page";
 import { DEV_RUN, DEV_RUN0, devState, devTry } from "./daily-dev-states";
-import { DEV_BUILD } from "../../web/release-flags";
+import { DEV_BUILD, flag, type Flag } from "../../web/release-flags";
 import { setCurrentTreeRecipe } from "../../state/simulator/tree-recipes";
 /** 新しい始め方 (白から確定フラクチャー + フラクチャー無し、D-03) を出す日か。開発版は今日のお題でも出す (11-11 オーナー「開発版で触って挙動確認するわ。今日のデイリー出してくれ開発に」)、本番は FOUR_ONLY_FROM から */
 const fourOnlyHere = (id: string): boolean => DEV_BUILD || fourOnlyOn(id);
@@ -376,7 +376,8 @@ const REFUSED: Record<StartError, () => string> = {
     <div class="mt-2"><PcPlayButton /></div>
     <button type="button" class="g-btn sm mt-2" data-daily-leave @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
   </div>
-  <div v-else data-daily-play :data-daily-heat="heat || undefined" :data-daily-tree="treeOn || undefined" :data-daily-phone-pc="pcViewOn || undefined">
+  <!-- data-daily-bar-tools (D-40b、スイッチ dailyBarTools): 木の帯の新規・コピーを daily-skin.css で隠す印 -->
+  <div v-else data-daily-play :data-daily-heat="heat || undefined" :data-daily-tree="treeOn || undefined" :data-daily-phone-pc="pcViewOn || undefined" :data-daily-bar-tools="flag('dailyBarTools' as Flag) || undefined">
     <!-- 上の切り替えタブ (D-37g、11-09 オーナー「出るルートが一切ないよね」)。木の中のタブは隠したまま、ここに出す -->
     <ModeTabs class="daily-play-tabs mb-2" :active="null" @pick="onTab" />
     <header class="daily-band">
