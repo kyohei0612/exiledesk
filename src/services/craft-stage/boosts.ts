@@ -9,26 +9,13 @@
  * 表示 = floor(素 × 聖別の倍率 × (1 + (品質 + 側の効果 + 強さ) / 100)) (displayedValue と同じ切り捨て)。
  */
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
-import { boostedMod, catalystBoosts, catalystOf, magnitudePct, sideEffectPct, SIDES } from "./stage-core";
+import { catalystBoosts, catalystOf, magnitudePct, sideEffectPct } from "./stage-core";
 import { rawValue } from "../htc/quality";
-import type { StageItem, StageMod, StageSide } from "./types";
+import type { StageItem, StageMod } from "./types";
 
-export type BoostKind = "quality" | "sideEffect" | "magnitude" | "sanctify";
+type BoostKind = "quality" | "sideEffect" | "magnitude" | "sanctify";
 /** MOD 1 つに掛かっている上乗せ。pct = 足される %(聖別は (倍率 - 1) × 100)、tag = 品質の種類 (attack・caster …) */
 export interface ModBoost { kind: BoostKind; pct: number; tag?: string }
-/** アイテム全体の上乗せ (どの MOD に掛かるかは modBoostsOf で) */
-export interface ItemBoost { kind: BoostKind; pct: number; tag?: string; side?: StageSide }
-
-/** アイテムにある上乗せ (品質の種類と %・側ごとの効果・聖別した MOD があるか) */
-export function boostsOf(item: StageItem): ItemBoost[] {
-  const out: ItemBoost[] = [];
-  const { tag, pct } = catalystOf(item);
-  if (tag && pct > 0) out.push({ kind: "quality", pct, tag });
-  for (const side of SIDES) { const p = sideEffectPct(item, side); if (p > 0) out.push({ kind: "sideEffect", pct: p, side }); }
-  if ([...item.prefixes, ...item.suffixes].some((m) => m.sanctify && m.sanctify.k !== 1)) out.push({ kind: "sanctify", pct: 0 });
-  return out;
-}
-
 /** その MOD に掛かっている上乗せ */
 export function modBoostsOf(item: StageItem, m: StageMod, data?: PatchData): ModBoost[] {
   const out: ModBoost[] = [];
@@ -40,15 +27,6 @@ export function modBoostsOf(item: StageItem, m: StageMod, data?: PatchData): Mod
   if (mg > 0) out.push({ kind: "magnitude", pct: mg });
   if (m.sanctify && m.sanctify.k !== 1) out.push({ kind: "sanctify", pct: Math.round((m.sanctify.k - 1) * 100) });
   return out;
-}
-
-/** MOD の素の値 (上乗せを全部抜いた値) と、画面に出ている盛った値 */
-export function baseValueOf(item: StageItem, m: StageMod, data?: PatchData): { base: number[]; shown: number[]; boosts: ModBoost[] } {
-  return {
-    base: m.sanctify ? [...m.sanctify.base] : [...m.values],
-    shown: boostedMod(item, m, data)?.values ?? [...m.values],
-    boosts: modBoostsOf(item, m, data),
-  };
 }
 
 /**

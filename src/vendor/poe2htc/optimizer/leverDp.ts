@@ -55,7 +55,7 @@ export interface LeverCandidate {
   readonly expected: number;
 }
 
-export interface LeverSearch {
+interface LeverSearch {
   /** Pareto-optimal assignments, cheapest-first. Empty when some step has no viable option at all. */
   readonly candidates: LeverCandidate[];
   /**
@@ -72,7 +72,7 @@ export interface LeverSearch {
  * (peak 15, on option products up to 6e7). It exists so a pathological price sheet degrades instead of
  * hanging, and a caller that sees `capped` must say so rather than quote a frontier as complete.
  */
-export const MAX_FRONTIER = 256;
+const MAX_FRONTIER = 256;
 
 /**
  * Drop the options another already beats — at least as likely, and no dearer.
@@ -137,7 +137,7 @@ function thin(nodes: Node[], keep: number): Node[] {
  * them. It may be a plan that cannot actually be run; a step no option can make happen returns no
  * candidates, which is the same answer the old enumerate-then-score path reached by scoring 0.
  */
-export function bestLeverAssignments(
+function bestLeverAssignments(
   data: PatchData, prices: Prices, start: ItemState, skeleton: readonly PlanStep[],
   policy?: CurrencyPolicy, opts: { maxFrontier?: number } = {},
 ): LeverSearch {
@@ -185,12 +185,12 @@ export function bestLeverAssignments(
 }
 
 /** Report roughly this many times across a run: frequent enough to animate, rare enough to be free. */
-export const PROGRESS_REPORTS = 100;
+const PROGRESS_REPORTS = 100;
 
 /** Prune past this many held candidates. Amortises the sort without letting memory run away. */
 const NARROW_AT = 4_096;
 
-export interface SkeletonSearch {
+interface SkeletonSearch {
   /**
    * The Pareto-optimal assignments across every skeleton, on the DP's own PROVISIONAL arithmetic.
    * Score them with `evaluatePlanFrom` + `planExpectedCost` before reporting anything — see
@@ -203,7 +203,7 @@ export interface SkeletonSearch {
   readonly truncated: boolean;
 }
 
-export interface SkeletonSearchOptions {
+interface SkeletonSearchOptions {
   readonly policy?: CurrencyPolicy;
   /** Wall-clock ceiling. Absent in tests, so results stay deterministic and machine-independent. */
   readonly maxMillis?: number;

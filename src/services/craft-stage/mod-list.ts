@@ -63,7 +63,7 @@ export interface ListTier {
  * エッセンスの段の名前 (vendor の tiers[].name) → 付けるアイテムの名前。vendor の名前とゲームの名前がずれる物は直す:
  * コラプトのエッセンスは「Perfect」が付かない (Perfect Essence of Hysteria → Essence of Hysteria)、合金はアポストロフィ (The Runebinders Alloy → The Runebinder's Alloy)
  */
-export function essenceItemOf(tierName: string): { en: string; ja: string } | null {
+function essenceItemOf(tierName: string): { en: string; ja: string } | null {
   for (const en of [tierName, tierName.replace(/^Perfect /, ""), tierName.replace(/s Alloy$/, "'s Alloy")]) {
     const ja = jaTypeName(en);
     if (ja !== en) return { en, ja };

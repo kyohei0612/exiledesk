@@ -14,7 +14,7 @@ import type { Action, CurrencySpec, Limit, ModPool, OmenSpec, Source, Target } f
  * アビサルロードの紋章から打つ骨の段の下限 (E-11d の N、段のレベル N 以上が出る)。
  * 消された元の MOD の段のレベル L (markFrom) × 0.4 の四捨五入「以下」は出ない = N はその値 + 1 (2026-11-06 オーナー「消された元の MOD のレベルだね参照」「四捨五入だそうです」)。
  * 消した MOD が無い紋章 (空きに付いた・L を持つ前の保存) は下限なし (オーナー「アイテムレベルではなくエッセンスで消したMODのMODレベルが正解」。
- * 前のアイテムレベル × 0.4 の切り捨て = 2026-10-16 CoE poe2_desecrate は撤回 E-65b)
+ * 前のアイテムレベル × 0.4 の切り捨て = 2026-10-16 CoE poe2_desecrate は 11-06 に撤回、今の決まりは E-65)
  */
 export const markFloorOf = (mark: { markFrom?: number }): number => // E-65
   mark.markFrom != null ? Math.round(mark.markFrom * 0.4) + 1 : 0;

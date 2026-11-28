@@ -25,7 +25,7 @@ import { ALDUR_RUNE_BY_ELEMENT, aldurEats, runePriceKey } from './runes.ts';
 /**
  * `Gain #% of Damage as Extra Fire Damage` -> `fire`. The element is in the data, not a list — read off
  * the mod's TEXT rather than its stat id (`…_to_gain_as_fire`), because text is what the browser has:
- * `tiers[].stats` is stripped from the asset it downloads (shipMods.ts). Reading the stat id, this found
+ * `tiers[].stats` is stripped from the asset it downloads (upstream shipMods.ts、ExileDesk には取り込んでいない). Reading the stat id, this found
  * nothing in the app while every test — each loading the full file — passed: the streamer tab sent the
  * Aldur staff to the Lab as five modifiers, and the Lab never mentioned the rune.
  */

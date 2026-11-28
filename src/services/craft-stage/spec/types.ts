@@ -173,7 +173,7 @@ export interface CurrencySpec { // E-20 説明文の分解・E-04 出どころ (
  *   pick: 消す物を絞る (光のお告げ = 冒涜の MOD だけ)
  *   replace: 動作をまるごと置き換える (腐食のお告げ「replace all modifiers」)。plain = 発現は普通の MOD だけ
  */
-export type OmenEffect =
+type OmenEffect =
   | { side: StageSide }
   | { guaranteeTag: string }
   | { rerolls: number }

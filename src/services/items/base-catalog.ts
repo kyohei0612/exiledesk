@@ -99,7 +99,7 @@ const UNIQUE_ONLY = new Set([
   "Veridical Chain", "Warding Quarterstaff", "Twisted Wand", "Runic Fork", "Aberrant Sledge", "Venerable Defender", "Heartwood Shortbow", "Perching Staff",
   "Tethering Bands", "Primal Markings", "Ancient Mail", "Ancient Leggings", "Ancient Visor", "Ornate Ringmail", "Tenebrous Crown", "Glacial Fortress",
 ]);
-export const isUniqueOnlyBase = (en: string): boolean => UNIQUE_ONLY.has(en);
+const isUniqueOnlyBase = (en: string): boolean => UNIQUE_ONLY.has(en);
 
 const num = (v: number | [number, number] | undefined): string => (v === undefined ? "" : Array.isArray(v) ? `${v[0]}-${v[1]}` : String(v));
 /** 素の数値を 1 行に (範囲はそのまま) */

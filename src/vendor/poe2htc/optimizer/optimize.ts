@@ -10,7 +10,7 @@
 
 import type { ItemBase, ItemLimits, PatchData, Rarity } from '../engine/types.ts';
 import type { PlanResult, PlanStep } from '../engine/plan.ts';
-import { evaluatePlan, evaluatePlanFrom } from '../engine/plan.ts';
+import { evaluatePlanFrom } from '../engine/plan.ts';
 import { resolveMod } from '../engine/pool.ts';
 import { limitsOf, whiteItem } from '../engine/item.ts';
 import { ALCHEMY_MOD_COUNT, bossOmenAllowed, desecrationOmenForMod, isEssenceMod } from '../engine/probability.ts';
@@ -28,11 +28,6 @@ import { withGreaterExaltations } from './doubleExalt.ts';
 
 export type AddCurrency = 'transmute' | 'augment' | 'regal' | 'exalt';
 
-/** The add-chain currency used for the mod at 0-based position `pos`. */
-export function currencyAtPosition(pos: number): AddCurrency {
-  return pos === 0 ? 'transmute' : pos === 1 ? 'augment' : pos === 2 ? 'regal' : 'exalt';
-}
-
 /**
  * The currency for a random add given the item's current (rarity, mod count) — state-driven so it
  * stays correct when essence steps (which jump the item to rare) are interleaved:
@@ -44,111 +39,13 @@ function nextAddCurrency(rarity: Rarity, modCount: number): AddCurrency {
   return 'exalt';
 }
 
-export interface OptimizedPlan {
+interface OptimizedPlan {
   readonly steps: readonly PlanStep[];
   readonly result: PlanResult;
 }
 
-export interface OptimizeOptions {
-  /** Item level (tier ilvl cap). Default 100. */
-  level?: number;
-  /** Return only the best N plans (sorted by cumulative probability, descending). Default: all. */
-  topN?: number;
-  /**
-   * Desired mods to obtain via a guaranteed essence (P=1 forced add) instead of a random roll. Each
-   * still occupies its slot, so it shifts the probabilities of the remaining random rolls. Without a
-   * cost model, essences are strictly better on probability — so which mods to guarantee is the
-   * caller's (cost-driven) choice, and the optimizer just finds the best ordering around them.
-   */
-  essences?: readonly string[];
-}
-
-/**
- * Find the crafting sequence(s) maximising the cumulative probability of ending with exactly
- * `desiredModIds` on `base`. Mods listed in `opts.essences` are guaranteed via essence (P=1); the
- * rest are rolled with the state-appropriate currency (transmute→augment→regal→exalt). Every ordering
- * is enumerated and scored with evaluatePlan; the returned list is sorted best-first. Throws if the
- * target is impossible (>3 prefixes, >3 suffixes, or a rolled mod not in the base's normal pool).
- */
-export function optimizePlan(
-  data: PatchData, base: ItemBase, desiredModIds: readonly string[], opts: OptimizeOptions = {},
-): OptimizedPlan[] {
-  const essences = new Set(opts.essences ?? []);
-  validateTarget(data, base, desiredModIds, essences);
-  const level = opts.level ?? 100;
-
-  const plans: OptimizedPlan[] = permutations(desiredModIds).map((perm) => {
-    const steps = buildSteps(data, perm, essences);
-    return { steps, result: evaluatePlan(data, base, steps, level) };
-  });
-  plans.sort((a, b) => b.result.total - a.result.total);
-  return opts.topN !== undefined ? plans.slice(0, opts.topN) : plans;
-}
-
-/** Back-compat: optimise a pure add-chain target (no essences). */
-export function optimizeAddChain(
-  data: PatchData, base: ItemBase, desiredModIds: readonly string[], opts: OptimizeOptions = {},
-): OptimizedPlan[] {
-  return optimizePlan(data, base, desiredModIds, opts);
-}
-
-export interface CostedPlan extends OptimizedPlan {
+interface CostedPlan extends OptimizedPlan {
   readonly cost: CostBreakdown;
-}
-
-export interface OptimizeCostOptions {
-  level?: number;
-  topN?: number;
-  /**
-   * Mods that MAY be guaranteed via a regular essence. The optimizer tries the no-essence plan plus
-   * one plan per candidate (each guaranteeing that single mod), and ranks everything by expected
-   * cost — so it decides *whether* an essence is worth its price rather than always taking it.
-   */
-  essenceCandidates?: readonly string[];
-}
-
-/**
- * Rank crafting plans by **expected cost** (cheapest first) using `prices`. Explores every mod
- * ordering and every essence configuration (no essence, or any single `essenceCandidate` guaranteed),
- * scoring each with evaluatePlan + the restart-on-first-failure cost model. This is where "essence
- * vs roll" is actually decided: a guaranteed mod removes a random factor (fewer restarts) but costs
- * more per attempt, so the winner depends on the price sheet.
- */
-export function optimizeCost(
-  data: PatchData, prices: Prices, base: ItemBase, desiredModIds: readonly string[], opts: OptimizeCostOptions = {},
-): CostedPlan[] {
-  const level = opts.level ?? 100;
-  const candidates = (opts.essenceCandidates ?? []).filter((id) => desiredModIds.includes(id));
-  const configs: string[][] = [[], ...candidates.map((id) => [id])];
-
-  const plans: CostedPlan[] = [];
-  for (const essences of configs) {
-    for (const plan of optimizePlan(data, base, desiredModIds, { level, essences })) {
-      plans.push({ ...plan, cost: planExpectedCost(prices, plan.result, plan.steps) });
-    }
-  }
-  plans.sort((a, b) => a.cost.expected - b.cost.expected);
-  return opts.topN !== undefined ? plans.slice(0, opts.topN) : plans;
-}
-
-/** Turn one ordering into concrete plan steps, choosing each roll's currency from the running state. */
-function buildSteps(_data: PatchData, order: readonly string[], essences: ReadonlySet<string>): PlanStep[] {
-  const steps: PlanStep[] = [];
-  let rarity: Rarity = 'normal';
-  let modCount = 0;
-  for (const id of order) {
-    if (essences.has(id)) {
-      steps.push({ currency: 'essence', add: id });
-      rarity = 'rare';
-    } else {
-      const currency = nextAddCurrency(rarity, modCount);
-      steps.push({ currency, add: id });
-      if (currency === 'transmute') rarity = 'magic';
-      else if (currency === 'regal') rarity = 'rare';
-    }
-    modCount++;
-  }
-  return steps;
 }
 
 // ── Tier-targeted Pareto optimizer ────────────────────────────────────────────────────────────
@@ -178,12 +75,12 @@ export interface TierTarget {
   readonly slot?: number;
 }
 
-export interface ParetoPlan extends CostedPlan {
+interface ParetoPlan extends CostedPlan {
   /** Success probability of this exact plan (= result.total). */
   readonly probability: number;
 }
 
-export interface ParetoResult {
+interface ParetoResult {
   /** Non-dominated plans, cheapest-first (probability rises along the frontier). */
   readonly frontier: readonly ParetoPlan[];
   /**
@@ -196,7 +93,7 @@ export interface ParetoResult {
   readonly truncated?: boolean;
 }
 
-export interface OptimizeParetoOptions {
+interface OptimizeParetoOptions {
   level?: number;
   /**
    * Wall-clock ceiling. Absent by default and absent in tests, so results stay deterministic and
@@ -448,7 +345,7 @@ const COMBO_TICKS = 100;
  * choices a fixed sequence cannot defer, both are answered by running it each way and keeping what
  * survives dominance, and neither needs the merge to know which it is looking at.
  */
-export function mergeParetoRuns<T>(
+function mergeParetoRuns<T>(
   combos: readonly T[],
   run: (combo: T, onProgress?: (done: number, total: number) => void) => ParetoResult,
   report?: (done: number, total: number) => void,
@@ -593,7 +490,7 @@ function validateTargetShape(
     const inNormal = mod.source === 'normal' && (pool.prefixes.includes(id) || pool.suffixes.includes(id));
     // A desecrated target is craftable from white too (make the rare, then Desecrate) — legal when it's
     // in the base's desecrated pool and carries a boss omen. Gated behind `allowDesecrated` so the older
-    // add-chain-only planners (optimizePlan/optimizeCost, whose buildSteps can't desecrate) still reject it.
+    // add-chain-only planners (上流の optimizePlan、ExileDesk では 11-29 に消した) still reject it.
     const inDesecrated = allowDesecrated && mod.source === 'desecrated'
       && (des.prefixes.includes(id) || des.suffixes.includes(id)) && desecrationOmenForMod(mod) !== undefined;
     // A perfect-essence target is craftable from white by the same shape: build the Rare, then apply
@@ -611,15 +508,4 @@ function validateTargetShape(
   const limits = limitsOf(base);
   if (prefixes > limits.prefixes) throw new Error(`target has ${prefixes} prefixes (max ${limits.prefixes})`);
   if (suffixes > limits.suffixes) throw new Error(`target has ${suffixes} suffixes (max ${limits.suffixes})`);
-}
-
-/** Full validation for a SINGLE plan config: shape plus the per-plan essence rules. */
-function validateTarget(
-  data: PatchData, base: ItemBase, desiredModIds: readonly string[], essences: ReadonlySet<string>,
-): void {
-  validateTargetShape(data, base, desiredModIds, essences); // empty / too many / slots / pool first
-  // A regular essence needs a Magic item and turns it Rare, so there is exactly one Magic→Rare
-  // transition to spend: at most one essence-guaranteed mod, and at least one rolled mod must precede it.
-  if (essences.size > 1) throw new Error('at most one regular essence per craft (each needs a Magic item and turns it Rare)');
-  if (essences.size >= desiredModIds.length) throw new Error('a regular essence needs a Magic item, so at least one rolled (non-essence) mod must precede it');
 }

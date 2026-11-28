@@ -11,11 +11,6 @@ const LIST = (notables as { list: Array<{ en: string; ja: string }> }).list;
 const BY_EN = new Map(LIST.map((n) => [n.en.toLowerCase(), n]));
 const BY_JA = new Map(LIST.map((n) => [n.ja, n]));
 
-/** 注油できるノータブルの一覧 */
-export function anointNotables(): ReadonlyArray<{ en: string; ja: string }> {
-  return LIST;
-}
-
 /** 貼り付けの 1 行が注油 (Allocates <ノータブル>) ならそのノータブル、違えば null */
 export function anointOfLine(line: string): { en: string; ja: string } | null {
   const en = /^Allocates\s+(.+?)\s*$/i.exec(line);

@@ -98,7 +98,7 @@ function essenceAim(data: PatchData, item: StageItem, key: string): { mod: Mod; 
   return t && tier ? { mod: t.mod, level: tier.ilvl } : null;
 }
 /** 段の比べ (E-56): 付く = 同じ系統が無い、飛ばす = 系統が全部、同格以上 (MOD レベルが同じか上) の普通の MOD で埋まっている、塞がる = それ以外で被る */
-export type EssenceTierVerdict = "lands" | "skip" | "blocked";
+type EssenceTierVerdict = "lands" | "skip" | "blocked";
 /**
  * この品にこのエッセンス / 合金を打つと、前の手で付いた同じ系統の普通の MOD の段から「付く / 飛ばす / 塞がる」(E-56、11-08 オーナー「他OK」)。
  * 普通の MOD = クラフト MOD (エッセンス・合金) 以外。2 系統の MOD は片方でも低い段・クラフト MOD・タグ (E-11i) で被れば塞がる、片方だけ被っても塞がる。
@@ -117,25 +117,6 @@ export function essenceTierVerdict(data: PatchData, item: StageItem, key: string
   const high = (f: string) => held.some(({ m, md }) => familiesOf(md).includes(f) && !isCraftedSource(md.source) && m.modLevel >= aim.level);
   return { verdict: familiesOf(aim.mod).every(high) ? "skip" : "blocked", families: hit };
 }
-/**
- * このアイテムクラス・アイテムレベルで、エッセンス / 合金の系統が普通の MOD (一般 MOD の置き場、E-10a) に付きうる段の数 (E-56)。
- * lower = エッセンスの段より MOD レベルが低い段 (付いていれば塞がる)、atOrAbove = 同格以上 (付いていれば飛ばす)。アイテムレベルを超える段は数えない (E-11b)。
- * シミュが塞がる枝を作るかは lower > 0 で見る。このベースに無い・段が無い鍵・無限のエッセンスは null
- */
-export function essenceFamilyNormalTiers(data: PatchData, item: StageItem, key: string): { lower: number; atOrAbove: number } | null {
-  if (isInfiniteEssence(key)) return null;
-  const aim = essenceAim(data, item, key);
-  if (!aim) return null;
-  const pool = item.cls.pools.normal;
-  const out = { lower: 0, atOrAbove: 0 };
-  for (const id of [...pool.prefixes, ...pool.suffixes]) {
-    const m = data.mods.get(id);
-    if (!m || isCraftedSource(m.source) || !sharesFamily(m, aim.mod)) continue;
-    for (const t of m.tiers) if (t.ilvl <= item.itemLevel) out[t.ilvl >= aim.level ? "atOrAbove" : "lower"]++;
-  }
-  return out;
-}
-
 
 /** アストリッドの創造性 (クラフト MOD の上限を増やすルーン、E-11h) の英名 */
 export const ASTRID_EN = "Astrid's Creativity";

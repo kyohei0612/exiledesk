@@ -6,7 +6,7 @@
  * (読み込みは止めない = 画面の動きは変えない) が、ここに 1 件ずつ残す。見るのは台本 scripts/check-data-fixes.mjs (pnpm check:data-fixes)。
  * 画面はここを読まない。
  */
-export interface FixMiss {
+interface FixMiss {
   /** どの直しか (weight-overrides / poe2db-weights / rune-weights / rune-weights-hand / poe2db-pools / poe2db-tags / poe2db-values / spell-tags) */
   step: string;
   /** 何が当たらなかったか (id・行・段)。控えの鍵になるので、同じ外れはいつも同じ文字 */

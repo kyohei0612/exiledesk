@@ -8,7 +8,7 @@
 
 /** 手で決める欄の手の頭 (品質・カタリストの品質・品質の上限・アイテムレベル・暗黙の値・聖別の数値) */
 export const SET_PREFIX = { quality: "qset:", catalystQuality: "cqset:", qualityCap: "qcap:", itemLevel: "ilvl:", implicit: "iset:", sanctify: "sset:" } as const;
-export type SetWhat = keyof typeof SET_PREFIX;
+type SetWhat = keyof typeof SET_PREFIX;
 /** エッセンスの段 (鍵の 2 つ目) */
 export type EssenceTier = "lesser" | "normal" | "greater" | "perfect";
 

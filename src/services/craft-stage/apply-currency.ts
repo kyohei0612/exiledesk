@@ -10,7 +10,6 @@
  */
 import { parseKey, SET_PREFIX } from "./key";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
-import { inAny, type ItemGroup } from "../mods/item-classes";
 import { allMods, hasExtraCatalyst, maxQualityOf, skip, type Force } from "./stage-core";
 import { applyForce, isForce } from "./apply-force";
 import { applySpam, isSpam } from "./apply-spam";
@@ -22,18 +21,15 @@ export const isQualitySet = (key: string): boolean => key.startsWith(QUALITY_SET
 const CATALYST_SET = SET_PREFIX.catalystQuality;
 export const catalystSetKey = (n: number, tag: string): string => `${CATALYST_SET}${n}:${tag}`;
 export const isCatalystSet = (key: string): boolean => key.startsWith(CATALYST_SET);
-/**
- * 品質の欄の「最大」= 足し算: ベースの上限 (普通 20%、ブリーチの指輪 +20 / 洗練 +25) + 「品質の最大値 +#%」の MOD + ヴァールのインフューザーの +10
- * (指輪・アミュレット・防具・物理武器。クライアントの説明「上限を最大 10% 超えて」)。洗練されたブリーチの指輪 45 + 20 + 10 = 75 は取引所の上限と同じ。
- * 2026-10-10 オーナー「上限を固定値にせず合計で伸びるように、マックス値を設定できるだけで、これ以上つけれないってしないで」
- */
+/** ヴァールのインフューザーで品質の上限を超えられる分 (クライアントの説明「上限を最大 10% 超えて」、E-70a) */
 export const INFUSER_OVER = 10;
-/** インフューザーがある部位 (指輪・アミュレット・防具・マーシャル武器・ワンド・スタッフ・セプター)。前の一覧はキャスターが漏れていた (2026-10-13 総点検) */
-const INFUSABLE: readonly ItemGroup[] = ["ringAmulet", "armour", "martial", "caster"];
-/** インフューザーを棚に出しているか (2026-10-09 にヴァールの道具と一緒に外した)。外している間は「今の最大」に +10 を足さない (2026-10-13 オーナー「インフューザー非表示じゃなかったっけ」) */
-const INFUSERS_ON_SHELF = false;
+/**
+ * 品質の欄の「最大」= 足し算: ベースの上限 (普通 20%、ブリーチの指輪 +20 / 洗練 +25) + 「品質の最大値 +#%」の MOD。
+ * 2026-10-10 オーナー「上限を固定値にせず合計で伸びるように、マックス値を設定できるだけで、これ以上つけれないってしないで」。
+ * インフューザーは棚に無い (2026-10-09 にヴァールの道具と一緒に外した、E-29a) ので +10 は足さない (2026-10-13 オーナー「インフューザー非表示じゃなかったっけ」)
+ */
 export function qualityFieldMax(item: StageItem): number {
-  return maxQualityOf(item) + (INFUSERS_ON_SHELF && inAny(item.cls.category, INFUSABLE) ? INFUSER_OVER : 0);
+  return maxQualityOf(item);
 }
 /** 暗黙の MOD の値を手で決める手 (`iset:0:5` = 1 行目を 5、範囲が 2 つなら `iset:0:2,4`)。暗黙の行の上下のボタン (2026-10-12 オーナー「暗黙はティアとかないから上下できるボタン」)。費用 0 */
 export const IMPLICIT_SET = SET_PREFIX.implicit;

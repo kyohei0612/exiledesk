@@ -23,15 +23,6 @@ export function combinations<T>(items: readonly T[], k: number): T[][] {
   return out;
 }
 
-/** Every ordered selection of `k` distinct items from `arr` (⇒ [] if k > |arr|; [[]] if k === 0). */
-export function orderedSelections<T>(arr: readonly T[], k: number): T[][] {
-  if (k === 0) return [[]];
-  if (k > arr.length) return [];
-  const out: T[][] = [];
-  for (const combo of combinations(arr, k)) for (const perm of permutations(combo)) out.push(perm);
-  return out;
-}
-
 export function factorial(n: number): number {
   let f = 1;
   for (let i = 2; i <= n; i++) f *= i;

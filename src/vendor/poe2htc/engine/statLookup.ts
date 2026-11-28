@@ -21,7 +21,7 @@ import { tierFit } from './tierFit.ts';
  * equally ambiguous from text. So this is not merely tidier, it is more determined.
  *
  * IT NEEDS THE FULL MODS FILE, which is the one real constraint. `tiers[].stats` is deliberately
- * stripped from the asset the browser downloads (`shipMods.ts` projects onto exactly what `Mod`
+ * stripped from the asset the browser downloads (upstream `shipMods.ts` (ExileDesk には取り込んでいない) projects onto exactly what `Mod`
  * declares), so a `PatchData` built in the browser carries no stats and `statIndex` will find
  * nothing. That is fine for the job this exists for — reading profiles in a periodic task, the way
  * prices are refreshed — and it is why this must not be wired into a browser path without shipping
@@ -174,7 +174,7 @@ function breakTie(modIds: readonly string[], sourceId: string | undefined): stri
  * digits that is NOT at the end costs quadratic time (CodeQL: polynomial regex on uncontrolled data,
  * and these ids come from poe.ninja). Walking back from the end reads each character at most once.
  */
-export function withoutTrailingDigits(id: string): string {
+function withoutTrailingDigits(id: string): string {
   let end = id.length;
   while (end > 0 && id.charCodeAt(end - 1) >= 48 && id.charCodeAt(end - 1) <= 57) end--;
   return id.slice(0, end);

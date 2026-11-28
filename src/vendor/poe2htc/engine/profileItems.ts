@@ -13,7 +13,7 @@ import { runeIdByName } from './runes.ts';
  * the part worth testing, and it is tested against a REAL character's gear rather than something
  * invented. Same split as `solve.ts` against the worker.
  *
- * IT MUST RUN IN THE JOB, NOT THE BROWSER. `resolveByStats` reads `tiers[].stats`, which `shipMods.ts`
+ * IT MUST RUN IN THE JOB, NOT THE BROWSER. `resolveByStats` reads `tiers[].stats`, which upstream `shipMods.ts` (ExileDesk には取り込んでいない)
  * strips from the asset the browser downloads — so the resolution happens where the full file is,
  * and what ships to players is the ANSWER: base ids, mod ids and tier numbers, a few hundred bytes an
  * item instead of a 400 kB payload plus the stats column. It also keeps every player's browser from
@@ -142,7 +142,7 @@ export const strip = (line: string): string =>
   line.replace(/\[[^[\]|]+\|([^[\]]+)\]/g, '$1').replace(/\[([^[\]]+)\]/g, '$1');
 
 /** A tier as the FILE carries it. `codes` is absent from the shipped `Tier` — see `apply_codes.mjs`,
- *  which writes it, and `shipMods.ts`, which projects it away for exactly the reason `stats` is. */
+ *  which writes it, and upstream `shipMods.ts` (ExileDesk には取り込んでいない), which projects it away for exactly the reason `stats` is. */
 type TierWithCodes = Tier & { readonly codes?: readonly string[] };
 
 /** Where a game modifier id lands: the mod that stands for it here, and which of its tiers it is. */
@@ -163,7 +163,7 @@ interface CodeHit {
  * Per BASE, like `statIndex`, and for the same reason: one game id names a different mod on a Ring
  * than on a Body Armour.
  */
-export function codeIndex(data: PatchData, base: ItemBase): ReadonlyMap<string, CodeHit> {
+function codeIndex(data: PatchData, base: ItemBase): ReadonlyMap<string, CodeHit> {
   const idx = new Map<string, CodeHit>();
   const seen = new Set<string>();
   for (const id of [...base.pools.essence.prefixes, ...base.pools.essence.suffixes]) {

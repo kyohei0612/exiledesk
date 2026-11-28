@@ -23,7 +23,7 @@ import type { PlanStep } from '../engine/plan.ts';
 import type { Prices } from './cost.ts';
 
 /** The omen this route spends. Unpriced ⇒ the route is not offered — see `withGreaterExaltations`. */
-export const GREATER_EXALTATION_OMEN = 'OmenofGreaterExaltation';
+const GREATER_EXALTATION_OMEN = 'OmenofGreaterExaltation';
 
 /** The two-mod step that replaces `a` and `b`, or undefined if that pair is not fusible. */
 function fuse(a: PlanStep, b: PlanStep): PlanStep | undefined {

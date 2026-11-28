@@ -18,7 +18,7 @@ export type ActionClass = "add" | "remove" | "replace" | "property" | "values";
 
 const ADDS: ReadonlySet<ActionName> = new Set(["add", "addUnrevealed", "addEssence", "addEmotion"]);
 const VALUES: ReadonlySet<ActionName> = new Set(["reroll", "sanctify"]);
-export const actionName = (a: Action): ActionName => Object.keys(a)[0] as ActionName;
+const actionName = (a: Action): ActionName => Object.keys(a)[0] as ActionName;
 
 /** 部品の並び → 種類と部品の名前 (部品が無ければ cls は null) */
 export function actionClass(actions: readonly Action[]): { cls: ActionClass | null; parts: ActionName[] } {

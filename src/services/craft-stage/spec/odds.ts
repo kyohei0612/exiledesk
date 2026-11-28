@@ -20,7 +20,7 @@ type Add = Extract<Action, { add: unknown }>["add"];
 type Remove = Extract<Action, { remove: unknown }>["remove"];
 
 /** 1 回で付く MOD の候補 (cands) と、この手で付く数 (n: 大いなる高貴なら 2、錬金なら 4) */
-export interface AddOdds { cands: Candidate[]; n: number }
+interface AddOdds { cands: Candidate[]; n: number }
 
 /** その状態で 1 つ付ける時の候補 (土台の addCandidatesOf = parts.ts の add → stage-core の addOne と同じ: お告げの側 ∩ 空きのある側、触媒の高貴の重み)。E-30a 枠の上限は打つ前の品 */
 export const addCands = (data: PatchData, item: StageItem, a: Add, mods: Mods, before: StageItem = item): Candidate[] => addCandidatesOf(data, item, a, mods, before);
@@ -104,7 +104,7 @@ export function hitShare(cands: readonly Candidate[], targets: readonly OddsTarg
 }
 
 /** 1 手で付く 1 つ目が狙いに当たる割合 (p)、この手で付く数 (n)、付く 1 つ目がどちらの側に行くかの割合 (side)、候補の重みの和 (total) */
-export interface AddHit { p: number; n: number; side: Record<StageSide, number>; total: number }
+interface AddHit { p: number; n: number; side: Record<StageSide, number>; total: number }
 
 /**
  * 持っているカレンシー (key・お告げ) を今のアイテムに 1 回打った時、付く 1 つ目が狙いのどれかに当たる割合。打つ処理と同じ候補 (addOddsBySpec) から出す。

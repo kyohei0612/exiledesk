@@ -43,6 +43,12 @@ AGPL-3.0 のコードを取り込んだので、**ExileDesk 全体が AGPL-3.0 �
 6. **使っていない optimizer の 5 ファイルを外しました** (2026-09-26)。`optimizer/index.ts` / `fromItem.ts` /
    `alternatives.ts` / `validate.ts` / `simulate.ts`。ExileDesk の画面からも検算からも届かないため。
    上流のコメントがこれらの名前を指している所 (`optimize.ts` など) はそのままです。
+7. **どこからも使われない物を外しました** (2026-11-29、ジン)。`engine/shipMods.ts` (上流のビルドの口)、
+   `optimizer/optimize.ts` の `currencyAtPosition`・`optimizeAddChain`・`optimizePlan`・`optimizeCost`・`buildSteps`・`validateTarget`、
+   `optimizer/cost.ts` の `planCostCdf` (と、それだけが使う `attemptBranches`・`exactQuantum` ほか)、
+   `optimizer/slots.ts` の `hasAlternatives`・`expansionCount`、`optimizer/combinatorics.ts` の `orderedSelections`、
+   `engine/runes.ts` の `usesAssumedPool`。ほかに、定義のファイルの中だけで使う名前の `export` を外しました。
+   4 の `buildSteps` もこれで無くなりました。markov* の 4 本は検算の台本 (`scripts/_htc-bridge-entry.ts`) が使うので残します。
 
 `tsconfig.json` の `lib` を ES2020 → ES2022 に上げています (`Array.prototype.at` を使うため)。
 

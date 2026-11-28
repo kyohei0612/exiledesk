@@ -74,16 +74,6 @@ export function slotIndexGroups(targets: readonly TierTarget[]): number[][] {
   return groups;
 }
 
-/** Does any slot hold more than one candidate? False for every target list that predates slots. */
-export function hasAlternatives(targets: readonly TierTarget[]): boolean {
-  return slotIndexGroups(targets).some((g) => g.length > 1);
-}
-
-/** How many concrete target lists `expandSlots` would produce — the product of the slot sizes. */
-export function expansionCount(targets: readonly TierTarget[]): number {
-  return slotIndexGroups(targets).reduce((n, g) => n * g.length, 1);
-}
-
 /**
  * Every concrete target list: one candidate from each slot, `slot` stripped since nothing downstream
  * of the expansion has a disjunction left to resolve.

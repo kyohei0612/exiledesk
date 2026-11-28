@@ -48,7 +48,7 @@ const STRENGTHS: readonly CurrencyTier[] = ['base', 'greater', 'perfect'];
  * variants carrying a `tier` field; `chaos` is on the list because `chaos_greater` / `chaos_perfect`
  * are real listings and `chaosProbability` has always honoured the floor.
  */
-export function atStrength(step: PlanStep, tier: CurrencyTier): PlanStep | undefined {
+function atStrength(step: PlanStep, tier: CurrencyTier): PlanStep | undefined {
   switch (step.currency) {
     // `greater-exalt` is on this list because it IS an Exalted Orb — one with an Omen of Greater
     // Exaltation on it — and the omen works on a Greater or Perfect orb too (user ruling 2026-09-02).

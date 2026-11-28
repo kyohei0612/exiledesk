@@ -44,7 +44,7 @@
 | トレードのデータ (照らすだけ、食い違っても poe2db が正。E-01) | services/items/tradeable-bases.json・i18n/trade2-*.json・constants/trade2.ts | 検索の URL は craft-stage/trade-search.ts |
 | MOD の文の日本語 | i18n/mod-text-ja.json・mod-text-ja-htc.json | `fillModText` (入口に無い文の引き方が要る時はジンへ) |
 | 名前 (アイテム・ジェム・パッシブ) | i18n/items-ja-*.json・gems-client.json・passives-ja-client.json | i18n/lang.ts の `nameOf` (デザイン部長) |
-| コラプト | services/mods/corruption-mods.json | `corruptionRowsFor`・`matchCorruption` |
+| コラプト | services/mods/corruption-mods.json | `matchCorruption` |
 | 相場 | server/live の /boot.json → services/money.ts・htc/prices.ts | 相場の店 state/market-store |
 | スキンの一覧 | src/data/mtx-poe1-in-poe2.json | スキン部長の持ち物 |
 | 能力値の並び順 (カードの行の順) | src/data/stat-order.json ← scripts/build-stat-order.mjs | 直に import してよい (デザイン StageItemCard) |
@@ -65,8 +65,8 @@
 - room[シミュ]・limitOf[シミュ/解析]・effectiveCls[シミュ/解析]・maxQualityOf[エミュ/シミュ/デザイン]・catalystOf[シミュ/チュートリアル/デザイン]・SIDES[シミュ]・sideOfMod[シミュ/チュートリアル/解析]・unfracturable[デザイン]
 - makeStageMod[シミュ]・withMod・catalystBoosts[シミュ/チュートリアル]・socketCapOf[シミュ/デザイン]・baseSocketsOf[シミュ/モンキー]・dpsText[チュートリアル]・DEF[エミュ/チュートリアル]・loadHtcPatch[シミュ]
 - htcBaseInfo・htcBaseLimits・classOfBase・candidates[チュートリアル/解析]・modTierWeight[シミュ]・floorKeepIndex・CRAFTED_SOURCES[シミュ]・familiesOf[チュートリアル/解析]
-- CURRENCY_FLOOR[シミュ/チュートリアル/デザイン]・OrbStrength[解析]・orbFloor[解析]・CHAOS_FLOOR・familyBlocked[シミュ]・occupiedKeysOf[シミュ]・ListRow[エミュ/デザイン]・ListTier[エミュ/デザイン]
-- ModGroup[エミュ/シミュ/デザイン]・modListFor[エミュ/シミュ/チュートリアル/デザイン/モンキー]・tierDisplayRanges[エミュ/デザイン]・inGroup[エミュ]・isRemovedBase・classLabel[エミュ/デザイン]・AddOdds・AddHit
+- CURRENCY_FLOOR[シミュ/チュートリアル/デザイン]・OrbStrength[解析]・orbFloor[解析]・familyBlocked[シミュ]・occupiedKeysOf[シミュ]・ListRow[エミュ/デザイン]・ListTier[エミュ/デザイン]
+- ModGroup[エミュ/シミュ/デザイン]・modListFor[エミュ/シミュ/チュートリアル/デザイン/モンキー]・tierDisplayRanges[エミュ/デザイン]・inGroup[エミュ]・isRemovedBase・classLabel[エミュ/デザイン]
 - OddsTarget[シミュ]・addOddsBySpec[シミュ]・addCands・addHitOdds[シミュ]・hitShare[シミュ]・fractureHit[シミュ]・RouteKind[エミュ]・RouteGrade[シミュ]
 - Grade[エミュ]・routeRun[エミュ]・routeKey[エミュ]・GRADE_KEY[エミュ]・occupiedFamiliesOf[解析]・ANCIENT_BONE_FLOOR[解析]・REVEAL_SPEC[解析]・ForceFlag[エミュ]
 - forceKey[エミュ/シミュ/モンキー]・HeldOdds[シミュ]・heldOdds[エミュ/シミュ]・heldAnyOf[エミュ]・aimTierKey[エミュ]・AimTarget[シミュ]・AimCombo[エミュ]・AimOdd[エミュ]
@@ -74,9 +74,9 @@
 - tierNoOf・minIlvlFor[シミュ]・tierRankLabel[シミュ]・cardTierName[デザイン]・craftedKindOf[デザイン]・DESECRATION_EXCLUSIVE_COUNT[解析]・bossOmenAllowed・desecrationOmenForMod
 - OMEN_FOR[エミュ/シミュ/デザイン]・RuneRow・RuneEffect・RUNES[シミュ]・runeOf[シミュ/デザイン/モンキー]・isRune[エミュ/デザイン]・runeEffectFor[シミュ/デザイン/モンキー]・withRunes[シミュ]
 - runeIdByName[シミュ]・ESSENCE_KEYS[シミュ/デザイン]・PRICE_KEYS・ESSENCE_TABLE・essenceLevelOf[シミュ/デザイン]・CATALYSTS[エミュ/シミュ/デザイン]・isEmotion[デザイン]・isShard[チュートリアル/デザイン]
-- isGem[エミュ/デザイン]・BoostKind・ModBoost・ItemBoost・boostsOf・modBoostsOf[シミュ]・baseValueOf・unboost
+- isGem[エミュ/デザイン]・ModBoost・modBoostsOf[シミュ]・unboost
 - ItemTextResult・ItemTextMod・ItemTextImplicit・ItemTextSkip・ItemTextSkipCode・ItemTextSource・ItemTextWords・ItemTextCorruption
-- ItemTextBoost・parseItemText・CorruptionRow・corruptionRowsFor・matchCorruption・anointNotables・anointOfLine・StageTuning[シミュ]
+- ItemTextBoost・parseItemText・matchCorruption・anointOfLine・StageTuning[シミュ]
 - stageTuning[シミュ]・setStageTuning[シミュ/デザイン]・tunedCatalysingMultiplier[デザイン]・CATALYSING_PER_PCT[デザイン]・defaultWeightOf[エミュ]・OVERRIDDEN[エミュ]・SANCTIFY_MIN[デザイン]・SANCTIFY_MAX[デザイン]
 - fillModText[エミュ/デザイン]・jaUniqueText・tagLabel[デザイン]・mulberry32[エミュ/シミュ/チュートリアル/モンキー]・RUNE_BY_ID[エミュ]・inAny[エミュ]・baseCatalog[エミュ/シミュ]・jaOfOmen[エミュ]
 - runeNameOf[エミュ]・RUNE_PREFIX[エミュ]・hasExtraCatalyst[エミュ]・stageRuneIds[エミュ]・reqOfItem[エミュ]・planSpec[エミュ]・aimLabel[エミュ/チュートリアル]・groupLabelOf[エミュ]

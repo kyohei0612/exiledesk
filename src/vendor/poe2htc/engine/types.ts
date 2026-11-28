@@ -6,7 +6,7 @@
 // them nothing could tell that from the outside. They stay in the FILE — it is the versioned record,
 // `group`/`field` are the RePoE provenance `dataIntegrity.test.ts` checks the import against, and
 // `stats` is the named route to cross-family similarity (see alternatives.ts). They are gone from
-// this type, which is now the app's contract: `shipMods.ts` projects the file onto exactly these
+// this type, which is now the app's contract: upstream `shipMods.ts` (ExileDesk には取り込んでいない) projects the file onto exactly these
 // fields for the browser, so anything this type does not declare is not in the asset the app loads.
 // Add a field here and you must add it there, or the build will ship data the type promises.
 

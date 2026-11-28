@@ -124,7 +124,7 @@ export const FLAG_NONE: FlagCode = 0;
 export const FLAG_JUNK_PREFIX: FlagCode = 1;
 export const FLAG_JUNK_SUFFIX: FlagCode = 2;
 /** A flagged TARGET is `FLAG_TARGET + its index`, so the axis is 3 + n wide at its very widest. */
-export const FLAG_TARGET: FlagCode = 3;
+const FLAG_TARGET: FlagCode = 3;
 
 export const flagTarget = (i: number): FlagCode => FLAG_TARGET + i;
 /** The flagged target's index, or -1 when the flag is absent or sits on junk. */
@@ -178,7 +178,7 @@ export function addTo(d: Dist, k: StateKey, p: number): void { d.set(k, (d.get(k
 // ── Slot accounting ─────────────────────────────────────────────────────────────────────────────
 
 /** How many of `sideIdx`'s targets are set in `mask`. */
-export const countSide = (mask: number, sideIdx: readonly number[]): number =>
+const countSide = (mask: number, sideIdx: readonly number[]): number =>
   sideIdx.filter((i) => has(mask, i)).length;
 
 /** Which side each target sits on, as index lists into the target array (built once per solve). */

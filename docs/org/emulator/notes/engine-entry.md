@@ -29,7 +29,7 @@
 
 ## 段の下限 (2026-10-20 解析君の頼み事で足した)
 - `orbFloor(kind, strength)`: kind = `transmute`・`augment`・`regal`・`exalt`・`chaos`、strength = `OrbStrength` (`base`・`greater`・`perfect`)。打つ処理 (spec/orb-specs) が使う下限そのもの。
-- `CHAOS_FLOOR`: カオスの段の下限の表 (0 / 35 / 50、poe2db の Minimum Modifier Level)。`CURRENCY_FLOOR` にカオスは無いので、カオスはこちらか orbFloor で取る。
+- `CHAOS_FLOOR` (orb-specs.ts の中だけ、外へは出さない): カオスの段の下限の表 (0 / 35 / 50、poe2db の Minimum Modifier Level)。`CURRENCY_FLOOR` にカオスは無いので、カオスはこちらか orbFloor で取る。
 
 ## 貼り付けたアイテムを読む (2026-10-20、シミュレーター ① のために足した。item-text.ts・形は item-text-types.ts)
 `parseItemText(data, text): ItemTextResult` — トレード (trade2) / poe.ninja / ゲームの Ctrl+C・Ctrl+Alt+C、日英。投げない (読めなければ `base: null`)。
@@ -52,8 +52,8 @@ interface ItemTextResult {
 ```
 - 暗黙: 注記 (`(implicit)` `(rune)` `(enchant)`)・Ctrl+Alt+C の見出しがあればそれ。無ければベースの暗黙 (`htcBaseInfo()[base].implicits` の en/ja) と数字を除いた文で照らし (暗黙 1 つにつき 1 行)、**最後に当たった暗黙より前の行**は、差したルーン・ソウルコアの効果 (部位は runeCategoryOf、「手袋として得る」指輪は手袋) と文が同じなら `rune`、コラプトした物なら `enchant` (コラプトの結果は poe2db の Vaal Orb で Corrupted Enchantment)、どちらでもなければ `extra` (10-20 夜、見本 3 のゴールド 10% と見本 5 のスピリット +30 はアズカパのソウルコア = 手袋: ゴールド 10%、マーシャル武器: スピリット +15 × 2)。
 - コラプト / 二重コラプト (Corrupted / Twice Corrupted) は `corrupted` に読むだけ。MOD の数え方は変えない。
-- コラプトの印 (10-20 J1b、オーナー「コラプトの MOD 一覧はエンジン部が持つ」): `ItemTextCorruption = { status: "table" | "unknown"; kind?: "enchant" | "upgrade"; id?; range?; fits? }`。コラプトした物の暗黙の前の行 (ルーンでない物) は `from: "corruption"` + `corruption` (表と照らす)、置き場に無い行は表にあれば暗黙側 `corruption`、無ければ skipped `corruptionUnknown`、値が段に入らない MOD は `mods[].corruption = { status: "unknown" }`。表は `corruptionRowsFor(cls)`・`matchCorruption(cls, text, template, values)` (mods/corruption.ts、poe2db の部位のページの corrupted = enchant / corruption_upgrade = upgrade を scripts/build-corruption-mods.mjs で写した corruption-mods.json、44 部位 1160 行、英語の型に当たらない 94 行は日本語の文で照らす。写しは 10-18、ジュエルのページは写しに無く空)。見本: 3・8 のダメージ 56% = CorruptionUpgradeAllDamage1 (40—60)、4 のクリダメ 31% = CorruptionUpgradeCriticalStrikeMultiplier1 (30—50)、4 の「コラプト状態のアイテム 1 個ごと…」「コラプト化は常に変化…」は unknown。
-- 注油 (10-20 J4 ③): 「Allocates <ノータブル>」/「<ノータブル> を割り当てる」で、名前が注油の一覧 (`anointNotables`・`anointOfLine`、mods/anoint.ts) にある行は、どの形でも暗黙側の `enchant`。
+- コラプトの印 (10-20 J1b、オーナー「コラプトの MOD 一覧はエンジン部が持つ」): `ItemTextCorruption = { status: "table" | "unknown"; kind?: "enchant" | "upgrade"; id?; range?; fits? }`。コラプトした物の暗黙の前の行 (ルーンでない物) は `from: "corruption"` + `corruption` (表と照らす)、置き場に無い行は表にあれば暗黙側 `corruption`、無ければ skipped `corruptionUnknown`、値が段に入らない MOD は `mods[].corruption = { status: "unknown" }`。表は `matchCorruption(cls, text, template, values)` (部位の表は中で引く) (mods/corruption.ts、poe2db の部位のページの corrupted = enchant / corruption_upgrade = upgrade を scripts/build-corruption-mods.mjs で写した corruption-mods.json、44 部位 1160 行、英語の型に当たらない 94 行は日本語の文で照らす。写しは 10-18、ジュエルのページは写しに無く空)。見本: 3・8 のダメージ 56% = CorruptionUpgradeAllDamage1 (40—60)、4 のクリダメ 31% = CorruptionUpgradeCriticalStrikeMultiplier1 (30—50)、4 の「コラプト状態のアイテム 1 個ごと…」「コラプト化は常に変化…」は unknown。
+- 注油 (10-20 J4 ③): 「Allocates <ノータブル>」/「<ノータブル> を割り当てる」で、名前が注油の一覧 (`anointOfLine`、mods/anoint.ts) にある行は、どの形でも暗黙側の `enchant`。
 - 「W」「P」の行・種類の名前の行 (「指輪」「Ring」) は読み飛ばす。`~b/o …` は `price`。`物理ダメージ: …` などの基本値は `properties`。`スキルを付与:` / `Grants Skill:` は `grants`。
 - MOD: 計算機と同じ繋ぎ方 (`targetsFor`) で modId。置き場の索引に無い物 (液化した感情の MOD など) は同じクラスの MOD を文で引く。**段は打つ処理の表示の式を割り戻して引く**: 表示 = floor(素 × (1 + (品質 + 反対側の「側の効果」) / 100))、品質が効くかは `catalystBoosts` (指輪・アミュレットは MOD のタグ、ジュエルは中身のタグ)。`fits: false` = どの段にも収まらず ilvl の一番上とした。
 - 未発現のプレ / サフィ (`未発現サフィックス` / `Unrevealed Suffix`) は `mods` に `unrevealed: true`・`modId: null`・`source: "desecrated"` で 1 つ。
@@ -70,8 +70,7 @@ interface ItemTextResult {
 - 「どれか」(10-20 J9): `opts.anyOf` (SpamTarget[]) のうちどれか 1 つが付けば当たり。targets (全部要る) と一緒にも使える。増強は「まだの狙いの側 (どれかがまだなら候補の側全部) に外れがあれば消去、無ければ増強」。確かめ (台本): 狙い 1 つと両側の数字は前と同じ、鉄の指輪のライフか火耐性のどれかで増強 54 手 (ライフだけ 59)、高貴 39 手 (78)。
 
 ## MOD の値の上乗せと素の値 (2026-10-20 J8、オーナー「MOD の数字は上乗せを全部抜いた素の値と段で出す」。boosts.ts)
-- `boostsOf(item)` → アイテムにある上乗せ `ItemBoost[]` (`{ kind: "quality" | "sideEffect" | "sanctify"; pct; tag?; side? }`)。
-- `modBoostsOf(item, mod, data?)` → その MOD に掛かる上乗せ `ModBoost[]`。`baseValueOf(item, mod, data?)` → `{ base (素の値), shown (画面に出ている盛った値), boosts }`。
+- `modBoostsOf(item, mod, data?)` → その MOD に掛かる上乗せ `ModBoost[]` (アイテム全体の `boostsOf`・素と盛った値の組 `baseValueOf` は使う所が無く 11-29 に消した)。
 - `unboost(shown, pct)` → 盛った値から素の値 (切り捨ての表示なので、整数は同じ表示になる一番小さい整数)。
 - 表示 = floor(素 × 聖別の倍率 × (1 + (品質 + 反対側の効果) / 100))。画面・シミュは自前で割り戻さずここを呼ぶ。
 - parseItemText の `mods[].values` は素の値、`shownValues` は貼り付けのまま、`boosts` は割り戻した上乗せ (`ItemTextBoost`、品質で盛られた印を兼ねる)。
