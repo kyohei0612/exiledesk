@@ -271,8 +271,14 @@ const keptPlus = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, aim
  * ☑ を選ぶ手の狙い = 打つ前に付いている狙いと、この手の ☑ (picked) だけ (S-22b)。☑ の無い完成形の MOD が付いても外れ MOD。
  * 前は木の狙い全部で数え、付いた知性 (☑ 無し) が「当たり」を取ってから外れに落ちて、同時に消えた最大ライフの「狙いが消えた」が抜けた (木 oWkFcwYX の b14 のカオス)
  */
-const pickedAims = (data: PatchData, before: StageItem, aims: readonly Aim[], picked: readonly Aim[]): Aim[] =>
-  aims.filter((a) => picked.some((x) => sameAim(data, x, a)) || aimHeldOn(data, before, a, { sameText: true }));
+const pickedAims = (data: PatchData, before: StageItem, aims: readonly Aim[], picked: readonly Aim[]): Aim[] => {
+  // 打つ前の品と札だけで決まるので、洗い出し・配置の分けの間 (beforeOn、木を書き換えない) は同じ物の組なら前の答え (結果 1 つごとに作り直していた、sim-tree-speed 11-29)
+  if (beforeOn && pickedMemo && pickedMemo.data === data && pickedMemo.before === before && pickedMemo.aims === aims && pickedMemo.picked === picked) return pickedMemo.v;
+  const v = aims.filter((a) => picked.some((x) => sameAim(data, x, a)) || aimHeldOn(data, before, a, { sameText: true }));
+  if (beforeOn) pickedMemo = { data, before, aims, picked, v };
+  return v;
+};
+let pickedMemo: { data: PatchData; before: StageItem; aims: readonly Aim[]; picked: readonly Aim[]; v: Aim[] } | null = null;
 /**
  * 消去の残したい MOD (☑) の段は完成形の段で見る (S-27c)。保存の ☑ は見本の段 (最大ライフ T4) で、完成形 (T5) の人の最大ライフが消えても
  * 「外れが消えた」になった (木 oWkFcwYX の b9)。完成形に無い MOD はそのまま
@@ -370,7 +376,7 @@ export function holdBefore<T>(fn: () => T, counts: boolean): T {
   const run = flag("sideOnce") ? () => holdWayBefore(fn) : fn;
   if (!counts) return run();
   const was = beforeOn; beforeOn = true;
-  try { return run(); } finally { beforeOn = was; if (!was) beforeMemo = null; }
+  try { return run(); } finally { beforeOn = was; if (!was) { beforeMemo = null; pickedMemo = null; } }
 }
 function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null, extra: readonly Aim[]): BoxOut[] | null {
   // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)

@@ -14,7 +14,7 @@ import { looseTierOf } from "./tree-frac-dual";
 import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants, type WhittleGoal } from "./tree-whittle";
-import { judgeGoals } from "./tree-goal-flux";
+import { goalFluxPairs, judgeGoals } from "./tree-goal-flux";
 import { flag } from "../../../web/release-flags";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
@@ -49,11 +49,12 @@ export function eleKeptIds(_doc: TreeDoc, _before: StageItem, kept: ReadonlySet<
 export function starAimOf(data: PatchData, doc: TreeDoc, kept: ReadonlySet<string> | null | undefined, after: StageItem): ((m: StageMod) => boolean) | undefined {
   const goals = doc.memoAims ?? [];
   if (!goals.some((a) => a.anyEle)) return undefined;
-  const claimed = eleClaimedOf(data, doc, after);
-  if (!claimed.size) return undefined;
   // 「いずれか」が取った元素耐性はその本の印 (ele:<番号>) で、取られていない MOD は本物の modId の印で引く (S-10h2 ⑧)
+  // 結びは ✦ が増えた時 (呼ばれた時) だけ作る。結果 1 つごとに作っていて大きな木の開きの 7% だった (sim-tree-speed 11-29)。取った物が無ければ modId の印 = 前の undefined と同じ答え
   const marked = (id: string): boolean => !!kept?.has(id);
+  let claimed: ReadonlyMap<number, StageMod> | null = null;
   return (m) => {
+    claimed ??= eleClaimedOf(data, doc, after);
     for (const [n, x] of claimed) if (x === m) return marked(eleMark(n));
     return marked(m.modId);
   };
@@ -194,17 +195,32 @@ export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after:
  */
 export function goalDupGoneOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string[] {
   if (!dualOn() || isKeepHand(h)) return [];
-  const goals = judgeGoals(data, doc).filter((g) => !g.anyEle), seen: Aim[] = [], out: string[] = [];
+  const out: string[] = [];
   const countOn = (it: StageItem, g: Aim): number => [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed && aimHits(m, { modId: g.modId, minTierIndex: 0 }, { data, sameText: true })).length;
-  for (const g of goals) {
-    if (seen.some((x) => sameAimMod(data, x, g))) continue;
-    seen.push(g);
-    const need = goals.filter((x) => sameAimMod(data, x, g)).length;
-    if (need < 2) continue;
+  for (const { g, need } of dupGroupsOf(data, doc)) {
     const b = Math.min(countOn(before, g), need), a = countOn(after, g);
     if (a > 0 && Math.min(a, need) < b) out.push(g.modId);
   }
   return out.sort();
+}
+/**
+ * 完成形 (judgeGoals) で同じ MOD が 2 つ以上ある組 (先頭の札と要る数)。完成形の狙いとフラックスの組だけで決まるので、同じ配列の間は 1 回だけ作る
+ * (結果 1 つごとに狙いどうしを総当たりで比べ直していて、大きな木の開きの 14% だった。sim-tree-speed 11-29)
+ */
+const DUP_GROUPS = new WeakMap<readonly Aim[], { data: PatchData; pairs: readonly unknown[]; groups: ReadonlyArray<{ g: Aim; need: number }> }>();
+const NO_AIMS: readonly Aim[] = [];
+function dupGroupsOf(data: PatchData, doc: TreeDoc): ReadonlyArray<{ g: Aim; need: number }> {
+  const base = doc.memoAims ?? NO_AIMS, pairs = goalFluxPairs(data, doc), had = DUP_GROUPS.get(base);
+  if (had && had.data === data && (had.pairs === pairs || (!had.pairs.length && !pairs.length))) return had.groups;
+  const goals = judgeGoals(data, doc).filter((g) => !g.anyEle), seen: Aim[] = [], groups: Array<{ g: Aim; need: number }> = [];
+  for (const g of goals) {
+    if (seen.some((x) => sameAimMod(data, x, g))) continue;
+    seen.push(g);
+    const need = goals.filter((x) => sameAimMod(data, x, g)).length;
+    if (need >= 2) groups.push({ g, need });
+  }
+  DUP_GROUPS.set(base, { data, pairs, groups });
+  return groups;
 }
 /** (S-27g) ①② の数えで減った同じ MOD = 残したい MOD の数え (dualGoneOf) + 聞かなかった手の完成形の数え (goalDupGoneOf) */
 export const dupGoneOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string[] =>
