@@ -323,6 +323,9 @@ process.stdin.on("end", () => {
     // G-59 要望の返事は強制で届ける (隣の reply-check.cjs)
     const rp = require(path.join(__dirname, "reply-check.cjs")).replyBlock(ecmd, REPO);
     if (rp) block(rp);
+    // G-63 GitHub を通さない間は push・fetch・gh を止める (隣の github-stop.cjs)
+    const gs = require(path.join(__dirname, "github-stop.cjs")).githubBlock(ecmd);
+    if (gs) block(gs);
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
     if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
