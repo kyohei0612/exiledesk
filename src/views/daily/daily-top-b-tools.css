@@ -78,6 +78,11 @@ html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-to
 html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] > div:nth-child(2) button:is([data-tree-test], [data-tree-tidy]):disabled::before { background: #6b5a40; }
 /* 最終チェックが前にある時は、50 人回すをその右にくっつけない (間を空けて手順の順に並べる) */
 html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] > div:nth-child(2) [data-tree-test] + [data-tree-run], html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] > div:nth-child(2) [data-tree-tidy] ~ [data-tree-run] { margin-left: 10px !important; }
+/* 押せない最終チェック (未設定が残る間、シミュと同じ決まり): 真鍮の縁と印を冷やし、字は読める明るさ。押せない訳は回すの訳と同じ真鍮の縦線の注記で、すぐ右に */
+html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] > div:nth-child(2) button[data-tree-test]:disabled { border-color: rgb(201 164 92 / 0.32) !important; box-shadow: inset 0 1px 0 rgb(255 226 170 / 0.06), 0 2px 0 #090705 !important; }
+html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] [data-tree-test-why] { position: static !important; background: none !important; border-radius: 0 !important; margin: 0 0 0 12px !important; padding: 0 !important; padding-left: 9px !important; border-left: 2px solid rgb(201 164 92 / 0.55);
+  font-family: var(--exile-font-family-antique); font-size: 12px !important; letter-spacing: 0.04em; color: rgb(214 196 156) !important; opacity: 1 !important; line-height: 18px; white-space: nowrap; }
+html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] > div:nth-child(2) [data-tree-test-why] + [data-tree-run] { margin-left: 16px !important; }
 /* 組むに戻る: 案内の間だけ出る逃げ口 = 線だけの軽い札 */
 html:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-head] > div:nth-child(2) button[data-tree-tidy-back] { margin-left: 8px !important; background: transparent !important; border: 1px solid rgb(201 164 92 / 0.35) !important; box-shadow: none !important; color: rgb(214 198 160) !important; font-weight: 400 !important; font-family: var(--exile-font-family-antique); }
 /* 合格・要確認の札: 琺瑯の札 (押した後に出る物、シミュの置き場のまま) */
