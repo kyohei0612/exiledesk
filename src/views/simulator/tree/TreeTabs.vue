@@ -18,12 +18,20 @@ import { askLeave, openTreePage, treeStep } from "../../../web/page";
 import { autoName, quickSave, unsaved } from "./tree-save";
 import { currentTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes";
 import { withRoom } from "../../../state/simulator/tree-room";
+import { jaTypeName } from "../../../i18n/item-names-ja";
 
 const emit = defineEmits<{ switched: [] }>();
 /** compact = 木の枠の上の 1 行の帯の中 (SimTreePage、10-26 夜オーナー「1 行で」): 新しいツリー・コピーを道具の列と同じ平たいボタンにし、名前は帯が広い時だけ */
 /** modOnly = 「MOD 一覧」のボタンと窓だけ (帯の送りの外、戻す・白紙の左に置く。1280 未満の窓で送りの奥に隠れた、猿 21 11-16)。noMod = その時はこちらで出さない */
 /** addOnly = 新規・コピーだけ (帯の 1 行目の右端)、noAdd = その時はタブの横に出さない (S-94k2、スイッチ barRight) */
-defineProps<{ compact?: boolean; modOnly?: boolean; noMod?: boolean; addOnly?: boolean; noAdd?: boolean }>();
+/** forge = 「鍛冶場の火」のタブの段 (S-94n、スイッチ simForge): 刻印の番号 + 名前 (無ければ ツリー) とベース。新規 (＋)・コピーは今の動きのまま 5 本まで。slot = 手順の 1〜4 */
+defineProps<{ compact?: boolean; modOnly?: boolean; noMod?: boolean; addOnly?: boolean; noAdd?: boolean; forge?: boolean }>();
+/** (S-94n) 鍛冶場の火の形の時のタブの上限 (オーナー 11-28「おｋ」= 5 本まで。6 本以上ある木は消さず、足す口だけ出さない) */
+const FORGE_MAX = 5;
+const tabDoc = (i: number) => (i === t.active.value ? t.doc.value : t.tabDocs.value[i]);
+const tabNo = (i: number): number => tabDoc(i)?.tabNo ?? i + 1;
+/** ベースを選ぶ前の白紙の木 (今の木は needBase、ほかの木は箱が始まりだけで手も無い) */
+const fresh = (i: number): boolean => { const d = tabDoc(i); return i === t.active.value ? t.needBase.value : !!d && !d.baseChosen && Object.keys(d.boxes).length === 1 && !d.boxes.start?.hand; };
 const FLAT = "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-[#15110c]/95 px-1.5 ring-1 ring-white/10 text-[12px] text-sim-body hover:bg-white/10 hover:text-white";
 const t = useTree();
 const modWin = ref(false);
@@ -85,6 +93,21 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocDown, tru
     <button type="button" data-tree-tab-add :class="FLAT" :aria-label="tr('新しいツリー', 'New tree')" :title="tr('新しいツリーを白紙から作る (ベース選びから)', 'Start a new tree from scratch (choose a base first)')" @click="add"><Icon name="plus" class="size-4" /><span>{{ tr("新規", "New") }}</span></button>
     <button type="button" data-tree-tab-copy :class="FLAT" :aria-label="tr('コピー', 'Copy')" :title="tr('今のツリーを丸ごと写して新しいタブで開く (元は変わらない)', 'Copy this whole tree into a new tab (the original stays)')" @click="copy"><Icon name="copy" class="size-4" /><span>{{ tr("コピー", "Copy") }}</span></button>
   </span>
+  <!-- (S-94n、スイッチ simForge) 鍛冶場の火のタブの段: 木の頭の箱の一番上の行 (styles/forge-tabs.css・sim-forge.css)。名前の変更 (ダブルクリック)・× はそのまま -->
+  <div v-else-if="forge" data-tree-tabs data-sim-forge-tabs class="forge-tabs" role="tablist" :aria-label="tr('ツリー', 'Trees')">
+    <span v-for="(_, i) in t.tabDocs.value" :key="i" class="forge-tab-wrap" :class="i === t.active.value ? 'on' : ''">
+      <input v-if="editing === i" ref="input" data-tree-tab-name-input :value="t.tabLabel(i)" class="forge-tab-input"
+        @keydown.enter.prevent="endRename(($event.target as HTMLInputElement).value)" @keydown.esc.stop.prevent="endRename(null)" @blur="endRename(($event.target as HTMLInputElement).value)" />
+      <button v-else type="button" role="tab" data-tree-tab :data-tab-i="i" class="forge-tab" :class="i === t.active.value ? 'on' : ''" :aria-selected="i === t.active.value" :aria-label="t.tabLabel(i)" :title="tr(`${t.tabLabel(i)} (ダブルクリックで名前を変える)`, `${t.tabLabel(i)} (double-click to rename)`)" @click="go(i)" @dblclick="startRename(i)">
+        <b class="dn" aria-hidden="true">{{ tabNo(i) }}</b><span class="dl" aria-hidden="true">{{ tabDoc(i)?.tabName || tr("ツリー", "Tree") }}</span>
+        <small class="forge-tab-sub" aria-hidden="true">{{ fresh(i) ? tr("ベース選び", "Choose a base") : tr(jaTypeName(tabDoc(i)?.base ?? ""), tabDoc(i)?.base ?? "") }}</small>
+      </button>
+      <button v-if="t.tabDocs.value.length > 1 && editing !== i" type="button" data-tree-tab-close class="forge-tab-x" :aria-label="tr(`${t.tabLabel(i)} を閉じる`, `Close ${t.tabLabel(i)}`)" :title="tr('このタブのツリーを閉じる', 'Close this tab’s tree')" @click="close(i)"><Icon name="x" class="size-3" /></button>
+    </span>
+    <button v-if="t.tabDocs.value.length < FORGE_MAX" type="button" data-tree-tab-add class="forge-add" :aria-label="tr('新しいツリー', 'New tree')" :title="tr(`新しいツリーを白紙から作る (ベース選びから、${FORGE_MAX} 本まで)`, `Start a new tree from scratch (choose a base first, up to ${FORGE_MAX})`)" @click="add"><b aria-hidden="true">＋</b></button>
+    <span class="forge-copy-wrap"><button type="button" data-tree-tab-copy class="forge-copy" :disabled="t.tabDocs.value.length >= FORGE_MAX" :title="t.tabDocs.value.length >= FORGE_MAX ? tr(`ツリーは ${FORGE_MAX} 本まで`, `Up to ${FORGE_MAX} trees`) : tr('今のツリーを丸ごと写して新しいタブで開く (元は変わらない)', 'Copy this whole tree into a new tab (the original stays)')" @click="copy">{{ tr("コピー", "Copy") }}</button></span>
+    <slot />
+  </div>
   <div v-else data-tree-tabs class="flex items-center gap-1.5">
     <!-- タブは縮めない (幅で形を変えない。入らない幅は上の帯ごと横に送る、11-08 夜オーナー「pxみじけーやつは苦労させろ精神」) -->
     <span class="flex items-center gap-1.5">

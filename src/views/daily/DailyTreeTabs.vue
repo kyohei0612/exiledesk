@@ -49,28 +49,28 @@ const addFromCopy = (): void => { copyOpen.value = false; emit("add"); };
 <template>
   <!-- (D-40c、スイッチ dailyTopB) 道具の帯の枠の中の上の段へ移す (枠を上へ伸ばしてタブを入れる)。並びは daily-top-b.css の order。始め方の窓の間は移さない -->
   <Teleport defer to="[data-daily-play] [data-tree-head]" :disabled="!topB || !!picking">
-  <div data-daily-tree-tabs class="daily-tree-tabs" :class="topB && picking ? 'daily-tree-tabs-solo' : ''" role="tablist" :aria-label="tr('挑戦のツリー', 'Challenge trees')">
-    <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab daily-tree-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :aria-label="topB ? name(c.i) : undefined" :data-daily-tree-tab="c.i" @click="emit('go', c.i)">
+  <div data-forge-tabs class="forge-tabs" :class="topB && picking ? 'forge-tabs-solo' : ''" role="tablist" :aria-label="tr('挑戦のツリー', 'Challenge trees')">
+    <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab forge-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :aria-label="topB ? name(c.i) : undefined" :data-forge-tab="c.i" @click="emit('go', c.i)">
       <!-- (D-40c ②「鍛冶場の火」) 大きな刻印の数字 + 小さく「ツリー」。読み上げは aria-label の「ツリー①」 -->
       <template v-if="topB"><b class="dn" aria-hidden="true">{{ c.i + 1 }}</b><span class="dl" aria-hidden="true">{{ tr("ツリー", "Tree") }}</span></template>
       <span v-else>{{ name(c.i) }}</span>
-      <small v-if="!c.started" class="daily-tree-tab-sub">{{ tr("始め方の前", "Not started") }}</small>
-      <small v-else-if="c.ok" class="daily-tree-tab-sub daily-tree-tab-ok" data-daily-tree-tab-ok>{{ tr("✓ 最終チェック済み", "✓ Checked") }}</small>
+      <small v-if="!c.started" class="forge-tab-sub">{{ tr("始め方の前", "Not started") }}</small>
+      <small v-else-if="c.ok" class="forge-tab-sub forge-tab-ok" data-forge-tab-ok>{{ tr("✓ 最終チェック済み", "✓ Checked") }}</small>
     </button>
     <!-- (D-40c ⑤) ＋ でツリーを増やす。刻印の数字と同じ大きさ -->
-    <button v-if="canAdd" type="button" class="daily-tree-add" data-daily-tree-add :aria-label="tr('ツリーを増やす', 'Add a tree')" :title="tr(`ツリーを増やす (${TREE_MAX} 本まで)`, `Add a tree (up to ${TREE_MAX})`)" @click="emit('add')"><b aria-hidden="true">＋</b></button>
+    <button v-if="canAdd" type="button" class="forge-add" data-forge-add :aria-label="tr('ツリーを増やす', 'Add a tree')" :title="tr(`ツリーを増やす (${TREE_MAX} 本まで)`, `Add a tree (up to ${TREE_MAX})`)" @click="emit('add')"><b aria-hidden="true">＋</b></button>
     <!-- (D-40c ⑥) 写す = ＋ の右の帳面の札。押すと空いた木の数字を並べた小さな鉄の板 -->
-    <div v-if="topB && !over" class="daily-tree-copy-wrap" data-daily-tree-copy-wrap>
-      <button ref="copyBtn" type="button" class="daily-tree-copy" data-daily-tree-copy :disabled="!curStarted" :aria-expanded="copyOpen" aria-haspopup="true" :title="curStarted ? undefined : tr('始め方を選んだツリーだけ写せる', 'Only a started tree can be copied')" @click="copyOpen = !copyOpen">{{ tr("写す", "Copy") }}</button>
+    <div v-if="topB && !over" class="forge-copy-wrap" data-forge-copy-wrap>
+      <button ref="copyBtn" type="button" class="forge-copy" data-forge-copy :disabled="!curStarted" :aria-expanded="copyOpen" aria-haspopup="true" :title="curStarted ? undefined : tr('始め方を選んだツリーだけ写せる', 'Only a started tree can be copied')" @click="copyOpen = !copyOpen">{{ tr("写す", "Copy") }}</button>
       <Teleport to="[data-daily-play]">
-      <div v-if="copyOpen" ref="pop" class="daily-tree-copy-pop" data-daily-tree-copy-pop role="menu" :style="{ left: `${popAt.left}px`, top: `${popAt.top}px` }" :aria-label="tr(`${name(cur)} を写す先`, `Copy Tree ${cur + 1} to`)">
+      <div v-if="copyOpen" ref="pop" class="forge-copy-pop" data-forge-copy-pop role="menu" :style="{ left: `${popAt.left}px`, top: `${popAt.top}px` }" :aria-label="tr(`${name(cur)} を写す先`, `Copy Tree ${cur + 1} to`)">
         <p class="cp-h">{{ tr(`${name(cur)} を写す先`, `Copy Tree ${cur + 1} to`) }}</p>
         <div v-if="empties.length" class="cp-row">
-          <button v-for="i in empties" :key="i" type="button" role="menuitem" class="cp-to" :data-daily-tree-copy-to="i" :aria-label="name(i)" @click="copyTo(i)"><b aria-hidden="true">{{ i + 1 }}</b><span aria-hidden="true">{{ tr("ツリー", "Tree") }}</span></button>
+          <button v-for="i in empties" :key="i" type="button" role="menuitem" class="cp-to" :data-forge-copy-to="i" :aria-label="name(i)" @click="copyTo(i)"><b aria-hidden="true">{{ i + 1 }}</b><span aria-hidden="true">{{ tr("ツリー", "Tree") }}</span></button>
         </div>
         <template v-else>
-          <p class="cp-none" data-daily-tree-copy-none>{{ canAdd ? tr("空いたツリーが無い。＋ で増やすと写せる", "No empty tree. Add one with ＋ to copy.") : tr(`空いたツリーが無い (${TREE_MAX} 本まで)`, `No empty tree (up to ${TREE_MAX})`) }}</p>
-          <button v-if="canAdd" type="button" role="menuitem" class="cp-add" data-daily-tree-copy-add @click="addFromCopy">{{ tr("＋ ツリーを増やす", "＋ Add a tree") }}</button>
+          <p class="cp-none" data-forge-copy-none>{{ canAdd ? tr("空いたツリーが無い。＋ で増やすと写せる", "No empty tree. Add one with ＋ to copy.") : tr(`空いたツリーが無い (${TREE_MAX} 本まで)`, `No empty tree (up to ${TREE_MAX})`) }}</p>
+          <button v-if="canAdd" type="button" role="menuitem" class="cp-add" data-forge-copy-add @click="addFromCopy">{{ tr("＋ ツリーを増やす", "＋ Add a tree") }}</button>
         </template>
       </div>
       </Teleport>
@@ -80,9 +80,9 @@ const addFromCopy = (): void => { copyOpen.value = false; emit("add"); };
 </template>
 
 <style scoped>
-.daily-tree-tabs { display: flex; gap: 6px; margin: 0 0 6px; }
-.daily-tree-tab { display: inline-flex; align-items: baseline; gap: 6px; min-height: 30px !important; padding: 0 12px !important; font-size: 13px !important; }
-.daily-tree-tab-sub { font-size: 11px; opacity: 0.65; }
-.daily-tree-tab-ok { color: var(--skin-title); opacity: 0.9; }
-.daily-tree-tab.on .daily-tree-tab-sub { color: inherit; opacity: 0.8; } /* 今のタブは金の地なので字は地の色に合わせる */
+.forge-tabs { display: flex; gap: 6px; margin: 0 0 6px; }
+.forge-tab { display: inline-flex; align-items: baseline; gap: 6px; min-height: 30px !important; padding: 0 12px !important; font-size: 13px !important; }
+.forge-tab-sub { font-size: 11px; opacity: 0.65; }
+.forge-tab-ok { color: var(--skin-title); opacity: 0.9; }
+.forge-tab.on .forge-tab-sub { color: inherit; opacity: 0.8; } /* 今のタブは金の地なので字は地の色に合わせる */
 </style>

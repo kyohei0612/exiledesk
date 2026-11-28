@@ -1,0 +1,59 @@
+/*
+ * シミュの木の上の帯「鍛冶場の火」のシミュだけの決まり (S-94n、スイッチ simForge、根の印 data-sim-forge = section[data-tree-page])。
+ * 形と色の本体はデイリーと共有の styles/forge-*.css (U-86)。ここはデイリーに無い物だけ:
+ * 木の頭の箱を 2 段の格子に (デイリーは daily/look.css)、タブの名前・× ・名前の欄、タブの段の右の手順の 1〜4、白紙の 3 つ目の鍵
+ * (オーナー 11-28「一旦残そうか」)。色は sim-forge.ts の固定の 1 組 (--forge-h/a/f/s)。
+ */
+/* ---------- 木の頭の箱 = 上の段 タブ / 下の段 左の札の欄 + 道具の段 ---------- */
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; align-items: stretch !important; }
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > div:nth-child(1),
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > div:nth-child(2) { padding: 6px 12px 8px; position: relative; isolation: isolate; align-items: center; align-content: center; }
+/* 戻す・やり直しと白紙の間の細い仕切りは鍵をくっつけるので出さない (デイリーは daily/look.css で同じ) */
+html:root:root body [data-tree-page][data-sim-forge] [data-tree-top-tools] > span { display: none; }
+
+/* ---------- タブ: 名前・ベース・× ・名前の欄 ---------- */
+/* タブの段は 1 行の横並び (デイリーは DailyTreeTabs の scoped の決まりで並べている) */
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > .forge-tabs { display: flex; flex-wrap: nowrap; align-items: flex-end; min-width: 0; }
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-wrap { position: relative; display: inline-flex; align-items: flex-end; height: 44px; }
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab .dl,
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab .forge-tab-sub { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-x {
+  position: absolute; top: 4px; right: 1px; display: flex; width: 16px; height: 16px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 2px; background: none; cursor: pointer;
+  color: hsl(calc(var(--forge-a, 40) + 0.9) min(100%, calc(var(--forge-s, 1) * 34.9%)) 75.3%); opacity: 0; transition: opacity 120ms, color 120ms;
+}
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-wrap:hover .forge-tab-x,
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-wrap.on .forge-tab-x { opacity: 0.7; }
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-x:hover { opacity: 1; color: hsl(calc(var(--forge-f, 20) + 12) min(100%, calc(var(--forge-s, 1) * 100%)) 66%); background: rgb(0 0 0 / 0.35); }
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-x:focus-visible { opacity: 1; outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%); outline-offset: 0; }
+html:root:root body [data-tree-page][data-sim-forge] .forge-tab-input {
+  align-self: center; width: 170px; height: 30px; margin: 0 6px; padding: 0 8px; border-radius: 2px; outline: none;
+  border: 1px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.7);
+  background: rgb(0 0 0 / 0.5); color: hsl(calc(var(--forge-a, 40) + 2.6) min(100%, calc(var(--forge-s, 1) * 88.6%)) 86.3%); font-size: 13px;
+}
+/* コピーは今の動きのまま 5 本まで (5 本の時は押せない) */
+html:root:root body [data-tree-page][data-sim-forge] .forge-copy-wrap { flex-shrink: 0; }
+
+/* ---------- タブの段の右の手順の 1〜4 = 小さな真鍮の札 (右の欄が開いている間は欄の手前まで) ---------- */
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel[data-tree-side-open] > [data-tree-head] > .forge-tabs { padding-right: calc(var(--st-w, 0px) + 12px); }
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > .forge-tabs { padding-right: 10px; }
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] { margin-left: auto; align-self: center; flex-wrap: nowrap; column-gap: 4px; padding-top: 2px; }
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] > span { font-size: 11px; color: hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5%); }
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] [data-tree-flow-step] {
+  height: 26px !important; min-height: 26px !important; padding: 0 10px !important; border-radius: 2px !important; border: 1px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.35) !important;
+  border-image: none !important; filter: none !important; text-shadow: 0 1px 0 #000 !important; box-shadow: inset 0 1px 0 hsl(calc(var(--forge-a, 40) + -0.5) min(100%, calc(var(--forge-s, 1) * 100%)) 83.3% / 0.06) !important;
+  background: linear-gradient(180deg, hsl(calc(var(--forge-h, 24) + 10.3) min(100%, calc(var(--forge-s, 1) * 20.8%)) 15.8%), hsl(calc(var(--forge-h, 24) + 8.3) min(100%, calc(var(--forge-s, 1) * 24.5%)) 9.4%)) !important;
+  color: hsl(calc(var(--forge-a, 40) + 1.7) min(100%, calc(var(--forge-s, 1) * 50%)) 80%) !important; font-family: var(--exile-font-family-antique); font-size: 12px !important; letter-spacing: 0.03em;
+}
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] [data-tree-flow-step]:hover:not(:disabled) { color: hsl(calc(var(--forge-a, 40) + 2.6) min(100%, calc(var(--forge-s, 1) * 88.6%)) 88%) !important; border-color: hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 78.6%)) 72.5% / 0.8) !important; }
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] [data-tree-flow-step].on {
+  background: linear-gradient(180deg, hsl(calc(var(--forge-a, 40) + 0.9) min(100%, calc(var(--forge-s, 1) * 70%)) 62%), hsl(calc(var(--forge-a, 40) + -3.1) min(100%, calc(var(--forge-s, 1) * 52%)) 40%)) !important;
+  color: hsl(calc(var(--forge-f, 20) + 12.7) min(100%, calc(var(--forge-s, 1) * 64.7%)) 7%) !important; text-shadow: none !important; font-weight: 700;
+  border-color: hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 78.6%)) 72.5%) !important;
+}
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] [data-tree-flow-step]:disabled { opacity: 0.5 !important; cursor: default; }
+html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] [data-tree-flow-step]:focus-visible { outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%) !important; outline-offset: 1px; }
+
+/* ---------- 白紙 = 戻す・やり直しにくっついた 3 つ目の鉄の鍵 (2 度押しの赤はそのまま)。共有の鍵の決まり (根の重さ 0,4,0) より強くするため根の印を重ねる ---------- */
+html:root:root body [data-tree-page][data-sim-forge][data-sim-forge][data-sim-forge][data-sim-forge] [data-tree-head] > div:nth-child(2) button[data-tree-redo] { border-radius: 0 !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-sim-forge][data-sim-forge][data-sim-forge] [data-tree-head] > div:nth-child(2) button[data-tree-clear] { margin-left: 1px !important; padding: 0 12px 0 10px !important; border-radius: 0 3px 3px 0 !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-sim-forge][data-sim-forge][data-sim-forge] [data-tree-head] > div:nth-child(2) button[data-tree-clear][class*="bg-rose-700"] { background: linear-gradient(180deg, #9a2f24, #64180f) !important; color: #fff !important; }

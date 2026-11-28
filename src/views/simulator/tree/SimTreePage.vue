@@ -16,7 +16,7 @@ import Icon from "../../../components/ui/Icon.vue";
 import TreeCanvasTools from "./TreeCanvasTools.vue"; import TreeTopTools from "./TreeTopTools.vue"; import TreeRunSum from "./TreeRunSum.vue"; import TreeUnsetBar from "./TreeUnsetBar.vue";
 import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import SiteSkinPicker from "../../../components/for-share/SiteSkinPicker.vue";
-import TreeJewelNote from "./TreeJewelNote.vue"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
+import TreeJewelNote from "./TreeJewelNote.vue"; import { SIM_FORGE_VARS, simForgeHere } from "./sim-forge"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
 import { isViewOnly, useViewOnly } from "../../../utils/view-only"; import { guideOn } from "../../../utils/phone-pc-view";
 import TreeBox from "./TreeBox.vue"; import { useTreeDraft } from "./use-tree-draft"; import { useActLog } from "./act-log";
 import TreeOverlays from "./TreeOverlays.vue"; import SimTutorialGuide from "../tutorial/SimTutorialGuide.vue"; import TreeGoalCard from "./TreeGoalCard.vue"; import { simAct, simOp } from "../../../web/track";
@@ -386,7 +386,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
-  <section data-tree-page class="min-w-0 flex-1 p-4 vo:px-2">
+  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2">
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = S-196f2) -->
@@ -407,7 +407,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (S-104d) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->
       <div data-tree-head class="flex min-w-0 items-center gap-x-3 gap-y-1.5" :class="'flex-col !items-start'">
       <div class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-tree-flow-step]]:!min-h-[26px] [&_[data-tree-flow-step]]:!text-[12px]" :class="barR ? 'w-full' : ''">
-        <TreeFlowSteps :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy && !barO" :text="busy.text" :n="busy.n" :of="busy.of" />
+        <TreeFlowSteps v-if="!simForgeHere" :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy && !barO" :text="busy.text" :n="busy.n" :of="busy.of" />
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
         <DataNote v-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
         <!-- (S-94k3、barOne) 「回している n/100」は割合の札の右 (オーナー 11-29「右に」) -->
@@ -415,7 +415,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <!-- (S-94k2・S-94k3、barRight・barOne) 新規・コピー・MOD 一覧・戻す・白紙は 1 行目の右端 (中身が変わらない行なので、回しの前後・タブの数で動かない。オーナー 11-26「割合費用目安の右がいいね」) -->
         <Teleport defer to="[data-tree-bar-tools-at]" :disabled="!barO"><!-- (S-94k3、barOne) 2 行目の組の右へ移す -->
         <span v-if="barR" data-tree-bar-tools :class="barO ? '' : BAR_TOOLS_WRAP" class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0" :style="barO ? undefined : { marginLeft: 'auto' }"><!-- 背は 2 行目と同じ 26px -->
-          <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" add-only @switched="onSwitched" /><TreeTabs mod-only />
+          <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" add-only @switched="onSwitched" /><TreeTabs mod-only />
           <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
         </span></Teleport>
         <!-- (S-94k3、barOne) 回している間・押した後に出る物は 1 行目の割合の札のすぐ右から左詰め (右端に寄せない = 「回している n/100」と同じ所、最終チェック5 #1)。合格の札の置き場 data-tree-bar-pass は TreeRunBar より先に描く (Teleport で移すと TreeRunBar が置き場を見つけられず更新が止まった) -->
@@ -434,7 +434,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
           <TreeRunSum v-if="!barR" class="shrink-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" />
         </template>
         <!-- ベースが無い空の形でも、ほかの木があればタブを出す (前の木へ戻れない行き止まりだった、10-24 夜オーナー「一方通行が多い」) -->
-        <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" compact no-mod :no-add="barR" :class="'shrink-0'" @switched="onSwitched" />
+        <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" compact no-mod :no-add="barR" :class="'shrink-0'" @switched="onSwitched" />
         </div><span v-show="barO" data-tree-bar-tools-at class="contents" />
         <!-- (S-94k2・S-94k3、barRight・barOne) 押した後に出る物 (合格の札・歩き / 結果の文・飛ばす・中止・結果のまとめ) は 2 行目の右端に寄せる。文は … で切り、ボタンは切らない -->
         <span v-if="barR && !barO && !t.needBase.value" data-tree-bar-right class="ml-auto flex min-w-[16rem] flex-[1_1_0%] items-center justify-end gap-1.5"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
@@ -443,7 +443,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <span v-if="!barR" class="flex shrink-0 items-center"><TreeTabs mod-only /></span>
         <span v-if="!barR" ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
       </div>
-      </div>
+      <TreeTabs v-if="simForgeHere" forge @switched="onSwitched"><TreeFlowSteps data-sim-forge-flow :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /></TreeTabs></div><!-- (S-94n) 鍛冶場の火のタブの段と手順の 1〜4 -->
       <!-- PC の形 (1280 以上、U-53) だけ。1100px 未満で右の列を木の下へ回す分かれ道は消した -->
       <!-- relative は狭い窓の引き出しの間だけ (S-94hx2)。広い窓で付けると右の列の基準が板からこの段へ移り、「右の列を上まで通す形」(side-top.css) が崩れて列が帯の下へ下がった (0.1.831〜0.1.835) -->
       <div ref="row" class="flex min-h-0 gap-2 h-[var(--row-h)]" :class="[full ? 'flex-1' : '', sideNarrow ? 'relative' : '']" :style="full ? {} : { '--row-h': `${rowH}px` }">
