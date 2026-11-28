@@ -16,14 +16,36 @@ export const courseOfTry = (t: Pick<DailyTry, "course"> | null | undefined): Cou
 export function lastCourse(): Course {
   try { return localStorage.getItem(LAST_KEY) === "easy" ? "easy" : "hard"; } catch { return "hard"; }
 }
+/** 窓の「前回」の印 (D-39c): この端末で一度も選んでいなければ無し (lastCourse の既定のハードに印を付けない) */
+export function pickedBefore(): Course | null {
+  try { const v = localStorage.getItem(LAST_KEY); return v === "easy" || v === "hard" ? v : null; } catch { return null; }
+}
 function setLastCourse(c: Course): void {
   try { localStorage.setItem(LAST_KEY, c); } catch { /* 覚えられない端末はハードから */ }
 }
 
-/** 窓で選んで、これから始めるコース (D-39c)。startTry が 1 回だけ取る */
-let picked: Course | null = null;
-export function pickCourse(c: Course): void { picked = c; setLastCourse(c); }
-export function takeCourse(): Course | null { const c = picked; picked = null; return c; }
+/**
+ * 窓で選んで、これから始めるコース (D-39c)。お題の id と組でタブの置き場 (sessionStorage) にも置き、サーバーが答えるまで捨てない
+ * (前は画面の中の 1 か所だけに持ち、送る前に捨てていたので、1 回目の送りがつながらず送り直した時・途中で読み直した時はコース無し = ハードで始まった。11-28 最終チェック #7)
+ */
+const PICK_KEY = "exiledesk.daily.pick";
+let picked: { id: string; c: Course } | null = null;
+export function pickCourse(id: string, c: Course): void {
+  picked = { id, c };
+  try { sessionStorage.setItem(PICK_KEY, JSON.stringify(picked)); } catch { /* 置けない端末はこのページの中だけ */ }
+  setLastCourse(c);
+}
+/** そのお題で選んだコース (無い = 続きから・選ばずに始める) */
+export function pickedCourse(id: string): Course | null {
+  let p = picked;
+  if (!p) try { p = JSON.parse(sessionStorage.getItem(PICK_KEY) ?? "null") as typeof picked; } catch { p = null; }
+  return p?.id === id && (p.c === "easy" || p.c === "hard") ? p.c : null;
+}
+/** 選んだコースを捨てる (サーバーが答えた時・選ばずに始める時) */
+export function dropPick(): void {
+  picked = null;
+  try { sessionStorage.removeItem(PICK_KEY); } catch { /* 無くてよい */ }
+}
 
 type Turnout = NonNullable<DailyTopic["turnout"]>;
 /** 離席の人 (D-50g2、サーバーが turnoutEasy に載せる away) を挑戦中と合計から引く。スイッチ dailyIdle が閉じている間・away の無いサーバーは今のまま */

@@ -17,7 +17,7 @@ import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
 import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailyCourseAsk from "./DailyCourseAsk.vue";
-import { courseOfTry, hasEasy, pickCourse, type Course } from "./daily-course";
+import { courseOfTry, dropPick, hasEasy, pickCourse, type Course } from "./daily-course";
 import DailyNick from "./DailyNick.vue";
 import DailyRank from "./DailyRank.vue";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
@@ -58,12 +58,13 @@ const start = (): void => {
   // 初心者のあるお題でまだ始めていない時は、先にコースの窓 (D-39c)
   if (!t.value && hasEasy(props.topic)) { choosing.value = true; return; }
   // 2 つ目のコース (D-39f ①): コースは決まっているので窓なしで始める
-  if (next.value && over.value) { pickCourse(next.value); if (myNick()) go(); else asking.value = true; return; }
+  if (next.value && over.value) { pickCourse(props.topic.id, next.value); if (myNick()) go(); else asking.value = true; return; }
+  dropPick(); // 続きから・選ばずに始める時は前に選んだコースを送らない (選んだコースはサーバーが答えるまで残る、#7)
   if (t.value || myNick()) go(); else asking.value = true;
 };
 /** コースの窓 (D-39c)。選んだら名前の窓 (D-51、決めていない時だけ) → 挑戦へ */
 const choosing = ref(false);
-function picked(c: Course): void { pickCourse(c); choosing.value = false; if (myNick()) go(); else asking.value = true; }
+function picked(c: Course): void { pickCourse(props.topic.id, c); choosing.value = false; if (myNick()) go(); else asking.value = true; }
 /** 初心者コースの挑戦の札 (D-39d、ハードは出さない) */
 const easyTry = computed(() => hasEasy(props.topic) && courseOfTry(t.value) === "easy");
 /** 終わった挑戦 (提出・諦めた・時間切れ)。ボタンは「挑戦済み」で押せない (D-35c、11-09 夜オーナー「提出後は戻ってきた際は挑戦済みにしてグレーアウト」) */

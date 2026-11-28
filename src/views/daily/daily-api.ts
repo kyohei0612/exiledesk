@@ -15,7 +15,7 @@ import { DEV_BUILD } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
 import { RECIPE_MAX, recipeBytes, recipeKb, type RecipeLarge } from "./daily-recipe-size";
-import { awayOff, takeCourse, type Course } from "./daily-course";
+import { awayOff, dropPick, pickedCourse, type Course } from "./daily-course";
 import { trackOnce } from "../../utils/track";
 import { canStartAt, DAY, dayNoOf, endOf, H16, HARD_LIMIT_MS, JST, startOk, TIME_LIMIT_MS, todayId, untilRefresh, CLOSE_TEXT } from "./daily-time";
 export { canStartAt, CLOSE_TEXT, DAY, dayNoOf, H16, HARD_LIMIT_MS, JST, TIME_LIMIT_MS, todayId, untilRefresh };
@@ -213,10 +213,12 @@ export type StartError = "notToday" | "closed" | "nick" | "net";
 export async function startTry(id: string): Promise<DailyTry | StartError> {
   const a = auth();
   if (!a) return "nick";
-  // 窓で選んだコース (D-39c)。続きから・選ばずに始める時は送らない (行があればサーバーは元のコースのまま返す)
-  const course = takeCourse();
+  // 窓で選んだコース (D-39c)。続きから・選ばずに始める時は送らない (行があればサーバーは元のコースのまま返す)。
+  // 捨てるのはサーバーが答えた後だけ (つながらずに送り直す時も同じコースで送る、最終チェック #7)
+  const course = pickedCourse(id);
   const r = await call<(DailyTry & { error?: undefined }) | { error: string }>("/daily/start", { ...a, id, ...(course ? { course } : {}) });
   if (!r) return "net";
+  dropPick();
   // 合言葉が通らない = サーバーにこの名前が無い (置き場を作り直した等)。端末の名前を消して決め直してもらう
   if (r.error === "nick") { delete daily.local.nick; save(); return "nick"; }
   if (r.error !== undefined) return r.error === "closed" ? "closed" : "notToday";

@@ -6,7 +6,7 @@
 import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
 import { canStartCourse, CLOSE_TEXT, twoOn, type DailyTopic } from "./daily-api";
-import { lastCourse, type Course } from "./daily-course";
+import { pickedBefore, type Course } from "./daily-course";
 
 const props = defineProps<{ topic: DailyTopic; open: boolean; now?: number }>();
 /** 2 コース (D-39e): カードに時間と締め切り、締め切りを過ぎたコースのボタンは灰色 */
@@ -14,7 +14,7 @@ const two = twoOn();
 const closedOf = (c: Course): boolean => two && !canStartCourse(props.now ?? Date.now(), c);
 const timeOf = (c: Course): string => (c === "hard" ? tr(`75 分・${CLOSE_TEXT.hard} まで`, `75 min, start by ${CLOSE_TEXT.hard}`) : tr(`時間無制限・${CLOSE_TEXT.easy} まで`, `No time limit, start by ${CLOSE_TEXT.easy}`));
 const emit = defineEmits<{ close: []; pick: [c: Course] }>();
-const last = lastCourse();
+const last = pickedBefore(); // 一度も選んでいない端末は「前回」を出さない (D-39c)
 const name = (): string => tr(props.topic.baseJa, props.topic.base);
 const cards = (): Array<{ c: Course; ja: string; en: string; n: number; dja: string; den: string }> => [
   { c: "hard", ja: "ハード", en: "Hard", n: props.topic.modCount, dja: "お題の MOD 全部", den: "Every target mod" },
