@@ -22,6 +22,7 @@ import DailyEssNote from "./DailyEssNote.vue";
 import DailyRuneLine from "./DailyRuneLine.vue";
 import type { TopicQuality } from "./daily-quality";
 import { withTopicQuality } from "./daily-quality-item";
+import { withoutAutoAstrid } from "./daily-show-item";
 import { noFracOf } from "./daily-cost";
 
 const props = defineProps<{ base: string; ilvl: number; aims: readonly DailyAim[]; /** 開発版の見本 (dev=frac) だけ: 2 段目から開く */ initialFrom?: StartFrom; /** (b) 白から確定フラクチャーだけの日 (D-03、fourOnlyOn)。1 段目を出さず、始め方を選び直させない */ fourOnly?: boolean; /** お題の id (注意書きの字を完成の物差しの日の門に合わせる、D-37e3) */ day?: string; /** 完成形の品質 (D-03d) */ quality?: TopicQuality | null }>();
@@ -46,7 +47,7 @@ watch(topicNow, (ok) => { if (!ok) fillTopic(); });
 const card = computed(() => {
   if (!topicNow.value) return null;
   const it = t.goalItem.value?.item ?? null, data = s.data.value;
-  return it && data ? withTopicQuality(data, it, props.quality) : it;
+  return it && data ? withoutAutoAstrid(withTopicQuality(data, it, props.quality)) : it;
 });
 const aimText = (a: DailyAim): string => t.aimShort({ modId: a.modId, tier: a.tier });
 /** 忍者産のお題の火・冷気・雷はカードでも「いずれかの元素耐性」の行 (D-06d ①、札は一覧のカードと同じ daily-ele の eleCardTags) */

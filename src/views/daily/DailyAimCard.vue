@@ -13,6 +13,7 @@ import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import { eleCardTags } from "./daily-ele";
 import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
 import { withTopicQuality } from "./daily-quality-item";
+import { withoutAutoAstrid } from "./daily-show-item";
 import { placeWithSlots } from "../simulator/tree/tree-slot-mods";
 import { flag } from "../../web/release-flags";
 import type { DailyAim } from "./daily-api";
@@ -39,7 +40,8 @@ const placed = computed(() => {
 // 品質のあるお題は品にその品質と種類を載せる (カードの品質の行・品質で伸びた値がゲームの品と同じに出る、D-03d)
 const item = computed(() => {
   const it = placed.value?.item ?? null, data = s.data.value;
-  return it && data ? withTopicQuality(data, it, props.quality) : it;
+  // 見本は自動のアストリッドを外して見せる (D-37e5)
+  return it && data ? withoutAutoAstrid(withTopicQuality(data, it, props.quality)) : it;
 });
 // 「いずれか」の行の札は daily-ele の 1 か所で作る (フラクチャーを選ぶ画面のカードと同じ、D-06d ①)
 // 投稿の確かめ (読んだ品の ✦) も「いずれか」の字で (D-06e ⑤ = 単体の行を出さない。✦ の印は品の側で出る)。一覧・締めた日のカードはもともと fractured を渡さない
