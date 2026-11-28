@@ -135,7 +135,9 @@ function socketFor(data: PatchData, base: string, itemLevel: number, aims: reado
  * 木の始めから嵌めた形にする (100 人回す・テストランなど打つ計算に効かせる) のは保留 (オーナー 10-26「くくりがカオススパムとかに影響してくるから最初からオンはおかしい」)
  */
 export function requiredRunes(data: PatchData, base: string, itemLevel: number, aims: readonly TierMod[]): RequiredRune[] {
-  return socketFor(data, base, itemLevel, aims, mulberry32(1), {}).runes;
+  // (S-31g3) 見せるのは狙いのルーンの MOD のルーンだけ。自動のアストリッドは中で差すだけで、完成形のどこにも見せない
+  // (11-28 オーナー「今後アストリッドをカトラに変えるやつとかで完成形の見栄えなんてわかんないでしょそもそも」)
+  return socketFor(data, base, itemLevel, aims, mulberry32(1), {}).runes.filter((x) => x.why === "rune-mod");
 }
 export function runeSocketed(data: PatchData, base: string, itemLevel: number, aims: readonly TierMod[], rng: () => number = mulberry32(1), room: { runes?: number; crafted?: number } = {}): StageItem {
   return socketFor(data, base, itemLevel, aims, rng, room).item;
