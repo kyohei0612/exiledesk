@@ -5,7 +5,7 @@
 ## 常駐の宛先 (SendMessage の to。入れ替えたら直す。立てたブラックが自分で書く)
 | 誰 | session id | 今 |
 |---|---|---|
-| ブラック | 199 代目 (Opus 5.5、11-29 夕方に 198 = local_e12177c0-9e85-4099-8874-3ec6115db777 の控えから入った。宛先は local_c0b76bad-ea92-4c20-bfc4-1c43c42f001e。進み = 共有 local_41371db6…/progress/black199.md・引き継ぎ = 同 black199-brief.md と ExileDesk/progress/black199-run.log) | 司令塔・振り分け・順番 |
+| ブラック | 200 代目 (Opus 5.5、11-28 夜遅くに 199 = local_c0b76bad-ea92-4c20-bfc4-1c43c42f001e の控えから入った。宛先は local_701f583f-52eb-47a2-a1e5-d0f1747b9c54。進み = 共有 local_41371db6…/progress/black200.md・引き継ぎ = 同 black200-brief.md と ExileDesk/progress/black200-run.log) | 司令塔・振り分け・順番 |
 | デイリー部長 | local_0000f825-9a8f-4870-aac0-cc932f11fcc6 (32、Opus 5.5、11-17 20 時台にブラック 131 が控えから入れた。31 = local_502c4f5d が 2,540 件で交代。頼み = 共有 local_41371db6…/progress/daily-lead32-brief.md、進み = 同 daily-lead32.md、記録 = progress/daily-lead32-run.log) | 今: 上の帯より下をシミュの設定のまま (D-37m3、スイッチ dailyTreeAsSim) の見た目の OK 待ち。dailySimCard (D-37m2)・dailyNumLine (D-50i) は見た目 OK・出し待ち。クラフト箱の重なりの断り (D-20d) はサーバーの出し待ち (オーナーの「出して」の後)。お題が決まった時に #日報 へ「今日のお題」を 1 通 |
 | 最終チェック長 | local_41371db6… の係 35〜41 (11-19 深夜にブラック 140 が立て、38〜41 はブラック 141 の頼み。頼み = 共有 local_41371db6…/progress/release-next41-brief.md、進み = 同 release-next41.md) | 今: 0.1.768 を本番に出した (Web cf9e95ee、U-12h2 barOneRow。その前に 0.1.761〜0.1.767)。出し待ちの表は空。次の出しの合図待ち |
 | サーバー係 | local_c4fa7cdc-b847-4671-b7fa-bdba82e7556f (5 代目 server-keeper5、11-15 16:46 に 1440 を立て直して持ち主に。4 代目 local_f6d61d7a は 2,5xx 件でアーカイブ) | 開発版 1440 を持つ。ブラックの「1440 を立て直して」で立て直し、結果は ExileDesk/progress/server-keeper.md に 1 行 (返事は送らない、止まった時だけ) |
