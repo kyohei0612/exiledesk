@@ -1,4 +1,8 @@
 {
+  "0.1.841": [
+    "Simulator tree: fixed boxes partway down the tree where you sometimes could not place a step. Results that hit the same target are now split by whether a junk mod (such as Desecrated) was removed or kept (thanks for the report)",
+    "Simulator and Daily: while unset boxes remain, the Final check button stays visible but disabled and shows how many are left"
+  ],
   "0.1.840": [
     "Simulator tree: fixed the green dotted copy under a ↩ box stretching sideways over the next step so it could not be clicked. The copy no longer lists the mods you keep (☑)",
     "Daily: the finished-item card no longer shows the Astrid's Creativity that is added automatically (its socket and the extra crafted mod line). The socket count now matches the base again"

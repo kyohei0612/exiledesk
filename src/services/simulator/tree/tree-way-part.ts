@@ -3,7 +3,7 @@
  * (前は tree-model → tree-hit-way → … → tree-shape の輪になり、開発の画面が「読み込み中」のまま止まった = MATCH_BACK を読む前に使った)。
  * 付き方の鍵は `w:<c>.<x>|<c>.<x>` (削減の古い順位の鍵 `w:` は数字と `=`・`,` だけ = 別物)。
  */
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import type { Aim, OutKind } from "./tree-model";
 
 const WAY_PART = /^w:-?\d+\.-?\d+\|-?\d+\.-?\d+$/;
@@ -12,7 +12,7 @@ export const wayPart = (k: string | undefined): string | undefined => k?.split("
 /** 付き方の部品を外した鍵 */
 export const withoutWay = (k: string | undefined): string | undefined => k?.split(";").filter((p) => !WAY_PART.test(p)).join(";") || undefined;
 /** スイッチ */
-export const hitWayOn = (): boolean => flag("hitWay" as Flag);
+export const hitWayOn = (): boolean => flag("hitWay");
 
 type Out = { out: OutKind; aim: Aim | null; junkKey?: string };
 /** setHand の当たりの箱を鍵ごとに分ける時の鍵: 側 (s:) と付き方 (w:) だけの鍵。スイッチが閉じていれば側だけ (今のまま) */

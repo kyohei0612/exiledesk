@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.841",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、途中の段の箱に手の札が置けなくなる事があったのを直しました。同じ狙いが付いた結果でも、外れ (冒涜など) が消えた人と残った人を別の箱に分けます (要望ありがとうございました)",
+    "en": "Simulator tree: fixed boxes partway down the tree where you sometimes could not place a step. Results that hit the same target are now split by whether a junk mod (such as Desecrated) was removed or kept (thanks for the report)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターとデイリーの最終チェックは、未設定の箱が残る間も消えずに押せない形で出て、残りの数を教えてくれるようにしました",
+    "en": "Simulator and Daily: while unset boxes remain, the Final check button stays visible but disabled and shows how many are left"
+   }
+  ]
+ },
+ {
   "v": "0.1.840",
   "date": "2026-11-28",
   "items": [
@@ -938,42 +956,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、同じ手から出た兄弟の箱の扱いを 1 つの決まりに揃えました。フラクチャーの箱もほかの兄弟と同じにまとまり、理想手の道で手を替えた時に兄弟の手が勝手に戻ることも無くなりました",
     "en": "In the simulator tree, sibling boxes from the same step now follow one consistent rule. Fracture boxes group like other siblings, and changing a step on the ideal path no longer brings back old sibling steps"
-   }
-  ]
- },
- {
-  "v": "0.1.801",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの貼り付けで、2 行で 1 つのエッセンス (命中と攻撃速度・物理ダメージと全能力値など) や、+1 の行が 2 つある合金の品をもっと読めるようにしました",
-    "en": "The simulator's paste import now reads more two-line Essence mods (such as Accuracy with Attack Speed, or Physical Damage with all Attributes) and items with two +1 lines from Alloys"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで保存したツリーを、2 回目から速く開けるようにしました",
-    "en": "Saved simulator trees now open faster from the second time on"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで画面の幅を変えるとツリーが見えなくなることがあったのを直しました",
-    "en": "Fixed the simulator tree sometimes disappearing after changing the window width"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターから「エミュで試す」で、完成形の「いずれかの元素耐性」が火耐性などに決め打ちで載っていたのを直しました (枠を空けて渡します)",
-    "en": "Fixed \"Try in the emulator\" from the simulator putting \"any Elemental Resistance\" on the finished item as a fixed one such as Fire Resistance (that slot is now left open)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの操作をさらに軽くしました",
-    "en": "Simulator tree operations are now even faster"
    }
   ]
  }

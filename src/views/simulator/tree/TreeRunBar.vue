@@ -13,10 +13,10 @@ import { simOp } from "../../../web/track";
 import { isOldRecipe } from "../../../services/simulator/tree/tree-built";
 import { useTree } from "./use-tree";
 import { finalBusy, finalLockedWhy, finalName, finalTitle, finalUnsetWhy, holesCount, runLockedWhy } from "./hole-check";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** (S-192 ③、スイッチ finalLock) 未設定が残る間も最終チェックを消さず、押せない形で出す (訳は未設定の数)。前は未設定の間はボタンごと消えた */
-const finalLock = flag("finalLock" as Flag);
+const finalLock = flag("finalLock");
 
 /** test = 最終チェック (use-tree-check: 回している・今の道で合格・見つけた穴の数)。合格するまで「100 人回す」は灰色で押せない (S-70)。halted = 止まった人が出て途中で止めた */
 const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean; /** まだ見ていない要確認 (S-201 ③、スイッチ stopWin) */ confirm?: number }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number; /** 合格・要確認の札の置き場 (S-94k2、スイッチ barRight。無ければここ) */ passTo?: string }>();
