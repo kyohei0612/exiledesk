@@ -56,8 +56,6 @@ const props = withDefaults(defineProps<{
   toCraft?: () => void;
   /** 開いた段の表を閉じない所 (行から出る小窓など) */
   keepOpen?: readonly string[];
-  /** 使わない (前の画面ごとの閉じ方。U-12m で PICK_CLOSE の 1 つに。シミュの TreeVeilCheck がまだ渡すので、外したらこの行も消す) */
-  closeAfter?: string;
   /** 出す種類 (既定 = 全部。次の手で狙うの窓は打って付く種類だけ) */
   groups?: readonly ModGroup[];
   /** 選んでいる行に印を付ける (次の手で狙うの窓) */

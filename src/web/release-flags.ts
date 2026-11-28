@@ -32,8 +32,8 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "dualMod", "modLine", "handDone",
   // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に S-201 ④・S-72g (checkCard)・(付け方を選んだら段の表を閉じるを全部の画面で U-12m の pickClose は 11-29 に分かれ道ごと片付けた)。オーナー 11-27「出しておｋ」、ブラック 186
   "checkCard",
-  // 0.1.825 シミュのアイテムレベルの適正を狙いの一番上のティアで S-01d (ilvlTop)・エミュの次の手で狙うにエッセンス M-31b (aimEssence)・デイリーのお題の札を 2 コースの形に D-39h (dailyCardWords)・今週のお題に初心者 / ハードのタブ D-39i (dailyWeekTabs)・木のスタートの箱を縮めても押せる S-12g (startFar)・ベースの始め方を選ぶ S-13d (startBaseWay)・取引所で探す時にレアリティも S-75c (tradeRarity)。startFar・startBaseWay の FLAGS の行は 11-27 に足した (fed24bc57)。オーナー 11-26 夜「おｋ出して」、ブラック 184
-  "ilvlTop", "dailyCardWords", "dailyWeekTabs", "tradeRarity", "startFar", "startBaseWay",
+  // 0.1.825 シミュのアイテムレベルの適正を狙いの一番上のティアで S-01d (ilvlTop)・エミュの次の手で狙うにエッセンス M-31b (aimEssence)・デイリーのお題の札を 2 コースの形に D-39h (dailyCardWords)・今週のお題に初心者 / ハードのタブ D-39i (dailyWeekTabs)・木のスタートの箱を縮めても押せる S-12g (startFar)・ベースの始め方を選ぶ S-13d (startBaseWay)・取引所で探す時にレアリティも S-75c (tradeRarity)。startFar・startBaseWay の FLAGS の行は 11-27 に足した (fed24bc57)。オーナー 11-26 夜「おｋ出して」、ブラック 184 (tradeRarity は 11-29 に分かれ道ごと片付けた)
+  "ilvlTop", "dailyCardWords", "dailyWeekTabs", "startFar", "startBaseWay",
   // 0.1.824 デイリーの回す人数を 11-27 のお題から 50 人に D-58e (dailyFifty)。オーナー 11-26「明日から乱数一緒なら50人にしようか100人だとPCが死ぬ」、ブラック 182
   "dailyFifty",
   // 0.1.822 指の端末で木の箱の下の ＋ を押しやすく S-147q (plusTap)。オーナー 11-26「OK」、ブラック 182
@@ -45,8 +45,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.819 シミュの発現で選ぶ骨の手で発現した冒涜の MOD を外れの付き方に数えない S-60e2 (veilWay)。オーナー 11-26「修正分出しておけ」、ブラック 182
   "veilWay",
   // 0.1.818 シミュの狙いが消えた結果で完成形の段より下に付き直した狙いも消えた鍵に数える S-27d (ア) (lostTierDrop)。オーナー 11-26「修正分出しておけ」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
-  // 0.1.817 シミュの削減の手前の枠の外れの MOD レベルの幅を高貴・フラクチャーなどの後も持ち回る S-65c ②b (whittleFrameBound)。オーナー 11-26「修正分出しておけ」、ブラック 181
-  "whittleFrameBound",
+  // 0.1.817 シミュの削減の手前の枠の外れの MOD レベルの幅を高貴・フラクチャーなどの後も持ち回る S-65c ②b (whittleFrameBound)。オーナー 11-26「修正分出しておけ」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
   // 0.1.816 (デイリーの 2 コース D-39e〜D-39g の dailyTwo は 11-29 に分かれ道ごと片付けた)・シミュの木のエッセンスの MOD を名前で出し ☑ したら削減の比べる相手に S-33c・S-65c ④ (essKeep)。オーナー 11-26「おけ、それ完了後見た目OKとしてリリースで」「絵の見た目OK」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
   // 0.1.814 シミュの側のお告げの削減も外れの MOD レベルで分ける S-65c7 ① (whittleSideLv)・削減の外れに完成形の狙いを入れない S-65b ⑤ (whittleGoalJunk)・削減の外れの割合を「いずれか」の結びで S-65b ⑤ (whittleFirstLv)・完成形の耐性フラックスを「付ける ⌄」から、木のフラックスはほかの手と同じ S-31k ①③・S-31h ⑤⑥ (fluxBtn)。オーナー 11-26「たてて」、ブラック 180 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
   // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare) (デイリーの 100 人回しの運を品の場 × 手で D-58d の dailyField は 11-29 に片付けた)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179

@@ -38,11 +38,8 @@ const on = computed((): Mode | null => (props.active !== undefined ? props.activ
 const dailyOn = computed(() => !!dailyPage.value);
 /** 押したら一番上から (スイッチ backPlace、U-27: タブは初めて開いたのと同じ。戻るは前の位置) */
 function pick(m: Mode): void {
-  if (m === "sim") {
-    openTreePage("base");
-    emit("pick", m);
-    topOfPage();
-  } else closeTreePage(() => { emit("pick", m); topOfPage(); tabPicked("hand"); }); // 確かめを通った時だけ。エミュが状態を最初に戻す (U-27)
+  if (m === "sim") tabPicked("sim", () => { openTreePage("base"); emit("pick", m); topOfPage(); }); // シミュの木の作りかけは受け手が確かめてから移る (U-27)
+  else closeTreePage(() => { emit("pick", m); topOfPage(); tabPicked("hand"); }); // 確かめを通った時だけ。エミュが状態を最初に戻す (U-27)
 }
 /** 右端の小さいタブ (コスメティック・デイリー)。Web だけ。コスメティックは広告を載せないページ (Y-27、オーナー 11-23「Google広告載せない場所としてだしたい…あのページ復活させて」) */
 const EXTRA = PAGES_ON;
