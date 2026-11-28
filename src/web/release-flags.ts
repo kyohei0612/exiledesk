@@ -52,8 +52,8 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "essKeep",
   // 0.1.814 シミュの側のお告げの削減も外れの MOD レベルで分ける S-65c7 ① (whittleSideLv)・削減の外れに完成形の狙いを入れない S-65b ⑤ (whittleGoalJunk)・削減の外れの割合を「いずれか」の結びで S-65b ⑤ (whittleFirstLv)・完成形の耐性フラックスを「付ける ⌄」から、木のフラックスはほかの手と同じ S-31k ①③・S-31h ⑤⑥ (fluxBtn)。オーナー 11-26「たてて」、ブラック 180
   "whittleSideLv", "whittleGoalJunk", "whittleFirstLv", "fluxBtn",
-  // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare)・デイリーの 100 人回しの運を品の場 × 手で D-58d (dailyField、日の門 2026-11-26)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
-  "dailyLowValue", "sameSmpOnce", "beforeOnce", "sideOnce", "foldPre", "effectMemo", "pageWOnce", "rowsOnce", "wayFast", "outsShare", "dailyField", "goalLowValue",
+  // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare) (デイリーの 100 人回しの運を品の場 × 手で D-58d の dailyField は 11-29 に片付けた)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
+  "dailyLowValue", "sameSmpOnce", "beforeOnce", "sideOnce", "foldPre", "effectMemo", "pageWOnce", "rowsOnce", "wayFast", "outsShare", "goalLowValue",
   // 0.1.812 シミュの完成形に耐性フラックス S-31k (goalFlux)・手の札の札を下の 1 行へ S-142s2 (backUnder)・スマホの縦の案内の間は組まない U-53d2b (guideBuildLater)・スマホの木の重さ U-53d2・S-09c2・S-196k (guideNoTree・paneHold・guideTiltStop・busySpin)・デイリーの初心者コース D-39 (dailyEasy)。オーナー 11-26「だして」、ブラック 177
   "goalFlux", "backUnder", "guideBuildLater", "guideNoTree", "paneHold", "guideTiltStop", "busySpin",
   // 0.1.811 シミュの木を完成の印が無くても組んだ枝のまま描く S-142n4b (builtShow)・100 人回すの間は中止を動かさない S-70e ③ (runHold)・(768 の境をやめ画面の形を 1280 の 1 本に U-53e の twoOnly は 11-29 に分かれ道ごと片付けた)・帯の右の組の固定 S-94k2 (barRight)。オーナー 11-26「それ出しておk完了にしちゃおう」「あってる」、ブラック 175

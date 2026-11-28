@@ -32,17 +32,11 @@ export const FIFTY_FROM = "2026-11-27";
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題を回す人数。挑戦の画面・提出の確かめ・16:00 の検算が同じここを見る */
 export const runNOf = (day?: string): number => (flag("dailyFifty") && (DEV_BUILD || (day ?? "").replace(/^d/, "") >= FIFTY_FROM) ? 50 : RUN_N);
 
-/** 乱数を「何人目 × どの箱」で決める最初のお題の日 (D-58b、11-11 オーナー「乱数同じの方が良いのやっぱり　この動きの後はこの乱数で統一的な」)。前の日は全員で 1 本の列のまま。11-11 の提出は出した後に保存のレシピで回し直して差し替える (11-11 オーナー「ランキングも今の奴に乱数同じでそのレシピで回して本物のランキングにしてあげるか全部入ったら」) */
-const BOX_SEED_FROM = "2026-11-11";
 /**
- * 運を「打つ前の品の場 × 打つ手」で引く最初のお題の日 (D-58d、スイッチ dailyField)。本番に入った後の最初の 16:00 のお題にする = 日付は出す時に決める (今は仮で閉じている)。
- * 門より前の日は道筋の鍵 (D-58b) のまま。開発版はどの日のお題でも効く (newJudgeOn と同じ扱い)
+ * デイリーの回しの運は、どの日のお題も「打つ前の品の場 × 打つ手」で引く ("field" = 場の鍵、D-58d)。挑戦の画面・提出・16:00 の検算・順位から開く木が同じここを見る。
+ * 11-26 より前のお題の古い引き方 (11-11〜11-25 の道筋の鍵 D-58b・11-10 までの全員で 1 本の列) は守らない (オーナー 11-29「しなくていい」)。日を受けるのは台本との口を替えないため
  */
-export const LUCK_FIELD_FROM = "2026-11-26";
-/** その日のお題が場の鍵で回す日か */
-const luckFieldOn = (day: string): boolean => flag("dailyField") && (DEV_BUILD || day.replace(/^d/, "") >= LUCK_FIELD_FROM);
-/** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) が箱ごとの乱数で回す日か ("field" = 場の鍵、D-58d)。挑戦の画面・提出・16:00 の検算が同じここを見る */
-export const perBoxOn = (day: string): boolean | "field" => day.replace(/^d/, "") >= BOX_SEED_FROM && (luckFieldOn(day) ? "field" : true);
+export const perBoxOn = (_day?: string): "field" => "field";
 /** 始め方を (b) 白から確定フラクチャーだけにする最初のお題の日 (D-03・D-37j、11-11 オーナー「２だねフラクチャー時の挙動は失敗費用含めたら絶対いいわ」)。前の日は (a) も選べたまま */
 export const FOUR_ONLY_FROM = "2026-11-12";
 /** その日のお題が (b) だけか (始め方の窓は (a) を出さない) */

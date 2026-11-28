@@ -18,7 +18,7 @@ const last = lastCourse();
 const name = (): string => tr(props.topic.baseJa, props.topic.base);
 const cards = (): Array<{ c: Course; ja: string; en: string; n: number; dja: string; den: string }> => [
   { c: "hard", ja: "ハード", en: "Hard", n: props.topic.modCount, dja: "お題の MOD 全部", den: "Every target mod" },
-  { c: "easy", ja: "初心者", en: "Beginner", n: props.topic.easyN ?? 0, dja: "プレフィックス 2・サフィックス 2、T4 以上", den: "2 prefixes, 2 suffixes, T4 or better" },
+  { c: "easy", ja: "初心者", en: "Beginner", n: props.topic.easyN ?? 0, dja: "プレフィックス 2・サフィックス 2、T3 以上", den: "2 prefixes, 2 suffixes, T3 or better" },
 ];
 /** 注意書きの 3 点 (D-39c) */
 const notes = (): string[] => [
