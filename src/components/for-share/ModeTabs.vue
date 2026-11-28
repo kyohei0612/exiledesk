@@ -18,6 +18,7 @@ import { tr } from "../../i18n/lang";
 import { PAGES_ON, treePage, dailyPage } from "../../state/web-page";
 import { closeTreePage, openDailyPage, openSkinsPage, openTreePage, topOfPage } from "../../web/page";
 import { usePhoneShape } from "../../utils/phone-shape";
+import { tabPicked } from "../../utils/tab-arrive";
 
 type Mode = "hand" | "sim";
 const props = defineProps<{ active?: Mode | null }>();
@@ -41,7 +42,7 @@ function pick(m: Mode): void {
     openTreePage("base");
     emit("pick", m);
     topOfPage();
-  } else closeTreePage(() => { emit("pick", m); topOfPage(); });
+  } else closeTreePage(() => { emit("pick", m); topOfPage(); tabPicked("hand"); }); // 確かめを通った時だけ。エミュが状態を最初に戻す (U-27)
 }
 /** 右端の小さいタブ (コスメティック・デイリー)。Web だけ。コスメティックは広告を載せないページ (Y-27、オーナー 11-23「Google広告載せない場所としてだしたい…あのページ復活させて」) */
 const EXTRA = PAGES_ON;
