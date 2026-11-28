@@ -7,7 +7,7 @@
  * 札と枝分かれの高さは use-tree-edges が同じ式で引く。画面は木を開いた時・手を足した時・箱の高さが変わった時にいつも掛け直す (use-row-settle、1 つ戻すには入れない)
  */
 import { BOX_W, type TreeBox, type TreeDoc } from "./tree-model";
-import { annulBackBox, drawnBackOf, foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
+import { annulBackBox, foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
 import { flowDepth } from "./tree-flow-once";
 import { underGap } from "./tree-chip-under";
 
@@ -84,17 +84,6 @@ export const stackEnds = (d: TreeDoc, b: TreeBox): string[] => {
 /** 箱の下の縁から戻り先の次の手の写しの札 (TreeBackCopy) までの間 (S-142s の但し書き ②) */
 export const COPY_GAP = 28;
 /**
- * (S-28n ③・S-142s の但し書き ②) 消去の戻る枝の箱の下に描く写しの札の、箱の下の縁からの背 (間 + 札の見込み。無ければ 0)。
- * 段の一番下の枠に入れ、次の段の札・箱と被らない (11-28 オーナー「2段使っていい」)。札の見込み = 見出し 1 行 + 手とお告げの行 + ☑ の行、札の倍率 CHIP_K
- */
-export function backCopyH(d: TreeDoc, id: string): number {
-  if (!annulBackBox(d, id)) return 0;
-  const to = drawnBackOf(d, id), tb = to ? d.boxes[to] : undefined;
-  if (!tb?.hand) return 0;
-  const aims = tb.outs.some((o) => d.boxes[o]?.out === "hit" && d.boxes[o]!.aim);
-  return COPY_GAP + Math.ceil((12 + 18 + (1 + tb.hand.omens.length) * 22 + (aims ? 18 : 0)) * CHIP_K);
-}
-/**
  * 段を揃える (10-28 夜オーナー「段を合わせて欲しいな今横のラインが気持ちよくない…一番下枠が出ているものに合わせてそこを起点として次の段の位置を決める。
  * 決め方は枠の上枠で決めて線を調整・オーブの位置までそろえたい」): 同じ段 (深さ) の箱は上の枠を揃え、次の段の上の枠 = その段の一番下の枠 + 48 + 札 + 48
  * (+ その段に枝分かれがあれば 48)。札もその段の一番下の枠 + 48 に揃う (背の低い箱から札までは長くなってよい)
@@ -109,7 +98,7 @@ export function rowLayout(d: TreeDoc, heightOf: (id: string) => number): RowLayo
   for (const id of rows.keys()) { let y = 0; for (const k of stackEnds(d, d.boxes[id]!)) { if (!rows.has(k)) continue; off.set(k, y); y += heightOf(k) + STACK_GAP; } }
   for (let r = 0; r < by.length; r++) {
     const ids = by[r] ?? [];
-    bottom[r] = Math.max(top[r]!, ...ids.map((id) => top[r]! + (off.get(id) ?? 0) + (passFlat(d.boxes[id]!) ? 0 : heightOf(id) + backCopyH(d, id))));
+    bottom[r] = Math.max(top[r]!, ...ids.map((id) => top[r]! + (off.get(id) ?? 0) + (passFlat(d.boxes[id]!) ? 0 : heightOf(id))));
     branch[r] = ids.some((id) => !passFlat(d.boxes[id]!) && branches(d, d.boxes[id]!));
     // (S-142s2、スイッチ backUnder) 下の枠に札がある手の札の段は、その枠の分だけ広げる
     top[r + 1] = Math.round(bottom[r]! + LINE_Y + CHIP_Y + LINE_Y + (branch[r] ? LINE_Y : 0) + underGap(d, ids, CHIP_K, CHIP_Y));
