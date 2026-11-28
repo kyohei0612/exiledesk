@@ -39,7 +39,6 @@ import { pageTick, sideAdW } from "../utils/ads";
 import { flag } from "./release-flags";
 /** チュートリアルを画面から隠す (T-40、スイッチ tutHide)。?page=guide・?course= の受け口は残す */
 const TUT_HIDE = flag("tutHide");
-const TWO_ONLY = flag("twoOnly");
 import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";
@@ -174,8 +173,8 @@ window.visualViewport?.addEventListener("resize", fitZoom);
 watch(() => !feedbackPage.value && !recipesPage.value
   && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => {
   pcTreeShown.value = on;
-  // 木を組む画面の印 (U-53e、スイッチ twoOnly): この中は木の部品の詰め vo: を効かせず、PC のブラウザの狭い窓でも PC の木のまま (style.css)
-  if (TWO_ONLY) document.documentElement.toggleAttribute("data-tree-build", on);
+  // 木を組む画面の印 (U-53e・U-53g): この中は木の部品の詰め vo: を効かせず、PC のブラウザの狭い窓でも PC の木のまま (style.css)
+  document.documentElement.toggleAttribute("data-tree-build", on);
 }, { immediate: true });
 // (S-196k、スイッチ busySpin) 向きを替えた直後 (幕を出している時) は、幕と回る輪を描き終えてから頁の幅を替える (替えると頁全体の作り直しで数秒塞がる)
 watch(() => wantPc(), (on) => {

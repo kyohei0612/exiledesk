@@ -2,7 +2,7 @@
  * phone-pc-view.ts — スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦) は、横持ちの時だけ PC と同じ画面を全体表示で縮めて出す (U-53d・S-94l・D-70c、2026-11-24)
  * その間は頁の viewport を width=1280 (U-53 の境) にする。指の拡大縮小は止めない (maximum-scale・user-scalable を付けない)。
  * 頁は回さない (回すのは端末に任せる)。ただし縦の案内の「横に向ける」で端末の向きを固定できない時 (iPhone) だけ、頁を回す (utils/turn-page.ts、11-24 オーナー)。
- * 幅の判定 (usePhone・useViewOnlyWidth・CSS の境) は頁の幅を見るので、この間は全部 PC 扱いになる (スマホの見るだけの木 S-94 は出ない)。PC のブラウザは viewport を見ないので変わらない。
+ * 幅の判定 (usePhone・CSS の境) は頁の幅を見るので、この間は全部 PC 扱いになる (スマホの見るだけの木 S-94 は出ない)。PC のブラウザは viewport を見ないので変わらない。
  * 縦持ちの間は木を見せず、スマホの画面のままヘッダーの下を「画面を横にしてください」の案内 (for-share/TurnSideways.vue) にする。WebApp が木を組む画面かどうか (treeShown) を見て setPcView を呼ぶ。
  */
 import { ref, watch } from "vue";
@@ -87,7 +87,7 @@ export const wantPc = (): boolean => treeShown.value && (!portrait.value || turn
 
 /**
  * viewport を替えた後、iPhone は window の resize を出さない (visualViewport の resize だけ、か何も出さない)。
- * window の resize を聞く所 (幅で見るだけの画面に替える useViewOnlyWidth・usePhone・WebApp の fitZoom・木の高さ) がスマホの幅のまま残り、
+ * window の resize を聞く所 (usePhone・WebApp の fitZoom・木の高さ) がスマホの幅のまま残り、
  * 外は PC なのに中はスマホの見るだけの木が出た (11-24 オーナー「とんでもなくバグり散らかしてる」)。
  * 替えてから約 2 秒は毎フレーム、と visualViewport の resize の時に、頁の幅・高さが最後に替えた時から動いていたら window の resize を出す
  */

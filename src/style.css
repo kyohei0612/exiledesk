@@ -30,16 +30,14 @@
 @custom-variant xl {
   @media (width >= 80rem) { @slot; }
 }
-/* シミュの木の部品の詰め (U-53e、スイッチ twoOnly)。vo: = スマホの形 (1280 未満) で効く。ただし木を組む画面 (html の data-tree-build = WebApp の pcTreeShown) の中は
-   PC のブラウザの狭い窓でも PC の木のまま効かない。pcv: はその逆。スイッチが切れている間は前の 768 (max-[48rem] / min-[48rem]) */
+/* 木の部品と共有の部品の形 (U-53e・U-53g)。vo: = スマホの形 (1280 未満) で効く。ただし木を組む画面 (html の data-tree-build = WebApp の pcTreeShown) の中は
+   PC のブラウザの狭い窓でも PC の形のまま効かない。pcv: はその逆 */
 @custom-variant vo {
-  @media (width < 48rem) { &:where(:root:not([data-flag-twoonly]) *) { @slot; } }
-  @media (width < 80rem) { &:where(:root[data-flag-twoonly]:not([data-tree-build]) *) { @slot; } }
+  @media (width < 80rem) { &:where(:root:not([data-tree-build]) *) { @slot; } }
 }
 @custom-variant pcv {
-  @media (width >= 48rem) { &:where(:root:not([data-flag-twoonly]) *) { @slot; } }
-  @media (width >= 80rem) { &:where(:root[data-flag-twoonly] *) { @slot; } }
-  &:where(:root[data-flag-twoonly][data-tree-build] *) { @slot; }
+  @media (width >= 80rem) { &:where(:root *) { @slot; } }
+  &:where(:root[data-tree-build] *) { @slot; }
 }
 
 /* ============================================================
