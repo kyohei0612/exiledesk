@@ -76,6 +76,8 @@ const props = withDefaults(defineProps<{
   foldShut?: boolean;
   /** アイテムレベルで段を絞る (U-12l)。一般の節の段を MOD レベル ≤ maxLevel だけに (tierOn の段は残す)、段が残らない行は出さない */
   maxLevel?: number;
+  /** 差しているルーンの特殊 MOD の行を一般の節に混ぜ、行にルーンの名前の札 (U-12n、MOD 一覧の窓の「特殊 MOD」オン)。差していないルーンは今どおり別の節 */
+  runeMix?: boolean;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"] });
 
 const rows = computed(() => {
@@ -127,7 +129,9 @@ function openFoldOf(id: string): void { if (props.foldShut) return; const f = fo
 
 /** 節の並び (既定)。普通 → ルーン → 冒涜 → 創生の樹など → 異界 → エッセンス (2026-10-11 オーナー)。エッセンスはマジック用とレア用を 1 つの節に */
 const GROUPS: ModGroup[] = ["normal", "rune", "desecrated", "special", "otherworldly", "essence"];
-const inGroup = (r: { group: ModGroup }, g: ModGroup): boolean => r.group === g || (g === "essence" && isEssenceGroup(r.group));
+/** 混ぜる行 (U-12n): 差しているルーンの行は一般の節に */
+const mixed = (r: { group: ModGroup; socketed?: boolean }): boolean => !!props.runeMix && r.group === "rune" && !!r.socketed;
+const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boolean => (mixed(r) ? g === "normal" : r.group === g || (g === "essence" && isEssenceGroup(r.group)));
 const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.groups!.includes(g)) : GROUPS));
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
@@ -180,7 +184,7 @@ const sections = computed((): ModSection[] => {
   const q = query.value.trim();
   const parts: Array<{ g: ModGroup; sid: string; label: string; rune: string | null }> = useGroups.value.filter((g) => counts.value[g]).flatMap((g): Array<{ g: ModGroup; sid: string; label: string; rune: string | null }> =>
     g === "rune"
-      ? [...new Set(rows.value.filter((r) => r.group === "rune").map((r) => r.runeJa ?? ""))].map((ja) => ({ g, sid: `rune:${ja}`, label: tr(ja, runeEnOf(ja)), rune: ja }))
+      ? [...new Set(rows.value.filter((r) => r.group === "rune" && !mixed(r)).map((r) => r.runeJa ?? ""))].map((ja) => ({ g, sid: `rune:${ja}`, label: tr(ja, runeEnOf(ja)), rune: ja }))
       : [{ g, sid: g as string, label: groupLabelOf(g, props.item), rune: null as string | null }],
   );
   return parts.map(({ g, sid, label, rune }): ModSection => {
@@ -393,6 +397,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                   <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" :title="r.text">{{ r.text }}</span>
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
+                  <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>
                   <span v-if="essName(r, props.item)" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}</span>
                   <span v-if="props.onOf ? props.onOf(r) : r.on" class="shrink-0 whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span>
                   <slot name="row-tag" :row="r" />

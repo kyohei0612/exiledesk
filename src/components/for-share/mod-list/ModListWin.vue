@@ -19,6 +19,8 @@ import { provideShelf } from "../../../state/for-share/shelf-context";
 import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
 import { baseNameOf, tr } from "../../../i18n/lang";
+import { runeChipsOf } from "./rune-on";
+import { flag } from "../../../web/release-flags";
 
 /**
  * blank = 何も付いていない素の品 (開いた時はいつもこれ。オーナー 11-12「アイテムカードに何もついてない状態で見たいな話し」)。
@@ -29,7 +31,16 @@ import { baseNameOf, tr } from "../../../i18n/lang";
 const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、S-145h) */ boxOnOf?: (r: ListRow) => boolean; /** 畳む行と、開かせないか (表へそのまま。デイリーの「いずれかの元素耐性」、U-12i2) */ folds?: readonly ModFold[]; foldShut?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const onBox = ref(false);
-const item = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));
+const base = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));
+/**
+ * 特殊 MOD (ルーン) のオン / オフ (U-12n、スイッチ runeMix)。オンのルーン 1 つを見る品に差した形にし (エンジンの applyRune)、その MOD を一般の表に混ぜて本当の % で出す。
+ * カレンシーの札のオンはそのまま (ルーンを足した時に候補へ入るのを見られる)。見る品が替わる・開き直すとオフ
+ */
+const runeMix = flag("runeMix");
+const runeOn = ref<string | null>(null);
+const runeChips = computed(() => (runeMix && props.open ? runeChipsOf(s.data.value, base.value) : []));
+const item = computed(() => (runeOn.value ? runeChips.value.find((c) => c.id === runeOn.value)?.item ?? base.value : base.value));
+function toggleRune(id: string): void { runeOn.value = runeOn.value === id ? null : id; }
 /** オンの札 (null = オフ = 全部の MOD と出やすさ) と、掛けたお告げ */
 const on = ref<string | null>(null);
 const omens = ref<string[]>([]);
@@ -38,8 +49,8 @@ function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)
 /** 今の品に打てるか (エンジンの useReason、棚の「使用可能」と同じ判定)。打てない札は薄くして押せない (場所は残す) */
 const canUse = (k: string): boolean => { const d = s.data.value, it = item.value; return !!d && !!it && useReason(d, it, k, []) === null; };
 // 開くたびに素の品 (startBox なら箱の品)・オフから。品が替わった時もオフ (前の品でオンにした物を持ち越さない)
-watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); });
-watch(item, () => off());
+watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); runeOn.value = null; });
+watch(base, () => { off(); runeOn.value = null; });
 
 /**
  * 帯に並べる種類 = MOD をランダムで付ける挙動の物だけ: 変成・増強・王者・高貴・カオス (それぞれの格) と冒涜 (骨)。
@@ -106,8 +117,18 @@ const sh = useHeldShares(() => {
           :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="!!sh.heldCands.value"
           :row-title="sh.rowTitle" :tier-title="sh.tierTitle" :share-title="sh.shareTitle"
           :share-head="sh.shareHead.value" :tone="sh.heldCands.value ? 'sky' : 'amber'" :section-late="sh.sectionLate"
-          :on-of="onBox && boxItem ? boxOnOf : undefined" :folds="folds" :fold-shut="foldShut"
-        />
+          :on-of="onBox && boxItem ? boxOnOf : undefined" :folds="folds" :fold-shut="foldShut" :rune-mix="runeMix"
+        >
+          <!-- 特殊 MOD (ルーン) のオン / オフ (U-12n): 目次の帯の続き。押すとそのルーンを差した形 = 一般の表に混ざる・もう一度でオフ・別の札で替わる -->
+          <template v-if="runeChips.length" #toc-extra>
+            <span data-mod-win-runes class="flex flex-wrap items-center gap-1 border-l border-white/15 pl-2">
+              <span class="text-[11px] text-violet-200/80">{{ tr("特殊 MOD", "Rune mods") }}</span>
+              <button v-for="c in runeChips" :key="c.id" type="button" :data-rune-on="c.id" :aria-pressed="runeOn === c.id" :disabled="!!c.why" class="g-tab !min-h-[28px] !px-3 !text-[12px]" :class="[runeOn === c.id ? 'on' : '', c.why ? 'cursor-not-allowed opacity-40' : '']" :title="c.why ?? tr(`${c.label}を差した形で、特殊 MOD を一般の表に混ぜて見る`, `Show as if ${c.label} were socketed: its mods join the General list`)" @click="toggleRune(c.id)">
+                {{ runeOn === c.id ? "☑" : "☐" }} {{ c.label }}
+              </button>
+            </span>
+          </template>
+        </ModTable>
       </div>
     </div>
   </ModalShell>
