@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの挑戦の画面の上の形 B (D-40c、スイッチ dailyTopB。オーナー 11-28「おk」= 見た目の OK、デイリー部長 daily-ui-top) | 827f2989d・0d93df0fa・52ab49d0f | デイリーの挑戦の画面の上を組み直しました。上の帯を 1 本のすっきりした帯にし、ツリー①②③ を木の道具の帯の枠の中へ入れました。帯に「スタートに戻す」ボタンを足し、今のツリーを始め方の選び直しへ戻せます。押せない間の「50 人回す・試走」も読みやすくしました | Reworked the top of the Daily challenge screen: a single cleaner top bar, and the Tree 1/2/3 tabs now sit inside the tree toolbar frame. Added a "Back to start" button to the bar to send the current tree back to the start choice. "Run 50" and "Trial run" are easier to read while locked |
 | MOD 一覧の窓 (シミュ・デイリー) に「特殊 MOD」のルーンの ON / OFF (U-12n、スイッチ runeMix。オーナー 11-28「おk」= 見た目の OK、デザイン部長 design-modlist-rune) | 8d603d59f・2a287d065 | MOD 一覧の窓で、コルの狩り・カトラの陰鬱などルーンの札を押すと ON になり、そのルーンの特殊 MOD を一般の MOD と一緒の出やすさで見られるようにしました。 | In the Mod list window, pressing a rune such as Kolr's Hunt now turns it ON and shows its special mods in the General list at their real weights. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
