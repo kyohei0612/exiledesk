@@ -5,7 +5,6 @@
  */
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
 import { boxAims, GAP_Y, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
-import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { backTargetsOf } from "./tree-merge";
 import { tr } from "../../../i18n/lang";
 import { depthRows } from "../../../services/simulator/tree/tree-row-tops";
@@ -118,26 +117,7 @@ export function routeText(doc: TreeDoc, id: string, name?: (id: string) => strin
   return tr(`↩ ${head}${steps.join("・")} 段目へ戻る${note}${names}`, `↩ ${head}Back to step ${steps.join(", ")}${note}${names}`);
 }
 
-/**
- * 回した結果のその箱の 1 行 (来た人・形の合う箱へ移った人・止まった人と理由)。回していない・誰も来ない箱は null。
- * moved = 着いてから形の合う別の箱へ移った人 (tree-run の settle、矢印の先と実際に進む箱が違う時)
- */
-export function runText(r: TreeRunResult | null | undefined, id: string): string | null {
-  const st = r?.boxes[id];
-  if (!r || !st?.reach) return null;
-  const parts = [tr(`回すと ${st.reach} 人が来た`, `${st.reach} runs reached`)];
-  const mv = r.moved[id] ?? 0;
-  if (mv) parts.push(tr(`${mv} 人は形の合う別の箱へ移った`, `${mv} moved on to a box of the same shape`));
-  const s = r.stuckAt[id] ?? 0;
-  if (s) { const w = r.stuckWhy[id], why = w?.short ?? w?.reason ?? ""; parts.push(tr(`${s} 人がここで止まった: ${why}`, `${s} stopped here: ${why}`)); }
-  return parts.join(tr(" · ", " · "));
-}
 
-/** 「同じ手をもう一度」の行き先 = 打つ前の箱 (親)。始まり・つなげない箱 (use-tree-link の理由あり) なら null。PC の戻り先選びの帯とスマホの ② で同じ (10-26 戻り方 5 つを揃える) */
-export function retryOf(doc: TreeDoc, id: string | null, link: ReadonlyMap<string, string | null>): string | null {
-  const p = id ? doc.boxes[id]?.parent ?? null : null;
-  return p && p !== "start" && link.get(p) === null ? p : null;
-}
 
 /** 完成の狙い (memoAims) に無い MOD を当たりにしている箱 (完成の MOD で狙いを外しても箱は残る。知らせと箱の札、10-26 モンキー 7 の 5)。完成の狙いが無い木は数えない */
 /** stones = false で置き石 (普通の手の「狙いの MOD を足す」・発現で選んだ MOD の当たりの箱、S-33・S-33f) を数えない = 箱の札 (11-16 オーナー「1外す」) */

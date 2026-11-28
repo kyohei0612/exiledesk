@@ -29,8 +29,6 @@ export function boxStreams(seed: number, i: number, doc?: TreeDoc, field?: boole
   };
 }
 
-/** やり直しの上限 (1 人あたり。超えたら止まりで終わる)。止まりの窓では 10 回 (オーナー 11-25「予期せぬ起こったらやり直してくれ進むまで。10回上限にしようか」) */
-export const GOAL_RETRY_MAX = 3;
 export const goalRetryMax = (): number => 10;
 
 /** 予期せぬ狙い MOD で止まった時の中身 (止まりの窓 S-33e ⑧、スイッチ stopWin): hand = 打てなかったエッセンス / 合金の鍵 (ess だけ)・mod = 邪魔した (先に付いた) MOD */

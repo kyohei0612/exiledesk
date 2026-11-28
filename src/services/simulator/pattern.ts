@@ -101,8 +101,6 @@ export interface Pattern { name: string; steps: PatternStep[]; off?: boolean; qu
 export const FACTION_OMEN: Readonly<Record<string, string>> = FACTION_TAG;
 /** 「MOD が消えたら」の戻り先: 新しいベースで最初から */
 export const LOST_RESTART = -1;
-/** 打ち直せない手 (マジックにしか打てない・レアリティが変わる)。ここで付けた物が消えたら最初から */
-export const ONCE_KINDS = new Set<PatternKind>(["transmute", "augment", "regal", "alchemy", "essence"]);
 
 /** エンジンのルーンの id (kolrs-hunt) → ステージのルーンの英語名 (Kolr's Hunt) */
 let runeEnById: Map<string, string> | null = null;

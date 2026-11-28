@@ -36,8 +36,6 @@ const away = (d: TreeDoc, c: TreeBox | undefined): boolean => !!c && !!c.merged 
 export const drawnKids = (d: TreeDoc, b: TreeBox): string[] => foldOuts(d, b).filter((o) => d.boxes[o] && !away(d, d.boxes[o]));
 /** 横の枝分かれを描くか (線の行き先が 2 つ以上、まとめ先への線を含む) */
 export const branches = (d: TreeDoc, b: TreeBox): boolean => new Set(b.outs.map((o) => (away(d, d.boxes[o]) ? d.boxes[o]!.back! : o))).size > 1;
-/** 親の下端から子の上端まで */
-export const gapBelow = (d: TreeDoc, b: TreeBox): number => LINE_Y + CHIP_Y + LINE_Y + (branches(d, b) ? LINE_Y : 0);
 
 /** 箱ごとの行 (深さ)。「n 段目」の数え */
 export function depthRows(d: TreeDoc): Map<string, number> {

@@ -12,8 +12,6 @@ import { eleMarkOf } from "./tree-ele-any";
 
 /** 2 つ持ちが効く狙い (✦ の印があり、普通側の段が ✦ 側と違う) */
 const dual = (a: Aim): a is Aim & { plainTier: number } => !!a.fractured && a.plainTier != null && a.plainTier !== a.tier;
-/** 普通側の段 (無ければ ✦ 側と同じ) */
-export const plainTierOf = (a: Aim): number => (a.fractured && a.plainTier != null ? a.plainTier : a.tier);
 /** 外れの式・残したい MOD で使う段 = 2 つのうち下の段 (T の数の大きい方) */
 export const looseTierOf = (a: Aim): number => (dual(a) ? Math.max(a.tier, a.plainTier) : a.tier);
 /** 品に ✦ (固定された MOD) が付いているか */

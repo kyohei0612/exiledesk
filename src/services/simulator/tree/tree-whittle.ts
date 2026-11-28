@@ -111,8 +111,6 @@ const codesOf = (key: string | undefined): string[] => key?.split(";").find((s) 
 /** 側の鍵と順位の鍵を 1 つに (どちらも無ければ undefined) */
 export const joinKeys = (side: string | undefined, rank: string | undefined): string | undefined => [side, rank].filter(Boolean).join(";") || undefined;
 
-/** 順位の鍵があるか */
-export const hasRank = (key: string | undefined): boolean => codesOf(key).length > 0;
 /** 箱の題の付け足し (順位の鍵から、残った欲しい MOD と並べた MOD レベルの低い方からの位置)。例「外れは一番下」「外れは下から 2 番目」「外れは 1 番目と同じ」 */
 export function rankLabel(key: string): [string, string] | null {
   const cs = codesOf(key);

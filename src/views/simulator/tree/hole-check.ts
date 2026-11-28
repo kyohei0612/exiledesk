@@ -27,8 +27,6 @@ export function issueGroups<T extends { boxId: string }>(issues: readonly T[] | 
   const at = (id: string): [number, number] => { const b = doc.boxes[id]; return b ? [b.y, b.x] : [Infinity, Infinity]; };
   return [...by].map(([boxId, rows]) => ({ boxId, rows })).sort((a, z) => at(a.boxId)[0] - at(z.boxId)[0] || at(a.boxId)[1] - at(z.boxId)[1]);
 }
-/** 足りない所の札に乗せた時 */
-export const holesShowTitle = (): string => tr("未設定の一覧を開く (行を押すとその箱へ移る。直すと次の最終チェックで消える)", "Open the list of unset boxes (click a row to go there; fixed ones clear on the next final check)");
 /** 走行の人数のまとめ (帯) */
 export const driveSum = (n: number, done: number): string => tr(`最終チェック ${n} 人: 完成 ${done} 人`, `Final check ${n} runs: ${done} finished`);
 /** 走行の結果のまとめの見出し */

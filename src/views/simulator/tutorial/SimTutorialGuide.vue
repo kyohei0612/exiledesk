@@ -104,7 +104,7 @@ const LIT_RESULTS = "[data-tree-test-ok], [data-tree-run-report]";
 const CHOSEN = [
   "[data-tree-start-ask-mod]:has(input:checked)", "[data-tree-start-ask-from-k]:has(input:checked)",
   "[data-tree-hand-aim]:has(input:checked)", "[data-tree-hand-free]:has(input:checked)", "[data-tree-hand-keep-mod]:has(input:checked)",
-  "[data-tree-goal-quality-no]:has(input:checked)", "[data-tree-shelf] [data-shelf]:has(.g-slot.on)", "[data-held-omens] [data-key]:has(.stage-omen-on)", "[data-tree-hand-card]",
+  "[data-tree-shelf] [data-shelf]:has(.g-slot.on)", "[data-held-omens] [data-key]:has(.stage-omen-on)", "[data-tree-hand-card]",
 ].join(", ");
 /** 完成形 (木のページの左上の札・完成形のページのカード)。全部の段で薄い幕にする (T-30 の光り方) */
 const GOAL = "[data-tree-goal], [data-tree-goal-card]";

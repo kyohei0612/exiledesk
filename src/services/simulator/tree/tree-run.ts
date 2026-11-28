@@ -350,15 +350,6 @@ export const STOP = {
   split: (): string => tr("分かれ目のどの行にも合いません", "No split row matches"),
   noBox: (): string => tr("行き先の箱がありません", "The next box is missing"),
 };
-/**
- * 止まった人の形と来た道 (10-29 オーナー「これで何で止まるんか不明」): この人の MOD (✦ 付き) と、通った戻り (↩) と、着いてから形の合う箱へ移った箱。
- * 精査の一覧と止まりの札の乗せた時の文が使う
- */
-export function stuckDetail(doc: TreeDoc, w: { item: StageItem; backs: readonly string[]; moved?: readonly string[] }): string {
-  const mods = [...w.item.prefixes, ...w.item.suffixes].map((m) => `${m.side === "prefix" ? "P" : "S"} ${modText(m)}${m.fractured ? " ✦" : ""}`).join(" / ");
-  const way = [...w.backs.map((id) => `↩ ${boxWord(doc, id)}`), ...(w.moved ?? []).map((id) => tr(`${boxWord(doc, id)} から移った`, `moved from ${boxWord(doc, id)}`))];
-  return tr(`この人の MOD: ${mods || "無し"}${way.length ? `。来た道: ${way.join("・")}` : ""}`, `This run's mods: ${mods || "none"}${way.length ? `. Path: ${way.join(", ")}` : ""}`);
-}
 function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits: Aim[] }, doc?: TreeDoc): string {
   if (oc.out !== "hit") { const n = OUT_WORDS[oc.out]; return n ? tr(n[0], n[1]) : oc.out; }
   const mods = [...item.prefixes, ...item.suffixes];

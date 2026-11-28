@@ -10,18 +10,6 @@ export function toggleMemoAim(d: TreeDoc, a: Aim): void {
   const next = has ? list.filter((x) => aimKey(x) !== aimKey(a)) : [...list, { ...a }];
   if (next.length) d.memoAims = next; else delete d.memoAims;
 }
-export function toggleMemoCurrency(d: TreeDoc, key: string): void {
-  const list = d.memoCurrencies ?? [];
-  const next = list.includes(key) ? list.filter((x) => x !== key) : [...list, key];
-  if (next.length) d.memoCurrencies = next; else delete d.memoCurrencies;
-}
-/** ツリーの手で使っている物 (カレンシー・お告げ・カタリスト)。並びは初めて出た順 */
-export function handKeysOf(d: TreeDoc): string[] {
-  const out: string[] = [];
-  const add = (k: string | null | undefined): void => { if (k && !out.includes(k)) out.push(k); };
-  for (const b of Object.values(d.boxes)) if (b.hand) { add(b.hand.currency); b.hand.omens.forEach(add); add(b.hand.catalyst); }
-  return out;
-}
 /** その箱の手がこのキーを使っているか (札を押した時に光らせる) */
 export const handUses = (b: TreeBox, key: string): boolean => !!b.hand && (b.hand.currency === key || b.hand.omens.includes(key) || b.hand.catalyst === key);
 

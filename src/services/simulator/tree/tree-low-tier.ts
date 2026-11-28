@@ -17,8 +17,6 @@ export const LOW_TIER = "lt:";
 export const lowTierKey = (a: Pick<Aim, "modId">): string => `${LOW_TIER}${a.modId}`;
 /** 鍵が低ティアの箱なら狙いの modId */
 export const lowTierModOf = (k: string | undefined): string | null => (k?.startsWith(LOW_TIER) ? k.slice(LOW_TIER.length) : null);
-/** スマホの全体図の短い名前 */
-export const LOW_SHORT: readonly [string, string] = ["低ティア", "Low tier"];
 /** 低ティアの箱か (「エッセンスと同じ MOD」と同じ種類 blocked で、鍵だけ違う。前に作った箱) */
 export const isLowTierBox = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => b?.out === "blocked" && !!lowTierModOf(b.junkKey);
 

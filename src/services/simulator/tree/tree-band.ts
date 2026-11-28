@@ -29,8 +29,6 @@ export function headBands(d: TreeDoc, id: string): Array<{ id: string; lv: LvCla
   const bs = bandsOf(d, id);
   return bs.length > 1 && bs[0]!.id === id ? bs : [];
 }
-/** 帯の高さ (箱の下に足す、TreeBox の帯の行と同じ) */
-export const BAND_H = 52;
 /** 帯の真ん中の x (箱の左からの差)。帯の幅は箱の幅を帯の数で割った物 */
 export const bandMidX = (boxW: number, i: number, n: number): number => (boxW / n) * (i + 0.5);
 /**

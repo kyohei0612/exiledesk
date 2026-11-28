@@ -26,22 +26,7 @@ export function nextKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet
 }
 /** 名前の印の付いた完成形に無い MOD (エッセンス / 合金) が消えた鍵 `n:` を持つか (tree-outcome の namedGoneKey、箱の題の付け足し) */
 export const namedGoneOf = (k: string | undefined): boolean => !!k && k.split(";").some((p) => p.startsWith("n:"));
-/** 側の鍵か (フラクチャーの鍵と見分ける) */
-export const isSideKey = (k: string | undefined): k is string => !!k && k.startsWith("s:");
 
-/** 箱の題の付け足し (同じ種類の箱が側で 2 つ以上の時だけ)。例「プレフィックス」「プレフィックス → サフィックス」「同じ側」 */
-export function sideKeyLabel(key: string): [string, string] {
-  // 削減の順位の鍵 (`;w:`、S-65b) は rankLabel で
-  const [p = 0, s = 0] = (key.split(";")[0] ?? "").slice(2).split("|").map(Number);
-  const ja = (x: "p" | "s"): string => (x === "p" ? "プレフィックス" : "サフィックス"), en = (x: "p" | "s"): string => (x === "p" ? "prefix" : "suffix");
-  // 3 つ以上足す手 (数え上げられない手、S-21) は同じ題が並ぶので数も出す
-  if (p >= 0 && s >= 0 && p + s >= 3) return [[...(p ? [`プレフィックス ${p}`] : []), ...(s ? [`サフィックス ${s}`] : [])].join("・"), [...(p ? [`${p} prefix`] : []), ...(s ? [`${s} suffix`] : [])].join(", ")];
-  const from = [...(p < 0 ? ["p" as const] : []), ...(s < 0 ? ["s" as const] : [])], to = [...(p > 0 ? ["p" as const] : []), ...(s > 0 ? ["s" as const] : [])];
-  if (from.length && to.length) return [`${from.map(ja).join("・")} → ${to.map(ja).join("・")}`, `${from.map(en).join(", ")} → ${to.map(en).join(", ")}`];
-  const one = to.length ? to : from;
-  if (one.length) return [one.map(ja).join("・"), one.map(en).join(", ")];
-  return ["同じ側", "same side"];
-}
 
 /** 全部消えてよい消去の結果の中身の鍵か (S-28d、tree-outcome の stripKeyOf `c:<プレ>|<サフィ>~<印>`) */
 export const isStripKey = (k: string | undefined): k is string => !!k && k.startsWith("c:");

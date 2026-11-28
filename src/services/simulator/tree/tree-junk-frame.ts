@@ -70,9 +70,5 @@ export function swapJunk(data: PatchData, before: StageItem, item: StageItem, ba
     list[at] = r;
     if (b.side === "prefix") pre = list; else suf = list;
   }
-  swaps++;
   return { ...item, prefixes: pre, suffixes: suf };
 }
-/** 差し替えた数 (確かめの台本が読むだけ) */
-let swaps = 0;
-export const junkSwaps = (): number => swaps;

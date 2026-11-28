@@ -35,8 +35,6 @@ export function markOf(doc: MarkDoc, a: MarkAim): string {
   const g = doc ? eleCopyOf(doc.memoAims ?? [], a) : undefined;
   return g ? eleMark(g.anyEle!) : a.modId;
 }
-/** 札の並び → 印の組 */
-export const marksOf = (doc: MarkDoc, aims: readonly MarkAim[]): Set<string> => new Set(aims.map((a) => markOf(doc, a)));
 /**
  * 箱の鍵 (a: 2 つとも付いた・g: 狙いが付いた) の modId → 印。鍵は保存した箱と合わせるため書き方を変えず modId のまま (「いずれか」は借りた元素の modId)。
  * 箱の札 (box の aim・anyOf) にその modId の札があればその札の印 (単体で選んだ火は火の印)、無ければ同じ modId の完成形の「いずれか」の印、どちらも無ければ modId

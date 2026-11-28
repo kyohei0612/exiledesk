@@ -68,6 +68,5 @@ function effectRaw(key: string): CurrencyEffect {
 }
 /** ☑ で当たりの MOD を選ぶ手 = 乱数で付ける・入れ替える手 (前は tree-outcome の PICK_EFFECTS と tree-hand-plan の FREE_EFFECTS の 2 つ) */
 export const PICK_EFFECTS: readonly CurrencyEffect[] = ["add", "swap"];
-export const picksAim = (key: string): boolean => PICK_EFFECTS.includes(effectOf(key));
 /** 付きうる狙いを数える手の種類 (HandKind。前は tree-side-aims と TreeModPick の 2 つ) */
 export const REACH_KINDS: readonly string[] = ["add", "swap", "spam", "essence", "fracture"];

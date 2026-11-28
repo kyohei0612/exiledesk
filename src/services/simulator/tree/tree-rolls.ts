@@ -74,7 +74,5 @@ export function rollAt(base: StageItem, key: string, i: number, rng: () => () =>
   if (total > ROLL_MAX) for (const [old, x] of ROLLS) { if (total <= ROLL_MAX * 0.8) break; if (old === k) continue; total -= x.list.length; ROLLS.delete(old); }
   return back(base, r.list[i]!);
 }
-/** 覚えている並びの数の合計 (測り用) */
-export const rollCount = (): number => total;
 /** データを替えた時に捨てる */
 export function clearRolls(): void { ROLLS.clear(); SHARED.clear(); total = 0; }

@@ -6,8 +6,6 @@ import type { PatchData, StageItem } from "../../craft-stage/engine";
 import type { TreeDoc } from "./tree-model";
 import { sampleOf, SINGLE_SEEDS } from "./tree-sample";
 
-/** 箱の形に合う見本 (着いた人の 1〜SINGLE_SEEDS 人目のうち最初。合う人がいなければ 1 人目) */
-export function shapeSampleOf(data: PatchData, doc: TreeDoc, boxId: string): StageItem { return shapeSampleWithNote(data, doc, boxId).item; }
 /** 見本と、合う見本が無かった時の印 (cant:unreachable = この道では作れない箱。見張りが箱の data-sample-note で見分ける、10-28 夜 最終チェック長) */
 export function shapeSampleWithNote(data: PatchData, doc: TreeDoc, boxId: string): { item: StageItem; note: string | null } {
   // 道の狙いの組で選ばない (着いた見本の最初の 1 つ、大本 1)

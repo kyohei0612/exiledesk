@@ -39,12 +39,6 @@ export function fracFreeOuts(data: PatchData, doc: TreeDoc, items: readonly Stag
  * 鍵の形は前と同じ `prefix|normal` (保存の札が合うように)。閉じている間は側と種類 (普通 / エッセンスのクラフト MOD) で分ける
  */
 export const junkKeyOf = (_data: PatchData, m: StageMod): string => `${m.side}|normal`;
-/** 外れの枝の名前の付け足し (枝が 2 つ以上の時だけ。例「プレフィックス・エッセンスの MOD」) */
-export function junkKeyLabel(key: string): [string, string] {
-  const [side, kind] = key.split("|");
-  const ja = `${side === "prefix" ? "プレフィックス" : "サフィックス"}${kind === "crafted" ? "・エッセンスの MOD" : ""}`, en = `${side === "prefix" ? "prefix" : "suffix"}${kind === "crafted" ? ", essence mod" : ""}`;
-  return [ja, en];
-}
 /** 固定された MOD が当たる枝の札 (無ければ外れ MOD の枝) */
 export function fracFreeHit(data: PatchData, m: StageMod | null, own: readonly Aim[]): Aim | null {
   if (!m) return null;

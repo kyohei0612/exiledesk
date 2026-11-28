@@ -158,8 +158,6 @@ export function withGot<T extends { out: string; junkKey?: string }>(data: Patch
 }
 /** 箱の鍵から付いた狙いの modId (無ければ []) */
 export const gotOf = (key: string | undefined): string[] => key?.split(";").find((s) => s.startsWith(GOT))?.slice(GOT.length).split(",").filter(Boolean) ?? [];
-/** 鍵に付いた狙いがあるか (箱の題「狙いが消えた・狙いが付いた」) */
-export const hasGot = (key: string | undefined): boolean => gotOf(key).length > 0;
 
 /** (S-27g) 同じ MOD が 2 つ並んだ品の ①② のスイッチ */
 export const dualOn = (): boolean => flag("dualMod");

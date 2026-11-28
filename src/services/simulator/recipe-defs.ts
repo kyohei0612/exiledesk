@@ -2,7 +2,6 @@
  * recipe-defs.ts — 決めた順番で作るシミュレーションの型と小さな決まり (recipe-sim.ts から分けた。2026-10-16、500 行の決まり)。
  * 回す側の recipe-sim.ts・recipe-pattern-run.ts は 11-02 に消した (どこからも使っていなかった)。membersOf は keep-compare.ts・quiz-build.ts が読む
  */
-import type { PatchData, StageItem, StageSide } from "../craft-stage/engine";
 import type { MissRule, PatternKind } from "./pattern";
 
 export type RecipeMethod = "exalt" | "chaos" | "augment" | "desecrate" | "essence" | "fracture";
@@ -63,48 +62,6 @@ export interface CompiledStep {
    */
   restFrom?: number;
 }
-export interface RecipeSpec {
-  /**
-   * パターン (2026-10-06): あれば、フラクチャーまで (か白) の後はこの手の通りに打つ (自動の付け方は使わない)。
-   * ルーンもパターンの手で差す (白から差しておくのはやめる)
-   */
-  pattern?: readonly CompiledStep[];
-  /**
-   * 外れの消し方 (側ごと): 素の消去 / 側の消去のお告げ。計算機のやり直しの費用 (redo-cost.ts の annulSides) から決めた物。
-   * 無ければ「反対側に当たりがあれば側のお告げ」(2026-10-06)
-   */
-  annulSides?: Partial<Record<StageSide, "plain" | "side">>;
-  data: PatchData;
-  base: string;
-  itemLevel: number;
-  /** 上から順に作る */
-  targets: readonly RecipeTarget[];
-  /**
-   * フラクチャーの狙い (付け方 fracture、いくつでも = 同じ側の候補で、どれか 1 つが付いたら進み、どれが固定されても良い) の始め方。"bought" = 付いた状態のベースを買う (price は高貴建て)。
-   * "make" = 確率込みで作る。route "alch" = 錬金 → 狙いが付くまでカオス、"magic" = 変成・増強ガチャ (狙いが全部揃うまで) → 王者 → 高貴
-   * (blocker = 4 つ目を骨の未発現の冒涜にして、フラクチャーの候補を 1 つ減らす)
-   */
-  fractureStart?: { kind: "make"; route?: "alch" | "magic"; blocker?: boolean } | { kind: "bought"; price: number };
-  /**
-   * 白のベースの値段 (高貴建て、手で入れる。規格外のソケット付きならその値段)。白から始める時・作り直す時に数え、マジックで外れた時に
-   * 「消去」と「白を買い直して変成」の安い方を選ぶ (2026-10-05 オーナー「消去もバカにならんが」「フラクチャーと消去の値段、ベースの規格外の値段次第」)
-   */
-  whiteBasePrice?: number;
-  /**
-   * 手で打つ画面から持ってきた始めの状態 (その MOD が付いた状態から先を回す。2026-10-08)。これがある時は白・固定済みの始まりは使わず、
-   * 1 人ごとにこのアイテムの写しから始める。「最初から」はこの状態を買い直す (startPrice = 手打ちの累計 + 白ベース代)
-   */
-  startItem?: StageItem;
-  startPrice?: number;
-  /** 白のベースのソケットの数 (0 / 1 / 2、規格外のベース。2026-10-05 オーナー「ベース選択後ソケット何個か選ばせて、これだとただの通常品のベース」) */
-  sockets?: number;
-  /** 1 個の値段 (高貴建て) */
-  price: (key: string) => number;
-  runs: number;
-  /** 1 回の挑戦の手の上限 (超えたら失敗) */
-  maxSteps?: number;
-  seed?: number;
-}
 export interface RecipeRun {
   done: boolean; cost: number; steps: Array<{ currency: string; omen: string | null }>; seed: number; reason?: string;
   /** 白から作り直した時の、最後の作り直しの手の番号 (再生はここから。前の手は費用にだけ入る) */
@@ -116,25 +73,4 @@ export interface RecipeRun {
   /** パターンの手ごと (並べた後の番号): その手のカレンシーを打った数と、その手にいる間にかかった費用 (外しの消去なども込み)。「この手だけ回す」用 */
   stepPresses?: number[];
   stepCost?: number[];
-}
-export interface RecipeResult {
-  runs: number;
-  pDone: number;
-  /** 1 個できるまでの平均 (全部の回の費用 ÷ 完成した回数) */
-  perDone: number;
-  p50: number; p80: number; p90: number;
-  /** 打った物ごとの、1 個できるまでの平均の数と費用 */
-  usage: Array<{ key: string; count: number; cost: number }>;
-  /** 止まった理由と割合 */
-  stops: Array<{ reason: string; p: number }>;
-  /** 費用が真ん中くらいの完成した回 (ステージで再生する用) */
-  sample: RecipeRun | null;
-  /** 1 個できるまでに使った白のベースの平均 */
-  bases: number;
-  /** 狙いの MOD ごとの、終わった時に付いていた割合 (全部の回で。未完成のパターンで「どこまで付くか」を見る) */
-  hitRates: Array<{ modId: string; p: number }>;
-  /** パターンの手ごとの平均 (全部の回で、打った数と費用)。「この手だけ回す」の結果 (2026-10-07) */
-  stepAvg?: Array<{ presses: number; cost: number; p80Presses: number; p80Cost: number }>;
-  /** イレギュラー (答えの無い状況で止めた人) の数と回した全員の数。runs・pDone・費用には入っていない (2026-10-20) */
-  irregular?: { n: number; of: number };
 }

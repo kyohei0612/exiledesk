@@ -5,8 +5,6 @@
  */
 import { aimKey, migrateStart, multiFracWhite, startRarity, type Aim, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 
-/** 窓の形: marked = 印のある狙い (② で ✦ を付けた・貼り付け / エミュから ✦ 付きで来た) があれば MOD 選びを飛ばして (a) / (b) だけ (パターン 2・3)。無ければ MOD 選び + 白ベース (パターン 1) */
-export const markedGoal = (goals: readonly Aim[]): Aim | null => goals.find((a) => a.fractured) ?? null;
 
 /** 決める: key = ✦ にする狙い (aimKey。複数可 = null・空 = 白ベースから)、from = (a) / (b) */
 export function applyStartChoice(d: TreeDoc, key: string | readonly string[] | null, from: StartFrom): void {
