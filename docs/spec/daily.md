@@ -155,7 +155,7 @@
 
 | 部品 | デイリー | 持ち主への頼み |
 |---|---|---|
-| TreeBox・TreeOverlays・TreeHandPage・棚・線・並べ方・TreeRunLayer・TreeIssues・TreeUnsetBar | そのまま | SimTreePage から木の面を部品に切り出す (D-41) |
+| TreeBox・TreeOverlays・TreeHandPage・棚・線・並べ方・TreeRunLayer・TreeIssues・TreeUnsetBar | そのまま | そのまま (木の面は切り出さず CSS で隠す、D-41) |
 | TreeGoalCard | 読むだけで右に (D-37m2) | 口を足す (編集を閉じる) |
 | 完成形の MOD 一覧 (ModTable) | 窓で見るだけ | そのまま |
 | TreeRunBar・TreeRunSum・TreeRunReport | そのまま、下に「提出」 | slot を足す |
@@ -170,7 +170,7 @@
 
 - **D-40b 挑戦の帯の道具**: スイッチ `dailyBarTools` の下で、挑戦の木の帯に「新規・コピー」を出さない (帯の右寄せ S-94k3 で木のタブの組の外へ出て D-40 の隠しから漏れていた。daily-skin.css、根の印 `data-daily-bar-tools`)。MOD 一覧は木を開いた後は木の帯の 1 つだけにし、上の帯 (保存・一覧へ戻る の横) の物は出さない。フラクチャーを選ぶ画面は木の帯が無いので上の帯に残す。デイリーの戻る口の字は「ホームへ戻る」(英語 Back to home): 挑戦の画面の上の帯・サーバー待ちの帯・スマホの止めの画面・締めた日のお題のページ・投稿の画面 (2 つ)。 — オーナー OK 済み・本番待ち (スイッチ dailyBarTools) / オーナー 11-28「なら上の保存の横のMOD一覧消して」「一覧に戻るはホームへ戻るでいんじゃね日本語的に」、ほかの戻る口も「そろえて」
 
-- **D-41 頼む口 (シミュ部長)**: ① SimTreePage から木の面 (Vue Flow と重ねる層) を `TreeStage` に分け、上・右・下を slot に ② `useTree` に「お題の木を開く」口 (前提を固定、S-67 の窓を出さない、普段のタブの木を壊さない) ③ `tree-paste.ts` の `aimsOfReading` を木に触らない純粋な関数へ (投稿の確かめで使う) ④ `useTreeRun` に種と値段を渡す口。② ④ は済み (`t.open`・`treeRunRig`)、① ③ は残り (① は CSS で隠している、③ は `daily-aims.ts` に写し)。 — 仮 (① ③ だけ残り)
+- **D-41 デイリーが使うシミュの口**: ② `useTree` の「お題の木を開く」口 `t.open` (前提を固定、S-67 の窓を出さない、普段のタブの木を壊さない) ④ `useTreeRun` に種と値段を渡す口 `treeRunRig` (S-70c)。木の面は部品に切り出さず CSS で隠し、狙いの読みは `daily-aims.ts` のまま (切り出し・純粋な関数への頼みは出さない)。 — 有効 / オーナー 11-29「使ってないならいらない」
 
 ### E. 順位
 
@@ -308,7 +308,7 @@ D-91 の頼む一覧 (作らずに返す):
 
 | 持ち主 | 頼む物 | 番号 |
 |---|---|---|
-| シミュ部長 | D-41 の ① (今は CSS で隠している)・③ (今は `daily-aims.ts` に写し)・`recipeCardOf` より素の結果を読む口・Ctrl+S / 貼り付けを止める口 | D-41 |
+| シミュ部長 | `recipeCardOf` より素の結果を読む口・Ctrl+S / 貼り付けを止める口 | D-41 |
 | デザイン部長 | `?page=daily-post`・`daily-play` と題 (page.ts)・皮のトークンを style.css へ・D-102 の称号の窓 (まだ無い。今の `DailyName.vue` は名前の横の札だけ) | D-61・D-60・D-102 |
 | シミュ部長 + デザイン部長 | 普段のシミュの皮の切り替えの入口。シミュの部品の直書きの色 (`bg-[#0c0a08]` など) を `--skin-*` / `--exile-*` へ。`skin.ts` を共有の置き場へ移す | D-60c |
 
