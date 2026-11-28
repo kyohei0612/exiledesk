@@ -1,4 +1,13 @@
 {
+  "0.1.839": [
+    "Simulator tree: the second row of the top bar now holds Final check through Clear as one group. \"Running n/100\" while running, and the pass badge, result text and summary afterwards, now appear right after the odds badge on the first row",
+    "Simulator: \"Hole check\" is now called \"Final check\"",
+    "Clicking the Emulator or Simulator tab at the top now starts fresh from base selection, like opening it for the first time. If you have an item with crafts on it or an unsaved tree, you are asked first (moving to the Simulator during a Daily challenge keeps the challenge tree)",
+    "Simulator: opening an old recipe no longer shows the \"unsaved changes\" prompt when you haven't changed anything",
+    "Daily: the finished-item card now shows a \"Socketed rune: …\" line underneath",
+    "Daily: the Beginner course description now says \"T3 or better\", matching how it is judged",
+    "Daily: fixed choosing the Beginner course sometimes starting a Hard run. The \"Last\" mark in the course window now only appears if you picked a course before"
+  ],
   "0.1.838": [
     "Simulator tree: when an item has two mods with the same name (e.g. fractured Fire Res + fluxed Fire Res), losing one of them to Annulment or Chaos is now counted as losing a target instead of \"junk removed\", so the tree can move forward",
     "The tooltip of \"Try in the emulator\" on the finished item now matches what it does (targets that don't fit are left off with a note; a fresh base only if the engine can't place the mods)",
