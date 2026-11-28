@@ -23,6 +23,7 @@ import StagePhoneBar from "./StagePhoneBar.vue";
 import BusyTag from "../../components/ui/BusyTag.vue";
 import StageSettings from "./StageSettings.vue";
 import { useStageBase } from "./use-stage-base";
+import { useTabFresh } from "./use-tab-fresh";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import StageQualityBar from "../../components/for-share/item/StageQualityBar.vue";
 import GrantedSkillPick from "../../components/for-share/trade/GrantedSkillPick.vue";
@@ -209,6 +210,7 @@ const { handNoBase } = useStageBase();
 // Web はベース選びを別のページに (?page=base、StageBasePage.vue)。まだ選んでいない時もそのページ (エミュレーターだけ。シミュレーターは今まで通り)
 watch(() => PAGES_ON && !s.replay.value && s.mode.value === "hand" && handNoBase.value, (u) => { baseUnpicked.value = u; }, { immediate: true });
 const subPage = computed(() => PAGES_ON && !s.replay.value && s.mode.value === "hand" && !inLesson.value && (basePage.value || baseUnpicked.value));
+useTabFresh(endLesson); // 上のタブで初めてと同じ形に (U-27・M-03)
 function pickMode(m: typeof s.mode.value): void {
   s.hold(null); endLesson(); s.mode.value = m;
 }
