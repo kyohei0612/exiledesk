@@ -70,8 +70,9 @@ const hoverChip = ref<string | null>(null);
 const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
   if (!tb?.hand) return [];
-  const p = posOf(b), aims = tb.outs.map((o) => doc.value.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => t.aimShort(c!.aim!));
-  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), aims: [...new Set(aims)], x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP, top: p.y }];
+  // ☑ の狙いの MOD は写さない (MOD の名前で札が横に伸びた。オーナー 11-28「MOD名のせいだからMODなしにしようかここ」)
+  const p = posOf(b);
+  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP, top: p.y }];
 }).map((c, _i, all) => {
   // (S-142s ② の幅) 写しの札の幅の上限 (ツリーの座標): 同じ段の隣の写しの真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
   // (要望 36b235d4: 引いた倍率で写しが箱の 3 倍の幅に広がり、隣の箱の手の札と背の高い隣の箱に重なって上に乗り、隣の次の手を押せなかった)

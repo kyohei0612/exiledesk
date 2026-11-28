@@ -11,7 +11,7 @@ import { handIcon, handLabel, handName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
 import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
 
-const props = defineProps<{ id: string; to: string; hand: Hand; step: number; aims: readonly string[]; x: number; y: number; gap: number; inv: number; off: boolean; /** 幅の上限 (ツリーの座標、TreeCanvas の backCopies。隣の箱・写しへはみ出さない、要望 36b235d4) */ room: number; top?: number }>();
+const props = defineProps<{ id: string; to: string; hand: Hand; step: number; x: number; y: number; gap: number; inv: number; off: boolean; /** 幅の上限 (ツリーの座標、TreeCanvas の backCopies。隣の箱・写しへはみ出さない、要望 36b235d4) */ room: number; top?: number }>();
 defineEmits<{ open: []; hover: [on: boolean] }>();
 /** 札の幅の上限 (札の座標)。札は inv × CHIP_K で拡げて描くので割り戻す (TreeHandChip の maxW と同じ) */
 const maxW = computed(() => `${Math.round(props.room / (props.inv * CHIP_K))}px`);
@@ -27,6 +27,5 @@ const rows = computed(() => [props.hand.currency, ...props.hand.omens].map((k) =
     @click="$emit('open')" @mouseenter="$emit('hover', true)" @mouseleave="$emit('hover', false)">
     <span data-tree-back-copy-tag class="max-w-full truncate rounded-sm bg-[#6fd08c]/25 px-1.5 text-[10px] leading-4 text-[#9fe3b4]">{{ tr(`同じ枠 (${step} 段目) の次の手`, `Same box (step ${step}): next craft`) }}</span>
     <span v-for="r in rows" :key="r.k" class="flex h-[20px] max-w-full items-center gap-1 whitespace-nowrap"><img v-if="r.icon" :src="r.icon" alt="" class="size-[20px] shrink-0 object-contain" /><span v-else class="size-[20px] shrink-0" /><span class="min-w-0 truncate">{{ r.name }}</span></span>
-    <span v-if="aims.length" data-tree-back-copy-aims class="max-w-full truncate whitespace-nowrap text-[11px] text-[#9fe3b4]">☑ {{ aims.join(tr("・", " / ")) }}</span>
   </button>
 </template>
