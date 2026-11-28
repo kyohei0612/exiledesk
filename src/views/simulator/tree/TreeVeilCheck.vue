@@ -120,7 +120,7 @@ function pick(a: Aim): void {
     <template #header><button type="button" data-tree-hand-veil-decide class="g-btn sm order-last ml-auto" @click="picking = false">{{ tr("決定", "Done") }}</button><span class="g-sec-sub vo:hidden">{{ plain ? tr('狙いに足す MOD (段の「狙う」で当たりに)', 'Mod to target (use Target on a tier)') : tr('発現で選ぶ MOD (段の「発現で選ぶ」で当たりに)', 'Mod to pick when revealing (use Pick on a tier)') }}</span></template>
     <div data-tree-hand-veil-pick>
       <ModTable
-        overlay :data="s.data.value" :item="item" :close-after="'[data-rec=&quot;aim-decide&quot;]'"
+        overlay :data="s.data.value" :item="item"
         :share="shares.shareOf" :tier-share="shares.tierShareOf" :row-dim="dimRow" :tier-dim="dimTier" :hide-dim="true" :row-title="shares.rowTitle" :tier-title="shares.tierTitle" :share-title="shares.shareTitle"
         :share-head="shares.shareHead.value" :tone="shares.heldCands.value ? 'sky' : 'amber'" :section-late="shares.sectionLate"
       >

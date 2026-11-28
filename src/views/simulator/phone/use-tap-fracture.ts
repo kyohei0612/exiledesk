@@ -1,12 +1,12 @@
 /**
- * use-tap-fracture.ts — スマホの形 (767px 以下) では、② 完成の MOD のカードの MOD を押すとフラクチャー (✦) を付け外す (PC の右クリックの代わり)
+ * use-tap-fracture.ts — スマホの形 (1280 未満。木を組む画面の中の窓は PC の形 = 右クリック、U-53g の usePhoneShape) では、② 完成の MOD のカードの MOD を押すとフラクチャー (✦) を付け外す (PC の右クリックの代わり)
  * (10-26 夜オーナー「スマホ版はフラクチャーのホットキー (右クリック) が無いから、MOD を押したらフラクチャーさせよう」
  * 「PC からもそういう挙動にできるようにしてくれ。スマホ仕様になったらクリックでフラクチャー」= 指の端末かどうかでなく画面の幅で決める)。
  * 印は 1 つだけ (押した MOD だけに付け、ほかは外す。10-26 夜オーナー「PC もスマホも 1 つだけ」)。もう一度押すと外す。始め方 (済みから / 白から) はツリーへ行く時の窓 (TreeStartAsk) で決める。
  * 1 回の編集 (1 つ戻すで戻せる)
  */
 import { computed } from "vue";
-import { usePhone } from "../../../utils/use-phone";
+import { usePhoneShape } from "../../../utils/phone-shape";
 import { tr } from "../../../i18n/lang";
 import type { StageMod } from "../../../services/craft-stage/engine";
 import { useTree } from "../tree/use-tree";
@@ -15,8 +15,8 @@ import { useEleFold } from "../tree/use-ele-fold";
 export function useTapFracture() {
   const t = useTree();
   const ef = useEleFold();
-  const phone = usePhone();
-  /** 押すとフラクチャーになる形 = スマホの幅ならいつでも (PC の右クリックと同じ。始め方はツリーへ行く時の窓で決める、10-26 夜オーナー) */
+  const phone = usePhoneShape();
+  /** 押すとフラクチャーになる形 = スマホの形ならいつでも (PC の右クリックと同じ。始め方はツリーへ行く時の窓で決める、10-26 夜オーナー) */
   const on = computed(() => phone.value);
   const marked = computed(() => t.goals.value.find((a) => a.fractured) ?? null);
   /** カードの上の案内の 1 行 */

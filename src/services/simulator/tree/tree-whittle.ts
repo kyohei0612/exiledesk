@@ -290,10 +290,10 @@ const FLOORS = new WeakMap<object, ReadonlyMap<string, number>>();
 const fKey = (m: StageMod): string => `${m.side}|${m.modId}|${m.tierIndex}`;
 /** 手の段の下限 (E-11d) の鍵。削減から来る下限 (fKey) と分けて持つ: こちらはエンジンの candidates に渡し「下限に届く段が無い系統は一番上の段」の決まりに任せる (S-65c6) */
 const oKey = (m: StageMod): string => `o|${fKey(m)}`;
-/** 削減の手前の枠 (S-65c) の組から来る外れの MOD レベルの上限の鍵 (「低い」= 比べる相手未満、「同じ」= 比べる相手ちょうど。S-65c ②b、スイッチ whittleFrameBound) */
+/** 削減の手前の枠 (S-65c) の組から来る外れの MOD レベルの上限の鍵 (「低い」= 比べる相手未満、「同じ」= 比べる相手ちょうど。S-65c ②b) */
 const cKey = (m: StageMod): string => `c|${fKey(m)}`;
 /**
- * (S-65c ②b、スイッチ whittleFrameBound) 枠の組の決まった箱の品に、その組の外れの MOD レベルの幅を持たせる: 消える側の乱数の外れが 1 つなら、
+ * (S-65c ②b) 枠の組の決まった箱の品に、その組の外れの MOD レベルの幅を持たせる: 消える側の乱数の外れが 1 つなら、
  * 「低い」= 上限 (比べる相手 − 1)・「同じ」= 下限 = 上限 = 比べる相手・「高い」= 下限 (比べる相手 + 1)。幅は MOD を変える手 (高貴・フラクチャーなど) の後も
  * 残った外れに持ち回る (carryFloors) ので、次の削減の差し替え (rankVariants) が着かない組の外れを作らない。外れが 2 つ以上の組はどれが比べの外れか決まらないので付けない
  */

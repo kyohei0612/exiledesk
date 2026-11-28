@@ -54,7 +54,7 @@ export function bandCompare(data: PatchData, doc: TreeDoc, id: string, aimed: Re
 }
 /** 帯の枠の箱 id の比べる側 (bandCompare の側だけ。帯でなければ undefined) */
 export const bandSideOf = (doc: TreeDoc, id: string): StageSide | null | undefined => (lvPart(doc.boxes[id]?.junkKey) ? handWhittleSide(frameHandOf(doc, id)) : undefined);
-/** (S-65c ②b、スイッチ whittleFrameBound) 枠の箱 id の代表の品に、その枠の組の外れの MOD レベルの幅を付けた品 (枠でない・付けられなければ品のまま。tree-whittle の boundToLv) */
+/** (S-65c ②b) 枠の箱 id の代表の品に、その枠の組の外れの MOD レベルの幅を付けた品 (枠でない・付けられなければ品のまま。tree-whittle の boundToLv) */
 export function frameBoundItem(data: PatchData, doc: TreeDoc, id: string, item: StageItem, aimed: ReadonlySet<string> | null | undefined): StageItem {
   const c = lvPart(doc.boxes[id]?.junkKey);
   if (!c) return item;

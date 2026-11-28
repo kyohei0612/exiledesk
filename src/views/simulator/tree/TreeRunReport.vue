@@ -23,7 +23,7 @@ import TreeGoalStop from "./TreeGoalStop.vue";
 import TreeSwampCards from "./TreeSwampCards.vue";
 import TreeStopCards from "./TreeStopCards.vue";
 import TreeRunWhy from "./TreeRunWhy.vue";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 /** (スイッチ checkCard) 完成しなかった訳のカードを完成率のすぐ下に (オーナー 11-27) */
 const whyOn = flag("checkCard");
 
@@ -96,8 +96,8 @@ const shortOf = (id: string): string => props.result.stuckWhy[id]?.short ?? whyO
 /** 取引所で探す (開くだけ、値段は手で入れる。ノーマル = 白、フラクチャー済み = ✦ の MOD がフラクチャー、ほかは ✦ が無いので探せない) */
 const ts = useTreeSearch();
 simOp("report-open");
-// (S-75b、スイッチ tradeRarity) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)
-const searchKind = computed((): TreeSearchKind | null => (startsFractured(t.doc.value) ? "fractured" : startRarity(t.doc.value) === "normal" ? "white" : flag("tradeRarity" as Flag) ? "plus" : null));
+// (S-75b) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)
+const searchKind = computed((): TreeSearchKind | null => (startsFractured(t.doc.value) ? "fractured" : startRarity(t.doc.value) === "normal" ? "white" : "plus"));
 const priceIn = computed(() => startOf(t.doc.value).price ?? null);
 </script>
 

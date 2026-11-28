@@ -17,7 +17,7 @@ import { useTree } from "./use-tree";
 
 /** 取引所の「MOD の数」の疑似 stat (4 以下 = 空きのあるレア、③ と同じ) */
 const AFFIX_COUNT = "pseudo.pseudo_number_of_affix_mods";
-/** plus = ✦ の無い始め方で ＋MOD・外れ MOD を付けたスタートの品 (マジック / レア、S-75b・スイッチ tradeRarity) */
+/** plus = ✦ の無い始め方で ＋MOD・外れ MOD を付けたスタートの品 (マジック / レア、S-75b) */
 export type TreeSearchKind = "white" | "four" | "fractured" | "plus";
 type Filter = { id: string; min?: number };
 

@@ -83,8 +83,8 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
 </script>
 
 <template>
-  <!-- スマホ・狭い幅 (max-md) は段の選びの下に付けるを積む (「✓ ふつう ◇ 虚無」で横に並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
-  <span class="inline-flex items-center gap-1 max-md:flex-col max-md:items-end" @click.stop>
+  <!-- スマホの形 (vo: = 1280 未満、木を組む画面の中は PC の形のまま、U-53g) は段の選びの下に付けるを積む (「✓ ふつう ◇ 虚無」で横に並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
+  <span class="inline-flex items-center gap-1 vo:flex-col vo:items-end" @click.stop>
     <select data-tree-ele-any-tier :title="tr('この段以上で当たり', 'This tier or better')" class="w-[3.25rem] rounded border border-amber-300/40 bg-black/40 px-0.5 py-0 text-[11px] text-amber-100" :value="tier" @change="onTier(Number(($event.target as HTMLSelectElement).value))">
       <option v-for="x in ef.steps.value" :key="x.tier" :value="x.tier">{{ short(x.label) }}</option>
     </select>
