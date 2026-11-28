@@ -1,0 +1,45 @@
+/*
+ * 挑戦の画面の上の帯・ツリー①②③ の形 B (D-40c、スイッチ dailyTopB、根の印 data-daily-top-b)。オーナー 11-28「Bでいく」。
+ * ① 帯 = 左右の楕円の飾りを外した、金の細い線の 1 本の帯 (背 64px)。左 = お題 + 保存・ホームへ戻る、真ん中 = 「残り時間 1:09:46」の 1 行、右 = 費用・完成率・これで提出・諦める の 1 組
+ * ② ツリー①②③ = 木の額の中の一番上、道具の帯のすぐ上に乗ったタブ (DailyTreeTabs が額へ Teleport、左端は道具の帯にそろえる)。額の外の別の段と、額の上の空きは無くす
+ * ③ 「50 人回す・試走」が押せない間も字が沈まない色、押せない訳はいつも回すボタンの右
+ * 帯の字の大きさ: 上の字 12・名前 18・ボタン 13 (背 32)・残り時間 34・費用 20・提出 14
+ */
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band {
+  min-height: 64px; margin-bottom: 0; padding: 0 20px; align-items: center;
+  background: linear-gradient(180deg, rgb(38 30 20 / 0.95), rgb(20 16 11 / 0.95));
+  border: 1px solid rgb(201 164 92 / 0.45); border-radius: 6px; box-shadow: inset 0 1px 0 rgb(255 230 170 / 0.08);
+}
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band::before,
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-topic::before,
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-score::before { display: none; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-topic,
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-score,
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-time { padding: 0; align-self: center; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-what { font-size: 12px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-name { font-size: 18px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-topic .daily-band2-btns { gap: 6px; margin-left: 10px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-topic .daily-band2-btns .g-btn.sm { height: 32px; padding: 0 8px; font-size: 13px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-time { flex-direction: row; align-items: baseline; gap: 10px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-time small { font-size: 13px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-time b { font-size: 34px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-score { gap: 26px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-score > .daily-acts-top { margin: 0; order: 2; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-acts-top [data-daily-submit] { height: 36px; font-size: 14px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-score b { font-size: 20px; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-score small { font-size: 12px; }
+/* 残り時間の火縄は帯の下の縁 (帯の角の内側) */
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-fuse { left: 6px; right: 6px; bottom: -1px; }
+/* 帯と木の額の間を詰める (額の外のタブの段は無い) */
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] { padding-top: 26px; }
+
+/* ② タブは額 (.g-panel、縦の flex) の一番上。道具の帯 [data-tree-head] の左端にそろえ、下の縁を道具の帯の上の縁に付ける */
+[data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel { padding-top: 2px; }
+[data-daily-play][data-daily-top-b] .g-panel > .daily-tree-tabs { order: -5; margin: 0 0 -8px; padding: 0; gap: 4px; align-items: flex-end; position: relative; z-index: 2; }
+[data-daily-play][data-daily-top-b] .daily-tree-tab { min-height: 34px !important; padding: 0 18px !important; font-size: 14px !important; }
+[data-daily-play][data-daily-top-b] .daily-tree-tab-sub { font-size: 12px; }
+
+/* ③ 押せない間の「50 人回す・試走」: 灰色の地に沈まない字の色 (押せないのは形と訳で分かる) */
+[data-daily-play][data-daily-top-b] [data-tree-run]:disabled,
+[data-daily-play][data-daily-top-b] [data-tree-run-few]:disabled { color: rgb(226 212 180 / 0.78) !important; opacity: 1 !important; filter: none !important; }
+[data-daily-play][data-daily-top-b] [data-tree-run-why] { position: static; opacity: 0.85 !important; background: none; margin: 0 0 0 4px; padding: 0; }

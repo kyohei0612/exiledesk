@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { tr } from "../../i18n/lang";
 import type { TreeChoice } from "./daily-trees";
+import { flag, type Flag } from "../../web/release-flags";
 
 defineProps<{ choices: readonly TreeChoice[]; cur: number }>();
 const emit = defineEmits<{ go: [i: number] }>();
@@ -13,6 +14,8 @@ const name = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`
 </script>
 
 <template>
+  <!-- (D-40c、スイッチ dailyTopB) 木の額の中の一番上 (道具の帯のすぐ上) へ移す。並びは daily-top-b.css の order -->
+  <Teleport defer to="[data-daily-play] [data-tree-page] > .g-panel" :disabled="!flag('dailyTopB' as Flag)">
   <div data-daily-tree-tabs class="daily-tree-tabs" role="tablist" :aria-label="tr('挑戦のツリー', 'Challenge trees')">
     <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab daily-tree-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :data-daily-tree-tab="c.i" @click="emit('go', c.i)">
       <span>{{ name(c.i) }}</span>
@@ -20,6 +23,7 @@ const name = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`
       <small v-else-if="c.ok" class="daily-tree-tab-sub daily-tree-tab-ok" data-daily-tree-tab-ok>{{ tr("✓ 最終チェック済み", "✓ Checked") }}</small>
     </button>
   </div>
+  </Teleport>
 </template>
 
 <style scoped>
