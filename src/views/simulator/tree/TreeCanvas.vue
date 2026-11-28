@@ -71,8 +71,17 @@ const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? 
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
   if (!tb?.hand) return [];
   const p = posOf(b), aims = tb.outs.map((o) => doc.value.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => t.aimShort(c!.aim!));
-  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), aims: [...new Set(aims)], x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP }];
+  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), aims: [...new Set(aims)], x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP, top: p.y }];
+}).map((c, _i, all) => {
+  // (S-142s ② の幅) 写しの札の幅の上限 (ツリーの座標): 同じ段の隣の写しの真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
+  // (要望 36b235d4: 引いた倍率で写しが箱の 3 倍の幅に広がり、隣の箱の手の札と背の高い隣の箱に重なって上に乗り、隣の次の手を押せなかった)
+  const row = (y: number): boolean => Math.abs(y - c.top) < 1;
+  const copies = all.filter((o) => o !== c && row(o.top)).map((o) => Math.abs(o.x - c.x) - 12);
+  const boxes = shown.value.filter((b: Box) => b.id !== c.id && row(posOf(b).y)).map((b: Box) => 2 * (Math.abs(posOf(b).x + BOX_W / 2 - c.x) - BOX_W / 2) - 12);
+  return { ...c, room: Math.max(BOX_W, Math.min(COPY_MAX, ...copies, ...boxes)) };
 }));
+/** 写しの札の幅の上限 (隣が無い時、手の札の CHIP_MAX と同じ) */
+const COPY_MAX = 340;
 /** (S-51g) 手の札 → 行き先 → 線の本数 */
 const linkN = computed(() => linkCounts(doc.value, sf.folds.value));
 /** 手の札の「行き先は同じ枠へ (n)」の n = 線の本数 */
