@@ -11,6 +11,11 @@ import { classOfBase } from "./daily-gen";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import type { TopicQuality } from "./daily-quality";
 import { anyEleMod } from "../../services/craft-stage/any-ele";
+import { RUNES } from "../../services/craft-stage/stage-runes";
+import { requiredRunes } from "../../services/simulator/sim-engine/start-fracture";
+
+/** 「刺すルーン: …」の行を出すか (D-85b、オーナーの見た目の OK まで切っておく。入れる時はここを true に。絵の元は 9:00 の台本が作るので Web の出しとは別) */
+export const CARD_RUNE_ON = false;
 
 /** n = 品の名前、a = ベースの絵のファイル名、h = 種類・アイテムレベル・品質の行、r = MOD の行 (s = 側、g = 札、t = 文)、l = 言語、k = 絵の見出しの種類 */
 export type TopicCard = { n: string; a: string | null; h: string[]; r: Array<{ s: "P" | "S"; g: string; t: string }>; l: "ja"; k: "topic" };
@@ -31,6 +36,8 @@ export function topicCard(data: PatchData, base: string, ilvl: number, aims: Rea
   }).filter((x): x is TopicCard["r"][number] => !!x);
   if (!r.length) return null;
   const cls = classOfBase(base);
-  const h = [cls ? classJa(cls, false) : "", `アイテムレベル: ${ilvl}`, quality ? `品質: +${quality.value}%` : ""].filter(Boolean);
+  // 完成に刺すルーン (狙いのルーンの MOD のルーン・クラフト MOD 2 つ目からのアストリッドの創造性)。画面の完成形のカードと同じ requiredRunes (D-85b、オーナー 11-28「ささんと完成しない」)
+  const runes = !CARD_RUNE_ON ? [] : requiredRunes(data, base, ilvl, aims).map((x) => RUNES[x.en]?.ja ?? x.en);
+  const h = [cls ? classJa(cls, false) : "", `アイテムレベル: ${ilvl}`, quality ? `品質: +${quality.value}%` : "", runes.length ? `刺すルーン: ${runes.join("・")}` : ""].filter(Boolean);
   return { n: jaTypeName(base) || base, a: (art as Record<string, string>)[base] ?? null, h, r, l: "ja", k: "topic" };
 }
