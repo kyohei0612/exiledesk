@@ -17,7 +17,7 @@ import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
-import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key";
+import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way";
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
@@ -78,12 +78,12 @@ function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: Stage
   const own = ownOf(doc, b);
   // 当たりの箱が無い手 (残したい MOD が全部で当たりが起きない手) も、g: の箱を作った時の ☑ で付いた狙いを見る (S-27d)
   const got = [...own, ...b.outs.flatMap((id) => gotOf(doc.boxes[id]?.junkKey).map((m) => (doc.memoAims ?? []).find((g) => g.modId === m) ?? { modId: m, tier: 99 }))];
-  const oc0 = handOutcome(data, doc, b.hand, own, got, before, after, aims0, aimed);
+  const [oc0, hw] = splitHitWay(handOutcome(data, doc, b.hand, own, got, before, after, aims0, aimed)); // 当たりの付き方の鍵 (S-60e2 ②) は最後に、同じ鍵の当たりの箱がある時だけ
   // 当たりの側の鍵 (S-65e) も、同じ鍵の当たりの箱がある時だけ (無ければ今どおり狙いの合う当たりの箱へ = 前の木・1 通りの当たりは変わらない)。
   // 箱の鍵は削減の手前の枠 (l:) を外して比べる (側の箱の下に枠ができると鍵が「s:0|1;l:lo」になり、完全一致では見つからず s: を外していた。レビュワー 2 の H-1)
-  const hs = hitSideOf(oc0, before, after), oc = hs !== oc0 && b.outs.some((id) => doc.boxes[id]?.out === "hit" && stripLv(doc.boxes[id]?.junkKey) === hs.junkKey) ? hs : oc0;
+  const hs = hitSideOf(oc0, before, after), oc = hs !== oc0 && b.outs.some((id) => doc.boxes[id]?.out === "hit" && noHitWay(stripLv(doc.boxes[id]?.junkKey)) === hs.junkKey) ? hs : oc0;
   // 名前の印の MOD が消えた鍵 (n:) は、同じ鍵の結果の箱がある時だけ (S-65b2。無い = その形では 1 通りなので鍵を外した箱へ)
-  return namedGoneOf(oc.junkKey) && !b.outs.some((id) => doc.boxes[id]?.junkKey === oc.junkKey) ? withoutNamed(oc) : oc;
+  return attachHitWay(data, doc, b, namedGoneOf(oc.junkKey) && !b.outs.some((id) => doc.boxes[id]?.junkKey === oc.junkKey) ? withoutNamed(oc) : oc, hw);
 }
 /**
  * 当たりの側の鍵 (S-65e、11-18 r/PueJct9M): ほかの鍵の無い当たりに、打った後の側の形の鍵 (S-65 の s:) を付ける。
@@ -200,7 +200,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   // ☑ の無いパーフェクトエッセンスは入れ替わって消えた MOD ごとに分ける (S-29 のエッセンスの枝)
   // ☑ のある入れ替える手の当たりは、未発現が消えた人だけ別の箱 (鍵 e:u、S-27d (ア))
   const sw = swapKeyOf(data, doc, h, before, after) ?? (sc.out === "hit" && h && (isSwapEssence(h) || effectOf(h.currency) === "swap") ? veilSwapKeyOf(before, after) : undefined);
-  return withBoth(sw ? { ...sc, junkKey: joinKeys(sc.junkKey, sw) } : sc);
+  return hitWayTail(data, doc, h, withBoth(sw ? { ...sc, junkKey: joinKeys(sc.junkKey, sw) } : sc), before, after, am); // (S-60e2 ②、スイッチ hitWay) 当たりも付き方の鍵を一番後ろに
 }
 /**
  * 1 手で ☑ の狙いが 2 つ以上付いた結果 (偉大なる高貴なお告げなど 2 つ足す手) は、付いた狙いの組の鍵 `a:<modId>+<modId>` を持つ「2 つとも付いた」箱へ (S-22d、11-10 オーナー
@@ -462,7 +462,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       }
       // 結果の分けは回す時と同じ handOutcome (当たりの札・付いた狙いの札 = 棚の当たりの候補 extra)
       for (const o of outs) {
-        const oc = hitSideOf(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), it, o.item);
+        const oc = sideThenWay(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), (x) => hitSideOf(x, it, o.item)); // 側の鍵 (S-65e) は付き方の鍵 (S-60e2 ②) を外して見る
         // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、S-22d。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
         const e = boxOutOf(oc, freeSide);
         found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); // 単体の元素と「いずれか」は別の箱 (S-10h2 ②)
@@ -485,9 +485,9 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   const bare = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutNamed(e).junkKey ?? ""}`;
   // 当たりの側の鍵 (S-65e) は、同じ狙い (MOD と段) で 2 通り以上の時だけ残す (1 通り = 付く側で形が決まる手は今の箱・保存の札のまま)
   const hitTag = (e: BoxOut): string => `${e.aim?.modId ?? ""}/${e.aim?.tier ?? ""}`;
-  const hitSides = new Map<string, Set<string>>();
-  for (const e of found.values()) if (e.out === "hit" && PURE_SIDE.test(e.junkKey ?? "")) hitSides.set(hitTag(e), (hitSides.get(hitTag(e)) ?? new Set()).add(e.junkKey!));
-  const list0 = [...found.values()].map((e): BoxOut => { if (e.out !== "hit" || !PURE_SIDE.test(e.junkKey ?? "") || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e; return rest; });
+  const hitSides = new Map<string, Set<string>>(); pruneHitWays(found); // (S-60e2 ②) 付き方が 1 通りの当たりは付き方の鍵を外す
+  for (const e of found.values()) if (e.out === "hit" && PURE_SIDE.test(noHitWay(e.junkKey) ?? "")) hitSides.set(hitTag(e), (hitSides.get(hitTag(e)) ?? new Set()).add(noHitWay(e.junkKey)!));
+  const list0 = [...found.values()].map((e): BoxOut => { if (e.out !== "hit" || !PURE_SIDE.test(noHitWay(e.junkKey) ?? "") || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e, w = _k && _k !== noHitWay(_k) ? splitHitWay({ out: "hit", hits: [], junkKey: _k })[1] : undefined; return w ? { ...rest, junkKey: w } : rest; });
   const list = list0.map((e) => (namedGoneOf(e.junkKey) && !list0.some((x) => !namedGoneOf(x.junkKey) && bare(x) === bare(e)) ? withoutNamed(e) : e)).filter((e, i, l) => l.findIndex((x) => bare(x) === bare(e) && x.junkKey === e.junkKey) === i);
   // 枝に分けられない手で狙いが消えうる: 手の種類の既定の箱 (当たり + 外れ / 狙い無しは打った後) に「狙いが消えた」を足す (S-21a。側の鍵は付けない = 1 箱ずつ)
   if (!list.length && rawLost) return [...(freeSide ? [{ out: "any" as OutKind, aim: null }] : [...extra.filter(unheldAim).map((a) => ({ out: "hit" as OutKind, aim: a })), { out: "junk" as OutKind, aim: null }]), { out: "lost", aim: null }];

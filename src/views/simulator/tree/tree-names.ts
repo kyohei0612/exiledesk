@@ -18,7 +18,7 @@ import { isRevealHand, stoneGoneAt, stoneOnlyGoneBy, veilKeep, veilPick } from "
 import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side";
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
-import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
+import { hitWayOn, wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample"; import type { Aim } from "../../../services/simulator/tree/tree-model"; import { lowKindOn, type LowKind } from "./tree-low-kind";
 import { essenceModsOf } from "../../../services/simulator/tree/tree-veil";
 import { flag } from "../../../web/release-flags";
@@ -165,7 +165,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const hl = b.out === "hit" && b.aim && !free && !fixed ? lvPart((b as { junkKey?: string }).junkKey) : null;
   if (hl) { const n = hitName(), [ja, en] = lvLabel(hl); return tr(`${n}が付いた (${ja})`, `${n} added (${en})`); }
   if (b.out === "hit" && b.aim && !free && !fixed && halfHitBox(b)) { const n = hitName(); return tr(`外れ MOD が付いた (${n}も)`, `Miss mod added (with ${n})`); }
-  if (b.out === "hit" && b.aim) { const n = hitName(); return free ? tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`) : fixed ? tr(`${n}が固定された`, `${n} fractured`) : tr(`${n}が付いた`, `${n} added`); }
+  if (b.out === "hit" && b.aim) { const n = hitName(), hw = hitWayOn() && !free && !fixed ? wayLabelOf((b as { junkKey?: string }).junkKey) : null; return free ? tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`) : fixed ? tr(`${n}が固定された`, `${n} fractured`) : hw ? tr(`${n}が付いた (${hw[0]})`, `${n} added (${hw[1]})`) : tr(`${n}が付いた`, `${n} added`); } // 付き方で分けた当たり (S-60e2 ②、スイッチ hitWay) は付き方を添える
   // 側 (「(プレフィックス)」など) は付けない (S-41、11-11 オーナー「おけ」。S-65 の題と同じ)
   if (free && b.out === "junk") return tr("外れ MOD がフラクチャーされた場合", "If a miss mod is fractured");
   if (fixed && b.out === "junk") return tr("外れ MOD が固定された", "A miss mod fractured");

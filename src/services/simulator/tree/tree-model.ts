@@ -16,7 +16,7 @@ import type { StageItem } from "../../craft-stage/engine";
 import { flag, type Flag } from "../../../web/release-flags";
 import { mayHoldAim } from "./tree-lost";
 import { effectOf } from "./tree-hands";
-import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep";
+import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-hit-way";
 
 /**
  * any = 狙い無しの手の結果 (何が付いても次へ進む「打った後」、オーナー 10-22 の適当打ち)。
@@ -395,8 +395,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   for (const g of groups) g.sort((x, y) => order(x) - order(y));
   // ☑ の無いパーフェクトエッセンスの当たりは入れ替わって消えた MOD ごとの箱 (鍵 `e:`、S-29 のエッセンスの枝、tree-keep の swapKeyOf)。ほかの当たりの鍵 (数え上げられない手の側) は今までどおり 1 箱。☑ のある入れ替える手で未発現が消えた当たり (鍵 e:u、S-27d (ア)) は鍵の無い当たりの箱 (plainHits) と並べる
   // 当たりの側の鍵 (S-65e、tree-outcome の hitSideOf): 一覧に同じ狙いの側の鍵だけの当たりがあれば (2 通り以上の時だけ残る)、側の鍵ごとに 1 箱。まとめた狙い (anyOf) は今のまま 1 箱
-  const sideKeysOf = (a: Aim): string[] => [...new Set((only ?? []).flatMap((o) => (o.out === "hit" && o.aim && aimKey(o.aim) === aimKey(a) && /^s:-?\d+\|-?\d+$/.test(o.junkKey ?? "") ? [o.junkKey!] : [])))];
-  const hitBoxesOf = (g: Aim[]): string[] => { const ks = g.length === 1 ? sideKeysOf(g[0]!) : []; return (ks.length ? ks : [undefined]).map((k) => { const h = mk(d, "hit", id); h.aim = { ...g[0]! }; if (g.length > 1) h.anyOf = g.map((a) => ({ ...a })); if (k) h.junkKey = k; return h.id; }); };
+  const sideKeysOf = (a: Aim): string[] => [...new Set((only ?? []).flatMap((o) => (o.out === "hit" && o.aim && aimKey(o.aim) === aimKey(a) && hitSplitKey(o.junkKey) ? [o.junkKey!] : [])))]; // 側 (s:) と、スイッチ hitWay の間は付き方 (w:、S-60e2 ②) の鍵
+  const hitBoxesOf = (g: Aim[]): string[] => { const ks = g.length === 1 ? plainToo(sideKeysOf(g[0]!), only, g[0]!, aimKey) : []; return (ks.length ? ks : [undefined]).map((k) => { const h = mk(d, "hit", id); h.aim = { ...g[0]! }; if (g.length > 1) h.anyOf = g.map((a) => ({ ...a })); if (k) h.junkKey = k; return h.id; }); };
   const hasSwapKey = (k: string | undefined): boolean => !!k?.split(";").some((x) => x.startsWith("e:")), swapHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && hasSwapKey(o.junkKey) && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey && x.aim?.modId === o.aim?.modId) === i), plainHits = (): string[] => groups.filter((g, i, l) => l.findIndex((x) => aimKey(x[0]!) === aimKey(g[0]!)) === i && (only ?? []).some((o) => o.out === "hit" && !hasSwapKey(o.junkKey) && !bothOf(o.junkKey).length && !!o.aim && g.some((a) => aimKey(a) === aimKey(o.aim!)))).flatMap(hitBoxesOf);
   // 「2 つとも付いた」の当たりは付いた組ごとに 1 箱 (鍵 a: を持つ、S-22d)。狙い 1 つの当たりの箱の後に並べる
   const bothHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && bothOf(o.junkKey).length > 0 && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey) === i);

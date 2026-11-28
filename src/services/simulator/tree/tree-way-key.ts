@@ -5,7 +5,7 @@
  * 片方の付き方の人が行き先と中身が違って止まった (消去・カオス・削減・パーフェクトエッセンス・満杯の骨。手ごとに分けず枝を作る所 1 か所で)
  */
 import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { bodyOf } from "./tree-box-shape";
 import { aimedGoalsOf, contentMissOf, contentParts } from "./tree-judge";
 import { aimedMiss, isMissMod, type MissAims } from "./tree-miss";
@@ -100,3 +100,12 @@ export function wayLabelOf(k: string | undefined, named = 0): [string, string] |
   say(c, "エッセンス・合金", "essence/alloy"); say(x, "冒涜", "desecrated");
   return ja.length ? [ja.join("・"), en.join(", ")] : null;
 }
+
+/**
+ * (スイッチ hitWay、S-60e2 ②) 当たりの箱も付き方で分ける時の鍵の部品。付き方の鍵は `w:<c>.<x>|<c>.<x>` (削減の古い順位の鍵 `w:` は数字と `=`・`,` だけ = 別物)。
+ * wayPart = 鍵の中の付き方の部品 (無ければ undefined)、withoutWay = 付き方の部品を外した鍵、hitWayOn = スイッチ
+ */
+const WAY_PART = /^w:-?\d+\.-?\d+\|-?\d+\.-?\d+$/;
+export const wayPart = (k: string | undefined): string | undefined => k?.split(";").find((p) => WAY_PART.test(p));
+export const withoutWay = (k: string | undefined): string | undefined => k?.split(";").filter((p) => !WAY_PART.test(p)).join(";") || undefined;
+export const hitWayOn = (): boolean => flag("hitWay" as Flag);
