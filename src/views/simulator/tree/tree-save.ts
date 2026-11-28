@@ -10,6 +10,8 @@ import { TREE_BUILD } from "../../../services/simulator/tree/tree-built";
 import { treeLoading } from "./use-tree-open";
 import { canOverwrite, currentTreeRecipe, overwriteTreeRecipe, sameTree, saveTreeRecipe, setCurrentTreeRecipe, treeRecipes, type TreeRecipe } from "../../../state/simulator/tree-recipes";
 import { openTreePage, treeStep } from "../../../web/page";
+import { takeTabPick } from "../../../utils/tab-arrive";
+import { flag } from "../../../web/release-flags";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { jaTypeName } from "../../../i18n/item-names-ja";
 import { tr } from "../../../i18n/lang";
@@ -112,6 +114,8 @@ export function takeResume(): TreeRecipe | null {
  */
 export function resumeTree(): boolean {
   const t = useTree(), d = t.doc.value;
+  // 上のタブ「シミュレーター」でシミュの外から来た時は覚えたレシピを開き直さず空から (U-27、スイッチ tabFresh。デイリーの挑戦の木は下の作りかけのまま = D-37g)
+  if (takeTabPick("sim") && flag("tabFresh")) forgetResume();
   if (d.memoAims?.length || Object.keys(d.boxes).length > 1) {
     if (treeStep.value !== "base" || !d.baseChosen) return false;
   } else {
