@@ -416,7 +416,8 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
           <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" add-only @switched="onSwitched" /><TreeTabs mod-only />
           <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
         </span></Teleport>
-        <span v-show="barO" data-tree-bar-right-at class="ml-auto flex min-w-0 flex-[1_1_0%] items-center justify-end gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]" /><!-- (S-94k3) 回している間・押した後に出る物の置き場 (1 行目の割合の札の右) -->
+        <!-- (S-94k3、barOne) 回している間・押した後に出る物は 1 行目の割合の札の右 (合格の札の置き場 data-tree-bar-pass は TreeRunBar より先に描く。Teleport で移すと TreeRunBar が置き場を見つけられず更新が止まった) -->
+        <span v-if="barO && !t.needBase.value" data-tree-bar-right class="ml-auto flex min-w-0 flex-[1_1_0%] items-center justify-end gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" /><TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span>
       </div>
       <!-- 帯は 1 行 (10-26 夜オーナー「1 行で表示させてくれ」「必要なのは下段」「テストで回すと 100 人で回すは上の枠内上部でおけ」): 穴チェック・足りない所・100 人回す・結果、タブ、道具。
            幅で形を変えない (字を短くしない・隠さない)。入らない幅は帯の中を横に送る (11-08 夜オーナー「pxみじけーやつは苦労させろ精神」、S-94g)。名前・保存・レシピは右の列の完成形の窓の下。ベースが無い空の形の間は「レシピ ▾」と「メモ」だけ (10-23 オーナー) -->
@@ -434,9 +435,8 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" compact no-mod :no-add="barR" :class="'shrink-0'" @switched="onSwitched" />
         </div><span v-show="barO" data-tree-bar-tools-at class="contents" />
         <!-- (S-94k2・S-94k3、barRight・barOne) 押した後に出る物 (合格の札・歩き / 結果の文・飛ばす・中止・結果のまとめ) は 2 行目の右端に寄せる。文は … で切り、ボタンは切らない -->
-        <Teleport defer to="[data-tree-bar-right-at]" :disabled="!barO"><!-- (S-94k3、barOne) 1 行目の割合の札の右へ移す -->
-        <span v-if="barR && !t.needBase.value" data-tree-bar-right class="flex items-center justify-end gap-1.5" :class="barO ? 'min-w-0 flex-1' : 'ml-auto min-w-[16rem] flex-[1_1_0%]'"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
-          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span></Teleport>
+        <span v-if="barR && !barO && !t.needBase.value" data-tree-bar-right class="ml-auto flex min-w-[16rem] flex-[1_1_0%] items-center justify-end gap-1.5"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
+          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span>
         <!-- 戻す・やり直し・白紙は送りの外 (いつも見える。1280 未満の窓で送りの後ろに隠れた、猿 21 11-16) -->
         <span v-if="!barR" class="flex shrink-0 items-center"><TreeTabs mod-only /></span>
         <span v-if="!barR" ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
