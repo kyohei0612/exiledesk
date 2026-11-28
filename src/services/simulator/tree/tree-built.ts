@@ -14,8 +14,20 @@ import { unpackJson } from "../../craft-stage/share";
 declare const __TREE_BUILD__: string | undefined;
 /** 画面の ?off= で切ったスイッチ (開発版の作りだけ効く。名前を並べて版に足す = 切り方が違えば写しを使わない、11-13 最終チェック長 12) */
 const offKey = (): string => { if (!DEV_BUILD) return ""; try { const v = new URLSearchParams(location.search).get("off"); return v ? `|off=${v.split(",").filter(Boolean).sort().join(",")}` : ""; } catch { return ""; } };
+/**
+ * (S-104b ⑦) 開発の画面 (vite serve) の版: 開発サーバーが HTML に入れた今のファイルの指紋 (scripts/vite-tree-build.mjs)。入っていれば開発の画面。
+ * 効くファイルが保存されると開発サーバーが知らせ、この画面は読み直すまで写しを作らず使わない (stale。モジュールの差し替えでも消えないよう window に持つ)
+ */
+type DevWin = { __EXILEDESK_TREE_BUILD__?: string; __EXILEDESK_TREE_STALE__?: boolean };
+const devWin: DevWin = import.meta.env.DEV && typeof window !== "undefined" ? (window as unknown as DevWin) : {};
+/** 開発の画面か (開発サーバーが版を入れた) */
+export const DEV_SERVE_BUILD = typeof devWin.__EXILEDESK_TREE_BUILD__ === "string";
+const build0 = typeof __TREE_BUILD__ === "string" && __TREE_BUILD__ ? __TREE_BUILD__ : (devWin.__EXILEDESK_TREE_BUILD__ ?? "");
 /** 木の組み方の版 (空 = 写しを作らない・使わない) */
-export const TREE_BUILD: string = typeof __TREE_BUILD__ === "string" && __TREE_BUILD__ ? __TREE_BUILD__ + offKey() : "";
+export const TREE_BUILD: string = build0 ? build0 + offKey() : "";
+if (DEV_SERVE_BUILD && import.meta.hot) import.meta.hot.on("exiledesk:tree-build", (v: string) => { if (v !== devWin.__EXILEDESK_TREE_BUILD__) devWin.__EXILEDESK_TREE_STALE__ = true; });
+/** 今使える版 (開発の画面で読み込んだ後にファイルが変わった間は空 = 写しを作らない・使わない) */
+const liveBuild = (): string => (devWin.__EXILEDESK_TREE_STALE__ ? "" : TREE_BUILD);
 
 /** 組み上がった木の写し: v = 組み方の版、rec = 組んだ打ち方の指紋、doc = 組み上がった木 (例のアイテムは外す = 保存の形の examples を使う) */
 export interface TreeBuilt { v: string; rec: string; doc: TreeDoc }
@@ -31,12 +43,16 @@ const recOf = (d: TreeDoc): string => { const { examples: _e, built: _b, ...r } 
 export function builtOf(d: TreeDoc): TreeBuilt | undefined {
   // 古いレシピ (S-104e) は元の写しのまま (古い箱に今の版を付けない = 開き直しても古いレシピ)。今の決まりで組み直しても同じと分かった写しは今の版 (S-104g ⑥)
   if (d.oldBuilt) { const b = JSON.parse(JSON.stringify(d.oldBuilt)) as TreeBuilt; if (TREE_BUILD && isOldSame(d)) b.v = TREE_BUILD; return b; }
-  if (!TREE_BUILD || !d.boxes?.start || d.schema?.startsWith("exiledesk-recipe/")) return undefined;
+  const v = liveBuild();
+  if (!v || !d.boxes?.start || d.schema?.startsWith("exiledesk-recipe/")) return undefined;
   const { examples: _e, built: _b, ...doc } = d, s = JSON.stringify(doc);
   // 大きすぎる木は写しを持たない (保存したレシピは手元の保存の場所に積むので。開く時は今どおり組み直す)
   if (s.length > BUILT_MAX) return undefined;
-  return { v: TREE_BUILD, rec: recOf(d), doc: JSON.parse(s) as TreeDoc };
+  return { v, rec: recOf(d), doc: JSON.parse(s) as TreeDoc };
 }
+
+/** 組み上がった木の完成形が「いずれかの元素耐性」の ①② に借りた元素の MOD (番号の順。名札を戻す時の向き先) */
+const anyEleIds = (d: TreeDoc): string[] => (d.memoAims ?? []).filter((a) => a.anyEle && !a.eleOne).sort((x, y) => x.anyEle! - y.anyEle!).map((a) => a.modId);
 
 /** デイリーの順位から開く木の提出の数 (D-50h・S-104d)。rebuilt = 写しが無く打ち方から組み直した、key = 開いた時の打ち方 (変わったら 1 行を出さない) */
 export interface DailyPast { cost: number; rate: number; rebuilt?: boolean; key?: string }
@@ -53,7 +69,7 @@ export async function fromDailyPast(tree0: TreeDoc): Promise<TreeDoc | null> {
     const b = (await unpackJson(tree0.builtZ as string)) as TreeDoc | null;
     if (!b?.boxes?.start) return null;
     // 写しは開いた木の形 = 例のアイテムの札も写しの完成形が借りた元素へ (「いずれか ①②」の名札、S-10h2 ⑨)
-    const tree = eleSlotsBack(tree0, (b.memoAims ?? []).filter((a) => a.anyEle && !a.eleOne).sort((x, y) => x.anyEle! - y.anyEle!).map((a) => a.modId));
+    const tree = eleSlotsBack(tree0, anyEleIds(b));
     const doc = JSON.parse(JSON.stringify(b)) as TreeDoc;
     delete doc.built;
     if (tree.examples) doc.examples = JSON.parse(JSON.stringify(tree.examples)) as NonNullable<TreeDoc["examples"]>;
@@ -81,13 +97,24 @@ export function dailyPastGap(d: TreeDoc): DailyPast | null {
 
 /** 保存の形 tree の写しが今の組み方の版・同じ打ち方なら、組み上がった木 (例のアイテムは保存の形の物)。使えなければ null = 組み直す */
 export function fromBuilt(tree: TreeDoc): TreeDoc | null {
-  const b = tree.built;
-  if (!TREE_BUILD || !b || !b.doc?.boxes?.start) return null;
+  const b = tree.built, v = liveBuild();
+  if (!v || !b || !b.doc?.boxes?.start) return null;
   // 組み方の版が違う写しは、古いレシピとして写しのまま見るだけにする (S-104e、スイッチ oldRecipeView)。無ければ今どおり組み直す
-  const old = b.v !== TREE_BUILD;
-  try { if (b.rec !== recOf(tree)) return null; } catch { return null; }
+  // 開発の画面はファイルを直すたびに版が変わるので、版の違う写しは見るだけにせず組み直す (S-104b ⑦)
+  const old = b.v !== v;
+  if (old && DEV_SERVE_BUILD) return null;
+  // (S-104b ⑧、開発版の作りだけ) 「いずれかの元素耐性」の木は、保存の形が「いずれか ①②」の名札で写しの指紋は開いた木 (借りた元素) の形なので
+  // 比べがいつも外れていた。名札を写しの完成形が借りた元素へ戻してから比べる (fromDailyPast と同じ戻し方。例のアイテムの札も戻した物を使う)
+  let src = tree;
+  try {
+    if (b.rec !== recOf(tree)) {
+      if (!DEV_BUILD) return null;
+      src = eleSlotsBack(tree, anyEleIds(b.doc));
+      if (b.rec !== recOf(src)) return null;
+    }
+  } catch { return null; }
   const doc = JSON.parse(JSON.stringify(b.doc)) as TreeDoc;
-  if (tree.examples) doc.examples = JSON.parse(JSON.stringify(tree.examples)) as NonNullable<TreeDoc["examples"]>;
+  if (src.examples) doc.examples = JSON.parse(JSON.stringify(src.examples)) as NonNullable<TreeDoc["examples"]>;
   if (old) doc.oldBuilt = JSON.parse(JSON.stringify(b)) as TreeBuilt;
   return doc;
 }

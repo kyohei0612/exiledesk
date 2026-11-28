@@ -8,7 +8,8 @@ import type { ShallowRef } from "vue";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { rebuildInSteps } from "./tree-rebuild";
-import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
+import { DEV_SERVE_BUILD, fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
+import { keepBuilt } from "../../../state/simulator/tree-recipes";
 import { checkOldSame } from "./tree-old-same";
 import { flag } from "../../../web/release-flags";
 
@@ -68,8 +69,11 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
     // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
     // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・S-104d)
     const past = no === openNo ? await fromDailyPast(tree) : null;
-    if (no === openNo) done = past ?? fromBuilt(tree) ?? (await rebuildInSteps(data, tree, () => {}, () => no === openNo));
+    const copy = no === openNo && !past ? fromBuilt(tree) : null;
+    if (no === openNo) done = past ?? copy ?? (await rebuildInSteps(data, tree, () => {}, () => no === openNo));
     if (done) markDailyPast(tree, done, !past);
+    // (S-104b ⑦) 開発の画面は、保存したレシピを組み直したらその写しをレシピに付ける (次からは組み直さず開く。共有 URL から足したレシピも)
+    if (DEV_SERVE_BUILD && done && !past && !copy && !fresh && no === openNo) keepBuilt(tree0, done);
   } finally {
     if (no === openNo) {
       doc.value = openFrom!; openFrom = null; treeLoading.value = false;

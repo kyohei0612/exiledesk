@@ -8,10 +8,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 /** 組み直しに効く所 (ここより外の画面の部品は木の箱を変えない) */
-const ROOTS = ["src/services/simulator", "src/services/craft-stage", "src/services/htc", "src/vendor/poe2htc", "src/views/simulator/tree"];
-const EXT = /\.(ts|js|mjs|json)$/;
+export const ROOTS = ["src/services/simulator", "src/services/craft-stage", "src/services/htc", "src/vendor/poe2htc", "src/views/simulator/tree"];
+export const EXT = /\.(ts|js|mjs|json)$/;
 /** 組み直しの結果 (箱・まとめ・判定) を変えない物 = 回す・最終チェック・題・画面の見張り・貼る口・値段 (入れると出しごとにほぼ毎回変わる、11-10 の数え) */
-const SKIP = /tree-run\.ts|tree-check\.ts|tree-frame-check|run-price|tree-base-cost|hole-check|[\\/]use-tree|tree-names|tree-open-first|tree-whittle-hint|tree-whittle-marks|tree-dev-log|tree-lines|[\\/]paste[\\/]|start-cost|recipe-worker/;
+export const SKIP = /tree-run\.ts|tree-check\.ts|tree-frame-check|run-price|tree-base-cost|hole-check|[\\/]use-tree|tree-names|tree-open-first|tree-whittle-hint|tree-whittle-marks|tree-dev-log|tree-lines|[\\/]paste[\\/]|start-cost|recipe-worker/;
 
 async function walk(dir) {
   const out = [];
@@ -40,9 +40,10 @@ export async function onFlags(root = process.cwd(), dev = process.env.VITE_DEV_P
   return [...new Set(list)].sort();
 }
 
-export async function treeBuildHash(root = process.cwd()) {
+/** dev = 開発版の作りのスイッチ (FLAGS の全部) で数える。開発サーバー (vite serve、DEV_BUILD) は true で呼ぶ (scripts/vite-tree-build.mjs) */
+export async function treeBuildHash(root = process.cwd(), dev = process.env.VITE_DEV_PREVIEW === "1") {
   const h = createHash("sha256");
-  h.update("flags").update("\0").update((await onFlags(root)).join(",")).update("\0");
+  h.update("flags").update("\0").update((await onFlags(root, dev)).join(",")).update("\0");
   for (const r of ROOTS) {
     const files = (await walk(join(root, r))).sort();
     // 改行の違い (CRLF / LF) では変えない

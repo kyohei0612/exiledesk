@@ -6,7 +6,7 @@
 import { nextTick, watch } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
 import { toRecipeV1 } from "../../../services/simulator/tree/tree-recipe-v1";
-import { TREE_BUILD } from "../../../services/simulator/tree/tree-built";
+import { DEV_SERVE_BUILD, TREE_BUILD } from "../../../services/simulator/tree/tree-built";
 import { treeLoading } from "./use-tree-open";
 import { canOverwrite, currentTreeRecipe, overwriteTreeRecipe, sameTree, saveTreeRecipe, setCurrentTreeRecipe, treeRecipes, type TreeRecipe } from "../../../state/simulator/tree-recipes";
 import { openTreePage, treeStep } from "../../../web/page";
@@ -37,7 +37,8 @@ export function unsaved(d: TreeDoc, current = true): boolean {
   const asOpened = !!cur && openedAs?.id === cur.id && openedAs.at === cur.updatedAt && openedAs.v1 === v1Of(d);
   // (スイッチ recipeFrozen、S-104g ④) 古いレシピを今の決まりで組み直した木は、保存の写し (前の版) と違うので保存していない変更 (保存し直すまで置き場は変えない)。
   // 開く時に組み直したまま何も触っていない木は数えない (人が組み直した・触った時だけ。前は開いただけで離れる時の窓が出た、最終チェック5 #5)
-  if (cur && TREE_BUILD && cur.tree.built && cur.tree.built.v !== TREE_BUILD && !d.oldBuilt && !(asOpened && openedAs?.fresh)) return true;
+  // 開発の画面はファイルを直すたびに版が変わり、版の違う写しは黙って組み直す (S-104b ⑦) ので数えない
+  if (cur && TREE_BUILD && !DEV_SERVE_BUILD && cur.tree.built && cur.tree.built.v !== TREE_BUILD && !d.oldBuilt && !(asOpened && openedAs?.fresh)) return true;
   if (cur) return !asOpened && !sameTree(d, cur.tree);
   return !!d.memoAims?.length || Object.keys(d.boxes).length > 1;
 }

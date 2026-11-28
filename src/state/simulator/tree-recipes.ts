@@ -6,7 +6,7 @@
  */
 import { computed, ref, toRaw } from "vue";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
-import type { TreeBuilt } from "../../services/simulator/tree/tree-built";
+import { builtOf, fromBuilt, type TreeBuilt } from "../../services/simulator/tree/tree-built";
 import { migrateTreeDoc } from "../../services/simulator/tree/tree-migrate";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
@@ -225,6 +225,23 @@ export function freshenBuilt(old: TreeBuilt, v: string): void {
     if (!hit(r.tree)) return r;
     const raw = rawOf.get(r) as TreeRecipe | undefined, next: TreeRecipe = { ...r, tree: { ...r.tree, built: { ...r.tree.built!, v } } };
     if (raw?.tree?.built) rawOf.set(next, { ...raw, tree: { ...raw.tree, built: { ...raw.tree.built, v } } });
+    return next;
+  }));
+}
+/**
+ * (S-104b ⑦、開発の画面だけ) 保存したレシピ src (開いた元の物そのもの) を打ち方から組み直した木 done の写しを、そのレシピに付ける = 次からは組み直さず開く。
+ * 打ち方・更新の時刻は変えない (上書きの比べ canOverwrite・開いたままの印を崩さない)。写しが今の打ち方と合わない時は付けない
+ */
+export function keepBuilt(src: TreeDoc, done: TreeDoc): void {
+  const b = builtOf(done), s = toRaw(src);
+  if (!b) return;
+  const at = treeRecipes.value.findIndex((r) => toRaw(toRaw(r).tree) === s);
+  if (at < 0 || !fromBuilt({ ...s, built: b })) return;
+  put(treeRecipes.value.map((r0, i) => {
+    const r = toRaw(r0);
+    if (i !== at) return r;
+    const raw = rawOf.get(r) as TreeRecipe | undefined, next: TreeRecipe = { ...r, tree: { ...r.tree, built: b } };
+    if (raw?.tree) rawOf.set(next, { ...raw, tree: { ...raw.tree, built: b } });
     return next;
   }));
 }

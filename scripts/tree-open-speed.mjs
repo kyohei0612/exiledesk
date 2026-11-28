@@ -1,0 +1,67 @@
+/**
+ * tree-open-speed.mjs — 出しの見張り「木を開く速さ」(R-06b、11-29 オーナー「Gも台本に組み込む形で」)。`pnpm deploy:web` の頭で毎回勝手に回る (係が手で回す 1 行ではない)。
+ * 決まった 3 本の木 (ブリーチの指輪 181 箱・アビス 532 箱・ヴェールの名前の木 122 箱) を打ち方から組み直す秒数と、写しで開く秒数・結果の指紋を出す。
+ * ブリーチの指輪の組み直しが 5 秒を超えたら止める (出しを止める。11-29 に 4.3〜4.9 秒、PC の混みで揺れるので、越えた時だけ別の回しでもう 1 回測り、2 回とも越えたら止める。
+ * 1 回の回しで組むのは 1 回 = 2 回目は覚えが温まって 4 割ほど速く出る)。写しで開けない時・写しで開いた木の箱・配置・例が組み直しと違う時も止める。
+ * 木の置き場は本体の data-cache/tree-open-speed/ (人のレシピなので公開のリポジトリに入れない)。1 回ごとの数は同じ所の history.log に 1 行ずつ足す (遅くなりだした頃が後から分かる)。
+ * node scripts/tree-open-speed.mjs で 1 分前後
+ */
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+
+/** 止める線 (ms) */
+const LIMIT_MS = 5000;
+/** 見る木 (先頭が止める線を見る木) */
+const TREES = [["breach-ring.txt", "ブリーチの指輪"], ["abyss-532.txt", "アビスの木"], ["veil-named.txt", "ヴェールの名前の木"]];
+const [HEAD_FILE, HEAD_NAME] = TREES[0];
+const label = new Map(TREES);
+const say = (s) => console.log(`[木を開く速さ] ${s}`);
+const stop = (s) => { console.error(`[木を開く速さ] 止めました: ${s}。出しを止めてシミュ部長へ (R-06b)`); process.exit(1); };
+
+// 作業場で回しても本体の置き場を見る (git の共通の .git の上)
+const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim();
+const DIR = join(dirname(resolve(common)), "data-cache", "tree-open-speed");
+const missing = TREES.filter(([f]) => !existsSync(join(DIR, f))).map(([f]) => f);
+if (missing.length) stop(`見る木が無い (${DIR} に ${missing.join("・")})`);
+
+/** 木 files を 1 回の回しで測る (行の並び) */
+function measure(files) {
+  const out = join(tmpdir(), `tree-open-speed-${process.pid}-${Date.now()}.json`);
+  const r = spawnSync("pnpm -s exec vitest run -c scripts/tree-open-speed.config.ts --reporter=dot", {
+    stdio: ["ignore", "ignore", "inherit"], shell: true,
+    env: { ...process.env, TOS_TREES: files.map((f) => join(DIR, f)).join(";"), TOS_OUT: out },
+  });
+  if (r.status !== 0 || !existsSync(out)) stop(`台本が最後まで回らなかった (終わりの番号 ${r.status})`);
+  const rows = JSON.parse(readFileSync(out, "utf8"));
+  rmSync(out, { force: true });
+  return rows;
+}
+const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" });
+/** 1 行を出して history.log に残す */
+function report(x, note = "") {
+  const fp = Object.entries(x.fp).map(([k, v]) => `${k}=${v}`).join(" ");
+  const copy = x.copyMs == null ? `${x.hasBuilt ? "写しが打ち方と合わない" : "写しを作らない"} (木 ${x.chars} 字・${x.schema})` : `${x.copyMs} ms`;
+  const line = `${label.get(x.name) ?? x.name} (${x.boxes} 箱)${note}: 組み直し ${(x.rebuildMs / 1000).toFixed(2)} 秒 / 写しで開く ${copy} / 指紋 ${fp}`;
+  say(line);
+  appendFileSync(join(DIR, "history.log"), `${stamp} ${line}\n`);
+}
+
+const rows = measure(TREES.map(([f]) => f));
+for (const x of rows) report(x);
+const bad = rows.filter((x) => x.copySame === false).map((x) => `${label.get(x.name)}: 写しで開いた木の箱・配置・例が組み直しと違う`);
+let head = rows.find((x) => x.name === HEAD_FILE);
+if (!head) stop(`${HEAD_NAME}の数が無い`);
+if (head.copyMs == null) bad.push(`${HEAD_NAME}が写しで開けない`);
+if (head.rebuildMs > LIMIT_MS) {
+  // 越えた時だけ、別の回しでもう 1 回 (PC の混みの揺れで止めない)
+  say(`${HEAD_NAME}が ${(head.rebuildMs / 1000).toFixed(2)} 秒で線 (${LIMIT_MS / 1000} 秒) を越えたので、もう 1 回測ります`);
+  const again = measure([HEAD_FILE]).find((x) => x.name === HEAD_FILE);
+  if (!again) stop(`${HEAD_NAME}の 2 回目の数が無い`);
+  report(again, " 2 回目");
+  head = again;
+  if (head.rebuildMs > LIMIT_MS) bad.push(`${HEAD_NAME}の組み直しが 2 回とも線を越えた (${(head.rebuildMs / 1000).toFixed(2)} 秒、線は ${LIMIT_MS / 1000} 秒)`);
+}
+if (bad.length) stop(bad.join(" / "));
+say(`済み (${HEAD_NAME} ${(head.rebuildMs / 1000).toFixed(2)} 秒 ≦ ${LIMIT_MS / 1000} 秒・写しで開く ${head.copyMs} ms)`);
