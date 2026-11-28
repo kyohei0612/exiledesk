@@ -37,7 +37,7 @@ import DailyRestartAsk from "./DailyRestartAsk.vue";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { keepDailyBuilt } from "./daily-save";
 import { closeDailyPage, setLayerLeaveGuard } from "../../web/page";
-import { DEV_RUN, DEV_RUN0, devState, devTry } from "./daily-dev-states";
+import { DEV_RUN, DEV_RUN0, devPrices, devState, devTry } from "./daily-dev-states";
 import { DEV_BUILD, flag, type Flag } from "../../web/release-flags";
 import { setCurrentTreeRecipe } from "../../state/simulator/tree-recipes";
 /** 新しい始め方 (白から確定フラクチャー + フラクチャー無し、D-03) を出す日か。開発版は今日のお題でも出す (11-11 オーナー「開発版で触って挙動確認するわ。今日のデイリー出してくれ開発に」)、本番は FOUR_ONLY_FROM から */
@@ -258,12 +258,14 @@ function goTree(k: number): void {
 }
 const runUnmet = ref<ReadonlySet<string>>(new Set());
 let rigKey = "";
-// 100 人回す・穴チェックはお題に固定した種と相場の写しで、始めの値段は 0 (D-34・D-58、シミュの S-70c)。16:00 の検算 (runCost) と同じ数になる。写しが無い開発の見本は普段のまま
-watch([treeOn, tryOf, () => s.data.value], ([on, x, data]) => {
-  const price = on && x?.seed != null && data ? topicPrice(data, { base: props.topic.base, ilvl: props.topic.ilvl, prices: x.prices }) : null;
+// 100 人回す・穴チェックはお題に固定した種と相場の写しで、始めの値段は 0 (D-34・D-58、シミュの S-70c)。16:00 の検算 (runCost) と同じ数になる。
+// 開発の見本 (D-37h2) は見本の種と今の相場で同じ回し (人数 runNOf も本番どおり)
+watch([treeOn, tryOf, () => s.data.value, () => (dev ? devPrices() : null)], ([on, x, data, devP]) => {
+  const prices = x?.prices ?? devP;
+  const price = on && x?.seed != null && data ? topicPrice(data, { base: props.topic.base, ilvl: props.topic.ilvl, prices }) : null;
   if (!price) { if (treeRunRig.value) treeRunRig.value = null; rigKey = ""; return; }
   // 同じ種・同じ写しなら入れ直さない (挑戦の控えは読み直すたびに別の物になる。入れ直すと回した結果が消える)
-  const key = `${x!.seed}|${JSON.stringify(x!.prices)}`;
+  const key = `${x!.seed}|${x!.prices ? JSON.stringify(x!.prices) : `dev:${devP?.items.length ?? 0}`}`;
   if (treeRunRig.value && key === rigKey) return;
   rigKey = key;
   // 完成の箱に着いた人の品も見る (D-35b ④、検算と同じ物差し doneOkOf)。足りない人の着いた箱を控えて 1 行で知らせる

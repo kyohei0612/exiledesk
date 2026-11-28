@@ -4,6 +4,7 @@
  * 狙いはお題の物 (締めた日 = 昨日のお題なら見える) か、この端末の同じお題の控え。本番では devState は常に null
  */
 import { TIME_LIMIT_MS, getTry, type DailyTopic, type DailyTry } from "./daily-api";
+import { marketStore } from "../../state/market-store";
 
 /** submit0 / done0 = 完成 0% の提出の確かめ・結果の窓 (D-35d、11-10) */
 const DEV_STATES = ["from", "frac", "tree", "submit", "done", "submit0", "done0", "giveup", "timeout", "leave"] as const;
@@ -23,6 +24,14 @@ export const DEV_RUN: { cost: number | null; rate: number } = { cost: 12.4, rate
 /** 見本の完成 0% の数 (費用は無い = —、D-35d) */
 export const DEV_RUN0: { cost: number | null; rate: number } = { cost: null, rate: 0 };
 
+/** 見本の挑戦の種 (D-37h2。本物の挑戦の種はサーバーが始めた時に返す) */
+const DEV_SEED = 1;
+/** 見本の挑戦の値段の写し = 今の相場 (本物はサーバーが始めた時に返す写し)。相場がまだ無ければ null (回しは普段のまま) */
+export function devPrices(): { items: typeof marketStore.items.value } | null {
+  const items = marketStore.items.value;
+  return items.length ? { items } : null;
+}
+
 /** 見本の挑戦。狙いが引けなければ null (画面が一言出す) */
 export function devTry(topic: DailyTopic, st: DevState, now = Date.now()): DailyTry | null {
   const aims = topic.aims?.length ? topic.aims : getTry(topic.id)?.aims;
@@ -33,6 +42,8 @@ export function devTry(topic: DailyTopic, st: DevState, now = Date.now()): Daily
     startedAt: st === "timeout" ? now - TIME_LIMIT_MS - 60_000 : now - 5 * 60_000,
     aims: aims.map((a) => ({ ...a })),
     ...(frac ? { fractured: frac, from: "fractured" as const } : {}),
+    // 本物の挑戦と同じ回し (人数・物差し・値段) にする見本の種 (本物の種はサーバーの物。値段は devPrices)
+    seed: DEV_SEED,
     ...(st === "done" ? { ended: true, submitted: true, last: { cost: DEV_RUN.cost ?? 0, rate: DEV_RUN.rate, ms: 5 * 60_000, at: now } } : {}),
     ...(st === "done0" ? { ended: true, submitted: true, last: { cost: 0, rate: 0, ms: 5 * 60_000, at: now } } : {}),
   };
