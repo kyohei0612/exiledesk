@@ -21,6 +21,8 @@ import type { DailyTopic } from "./daily-api";
 
 /** tree = 木を開いた後 (「レシピに保存」を出す、D-36b) */
 const props = defineProps<{ id: string; base: string; ilvl: number; aims: readonly DailyAim[]; fractured?: string; ended: boolean; tree?: boolean; topic?: DailyTopic; /** 開発版の見本 (dev=giveup): 諦めるの窓を開いて出す */ devGiveUp?: boolean; /** 開発版の見本 (?dev=): 諦めてもサーバーに送らない */ dev?: boolean }>();
+/** restart = 「スタートに戻す」(D-40c ④): 木の下の「スタートからやり直す」と同じ確かめの窓を開く (DailyPlay が持つ) */
+const emit = defineEmits<{ restart: [] }>();
 const listOpen = ref(false);
 const asking = ref(!!props.devGiveUp);
 /** 何も付いていない品 (MOD 一覧の中身、D-37d) */
@@ -40,6 +42,8 @@ const eleFolds = computed(() => { const d = s.data.value, b = blank.value; retur
       <button v-if="!tree || !flag('dailyBarTools' as Flag)" type="button" class="g-btn sm" data-daily-modlist @click="listOpen = true">{{ tr("MOD 一覧", "Mod list") }}</button>
       <!-- 木を開いた後の「諦める」は完成形のカードの下 (DailyPlay、D-37m 11-10)。帯に残すのはフラクチャーを選ぶ画面だけ (右の欄が無い) -->
       <button v-if="!ended && !tree" type="button" class="g-btn sm" data-daily-giveup @click="asking = true">{{ tr("諦める", "Give up") }}</button>
+      <!-- (D-40c ④、スイッチ dailyTopB) スタートに戻す: 木を開いた後・挑戦中だけ。動きは木のスタートの下の「スタートからやり直す」と同じ (オーナー 11-28「1手目のスタートに戻るボタンと一緒の挙動」) -->
+      <button v-if="tree && !ended && flag('dailyTopB' as Flag)" type="button" class="g-btn sm" data-daily-restart-top :title="tr('今の木を消し、始め方とフラクチャーする MOD を選び直す (時間は止まらない)', 'Clear this tree and pick the start again (the clock keeps running)')" @click="emit('restart')">{{ tr("スタートに戻す", "Back to start") }}</button>
       <button type="button" class="g-btn sm" data-daily-leave :title="tr('時間は止まらない', 'The clock keeps running')" @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
     </div>
 
