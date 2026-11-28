@@ -1,4 +1,12 @@
 {
+  "0.1.837": [
+    "In the Simulator's final check, \"needs review\" items where runs that loop back with ↩ stop at the same craft on their second lap are now merged into one, with a \"Lap 2 starts here\" tag on the box they return to. For loops that can't be escaped, the craft and ↩ causing it are tagged",
+    "In the Simulator tree, when a checked craft adds the target mod at a lower tier, you can now decide where those runs go with a new \"<target> added at T<n> or lower\" box, so they no longer end as unpredictable. Such mods are shown in purple as \"P4 or lower · mod text · Low-tier mod\". You can also send a bug report from unpredictable result cards",
+    "The daily challenge X share card and post now show your ranking score instead of the Divine Orb cost.",
+    "In the Simulator tree, Orb of Annulment results now loop back automatically down to the last step, and the branch that returns is drawn separately from the one that continues. The end of a returning branch shows the destination's next move as a green card you can click to change it, and spots where returning items get stuck for lack of quality light up under \"needs review\".",
+    "In the Simulator tree, finished boxes with identical contents reached by different routes are now merged into the earlier box, and finished boxes no longer go missing when you reopen a tree.",
+    "In the Simulator, \"Run 100 people\" and test runs now start everyone at once instead of replaying the first person's path first."
+  ],
   "0.1.836": [
     "Fixed the Simulator tree dropping the \"miss removed\" branch and the steps placed under it when reopening a tree that uses the Omen of Whittling. Mods revealed with Desecration no longer turn into \"miss mods\" after whittling, and are treated like your other target mods. The mod compared by whittling is now tagged with where it goes (\"Removed\", \"50% removed\" or \"Stays\").",
     "Fixed the Simulator tree's right column starting below the top bar. The minimap now starts closed and no longer overlaps the zoom tools."
