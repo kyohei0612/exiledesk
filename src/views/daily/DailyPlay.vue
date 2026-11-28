@@ -17,6 +17,7 @@ import SimTreePage from "../simulator/tree/SimTreePage.vue"; import { setHandDon
 import { useTree } from "../simulator/tree/use-tree";
 import { recipeCardOf } from "../simulator/recipe-card";
 import DailyEssNote from "./DailyEssNote.vue";
+import DailyRuneLine from "./DailyRuneLine.vue";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
@@ -422,6 +423,7 @@ const REFUSED: Record<StartError, () => string> = {
     <p v-else-if="!refused && !picking && !treeOn" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
     <!-- 提出 (主) と諦める (控えめ) は完成形のカードの下。右の欄を閉じた時は木の枠の右上の「完成形」の下 (D-37m) -->
     <Teleport v-if="treeOn && !picking" defer :to="actsTo">
+      <DailyRuneLine v-if="!sideShut && tryOf" :base="topic.base" :ilvl="topic.ilvl" :aims="tryOf.aims" />
       <DailyEssNote v-if="!sideShut" :day="topic.id" :quality="tryOf?.quality" />
       <!-- レシピに保存はシミュと同じく完成形のカードの下 (D-36e ②、スイッチ dailySaveSplit)。右の欄を閉じた時は出さない (帯の保存だけ、④) -->
       <div v-if="!sideShut" class="daily-save-recipe" data-daily-save-under><DailySaveRecipe :topic="topic" /></div>

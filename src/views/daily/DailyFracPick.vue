@@ -19,6 +19,7 @@ import { NO_FRAC } from "./daily-aims";
 import { eleAim, eleAllOn, eleCardTags } from "./daily-ele";
 import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import DailyEssNote from "./DailyEssNote.vue";
+import DailyRuneLine from "./DailyRuneLine.vue";
 import type { TopicQuality } from "./daily-quality";
 import { withTopicQuality } from "./daily-quality-item";
 import { noFracOf } from "./daily-cost";
@@ -107,6 +108,7 @@ watch(peek, (id) => {
       <div class="daily-frac-card" data-daily-frac-card>
         <StageItemCard v-if="card" :item="card" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="400" compact tier-at-least :row-tags="cardTags" />
         <p v-else class="text-[14px] opacity-70">{{ tr("読み込み中", "Loading") }}</p>
+        <DailyRuneLine v-if="card" :base="base" :ilvl="ilvl" :aims="aims" />
         <DailyEssNote v-if="card" :day="day" :quality="quality" style="max-width: 400px" />
       </div>
       <div v-if="!chosen" class="min-w-0">

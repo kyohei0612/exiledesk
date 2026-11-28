@@ -17,6 +17,7 @@ import { placeWithSlots } from "../simulator/tree/tree-slot-mods";
 import { flag } from "../../web/release-flags";
 import type { DailyAim } from "./daily-api";
 import DailyEssNote from "./DailyEssNote.vue";
+import DailyRuneLine from "./DailyRuneLine.vue";
 import type { TopicQuality } from "./daily-quality";
 
 /** width = カードの幅 (無ければ PC 400・スマホ 340) */
@@ -53,6 +54,7 @@ const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.fin
   <div data-daily-aim-card class="daily-aim-card">
     <StageItemCard v-if="item" :item="item" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="width ?? (phone ? 340 : 400)" compact tier-at-least :row-tags="eleTags" />
     <p v-else class="text-[14px] opacity-70">{{ tr("読み込み中", "Loading") }}</p>
+    <DailyRuneLine v-if="item" :base="base" :ilvl="ilvl" :aims="aims" />
     <DailyEssNote v-if="essNote && item" :day="day" :quality="quality" :style="{ width: '100%', maxWidth: `${width ?? (phone ? 340 : 400)}px` }" />
     <ul v-if="left.length" data-daily-aim-left class="mt-2 text-[14px]">
       <li v-for="a in left" :key="a.modId">{{ tr("カードに乗らない狙い: ", "Not on the card: ") }}{{ leftText(a) }} <small>{{ tierRankLabel(a.tier) }}</small></li>
