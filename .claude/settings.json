@@ -47,6 +47,17 @@
             "timeout": 60
           }
         ]
+      },
+      {
+        "matcher": "mcp__ccd_session_mgmt__archive_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.cjs\" wt-clean",
+            "statusMessage": "片付けたセッションの写しを消す",
+            "timeout": 300
+          }
+        ]
       }
     ],
     "Stop": [
@@ -66,6 +77,11 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.cjs\" exiledesk-habits"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.cjs\" wt-clean",
+            "timeout": 20
           }
         ]
       }
