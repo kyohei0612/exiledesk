@@ -16,7 +16,6 @@ import Icon from "../../../components/ui/Icon.vue";
 import TreeCanvasTools from "./TreeCanvasTools.vue"; import TreeTopTools from "./TreeTopTools.vue"; import TreeRunSum from "./TreeRunSum.vue"; import TreeUnsetBar from "./TreeUnsetBar.vue";
 import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import SiteSkinPicker from "../../../components/for-share/SiteSkinPicker.vue";
-import PhoneViewPage from "../phone/PhoneViewPage.vue";
 import TreeJewelNote from "./TreeJewelNote.vue"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
 import { isViewOnly, useViewOnly } from "../../../utils/view-only"; import { guideOn } from "../../../utils/phone-pc-view";
 import TreeBox from "./TreeBox.vue"; import { useTreeDraft } from "./use-tree-draft"; import { useActLog } from "./act-log";
@@ -65,7 +64,10 @@ import { backTargetsOf } from "./tree-merge";
 import { phoneGoalSteps } from "../phone/phone-goal-steps"; import { useSideNarrow, NARROW_SIDE, NARROW_PANEL, NARROW_SIDE_W } from "./use-side-narrow";
 const t = useTree();
 const doc = t.doc;
-/** 見るだけの幅 (768 未満、S-94g) = 見るだけの 1 画面 PhoneViewPage。組む動き・ベース選びへの移り・離れる時の確かめは止める */
+/**
+ * スマホの端末で PC の画面でない間 (view-only の useViewOnly)。木の段でこの時は何も描かない (見るだけの画面 S-94 は撤回して消した、11-29 オーナー)。
+ * 着くのは要望の頁の裏 (木の頁は隠れて残り、PC の画面が切れる) と、端末を倒した直後に頁の幅を替えるまでの 2 コマ (S-196k) だけ。縦持ちは手前の noTreeUnderGuide
+ */
 const viewWidth = useViewOnly();
 /** スマホの端末はベース選び・完成の MOD を組める (S-94l2、phoneGoalSteps)。見るだけはツリーの段だけ */
 const PHONE_GOAL = phoneGoalSteps();
@@ -383,12 +385,11 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
   <section data-tree-page class="min-w-0 flex-1 p-4 vo:px-2">
-    <!-- 768 未満は見るだけの 1 画面 (PhoneViewPage)、768 以上は PC の木で組む (S-94g。質問で進める形 PhoneTreePage は 11-08 夜に外した、オーナー「768組めそうならそれ以降はＰＣ表示でいいと思う」) -->
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = S-196f2) -->
     <template v-if="noTreeUnderGuide" />
-    <PhoneViewPage v-else-if="viewPhone" />
+    <template v-else-if="viewPhone" /><!-- スマホで PC の画面でない間は木を作らない (上の viewPhone) -->
     <template v-else>
     <!-- 題の帯「クラフトの道 (ツリー)」はツリーのページでは出さない (10-26 夜オーナー「いらんわ」)。流れの帯は木の枠の中の一番上 -->
     <!-- ベース選びの段だけ、エミュのベース選び (StageBasePage) と同じ「ベースを選ぶ」の銘板の帯 (U-49。11-03 オーナー「ヘッダー表示してあげていいよシミュも」) -->

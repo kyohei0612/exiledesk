@@ -1,7 +1,7 @@
 /**
  * tree-junk-tidy.ts — ハズレ整理の流れの状態 (S-190〜S-198)。状態は木から決める。保存しない: 開いた時は組み直しが整理まで済ませる (S-196)
  */
-import { VIEW_ONLY_MAX } from "../../../utils/use-phone";
+import { isViewOnly } from "../../../utils/view-only";
 import { nextCmp } from "./tree-ideal-first";
 import { idealHidden } from "./tree-ideal-hide";
 import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
@@ -10,8 +10,11 @@ import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
 const JUNK: ReadonlySet<OutKind | "start"> = new Set(["junk", "lost"]);
 /** 外れの道の箱 = 自動の ↩ を付けない箱 (人が手を決める・同じ枠探しでだけつながる、S-190b) */
 export const junkPath = (b: TreeBox): boolean => JUNK.has(b.out);
-/** 見るだけの幅の外 = ツリーを組める幅だけ (S-197・S-94g)。画面の案内 (整理の流れ・光らせ) だけが見る。木の中身 (整理・グレーの判定・開く時の組み直し) は幅を見ない (11-09、同じ木は幅で変わらない。前は 390 で外れの整理が走らず、自動の戻り先が PC と別の段になった) */
-export const tidyOn = (): boolean => !(typeof window !== "undefined" && window.innerWidth < VIEW_ONLY_MAX);
+/**
+ * ツリーを組める時 = 見るだけでない時 (S-197、view-only の isViewOnly)。窓の幅は見ない (11-29 直し: 前は幅 768 未満で切り、PC のブラウザの狭い窓で案内と光らせが出なかった)。
+ * 画面の案内 (整理の流れ・光らせ) だけが見る。木の中身 (整理・グレーの判定・開く時の組み直し) は見ない (11-09、同じ木は画面で変わらない)
+ */
+export const tidyOn = (): boolean => !isViewOnly();
 const open = (b: TreeBox): boolean => !b.hand && !b.back && !b.done && !b.split;
 /** 整理の後に残った、人が決める箱 (S-192 ③)。上の段から。完成を押すまで隠す外れの箱 (S-142n、idealHide) は数えない */
 export const unsetBoxes = (d: TreeDoc): string[] => Object.values(d.boxes).filter((b) => open(b) && !idealHidden(d).has(b.id)).map((b) => b.id).sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)

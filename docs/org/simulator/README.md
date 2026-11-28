@@ -12,7 +12,7 @@
 - データとエンジンの答えの呼び方: docs/org/emulator/data-catalog.md。JSON を直に読まずエンジンの関数で。
 - 画面 src/views/simulator/
   - tree/ = ツリーの画面 (入口 SimTreePage.vue、状態の入口 use-tree.ts、箱 TreeBox.vue、打つ手の棚 TreeHandShelf.vue、重ね窓 TreeOverlays.vue)。設計図 sim-tree.md の ③ 決まり・④ 表示。
-  - phone/ = スマホの全体図 (S-94)。
+  - phone/ = スマホの端末で使う小物 (共有 URL の印 map-fold・ベース選びを組める phone-goal-steps・破砕の指 use-tap-fracture)。見るだけの画面は 11-29 に消した。
   - tutorial/ = ツリーのチュートリアル (画面の目印は T-13。目印を変える時はチュートリアル係に一言)。
   - 直下 = レシピの一覧 StageRecipesPage.vue・共有 URL recipe-share.ts・カード絵の値 recipe-card.ts。
   - ページの入口 (treePage・page.ts・WebApp.vue)・棚・カード・MOD 一覧 (src/components/for-share・src/state/for-share) はデザイン部長。エミュの画面 (src/views/craft-stage・src/state/emulator) は import しない (見張り check-engine-entry の D)。
