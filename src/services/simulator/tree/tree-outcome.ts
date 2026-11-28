@@ -18,7 +18,7 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key";
-import { dualGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
+import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { lowTierBranchOf } from "./tree-low-tier";
@@ -185,7 +185,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
   const { am, hp, aims } = beforeCounts(data, doc, h, before, aims0, aimed);
-  const raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dualGoneOf(hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (S-27g、スイッチ dualMod) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
+  const raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (S-27g、スイッチ dualMod) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
     const fo = withGot(data, nextKeyed(data, doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
@@ -233,7 +233,7 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
   if ((oc.out === "hit" && (oc as { hits?: readonly Aim[] }).hits?.length !== 0) || fracFree(doc, h)) return oc;
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
   // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
-  const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg, data, dualGoneOf(h, before, after)) : undefined);
+  const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg, data, dupGoneOf(data, doc, h, before, after)) : undefined);
   const rv = veilPick(h) && flag("veilWay") ? revealedOf(before, after) : null, all = joinKeys(nk, wayKeyOf(data, doc, before, after, kept, rv)); // 外れの付き方の増減も枝の鍵に (S-60e2、スイッチ wayBranch。比べ contentOf と同じ体で数える)。発現で選ぶ手で発現した MOD は付き方に数えない (箱は発現の前の形で作る ③ と同じ、スイッチ veilWay。前は鍵が合わず最初の外れの箱へ落ちた)
   return all ? { ...oc, junkKey: joinKeys(oc.junkKey, all) } : oc;
 }

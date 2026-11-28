@@ -4,7 +4,7 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
@@ -14,6 +14,7 @@ import { looseTierOf } from "./tree-frac-dual";
 import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants, type WhittleGoal } from "./tree-whittle";
+import { judgeGoals } from "./tree-goal-flux";
 import { flag } from "../../../web/release-flags";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
@@ -188,3 +189,25 @@ export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after:
   const a = countsOf(after, true), all = countsOf(after);
   return [...need].filter(([id, n]) => (b.get(id) ?? 0) >= n && (a.get(id) ?? 0) < n && (all.get(id) ?? 0) > 0).map(([id]) => id).sort();
 }
+/**
+ * (S-27g) 残したい MOD を聞かなかった手 (keep の無い手 = 候補 1 つ・前の版の木) の ①② の数え: 完成形 (フラックスで変えた形、judgeGoals) に同じ MOD が 2 つ以上ある時、
+ * その数を要る数として、打つ前より要る数の中で減ったら狙いが消えた (✦ も完成形の 1 つに数える)。全部消えた物は今までの見方で消えた = 入れない。
+ * 同じ MOD かは段を見ない (エンジンの aimHits、同じ文の別 modId も同じ)。オーナー 11-28「1.2とかで分けんとな…ただしMODの扱いは一緒なんよね」
+ */
+export function goalDupGoneOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string[] {
+  if (!dualOn() || isKeepHand(h)) return [];
+  const goals = judgeGoals(data, doc).filter((g) => !g.anyEle), seen: Aim[] = [], out: string[] = [];
+  const countOn = (it: StageItem, g: Aim): number => [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed && aimHits(m, { modId: g.modId, minTierIndex: 0 }, { data, sameText: true })).length;
+  for (const g of goals) {
+    if (seen.some((x) => sameAimMod(data, x, g))) continue;
+    seen.push(g);
+    const need = goals.filter((x) => sameAimMod(data, x, g)).length;
+    if (need < 2) continue;
+    const b = Math.min(countOn(before, g), need), a = countOn(after, g);
+    if (a > 0 && Math.min(a, need) < b) out.push(g.modId);
+  }
+  return out.sort();
+}
+/** (S-27g) ①② の数えで減った同じ MOD = 残したい MOD の数え (dualGoneOf) + 聞かなかった手の完成形の数え (goalDupGoneOf) */
+export const dupGoneOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string[] =>
+  [...new Set([...dualGoneOf(h, before, after), ...goalDupGoneOf(data, doc, h, before, after)])].sort();

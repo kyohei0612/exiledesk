@@ -10,6 +10,7 @@ import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
 import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { frameTree } from "../src/services/simulator/tree/tree-frame";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
+import { possibleOutsOf } from "../src/services/simulator/tree/tree-outcome";
 
 const data = loadPatch();
 it("要望の木の消去", async () => {
@@ -28,6 +29,12 @@ it("要望の木の消去", async () => {
     out.push(`[${b.id}] out=${b.out}${b.mergedOuts ? "+" + b.mergedOuts.join(",") : ""} aim=${b.aim ? `${b.aim.modId}#${b.aim.tier}` : "-"} jk=${b.junkKey ?? ""} parent=${b.parent} done=${b.done ?? ""} back=${b.back ?? ""}${b.autoBack ? "(auto)" : ""}${b.autoAnnul ? " autoAnnul" : ""}`);
     if (b.hand) out.push(`    hand=${b.hand.currency} omens=${b.hand.omens.join(",")} keep=${JSON.stringify(b.hand.keep)} outs=${b.outs.join(",")}`);
     if (f) out.push(`    item: ${ms(f.item as never)}${f.note ? " note=" + f.note : ""}`);
+  }
+  // FB_TRY=<箱>:<カレンシー> = その箱に手を置いたら出る結果の箱 (置かずに数え上げだけ)
+  for (const t of (process.env.FB_TRY ?? "").split(";").filter(Boolean)) {
+    const [box, cur] = t.split(":");
+    const h = { currency: cur!, omens: [], catalyst: null, quality: 0 };
+    out.push(`try ${t} → ${JSON.stringify(possibleOutsOf(data, doc, box!, h))}`);
   }
   out.push(`miss ${JSON.stringify(fr.miss)}`);
   out.push(`cant ${JSON.stringify(fr.cant)}`);
