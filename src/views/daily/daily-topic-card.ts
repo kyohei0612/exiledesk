@@ -36,8 +36,8 @@ export function topicCard(data: PatchData, base: string, ilvl: number, aims: Rea
   }).filter((x): x is TopicCard["r"][number] => !!x);
   if (!r.length) return null;
   const cls = classOfBase(base);
-  // 完成に刺すルーン (狙いのルーンの MOD のルーン・クラフト MOD 2 つ目からのアストリッドの創造性)。画面の完成形のカードと同じ requiredRunes (D-85b、オーナー 11-28「ささんと完成しない」)
-  const runes = !CARD_RUNE_ON ? [] : requiredRunes(data, base, ilvl, aims).map((x) => RUNES[x.en]?.ja ?? x.en);
+  // 完成に刺すルーン (狙いのルーンの MOD のルーンだけ。アストリッドの創造性は出さない、オーナー 11-28「カトラだけでええよ見せるの」)。画面の完成形のカードと同じ requiredRunes (D-85b、オーナー 11-28「ささんと完成しない」)
+  const runes = !CARD_RUNE_ON ? [] : requiredRunes(data, base, ilvl, aims).filter((x) => x.why === "rune-mod").map((x) => RUNES[x.en]?.ja ?? x.en);
   const h = [cls ? classJa(cls, false) : "", `アイテムレベル: ${ilvl}`, quality ? `品質: +${quality.value}%` : "", runes.length ? `刺すルーン: ${runes.join("・")}` : ""].filter(Boolean);
   return { n: jaTypeName(base) || base, a: (art as Record<string, string>)[base] ?? null, h, r, l: "ja", k: "topic" };
 }
