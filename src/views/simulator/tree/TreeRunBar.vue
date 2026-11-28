@@ -12,7 +12,11 @@ import { FEW_N, runN } from "./use-tree-run";
 import { simOp } from "../../../web/track";
 import { isOldRecipe } from "../../../services/simulator/tree/tree-built";
 import { useTree } from "./use-tree";
-import { finalBusy, finalLockedWhy, finalName, finalTitle, holesCount, runLockedWhy } from "./hole-check";
+import { finalBusy, finalLockedWhy, finalName, finalTitle, finalUnsetWhy, holesCount, runLockedWhy } from "./hole-check";
+import { flag, type Flag } from "../../../web/release-flags";
+
+/** (S-192 ③、スイッチ finalLock) 未設定が残る間も最終チェックを消さず、押せない形で出す (訳は未設定の数)。前は未設定の間はボタンごと消えた */
+const finalLock = flag("finalLock" as Flag);
 
 /** test = 最終チェック (use-tree-check: 回している・今の道で合格・見つけた穴の数)。合格するまで「100 人回す」は灰色で押せない (S-70)。halted = 止まった人が出て途中で止めた */
 const props = defineProps<{ /** ハズレ整理のボタンの状態 (S-192) */ tidy?: { step: string; unset: number; guide: boolean; busy: boolean; empty?: boolean; finalLit: boolean }; result: TreeRunResult | null; running: boolean; ready: boolean; test: { busy: boolean; passed: boolean; holes: number; /** 穴を見せている (札が押された状態) */ shown: boolean; /** まだ見ていない要確認 (S-201 ③、スイッチ stopWin) */ confirm?: number }; halted?: { box: string; n: number } | null; /** 今の結果が穴チェックの走行 (use-tree-run の test) */ drive?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 回した人数 (100 か 10) */ planned?: number; /** 合格・要確認の札の置き場 (S-94k2、スイッチ barRight。無ければここ) */ passTo?: string }>();
@@ -43,6 +47,8 @@ const onRun = (few = false): void => { if (frozenOld.value) void renewThen(true,
  * 押せない訳 (乗せた時だけ帯の下に 1 行、S-70b)。前はボタンの title (ブラウザの吹き出し) と TreeRunSum の「100 人: まだ回していない」が 2 つ同時に出た
  * (オーナー 11-14「100人回すホバーで2種出るな」「回していないを今の合格すると回せる文言に変えるか」)。押せない間は title を付けず、押せる時は title だけ
  */
+/** 最終チェックが未設定で押せない (finalLock の間だけ出す)。訳は帯の下 (デイリーはすぐ右の注記、D-40c ③) */
+const unsetLock = computed(() => finalLock && props.tidy?.step === "unset");
 const lockWhy = computed(() => (props.running || !locked.value ? null : old.value ? tr("古いレシピのため 100 人で回せません (手を触る・組み直すと今の決まりで組み直します)", "Old recipe: can't run 100 (touching a craft or rebuilding rebuilds it with current rules)") : props.test.confirm ? runLockedWhy(props.test.busy, props.test.holes, props.test.confirm) : finalLockedWhy()));
 /** 回し終えた後の結果のまとめ (TreeRunReport)。回し終えたら開き、止まって止めた時は開かない。TreeRunSum の「結果のまとめ」・流れの帯の 4 でまた開く (開閉は置き場が持つ) */
 const report = defineModel<boolean>("report", { required: true });
@@ -58,11 +64,13 @@ watch(() => props.running, (on, was) => {
   <!-- 未設定の間の灰色の「未設定 n つ」は出さない (赤い「未設定 n つ ▾」と同じ数が 2 つ並んでいた。11-11 オーナー「おすすめ」= 上の行を 1 行にする案 A) -->
   <button v-if="tidy && tidy.step !== 'check' && tidy.step !== 'unset'" type="button" data-tree-tidy :data-step="tidy.step" class="g-btn sm shrink-0 whitespace-nowrap" :class="tidy.guide && tidy.step === 'tidy' ? 'ring-2 ring-amber-300 shadow-[0_0_16px_rgba(252,211,77,0.75)]' : ''" :disabled="tidy.busy || running || tidy.empty || tidy.step === 'unset'" :title="tidy.empty ? tr('手を足すと押せる', 'Add a craft first') : tidy.step === 'unset' ? tr('光る箱を決めると最終チェックへ進める', 'Decide the lit boxes to reach the final check') : tr('同じ枠へ自動でつなぎ、残りを未設定として洗い出す', 'Link outcomes to matching boxes and list what is left')" @click="emit('tidy')">{{ tidy.busy ? tr("整理中", "Sorting") : tidy.step === "unset" ? holesCount(tidy.unset) : tr("ハズレ整理", "Sort misses") }}</button>
   <button v-if="tidy?.guide" type="button" data-tree-tidy-back class="g-btn sm shrink-0 whitespace-nowrap" :title="tr('案内を閉じて手を足せる形に戻す (決めた所はそのまま)', 'Leave the guide and go back to building (your choices stay)')" @click="emit('tidyBack')">{{ tr("組むに戻る", "Back to building") }}</button>
-  <button v-if="!tidy || tidy.step === 'check'" type="button" data-tree-test class="g-btn sm shrink-0 whitespace-nowrap" :class="tidy?.finalLit ? 'ring-2 ring-amber-300 shadow-[0_0_16px_rgba(252,211,77,0.75)]' : ''" :disabled="test.busy || running || (old && !frozenOld) || renewing" :title="finalTitle()" @click="frozenOld ? void renewThen(false) : emit('test')">
+  <button v-if="!tidy || tidy.step === 'check' || unsetLock" type="button" data-tree-test class="g-btn sm shrink-0 whitespace-nowrap" :class="tidy?.finalLit && !unsetLock ? 'ring-2 ring-amber-300 shadow-[0_0_16px_rgba(252,211,77,0.75)]' : ''" :disabled="test.busy || running || (old && !frozenOld) || renewing || unsetLock" :data-test-locked="unsetLock ? '' : undefined" :title="unsetLock ? undefined : finalTitle()" @click="frozenOld ? void renewThen(false) : emit('test')">
     <template v-if="tidy?.busy">{{ tr("整理中", "Sorting") }}</template>
     <template v-else-if="test.busy">{{ finalBusy() }}</template>
     <template v-else>{{ finalName() }}</template>
   </button>
+  <!-- 押せない訳 (S-192 ③): シミュは乗せた時だけ帯の下 (回すの訳 S-70b と同じ出し方)、デイリーはすぐ右の注記 (D-40c ③)。回すボタンの手前に置く -->
+  <span v-if="unsetLock && tidy" data-tree-test-why class="shrink-0 whitespace-nowrap text-[12px] opacity-70">{{ finalUnsetWhy(tidy.unset) }}</span>
   <!-- 要確認が残る間は「✓ 合格」でなく黄色い「要確認 n」(S-201 ③、オーナー「要確認の癖に合格は」)。全部「このままでいい」を押すと合格に変わる -->
   <!-- (S-94k2、barRight) 合格・要確認の札は押した後に出る物なので 2 行目の右端 (passTo) へ。ここに残すと札の有無で 100 人回すが動いた -->
   <Teleport defer :to="passTo ?? 'body'" :disabled="!passTo">
@@ -85,5 +93,8 @@ watch(() => props.running, (on, was) => {
      帯の送り (data-tree-bar-scroll) は位置の基にならないので、浮いた字は送りに切られず、外の帯 (relative) の下に出る */
   [data-tree-run-why] { position: absolute; top: 100%; z-index: 40; margin-top: 2px; padding: 1px 8px; border-radius: 6px; background: rgba(21, 17, 12, 0.95); pointer-events: none; opacity: 0 !important; transition: opacity 120ms; }
   [data-tree-bar-scroll]:has([data-tree-run]:hover, [data-tree-run-few]:hover) [data-tree-run-why] { opacity: 0.75 !important; }
+  /* 押せない最終チェックの訳も同じ出し方 (S-192 ③、乗せた時だけ帯の下) */
+  [data-tree-test-why] { position: absolute; top: 100%; z-index: 40; margin-top: 2px; padding: 1px 8px; border-radius: 6px; background: rgba(21, 17, 12, 0.95); pointer-events: none; opacity: 0 !important; transition: opacity 120ms; }
+  [data-tree-bar-scroll]:has([data-tree-test]:hover) [data-tree-test-why] { opacity: 0.75 !important; }
 }
 </style>
