@@ -3,7 +3,7 @@
 // Stop (G-36・G-45 ③): 返事を終える時に、このセッションが残したスクリーンショット・確認の Chrome・自分で立てた dev サーバー・止め残りの子プロセス・
 //   「済み」で終わらず伸びていない回しの記録を知らせる (1 回だけ止めて片付けさせる)
 // UserPromptSubmit (G-30・G-48 は始まりと compact の後に 1 回、G-53 ① は画面を直した後に 1 回、【控え】【終わり】は並びが変わった時だけ = 11-18 の整理)
-// (G-37・G-54 ①): セッションの会話が長くなったら (25 万トークンで控えを立て、35 万で引き継ぎを書いて交代する) よう差し込む
+// (G-37・G-54 ①): セッションの会話が長くなったら (10 万トークンで控えを立て、15 万で引き継ぎを書いて交代する) よう差し込む
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -13,8 +13,8 @@ const { execSync } = require("child_process");
 const REPO = path.resolve(__dirname, "../..");
 const PROJ = REPO.replace(/[:\\/]/g, "-");
 // G-54 ① (11-18): 数えるのは件数でなく会話の量 (最後の返事の読み込みトークン)。1 手ごとに全部読み直すので、長い会話ほど枠を食う
-const LONG = 350000;
-const SPARE = 250000;
+const LONG = 150000; // 11-29 オーナー「1と2でいこう」で 35 万 → 15 万
+const SPARE = 100000; // 同じく 25 万 → 10 万
 const man = (n) => `${Math.round(n / 10000)} 万`;
 
 let raw = "";
@@ -48,7 +48,7 @@ process.stdin.on("end", () => {
     const prompt = String(input.prompt || "");
     // 部長の報告・自動チェックの番は、頭に system-reminder などが付くので文の中のどこかで見る (11-07 オーナーの番だけに出す)
     const ownerTurn = !/<cross-session-message|<side-sessions-event|<task-notification|【自動チェック|Another Claude session sent a message/.test(prompt);
-    // 11-29 オーナー「限界きたら教えてくらいでええよな」: 25 万は紙だけ (送らない・聞かない)、知らせ・「たてて」は 35 万 (限界) の時だけ
+    // 11-29 オーナー「限界きたら教えてくらいでええよな」: SPARE (10 万) は紙だけ (送らない・聞かない)、知らせ・「たてて」は LONG (15 万 = 限界) の時だけ
     if (n >= LONG)
       process.stdout.write(black
         ? `【長さ】このセッションの会話は ${man(n)} = 限界 (G-37・G-54 ①)。控えがまだ無ければオーナーに「限界が来たので『たてて』をください」と 1 行。控えが入ったら引き継いで止まる。\n`
@@ -73,7 +73,7 @@ process.stdin.on("end", () => {
       // 【控え】【終わり】は並びが前に出した時と変わった時だけ出す (11-18。同じ一覧を毎番出さない。数の万の違いでは出し直さない)
       const key = (a) => a.map((s) => s.replace(/\s*\(\d+ 万\)$/, "")).join("・");
       if (longs.length && key(longs) !== st.longs)
-        process.stdout.write(`【控え】会話が ${man(LONG)} (限界) を超えたセッション: ${longs.join("・")}。控えがまだ無ければ、オーナーに「限界が来たので『たてて』をください」と文で 1 行聞く (25 万では聞かない)。立てるのはオーナーの「たてて」の番だけ (G-54 ①・G-26b (c)、オーナー 11-29「限界きたら教えてくらいでええよな」)。もう控えがあれば聞かない。\n`);
+        process.stdout.write(`【控え】会話が ${man(LONG)} (限界) を超えたセッション: ${longs.join("・")}。控えがまだ無ければ、オーナーに「限界が来たので『たてて』をください」と文で 1 行聞く (${man(SPARE)} では聞かない)。立てるのはオーナーの「たてて」の番だけ (G-54 ①・G-26b (c)、オーナー 11-29「限界きたら教えてくらいでええよな」)。もう控えがあれば聞かない。\n`);
       st.longs = key(longs);
       // 終わり (G-37 ①、オーナー 11-16「てか終わりにするんでしょ上限の奴」): 上限を超えた・交代した前の物はアーカイブする
       const ends = endedSessions(tp, desk);

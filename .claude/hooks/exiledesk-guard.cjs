@@ -251,8 +251,14 @@ process.stdin.on("end", () => {
   // G-54 ③ (オーナー 11-18「フックでお勧め」「フェーブルは週間上限も使うよ」): 係を立てる時はモデルを書く。サーバー係は Sonnet
   if (tool === "mcp__ccd_session__start_session" && !ti.proposal_id && ti.initiation !== "offer" && ti.context !== "fork" && !ti.target) {
     const m = String(ti.model || "");
-    if (!m) block("係を立てる時は model を書く (G-54 ③)。考えの要る役 (ブラック・その控え・部長) は今のモデル (claude-opus-5-5)、サーバー係のような手順だけの役は claude-sonnet-5-5");
-    if (/サーバー係/.test(String(ti.title || "")) && /opus|fable/i.test(m)) block("サーバー係は Sonnet (claude-sonnet-5-5) で立てる (G-54 ③)");
+    if (!m) block("係を立てる時は model を書く (G-54 ③)。考えの要る役 (ブラック・その控え・部長) は claude-opus-5-5、手順だけの役 (最終チェック長・サーバー係・片付け係・調べ物・猿・撮影・要望の返事) は claude-sonnet-5-5");
+    // 11-29 オーナー「1と2でいこう」: 手順だけの役は Sonnet。役は題と、頼みの文の頭 (「あなたは…」の 300 字) で見る。題が部長・ブラックなら見ない
+    const title = String(ti.title || "");
+    const head = String(ti.prompt || "").slice(0, 300);
+    const STEP_ROLE = /最終チェック長|サーバー係|片付け係|調べ物|調べ係|猿|撮影|要望の返事|返事係/;
+    const thinking = /部長|ブラック/.test(title);
+    const role = (title.match(STEP_ROLE) || (/あなたは/.test(head) && head.match(STEP_ROLE)) || [])[0];
+    if (!thinking && role && !/sonnet/i.test(m)) block(`「${role}」は手順だけの役なので Sonnet (claude-sonnet-5-5) で立てる (G-54 ③)。考えの要る役 (ブラック・その控え・部長) だけ claude-opus-5-5`);
   }
 
   // G-60 係は自分でサーバーを立てない (オーナー 11-29「セッションでされると気づかないからこれフックね立てる許可はブラックで許可を出す」「そやで結構止まるんよな」)
