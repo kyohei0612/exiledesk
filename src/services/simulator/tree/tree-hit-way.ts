@@ -54,7 +54,4 @@ export function pruneHitWays(found: Map<string, Out>): void {
 }
 /** 回す時の行き先 (outBoxOf の種類の合わせ)・箱の見本の選び: 当たりの箱と当たりの人の付き方の鍵が違えば入れない (鍵の付いた箱へは同じ付き方の人だけ、鍵の無い箱へ鍵の付いた人は入れない) */
 export const hitWayBars = (c: Pick<TreeBox, "junkKey" | "out">, oc: { out: OutKind; junkKey?: string }): boolean => hitWayOn() && oc.out === "hit" && c.out === "hit" && wayPart(c.junkKey) !== wayPart(oc.junkKey);
-/** setHand の当たりの箱を鍵ごとに分ける時の鍵: 側 (s:) と付き方 (w:) だけの鍵。スイッチが閉じていれば側だけ (今のまま) */
-export const hitSplitKey = (k: string | undefined): boolean => { const r = hitWayOn() ? withoutWay(k) : k; return (!!k && !r) || /^s:-?\d+\|-?\d+$/.test(r ?? ""); };
-/** setHand: 鍵で分ける当たりの狙いに鍵の無い当たりも並ぶ時は、鍵の無い箱も作る (スイッチの間だけ。付き方の鍵の無い = 付き方の変わらなかった人の箱) */
-export const plainToo = (ks: readonly string[], only: readonly Out[] | null, a: Aim, key: (x: Aim) => string): readonly (string | undefined)[] => (hitWayOn() && ks.length && (only ?? []).some((o) => o.out === "hit" && !!o.aim && key(o.aim) === key(a) && !o.junkKey) ? [undefined, ...ks] : ks);
+// setHand の当たりの箱の分け (hitSplitKey・plainToo) は tree-way-part (tree-model が読むので軽い所に)

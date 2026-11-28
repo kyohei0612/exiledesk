@@ -16,7 +16,7 @@ import type { StageItem } from "../../craft-stage/engine";
 import { flag, type Flag } from "../../../web/release-flags";
 import { mayHoldAim } from "./tree-lost";
 import { effectOf } from "./tree-hands";
-import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-hit-way";
+import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-way-part";
 
 /**
  * any = 狙い無しの手の結果 (何が付いても次へ進む「打った後」、オーナー 10-22 の適当打ち)。
