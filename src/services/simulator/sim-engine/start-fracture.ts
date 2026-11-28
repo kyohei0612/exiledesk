@@ -117,9 +117,12 @@ function socketFor(data: PatchData, base: string, itemLevel: number, aims: reado
   }
   // オーナー 10-26「クラフトMODに関しても2個目選択時からアストリッドを必須ルーンとして設定、要はMOD選んだら自動で設定」
   const craftedNeed = aims.filter((m) => isCrafted(data, m)).length + (room.crafted ?? 0);
+  // (S-31g3) アストリッドは空きのソケットがあれば空きに差し、空きが無い時だけ 1 足す。前は空きがあっても 1 足し、手袋で規格外 (E-76a) の 2 を超えて 3 になった
+  // (11-28 オーナー「規格外で出せっていったやろすとっろ数」)。空き = ソケット − 差したルーン − 後のルーンの MOD に空けておく数 (room.runes)
   while (craftedLimitOf(item) < craftedNeed) {
     const before = craftedLimitOf(item);
-    const r = applyCurrency(data, { ...item, sockets: (item.sockets ?? 0) + 1 }, `rune:${ASTRID}`, rng);
+    const free = (item.sockets ?? 0) - (item.augments?.length ?? 0) - (room.runes ?? 0);
+    const r = applyCurrency(data, free > 0 ? item : { ...item, sockets: (item.sockets ?? 0) + 1 }, `rune:${ASTRID}`, rng);
     if (!r.applied || craftedLimitOf(r.item) <= before) break;
     item = r.item;
     runes.push({ en: ASTRID, why: "astrid" });
