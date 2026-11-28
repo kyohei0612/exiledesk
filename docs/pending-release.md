@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| MOD 一覧の窓 (シミュ・デイリー) に「特殊 MOD」のルーンの ON / OFF (U-12n、スイッチ runeMix。オーナー 11-28「おk」= 見た目の OK、デザイン部長 design-modlist-rune) | 8d603d59f・2a287d065 | MOD 一覧の窓で、コルの狩り・カトラの陰鬱などルーンの札を押すと ON になり、そのルーンの特殊 MOD を一般の MOD と一緒の出やすさで見られるようにしました。 | In the Mod list window, pressing a rune such as Kolr's Hunt now turns it ON and shows its special mods in the General list at their real weights. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
