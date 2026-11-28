@@ -1,5 +1,5 @@
 /**
- * tut-dom.ts — シミュのチュートリアルが開いている窓・棚を読む小さな口 (PC の use-sim-tutorial とスマホの use-sim-tutorial-phone で共用)。
+ * tut-dom.ts — シミュのチュートリアルが開いている窓・棚を読む小さな口 (use-sim-tutorial が使う)。
  * 木の中身に出ない変わり目 (持った・お告げを掛けた・☑ した) は DOM の目印 (tutorial.md T-13) から読む。画面は変えない
  */
 /** 打つ手の窓が開いているか */

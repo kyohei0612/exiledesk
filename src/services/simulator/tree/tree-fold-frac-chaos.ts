@@ -54,13 +54,12 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 S-142n・削減の帯の頭に入る枠 S-65c ⑫) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった。
   // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
   const unseen = new Set([...idealHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);
-  const annulFit = true;
   const md = mateData(), keys = md ? mateKeys(md, d) : null; // 兄弟の鍵は 1 回の描きで 1 回
   for (const b of Object.values(d.boxes)) {
     if (unseen?.has(b.id)) continue;
     // 手の無い枠も出た時から兄弟 (11-20 夜オーナー「枠が出来た瞬間兄弟だよね」)。完成・↩ の箱は手を置く枠でないので入れない
     // (S-28i ④、スイッチ annulStackFit) 消去を置いた箱の縦の畳み (前の箱 = 自分を描く) は兄弟の組に入れる。前は外したので、兄弟が重ならず別の列に出た (r3 の 6 段目)
-    const ownDown = annulFit && out.get(b.id)?.keep === b.id && !out.get(b.id)?.kind;
+    const ownDown = out.get(b.id)?.keep === b.id && !out.get(b.id)?.kind;
     if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || (out.has(b.id) && !ownDown)) continue;
     // (S-28h ④) 写す兄弟と同じ鍵 (tree-mates の mateKeys) で組む。フラクチャーを置いた箱も親の手と名前の組で組む (オーナー 11-25「フラクチャーはおけ」)。段はこの下で足す
     const k = keys ? keys.get(b.id) ?? null : siblingKey(d, b);

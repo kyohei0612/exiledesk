@@ -9,7 +9,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { tr } from "../../../i18n/lang";
 import { simOp } from "../../../web/track";
-import { markRan, noteClick, openGoalPage, startTutorial, stopTutorial, tutHasProgress, tutOn, tutPhone, tutTick, undoOne, useSimTutorial } from "./use-sim-tutorial";
+import { markRan, noteClick, openGoalPage, startTutorial, stopTutorial, tutHasProgress, tutOn, tutTick, undoOne, useSimTutorial } from "./use-sim-tutorial";
 import { TUT_EDITABLE, tutDirty } from "./tut-data";
 import SimTutorialEditor from "./SimTutorialEditor.vue";
 import { isPhoneWidth } from "../../../utils/use-phone";
@@ -169,7 +169,6 @@ onMounted(() => {
   // 窓・棚の中の変わり目 (持った・お告げを掛けた) は木の中身に出ないので、刻みで求め直す
   timer = window.setInterval(() => {
     narrow.value = isPhoneWidth();
-    tutPhone.value = narrow.value;
     if (!tutOn.value) return;
     tutTick.value++;
     if (tut.step.value?.kind === "run" && document.querySelector("[data-tree-run-report]")) markRan();
@@ -221,7 +220,7 @@ function quit(): void { if (tutDirty.value && !window.confirm("保存してい�
         <p v-if="text.why[0] || text.why[1]" data-tut-why class="break-words text-[12px] leading-snug opacity-75" :class="narrow ? 'line-clamp-3' : ''">{{ tr(...text.why) }}</p>
         <button v-if="tut.now.value?.act === 'undo'" type="button" data-tut-undo class="tut-ring g-btn-red min-h-9 px-3" @click="undoOne">{{ tr("1 つ戻す", "Undo") }}</button>
         <button v-if="tut.now.value?.act === 'goal'" type="button" data-tut-goal class="tut-ring g-btn-red min-h-9 px-3" @click="openGoalPage">{{ tr("完成形の設定へ", "Final item") }}</button>
-        <button v-if="step?.kind === 'note' || (narrow && step?.kind === 'done')" type="button" data-tut-next class="tut-ring g-btn-red min-h-9 px-3" @click="tut.nextNote">{{ tr("次へ", "Next") }}</button>
+        <button v-if="step?.kind === 'note'" type="button" data-tut-next class="tut-ring g-btn-red min-h-9 px-3" @click="tut.nextNote">{{ tr("次へ", "Next") }}</button>
         <button v-if="step?.kind === 'end' || (step?.kind === 'run' && /\.(p-)?end$/.test(tut.now.value?.key ?? ''))" type="button" data-tut-end class="tut-ring g-btn-red min-h-9 px-3" @click="stopTutorial(true)">{{ tr("終わる", "Finish") }}</button>
         <SimTutorialEditor v-if="TUT_EDITABLE && editing && tut.now.value && step" :key="tut.now.value.key" :text-key="tut.now.value.key" :step-id="step.id" :box-id="boxId" :draft="[tut.now.value.draft[0], tut.now.value.draft[1]]" />
       </template>

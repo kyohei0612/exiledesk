@@ -8,7 +8,7 @@ import { type Judge } from "./tree-judge";
 import { playHand } from "./tree-sample";
 import { clearHand, MATCH_BACK, setBack, subtree, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 import { DIVINE_LT, isDivineAim } from "./tree-divine";
-import { effectOf, isRuneHand } from "./tree-hands";
+import { effectOf } from "./tree-hands";
 import { treeOrder } from "./tree-order";
 import { outKey } from "./tree-recipe-v1";
 import { idealPath } from "./tree-ideal-first";
@@ -51,10 +51,8 @@ export function qualityBetween(doc: TreeDoc, id: string, t: string, j?: Judge): 
   let q = false;
   // (スイッチ catBack、自動の ↩ だけ = j を渡す所) 挟むカタリストで id の品の品質がもう上限 (同じ種類) か使い切った (0) なら挟んでいないと見る。ルーンは今のまま (S-51d、11-18 オーナー「Bダッシュね」)
   const skip = j?.catSkip ? j.catSkip.bind(j) : null;
-  // (スイッチ runeBack、runeFreeAll の時だけ) ルーンの手は挟んでいないと見る。ルーンの付いた人はルーンの手を飛ばして進むので打ち直す輪にならない (S-51d・S-60g3、r/4zp4OeWO の 18 段目)
-  const runeIn = false;
   for (let p = doc.boxes[doc.boxes[id]?.parent ?? ""]; p; p = doc.boxes[p.parent ?? ""]) {
-    if (p.hand && ((runeIn && isRuneHand(p.hand.currency)) || (effectOf(p.hand.currency) === "quality" && !skip?.(id, p.hand.currency)))) q = true;
+    if (p.hand && ((effectOf(p.hand.currency) === "quality" && !skip?.(id, p.hand.currency)))) q = true;
     if (p.id === t) return q;
   }
   return false;
@@ -89,10 +87,8 @@ export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
   const rank = (t: string): number => (t === p ? 0 : 1);
   const cmp = shallow(doc);
   // 品質はどこでも見ない (S-60b・S-60c、11-08 オーナー「いやだから品質みないっての」): カタリストの n % に届くかで候補を外さない
-  // スイッチ idealNoBack (S-50g): 完成への道の手の結果 (当たり・狙い無しの結果) は上の段へ戻さない。同じ段・下の段への合流は今のまま
-  const up = 0;
   // (スイッチ idealJoin) 手の無い同じ枠の箱も、木の並びで自分より前なら候補 (後ろから前へだけ = 輪にならない)
-  const ts = Object.values(doc.boxes).filter((t) => (!!t.hand || (t.id !== id && openTrunk(t) && cmp(t.id, id) < 0)) && !below.has(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id);
+  const ts = Object.values(doc.boxes).filter((t) => (!!t.hand || (t.id !== id && openTrunk(t) && cmp(t.id, id) < 0)) && !below.has(t.id) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id);
   // 結果が 1 通りの手 (カタリストなど) で上の候補から続くだけの候補は、上の 1 つと数える (S-52b、11-08 オーナーの木の 13 段目 → 10 段目。11 段目はカタリストを打った後)
   return ts.filter((t) => !ts.some((u) => u !== t && straightUp(doc, t, u))).sort((x, y) => rank(x) - rank(y) || cmp(x, y));
 }
@@ -151,8 +147,6 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   if (!b?.hand || b.out === "start" || b.split || b.noAutoBack || b.seen) return null;
   const below = new Set(subtree(doc, id)), cmp = shallow(doc);
   // (スイッチ handSplit、開発版だけ・実験) 次に打つ手が違えば幹にしない = 同じ中身でも 2 箱で残す (11-14 オーナー「同じＴ１モッド狙いたい時でもこの時は上級でこのときは完全でって動きに弱いのかな？」「なら２も足しといて実験で」)
-  // 完成への道の手の結果は上の段の箱を幹にしない (S-50g、自動の ↩ の候補 autoTargets と同じ。要望 861a5393: 手を置くと上の消去の箱へ畳まれ、見直しで ↩ も外れて＋が進まなかった。スイッチ idealNoFold)
-  const up = 0;
   // (S-142r、スイッチ buildHitsFirst) 同じ中身は ① で先に組んだ当たりの道の箱を本物 = 当たりの道の箱と道の外の箱では、木の並びより道の箱を前にする
   const ip = idealPath(doc), onPath = (x: string): boolean => !!ip?.path.has(x);
   const earlier = (t: string): boolean => (ip && onPath(t) !== onPath(id) ? onPath(t) : cmp(t, id) < 0);
@@ -163,7 +157,7 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (スイッチ annulBack) 一番下の段に限らず、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
   const own = annulBackOn() && ownAnnulOut(doc, id);
   const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !own &&!(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
-  return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
+  return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
 }
 /** 人の決めのある箱か (手・完成 / 失敗・人の ↩・分かれ目) */
 const decided = (b: TreeBox | undefined): boolean => !!b && (!!b.hand || !!b.done || (!!b.back && !b.autoBack) || !!b.split);
@@ -239,11 +233,11 @@ export function foldAround(doc: TreeDoc, id: string, judge: () => Judge): void {
 function shallowOpenOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const b = doc.boxes[id];
   if (!b?.hand || b.out === "start" || b.split || b.noAutoBack || b.seen) return null;
-  const below = new Set(subtree(doc, id)), cmp = shallow(doc), up = 0;
+  const below = new Set(subtree(doc, id)), cmp = shallow(doc);
   const ip = idealPath(doc), onPath = (x: string): boolean => !!ip?.path.has(x);
   // ↩ は無いか id への自動の ↩ だけ (ほかの手のある箱へもう戻っている箱 = そちらが幹なので触らない。前は移しが連鎖して手の無い箱が残った)
   const open = (t: TreeBox): boolean => !t.hand && !t.done && !t.split && !t.noAutoBack && !t.seen && !t.merged && (!t.back || (t.back === id && !!t.autoBack)) && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
-  return Object.values(doc.boxes).filter((t) => t.id !== id && open(t) && !below.has(t.id) && cmp(t.id, id) < 0 && !(ip && onPath(id) && !onPath(t.id)) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort(cmp)[0] ?? null;
+  return Object.values(doc.boxes).filter((t) => t.id !== id && open(t) && !below.has(t.id) && cmp(t.id, id) < 0 && !(ip && onPath(id) && !onPath(t.id)) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort(cmp)[0] ?? null;
 }
 /** 箱 y の手と下の枝を x へそのまま移し、y を自動の ↩ x にする (S-51e)。y へ ↩ していた箱は x へ */
 function liftInto(doc: TreeDoc, y: string, x: string): void {
@@ -299,9 +293,7 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
       continue;
     }
     // 人が同じ手を選んで戻った箱 (S-51、handBack) は輪でも人の決めなので外さない。同じ枠の候補が 2 つ以上でも外さない (戻り先はいつも 1 つ、S-52b 11-08 夜)
-    // 完成への道の結果から上の段への自動の ↩ は外す (S-50g、スイッチ idealNoBack。人が同じ手で戻った handBack は人の決めなので残す)
-    const up = 0;
-    if (!(up && depthOf(doc, b.back) < up) && j.fitsBox(b.id, b.back) && (!!b.handBack || (j.playsAt(b.id, b.back) && !qualityBetween(doc, b.id, b.back, j))) && (!!b.handBack || !idleLoop(doc, b.id, b.back, j))) continue; // 打てるか・カタリストを挟む上の箱も autoTargets と同じに見直す (11-17)
+    if (j.fitsBox(b.id, b.back) && (!!b.handBack || (j.playsAt(b.id, b.back) && !qualityBetween(doc, b.id, b.back, j))) && (!!b.handBack || !idleLoop(doc, b.id, b.back, j))) continue; // 打てるか・カタリストを挟む上の箱も autoTargets と同じに見直す (11-17)
     b.back = null; delete b.autoBack; delete b.merged;
     changed = true;
   }

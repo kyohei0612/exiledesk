@@ -1,6 +1,6 @@
 /**
  * use-sim-tutorial.ts — シミュのチュートリアルの状態と進み (手順と文は src/data/sim-tutorial.json = tut-data.ts、箱の見分けと下書きは tut-route.ts、
- * 出し方は SimTutorialGuide.vue、入口は SimTutorialEntry.vue、スマホの場面は use-sim-tutorial-phone.ts)。
+ * 出し方は SimTutorialGuide.vue、入口は SimTutorialEntry.vue、スマホの場面 (T-26) は消した)。
  * 今どの一手かは覚えずに、毎回「木の中身 + 開いている窓 (DOM)」から求める: 違う所を押しても壊れず、案内がそこから戻すだけ (T-10、オーナー 10-26 夜「違う所を押した時は案内に戻す」)。
  * 覚えるのは木に出ない 3 つだけ: 帯の「次へ」を押した・テストを押した・100 人回した (どれも押した所を見るだけで、手順の番号は覚えない)。
  * 札の文は「手順の id.場面」の鍵で JSON から引く (オーナーが dev で打つ)。無ければ下書き (場面の一言 + 手順のなぜ)。
@@ -18,21 +18,16 @@ import { DRAFT_WHY, ECHO_OMEN, SPELL, TUT_GOALS, goalMatches, isTutorialDoc, rol
 import { wayName } from "../tree/tree-attach";
 import { liveSteps, tutData, type TutStepDef } from "./tut-data";
 import { aimSel, aimsChecked, checked, doneButton, handOpen, holding, inFrame, keepSel, omenOn, omensOnNow, shelfSel, shown } from "./tut-dom";
-import { overviewOpen, phoneIndex, phoneNow } from "./use-sim-tutorial-phone";
 
 /** 案内中か */
 export const tutOn = ref(false);
 pauseUiTallyWhen(() => tutOn.value); // チュートリアルの間は押した数を数えない (Y-67)
 /** 窓・棚の DOM の変わり目を拾う刻み (SimTutorialGuide が 0.25 秒ごとに足す) */
 export const tutTick = ref(0);
-/** スマホの形 (1280 未満、U-53・isPhoneWidth) で案内している (SimTutorialGuide が刻みで合わせる) */
-export const tutPhone = ref(false);
 /** 100 人回した (結果のまとめが出た) */
 const ran = ref(false);
 /** 帯「! 未設定 ▸ 次へ」を押した (T-21 の 14・16 段で寄る時)・最終チェックを押した (17 段)・100 人回すを押した (18 段) */
 const barUsed = ref(false), testPressed = ref(false), runPressed = ref(false);
-/** スマホ: 全体図を開いた (P11) */
-const mapSeen = ref(false);
 /** 「次へ」で済ませた文だけの手順 (note) */
 const notesDone = ref<string[]>([]);
 
@@ -69,13 +64,11 @@ export function stepDone(d: TreeDoc, r: Roles, st: TutStepDef): boolean {
   if (st.kind === "goal") return goalOk(d) && (!!d.fracAsked || startAskOpen());
   if (st.kind === "start") return startOk(d);
   if (st.kind === "hand") return !!r[st.box] && (handMatches(d, r[st.box]!, st) || (!!st.foldTo && !!r[st.foldTo] && d.boxes[r[st.box]!]?.back === r[st.foldTo]));
-  // スマホは完成が自動 (S-91) なので札の「次へ」で済み (P10)、帯の代わりは全体図を開いて閉じる (P11)
-  if (st.kind === "done") return tutPhone.value ? notesDone.value.includes(st.id) : !!r[st.box] && d.boxes[r[st.box]!]?.done === "main";
+  if (st.kind === "done") return !!r[st.box] && d.boxes[r[st.box]!]?.done === "main";
   if (st.kind === "fail") return !!r[st.box] && d.boxes[r[st.box]!]?.done === "fail";
-  if (st.kind === "unset" && tutPhone.value) return mapSeen.value && !overviewOpen();
   // 帯の「次へ」を押した (または未設定だった cj にもう手がある = 前に押した)
   if (st.kind === "unset") return barUsed.value || !!(r.cj && d.boxes[r.cj]?.hand);
-  if (st.kind === "test") return (testPressed.value && !!document.querySelector("[data-tree-test-ok], [data-phone-test-ok]")) || ran.value;
+  if (st.kind === "test") return (testPressed.value && !!document.querySelector("[data-tree-test-ok]")) || ran.value;
   if (st.kind === "note") return notesDone.value.includes(st.id);
   return false;
 }
@@ -84,9 +77,8 @@ export function noteClick(e: Event): void {
   const el = e.target as Element | null;
   if (!tutOn.value || !el?.closest) return;
   if (el.closest("[data-tree-unset-bar]")) barUsed.value = true;
-  if (el.closest("[data-phone-map-unfold]")) mapSeen.value = true;
-  if (el.closest("[data-tree-test], [data-phone-test]")) testPressed.value = true;
-  if (el.closest(`[data-tree-run], [data-phone-main][data-main="run"]`)) runPressed.value = true;
+  if (el.closest("[data-tree-test]")) testPressed.value = true;
+  if (el.closest("[data-tree-run]")) runPressed.value = true;
 }
 
 /**
@@ -118,10 +110,9 @@ export function inChecks(st: HandStep, k: (s: string) => string, names: TutNames
   if (off) return { key: k("aim-off"), target: aimSel(off), draft: say(`「${names.mod(off)}」の ☑ を外す`, `Uncheck "${names.mod(off)}"`) };
   if (st.aim && shown(aimSel(st.aim)) && !checked(aimSel(st.aim))) return { key: k("aim"), target: aimSel(st.aim), draft: say(`狙う MOD の「${names.mod(st.aim)}」に ☑ を入れる`, `Check "${names.mod(st.aim)}" under target mods`) };
   if (st.free && shown("[data-tree-hand-free]") && !checked("[data-tree-hand-free]")) return { key: k("free"), target: "[data-tree-hand-free]", draft: say("「狙い無し」に ☑ を入れる (何が付いても次へ)", "Check \"No target\" (anything counts)") };
-  // 反響を外した人へ掛け直しを案内する。veilPickKeep の間は骨の窓の反響の ☑ が無いので、右のお告げの列だけを指す (S-32d ④)
-  const veilEcho = false;
-  if (st.omens.includes(ECHO_OMEN) && !omenOn(ECHO_OMEN) && !(veilEcho && checked("[data-tree-hand-veil-echo]"))) {
-    const sel = !veilEcho || shown(`[data-held-omens] [data-key="${ECHO_OMEN}"]`) ? `[data-held-omens] [data-key="${ECHO_OMEN}"]` : "[data-tree-hand-veil-echo]";
+  // 反響を外した人へ掛け直しを案内する。骨の窓に反響の ☑ は無いので、右のお告げの列だけを指す (S-32d ④)
+  if (st.omens.includes(ECHO_OMEN) && !omenOn(ECHO_OMEN)) {
+    const sel = `[data-held-omens] [data-key="${ECHO_OMEN}"]`;
     return { key: k("echo"), target: sel, draft: say(`お告げ「${names.item(ECHO_OMEN)}」を掛ける (発現の候補を 1 回引き直す)`, `Apply "${names.item(ECHO_OMEN)}" (rerolls the reveal options once)`) };
   }
   if (st.keepNone) {
@@ -244,17 +235,11 @@ export function useSimTutorial() {
   const index = computed(() => {
     void tutTick.value;
     const d = t.doc.value, r = roles.value;
-    if (tutPhone.value) return phoneIndex(steps.value, d, r, (st) => stepDone(d, r, st));
     const i = steps.value.findIndex((st) => !stepDone(d, r, st));
     return i < 0 ? steps.value.length - 1 : i;
   });
-  /** 札の「n / 14」の n (スマホは聞かれる順が並びと違うので、済んだ手順の数 + 1) */
-  const pos = computed(() => {
-    void tutTick.value;
-    if (!tutPhone.value) return index.value + 1;
-    const d = t.doc.value, r = roles.value;
-    return Math.min(steps.value.length, steps.value.filter((st) => stepDone(d, r, st)).length + 1);
-  });
+  /** 札の「n / 全部」の n */
+  const pos = computed(() => index.value + 1);
   const step = computed(() => steps.value[index.value] ?? null);
   const boxName = (role: Role, en = false): string => { const id = roles.value[role]; const b = id ? t.doc.value.boxes[id] : null; return !b ? "" : b.out === "start" ? (en ? "Start" : "スタート") : headOf(b as TreeBox, t.aimShort); };
   const now = computed((): TutNow | null => {
@@ -262,7 +247,7 @@ export function useSimTutorial() {
     const st = step.value;
     if (!st) return null;
     const c: TutCtx = { st, d: t.doc.value, r: roles.value, names, boxName, ran: ran.value, testPressed: testPressed.value };
-    return tutPhone.value ? phoneNow(c) : pcNow(c);
+    return pcNow(c);
   });
   /** 光らせる所 (人が選び直した物があればそれ。{box} は今の手順の箱) */
   const target = computed((): string | null => {
@@ -296,7 +281,7 @@ export function startTutorial(): void {
   // (開いたままのページは開いた時の「まだ選んでいない」を覚えていて、閉じる時に印を立て直し、ツリーの ＋ を幕が覆った)
   t.needBase.value = false;
   t.goalPage.value = 0;
-  ran.value = false; barUsed.value = false; testPressed.value = false; runPressed.value = false; mapSeen.value = false;
+  ran.value = false; barUsed.value = false; testPressed.value = false; runPressed.value = false;
   notesDone.value = [];
   tutOn.value = true;
   void nextTick(() => { t.goalPage.value = 2; openTreePage("mods"); });

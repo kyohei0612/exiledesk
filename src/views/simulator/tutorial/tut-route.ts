@@ -5,12 +5,12 @@
  *   5 品質は狙わない → 決めた   6 始め方 (フラクチャー済みから)
  *   7 スタート: 高貴 (狙い無し) → p (打った後 プレ) / q (打った後 サフィ)
  *   8 p・9 q: カオス ☑ スピリット → sp (スピリット、q の当たりは sp に統合) / 外れは自動の ↩
- *     兄弟枠 (S-190d、スイッチ junkSameHand) の間は p に置くと q にも同じカオスが入るので 9 は並びから外す (17 段、JSON の unless)
+ *     兄弟枠 (S-190d) で p に置くと q にも同じカオスが入るので 9 は並びに無い (17 段)
  *   10 sp: 骨 + 右手のネクロマンシー + アビスの反響 ☑ キャスト (発現) → c / cj (外れ)
  *   外れ・狙いが消えたの箱は、スイッチ idealHide (S-142n) の間は 13 の完成を押すまで隠れ、押すとまとめて出て未設定になる
  *   11 c: 高貴 (狙い無し) → f   12 f: ルーンの合金 (残したい MOD = スピリット) → w (当たり) / wl (狙いが消えた)   13 w: 完成
  *   14〜17 未設定の箱 (帯の「次へ」が寄る順): cj = 無限のパーフェクトエッセンス → ce = 骨 (10 と同じ手) → ch (ce の当たり) は c へ自動の ↩ (スイッチ idealJoin の間は ch の手順を並びから外す、JSON の unless。閉じていれば 11 と同じ高貴で c へ畳む S-51d)
- *     / wl = 消去 (続きの消去と ↩ は自動、S-28e)。設計図 T-21 の表は 19 段 (本番は 9・16 段が外れて 17 段)
+ *     / wl = 消去 (続きの消去と ↩ は自動、S-28e)。設計図 T-21 の表は 19 段 (9・16 段は並びに無く 17 段)
  *   最終チェック ✓ → 100 人 → 終わる
  * ここは道の形と箱の見分けだけ。打つ・確率・当たりの判定はツリー (エンジン) の今の作りのまま
  */
@@ -68,7 +68,7 @@ export function rolesOf(d: TreeDoc): Partial<Record<Role, string>> {
   r.w = hitOf(r.f, WARD);
   r.wl = outOf(r.f, "lost");
   r.ce = outOf(r.cj, "junk");
-  // ce の骨の当たり (キャスト)。idealJoin の間は c へ自動の ↩ (手順 ch-exalt は並びから外れる)。閉じていれば c と同じ高貴を置いて c へ畳ませる (S-51d)
+  // ce の骨の当たり (キャスト)。c へ自動の ↩ (idealJoin、16 段は並びに無い)
   r.ch = hitOf(r.ce, CAST);
   return r;
 }
@@ -94,10 +94,6 @@ export const DRAFT_WHY: Record<string, Why> = {
     const [sj, se] = [`サフィ側の「打った後」の箱にも同じ手が自動で入り、そちらの${n.mod(SPIRIT)}も同じ当たりの箱にまとまる。`, `The same craft goes onto the suffix "after" box too, and its ${n.mod(SPIRIT)} hits join the same box. `];
     return [`${n.item("chaos")}は MOD を 1 つ消して 1 つ付ける。☑ した${n.mod(SPIRIT)}が付けば当たり。${sj}${mj}`, `${n.item("chaos")} removes one mod and adds one. The checked ${n.mod(SPIRIT)} is a hit. ${se}${me}`];
   },
-  "q-chaos": (n) => {
-    const [mj, me] = missWord();
-    return [`サフィ側の箱にも同じ手。${n.mod(SPIRIT)}が付けば前の当たりの箱にまとまる。${mj}`, `Same craft on the suffix box. A ${n.mod(SPIRIT)} hit joins the earlier hit box. ${me}`];
-  },
   "sp-bone": (n) =>
     // 骨の窓の作り直し (S-32d ④): ☑ した狙いがそのまま発現で狙う MOD、反響は右のお告げの列 (骨を持つと既定で掛かる)
     [`骨で冒涜する。${n.item(DEX_NECRO)}でサフィに付ける。${n.mod(CAST)}に ☑ を入れるとそのまま発現で狙う MOD になり、発現で選べた人が当たり。${n.item(ECHO_OMEN)}は右のお告げの列で掛ける (発現の候補を 1 回引き直す)。外れの箱は完成まで隠れている`,
@@ -111,7 +107,6 @@ export const DRAFT_WHY: Record<string, Why> = {
   "ce-bone": (n) =>
     // 完成への道の結果もまとめる (idealJoin、S-50g をやめた): 当たりも外れも中身の同じ前の箱へ自動の ↩ (16 段の高貴は要らない、T-21d ⑤)
     [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ、${n.mod(CAST)}が付いた人は前の${n.mod(CAST)}の当たりの箱へ、どちらも中身が同じなので自動で戻る (↩)`, `Desecrate again (same craft as on the Spirit box). Misses go back to the box before the essence, and ${n.mod(CAST)} hits go back to the earlier ${n.mod(CAST)} hit box; both have the same mods, so they return by themselves (↩)`],
-  "ch-exalt": (n) => [`狙いどおりの当たりは前の箱へ自動では戻らない。前の${n.mod(CAST)}の当たりの箱と同じ手 (高貴・狙い無し) を置くと、中身が同じなので前の箱へまとまる (↩)`, `Hits on the planned route don't go back by themselves. Give it the same craft as the earlier ${n.mod(CAST)} hit box (Exalted, no target); with the same mods it joins that box (↩)`],
   "wl-annul": (n) => [`${n.mod(SPIRIT)}が消えた人は${n.item("annul")}で消して作り直す (どれが消えてもよい)。続きの消去は自動で付き、カオスの前の箱と同じ中身になった人はそこへ戻る (↩)`, `Runs that lost ${n.mod(SPIRIT)} start over with ${n.item("annul")} (anything may go). The next annuls are added for you, and runs that match the box before Chaos go back there (↩)`],
   test: () => ["未設定が 0 になったら「最終チェック」。✓ 合格が出るまで「100 人回す」は押せない", "With nothing left unset, press \"Final check\". \"Run 100\" stays locked until it shows ✓ Passed"],
   run: () => ["100 人回すと、結果のまとめで完成の割合と費用が見られる。値段を入れ直すと費用も変わる", "Run it 100 times; the summary shows the finish rate and the cost. Change the prices to update the cost"],
