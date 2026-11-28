@@ -4,7 +4,7 @@
  * ランダムに付いた外れ MOD を、データ (その部位・アイテムレベル・側で付きうる MOD と重み) の MOD レベルの範囲ごとの代わりに差し替えて打ち直す (①):
  * 範囲 = 消せる欲しい MOD (フラクチャー以外の狙い) の MOD レベルのどれより低い / 同じ / 間 / どれより高い。割合はその範囲の重みの和 ÷ 付きうる外れ全部の重み。
  * 消える的は MOD レベルだけで決まる (エンジンの whittleTargets、✦ 以外は何でも。11-07 オーナー「削減はMODレベルだったらなんでも対象よ」)。
- * 差し替えるのは MOD レベルが乱数の外れ (一般・ルーンの池・狙い無しで発現した冒涜)。エッセンス (段が決まる)・置き石 (選んだ段、スイッチ whittleStone) と未発現 (MOD レベル 1、E-33) は見本のまま (③)。
+ * 差し替えるのは MOD レベルが乱数の外れ (一般・ルーンの池・狙い無しで発現した冒涜)。エッセンス (段が決まる)・置き石 (選んだ段) と未発現 (MOD レベル 1、E-33) は見本のまま (③)。
  * 前は冒涜とルーンの池の外れも差し替えず、見本の 1 つの MOD レベルの枝しか出なかった。一番上で並ぶ物の無い MOD は消えないので、その枝はエンジンの枝に出ない (②)。
  * 結果の箱は、打つ前からあって残った外れの順位 (欲しい MOD に対して) を鍵に持つ (④、TreeBox.junkKey の `w:` の部分、側の鍵 `s:` とは `;` で並べる)。
  * 次の削減は鍵の順位に合う外れを差し替えない (見本の MOD レベルがその順位の代わり)
@@ -30,7 +30,7 @@ export const isWhittleHand = (h: { omens: readonly string[] } | null | undefined
  */
 const GOAL_CUT = new WeakMap<object, MissAims>(), STONE_CUT = new WeakMap<object, { of: MissAims; cut: WhittleGoal }>();
 /**
- * 削減の篩い。stones = (スイッチ whittleStone、S-65b ③) 木の置き石 (tree-veil の stoneAims = 発現の窓で段を選んで置いた MOD)。置き石は外れとして比べるが、
+ * 削減の篩い。stones = (S-65b ③) 木の置き石 (tree-veil の stoneAims = 発現の窓で段を選んで置いた MOD)。置き石は外れとして比べるが、
  * MOD レベルは選んだ段で決まっているので差し替えない (エッセンスと同じ)。前は乱数の外れと同じく別の MOD に差し替え、置き石の消える起こらない枝ができた (フルチェックの候補 H)
  */
 export type WhittleGoal = MissAims & { readonly stones?: MissAims };
@@ -38,7 +38,6 @@ export function goalCut(data: PatchData, doc: TreeDoc): WhittleGoal | undefined 
   const g = doc.memoAims ?? [];
   let m = GOAL_CUT.get(g);
   if (!m) GOAL_CUT.set(g, (m = missAims(data, g)));
-  if (!flag("whittleStone")) return m;
   const st = stoneAims(data, doc);
   if (!st.length) return m;
   const had = STONE_CUT.get(st);
@@ -148,7 +147,7 @@ function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLik
   const junk = loose(item, side).filter((m) => isMissMod(m, miss, item));
   const code = codesOf(boxKey)[0];
   if (code !== undefined && junk.length && rankCode(w, Math.min(...junk.map(lv))) === code) return [{ p: 1, item }];
-  // 置き石 (goal.stones) は MOD レベルが選んだ段で決まっているので差し替えない (スイッチ whittleStone)
+  // 置き石 (goal.stones) は MOD レベルが選んだ段で決まっているので差し替えない
   const stone = isStone(goal, item), free = junk.filter((m) => !m.crafted && !m.unrevealed && !stone(m));
   if (!free.length) return [{ p: 1, item }];
   // 狙いの MOD レベルも代表の品の段に頼らない (S-65c ②c): 完成形の段以上で付きうる段ごとに差し替える (MOD レベルの同じ段は 1 つ、代表の段を先に)

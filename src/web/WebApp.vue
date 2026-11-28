@@ -32,13 +32,10 @@ import { tr } from "../i18n/lang";
 import { loadBoot, type Boot } from "./boot";
 import InstallButton from "./InstallButton.vue";
 import LangSwitch from "../components/LangSwitch.vue";
-import { closeDailyPage, openFeedback, openGuide, page, skinsPage, treeStep } from "./page";
+import { closeDailyPage, openFeedback, page, skinsPage, treeStep } from "./page";
 import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
 import { pageTick, sideAdW } from "../utils/ads";
-import { flag } from "./release-flags";
-/** チュートリアルを画面から隠す (T-40、スイッチ tutHide)。?page=guide・?course= の受け口は残す */
-const TUT_HIDE = flag("tutHide");
 import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";
@@ -57,13 +54,11 @@ const DailyPage = dailyFile ? defineAsyncComponent(dailyFile) : null;
 const goingFile = Object.values(import.meta.glob<{ default: Component }>("../views/daily/DailyGoingPill.vue"))[0];
 const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
 const StageRecipesPage = defineAsyncComponent(() => import("../views/simulator/StageRecipesPage.vue")); // シミュレーターのレシピのページ (2026-10-21) // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
-import { inLesson } from "../state/tutorial/craft-lesson";
 import { isPhoneWidth, PHONE_MAX } from "../utils/use-phone";
 import { afterPaint, BUSY_SPIN, setPcView, settling, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
 
-const guideOn = computed(() => craftStage.mode.value === "tutorial" || inLesson.value);
 
 /**
  * 要望・バグを送るはページ (?page=feedback、web/page.ts。2026-10-18 オーナー「広告入れてる前提のページ作り」)。前は重ねる窓。
@@ -219,7 +214,6 @@ watch(() => wantPc(), (on) => {
       <!-- ブログ (読み物への入口、2026-10-22 AdSense の再申請。開発版だけ) -->
       <!-- PC の開発版は外す (スイッチ noHeaderBlog、右の欄の「新しい記事・すべて見る」で足りる。オーナー 10-25)。スマホは右の欄が下に回るので残す (同「スマホ版はヘッダーにブログを出していい」) -->
       <a v-if="BLOG_ON && phone" data-rec-part="header-blog" :href="tr('/blog/', '/en/blog/')" class="g-btn sm" :class="phone ? PHONE_ICON : ''" :title="phone ? tr('ブログ', 'Blog') : undefined" :aria-label="phone ? tr('ブログ', 'Blog') : undefined"><template v-if="phone"><Icon name="book" class="size-4" /><span :class="PHONE_LABEL">{{ tr("ブログ", "Blog") }}</span></template><template v-else>{{ tr("ブログ", "Blog") }}</template></a>
-      <button v-if="!TUT_HIDE" type="button" data-rec-part="header-help" class="g-btn sm" :class="[phone ? PHONE_ICON : '', guideOn ? 'on' : '']" :aria-pressed="guideOn" :title="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" :aria-label="phone ? tr('使い方・コツ', 'Guide & Tips') : undefined" @click="openGuide"><template v-if="phone"><Icon name="help" class="size-4" /><span :class="PHONE_LABEL">{{ tr("使い方", "Guide") }}</span></template><template v-else>{{ tr("使い方・コツ", "Guide & Tips") }}</template></button>
       <button type="button" data-rec-part="header-feedback" class="g-btn sm" :class="[phone ? PHONE_ICON : '', feedbackPage ? 'on' : '']" :aria-pressed="feedbackPage" :aria-label="phone ? tr('要望・バグを送る', 'Send feedback') : undefined" :title="tr('要望やバグを送る (今の画面の状態も一緒に届きます)', 'Send feedback or bug reports (the current screen state is sent along)')" @click="imageAskFor = null; openFeedback()"><template v-if="phone"><Icon name="message" class="size-4" /><span :class="[PHONE_LABEL, tr('', '!text-[8px] tracking-tighter')]">{{ tr("要望", "Feedback") }}</span></template><template v-else>{{ tr("要望・バグを送る", "Send feedback") }}</template></button>
       <!-- 支援 (投げ銭)。リンクが 1 つも無ければ出さない (2026-10-10) -->
       <button v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm" :class="phone ? '!min-h-8 !px-1.5 text-[11px]' : ''" :title="tr('ExileDesk を支援する', 'Support ExileDesk')" @click="supportOpen = true">{{ tr("支援する", "Support") }}</button>

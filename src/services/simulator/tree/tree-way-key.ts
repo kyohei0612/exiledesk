@@ -75,7 +75,7 @@ function beforeWay(data: PatchData, doc: TreeDoc, before: StageItem, aimed: Read
 
 /**
  * 打つ前 → 後の付き方の鍵 `w:<プレの c 増減>.<x 増減>|<サフィの c>.<x>` (増減が無ければ undefined)。
- * skip = 数えない MOD (発現で選ぶ骨の手の中で発現した MOD。箱は発現の前の形で作るので、スイッチ veilWay。wayFast の道だけ)
+ * skip = 数えない MOD (発現で選ぶ骨の手の中で発現した MOD。箱は発現の前の形で作るので。wayFast の道だけ)
  */
 export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem, aimed: ReadonlySet<string> | null | undefined, skip?: StageMod | null): string | undefined {
   if (flag("wayFast")) {
