@@ -172,15 +172,19 @@ export function dualNeedOf(h: Hand | null | undefined): ReadonlyMap<string, numb
   for (const a of h.keep) if (a.nth && a.nth >= 2) out.set(a.modId, Math.max(out.get(a.modId) ?? 1, a.nth));
   return out;
 }
-/** 品に付いている MOD の数 (modId ごと、未発現は数えない) */
-const countsOf = (it: StageItem): Map<string, number> => { const n = new Map<string, number>(); for (const m of [...it.prefixes, ...it.suffixes]) if (!m.unrevealed) n.set(m.modId, (n.get(m.modId) ?? 0) + 1); return n; };
+/** 品に付いている MOD の数 (modId ごと、未発現は数えない)。free = ✦ を数えない (残したい MOD の候補は消えうる MOD だけ = keepChoicesOf と同じ数え) */
+const countsOf = (it: StageItem, free = false): Map<string, number> => { const n = new Map<string, number>(); for (const m of [...it.prefixes, ...it.suffixes]) if (!m.unrevealed && !(free && m.fractured)) n.set(m.modId, (n.get(m.modId) ?? 0) + 1); return n; };
 /**
  * (S-27g) ☑ した数より減った同じ MOD (modId)。打つ前に ☑ の数だけ付いていて、打った後に減った物 (全部消えた物は今までの見方で消えた = ここに入れない)。
- * ①② は見分けの印だけなので、どちらが消えても同じ (オーナー 11-27「被ってるからまとまるイメージ」)
+ * ①② は見分けの印だけなので、どちらが消えても同じ (オーナー 11-27「被ってるからまとまるイメージ」)。
+ * 数えるのは ✦ でない物だけ (①② の番号も ✦ を数えない、keepChoicesOf)。✦ と同じ MOD を残したい MOD にした品 (例 ✦ 火耐性 + フラックスの火耐性) は、
+ * ☑ が 1 つでも ✦ の分が残って「付いているか」の見方では消えたと分からないので、ここで数える (要望 48de5172、11-27)
  */
 export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after: StageItem): string[] {
-  const need = dualNeedOf(h);
+  const need = new Map(dualNeedOf(h)), b = countsOf(before, true), bAll = countsOf(before);
+  // ✦ の分 = 全部の数 − ✦ でない数
+  if (dualOn() && isKeepHand(h)) for (const { modId: id } of h.keep) if ((bAll.get(id) ?? 0) > (b.get(id) ?? 0)) need.set(id, need.get(id) ?? 1);
   if (!need.size) return [];
-  const b = countsOf(before), a = countsOf(after);
-  return [...need].filter(([id, n]) => (b.get(id) ?? 0) >= n && (a.get(id) ?? 0) < n && (a.get(id) ?? 0) > 0).map(([id]) => id).sort();
+  const a = countsOf(after, true), all = countsOf(after);
+  return [...need].filter(([id, n]) => (b.get(id) ?? 0) >= n && (a.get(id) ?? 0) < n && (all.get(id) ?? 0) > 0).map(([id]) => id).sort();
 }
