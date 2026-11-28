@@ -1,7 +1,6 @@
 /**
  * tree-junk-tidy.ts — ハズレ整理の流れの状態 (S-190〜S-198)。状態は木から決める。保存しない: 開いた時は組み直しが整理まで済ませる (S-196)
  */
-import { isViewOnly } from "../../../utils/view-only";
 import { nextCmp } from "./tree-ideal-first";
 import { idealHidden } from "./tree-ideal-hide";
 import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
@@ -10,11 +9,6 @@ import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
 const JUNK: ReadonlySet<OutKind | "start"> = new Set(["junk", "lost"]);
 /** 外れの道の箱 = 自動の ↩ を付けない箱 (人が手を決める・同じ枠探しでだけつながる、S-190b) */
 export const junkPath = (b: TreeBox): boolean => JUNK.has(b.out);
-/**
- * ツリーを組める時 = 見るだけでない時 (S-197、view-only の isViewOnly)。窓の幅は見ない (11-29 直し: 前は幅 768 未満で切り、PC のブラウザの狭い窓で案内と光らせが出なかった)。
- * 画面の案内 (整理の流れ・光らせ) だけが見る。木の中身 (整理・グレーの判定・開く時の組み直し) は見ない (11-09、同じ木は画面で変わらない)
- */
-export const tidyOn = (): boolean => !isViewOnly();
 const open = (b: TreeBox): boolean => !b.hand && !b.back && !b.done && !b.split;
 /** 整理の後に残った、人が決める箱 (S-192 ③)。上の段から。完成を押すまで隠す外れの箱 (S-142n、idealHide) は数えない */
 export const unsetBoxes = (d: TreeDoc): string[] => Object.values(d.boxes).filter((b) => open(b) && !idealHidden(d).has(b.id)).map((b) => b.id).sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)
@@ -23,5 +17,8 @@ export type TidyStep = "tidy" | "unset" | "check";
 export function tidyStep(d: TreeDoc): TidyStep {
   return unsetBoxes(d).length ? "unset" : "check";
 }
-/** 完成を押した後・整理を押した後は全部グレーにして、次に押す物だけ光らせる。合格まで保つ (S-198)。開いただけの木は出さない (S-196) */
-export const guideOn = (d: TreeDoc): boolean => tidyOn() && Object.values(d.boxes).some((b) => b.done === "main" && b.doneNow);
+/**
+ * 完成を押した後・整理を押した後は全部グレーにして、次に押す物だけ光らせる。合格まで保つ (S-198)。開いただけの木は出さない (S-196)。
+ * 木を組める画面ではいつもこの流れ (S-197。窓の幅・端末で分けない。前の「見るだけの幅では出さない」tidyOn は 11-29 に消した)
+ */
+export const guideOn = (d: TreeDoc): boolean => Object.values(d.boxes).some((b) => b.done === "main" && b.doneNow);

@@ -3,7 +3,7 @@
  * 整理はハズレ整理と最終チェックの時だけ。光る箱 = 帯の数 = 未設定の箱、未設定 0 の後は最終チェックで止まる人を送り出す箱
  */
 import { computed, ref, watch, type Ref } from "vue";
-import { guideOn, tidyOn, tidyStep, unsetBoxes } from "../../../services/simulator/tree/tree-junk-tidy";
+import { guideOn, tidyStep, unsetBoxes } from "../../../services/simulator/tree/tree-junk-tidy";
 import { isNotice, type CheckIssue } from "../../../services/simulator/tree/tree-check";
 import type { TreeBox, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { tidyJunk } from "./tree-hand-plan";
@@ -12,9 +12,8 @@ import { idealHidden } from "../../../services/simulator/tree/tree-ideal-hide";
 import { closeConfirm } from "./confirm-focus";
 
 export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) => void, go: (id: string) => void, issues: Ref<CheckIssue[] | null>, passed: Ref<boolean>) {
-  const on = computed(() => tidyOn());
-  const raw = computed(() => (on.value ? tidyStep(doc.value) : "check"));
-  const unset = computed(() => (on.value ? unsetBoxes(doc.value) : []));
+  const raw = computed(() => tidyStep(doc.value));
+  const unset = computed(() => unsetBoxes(doc.value));
   /** 「組むに戻る」を押している間は案内を止める。木は何も変えない (一方通行にしない、S-198) */
   const paused = ref(false);
   // 整理は木を変えるたびに自動なので、案内を止めた後も「ハズレ整理」のボタンは出さず「未設定 n つ」のまま (S-192、スイッチ noTidyBtn)。案内へは完成の押し直し・最終チェックで戻る
@@ -49,5 +48,5 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   // (S-142p ⑤、スイッチ laneBuild、開発版だけ・案) 組み終えた理想手のレーンの箱は薄くしない (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく」)
   const lane = computed(() => (lanePath(doc.value)?.path ?? null));
   const dimOf = (b: TreeBox): boolean => (guide.value && !targets.value.has(b.id) && !settledOf(b) && !lane.value?.has(b.id));
-  return { on, step, unset, guide, busy, empty, sort, shownIssues, press: (): void => { if (step.value === "tidy") void sort(); }, back: () => { paused.value = true; closeConfirm(); } /* 要確認のカードと道の照らしも閉じて木全体を明るく (オーナー 11-28) */, dimOf, settledOf, targetOf: (b: TreeBox) => targets.value.has(b.id), finalLit: computed(() => guide.value && raw.value === "check" && !targets.value.size) };
+  return { step, unset, guide, busy, empty, sort, shownIssues, press: (): void => { if (step.value === "tidy") void sort(); }, back: () => { paused.value = true; closeConfirm(); } /* 要確認のカードと道の照らしも閉じて木全体を明るく (オーナー 11-28) */, dimOf, settledOf, targetOf: (b: TreeBox) => targets.value.has(b.id), finalLit: computed(() => guide.value && raw.value === "check" && !targets.value.size) };
 }

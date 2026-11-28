@@ -291,7 +291,7 @@ watch(() => tr100.running.value, (on) => { if (!on) void v.walkBack(); });
 /** 最終チェックのボタン: 人を回さず木の枠を辿る精査だけ (11-11 オーナー「何人か回してるよね。やめさせてくれ。普通に全枠2周して未設定やバグないかのチェックが最終チェックだ」、S-201 ②。前は精査の後に試しの 30 人を回していた) */
 async function onTest(): Promise<void> {
   tidyNow(); // 最終チェックを押した時も見やすい木へ (S-142k)。整理で未設定が出たらそこで止め、全部決まったら押し直さずに続ける (S-190・S-190c)
-  if (jt.on.value && await jt.sort(() => void onTest())) return;
+  if (await jt.sort(() => void onTest())) return;
   await onCheck();
   // 刺し忘れのルーン (S-201d): 止まる手の前にルーンの手を自動で置いて (S-201d の自動) もう一度最終チェック。置けなかった所が残れば止まる前に入れるか聞く
   const data = s.data.value, misses = data && issues.value?.some((x) => x.kind === "runeMiss") ? runeMisses(data, doc.value) : [];
@@ -423,7 +423,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <!-- 横に送る所 (浮く窓 = 足りない所の一覧・レシピの窓は送りの外に置く。送りの中に置くと切れる) -->
         <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin]" :class="barR ? 'max-w-full shrink-0 !flex-wrap gap-y-1 !overflow-visible' : 'flex-[0_1_auto] !flex-wrap gap-y-1 !overflow-visible'">
         <template v-if="!t.needBase.value">
-          <TreeRunBar :pass-to="barR ? '[data-tree-bar-pass]' : undefined" v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :ready="!!s.data.value && !checking" :test="{ busy: checking || jt.busy.value, passed, holes: holeN, shown: issuesOpen, confirm: confirmLeft }" :tidy="{ on: jt.on.value, step: jt.step.value, unset: holeN, guide: jt.guide.value, busy: jt.busy.value, empty: jt.empty.value, finalLit: jt.finalLit.value }" @tidy="jt.press" @tidy-back="jt.back" :halted="tr100.halted.value" :drive="tr100.test.value" :stopped="tr100.stopped.value" :planned="tr100.planned.value" @test="onTest" @holes-on="openIssues" @list="onTopUnset" @run="(few) => tr100.run({ few })" @go="goIssue" />
+          <TreeRunBar :pass-to="barR ? '[data-tree-bar-pass]' : undefined" v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :ready="!!s.data.value && !checking" :test="{ busy: checking || jt.busy.value, passed, holes: holeN, shown: issuesOpen, confirm: confirmLeft }" :tidy="{ step: jt.step.value, unset: holeN, guide: jt.guide.value, busy: jt.busy.value, empty: jt.empty.value, finalLit: jt.finalLit.value }" @tidy="jt.press" @tidy-back="jt.back" :halted="tr100.halted.value" :drive="tr100.test.value" :stopped="tr100.stopped.value" :planned="tr100.planned.value" @test="onTest" @holes-on="openIssues" @list="onTopUnset" @run="(few) => tr100.run({ few })" @go="goIssue" />
           <TreeRunSum v-if="!barR" class="shrink-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" />
         </template>
         <!-- ベースが無い空の形でも、ほかの木があればタブを出す (前の木へ戻れない行き止まりだった、10-24 夜オーナー「一方通行が多い」) -->

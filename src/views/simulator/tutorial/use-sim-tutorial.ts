@@ -216,16 +216,15 @@ export function startScene(c: TutCtx, k: (s: string) => string): TutNow {
   return { key: k("main"), target: "[data-tree-start-ask-go]", draft: say("「これで始める (ツリーへ)」を押す", "Click \"Start (to the tree)\"") };
 }
 export function testScene(c: TutCtx, k: (s: string) => string, btn: string): TutNow {
-  // 木を変えるたびに穴チェックが自動で回る。回っている間はボタンが押せない (押しても数えない) ので待つ
-  // PC はハズレ整理の流れの「最終チェック」(S-70)、スマホは「穴チェック」
-  const [ja, en] = btn === "[data-tree-test]" ? ["最終チェック", "Final check"] : ["穴チェック", "Gap check"];
+  // 最終チェックが回っている間はボタンが押せない (押しても数えない) ので待つ。名前はどの画面も「最終チェック」(S-70、前の「穴チェック」は 11-29 にやめた)
+  const [ja, en] = ["最終チェック", "Final check"];
   if (document.querySelector<HTMLButtonElement>(btn)?.disabled) return { key: k("busy"), target: null, draft: say(`${ja}が回っている。終わるまで待つ`, `The ${en.toLowerCase()} is going. Wait for it to finish`) };
   if (!c.testPressed) return { key: k("main"), target: btn, draft: say(`「${ja}」を押す (止まる所・打てない手を探す)`, `Click "${en}" (finds dead ends and unusable crafts)`) };
   return { key: k("wait"), target: null, draft: say(`${ja}が終わるのを待つ (✓ 合格が出たら次へ)`, `Wait for the ${en.toLowerCase()} (✓ Passed)`) };
 }
 export function runScene(c: TutCtx, k: (s: string) => string, btn: string): TutNow {
-  // 穴チェックに通っていない間も押せない (S-70)。回している時の文にしない
-  if (document.querySelector("[data-run-locked]")) return { key: k("locked"), target: null, draft: say("穴チェックに合格すると「100 人回す」が押せる。合格を待つ", "\"Run 100\" unlocks when the gap check passes. Wait for it") };
+  // 最終チェックに通っていない間も押せない (S-70)。回している時の文にしない
+  if (document.querySelector("[data-run-locked]")) return { key: k("locked"), target: null, draft: say("最終チェックに合格すると「100 人回す」が押せる。合格を待つ", "\"Run 100\" unlocks when the final check passes. Wait for it") };
   // 回している間 (ボタンが押せない) は待つだけ (光らせたままだと 2 回押された)
   if (c.ran) return { key: k("end"), target: null, draft: say("結果のまとめを見たら、下の「終わる」を押す", "After reading the summary, click \"Finish\" below") };
   if (document.querySelector<HTMLButtonElement>(btn)?.disabled) return { key: k("running"), target: null, draft: say("100 人を回している。終わるまで待つ", "Running 100 times. Wait for it to finish") };

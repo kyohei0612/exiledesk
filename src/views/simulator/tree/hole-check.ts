@@ -1,21 +1,13 @@
 /**
- * hole-check.ts — 「穴チェック」の言葉と、合格まで「100 人回す」を止める理由 (S-70。PC・スマホ・チュートリアルで同じ文)。
- * オーナー 10-31「テストボタンやけど次から穴チェックボタンに変えるか」「100人はそれまで灰色やね　ホバー時にテスト合格後みたいな感じでやればええやろ」。
+ * hole-check.ts — 「最終チェック」の言葉と、合格まで「100 人回す」を止める理由 (S-70。どの画面・チュートリアルでも同じ文)。
+ * オーナー 10-31「100人はそれまで灰色やね　ホバー時にテスト合格後みたいな感じでやればええやろ」。前の名前「穴チェック」は 11-29 にやめた (オーナー「穴チェックは削除では？」)
  */
 import { tr } from "../../../i18n/lang";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 
-
-/** ボタンの名前 */
-export const holeName = (): string => tr("穴チェック", "Gap check");
-/** 帯が狭い時の名前 */
 /** 回している間 */
-export const holeBusy = (): string => tr("穴チェック中…", "Checking…");
-/** スマホの「もう一度」 */
-export const holeAgain = (): string => tr("もう一度穴チェック", "Check again");
-/** PC のボタンに乗せた時の説明 */
-export const holeTitle = (): string => tr("穴チェック: 人を回さずツリーの全部の枠を 2 周辿って (代表の形と ↩ で着く形)、未設定・行き先の無い結果・打てない手・完成に着かない道や輪を探す (費用は出さない)。ツリーを変えるたびに必ず自動で回る。足りない所があっても回す", "Gap check: without running anyone, walk every frame of the tree twice (the representative shape and shapes arriving by ↩) to find unset boxes, results with nowhere to go, unusable crafts, unreachable hits and paths that never finish (no costs). Runs by itself after every change, even with parts missing");
-/** PC の最終チェック (S-70。スマホは穴チェックのまま) */
+export const finalBusy = (): string => tr("最終チェック中…", "Final check running…");
+/** 最終チェック (S-70。前の名前「穴チェック」は 11-29 にやめた、オーナー「穴チェックは削除では？」) */
 export const finalName = (): string => tr("最終チェック", "Final check");
 export const finalTitle = (): string => tr("最終チェック: ハズレを整理してから、人を回さずツリーの全部の枠を 2 周辿って未設定・止まり・行き先の無い結果・輪を探す。未設定が 0 で 100 人回せる", "Final check: sort the misses, then walk every frame of the tree twice without running anyone to find unset boxes, stops, results with nowhere to go and loops. Zero unset unlocks the 100-run");
 export const finalLockedWhy = (): string => tr("最終チェックに合格すると回せる", "Pass the final check to run");
@@ -36,15 +28,15 @@ export function issueGroups<T extends { boxId: string }>(issues: readonly T[] | 
   return [...by].map(([boxId, rows]) => ({ boxId, rows })).sort((a, z) => at(a.boxId)[0] - at(z.boxId)[0] || at(a.boxId)[1] - at(z.boxId)[1]);
 }
 /** 足りない所の札に乗せた時 */
-export const holesShowTitle = (): string => tr("未設定の一覧を開く (行を押すとその箱へ移る。直すと次の穴チェックで消える)", "Open the list of unset boxes (click a row to go there; fixed ones clear on the next gap check)");
+export const holesShowTitle = (): string => tr("未設定の一覧を開く (行を押すとその箱へ移る。直すと次の最終チェックで消える)", "Open the list of unset boxes (click a row to go there; fixed ones clear on the next final check)");
 /** 走行の人数のまとめ (帯) */
-export const driveSum = (n: number, done: number): string => tr(`穴チェック ${n} 人: 完成 ${done} 人`, `Gap check ${n} runs: ${done} finished`);
+export const driveSum = (n: number, done: number): string => tr(`最終チェック ${n} 人: 完成 ${done} 人`, `Final check ${n} runs: ${done} finished`);
 /** 走行の結果のまとめの見出し */
-export const driveHead = (n: number): string => tr(`穴チェック ${n} 人の結果`, `Gap check: ${n} runs`);
+export const driveHead = (n: number): string => tr(`最終チェック ${n} 人の結果`, `Final check: ${n} runs`);
 /** 「100 人回す」を押せない理由 (PC は乗せた時、スマホは下の帯の上に文) */
 export const runLockedWhy = (busy: boolean, holes: number, confirm = 0): string => (busy
-  ? tr("穴チェック中。合格すると回せる", "Gap check running. You can run once it passes")
-  : holes ? tr(`穴チェックに合格すると回せる。未設定 ${holes} つを直す`, `Pass the gap check to run. Fix the ${holes} unset`)
+  ? tr("最終チェック中。合格すると回せる", "Final check running. You can run once it passes")
+  : holes ? tr(`最終チェックに合格すると回せる。未設定 ${holes} つを直す`, `Pass the final check to run. Fix the ${holes} unset`)
   // 要確認 (S-201 ③): 直すか「このままでいい」を押すと回せる
   : confirm ? tr(`要確認 ${confirm} つを見て、直すか「このままでいい」を押すと回せる`, `Review the ${confirm} item(s): fix them or press Keep as is to run`)
-  : tr("穴チェックに合格すると回せる", "Pass the gap check to run"));
+  : tr("最終チェックに合格すると回せる", "Pass the final check to run"));
