@@ -30,7 +30,7 @@ export interface ConfirmGroup { key: string; head: string; boxes: string[]; titl
   /** (catBack) 品質の無い 2 周目の人が止まる触媒のお告げの手の箱。頭 = 止まる人が通る ↩ の箱 (S-60f、11-28) */ stopAt?: string;
   /** (1 つずつの要確認、スイッチ stopConfirm) 知らせの種類 (カードの言葉を分ける) */ kind?: string;
   /** (catBack、スイッチ lapTwo) 同じ所で止まる ↩ の箱を 1 枚にまとめた時の ↩ の箱 (上の段から。頭はその 1 つ目) */ backs?: string[];
-  /** (catBack、スイッチ annulBack) 最後に戻った枝の頭 = ↩ の箱を結果に持つ手の箱 (S-201g ⑧) */ branch?: string }
+  /** (catBack、スイッチ annulBack) 直す所 = 品質の無い品が入る ↩ の箱 (頭と同じ、S-201g ⑧ 11-29) */ branch?: string }
 
 const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
 /** 箱の手の名前 (画面は品のベースから引く口を渡す = ルームの名前も出る。無ければデータの名前) */
@@ -75,8 +75,9 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
     const stop = x.stopAt!, stopStep = depthOf(doc, stop) + 1;
     return {
       key: `cat:${x.boxId}:${stop}`, head: x.boxId, boxes: [x.boxId, stop], stopAt: stop, kind: x.kind,
-      // (スイッチ annulBack) 最後に戻った枝の最初の札と箱 = この ↩ を結果に持つ手の箱 (手を替える所)
-      ...(flag("annulBack" as Flag) && doc.boxes[x.boxId]?.parent ? { branch: doc.boxes[x.boxId]!.parent! } : {}),
+      // (スイッチ annulBack) 直す所 = この ↩ の箱そのもの (品質の無い品が入って ↩ で戻る箱。↩ をやめて手を置けばここで止まりが消える)。
+      // 前はこの ↩ を結果に持つ手の箱 (親) を指していた (オーナー 11-29「直す枠の親を指してしまってる…1フラクチャー1ハズレのとこやね」r/d-ff66fc2cf6)
+      ...(flag("annulBack" as Flag) ? { branch: x.boxId } : {}),
       title: tr(`${at} 段目の ↩ で戻った人が ${stopStep} 段目の${nameIn(doc, stop, nameOf)}で止まります`, `Runs returning (↩) from step ${at} stop at the ${nameIn(doc, stop, nameOf)} on step ${stopStep}`),
       why: x.text,
     };
