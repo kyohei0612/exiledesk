@@ -104,8 +104,8 @@ export function addJunk(data: PatchData, item: StageItem, rng: () => number, o: 
  */
 /** 完成形の狙いのために嵌まっている扱いのルーン 1 つ。why = rune-mod (狙いのルーンの特殊 MOD のルーン)・astrid (クラフト MOD 2 つ目からのアストリッドの創造性) */
 export interface RequiredRune { en: string; why: "rune-mod" | "astrid" }
-function socketFor(data: PatchData, base: string, itemLevel: number, aims: readonly TierMod[], rng: () => number, room: { runes?: number; crafted?: number }): { item: StageItem; runes: RequiredRune[] } {
-  let item = freshItem(data, base, itemLevel, "rare");
+function socketFor(data: PatchData, base: string, itemLevel: number, aims: readonly TierMod[], rng: () => number, room: { runes?: number; crafted?: number }): { item: StageItem; runes: RequiredRune[]; added: number } {
+  let item = freshItem(data, base, itemLevel, "rare"), added = 0;
   const runes: RequiredRune[] = [];
   const runeIds = [...new Set(aims.flatMap((m) => { const r = data.mods.get(m.modId)?.rune; return r ? [r] : []; }))];
   item = { ...item, sockets: Math.max(item.sockets ?? 0, baseSocketsOf(item.base, item.cls.category), runeIds.length + (room.runes ?? 0)) };
@@ -124,10 +124,11 @@ function socketFor(data: PatchData, base: string, itemLevel: number, aims: reado
     const free = (item.sockets ?? 0) - (item.augments?.length ?? 0) - (room.runes ?? 0);
     const r = applyCurrency(data, free > 0 ? item : { ...item, sockets: (item.sockets ?? 0) + 1 }, `rune:${ASTRID}`, rng);
     if (!r.applied || craftedLimitOf(r.item) <= before) break;
+    if (free <= 0) added++;
     item = r.item;
     runes.push({ en: ASTRID, why: "astrid" });
   }
-  return { item, runes };
+  return { item, runes, added };
 }
 /**
  * 狙いの組に要るルーン (英語名と理由、嵌める順)。完成形のアイテム枠のルーンの行に使う。runeSocketed はこれを嵌めた形 (完成形の判定 goalBlock・placeMods が使う)。
@@ -139,22 +140,35 @@ export function requiredRunes(data: PatchData, base: string, itemLevel: number, 
 export function runeSocketed(data: PatchData, base: string, itemLevel: number, aims: readonly TierMod[], rng: () => number = mulberry32(1), room: { runes?: number; crafted?: number } = {}): StageItem {
   return socketFor(data, base, itemLevel, aims, rng, room).item;
 }
+/** placeMods が自動で差したアストリッドの数と、そのために足したソケットの数 (見せる品から外す hideAutoAstrid に渡す) */
+export type AutoAstrid = { astrid: number; sockets: number };
+/**
+ * (S-31g3) 見せる完成形の品 (お題の完成形のカード・木の完成形の札) から、自動で差したアストリッドの創造性とそのために足したソケットを外す。
+ * 付けられるか・判定 (goalBlock)・費用は差したままの品で見る。11-28 オーナー「アストリッドは出さなくていいかな。そもそも。」
+ */
+export function hideAutoAstrid(item: StageItem, auto: AutoAstrid | undefined): StageItem {
+  let n = auto?.astrid ?? 0;
+  if (!n) return item;
+  const augments = (item.augments ?? []).filter((a) => !(a.en === ASTRID && n-- > 0));
+  return { ...item, augments, sockets: Math.max((item.sockets ?? 0) - (auto?.sockets ?? 0), augments.length) };
+}
 
 export function placeMods(
   data: PatchData, base: string, itemLevel: number, mods: readonly TierMod[], rng: () => number,
   room: { runes?: number; crafted?: number } = {},
   runes: readonly string[] = [],
-): { item: StageItem; left: Array<TierMod & { reason: string }> } {
+): { item: StageItem; left: Array<TierMod & { reason: string }>; auto?: AutoAstrid } {
   // 完成形は規格外でルーンの嵌まった形から (runeSocketed)。ルーンの MOD はそのルーンが嵌まっているので指名の手で付く。
   // 使用ルーン (S-31g) はその後に使う順で嵌める (セールの凱旋のサフィ +1 などが枠に効く)
-  let item = socketGoalRunes(data, runeSocketed(data, base, itemLevel, mods, rng, room), runes, rng);
+  const sf = socketFor(data, base, itemLevel, mods, rng, room);
+  let item = socketGoalRunes(data, sf.item, runes, rng);
   const left: Array<TierMod & { reason: string }> = [];
   for (const m of mods) {
     const r = applyCurrency(data, item, keyOf(data, m), rng);
     if (r.applied) item = r.item;
     else left.push({ ...m, reason: r.reason ?? tr("付けられない", "Cannot add") });
   }
-  return { item, left };
+  return { item, left, auto: { astrid: sf.runes.filter((x) => x.why === "astrid").length, sockets: sf.added } };
 }
 
 /**
