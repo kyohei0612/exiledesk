@@ -10,7 +10,7 @@ import type { ItemTextResult } from "../../services/simulator/paste/item-text-ty
 import { devLog } from "../../web/dev-log";
 import { logRecord } from "../../utils/log-record";
 
-export type PasteWhere = "daily" | "sim";
+type PasteWhere = "daily" | "sim";
 
 const cut = (s: string, n: number): string => (s.length > n ? s.slice(0, n) : s);
 

@@ -19,7 +19,7 @@ export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 
 export type DailySample = { id: string; base: string; mods: Array<{ name: string; tier: number }>; n: number };
 /** 週の予定の 1 日 (daily_plan) */
 export type PlanDay = { day: string; slot: number; base: string; sampleId: string };
-export type GenTopic = { day: string; sampleId: string; base: string; ilvl: number; aims: GenAim[]; slot: number };
+type GenTopic = { day: string; sampleId: string; base: string; ilvl: number; aims: GenAim[]; slot: number };
 
 /** 型のファイルにアイテムレベルは無いので、お題はこのレベル */
 export const TOPIC_ILVL = 82;
@@ -59,7 +59,7 @@ for (const c of ENGINE_CATEGORIES) { const k = clientClassOf(c); if (k && !CLASS
 /** ノーマルの無いベース (ジュエル) は部位なし = 予定・引き直し・忍者の品の山に入らない (D-05・D-84、11-14 noNormalBase) */
 export const classOfBase = (base: string): string | null => { const k = baseStatsOf(base)?.cls; return k && CLASS_CAT.has(k) && !noNormalBase(base) ? k : null; };
 /** 宝飾品 = 指輪・アミュレット・ベルト (D-04b の例外) */
-export const isJewellery = (base: string): boolean => { const k = classOfBase(base); const c = k ? CLASS_CAT.get(k) : undefined; return !!c && (inGroup(c, "ringAmulet") || clientClassOf(c) === "Belt"); };
+const isJewellery = (base: string): boolean => { const k = classOfBase(base); const c = k ? CLASS_CAT.get(k) : undefined; return !!c && (inGroup(c, "ringAmulet") || clientClassOf(c) === "Belt"); };
 export const slotOfClass = (cls: string): number | null => { const c = CLASS_CAT.get(cls); if (!c) return null; const i = SLOTS.findIndex((s) => s.has(c)); return i < 0 ? null : i; };
 
 const seedOf = (s: string): number => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -70,8 +70,8 @@ const nameOf = (r: ListRow): string => r.id.slice(r.id.indexOf("/") + 1);
  * 段の下限 (D-04): 元の段に関係なく全部 T2 (11-28 のお題から、オーナー 11-27「デイリーのお題今日からティア２にしといてくれハードモードのお題」。初心者の狙いは D-39b ⑦ の T3 のまま。スキルのレベル系は下の floorTierOf で今まで通り T1、オーナー 11-27「あ、スキルレベルは今まで通りT1で」)。
  * 前の「全部 T1」(11-26・11-27 のお題、オーナー 11-25「ティアはもうここまできたらティア１にしてくれ」)・「全部 T2 以上」(11-13〜11-25 のお題、11-24・11-25 は 1 日だけ T1 に書き換え)・「全部 T3 以上」(11-10〜11-12 のお題。11-12 に 1 回 T2 に上げてすぐ戻した、そのお題も出た直後に T3 に書き換えた = D-21 の例外の記録)・「元が T1 なら T1、ほかは T2 以上」(11-05) はやめ。引数は前の形のまま残す (呼ぶ所を変えない)
  */
-export const TIER_FLOOR = 2;
-export const tierFloor = (_tier: number): number => TIER_FLOOR;
+const TIER_FLOOR = 2;
+const tierFloor = (_tier: number): number => TIER_FLOOR;
 /**
  * 行の段のうちアイテムレベルで出る物から、下限 (D-04 = T2) の段。無ければその下の段の一番近い物、それも無ければ持っている中で一番下の段
  * (下限の段を持たない MOD は「持っている中で一番下」= どれが付いても達成)。段が 1 つも無ければ undefined。
@@ -86,7 +86,7 @@ const floorTierOf = (r: ListRow | undefined, ilvl: number, tier: number, modId?:
   return { able, t: able.find((x) => x.tier === want) ?? able.find((x) => x.tier > want) ?? able[able.length - 1] };
 };
 /** スキルのレベル系の MOD (全てのスペルスキルのレベル +# など)。行の id の系統名で見る (字は言語で変わるので使わない) */
-export const isSkillLevel = (r: Pick<ListRow, "id" | "family">): boolean => /GemLevel/i.test(r.id) || /GemLevel/i.test(r.family);
+const isSkillLevel = (r: Pick<ListRow, "id" | "family">): boolean => /GemLevel/i.test(r.id) || /GemLevel/i.test(r.family);
 /** 狙いの行 (同じ系統をまとめた行は段ごとに modId が違うので、行の id か段の modId で引く)。段を揃える所とエッセンスの入れ替えで 1 か所 */
 const rowOfAim = (rows: readonly ListRow[], a: Pick<GenAim, "modId">): ListRow | undefined => rows.find((x) => x.id === a.modId || x.tiers.some((t) => t.modId === a.modId));
 
@@ -112,7 +112,7 @@ export function aimsOfSample(data: PatchData, s: DailySample, ilvl = TOPIC_ILVL)
 }
 
 /** お題にできる 1 人分か: 並びが付き (D-83)、そのベースのフル MOD 以上 (D-84 と同じ判定 fullMods、オーナー 11-09「フルMODだけにして」)。できれば狙い */
-export function fullAimsOfSample(data: PatchData, s: DailySample, ilvl = TOPIC_ILVL): GenAim[] | null {
+function fullAimsOfSample(data: PatchData, s: DailySample, ilvl = TOPIC_ILVL): GenAim[] | null {
   const aims = aimsOfSample(data, s, ilvl);
   if (!aims) return null;
   if (fullMods(data, s.base, aims)) return aims;
@@ -127,7 +127,7 @@ const sameRowFamily = (data: PatchData, r: ListRow, e: ListRow): boolean => { co
  * 足すのは付く組 (goalBlock) が通り、足した形がフル MOD (fullMods) になる時だけ (2 つ以上足りない品は足せないので外れる)。
  * 付くエッセンスが複数なら、そのエッセンスの MOD と同じ系統の普通の MOD の付く確率 (その側の重みの中の割合) が高い物 (普通に付かない物は 0、同じならエンジンの並び順)。足せなければ null
  */
-export function essenceFill(data: PatchData, base: string, ilvl: number, aims: readonly GenAim[]): GenAim[] | null {
+function essenceFill(data: PatchData, base: string, ilvl: number, aims: readonly GenAim[]): GenAim[] | null {
   let rows: ListRow[];
   try { rows = modListFor(data, freshItem(data, base, ilvl)); } catch { return null; }
   const perfectTier = (r: ListRow) => r.tiers.find((t) => t.essence?.en.startsWith("Perfect Essence"));
@@ -211,7 +211,7 @@ export function essenceSwap(data: PatchData, base: string, ilvl: number, aims: r
 }
 
 /** 履歴 = 前に出たお題 (古い順)。部位の山とベースの「まだ出ていない」をここから数える (D-06、別の表を持たない) */
-export type PlanHistory = ReadonlyArray<{ slot: number; cls: string; base: string }>;
+type PlanHistory = ReadonlyArray<{ slot: number; cls: string; base: string }>;
 
 /**
  * 週の予定 (D-06)。days = 月〜日の日付、samples = その週の型。曜日ごとに ① 部位の山から 1 つ ② その部位のレアのうちまだ出ていないベースを先に
@@ -300,13 +300,13 @@ export function devSamples(data: PatchData): DailySample[] {
 
 // --- 初心者コース (D-39b) ---
 /** 初心者の狙いの数 (D-39b ②): 5 つ以上のお題は 4 つ、4 つ以下は 1 つ少なく。1 つ以下のお題は初心者なし (0) */
-export const easyCount = (n: number): number => (n > 4 ? 4 : n >= 2 ? n - 1 : 0);
+const easyCount = (n: number): number => (n > 4 ? 4 : n >= 2 ? n - 1 : 0);
 
 /**
  * 初心者の狙いの段 (D-39b ⑦、オーナー 11-28「初心者コース　ティア3以上」→ ブラック経由の「イ」): T3 以上。お題の段がもっと緩い時はお題の段のまま (ハードより厳しくしない)。
  * 日の門 EASY_EXACT_FROM (daily-judge-day.ts、完全一致 D-39j と同じ) より前の日のお題は T4 以上のまま
  */
-export const easyTierOf = (day: string | null | undefined): number => (easyNewOn(day) ? 3 : 4);
+const easyTierOf = (day: string | null | undefined): number => (easyNewOn(day) ? 3 : 4);
 
 /**
  * お題の狙い (aims) から初心者の狙いを選ぶ (D-39b)。並びはお題の並びのまま、印 noFrac はそのまま写す。

@@ -3,7 +3,7 @@
  * 下の 20 個は部長の仮の見本。オーナーが poe.ninja を人の手で見て足す。機械では読まない。
  * heavy = オーナーの「この型は重い」の印 (難しい曜日にだけ出す)、off = 止める
  */
-export type DailyType = { id: string; base: string; ilvl: number; ja: string; en: string; must: string[]; pool: string[]; heavy?: true; off?: true };
+type DailyType = { id: string; base: string; ilvl: number; ja: string; en: string; must: string[]; pool: string[]; heavy?: true; off?: true };
 
 const ELE = ["FireResistance", "ColdResistance", "LightningResistance"];
 const ATTR = ["Strength", "Dexterity", "Intelligence"];

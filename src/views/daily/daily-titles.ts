@@ -6,7 +6,7 @@
 
 /** 日の結果 (daily_results)。place = 解決の順位 (1〜)、未解決は null。連続は数えない (D-07) */
 export type DayResult = { day: string; nick: string; place: number | null; cost: number; rate: number; ms: number; solvedN: number; enteredN: number; slot: number; base: string };
-export type TitleRule = {
+type TitleRule = {
   id: string; ja: string; en: string;
   /** 格。大きいほど上 */
   rank: number;

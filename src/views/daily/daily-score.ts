@@ -27,7 +27,7 @@ export function zeroRanked(day: string): boolean {
 }
 
 /** 解決 (完成率 1% 以上 = SOLVE_RATE) か。順位の表の 0% の行 (D-35g) を見分ける */
-export const solvedRate = (rate: number): boolean => rate >= 1;
+const solvedRate = (rate: number): boolean => rate >= 1;
 
 /** スコア (0.1 で丸め)。完成率 0 は null (順位に載らない) */
 export function scoreOf(cost: number, rate: number): number | null {
@@ -35,7 +35,7 @@ export function scoreOf(cost: number, rate: number): number | null {
 }
 
 /** 並べの鍵 (小さいほど上)。スコアの日はスコア、前の日は費用 */
-export function rankKey(cost: number, rate: number, score: boolean): number {
+function rankKey(cost: number, rate: number, score: boolean): number {
   return score ? (scoreOf(cost, rate) ?? Infinity) : cost;
 }
 

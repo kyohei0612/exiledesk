@@ -25,7 +25,6 @@ export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchDat
   if (data) topicData = data;
   setEleSinglesOff(on); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 S-10h3)
 }
-export const eleTopicNow = (): boolean => on;
 /** そのお題を「いずれか」で見せるか (setEleTopic と同じ決め。今のお題でないカード = 一覧・締めた日のお題のカードが使う) */
 export const eleTopicOf = (fromBox: boolean | null | undefined, aims?: readonly { anyEle?: 1 }[] | null): boolean => (fromBox === false || !!aims?.some((a) => a.anyEle));
 /**
@@ -40,8 +39,6 @@ export function eleListFolds(data: PatchData, item: StageItem): ModFold[] {
   const tags = ["fire", "cold", "lightning"].filter((g) => rs.some((r) => r.tags.includes(g)));
   return [{ key: "eleAny", members: rs.map((r) => r.id), text: eleAnyText(rs[0]!.text), tags, share: rs.reduce((n, r) => n + r.share, 0) }];
 }
-/** 今のお題のデータ (setEleTopic が置いた物) */
-export const eleTopicData = (): PatchData | null => topicData;
 
 /** その狙いを「いずれか」で数えるか (今のお題が忍者産で、狙いが一般の火・冷気・雷耐性) */
 export const eleAim = (data: PatchData, a: { modId: string }): boolean => on && anyEleMod(data, a.modId);

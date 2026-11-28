@@ -61,7 +61,7 @@ export function skinContrast(k: Skin): number {
   return ratio(lum(hslRgb(k.h, tint * 0.8, 60)), lum(hslRgb(k.h, tint, L + 5)));
 }
 export const SKIN_MIN = 4.5;
-export const usableSkins = (): Skin[] => SKINS.filter((k) => skinContrast(k) >= SKIN_MIN);
+const usableSkins = (): Skin[] => SKINS.filter((k) => skinContrast(k) >= SKIN_MIN);
 
 /** その日の皮 (日付で順に回る。7:00 JST 区切りの日の番号を渡す) */
 export function skinOfDay(dayNo: number): Skin {

@@ -21,7 +21,7 @@ function hashText(s: string): string {
   return `${s.length}:${(h >>> 0).toString(36)}`;
 }
 /** 控えに書く打ち方の文字 (DailyPlay が端末の控えの tree に書く物と同じ形) */
-export const treeTextOf = (d: TreeDoc): string => JSON.stringify(toEleSlots(toRecipeV1(d)));
+const treeTextOf = (d: TreeDoc): string => JSON.stringify(toEleSlots(toRecipeV1(d)));
 /**
  * 回した時の木の印 = 控えに書く打ち方の文字の短い印。木を変えると合わなくなり、その木の回した結果は使わない。
  * 読み直しで組み直した木も打ち方は同じなので、ほかの木は控えの文字 (slot.tree) そのもので比べる (組み直すと道の形の細部が変わる事がある)
@@ -29,7 +29,7 @@ export const treeTextOf = (d: TreeDoc): string => JSON.stringify(toEleSlots(toRe
 export const runKeyOf = (d: TreeDoc): string => hashText(treeTextOf(d));
 
 /** 始め方を選んだ木か (創生の樹のお題は始めた時に選ぶので同じ) */
-export const slotStarted = (sl: DailySlot): boolean => !!sl.fractured;
+const slotStarted = (sl: DailySlot): boolean => !!sl.fractured;
 /** どれかの木が始め方を選んだか */
 export const anyStarted = (x: DailyTry): boolean => slotsOf(x).some(slotStarted);
 

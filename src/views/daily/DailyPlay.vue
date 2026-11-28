@@ -112,7 +112,7 @@ function devOpen(): void {
   }, 300));
 }
 /** スマホの幅では挑戦しない (D-70)。URL を開いても始めず (時計を動かさない)、一覧へ戻る口だけ出す。幅が広がれば始める */
-/** 挑戦できない幅 (D-70 = 1280 未満。スイッチ dailyFit で D-70b = シミュの木と同じ 768 未満) */
+/** 挑戦できない画面 (D-70 = シミュの木と同じ見るだけ = 指の端末のスマホの画面で、横持ちの PC の画面でない間。幅では決めない) */
 const phone = useViewOnly();
 watch([() => s.data.value, phone], () => { if (!phone.value) void begin(); }, { immediate: true });
 

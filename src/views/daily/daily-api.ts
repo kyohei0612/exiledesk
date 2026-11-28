@@ -11,7 +11,7 @@ import { SLOTS, type GenAim } from "./daily-gen";
 import type { TopicQuality } from "./daily-quality";
 import { awardsOf, shownAward, type Award, type DayResult } from "./daily-titles";
 import { byScore, rankCmp, zeroRanked } from "./daily-score";
-import { DEV_BUILD, flag } from "../../web/release-flags";
+import { DEV_BUILD } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
 import { RECIPE_MAX, recipeBytes, recipeKb, type RecipeLarge } from "./daily-recipe-size";
@@ -151,10 +151,10 @@ export async function refreshDaily(): Promise<void> {
   save();
 }
 
-// --- 2 コース (D-39e・D-39f、スイッチ dailyTwo と 2 コースの表のサーバー) ---
+// --- 2 コース (D-39e・D-39f、2 コースの表のサーバー) ---
 
-/** 2 コースの形か (スイッチとサーバーの two の両方) */
-export const twoOn = (): boolean => flag("dailyTwo") && !!daily.remote?.two;
+/** 2 コースの形か (サーバーの two) */
+export const twoOn = (): boolean => !!daily.remote?.two;
 /** そのコースを今始められるか (2 コースでない時は今までの 14:50) */
 export const canStartCourse = (now: number, course: Course): boolean => startOk(now, course, twoOn());
 /** どちらかのコースを今始められるか (初心者の無いお題はハードだけ) */

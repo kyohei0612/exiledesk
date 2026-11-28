@@ -11,11 +11,11 @@ import type { DailyTry } from "./daily-api";
 const BIG = ["prices", "seed", "tree", "treeAt", "builtZ", "saved", "run", "slots", "cur"] as const; // 回した結果・3 本の木 (D-33b) も
 
 /** 縮めてよい挑戦 = 今日のお題でなく、終わっている (諦め・提出の印、または 1 時間が過ぎた) */
-export const slimmable = (t: DailyTry, today: string, limitMs: number, now: number): boolean =>
+const slimmable = (t: DailyTry, today: string, limitMs: number, now: number): boolean =>
   t.topicId !== today && (!!t.ended || t.startedAt + limitMs <= now);
 
 /** 縮めた写しを返す (元は触らない)。外す物が無ければ同じ物 */
-export function slimTry(t: DailyTry): DailyTry {
+function slimTry(t: DailyTry): DailyTry {
   if (!BIG.some((k) => k in t)) return t;
   const x = { ...t } as Record<string, unknown>;
   for (const k of BIG) delete x[k];

@@ -26,7 +26,7 @@ import { zeroRanked } from "./daily-score";
 import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
-/** 挑戦できない幅 (D-70 = 768 未満) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
+/** 挑戦できない画面 (D-70 = 指の端末のスマホの画面で、横持ちの PC の画面でない間。幅では決めない) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
 const narrow = useViewOnly();
 const pcOn = phoneDevice();
 const phone = computed(() => narrow.value || pcOn);
@@ -68,7 +68,7 @@ function picked(c: Course): void { pickCourse(c); choosing.value = false; if (my
 const easyTry = computed(() => hasEasy(props.topic) && courseOfTry(t.value) === "easy");
 /** 終わった挑戦 (提出・諦めた・時間切れ)。ボタンは「挑戦済み」で押せない (D-35c、11-09 夜オーナー「提出後は戻ってきた際は挑戦済みにしてグレーアウト」) */
 const over = computed(() => !!t.value && (!!t.value.ended || left.value <= 0));
-/** 2 コース (D-39e・D-39f、スイッチ dailyTwo): 次に挑めるコース (今の挑戦が終わっていて、まだ挑んでいないコース) と、それを今始められるか */
+/** 2 コース (D-39e・D-39f): 次に挑めるコース (今の挑戦が終わっていて、まだ挑んでいないコース) と、それを今始められるか */
 const two = computed(() => !devT && twoOn());
 const next = computed<Course | null>(() => (two.value && props.today ? nextCourse(props.topic.id, hasEasy(props.topic), props.now) : null));
 const nextOpen = computed(() => !!next.value && canStartCourse(props.now, next.value));

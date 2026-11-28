@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import { titleOfName, twoOn } from "./daily-api";
 
-/** mark = そのお題での師範代 / 見習いの印 (D-39g、順位の行だけ。スイッチ dailyTwo) */
+/** mark = そのお題での師範代 / 見習いの印 (D-39g、順位の行だけ) */
 const props = defineProps<{ name: string; stamp?: number; mark?: "mentor" | "apprentice" }>();
 const markOn = computed(() => (props.mark && twoOn() ? props.mark : null));
 const title = computed(() => { void props.stamp; return titleOfName(props.name); });

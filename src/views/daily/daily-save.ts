@@ -1,7 +1,7 @@
 /**
- * daily-save.ts — 挑戦の木をシミュのレシピ一覧に写しで保存する (D-36b) と、レシピに保存していない変更があるか (D-36c)。
+ * daily-save.ts — 挑戦の木をシミュのレシピ一覧に写しで保存する (D-36b) と、帯の「保存」で端末の控えに今すぐ書く (D-36e ①)。
  * 保存はシミュのレシピの保存 (saveTreeRecipe) をそのまま使い、シミュで今開いているレシピは替えない (挑戦の木とレシピはつながらない)。
- * 保存した時の打ち方は挑戦の控え (DailyTry.saved) に覚え、離れる時の窓はそれと比べる
+ * 保存した時の打ち方は挑戦の控え (DailyTry.saved) に覚える (読んでいた離れる時の窓 D-36c は 11-18 に撤回、今は読む所が無い)
  */
 import { ref } from "vue";
 import { tr } from "../../i18n/lang";
@@ -12,7 +12,7 @@ import { currentTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe } from "../../s
 import { withRoom } from "../../state/simulator/tree-room";
 import { track } from "../../utils/track";
 import { packJson } from "../../services/craft-stage/share";
-import { BUILT_Z_MAX, DAILY_BUILT, getTry, updateTry, type DailyTopic } from "./daily-api";
+import { BUILT_Z_MAX, DAILY_BUILT, updateTry, type DailyTopic } from "./daily-api";
 
 const v1Of = (d: TreeDoc): string => JSON.stringify(toRecipeV1(d));
 
@@ -49,14 +49,6 @@ export function keepDailyNow(topicId: string, d: TreeDoc, dev: boolean): void {
   dailyKeptNow.value = v1;
   track("daily:keep");
 }
-
-/** レシピに保存していない変更があるか。保存したことが無ければ手を 1 つ以上置いた木、保存した後はその時の打ち方と違う木 */
-export function dailyUnsaved(topicId: string, d: TreeDoc): boolean {
-  const saved = getTry(topicId)?.saved;
-  if (saved) return v1Of(d) !== saved;
-  return !!d.memoAims?.length && Object.keys(d.boxes).length > 1;
-}
-
 
 /**
  * 画面の組み上がった木の写しを縮めて挑戦の控えに覚える (D-50h)。提出で打ち方に足して送る (daily-api の recipeToSend)。

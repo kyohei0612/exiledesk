@@ -33,14 +33,14 @@ export const FIFTY_FROM = "2026-11-27";
 export const runNOf = (day?: string): number => (flag("dailyFifty") && (DEV_BUILD || (day ?? "").replace(/^d/, "") >= FIFTY_FROM) ? 50 : RUN_N);
 
 /** 乱数を「何人目 × どの箱」で決める最初のお題の日 (D-58b、11-11 オーナー「乱数同じの方が良いのやっぱり　この動きの後はこの乱数で統一的な」)。前の日は全員で 1 本の列のまま。11-11 の提出は出した後に保存のレシピで回し直して差し替える (11-11 オーナー「ランキングも今の奴に乱数同じでそのレシピで回して本物のランキングにしてあげるか全部入ったら」) */
-export const BOX_SEED_FROM = "2026-11-11";
+const BOX_SEED_FROM = "2026-11-11";
 /**
  * 運を「打つ前の品の場 × 打つ手」で引く最初のお題の日 (D-58d、スイッチ dailyField)。本番に入った後の最初の 16:00 のお題にする = 日付は出す時に決める (今は仮で閉じている)。
  * 門より前の日は道筋の鍵 (D-58b) のまま。開発版はどの日のお題でも効く (newJudgeOn と同じ扱い)
  */
 export const LUCK_FIELD_FROM = "2026-11-26";
 /** その日のお題が場の鍵で回す日か */
-export const luckFieldOn = (day: string): boolean => flag("dailyField") && (DEV_BUILD || day.replace(/^d/, "") >= LUCK_FIELD_FROM);
+const luckFieldOn = (day: string): boolean => flag("dailyField") && (DEV_BUILD || day.replace(/^d/, "") >= LUCK_FIELD_FROM);
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) が箱ごとの乱数で回す日か ("field" = 場の鍵、D-58d)。挑戦の画面・提出・16:00 の検算が同じここを見る */
 export const perBoxOn = (day: string): boolean | "field" => day.replace(/^d/, "") >= BOX_SEED_FROM && (luckFieldOn(day) ? "field" : true);
 /** 始め方を (b) 白から確定フラクチャーだけにする最初のお題の日 (D-03・D-37j、11-11 オーナー「２だねフラクチャー時の挙動は失敗費用含めたら絶対いいわ」)。前の日は (a) も選べたまま */
@@ -77,7 +77,7 @@ export const noFracOf = (day: string | undefined, aims?: readonly { modId: strin
   };
 };
 /** その MOD をそのお題でフラクチャーできないか (日付の表か、お題の狙いの印) */
-export const fracBanned = (day: string | undefined, modId: string, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): boolean => !!noFracOf(day, aims)?.mods.includes(modId);
+const fracBanned = (day: string | undefined, modId: string, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): boolean => !!noFracOf(day, aims)?.mods.includes(modId);
 /** 完成の物差しの日の門 (新しい物差しは NEW_JUDGE_FROM の日のお題から。中身は daily-judge-day.ts) */
 export { NEW_JUDGE_FROM, newJudgeOn, setJudgeDay } from "./daily-judge-day";
 
@@ -151,7 +151,7 @@ export function missingAims<A extends { modId: string; tier: number }>(data: Pat
  * 手も戻りも分かれ目も無く、印がまだ無い (null) 結果の箱のうち、見本の品がお題の狙いを全部持つ物。見方は unmetDone と同じ isAimMod。
  * 人が「失敗」を付けた箱は触らない
  */
-export function metBoxes(data: PatchData, doc: TreeDoc, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null): string[] {
+function metBoxes(data: PatchData, doc: TreeDoc, aims: readonly { modId: string; tier: number }[], q?: TopicQuality | null): string[] {
   return Object.values(doc.boxes).filter((b) => b.out !== "start" && b.done == null && !b.hand && !b.back && !b.split?.length).filter((b) => {
     let it: StageItem;
     try { it = sampleOf(data, doc, b.id, 1).item; } catch { return false; }

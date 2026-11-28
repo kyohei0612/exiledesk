@@ -21,7 +21,7 @@ export function dropRecipeHash(): void {
 }
 
 /** 開けたら true。今日の分・木が無い・つながらない時は false (画面が一言出す) */
-export async function openRankRecipe(id: string, name: string, day: string, course?: Course): Promise<boolean> {
+async function openRankRecipe(id: string, name: string, day: string, course?: Course): Promise<boolean> {
   const got = await rankRecipeOf(id, name, course); // course = 2 コースの人の行 (D-39f)
   if (!got) return false;
   let t: unknown;

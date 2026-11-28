@@ -6,8 +6,8 @@
 import { TIME_LIMIT_MS, getTry, type DailyTopic, type DailyTry } from "./daily-api";
 
 /** submit0 / done0 = 完成 0% の提出の確かめ・結果の窓 (D-35d、11-10) */
-export const DEV_STATES = ["from", "frac", "tree", "submit", "done", "submit0", "done0", "giveup", "timeout", "leave"] as const;
-export type DevState = (typeof DEV_STATES)[number];
+const DEV_STATES = ["from", "frac", "tree", "submit", "done", "submit0", "done0", "giveup", "timeout", "leave"] as const;
+type DevState = (typeof DEV_STATES)[number];
 
 /** 今の URL の状態 (開発版だけ。無い・知らない名前は null) */
 export function devState(): DevState | null {
@@ -44,8 +44,8 @@ export function devTry(topic: DailyTopic, st: DevState, now = Date.now()): Daily
  * backgiveup = 諦めて戻ってきた (「挑戦済み」の灰色と「今日の挑戦は諦めた」)。
  * 見本の挑戦は端末の控えにもサーバーにも書かない (諦める・続きからを押しても本物は動かない)
  */
-export const DEV_BACK_STATES = ["back", "backdone", "backgiveup"] as const;
-export type DevBackState = (typeof DEV_BACK_STATES)[number];
+const DEV_BACK_STATES = ["back", "backdone", "backgiveup"] as const;
+type DevBackState = (typeof DEV_BACK_STATES)[number];
 export function devBackState(): DevBackState | null {
   if (!import.meta.env.DEV) return null;
   try {

@@ -16,7 +16,7 @@ export const courseOfTry = (t: Pick<DailyTry, "course"> | null | undefined): Cou
 export function lastCourse(): Course {
   try { return localStorage.getItem(LAST_KEY) === "easy" ? "easy" : "hard"; } catch { return "hard"; }
 }
-export function setLastCourse(c: Course): void {
+function setLastCourse(c: Course): void {
   try { localStorage.setItem(LAST_KEY, c); } catch { /* 覚えられない端末はハードから */ }
 }
 
