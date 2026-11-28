@@ -46,7 +46,8 @@ const lines = computed((): readonly string[] => {
   return typeof v === "string" ? [v] : v;
 });
 /** 読み上げ向けの説明。ブラウザの title は付けない (青の小窓と二重に出る、11-09 オーナー「ホバーで古い詳細がシンプルな枠で出ちゃう」) */
-const said = computed(() => lines.value.join("。"));
+/** 行のつなぎは言語に合わせる (英語は ". "、11-29 最終チェック長「weight)。Odds」)。行の終わりの句点は 1 つにまとめる */
+const said = computed(() => lines.value.map((l) => l.replace(/[。.]\s*$/, "")).join(tr("。", ". ")));
 </script>
 
 <template>
@@ -65,7 +66,7 @@ const said = computed(() => lines.value.join("。"));
       <span class="grid shrink-0 place-items-center rounded-full bg-sky-300 font-bold leading-none text-black" :class="small ? 'size-3 text-[9px]' : 'size-4 text-[11px]'" aria-hidden="true">i</span>{{ text }}<span v-if="!detail || !open" class="sr-only">: {{ said }}</span>
     </component>
     <!-- PC: 乗せると「・」の縦の小窓 (押して開いている時は出さない。画面の外にはみ出す時は上・横へ = placeTip) -->
-    <ul v-if="!open" ref="tipEl" data-site-note-tip :class="[TIP_AT[tip ?? 'left'], up ? 'bottom-full mb-1' : 'top-full mt-1']" :style="dx ? { transform: `translateX(${dx}px)` } : undefined" class="pointer-events-none absolute z-40 hidden w-max max-w-[22rem] rounded-md bg-sky-950 px-3 py-2 text-left text-[12px] font-normal leading-relaxed text-sky-50 shadow-lg ring-1 ring-sky-300/50 md:group-hover/note:block">
+    <ul v-if="!open" ref="tipEl" data-site-note-tip :class="[TIP_AT[tip ?? 'left'], up ? 'bottom-full mb-1' : 'top-full mt-1']" :style="dx ? { transform: `translateX(${dx}px)` } : undefined" class="pointer-events-none absolute z-40 hidden w-max max-w-[22rem] rounded-md bg-sky-950 px-3 py-2 text-left text-[12px] font-normal leading-relaxed text-sky-50 shadow-lg ring-1 ring-sky-300/50 pcv:group-hover/note:block">
       <li v-for="(l, i) in lines" :key="i" class="flex gap-1"><span class="text-sky-300">・</span><span>{{ l }}</span></li>
     </ul>
   </span>

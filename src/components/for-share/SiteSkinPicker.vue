@@ -13,7 +13,7 @@ const options = computed(() => siteSkinOptions());
 <template>
   <!-- スマホは並びが窓に入るよう縮める (日替わりの長い名前は select の中で切れる) -->
   <label data-site-skin-picker class="inline-flex min-w-0 items-center gap-2 whitespace-nowrap text-[11px] text-[var(--exile-color-text-secondary)]">
-    <span class="max-md:hidden">{{ tr("色", "Colors") }}</span>
+    <span class="vo:hidden">{{ tr("色", "Colors") }}</span>
     <select
       :value="siteSkin"
       :aria-label="tr('サイトの色', 'Site colors')"
