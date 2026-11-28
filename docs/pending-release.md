@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | スイッチ無しの直し S-27g (要望 48de5172 へ返事、R-20) | 42c905ec1・(この commit) | シミュの木で、同じ名前の MOD が 2 つある品 (例 ✦ 火耐性 + フラックスの火耐性) の消去やカオスで、片方が消えても「外れが消えた」になり先へ進めなかったのを直した (同じ名前の MOD も 1 つずつ数える)。完成形の「エミュレーターで試す」のボタンの説明を今の動き (枠に入らない狙いは載せずに一言、白で開くのはエンジンが付けられない時だけ) に直した | Simulator tree: when an item has two mods with the same name (e.g. fractured Fire Res + fluxed Fire Res), losing one of them to Annulment or Chaos is now counted as losing a target instead of "junk removed". The tooltip of "Try in the emulator" now matches what it does (targets that don't fit are left off with a note; a fresh base only if the engine can't place the mods) |
+| スイッチ無しの直し S-28n ③・S-142s ② (消去の戻る箱の並べ方、オーナー 11-28「被ってるから」) | (この commit) | シミュの木で、消去の結果の「↩ n 段目へ戻る」の箱が 2 つ以上ある時に縦に積んで、下に出る戻り先の次の手の札 (緑) が下の箱に被っていたのを直した。戻る箱は同じ段に横に並べ、それぞれの下に札を出し、段の高さを札の分まで取る | Simulator tree: when an Annulment had two or more "back to step n" boxes, they were stacked and the green copy of the next craft overlapped the box below. They are now side by side in the same row, each with its copy underneath, and the row is tall enough for the copies |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

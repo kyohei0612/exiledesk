@@ -24,6 +24,7 @@ import { tr } from "../../../i18n/lang";
 import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
+import { COPY_GAP } from "../../../services/simulator/tree/tree-row-tops";
 import { annulBackBox, downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
 import TreeBackCopy from "./TreeBackCopy.vue";
 import { stepOf } from "./tree-fail";
@@ -66,7 +67,6 @@ const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, 
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
 /** (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先が手を持つ時だけ) */
-const COPY_GAP = 28;
 const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
   if (!tb?.hand) return [];
