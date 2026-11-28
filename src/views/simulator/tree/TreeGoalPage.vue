@@ -43,7 +43,6 @@ import { useDismiss } from "../../../utils/use-dismiss";
 import TreeAttachPick from "./TreeAttachPick.vue";
 import TreeEleAnyPick from "./TreeEleAnyPick.vue";
 import TreeGoalRunes from "./TreeGoalRunes.vue";
-import TreeGoalFlux from "./TreeGoalFlux.vue";
 import TreeGoalAnyNote from "./TreeGoalAnyNote.vue";
 import { wayName } from "./tree-attach";
 import { simOp } from "../../../web/track";
@@ -246,8 +245,8 @@ function onCardFracture(m: StageMod): void {
   if (g?.anyEle) { simOp("mark-fracture"); ef.toggleFracture(g.tier); return; }
   if (g) markFracture(g.modId, g.tier);
 }
-/** 行の「フラックス」(S-31k ①、スイッチ fluxBtn) の説明を出すか */
-const fluxBtnOn = computed(() => flag("goalFlux") && flag("fluxBtn"));
+/** 行の「フラックス」(S-31k ①) の説明を出すか */
+const fluxBtnOn = computed(() => flag("goalFlux"));
 /** 段の行の MOD の今の狙い (元素を決めた狙い。「付ける」と「フラックス」で同じ物を渡す) */
 const aimOfRow = (id: string): Aim | undefined => t.goals.value.find((a) => a.modId === id && !a.anyEle);
 /** 完成の MOD の段の説明 (日本語・英語の組、1 つの事 = 1 行。3 つ目が true の行は PC だけ = スマホに右クリックは無い、10-26 猿の 9) */
@@ -366,7 +365,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <p v-if="tapFrac.on.value" data-tree-goal-tap-frac class="break-words rounded border border-[#a3342a]/60 bg-[rgba(163,52,42,0.25)] px-2 py-1.5 text-[13px] text-mod-fractured">{{ tapFrac.note.value }}</p>
         <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => x.modId === id))" />
         <!-- 耐性フラックス適用 (S-31k 案 A、スイッチ goalFlux): カードは変えた形、札の下に「◇ 使用: … (最後に打つ)」 -->
-        <TreeGoalFlux pick /><TreeGoalAnyNote big /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (S-22h ①) -->
+        <TreeGoalAnyNote big /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (S-22h ①) -->
         <!-- 完成形の品質 (31% 以上はブリーチのエッセンスを木で打つ、行は完成形に足さない = S-31) -->
         <!-- 見本の MOD はツリーで狙いにできる (S-10e、スイッチ aimGroups。11-13 オーナー「フラクチャーで設定した場合でも狙いMODとして定めることが出来るんだなって思うよね」) -->
         <ul v-if="t.goalItem.value" data-tree-goal-aim-note class="list-disc pl-5 text-[12px] leading-snug text-sim-dim"><li>{{ tr("上記の見本に入れた MOD (フラクチャーの候補も) は、ツリーで狙い MOD として設定できます。同じ MOD をもう一度足す必要はありません", "Mods in the item above (fracture candidates too) can be set as target mods in the tree. No need to add the same mod again") }}</li></ul>

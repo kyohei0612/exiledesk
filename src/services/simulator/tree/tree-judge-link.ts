@@ -85,8 +85,6 @@ export function autoTarget(doc: TreeDoc, id: string, j: Judge): string | null {
 const openTrunk = (t: TreeBox): boolean => !t.hand && !t.back && !t.done && !t.split && !t.merged && !t.noAutoBack && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
 /** 自動の ↩ の候補 (親 → 浅い段・先に作った箱の順) */
 export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
-  // (S-28m、スイッチ lastOneHand) 消去の結果で消せる MOD が最後の 1 つの箱は自動で戻さず、人が次の手を置く (オーナー 11-28「最後の1枠は自動で戻らないようにする」)
-  if (j.lastOne?.(id)) return [];
   const below = new Set(subtree(doc, id)), p = doc.boxes[id]?.parent ?? null;
   const rank = (t: string): number => (t === p ? 0 : 1);
   const cmp = shallow(doc);
@@ -163,7 +161,7 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (S-28m、スイッチ lastOneHand) 消去の最後の 1 つの箱は人が置いた手なので、別の道でも同じ手の箱にだけ重ねる (前は手の違う幹 = 品質のエッセンスの箱へ畳まれ、置いたカオスが消えた)
   // (スイッチ veilSame) 発現のさせ方だけが違う骨の手は別の道でも重ねない = 下の形が違い、下の人の決めを幹へ移せず落ちた (要望 3f7043fc: 開き直すとアビスの骨の 2 箱が 1 つになり下の手 2 つが落ちた)
   // (スイッチ annulBack) 一番下の段に限らず、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
-  const own = annulBackOn() ? ownAnnulOut(doc, id) : !!j.lastOne?.(id);
+  const own = annulBackOn() && ownAnnulOut(doc, id);
   const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !own &&!(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !(up && depthOf(doc, t.id) < up) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
 }
@@ -293,8 +291,6 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
     // (スイッチ joinChainFix、S-50h) 手の無い箱へ付けた自動の ↩ (idealJoin の openTrunk) は、その箱が後で自分も ↩ を持ったら選び直す。
     // そのままだと ↩ を鎖でたどり、自分の親 (idleLoop で外れる箱) へ着いて輪になった (r/VK1opGjg: 紋章の後にルーンを刺した箱 b88 → b87 → b83 = ルーンの箱)
     const tb = doc.boxes[b.back]!;
-    // (S-28m) 消去の最後の 1 つの箱の自動の ↩ (前に保存した木) は外して未設定に (人が手を置く)
-    if (!b.handBack && j.lastOne?.(b.id)) { b.back = null; delete b.autoBack; delete b.merged; changed = true; continue; }
     if (!b.handBack && !tb.hand && !!tb.back) {
       b.back = null; delete b.autoBack; delete b.merged;
       const to = autoTarget(doc, b.id, j);

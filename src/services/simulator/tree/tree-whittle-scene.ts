@@ -11,10 +11,7 @@ import { aimedList, missAims, type MissAims } from "./tree-miss";
 import { aimKey, boxAims, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 import { boundToLv, goalCut, handWhittleSide, isWhittleHand, lvPart, stripLv, whittleAimed } from "./tree-whittle";
 import type { StageItem, StageSide } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 
-/** (S-65c7 ①、スイッチ whittleSideLv) 側のお告げの削減も帯 (低い・同じ・高い) に割る。閉じている間は前の 2 パターン (側のお告げの削減は 1 枠) */
-export const sideLv = (): boolean => flag("whittleSideLv");
 
 /** 兄弟の枠の組の鍵: 種類・当たりの狙い (当たりは狙いごとに別の組)・枠 (l:) を外した鍵 */
 export const frameGroupKey = (c: Pick<TreeBox, "out" | "aim" | "anyOf" | "junkKey">): string => `${c.out}|${c.out === "hit" ? boxAims(c).map(aimKey).join(",") : ""}|${stripLv(c.junkKey) ?? ""}`;
@@ -33,7 +30,7 @@ export function frameHandOf(doc: TreeDoc, id: string): Hand | null {
   // (S-65c7) 帯の比べる相手は帯で 1 つ: 組の兄弟の削減の手のうち側のお告げの無い先頭の手 (枠ごとに置いた手の側でずらさない)。
   // 側のお告げの手しか無い帯 (パターン 1 = 帯に割らない。前の作りで割れた帯を開いた時だけ) は前どおり
   // (スイッチ whittleSideLv) 側のお告げの手しか無い帯も帯の先頭の手で 1 つ (枠ごとに置いた手の側でずらさない。枠を割る tree-whittle-pre の head と同じ)
-  { const hs = frameSiblings(doc, id).map((x) => x.hand).filter((h): h is Hand => isWhittleHand(h)); const head = hs.find((h) => !handWhittleSide(h)) ?? (sideLv() && lvPart(doc.boxes[id]?.junkKey) ? hs[0] : undefined); if (head) return head; }
+  { const hs = frameSiblings(doc, id).map((x) => x.hand).filter((h): h is Hand => isWhittleHand(h)); const head = hs.find((h) => !handWhittleSide(h)) ?? (lvPart(doc.boxes[id]?.junkKey) ? hs[0] : undefined); if (head) return head; }
   if (isWhittleHand(own)) return own!;
   return frameSiblings(doc, id).find((x) => isWhittleHand(x.hand))?.hand ?? null;
 }

@@ -35,7 +35,7 @@ export function useFluxPick(src: FluxPickSrc): {
   /** この段を変えるフラックス (スイッチ goalFlux・fluxBtn、完成形がレアの時だけ) */
   const keys = computed((): string[] => {
     const d = s.data.value, doc = t.doc.value, id = src.modId();
-    if (!flag("goalFlux") || !flag("fluxBtn") || !d || !id || t.goalRarity.value !== "rare") return [];
+    if (!flag("goalFlux") || !d || !id || t.goalRarity.value !== "rare") return [];
     if (src.ef && eleNoFluxOn()) return []; // (S-31k ⑦、スイッチ eleNoFlux) 「いずれかの元素耐性」の行にはフラックスを出さない (いずれか + フラックスの木の道はまだ作っていない)
     return (src.ef ? fluxKeysOfAny : fluxKeysOf)(d, doc.base, doc.itemLevel, id, src.tier()); // 「いずれか」は火・冷気・雷のどれでも (仮の火で引かない)
   });

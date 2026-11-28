@@ -8,7 +8,6 @@
 import { aimHits, OMEN_KEY, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
 import { isInfiniteEssence, isQualityCapMod } from "../../craft-stage/apply-essence";
-import { flag } from "../../../web/release-flags";
 import { addsRandomMod, effectOf, isBone } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
 import { docHeld, sampleOf } from "./tree-sample";
@@ -109,7 +108,7 @@ export const essenceModsOf = (data: PatchData, key: string | undefined): string[
   const e = essenceModOf(key);
   if (e) return [e];
   const k = key ? parseKey(key) : null;
-  return flag("essKeep") && k?.type === "essence" && k.breach ? breachIds(data) : [];
+  return k?.type === "essence" && k.breach ? breachIds(data) : [];
 };
 /**
  * 木の手で打つエッセンスの MOD のうち完成形に無い物。付いた時から外れ (S-33c、11-07 オーナー「そもそも狙いモッドじゃないエッセンスでしょ例外なくハズレMODと同じ扱いで

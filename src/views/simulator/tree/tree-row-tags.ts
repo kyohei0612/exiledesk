@@ -8,7 +8,7 @@ import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "..
 import { essenceTierVerdict } from "../../../services/craft-stage/apply-essence";
 import { aimHeldOn, isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
-import { goalFluxAims, goalFluxed } from "../../../services/simulator/tree/tree-goal-flux";
+import { goalFluxAims } from "../../../services/simulator/tree/tree-goal-flux";
 import { aimKey, type Aim, type Hand, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { heldSets } from "../../../services/simulator/tree/tree-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
@@ -184,8 +184,8 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 当たりの箱も見本の ☑ で付いた狙いだけを狙い (S-22・S-60)。前は完成形の狙い全部を数え、☑ していない投射物ダメージがフラクチャーの当たりの箱で狙いの名前になった (11-05 動画の木 b11)
   // ルーンの手の後の箱は親の箱の見方を借りるが、☑ の印はその箱の見本で引く (markId。親の id では見本が違い引けず、狙い全部に戻った)
   const hitAm = box?.id && box.out === "hit" ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
-  // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙いも完成形の狙い (見本の形、S-31k ③。☑ なら名前、無ければほかの手と同じ外れ)
-  const goalsX: Aim[] = [...(doc.memoAims ?? []), ...(flag("fluxBtn") ? goalFluxAims(d, doc) : [])];
+  // 完成形のフラックスで変えた後の狙いも完成形の狙い (見本の形、S-31k ③。☑ なら名前、無ければほかの手と同じ外れ)
+  const goalsX: Aim[] = [...(doc.memoAims ?? []), ...goalFluxAims(d, doc)];
   const hitHeld = hitAm ? [...goalsX, ...singleEleAims(doc)].filter((g) => hitAm.has(markOf(doc, g))) : null;
   // 以降の箱でも見本に付いている置き石は狙い (S-33)。ルーンの手の後の箱も ☑ はその箱の見本で引く (markId。親の id で引くと遺産のルーンの後のソケット効果が「外れ MOD」と出た、11-06 ワンド b12)
   const pam = box?.id ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
@@ -225,10 +225,8 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       const t = out.get(m.modId);
       const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
-      // スイッチ fluxBtn の間はフラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
-      if (flag("fluxBtn")) { if (low) out.set(m.modId, lowRow(d, t!, m, low)); }
-      else if (m.convertedBy === "flux" && goalFluxed(d, doc, m, it)) out.delete(m.modId); // 完成形に置いたフラックス (S-31k) で狙いどおりに変わった MOD は名前のまま
-      else if (low) out.set(m.modId, lowRow(d, t!, m, low));
+      // フラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
+      if (low) out.set(m.modId, lowRow(d, t!, m, low));
     }
   }
   // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (S-33e ②、11-08 オーナー「それ名前出していいよ」)

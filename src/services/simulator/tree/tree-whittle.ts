@@ -35,7 +35,6 @@ const GOAL_CUT = new WeakMap<object, MissAims>(), STONE_CUT = new WeakMap<object
  */
 export type WhittleGoal = MissAims & { readonly stones?: MissAims };
 export function goalCut(data: PatchData, doc: TreeDoc): WhittleGoal | undefined {
-  if (!flag("whittleGoalJunk")) return undefined;
   const g = doc.memoAims ?? [];
   let m = GOAL_CUT.get(g);
   if (!m) GOAL_CUT.set(g, (m = missAims(data, g)));
@@ -179,9 +178,9 @@ function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf
       const sm = j.desecrated ? { ...sm0, desecrated: true } : sm0;
       // 代わりは外れだけ (狙いに当たる段は入れない)
       // (S-65b ⑤、スイッチ whittleGoalJunk) 完成形の狙いに段以上で当たる MOD も代わりにしない: 外れは付いた時に当たりにならなかった MOD なので、完成形の狙いの段には成れない
-      // (スイッチ whittleFirstLv) 外れかは差し替えた品で見る (「いずれか」の結び、tree-miss の eleClaimOf): 冷気の狙いがあると火・雷の同じ段も当たりと数え、
+      // 外れかは差し替えた品で見る (「いずれか」の結び、tree-miss の eleClaimOf): 冷気の狙いがあると火・雷の同じ段も当たりと数え、
       // 冷気 T1 (82) と同じ MOD レベルの外れ (火・雷 T1) を候補から外していた (11-26 オーナー「やっぱ側のお告げ3パーンでないね」)
-      const at = flag("whittleFirstLv") ? withSame(base, sm, cur) : undefined;
+      const at = withSame(base, sm, cur);
       if (!isMissMod(sm, miss, at) || (goal && !isMissMod(sm, goal, at)) || lv(sm) < floor || lv(sm) > ceil) continue;
       const key = keyOf(sm), e = by.get(key);
       total += t.w;
@@ -300,7 +299,7 @@ const cKey = (m: StageMod): string => `c|${fKey(m)}`;
  */
 export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: StageSide | null, goal?: WhittleGoal): StageItem {
   const stone = isStone(goal, item), w = wantedLevels(item, miss, side), free = loose(item, side).filter((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed && !stone(m));
-  if (!flag("whittleFrameBound") || !w.length || free.length !== 1) return item;
+  if (!w.length || free.length !== 1) return item;
   const j = free[0]!, k = w[0]!, fl = new Map(floorsOf(item) ?? []);
   if (c !== "hi") fl.set(cKey(j), Math.min(fl.get(cKey(j)) ?? Infinity, c === "lo" ? k - 1 : k));
   if (c !== "lo") fl.set(fKey(j), Math.max(fl.get(fKey(j)) ?? 0, c === "eq" ? k : k + 1));

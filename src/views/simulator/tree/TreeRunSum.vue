@@ -8,7 +8,6 @@ import { tr } from "../../../i18n/lang";
 import { driveSum } from "./hole-check";
 import { runN } from "./use-tree-run";
 import { computed, nextTick, onUpdated, ref, watch } from "vue";
-import { flag } from "../../../web/release-flags";
 
 /** 回す前の「n 人: まだ回していない」は出さない (スイッチ treeTrim、S-70b。オーナー 11-14「回してないかどうかなんてわかる」)。
     「100 人回す」に乗せた時は押せない訳だけを TreeRunBar が出す */
@@ -22,11 +21,11 @@ const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)
 const loopTop = (r: TreeRunResult): string | null => Object.entries(r.loopAt ?? {}).sort((a, z) => z[1] - a[1])[0]?.[0] ?? null;
 const div = (x: number): string => (Number.isFinite(x) ? (x >= 100 ? x.toFixed(0) : x.toFixed(1)) : "—");
 /** 帯の中の小さなボタン (ゲームの絵の枠は 1 つ 58px あり 1 行に入らなかった) */
-/** (S-70e ③、スイッチ runHold) 回している間は文 + 飛ばすの枠を一番広かった幅より縮めない = 中止が左へ動かない (帯が縮んで中止の所に「+ 新規」が来ていた、要望 fb:8204384024605:24bbe4a1) */
+/** (S-70e ③) 回している間は文 + 飛ばすの枠を一番広かった幅より縮めない = 中止が左へ動かない (帯が縮んで中止の所に「+ 新規」が来ていた、要望 fb:8204384024605:24bbe4a1) */
 const hold = ref<HTMLElement | null>(null);
 const holdW = ref(0);
 /* fit (S-94k2) の時は使わない: 右寄せなので中止は右端で動かず、幅を固定すると歩きの文が消えた後に中止が帯の右へはみ出した (1397 → 1472) */
-const holding = computed(() => props.running && !props.test && flag("runHold") && !props.fit);
+const holding = computed(() => props.running && !props.test && !props.fit);
 const measure = (): void => { if (!holding.value || !hold.value) return; const w = hold.value.offsetWidth; /* CSS の px (getBoundingClientRect は html の拡大 zoom の分大きく、min-width に入れると増え続けた) */ if (w > holdW.value) holdW.value = w; };
 watch(holding, (on) => { if (!on) holdW.value = 0; else void nextTick(measure); });
 onUpdated(() => void nextTick(measure));

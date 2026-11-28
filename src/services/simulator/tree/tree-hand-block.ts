@@ -21,15 +21,15 @@ const deliriumBlock = (k: string): string | null => (ESSENCE_KEYS[k]?.en === "Es
 const noFracBlock = (doc: TreeDoc, k: string): string | null => (k === "fracture" && doc.start?.noFracOrb ? tr("フラクチャー無しで始めたツリーでは使えない", "Not usable in a tree started without a fracture") : null);
 
 /**
- * 棚の灰色の訳 (手の棚 TreeHandShelf と同じ)。id = 手を置く (打つ) 箱、named = その箱で名前の付く狙い (フラックスの見方)。打てるなら null
+ * 棚の灰色の訳 (手の棚 TreeHandShelf と同じ)。id = 手を置く (打つ) 箱。打てるなら null
  */
-export function shelfBlock(data: PatchData | null | undefined, doc: TreeDoc, id: string, item: StageItem | null | undefined, key: string, named?: ReadonlySet<string> | null): string | null {
-  return deliriumBlock(key) ?? noFracBlock(doc, key) ?? (item ? fracOnceBlock(item, key) : null) ?? foreseeBlock(doc, id, key) ?? (data && item ? fluxBlock(data, doc, item, key, named) : null);
+export function shelfBlock(data: PatchData | null | undefined, doc: TreeDoc, id: string, item: StageItem | null | undefined, key: string): string | null {
+  return deliriumBlock(key) ?? noFracBlock(doc, key) ?? (item ? fracOnceBlock(item, key) : null) ?? foreseeBlock(doc, id, key) ?? (data && item ? fluxBlock(data, doc, item, key) : null);
 }
 
 /** この品 (箱 id で打つ) にこの手 (と前に足すカタリスト pre) を打てない訳。打てるなら null */
-export function handBlockOn(data: PatchData, doc: TreeDoc, id: string, item: StageItem, h: Hand, pre: string | null = null, named?: ReadonlySet<string> | null): string | null {
-  const shelf = shelfBlock(data, doc, id, item, h.currency, named);
+export function handBlockOn(data: PatchData, doc: TreeDoc, id: string, item: StageItem, h: Hand, pre: string | null = null): string | null {
+  const shelf = shelfBlock(data, doc, id, item, h.currency);
   if (shelf) return shelf;
   if (pre && useReason(data, item, pre, []) && !catalystFull(item, pre)) return tr("前に足すカタリストが入らない", "The catalyst before this can't be used");
   if (!pre && h.omens.includes(CATALYSING) && !(item.quality > 0)) return tr("品質が要る", "Needs quality");

@@ -110,8 +110,8 @@ function lvKeyed(data: PatchData, doc: TreeDoc, b: TreeBox, oc: Outcome, after: 
   // 箱の種類の比べは行き先の選び (tree-shape の outBoxOf の鍵の合わせ) と同じ: 狙い無しの手の箱は「打った後」で、人の結果は外れ = 種類でなく狙いが消えたかどうかで合わせる
   // (11-10 1 外れの試し: 種類で比べて枠の鍵が付かず、高い枠の 29 人が先頭の低い枠に着いてから移り、低い枠の札が 100 人になった)
   // 当たりの箱も枠に分かれる (S-65c ①、11-10): 当たりは当たりの枠 (同じ狙い) だけ、外れ側は外れ側の枠だけに合わせる
-  // (スイッチ essKeep) 当たりの箱の無い手 (狙い無しのエッセンスなど) の当たりは「打った後」の箱に合わせる (行き先の選び outBoxOf と同じ)。前は当たりの人が枠に合わず、エッセンスの MOD を残したい MOD にした削減の枠に代表も人も着かなかった
-  const hit = oc.out === "hit" && (!flag("essKeep") || b.outs.some((id) => doc.boxes[id]?.out === "hit"));
+  // 当たりの箱の無い手 (狙い無しのエッセンスなど) の当たりは「打った後」の箱に合わせる (行き先の選び outBoxOf と同じ)。前は当たりの人が枠に合わず、エッセンスの MOD を残したい MOD にした削減の枠に代表も人も着かなかった
+  const hit = oc.out === "hit" && (b.outs.some((id) => doc.boxes[id]?.out === "hit"));
   const fits = (c: TreeBox): boolean => (c.out === "lost") === (oc.out === "lost") && (c.out === "hit") === hit && (!hit || boxAims(c).some((x) => oc.hits.some((a) => sameAim(data, a, x)))) && !!lvPart(c.junkKey) && stripLv(c.junkKey) === stripLv(oc.junkKey);
   if (oc.out === "blocked" || !b.outs.some((id) => { const c = doc.boxes[id]; return !!c && fits(c); })) return oc;
   const am = aimed ? new Set([...aimed, ...oc.hits.map((a) => markOf(doc, a)), ...craftMarks(data, doc, b.hand, after)]) : null;
@@ -127,7 +127,7 @@ function lvKeyed(data: PatchData, doc: TreeDoc, b: TreeBox, oc: Outcome, after: 
  * (11-26 ブリーチのエッセンスでサフィの外れと入れ替わった箱、2000 人中 593 人が木に無い結果)
  */
 const craftMarks = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, after: StageItem): string[] => {
-  if (!flag("essKeep") || !h) return [];
+  if (!h) return [];
   const es = essenceModsOf(data, h.currency);
   return es.length ? midAims(data, doc).filter((a) => es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 })) && aimHeldOn(data, after, a, { sameText: true })).map((a) => markOf(doc, a)) : [];
 };
@@ -243,8 +243,8 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
  * 見本の形にしか合わず、もう 1 つの形の人が止まった (11-11 オーナーの木 /r/lefrj8Hz、100 人中 17 人)
  */
 function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, doc?: TreeDoc, eg?: string, data?: PatchData, dual: readonly string[] = []): string | undefined {
-  if (!kept?.size) return undefined; // 完成形の段より下に付き直した狙いも消えた数に (S-27d (ア)、スイッチ lostTierDrop。前は modId だけ見て「消えた」の箱と形の同じ別の箱になった)
-  const g = (id: string): Aim | undefined => (data && doc && flag("lostTierDrop") ? (doc.memoAims ?? []).find((a) => markOf(doc, a) === id) : undefined), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id) && (it === before || !g(id) || !aimHeldOn(data!, before, g(id)!, { sameText: true }) || aimHeldOn(data!, it, g(id)!, { sameText: true }));
+  if (!kept?.size) return undefined; // 完成形の段より下に付き直した狙いも消えた数に (S-27d (ア)。前は modId だけ見て「消えた」の箱と形の同じ別の箱になった)
+  const g = (id: string): Aim | undefined => (data && doc ? (doc.memoAims ?? []).find((a) => markOf(doc, a) === id) : undefined), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id) && (it === before || !g(id) || !aimHeldOn(data!, before, g(id)!, { sameText: true }) || aimHeldOn(data!, it, g(id)!, { sameText: true }));
   // 「いずれかの元素耐性」の札 (S-10h ③): 印の modId は札の名前で、付いた元素とは限らない (冷気で付いた見本の印も火の modId)。
   // 札の分は元素を見ず、一般の火・冷気・雷耐性の数が減ったかで 1 つの鍵 `ele` にする (前は冷気・雷で付いた見本だけ鍵が付かず、空の「狙いが消えた」の枠が出た)
   const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)

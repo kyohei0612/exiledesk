@@ -13,8 +13,6 @@ import { ATTACH_WAYS, wayBlock, wayName, wayOfAim, type AttachWay } from "./tree
 import type { useEleFold } from "./use-ele-fold";
 import { fluxShort, useFluxPick } from "./use-flux-pick";
 import { flag, type Flag } from "../../../web/release-flags";
-/** (スイッチ fluxBtn) 狭い幅で段の選びの下に付けるを積むのはフラックスの札が付く時だけ (本番の作りは前どおり横に並べる) */
-const stackNarrow = flag("fluxBtn");
 /** (S-10h ⑪、スイッチ eleSample) 見本の数のプルダウン */
 const sampleOn = flag("eleSample" as Flag);
 /** (S-10h ⑪b、スイッチ eleSampleFit) 「ふつう」を折らず、プルダウンは狭い決まった幅 */
@@ -86,7 +84,7 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
 
 <template>
   <!-- スマホ・狭い幅 (max-md) は段の選びの下に付けるを積む (「✓ ふつう ◇ 虚無」で横に並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
-  <span class="inline-flex items-center gap-1" :class="stackNarrow ? 'max-md:flex-col max-md:items-end' : ''" @click.stop>
+  <span class="inline-flex items-center gap-1 max-md:flex-col max-md:items-end" @click.stop>
     <select data-tree-ele-any-tier :title="tr('この段以上で当たり', 'This tier or better')" class="w-[3.25rem] rounded border border-amber-300/40 bg-black/40 px-0.5 py-0 text-[11px] text-amber-100" :value="tier" @change="onTier(Number(($event.target as HTMLSelectElement).value))">
       <option v-for="x in ef.steps.value" :key="x.tier" :value="x.tier">{{ short(x.label) }}</option>
     </select>

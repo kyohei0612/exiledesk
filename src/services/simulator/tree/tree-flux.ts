@@ -4,12 +4,11 @@
  * 結果はカタリストの手と同じ「打った後」の 1 箱 (11-13 オーナー「カタリストは枠出るやろ下に」、tree-outcome)。変え方はエンジン (useReason) のまま、ここは狙いだけの品で打てるかを見るだけ
  */
 import { flag, type Flag } from "../../../web/release-flags";
-import { aimHits, anyEleIds, useReason, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, anyEleIds, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { isFluxHand } from "./tree-hands";
 import type { Aim, TreeDoc } from "./tree-model";
 import { aimsOf } from "./tree-sample";
-import { sameAimMod } from "./tree-hand-core";
 import { isEleMark, markModId, markOf } from "./tree-ele-mark";
 import { goalFluxAims } from "./tree-goal-flux";
 
@@ -18,24 +17,11 @@ export const fluxOn = (key: string | null | undefined): boolean => !!key && isFl
 /** 打てるかを見る狙い = 木の当たりの箱の狙い + 完成形の狙い */
 export function fluxAims(data: PatchData, doc: TreeDoc): Aim[] {
   const tree = aimsOf(data, doc);
-  // (スイッチ fluxBtn) 完成形のフラックスで変えた後の狙いも (打った後の ☑ = fluxAimed。見本の形、S-31k ③)
-  const goal = [...(doc.memoAims ?? []), ...(flag("fluxBtn") ? goalFluxAims(data, doc) : [])];
-  if (!flag("fluxBtn")) return [...tree, ...goal.filter((a) => !tree.some((x) => sameAimMod(data, x, a)))];
+  // 完成形のフラックスで変えた後の狙いも (打った後の ☑ = fluxAimed。見本の形、S-31k ③)
+  const goal = [...(doc.memoAims ?? []), ...goalFluxAims(data, doc)];
   // 変えた後の狙い (eleOne の火・冷気・雷など) は借りた元素の「いずれか」と同じ MOD でも印が違うので、印で重ねを見る
   const seen = new Set(tree.map((a) => markOf(doc, a)));
   return [...tree, ...goal.filter((a) => !seen.has(markOf(doc, a)) && !!seen.add(markOf(doc, a)))];
-}
-/**
- * 狙いの MOD だけを残した品 (外れの MOD は木では中身が見えないので数えない。遊びごとの上書き E-107)。
- * 狙いの MOD かはエンジンの aimHits (段は問わない = 下限 0、同じ系統で文も同じ物も)
- */
-export function aimOnly(data: PatchData, item: StageItem, aims: readonly Aim[], named?: ReadonlySet<string> | null): StageItem {
-  // named = 箱のカードで名前の出ている MOD (☑ の組、発現した MOD も入る)。狙いでなくても中身が見えているので数える (11-14 オーナー「発現MODの、名前ありにも対応させてくれ」)
-  // 「いずれか」の狙いは火・冷気・雷のどれで付いても狙いの MOD (スイッチ fluxBtn。前は借りた元素 = 仮の火だけで見て、冷気・雷で付いた品にフラックスが打てなかった。
-  // 11-26 オーナー「仮で置いてる火耐性全て削除して…いずれか耐性で処理してくれ」、S-31k ③)
-  const ids = [...aims.flatMap((a) => (a.anyEle && flag("fluxBtn") ? anyEleIds(data, a.modId) : [a.modId])), ...(named ?? [])];
-  const keep = (m: StageMod): boolean => ids.some((modId) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true }));
-  return { ...item, prefixes: item.prefixes.filter(keep), suffixes: item.suffixes.filter(keep) };
 }
 /**
  * フラックスの後の ☑ (名前の印): 狙いの MOD を変えた先も狙いのまま (カードで「外れ MOD」と出さない)。打つ前の品に無く後に付いている完成形の狙いの MOD を足す。
@@ -44,15 +30,12 @@ export function aimOnly(data: PatchData, item: StageItem, aims: readonly Aim[], 
 export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<string>, before: StageItem | null | undefined, item: StageItem): string[] {
   if (!before) return [];
   const on = (it: StageItem, modId: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true }));
+  // 「いずれか」の印は火・冷気・雷のどれで付いていても (仮の火だけで見ない、S-31k ③)。印の MOD が変わったか = 打つ前の印の MOD が打った後の品に同じ modId で無い
   // 印は札の印 (「いずれか」は ele:<番号>、tree-ele-mark)。品で引く時だけ札の modId に戻す
-  const onMark = (it: StageItem, id: string): boolean => { const m = markModId(doc, id); return !!m && on(it, m); };
-  if (flag("fluxBtn")) {
-    // 「いずれか」の印は火・冷気・雷のどれで付いていても (仮の火だけで見ない、S-31k ③)。印の MOD が変わったか = 打つ前の印の MOD が打った後の品に同じ modId で無い
-    const idsOf = (id: string): string[] => { const m = markModId(doc, id); return !m ? [] : isEleMark(id) ? anyEleIds(data, m) : [m]; };
-    const marked = [...before.prefixes, ...before.suffixes].filter((m) => [...prev].some((id) => idsOf(id).some((x) => aimHits(m, { modId: x, minTierIndex: 0 }, { data, sameText: true }))));
-    const after = [...item.prefixes, ...item.suffixes];
-    if (!marked.some((m) => !after.some((x) => aimHits(x, { modId: m.modId, minTierIndex: 0 }, { data })))) return [];
-  } else if (![...prev].some((id) => onMark(before, id) && !onMark(item, id))) return [];
+  const idsOf = (id: string): string[] => { const m = markModId(doc, id); return !m ? [] : isEleMark(id) ? anyEleIds(data, m) : [m]; };
+  const marked = [...before.prefixes, ...before.suffixes].filter((m) => [...prev].some((id) => idsOf(id).some((x) => aimHits(m, { modId: x, minTierIndex: 0 }, { data, sameText: true }))));
+  const after = [...item.prefixes, ...item.suffixes];
+  if (!marked.some((m) => !after.some((x) => aimHits(x, { modId: m.modId, minTierIndex: 0 }, { data })))) return [];
   return fluxAims(data, doc).filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => markOf(doc, a));
 }
 /** (S-31k ⑦) 「いずれか」の狙いのある木で、品に火・冷気・雷の耐性 (「いずれか」の狙いの MOD) が付いているか */
@@ -60,13 +43,12 @@ function anyEleOn(data: PatchData, doc: TreeDoc, item: StageItem): boolean {
   const ids = fluxAims(data, doc).filter((a) => a.anyEle).flatMap((a) => anyEleIds(data, a.modId));
   return ids.length > 0 && [...item.prefixes, ...item.suffixes].some((m) => ids.some((modId) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true })));
 }
-/** 棚で打たせない理由: 狙いか名前の出ている (named) 耐性の MOD が無ければ打てない (「外れ MOD」の札の物は数えない)。フラックスでなければ null */
-export function fluxBlock(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined, key: string, named?: ReadonlySet<string> | null): string | null {
+/** 棚で打たせない理由 (フラックスの時だけ。打てるかはエンジンが見るので、木の見張りは「いずれか」の 1 つだけ)。打てるなら null */
+export function fluxBlock(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined, key: string): string | null {
   if (!fluxOn(key) || !item) return null;
-  // スイッチ fluxBtn: 木だけの見張りを置かない = 打てるかはほかのカレンシーと同じくエンジン (handProblem の useReason) だけで、品そのもの (外れ MOD の耐性も) に打つ。
+  // 木だけの見張りを置かない = 打てるかはほかのカレンシーと同じくエンジン (handProblem の useReason) だけで、品そのもの (外れ MOD の耐性も) に打つ。
   // 11-26 オーナー「フラックス関係一旦前作ったルール的なやつ削除した方がいいよ…ツリーではフラックス打てるようになったら打てるでしょ」(S-31h ⑥)
   // (S-31k ⑦、スイッチ eleNoFlux) 「いずれかの元素耐性」を狙う木では、火・冷気・雷の耐性の付いた品に打たない (いずれか + フラックスの木の道はまだ作っていない)
   if (flag("eleNoFlux" as Flag) && anyEleOn(data, doc, item)) return tr("「いずれかの元素耐性」にはフラックスを打てない (まだ作っていない)", "Fluxes can't be used on \"any elemental resistance\" yet");
-  if (flag("fluxBtn")) return null;
-  return useReason(data, aimOnly(data, item, fluxAims(data, doc), named), key, []) ? tr("変えられる耐性 MOD が無い (「外れ MOD」には打たない)", "No resistance mod to convert (not used on junk mods)") : null;
+  return null;
 }

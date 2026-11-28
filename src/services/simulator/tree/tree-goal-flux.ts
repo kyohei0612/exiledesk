@@ -9,8 +9,6 @@ import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
 import { flag, type Flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
-import { fluxBlock } from "./tree-flux";
-import { isMissMod, missAims } from "./tree-miss";
 
 /** 選べる耐性のフラックス (棚の「フラックス」の節と同じ 4 つ。変え方はエンジン) */
 export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux_chaos"] as const;
@@ -116,8 +114,8 @@ export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim;
   const out: Array<{ from: Aim; to: Aim }> = [];
   for (const a of aims) {
     if (a.fractured) continue; // フラクチャーした MOD は変わらない (E-22a)
-    // 「いずれか」は火・冷気・雷のどれでも (スイッチ fluxBtn): 借りた元素 (仮の火) がフラックスの元素と同じ時 (火炎) も、変わる元素で変えた形を狙いに
-    const ids = a.anyEle && flag("fluxBtn") ? anyEleIds(data, a.modId) : [a.modId];
+    // 「いずれか」は火・冷気・雷のどれでも: 借りた元素 (仮の火) がフラックスの元素と同じ時 (火炎) も、変わる元素で変えた形を狙いに
+    const ids = a.anyEle ? anyEleIds(data, a.modId) : [a.modId];
     for (const id of ids) {
       try {
         const one = placeMods(data, doc.base, doc.itemLevel, [{ modId: id, tier: a.tier }], mulberry32(1));
@@ -140,28 +138,13 @@ export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim;
  */
 export const goalFluxAims = (data: PatchData, doc: TreeDoc): Aim[] => goalFluxPairs(data, doc).map((x) => x.to);
 /**
- * (スイッチ fluxBtn) 完成の案内 (holdsAll) で比べる狙い = 完成形の見本の形: フラックスで変わる狙いは変えた後の狙いに替える (S-31k ③)。
- * スイッチの外・フラックスを置いていない木は完成形の狙いのまま
+ * 完成の案内 (holdsAll) で比べる狙い = 完成形の見本の形: フラックスで変わる狙いは変えた後の狙いに替える (S-31k ③)。
+ * フラックスを置いていない木は完成形の狙いのまま
  */
 export function judgeGoals(data: PatchData, doc: TreeDoc): Aim[] {
   const goals = doc.memoAims ?? [];
-  if (!flag("fluxBtn")) return goals;
   const pairs = goalFluxPairs(data, doc);
   return pairs.length ? goals.map((g) => pairs.find((x) => x.from === g)?.to ?? g) : goals;
 }
 
-/** フラックスで変わった MOD が完成形のフラックスで変えた狙いに段以上で当たるか (= 狙いどおりに変わった、カードは名前のまま) */
-export function goalFluxed(data: PatchData, doc: TreeDoc, m: StageMod, item: StageItem): boolean {
-  const ok = goalFluxAims(data, doc);
-  return ok.length > 0 && !isMissMod(m, missAims(data, ok), item);
-}
 
-/**
- * 完成の判定の前: 品が完成形 (フラックスで変えた形) にまだ合っていないか (完成にしない、S-31k ③ の前の形 = 品にまだそのフラックスで変わる狙いの MOD があれば打つ前)。
- * スイッチ fluxBtn の間は見ない (木だけの特別な判定を置かず、完成はほかの手と同じ判定。11-26 オーナー「フラックス関係一旦前作ったルール的なやつ削除した方がいいよ」)
- */
-export function fluxPending(data: PatchData, doc: TreeDoc, item: StageItem | null | undefined): boolean {
-  const key = goalFluxOf(doc);
-  if (!key || !item || flag("fluxBtn")) return false;
-  return fluxBlock(data, doc, item, key) == null;
-}
