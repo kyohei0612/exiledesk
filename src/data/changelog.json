@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.840",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、↩ の箱の下の緑の点線の写しが横に伸びて隣の手に重なり、押せなくなる事があったのを直しました。写しには残したい MOD (☑) の行を出しません",
+    "en": "Simulator tree: fixed the green dotted copy under a ↩ box stretching sideways over the next step so it could not be clicked. The copy no longer lists the mods you keep (☑)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリー: お題の完成形のカードに、自動で入るアストリッドの創造性 (ソケットと「クラフトモッドを追加で1個」の行) を出さないように。ソケットの数もベースどおりに戻しました",
+    "en": "Daily: the finished-item card no longer shows the Astrid's Creativity that is added automatically (its socket and the extra crafted mod line). The socket count now matches the base again"
+   }
+  ]
+ },
+ {
   "v": "0.1.839",
   "date": "2026-11-28",
   "items": [
@@ -956,30 +974,6 @@
     "area": "",
     "text": "シミュレーターのツリーの操作をさらに軽くしました",
     "en": "Simulator tree operations are now even faster"
-   }
-  ]
- },
- {
-  "v": "0.1.800",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのクラフト箱に投稿する時、「聖別あり難易度」にチェックを付けると、お題の MOD から 1 つ「フラクチャーできない MOD」を選べるようにしました。その品がお題になった日は、その MOD をフラクチャー予定に選べません。",
-    "en": "When posting to the Daily craft box, you can now tick \"Sanctification challenge\" and pick one mod that can't be fractured. On the day that item becomes the challenge, that mod can't be chosen for the fracture."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの貼り付けで、合金など 2 行で 1 つの MOD を読めるようにしました",
-    "en": "The simulator's paste import can now read mods written on two lines, such as Alloys"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの操作を軽くしました",
-    "en": "Simulator tree operations are now faster"
    }
   ]
  }
