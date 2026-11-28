@@ -142,7 +142,8 @@ export function rankVariants(data: PatchData, item: StageItem, aims: readonly Ai
 function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, side?: StageSide | null, goal?: WhittleGoal): Array<{ p: number; item: StageItem }> {
   const miss = missAims(data, aims);
   const w = wantedLevels(item, miss, side);
-  if (!w.length) return [{ p: 1, item }];
+  // (S-65c10、スイッチ whittleJunkPair) 外れどうしも一番低い物を乱数で決める: 消せる MOD が外れだけでも、外れが 2 つ以上なら差し替えて枝を分ける
+  if (!w.length) return junkPair() ? junkOnly(data, item, miss, side, goal) : [{ p: 1, item }];
   // 前の削減で順位の決まった箱 (④): 見本の一番低い外れの順位が鍵と同じなら、見本の MOD レベルがその順位の代わり (差し替えない)
   const junk = loose(item, side).filter((m) => isMissMod(m, miss, item));
   const code = codesOf(boxKey)[0];
@@ -153,8 +154,24 @@ function rankVariantsAll(data: PatchData, item: StageItem, aims: readonly AimLik
   // 狙いの MOD レベルも代表の品の段に頼らない (S-65c ②c): 完成形の段以上で付きうる段ごとに差し替える (MOD レベルの同じ段は 1 つ、代表の段を先に)
   const aimStates = aimVariants(data, item, miss, side);
   // 外れが上限を超える時は、外れごとに「一番低い外れの MOD レベル」と「その MOD レベルの外れ」だけを持ち回る (掛け算にしない、S-65c ②c)
-  if (free.length > FREE_MAX || aimStates.length > 1) return mergeBySignature(aimStates.flatMap((a, ai) => (free.length > FREE_MAX ? minJunkStates(data, a.item, free, miss, ai, floorsOf(item), goal) : codeStates(data, a.item, free, miss, side, floorsOf(item), goal)).map((s) => ({ ...s, p: s.p * a.p }))), miss, side);
+  // (S-65c10、スイッチ whittleJunkPair) 種類の違う外れ (冒涜とほか・プレとサフィ) が 2 つ以上ある時も同じ道: 順位の掛け算 (codeStates) は外れどうしを比べず、見本の MOD レベルの順でいつも同じ外れが消えた
+  if (free.length > FREE_MAX || aimStates.length > 1 || (junkPair() && kinds(junk) > 1)) return mergeBySignature(aimStates.flatMap((a, ai) => (free.length > FREE_MAX ? minJunkStates(data, a.item, free, miss, ai, floorsOf(item), goal) : codeStates(data, a.item, free, miss, side, floorsOf(item), goal)).map((s) => ({ ...s, p: s.p * a.p }))), miss, side);
   return codeStates(data, item, free, miss, side, floorsOf(item), goal);
+}
+/** (S-65c10) 外れどうしの差し替えのスイッチ */
+const junkPair = (): boolean => flag("whittleJunkPair" as Flag);
+/** 外れの種類 (削減で消えた時に枝の鍵が違う物 = 側・冒涜・エッセンス / 合金)。まとめ (mergeBySignature) の鍵と同じ見方 */
+const kindOf = (m: StageMod): string => `${m.side}:x${m.desecrated ? "d" : m.crafted ? "c" : ""}`;
+const kinds = (ms: readonly StageMod[]): number => new Set(ms.map(kindOf)).size;
+/**
+ * (S-65c10、スイッチ whittleJunkPair) 消せる MOD が外れだけの品 (狙いは ✦ だけ・狙いがまだ無いなど): 外れの MOD レベルは乱数なので、
+ * どの外れが一番低いかの出方ごとに差し替える (持ち回りの下限・手の段の下限は junkSubs のとおり)。要望 044de09e: 完全高貴のマナ (Lv54) と
+ * 骨で付いた冒涜の回避 (Lv70) の見本 1 つで比べ、削減でいつもマナが消えて「外れ (冒涜) が消えた」の枝が出なかった
+ */
+function junkOnly(data: PatchData, item: StageItem, miss: MissAims, side?: StageSide | null, goal?: WhittleGoal): Array<{ p: number; item: StageItem }> {
+  const junk = loose(item, side), stone = isStone(goal, item), free = junk.filter((m) => !m.crafted && !m.unrevealed && !stone(m));
+  if (junk.length < 2 || !free.length || kinds(junk) < 2) return [{ p: 1, item }];
+  return mergeBySignature(minJunkStates(data, item, free, miss, 0, floorsOf(item), goal), miss, side);
 }
 /** 差し替えた品と割合と下限 */
 type VState = { p: number; item: StageItem; fl: Map<string, number> };
@@ -273,7 +290,7 @@ function mergeBySignature(vs: ReadonlyArray<{ p: number; item: StageItem }>, mis
   const out = new Map<string, { p: number; item: StageItem; top: number }>();
   for (const v of vs) {
     const l = loose(v.item, side), lo = Math.min(...l.map(lv));
-    const key = `${lvClassOf(v.item, miss, side) ?? "-"}|${l.filter((m) => lv(m) === lo).map((m) => `${m.side}:${isMissMod(m, miss, v.item) ? "x" : m.modId}`).sort().join(",")}`, e = out.get(key);
+    const key = `${lvClassOf(v.item, miss, side) ?? "-"}|${l.filter((m) => lv(m) === lo).map((m) => (isMissMod(m, miss, v.item) ? (junkPair() ? kindOf(m) : `${m.side}:x`) : `${m.side}:${m.modId}`)).sort().join(",")}`, e = out.get(key);
     if (!e) out.set(key, { p: v.p, item: v.item, top: v.p });
     else { e.p += v.p; if (v.p > e.top) { e.top = v.p; e.item = v.item; } }
   }
