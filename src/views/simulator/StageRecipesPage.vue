@@ -13,6 +13,7 @@ import { useDismiss } from "../../utils/use-dismiss";
 import Icon from "../../components/ui/Icon.vue";
 import { useViewOnly } from "../../utils/view-only";
 import { quickSave, unsaved } from "./tree/tree-save";
+import { useSimTabFresh } from "./tree/use-sim-tab-fresh";
 import { currentTreeRecipe, currentTreeRecipeId, duplicateTreeRecipe, exportTreeRecipes, importTreeRecipes, overwriteTreeRecipe, removeTreeRecipe, renameTreeRecipe, restoreTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe, touchedAtTree, treeRecipes, type TreeRecipe } from "../../state/simulator/tree-recipes";
 import { askLeave, openTreePage, setLeaveGuard } from "../../web/page";
 import { treePage } from "../../state/web-page";
@@ -145,6 +146,7 @@ onMounted(() => { before = window.scrollY; window.scrollTo(0, 0); void seedDevRe
 // ツリーから来た作りかけの木を、ここからシミュの外へ出る時も聞く (ツリーのページと同じ。ツリーへ戻る時は聞かない。page.ts の mustAsk がツリーのページの間だけなので、今は効かない)。
 // 外へ出たら木を白紙に戻す (10-24 夜、作業中の木は持ち越さない)。ただし聞けていない間は、未保存の変更がある木は黙って消さない
 onMounted(() => setLeaveGuard((to) => !to.startsWith("page=sim-") && dirty.value, { save: () => void quickSave() }));
+useSimTabFresh(() => dirty.value); // 上のタブ「シミュレーター」で初めての形 (ベース選びの空) へ、作りかけの木なら同じ窓で聞く (U-27)
 onBeforeUnmount(() => { setLeaveGuard(null); if (!treePage.value) t.resetAll(); });
 onBeforeUnmount(() => { clearTimeout(noteT); const y = before; requestAnimationFrame(() => window.scrollTo(0, y)); });
 </script>
