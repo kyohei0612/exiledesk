@@ -14,8 +14,8 @@ const name = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`
 </script>
 
 <template>
-  <!-- (D-40c、スイッチ dailyTopB) 木の額の中の一番上 (道具の帯のすぐ上) へ移す。並びは daily-top-b.css の order -->
-  <Teleport defer to="[data-daily-play] [data-tree-page] > .g-panel" :disabled="!flag('dailyTopB' as Flag)">
+  <!-- (D-40c、スイッチ dailyTopB) 道具の帯の枠の中の上の段へ移す (枠を上へ伸ばしてタブを入れる)。並びは daily-top-b.css の order -->
+  <Teleport defer to="[data-daily-play] [data-tree-head]" :disabled="!flag('dailyTopB' as Flag)">
   <div data-daily-tree-tabs class="daily-tree-tabs" role="tablist" :aria-label="tr('挑戦のツリー', 'Challenge trees')">
     <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab daily-tree-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :data-daily-tree-tab="c.i" @click="emit('go', c.i)">
       <span>{{ name(c.i) }}</span>

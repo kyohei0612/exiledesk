@@ -33,9 +33,20 @@
 /* 帯と木の額の間を詰める (額の外のタブの段は無い) */
 .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] { padding-top: 26px; }
 
-/* ② タブは額 (.g-panel、縦の flex) の一番上。道具の帯 [data-tree-head] の左端にそろえ、下の縁を道具の帯の上の縁に付ける */
+/* ② 道具の帯の枠 ([data-tree-head]、右端の丸い飾りの付いた石の帯) を上へ伸ばし、上の段にタブ・下の段に道具 (オーナー 11-28「ここの中に入れて枠上に延ばそうか」)。
+   帯の絵は 2 つの欄 (look.css の div:nth-child(1)・(2) の ::before) から箱そのものへ移し、2 段で 1 枚の枠に見せる。木の額は帯のすぐ下から (縦の枠を残り時間の下まで伸ばす) */
 [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel { padding-top: 2px; }
-[data-daily-play][data-daily-top-b] .g-panel > .daily-tree-tabs { order: -5; margin: 0 0 -8px; padding: 0; gap: 4px; align-items: flex-end; position: relative; z-index: 2; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] { position: relative; isolation: isolate; padding-top: 10px; padding-left: 12px; }
+/* 右の欄が開いている間は、板の中の物と同じく欄の分だけ右を空ける (side-top.css の padding-right)。枠の絵も欄の手前で止める */
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel[data-tree-side-open] > [data-tree-head]::before { right: calc(var(--st-w, 0px) + 8px); }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; filter: var(--skin-art, none);
+  background: url("/ui-art/title-l.webp") left top / auto 100% no-repeat, url("/ui-art/title-r.webp") right top / auto 100% no-repeat, url("/ui-art/title-m.webp") left top / auto 100% repeat-x;
+}
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] > div:nth-child(1)::before,
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] > div:nth-child(2)::before { display: none; }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] > div:nth-child(1) { padding-left: 0; }
+[data-daily-play][data-daily-top-b] [data-tree-head] > .daily-tree-tabs { order: -5; grid-column: 1 / -1; margin: 0; padding: 0 0 0 36px; gap: 4px; align-items: flex-end; }
 [data-daily-play][data-daily-top-b] .daily-tree-tab { min-height: 34px !important; padding: 0 18px !important; font-size: 14px !important; }
 [data-daily-play][data-daily-top-b] .daily-tree-tab-sub { font-size: 12px; }
 
