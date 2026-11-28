@@ -53,6 +53,8 @@ import TreeRunBar from "./TreeRunBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag, type Flag } from "../../../web/release-flags"; import WebFooter from "../../../web/WebFooter.vue"; import { confirmFocus, confirmOpening } from "./confirm-focus";
 /** (S-94k2、スイッチ barRight) 新規〜白紙は 1 行目の右端、押した後に出る物は 2 行目の右端 */
 const barR = flag("barRight");
+/** (S-94k3、スイッチ barOne) 2 行目は最終チェック〜白紙の 1 列の組、回している間・押した後に出る物は 1 行目の割合の札の右 (barR の 2 つの組の置き場を入れ替える) */
+const barO = barR && flag("barOne");
 /** (S-71b ㉕、スイッチ treeNoHas) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
 const noHas = flag("treeNoHas"); const mapOn = ref(false);
 /** (S-94hx2 ③、スイッチ narrowTree) 1 行目の右端の道具は入らない幅だけ折り返す (前は 390 の窓で右端が切れた)。入る幅は前と同じ 1 行 */
@@ -408,11 +410,13 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <TreeFlowSteps :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
         <DataNote v-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
-        <!-- (S-94k2、barRight) 新規・コピー・MOD 一覧・戻す・白紙は 1 行目の右端 (中身が変わらない行なので、回しの前後・タブの数で動かない。オーナー 11-26「割合費用目安の右がいいね」) -->
-        <span v-if="barR" data-tree-bar-tools :class="BAR_TOOLS_WRAP" class="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0"><!-- 背は 2 行目と同じ 26px -->
+        <!-- (S-94k2・S-94k3、barRight・barOne) 新規・コピー・MOD 一覧・戻す・白紙は 1 行目の右端 (中身が変わらない行なので、回しの前後・タブの数で動かない。オーナー 11-26「割合費用目安の右がいいね」) -->
+        <Teleport defer to="[data-tree-bar-tools-at]" :disabled="!barO"><!-- (S-94k3、barOne) 2 行目の組の右へ移す -->
+        <span v-if="barR" data-tree-bar-tools :class="barO ? '' : BAR_TOOLS_WRAP" class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0" :style="barO ? undefined : { marginLeft: 'auto' }"><!-- 背は 2 行目と同じ 26px -->
           <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" add-only @switched="onSwitched" /><TreeTabs mod-only />
           <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
-        </span>
+        </span></Teleport>
+        <span v-show="barO" data-tree-bar-right-at class="ml-auto flex min-w-0 flex-[1_1_0%] items-center justify-end gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]" /><!-- (S-94k3) 回している間・押した後に出る物の置き場 (1 行目の割合の札の右) -->
       </div>
       <!-- 帯は 1 行 (10-26 夜オーナー「1 行で表示させてくれ」「必要なのは下段」「テストで回すと 100 人で回すは上の枠内上部でおけ」): 穴チェック・足りない所・100 人回す・結果、タブ、道具。
            幅で形を変えない (字を短くしない・隠さない)。入らない幅は帯の中を横に送る (11-08 夜オーナー「pxみじけーやつは苦労させろ精神」、S-94g)。名前・保存・レシピは右の列の完成形の窓の下。ベースが無い空の形の間は「レシピ ▾」と「メモ」だけ (10-23 オーナー) -->
@@ -428,10 +432,11 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         </template>
         <!-- ベースが無い空の形でも、ほかの木があればタブを出す (前の木へ戻れない行き止まりだった、10-24 夜オーナー「一方通行が多い」) -->
         <TreeTabs v-if="!t.needBase.value || t.tabDocs.value.length > 1" compact no-mod :no-add="barR" :class="'shrink-0'" @switched="onSwitched" />
-        </div>
-        <!-- (S-94k2、barRight) 押した後に出る物 (合格の札・歩き / 結果の文・飛ばす・中止・結果のまとめ) は 2 行目の右端に寄せる。文は … で切り、ボタンは切らない -->
-        <span v-if="barR && !t.needBase.value" data-tree-bar-right class="ml-auto flex min-w-[16rem] flex-[1_1_0%] items-center justify-end gap-1.5"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
-          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span>
+        </div><span v-show="barO" data-tree-bar-tools-at class="contents" />
+        <!-- (S-94k2・S-94k3、barRight・barOne) 押した後に出る物 (合格の札・歩き / 結果の文・飛ばす・中止・結果のまとめ) は 2 行目の右端に寄せる。文は … で切り、ボタンは切らない -->
+        <Teleport defer to="[data-tree-bar-right-at]" :disabled="!barO"><!-- (S-94k3、barOne) 1 行目の割合の札の右へ移す -->
+        <span v-if="barR && !t.needBase.value" data-tree-bar-right class="flex items-center justify-end gap-1.5" :class="barO ? 'min-w-0 flex-1' : 'ml-auto min-w-[16rem] flex-[1_1_0%]'"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
+          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span></Teleport>
         <!-- 戻す・やり直し・白紙は送りの外 (いつも見える。1280 未満の窓で送りの後ろに隠れた、猿 21 11-16) -->
         <span v-if="!barR" class="flex shrink-0 items-center"><TreeTabs mod-only /></span>
         <span v-if="!barR" ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
