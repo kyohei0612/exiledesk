@@ -33,7 +33,7 @@ const chance = computed(() => (sanctifyK.value != null ? `${(sanctifyChanceAtLea
 </script>
 
 <template>
-  <div v-if="show" class="mt-0.5 flex max-w-[210px] flex-wrap items-center justify-center gap-1 text-[10px] leading-none text-white/60 max-md:text-[11px]" data-omen-tune @click.stop>
+  <div v-if="show" class="mt-0.5 flex max-w-[210px] flex-wrap items-center justify-center gap-1 text-[10px] leading-none text-white/60 vo:text-[11px]" data-omen-tune @click.stop>
     <template v-if="k === CAT">
       <label class="flex items-center gap-1" :title="tr(`カタリストの品質 1% ごとに、対応する MOD の重みへ足す倍率。既定 ${CATALYSING_PER_PCT} は Craft of Exile の式 (ゲームに数字は無く未確認)。20% を超えた分は ${CATALYSING_OVER_RATIO} 倍`, `Added to the weight of matching mods per 1% Catalyst quality. Default ${CATALYSING_PER_PCT} is Craft of Exile's formula (no in-game number, unverified). Above 20% counts at ${CATALYSING_OVER_RATIO}x`)">
         <DataNote mark :hint="[tr('ゲームは触媒の高貴の倍率を公表していない', 'The game does not publish the Catalysing Exaltation multiplier'), tr(`既定 ${CATALYSING_PER_PCT} は Craft of Exile の式 (ゲームで未確認)`, `Default ${CATALYSING_PER_PCT} is Craft of Exile's formula (unverified in game)`), tr('ここで自分の値に変えられる', 'You can change it here')]" />

@@ -421,4 +421,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--exile-color-ch
 .tbtn:disabled { opacity: 0.35; cursor: not-allowed; }
 .tbtn.on { border-color: rgba(239, 90, 70, 0.75); background: rgba(160, 40, 30, 0.35); color: var(--exile-color-btn-on-text); }
 .tbtn-top .kbd { margin-left: 6px; padding: 0 4px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px; font-size: 9.5px; line-height: 14px; opacity: 0.6; }
-@media (max-width: 1279px) { :root:root .tbtn { height: 34px; padding: 0 12px; font-size: 12px; } } /* U-53 */
+@media (max-width: 1279px) { :root:root:not([data-tree-build]) .tbtn { height: 34px; padding: 0 12px; font-size: 12px; } } /* U-53。木を組む画面の中は PC の大きさ (U-53e ④) */

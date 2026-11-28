@@ -18,10 +18,10 @@ function watchPointer(): void {
 </script>
 
 <script setup lang="ts">
-import { usePhone } from "../../../utils/use-phone";
+import { usePhoneShape } from "../../../utils/phone-shape";
 
 defineProps<{ /** 持っている物の絵 (null・空なら出さない) */ src?: string | null }>();
-const phone = usePhone();
+const phone = usePhoneShape();
 watchPointer();
 </script>
 

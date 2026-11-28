@@ -140,7 +140,7 @@ void loadBoot().then((b) => { visitors.value = b?.visitors ?? null; });
 const DESIGN_WIDTH = 1660;
 const frame = ref({ w: DESIGN_WIDTH, h: 900 });
 /**
- * スマホ (幅 768 CSS px 未満): 縮めずに等倍で、縦に積む並び (2026-10-08 オーナー「1080×1920 で表示頑張って作るか」「横スクロールは無しで調整」)。
+ * スマホの形 (幅 1280 CSS px 未満、U-53): 縮めずに等倍で、縦に積む並び (2026-10-08 オーナー「1080×1920 で表示頑張って作るか」「横スクロールは無しで調整」)。
  * 前は 0.55 倍まで縮めていて、字が 6 px ほどで読めなかった
  */
 const phone = ref(false);
@@ -203,7 +203,7 @@ watch(() => wantPc(), (on) => {
       <!-- 強制更新 (U-35): スマホは新しい版の合図が来た時だけ、本日の人数の所を絵と名前のボタンに替える (U-52 の 1 段のまま、幅を増やさない) -->
       <button v-if="phone && FORCE_ON && forceReady" type="button" data-rec-part="header-update" class="g-btn sm text-[var(--exile-color-accent-focus)]" :class="PHONE_ICON" :title="tr('新しい版に更新 (今の所はそのまま戻ります)', 'Update to the new version (you come back to where you are)')" :aria-label="tr('更新する', 'Update')" @click="forceReload"><Icon name="rotate" class="size-4" /><span :class="PHONE_LABEL">{{ tr("更新", "Update") }}</span></button>
       <span v-if="phone" class="ml-auto shrink-0 max-[374px]:[&_button]:!px-1.5" data-rec-part="header-lang"><LangSwitch /></span>
-      <!-- 1024 px 未満は飾りの札 (画面名・アプリ版) を出さない (768 px で帯が詰まって「日本語」が縦に折れた。2026-10-13) -->
+      <!-- 飾りの札 (画面名・アプリ版) は出さない (前は 1024 px 未満で隠していた。768 px で帯が詰まって「日本語」が縦に折れた、2026-10-13) -->
       <!-- siteLook の入では出さない (U-49、オーナー 11-03「あとここクラフトステージはずしておｋいらんからな」) -->
       <!-- 本日の訪問者 (9:00 から、1 時間ごとに数え直す。2026-10-11 オーナー)。数えられていない時は出さない -->
       <!-- 録画モードは訪問者を隠すので、右寄せの押さえだけ置く -->

@@ -71,9 +71,9 @@ const sel = "h-6 cursor-pointer rounded border border-white/15 bg-black/60 px-1 
  * 「種類を選ぶ」だけが 2 行目に落ちていた。種類の欄・% の欄・最小 / 最大の脇を詰めて品質系を 1 行に、2 行目は付与スキル (M-05) だけにする。スマホの狭い幅は今どおり折り返す
  */
 // スマホは字が大きいので詰めない (詰めると「種類を選」で切れた)。md 以上だけ
-const wbtnQ = wbtn.replace("px-1.5", "px-1.5 md:px-1");
-const pctW = "w-10 md:w-8";
-const typeW = "w-[7rem] md:w-[5.75rem]";
+const wbtnQ = wbtn.replace("px-1.5", "px-1.5 pcv:px-1");
+const pctW = "w-10 pcv:w-8";
+const typeW = "w-[7rem] pcv:w-[5.75rem]";
 </script>
 
 <template>

@@ -17,7 +17,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type Compo
 import { tr } from "../../i18n/lang";
 import { PAGES_ON, treePage, dailyPage } from "../../state/web-page";
 import { closeTreePage, openDailyPage, openSkinsPage, openTreePage, topOfPage } from "../../web/page";
-import { usePhone } from "../../utils/use-phone";
+import { usePhoneShape } from "../../utils/phone-shape";
 
 type Mode = "hand" | "sim";
 const props = defineProps<{ active?: Mode | null }>();
@@ -31,7 +31,7 @@ const seen = ref(false);
 const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => (seen.value = !!root.value?.getClientRects().length)) : null;
 watch(root, (el, old) => { if (old) ro?.unobserve(old); if (el) ro?.observe(el); else seen.value = false; });
 onBeforeUnmount(() => ro?.disconnect());
-const phone = usePhone();
+const phone = usePhoneShape();
 const on = computed((): Mode | null => (props.active !== undefined ? props.active : treePage.value ? "sim" : "hand"));
 /** デイリーのページではデイリーのタブを選んだ見た目に (スイッチ siteLook。大きい題の帯を出さないので、今どこかはタブで示す。U-49) */
 const dailyOn = computed(() => !!dailyPage.value);
@@ -48,15 +48,15 @@ const EXTRA = PAGES_ON;
 /** デイリーの挑戦中にほかの画面へ移った時の「挑戦へ戻る」札 (D-37g)。PC はタブの並びの右、スマホの形はタブの右に入らないので WebApp の細い帯。スイッチ daily の下 */
 const goingFile = Object.values(import.meta.glob<{ default: Component }>("../../views/daily/DailyGoingPill.vue"))[0];
 const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
-const TAB_S = "g-tab min-w-[120px] !inline-flex max-md:min-w-0 max-md:flex-1 max-md:!px-1 max-md:!text-[12px]";
-const TAB = "g-tab min-w-[170px] gap-1.5 !inline-flex max-md:min-w-0 max-md:flex-1 max-md:!px-1 max-md:!text-[12px]";
+const TAB_S = "g-tab min-w-[120px] !inline-flex vo:min-w-0 vo:flex-1 vo:!px-1 vo:!text-[12px]";
+const TAB = "g-tab min-w-[170px] gap-1.5 !inline-flex vo:min-w-0 vo:flex-1 vo:!px-1 vo:!text-[12px]";
 </script>
 
 <template>
   <!-- スマホは 1 段に 3 つまで折り返し、余った段は広げて埋める (2 つなら 2 列・5 つなら 3 + 2、空き枠を出さない。オーナー 10-25「2 列にしてから出して」)。slot のタブにも効くよう子に付ける -->
   <!-- 外の箱はタブの並び + 右の「挑戦へ戻る」札 (D-37g)。札はタブと縦の真ん中を揃える -->
-  <div v-if="shown" ref="root" class="inline-flex flex-wrap items-center gap-x-4 gap-y-1 max-md:flex max-md:w-full">
-    <div data-mode-tabs class="inline-flex min-w-0 flex-wrap gap-1 max-md:flex max-md:w-full" :class="EXTRA ? 'max-md:[&>*]:!grow max-md:[&>*]:!basis-[calc((100%-0.5rem)/3)]' : ''" role="tablist">
+  <div v-if="shown" ref="root" class="inline-flex flex-wrap items-center gap-x-4 gap-y-1 vo:flex vo:w-full">
+    <div data-mode-tabs class="inline-flex min-w-0 flex-wrap gap-1 vo:flex vo:w-full" :class="EXTRA ? 'vo:[&>*]:!grow vo:[&>*]:!basis-[calc((100%-0.5rem)/3)]' : ''" role="tablist">
       <button type="button" role="tab" data-mode-tab="hand" :aria-selected="on === 'hand'" :class="[TAB, on === 'hand' ? 'on' : '']" @click="pick('hand')">{{ tr("エミュレーター", "Emulator") }}</button>
       <button type="button" role="tab" data-mode-tab="sim" :aria-selected="on === 'sim'" :class="[TAB, on === 'sim' ? 'on' : '']" @click="pick('sim')">
         {{ tr("シミュレーター", "Simulator") }}<span class="text-[10px] font-normal opacity-70" :title="tr('作り込み中の機能', 'Still in development')">β</span>

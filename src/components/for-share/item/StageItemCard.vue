@@ -31,7 +31,7 @@ import RuneforgedRows from "./RuneforgedRows.vue";
 import { vFitText } from "../../../utils/fit-text";
 import type { RowTag, RowToggle } from "./stage-item-row-tag";
 import { TIER } from "../../../state/for-share/tier-word";
-import { isPhoneWidth } from "../../../utils/use-phone";
+import { isPhoneShape } from "../../../utils/phone-shape";
 import { shownModText } from "./base-values";
 import { modRangeTail } from "./mod-range";
 import { flag } from "../../../web/release-flags";
@@ -55,9 +55,9 @@ const ROW_TAG_TEXT: Record<RowTag["tone"], string> = { bad: "text-orange-400" /*
 const isDoomed = (m: StageMod): boolean => !!props.doomed?.includes(m.modId);
 /** 行の × (rowRemove)。removable の × がある時・持っている時・未発現には出さない */
 const rowX = (m: StageMod): boolean => !!props.rowRemove && !props.removable && !props.holding && !m.unrevealed;
-const ROW_X = "rounded px-1 text-[12px] leading-none text-rose-300/80 opacity-0 transition-opacity hover:bg-rose-500/20 hover:text-rose-200 focus-visible:opacity-100 max-md:px-2 max-md:py-1 max-md:text-[15px] max-md:opacity-50";
+const ROW_X = "rounded px-1 text-[12px] leading-none text-rose-300/80 opacity-0 transition-opacity hover:bg-rose-500/20 hover:text-rose-200 focus-visible:opacity-100 vo:px-2 vo:py-1 vo:text-[15px] vo:opacity-50";
 /** 行の左 (P / S) と右 (↓・確率・×) の枠は同じ幅。MOD の文がカードの真ん中に来る (2026-10-17 オーナー「全体的に左に寄ってる、MOD は真ん中、→ に %、← に P,S」) */
-const sideColW = computed(() => (props.removable ? "w-[4.5rem] max-md:w-[5.25rem]" : props.tightTier ? (props.tierAtLeast ? "w-9 whitespace-nowrap" : "w-6") : props.tierAtLeast ? "w-[4.25rem] max-md:w-[3.5rem] whitespace-nowrap" : "w-[3rem] max-md:w-[3rem]")); // ↓ を外した分 (2026-10-17) 細く
+const sideColW = computed(() => (props.removable ? "w-[4.5rem] vo:w-[5.25rem]" : props.tightTier ? (props.tierAtLeast ? "w-9 whitespace-nowrap" : "w-6") : props.tierAtLeast ? "w-[4.25rem] vo:w-[3.5rem] whitespace-nowrap" : "w-[3rem] vo:w-[3rem]")); // ↓ を外した分 (2026-10-17) 細く
 /** modsOnly (シミュのツリーの箱の中の小さなカード) は左の列を P1 が入る幅に (2026-10-26 オーナー「枠両端余ってんね空白なんで？」)。右にも同じ幅の空きを置いて文をカードの真ん中に (完成形のアイテムと同じ形、10-26 夜オーナー「ここだけアイテムの形にして」) */
 const leftColW = computed(() => (props.modsOnly && !props.removable && !props.tierAtLeast ? "w-7" : sideColW.value));
 /** 未発現の行の崩れた文字。どの行も同じ並び・同じフォント (行ごとに変えると形がばらばらで気持ち悪い。2026-10-17 オーナー) */
@@ -112,7 +112,7 @@ const TONE = {
 const tone = computed(() => TONE[props.item.rarity]);
 /** カーソルが乗っている物 (今できることの帯の出し分け) */
 const hover = ref<"mod" | "rune" | null>(null);
-const phoneW = isPhoneWidth();
+const phoneW = isPhoneShape();
 const hint = computed((): string => {
   if (props.note) return props.note;
   if (props.holding) return phoneW ? tr("押すと使う (下の帯の「使う」でも)", "Tap to use (or “Use” in the bar below)") : tr("押すと使う · 右クリック / Esc で手放す", "Click to use · Right-click / Esc to drop");
@@ -269,7 +269,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
 
 <template>
   <div
-    data-stage-card class="st-card relative w-[480px] max-md:w-full select-none border bg-card-bg shadow-[0_0_30px_rgba(0,0,0,0.6)] transition"
+    data-stage-card class="st-card relative w-[480px] vo:w-full select-none border bg-card-bg shadow-[0_0_30px_rgba(0,0,0,0.6)] transition"
     :style="{ ...(minH ? { minHeight: `${minH}px` } : {}), ...(width ? { width: `${width}px` } : {}) }"
     :class="[tone.frame, holding ? 'cursor-pointer ring-2 ring-amber-400/70 hover:ring-amber-300' : '', item.destroyed ? 'stage-destroyed' : '']"
     @click="holding && emit('use')"
@@ -350,8 +350,8 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
           </span>
           <!-- 暗黙はティアが無いので、値を範囲の中で上下するボタン (MOD の行の ↓ の位置。2026-10-12 オーナー) -->
           <span v-if="removable && t.ranges.length" class="flex shrink-0 items-center gap-0.5">
-            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 max-md:px-2 max-md:py-1" :disabled="!stepImplicit(t, -1)" :title="tr('値を 1 下げる', 'Lower by 1')" @click.stop="emit('implicit', i, stepImplicit(t, -1)!)">▼</button>
-            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 max-md:px-2 max-md:py-1" :disabled="!stepImplicit(t, 1)" :title="tr('値を 1 上げる', 'Raise by 1')" @click.stop="emit('implicit', i, stepImplicit(t, 1)!)">▲</button>
+            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 vo:px-2 vo:py-1" :disabled="!stepImplicit(t, -1)" :title="tr('値を 1 下げる', 'Lower by 1')" @click.stop="emit('implicit', i, stepImplicit(t, -1)!)">▼</button>
+            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 vo:px-2 vo:py-1" :disabled="!stepImplicit(t, 1)" :title="tr('値を 1 上げる', 'Raise by 1')" @click.stop="emit('implicit', i, stepImplicit(t, 1)!)">▲</button>
           </span>
           <span v-else class="shrink-0" :class="tightTier ? 'w-6' : 'w-7'" />
         </p>
@@ -421,14 +421,14 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <span v-if="look(r.m).tag" class="whitespace-nowrap align-middle text-[10px] opacity-80" :class="modsOnly ? 'st-mo-tag ml-1' : 'ml-1.5'">{{ look(r.m).tag }}</span>
             <span v-for="t in r.tags" :key="t" class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] not-italic" :class="TAG_STYLE[t]!.cls">{{ tagLabel(t) }}</span>
             <!-- 押せる札 (rowToggles): 文の続きなので、入らなければ v-fit-text が文と一緒に字を縮め、下限でも入らなければ行の下へ折る (メモ feedback-shrink-then-wrap) -->
-            <button v-if="toggleOf(r.m)" type="button" data-row-toggle :aria-pressed="toggleOf(r.m)!.on" :disabled="toggleOf(r.m)!.disabled" class="g-plain ml-1.5 inline-block whitespace-nowrap rounded border px-1.5 py-px align-middle font-sans text-[10px] leading-[1.4] not-italic transition disabled:cursor-not-allowed disabled:opacity-35 max-md:px-2 max-md:py-0.5 max-md:text-[11px]" :class="toggleOf(r.m)!.on ? 'border-amber-300/70 bg-amber-500/25 text-amber-100' : 'border-white/20 bg-black/40 text-white/70 hover:border-amber-300/50 hover:text-white/90'" :title="toggleOf(r.m)!.title" @click.stop="emit('toggle', r.m.modId)" @contextmenu.stop>{{ toggleOf(r.m)!.text }}</button>
+            <button v-if="toggleOf(r.m)" type="button" data-row-toggle :aria-pressed="toggleOf(r.m)!.on" :disabled="toggleOf(r.m)!.disabled" class="g-plain ml-1.5 inline-block whitespace-nowrap rounded border px-1.5 py-px align-middle font-sans text-[10px] leading-[1.4] not-italic transition disabled:cursor-not-allowed disabled:opacity-35 vo:px-2 vo:py-0.5 vo:text-[11px]" :class="toggleOf(r.m)!.on ? 'border-amber-300/70 bg-amber-500/25 text-amber-100' : 'border-white/20 bg-black/40 text-white/70 hover:border-amber-300/50 hover:text-white/90'" :title="toggleOf(r.m)!.title" @click.stop="emit('toggle', r.m.modId)" @contextmenu.stop>{{ toggleOf(r.m)!.text }}</button>
             <span v-if="tagOf(r.m) && !tagOf(r.m)!.replace" data-row-tag class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] font-sans not-italic" :class="ROW_TAG_TONE[tagOf(r.m)!.tone]" :title="tagOf(r.m)!.title">{{ tagOf(r.m)!.text }}</span>
           </span>
           <!-- 右端 (↓・確率・×) は行ごとに中身が違うので枠の幅を決めておき、真ん中の文字をどの行もそろえる (2026-10-17 オーナー「% が無いからずれた、枠幅決めて中央ぞろえ」) -->
           <span v-if="!modsOnly || removable || chanceOf(r.m) != null" class="flex shrink-0 items-center justify-end gap-1" :class="sideColW">
             <!-- ↓ (MOD 一覧のこの行へ) は外した。行を押すと MOD 一覧のその行を枠で囲んで見せる (2026-10-17 オーナー「この矢印めっちゃ気になる、MOD クリックでその挙動に」) -->
             <span v-if="chanceOf(r.m) != null" data-rec-part="odds" class="w-11 text-right text-[11px] tabular-nums" :class="isRareChance(chanceOf(r.m)!) ? 'font-bold text-amber-300' : 'text-[var(--exile-color-text-tertiary)]'" :title="tr(`付いた瞬間に、この${TIER}が付く確率 (その${TIER}の重み ÷ この手で付きうる全部の重み)`, 'Chance this tier rolled when it was added (tier weight ÷ total weight of everything that step could add)')">{{ fmtChance(chanceOf(r.m)!) }}</span>
-            <button v-if="removable && !r.m.unrevealed" type="button" class="rounded px-1 text-[12px] leading-none text-rose-300/70 hover:bg-rose-500/20 hover:text-rose-200 max-md:px-2 max-md:py-1 max-md:text-[16px]" :title="tr('この MOD を外す (費用 0、1 手戻すで戻る)', 'Remove this mod (free, Undo brings it back)')" @click.stop="emit('remove', r.m.modId)">×</button>
+            <button v-if="removable && !r.m.unrevealed" type="button" class="rounded px-1 text-[12px] leading-none text-rose-300/70 hover:bg-rose-500/20 hover:text-rose-200 vo:px-2 vo:py-1 vo:text-[16px]" :title="tr('この MOD を外す (費用 0、1 手戻すで戻る)', 'Remove this mod (free, Undo brings it back)')" @click.stop="emit('remove', r.m.modId)">×</button>
           </span>
           <span v-else class="shrink-0" :class="leftColW" />
           <!-- rowRemove の × は右端に重ねる (列の幅・真ん中の文字の位置を変えない) -->
@@ -459,7 +459,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
     </div>
     <!-- 今できることの帯 (カードのすぐ下、場所は固定)。持っている時・MOD / ルーンに乗せた時・何もしていない時で出し分ける
          (2026-10-10 オーナー「持った時右クリで解除とか出してくれてるのめっちゃ親切、できること全部その欄に、MOD にカーソル合わしたら右クリックでフラクチャーとか」) -->
-    <p v-if="hint" data-rec-part="card-hint" class="absolute -bottom-6 left-0 right-0 truncate text-center text-[11px] max-md:static max-md:mt-1 max-md:overflow-visible max-md:whitespace-normal" :class="holding ? 'text-amber-200/90' : 'text-white/45'">{{ hint }}</p>
+    <p v-if="hint" data-rec-part="card-hint" class="absolute -bottom-6 left-0 right-0 truncate text-center text-[11px] vo:static vo:mt-1 vo:overflow-visible vo:whitespace-normal" :class="holding ? 'text-amber-200/90' : 'text-white/45'">{{ hint }}</p>
   </div>
 </template>
 

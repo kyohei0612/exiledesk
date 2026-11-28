@@ -163,8 +163,8 @@ onBeforeUnmount(holdCancel);
   <button
     v-bind="$attrs"
     type="button"
-    class="group relative flex flex-col items-center text-[10px] md:text-[11px] transition max-md:text-[11px]"
-    :class="[bare ? 'w-[58px] shrink-0' : 'w-[74px] md:w-[80px] px-0.5 pb-1 max-md:w-[calc(25vw-1.6rem)] max-md:min-w-[60px]', on && !omen ? 'text-[var(--exile-color-text-title)]' : '', (reason && !omenBlocked) || (omenNo && !on) ? 'opacity-35' : '', omenNo && !on ? 'cursor-not-allowed' : '', infoOn ? 'select-none [-webkit-touch-callout:none]' : '']"
+    class="group relative flex flex-col items-center text-[10px] pcv:text-[11px] transition vo:text-[11px]"
+    :class="[bare ? 'w-[58px] shrink-0' : 'w-[74px] pcv:w-[80px] px-0.5 pb-1 vo:w-[calc(25vw-1.6rem)] vo:min-w-[60px]', on && !omen ? 'text-[var(--exile-color-text-title)]' : '', (reason && !omenBlocked) || (omenNo && !on) ? 'opacity-35' : '', omenNo && !on ? 'cursor-not-allowed' : '', infoOn ? 'select-none [-webkit-touch-callout:none]' : '']"
     :aria-disabled="omenNo && !on ? 'true' : undefined"
     :aria-label="`${nameOf(k)}${reason ? ` — ${reason}` : ''}`"
     :data-key="k"
@@ -181,23 +181,23 @@ onBeforeUnmount(holdCancel);
   >
     <!-- 枠はゲームの両替所の枠 (持っている時は光る枠、src/styles/game-ui.css) -->
     <!-- 2026-10-10 オーナー「サイズも小さくしておｋ、ちょっと大きい」: PC は枠 68 → 56px、絵 52 → 42px -->
-    <span class="g-slot relative grid place-items-center" :class="[bare ? 'size-11' : 'size-[52px] md:size-[56px]', on ? 'on' : '', on && omen ? 'stage-omen-on' : '']">
+    <span class="g-slot relative grid place-items-center" :class="[bare ? 'size-11' : 'size-[52px] pcv:size-[56px]', on ? 'on' : '', on && omen ? 'stage-omen-on' : '']">
       <span v-if="bars" data-tier-bars :data-bars="bars" aria-hidden="true" class="pointer-events-none absolute z-[1] flex" :class="bare ? 'bottom-[3px] right-[3px] gap-[2px]' : 'bottom-1 right-1 gap-[2.5px]'"><i v-for="n in bars" :key="n" class="block rounded-[1px] bg-[#f1e3b4] shadow-[0_0_0_1px_rgba(0,0,0,0.75)]" :class="bare ? 'h-[10px] w-[2.5px]' : 'h-3 w-[3px]'" /></span>
-      <img v-if="iconOf(k)" :src="iconOf(k)" alt="" class="object-contain" :class="bare ? 'h-[34px] w-[34px]' : 'h-9 w-9 md:h-[42px] md:w-[42px]'" draggable="false" />
+      <img v-if="iconOf(k)" :src="iconOf(k)" alt="" class="object-contain" :class="bare ? 'h-[34px] w-[34px]' : 'h-9 w-9 pcv:h-[42px] pcv:w-[42px]'" draggable="false" />
       <span v-else class="grid h-9 w-9 place-items-center rounded bg-white/10 text-[16px]">◎</span>
     </span>
-    <span v-if="!bare" class="mt-0.5 flex min-h-[2.5em] items-start justify-center leading-tight"><span class="line-clamp-2 max-md:line-clamp-none text-center [overflow-wrap:anywhere] [word-break:keep-all]"><template v-for="(p, i) in nameParts(shownName)" :key="i"><wbr v-if="i" />{{ p }}</template></span></span>
-    <span v-if="corner" class="absolute right-0.5 top-0.5 rounded bg-black/60 px-1 text-[9px] text-amber-200 max-md:text-[10px]">{{ corner }}</span>
-    <span v-if="badge && badgeShown" class="absolute rounded bg-black/60 px-1" :class="[badge[2], bare ? 'right-0 top-0 whitespace-nowrap text-[8px] leading-[1.3]' : 'right-0.5 top-0.5 text-[9px] max-md:text-[10px]']">{{ tr(badge[1][0], badge[1][1]) }}</span>
-    <span v-if="omen && on" class="absolute left-0.5 top-0.5 rounded bg-orange-600/80 px-1 text-[9px] max-md:text-[10px] font-bold text-white">{{ tr("有効", "Active") }}</span>
+    <span v-if="!bare" class="mt-0.5 flex min-h-[2.5em] items-start justify-center leading-tight"><span class="line-clamp-2 vo:line-clamp-none text-center [overflow-wrap:anywhere] [word-break:keep-all]"><template v-for="(p, i) in nameParts(shownName)" :key="i"><wbr v-if="i" />{{ p }}</template></span></span>
+    <span v-if="corner" class="absolute right-0.5 top-0.5 rounded bg-black/60 px-1 text-[9px] text-amber-200 vo:text-[10px]">{{ corner }}</span>
+    <span v-if="badge && badgeShown" class="absolute rounded bg-black/60 px-1" :class="[badge[2], bare ? 'right-0 top-0 whitespace-nowrap text-[8px] leading-[1.3]' : 'right-0.5 top-0.5 text-[9px] vo:text-[10px]']">{{ tr(badge[1][0], badge[1][1]) }}</span>
+    <span v-if="omen && on" class="absolute left-0.5 top-0.5 rounded bg-orange-600/80 px-1 text-[9px] vo:text-[10px] font-bold text-white">{{ tr("有効", "Active") }}</span>
     <template v-if="!bare">
-    <span v-if="omenTag" class="mt-px block w-full line-clamp-2 max-md:line-clamp-none text-center text-[9px] max-md:text-[10px] font-semibold leading-tight text-emerald-300">{{ tr("・", "· ") }}{{ omenTag }}</span>
-    <span v-if="omenWarn" class="block w-full line-clamp-2 max-md:line-clamp-none text-center text-[9px] max-md:text-[10px] font-semibold leading-tight text-amber-300">{{ omenWarn }}</span>
-    <span v-else-if="omenBlocked" class="mt-px block w-full text-center text-[9px] max-md:text-[10px] font-semibold leading-tight text-rose-300">{{ tr("お告げで打てない", "Blocked by omen") }}</span>
+    <span v-if="omenTag" class="mt-px block w-full line-clamp-2 vo:line-clamp-none text-center text-[9px] vo:text-[10px] font-semibold leading-tight text-emerald-300">{{ tr("・", "· ") }}{{ omenTag }}</span>
+    <span v-if="omenWarn" class="block w-full line-clamp-2 vo:line-clamp-none text-center text-[9px] vo:text-[10px] font-semibold leading-tight text-amber-300">{{ omenWarn }}</span>
+    <span v-else-if="omenBlocked" class="mt-px block w-full text-center text-[9px] vo:text-[10px] font-semibold leading-tight text-rose-300">{{ tr("お告げで打てない", "Blocked by omen") }}</span>
     <span v-else-if="tag" class="mt-px w-full">
-      <span v-for="(t, i) in tag" :key="i" class="block line-clamp-2 max-md:line-clamp-none text-center text-[9px] max-md:text-[10px] font-semibold leading-tight text-emerald-300" :title="t"><!-- PC は 2 行まで (1 行で「・クリティカ…」と切れていた。2026-10-19 テスト走行)、スマホは切らずに全文 (2026-10-26 オーナー「基本スマホは省略したらダメ」) -->{{ tr("・", "· ") }}{{ t }}</span>
+      <span v-for="(t, i) in tag" :key="i" class="block line-clamp-2 vo:line-clamp-none text-center text-[9px] vo:text-[10px] font-semibold leading-tight text-emerald-300" :title="t"><!-- PC は 2 行まで (1 行で「・クリティカ…」と切れていた。2026-10-19 テスト走行)、スマホは切らずに全文 (2026-10-26 オーナー「基本スマホは省略したらダメ」) -->{{ tr("・", "· ") }}{{ t }}</span>
     </span>
-    <span v-else-if="priceOf(k)" data-rec-part="shelf-price" class="text-[9px] max-md:text-[10px] tabular-nums opacity-60">{{ displayCurrency.money(priceOf(k)) }}</span>
+    <span v-else-if="priceOf(k)" data-rec-part="shelf-price" class="text-[9px] vo:text-[10px] tabular-nums opacity-60">{{ displayCurrency.money(priceOf(k)) }}</span>
     </template>
   </button>
   <!-- still は StageCurrencyCard の外の枠 (GameItemCard) へそのまま届く (Vue の attrs の受け渡し) -->

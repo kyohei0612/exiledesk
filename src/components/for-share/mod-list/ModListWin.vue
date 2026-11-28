@@ -73,7 +73,7 @@ const sh = useHeldShares(() => {
 </script>
 
 <template>
-  <ModalShell :open="open" :title="tr('MOD 一覧', 'Mod list')" width="w-[75%] h-[75%] max-md:h-auto" body-class="min-h-0 flex-1 p-0" full-on-phone @close="emit('close')">
+  <ModalShell :open="open" :title="tr('MOD 一覧', 'Mod list')" width="w-[75%] h-[75%] vo:h-auto" body-class="min-h-0 flex-1 p-0" full-on-phone @close="emit('close')">
     <template #header>
       <span v-if="item" class="g-sec-sub min-w-0" data-mod-win-item>{{ baseNameOf(item) }}</span>
       <!-- 見る品の切り替え (箱を押している時だけ)。押していなければ素の品だけなので出さない -->
@@ -83,9 +83,9 @@ const sh = useHeldShares(() => {
       </span>
       <span v-else class="g-sec-sub shrink-0 opacity-70">{{ tr("何も付いていない状態", "nothing attached") }}</span>
     </template>
-    <div v-if="item" data-mod-win class="flex h-full min-h-0 flex-col max-xl:overflow-y-auto" @contextmenu="on && ($event.preventDefault(), off())">
+    <div v-if="item" data-mod-win class="flex h-full min-h-0 flex-col vo:overflow-y-auto" @contextmenu="on && ($event.preventDefault(), off())">
       <!-- 上: 打てるカレンシーの帯 (2 行まで、多い時は帯の中だけ送る)。押す = オン / もう一度でオフ -->
-      <div data-mod-win-shelf role="toolbar" :aria-label="tr('カレンシー (押すとその手で付く MOD だけ)', 'Currency (press to show only what it can roll)')" class="flex max-h-[106px] shrink-0 flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto border-b border-white/10 px-3 py-1.5 max-xl:max-h-none">
+      <div data-mod-win-shelf role="toolbar" :aria-label="tr('カレンシー (押すとその手で付く MOD だけ)', 'Currency (press to show only what it can roll)')" class="flex max-h-[106px] shrink-0 flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto border-b border-white/10 px-3 py-1.5 vo:max-h-none">
         <ShelfButton v-for="k in chips" :key="k" :k="k" bare :aria-pressed="on === k" :class="canUse(k) ? '' : 'cursor-not-allowed'" @pick="toggle" />
         <span v-if="!chips.length" class="text-[12px] opacity-50">{{ tr("この品に打てるカレンシーが無い", "No currency can be used on this item") }}</span>
       </div>
@@ -100,7 +100,7 @@ const sh = useHeldShares(() => {
         </template>
       </div>
       <!-- 下: エミュの MOD 一覧と同じ表 (同じ % ・同じ判定。窓の幅いっぱいなのでプレフィックス / サフィックスが横 2 列) -->
-      <div data-mod-win-table class="min-h-0 flex-1 px-3 pb-3 xl:overflow-y-auto">
+      <div data-mod-win-table class="min-h-0 flex-1 px-3 pb-3 pcv:overflow-y-auto">
         <ModTable
           overlay :data="s.data.value" :item="item"
           :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="!!sh.heldCands.value"

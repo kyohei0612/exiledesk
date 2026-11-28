@@ -23,7 +23,7 @@ import { useShelf } from "../../../state/for-share/shelf-context";
 import { bonesFor, CRAFT_RUNE_KEYS, essenceShelf, nameOfKey, OMEN_GROUPS, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
 import { TIER } from "../../../state/for-share/tier-word";
-import { isPhoneWidth } from "../../../utils/use-phone";
+import { isPhoneShape } from "../../../utils/phone-shape";
 
 const emit = defineEmits<{ hold: [key: string] }>();
 type ShelfTab = "usable" | "orb" | "essence" | "rune" | "omen";
@@ -85,7 +85,7 @@ function popPlace(r: HTMLElement, btn: HTMLElement, pop?: HTMLElement): Record<s
   const inner = scroller.value;
   const sc = inner && inner.scrollHeight > inner.clientHeight ? inner : scrollBoxOf(r);
   // スマホは画面の下に固定の帯 (持っている物 → 使う) があるので、その上までを見える所とする
-  const bar = isPhoneWidth() ? document.querySelector<HTMLElement>(".fixed.bottom-0")?.getBoundingClientRect().height ?? 0 : 0;
+  const bar = isPhoneShape() ? document.querySelector<HTMLElement>(".fixed.bottom-0")?.getBoundingClientRect().height ?? 0 : 0;
   const viewBottom = Math.min(sc ? sc.getBoundingClientRect().bottom : Infinity, window.innerHeight) - bar;
   const h = pop.getBoundingClientRect().height;
   if (b.bottom + GAP_Y + h <= viewBottom) return below;
@@ -201,7 +201,7 @@ const otherSecs = computed(() => {
   ].filter((x) => x.keys.length);
 });
 /** スマホは畳んだ節も開いた状態から (押すと畳める。2026-10-26 オーナー「基本スマホは省略したらダメ」)。PC は今どおり閉じた状態から。「今のアイテムには使えない物」は両方とも畳んだまま */
-const FOLD_PHONE = isPhoneWidth();
+const FOLD_PHONE = isPhoneShape();
 /** 押して開け閉めした節 (PC = 開いた物、スマホ = 畳んだ物) */
 const foldFlip = ref(new Set<string>());
 const foldOpen = (kind: string): boolean => foldFlip.value.has(kind) !== FOLD_PHONE;
@@ -286,7 +286,7 @@ const TABS = computed(() => (!props.full ? [] : [
         v-for="t in TABS"
         :key="t.id"
         type="button"
-        class="g-tab !min-h-[30px] !px-4 !text-[13px] max-md:!min-h-10"
+        class="g-tab !min-h-[30px] !px-4 !text-[13px] vo:!min-h-10"
         :class="tab === t.id ? 'on' : ''"
         @click="tab = t.id"
       >{{ t.label }}</button>
@@ -300,7 +300,7 @@ const TABS = computed(() => (!props.full ? [] : [
           <Disclosure v-if="sec.fold" :open="foldOpen(sec.kind ?? '')" class="text-[10px]" @update:open="toggleFold(sec.kind ?? '')" />
         </p>
         <!-- PC は升目で横幅いっぱいに均等に (右に空きを残さない。2026-10-11 オーナー「間空くぐらいなら調整して」) -->
-        <div v-if="!sec.fold || foldOpen(sec.kind ?? '')" class="flex flex-wrap gap-1.5 max-md:gap-x-1.5 md:grid md:grid-cols-[repeat(auto-fill,minmax(84px,1fr))] md:justify-items-center">
+        <div v-if="!sec.fold || foldOpen(sec.kind ?? '')" class="flex flex-wrap gap-1.5 vo:gap-x-1.5 pcv:grid pcv:grid-cols-[repeat(auto-fill,minmax(84px,1fr))] pcv:justify-items-center">
           <template v-if="isGroup(sec)">
             <template v-for="id in secItems(sec)" :key="id">
               <span v-if="groupKeys(id).length > 1" :data-ess-keys="groupKeys(id).join(' ')" @click.capture.stop="openEss(id, $event)">
@@ -327,7 +327,7 @@ const TABS = computed(() => (!props.full ? [] : [
               <span class="opacity-60">{{ sec.label }} ({{ secItems(sec).length }})</span>
               <Disclosure :open="foldOpen(sec.kind ?? '')" class="text-[10px]" @update:open="toggleFold(sec.kind ?? '')" />
             </p>
-            <div v-if="foldOpen(sec.kind ?? '')" class="flex flex-wrap gap-1.5 max-md:gap-x-1.5 md:grid md:grid-cols-[repeat(auto-fill,minmax(84px,1fr))] md:justify-items-center">
+            <div v-if="foldOpen(sec.kind ?? '')" class="flex flex-wrap gap-1.5 vo:gap-x-1.5 pcv:grid pcv:grid-cols-[repeat(auto-fill,minmax(84px,1fr))] pcv:justify-items-center">
               <template v-if="isGroup(sec)">
                 <template v-for="id in secItems(sec)" :key="id">
                   <span v-if="groupKeys(id).length > 1" :data-ess-keys="groupKeys(id).join(' ')" @click.capture.stop="openEss(id, $event)">
@@ -349,9 +349,9 @@ const TABS = computed(() => (!props.full ? [] : [
 
     <!-- 使える物を前に、使えない物は線の下に (2026-10-05)。持っているカレンシーのお告げは使える物の直後 -->
     <div v-else-if="tab === 'orb'">
-      <div class="flex flex-wrap gap-x-4 gap-y-2 max-md:gap-x-1.5">
+      <div class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
         <template v-for="g in orbSplit.usable" :key="'u' + g.kind">
-          <div class="flex flex-wrap gap-1.5 max-md:contents">
+          <div class="flex flex-wrap gap-1.5 vo:contents">
             <ShelfButton v-for="k in g.keys" :key="k" :k="k" @pick="emit('hold', $event)" />
           </div>
         </template>
@@ -360,12 +360,12 @@ const TABS = computed(() => (!props.full ? [] : [
       <div v-if="$slots.held && !holder && !anchor" class="mt-2" data-held-box><slot name="held" /></div>
       <template v-if="orbSplit.unusable.length">
         <!-- 2026-10-10 動きの揃え 3: 開く / たたむ は Disclosure に -->
-        <div class="mb-1 mt-3 border-t border-white/10 pt-2 max-md:flex max-md:min-h-10 max-md:items-center">
+        <div class="mb-1 mt-3 border-t border-white/10 pt-2 vo:flex vo:min-h-10 vo:items-center">
           <Disclosure v-model:open="unusableOpen" :rest="orbSplit.unusable.reduce((a, g) => a + g.keys.length, 0)" class="text-[11px]">{{ tr("今のアイテムには使えない物", "Not usable on this item") }} ·</Disclosure>
         </div>
-        <div v-if="unusableOpen" class="flex flex-wrap gap-x-4 gap-y-2 max-md:gap-x-1.5">
+        <div v-if="unusableOpen" class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
           <template v-for="g in orbSplit.unusable" :key="'x' + g.kind">
-            <div class="flex flex-wrap gap-1.5 max-md:contents">
+            <div class="flex flex-wrap gap-1.5 vo:contents">
               <ShelfButton v-for="k in g.keys" :key="k" :k="k" @pick="emit('hold', $event)" />
             </div>
           </template>
@@ -373,9 +373,9 @@ const TABS = computed(() => (!props.full ? [] : [
       </template>
     </div>
 
-    <div v-else-if="tab === 'essence'" class="flex flex-wrap gap-x-4 gap-y-2 max-md:gap-x-1.5">
+    <div v-else-if="tab === 'essence'" class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
       <template v-for="g in essences" :key="g.kind">
-        <div class="flex flex-wrap gap-1.5 max-md:contents">
+        <div class="flex flex-wrap gap-1.5 vo:contents">
           <ShelfButton v-for="k in groupKeys(g.kind)" :key="k" :k="k" @pick="emit('hold', $event)" />
         </div>
       </template>
@@ -391,7 +391,7 @@ const TABS = computed(() => (!props.full ? [] : [
           <p class="mb-0.5 flex items-center gap-2 text-[10px]">
             <span class="opacity-60">{{ g.label }}</span>
           </p>
-          <div class="flex flex-wrap gap-1.5 max-md:contents">
+          <div class="flex flex-wrap gap-1.5 vo:contents">
             <ShelfButton v-for="k in g.keys" :key="k" :k="k" @pick="emit('hold', $event)" />
           </div>
         </div>
@@ -403,7 +403,7 @@ const TABS = computed(() => (!props.full ? [] : [
         <div class="space-y-2">
           <div v-for="g in otherRunes" :key="'o' + g.kind">
             <p class="mb-0.5 text-[10px] opacity-60">{{ g.label }}</p>
-            <div class="flex flex-wrap gap-1.5 max-md:contents">
+            <div class="flex flex-wrap gap-1.5 vo:contents">
               <ShelfButton v-for="k in g.keys" :key="k" :k="k" @pick="emit('hold', $event)" />
             </div>
           </div>
@@ -413,10 +413,10 @@ const TABS = computed(() => (!props.full ? [] : [
 
     <div v-else>
       <p class="mb-2 flex flex-wrap items-center gap-2 text-[11px]"><span class="opacity-60">{{ tr("押すと掛けておきます (何枚でも)。打っても外れません (外す時はもう一度押す)。", "Click to activate (any number). They stay on after you craft (click again to remove).") }}</span></p>
-      <div class="flex flex-wrap gap-x-4 gap-y-2 max-md:gap-x-1.5">
+      <div class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
       <div v-for="g in OMEN_GROUPS" :key="g.kind">
         <p class="mb-0.5 text-[10px] opacity-60">{{ g.label }}</p>
-        <div class="flex flex-wrap gap-1.5 max-md:contents">
+        <div class="flex flex-wrap gap-1.5 vo:contents">
           <div v-for="k in g.keys" :key="k" class="flex flex-col items-center"><ShelfButton :k="k" omen @pick="craftStage.toggleOmen($event)" /><StageOmenTune :k="k" /></div>
         </div>
       </div>

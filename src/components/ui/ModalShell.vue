@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<{
   rec?: string;
   /** 確認の窓は他の窓の上 */
   layer?: "modal" | "confirm";
-  /** スマホ (768 px 未満) は画面いっぱい (エミュレーターの一覧の窓) */
+  /** スマホの形 (1280 未満、木を組む画面の外 = vo:、U-53e ④) は画面いっぱい (MOD 一覧の窓) */
   fullOnPhone?: boolean;
   /** 重ねずに、置いた場所にそのまま出す (Web の要望・バグを送るのページ。後ろを暗くせず、ページも止めない。2026-10-18) */
   inline?: boolean;
@@ -126,7 +126,7 @@ onBeforeUnmount(deactivate);
   <Teleport to="body" :disabled="inline">
     <div
       v-if="open"
-      :class="inline ? 'flex justify-center' : sheet ? ['fixed inset-0 flex flex-col justify-end overscroll-contain bg-black/55', sheetTop, layer === 'confirm' ? 'z-[310]' : 'z-[300]'] : ['fixed inset-0 flex items-center justify-center overscroll-contain bg-black/65 p-4', layer === 'confirm' ? 'z-[310]' : 'z-[300]', fullOnPhone ? 'max-md:items-stretch max-md:p-0' : '']"
+      :class="inline ? 'flex justify-center' : sheet ? ['fixed inset-0 flex flex-col justify-end overscroll-contain bg-black/55', sheetTop, layer === 'confirm' ? 'z-[310]' : 'z-[300]'] : ['fixed inset-0 flex items-center justify-center overscroll-contain bg-black/65 p-4', layer === 'confirm' ? 'z-[310]' : 'z-[300]', fullOnPhone ? 'vo:items-stretch vo:p-0' : '']"
       @mousedown="onDown"
       @click="onBackdrop"
     >
@@ -140,7 +140,7 @@ onBeforeUnmount(deactivate);
         aria-modal="true"
         :aria-label="title || label || undefined"
         class="flex min-w-0 flex-col text-[12px] outline-none"
-        :class="sheet ? [panelClass, 'max-h-full w-full rounded-b-none rounded-t-2xl'] : [panelClass, 'max-h-full', width, fullOnPhone ? 'max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none' : '']"
+        :class="sheet ? [panelClass, 'max-h-full w-full rounded-b-none rounded-t-2xl'] : [panelClass, 'max-h-full', width, fullOnPhone ? 'vo:max-h-none vo:w-full vo:max-w-none vo:rounded-none' : '']"
       >
         <!-- 見出し: 題・× (いつも見える所に) -->
         <header v-if="showHeader" class="border-b border-white/10 px-3 py-2">
