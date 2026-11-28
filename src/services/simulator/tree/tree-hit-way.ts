@@ -33,6 +33,8 @@ export function splitHitWay<T extends Oc>(oc: T): [T, string | undefined] {
   const w = hitWayOn() && oc.out === "hit" && oc.hits.length ? wayPart(oc.junkKey) : undefined;
   return w ? [setKey(oc, withoutWay(oc.junkKey)), w] : [oc, undefined];
 }
+/** 鍵の中の付き方の部品 (スイッチが閉じていれば無し)。札の有無を見ない = 当たりの側の鍵 (S-65e) だけ外す所で付き方の鍵を残す (前は札の空で splitHitWay を呼び、付き方の鍵まで捨てた = やふさんの木の 4 つ目が 1 箱のまま) */
+export const hitWayOf = (k: string | undefined): string | undefined => (hitWayOn() ? wayPart(k) : undefined);
 /** 付き方の鍵を外して f (当たりの側の鍵 S-65e など) を当て、鍵を一番後ろへ戻す */
 export const sideThenWay = <T extends Oc>(oc: T, f: (x: T) => T): T => { const [r, w] = splitHitWay(oc), s = f(r); return w ? setKey(s, joinKeys(s.junkKey, w)) : s; };
 /** 箱の鍵から付き方の部品を外す (当たりの側の鍵の比べを付き方で割らない。スイッチが閉じていればそのまま) */
