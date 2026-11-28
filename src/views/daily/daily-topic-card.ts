@@ -14,8 +14,8 @@ import { anyEleMod } from "../../services/craft-stage/any-ele";
 import { RUNES } from "../../services/craft-stage/stage-runes";
 import { requiredRunes } from "../../services/simulator/sim-engine/start-fracture";
 
-/** 「刺すルーン: …」の行を出すか (D-85b、オーナーの見た目の OK まで切っておく。入れる時はここを true に。絵の元は 9:00 の台本が作るので Web の出しとは別) */
-export const CARD_RUNE_ON = false;
+/** 「刺すルーン: …」の行を出すか (D-85b、オーナー 11-28 の OK で入れた。絵の元は 9:00 の台本が作るので Web の出しとは別) */
+export const CARD_RUNE_ON = true;
 
 /** n = 品の名前、a = ベースの絵のファイル名、h = 種類・アイテムレベル・品質の行、r = MOD の行 (s = 側、g = 札、t = 文)、l = 言語、k = 絵の見出しの種類 */
 export type TopicCard = { n: string; a: string | null; h: string[]; r: Array<{ s: "P" | "S"; g: string; t: string }>; l: "ja"; k: "topic" };
