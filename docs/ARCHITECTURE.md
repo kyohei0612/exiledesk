@@ -81,7 +81,7 @@ Web の画面 (src/web/WebApp.vue → src/views/craft-stage/CraftStage.vue)
 
 - **Web**: 版上げと出し方は設計図 release.md の R-06・R-08 (`pnpm deploy:web` = `pnpm build:web` + `server/web` の deploy)。タグは打たない。
   `pnpm build:web` の最後に `scripts/build-seo-pages.mjs` が sitemap.xml を作る (ベースの読み物のページ `/bases/` は Y-84 で消して 410)。
-- **開発版**: 手元だけ。`pnpm preview:prod -- --dev` → http://dev.exiledesk.localhost:1461/ (本番と同じ Worker、チュートリアル・シミュレーターが開く、記録は送らない)。Cloudflare に開発版は置かない (Y-70、web-dev は 10-24 に消した)。オーナーの確かめと見張りは 1440 (R-13・R-15)、1460 / 1461 を立てる時と見る物は R-09。
+- **開発版**: 手元だけ。`pnpm preview:prod -- --dev` → http://dev.exiledesk.localhost:1461/ (本番と同じ Worker、チュートリアル・シミュレーターが開く、記録は送らない)。Cloudflare に開発版は置かない (Y-70、web-dev は 10-24 に消した)。オーナーの確かめは 1440 (R-13)、1460 / 1461 を立てる時と見る物は R-09。
 - **サーバー**: `pnpm -C server/live run deploy` (cd をつながない = G-33、出すのは印が要る = G-38。手順は `server/live/README.md`)。D1 は `exiledesk-logs`、KV は増やさない。
 
 ## テスト

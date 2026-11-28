@@ -120,7 +120,7 @@
 - **Y-43 要望・バグは KV と D1 に期限付きで置く**: `POST /feedback` は KV `fb:` に 90 日 (同じ IP の数の制限は Y-43b、bot よけの欄、画面の状態の添付は 192 KB まで (木と置いた順の記録のため U-05e)。Discord の本文の終わりの 1 行は送った画面と PC / スマホ =「シミュレーター · PC」「デイリー 11-13 · 挑戦中 · スマホ」、context.scene の無い前の版は今まで通り)、画像は D1 `fb_images` に 90 日 (毎朝の cron が消す、後から足せるのは送った端末だけ)、返事は KV `fbr:` に 180 日 (置き方は R-20)。送った端末は id を覚え、開いた時と 45 分後に `/feedback/replies` で聞く。
   - 有効。出どころ: オーナー 10-11・10-14 (メモ feedback-replies)。確かめ: `https://exiledesk-live.exiledesk.workers.dev/feedback/replies?ids=<id>`。
 - **Y-43b 要望の数の制限と、シミュの「不具合を送る」だけの別の数え (11-25)**: ふつうの要望・後から足す画像は同じ IP から 1 分に 1 件・1 時間に 10 件 (KV `fbmin:`・`fbip:`)。本文に `kind: "bug"` と `context.from: "treeStop"` の両方がある物 (シミュの止まりのカードの「不具合を送る」、S-72h) だけは別に数え、同じ IP で 3 件までは続けて送れ、4 件目からは前の送りから 60 秒あける (60 秒以上あいたら数え直し、KV `fbts:`)。乱用よけに 1 時間 20 件まで (KV `fbtsh:`、ふつうの要望の 10 件とは別)。断った時は 429 で本文 `{ error, retryAfter }` (retryAfter = あと何秒、1 以上の整数) とヘッダー `retry-after` を返し、画面はボタンに残り秒を出す。
-  - 有効 (サーバーは本番に出す前)。出どころ: オーナー 11-25「そこのボタンはどうだろ1分間の制限にひっかからんようにしてくれ。一応3回連続までおｋとして4回目以降は1分のインターバルにしようか　表示も出してあげて」(ブラック 171 経由)。確かめ: 手元の `wrangler dev` に POST /feedback を続けて送る、index.ts の allowTreeStop。
+  - 有効。出どころ: オーナー 11-25「そこのボタンはどうだろ1分間の制限にひっかからんようにしてくれ。一応3回連続までおｋとして4回目以降は1分のインターバルにしようか　表示も出してあげて」(ブラック 171 経由)。確かめ: 手元の `wrangler dev` に POST /feedback を続けて送る、index.ts の allowTreeStop。
 - **Y-44 異常は控えるだけ、すぐ Discord に送らない**: 相場の中継が落ちた・サーバーのエラーは KV `alertlog:` に控える (同じ物は 6 時間に 1 回、2 日残す)。毎朝の AI の評価と見解の材料にする。人が送った物 = 要望・バグと、デイリーのクラフト箱の投稿 (D-20b、11-12。行き先は秘密 `BOX_WEBHOOK`、無ければ要望と同じ `DISCORD_WEBHOOK`) は、届いた時にそのまま流す (控えるだけにしない)。
   - 有効。出どころ: 10-26 (server/live/README.md)。確かめ: `scripts/pull-server-notes.mjs <日>`。
 - **Y-45 #日報・報告 は毎朝の AI の評価と見解の全文だけ**: (例外 = お題が決まった時の「今日のお題」1 通、D-85b) 毎朝 9 時に予定のタスクが D1 の記録と異常・要望・Discord を読んで `docs/org/analytics/daily/<日>-ai.md` を書き、D1 `ai_review` に置き、Worker が #日報・報告 へ流す (同じ日は 1 回)。数字だけの日報・記録の件数は流さない。md の最後に「## 裏の作業」の節を置き、16:00 の切り替え (D-59 の回し方、昨日のお題の shown_by が roll か)・締め・箱の wait の残り・月曜は週の取得の state・サーバーの異常・wrangler の認証切れを 1 つ 1 行の ○ / × で書く。× は冒頭の 3 行の次に「⚠ 裏の作業」の 1 行で、オーナーがする事を添える。読むだけで直さない (経緯は記録の紙)。
@@ -154,9 +154,9 @@
 
 ### G. 記録と分析
 
-- **Y-60 画面は logRecord を呼ぶだけ**: 記録は画面から `logRecord(kind, data)` (`src/utils/log-record.ts`) を呼ぶだけ。送るのは `log-sender.ts` が画面を離れる時にまとめて 1 回 (1 時間に 1 回まで)。操作の印 (`src/web/track.ts`) も同じ便。新しい画面・機能には分析に使える物を残す。
+- **Y-60 画面は logRecord を呼ぶだけ**: 記録は画面から `logRecord(kind, data)` (`src/utils/log-record.ts`) を呼ぶだけ。送るのは `src/services/telemetry/log-sender.ts` が画面を離れる時にまとめて 1 回 (1 時間に 1 回まで)。操作の印 (`src/web/track.ts`) も同じ便。新しい画面・機能には分析に使える物を残す。
   - 有効。出どころ: オーナー 10-09「分析に使えるやつは全てログに、サーバー重くならない仕組みで」「アクセス最低限に」(メモ analytics-logs)。確かめ: 窓なしで `__exiledeskLog` を横取り。
-  - 1 便の上限は本文 500,000 字 (受け口 512 KB に収める、`log-sender.ts`・`_blog-client.js`)。
+  - 1 便の上限は本文 500,000 字 (受け口 512 KB に収める、`src/services/telemetry/log-sender.ts`・`_blog-client.js`)。
 - **Y-60b 足取りの記録**: どこで止まったかを分ける物は次の形で残す。どれも `logRecord` の 1 便で、D1 の行も Worker の回数も増えない。`ui` {n: 印の名前, x?: 80 字, s: 開いてから何秒目か} = 印のうち AE にしか無かった物の写し (要望の開く・送る、`tree-recipe:*`、`trade:*`、`routes:luck|place`、`sim:fromEmu`)・JS のエラー (よそのスクリプトの ext: を除き 1 訪問 5 件まで)・`lang` (切り替え)・`link` (外と読み物へのリンク、ホストとパスの頭だけ、1 訪問 20 件まで)。`stay` {s: 見ていた秒, load?: 開くまでの ms, ops?: {undo, reset}} = タブを隠す時に 1 件 (エミュの戻しは回数だけ)。`visit` に lang (開いた時の言語)・langFrom (url = `?lang=` / saved = この端末で前に選んだ / browser = 一度も選んでいないのでブラウザの言語)・w (窓の幅)。`lang` {from, to, s} = 言語を押して替えた時に 1 件。`tree_recipe_open` {ok} = 共有のレシピを開いた・壊れていた。`blog_read` {slug, lang, p: 読んだ深さ %, s} = 記事を離れる時。シミュの `sim_trail` の操作に attach-open・pick-goal-mod (詳しく = 付け方)・goal-blocked (詳しく = 断りの文の頭)・remove-goal-mod・mark-fracture・goal-need-mod・goal-need-quality・goal-done (詳しく = 狙いの数)・start-ask・start-go (white | multi | fractured | four)・cancel "start-ask"・report-open。
   - 有効。出どころ: オーナー 11-02「これ作らせてくれ 他にもこういった分析の幅が広がるようなものすべてチェックして必要なら全て追加で」(経緯は記録の紙)。確かめ: 窓なしで `__exiledeskLog` を横取り。
 - **Y-61 記録は D1、印は AE**: 記録は D1 `logs` に 1 まとまり 1 行 (中身はサーバーで解かない)、操作の印と画面のエラーは AE (3 か月)。本日の訪問者は Cloudflare の集計を 1 時間に 1 回数えて KV に置き、/boot.json に乗せる (来た人ごとに数えない)。

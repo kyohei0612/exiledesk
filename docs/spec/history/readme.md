@@ -44,3 +44,6 @@ docs/spec/README.md の項目から外した前の形・撤回の本文・2 つ�
 - G-30: 11-07 オーナー OK で 3 番の「UI 以外はすぐ版上げ + deploy:web」を R-03 に合わせた。11-18 までは `~/.claude/hooks/ja-reminder.js` が全プロジェクトで毎番出していた。
 - 6 の登録: `~/.claude/settings.json` の登録と `~/.claude/hooks/` の古い写しは 11-18 に外した。登録の並びに PostToolUse (G-57 の pull-after-push) が抜けていたので足した。
 - G-42: 11-03 の 6 群の落ちはジン部長 4 が a6610de02 で取り直し済み (11-25 は drift の置き無し)。deploy:web の時にも回すのは 11-07 オーナー OK、11-06 の c3c16a66c・fae097c1e は `git -C $R` の形で golden が回らないまま main に入った。
+
+## 11-29 の大掃除で本文から移した撤回
+- **G-26c 寝る時** → 特別扱いは無く G-37 のとおり。経緯は記録の紙。 — 撤回 (11-16)
