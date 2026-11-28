@@ -33,22 +33,32 @@
 /* 帯と木の額の間を詰める (額の外のタブの段は無い) */
 .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] { padding-top: 26px; }
 
-/* ② 道具の帯の枠 ([data-tree-head]、右端の丸い飾りの付いた石の帯) を上へ伸ばし、上の段にタブ・下の段に道具 (オーナー 11-28「ここの中に入れて枠上に延ばそうか」)。
-   帯の絵は 2 つの欄 (look.css の div:nth-child(1)・(2) の ::before) から箱そのものへ移し、2 段で 1 枚の枠に見せる。木の額は帯のすぐ下から (縦の枠を残り時間の下まで伸ばす) */
+/* ② タブと道具の帯を 1 つの枠の中へ (オーナー 11-28「ここの中に入れて枠上に延ばそうか」)。枠 = 道具の帯の箱 ([data-tree-head]) の細い金の線の箱。
+   上の段 = タブ (枠の上の縁との間に余白、左は角の内側から)。下の段 = 道具の帯の石の絵 (look.css の欄ごとの絵のまま。2 段に引き伸ばすと角の飾りと横線がタブに重なった)。
+   タブの下の縁 = 区切りの 1 本の線 (道具の段の上の縁)。選んだタブは道具の段と同じ地の色で線を切ってつなげ、選んでいないタブは一段暗く低い。木の額は帯のすぐ下から */
 [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel { padding-top: 2px; }
-.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] { position: relative; isolation: isolate; padding-top: 10px; padding-left: 12px; }
-/* 右の欄が開いている間は、板の中の物と同じく欄の分だけ右を空ける (side-top.css の padding-right)。枠の絵も欄の手前で止める */
-.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel[data-tree-side-open] > [data-tree-head]::before { right: calc(var(--st-w, 0px) + 8px); }
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] { position: relative; isolation: isolate; padding-top: 12px; padding-left: 10px; padding-bottom: 6px; }
 .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head]::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; filter: var(--skin-art, none);
-  background: url("/ui-art/title-l.webp") left top / auto 100% no-repeat, url("/ui-art/title-r.webp") right top / auto 100% no-repeat, url("/ui-art/title-m.webp") left top / auto 100% repeat-x;
+  content: ""; position: absolute; inset: 0; z-index: -2; border: 1px solid rgb(201 164 92 / 0.4); border-radius: 6px;
+  background: linear-gradient(180deg, rgb(26 23 18), rgb(15 13 10)); box-shadow: inset 0 1px 0 rgb(255 230 170 / 0.06);
 }
-.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] > div:nth-child(1)::before,
-.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] > div:nth-child(2)::before { display: none; }
-.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel > [data-tree-head] > div:nth-child(1) { padding-left: 0; }
-[data-daily-play][data-daily-top-b] [data-tree-head] > .daily-tree-tabs { order: -5; grid-column: 1 / -1; margin: 0; padding: 0 0 0 36px; gap: 4px; align-items: flex-end; }
-[data-daily-play][data-daily-top-b] .daily-tree-tab { min-height: 34px !important; padding: 0 18px !important; font-size: 14px !important; }
+/* 右の欄が開いている間は、板の中の物と同じく欄の分だけ右を空ける (side-top.css の padding-right)。枠も欄の手前で止める */
+.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel[data-tree-side-open] > [data-tree-head]::before { right: calc(var(--st-w, 0px) + 8px); }
+/* タブの段: 道具の段の上の縁に座る (帯の段の間 6px = bar-slim.css の row-gap を打ち消す)。区切りの線はタブの段の下の縁 */
+[data-daily-play][data-daily-top-b] [data-tree-head] > .daily-tree-tabs { order: -5; grid-column: 1 / -1; position: relative; z-index: 1; margin: 0 0 -6px; padding: 0 0 0 14px; gap: 4px; align-items: flex-end; border-bottom: 1px solid rgb(201 164 92 / 0.45); }
+[data-daily-play][data-daily-top-b] [data-tree-head] .daily-tree-tab {
+  min-height: 30px !important; height: 30px; padding: 0 16px !important; margin-bottom: -1px; font-size: 13px !important;
+  background: rgb(20 18 14) !important; border: 1px solid rgb(201 164 92 / 0.22) !important; border-bottom-color: rgb(201 164 92 / 0.45) !important; border-radius: 5px 5px 0 0 !important;
+  color: var(--skin-dim, #a89c84) !important; font-weight: 400 !important; text-shadow: none !important; filter: none !important;
+}
+[data-daily-play][data-daily-top-b] [data-tree-head] .daily-tree-tab:hover { color: var(--skin-text, #e6dcc6) !important; background: rgb(30 27 21) !important; }
+[data-daily-play][data-daily-top-b] [data-tree-head] .daily-tree-tab.on {
+  height: 34px; min-height: 34px !important; font-size: 14px !important; font-weight: 700 !important; color: var(--skin-title, #e8c77a) !important;
+  background: linear-gradient(180deg, rgb(52 52 44), rgb(40 44 38)) !important; border-color: rgb(201 164 92 / 0.6) !important; border-bottom-color: rgb(40 44 38) !important;
+}
+[data-daily-play][data-daily-top-b] [data-tree-head] .daily-tree-tab:focus-visible { outline: 2px solid var(--skin-title, #e8c77a); outline-offset: -3px; }
 [data-daily-play][data-daily-top-b] .daily-tree-tab-sub { font-size: 12px; }
+[data-daily-play][data-daily-top-b] .daily-tree-tab.on .daily-tree-tab-sub { color: var(--skin-dim, #a89c84); opacity: 1; }
 
 /* ③ 押せない間の「50 人回す・試走」: 灰色の地に沈まない字の色 (押せないのは形と訳で分かる) */
 [data-daily-play][data-daily-top-b] [data-tree-run]:disabled,
