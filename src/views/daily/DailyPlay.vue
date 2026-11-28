@@ -46,11 +46,13 @@ import "./daily-play.css";
 import "./daily-top-b.css";
 import "./daily-top-b-forge.css";
 import "./daily-top-b-tools.css";
+import "./daily-top-b-more.css";
 import { pcViewOn } from "../../utils/phone-pc-view";
 import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
 import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices } from "./daily-trees";
 import DailyTreeTabs from "./DailyTreeTabs.vue";
+import { treeMore } from "./daily-tree-more";
 import { liveTree } from "./daily-live";
 
 const props = defineProps<{ topic: DailyTopic }>();
@@ -259,6 +261,8 @@ function goTree(k: number): void {
   t.switchTab(k);
   if (!dev) liveTree(k + 1);
 }
+/** ＋ で木を増やす・空いた木へ写す (D-40c ⑤⑥、スイッチ dailyTopB) */
+const more = treeMore({ id: props.topic.id, base: props.topic.base, ilvl: props.topic.ilvl, dev: !!dev, get: () => tryOf.value, set: (x) => { tryOf.value = x; }, before: flushSave, after: () => { justOpened = true; doneNote.value = null; } });
 const runUnmet = ref<ReadonlySet<string>>(new Set());
 let rigKey = "";
 // 100 人回す・穴チェックはお題に固定した種と相場の写しで、始めの値段は 0 (D-34・D-58、シミュの S-70c)。16:00 の検算 (runCost) と同じ数になる。
@@ -421,7 +425,7 @@ const REFUSED: Record<StartError, () => string> = {
 
     <DailySubmitAsk v-if="asking" :id="topic.id" :open="!!asking" :cost="asking.cost" :rate="asking.rate" :shown="doneShown" :dev="!!dev" :choices="choices" :pick-tree="pickTree" @close="asking = null" @done="submitted" />
     <p v-if="devNoAims" class="daily-note">{{ tr("開発の見本: このお題の狙いが見えない (締めた日のお題か、この端末で始めたお題の id を q に)。", "Dev sample: this topic's targets aren't visible (use a closed day's id or one you started here).") }}</p>
-    <DailyTreeTabs v-if="treeOn" :choices="choices" :cur="tryOf?.cur ?? 0" @go="goTree" />
+    <DailyTreeTabs v-if="treeOn" :choices="choices" :cur="tryOf?.cur ?? 0" :over="over" :picking="picking" @go="goTree" @add="more.add" @copy="more.copy" />
     <DailyFracPick v-if="picking" :base="topic.base" :ilvl="topic.ilvl" :aims="tryOf!.aims" :quality="tryOf!.quality":initial-from="dev === 'frac' ? 'fractured' : undefined" :four-only="fourOnlyHere(topic.id)" :day="topic.id" @pick="pick" />
     <!-- 3 本の時は始め方を選ぶ間も木の画面を残す (外すとシミュの木のタブが白紙に戻る、D-33b) -->
     <SimTreePage v-if="treeOn" v-show="!picking" />

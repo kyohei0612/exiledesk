@@ -48,11 +48,14 @@ export type TreeRun = { rate: number; cost: number | null; key: string };
 /** 木 1 本分の控え (D-33b ③)。今の木はこの欄を DailyTry の上の欄に持つ */
 export const SLOT_KEYS = ["fractured", "from", "tree", "treeAt", "builtZ", "saved", "run"] as const;
 export type DailySlot = Partial<Pick<DailyTry, (typeof SLOT_KEYS)[number]>>;
-/** 挑戦の木の本数 (D-33b ①) */
+/** 挑戦の木の始めの本数 (D-33b ①) と、＋ で増やせる上限 (D-40c ⑤、スイッチ dailyTopB) */
 export const TREE_N = 3;
+export const TREE_MAX = 5;
 const topSlot = (t: DailyTry): DailySlot => { const o: Record<string, unknown> = {}; for (const k of SLOT_KEYS) if (t[k] !== undefined) o[k] = t[k]; return o as DailySlot; };
-/** 3 本の木の控え (今の木は上の欄から)。前の形の控えはツリー① だけ中身があり、②③ は空 */
-export function slotsOf(t: DailyTry): DailySlot[] { const cur = t.cur ?? 0; return Array.from({ length: TREE_N }, (_, i) => (i === cur ? topSlot(t) : t.slots?.[i] ?? {})); }
+/** 木の本数 = 3 本か、＋ で増やした控えの本数 (5 本まで) */
+export const treeCount = (t: DailyTry): number => Math.min(TREE_MAX, Math.max(TREE_N, t.slots?.length ?? 0, (t.cur ?? 0) + 1));
+/** 木の控え (今の木は上の欄から)。前の形の控えはツリー① だけ中身があり、ほかは空 */
+export function slotsOf(t: DailyTry): DailySlot[] { const cur = t.cur ?? 0; return Array.from({ length: treeCount(t) }, (_, i) => (i === cur ? topSlot(t) : t.slots?.[i] ?? {})); }
 /** views = そのレシピを開いた人の数 (D-50e、1 人も開いていない行には無い) */
 export type DailyRankRow = { name: string; cost: number; rate: number; ms: number; me?: boolean; views?: number; /** 提出の一言 (D-35e、無い人は無し) */ note?: string; /** 師範代 / 見習い (D-39g、2 コースのサーバーだけ) */ mark?: "mentor" | "apprentice" };
 /** 提出の一言の字数の上限 (D-35e、サーバーの SUBMIT_NOTE_MAX と同じ) */
@@ -291,13 +294,37 @@ export function updateTry(id: string, patch: Partial<Pick<DailyTry, "fractured" 
 }
 /** 今の木を k 本目に替えた形 (D-33b): 今の木の欄を slots へしまい、k 本目の欄を上へ出す (t は書き替える。開発の見本は写しに) */
 export function swapSlot(t: DailyTry, k: number): DailyTry {
-  if (k === (t.cur ?? 0) || k < 0 || k >= TREE_N) return t;
+  if (k === (t.cur ?? 0) || k < 0 || k >= treeCount(t)) return t;
   const all = slotsOf(t);
   for (const key of SLOT_KEYS) delete t[key];
   Object.assign(t, all[k]);
   t.slots = all.map((x, i) => (i === k ? {} : x));
   t.cur = k;
   return t;
+}
+/** 木を 1 本足した形 (D-40c ⑤)。足した木の番号 (上限なら -1)。今の木は替えない (t は書き替える) */
+export function addSlot(t: DailyTry): number {
+  const n = treeCount(t);
+  if (n >= TREE_MAX) return -1;
+  const cur = t.cur ?? 0;
+  t.slots = [...slotsOf(t).map((x, i) => (i === cur ? {} : x)), {}];
+  return n;
+}
+/** 今の木を空いた k 本目へ写した形 (D-40c ⑥)。tree = 今の木の打ち方の文字。始めた木へは写さない (t は書き替える) */
+export function copySlot(t: DailyTry, k: number, tree: string): boolean {
+  const cur = t.cur ?? 0, all = slotsOf(t);
+  if (k === cur || !all[k] || all[k]!.fractured || !t.fractured) return false;
+  const { saved: _s, ...top } = all[cur]!;
+  t.slots = all.map((x, i) => (i === cur ? {} : i === k ? { ...top, tree, treeAt: Date.now() } : x));
+  return true;
+}
+/** 端末の控えで木を足す・写す (D-40c ⑤⑥)。f は上の addSlot / copySlot */
+export function editSlots(id: string, f: (t: DailyTry) => unknown): void {
+  const t = act(id);
+  if (!t) return;
+  f(t);
+  save();
+  keepTabTree(id, t.startedAt, t.tree, t.builtZ, t.treeAt ?? Date.now(), t.slots, t.cur);
 }
 /** 端末の控えの今の木を替える (D-33b) */
 export function switchTreeSlot(id: string, k: number): void {

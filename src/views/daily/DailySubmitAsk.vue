@@ -29,7 +29,7 @@ const noteLen = computed(() => [...note.value.trim()].length);
 const sent = ref<{ cost: number | null; rate: number } | null>(props.shown ?? null);
 /** 選んだ木 (D-33b ⑤、null = まだ選んでいない) */
 const picked = ref<number | null>(null);
-const CIRCLED = "①②③";
+const CIRCLED = "①②③④⑤";
 const treeName = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`);
 /** 送る数: 3 本の時は選んだ木の数、ほかは渡された数 */
 const nums = computed((): { cost: number | null; rate: number } | null => { if (!props.choices) return { cost: props.cost, rate: props.rate }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });

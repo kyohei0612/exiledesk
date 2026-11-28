@@ -1,0 +1,79 @@
+/*
+ * 挑戦の木を ＋ で増やす・写す (D-40c ⑤⑥、スイッチ dailyTopB、根の印 data-daily-top-b)。見た目は「鍛冶場の火」(daily-top-b-forge.css) のまま:
+ * ＋ = 選んでいない木の数字と同じ彫った暗い色の十字 (乗せると火の色)。写す = MOD 一覧と同じ帳面の札 (印は重ねた 2 枚の紙)。
+ * 写す先の窓 (「写す」の真下に浮かせる、位置は DailyTreeTabs.vue) = 角を落とした小さな鉄の板に、空いた木の刻印の数字。始め方の窓の間 (タブを木の画面へ移さない時) のタブの段も同じ形。
+ */
+/* ---------- 始め方の窓の間のタブの段 (木の画面の外、窓の上) ---------- */
+html:root:root body [data-daily-play][data-daily-top-b] > .daily-tree-tabs-solo {
+  position: relative; z-index: 5; height: 44px; margin: 0 0 10px; padding: 0 0 0 6px; gap: 2px; align-items: flex-end;
+  background: linear-gradient(90deg, hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.55), hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.18) 45%, hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0) 80%) left bottom / 100% 1px no-repeat;
+}
+
+/* 写す先の窓の置き場 = 挑戦の画面の箱 */
+html:root:root body [data-daily-play][data-daily-top-b] { position: relative; }
+
+/* ---------- ⑤ ＋ ---------- */
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-add {
+  position: relative; align-self: stretch; width: 40px; height: 44px; margin: 0 0 0 2px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: hsl(calc(var(--forge-h, 24) + 10.7) min(100%, calc(var(--forge-s, 1) * 26.8%)) 27.8%); transition: color 140ms, filter 140ms;
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-add b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-add::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -8px 0 0 -9px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat, linear-gradient(currentColor, currentColor) center / 4px 100% no-repeat;
+  filter: drop-shadow(0 1px 0 hsl(calc(var(--forge-a, 40) + 0.9) min(100%, calc(var(--forge-s, 1) * 100.0%)) 83.3% / 0.18)) drop-shadow(0 -1px 0 rgb(0 0 0 / 0.9));
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-add:hover { color: hsl(calc(var(--forge-f, 20) + 12.5) min(100%, calc(var(--forge-s, 1) * 50.4%)) 45.9%); filter: drop-shadow(0 0 6px hsl(calc(var(--forge-f, 20) + 7.7) min(100%, calc(var(--forge-s, 1) * 100.0%)) 61.8% / 0.35)); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-add:active::before { transform: translateY(1px); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-add:focus-visible { outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%); outline-offset: -6px; }
+
+/* ---------- ⑥ 写す ---------- */
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-wrap { position: relative; margin: 0 0 0 14px; align-self: center; }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy {
+  position: relative; height: 28px; padding: 0 12px 0 30px; border-radius: 2px; cursor: pointer;
+  background: linear-gradient(180deg, hsl(calc(var(--forge-h, 24) + 9.8) min(100%, calc(var(--forge-s, 1) * 28.6%)) 11.0%), hsl(calc(var(--forge-h, 24) + 8.7) min(100%, calc(var(--forge-s, 1) * 26.8%)) 8.0%)); border: 1px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.42);
+  box-shadow: inset 0 0 0 2px hsl(calc(var(--forge-h, 24) + 8.7) min(100%, calc(var(--forge-s, 1) * 26.8%)) 8.0%), inset 0 0 0 3px hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.14), 0 2px 0 hsl(calc(var(--forge-h, 24) + 6.0) min(100%, calc(var(--forge-s, 1) * 25.0%)) 3.1%);
+  color: hsl(calc(var(--forge-a, 40) + 1.5) min(100%, calc(var(--forge-s, 1) * 51.0%)) 80.0%); font-family: var(--exile-font-family-antique); font-size: 13px; letter-spacing: 0.05em;
+}
+/* 重ねた 2 枚の紙の印 */
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy::before {
+  content: ""; position: absolute; left: 11px; top: 50%; width: 9px; height: 11px; margin-top: -4px; border: 1px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5%); opacity: 0.85;
+  box-shadow: -3px -3px 0 -1px hsl(calc(var(--forge-h, 24) + 8.3) min(100%, calc(var(--forge-s, 1) * 26.5%)) 9.6%), -3px -3px 0 0 hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.85);
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy:hover:not(:disabled),
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy[aria-expanded="true"] { border-color: hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 78.6%)) 72.5% / 0.9); color: hsl(calc(var(--forge-a, 40) + 0.6) min(100%, calc(var(--forge-s, 1) * 88.6%)) 86.3%); background: linear-gradient(180deg, hsl(calc(var(--forge-h, 24) + 8.7) min(100%, calc(var(--forge-s, 1) * 29.7%)) 14.5%), hsl(calc(var(--forge-h, 24) + 8.0) min(100%, calc(var(--forge-s, 1) * 29.4%)) 10.0%)); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px hsl(calc(var(--forge-h, 24) + 8.7) min(100%, calc(var(--forge-s, 1) * 26.8%)) 8.0%), inset 0 2px 4px rgb(0 0 0 / 0.6); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy:disabled { border-color: hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.18); color: hsl(calc(var(--forge-a, 40) + 0.9) min(100%, calc(var(--forge-s, 1) * 34.9%)) 75.3% / 0.45); cursor: default; }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy:disabled::before { opacity: 0.35; }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy:focus-visible { outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%); outline-offset: 2px; }
+
+/* 写す先の窓 = 小さな鉄の板 */
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop {
+  position: absolute; z-index: 80; min-width: 210px; padding: 10px 12px 12px;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  background: linear-gradient(hsl(calc(var(--forge-a, 40) + -0.5) min(100%, calc(var(--forge-s, 1) * 100.0%)) 83.3% / 0.16), hsl(calc(var(--forge-a, 40) + -0.5) min(100%, calc(var(--forge-s, 1) * 100.0%)) 83.3% / 0.16)) left top / 100% 1px no-repeat, linear-gradient(180deg, hsl(calc(var(--forge-h, 24) + 12.0) min(100%, calc(var(--forge-s, 1) * 21.1%)) 13.9%) 0%, hsl(calc(var(--forge-h, 24) + 12.0) min(100%, calc(var(--forge-s, 1) * 21.7%)) 9.0%) 55%, hsl(calc(var(--forge-h, 24) + 10.3) min(100%, calc(var(--forge-s, 1) * 22.6%)) 6.1%) 100%);
+  box-shadow: inset 0 0 0 1px hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.45);
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-h { margin: 0 0 6px; font-family: var(--exile-font-family-antique); font-size: 12px; letter-spacing: 0.04em; color: hsl(calc(var(--forge-a, 40) + 1.4) min(100%, calc(var(--forge-s, 1) * 41.4%)) 72.5%); white-space: nowrap; }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-row { display: flex; gap: 4px; }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-to {
+  display: inline-flex; align-items: baseline; gap: 6px; height: 40px; padding: 0 12px 0 8px; border: 0; border-radius: 2px; cursor: pointer;
+  background: rgb(0 0 0 / 0.25); box-shadow: inset 0 0 0 1px hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.2); color: hsl(calc(var(--forge-a, 40) + 1.7) min(100%, calc(var(--forge-s, 1) * 28.0%)) 67.8%); font-family: var(--exile-font-family-antique); font-size: 13px;
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-to b {
+  align-self: center; font-family: var(--exile-font-family-display); font-size: 24px; font-weight: 700; line-height: 1; color: hsl(calc(var(--forge-a, 40) + -4.0) min(100%, calc(var(--forge-s, 1) * 30.9%)) 31.8%);
+  text-shadow: 0 1px 0 hsl(calc(var(--forge-a, 40) + 0.9) min(100%, calc(var(--forge-s, 1) * 100.0%)) 83.3% / 0.18), 0 -1px 0 rgb(0 0 0 / 0.9);
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-to:hover { color: hsl(calc(var(--forge-a, 40) + 2.3) min(100%, calc(var(--forge-s, 1) * 71.7%)) 80.6%); box-shadow: inset 0 0 0 1px hsl(calc(var(--forge-a, 40) + 1.5) min(100%, calc(var(--forge-s, 1) * 81.2%)) 68.6% / 0.7), 0 0 10px hsl(calc(var(--forge-f, 20) + 6.3) min(100%, calc(var(--forge-s, 1) * 100.0%)) 59.8% / 0.2); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-to:hover b {
+  background: linear-gradient(180deg, hsl(calc(var(--forge-a, 40) + 5.0) min(100%, calc(var(--forge-s, 1) * 100.0%)) 90.6%) 0%, hsl(calc(var(--forge-a, 40) + 0.1) min(100%, calc(var(--forge-s, 1) * 86.8%)) 67.3%) 45%, hsl(calc(var(--forge-f, 20) + 9.4) min(100%, calc(var(--forge-s, 1) * 65.4%)) 47.6%) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-to:active { transform: translateY(1px); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-none { margin: 0 0 8px; padding-left: 9px; border-left: 2px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.55); font-size: 12px; line-height: 18px; color: hsl(calc(var(--forge-a, 40) + 1.4) min(100%, calc(var(--forge-s, 1) * 41.4%)) 72.5%); white-space: nowrap; }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-add {
+  height: 28px; padding: 0 12px; border-radius: 2px; cursor: pointer; border: 1px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.42); background: linear-gradient(180deg, hsl(calc(var(--forge-h, 24) + 9.8) min(100%, calc(var(--forge-s, 1) * 28.6%)) 11.0%), hsl(calc(var(--forge-h, 24) + 8.7) min(100%, calc(var(--forge-s, 1) * 26.8%)) 8.0%));
+  color: hsl(calc(var(--forge-a, 40) + 1.5) min(100%, calc(var(--forge-s, 1) * 51.0%)) 80.0%); font-family: var(--exile-font-family-antique); font-size: 13px;
+}
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop .cp-add:hover { border-color: hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 78.6%)) 72.5% / 0.9); color: hsl(calc(var(--forge-a, 40) + 0.6) min(100%, calc(var(--forge-s, 1) * 88.6%)) 86.3%); }
+html:root:root body [data-daily-play][data-daily-top-b] .daily-tree-copy-pop :is(.cp-to, .cp-add):focus-visible { outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { html:root:root body [data-daily-play][data-daily-top-b] :is(.daily-tree-add, .daily-tree-copy) { transition: none; } }

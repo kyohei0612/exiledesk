@@ -12,7 +12,7 @@ import { eleSlotsBack, toEleSlots } from "../../services/simulator/tree/tree-ele
 import { fillTopicDoc, setGoalQuality } from "./daily-aims";
 import { eleSlotPrefer } from "./daily-ele";
 import { exactOn, unmetDone } from "./daily-cost";
-import { slotsOf, TREE_N, type DailySlot, type DailyTry, type TreeRun } from "./daily-api";
+import { slotsOf, type DailySlot, type DailyTry, type TreeRun } from "./daily-api";
 
 /** 文字の短い印 */
 function hashText(s: string): string {
@@ -46,12 +46,12 @@ export function loadSlot(x: DailyTry, sl: DailySlot, base: string, ilvl: number)
   if (sl.fractured) t.edit((d) => fillTopicDoc(d, x.aims, sl.fractured!, sl.from, x.quality));
 }
 
-/** 3 本をシミュのタブ 1〜3 に開き、今の木のタブへ (挑戦の木を開いた時・読み直しの時) */
+/** 木 (3〜5 本) をシミュのタブに開き、今の木のタブへ (挑戦の木を開いた時・読み直しの時) */
 export function openTrees(x: DailyTry, base: string, ilvl: number): void {
   const t = useTree();
   while (t.tabDocs.value.length > 1) t.closeTab(t.tabDocs.value.length - 1);
   const all = slotsOf(x);
-  for (let i = 0; i < TREE_N; i++) { if (i) t.addTab(); loadSlot(x, all[i]!, base, ilvl); }
+  for (let i = 0; i < all.length; i++) { if (i) t.addTab(); loadSlot(x, all[i]!, base, ilvl); }
   t.switchTab(x.cur ?? 0);
   t.goalPage.value = 0;
 }

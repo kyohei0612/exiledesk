@@ -7,8 +7,8 @@
  */
 .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band {
   min-height: 64px; margin-bottom: 0; padding: 0 20px; align-items: center;
-  background: linear-gradient(180deg, rgb(38 30 20 / 0.95), rgb(20 16 11 / 0.95));
-  border: 1px solid rgb(201 164 92 / 0.45); border-radius: 6px; box-shadow: inset 0 1px 0 rgb(255 230 170 / 0.08);
+  background: linear-gradient(180deg, hsl(calc(var(--forge-h, 24) + 9.3) min(100%, calc(var(--forge-s, 1) * 31.0%)) 11.4% / 0.95), hsl(calc(var(--forge-h, 24) + 9.3) min(100%, calc(var(--forge-s, 1) * 29.0%)) 6.1% / 0.95));
+  border: 1px solid hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5% / 0.45); border-radius: 6px; box-shadow: inset 0 1px 0 hsl(calc(var(--forge-a, 40) + 2.4) min(100%, calc(var(--forge-s, 1) * 100.0%)) 83.3% / 0.08);
 }
 .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band::before,
 .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] .daily-band-topic::before,

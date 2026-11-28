@@ -41,6 +41,9 @@ export function skinVars(k: Skin): Record<string, string> {
     "--skin-font-head": "var(--exile-font-family-brush, serif)", "--skin-font-name": "var(--exile-font-family-antique, serif)",
     // ゲームの絵 (枠・帯・札) を皮の色へ寄せる。絵の元の色相は真鍮の 40 くらい
     "--skin-art": `hue-rotate(${k.a - 40}deg) saturate(${Math.min(1.8, 0.35 + k.s / 25).toFixed(2)}) brightness(${(1.25 - k.d * 0.5).toFixed(2)})`,
+    // 鍛冶場の火 (D-40c) の色: 鉄 = 地の色相 h、真鍮・金・字 = 見出しの色相 a、火・溶けた金 = 光の色相 f、鮮やかさは残り火 (s 16) を 1 とした倍。
+    // 既定値は残り火なので、皮を渡さない所 (シミュ) は残り火の色。シミュも skinVars を渡せばその皮の色に回る
+    "--forge-h": String(k.h), "--forge-a": String(k.a), "--forge-f": String(k.f), "--forge-s": ((30 + k.s) / 46).toFixed(2),
     // 部品の方の色も同じ値へ (シミュの部品はこの名前を読む)
     "--exile-color-bg-canvas": bg, "--exile-color-bg-surface": panel, "--exile-color-bg-elevated": raise, "--exile-color-border-subtle": line,
     "--exile-color-text-title": title, "--exile-color-text-primary": text, "--exile-color-text-secondary": dim,
