@@ -26,6 +26,7 @@ import { dropAnyFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { refillWhittleOuts } from "./tree-whittle-refill";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
+import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
 import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、S-107d) */
@@ -258,6 +259,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   }
   fillHeldHi(d); // ヒネコラで持つ削減の「高い」の枠は既定で打たない (S-39 ②b、11-11)
   linkAllSameHi(d); // 「エッセンスと同じ MOD (同格以上)」は押していなければ既定の統合 (保存・見直しで外れていても、S-33e ⑥)
+  // (S-51h、スイッチ hitJoin) 全部そろった木で、別の道の同じ中身の当たりの箱 (完成の箱も) を木の並びで前へまとめ、空いた ↩ の候補を付け直す (手を決めた時と同じ)
+  if (hitJoinOn() && joinHitsByOrder(d, judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 決めを打ち直した箱が後の見直しで消えた (同じ手なら戻るで下を畳んだ) 札も要確認
   // 順位の鍵の札は 1 つの箱へまとまったので、使わなかった札は要確認に出さない (S-65b)
   // 決めの無い枠の印 (open) は札の箱が今の木に無くても知らせない (データで付きえなくなった組の枠、S-65c ⑪)

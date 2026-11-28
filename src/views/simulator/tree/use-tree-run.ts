@@ -8,7 +8,7 @@
 import { devLog } from "../../../web/dev-log";
 import { computed, nextTick, ref, shallowRef, watch, type Ref } from "vue";
 import { CAP_STEPS, runTreeSteps, withStartCost, type Person, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { SplitFall, splitDoneOk, splitFirstOk, splitOk, splitStart, splitSum, type SplitSrc } from "./use-tree-run-split";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -184,7 +184,9 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
       // 通った箱 (足跡)。全体表示の小さい倍率で速く進んでも、どこを通ったか残る (10-22 オーナー「機能してる？」、光る枠だけでは見えなかった)
       const trail = new Set<string>();
       const w0 = performance.now();
-      for (let i = 0; i < path.length && !skip; i++) {
+      // (S-72d2、スイッチ readyGo、開発版だけ) 1 人目の歩きを見せず、全員一斉に数え始める (オーナー 11-28「n人回しと試走やが、1人目無しにしてヨーイドンスタートで」)
+      const go = flag("readyGo" as Flag);
+      for (let i = 0; i < path.length && !skip && !go; i++) {
         trail.add(path[i]!.box);
         walk.value = { box: path[i]!.box, step: i + 1, total: path.length, cost: path[i]!.cost, ms, trail: new Set(trail) };
         onWalk(path[i]!.box, i);

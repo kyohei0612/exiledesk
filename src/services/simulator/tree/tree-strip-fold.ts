@@ -19,6 +19,18 @@ import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
 import { annulBackOn } from "./tree-last-one";
 
+/**
+ * (S-28n ③、スイッチ annulBack) 人が置いた消去の結果で、前の段へ ↩ するだけの箱 (戻る枝)。手の札の「↩ n 段目へ」に畳まず、先に進む枝 (外れが消えた) の隣に箱で描く
+ * = 押して ↩ の行き先・手を替えられる (オーナー 11-28「消去も分岐せずに13段目へって途中で戻ってる…その戻り先だけ修正したくてもできんね」→「消去の枝がわかれないよね」)
+ */
+export function annulBackBox(d: TreeDoc, id: string): boolean {
+  const c = d.boxes[id], p = d.boxes[c?.parent ?? ""];
+  if (!annulBackOn() || !pointsOnly(c) || !p || ahead(d, id)) return false;
+  // (S-142s の書き替え) どの手でも、↩ と手の札は枝の一番最後: 兄弟に続きの箱 (指すだけでない箱) がある手の札に ↩ を載せない
+  // (オーナー 11-28「戻る時とか何する時もそうなんだけど枠と手の札が一番最後であるべき、じゃ無いと変えれないからね戻る時の先が間違ってる時とか」)
+  return (isAnnul(p) && !p.autoAnnul) || p.outs.some((o) => o !== id && !pointsOnly(d.boxes[o]));
+}
+
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
 export const FOLD_H = 64;
 /** 畳んだ続き: head = 札に描く箱 (根の最初の自動の消去の箱)、mids = 自動の消去の箱全部 (head 込み)、stops = 札の下に並べる止まった箱、steps = 消去の段の数 (根を含む) */
@@ -82,7 +94,8 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   // (S-51g) 指すだけの箱は当たり・打った後・理想手の道も全部畳み、手の札のホバーで行き先を見せる
   // (11-25 オーナー「同じ枠ならそもそも枠いらないから手の札ホバーで行先を…従来通りの動きでおｋ」「理想手もア」)
   for (const b of Object.values(d.boxes)) {
-    const ends = b.outs.filter((o) => backOnly(d.boxes[o]));
+    // (S-28n ③、スイッチ annulBack) 人が置いた消去の結果の ↩ だけの箱は畳まず箱で描く (annulBackBox)
+    const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !annulBackBox(d, o));
     // (S-142s) 未設定の兄弟がいても ↩ は畳む (11-25 オーナー「おｋ　この方が良いよね」。細い ↩ の箱を出さず、手の札の右に「↩ n 段目へ」)。→ 同じ枠へ・→ 同じ中身の箱の続きへ も畳む
     if (!ends.length || ends.some((id) => out.has(id))) continue;
     // 行き先が同じ段か先の箱は札も出さず直に線 (11-14 オーナー「表示せず枠を」「同じ枠系はそのごの枠へつなげばいいのでは」)。
