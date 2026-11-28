@@ -6,7 +6,6 @@
 import { TIER } from "../../state/for-share/tier-word";
 import { itemLevelKey } from "../../services/emulator/emu-engine";
 import { allMods, inGroup, ITEM_LEVEL_SET, SANCTIFIED_REASON } from "../../services/craft-stage/engine";
-import { useViewOnly } from "../../utils/view-only";
 import { ARMED_CLASS, useArmed } from "../../utils/use-armed";
 import { tr } from "../../i18n/lang";
 import { inLesson } from "../tutorial/course-entry";
@@ -22,17 +21,12 @@ import pkg from "../../../package.json";
 import HelpTip from "../../components/ui/HelpTip.vue";
 import { tradeSkill } from "../../state/emulator/trade-skill";
 import type { ModGroup } from "../../services/craft-stage/trade-search";
-import { phoneDevice } from "../../utils/phone-pc-view";
-import { flag } from "../../web/release-flags";
 
 defineProps<{ phone: boolean }>();
 const s = craftStage;
 const inApp = isTauriRuntime();
-/** シミュへ持っていく入口はシミュを見るだけの幅 (768 未満) では出さない (M-06、オーナー 11-01「エミュのMOD群をシミュへ持っていくようなボタンはいらない」) */
-const viewOnly = useViewOnly();
-/** シミュの phoneGoalSteps と同じ条件 (エミュからシミュのファイルを読まない G-40 ので共通の部品から組む) */
-const PHONE_GOAL = (): boolean => phoneDevice();
-const TO_SIM_ON = computed(() => (!viewOnly.value || PHONE_GOAL()) && s.mode.value === "hand" && !!s.item.value); // スマホの端末はシミュでベース・完成の MOD を組めるので出す (S-94l2)
+/** シミュへ持っていく入口 (M-06)。品があればどの幅・端末でも出す (スマホの端末もシミュでベース・完成の MOD を組める、S-94l2) */
+const TO_SIM_ON = computed(() => s.mode.value === "hand" && !!s.item.value);
 /** 「デイリーに投稿 →」(D-10・M-06b、スイッチ emuToDaily)。スマホの幅でも出す。投稿の中のエミュ (D-12) では帯の「この品で投稿へ」と 2 重になるので出さない */
 const TO_DAILY_ON = computed(() => s.mode.value === "hand" && !!s.item.value && dailyPage.value?.q !== "post-emu");
 const hasMods = computed(() => !!s.item.value && allMods(s.item.value).length > 0);
@@ -88,8 +82,8 @@ async function searchStageMods(): Promise<void> {
   if (!d || !it || !stageModGroups.value.length) return;
   // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
   const { searchModGroups } = await import("../../services/craft-stage/trade-search");
-  // 今の品のレアリティで探す (M-05、スイッチ tradeRarity。前はユニーク以外で、マジックの品でもレアが出た)
-  const rarity = flag("tradeRarity") && (it.rarity === "normal" || it.rarity === "magic" || it.rarity === "rare") ? it.rarity : undefined;
+  // 今の品のレアリティで探す (M-05。前はユニーク以外で、マジックの品でもレアが出た)
+  const rarity = (it.rarity === "normal" || it.rarity === "magic" || it.rarity === "rare") ? it.rarity : undefined;
   await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
 }
 /** 白に戻す (2 回押し。2026-10-10 動きの揃え 7: utils/use-armed.ts) */

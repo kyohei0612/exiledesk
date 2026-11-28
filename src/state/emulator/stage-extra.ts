@@ -109,7 +109,7 @@ export function extraFromUrl(q: URLSearchParams): StageExtra | null {
 }
 
 /** 動画モードの見せ方 (URL の video=1 と一緒に) */
-export interface StageVideo { from: number; autoplay: boolean; controls: boolean; layout?: "default" | "clip"; offers?: boolean; animT?: number | "end" | "pick" | null }
+interface StageVideo { from: number; autoplay: boolean; controls: boolean; layout?: "default" | "clip"; offers?: boolean; animT?: number | "end" | "pick" | null }
 export function videoFromUrl(q: URLSearchParams, step: number, logLength: number): StageVideo {
     const at = q.get("anim_t");
     // &offers=1 (発現の 3 択の静止画) は、同じ手つきを 3 択が出そろった瞬間 (pick_ms) で止めた絵 (POE2Tube 要望 ㉗: 静止画と手つきの
