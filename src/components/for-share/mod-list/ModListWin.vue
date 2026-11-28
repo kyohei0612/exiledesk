@@ -14,7 +14,7 @@ import ModTable, { type ModFold } from "./ModTable.vue";
 import ShelfButton from "../shelf/ShelfButton.vue";
 import { heldOmensOf } from "../shelf/held-omens";
 import { useHeldShares } from "./use-held-shares";
-import { ORBS, bonesFor, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
+import { ORBS, bonesFor, iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { provideShelf } from "../../../state/for-share/shelf-context";
 import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
@@ -123,8 +123,11 @@ const sh = useHeldShares(() => {
           <template v-if="runeChips.length" #toc-extra>
             <span data-mod-win-runes class="flex flex-wrap items-center gap-1 border-l border-white/15 pl-2">
               <span class="text-[11px] text-violet-200/80">{{ tr("特殊 MOD", "Rune mods") }}</span>
-              <button v-for="c in runeChips" :key="c.id" type="button" :data-rune-on="c.id" :aria-pressed="runeOn === c.id" :disabled="!!c.why" class="g-tab !min-h-[28px] !px-3 !text-[12px]" :class="[runeOn === c.id ? 'on' : '', c.why ? 'cursor-not-allowed opacity-40' : '']" :title="c.why ?? tr(`${c.label}を差した形で、特殊 MOD を一般の表に混ぜて見る`, `Show as if ${c.label} were socketed: its mods join the General list`)" @click="toggleRune(c.id)">
-                {{ runeOn === c.id ? "☑" : "☐" }} {{ c.label }}
+              <!-- オーナー 11-28「ルーン押したらONみたいに出るといいやろな」: ルーンの絵 + 名前 + ON / OFF の印。オンは光る枠と紫の ON -->
+              <button v-for="c in runeChips" :key="c.id" type="button" :data-rune-on="c.id" :aria-pressed="runeOn === c.id" :disabled="!!c.why" class="g-tab !min-h-[28px] !gap-1.5 !pl-1.5 !pr-2 !text-[12px]" :class="[runeOn === c.id ? 'on' : '', c.why ? 'cursor-not-allowed opacity-40' : '']" :title="c.why ?? tr(`押すと${c.label}を差した形で、特殊 MOD を一般の表に混ぜて見る (もう一度で OFF)`, `Press to view as if ${c.label} were socketed: its mods join the General list (press again for OFF)`)" @click="toggleRune(c.id)">
+                <img v-if="iconOfKey(c.key, item)" :src="iconOfKey(c.key, item)" alt="" class="size-5 shrink-0 object-contain" />
+                {{ c.label }}
+                <span class="rounded-sm px-1 text-[10px] font-bold leading-[14px]" :class="runeOn === c.id ? 'bg-violet-500/70 text-white' : 'bg-black/40 text-[var(--exile-color-text-tertiary)]'">{{ runeOn === c.id ? "ON" : "OFF" }}</span>
               </button>
             </span>
           </template>

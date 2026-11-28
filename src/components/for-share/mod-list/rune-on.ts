@@ -5,10 +5,10 @@
  */
 import { applyRune, runeKeyForId } from "../../../services/craft-stage/stage-runes";
 import { runeEnOf, runeJaOf } from "../../../services/craft-stage/mod-list";
-import { stageRuneIds, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { applyCurrency, stageRuneIds, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 
-export interface RuneChip { id: string; label: string; item: StageItem | null; why: string | null }
+export interface RuneChip { id: string; key: string; label: string; item: StageItem | null; why: string | null }
 
 /** その品で特殊 MOD を足すルーン (まだ差していない物) と、差した形の品 (差せなければ訳) */
 export function runeChipsOf(data: PatchData | null, item: StageItem | null): RuneChip[] {
@@ -17,7 +17,11 @@ export function runeChipsOf(data: PatchData | null, item: StageItem | null): Run
   return Object.keys(item.cls.pools.rune ?? {}).filter((id) => !on.includes(id)).map((id): RuneChip => {
     const ja = runeJaOf(id);
     const key = runeKeyForId(id);
-    const r = key ? applyRune(item, key, data) : null;
-    return { id, label: tr(ja, runeEnOf(ja)), item: r?.applied ? r.item : null, why: r?.applied ? null : (r?.reason ?? tr("ルーンが見つからない", "Rune not found")) };
+    // 素の品はソケットが無いので、差せない時はエンジンの熟練工のオーブでソケットを 1 つ足してから差す (見るだけの品。窓の外は変えない)
+    const direct = key ? applyRune(item, key, data) : null;
+    const socket = key && !direct?.applied ? applyCurrency(data, item, "artificer", () => 0) : null;
+    const viaSocket = key && socket?.applied ? applyRune(socket.item, key, data) : null;
+    const r = direct?.applied ? direct : viaSocket?.applied ? viaSocket : direct;
+    return { id, key: key ?? "", label: tr(ja, runeEnOf(ja)), item: r?.applied ? r.item : null, why: r?.applied ? null : (r?.reason ?? tr("ルーンが見つからない", "Rune not found")) };
   });
 }
