@@ -6,6 +6,8 @@
  *   pnpm build:web … dist-web/ → server/web で置く (pnpm deploy:web)
  */
 import { defineConfig } from "vite";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
 // dev だけ: シミュのチュートリアルの文を src/data/sim-tutorial.json に書く口 (POST /__sim-tutorial、2026-10-26 夜オーナー「開発版で文字を俺が打つ」)
@@ -16,6 +18,9 @@ import { devLogSave } from "./scripts/vite-dev-log.mjs";
 import { recipeShort } from "./scripts/vite-recipe-short.mjs";
 // 本番の作りだけ: 木の組み方の版 (S-104b)
 import { treeBuildHash } from "./scripts/tree-build-hash.mjs";
+
+/** この設定ファイルのある所の .claude (作業場の写し置き場)。作業場の中で立てた vite は自分の src を見張るので、絶対パスで外す */
+const CLAUDE_DIR = `${dirname(fileURLToPath(import.meta.url)).replace(/\\/g, "/")}/.claude`;
 
 /** 出す場所。手元の本番環境・開発版 (scripts/preview-prod.mjs) は WEB_OUT で server/web/.wrangler/preview-dist(-dev) に出す */
 const OUT = process.env.WEB_OUT || "dist-web";
@@ -106,7 +111,8 @@ export default defineConfig({
     // 起動しても普段の Chrome にタブを開かない (2026-10-18 オーナー「タブで開いたり同時に 2 個立ち上がるのやめーや」。開くのは http://localhost:1440/web.html)
     // 画面に入らない所 (進み具合・設計図・テスト・サーバー・撮った絵・md・回しの出力) は見張らない: ほかのセッションの書き込みで開いているページが丸ごと読み直され、
     // 共有 URL を開く途中なら #recipe= が落ちてベース選びへ移っていた (11-18 シミュ手伝い 93、ブラック 134 の案 A。本番の作りは変わらない)
-    watch: { ignored: ["**/src-tauri/**", "**/data-cache/**", "**/scripts/**", "**/video/**", "**/.dev-logs/**", "**/progress/**", "**/docs/**", "**/tests/**", "**/server/**", "**/shots/**", "**/dist/**", "**/dist-web/**", "**/*.md", "**/*.log", "**/*.out"] },
+    // .claude/worktrees (100 個の作業場の写し) を見張ると node が 5GB 超まで膨らみ web.html の返事が返らない (11-29 サーバー係)
+    watch: { ignored: [(p: string) => p.replace(/\\/g, "/").startsWith(CLAUDE_DIR), "**/src-tauri/**", "**/data-cache/**", "**/scripts/**", "**/video/**", "**/.dev-logs/**", "**/progress/**", "**/docs/**", "**/tests/**", "**/server/**", "**/shots/**", "**/dist/**", "**/dist-web/**", "**/*.md", "**/*.log", "**/*.out"] },
     proxy: {
       "/api/poe2scout": { target: "https://api.poe2scout.com", changeOrigin: true, rewrite: (path) => path.replace(/^\/api\/poe2scout/, "") },
     },
