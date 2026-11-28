@@ -25,6 +25,16 @@
             "timeout": 240
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.cjs\" spec-pointer",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "PostToolUse": [
