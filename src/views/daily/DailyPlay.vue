@@ -44,6 +44,8 @@ import { setCurrentTreeRecipe } from "../../state/simulator/tree-recipes";
 const fourOnlyHere = (id: string): boolean => DEV_BUILD || fourOnlyOn(id);
 import "./daily-play.css";
 import "./daily-top-b.css";
+import "./daily-top-b-forge.css";
+import "./daily-top-b-tools.css";
 import { pcViewOn } from "../../utils/phone-pc-view";
 import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
