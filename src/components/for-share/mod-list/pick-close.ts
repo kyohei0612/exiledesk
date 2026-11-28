@@ -1,5 +1,5 @@
 /**
- * pick-close.ts — 段の表の付け方を選び終えたら段の表を閉じる、の 1 つの決まり (U-12m、スイッチ pickClose)。
+ * pick-close.ts — 段の表の付け方を選び終えたら段の表を閉じる、の 1 つの決まり (U-12m)。
  * 全部の画面の MOD の表 (ModTable) で同じ。前は画面ごとの小窓の印 (エミュの data-mod-add-menu など) を並べた一覧で、
  * シミュの付け方の小窓 (data-mod-attach-ways・data-ele-any-ways) が入っておらず、シミュだけ開いたままだった。
  * 閉じる = 小窓 (role=menu) の押せる項目 (付け方・フラックス・外す)。

@@ -3,15 +3,8 @@
  * エミュの画面はここだけを読み、シミュの中 (views/simulator) は読まない。シミュの物はここで後から読む (最初の読み込みに入れない)
  */
 import { ref } from "vue";
-import { closeTreePage, openTreePage } from "../../web/page";
+import { closeTreePage } from "../../web/page";
 import type { StageItem } from "../../services/craft-stage/types";
-
-/** 今のベースとアイテムレベルで白紙のツリーを開く (前の木は 1 つ戻すで戻せる) */
-export async function openTreeWith(base: string, itemLevel: number): Promise<void> {
-  const { useTree } = await import("../../views/simulator/tree/use-tree");
-  useTree().startTreeWith(base, itemLevel);
-  openTreePage();
-}
 
 /** エミュで持っているアイテム (ベース・アイテムレベル・MOD 全部) をシミュへ渡し、② 完成の MOD のページを開く (スイッチ emuToSim、2026-10-26 夜オーナー) */
 export async function openSimWithItem(item: StageItem): Promise<void> {

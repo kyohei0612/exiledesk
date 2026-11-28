@@ -16,7 +16,7 @@ import { craftedKindOf, tierRankOf } from "../services/craft-stage/tier-rank";
 import type { StageMod } from "../services/craft-stage/types";
 import pkg from "../../package.json";
 
-export interface FeedbackSendInput {
+interface FeedbackSendInput {
   /** 既定 "request"。シミュの止まりは "bug" + context.from "treeStop" (サーバーの別の数え、Y-43b) */
   kind?: "request" | "bug";
   text: string;
@@ -28,7 +28,7 @@ export interface FeedbackSendInput {
   /** bot よけの欄 (人は空) */
   website?: string;
 }
-export type FeedbackSendResult =
+type FeedbackSendResult =
   | { ok: true; id: string | null }
   /** 429 (数の制限)。retryAfter = あと何秒 */
   | { ok: false; retryAfter: number; error: string }
@@ -53,7 +53,7 @@ async function actLogNow(): Promise<unknown> {
 export function webUid(): string | null {
   try { return localStorage.getItem("exiledesk.web.uid") ?? null; } catch { return null; }
 }
-export async function feedbackContextNow(): Promise<Record<string, unknown>> {
+async function feedbackContextNow(): Promise<Record<string, unknown>> {
   const s = craftStage;
   const it = s.item.value;
   const hand = s.log.value.length ? { plan: s.plan(), steps: s.log.value.length } : null;

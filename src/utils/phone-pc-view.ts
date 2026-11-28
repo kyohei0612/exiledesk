@@ -12,7 +12,7 @@ import { setSteady } from "./page-size";
 import { flag } from "../web/release-flags";
 
 /** 木を組む画面の頁の幅 (U-53 の境と同じ) */
-export const PC_VIEW_WIDTH = 1280;
+const PC_VIEW_WIDTH = 1280;
 const PC_VIEW = `width=${PC_VIEW_WIDTH}`;
 /** 元の viewport (web.html の物。最初に替える時に覚える) */
 let base: string | null = null;
@@ -127,7 +127,7 @@ export const guideOn = (): boolean => {
  * 出来ない端末 (iPhone の Safari は全画面も向きの固定も無い) は false を返し、案内が「スマホを横に倒してください」と一言出す
  */
 type LockOrientation = ScreenOrientation & { lock?: (o: string) => Promise<void> };
-export const canTurnByButton = (): boolean =>
+const canTurnByButton = (): boolean =>
   typeof document !== "undefined" && !!document.documentElement.requestFullscreen && typeof (screen.orientation as LockOrientation | undefined)?.lock === "function";
 /** 横に固定した (木を組む画面を離れたら外す) */
 let turnedByButton = false;

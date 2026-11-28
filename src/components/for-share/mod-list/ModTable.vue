@@ -20,7 +20,6 @@ import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
 import { isPhoneShape } from "../../../utils/phone-shape";
-import { flag } from "../../../web/release-flags";
 import { PICK_CLOSE } from "./pick-close";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
@@ -57,10 +56,7 @@ const props = withDefaults(defineProps<{
   toCraft?: () => void;
   /** 開いた段の表を閉じない所 (行から出る小窓など) */
   keepOpen?: readonly string[];
-  /**
-   * 段の表の中で 1 つを選び終える手 (押した後に段の表を閉じる)。既定 = シミュの「狙いにする」(まだ選んでいない段)・エミュの狙いの窓の「確率を見る」・付け方の窓の項目。
-   * 段の中で選び直す物 (含む)・印の付け外し (フラクチャー)・選んだ物を外す手 (.on をもう一度) は閉じない (2026-10-24 オーナー「動きは全部共通に」)
-   */
+  /** 使わない (前の画面ごとの閉じ方。U-12m で PICK_CLOSE の 1 つに。シミュの TreeVeilCheck がまだ渡すので、外したらこの行も消す) */
   closeAfter?: string;
   /** 出す種類 (既定 = 全部。次の手で狙うの窓は打って付く種類だけ) */
   groups?: readonly ModGroup[];
@@ -82,7 +78,7 @@ const props = withDefaults(defineProps<{
   foldShut?: boolean;
   /** アイテムレベルで段を絞る (U-12l)。一般の節の段を MOD レベル ≤ maxLevel だけに (tierOn の段は残す)、段が残らない行は出さない */
   maxLevel?: number;
-}>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"], closeAfter: '[data-mod-pick]:not(.on), [data-rec="aim-decide"], [data-mod-add-menu] [role="menuitem"]:not([aria-disabled="true"])' });
+}>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"] });
 
 const rows = computed(() => {
   const all = props.data && props.item ? modListFor(props.data, props.item) : [];
@@ -166,11 +162,10 @@ function toggleMore(key: string, e: Event): void {
   keepPlace(e.currentTarget as Element, () => { moreOpen.value = moreOpen.value === key ? null : key; });
 }
 
-/** 選び終える手 (closeAfter) を押したら、画面の側の処理の後で段の表を閉じる。押した行は画面の同じ所に残す。小窓 (付け方) は body にあるので document で受ける */
+/** 選び終える手 (小窓の付け方の項目 PICK_CLOSE、U-12m。全部の画面で 1 つの決まり) を押したら、画面の側の処理の後で段の表を閉じる。押した行は画面の同じ所に残す。小窓 (付け方) は body にあるので document で受ける */
 function onPicked(e: MouseEvent): void {
   const key = expanded.value;
-  // スイッチ pickClose の下は全部の画面で 1 つの決まり PICK_CLOSE (U-12m)。画面ごとの closeAfter は使わない
-  if (!key || !(e.target instanceof Element) || !e.target.closest(flag("pickClose") ? PICK_CLOSE : props.closeAfter)) return;
+  if (!key || !(e.target instanceof Element) || !e.target.closest(PICK_CLOSE)) return;
   setTimeout(() => {
     if (expanded.value !== key) return;
     keepPlace(listEl.value?.querySelector(`[data-row-key="${CSS.escape(key)}"] [data-rec^="mod:"]`), () => { expanded.value = null; });

@@ -111,7 +111,7 @@ export function trackOnce(name: string): void {
  * シミュで手を足した・保存した・URL をコピーした (2026-10-26 夜、使われ方を D1 で数える)。1 訪問で種類ごとに 1 回だけ D1 の sim_act に
  * (記録は離れる時の 1 便に乗るので D1 の書き込みは増えない)。呼ぶのはシミュの画面 (pickHand・保存・recipe-share のコピー)
  */
-export function trackSim(a: "hand" | "save" | "copy"): void {
+function trackSim(a: "hand" | "save" | "copy"): void {
   if (once.has(`sim:${a}`)) return;
   trackOnce(`sim:${a}`);
   if (!noLog()) logRecord("sim_act", { a, s: Math.round((Date.now() - t0) / 1000) });

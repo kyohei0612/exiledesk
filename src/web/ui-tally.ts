@@ -30,7 +30,7 @@ function dataName(el: Element): string | null {
   return null;
 }
 /** 押した物の名前 (上の ①〜③) */
-export function uiName(el: Element): string {
+function uiName(el: Element): string {
   const ui = el.getAttribute("data-ui");
   if (ui) return ui.slice(0, MAX_LEN);
   const own = dataName(el);

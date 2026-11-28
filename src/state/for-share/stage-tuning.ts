@@ -1,17 +1,12 @@
 /**
- * stage-tuning.ts (画面の状態) — お告げの下で使う人が決める設定 (2026-10-21 オーナー、開発版だけ)。
+ * stage-tuning.ts (画面の状態) — お告げの下で使う人が決める設定 (2026-10-21 オーナー、本番も出す「触媒はそのまま本番出して」)。
  * 値はエンジンの入口の setStageTuning に渡すだけ (倍率の計算はエンジン)。変えたらお告げの一覧を入れ直して、確率の表・打てるかの判定を出し直させる。
  * ブラウザに覚える (読めない時は既定のまま)。
- * MOD の重み (2026-10-22 オーナー「1000 で置いて、修正できるように」) は true (スイッチ weights、10-25 から本番、M-21)。変えたら一覧・確率の表も出し直す。
+ * MOD の重み (2026-10-22 オーナー「1000 で置いて、修正できるように」) は本番も出す (10-25 から、M-21)。変えたら一覧・確率の表も出し直す。
  */
 import { ref } from "vue";
 import { setStageTuning } from "../../services/craft-stage/engine";
 import { craftStage } from "../craft-stage";
-
-/** 本番も出す (2026-10-21 オーナー OK「触媒はそのまま本番出して」) */
-export const TUNING_ON = true;
-/** MOD の重みを直す欄 (本番の作りではスイッチ weights で隠す、src/web/release-flags.ts) */
-export const WEIGHTS_ON = true;
 
 const KEY = "stage-tuning";
 const WKEY = "stage-mod-weights";
@@ -25,7 +20,7 @@ function load(): { catalysingPerPct: number | null; sanctifyK: number | null } {
   }
 }
 
-const first = TUNING_ON ? load() : { catalysingPerPct: null, sanctifyK: null };
+const first = load();
 /** 触媒の高貴: 品質 1% ごとの倍率 (null = 既定 0.2) */
 export const catalysingPerPct = ref<number | null>(first.catalysingPerPct);
 /** 聖別: 決めた倍率 ×100 (null = 範囲の中でランダム) */

@@ -17,9 +17,9 @@ import { aimLabel, ESSENCE_KEYS, PRICE_KEYS, tierIndexOf } from "../services/cra
 import type { Aim, Hand } from "../services/simulator/tree/tree-model";
 import type { RecipePick } from "../services/simulator/tree/tree-recipe-v1";
 
-export type ScenePage = "emu" | "sim" | "daily" | "routes" | "tutorial" | "recipes" | "skins";
-export type DailyState = "playing" | "submitted" | "gaveUp" | "timeUp" | "notYet";
-export type Scene = {
+type ScenePage = "emu" | "sim" | "daily" | "routes" | "tutorial" | "recipes" | "skins";
+type DailyState = "playing" | "submitted" | "gaveUp" | "timeUp" | "notYet";
+type Scene = {
   page: ScenePage;
   /** デイリーの見ている所 (一覧・お題・挑戦) とお題 (d<日付>)、挑戦の状態と始めてからの分 */
   daily?: { view: string; topicId: string | null; state: DailyState | null; minutes: number | null };

@@ -49,7 +49,7 @@ export const weightNote = (): Partial<Record<string, string[]>> => ({
   ],
 });
 /** ジュエルの MOD の重みの出どころ (ゲームは公表していない。poe2db も Craft of Exile も全部 1 なので、サイトが全部同じ重み = 均一にした。冒涜は仮の 2500。11-09 オーナー) */
-export const jewelWeightNote = (): string[] => [
+const jewelWeightNote = (): string[] => [
   tr("ゲームはジュエルの MOD の重みを公表していない", "The game does not publish jewel mod weights"),
   tr("poe2db・Craft of Exile も全部同じ値", "poe2db and Craft of Exile list them all the same"),
   tr("ここでは全部同じ重み (均一) で引いている。冒涜の MOD は仮の重み", "Here every mod rolls with the same weight (uniform); desecrated mods use a placeholder weight"),

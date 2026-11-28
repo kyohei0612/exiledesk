@@ -86,12 +86,12 @@ function turnMap(): { s: number; wu: number } | null {
   return { s: pageH() / W, wu: W };
 }
 /** 画面の点 (clientX, clientY) → 頁の点 */
-export function unturnPoint(x: number, y: number): { x: number; y: number } {
+function unturnPoint(x: number, y: number): { x: number; y: number } {
   const t = turnMap();
   return t ? { x: y / t.s, y: (t.wu - x) / t.s } : { x, y };
 }
 /** 画面の箱 (getBoundingClientRect) → 頁の箱 (回すと縦横が入れ替わり縮むので戻す) */
-export function unturnRect(r: { left: number; top: number; right: number; width: number; height: number }): { left: number; top: number; width: number; height: number } {
+function unturnRect(r: { left: number; top: number; right: number; width: number; height: number }): { left: number; top: number; width: number; height: number } {
   const t = turnMap();
   return t ? { left: r.top / t.s, top: (t.wu - r.right) / t.s, width: r.height / t.s, height: r.width / t.s } : { left: r.left, top: r.top, width: r.width, height: r.height };
 }

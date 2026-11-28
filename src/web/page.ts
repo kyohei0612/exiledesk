@@ -308,7 +308,7 @@ function dailyOf(p: string): DailyView | null {
 }
 
 /** ベース選びのページを開く (「ベースを変える」) */
-export function openBasePage(): void {
+function openBasePage(): void {
   leaveThen("page=base", () => {
     s.hold(null);
     recipesPage.value = false;

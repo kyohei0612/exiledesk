@@ -12,14 +12,14 @@ import { useShelf } from "../../../state/for-share/shelf-context";
 import { catalystOf, OMEN_KEY, SANCTIFY_MAX, SANCTIFY_MIN } from "../../../services/craft-stage/engine";
 import { CATALYSING_OVER_RATIO, CATALYSING_PER_PCT, sanctifyChanceAtLeast, tunedCatalysingMultiplier } from "../../../services/craft-stage/engine";
 import { SANCTIFY_SELECT, SANCTIFY_STEPS, sanctifyLabel } from "./sanctify-steps";
-import { catalysingPerPct, sanctifyK, setCatalysingPerPct, setSanctifyK, TUNING_ON } from "../../../state/for-share/stage-tuning";
+import { catalysingPerPct, sanctifyK, setCatalysingPerPct, setSanctifyK } from "../../../state/for-share/stage-tuning";
 
 const props = defineProps<{ k: string }>();
 /** お告げ・アイテムは棚の文脈から (クラフト台は craftStage、シミュは provideShelf の物。2026-10-22) */
 const shelf = useShelf();
 const CAT = OMEN_KEY.catalysing;
 const SAN = OMEN_KEY.sanctification;
-const show = computed(() => TUNING_ON && (props.k === CAT || props.k === SAN) && shelf.omens.value.includes(props.k));
+const show = computed(() => (props.k === CAT || props.k === SAN) && shelf.omens.value.includes(props.k));
 
 const pct = computed(() => (shelf.item.value ? catalystOf(shelf.item.value).pct : 0));
 const mult = computed(() => { void catalysingPerPct.value; return tunedCatalysingMultiplier(pct.value); });

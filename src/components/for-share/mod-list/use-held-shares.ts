@@ -26,7 +26,7 @@ export const canRollNow = (r: ListRow, boneHeld: boolean): boolean =>
 type SectionLike = { columns: Array<{ items: ListRow[] }>; rune?: unknown; socketed?: boolean };
 
 /** 持っている物 (key = カレンシー・骨などのキー、name = 画面の名前) */
-export interface HeldAt { data: PatchData; item: StageItem; key: string; omens: readonly string[]; name: string }
+interface HeldAt { data: PatchData; item: StageItem; key: string; omens: readonly string[]; name: string }
 
 /** 灰色の行の理由は止めた物に合わせる (M-43a): family = 同じ系統 (E-11a)、tag = 付いている MOD が足すタグ (E-11i) */
 export function blockedTitle(r: { blockedBy?: "family" | "tag" }): string {
