@@ -13,7 +13,7 @@ import { computed, nextTick, onUpdated, ref, watch } from "vue";
     「100 人回す」に乗せた時は押せない訳だけを TreeRunBar が出す */
 
 /** halted = 止まった人が出て途中で止めた (何人目)。walk = 1 人目が進んでいる所 */
-const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; walk?: { step: number; total: number; cost: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 回す人数 (回す前の文。スマホは 10 人 = S-94e) */ n?: number; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 帯の 2 行目の右端に寄せた時 (S-94k2、スイッチ barRight): 文は … で切り、ボタンは切らない */ fit?: boolean }>();
+const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; walk?: { step: number; total: number; cost: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 回す人数 (回す前の文。スマホは 10 人 = S-94e) */ n?: number; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 帯の 2 行目の右端に寄せた時 (S-94k2、スイッチ barRight): 文は … で切り、ボタンは切らない */ fit?: boolean; /** fit でも左詰めの置き場 (S-94k3、barOne): 回している間の幅の固定を使う (中止が左へ動かない) */ hold?: boolean }>();
 const report = defineModel<boolean>("report", { required: true });
 const emit = defineEmits<{ go: [id: string]; skip: []; stop: [] }>();
 const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)) * 100)}`;
@@ -25,7 +25,7 @@ const div = (x: number): string => (Number.isFinite(x) ? (x >= 100 ? x.toFixed(0
 const hold = ref<HTMLElement | null>(null);
 const holdW = ref(0);
 /* fit (S-94k2) の時は使わない: 右寄せなので中止は右端で動かず、幅を固定すると歩きの文が消えた後に中止が帯の右へはみ出した (1397 → 1472) */
-const holding = computed(() => props.running && !props.test && !props.fit);
+const holding = computed(() => props.running && !props.test && (!props.fit || !!props.hold));
 const measure = (): void => { if (!holding.value || !hold.value) return; const w = hold.value.offsetWidth; /* CSS の px (getBoundingClientRect は html の拡大 zoom の分大きく、min-width に入れると増え続けた) */ if (w > holdW.value) holdW.value = w; };
 watch(holding, (on) => { if (!on) holdW.value = 0; else void nextTick(measure); });
 onUpdated(() => void nextTick(measure));
