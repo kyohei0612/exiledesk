@@ -6,14 +6,32 @@
  */
 import type { Hand, TreeBox, TreeDoc } from "./tree-model";
 import { holdsAt } from "./tree-foresee";
-import { veilKeep } from "./tree-veil";
+import { isRevealHand, veilKeep, veilPick } from "./tree-veil";
+import { CATALYSING, isCatalyst } from "./tree-hands";
 import { parseRuneKey } from "../../craft-stage/engine";
 import { isWhittleHand, lvPart, type LvClass } from "./tree-whittle";
 import { backTargets } from "./tree-strip-fold";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 並び: ▼ 低い / ＝ 同じ / ▲ 高い → 持つ → 狙い無し → ルーン → ↩ n 段目へ */
-export type UnderKind = "lane" | "hold" | "free" | "rune" | "back";
+export type UnderKind = "lane" | "hold" | "free" | "rune" | "note" | "back";
+/**
+ * (スイッチ boxHandOff、開発版だけ) 箱の一番下の「→ 次の手」の行を出さない (オーナー 11-29「枠には何も表示しなくて良さそうだね」)。
+ * その行にしか出ていなかった手の付け足しは手の札の下の札 note に寄せる (noteParts)
+ */
+export const boxHandOff = (): boolean => flag("boxHandOff" as Flag);
+/** 箱の下の行にしか出ていなかった手の付け足し (tree-names の handTail・handLines と同じ見分け): 触媒のお告げの前のカタリスト・残す MOD・品質を最大まで・骨の発現・打たない */
+export type NotePart = "cat" | "keep" | "max" | "reveal" | "skip";
+export const noteParts = (h: Hand | null): NotePart[] => {
+  if (!h || !boxHandOff()) return [];
+  const out: NotePart[] = [];
+  if (h.noUse) out.push("skip");
+  if (h.catalyst && h.omens.includes(CATALYSING)) out.push("cat");
+  if (h.keep) out.push("keep");
+  if (isCatalyst(h.currency)) out.push("max");
+  if (veilPick(h) && !isRevealHand(h.currency) && !h.free && !veilKeep(h)) out.push("reveal");
+  return out;
+};
 /** 下の枠の背 (札の倍率 CHIP_K を掛ける前の CSS の px: 字の行 16 + 札との間 4) */
 export const TAG_ROW = 20;
 
@@ -34,6 +52,7 @@ export const underKinds = (d: TreeDoc, id: string, h: Hand | null, o: { lane?: L
     if (holdsAt(d, id)) out.push("hold");
     if (h.free || veilKeep(h) || whittleNoAim(d, id, h)) out.push("free");
     if (parseRuneKey(h.currency)) out.push("rune");
+    if (noteParts(h).length) out.push("note");
   }
   if (o.backs) out.push("back");
   return out;

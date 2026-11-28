@@ -9,7 +9,7 @@ import { tr } from "../../../i18n/lang";
 import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
 import { parseRuneKey } from "../../../services/craft-stage/engine";
 import { type LvClass } from "../../../services/simulator/tree/tree-whittle";
-import { underKinds, whittleNoAim, type UnderKind } from "../../../services/simulator/tree/tree-chip-under";
+import { noteParts, underKinds, whittleNoAim, type UnderKind } from "../../../services/simulator/tree/tree-chip-under";
 import { handName } from "./tree-names";
 
 export type ChipTag = { kind: UnderKind; text: string; title?: string; lane?: LvClass };
@@ -29,6 +29,13 @@ export const runeOf = (h: Hand | null): string | null => (h && parseRuneKey(h.cu
 export const backWord = (backs: number, steps: readonly number[]): string =>
   steps.length ? tr(`↩ ${steps.join("・")} 段目へ`, `↩ To step${steps.length > 1 ? "s" : ""} ${steps.join(", ")}`) : tr(`↩ 前の段へ (${backs})`, `↩ Earlier step (${backs})`);
 
+/** (スイッチ boxHandOff) 箱の下の行から寄せた手の付け足しの文 (tree-names の handTail・handLines と同じ言葉) */
+const noteWords = (h: Hand): string[] => noteParts(h).map((p) =>
+  p === "skip" ? tr("打たない", "Skip")
+  : p === "cat" ? (h.catalystCount ? tr(`先に ${handName(h.catalyst!)} ${h.quality}% (${h.catalystCount} 個)`, `First ${handName(h.catalyst!)} ${h.quality}% (×${h.catalystCount})`) : tr(`先に ${handName(h.catalyst!)} 最大まで`, `First ${handName(h.catalyst!)} to max`))
+  : p === "keep" ? (h.keep!.length ? tr(`${h.keep!.length} MOD 残す`, `Keep ${h.keep!.length}`) : tr("どれが消えてもよい", "Any mod may go"))
+  : p === "max" ? tr("品質を最大まで", "To max quality")
+  : tr("発現", "Reveal"));
 /** 手の札の下の枠に並べる札 (種類は underKinds、文をここで付ける) */
 export const chipTags = (doc: TreeDoc, id: string, h: Hand | null, o: { lane?: LvClass | null; backs?: number; backSteps?: readonly number[] }): ChipTag[] =>
   underKinds(doc, id, h, o).map((kind): ChipTag => {
@@ -36,5 +43,6 @@ export const chipTags = (doc: TreeDoc, id: string, h: Hand | null, o: { lane?: L
     if (kind === "hold") return { kind, text: tr("持つ", "Hold"), title: tr("予見の枠: まだ使わずに持って結果を見る", "Foresight: held, not used yet") };
     if (kind === "free") return { kind, text: freeWord(doc, id, h) ?? "" };
     if (kind === "rune") { const r = runeOf(h); return { kind, text: tr("ルーン", "Rune"), title: tr(`この手でルーンが嵌まる: ${r} (一度嵌まったら戻っても嵌まったまま)`, `A rune is socketed at this step: ${r} (stays socketed on return paths)`) }; }
+    if (kind === "note") return { kind, text: noteWords(h!).join(tr("・", " · ")) };
     return { kind, text: backWord(o.backs ?? 0, o.backSteps ?? []), title: tr("乗せると戻り先へ線が出る", "Hover to show where it goes back") };
   });

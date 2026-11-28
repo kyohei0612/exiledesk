@@ -32,7 +32,9 @@ import { cantHandOf } from "../../../services/simulator/tree/tree-frame-check";
 import { LINE_Y } from "../../../services/simulator/tree/tree-row-tops";
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
 import { pointsOnly } from "../../../services/simulator/tree/tree-same";
-import { annulBackBox } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulBackBox, drawnBackOf } from "../../../services/simulator/tree/tree-strip-fold";
+import { backAllOn } from "../../../services/simulator/tree/tree-last-one";
+import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
 
 const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (S-191・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
@@ -104,6 +106,8 @@ const cardDoomed = computed((): readonly string[] => { const d = s.data.value, i
 const cardItem = computed(() => sampled.value?.item ?? null);
 /** (S-51g) 同じ中身の本体を指すだけの箱 (手・完成・下が無く ↩ だけ) は中身を描かず札だけ (畳めずに残った時)。中身を描くのは本体の 1 箱 */
 const ptrOnly = computed(() => { const b = props.box; return pointsOnly(b) && b.back !== RESTART && b.back !== MATCH && !annulBackBox(sd.doc.value, b.id); }); // (S-28n ③) 消去の戻る枝の箱は中身も描く
+/** (S-28n ④、スイッチ backAll) 下に戻り先の次の手の緑の札 (TreeBackCopy) が出る戻る箱 = 水色の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
+const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
 /** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
 const runeNames = computed(() => (props.box.out !== "start" ? (cardItem.value?.augments ?? []).map((a) => tr(a.ja, a.en)).join(" · ") : ""));
 /** ヒネコラで持っている所は枠を紫に (S-39、開発版だけ。11-05 オーナー「枠を紫にしようかヒネコラで持ってる挙動」): hold = ヒネコラの結果の箱 (手は「持つ」)、seenOut = そこに持った手の結果の箱 */
@@ -301,7 +305,7 @@ const plusModTitle = computed(() => (!flag("startFar")
       <!-- 同じ側の「どれか」の当たりの箱を MOD ごとに分ける / 分けた箱をまとめる (10-26 オーナー「戻るとかの所に分けるみたいな」) -->
       <span v-if="box.seen" data-tree-box-seen class="w-full text-violet-200/80">{{ skipped ? tr("打たない枠 · 手は使わずアイテムはこのまま", "Skipped frame · craft not used, item unchanged") : tr(`当たり以外 ${joinedIn + 1} 通り · 手は使わずアイテムはこのまま`, `${joinedIn + 1} non-hit result(s) · craft not used, item unchanged`) }}</span>
       <span v-if="allMiss" data-tree-foresee-nohit class="w-full text-amber-200" :title="tr('ヒネコラの後は狙いの結果だけ使い、ほかはハズレ (打たない)。手の札を押して狙いの MOD に ☑ する', 'After Hinekora only the targeted result is used; everything else is a miss. Click the craft and tick the target mods')">{{ tr("狙いを ☑ して (今は全部ハズレ)", "Tick a target (all results are misses now)") }}</span>
-      <span v-if="box.hand && !bands?.length" data-tree-next-hand class="min-w-0 break-words" :class="hold ? 'text-violet-100' : 'text-amber-100/90'" :title="handLabel(box.hand)">{{ hold ? tr("持つ:", "Hold:") : "→" }} <template v-if="handLines(box.hand).length > 1"><span v-for="(n, i) in handLines(box.hand)" :key="i" class="block">・{{ n }}</span></template><template v-else>{{ handLabel(box.hand) }}</template></span>
+      <span v-if="box.hand && !bands?.length && !boxHandOff()" data-tree-next-hand class="min-w-0 break-words" :class="hold ? 'text-violet-100' : 'text-amber-100/90'" :title="handLabel(box.hand)">{{ hold ? tr("持つ:", "Hold:") : "→" }} <template v-if="handLines(box.hand).length > 1"><span v-for="(n, i) in handLines(box.hand)" :key="i" class="block">・{{ n }}</span></template><template v-else>{{ handLabel(box.hand) }}</template></span>
       <span v-if="cantHand" data-tree-cant-hand class="w-full break-words text-rose-300">{{ tr(`この品には打てない手 (${cantHand})`, `Can't be used on this item (${cantHand})`) }}</span>
       <!-- 「エッセンスと同じ MOD (同格以上)」はボタン 2 つでいつも選ぶ: 選んでいる方が点き、選んでいない方はグレー (押すと切り替え)。既定は「エッセンスと同じ枠で扱う」。
            選んだ後も「→ n 段目へ進む」の文に置き換えない。下の行の頭に全幅の 1 行で、ほかの札と同じ高さ (S-33e ⑥、11-08 夜オーナー「ボタンは2つね…選んでないほうグレーアウト」「4段目へ進むとかに切り替えなくておk」「枠の中が整頓してくれ」) -->
@@ -309,7 +313,7 @@ const plusModTitle = computed(() => (!flag("startFar")
         <button type="button" data-tree-same-hi-merge :aria-pressed="!box.ownTree" :class="[HI_BTN, box.ownTree ? HI_OFF : HI_ON_MERGE]" :title="box.hand ? tr('足した手と下の箱を外し、エッセンスを打った当たりの箱と同じに扱う (1 つ戻すで戻せる)', 'Remove the added craft and the boxes below, and treat this box as the essence hit box (Undo restores)') : tr('この箱の人はエッセンスを打った当たりの箱と同じに扱う (既定)', 'Treat this box as the essence hit box (default)')" @click.stop="box.ownTree && t.edit((d) => setSameHiOwn(d, box.id, false))">{{ tr("エッセンスと同じ枠で扱う", "Treat as essence") }}</button>
         <button type="button" data-tree-same-hi-own :aria-pressed="!!box.ownTree" :class="[HI_BTN, box.ownTree ? HI_ON_OWN : HI_OFF]" :title="tr('エッセンスと同じ枠で扱うのをやめ、この箱から別の道を組む', 'Stop treating it as the essence result and build a separate route from this box')" @click.stop="!box.ownTree && t.edit((d) => setSameHiOwn(d, box.id, true))">{{ tr("新しいツリーを作る", "New tree") }}</button>
       </span>
-      <template v-if="box.back && !sameHi">
+      <template v-if="box.back && !sameHi && !copyBelow">
         <!-- 戻り先の札: 乗せると戻りの線が出て戻り先が光る、押すとそこへ寄る (線は既定で引かない、10-22) -->
         <!-- × (戻りを外す) は文のすぐ右隣 (10-26 夜オーナー「バツはその行動のすぐ隣が良いな」。前は札が伸びて × は右端だった) -->
         <button type="button" data-tree-back-tag class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left text-cyan-200 hover:bg-cyan-400/15" :class="quiet ? '!pointer-events-none' : ''" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"

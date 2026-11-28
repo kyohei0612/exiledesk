@@ -33,7 +33,7 @@ const UNDER = computed(() => UNDER_ON && !!props.under);
 const laneRgb = computed(() => (props.lane ? lvLook(props.lane).rgb : null));
 defineEmits<{ open: [] }>();
 /** 下の枠の札の見た目 (前の札の中の色のまま。↩ は前の下の札の色) */
-const TAG_CLS: Record<string, string> = { lane: "font-bold text-black", hold: "bg-violet-400/25 text-violet-100", free: "bg-[#2a2520] text-amber-100", rune: "bg-sky-400/20 text-sky-100", back: "border border-[#5fd0e0]/40 bg-[#0d181a] text-[#a3e6ef]/80" };
+const TAG_CLS: Record<string, string> = { lane: "font-bold text-black", hold: "bg-violet-400/25 text-violet-100", free: "bg-[#2a2520] text-amber-100", rune: "bg-sky-400/20 text-sky-100", note: "bg-[#2a2520] text-amber-100", back: "border border-[#5fd0e0]/40 bg-[#0d181a] text-[#a3e6ef]/80" };
 /** アイコンの列 (カレンシー → お告げ) */
 const icons = computed(() => (props.hand ? [props.hand.currency, ...props.hand.omens] : []).filter((k) => !!iconOf(k)));
 /** 札の幅の上限: 隣の札と重ならない幅 (倍率で拡げる分を戻す)。はみ出す名前は折り返して全文 (10-26 オーナー「切れる所も直させて」、前は … で切って全文は乗せた時) */
