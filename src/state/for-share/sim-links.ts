@@ -26,7 +26,8 @@ export const simEmuNote = ref<string | null>(null);
 /**
  * シミュの完成形をエミュで試す (S-211・M-06d、スイッチ simToEmu、オーナー 11-13「完成形の見本通りにエミュで表示させたらおk」):
  * 完成形のカードの品 (use-tree の goalItem、段・値・フラクチャー・冒涜の印ごと) を工程なしの品としてエミュに載せる (狙いには入れない)。
- * 完成形が枠 (プレ / サフィの上限) を超えている・エンジンがそのまま付けられない時は、同じベース・アイテムレベルの白で開き、上に訳を出す。
+ * 狙いが枠 (プレ / サフィの上限) より多い時は枠に入った分だけ載せ、載らなかった分を上に一言出す (白に戻さない、S-211c)。
+ * エンジンがそのまま付けられないと答えた時だけ、同じベース・アイテムレベルの白で開き、上に訳を出す (M-06d)。
  * goals は数だけ見る (0 なら何もしない)。シミュの画面はここだけを呼び、エミュの中 (views/craft-stage) は読まない
  */
 export async function openEmuWithGoals(base: string, itemLevel: number, goals: ReadonlyArray<{ modId: string; tier: number }>): Promise<void> {
