@@ -110,6 +110,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
       // 前の版の骨の手 (veil 無し) は ☑ があれば発現させる・無ければ未発現のまま (S-59、tree-veil の oldVeil)
       // 狙い無し・ルーン・未発現のままの手は保存の当たりの札を渡さない (当たりの箱を出さない、S-23・S-31e)
       // 前の保存のエッセンスの「ブロックに使う」☑ (S-33b、11-07 撤回) は読んで捨てる: 付いた MOD は外れ = 完成形に無い MOD の当たりの箱は作らない (打った後の箱)
+      if (p.ownBack && d.boxes[id]) d.boxes[id]!.ownBack = true; // (S-28n ④、スイッチ backAll) 印は手を置く前に (置いた中の S-51d のまとめが見る)
       if (p.hand) { const { hand: h0, aims: a0 } = dropBlock(data, d, p.hand, p.aims ?? []), h = oldVeil(h0, a0), aims = noHitHand(h) ? [] : alignEssenceAims(data, d, a0), pre = p.pre ?? null; applyPick(d, id, h, kindOf(h), aims, pre, onlyOf(data, d, id, h, pre, aims)); }
       const b = d.boxes[id];
       if (b) {

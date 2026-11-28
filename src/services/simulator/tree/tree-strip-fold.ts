@@ -17,7 +17,7 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
-import { annulBackOn } from "./tree-last-one";
+import { annulBackOn, backAllOn } from "./tree-last-one";
 
 /**
  * (S-28n ③、スイッチ annulBack) 人が置いた消去の結果で、前の段へ ↩ するだけの箱 (戻る枝)。手の札の「↩ n 段目へ」に畳まず、先に進む枝 (外れが消えた) の隣に箱で描く
@@ -28,7 +28,8 @@ export function annulBackBox(d: TreeDoc, id: string): boolean {
   if (!annulBackOn() || !pointsOnly(c) || !p || ahead(d, id)) return false;
   // (S-142s の書き替え) どの手でも、↩ と手の札は枝の一番最後: 兄弟に続きの箱 (指すだけでない箱) がある手の札に ↩ を載せない
   // (オーナー 11-28「戻る時とか何する時もそうなんだけど枠と手の札が一番最後であるべき、じゃ無いと変えれないからね戻る時の先が間違ってる時とか」)
-  return (isAnnul(p) && !p.autoAnnul) || p.outs.some((o) => o !== id && !pointsOnly(d.boxes[o]));
+  // (S-28n ④、スイッチ backAll) 消去に限らず、人が置いた手 (自動の消去でない) の結果の ↩ だけの箱も畳まず箱で描く (兄弟が全部 ↩ か → 同じ枠へ でも。横の上限なし)
+  return (isAnnul(p) && !p.autoAnnul) || (backAllOn() && !!p.hand && !p.autoAnnul) || p.outs.some((o) => o !== id && !pointsOnly(d.boxes[o]));
 }
 
 /** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
