@@ -23,7 +23,8 @@ function githubBlock(raw) {
       continue;
     }
     if (new RegExp(GIT + String.raw`(fetch|pull|remote\s+update)\b`).test(s)) return why("git fetch / pull");
-    if (/(^|\s)gh\s+(?!auth\s+status\b)\S/.test(s)) return why("gh");
+    // gh はコマンドの頭の物だけ (文の中の「gh」で止めない)
+    if (/^\s*(?:\(|\{|\$\(|&\s*)?(?:\S+\.exe\s+)?gh(?:\.exe)?\s+(?!auth\s+status\b)[a-z]/.test(s)) return why("gh");
   }
   return null;
 }
