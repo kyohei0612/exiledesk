@@ -407,9 +407,11 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (S-104d) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->
       <div data-tree-head class="flex min-w-0 items-center gap-x-3 gap-y-1.5" :class="'flex-col !items-start'">
       <div class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-tree-flow-step]]:!min-h-[26px] [&_[data-tree-flow-step]]:!text-[12px]" :class="barR ? 'w-full' : ''">
-        <TreeFlowSteps :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
+        <TreeFlowSteps :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy && !barO" :text="busy.text" :n="busy.n" :of="busy.of" />
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
         <DataNote v-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
+        <!-- (S-94k3、barOne) 「回している n/100」は割合の札の右 (オーナー 11-29「右に」) -->
+        <BusyTag v-if="busy && barO" :text="busy.text" :n="busy.n" :of="busy.of" />
         <!-- (S-94k2・S-94k3、barRight・barOne) 新規・コピー・MOD 一覧・戻す・白紙は 1 行目の右端 (中身が変わらない行なので、回しの前後・タブの数で動かない。オーナー 11-26「割合費用目安の右がいいね」) -->
         <Teleport defer to="[data-tree-bar-tools-at]" :disabled="!barO"><!-- (S-94k3、barOne) 2 行目の組の右へ移す -->
         <span v-if="barR" data-tree-bar-tools :class="barO ? '' : BAR_TOOLS_WRAP" class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0" :style="barO ? undefined : { marginLeft: 'auto' }"><!-- 背は 2 行目と同じ 26px -->
