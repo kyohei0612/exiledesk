@@ -464,7 +464,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       for (const o of outs) {
         const oc = sideThenWay(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), (x) => hitSideOf(x, it, o.item)); // 側の鍵 (S-65e) は付き方の鍵 (S-60e2 ②) を外して見る
         // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、S-22d。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
-        const e = boxOutOf(oc, freeSide);
+        const e = boxOutOf(freeSide ? splitHitWay(oc)[0] : oc, freeSide); // 狙い無しの手の当たりは「打った後」= 当たりの付き方の鍵 (S-60e2 ②) は付けない
         found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); // 単体の元素と「いずれか」は別の箱 (S-10h2 ②)
       }
     }
