@@ -38,7 +38,8 @@ export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; l
   // ↩ の先の「ここへ戻る」は出さない (オーナー 11-28「前までそこの道光らしてたけどツリーが続いてたからそこを変えてもまたツリーが伸びて直らんかった」)
   if (g.stopAt && g.branch && flag("annulBack" as Flag)) {
     const lk: Record<string, SpotLook> = {}, stop = g.stopAt, down = upTo(doc, stop);
-    for (const to of backOf(doc, g.head)) { const i = down.indexOf(to); for (const id of i >= 0 ? down.slice(i) : [stop]) lk[id] = { tone: "lap2", role: "" }; }
+    // ↩ の先が止まる箱の上の道に無い時 (別の列の同じ中身の箱へ戻り、まとめの線で止まる箱へ着く = d-c89742ab5f の 11 段目のカオス) も ↩ の先を照らす
+    for (const to of backOf(doc, g.head)) { const i = down.indexOf(to); for (const id of i >= 0 ? down.slice(i) : [to, stop]) lk[id] = { tone: "lap2", role: "" }; }
     lk[g.head] = { tone: "lap2", role: backOf(doc, g.head).map((to) => tr(`↩ ${stepOf(doc, to)} 段目へ戻る (品質 0)`, `↩ Back to step ${stepOf(doc, to)} (quality 0)`)).join(" ・ ") };
     lk[g.branch] = { tone: "back", role: tr("ここの手を替える", "Change this craft") };
     lk[stop] = { tone: "stop", role: tr("品質が無くて止まる", "Stops: no quality") };
@@ -145,7 +146,8 @@ export function shownGroup(doc: TreeDoc, g: ConfirmGroup, drawn: (id: string) =>
 }
 
 /** 寄る箱 (照らす箱)。止まる ↩ (stopAt) の ↩ の箱が重ねた後ろで描かれていなければ、止まる手の箱へ */
-export const goOf = (g: ConfirmGroup, drawn: (id: string) => boolean): string => (g.stopAt && !drawn(g.head) ? g.stopAt : g.head);
+// (S-201g ⑧、スイッチ annulBack) 止まる ↩ は「ここの手を替える」の箱 (最後に戻った枝の頭) へ寄る (止まる箱へ寄ると、深い段の直す箱が画面の外 = d-c89742ab5f の 2 枚目)
+export const goOf = (g: ConfirmGroup, drawn: (id: string) => boolean): string => (g.stopAt && g.branch && flag("annulBack" as Flag) ? g.branch : g.stopAt && !drawn(g.head) ? g.stopAt : g.head);
 
 /** 要確認 1 つの言葉。drawn = 木に描かれている箱か (描かれていない戻り先は「重ねた後ろの箱」と書き添える) */
 export function confirmWords(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable<TreeDoc["boxes"][string]["aim"]>) => string, drawn: (id: string) => boolean = () => true): ConfirmWords {

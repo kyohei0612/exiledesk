@@ -112,7 +112,8 @@ async function openTagged(k: string | undefined): Promise<void> {
   const f = confirmFocus.value;
   if (!k || !f?.look) return;
   for (const id of Object.keys(f.look)) {
-    if (!f.look[id]?.role) continue;
+    // (S-201g ⑧、スイッチ annulBack) 札の無い道の箱 (↩ の先の 11 段目のカオスなど、橙) も重ねを開く = 照らしと ↩ の弧が重ねの裏に隠れない (d-c89742ab5f)
+    if (!f.look[id]?.role && !(flag("annulBack" as Flag) && f.look[id]?.tone === "lap2")) continue;
     if (foldCard(sf.folds.value, id)) { await sf.toggle(id); await nextTick(); await nextTick(); } // 畳みの頭 (×n の札で描く箱) は開いて普通の箱に
     if (!sf.hidden.value.has(id)) continue;
     // 兄弟の重ね (S-28h ④) の後ろの枠: 閉じている重ね (頭が隠れている) だけ頭を開く (×n を押したのと同じ。開いている重ねを押し直すと閉じる)
