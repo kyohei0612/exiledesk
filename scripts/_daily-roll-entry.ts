@@ -34,7 +34,7 @@ const SOLVE_RATE = 1;
 // 11-13 (2 回目): 段の下限を T3 → T2 に (D-04、11-13 のお題から、オーナー 11-13「t2でいっちゃうか」)。前は "D04T3L1-D04bE-D05-2026-11-13"
 // 11-25: 段の下限を T2 → T1 に (D-04、11-26 のお題から、オーナー 11-25「ティア１にしてくれクラフト箱と忍者産の奴難易度上げよ」)。前は "D04T2L1-D04bE-D05-2026-11-13b"
 // 11-27: 段の下限を T1 → T2 に (D-04、11-28 のお題から、オーナー 11-27「デイリーのお題今日からティア２にしといてくれハードモードのお題」)。前は "D04T1-D04bE-D05-2026-11-25"
-export const RULES_VER = "D04T2-D04bE-D05-2026-11-27";
+export const RULES_VER = "D04T2R-D04bE-D05-2026-11-28";
 
 const noOf = (day: string): number => Math.round(Date.parse(`${day}T00:00:00Z`) / DAY);
 const nameOf = (no: number): string => new Date(no * DAY).toISOString().slice(0, 10);

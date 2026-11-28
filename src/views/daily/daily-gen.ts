@@ -153,8 +153,8 @@ export function floorAims(data: PatchData, base: string, ilvl: number, aims: rea
   const texts = aimTextsOf(data, base, ilvl);
   return aims.map((a) => {
     const r = rowOfAim(rows, a);
-    // エッセンスの MOD (D-04b) は段がエッセンスで決まっているので動かさない
-    if (r && r.group !== "normal") return a;
+    // エッセンス (D-04b)・冒涜などは段がその物で決まっているので動かさない。ルーンの MOD は段があるので普通の MOD と同じく揃える (11-28 オーナー「そろえて」)
+    if (r && r.group !== "normal" && r.group !== "rune") return a;
     const { t } = floorTierOf(r, ilvl, a.tier, a.modId);
     if (!r || !t) return { ...a, tier: tierFloor(a.tier) };
     // 字も揃えた段の物に引き直す (前は段だけ下げて元の段の値の字が残り、T3 のお題に T1 の値が書かれていた、11-11)
