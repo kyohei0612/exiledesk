@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.838",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、同じ名前の MOD が 2 つある品 (例: フラクチャーの火耐性 + フラックスの火耐性) の消去やカオスで、片方が消えても「外れが消えた」になって先へ進めなかったのを直しました (同じ名前の MOD も 1 つずつ数えます)",
+    "en": "Simulator tree: when an item has two mods with the same name (e.g. fractured Fire Res + fluxed Fire Res), losing one of them to Annulment or Chaos is now counted as losing a target instead of \"junk removed\", so the tree can move forward"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの完成形の「エミュレーターで試す」のボタンの説明を今の動きに合わせました (枠に入らない狙いは載せずに一言、白で開くのはエンジンが付けられない時だけ)",
+    "en": "The tooltip of \"Try in the emulator\" on the finished item now matches what it does (targets that don't fit are left off with a note; a fresh base only if the engine can't place the mods)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、消去の戻る箱の下の緑の札 (戻り先の次の手の写し) から手を替えると、戻り先の箱から下のツリーが全部消えていたのを直しました。札から決めた手はその戻る箱だけの手になり、戻り先と下のツリーはそのまま残ります",
+    "en": "Simulator tree: changing the craft from the green copy card under an Annulment \"back to step n\" box wiped the whole tree below the box it returns to. The craft now goes on that back box only, and the rest of the tree stays"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、消去の結果の「↩ n 段目へ戻る」の箱が 2 つ以上ある時に縦に積まれて、緑の札が下の箱に被っていたのを直しました。戻る箱は同じ段に横に並べ、それぞれの下に札を出します",
+    "en": "Simulator tree: when an Annulment had two or more \"back to step n\" boxes, they were stacked and the green copy card overlapped the box below. They are now side by side in the same row, each with its copy underneath"
+   }
+  ]
+ },
+ {
   "v": "0.1.837",
   "date": "2026-11-28",
   "items": [
@@ -920,30 +950,6 @@
     "area": "",
     "text": "デイリーの投稿の確認画面で、読み取りの中の都合の赤字を出さないようにしました",
     "en": "The Daily submission confirmation screen no longer shows red text from internal parsing details"
-   }
-  ]
- },
- {
-  "v": "0.1.798",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの 100 人回しで、運の決め方を箱の名前でなく打った手と結果の道筋にしました。同じレシピなら、どこから開いても同じ費用になります",
-    "en": "Daily Challenge 100-run results now draw each run's luck from the sequence of crafts and outcomes instead of box names, so the same recipe gives the same cost wherever it is opened from"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの始め方の窓で、白 (ノーマル) が無いベース (創生の樹の指輪など) は「MOD なしのレアから」と出すようにしました",
-    "en": "In the simulator's start window, bases with no normal version (such as the Genesis Tree rings) now say \"from a rare with no mods\" instead of \"from a white base\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーを開いてすぐ金の指輪を選ぶと、スタートの箱が左上に寄って切れることがあったのを直しました",
-    "en": "Fixed the start box sometimes landing cut off in the top-left when picking Gold Ring right after opening the simulator tree"
    }
   ]
  }

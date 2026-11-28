@@ -1,4 +1,10 @@
 {
+  "0.1.838": [
+    "Simulator tree: when an item has two mods with the same name (e.g. fractured Fire Res + fluxed Fire Res), losing one of them to Annulment or Chaos is now counted as losing a target instead of \"junk removed\", so the tree can move forward",
+    "The tooltip of \"Try in the emulator\" on the finished item now matches what it does (targets that don't fit are left off with a note; a fresh base only if the engine can't place the mods)",
+    "Simulator tree: changing the craft from the green copy card under an Annulment \"back to step n\" box wiped the whole tree below the box it returns to. The craft now goes on that back box only, and the rest of the tree stays",
+    "Simulator tree: when an Annulment had two or more \"back to step n\" boxes, they were stacked and the green copy card overlapped the box below. They are now side by side in the same row, each with its copy underneath"
+  ],
   "0.1.837": [
     "In the Simulator's final check, \"needs review\" items where runs that loop back with ↩ stop at the same craft on their second lap are now merged into one, with a \"Lap 2 starts here\" tag on the box they return to. For loops that can't be escaped, the craft and ↩ causing it are tagged",
     "In the Simulator tree, when a checked craft adds the target mod at a lower tier, you can now decide where those runs go with a new \"<target> added at T<n> or lower\" box, so they no longer end as unpredictable. Such mods are shown in purple as \"P4 or lower · mod text · Low-tier mod\". You can also send a bug report from unpredictable result cards",
