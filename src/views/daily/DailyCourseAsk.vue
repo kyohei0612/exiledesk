@@ -67,7 +67,8 @@ const notes = (): string[] => [
 .daily-course-note { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid rgba(220, 180, 90, 0.55); border-left: 4px solid #d8a640; background: rgba(216, 166, 64, 0.12); }
 .daily-course-note li { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600; color: #f3e3bd; }
 .daily-course-warn { flex-shrink: 0; color: #f0b53c; }
-@media (max-width: 767px) {
+/* スマホの形 (木の外のページは窓の幅 1280 の 1 本、U-53g ③): カードを縦に 2 枚 (D-39c) */
+@media (max-width: 1279px) {
   .daily-course-cards { grid-template-columns: 1fr; }
   .daily-course-card { flex-direction: row; flex-wrap: wrap; justify-content: space-between; text-align: left; padding: 12px; }
   .daily-course-card h3 { font-size: 19px; }
