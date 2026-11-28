@@ -1,0 +1,29 @@
+<!--
+  TreeBackCopy.vue — (S-142s の但し書き ②、スイッチ annulBack) 枝の端に描いた ↩ の箱の下に、戻り先の箱 (同じ枠) の次の手の札を写して描く。
+  緑 = 同じ枠の扱い (乗せると戻り先へ緑の弧、押すと戻り先の手を替える窓)。写しなので木の中身は持たない (押した窓は戻り先の箱の手)。
+  オーナー 11-28「分けて戻った際、戻った先の枠の次の手の札まで再現させたいな、変えれんと思われかねん」「そしたら緑同じ枠扱いで綺麗やろ？」(ブラック 196 経由)
+-->
+<script setup lang="ts">
+import { computed } from "vue";
+import type { Hand } from "../../../services/simulator/tree/tree-model";
+import { handIcon, handLabel, handName } from "./tree-names";
+import { tr } from "../../../i18n/lang";
+import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
+
+const props = defineProps<{ id: string; to: string; hand: Hand; step: number; aims: readonly string[]; x: number; y: number; gap: number; inv: number; off: boolean }>();
+defineEmits<{ open: []; hover: [on: boolean] }>();
+const rows = computed(() => [props.hand.currency, ...props.hand.omens].map((k) => ({ k, icon: handIcon(k), name: handName(k) })));
+</script>
+
+<template>
+  <!-- 箱の下の縁から写しの札へ緑の点線 (同じ枠の線の色) -->
+  <div data-tree-back-copy-line class="pointer-events-none absolute z-[4] -translate-x-1/2 border-l-2 border-dashed border-[#6fd08c]/80" :style="{ left: `${x}px`, top: `${y - gap}px`, height: `${gap}px` }" />
+  <button type="button" data-tree-back-copy :data-back-copy-of="id" :data-back-copy-to="to" class="nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 flex-col items-center gap-0.5 rounded-2xl border-2 border-dashed border-[#6fd08c]/80 bg-[#0f1a12] px-3 py-1 text-[12px] font-semibold text-[#d6f5df] shadow-[0_0_12px_rgba(111,208,140,0.45)] hover:bg-[#16261a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9fe3b4]"
+    :class="off ? '!pointer-events-none' : ''" :style="{ left: `${x}px`, top: `${y}px`, scale: String(inv * CHIP_K), transformOrigin: 'top center' }"
+    :title="tr(`同じ枠 (${step} 段目) の次の手の写し: ${handLabel(hand)}。押すとその手を替える`, `Copy of the next craft of the same box (step ${step}): ${handLabel(hand)}. Click to change it`)"
+    @click="$emit('open')" @mouseenter="$emit('hover', true)" @mouseleave="$emit('hover', false)">
+    <span data-tree-back-copy-tag class="rounded-sm bg-[#6fd08c]/25 px-1.5 text-[10px] leading-4 text-[#9fe3b4]">{{ tr(`同じ枠 (${step} 段目) の次の手`, `Same box (step ${step}): next craft`) }}</span>
+    <span v-for="r in rows" :key="r.k" class="flex h-[20px] items-center gap-1 whitespace-nowrap"><img v-if="r.icon" :src="r.icon" alt="" class="size-[20px] shrink-0 object-contain" /><span v-else class="size-[20px] shrink-0" />{{ r.name }}</span>
+    <span v-if="aims.length" data-tree-back-copy-aims class="whitespace-nowrap text-[11px] text-[#9fe3b4]">☑ {{ aims.join(tr("・", " / ")) }}</span>
+  </button>
+</template>

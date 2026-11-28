@@ -24,7 +24,9 @@ import { tr } from "../../../i18n/lang";
 import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
-import { downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulBackBox, downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
+import TreeBackCopy from "./TreeBackCopy.vue";
+import { stepOf } from "./tree-fail";
 import { confirmFocus, confirmOpening, drawnLook } from "./confirm-focus";
 import { confirmSpot } from "./confirm-spot";
 
@@ -63,6 +65,14 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, "");
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
+/** (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先が手を持つ時だけ) */
+const COPY_GAP = 28;
+const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
+  const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
+  if (!tb?.hand) return [];
+  const p = posOf(b), aims = tb.outs.map((o) => doc.value.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => t.aimShort(c!.aim!));
+  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), aims: [...new Set(aims)], x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP }];
+}));
 /** (S-51g) 手の札 → 行き先 → 線の本数 */
 const linkN = computed(() => linkCounts(doc.value, sf.folds.value));
 /** 手の札の「行き先は同じ枠へ (n)」の n = 線の本数 */
@@ -96,8 +106,10 @@ const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const b = hoverBox.value ? doc.value.boxes[hoverBox.value] : undefined, to = b && !foldCard(sf.folds.value, b.id) ? drawnBackOf(doc.value, b.id) : null;
   if (!b || !to || to === b.id) return null;
   const p = posOf(b), q = posOf(doc.value.boxes[to]!), up = q.y < p.y, k = inv.value;
-  const arcs = [{ id: to, back: true, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }];
-  const lit = [{ id: b.id, back: true }, { id: to, back: true }];
+  // (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱は戻り先と同じ枠の扱い = 緑の弧 (写しの札の下の縁から)
+  const same = annulBackBox(doc.value, b.id);
+  const arcs = [{ id: to, back: !same, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }];
+  const lit = [{ id: b.id, back: !same }, { id: to, back: !same }];
   return { key: b.id, arcs, css: spotCss(b.id, lit, [], k) };
 };
 /** (S-201 ③、スイッチ checkCard) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
@@ -208,6 +220,8 @@ const HEAD_TAG = 14;
         <!-- (S-28h ④) 兄弟の枠を左の枠の後ろへ重ねた形と角の ×n -->
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
         <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="e.backOnly && (BACK_UNDER || hoverChip !== e.id) ? e.backs : 0" :back-steps="e.backSteps" :back-side="e.backSide" :under="BACK_UNDER" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
+        <!-- (S-142s の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手の写し。押すと戻り先の手を替える -->
+        <TreeBackCopy v-for="c in backCopies" :key="`copy-${c.id}`" v-bind="c" :gap="COPY_GAP" :inv="chipInv" :off="hand" @open="panel = { kind: 'hand', id: c.to }" @hover="(on: boolean) => (hoverBox = on ? c.id : hoverBox === c.id ? null : hoverBox)" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->
         <button v-for="b in rv.done.value ? passes.filter((x: Box) => !x.hand && !x.back) : []" :key="`pass-${b.id}`" type="button" data-tree-pass-next :data-box-id="b.id" class="nodrag nopan pointer-events-auto absolute z-[5] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/70 bg-[#1d1812] text-amber-200 hover:bg-amber-500/30"
           :class="viewOnly || hand ? '!pointer-events-none opacity-60' : ''" :style="{ left: `${posOf(b).x + BOX_W / 2}px`, top: `${posOf(b).y}px`, scale: String(inv) }" :title="tr('次に打つ手を足す', 'Add the next craft')" @click="startLink(b)"><Icon name="plus" class="size-4" /></button>
