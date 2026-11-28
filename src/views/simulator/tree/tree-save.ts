@@ -34,9 +34,11 @@ export function unsaved(d: TreeDoc, current = true): boolean {
   const cur = current ? currentTreeRecipe.value : null;
   if (!cur && current && challengeTree(d)) return false;
   const openedAs = openedMark.v ?? storedOpened();
-  // (スイッチ recipeFrozen、S-104g ④) 古いレシピを今の決まりで組み直した木は、保存の写し (前の版) と違うので保存していない変更 (保存し直すまで置き場は変えない)
-  if (cur && TREE_BUILD && cur.tree.built && cur.tree.built.v !== TREE_BUILD && !d.oldBuilt) return true;
-  if (cur) return !(openedAs?.id === cur.id && openedAs.at === cur.updatedAt && openedAs.v1 === v1Of(d)) && !sameTree(d, cur.tree);
+  const asOpened = !!cur && openedAs?.id === cur.id && openedAs.at === cur.updatedAt && openedAs.v1 === v1Of(d);
+  // (スイッチ recipeFrozen、S-104g ④) 古いレシピを今の決まりで組み直した木は、保存の写し (前の版) と違うので保存していない変更 (保存し直すまで置き場は変えない)。
+  // 開く時に組み直したまま何も触っていない木は数えない (人が組み直した・触った時だけ。前は開いただけで離れる時の窓が出た、最終チェック5 #5)
+  if (cur && TREE_BUILD && cur.tree.built && cur.tree.built.v !== TREE_BUILD && !d.oldBuilt && !(asOpened && openedAs?.fresh)) return true;
+  if (cur) return !asOpened && !sameTree(d, cur.tree);
   return !!d.memoAims?.length || Object.keys(d.boxes).length > 1;
 }
 /**
@@ -64,8 +66,8 @@ export function markOpened(id: string): void {
   openedMark.v = null;
   const stop = watch(() => !treeLoading.value && !!s.data.value, (ready) => {
     if (!ready) return;
-    queueMicrotask(() => stop());
-    void nextTick(() => { const cur = currentTreeRecipe.value; if (cur?.id === id) { openedMark.v = { id, at: cur.updatedAt, v1: v1Of(useTree().doc.value) }; storeOpened(openedMark.v); } });
+    // 呼ばれた直後はまだ読み込みが始まっておらず前の木のまま (前は前の木を覚え、開いただけで「保存していない変更」になった、最終チェック5 #5)。読み込み中なら終わるのを待つ
+    void nextTick(() => { if (treeLoading.value) return; stop(); const cur = currentTreeRecipe.value; if (cur?.id === id) { const d = useTree().doc.value; openedMark.v = { id, at: cur.updatedAt, v1: v1Of(d), fresh: !d.oldBuilt }; storeOpened(openedMark.v); } });
   }, { immediate: true });
 }
 openedHook.mark = markOpened;
