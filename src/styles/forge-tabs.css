@@ -11,9 +11,9 @@
  */
 /* ---------- 箱と鉄の板 ---------- */
 :is([data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel { padding-top: 2px; }
-:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel > [data-tree-head] { position: relative; isolation: isolate; height: 94px; padding: 0; grid-template-rows: 44px 50px; }
+:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel [data-tree-head] { position: relative; isolation: isolate; height: 94px; padding: 0; grid-template-rows: 44px 50px; }
 html:root:root body :is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b], [data-sim-forge]) [data-tree-head] { row-gap: 0 !important; }
-:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel > [data-tree-head]::before {
+:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel [data-tree-head]::before {
   content: ""; position: absolute; inset: 44px 0 0 0; z-index: -2; pointer-events: none;
   clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
   background:
@@ -24,10 +24,15 @@ html:root:root body :is(.daily-root[data-daily-page] [data-daily-play][data-dail
 }
 /* 右の欄が開いている間は、板の中の物と同じく欄の分だけ右を空ける (side-top.css の padding-right) */
 :is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel[data-tree-side-open] > [data-tree-head]::before { right: calc(var(--st-w, 0px) + 8px); }
-:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel > [data-tree-head] > div:nth-child(1),
-:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel > [data-tree-head] > div:nth-child(2) { min-height: 50px; height: 50px; }
-:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel > [data-tree-head] > div:nth-child(1)::before,
-:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel > [data-tree-head] > div:nth-child(2)::before { content: none; }
+:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel [data-tree-head] > div:nth-child(1),
+:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel [data-tree-head] > div:nth-child(2) { min-height: 50px; height: 50px; }
+:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel [data-tree-head] > div:nth-child(1)::before,
+:is(.daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page], [data-tree-page][data-sim-forge]) > .g-panel [data-tree-head] > div:nth-child(2)::before { content: none; }
+/* sideGrid (U-54 ①) の下だけ: 狭い窓 (1024・800) では 2 行目の道具の帯が折れ、背の決まった 50px の段からはみ出して最終チェック・100 人回す・試走が押せなかった (800×600)。
+   帯の段を 50px より縮めず、足りない時だけ伸ばす (デイリーの look.css と同じ形。1180 以上は前と同じ背) */
+html:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] { height: auto; grid-template-rows: 44px minmax(50px, auto); }
+html:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > div:nth-child(1),
+html:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > div:nth-child(2) { height: auto; min-height: 50px; }
 
 /* ---------- ② タブ ---------- */
 html:root:root body :is([data-daily-play][data-daily-top-b], [data-sim-forge]) [data-tree-head] > .forge-tabs {
