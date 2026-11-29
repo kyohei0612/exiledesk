@@ -78,12 +78,12 @@ process.stdin.on("end", () => {
       // 終わり (G-37 ①、オーナー 11-16「てか終わりにするんでしょ上限の奴」): 上限を超えた・交代した前の物はアーカイブする
       const ends = endedSessions(tp, desk);
       if (ends.length && key(ends) !== st.ends)
-        process.stdout.write(`【終わり】会話が ${man(LONG)} を超えた / 交代した前のセッション: ${ends.join("・")}。引き継ぎが済んでいればアーカイブする (立てた係は先に detach。サーバー係は 1440 が止まるので見てから)。まだ引き継いでいなければ引き継がせてから (G-37 ①)。\n`);
+        process.stdout.write(`【終わり】会話が ${man(LONG)} を超えた / 交代した前のセッション: ${ends.join("・")}。引き継ぎが済んでいればアーカイブする (係は独立が前提 = G-26b (h) なので一緒には消えない。サーバー係は 1440 が止まるので見てから)。まだ引き継いでいなければ引き継がせてから (G-37 ①)。\n`);
       st.ends = key(ends);
       // 片付け (G-26b (g)、オーナー 11-29「セッションルールせいりして　アーカイブされない」): 止まったままの係・前のブラックを毎番出す (0 になるまで)
       const idle = stoppedSessions(sid, desk);
       if (idle.length)
-        process.stdout.write(`【片付け】止まったままでアーカイブしていない係・前のブラック: ${idle.join("・")}。「済んだ」を受けた係・交代した前のブラックはこの番でアーカイブする (先に set_remote_control でその係の遠隔を切る・立てた係は先に detach)。見た目の OK 待ち・質問の返事待ちだけ残す (G-26b (g))。\n`);
+        process.stdout.write(`【片付け】止まったままでアーカイブしていない係・前のブラック: ${idle.join("・")}。「済んだ」を受けた係・交代した前のブラックはこの番でアーカイブする (先に set_remote_control でその係の遠隔を切る。係は独立が前提 = G-26b (h)、まだ下に付いていれば先に detach)。見た目の OK 待ち・質問の返事待ちだけ残す (G-26b (g))。\n`);
     }
     saveState(sid, st);
     process.exit(0);
