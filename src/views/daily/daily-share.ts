@@ -11,7 +11,7 @@ import { baseArtFile } from "../../components/art/base-art";
 import { packCard, sendShare, shareOrigin, shortIdOf } from "../craft-stage/use-spam-share";
 import { rankOf, SOLVE_RATE, topicOfId } from "./daily-api";
 import type { Course } from "./daily-course";
-import { byScore, scoreOf, zeroRanked } from "./daily-score";
+import { byScore, scoreOf, squaredDay, zeroRanked } from "./daily-score";
 import { flag } from "../../web/release-flags";
 
 /**
@@ -47,7 +47,7 @@ export async function dailyShare(id: string, cost: number | null, rate: number, 
   // スコアで出す (スイッチ dailyShareScore、11-28 オーナー「神のオーブでいくらかネタバレしちゃうと実力発揮しないからスコアでおｋ」
   // 「表示するのはスコアね内部処理」= 順位を決めるスコアそのもの。完成率 100% の時だけ費用と同じ数)。スコアで並べる前の日 (SCORE_FROM) は費用のまま
   const score = flag("dailyShareScore") && byScore(id);
-  const scoreNum = cost == null || rate < SOLVE_RATE ? null : scoreOf(cost, rate);
+  const scoreNum = cost == null || rate < SOLVE_RATE ? null : scoreOf(cost, rate, squaredDay(id));
   const costText = cost == null || rate < SOLVE_RATE ? "—" : score ? String(scoreNum ?? "—") : `${cost} ${tr("神", "div")}`;
   const code = await packCard([
     en ? "en" : "ja", t.base, name, null, null, baseArtFile(t.base), null, null, null, costText, null, null, null, null, null,

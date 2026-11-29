@@ -10,7 +10,7 @@ import { WEB_API_BASE } from "../../web/config";
 import { SLOTS, type GenAim } from "./daily-gen";
 import type { TopicQuality } from "./daily-quality";
 import { awardsOf, shownAward, type Award, type DayResult } from "./daily-titles";
-import { byScore, rankCmp, zeroRanked } from "./daily-score";
+import { byScore, rankCmp, squaredDay, zeroRanked } from "./daily-score";
 import { DEV_BUILD } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
@@ -448,7 +448,7 @@ export function rankOf(id: string, course: Course = "hard"): DailyRankRow[] {
   const rows = ((course === "easy" ? daily.remote?.ranksEasy : daily.remote?.ranks)?.[id] ?? []).map((r) => (r.name === me ? withNote({ ...r, me: true }) : r));
   if (best && me && !rows.some((r) => r.me)) rows.push({ name: me, cost: best.cost, rate: best.rate, ms: best.ms, me: true, ...(mine?.note ? { note: mine.note } : {}) });
   const score = rankByScore(id);
-  return rows.sort((a, b) => rankCmp(a, b, score));
+  return rows.sort((a, b) => rankCmp(a, b, score, squaredDay(id)));
 }
 /** GET /daily/recipe.json。締めた日の順位の人の木 (exiledesk-recipe/1 の JSON、D-50b)。今日の分・無い時は null */
 export async function rankRecipe(id: string, name: string, course?: Course): Promise<string | null> {

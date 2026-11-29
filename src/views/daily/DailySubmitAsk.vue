@@ -9,7 +9,7 @@ import ModalShell from "../../components/ui/ModalShell.vue";
 import { rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
-import { scoreOf, zeroRanked } from "./daily-score";
+import { scoreOf, squaredDay, zeroRanked } from "./daily-score";
 import { runNOf } from "./daily-cost";
 import type { TreeChoice } from "./daily-trees";
 import type { RecipeLarge } from "./daily-recipe-size";
@@ -34,7 +34,7 @@ const treeName = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i +
 /** 送る数: 3 本の時は選んだ木の数、ほかは渡された数 */
 const nums = computed((): { cost: number | null; rate: number } | null => { if (!props.choices) return { cost: props.cost, rate: props.rate }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });
 /** 行のスコア (D-02b、完成 0 は —) */
-const scoreText = (r: { cost: number | null; rate: number }): string => { const v = r.cost != null && r.rate > 0 ? scoreOf(r.cost, r.rate) : null; return v == null ? "—" : String(v); };
+const scoreText = (r: { cost: number | null; rate: number }): string => { const v = r.cost != null && r.rate > 0 ? scoreOf(r.cost, r.rate, squaredDay(props.id)) : null; return v == null ? "—" : String(v); };
 const whyText = (c: TreeChoice): string => (!c.started ? tr("始め方の前", "Not started") : c.unmet ? tr("狙いを満たさない完成の箱がある", "A finished box misses a target") : tr(`${runNOf(props.id)} 人回すと出せる`, `Run ${runNOf(props.id)} crafters to submit`));
 /** 上限の見せ方: 1024KB の倍は MB、ほかは KB (sp = 数と単位の間、日本語は詰める) */
 const maxText = (kb: number, sp = ""): string => (kb >= 1024 && kb % 1024 === 0 ? `${kb / 1024}${sp}MB` : `${kb}${sp}KB`);

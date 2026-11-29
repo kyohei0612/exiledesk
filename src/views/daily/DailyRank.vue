@@ -3,7 +3,7 @@
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import { canEditNote, canStillTry, getTry, leftMs, myNick, rankByScore, rankOf, SOLVE_RATE, tryOfCourse, twoOn, type DailyTopic } from "./daily-api";
-import { scoreOf } from "./daily-score";
+import { scoreOf, squaredDay } from "./daily-score";
 import { usePhone } from "../../utils/use-phone";
 import { useRankRecipe } from "./daily-open";
 import DailyName from "./DailyName.vue";
@@ -25,6 +25,8 @@ const view = computed(() => courseTopic(props.topic, cur.value));
 const rows = computed(() => rankOf(props.topic.id, cur.value).slice(0, 10));
 /** スコアで並べる日 (D-02b)。列はスコアを一番右に足し、スマホは時間の列を外す (名前を潰さない) */
 const score = computed(() => rankByScore(props.topic.id));
+const sq = computed(() => squaredDay(props.topic.id));
+const pw = computed(() => (sq.value ? "²" : ""));
 const phone = usePhone();
 const showTime = computed(() => !(score.value && phone.value));
 const noteSide = computed(() => !phone.value);
@@ -64,13 +66,13 @@ function peeked(): void {
 <template>
   <div data-daily-rank class="min-w-0">
     <!-- 題は短く、数え方は横の説明 (狭い幅では次の行へ回る。題は 1 行の字なので長いと右が切れた、11-11 ブラック 82) -->
-    <div class="g-sec-head"><h3 class="g-sec-title">{{ score ? tr("スコアの順位", "Score ranking") : tr("一番安く作った人", "Cheapest crafts") }}</h3><span v-if="score" class="g-sec-sub" data-daily-rank-how>{{ tr("費用 ÷ 完成率²、小さいほど上", "cost ÷ finish rate², lower is better") }}</span></div>
+    <div class="g-sec-head"><h3 class="g-sec-title">{{ score ? tr("スコアの順位", "Score ranking") : tr("一番安く作った人", "Cheapest crafts") }}</h3><span v-if="score" class="g-sec-sub" data-daily-rank-how>{{ tr(`費用 ÷ 完成率${pw}、小さいほど上`, `cost ÷ finish rate${pw}, lower is better`) }}</span></div>
     <DailyRankTabs v-if="tabs" v-model="course" :topic="topic" />
     <DailyTurnout :topic="view" where="head" :closed="closed" :veiled="veiled" />
     <p v-if="score" class="daily-rank-what" data-daily-rank-score-what>{{ closed ? tr(`${topic.day} のお題の順位。費用は完成 1 個あたり`, `Ranking for ${topic.day}. Cost is per finished item`) : tr("今日のお題の順位。費用は完成 1 個あたり", "Today's ranking. Cost is per finished item") }}</p>
     <p v-else class="daily-rank-what">{{ closed ? tr(`${topic.day} のお題の順位。完成 1 個あたりの費用の安い順`, `Ranking for ${topic.day}: cheapest per finished item first`) : tr("今日のお題の順位。完成 1 個あたりの費用の安い順", "Today's ranking: cheapest per finished item first") }}</p>
     <template v-if="rows.length">
-      <p class="daily-cols" aria-hidden="true"><span class="flex-1">{{ tr("名前", "Name") }}</span><span v-if="showTime" class="w-12 daily-rank-time">{{ tr("時間", "Time") }}</span><span class="w-10">{{ tr("完成率", "Done") }}</span><span class="w-16" :class="{ 'daily-rank-cost': score }" :title="tr('完成 1 個あたりの費用', 'Cost per finished item')">{{ tr("1 個あたり", "Per item") }}</span><span v-if="score" class="w-14" :title="tr('1 個あたりの費用 ÷ 完成率²。小さいほど上', 'Cost per item ÷ finish rate². Lower is better')">{{ tr("スコア", "Score") }}</span><span class="daily-rank-views" :title="tr('このレシピを開いた人の数', 'People who opened this recipe')">{{ tr("閲覧", "Views") }}</span></p>
+      <p class="daily-cols" aria-hidden="true"><span class="flex-1">{{ tr("名前", "Name") }}</span><span v-if="showTime" class="w-12 daily-rank-time">{{ tr("時間", "Time") }}</span><span class="w-10">{{ tr("完成率", "Done") }}</span><span class="w-16" :class="{ 'daily-rank-cost': score }" :title="tr('完成 1 個あたりの費用', 'Cost per finished item')">{{ tr("1 個あたり", "Per item") }}</span><span v-if="score" class="w-14" :title="tr(`1 個あたりの費用 ÷ 完成率${pw}。小さいほど上`, `Cost per item ÷ finish rate${pw}. Lower is better`)">{{ tr("スコア", "Score") }}</span><span class="daily-rank-views" :title="tr('このレシピを開いた人の数', 'People who opened this recipe')">{{ tr("閲覧", "Views") }}</span></p>
       <ol>
         <li v-for="(r, i) in rows" :key="r.name" class="daily-rank-row" :class="r.me ? 'me' : ''">
           <component :is="canOpen(r.me) ? 'button' : 'div'" :type="canOpen(r.me) ? 'button' : undefined" class="daily-rank-in" :class="canOpen(r.me) ? 'link' : ''" :disabled="canOpen(r.me) && !!busy" :data-daily-rank-open="canOpen(r.me) ? r.name : undefined"
@@ -81,7 +83,7 @@ function peeked(): void {
             <span v-if="showTime" class="daily-num w-12 daily-rank-time" :class="{ 'daily-veiled': veiled }">{{ num(mins(r.ms), tr("00 分", "00m")) }}</span>
             <span class="daily-num w-10" :class="{ 'daily-veiled': veiled }">{{ num(`${r.rate}%`, "00%") }}</span>
             <component :is="score ? 'span' : 'b'" class="daily-num w-16" :class="[score ? 'daily-rank-cost' : 'daily-points', { 'daily-veiled': veiled }]">{{ busy === r.name ? tr("開いている", "Opening") : num(r.rate >= SOLVE_RATE ? `${r.cost} ${tr("神", "div")}` : "—", `000.0 ${tr("神", "div")}`) }}</component>
-            <b v-if="score" class="daily-num daily-points w-14" data-daily-rank-score :class="{ 'daily-veiled': veiled }">{{ num(String(scoreOf(r.cost, r.rate) ?? "—"), "000.0") }}</b>
+            <b v-if="score" class="daily-num daily-points w-14" data-daily-rank-score :class="{ 'daily-veiled': veiled }">{{ num(String(scoreOf(r.cost, r.rate, sq) ?? "—"), "000.0") }}</b>
             <span class="daily-num daily-rank-views" data-daily-rank-views :class="{ 'daily-veiled': veiled }">{{ num(r.views ? String(r.views) : "—", "00") }}</span>
             <!-- スマホの形の幅は一言を行の 2 行目に、行の幅いっぱい・2 行まで (D-35e2) -->
             <small v-if="noteWide && r.note" class="daily-rank-note wide" data-daily-rank-note :class="{ 'daily-veiled': veiled }" :title="veiled ? undefined : r.note">{{ tr("「", "“") }}{{ veiled ? tr("ひとことはまだ見えない", "Hidden for now") : r.note }}{{ tr("」", "”") }}</small>

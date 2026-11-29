@@ -9,7 +9,7 @@ import { viewCounts } from "./views";
 import { turnoutOf, type TurnRow } from "./turnout";
 import { courseCol, courseOf, easyAimsOf, easyCols, twoCols, type Course } from "./easy";
 import { giveUpCourse, markOf, pickRow, rowEnd, rowEnded, wantOf, type TwoRow } from "./two";
-import { byScore, rankOrderSql, rankWhereSql, zeroRanked } from "../../../../src/views/daily/daily-score";
+import { byScore, rankOrderSql, rankWhereSql, squaredDay, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
 import { RECIPE_MAX, recipeBytes } from "../../../../src/views/daily/daily-recipe-size";
 import { canStartCourse, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, weekdayOf, weekOf } from "./time";
@@ -79,7 +79,7 @@ const courseSql = (c: Course | null): string => (c == null ? "" : c === "easy" ?
 /** 順位 (D-50): 解決だけ・検算で外れた物は除く・費用の安い順 (D-02b の日からはスコアの小さい順、並べは daily-score.ts の 1 か所)・同じなら先に出した人。
  * ZERO_RANK_FROM の日からは完成 0% の提出も、完成した人の下に出した順で載せる (D-35g) */
 const rankSql = (topicId: string, course: Course | null = null): string => `SELECT n.name, t.nick_id, t.started_at, ${course ? "t.course, " : ""}t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
-  WHERE t.topic_id = ? AND ${rankWhereSql(topicId)}${courseSql(course)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId))} LIMIT ?`;
+  WHERE t.topic_id = ? AND ${rankWhereSql(topicId)}${courseSql(course)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId), squaredDay(topicId))} LIMIT ?`;
 
 function topicOut(t: TopicRow, tries: number, closed: boolean): Record<string, unknown> {
   const aims = JSON.parse(t.aims) as Aim[], no = noOfId(t.id)!, quality = qualityOfSnap(t.type_snap), easy = easyAimsOf(t);
