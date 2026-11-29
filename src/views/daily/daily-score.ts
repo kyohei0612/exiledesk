@@ -1,6 +1,6 @@
 /**
  * daily-score.ts — 順位のスコア (D-02b、11-11 オーナー「スコア（費用÷完成率）を出して順位付けしようか」)。
- * スコア = 完成 1 個あたりの費用 ÷ 完成率 (割合)。小さいほど上、同じスコア (0.1 で丸めた数) なら使った時間の短い人、時間も同じなら先に出した人
+ * スコア = 完成 1 個あたりの費用 ÷ 完成率² (割合の 2 乗、11-30 オーナー案 C。28%・7.9 神 → 100.8、100% は費用のまま)。小さいほど上、同じスコア (0.1 で丸めた数) なら使った時間の短い人、時間も同じなら先に出した人
  * (11-11 オーナー「その場合かかった時間で優劣決めておk」)。
  * 画面の順位 (daily-api の rankOf)・サーバーの順位の並べ (server/live/src/daily/api.ts)・締めの台本 (scripts/_daily-roll-entry.ts)・シェアの順位 (daily-share) が同じここを呼ぶ。
  * 効くのは SCORE_FROM の日から。前の締めた日の順位・称号は費用の順 (同じなら先に出した人) のまま
@@ -31,7 +31,7 @@ const solvedRate = (rate: number): boolean => rate >= 1;
 
 /** スコア (0.1 で丸め)。完成率 0 は null (順位に載らない) */
 export function scoreOf(cost: number, rate: number): number | null {
-  return rate > 0 ? Math.round((cost * 1000) / rate) / 10 : null;
+  return rate > 0 ? Math.round((cost * 100000) / (rate * rate)) / 10 : null;
 }
 
 /** 並べの鍵 (小さいほど上)。スコアの日はスコア、前の日は費用 */
@@ -51,8 +51,8 @@ export function rankCmp(a: { cost: number; rate: number; ms?: number; at?: numbe
 /** サーバーの SQL の並べ (daily_tries の列 t.cost・t.rate・t.started_at・t.submitted_at)。スコアは scoreOf と同じ丸め (0.1) で比べる */
 export function rankOrderSql(score: boolean, zero = false): string {
   // 0% も載せる日 (D-35g): 0% の行を下へ、0% どうしは出した時刻だけで並べる (rate 0 の割り算は SQLite で NULL = 上に来てしまう)
-  if (zero) return score ? "t.rate < 1, CASE WHEN t.rate >= 1 THEN ROUND(t.cost * 1000.0 / t.rate) / 10 END, CASE WHEN t.rate >= 1 THEN t.submitted_at - t.started_at END, t.submitted_at" : "t.rate < 1, CASE WHEN t.rate >= 1 THEN t.cost END, t.submitted_at";
-  return score ? "ROUND(t.cost * 1000.0 / t.rate) / 10, t.submitted_at - t.started_at, t.submitted_at" : "t.cost, t.submitted_at";
+  if (zero) return score ? "t.rate < 1, CASE WHEN t.rate >= 1 THEN ROUND(t.cost * 100000.0 / (t.rate * t.rate)) / 10 END, CASE WHEN t.rate >= 1 THEN t.submitted_at - t.started_at END, t.submitted_at" : "t.rate < 1, CASE WHEN t.rate >= 1 THEN t.cost END, t.submitted_at";
+  return score ? "ROUND(t.cost * 100000.0 / (t.rate * t.rate)) / 10, t.submitted_at - t.started_at, t.submitted_at" : "t.cost, t.submitted_at";
 }
 
 /** 順位に載る行の条件 (サーバーの SQL、daily_tries t)。検算で外れた行は除く。0% も載せる日は提出した行すべて、前の日は解決 (1% 以上) だけ */
