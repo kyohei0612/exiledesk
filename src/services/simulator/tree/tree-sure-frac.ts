@@ -4,7 +4,8 @@
  * エンジンの起こりうる結果 (stepOutcomes) のうち ✦ の印の MOD が固定された物だけを残す (外れの枝なし)。費用はその手を FRACTURE_POOL (3) 回分。
  * エンジンは変えない。✦ の印の無い木は乱数のまま (S-41。S-43 は 11-05 に撤回、11-05 オーナー「ツリーに勝手に足しやがって2度とすんなまじで」)
  */
-import { aimHits, allMods, type PatchData, type StageApply, type StageItem } from "../../craft-stage/engine";
+import { aimHits, allMods, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { eleClaimOf, missAims } from "./tree-miss";
 import { aimTargetOf } from "./tree-ele-any";
 import { stepOutcomes } from "../sim-engine";
 import { FRACTURE_POOL } from "../sim-odds";
@@ -32,12 +33,24 @@ export const fracKidAims = (doc: TreeDoc, boxId: string): Aim[] => (doc.boxes[bo
 const fracTargets = (doc: TreeDoc, own?: readonly Aim[]): readonly Aim[] => { const m = fractureMarks(doc); return m.length ? m : own?.length ? own : (doc.memoAims ?? []).filter((a) => !a.fractured); };
 /** エンジンの結果のうち、固定されてよい狙いが新しく固定された物 (確定フラクチャーの行き先の全部) */
 export function sureFracOuts(data: PatchData, doc: TreeDoc, item: StageItem, h: Hand, own?: readonly Aim[]): Array<{ p: number; item: StageItem }> {
-  const t = fracTargets(doc, own);
+  const t = fracTargets(doc, own), ele = eleFixOk(data, doc, item);
   return (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => {
     if (o.void) return false;
     const m = newlyFractured(item, o.item);
-    return !!m && t.some((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true }));
+    return !!m && t.some((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true }) && ele(a, m));
   });
+}
+/**
+ * 印の無い木 (✦ の印の無い完成形) で「いずれか」の札に固定してよい元素耐性 = 打つ前の品でその番号が取った物 (S-10h2 ①。取られなかった元素耐性は外れなので、
+ * 固定されても「いずれか」の当たりにしない。前は文の当たりだけで見て、外れの冷気が固定された人が「① が ✦ になった」の箱へ進み、見本 (火が ✦) と中身が違って止まった)。
+ * 完成形より後の番号 (使い回し、S-10h ⑧) は、完成形の本が取っていない元素耐性。✦ の印のある木は今どおり (✦ の本が ✦ の元素耐性を先に取る = 要望 c2f5c5fd)
+ */
+function eleFixOk(data: PatchData, doc: TreeDoc, item: StageItem): (a: Aim, m: StageMod) => boolean {
+  const goals = (doc.memoAims ?? []).filter((a) => a.anyEle);
+  if (fractureMarks(doc).length || !goals.length) return () => true;
+  // 同じ元素耐性かは系統で見る (元素耐性は元素ごとに 1 系統・品に 1 つ)
+  const got = new Map([...eleClaimOf(item, missAims(data, goals))].map(([y, x]) => [x.anyEle!, y.family] as const)), taken = new Set(got.values());
+  return (a, m) => { if (!a.anyEle) return true; const fam = got.get(a.anyEle); return fam ? fam === m.family : !taken.has(m.family); };
 }
 
 /**
