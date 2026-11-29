@@ -15,6 +15,7 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { routeKeyOf, type CheckRun } from "./use-tree-check";
 import { noteCardRun } from "../recipe-card";
+import { noteOddRun } from "./tree-odd-log";
 import { track } from "../../../utils/track";
 import { capDivOf, runPrice } from "../../../services/simulator/tree/run-price";
 import { tr } from "../../../i18n/lang";
@@ -207,7 +208,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         try { r = await src.step(); } catch (e) { if (!(e instanceof SplitFall) || my !== token) throw e; running.value = false; live = null; return run({ ...opt, one: true }); }
         if (my !== token) return;
         // 中止 (S-70e) した結果はカード絵に載せない (100 人に足りない)
-        if (r.done) { raw.value = r.value; if (abort) stopped.value = r.value.n; else if (!opt.test && !opt.few) noteCardRun(d, withStartCost(r.value, startCost())); break; }
+        if (r.done) { raw.value = r.value; if (abort) stopped.value = r.value.n; else if (!opt.test && !opt.few) { noteCardRun(d, withStartCost(r.value, startCost())); noteOddRun(d, r.value); } break; }
         // 飛ばした後は数字をゆっくり増やす間を取らず、30ms 計算するごとに画面を返すだけ
         // (前は飛ばしても 2 人ごとに間を取り、見本のアミュで結果まで 19 秒かかった。計算だけなら 100 人で 2 秒ほど、10-23 モンキー 7)
         if (skip) { if (performance.now() - t0 < 30) continue; await new Promise((res) => setTimeout(res, 0)); t0 = performance.now(); continue; }

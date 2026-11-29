@@ -19,9 +19,6 @@ import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
 import { goalRetryMax } from "../../../services/simulator/tree/tree-run-retry";
 import TreeRunCard from "./TreeRunCard.vue";
-import { bugKey } from "./tree-bug-send";
-import { useBugSend } from "./use-bug-send";
-import { flag } from "../../../web/release-flags";
 
 const props = defineProps<{ goalStop?: Record<string, number>; essStop?: Record<string, number>; lowStop?: Record<string, number>; /** 止まりの窓 (スイッチ stopWin。古い結果には無い) */ win?: Record<string, StopWinRow> }>();
 const emit = defineEmits<{ go: [id: string] }>();
@@ -64,19 +61,7 @@ function line(id: string, n: number, kind: Kind): string {
   // スイッチ oddStop (S-21b): 偶然付いた狙いで後の手の結果に合う箱が無く止まった人もこの行 (☑ の手を通らない人もいるので文を広げる)
   return tr(`${at} → 狙い無しの手で狙いの MOD が偶然付き、後の手で止まった (${cnt})`, `${at} → an untargeted craft added the target mod by chance, and a later craft stopped (${cnt})`);
 }
-/**
- * (S-33e ⑨、スイッチ oddSend) 予測不可のカードの下にも止まりと同じ「不具合を送る」(押した時だけ送る。数え・待ち・同じ物は 1 回は止まりと同じ tree-bug-send)。
- * オーナー 11-28「Bやな、止まりも不具合報告100人で出るやつと同じ」。予測不可のデータを集めて、100 人回しで予測不可が出ない木に直す手がかりにする
- */
-const ODD_SEND = flag("oddSend" as Parameters<typeof flag>[0]);
-const bs = useBugSend(), sentKeys = bs.sentKeys;
-const keyOf = (r: StopWinRow): string => bugKey(t.doc.value, r.at, `odd|${r.kind}|${r.hand ?? ""}|${r.box ?? ""}`);
-/** 送る文 = カードの見出し + 付いた MOD + 回数 (画面の状態・木は送りの口が自動で付ける) */
-function oddReport(r: StopWinRow): string {
-  const h = headOf(r), sub = subOf(r);
-  return tr(`予測不可 ${r.n} 回: ${h.step} 段目「${h.name}」${h.text.trimStart()}。${sub ? `${sub}。` : ""}原因の種類: ${r.kind}`, `Unpredictable ×${r.n}: step ${h.step} "${h.name}"${h.text}. ${sub ? `${sub}. ` : ""}Kind: ${r.kind}`);
-}
-const sendOdd = (r: StopWinRow): Promise<void> => bs.send(keyOf(r), r.at, () => oddReport(r), r.kind);
+// 予測不可は不具合でないのでカードから要望は送らない (前のスイッチ oddSend をやめた)。100 人回しの終わりに解析の記録 tree_odd を自動で 1 件 (S-33e ⑩、tree-odd-log)
 </script>
 
 <template>
@@ -88,9 +73,6 @@ const sendOdd = (r: StopWinRow): Promise<void> => bs.send(keyOf(r), r.at, () => 
           <template v-if="subOf(r)" #sub>{{ subOf(r) }}</template>
           <template #more>↻ {{ tr(`そのたび最初から作り直す (1 人 ${goalRetryMax()} 回まで)`, `Each time the run restarts from the start (up to ${goalRetryMax()} per run)`) }}</template>
         </TreeRunCard>
-        <div v-if="ODD_SEND" class="mt-0.5 flex justify-end">
-          <button type="button" data-tree-odd-send :data-sent="sentKeys.has(keyOf(r)) || undefined" class="g-btn sm" :disabled="bs.disabled(keyOf(r))" :title="bs.title(keyOf(r))" @click="sendOdd(r)">{{ bs.label(keyOf(r)) }}</button>
-        </div>
       </div>
       <p v-if="restN" class="mt-0.5 text-[10px] text-[#d8bf9c]/75">{{ tr(`ほか ${restN} 回`, `${restN} more`) }}</p>
     </template>
