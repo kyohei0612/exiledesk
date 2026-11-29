@@ -21,7 +21,8 @@ export const missAims = (data: PatchData, aims: readonly Aim[]): MissAims => {
   // 「いずれか」の写しの札 (デイリーのお題の木の中の、借りた元素の modId のままの札) はその「いずれか」の札で当てる (写しの決めは tree-ele-mark の eleCopyOf 1 か所、S-10h2 ⑧)。
   // 別の札にすると、その元素を「いずれか」が取らずほかの元素耐性を取って外れが 1 つ減り、結果の箱と合わずに止まった (11-22 デイリー部、くつのお題 92% → 11%)。並び (targets と aims の番号) は変えない
   const any = aims.filter((a) => a.anyEle && !a.fractured);
-  return { targets: aims.map((a) => { const g = eleCopyOf(any, a); return g ? aimTargetOf(data, g, looseTierOf(g)) : aimTargetOf(data, a, looseTierOf(a)); }), opts: { data, sameText: true } };
+  // ✦ の「いずれか」の札には印 fracEle (eleClaimOf が ✦ の元素耐性を先に取る、S-10h2 ①)
+  return { targets: aims.map((a) => { const g = eleCopyOf(any, a), t = g ? aimTargetOf(data, g, looseTierOf(g)) : aimTargetOf(data, a, looseTierOf(a)); return a.anyEle && a.fractured ? { ...t, fracEle: true } : t; }), opts: { data, sameText: true } };
 };
 /**
  * ☑ (aimed、完成形の狙いと置き石の modId) で当たりに数える札。aimed が無い時は完成形の狙い全部 (置き石は入れない)。
@@ -72,8 +73,11 @@ export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, 
   const can = (y: StageMod, t: AimTarget): boolean => !out.has(y) && !y.unrevealed && !plainHit(y) && hitsOne(y, t, x);
   // 前の品で取った番号の印 (eleNoOf) のある MOD はその番号の本が先に取る = ① が消えても残った本は ② のまま (S-10h2 ⑥、決め 4)。
   // 印の番号の本がこの札の並びに無い・その本に当たらない MOD は印の無い MOD と同じに扱う
-  const own = (y: StageMod): number | undefined => { const n = eleNoOf(y), t = n === undefined || !nos.has(n) ? undefined : uniq.find((u) => u.anyEle === n); return t && hitsOne(y, t, x) ? n : undefined; };
-  for (const t of uniq) { const m = mods.find((y) => own(y) === t.anyEle && can(y, t)); if (m) out.set(m, t); }
+  // 完成形で ✦ の「いずれか」の本 (札の fracEle) は、品に ✦ の元素耐性があればそれを先に取る (要望 c2f5c5fd: 後から付いた方の元素耐性を ✦ にした人)。取った本の番号の印は見ない
+  for (const t of uniq) { if (!(t as { fracEle?: boolean }).fracEle) continue; const m = mods.find((y) => y.fractured && can(y, t)); if (m) out.set(m, t); }
+  const fracBound = new Set([...out.values()].map((t) => t.anyEle!));
+  const own = (y: StageMod): number | undefined => { const n = eleNoOf(y), t = n === undefined || !nos.has(n) || fracBound.has(n) ? undefined : uniq.find((u) => u.anyEle === n); return t && hitsOne(y, t, x) ? n : undefined; };
+  for (const t of uniq) { if (fracBound.has(t.anyEle!)) continue; const m = mods.find((y) => own(y) === t.anyEle && can(y, t)); if (m) out.set(m, t); }
   const bound = new Set([...out.values()].map((t) => t.anyEle!));
   for (const t of uniq) { if (bound.has(t.anyEle!)) continue; const m = mods.find((y) => own(y) === undefined && can(y, t)); if (m) out.set(m, t); }
   if (!byX) { byX = new WeakMap(); bindMemo.set(item, byX); }
