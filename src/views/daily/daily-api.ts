@@ -221,9 +221,9 @@ export async function startTry(id: string): Promise<DailyTry | StartError> {
   const course = pickedCourse(id);
   const r = await call<(DailyTry & { error?: undefined }) | { error: string }>("/daily/start", { ...a, id, ...(course ? { course } : {}) });
   if (!r) return "net";
-  dropPick();
-  // 合言葉が通らない = サーバーにこの名前が無い (置き場を作り直した等)。端末の名前を消して決め直してもらう
+  // 合言葉が通らない = サーバーにこの名前が無い (置き場を作り直した等)。端末の名前を消してその場で決め直してもらう (D-51b)。選んだコースは決め直した後の送り直しに残す
   if (r.error === "nick") { delete daily.local.nick; save(); return "nick"; }
+  dropPick();
   if (r.error !== undefined) return r.error === "closed" ? "closed" : "notToday";
   return keepStarted(id, r as DailyTry);
 }

@@ -31,6 +31,7 @@ import { treeRunRig } from "../simulator/tree/use-tree-run";
 import DailyPlayBar from "./DailyPlayBar.vue";
 import DailySaveRecipe from "./DailySaveRecipe.vue";
 import DailyFracPick from "./DailyFracPick.vue";
+import DailyNick from "./DailyNick.vue";
 import DailySubmitAsk from "./DailySubmitAsk.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailyRestartAsk from "./DailyRestartAsk.vue";
@@ -89,6 +90,8 @@ const doneNote = ref<string | null>(null);
 let doneSeen = new Set<string>(), justOpened = false, keepNote = false;
 /** スタートを押してここへ来た時に挑戦が始まる (POST /daily/start)。データが来るまで待つ。今日でない・14:50 を過ぎた時はサーバーが断る。始めていれば同じ挑戦が返る */
 const refused = ref<StartError | null>(null);
+/** 名前がサーバーに無いと分かった (置き場の作り直し等)。その場で名前の窓を出し、決めたらそのまま始める (D-51b)。閉じたら一覧へ戻る案内 */
+const askNick = ref(false);
 let starting = false;
 async function begin(): Promise<void> {
   // 端末の写しがあってもサーバーに聞く (時刻・終わった印の正はサーバー。写しは別の名前・置き場の作り直しで古くなる)。始めていれば同じ挑戦が返る
@@ -97,7 +100,7 @@ async function begin(): Promise<void> {
   starting = true;
   const r = await startTry(props.topic.id);
   starting = false;
-  if (typeof r === "string") { refused.value = r; return; }
+  if (typeof r === "string") { if (r === "nick") askNick.value = true; else refused.value = r; return; }
   tryOf.value = r;
   if ((r.fractured || anyStarted(r)) && !treeOn.value) openTree();
 }
@@ -417,6 +420,7 @@ const REFUSED: Record<StartError, () => string> = {
       <div class="daily-fuse" :style="{ '--fuse': fuse }"><i /></div>
     </header>
 
+    <DailyNick v-if="askNick" @done="askNick = false; begin()" @close="askNick = false; refused = 'nick'" />
     <p v-if="refused" data-daily-refused class="daily-note">{{ REFUSED[refused]() }}</p>
     <p v-else-if="over" data-daily-over class="daily-note">{{ tryOf?.submitted ? submittedNote() : tryOf?.ended ? tr("諦めた挑戦。ツリーは見られるが、提出はできない。", "You gave up. You can still view the tree, but not submit.") : tr("時間切れ。ツリーは見られるが、提出はできない。", "Time is up. You can still view the tree, but not submit.") }}</p>
     <p v-else-if="unmet.length" data-daily-unmet class="daily-note">{{ tr(`「完成」の箱のうち ${unmet.length} つがお題の狙いを全部は持っていない。デイリーでは狙いを全部満たした箱だけを完成にでき、このままでは提出できない。`, `${unmet.length} finished box(es) don't have every target. In the daily challenge only boxes with all targets count as finished, so you can't submit yet.`) }}</p>
