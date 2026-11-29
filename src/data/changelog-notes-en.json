@@ -1,4 +1,14 @@
 {
+  "0.1.845": [
+    "Reworked the top of the Daily challenge screen: a single cleaner top bar and a new look for the tree tabs and toolbar. Added a \"Back to start\" button, \"+\" on the tabs to add trees (up to 5) and \"Copy\" to copy the current tree into an empty one. While unset boxes remain, the final check shows how many are left",
+    "Gave the Simulator's tree bar the same new look as the Daily one: tree tabs with large numbers, \"+\" to add trees (up to 5), and toolbar buttons shaped by role",
+    "Tidied the boxes in the Simulator tree: results that go back to an earlier step are now drawn as boxes for every craft, with the next craft shown below. Removed the \"→ next craft\" line and the × from boxes, and matched the spacing above and below",
+    "In the Mod list window, rune tabs such as Kolr's Hunt now have an ON / OFF switch; ON shows its special mods in the General list at their real weights",
+    "Fixed tree stalls (\"destination does not match\") with \"any elemental resistance\": after a Fracturing Orb, after an Orb of Annulment, when a Fracturing Orb fixed a resistance that was not the hit, and when keeping it as a wanted MOD or returning with it lost",
+    "Daily challenge runs are back to 100 players per evaluation, reducing average-cost variance (from the Nov 30 challenge)",
+    "Daily luck is now drawn from shared random numbers, so trees that differ only in orb tier compare with much less noise in average cost (from the Nov 30 challenge)",
+    "Folded-box tags in the tree now read \"Expand\" instead of \"×1\" (2 or more: \"Expand ×2\")"
+  ],
   "0.1.844": [
     "Simulator tree: fixed a bug where placing the same rune in a result box made boxes keep multiplying on their own and broke the tree"
   ],

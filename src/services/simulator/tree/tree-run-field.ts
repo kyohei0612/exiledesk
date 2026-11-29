@@ -35,6 +35,6 @@ export const alignKeyOf = (fam: string, k: number): string => `A/${fam}#${k}`;
  * 共通の乱数 ("align") で回す最初のデイリーのお題の日 (D-58d ⑥)。**仮の日**: 本番に出す日に合わせてここ 1 か所を直す。
  * この日より前のお題は前の引き方 ("field") のまま = 締めた日の検算の数を変えない。決めの口はデイリーの perBoxOn (daily-cost.ts) がこの luckOfDay を呼ぶ
  */
-export const ALIGN_FROM = "2026-12-03";
+export const ALIGN_FROM = "2026-11-30";
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のデイリーの運の引き方。日が無ければ前の引き方 */
 export const luckOfDay = (day?: string): "field" | "align" => ((day ?? "").replace(/^d/, "") >= ALIGN_FROM ? "align" : "field");

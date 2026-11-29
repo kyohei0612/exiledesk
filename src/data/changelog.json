@@ -1,5 +1,59 @@
 [
  {
+  "v": "0.1.845",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの挑戦の画面の上を組み直しました。上の帯を 1 本のすっきりした帯にし、ツリーのタブと道具の段を新しい形にしました。帯に「スタートに戻す」ボタンを足し、タブの「＋」でツリーを 5 本まで増やせ、「写す」で今のツリーを空いたツリーへ写せます。未設定が残る間は最終チェックの横に残りの数を出します",
+    "en": "Reworked the top of the Daily challenge screen: a single cleaner top bar and a new look for the tree tabs and toolbar. Added a \"Back to start\" button, \"+\" on the tabs to add trees (up to 5) and \"Copy\" to copy the current tree into an empty one. While unset boxes remain, the final check shows how many are left"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの上の帯をデイリーと同じ新しい形にしました。ツリーのタブは大きな数字で並び、「＋」で 5 本まで増やせます。道具の段もボタンごとに形を変えて見分けやすくしました",
+    "en": "Gave the Simulator's tree bar the same new look as the Daily one: tree tabs with large numbers, \"+\" to add trees (up to 5), and toolbar buttons shaped by role"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの箱をすっきりさせました。前の段へ戻る結果はどの手でも箱で描き、下に戻り先で次に打つ手を出します。箱の中の「→ 次の手」の行と × を無くし、手は下の札で分かるようにしました。箱の上下の余白もそろえました",
+    "en": "Tidied the boxes in the Simulator tree: results that go back to an earlier step are now drawn as boxes for every craft, with the next craft shown below. Removed the \"→ next craft\" line and the × from boxes, and matched the spacing above and below"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧の窓で、コルの狩り・カトラの陰鬱などルーンの札に ON / OFF を付け、ON にするとそのルーンの特殊 MOD を一般の MOD と一緒の出やすさで見られるようにしました",
+    "en": "In the Mod list window, rune tabs such as Kolr's Hunt now have an ON / OFF switch; ON shows its special mods in the General list at their real weights"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ツリーで「いずれかの元素耐性」を使った時に「行き先と中身が違います」で止まる人が出ていたのを直しました (フラクチャーオーブの後・消去のオーブの後・当たりでない耐性が固定された時・残したい MOD にして打った時や戻ってきた時)",
+    "en": "Fixed tree stalls (\"destination does not match\") with \"any elemental resistance\": after a Fracturing Orb, after an Orb of Annulment, when a Fracturing Orb fixed a resistance that was not the hit, and when keeping it as a wanted MOD or returning with it lost"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの1回の数えを 100 人に戻し、平均の揺れを小さくしました (11-30 のお題から)",
+    "en": "Daily challenge runs are back to 100 players per evaluation, reducing average-cost variance (from the Nov 30 challenge)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの運の引き方を揃え、オーブの格だけ替えたツリーどうしの平均の差がぶれにくくなりました (11-30 のお題から)",
+    "en": "Daily luck is now drawn from shared random numbers, so trees that differ only in orb tier compare with much less noise in average cost (from the Nov 30 challenge)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの畳んだ枠の札を「×1」から「展開」に変えました (2 つ以上は「展開 ×2」)",
+    "en": "Folded-box tags in the tree now read \"Expand\" instead of \"×1\" (2 or more: \"Expand ×2\")"
+   }
+  ]
+ },
+ {
   "v": "0.1.844",
   "date": "2026-11-29",
   "items": [
@@ -926,30 +980,6 @@
     "area": "",
     "text": "シミュレーター: スタートで付けた MOD の数と側で白・マジック・レアが決まり、「外れ MOD (プレ)」「(サフィ)」も付けられるように",
     "en": "Simulator: the starting rarity now follows the mods you add at the start, and you can add \"Junk mod (prefix)\" / \"(suffix)\""
-   }
-  ]
- },
- {
-  "v": "0.1.805",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木: 外れの付き方 (エッセンス・合金など) が違う形も必ず別の枝に分け、足りない枝は「未設定」に出すように。回すと途中で止まる木のまま最終チェックが通らないように",
-    "en": "Simulator tree: results that differ only by how a junk mod was added (essence, alloy, etc.) now always get their own branch, and missing branches show as unset, so a tree that would stall mid-run no longer passes the final check"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュ: ジュエルは MOD の重みが全て非公表のため選べないように (ベース選びで灰色、ホバーで理由)",
-    "en": "Simulator: jewels can no longer be picked because their mod weights are not public (greyed out in base selection, with the reason on hover)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの発現・狙いの MOD を足す窓で、選んでいない段にも「選んだ」の印が付く不具合を直しました",
-    "en": "Simulator: fixed the \"Selected\" mark also showing on tiers you had not picked in the reveal / add-target mod window"
    }
   ]
  }
