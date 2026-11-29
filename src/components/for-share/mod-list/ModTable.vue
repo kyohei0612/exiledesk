@@ -78,6 +78,9 @@ const props = withDefaults(defineProps<{
   maxLevel?: number;
   /** 差しているルーンの特殊 MOD の行を一般の節に混ぜ、行にルーンの名前の札 (U-12n、MOD 一覧の窓の「特殊 MOD」オン)。差していないルーンは今どおり別の節 */
   runeMix?: boolean;
+  /** ルーンの節の札 (コルの狩り 11 など) に付ける ON / OFF (U-12n)。ja = ルーンの名前。null = 付けない。ON の札は混ぜた後も残し、押すと一般の節へ */
+  runeSwitch?: (ja: string) => { on: boolean; why: string | null } | null;
+  runeToggle?: (ja: string) => void;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"] });
 
 const rows = computed(() => {
@@ -204,6 +207,17 @@ const sections = computed((): ModSection[] => {
     .sort((a, b) => Number(a.off) - Number(b.off) || a.i - b.i)
     .map((x) => x.sec);
 });
+/**
+ * 目次の札 = 節ごと + ON / OFF の付くルーンで節の無い物 (U-12n)。ON で一般に混ぜたルーン (押すと一般の節へ)・カレンシーのオンで節が隠れたルーンも札を残し、ON / OFF を押せるようにする
+ */
+const tocTabs = computed(() => {
+  const own = sections.value.map((sec) => ({ sid: sec.sid, go: sec.sid, label: sec.label, count: sec.count, rune: sec.rune }));
+  if (!props.runeSwitch) return own;
+  const has = new Set(own.map((t) => t.rune));
+  const rest = [...new Set(rows.value.filter((r) => r.group === "rune" && r.runeJa && !has.has(r.runeJa) && props.runeSwitch!(r.runeJa)).map((r) => r.runeJa!))];
+  return [...own, ...rest.map((ja) => ({ sid: `rune-on:${ja}`, go: props.runeSwitch!(ja)?.on ? "normal" : `rune:${ja}`, label: tr(ja, runeEnOf(ja)), count: foldedLen(rows.value.filter((r) => r.group === "rune" && r.runeJa === ja)), rune: ja as string | null }))];
+});
+const switchOf = (ja: string | null) => (ja != null && props.runeSwitch ? props.runeSwitch(ja) : null);
 /** 目次: タブを押すとその節へスクロール。スクロールに合わせて今見ている節のタブを光らせる */
 const sectionEls = new Map<string, HTMLElement>();
 const active = ref<string>("normal");
@@ -324,9 +338,13 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
     <div ref="tocEl" data-mod-toc :style="stickTop ? { top: `${stickTop}px`, boxShadow: `0 -${stickTop}px 0 0 var(--exile-color-panel-toc)` } : undefined" class="sticky top-0 z-10 -mx-3 mb-4 flex flex-wrap items-center gap-1.5 bg-panel-toc/95 px-3 py-1.5 backdrop-blur vo:static vo:flex-nowrap vo:overflow-x-auto">
       <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
       <!-- 節の切り替えはほかのタブと同じ .g-tab (2026-10-18 オーナーの UI 点検)。細い帯に合うよう低く -->
-      <button v-for="sec in sections" :key="sec.sid" type="button" role="tab" :aria-selected="active === sec.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === sec.sid ? 'on' : ''" @click="jump(sec.sid)">
-        {{ sec.label }} <span class="ml-0.5 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ sec.count }}</span>
-      </button>
+      <template v-for="t in tocTabs" :key="t.sid">
+        <button type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" @click="jump(t.go)">
+          {{ t.label }} <span class="ml-0.5 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
+        </button>
+        <!-- ルーンの札の ON / OFF (U-12n、MOD 一覧の窓)。ON = そのルーンを差した形で特殊 MOD を一般の表に混ぜる -->
+        <button v-if="switchOf(t.rune)" type="button" :data-rune-on="t.rune" :aria-pressed="switchOf(t.rune)!.on" :disabled="!!switchOf(t.rune)!.why" class="-ml-1 min-h-[22px] rounded-sm px-1.5 text-[10px] font-bold leading-none vo:shrink-0" :class="[switchOf(t.rune)!.on ? 'bg-violet-500/80 text-white' : 'bg-black/40 text-[var(--exile-color-text-tertiary)] hover:text-violet-100', switchOf(t.rune)!.why ? 'cursor-not-allowed opacity-40' : '']" :title="switchOf(t.rune)!.why ?? tr(`押すと${t.label}を差した形で、特殊 MOD を一般の表に混ぜて見る (もう一度で OFF)`, `Press to view as if ${t.label} were socketed: its mods join the General list (press again for OFF)`)" @click="props.runeToggle?.(t.rune!)">{{ switchOf(t.rune)!.on ? "ON" : "OFF" }}</button>
+      </template>
       <slot name="toc-extra" />
       <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
     </div>

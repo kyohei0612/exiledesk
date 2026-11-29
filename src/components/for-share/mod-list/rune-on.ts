@@ -8,7 +8,7 @@ import { runeEnOf, runeJaOf } from "../../../services/craft-stage/mod-list";
 import { applyCurrency, stageRuneIds, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 
-export interface RuneChip { id: string; key: string; label: string; item: StageItem | null; why: string | null }
+export interface RuneChip { id: string; ja: string; key: string; label: string; item: StageItem | null; why: string | null }
 
 /** その品で特殊 MOD を足すルーン (まだ差していない物) と、差した形の品 (差せなければ訳) */
 export function runeChipsOf(data: PatchData | null, item: StageItem | null): RuneChip[] {
@@ -22,6 +22,6 @@ export function runeChipsOf(data: PatchData | null, item: StageItem | null): Run
     const socket = key && !direct?.applied ? applyCurrency(data, item, "artificer", () => 0) : null;
     const viaSocket = key && socket?.applied ? applyRune(socket.item, key, data) : null;
     const r = direct?.applied ? direct : viaSocket?.applied ? viaSocket : direct;
-    return { id, key: key ?? "", label: tr(ja, runeEnOf(ja)), item: r?.applied ? r.item : null, why: r?.applied ? null : (r?.reason ?? tr("ルーンが見つからない", "Rune not found")) };
+    return { id, ja, key: key ?? "", label: tr(ja, runeEnOf(ja)), item: r?.applied ? r.item : null, why: r?.applied ? null : (r?.reason ?? tr("ルーンが見つからない", "Rune not found")) };
   });
 }
