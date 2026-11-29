@@ -16,7 +16,8 @@ import { easyNewOn } from "./daily-judge-day";
 
 export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1; /** 箱の投稿の「聖別あり難易度」で選んだフラクチャーできない MOD (D-14f。お題の狙いへそのまま引き継ぎ、D-03g と同じに扱う) */ noFrac?: 1 };
 /** 型の 1 品。mods = 接頭・接尾の行の名前 (エンジンの行の id の / の後ろ) と段。暗黙は持たない (D-06) */
-export type DailySample = { id: string; base: string; mods: Array<{ name: string; tier: number }>; n: number };
+/** mods の modId = まとめた行で読んだ MOD が行の id と違う時だけ (麻痺のスタッフの雷スペルなど、D-04。無ければ行の id) */
+export type DailySample = { id: string; base: string; mods: Array<{ name: string; tier: number; modId?: string }>; n: number };
 /** 週の予定の 1 日 (daily_plan) */
 export type PlanDay = { day: string; slot: number; base: string; sampleId: string };
 type GenTopic = { day: string; sampleId: string; base: string; ilvl: number; aims: GenAim[]; slot: number };
@@ -101,8 +102,8 @@ export function aimsOfSample(data: PatchData, s: DailySample, ilvl = TOPIC_ILVL)
   for (const m of s.mods) {
     const r = rows.find((x) => nameOf(x) === m.name);
     if (!r) return null;
-    // 見本は行の名前しか持たない (忍者の品を読んだ時に行へまとめる) ので、狙いの modId = 行の id の段から選ぶ
-    const f = floorTierOf(r, ilvl, m.tier, r.id), t = f.t ?? f.able[0];
+    // 見本は行の名前と、まとめた行で行の id と違う MOD を読んだ時だけその modId を持つ (11-29、前は行の id の段だけで雷スペルが全てのスペルになった)
+    const f = floorTierOf(r, ilvl, m.tier, m.modId ?? r.id), t = f.t ?? f.able[0];
     if (!t) return null;
     const modId = t.modId ?? r.id;
     if (goalBlock(data, s.base, ilvl, aims.map((a) => ({ modId: a.modId, tier: a.tier })), { modId, tier: t.tier })) return null;

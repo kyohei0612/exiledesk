@@ -67,11 +67,11 @@ export type RollInput = {
 const plain = (s: string): string => s.replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1");
 
 /** 1 品を DailySample の mods に。読めない行が 1 つでもあれば null (1 人分をそのまま使うので欠けた並びは作らない、D-06) */
-export function sampleModsOf(data: PatchData, it: FetchItem): Array<{ name: string; tier: number }> | null {
+export function sampleModsOf(data: PatchData, it: FetchItem): DailySample["mods"] | null {
   return sampleReadOf(data, it)?.mods ?? null;
 }
 /** 1 品を読んだ MOD と、カタリストの品質 (種類の読める物だけ = 指輪・アミュレット・ジュエル。D-03d) */
-function sampleReadOf(data: PatchData, it: FetchItem): { mods: Array<{ name: string; tier: number }>; quality: TopicQuality | null } | null {
+function sampleReadOf(data: PatchData, it: FetchItem): { mods: DailySample["mods"]; quality: TopicQuality | null } | null {
   const lines = [
     ...(JSON.parse(it.mods) as string[]).map(plain),
     ...(it.fractured ? (JSON.parse(it.fractured) as string[]).map((s) => `${plain(s)} (fractured)`) : []),
@@ -96,12 +96,13 @@ function sampleReadOf(data: PatchData, it: FetchItem): { mods: Array<{ name: str
   } catch {
     return null;
   }
-  const out: Array<{ name: string; tier: number }> = [];
+  const out: DailySample["mods"] = [];
   for (const m of r.mods) {
     if (!m.modId || !m.tier) return null;
     const row = rows.find((x) => x.id === m.modId || x.tiers.some((t) => t.modId === m.modId));
     if (!row) return null;
-    out.push({ name: row.id.slice(row.id.indexOf("/") + 1), tier: Number(m.tier.label.slice(1)) || 1 });
+    // まとめた行 (麻痺のスタッフの全てのスペルと全ての雷スペル) は読んだ modId も残す。行の名前だけだとお題が行の id の MOD に替わった (11-29、D-04)
+    out.push({ name: row.id.slice(row.id.indexOf("/") + 1), tier: Number(m.tier.label.slice(1)) || 1, ...(m.modId !== row.id ? { modId: m.modId } : {}) });
   }
   return out.length ? { mods: out, quality: r.quality?.tag ? cleanQuality(r.quality) : null } : null;
 }
@@ -126,7 +127,7 @@ export function samplesOf(data: PatchData, items: FetchItem[]): { samples: Daily
     if (!got) { skipped++; continue; }
     const mods = got.mods;
     read++;
-    const key = `${it.base}|${mods.map((m) => `${m.name}:${m.tier}`).join(",")}`;
+    const key = `${it.base}|${mods.map((m) => `${m.name}:${m.tier}${m.modId ? `:${m.modId}` : ""}`).join(",")}`;
     const e = by.get(key) ?? { s: { id: `s-${hashOf(key)}`, base: it.base, mods, n: 0 }, who: new Set<string>(), qs: [] };
     if (!e.who.has(it.who) && got.quality) e.qs.push(got.quality);
     e.who.add(it.who);
