@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの木の上の帯の並べ直し (スイッチ runBarB を RELEASED に足す。0.1.845 で出し忘れ。開発版で 1920・1440・1280・1024 の回す前・最中・後にボタンが動かず・はみ出し 0、外すとオーナーのスナップと同じ 2 段割れ。S-94k3 ④、オーナー 11-29「帯はB」、シミュ部長 sim-band 11-30) | 0a6059b19 | シミュレーターのツリーで、100 人回している最中や回した後に上の帯のボタンが押されてずれる・2 段に割れるのを直しました。回す前・最中・後でボタンの位置が動きません。 | Fixed the buttons in the simulator tree's top bar getting pushed out of place or wrapping onto two lines while running or after running 100 crafters. They now stay put before, during and after a run. |
 | ツリーのいずれかの元素耐性 + 削減のお告げの止まり・前の木の ☑ の残り (削減の後に ☑ を自動で残すのは「低い」の枠の箱に置いた削減だけ = S-27e2 の文どおり / 見本の ☑ の覚えを箱の番号 + 完成形の狙いで分ける。スイッチ無し。台本で代表 144 通りと要望の木の止まり 0、11-29 画面 (G-22b) でセケマのサンダル・カオス + 削減・ES の ☑ 外しで外れの箱は ↩ スタートにならず 100 人の止まり 0。シミュ部長 sim-anyele-rest2) | (この commit) | ツリーで「いずれかの元素耐性」を完成形に入れ、削減のお告げと残したい MOD を使った時に人が止まる・別の箱に混ざる事があったのと、完成形を替えた後も前のツリーの ☑ が残っていたのを直しました。 | Fixed tree items stalling or landing in the wrong box when using an Omen of Whittling with kept mods while "any elemental resistance" is in the final item, and checkmarks from a previous tree carrying over after changing the final item. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
