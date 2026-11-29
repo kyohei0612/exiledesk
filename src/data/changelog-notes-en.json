@@ -1,4 +1,11 @@
 {
+  "0.1.843": [
+    "Daily: when you leave, close or reload the page, tree changes that were still waiting to be saved are now saved right away, so your last action is no longer lost",
+    "Daily: opening a challenge page without a name now shows the name window on the spot, and you start the challenge as soon as you set one",
+    "Simulator tree: the return ↩ from a box inside a stacked, hidden frame now attaches to the box of the stack table; pressing it opens the stack and jumps to where it returns",
+    "Simulator tree: removed the third box \"<target> landed at a low tier\"; players who landed at a low tier are now told by the unpredictable card",
+    "Simulator tree: when a run turns out unpredictable, a record is now sent automatically once per person at the end of the 100-person run. There is no need to send a report from the card"
+  ],
   "0.1.842": [
     "Fixed a Simulator tree issue where bone crafts set to \"reveal\" and \"keep unrevealed\" were merged into one after reopening a saved tree, dropping the crafts placed below and leaving boxes unset"
   ],

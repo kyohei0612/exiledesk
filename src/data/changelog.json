@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.843",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで、ページを離れる・閉じる・読み直す時に、まだ保存されていなかった木の変更をすぐ保存するようにしました。直前の操作が消える事がなくなります",
+    "en": "Daily: when you leave, close or reload the page, tree changes that were still waiting to be saved are now saved right away, so your last action is no longer lost"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの挑戦のページを開いた時に名前が決まっていないと、その場で名前の窓を出し、決めるとそのまま挑戦を始められるようにしました",
+    "en": "Daily: opening a challenge page without a name now shows the name window on the spot, and you start the challenge as soon as you set one"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、重ねて隠した枠の中の箱から出る戻る ↩ が、重ねの表の箱につながるようにしました。押すと重ねを開いて戻り先へ寄ります",
+    "en": "Simulator tree: the return ↩ from a box inside a stacked, hidden frame now attaches to the box of the stack table; pressing it opens the stack and jumps to where it returns"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、狙いが低い段で付いた時の 3 本目の箱「<狙い> が低い段で付いた」をやめました。低い段で付いた人は予測不可のカードで知らせます",
+    "en": "Simulator tree: removed the third box \"<target> landed at a low tier\"; players who landed at a low tier are now told by the unpredictable card"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、予測不可になった時の記録を、100 人回しの終わりに同じ人から 1 回だけ自動で送るようにしました。カードから不具合を送る操作は要りません",
+    "en": "Simulator tree: when a run turns out unpredictable, a record is now sent automatically once per person at the end of the 100-person run. There is no need to send a report from the card"
+   }
+  ]
+ },
+ {
   "v": "0.1.842",
   "date": "2026-11-29",
   "items": [
@@ -920,18 +956,6 @@
     "area": "",
     "text": "シミュレーターの 100 人回しの結果のまとめで、作り直しになった回数のカードを「止まり」でなく「予測不可」として茶色で出し、欄の頭に「予測不可 n 回」を足しました",
     "en": "In the simulator's 100-run results, the restart card now reads \"Unpredictable\" in brown instead of \"Stuck\", and the section header adds \"n unpredictable\""
-   }
-  ]
- },
- {
-  "v": "0.1.803",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、同じ中身のアイテムを 2 回描かないようにしました。行き先は手の札にカーソルを乗せると線で出ます (同じ枠を 2 つ指す時は水色と緑の 2 本)",
-    "en": "The simulator tree no longer draws the same item twice. Hover a craft chip to see where it leads (two lines, light blue and green, when it points to both sides of a stacked box)"
    }
   ]
  }
