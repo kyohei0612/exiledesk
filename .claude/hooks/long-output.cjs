@@ -132,6 +132,11 @@ function why(tool, ti, cwd) {
   if (tool === "Bash" || tool === "PowerShell") return bashWhy(String(ti.command || ""), cwd, tool === "PowerShell");
   if (tool === "Read") {
     const fp = String(ti.file_path || "");
+    // G-54 ⑦ (b): 設計図 (docs/spec/ の .md、history は除く) と docs/org/ の README.md は limit 無しで丸ごと読まない
+    const norm = fp.replace(/\\/g, "/");
+    if (ti.limit == null && !/\/docs\/spec\/history\//.test(norm) && (/\/docs\/spec\/.+\.md$/i.test(norm) || /\/docs\/org\/.+\/README\.md$/i.test(norm) || /\/docs\/org\/README\.md$/i.test(norm))) {
+      return "⑦ (b) 紙は丸ごと読まない。Grep で節を拾い、offset と limit を付けて読む (G-54 ⑦)";
+    }
     if (ti.limit != null || ti.pages || BIN.test(fp)) return "";
     const n = lines(fp);
     return n != null && n > READ_MAX ? `${WHY}: 約 ${n} 行分 (50 字で 1 行) のファイル。offset・limit で要る所だけ (Grep で行を探してから)` : "";
