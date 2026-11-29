@@ -156,7 +156,7 @@ const VERIFY_TOP = 10;
  * 費用 (0.1 神) と完成率が提出と同じなら 1。木が読めない・ベースやフラクチャーが違う時も -1。
  * 値段の引き方は挑戦の画面と同じ topicPrice (daily-cost.ts)。11-10 から画面もお題の種・値段で回す。予定のタスクの締めに --verify を付けるのは、その形が本番に出た後に始まった日から
  */
-export function makeVerify(data: PatchData, topic: { base: string; ilvl: number; aims: GenAim[]; seed: number; prices: string | null; perBox?: boolean | "field"; day?: string; quality?: TopicQuality | null; fromBox?: boolean }): Verify {
+export function makeVerify(data: PatchData, topic: { base: string; ilvl: number; aims: GenAim[]; seed: number; prices: string | null; perBox?: boolean | "field" | "align"; day?: string; quality?: TopicQuality | null; fromBox?: boolean }): Verify {
   const price = topicPrice(data, topic);
   if (!price) return () => null;
   return (t) => {

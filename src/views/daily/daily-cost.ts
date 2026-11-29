@@ -6,6 +6,7 @@
 import type { PatchData } from "../../services/craft-stage/engine";
 import { healRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { runTree, withStartCost } from "../../services/simulator/tree/tree-run";
+import { luckOfDay } from "../../services/simulator/tree/tree-run-field";
 import { runPrice, runShown } from "../../services/simulator/tree/run-price";
 import { sampleOf } from "../../services/simulator/tree/tree-sample";
 import { aimModHit, unmetAims } from "../../services/simulator/tree/tree-hit";
@@ -37,10 +38,10 @@ export const runNOf = (day?: string): number => {
 };
 
 /**
- * デイリーの回しの運は、どの日のお題も「打つ前の品の場 × 打つ手」で引く ("field" = 場の鍵、D-58d)。挑戦の画面・提出・16:00 の検算・順位から開く木が同じここを見る。
- * 11-26 より前のお題の古い引き方 (11-11〜11-25 の道筋の鍵 D-58b・11-10 までの全員で 1 本の列) は守らない (オーナー 11-29「しなくていい」)。日を受けるのは台本との口を替えないため
+ * デイリーの回しの運の引き方 (D-58d)。日の門 ALIGN_FROM (tree-run-field.ts) からのお題は「何人目 × 手の系統 × その系統の何回目」("align" = 共通の乱数)、前の日は「打つ前の品の場 × 打つ手」("field" = 場の鍵) のまま (締めた日の検算の数を変えない)。
+ * 挑戦の画面・提出・16:00 の検算・順位から開く木が同じここを見る。11-26 より前のお題の古い引き方 (11-11〜11-25 の道筋の鍵 D-58b・11-10 までの全員で 1 本の列) は守らない (オーナー 11-29「しなくていい」)
  */
-export const perBoxOn = (_day?: string): "field" => "field";
+export const perBoxOn = (day?: string): "field" | "align" => luckOfDay(day);
 /** 始め方を (b) 白から確定フラクチャーだけにする最初のお題の日 (D-03・D-37j、11-11 オーナー「２だねフラクチャー時の挙動は失敗費用含めたら絶対いいわ」)。前の日は (a) も選べたまま */
 export const FOUR_ONLY_FROM = "2026-11-12";
 /** その日のお題が (b) だけか (始め方の窓は (a) を出さない) */
@@ -171,7 +172,7 @@ export function markMet(data: PatchData, doc: TreeDoc, aims: readonly { modId: s
  * 狙い・段の下限・始めの値段 0 はお題から入れ直す (始め方 = フラクチャー済みから / 白から確定フラクチャーは提出の木のまま、D-37j) (提出の木の書き換えを効かせない)。
  * ベースが違う・フラクチャーが無い木・お題の狙いを満たさない完成の箱がある木 (D-35b) は null
  */
-export function runCost(data: PatchData, topic: { base: string; ilvl: number; aims: readonly GenAim[]; seed: number; perBox?: boolean | "field"; /** 箱の投稿のお題か (false = 忍者産。火・冷気・雷を「いずれか」で数える D-06c。無ければ元素ごと) */ fromBox?: boolean; /** お題の日 (日の門を見る。無ければ前の物差し) */ day?: string; /** お題の品質 (D-03d、無ければ品質を見ない) */ quality?: TopicQuality | null }, recipe: string | Record<string, unknown>, price: (key: string) => number): { cost: number; rate: number } | null {
+export function runCost(data: PatchData, topic: { base: string; ilvl: number; aims: readonly GenAim[]; seed: number; perBox?: boolean | "field" | "align"; /** 箱の投稿のお題か (false = 忍者産。火・冷気・雷を「いずれか」で数える D-06c。無ければ元素ごと) */ fromBox?: boolean; /** お題の日 (日の門を見る。無ければ前の物差し) */ day?: string; /** お題の品質 (D-03d、無ければ品質を見ない) */ quality?: TopicQuality | null }, recipe: string | Record<string, unknown>, price: (key: string) => number): { cost: number; rate: number } | null {
   setJudgeDay(topic.day);
   setEleTopic(topic.fromBox, data, topic.aims);
   const raw = typeof recipe === "string" ? (JSON.parse(recipe) as Record<string, unknown>) : structuredClone(recipe);
