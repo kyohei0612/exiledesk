@@ -80,6 +80,10 @@ process.stdin.on("end", () => {
       if (ends.length && key(ends) !== st.ends)
         process.stdout.write(`【終わり】会話が ${man(LONG)} を超えた / 交代した前のセッション: ${ends.join("・")}。引き継ぎが済んでいればアーカイブする (立てた係は先に detach。サーバー係は 1440 が止まるので見てから)。まだ引き継いでいなければ引き継がせてから (G-37 ①)。\n`);
       st.ends = key(ends);
+      // 片付け (G-26b (g)、オーナー 11-29「セッションルールせいりして　アーカイブされない」): 止まったままの係・前のブラックを毎番出す (0 になるまで)
+      const idle = stoppedSessions(sid, desk);
+      if (idle.length)
+        process.stdout.write(`【片付け】止まったままでアーカイブしていない係・前のブラック: ${idle.join("・")}。「済んだ」を受けた係・交代した前のブラックはこの番でアーカイブする (立てた係は先に detach。「live work が残る」で断られたら set_remote_control でその係の遠隔を切ってからもう一度)。見た目の OK 待ち・質問の返事待ちだけ残す (G-26b (g))。\n`);
     }
     saveState(sid, st);
     process.exit(0);
@@ -193,7 +197,13 @@ function desktopSessions() {
       const p = path.join(d, e.name);
       if (e.isDirectory() && depth < 2) walkJson(p, depth + 1);
       else if (e.isFile() && e.name.startsWith("local_") && e.name.endsWith(".json"))
-        try { const j = JSON.parse(fs.readFileSync(p, "utf8")); if (j.cliSessionId) map.set(j.cliSessionId, { title: String(j.title || ""), archived: !!j.isArchived }); } catch {}
+        try {
+          const j = JSON.parse(fs.readFileSync(p, "utf8"));
+          if (j.cliSessionId) map.set(j.cliSessionId, {
+            title: String(j.title || ""), archived: !!j.isArchived, id: String(j.sessionId || ""), cwd: String(j.cwd || ""),
+            edge: Number(j.lastTurnEdgeAt || j.lastActivityAt || 0), status: String((j.postTurnSummary && j.postTurnSummary.status_category) || ""),
+          });
+        } catch {}
     }
   };
   walkJson(path.join(process.env.APPDATA || "", "Claude", "claude-code-sessions"), 0);
@@ -263,6 +273,19 @@ function endedSessions(self, desk) {
       // 限界を超えても控えがまだ無い物は【控え】の方に出す (11-29)。【終わり】は交代した前の物と控えの立った物だけ
       if (before || (n >= LONG && handedOver(info, desk))) out.push(`${info.title || cli.slice(0, 8)} (${man(n)})`);
     }
+  }
+  return out;
+}
+// アーカイブしていない ExileDesk のセッション (worktree も) で、最後の番の終わりから 10 分以上止まっている物 (自分と【毎週…】などの予定の物は除く)。
+// 状態はアプリの番の終わりの一言 (completed = 済んだ・review_ready = 見せ待ち・blocked = 詰まり)
+function stoppedSessions(sid, desk) {
+  const word = { completed: "済んだ", review_ready: "見せ待ち", blocked: "詰まり" };
+  const out = [];
+  for (const [cli, info] of desk) {
+    if (cli === sid || info.archived || !/ExileDesk/i.test(info.cwd) || /^【/.test(info.title)) continue;
+    const min = Math.round((Date.now() - info.edge) / 60000);
+    if (!info.edge || min < 10) continue;
+    out.push(`${info.title || info.id.slice(0, 14)} (${info.id.slice(0, 14)}・${word[info.status] || "止まり"}・${min >= 120 ? `${Math.round(min / 60)} 時間` : `${min} 分`})`);
   }
   return out;
 }
