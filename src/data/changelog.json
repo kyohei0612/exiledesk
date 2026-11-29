@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.847",
+  "date": "2026-11-30",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、消去の結果に起こらない箱が残り、その先が未設定になることがあったのを直しました",
+    "en": "Fixed the simulator tree sometimes keeping an annul result that can't happen, leaving an unset box below it"
+   }
+  ]
+ },
+ {
   "v": "0.1.846",
   "date": "2026-11-30",
   "items": [
@@ -980,18 +992,6 @@
     "area": "",
     "text": "エミュレーターとシミュレーター: 深淵のエッセンスのアビサルロードの紋章が、消した MOD の側に固定ではなく、消した後に空いている側 (プレ / サフィ) から等しく付くように直しました",
     "en": "Emulator and Simulator: Essence of the Abyss now places the Mark of the Abyssal Lord on a random open side (prefix or suffix) after removing a mod, instead of always the removed mod's side"
-   }
-  ]
- },
- {
-  "v": "0.1.807",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 兄弟の枠の後ろの方が先まで手を持つ時は重ねずに並べ、その先の枝が初めから見えるように",
-    "en": "Simulator: sibling slots are no longer stacked when the hidden one has further steps, so its branch is visible from the start"
    }
   ]
  }
