@@ -61,7 +61,7 @@ export { runPrice };
  * 木を外から持たせる画面 (デイリーの挑戦、D-41 ④) が回す時の種・値段・ベースの値段 (S-70c)。null = 普段 (押すたびに新しい種・木の相場・木のベースの値段)。
  * price は相場のまま (高貴建て、priceOfKey と同じ形)。神に直すのは runPrice。入れた画面が出る時に null に戻す
  */
-export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 50 人)。無ければ RUN_N */ n?: number };
+export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field" | "align"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 50 人)。無ければ RUN_N */ n?: number };
 /** 1 人目が進んでいる所 (今いる箱・何手目 / 全部・着いた時の費用 神・1 箱の間 ms・通った箱)。PC の木とスマホの全体図が同じ物を描く */
 export type TreeRunWalk = { box: string; step: number; total: number; cost: number; ms: number; trail: ReadonlySet<string> };
 export const treeRunRig = shallowRef<TreeRunRig | null>(null);
@@ -127,16 +127,16 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     // 1 人目が進む間は層の数字を出さない (光る箱だけ)
     let walking = true;
     // 普段の 100 人回し・試走は作業員に手分け (S-71i、スイッチ runWorkers)。運の列は人ごと (perBox "field") なので、作業員に任せられずに 1 本で回し直しても同じ数
-    // デイリーの挑戦の回しも、場の鍵の日のお題なら手分け (S-71i ⑤、スイッチ dailyWorkers)。完成の物差し doneOk は届いた人に画面の側でかける
-    const split = !opt.test && flag("runWorkers") && (!rig || (flag("dailyWorkers") && rig.perBox === "field"));
+    // デイリーの挑戦の回しも、場の鍵・共通の乱数 (align、D-58d) のお題なら手分け (S-71i ⑤、スイッチ dailyWorkers)。完成の物差し doneOk は届いた人に画面の側でかける
+    const split = !opt.test && flag("runWorkers") && (!rig || (flag("dailyWorkers") && (rig.perBox === "field" || rig.perBox === "align")));
     const okd = (p: Person): Person => splitDoneOk(p, rig?.doneOk);
-    const perBox = split ? "field" as const : rig?.perBox;
+    const perBox = split ? (rig?.perBox === "align" ? "align" as const : "field" as const) : rig?.perBox;
     const runOpts = { n: planned.value, seed, perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), firstTry: first };
     /** 1 人目 (届くまで待つ)・1 人目が届いた時の結果 (done = 1 人目で全部終わった)・次の 1 人 */
     let src: { first: () => Promise<Person1 | null>; done: () => TreeRunResult | null; step: () => Promise<IteratorResult<number, TreeRunResult>> } | null = null;
     if (split && !opt.one && splitOk()) {
       try {
-        const sp = splitStart({ doc: d, seed, n: runOpts.n, price: priceIn, capDiv, startCost: runOpts.startCost, firstTry: first });
+        const sp = splitStart({ doc: d, seed, n: runOpts.n, price: priceIn, capDiv, startCost: runOpts.startCost, firstTry: first, perBox: perBox === "align" ? "align" : "field" });
         live = sp;
         const got: Person[] = [];
         const sum = (ps: readonly Person[]): TreeRunResult => splitSum(d, ps, runOpts.startCost, capDiv, CAP_STEPS);

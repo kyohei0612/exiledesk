@@ -24,7 +24,7 @@ import { fracKidAims, fracRedoAdd, noMarkFrac, sureFracOn, sureFracRedo, sureFra
 import { defaultCapDiv } from "./run-price";
 import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-stop";
 import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
-import { boxStreams, firstTryRun, mergeRetry, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
+import { boxStreams, firstTryRun, mergeRetry, perBoxMode, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
 import { OUT_WORDS } from "./tree-out-words";
 
 export interface TreeRunOpts {
@@ -65,9 +65,9 @@ export interface TreeRunOpts {
   slice?: number;
   /**
    * 乱数を「何人目 × どの箱」ごとの列にする (デイリー D-58b、11-11 オーナー「乱数同じの方が良いのやっぱり　この動きの後はこの乱数で統一的な」)。
-   * 無ければ今までどおり全員で 1 本の列を使った順。ある時は 1 人目の箱 b12 の 3 回目は、ほかの箱の手を替えても同じ数を引く (始めの品・作り直しは "start" の列)。"field" = デイリーの日の門の後 (D-58d、スイッチ dailyField): 打つ手の列は箱でなく打つ直前の品の場 × 手で引く (tree-run-field)
+   * 無ければ今までどおり全員で 1 本の列を使った順。ある時は 1 人目の箱 b12 の 3 回目は、ほかの箱の手を替えても同じ数を引く (始めの品・作り直しは "start" の列)。"field" = 打つ手の列は箱でなく打つ直前の品の場 × 手で引く (tree-run-field、シミュの手分けとデイリーの ALIGN_FROM より前の日)。"align" = デイリーの ALIGN_FROM から (D-58d): 何人目 × 手の系統 × その系統の何回目
    */
-  perBox?: boolean | "field";
+  perBox?: boolean | "field" | "align";
   /**
    * 完成の箱に着いた人の品を見て、完成に数えてよいかを返す (S-05b、デイリーが「お題の狙いを全部持つ品だけ完成」に使う)。
    * 無ければ今までどおり着いた人は全員完成。false の人はその箱の失敗と同じ数え (そこで終わり・費用は合計に入る・完成に数えない)、箱ごとの人数は結果の unmetAt
@@ -439,7 +439,7 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
   for (let i = 0; i < opts.n; i++) {
     // 細切れの時は 1 区切りごとに holdDocSig で包む (覚えは捨てて作り直すだけ = 結果は同じ)。無ければ今までどおり 1 人を一気に
     // 予期せぬ狙い MOD で止まった人は最初からやり直す (S-33g ②、スイッチ goalRetry。同じ乱数の列の続き・費用は足す・1 人 3 回まで、tree-run-retry)
-    const pick = opts.perBox ? boxStreams(opts.seed, i, doc, opts.perBox === "field") : null;
+    const pick = opts.perBox ? boxStreams(opts.seed, i, doc, perBoxMode(opts.perBox)) : null;
     let p: Person | null = null;
     do {
       const g = runOne(data, doc, aims, j, rng, pick, o);
@@ -466,7 +466,7 @@ export function runSetup(data: PatchData, doc: TreeDoc, opts: TreeRunOpts) {
 }
 /** 人ごとの列 (perBox) の i 人目を最後まで (やり直し込み)。手分けの作業員 (S-71i) が呼ぶ。runTreeSteps の 1 人と同じ (slice は使わない) */
 export function personAt(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st: ReturnType<typeof runSetup>, i: number): Person {
-  const pick = boxStreams(opts.seed, i, doc, opts.perBox === "field"), rng = mulberry32(opts.seed);
+  const pick = boxStreams(opts.seed, i, doc, perBoxMode(opts.perBox)), rng = mulberry32(opts.seed);
   let p: Person | null = null;
   do { const g = runOne(data, doc, st.aims, st.j, rng, pick, { ...st.o, slice: 0 }); const q = holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); p = p ? mergeRetry(p, q) : q; } while (retryable(p));
   return p;
@@ -478,7 +478,7 @@ export function firstTryOf(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st:
 }
 /** 1 人目の挑戦の 1 人そのもの (手分けの作業員が完成の品を返す、S-71i ⑤) */
 export function firstTryPerson(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, { o, aims, j }: ReturnType<typeof runSetup>): Person {
-  const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, opts.perBox === "field") : null;
+  const rng1 = mulberry32((opts.seed ^ 0x9e3779b9) >>> 0), pick1 = opts.perBox ? boxStreams(opts.seed, -1, doc, perBoxMode(opts.perBox)) : null;
   return firstTryRun(() => { const g = runOne(data, doc, aims, j, rng1, pick1, { ...o, slice: 0, retryFail: true }); return holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); }, o.capDiv, o.capSteps);
 }
 function runIn(data: PatchData, doc: TreeDoc, opts: TreeRunOpts): TreeRunResult {

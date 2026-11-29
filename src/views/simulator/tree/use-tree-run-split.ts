@@ -53,7 +53,7 @@ function priceTable(doc: TreeDoc, price: (k: string) => number): Record<string, 
   return out;
 }
 
-export interface SplitArgs { doc: TreeDoc; seed: number; n: number; price: (k: string) => number; capDiv: number; startCost: number; firstTry: boolean }
+export interface SplitArgs { doc: TreeDoc; seed: number; n: number; price: (k: string) => number; capDiv: number; startCost: number; firstTry: boolean; /** 運の列 (無ければ "field"。デイリーの ALIGN_FROM からのお題は "align" = D-58d) */ perBox?: "field" | "align" }
 /** 1 人目の挑戦の返り */
 export type SplitFirst = { f: NonNullable<TreeRunResult["firstTry"]>; item?: StageItem; at?: string };
 export interface SplitSrc {
@@ -87,7 +87,7 @@ export function splitStart(a: SplitArgs): SplitSrc {
     if (j === undefined) return;
     w.postMessage((j === "first" ? { t: "first", id } : { t: "one", id, i: j }) satisfies SplitIn);
   };
-  const run: SplitIn = { t: "run", id, doc: JSON.parse(JSON.stringify(a.doc)) as TreeDoc, seed: a.seed, price: priceTable(a.doc, a.price), capDiv: a.capDiv, startCost: a.startCost, lang: lang.value };
+  const run: SplitIn = { t: "run", id, doc: JSON.parse(JSON.stringify(a.doc)) as TreeDoc, seed: a.seed, price: priceTable(a.doc, a.price), capDiv: a.capDiv, startCost: a.startCost, lang: lang.value, ...(a.perBox === "align" ? { perBox: "align" as const } : {}) };
   for (const w of ws) {
     w.onmessage = (e: MessageEvent<SplitOut>): void => {
       const m = e.data;

@@ -1,6 +1,6 @@
 /**
  * tree-run-worker.ts — 100 人回しの手分けの作業員 (Web Worker、S-71i・スイッチ runWorkers)。画面の側 (use-tree-run-split) が 1 人ずつ番号を配り、ここが回して返す。
- * 回すのは tree-run の personAt・firstTryOf (画面の側の 1 本の回しと同じ関数)。運の列は人ごとに独り立ち (perBox "field") なので、どの作業員が何人目を回しても同じ数。
+ * 回すのは tree-run の personAt・firstTryOf (画面の側の 1 本の回しと同じ関数)。運の列は人ごとに独り立ち (perBox "field"・デイリーの "align") なので、どの作業員が何人目を回しても同じ数。
  * エンジンのデータはここで読む。値段は表で受け、表に無い鍵が出たら miss で返す (画面の側が 1 本の回しでやり直す)
  */
 import { loadHtcPatch } from "../../htc/patch";
@@ -12,7 +12,7 @@ import type { PatchData } from "../../craft-stage/engine";
 
 /** 画面の側 → 作業員 */
 export type SplitIn =
-  | { t: "run"; id: number; doc: TreeDoc; seed: number; price: Record<string, number>; capDiv: number; startCost: number; lang: Lang }
+  | { t: "run"; id: number; doc: TreeDoc; seed: number; price: Record<string, number>; capDiv: number; startCost: number; lang: Lang; /** 運の列 (無ければ "field"、D-58d) */ perBox?: "field" | "align" }
   | { t: "one"; id: number; i: number }
   | { t: "first"; id: number };
 /** 作業員 → 画面の側 (p は tree-run の Person の写し、aimed = 止まった人の ☑) */
@@ -34,7 +34,7 @@ async function onJob(m: SplitIn): Promise<void> {
     lang.value = m.lang;
     const table = m.price;
     const price = (k: string): number => { const v = table[k]; if (v === undefined) { miss.add(k); return 0; } return v; };
-    const opts: TreeRunOpts = { n: 0, seed: m.seed, perBox: "field", price, capDiv: m.capDiv, startCost: m.startCost };
+    const opts: TreeRunOpts = { n: 0, seed: m.seed, perBox: m.perBox ?? "field", price, capDiv: m.capDiv, startCost: m.startCost };
     miss = new Set();
     cur = { id: m.id, doc: m.doc, opts, setup: withTreeTune(m.doc, () => runSetup(d, m.doc, opts)) };
     return;

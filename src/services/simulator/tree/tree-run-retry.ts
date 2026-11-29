@@ -5,7 +5,7 @@
  */
 import { mulberry32 } from "../../craft-stage/engine";
 import { pathKeyOf } from "./tree-run-path";
-import { fieldKeyOf } from "./tree-run-field";
+import { alignKeyOf, fieldKeyOf, handFamily } from "./tree-run-field";
 import type { StageItem } from "../../craft-stage/engine";
 import type { Hand, TreeDoc } from "./tree-model";
 
@@ -14,20 +14,31 @@ import type { Hand, TreeDoc } from "./tree-model";
 // 同じ人が同じ箱へ何度来ても同じ列の続きを引く (目はだぶらない)。閉じている間は今のまま箱の名前
 // (D-58d、field = デイリーの回しで日の門の後・スイッチ dailyField) 打つ手の箱は打つ直前の品 item と手 hand の場で引く (tree-run-field の fieldKeyOf)。
 // 同じ人が同じ場に同じ手で k 回目に来たら同じ列の k 番目。"start" (始めの品・作り直し) は item が無いので今のまま
-export function boxStreams(seed: number, i: number, doc?: TreeDoc, field?: boolean): (box: string, item?: StageItem, hand?: Hand | null) => () => number {
-  const m = new Map<string, () => number>(), keys = new Map<string, string>();
+// (D-58d、align = デイリーで日の門 ALIGN_FROM から) 打つ手は 1 回打つごとに新しい列 = 種・何人目・手の系統 (格を除くカレンシー)・その人がその系統で乱数を引いた何回目 (tree-run-field の alignKeyOf)。
+// 品の顔ぶれ・格・箱は鍵に入らないので、格だけ替えた手・MOD の顔ぶれだけ違う品でも同じ一様の目から引く (共通の乱数)。k は最初の 1 目を引いた時に数える (打たずに飛ばした手・早送りの周は数えない)
+const streamOf = (seed: number, i: number, key: string): (() => number) => {
+  let h = 2166136261 ^ seed;
+  for (const c of `${i}|${key}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return mulberry32(h >>> 0);
+};
+export function boxStreams(seed: number, i: number, doc?: TreeDoc, mode?: boolean | "field" | "align"): (box: string, item?: StageItem, hand?: Hand | null) => () => number {
+  const m = new Map<string, () => number>(), keys = new Map<string, string>(), nth = new Map<string, number>();
   const keyOf = (box: string): string => { if (!doc) return box; const hit = keys.get(box); if (hit !== undefined) return hit; const k = pathKeyOf(doc, box); keys.set(box, k); return k; };
   return (box, item, hand) => {
-    const key = field && item ? fieldKeyOf(item, hand ?? null) : keyOf(box);
-    let f = m.get(key);
-    if (!f) {
-      let h = 2166136261 ^ seed;
-      for (const c of `${i}|${key}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-      m.set(key, (f = mulberry32(h >>> 0)));
+    if (mode === "align" && item) {
+      const fam = handFamily(hand);
+      let f: (() => number) | null = null;
+      return () => { if (!f) { const k = (nth.get(fam) ?? 0) + 1; nth.set(fam, k); f = streamOf(seed, i, alignKeyOf(fam, k)); } return f(); };
     }
+    const key = mode === "field" && item ? fieldKeyOf(item, hand ?? null) : keyOf(box);
+    let f = m.get(key);
+    if (!f) m.set(key, (f = streamOf(seed, i, key)));
     return f;
   };
 }
+
+/** 回しの perBox → boxStreams の引き方。"align" (デイリーの ALIGN_FROM から) だけ新しい枝、ほかは前と同じ (field か否か) */
+export const perBoxMode = (p: boolean | "field" | "align" | undefined): boolean | "align" | "field" => (p === "align" ? "align" : p === "field" ? "field" : false);
 
 export const goalRetryMax = (): number => 10;
 
