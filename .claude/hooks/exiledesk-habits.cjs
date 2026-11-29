@@ -3,7 +3,7 @@
 // Stop (G-36・G-45 ③): 返事を終える時に、このセッションが残したスクリーンショット・確認の Chrome・自分で立てた dev サーバー・止め残りの子プロセス・
 //   「済み」で終わらず伸びていない回しの記録を知らせる (1 回だけ止めて片付けさせる)
 // UserPromptSubmit (G-30・G-48 は始まりと compact の後に 1 回、G-53 ① は画面を直した後に 1 回、【控え】【終わり】は並びが変わった時だけ = 11-18 の整理)
-// (G-37): 作業の量 (始めの分 約 9 万を引いた会話) が 6 万で控えの紙、10 万 (限界) で引き継いで交代するよう差し込む
+// (G-37): 作業の量 (始めの 1 手の分を引いた会話) が 6 万で控えの紙、10 万 (限界) で引き継いで交代するよう差し込む
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -13,10 +13,10 @@ const { execSync } = require("child_process");
 const REPO = path.resolve(__dirname, "../..");
 const PROJ = REPO.replace(/[:\\/]/g, "-");
 // G-37 (11-18): 数えるのは件数でなく会話の量 (最後の返事の読み込みトークン)。1 手ごとに全部読み直すので、長い会話ほど枠を食う
-// 11-29 オーナー「1と2でいこう」で 35 万 → 15 万、同日「２３」で始めの分 (BASE) を引いた作業の量で数える
-const BASE = 90000; // 仕事の前に毎回読む分 (決まり・道具の一覧など)。11-29 の実測で始めの 1 手が約 9 万
-const LONG = 100000; // 作業の量 10 万 (全体で約 19 万) で限界
-const SPARE = 60000; // 作業の量 6 万 (全体で約 15 万) で控えの紙
+// 11-29 オーナー「1と2でいこう」で 35 万 → 15 万、同日「２３」で始めの分を引いた作業の量で数える
+// 始めの分 = その会話の記録の最初の 1 手の読み込み (11-29 オーナー「ったてて　採用で」。道具を切って始めが 4〜5 万になり、固定 9 万では交代が遅れた)
+const LONG = 100000; // 作業の量 10 万 (全体で約 15 万) で限界
+const SPARE = 60000; // 作業の量 6 万 (全体で約 11 万) で控えの紙
 const man = (n) => `${Math.round(n / 10000)} 万`;
 
 let raw = "";
@@ -132,12 +132,14 @@ process.stdin.on("end", () => {
   process.exit(0);
 });
 
-// 会話の量 = 記録の一番新しい usage の読み込み (input + cache_read + cache_creation) から始めの分 BASE を引いた作業の量。読めなければ 0
+// 会話の量 = 記録の一番新しい usage の読み込み (input + cache_read + cache_creation) から、同じ記録の最初の usage (始めの分) を引いた作業の量。読めなければ 0
+const USAGE_RE = /"usage":\{"input_tokens":(\d+),"cache_creation_input_tokens":(\d+),"cache_read_input_tokens":(\d+)/g;
+const usageSum = (m) => Number(m[1]) + Number(m[2]) + Number(m[3]);
 function ctxTokens(p) {
-  const t = readTail(p, 400000);
-  const all = [...t.matchAll(/"usage":\{"input_tokens":(\d+),"cache_creation_input_tokens":(\d+),"cache_read_input_tokens":(\d+)/g)];
-  const m = all.pop();
-  return m ? Math.max(0, Number(m[1]) + Number(m[2]) + Number(m[3]) - BASE) : 0;
+  const last = [...readTail(p, 400000).matchAll(USAGE_RE)].pop();
+  if (!last) return 0;
+  const first = readHead(p, 400000).matchAll(USAGE_RE).next().value;
+  return Math.max(0, usageSum(last) - (first ? usageSum(first) : usageSum(last)));
 }
 // 何度も破った 5 つの決まり (G-30、10-17 オーナー「先に読ませる」)。11-18 まで ~/.claude/hooks/ja-reminder.js が毎番差し込んでいた物を、始まりと compact の後の 1 回にした
 const RULES = [
