@@ -1,4 +1,23 @@
 {
+  "permissions": {
+    "deny": [
+      "Artifact",
+      "ArtifactComments",
+      "ArtifactData",
+      "Workflow",
+      "NotebookEdit",
+      "ReportFindings",
+      "SearchPlugins",
+      "SuggestPluginInstall",
+      "SuggestSkills",
+      "RemoteTrigger",
+      "mcp__visualize",
+      "mcp__computer-use",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c",
+      "mcp__e86fb5fb-c6fd-4cef-a147-af1f68bc915a",
+      "mcp__mcp-registry"
+    ]
+  },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true
   },
