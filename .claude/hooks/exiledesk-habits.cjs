@@ -13,8 +13,10 @@ const { execSync } = require("child_process");
 const REPO = path.resolve(__dirname, "../..");
 const PROJ = REPO.replace(/[:\\/]/g, "-");
 // G-54 ① (11-18): 数えるのは件数でなく会話の量 (最後の返事の読み込みトークン)。1 手ごとに全部読み直すので、長い会話ほど枠を食う
-const LONG = 150000; // 11-29 オーナー「1と2でいこう」で 35 万 → 15 万
-const SPARE = 100000; // 同じく 25 万 → 10 万
+// 11-29 オーナー「1と2でいこう」で 35 万 → 15 万、同日「２３」で始めの分 (BASE) を引いた作業の量で数える
+const BASE = 90000; // 仕事の前に毎回読む分 (決まり・道具の一覧など)。11-29 の実測で始めの 1 手が約 9 万
+const LONG = 100000; // 作業の量 10 万 (全体で約 19 万) で限界
+const SPARE = 60000; // 作業の量 6 万 (全体で約 15 万) で控えの紙
 const man = (n) => `${Math.round(n / 10000)} 万`;
 
 let raw = "";
@@ -51,10 +53,10 @@ process.stdin.on("end", () => {
     // 11-29 オーナー「限界きたら教えてくらいでええよな」: SPARE (10 万) は紙だけ (送らない・聞かない)、知らせ・「たてて」は LONG (15 万 = 限界) の時だけ
     if (n >= LONG)
       process.stdout.write(black
-        ? `【長さ】このセッションの会話は ${man(n)} = 限界 (G-37・G-54 ①)。控えがまだ無ければオーナーに「限界が来たので『たてて』をください」と 1 行。控えが入ったら引き継いで止まる。\n`
-        : `【長さ】このセッションの会話は ${man(n)} = 限界 (G-37・G-54 ①)。今の頼みの区切りで引き継ぎ (控えの紙) を書いて止まる。控えがまだ無ければブラックに「限界・控えの紙 <道>」と 1 行だけ送る (知らせるのはこの時だけ)。\n`);
+        ? `【長さ】このセッションの作業の量 (始めの分を引いた会話) は ${man(n)} = 限界 (G-37・G-54 ①)。控えがまだ無ければオーナーに「限界が来たので『たてて』をください」と 1 行。控えが入ったら引き継いで止まる。\n`
+        : `【長さ】このセッションの作業の量 (始めの分を引いた会話) は ${man(n)} = 限界 (G-37・G-54 ①)。今の頼みの区切りで引き継ぎ (控えの紙) を書いて止まる。控えがまだ無ければブラックに「限界・控えの紙 <道>」と 1 行だけ送る (知らせるのはこの時だけ)。\n`);
     else if (n >= SPARE && firstTime(sid, SPARE))
-      process.stdout.write(`【長さ】このセッションの会話は ${man(n)} (${man(SPARE)} を超えた、限界は ${man(LONG)})。控えの頼みの紙を書いて仕事は続ける。ブラックにもオーナーにも送らない・聞かない (G-26b (f))。紙の「読む物」は今の節・前の紙の一番上の「最新」だけに絞る (古い節・表の全文を読ませない)。${black ? "" : "1 つの頼みが済んでいれば、次の頼みを積まずに「済んだ」を送って閉じる (G-54 ⑤)。"}\n`);
+      process.stdout.write(`【長さ】このセッションの作業の量 (始めの分を引いた会話) は ${man(n)} (${man(SPARE)} を超えた、限界は ${man(LONG)})。控えの頼みの紙を書いて仕事は続ける。ブラックにもオーナーにも送らない・聞かない (G-26b (f))。紙の「読む物」は今の節・前の紙の一番上の「最新」だけに絞る (古い節・表の全文を読ませない)。${black ? "" : "1 つの頼みが済んでいれば、次の頼みを積まずに「済んだ」を送って閉じる (G-54 ⑤)。"}\n`);
     // 控えが入ったら題から「控え」を外す (G-37 ②、オーナー 11-16「控えのままじゃん名前」): 題に「控え」が残ったまま commit したら毎番出す
     const tail = readTail(tp, 3_000_000);
     if (ownInfo && /控え/.test(ownInfo.title) && /"command":"[^"]*\bgit\b[^"]*\bcommit\b/.test(tail))
@@ -130,12 +132,12 @@ process.stdin.on("end", () => {
   process.exit(0);
 });
 
-// 会話の量 = 記録の一番新しい usage の読み込み (input + cache_read + cache_creation)。読めなければ 0
+// 会話の量 = 記録の一番新しい usage の読み込み (input + cache_read + cache_creation) から始めの分 BASE を引いた作業の量。読めなければ 0
 function ctxTokens(p) {
   const t = readTail(p, 400000);
   const all = [...t.matchAll(/"usage":\{"input_tokens":(\d+),"cache_creation_input_tokens":(\d+),"cache_read_input_tokens":(\d+)/g)];
   const m = all.pop();
-  return m ? Number(m[1]) + Number(m[2]) + Number(m[3]) : 0;
+  return m ? Math.max(0, Number(m[1]) + Number(m[2]) + Number(m[3]) - BASE) : 0;
 }
 // 何度も破った 5 つの決まり (G-30、10-17 オーナー「先に読ませる」)。11-18 まで ~/.claude/hooks/ja-reminder.js が毎番差し込んでいた物を、始まりと compact の後の 1 回にした
 const RULES = [
