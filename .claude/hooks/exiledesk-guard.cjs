@@ -272,7 +272,7 @@ process.stdin.on("end", () => {
       /(?:^|[\s;&|(])(?:npx\s+|pnpm\s+(?:exec\s+)?)?vite(?:\.cmd)?(?=\s|$)(?![^\n;&|]*\bbuild\b)|\b(?:pnpm|npm|yarn)(?:\s+-\S+)*\s+(?:run\s+)?(?:dev(?::\S+)?|preview(?::\S+)?|serve|start)(?=\s|$)|\bwrangler(?:\.cmd)?\s+(?:pages\s+)?dev\b|(?:^|[\s;&|(])(?:npx\s+)?(?:serve|http-server|live-server)(?=\s|$)|\bpython3?\s+-m\s+http\.server\b/.test(sb);
     if (server) {
       const title = sessionTitle(String(input.session_id || ""));
-      let ok = !title || /^ブラック|サーバー係|最終チェック長/.test(title);
+      let ok = !title || /^ブラック|サーバー係|サーバー長|最終チェック長/.test(title);
       // 印の行はセッションの id (local_…、頭の 8 字でも可) か cli の id
       const ids = [String(input.session_id || ""), sessionLocal(String(input.session_id || ""))].filter(Boolean);
       if (!ok) { try { ok = fs.readFileSync(SERVER_MARK, "utf8").split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length >= 8).some((n) => ids.some((i) => i.startsWith(n))); } catch {} }

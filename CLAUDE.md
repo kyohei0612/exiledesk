@@ -33,7 +33,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 | YouTube の字幕・外の調べもの | docs/org/research/、メモ youtube-subtitles |
 
 ## 動かし方
-- 開発: `pnpm dev:web` は preview_start の "web" (port 1440)。Web 版は http://localhost:1440/web.html (`/` はアプリの入口)。
+- 開発: `pnpm dev:web` (port 1440) はサーバー係が Bash の裏で立てる (アプリ内ブラウザは切ってある、G-54 ⑦ (e))。Web 版は http://localhost:1440/web.html (`/` はアプリの入口)。
 - 型: `pnpm -s exec vue-tsc --noEmit -p tsconfig.json`。テストはオーナーが言った時だけ (G-26d)。
 - 環境は Y-70、出す前の確かめは G-21・R-18、オーナーの確かめは R-13。
 - 版上げと出し方は R-06・R-08。本番の出しは印が無ければフックが止める (G-38)。
