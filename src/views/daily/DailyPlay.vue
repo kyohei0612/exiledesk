@@ -365,7 +365,7 @@ watch(treeOn, (on) => {
 }, { immediate: true, flush: "post" });
 onBeforeUnmount(() => { sideObs?.disconnect(); });
 const actsTo = computed(() => (sideShut.value ? "[data-daily-play] [data-tree-frame]" : "[data-daily-play] [data-tree-side]"));
-/** このお題を回す人数 (D-58e、11-27 のお題から 50 人) */
+/** このお題を回す人数 (D-58e、11-27〜11-29 のお題は 50 人、ほかは 100 人) */
 const runN = runNOf(props.topic.id);
 const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回して、狙いを満たさない完成の箱を無くすと出せる)`, `No tree has passed the final check (run ${runN} crafters with no finished box missing a target)`)));
 /** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
