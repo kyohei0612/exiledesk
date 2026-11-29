@@ -287,7 +287,9 @@ setHandDoneOk((d, id) => { const data = s.data.value, x = tryOf.value; return !!
 const noPaste = (e: ClipboardEvent): void => { if (!(e.target as HTMLElement | null)?.closest?.("input, textarea")) e.stopPropagation(); };
 window.addEventListener("paste", noPaste, true);
 // 離れる時の窓は出さない (D-36e ③ 案 A: 木はいつも端末に残り「続きから始める」で戻れる)
-onBeforeUnmount(() => { liveStop(true); clearInterval(tick); clearTimeout(saveT); window.removeEventListener("paste", noPaste, true); setLayerLeaveGuard(null); });
+// 離れる・閉じる・読み直す時は待っている木の書き込み (0.5 秒の間) を捨てずにすぐ書く (D-32d、11-29 オーナー「消えたデイリーの枝　絶対だめだよ」)
+window.addEventListener("pagehide", flushSave);
+onBeforeUnmount(() => { flushSave(); window.removeEventListener("pagehide", flushSave); liveStop(true); clearInterval(tick); window.removeEventListener("paste", noPaste, true); setLayerLeaveGuard(null); });
 
 /** 今の木の 100 人の結果。画面で回した結果 (liveRun) が無ければ、その木の控え (木を替えても残す、D-33b ④) を木の形が回した時のままの時だけ */
 const run = computed((): { rate: number; cost: number | null } | null => {
