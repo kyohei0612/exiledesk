@@ -20,6 +20,8 @@ import { recipeShort } from "./scripts/vite-recipe-short.mjs";
 import { treeBuildHash } from "./scripts/tree-build-hash.mjs";
 // dev だけ: 開発の画面の木の組み方の版 (S-104b ⑦)
 import { treeBuildDev } from "./scripts/vite-tree-build.mjs";
+// dev だけ: 木の置き場を持つ部品が差し替えの的になったらページごと読み直す (S-114b)
+import { treeReload } from "./scripts/vite-tree-reload.mjs";
 
 /** この設定ファイルのある所の .claude (作業場の写し置き場)。作業場の中で立てた vite は自分の src を見張るので、絶対パスで外す */
 const CLAUDE_DIR = `${dirname(fileURLToPath(import.meta.url)).replace(/\\/g, "/")}/.claude`;
@@ -28,7 +30,7 @@ const CLAUDE_DIR = `${dirname(fileURLToPath(import.meta.url)).replace(/\\/g, "/"
 const OUT = process.env.WEB_OUT || "dist-web";
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), simTutorialSave(), devLogSave(), recipeShort(), treeBuildDev(), {
+  plugins: [vue(), tailwindcss(), simTutorialSave(), devLogSave(), recipeShort(), treeBuildDev(), treeReload(), {
     // 木の組み方の版 (S-104b、scripts/tree-build-hash.mjs)。本番の作り (build) の時だけ埋める。開発の画面 (serve) は define は空で、
     // HTML を返す時に今のファイルの指紋を入れる (scripts/vite-tree-build.mjs、S-104b ⑦。保存するたびに作り直す)
     name: "exiledesk-tree-build",
