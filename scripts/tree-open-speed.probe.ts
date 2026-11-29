@@ -15,6 +15,7 @@ import { frameTree, examplesOf, recipeOf } from "../src/services/simulator/tree/
 import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { fromBuilt } from "../src/services/simulator/tree/tree-built";
+import { tidyJunk } from "../src/views/simulator/tree/tree-hand-plan";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
 
 const h = (s: string): string => createHash("sha1").update(s).digest("hex").slice(0, 10);
@@ -28,6 +29,9 @@ it("tree-open-speed", async () => {
     const saved = migrateTreeDoc(((await unpackJson(code)) as { t: unknown }).t)!.doc;
     // 組み直しは 1 回 (2 回目はエンジンの覚えが温まって 4 割ほど速く出る = 画面で開く時の数でない)
     const t0 = performance.now(), d = rebuildTree(data, saved), rebuildMs = performance.now() - t0;
+    // 手を決めるたびの整理 (use-tree の edit → tidyJunk、R-06b)。作り直した木で 2 回回す (1 回目は覚えを温める。画面で重いのは同じ木で続けて打つ 2 手目以降)
+    const tw = structuredClone(d), u0 = performance.now(); tidyJunk(tw, true, data); const tidy1Ms = performance.now() - u0;
+    const u1 = performance.now(); tidyJunk(tw, true, data); const tidy2Ms = performance.now() - u1;
     const framesKey = (x: TreeDoc): string => JSON.stringify([...frameTree(data, x).frames].map(([id, f]) => [id, f.key, f.p, f.note, [...f.aimed].sort(), JSON.stringify(f.item)]));
     const fp = {
       boxes: h(boxesKey(d)),
@@ -41,7 +45,7 @@ it("tree-open-speed", async () => {
     const c0 = performance.now(), copy = stored.built ? fromBuilt(stored) : null, copyMs = performance.now() - c0;
     rows.push({
       name: path.replace(/^.*[\\/]/, ""), boxes: Object.keys(d.boxes).length,
-      rebuildMs: Math.round(rebuildMs), chars: (({ examples: _e, built: _b, ...x }) => JSON.stringify(x).length)(d),
+      rebuildMs: Math.round(rebuildMs), tidy1Ms: Math.round(tidy1Ms), tidy2Ms: Math.round(tidy2Ms), chars: (({ examples: _e, built: _b, ...x }) => JSON.stringify(x).length)(d),
       copyMs: copy ? Math.round(copyMs) : null, hasBuilt: !!stored.built, schema: d.schema ?? null, copySame: copy ? boxesKey(copy) === boxesKey(d) && h(framesKey(copy)) === fp.frames && h(JSON.stringify(examplesOf(data, copy))) === fp.ex : null, fp,
     });
   }
