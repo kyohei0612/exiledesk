@@ -12,7 +12,6 @@
 import { defineAsyncComponent } from "vue";
 import { tr } from "../../i18n/lang";
 import { craftStage, TUTORIAL_LOCKED } from "../../state/craft-stage";
-import GuideHowToCard from "../../components/for-share/GuideHowToCard.vue";
 import GuideVideoCard from "./GuideVideoCard.vue";
 import StageCourseGuide from "./StageCourseGuide.vue";
 import VideoExtra from "./VideoExtra.vue";
@@ -27,7 +26,6 @@ const s = craftStage;
 <template>
   <p v-if="part === 'header'" class="mt-1 text-xs text-[var(--exile-color-text-secondary)] max-md:hidden">{{ guidePage ? tr("使い方の動画と、カレンシーの動きを実際に使って覚えるコース", "A how-to video and courses where you learn each currency by using it") : tr("カレンシーを 1 つずつ実際に使って、どう動くかを覚えます", "Use each currency for real, one at a time, to learn what it does") }}</p>
   <template v-else-if="part === 'main'">
-    <GuideHowToCard v-if="guidePage" />
     <GuideVideoCard v-if="guidePage" />
     <StageCourses v-if="s.ready.value && s.mode.value === 'tutorial' && !s.replay.value && !TUTORIAL_LOCKED" class="mb-4" /><!-- 動画のクラフトのコース (2026-10-17、白から自分で作る) -->
   </template>
