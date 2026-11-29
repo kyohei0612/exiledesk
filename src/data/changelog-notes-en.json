@@ -1,4 +1,10 @@
 {
+  "0.1.846": [
+    "In the simulator tree, steps where a mod from the same group as a later Essence or Alloy could land first now branch into an unpredictable (unset) box.",
+    "Changed the daily challenge score: from the Dec 1 challenge, the cost per item is divided by the completion rate squared (earlier challenges keep the old formula).",
+    "Fixed the buttons in the simulator tree's top bar getting pushed out of place or wrapping onto two lines while running or after running 100 crafters. They now stay put before, during and after a run.",
+    "Fixed tree items stalling or landing in the wrong box when using an Omen of Whittling with kept mods while \"any elemental resistance\" is in the final item, and checkmarks from a previous tree carrying over after changing the final item."
+  ],
   "0.1.845": [
     "Reworked the top of the Daily challenge screen: a single cleaner top bar and a new look for the tree tabs and toolbar. Added a \"Back to start\" button, \"+\" on the tabs to add trees (up to 5) and \"Copy\" to copy the current tree into an empty one. While unset boxes remain, the final check shows how many are left",
     "Gave the Simulator's tree bar the same new look as the Daily one: tree tabs with large numbers, \"+\" to add trees (up to 5), and toolbar buttons shaped by role",
