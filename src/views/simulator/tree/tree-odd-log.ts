@@ -2,7 +2,7 @@
  * tree-odd-log.ts — 100 人回しが終わった時、予測不可 (S-33e ⑨) があれば解析の記録 `tree_odd` を 1 件 (S-33e ⑩・Y-60b)。
  * 予測不可は不具合でないので要望には送らず (前のカードの「不具合を送る」= スイッチ oddSend はやめた)、どの手・どの MOD で起きやすいかを解析で数える
  * (オーナー 11-29「Aでおｋ」、案 A)。logRecord の 1 便に乗るので D1 の行・Worker の回数は増えない。名前・IP・木の全体は入れない (Y-62)。
- * 同じ木を回し直すたびに出るので、1 訪問で同じ中身 (木の形の鍵 + カード) は 1 回だけ
+ * 1 人 (この端末) から 1 回きり。送ったら端末に印を残す (解析がパンクしないよう、オーナー 11-29)
  */
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
@@ -12,7 +12,9 @@ import { routeKeyOf } from "./use-tree-check";
 
 /** カードは多い順 5 枚まで・1 枚の MOD は多い順 3 つまで */
 const CARD_MAX = 5, MOD_MAX = 3;
-const sent = new Set<string>();
+/** 送った印 (端末に残す)。localStorage が使えない時も 1 訪問 1 回にする */
+const SENT_KEY = "exiledesk.treeOdd.sent";
+let sent = false;
 /** 短い鍵 (FNV-1a 32bit)。木の形をそのまま入れない */
 function fnv(s: string): string {
   let h = 0x811c9dc5;
@@ -31,14 +33,14 @@ export function oddRecordOf(doc: TreeDoc, r: TreeRunResult): Record<string, unkn
   return { v: 1, n: r.n, cards, aims: (doc.memoAims ?? []).map((a) => `${a.modId}#${a.tier}`), base: doc.base, t: fnv(routeKeyOf(doc)) };
 }
 
-/** 100 人回しの終わりに呼ぶ (中止・試走・10 人回しは呼ばない)。同じ中身は 1 訪問 1 回 */
+/** 100 人回しの終わりに呼ぶ (中止・試走・10 人回しは呼ばない)。1 人 (この端末) から 1 回きり (オーナー 11-29「同じ人からは1回だけでいい　パンクするでしょ解析」) */
 export function noteOddRun(doc: TreeDoc, r: TreeRunResult): void {
   try {
+    if (sent || localStorage.getItem(SENT_KEY)) return;
     const rec = oddRecordOf(doc, r);
     if (!rec) return;
-    const key = `${rec.t}|${JSON.stringify(rec.cards)}`;
-    if (sent.has(key)) return;
-    sent.add(key);
+    sent = true;
+    localStorage.setItem(SENT_KEY, "1");
     logRecord("tree_odd", rec);
   } catch { /* 記録は落としてよい */ }
 }
