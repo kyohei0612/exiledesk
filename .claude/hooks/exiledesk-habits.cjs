@@ -83,7 +83,7 @@ process.stdin.on("end", () => {
       // 片付け (G-26b (g)、オーナー 11-29「セッションルールせいりして　アーカイブされない」): 止まったままの係・前のブラックを毎番出す (0 になるまで)
       const idle = stoppedSessions(sid, desk);
       if (idle.length)
-        process.stdout.write(`【片付け】止まったままでアーカイブしていない係・前のブラック: ${idle.join("・")}。「済んだ」を受けた係・交代した前のブラックはこの番でアーカイブする (立てた係は先に detach。「live work が残る」で断られたら set_remote_control でその係の遠隔を切ってからもう一度)。見た目の OK 待ち・質問の返事待ちだけ残す (G-26b (g))。\n`);
+        process.stdout.write(`【片付け】止まったままでアーカイブしていない係・前のブラック: ${idle.join("・")}。「済んだ」を受けた係・交代した前のブラックはこの番でアーカイブする (先に set_remote_control でその係の遠隔を切る・立てた係は先に detach)。見た目の OK 待ち・質問の返事待ちだけ残す (G-26b (g))。\n`);
     }
     saveState(sid, st);
     process.exit(0);
