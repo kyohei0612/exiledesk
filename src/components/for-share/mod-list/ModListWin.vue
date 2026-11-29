@@ -14,7 +14,7 @@ import ModTable, { type ModFold } from "./ModTable.vue";
 import ShelfButton from "../shelf/ShelfButton.vue";
 import { heldOmensOf } from "../shelf/held-omens";
 import { useHeldShares } from "./use-held-shares";
-import { ORBS, bonesFor, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
+import { ORBS, bonesFor, iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { provideShelf } from "../../../state/for-share/shelf-context";
 import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
@@ -42,7 +42,7 @@ const runeChips = computed(() => (runeMix && props.open ? runeChipsOf(s.data.val
 const item = computed(() => (runeOn.value ? runeChips.value.find((c) => c.id === runeOn.value)?.item ?? base.value : base.value));
 function toggleRune(ja: string): void { const c = runeChips.value.find((x) => x.ja === ja); if (c && !c.why) runeOn.value = runeOn.value === c.id ? null : c.id; }
 /** 表の目次のルーンの札に付ける ON / OFF (11-29 オーナー「今MODがあるここにもうONOFFつけたらいいのでは」)。差せるルーンだけ */
-const runeSwitch = (ja: string): { on: boolean; why: string | null } | null => { const c = runeChips.value.find((x) => x.ja === ja); return c ? { on: runeOn.value === c.id, why: c.why } : null; };
+const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string | null } | null => { const c = runeChips.value.find((x) => x.ja === ja); return c ? { on: runeOn.value === c.id, why: c.why, icon: (c.key && iconOfKey(c.key, base.value)) || null } : null; };
 /** オンの札 (null = オフ = 全部の MOD と出やすさ) と、掛けたお告げ */
 const on = ref<string | null>(null);
 const omens = ref<string[]>([]);

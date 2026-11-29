@@ -79,7 +79,7 @@ const props = withDefaults(defineProps<{
   /** 差しているルーンの特殊 MOD の行を一般の節に混ぜ、行にルーンの名前の札 (U-12n、MOD 一覧の窓の「特殊 MOD」オン)。差していないルーンは今どおり別の節 */
   runeMix?: boolean;
   /** ルーンの節の札 (コルの狩り 11 など) に付ける ON / OFF (U-12n)。ja = ルーンの名前。null = 付けない。ON の札は混ぜた後も残し、押すと一般の節へ */
-  runeSwitch?: (ja: string) => { on: boolean; why: string | null } | null;
+  runeSwitch?: (ja: string) => { on: boolean; why: string | null; icon?: string | null } | null;
   runeToggle?: (ja: string) => void;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"] });
 
@@ -338,14 +338,22 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
     <div ref="tocEl" data-mod-toc :style="stickTop ? { top: `${stickTop}px`, boxShadow: `0 -${stickTop}px 0 0 var(--exile-color-panel-toc)` } : undefined" class="sticky top-0 z-10 -mx-3 mb-4 flex flex-wrap items-center gap-1.5 bg-panel-toc/95 px-3 py-1.5 backdrop-blur vo:static vo:flex-nowrap vo:overflow-x-auto">
       <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
       <!-- 節の切り替えはほかのタブと同じ .g-tab (2026-10-18 オーナーの UI 点検)。細い帯に合うよう低く -->
-      <!-- ON / OFF の付く札は札と ON / OFF を 1 つの塊に (帯の折り返しで分かれない)。付かない札は塊を作らない (contents) -->
-      <span v-for="t in tocTabs" :key="t.sid" data-toc-tab :class="switchOf(t.rune) ? 'inline-flex min-w-0 max-w-full items-center gap-0.5 vo:shrink-0' : 'contents'">
-        <button type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" @click="jump(t.go)">
+      <template v-for="t in tocTabs" :key="t.sid">
+        <!--
+          ルーンの札の ON / OFF (U-12n、MOD 一覧の窓)。前の「特殊 MOD」の段の札の見た目 (オーナー 11-29 夜「ONOFFがついたやつのがすきだったな。逆輸入して」):
+          1 つの枠にルーンの絵・名前・数・ON / OFF。ON の間は光る枠と紫の ON。名前の所を押すと節へ、ON / OFF の所を押すと切り替え。1 つの塊なので帯の折り返しで分かれない
+        -->
+        <span v-if="switchOf(t.rune)" data-toc-tab data-rune-tab :aria-label="t.label" class="g-tab !min-h-[28px] !gap-1 !pl-1.5 !pr-2 !text-[12px] vo:shrink-0" :class="[switchOf(t.rune)!.on ? 'on' : '', switchOf(t.rune)!.why ? 'opacity-40' : '']">
+          <button type="button" role="tab" :aria-selected="active === t.sid" class="inline-flex min-w-0 items-center gap-1.5" @click="jump(t.go)">
+            <img v-if="switchOf(t.rune)!.icon" :src="switchOf(t.rune)!.icon!" alt="" class="size-5 shrink-0 object-contain" />
+            {{ t.label }} <span class="rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
+          </button>
+          <button type="button" :data-rune-on="t.rune" :aria-pressed="switchOf(t.rune)!.on" :disabled="!!switchOf(t.rune)!.why" class="shrink-0 rounded-sm px-1 text-[10px] font-bold leading-[14px]" :class="[switchOf(t.rune)!.on ? 'bg-violet-500/70 text-white' : 'bg-black/40 text-[var(--exile-color-text-tertiary)]', switchOf(t.rune)!.why ? 'cursor-not-allowed' : '']" :title="switchOf(t.rune)!.why ?? tr(`押すと${t.label}を差した形で、特殊 MOD を一般の表に混ぜて見る (もう一度で OFF)`, `Press to view as if ${t.label} were socketed: its mods join the General list (press again for OFF)`)" @click="props.runeToggle?.(t.rune!)">{{ switchOf(t.rune)!.on ? "ON" : "OFF" }}</button>
+        </span>
+        <button v-else type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" @click="jump(t.go)">
           {{ t.label }} <span class="ml-0.5 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
         </button>
-        <!-- ルーンの札の ON / OFF (U-12n、MOD 一覧の窓)。ON = そのルーンを差した形で特殊 MOD を一般の表に混ぜる -->
-        <button v-if="switchOf(t.rune)" type="button" :data-rune-on="t.rune" :aria-pressed="switchOf(t.rune)!.on" :disabled="!!switchOf(t.rune)!.why" class="min-h-[22px] shrink-0 rounded-sm px-1.5 text-[10px] font-bold leading-none" :class="[switchOf(t.rune)!.on ? 'bg-violet-500/80 text-white' : 'bg-black/40 text-[var(--exile-color-text-tertiary)] hover:text-violet-100', switchOf(t.rune)!.why ? 'cursor-not-allowed opacity-40' : '']" :title="switchOf(t.rune)!.why ?? tr(`押すと${t.label}を差した形で、特殊 MOD を一般の表に混ぜて見る (もう一度で OFF)`, `Press to view as if ${t.label} were socketed: its mods join the General list (press again for OFF)`)" @click="props.runeToggle?.(t.rune!)">{{ switchOf(t.rune)!.on ? "ON" : "OFF" }}</button>
-      </span>
+      </template>
       <slot name="toc-extra" />
       <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
     </div>
@@ -468,7 +476,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
 <style>
 /* 目次はどの幅でも折り返して全部見せる (横送りで右の札が隠れない、U-53c・スイッチ fitWidth) */
 :root:root [data-mod-toc] { flex-wrap: wrap; overflow-x: visible; }
-:root:root [data-mod-toc] > button, :root:root [data-mod-toc] > [data-toc-tab] > button[role="tab"] { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; text-align: left; } /* 目次より長い札 (320 の「創生の樹など (カレンシーでは付かない)」) は字を折る */
+:root:root [data-mod-toc] > button { flex-shrink: 1; min-width: 0; max-width: 100%; white-space: normal; text-align: left; } /* 目次より長い札 (320 の「創生の樹など (カレンシーでは付かない)」) は字を折る */
 </style>
 
 <style scoped>
