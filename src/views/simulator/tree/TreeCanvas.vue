@@ -25,7 +25,7 @@ import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { COPY_GAP } from "../../../services/simulator/tree/tree-row-tops";
-import { annulBackBox, downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulBackBox, backSpotOf, downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
 import TreeBackCopy from "./TreeBackCopy.vue";
 import { stepOf } from "./tree-fail";
 import { confirmFocus, confirmOpening, drawnLook } from "./confirm-focus";
@@ -113,7 +113,7 @@ const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySele
  * (11-16 オーナー「前の段に戻るは青線で引っ張るんでしょライトアップして　手の札と枠両方実装しないとダメじゃね」)
  */
 const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
-  const b = hoverBox.value ? doc.value.boxes[hoverBox.value] : undefined, to = b && !foldCard(sf.folds.value, b.id) ? drawnBackOf(doc.value, b.id) : null;
+  const b = hoverBox.value ? doc.value.boxes[hoverBox.value] : undefined, to = b && !foldCard(sf.folds.value, b.id) ? backSpotOf(doc.value, b.id) : null; // (S-28h2) 重ねの中の戻り先は表の箱へ着ける
   if (!b || !to || to === b.id) return null;
   const p = posOf(b), q = posOf(doc.value.boxes[to]!), up = q.y < p.y, k = inv.value;
   // (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱は戻り先と同じ枠の扱い = 緑の弧 (写しの札の下の縁から)

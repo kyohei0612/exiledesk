@@ -176,8 +176,19 @@ function stackKeeps(folds: ReadonlyMap<string, StripFold>): Map<string, string> 
   keepMemo.set(folds, m);
   return m;
 }
-/** (S-146b、linkChipHover) 描いた箱の ↩ の戻り先 (指すだけの箱なら辿った先の描く箱)。箱に乗せた時の青い弧に使う */
+/** (S-146b、linkChipHover) 描いた箱の ↩ の戻り先 (指すだけの箱なら辿った先の描く箱)。写しの札など、本当の戻り先が要る所に使う */
 export const drawnBackOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const b = d.boxes[id]?.back; return b && d.boxes[b] ? drawnTarget(d, b, stripHidden(d, folds)) : null; };
+/** (S-28h2) その箱を後ろに重ねて隠している兄弟の重ね (S-28h ④、閉じている物だけ = folds は開いた物を除いた畳み) */
+export const stackFoldOf = (folds: ReadonlyMap<string, StripFold>, id: string): StripFold | null =>
+  [...folds.values()].find((f) => f.kind === "same" && !!f.stack && !!f.keep && f.mids.includes(id)) ?? null;
+/** (S-28h2) 線の着く先: 隠した箱が重ねた兄弟の枠の中なら、重ねの表の箱 (左の枠 keep、角に ×n)。前は隠した箱の場所へ引いて浮いた (d-bda100ebe3、11-29) */
+const frontOf2 = (hidden: ReadonlySet<string>, folds: ReadonlyMap<string, StripFold>, t: string): string | null => {
+  if (!hidden.has(t)) return t;
+  const k = stackFoldOf(folds, t)?.keep;
+  return k && !hidden.has(k) ? k : null;
+};
+/** (S-28h2) 箱に乗せた時の ↩ の青い弧の着く先 (drawnBackOf の、重ねの中の箱は表の箱へ) */
+export const backSpotOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const t = drawnBackOf(d, id, folds); return t ? frontOf2(stripHidden(d, folds), folds, t) ?? t : null; };
 /**
  * (S-51g、スイッチ sameOnce) 手の札 → 描く行き先 → そこへまとまった元の行き先の数。重ねた兄弟 (S-28h ④) の表と裏を指していれば 2 = 乗せた時の線を 2 本
  * (11-25 オーナー「線は同じ枠が２つでるなら2本だな」)
@@ -206,7 +217,10 @@ function targetsOf(d: TreeDoc, folds: ReadonlyMap<string, StripFold>, k: "link" 
       continue;
     }
     // 辿った時は緑 (同じ段か先) / 青 (前の段) を辿った先の箱で決め直す
-    const t = drawnTarget(d, c.back, hidden, stackKeeps(folds)), far = t !== c.back;
+    let t = drawnTarget(d, c.back, hidden, stackKeeps(folds));
+    // (S-28h2) 前の段へ戻る先が重ねた兄弟の枠の中の箱なら、重ねの表の箱 (左の枠) へ青い線を着ける (前は線を引かなかった)
+    if (k === "back" && hidden.has(t)) { const f = frontOf2(hidden, folds, t); if (f && f !== "start" && depthOf(d, f) < depthOf(d, id)) t = f; }
+    const far = t !== c.back;
     // (S-142n2、スイッチ linkHiddenSkip) 辿りが描かない箱 (完成まで隠す外れの箱 S-142n など、↩ を持たない) で止まったら線を引かない。
     // 前は描かない行き先が残り、画面の線の絞り (shownEdges) が手の札ごと落とした (r/PueJct9M の 5 段目のカオス、11-18)
     if (hidden.has(t)) continue;
