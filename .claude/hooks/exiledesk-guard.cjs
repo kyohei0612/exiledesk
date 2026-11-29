@@ -11,6 +11,7 @@ const path = require("path");
 const fixonly = require(path.join(__dirname, "fixonly.cjs"));
 // commit の時の G-56 (古いスイッチ)
 const more = require(path.join(__dirname, "commit-more.cjs"));
+const longOut = require(path.join(__dirname, "long-output.cjs")); // G-54 ⑥ 長い出力 (Bash・PowerShell・Read・Grep)
 
 const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 // repo の中の物 (.claude/hooks/、入口 run.cjs が main の作業場の物を読む)。道はこのファイルの置き場から引く
@@ -225,6 +226,7 @@ process.stdin.on("end", () => {
     process.exit(2);
   };
   const releaseOk = () => fs.existsSync(MARK);
+  { const lo = longOut.why(tool, ti, input.cwd); if (lo) block(lo); }
 
   // G-52 空振りの監視を立て直さない (オーナー 11-14「何も動いてなかったら即監視解いて良いよ」「フックしといてこれ夜中トークンめっちゃつかったやろ」)
   // 一番新しい Monitor の期限切れが「新しい行 0」で、その後に係との送り合い・係を立てる事が無ければ止める
