@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.844",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木で、結果の箱に同じルーンを置くと箱が勝手に増え続けて木が崩れる不具合を直しました",
+    "en": "Simulator tree: fixed a bug where placing the same rune in a result box made boxes keep multiplying on their own and broke the tree"
+   }
+  ]
+ },
+ {
   "v": "0.1.843",
   "date": "2026-11-29",
   "items": [
@@ -938,24 +950,6 @@
     "area": "",
     "text": "シミュレーターの発現・狙いの MOD を足す窓で、選んでいない段にも「選んだ」の印が付く不具合を直しました",
     "en": "Simulator: fixed the \"Selected\" mark also showing on tiers you had not picked in the reveal / add-target mod window"
-   }
-  ]
- },
- {
-  "v": "0.1.804",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの 100 人回しの結果のまとめで、木の不具合で止まった所を赤いカードで出し、どの段のどの手の後で止まるかと原因を示すようにしました。カードを押すとその箱へ移ります。カードの「不具合を送る」を押すだけで不具合が届きます",
-    "en": "In the simulator's 100-run results, runs stuck on a tree bug now show as red cards with the step where they stop and why. Click a card to jump to that box, and press \"Send bug\" on it to report the bug right away"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの 100 人回しの結果のまとめで、作り直しになった回数のカードを「止まり」でなく「予測不可」として茶色で出し、欄の頭に「予測不可 n 回」を足しました",
-    "en": "In the simulator's 100-run results, the restart card now reads \"Unpredictable\" in brown instead of \"Stuck\", and the section header adds \"n unpredictable\""
    }
   ]
  }

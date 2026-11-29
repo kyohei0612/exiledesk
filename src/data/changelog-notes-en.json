@@ -1,4 +1,7 @@
 {
+  "0.1.844": [
+    "Simulator tree: fixed a bug where placing the same rune in a result box made boxes keep multiplying on their own and broke the tree"
+  ],
   "0.1.843": [
     "Daily: when you leave, close or reload the page, tree changes that were still waiting to be saved are now saved right away, so your last action is no longer lost",
     "Daily: opening a challenge page without a name now shows the name window on the spot, and you start the challenge as soon as you set one",
