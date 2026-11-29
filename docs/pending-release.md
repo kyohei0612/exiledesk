@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スイッチ無しの直し: シミュの木の消去で残したい MOD を決めた箱に、起きない「外れが消えた」の箱が残り、その下が未設定になる (S-28g ⑧・S-104b ⑨、r/NKlPmvqo) | この commit (fix(sim-tree) 消去の誰も来ない古い結果の箱) | シミュレーターのツリーで、消去の結果に起こらない箱が残り、その先が未設定になることがあったのを直しました | Fixed the simulator tree sometimes keeping an annul result that can't happen, leaving an unset box below it |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

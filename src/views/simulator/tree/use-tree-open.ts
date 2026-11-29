@@ -11,6 +11,7 @@ import { rebuildInSteps } from "./tree-rebuild";
 import { DEV_SERVE_BUILD, fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
 import { keepBuilt } from "../../../state/simulator/tree-recipes";
 import { checkOldSame } from "./tree-old-same";
+import { staleAnnulOuts } from "./tree-stale-outs";
 import { flag } from "../../../web/release-flags";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、S-196f2) */
@@ -69,7 +70,9 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
     // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
     // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・S-104d)
     const past = no === openNo ? await fromDailyPast(tree) : null;
-    const copy = no === openNo && !past ? fromBuilt(tree) : null;
+    // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、S-28g ⑧) があれば写しを使わず組み直す (下の決めは S-107b の帯の数で外す)
+    const copy0 = no === openNo && !past ? fromBuilt(tree) : null;
+    const copy = copy0 && !staleAnnulOuts(data, copy0).length ? copy0 : null;
     if (no === openNo) done = past ?? copy ?? (await rebuildInSteps(data, tree, () => {}, () => no === openNo));
     if (done) markDailyPast(tree, done, !past);
     // (S-104b ⑦) 開発の画面は、保存したレシピを組み直したらその写しをレシピに付ける (次からは組み直さず開く。共有 URL から足したレシピも)

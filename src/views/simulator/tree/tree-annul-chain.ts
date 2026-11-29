@@ -82,7 +82,7 @@ export function extendAnnul(data: PatchData, d: TreeDoc, roots?: readonly string
 }
 
 /** 人の決め (自動の消去の手・自動の ↩ でない手・↩・完成 / 失敗・分かれ目・メモ・×) が下にあるか */
-const humanBelow = (d: TreeDoc, id: string): boolean =>
+export const humanBelow = (d: TreeDoc, id: string): boolean =>
   subtree(d, id).some((x) => { const b = d.boxes[x]!; return (!!b.hand && !b.autoAnnul) || (!!b.back && !b.autoBack) || !!b.done || !!b.split || !!b.note || !!b.unwanted?.length || !!b.noAutoBack; });
 
 /**
