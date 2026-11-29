@@ -18,7 +18,7 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way";
-import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, veilSwapKeyOf, withGot } from "./tree-keep";
+import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
@@ -184,8 +184,8 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧。行き先の箱は作らないので止まり)
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
-  const { am, hp, aims } = beforeCounts(data, doc, h, before, aims0, aimed);
-  const raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (S-27g、スイッチ dualMod) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
+  const bc = beforeCounts(data, doc, h, before, aims0, aimed), am = bc.am, hp = unpinMoved(data, doc, h, bc.hp, before, after); // 入れ替わった「いずれか」は新しい元素耐性に結び直す = 消えていない (S-10h2 ⑤)
+  const aims = hp === bc.hp ? bc.aims : [...countedAims(data, doc, hp, before, aims0, aimed), ...bc.aims.slice(countedAims(data, doc, bc.hp, before, aims0, aimed).length)], raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (S-27g、スイッチ dualMod) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
     const fo = withGot(data, nextKeyed(data, doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);

@@ -4,7 +4,7 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { aimHits, omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, aimHits, omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { engineOmens } from "./tree-hands";
@@ -72,15 +72,47 @@ export function pinEleKeep(data: PatchData, doc: TreeDoc, h: Hand | null | undef
 /**
  * 狙いが消えた箱の鍵 (tree-outcome の lostKeyOf) の「いずれか」の分: 残したい MOD に「いずれか」を 2 本以上 ☑ した手は、消えた本の番号で `ele1`・`ele2`・`ele12` に分ける
  * (2 本は別の MOD 2 つとしていつもの決まり = 消えた MOD ごとに箱、S-10h2 ⑦。11-22 オーナー「いずれか扱いを2セット別と考えるなら今のいつものルールに①②と分けるだけで
- * ツリー自体は他のMODと一緒にした方が混乱は少ない」)。1 本だけ ☑ の手・決めていない手は undefined (今までの 1 つの鍵 `ele`)。スイッチ eleNoMark (⑥ と一緒に出す)
+ * ツリー自体は他のMODと一緒にした方が混乱は少ない」)。1 本だけ ☑ の手は `ele` / `eleR` (下)、決めていない手は undefined (元素耐性の数の 1 つの鍵 `ele`)。スイッチ eleNoMark (⑥ と一緒に出す)
  */
 export function eleLostKey(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string | undefined {
   const ns = isKeepHand(h) ? h.keep.flatMap((a) => (a.anyEle ? [a.anyEle] : [])) : [];
-  if (ns.length < 2) return undefined;
-  // 取った元素の札 (pinEleKeep) が打った後の品に無い本 = 消えた本 (段は残したい MOD の段、当て方はエンジンの aimHeldOn)
+  if (!ns.length) return undefined;
+  // 取った元素の札 (pinEleKeep) が打った後の品に無い本 = 消えた本 (段は残したい MOD の段、当て方はエンジンの aimHeldOn)。新しい元素耐性へ入れ替わった本 (eleMovedOf) は消えていない
   const pinned = (pinEleKeep(data, doc, h, before) as Hand & { keep: Aim[] }).keep, keep = (h as Hand & { keep: Aim[] }).keep;
-  const gone = ns.filter((n) => { const i = keep.findIndex((a) => a.anyEle === n), p = pinned[i]; return !!p && !p.anyEle && !aimHeldOn(data, after, p); }).sort();
-  return gone.length ? `ele${gone.join("")}` : ""; // "" = 番号の分けをする手で、☑ の本は消えていない (☑ の無い元素耐性が減っても ele の鍵にしない)
+  const moved = eleMovedOf(data, doc, h, before, after);
+  const gone = ns.filter((n) => { const i = keep.findIndex((a) => a.anyEle === n), p = pinned[i]; return !!p && !p.anyEle && !moved.has(n) && !aimHeldOn(data, after, p); }).sort();
+  // 1 本だけ ☑: 消えたら `ele`、打つ前から付いていた ☑ の無い元素耐性がその番号を取り直す品は `eleR` (中身の比べでは ① が付いている、案 A)。数の増減では見ない (数が同じで消えた人に鍵が付かず混ざった、案 B)
+  if (ns.length < 2) return gone.length ? (eleClaimedOf(data, doc, after).has(gone[0]!) ? "eleR" : "ele") : "";
+  const re = gone.filter((n) => eleClaimedOf(data, doc, after).has(n)); // 2 本以上も同じ: 取り直した本の番号を R の後ろに (ele1R1)
+  return gone.length ? `ele${gone.join("")}${re.length ? `R${re.join("")}` : ""}` : ""; // "" = 番号の分けをする手で、☑ の本は消えていない (☑ の無い元素耐性が減っても ele の鍵にしない)
+}
+/**
+ * 残したい「いずれか」の本のうち、打つ前に取った元素耐性がこの手で消え、同じ手で新しく付いた元素耐性 (打つ前の品に無かった元素) が段を満たした本の番号 (S-10h2 ⑤ の入れ替わり)。
+ * その本は新しい元素耐性に結び直す = 消えていない (11-29 オーナー決めの案 B「入れ替わりは手の下に枝を 1 本出して戻す」)。打つ前から付いていた ☑ の無い元素耐性へは結び直さない
+ */
+export function eleMovedOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): ReadonlySet<number> {
+  const out = new Set<number>();
+  if (!isKeepHand(h) || !h.keep.some((a) => a.anyEle)) return out;
+  const pinned = (pinEleKeep(data, doc, h, before) as Hand & { keep: Aim[] }).keep;
+  const all = (it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family));
+  // 元素を決めた狙い (完成形の火・冷気・雷、S-10h2 ⑧) の元素耐性へは結び直さない (それはその狙いの当たり = 「狙いが消えた・狙いが付いた」のまま)
+  const had = new Set(all(before).map((m) => m.family)), named = (doc.memoAims ?? []).filter((g) => !g.anyEle), used = new Set<StageMod>();
+  const fresh = all(after).filter((m) => !had.has(m.family));
+  if (!fresh.length) return out;
+  h.keep.forEach((a, i) => {
+    const p = pinned[i];
+    if (!a.anyEle || !p || p.anyEle || aimHeldOn(data, after, p)) return;
+    // 段を満たすかはエンジンの当て方 (aimHeldOn)。品に同じ元素の MOD は 1 つなので、その元素の札で品を見る
+    const m = fresh.find((x) => { const t = { ...p, modId: x.modId }; return !used.has(x) && !named.some((g) => sameAimMod(data, g, t)) && aimHeldOn(data, after, t); });
+    if (m) { used.add(m); out.add(a.anyEle); }
+  });
+  return out;
+}
+/** 入れ替わった本 (eleMovedOf) を残したい MOD から外した手 (消えても付いても数えない = 消えていない)。入れ替わりが無ければ hp のまま */
+export function unpinMoved(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, hp: Hand | null | undefined, before: StageItem, after: StageItem): Hand | null | undefined {
+  const moved = eleMovedOf(data, doc, h, before, after);
+  if (!moved.size || !isKeepHand(h) || !isKeepHand(hp)) return hp;
+  return { ...hp, keep: hp.keep.filter((_, i) => !moved.has(h.keep[i]?.anyEle ?? 0)) };
 }
 
 /** goneOf の覚え (1 手ごとに人の数だけ呼ぶ。手と MOD の組が同じなら同じ) */

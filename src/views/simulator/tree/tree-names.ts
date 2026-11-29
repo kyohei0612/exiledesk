@@ -119,10 +119,10 @@ const goneAlloy = (b: object): boolean => { const data = s.data.value, id = (b a
  * (S-22d2 ②、スイッチ bothPartHide) 2 つ狙いの片方だけ当たり = もう 1 つは外れ MOD が付いた箱。札は外れの赤と「外れ MOD が付いた (<狙い>も)」
  * (11-21 オーナー「狙い通りにいかなかったんだからさ、ハズレ枠はすべて赤じゃね？ハズレMODがついた扱いにしないと一応狙い通りではないんだから」)。中の扱い (out = hit・回し方) は変えない
  */
-/** 狙いが消えた箱の鍵 `d:` の「いずれか」の消えた本の番号 (ele1 → [1]、ele12 → [1, 2]。tree-keep の eleLostKey) */
+/** 狙いが消えた箱の鍵 `d:` の「いずれか」の消えた本の番号 (ele1 → [1]、ele12 → [1, 2]、取り直しの印 R の後ろは数えない。tree-keep の eleLostKey) */
 const eleGoneNos = (k: string | undefined): number[] => {
-  const t = (/(?:^|;)d:([^;]*)/.exec(k ?? "")?.[1] ?? "").split(",").find((x) => /^ele\d+$/.test(x));
-  return t ? [...t.slice(3)].map(Number) : [];
+  const t = (/(?:^|;)d:([^;]*)/.exec(k ?? "")?.[1] ?? "").split(",").find((x) => /^ele\d+(R\d*)?$/.test(x));
+  return t ? [...t.slice(3).split("R")[0]!].map(Number) : [];
 };
 export const halfHitBox =(b: object): boolean => bothPartOf(useTree().doc.value, b as TreeBox);
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {

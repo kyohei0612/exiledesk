@@ -150,6 +150,8 @@ export function outBoxOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: O
   // 行き先の箱が無い結果を外れなどへ自動で寄せない (オーナー 10-26「ツリーは全ての結果を表示してそれをどう処理するかは当人が決めれるように」)。精査の unexpected で知らせ、箱を足す・まとめるは人が決める
   return outBoxOfRaw(data, doc, b, oc, after);
 }
+/** 狙いが消えた鍵の「いずれか」の分 (`d:` の ele・eleR・ele1・ele1R1 など。無ければ "") */
+const eleGoneOf = (k: string | undefined): string => (/(?:^|;)d:([^;]*)/.exec(k ?? "")?.[1] ?? "").split(",").find((x) => /^ele\d*(R\d*)?$/.test(x)) ?? "";
 function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKind; hits: Aim[]; junkKey?: string }, after?: StageItem): string | undefined {
   // (スイッチ oddShapes、S-21b) 偶然付いた狙いの箱 (鍵 o:): 鍵 o: の結果は鍵の合う箱へだけ (無ければ行き先が無い = 配置が未設定で足す)。
   // ほかの人は、付いた狙いを全部持っていれば同じ種類・同じ側の鍵の o: の箱へ (付いた狙いを持たない人は今までどおり)
@@ -165,11 +167,13 @@ function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKi
   // 種類がぴったり合う箱を先に (打った後の箱と狙いが消えたの箱が並ぶ時、狙いが消えた人を打った後へ入れない。10-25 起こりうる結果の箱 possibleOutsOf)
   // まとめた結果の箱 (mergedOuts) はまとめた種類も受ける (10-26)
   // 「エッセンスと同じ MOD」の 2 つの箱 (低い段 / 同格以上の鍵 hi、S-33e) は鍵まで合わせる
-  const exact = b.outs.find((id) => { const c = doc.boxes[id]; return !!c && (c.out === oc.out || !!c.mergedOuts?.includes(oc.out)) && c.out !== "hit" && (c.out !== "blocked" || (c.junkKey ?? "") === (oc.junkKey ?? "")); });
+  // 「いずれか」の ① が消えた人の、ほかの元素耐性が取り直した (eleR) / 取り直す物が無い (ele) は中身が違うので、鍵の違う狙いが消えたの箱へ入れない (S-10h2 ⑤、案 A)
+  const eleClash = (k: string | undefined): boolean => oc.out === "lost" && !!eleGoneOf(oc.junkKey) && eleGoneOf(k) !== eleGoneOf(oc.junkKey);
+  const exact = b.outs.find((id) => { const c = doc.boxes[id]; return !!c && (c.out === oc.out || !!c.mergedOuts?.includes(oc.out)) && c.out !== "hit" && (c.out !== "blocked" || (c.junkKey ?? "") === (oc.junkKey ?? "")) && !eleClash(c.junkKey); });
   if (exact) return exact;
   return b.outs.find((id) => {
     const c = doc.boxes[id];
-    if (!c || (c.out !== oc.out && c.out !== "any" && c.out !== "pass")) return false;
+    if (!c || (c.out !== oc.out && c.out !== "any" && c.out !== "pass") || eleClash(c.junkKey)) return false;
     // 打った後・品質の後の箱はどの結果も受ける (狙い無しの手で狙いが付いても。前は当たりだと狙いを見て外れ、精査の「結果の箱に無い結果」・回しの止まりになった、10-22 靴・手袋)
     // ただし完成の狙いが新しく付いた人は受けない (当たりの箱へ。無ければ行き先が無い = 精査で出す。10-26 オーナー「当たってたら次の回に消去でそれ決めるんやからおかしい」。
     // 前は狙い無しの手の打った後に狙い持ちも入り、次のカオスに「狙いが消えた」が並んだ)。エッセンスの打った後 (付く MOD が狙いに無い) は hits が空なのでそのまま
