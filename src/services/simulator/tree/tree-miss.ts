@@ -13,6 +13,7 @@ import { looseTierOf } from "./tree-frac-dual";
 import { aimTargetOf, type EleTarget } from "./tree-ele-any";
 import { eleCopyOf, eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { modHits } from "./tree-hit";
+import { eleNoIn, setEleNoIn } from "./tree-ele-no";
 
 /** 外れの式の相手 = 当たりに数える札を段の番号にした物 (1 回作って MOD ごとに使う) */
 export interface MissAims { readonly targets: readonly AimTarget[]; readonly opts: AimHitOpts }
@@ -49,12 +50,11 @@ const hitsOne = (m: StageMod, t: AimTarget, x: MissAims): boolean => modHits(m, 
  * エンジンの当たり (aimHits) は MOD 1 つずつで火・冷気・雷のどれにも何本でも当たるので、どの MOD を当たりにするかだけを木の側で決める
  */
 /**
- * 「いずれか」の番号の印 (S-10h2 ⑥、決め 4 = ア): 手を打つ前の品で結んだ MOD に付け (stampEleNos)、手を打った後の品へ MOD ごと持ち回る (エンジンは消す手で残りの MOD をそのまま・
- * 値を変える手で `{ ...m }` で写すので印は残る)。木の側だけの印で、エンジンの当たり (aimHits) は見ない。Vue の見張りを起こさないよう元の物 (toRaw) に書く
+ * 「いずれか」の番号の印 (S-10h2 ⑥、決め 4 = ア): 手を打つ前の品で結んだ MOD に付け (stampEleNos)、手を打った後の品の同じ MOD へ写す (carryEleNos)。
+ * 木の側だけの印で、エンジンの当たり (aimHits) は見ない。印は品ごとの置き場 (tree-ele-no) に持つ = MOD の物を分け合う別の品へ漏らさない (要望 c1fcd7c5)。
+ * 前の作りで MOD の物に書いた印 (保存の例のアイテムに残る treeEleNo) は読まない (分け合いで漏れた印が残っている)
  */
 const ELE_NO = "treeEleNo";
-export const eleNoOf = (m: StageMod): number | undefined => (toRaw(m) as unknown as Record<string, unknown>)[ELE_NO] as number | undefined;
-const setEleNo = (m: StageMod, n: number): void => { (toRaw(m) as unknown as Record<string, unknown>)[ELE_NO] = n; };
 const bindMemo = new WeakMap<StageItem, WeakMap<MissAims, ReadonlyMap<StageMod, AimTarget>>>();
 /** 品 item の中で「いずれか」の札が取った MOD → 取った札 (S-10h2 ①)。カードの札 (tree-row-tags) が行の名前に使う */
 export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, AimTarget> {
@@ -71,12 +71,12 @@ export function eleClaimOf(item: StageItem, x: MissAims): ReadonlyMap<StageMod, 
   // 「いずれか」でない札全部で止めると、残したい雷の札の雷を「いずれか」が取らず、外れが 1 つ減って結果の箱と合わなかった)
   const plainHit = (y: StageMod): boolean => x.targets.some((t) => !t.anyEle && (t as EleTarget).eleOne && hitsOne(y, t, x));
   const can = (y: StageMod, t: AimTarget): boolean => !out.has(y) && !y.unrevealed && !plainHit(y) && hitsOne(y, t, x);
-  // 前の品で取った番号の印 (eleNoOf) のある MOD はその番号の本が先に取る = ① が消えても残った本は ② のまま (S-10h2 ⑥、決め 4)。
+  // 前の品で取った番号の印 (eleNoIn) のある MOD はその番号の本が先に取る = ① が消えても残った本は ② のまま (S-10h2 ⑥、決め 4)。
   // 印の番号の本がこの札の並びに無い・その本に当たらない MOD は印の無い MOD と同じに扱う
   // 完成形で ✦ の「いずれか」の本 (札の fracEle) は、品に ✦ の元素耐性があればそれを先に取る (要望 c2f5c5fd: 後から付いた方の元素耐性を ✦ にした人)。取った本の番号の印は見ない
   for (const t of uniq) { if (!(t as { fracEle?: boolean }).fracEle) continue; const m = mods.find((y) => y.fractured && can(y, t)); if (m) out.set(m, t); }
   const fracBound = new Set([...out.values()].map((t) => t.anyEle!));
-  const own = (y: StageMod): number | undefined => { const n = eleNoOf(y), t = n === undefined || !nos.has(n) || fracBound.has(n) ? undefined : uniq.find((u) => u.anyEle === n); return t && hitsOne(y, t, x) ? n : undefined; };
+  const own = (y: StageMod): number | undefined => { const n = eleNoIn(item, y), t = n === undefined || !nos.has(n) || fracBound.has(n) ? undefined : uniq.find((u) => u.anyEle === n); return t && hitsOne(y, t, x) ? n : undefined; };
   for (const t of uniq) { if (fracBound.has(t.anyEle!)) continue; const m = mods.find((y) => own(y) === t.anyEle && can(y, t)); if (m) out.set(m, t); }
   const bound = new Set([...out.values()].map((t) => t.anyEle!));
   for (const t of uniq) { if (bound.has(t.anyEle!)) continue; const m = mods.find((y) => own(y) === undefined && can(y, t)); if (m) out.set(m, t); }
@@ -103,8 +103,12 @@ export function modMarkOf(data: PatchData, doc: TreeDoc, item: StageItem, m: Sta
 export function stampEleNos(data: PatchData, doc: TreeDoc, before: StageItem): void {
   const goals = (doc.memoAims ?? []).filter((a) => a.anyEle);
   if (!goals.length) return;
-  for (const [m, t] of eleClaimOf(before, missAims(data, goals))) if (eleNoOf(m) !== t.anyEle) setEleNo(m, t.anyEle!);
+  let moved = false;
+  for (const [m, t] of eleClaimOf(before, missAims(data, goals))) moved = setEleNoIn(before, m, t.anyEle!) || moved;
+  if (moved) forget(before);
 }
+/** 印が変わった品の結びの覚えを捨てる (覚えた後に印を付けた品で、前の印のままの結びを返さない) */
+const forget = (item: StageItem): void => { bindMemo.delete(item); bindMemo.delete(toRaw(item)); };
 /**
  * 同じ MOD の写しか (番号の印のほかは中身が全部同じ)。打った後の品の MOD は写しや覚えた結果の物なので、物の同じではなく中身で見る。
  * 当たりの比べ (aimHits) ではなく、手の前と後で同じ物を探すだけ
@@ -118,12 +122,15 @@ const sameModAs = (a: StageMod, b: StageMod): boolean => copySig(a) === copySig(
 export function carryEleNos(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem): void {
   if (!(doc.memoAims ?? []).some((a) => a.anyEle)) return;
   stampEleNos(data, doc, before);
-  const was = [...before.prefixes, ...before.suffixes].filter((m) => eleNoOf(m) !== undefined), used = new Set<StageMod>();
+  if (toRaw(after) === toRaw(before)) return;
+  const was = [...before.prefixes, ...before.suffixes].filter((m) => eleNoIn(before, m) !== undefined), used = new Set<StageMod>();
+  let moved = false;
   for (const m of [...after.prefixes, ...after.suffixes]) {
     const src = was.find((y) => !used.has(y) && sameModAs(y, m));
-    if (src) { used.add(src); if (eleNoOf(m) !== eleNoOf(src)) setEleNo(m, eleNoOf(src)!); }
-    else if (eleNoOf(m) !== undefined) delete (toRaw(m) as unknown as Record<string, unknown>)[ELE_NO];
+    if (src) used.add(src);
+    moved = setEleNoIn(after, m, src ? eleNoIn(before, src) : undefined) || moved;
   }
+  if (moved) forget(after);
 }
 /**
  * 外れ = 当たりに数える札のどれにも当たらない MOD。item (m の付いている品) を渡すと「いずれか」の札は結び (eleClaimOf) で見る (スイッチ eleBind)。

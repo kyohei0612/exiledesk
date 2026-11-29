@@ -9,6 +9,7 @@ import type { PatchData, StageItem } from "../../craft-stage/engine";
 import { boxAims, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimsOf } from "./tree-sample";
 import { placedAims } from "./tree-veil";
+import { eleNoSig } from "./tree-ele-no";
 
 /** 位置と、見本に効かないメモの文を除く */
 const skipPos = (k: string, v: unknown): unknown => (k === "x" || k === "y" || k === "note" ? undefined : v);
@@ -38,7 +39,8 @@ export function pathKeyOfBox(doc: TreeDoc, boxId: string, seed: number, alt: boo
 }
 /** アイテムの比べの文字 (部位の表 cls はベースで決まるので入れない) */
 // cls は品の一番外にだけある (StageMod・StageAugment には無い) ので、外の cls を抜いて一度に JSON にする (前の 1 項目ずつ関数を通す形と同じ文字で速い)
-export const itemKeyOf = (it: StageItem): string => JSON.stringify({ ...it, cls: undefined });
+// 「いずれか」の番号の印 (品ごとの置き場 tree-ele-no) も入れる (前は MOD の物の印が JSON に入っていたのと同じ分け方。印の違う同じ品を覚えで混ぜない)
+export const itemKeyOf = (it: StageItem): string => JSON.stringify({ ...it, cls: undefined }) + eleNoSig(it);
 /** 木の前提 (箱・狙いより外。始まりの見本はこれと種だけで決まる) */
 export function premiseOf(doc: TreeDoc): string {
   const { boxes: _b, seq: _s, picks: _p, orphans: _o, droppedOld: _d, midDropped: _md, note: _n, tabNo: _t, tabName: _m, baseChosen: _c, examples: _x, ...rest } = doc;

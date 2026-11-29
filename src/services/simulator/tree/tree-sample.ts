@@ -30,7 +30,7 @@ import { clearRolls, handOut, rollAt, type Roll } from "./tree-rolls";
 import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine";
 import { noMarkFrac, sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
-import { stampEleNos } from "./tree-miss";
+import { carryEleNos, stampEleNos } from "./tree-miss";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
 /** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、S-71b) */
@@ -396,6 +396,12 @@ function sampleRaw(data: PatchData, doc: TreeDoc, boxId: string, seed: number): 
 }
 /** 親の見本 base に親の手を打って、この箱の見本を作る。baseSeed = base が親の何番目の見本か (親を別の種で引き直した時は seed + 7919k) */
 export function sampleFrom(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, base: Sample, seed: number, boxId: string, aims: Aim[], baseSeed = seed): Sample {
+  // 「いずれか」の番号の印は品ごと (tree-ele-no) なので、打った後の見本へ打つ前の見本から写す (回し・配置の carryEleNos と同じ。要望 c1fcd7c5)
+  const r = sampleFromRaw(data, doc, b, p, base, seed, boxId, aims, baseSeed);
+  if (r.item !== base.item) carryEleNos(data, doc, base.item, r.item);
+  return r;
+}
+function sampleFromRaw(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, base: Sample, seed: number, boxId: string, aims: Aim[], baseSeed: number): Sample {
   if (!p.hand || b.seen) return base;
   const h = p.hand, ha = handAims(doc, p.id, aims);
   stampEleNos(data, doc, base.item); // 打つ前の品で「いずれか」の番号を MOD に付ける (① が消えても残りは ② のまま、S-10h2 ⑥・決め 4)
