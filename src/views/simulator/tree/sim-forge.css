@@ -5,15 +5,15 @@
  * (オーナー 11-28「一旦残そうか」)。色は sim-forge.ts の固定の 1 組 (--forge-h/a/f/s)。
  */
 /* ---------- 木の頭の箱 = 上の段 タブ / 下の段 左の札の欄 + 道具の段 ---------- */
-html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; align-items: stretch !important; }
-html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > div:nth-child(1),
-html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > div:nth-child(2) { padding: 6px 12px 8px; position: relative; isolation: isolate; align-items: center; align-content: center; }
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; align-items: stretch !important; }
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > div:nth-child(1),
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > div:nth-child(2) { padding: 6px 12px 8px; position: relative; isolation: isolate; align-items: center; align-content: center; }
 /* 戻す・やり直しと白紙の間の細い仕切りは鍵をくっつけるので出さない (デイリーは daily/look.css で同じ) */
 html:root:root body [data-tree-page][data-sim-forge] [data-tree-top-tools] > span { display: none; }
 
 /* ---------- タブ: 名前・ベース・× ・名前の欄 ---------- */
 /* タブの段は 1 行の横並び (デイリーは DailyTreeTabs の scoped の決まりで並べている) */
-html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > .forge-tabs { display: flex; flex-wrap: nowrap; align-items: flex-end; min-width: 0; }
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > .forge-tabs { display: flex; flex-wrap: nowrap; align-items: flex-end; min-width: 0; }
 html:root:root body [data-tree-page][data-sim-forge] .forge-tab-wrap { position: relative; display: inline-flex; align-items: flex-end; height: 44px; }
 html:root:root body [data-tree-page][data-sim-forge] .forge-tab .dl,
 html:root:root body [data-tree-page][data-sim-forge] .forge-tab .forge-tab-sub { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -35,7 +35,7 @@ html:root:root body [data-tree-page][data-sim-forge] .forge-copy-wrap { flex-shr
 
 /* ---------- タブの段の右の手順の 1〜4 = 小さな真鍮の札 (右の欄が開いている間は欄の手前まで) ---------- */
 html:root:root body [data-tree-page][data-sim-forge] > .g-panel[data-tree-side-open] > [data-tree-head] > .forge-tabs { padding-right: calc(var(--st-w, 0px) + 12px); }
-html:root:root body [data-tree-page][data-sim-forge] > .g-panel > [data-tree-head] > .forge-tabs { padding-right: 10px; }
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > .forge-tabs { padding-right: 10px; }
 html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] { margin-left: auto; align-self: center; flex-wrap: nowrap; column-gap: 4px; padding-top: 2px; }
 html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] > span { font-size: 11px; color: hsl(calc(var(--forge-a, 40) + -0.4) min(100%, calc(var(--forge-s, 1) * 50.2%)) 57.5%); }
 html:root:root body [data-tree-page][data-sim-forge] [data-sim-forge-flow] [data-tree-flow-step] {
