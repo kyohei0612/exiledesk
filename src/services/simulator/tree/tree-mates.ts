@@ -24,8 +24,16 @@ export const mateData = (): PatchData | null | undefined => dataOf();
  * 呼ぶ側は 1 回の描き・1 回の写しの中で使い回し、木を変えたら作り直す
  */
 export function mateKeys(data: PatchData, d: TreeDoc): Map<string, string | null> {
-  const frames = frameOfDoc(data, d).frames, route = routeSet(d), out = new Map<string, string | null>();
-  for (const b of Object.values(d.boxes)) out.set(b.id, keyOf(d, b.id, frames.get(b.id), route));
+  const frames = frameOfDoc(data, d).frames, route = routeSet(d), base = new Map<string, string | null>();
+  for (const b of Object.values(d.boxes)) base.set(b.id, keyOf(d, b.id, frames.get(b.id), route));
+  // 同じ鍵が上の道 (先祖) に何回出たか = 同じ手を続けて打った何回目かも鍵に入れる (要望 00c7aef2: ルーンの結果の箱に同じルーンを置くと、
+  // 結果の箱が自分の先祖を兄弟と見てその手を写し、また同じ箱ができて 50 周まで写し続けた)。先祖・子孫は兄弟にならず、段の数は今までどおり問わない
+  const out = new Map<string, string | null>();
+  for (const [id, k] of base) {
+    let n = 0;
+    if (k !== null) for (let p = d.boxes[id]?.parent, i = 0; p && i < 400; p = d.boxes[p]?.parent, i++) if (base.get(p) === k) n++;
+    out.set(id, k !== null && n ? `${k}#${n}` : k);
+  }
   return out;
 }
 type Frame = { aimed: Iterable<string>; item: { prefixes: Array<{ modId: string; fractured?: boolean }>; suffixes: Array<{ modId: string; fractured?: boolean }> } };
