@@ -12,6 +12,7 @@ import "../../../styles/forge-tabs.css";
 import "../../../styles/forge-tools.css";
 import "../../../styles/forge-more.css";
 import "./sim-forge.css";
+import "./sim-runbar.css"; // (S-94k3 ④、スイッチ runBarB) 帯の頭の段の並べ直し。html の印 data-flag-runbarb の間だけ
 
 export const simForgeOn = flag("simForge" as Flag);
 /** シミュの木の画面で鍛冶場の火を出すか (デイリーの挑戦の中の木には付けない) */
