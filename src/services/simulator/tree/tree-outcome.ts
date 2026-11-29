@@ -430,7 +430,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
     if (seen.has(smp.item)) continue;
     seen.add(smp.item);
     const item = pre ? applyCurrency(data, smp.item, pre, mulberry32(seed)).item : smp.item;
-    const aimed = aimedOfSample(boxId, smp.item) ?? sampleAimed(data, doc, boxId, seed);
+    const aimed = aimedOfSample(doc, boxId, smp.item) ?? sampleAimed(data, doc, boxId, seed);
     // 削減の手は外れを MOD レベルの範囲ごとの代わりに差し替えた形で見る (見本の外れ 1 つの MOD レベルで決めない、S-65b・tree-whittle)
     // 差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る所と同じ)
     const w = isWhittleHand(h) ? whittleCompare(data, doc, h, aimed, item) : null, bw = w ? bandCompare(data, doc, boxId, aimed, item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)

@@ -114,7 +114,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // 消去の後も ✦ の印の狙いは残る (消去では消えない。S-28b2: 前は全部消えてよい消去の後に ✦ まで外れに数え、✦ だけの箱がスタートと別の中身になった、木 oWkFcwYX の b8)
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
-  const ph = b.parent ? doc.boxes[b.parent]?.hand : null, base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => markOf(doc, a)), ...outsideAimed(data, doc, ph, prev, before), ...(revealKeepOn() && before && isWhittleHand(ph) ? whittleAimed(data, doc, ph, prev, before) : [])] : prev); // (S-27e2、revealKeep) 削減で消えない狙い (whittleAimed の自動の残し) も残す
+  const ph = b.parent ? doc.boxes[b.parent]?.hand : null, base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => markOf(doc, a)), ...outsideAimed(data, doc, ph, prev, before), ...(revealKeepOn() && before && isWhittleHand(ph) && lvPart(doc.boxes[b.parent!]?.junkKey) === "lo" ? whittleAimed(data, doc, ph, prev, before) : [])] : prev); // (S-27e2、revealKeep) 「低い」の枠の削減で消えない狙い (whittleAimed の自動の残し) も残す。枠の無い箱は人ごとの外れの段で ☑ が変わるので候補の外 (outsideAimed) だけ (↩ で戻った人が止まった、11-29)
   if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add((ph && effectOf(ph.currency) === "fracture" ? undefined : eleFreeId(data, doc, a, base)) ?? markOf(doc, a)); // フラクチャーの当たりは MOD が増えないので ⑩ の空き番号を使わない (要望 c2f5c5fd)
   // 「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)。
   // 鍵は保存した箱と合わせるため modId のまま (「いずれか」は借りた元素) なので、読む時に印へ (keyMarkOf)
@@ -307,17 +307,17 @@ const craftRoom = (it: StageItem): boolean => allMods(it).filter((m) => m.crafte
 const LIGHT = OMEN_KEY.light;
 
 /** 見本の ☑ (見本の item ごと、木を替えて見本が作り直されたら別の物) */
-const AIMED = new WeakMap<StageItem, Map<string, ReadonlySet<string>>>();
+const AIMED = new WeakMap<StageItem, Map<string, ReadonlySet<string>>>(), aimedKey = (doc: TreeDoc, id: string): string => `${id}|${JSON.stringify([doc.memoAims ?? null, doc.eleAny ?? null])}`; // 見本の品は道の鍵で木をまたいで使い回す (S-71b) が ☑ は完成形でも変わるので、箱と完成形の狙いで覚える (11-29、前の木の ☑ を引いて止まった)
 /** 箱 id の seed 番目の見本の ☑ (始まりから見本の打ち方の順に) */
 export function sampleAimed(data: PatchData, doc: TreeDoc, id: string, seed: number): ReadonlySet<string> {
   const s = sampleOf(data, doc, id, seed);
   let m = AIMED.get(s.item);
-  const had = m?.get(id);
+  const had = m?.get(aimedKey(doc, id));
   if (had) return had;
   const b = doc.boxes[id];
   const out = !b || b.out === "start" || !b.parent ? startAimed(data, doc, s.item) : nextAimed(data, doc, sampleAimed(data, doc, b.parent, seed), id, s.item, sampleOf(data, doc, b.parent, seed).item);
   if (!m) AIMED.set(s.item, (m = new Map()));
-  m.set(id, out);
+  m.set(aimedKey(doc, id), out);
   return out;
 }
 /** 見本を出す時の写し (値を揃えたカード、tree-fixed-values) → 元の見本 */
@@ -325,7 +325,7 @@ const COPY_OF = new WeakMap<StageItem, StageItem>();
 /** copy は sample の写し (☑ は元の見本の物を引く) */
 export const copyOfSample = (copy: StageItem, sample: StageItem): StageItem => { COPY_OF.set(copy, sample); return copy; };
 /** 見本のアイテムの ☑ (sampleAimed で覚えた物。無ければ null)。カードの写しは元の見本で引く (前は引けずに道の当たりの組で数え、エッセンスの狙いが「外れ MOD」と出た、S-82。スイッチ boxShape) */
-export const aimedOfSample = (id: string, item: StageItem): ReadonlySet<string> | null => AIMED.get(COPY_OF.get(item) ?? item)?.get(id) ?? null;
+export const aimedOfSample = (doc: TreeDoc, id: string, item: StageItem): ReadonlySet<string> | null => AIMED.get(COPY_OF.get(item) ?? item)?.get(aimedKey(doc, id)) ?? null;
 /**
  * カードの札が使う ☑。aimedOfSample は誰かが sampleAimed を呼んだ後しか引けない。組む間はつなぎを回さない (S-190) ので手を足した直後は誰も呼ばず、
  * 札が道の数え (heldSets) へ落ち、狙いが消えた箱の下のカードで残っている狙いが全部「外れ MOD」と出た (S-27e)。ここで見本の順に引く
@@ -336,9 +336,9 @@ export function aimedOfCard(data: PatchData, doc: TreeDoc, id: string, item: Sta
   // 枝の来ない箱 (nobranch) も配置の印 (その下の箱は配置から出すので、カードと下の箱が同じ印から)
   const f = frameOfDoc(data, doc).frames.get(id);
   if (f && (!f.note || f.note === "nobranch")) return f.aimed;
-  const had = aimedOfSample(id, item);
+  const had = aimedOfSample(doc, id, item);
   if (had) return had;
-  for (let seed = 1; seed <= SINGLE_SEEDS; seed++) { sampleAimed(data, doc, id, seed); const am = aimedOfSample(id, item); if (am) return am; }
+  for (let seed = 1; seed <= SINGLE_SEEDS; seed++) { sampleAimed(data, doc, id, seed); const am = aimedOfSample(doc, id, item); if (am) return am; }
   return null;
 }
 

@@ -61,7 +61,7 @@ export { runPrice };
  * 木を外から持たせる画面 (デイリーの挑戦、D-41 ④) が回す時の種・値段・ベースの値段 (S-70c)。null = 普段 (押すたびに新しい種・木の相場・木のベースの値段)。
  * price は相場のまま (高貴建て、priceOfKey と同じ形)。神に直すのは runPrice。入れた画面が出る時に null に戻す
  */
-export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field" | "align"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 50 人)。無ければ RUN_N */ n?: number };
+export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field" | "align"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 100 人 = 11-27〜29 のお題だけ 50 人)。無ければ RUN_N */ n?: number };
 /** 1 人目が進んでいる所 (今いる箱・何手目 / 全部・着いた時の費用 神・1 箱の間 ms・通った箱)。PC の木とスマホの全体図が同じ物を描く */
 export type TreeRunWalk = { box: string; step: number; total: number; cost: number; ms: number; trail: ReadonlySet<string> };
 export const treeRunRig = shallowRef<TreeRunRig | null>(null);

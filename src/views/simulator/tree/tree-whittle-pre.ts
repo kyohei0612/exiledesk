@@ -60,7 +60,7 @@ export function syncWhittlePre(data: PatchData, d: TreeDoc, a: string | null, ch
         // 代表の品 (配置) が無い箱 (↩ で着く人だけの箱など) は見本で見る (エッセンスと同じ MOD の枠の needsSameMod と同じ)
         const f = ft.frames.get(id), smp = !f || f.note ? sampleOf(data, d, id, 1) : null;
         if (smp && (smp.note === "none" || smp.note?.startsWith("cant:"))) continue;
-        const item = smp ? smp.item : f!.item, aimed = smp ? aimedOfSample(id, smp.item) ?? sampleAimed(data, d, id, 1) : f!.aimed;
+        const item = smp ? smp.item : f!.item, aimed = smp ? aimedOfSample(d, id, smp.item) ?? sampleAimed(data, d, id, 1) : f!.aimed;
         // 残したい MOD は外れの式の札 (完成形の ☑ の狙い・置き石) で見る = 回す時の lvKeyed・判定と同じ (完成形に無いエッセンスの MOD は外れ、S-33c)
         // 削減の手で残したい MOD を決めていれば、☑ を外した MOD は外れとして比べる (S-27b 11-10)
         // 比べるのは削減の手のお告げで消える側の MOD だけ (左側の抹消ならプレフィックス、11-10)。札と側は tree-whittle-scene の 1 つ
