@@ -11,6 +11,7 @@ import type { TreeDoc } from "./tree-model";
 import { tr } from "../../../i18n/lang";
 import { OUT_WORDS } from "./tree-out-words";
 import { effectOf } from "./tree-hands";
+import { clashNetOf } from "./tree-ess-clash";
 
 export interface FrameIssue { boxId: string; kind: "frameMiss" | "cantUse" | "frameDone" | "frameMix"; text: string }
 
@@ -49,6 +50,8 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
   // 代表のほかの形 (↩ で着く人・外れが狙いの系統を塞いでいる枝 = S-200 ② の (g)) で手が打てない・当たるまでが当たらない
   for (const c of fr.cant) {
     if (!doc.boxes[c.box]) continue;
+    // エッセンス / 合金の箱で同じ系統を持つ形は予測不可の網の箱へ回す (S-33e2 ②、最終チェックを待たない)
+    if (c.why === "cant" && clashNetOf(doc, doc.boxes[c.box]!)) continue;
     // 代表の品でも打てない箱は、その理由 (下の cantHandOf、S-107c2 のルーンの一言つき) を先に出す
     if (c.why === "cant" && cantHandOf(data, doc, c.box)) continue;
     add({ boxId: c.box, kind: "cantUse", text: c.why === "noHit"
@@ -61,7 +64,7 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
   for (const id of fr.mixed) if (doc.boxes[id] && !endBox(id)) add({ boxId: id, kind: "frameMix", text: tr("この箱に中身の違う形の人が着く (結果が 2 通り以上なのに箱が 1 つ。下の手が片方の形にしか合わないと止まる)", "Runs with different contents arrive at this box (two or more outcomes share one box; the next craft may fit only one of them)") });
   for (const b of Object.values(doc.boxes)) {
     const why = cantHandOf(data, doc, b.id);
-    if (why) add({ boxId: b.id, kind: "cantUse", text: tr(`この箱の形では手が打てない: ${why}`, `The craft can't be used in this box's shape: ${why}`) });
+    if (why && !clashNetOf(doc, b)) add({ boxId: b.id, kind: "cantUse", text: tr(`この箱の形では手が打てない: ${why}`, `The craft can't be used in this box's shape: ${why}`) });
   }
   return out;
 }

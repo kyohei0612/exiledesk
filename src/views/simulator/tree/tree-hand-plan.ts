@@ -38,7 +38,7 @@ import { tr } from "../../../i18n/lang";
 import { extendAnnul, isAnnulHand, trimAnnul } from "./tree-annul-chain";
 import { DIVINE_LT, isDivineAim } from "../../../services/simulator/tree/tree-divine";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { keepablesOf } from "./tree-row-tags"; import { dropLowTierBoxes, syncLowTier } from "./tree-low-tier-sync";
+import { keepablesOf } from "./tree-row-tags"; import { dropLowTierBoxes, syncLowTier } from "./tree-low-tier-sync"; import { syncEssClash } from "./tree-ess-clash-sync";
 import { gradeOnly } from "../../../services/simulator/tree/tree-grade-keep"; import { pruneGradeBelow } from "./tree-grade-prune";
 
 /** 起こりうる結果の一覧 (tree-sample の possibleOutsOf)。null = 手の種類ごとの箱 */
@@ -402,6 +402,7 @@ export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
   // ↩ がそろった木で、↩ で着く人の結果の箱を足す (S-21)
   if (addArrivedOuts(data, d).length) link();
   if (dropLowTierBoxes(d)) link(); // 人の決めの無い低ティアの箱は消す (S-33g ①、11-28 の自動の箱は 11-29 にやめた)
+  if (syncEssClash(data, d)) link(); // 後のエッセンス / 合金と同じ系統が付いた予測不可の枝 (S-33e2)
   dropUnplayable(data, d);
   pinDivineMisses(d);
   for (const b of Object.values(d.boxes)) if (b.done === "main" && !auto) b.doneNow = true;

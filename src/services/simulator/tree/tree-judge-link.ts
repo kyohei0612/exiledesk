@@ -12,6 +12,7 @@ import { effectOf } from "./tree-hands";
 import { treeOrder } from "./tree-order";
 import { outKey } from "./tree-recipe-v1";
 import { idealPath } from "./tree-ideal-first";
+import { isClashBox } from "./tree-ess-clash";
 import { flag, type Flag } from "../../../web/release-flags";
 import { annulBackOn, ownAnnulOut } from "./tree-last-one";
 
@@ -322,6 +323,8 @@ export function routeOf(data: PatchData, doc: TreeDoc, j: Judge, at: string | nu
   // 狙いが消えた箱はどの狙いが消えたかを見ない (箱の鍵と同じ、fitsLost)
   const fits = !!at && (j.fitsItem(item, aimed, at) || (doc.boxes[at]?.out === "lost" && j.fitsLost(item, aimed, at)));
   if (at && (doc.boxes[at]?.done || (fits && !unknownOpen))) return at;
+  // 「<エッセンス> と同じ系統が付いた」の予測不可の箱 (S-33e2) は振り分けた人だけが着く。中身は外れの人と同じに見えるので、中身の比べで外れの箱へ移さずここに留める
+  if (at && isClashBox(doc.boxes[at]) && !doc.boxes[at]!.hand) return at;
   const all = j.boxesOf(item, aimed);
   if (unknownOpen && !all.length) return at;
   const playable = all.find((id) => { const h = doc.boxes[id]?.hand; return !h || canPlay(data, item, h); });

@@ -23,6 +23,7 @@ import { seenTo } from "./tree-foresee";
 import { fracKidAims, fracRedoAdd, noMarkFrac, sureFracOn, sureFracRedo, sureFracture, useSureFrac, type FracRedo } from "./tree-sure-frac";
 import { defaultCapDiv } from "./run-price";
 import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-stop";
+import { clashEssBoxOf, clashEssOf, clashNetOf, isClashBox } from "./tree-ess-clash";
 import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
 import { boxStreams, firstTryRun, mergeRetry, perBoxMode, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
 import { OUT_WORDS } from "./tree-out-words";
@@ -215,6 +216,8 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
       at = to;
       continue;
     }
+    // 「<エッセンス> と同じ系統が付いた」の予測不可の箱 (S-33e2、手の無い物): ここで予期せぬ狙い MOD の止まり (作り直し)。付いた手の箱 = 親 (網は付いた手の箱、分からなければこの箱のエッセンスの箱)
+    if (isClashBox(b) && !b.hand) { const ess = clashEssOf(b.junkKey)!, es = essStopOf(data, ess, item, marks), eb = clashEssBoxOf(doc, at) ?? at, net = doc.boxes[b.parent ?? ""]?.hand?.currency === ess; return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, essAt: (net ? es?.box : b.parent) ?? eb, oddWhat: { hand: ess, box: eb, ...(es?.mod ? { mod: es.mod } : {}) }, why: { reason: es?.why ?? "", short: es?.why ?? "", item } }); }
     if (b.back) {
       if (++hops > 1000) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: STOP.loop(), short: STOP.loop(), item } });
       if (b.back === RESTART) {
@@ -271,7 +274,8 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, noMarkFrac(doc, b.hand) ? fracKidAims(doc, at) : undefined) : null; // 印の無い木は子の当たりの箱の札だけ (S-41b)
     if (sure) { useSureFrac(b.hand, (k, n) => { spent.push([k, n]); }, uses, itemUses, (k, n) => { spent.push([k, n, 1]); }); const x = sureFracRedo(); cost += x * o.startCost; redo += x; fracRedoAdd(fracRedo, at, x * o.startCost, x); }
     // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は止まり (S-33e ⑧、スイッチ essSameStop)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」。スイッチ fluxBtn の間は飛ばさず、ほかの手と同じくエンジンで打てなければ止まり = S-31h ⑥)
-    const es = sure ? null : essStopOf(data, b.hand.currency, item, marks); if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, box: at, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
+    const es = sure ? null : essStopOf(data, b.hand.currency, item, marks), net = es ? clashNetOf(doc, b) : undefined; if (net) { at = net; continue; } // 網の箱があればそこへ (S-33e2)
+    if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, box: at, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
     const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
     if (!r.applied) {
       return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: r.reason ?? "", short: STOP.cantUse(r.reason ?? ""), item } });

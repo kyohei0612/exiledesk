@@ -21,7 +21,7 @@ import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefor
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
-import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine";
+import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashOutcomeOf } from "./tree-ess-clash";
 import { itemKeyOf } from "./tree-sample-key"; import { flag } from "../../../web/release-flags"; import { stepOutsShared } from "./tree-step-memo";
 
 /**
@@ -71,7 +71,7 @@ export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: 
     if (b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === key) && sameModKids(doc, b, oc.out).some((k) => essenceHold(data, after, k) === hold)) return { out: "blocked", hits: [], ...(key ? { junkKey: key } : {}) };
   }
   // 狙いが低い段で付いた人の行き先の箱は作らない (S-33g ①。11-28 の 3 本目の箱は 11-29 にやめた)
-  return lvKeyed(data, doc, b, oc, after, aimed);
+  return lvKeyed(data, doc, b, clashOutcomeOf(data, doc, b, oc, before, after), after, aimed); // 後のエッセンス / 合金と同じ系統が付いた人は予測不可の枝へ (S-33e2、その箱がある時だけ)
 }
 /** 箱 b の手の結果 (「エッセンスと同じ MOD」・削減の枠の振り分けの前の本体) */
 function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {

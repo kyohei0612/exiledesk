@@ -21,6 +21,7 @@ import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import 
 import { hitWayOn, wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { essenceModsOf } from "../../../services/simulator/tree/tree-veil";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
+import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash"; import { clashRateOf } from "../../../services/simulator/tree/tree-ess-clash-need";
 import { tr } from "../../../i18n/lang"; import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
 
 
@@ -125,11 +126,23 @@ const eleGoneNos = (k: string | undefined): number[] => {
   return t ? [...t.slice(3).split("R")[0]!].map(Number) : [];
 };
 export const halfHitBox =(b: object): boolean => bothPartOf(useTree().doc.value, b as TreeBox);
+/**
+ * 「<エッセンス> と同じ系統が付いた」予測不可の枝 (S-33e2) の題。本線は起きる率 (エンジンの枝の重み) を添える (オーナー 11-30「そのルールを元に予測不可枝を出そうか」)。
+ * 網 (エッセンスの箱の下) は「<エッセンス> が打てない (同じ系統)」
+ */
+function clashHead(b: { parent?: string | null }, ess: string): string {
+  const doc = useTree().doc.value, id = (b as { id?: string }).id, data = s.data.value, n = nameOfKey(ess, baseItem.value);
+  if (b.parent && doc.boxes[b.parent]?.hand?.currency === ess) return tr(`${n} が打てない (同じ系統の MOD が付いている・予測不可)`, `${n} can't be used (a mod of the same group is on · unpredictable)`);
+  const p = data && id ? clashRateOf(data, doc, id) : null, pc = p === null ? "" : p * 100 < 0.1 ? "0.1% 未満" : `約 ${(p * 100).toFixed(1)}%`, pe = p === null ? "" : p * 100 < 0.1 ? "under 0.1%" : `about ${(p * 100).toFixed(1)}%`;
+  return tr(`${n} と同じ系統が付いた (予測不可${pc ? ` ${pc}` : ""})`, `Same group as ${n} added (unpredictable${pe ? `, ${pe}` : ""})`);
+}
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
   // 同格以上 (鍵 hi) は「(同格以上)」を足す (S-33e ⑥)
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
+  const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
+  if (ess) return clashHead(b, ess);
   const lt = lowTierModOf(b.junkKey);
   if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
   if (b.out === "blocked") return sameModHead(b.parent ?? null) + (b.junkKey === "hi" ? tr(" (同格以上)", " (same tier or higher)") : "");
