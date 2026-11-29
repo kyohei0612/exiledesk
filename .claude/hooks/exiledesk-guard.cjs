@@ -1,8 +1,8 @@
-// ExileDesk の PreToolUse の見張り (10-28 夜に始め、決まりの正は設計図 docs/spec/README.md ⑥ G-30〜58)
+// ExileDesk の PreToolUse の見張り (10-28 夜に始め、決まりの正は設計図 docs/spec/README.md ⑥ G-30〜62)
 // G-32 stash・autostash・add -A / G-33 cd のつなぎ / G-34 本体の reset --hard・ブランチの切り替え
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
-// G-38 本番の出し・G-39 RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
-// G-43 画面のファイルは frontend-design を読んでから / G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-58 動画の章の読みの確かめ / G-59 返事は強制で
+// G-38 ① 本番の出し・② RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
+// G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-59 返事は強制で
 // 止める時は exit 2 + stderr に理由 (Claude に返る)
 const fs = require("fs");
 const os = require("os");
@@ -244,10 +244,10 @@ process.stdin.on("end", () => {
       if (!/cross-session-message|"name":"SendMessage"|"name":"mcp__ccd_session__start_session"/.test(after))
         block("前の監視は新しい行 0 のまま期限が来た。何も動いていない時は立て直さない (G-52)。係に頼みを出したか係から知らせが来てから立てる");
     }
-    // G-54 ② (オーナー 11-18「トークンの減りがぐろい」): 回しの記録を見る見張りは、済み・中止・エラーなどの行だけ通す (1 行ごとに起こすと毎回会話を全部読み直す)
+    // G-45 ② (オーナー 11-18「トークンの減りがぐろい」): 回しの記録を見る見張りは、済み・中止・エラーなどの行だけ通す (1 行ごとに起こすと毎回会話を全部読み直す)
     const mc = String(ti.command || "");
     if (/-run\.log/.test(mc) && !(/grep\b[^\n]*済み/.test(mc) && /grep\b[^\n]*中止/.test(mc)))
-      block("回しの記録の見張りは、1 行ごとに起こさない (G-54 ②)。grep --line-buffered -E \"済み|中止|エラー|止ま|詰ま\" で、その行だけ通す形にしてもう一度。進みは記録のファイルで見る");
+      block("回しの記録の見張りは、1 行ごとに起こさない (G-45 ②)。grep --line-buffered -E \"済み|中止|エラー|止ま|詰ま\" で、その行だけ通す形にしてもう一度。進みは記録のファイルで見る");
   }
 
   // G-54 ③ (オーナー 11-18「フックでお勧め」「フェーブルは週間上限も使うよ」): 係を立てる時はモデルを書く。サーバー係は Sonnet
@@ -298,7 +298,7 @@ process.stdin.on("end", () => {
     // 2. 裏で回す物は回しの記録 (-run.log) に書く。dev サーバー (vite・dev:web・preview) は除く
     // (「preview」は pnpm / npm の台本の名前の時だけ。ExileDesk-preview のパスの台本は除かない)
     if (ti.run_in_background && !/-run\.log/.test(cmd) && !/\b(vite|dev:web|preview:prod|serve)\b|\b(pnpm|npm)(\s+-\S+)*\s+(run\s+)?preview\b/.test(cmd))
-      block("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を見張る (grep で済み・中止・エラー・止ま・詰まの行だけ通す、G-54 ②)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
+      block("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を見張る (grep で済み・中止・エラー・止ま・詰まの行だけ通す、G-45 ②)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
     // 作業場 ExileDesk-preview* での checkout / reset は出す・見張りの段取りなので通す
     const inPreview = /git\s+-C\s+["']?[^"'\s]*ExileDesk-preview/i.test(cmd);
 
@@ -319,15 +319,9 @@ process.stdin.on("end", () => {
     // 設計図が先 (G-35、10-29 オーナー「全部フックでええんやないか」、G-20): エンジン・エミュ・シミュ・共通の部品のコードの commit は、
     //    同じ commit に docs/spec/ があるか、commit の文に設計図の番号 (S-50b・M-31・E-33 など) が要る
     const ecmd = expandVars(cmd);
-    // G-58 動画の章を作る前の読みの確かめ (隣の reading-check.cjs)
-    const rd = require(path.join(__dirname, "reading-check.cjs")).readingBlock(ecmd, REPO);
-    if (rd) block(rd);
     // G-59 要望の返事は強制で届ける (隣の reply-check.cjs)
     const rp = require(path.join(__dirname, "reply-check.cjs")).replyBlock(ecmd, REPO);
     if (rp) block(rp);
-    // G-63 GitHub を通さない間は push・fetch・gh を止める (隣の github-stop.cjs)
-    const gs = require(path.join(__dirname, "github-stop.cjs")).githubBlock(ecmd);
-    if (gs) block(gs);
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
     if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
@@ -396,7 +390,7 @@ process.stdin.on("end", () => {
         try { ran = fs.readFileSync(String(input.transcript_path || ""), "utf8").includes("sim-watch/branch/vitest.config"); } catch { ran = false; }
         if (!ran) notes.push("エンジンの挙動か木の分け方を変えた: 枝の突き合わせを変えた手で回す (S-210、KEY=<変えた手> … scripts/sim-watch/branch/README.md)。回さないなら訳を報告に 1 行");
       }
-      // 設計図の散らばり (G-46 番号と状態の食い違い・G-47 経緯の書き足し、オーナー 11-11「散らばらないようにフックしっかり効かせてくれ」):
+      // 設計図の散らばり (G-46 ① 番号と状態の食い違い・② 経緯の書き足し、オーナー 11-11「散らばらないようにフックしっかり効かせてくれ」):
       //    設計図の入った commit は、その作業場の scripts/check-spec-tidy.mjs を回し、増えた分に落ちがあれば止める (台本の無い古い作業場は見ない)
       const tidy = path.join(root, "scripts", "check-spec-tidy.mjs");
       const maps = list.some((f) => /(^|\/)(CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
@@ -407,7 +401,7 @@ process.stdin.on("end", () => {
         // --amend は作り直す commit 全体を見る (比べ元を HEAD~1 に。案 B の fixGaps と同じ)
         const targs = [tidy, "--root", root, ...(amend ? ["--base", "HEAD~1"] : []), ...(all ? [] : ["--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])])];
         const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000, env: { ...process.env, SPEC_TIDY_MSG: text || msg } });
-        // 止める行と、止めない知らせ (G-50 の後半) を分ける
+        // 止める行と、止めない知らせ (G-46 ④ の後半) を分ける
         const all2 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
         const lines = all2.filter((l) => !/^\[知らせ/.test(l));
         // 台本が落ちた・時間切れ・立ち上がらない (0 と 1 以外) は黙って通さず止める (11-22、再レビュー 2)
@@ -415,10 +409,10 @@ process.stdin.on("end", () => {
         if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !lines.length))
           block(`設計図の見張り (G-46) が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`);
         if (r.status === 1 && lines.length)
-          block(`設計図の散らばり (G-29・G-46・G-47): ${lines.slice(0, 4).join(" / ")}`);
-        // 写しの知らせ (G-50 の後半、止めない) を届ける
+          block(`設計図の散らばり (G-29・G-46): ${lines.slice(0, 4).join(" / ")}`);
+        // 写しの知らせ (G-46 ④ の後半、止めない) を届ける
         const tips = all2.filter((l) => /^\[知らせ/.test(l));
-        if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-50、止めない): ${tips.slice(0, 2).join(" / ")}`);
+        if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-46 ④、止めない): ${tips.slice(0, 2).join(" / ")}`);
       }
     }
 
@@ -454,18 +448,6 @@ process.stdin.on("end", () => {
     if (new RegExp(`^${REPO}/`, "i").test(fp) && HOOK_FILE.test(fp) && !fs.existsSync(HOOKS_MARK)) block(hooksWhy());
     const foreign = new RegExp(`^${REPO}/`, "i").test(fp) ? foreignFiles(input, [fp]) : null;
     if (foreign) block(foreignWhy(foreign));
-    // UI はデザインのプラグインを使う (G-43、オーナー 11-03「UI系は折角だしプラグイン使う事フックに入れといて」):
-    // 本体か worktree の画面のファイル (src の .vue・CSS) を触る前に、このセッションで frontend-design の skill を読んだ跡が要る
-    if (/\/ExileDesk\/(\.claude\/worktrees\/[^/]+\/)?src\/.*\.(vue|css)$/i.test(fp)) {
-      // 読んだ跡は一度見つけたら印を置き、次からは記録 (100 MB を超える物もある) を読まない (11-18)
-      const seenMark = path.join(os.tmpdir(), "exiledesk-notices", `${input.session_id || "nosid"}-frontend`);
-      let used = fs.existsSync(seenMark);
-      if (!used) {
-        try { used = fs.readFileSync(String(input.transcript_path || ""), "utf8").includes('"skill":"frontend-design'); } catch { used = true; }
-        if (used && input.session_id) try { fs.mkdirSync(path.dirname(seenMark), { recursive: true }); fs.writeFileSync(seenMark, ""); } catch {}
-      }
-      if (!used) block("UI のファイルを触る前に、Skill ツールで frontend-design:frontend-design を読む (G-43)。読んだら同じ直しをもう一度");
-    }
     if (/src\/web\/release-flags\.ts$/.test(fp)) {
       // RELEASED の名前の出入りで見る (11-23 から: 字「RELEASED」を含まない、中の行だけの Edit も見る。前は抜けていた)
       const q = (s) => new Set((String(s).replace(/\/\/.*$/gm, "").match(/"[A-Za-z0-9_]+"/g) || []).map((x) => x.slice(1, -1)));
@@ -479,7 +461,7 @@ process.stdin.on("end", () => {
       const listNow = (() => { try { return fs.readFileSync(fp.replace(/release-flags\.ts$/, "release-flags-list.ts"), "utf8"); } catch { return null; } })();
       const safeDrop = !added.length && listNow !== null && dropped.every((n) => !new RegExp(`^\\s{2}${n}\\s*:`, "m").test(listNow));
       if ((added.length || dropped.length) && !releaseOk() && !safeDrop)
-        block(`RELEASED への書き足し (本番で開ける) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-39・G-08・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
+        block(`RELEASED への書き足し (本番で開ける) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38 ②・G-08・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
     }
   }
   // 送る絵は先に見る (G-53 ②、オーナー 11-17「てか開発版めちゃくちゃやんUI」): SendUserFile の絵のどれかを、このセッションで Read した跡 (同じファイル名) が無ければ止める

@@ -6,7 +6,7 @@
  *   ② 名前だけ残っている = 道は無いが、表 (release-flags-list.ts の FLAGS と release-flags.ts の RELEASED) に名前がある
  * を数える。フック exiledesk-guard.cjs は、FLAGS に新しい名前を足す commit で --gate を回し、① ② が 1 つでもあれば知らせる (今ある古い道の片付けが済むまでは止めない)。
  * 版の数え: RELEASED のその名前の行を git blame で引き、その commit より後に package.json の版が上がった回数 (行を書き直すと若く数える = 止めすぎない側)。
- * ② の消し方: 同じ commit で FLAGS と RELEASED の両方から名前を消す (RELEASED から消すだけで FLAGS にも名前が無い時は、出しの印 G-39 は要らない)。
+ * ② の消し方: 同じ commit で FLAGS と RELEASED の両方から名前を消す (RELEASED から消すだけで FLAGS にも名前が無い時は、出しの印 G-38 ② は要らない)。
  * count-growth.mjs (G-29b) の「読まれていないスイッチ」もここの ② を使う。
  *
  *   node scripts/check-flag-age.mjs          … 表 (古い順、① ② の数)。exit 0
