@@ -6,7 +6,6 @@
  */
 import { familiesOf, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { boxAims, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
@@ -37,20 +36,6 @@ export function lowTierAimOf(doc: TreeDoc, b: (Pick<TreeBox, "out" | "junkKey"> 
   if (!b || !isLowTierBox(b)) return undefined;
   const p = withParent && b.parent ? doc.boxes[b.parent] : undefined;
   return [...(p ? pickedOf(doc, p) : []), ...(doc.memoAims ?? [])].find((x) => lowTierKey(x) === b.junkKey);
-}
-
-/**
- * (スイッチ lowTierBranch、S-33g ①) 箱 b の手の結果 oc を「<A> が低い段で付いた」の箱 (鍵 lt:<A>) へ振り直す (回す・見本・精査・配置で同じ。boxOutcomeOf から)。
- * その箱がある時だけ、外れ側の結果で手の後に低い段の A を持つ人 (その手で付いた人と、↩ で戻って来て前から持っている人。前は打つ前から持つ人を外れの箱へ流し、↩ 先のカオスから戻った人が外れの道の輪に入った)
- */
-export function lowTierBranchOf<T extends { out: OutKind; hits: Aim[]; junkKey?: string }>(data: PatchData, doc: TreeDoc, b: TreeBox, oc: T, _before: StageItem, after: StageItem): T {
-  if (!flag("lowTierBranch") || !b.hand || oc.out === "hit" || oc.out === "lost" || oc.out === "blocked") return oc;
-  for (const id of b.outs) {
-    const c = doc.boxes[id], k = c && isLowTierBox(c) ? c.junkKey! : null;
-    const a = k ? pickedOf(doc, b).find((x) => !x.anyEle && lowTierKey(x) === k) : undefined; // 箱の鍵から狙いを引く
-    if (a && holdsLowTier(data, after, a)) return { ...oc, out: "blocked", hits: [], junkKey: k! };
-  }
-  return oc;
 }
 
 /**

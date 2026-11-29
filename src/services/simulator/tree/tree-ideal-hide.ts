@@ -8,10 +8,8 @@
  * 木の中身は変えず、描かない・数えないだけ (消去の続きを畳む stripHidden と同じ口で効かせる)
  */
 import type { TreeBox, TreeDoc } from "./tree-model";
-import { flag } from "../../../web/release-flags";
 import { bothPartOf, lanePath, routeSet } from "./tree-ideal-first";
 import { flowOnce } from "./tree-flow-once";
-import { isLowTierBox } from "./tree-low-tier";
 
 /** 隠す結果の種類 (狙いを持って打って狙い通りにいかなかった結果) */
 const HIDE_OUT: ReadonlySet<string> = new Set(["junk", "lost", "blocked"]);
@@ -33,9 +31,7 @@ function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   if (m?.key === key) return m.v;
   const part = true, route = routeSet(d);
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱は隠さない
-  // (S-142p ② の例外・S-33g ①、スイッチ lowTierBranch) 「<狙い> が低い段で付いた」の箱はレーンを組み終える前でもすぐ出す (11-28 オーナー「アで開発で確認するわ」)
-  const lowShow = flag("lowTierBranch");
-  const v = new Set(bs.filter((b) => (HIDE_OUT.has(b.out) || (part && bothPart(d, b))) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack) && !route?.has(b.id) && !(lowShow && isLowTierBox(b))).map((b) => b.id));
+  const v = new Set(bs.filter((b) => (HIDE_OUT.has(b.out) || (part && bothPart(d, b))) && !b.hand && !b.split?.length && !b.done && (!b.back || !!b.autoBack) && !route?.has(b.id)).map((b) => b.id));
   // (S-142n4b) 結果が全部隠す箱になる手 (☑ の無い古の冒涜など) は、その結果を未設定で出す (最後に置いた手の行き先が消えない)
   for (const b of bs) if (b.hand && b.outs.length && b.outs.every((o) => v.has(o))) for (const o of b.outs) v.delete(o);
   memo.set(d, { key, v });

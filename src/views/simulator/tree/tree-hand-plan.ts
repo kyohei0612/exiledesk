@@ -38,7 +38,7 @@ import { tr } from "../../../i18n/lang";
 import { extendAnnul, isAnnulHand, trimAnnul } from "./tree-annul-chain";
 import { DIVINE_LT, isDivineAim } from "../../../services/simulator/tree/tree-divine";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { keepablesOf } from "./tree-row-tags"; import { syncLowTier, syncLowTierBranch } from "./tree-low-tier-sync";
+import { keepablesOf } from "./tree-row-tags"; import { dropLowTierBoxes, syncLowTier } from "./tree-low-tier-sync";
 import { gradeOnly } from "../../../services/simulator/tree/tree-grade-keep"; import { pruneGradeBelow } from "./tree-grade-prune";
 
 /** 起こりうる結果の一覧 (tree-sample の possibleOutsOf)。null = 手の種類ごとの箱 */
@@ -401,7 +401,7 @@ export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
   if (extendAnnul(data, d) || trimmed) link();
   // ↩ がそろった木で、↩ で着く人の結果の箱を足す (S-21)
   if (addArrivedOuts(data, d).length) link();
-  if (syncLowTierBranch(data, d)) link(); // 「<狙い> が低い段で付いた」の未設定の箱 (S-33g ①、スイッチ lowTierBranch)
+  if (dropLowTierBoxes(d)) link(); // 人の決めの無い低ティアの箱は消す (S-33g ①、11-28 の自動の箱は 11-29 にやめた)
   dropUnplayable(data, d);
   pinDivineMisses(d);
   for (const b of Object.values(d.boxes)) if (b.done === "main" && !auto) b.doneNow = true;
