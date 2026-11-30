@@ -42,6 +42,14 @@ process.stdin.on("end", () => {
       try { ver = execSync('git log -1 --format=%h_%cd --date=short -- .claude/hooks scripts/check-spec-tidy.mjs', { cwd: REPO, encoding: "utf8", windowsHide: true, timeout: 4000, stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
       process.stdout.write(`【フック】ExileDesk の見張りが入っている (.claude/hooks/、版 ${ver || "不明"})。\n${RULES}\n`);
     }
+    // 始めの分の見張り (G-54 ⑧、11-30 オーナー「1.2進めた方がええのでわ」): 最初の 1 手の読み込みが 3.8 万を超えたら 1 セッション 1 回だけ出す
+    if (!st.head) {
+      const h = headTokens(tp);
+      if (h) {
+        st.head = h;
+        if (h > HEAD_MAX) process.stdout.write(`【始め】このセッションの始めの分 (最初の 1 手の読み込み) は ${(h / 10000).toFixed(1)} 万 = 目安の ${(HEAD_MAX / 10000).toFixed(1)} 万を超えた (G-54 ⑧)。増えた物 (CLAUDE.md・メモの一覧・道具・技の一覧・手伝いの型) を見て、ブラックはオーナーに 1 行で知らせる。部長・係は仕事を続ける。\n`);
+      }
+    }
     // 控えはオーナーが話した番に立てる (ほかの番では立たずに許可のカードになる、G-37。数え方も G-37)
     // 部長は報告だけ、ブラックはオーナーの番に自分と部長の分をまとめて立てる。部長の数はブラックの番にこのフックが数えて出す
     // デスクトップのセッションの紙 (1,000 枚ほど) を全部読むのはブラックのオーナーの番だけ。ほかは自分の 1 枚だけ読む
@@ -135,6 +143,12 @@ process.stdin.on("end", () => {
 // 会話の量 = 記録の一番新しい usage の読み込み (input + cache_read + cache_creation) から、同じ記録の最初の usage (始めの分) を引いた作業の量。読めなければ 0
 const USAGE_RE = /"usage":\{"input_tokens":(\d+),"cache_creation_input_tokens":(\d+),"cache_read_input_tokens":(\d+)/g;
 const usageSum = (m) => Number(m[1]) + Number(m[2]) + Number(m[3]);
+// 始めの分 = 記録の最初の usage の読み込み。まだ無ければ 0 (G-54 ⑧ の目安は 3.8 万)
+const HEAD_MAX = 38000;
+function headTokens(p) {
+  const first = readHead(p, 400000).matchAll(USAGE_RE).next().value;
+  return first ? usageSum(first) : 0;
+}
 function ctxTokens(p) {
   const last = [...readTail(p, 400000).matchAll(USAGE_RE)].pop();
   if (!last) return 0;

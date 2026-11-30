@@ -47,6 +47,24 @@
       "mcp__terminal"
     ]
   },
+  "skillOverrides": {
+    "dataviz": "off",
+    "artifact-design": "off",
+    "artifact-diagramming": "off",
+    "artifact-capabilities": "off",
+    "keybindings-help": "off",
+    "fewer-permission-prompts": "off",
+    "loop": "off",
+    "schedule": "off",
+    "claude-api": "off",
+    "workflow-authoring": "off",
+    "plugin-authoring": "off",
+    "run": "off",
+    "init": "off",
+    "security-review": "off",
+    "ship-local": "off",
+    "steward": "off"
+  },
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true
   },
