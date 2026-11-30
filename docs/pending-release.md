@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スイッチ無しの直し: シミュの木のホバー。戻り先の箱の光りと点線は戻る箱の下の緑の写しの札に乗せた時だけ、木の箱に乗せた時はその箱に入る線・出る線の強調だけ (S-146b ④・S-142s ②・S-28h2 ①、オーナー 11-30)。同じ commit の被りの箱の直し (S-33e2 ①、要望 0d3d48df・676505f0) は main から外している最中なので更新内容に書かない | ac1b5389a (ホバーの所だけ、TreeCanvas.vue) | シミュレーターのツリーで、箱に乗せた時は戻り先を光らせず、その箱に入る線・出る線を強調するようにしました。戻り先の箱と点線は、戻る箱の下の緑の札 (戻り先の次の手の写し) に乗せた時だけ出ます | In the simulator tree, hovering a box no longer lights up where it returns to; it now highlights the lines going into and out of that box. The return target and its dotted line show only when you hover the green copy card under a returning box (the return target's next move) |
+| スイッチ無しの直し: シミュの木で未発現の冒涜の手に反響のお告げを掛けると、決めた時に反響が黙って外れて下の手だけ消える。反響を掛けたら狙い無し (すぐ発現) へ自動で移し反響を残す (S-32、要望 e123cbfd、オーナー 11-30「b」)。要望 e123cbfd の返事 (R-20) は出した後 | 8b65d8c05 | シミュレーターのツリーで、未発現の冒涜の手に反響のお告げを掛けると、決めた時に反響が外れて下の手だけ消えていたのを直しました。反響を掛けると「狙い無し」(すぐ発現) に移り、反響が残ります | Fixed the simulator tree dropping the Omen of Abyssal Echoes and wiping the steps below when it was applied to an Unrevealed Desecration craft and confirmed. Applying Echoes now switches the craft to No target (reveal right away) and keeps the omen |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
