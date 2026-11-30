@@ -36,16 +36,14 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "narrowTree", "orAimNote", "confirmTagIn", "zoomSettle",
   // 0.1.830 デイリーの初心者で 1 時間何もしていない人を挑戦中に数えない D-50g2 (dailyIdle)・シミュの 100 人回しの止まりのカードを見出しと直し方だけに S-72h (stopShort)・木の拡大縮小を軽く S-71b ㉕ (treeNoHas、tree-side-has.css を消し CSS の印を :root に戻した)。オーナー 11-28「軽くする奴は見た目のやつやないから終わり次第だして」、ブラック 190
   "dailyIdle", "stopShort", "treeNoHas",
-  // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに S-201 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188
-  "goneTag", "goneMiss", "foldLate", "confirmOne", "catBackQ", "seedMiss", "stopConfirm", "dailyEasyExact", "dailyBoxDraw", "dailyWeekHardFirst",
-  // 0.1.828 シミュの木で同じ MOD 2 つの残したい MOD を ①② で S-27g・S-60 (dualMod)・MOD の 1 行の後ろに段の幅を全部の画面で U-10d (modLine)・次に打つ手の窓に「完成」 S-145i (handDone)。オーナー 11-27「だして」「一緒に」、ブラック 186 (dualMod・handDone は 11-30 に分かれ道ごと片付けた)
-  "modLine",
+  // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに S-201 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188 (dailyBoxDraw は 11-30 に分かれ道ごと片付けた)
+  "goneTag", "goneMiss", "foldLate", "confirmOne", "catBackQ", "seedMiss", "stopConfirm", "dailyEasyExact", "dailyWeekHardFirst",
+  // 0.1.828 シミュの木で同じ MOD 2 つの残したい MOD を ①② で S-27g・S-60 (dualMod)・MOD の 1 行の後ろに段の幅を全部の画面で U-10d (modLine)・次に打つ手の窓に「完成」 S-145i (handDone)。オーナー 11-27「だして」「一緒に」、ブラック 186 (dualMod・modLine・handDone は 11-30 に分かれ道ごと片付けた)
   // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に S-201 ④・S-72g (checkCard)・(付け方を選んだら段の表を閉じるを全部の画面で U-12m の pickClose は 11-29 に分かれ道ごと片付けた)。オーナー 11-27「出しておｋ」、ブラック 186
   "checkCard",
   // 0.1.825 シミュのアイテムレベルの適正を狙いの一番上のティアで S-01d (ilvlTop)・エミュの次の手で狙うにエッセンス M-31b (aimEssence)・デイリーのお題の札を 2 コースの形に D-39h (dailyCardWords)・今週のお題に初心者 / ハードのタブ D-39i (dailyWeekTabs)・木のスタートの箱を縮めても押せる S-12g (startFar)・ベースの始め方を選ぶ S-13d (startBaseWay)・取引所で探す時にレアリティも S-75c (tradeRarity)。startFar・startBaseWay の FLAGS の行は 11-27 に足した (fed24bc57)。オーナー 11-26 夜「おｋ出して」、ブラック 184 (tradeRarity は 11-29 に分かれ道ごと片付けた)
   "ilvlTop", "dailyCardWords", "dailyWeekTabs", "startFar", "startBaseWay",
-  // 0.1.824 デイリーの回す人数を 11-27 のお題から 50 人に D-58e (dailyFifty)。オーナー 11-26「明日から乱数一緒なら50人にしようか100人だとPCが死ぬ」、ブラック 182
-  "dailyFifty",
+  // 0.1.824 デイリーの回す人数を 11-27 のお題から 50 人に D-58e (dailyFifty)。オーナー 11-26「明日から乱数一緒なら50人にしようか100人だとPCが死ぬ」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
   // 0.1.822 指の端末で木の箱の下の ＋ を押しやすく S-147q (plusTap)。オーナー 11-26「OK」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
   // 0.1.821 シミュの削減の外れの差し替えで骨の段の下限を持ち回る S-65c6 (whittleBoneFloor)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
   // 0.1.820 シミュの削減の外れの差し替えで置き石を替えない S-65b ③ (whittleStone)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182 (この行のスイッチは 11-28 に分かれ道ごと片付けた)
