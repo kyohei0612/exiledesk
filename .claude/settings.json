@@ -1,7 +1,6 @@
 {
   "permissions": {
     "deny": [
-      "mcp__claude-in-chrome",
       "Artifact",
       "ArtifactComments",
       "ArtifactData",
