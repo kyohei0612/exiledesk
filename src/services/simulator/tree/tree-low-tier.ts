@@ -44,7 +44,8 @@ export function lowTierAimOf(doc: TreeDoc, b: (Pick<TreeBox, "out" | "junkKey"> 
  * ほかの元素が塞がらないので見ない
  */
 export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKind }, after: StageItem, before?: StageItem, okLow?: ReadonlySet<string>): { why: string; /** 低いティアで付いた狙いの MOD (止まりの窓、スイッチ stopWin) */ mod: string } | null {
-  if (!b.hand || effectOf(b.hand.currency) === "essence" || oc.out === "hit" || oc.out === "lost" || oc.out === "blocked") return null;
+  // 消して付け直す手 (カオスなど、effect swap) は低い段の A を消して ☑ の段で付け直せるので止めず、エンジンの 1 手の結果どおり流す (S-33g ①、11-30 オーナー「カオスオーブの仕組み上ハズレティアをリロールできる」)
+  if (!b.hand || effectOf(b.hand.currency) === "essence" || effectOf(b.hand.currency) === "swap" || oc.out === "hit" || oc.out === "lost" || oc.out === "blocked") return null;
   // (スイッチ lowTierJunk) この手で低い段が付いた人 (打つ前は持っていない) は止めず外れ MOD と同じ扱い = 結果の箱へ。止めるのは前の手で付いていた人だけ (11-16 オーナー「低ティアの扱いってそもそも1つ前に出た時云々じゃないの？」)
   // A を ☑ した手で付いた低い段 (okLow、lowTierOk) は前から持っていても止めない (外れの箱が ↩ で同じカオスへ戻った人、S-33g ①)
   const junkNow = !!before;
