@@ -168,6 +168,8 @@ function setBoneMode(m: "reveal" | "free" | "keep"): void {
   if (m === "free") { veilOn.value = true; boneFree.value = true; checked.value = []; return; }
   boneFree.value = false;
 }
+// 未発現のまま反響を掛けたら狙い無し (すぐ発現) へ移す = 題の反響が決めた手から黙って落ちない (S-32、オーナー 11-30「b」要望 e123cbfd)。外しても丸は戻さない (未発現へは丸で戻す = 反響も外れる)
+watch(omens, (om, was) => { if (boneVeil.value && !veilOn.value && om.includes(ECHO) && !was.includes(ECHO)) setBoneMode("free"); });
 const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => g.modId === x.aim!.modId)) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
 const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (S-33h、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (S-33f) は今のまま
 // 窓で選んだ一般の火・冷気・雷耐性は元素を決めた狙い (eleOne)。完成形の「いずれか」は同じ元素の名前を借りるので、印が無いと「いずれか」に揃えられた (S-10h ⑩、11-23 オーナー「冒涜で火耐性を選ぶとなぜかいずれか耐性と表示される」)
