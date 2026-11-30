@@ -34,7 +34,6 @@ import { TIER } from "../../../state/for-share/tier-word";
 import { isPhoneShape } from "../../../utils/phone-shape";
 import { shownModText } from "./base-values";
 import { modRangeTail } from "./mod-range";
-import { flag } from "../../../web/release-flags";
 
 /**
  * minH: 枠の最低の高さ (px)。動画モードの撮影用で、一番長い時の高さを確保して中身は上詰めにする (手ごとに枠が伸び縮みしない)。
@@ -198,8 +197,8 @@ const rows = computed(() => {
     const st = (r.m as { stats?: string[] }).stats?.[0] ?? (em?.tiers?.[0] as { stats?: string[] } | undefined)?.stats?.[0];
     const ord = st != null ? (STAT_ORDER as Record<string, number>)[st] ?? 1e9 : 1e9;
     const text = b ? modText(b) : modText(r.m);
-    // (U-10d、スイッチ modLine) 行の後ろに薄い字でその MOD 自身の段の幅。木の箱の小さいカード (modsOnly) には出さない
-    const range = flag("modLine") && !props.modsOnly ? modRangeTail(craftStage.data.value, props.item, r.m, text) : null;
+    // (U-10d) 行の後ろに薄い字でその MOD 自身の段の幅。木の箱の小さいカード (modsOnly) には出さない
+    const range = !props.modsOnly ? modRangeTail(craftStage.data.value, props.item, r.m, text) : null;
     return { ...r, text, shown: null as string | null, boosted: !!b, tags, ord, range };
   });
   // 表に無い MOD が 1 つでもあると、表にある物だけ上に来てプレ・サフィが混ざる (ジュエルは表に無い MOD が多い)。その時はプレ → サフィで分ける
