@@ -80,7 +80,7 @@ export function autoTarget(doc: TreeDoc, id: string, j: Judge): string | null {
   return autoTargets(doc, id, j)[0] ?? null;
 }
 /** 手の無い (未設定の) 箱で、ほかの同じ枠の箱の戻り先になれる物 (S-51d を広げる、スイッチ idealJoin) */
-const openTrunk = (t: TreeBox): boolean => !t.hand && !t.back && !t.done && !t.split && !t.merged && !t.noAutoBack && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
+const openTrunk = (t: TreeBox): boolean => !t.hand && !isClashBox(t) && !t.back && !t.done && !t.split && !t.merged && !t.noAutoBack && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
 /** 自動の ↩ の候補 (親 → 浅い段・先に作った箱の順) */
 export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
   const below = new Set(subtree(doc, id)), p = doc.boxes[id]?.parent ?? null;
@@ -100,7 +100,7 @@ export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
 export function linkByContent(doc: TreeDoc, ids: readonly string[], j: Judge): void {
   for (const id of ids) {
     const c = doc.boxes[id];
-    if (!c || c.noAutoBack || c.hand || c.done || c.split || c.out === "branch" || c.out === "start") continue;
+    if (!c || c.noAutoBack || c.hand || c.done || c.split || c.out === "branch" || c.out === "start" || isClashBox(c)) continue; // 「打てない」の枝 (S-33e2) は人が手を置く未設定の箱
     // 外れの道も同じ枠なら自動でつなぐ (11-06 オーナー「同じ枠があったらその枠に打つカレンシーって決まってる」。前は人が手を決めた時の同じ枠探しだけ = S-190b)
     // 人が付けた戻り・setHand の既定の戻り (外れが消えた → 外れの前の箱、自動の印つき) は pruneByContent が見直す
     if (c.back && c.back !== MATCH_BACK) continue;
@@ -236,7 +236,7 @@ function shallowOpenOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const below = new Set(subtree(doc, id)), cmp = shallow(doc);
   const ip = idealPath(doc), onPath = (x: string): boolean => !!ip?.path.has(x);
   // ↩ は無いか id への自動の ↩ だけ (ほかの手のある箱へもう戻っている箱 = そちらが幹なので触らない。前は移しが連鎖して手の無い箱が残った)
-  const open = (t: TreeBox): boolean => !t.hand && !t.done && !t.split && !t.noAutoBack && !t.seen && !t.merged && (!t.back || (t.back === id && !!t.autoBack)) && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
+  const open = (t: TreeBox): boolean => !t.hand && !isClashBox(t) && !t.done && !t.split && !t.noAutoBack && !t.seen && !t.merged && (!t.back || (t.back === id && !!t.autoBack)) && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
   return Object.values(doc.boxes).filter((t) => t.id !== id && open(t) && !below.has(t.id) && cmp(t.id, id) < 0 && !(ip && onPath(id) && !onPath(t.id)) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort(cmp)[0] ?? null;
 }
 /** 箱 y の手と下の枝を x へそのまま移し、y を自動の ↩ x にする (S-51e)。y へ ↩ していた箱は x へ */

@@ -23,7 +23,7 @@ import { seenTo } from "./tree-foresee";
 import { fracKidAims, fracRedoAdd, noMarkFrac, sureFracOn, sureFracRedo, sureFracture, useSureFrac, type FracRedo } from "./tree-sure-frac";
 import { defaultCapDiv } from "./run-price";
 import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-stop";
-import { clashEssOf, clashNetOf, isClashBox } from "./tree-ess-clash";
+import { clashNetOf, isClashBox } from "./tree-ess-clash";
 import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
 import { boxStreams, firstTryRun, mergeRetry, perBoxMode, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
 import { OUT_WORDS } from "./tree-out-words";
@@ -216,9 +216,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
       at = to;
       continue;
     }
-    // エッセンス / 合金の箱の下の「打てない」の箱 (S-33e2、手の無い物): ここで予期せぬ狙い MOD の止まり (作り直し)。カードの段 = 親のエッセンスの箱、付いた手の箱は品の印 (essStopOf) から
-    if (isClashBox(b) && !b.hand) { const ess = clashEssOf(b.junkKey)!, es = essStopOf(data, ess, item, marks), eb = b.parent ?? at; return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, essAt: es?.box ?? eb, oddWhat: { hand: ess, box: eb, ...(es?.mod ? { mod: es.mod } : {}) }, why: { reason: es?.why ?? "", short: es?.why ?? "", item } }); }
-    if (b.back) {
+    if (b.back && !(isClashBox(b) && !b.hand && b.autoBack)) { // 「打てない」の枝 (S-33e2) は自動の ↩ を辿らず未設定の箱で止まる (人が手を置く)
       if (++hops > 1000) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: STOP.loop(), short: STOP.loop(), item } });
       if (b.back === RESTART) {
         item = o.start ? o.start(rng) : startItemOf(data, doc, rng);

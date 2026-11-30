@@ -126,10 +126,14 @@ const eleGoneNos = (k: string | undefined): number[] => {
   return t ? [...t.slice(3).split("R")[0]!].map(Number) : [];
 };
 export const halfHitBox =(b: object): boolean => bothPartOf(useTree().doc.value, b as TreeBox);
-/** エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。% は出さない (オーナー 11-30「％はださんでいいわな」、S-200 ⑥) */
-function clashHead(ess: string): string {
+/**
+ * エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。ハズレ MOD が付く手の箱の下 (own = false、S-33e2 ⑥) は「同じ系統の MOD が付いた」。
+ * % は出さない (オーナー 11-30「％はださんでいいわな」、S-200 ⑥)。予測不可でなく未設定の箱 (オーナー 12-01「未設定だね設定してもらお」)
+ */
+function clashHead(ess: string, own: boolean): string {
   const n = nameOfKey(ess, baseItem.value);
-  return tr(`${n} が打てない (同じ系統の MOD が付いている・予測不可)`, `${n} can't be used (a mod of the same group is on · unpredictable)`);
+  return own ? tr(`${n} が打てない (同じ系統の MOD が付いている)`, `${n} can't be used (a mod of the same group is on)`)
+    : tr(`後の ${n} と同じ系統の MOD が付いた`, `A mod of the same group as the later ${n} was added`);
 }
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
@@ -137,7 +141,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 同格以上 (鍵 hi) は「(同格以上)」を足す (S-33e ⑥)
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
   const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
-  if (ess) return clashHead(ess);
+  if (ess) return clashHead(ess, ph?.currency === ess);
   const lt = lowTierModOf(b.junkKey);
   if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
   if (b.out === "blocked") return sameModHead(b.parent ?? null) + (b.junkKey === "hi" ? tr(" (同格以上)", " (same tier or higher)") : "");

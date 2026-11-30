@@ -71,7 +71,7 @@ export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: 
     if (b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === key) && sameModKids(doc, b, oc.out).some((k) => essenceHold(data, after, k) === hold)) return { out: "blocked", hits: [], ...(key ? { junkKey: key } : {}) };
   }
   // 狙いが低い段で付いた人の行き先の箱は作らない (S-33g ①。11-28 の 3 本目の箱は 11-29 にやめた)
-  return lvKeyed(data, doc, b, clashOutcomeOf(data, doc, b, oc, before), after, aimed); // エッセンス / 合金の箱で同じ系統を持って打てなかった人は「打てない」の箱へ (S-33e2、その箱がある時だけ)
+  return lvKeyed(data, doc, b, clashOutcomeOf(data, doc, b, oc, before, after), after, aimed); // エッセンス / 合金の箱で同じ系統を持って打てなかった人は「打てない」の箱へ (S-33e2、その箱がある時だけ)
 }
 /** 箱 b の手の結果 (「エッセンスと同じ MOD」・削減の枠の振り分けの前の本体) */
 function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {

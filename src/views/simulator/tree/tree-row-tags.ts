@@ -28,6 +28,7 @@ import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tre
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
+import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -237,8 +238,12 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   if (lt) { const fams = new Set(aimFams(d, lt)); for (const m of [...it.prefixes, ...it.suffixes]) if ([...fams].some((f) => famOn(d, m, f))) { if (flag("lowTierBranch") && lowKindOf(d, m, lt) === "low") out.set(m.modId, lowRow(d, { text: "", tone: "bad" }, m, lt)); else out.delete(m.modId); } }
   return out;
 }
-/** 「エッセンスと同じ MOD」の箱 id の品で、兄弟の箱のエッセンス / 合金を塞ぐ系統 (エンジンの E-56) */
+/**
+ * 「エッセンスと同じ MOD」の箱 id の品で、兄弟の箱のエッセンス / 合金を塞ぐ系統 (エンジンの E-56)。
+ * 「打てない」の枝 (S-33e2、鍵 ec:) はその鍵のエッセンス / 合金を塞ぐ系統 (オーナー 12-01「ネームドの同一ファミリーMODが表示されてる？」)
+ */
 function sameModFamilies(d: PatchData, doc: TreeDoc, id: string, it: StageItem): string[] {
-  const p = doc.boxes[doc.boxes[id]?.parent ?? ""];
-  return (p?.outs ?? []).map((o) => doc.boxes[o]?.hand).flatMap((h) => { if (!h || effectOf(h.currency) !== "essence") return []; const v = essenceTierVerdict(d, it, h.currency); return v?.verdict === "blocked" || v?.verdict === "skip" ? v.families : []; });
+  const p = doc.boxes[doc.boxes[id]?.parent ?? ""], ess = clashEssOf(doc.boxes[id]?.junkKey);
+  const keys = ess ? [ess] : (p?.outs ?? []).flatMap((o) => { const h = doc.boxes[o]?.hand; return h ? [h.currency] : []; });
+  return keys.flatMap((k) => { if (effectOf(k) !== "essence") return []; const v = essenceTierVerdict(d, it, k); return v?.verdict === "blocked" || v?.verdict === "skip" ? v.families : []; });
 }
