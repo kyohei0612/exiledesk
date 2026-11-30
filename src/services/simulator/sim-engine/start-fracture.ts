@@ -119,7 +119,9 @@ function socketFor(data: PatchData, base: string, itemLevel: number, aims: reado
   const craftedNeed = aims.filter((m) => isCrafted(data, m)).length + (room.crafted ?? 0);
   while (craftedLimitOf(item) < craftedNeed) {
     const before = craftedLimitOf(item);
-    const r = applyCurrency(data, { ...item, sockets: (item.sockets ?? 0) + 1 }, `rune:${ASTRID}`, rng);
+    // (S-31g3) 空きのソケットがあれば品のまま空きへ差し、空きが無い時だけ 1 足す (規格外 E-76a を超えない)。空き = ソケット − 差したルーン − 後のルーンの MOD に空けておく数
+    const free = (item.sockets ?? 0) - (item.augments?.length ?? 0) - (room.runes ?? 0);
+    const r = applyCurrency(data, free > 0 ? item : { ...item, sockets: (item.sockets ?? 0) + 1 }, `rune:${ASTRID}`, rng);
     if (!r.applied || craftedLimitOf(r.item) <= before) break;
     item = r.item;
     runes.push({ en: ASTRID, why: "astrid" });
