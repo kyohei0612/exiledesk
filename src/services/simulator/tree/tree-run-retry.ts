@@ -53,7 +53,7 @@ export interface RetryPart {
   goalAt?: string; essAt?: string; ltAt?: string; oddWhat?: OddWhat;
   /** やり直す前に予期せぬ狙い MOD で止まった所 (古い順。結果のまとめの「予期せぬ狙い MOD で止まった」の数えに残す) */
   retried?: Array<{ goalAt?: string; essAt?: string; ltAt?: string; oddWhat?: OddWhat }>;
-  /** 確定フラクチャーで足した始まりの品の数と箱ごとの作り直し分 (S-43a・S-70d。やり直しの前の分も足す) */
+  /** 確定フラクチャーで足した始まりの品の数と箱ごとの作り直し分 (S-43a・S-70d。100 人のやり直しの前の分は足さない = S-33g ③) */
   redo?: number; fracRedo?: Record<string, { div: number; items: number }>;
 }
 
@@ -65,11 +65,17 @@ const addFracRedo = (a: RetryPart["fracRedo"], b: RetryPart["fracRedo"]): NonNul
   for (const m of [a, b]) for (const [id, f] of Object.entries(m ?? {})) { const o = (out[id] ??= { div: 0, items: 0 }); o.div += f.div; o.items += f.items; }
   return out;
 };
-/** 止まった前の挑戦 prev とやり直した挑戦 next を 1 人分に足す (費用・使った物・通った道は足し、止まった所は retried に残す) */
-export function mergeRetry<P extends RetryPart>(prev: P, next: P): P {
+/**
+ * 止まった前の挑戦 prev とやり直した挑戦 next を 1 人分にする。止まった所は retried に残す。
+ * 100 人回し (S-33g ③): やり直しは費用に入れない = 費用・使った物・通った道・作り直し・確定フラクチャーは最後の 1 回分だけ
+ * (11-30 オーナー「フラクチャーに関してもやり直しは費用に含めない」「２はやっていいね 絶対おかしいからね」)。
+ * keep = 1 人目の挑戦 (S-72c) は前のとおり足す (作り直しの回数・打ち止めの神に数える)
+ */
+export function mergeRetry<P extends RetryPart>(prev: P, next: P, keep = false): P {
+  const stop = { ...(prev.goalAt ? { goalAt: prev.goalAt } : {}), ...(prev.essAt ? { essAt: prev.essAt } : {}), ...(prev.ltAt ? { ltAt: prev.ltAt } : {}), ...(prev.oddWhat ? { oddWhat: prev.oddWhat } : {}) };
+  if (!keep) return { ...next, odd: new Set([...prev.odd, ...next.odd]), retried: [...(prev.retried ?? []), stop, ...(next.retried ?? [])] };
   const uses = { ...prev.uses };
   for (const [k, n] of Object.entries(next.uses)) uses[k] = (uses[k] ?? 0) + n;
-  const stop = { ...(prev.goalAt ? { goalAt: prev.goalAt } : {}), ...(prev.essAt ? { essAt: prev.essAt } : {}), ...(prev.ltAt ? { ltAt: prev.ltAt } : {}), ...(prev.oddWhat ? { oddWhat: prev.oddWhat } : {}) };
   return {
     ...next, cost: prev.cost + next.cost, uses, restarts: prev.restarts + next.restarts + 1, odd: new Set([...prev.odd, ...next.odd]),
     visits: [...prev.visits, ...next.visits.map((v) => ({ ...v, cost: v.cost + prev.cost }))],
@@ -87,7 +93,7 @@ export function firstTryRun<P extends RetryPart>(one: () => P, capDiv: number, c
   let p = one();
   for (let k = 0; p.end === "stuck" && (p.goalAt || p.essAt || p.ltAt); k++) {
     if (p.cost > capDiv || k >= capSteps) return { ...p, end: "capped" } as P;
-    p = mergeRetry(p, one());
+    p = mergeRetry(p, one(), true);
   }
   return p;
 }

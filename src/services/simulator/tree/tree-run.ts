@@ -442,7 +442,7 @@ export function* runTreeSteps(data: PatchData, doc: TreeDoc, opts: TreeRunOpts):
   const every = Math.max(1, opts.every ?? 10);
   for (let i = 0; i < opts.n; i++) {
     // 細切れの時は 1 区切りごとに holdDocSig で包む (覚えは捨てて作り直すだけ = 結果は同じ)。無ければ今までどおり 1 人を一気に
-    // 予期せぬ狙い MOD で止まった人は最初からやり直す (S-33g ②、スイッチ goalRetry。同じ乱数の列の続き・費用は足す・1 人 3 回まで、tree-run-retry)
+    // 予期せぬ狙い MOD で止まった人は最初からやり直す (S-33g ②、スイッチ goalRetry。同じ乱数の列の続き・費用は最後の 1 回分だけ・1 人 10 回まで、tree-run-retry)
     const pick = opts.perBox ? boxStreams(opts.seed, i, doc, perBoxMode(opts.perBox)) : null;
     let p: Person | null = null;
     do {
