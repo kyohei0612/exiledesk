@@ -1,8 +1,11 @@
 {
+  "0.1.849": [
+    "シミュの木で、狙いの MOD で埋まった品にエッセンスや合金を打って狙いが入れ替わった時、付いた MOD がその後の手で外れ扱いになる不具合を直しました"
+  ],
   "0.1.848": [
-    "In the simulator tree, hovering a box no longer lights up where it returns to; it now highlights the lines going into and out of that box. The return target and its dotted line show only when you hover the green copy card under a returning box (the return target's next move)",
-    "Fixed the simulator tree dropping the Omen of Abyssal Echoes and wiping the steps below when it was applied to an Unrevealed Desecration craft and confirmed. Applying Echoes now switches the craft to No target (reveal right away) and keeps the omen",
-    "Fixed the simulator tree creating unreachable unpredictable boxes under crafts like Exalted Orbs, which showed the previous item without the added modifier. Boxes for unpredictable results caused by a modifier from the same family as an Essence now appear only where the Essence is applied"
+    "シミュの木で、箱にカーソルを合わせても戻り先が光らず、その箱に出入りする線が光るように。戻り先と点線は、戻る箱の下の緑の写しの札にカーソルを合わせた時だけ出ます (戻り先の次の手)",
+    "シミュの木で、未発現の冒涜のクラフトに「反響のお告げ」を使って確定すると、お告げが落ちて下の手順が消える不具合を直しました。反響を使うと、クラフトが「狙い無し (すぐ発現)」に切り替わり、お告げも残ります",
+    "シミュの木で、エクスアルテッドオーブなどのクラフトの下に、付いた MOD の無い前の品を見せる、行き着けない予測不可の箱ができる不具合を直しました。エッセンスと同じ系統の MOD による予測不可の箱は、エッセンスを打つ所にだけ出ます"
   ],
   "0.1.847": [
     "シミュレーターのツリーで、消去の結果に起こらない箱が残り、その先が未設定になることがあったのを直しました"

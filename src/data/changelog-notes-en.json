@@ -1,8 +1,11 @@
 {
+  "0.1.849": [
+    "Fixed a bug in the Simulator tree where, after using an Essence or Alloy on an item full of target mods (swapping one target for another), the newly added mod was treated as an unwanted mod in later steps."
+  ],
   "0.1.848": [
-    "",
-    "",
-    ""
+    "In the simulator tree, hovering a box no longer lights up where it returns to; it now highlights the lines going into and out of that box. The return target and its dotted line show only when you hover the green copy card under a returning box (the return target's next move)",
+    "Fixed the simulator tree dropping the Omen of Abyssal Echoes and wiping the steps below when it was applied to an Unrevealed Desecration craft and confirmed. Applying Echoes now switches the craft to No target (reveal right away) and keeps the omen",
+    "Fixed the simulator tree creating unreachable unpredictable boxes under crafts like Exalted Orbs, which showed the previous item without the added modifier. Boxes for unpredictable results caused by a modifier from the same family as an Essence now appear only where the Essence is applied"
   ],
   "0.1.847": [
     "Fixed the simulator tree sometimes keeping an annul result that can't happen, leaving an unset box below it"

@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.849 シミュの木で、狙いで埋まった品にエッセンス / 合金を打って狙いが入れ替わった時、付いた MOD を狙いとして数える S-29 (essenceGot、要望 68b12174・0a4d8bf7)。オーナー 11-30「しゅうせいごだして」
+  "essenceGot",
   // 0.1.846 シミュの木の上の帯の並べ直し S-94k3 ④ (runBarB、0.1.845 で出し忘れ)。オーナー 11-29「帯はB」
   "runBarB",
   // 0.1.845 デイリーの挑戦の画面の上の形 B D-40c (dailyTopB)・シミュの木の上の帯「鍛冶場の火」S-94n・U-86 (simForge)・シミュの木の箱の仕上げ S-28n ④・S-142s3 (backAll・boxHandOff)・MOD 一覧の窓のルーンの札に ON / OFF U-12n (runeMix)。オーナー 11-28「おk 入れて」・11-29「UI一旦入れようか」「おk 両方入れて」・11-29 夜「おｋ」「まぁいいだろ　出して」
