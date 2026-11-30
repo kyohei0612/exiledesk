@@ -258,7 +258,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
     for (let m = 0; m < 4; m++) { const lv = Object.keys(d.boxes).filter((id) => !!lvPart(d.boxes[id]!.junkKey) && !placed.has(id)); if (!lv.length) break; yield* replay(lv); }
     linkLeftovers(data, d); mergeIntoBacked(data, d);
   }
-  syncEssClash(data, d); // 後のエッセンス / 合金と同じ系統が付いた予測不可の枝 (S-33e2。決めを打ち直し終えた木で)
+  syncEssClash(data, d); // エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2。決めを打ち直し終えた木で)
   fillHeldHi(d); // ヒネコラで持つ削減の「高い」の枠は既定で打たない (S-39 ②b、11-11)
   linkAllSameHi(d); // 「エッセンスと同じ MOD (同格以上)」は押していなければ既定の統合 (保存・見直しで外れていても、S-33e ⑥)
   // (S-51h、スイッチ hitJoin) 全部そろった木で、別の道の同じ中身の当たりの箱 (完成の箱も) を木の並びで前へまとめ、空いた ↩ の候補を付け直す (手を決めた時と同じ)

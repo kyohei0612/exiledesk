@@ -403,7 +403,7 @@ export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
   if (addArrivedOuts(data, d).length) link();
   if (dropLowTierBoxes(d)) link(); // 人の決めの無い低ティアの箱は消す (S-33g ①、11-28 の自動の箱は 11-29 にやめた)
   if (dropStaleOuts(data, d)) link(); // 消去の手の誰も来ない古い結果の箱 (今の数えにも無い・下に人の決めが無い) は消す (S-28g ⑧、11-30)
-  if (syncEssClash(data, d)) link(); // 後のエッセンス / 合金と同じ系統が付いた予測不可の枝 (S-33e2)
+  if (syncEssClash(data, d)) link(); // エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2)
   dropUnplayable(data, d);
   pinDivineMisses(d);
   for (const b of Object.values(d.boxes)) if (b.done === "main" && !auto) b.doneNow = true;

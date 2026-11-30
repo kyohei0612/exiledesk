@@ -1,59 +1,51 @@
 /**
- * tree-ess-clash-sync.ts — 「<エッセンス> と同じ系統が付いた」予測不可の枝 (S-33e2、鍵 ec:) をそろえる。整理 (S-201 ①) のたび・開いた時に、
- * 手のある箱ごとに要る箱 (services の tree-ess-clash-need が決める) を未設定の箱で足し、要らない物は人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す。
- * 先に本線 (エッセンス以外の手の箱) をそろえ、配置を出し直してから網 (エッセンス / 合金の箱) を見る = 本線へ行った人の形を網で 2 重に数えない。
- * オーナー 11-30「ハズレMODの枠の横に枝として枠増やすしかないよなまず」
+ * tree-ess-clash-sync.ts — エッセンス / 合金を打つ箱の下の「<エッセンス> が打てない (同じ系統の MOD が付いている)」の枝 (S-33e2、鍵 ec:) をそろえる。
+ * 整理 (S-201 ①) のたび・開いた時に、エッセンス / 合金の箱ごとに、同じ系統の MOD を持って打てない品が着きうれば (tree-ess-clash-arrive) 未設定の箱で足し、
+ * 要らない物は人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す。エッセンス / 合金でない手の下に残った物 (前の版) は決めがあっても消す。
+ * オーナー 11-30「エッセンスをつける時にそのハズレMODを見て、枝を作る」「案 A」
  */
 import type { PatchData } from "../../../services/craft-stage/engine";
-import { drop, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { drop, subtree, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
-import { RESTART } from "../../../services/simulator/tree/tree-shape";
-import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
+import { frameOfDoc, type FrameTree } from "../../../services/simulator/tree/tree-frame";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
-import { clashKey, isClashBox } from "../../../services/simulator/tree/tree-ess-clash";
-import { clashNeeds } from "../../../services/simulator/tree/tree-ess-clash-need";
+import { clashEssOf, clashKey, clashOn, isClashBox } from "../../../services/simulator/tree/tree-ess-clash";
+import { clashArriveOf } from "../../../services/simulator/tree/tree-ess-clash-arrive";
 
-/** 箱 b の下の鍵 ec: の箱を keys にそろえる。木を変えたら true */
-function syncOne(d: TreeDoc, b: TreeBox, keys: ReadonlySet<string>): boolean {
-  let changed = false;
-  for (const o of [...b.outs]) {
-    const c = d.boxes[o];
-    if (!c || !isClashBox(c) || keys.has(c.junkKey!) || c.hand || (c.back && !c.autoBack) || c.done) continue;
-    drop(d, [c.id]); b.outs = b.outs.filter((x) => x !== c.id); changed = true;
-  }
-  for (const k of keys) {
-    const have = b.outs.map((o) => d.boxes[o]).find((c) => isClashBox(c) && c!.junkKey === k);
-    if (have) { if (have.autoBack && have.back === RESTART && !have.hand) { have.back = null; delete have.autoBack; changed = true; } continue; } // 前の版の自動の ↩ スタートは外して未設定に戻す
-    addOut(d, b.id, "blocked", k); changed = true; // 普通の未設定の箱 (他の外れの箱と同じ。100 人回しはここで止まる = tree-run)
-  }
-  return changed;
+/**
+ * エッセンス / 合金の箱 id に同じ系統の MOD を持って打てない品が着きうるか (tree-ess-clash-arrive)。代表の出せない箱は見ない。
+ * 代表そのものが打てない箱 (上の箱の選び直しで置けなくなった手) は箱を出さず、ほかの打てない手と同じ印と最終チェックの知らせ (S-107c、tree-frame-check の cantHandOf)
+ */
+function needed(data: PatchData, d: TreeDoc, id: string, fr: FrameTree): boolean {
+  const f = fr.frames.get(id);
+  if (!f || f.note || clashOn(data, f.item, d.boxes[id]!.hand!.currency)) return false;
+  const pf = fr.frames.get(d.boxes[id]!.parent ?? "");
+  return !!clashArriveOf(data, d, id, pf && !pf.note ? pf : undefined, f.alts ?? []);
 }
-type Want = Map<string, Set<string>>;
-/** 本線 (ess = false) か網 (ess = true) の箱を全部そろえる (見る間は木を変えない)。want = 前に数えた要る箱 (同じ木ならそのまま使う) */
-function syncPart(data: PatchData, d: TreeDoc, ess: boolean, memo?: Want): { changed: boolean; want: Want } {
-  let want = memo;
+/** 見る間は木を変えない。同じ木 (署名が同じ) なら覚えた答えを使う (見本・道の辿りは箱ごとに重い) */
+const memo = new WeakMap<PatchData, Map<string, Map<string, string>>>();
+/** 木を変えたら true */
+export function syncEssClash(data: PatchData, d: TreeDoc): boolean {
+  const m = memo.get(data) ?? memo.set(data, new Map()).get(data)!, sig = JSON.stringify(d);
+  let want = m.get(sig);
   if (!want) {
-    const fr = ess ? frameOfDoc(data, d) : null;
-    want = new Map<string, Set<string>>();
-    for (const b of Object.values(d.boxes)) if (b.hand && (effectOf(b.hand.currency) === "essence") === ess) want.set(b.id, new Set(clashNeeds(data, d, b.id, fr?.frames.get(b.id)?.alts ?? []).map((x) => clashKey(x.ess))));
+    const fr = frameOfDoc(data, d);
+    want = new Map();
+    for (const b of Object.values(d.boxes)) if (b.hand && effectOf(b.hand.currency) === "essence" && needed(data, d, b.id, fr)) want.set(b.id, clashKey(b.hand.currency));
+    if (m.size >= 8) m.delete(m.keys().next().value!);
+    m.set(sig, want);
   }
   let changed = false;
   for (const b of Object.values(d.boxes)) {
-    if (b.hand && (effectOf(b.hand.currency) === "essence") !== ess) continue;
-    if (!b.hand && ess) continue; // 手の無い箱に残った物は本線の回で消す
-    if (syncOne(d, b, want.get(b.id) ?? new Set())) changed = true;
+    const k = want.get(b.id);
+    for (const o of [...b.outs]) {
+      const c = d.boxes[o];
+      if (!c || !isClashBox(c) || c.junkKey === k) continue;
+      // 親の手のエッセンス / 合金でない箱 (前の版で前の手の横に足した物) は人の決めがあっても下ごと消す (オーナー 11-30「バグルールは削除」。開き直しでは作られず、置いた手は木の途中の余りとして外れる = S-107d)
+      if (clashEssOf(c.junkKey) === b.hand?.currency && (c.hand || (c.back && !c.autoBack) || c.done)) continue;
+      drop(d, subtree(d, c.id)); b.outs = b.outs.filter((x) => x !== c.id); changed = true;
+    }
+    if (k && !b.outs.some((o) => d.boxes[o]?.junkKey === k && isClashBox(d.boxes[o]))) { addOut(d, b.id, "blocked", k); changed = true; } // 普通の未設定の箱 (100 人回しはここで止まる = tree-run)
   }
-  return { changed, want };
-}
-/**
- * 同じ木 (署名が同じ) で数え直さない = 見本・エンジンの枝の数え・道の辿りは箱ごとに重く、作り直しと手を決めるたびに毎回やっていた (オーナー 11-30「ツリー重くなった」)。
- * 署名ごとに 2 回 (本線・網) の要る箱を覚え、同じ木ならそれをそのまま当てる (木の変え方は同じ)
- */
-const memo = new WeakMap<PatchData, Map<string, [Want, Want]>>();
-/** 木を変えたら true */
-export function syncEssClash(data: PatchData, d: TreeDoc): boolean {
-  const m = memo.get(data) ?? memo.set(data, new Map()).get(data)!, sig = JSON.stringify(d), hit = m.get(sig);
-  const a = syncPart(data, d, false, hit?.[0]), b = syncPart(data, d, true, hit?.[1]);
-  if (!hit) { if (m.size >= 8) m.delete(m.keys().next().value!); m.set(sig, [a.want, b.want]); }
-  return a.changed || b.changed;
+  return changed;
 }
