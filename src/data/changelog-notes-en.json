@@ -1,4 +1,7 @@
 {
+  "0.1.850": [
+    "Fixed a bug in the Simulator tree where moves (and everything beneath them) placed in an unpredictable box such as \"Can't use Transcendent Alloy\" disappeared and showed as \"Not set\" after saving and reopening."
+  ],
   "0.1.849": [
     "Fixed a bug in the Simulator tree where, after using an Essence or Alloy on an item full of target mods (swapping one target for another), the newly added mod was treated as an unwanted mod in later steps."
   ],
