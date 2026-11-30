@@ -11,7 +11,6 @@ import { runPrice, runShown } from "../../services/simulator/tree/run-price";
 import { sampleOf } from "../../services/simulator/tree/tree-sample";
 import { aimModHit, unmetAims } from "../../services/simulator/tree/tree-hit";
 import type { StageItem, StageMod } from "../../services/craft-stage/engine";
-import { flag } from "../../web/release-flags";
 import { easyNewOn, newJudgeNow, setJudgeDay } from "./daily-judge-day";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { rebuildTree } from "../simulator/tree/tree-rebuild";
@@ -28,13 +27,13 @@ import type { TopicQuality } from "./daily-quality";
 
 /** 回す人数 (S-70 の RUN_N と同じ) */
 export const RUN_N = 100;
-/** 回す人数を 50 人にした期間の最初と最後のお題の日 (D-58e、スイッチ dailyFifty)。この間のお題だけ 50 人 (締めた日の検算の数を変えない)、前後の日は 100 人 */
+/** 回す人数を 50 人にした期間の最初と最後のお題の日 (D-58e)。この間のお題だけ 50 人 (締めた日の検算の数を変えない)、前後の日は 100 人 */
 export const FIFTY_FROM = "2026-11-27";
 export const FIFTY_UNTIL = "2026-11-29";
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題を回す人数。挑戦の画面・提出の確かめ・16:00 の検算が同じここを見る */
 export const runNOf = (day?: string): number => {
   const d = (day ?? "").replace(/^d/, "");
-  return flag("dailyFifty") && d >= FIFTY_FROM && d <= FIFTY_UNTIL ? 50 : RUN_N;
+  return d >= FIFTY_FROM && d <= FIFTY_UNTIL ? 50 : RUN_N;
 };
 
 /**

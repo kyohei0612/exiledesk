@@ -19,7 +19,6 @@ import { cleanQuality, qualityOfSnap, qualityOn, topicQuality, type TopicQuality
 import { topicCard } from "../src/views/daily/daily-topic-card";
 import { easyAims } from "../src/views/daily/daily-gen";
 import { seedOfDay } from "../server/live/src/daily/time";
-import { flag } from "../src/web/release-flags";
 /** お題の知らせの絵の元 (D-85b)。手元の確かめが同じ関数で作れるよう出す */
 export { topicCard };
 export { loadPatchSync } from "./_htc-bridge-entry";
@@ -214,14 +213,10 @@ export type RollOut = { body: Record<string, unknown>; log: string[] };
 
 /**
  * 箱からお題の投稿を 1 つ選ぶ (D-84 ①②)。① その日の予定のベースの投稿 ② 無ければ箱の全部。
- * スイッチ dailyBoxDraw の下では、①② とも候補の中からお題の日の種 (seedOfDay = お題の種と同じ式) で抽選する = 同じ日・同じ候補なら直す口 (--redo) でも同じ投稿、日が替われば別の目 (D-84b、オーナー 11-28「クラフト箱は本当にランダム？提出順になってる気がするが」)。
- * 閉じている間は前の形 = ① は提出の一番前、② は日の番号の式
+ * ①② とも候補の中からお題の日の種 (seedOfDay = お題の種と同じ式) で抽選する = 同じ日・同じ候補なら直す口 (--redo) でも同じ投稿、日が替われば別の目 (D-84b、オーナー 11-28「クラフト箱は本当にランダム？提出順になってる気がするが」)
  */
-export function pickBox<T extends { b: { item: string } }>(box: readonly T[], base: string | null, day: string, no: number): T | null {
+export function pickBox<T extends { b: { item: string } }>(box: readonly T[], base: string | null, day: string): T | null {
   const same = base ? box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === base) : [];
-  // 出す前に 1 回だけ新しい引き方で置き直す時は DAILY_BOX_DRAW=1 (直す口 --redo と一緒、オーナー 11-28「今回のクラフト箱も再度抽選で決めてくれ」)
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DAILY_BOX_DRAW === "1";
-  if (!flag("dailyBoxDraw") && !env) return same[0] ?? (box.length ? box[Math.abs(Math.imul(no, 2654435761)) % box.length]! : null);
   // 候補は id の順に並べてから引く (箱の並びは直す口で戻した投稿が前に来るなどで替わるので、並びに引きの目を左右させない)
   const from = [...(same.length ? same : box)].sort((x, y) => ((x.b as { id?: string }).id ?? "").localeCompare((y.b as { id?: string }).id ?? ""));
   // 日の種は似た字の日どうしで下の桁が偏るので、かき混ぜてから割る (murmur3 の仕上げ)
@@ -348,7 +343,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const planned = plan.find((p) => p.day === inp.target);
     const day = planned ? toFull(planned) : null;
     const box = checkedBox.filter((x) => x.status === "ok" && x.b.created < startAt(no) && boxModsOk(data, (JSON.parse(x.b.item) as { base: string }).base, x.aims)); // 箱は D-14e (スイッチ dailyBoxAnyMods の下では数を問わない)
-    const pick = pickBox(box, day?.base ?? null, inp.target, no);
+    const pick = pickBox(box, day?.base ?? null, inp.target);
     // 抽選の候補を記録に残す (D-84b。どの投稿の中から引いたかを後から見られるように)
     log.push(`箱の候補 ${box.length} (予定のベース ${day?.base ?? "なし"} と同じ ${box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === day?.base).length}): ${box.map((x) => `${x.b.id} ${(JSON.parse(x.b.item) as { base: string }).base}`).join("・")}`);
     if (pick) {
