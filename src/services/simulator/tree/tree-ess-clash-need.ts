@@ -10,8 +10,10 @@ import type { PatchData, StageItem } from "../../craft-stage/engine";
 import type { TreeBox, TreeDoc } from "./tree-model";
 import { effectOf, engineOmens } from "./tree-hands";
 import { stepOutsShared } from "./tree-step-memo";
-import { sampleOf } from "./tree-sample";
-import { clashEssOf, clashModOf as clashModRaw, isClashBox, SIDE_OUTS } from "./tree-ess-clash";
+import { aimsOf, sampleOf } from "./tree-sample";
+import { aimedOfSample } from "./tree-judge";
+import { boxOutcomeOf } from "./tree-outcome";
+import { clashEssOf, clashKey, clashModOf as clashModRaw, isClashBox, SIDE_OUTS } from "./tree-ess-clash";
 
 type Hand = NonNullable<TreeBox["hand"]>;
 /** clashNeeds の 1 回の呼びの間だけ、同じ品・同じ鍵の答えを覚える (エッセンスの MOD 一覧の組み立てが重い。呼びの間に品は書き換わらない) */
@@ -82,10 +84,20 @@ export function clashNeeds(data: PatchData, doc: TreeDoc, bId: string, alts: rea
     return lows.get(ess)!;
   };
   const out: ClashNeed[] = [];
+  const aims = aimsOf(data, doc), aimed = aimedOfSample(doc, bId, s.item);
+  /**
+   * 結果 o がこの箱へ行く人か (回す・配置と同じ行き先 boxOutcomeOf で外れ側 = 当たり・狙いが消えた・ほかの塞がったでない)。
+   * 当たりの MOD そのものが同じ系統の時 (移動スピードの狙いが付いた = 当たりの箱へ行く) も数えていて、誰も来ない箱が親の見本のまま残った
+   * (11-29 猫ごたつ さんの要望 0d3d48df・676505f0: 高貴の下の「移動スピードのエッセンスと同じ系統」の箱、その下の手の結果も全部親と同じ見本)
+   */
+  const toSide = (o: { item: StageItem }, ess: string): boolean => {
+    const oc = boxOutcomeOf(data, doc, b, s.item, o.item, aims, aimed);
+    return oc.out === "blocked" ? oc.junkKey === clashKey(ess) : !SIDE_OUTS.has(oc.out);
+  };
   for (const [ess, h] of essOnPath(data, doc, b, lowOf, keys, clashModOf)) {
     if (clashModOf(data, s.item, ess)) continue; // 打つ前から塞がっている = この手で付いたのではない (② の網が受ける)
     let p = 0;
-    for (const o of r) if (!o.void && clashModOf(data, o.item, ess)) p += o.p * refusedP(data, o.item, h);
+    for (const o of r) if (!o.void && clashModOf(data, o.item, ess) && toSide(o, ess)) p += o.p * refusedP(data, o.item, h);
     if (p > 0) out.push({ ess, p }); // エンジンの枝の重み (打てない枝 void も入れて合計 1) をそのまま足す
   }
   return out;

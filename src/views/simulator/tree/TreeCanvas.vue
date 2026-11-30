@@ -66,6 +66,8 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, "");
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
+/** (S-146b ④) 乗せている同じ枠の次の手の写しの札 (その ↩ の箱の id)。戻り先の照らしはこの札だけ (箱に乗せた時は繋がる線の強調 = hoverBox、オーナー 11-30) */
+const hoverCopy = ref<string | null>(null);
 /** (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先が手を持つ時だけ) */
 const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
@@ -109,11 +111,11 @@ const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: nu
 const sizes = usePaneSizes(root, PANE_HOLD, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
 const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
 /**
- * (linkChipHover) ↩ を持つ描いた箱 (「↩ n 段目へ戻る」の枠) に乗せた時も、手の札と同じく戻り先を照らし、箱の上の辺から青い弧で引っ張る
- * (11-16 オーナー「前の段に戻るは青線で引っ張るんでしょライトアップして　手の札と枠両方実装しないとダメじゃね」)
+ * (linkChipHover) 同じ枠の次の手の写しの札 (↩ の箱の下) に乗せた時、その ↩ の箱と戻り先を照らし、弧で引っ張る
+ * (11-16 オーナー「手の札と枠両方実装しないとダメじゃね」→ 11-30「手の札だけでいいこの表示は、枠の方ホバーは繋がり先が見たいから線の強調表示でいいよ」= 箱に乗せた時は出さない)
  */
 const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
-  const b = hoverBox.value ? doc.value.boxes[hoverBox.value] : undefined, to = b && !foldCard(sf.folds.value, b.id) ? backSpotOf(doc.value, b.id) : null; // (S-28h2) 重ねの中の戻り先は表の箱へ着ける
+  const b = hoverCopy.value ? doc.value.boxes[hoverCopy.value] : undefined, to = b && !foldCard(sf.folds.value, b.id) ? backSpotOf(doc.value, b.id) : null; // (S-28h2) 重ねの中の戻り先は表の箱へ着ける
   if (!b || !to || to === b.id) return null;
   const p = posOf(b), q = posOf(doc.value.boxes[to]!), up = q.y < p.y, k = inv.value;
   // (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱は戻り先と同じ枠の扱い = 緑の弧 (写しの札の下の縁から)
@@ -231,7 +233,7 @@ const HEAD_TAG = 14;
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
         <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="e.backOnly && (BACK_UNDER || hoverChip !== e.id) ? e.backs : 0" :back-steps="e.backSteps" :back-side="e.backSide" :under="BACK_UNDER" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
         <!-- (S-142s の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手の写し。押すと戻り先の手を替える -->
-        <TreeBackCopy v-for="c in backCopies" :key="`copy-${c.id}`" v-bind="c" :gap="COPY_GAP" :inv="chipInv" :off="hand" @open="panel = { kind: 'hand', id: c.id }" @hover="(on: boolean) => (hoverBox = on ? c.id : hoverBox === c.id ? null : hoverBox)" />
+        <TreeBackCopy v-for="c in backCopies" :key="`copy-${c.id}`" v-bind="c" :gap="COPY_GAP" :inv="chipInv" :off="hand" @open="panel = { kind: 'hand', id: c.id }" @hover="(on: boolean) => (hoverCopy = on ? c.id : hoverCopy === c.id ? null : hoverCopy)" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->
         <button v-for="b in rv.done.value ? passes.filter((x: Box) => !x.hand && !x.back) : []" :key="`pass-${b.id}`" type="button" data-tree-pass-next :data-box-id="b.id" class="nodrag nopan pointer-events-auto absolute z-[5] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/70 bg-[#1d1812] text-amber-200 hover:bg-amber-500/30"
           :class="viewOnly || hand ? '!pointer-events-none opacity-60' : ''" :style="{ left: `${posOf(b).x + BOX_W / 2}px`, top: `${posOf(b).y}px`, scale: String(inv) }" :title="tr('次に打つ手を足す', 'Add the next craft')" @click="startLink(b)"><Icon name="plus" class="size-4" /></button>
