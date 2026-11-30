@@ -23,7 +23,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.839 シミュの帯の 2 行目を最終チェック〜白紙の 1 列の組に S-94k3 (barOne)・上のタブでエミュ・シミュを最初から U-27・U-28・M-03 (tabFresh)・デイリーのお題の完成形のカードの下に刺すルーンの 1 行 D-37e4 (dailyRuneLine)。オーナー 11-28「修正やから終わったら出して」、ブラック 198
   "barOne", "tabFresh", "dailyRuneLine",
   // 0.1.837 シミュの 2 周目の要確認を 1 つに・「2 周目はここから」の札 S-201g ⑥⑦ (lapTwo)・狙いが低いティアで付いた時の行き先の箱 S-33g ①④ (lowTierBranch)・予測不可のカードから不具合を送る S-72h (oddSend)・デイリーの X シェアを順位のスコアで D-38 (dailyShareScore)・消去の自動の戻りと戻る枝を分けて描く S-28n・S-201g ⑧ (annulBack)・同じ中身の完成の箱を前へまとめる S-51h (hitJoin)・1 人目無しのヨーイドン S-72d2 (readyGo)。オーナー 11-29「だして」、ブラック 196
-  "lapTwo", "lowTierBranch", "oddSend", "dailyShareScore", "annulBack", "hitJoin", "readyGo",
+  "lapTwo", "lowTierBranch", "dailyShareScore", "annulBack", "hitJoin", "readyGo",
   // 0.1.836 シミュの削減周り = 木を開き直しても削減の結果の箱を作り直す S-65c8 (whittleRefill)・発現させた置き石をほかの狙いと同じに S-27e2・S-33 (revealKeep、要望 497b2edc)・削減の手前の枠の比べる相手に行き先の札 S-65c9 (whittleGone)・倍率の道具をミニマップの枠の下に・最初は閉じる S-78f3 (mapBelow)。オーナー 11-28 深夜「札おｋ」「出せる奴だしておｋ」、ブラック 195
   "whittleRefill", "revealKeep", "whittleGone", "mapBelow",
   // 0.1.835 貼り付けで積み上げた元素耐性の行を読み、完成の判定を狙いと MOD の 1 対 1 に S-08l・E-73a (eleStack)・デイリーの 2 コースの日の順位の窓と諦めをコースごとに D-50c2 (peekCourse、要望 7691bc31)。オーナー 11-28「1おｋ」「おｋ」「出して」、ブラック 194
