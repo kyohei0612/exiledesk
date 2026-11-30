@@ -1,18 +1,17 @@
 <!--
-  TreeHandDoneBtn.vue — 次に打つ手の窓の「MOD 一覧」の右の「完成」(S-145i、スイッチ handDone)。
+  TreeHandDoneBtn.vue — 次に打つ手の窓の「MOD 一覧」の右の「完成」(S-145i)。
   その箱が「完成にする」を付けられる時だけ出す (灰色にしない)。押すと箱の「完成」と同じ (親が受けて窓を閉じる)
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { useTree } from "./use-tree";
 import { handDoneShown } from "./tree-hand-done";
 
 const props = defineProps<{ boxId: string }>();
 const emit = defineEmits<{ done: [] }>();
 const t = useTree();
-const shown = computed(() => flag("handDone") && handDoneShown(t.doc.value, props.boxId));
+const shown = computed(() => handDoneShown(t.doc.value, props.boxId));
 </script>
 
 <template>

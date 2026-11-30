@@ -20,7 +20,7 @@ import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tre
 import { goalCut, isWhittleHand, lvClassOf, lvPart, revealKeepOn, whittleAimed } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { dualOn, goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
+import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
 import { fluxAimed, fluxOn } from "./tree-flux"; import { onceRune } from "./tree-rune-held"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux";
@@ -155,8 +155,8 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
 export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string>, eleJunk = false): { keys: Set<string>; miss: MissAims; body: string } {
   // (S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
   const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, [...goals, ...stonesOn(data, doc, it)]);
-  const keys = new Set<string>(), dupN = new Map<string, number>(), dual = dualOn(); // (S-60・S-27g、スイッチ dualMod) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
-  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) { const mk = markOf(doc, g); if (dual && keys.has(mk) && !m.unrevealed) { const n = (dupN.get(mk) ?? 1) + 1; dupN.set(mk, n); keys.add(`${mk}×${n}`); } keys.add(mk); } const w = g && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); if (g && m.abyssMark) keys.add(`${markOf(doc, g)}@${m.side === "prefix" ? "p" : "s"}`); } // (S-60) 名前の印のうちアビサルロードの紋章だけはどちらの側にも付く (E-52) ので「印@p」「印@s」も入れる = 側違いは別の中身 (r/P0faWp98)。(スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
+  const keys = new Set<string>(), dupN = new Map<string, number>(); // (S-60・S-27g) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
+  for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) { const mk = markOf(doc, g); if (keys.has(mk) && !m.unrevealed) { const n = (dupN.get(mk) ?? 1) + 1; dupN.set(mk, n); keys.add(`${mk}×${n}`); } keys.add(mk); } const w = g && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); if (g && m.abyssMark) keys.add(`${markOf(doc, g)}@${m.side === "prefix" ? "p" : "s"}`); } // (S-60) 名前の印のうちアビサルロードの紋章だけはどちらの側にも付く (E-52) ので「印@p」「印@s」も入れる = 側違いは別の中身 (r/P0faWp98)。(スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
   // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
   const claimed = eleNosOn(data, goals, it);

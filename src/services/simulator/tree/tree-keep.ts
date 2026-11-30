@@ -15,7 +15,6 @@ import { eleMark, isEleMark, markOf } from "./tree-ele-mark";
 import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants, type WhittleGoal } from "./tree-whittle";
 import { goalFluxPairs, judgeGoals } from "./tree-goal-flux";
-import { flag } from "../../../web/release-flags";
 
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
 export const isKeepHand = (h: Hand | null | undefined): h is Hand & { keep: Aim[] } => !!h?.keep;
@@ -192,15 +191,13 @@ export function withGot<T extends { out: string; junkKey?: string }>(data: Patch
 /** 箱の鍵から付いた狙いの modId (無ければ []) */
 export const gotOf = (key: string | undefined): string[] => key?.split(";").find((s) => s.startsWith(GOT))?.slice(GOT.length).split(",").filter(Boolean) ?? [];
 
-/** (S-27g) 同じ MOD が 2 つ並んだ品の ①② のスイッチ */
-export const dualOn = (): boolean => flag("dualMod");
 /**
  * (S-27g) 残したい MOD に同じ MOD を何個残すか (modId → 個数)。2 つ目以降の札は nth (2・3…) を持つ。nth の無い重なりは ①② を分けられなかった前の保存なので 1 つと読む。
  * 2 個以上の MOD だけ入れる (1 個は今までの「付いているか」の見方のまま)
  */
 export function dualNeedOf(h: Hand | null | undefined): ReadonlyMap<string, number> {
   const out = new Map<string, number>();
-  if (!dualOn() || !isKeepHand(h)) return out;
+  if (!isKeepHand(h)) return out;
   for (const a of h.keep) if (a.nth && a.nth >= 2) out.set(a.modId, Math.max(out.get(a.modId) ?? 1, a.nth));
   return out;
 }
@@ -215,7 +212,7 @@ const countsOf = (it: StageItem, free = false): Map<string, number> => { const n
 export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after: StageItem): string[] {
   const need = new Map(dualNeedOf(h)), b = countsOf(before, true), bAll = countsOf(before);
   // ✦ の分 = 全部の数 − ✦ でない数
-  if (dualOn() && isKeepHand(h)) for (const { modId: id } of h.keep) if ((bAll.get(id) ?? 0) > (b.get(id) ?? 0)) need.set(id, need.get(id) ?? 1);
+  if (isKeepHand(h)) for (const { modId: id } of h.keep) if ((bAll.get(id) ?? 0) > (b.get(id) ?? 0)) need.set(id, need.get(id) ?? 1);
   if (!need.size) return [];
   const a = countsOf(after, true), all = countsOf(after);
   return [...need].filter(([id, n]) => (b.get(id) ?? 0) >= n && (a.get(id) ?? 0) < n && (all.get(id) ?? 0) > 0).map(([id]) => id).sort();
@@ -226,7 +223,7 @@ export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after:
  * 同じ MOD かは段を見ない (エンジンの aimHits、同じ文の別 modId も同じ)。オーナー 11-28「1.2とかで分けんとな…ただしMODの扱いは一緒なんよね」
  */
 export function goalDupGoneOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string[] {
-  if (!dualOn() || isKeepHand(h)) return [];
+  if (isKeepHand(h)) return [];
   const out: string[] = [];
   const countOn = (it: StageItem, g: Aim): number => [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed && aimHits(m, { modId: g.modId, minTierIndex: 0 }, { data, sameText: true })).length;
   for (const { g, need } of dupGroupsOf(data, doc)) {

@@ -333,11 +333,11 @@ const handFloorOf = (key: string | undefined): number => {
   return k.type === "currency" ? orbFloor(k.kind, k.strength) : 0;
 };
 /**
- * (スイッチ whittleBoneFloor、S-65c6) 骨の段の下限 (古代の骨など、エンジンの手の計画 planSpec の addUnrevealed の floor)。骨でない手は 0。
- * 前は骨の下限を持ち回らず、発現した冒涜の外れを下限より低い段に差し替え、起こらない「同じ」の枠の枝ができた (フルチェックの候補 G)
+ * (S-65c6) 骨の段の下限 (古代の骨など、エンジンの手の計画 planSpec の addUnrevealed の floor)。骨でない手は 0。
+ * 骨の下限を持ち回り、発現した冒涜の外れを下限より低い段に差し替えない (起こらない「同じ」の枠の枝を作らない、フルチェックの候補 G)
  */
 const boneFloorOf = (data: PatchData, item: StageItem, key: string | undefined): number => {
-  if (!key || !flag("whittleBoneFloor")) return 0;
+  if (!key) return 0;
   const a = planSpec(data, item, key, [])?.actions.find((x) => "addUnrevealed" in x);
   return a && "addUnrevealed" in a ? a.addUnrevealed.floor : 0;
 };
@@ -356,8 +356,8 @@ export function carryFloors(data: PatchData, before: StageItem, after: StageItem
   for (const m of had) { const b = bm.find((x) => slotOf(x) === slotOf(m))!, f = was?.get(oKey(b)); if (f !== undefined) next.set(oKey(m), f); }
   const hf = Math.max(handFloorOf(key), boneFloorOf(data, before, key));
   if (hf > 0) for (const m of am) if (!had.includes(m)) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, hf));
-  // 後から打つ発現 (S-32c) で出た MOD は、その側の未発現の冒涜が持っていた骨の段の下限 (エンジンの unrevealed.floor) を持つ (スイッチ whittleBoneFloor)
-  if (flag("whittleBoneFloor")) for (const m of am) if (!had.includes(m) && m.desecrated && !m.unrevealed) { const u = bm.find((b) => b.unrevealed && b.side === m.side)?.unrevealed?.floor ?? 0; if (u > 0) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, u)); }
+  // 後から打つ発現 (S-32c) で出た MOD は、その側の未発現の冒涜が持っていた骨の段の下限 (エンジンの unrevealed.floor) を持つ
+  for (const m of am) if (!had.includes(m) && m.desecrated && !m.unrevealed) { const u = bm.find((b) => b.unrevealed && b.side === m.side)?.unrevealed?.floor ?? 0; if (u > 0) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, u)); }
   const gone = wanted ? bm.filter((b) => !am.some((m) => fKey(m) === fKey(b))) : [];
   // 外れかは rankVariants と同じ isMissMod (sameText・段も見る)
   if (gone.length) { const low = Math.min(...gone.map(lv)), miss = missAims(data, wanted!); for (const m of kept) if (isMissMod(m, miss, after)) next.set(fKey(m), Math.max(next.get(fKey(m)) ?? 0, low)); }

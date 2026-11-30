@@ -18,7 +18,7 @@ import { aimsOf, handProblem, holdDocSig, possibleOutsOf, sampleOf } from "../..
 import { handBlockOn } from "../../../services/simulator/tree/tree-hand-block";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outcome"; import { linkAllSameHi, syncSameHiUnder, syncSameMod } from "./tree-same-mod-sync";  import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
-import { dualOn, goneOf } from "../../../services/simulator/tree/tree-keep";
+import { goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
 import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut, revealKeepOn } from "../../../services/simulator/tree/tree-whittle";
@@ -97,9 +97,9 @@ export function keepChoicesOf(data: PatchData, item: StageItem, currency?: strin
   const all = [...item.prefixes, ...item.suffixes].filter((m) => !m.fractured);
   // 消去でない手 (S-27d) は打てなければ候補無し (消去は前のまま、打てない時は全部を出す)
   const gone = (currency ? goneOf(data, item, currency, omens, wanted, goal) : null) ?? (currency && effectOf(currency) !== "remove" ? new Set<string>() : null);
-  // (S-27g、スイッチ dualMod) 同じ MOD の 2 つ目以降の候補は札に何番目か (nth) を持つ = 別々に ☑ できる (前は札が同じで片方を押すと両方に ☑ が付いた)
-  const seen = new Map<string, number>(), dual = dualOn();
-  return all.filter((m) => !gone || gone.has(m.modId)).map((m) => { const n = (seen.get(m.modId) ?? 0) + 1; seen.set(m.modId, n); return { aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex), ...(dual && n >= 2 ? { nth: n } : {}) }, mod: m }; });
+  // (S-27g) 同じ MOD の 2 つ目以降の候補は札に何番目か (nth) を持つ = 別々に ☑ できる (前は札が同じで片方を押すと両方に ☑ が付いた)
+  const seen = new Map<string, number>();
+  return all.filter((m) => !gone || gone.has(m.modId)).map((m) => { const n = (seen.get(m.modId) ?? 0) + 1; seen.set(m.modId, n); return { aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex), ...(n >= 2 ? { nth: n } : {}) }, mod: m }; });
 }
 /**
  * 残したい MOD を聞く手か = 消えうる MOD が 2 つ以上 (S-27b)。消去と では消去でない消える手 (カオス・パーフェクトエッセンス・満杯の側の骨、S-27d) も。

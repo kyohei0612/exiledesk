@@ -11,7 +11,7 @@ import { aimedOfCard, outsideAimed, sampleAimed } from "../../../services/simula
 import { fractureMarks } from "../../../services/simulator/tree/tree-model";
 import { singleEleAims, stoneAims } from "../../../services/simulator/tree/tree-veil";
 import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tree-model";
-import { dualOn, isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
+import { isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 /** 同じ MOD の何番目かの印 (S-27g) */
 export const NTH = ["①", "②", "③", "④"];
@@ -81,9 +81,9 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const defaults = (): string[] => {
     const d = s.data.value;
     if (!d) return [];
-    // (S-27g、スイッチ dualMod) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォで完成形にいる数はまじで正論だね」)
-    const need = dualOn() ? (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length) : undefined;
-    if (isRemove.value) return picks.value.length < choices.value.length ? picks.value.filter((c) => !need || (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
+    // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォで完成形にいる数はまじで正論だね」)
+    const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
+    if (isRemove.value) return picks.value.length < choices.value.length ? picks.value.filter((c) => (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
     return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value), need).map(aimKey);
   };
   /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (S-27f) */
@@ -131,9 +131,9 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   /** 選べるのは狙いだけなので一覧の字はいつも MOD の名前 (前は乱数の外れを「外れ MOD」の字で並べた、S-83) */
   // 「いずれか」の候補は箱のカードと同じ「いずれかの元素耐性 (段の幅)」(元素と値は出さない、S-10h2 ④・D-06e ⑤)
   // 「いずれか」2 本以上の木は完成形の並びの番号 ①② を頭に (どこでも同じ番号、S-10h2 ⑥)
-  // (S-27g、スイッチ dualMod) 同じ MOD が 2 つ以上の候補は ①② を後ろに (見分けの印だけ、MOD としては同じ)
+  // (S-27g) 同じ MOD が 2 つ以上の候補は ①② を後ろに (見分けの印だけ、MOD としては同じ)
   const dupIds = computed((): Map<string, number> => { const n = new Map<string, number>(); for (const x of choices.value) n.set(x.mod.modId, (n.get(x.mod.modId) ?? 0) + 1); return n; });
-  const nthMark = (c: { aim: Aim; mod: StageMod }): string => (dualOn() && (dupIds.value.get(c.mod.modId) ?? 0) > 1 ? ` ${NTH[(c.aim.nth ?? 1) - 1] ?? `(${c.aim.nth})`}` : "");
+  const nthMark = (c: { aim: Aim; mod: StageMod }): string => ((dupIds.value.get(c.mod.modId) ?? 0) > 1 ? ` ${NTH[(c.aim.nth ?? 1) - 1] ?? `(${c.aim.nth})`}` : "");
   const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort(eleShown(c.aim)) : text(c.mod) + nthMark(c));
   /** 残したい MOD (aims) に選ばれた候補の品の MOD の modId (「いずれか」の候補は札の名前と品の元素が違うので、品の側の名前で引く) */
   const keptMods = computed((): Set<string> => { const ks = new Set(aims.value.map(aimKey)); return new Set(choices.value.filter((c) => ks.has(aimKey(c.aim))).map((c) => c.mod.modId)); });
