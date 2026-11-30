@@ -94,8 +94,10 @@ function shapeOf(data: PatchData, d: TreeDoc): Map<string, string> {
   const keys = pathKeysOf(d), fr = frameTree(data, d).frames, m = new Map<string, string>();
   for (const [id, k] of keys) {
     const b = d.boxes[id]!, f = fr.get(id);
-    // 自動の ↩ は行き先の品 (配置の key) で見る: 同じ品の箱が 2 つある時、どちらを指すかは置いた順で入れ替わる (行き先の品も回した数も同じ)。人が選んだ ↩ は札で見る
-    const back = b.back === "match" || b.back === "restart" ? b.back : !b.back ? null : b.autoBack ? `自動→${fr.get(b.back)?.key ?? keys.get(b.back) ?? "?"}` : (keys.get(b.back) ?? "?");
+    // 自動の ↩ は行き先の品 (配置の key) で見る: 同じ品の箱が 2 つある時、どちらを指すかは置いた順で入れ替わる (行き先の品も回した数も同じ)。人が選んだ ↩ は札で見る。
+    // ルーンを刺す手の箱でない行き先は刺さったルーンを見ない (合流の比べと同じ、S-60g3。ルーン付きの人がルーン無しの同じ品の箱へ戻るのは決まりどおり)
+    const toKey = (to: string): string => { const k = fr.get(to)?.key ?? keys.get(to) ?? "?"; return d.boxes[to]?.hand?.currency.startsWith("rune:") ? k : k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, "~r.$2"); };
+    const back = b.back === "match" || b.back === "restart" ? b.back : !b.back ? null : b.autoBack ? `自動→${toKey(b.back)}` : (keys.get(b.back) ?? "?");
     const hand = b.hand ? (({ touched: _t, ...h }) => h)(b.hand as typeof b.hand & { touched?: unknown }) : null;
     m.set(k, JSON.stringify([b.out, b.aim, b.junkKey ?? null, hand, back, b.done ?? null, !!b.split, f ? [f.key, f.p, f.note, [...f.aimed].sort()] : null]));
   }
