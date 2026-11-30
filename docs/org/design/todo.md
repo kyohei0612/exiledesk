@@ -17,6 +17,7 @@
 - for-share はジン部長から受け取った (e7c697ef・9f46ef0b)。地図は README と notes/2026-10-23-components-map.md に書いた。
 
 ## 閉じた物 (11-10 棚卸し)
+- 11-30 出した後の片付け (R-03 ②・G-56 ②): シミュの分かれ道 4 つ (f862ff502) の後、表の whittleBoneFloor・plusTap・dualMod・handDone の名前を FLAGS・RELEASED から消した (版のコメント行は「片付けた」の印付きで残す)。check-flag-age に出ず・型は通る。ブラック 228
 - 10 本目 (10-28) の本番待ち armAll・emuRedo・noCut・backPlace・phoneHelp・tierWord — v0.1.637 で本番 (fc7f1578b)
 - shared-ui.md ⑦2 ホットキーの見せ方 (案 A / A + B をオーナーが選ぶ、U-31) — オーナー 11-10「一旦完了でおｋ無視」
 - shared-ui.md ⑦3 品質の帯を共有へ (シミュ部長と分担) — 済み (11-10 棚卸しで spec ⑦3 は片付いた)
