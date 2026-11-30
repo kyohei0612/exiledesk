@@ -6,7 +6,6 @@ import { tierRankLabel } from "../../../services/craft-stage/engine";
 import type { Aim, StartMod } from "../../../services/simulator/tree/tree-model";
 import { eleAnyText } from "../../../services/simulator/tree/tree-ele-any";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import type { ModRow } from "./use-tree";
 
 /**
@@ -27,27 +26,15 @@ export function makeAimLabels(rowOfMod: (modId: string) => ModRow | undefined, t
     for (const x of on) { const r = runs[runs.length - 1]; if (r && r[r.length - 1] === x - 1) r.push(x); else runs.push([x]); }
     return runs.map((r) => (r.length >= 3 ? `T${r[0]}〜T${r[r.length - 1]}` : r.map((x) => `T${x}`).join("・"))).join("・");
   }
-  /** 段の文の数値 ((a-b) か 1 つの数) */
-  const NUM = /\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;
   /**
-   * 狙いの MOD の文を段の幅で (「最大ライフ #」でなく「最大ライフ (85-99)」= 狙いの段の幅、U-10d・スイッチ modLine。閉じている間は狙いの段の下限〜一番上の段の上限 (85-119)、10-25 オーナー「おすすめの2つで進めて」)。
-   * 文は MOD の一覧の段の文 (ListTier.text) から。数値の並びが段どうしで合わない時は狙いの段の文のまま
+   * 狙いの MOD の文を段の幅で (「最大ライフ #」でなく「最大ライフ (85-99)」= 狙いの段そのものの幅、U-10d。T3 以上なら T3 の幅、上は札のティアで分かる。オーナー 11-27「表示は一定にしようどこも」)。
+   * 文は MOD の一覧の段の文 (ListTier.text) から
    */
   function aimText(a: Aim): string { return a.anyEle ? eleAnyText(aimText0(a), a.anyEle, eleMany()) : aimText0(a); } function aimText0(a: Aim): string { // いずれかの元素耐性は元素の語を替える (S-10h ③)
     const r = rowOfMod(a.modId);
     if (!r) return NOT_ON_BASE();
-    const ts = tiersOf(r, a.modId);
-    const at = ts[a.tier - 1], top = ts[0];
-    if (!at || !top) return r.template;
-    const hi = [...top.text.matchAll(NUM)].map((m) => m[2] ?? m[3]!);
-    const n = [...at.text.matchAll(NUM)].length;
-    // (U-10d、スイッチ modLine) 狙いの段そのものの幅 (T3 以上なら T3 の幅、上は札のティアで分かる。オーナー 11-27「表示は一定にしようどこも」)
-    if (a.tier === 1 || hi.length !== n || flag("modLine")) return at.text;
-    let i = 0;
-    return at.text.replace(NUM, (_m, lo: string | undefined, _h: string | undefined, one: string | undefined) => {
-      const low = lo ?? one!, high = hi[i++]!;
-      return low === high ? low : `(${low}-${high})`;
-    });
+    const at = tiersOf(r, a.modId)[a.tier - 1];
+    return at ? at.text : r.template;
   }
   /** 木のベースの MOD 一覧に無い MOD (前のベースの狙いが残った等) の文。MOD の id はそのまま出さない (10-24 デザイン部長の気づき) */
   const NOT_ON_BASE = (): string => tr("(このベースに無い MOD)", "(mod not on this base)");
