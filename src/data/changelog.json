@@ -1,5 +1,26 @@
 [
  {
+  "v": "0.1.848",
+  "date": "2026-11-30",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "In the simulator tree, hovering a box no longer lights up where it returns to; it now highlights the lines going into and out of that box. The return target and its dotted line show only when you hover the green copy card under a returning box (the return target's next move)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "Fixed the simulator tree dropping the Omen of Abyssal Echoes and wiping the steps below when it was applied to an Unrevealed Desecration craft and confirmed. Applying Echoes now switches the craft to No target (reveal right away) and keeps the omen"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "Fixed the simulator tree creating unreachable unpredictable boxes under crafts like Exalted Orbs, which showed the previous item without the added modifier. Boxes for unpredictable results caused by a modifier from the same family as an Essence now appear only where the Essence is applied"
+   }
+  ]
+ },
+ {
   "v": "0.1.847",
   "date": "2026-11-30",
   "items": [
@@ -980,18 +1001,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、アビスのエッセンスの紋章がプレフィックスに付く場合とサフィックスに付く場合を、1 つにまとめず 2 つの枝で出すようにしました",
     "en": "In the Simulator tree, the Essence of the Abyss mark landing on a prefix and on a suffix now show as two separate branches instead of one"
-   }
-  ]
- },
- {
-  "v": "0.1.808",
-  "date": "2026-11-25",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュレーターとシミュレーター: 深淵のエッセンスのアビサルロードの紋章が、消した MOD の側に固定ではなく、消した後に空いている側 (プレ / サフィ) から等しく付くように直しました",
-    "en": "Emulator and Simulator: Essence of the Abyss now places the Mark of the Abyssal Lord on a random open side (prefix or suffix) after removing a mod, instead of always the removed mod's side"
    }
   ]
  }

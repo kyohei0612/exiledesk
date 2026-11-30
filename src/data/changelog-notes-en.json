@@ -1,4 +1,9 @@
 {
+  "0.1.848": [
+    "",
+    "",
+    ""
+  ],
   "0.1.847": [
     "Fixed the simulator tree sometimes keeping an annul result that can't happen, leaving an unset box below it"
   ],
