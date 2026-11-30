@@ -194,7 +194,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
     // ☑ に無い狙いが固定された結果は外れ (当たりの箱は ☑ の札だけ = 手を置く時の onlyOf と同じ、S-22。前は当たりのまま行き先が無かった = 枝の外れ探しの rowFracStar b9、11-06)
     return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => x.modId === a.modId)) ? { ...fo, out: "junk", hits: [] } : fo;
   }
-  const oc = withGot(data, nextKeyed(data, doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
+  const oc = withGot(data, nextKeyed(data, doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, flag("essenceGot") && effectOf(key) === "essence" ? [...got, ...raw.hits] : got); // エッセンス / 合金の MOD (自動 ☑) は当たりの箱が無くても付いたら g: (essenceGot、要望 68b12174・0a4d8bf7)
   // 数え上げられない手は当たりの人も形で分ける (S-21。組む間は鍵の合う箱が無いので今の 1 箱へ、整理で足す)
   const sc = oc.out === "hit" && h && mainSideOf(data, before, h) ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
   // ☑ の無いパーフェクトエッセンスは入れ替わって消えた MOD ごとに分ける (S-29 のエッセンスの枝)
