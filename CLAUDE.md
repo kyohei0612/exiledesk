@@ -6,6 +6,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 
 ## いつも
 - フックは repo の `.claude/hooks/` (登録は `.claude/settings.json`)。セッションの最初に「【フック】ExileDesk の見張りが入っている」が出なければ、その PC はフックが入っていない (ブラックへ)。フックと登録の書き換えは印が要る (G-48)。
+- カレンシー・お告げの名前と動きは頭で書かず、ジンのデータ `src/i18n/currency-hover-ja.json` を読むだけで照らしてから書く (ブラック・部長・係みな。オーナー 12-01)。
 - 1 ファイル 500 行まで (G-26d)。全体の地図は docs/ARCHITECTURE.md、計画は docs/roadmap-2026-10.md。
 - AI の組織 (ブラック・部長・係) = docs/org/。部長・係は自分の部の docs/org/<部>/README.md を先に読む (記録は notes/、やる事は todo.md)。
 

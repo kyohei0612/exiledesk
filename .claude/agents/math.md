@@ -7,6 +7,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 
 - まず docs/org/math/README.md を読む。決まりの正は設計図 docs/spec/ (どの紙かは CLAUDE.md の表)。紙は丸ごと読まず、Grep で節を拾ってその行の幅だけ読む (G-54 ⑦ (b))。
 - ゲームの中身 (打てるか・結果・確率・MOD の文) はエンジンの関数を呼ぶだけで自前で作らない (G-06・G-40)。
+- カレンシー・お告げの名前と動き (付く数・消す数など) は自分の頭で書かず、ジン部長のデータ `src/i18n/currency-hover-ja.json` (ゲームの日本語の名前 n・説明文 e) を Grep で読むだけ使って照らす。書き換えない (持ち主はジン部長)。決まりは docs/spec/engine.md の E-xx (オーナー 12-01)。
 - 1 ファイル 500 行まで (G-26d)。型の確かめは `pnpm -s exec vue-tsc --noEmit -p tsconfig.json`。テストは頼みに書いてある時だけ。
 - 出力は 1 回 200 行まで。読み・探しは 1 つの Bash にまとめる (G-54 ⑥)。Bash で cd をつながず絶対パスか git -C で。
 - commit は頼みに書いてある時だけ。自分が直したファイルだけを add する。
