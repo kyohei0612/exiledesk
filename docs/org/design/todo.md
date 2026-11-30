@@ -3,6 +3,7 @@
 済んだ節・引き継ぎは git の履歴 (10-29 の md の整理で消した): 2026-10-23-todo-archive.md・2026-10-24-todo-archive.md と notes/2026-10-26-design7-handover.md (決め: スマホは省略しない・タップで別のページへ飛ばさない、U-51)。10-23〜28 の記録は 11-10 の棚卸しで下の「閉じた物」に 1 行ずつ (全文は git の履歴)。
 
 ## やる事
+- **スイッチ modLine の片付け (R-03 ②・G-56、11-30 ブラック 228)** — カード (StageItemCard)・mod-range.ts の注釈・shared-ui.md U-10d は済み (ea086d801)。残り: シミュの use-tree-labels.ts の分かれ道はシミュ部長へ (ブラックが振った)。それが済んだとブラックが知らせたら、release-flags.ts の RELEASED と release-flags-list.ts の FLAGS から modLine の 1 行ずつを消し (デイリーの行は触らない)、`node scripts/check-flag-age.mjs` に出ないこと・vue-tsc が通ることを見て push。11-30 は node_modules が欠けていて vue-tsc を回せなかった
 - ~~**重ね窓の共通の印 1 つ (U-15・shared-ui.md ⑦6)**~~ 済み 11-10: シミュの重ね窓 5 か所に data-overlay (e28d9f0a4、シミュ部長 3)・ToTop の OVERLAY を `[data-overlay]` 1 つに (ブラック 72)。role=dialog の窓 4 つはどれも data-overlay 付き
 
 ## AdSense の審査の間だけコスメの入口を隠す (10-27、スイッチ adReview) — 戻す段取り
