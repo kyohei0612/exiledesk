@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.856",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧の見た目を整えました (案内の札・同じファミリーの MOD を 1 行ずつ・MOD の文の出し方・出やすさやティアの色枠)",
+    "en": "Polished the mod list: hint badge, one line per same-family mod, mod text laid out like poe2db, and colored badges for weight/tier"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木で、外れの MOD も名前のまま (オレンジ) 出し、同じ系統の MOD も「残したい」に選べるようにしました",
+    "en": "In the simulator tree, off-target mods keep their names (in orange), and mods of the same family can now be chosen as \"keep\""
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木で、「打てない」の箱を、ハズレの MOD を付けた手の箱の横に出すようにしました",
+    "en": "In the simulator tree, the \"can't apply\" box now sits beside the step that added the unwanted mod"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマートフォンのシミュレーターの木の画面でも、ページ全体をピンチで拡大できるようにしました",
+    "en": "Page pinch-zoom now also works on the simulator tree screen on phones"
+   }
+  ]
+ },
+ {
   "v": "0.1.855",
   "date": "2026-12-02",
   "items": [
@@ -950,24 +980,6 @@
     "area": "",
     "text": "シミュレーター: ツリーで削減の「低い」「同じ」「高い」の枠の後に高貴のオーブやフラクチャーなどを打って進むと、次の削減で起こらない枠に割れていたのを直しました。",
     "en": "Simulator: Fixed Whittling in the tree splitting into frames that cannot happen when you continue from a \"Lower\", \"Same\" or \"Higher\" frame with an Exalted Orb, a Fracturing Orb or other currency."
-   }
-  ]
- },
- {
-  "v": "0.1.816",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 初心者コースとハードの両方に挑戦できるようになりました。ハードは 75 分 (14:45 まで開始)、初心者は時間無制限 (15:00 まで開始、挑戦は 16:00 まで)。片方を終えた後に「ハードに挑戦する」/「初心者へ指南する」でもう片方にも挑め、順位では名前の横に「師範代」「見習い」が付きます。",
-    "en": "Daily: You can now take both the Hard and Beginner courses. Hard is 75 minutes (start by 14:45); Beginner has no time limit (start by 15:00, runs until 16:00). After finishing one, use \"Take on Hard\" or \"Mentor the Beginner course\" to try the other, and the ranking shows Mentor or Apprentice next to your name."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーでブリーチのエッセンスなどで付けた MOD が「外れ MOD」と数えられていたのを直しました。残したい MOD に ☑ したエッセンスの MOD は、削減の比べる相手に入り、外れの MOD レベルで枠が分かれるようになりました。",
-    "en": "Simulator: Mods added by Breach essences and other essences in the tree are no longer counted as miss mods. Essence mods you check as mods to keep are now compared in Whittling, so the result splits by the miss mod level."
    }
   ]
  }

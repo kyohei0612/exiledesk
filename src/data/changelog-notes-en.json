@@ -1,4 +1,10 @@
 {
+  "0.1.856": [
+    "Polished the mod list: hint badge, one line per same-family mod, mod text laid out like poe2db, and colored badges for weight/tier",
+    "In the simulator tree, off-target mods keep their names (in orange), and mods of the same family can now be chosen as \"keep\"",
+    "In the simulator tree, the \"can't apply\" box now sits beside the step that added the unwanted mod",
+    "Page pinch-zoom now also works on the simulator tree screen on phones"
+  ],
   "0.1.855": [
     "Removed the search box from the mod list and added a hint under the tabs",
     "Hovering a mod name now shows the other mods in the same family that can't roll together",

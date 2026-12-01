@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.856 MOD 一覧の見た目 U-12r2・U-12q2 (modJumpHint2)・シミュの木の外れでも名前のままオレンジ S-33e3 (simFamily)・「打てない」の箱をハズレを付けた手の横に S-33e2 ① (clashAtCause)。オーナー 12-02「見た目おｋ全部」「出して」、ブラック 245
+  "modJumpHint2", "simFamily", "clashAtCause",
   // 0.1.855 MOD 一覧の検索欄を外して案内 U-12r (modJumpHint)・MOD 名の札を同一ファミリーに U-12q (modSameFamily)・アイテムの札の値の幅を値の直後に U-10e (modRangeInline)・シミュの木を縮めた時のスタートの箱 S-71b3 (startFarFit)・デイリーの順位のレシピを開いただけでは保存しない D-50b (dailyRecipePeek)・デイリーのコースを前回の方で開く D-39k (dailyCourseMemo)。オーナー 12-02「出して」、ブラック 242
   "modJumpHint", "modSameFamily", "modRangeInline", "startFarFit", "dailyRecipePeek", "dailyCourseMemo",
   // 0.1.852 MOD 一覧の特殊な出どころに絵と色・区切りの見出しを大きく U-12p (modSource)。オーナー 12-01「おｋ」「これだしていいｙ」
