@@ -13,7 +13,7 @@ import { migrateTreeDoc } from "../../services/simulator/tree/tree-migrate";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
 import { craftStage } from "../../state/craft-stage";
 import { addTreeRecipe, removeTreeRecipe, sameTree, setCurrentTreeRecipe, treeRecipes } from "../../state/simulator/tree-recipes";
-import { DEV_BUILD } from "../../web/release-flags";
+import { DEV_BUILD, flag } from "../../web/release-flags";
 import { treeLoading } from "./tree/use-tree-open";
 import { recipeCardOf } from "./recipe-card";
 import { DEV_RECIPES } from "./dev-recipes";
@@ -195,7 +195,8 @@ async function openRecipeCode(code: string): Promise<boolean> {
       if (!t) return false;
       sharedNewer.value = newerHands(t);
       // (S-101b ②) レシピが 15 個ある時は一覧へ足さずに開く (同じ中身があればそれ)。開いた木は「保存していない」のまま = 離れる時は今どおり聞く
-      if (roomFull() && !treeRecipes.value.some((r) => sameTree(r.tree, t))) {
+      // (スイッチ dailyRecipePeek、オーナー 12-01) デイリーの順位から開く木 (dailyPast がある木) も一覧へ足さずに開く = 開いただけで「自分のレシピ」に入れない
+      if ((roomFull() || (flag("dailyRecipePeek") && !!t.dailyPast)) && !treeRecipes.value.some((r) => sameTree(r.tree, t))) {
         setCurrentTreeRecipe(null);
         useTree().open(t, true);
         openTreePage();
