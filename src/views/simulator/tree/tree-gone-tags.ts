@@ -13,7 +13,7 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
 import { modText, tr } from "../../../i18n/lang";
 import { familyWhy, goneOn, goneTag, missWhy, putMiss } from "./tree-row-tags";
-import { isFamilyMiss } from "../../../services/simulator/tree/tree-family-mark";
+import { isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-family-mark";
 
 
 export interface HeldKeep {
@@ -43,7 +43,7 @@ export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<st
     const mt = eleDailyText(d, doc, m.modId, modText(m)); // デイリーの「いずれか」の木は元素の語を替える (D-06e ⑤)
     // (S-33e3、スイッチ simFamily) 人が選んだ狙いと同じ系統の外れは名前 + 「消えてもいい」(外れ MOD と書かない、数えは外れのまま)
     if (named && isFamilyMiss(d, doc, m, named, it)) out.set(m.modId, goneTag(mt, familyWhy(d, doc, m)));
-    else if (named && isMissMod(m, named, it)) out.set(m.modId, { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title: missWhy("この手で消えてもいい外れ MOD", "Miss mod this craft may remove", mt, ["この手で消えてもいい", "this craft may remove it"]), noTier: true });
+    else if (named && isMissMod(m, named, it) && !isNamedMod(d, doc, m, it)) out.set(m.modId, { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title: missWhy("この手で消えてもいい外れ MOD", "Miss mod this craft may remove", mt, ["この手で消えてもいい", "this craft may remove it"]), noTier: true });
     else if (on) out.set(m.modId, goneTag(mt)); else putMiss(d, out, doc, m, missWhy("消えてよい MOD", "May be removed", mt, ["この手で消えてもいい", "this craft may remove it"]), { evenChosen: true });
   }
   return out;

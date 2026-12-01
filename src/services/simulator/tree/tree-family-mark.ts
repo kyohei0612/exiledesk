@@ -39,3 +39,21 @@ export function chosenFamilyOf(data: PatchData, doc: TreeDoc, m: StageMod): stri
 export function isFamilyMiss(data: PatchData, doc: TreeDoc, m: StageMod, miss: MissAims, it: StageItem): boolean {
   return familyMarkOn() && !m.fractured && !m.unrevealed && isMissMod(m, miss, it) && isMissMod(m, chosenMiss(data, doc), it) && !!chosenFamilyOf(data, doc, m);
 }
+/**
+ * (S-33e3 ④、12-02 オーナー「ネームドはすべて消える可能性がある手を置いたらハズレＭＯＤに名前変えるんじゃなくてオレンジ色で表示させたらおｋじゃん」)
+ * 名前の付いた MOD か = 人が選んだ狙い (完成形・置き石・S-33f・エッセンス / 合金・残したい MOD) に当たる MOD か、その系統の MOD。
+ * 外れに数える時も「外れ MOD」に名前を替えず、名前のまま外れの色で出す (数えは変えない、見た目だけ)。スイッチの外・✦・未発現は false
+ */
+export function isNamedMod(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null): boolean {
+  return familyMarkOn() && !m.fractured && !m.unrevealed && (!isMissMod(m, chosenMiss(data, doc), it) || !!chosenFamilyOf(data, doc, m));
+}
+/**
+ * (S-33e3 ⑧、12-02 オーナー「選べる」) 消去などの残したい MOD の ☑ に出せる名前の付いた MOD の modId (人が選んだ狙いの系統の MOD。☑ の無い狙いそのものも)。
+ * 今までの候補に無い物は既定の ☑ には入れない (数えは外れのまま、☑ した時だけ残したい MOD = 名前の印、tree-row-tags の keepExtrasOf)。スイッチの外は空
+ */
+export function familyKeepIds(data: PatchData, doc: TreeDoc, it: StageItem): Set<string> {
+  const out = new Set<string>();
+  if (!familyMarkOn()) return out;
+  for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed && chosenFamilyOf(data, doc, m)) out.add(m.modId);
+  return out;
+}

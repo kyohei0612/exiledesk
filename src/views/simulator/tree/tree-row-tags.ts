@@ -29,7 +29,7 @@ import type { RowTag } from "../../../components/for-share/item/stage-item-row-t
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
-import { chosenFamilies, chosenFamilyOf, isFamilyMiss } from "../../../services/simulator/tree/tree-family-mark";
+import { chosenFamilies, chosenFamilyOf, familyKeepIds, familyMarkOn, isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-family-mark";
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -55,7 +55,11 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
 /** (S-27h) スイッチ goneTag (読むのはここ 1 か所) */
 export const goneOn = (): boolean => flag("goneTag");
 /** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h、スイッチ goneTag) */
-export const goneTag = (mt: string, why?: string): RowTag => ({ text: tr("消えてもいい", "May go"), tone: "warn", title: why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`) });
+// (S-33e3 ④、スイッチ simFamily) 名前の行は外れの色 (オレンジ) にし、「消えてもいい」は名前の後ろの小さい印 (after) に (名前は替えない)
+export const goneTag = (mt: string, why?: string): RowTag => {
+  const title = why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`);
+  return familyMarkOn() ? { text: mt, tone: "bad", replace: true, title, after: { text: tr("消えてもいい", "May go"), rgb: "252,211,77", title } } : { text: tr("消えてもいい", "May go"), tone: "warn", title };
+};
 /**
  * (スイッチ seedMiss、S-82c) ツリーは見本の品の乱数の MOD を見ない (11-28 オーナー「そもそも乱数でみないからそこはMOD名が出る余地が無いのでは」):
  * 外れ MOD の札の説明は「狙い MOD 以外の MOD」(なぜ外れかの一言 why だけ) で、見本の乱数の MOD の文を出さない (オーナー「オススメ分は狙いMOD以外のMOD」)。切ると前の「<訳>: <MOD の文>」
@@ -63,7 +67,7 @@ export const goneTag = (mt: string, why?: string): RowTag => ({ text: tr("消え
 export const seedMissOn = (): boolean => flag("seedMiss");
 export const missWhy = (ja: string, en: string, mt: string, why?: [string, string]): string =>
   seedMissOn() ? tr(`狙い MOD 以外の MOD${why ? ` (${why[0]})` : ""}`, `Not a target mod${why ? ` (${why[1]})` : ""}`) : tr(`${ja}: ${mt}`, `${en}: ${mt}`);
-type MissOpts = { evenChosen?: boolean; cut?: ReadonlySet<string> };
+type MissOpts = { evenChosen?: boolean; cut?: ReadonlySet<string>; it?: StageItem };
 export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): RowTag | null => {
   const mid = opts.evenChosen ? undefined : midAims(d, doc).find((a) => a.modId === m.modId);
   // 外れは中身が何でも同じ箱なので段の数は出さない (S-82b。オーナー 11-20「段はいらんね」)
@@ -72,8 +76,12 @@ export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, 
   if (mid && goneOn()) return goneTag(modText(m), title);
   // (S-33、スイッチ revealKeep) 発現した置き石も名前のある狙いと同じ: ☑ されずに外れになっても名前のまま + 「消えてもいい」(オーナー 11-28「ア＋イで」)
   if (!mid && goneOn() && revealKeepOn() && m.desecrated && !m.unrevealed && placedAims(d, doc).some((a) => a.modId === m.modId)) return goneTag(modText(m), title);
+  // (S-33e3 ④、スイッチ simFamily) 名前の付いた MOD (人が選んだ狙い・その系統) は「外れ MOD」に替えず名前のまま外れの色 (数えは外れのまま)
+  if (isNamedMod(d, doc, m, opts.it)) return namedMissTag(m, title);
   return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
+/** (S-33e3 ④) 外れに数える名前の付いた MOD の行 = MOD の文と段のまま外れの色 (lowRow の other と同じ形) */
+export const namedMissTag = (m: StageMod, title: string): RowTag => ({ text: modText(m), tone: "bad", replace: true, title });
 /** 低い段の行の色 (r,g,b) = 薄い紫 (オーナー 11-28「紫で」、6 案の E) */
 const LOW_RGB = "205,182,245";
 /**
@@ -124,6 +132,14 @@ export function cutEssenceOf(d: PatchData, doc: TreeDoc, boxId: string, it: Stag
  * 前は ☑ の印だけで、途中で付けたエッセンスを消去などで残せなかった)。手の窓 (use-hand-keep の picks) と猿の口 (planPick) が呼ぶ
  */
 export function keepablesOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
+  return new Set([...keepBaseOf(d, doc, boxId, it), ...keepExtrasOf(d, doc, boxId, it)]);
+}
+/** (S-33e3 ⑧、スイッチ simFamily) 名前の付いた MOD (人が選んだ狙いの系統、名前のままオレンジ) のうち今までの候補に無い物。選べるが既定の ☑ には入れない (use-hand-keep の defaults) */
+export function keepExtrasOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
+  const base = keepBaseOf(d, doc, boxId, it);
+  return new Set([...familyKeepIds(d, doc, it)].filter((id) => !base.has(id)));
+}
+function keepBaseOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
   const out = new Set<string>(aimedOfCard(d, doc, boxId, it) ?? []), mods = [...it.prefixes, ...it.suffixes];
   const cut = cutEssenceOf(d, doc, boxId, it);
   // (S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石も残したい MOD に選べる (外れ MOD にしない)
@@ -164,7 +180,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   if (chainBox && !aimedOfCard(d, doc, box!.id!, it)) {
     // (S-27h、スイッチ goneTag) 名前のある MOD (完成形の狙い・木の手で付けたエッセンスの MOD) は名前のまま + 「消えてもいい」。乱数の外れは「外れ MOD」のまま
     const named = goneOn() ? missAims(d, [...(doc.memoAims ?? []), ...midAims(d, doc)]) : null;
-    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) if (named && !isMissMod(m, named, it)) out.set(m.modId, goneTag(eleDailyText(d, doc, m.modId, modText(m)), tr(`全部消えてよい${nameOfKey("annul", null)}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`))); else if (named && isFamilyMiss(d, doc, m, named, it)) out.set(m.modId, goneTag(modText(m), familyWhy(d, doc, m))); else putMiss(d, out, doc, m, missWhy(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD`, `May be removed by the clear-all ${nameOfKey("annul", null)}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${nameOfKey("annul", null)}で消えうる`, `the clear-all ${nameOfKey("annul", null)} may remove it`]), { cut });
+    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) if (named && !isMissMod(m, named, it)) out.set(m.modId, goneTag(eleDailyText(d, doc, m.modId, modText(m)), tr(`全部消えてよい${nameOfKey("annul", null)}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`))); else if (named && isFamilyMiss(d, doc, m, named, it)) out.set(m.modId, goneTag(modText(m), familyWhy(d, doc, m))); else putMiss(d, out, doc, m, missWhy(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD`, `May be removed by the clear-all ${nameOfKey("annul", null)}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${nameOfKey("annul", null)}で消えうる`, `the clear-all ${nameOfKey("annul", null)} may remove it`]), { cut, it });
     return out;
   }
   const any = box?.anyOf && box.anyOf.length > 1 ? box.anyOf : null;
@@ -223,7 +239,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     // (スイッチ seedMiss、S-82c) ツリーは見本の乱数を見ないので、たまたま完成形の狙いを満たす乱数の MOD も ☑ が無ければ「外れ MOD」(この行を通らない)
     else if (!seedMissOn() && goalAll && isMissMod(m, miss, it) && !isMissMod(m, goalAll, it)) eleDailyRow(d, doc, m, it, out);
     else if (isMissMod(m, miss, it)) {
-      putMiss(d, out, doc, m, missWhy("このツリーの狙いに当たらない MOD", "Not one of this tree's target mods", mt), { cut });
+      putMiss(d, out, doc, m, missWhy("このツリーの狙いに当たらない MOD", "Not one of this tree's target mods", mt), { cut, it });
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       const t = out.get(m.modId);
       const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
@@ -249,7 +265,8 @@ export const familyWhy = (d: PatchData, doc: TreeDoc, m: StageMod): string => {
   return tr(`選んだ狙い ${g} と同じ系統の MOD (数えは外れ MOD): ${modText(m)}`, `Same group as the chosen target ${g} (counts as a miss): ${modText(m)}`);
 };
 /** (S-33e3) 同じ系統の外れの行の札 = 名前のまま、後ろに小さく「同じ系統」(S-33e2 の「打てない」の箱の札と同じ形) */
-export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod): RowTag => ({ text: tr("同じ系統", "Same group"), tone: "warn", title: familyWhy(d, doc, m) });
+// (S-33e3 ④) 名前は外れの色 (オレンジ)、「同じ系統」は名前の後ろの小さい印
+export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod): RowTag => { const title = familyWhy(d, doc, m); return { text: modText(m), tone: "bad", replace: true, title, after: { text: tr("同じ系統", "Same group"), rgb: "252,211,77", title } }; };
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
 const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)

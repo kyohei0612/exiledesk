@@ -20,7 +20,7 @@ import { aimOpts, targetsOf } from "../../../services/simulator/tree/tree-sample
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
-import { keepablesOf } from "./tree-row-tags";
+import { keepablesOf, keepExtrasOf } from "./tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut, revealKeepOn, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
@@ -83,7 +83,10 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     if (!d) return [];
     // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォで完成形にいる数はまじで正論だね」)
     const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
-    if (isRemove.value) return picks.value.length < choices.value.length ? picks.value.filter((c) => (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
+    // (S-33e3 ⑧、スイッチ simFamily) 選べる同じ系統の MOD は既定の ☑ に入れない (数えは外れ。☑ した時だけ残す)
+    const fam = o.item.value ? [...keepExtrasOf(d, t.doc.value, o.boxId, o.item.value)].map((id): Aim => ({ modId: id, tier: 99 })) : [];
+    const base = picks.value.filter((c) => !fam.some((a) => sameAimMod(d, a, { modId: c.mod.modId, tier: 99 }))); // 同じ MOD かはエンジンの当て方 (sameAimMod)
+    if (isRemove.value) return base.length < choices.value.length ? base.filter((c) => (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
     return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value), need).map(aimKey);
   };
   /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (S-27f) */
