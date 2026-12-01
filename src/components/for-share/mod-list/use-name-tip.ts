@@ -10,7 +10,7 @@ import { isPhoneShape } from "../../../utils/phone-shape";
 import { toCss } from "../../../utils/zoom";
 import type { Box } from "../../../utils/anchor-place";
 
-export interface NameTip { text: string; families: readonly string[]; box: Box }
+export interface NameTip { text: string; families: readonly string[]; /** 同一ファミリー (modSameFamily)。null = 今までの出し方 */ same: readonly string[] | null; box: Box }
 /** 乗せてから出すまで (ブラウザの title より少し早く、なぞっただけでは出ない長さ) */
 const DELAY = 250;
 
@@ -25,7 +25,7 @@ export function useNameTip() {
     timer = null;
     tip.value = null;
   }
-  function enter(e: PointerEvent, text: string, families: () => readonly string[]): void {
+  function enter(e: PointerEvent, text: string, families: () => readonly string[], same?: () => string[] | null): void {
     if (e.pointerType !== "mouse" || isPhoneShape()) return;
     const el = e.currentTarget as HTMLElement | null;
     leave();
@@ -33,7 +33,7 @@ export function useNameTip() {
     cancel = afterPointerMoves(e, () => {
       timer = setTimeout(() => {
         const r = el.getBoundingClientRect();
-        tip.value = { text, families: families(), box: { left: toCss(r.left), right: toCss(r.right), top: toCss(r.top), bottom: toCss(r.bottom) } };
+        tip.value = { text, families: families(), same: same?.() ?? null, box: { left: toCss(r.left), right: toCss(r.right), top: toCss(r.top), bottom: toCss(r.bottom) } };
       }, DELAY);
     });
   }

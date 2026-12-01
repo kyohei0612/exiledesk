@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { flag } from "../../../web/release-flags";
 import { isEssenceGroup, modListFor, tagLabel, type ListRow, type ListTier, type ModGroup, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { FACTION_TAGS, factionOf, groupLabelOf, runeEnOf, shownTags, TAG_STYLE } from "../../../services/craft-stage/mod-list";
 import { fmtPct } from "../../../utils/format-pct";
@@ -22,7 +23,7 @@ import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
 import { isPhoneShape } from "../../../utils/phone-shape";
 import { PICK_CLOSE } from "./pick-close";
-import { rowFamilyNames } from "./family-names";
+import { rowFamilyNames, sameFamilyTexts } from "./family-names";
 import { useNameTip } from "./use-name-tip";
 import ModNameTip from "./ModNameTip.vue";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
@@ -102,11 +103,11 @@ const tiersOf = (r: ListRow): ListTier[] => (props.hideDim ? r.tiers.filter((t) 
 const tierShareText =(r: ListRow, t: ListTier): string => (props.tierShare ? props.tierShare(r, t) : !cannowBase(r) ? "0%" : tierFreeShare(r, t));
 const colTop = (items: readonly ListRow[]): number => Math.max(0.0001, ...items.map(shareOf));
 const pct = (x: number): string => fmtPct(x);
-/** MOD 名のホバー = 名前 + 系統の正式名 (U-12o)。畳む行は仲間の行の系統を全部 */
+/** MOD 名のホバー = 名前 + 系統の正式名 (U-12o)。畳む行は仲間の行の系統を全部。スイッチ modSameFamily は「同一ファミリー」= 同じ系統の別の行の文 (オーナー 12-01) */
 const rowFams = (r: ListRow): string[] => rowFamilyNames(props.data, r);
 const foldFams = (f: ModFold, items: readonly ListRow[]): string[] => [...new Set(items.filter((x) => f.members.includes(x.id)).flatMap(rowFams))];
-/** MOD 名のホバーは自前の吹き出し (U-12o)。名前の所は title を空にして (外の行の title も出さない) ブラウザの文と二重にしない */
-const nameTip = useNameTip();
+const sameOn = flag("modSameFamily"), same = (mine: ListRow[]): string[] | null => (sameOn ? sameFamilyTexts(props.data, rows.value, mine) : null);
+const nameTip = useNameTip(); // 自前の吹き出し (U-12o)。名前の所は title を空にしてブラウザの文と二重にしない
 
 /** 畳む行 (U-12i): 開いている畳む行の key */
 const foldOpen = ref(new Set<string>());
@@ -147,6 +148,7 @@ const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boole
 const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.groups!.includes(g)) : GROUPS));
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
+const jumpHint = flag("modJumpHint"); // 検索欄を外して案内を出す (オーナー 12-01)
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -343,7 +345,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
 <template>
   <div ref="listEl" data-mod-list class="@container text-[12px]">
     <!-- 目次 (押すとその種類までスクロール。スクロールしても上に残る) と検索。スマホは検索を目次の横送りの外 -->
-    <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
+    <input v-if="!jumpHint" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
     <div ref="tocEl" data-mod-toc :style="stickTop ? { top: `${stickTop}px`, boxShadow: `0 -${stickTop}px 0 0 var(--exile-color-panel-toc)` } : undefined" class="sticky top-0 z-10 -mx-3 mb-4 flex flex-wrap items-center gap-1.5 bg-panel-toc/95 px-3 py-1.5 backdrop-blur vo:static vo:flex-nowrap vo:overflow-x-auto">
       <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
       <!-- 節の切り替えはほかのタブと同じ .g-tab (2026-10-18 オーナーの UI 点検)。細い帯に合うよう低く -->
@@ -364,8 +366,10 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
         </button>
       </template>
       <slot name="toc-extra" />
-      <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
+      <input v-if="!jumpHint" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
     </div>
+    <!-- 検索欄の代わりの案内 (スイッチ modJumpHint、オーナー 12-01)。金の枠で目立たせる -->
+    <p v-if="jumpHint" data-mod-jump-hint class="mb-3 rounded-md border border-accent-focus/60 bg-accent-focus/15 px-3 py-1.5 text-[13px] font-bold text-accent-focus">☝ {{ tr("上の枠を押すと、その欄へ飛べます。", "Press a box above to jump to that section.") }}</p>
     <slot name="notes" />
 
     <p v-if="query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
@@ -401,7 +405,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
               <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldShut ? undefined : foldOpen.has(f.key)" :disabled="foldShut" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition" :class="foldShut ? 'cursor-default' : 'hover:bg-white/[0.05]'" @click="toggleFold(f.key, $event)">
                 <span class="flex min-w-0 items-center gap-x-1 gap-y-0.5 leading-tight" :class="wrapCls">
                   <span v-if="!foldShut" class="w-3 shrink-0 text-[10px] text-[var(--exile-color-text-tertiary)]" aria-hidden="true">{{ foldOpen.has(f.key) ? "▾" : "▸" }}</span>
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" title="" @pointerenter="nameTip.enter($event, f.text, () => foldFams(f, col.items))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">{{ f.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" title="" @pointerenter="nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">{{ f.text }}</span>
                   <span v-for="g in f.tags ?? []" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                 </span>
               </button>
@@ -430,7 +434,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
                 <span class="flex min-w-0 flex-1 items-center gap-x-1 gap-y-0.5 leading-tight" :class="mixedRow(r) ? 'flex-wrap' : wrapCls">
                   <!-- 勢力 (アマナム・クルガル・ウラマン) は文の頭に札で (2026-10-16 オーナー)。factionChips の時は文の後ろ・タグの先頭 (U-12k、オーナー 11-19「MODのケツでいい」) -->
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" title="" @pointerenter="nameTip.enter($event, r.text, () => rowFams(r))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">{{ r.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" title="" @pointerenter="nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">{{ r.text }}</span>
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>

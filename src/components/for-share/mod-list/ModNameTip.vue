@@ -30,7 +30,11 @@ const pos = computed(() => {
   <Teleport to="body">
     <div v-if="tip" ref="el" data-mod-name-tip role="tooltip" class="mnt pointer-events-none fixed" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, zIndex: 1400 }">
       <p class="mnt-name">{{ tip.text }}</p>
-      <p v-if="tip.families.length" class="mnt-fam"><span class="mnt-label">{{ tr("ファミリー", "Family") }}:</span> {{ tip.families.join(" / ") }}</p>
+      <template v-if="tip.same">
+        <p class="mnt-fam"><span class="mnt-label">{{ tr("同一ファミリー", "Same family") }}:</span> <template v-if="!tip.same.length">{{ tr("なし", "None") }}</template></p>
+        <p v-for="s in tip.same" :key="s" class="mnt-fam">{{ s }}</p>
+      </template>
+      <p v-else-if="tip.families.length" class="mnt-fam"><span class="mnt-label">{{ tr("ファミリー", "Family") }}:</span> {{ tip.families.join(" / ") }}</p>
     </div>
   </Teleport>
 </template>

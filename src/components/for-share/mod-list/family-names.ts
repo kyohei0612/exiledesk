@@ -14,6 +14,30 @@ const NAMES = (namesFile as { names: Record<string, string[]> }).names;
 /** 系統の鍵 → 正式名 (足しに無い鍵はそのまま = エンジンのデータの名前) */
 const namesOfKey = (key: string): string[] => NAMES[key] ?? [key];
 
+/** 行の系統の鍵 (エンジンの familiesOf、E-11。まとめた行は段ごとの MOD を全部) */
+function rowFamilyKeys(data: PatchData | null | undefined, r: Pick<ListRow, "id" | "tiers">): Set<string> {
+  const out = new Set<string>();
+  for (const id of new Set([r.id, ...r.tiers.map((t) => t.modId ?? r.id)])) {
+    const m = data?.mods.get(id);
+    if (m) for (const k of familiesOf(m)) out.add(k);
+  }
+  return out;
+}
+
+/** 同一ファミリー (オーナー 12-01、スイッチ modSameFamily): 今の一覧で、own (自分の行・畳む行なら仲間の行の id) 以外のうち系統の鍵が重なる行の文 (段の値の幅まで)。無ければ空 */
+export function sameFamilyTexts(data: PatchData | null | undefined, rows: readonly ListRow[], mine: readonly ListRow[]): string[] {
+  const keys = new Set<string>();
+  for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
+  if (!keys.size) return [];
+  const own = new Set(mine.map((r) => r.id));
+  const out: string[] = [];
+  for (const r of rows) {
+    if (own.has(r.id)) continue;
+    for (const k of rowFamilyKeys(data, r)) if (keys.has(k)) { if (!out.includes(r.text)) out.push(r.text); break; }
+  }
+  return out;
+}
+
 /** MOD 一覧の 1 行 (同じ系統をまとめた行は段ごとの MOD を全部) の系統の正式名。重なりは 1 つ */
 export function rowFamilyNames(data: PatchData | null | undefined, r: Pick<ListRow, "id" | "tiers">): string[] {
   const ids = new Set([r.id, ...r.tiers.map((t) => t.modId ?? r.id)]);
