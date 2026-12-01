@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.851",
+  "date": "2026-12-01",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの木で、エッセンスが打てなくなる外れ MOD が付いた段に「打てない」の枝が出るように (その先は未設定)。カードでは、後のエッセンス / 合金と同じ系統の行に「同じ系統」の札が付きます。完成形の自動のアストリッド・使用ルーンはソケットを増やさず空きに差すように。シミュの木の細かい不具合 (予期せぬ狙い MOD のやり直しが費用・フラクチャーに入る、カオスなどで付け直す手が低ティアで止まる) も直しました",
+    "en": "In the simulator tree, a step with an unwanted modifier that blocks the Essence now shows a \"Can't use\" branch (what follows is left unset). Cards mark rows from the same family as a later Essence or Alloy with a \"Same family\" tag. Auto-placed Astrid and used runes in finished items now go into empty sockets instead of adding sockets. Also fixed two tree bugs: redoing an unexpected target modifier was counted in cost and fractures, and moves that remove and reapply (e.g. Chaos) stopped at a low tier"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュ・シミュ・デイリーの MOD 一覧で、MOD 名にカーソルを合わせると「ファミリー: Strength」のように系統名が出るように",
+    "en": "In the modifier lists of the Emulator, Simulator and Daily, hovering a modifier name now shows its family, e.g. \"Family: Strength\""
+   }
+  ]
+ },
+ {
   "v": "0.1.850",
   "date": "2026-11-30",
   "items": [
@@ -962,36 +980,6 @@
     "area": "",
     "text": "デイリーに初心者コースを追加しました。同じお題で狙う MOD は 4 つ (プレフィックス 2・サフィックス 2、T4 以上)。始める時にハード / 初心者を選び、順位も別々の表です",
     "en": "Added a Beginner course to the Daily: same base, 4 target mods (2 prefixes, 2 suffixes, T4 or better). Pick Hard or Beginner when you start; each has its own ranking"
-   }
-  ]
- },
- {
-  "v": "0.1.811",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 完成をまだ押していないツリーでも、組んだ枝がそのまま表示されるようにしました (最後に置いた手の枝が消えて見えることがありました)",
-    "en": "Simulator: Trees without a finished mark now show every branch you built (the branch with your latest craft could disappear)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 100 人回す・試走の最中に「中止」の場所が動かないようにしました (押した所に「+ 新規」が来て、新しいツリーに切り替わることがありました)",
-    "en": "Simulator: The Stop button no longer moves while running 100 trials or a test run (clicking it could hit \"+ New\" and switch to a new tree)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "画面の幅の切り替えを PC とスマホの 2 つに揃えました。PC のブラウザなら窓を狭くしてもシミュレーターのツリーを組めます",
-    "en": "Screen layouts are now just PC and phone. On a PC browser you can build simulator trees even in a narrow window"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 上の帯のボタンが、回す前・回している間・回した後で動かないように並べ直しました",
-    "en": "Simulator: The top bar buttons no longer shift around before, during, or after a run"
    }
   ]
  }
