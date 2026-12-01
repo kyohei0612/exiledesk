@@ -215,7 +215,9 @@ const keep = (origin: string): Record<string, string> => (k.value > 1 ? { scale:
 const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: String(k.value) } : {}));
 /** (S-12g、スイッチ startFar) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
 const startFar = computed(() => flag("startFar") && props.box.out === "start" && props.plusFar != null);
-const startBtns = computed(() => !quiet.value || startFar.value);
+/** (スイッチ startFarFit) 45% より縮めたら「ベース」「＋MOD」は出さない (箱に収まらず縦に伸びるので。45% 以上は 1.9 倍で止めて横並び) */
+const startTooFar = computed(() => flag("startFarFit") && startFar.value && (props.plusFar ?? 0) > 1 / 0.45 + 1e-6);
+const startBtns = computed(() => (!quiet.value || startFar.value) && !startTooFar.value);
 /** (スイッチ startFarFit) 2 つ並べて箱に収まる倍率 (BOX_W の行幅 ÷ 2 つ分の素の幅) で止める。縮めて 45% 以下でも 100% と同じ横並び・箱が縦に伸びない */
 const START_FIT_MAX = 1.9;
 const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(flag("startFarFit") ? Math.min(plusK.value, START_FIT_MAX) : plusK.value) } : keepFlow.value));
@@ -285,7 +287,7 @@ const plusModTitle = computed(() => (!flag("startFar")
     </div>
     <!-- スタートのカードの下: 始め方・ベースの値段の 1 行と ＋MOD (スイッチ startCard。カードを押すと始まりの形の窓、ベースは名前の帯の下の文字から) -->
     <!-- 読むだけ (スマホの全体図・道、縮めて見ている時) はボタンを出さない (11-07 ux-review 19) -->
-    <div v-if="box.out === 'start'" data-tree-start-under class="mt-1 flex min-w-0 items-center gap-1.5" :class="startFar ? 'flex-wrap justify-between' : ''" :style="{ minHeight: `${24 * k}px` }">
+    <div v-if="box.out === 'start'" data-tree-start-under class="mt-1 flex min-w-0 items-center gap-1.5" :class="startFar ? 'flex-wrap justify-between' : ''" :style="{ minHeight: startTooFar ? undefined : `${24 * k}px` }">
       <button v-if="startBtns" type="button" data-tree-base class="nodrag shrink-0 rounded border border-white/15 px-1 text-[11px] leading-6 hover:bg-white/10" :style="startBtnZoom" :title="tr('ベースとアイテムレベルを選ぶ', 'Choose the base and item level')" @click.stop="emit('base')">{{ tr("ベース", "Base") }}</button>
       <p v-if="startRest" data-tree-start-rest class="min-w-0 flex-1 break-words text-balance text-[11px] leading-4 tracking-tight opacity-70" :class="startFar ? 'order-first basis-full' : ''" :title="t.baseCost.value?.best ? `${tr('一番安い始め方', 'Cheapest start')}: ${t.baseCost.value.best.label} · ${startRest}` : startRest">{{ startRest }}</p>
       <span v-else class="flex-1" />
