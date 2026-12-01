@@ -93,3 +93,17 @@ const SRC_TONE: Partial<Record<ModGroup, { tab: string; bar: string }>> = {
 export const toneOf = (sec: { g: ModGroup; rune: string | null }): { tab: string; bar: string } => runeToneOf(sec.rune) ?? (modSourceOn() ? SRC_TONE[sec.g] : undefined) ?? TONE[sec.g];
 /** 目次の札の色の印 (data-src。styles/mod-source.css、スイッチ modSource) */
 export const srcMark = (g: ModGroup): string | undefined => (!modSourceOn() ? undefined : g === "essence" || g === "perfect_essence" ? "ess" : g === "special" ? "tree" : g === "desecrated" || g === "otherworldly" ? "abyss" : undefined);
+/** 数字の塊「(15-20)%」「+2」「(1-12)」「25(25-29)」(段の値の幅つき) を折らない部分に分ける (スイッチ modJumpHint2 の行の折り返し、オーナー 12-02 ブラック 244)。off は文 1 つのまま */
+const NUM_RE = /[+-]?(?:\d[\d.,]*(?:\(\d[\d.,]*[-–]\d[\d.,]*\))?|\(\d[\d.,]*[-–]\d[\d.,]*\))%?/g;
+export function numParts(s: string, on: boolean): Array<{ t: string; n: boolean }> {
+  if (!on) return [{ t: s, n: false }];
+  const out: Array<{ t: string; n: boolean }> = [];
+  let at = 0;
+  for (const m of s.matchAll(NUM_RE)) {
+    if (m.index! > at) out.push({ t: s.slice(at, m.index), n: false });
+    out.push({ t: m[0], n: true });
+    at = m.index! + m[0].length;
+  }
+  if (at < s.length) out.push({ t: s.slice(at), n: false });
+  return out;
+}

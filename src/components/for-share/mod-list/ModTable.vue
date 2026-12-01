@@ -16,7 +16,7 @@ import { keepPlace, revealOpened, scrollSectionTop, scrollToTop } from "../../..
 import { useDismiss } from "../../../utils/use-dismiss";
 import Disclosure from "../../ui/Disclosure.vue";
 import DataNote from "../../ui/DataNote.vue";
-import { essName, sectionNote, srcMark, tierName, toneOf } from "./stage-mod-list-look";
+import { essName, numParts, sectionNote, srcMark, tierName, toneOf } from "./stage-mod-list-look";
 import ModSrcIcon from "./ModSrcIcon.vue";
 import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
@@ -399,13 +399,13 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           <template v-for="{ r, f, sub } in viewOf(col.items)" :key="f ? `fold:${f.key}` : r.id">
           <!-- 畳む行 (U-12i): ▸ で仲間の行を下に開く。ティアの列は差し込み (段のプルダウン)、Lv は「‐」。棒は行の後ろに敷く -->
           <div v-if="f" class="mb-1" :data-fold-key="f.key">
-            <div class="relative flex items-center gap-0 overflow-hidden rounded-md" :class="props.foldOn?.(f) ? 'bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''" @pointerenter="hint2 && nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointerleave="hint2 && nameTip.leave()" @pointerdown="hint2 && nameTip.leave()">
+            <div class="relative flex items-center gap-0 overflow-hidden rounded-md" :class="props.foldOn?.(f) ? 'bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''" @pointerenter="hint2 && nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointermove="hint2 && !nameTip.tip.value && nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointerleave="hint2 && nameTip.leave()" @pointerdown="hint2 && nameTip.leave()">
               <span class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(foldShare(f, col.items) / barTop(col.items)) * 100}%` }" />
               <slot name="fold-lead" :fold="f" />
               <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldShut ? undefined : foldOpen.has(f.key)" :disabled="foldShut" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition" :class="foldShut ? 'cursor-default' : 'hover:bg-white/[0.05]'" @click="toggleFold(f.key, $event)">
                 <span class="flex min-w-0 items-center gap-x-1 gap-y-0.5 leading-tight" :class="wrapCls">
                   <span v-if="!foldShut" class="w-3 shrink-0 text-[10px] text-[var(--exile-color-text-tertiary)]" aria-hidden="true">{{ foldOpen.has(f.key) ? "▾" : "▸" }}</span>
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" title="" @pointerenter="!hint2 && nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointerleave="!hint2 && nameTip.leave()" @pointerdown="nameTip.leave()">{{ f.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" title="" @pointerenter="!hint2 && nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointerleave="!hint2 && nameTip.leave()" @pointerdown="nameTip.leave()"><template v-for="(p, i) in numParts(f.text, hint2)" :key="i"><span v-if="p.n" class="whitespace-nowrap">{{ p.t }}</span><template v-else>{{ p.t }}</template></template></span>
                   <span v-for="g in f.tags ?? []" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                 </span>
               </button>
@@ -426,7 +426,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
               class="relative min-w-0 flex-1 overflow-hidden rounded-md px-2 py-1 text-left transition hover:bg-white/[0.05]"
               :class="[dimOf(r) ? 'opacity-40' : '', expanded === `${sec.sid}:${r.id}` ? 'bg-white/[0.06]' : '']"
               :title="props.rowTitle ? props.rowTitle(r) : r.blocked ? blockedTitle(r) : undefined"
-              @click="toggleRow(`${sec.sid}:${r.id}`, $event)" @pointerenter="hint2 && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="hint2 && nameTip.leave()" @pointerdown="hint2 && nameTip.leave()"
+              @click="toggleRow(`${sec.sid}:${r.id}`, $event)" @pointerenter="hint2 && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointermove="hint2 && !nameTip.tip.value && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="hint2 && nameTip.leave()" @pointerdown="hint2 && nameTip.leave()"
             >
               <span class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(shareOf(r) / barTop(col.items)) * 100}%` }" />
               <!-- タグは MOD 名の横に細く、右は poe2db と同じく % ・ 段の数 (緑) ・ 一番上の段のレベル (灰) を数字だけ (2026-10-04 オーナー) -->
@@ -434,7 +434,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
                 <span class="flex min-w-0 flex-1 items-center gap-x-1 gap-y-0.5 leading-tight" :class="mixedRow(r) ? 'flex-wrap' : wrapCls">
                   <!-- 勢力 (アマナム・クルガル・ウラマン) は文の頭に札で (2026-10-16 オーナー)。factionChips の時は文の後ろ・タグの先頭 (U-12k、オーナー 11-19「MODのケツでいい」) -->
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" title="" @pointerenter="!hint2 && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="!hint2 && nameTip.leave()" @pointerdown="nameTip.leave()">{{ r.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" title="" @pointerenter="!hint2 && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="!hint2 && nameTip.leave()" @pointerdown="nameTip.leave()"><template v-for="(p, i) in numParts(r.text, hint2)" :key="i"><span v-if="p.n" class="whitespace-nowrap">{{ p.t }}</span><template v-else>{{ p.t }}</template></template></span>
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>
