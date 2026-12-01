@@ -1,4 +1,9 @@
 {
+  "0.1.854": [
+    "On phones, the tree-building screen no longer zooms the whole page when you pinch (zooming inside the tree works as before)",
+    "In the simulator tree, Magic boxes no longer copy or overlap moves — you decide the move for each box",
+    "In the simulator tree, a box that goes back no longer shows the \"↩ back to step n\" row; the green tag below shows where it returns to. Pressing the green text on the tag moves you to that box, and if the destination has no move yet, no tag is shown and it stays as a normal unset (+)"
+  ],
   "0.1.853": [
     "In the simulator tree, pressing the copy tag of the box that goes back to 1 modifier (↩) now changes the move of the box it returns to. The box for the Bleach Essence move also checks whether quality is over the cap (an unwanted result after raising quality no longer goes back to Bleach), and the Daily's copy tags no longer stop at a low tier, same as the \"any\" resistance"
   ],

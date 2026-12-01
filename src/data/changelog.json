@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.854",
+  "date": "2026-12-01",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホで木を組む画面を、頁ごとピンチで拡大されないように (木の中の拡大はそのまま)",
+    "en": "On phones, the tree-building screen no longer zooms the whole page when you pinch (zooming inside the tree works as before)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの木で、マジックの箱は手を写さず重ねず、箱ごとに手を決められるように",
+    "en": "In the simulator tree, Magic boxes no longer copy or overlap moves — you decide the move for each box"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの木の戻る箱は「↩ n 段目へ戻る」の行をやめ、下の緑の札で戻り先を出すように。札の緑の字を押すと戻り先へ寄り、戻り先にまだ手が無い時は札を出さずふつうの未設定 (＋) になります",
+    "en": "In the simulator tree, a box that goes back no longer shows the \"↩ back to step n\" row; the green tag below shows where it returns to. Pressing the green text on the tag moves you to that box, and if the destination has no move yet, no tag is shown and it stays as a normal unset (+)"
+   }
+  ]
+ },
+ {
   "v": "0.1.853",
   "date": "2026-12-01",
   "items": [
@@ -908,36 +932,6 @@
     "area": "",
     "text": "デイリーを一時メンテナンス中にしました (18:00 頃再開予定)。",
     "en": "Daily is temporarily under maintenance (back around 18:00 JST)."
-   }
-  ]
- },
- {
-  "v": "0.1.814",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、左側・右側の抹消のお告げを付けた削減も、外れ MOD の MOD レベルで「低い・同じ・高い」に分けて出すようにしました。",
-    "en": "In the simulator tree, Omen of Whittling combined with Omen of Sinistral/Dextral Erasure now also splits by the junk mod's level into lower / same / higher."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、外れ MOD の付いた品に削減のオーブを打つ所で、外れを完成形の狙いの MOD と読んで「狙いが消えた」の来ない枝が出ていたのを直しました。",
-    "en": "Fixed the simulator tree reading a junk mod as one of your goal mods when using Omen of Whittling, which created impossible \"goal mod removed\" branches."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、いずれかの元素耐性を狙った削減の割合のずれを直しました。",
-    "en": "Fixed the odds of Omen of Whittling branches when your goal includes \"any elemental resistance\"."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形で、耐性のフラックスを MOD の「付ける」から選べるようにしました。ツリーのフラックスはほかのカレンシーと同じように、いつでも打てて完成にできます。",
-    "en": "In the simulator, you can now pick a resistance flux from a mod's \"Add\" menu in the goal item. Flux in the tree now works like any other currency: use it whenever it applies and mark the result as complete."
    }
   ]
  }
