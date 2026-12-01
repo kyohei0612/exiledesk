@@ -1,6 +1,6 @@
 /**
  * phone-pc-view.ts — スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦) は、横持ちの時だけ PC と同じ画面を全体表示で縮めて出す (U-53d・S-94l・D-70c、2026-11-24)
- * その間は頁の viewport を width=1280 (U-53 の境) にする。頁のピンチ拡大は止める (user-scalable=no・gesturestart・touch-action、U-53d4)。木の中の拡大は効く。
+ * その間は頁の viewport を width=1280 (U-53 の境) にする。頁のピンチ拡大は虫めがねとして効く (枠の並びは page-size で動かさない、U-53d4)。木の中では木の拡大が勝つ。
  * 頁は回さない (回すのは端末に任せる)。ただし縦の案内の「横に向ける」で端末の向きを固定できない時 (iPhone) だけ、頁を回す (utils/turn-page.ts、11-24 オーナー)。
  * 幅の判定 (usePhone・CSS の境) は頁の幅を見るので、この間は全部 PC 扱いになる (スマホの見るだけの木 S-94 は出ない)。PC のブラウザは viewport を見ないので変わらない。
  * 縦持ちの間は木を見せず、スマホの画面のままヘッダーの下を「画面を横にしてください」の案内 (for-share/TurnSideways.vue) にする。WebApp が木を組む画面かどうか (treeShown) を見て setPcView を呼ぶ。
@@ -12,8 +12,8 @@ import { setSteady } from "./page-size";
 
 /** 木を組む画面の頁の幅 (U-53 の境と同じ) */
 const PC_VIEW_WIDTH = 1280;
-/** user-scalable=no は Android の Chrome が守る (iOS の Safari は無視するので、下の gesturestart と html.no-page-zoom の touch-action で止める) */
-const PC_VIEW = `width=${PC_VIEW_WIDTH}, user-scalable=no`;
+/** 頁のピンチ拡大は止めない (12-02 オーナー「大きさ固定でいいからピンチを効かせるようにして、そのままの枠で」。前の user-scalable=no は外した、U-53d4) */
+const PC_VIEW = `width=${PC_VIEW_WIDTH}`;
 /** 元の viewport (web.html の物。最初に替える時に覚える) */
 let base: string | null = null;
 
@@ -78,8 +78,7 @@ export function setPcView(on: boolean): void {
   }
   // PC の画面の間は頁の幅・高さを指の拡大・文字の拡大で動かさない (utils/page-size、11-24 オーナー「スマホで文字を拡大してみたら画面がバグる」→ 案ア)
   setSteady(pcViewOn.value);
-  // 頁のピンチ拡大は止める (U-53d4、12-01 オーナー「スマホで拡大したらツリーの下枠が上にせり上がる。固定に」)。木の中の拡大は touch を d3 が読むので効く
-  document.documentElement.classList.toggle("no-page-zoom", pcViewOn.value);
+  // 頁のピンチ拡大は止めない (U-53d4、12-02 オーナー「完成形の見本がとても小さいのでそこだけピンチすることが多い」)。前の html.no-page-zoom (touch-action: pan-x pan-y) は外した
   if (meta.content !== before) catchUp();
 }
 
@@ -113,9 +112,11 @@ function catchUp(): void {
   requestAnimationFrame(tick);
 }
 if (typeof window !== "undefined") {
-  // iOS の Safari は user-scalable=no を無視する。頁のピンチは gesturestart を止めれば始まらない (touch の列は止めないので木の中の拡大は効く)
-  document.addEventListener("gesturestart", (e) => { if (pcViewOn.value) e.preventDefault(); }, { passive: false });
-  document.addEventListener("gesturechange", (e) => { if (pcViewOn.value) e.preventDefault(); }, { passive: false });
+  // 木の中 (Vue Flow の枠 .vue-flow) のピンチだけは頁を拡大させず木の拡大に渡す (iOS の Safari は gesture を止めると頁の拡大が始まらない。
+  // touch の列は止めないので木の拡大は d3 が読む)。木の外のピンチは頁の拡大 (U-53d4、12-02 オーナー)
+  const inTree = (e: Event): boolean => e.target instanceof Element && !!e.target.closest(".vue-flow");
+  document.addEventListener("gesturestart", (e) => { if (pcViewOn.value && inTree(e)) e.preventDefault(); }, { passive: false });
+  document.addEventListener("gesturechange", (e) => { if (pcViewOn.value && inTree(e)) e.preventDefault(); }, { passive: false });
   window.addEventListener("resize", () => { heard = sizeKey(); });
   window.visualViewport?.addEventListener("resize", () => { if (pcViewOn.value || base !== null) kick(); });
 }

@@ -1,5 +1,5 @@
 /*
- * mod-source.css — 特殊な出どころの MOD の色 (スイッチ modSource、U-12p 案。src/components/for-share/mod-list/mod-source.ts)。
+ * mod-source.css — 特殊な出どころの MOD の色 (スイッチ modSource、U-12p 案。src/components/for-share/mod-list/mod-source.ts)。下にタブの下の案内とタブの外枠 (スイッチ modJumpHint2) も。
  * エッセンス (--mod-ess) と創生の樹 (--mod-tree) の色はここ 1 か所 (オーナー 12-01「エッセンス色B創生の樹C」)。スイッチが切れている間は今の本番の色。
  */
 :root { --mod-ess: var(--color-mod-crafted); --mod-tree: var(--color-rarity-magic); }
@@ -32,3 +32,12 @@
 :root[data-flag-modsource] [data-mod-sec] > h3 > span:first-child:not(:has(img)) { padding-left: 16px; }
 :root[data-flag-modsource] [data-mod-sec] > h3 > span:nth-child(2) { font-size: 14px; opacity: 0.7; }
 :root[data-flag-modsource] [data-mod-sec] > h3 img[data-mod-src-icon] { width: 28px; height: 28px; margin-left: 0; }
+
+/* スイッチ modJumpHint2 (U-12r2 仮、オーナー 12-02「長いから文字の終わりで切っていい」「地味」「タブの外枠ダサい」)。閉じている間は今の本番 */
+/* ① タブの下の案内: 文字の幅までの札・上向きの矢印の丸・明るい金の縁・薄い光・出た時に 2 回だけ光る */
+.mod-jump-hint2 { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px; margin: 0 0 12px; padding: 4px 14px 4px 5px; border: 1px solid #e8c872; border-radius: 999px; background: linear-gradient(180deg, rgba(74, 54, 22, 0.92), rgba(30, 22, 10, 0.92)); box-shadow: 0 0 10px rgba(232, 200, 114, 0.35), inset 0 1px 0 rgba(255, 236, 190, 0.25); color: #f4dc9a; font-size: 13px; font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); animation: mod-jump-hint2-glow 1.1s ease-in-out 0.2s 2; }
+.mod-jump-hint2::before { content: "▲"; display: inline-flex; flex: none; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 999px; background: radial-gradient(circle at 50% 35%, #ffe7a8, #c9a25a 70%); color: #2a1c08; font-size: 11px; text-shadow: none; box-shadow: 0 0 6px rgba(255, 220, 140, 0.6); }
+@keyframes mod-jump-hint2-glow { 50% { box-shadow: 0 0 22px rgba(255, 214, 120, 0.85), inset 0 1px 0 rgba(255, 236, 190, 0.4); border-color: #fff0c0; } }
+@media (prefers-reduced-motion: reduce) { .mod-jump-hint2 { animation: none; } }
+/* ② 種類のタブの色の付いた外枠の線を外す (選んでいるタブは金の札 .on のまま、出どころの絵と字の色は残す) */
+:root[data-flag-modsource][data-flag-modjumphint2] [data-mod-toc] .g-tab[data-src] { box-shadow: none; }

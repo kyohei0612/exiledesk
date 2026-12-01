@@ -1141,5 +1141,3 @@ table th {
 .stage-fade-enter-from { opacity: 0; transform: translateY(8px); }
 @media (prefers-reduced-motion: reduce) { .stage-fade-enter-active { transition: none; } }
 
-/* スマホで木を組む画面 (phone-pc-view の PC の画面) は頁のピンチ拡大を止める (木の中の拡大は d3 が touch で読むので効く。U-53d4、12-01 オーナー) */
-html.no-page-zoom, html.no-page-zoom body, html.no-page-zoom #app { touch-action: pan-x pan-y; }

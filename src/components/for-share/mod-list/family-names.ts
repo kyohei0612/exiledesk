@@ -29,11 +29,13 @@ export function sameFamilyTexts(data: PatchData | null | undefined, rows: readon
   const keys = new Set<string>();
   for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
   if (!keys.size) return [];
-  // 同じ MOD (同じ文の型。別の段・別の出どころの行) は別の MOD に数えない (オーナー 12-01「そのMOD以外のMODで」)
-  const own = new Set(mine.map((r) => r.id)), ownTpl = new Set(mine.map((r) => r.template));
+  // 同じ MOD (別の段・別の出どころの行) は別の MOD に数えない (オーナー 12-01「そのMOD以外のMODで」)。
+  // 同じ MOD の鍵は段違いを 1 行にまとめる鍵と同じ行の系統 (ListRow.family、mod-list.ts の mergeFamilies)。文の型では比べない
+  // (12-02 オーナー: 弓の「(1-12)から(202-234)の雷ダメージ」にエッセンスの低い段「1から(13-19)…」が並んでいた。文の型が「1から#」と「#から#」で違った)
+  const own = new Set(mine.map((r) => r.id)), ownFam = new Set(mine.map((r) => r.family));
   const out: string[] = [];
   for (const r of rows) {
-    if (own.has(r.id) || ownTpl.has(r.template)) continue;
+    if (own.has(r.id) || ownFam.has(r.family)) continue;
     for (const k of rowFamilyKeys(data, r)) if (keys.has(k)) { if (!out.includes(r.text)) out.push(r.text); break; }
   }
   return out;

@@ -148,7 +148,7 @@ const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boole
 const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.groups!.includes(g)) : GROUPS));
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
-const jumpHint = flag("modJumpHint"); // 検索欄を外して案内を出す (オーナー 12-01)
+const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"); // 検索欄を外して案内を出す (オーナー 12-01)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -369,7 +369,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
       <input v-if="!jumpHint" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
     </div>
     <!-- 検索欄の代わりの案内 (スイッチ modJumpHint、オーナー 12-01)。金の枠で目立たせる -->
-    <p v-if="jumpHint" data-mod-jump-hint class="mb-3 rounded-md border border-accent-focus/60 bg-accent-focus/15 px-3 py-1.5 text-[13px] font-bold text-accent-focus">{{ tr("上の枠を押すと、その欄へ飛べます。", "Press a box above to jump to that section.") }}</p>
+    <p v-if="jumpHint" data-mod-jump-hint :class="hint2 ? 'mod-jump-hint2' : 'mb-3 rounded-md border border-accent-focus/60 bg-accent-focus/15 px-3 py-1.5 text-[13px] font-bold text-accent-focus'">{{ tr("上の枠を押すと、その欄へ飛べます。", "Press a box above to jump to that section.") }}</p>
     <slot name="notes" />
 
     <p v-if="query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
