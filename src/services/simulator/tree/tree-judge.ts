@@ -27,6 +27,7 @@ import { fluxAimed, fluxOn } from "./tree-flux"; import { onceRune } from "./tre
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
+import { isClashBox } from "./tree-ess-clash";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
 import { modText, tr } from "../../../i18n/lang";
@@ -454,6 +455,9 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       if (from === to || !doc.boxes[from] || !doc.boxes[to]) return false;
       // (S-33g ⑧) 低ティアの箱と違う箱 (普通の外れ・別の狙いの低ティア) は箱どうしでは同じ枠にしない = 自動の ↩・まとめの相手にしない。
       // 中身の鍵は低い段の A を外れ 1 つと数えるので同じに見えるが、低ティアの人は以後 A が付かない。人の行き先 (fitsItem) は変えない (11-16 オーナー「両方Ａで」)
+      // (S-51d3b) 「<エッセンス> が打てない」の箱 (S-33e2、鍵 ec:) も同じ: 中身の鍵は同じ系統の外れ 1 つを外れ 1 つと数えるので、人が手を置いたその箱 (消去など) が普通の箱と同じ枠に見え、エッセンスの手の箱 (理想手) が ↩ に畳まれて下ごと消えた (要望 12-01 14:34Z)
+      const cl = (x: string): string | null => (isClashBox(doc.boxes[x]) ? doc.boxes[x]!.junkKey ?? null : null);
+      if (cl(from) !== cl(to)) return false;
       if (ltOf(from) !== ltOf(to) || !bq(frameAt(from)?.item, to)) return false; // ブリーチの手の箱へは品質が上限を超えているかも見る (S-60b のブリーチの例外)
       const lf = lvOf(from), lt = lvOf(to);
       if (lf !== lt) {
