@@ -3,7 +3,7 @@
  * 手が写る兄弟 (tree-junk-same の frameMates) と重ねる兄弟 (tree-fold-frac-chaos の sameFolds) を同じ鍵で組む:
  *   親の手 (handKeyOf = カレンシー・お告げ・目標・残したい MOD・触媒・狙い無し・当たりの ☑ の狙い) + 結果の種類 (当たりも) + 当たりの狙い
  *   + 名前の組 (代表の品の ☑ の狙い・✦ で固定された MOD) + 残っている MOD の数 + 「2 つとも」・いずれかの消えた本・理想手の道。
- * 入れない (null) = 始まり・素通り・削減の手前の枠。重ねる側は段を足し、描かない箱を外す (向こうで)
+ * 入れない (null) = 始まり・素通り・削減の手前の枠・マジックの箱 (12-01)。重ねる側は段を足し、描かない箱を外す (向こうで)
  */
 import type { PatchData } from "../../craft-stage/engine";
 import { bothOf, type TreeDoc } from "./tree-model";
@@ -36,10 +36,13 @@ export function mateKeys(data: PatchData, d: TreeDoc): Map<string, string | null
   }
   return out;
 }
-type Frame = { aimed: Iterable<string>; item: { prefixes: Array<{ modId: string; fractured?: boolean }>; suffixes: Array<{ modId: string; fractured?: boolean }> } };
+type Frame = { aimed: Iterable<string>; item: { rarity: string; prefixes: Array<{ modId: string; fractured?: boolean }>; suffixes: Array<{ modId: string; fractured?: boolean }> } };
 function keyOf(d: TreeDoc, id: string, f: Frame | undefined, route: ReadonlySet<string> | null): string | null {
   const b = d.boxes[id];
   if (!b || b.out === "pass" || b.out === "start" || lvPart(b.junkKey) || !f) return null;
+  // マジックの箱は兄弟にしない = 手を写さない (写す先・写す元とも)・重ねない、人が箱ごとに決める。レアリティは代表の品 (S-200) から。レアは今のまま
+  // (S-190d、オーナー 12-01「マジックは全パターン決めさせるか？２ＭＯＤしかないし」。重ねたままだと後ろの枠に手が写り、未設定の ＋ も見えない)
+  if (f.item.rarity === "magic") return null;
   const hk = handKeyOf(d, d.boxes[b.parent ?? ""]);
   if (!hk) return null;
   const mods = [...f.item.prefixes, ...f.item.suffixes];
