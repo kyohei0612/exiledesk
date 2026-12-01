@@ -15,10 +15,10 @@ import { outBoxOf } from "./tree-shape";
 import { stepOutsShared } from "./tree-step-memo";
 import { effectOf, engineOmens } from "./tree-hands";
 import { aimsOf } from "./tree-sample";
-import { clashKey, clashOn, isClashBox } from "./tree-ess-clash";
-import { isMissMod, missAims, type MissAims } from "./tree-miss";
+import { clashKey, clashOn, isClashBox, missOnlyAdded } from "./tree-ess-clash";
+import { isMissMod, missAims } from "./tree-miss";
 import { aimHeldOn } from "./tree-aim";
-import { isRevealHand, midAims } from "./tree-veil";
+import { isRevealHand } from "./tree-veil";
 import { essenceHold } from "./tree-hit";
 import { runeSkip } from "./tree-rune-held";
 import { applyHand } from "./tree-hand-core";
@@ -27,8 +27,6 @@ import { applyHand } from "./tree-hand-core";
 export type FrameOf = (id: string) => { item: StageItem; aimed: ReadonlySet<string> } | undefined;
 type Out = { item: StageItem; p: number; void?: boolean };
 
-/** 「ハズレ MOD」の名前で出ない物 (冒涜・未発現・クラフト・✦・木の手のエッセンスの MOD。エッセンスの MOD かは当たりの式 = エンジンの aimHits で見る) */
-const named = (m: StageMod, mid: MissAims, it: StageItem): boolean => !!(m.fractured || m.crafted || m.desecrated || m.unrevealed) || !isMissMod(m, mid, it);
 /** 品 it に MOD m (段は問わない) がまだ付いているか (当たりの判定 aimHeldOn = エンジンの aimHeldIn) */
 const has = (data: PatchData, it: StageItem, m: StageMod): boolean => aimHeldOn(data, it, { modId: m.modId, tier: ANY_TIER });
 /** 段を問わない札の段 (一番下の段より下 = どの段も「その段以上」) */
@@ -59,7 +57,7 @@ export function clashAttachOf(data: PatchData, doc: TreeDoc, id: string, frameOf
   // 道 = 箱から上へ [id, 親, 親の親, …]
   const path: string[] = [];
   for (let b: TreeBox | undefined = doc.boxes[id]; b; b = b.parent ? doc.boxes[b.parent] : undefined) path.push(b.id);
-  const x = missAims(data, aimsOf(data, doc)), mid = missAims(data, midAims(data, doc)), key = clashKey(ess), out: string[] = [];
+  const x = missAims(data, aimsOf(data, doc)), key = clashKey(ess), out: string[] = [];
   for (let k = 2; k < path.length; k++) {
     const a = doc.boxes[path[k]!]!, fa = frameOf(a.id);
     if (!a.hand) continue;
@@ -69,7 +67,8 @@ export function clashAttachOf(data: PatchData, doc: TreeDoc, id: string, frameOf
     const news = (o: Out): StageMod[] => [...o.item.prefixes, ...o.item.suffixes].filter((m) => !has(data, fa.item, m));
     const own = a.outs.find((o) => isClashBox(doc.boxes[o]) && doc.boxes[o]!.junkKey === key);
     const to = new Set([path[k - 1]!, ...(own ? [own] : [])]);
-    const outs = toward(data, doc, a, fa.item, fa.aimed, to, (o) => { if (!clashOn(data, o.item, ess)) return false; const n = news(o); return !n.some((m) => named(m, mid, o.item)) && n.some((m) => isMissMod(m, x, o.item)); });
+    // 新しく付いたのがハズレ MOD だけの枝 (回す・配置の振り分け tree-ess-clash の clashOutcomeOf と同じ見方 missOnlyAdded)
+    const outs = toward(data, doc, a, fa.item, fa.aimed, to, (o) => clashOn(data, o.item, ess) && missOnlyAdded(data, doc, fa.item, o.item));
     const hit = (outs ?? []).some((o) => news(o).some((m) => isMissMod(m, x, o.item) && reaches(data, doc, path, k - 1, o.item, m, frameOf, ess)));
     if (hit) out.unshift(a.id);
   }

@@ -5,9 +5,13 @@
  * 箱を出すかの決め (tree-ess-clash-arrive → views の tree-ess-clash-sync)・配置と回す時の送り先 (clashOutcomeOf・tree-run) は全部この clashOn。
  * 箱は手の決まっていない普通の未設定の箱 (予測不可に数えない、オーナー 12-01「未設定だね設定してもらお」)。人が手を置けば普通の箱
  */
-import type { PatchData, StageItem } from "../../craft-stage/engine";
+import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
 import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
 import { essenceHold } from "./tree-hit";
+import { isMissMod, missAims, type MissAims } from "./tree-miss";
+import { aimHeldOn } from "./tree-aim";
+import { midAims } from "./tree-veil";
+import { aimsOf } from "./tree-sample";
 
 const EC = "ec:";
 /** 箱の鍵 (エッセンスの鍵の "/" を道の札の区切りと混ぜない) */
@@ -22,7 +26,9 @@ export const clashOn = (data: PatchData, item: StageItem, ess: string): boolean 
 export const clashNetOf = (doc: TreeDoc, b: TreeBox): string | undefined => (b.hand ? b.outs.find((id) => isClashBox(doc.boxes[id]) && clashEssOf(doc.boxes[id]!.junkKey) === b.hand!.currency) : undefined);
 /**
  * (回す・見本・精査・配置で同じ、tree-outcome の boxOutcomeOf から) エッセンス / 合金の箱 b に、同じ系統の MOD を持って着いて打てない人を「打てない」の箱へ。
- * ハズレ MOD が付く手の箱 b (S-33e2 ⑦) では、打つ前は打てたエッセンス / 合金が、この手の後に打てなくなった人を、そのエッセンス / 合金の箱へ。
+ * ハズレ MOD が付く手の箱 b (S-33e2 ⑦) では、この手で新しく付いたのがハズレ MOD だけ (名前の付いた MOD = 狙い・冒涜・未発現・クラフト・✦ が無い) で、
+ * 打つ前は打てたエッセンス / 合金がこの手の後に打てなくなった人を、そのエッセンス / 合金の箱へ (枝を出す決め tree-ess-clash-carry と同じ見方 missOnlyAdded)。
+ * 前は狙いが付いた当たりの人まで送り、当たりの箱の下が誰も来ない箱になって、手を置いた直後の木と開き直した木で自動の ↩ が食い違った (12-01 出しの見張り R-06c、fb-93f57291)。
  * その箱がある時だけ。品が同じ物かは見ない (中身の鍵で覚えた枝でも同じ)
  */
 export function clashOutcomeOf<T extends { out: OutKind; hits: unknown[]; junkKey?: string }>(data: PatchData, doc: TreeDoc, b: TreeBox, oc: T, before: StageItem, after: StageItem): T {
@@ -31,7 +37,17 @@ export function clashOutcomeOf<T extends { out: OutKind; hits: unknown[]; junkKe
   if (oc.out === "blocked" || after === before) return oc;
   for (const id of b.outs) {
     const c = doc.boxes[id], ess = isClashBox(c) ? clashEssOf(c!.junkKey) : null;
-    if (ess && ess !== b.hand?.currency && clashOn(data, after, ess) && !clashOn(data, before, ess)) return { ...oc, out: "blocked", hits: [], junkKey: c!.junkKey! };
+    if (ess && ess !== b.hand?.currency && clashOn(data, after, ess) && !clashOn(data, before, ess) && missOnlyAdded(data, doc, before, after)) return { ...oc, out: "blocked", hits: [], junkKey: c!.junkKey! };
   }
   return oc;
+}
+/** 品 it に MOD m (段は問わない) がまだ付いているか (当たりの判定 aimHeldOn = エンジンの aimHeldIn。段を問わない札の段 99) */
+const heldAny = (data: PatchData, it: StageItem, m: StageMod): boolean => aimHeldOn(data, it, { modId: m.modId, tier: 99 });
+/** 「ハズレ MOD」の名前で出ない物 (冒涜・未発現・クラフト・✦・木の手のエッセンスの MOD。エッセンスの MOD かは当たりの式 = エンジンの aimHits で見る) */
+export const namedMod = (m: StageMod, mid: MissAims, it: StageItem): boolean => !!(m.fractured || m.crafted || m.desecrated || m.unrevealed) || !isMissMod(m, mid, it);
+/** before → after で新しく付いた MOD に名前の付いた物が無く、ハズレ MOD がある (S-33e2 ⑦ の「ハズレ MOD が付いた」) */
+export function missOnlyAdded(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem): boolean {
+  const n = [...after.prefixes, ...after.suffixes].filter((m) => !heldAny(data, before, m));
+  const mid = missAims(data, midAims(data, doc)), x = missAims(data, aimsOf(data, doc));
+  return !n.some((m) => namedMod(m, mid, after)) && n.some((m) => isMissMod(m, x, after));
 }
