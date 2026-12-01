@@ -29,10 +29,11 @@ export function sameFamilyTexts(data: PatchData | null | undefined, rows: readon
   const keys = new Set<string>();
   for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
   if (!keys.size) return [];
-  const own = new Set(mine.map((r) => r.id));
+  // 同じ MOD (同じ文の型。別の段・別の出どころの行) は別の MOD に数えない (オーナー 12-01「そのMOD以外のMODで」)
+  const own = new Set(mine.map((r) => r.id)), ownTpl = new Set(mine.map((r) => r.template));
   const out: string[] = [];
   for (const r of rows) {
-    if (own.has(r.id)) continue;
+    if (own.has(r.id) || ownTpl.has(r.template)) continue;
     for (const k of rowFamilyKeys(data, r)) if (keys.has(k)) { if (!out.includes(r.text)) out.push(r.text); break; }
   }
   return out;
