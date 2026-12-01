@@ -216,7 +216,9 @@ const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: S
 /** (S-12g、スイッチ startFar) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
 const startFar = computed(() => flag("startFar") && props.box.out === "start" && props.plusFar != null);
 const startBtns = computed(() => !quiet.value || startFar.value);
-const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(plusK.value) } : keepFlow.value));
+/** (スイッチ startFarFit) 2 つ並べて箱に収まる倍率 (BOX_W の行幅 ÷ 2 つ分の素の幅) で止める。縮めて 45% 以下でも 100% と同じ横並び・箱が縦に伸びない */
+const START_FIT_MAX = 1.9;
+const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(flag("startFarFit") ? Math.min(plusK.value, START_FIT_MAX) : plusK.value) } : keepFlow.value));
 /** ＋MOD に乗せた時の説明 (S-12g。スイッチが閉じている間は今の本番の字) */
 const plusModTitle = computed(() => (!flag("startFar")
   ? (marks.value.length ? tr("＋ MOD を足す (外れを差し替える)", "+ Add a mod (replaces a miss mod)") : tr("＋ 始まりに付いている MOD を足す", "+ Add a starting mod"))
