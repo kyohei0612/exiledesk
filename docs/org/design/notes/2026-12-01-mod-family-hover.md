@@ -17,3 +17,6 @@
 - 足しの表: `src/components/for-share/mod-list/family-names.json` (台本 `scripts/build-family-names.mjs`、`node scripts/build-family-names.mjs [ページの控え]`)。
 - 本当はデータの持ち場 (services/htc) に置き、入口 (data-catalog) に載せる物。手伝いの持ち場では見張り (G-41) が services/htc と docs/org/emulator を止めたので、今はデザインの置き場。ジン部長が services/htc へ移す・目録に載せる時は、family-names.ts の import 1 行を付け替えるだけ。
 - 系統の鍵・塞ぐ決まり (E-11) は変えていない。画面は `for-share/mod-list/family-names.ts` の rowFamilyNames (familiesOf + 足しの表) を ModTable の行と畳む行の title で使う。
+
+## 吹き出しにした (12-01 の続き)
+- 最初はブラウザの title (ec75ef121)。オーナー「案あるならスナップもらいたい」で自前の吹き出しの案をスイッチ modNameTip の下に作り (4bddf5d61)、オーナー「ファミリーの出し方神」でスイッチを外していつも出す形にした。

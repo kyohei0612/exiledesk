@@ -1,5 +1,5 @@
 <!--
-  ModNameTip.vue — MOD の表の MOD 名の吹き出し (U-12o の案、スイッチ modNameTip。作りは use-name-tip.ts)。
+  ModNameTip.vue — MOD の表の MOD 名の吹き出し (U-12o。作りは use-name-tip.ts)。
   見た目はホバーのカード (decor/GameItemCard の keyword の枠) に寄せた小さい札: 上に MOD 名、細い線の下に「ファミリー: Strength」(英語は Family:)。
   マウスを通す (pointer-events-none)、重なりはホバーのカードと同じ 1400 (U-17)。
 -->

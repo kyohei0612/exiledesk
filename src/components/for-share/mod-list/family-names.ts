@@ -8,7 +8,6 @@
  */
 import namesFile from "./family-names.json";
 import { familiesOf, type ListRow, type PatchData } from "../../../services/craft-stage/engine";
-import { tr } from "../../../i18n/lang";
 
 const NAMES = (namesFile as { names: Record<string, string[]> }).names;
 
@@ -24,9 +23,4 @@ export function rowFamilyNames(data: PatchData | null | undefined, r: Pick<ListR
     if (m) for (const k of familiesOf(m)) for (const n of namesOfKey(k)) out.add(n);
   }
   return [...out];
-}
-
-/** ホバーの文: MOD 名の下に「ファミリー: A / B」(英語は Family:)。系統が引けなければ MOD 名だけ */
-export function nameWithFamily(text: string, families: readonly string[]): string {
-  return families.length ? `${text}\n${tr("ファミリー", "Family")}: ${families.join(" / ")}` : text;
 }
