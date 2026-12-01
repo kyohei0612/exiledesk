@@ -104,9 +104,9 @@ const cardDoomed = computed((): readonly string[] => { const d = s.data.value, i
 const cardItem = computed(() => sampled.value?.item ?? null);
 /** (S-51g) 同じ中身の本体を指すだけの箱 (手・完成・下が無く ↩ だけ) は中身を描かず札だけ (畳めずに残った時)。中身を描くのは本体の 1 箱 */
 const ptrOnly = computed(() => { const b = props.box; return pointsOnly(b) && b.back !== RESTART && b.back !== MATCH && !annulBackBox(sd.doc.value, b.id); }); // (S-28n ③) 消去の戻る枝の箱は中身も描く
-/** (S-28n ④、スイッチ backAll) 下に戻り先の次の手の緑の札 (TreeBackCopy) が出る戻る箱 = 水色の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
+/** (S-28n ④、スイッチ backAll) 下に戻り先の緑の札 (TreeBackCopy、戻り先に手が無ければ「まだ手が無い」) が出る戻る箱 = 緑文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
 /** (S-142s3、スイッチ boxHandOff) 箱に × を出さない (オーナー 11-29「枠にはばつもいらない」)。箱を消すのは親の手の札の窓の「この手を消す」、戻りの矢印を外すのは同じ窓の「戻りを外す」(TreeBackClear) */
-const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
+const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; return !!drawnBackOf(d, id); });
 /** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
 const runeNames = computed(() => (props.box.out !== "start" ? (cardItem.value?.augments ?? []).map((a) => tr(a.ja, a.en)).join(" · ") : ""));
 /** ヒネコラで持っている所は枠を紫に (S-39、開発版だけ。11-05 オーナー「枠を紫にしようかヒネコラで持ってる挙動」): hold = ヒネコラの結果の箱 (手は「持つ」)、seenOut = そこに持った手の結果の箱 */

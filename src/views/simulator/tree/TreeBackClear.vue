@@ -24,7 +24,7 @@ const backs = computed(() => {
     if (!b?.back) return [];
     if (b.autoBack) { // 自動の戻りは、手の札の「↩ n 段目へ」に畳んだ物と緑の手の札が下に出る戻る箱 (札で分かる、S-28n ④) を除く
       const drawn = backAllOn() && annulBackBox(d, id), to = drawn ? drawnBackOf(d, id) : null;
-      if (!drawn || (to && d.boxes[to]?.hand)) return [];
+      if (!drawn || to) return [];
     }
     return [{ id, label: backLabelOf(d, b) }];
   });
