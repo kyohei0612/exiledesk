@@ -13,7 +13,6 @@ import { annulLinks, FOLD_H, foldCard, foldOuts, stripFolds, stripHidden, linkTa
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
 import { stepOf } from "./tree-fail";
 import { TAG_ROW, underKinds } from "../../../services/simulator/tree/tree-chip-under";
-import { flag } from "../../../web/release-flags";
 /** 箱の上に乗る札 (結果の名前、TreeBox の -top-[10px]) が箱の上の辺からはみ出す高さ */
 const TAG_UP = 12;
 import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whittle";  import { lvLook } from "./tree-whittle-marks";
@@ -123,10 +122,10 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   const toOf = (o: string): string => { const c0 = doc.value.boxes[o]!; return mergedAway(doc.value, c0) ? c0.back! : bandAway(doc.value, c0) ? bandHead(doc.value, o) : o; };
   // 同じ手の帯の組は先頭の分だけ (組の結果を全部入れて 1 本の棒)
   // 手の札の本物の背の半分の見込み: お告げのある札は名前を 1 行ずつ積む (スイッチ chipIconRows、TreeHandChip の rows)。1 行 18・上下 6 (r4 の実測 2 行 42・3 行 60) × 札の倍 CHIP_K
-  // (S-142s2、スイッチ backUnder) 下の枠に札がある札は、下の縁を枠の背だけ下に (段の間は tree-row-tops の underGap で広げてある)
+  // (S-142s2) 下の枠に札がある札は、下の縁を枠の背だけ下に (段の間は tree-row-tops の underGap で広げてある)
   const chipHalfOf = (b: TreeBox): number => { const n = b.hand ? 1 + b.hand.omens.length : 1; return (n > 1 ? Math.max(CHIP_HALF, ((6 + 18 * n) * CHIP_K) / 2) : CHIP_HALF) + (underTags(b) ? TAG_ROW * CHIP_K : 0); };
   /** 下の枠に札が出るか (札の部品と同じ tree-chip-under の underKinds。↩ は戻り先の箱がある時) */
-  const underTags = (b: TreeBox): boolean => flag("backUnder") && !!b.hand && underKinds(doc.value, b.id, b.hand, { lane: bandFrom(b) ? lvPart(b.junkKey) ?? null : null, backs: (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).length }).length > 0;
+  const underTags = (b: TreeBox): boolean => !!b.hand && underKinds(doc.value, b.id, b.hand, { lane: bandFrom(b) ? lvPart(b.junkKey) ?? null : null, backs: (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).length }).length > 0;
   /** 段をそろえた手の札の真ん中の高さ (S-68、下の edges の rowJy と同じ式。段の決めが無い・通り抜けの札は -Infinity) */
   const rowJyOf = (b: TreeBox): number => { const Lr = layout?.() ?? null, r = Lr?.rows.get(bandFrom(b)?.lead ?? b.id); return Lr && r != null && !passFlat(b) ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : -Infinity; };
   /** 畳んだ消去の続きの札 (下の edges の mid) の真ん中の高さ (前の箱の下端と次の箱の上端 top の真ん中)。違えば null */
@@ -246,13 +245,12 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const backLines = (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).map((t) => ({ id: t, d: backPath(px, jy, t) }));
     // (S-146d) 下に描く行き先が無く ↩ (前の段へ) だけの札は、乗せる前から札の下に小さな「↩ n」を出す (消去の札 ×n の下が空に見えた、r4 の 6 段目)
     // (S-142s) 描く子もある手の札で ↩ を畳んだ時も「↩ n 段目へ」を出す。
-    // (スイッチ backUnder、11-26 オーナー「手の札に付ける系は手の札の下枠に配置で」) 子があっても札の下 (子が無い時と同じ場所)。閉じている間は札の右 (backSide、隣の札へはみ出した)
+    // (S-142s2、11-26 オーナー「手の札に付ける系は手の札の下枠に配置で」) 子があっても札の下 (子が無い時と同じ場所)
     const backFolded = to.length > 0 && backLines.length > 0;
-    const backSide = backFolded && !flag("backUnder");
     const backOnly = (!to.length || backFolded) && backLines.length > 0;
     // (S-146d ②、11-21 オーナー「戻る段を表示してあげたらいいかもな…7段目とかｎ段目へみたいな感じで探せるし」) 戻り先の段の番号 (左の「n 段目」と同じ数え、小さい順・重なりなし)
     const backSteps = backOnly ? [...new Set(backLines.map((l) => stepOf(doc.value, l.id)))].sort((a, z) => a - z) : [];
-    return { id: b.id, hand: b.hand, split: b.split?.length, band: !!bf, backLines, backOnly, backSide, backSteps, chip: lead === b.id, links: (links.value.get(b.id) ?? []).length, backs: backLines.length, lane, stemColor: tone ?? LINE.fwd, jx: px, jy, stem: bf?.turn != null ? `M ${bf.x} ${py} L ${bf.x} ${bf.turn} L ${px} ${bf.turn} L ${px} ${busY - 10}` : `M ${px} ${py} L ${px} ${onlyCards ? jy : busY - 10}`, to, segs, lsegs: linkSegs };
+    return { id: b.id, hand: b.hand, split: b.split?.length, band: !!bf, backLines, backOnly, backSteps, chip: lead === b.id, links: (links.value.get(b.id) ?? []).length, backs: backLines.length, lane, stemColor: tone ?? LINE.fwd, jx: px, jy, stem: bf?.turn != null ? `M ${bf.x} ${py} L ${bf.x} ${bf.turn} L ${px} ${bf.turn} L ${px} ${busY - 10}` : `M ${px} ${py} L ${px} ${onlyCards ? jy : busY - 10}`, to, segs, lsegs: linkSegs };
   }));
   /**
    * 札の幅の上限 (ツリーの座標): 同じ高さの隣の札の真ん中までの近い方の距離 − 12 (両方がその幅でも重ならない)。隣が無ければ CHIP_MAX。

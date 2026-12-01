@@ -1,5 +1,5 @@
 /**
- * tree-goal-flux.ts — 完成形に耐性フラックスの適用を置く (S-31k 案 A、スイッチ goalFlux、要望 r/Arxl3TMg)。
+ * tree-goal-flux.ts — 完成形に耐性フラックスの適用を置く (S-31k 案 A、要望 r/Arxl3TMg)。
  * オーナー 11-26「ルーンのとこに耐性フラックス置いてつけた瞬間変換してあげるか」「A」「そこはおｋ　あとはフラックスを付けて完成させる旨をＭＯＤ決めるところで実装出来たら終わり」。
  * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
  * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
@@ -13,8 +13,8 @@ import type { Aim, TreeDoc } from "./tree-model";
 /** 選べる耐性のフラックス (棚の「フラックス」の節と同じ 4 つ。変え方はエンジン) */
 export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux_chaos"] as const;
 
-/** 完成形に置いた耐性フラックス (スイッチ goalFlux が閉じている間・置いていない木は null) */
-export const goalFluxOf = (doc: TreeDoc): string | null => (flag("goalFlux") && doc.goalFlux && (GOAL_FLUX_KEYS as readonly string[]).includes(doc.goalFlux) ? doc.goalFlux : null);
+/** 完成形に置いた耐性フラックス (置いていない木は null) */
+export const goalFluxOf = (doc: TreeDoc): string | null => (doc.goalFlux && (GOAL_FLUX_KEYS as readonly string[]).includes(doc.goalFlux) ? doc.goalFlux : null);
 
 /** (S-31k ⑥、スイッチ fluxOnly) フラックスはそれを選んだ狙い (印 flux) だけに掛ける。印の無い前の木は今までどおり変わる狙い全部 */
 export const fluxOnlyOn = (): boolean => flag("fluxOnly" as Flag);

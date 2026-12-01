@@ -40,7 +40,7 @@ export function useGoalShown() {
   /** 「いずれかの元素耐性」の置いた本 (並びの順。カードには本の数だけ行を出し、行ごとに札) */
   const eleAll = computed(() => (t.doc.value.memoAims ?? []).filter((a) => a.anyEle));
   const item = computed((): StageItem | null => fluxView.value?.item ?? plainItem.value);
-  /** 完成形に置いた耐性フラックス (S-31k 案 A、スイッチ goalFlux): カードは狙いの耐性をエンジンで変えた形。MOD 一覧・手の窓の狙いは変える前のまま */
+  /** 完成形に置いた耐性フラックス (S-31k 案 A): カードは狙いの耐性をエンジンで変えた形。MOD 一覧・手の窓の狙いは変える前のまま */
   /**
    * (スイッチ fluxBtn) 完成形にフラックスを置いた時の「いずれか」の本の借りた modId。どのフラックスでも結果はその元素 (虚無は混沌) なので、
    * カードは「いずれか」の札でなく変えた後の耐性 + 札「フラックス ← いずれかの元素耐性」

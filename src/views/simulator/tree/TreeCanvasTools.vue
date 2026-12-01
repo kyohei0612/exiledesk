@@ -24,8 +24,7 @@ const mapBelow = flag("mapBelow" as Flag);
 const MAP_KEY = mapBelow ? "exiledesk.tree.minimap5" : "exiledesk.tree.minimap4";
 const showMap = ref((() => { try { const v = localStorage.getItem(MAP_KEY); return v === "1"; } catch { return false; } })());
 watch(showMap, (v) => { try { localStorage.setItem(MAP_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
-/** (S-71b ㉕、スイッチ treeNoHas) ミニマップが出ているかを印 data-tree-map-on と親 (SimTreePage の右の列の欄) へ。CSS は :has(svg[data-tree-minimap]) の代わりにこれで見る */
-const noHas = flag("treeNoHas");
+/** (S-71b ㉕) ミニマップが出ているかを印 data-tree-map-on と親 (SimTreePage の右の列の欄) へ。CSS は :has(svg[data-tree-minimap]) の代わりにこれで見る */
 watch(showMap, (v) => emit("map", v), { immediate: true });
 
 /**
@@ -70,7 +69,7 @@ const btn = "flex h-8 min-w-7 items-center justify-center rounded-md px-1 text-s
 
 <template>
   <!-- 木の枠の外の右の列の下: ミニマップ (開いた時だけ、残りの高さいっぱい) と、一番下に倍率の道具 (10-26 夜オーナー「A でいい」「ここ使うなら」: 木の上に浮かせると寄った・引っ張った後に箱を隠した、モンキー 8 の 4) -->
-  <div class="mt-auto flex min-h-0 min-w-0 flex-col items-end gap-2" :class="showMap ? 'flex-1' : ''" data-tree-tools :data-tree-map-on="noHas && showMap && !mapBelow ? '' : undefined">
+  <div class="mt-auto flex min-h-0 min-w-0 flex-col items-end gap-2" :class="showMap ? 'flex-1' : ''" data-tree-tools :data-tree-map-on="showMap && !mapBelow ? '' : undefined">
     <div v-if="showMap" ref="mapBox" class="min-h-[96px] w-full flex-1 overflow-hidden rounded-lg border border-white/10 bg-[#0d0b08]">
     <svg data-tree-minimap class="pointer-events-auto block cursor-pointer" :width="MAP_W" :height="MAP_H" :aria-label="tr('ミニマップ (押すとそこへ)', 'Minimap (click to jump)')" @pointerdown="go">
       <rect v-for="b in boxes" :key="b.id" :x="mx(b.x)" :y="my(b.y)" :width="Math.max(3, BOX_W * box.k)" :height="Math.max(2, BOX_H * box.k)" rx="2" :fill="fill(b)" fill-opacity="0.75" />

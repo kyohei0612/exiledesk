@@ -55,10 +55,10 @@ import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../
 const barR = flag("barRight");
 /** (S-94k3、スイッチ barOne) 2 行目は最終チェック〜白紙の 1 列の組、回している間・押した後に出る物は 1 行目の割合の札の右 (barR の 2 つの組の置き場を入れ替える) */
 const barO = barR && flag("barOne");
-/** (S-71b ㉕、スイッチ treeNoHas) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
-const noHas = flag("treeNoHas"); const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
-/** (S-94hx2 ③、スイッチ narrowTree) 1 行目の右端の道具は入らない幅だけ折り返す (前は 390 の窓で右端が切れた)。入る幅は前と同じ 1 行 */
-const BAR_TOOLS_WRAP = flag("narrowTree") ? "min-w-0 max-w-full !shrink flex-wrap justify-end gap-y-1" : "";
+/** (S-71b ㉕) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
+const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
+/** (S-94hx2 ③) 1 行目の右端の道具は入らない幅だけ折り返す (前は 390 の窓で右端が切れた)。入る幅は前と同じ 1 行 */
+const BAR_TOOLS_WRAP = "min-w-0 max-w-full !shrink flex-wrap justify-end gap-y-1";
 import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
@@ -74,8 +74,8 @@ const viewWidth = useViewOnly();
 /** スマホの端末はベース選び・完成の MOD を組める (S-94l2、phoneGoalSteps)。見るだけはツリーの段だけ */
 const PHONE_GOAL = phoneGoalSteps();
 const viewPhone = computed(() => viewWidth.value && !(PHONE_GOAL && treeStep.value !== "tree"));
-/** (U-53d2 ①、スイッチ guideNoTree) スマホの縦の案内の間は木の頁を何も描かない (案内の下に隠れる。前は案内の裏で見るだけの画面を描き、向きを替えるたびに木ごと作り直していた) */
-const noTreeUnderGuide = computed(() => flag("guideNoTree") && guideOn());
+/** (U-53d2 ①) スマホの縦の案内の間は木の頁を何も描かない (案内の下に隠れる。前は案内の裏で見るだけの画面を描き、向きを替えるたびに木ごと作り直していた) */
+const noTreeUnderGuide = computed(() => guideOn());
 // エンジンの設定 (触媒・聖別の倍率・MOD の重み) は開いている間この木の値 (use-tree-tune.ts)
 useTreeTune(doc, t.edit);
 /** 右の欄 (箱を選んだ時だけ) */
@@ -127,7 +127,7 @@ watch(t.loading, (on) => { if (!on && cur.value) void v.openView(); });
  * 1920 幅でツリーの枠がはみ出してページごと下へ送られた (10-22 開発版で見た)。WebApp.vue の後で読む
  */
 const row = ref<HTMLElement | null>(null);
-/** (S-94hx2、スイッチ narrowTree) 狭い窓は右の列を閉じた形から・開くと木の上の引き出し。sideOff = 右の列を出していない */
+/** (S-94hx2) 狭い窓は右の列を閉じた形から・開くと木の上の引き出し。sideOff = 右の列を出していない */
 const { narrow: sideNarrow, peek: sidePeek } = useSideNarrow(row); const sideOff = computed(() => sideClosed.value || (sideNarrow.value && !sidePeek.value));
 /** ツリーの段の高さ = 画面の下まで (段の上の位置を測って引く。決め打ちの 230px では 1920 幅で 24px はみ出した、10-22 開発版で測った) */
 const rowH = ref(480);
@@ -328,7 +328,7 @@ const checkBusy = computed((): { text: string; n?: number; of?: number } | null 
   const p = progress.value;
   return !p ? { text: tr("精査の準備中", "Preparing") } : p.phase === "walk" ? { text: tr("5 人を辿っている", "Walking runs"), n: p.n, of: p.of } : { text: tr("30 人を回している", "Running"), n: p.n, of: p.of };
 });
-async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; const at = S().sf.shownUp(id); await S().sf.openFor(at); const to = S().bd.drawnId(at); await v.reveal(to, true); if (flag("confirmTagIn") && confirmFocus.value) { await confirmOpening.p; void v.tagsInView(to); } } // (S-201 ④ ア) 要確認の照らしの札が右で切れたら左へ送る // (S-72h) 描かない箱は描く一番近い親へ // 箱の無い要確認 (S-89c ③) は寄らない
+async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; const at = S().sf.shownUp(id); await S().sf.openFor(at); const to = S().bd.drawnId(at); await v.reveal(to, true); if (confirmFocus.value) { await confirmOpening.p; void v.tagsInView(to); } } // (S-201 ④ ア) 要確認の照らしの札が右で切れたら左へ送る // (S-72h) 描かない箱は描く一番近い親へ // 箱の無い要確認 (S-89c ③) は寄らない
 /** 整列して、全体に合わせる (1 つ戻すで元の並びへ)。出ている面の木・高さ・札の幅・並べの控えで */
 function tidyNow(): void { const c = S(); tidyView(c.doc, c.measureBox, c.chipNatural, c.kept); }
 watch(() => panel.value?.id, (id) => { if (id) { v.noteSpot(id); setTimeout(() => void v.revealSpot(id), 0); } });
@@ -401,7 +401,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
     <TreeJewelNote /><!-- ジュエルの木を開かなかった時の 1 行 (S-12f) -->
     <TreeOverlays /><TreeHandPage v-if="panel?.kind === 'hand' && panelBox" :key="`h-${panel.id}`" :box-id="panel.id" :current="panelBox.hand" @pick="pickHand" @skip="skipChaos" @clear="clearHandOf" @close="closeHand" @done="() => { const b = panelBox; panel = null; if (b) onDone(b); }" @aim="panel = { kind: 'aim', id: panel!.id }" />
     <TreePanelPage v-else-if="panel && panelBox" :key="`${panel.kind}-${panel.id}`" :kind="panel.kind === 'split' || panel.kind === 'note' ? panel.kind : 'aim'" :box-id="panel.id" :current="panel.add ? null : panelBox.aim" :adding="!!panel.add" @pick="pickAim" @close="simOp('cancel', panel?.add ? 'side-plus' : panel?.kind === 'aim' ? 'aim-pick' : panel?.kind ?? ''); panel = null" />
-    <div v-show="!t.goalInline.value" :data-tree-panel="noHas && !sideGrid ? '' : undefined" :data-tree-side-open="!sideGrid && !t.needBase.value && !sideClosed ? '' : undefined" :data-tree-side-col="sideGrid ? '' : undefined" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex gap-2 px-3 pb-0.5 pt-2 vo:px-0.5" :class="[full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : '-mb-3.5', sideGrid ? '' : 'flex-col']" :style="sideNarrow ? NARROW_PANEL : undefined"><Wrap :on="sideGrid" data-tree-main class="flex min-h-0 min-w-0 flex-1 flex-col gap-2"><!-- (U-54 ①) 左の区画 = 頭・帯・木の段。スイッチの外は包まない (前の DOM のまま) -->
+    <div v-show="!t.goalInline.value" :data-tree-panel="!sideGrid ? '' : undefined" :data-tree-side-open="!sideGrid && !t.needBase.value && !sideClosed ? '' : undefined" :data-tree-side-col="sideGrid ? '' : undefined" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex gap-2 px-3 pb-0.5 pt-2 vo:px-0.5" :class="[full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : '-mb-3.5', sideGrid ? '' : 'flex-col']" :style="sideNarrow ? NARROW_PANEL : undefined"><Wrap :on="sideGrid" data-tree-main class="flex min-h-0 min-w-0 flex-1 flex-col gap-2"><!-- (U-54 ①) 左の区画 = 頭・帯・木の段。スイッチの外は包まない (前の DOM のまま) -->
       <!-- 流れの 4 段の帯 (今どこにいるか、10-24 オーナー): 上のタブの下、木の枠の中の一番上に小さく (10-26 夜オーナー「普通出すのはタブの下」「ここは枠内でしょ」)。右上の「← 戻る」は置かない -->
       <!-- 11-11 オーナー「上も余りまくってるし」「1行でいいだろこんなん」: 手順の段と下の帯を 1 行に並べる。入りきらない幅だけ帯が次の行へ折り返す (帯の basis は道具が全部見える幅 950px、帯の中は今までどおり横に送る) -->
       <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (S-104d) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->
@@ -482,7 +482,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
           <!-- 右の列を閉じる小さなボタン (列の上の左端 = 完成形の設定のカードの左の線に揃える、11-08 夜オーナー「とじるは左端に置こうか」。閉じると木の枠の右上に「◂ 完成形」、S-94hx。11-08 オーナー「とじるボタン上にちょびっと表示でいいんじゃね」) -->
           <button type="button" data-tree-side-toggle aria-expanded="true" :class="[SIDE_BTN, 'self-start']" :title="tr('右の列を閉じてツリーを広げる', 'Hide the side column to widen the tree')" @click="sideNarrow ? (sidePeek = false) : (sideClosed = true)"><Icon name="chevron-right" class="size-3.5" />{{ tr("閉じる", "Hide") }}</button>
           <div data-tree-goal-side class="min-h-0 shrink-0 overflow-y-auto max-h-[60%]"><TreeGoalCard /></div>
-          <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2" :data-tree-map-on="noHas && cur && mapOn ? '' : undefined">
+          <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2" :data-tree-map-on="cur && mapOn ? '' : undefined">
             <!-- 名前・保存・レシピ (帯の 1 段目の残り、10-26 夜オーナー「この 1 段目はアイテム欄の下でおけ」) -->
             <div data-tree-side-recipe data-tree-own class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 text-[13px]">
               <TreeRecipeBar @opened="v.openView()" />

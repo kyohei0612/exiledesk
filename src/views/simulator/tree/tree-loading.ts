@@ -9,7 +9,7 @@ const atBoot = typeof location !== "undefined" && location.hash.startsWith("#rec
 
 /** 開いている間 (木は触れない。読み込み中の覆いを出す) */
 export const treeLoading = ref(atBoot);
-/** (U-53d2b、スイッチ guideBuildLater) スマホの縦の案内の間、組み直しを横にするまで待っている (覆いは出さず、押すのも止めない。木はまだ触れない) */
+/** (U-53d2b) スマホの縦の案内の間、組み直しを横にするまで待っている (覆いは出さず、押すのも止めない。木はまだ触れない) */
 export const treeWaitTurn = ref(false);
 /** 置いてある覆いの番号 (古い順)。頁の外枠と木の頁の両方に置いた時は先の 1 つだけ描く */
 const covers = ref<number[]>([]);

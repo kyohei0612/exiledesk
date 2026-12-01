@@ -271,7 +271,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     if (nx !== v.x && bx >= 0 && bx + BOX_W * v.zoom <= w) await put(nx, v.y, v.zoom);
   }
   /**
-   * (S-201 ④ ア、スイッチ confirmTagIn) 要確認の照らしの札 (箱の右の外の ::before) が木の枠の右で切れる時、寄った箱 id を枠の左から出さない分だけ木を左へ送る
+   * (S-201 ④ ア) 要確認の照らしの札 (箱の右の外の ::before) が木の枠の右で切れる時、寄った箱 id を枠の左から出さない分だけ木を左へ送る
    * (オーナー 11-28「ア」。右端の箱の「2 周目はここから・↩ ここから戻る」が「2 周」で切れた)。札の幅は描いた ::before を測る (札の CSS が描かれる 2 こま後)
    */
   async function tagsInView(id: string): Promise<void> {

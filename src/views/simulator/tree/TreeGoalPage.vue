@@ -241,8 +241,6 @@ function onCardFracture(m: StageMod): void {
   if (g?.anyEle) { simOp("mark-fracture"); ef.toggleFracture(g.tier); return; }
   if (g) markFracture(g.modId, g.tier);
 }
-/** 行の「フラックス」(S-31k ①) の説明を出すか */
-const fluxBtnOn = computed(() => flag("goalFlux"));
 /** 段の行の MOD の今の狙い (元素を決めた狙い。「付ける」と「フラックス」で同じ物を渡す) */
 const aimOfRow = (id: string): Aim | undefined => t.goals.value.find((a) => a.modId === id && !a.anyEle);
 /** 完成の MOD の段の説明 (日本語・英語の組、1 つの事 = 1 行。3 つ目が true の行は PC だけ = スマホに右クリックは無い、10-26 猿の 9) */
@@ -274,12 +272,6 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       </div>
       <!-- 木が 2 つ以上ある時はタブもここに (新しいツリーのベース選びの間も前の木へ戻れる、10-24 モンキー初めての人の回 8) -->
       <TreeTabs v-if="t.tabDocs.value.length > 1" class="px-3 pb-2" />
-      <!-- 完成形の注意書き B (S-10e、スイッチ aimGroups。11-16 オーナー「B」= 「注意」の札 + 1 本の枠、owner-snaps/49-ele/goal-note-B.png) -->
-      <!-- (スイッチ orAimNote、S-22h ④) 注意の帯は出さない (カードの下の一言だけ残す) -->
-      <p v-if="step === 2 && !flag('orAimNote')" data-tree-goal-note role="note" class="mx-3 mb-2 flex items-center gap-3 rounded-md border border-amber-400/70 bg-[rgba(20,12,4,0.72)] py-2 pl-2 pr-3.5 shadow-[0_0_14px_rgba(232,176,72,0.12)] vo:items-start">
-        <span class="shrink-0 rounded-sm bg-[#e8b048] px-2.5 py-0.5 text-[13px] font-extrabold tracking-[0.08em] text-[#1b1206]">{{ tr("注意", "Note") }}</span>
-        <span class="min-w-0 break-words text-[14.5px] leading-normal text-[#f1e6cf]"><b class="font-bold text-[#f6d58e]">{{ tr("狙いたい MOD は全部ここで選んでください", "Pick every mod you want to aim for here") }}</b>{{ tr("（元素耐性を 2 つ・3 つ狙うなら「いずれかの元素耐性」をここで 1 本付け、2 つ目からはツリーの手の窓で ☑）。完成形は見本で、ツリーではここで選んだ物を狙い MOD として使います", " (for two or three elemental resistances, add \"any Elemental Resistance\" once here and tick #2 / #3 in the tree's hand window). The final item is an example; the tree uses the mods you pick here as target mods.") }}</span>
-      </p>
       <!-- 適正でアイテムレベルを変えた時の一言 (10-24 オーナー: 黙って変わると気づかない、文字は最低限で閉じられる形) -->
       <p v-if="t.ilvlNote.value && t.ilvlNote.value.to === t.doc.value.itemLevel" data-tree-ilvl-note class="flex min-w-0 items-center gap-2 px-3 pb-2 text-[12px] text-amber-200/90">
         <span class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words">{{ tr(`アイテムレベルを ${t.ilvlNote.value.to} に合わせました (適正)`, `Item level set to ${t.ilvlNote.value.to} (fit)`) }}</span>
@@ -360,7 +352,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <div data-tree-goal-card class="flex shrink-0 flex-col gap-2 max-[106.25rem]:order-first pcv:w-[480px] pcv:max-w-full">
         <p v-if="tapFrac.on.value" data-tree-goal-tap-frac class="break-words rounded border border-[#a3342a]/60 bg-[rgba(163,52,42,0.25)] px-2 py-1.5 text-[13px] text-mod-fractured">{{ tapFrac.note.value }}</p>
         <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => x.modId === id))" />
-        <!-- 耐性フラックス適用 (S-31k 案 A、スイッチ goalFlux): カードは変えた形、札の下に「◇ 使用: … (最後に打つ)」 -->
+        <!-- 耐性フラックス適用 (S-31k 案 A): カードは変えた形、札の下に「◇ 使用: … (最後に打つ)」 -->
         <TreeGoalAnyNote big /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (S-22h ①) -->
         <!-- 完成形の品質 (31% 以上はブリーチのエッセンスを木で打つ、行は完成形に足さない = S-31) -->
         <!-- 見本の MOD はツリーで狙いにできる (S-10e、スイッチ aimGroups。11-13 オーナー「フラクチャーで設定した場合でも狙いMODとして定めることが出来るんだなって思うよね」) -->
@@ -377,7 +369,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
           <summary class="cursor-pointer text-[12px] opacity-70">{{ tr("狙い・フラクチャーの使い方", "How targets and fracture work") }}</summary>
           <ul data-tree-goal-help class="flex list-disc flex-col gap-0.5 pl-4 text-[12px] opacity-70">
             <li data-tree-goal-attach-help>{{ tr("付ける: 付け方 (ふつう・フラクチャー・冒涜) を選ぶ。その付け方で出ない物は灰色で、押すと訳。冒涜は付け方の覚えだけ (何個でも)。エッセンスの MOD は「ふつう」で付ける", "Add: pick how it is added (Normal / Fracture / Desecrate). Greyed ways can't give that mod; click for why. Desecrate is only a note (any number). Essence mods use Normal") }}</li>
-            <li v-if="fluxBtnOn" data-tree-goal-flux-help>{{ tr("フラックス: 耐性の段の「付ける」の中の「◇ フラックス」から選ぶ。選ぶとその段を狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ。木の中でいつ打ってもよく、品がその形に合えば完成)", "Flux: under Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux; use it anywhere in the tree, finished once the item matches)") }}</li>
+            <li data-tree-goal-flux-help>{{ tr("フラックス: 耐性の段の「付ける」の中の「◇ フラックス」から選ぶ。選ぶとその段を狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ。木の中でいつ打ってもよく、品がその形に合えば完成)", "Flux: under Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux; use it anywhere in the tree, finished once the item matches)") }}</li>
             <li v-for="(line, k) in HELP" :key="k" :class="line[2] ? 'vo:hidden' : ''">{{ tr(line[0], line[1]) }}</li>
           </ul>
         </details>

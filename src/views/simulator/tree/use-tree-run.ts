@@ -126,9 +126,9 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     let last: TreeRunResult | null = null;
     // 1 人目が進む間は層の数字を出さない (光る箱だけ)
     let walking = true;
-    // 普段の 100 人回し・試走は作業員に手分け (S-71i、スイッチ runWorkers)。運の列は人ごと (perBox "field") なので、作業員に任せられずに 1 本で回し直しても同じ数
+    // 普段の 100 人回し・試走は作業員に手分け (S-71i)。運の列は人ごと (perBox "field") なので、作業員に任せられずに 1 本で回し直しても同じ数
     // デイリーの挑戦の回しも、場の鍵・共通の乱数 (align、D-58d) のお題なら手分け (S-71i ⑤、スイッチ dailyWorkers)。完成の物差し doneOk は届いた人に画面の側でかける
-    const split = !opt.test && flag("runWorkers") && (!rig || (flag("dailyWorkers") && (rig.perBox === "field" || rig.perBox === "align")));
+    const split = !opt.test && (!rig || (flag("dailyWorkers") && (rig.perBox === "field" || rig.perBox === "align")));
     const okd = (p: Person): Person => splitDoneOk(p, rig?.doneOk);
     const perBox = split ? (rig?.perBox === "align" ? "align" as const : "field" as const) : rig?.perBox;
     const runOpts = { n: planned.value, seed, perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), firstTry: first };

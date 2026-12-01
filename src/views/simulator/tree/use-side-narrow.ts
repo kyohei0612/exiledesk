@@ -48,7 +48,7 @@ export function useSideNarrow(row: Ref<HTMLElement | null>) {
       if (grid) panel.querySelectorAll<HTMLElement>("[data-tree-tabs] > *, [data-tree-flow] > *").forEach((k) => ro?.observe(k));
       // 区画の作りでは板の縁 (border) と余白を正しく引く (中身の幅 = clientWidth − 左右の padding)
       const pc = getComputedStyle(panel), inner = panel.clientWidth - (parseFloat(pc.paddingLeft) || 0) - (parseFloat(pc.paddingRight) || 0);
-      narrow.value = flag("narrowTree") && (grid ? inner - sideColW(panel) - (parseFloat(pc.columnGap) || 0) < Math.max(360, headNeed(panel)) : w < SIDE_NARROW_PX);
+      narrow.value = grid ? inner - sideColW(panel) - (parseFloat(pc.columnGap) || 0) < Math.max(360, headNeed(panel)) : w < SIDE_NARROW_PX;
     });
     ro.observe(panel);
   }, { immediate: true });

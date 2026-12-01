@@ -1,17 +1,16 @@
 <!--
-  TreeGoalAnyNote.vue — 完成形のカードの下の 1 行 (S-22h ①、スイッチ orAimNote): 「いずれかの元素耐性」は 2 つ目・3 つ目も木の手の窓で狙える (S-10h ⑧)。
+  TreeGoalAnyNote.vue — 完成形のカードの下の 1 行 (S-22h ①): 「いずれかの元素耐性」は 2 つ目・3 つ目も木の手の窓で狙える (S-10h ⑧)。
   猫ごたつさんの要望 ② = 完成形の「いずれか」は 1 行だけで、2 つ狙えることが読めなかった。置いた本が 3 本の時・デイリーのお題の木は出さない
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 import { eleDailyOn } from "../../../services/simulator/tree/tree-ele-any";
 import { useTree } from "./use-tree";
 
 const props = defineProps<{ big?: boolean }>();
 const t = useTree();
-const on = computed(() => { const n = t.goals.value.filter((a) => a.anyEle).length; return flag("orAimNote") && n > 0 && n < 3 && !eleDailyOn(t.doc.value); });
+const on = computed(() => { const n = t.goals.value.filter((a) => a.anyEle).length; return n > 0 && n < 3 && !eleDailyOn(t.doc.value); });
 </script>
 
 <template>

@@ -8,7 +8,6 @@
 import { computed, effectScope, getCurrentInstance, onBeforeUnmount, ref, shallowRef, triggerRef, watch, type Ref } from "vue";
 import type { NodeMouseEvent } from "@vue-flow/core";
 import { craftStage as s } from "../../../state/craft-stage";
-import { flag } from "../../../web/release-flags";
 import type { TreeBox as Box, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { bandAway } from "../../../services/simulator/tree/tree-band";
@@ -89,12 +88,10 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   // 縮めている間 (ホイール・つまみ) は押せる物の倍率を変えず、倍率が 0.15 秒止まってから 1 回だけ変える (S-71b ㉔)。
   // 1 歩ごとに変えると箱と札を全部描き直し、箱の背が変わって置き直し・線の道探し・大きさの見張りが毎回走った (オーナーの木 tClXbHsJ で縮める 1 回 0.2 秒)
   // 一望 (75% 未満) の ＋ の大きさ・ループの印 (TreeCanvas の 1 / zoom) も同じ: 止まった倍率 zoomRest で描く
-  // (スイッチ zoomSettle) 閉じている間は前のとおり 1 歩ごとに合わせる
-  const settleOn = flag("zoomSettle");
   const inv = ref(invNow.value), zoomRest = ref(zoom.value);
   let invT = 0, invF = 0;
   // 0.15 秒はその歩の描きが終わった次のコマから数える (遅い端末で 1 歩の描きが重いと、縮めている途中で止まったと見なして並べ直しが何度も走った、11-27)
-  const settle = (): void => { clearTimeout(invT); cancelAnimationFrame(invF); if (!settleOn) { inv.value = invNow.value; zoomRest.value = zoom.value; return; } invF = requestAnimationFrame(() => { invT = window.setTimeout(() => { inv.value = invNow.value; zoomRest.value = zoom.value; }, 150); }); };
+  const settle = (): void => { clearTimeout(invT); cancelAnimationFrame(invF); invF = requestAnimationFrame(() => { invT = window.setTimeout(() => { inv.value = invNow.value; zoomRest.value = zoom.value; }, 150); }); };
   watch(invNow, (n) => { if (n === 1) inv.value = n; settle(); });
   watch(zoom, settle);
   onBeforeUnmount(() => { clearTimeout(invT); cancelAnimationFrame(invF); });

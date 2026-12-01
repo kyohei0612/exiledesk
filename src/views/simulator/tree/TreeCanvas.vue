@@ -36,10 +36,6 @@ import { confirmSpot } from "./confirm-spot";
 type Lane = { text: string };
 type ChipEdge = { chip?: unknown };
 const props = defineProps<{ tabKey: number; page: PageCtx }>();
-/** (S-09c2) 木を動かしても面の中身を作り直さない */
-const PANE_HOLD = flag("paneHold");
-/** (S-142s2、スイッチ backUnder) 札の下の「↩ n 段目へ」は乗せた時も消さない (下の枠の背が変わって札が動かない) */
-const BACK_UNDER = flag("backUnder");
 /** (S-201g ⑥、スイッチ lapTwo。表 FLAGS の行はブラックが足すまで as Flag) 要確認の照らしの札を描く箱へ寄せる */
 const LAP_TWO = flag("lapTwo" as Flag);
 const root = ref<HTMLElement | null>(null);
@@ -105,12 +101,12 @@ const stacks = computed(() => [...sf.folds.value.values()].filter((f) => f.stack
 const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: number } | null => {
   const e = (shownEdges.value as Array<{ id: string; jx: number; jy: number; chip?: unknown }>).find((x) => x.id === id && x.chip);
   if (!e) return null;
-  // (S-09c2、paneHold) 大きさは控えから (無ければ前と同じく描いた札から)
+  // (S-09c2) 大きさは控えから (無ければ前と同じく描いた札から)
   const c = sizes.hand(id), el = c ? null : root.value?.querySelector<HTMLElement>(`[data-tree-hand][data-hand-of="${id}"]`);
   return { x: e.jx, y: e.jy, w: (c ? c.w : el?.offsetWidth) || 150, h: (c ? c.h : el?.offsetHeight) || 28, k: chipInv.value };
 };
-/** (S-09c2、スイッチ paneHold) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない)。閉じている時は控えず、前と同じく毎回 DOM から読む */
-const sizes = usePaneSizes(root, PANE_HOLD, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
+/** (S-09c2) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない) */
+const sizes = usePaneSizes(root, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
 const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
 /**
  * (linkChipHover) 同じ枠の次の手の写しの札 (↩ の箱の下) に乗せた時、その ↩ の箱と戻り先を照らし、弧で引っ張る
@@ -206,10 +202,10 @@ const HEAD_TAG = 14;
     </VueFlow>
   </div>
       <!-- Vue Flow の倍率と移動が掛かる層 (.vue-flow__transformationpane) の一番後ろへ出す: 線は箱の後ろ (z-index -1)、打つ手の札・引っ張る線・戻りの弧は箱の前。
-           (S-09c2、スイッチ paneHold) Vue Flow の #zoom-pane に置くと、Vue Flow が木を動かすたびに中身をまるごと描き直させる (渡すだけの差し込み口なので値が同じでも替える) ため、
-           この面の描き方の中に置いて Teleport で層へ出す。中身は包みの部品の中で描き、使う値が替わった時だけ描き直す。閉じている時は視点の印で前と同じく動かすたびに描き直す -->
+           (S-09c2) Vue Flow の #zoom-pane に置くと、Vue Flow が木を動かすたびに中身をまるごと描き直させる (渡すだけの差し込み口なので値が同じでも替える) ため、
+           この面の描き方の中に置いて Teleport で層へ出す。中身は包みの部品の中で描き、使う値が替わった時だけ描き直す -->
       <Teleport v-if="paneEl" :to="paneEl">
-        <TreeZoomHold :tick="PANE_HOLD ? undefined : `${v.flow.viewport.value.x}|${v.flow.viewport.value.y}|${v.flow.viewport.value.zoom}`">
+        <TreeZoomHold>
         <svg data-tree-lines class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" style="z-index: -1">
           <!-- 札 → 下の箱は矢印なしで箱の上の縁までまっすぐ (箱 → 札の線と同じ形、10-25 オーナー「ここと同じにしようか」) -->
           <g v-for="e in shownEdges" :key="e.id" data-tree-edge :data-edge-id="e.id" :data-hot="edgeHot(e) || undefined" :opacity="hoverBox && !edgeHot(e) ? 0.3 : 1" :filter="edgeHot(e) ? 'drop-shadow(0 0 4px rgba(243,194,107,0.9))' : undefined">
@@ -233,7 +229,7 @@ const HEAD_TAG = 14;
         <TreeStripFold v-for="f in rv.done.value ? sf.opens.value : []" :key="`refold-${f.head}`" :head="f.head" :kind="f.kind" :fold="refoldAt(f)" @toggle="sf.toggle(f.head)" />
         <!-- (S-28h ④) 兄弟の枠を左の枠の後ろへ重ねた形と角の ×n -->
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
-        <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="e.backOnly && (BACK_UNDER || hoverChip !== e.id) ? e.backs : 0" :back-steps="e.backSteps" :back-side="e.backSide" :under="BACK_UNDER" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
+        <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="e.backOnly ? e.backs : 0" :back-steps="e.backSteps" under @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
         <!-- (S-142s の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手の写し。押すとその ↩ の箱だけの手、1 MOD に戻る箱は戻り先の手を替える (S-28n ④ の例外、オーナー 12-01) -->
         <TreeBackCopy v-for="c in backCopies" :key="`copy-${c.id}`" v-bind="c" :gap="COPY_GAP" :inv="chipInv" :off="hand" :to-origin="copyPickOf(cs.data.value, doc, c.id, c.to) === c.to" @open="panel = { kind: 'hand', id: copyPickOf(cs.data.value, doc, c.id, c.to) }" @hover="(on: boolean) => (hoverCopy = on ? c.id : hoverCopy === c.id ? null : hoverCopy)" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->

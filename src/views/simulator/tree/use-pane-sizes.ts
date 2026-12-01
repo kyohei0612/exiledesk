@@ -1,5 +1,5 @@
 /**
- * use-pane-sizes.ts — 木の面の倍率と移動が掛かる層 (TreeCanvas の #zoom-pane) が描く時に読む、箱の本体と打つ手の札の大きさの控え (S-09c2、スイッチ paneHold、11-26)。
+ * use-pane-sizes.ts — 木の面の倍率と移動が掛かる層 (TreeCanvas の #zoom-pane) が描く時に読む、箱の本体と打つ手の札の大きさの控え (S-09c2、11-26)。
  * 前は描くたびに箱・札の大きさを DOM (offsetHeight・offsetWidth) から読み、木を動かすと 1 動きごとにスタイルの計算をやり直させていた
  * (大の木で 30 歩 5〜9 秒 / CPU 4 倍遅く、共有メモ progress/phone-heavy.md)。
  * 描いた後 (post) に面の中の箱・札を ResizeObserver で見て大きさを控え、描く時は控えを読む (大きさが替わった時だけ描き直す)。
@@ -11,12 +11,12 @@ type Size = { w: number; h: number };
 const SEL = "[data-tree-box][data-box-id], [data-tree-hand][data-hand-of]";
 const keyOf = (el: HTMLElement): string | null => (el.dataset.boxId && el.hasAttribute("data-tree-box") ? `b:${el.dataset.boxId}` : el.dataset.handOf && el.hasAttribute("data-tree-hand") ? `h:${el.dataset.handOf}` : null);
 
-export function usePaneSizes(root: Ref<HTMLElement | null>, on: boolean, deps: WatchSource[]) {
+export function usePaneSizes(root: Ref<HTMLElement | null>, deps: WatchSource[]) {
   /** 鍵 (b:箱の id・h:札の箱の id) → 大きさ。描く所が読むので反応する */
   const sizes = shallowReactive(new Map<string, Size>());
   /** 鍵 → 見ている要素 (外れた要素の控えは使わない) */
   const els = new Map<string, HTMLElement>();
-  const ro = on && typeof ResizeObserver !== "undefined"
+  const ro = typeof ResizeObserver !== "undefined"
     ? new ResizeObserver((es) => {
       for (const e of es) {
         const el = e.target as HTMLElement, k = keyOf(el);

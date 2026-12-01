@@ -12,7 +12,6 @@ import { DEV_SERVE_BUILD, fromBuilt, fromDailyPast, markDailyPast } from "../../
 import { keepBuilt } from "../../../state/simulator/tree-recipes";
 import { checkOldSame } from "./tree-old-same";
 import { staleAnnulOuts } from "./tree-stale-outs";
-import { flag } from "../../../web/release-flags";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、S-196f2) */
 import { treeLoading, treeWaitTurn } from "./tree-loading";
@@ -21,17 +20,13 @@ import { guideOn, settling } from "../../../utils/phone-pc-view";
 export { treeLoading };
 let openNo = 0, openFrom: TreeDoc | null = null;
 
-/** 1 コマ返す (読み込み中の覆いを先に描く)。隠れたタブでも止まらない */
-const frame = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok, 100); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0)); });
-/** (S-196k、スイッチ busySpin) 2 コマ返す: 2 つ目のコマの前に 1 つ目が描かれているので、覆いと回る輪を描き終えてから組み直しで塞ぐ */
+/** (S-196k) 2 コマ返す: 2 つ目のコマの前に 1 つ目が描かれているので、覆いと回る輪を描き終えてから組み直しで塞ぐ */
 const frames2 = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok, 200); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0))); });
-const BUSY_SPIN = flag("busySpin");
 /**
- * (U-53d2b、スイッチ guideBuildLater) スマホの縦の案内の間は組み直しを待つ (案内の下に木は描かないので、縦の間に組む要が無い。
+ * (U-53d2b) スマホの縦の案内の間は組み直しを待つ (案内の下に木は描かないので、縦の間に組む要が無い。
  * 前は大の木で約 10 秒、案内の上に覆いを出して案内のボタンも効かなかった)。案内が消えたら (横にした・「横に向ける」・木の画面を離れた)、
  * 向きの幕 (settling) が外れるのを待ってから組む。別の木を開いたら待つのをやめる
  */
-const BUILD_LATER = flag("guideBuildLater");
 let quitWait: (() => void) | null = null;
 function guideGone(): Promise<void> {
   return new Promise((ok) => {
@@ -58,8 +53,8 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
   treeLoading.value = true; start();
   let done: TreeDoc | null = null;
   try {
-    await (BUSY_SPIN ? frames2() : frame());
-    if (BUILD_LATER && no === openNo && guideOn()) {
+    await frames2();
+    if (no === openNo && guideOn()) {
       treeWaitTurn.value = true;
       await guideGone();
       if (no === openNo) {

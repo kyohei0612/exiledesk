@@ -1,5 +1,5 @@
 /**
- * tree-chip-under.ts — 手の札の下の枠に出す札の種類を 1 か所で決める (S-142s2、スイッチ backUnder)。
+ * tree-chip-under.ts — 手の札の下の枠に出す札の種類を 1 か所で決める (S-142s2)。
  * 11-26 オーナー「札は全部下ruleで統一させてくれ散らばってたら１管理にまとめて」。
  * 画面の文は views の tree-chip-tags (この種類に文を付けるだけ)。段の間の広げ (tree-row-tops の rowLayout) もここを見る。
  * 乗せた時だけ札の上に出る説明 (行き先は同じ枠へ・↩ 前の段へ戻る) は札に数えない (オーナー「その際は外しておk」)。
@@ -59,11 +59,10 @@ export const underKinds = (d: TreeDoc, id: string, h: Hand | null, o: { lane?: L
 };
 
 /**
- * 段の間に足す高さ (スイッチ backUnder): 下の枠に札が出る手の札の段だけ、枠の背 + 札の行が 2 行以上の分 (手 + お告げの札は 1 行の見込みより背が高い)。
+ * 段の間に足す高さ: 下の枠に札が出る手の札の段だけ、枠の背 + 札の行が 2 行以上の分 (手 + お告げの札は 1 行の見込みより背が高い)。
  * 3 行の札の下の枠が次の箱の上の札 (「打った後」など) に触れた (r/359LH0FP の 3 段目)。札の無い段は今のまま
  */
 export const underGap = (d: TreeDoc, ids: readonly string[], chipK: number, chipY: number): number => {
-  if (!flag("backUnder")) return 0;
   let backs: Map<string, string[]> | null = null;
   let gap = 0;
   for (const id of ids) {

@@ -260,8 +260,6 @@ const keepAsk = k.ask;
  * (S-27i、スイッチ goneMiss) 消えうる候補が 1 つで ☑ の窓が出ない消える手 (候補 1 つのカオス・消去など。パーフェクトエッセンスは除く) は、その 1 つを「消えてもいい」= 中でも外れに数える:
  * 残したい MOD = この手で消えない狙い (☑ 固定) だけを持たせる (窓で ☑ を全部外したのと同じ)。オーナー 11-28「消えてもいいMODに選ばれたらそれはハズレMODとして扱うこと内部処理」
  */
-/** (S-94hx2、スイッチ narrowTree) 品のカードと棚が横に並ばない幅では棚をカードの下へ回す (前は棚が右端の細い列に押し込まれた) */
-const WRAP = flag("narrowTree");
 const loneGone = computed(() => flag("goneMiss" as Flag) && goneOn() && !keepAsk.value && !k.isSwap.value && k.choices.value.length === 1);
 const loneKeep = computed((): Aim[] => k.aims.value.filter((a) => !k.chosen.value.some((x) => aimKey(x) === aimKey(a))));
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */
@@ -361,10 +359,10 @@ function ok(): void {
     <p>{{ tr("この当たりの箱は、まだ当たりの MOD が決まっていません。先に MOD を選ぶと、この箱のアイテムができて次の手を選べます", "This hit box has no target mod yet. Pick the mod first; then the item at this box exists and you can choose the next craft") }}</p>
     <button type="button" data-tree-hand-pick-aim class="g-btn-red min-h-10 px-4" @click="emit('aim')">{{ tr("当たりの MOD を選ぶ", "Pick the hit mod") }}</button>
   </div>
-  <div v-else data-tree-hand-pick class="min-h-0 items-start gap-4 text-[13px]" :class="WRAP ? 'grid vo:grid-cols-[minmax(0,1fr)] pcv:flex pcv:flex-wrap' : 'grid vo:grid-cols-[minmax(0,1fr)] pcv:grid-cols-[auto_minmax(0,1fr)]'" @contextmenu="held && ($event.preventDefault(), release())">
+  <div v-else data-tree-hand-pick class="min-h-0 items-start gap-4 text-[13px] grid vo:grid-cols-[minmax(0,1fr)] pcv:flex pcv:flex-wrap" @contextmenu="held && ($event.preventDefault(), release())">
     <!-- この箱の時点のアイテム (見本)。持ってカードを押す = この手にする (エミュと同じ操作) -->
     <!-- カードの下はエミュと同じく空ける (持っている間はカードのすぐ下に「押すと使う · 右クリック / Esc で手放す」が重ねて出る) -->
-    <div class="flex min-w-0 flex-col gap-8" :class="WRAP ? 'pcv:w-[min(480px,100%)] pcv:shrink-0' : 'pcv:w-[480px]'">
+    <div class="flex min-w-0 flex-col gap-8 pcv:w-[min(480px,100%)] pcv:shrink-0">
       <div data-tree-hand-card :class="held && problem ? 'cursor-not-allowed opacity-60' : ''" :title="problem ?? undefined"><StageItemCard :row-group="null" v-if="shelfItem" :item="cardOf(preCat ? shelfItem : item ?? shelfItem)" :note="runeNote" @socket="onSocket" :row-tags="rowTags(item ?? shelfItem)" :added="[]" :removed="[]" :holding="!!held && !problem" :flash-key="0" :doomed="preview?.change ?? []" :open="preview?.open ?? null" @use="ok" /></div>
       <div class="flex min-w-0 flex-col gap-1.5">
         <div class="flex flex-wrap items-center gap-2 self-start"><TreeBoxModBtn :box-id="boxId" /><TreeHandDoneBtn v-if="!current" :box-id="boxId" @done="emit('done')" /></div><!-- 完成は MOD 一覧の右 (S-145i) --><p class="text-[12px] opacity-70">{{ tr("棚から持って、カードを押すとこの箱の次の手になる", "Hold a currency from the shelf and click the item to make it this box's next craft") }}</p>
@@ -412,7 +410,7 @@ function ok(): void {
       </div>
     </div>
 
-    <div data-tree-shelf :class="WRAP ? 'pcv:min-w-[min(100%,320px)] pcv:flex-1 pcv:basis-0' : ''" @pointerdown="onShelfDown">
+    <div data-tree-shelf class="pcv:min-w-[min(100%,320px)] pcv:flex-1 pcv:basis-0" @pointerdown="onShelfDown">
       <!-- カオススパムオーブ (シミュだけの札、レアの時だけ)。棚の札と同じ形 (ShelfButton の枠・絵・名前)、絵はカオスオーブそのまま、
            右上に「上級」「完全」と同じ形の札で「スパム」、見分けは札と枠の色だけ (10-25 オーナー、前の ↻ の印はこれに置き換え) -->
       <TreeRevealCard v-if="revealable" :on="held === 'reveal'" @hold="onShelfHold('reveal')" />

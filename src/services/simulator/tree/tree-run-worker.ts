@@ -1,5 +1,5 @@
 /**
- * tree-run-worker.ts — 100 人回しの手分けの作業員 (Web Worker、S-71i・スイッチ runWorkers)。画面の側 (use-tree-run-split) が 1 人ずつ番号を配り、ここが回して返す。
+ * tree-run-worker.ts — 100 人回しの手分けの作業員 (Web Worker、S-71i)。画面の側 (use-tree-run-split) が 1 人ずつ番号を配り、ここが回して返す。
  * 回すのは tree-run の personAt・firstTryOf (画面の側の 1 本の回しと同じ関数)。運の列は人ごとに独り立ち (perBox "field"・デイリーの "align") なので、どの作業員が何人目を回しても同じ数。
  * エンジンのデータはここで読む。値段は表で受け、表に無い鍵が出たら miss で返す (画面の側が 1 本の回しでやり直す)
  */

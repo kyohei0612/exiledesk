@@ -60,9 +60,9 @@ export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: reado
     // 輪の箱は前に出す (左の役の札が隣の薄い箱の下に潜らない)
     ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"] { z-index: ${lapZ?.get(b.id) ?? 1000} !important; outline-color: rgb(${rgbOf(b.id)}); filter: drop-shadow(0 0 10px rgba(${rgbOf(b.id)},0.9)) brightness(1.12); }`),
     ...chips.map((c) => `${root} [data-hand-of="${c.id}"] { filter: drop-shadow(0 0 8px rgba(${rgbOf(c.id)},0.95)); }`),
-    // 役の札 (箱の左上の外、画面で 12px の字)。(スイッチ confirmTagIn) どの箱でも札を箱の枠の右の外に (札の左端を箱の右の線の 8px 外、左端の列の箱でも段の列の下に入らない。CSS だけ、測りなし)
+    // 役の札 (画面で 12px の字)。どの箱でも札を箱の枠の右の外に (札の左端を箱の右の線の 8px 外、左端の列の箱でも段の列の下に入らない。CSS だけ、測りなし)
     // (スイッチ lapTwo) 札の無い道の箱 (役が空) は札を描かない
-    ...lit.filter((b) => role(b.id) !== "").map((b) => `${root} .vue-flow__node[data-id="${b.id}"]::before { content: ${JSON.stringify(role(b.id))}; position: absolute; ${flag("confirmTagIn") ? `left: calc(100% + ${8 * lk}px)` : `right: calc(100% + ${8 * lk}px)`}; top: ${36 * k}px; z-index: 30; white-space: nowrap; font-size: ${13 * lk}px; font-weight: 700; line-height: 1.5; padding: 0 ${6 * lk}px; border-radius: ${4 * lk}px; background: #b91c1c; color: #fff; box-shadow: 0 0 ${8 * lk}px rgba(248,113,113,0.8); }`),
+    ...lit.filter((b) => role(b.id) !== "").map((b) => `${root} .vue-flow__node[data-id="${b.id}"]::before { content: ${JSON.stringify(role(b.id))}; position: absolute; left: calc(100% + ${8 * lk}px); top: ${36 * k}px; z-index: 30; white-space: nowrap; font-size: ${13 * lk}px; font-weight: 700; line-height: 1.5; padding: 0 ${6 * lk}px; border-radius: ${4 * lk}px; background: #b91c1c; color: #fff; box-shadow: 0 0 ${8 * lk}px rgba(248,113,113,0.8); }`),
   ].join("\n");
   return { key, arcs, css };
 }
