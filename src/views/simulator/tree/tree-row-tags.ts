@@ -240,15 +240,15 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   if (lt) { const fams = new Set(aimFams(d, lt)); for (const m of [...it.prefixes, ...it.suffixes]) if ([...fams].some((f) => famOn(d, m, f))) { if (flag("lowTierBranch") && lowKindOf(d, m, lt) === "low") out.set(m.modId, lowRow(d, { text: "", tone: "bad" }, m, lt)); else out.delete(m.modId); } }
   return out;
 }
-/**
- * 「エッセンスと同じ MOD」の箱 id の品で、兄弟の箱のエッセンス / 合金を塞ぐ系統 (エンジンの E-56)。
- * 「打てない」の枝 (S-33e2、鍵 ec:) はその鍵のエッセンス / 合金を塞ぐ系統 (オーナー 12-01「ネームドの同一ファミリーMODが表示されてる？」)
- */
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
 const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)
   return { text: tr("同じ系統", "Same group"), tone: "warn", title: tr(`${own ? "" : "後の "}${n} と同じ系統の MOD (この MOD があると ${n} が打てない)`, `A mod of the same group as ${own ? "" : "the later "}${n} (${n} can't be used while it's on)`) };
 };
+/**
+ * 「エッセンスと同じ MOD」の箱 id の品で、兄弟の箱のエッセンス / 合金を塞ぐ系統 (エンジンの E-56)。
+ * 「打てない」の枝 (S-33e2、鍵 ec:) はその鍵のエッセンス / 合金を塞ぐ系統 (オーナー 12-01「ネームドの同一ファミリーMODが表示されてる？」)
+ */
 function sameModFamilies(d: PatchData, doc: TreeDoc, id: string, it: StageItem): string[] {
   const p = doc.boxes[doc.boxes[id]?.parent ?? ""], ess = clashEssOf(doc.boxes[id]?.junkKey);
   const keys = ess ? [ess] : (p?.outs ?? []).flatMap((o) => { const h = doc.boxes[o]?.hand; return h ? [h.currency] : []; });
