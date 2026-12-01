@@ -101,7 +101,7 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
       <span class="turn-sideways-what-k">{{ tr("レシピ", "Recipe") }}</span>
       <b>{{ what.name }}</b><span v-if="what.base" class="turn-sideways-what-base">{{ what.base }}</span>
     </p>
-    <div class="turn-sideways-phone turn-sideways-phone-stop"aria-hidden="true"><span /></div>
+    <div class="turn-sideways-phone turn-sideways-phone-stop" aria-hidden="true"><span /></div>
     <p class="turn-sideways-title">{{ tr("このツリーは横向きで見る画面です", "This tree is shown in landscape") }}</p>
     <p class="turn-sideways-sub">
       {{ tr("スマホを横に倒すと PC と同じ画面になります。", "Turn your phone sideways and the full PC layout appears.") }}<br>

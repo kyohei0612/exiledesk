@@ -54,7 +54,7 @@ function startSettle(): void {
   requestAnimationFrame(tick);
 }
 
-/** (S-196k、スイッチ busySpin) 幕と回る輪を出してから 2 コマ後に呼ぶ (2 つ目のコマの前に 1 つ目が描かれている = 幕を描き終えてから頁の幅を替えて塞ぐ) */
+/** (S-196k) 幕と回る輪を出してから 2 コマ後に呼ぶ (2 つ目のコマの前に 1 つ目が描かれている = 幕を描き終えてから頁の幅を替えて塞ぐ) */
 export function afterPaint(fn: () => void): void {
   if (typeof requestAnimationFrame !== "function") { fn(); return; }
   requestAnimationFrame(() => requestAnimationFrame(fn));
