@@ -32,7 +32,7 @@ import { genesisWhy } from "./daily-check";
 import { dailyMaint } from "./daily-maint";
 import DailyMaint from "./DailyMaint.vue";
 import DailyRankTabs from "./DailyRankTabs.vue";
-import { courseOfTry, courseTopic, hasEasy, lastCourse, type Course } from "./daily-course";
+import { courseOfTry, courseTopic, hasEasy, lastCourse, rememberViewed, viewedCourse, type Course } from "./daily-course";
 
 /** 今週のお題の各日に「n 人挑戦」(D-50g)。新しいサーバーは始める前の諦めを除いた数 (turnout.tried)、古いサーバーは行の数 (tries) */
 const triedOf = (t: DailyTopic): number => t.turnout?.tried ?? t.tries;
@@ -94,8 +94,8 @@ const slots = computed(() => week.value.map((d) => ({ ...d, label: `${tr(...WD[d
 const weekTabs = computed(() => flag("dailyWeekTabs") && week.value.some((d) => hasEasy(d.t)));
 const weekPicked = ref<Course | null>(null);
 const weekCourse = computed<Course>({
-  get: () => (weekTabs.value ? weekPicked.value ?? (today.value && getTry(today.value.id) ? courseOfTry(getTry(today.value.id)) : lastCourse()) : "hard"),
-  set: (c) => { weekPicked.value = c; },
+  get: () => (weekTabs.value ? weekPicked.value ?? viewedCourse() ?? (today.value && getTry(today.value.id) ? courseOfTry(getTry(today.value.id)) : lastCourse()) : "hard"),
+  set: (c) => { weekPicked.value = c; rememberViewed(c); },
 });
 /** 棚の 1 日の数と ✓ (タブの無い時は今の本番の形)。初心者のタブで初心者の無い日は none */
 const tileOf = (t: DailyTopic): { none: boolean; mods: number; tried: number | undefined; done: boolean } => {

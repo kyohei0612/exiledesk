@@ -20,7 +20,21 @@ export function lastCourse(): Course {
 export function pickedBefore(): Course | null {
   try { const v = localStorage.getItem(LAST_KEY); return v === "easy" || v === "hard" ? v : null; } catch { return null; }
 }
+/**
+ * 前回見ていたコース (D-39k、スイッチ dailyCourseMemo): 順位のタブ・今週の棚のタブで押した物 (と、窓で選んで始めた物) を端末に覚え、次に開いた時の最初に使う。
+ * 閉じている間・一度も選んでいない端末は null (今までの最初の決め方)
+ */
+const VIEW_KEY = "exiledesk.daily.viewCourse";
+export function viewedCourse(): Course | null {
+  if (!flag("dailyCourseMemo")) return null;
+  try { const v = localStorage.getItem(VIEW_KEY); return v === "easy" || v === "hard" ? v : null; } catch { return null; }
+}
+export function rememberViewed(c: Course): void {
+  if (!flag("dailyCourseMemo")) return;
+  try { localStorage.setItem(VIEW_KEY, c); } catch { /* 覚えられない端末は今までどおり */ }
+}
 function setLastCourse(c: Course): void {
+  rememberViewed(c);
   try { localStorage.setItem(LAST_KEY, c); } catch { /* 覚えられない端末はハードから */ }
 }
 

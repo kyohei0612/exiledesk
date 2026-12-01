@@ -12,12 +12,13 @@ import DailyPeekAsk from "./DailyPeekAsk.vue";
 import DailyNoteEdit from "./DailyNoteEdit.vue";
 import DailyTurnout from "./DailyTurnout.vue";
 import DailyRankTabs from "./DailyRankTabs.vue";
-import { courseOfTry, courseTopic, hasEasy, lastCourse, type Course } from "./daily-course";
+import { courseOfTry, courseTopic, hasEasy, lastCourse, rememberViewed, viewedCourse, type Course } from "./daily-course";
 import { flag, type Flag } from "../../web/release-flags";
 
 const props = defineProps<{ topic: DailyTopic }>();
 /** 見ているコース (D-50k)。最初は自分の挑戦のコース、まだ始めていなければこの端末で最後に選んだコース (D-39d) */
-const course = ref<Course>(getTry(props.topic.id) ? courseOfTry(getTry(props.topic.id)) : lastCourse());
+const course0 = ref<Course>(viewedCourse() ?? (getTry(props.topic.id) ? courseOfTry(getTry(props.topic.id)) : lastCourse())); // 前回見ていたコースが先 (D-39k、スイッチ dailyCourseMemo)
+const course = computed<Course>({ get: () => course0.value, set: (c) => { course0.value = c; rememberViewed(c); } });
 const tabs = computed(() => hasEasy(props.topic));
 const cur = computed<Course>(() => (tabs.value ? course.value : "hard"));
 /** 数・参加の数・諦めた人・締めた日の狙いはそのコースの物 */
