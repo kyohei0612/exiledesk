@@ -27,6 +27,7 @@
 | 骨 | Bone (ゲームに総称は無い。個々は Gnawed Jawbone・Preserved Rib・Ancient Collarbone・Altered Collarbone など BaseItemTypes) |
 | 品質 | Quality (ClientStrings) |
 | アイテムレベル | Item Level (ClientStrings、狭い所は iLvl) |
+| ファミリー (MOD の系統の正式名、ホバーの「ファミリー: Strength」) | Family (poe2db の Family / ModFamilyList。名前は英語の正式名のまま、U-12o。日本語のラベルはオーナー 12-01 の言い方) |
 | 要求 Lv (装備条件) | Requires: Level (ClientStrings ItemRequirementsLabel + Level) |
 | ノーマル / マジック / レア / ユニーク | Normal / Magic / Rare / Unique |
 | エミュレーター | Emulator |

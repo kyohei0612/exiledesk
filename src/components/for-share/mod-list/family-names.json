@@ -1,0 +1,174 @@
+{
+ "generated": "2026-12-01",
+ "source": "poe2db.tw の部位のページ (ModsView の ModFamilyList)。scripts/build-family-names.mjs",
+ "names": {
+  "Rune_berserking_AdditionalComboChance": [
+   "AdditionalComboChance"
+  ],
+  "Rune_berserking_AreaOfEffect": [
+   "AreaOfEffect"
+  ],
+  "Rune_berserking_ArmourBreakDuration": [
+   "ArmourBreakDuration"
+  ],
+  "Rune_berserking_ArmourBreakEffect": [
+   "ArmourBreakEffect"
+  ],
+  "Rune_berserking_GainRage": [
+   "GainRage"
+  ],
+  "Rune_berserking_GloryGeneration": [
+   "GloryGeneration"
+  ],
+  "Rune_berserking_MaximumRage": [
+   "MaximumRage"
+  ],
+  "Rune_berserking_RageCost": [
+   "RageCost"
+  ],
+  "Rune_berserking_RageLossDelay": [
+   "RageLossDelay"
+  ],
+  "Rune_berserking_WarcryCooldownSpeed": [
+   "WarcryCooldownSpeed"
+  ],
+  "Rune_berserking_WarcryDamage": [
+   "WarcryDamage"
+  ],
+  "Rune_berserking_WarcryLifeRecovery": [
+   "WarcryLifeRecovery"
+  ],
+  "Rune_berserking_WarcryPower": [
+   "WarcryPower"
+  ],
+  "Rune_berserking_WarcrySpeed": [
+   "WarcrySpeed"
+  ],
+  "Rune_chronomancy_ChargeChanceToNotConsume": [
+   "ChargeChanceToNotConsume"
+  ],
+  "Rune_chronomancy_CooldownRecovery": [
+   "CooldownRecovery"
+  ],
+  "Rune_chronomancy_DebuffTime": [
+   "DebuffTime"
+  ],
+  "Rune_chronomancy_DodgeRoll": [
+   "DodgeRoll"
+  ],
+  "Rune_chronomancy_MovementVelocityWhileSprinting": [
+   "MovementVelocityWhileSprinting"
+  ],
+  "Rune_chronomancy_SkillEffectDuration": [
+   "SkillEffectDuration"
+  ],
+  "Rune_decay_AilmentEffect": [
+   "AilmentEffect"
+  ],
+  "Rune_decay_BaseCurseDuration": [
+   "BaseCurseDuration"
+  ],
+  "Rune_decay_BleedingDamage": [
+   "BleedingDamage"
+  ],
+  "Rune_decay_CurseDelay": [
+   "CurseDelay"
+  ],
+  "Rune_decay_CurseEffectiveness": [
+   "CurseEffectiveness"
+  ],
+  "Rune_decay_DamagingAilmentDuration": [
+   "DamagingAilmentDuration"
+  ],
+  "Rune_decay_ExposureEffect": [
+   "ExposureEffect"
+  ],
+  "Rune_decay_FasterAilmentDamage": [
+   "FasterAilmentDamage"
+  ],
+  "Rune_decay_IgniteEffect": [
+   "IgniteEffect"
+  ],
+  "Rune_decay_LifeLeechAmount": [
+   "LifeLeechAmount"
+  ],
+  "Rune_decay_PoisonEffect": [
+   "PoisonEffect"
+  ],
+  "Rune_decay_WitheredEffect": [
+   "WitheredEffect"
+  ],
+  "Rune_destruction_ChaosModifierEffect": [
+   "ChaosModifierEffect"
+  ],
+  "Rune_destruction_CriticalModifierEffect": [
+   "CriticalModifierEffect"
+  ],
+  "Rune_destruction_ElementalModifierEffect": [
+   "ElementalModifierEffect"
+  ],
+  "Rune_destruction_ManaModifierEffect": [
+   "ManaModifierEffect"
+  ],
+  "Rune_destruction_PhysicalModifierEffect": [
+   "PhysicalModifierEffect"
+  ],
+  "Rune_destruction_SpeedModifierEffect": [
+   "SpeedModifierEffect"
+  ],
+  "Rune_marksman_AdditionalProjectileChance": [
+   "AdditionalProjectileChance"
+  ],
+  "Rune_marksman_ChainFromTerrain": [
+   "ChainFromTerrain"
+  ],
+  "Rune_marksman_ChanceToPierce": [
+   "ChanceToPierce"
+  ],
+  "Rune_marksman_CriticalStrikeChanceIncrease": [
+   "CriticalStrikeChanceIncrease"
+  ],
+  "Rune_marksman_CurseEffectiveness": [
+   "CurseEffectiveness"
+  ],
+  "Rune_marksman_ForkingProjectiles": [
+   "ForkingProjectiles"
+  ],
+  "Rune_marksman_MarkDuration": [
+   "MarkDuration"
+  ],
+  "Rune_marksman_MarkUseSpeed": [
+   "MarkUseSpeed"
+  ],
+  "Rune_marksman_ProjectileDamage": [
+   "ProjectileDamage"
+  ],
+  "Rune_marksman_ProjectileSpeed": [
+   "ProjectileSpeed"
+  ],
+  "Rune_soul_BaseLocalDefencesAndLife": [
+   "BaseLocalDefencesAndLife"
+  ],
+  "Rune_soul_ColdAndChaosDamageResistance": [
+   "ColdAndChaosDamageResistance"
+  ],
+  "Rune_soul_FireAndChaosDamageResistance": [
+   "FireAndChaosDamageResistance"
+  ],
+  "Rune_soul_LightningAndChaosDamageResistance": [
+   "LightningAndChaosDamageResistance"
+  ],
+  "Rune_soul_MaximumLifeIncreasePercent": [
+   "MaximumLifeIncreasePercent"
+  ],
+  "Rune_soul_MaximumManaIncreasePercent": [
+   "MaximumManaIncreasePercent"
+  ],
+  "Rune_soul_MaximumSpiritIncreasePercent": [
+   "MaximumSpiritIncreasePercent"
+  ],
+  "Rune_soul_ReducedCriticalStrikeDamageTaken": [
+   "ReducedCriticalStrikeDamageTaken"
+  ]
+ }
+}
