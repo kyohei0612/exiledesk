@@ -1,15 +1,9 @@
 /*
  * mod-source.css — 特殊な出どころの MOD の色 (スイッチ modSource、U-12p 案。src/components/for-share/mod-list/mod-source.ts)。
- * エッセンス (--mod-ess) と創生の樹 (--mod-tree) の色はここ 1 か所。案は ?essColor=a|b|c|now・?treeColor=a|b|c|now (仮、選んだら 1 つにする)。
- * now = 今の本番の色 (エッセンス = --color-mod-crafted、創生の樹 = 一般の MOD と同じ青)。
+ * エッセンス (--mod-ess) と創生の樹 (--mod-tree) の色はここ 1 か所 (オーナー 12-01「エッセンス色B創生の樹C」)。スイッチが切れている間は今の本番の色。
  */
 :root { --mod-ess: var(--color-mod-crafted); --mod-tree: var(--color-rarity-magic); }
-:root[data-flag-modsource][data-ess-color="a"] { --mod-ess: #6fd0ff; } /* 案 A 鮮やかな水色 */
-:root[data-flag-modsource][data-ess-color="b"] { --mod-ess: #38b4f2; } /* 案 B 濃い水色 */
-:root[data-flag-modsource][data-ess-color="c"] { --mod-ess: #a3ecff; } /* 案 C 明るい水色 */
-:root[data-flag-modsource][data-tree-color="a"] { --mod-tree: #c39bff; } /* 案 A 薄い紫 */
-:root[data-flag-modsource][data-tree-color="b"] { --mod-tree: #a77bff; } /* 案 B 濃い紫 */
-:root[data-flag-modsource][data-tree-color="c"] { --mod-tree: #e09cff; } /* 案 C 赤みの紫 (オーキッド) */
+:root[data-flag-modsource] { --mod-ess: #38b4f2; --mod-tree: #e09cff; } /* エッセンス = 濃い水色 (案 B)・創生の樹 = 赤みの紫 (案 C) */
 
 /* アイテムのカードの MOD の行の字 */
 .mod-ess-text { color: var(--mod-ess); }
