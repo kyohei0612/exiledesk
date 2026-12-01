@@ -1,4 +1,13 @@
 {
+  "0.1.855": [
+    "Removed the search box from the mod list and added a hint under the tabs",
+    "Hovering a mod name now shows the other mods in the same family that can't roll together",
+    "Item cards now show each value's range right after the value",
+    "The start box in the simulator tree no longer looks broken when zoomed out",
+    "Opening a recipe from the daily ranking no longer saves it to your recipes unless you press Save",
+    "The daily ranking and weekly list now open on the course (Beginner / Hard) you viewed last",
+    "Fixed the simulator tree: placing a step in an \"unable to apply\" box no longer makes the ideal essence box disappear"
+  ],
   "0.1.854": [
     "On phones, the tree-building screen no longer zooms the whole page when you pinch (zooming inside the tree works as before)",
     "In the simulator tree, Magic boxes no longer copy or overlap moves — you decide the move for each box",

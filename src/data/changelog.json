@@ -1,5 +1,53 @@
 [
  {
+  "v": "0.1.855",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧の検索欄をなくし、タブの下に案内を出しました",
+    "en": "Removed the search box from the mod list and added a hint under the tabs"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 名にマウスを乗せると、同じファミリーで一緒に付かない別の MOD を出すようにしました",
+    "en": "Hovering a mod name now shows the other mods in the same family that can't roll together"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "アイテムのカードで、値の幅を各値のすぐ後ろに出すようにしました",
+    "en": "Item cards now show each value's range right after the value"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木を縮めた時、スタートの箱が大きく崩れないようにしました",
+    "en": "The start box in the simulator tree no longer looks broken when zoomed out"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの順位のレシピを開いただけでは、自分のレシピに保存されないようにしました",
+    "en": "Opening a recipe from the daily ranking no longer saves it to your recipes unless you press Save"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの順位と今週のお題を、前回見ていたコース (初心者 / ハード) で開くようにしました",
+    "en": "The daily ranking and weekly list now open on the course (Beginner / Hard) you viewed last"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木で、「打てない」の箱に手を置くと理想手のエッセンスの箱が消えてしまうのを直しました",
+    "en": "Fixed the simulator tree: placing a step in an \"unable to apply\" box no longer makes the ideal essence box disappear"
+   }
+  ]
+ },
+ {
   "v": "0.1.854",
   "date": "2026-12-01",
   "items": [
@@ -920,18 +968,6 @@
     "area": "",
     "text": "シミュレーター: ツリーでブリーチのエッセンスなどで付けた MOD が「外れ MOD」と数えられていたのを直しました。残したい MOD に ☑ したエッセンスの MOD は、削減の比べる相手に入り、外れの MOD レベルで枠が分かれるようになりました。",
     "en": "Simulator: Mods added by Breach essences and other essences in the tree are no longer counted as miss mods. Essence mods you check as mods to keep are now compared in Whittling, so the result splits by the miss mod level."
-   }
-  ]
- },
- {
-  "v": "0.1.815",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーを一時メンテナンス中にしました (18:00 頃再開予定)。",
-    "en": "Daily is temporarily under maintenance (back around 18:00 JST)."
    }
   ]
  }
