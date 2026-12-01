@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| MOD の特殊な出どころに絵と色 (U-12p、スイッチ `modSource`。オーナー 12-01「おｋ」、デザイン部長の手伝い) | 5eb463c92・95f93b5b6 | MOD 一覧の区切りと目次の札に、冒涜専用・創生の樹など・異界 (変質した鎖骨)・エッセンス・特殊 MOD のルーンのアイコンを付けました。区切りの見出しを大きくし、区切りごとに枠と余白を付けて見分けやすくしました。エッセンスの MOD は濃い水色、創生の樹の MOD は紫になり、MOD 一覧の札とアイテムのカードの行の色がそろいます。 | Mod lists now show icons for Desecrated-only, Genesis Tree, Otherworldly (Altered Collarbone), Essence and special rune mods on the section headers and tabs. Section headers are larger, and each section has its own frame and spacing so they are easier to tell apart. Essence mods are now a deeper light blue and Genesis Tree mods are purple, matching between the mod list tabs and the item card rows. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
