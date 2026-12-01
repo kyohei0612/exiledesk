@@ -10,6 +10,7 @@ import { boxAims, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./t
 import { isMissMod, missAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { effectOf } from "./tree-hands";
+import { eleCopyOf } from "./tree-ele-mark";
 
 /** 低ティアの箱の鍵の頭 (後ろは狙いの modId。前に作った箱だけ) */
 export const LOW_TIER = "lt:";
@@ -28,6 +29,9 @@ export function holdsLowTier(data: PatchData, item: StageItem, a: Aim): boolean 
   return mods.some((m) => { const md = data.mods.get(m.modId); return !!md && familiesOf(md).some((f) => fams.has(f)); });
 }
 
+/** 「いずれかの元素耐性」(S-10h) の狙い、またはデイリーの写しの札 (S-10h2 ⑧、見分けは外れの式 tree-miss と同じ eleCopyOf) か = 低い段を見ない */
+const anyEleAim = (doc: TreeDoc, x: Aim): boolean => !!x.anyEle || !!eleCopyOf(doc.memoAims ?? [], x);
+
 /** 箱 b の手の当たりの箱の狙い (☑) */
 const pickedOf = (doc: TreeDoc, b: TreeBox): Aim[] => b.outs.flatMap((id) => { const c = doc.boxes[id]; return c?.out === "hit" ? boxAims(c) : []; });
 
@@ -40,7 +44,7 @@ export function lowTierAimOf(doc: TreeDoc, b: (Pick<TreeBox, "out" | "junkKey"> 
 
 /**
  * 箱 b の手 (結果 oc、手の後の品 after) で ☑ した狙いが低いティアで付いた人の止まり (スイッチ lowTierBox。無ければ null)。
- * 当たり・狙いが消えた・塞がったの人はそのまま。エッセンス / 合金の手は S-33e2 の「打てない」の枝 (無い時は S-33e ⑧) が受け、「いずれかの元素耐性」(S-10h) は 1 元素の低い段で
+ * 当たり・狙いが消えた・塞がったの人はそのまま。エッセンス / 合金の手は S-33e2 の「打てない」の枝 (無い時は S-33e ⑧) が受け、「いずれかの元素耐性」(S-10h、デイリーの写しの札 S-10h2 ⑧ も) は 1 元素の低い段で
  * ほかの元素が塞がらないので見ない
  */
 export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKind }, after: StageItem, before?: StageItem, okLow?: ReadonlySet<string>): { why: string; /** 低いティアで付いた狙いの MOD (止まりの窓、スイッチ stopWin) */ mod: string } | null {
@@ -49,7 +53,7 @@ export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { o
   // (スイッチ lowTierJunk) この手で低い段が付いた人 (打つ前は持っていない) は止めず外れ MOD と同じ扱い = 結果の箱へ。止めるのは前の手で付いていた人だけ (11-16 オーナー「低ティアの扱いってそもそも1つ前に出た時云々じゃないの？」)
   // A を ☑ した手で付いた低い段 (okLow、lowTierOk) は前から持っていても止めない (外れの箱が ↩ で同じカオスへ戻った人、S-33g ①)
   const junkNow = !!before;
-  const a = pickedOf(doc, b).find((x) => !x.anyEle && holdsLowTier(data, after, x) && !(junkNow && (!holdsLowTier(data, before!, x) || !!okLow?.has(lowTierKey(x)))));
+  const a = pickedOf(doc, b).find((x) => !anyEleAim(doc, x) && holdsLowTier(data, after, x) && !(junkNow && (!holdsLowTier(data, before!, x) || !!okLow?.has(lowTierKey(x)))));
   if (!a) return null;
   return { mod: a.modId, why: junkNow
     ? tr("前の手 (この狙いを ☑ していない手) で狙いの MOD が低いティアで付いていた (以後この狙いは付かない。予期せぬ狙い MOD)", "The target mod was already added at a low tier by an earlier craft that didn't check it (it can no longer be added; unexpected target mod)")
@@ -62,6 +66,6 @@ export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { o
 export function lowTierOk(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, ok: ReadonlySet<string>): ReadonlySet<string> {
   const goal = new Map((doc.memoAims ?? []).map((g) => [lowTierKey(g), g] as const));
   const next = new Set([...ok].filter((m) => { const g = goal.get(m); return !!g && holdsLowTier(data, after, g); }));
-  for (const x of pickedOf(doc, b)) if (!x.anyEle && holdsLowTier(data, after, x) && !holdsLowTier(data, before, x)) next.add(lowTierKey(x));
+  for (const x of pickedOf(doc, b)) if (!anyEleAim(doc, x) && holdsLowTier(data, after, x) && !holdsLowTier(data, before, x)) next.add(lowTierKey(x));
   return next.size || ok.size ? next : ok;
 }
