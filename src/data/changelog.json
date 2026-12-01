@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.853",
+  "date": "2026-12-01",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの木で、1 MOD に戻る ↩ の箱の写しの札を押すと戻り先の箱の手を替えられるように。ブリーチのエッセンスの手の箱へは品質が上限を超えているかも見るようにし (品質を上げた後の外れはブリーチへ戻らない)、デイリーの写しの札も「いずれか」の耐性と同じく低い段で止めないようにしました",
+    "en": "In the simulator tree, pressing the copy tag of the box that goes back to 1 modifier (↩) now changes the move of the box it returns to. The box for the Bleach Essence move also checks whether quality is over the cap (an unwanted result after raising quality no longer goes back to Bleach), and the Daily's copy tags no longer stop at a low tier, same as the \"any\" resistance"
+   }
+  ]
+ },
+ {
   "v": "0.1.852",
   "date": "2026-12-01",
   "items": [
@@ -926,42 +938,6 @@
     "area": "",
     "text": "シミュレーターの完成形で、耐性のフラックスを MOD の「付ける」から選べるようにしました。ツリーのフラックスはほかのカレンシーと同じように、いつでも打てて完成にできます。",
     "en": "In the simulator, you can now pick a resistance flux from a mod's \"Add\" menu in the goal item. Flux in the tree now works like any other currency: use it whenever it applies and mark the result as complete."
-   }
-  ]
- },
- {
-  "v": "0.1.813",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、耐性フラックスで変わった MOD が完成形の段に届かない時、「低ティア」の札を付けて出し、その先も続けて組めるようにしました",
-    "en": "Simulator tree: when a Flux-converted mod falls short of the goal tier, it now shows with a \"low tier\" tag and you can keep building from it"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのお題の完成形に出す数値を、その段の一番低い数値にしました。段に入れば完成なので、数値を上げる手は要りません",
-    "en": "Daily goal mods now show the lowest value of their tier. Reaching the tier is enough to complete, so no need to raise the value"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーを組み直す処理を軽くしました。スマホで横に向けてから木が出るまでが速くなります。",
-    "en": "Made rebuilding the simulator tree lighter, so the tree appears faster after turning your phone sideways."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの成功率の計算で、同じ状態の品に同じ手を打てば、ツリーの組み方が違っても同じ結果になるようにしました (この日のお題から)。",
-    "en": "In the daily challenge, the same craft on an item in the same state now gives the same result no matter how the tree is built (from this day's topic on)."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形のカードに出す MOD の数値を、ツリーの箱と同じくその段の一番低い数値にしました。",
-    "en": "The goal item card in the simulator now shows each mod at the lowest value of its tier, the same as the tree boxes."
    }
   ]
  }

@@ -1,4 +1,7 @@
 {
+  "0.1.853": [
+    "In the simulator tree, pressing the copy tag of the box that goes back to 1 modifier (↩) now changes the move of the box it returns to. The box for the Bleach Essence move also checks whether quality is over the cap (an unwanted result after raising quality no longer goes back to Bleach), and the Daily's copy tags no longer stop at a low tier, same as the \"any\" resistance"
+  ],
   "0.1.852": [
     "In the modifier lists of the Emulator, Simulator and Daily, modifiers from special sources (Desecrated, Genesis Tree, Abyss (corrupted collarbone), Essence, etc.) now get their own icon and color. Section headings are larger, with tidier frames and spacing",
     "In the simulator tree, the \"Can't use\" branch for an unwanted modifier that blocks the Essence is now taken only when the newly added modifier is nothing but unwanted ones"
