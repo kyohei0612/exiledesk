@@ -15,7 +15,8 @@ import { keepPlace, revealOpened, scrollSectionTop, scrollToTop } from "../../..
 import { useDismiss } from "../../../utils/use-dismiss";
 import Disclosure from "../../ui/Disclosure.vue";
 import DataNote from "../../ui/DataNote.vue";
-import { essName, sectionNote, tierName, toneOf } from "./stage-mod-list-look";
+import { essName, sectionNote, srcMark, tierName, toneOf } from "./stage-mod-list-look";
+import ModSrcIcon from "./ModSrcIcon.vue";
 import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
@@ -219,11 +220,11 @@ const sections = computed((): ModSection[] => {
  * 目次の札 = 節ごと + ON / OFF の付くルーンで節の無い物 (U-12n)。ON で一般に混ぜたルーン (押すと一般の節へ)・カレンシーのオンで節が隠れたルーンも札を残し、ON / OFF を押せるようにする
  */
 const tocTabs = computed(() => {
-  const own = sections.value.map((sec) => ({ sid: sec.sid, go: sec.sid, label: sec.label, count: sec.count, rune: sec.rune }));
+  const own = sections.value.map((sec) => ({ sid: sec.sid, go: sec.sid, label: sec.label, count: sec.count, rune: sec.rune, g: sec.g }));
   if (!props.runeSwitch) return own;
   const has = new Set(own.map((t) => t.rune));
   const rest = [...new Set(rows.value.filter((r) => r.group === "rune" && r.runeJa && !has.has(r.runeJa) && props.runeSwitch!(r.runeJa)).map((r) => r.runeJa!))];
-  return [...own, ...rest.map((ja) => ({ sid: `rune-on:${ja}`, go: props.runeSwitch!(ja)?.on ? "normal" : `rune:${ja}`, label: tr(ja, runeEnOf(ja)), count: foldedLen(rows.value.filter((r) => r.group === "rune" && r.runeJa === ja)), rune: ja as string | null }))];
+  return [...own, ...rest.map((ja) => ({ sid: `rune-on:${ja}`, go: props.runeSwitch!(ja)?.on ? "normal" : `rune:${ja}`, label: tr(ja, runeEnOf(ja)), count: foldedLen(rows.value.filter((r) => r.group === "rune" && r.runeJa === ja)), rune: ja as string | null, g: "rune" as ModGroup }))];
 });
 const switchOf = (ja: string | null) => (ja != null && props.runeSwitch ? props.runeSwitch(ja) : null);
 /** 目次: タブを押すとその節へスクロール。スクロールに合わせて今見ている節のタブを光らせる */
@@ -358,8 +359,8 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           </button>
           <button type="button" :data-rune-on="t.rune" :aria-pressed="switchOf(t.rune)!.on" :disabled="!!switchOf(t.rune)!.why" class="shrink-0 rounded-sm px-1 text-[10px] font-bold leading-[14px]" :class="[switchOf(t.rune)!.on ? 'bg-violet-500/70 text-white' : 'bg-black/40 text-[var(--exile-color-text-tertiary)]', switchOf(t.rune)!.why ? 'cursor-not-allowed' : '']" :title="switchOf(t.rune)!.why ?? tr(`押すと${t.label}を差した形で、特殊 MOD を一般の表に混ぜて見る (もう一度で OFF)`, `Press to view as if ${t.label} were socketed: its mods join the General list (press again for OFF)`)" @click="props.runeToggle?.(t.rune!)">{{ switchOf(t.rune)!.on ? "ON" : "OFF" }}</button>
         </span>
-        <button v-else type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" @click="jump(t.go)">
-          {{ t.label }} <span class="ml-0.5 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
+        <button v-else type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" :data-src="srcMark(t.g)" @click="jump(t.go)">
+          <ModSrcIcon :g="t.g" :rune="t.rune" :jewel="props.item?.cls.category === 'Jewels'" class="mr-1" />{{ t.label }} <span class="ml-0.5 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
         </button>
       </template>
       <slot name="toc-extra" />
@@ -370,9 +371,9 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
     <p v-if="query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
     <!-- hideDim で全部の節が消えた時 (例: MOD が上限まで付いた品で高貴を持つ) は一言 (U-12d、オーナー 11-13「出そうか」) -->
     <p v-else-if="props.hideDim && !query.trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
-    <section v-for="sec in sections" :key="sec.sid" :ref="(el) => setSection(sec.sid, el)" class="mb-4 scroll-mt-12">
+    <section data-mod-sec v-for="sec in sections" :key="sec.sid" :ref="(el) => setSection(sec.sid, el)" class="mb-4 scroll-mt-12">
       <h3 class="mb-3 mt-1 flex flex-wrap items-center gap-2 text-[13px] font-bold vo:min-h-11 vo:cursor-pointer" @click="phone && toggleSec(sec.sid)">
-        <span class="rounded-full px-2.5 py-0.5" :class="toneOf(sec).tab">{{ sec.label }}</span>
+        <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5" :class="toneOf(sec).tab"><ModSrcIcon :g="sec.g" :rune="sec.rune" :jewel="props.item?.cls.category === 'Jewels'" class="-ml-1" />{{ sec.label }}</span>
         <span class="font-normal opacity-50">{{ sec.count }} {{ tr("系統", "groups") }}</span>
         <span v-if="sec.rune" class="font-normal opacity-60">{{ sec.socketed ? tr("はめている", "Socketed") : tr("差していないので 0% (付ければルーンも差す)", "Not socketed, so 0% (adding one also sockets the rune)") }}</span>
         <!-- 重みが公開されていない欄は、こちらが入れた重みの出どころを青の札で。押すと出どころ (2026-10-09 オーナー、11-08「注意書きはE」U-46) -->

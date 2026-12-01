@@ -10,9 +10,12 @@ import { applyNoLogParam, noLog } from "../utils/no-log";
 import { initRecParts } from "../utils/rec-mode";
 import { setMarketLoader } from "../state/market-store";
 import { markFlags } from "./release-flags";
+import { markModColors } from "../components/for-share/mod-list/mod-source";
 import { startNoContextMenu } from "../utils/no-context-menu";
 // 入っているスイッチを <html> に印 (CSS だけの直しの出し分け。描く前に)
 markFlags();
+// MOD の出どころの色の案の仮の切り替え (?essColor・?treeColor、スイッチ modSource)
+markModColors();
 import { loadBoot } from "./boot";
 import { page, pageTitle, startPages } from "./page";
 import { startForceUpdate } from "./force-update";

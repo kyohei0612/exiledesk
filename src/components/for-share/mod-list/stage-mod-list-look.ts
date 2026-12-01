@@ -7,6 +7,7 @@ import { tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { jewelEmotionJa } from "../../../services/htc/patch";
 import { runeToneOf } from "../../../services/craft-stage/mod-list";
+import { modSourceOn } from "./mod-source";
 
 /** エッセンスの段の名前 (英語) → 日本語 */
 const ESS_JA = new Map(Object.values(ESSENCE_KEYS).map((k) => [k.en, k.ja]));
@@ -83,5 +84,12 @@ const TONE: Record<ModGroup, { tab: string; bar: string }> = {
   otherworldly: { tab: "bg-teal-500/20 text-teal-100 ring-1 ring-teal-400/60", bar: "bg-teal-500/[0.08]" },
   special: { tab: "bg-white/10 text-[var(--exile-color-text-secondary)] ring-1 ring-white/25", bar: "bg-white/[0.04]" },
 };
+/** スイッチ modSource: 札と行の棒を MOD のカードの行と同じ CSS 変数から (styles/mod-source.css。エッセンス --mod-ess・創生の樹など --mod-tree・冒涜と異界 --mod-abyss、U-12p 案) */
+const SRC_TONE: Partial<Record<ModGroup, { tab: string; bar: string }>> = {
+  essence: { tab: "mod-ess-tab", bar: "mod-ess-bar" }, perfect_essence: { tab: "mod-ess-tab", bar: "mod-ess-bar" },
+  special: { tab: "mod-tree-tab", bar: "mod-tree-bar" }, otherworldly: { tab: "mod-abyss-tab", bar: "mod-abyss-bar" }, desecrated: { tab: "mod-abyss-tab", bar: "mod-abyss-bar" },
+};
 /** 節の色 (ルーンの節はルーンのアイコンの色) */
-export const toneOf = (sec: { g: ModGroup; rune: string | null }): { tab: string; bar: string } => runeToneOf(sec.rune) ?? TONE[sec.g];
+export const toneOf = (sec: { g: ModGroup; rune: string | null }): { tab: string; bar: string } => runeToneOf(sec.rune) ?? (modSourceOn() ? SRC_TONE[sec.g] : undefined) ?? TONE[sec.g];
+/** 目次の札の色の印 (data-src。styles/mod-source.css、スイッチ modSource) */
+export const srcMark = (g: ModGroup): string | undefined => (!modSourceOn() ? undefined : g === "essence" || g === "perfect_essence" ? "ess" : g === "special" ? "tree" : g === "desecrated" || g === "otherworldly" ? "abyss" : undefined);
