@@ -3,6 +3,8 @@
 済んだ節・引き継ぎは git の履歴 (10-29 の md の整理で消した): 2026-10-23-todo-archive.md・2026-10-24-todo-archive.md と notes/2026-10-26-design7-handover.md (決め: スマホは省略しない・タップで別のページへ飛ばさない、U-51)。10-23〜28 の記録は 11-10 の棚卸しで下の「閉じた物」に 1 行ずつ (全文は git の履歴)。
 
 ## やる事
+- **poe2db の系統名の表をジンへ移す (見張りで置けなかった)** (12-01 ブラック): 今は src/components/for-share/mod-list/family-names.json (ec75ef121)。ジン部長へ回す時は family-names.ts の読み込み 1 行を付け替える。記録 notes/2026-12-01-mod-family-hover.md
+- **MOD 系統のホバーのスナップ (U-12o)** (12-01): 確認用 Chrome が空いたら (ブラックが知らせる) 筋力の行のホバーを撮って side-session-notes/local_72c93343…/progress/mod-family-hover.jpg へ、U-12o の確かめを「画面」に
 - ~~**スイッチ modLine の片付け (R-03 ②・G-56、11-30 ブラック 228)**~~ 済み 11-30: カード・注釈・U-10d (ea086d801)、シミュの use-tree-labels はシミュ部長 (c06d5d905)、表から modLine・dailyBoxDraw・dailyFifty を消した (下の commit)。check-flag-age に出ない・vue-tsc 通った
 - ~~**重ね窓の共通の印 1 つ (U-15・shared-ui.md ⑦6)**~~ 済み 11-10: シミュの重ね窓 5 か所に data-overlay (e28d9f0a4、シミュ部長 3)・ToTop の OVERLAY を `[data-overlay]` 1 つに (ブラック 72)。role=dialog の窓 4 つはどれも data-overlay 付き
 
