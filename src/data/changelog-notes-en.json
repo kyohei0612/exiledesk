@@ -1,4 +1,8 @@
 {
+  "0.1.852": [
+    "In the modifier lists of the Emulator, Simulator and Daily, modifiers from special sources (Desecrated, Genesis Tree, Abyss (corrupted collarbone), Essence, etc.) now get their own icon and color. Section headings are larger, with tidier frames and spacing",
+    "In the simulator tree, the \"Can't use\" branch for an unwanted modifier that blocks the Essence is now taken only when the newly added modifier is nothing but unwanted ones"
+  ],
   "0.1.851": [
     "In the simulator tree, a step with an unwanted modifier that blocks the Essence now shows a \"Can't use\" branch (what follows is left unset). Cards mark rows from the same family as a later Essence or Alloy with a \"Same family\" tag. Auto-placed Astrid and used runes in finished items now go into empty sockets instead of adding sockets. Also fixed two tree bugs: redoing an unexpected target modifier was counted in cost and fractures, and moves that remove and reapply (e.g. Chaos) stopped at a low tier",
     "In the modifier lists of the Emulator, Simulator and Daily, hovering a modifier name now shows its family, e.g. \"Family: Strength\""

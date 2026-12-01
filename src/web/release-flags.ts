@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.852 MOD 一覧の特殊な出どころに絵と色・区切りの見出しを大きく U-12p (modSource)。オーナー 12-01「おｋ」「これだしていいｙ」
+  "modSource",
   // 0.1.849 シミュの木で、狙いで埋まった品にエッセンス / 合金を打って狙いが入れ替わった時、付いた MOD を狙いとして数える S-29 (essenceGot、要望 68b12174・0a4d8bf7)。オーナー 11-30「しゅうせいごだして」
   "essenceGot",
   // 0.1.846 シミュの木の上の帯の並べ直し S-94k3 ④ (runBarB、0.1.845 で出し忘れ)。オーナー 11-29「帯はB」
