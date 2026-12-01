@@ -10,7 +10,7 @@ import { drop, subtree, type TreeDoc } from "../../../services/simulator/tree/tr
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { frameOfDoc, type FrameTree } from "../../../services/simulator/tree/tree-frame";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
-import { clashEssOf, clashKey, clashOn, isClashBox } from "../../../services/simulator/tree/tree-ess-clash";
+import { clashAtCauseOn, clashEssOf, clashKey, clashOn, isClashBox } from "../../../services/simulator/tree/tree-ess-clash";
 import { clashArriveOf } from "../../../services/simulator/tree/tree-ess-clash-arrive";
 import { clashAttachOf } from "../../../services/simulator/tree/tree-ess-clash-carry";
 
@@ -35,8 +35,10 @@ export function syncEssClash(data: PatchData, d: TreeDoc): boolean {
     const frameOf = (x: string) => { const g = fr.frames.get(x); return g && !g.note ? g : undefined; };
     for (const b of Object.values(d.boxes)) {
       if (!b.hand || effectOf(b.hand.currency) !== "essence") continue;
-      if (needed(data, d, b.id, fr)) put(b.id, clashKey(b.hand.currency));
-      for (const at of clashAttachOf(data, d, b.id, frameOf)) put(at, clashKey(b.hand.currency));
+      const ats = clashAttachOf(data, d, b.id, frameOf);
+      // (スイッチ clashAtCause) すぐ前の手の箱 (親) に出す時は、エッセンス / 合金の箱の下には出さない (原因の手の枝から伸ばす、S-33e2 ①)
+      if (!(clashAtCauseOn() && b.parent && ats.includes(b.parent)) && needed(data, d, b.id, fr)) put(b.id, clashKey(b.hand.currency));
+      for (const at of ats) put(at, clashKey(b.hand.currency));
     }
     want = w;
     if (m.size >= 8) m.delete(m.keys().next().value!);
