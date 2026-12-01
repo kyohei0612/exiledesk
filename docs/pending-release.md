@@ -6,6 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| modJumpHint2 (MOD 一覧の見た目: 案内の札・タブの外枠なし・同一ファミリーの札は 1 MOD 1 行・MOD の文を poe2db の形に・行の右端の色の小枠 U-12r2・U-12q2。オーナー 12-02「見た目おｋ全部」) | 2a2c1f9d1・e51b59899・c36d25628・34a97f76b・fb74a2e8a | MOD 一覧の見た目を整えました (案内の札・同じファミリーの MOD を 1 行ずつ・MOD の文の出し方・出やすさやティアの色枠) | Polished the mod list: hint badge, one line per same-family mod, mod text laid out like poe2db, and colored badges for weight/tier |
+| simFamily (シミュの木: 名前の付いた MOD は外れでも名前のままオレンジ・同じ系統も残したい MOD に選べる S-33e3。オーナー 12-02「見た目おｋ全部」) | 112c7d4b0・b106a4d3b・731b8bea1 | シミュレーターの木で、外れの MOD も名前のまま (オレンジ) 出し、同じ系統の MOD も「残したい」に選べるようにしました | In the simulator tree, off-target mods keep their names (in orange), and mods of the same family can now be chosen as "keep" |
+| clashAtCause (シミュの木: 「打てない」の箱をハズレ MOD が付いた箱の横に置き、付けた手の札の下から伸ばす S-33e2 ①。要望 9aeb0b89、オーナー 12-02「見た目おｋ全部」) | 64e3ed5b8 | シミュレーターの木で、「打てない」の箱を、ハズレの MOD を付けた手の箱の横に出すようにしました | In the simulator tree, the "can't apply" box now sits beside the step that added the unwanted mod |
+| (スイッチ無し) スマホの木の画面でも頁のピンチ拡大を効かせる U-53d4 (0.1.854 で止めた頁ピンチの直し。木の中の拡大はそのまま) | 2a2c1f9d1 | スマートフォンのシミュレーターの木の画面でも、ページ全体をピンチで拡大できるようにしました | Page pinch-zoom now also works on the simulator tree screen on phones |
+| (裏方・版に乗せない R-07、server/live) 要望の Discord 通知に送った人のデイリーの名前を出す U-05d。出すかはブラックに確認 | 46790e2c9 | (更新内容に書かない) | (not listed) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
