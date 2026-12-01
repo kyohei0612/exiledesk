@@ -22,6 +22,8 @@ import { rowsAtLevel } from "./level-rows";
 import { isPhoneShape } from "../../../utils/phone-shape";
 import { PICK_CLOSE } from "./pick-close";
 import { nameWithFamily, rowFamilyNames } from "./family-names";
+import { useNameTip } from "./use-name-tip";
+import ModNameTip from "./ModNameTip.vue";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
 /** 右の 3 列 (出やすさ・ティア・Lv) は見出しと値を真ん中揃えに (オーナー 10-28「真ん中ぞろえにしてくれるかズレてる」、tierWord と同じスイッチ) */
@@ -100,8 +102,12 @@ const tierShareText =(r: ListRow, t: ListTier): string => (props.tierShare ? pro
 const colTop = (items: readonly ListRow[]): number => Math.max(0.0001, ...items.map(shareOf));
 const pct = (x: number): string => fmtPct(x);
 /** MOD 名のホバー = 名前 + 系統の正式名 (U-12o)。畳む行は仲間の行の系統を全部 */
-const rowTip = (r: ListRow): string => nameWithFamily(r.text, rowFamilyNames(props.data, r));
-const foldTip = (f: ModFold, items: readonly ListRow[]): string => nameWithFamily(f.text, [...new Set(items.filter((x) => f.members.includes(x.id)).flatMap((x) => rowFamilyNames(props.data, x)))]);
+const rowFams = (r: ListRow): string[] => rowFamilyNames(props.data, r);
+const foldFams = (f: ModFold, items: readonly ListRow[]): string[] => [...new Set(items.filter((x) => f.members.includes(x.id)).flatMap(rowFams))];
+/** 吹き出しの案 (スイッチ modNameTip) が入っている時は title を空にして (外の行の title も出さない) 吹き出しだけ */
+const nameTip = useNameTip();
+const rowTip = (r: ListRow): string => (nameTip.on ? "" : nameWithFamily(r.text, rowFams(r)));
+const foldTip = (f: ModFold, items: readonly ListRow[]): string => (nameTip.on ? "" : nameWithFamily(f.text, foldFams(f, items)));
 
 /** 畳む行 (U-12i): 開いている畳む行の key */
 const foldOpen = ref(new Set<string>());
@@ -396,7 +402,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
               <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldShut ? undefined : foldOpen.has(f.key)" :disabled="foldShut" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition" :class="foldShut ? 'cursor-default' : 'hover:bg-white/[0.05]'" @click="toggleFold(f.key, $event)">
                 <span class="flex min-w-0 items-center gap-x-1 gap-y-0.5 leading-tight" :class="wrapCls">
                   <span v-if="!foldShut" class="w-3 shrink-0 text-[10px] text-[var(--exile-color-text-tertiary)]" aria-hidden="true">{{ foldOpen.has(f.key) ? "▾" : "▸" }}</span>
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" :title="foldTip(f, col.items)">{{ f.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="nameCls" :title="foldTip(f, col.items)" @pointerenter="nameTip.enter($event, f.text, () => foldFams(f, col.items))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">{{ f.text }}</span>
                   <span v-for="g in f.tags ?? []" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                 </span>
               </button>
@@ -425,7 +431,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
                 <span class="flex min-w-0 flex-1 items-center gap-x-1 gap-y-0.5 leading-tight" :class="mixedRow(r) ? 'flex-wrap' : wrapCls">
                   <!-- 勢力 (アマナム・クルガル・ウラマン) は文の頭に札で (2026-10-16 オーナー)。factionChips の時は文の後ろ・タグの先頭 (U-12k、オーナー 11-19「MODのケツでいい」) -->
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" :title="rowTip(r)">{{ r.text }}</span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" :title="rowTip(r)" @pointerenter="nameTip.enter($event, r.text, () => rowFams(r))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">{{ r.text }}</span>
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>
@@ -473,6 +479,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
         </div>
       </div>
     </section>
+    <ModNameTip :tip="nameTip.tip.value" />
   </div>
 </template>
 
