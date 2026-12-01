@@ -91,12 +91,6 @@ export const modShort = (text: string): string => text
   // 「ダメージは(9-15)%の元素耐性」「(20-30)%の確率で」「(32-45)のルーンワード」は「数%の」ごと落とす (前は「ダメージはの元素耐性」と崩れた)
   .replace(new RegExp(`${VAL}%?の`, "g"), "")
   .replace(/[+-]?\([^)]*\)/g, "").replace(new RegExp(String.raw`(?<![\d.]|分の)[+-]?\d+(?:\.\d+)?%?(?![\d.]|${COUNTER})`, "g"), "").replace(/%/g, "").replace(/が(増加|減少)する$/, "").replace(/\s+/g, " ").trim() || text;
-/** 「エッセンスと同じ MOD」の箱の題。兄弟の箱の手が合金なら「合金と同じ MOD」(S-33e) */
-export function sameModHead(parent: string | null): string {
-  const doc = useTree().doc.value, keys = (doc.boxes[parent ?? ""]?.outs ?? []).flatMap((o) => { const h = doc.boxes[o]?.hand; return h && effectOf(h.currency) === "essence" ? [h.currency] : []; });
-  const alloy = keys.length > 0 && keys.every((k) => /合金|Alloy/i.test(nameOfKey(k, null)));
-  return alloy ? tr("合金と同じ MOD", "Same mod as the alloy") : outName("blocked");
-}
 /**
  * 外れの箱の題を付いた側で (スイッチ junkSideTitle、11-16 オーナー「Ｐ・ＳにハズレＭＯＤがついたにしようか全体としてハズレＭＯＤの表現は」「外れMODか漢字で」
  * 「お告げにならって左側にとか右側にとかでもいいかもな」、ブラック 114 経由): 側の鍵 s:<プレの増減>|<サフィの増減> (tree-junk-side) で増えた側。
@@ -138,13 +132,12 @@ function clashHead(ess: string, own: boolean): string {
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
-  // 同格以上 (鍵 hi) は「(同格以上)」を足す (記録の紙の S-33e ⑥)
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
   const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
   if (ess) return clashHead(ess, ph?.currency === ess);
   const lt = lowTierModOf(b.junkKey);
   if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
-  if (b.out === "blocked") return sameModHead(b.parent ?? null) + (b.junkKey === "hi" ? tr(" (同格以上)", " (same tier or higher)") : "");
+  if (b.out === "blocked") return outName("blocked");
   // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
   const free = fixed && !!ph?.free;

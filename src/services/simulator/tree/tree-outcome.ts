@@ -3,7 +3,7 @@
  * ☑ の無い MOD は外れ MOD (メモ feedback-unchecked-is-junk)、消去の残したい MOD (Hand.keep) もここ。打った前後の比べはエンジンの入口 (outcomeOf の aimDiff)。
  * 分け方は handOutcome の 1 本 (G-1 S-1、11-07): 箱の結果は boxOutcomeOf、手を置く時に起こりうる結果の箱 (possibleOutsOf) は列挙した枝を handOutcome に通して集めるだけ
  */
-import { ANY_ELE_FAMILIES, applyCurrency, familiesOf, isCraftedSource, makeStageMod, mulberry32, unrevealedOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, applyCurrency, mulberry32, unrevealedOf, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./tree-hands";
@@ -11,7 +11,7 @@ import { fluxOn } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
-import { essenceTarget, essenceTierIndex, essenceTierVerdict, isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
+import { isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
 import { essenceModsOf, midAims, isRevealHand, revealedOf, revealHitOf, stoneAims, veilKeep, veilPick } from "./tree-veil";
 import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
@@ -63,17 +63,11 @@ function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
  * (消えても外れが消えた・外れ。どれが狙いかは打つ前の中身、S-29・S-60。エッセンスも同じ = 大本 2)
  */
 export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {
-  // この箱のエッセンス / 合金を打たない人 (前の手より前で同じ系統を同格以上で付けた = 飛ばす) は、この箱の下の「エッセンスと同じ MOD (同格以上)」へ (記録の紙の S-33e ⑦、11-11 オーナー「A」)
-  if (b.hand && after === before && b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === SAME_HI) && essenceHold(data, before, b.hand.currency) === "skip") return { out: "blocked", hits: [], junkKey: SAME_HI };
   const oc = plainOutcomeOf(data, doc, b, before, after, aims0, aimed);
-  // 次のエッセンス / 合金と同じ系統の MOD が付いた人は「エッセンスと同じ MOD」の箱へ (記録の紙の S-33e ③。その箱がある時だけ)。同格以上は (同格以上) の箱へ (記録の紙の S-33e ⑥)
-  if (oc.out !== "blocked") for (const [hold, key] of [["blocked", undefined], ["skip", SAME_HI]] as const) {
-    if (b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === key) && sameModKids(doc, b, oc.out).some((k) => essenceHold(data, after, k) === hold)) return { out: "blocked", hits: [], ...(key ? { junkKey: key } : {}) };
-  }
   // 狙いが低い段で付いた人の行き先の箱は作らない (S-33g ①。11-28 の 3 本目の箱は 11-29 にやめた)
   return lvKeyed(data, doc, b, clashOutcomeOf(data, doc, b, oc, before, after), after, aimed); // エッセンス / 合金の箱で同じ系統を持って打てなかった人は「打てない」の箱へ (S-33e2、その箱がある時だけ)
 }
-/** 箱 b の手の結果 (「エッセンスと同じ MOD」・削減の枠の振り分けの前の本体) */
+/** 箱 b の手の結果 (「打てない」の枝・削減の枠の振り分けの前の本体) */
 function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {
   const own = ownOf(doc, b);
   // 当たりの箱が無い手 (残したい MOD が全部で当たりが起きない手) も、g: の箱を作った時の ☑ で付いた狙いを見る (S-27d)
@@ -131,48 +125,6 @@ const craftMarks = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, a
   const es = essenceModsOf(data, h.currency);
   return es.length ? midAims(data, doc).filter((a) => es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 })) && aimHeldOn(data, after, a, { sameText: true })).map((a) => markOf(doc, a)) : [];
 };
-/** 「エッセンスと同じ MOD (同格以上)」の箱の鍵 (記録の紙の S-33e ⑥。前の手でエッセンスと同格以上の同じ系統が付いた人) */
-export const SAME_HI = "hi";
-/**
- * 箱 from の手の結果の箱 at から to へ進む人の品 (記録の紙の S-33e ⑥ の特例、11-08 オーナー「ツリーの樹で特例お願い」): at が「エッセンスと同じ MOD (同格以上)」で
- * 既定 (統合) のまま別の箱へ移る人だけ、兄弟のエッセンス / 合金と同じ系統の普通の MOD に crafted (エッセンスで付いた印) を立てる。
- * 以後の 1 品 1 つ・MOD レベルで切る手の側・カードの札はエンジンがそのまま見る。「新しいツリーを作る」にした箱 (自分の手へ進む) では立てない
- */
-export function passSameHi(data: PatchData, doc: TreeDoc, from: Pick<TreeBox, "outs" | "hand">, at: string, to: string, item: StageItem): StageItem {
-  const ab = doc.boxes[at];
-  if (to === at || ab?.out !== "blocked" || ab.junkKey !== SAME_HI) return item;
-  // 自分の手がエッセンスの箱の下の「同格以上」(記録の紙の S-33e ⑦) は自分の手のエッセンスで
-  const own = from.hand && effectOf(from.hand.currency) === "essence" ? [from.hand.currency] : [];
-  const key = [...own, ...sameModKids(doc, from)].find((k) => essenceHold(data, item, k) === "skip");
-  const v = key ? essenceTierVerdict(data, item, key) : null;
-  if (!v) return item; // 同格以上かは木の決まり (essenceHold の値の比べ) で決めた。系統だけエンジンから
-  const mark = (m: StageMod): StageMod => { const md = data.mods.get(m.modId); return md && !m.crafted && !isCraftedSource(md.source) && familiesOf(md).some((f) => v.families.includes(f)) ? { ...m, crafted: true } : m; };
-  return { ...item, prefixes: item.prefixes.map(mark), suffixes: item.suffixes.map(mark) };
-}
-/**
- * 「エッセンスと同じ MOD」の箱のカードに出す品 (表示だけ。回す時の分け方 essenceHold は変えない): 兄弟のエッセンス / 合金と同じ系統の普通の MOD を、
- * 乱数の見本の段でなく「エッセンスの値の下限を下回る段のうち一番高い段」(アイテムレベルで付く段) に揃える 。「エッセンスと同じ MOD (同格以上)」の箱は「エッセンスの値の下限以上の段のうち一番低い段」(S-33e、11-08 夜オーナー「エッセンス未満のティアの一番高いティアで表示させてあげて　ここ乱数でしょ。確定MODでいい」「同格以上も揃えて」)
- */
-export function sameModShown(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem): StageItem {
-  const b = doc.boxes[boxId], p = b?.parent ? doc.boxes[b.parent] : undefined;
-  if (!b || !p || b.out !== "blocked" || (b.junkKey && b.junkKey !== SAME_HI)) return item;
-  const hi = b.junkKey === SAME_HI;
-  const key = sameModKids(doc, p).find((k) => essenceHold(data, item, k) === (hi ? "skip" : "blocked"));
-  const t = key && !isInfiniteEssence(key) ? essenceTarget(data, item, key) : null, lows = t?.mod.tiers[essenceTierIndex(t.level, t.mod)]?.ranges.map((r) => r[0] ?? 0);
-  if (!t || !lows) return item;
-  const fams = familiesOf(t.mod);
-  const fix = (m: StageMod): StageMod => {
-    const md = data.mods.get(m.modId);
-    if (!md || m.crafted || isCraftedSource(md.source) || !familiesOf(md).some((f) => fams.includes(f))) return m;
-    let best = -1;
-    md.tiers.forEach((tr, i) => { if (tr.ilvl <= item.itemLevel && lows.every((lo, k) => (tr.ranges[k]?.[0] ?? lo) >= lo) === hi && (best < 0 || (hi ? tr.ilvl < md.tiers[best]!.ilvl : tr.ilvl > md.tiers[best]!.ilvl))) best = i; });
-    return best < 0 || best === m.tierIndex ? m : { ...m, ...makeStageMod(md, m.side, best, () => 0) };
-  };
-  return { ...item, prefixes: item.prefixes.map(fix), suffixes: item.suffixes.map(fix) };
-}
-/** 箱 a の結果の箱に置いたエッセンス / 合金の手 (「エッセンスと同じ MOD」の箱を作る相手) */
-/** out を渡すと、人の結果と同じ側の箱 (狙いが消えたか・当たりかが同じ。狙い無しの「打った後」は外れと同じ側) に置いたエッセンスだけ (エッセンスの箱へ行かない人は「エッセンスと同じ MOD」に入れない、S-33e) */
-const sameModKids = (doc: TreeDoc, a: Pick<TreeBox, "outs">, out?: OutKind): string[] => a.outs.flatMap((id) => { const c = doc.boxes[id]; return c && c.out !== "blocked" && (!out || ((c.out === "lost") === (out === "lost") && (c.out === "hit") === (out === "hit"))) && c.hand && effectOf(c.hand.currency) === "essence" ? [c.hand.currency] : []; });
 /**
  * 手 h の結果の分け (1 本)。own = 当たりの札 (☑。箱なら当たりの箱の札、手を置く時は棚の当たりの候補)、got = 狙いが消えた人に付いたら g: の鍵にする狙い。
  * 鍵の順: 側 s: → 次の MOD 群 (u: 未発現・f: ✦) → 付いた狙い g: → パーフェクトエッセンスの入れ替わり e:

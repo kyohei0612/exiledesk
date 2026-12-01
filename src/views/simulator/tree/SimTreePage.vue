@@ -59,7 +59,7 @@ const barO = barR && flag("barOne");
 const noHas = flag("treeNoHas"); const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
 /** (S-94hx2 ③、スイッチ narrowTree) 1 行目の右端の道具は入らない幅だけ折り返す (前は 390 の窓で右端が切れた)。入る幅は前と同じ 1 行 */
 const BAR_TOOLS_WRAP = flag("narrowTree") ? "min-w-0 max-w-full !shrink flex-wrap justify-end gap-y-1" : "";
-import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { setSameHiOwn } from "./tree-same-mod-sync"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
+import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
 import { backTargetsOf } from "./tree-merge";
@@ -86,8 +86,8 @@ const MEMO_KEY = "exiledesk.tree.memo-open";
 const memoOpen = ref((() => { try { return localStorage.getItem(MEMO_KEY) === "1"; } catch { return false; } })());
 watch(memoOpen, (v) => { try { localStorage.setItem(MEMO_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
 /** 右の列 (完成形・保存・ミニマップ・倍率) を閉じて木を右端まで広げる (S-94hx、このブラウザに覚える) */
-/** ↩ の札の × (同格以上の箱は「新しいツリーを作る」と同じ = 押した印を残す、記録の紙の S-33e ⑥。ほかは ↩ を外すだけ) */
-const clearBack = (d: TreeDoc, id: string): void => { const b = d.boxes[id]; if (b?.out === "blocked" && b.junkKey === "hi") setSameHiOwn(d, id, true); else setBack(d, id, null); };
+/** ↩ の札の × (↩ を外す) */
+const clearBack = (d: TreeDoc, id: string): void => { setBack(d, id, null); };
 const SIDE_KEY = "exiledesk.tree.side-closed";
 const sideClosed = ref((() => { try { return localStorage.getItem(SIDE_KEY) === "1"; } catch { return false; } })());
 /** 閉じる / 完成形の小さなボタン (上の帯の道具と同じ平たい形。border-white の枠はサイトの絵の枠が掛かるので ring) */

@@ -7,7 +7,6 @@
 import { computed } from "vue";
 import { tr } from "../../../i18n/lang";
 import { setBack } from "../../../services/simulator/tree/tree-model";
-import { SAME_HI } from "../../../services/simulator/tree/tree-outcome";
 import { annulBackBox, drawnBackOf } from "../../../services/simulator/tree/tree-strip-fold";
 import { backAllOn } from "../../../services/simulator/tree/tree-last-one";
 import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
@@ -22,7 +21,7 @@ const backs = computed(() => {
   const d = t.doc.value, outs = d.boxes[props.boxId]?.outs ?? [];
   return outs.flatMap((id) => {
     const b = d.boxes[id];
-    if (!b?.back || (b.out === "blocked" && b.junkKey === SAME_HI)) return [];
+    if (!b?.back) return [];
     if (b.autoBack) { // 自動の戻りは、手の札の「↩ n 段目へ」に畳んだ物と緑の手の札が下に出る戻る箱 (札で分かる、S-28n ④) を除く
       const drawn = backAllOn() && annulBackBox(d, id), to = drawn ? drawnBackOf(d, id) : null;
       if (!drawn || (to && d.boxes[to]?.hand)) return [];

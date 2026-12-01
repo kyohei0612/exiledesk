@@ -35,7 +35,7 @@ function freshOf(data: PatchData, before: StageItem, after: StageItem): StageMod
 }
 /**
  * 箱 box の代表 after の外れのうち、木の狙いの族を取った物。当たりの箱はその箱の札の狙いの族は外れでないので許す。
- * 「エッセンスと同じ MOD」の箱 (blocked) は同じ系統を持つのが箱の中身なので見ない
+ * 塞がりの箱 (blocked、「打てない」の枝 S-33e2) は同じ系統を持つのが箱の中身なので見ない
  */
 export function junkTaking(data: PatchData, box: TreeBox, before: StageItem, after: StageItem, g: JunkGoal): StageMod[] {
   if (!g.fams.size || box.out === "blocked") return [];

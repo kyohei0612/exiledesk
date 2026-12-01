@@ -9,7 +9,7 @@ import { craftStage } from "../../../state/craft-stage";
 import { clearHand, subtree, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { isWhittleHand, lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { frameSiblings } from "../../../services/simulator/tree/tree-whittle-scene";
-import { applyPick, type OnlyOut } from "./tree-hand-plan"; import { syncSameMod } from "./tree-same-mod-sync";
+import { applyPick, type OnlyOut } from "./tree-hand-plan";
 import { syncWhittlePre } from "./tree-whittle-pre";
 import { markOwnBack } from "../../../services/simulator/tree/tree-last-one";
 import { syncLowTier } from "./tree-low-tier-sync";
@@ -28,7 +28,6 @@ export function quitWhittle(d: TreeDoc, id: string): void {
   if (!p || !data) return;
   dropOthers(d, id);
   if (isWhittleHand(d.boxes[id]?.hand)) clearHand(d, id);
-  syncSameMod(d, p);
   syncWhittlePre(data, d, p, id);
   syncLowTier(data, d, p); // 「<狙い> 低ティア MOD」の箱も (S-33g ③、レビュワー 1 の 27)
 }

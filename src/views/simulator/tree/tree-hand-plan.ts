@@ -17,7 +17,7 @@ import { canSpam, CATALYSING, ECHO, effectOf, engineOmens, isBone, isCatalyst, i
 import { aimsOf, handProblem, holdDocSig, possibleOutsOf, sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { handBlockOn } from "../../../services/simulator/tree/tree-hand-block";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
-import { infiniteAim, SAME_HI } from "../../../services/simulator/tree/tree-outcome"; import { linkAllSameHi, syncSameHiUnder, syncSameMod } from "./tree-same-mod-sync";  import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
+import { infiniteAim } from "../../../services/simulator/tree/tree-outcome"; import { syncBeforeHand, syncWhittlePre } from "./tree-whittle-pre";
 import { goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
 import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-miss";
@@ -329,9 +329,7 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   pinDivineMisses(d);
   // 同じ中身は木に 1 箱 (S-51d): 中身の同じ手のある箱が浅い所にあればこの箱を ↩ そこへ、深い所にあればそちらを ↩ この箱へ (手が違っても)
   if (data && d.boxes[at]?.hand) foldAround(d, at, () => judgeMemo(data, d));
-  if (data) syncSameHiUnder(d, at); // エッセンスの箱の下の「同格以上」(記録の紙の S-33e ⑦)
-  if (data) { syncSameMod(d, d.boxes[at]?.parent ?? null); syncWhittlePre(data, d, d.boxes[at]?.parent ?? null, at); syncLowTier(data, d, at); } // 削減の手前の枠 (S-65c)・低ティアの箱 (S-33g)
-  linkAllSameHi(d);
+  if (data) { syncWhittlePre(data, d, d.boxes[at]?.parent ?? null, at); syncLowTier(data, d, at); } // 削減の手前の枠 (S-65c)・低ティアの箱 (S-33g)
   if (data && graded) pruneGradeBelow(data, d, at, onlyOf);
   return at;
 }
@@ -413,8 +411,7 @@ function dropUnplayable(data: PatchData, d: TreeDoc): void {
   // 見るのは木を変えずに 1 回 (見本ごとに配置の鍵の JSON を作り直していた、S-28g の 8 MOD で 0.37 秒)、外すのはその後
   const drop = holdDocSig(d, () => Object.values(d.boxes).filter((b) => {
     const to = b.back && b.autoBack ? d.boxes[b.back]?.hand : null;
-    // 「エッセンスと同じ MOD (同格以上)」の統合は特例でエッセンスとして扱うので外さない (記録の紙の S-33e ⑥)
-    if (!to || (b.out === "blocked" && b.junkKey === SAME_HI)) return false;
+    if (!to) return false;
     for (let seed = 1; seed <= 8; seed++) {
       const s = sampleOf(data, d, b.id, seed);
       if (s.note === "none" || s.note?.startsWith("cant:") || !handBlockOn(data, d, b.id, s.item, to)) continue; // 手の窓と同じ 1 本 (11-17)
@@ -452,7 +449,7 @@ export function* arrivedSteps(data: PatchData, d: TreeDoc): Generator<void, stri
   const made: string[] = [], seen = new Set<string>();
   for (const m of frameOfDoc(data, d).miss) {
     const k = `${m.box}|${m.oc.out}|${m.oc.junkKey ?? ""}`;
-    // 「エッセンスと同じ MOD」の箱は 1 つ前の手の結果にだけ作る (syncSameMod)。エッセンスの手の下には足さない (記録の紙の S-33e ①)
+    // 塞がった (エッセンス / 合金が打てない) 人の箱はここで足さない (「打てない」の枝 S-33e2 が受け、無い時は止まり S-33e ⑧)
     if (!m.from || m.oc.out === "hit" || m.oc.out === "blocked" || seen.has(k) || !d.boxes[m.box]) continue;
     seen.add(k);
     made.push(addOut(d, m.box, m.oc.out, m.oc.junkKey));

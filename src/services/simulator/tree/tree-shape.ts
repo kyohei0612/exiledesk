@@ -166,7 +166,7 @@ function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKi
   if (oc.junkKey) { const k = b.outs.find((id) => doc.boxes[id]?.junkKey === oc.junkKey && (oc.out === "hit" || doc.boxes[id]?.out !== "hit") && (oc.out !== "lost" || doc.boxes[id]?.out === "lost") && (oc.out === "lost" || doc.boxes[id]?.out !== "lost") && (oc.out !== "hit" || !oc.hits.length || (doc.boxes[id]?.out === "hit" && boxAims(doc.boxes[id]!).some((x) => oc.hits.some((a) => sameAim(data, a, x)))))); if (k) return k; }
   // 種類がぴったり合う箱を先に (打った後の箱と狙いが消えたの箱が並ぶ時、狙いが消えた人を打った後へ入れない。10-25 起こりうる結果の箱 possibleOutsOf)
   // まとめた結果の箱 (mergedOuts) はまとめた種類も受ける (10-26)
-  // 「エッセンスと同じ MOD」の 2 つの箱 (低い段 / 同格以上の鍵 hi、S-33e) は鍵まで合わせる
+  // 塞がりの箱 (「打てない」の枝の鍵 ec: = S-33e2・低ティアの鍵 lt:) は鍵まで合わせる
   // 「いずれか」の ① が消えた人の、ほかの元素耐性が取り直した (eleR) / 取り直す物が無い (ele) は中身が違うので、鍵の違う狙いが消えたの箱へ入れない (S-10h2 ⑤、案 A)
   const eleClash = (k: string | undefined): boolean => oc.out === "lost" && !!eleGoneOf(oc.junkKey) && eleGoneOf(k) !== eleGoneOf(oc.junkKey);
   const exact = b.outs.find((id) => { const c = doc.boxes[id]; return !!c && (c.out === oc.out || !!c.mergedOuts?.includes(oc.out)) && c.out !== "hit" && (c.out !== "blocked" || (c.junkKey ?? "") === (oc.junkKey ?? "")) && !eleClash(c.junkKey); });

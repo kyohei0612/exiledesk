@@ -230,10 +230,9 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       if (low) out.set(m.modId, lowRow(d, t!, m, low));
     }
   }
-  // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (記録の紙の S-33e ②、11-08 オーナー「それ名前出していいよ」)
   // 「打てない」の枝 (S-33e2、鍵 ec:) は、その名前の行に「同じ系統」の札 (打てなくしている行が分かるように。系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
   const ce = box?.id ? clashEssOf(doc.boxes[box.id]?.junkKey) : null;
-  if (box?.id && box.out === "blocked") for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) { if (ce) out.set(m.modId, clashTag(ce, it, doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand?.currency === ce)); else out.delete(m.modId); }
+  if (box?.id && ce) for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) out.set(m.modId, clashTag(ce, it, doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand?.currency === ce));
   // 「<狙い> 低ティア MOD」の箱 (S-33g) は、段の足りない狙いの MOD を名前で出す (題の狙いがどれか分かるように)
   const lt = box?.id ? lowTierAimOf(doc, doc.boxes[box.id]) : undefined; // 箱の鍵から狙いを引く
   // (スイッチ lowTierBranch) 同じ MOD の低い段は「P4 以下 … 低ティア MOD」の行 (lowRow)、同じ系統の別の MOD は名前のまま
@@ -246,11 +245,9 @@ const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
   return { text: tr("同じ系統", "Same group"), tone: "warn", title: tr(`${own ? "" : "後の "}${n} と同じ系統の MOD (この MOD があると ${n} が打てない)`, `A mod of the same group as ${own ? "" : "the later "}${n} (${n} can't be used while it's on)`) };
 };
 /**
- * 「エッセンスと同じ MOD」の箱 id の品で、兄弟の箱のエッセンス / 合金を塞ぐ系統 (エンジンの E-56)。
- * 「打てない」の枝 (S-33e2、鍵 ec:) はその鍵のエッセンス / 合金を塞ぐ系統 (オーナー 12-01「ネームドの同一ファミリーMODが表示されてる？」)
+ * 「打てない」の枝 (S-33e2、鍵 ec:) の箱 id の品で、その鍵のエッセンス / 合金を塞ぐ系統 (エンジンの E-56) (オーナー 12-01「ネームドの同一ファミリーMODが表示されてる？」)
  */
 function sameModFamilies(d: PatchData, doc: TreeDoc, id: string, it: StageItem): string[] {
-  const p = doc.boxes[doc.boxes[id]?.parent ?? ""], ess = clashEssOf(doc.boxes[id]?.junkKey);
-  const keys = ess ? [ess] : (p?.outs ?? []).flatMap((o) => { const h = doc.boxes[o]?.hand; return h ? [h.currency] : []; });
-  return keys.flatMap((k) => { if (effectOf(k) !== "essence") return []; const v = essenceTierVerdict(d, it, k); return v?.verdict === "blocked" || v?.verdict === "skip" ? v.families : []; });
+  const ess = clashEssOf(doc.boxes[id]?.junkKey);
+  return (ess ? [ess] : []).flatMap((k) => { if (effectOf(k) !== "essence") return []; const v = essenceTierVerdict(d, it, k); return v?.verdict === "blocked" || v?.verdict === "skip" ? v.families : []; });
 }

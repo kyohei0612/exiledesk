@@ -11,7 +11,6 @@ import type { RowTag } from "../../../components/for-share/item/stage-item-row-t
 import type { TreeBox, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
 import { fixedValues } from "./tree-fixed-values";
-import { sameModShown } from "../../../services/simulator/tree/tree-outcome";
 import { routeRowTags, treeRowTags } from "./tree-row-tags";
 import { failRuneFreeAt } from "../../../services/simulator/tree/tree-judge";
 
@@ -28,7 +27,7 @@ export interface BoxCard extends Card { sample: StageItem; note: string | null }
 
 /** 渡した品 it を箱 boxId のカードにする (手の窓の持った品・戻り先の箱の品など、見本を自分で決める画面) */
 export function cardFor(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem, opts: CardOpts = {}): Card {
-  const item = fixedValues(d, doc, sameModShown(d, doc, boxId, it), boxId); // 「エッセンスと同じ MOD」の箱はエッセンス未満の一番高い段で出す (S-33e)
+  const item = fixedValues(d, doc, it, boxId);
   const b = opts.box ?? doc.boxes[boxId];
   const tags = treeRowTags(d, doc, b?.unwanted ?? [], item, b), shown = opts.routeNames ? routeRowTags(d, doc, item, tags) : tags;
   // 削減の手前の枠 (S-65c ⑧): 比べる相手 と外れ MOD の ▼ ＝ ▲。木の箱・スマホの道・次に打つ手の窓 (TreeHandShelf) で同じ所 (11-10 オーナー「ここでもリンクさせてくれ」。前は箱のカードだけで窓のカードに出なかった)

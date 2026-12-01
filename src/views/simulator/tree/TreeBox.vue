@@ -19,8 +19,6 @@ import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model
 import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag"; import { flag } from "../../../web/release-flags";
 import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surface";
-import { setSameHiOwn } from "./tree-same-mod-sync";
-import { SAME_HI } from "../../../services/simulator/tree/tree-outcome";
 import { lvLook } from "./tree-whittle-marks";
 import type { BandView } from "./use-tree-bands";
 import { bandsInto } from "../../../services/simulator/tree/tree-band";
@@ -125,10 +123,6 @@ const checkTitle = computed(() => (props.box.check ?? []).map((k) => tr(CHECK_PA
 
 /** 結果ごとの名前・色・印 (tree-names.ts の OUT_LOOK、まとめた札と同じ) */
 const kind = computed(() => (halfHitBox(props.box) ? OUT_LOOK.junk : OUT_LOOK[props.box.out])); // 2 つ狙いの片方だけ当たりは外れの赤 (S-22d2 ②)
-/** 「エッセンスと同じ MOD (同格以上)」の箱 (記録の紙の S-33e ⑥、ボタンで 統合 / 新しいツリー を切り替える) */
-const sameHi = computed(() => props.box.out === "blocked" && props.box.junkKey === SAME_HI);
-/** 同格以上の箱の 2 つのボタン (点いている方 = 今の選び、HI_OFF = 選んでいない方のグレー、記録の紙の S-33e ⑥) */
-const HI_ROW = "flex min-w-0 shrink-0 gap-0.5", HI_BTN = "nodrag h-6 shrink-0 !whitespace-nowrap rounded ring-1 px-0.5 text-[10.5px]", HI_OFF = "ring-white/15 text-sim-body opacity-45 hover:opacity-80", HI_ON_MERGE = "ring-cyan-300/80 bg-cyan-400/20 text-cyan-100", HI_ON_OWN = "ring-amber-300/80 bg-amber-400/20 text-amber-100";
 /** 枠の上の線に乗る題 (tree-names の headOf) */
 /** ヒネコラのハズレ (当たり以外をまとめた箱、S-39) は「ハズレ (打たない)」 */
 // 同じ枠へまとめた箱も 11-11 から親の真下に自分の題で描く (S-66。前はまとめ先の題に「 / 」で並べた)
@@ -308,13 +302,7 @@ const plusModTitle = computed(() => (!flag("startFar")
       <span v-if="allMiss" data-tree-foresee-nohit class="w-full text-amber-200" :title="tr('ヒネコラの後は狙いの結果だけ使い、ほかはハズレ (打たない)。手の札を押して狙いの MOD に ☑ する', 'After Hinekora only the targeted result is used; everything else is a miss. Click the craft and tick the target mods')">{{ tr("狙いを ☑ して (今は全部ハズレ)", "Tick a target (all results are misses now)") }}</span>
       <span v-if="box.hand && !bands?.length && !boxHandOff()" data-tree-next-hand class="min-w-0 break-words" :class="hold ? 'text-violet-100' : 'text-amber-100/90'" :title="handLabel(box.hand)">{{ hold ? tr("持つ:", "Hold:") : "→" }} <template v-if="handLines(box.hand).length > 1"><span v-for="(n, i) in handLines(box.hand)" :key="i" class="block">・{{ n }}</span></template><template v-else>{{ handLabel(box.hand) }}</template></span>
       <span v-if="cantHand" data-tree-cant-hand class="w-full break-words text-rose-300">{{ tr(`この品には打てない手 (${cantHand})`, `Can't be used on this item (${cantHand})`) }}</span>
-      <!-- 「エッセンスと同じ MOD (同格以上)」はボタン 2 つでいつも選ぶ: 選んでいる方が点き、選んでいない方はグレー (押すと切り替え)。既定は「エッセンスと同じ枠で扱う」。
-           選んだ後も「→ n 段目へ進む」の文に置き換えない。下の行の頭に全幅の 1 行で、ほかの札と同じ高さ (記録の紙の S-33e ⑥、11-08 夜オーナー「ボタンは2つね…選んでないほうグレーアウト」「4段目へ進むとかに切り替えなくておk」「枠の中が整頓してくれ」) -->
-      <span v-if="sameHi" data-tree-same-hi-pick :class="[HI_ROW, quiet ? 'pointer-events-none' : '', box.ownTree ? 'basis-full' : '']">
-        <button type="button" data-tree-same-hi-merge :aria-pressed="!box.ownTree" :class="[HI_BTN, box.ownTree ? HI_OFF : HI_ON_MERGE]" :title="box.hand ? tr('足した手と下の箱を外し、エッセンスを打った当たりの箱と同じに扱う (1 つ戻すで戻せる)', 'Remove the added craft and the boxes below, and treat this box as the essence hit box (Undo restores)') : tr('この箱の人はエッセンスを打った当たりの箱と同じに扱う (既定)', 'Treat this box as the essence hit box (default)')" @click.stop="box.ownTree && t.edit((d) => setSameHiOwn(d, box.id, false))">{{ tr("エッセンスと同じ枠で扱う", "Treat as essence") }}</button>
-        <button type="button" data-tree-same-hi-own :aria-pressed="!!box.ownTree" :class="[HI_BTN, box.ownTree ? HI_ON_OWN : HI_OFF]" :title="tr('エッセンスと同じ枠で扱うのをやめ、この箱から別の道を組む', 'Stop treating it as the essence result and build a separate route from this box')" @click.stop="!box.ownTree && t.edit((d) => setSameHiOwn(d, box.id, true))">{{ tr("新しいツリーを作る", "New tree") }}</button>
-      </span>
-      <template v-if="box.back && !sameHi && !copyBelow">
+      <template v-if="box.back && !copyBelow">
         <!-- 戻り先の札: 乗せると戻りの線が出て戻り先が光る、押すとそこへ寄る (線は既定で引かない、10-22) -->
         <!-- × (戻りを外す) は文のすぐ右隣 (10-26 夜オーナー「バツはその行動のすぐ隣が良いな」。前は札が伸びて × は右端だった) -->
         <button type="button" data-tree-back-tag class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left text-cyan-200 hover:bg-cyan-400/15" :class="quiet ? '!pointer-events-none' : ''" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"

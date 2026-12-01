@@ -76,7 +76,6 @@ function liveOf(data: PatchData, saved: TreeDoc): { doc: TreeDoc; applied: numbe
       if (p.note) c.note = p.note;
       if (p.unwanted) c.unwanted = [...p.unwanted];
       if (p.noAutoBack) c.noAutoBack = true;
-      if (p.ownTree) c.ownTree = true;
     });
     if (p.back) backs.push([at, p.back]);
   }

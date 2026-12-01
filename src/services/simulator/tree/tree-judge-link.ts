@@ -278,8 +278,6 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
   for (const b of Object.values(doc.boxes)) {
     // ヒネコラのハズレのまとめ (S-39、tree-foresee の foldMisses) は中身で見直さない
     if (!b.autoBack || !b.back || b.seen || b.back === MATCH_BACK || b.back === RESTART || !doc.boxes[b.back]) continue;
-    // 「エッセンスと同じ MOD (同格以上)」の既定の統合 (記録の紙の S-33e ⑥、tree-same-mod-sync の linkSameHi) は中身で見直さない (特例でエッセンスとして扱う)
-    if (b.out === "blocked" && b.junkKey === "hi") continue;
     // 低ティアの箱の隣の外れと同じ扱いの ↩ (S-33g ④、tree-low-tier-sync の fillLike) も中身で見直さない (A を名前で持つので外れの箱と中身が合わない)
     if (b.out === "blocked" && b.junkKey?.startsWith("lt:")) continue;
     // (スイッチ joinChainFix、S-50h) 手の無い箱へ付けた自動の ↩ (idealJoin の openTrunk) は、その箱が後で自分も ↩ を持ったら選び直す。

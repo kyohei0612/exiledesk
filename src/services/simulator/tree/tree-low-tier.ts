@@ -16,7 +16,7 @@ export const LOW_TIER = "lt:";
 export const lowTierKey = (a: Pick<Aim, "modId">): string => `${LOW_TIER}${a.modId}`;
 /** 鍵が低ティアの箱なら狙いの modId */
 export const lowTierModOf = (k: string | undefined): string | null => (k?.startsWith(LOW_TIER) ? k.slice(LOW_TIER.length) : null);
-/** 低ティアの箱か (「エッセンスと同じ MOD」と同じ種類 blocked で、鍵だけ違う。前に作った箱) */
+/** 低ティアの箱か (「打てない」の枝 S-33e2 と同じ種類 blocked で、鍵だけ違う。前に作った箱) */
 export const isLowTierBox = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => b?.out === "blocked" && !!lowTierModOf(b.junkKey);
 
 /** 品 item が狙い a の系統を段の足りない形で持つか (a に当たる MOD は持たない)。未発現は見ない */

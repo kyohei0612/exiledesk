@@ -57,7 +57,7 @@ export function syncWhittlePre(data: PatchData, d: TreeDoc, a: string | null, ch
     if (head) {
       ft ??= frameOfDoc(data, d);
       for (const id of [...holders, ...ids]) {
-        // 代表の品 (配置) が無い箱 (↩ で着く人だけの箱など) は見本で見る (エッセンスと同じ MOD の枠の needsSameMod と同じ)
+        // 代表の品 (配置) が無い箱 (↩ で着く人だけの箱など) は見本で見る
         const f = ft.frames.get(id), smp = !f || f.note ? sampleOf(data, d, id, 1) : null;
         if (smp && (smp.note === "none" || smp.note?.startsWith("cant:"))) continue;
         const item = smp ? smp.item : f!.item, aimed = smp ? aimedOfSample(d, id, smp.item) ?? sampleAimed(data, d, id, 1) : f!.aimed;

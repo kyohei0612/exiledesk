@@ -8,7 +8,7 @@
 import { mulberry32, type PatchData, type StageApply, type StageItem } from "../../craft-stage/engine";
 import { isAimMod } from "./tree-aim";
 import { aimOpts, aimsOf, handAims, holdDocSig, outcomeOf, playHandSteps, sampleOf, SPAM_CAP, startItemOf as startOf, targetsOf } from "./tree-sample";
-import { boxOutcomeOf, passSameHi } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
+import { boxOutcomeOf } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
 import { fluxBlock } from "./tree-flux"; import { runeSkip } from "./tree-rune-held"; // もう刺さったルーンの手は素通り (使わない)
 import { MATCH, outBoxOf, RESTART, splitTo, type SplitBox } from "./tree-shape";
 import { swampOf, type LowWhy, type SwampRedo } from "./tree-run-swamp";
@@ -309,7 +309,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     arrive(next, item, before);
     const to = routeOf(data, doc, j, next, item, aimed);
     if (!to) { visits.push({ box: next, cost }); return fin({ end: "stuck", cost, at: next, visits, uses, restarts, odd, why: { ...otherShapeText(data, doc, at, next, item, aimed), item, noBox: true, bug: true, from: at, to: next } }); }
-    if (to !== next) { visit(next, true); blame = next; item = passSameHi(data, doc, b, next, to, item); }
+    if (to !== next) { visit(next, true); blame = next; }
     at = to;
   }
 }
