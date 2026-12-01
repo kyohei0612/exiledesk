@@ -41,3 +41,7 @@
 @media (prefers-reduced-motion: reduce) { .mod-jump-hint2 { animation: none; } }
 /* ② 種類のタブの色の付いた外枠の線を外す (選んでいるタブは金の札 .on のまま、出どころの絵と字の色は残す) */
 :root[data-flag-modsource][data-flag-modjumphint2] [data-mod-toc] .g-tab[data-src] { box-shadow: none; }
+/* ③ MOD 一覧の行: MOD の文を切らずに折り返し、札 (勢力・タグ・エッセンス名など) は文の後ろに続けて並べる (poe2db と同じ。%・数字の欄は右のまま、オーナー 12-02) */
+[data-mod-list] .mod-row-flow { display: block !important; line-height: 1.55; }
+[data-mod-list] .mod-row-flow > * { display: inline-block; margin-right: 4px; vertical-align: 1px; }
+[data-mod-list] .mod-row-flow > span.text-stage-mod { display: inline; vertical-align: baseline; }

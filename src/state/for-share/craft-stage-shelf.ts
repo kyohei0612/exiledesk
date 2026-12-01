@@ -156,6 +156,8 @@ export function priceOfKey(key: string, item: StageItem | null): number {
 /** アイコン: 相場の行の絵。ルーンは相場に無い物もあるのでクライアントから書き出した絵 (rune-art) を先に */
 /** アイコン: ルーンはルーンの絵、クライアントから取り出した 128px の絵があればそれ (頭蓋骨・液化した感情、2026-10-11)、無ければ相場の 64px */
 export const iconOfKey = (key: string, item: StageItem | null): string => (isSpam(key) ? iconOfKey(spamIconKey(key), item) : null) ?? (isRune(key) ? runeArt(runeNameOf(key)) : null) ?? baseArt(enOf(key, item)) ?? row(key, item)?.IconUrl ?? "";
+/** 英語名から絵 (iconOfKey と同じ順: クライアントの絵 → 相場の絵)。MOD 名の札の同一ファミリーのエッセンスの行 (U-12q2) */
+export const iconOfEn = (en: string): string => baseArt(en) ?? marketStore.items.value.find((x) => x.Text === en)?.IconUrl ?? "";
 /** スパムの 1 行の絵 = その道の主のカレンシー (等級つき) */
 const spamIconKey = (key: string): string => { const sp = parseSpam(key); return sp ? `${sp.route}${sp.grade === "base" ? "" : `_${sp.grade}`}` : key; };
 /** 日本語名 (お告げ・発現も) */

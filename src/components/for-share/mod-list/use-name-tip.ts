@@ -9,8 +9,9 @@ import { afterPointerMoves } from "../../../utils/pointer-moved";
 import { isPhoneShape } from "../../../utils/phone-shape";
 import { toCss } from "../../../utils/zoom";
 import type { Box } from "../../../utils/anchor-place";
+import type { SameRow } from "./family-names";
 
-export interface NameTip { text: string; families: readonly string[]; /** 同一ファミリー (modSameFamily)。null = 今までの出し方 */ same: readonly string[] | null; box: Box }
+export interface NameTip { text: string; families: readonly string[]; /** 同一ファミリー (modSameFamily)。null = 今までの出し方。SameRow = 1 MOD 1 行と出どころ (modJumpHint2) */ same: readonly (string | SameRow)[] | null; box: Box }
 /** 乗せてから出すまで (ブラウザの title より少し早く、なぞっただけでは出ない長さ) */
 const DELAY = 250;
 
@@ -25,7 +26,7 @@ export function useNameTip() {
     timer = null;
     tip.value = null;
   }
-  function enter(e: PointerEvent, text: string, families: () => readonly string[], same?: () => string[] | null): void {
+  function enter(e: PointerEvent, text: string, families: () => readonly string[], same?: () => readonly (string | SameRow)[] | null): void {
     if (e.pointerType !== "mouse" || isPhoneShape()) return;
     const el = e.currentTarget as HTMLElement | null;
     leave();
