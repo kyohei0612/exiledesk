@@ -29,6 +29,7 @@ import type { RowTag } from "../../../components/for-share/item/stage-item-row-t
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
+import { chosenFamilies, chosenFamilyOf, isFamilyMiss } from "../../../services/simulator/tree/tree-family-mark";
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -163,7 +164,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   if (chainBox && !aimedOfCard(d, doc, box!.id!, it)) {
     // (S-27h、スイッチ goneTag) 名前のある MOD (完成形の狙い・木の手で付けたエッセンスの MOD) は名前のまま + 「消えてもいい」。乱数の外れは「外れ MOD」のまま
     const named = goneOn() ? missAims(d, [...(doc.memoAims ?? []), ...midAims(d, doc)]) : null;
-    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) if (named && !isMissMod(m, named, it)) out.set(m.modId, goneTag(eleDailyText(d, doc, m.modId, modText(m)), tr(`全部消えてよい${nameOfKey("annul", null)}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`))); else putMiss(d, out, doc, m, missWhy(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD`, `May be removed by the clear-all ${nameOfKey("annul", null)}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${nameOfKey("annul", null)}で消えうる`, `the clear-all ${nameOfKey("annul", null)} may remove it`]), { cut });
+    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) if (named && !isMissMod(m, named, it)) out.set(m.modId, goneTag(eleDailyText(d, doc, m.modId, modText(m)), tr(`全部消えてよい${nameOfKey("annul", null)}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`))); else if (named && isFamilyMiss(d, doc, m, named, it)) out.set(m.modId, goneTag(modText(m), familyWhy(d, doc, m))); else putMiss(d, out, doc, m, missWhy(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD`, `May be removed by the clear-all ${nameOfKey("annul", null)}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${nameOfKey("annul", null)}で消えうる`, `the clear-all ${nameOfKey("annul", null)} may remove it`]), { cut });
     return out;
   }
   const any = box?.anyOf && box.anyOf.length > 1 ? box.anyOf : null;
@@ -227,7 +228,10 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       const t = out.get(m.modId);
       const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
       // フラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
-      if (low) out.set(m.modId, lowRow(d, t!, m, low));
+      // (S-33e3、スイッチ simFamily) 人が選んだ狙いと同じ系統の外れは名前のまま + 「同じ系統」の札 (数えは外れのまま、消えるまで名前を出す)。同じ MOD の低ティアの行 (lowRow の low) はそのまま
+      const fam = !!t && isFamilyMiss(d, doc, m, miss, it) && !(low && flag("lowTierBranch") && lowKindOf(d, m, low) === "low");
+      if (fam) out.set(m.modId, familyTag(d, doc, m));
+      else if (low) out.set(m.modId, lowRow(d, t!, m, low));
     }
   }
   // 「打てない」の枝 (S-33e2、鍵 ec:) は、その名前の行に「同じ系統」の札 (打てなくしている行が分かるように。系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
@@ -239,6 +243,13 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   if (lt) { const fams = new Set(aimFams(d, lt)); for (const m of [...it.prefixes, ...it.suffixes]) if ([...fams].some((f) => famOn(d, m, f))) { if (flag("lowTierBranch") && lowKindOf(d, m, lt) === "low") out.set(m.modId, lowRow(d, { text: "", tone: "bad" }, m, lt)); else out.delete(m.modId); } }
   return out;
 }
+/** (S-33e3) 同じ系統の外れの訳 (乗せた時の説明) */
+export const familyWhy = (d: PatchData, doc: TreeDoc, m: StageMod): string => {
+  const f = chosenFamilyOf(d, doc, m), a = f ? chosenFamilies(d, doc).get(f) : undefined, g = a ? useTree().aimShort(a) : "";
+  return tr(`選んだ狙い ${g} と同じ系統の MOD (数えは外れ MOD): ${modText(m)}`, `Same group as the chosen target ${g} (counts as a miss): ${modText(m)}`);
+};
+/** (S-33e3) 同じ系統の外れの行の札 = 名前のまま、後ろに小さく「同じ系統」(S-33e2 の「打てない」の箱の札と同じ形) */
+export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod): RowTag => ({ text: tr("同じ系統", "Same group"), tone: "warn", title: familyWhy(d, doc, m) });
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
 const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)
