@@ -38,7 +38,7 @@ const pos = computed(() => {
           <p v-if="typeof s === 'string'" class="mnt-fam">{{ s }}</p>
           <!-- 1 MOD 1 行・頭に出どころの絵 (スイッチ modJumpHint2、オーナー 12-02)。一般は絵なし -->
           <p v-else-if="s.ess" data-same-row data-same-ess class="mnt-fam mnt-row"><img v-if="iconOfEn(s.ess.en)" :src="iconOfEn(s.ess.en)" alt="" class="mnt-icon object-contain" />{{ tr(s.ess.ja, s.ess.en) }}</p>
-          <p v-else data-same-row class="mnt-fam mnt-row"><ModSrcIcon :g="s.g" :rune="s.rune" :jewel="s.jewel" class="mnt-icon" />{{ s.text }}</p>
+          <p v-else data-same-row class="mnt-fam mnt-row"><ModSrcIcon :g="s.g" :rune="s.rune" :jewel="s.jewel" class="mnt-icon" />{{ s.text }}<span v-if="s.tierCount" data-same-tiers class="mnt-tiers">{{ s.tierCount > 1 ? tr(`(ティア1-${s.tierCount})`, `(Tier 1-${s.tierCount})`) : tr("(ティア1)", "(Tier 1)") }}</span></p>
         </template>
       </template>
       <p v-else-if="tip.families.length" class="mnt-fam"><span class="mnt-label">{{ tr("ファミリー", "Family") }}:</span> {{ tip.families.join(" / ") }}</p>
@@ -65,5 +65,6 @@ const pos = computed(() => {
 .mnt-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .mnt-row + .mnt-row { margin-top: 0; border-top-color: transparent; padding-top: 2px; }
 .mnt-icon { width: 18px; height: 18px; }
+.mnt-tiers { margin-left: -2px; color: var(--exile-color-card-dim); opacity: 0.8; font-size: 11.5px; }
 .mnt-label { color: var(--exile-color-card-keyword-name); }
 </style>

@@ -30,20 +30,35 @@ export function sameFamilyTexts(data: PatchData | null | undefined, rows: readon
   const keys = new Set<string>();
   for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
   if (!keys.size) return [];
-  // 同じ MOD (別の段・別の出どころの行) は別の MOD に数えない (オーナー 12-01「そのMOD以外のMODで」)。
-  // 同じ MOD の鍵は段違いを 1 行にまとめる鍵と同じ行の系統 (ListRow.family、mod-list.ts の mergeFamilies)。文の型では比べない
-  // (12-02 オーナー: 弓の「(1-12)から(202-234)の雷ダメージ」にエッセンスの低い段「1から(13-19)…」が並んでいた。文の型が「1から#」と「#から#」で違った)
-  return otherRows(data, rows, mine, keys).map((r) => r.text).filter((t, i, a) => a.indexOf(t) === i);
+  // 同じ MOD (別の段・別の出どころの行) は別の MOD に数えない (オーナー 12-01「そのMOD以外のMODで」)。同じ MOD = sameModOf (段の文の形)
+  const own = new Set(mine.map((r) => r.id)), same = sameModOf(mine);
+  return rows
+    .filter((r) => !own.has(r.id) && [...rowFamilyKeys(data, r)].some((k) => keys.has(k)) && !modTiers(r).every(([, ts]) => same(ts)))
+    .map((r) => r.text).filter((t, i, a) => a.indexOf(t) === i);
 }
 
-/** 自分と同じ MOD (行の系統 ListRow.family が同じ行) を除き、系統の鍵が重なる行 */
-function otherRows(data: PatchData | null | undefined, rows: readonly ListRow[], mine: readonly ListRow[], keys: Set<string>): ListRow[] {
-  const own = new Set(mine.map((r) => r.id)), ownFam = new Set(mine.map((r) => r.family));
-  return rows.filter((r) => !own.has(r.id) && !ownFam.has(r.family) && [...rowFamilyKeys(data, r)].some((k) => keys.has(k)));
+/** 段の文の形: 数字と値の幅 (「(13-19)」「35」「-10」) を # にした文。段違い・出どころ違いの同じ MOD は同じ形 (「1から(13-19)」も「(1-12)から(202-234)」も「#から#」) */
+const shapeOf = (text: string): string => text.replace(/\([^()]*\d[^()]*\)|[+-]?\d+(?:\.\d+)?/g, "#");
+
+/** 行の段を MOD ごとに (まとめた行は段ごとの MOD の id) */
+function modTiers(r: Pick<ListRow, "id" | "tiers">): Array<[string, ListRow["tiers"]]> {
+  const by = new Map<string, ListRow["tiers"][number][]>();
+  for (const t of r.tiers) { const id = t.modId ?? r.id; by.set(id, [...(by.get(id) ?? []), t]); }
+  return [...by.entries()];
+}
+
+/**
+ * 自分と同じ MOD か (U-12q): 自分の行 (畳む行は仲間の行) のどれかの段と文の形が同じ段を持つ MOD。系統名 (ListRow.family) では比べない
+ * (12-02: 系統名は別の MOD でも同じ = ウートレドの「移動スピード (30-32)% / 減速のデバフ…」の札から一般の「移動スピードが35%増加する」が消えた)。
+ * 文の型 (template) でも比べない (12-02: 弓の「(1-12)から(202-234)の雷ダメージ」にエッセンスの低い段「1から(13-19)…」が並んだ。型が「1から#」と「#から#」で違う)
+ */
+function sameModOf(mine: readonly ListRow[]): (tiers: readonly { text: string }[]) => boolean {
+  const shapes = new Set(mine.flatMap((r) => r.tiers.map((t) => shapeOf(t.text))));
+  return (tiers) => tiers.some((t) => shapes.has(shapeOf(t.text)));
 }
 
 /** 同一ファミリーの 1 行 = MOD 1 つ (段の値の幅まで) と出どころの節 (絵は ModSrcIcon)。ess = エッセンスの段 (文の代わりにエッセンスの名前と絵) */
-export interface SameRow { text: string; g: ModGroup; rune?: string; jewel?: boolean; ess?: { en: string; ja: string } }
+export interface SameRow { text: string; g: ModGroup; rune?: string; jewel?: boolean; ess?: { en: string; ja: string }; /** 段の数 (一般の MOD を一般以外の行の札に出す時だけ。文はティア 1、後ろに「(ティア1-N)」、U-12q3) */ tierCount?: number }
 /**
  * スイッチ modJumpHint2 (U-12q2 仮、オーナー 12-02「1 MOD 1 行で」「頭に出どころのアイコン」「3 段にしようか」): sameFamilyTexts の行を、
  * 同じ系統をまとめた行 (「A / B」) は MOD ごとに分けて 1 行ずつ、行の出どころの節 (冒涜など) を付ける。
@@ -54,7 +69,9 @@ export function sameFamilyRows(data: PatchData | null | undefined, rows: readonl
   const keys = new Set<string>();
   for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
   if (!keys.size) return [];
-  const own = new Set(mine.map((r) => r.id)), ownFam = new Set(mine.map((r) => r.family));
+  const own = new Set(mine.map((r) => r.id)), same = sameModOf(mine);
+  // 一般以外 (エッセンス・冒涜など) の行の札では、一般の MOD に段の幅の補足を付ける (オーナー 12-02「移動速度が35％増加する（ティア１-６） みたいなかんじで」、U-12q3)
+  const span = mine.every((r) => r.group !== "normal");
   const hits = (id: string): boolean => { const m = data?.mods.get(id); return !m || familiesOf(m).some((k) => keys.has(k)); };
   const out: SameRow[] = [];
   const push = (x: SameRow): void => { if (!out.some((o) => o.text === x.text && o.g === x.g)) out.push(x); };
@@ -65,13 +82,10 @@ export function sameFamilyRows(data: PatchData | null | undefined, rows: readonl
       for (const t of [...essTiers].sort((a, b) => a.ilvl - b.ilvl)) push({ text: t.essence!.en, g: r.group, ess: t.essence!, ...(jewel ? { jewel } : {}) });
       continue;
     }
-    if (ownFam.has(r.family)) continue; // 同じ MOD の別の出どころ (U-12q)
-    const done = new Set<string>();
-    for (const t of r.tiers) { // 段はまとめた MOD ごとに上の段から並ぶ。MOD ごとに最初の段 = 一番上の段の文
-      const id = t.modId ?? r.id;
-      if (done.has(id)) continue;
-      done.add(id);
-      if (hits(id)) push({ text: t.text, g: r.group, ...(r.runeJa ? { rune: r.runeJa } : {}), ...(jewel ? { jewel } : {}) });
+    // 段はまとめた MOD ごとに上の段から並ぶ。MOD ごとに最初の段 = 一番上の段の文。同じ MOD の別の段・別の出どころは出さない (U-12q)
+    for (const [id, ts] of modTiers(r)) {
+      const t = ts[0]!;
+      if (hits(id) && !same(ts)) push({ text: t.text, g: r.group, ...(r.runeJa ? { rune: r.runeJa } : {}), ...(jewel ? { jewel } : {}), ...(span && r.group === "normal" ? { tierCount: ts.length } : {}) });
     }
   }
   return out;
