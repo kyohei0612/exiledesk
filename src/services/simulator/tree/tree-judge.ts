@@ -8,8 +8,8 @@
  * 完成形の MOD は外れ = S-22・S-60。全部消えてよい消去の後は全部外れ、残したい MOD の消去の後はその MOD だけ)。カードの「外れ MOD」の札 (tree-row-tags) と同じ見方。
  * 呼ぶ側は自前の比べを持たない。1 回の組み替え・回し・精査の中で judgeMemo を 1 つ作って使う (木を替えたら作り直す)
  */
-import { allMods, catalystOf, catalystRoom, craftedKindOf, craftedLimitOf, kindOf, occupiedFamiliesOf, OMEN_KEY, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
-import { effectOf, isBone } from "./tree-hands";
+import { allMods, craftedLimitOf, kindOf, catalystOf, catalystRoom, craftedKindOf, occupiedFamiliesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { effectOf } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
 import { bodyOf, fracCountKey } from "./tree-box-shape";
@@ -23,7 +23,7 @@ import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type Tree
 import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
-import { fluxAimed, fluxOn } from "./tree-flux"; import { onceRune } from "./tree-rune-held"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
+import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
@@ -263,49 +263,14 @@ function junkOne(body: string): string {
   const [pp, px, pc] = side(p), [ss, sx, sc] = side(s);
   return `${[pp, ss, ...rest].join("|")}#d${px}.${sx}#c${pc}.${sc}`;
 }
-/** 中身の鍵から冒涜の発現済みの数とクラフト MOD の数を落とした物 (ふだんの比べ。光のお告げ・骨・エッセンスの手のある箱と比べる時だけ keyAt で残す) */
-export const looseKey = (k: string): string => k.replace(/#d\d+\.\d+#c\d+\.\d+#a\d+$/, "");
-/** d = 冒涜の発現済みの数を残す、c = クラフト MOD (エッセンス) の数を残す */
-/** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、S-201c) */
-export const keyForBox = (doc: TreeDoc, to: string, k: string): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to), needsBoneFree(doc, to)));
-/**
- * (S-60e) 失敗の箱 (外れ・狙いが消えた・外れが消えた) へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
- * ルーンは失敗で外れないので、失敗の道でルーン付きと無しの同じ形を別の箱にすると、ルーンの手をもう 1 回置かせることになる。当たり・打った後・完成の判定は今どおり見る
- */
-const FAIL_OUTS: ReadonlySet<string> = new Set(["junk", "lost", "junkGone"]);
-/** 失敗の箱か (S-60g の見本 = box-card の runeFirst は失敗の箱だけ) */
-export const failRuneFreeAt = (doc: TreeDoc, to: string): boolean => FAIL_OUTS.has(doc.boxes[to]?.out ?? "") && !runeHandAt(doc, to);
-/** ルーンを刺す手の箱 (手の鍵 rune:<名前>[@n])。この箱へ入る比べはルーンの組を見る = 刺さった人は刺した後の箱へ移る (飛ばす) */
-const runeHandAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to]?.hand?.currency.startsWith(RUNE_PREFIX);
-/**
- * (S-60g3 11-18) 箱の種類を問わず、ルーンを刺す手の箱以外へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
- * 失敗の道でルーンの付いた人が本線の当たりの箱へ戻れず、同じ中身・同じ手の箱をルーン付きでもう 1 本組ませていた (r/ub6AAuwK の b90 → b91、300 人中 254 人が止まり)
- */
-export const runeFreeAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to] && !runeHandAt(doc, to);
-/** 中身の鍵の枠の ~r<ルーンの組>.<ソケット数> からルーンの組を外す */
-const noRunes = (k: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, "~r.$2");
-/**
- * (S-60g3) ルーンを刺す手の箱へ入る比べは、その手のルーンが刺さっているかだけを見る (ほかのルーンは見ない。ソケットの数は見る)。
- * 前はルーンの組を全部見たので、外れの道で別のルーンを刺した人が本線のルーンの手の箱にも刺した後の箱にも合わず止まった (11-19 シミュ部長 sim-veil-named の 100 人中 49 人)
- */
-const ownRuneOf = (doc: TreeDoc, to: string): string | null => (runeHandAt(doc, to) ? doc.boxes[to]!.hand!.currency.slice(RUNE_PREFIX.length).replace(/@\d+$/, "") : null);
-const ownRunes = (k: string, r: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, (_, set: string, n: string) => `~r${set.split("+").includes(r) ? r : ""}.${n}`);
-/** 箱 to へ入る比べのルーンの見方 (見ない・その手のルーンだけ・全部 = null) */
-const runeCutAt = (doc: TreeDoc, to: string): ((k: string) => string) | null => { if (runeFreeAt(doc, to)) return noRunes; const r = ownRuneOf(doc, to); return r ? (onceRune(r) ? noRunes : (k) => ownRunes(k, r)) : null; }; // 1 つまでのルーンは刺さっているかも見ない (tree-rune-held)
-const runesAt = (doc: TreeDoc, to: string, k: string): string => runeCutAt(doc, to)?.(k) ?? k;
-const keyAt = (k: string, d: boolean, c: boolean, a = false): string => k.replace(/#d(\d+\.\d+)#c(\d+\.\d+)#a(\d+)$/, (_, xd: string, xc: string, xa: string) => `${d ? `#d${xd}` : ""}${c ? `#c${xc}` : ""}${a ? `#a${xa}` : ""}`);
-/**
- * 冒涜の発現済みの外れの数も合わせる箱か: 光のお告げ (冒涜の MOD しか消さない) を含む手 (10-29 深夜オーナー「いいかな　それでなおるなら万々歳」) と、
- * 骨の手 (冒涜の MOD は 1 つまで E-60。発現済みの外れを持つ人は打てない、S-60d)
- */
-export const needsDesecrated = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (h.omens.includes(LIGHT) || isBone(h.currency)); };
-/** 骨の手の箱か (冒涜の MOD は 1 品 1 つ E-60: 狙いとして発現した冒涜を持つ人も打てないので、その数も合わせる。11-11 枝のフルチェックの満杯 + 骨の発現) */
-export const needsBoneFree = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && isBone(h.currency); };
-/** クラフト MOD を付ける手 (エッセンス・液化した感情) の箱か (クラフト MOD は 1 品 1 つ E-11h。クラフト MOD の外れを持つ人は打てないので、その数も合わせる、S-60d) */
-export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || kindOf(h.currency) === "emotion"); };
 /** (S-60d ②) 人にクラフト MOD の空きがあるか (アストリッドの創造性で枠が増えた人はクラフトの外れを持っていてもエッセンスを打てる、E-11h のエンジンの craftedSlot と同じ数え) */
 const craftRoom = (it: StageItem): boolean => allMods(it).filter((m) => m.crafted).length < craftedLimitOf(it);
-const LIGHT = OMEN_KEY.light;
+export { looseKey, failRuneFreeAt, runeFreeAt, needsDesecrated, needsBoneFree } from "./tree-judge-keys";
+import { runeCutAt, runesAt, keyAt, looseKey, needsDesecrated, needsBoneFree } from "./tree-judge-keys";
+/** クラフト MOD を付ける手 (エッセンス・液化した感情) の箱か (クラフト MOD は 1 品 1 つ E-11h。クラフト MOD の外れを持つ人は打てないので、その数も合わせる、S-60d) */
+export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || kindOf(h.currency) === "emotion"); };
+/** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、S-201c) */
+export const keyForBox = (doc: TreeDoc, to: string, k: string): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to), needsBoneFree(doc, to)));
 
 /** 見本の ☑ (見本の item ごと、木を替えて見本が作り直されたら別の物) */
 const AIMED = new WeakMap<StageItem, Map<string, ReadonlySet<string>>>(), aimedKey = (doc: TreeDoc, id: string): string => `${id}|${JSON.stringify([doc.memoAims ?? null, doc.eleAny ?? null])}`; // 見本の品は道の鍵で木をまたいで使い回す (S-71b) が ☑ は完成形でも変わるので、箱と完成形の狙いで覚える (11-29、前の木の ☑ を引いて止まった)
