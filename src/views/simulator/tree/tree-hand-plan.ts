@@ -329,7 +329,7 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   pinDivineMisses(d);
   // 同じ中身は木に 1 箱 (S-51d): 中身の同じ手のある箱が浅い所にあればこの箱を ↩ そこへ、深い所にあればそちらを ↩ この箱へ (手が違っても)
   if (data && d.boxes[at]?.hand) foldAround(d, at, () => judgeMemo(data, d));
-  if (data) syncSameHiUnder(d, at); // エッセンスの箱の下の「同格以上」(S-33e ⑦)
+  if (data) syncSameHiUnder(d, at); // エッセンスの箱の下の「同格以上」(記録の紙の S-33e ⑦)
   if (data) { syncSameMod(d, d.boxes[at]?.parent ?? null); syncWhittlePre(data, d, d.boxes[at]?.parent ?? null, at); syncLowTier(data, d, at); } // 削減の手前の枠 (S-65c)・低ティアの箱 (S-33g)
   linkAllSameHi(d);
   if (data && graded) pruneGradeBelow(data, d, at, onlyOf);
@@ -413,7 +413,7 @@ function dropUnplayable(data: PatchData, d: TreeDoc): void {
   // 見るのは木を変えずに 1 回 (見本ごとに配置の鍵の JSON を作り直していた、S-28g の 8 MOD で 0.37 秒)、外すのはその後
   const drop = holdDocSig(d, () => Object.values(d.boxes).filter((b) => {
     const to = b.back && b.autoBack ? d.boxes[b.back]?.hand : null;
-    // 「エッセンスと同じ MOD (同格以上)」の統合は特例でエッセンスとして扱うので外さない (S-33e ⑥)
+    // 「エッセンスと同じ MOD (同格以上)」の統合は特例でエッセンスとして扱うので外さない (記録の紙の S-33e ⑥)
     if (!to || (b.out === "blocked" && b.junkKey === SAME_HI)) return false;
     for (let seed = 1; seed <= 8; seed++) {
       const s = sampleOf(data, d, b.id, seed);
@@ -452,7 +452,7 @@ export function* arrivedSteps(data: PatchData, d: TreeDoc): Generator<void, stri
   const made: string[] = [], seen = new Set<string>();
   for (const m of frameOfDoc(data, d).miss) {
     const k = `${m.box}|${m.oc.out}|${m.oc.junkKey ?? ""}`;
-    // 「エッセンスと同じ MOD」の箱は 1 つ前の手の結果にだけ作る (syncSameMod)。エッセンスの手の下には足さない (S-33e ①)
+    // 「エッセンスと同じ MOD」の箱は 1 つ前の手の結果にだけ作る (syncSameMod)。エッセンスの手の下には足さない (記録の紙の S-33e ①)
     if (!m.from || m.oc.out === "hit" || m.oc.out === "blocked" || seen.has(k) || !d.boxes[m.box]) continue;
     seen.add(k);
     made.push(addOut(d, m.box, m.oc.out, m.oc.junkKey));

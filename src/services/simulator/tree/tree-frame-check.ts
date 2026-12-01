@@ -35,7 +35,7 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
   for (const m of fr.miss) {
     // 当たるまでの手は外れでも同じ手を打ち直すので、当たり以外の行き先は要らない
     if (!doc.boxes[m.box] || doc.boxes[m.box]!.hand?.repeat) continue;
-    // スイッチ essSameStop の間、エッセンス / 合金の手の「エッセンスと同じ MOD」は箱を作らず予期せぬ狙い MOD で止めて作り直す決まり (S-33e ⑧) なので未設定に数えない
+    // エッセンス / 合金の手の「エッセンスと同じ MOD」は箱を作らない。打てない人は「打てない」の枝 (S-33e2 ④) が受け、枝の無い形は予測不可で止めて作り直す (S-33e ⑧) ので未設定に数えない
     // (11-16 オーナー「なんで未設定なのあそこ」、r/VeImcb7b のヒステリーの箱: 前の狙い無しの高貴で普通のクリティカルが付いた人)
     if (m.oc.out === "blocked" && effectOf(doc.boxes[m.box]!.hand?.currency ?? "") === "essence") continue;
     const ja = OUT_WORDS[m.oc.out]?.[0] ?? m.oc.out, en = OUT_WORDS[m.oc.out]?.[1] ?? m.oc.out; // 名前の表は tree-out-words (整理 ③-6)

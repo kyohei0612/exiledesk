@@ -114,7 +114,7 @@ export interface TreeRunResult {
   /** 手の結果に合う結果の箱が無かった人数 (箱ごと。結果が 1 通りとして箱を 1 つにした手で別の結果が出た等。形の合う箱があればそこへ進み、無ければ止まり) */
   unexpected: Record<string, number>;
   /** 予期せぬ狙い MOD で止まった人 (止まりにも数える) の、狙い無しの手の箱ごとの数 (S-33g ②) */
-  goalStop?: Record<string, number>; /** エッセンス / 合金と同じ系統が前の手で付いて止まった人の、付いた手の箱ごとの数 (S-33e ⑧、スイッチ essSameStop) */ essStop?: Record<string, number>; /** ☑ した狙いが低いティアで付いて止まった人の、その手の箱ごとの数 (S-33g、スイッチ lowTierBox) */ lowStop?: Record<string, number>; /** 止まりで終わった人のうち予期せぬ狙い MOD で止まった人 (止まった箱ごと。止まりの欄で (a) と (b) を分ける) */ stuckOdd?: Record<string, number>; /** 止まりの窓 (S-33e ⑧、スイッチ stopWin): 止めた手の箱 × 原因 × 打てなかったエッセンス / 合金ごとの回数と邪魔した MOD の回数 */ stopWin?: Record<string, StopWinRow>;
+  goalStop?: Record<string, number>; /** エッセンス / 合金と同じ系統が前の手で付いて止まった人 (「打てない」の枝 S-33e2 の無い形だけ) の、付いた手の箱ごとの数 (S-33e ⑧) */ essStop?: Record<string, number>; /** ☑ した狙いが低いティアで付いて止まった人の、その手の箱ごとの数 (S-33g、スイッチ lowTierBox) */ lowStop?: Record<string, number>; /** 止まりで終わった人のうち予期せぬ狙い MOD で止まった人 (止まった箱ごと。止まりの欄で (a) と (b) を分ける) */ stuckOdd?: Record<string, number>; /** 止まりの窓 (S-33e ⑧、スイッチ stopWin): 止めた手の箱 × 原因 × 打てなかったエッセンス / 合金ごとの回数と邪魔した MOD の回数 */ stopWin?: Record<string, StopWinRow>;
   /** 着いた箱 (手の結果の箱・戻り先) の形が実物と違い、形の合う箱へ移した人数 (箱ごと、settle。照らしの台本は形合わせを辿らないので、これのある木は比べ方が違う、10-24) */
   moved: Record<string, number>;
   /** 全員の合計 ÷ 完成数 (完成 0 なら NaN) */
@@ -271,7 +271,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 確定フラクチャー (S-43a): ✦ の MOD のどれかが固定された品 (どれかは回すたびに乱数)、使う物は 3 回分
     const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, noMarkFrac(doc, b.hand) ? fracKidAims(doc, at) : undefined) : null; // 印の無い木は子の当たりの箱の札だけ (S-41b)
     if (sure) { useSureFrac(b.hand, (k, n) => { spent.push([k, n]); }, uses, itemUses, (k, n) => { spent.push([k, n, 1]); }); const x = sureFracRedo(); cost += x * o.startCost; redo += x; fracRedoAdd(fracRedo, at, x * o.startCost, x); }
-    // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は止まり (S-33e ⑧、スイッチ essSameStop)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」。スイッチ fluxBtn の間は飛ばさず、ほかの手と同じくエンジンで打てなければ止まり = S-31h ⑥)
+    // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は「打てない」の枝 (S-33e2、未設定の箱) へ、枝の無い時だけ止まり (S-33e ⑧)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」。スイッチ fluxBtn の間は飛ばさず、ほかの手と同じくエンジンで打てなければ止まり = S-31h ⑥)
     const es = sure ? null : essStopOf(data, b.hand.currency, item, marks), net = es ? clashNetOf(doc, b) : undefined; if (net) { at = net; continue; } // 「打てない」の箱があればそこへ (S-33e2)
     if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, box: at, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
     const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));

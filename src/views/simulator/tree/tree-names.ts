@@ -127,7 +127,7 @@ const eleGoneNos = (k: string | undefined): number[] => {
 };
 export const halfHitBox =(b: object): boolean => bothPartOf(useTree().doc.value, b as TreeBox);
 /**
- * エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。ハズレ MOD が付く手の箱の下 (own = false、S-33e2 ⑥) は「同じ系統の MOD が付いた」。
+ * エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。ハズレ MOD が付く手の箱の下 (own = false、S-33e2 ⑦) は「同じ系統の MOD が付いた」。
  * % は出さない (オーナー 11-30「％はださんでいいわな」、S-200 ⑥)。予測不可でなく未設定の箱 (オーナー 12-01「未設定だね設定してもらお」)
  */
 function clashHead(ess: string, own: boolean): string {
@@ -138,7 +138,7 @@ function clashHead(ess: string, own: boolean): string {
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
-  // 同格以上 (鍵 hi) は「(同格以上)」を足す (S-33e ⑥)
+  // 同格以上 (鍵 hi) は「(同格以上)」を足す (記録の紙の S-33e ⑥)
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
   const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
   if (ess) return clashHead(ess, ph?.currency === ess);

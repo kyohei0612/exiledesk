@@ -160,7 +160,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   // 戻り先と中身 (S-60) が違う戻りを「箱どうし」で 1 つに (つなぐ時と同じ規則、S-73)。全部消えてよい消去の直線の止まりも同じ
   for (const b of boxes) {
     if (!b.back || b.back === MATCH || b.back === RESTART || !doc.boxes[b.back] || J.fitsBox(b.id, b.back)) continue;
-    // 「エッセンスと同じ MOD (同格以上)」の統合は特例でエッセンスとして扱う (S-33e ⑥)
+    // 「エッセンスと同じ MOD (同格以上)」の統合は特例でエッセンスとして扱う (記録の紙の S-33e ⑥)
     if (b.out === "blocked" && b.junkKey === "hi" && b.autoBack) continue;
     // 見本が作れない箱 (誰も着かない) は分からない扱い
     if (!J.contents(b.id) || !J.contents(b.back)) continue;

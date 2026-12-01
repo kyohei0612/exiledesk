@@ -230,7 +230,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       if (low) out.set(m.modId, lowRow(d, t!, m, low));
     }
   }
-  // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (S-33e ②、11-08 オーナー「それ名前出していいよ」)
+  // 「エッセンスと同じ MOD」の箱は、次のエッセンス / 合金と同じ系統の MOD を名前で出す (記録の紙の S-33e ②、11-08 オーナー「それ名前出していいよ」)
   // 「打てない」の枝 (S-33e2、鍵 ec:) は、その名前の行に「同じ系統」の札 (打てなくしている行が分かるように。系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
   const ce = box?.id ? clashEssOf(doc.boxes[box.id]?.junkKey) : null;
   if (box?.id && box.out === "blocked") for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) { if (ce) out.set(m.modId, clashTag(ce, it, doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand?.currency === ce)); else out.delete(m.modId); }

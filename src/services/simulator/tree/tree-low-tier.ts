@@ -40,7 +40,7 @@ export function lowTierAimOf(doc: TreeDoc, b: (Pick<TreeBox, "out" | "junkKey"> 
 
 /**
  * 箱 b の手 (結果 oc、手の後の品 after) で ☑ した狙いが低いティアで付いた人の止まり (スイッチ lowTierBox。無ければ null)。
- * 当たり・狙いが消えた・塞がったの人はそのまま。エッセンス / 合金の手は S-33e (essSameStop) が受け、「いずれかの元素耐性」(S-10h) は 1 元素の低い段で
+ * 当たり・狙いが消えた・塞がったの人はそのまま。エッセンス / 合金の手は S-33e2 の「打てない」の枝 (無い時は S-33e ⑧) が受け、「いずれかの元素耐性」(S-10h) は 1 元素の低い段で
  * ほかの元素が塞がらないので見ない
  */
 export function lowTierStopOf(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKind }, after: StageItem, before?: StageItem, okLow?: ReadonlySet<string>): { why: string; /** 低いティアで付いた狙いの MOD (止まりの窓、スイッチ stopWin) */ mod: string } | null {

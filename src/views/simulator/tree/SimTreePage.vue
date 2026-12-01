@@ -86,7 +86,7 @@ const MEMO_KEY = "exiledesk.tree.memo-open";
 const memoOpen = ref((() => { try { return localStorage.getItem(MEMO_KEY) === "1"; } catch { return false; } })());
 watch(memoOpen, (v) => { try { localStorage.setItem(MEMO_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
 /** 右の列 (完成形・保存・ミニマップ・倍率) を閉じて木を右端まで広げる (S-94hx、このブラウザに覚える) */
-/** ↩ の札の × (同格以上の箱は「新しいツリーを作る」と同じ = 押した印を残す、S-33e ⑥。ほかは ↩ を外すだけ) */
+/** ↩ の札の × (同格以上の箱は「新しいツリーを作る」と同じ = 押した印を残す、記録の紙の S-33e ⑥。ほかは ↩ を外すだけ) */
 const clearBack = (d: TreeDoc, id: string): void => { const b = d.boxes[id]; if (b?.out === "blocked" && b.junkKey === "hi") setSameHiOwn(d, id, true); else setBack(d, id, null); };
 const SIDE_KEY = "exiledesk.tree.side-closed";
 const sideClosed = ref((() => { try { return localStorage.getItem(SIDE_KEY) === "1"; } catch { return false; } })());

@@ -22,7 +22,7 @@ export const clashOn = (data: PatchData, item: StageItem, ess: string): boolean 
 export const clashNetOf = (doc: TreeDoc, b: TreeBox): string | undefined => (b.hand ? b.outs.find((id) => isClashBox(doc.boxes[id]) && clashEssOf(doc.boxes[id]!.junkKey) === b.hand!.currency) : undefined);
 /**
  * (回す・見本・精査・配置で同じ、tree-outcome の boxOutcomeOf から) エッセンス / 合金の箱 b に、同じ系統の MOD を持って着いて打てない人を「打てない」の箱へ。
- * ハズレ MOD が付く手の箱 b (S-33e2 ⑥) では、打つ前は打てたエッセンス / 合金が、この手の後に打てなくなった人を、そのエッセンス / 合金の箱へ。
+ * ハズレ MOD が付く手の箱 b (S-33e2 ⑦) では、打つ前は打てたエッセンス / 合金が、この手の後に打てなくなった人を、そのエッセンス / 合金の箱へ。
  * その箱がある時だけ。品が同じ物かは見ない (中身の鍵で覚えた枝でも同じ)
  */
 export function clashOutcomeOf<T extends { out: OutKind; hits: unknown[]; junkKey?: string }>(data: PatchData, doc: TreeDoc, b: TreeBox, oc: T, before: StageItem, after: StageItem): T {

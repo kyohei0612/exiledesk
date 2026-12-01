@@ -3,7 +3,7 @@
  * 詳細ボタンだして〇段目の箱にこの手の札を刺して狙い無しの手で狙いMODが付きツリーが止まった」「詳細ボタンで止まりとして数える方で」。
  * 狙い無しの手 (当たりの箱の無い手) で完成形の狙いを段以上で満たす MOD が新しく付き、後でその狙いを ☑ した手を通ってから止まった人を、
  * 止まりのまま (人数・止まった箱は変えない) 狙い無しの手の箱ごとに数える。判定は外れの式 1 本 (tree-miss の isMissMod = エンジンの aimHits)。
- * エッセンス / 合金と同じ系統の MOD が前の手で付いて打てずに止まった人も同じ欄の詳細へ (S-33e ⑧、スイッチ essSameStop。オーナー 11-16「エッセンスと同じ扱いとかなしにして予期せぬ枠でだしたら？」)
+ * エッセンス / 合金と同じ系統の MOD が前の手で付いて打てずに止まった人 (「打てない」の枝 S-33e2 の無い形だけ) も同じ欄の詳細へ (S-33e ⑧。オーナー 11-16「エッセンスと同じ扱いとかなしにして予期せぬ枠でだしたら？」)
  */
 import { familiesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTierVerdict } from "../../craft-stage/apply-essence";
@@ -48,8 +48,9 @@ export const goalStopMark = (marks: readonly GoalMark[], item: StageItem, noBox 
   marks.find((g) => !g.src && (g.aimed || noBox) && held(item, g.modId));
 
 /**
- * エッセンス / 合金の手 key を品 item に打てない (前の手で同じ系統の普通の MOD が付いた = 塞がる・同格以上とも) 時の止まり (S-33e ⑧、スイッチ essSameStop)。
- * box = その MOD が付いた手の箱 (始まりから付いていた等で分からなければ無し)。打てる・スイッチ off は null
+ * エッセンス / 合金の手 key を品 item に打てない (前の手で同じ系統の普通の MOD が付いた = 塞がる・同格以上とも) 時の止まり (S-33e ⑧)。
+ * 「打てない」の枝 (S-33e2) がある時は tree-run がこの止まりでなく枝へ送る (clashNetOf)。
+ * box = その MOD が付いた手の箱 (始まりから付いていた等で分からなければ無し)。打てる時は null
  */
 export function essStopOf(data: PatchData, key: string, item: StageItem, marks: readonly GoalMark[]): { box?: string; why: string; /** 邪魔した (先に付いた同じ系統の) MOD */ mod?: string } | null {
   if (!essenceHold(data, item, key)) return null;

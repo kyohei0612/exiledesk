@@ -63,10 +63,10 @@ function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
  * (消えても外れが消えた・外れ。どれが狙いかは打つ前の中身、S-29・S-60。エッセンスも同じ = 大本 2)
  */
 export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {
-  // この箱のエッセンス / 合金を打たない人 (前の手より前で同じ系統を同格以上で付けた = 飛ばす) は、この箱の下の「エッセンスと同じ MOD (同格以上)」へ (S-33e ⑦、11-11 オーナー「A」)
+  // この箱のエッセンス / 合金を打たない人 (前の手より前で同じ系統を同格以上で付けた = 飛ばす) は、この箱の下の「エッセンスと同じ MOD (同格以上)」へ (記録の紙の S-33e ⑦、11-11 オーナー「A」)
   if (b.hand && after === before && b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === SAME_HI) && essenceHold(data, before, b.hand.currency) === "skip") return { out: "blocked", hits: [], junkKey: SAME_HI };
   const oc = plainOutcomeOf(data, doc, b, before, after, aims0, aimed);
-  // 次のエッセンス / 合金と同じ系統の MOD が付いた人は「エッセンスと同じ MOD」の箱へ (S-33e ③。その箱がある時だけ)。同格以上は (同格以上) の箱へ (S-33e ⑥)
+  // 次のエッセンス / 合金と同じ系統の MOD が付いた人は「エッセンスと同じ MOD」の箱へ (記録の紙の S-33e ③。その箱がある時だけ)。同格以上は (同格以上) の箱へ (記録の紙の S-33e ⑥)
   if (oc.out !== "blocked") for (const [hold, key] of [["blocked", undefined], ["skip", SAME_HI]] as const) {
     if (b.outs.some((id) => doc.boxes[id]?.out === "blocked" && doc.boxes[id]?.junkKey === key) && sameModKids(doc, b, oc.out).some((k) => essenceHold(data, after, k) === hold)) return { out: "blocked", hits: [], ...(key ? { junkKey: key } : {}) };
   }
@@ -131,17 +131,17 @@ const craftMarks = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, a
   const es = essenceModsOf(data, h.currency);
   return es.length ? midAims(data, doc).filter((a) => es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 })) && aimHeldOn(data, after, a, { sameText: true })).map((a) => markOf(doc, a)) : [];
 };
-/** 「エッセンスと同じ MOD (同格以上)」の箱の鍵 (S-33e ⑥。前の手でエッセンスと同格以上の同じ系統が付いた人) */
+/** 「エッセンスと同じ MOD (同格以上)」の箱の鍵 (記録の紙の S-33e ⑥。前の手でエッセンスと同格以上の同じ系統が付いた人) */
 export const SAME_HI = "hi";
 /**
- * 箱 from の手の結果の箱 at から to へ進む人の品 (S-33e ⑥ の特例、11-08 オーナー「ツリーの樹で特例お願い」): at が「エッセンスと同じ MOD (同格以上)」で
+ * 箱 from の手の結果の箱 at から to へ進む人の品 (記録の紙の S-33e ⑥ の特例、11-08 オーナー「ツリーの樹で特例お願い」): at が「エッセンスと同じ MOD (同格以上)」で
  * 既定 (統合) のまま別の箱へ移る人だけ、兄弟のエッセンス / 合金と同じ系統の普通の MOD に crafted (エッセンスで付いた印) を立てる。
  * 以後の 1 品 1 つ・MOD レベルで切る手の側・カードの札はエンジンがそのまま見る。「新しいツリーを作る」にした箱 (自分の手へ進む) では立てない
  */
 export function passSameHi(data: PatchData, doc: TreeDoc, from: Pick<TreeBox, "outs" | "hand">, at: string, to: string, item: StageItem): StageItem {
   const ab = doc.boxes[at];
   if (to === at || ab?.out !== "blocked" || ab.junkKey !== SAME_HI) return item;
-  // 自分の手がエッセンスの箱の下の「同格以上」(S-33e ⑦) は自分の手のエッセンスで
+  // 自分の手がエッセンスの箱の下の「同格以上」(記録の紙の S-33e ⑦) は自分の手のエッセンスで
   const own = from.hand && effectOf(from.hand.currency) === "essence" ? [from.hand.currency] : [];
   const key = [...own, ...sameModKids(doc, from)].find((k) => essenceHold(data, item, k) === "skip");
   const v = key ? essenceTierVerdict(data, item, key) : null;
@@ -181,7 +181,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   const key = h?.currency;
   // 目標の数値を決めた神 (S-202): 目標に届いたら以上、届かなければ未満
   if (isDivineAim(h)) return divineOutcome(after, h!);
-  // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧。行き先の箱は作らないので止まり)
+  // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧)。「打てない」の枝 (S-33e2) があれば boxOutcomeOf の clashOutcomeOf がそこへ、無ければ止まり
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
   const bc = beforeCounts(data, doc, h, before, aims0, aimed), am = bc.am, hp = unpinMoved(data, doc, h, bc.hp, before, after); // 入れ替わった「いずれか」は新しい元素耐性に結び直す = 消えていない (S-10h2 ⑤)
@@ -436,7 +436,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
     const w = isWhittleHand(h) ? whittleCompare(data, doc, h, aimed, item) : null, bw = w ? bandCompare(data, doc, boxId, aimed, item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
     const all = w ? rankVariants(data, item, w.wanted, doc.boxes[boxId]?.junkKey, bw ? bw.miss : w.miss, w.side, bw?.side, goalCut(data, doc)).map((v) => v.item) : [item];
     for (const it of all) {
-      // 打たないエッセンス / 合金は打てない見本として飛ばす (その人はエッセンスの箱で止まり、S-33e ⑧)
+      // 打たないエッセンス / 合金は打てない見本として飛ばす (その人は「打てない」の枝 = S-33e2 へ、枝の無い時はエッセンスの箱で止まり = S-33e ⑧)
       if (essenceHold(data, it, h.currency)) continue;
       // 中身と ☑ が前の見本と同じ品は分け終わっているので飛ばす (S-196l、スイッチ sameSmpOnce)。覚えるのは結果のあった品だけ = 結果の無い品の決まった乱数の打ち (rawLost) は今どおり
       const bodyK = flag("sameSmpOnce") ? `${itemKeyOf(it)}#${[...aimed].sort().join(",")}` : null;

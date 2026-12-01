@@ -6,7 +6,7 @@ import { centerMerged, noteLaid, rowTops, settleRows } from "./tree-row-tops";
 
 /** 兄弟の並び = 狙いどおりが左 (S-142d、11-08 オーナー「狙い通りは基本左」): 当たり・打った後 → 外れが消えた (残したい MOD が残った) → 狙いが消えた → 外れ → 塞がった (S-33e) */
 export const OUT_ORDER: Record<TreeBox["out"], number> = { start: 0, hit: 0, any: 0, pass: 0, branch: 0, junkGone: 1, lost: 2, junk: 3, blocked: 4 };
-/** 兄弟の中の順 (OUT_ORDER)。「エッセンスと同じ MOD (同格以上)」(鍵 hi = tree-outcome の SAME_HI) はエッセンスの当たりと同じ扱いで進むので、狙いどおり (当たり・打った後) のすぐ右隣 (S-33e ⑥、11-08 夜オーナー「打った後の理想形は必ず左ね、そのっ隣に置けって話一緒に進行する奴は」) */
+/** 兄弟の中の順 (OUT_ORDER)。「エッセンスと同じ MOD (同格以上)」(鍵 hi = tree-outcome の SAME_HI) はエッセンスの当たりと同じ扱いで進むので、狙いどおり (当たり・打った後) のすぐ右隣 (記録の紙の S-33e ⑥、11-08 夜オーナー「打った後の理想形は必ず左ね、そのっ隣に置けって話一緒に進行する奴は」) */
 export const outRank = (b: Pick<TreeBox, "out" | "junkKey">): number => (b.out === "blocked" && b.junkKey === "hi" ? 0.5 : OUT_ORDER[b.out] + lvRank(b.junkKey) + hitRank(b));
 /**
  * 当たりの箱どうしは、この手で付いた狙いの多い順に左から (S-142d、11-10 オーナー「ほんで完成品はいつも一番左端ルールは？偉大」)。
