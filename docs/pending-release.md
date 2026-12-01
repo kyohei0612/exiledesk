@@ -9,6 +9,9 @@
 | modJumpHint (MOD 一覧の検索欄を外し、タブの下に「上の枠を押すと、その欄へ飛べます。」U-12r。オーナー 12-01「MOD見た目おｋ」) | 9ad728c9c・b0619333e | MOD 一覧の検索欄をなくし、タブの下に案内を出しました | Removed the search box from the mod list and added a hint under the tabs |
 | modSameFamily (MOD 名の札を「同一ファミリー:」にし、同じ MOD の別の段は数えず別の MOD だけ・無ければ「なし」U-12q。オーナー 12-01「MOD見た目おｋ」) | 9ad728c9c・b0619333e | MOD 名にマウスを乗せると、同じファミリーで一緒に付かない別の MOD を出すようにしました | Hovering a mod name now shows the other mods in the same family that can't roll together |
 | modRangeInline (アイテムのカードの値の幅を値の直後に「88(88-101)から133(133-154)の…」U-10e。シミュ・デイリーのカードも同じ形を確かめ済み。オーナー 12-01「B」「MOD見た目おｋ」) | 9ad728c9c・02b675ae5 | アイテムのカードで、値の幅を各値のすぐ後ろに出すようにしました | Item cards now show each value's range right after the value |
+| startFarFit (シミュの木を縮めた時のスタートの箱: 45% 以上は「ベース」「＋MOD」を 1.9 倍で止めて横並び、45% より縮めたら出さない S-71b3。オーナー 12-02「縮小の見た目おｋ」) | 8adc4476d・cd4a8e9ee・81027adbb | シミュレーターの木を縮めた時、スタートの箱が大きく崩れないようにしました | The start box in the simulator tree no longer looks broken when zoomed out |
+| dailyRecipePeek (順位・締めた日のレシピは開いただけでは自分のレシピに入れない、保存を押した時だけ。離れる時の「保存しますか」は今どおり D-50b2。オーナー 12-02「この状態で出せばおk」) | 8cdae6bc3・ded3b6632 | デイリーの順位のレシピを開いただけでは、自分のレシピに保存されないようにしました | Opening a recipe from the daily ranking no longer saves it to your recipes unless you press Save |
+| dailyCourseMemo (初心者 / ハードを前回見ていた方で開く D-39k。オーナー 12-02「おｋ」) | 8cdae6bc3・ded3b6632 | デイリーの順位と今週のお題を、前回見ていたコース (初心者 / ハード) で開くようにしました | The daily ranking and weekly list now open on the course (Beginner / Hard) you viewed last |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
