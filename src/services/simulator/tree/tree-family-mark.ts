@@ -3,7 +3,7 @@
  * 消去選択で即ハズレMODになるから」、12-02 手の窓の「狙いを足す」= S-33f も入れる)。
  * 人が選んだ狙い = 完成形の狙い・置き石 (発現で選んだ MOD・普通の手の「狙いの MOD を足す」S-33f)・木の手のエッセンス / 合金の MOD (S-33c)・残したい MOD に ☑ した MOD。
  * その系統 (E-11、系統の見方は mod-rules の hasFamily・aimFams = エンジンの occupiedFamiliesOf) の MOD が乱数で付いても、数え (当たり外れ) は外れのまま (体の外れの数は変えない)、
- * 名前は出し続け (カード・手の窓)、中身の鍵に「fam:<系統>」を足す = 同じ系統の MOD がある箱とほかの外れだけの箱を同じ枠にしない (消去の後で外れどうしが混ざらない)。
+ * 名前は出し続ける (カード・手の窓)。中身の鍵 (枠) には入れない (S-33e3 ③、12-02: 外れの箱は外れ全部を 1 つで受けるので、入れると枠が見本の乱数で決まり 30 人回しが止まり・開き直しで木が変わった)。
  * 完全に消えるまで (品に付いている間ずっと) 印は付く = 品だけで決まる (道の ☑ の印 aimed は見ない)。エンジンは変えない
  */
 import { flag, type Flag } from "../../../web/release-flags";
@@ -38,17 +38,4 @@ export function chosenFamilyOf(data: PatchData, doc: TreeDoc, m: StageMod): stri
 /** 名前を出す同じ系統の外れか (スイッチの外・✦・未発現は false。外れかは外れの式 1 本 isMissMod) */
 export function isFamilyMiss(data: PatchData, doc: TreeDoc, m: StageMod, miss: MissAims, it: StageItem): boolean {
   return familyMarkOn() && !m.fractured && !m.unrevealed && isMissMod(m, miss, it) && isMissMod(m, chosenMiss(data, doc), it) && !!chosenFamilyOf(data, doc, m);
-}
-/** 中身の鍵に足す系統の印「fam:<系統>」(S-60 の名前の印の組に入る。体の外れの数は変えない) */
-export function familyKeysOf(data: PatchData, doc: TreeDoc, it: StageItem, miss: MissAims): string[] {
-  if (!familyMarkOn()) return [];
-  const out = new Set<string>();
-  for (const m of [...it.prefixes, ...it.suffixes]) if (isFamilyMiss(data, doc, m, miss, it)) out.add(`fam:${chosenFamilyOf(data, doc, m)}`);
-  return [...out];
-}
-/** 中身の鍵の札が系統の印なら、品に付いているその系統の MOD (止まりの文で名前を出す) */
-export function familyModOf(data: PatchData, it: StageItem, key: string): StageMod | undefined {
-  if (!key.startsWith("fam:")) return undefined;
-  const f = key.slice(4);
-  return [...it.prefixes, ...it.suffixes].find((m) => { const md = data.mods.get(m.modId); return !!md && hasFamily(md, f); });
 }

@@ -30,7 +30,6 @@ import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
 import { isClashBox } from "./tree-ess-clash";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
-import { familyKeysOf, familyModOf } from "./tree-family-mark";
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { RUNE_PREFIX } from "../../craft-stage/stage-runes";
@@ -163,7 +162,8 @@ export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed
   // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
   const claimed = eleNosOn(data, goals, it);
   for (const a of goals) if (a.anyEle && (claimed ? claimed.has(a.anyEle) : aimHeldOn(data, it, a, { sameText: true }))) keys.add(markOf(doc, a));
-  for (const k of familyKeysOf(data, doc, it, miss)) keys.add(k); // (S-33e3、スイッチ simFamily) 人が選んだ狙いと同じ系統の外れは「fam:<系統>」= 外れだけの箱と別の枠 (体の外れの数は変えない)
+  // (S-33e3 ③) 人が選んだ狙いと同じ系統の外れの系統の印は中身の鍵に入れない: 外れの箱は外れ全部を 1 つで受ける (S-21) ので、入れると枠が見本の乱数で決まり、
+  // 見本と違う人が止まり・保存→開き直しで木が変わった (R-06c、12-02)。名前を出すのは札だけ (tree-row-tags・tree-gone-tags)
   return { keys, miss, body: bodyOf(data, doc, it, eleJunk ? missAims(data, goals.filter((a) => !a.anyEle)) : miss) };
 }
 /** contentParts の ☑ の札 (aimed の付いた中身の狙い)。外れの付き方の鍵の数え (tree-way-key の wayFast、S-196l ⑥) が結果ごとに作り直さないように */
@@ -178,7 +178,7 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
   const f = frameOfDoc(data, doc).frames.get(to);
   if (!f || f.note) return [];
   const a = contentParts(data, doc, it, aimed), b = contentParts(data, doc, f.item, f.aimed), opts = aimOpts(data), out: string[] = [];
-  const aimText = (x: StageItem, id: string): string => { const fm = familyModOf(data, x, id); if (fm) return tr(`同じ系統 ${modText(fm)}`, `same group ${modText(fm)}`); const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒Eps]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
+  const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒Eps]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
   for (const id of [...a.keys].sort()) if (!b.keys.has(id)) out.push(tr(`狙い「${aimText(it, id)}」が付いている`, `has the target "${aimText(it, id)}"`));
   for (const id of [...b.keys].sort()) if (!a.keys.has(id)) out.push(tr(`狙い「${aimText(f.item, id)}」が無い`, `lacks the target "${aimText(f.item, id)}"`));
   // 体 (bodyOf の `n.c.x.u|n.c.x.u|✦…|レアリティ`): 外れの数 (種類は見ない = junkOne)・未発現、光のお告げ・骨 / エッセンスの手の箱へは冒涜 / クラフトの外れの数も (keyFor と同じ)
