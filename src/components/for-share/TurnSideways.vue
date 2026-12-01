@@ -16,14 +16,11 @@ import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue
 import { roomAsk } from "../../state/simulator/tree-room";
 import { tr, isEn } from "../../i18n/lang";
 import { jaTypeName } from "../../i18n/item-names-ja";
-import { BUSY_SPIN, guideOn, settling, turnByButton } from "../../utils/phone-pc-view";
+import { guideOn, settling, turnByButton } from "../../utils/phone-pc-view";
 import { setTurned, turned } from "../../utils/turn-page";
 import { dailyPage } from "../../state/web-page";
 import { currentTreeRecipe } from "../../state/simulator/tree-recipes";
 import { canGoBack, closeTurned, leaveUnsaved, openDailyPage, openTreePage, setTurnedOut } from "../../web/page";
-import { flag } from "../../web/release-flags";
-/** (U-53d2 ②、スイッチ guideTiltStop) 絵は 3 回揺れて横に倒れた形で止まる */
-const TILT_STOP = flag("guideTiltStop");
 
 const on = computed(() => guideOn());
 const daily = computed(() => dailyPage.value?.view === "start");
@@ -104,7 +101,7 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
       <span class="turn-sideways-what-k">{{ tr("レシピ", "Recipe") }}</span>
       <b>{{ what.name }}</b><span v-if="what.base" class="turn-sideways-what-base">{{ what.base }}</span>
     </p>
-    <div class="turn-sideways-phone" :class="{ 'turn-sideways-phone-stop': TILT_STOP }" aria-hidden="true"><span /></div>
+    <div class="turn-sideways-phone turn-sideways-phone-stop"aria-hidden="true"><span /></div>
     <p class="turn-sideways-title">{{ tr("このツリーは横向きで見る画面です", "This tree is shown in landscape") }}</p>
     <p class="turn-sideways-sub">
       {{ tr("スマホを横に倒すと PC と同じ画面になります。", "Turn your phone sideways and the full PC layout appears.") }}<br>
@@ -130,8 +127,8 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
   <!-- 端末を倒した直後の幕 (並べ直しの途中を見せない。落ち着いたら薄く消す) -->
   <Transition name="turn-curtain">
     <div v-if="settling" class="turn-curtain" aria-hidden="true" data-turn-curtain>
-      <!-- (S-196k、スイッチ busySpin) 回る輪と「読み込み中…」。輪は transform で回すので、頁の作り直しで主の処理が塞がっても止まらない -->
-      <div v-if="BUSY_SPIN" class="turn-curtain-busy" data-turn-curtain-busy>
+      <!-- (S-196k) 回る輪と「読み込み中…」。輪は transform で回すので、頁の作り直しで主の処理が塞がっても止まらない -->
+      <div class="turn-curtain-busy" data-turn-curtain-busy>
         <span class="turn-curtain-ring" />
         {{ tr("読み込み中…", "Loading…") }}
       </div>

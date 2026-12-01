@@ -55,7 +55,7 @@ const goingFile = Object.values(import.meta.glob<{ default: Component }>("../vie
 const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
 const StageRecipesPage = defineAsyncComponent(() => import("../views/simulator/StageRecipesPage.vue")); // シミュレーターのレシピのページ (2026-10-21) // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
 import { isPhoneWidth, PHONE_MAX } from "../utils/use-phone";
-import { afterPaint, BUSY_SPIN, setPcView, settling, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
+import { afterPaint, setPcView, settling, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
 
@@ -171,9 +171,9 @@ watch(() => !feedbackPage.value && !recipesPage.value
   // 木を組む画面の印 (U-53e・U-53g): この中は木の部品の詰め vo: を効かせず、PC のブラウザの狭い窓でも PC の木のまま (style.css)
   document.documentElement.toggleAttribute("data-tree-build", on);
 }, { immediate: true });
-// (S-196k、スイッチ busySpin) 向きを替えた直後 (幕を出している時) は、幕と回る輪を描き終えてから頁の幅を替える (替えると頁全体の作り直しで数秒塞がる)
+// (S-196k) 向きを替えた直後 (幕を出している時) は、幕と回る輪を描き終えてから頁の幅を替える (替えると頁全体の作り直しで数秒塞がる)
 watch(() => wantPc(), (on) => {
-  if (BUSY_SPIN && settling.value) { afterPaint(() => { setPcView(wantPc()); fitZoom(); }); return; }
+  if (settling.value) { afterPaint(() => { setPcView(wantPc()); fitZoom(); }); return; }
   setPcView(on); fitZoom();
 }, { immediate: true });
 </script>

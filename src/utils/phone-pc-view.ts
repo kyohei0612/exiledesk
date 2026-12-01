@@ -9,7 +9,6 @@ import { ref, watch } from "vue";
 import { isTouchOnly, PHONE_MAX } from "./use-phone";
 import { setTurned, turned } from "./turn-page";
 import { setSteady } from "./page-size";
-import { flag } from "../web/release-flags";
 
 /** 木を組む画面の頁の幅 (U-53 の境と同じ) */
 const PC_VIEW_WIDTH = 1280;
@@ -55,7 +54,6 @@ function startSettle(): void {
 }
 
 /** (S-196k、スイッチ busySpin) 幕と回る輪を出してから 2 コマ後に呼ぶ (2 つ目のコマの前に 1 つ目が描かれている = 幕を描き終えてから頁の幅を替えて塞ぐ) */
-export const BUSY_SPIN = flag("busySpin");
 export function afterPaint(fn: () => void): void {
   if (typeof requestAnimationFrame !== "function") { fn(); return; }
   requestAnimationFrame(() => requestAnimationFrame(fn));
@@ -132,7 +130,7 @@ const canTurnByButton = (): boolean =>
 /** 横に固定した (木を組む画面を離れたら外す) */
 let turnedByButton = false;
 export async function turnByButton(): Promise<boolean> {
-  if (BUSY_SPIN) startSettle(); // (S-196k) 押した直後も幕と回る輪 (頁の幅を替える前に描く)
+  startSettle(); // (S-196k) 押した直後も幕と回る輪 (頁の幅を替える前に描く)
   // 向きを固定できない端末 (iPhone) は頁を回す (turn-page、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)
   if (!canTurnByButton()) { setTurned(true); return true; }
   try {
