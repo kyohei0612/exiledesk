@@ -219,6 +219,12 @@ export async function senderTag(fb: Pick<Feedback, "context" | "ip" | "ua">): Pr
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${fb.ip}|${fb.ua}`));
   return "~" + [...new Uint8Array(d).slice(0, 3)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+/** デイリーのランキングの名前 (context.daily.name)。無ければ ""。12 字で切り、@・改行・記号を無害化 */
+export function dailyName(context: unknown): string {
+  const n = (context as { daily?: { name?: unknown } } | null)?.daily?.name;
+  if (typeof n !== "string") return "";
+  return [...n.replace(/[\r\n\t\u0000-\u001f]+/g, " ").replace(/[@`*_~|>\\[\]()<]/g, "").trim()].slice(0, 12).join("");
+}
 export async function notifyDiscord(webhook: string, fb: Feedback, fetchFn: Fetch, images: readonly ImageIn[] = []): Promise<boolean> {
   // 画面では要望とバグを分けない (2026-10-10)。前の版から来た「バグ」だけ印を残す
   const head = fb.kind === "bug" ? "🐛 要望・バグ" : "💬 要望・バグ";
@@ -234,7 +240,7 @@ export async function notifyDiscord(webhook: string, fb: Feedback, fetchFn: Fetc
   const content = [
     // 送った人 (ブラウザの番号 context.uid の頭) を目立つ所に、要望の id は最後の行に小さく (返事を置く時に使う)。
     // 前は「送った人 ◯ · id ◯」と並んで、1 件ごとに変わる id が送った人の印に見えた (2026-10-16 要望 cd3cf0e3「同じ人なのに ID が違う」)
-    `**${head}** 👤 **${await senderTag(fb)}** ${images.length ? `🖼${images.length} ` : ""}${fb.contact ? `(${fb.contact}) ` : ""}· ${jst} JST`,
+    `**${head}** 👤 **${await senderTag(fb)}** ${dailyName(fb.context) ? `「${dailyName(fb.context)}」 ` : ""}${images.length ? `🖼${images.length} ` : ""}${fb.contact ? `(${fb.contact}) ` : ""}· ${jst} JST`,
     fb.text.slice(0, 1200),
     "",
     // 短く (2026-10-12 オーナー「長くなるから打った手・最後の手・状態・流れはいらない、JSON だけでいい」): 作っている物と今の MOD・PC かスマホか・エラーだけ。手順と流れは添付の JSON に
