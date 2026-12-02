@@ -16,8 +16,8 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 ## 作業 → 先に読む物
 | 作業 | 読む物 |
 |---|---|
-| データ・エンジン: カレンシー・お告げの動き (spec/・parts.ts・入口 engine.ts) | engine.md (E-xx)、docs/org/emulator/README.md (ジン部長)、docs/decisions/004-currency-as-description.md、docs/reviews/2026-10-17-rule-checklist.md、メモ craft-pointers・pref-truth |
-| MOD の置き場・重み・段・部位・ベースの有無 | E-01〜19、メモ craft-pointers・pref-truth・craft-weight-sources |
+| データ・エンジン: カレンシー・お告げの動き (spec/・parts.ts・入口 engine.ts) | engine.md (E-xx)、docs/org/emulator/README.md (ジン部長)、docs/decisions/004-currency-as-description.md、docs/reviews/2026-10-17-rule-checklist.md、メモ craft-pointers |
+| MOD の置き場・重み・段・部位・ベースの有無 | E-01〜19、メモ craft-pointers・craft-weight-sources |
 | 確率の表・次の手で狙う | E-80〜88・M-30〜34、メモ craft-pointers・screen-pointers |
 | スパムシミュレーター・音・X シェア | M-60〜65、メモ screen-pointers |
 | エミュの画面 (UI、views/craft-stage) | emu.md (M-xx)、docs/org/emu/README.md、docs/decisions/001-craft-stage.md、メモ screen-pointers |
@@ -30,7 +30,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 | リリース・更新内容・要望の返事 | release.md (R-xx)、docs/pending-release.md、メモ feedback-replies |
 | サーバー (server/live・server/web)・分析の記録 | system.md (Y-xx)、server/live/README.md、メモ analytics-logs |
 | 広告・ドメイン・SEO のページ | Y-10〜25、メモ web-ads-domain-plan、scripts/build-seo-pages.mjs |
-| テストを足す・直す | G-22・R-19・G-26d、メモ pref-truth |
+| テストを足す・直す | G-01・G-22・R-19・G-26d |
 | YouTube の字幕・外の調べもの | docs/org/research/、メモ youtube-subtitles |
 
 ## 動かし方
