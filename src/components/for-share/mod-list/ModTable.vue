@@ -453,7 +453,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
             </div>
             <template v-if="expanded === `${sec.sid}:${r.id}` || essOpen(r)">
               <slot v-if="!essOpen(r)" name="row-open" :row="r" />
-              <table data-ess-family="" class="w-full text-[11px]" :class="essOpen(r) ? (dimOf(r) ? 'opacity-40' : '') : 'mt-1'">
+              <table data-ess-family="" class="w-full text-[11px]" :class="essOpen(r) ? (dimOf(r) ? 'opacity-40' : '') : 'mt-1'" @pointerenter="hint2 && essOpen(r) && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointermove="hint2 && essOpen(r) && !nameTip.tip.value && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="hint2 && essOpen(r) && nameTip.leave()" @pointerdown="hint2 && essOpen(r) && nameTip.leave()">
                 <tbody>
                   <tr v-for="t in tierView(`${sec.sid}:${r.id}`, r).shown" :key="`${t.modId ?? r.id}:${t.rank}`" class="group border-b border-white/5 vo:flex" :class="[...tierRowShape(), tierDimOf(r, t) ? 'opacity-35' : '', isJumpTier(`${sec.sid}:${r.id}`, t.modId ?? r.id, t.rank) ? 'bg-amber-400/15 outline outline-2 outline-amber-300/80' : '']" :title="props.tierTitle ? props.tierTitle(r, t) : t.blockedBy ? blockedTitle(t) : undefined">
                     <slot name="tier-lead" :row="r" :tier="t" />
