@@ -13,8 +13,8 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { flag } from "../../../web/release-flags";
-import { modText, tr } from "../../../i18n/lang";
-import { goneRowOf, goneTag, keepablesOf } from "./tree-row-tags";
+import { tr } from "../../../i18n/lang";
+import { goneRowOf, goneTag, keepablesOf, namedText } from "./tree-row-tags";
 
 /** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (S-33n・S-33e3 ⑨) */
 export const goneNamedOn = (): boolean => flag("goneNamed");
@@ -22,27 +22,28 @@ export const goneNamedOn = (): boolean => flag("goneNamed");
 /** 乱数の外れの行の札 (missTag の最後の形 = 「外れ MOD」の名前、段は出さない) */
 const plainMiss = (t: RowTag | undefined): boolean => !!t && !!t.replace && !!t.noTier && t.tone === "bad" && t.text === tr("外れ MOD", "Miss");
 
-/** 箱 boxId の親の手が残したい MOD を選ぶ手なら、その手で ☑ を外した名前の MOD (親の見本の MOD) */
-function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): StageMod[] {
+/** 箱 boxId の親の手が残したい MOD を選ぶ手なら、その手で ☑ を外した名前の MOD (親の見本の MOD) と親の見本 px */
+function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): { px: StageItem | null; mods: StageMod[] } {
   const b = doc.boxes[boxId], p = b?.parent ? doc.boxes[b.parent] : undefined, keep = p?.hand?.keep;
-  if (!p || !keep) return [];
+  if (!p || !keep) return { px: null, mods: [] };
   const px = shapeSampleWithNote(d, doc, p.id).item, ids = keepablesOf(d, doc, p.id, px);
-  return [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 })));
+  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
 }
 
 /** 札 tags に ☑ を外した名前の MOD の「消えてもいい」を足した物 (スイッチの外・当てはまらない箱はそのまま) */
 export function goneNamedTags(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> {
   if (!goneNamedOn()) return tags;
-  const dropped = droppedOf(d, doc, boxId);
+  const { px, mods: dropped } = droppedOf(d, doc, boxId);
   if (!dropped.length) return tags;
   const out = new Map(tags), mods = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !m.unrevealed), used = new Set<StageMod>();
   for (const x of dropped) {
     const here = mods.find((m) => sameAimMod(d, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 }));
     // 名前と説明の拾い方は手の窓・消去の箱と同じ goneRowOf (S-33n ④。☑ を外した MOD は名前の付いた MOD なので名前で出る、無ければ前の形)
-    if (here) { used.add(here); out.set(here.modId, goneRowOf(d, doc, here, it) ?? goneTag(modText(here))); continue; }
+    if (here) { used.add(here); out.set(here.modId, goneRowOf(d, doc, here, it) ?? goneTag(namedText(d, doc, here, it))); continue; }
     // 見本では消えている: 同じ側の乱数の外れの行 1 つを ☑ を外した MOD の名前で (段もその MOD の段)
     const r = mods.find((m) => m.side === x.side && !used.has(m) && plainMiss(out.get(m.modId)));
-    const mt = modText(x), g = goneTag(mt, tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked in the keep list (may go; counts as a miss): ${mt}`));
+    // 名前は親の見本で引く (「いずれか」の元素耐性は「いずれかの元素耐性 (幅)」、元素と値を出さない = namedText)
+    const mt = namedText(d, doc, x, px), g = goneTag(mt, tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked in the keep list (may go; counts as a miss): ${mt}`));
     if (!r || !g.replace) continue;
     used.add(r);
     out.set(r.modId, { ...g, tierNo: cardTierName(d, x).replace(/^T/, "") });

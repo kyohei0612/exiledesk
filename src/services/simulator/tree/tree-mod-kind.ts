@@ -17,9 +17,10 @@
  */
 import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
 import { hasFamily } from "../../mods/mod-rules";
-import { isMissMod, missAims, type MissAims } from "./tree-miss";
+import { eleClaimOf, isMissMod, missAims, type MissAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
-import { chosenFamilyOf, chosenMiss, familyMarkOn } from "./tree-family-mark";
+import { chosenAimList, chosenFamilies, chosenFamilyOf, chosenMiss, familyMarkOn } from "./tree-family-mark";
+import { isEleMod } from "./tree-ele-any";
 import { midAims, onceHeld, placedAims } from "./tree-veil";
 import type { Aim, TreeBox, TreeDoc } from "./tree-model";
 
@@ -77,6 +78,24 @@ export function familyKeepIds(data: PatchData, doc: TreeDoc, it: StageItem): Set
   if (!familyMarkOn()) return out;
   for (const m of [...it.prefixes, ...it.suffixes]) if (modKindOf(data, doc, m, it).family) out.add(m.modId);
   return out;
+}
+/**
+ * (S-10h2 ④・S-33n、オーナー 12-02「他のネームドと同じ扱いで表示。仮MODは置かない」) 品の MOD m が「いずれか」の元素耐性として名前を出す物なら、その「いずれか」の札。
+ * claimed = 人が選んだ「いずれか」が取った当たり (札は番号つき)、false = 「いずれか」の系統の余分の元素耐性 (札は番号なし)。
+ * 名前は「いずれかの元素耐性 (幅)」で、具体の元素と値 (見本の乱数) は出さない。単体の火・冷気・雷などほかの狙いに当たる MOD・元素耐性でない MOD は null。
+ * 取り合いは人が選んだ狙い全部 (chosenMiss) でエンジンの割り当て (eleClaimOf)。it が無い時 (前の箱の品の MOD) は系統だけで見る
+ */
+export function anyEleNameOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null): { aim: Aim; claimed: boolean } | null {
+  if (m.unrevealed || !isEleMod(data, m.modId)) return null;
+  const list = chosenAimList(data, doc);
+  if (!list.some((a) => a.anyEle)) return null;
+  if (it) {
+    const miss = chosenMiss(data, doc), t = eleClaimOf(it, miss).get(m), g = t ? list[miss.targets.indexOf(t)] : undefined;
+    if (g?.anyEle) return { aim: g, claimed: true };
+    if (!isMissMod(m, miss, it)) return null; // 「いずれか」でない狙い (単体の元素など) に当たる = その狙いの名前
+  }
+  const f = chosenFamilyOf(data, doc, m), a = f ? chosenFamilies(data, doc).get(f) : undefined;
+  return a?.anyEle ? { aim: a, claimed: false } : null;
 }
 /** (S-33g ④) 完成形の狙いの系統で段の足りない MOD なら、その完成形の狙い (「いずれか」は見ない)。行を低ティアの形にするかは呼ぶ側 (tree-row-tags の lowRow) */
 export function lowGoalOf(data: PatchData, doc: TreeDoc, m: StageMod): Aim | undefined {

@@ -20,7 +20,8 @@ import { aimOpts, targetsOf } from "../../../services/simulator/tree/tree-sample
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
-import { keepablesOf, keepExtrasOf } from "./tree-row-tags";
+import { keepablesOf, keepExtrasOf, namedText } from "./tree-row-tags";
+import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut, revealKeepOn, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
@@ -84,8 +85,9 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォで完成形にいる数はまじで正論だね」)
     const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
     // (S-33e3 ⑧、スイッチ simFamily) 選べる同じ系統の MOD は既定の ☑ に入れない (数えは外れ。☑ した時だけ残す)
+    // 「いずれか」が取った元素耐性 (札 anyEle の候補) は同じ系統でなく狙いそのものなので既定の ☑ に入れる (S-27、12-02 オーナー OK。前は系統に数えて落ちた)
     const fam = o.item.value ? [...keepExtrasOf(d, t.doc.value, o.boxId, o.item.value)].map((id): Aim => ({ modId: id, tier: 99 })) : [];
-    const base = picks.value.filter((c) => !fam.some((a) => sameAimMod(d, a, { modId: c.mod.modId, tier: 99 }))); // 同じ MOD かはエンジンの当て方 (sameAimMod)
+    const base = picks.value.filter((c) => !!c.aim.anyEle || !fam.some((a) => sameAimMod(d, a, { modId: c.mod.modId, tier: 99 }))); // 同じ MOD かはエンジンの当て方 (sameAimMod)
     if (isRemove.value) return base.length < choices.value.length ? base.filter((c) => (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
     return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value), need).map(aimKey);
   };
@@ -137,12 +139,14 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   // (S-27g) 同じ MOD が 2 つ以上の候補は ①② を後ろに (見分けの印だけ、MOD としては同じ)
   const dupIds = computed((): Map<string, number> => { const n = new Map<string, number>(); for (const x of choices.value) n.set(x.mod.modId, (n.get(x.mod.modId) ?? 0) + 1); return n; });
   const nthMark = (c: { aim: Aim; mod: StageMod }): string => ((dupIds.value.get(c.mod.modId) ?? 0) > 1 ? ` ${NTH[(c.aim.nth ?? 1) - 1] ?? `(${c.aim.nth})`}` : "");
-  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort(eleShown(c.aim)) : text(c.mod) + nthMark(c));
+  // 「いずれか」の系統の余分の元素耐性 (選べる同じ系統の MOD) も「いずれかの元素耐性 (幅)」で、元素と値は出さない (anyEleText、12-02 オーナー「仮MODは置かない」)
+  const anyEleText = (m: StageMod): string | null => { const d = s.data.value, it = o.item.value; return d && anyEleNameOf(d, t.doc.value, m, it) ? namedText(d, t.doc.value, m, it) : null; };
+  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort(eleShown(c.aim)) : (anyEleText(c.mod) ?? text(c.mod)) + nthMark(c));
   /** 残したい MOD (aims) に選ばれた候補の品の MOD の modId (「いずれか」の候補は札の名前と品の元素が違うので、品の側の名前で引く) */
   const keptMods = computed((): Set<string> => { const ks = new Set(aims.value.map(aimKey)); return new Set(choices.value.filter((c) => ks.has(aimKey(c.aim))).map((c) => c.mod.modId)); });
   /** この手で消えない MOD の行の字も値はカードと同じ (木の数値は既定で段の下限、S-202 ②。前は元の品の値で、欄 27% / カード 25% と割れた) */
   // 「いずれか」が取った元素耐性は選べる行 (label) と同じ「いずれかの元素耐性 (段の幅)」(S-10h2 ④。前は「火耐性 +36%」と元素と値で出た、11-22 レシピの洗い)
-  const fixedLabel = (m: StageMod): string => { const d = s.data.value, it = o.item.value, e = d && it ? eleAimOf(d, it, m) : null; return e ? t.aimShort({ ...e, anyEle: 1 }) : text(m); };
+  const fixedLabel = (m: StageMod): string => { const d = s.data.value, it = o.item.value, e = d && it ? eleAimOf(d, it, m) : null; return e ? t.aimShort({ ...e, anyEle: 1 }) : anyEleText(m) ?? text(m); };
   /**
    * 聞かないが欄は出す = 候補 1 つの消える手で、消えない狙いがある時 (S-27f、11-07 オーナー「残したいMODってのでまぁデフォでチェック欲しいね 一応ね」)。
    * ☑ 固定の行だけを見せ、打ち方・保存 (Hand.keep) は変えない

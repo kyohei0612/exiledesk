@@ -17,10 +17,12 @@ import type { Aim, TreeDoc } from "./tree-model";
 
 /** (S-33e3) スイッチ simFamily (読むのはここ 1 か所) */
 export const familyMarkOn = (): boolean => flag("simFamily");
-const FAMS = new WeakMap<TreeDoc, [number, ReadonlyMap<string, Aim>]>(), CHOSEN = new WeakMap<TreeDoc, [number, MissAims]>();
+const FAMS = new WeakMap<TreeDoc, [number, ReadonlyMap<string, Aim>]>(), CHOSEN = new WeakMap<TreeDoc, [number, MissAims]>(), LIST = new WeakMap<TreeDoc, [number, Aim[]]>();
 /** 人が選んだ狙いの札 */
 const chosenAims = (data: PatchData, doc: TreeDoc): Aim[] =>
   [...(doc.memoAims ?? []), ...placedAims(data, doc), ...midAims(data, doc), ...Object.values(doc.boxes).flatMap((b) => [...(b.hand?.keep ?? []), ...(b.handBack?.keep ?? [])])];
+/** 人が選んだ狙いの札の並び (chosenMiss の targets と同じ番号。「いずれか」が取った札を引く tree-mod-kind の anyEleNameOf が使う) */
+export const chosenAimList = (data: PatchData, doc: TreeDoc): readonly Aim[] => onceHeld(LIST, doc, () => chosenAims(data, doc));
 /** 人が選んだ狙いの系統 → その系統を持つ最初の札 (木が変わらない間は 1 回だけ作る = onceHeld) */
 export const chosenFamilies = (data: PatchData, doc: TreeDoc): ReadonlyMap<string, Aim> => onceHeld(FAMS, doc, () => {
   const out = new Map<string, Aim>();
@@ -28,7 +30,7 @@ export const chosenFamilies = (data: PatchData, doc: TreeDoc): ReadonlyMap<strin
   return out;
 });
 /** 選んだ狙いそのもの (段を満たす同じ MOD) の外れの式。これに当たらない MOD がネームドの aim (tree-mod-kind の modKindOf。☑ の無い狙いの MOD は今どおり外れ MOD、S-82c) */
-export const chosenMiss = (data: PatchData, doc: TreeDoc): MissAims => onceHeld(CHOSEN, doc, () => missAims(data, chosenAims(data, doc)));
+export const chosenMiss = (data: PatchData, doc: TreeDoc): MissAims => onceHeld(CHOSEN, doc, () => missAims(data, chosenAimList(data, doc)));
 /** 品の MOD m が人の選んだ狙いの系統なら、その系統 (無ければ null) */
 export function chosenFamilyOf(data: PatchData, doc: TreeDoc, m: StageMod): string | null {
   const md = data.mods.get(m.modId);
