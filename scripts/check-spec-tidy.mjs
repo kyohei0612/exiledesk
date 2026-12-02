@@ -5,15 +5,17 @@
 //   D 向き: エンジンの紙に足した文が画面の紙の番号 (M・S・D・T・U) を指す (「遊びごとの上書き」の一覧 E-100 番台の表は除く)
 //   E 向き: シミュ・デイリー・チュートリアルの紙に足した文が「エミュと同じ」で決まりを指す (E か U の番号を一緒に書けば通す)
 //   写しの知らせ (止めない): エンジン以外の紙に足した文にゲームの数があり E 番号が無い。控えは <tmp>/exiledesk-spec-copy-notes.log
+//   R シミュのツリーの紙の形 (話の紙の原則の数・例外の表の列とマスの字数・使わない言葉・索引と古い番号の行き先) = scripts/check-sim-rules.mjs (12-03)
 //   N 足すのでなく直す: 新しい番号には commit の文の「置き換え: / 新規:」、直しで足すだけは止める (環境変数 SPEC_TIDY_MSG = commit の文がある時だけ)
 // 見るのは base (既定 HEAD) から「増えた分」だけ。前からある物では止めない (直す・短くする・移すは通る)。
-// 使い方: [SPEC_TIDY_MSG=<文>] node scripts/check-spec-tidy.mjs [--root <dir>] [--base <rev>] [--index [--worktree a.md,b.md]] [--only A|C|N] [--warn]
+// 使い方: [SPEC_TIDY_MSG=<文>] node scripts/check-spec-tidy.mjs [--root <dir>] [--base <rev>] [--index [--worktree a.md,b.md]] [--only A|C|N|R] [--warn]
 //   落ちる時は 1 行ずつ訳を出して exit 1。--warn は出すだけで exit 0。
 import { readFileSync, readdirSync, existsSync, appendFileSync } from "node:fs";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { simRulesCheck } from "./check-sim-rules.mjs";
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : undefined; };
 const root = path.resolve(arg("--root") || process.cwd());
@@ -299,6 +301,9 @@ if (msg !== undefined && (!only || only === "N")) {
     if (plus && !removed) out.push(`[足すだけ] 直し (fix) の commit で設計図に ${plus} 行足しただけで、元の行を直しても消してもいない (行の中への書き足しも足すだけと数える)。① 間違っていた決まりの文を同じ commit で言い直す・消す (まずこれ)。② 前の文はそのまま正しく言い足しだけが要るなら、commit の文に「書き足し: <番号> (前の文はそのまま正しい: <訳>)」。③ 本当に無かった決まりなら「新規: 似た決まりは無い (探した言葉: …)」(G-29)`);
   }
 }
+
+// R シミュのツリーの紙の形 (辞書 sim-dict.md + 話の紙 sim-rules-*.md + 索引 sim-tree.md、12-03 オーナー「すすめて」)。増えた分だけ
+if (!only || only === "R") out.push(...simRulesCheck({ now, old, changed, root }));
 
 // 知らせは止めない。数えるために 1 行ずつ控える (過去の commit への当て直し --head の時は控えない)
 if (notes.length) {
