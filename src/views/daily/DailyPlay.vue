@@ -307,7 +307,7 @@ const choices = computed(() => {
   if (!treeOn.value || !data || !x) return [];
   void tryOf.value; void x.run; void x.slots; void x.cur;
   const cur = x.cur ?? 0, docs = t.tabDocs.value.map((d, i) => (i === cur ? t.doc.value : d));
-  return treeChoices(data, x, docs, run.value);
+  return treeChoices(x, docs, run.value);
 });
 /** 画面で今回した結果 (recipe-card の控え。組み替えると消える)。人数はお題の回す人数 (D-58e の 50 人の日は 50、runNOf) と同じ時だけ = 試走 10 人は数えない */
 const liveRun = computed((): { rate: number; cost: number | null } | null => {
@@ -324,8 +324,6 @@ watch(liveRun, (r) => { if (r && !dev) liveAct("run", { rate: r.rate, cost: r.co
 watch(run, (r) => { if (!r && runUnmet.value.size) runUnmet.value = new Set(); });
 /** 今も完成の印のある箱だけ数える (印を外した・失敗に替えた箱は知らせない) */
 const runUnmetN = computed(() => (run.value ? [...runUnmet.value].filter((id) => t.doc.value.boxes[id]?.done === "main").length : 0));
-/** お題の狙いを満たさない完成の箱 (D-35b)。あれば提出できない (シミュでは完成は人が決めるが、デイリーで完成に数えるのは狙いを満たした品だけ) */
-const unmet = computed(() => (treeOn.value && s.data.value && tryOf.value ? unmetDone(s.data.value, t.doc.value, tryOf.value.aims, tryOf.value.quality, exactOf(tryOf.value)) : []));
 /** 提出の確かめと結果の窓 (D-35c)。出したら挑戦は終わり */
 const asking = ref<{ cost: number | null; rate: number } | null>(null);
 /** 開発版の見本の「終わった後の結果」(dev=done) */
@@ -373,7 +371,7 @@ onBeforeUnmount(() => { sideObs?.disconnect(); });
 const actsTo = computed(() => (sideShut.value ? frameEl.value : sideEl.value));
 /** このお題を回す人数 (D-58e、11-27〜11-29 のお題は 50 人、ほかは 100 人) */
 const runN = runNOf(props.topic.id);
-const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回して、狙いを満たさない完成の箱を無くすと出せる)`, `No tree has passed the final check (run ${runN} crafters with no finished box missing a target)`)));
+const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回すと出せる)`, `No tree has passed the final check (run ${runN} crafters to submit)`)));
 /** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
 function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
 /** 提出して終わった挑戦の一言 (今の記録は端末の控え = サーバーの返り) */
@@ -429,7 +427,6 @@ const REFUSED: Record<StartError, () => string> = {
     <DailyNick v-if="askNick" @done="askNick = false; begin()" @close="askNick = false; refused = 'nick'" />
     <p v-if="refused" data-daily-refused class="daily-note">{{ REFUSED[refused]() }}</p>
     <p v-else-if="over" data-daily-over class="daily-note">{{ tryOf?.submitted ? submittedNote() : tryOf?.ended ? tr("諦めた挑戦。ツリーは見られるが、提出はできない。", "You gave up. You can still view the tree, but not submit.") : tr("時間切れ。ツリーは見られるが、提出はできない。", "Time is up. You can still view the tree, but not submit.") }}</p>
-    <p v-else-if="unmet.length" data-daily-unmet class="daily-note">{{ tr(`「完成」の箱のうち ${unmet.length} つがお題の狙いを全部は持っていない。デイリーでは狙いを全部満たした箱だけを完成にでき、このままでは提出できない。`, `${unmet.length} finished box(es) don't have every target. In the daily challenge only boxes with all targets count as finished, so you can't submit yet.`) }}</p>
     <!-- 回した時に完成の箱へ着いた人の一部が完成形に足りない (D-35b ④)。提出は止めない (数はもう足りない人を除いた物) -->
     <p v-if="runUnmetN && treeOn && !over" data-daily-run-unmet class="daily-note daily-done-note" role="status"><span aria-hidden="true">⚠</span><span>{{ tryOf?.quality ? tr(`「完成」の箱 ${runUnmetN} つに、完成形の MOD か品質 (${qualityWords(tryOf.quality)}) が足りない人が着いています。その人は完成に数えていません (費用には入ります)。`, `${runUnmetN} finished box(es) received items missing target mods or quality (${qualityWords(tryOf.quality)}). Those runs are not counted as finished (their cost still counts).`) : tr(`「完成」の箱 ${runUnmetN} つに、完成形の MOD が足りない人が着いています。その人は完成に数えていません (費用には入ります)。`, `${runUnmetN} finished box(es) received items that are missing target mods. Those runs are not counted as finished (their cost still counts).`) }}</span></p>
     <!-- 完成を押した時の精査の訳 (D-35b ③)。注意書きと同じ金の縦線の枠 -->

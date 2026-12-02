@@ -135,7 +135,7 @@ export function unmetDone(data: PatchData, doc: TreeDoc, aims: readonly { modId:
   return Object.values(doc.boxes).filter((b) => b.done === "main").filter((b) => missingAims(data, doc, b.id, aims).length > 0 || qualityShort(data, doc, b.id, q) || extraMods(data, doc, b.id, aims, exact).length > 0).map((b) => b.id);
 }
 /**
- * その箱の見本の品に足りないお題の狙い (D-35b)。完成の判定の物差しはここ 1 つ = unmetDone (提出・16:00 の検算) と、完成を押した時の精査 (D-35b ③、DailyPlay) が同じ物を呼ぶ。
+ * その箱の見本の品に足りないお題の狙い (D-35b)。完成の判定の物差しはここ 1 つ = unmetDone (挑戦の木を開いた時に残った印を外す) と、完成を押した時の精査 (D-35b ③、DailyPlay) が同じ物を呼ぶ。
  * 見本が読めない箱は全部足りない扱い
  */
 export function missingAims<A extends { modId: string; tier: number }>(data: PatchData, doc: TreeDoc, boxId: string, aims: readonly A[]): A[] {
@@ -188,7 +188,6 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   fillTopicDoc(doc, topic.aims, frac ?? NO_FRAC, doc.start?.from === "four" ? "four" : "fractured", topic.quality); // 始め方は提出の木のまま (D-37j)。完成形の品質はお題から (D-03d)
   tidyJunk(doc, true, data); // 画面の木と同じ整理を 1 回 (組み直しの後に残る打てない先への ↩・つなぎを画面と同じに外す、D-35b 11-17)
   markMet(data, doc, topic.aims, topic.quality); // 完成形と同じ形の箱は完成 (D-35b ②、挑戦の木と同じ)
-  if (unmetDone(data, doc, topic.aims, topic.quality).length) return null;
   return runShown(withStartCost(runTree(data, doc, { n: runNOf(topic.day), seed: topic.seed, price: runPrice(price), startCost: 0, perBox: topic.perBox || false, doneOk: doneOkOf(data, topic.aims, topic.quality) }), 0));
 }
 

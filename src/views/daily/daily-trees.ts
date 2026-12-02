@@ -2,16 +2,14 @@
  * daily-trees.ts — 挑戦の木を最初から 3 本 (D-33b、スイッチ dailyTrees。オーナー 11-23「最初から123用意しておけば良さそうだね」)。
  * 3 本はシミュの木のタブ 1〜3 (use-tree の tabDocs) にそのまま置く (タブの番号 = 木の番号)。替えても木は作り直さない (S-09c)、1 つ戻すも木ごと。
  * 端末の控えは今の木を DailyTry の上の欄に、ほかの 2 本を slots に持つ (daily-api の slotsOf・switchTreeSlot)。
- * 提出の窓は最終チェックを通った木 (100 人回した直後の結果があり、満たさない完成の箱が無い) の番号から選ぶ (D-33b ⑤)
+ * 提出の窓は最終チェックを通った木 (100 人回した直後の結果がある。完成の箱は改めて確かめない = D-35b ①) の番号から選ぶ (D-33b ⑤)
  */
-import type { PatchData } from "../../services/craft-stage/engine";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
 import { useTree } from "../simulator/tree/use-tree";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
 import { eleSlotsBack, toEleSlots } from "../../services/simulator/tree/tree-ele-slot";
 import { fillTopicDoc, setGoalQuality } from "./daily-aims";
 import { eleSlotPrefer } from "./daily-ele";
-import { exactOn, unmetDone } from "./daily-cost";
 import { slotsOf, type DailySlot, type DailyTry, type TreeRun } from "./daily-api";
 
 /** 文字の短い印 */
@@ -57,19 +55,18 @@ export function openTrees(x: DailyTry, base: string, ilvl: number): void {
 }
 
 /** 提出の窓の 1 行 (D-33b ⑤)。ok = 最終チェックを通った (選べる) */
-export type TreeChoice = { i: number; started: boolean; run: { rate: number; cost: number | null } | null; unmet: number; ok: boolean };
+export type TreeChoice = { i: number; started: boolean; run: { rate: number; cost: number | null } | null; ok: boolean };
 
 /**
  * 3 本の木の提出の行。今の木は画面の回した結果 (curRun)、ほかの木は控えの回した結果を、木の形が回した時のままの時だけ使う。
  * docs = タブの木 (今の木は use-tree の doc)
  */
-export function treeChoices(data: PatchData, x: DailyTry, docs: readonly (TreeDoc | undefined)[], curRun: { rate: number; cost: number | null } | null): TreeChoice[] {
+export function treeChoices(x: DailyTry, docs: readonly (TreeDoc | undefined)[], curRun: { rate: number; cost: number | null } | null): TreeChoice[] {
   const cur = x.cur ?? 0;
   return slotsOf(x).map((sl, i) => {
     const d = docs[i], started = slotStarted(sl);
     const kept: TreeRun | undefined = sl.run;
     const run = !started || !d ? null : i === cur ? curRun : kept && sl.tree && kept.key === hashText(sl.tree) ? { rate: kept.rate, cost: kept.cost } : null;
-    const unmet = started && d ? unmetDone(data, d, x.aims, x.quality, exactOn(x.topicId, x.course)).length : 0;
-    return { i, started, run, unmet, ok: !!run && !unmet };
+    return { i, started, run, ok: !!run }; // 最終チェック (100 人回した結果) を通れば出せる。完成の箱は改めて確かめない (D-35b ①)
   });
 }
