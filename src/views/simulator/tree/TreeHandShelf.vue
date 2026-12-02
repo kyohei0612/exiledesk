@@ -153,23 +153,20 @@ const catalysing = computed(() => used.value.includes(CATALYSING));
  */
 const isInfinite = computed(() => !!held.value && infiniteAim(held.value));
 /** 骨の手の「発現させる」☑ (既定は無し = 未発現のまま次へ、TreeVeilCheck)。発現させる時は発現で出うる MOD 全部が狙いの候補 */
-const veilOn = ref(!!props.current && isBone(props.current.currency) && props.current.veil !== "keep"); // 前の版の骨の手 (veil 無し) は同じ手で発現 = ☑ あり
+const veilOn = ref(!!props.current && isBone(props.current.currency) && props.current.veil !== "keep" && !props.current.free); // 前の版の骨の手 (veil 無し) は同じ手で発現 = ☑ あり
 const boneVeil = computed(() => !!held.value && isBone(held.value));
 /** スマホの発現の手の ☑ は選んだ物だけ。選ぶのはエミュと同じ MOD の一覧 (S-38b) */
 const pagedAims = computed(() => ((boneVeil.value && veilOn.value) || held.value === "reveal" ? aimChoices.value.filter((a) => checked.value.includes(aimKey(a))) : addsRandomMod(held.value) ? aimChoices.value.filter((a) => !extraOf(a)) : aimChoices.value)); // 普通の手で足した狙いはタグだけ (S-33f)
-const veil = computed(() => (boneVeil.value ? (veilOn.value ? "pick" as const : "keep" as const) : undefined));
-function setVeil(v: boolean): void { const om = [...omens.value]; veilOn.value = v; checked.value = []; if (!v) { boneFree.value = false; omens.value = om.filter((o) => o !== ECHO); } } // 反響は外す時だけ外す (付けるのは任意の ☑)
-/** 骨の 3 択 (S-32、11-07 オーナー「発現、狙い無し、未発現だね」): 発現 = veil pick + ☑、狙い無し = veil pick + 狙い無し (出た MOD は外れ)、未発現 = veil keep */
-const boneFree = ref(!!props.current && isBone(props.current.currency) && props.current.veil === "pick" && !!props.current.free);
-const boneMode = computed((): "reveal" | "free" | "keep" => (!veilOn.value ? "keep" : boneFree.value ? "free" : "reveal"));
-function setBoneMode(m: "reveal" | "free" | "keep"): void {
+// ☑ が 1 つ以上の時だけ発現 (pick)、☑ なしは未発現のまま次へ (S-32、オーナー 12-02「なんも選ばずに狙い無し冒涜うったら未発現で次の枠行くだけ」)
+const veil = computed(() => (boneVeil.value ? (veilOn.value && checked.value.length ? "pick" as const : "keep" as const) : undefined));
+// 反響は外さない: 未発現の骨に掛けても選べて「今は意味なし」と出るだけ (problemOf、S-32。オーナー 12-02「選べるけど意味なしってでるだけ」)
+function setVeil(v: boolean): void { veilOn.value = v; checked.value = []; }
+/** 骨の 2 択 (S-32): 発現 = veil pick + ☑、未発現 = veil keep。前の「狙い無し (その場で発現)」の丸と、反響で狙い無しへ移す動き (11-30 要望 e123cbfd) は 12-02 にやめた */
+const boneMode = computed((): "reveal" | "keep" => (veil.value === "pick" ? "reveal" : "keep"));
+function setBoneMode(m: "reveal" | "keep"): void {
   touched = true;
-  if (m === "keep") { setVeil(false); return; }
-  if (m === "free") { veilOn.value = true; boneFree.value = true; checked.value = []; return; }
-  boneFree.value = false;
+  if (m === "keep") setVeil(false);
 }
-// 未発現のまま反響を掛けたら狙い無し (すぐ発現) へ移す = 題の反響が決めた手から黙って落ちない (S-32、オーナー 11-30「b」要望 e123cbfd)。外しても丸は戻さない (未発現へは丸で戻す = 反響も外れる)
-watch(omens, (om, was) => { if (boneVeil.value && !veilOn.value && om.includes(ECHO) && !was.includes(ECHO)) setBoneMode("free"); });
 const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => g.modId === x.aim!.modId)) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
 const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (S-33h、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (S-33f) は今のまま
 // 窓で選んだ一般の火・冷気・雷耐性は元素を決めた狙い (eleOne)。完成形の「いずれか」は同じ元素の名前を借りるので、印が無いと「いずれか」に揃えられた (S-10h ⑩、11-23 オーナー「冒涜で火耐性を選ぶとなぜかいずれか耐性と表示される」)
@@ -234,12 +231,11 @@ const showAims = computed(() => !divOn.value && (canFree.value || (isInfinite.va
 /** 狙い無し = MOD を 1 つもチェックしていない。当たるまで繰り返す時は狙い無しも「どれでも」も無い (MOD を 1 つ以上チェックするまで確定しない、10-25 オーナー) */
 const freeOn = computed(() => showAims.value && !spam.value && !pickedAims.value.length && !(boneVeil.value && boneMode.value === "reveal")); // 骨の発現は狙い無しにしない (10-28 オーナー)。骨の狙い無し・未発現は狙い無しの手
 /** 狙い無しを押す = MOD を全部外す (もう狙い無しの時に押しても外れない。値が同じだと Vue が描き直さず、チェックだけ外れて見えた) */
-function toggleFree(e: Event): void { const vWas = veilOn.value, om = [...omens.value]; touched = true; checked.value = []; ele1.clear(); if (boneVeil.value && vWas) { veilOn.value = false; omens.value = om.filter((o) => o !== ECHO); } (e.target as HTMLInputElement).checked = true; } // 骨: 狙い無し = 未発現のまま次へ
-/** 単体の ☑ (S-10h ⑩。「いずれか」が ☑ の間は含まれるので押せない) */ function onSingle(a: Aim, fam: string): void { touched = true; ele1.toggle(a, fam, checked.value.includes(aimKey(a))); const any = ele1.apply(checkedAims.value).length > 0; if (boneVeil.value && any) { boneFree.value = false; veilOn.value = true; } else if (boneVeil.value && veilOn.value && !any) { veilOn.value = false; omens.value = omens.value.filter((o) => o !== ECHO); } } /* 骨は単品の ☑ でも発現 (toggleAim と同じ、S-10h ⑩) */ function toggleAim(a: Aim): void {
+function toggleFree(e: Event): void { const vWas = veilOn.value; touched = true; checked.value = []; ele1.clear(); if (boneVeil.value && vWas) veilOn.value = false; (e.target as HTMLInputElement).checked = true; } // 骨: 狙い無し = 未発現のまま次へ
+/** 単体の ☑ (S-10h ⑩。「いずれか」が ☑ の間は含まれるので押せない) */ function onSingle(a: Aim, fam: string): void { touched = true; ele1.toggle(a, fam, checked.value.includes(aimKey(a))); const any = ele1.apply(checkedAims.value).length > 0; if (boneVeil.value && any) veilOn.value = true; else if (boneVeil.value && veilOn.value && !any) veilOn.value = false; } /* 骨は単品の ☑ でも発現 (toggleAim と同じ、S-10h ⑩) */ function toggleAim(a: Aim): void {
   const k = aimKey(a), cur = checkedAims.value.map(aimKey); touched = true; ele1.reset(a);
   checked.value = ele2.fix(cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]);
-  if (boneVeil.value && !cur.includes(k)) boneFree.value = false; // 骨で ☑ = 発現 (狙い無しから移る)
-  const vWas = veilOn.value, om = [...omens.value]; if (boneVeil.value && !vWas && !cur.includes(k)) { veilOn.value = true; } else if (boneVeil.value && vWas && !checked.value.length) { veilOn.value = false; omens.value = om.filter((o) => o !== ECHO); } // 骨で ☑ = 発現させる、最後の ☑ を外したら未発現のまま (10-28 オーナー)
+  const vWas = veilOn.value; if (boneVeil.value && !vWas && !cur.includes(k)) { veilOn.value = true; } else if (boneVeil.value && vWas && !checked.value.length) { veilOn.value = false; } // 骨で ☑ = 発現させる、最後の ☑ を外したら未発現のまま (10-28 オーナー)
  
 }
 /** 確かめの窓 (S-57): 持つ・☑ を替えるでは何も出さず、下の箱が消える手をカードに打った瞬間に出す。続けるとそのまま打つ */
@@ -253,7 +249,7 @@ const k = useHandKeep({ boxId: props.boxId, current: props.current, item, held, 
 watch(held, (h, was) => {
   touched = false;
   if (h && was && gradeKindOf(h) === gradeKindOf(was)) { const ok = new Set<string>(omensAllowedFor(h)); omens.value = omens.value.filter((o) => ok.has(o) || (o === ECHO && isBone(h))); return; }
-  omens.value = []; checked.value = spam.value || fracAll() ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; boneFree.value = false; divTargets.value = []; divReset.value = false; catTo.value = 0; k.reset();
+  omens.value = []; checked.value = spam.value || fracAll() ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; divTargets.value = []; divReset.value = false; catTo.value = 0; k.reset();
 });
 const keepAsk = k.ask;
 /**

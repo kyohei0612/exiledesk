@@ -26,8 +26,8 @@ import { revealPool, type ListRow, type ListTier, type StageItem } from "../../.
 import { tr } from "../../../i18n/lang";
 import { nextSkipAim, tierChosen } from "./tree-tier-skip";
 
-/** 骨の 3 択 (TreeHandShelf の boneMode)。reveal = 発現 (☑ の MOD)、free = 発現させて狙い無し、keep = 未発現のまま */
-export type BoneMode = "reveal" | "free" | "keep";
+/** 骨の 2 択 (TreeHandShelf の boneMode、S-32)。reveal = 発現 (☑ の MOD)、keep = 未発現のまま次へ (☑ なし)。前の「狙い無し (その場で発現)」は 12-02 にやめた */
+export type BoneMode = "reveal" | "keep";
 /** echo = アビスの反響のお告げが手に付いているか (任意の ☑、発現させる時 (発現・狙い無し) だけ出す。棚のお告げの欄と同じ omens を見る) */
 /** chosen = 手の窓で ☑ の付いた MOD (extra = 窓で選んだ置き石。スイッチ veilMulti の間、窓の ☑ とボタンの下のタグに使う) */
 const props = defineProps<{ modelValue: boolean; mode?: BoneMode; big?: boolean; noCheck?: boolean; boxId: string; item: StageItem | null; hand: Hand | null; echo?: boolean; plain?: boolean; chosen?: ReadonlyArray<{ aim: Aim; label: string; extra?: boolean }> }>();
@@ -50,7 +50,6 @@ const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) 
 function dropTag(a: Aim): void { pickedHere.value = pickedHere.value.filter((p) => !sameMod(p, a)); emit("drop", a); }
 const MODES = computed((): Array<{ k: BoneMode; label: string }> => [
   { k: "reveal", label: tr("冒涜で発現 MOD を追加", "Add a mod to reveal") },
-  { k: "free", label: tr("狙い無し (発現させて、出た MOD は外れ)", "No target (reveal it; the mod counts as a miss)") },
   { k: "keep", label: tr("未発現 (未発現のまま付ける)", "Unrevealed (leave it unrevealed)") },
 ]);
 /** 発現は MOD を選んでから (選ぶまで丸は移さない。10-28 オーナー「発現させるオンで狙い無しは無し」) */

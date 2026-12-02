@@ -88,10 +88,15 @@ function revealFirst(data: PatchData, r: StageApply, rng: () => number, echo: bo
   let n = 0, re = echo;
   // 候補は同じ種から引くので、見た候補と reveal:N の結果が一致する (エンジンの revealOffers の約束)
   const seed = Math.floor(rng() * 2 ** 31), at = (): (() => number) => mulberry32(seed);
-  if (want) {
+  // 骨がこの手で消した MOD (r.removed) は発現の選びで取り戻さない (候補の 1 つ目がそれなら次。配置の tree-frame の outsOf も同じ)。取り戻すと「狙いが消えた人」が冒涜で付き直して
+  // 外れの入れ替えの人と同じ外れの箱に入り、箱の中身が割れた (要望 1a08967b・eca16017・df857f7e、S-60e2。オーナー 12-02「一緒に直して」)
+  const back = (m: StageMod): boolean => r.removed.some((x) => sameAimMod(data, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 })), ok = want ? (m: StageMod): boolean => want(m) && !back(m) : null;
+  let hit = false;
+  if (ok || r.removed.length) {
     const off = revealOffers(data, r.item, at());
-    const i = off.first.findIndex(want), k = i < 0 && echo ? off.reroll.findIndex(want) : -1;
-    if (i >= 0) { n = i; re = false; } else if (k >= 0) n = k;
+    const i = ok ? off.first.findIndex(ok) : -1, k = ok && i < 0 && echo ? off.reroll.findIndex(ok) : -1;
+    if (i >= 0) { n = i; re = false; hit = true; } else if (k >= 0) { n = k; hit = true; }
+    if (!hit) { const l = re ? off.reroll : off.first, j = l.findIndex((m) => !back(m)); if (j > 0) n = j; }
   }
   const x = re ? applyCurrency(data, r.item, revealKey(n + 1, true), at(), [ABYSSAL_ECHO_OMEN]) : applyCurrency(data, r.item, revealKey(n + 1), at());
   return x.applied ? { ...x, added: [...r.added, ...x.added], removed: [...r.removed, ...x.removed] } : r;

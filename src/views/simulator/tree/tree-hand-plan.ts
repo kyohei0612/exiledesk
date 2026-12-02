@@ -266,6 +266,8 @@ export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Ai
   if (kindOf(h) === "spam" && !hitAims.length) return tr("狙う MOD を選んで (当たるまで繰り返す手は狙う MOD が要る。候補が無い時は、完成の MOD に足してから)", "Pick a target mod (a repeat-until-hit craft needs one; if there are none, add one to the final mods first)");
   // 品質の無い品で触媒のお告げを持つ (予見の箱で、前にカタリストを足さない時、S-39 ⑦)
   if (!preCat && h.omens.includes(CATALYSING) && !(item.quality > 0)) return tr("品質が要る: カタリストはヒネコラの前に打つ (ヒネコラの後に打つと予見が消える)", "Needs quality: use the catalyst before Hinekora’s Lock (anything used after it clears the foresight)");
+  // 未発現のまま次へ (☑ なし) の骨に反響: 反響は発現の時に効くので、ほかの効かないお告げと同じく「今は意味なし」(S-32、オーナー 12-02「選べるけど意味なしってでるだけ」)
+  if (veilKeep(h) && h.omens.includes(ECHO)) return tr("アビスの反響のお告げは今は意味なし (発現の時に効く。☑ で発現させるか、後から打つ発現の手に掛ける)", "Omen of Abyssal Echoes has no effect now (it works when revealing: tick a mod to reveal, or put it on a later reveal)");
   return handProblem(data, preCat && preFill ? preFill.item : item, h);
 }
 /**

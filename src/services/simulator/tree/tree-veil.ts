@@ -24,14 +24,20 @@ export const isRevealHand = (key: string | undefined): boolean => key === REVEAL
  * 10-31 朝オーナー決め 4「A 今は違うけど古いやつどーするって話なら」)。☑ のある前の手は開いた時の組み直し (tree-rebuild の oldVeil) が「発現させる」(pick) を付ける
  * (10-30 オーナー「59は修正で」)。閉じている間は veil のまま (無ければ前の分け方)
  */
-const veilOf = (h: Pick<Hand, "currency" | "veil">): Hand["veil"] => h.veil ?? (isBone(h.currency) ? "keep" : undefined);
-/** 前の版の骨の手 (veil 無し) に、保存の ☑ (aims) の有無で読み方を付ける (S-59。組み直しの tree-rebuild が呼ぶ) */
-/** ☑ の無い (狙い無し free の印・当たりの札の無い) 前の骨は未発現のまま */
-export const oldVeil = (h: Hand, aims: readonly unknown[]): Hand => (isBone(h.currency) && !h.veil ? { ...h, veil: aims.length && !h.free ? "pick" : "keep" } : h);
+// (試し、頼み A) 狙い無し (free) の骨は未発現のまま = ☑ なしの骨は同じ手で発現しない (オーナー 12-02)
+const veilOf = (h: Pick<Hand, "currency" | "veil" | "free">): Hand["veil"] => (isBone(h.currency) && h.free ? "keep" : h.veil ?? (isBone(h.currency) ? "keep" : undefined));
+/** 骨の手に、保存の ☑ (aims) の有無で読み方を付ける (S-59。組み直しの tree-rebuild が呼ぶ)。☑ があり狙い無しでない骨だけ発現 (pick)、ほかは未発現のまま (keep) */
+/** (試し、頼み A) 前は veil の無い前の版の骨だけ。☑ なしの「発現」「狙い無し」も未発現へ (オーナー 12-02「冒涜を選ばずに骨を打ったら未発現枠が下にでるだけ」) */
+export const oldVeil = (h: Hand, aims: readonly unknown[]): Hand => {
+  if (!isBone(h.currency)) return h;
+  if (h.veil !== "keep" && aims.length && !h.free) return h.veil === "pick" ? h : { ...h, veil: "pick" };
+  // 画面で「未発現」を選んだ手と同じ形 (veil keep + 狙い無しの印 free) にそろえる
+  return h.veil === "keep" ? h : { ...h, veil: "keep", free: true };
+};
 /** 骨の手を未発現のまま次へ (結果は「未発現の冒涜が付いた」1 つ) */
-export const veilKeep = (h: Pick<Hand, "currency" | "veil"> | null | undefined): boolean => !!h && isBone(h.currency) && veilOf(h) === "keep";
+export const veilKeep = (h: Pick<Hand, "currency" | "veil" | "free"> | null | undefined): boolean => !!h && isBone(h.currency) && veilOf(h) === "keep";
 /** 発現で ☑ の MOD を選ぶ手 (骨の「発現させる」☑・後から打つ発現の手) */
-export const veilPick = (h: Pick<Hand, "currency" | "veil"> | null | undefined): boolean => !!h && (isRevealHand(h.currency) || (isBone(h.currency) && veilOf(h) === "pick"));
+export const veilPick = (h: Pick<Hand, "currency" | "veil" | "free"> | null | undefined): boolean => !!h && (isRevealHand(h.currency) || (isBone(h.currency) && veilOf(h) === "pick"));
 /**
  * 木が変わらない間 (holdDocSig の 1 回の中) は 1 回だけ作る。どちらも箱を全部なめるので、回し・見本作りの 1 手ごとに呼ぶと 1 手の重さが箱の数に比例した
  * (11-06 sim-speed: ワンド 34 箱の 100 人回しの 4 割強)。外では毎回作る (木を書き換える途中で呼ばれる)
