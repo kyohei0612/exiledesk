@@ -14,7 +14,7 @@ import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sampl
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
-import { goneRowOf, goneTag, keepablesOf, namedText } from "./tree-row-tags";
+import { goneRowOf, goneTag, keepablesOf, keepCandsAt, namedText } from "./tree-row-tags";
 
 /** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (S-33n・S-33e3 ⑨) */
 export const goneNamedOn = (): boolean => flag("goneNamed");
@@ -27,7 +27,11 @@ function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): { px: StageItem |
   const b = doc.boxes[boxId], p = b?.parent ? doc.boxes[b.parent] : undefined, keep = p?.hand?.keep;
   if (!p || !keep) return { px: null, mods: [] };
   const px = shapeSampleWithNote(d, doc, p.id).item, ids = keepablesOf(d, doc, p.id, px);
-  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
+  // ☑ を外せたのは窓の候補 (その手で消えうる MOD) だけ。窓の出ない手 (候補 1 つ・光のお告げなど) は keep が空でも全部 ☑ と同じ (S-27i。
+  // オーナー 12-02「この光お告げで消したときになんで全部消えてもいい表記になるのか」: 消えない名前の 4 行まで「消えてもいい」になった)
+  const cands = keepCandsAt(d, doc, p.id, px);
+  if (cands.length <= 1) return { px, mods: [] };
+  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && cands.includes(m) && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
 }
 
 /** 札 tags に ☑ を外した名前の MOD の「消えてもいい」を足した物 (スイッチの外・当てはまらない箱はそのまま) */

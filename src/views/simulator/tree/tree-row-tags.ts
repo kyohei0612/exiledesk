@@ -7,12 +7,13 @@
 import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { essenceTierVerdict } from "../../../services/craft-stage/apply-essence";
 import { aimHeldOn, isAimMod } from "../../../services/simulator/tree/tree-aim";
-import { aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
+import { aimedList, aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
+import { goneOf } from "../../../services/simulator/tree/tree-keep"; import { goalCut } from "../../../services/simulator/tree/tree-whittle";
 import { goalFluxAims } from "../../../services/simulator/tree/tree-goal-flux";
 import { aimKey, type Aim, type Hand, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { heldSets } from "../../../services/simulator/tree/tree-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { aimedOfCard } from "../../../services/simulator/tree/tree-judge"; import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { revealKeepOn } from "../../../services/simulator/tree/tree-whittle";
+import { aimedOfCard, sampleAimed } from "../../../services/simulator/tree/tree-judge"; import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { revealKeepOn } from "../../../services/simulator/tree/tree-whittle";
 import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } from "../../../services/simulator/tree/tree-veil";
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
@@ -170,7 +171,23 @@ function heldOfSets(d: PatchData, sets: readonly string[][]): Aim[] {
   return out;
 }
 /** 全部消えてよい消去の手の箱 (消去の直線の箱。☑ が無い = 消えうる MOD は全部外れ MOD) */
-const stripHand = (h: Hand | null | undefined): boolean => !!h && effectOf(h.currency) === "remove" && !!h.keep && !h.keep.length;
+// 窓の出る消去 (消えうる MOD が 2 つ以上 = tree-hand-plan の keepAskOf と同じ数え) で人が ☑ を全部外した時だけ。窓の出ない消去 (候補 1 つ・光のお告げなど) は
+// keep が空でも窓でネームドを全部 ☑ したのと同じ (S-27i。オーナー 12-02「この光お告げで消したときになんで全部消えてもいい表記になるのか」)。pid = 手のある箱
+function stripHand(d: PatchData, doc: TreeDoc, pid: string): boolean {
+  const h = doc.boxes[pid]?.hand;
+  return !!h && effectOf(h.currency) === "remove" && !!h.keep && !h.keep.length && keepCandsAt(d, doc, pid).length > 1;
+}
+/**
+ * 手のある箱 pid の残したい MOD の窓の候補 = その手で消えうる MOD (✦ の外。エンジンの goneOf、比べる相手は手の窓 use-hand-keep・tree-hand-plan の keepAskOf と同じ)。
+ * 2 つ以上なら窓が出る手、1 つ以下は窓の出ない手 (S-27i)。px = 親の見本 (無ければ箱の見本の形)
+ */
+export function keepCandsAt(d: PatchData, doc: TreeDoc, pid: string, px?: StageItem | null): StageMod[] {
+  const h = doc.boxes[pid]?.hand;
+  if (!h) return [];
+  const it = px ?? shapeSampleWithNote(d, doc, pid).item, ms = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured);
+  const gone = goneOf(d, it, h.currency, h.omens, aimedList(d, doc, aimedOfCard(d, doc, pid, it) ?? sampleAimed(d, doc, pid, 1)), goalCut(d, doc));
+  return gone ? ms.filter((m) => gone.has(m.modId)) : ms;
+}
 export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly string[], it: StageItem, box?: { id?: string; out?: OutKind | "start"; anyOf?: Aim[]; hand?: Hand | null } | null, markId?: string): Map<string, RowTag> {
   // ルーンの手の「打った後」の箱は親の箱と同じ見方 (ルーンは接頭・接尾の MOD を変えない。外れの側に数えると、親で狙いのエッセンスの MOD が「外れ MOD」と出た、S-31e。スイッチ runeHand)
   const up = box?.id && box.out === "any" ? doc.boxes[doc.boxes[box.id]?.parent ?? ""] : null;
@@ -178,7 +195,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   const out = new Map<string, RowTag>();
   // 消去の直線の箱 (全部消えてよい消去の手の箱) は、フラクチャー以外の MOD を全部「外れ MOD」で出す (手の窓で消去を持った時と同じ考え。10-27 夜オーナー、スイッチ heldTags)
   // 直線の途中の箱だけ (消去を打ち始める元の箱は普段の札。子に消去の手を足すと親の ES・未発現まで「外れ MOD」に変わった、10-28 モンキー 1。未発現の枠も替えない)
-  const chainBox = !!box?.id && stripHand(doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand);
+  const chainBox = !!box?.id && stripHand(d, doc, doc.boxes[box.id]?.parent ?? "");
   // 残したい MOD を選ぶ手を通った完成形に無いエッセンスの MOD は「外れ MOD」(S-33c)。ルーンの手の後の箱はその箱の道で見る (markId)
   const cut = box?.id ? cutEssenceOf(d, doc, markId ?? box.id, it) : undefined, at = markId ?? box?.id; // at = 品の箱 (エッセンスの同系統はその道だけ、S-33n ②)
   // 箱の表示はその箱の見本と、その箱を作った手 (親の手) だけから (この箱に置いた手 = 子を作る手では変えない。10-28 オーナー OK の対策 2)。
