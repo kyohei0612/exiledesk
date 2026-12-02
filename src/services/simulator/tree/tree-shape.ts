@@ -106,24 +106,8 @@ export function heldSets(doc: TreeDoc, id: string | null): string[][] {
   }
   return sets;
 }
-/**
- * 戻りの矢印の行き先の形が合うか: 戻る箱の狙いの組 (heldSets) が全部、行き先の箱の組にある (10-26 オーナー「その選択肢が出てくるのは前提狙いMODの状態でなんかする時やろ」。
- * 前は当たりの箱から外れの箱へも戻せて、狙い持ちが「狙い無し」の箱でカオスを打ち、結果に「狙いが消えた」が並んだ)。
- * 形の合う箱へ (MATCH)・分かれ目 (行で分かれる) は見ない。始めの箱もほかの箱と同じに見る (10-26 オーナー「始めに戻るはなんかややこしい話だから普通にどこに戻るかいつも通り書く」)
- */
-export function shapeFits(doc: TreeDoc, from: string, to: string): boolean {
-  if (to === MATCH || to === RESTART) return true;
-  // 全部消えてよい消去の後の自動の戻りは、戻り先をエンジンで打った結果の形で選んでいる (tree-hand-plan の stripToShape)。この箱の組は「狙い 0」と数える作りなので比べない
-  // (10-27 夕モンキー 2)
-  const fb = doc.boxes[from], fp = fb?.parent ? doc.boxes[fb.parent] : undefined;
-  if (fb?.autoBack && fp?.hand && effectOf(fp.hand.currency) === "remove" && fp.hand.keep && !fp.hand.keep.length) return true;
-  const t = doc.boxes[to];
-  if (!t || t.split) return true;
-  const key = (h: string[]): string => [...h].sort().join(",");
-  const there = new Set(heldSets(doc, to).map(key));
-  return heldSets(doc, from).every((h) => there.has(key(h)));
-}
-
+// (S-27i・⑦ R14、12-02) 戻りの矢印の行き先の形の比べ shapeFits (空の keep を全部消えてよいと読んで比べを飛ばしていた) は呼ぶ所が無いので消した。
+// 自動の ↩ の行き先は中身の比べ 1 本 (tree-judge の fitsBox・tree-judge-link の autoTarget)
 /**
  * 同じ状態の当たりの箱をまとめる: 選んだ箱 (picks) の下を消し、まとめ先 (to) へ戻りの矢印でつなぐ (木は親が 1 つなので 1 箱にはせず、合流の線で見せる)。
  * 完成の印はまとめ先へ。auto = 手を足した時に自動でつないだ (印 autoBack)

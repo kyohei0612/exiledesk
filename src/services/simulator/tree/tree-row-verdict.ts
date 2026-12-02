@@ -28,13 +28,13 @@ const PLAIN: RowCell = { look: "plain" }, NAME: RowCell = { look: "name" }, MAY_
 const MISS: RowCell = { look: "miss" }, AS_IS: RowCell = { look: "asIs" };
 const all = (c: RowCell): Record<Scene, RowCell> => ({ box: c, held: c, lone: c, chain: c, afterUncheck: c, merged: c, fixed: c });
 /**
- * (S-33n9) 札の表 (設計図の表をそのまま)。merged (まとめ・↩ 先) は今は box と同じ: 印なしのネームドを持つ人と外れの人を別の箱にする (オーナー 12-02 の決め 1 = (c)) は
- * 中身の鍵と結果の枝の鍵の直し (S-33n4・S-161) で、ここの札は変わらない
+ * (S-33n9) 札の表 (設計図の表をそのまま)。merged (まとめ・↩ 先とその下) = ↩・まとめで来た人が持つ印なしのネームドで、箱の見本に無い物を同じ側の「外れ MOD」の行 1 つに
+ * 名前 +「消えてもいい」で出す (オーナー 12-02 の決め D1。箱は分けない = 中身の鍵・数えは外れのまま。組み立ては tree-gone-named の carriedOf)
  */
 export const ROW_RULES: Readonly<Record<RowClass, Readonly<Record<Scene, RowCell>>>> = {
   marked: { ...all(PLAIN), held: PLAIN, chain: MAY_GO },
-  unmarked: { box: NAME, held: MAY_GO, lone: PLAIN, chain: MAY_GO, afterUncheck: MAY_GO, merged: NAME, fixed: NAME },
-  family: { box: SAME, held: MAY_GO, lone: PLAIN, chain: MAY_GO, afterUncheck: MAY_GO, merged: SAME, fixed: NAME },
+  unmarked: { box: NAME, held: MAY_GO, lone: PLAIN, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
+  family: { box: SAME, held: MAY_GO, lone: PLAIN, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
   nameless: all(MISS),
   veiled: all(AS_IS),
 };
