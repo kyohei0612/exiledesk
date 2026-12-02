@@ -2,16 +2,16 @@
 
 シミュレーター = クラフトの道 (ツリー。ベース選び ?page=sim-base → 完成の MOD ?page=sim-mods → ツリー ?page=sim-tree、レシピ ?page=recipes)・費用・チュートリアル / コースの画面の持ち主。作る・確かめるは手元 1440 (Y-70)。
 
-## 決まり (正は設計図 docs/spec/sim-tree.md・sim-tree-i2.md (並べ方)・sim-tree-k.md の S-xx、チュートリアルは docs/spec/tutorial.md の T-xx。ここは番号を指すだけ)
-- 新しい事は G-20。出す前の確かめは R-09・R-18 (作った部長の画面の操作とオーナー、猿は回さない)、確かめの量は G-23b、フルチェックはオーナーの指示の時だけ (sim-tree.md ⑤)。
-- よく指す番号: G-03・S-20・S-22・S-21・S-60〜S-64・S-81・G-05・S-84・S-110・S-94・S-02・S-100・S-88 (中身と一覧は sim-index.md)。
+## 決まり (正は設計図 docs/spec/sim-dict.md (言葉の辞書)・sim-rules-*.md (話の紙 9 枚、S-xx は `grep -n "S-xx" docs/spec/sim-rules-*.md`)、一覧は案内の紙 sim-tree.md、チュートリアルは docs/spec/tutorial.md の T-xx。ここは番号を指すだけ)
+- 新しい事は G-20。出す前の確かめは R-09・R-18 (作った部長の画面の操作とオーナー、猿は回さない)、確かめの量は G-23b、フルチェックはオーナーの指示の時だけ (足す手順は案内の紙 sim-tree.md)。
+- よく指す番号: G-03・S-20・S-22・S-21・S-60〜S-64・S-81・G-05・S-84・S-110・S-94・S-02・S-100・S-88 (中身は sim-rules-*.md を番号で grep)。
 - ゲームの中身 (打てるか・結果・当たり外れ・確率・MOD の文) はエンジンの関数を呼ぶだけで自前で作らない (G-06・G-40)。共有の部品にするかの線は U-01。
 - 組織の回し方・報告は G-26b。
 
 ## 地図 (ファイルの並びは書かない。持ち主は `node scripts/owner-of.mjs <パス>`、今のスイッチは src/web/release-flags.ts の RELEASED)
 - データとエンジンの答えの呼び方: docs/org/emulator/data-catalog.md。JSON を直に読まずエンジンの関数で。
 - 画面 src/views/simulator/
-  - tree/ = ツリーの画面 (入口 SimTreePage.vue、状態の入口 use-tree.ts、箱 TreeBox.vue、打つ手の棚 TreeHandShelf.vue、重ね窓 TreeOverlays.vue)。設計図 sim-tree.md の ③ 決まり・④ 表示。
+  - tree/ = ツリーの画面 (入口 SimTreePage.vue、状態の入口 use-tree.ts、箱 TreeBox.vue、打つ手の棚 TreeHandShelf.vue、重ね窓 TreeOverlays.vue)。設計図 sim-rules-*.md (並べ方は sim-rules-layout.md、見せ方は sim-rules-view.md)。
   - phone/ = スマホの端末で使う小物 (共有 URL の印 map-fold・ベース選びを組める phone-goal-steps・破砕の指 use-tap-fracture)。見るだけの画面は 11-29 に消した。
   - tutorial/ = ツリーのチュートリアル (画面の目印は T-13。目印を変える時はチュートリアル係に一言)。
   - 直下 = レシピの一覧 StageRecipesPage.vue・共有 URL recipe-share.ts・カード絵の値 recipe-card.ts。

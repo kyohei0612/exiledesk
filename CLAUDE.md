@@ -23,7 +23,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 | エミュの画面 (UI、views/craft-stage) | emu.md (M-xx)、docs/org/emu/README.md、docs/decisions/001-craft-stage.md、メモ screen-pointers |
 | チュートリアル・コース | tutorial.md (T-xx) |
 | デイリー (クラフトチャレンジ) | daily.md (D-xx)、docs/org/daily/README.md、docs/craft-challenge.md、メモ screen-pointers |
-| シミュレーター (ツリー) | sim-tree.md・sim-tree-i2.md (並べ方)・sim-tree-k.md (S-xx)、docs/org/simulator/README.md |
+| シミュレーター (ツリー) | sim-dict.md (言葉)・sim-rules-*.md (話ごと、S-xx)、docs/org/simulator/README.md |
 | 両方の画面で一緒の部品 (for-share)・画面の挙動 (web/・composables・utils)・見た目 | shared-ui.md (U-xx)、docs/org/design/README.md、メモ screen-pointers |
 | 出す前の確かめ (作った部長とオーナー、猿は回さない) | R-09・R-18 |
 | 英語の画面・用語 | U-60〜62・Y-80〜83、src/i18n/GLOSSARY.md、メモ screen-pointers |
