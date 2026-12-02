@@ -7,7 +7,8 @@ import { computed, ref, watch, type Ref } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
 import type { PatchData, StageItem, StageMod } from "../../../services/craft-stage/engine";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
-import { aimedOfCard, outsideAimed, sampleAimed } from "../../../services/simulator/tree/tree-judge";
+import { aimedGoalsOf, aimedOfCard, outsideAimed, sampleAimed } from "../../../services/simulator/tree/tree-judge";
+import { rowVerdictOf } from "../../../services/simulator/tree/tree-row-verdict";
 import { fractureMarks } from "../../../services/simulator/tree/tree-model";
 import { singleEleAims, stoneAims } from "../../../services/simulator/tree/tree-veil";
 import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tree-model";
@@ -100,7 +101,10 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     const goals = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value)].filter((g) => stay.has(markOf(t.doc.value, g)) && !fractureMarks(t.doc.value).some((f) => f.modId === g.modId));
     // (S-27e2、スイッチ revealKeep) 「低い」の枠の削減で消えない狙い・置き石 (safe) も固定の行に (候補の外の印 stay に入っていなくても)
     const named = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value), ...stoneAims(d, t.doc.value)].filter((g) => !fractureMarks(t.doc.value).some((f) => f.modId === g.modId));
-    return [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !choices.value.some((c) => c.mod.modId === m.modId) && (goals.some((g) => aimOn(d, m, g)) || (safe.value(m) && named.some((g) => aimOn(d, m, g)))));
+    // (S-33n9、洗いの K6) 印ありのネームドはみな同じ: この手で消えない印ありのネームド (完成形に無いエッセンス / 合金の MOD・☑ して残した同じ系統・足した狙い) も固定の行に
+    const marked = aimedGoalsOf(d, t.doc.value, am), named1 = (m: StageMod): boolean => rowVerdictOf({ data: d, doc: t.doc.value, it, at: o.boxId, marks: null, scene: "box" }, m).kind === "named";
+    const markedStay = (m: StageMod): boolean => named1(m) && marked.some((a) => (stay.has(markOf(t.doc.value, a)) || safe.value(m)) && aimOn(d, m, a));
+    return [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !choices.value.some((c) => c.mod.modId === m.modId) && (goals.some((g) => aimOn(d, m, g)) || (safe.value(m) && named.some((g) => aimOn(d, m, g))) || markedStay(m)));
   });
   const checked = ref<string[]>((o.current?.keep ?? []).map(aimKey));
   /** 自分で触ったか (持ち替えると既定に戻る)。前の手で残したい MOD を決めていればそれ */
@@ -118,7 +122,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     if (!d) return [];
     const goals = t.doc.value.memoAims ?? [], it = o.item.value;
     // 「いずれか」が取った元素耐性は「いずれか」の札で残す (S-10h2 ①。前は品の元素の名前の普通の狙いで残し、下の箱の ☑ の印に「いずれか」と同じ MOD が 2 つ並んだ = 11-22 フルチェック)
-    return fixed.value.flatMap((m) => { const e = it ? eleAimOf(d, it, m) : null; if (e) return [e]; const g = goals.find((x) => aimOn(d, m, x)) ?? (revealKeepOn() ? stoneAims(d, t.doc.value).find((x) => aimOn(d, m, x)) : undefined); return g ? [{ modId: m.modId, tier: g.tier }] : []; });
+    const marked = it ? aimedGoalsOf(d, t.doc.value, aimedNow(d, it)) : []; // 印ありのネームドの札 (K6、上の fixed と同じ)
+    return fixed.value.flatMap((m) => { const e = it ? eleAimOf(d, it, m) : null; if (e) return [e]; const g = goals.find((x) => aimOn(d, m, x)) ?? (revealKeepOn() ? stoneAims(d, t.doc.value).find((x) => aimOn(d, m, x)) : undefined) ?? marked.find((x) => !x.anyEle && aimOn(d, m, x)); return g ? [{ modId: m.modId, tier: g.tier }] : []; });
   });
   /** 人が ☑ した候補だけ (「全部消えてよい」の欄はこれが空か) */
   const chosen = computed((): Aim[] => picks.value.filter((c) => checked.value.includes(aimKey(c.aim))).map((c) => c.aim));

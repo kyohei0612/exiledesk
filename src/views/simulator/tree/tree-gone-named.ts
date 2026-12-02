@@ -14,7 +14,7 @@ import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sampl
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
-import { goneRowOf, goneTag, keepablesOf, keepCandsAt, namedText } from "./tree-row-tags";
+import { goneTag, keepablesOf, keepCandsAt, missTag, namedText } from "./tree-row-tags"; // 札は表 1 枚 (S-33n9) の列「☑ を外した手の次の箱」
 
 /** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (S-33n・S-33e3 ⑨) */
 export const goneNamedOn = (): boolean => flag("goneNamed");
@@ -42,8 +42,8 @@ export function goneNamedTags(d: PatchData, doc: TreeDoc, boxId: string, it: Sta
   const out = new Map(tags), mods = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !m.unrevealed), used = new Set<StageMod>();
   for (const x of dropped) {
     const here = mods.find((m) => sameAimMod(d, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 }));
-    // 名前と説明の拾い方は手の窓・消去の箱と同じ goneRowOf (S-33n ④。☑ を外した MOD は名前の付いた MOD なので名前で出る、無ければ前の形)
-    if (here) { used.add(here); out.set(here.modId, goneRowOf(d, doc, here, it, undefined, boxId) ?? goneTag(namedText(d, doc, here, it))); continue; }
+    // 札は表 (S-33n9) の列「☑ を外した手の次の箱」(印なしのネームド = 名前 + 「消えてもいい」)。☑ を外した MOD は候補 = ネームドなので名前で出る
+    if (here) { used.add(here); out.set(here.modId, missTag(d, doc, here, "", { it, at: boxId, scene: "afterUncheck", nameTitle: tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${namedText(d, doc, here, it)}`, `Unchecked in the keep list (may go; counts as a miss): ${namedText(d, doc, here, it)}`) }) ?? goneTag(namedText(d, doc, here, it))); continue; }
     // 見本では消えている: 同じ側の乱数の外れの行 1 つを ☑ を外した MOD の名前で (段もその MOD の段)
     const r = mods.find((m) => m.side === x.side && !used.has(m) && plainMiss(out.get(m.modId)));
     // 名前は親の見本で引く (「いずれか」の元素耐性は「いずれかの元素耐性 (幅)」、元素と値を出さない = namedText)

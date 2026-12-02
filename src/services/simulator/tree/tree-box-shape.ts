@@ -10,6 +10,7 @@ import { sampleOf } from "./tree-sample";
 import { aimedMiss, isMissMod, type MissAims } from "./tree-miss";
 import type { TreeDoc } from "./tree-model";
 import { sureFracDoc } from "./tree-sure-frac";
+import { modKindOf } from "./tree-mod-kind";
 
 /**
  * アイテムの体の鍵 (狙いの組以外の形)。
@@ -48,4 +49,16 @@ export function goneAlloyAt(data: PatchData, d: TreeDoc, id: string): boolean {
   };
   const a = count(sampleOf(data, d, p, 1).item), b = count(sampleOf(data, d, id, 1).item);
   return b.alloy < a.alloy && b.essence >= a.essence;
+}
+/**
+ * (S-65b2・S-33n9、洗いの K9) 箱 id で消えたネームドが、エッセンス / 合金で付いた物でない (置き石・足した狙い・☑ して残した同じ系統など) 時の、その MOD (親の見本にあってこの箱の見本に無い物)。
+ * 箱の題「<名前> が消えた」に使う。エッセンス / 合金の MOD も消えていれば [] (題は「エッセンスの MOD が消えた」/「合金の MOD が消えた」のまま)
+ */
+export function goneNamedPlainAt(data: PatchData, d: TreeDoc, id: string): StageMod[] {
+  const p = d.boxes[id]?.parent;
+  if (!p || !d.boxes[p]) return [];
+  const before = sampleOf(data, d, p, 1).item, after = sampleOf(data, d, id, 1).item, has = new Set([...after.prefixes, ...after.suffixes].map((m) => m.modId));
+  const gone = [...before.prefixes, ...before.suffixes].filter((m) => !m.fractured && !m.unrevealed && !has.has(m.modId));
+  if (gone.some((m) => craftedKindOf(data, m))) return [];
+  return gone.filter((m) => modKindOf(data, d, m, before, p).kind === "named");
 }

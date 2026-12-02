@@ -1,24 +1,34 @@
 /**
  * tree-family-mark.ts — ネームド (S-33n) の元: 人が選んだ狙い (aim の見分けの相手) と、名前を出す系統 (エッセンスの同系統だけ、S-33n ①②)。スイッチ simFamily。
- * 人が選んだ狙い = 完成形の狙い・置き石 (発現で選んだ MOD・普通の手の「狙いの MOD を足す」S-33f)・木の手のエッセンス / 合金の MOD (S-33c・無限のエッセンスの能力値)・残したい MOD に ☑ した MOD。
+ * 人が選んだ狙い = namedSourcesOf の 1 本 (完成形の狙い・置き石 (発現で選んだ MOD・普通の手の「狙いの MOD を足す」S-33f)・木の手のエッセンス / 合金の MOD (S-33c・無限のエッセンスの能力値)・単体の元素)。
  * 名前を出す系統は木の手のエッセンス / 合金の系統だけ (オーナー 12-02 の 2 本の決め、⑦ R1。前は人が選んだ物すべての系統)。系統の見方は mod-rules の hasFamily・aimFams (E-11)。
  * 印なしの同系統は外れに数え (S-33n3)、☑ して残せば印ありで名前と側で分ける (S-33n4、⑦ R6)。品だけで決まる (道の ☑ の印 aimed は見ない)。エンジンは変えない。
- * MOD 1 つがネームドか外れかの見分け (isNamedMod・isFamilyMiss・familyKeepIds) は tree-mod-kind の modKindOf
+ * MOD 1 つがネームドか外れかの見分けは tree-mod-kind の modKindOf、行の札は tree-row-verdict の rowVerdictOf (S-33n9)
  */
 import { flag } from "../../../web/release-flags";
 import type { PatchData, StageMod } from "../../craft-stage/engine";
 import { hasFamily } from "../../mods/mod-rules";
 import { missAims, type MissAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
-import { essAims, essenceModsOf, infiniteModsOf, midAims, onceHeld, placedAims } from "./tree-veil";
+import { essAims, essenceModsOf, infiniteModsOf, midAims, onceHeld, placedAims, singleEleAims } from "./tree-veil";
+import { goalFluxAims } from "./tree-goal-flux";
 import type { Aim, TreeDoc } from "./tree-model";
 
 /** (S-33e3) スイッチ simFamily (読むのはここ 1 か所) */
 export const familyMarkOn = (): boolean => flag("simFamily");
-const FAMS = new WeakMap<TreeDoc, [number, ReadonlyMap<string, Aim>]>(), CHOSEN = new WeakMap<TreeDoc, [number, MissAims]>(), LIST = new WeakMap<TreeDoc, [number, Aim[]]>();
-/** 人が選んだ狙いの札 */
-const chosenAims = (data: PatchData, doc: TreeDoc): Aim[] =>
-  [...(doc.memoAims ?? []), ...placedAims(data, doc), ...midAims(data, doc), ...Object.values(doc.boxes).flatMap((b) => [...(b.hand?.keep ?? []), ...(b.handBack?.keep ?? [])])];
+const FAMS = new WeakMap<TreeDoc, [number, ReadonlyMap<string, Aim>]>(), CHOSEN = new WeakMap<TreeDoc, [number, MissAims]>(), LIST = new WeakMap<TreeDoc, [number, Aim[]]>(), SOURCES = new WeakMap<TreeDoc, [number, NamedSources]>();
+/** (S-33n ①・S-33n9) ネームドの元の札 (種類ごと)。goal = 完成形の見本 (フラックスで変えた後の形も、S-31k ③)、stone = 置き石・足した狙い (S-33・S-33f・S-33d)、mid = 木の手のエッセンス / 合金の MOD のうち完成形に無い物 (S-33c)、single = 手の窓で選んだ単体の元素 (S-10h2 ⑧) */
+export interface NamedSources { readonly goal: readonly Aim[]; readonly stone: readonly Aim[]; readonly mid: readonly Aim[]; readonly single: readonly Aim[] }
+/**
+ * (S-33n9) ネームドの元の札の 1 本。ここに無い札はネームドを作らない: 残したい MOD の ☑ は選べるのがもうネームドの物だけなので入れない
+ * (前は木の全部の手の keep を入れ、ある枝で ☑ して残した同じ系統の MOD と同じ MOD が、エッセンスを打っていない別の枝で乱数で付いてもネームドになった = 洗いの K7)。
+ * 系統で名前を出す元 (エッセンスの同系統、その道だけ) は下の chosenFamilies。中身の鍵の札 (tree-judge の contentRaw) と札の判定 (tree-row-verdict) もここから引く
+ */
+export const namedSourcesOf = (data: PatchData, doc: TreeDoc): NamedSources => onceHeld(SOURCES, doc, () => ({
+  goal: [...(doc.memoAims ?? []), ...goalFluxAims(data, doc)], stone: placedAims(data, doc), mid: midAims(data, doc), single: singleEleAims(doc),
+}));
+/** ネームドの元の札を 1 列に (chosenMiss の targets と同じ番号) */
+const chosenAims = (data: PatchData, doc: TreeDoc): Aim[] => { const s = namedSourcesOf(data, doc); return [...s.goal, ...s.stone, ...s.mid, ...s.single]; };
 /** 人が選んだ狙いの札の並び (chosenMiss の targets と同じ番号。「いずれか」が取った札を引く tree-mod-kind の anyEleNameOf が使う) */
 export const chosenAimList = (data: PatchData, doc: TreeDoc): readonly Aim[] => onceHeld(LIST, doc, () => chosenAims(data, doc));
 /**

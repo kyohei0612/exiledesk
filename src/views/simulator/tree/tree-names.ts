@@ -7,9 +7,10 @@ import { computed } from "vue";
 import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { marketStore } from "../../../state/market-store";
 import { craftStage as s } from "../../../state/craft-stage";
-import { freshItem } from "../../../services/craft-stage/engine";
+import { freshItem, type StageMod } from "../../../services/craft-stage/engine";
 import { startRarityOf } from "../../../services/craft-stage/spec/judge";
-import { goneAlloyAt } from "../../../services/simulator/tree/tree-box-shape";
+import { goneAlloyAt, goneNamedPlainAt } from "../../../services/simulator/tree/tree-box-shape";
+import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { CATALYSING, effectOf, isCatalyst } from "../../../services/simulator/tree/tree-hands";
 import { bothOf, boxAims, fractureMarks, startRarity, startsFractured, type Hand, type SplitWhen, type StartFrom, type TreeBox, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
 import { useTree } from "./use-tree";
@@ -19,10 +20,10 @@ import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simula
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
 import { hitWayOn, wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
-import { essenceModsOf } from "../../../services/simulator/tree/tree-veil";
+import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
-import { tr } from "../../../i18n/lang"; import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
+import { modText, tr } from "../../../i18n/lang"; import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
 
 
 /** 名前を引く時のアイテム (ツリーのベース。骨・エッセンスの名前が部位で変わる) */
@@ -108,6 +109,21 @@ function junkSideHead(b: { out: TreeBox["out"]; mergedOuts?: Array<TreeBox["out"
  */
 /** 箱 b で消えた名前の印の MOD が全部合金か (tree-box-shape の goneAlloyAt) */
 const goneAlloy = (b: object): boolean => { const data = s.data.value, id = (b as { id?: string }).id; return !!data && !!id && goneAlloyAt(data, useTree().doc.value, id); };
+/** 箱 b で消えたエッセンス / 合金でないネームド (tree-box-shape の goneNamedPlainAt) */
+const goneNamedPlain = (b: object): StageMod[] => { const data = s.data.value, id = (b as { id?: string }).id; return data && id ? goneNamedPlainAt(data, useTree().doc.value, id) : []; };
+/**
+ * (S-33n9 決め 2、オーナー 12-02 = ネームドは「外れ MOD」と書かない) 無限のエッセンスで ☑ の無い能力値が付いた外れの箱の題: 付きうる能力値のうち当たりの箱の無い物の名前で
+ * 「<名前>か<名前>が付いた」(能力値は ☑ の有無に関わらずネームド、S-33n ①。どの人もこのどれかが付いた人なので見本の乱数に依らない)。当てはまらなければ null
+ */
+function essJunkHead(b: { out: TreeBox["out"]; parent?: string | null; mergedOuts?: Array<TreeBox["out"]> }, ph: Hand | null | undefined, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string | null {
+  if (b.out !== "junk" || b.mergedOuts?.length || !ph) return null;
+  const ids = infiniteModsOf(ph.currency), d = s.data.value, doc = useTree().doc.value;
+  if (!ids.length || !d) return null;
+  const hits = Object.values(doc.boxes).filter((x) => x.parent === b.parent && x.out === "hit").flatMap((x) => boxAims(x));
+  const rest = ids.filter((id) => !hits.some((a) => sameAimMod(d, a, { modId: id, tier: 99 })));
+  const names = rest.map((id) => modShort(aimShort({ modId: id, tier: 1 })));
+  return names.length ? tr(`${names.join("か")}が付いた`, `${names.join(" or ")} added`) : null;
+}
 /**
  * (S-22d2 ②、スイッチ bothPartHide) 2 つ狙いの片方だけ当たり = もう 1 つは外れ MOD が付いた箱。札は外れの赤と「外れ MOD が付いた (<狙い>も)」
  * (11-21 オーナー「狙い通りにいかなかったんだからさ、ハズレ枠はすべて赤じゃね？ハズレMODがついた扱いにしないと一応狙い通りではないんだから」)。中の扱い (out = hit・回し方) は変えない
@@ -165,10 +181,12 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (S-33c、11-07。前の「<MOD> が消えた」は撤回)
   // (S-31b、スイッチ catLabel、開発版だけ・案) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
   if (b.out === "any" && !b.mergedOuts?.length && ph && isCatalyst(ph.currency)) return tr(OUT_WORDS.pass[0], OUT_WORDS.pass[1]);
-  const base0 = b.out === "any" && b.parent && veilKeep(useTree().doc.value.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : junkSideHead(b, k) ?? outsName(b);
+  const base0 = b.out === "any" && b.parent && veilKeep(useTree().doc.value.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
   // 木の手で付けたエッセンス / 合金の MOD が消えた枝 (鍵 n:、S-65b): MOD の名前は出さず「エッセンスの MOD が消えた」とだけ付ける (S-33c の MOD 名の題は作らないまま)
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で
-  const base1 = namedGoneOf(k) ? (goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`)) : base0;
+  // (S-33n9、洗いの K9) エッセンス / 合金でないネームド (置き石・足した狙いなど) が消えた枝は、その MOD の名前で「(<名前>が消えた)」(ネームドは「外れ」と書かない = 決め 2)
+  const plainGone = namedGoneOf(k) && !goneAlloy(b) ? goneNamedPlain(b) : [];
+  const base1 = !namedGoneOf(k) ? base0 : goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : plainGone.length ? tr(`${base0} (${plainGone.map((m) => modShort(modText(m))).join("・")}が消えた)`, `${base0} (${plainGone.map((m) => modShort(modText(m))).join(", ")} removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`);
   // 偶然付いた狙いの箱 (S-21b、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
   // 外れの付き方で分けた枝 (鍵 w:、S-60e2): 題が「外れが消えた」なら付き方の形「外れ (エッセンス・合金) が消えた」に置き換え、ほかは付き方を添える (言葉を重ねない)
   // 木の手のエッセンス / 合金で付いた MOD は名前の印 (S-33c) なので「外れ (エッセンス・合金) が付いた」に数えない (鍵 w: は打つ前の印で数えるので、付けた 1 つを言葉から引く)
