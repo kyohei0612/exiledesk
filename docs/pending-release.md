@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スイッチ無しの直し: シミュ・デイリーの木で、接尾が埋まったマジックに増強を打つ時、接尾の「いずれかの元素耐性」が ☑ できた (要望 19accfbd) | 4603efa36 | シミュレーター・デイリーの木で、サフィックスが埋まったマジックアイテムに増強のオーブを打つ時、付かない「いずれかの元素耐性」を狙う MOD に選べた不具合を直しました | Fixed the Simulator and Daily trees letting you pick "any elemental resistance" as a target for an Orb of Augmentation on a magic item whose suffix slot was already full |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
