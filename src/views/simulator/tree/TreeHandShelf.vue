@@ -68,9 +68,9 @@ const rowTags = (it: StageItem | null) => { if (!s.data.value || !it) return nul
  * ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。替えるのは消えうる候補の MOD だけ (光のお告げなら冒涜だけ、S-27b)
  */
 /** 残したい MOD・消えうる候補の見分け (品の MOD の modId で引く。前の removeTags の keep・cand と同じ) */
-// (S-27i、スイッチ goneMiss) 候補 1 つで外れに数える手は、札も打つ手と同じ残す MOD (loneKeep) で見る (前は既定の ☑ = 持っている狙いで見て、その 1 つが狙いだと札が出なかった)
+// (S-27i、スイッチ goneMiss) 候補 1 つの手は、札も打つ手と同じ残す MOD (loneKeep = ネームド全部) で見る
 const keepOf = () => { const keep = new Set(loneGone.value ? loneKeep.value.map((a) => a.modId) : [...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.has(m.modId), cand: (m: StageMod) => cand.has(m.modId), n: k.choices.value.length }; };
-const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, isSwap: k.isSwap.value, ...keepOf() }, aimedMiss(s.data.value!, t.doc.value));
+const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, ...keepOf() }, aimedMiss(s.data.value!, t.doc.value));
 /** 当たりの MOD が決まっていない当たりの箱 (棚は出さずに先に MOD を選ばせる、tree-hand-plan の needAimOf) */
 const needAim = computed(() => needAimOf(t.doc.value, props.boxId, sample.value?.note));
 const held = ref<string | null>(props.current?.currency ?? null); /** カタリストの手の「何 % まで」(S-31b、スイッチ catHand) */ const catTo = ref(props.current?.quality ?? 0);
@@ -257,11 +257,12 @@ watch(held, (h, was) => {
 });
 const keepAsk = k.ask;
 /**
- * (S-27i、スイッチ goneMiss) 消えうる候補が 1 つで ☑ の窓が出ない消える手 (候補 1 つのカオス・消去など。パーフェクトエッセンスは除く) は、その 1 つを「消えてもいい」= 中でも外れに数える:
- * 残したい MOD = この手で消えない狙い (☑ 固定) だけを持たせる (窓で ☑ を全部外したのと同じ)。オーナー 11-28「消えてもいいMODに選ばれたらそれはハズレMODとして扱うこと内部処理」
+ * (S-27i、スイッチ goneMiss、⑦ R4・R9) 消えうる候補が 1 つで ☑ の窓が出ない消える手 (候補 1 つのカオス・消去・パーフェクトエッセンス・光のお告げなど) は、
+ * 窓でネームドを全部 ☑ したのと同じ残したい MOD を持たせる = 印ありのネームド (見本・エッセンス / 合金・置き石みな同じ) が消えたら「狙いが消えた」、外れ MOD は「外れが消えた」。
+ * オーナー 12-02「狙いが消えた かな」(前の 11-28「消えてもいいMODに選ばれたらそれはハズレMODとして扱う」は窓の出ない手では撤回)
  */
-const loneGone = computed(() => flag("goneMiss" as Flag) && goneOn() && !keepAsk.value && !k.isSwap.value && k.choices.value.length === 1);
-const loneKeep = computed((): Aim[] => k.aims.value.filter((a) => !k.chosen.value.some((x) => aimKey(x) === aimKey(a))));
+const loneGone = computed(() => flag("goneMiss" as Flag) && goneOn() && !keepAsk.value && k.choices.value.length === 1);
+const loneKeep = computed((): Aim[] => [...k.aims.value, ...k.picks.value.map((c) => c.aim).filter((a) => !k.aims.value.some((x) => aimKey(x) === aimKey(a)))]);
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */
 const keepShow = computed(() => k.show.value || k.fixedOnly.value);
 /** 上の段の「付ける狙い」= エッセンスの MOD (持ったら自動の ☑、S-27d) */

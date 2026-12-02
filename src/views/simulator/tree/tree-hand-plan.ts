@@ -21,7 +21,7 @@ import { infiniteAim } from "../../../services/simulator/tree/tree-outcome"; imp
 import { goneOf } from "../../../services/simulator/tree/tree-keep";
 import { aimedOfCard, judgeMemo, sampleAimed, type Judge } from "../../../services/simulator/tree/tree-judge";
 import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-miss";
-import { goalCut, revealKeepOn } from "../../../services/simulator/tree/tree-whittle";
+import { goalCut } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
 import { depthOf, shallow, foldAround, graftDecided, joinableByContent, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
@@ -112,9 +112,6 @@ export function keepAskOf(data: PatchData, item: StageItem, currency: string, om
   // 削減で外れの MOD レベルの枠が 2 つ以上に分かれる時 (S-65c) は、外れと比べる相手の両方が消えうるので聞く (前は別の数え whittleSplit を足していた)
   return keepChoicesOf(data, item, currency, omens, wanted, goal).length > 1;
 }
-/** 消える手 (消去でない) の残したい MOD の既定 = 候補のうち ☑ の印 (持っている狙い) の物 (S-27d)。need = 同じ MOD を完成形で要る数 (S-27g、それを超える ② 以降は既定に入れない) */
-// (S-33、スイッチ revealKeep) 発現した置き石はほかの名前のある狙いと同じく既定に入れる (オーナー 11-28「普通にブロックで発現したMODはそれ以降はネームドと同じ扱いだよ」)。未発現の置き石は前どおり入れない
-export const keepDefaultOf = (choices: ReadonlyArray<{ aim: Aim; mod?: StageMod }>, aimed: ReadonlySet<string> | null, stones: readonly Aim[] = [], need?: (a: Aim) => number): Aim[] => choices.filter((c) => aimed?.has(markOf(null, c.aim)) && !(stones.some((a) => a.modId === c.aim.modId) && (!revealKeepOn() || !!c.mod?.unrevealed)) && (!need || (c.aim.nth ?? 1) <= need(c.aim))).map((c) => c.aim);
 /** 棚で選んだ物 → 箱の手 */
 export function handOf(p: HandPick): Hand {
   const used = omensFor(p.held, [...p.omens]);

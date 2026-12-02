@@ -5,12 +5,12 @@
  * ☑ の MOD が完成の狙いに無い物 (置き石。例: 全耐性の前に冷気耐性で系統を埋める) は、その手の時だけ当たりで、以降は冒涜の外れ MOD (aimsOf で数えない)。
  * 付いている間その MOD として箱の中身に持つ (S-33、placedAims。完成の狙いには入らないので aimsOf では今のまま数えない)
  */
-import { aimHits, OMEN_KEY, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, ESSENCE_KEYS, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
 import { isInfiniteEssence, isQualityCapMod } from "../../craft-stage/apply-essence";
-import { addsRandomMod, effectOf, isBone } from "./tree-hands";
+import { addsRandomMod, isBone } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
-import { docHeld, sampleOf } from "./tree-sample";
+import { docHeld } from "./tree-sample";
 import { sameAimMod } from "./tree-hand-core";
 import { markOf } from "./tree-ele-mark";
 
@@ -72,22 +72,6 @@ export const stoneHeld = (data: PatchData, doc: TreeDoc, g: Aim, it: StageItem):
 /** 品 it に冒涜で付いている、完成形と同じ MOD の置き石 (S-33h)。スイッチ veilStoneAim の下では当たりに数える札 (外れにしない) */
 export const stonesOn = (data: PatchData, doc: TreeDoc, it: StageItem): Aim[] =>
   (doc.memoAims ?? []).filter((g) => stoneHeld(data, doc, g, it)).flatMap((g) => goalStones(data, doc).filter((x) => sameAimMod(data, x, g)));
-/**
- * (スイッチ veilStoneAim、S-33h ②) 箱 boxId が「置き石が消えた」か = 外れが消えたの箱で、親の見本に完成形と同じ MOD の置き石が付いていて、この箱の見本には無い
- * (光のお告げの消去などで消えた)。題だけ替える (結果の種類・人の行き先は外れが消えたのまま)
- */
-export const stoneGoneAt = (data: PatchData, doc: TreeDoc, boxId: string): boolean => {
-  const b = doc.boxes[boxId];
-  if (b?.out !== "junkGone" || !b.parent || !goalStones(data, doc).length) return false;
-  const was = sampleOf(data, doc, b.parent, 1).item, now = sampleOf(data, doc, boxId, 1).item;
-  return !!was && !!now && stonesOn(data, doc, was).length > 0 && stonesOn(data, doc, now).length === 0;
-};
-/** (スイッチ veilStoneAim) 箱 boxId で手 h を打つと置き石だけが消える (光のお告げの消去 = 冒涜の MOD だけ消す、冒涜は 1 品 1 つ E-60)。手の窓の「結果の箱」の文 */
-export const stoneOnlyGoneBy = (data: PatchData, doc: TreeDoc, boxId: string, h: Pick<Hand, "currency" | "omens"> | null | undefined): boolean => {
-  if (!h || effectOf(h.currency) !== "remove" || !h.omens.includes(OMEN_KEY.light) || !goalStones(data, doc).length || !doc.boxes[boxId]) return false;
-  const it = sampleOf(data, doc, boxId, 1).item;
-  return !!it && stonesOn(data, doc, it).length > 0;
-};
 /** 無限のエッセンスの窓で ☑ した能力値の当たりの箱か (完成形に無くても選べる = 置き石と同じ扱い、S-33d。スイッチ treeInfinitePick) */
 const infinitePicked = (key: string | undefined): boolean => !!key && isInfiniteEssence(key);
 /** 置き石 = 発現で選んだ MOD。残したい MOD の既定に入らず、消えても「狙いが消えた」にしない (S-33) */
@@ -117,8 +101,26 @@ export const essenceModsOf = (data: PatchData, key: string | undefined): string[
  */
 export const midAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(MID, doc, () => midRaw(data, doc));
 function midRaw(data: PatchData, doc: TreeDoc): Aim[] {
-  const goals = doc.memoAims ?? [], out = new Map<string, Aim>();
-  for (const b of Object.values(doc.boxes)) for (const k of essenceModsOf(data, b.hand?.currency)) { const a: Aim = { modId: k, tier: 99 }; if (!goals.some((g) => sameAimMod(data, g, a))) out.set(k, a); }
+  const goals = doc.memoAims ?? [];
+  return essAimsRaw(data, doc).filter((a) => !goals.some((g) => sameAimMod(data, g, a)));
+}
+/** 無限のエッセンスで付きうる能力値の MOD (同じ名前・同じ強さのエッセンスの鍵の MOD。品を見ない)。無限のエッセンスでない鍵は [] */
+const INFINITE_MODS = new Map<string, string[]>();
+export const infiniteModsOf = (key: string | undefined): string[] => {
+  if (!key || !isInfiniteEssence(key)) return [];
+  let r = INFINITE_MODS.get(key);
+  if (!r) { const en = ESSENCE_KEYS[key]?.en; INFINITE_MODS.set(key, (r = Object.keys(ESSENCE_KEYS).filter((k) => ESSENCE_KEYS[k]?.en === en).flatMap((k) => { const p = parseKey(k); return p.type === "essence" && p.modId ? [p.modId] : []; }))); }
+  return r;
+};
+const ESS_ALL = new WeakMap<TreeDoc, [number, Aim[]]>();
+/**
+ * (S-33n ①) 木の手のエッセンス / 合金で付きうる MOD 全部 (完成形にある物も)。ネームドの「エッセンス / 合金の MOD」と「エッセンスと同じ系統」の元 (tree-family-mark)。
+ * 無限のエッセンスは付きうる能力値を全部 (狙い無しで打って付いた能力値もエッセンスの MOD = ネームド、⑦ R5)
+ */
+export const essAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(ESS_ALL, doc, () => essAimsRaw(data, doc));
+function essAimsRaw(data: PatchData, doc: TreeDoc): Aim[] {
+  const out = new Map<string, Aim>();
+  for (const b of Object.values(doc.boxes)) for (const k of [...essenceModsOf(data, b.hand?.currency), ...infiniteModsOf(b.hand?.currency)]) out.set(k, { modId: k, tier: 99 });
   return [...out.values()];
 }
 

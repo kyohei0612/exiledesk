@@ -16,7 +16,6 @@ import { goneOn, goneRowOf, missWhy, putMiss } from "./tree-row-tags"; // 消え
 
 export interface HeldKeep {
   /** 残したい MOD を聞く手か (候補 2 つ以上) */ ask: boolean;
-  /** パーフェクトエッセンス (☑ しなかった MOD も外れにしない、S-29) */ isSwap: boolean;
   /** 残したい MOD に選ばれた品の MOD か */ kept: (m: StageMod) => boolean;
   /** 消えうる候補の品の MOD か (外れも含む) */ cand: (m: StageMod) => boolean;
   /** 消えうる候補の数 */ n: number;
@@ -28,8 +27,8 @@ export interface HeldKeep {
  */
 export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<string, RowTag>, k: HeldKeep, goals: MissAims): Map<string, RowTag> {
   const on = goneOn();
-  // パーフェクトエッセンスは ☑ しなかった元の MOD も名前のまま (入れ替わって消えるだけ。S-29 のエッセンスの枝、11-07 オーナー「MODは固定だからハズレMODって出さんよね」)
-  if (k.isSwap || !(k.ask || (on && k.n === 1))) return tags;
+  // パーフェクトエッセンスもほかの消える手と同じ (例外なし、S-33n5 ①・⑦ R3)
+  if (!(k.ask || (on && k.n === 1))) return tags;
   const out = new Map(tags);
   // 名前のある MOD = 完成形の狙い・木の手で付けたエッセンスの MOD (S-33c)・置き石 (S-33h)・名前の付いた MOD とその系統。これ以外 (乱数で付いた外れ) は ☑ が無くても「外れ MOD」のまま
   // (S-27h2、11-28 オーナー「ハズレMODの中身はハズレMODのはず。なんでここMOD名でるの？…残すMODの消えるMOD表記はハズレMODはハズレMODのままでおｋ」)。

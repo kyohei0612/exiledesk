@@ -2,7 +2,7 @@
  * _tree-keep-probe — 残したい MOD の既定の ☑ の全手点検 (12-02 オーナー「デフォで残したいＭＯＤは全部チェックはついてるよね…お告げ関係削減やらなんやらが怪しい」)。
  * 木の置き場 (data-cache/tree-reopen-guard) の木を開き、箱ごとの見本 × 棚の全手 × 掛けられるお告げ (無し・1 つ・2 つ) で、
  * 手の窓 (use-hand-keep) と同じ式で候補・選べる物・既定の ☑ を作り、「品に付いている人が選んだ狙い」(☑ の印の狙いに当たる MOD) が既定に入っているかを数える。
- * 同じ系統の MOD (S-33e3 ⑧)・未発現の置き石・完成形で要る数を超える ② 以降 (S-27g) は既定に入れないので数えない。
+ * 未発現の置き石・完成形で要る数を超える ② 以降 (S-27g) は既定に入れないので数えない (12-02 からエッセンスの同系統も既定の ☑、S-33n3 ②)。
  * 回し方: KP_OUT=<出す JSON> pnpm -s exec vitest run -c scripts/_tree-keep-probe.config.ts
  */
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,10 +18,10 @@ import { aimedOfCard, sampleAimed } from "../src/services/simulator/tree/tree-ju
 import { stoneAims } from "../src/services/simulator/tree/tree-veil";
 import { aimKey, type Aim, type TreeDoc } from "../src/services/simulator/tree/tree-model";
 import { sameAimMod } from "../src/services/simulator/tree/tree-hand-core";
-import { keepChoicesOf, keepDefaultOf, shelfKeysOf } from "../src/views/simulator/tree/tree-hand-plan";
+import { keepChoicesOf, shelfKeysOf } from "../src/views/simulator/tree/tree-hand-plan";
 import { aimOpts, targetsOf } from "../src/services/simulator/tree/tree-sample";
 import { isAimMod } from "../src/services/simulator/tree/tree-aim";
-import { keepablesOf, keepExtrasOf } from "../src/views/simulator/tree/tree-row-tags";
+import { keepablesOf } from "../src/views/simulator/tree/tree-row-tags";
 import { aimedList, eleClaimOf, missAims } from "../src/services/simulator/tree/tree-miss";
 import { goalCut, whittleSafeOf } from "../src/services/simulator/tree/tree-whittle";
 import { markOf } from "../src/services/simulator/tree/tree-ele-mark";
@@ -67,12 +67,10 @@ function windowOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem, held
   const show = ask && picks.length > 0;
   const isRemove = effectOf(held) === "remove";
   const need = (a: Aim): number => Math.max(1, (doc.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
-  const famIds = [...keepExtrasOf(d, doc, boxId, it)];
-  const isFam = (c: C): boolean => famIds.some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: c.mod.modId, tier: 99 }));
-  const base = picks.filter((c) => !isFam(c));
-  const defaults = isRemove
-    ? (base.length < choices.length ? base.filter((c) => (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [])
-    : keepDefaultOf(choices, aimed, stoneAims(d, doc), need).map(aimKey);
+  // (S-33n3 ②、12-02) 候補のネームドは全部最初から ☑。全部 ☑ すると何も残せない消去だけ ☑ 無し
+  const isFam = (_c: C): boolean => false;
+  const base = picks;
+  const defaults = isRemove && picks.length >= choices.length ? [] : picks.filter((c) => !c.mod.unrevealed && (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim));
   // 期待 = 候補のうち、☑ の印の狙い (wanted) に当たる MOD (同じ文の別 modId もエンジンの当て方で当たり)。同じ系統・未発現の置き石・要る数を超える ② 以降は除く
   const o = aimOpts(d), stones = stoneAims(d, doc);
   const expect = choices.filter((c) => !c.mod.fractured && !isFam(c) && (c.aim.nth ?? 1) <= need(c.aim)

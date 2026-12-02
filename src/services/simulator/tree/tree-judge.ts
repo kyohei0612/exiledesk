@@ -20,9 +20,9 @@ import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tre
 import { goalCut, isWhittleHand, lvClassOf, lvPart, revealKeepOn, whittleAimed } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { goneOf, gotOf, isSwapEssence, keptAimsOf } from "./tree-keep";
+import { goneOf, gotOf, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
-import { essenceModsOf, midAims, onceHeld, placedAims, singleEleAims, stoneHeld, stonesOn } from "./tree-veil";
+import { essenceModsOf, midAims, onceHeld, placedAims, singleEleAims } from "./tree-veil";
 import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
@@ -67,10 +67,10 @@ const keptOfTree = (data: PatchData, doc: TreeDoc): Aim[] => {
 };
 /** アイテムに付いている名前の印になりうる MOD (完成形の狙い (段は完成形以上)・置き石・残したい MOD・木の手のエッセンス / 合金)。回す時の印の絞りも同じ物 (tree-run) */
 // ✦ の印の狙い (2 つ持ち) は当たりの札と同じ段で見る (S-10g、heldGoal = 品に ✦ があれば普通側の段)
-// 完成形と同じ MOD の置き石が冒涜で付いている時は、その MOD を完成形の狙いに数えない (S-33h、stoneHeld)
+// 完成形と同じ MOD の置き石も同じ MOD = 完成形の狙いの印 (別の札にしない、S-33n4・⑦ R8)
 // 印は札の印 (tree-ele-mark の markOf: 「いずれか」は自分の印 ele:<番号>、単体で選んだ火・冷気・雷もほかの MOD と同じ本物の modId、S-10h2 ⑧)。
 // 骨・発現の窓で火・冷気・雷を選んだ 3 つの当たりと外れは、それぞれの元素の印で別の中身 (11-24 オーナー r/itsZsY1o「普通枝が4つ分かれるはず」)
-export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => { const no = eleNosOn(data, contentAims(data, doc), it); return new Set(contentAims(data, doc).filter((a) => (no && a.anyEle ? no.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true })) && !stoneHeld(data, doc, a, it)).map((a) => markOf(doc, a))); };
+export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => { const no = eleNosOn(data, contentAims(data, doc), it); return new Set(contentAims(data, doc).filter((a) => (no && a.anyEle ? no.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true }))).map((a) => markOf(doc, a))); };
 /**
  * (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 品に付いている「いずれか」の番号 = 結び (eleClaimOf、前の品の番号の印を先に見る) で取った本。
  * 数え (n 本付いていれば 1〜n 番) では ① が消えて ② が残った品も「① が付いている」になった。スイッチの外・「いずれか」の無い札は null (今までの数え)
@@ -110,8 +110,8 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // ヒネコラのハズレ (打たない、S-39) の箱は手を使わないので印も前のまま
   if (!b || b.seen) return prev;
   // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も消去と同じ (S-27d)
-  // パーフェクトエッセンスは付く MOD が決まった入れ替えなので、☑ しなかった元の MOD も狙いのまま (消えた物だけ外れる。S-29 のエッセンスの枝、11-07)
-  const keep = isSwapEssence(b.parent ? doc.boxes[b.parent]?.hand : null) ? null : keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null);
+  // パーフェクトエッセンスも例外にせず同じ: ☑ しなかった元の MOD は印なし (S-33n3 ①・S-33n5 ①、⑦ R3)
+  const keep = keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null);
   // 消去の後も ✦ の印の狙いは残る (消去では消えない。S-28b2: 前は全部消えてよい消去の後に ✦ まで外れに数え、✦ だけの箱がスタートと別の中身になった、木 oWkFcwYX の b8)
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
@@ -146,16 +146,15 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
   const c = contentParts(data, doc, it, aimed, eleJunk);
   // 狙いとして発現した冒涜の MOD の数 (#a。骨の手のある箱と比べる時だけ見る = 冒涜の MOD は 1 品 1 つ E-60。外れの冒涜は #d)
   const da = [...it.prefixes, ...it.suffixes].filter((m) => m.desecrated && !m.unrevealed && !m.fractured && !isMissMod(m, c.miss, it)).length;
-  // 完成形と同じ MOD の置き石 (S-33h) は名前の印に入らないので、付いている間は #s で中身を分ける (ほかの冒涜の外れと同じ枠に畳まない = S-33 の置き石と同じ)
-  const st = (doc.memoAims ?? []).filter((g) => stoneHeld(data, doc, g, it)).map((g) => g.modId).sort().join("+");
-  return `${[...c.keys].sort().join(",")}${frameOf(it)}#${junkOne(c.body)}#a${da}${st ? `#s${st}` : ""}`;
+  // 完成形と同じ MOD の置き石は完成形の狙いと同じ印 (名前と側・冒涜で付いたか「印@冒」で分ける、S-33n4。前の別の札 #s は ⑦ R8 でやめた)
+  return `${[...c.keys].sort().join(",")}${frameOf(it)}#${junkOne(c.body)}#a${da}`;
 }
 /** 中身の鍵の部分 (keys = 印の札、miss = 印の札での外れの式の相手、body = 体)。contentOf と止まりの文 (contentDiff) が同じ物を使う */
 // eleJunk = 体の外れの数えで「いずれか」の札を使わない (一般の火・冷気・雷耐性は全部外れの数に入る。付いている本数は keys の n 番で見る)。
 // 精査の混ざり (tree-frame の bestOf) だけが使う: 狙い無しの手で 2 つ目の元素耐性が付いた人 (外れに数えない、S-10h ③) と外れが付いた人を同じ形と見る
 export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string>, eleJunk = false): { keys: Set<string>; miss: MissAims; body: string } {
-  // (S-33h ②) 冒涜で付いた完成形と同じ MOD の置き石は外れに数えない (完成形の狙いとは別の札 = 名前の印には入れず #s で分ける)
-  const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, [...goals, ...stonesOn(data, doc, it)]);
+  // 完成形と同じ MOD の置き石もほかのネームドと同じ: 印ありは名前の印、印なしは外れ (S-33n3・S-33n4、⑦ R8)
+  const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, goals);
   const keys = new Set<string>(), dupN = new Map<string, number>(); // (S-60・S-27g) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
   for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) { const mk = markOf(doc, g); if (keys.has(mk) && !m.unrevealed) { const n = (dupN.get(mk) ?? 1) + 1; dupN.set(mk, n); keys.add(`${mk}×${n}`); } keys.add(mk); } const w = g && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); if (g && m.abyssMark) keys.add(`${markOf(doc, g)}@${m.side === "prefix" ? "p" : "s"}`); } // (S-60) 名前の印のうちアビサルロードの紋章だけはどちらの側にも付く (E-52) ので「印@p」「印@s」も入れる = 側違いは別の中身 (r/P0faWp98)。(スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
@@ -168,8 +167,8 @@ export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed
 }
 /** contentParts の ☑ の札 (aimed の付いた中身の狙い)。外れの付き方の鍵の数え (tree-way-key の wayFast、S-196l ⑥) が結果ごとに作り直さないように */
 export const aimedGoalsOf = (data: PatchData, doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] => aimedAims(data, doc, aimed);
-/** contentParts の外れの札 (体の数えの札 = ☑ の札 + 品に冒涜で付いた完成形と同じ MOD の置き石) と同じ物 */
-export const contentMissOf = (data: PatchData, doc: TreeDoc, it: StageItem, goals: readonly Aim[]): MissAims => missAims(data, [...goals, ...stonesOn(data, doc, it)]);
+/** contentParts の外れの札 (体の数えの札 = ☑ の札) と同じ物 */
+export const contentMissOf = (data: PatchData, goals: readonly Aim[]): MissAims => missAims(data, goals);
 /**
  * この人 (item・aimed) が箱 to の代表の品 (配置) と違う所の言葉 (止まりの文、S-64)。判定 (fitsItem) と同じ部品で比べ、違う狙い・外れは MOD の名前で出す。
  * 前は見本と人の側の数だけを出し、違いが側の数の外にあると「見本 (プレ 2・サフィ 1) と形の違う人 (プレ 2・サフィ 1)」になった (要望 b3956330)

@@ -48,7 +48,7 @@ function wayCounts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: Readonly
     // 洗い出し・配置の分けの間 (木を書き換えない) は ☑ の札を 1 回だけ (結果ごとに同じ ☑)
     let goals = wayHold && goalsLast && goalsLast.k.every((x, i) => x === k[i]) ? goalsLast.v : null;
     if (!goals) { goals = aimedGoalsOf(data, doc, aimed); if (wayHold) goalsLast = { k, v: goals }; }
-    return (miss = contentMissOf(data, doc, it, goals));
+    return (miss = contentMissOf(data, goals));
   };
   const side = (ms: readonly StageMod[]): [number, number] => {
     let c = 0, x = 0;

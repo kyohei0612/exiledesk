@@ -67,8 +67,11 @@ export function clashOutcomeOf<T extends { out: OutKind; hits: unknown[]; junkKe
 }
 /** 品 it に MOD m (段は問わない) がまだ付いているか (当たりの判定 aimHeldOn = エンジンの aimHeldIn。段を問わない札の段 99) */
 const heldAny = (data: PatchData, it: StageItem, m: StageMod): boolean => aimHeldOn(data, it, { modId: m.modId, tier: 99 });
-/** 「ハズレ MOD」の名前で出ない物 (冒涜・未発現・クラフト・✦・木の手のエッセンスの MOD。エッセンスの MOD かは当たりの式 = エンジンの aimHits で見る) */
-export const namedMod = (m: StageMod, mid: MissAims, it: StageItem): boolean => !!(m.fractured || m.crafted || m.desecrated || m.unrevealed) || !isMissMod(m, mid, it);
+/**
+ * 「ハズレ MOD」の名前で出ない物 (発現した冒涜・クラフト・✦・木の手のエッセンスの MOD。エッセンスの MOD かは当たりの式 = エンジンの aimHits で見る)。
+ * 未発現の冒涜はネームレス (S-33n ②) なので入れない = 未発現だけが付いた手も「ハズレ MOD が付いた」に数える (⑦ R7)
+ */
+export const namedMod = (m: StageMod, mid: MissAims, it: StageItem): boolean => !m.unrevealed && (!!(m.fractured || m.crafted || m.desecrated) || !isMissMod(m, mid, it));
 /** before → after で新しく付いた MOD に名前の付いた物が無く、ハズレ MOD がある (S-33e2 ⑦ の「ハズレ MOD が付いた」) */
 export function missOnlyAdded(data: PatchData, doc: TreeDoc, before: StageItem, after: StageItem): boolean {
   const n = [...after.prefixes, ...after.suffixes].filter((m) => !heldAny(data, before, m));

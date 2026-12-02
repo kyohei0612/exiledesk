@@ -17,8 +17,7 @@ import { goalStones, midAims, placedAims, singleEleAims, stoneHeld, stonesOn } f
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
-import { lowTierAimOf } from "../../../services/simulator/tree/tree-low-tier"; import { aimFams } from "../../../services/simulator/tree/tree-junk-frame";
-import { useTree } from "./use-tree"; import { flag } from "../../../web/release-flags"; import { lowKindOf } from "./tree-low-kind";
+import { useTree } from "./use-tree"; import { flag } from "../../../web/release-flags";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
@@ -30,7 +29,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf, familyMarkOn } from "../../../services/simulator/tree/tree-family-mark";
-import { anyEleNameOf, familyKeepIds, goneNameOf, isFamilyMiss, isNamedMod, lowGoalOf } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
+import { anyEleNameOf, familyKeepIds, goneNameOf, isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -90,7 +89,8 @@ type MissOpts = { evenChosen?: boolean; cut?: ReadonlySet<string>; it?: StageIte
 export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): RowTag | null => {
   const mid = opts.evenChosen ? undefined : midAims(d, doc).find((a) => a.modId === m.modId);
   // 外れは中身が何でも同じ箱なので段の数は出さない (S-82b。オーナー 11-20「段はいらんね」)
-  if (mid && !opts.cut?.has(aimKey(mid))) return null;
+  // エッセンス / 合金の MOD はネームド: 印なし (☑ せずに付いた無限のエッセンスの能力値など) も「外れ MOD」にせず名前のまま外れの色 (S-33n2、⑦ R5)
+  if (mid && !opts.cut?.has(aimKey(mid))) return namedMissTag(d, doc, m, title, opts.it);
   // (S-27h、スイッチ goneTag) 残したい MOD を選ぶ手で ☑ されず外れになった完成形に無いエッセンスの MOD は、名前のまま + 「消えてもいい」(オーナー 11-27「狙いMODがハズレMODに代わるの意味わからんし」)
   if (mid && goneOn()) return goneTag(modText(m), title);
   // (S-33、スイッチ revealKeep) 発現した置き石も名前のある狙いと同じ: ☑ されずに外れになっても名前のまま + 「消えてもいい」(オーナー 11-28「ア＋イで」)
@@ -99,23 +99,8 @@ export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, 
   if (isNamedMod(d, doc, m, opts.it)) return namedMissTag(d, doc, m, title, opts.it);
   return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
 };
-/** (S-33e3 ④) 外れに数える名前の付いた MOD の行 = MOD の文と段のまま外れの色 (lowRow の other と同じ形) */
+/** (S-33e3 ④) 外れに数える名前の付いた MOD の行 = MOD の文と段のまま外れの色 (S-33n2) */
 export const namedMissTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, it?: StageItem): RowTag => ({ text: namedText(d, doc, m, it), tone: "bad", replace: true, title });
-/** 低い段の行の色 (r,g,b) = 薄い紫 (オーナー 11-28「紫で」、6 案の E) */
-const LOW_RGB = "205,182,245";
-/**
- * 完成形の狙い a の系統で a に当たらない MOD の行 (S-33g ④、スイッチ lowTierBranch。切ると前の札「外れ MOD (低ティア)」)。11-28 オーナー「狙いがT3ならT4以下ってまず左は表示して、
- * そのT4のMODを表示。で右側に低ティアMODって白色で書こうかそのMOD、ティア全て白で」:
- * low (同じ MOD の低い段) = 左「P<a の段 + 1> 以下」・その段の MOD の文・右に「低ティア MOD」を全部 1 色、乗せると付いた MOD の文。
- * other (同じ系統の別の MOD、a を塞ぐ) = MOD の文と段のまま外れのオレンジ、乗せると「同じ系統の別の MOD」
- */
-function lowRow(d: PatchData, t: RowTag, m: StageMod, a: Aim): RowTag {
-  if (!flag("lowTierBranch")) return { ...t, text: tr("外れ MOD (低ティア)", "Miss (low tier)") };
-  const goal = useTree().aimShort(a), mt = modText(m);
-  if (lowKindOf(d, m, a) === "other") return { ...t, text: mt, noTier: undefined, title: tr(`同じ系統の別の MOD (完成形の ${goal} を塞ぐ): ${mt}`, `Another mod of the same group (blocks the final target ${goal}): ${mt}`) };
-  const n = a.tier + 1;
-  return { text: useTree().aimShort({ ...a, tier: n }), tone: t.tone, replace: true, tierNo: tr(`${n} 以下`, `${n}-`), rgb: LOW_RGB, after: { text: tr("低ティア MOD", "Low-tier mod"), rgb: LOW_RGB }, title: tr(`完成形は ${goal}。付いたのは ${mt}`, `Final target is ${goal}; this item has ${mt}`) };
-}
 /** 行に外れ MOD の札を置く (完成形に無いエッセンスの MOD は置かない = 文のまま) */
 export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): void => { const t = missTag(d, doc, m, title, opts); if (t) out.set(m.modId, t); };
 /**
@@ -153,8 +138,8 @@ export function cutEssenceOf(d: PatchData, doc: TreeDoc, boxId: string, it: Stag
 export function keepablesOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
   return new Set([...keepBaseOf(d, doc, boxId, it), ...keepExtrasOf(d, doc, boxId, it)]);
 }
-/** (S-33e3 ⑧、スイッチ simFamily) 名前の付いた MOD (人が選んだ狙いの系統、名前のままオレンジ) のうち今までの候補に無い物。選べるが既定の ☑ には入れない (use-hand-keep の defaults) */
-export function keepExtrasOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
+/** (S-33n3 ②) 品のネームドのうち今までの候補 (keepBaseOf) に無い物 (エッセンスの同系統・☑ の無いまま付いた狙い・前の手で ☑ を外した物など)。選べて既定で ☑ (use-hand-keep の defaults) */
+function keepExtrasOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem): ReadonlySet<string> {
   const base = keepBaseOf(d, doc, boxId, it);
   return new Set([...familyKeepIds(d, doc, it)].filter((id) => !base.has(id)));
 }
@@ -260,22 +245,16 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     else if (isMissMod(m, miss, it)) {
       putMiss(d, out, doc, m, missWhy("このツリーの狙いに当たらない MOD", "Not one of this tree's target mods", mt), { cut, it });
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
-      const t = out.get(m.modId);
-      const low = t && !m.crafted ? lowGoalOf(d, doc, m) : undefined; // ネームドの例外「低ティア」(S-33n・S-33g ④)
+      // 完成形の見本の MOD が狙いの段より低く付いた物はネームレス =「外れ MOD」のまま (S-33n7・S-33n8、⑦ R2。前の紫の「低ティア MOD」の行はやめた)
       // フラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
-      // (S-33e3、スイッチ simFamily) 人が選んだ狙いと同じ系統の外れは名前のまま + 「同じ系統」の札 (数えは外れのまま、消えるまで名前を出す)。同じ MOD の低ティアの行 (lowRow の low) はそのまま
-      const fam = !!t && isFamilyMiss(d, doc, m, miss, it) && !(low && flag("lowTierBranch") && lowKindOf(d, m, low) === "low");
-      if (fam) out.set(m.modId, familyTag(d, doc, m, it));
-      else if (low) out.set(m.modId, lowRow(d, t!, m, low));
+      // (S-33n2) エッセンスと同じ系統の印なしは名前のまま + 「同じ系統」の札 (数えは外れ、消えるまで名前を出す)
+      if (out.get(m.modId) && isFamilyMiss(d, doc, m, miss, it)) out.set(m.modId, familyTag(d, doc, m, it));
     }
   }
   // 「打てない」の枝 (S-33e2、鍵 ec:) は、その名前の行に「同じ系統」の札 (打てなくしている行が分かるように。系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
   const ce = box?.id ? clashEssOf(doc.boxes[box.id]?.junkKey) : null;
   if (box?.id && ce) for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) out.set(m.modId, clashTag(ce, it, doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand?.currency === ce));
-  // 「<狙い> 低ティア MOD」の箱 (S-33g) は、段の足りない狙いの MOD を名前で出す (題の狙いがどれか分かるように)
-  const lt = box?.id ? lowTierAimOf(doc, doc.boxes[box.id]) : undefined; // 箱の鍵から狙いを引く
-  // (スイッチ lowTierBranch) 同じ MOD の低い段は「P4 以下 … 低ティア MOD」の行 (lowRow)、同じ系統の別の MOD は名前のまま
-  if (lt) { const fams = new Set(aimFams(d, lt)); for (const m of [...it.prefixes, ...it.suffixes]) if ([...fams].some((f) => famOn(d, m, f))) { if (flag("lowTierBranch") && lowKindOf(d, m, lt) === "low") out.set(m.modId, lowRow(d, { text: "", tone: "bad" }, m, lt)); else out.delete(m.modId); } }
+  // 前に作った「<狙い> 低ティア MOD」の箱 (S-33g ④) の行もほかと同じ: 低い段・同じ系統の別の MOD はネームレス =「外れ MOD」(S-33n7、⑦ R1・R2)
   return out;
 }
 /** (S-33e3) 同じ系統の外れの訳 (乗せた時の説明) */

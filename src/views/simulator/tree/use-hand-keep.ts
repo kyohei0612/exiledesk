@@ -15,12 +15,12 @@ import { isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 /** 同じ MOD の何番目かの印 (S-27g) */
 export const NTH = ["①", "②", "③", "④"];
-import { keepAskOf, keepChoicesOf, keepDefaultOf } from "./tree-hand-plan";
+import { keepAskOf, keepChoicesOf } from "./tree-hand-plan";
 import { aimOpts, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { useTree } from "./use-tree";
 import { modText } from "../../../i18n/lang";
-import { keepablesOf, keepExtrasOf, namedText } from "./tree-row-tags";
+import { keepablesOf, namedText } from "./tree-row-tags";
 import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut, revealKeepOn, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
@@ -32,7 +32,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const t = useTree();
   /** 消去 (全部消えてよい = 消去の箱を並べる、全部は残せない) か */
   const isRemove = computed(() => !!o.held.value && effectOf(o.held.value) === "remove");
-  /** パーフェクトエッセンス (付く MOD が決まった入れ替え): ☑ しなかった MOD も外れにせず、☑ が無ければ消えた MOD ごとに枝 (S-29 のエッセンスの枝、11-07) */
+  /** パーフェクトエッセンス (付く MOD が決まった入れ替え): ☑ が 1 つも無ければ消えた MOD ごとに枝 (S-29 のエッセンスの枝)。☑ しなかった MOD は印なし (例外なし、S-33n5 ①) */
   const isSwap = computed(() => isSwapEssenceKey(o.held.value));
   /** 比べる相手 (削減の差し替えで見る欲しい MOD) = カードの見本の ☑ の印の札 (枠を作る所・猿の口 planPick と同じ) */
   const wanted = (d: PatchData, it: StageItem): ReturnType<typeof aimedList> => aimedList(d, t.doc.value, aimedNow(d, it));
@@ -75,21 +75,19 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   /** 残したい MOD の欄を出すか = 聞く手で、選べる狙いが 1 つ以上 (0 なら欄を出さず全部消えてよい) */
   const show = computed(() => ask.value && picks.value.length > 0);
   /**
-   * 消える手の既定 = 持っている狙い (カードの見本の ☑ の印。完成形に無いエッセンスの MOD は外れなので残す側に入れない = S-33c、11-07)。
-   * 消去の既定 = 外れ MOD 以外の選べる候補を全部 ☑ (S-27、11-24 オーナー「残すMODデフォでは外れMOD以外のMODをチェック付けてほしい」)。
-   * 消去は全部の候補を残せないので、候補に外れ MOD が無い (選べる候補 = 消えうる MOD 全部) 時は ☑ 無し
+   * ☑ の既定 (S-33n3 ②、⑦ R1・R10): 候補に出たネームドは全部最初から ☑ (完成形の狙い・エッセンス / 合金の MOD・置き石・足した狙い・エッセンスの同系統・
+   * パーフェクトエッセンスの前から付いていた物・☑ の無いまま付いた狙い・前の手で ☑ を外した物みな同じ。例外を作らない)。
+   * 全部 ☑ すると何も残せない消去 (候補に外れ MOD が無い消去) だけは ☑ 無し (=「全部消えてよい」) から。同じ MOD の ② 以降は完成形で要る数まで (S-27g)。
+   * 既定は新しく手の窓で持った時だけ (置いてある手・保存したレシピの ☑ は変えない = touched)
    */
   const defaults = (): string[] => {
     const d = s.data.value;
     if (!d) return [];
-    // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォで完成形にいる数はまじで正論だね」)
+    // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォでチェック完成形にいる数はまじで正論だね」)
     const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
-    // (S-33e3 ⑧、スイッチ simFamily) 選べる同じ系統の MOD は既定の ☑ に入れない (数えは外れ。☑ した時だけ残す)
-    // 「いずれか」が取った元素耐性 (札 anyEle の候補) は同じ系統でなく狙いそのものなので既定の ☑ に入れる (S-27、12-02 オーナー OK。前は系統に数えて落ちた)
-    const fam = o.item.value ? [...keepExtrasOf(d, t.doc.value, o.boxId, o.item.value)].map((id): Aim => ({ modId: id, tier: 99 })) : [];
-    const base = picks.value.filter((c) => !!c.aim.anyEle || !fam.some((a) => sameAimMod(d, a, { modId: c.mod.modId, tier: 99 }))); // 同じ MOD かはエンジンの当て方 (sameAimMod)
-    if (isRemove.value) return base.length < choices.value.length ? base.filter((c) => (c.aim.nth ?? 1) <= need(c.aim)).map((c) => aimKey(c.aim)) : [];
-    return keepDefaultOf(choices.value, aimedNow(d, o.item.value), stoneAims(d, t.doc.value), need).map(aimKey);
+    const base = picks.value.filter((c) => !c.mod.unrevealed && (c.aim.nth ?? 1) <= need(c.aim));
+    if (isRemove.value && picks.value.length >= choices.value.length) return [];
+    return base.map((c) => aimKey(c.aim));
   };
   /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (S-27f) */
   const lone = computed(() => !isRemove.value && !ask.value && choices.value.length === 1);
