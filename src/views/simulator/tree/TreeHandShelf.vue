@@ -319,7 +319,7 @@ const goneNow = computed((): number => {
 });
 /** この箱の見本に打てない手は確定させない (tree-hand-plan の problemOf) */
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
-const problem = computed((): string | null => (runePick.value ? null : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, hand.value, hitAims.value, preCat.value, preFill.value) : null));
+const problem = computed((): string | null => (runePick.value ? null : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value, preCat.value, preFill.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
 const redoNote = computed((): string => { const r = props.current && hand.value ? redoGoneOf(toRaw(t.doc.value), props.boxId) : null; return !r?.mates ? "" : tr(`・兄弟 ${r.mates} 箱も同じ手に替わり、兄弟の木 (その下の手 ${r.hands} 個) も消える`, ` · ${r.mates} sibling box${r.mates > 1 ? "es" : ""} switch to this craft too, and their trees (${r.hands} craft${r.hands === 1 ? "" : "s"} below) are removed`); }); // 替え直す兄弟 (S-190d ④)
 const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(S-65c5)
 /**
