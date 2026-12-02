@@ -1,0 +1,50 @@
+/**
+ * tree-gone-named.ts — 残したい MOD を選ぶ手 (消去・カオスなど) で ☑ を外した名前の MOD を、その手の次の箱で「<MOD 名> + 消えてもいい」で出す
+ * (S-33e3 の続き 仮、スイッチ goneNamed。オーナー 12-02)。中身の数え (箱の鍵) は外れのまま、ここは行の札だけ。
+ * ☑ を外した MOD は外れに数えるので、乱数の外れが残った人と同じ箱にまとまり、見本がその人だと「外れ MOD」だけが出て ☑ を外した MOD の行がどこにも無かった。
+ * - 見本に ☑ を外した MOD が残っていれば、その行を名前 + 「消えてもいい」(前は名前のまま外れの色だけ = namedMissTag)
+ * - 見本で消えていれば、同じ側の「外れ MOD」の行 1 つを ☑ を外した MOD の名前 + 「消えてもいい」で出す (箱の中では外れ 1 つ = どちらが残っても同じ箱)
+ * 呼ぶのは箱のカードの組み立て 1 か所 (box-card の cardFor)。
+ */
+import type { PatchData, StageItem, StageMod } from "../../../services/craft-stage/engine";
+import { cardTierName } from "../../../services/craft-stage/tier-rank";
+import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
+import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
+import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
+import { flag, type Flag } from "../../../web/release-flags";
+import { modText, tr } from "../../../i18n/lang";
+import { goneTag, keepablesOf } from "./tree-row-tags";
+
+/** スイッチ goneNamed (読むのはここ 1 か所。名前を release-flags-list の FLAGS に足したら `as Flag` を外す) */
+export const goneNamedOn = (): boolean => flag("goneNamed" as Flag);
+
+/** 乱数の外れの行の札 (missTag の最後の形 = 「外れ MOD」の名前、段は出さない) */
+const plainMiss = (t: RowTag | undefined): boolean => !!t && !!t.replace && !!t.noTier && t.tone === "bad" && t.text === tr("外れ MOD", "Miss");
+
+/** 箱 boxId の親の手が残したい MOD を選ぶ手なら、その手で ☑ を外した名前の MOD (親の見本の MOD) */
+function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): StageMod[] {
+  const b = doc.boxes[boxId], p = b?.parent ? doc.boxes[b.parent] : undefined, keep = p?.hand?.keep;
+  if (!p || !keep) return [];
+  const px = shapeSampleWithNote(d, doc, p.id).item, ids = keepablesOf(d, doc, p.id, px);
+  return [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 })));
+}
+
+/** 札 tags に ☑ を外した名前の MOD の「消えてもいい」を足した物 (スイッチの外・当てはまらない箱はそのまま) */
+export function goneNamedTags(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> {
+  if (!goneNamedOn()) return tags;
+  const dropped = droppedOf(d, doc, boxId);
+  if (!dropped.length) return tags;
+  const out = new Map(tags), mods = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !m.unrevealed), used = new Set<StageMod>();
+  for (const x of dropped) {
+    const here = mods.find((m) => sameAimMod(d, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 }));
+    if (here) { used.add(here); out.set(here.modId, goneTag(modText(here))); continue; }
+    // 見本では消えている: 同じ側の乱数の外れの行 1 つを ☑ を外した MOD の名前で (段もその MOD の段)
+    const r = mods.find((m) => m.side === x.side && !used.has(m) && plainMiss(out.get(m.modId)));
+    const mt = modText(x), g = goneTag(mt, tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked in the keep list (may go; counts as a miss): ${mt}`));
+    if (!r || !g.replace) continue;
+    used.add(r);
+    out.set(r.modId, { ...g, tierNo: cardTierName(d, x).replace(/^T/, "") });
+  }
+  return out;
+}

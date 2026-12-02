@@ -13,6 +13,7 @@ import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sampl
 import { fixedValues } from "./tree-fixed-values";
 import { routeRowTags, treeRowTags } from "./tree-row-tags";
 import { failRuneFreeAt } from "../../../services/simulator/tree/tree-judge";
+import { goneNamedTags } from "./tree-gone-named";
 
 export interface CardOpts {
   /** 札を引く箱 (無ければ doc.boxes[boxId]。PC の箱は自分の props.box を渡す) */
@@ -29,7 +30,8 @@ export interface BoxCard extends Card { sample: StageItem; note: string | null }
 export function cardFor(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem, opts: CardOpts = {}): Card {
   const item = fixedValues(d, doc, it, boxId);
   const b = opts.box ?? doc.boxes[boxId];
-  const tags = treeRowTags(d, doc, b?.unwanted ?? [], item, b), shown = opts.routeNames ? routeRowTags(d, doc, item, tags) : tags;
+  // (スイッチ goneNamed) 残したい MOD の手で ☑ を外した名前の MOD は次の箱で名前 + 「消えてもいい」(tree-gone-named)
+  const tags = goneNamedTags(d, doc, b?.id ?? boxId, item, treeRowTags(d, doc, b?.unwanted ?? [], item, b)), shown = opts.routeNames ? routeRowTags(d, doc, item, tags) : tags;
   // 削減の手前の枠 (S-65c ⑧): 比べる相手 と外れ MOD の ▼ ＝ ▲。木の箱・スマホの道・次に打つ手の窓 (TreeHandShelf) で同じ所 (11-10 オーナー「ここでもリンクさせてくれ」。前は箱のカードだけで窓のカードに出なかった)
   return { item, tags: lvRowTags(d, doc, boxId, item, shown) };
 }
