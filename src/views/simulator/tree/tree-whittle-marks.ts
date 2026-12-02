@@ -13,6 +13,7 @@ import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whit
 import { headBands } from "../../../services/simulator/tree/tree-band";
 import { frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { tr } from "../../../i18n/lang";
+import { missTag } from "./tree-row-tags"; // 行の札は表 1 枚 (S-33n9)
 import { flag, type Flag } from "../../../web/release-flags";
 
 /** (S-65c9、スイッチ whittleGone) 比べる相手の行の札 = 次の削減でその MOD がどうなるか (枠の組ごと) */
@@ -47,7 +48,8 @@ export function lvRowTags(data: PatchData, doc: TreeDoc, id: string, item: Stage
   const junk = low(loose.filter((m) => isMissMod(m, miss, item))), want = low(loose.filter((m) => !isMissMod(m, miss, item)));
   if (!junk || !want) return tags;
   const out = new Map(tags), L = LOOK[c];
-  const jt = out.get(junk.modId) ?? { text: tr("外れ MOD", "Miss mod"), tone: "bad" as const, replace: true };
+  // 外れに数えた行に札が無い時 (印ありで名前のふつうの表示の行) も表 (S-33n9) の「ふつうの箱」の印なしで出す = ネームドは名前 + 外れの色、ネームレスは「外れ MOD」(段 4 の洗い: 前はネームドも「外れ MOD」と出た)
+  const jt = out.get(junk.modId) ?? missTag(data, doc, junk, tr("削減の比べで外れに数える MOD", "Counted as a miss for whittling"), { it: item, at: id }) ?? { text: tr("外れ MOD", "Miss mod"), tone: "bad" as const, replace: true, noTier: true };
   // 帯で見せる「MOD レベルごとの設定」の箱 (S-65c ⑫) は、外れの MOD レベルが帯ごとに分かれるので組の字でなく「MOD レベルごとの枝へ」
   // (11-11 オーナー「今カオス削減打つ枠に低いレベルってなってるけどここはMODLv事の枝へって表記でおｋ」。結果の箱・打たない枠のハズレの札はそのまま)
   const head = !viaSeen && headBands(doc, id).length > 1;

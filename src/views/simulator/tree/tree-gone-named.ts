@@ -17,6 +17,7 @@ import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
 import { goneTag, keepablesOf, keepCandsAt, missTag, namedText } from "./tree-row-tags"; // 札は表 1 枚 (S-33n9) の列「☑ を外した手の次の箱」「まとめ / ↩ 先とその下」
 import { aimedOfCard } from "../../../services/simulator/tree/tree-judge";
+import { eleClaimedOf } from "../../../services/simulator/tree/tree-keep";
 import { rowVerdictOf, type Scene } from "../../../services/simulator/tree/tree-row-verdict";
 
 /** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (S-33n・S-33e3 ⑨) */
@@ -34,7 +35,10 @@ function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): { px: StageItem |
   // オーナー 12-02「この光お告げで消したときになんで全部消えてもいい表記になるのか」: 消えない名前の 4 行まで「消えてもいい」になった)
   const cands = keepCandsAt(d, doc, p.id, px);
   if (cands.length <= 1) return { px, mods: [] };
-  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && cands.includes(m) && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
+  // 「いずれか」の ☑ (keep の札は番号つき) はその本が取った元素耐性を残した = 外していない (S-10h2 ①、tree-keep の eleClaimedOf と同じ結び)。
+  // 前は札の番号と品の MOD の番号が合わず、☑ した「いずれか」まで次の箱で「消えてもいい」と出た (段 4 の洗い)
+  const claimed = eleClaimedOf(d, doc, px), keptEle = new Set(keep.flatMap((a) => (a.anyEle && claimed.get(a.anyEle) ? [claimed.get(a.anyEle)!] : [])));
+  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && cands.includes(m) && !keptEle.has(m) && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
 }
 
 /** 箱に持ち込まれた印なしのネームド 1 つ (x = 元の品 px の MOD、scene = 表の列: ☑ を外した手の次の箱 / まとめ・↩ 先とその下) */

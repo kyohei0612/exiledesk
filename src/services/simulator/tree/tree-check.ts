@@ -21,6 +21,7 @@ import { judgeMemo } from "./tree-judge";
 import { canPlay } from "./tree-judge-link";
 import { modText, tr } from "../../../i18n/lang";
 import { eleDailyText } from "./tree-ele-any";
+import { rowVerdictOf } from "./tree-row-verdict"; // ✦ の名前は札の表 1 枚 (S-33n9)
 import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
 import { backToUnset } from "./tree-strip-fold";
@@ -225,8 +226,9 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
         if (!fixed.length || limitOf(rare, side) - fixed.length >= want) continue;
         stuckFix.add(b.id);
         const sideJa = side === "prefix" ? "プレフィックス" : "サフィックス", sideEn = side === "prefix" ? "prefix" : "suffix";
-        const fixedText = fixed.map((m) => eleDailyText(data, doc, m.modId, modText(m))); // デイリーの「いずれか」の木は元素の語を「いずれかの元素耐性」に (S-10h3 ③)
-        add(b.id, "fixedFull", tr(`固定された外れ MOD (${fixedText.join("・")}) で${sideJa}の枠が足りず、完成の狙い ${want} つが入りきらない (固定は消せないので、この枝は完成できない)`, `A fixed (fractured) miss mod (${fixedText.join(", ")}) leaves too few ${sideEn} slots for the ${want} final target(s) (fractured mods can't be removed, so this branch can never finish)`));
+        // 名前は表 (S-33n9) の列「✦ で固定」: ネームドは名前、ネームレスは「外れ MOD」(名前も値も出さない、S-33n7。段 4 の洗い: 前は乱数の MOD の文を出した)
+        const fixedText = fixed.map((m) => rowVerdictOf({ data, doc, it: item, at: b.id, marks: null, scene: "fixed" }, m).kind === "named" ? eleDailyText(data, doc, m.modId, modText(m)) : tr("外れ MOD", "miss mod")); // デイリーの「いずれか」の木は元素の語を「いずれかの元素耐性」に (S-10h3 ③)
+        add(b.id, "fixedFull", tr(`外れに数える固定された MOD (${fixedText.join("・")}) で${sideJa}の枠が足りず、完成の狙い ${want} つが入りきらない (固定は消せないので、この枝は完成できない)`, `Fixed (fractured) mods counted as misses (${fixedText.join(", ")}) leave too few ${sideEn} slots for the ${want} final target(s) (fractured mods can't be removed, so this branch can never finish)`));
         break;
       }
     }
