@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| essFamilyRows: MOD 一覧のエッセンスを同じファミリーの表に (まとめた行も MOD ごとにエッセンスの札)・見出しの「出やすさ」を「確率」に・案内の札の光を消す・MOD 名の吹き出しの上も 1 MOD 1 行で「同一ファミリー」/「その他同一ファミリー」(U-12r3) | 1ee71872f | MOD 一覧のエッセンスの欄で、同じ系統のエッセンス (レッサー・通常・グレーターなど) を 1 つ 1 行の表で全部見せるようにしました。「出やすさ」の表示を「確率」に変え、MOD 名の吹き出しも 1 MOD 1 行で見やすくしました | The Mod List now shows every essence of the same family (Lesser, regular, Greater and more) as its own row in the Essence section. "Weight" is now labeled "Chance", and the mod name tooltip lists one mod per line |
 | スイッチ無しの直し: シミュ・デイリーの木で、接尾が埋まったマジックに増強を打つ時、接尾の「いずれかの元素耐性」が ☑ できた (要望 19accfbd) | 4603efa36 | シミュレーター・デイリーの木で、サフィックスが埋まったマジックアイテムに増強のオーブを打つ時、付かない「いずれかの元素耐性」を狙う MOD に選べた不具合を直しました | Fixed the Simulator and Daily trees letting you pick "any elemental resistance" as a target for an Orb of Augmentation on a magic item whose suffix slot was already full |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
