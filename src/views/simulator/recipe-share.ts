@@ -1,7 +1,7 @@
 /**
  * recipe-share.ts — クラフトの道 (ツリー) のレシピを URL で渡す・URL から開く (2026-10-18 オーナー「ファイルじゃなくて URL から始めるようにする予定、シェア機能」)。
  * 木を縮めて URL の # に全部乗せる。# はサーバーに送られないので、サーバーも KV も使わない (エミュレーターの共有 share.ts と同じ形)。
- * 開いた人は木のレシピに足して、クラフトの道で開く。旧シミュレーターのレシピ (v 1) は工程ページと一緒に 10-22 に消した
+ * 開いた人はクラフトの道で開く (一覧へは足さない、保存は人が押した時だけ = S-100c)。旧シミュレーターのレシピ (v 1) は工程ページと一緒に 10-22 に消した
  */
 import { nextTick, ref } from "vue";
 import { SIM_LOCKED } from "../../state/craft-stage";
@@ -13,7 +13,7 @@ import { migrateTreeDoc } from "../../services/simulator/tree/tree-migrate";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
 import { craftStage } from "../../state/craft-stage";
 import { addTreeRecipe, removeTreeRecipe, sameTree, setCurrentTreeRecipe, treeRecipes } from "../../state/simulator/tree-recipes";
-import { DEV_BUILD, flag } from "../../web/release-flags";
+import { DEV_BUILD } from "../../web/release-flags";
 import { treeLoading } from "./tree/use-tree-open";
 import { recipeCardOf } from "./recipe-card";
 import { DEV_RECIPES } from "./dev-recipes";
@@ -24,7 +24,6 @@ import { setMapFold } from "./phone/map-fold";
 import { tr } from "../../i18n/lang";
 import { simAct } from "../../web/track";
 import { RECIPE_UNREADABLE, recipeOpenFailed } from "../../state/for-share/sim-links";
-import { roomFull } from "../../state/simulator/tree-room";
 
 /** URL の # の頭 */
 const RECIPE_SHARE_PREFIX = "#recipe=";
@@ -143,7 +142,7 @@ export function newerHands(_t: TreeDoc): string[] {
 export const sharedNewer = ref<string[]>([]);
 export const closeNewer = (): void => { sharedNewer.value = []; };
 
-/** 今の URL の # にレシピがあれば、保存したレシピに足して (同じ中身があればそれを使う)、そのレシピでシミュレーターを始める */
+/** 今の URL の # にレシピがあれば、そのレシピでシミュレーターを始める (同じ中身の保存したレシピがあればそれ、一覧へは足さない = S-100c) */
 export async function openSharedRecipe(): Promise<void> {
   if (!location.hash.startsWith("#recipe=")) return;
   const m = /^#recipe=([A-Za-z0-9_-]+)$/.exec(location.hash);
@@ -181,29 +180,29 @@ async function shortCodeOf(id: string): Promise<string | null> {
 }
 
 /**
- * レシピの中身 (縮めた物) を開く: 保存したレシピに足して (同じ中身があればそれを使う)、そのレシピでシミュレーターを始める。
+ * レシピの中身 (縮めた物) を開く: 同じ中身の保存したレシピがあればそれを、無ければ保存していない木のままシミュレーターを始める (一覧へは足さない、S-100c)。
  * 読めない時は false (ベースを選ぶページの「URL を貼る欄」から呼ぶ。2026-10-21 オーナー「ここはレシピ URL 入力もしくは保存されてるレシピをプルダウン」)
  */
 async function openRecipeCode(code: string): Promise<boolean> {
   if (SIM_LOCKED) return false;
   try {
     const p = (await unpackJson(code)) as Partial<PackedTree>;
-    // ツリーのレシピ: 保存したレシピに足して (同じ中身があればそれ)、クラフトの道で開く
+    // ツリーのレシピ: 同じ中身の保存したレシピがあればそれ、無ければ保存していない木でクラフトの道を開く
     if (p && p.v === 2) {
       // 古い版の木は今の形へ読み替える (読めない箱は要確認の印で残す、tree-migrate)
       const t = migrateTreeDoc((p as PackedTree).t)?.doc;
       if (!t) return false;
       sharedNewer.value = newerHands(t);
-      // (S-101b ②) レシピが 15 個ある時は一覧へ足さずに開く (同じ中身があればそれ)。開いた木は「保存していない」のまま = 離れる時は今どおり聞く
-      // (スイッチ dailyRecipePeek、オーナー 12-01) デイリーの順位から開く木 (dailyPast がある木) も一覧へ足さずに開く = 開いただけで「自分のレシピ」に入れない
-      if ((roomFull() || (flag("dailyRecipePeek") && !!t.dailyPast)) && !treeRecipes.value.some((r) => sameTree(r.tree, t))) {
+      // (S-100c、オーナー 12-02「保存ボタンを押さない限り自動保存されない」) 共有のレシピは一覧へ足さずに開く (同じ中身が一覧にあればそれを開く)。
+      // 開いた木は「保存していない」のまま = 離れる時は今どおり聞く (前は 15 個ある時 S-101b ② とデイリーの順位 D-50b2 だけ足さず、ほかは開いただけで一覧に足していた)
+      const tr2 = treeRecipes.value.find((r) => sameTree(r.tree, t));
+      if (!tr2) {
         setCurrentTreeRecipe(null);
         useTree().open(t, true);
         openTreePage();
         logRecord("tree_recipe_shared", t.picks ? { picks: t.picks.length } : { boxes: Object.keys(t.boxes).length });
         return true;
       }
-      const tr2 = addTreeRecipe(String((p as PackedTree).n ?? ""), t);
       setCurrentTreeRecipe(tr2.id);
       useTree().open(tr2.tree, true);
       // 開いて見ただけなら離れる時に保存を聞かない (S-03c)

@@ -120,7 +120,7 @@ export function fromBuilt(tree: TreeDoc): TreeDoc | null {
 }
 /**
  * (スイッチ recipeFrozen、S-104g ⑥) 今の決まりで組み直しても出す木が同じと分かった古い写しの鍵 (版・打ち方の指紋・木の字数と指紋)。
- * 手元の保存したレシピの写しは版を今の版に書き直す (tree-recipes の freshenBuilt、次からは組み直さず開く)。共有の写しは書かない = 次に開いた時はまた裏で比べる
+ * 保存したレシピ・共有の写しは書き直さない (S-100c、12-02) = 次に開いた時はまた裏で比べる
  */
 const sameOld = ref<ReadonlySet<string>>(new Set());
 const oldKey = (b: TreeBuilt): string => { const s = JSON.stringify(b.doc); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `${b.v}\n${b.rec}\n${s.length}:${h}`; };

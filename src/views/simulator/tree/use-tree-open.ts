@@ -8,8 +8,7 @@ import type { ShallowRef } from "vue";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { rebuildInSteps } from "./tree-rebuild";
-import { DEV_SERVE_BUILD, fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
-import { keepBuilt } from "../../../state/simulator/tree-recipes";
+import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
 import { checkOldSame } from "./tree-old-same";
 import { staleAnnulOuts } from "./tree-stale-outs";
 
@@ -70,8 +69,6 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
     const copy = copy0 && !staleAnnulOuts(data, copy0).length ? copy0 : null;
     if (no === openNo) done = past ?? copy ?? (await rebuildInSteps(data, tree, () => {}, () => no === openNo));
     if (done) markDailyPast(tree, done, !past);
-    // (S-104b ⑦) 開発の画面は、保存したレシピを組み直したらその写しをレシピに付ける (次からは組み直さず開く。共有 URL から足したレシピも)
-    if (DEV_SERVE_BUILD && done && !past && !copy && !fresh && no === openNo) keepBuilt(tree0, done);
   } finally {
     if (no === openNo) {
       doc.value = openFrom!; openFrom = null; treeLoading.value = false;
