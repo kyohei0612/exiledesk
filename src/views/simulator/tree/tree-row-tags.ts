@@ -29,7 +29,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf, familyMarkOn } from "../../../services/simulator/tree/tree-family-mark";
-import { anyEleNameOf, familyKeepIds, goneNameOf, isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
+import { anyEleNameOf, familyKeepIds, goneNameOf, isFamilyMiss, isNamedMod, modKindOf } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -231,6 +231,8 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     // 比べるのは完成の狙い全部 (✦ で始まった狙いは道の当たりに無いので、道の狙いで見るとスペル +3 ✦ まで外れになった、10-28 見張り)
     // デイリーの「いずれか」のお題の木 (S-10h3 ②) は外れのホバーの文も元素の語を「いずれかの元素耐性」に
     const mt = eleDailyText(d, doc, m.modId, modText(m));
+    // ✦ で固定したネームド (完成形に無いエッセンス / 合金の MOD・その系統など) は名前のまま外れの色 (✦ は種類を変えない、S-33n7。オーナー 12-02)
+    if (m.fractured && isMissMod(m, goalMiss, it) && familyMarkOn() && modKindOf(d, doc, m, it, at).kind === "named") { out.set(m.modId, namedMissTag(d, doc, m, tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`), it)); continue; }
     if (m.fractured && isMissMod(m, goalMiss, it)) { putMiss(d, out, doc, m, missWhy("固定された外れ MOD", "Fixed (fractured) miss mod", mt, ["固定", "fractured"]), { evenChosen: true }); continue; }
     if (m.unrevealed) continue;
     // ✦ の当たりは文のまま。ただし完成形の「いずれか」が取った ✦ の元素耐性 (「いずれか」を ✦ フラクチャーで付けた形) は下と同じ「いずれかの元素耐性 (段の幅)」(S-10h2 ④)。デイリーの「いずれか」の木の元素耐性も札に

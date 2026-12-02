@@ -7,7 +7,7 @@
  *   印なしも名前のまま外れの色 (S-33n2、札 tree-row-tags の namedMissTag・familyTag)、消える手の候補で最初から ☑ (S-33n3 ②、familyKeepIds)。
  *   決め済みの例外は S-33n6 の 2 つだけ (「いずれか」の札 = anyEleNameOf、「打てない」の道の印 = pathMarkOf)。
  * ネームレス = それ以外 (why "random"。完成形の見本の MOD が低い段で付いた物も)。何の MOD かは見ず側ごとの数だけ (S-33n8)。
- *   ✦ (why "fixed") と未発現 (why "veiled") は名前の付け替えをしない別の枠 (S-61・S-60)。
+ *   ✦ (why "fixed") は種類を変えない (ネームドの ✦ はネームド、12-02)。未発現 (why "veiled") は名前の付け替えをしない別の枠 (S-61・S-60)。
  * 当たるかは外れの式 1 本 (tree-miss の isMissMod)。エンジンは変えない (G-06)
  */
 import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
@@ -47,8 +47,9 @@ export interface ModKind {
 export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null, at?: string): ModKind {
   if (m.unrevealed) return { kind: "miss", why: "veiled", family: null };
   const aim = !isMissMod(m, chosenMiss(data, doc), it);
-  if (m.fractured) return { kind: aim ? "named" : "miss", why: "fixed", family: null };
   const family = chosenFamilyOf(data, doc, m, at);
+  // ✦ は MOD の種類を変えない (オーナー 12-02「ネームドがネームレスになるルールって存在しなくない？」): ネームドを ✦ で固定した物はネームドのまま、ネームレスの ✦ だけ外れ (S-33n7)
+  if (m.fractured) return { kind: aim || family ? "named" : "miss", why: "fixed", family };
   if (aim) return { kind: "named", why: "aim", family };
   return family ? { kind: "named", why: "family", family } : { kind: "miss", why: "random", family: null };
 }
