@@ -187,6 +187,11 @@ export function sceneJa(context: unknown): string {
   const st = typeof d?.state === "string" ? DAILY_STATE_JA[d.state] ?? "" : "";
   return [head + (day ? ` ${day}` : ""), st].filter(Boolean).join(" · ");
 }
+/** 送った時の版 (context.version)。無ければ ""。追加の報告 (返事への返事・後から足した画像) の通知にも出す (2026-12-02 オーナー「追加で送ってきてくれた報告にどのバージョンで送ってきたか通知もしてくれ」) */
+export function versionTag(context: unknown): string {
+  const v = (context as { version?: unknown } | null)?.version;
+  return typeof v === "string" && /^[\w.+-]{1,20}$/.test(v) ? `v${v}` : "";
+}
 export function stateLine(context: unknown): string {
   if (!context || typeof context !== "object") return "";
   const hasSummary = Array.isArray((context as { summaryJa?: unknown }).summaryJa) && ((context as { summaryJa: unknown[] }).summaryJa.length > 0);
@@ -246,7 +251,8 @@ export async function notifyDiscord(webhook: string, fb: Feedback, fetchFn: Fetc
     // 短く (2026-10-12 オーナー「長くなるから打った手・最後の手・状態・流れはいらない、JSON だけでいい」): 作っている物と今の MOD・PC かスマホか・エラーだけ。手順と流れは添付の JSON に
     ...sumLines.filter((l) => !/^(打った手|最後の手)/.test(l)),
     // 送った画面と PC / スマホ (U-05e。scene の無い前の版は PC / スマホだけ)
-    sumLines.length ? [sceneJa(fb.context), deviceJa(fb.context)].filter(Boolean).join(" · ") : state ? `状態: ${state}` : "",
+    // 版 (v0.1.x) は要約がある時もここに出す (要約があると状態の行が出ず、返事への返事などで版が見えなかった)
+    sumLines.length ? [versionTag(fb.context), sceneJa(fb.context), deviceJa(fb.context)].filter(Boolean).join(" · ") : state ? `状態: ${state}` : "",
     firstErr ? `直近のエラー: ${String(firstErr).slice(0, 160)}` : "",
   ].filter(Boolean).join("\n").slice(0, 1900) + `\n-# 要望の id ${fb.id}${reply}`;
   try {

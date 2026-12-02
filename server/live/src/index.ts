@@ -27,7 +27,7 @@ import { buildState } from "./state";
 import { fetchTwitch, fetchTwitchAvatars, getAppToken, twitchChannels } from "./twitch";
 import { fetchYoutube, fetchYoutubeAvatars, type Latest, youtubeChannels } from "./youtube";
 import { getImage, MAX_IMAGES, notifyImagesDiscord, parseImages, pruneImages, saveImages } from "./feedback-images";
-import { allowIp, allowTreeStop, FEEDBACK_ID_RE, isTreeStopBug, getFeedback, getReplies, listFeedback, notifyDiscord, parseFeedback, saveFeedback, saveReply, type Feedback } from "./feedback";
+import { allowIp, allowTreeStop, FEEDBACK_ID_RE, isTreeStopBug, getFeedback, getReplies, listFeedback, notifyDiscord, parseFeedback, versionTag, saveFeedback, saveReply, type Feedback } from "./feedback";
 import { DATASET, parseBatch, sql, usersBetween, writeEvents } from "./events";
 import { dayLogs, saveLog } from "./logs";
 import { pruneLogsDaily } from "./logs-prune";
@@ -230,7 +230,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
 
 (画像と一緒に) ${text}`;
     await saveFeedback(env.LIVE, fb);
-    if (env.DISCORD_WEBHOOK) ctx.waitUntil(notifyImagesDiscord(env.DISCORD_WEBHOOK, fb.id, text, im.images, fetch));
+    if (env.DISCORD_WEBHOOK) ctx.waitUntil(notifyImagesDiscord(env.DISCORD_WEBHOOK, fb.id, text, im.images, fetch, versionTag(fb.context)));
     return json({ ok: true }, 200, CORS);
   }
   // 要望への返事を書く (オーナー側だけ): { id, text, en?, version? }

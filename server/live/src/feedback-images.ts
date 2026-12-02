@@ -65,10 +65,10 @@ export function appendImages(form: FormData, images: readonly ImageIn[], fbId: s
 }
 
 /** 後から足された画像を Discord に流す */
-export async function notifyImagesDiscord(webhook: string, fbId: string, text: string, images: readonly ImageIn[], fetchFn: Fetch): Promise<boolean> {
+export async function notifyImagesDiscord(webhook: string, fbId: string, text: string, images: readonly ImageIn[], fetchFn: Fetch, version = ""): Promise<boolean> {
   try {
     const form = new FormData();
-    form.append("payload_json", JSON.stringify({ content: `**🖼 画像が届きました** · id ${fbId}${text ? `\n${text.slice(0, 1200)}` : ""}`, allowed_mentions: { parse: [] } }));
+    form.append("payload_json", JSON.stringify({ content: `**🖼 画像が届きました** · id ${fbId}${version ? ` · ${version}` : ""}${text ? `\n${text.slice(0, 1200)}` : ""}`, allowed_mentions: { parse: [] } }));
     appendImages(form, images, fbId, 0);
     const r = await fetchFn(webhook, { method: "POST", body: form });
     return r.ok;
