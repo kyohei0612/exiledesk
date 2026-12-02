@@ -388,6 +388,8 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     ecMemo.set(id, out);
     return out;
   };
+  /** (S-33e2 ⑧、12-02) 人の行き先も印を見る: 「打てない」の道の箱へは塞ぐ MOD が残る人だけ (エンジンの E-56 = clashOn) */
+  const ecFits = (item: StageItem, to: string): boolean => { const e = clashEssOf(ecOf(to) ?? undefined); return !e || clashOn(data, item, e); };
   /** 箱の作れる見本 (代表の品 1 つ) */
   const samples = (id: string): Array<{ seed: number; item: StageItem }> => { const f = frameAt(id); return f ? [{ seed: 1, item: f.item }] : []; };
   /** 箱の中身 (ふだんの比べ = 冒涜の発現済みの数を落とす。光のお告げの手のある箱と比べる時は full) */
@@ -468,7 +470,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     },
     fitsItem(item, aimed, to) {
       const m = craftRoom(item), b = setFor(to, to, m);
-      return (!b || b.has(keyFor(to, own(contentOf(data, doc, item, aimed)), m))) && lvFits(item, aimed, to) && bq(item, to);
+      return (!b || b.has(keyFor(to, own(contentOf(data, doc, item, aimed)), m))) && lvFits(item, aimed, to) && bq(item, to) && ecFits(item, to);
     },
     fitsLost(item, aimed, to) {
       const m = craftRoom(item), b = setFor(to, to, m);
@@ -479,7 +481,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     },
     boxesOf(item, aimed, ok) {
       const k = own(contentOf(data, doc, item, aimed)), m = craftRoom(item);
-      return targets().filter((id) => !!setFor(id, id, m)?.has(keyFor(id, k, m)) && lvFits(item, aimed, id) && bq(item, id) && (!ok || ok(id)));
+      return targets().filter((id) => !!setFor(id, id, m)?.has(keyFor(id, k, m)) && lvFits(item, aimed, id) && bq(item, id) && ecFits(item, id) && (!ok || ok(id)));
     },
     openOf(item, aimed) {
       const k = own(contentOf(data, doc, item, aimed)), m = craftRoom(item);

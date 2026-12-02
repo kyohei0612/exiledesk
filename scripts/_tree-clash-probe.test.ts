@@ -88,6 +88,7 @@ it("打てないの下に消去を置く", async () => {
   const fr0 = frameOfDoc(data, base);
   const essAbove = (doc: TreeDoc, id: string): string | null => { for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) if (isClashBox(b)) return clashEssOf(b.junkKey); return null; };
   const spots = Object.keys(base.boxes).filter((id) => { const e = essAbove(base, id), f = fr0.frames.get(id); return !!e && !!f && !f.note && clashOn(data, f.item, e); });
+  const tally = { boxes: 0, mixed: 0, wrongBack: 0 };
   // 2 段目: 1 段目の手の外れの箱 (外れが 2 つ以上になりうる) にもう 1 回消去を置く
   const place = (doc: TreeDoc, at: string, cur: string, depth: number): void => {
     const b = doc.boxes[at]!;
@@ -101,15 +102,19 @@ it("打てないの下に消去を置く", async () => {
     const keep = (doc.boxes[h]?.hand?.keep ?? []).map((a) => a.modId.split("/").pop()).join("・") || "なし";
     const kids = (doc.boxes[h]?.outs ?? []).map((o) => {
       const c = doc.boxes[o]!, f = fr.frames.get(o);
-      if (!f || f.note) return `${o}:${c.out}(見本なし)`;
+      if (!f || f.note) return `${o}:${c.out}[${c.junkKey ?? ""}](見本なし ${f?.note ?? "枠なし"})`;
       const on = clashOn(data, f.item, e), alts = (f.alts ?? []).map((x) => clashOn(data, x, e));
       const mates = Object.keys(doc.boxes).filter((x) => x !== o && j.fitsBox(o, x)).slice(0, 3);
-      return `${o}:${c.out} 代表${on ? "残る" : "消えた"} 枝 残る${alts.filter(Boolean).length}/消えた${alts.filter((x) => !x).length}${c.back ? ` ↩${c.back}` : ""}${mates.length ? ` 同じ枠 ${mates.join(",")}` : ""}`;
+      if (alts.some((x) => x !== on)) tally.mixed++;
+      const bf = c.back ? fr.frames.get(c.back) : null, bOn = !!bf && !bf.note && essAbove(doc, c.back!) === e && (isClashBox(doc.boxes[c.back!]) || clashOn(data, bf.item, e));
+      if (c.back && bOn !== on) tally.wrongBack++;
+      tally.boxes++;
+      return `${o}:${c.out}[${c.junkKey ?? ""}] 代表${on ? "残る" : "消えた"} 枝 残る${alts.filter(Boolean).length}/消えた${alts.filter((x) => !x).length}${c.back ? ` ↩${c.back}` : ""}${mates.length ? ` 同じ枠 ${mates.join(",")}` : ""}`;
     });
     log(`${name} ${depth > 1 ? "2 段目 " : ""}${at}${h !== at ? `→${h}` : ""} ${cur} ☑ ${keep} 品 ${[...item.prefixes, ...item.suffixes].length} MOD → ${kids.join(" | ")}`);
     if (depth > 1) return;
     for (const o of [...(doc.boxes[h]?.outs ?? [])]) { const c = doc.boxes[o]; if (c && (c.out === "junk" || c.out === "junkGone") && !c.hand) place(structuredClone(doc) as TreeDoc, o, "annul", 2); }
   };
   for (const at of spots) for (const cur of ["annul", "chaos"]) place(structuredClone(base) as TreeDoc, at, cur, 1);
-  log(`${name} 消去の置き 済み (置き場 ${spots.length})`);
+  log(`${name} 消去の置き 済み (置き場 ${spots.length}) 結果の箱 ${tally.boxes} 印の違う品がまとまる ${tally.mixed} 印の違う箱へ ↩ ${tally.wrongBack}`);
 });

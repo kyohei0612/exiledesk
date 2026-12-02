@@ -28,6 +28,24 @@ export const isClashBox = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boo
 
 /** 品 item に同じ系統の MOD があってエッセンス / 合金 ess を打てない (エンジンの E-56。塞がる・同格以上で飛ばすの両方) */
 export const clashOn = (data: PatchData, item: StageItem, ess: string): boolean => !!essenceHold(data, item, ess);
+/**
+ * (S-33e2 ⑧、12-02 オーナー「残すMOD設定がでるでしょ？その場合ルール通りならその状態で考え方はネームドMODと同じ挙動でおｋ」) 「打てない」の道の箱 b の手の結果の鍵 `ek:1` (塞ぐ MOD が残る = 印あり) /
+ * `ek:0` (消えた = 印なし)。消去・カオスなどで残った人と消えた人を別の箱にする (中身の鍵は外れのまま S-33e3 ③ なので、鍵が無いと 1 箱にまとまり印が代表しだいになった = c3f65d08 の b111 のカオス)。
+ * 道の外・打つ前から打てる人は undefined。残る / 消えたはエンジンの E-56 (clashOn) だけで見る
+ */
+export function clashStayKey(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem): string | undefined {
+  for (let x: TreeBox | undefined = b, n = 0; x && n < 200; x = doc.boxes[x!.parent ?? ""], n++) {
+    if (!isClashBox(x)) continue;
+    const e = clashEssOf(x.junkKey);
+    return e && clashOn(data, before, e) ? (clashOn(data, after, e) ? "ek:1" : "ek:0") : undefined;
+  }
+  return undefined;
+}
+const EK = (p: string): boolean => p === "ek:0" || p === "ek:1";
+/** 鍵に clashStayKey の部品があるか */
+export const clashStayOf = (k: string | undefined): boolean => !!k && k.split(";").some(EK);
+/** 鍵から clashStayKey の部品を外す (無くなれば undefined) */
+export const withoutClashStay = (k: string | undefined): string | undefined => (k ? k.split(";").filter((p) => !EK(p)).join(";") || undefined : undefined);
 /** エッセンス / 合金の箱 b の下の「打てない」の箱 (無ければ undefined) */
 export const clashNetOf = (doc: TreeDoc, b: TreeBox): string | undefined => (b.hand ? b.outs.find((id) => isClashBox(doc.boxes[id]) && clashEssOf(doc.boxes[id]!.junkKey) === b.hand!.currency) : undefined);
 /**
