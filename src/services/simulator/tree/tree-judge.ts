@@ -27,7 +27,7 @@ import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoa
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
-import { isClashBox } from "./tree-ess-clash";
+import { clashEssOf, clashOn, isClashBox } from "./tree-ess-clash";
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
 import { modText, tr } from "../../../i18n/lang";
@@ -371,6 +371,23 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     ltMemo.set(id, out);
     return out;
   };
+  /**
+   * 「打てない」の道の鍵 (ec:<E>、S-33e2 ⑧) = 「打てない」の箱か、その下で代表の品がまだ E を打てない (同じ系統の MOD が残る、エンジンの E-56) 箱。ほかは null。
+   * 低ティアの道 (ltOf) と同じ受け継ぎ。前はその箱だけを守り、下に手を置いた結果 (創造性など、同じ系統の MOD は残る) が外れの道の箱へ自動の ↩ でまとまり、消す手を組めなかった (要望 c3f65d08)
+   */
+  const ecMemo = new Map<string, string | null>();
+  const ecOf = (id: string): string | null => {
+    if (ecMemo.has(id)) return ecMemo.get(id)!;
+    let out: string | null = null;
+    for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) {
+      if (!isClashBox(b)) continue;
+      const e = clashEssOf(b.junkKey), f = frameAt(id);
+      out = b.id === id || (e && f && clashOn(data, f.item, e)) ? b.junkKey ?? null : null;
+      break;
+    }
+    ecMemo.set(id, out);
+    return out;
+  };
   /** 箱の作れる見本 (代表の品 1 つ) */
   const samples = (id: string): Array<{ seed: number; item: StageItem }> => { const f = frameAt(id); return f ? [{ seed: 1, item: f.item }] : []; };
   /** 箱の中身 (ふだんの比べ = 冒涜の発現済みの数を落とす。光のお告げの手のある箱と比べる時は full) */
@@ -423,8 +440,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       // (S-33g ⑧) 低ティアの箱と違う箱 (普通の外れ・別の狙いの低ティア) は箱どうしでは同じ枠にしない = 自動の ↩・まとめの相手にしない。
       // 中身の鍵は低い段の A を外れ 1 つと数えるので同じに見えるが、低ティアの人は以後 A が付かない。人の行き先 (fitsItem) は変えない (11-16 オーナー「両方Ａで」)
       // (S-51d3b) 「<エッセンス> が打てない」の箱 (S-33e2、鍵 ec:) も同じ: 中身の鍵は同じ系統の外れ 1 つを外れ 1 つと数えるので、人が手を置いたその箱 (消去など) が普通の箱と同じ枠に見え、エッセンスの手の箱 (理想手) が ↩ に畳まれて下ごと消えた (要望 12-01 14:34Z)
-      const cl = (x: string): string | null => (isClashBox(doc.boxes[x]) ? doc.boxes[x]!.junkKey ?? null : null);
-      if (cl(from) !== cl(to)) return false;
+      if (ecOf(from) !== ecOf(to)) return false;
       if (ltOf(from) !== ltOf(to) || !bq(frameAt(from)?.item, to)) return false; // ブリーチの手の箱へは品質が上限を超えているかも見る (S-60b のブリーチの例外)
       const lf = lvOf(from), lt = lvOf(to);
       if (lf !== lt) {
