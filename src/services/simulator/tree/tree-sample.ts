@@ -71,6 +71,9 @@ export function aimsOf(data: PatchData, doc: TreeDoc): Aim[] {
     return byGoals && !!h && effectOf(h.currency) === "essence" && !goals.some((g) => sameAimMod(data, g, b.aim!));
   };
   for (const b of Object.values(doc.boxes)) if (b.out === "hit" && b.aim && !label(b)) for (const a of boxAims(b)) if (!out.some((x) => sameAim(data, x, a))) out.push(a);
+  // 完成形と同じ MOD の置き石 (印 stone) は完成形の狙いと同じ印 (S-33n4・⑦ R8) なので、その完成形の狙いも札に入れる。前は同じ MOD の当たりの箱が木のどこかに
+  // あるかで札が変わり、後で置いた手で上の消去の結果が「外れが消えた」→「狙いが消えた」に替わって、置いた直後と開き直しで木が違った (R-06c speed-veil-named、12-02)
+  for (const b of Object.values(doc.boxes)) if (b.out === "hit" && b.aim?.stone) for (const g of goals) if (!g.fractured && sameAimMod(data, g, b.aim) && !out.some((x) => sameAim(data, x, g))) out.push(g);
   // 「2 つとも付いた」の箱 (鍵 a:) の組の狙いも (同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無く、2 本目が並びに入らなかった、S-10h・S-22d)
   const goalOf = new Map(goals.filter((g) => !g.fractured).map((g) => [g.modId, g] as const));
   for (const b of Object.values(doc.boxes)) if (b.out === "hit" && b.aim && !label(b)) for (const a of bothOf(b.junkKey).flatMap((m) => { const g = goalOf.get(m); return g ? [g] : []; })) if (!out.some((x) => sameAim(data, x, a))) out.push(a);
