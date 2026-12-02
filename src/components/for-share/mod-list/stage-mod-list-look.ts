@@ -27,8 +27,8 @@ export function essName(r: ListRow, item: StageItem | null): string | null {
   const top = r.tiers[0]?.name;
   return top ? tr(ESS_JA.get(top) ?? jewelEmotionJa(top) ?? top, top) : null;
 }
-/** 金の縁のエッセンスの札か (英語名で見る): パーフェクトエッセンスと、同じ付き方の合金 (スイッチ alloyGold、U-12r3 ⑤、オーナー 12-02) */
-export const isGoldEss = (en: string | undefined | null): boolean => /^Perfect /.test(en ?? "") || (flag("alloyGold") && isAlloyName(en ?? ""));
+/** 金の縁のエッセンスの札か (英語名で見る): パーフェクトエッセンスと、同じ付き方 (レアから 1 個取り除き確定で 1 個足す) の合金とアビスのエッセンス (スイッチ alloyGold、U-12r3 ⑤、オーナー 12-02) */
+export const isGoldEss = (en: string | undefined | null): boolean => /^Perfect /.test(en ?? "") || (flag("alloyGold") && (isAlloyName(en ?? "") || en === "Essence of the Abyss"));
 export const tierName =(r: ListRow, name: string): string => (isEssenceGroup(r.group) ? tr(ESS_JA.get(name) ?? jewelEmotionJa(name) ?? name, name) : name);
 /** 冒涜専用 MOD が候補 3 つに入る数の割合 (エンジンの DESECRATION_EXCLUSIVE_COUNT) */
 const exPct = (unit: string, sep: string): string => DESECRATION_EXCLUSIVE_COUNT.map((c) => `${c.exclusive}${unit} ${Math.round(c.rate * 100)}%`).join(sep);
