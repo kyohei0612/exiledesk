@@ -51,6 +51,11 @@ function dropBlock(data: PatchData, d: TreeDoc, h: Hand, aims: readonly Aim[]): 
   const goals = [...(d.memoAims ?? []), ...aimsOf(data, d)];
   return { hand: rest, aims: aims.filter((a) => goals.some((g) => sameAimMod(data, g, a))) };
 }
+/** 保存の手と ☑ を今の決まりで読む (組み直しと出しの見張り R-06c の「手を置いた直後の木」で同じ読み。前の版の骨は oldVeil、当たりを作らない手は ☑ を渡さない) */
+export function savedPickOf(data: PatchData, d: TreeDoc, hand: Hand, aims0: readonly Aim[]): { hand: Hand; aims: Aim[] } {
+  const { hand: h0, aims: a0 } = dropBlock(data, d, hand, aims0), h = oldVeil(h0, a0);
+  return { hand: h, aims: noHitHand(h) ? [] : alignEssenceAims(data, d, a0) };
+}
 
 export function rebuildTree(data: PatchData, src: TreeDoc): TreeDoc {
   clearAutoDone(src); const g = rebuildSteps(data, src); // 自動の完成は組み直しの終わりに決め直す (S-54 ③)
@@ -111,7 +116,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
       // 狙い無し・ルーン・未発現のままの手は保存の当たりの札を渡さない (当たりの箱を出さない、S-23・S-31e)
       // 前の保存のエッセンスの「ブロックに使う」☑ (S-33b、11-07 撤回) は読んで捨てる: 付いた MOD は外れ = 完成形に無い MOD の当たりの箱は作らない (打った後の箱)
       if (p.ownBack && d.boxes[id]) d.boxes[id]!.ownBack = true; // (S-28n ④、スイッチ backAll) 印は手を置く前に (置いた中の S-51d のまとめが見る)
-      if (p.hand) { const { hand: h0, aims: a0 } = dropBlock(data, d, p.hand, p.aims ?? []), h = oldVeil(h0, a0), aims = noHitHand(h) ? [] : alignEssenceAims(data, d, a0), pre = p.pre ?? null; applyPick(d, id, h, kindOf(h), aims, pre, onlyOf(data, d, id, h, pre, aims)); }
+      if (p.hand) { const { hand: h, aims } = savedPickOf(data, d, p.hand, p.aims ?? []), pre = p.pre ?? null; applyPick(d, id, h, kindOf(h), aims, pre, onlyOf(data, d, id, h, pre, aims)); }
       const b = d.boxes[id];
       if (b) {
         // 手を置いた時刻は保存の時刻へ戻す (組み直しで打ち直した今の時刻にしない = 開いただけでは「最後に置いた手」が変わらない)

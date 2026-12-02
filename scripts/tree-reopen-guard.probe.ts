@@ -14,7 +14,7 @@ import { loadPatch } from "../tests/helpers/patch";
 import { craftStage } from "../src/state/craft-stage";
 import { packJson, unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { rebuildTree, savedPickOf } from "../src/views/simulator/tree/tree-rebuild";
 import { autoDone, clearAutoDone } from "../src/views/simulator/tree/tree-hand-done";
 import { frameTree, recipeOf } from "../src/services/simulator/tree/tree-frame";
 import { runTree } from "../src/services/simulator/tree/tree-run";
@@ -69,7 +69,8 @@ function liveOf(data: PatchData, saved: TreeDoc): { doc: TreeDoc; applied: numbe
       if (!b) return;
       if (b.autoAnnul && (p.hand || p.done || p.back || p.noAutoBack)) clearHand(d, id);
       if (p.ownBack) b.ownBack = true;
-      if (p.hand && !d.boxes[id]!.hand) { const pre = p.pre ?? null, aims = p.aims ?? []; applyPick(d, id, p.hand, kindOf(p.hand), aims, pre, onlyOf(data, d, id, p.hand, pre, aims)); }
+      // 保存の手は画面が開く時と同じく今の決まりで読んでから置く (前の版の ☑ なしの骨は未発現 = oldVeil、S-32。読まずに置くと 12-02 の 2 択で開き直しとずれた)
+      if (p.hand && !d.boxes[id]!.hand) { const pre = p.pre ?? null, { hand: h, aims } = savedPickOf(data, d, p.hand, p.aims ?? []); applyPick(d, id, h, kindOf(h), aims, pre, onlyOf(data, d, id, h, pre, aims)); }
       const c = d.boxes[id];
       if (!c) return;
       if ((p.done || p.noAutoBack) && c.autoBack) { c.back = null; delete c.autoBack; delete c.merged; delete c.handBack; }
