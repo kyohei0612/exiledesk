@@ -1,6 +1,6 @@
 <!-- DailyRank.vue — お題の順位 (D-50)。行を押すとその人のレシピをシミュで開く (D-50b)。今日の分は、今日まだ挑戦できる人には先に「見ると諦めた扱い」の窓を通す (D-50c) -->
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import { canEditNote, canStillTry, getTry, leftMs, myNick, rankByScore, rankOf, SOLVE_RATE, tryOfCourse, twoOn, type DailyTopic } from "./daily-api";
 import { scoreOf, squaredDay } from "./daily-score";
@@ -21,6 +21,9 @@ const course0 = ref<Course>(viewedCourse() ?? (getTry(props.topic.id) ? courseOf
 const course = computed<Course>({ get: () => course0.value, set: (c) => { course0.value = c; rememberViewed(c); } });
 const tabs = computed(() => hasEasy(props.topic));
 const cur = computed<Course>(() => (tabs.value ? course.value : "hard"));
+/** 見ているコースを上 (お題の顔の見本のカード) へ知らせる (D-37e6、オーナー 12-02「ハードランキングとかみるとき見本が初心者見本とかだからそろえて」) */
+const emit = defineEmits<{ course: [c: Course] }>();
+watch(cur, (c) => emit("course", c), { immediate: true });
 /** 数・参加の数・諦めた人・締めた日の狙いはそのコースの物 */
 const view = computed(() => courseTopic(props.topic, cur.value));
 const rows = computed(() => rankOf(props.topic.id, cur.value).slice(0, 10));

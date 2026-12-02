@@ -10,14 +10,14 @@ import PcPlayButton from "../../components/for-share/PcPlayButton.vue";
 import { baseArt } from "../../components/art/base-art";
 import { useViewOnly } from "../../utils/view-only";
 import { goDaily } from "./daily-open";
-import { canStartAny, canStartCourse, CLOSE_TEXT, DAY, getTry, H16, JST, leftMs, myNick, nextCourse, recheckTry, SLOT_NAMES, syncTodayTry, triesOf, twoOn, type DailyTopic, type DailyTry } from "./daily-api";
+import { canStartAny, canStartCourse, CLOSE_TEXT, tryOfCourse, tryOver, DAY, getTry, H16, JST, leftMs, myNick, nextCourse, recheckTry, SLOT_NAMES, syncTodayTry, triesOf, twoOn, type DailyTopic, type DailyTry } from "./daily-api";
 import { clockOf } from "./daily-clock";
 import { phoneDevice } from "../../utils/phone-pc-view";
 import { devBackState, devBackTry, devTreeUrl } from "./daily-dev-states";
 import DailyAimCard from "./DailyAimCard.vue";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailyCourseAsk from "./DailyCourseAsk.vue";
-import { courseOfTry, dropPick, hasEasy, pickCourse, type Course } from "./daily-course";
+import { courseOfTry, courseTopic, dropPick, hasEasy, pickCourse, type Course } from "./daily-course";
 import DailyNick from "./DailyNick.vue";
 import DailyRank from "./DailyRank.vue";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
@@ -78,10 +78,17 @@ const done = computed<DailyTry[]>(() => (two.value ? triesOf(props.topic.id).fil
 const courseName = (x: DailyTry): string => (x.course === "easy" ? tr("初心者", "Beginner") : tr("ハード", "Hard"));
 /** 完成形のカードに出す狙い: 締めた日はお題の狙い (D-37e)、今日のお題は挑戦済みの人だけ挑戦の控えの狙い (D-37e2)。挑戦前・挑戦中は伏せたまま (D-32b) */
 /** 忍者産のお題と、取り込みで「いずれか」の印を持ったお題 (D-06e、箱のお題も) は火・冷気・雷を「いずれかの元素耐性」で見せる (D-06c。決めは挑戦の画面と同じ 1 か所) */
-const eleCard = computed(() => eleTopicOf(easyTry.value && !props.topic.aims ? true : props.topic.fromBox, cardAims.value)); // 初心者の挑戦の控えの狙いは元素ごと (D-39b ⑧)
-const cardAims = computed(() => props.topic.aims ?? (over.value && t.value?.aims?.length ? t.value.aims : null));
+/** 見本のカードのコース = 下の順位のタブで見ているコース (D-37e6)。順位が知らせるまでは今の挑戦のコース */
+const rankCourse = ref<Course | null>(null);
+const cardCourse = computed<Course>(() => (hasEasy(props.topic) ? rankCourse.value ?? courseOfTry(t.value) : "hard"));
+/** そのコースの自分の挑戦 (2 コースの形でない日・見本の挑戦は今の挑戦) */
+const cardTry = computed(() => (two.value ? tryOfCourse(props.topic.id, cardCourse.value) : t.value));
+const cardOver = computed(() => !!cardTry.value && tryOver(cardTry.value, props.now));
+const eleCard = computed(() => eleTopicOf(cardCourse.value === "easy" ? true : props.topic.fromBox, cardAims.value)); // 初心者の狙いは元素ごと (D-39b ⑧)
+/** 締めた日はそのコースのお題の狙い、今日はそのコースを終えた人だけその挑戦の狙い。まだ挑んでいないコースのタブでは出さない (伏せる、D-32b) */
+const cardAims = computed(() => (props.topic.aims ? courseTopic(props.topic, cardCourse.value).aims ?? null : cardOver.value && cardTry.value?.aims?.length ? cardTry.value.aims : null));
 /** 完成形のカードの品質 (D-03d): 狙いと同じ出し分け */
-const cardQuality = computed(() => (props.topic.aims ? props.topic.quality : t.value?.quality) ?? null);
+const cardQuality = computed(() => (props.topic.aims ? props.topic.quality : cardTry.value?.quality) ?? null);
 // 置き場でリセットされた挑戦は、端末の控えが終わったままだと「挑戦済み」で始め直せなかった (11-10、要望 c28f225a の後)。今日のお題で控えが終わっている時だけ、開いた時に 1 回サーバーに行があるかを聞く
 onMounted(() => { if (props.today && !devT && over.value) void recheckTry(props.topic.id); });
 // 今日のお題は、開いた時とタブに戻った時に端末の控えをそろえる (別のタブ・別の端末で挑戦した日も「挑戦済み」に、D-56b、11-15 オーナー「俺の記録表示されてるのに始めるボタンになってるよ」)
@@ -183,7 +190,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         <a v-if="share && !two" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
       </template>
     </div>
-    <DailyRank :topic="topic" />
+    <DailyRank :topic="topic" @course="rankCourse = $event" />
     <DailyCourseAsk v-if="choosing" :topic="topic" :open="choosing" :now="now" @close="choosing = false" @pick="picked" />
     <DailyNick v-if="asking" @done="asking = false; go()" @close="asking = false" />
     <DailyGiveUpAsk v-if="going" :id="topic.id" :open="giving" :dev="!!devT" @close="giving = false" @done="giving = false" />
