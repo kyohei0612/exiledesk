@@ -60,7 +60,7 @@ it("打てないの道の数え", async () => {
     const sameKey = (x: string, y: string): boolean => { const s = j.contents(x), t = j.contents(y); return !!s && !!t && s.size === t.size && [...s].every((k) => t.has(k)); };
     for (const id of ids) {
       const box = B[id]!;
-      if (isClashBox(box)) { clash++; continue; }
+      if (isClashBox(box)) { clash++; const ph = B[box.parent ?? ""]?.hand?.currency ?? "", ess = clashEssOf(box.junkKey) ?? ""; const k = `打てない箱の親の手 ${ph === ess ? "そのエッセンス/合金" : ph}`; hands.set(k, (hands.get(k) ?? 0) + 1); continue; }
       const e = ec(id);
       if (e) {
         a++;
