@@ -187,8 +187,11 @@ const frontOf2 = (hidden: ReadonlySet<string>, folds: ReadonlyMap<string, StripF
   const k = stackFoldOf(folds, t)?.keep;
   return k && !hidden.has(k) ? k : null;
 };
-/** (S-28n ④、スイッチ backAll) 戻る箱の戻り先 (同じ枠) にまだ手が無い = 戻る箱も戻り先も同じ未設定 (＋・未設定の数に入れる。戻り先に手を置くと緑の札、オーナー 12-01) */
-export const backToUnset = (d: TreeDoc, id: string): boolean => { if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!to && !d.boxes[to]?.hand; };
+/**
+ * (S-28n ④、スイッチ backAll) 戻る箱の戻り先 (同じ枠) にまだ手が無い = 戻る箱も戻り先も同じ未設定 (＋・未設定の数に入れる。戻り先に手を置くと緑の札、オーナー 12-01)。
+ * 戻り先が完成・失敗の箱 (手が無くて当たり前) は決まった行き先なので未設定にしない = 着いた人はその完成 / 失敗 (S-05・S-51h。12-02 /r/sK0wSf9P の 12 段目、オーナー「Aだね」)
+ */
+export const backToUnset = (d: TreeDoc, id: string): boolean => { if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id), t = to ? d.boxes[to] : undefined; return !!to && !t?.hand && !t?.done; };
 /** (S-28h2) 箱に乗せた時の ↩ の青い弧の着く先 (drawnBackOf の、重ねの中の箱は表の箱へ) */
 export const backSpotOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const t = drawnBackOf(d, id, folds); return t ? frontOf2(stripHidden(d, folds), folds, t) ?? t : null; };
 /**
