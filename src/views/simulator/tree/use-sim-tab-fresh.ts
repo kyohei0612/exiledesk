@@ -10,14 +10,12 @@ import { onTabPick } from "../../../utils/tab-arrive";
 import { askLeave } from "../../../web/page";
 import { flag } from "../../../web/release-flags";
 import { forgetResume, quickSave } from "./tree-save";
-import { dropDraftOpens } from "./tree-draft-open";
 import { useTree } from "./use-tree";
 
 /** 木を初めての形へ (タブ 1 つの白紙・ベースはまだ選んでいない・覚えたレシピを捨てる) */
 function simFresh(): void {
   const t = useTree();
   forgetResume();
-  dropDraftOpens();
   t.resetAll();
   t.needBase.value = true;
   t.goalPage.value = 1;

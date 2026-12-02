@@ -35,7 +35,7 @@ import { tr } from "../../../i18n/lang";
 import { pageZoom } from "../../../utils/zoom";
 import { fillHeldDefaults } from "./tree-held-use";
 import TreeRecipeBar from "./TreeRecipeBar.vue";
-import { setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { quickSave, rememberResume, resumeTree, unsaved } from "./tree-save"; import { dropDraftOpens } from "./tree-draft-open"; import { useSimTabFresh } from "./use-sim-tab-fresh";
+import { setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { quickSave, rememberResume, resumeTree, unsaved } from "./tree-save"; import { useSimTabFresh } from "./use-sim-tab-fresh";
 import { openTreePage, setLeaveGuard, treeStep } from "../../../web/page";
 import { feedbackPage, recipesPage } from "../../../state/web-page";
 import { gesture } from "./use-gesture";
@@ -316,7 +316,7 @@ watch(treeStep, (st, was) => {
  */
 onMounted(() => setLeaveGuard((to) => !viewPhone.value && !(to === "page=recipes" || to.startsWith("page=sim-")) && unsaved(doc.value), { save: () => void quickSave() })); useSimTabFresh(() => !viewPhone.value && unsaved(doc.value)); // 上のタブ「シミュレーター」で初めての形へ、作りかけなら同じ窓で聞く (U-27)
 // シミュの外へ出たら木を白紙に戻す (次に入るとベース選びの空から。レシピのページへ移る時は残す、そこから戻って続ける)。保存したレシピを開いていたら戻った時・読み直した時に開き直す (tree-save の rememberResume)
-onBeforeUnmount(() => { setLeaveGuard(null); window.removeEventListener("pagehide", rememberResume); if (!recipesPage.value) { rememberResume(); dropDraftOpens(); t.resetAll(); } }); // dropDraftOpens: 遅れて開く作りかけの木を共有の木へ入れない (48c1057b) onMounted(() => window.addEventListener("pagehide", rememberResume));
+onBeforeUnmount(() => { setLeaveGuard(null); window.removeEventListener("pagehide", rememberResume); if (!recipesPage.value) { rememberResume(); t.resetAll(); } });
 const busy = computed((): { text: string; n?: number; of?: number } | null => {
   if (!s.data.value || t.loading.value) return { text: tr("読み込み中", "Loading") };
   if (tr100.running.value) return { text: tr("回している", "Running"), n: tr100.result.value?.n ?? 0, of: tr100.planned.value };

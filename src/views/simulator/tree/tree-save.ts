@@ -18,7 +18,6 @@ import { tr } from "../../../i18n/lang";
 import { fmtDate } from "../recipe-share";
 import { track } from "../../../utils/track";
 import { useTree } from "./use-tree";
-import { blankTree, draftCode, openDraftTree } from "./tree-draft-open";
 import { openedHook, openedMark, type OpenedAs } from "./tree-tab-recipe"; 
 import { roomFull, withRoom } from "../../../state/simulator/tree-room";
 
@@ -124,12 +123,9 @@ export function resumeTree(): boolean {
   } else {
     const r = takeResume();
     if (!r) return false;
-    // 端末の作りかけの木がこのレシピの最後の保存より新しければ作りかけの木を、このレシピのまま開く (保存せず進んだ後も足した手が残る、S-02 ①、11-08 オーナー「なこして」)
+    // いつも保存した時のレシピで開く。端末の作りかけの木 (要望に添える下書き) は被せない = 保存せずに離れた手は捨てる (S-100c ⑤、オーナー 12-02)
     // URL に共有のレシピ (#recipe=) がある時は、そちらを開く (openSharedRecipe) ので前のレシピを戻さない (11-14 デイリーの順位から今日の物を押すと昨日の物が出た、S-02)
-    const shared = /[#&]recipe=/.test(location.hash), code = shared ? null : draftCode(r.updatedAt);
-    if (shared) { /* 戻さない */ }
-    else if (code) void openDraftTree(code, r).then((ok) => { if (!ok && blankTree(t.doc.value)) { setCurrentTreeRecipe(r.id); t.open(r.tree, true); } });
-    else { setCurrentTreeRecipe(r.id); t.open(r.tree, true); }
+    if (!/[#&]recipe=/.test(location.hash)) { setCurrentTreeRecipe(r.id); t.open(r.tree, true); }
   }
   try { const u = new URL(location.href); u.searchParams.set("page", "sim-tree"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch { /* 置き換えられなくても開く */ }
   openTreePage("tree");
