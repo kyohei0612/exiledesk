@@ -94,6 +94,12 @@ process.stdin.on("end", () => {
       const idle = stoppedSessions(sid, desk);
       if (idle.length)
         process.stdout.write(`【片付け】止まったままでアーカイブしていない係・前のブラック: ${idle.join("・")}。「済んだ」を受けた係・交代した前のブラックはこの番でアーカイブする (先に set_remote_control でその係の遠隔を切る。係は独立が前提 = G-26b (h)、まだ下に付いていれば先に detach)。見た目の OK 待ち・質問の返事待ちだけ残す (G-26b (g))。\n`);
+      // 重い (G-60、12-02 メモの整理 5 代目): 開発サーバー (vite) が 2GB を超えていたら出す。並びが変わった時だけ
+      const heavy = heavyVite();
+      if (heavy.join() !== (st.heavy || "")) {
+        if (heavy.length) process.stdout.write(`【重い】開発サーバー (vite) が 2GB を超えた: ${heavy.join("・")}。使っている部長に一言入れてから立て直す (立て直すと約 0.5GB。G-60)。\n`);
+        st.heavy = heavy.join();
+      }
     }
     saveState(sid, st);
     process.exit(0);
@@ -169,6 +175,16 @@ const RULES = [
 ].join("\n");
 const stateFile = (sid) => path.join(os.tmpdir(), "exiledesk-notices", `${sid || "nosid"}.json`);
 function loadState(sid) { try { return JSON.parse(fs.readFileSync(stateFile(sid), "utf8")) || {}; } catch { return {}; } }
+// vite の node で私用のメモリが 2GB を超えた物 (「PID n.nGB」の並び)。Windows だけ、取れなければ空
+function heavyVite() {
+  if (process.platform !== "win32") return [];
+  try {
+    const ps = `Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'vite' } | ForEach-Object { "$($_.ProcessId) $($_.PrivatePageCount)" }`;
+    const out = execSync(`powershell -NoProfile -NonInteractive -Command "${ps.replace(/"/g, '\\"')}"`, { encoding: "utf8", timeout: 8000, windowsHide: true });
+    return out.split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((a) => a.length === 2 && Number(a[1]) > 2 * 1024 ** 3)
+      .map(([pid, b]) => `PID ${pid} ${(Number(b) / 1024 ** 3).toFixed(1)}GB`);
+  } catch { return []; }
+}
 function saveState(sid, st) { try { fs.mkdirSync(path.dirname(stateFile(sid)), { recursive: true }); fs.writeFileSync(stateFile(sid), JSON.stringify(st)); } catch {} }
 // 一番新しい画面のファイル (src の .vue・CSS) の Edit / Write / MultiEdit の tool_use の id。無ければ ""
 function lastUiEdit(text) {

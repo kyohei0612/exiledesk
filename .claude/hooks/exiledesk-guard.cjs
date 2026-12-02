@@ -307,6 +307,9 @@ process.stdin.on("end", () => {
     if (/--autostash\b/.test(cmd)) block("--autostash は使わない (G-32・R-08)");
     if (gitRe(String.raw`add\s+(-A\b|--all\b|\.(\s|$|;|&))`).test(cmd)) block("git add -A / git add . は使わない。自分のファイルだけパスで add する (G-32・R-08)");
     if (!inPreview && gitRe(String.raw`reset\s+--hard\b`).test(cmd)) block("git reset --hard は使わない (本体の書きかけが消える。G-34)");
+    // 12-02 (メモの整理 5 代目、オーナー「おｋすすめて」): origin への soft reset と PR を止める (R-08)
+    if (gitRe(String.raw`reset\s+(\S+\s+)*--soft\s+(\S+\s+)*["']?(refs/remotes/)?origin/`).test(cmd)) block("git reset --soft origin/… は使わない (ほかのセッションの fetch で進んだ分を打ち消す。まとめ直しは自分の数だけ HEAD~N。G-34・R-08)");
+    if (/\bgh\s+pr\s+create\b/.test(cmd)) block("PR は作らない (main に直接 commit・push。G-34・R-08)");
     if (!inPreview && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で。G-34)");
     // G-48 (11-22): Bash / PowerShell からフック・台本・持ち物の表を書き換える (sed -i・>・tee・cp・Set-Content・writeFileSync など) のも印が要る。
     //    区切り (; & | 改行) ごとに、守る物の名前と書き換えの語が同じ区切りにあれば止める。heredoc の中身は見ない
