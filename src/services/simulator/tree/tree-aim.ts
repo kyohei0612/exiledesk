@@ -25,8 +25,14 @@ export function reachableAims<A extends TierAim>(data: PatchData, items: readonl
   const pools = items.flatMap((it) => { const h = heldOdds(data, it, key, omens), ms = h ? poolOf(data, h) : []; return ms.length ? [{ ms, it }] : []; });
   if (!pools.length) return null;
   // withItem (手の窓の使い回しの候補だけ): 「いずれか」の n 番は品にもう付いている元素耐性と合わせて n 個 (S-10h ⑧。付きうる MOD だけで見ると、火・冷気の付いた品の 3 番が雷 1 つでは届かないとされた)。
-  // 組み直しの既定では今のまま (前の木の当たりの箱が変わらない)
-  return aims.filter((a) => pools.some(({ ms, it }) => heldOn(data, withItem && a.anyEle ? [...ms, ...it.prefixes, ...it.suffixes] : ms, a, o)));
+  // 組み直しの既定では今のまま (前の木の当たりの箱が変わらない)。
+  // 品の MOD だけでもう満たす見本は数えない (この手で付いて初めて満たす時だけ)。前は外れで火耐性を持つ見本があると、接尾が埋まって
+  // 接頭しか付かない増強でも「いずれか」が ☑ できた (12-01 猫ごたつ さんの要望 19accfbd)
+  return aims.filter((a) => pools.some(({ ms, it }) => {
+    if (!(withItem && a.anyEle)) return heldOn(data, ms, a, o);
+    const own = [...it.prefixes, ...it.suffixes];
+    return heldOn(data, [...ms, ...own], a, o) && !heldOn(data, own, a, o);
+  }));
 }
 /** heldOdds で % が 0 より大きい段の MOD (数値は段の真ん中、当たりの判定にだけ使う) */
 function poolOf(data: PatchData, h: HeldOdds): StageMod[] {
