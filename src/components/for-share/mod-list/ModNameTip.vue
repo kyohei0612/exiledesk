@@ -13,6 +13,7 @@ import ModSrcIcon from "./ModSrcIcon.vue";
 import { iconOfEn } from "../../../state/for-share/craft-stage-shelf";
 import { flag } from "../../../web/release-flags";
 import type { SameRow } from "./family-names";
+import { isGoldEss } from "./stage-mod-list-look";
 
 const props = defineProps<{ tip: NameTip | null }>();
 /** U-12r3 ④ (スイッチ essFamilyRows、オーナー 12-02「上は同一ファミリーって書いて、下をその他同一ファミリーって名前に変えて」): 乗せた行の MOD (own) を上の「同一ファミリー」に 1 MOD 1 行、残りを「その他同一ファミリー」に。行の始まりを左で揃える */
@@ -47,7 +48,7 @@ const pos = computed(() => {
         <template v-for="(s, i) in rest" :key="i">
           <p v-if="typeof s === 'string'" class="mnt-fam">{{ s }}</p>
           <!-- 1 MOD 1 行・頭に出どころの絵 (スイッチ modJumpHint2、オーナー 12-02)。一般は絵なし -->
-          <p v-else-if="s.ess" data-same-row data-same-ess class="mnt-fam mnt-row"><img v-if="iconOfEn(s.ess.en)" :src="iconOfEn(s.ess.en)" alt="" class="mnt-icon object-contain" /><span :data-ess-perfect="/^Perfect /.test(s.ess.en) || undefined">{{ tr(s.ess.ja, s.ess.en) }}</span></p>
+          <p v-else-if="s.ess" data-same-row data-same-ess class="mnt-fam mnt-row"><img v-if="iconOfEn(s.ess.en)" :src="iconOfEn(s.ess.en)" alt="" class="mnt-icon object-contain" /><span :data-ess-perfect="isGoldEss(s.ess.en) || undefined">{{ tr(s.ess.ja, s.ess.en) }}</span></p>
           <p v-else data-same-row class="mnt-fam mnt-row"><ModSrcIcon :g="s.g" :rune="s.rune" :jewel="s.jewel" class="mnt-icon" />{{ s.text }}<span v-if="s.tierCount" data-same-tiers class="mnt-tiers">{{ s.tierCount > 1 ? tr(`(ティア1-${s.tierCount})`, `(Tier 1-${s.tierCount})`) : tr("(ティア1)", "(Tier 1)") }}</span></p>
         </template>
       </template>

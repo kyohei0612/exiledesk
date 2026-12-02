@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ListRow } from "../../../services/craft-stage/engine";
-import { numParts } from "./stage-mod-list-look";
+import { isGoldEss, numParts } from "./stage-mod-list-look";
 import { tr } from "../../../i18n/lang";
 import { tagLabel } from "../../../services/craft-stage/engine";
 import { TAG_STYLE } from "../../../services/craft-stage/mod-list";
@@ -23,7 +23,7 @@ const mods = computed((): Array<{ lines: string[]; ess: string[]; tags: string[]
       let m = out.find((x) => x.id === id);
       if (!m) { m = { id, text: t.text, ess: [] }; out.push(m); }
       const n = t.essence ? tr(t.essence.ja, t.essence.en) : null; // 名前はエンジンの段の t.essence (ゲームのデータの日本語名・英語名)
-      if (props.essEach && n && !m.ess.includes(n)) { if (!m.ess.length) m.perfect = /^Perfect /.test(t.essence!.en); m.ess.push(n); } // 金の縁はパーフェクトエッセンスだけ (合金などは空色)
+      if (props.essEach && n && !m.ess.includes(n)) { if (!m.ess.length) m.perfect = isGoldEss(t.essence!.en); m.ess.push(n); } // 金の縁はパーフェクトエッセンスと合金 (スイッチ alloyGold、閉じている間は合金は空色)
     }
   } else out.push({ id: "", text: props.text, ess: [] });
   return out.map((m) => ({ lines: m.text.split(" / "), ess: m.ess, tags: m.id && props.tagsOf ? props.tagsOf(m.id) : [], perfect: !!m.perfect }));

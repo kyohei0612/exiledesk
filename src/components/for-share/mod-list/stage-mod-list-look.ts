@@ -2,12 +2,13 @@
  * stage-mod-list-look.ts — StageModList.vue の見た目の表と名前の小物 (2026-10-22 StageModList が 500 行に届いたので分けた。中身は前のまま)。
  * 節の色 (TONE)・重みの出どころの文 (weightNote)・エッセンスの名前 (essName・tierName)
  */
-import { DESECRATION_EXCLUSIVE_COUNT, ESSENCE_KEYS, essenceKey, isEssenceGroup, type ListRow, type ModGroup, type StageItem } from "../../../services/craft-stage/engine";
+import { DESECRATION_EXCLUSIVE_COUNT, ESSENCE_KEYS, essenceKey, isAlloyName, isEssenceGroup, type ListRow, type ModGroup, type StageItem } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { jewelEmotionJa } from "../../../services/htc/patch";
 import { runeToneOf } from "../../../services/craft-stage/mod-list";
 import { modSourceOn } from "./mod-source";
+import { flag } from "../../../web/release-flags";
 
 /** エッセンスの段の名前 (英語) → 日本語 */
 const ESS_JA = new Map(Object.values(ESSENCE_KEYS).map((k) => [k.en, k.ja]));
@@ -26,7 +27,9 @@ export function essName(r: ListRow, item: StageItem | null): string | null {
   const top = r.tiers[0]?.name;
   return top ? tr(ESS_JA.get(top) ?? jewelEmotionJa(top) ?? top, top) : null;
 }
-export const tierName = (r: ListRow, name: string): string => (isEssenceGroup(r.group) ? tr(ESS_JA.get(name) ?? jewelEmotionJa(name) ?? name, name) : name);
+/** 金の縁のエッセンスの札か (英語名で見る): パーフェクトエッセンスと、同じ付き方の合金 (スイッチ alloyGold、U-12r3 ⑤、オーナー 12-02) */
+export const isGoldEss = (en: string | undefined | null): boolean => /^Perfect /.test(en ?? "") || (flag("alloyGold") && isAlloyName(en ?? ""));
+export const tierName =(r: ListRow, name: string): string => (isEssenceGroup(r.group) ? tr(ESS_JA.get(name) ?? jewelEmotionJa(name) ?? name, name) : name);
 /** 冒涜専用 MOD が候補 3 つに入る数の割合 (エンジンの DESECRATION_EXCLUSIVE_COUNT) */
 const exPct = (unit: string, sep: string): string => DESECRATION_EXCLUSIVE_COUNT.map((c) => `${c.exclusive}${unit} ${Math.round(c.rate * 100)}%`).join(sep);
 /** 重みの出どころ (札を乗せた・押した時に「・」の縦の箇条書きで出す、U-18)。ゲームは公開していないので、こちらが入れた重み */
