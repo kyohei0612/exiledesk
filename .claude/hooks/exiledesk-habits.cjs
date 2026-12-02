@@ -134,6 +134,9 @@ process.stdin.on("end", () => {
   const stale = staleRunLogs(text);
   if (stale.length) todo.push(`回しの記録が「済み」で終わらず 1 分以上伸びていない (G-45): ${stale.slice(0, 3).join(" , ")}。回っているなら Monitor で見て進んでいるか確かめ、止まっているなら止めて理由を板 (progress/<名前>.md の 詰まり) に書き、最後に「済み」か「中止: 理由」の 1 行を足す`);
 
+  // 5. 長い #recipe= を返事に貼った (G-64 ④、owner-send.cjs)
+  { const r = require(path.join(__dirname, "owner-send.cjs")).recipeInReply(text); if (r) todo.push(r); }
+
   if (todo.length) {
     process.stdout.write(JSON.stringify({ decision: "block", reason: `[ExileDesk の片付け] 返事を終える前に:\n- ${todo.join("\n- ")}` }));
   }

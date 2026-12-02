@@ -3,10 +3,10 @@
 シミュレーター = クラフトの道 (ツリー。ベース選び ?page=sim-base → 完成の MOD ?page=sim-mods → ツリー ?page=sim-tree、レシピ ?page=recipes)・費用・チュートリアル / コースの画面の持ち主。作る・確かめるは手元 1440 (Y-70)。
 
 ## 決まり (正は設計図 docs/spec/sim-tree.md・sim-tree-i2.md (並べ方)・sim-tree-k.md の S-xx、チュートリアルは docs/spec/tutorial.md の T-xx。ここは番号を指すだけ)
-- 新しい事は 設計図に書く → オーナーの OK → 作る → 同じ commit で設計図を直す (G-20)。出す前は最終チェック長の猿の結果報告 (G-21・R-18)、フルチェックはオーナーの指示の時だけ (sim-tree.md ⑤)。
-- よく指す番号: 打つ手は自由・☑ だけ当たり (G-03・S-20・S-22)、起こりうる結果を全部箱で (S-21)、同じ形 (S-60〜S-64)、表示はその箱の見本と作った手から (S-81)、名前はエンジン参照 (G-05・S-84)、シミュに自我はいらない (S-110)、スマホは読むだけ (S-94)、開く木の順 (S-02)、レシピは消さない (S-100)、ツリーの体験は妥協しない (S-88)。
+- 新しい事は G-20。出す前の確かめは R-09・R-18 (作った部長の画面の操作とオーナー、猿は回さない)、確かめの量は G-23b、フルチェックはオーナーの指示の時だけ (sim-tree.md ⑤)。
+- よく指す番号: G-03・S-20・S-22・S-21・S-60〜S-64・S-81・G-05・S-84・S-110・S-94・S-02・S-100・S-88 (中身と一覧は sim-index.md)。
 - ゲームの中身 (打てるか・結果・当たり外れ・確率・MOD の文) はエンジンの関数を呼ぶだけで自前で作らない (G-06・G-40)。共有の部品にするかの線は U-01。
-- 組織の回し方 (常駐しない・報告) は G-26b と dev/README.md。
+- 組織の回し方・報告は G-26b。
 
 ## 地図 (ファイルの並びは書かない。持ち主は `node scripts/owner-of.mjs <パス>`、今のスイッチは src/web/release-flags.ts の RELEASED)
 - データとエンジンの答えの呼び方: docs/org/emulator/data-catalog.md。JSON を直に読まずエンジンの関数で。
@@ -23,5 +23,5 @@
   - htc/ と src/views/htc-craft/ = アプリの旧計算機専用・凍結。Web から import しない、決まりの直しは Web 側だけ (S-113)。
 - 状態 src/state/simulator/ (木のレシピ tree-recipes)。サーバー server/live/src/sim.ts。
 - チュートリアル・コース: 画面 src/views/tutorial/ (差し込み口 CourseHost.vue)・仕組み src/services/tutorial/・状態 src/state/tutorial/ (判定は course-host.ts 1 か所)・テスト tests/tutorial/。設計図 tutorial.md。
-- 台本: scripts/_tree-*-probe・_sim-formula-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`)、scripts/sim-telemetry.mjs。AI 自動ツリー (S-170〜S-176) は scripts/ai-tree/README.md。
+- 台本: scripts/_tree-*-probe・_sim-formula-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`)、scripts/sim-telemetry.mjs。AI 自動ツリー (設計図の本体には無い、記録は scripts/ai-tree/README.md)。
 - 設計の記録 (notes/): 2026-10-22-manual-sim-design.md (ツリーの元の設計)・2026-10-22-tree-memo-window.md・2026-10-22-tree-look-remake.md・2026-10-23-tree-vueflow.md (Vue Flow の見え方)・2026-10-22-sim-own-logic.md (エンジンへ寄せた物の一覧)。いつ何を消したかは git の履歴。

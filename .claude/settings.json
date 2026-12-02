@@ -81,7 +81,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Grep|Edit|Write|MultiEdit|Monitor|SendUserFile|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|mcp__Claude_Browser__preview_start",
+        "matcher": "Bash|PowerShell|Read|Grep|Edit|Write|MultiEdit|Monitor|SendUserFile|AskUserQuestion|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|mcp__Claude_Browser__preview_start",
         "hooks": [
           {
             "type": "command",

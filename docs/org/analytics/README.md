@@ -6,15 +6,14 @@
 
 ## 決まり (docs/org/dev/README.md の決まりが先)
 1. 持ち物は server/ (sim.ts と src/daily/ 以外、owners.txt)・Web の作り・手元の環境と照らしの台本 (地図の「Web の作り」)。
-2. Cloudflare の使用量は Y-73・Y-74 (毎朝と大きな確かめの前後に見て、5 割で先にブラックへ)。Workers は無料のまま Y-76。
+2. Cloudflare の使用量は Y-73・Y-74、Workers は無料のまま Y-76。
 3. 開発版は手元だけ Y-70・本番に書かない Y-71・確かめの記録を混ぜない Y-64。本番の worker・お金の掛かる設定はオーナーの OK の後 Y-75。
 4. 鍵は Y-90〜95、人が分かる物を記録しない Y-62、記録しない端末 (forget.ts) Y-63。
-5. 24 時間見張らない Y-47、#日報 は毎朝の AI の評価と見解だけ Y-45 (流れは notes/daily-report-task.md)。
-6. バグは即調べ、再現手順とどの部か (black/README.md の振り先) をブラックへ。直すのはサーバーのバグだけ。
-7. 「おかしい」と言われたら先に記録 (D1・画面のエラーの全文・history) を読む。
-8. 記録を足す時は Y-60 (画面は `logRecord` を呼ぶだけ)・Y-02 (新しい物は D1、KV は増やさない)。
-9. 要望・バグの返事は R-20 (本番に出たのを確かめてから、ブラック経由でオーナーの OK の後に置く)。
-10. 確かめは台本の中で待つ (sleep の繰り返し・PowerShell は使わない)。報告はブラックへ 1〜3 行。
+5. 24 時間見張らない Y-47、#日報 は Y-45 (流れは notes/daily-report-task.md)。
+6. バグ・「おかしい」を受けた時は Y-44 (記録とエラーの全文を先に読み、再現手順と部をブラックへ)。直すのはサーバーのバグだけ。
+7. 記録を足す時は Y-60 (画面は `logRecord` を呼ぶだけ)・Y-02 (新しい物は D1、KV は増やさない)。
+8. 要望・バグの返事は R-20 (本番に出たのを確かめてから、ブラック経由でオーナーの OK の後に置く)。
+9. 確かめは台本の中で待つ (sleep の繰り返し・PowerShell は使わない)。報告は G-26b (f)。
 
 ## 地図
 - サーバー: server/web (本番の Web の worker = move-gate.js。og-card.js = スパムの運試しのカード /s/・/og/、recipe-share.js = レシピの短い URL /r/、recipe-card.js = レシピのカード絵 /og/r/ (Y-35、スイッチ RECIPE_CARD)。手元の本番・開発版と同じ環境は notes/2026-10-24-local-prod-env.md)・server/live (README.md、src/index.ts = 入口・cron の 1 時間おきの相場と 9:00 の画像の掃除・D1 の整理 (logs-prune.ts、3 GB、Y-66) と 9:03 の Discord の Bot、monitor.ts = 異常を KV の alertlog に控える `alert`、ai-review.ts = AI の評価と見解を #日報 へ、discord.ts = 読むだけの Bot、events.ts、logs.ts → D1、feedback.ts・feedback-images.ts、forget.ts、daily/ = デイリーの口 (D-56、routes.ts・api.ts・nick.ts・roll.ts = 16:00 の台本の読み書き)、ninja/ = デイリーの週の取得の置き場 (Y-53: 取るのは家の PC の scripts/daily-fetch-home.mjs だけ、ここの cron の取得は止めたまま。job.ts = 段と締め・select.ts = アプリの人の選び方・fetch.ts = 間隔と再試・protobuf.ts・character.ts)、migrations/ = D1 `exiledesk-logs`)。

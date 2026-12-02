@@ -12,6 +12,7 @@ const fixonly = require(path.join(__dirname, "fixonly.cjs"));
 // commit の時の G-56 (古いスイッチ)
 const more = require(path.join(__dirname, "commit-more.cjs"));
 const longOut = require(path.join(__dirname, "long-output.cjs")); // G-54 ⑥ 長い出力 (Bash・PowerShell・Read・Grep)
+const ownerSend = require(path.join(__dirname, "owner-send.cjs")); // G-53 ③④・G-64 オーナーへ送る物と問い
 
 const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 // repo の中の物 (.claude/hooks/、入口 run.cjs が main の作業場の物を読む)。道はこのファイルの置き場から引く
@@ -464,6 +465,8 @@ process.stdin.on("end", () => {
         block(`RELEASED への書き足し (本番で開ける) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38 ②・G-08・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
     }
   }
+  // オーナーへ送る物と問いの癖 (G-53 ③④・G-64、owner-send.cjs)
+  { const s = ownerSend.sendChecks(tool, ti); if (s.block) block(s.block); notes.push(...s.notes); }
   // 送る絵は先に見る (G-53 ②、オーナー 11-17「てか開発版めちゃくちゃやんUI」): SendUserFile の絵のどれかを、このセッションで Read した跡 (同じファイル名) が無ければ止める
   if (tool === "SendUserFile") {
     const pics = (Array.isArray(ti.files) ? ti.files : []).map((f) => String(f).replace(/\\/g, "/").split("/").pop()).filter((b) => /\.(png|jpe?g|webp|gif)$/i.test(b));
