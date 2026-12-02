@@ -29,7 +29,8 @@ import type { RowTag } from "../../../components/for-share/item/stage-item-row-t
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
-import { chosenFamilies, chosenFamilyOf, familyKeepIds, familyMarkOn, isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-family-mark";
+import { chosenFamilies, chosenFamilyOf, familyMarkOn } from "../../../services/simulator/tree/tree-family-mark";
+import { familyKeepIds, isFamilyMiss, isNamedMod, lowGoalOf } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -242,7 +243,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
       putMiss(d, out, doc, m, missWhy("このツリーの狙いに当たらない MOD", "Not one of this tree's target mods", mt), { cut, it });
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       const t = out.get(m.modId);
-      const low = t && !m.crafted ? (doc.memoAims ?? []).find((a) => !a.anyEle && aimFams(d, a).some((f) => famOn(d, m, f)) && isMissMod(m, missAims(d, [a]))) : undefined;
+      const low = t && !m.crafted ? lowGoalOf(d, doc, m) : undefined; // ネームドの例外「低ティア」(S-33n・S-33g ④)
       // フラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
       // (S-33e3、スイッチ simFamily) 人が選んだ狙いと同じ系統の外れは名前のまま + 「同じ系統」の札 (数えは外れのまま、消えるまで名前を出す)。同じ MOD の低ティアの行 (lowRow の low) はそのまま
       const fam = !!t && isFamilyMiss(d, doc, m, miss, it) && !(low && flag("lowTierBranch") && lowKindOf(d, m, low) === "low");

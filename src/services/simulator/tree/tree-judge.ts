@@ -27,7 +27,7 @@ import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoa
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
-import { clashEssOf, clashOn, isClashBox } from "./tree-ess-clash";
+import { clashEssOf, clashOn, isClashBox } from "./tree-ess-clash"; import { pathMarkOf } from "./tree-mod-kind"; // ネームドの例外の道の印 (S-33n)
 import { heldGoal } from "./tree-frac-dual";
 import { handBlockOn } from "./tree-hand-block";
 import { modText, tr } from "../../../i18n/lang";
@@ -360,16 +360,8 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
    */
   const ltMemo = new Map<string, string | null>();
   const ltOf = (id: string): string | null => {
-    if (ltMemo.has(id)) return ltMemo.get(id)!;
-    let out: string | null = null;
-    for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) {
-      if (!isLowTierBox(b)) continue;
-      const a = lowTierAimOf(doc, b), f = frameAt(id);
-      out = b.id === id || (a && f && holdsLowTier(data, f.item, a)) ? b.junkKey ?? null : null;
-      break;
-    }
-    ltMemo.set(id, out);
-    return out;
+    if (!ltMemo.has(id)) ltMemo.set(id, pathMarkOf(doc, id, isLowTierBox, (b) => { const a = lowTierAimOf(doc, b), f = frameAt(id); return !!(a && f && holdsLowTier(data, f.item, a)); }));
+    return ltMemo.get(id)!;
   };
   /**
    * 「打てない」の道の鍵 (ec:<E>、S-33e2 ⑧) = 「打てない」の箱か、その下で代表の品がまだ E を打てない (同じ系統の MOD が残る、エンジンの E-56) 箱。ほかは null。
@@ -377,16 +369,8 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
    */
   const ecMemo = new Map<string, string | null>();
   const ecOf = (id: string): string | null => {
-    if (ecMemo.has(id)) return ecMemo.get(id)!;
-    let out: string | null = null;
-    for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) {
-      if (!isClashBox(b)) continue;
-      const e = clashEssOf(b.junkKey), f = frameAt(id);
-      out = b.id === id || (e && f && clashOn(data, f.item, e)) ? b.junkKey ?? null : null;
-      break;
-    }
-    ecMemo.set(id, out);
-    return out;
+    if (!ecMemo.has(id)) ecMemo.set(id, pathMarkOf(doc, id, isClashBox, (b) => { const e = clashEssOf(b.junkKey), f = frameAt(id); return !!(e && f && clashOn(data, f.item, e)); }));
+    return ecMemo.get(id)!;
   };
   /** (S-33e2 ⑧、12-02) 人の行き先も印を見る: 「打てない」の道の箱へは塞ぐ MOD が残る人だけ (エンジンの E-56 = clashOn) */
   const ecFits = (item: StageItem, to: string): boolean => { const e = clashEssOf(ecOf(to) ?? undefined); return !e || clashOn(data, item, e); };

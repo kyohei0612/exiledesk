@@ -12,12 +12,12 @@ import type { RowTag } from "../../../components/for-share/item/stage-item-row-t
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { modText, tr } from "../../../i18n/lang";
 import { goneTag, keepablesOf } from "./tree-row-tags";
 
-/** スイッチ goneNamed (読むのはここ 1 か所。名前を release-flags-list の FLAGS に足したら `as Flag` を外す) */
-export const goneNamedOn = (): boolean => flag("goneNamed" as Flag);
+/** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (S-33n・S-33e3 ⑨) */
+export const goneNamedOn = (): boolean => flag("goneNamed");
 
 /** 乱数の外れの行の札 (missTag の最後の形 = 「外れ MOD」の名前、段は出さない) */
 const plainMiss = (t: RowTag | undefined): boolean => !!t && !!t.replace && !!t.noTier && t.tone === "bad" && t.text === tr("外れ MOD", "Miss");

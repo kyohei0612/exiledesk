@@ -13,7 +13,7 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { eleDailyText } from "../../../services/simulator/tree/tree-ele-any";
 import { modText, tr } from "../../../i18n/lang";
 import { familyWhy, goneOn, goneTag, missWhy, putMiss } from "./tree-row-tags";
-import { isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-family-mark";
+import { isFamilyMiss, isNamedMod } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
 
 
 export interface HeldKeep {
