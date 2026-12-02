@@ -20,7 +20,7 @@ import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tre
 import { goalCut, isWhittleHand, lvClassOf, lvPart, revealKeepOn, whittleAimed } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { goneOf, gotOf, keptAimsOf } from "./tree-keep";
+import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
 import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
@@ -98,6 +98,17 @@ export function outsideAimed(data: PatchData, doc: TreeDoc, h: Hand | null | und
   if (!gone) return [];
   const mods = [...before.prefixes, ...before.suffixes].filter((m) => gone.has(m.modId)), o = aimOpts(data);
   return [...prev].filter((id) => { const g = contentAims(data, doc).find((a) => markOf(doc, a) === id), ts = g ? targetsOf(data, [g]) : null; return !mods.some((m) => m.modId === id || (ts && isAimMod(m, ts, o))); });
+}
+/**
+ * (S-27d・S-33n5 ①、オーナー 12-02 夜「２そろえるで」) 光のお告げの消去 (tree-keep の isLightAnnul) は残したい MOD の決まりを当てない: この手で消えうる冒涜 MOD の印を
+ * 手の残したい MOD と打つ前の印の両方から落とす = 印ありの冒涜 MOD が消えても「外れが消えた」。消えない MOD の印はそのまま (outsideAimed)。光でない手は渡した物をそのまま返す
+ */
+export function lightKept(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, aimed: ReadonlySet<string> | null | undefined): { h: Hand | null | undefined; aimed: ReadonlySet<string> | null | undefined } {
+  if (!h || !isLightAnnul(data, h, before)) return { h, aimed };
+  const all = new Set([...(aimed ?? []), ...(h.keep ?? []).map((a) => markOf(doc, a))]);
+  if (!goneOf(data, before, h.currency, h.omens, aimedList(data, doc, all), goalCut(data, doc))) return { h, aimed };
+  const stay = new Set(outsideAimed(data, doc, h, all, before));
+  return { h: h.keep ? { ...h, keep: h.keep.filter((a) => stay.has(markOf(doc, a))) } : h, aimed: aimed ? new Set([...aimed].filter((id) => stay.has(id))) : aimed };
 }
 /**
  * 「いずれか」の当たりで付いた本の印 (S-10h2 ⑩、11-23): その本の札がもう印にある時 (① を消して ② が残った品に ② を ☑ して当たった、など) は、
@@ -270,8 +281,8 @@ function junkOne(body: string): string {
 }
 /** (S-60d ②) 人にクラフト MOD の空きがあるか (アストリッドの創造性で枠が増えた人はクラフトの外れを持っていてもエッセンスを打てる、E-11h のエンジンの craftedSlot と同じ数え) */
 const craftRoom = (it: StageItem): boolean => allMods(it).filter((m) => m.crafted).length < craftedLimitOf(it);
-export { looseKey, failRuneFreeAt, runeFreeAt, needsDesecrated, needsBoneFree } from "./tree-judge-keys";
-import { runeCutAt, runesAt, keyAt, looseKey, needsDesecrated, needsBoneFree } from "./tree-judge-keys";
+export { looseKey, failRuneFreeAt, runeFreeAt, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
+import { runeCutAt, runesAt, keyAt, looseKey, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
 /** クラフト MOD を付ける手 (エッセンス・液化した感情) の箱か (クラフト MOD は 1 品 1 つ E-11h。クラフト MOD の外れを持つ人は打てないので、その数も合わせる、S-60d) */
 export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || kindOf(h.currency) === "emotion"); };
 /** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、S-201c) */
@@ -409,8 +420,6 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
   let order: string[] | null = null;
   // 並びは木の並び (S-50e の足し、tree-order。前は段と箱の番号で、開き直すと回す人の移り先が入れ替わりえた)
   const targets = (): string[] => (order ??= Object.values(doc.boxes).filter((b) => !!b.hand || !!b.done).map((b) => b.id).sort(treeOrder(doc)));
-  /** 中身の鍵の ☑ の狙いの札 (先頭から最初の枠 ~ まで) を数だけにした物 (狙いが消えた箱、fitsLost) */
-  const aimCount = (k: string): string => { const i = k.indexOf("~"), head = i < 0 ? k : k.slice(0, i); return `${head ? head.split(",").length : 0}${i < 0 ? "" : k.slice(i)}`; };
   // 削減の手前の枠 (S-65c、鍵 l:): 中身の比べは MOD レベルを見ないので、枠の組 (外れの MOD レベルが低い・同じ・高い) は箱の鍵と人の品で別に見る
   const lvOf = (id: string): string | null => lvPart(doc.boxes[id]?.junkKey);
   // 比べるのは枠の削減の手のお告げで消える側の MOD だけ (tree-whittle-pre と同じ)

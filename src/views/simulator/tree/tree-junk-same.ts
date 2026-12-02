@@ -13,6 +13,7 @@ import { handBlockAt } from "../../../services/simulator/tree/tree-copy-block";
 import { fitsAt } from "./tree-copy-fit";
 import { craftStage } from "../../../state/craft-stage";
 import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
+import { autoDoneDue } from "./tree-hand-done";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { mateKeys } from "../../../services/simulator/tree/tree-mates";
@@ -89,6 +90,7 @@ export function fillLaterSame(data: PatchData, d: TreeDoc, before: ReadonlySet<s
       if (!picks.length) continue;
       const p = picks[0]!;
       if (picks.some((q) => !sameHand(q.hand, p.hand) || pickKey(q) !== pickKey(p))) continue; // 兄弟どうしで手が違う = 写さず空のまま
+      if (autoDoneDue(data, d, id)) continue; // 人の完成がある木で完成形を満たす箱は自動の完成が先 (S-54 ③。写しは決めの無い箱にだけ、12-02 F10)
       if (!playable(data, d, id, p.hand, p.pre) || !fitsAt(data, d, from[0]!.id, id, p.hand, p.aims)) continue; // 設定が写す先で意味を持たない手も写さない
       holdLinks(() => applyPick(d, id, p.hand, kindOf(p.hand), p.aims, p.pre, onlyOf(data, d, id, p.hand, p.pre, p.aims)));
       put++;

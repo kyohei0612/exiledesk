@@ -90,7 +90,7 @@ const freeTag = computed(() => freeWord(sd.doc.value, props.id, props.hand));
     <span v-else-if="!rows" data-tree-hand-name class="min-w-0 whitespace-normal break-words leading-tight">{{ names[0] }}</span>
     <!-- カオススパムオーブ (当たるまで) は横にカオスの段の名前 -->
     <!-- 狙い無しの手 (結果は「打った後」の箱 1 つ。札が高貴だけで狙い無しと分からなかった、10-22 白紙から組んだ試し) -->
-    <!-- 骨は 3 択 (S-37、11-07): 未発現のままは「未発現」、発現させて狙い無しは「発現・狙い無し」 -->
+    <!-- 骨は 2 択 (S-37、12-02): 未発現のままは「未発現」、発現は札なし -->
     <span v-if="!UNDER && freeTag" data-tree-hand-free-tag class="shrink-0 rounded-sm bg-white/15 px-1 text-[10px]">{{ freeTag }}</span>
     <span v-if="!UNDER && runeOn" data-tree-hand-rune class="shrink-0 rounded-sm bg-sky-400/20 px-1 text-[10px] text-sky-100" :title="tr(`この手でルーンが嵌まる: ${runeOn} (一度嵌まったら戻っても嵌まったまま)`, `A rune is socketed at this step: ${runeOn} (stays socketed on return paths)`)">{{ tr("ルーン", "Rune") }}</span>
     <span v-if="choice" data-tree-hand-choice class="min-w-0 whitespace-normal break-words rounded-sm bg-amber-400/20 px-1 leading-tight text-amber-200">{{ choice }} ▾</span>

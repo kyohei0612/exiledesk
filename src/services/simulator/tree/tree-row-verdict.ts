@@ -15,10 +15,11 @@ import { modKindOf, type ModWhy } from "./tree-mod-kind";
 import type { TreeDoc } from "./tree-model";
 
 /**
- * 場面 (表の列): box = ふつうの箱 (付いている間) / held = 窓ありの消える手を持った時 / lone = 窓の出ない消える手 (候補 1 つ・光のお告げ、S-27i) /
+ * 場面 (表の列): box = ふつうの箱 (付いている間) / held = 窓ありの消える手を持った時 / lone = 窓の出ない消える手 (候補 1 つ・確定の削減、S-27i) /
+ * light = 光のお告げの消去を持った時 (残したい MOD を見ず、消える冒涜 MOD だけ名前 + 外れの色 = 橙。ほかの MOD は札を替えない、S-27d) /
  * chain = 全部消えてよい消去の箱 / afterUncheck = ☑ を外した手の次の箱 / merged = まとめ・↩ 先とその下 / fixed = ✦ で固定 (品の MOD が ✦ なら場面に関わらずこれ)
  */
-export type Scene = "box" | "held" | "lone" | "chain" | "afterUncheck" | "merged" | "fixed";
+export type Scene = "box" | "held" | "lone" | "light" | "chain" | "afterUncheck" | "merged" | "fixed";
 /** 表の行: marked = 印ありのネームド / unmarked = 印なしのネームド / family = 印なしのエッセンスの同系統 (その道だけ) / nameless = ネームレス / veiled = 未発現 */
 export type RowClass = "marked" | "unmarked" | "family" | "nameless" | "veiled";
 /** ます: plain = 名前と段のふつうの表示 (札なし) / name = 名前と段のまま外れの色 / miss = 「外れ MOD」(段なし) / asIs = 行を替えない。after = 名前の後ろの小札 */
@@ -26,15 +27,15 @@ export interface RowCell { readonly look: "plain" | "name" | "miss" | "asIs"; re
 
 const PLAIN: RowCell = { look: "plain" }, NAME: RowCell = { look: "name" }, MAY_GO: RowCell = { look: "name", after: "mayGo" }, SAME: RowCell = { look: "name", after: "sameGroup" };
 const MISS: RowCell = { look: "miss" }, AS_IS: RowCell = { look: "asIs" };
-const all = (c: RowCell): Record<Scene, RowCell> => ({ box: c, held: c, lone: c, chain: c, afterUncheck: c, merged: c, fixed: c });
+const all = (c: RowCell): Record<Scene, RowCell> => ({ box: c, held: c, lone: c, light: c, chain: c, afterUncheck: c, merged: c, fixed: c });
 /**
  * (S-33n9) 札の表 (設計図の表をそのまま)。merged (まとめ・↩ 先とその下) = ↩・まとめで来た人が持つ印なしのネームドで、箱の見本に無い物を同じ側の「外れ MOD」の行 1 つに
  * 名前 +「消えてもいい」で出す (オーナー 12-02 の決め D1。箱は分けない = 中身の鍵・数えは外れのまま。組み立ては tree-gone-named の carriedOf)
  */
 export const ROW_RULES: Readonly<Record<RowClass, Readonly<Record<Scene, RowCell>>>> = {
-  marked: { ...all(PLAIN), held: PLAIN, chain: MAY_GO },
-  unmarked: { box: NAME, held: MAY_GO, lone: PLAIN, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
-  family: { box: SAME, held: MAY_GO, lone: PLAIN, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
+  marked: { ...all(PLAIN), held: PLAIN, light: NAME, chain: MAY_GO },
+  unmarked: { box: NAME, held: MAY_GO, lone: PLAIN, light: NAME, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
+  family: { box: SAME, held: MAY_GO, lone: PLAIN, light: NAME, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
   nameless: all(MISS),
   veiled: all(AS_IS),
 };

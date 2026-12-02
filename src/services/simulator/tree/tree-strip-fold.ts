@@ -188,10 +188,26 @@ const frontOf2 = (hidden: ReadonlySet<string>, folds: ReadonlyMap<string, StripF
   return k && !hidden.has(k) ? k : null;
 };
 /**
- * (S-28n ④、スイッチ backAll) 戻る箱の戻り先 (同じ枠) にまだ手が無い = 戻る箱も戻り先も同じ未設定 (＋・未設定の数に入れる。戻り先に手を置くと緑の札、オーナー 12-01)。
- * 戻り先が完成・失敗の箱 (手が無くて当たり前) は決まった行き先なので未設定にしない = 着いた人はその完成 / 失敗 (S-05・S-51h。12-02 /r/sK0wSf9P の 12 段目、オーナー「Aだね」)
+ * (sim-tree.md ② 用語の「未設定」) 手・分かれ目・完成 / 失敗が無く、↩ も無いか ↩ の戻り先が未設定の箱 = ＋ を出す箱・最終チェックの「未設定」(open) の箱。
+ * 画面の ＋ (TreeBox の free) と `tree-check` の未設定はこれ 1 つを見る。隠した外れ (S-142n) を数えないのは呼ぶ側 (帯の数) と戻り先の見方 (backToUnset)
  */
-export const backToUnset = (d: TreeDoc, id: string): boolean => { if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id), t = to ? d.boxes[to] : undefined; return !!to && !t?.hand && !t?.done; };
+export function openBox(d: TreeDoc, id: string, seen?: Set<string>): boolean {
+  const b = d.boxes[id];
+  if (!b || b.hand || b.split || b.done) return false;
+  return !b.back || backToUnset(d, id, seen);
+}
+/**
+ * (S-28n ④、スイッチ backAll。② 用語の「戻る箱の表」) 戻る箱は戻り先 (同じ枠) が未設定の時だけ、戻り先と同じ未設定 (＋・未設定の数に入れる。オーナー 12-01)。
+ * 戻り先に手・完成 / 失敗・分かれ目・↩ (行き先の決まった ↩) があれば決まった行き先 = 未設定にしない (12-02 /r/sK0wSf9P の 12 段目、オーナー「Aだね」)。
+ * 戻り先が完成まで隠す外れ (S-142n) なら描かない = 数えない
+ */
+export const backToUnset = (d: TreeDoc, id: string, seen = new Set<string>()): boolean => {
+  if (!backAllOn() || !annulBackBox(d, id)) return false;
+  const to = drawnBackOf(d, id);
+  if (!to || seen.has(to) || idealHidden(d).has(to)) return false;
+  seen.add(id);
+  return openBox(d, to, seen);
+};
 /** (S-28h2) 箱に乗せた時の ↩ の青い弧の着く先 (drawnBackOf の、重ねの中の箱は表の箱へ) */
 export const backSpotOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const t = drawnBackOf(d, id, folds); return t ? frontOf2(stripHidden(d, folds), folds, t) ?? t : null; };
 /**

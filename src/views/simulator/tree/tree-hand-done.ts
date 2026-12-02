@@ -75,6 +75,16 @@ export function clearAutoDone(d: { boxes?: TreeDoc["boxes"] }): void {
   for (const b of Object.values(d.boxes ?? {})) if (b.autoDone && b.done === "main") b.done = null;
 }
 
+/**
+ * (S-190d × S-54 ③) 人の完成がある木で、この箱に自動の完成が付くか (完成形を満たす)。兄弟の手の写しはこの箱へ写さない
+ * (写すと手を置いた瞬間だけ外れている自動の完成より写しが先になり、完成形の箱が先へ伸びた = 12-02 の 1 本化 F10)。手・戻りの有無は呼ぶ側で見る
+ */
+export function autoDoneDue(data: PatchData, d: TreeDoc, id: string): boolean {
+  const b = d.boxes[id];
+  if (!b || b.out === "start" || b.noAutoDone || !Object.values(d.boxes).some((x) => x.done === "main" && !x.autoDone)) return false;
+  const ok = gate.value;
+  try { return holdDocSig(d, () => fills(judgeMemo(data, d), ok, d, id)); } catch { return false; }
+}
 /** その箱に窓の「完成」を出すか */
 export function handDoneShown(doc: TreeDoc, boxId: string): boolean {
   const b = doc.boxes[boxId];

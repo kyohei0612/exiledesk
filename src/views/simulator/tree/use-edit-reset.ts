@@ -9,7 +9,7 @@ import { nextTick, ref } from "vue";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { canOverwrite, currentTreeRecipe, overwriteTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes";
 import { autoName } from "./tree-save";
-import { roomFull } from "../../../state/simulator/tree-room";
+import { roomFull, withRoom } from "../../../state/simulator/tree-room";
 import type { useTree } from "./use-tree";
 
 const hasHand = (d: TreeDoc): boolean => Object.keys(d.boxes).length > 1 || !!d.boxes.start?.hand;
@@ -53,13 +53,20 @@ export function useEditReset(t: ReturnType<typeof useTree>) {
     if (kind === "save") {
       const cur = currentTreeRecipe.value;
       // 別のタブが書き換えたレシピには上書きしない (S-100b ②)
-      if (cur && canOverwrite(cur.id)) overwriteTreeRecipe(cur.id, old); else if (!roomFull()) saveTreeRecipe(autoName(old), old); // 15 個ある時は新しく保存しない (S-101b ②)
+      if (cur && canOverwrite(cur.id)) overwriteTreeRecipe(cur.id, old);
+      // (S-101b ①、12-02) 15 個ある時も黙って捨てない: 一覧の窓で 1 つ消してから保存して変える。窓をやめると変えずに設定の画面に残る (出る時にまた聞く)。
+      // 前は保存せずに木を白紙へ戻し、保存されたと思って進むと前の木が消えていた
+      else if (roomFull()) { withRoom(() => { saveTreeRecipe(autoName(old), old); done(a.next); }); return; }
+      else saveTreeRecipe(autoName(old), old);
     }
-    // 変えた後は名前なしの新しい木 (開いていたレシピへ次の保存で上書きしない、ベースを替える時と同じ)
+    done(a.next);
+  }
+  /** 変えた後は名前なしの新しい木 (開いていたレシピへ次の保存で上書きしない、ベースを替える時と同じ) */
+  function done(next: () => void): void {
     setCurrentTreeRecipe(null);
     t.reset();
     kept = null;
-    a.next();
+    next();
   }
   /** 窓が確かめを通らずに閉じた (レシピを開いた・貼り付けなど): 完成形の設定も始まりの形も閉じていれば覚えた木を捨てる */
   function forgetIfClosed(): void { void nextTick(() => { if (!t.goalPage.value && !t.startPage.value) kept = null; }); }

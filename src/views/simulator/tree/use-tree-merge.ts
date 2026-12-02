@@ -13,6 +13,16 @@ import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
 /** 合流の線を引き直す前に、入力 (箱の位置・高さ) が変わらないのを待つ時間 */
 const SETTLE_MS = 120;
 
+/** 乗せた時だけ光る線の道: 初めて get された時にその 1 本だけ引いて覚える (引き直しで全部は引かない。S-145) */
+class LazyPaths extends Map<string, string> {
+  constructor(private readonly pending: Map<string, () => string | undefined>) { super(); }
+  override get(id: string): string | undefined {
+    const f = this.pending.get(id);
+    if (f) { this.pending.delete(id); const p = f(); if (p) this.set(id, p); }
+    return super.get(id);
+  }
+}
+
 export function useTreeMerge(o: {
   doc: Ref<TreeDoc>; posOf: (b: TreeBox) => { x: number; y: number }; segs: () => Seg[];
   /** 箱の今の高さ (アイテムの枠で BOX_H より高い。測れなければ BOX_H。線がほかの箱を横切っていた、10-27 オーナーの絵) */ heightOf?: (id: string) => number;
@@ -51,9 +61,10 @@ export function useTreeMerge(o: {
     // (S-142s、スイッチ hitsSide) 札も描かない畳みの箱からは引かない (位置が古いまま。線は use-tree-edges が手の札から行き先へ直に引く)
     const hid = stripHidden(d), off = (id: string): boolean => hid.has(id.split(">")[0]!);
     const reqs = hid.size ? all.reqs.filter((r) => !off(r.id)) : all.reqs, lines = hid.size ? all.lines.filter((l) => !hid.has(l.from) && !hid.has(l.to)) : all.lines;
-    // 避ける箱 = 描く箱。11-11 からまとめた箱も各親の下に描く (S-66) ので、描かないのはヒネコラのハズレの先頭へまとめた箱 (mergedAway) だけ。前は merged を全部外し、
-    // 戻りの線がまとめた箱の上を通った (オーナーの木 lfUrzYOg の b26→b7 と b19、線の見張り L3。S-145、スイッチ treeOwnHeight)
-    const drawnBox = (id: string): boolean => (!mergedAway(d, d.boxes[id]!));
+    // 避ける箱 = 描く箱。11-11 からまとめた箱も各親の下に描く (S-66) ので、描かないのはヒネコラのハズレの先頭へまとめた箱 (mergedAway) と畳んで隠した箱 (stripHidden) だけ。
+    // 前は merged を全部外し、戻りの線がまとめた箱の上を通った (オーナーの木 lfUrzYOg の b26→b7 と b19、線の見張り L3。S-145、スイッチ treeOwnHeight)。
+    // 隠した箱は位置が古いまま残り、道探しの相手が倍になって 1 回 1.6 秒掛かった (d-a708822d94 の 隠し 204 箱、12-02。木の線 use-tree-edges の avoid と同じ形)
+    const drawnBox = (id: string): boolean => !hid.has(id) && !mergedAway(d, d.boxes[id]!);
     // 統合の線 (当たり → 同じ状態の当たり) は向き合う辺どうしを、ほかの箱を避けて結ぶ (tree-merge の joinPath)
     const joinPaths = new Map<string, string>();
     // 手の札は幅が名前で変わるので広めに見る (札の幅の多くは 200 より狭い)。札は画面の大きさで一定 (倍率が低いと木の座標で広い) なので、
@@ -92,33 +103,35 @@ export function useTreeMerge(o: {
     const bx = ids.map(pos), sg = o.segs();
     const flip = reqs.filter((r) => r.flip);
     const back = routeBacks(flip.map((r) => ({ ...r, from: mirrorPos(r.from), to: mirrorPos(r.to), end: { x: -r.end.x, y: r.end.y }, start: r.start && { x: -r.start.x, y: r.start.y } })), bx.map(mirrorPos), sg.map(mirrorSeg), { bundle: true });
-    const paths = routeBacks(reqs.filter((r) => !r.flip), bx, sg, { bundle: true });
-    for (const [id, p] of back) paths.set(id, mirrorPath(p));
+    const bundled = routeBacks(reqs.filter((r) => !r.flip), bx, sg, { bundle: true });
+    for (const [id, p] of back) bundled.set(id, mirrorPath(p));
     // 再挑戦の線は乗せた時に 1 本だけ光るので、ほかの線を避けず 1 本ずつ引く。今の向きで木の中に通り道が無ければ反対の辺から、
-    // どちらも無い時だけ前の道 (木の外の列)。全部を一緒に引くと先に引いた線に押されて外の列を回り、木を囲む四角になった (S-87c、10-28 深夜オーナー「P１は案①だな」)
-    const sideIds = new Set<string>();
-    {
-      const kinds = new Map(lines.map((l) => [l.id, l.kind])), lineOf = new Map(lines.map((l) => [l.id, l]));
-      const mir = (r: BackReq): BackReq => ({ ...r, from: mirrorPos(r.from), to: mirrorPos(r.to), end: { x: -r.end.x, y: r.end.y }, start: r.start && { x: -r.start.x, y: r.start.y } });
-      const other = (r: BackReq): BackReq => ({ ...r, flip: !r.flip, end: { x: r.flip ? r.to.x + 24 : r.to.x + r.to.w! - 24, y: r.end.y } });
-      for (const r of reqs) {
-        // 再挑戦 (back) も灰の ↩ (fwd) も乗せた時だけ 1 本ずつ (S-145)
-        if (kinds.get(r.id) === "join") continue;
-        const line = lineOf.get(r.id), was = line ? keepOf(r.id, line.from, line.to) : undefined;
-        if (was) { paths.set(r.id, was); sideIds.add(r.id); continue; }
+    // どちらも無い時だけ前の道 (束ねて引いた木の外の列)。全部を一緒に引くと先に引いた線に押されて外の列を回り、木を囲む四角になった (S-87c、10-28 深夜オーナー「P１は案①だな」)
+    // 再挑戦 (back) も灰の ↩ (fwd) も乗せた時だけ出るので、引き直しでは引かず、乗せて読まれた時にその 1 本だけ引いて覚える (LazyPaths。覚えは箱の配置が変わると
+    // 次の draw で捨てる。前は引き直しのたびに 34 本を 1 本 37ms で全部引き、1 回 1.2 秒掛かった。d-a708822d94、12-02。S-145)
+    const pending = new Map<string, () => string | undefined>();
+    const kinds = new Map(lines.map((l) => [l.id, l.kind])), lineOf = new Map(lines.map((l) => [l.id, l]));
+    const mir = (r: BackReq): BackReq => ({ ...r, from: mirrorPos(r.from), to: mirrorPos(r.to), end: { x: -r.end.x, y: r.end.y }, start: r.start && { x: -r.start.x, y: r.start.y } });
+    const other = (r: BackReq): BackReq => ({ ...r, flip: !r.flip, end: { x: r.flip ? r.to.x + 24 : r.to.x + r.to.w! - 24, y: r.end.y } });
+    // 道は箱の上 24 の段の間で終わるので、そこから箱の上の縁まで下ろす (空中で止まって見えた、10-28 深夜オーナー「途中で終わってる奴もある」。線の見張り L1)
+    const down = (p: string | undefined, r: BackReq, end = r.end): string | undefined => p && `${p} L ${end.x} ${r.to.y}`;
+    // 引っ張っている間に読まれた線の前の道 (前の覚えの写し。前の LazyPaths を抱えると覚えが鎖につながって捨てられない)
+    const prev = mv && before ? new Map(before.paths) : null;
+    const paths = new LazyPaths(pending);
+    for (const r of reqs) {
+      if (kinds.get(r.id) === "join") { const p = down(bundled.get(r.id), r); if (p) paths.set(r.id, p); continue; }
+      pending.set(r.id, () => {
+        const line = lineOf.get(r.id), was = line && mv && line.from !== mv && line.to !== mv ? prev?.get(r.id) : undefined;
+        if (was) return was;
         // まず横の辺の真ん中どうしを最短で (S-87c、10-28 深夜オーナー「枠の横枠空いてるから最短距離で…その枠の真ん中に付ける」)。箱の上の縁へ下ろす足し (backRoute) はしない
         const others = bx.filter((b) => !(b.x === r.from.x && b.y === r.from.y) && !(b.x === r.to.x && b.y === r.to.y));
-        const side = sideRoute(r.from, r.to, [...others, ...chipBoxes], Math.min(...bx.map((b) => b.x)), Math.max(...bx.map((b) => b.x + b.w)));
-        if (side) { paths.set(r.id, roundPath(side)); sideIds.add(r.id); continue; }
+        const side = sideRoute(r.from, r.to, [...others, ...chipBoxes], X0, X1);
+        if (side) return roundPath(side);
         const one = (q: BackReq): string | undefined => q.flip ? (() => { const p = routeBacks([mir(q)], bx.map(mirrorPos), sg.map(mirrorSeg), { inside: true, avoid: chipBoxes.map(mirrorPos) }).get(q.id); return p && mirrorPath(p); })() : routeBacks([q], bx, sg, { inside: true, avoid: chipBoxes }).get(q.id);
         const o2 = other(r), p1 = one(r), p = p1 ?? one(o2);
-        if (!p) continue;
-        paths.set(r.id, p);
-        if (!p1) r.end = o2.end;
-      }
+        return p ? down(p, r, p1 ? r.end : o2.end) : down(bundled.get(r.id), r);
+      });
     }
-    // 道は箱の上 24 の段の間で終わるので、そこから箱の上の縁まで下ろす (空中で止まって見えた、10-28 深夜オーナー「途中で終わってる奴もある」。線の見張り L1)
-    for (const r of reqs) { if (sideIds.has(r.id)) continue; const p = paths.get(r.id); if (p) paths.set(r.id, `${p} L ${r.end.x} ${r.to.y}`); }
     for (const [id, p] of joinPaths) paths.set(id, p);
     before = { paths, marks: new Map(lines.map((l) => [l.id, l.mark])) };
     if (inputKey) { if (drawn.size >= 8) drawn.delete(drawn.keys().next().value!); drawn.set(inputKey, { lines, paths }); }

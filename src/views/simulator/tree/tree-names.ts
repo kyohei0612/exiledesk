@@ -263,9 +263,9 @@ export function handLabel(h: Hand): string {
 function handTail(h: Hand): string {
   // 消去の残したい MOD (10-27 オーナー): 全部消えてよい = 1 回ずつ箱を並べる、☑ があれば残す数
   const keep = h.keep ? (h.keep.length ? tr(` (${h.keep.length} MOD 残す)`, ` (keep ${h.keep.length})`) : tr(" (どれが消えてもよい)", " (any mod may go)")) : "";
-  // 骨は 3 択の名前だけ (S-37、11-07): (発現) / (発現・狙い無し) / (未発現のまま)。前は未発現にも「(狙い無し)」が付いていた
-  const boneVeil = veilKeep(h) ? "keep" : veilPick(h) && !isRevealHand(h.currency) ? (h.free ? "free" : "reveal") : null;
-  const veilTag = boneVeil === "keep" ? tr(" (未発現のまま)", " (left unrevealed)") : boneVeil === "free" ? tr(" (発現・狙い無し)", " (reveal, no target)") : boneVeil === "reveal" ? tr(" (発現)", " (reveal)") : "";
+  // 骨は 2 択の名前だけ (S-37、12-02): (発現) / (未発現のまま)。狙い無し (free) の骨は未発現で読む (tree-veil の veilOf) ので「発現・狙い無し」は無い
+  const boneVeil = veilKeep(h) ? "keep" : veilPick(h) && !isRevealHand(h.currency) ? "reveal" : null;
+  const veilTag = boneVeil === "keep" ? tr(" (未発現のまま)", " (left unrevealed)") : boneVeil === "reveal" ? tr(" (発現)", " (reveal)") : "";
   return keep + (h.free && !boneVeil ? tr(" (狙い無し)", " (no target)") : "") + veilTag + (isCatalyst(h.currency) ? tr(" (品質を最大まで)", " (to max quality)") : "");
 }
 /** レアリティの名前 (0 の箱・スタートの箱・レアリティの札) */

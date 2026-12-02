@@ -41,6 +41,8 @@ const rarity = computed(() => rarityName(t.goalRarity.value));
 const n = computed(() => t.goals.value.length);
 /** エミュへ渡す狙い: デイリーの「いずれか」のお題の木は「いずれか」の狙いを渡さない (エミュに「いずれか」は無い、S-10h3 ④。オーナー 11-21「エミュは実装なしでおｋ」) */
 const emuGoals = () => (eleDailyOn(t.doc.value) ? t.goals.value.filter((g) => !g.anyEle) : t.goals.value);
+/** 「エミュで試す」を出すか = エミュへ渡す MOD が 1 つ以上 (「いずれかの元素耐性」は渡さない = S-211d なので、それだけの完成形では出さない、S-211 12-02) */
+const emuOk = computed(() => emuGoals().some((g) => !g.anyEle));
 const marks = computed(() => t.goals.value.filter((a) => a.fractured).map((a) => a.modId));
 /** 段の「以上」は 2 段目より下の狙いがある時だけ (左の P / S の列が太くなる) */
 const atLeast = computed(() => t.goals.value.some((a) => a.tier > 1));
@@ -126,7 +128,7 @@ onBeforeUnmount(() => ro?.disconnect());
       <!-- カードの枠に乗らない狙い (TreeGoalPage と同じ。どれかが付けば当たり) -->
     </div>
     <!-- 完成形をエミュで試す (S-211、畳んだ時も出す) -->
-    <button v-if="n" type="button" data-tree-goal-emu class="g-btn sm mt-1.5 w-full"
+    <button v-if="emuOk" type="button" data-tree-goal-emu class="g-btn sm mt-1.5 w-full"
       :title="tr('完成形の品をそのままエミュレーターに載せる (枠に入らない狙いは載せずに一言。エンジンが付けられない時だけ同じベースの白で開く)', 'Open the final item as-is in the emulator (targets that don\'t fit the affix slots are left off with a note; opens a fresh base only if the engine can\'t place the mods)')"
       @click="void openEmuWithGoals(t.doc.value.base, t.doc.value.itemLevel, emuGoals())">{{ tr("エミュレーターで試す →", "Try in the emulator →") }}</button><!-- 略さない (11-25 オーナー「ちゃんとエミュレーターへって書いてあげて」) -->
     <TreeOrbAsk v-if="orbAsk.length" :mod-ids="orbAsk" @close="orbAsk = []" />

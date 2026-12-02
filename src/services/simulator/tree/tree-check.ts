@@ -24,7 +24,7 @@ import { eleDailyText } from "./tree-ele-any";
 import { rowVerdictOf } from "./tree-row-verdict"; // ✦ の名前は札の表 1 枚 (S-33n9)
 import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
-import { backToUnset } from "./tree-strip-fold";
+import { drawnBackOf, openBox } from "./tree-strip-fold";
 
 type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
 /** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
@@ -44,8 +44,15 @@ export interface CheckIssue { boxId: string; kind: CheckKind; text: string; deta
 export interface CheckProgress { phase: "walk" | "run"; n: number; of: number; /** ここまでに見つかった穴 (辿った人から順に足す、10-22 オーナー「読み込みながら徐々に出す」) */ partial: CheckIssue[] }
 /** 手も戻りも完成も無い箱の文 (holds = 完成の狙いが全部そろっている) */
 // 文は「何が起きているか。何をすればよいか」の 2 文 (11-08 オーナー「普通に日本語がいみわからんな要約の」→ 案に「それでおｋ」)
-const openText = (b: TreeBox, holds: boolean): string => (holds ? tr("狙いがそろっていますが、完成にしていません。『完成』を押してください", "All targets are here, but the box isn't finished. Press Finish") : b.out === "start" ? tr("最初の手が決まっていません。＋で手を足してください", "No first craft yet. Add one with ＋") : tr("次の手が決まっていません。＋で手を足すか、『完成』か『失敗』を押してください", "No next step yet. Add a craft with ＋, or press Finish or Fail"));
+// 戻る箱 (② 用語の「戻る箱の表」) は戻り先が未設定の時だけ数え、完成・失敗のボタンを出さない (S-54) ので、戻り先を先に決める文 (F1、12-02)
+const openText = (b: TreeBox, holds: boolean, doc?: TreeDoc): string => (b.back && doc?.boxes[b.back] ? backOpenText(doc, b.id) : holds ? tr("狙いがそろっていますが、完成にしていません。『完成』を押してください", "All targets are here, but the box isn't finished. Press Finish") : b.out === "start" ? tr("最初の手が決まっていません。＋で手を足してください", "No first craft yet. Add one with ＋") : tr("次の手が決まっていません。＋で手を足すか、『完成』か『失敗』を押してください", "No next step yet. Add a craft with ＋, or press Finish or Fail"));
+function backOpenText(doc: TreeDoc, id: string): string {
+  const to = drawnBackOf(doc, id), n = to ? (depthRows(doc).get(to) ?? 0) + 1 : 0;
+  return tr(`戻り先 (${n} 段目) の箱の次の手がまだ決まっていません。そちらを先に決めるか、＋でこの箱だけの手を足してください`, `The box this returns to (step ${n}) has no next step yet. Decide that box first, or add a craft for this box only with ＋`);
+}
 const noDoneText = (): string => tr("完成の箱がまだありません。狙いがそろった箱で『完成』を押してください", "No finished box yet. Press Finish on a box that has all targets");
+/** 末端の無い木 (どの箱にも手か ↩ がある) の印の文。完成のボタンは手・↩ の無い箱にだけ出る (S-54) ので、外してから押す (F6、12-02) */
+const noDoneTipText = (): string => tr("完成の箱がまだありません。どの箱にも次の手か戻り先があるので、狙いがそろった箱の手か戻りを外して『完成』を押してください", "No finished box yet. Every box has a next step or a return, so remove the craft or return from a box with all targets and press Finish");
 /**
  * 「完成の箱が無い」の印 (S-89b・S-77・S-89c): 末端の箱 (手・戻り・完成の無い箱、スタートは除く) の当たり → ほかの末端に「完成の箱が無い」。
  * 末端が無い木 (どの箱にも手か ↩ が付いた組み終わった木) は一番深い段の当たりの箱 (当たりが無ければ一番深い段の箱) に未設定 (open)「未設定: 完成にする箱が無い」
@@ -56,7 +63,7 @@ function noDoneMarks(doc: TreeDoc): CheckIssue[] {
   const tips = noDoneTips(doc);
   // 木に 1 つだけ (一番上・左の箱。11-08 オーナー OK の案「完成の箱が無い → 木に 1 つだけ」。ほかの末端は「次の手が決まっていません」が出ている)
   const b = [...tips.box].sort((a, z) => a.y - z.y || a.x - z.x)[0];
-  if (b) return [tips.end ? { boxId: b.id, kind: "noDone", text: noDoneText() } : { boxId: b.id, kind: "open", text: noDoneText() }];
+  if (b) return [tips.end ? { boxId: b.id, kind: "noDone", text: noDoneText() } : { boxId: b.id, kind: "open", text: noDoneTipText() }];
   return [{ boxId: "start", kind: "noDone", text: noDoneText() }];
 }
 /** 印を付ける箱 (end = 末端の箱) */
@@ -79,7 +86,7 @@ export function unsetIssues(doc: TreeDoc): CheckIssue[] {
   const boxes = Object.values(doc.boxes), out: CheckIssue[] = [];
   for (const b of boxes) {
     if (b.split?.some((r) => !r.to)) out.push({ boxId: b.id, kind: "open", text: tr("分かれ目の行き先を決めていない行がある (その形で来た人はここで止まる)", "A split row has no destination (runs of that shape stop here)") });
-    if (!b.hand && (!b.back || backToUnset(doc, b.id)) && !b.done && !b.split) out.push({ boxId: b.id, kind: "open", text: openText(b, false) });
+    if (openBox(doc, b.id)) out.push({ boxId: b.id, kind: "open", text: openText(b, false, doc) });
     if (b.out === "hit" && !b.aim) out.push({ boxId: b.id, kind: "noAim", text: tr("付く MOD を選んでいない", "No mod picked for this hit") });
   }
   if (!boxes.some((b) => b.done === "main")) out.push(...noDoneMarks(doc));
@@ -199,7 +206,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   { const note = startItemOf(data, doc, mulberry32(1)).note; if (note) add("start", "cantUse", tr(`始まりの形が作れない: ${note}`, `Can't make the starting item: ${note}`)); }
   for (const b of boxes) {
     if (b.split?.some((r) => !r.to)) add(b.id, "open", tr("分かれ目の行き先を決めていない行がある (その形で来た人はここで止まる)", "A split row has no destination (runs of that shape stop here)"));
-    if (!b.hand && (!b.back || backToUnset(doc, b.id)) && !b.done && !b.split && !dead.has(b.id)) add(b.id, "open", openText(b, b.out !== "start" && J.holdsAll(b.id)));
+    if (openBox(doc, b.id) && !dead.has(b.id)) add(b.id, "open", openText(b, b.out !== "start" && J.holdsAll(b.id), doc));
     if (b.out === "hit" && !b.aim) add(b.id, "noAim", tr("付く MOD を選んでいない", "No mod picked for this hit"));
     // フラクチャーの手は完成の MOD にフラクチャーの印がある木だけ (10-25 オーナー「最初にフラクチャーを決めないとフラクチャーオーブを打てないように」)。前に保存した印の無い木の手は穴に
     if (b.hand && effectOf(b.hand.currency) === "fracture" && b.hand.pick !== "random" && !fractureMarks(doc).length) add(b.id, "cantUse", tr("フラクチャーの印が無い (先に完成の MOD でフラクチャーを決めて)", "No fracture mark (set a fracture on the final mods first)"));

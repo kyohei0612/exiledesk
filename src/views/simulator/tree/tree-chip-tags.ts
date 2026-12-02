@@ -6,7 +6,7 @@
  */
 import type { Hand, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
-import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
+import { veilKeep } from "../../../services/simulator/tree/tree-veil";
 import { parseRuneKey } from "../../../services/craft-stage/engine";
 import { type LvClass } from "../../../services/simulator/tree/tree-whittle";
 import { noteParts, underKinds, whittleNoAim, type UnderKind } from "../../../services/simulator/tree/tree-chip-under";
@@ -16,10 +16,10 @@ export type ChipTag = { kind: UnderKind; text: string; title?: string; lane?: Lv
 
 const LANE: Record<LvClass, [string, string]> = { lo: ["▼ 低い", "▼ Lower"], eq: ["＝ 同じ", "= Same"], hi: ["▲ 高い", "▲ Higher"] };
 
-/** 狙い無しの札の文 (無ければ null)。骨は 3 択 (S-37): 未発現のまま / 発現・狙い無し / 狙い無し */
+/** 狙い無しの札の文 (無ければ null)。骨は 2 択 (S-37): 未発現のまま = 「未発現」、発現 = 札なし。ほか (後から打つ発現も) は「狙い無し」 */
 export const freeWord = (doc: TreeDoc, id: string, h: Hand | null): string | null => {
   if (!h || !(h.free || veilKeep(h) || whittleNoAim(doc, id, h))) return null;
-  return veilKeep(h) ? tr("未発現", "unrevealed") : veilPick(h) && !isRevealHand(h.currency) ? tr("発現・狙い無し", "reveal, no target") : tr("狙い無し", "no target");
+  return veilKeep(h) ? tr("未発現", "unrevealed") : tr("狙い無し", "no target");
 };
 
 /** ルーンの手の名前 (札に小さく「ルーン」。木の側で自動に嵌めるルーンは無い) */

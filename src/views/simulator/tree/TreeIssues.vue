@@ -6,6 +6,7 @@
 -->
 <script setup lang="ts">
 import type { CheckIssue } from "../../../services/simulator/tree/tree-check";
+import { isUnset } from "../../../services/simulator/tree/tree-confirm";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { computed } from "vue";
 import { tr } from "../../../i18n/lang";
@@ -19,6 +20,8 @@ const emit = defineEmits<{ go: [id: string]; close: []; /** 木の側の不具�
 
 // 同じ箱の同じ文は 1 行 (要確認は 1 つの箱に何件でも同じ文)
 const groups = computed(() => issueGroups(props.issues, props.doc).map((g) => ({ ...g, rows: g.rows.filter((x, i) => g.rows.findIndex((y) => y.text === x.text) === i) })));
+// 見出しの数は下の帯の「未設定 n」と同じ物差し = 合格を止める未設定の箱の数 (S-89b、12-02)。行は知らせ・読めなかった所も全部並べる (それだけの時は行の数)
+const unsetN = computed(() => issueGroups(props.issues.filter(isUnset), props.doc).length);
 const head = (id: string): string => (id ? tr(`${stepOf(props.doc, id)} 段目・${props.boxName(id)}`, `Step ${stepOf(props.doc, id)}: ${props.boxName(id)}`) : tr("ツリーの全体", "Whole tree"));
 // 出しっぱなし: 行を押してもその箱へ移るだけで閉じない。閉じるのは未設定の札をもう一度押す・「閉じる」だけ
 // (11-08 オーナー「その一覧押したら勝手に閉じちゃうけど出しっぱなしでおk。そこ未設定もっかい押したら閉じるで」。前の枠の外・Esc で閉じる 10-26 は撤回)
@@ -29,7 +32,7 @@ function go(id: string): void { if (id) emit("go", id); }
   <div data-tree-issues role="dialog" data-overlay :aria-label="tr('未設定', 'Unset')" class="flex max-h-[min(60vh,520px)] w-[440px] max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-y-auto rounded-lg border px-2 py-1.5 text-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.7)]"
     :class="[issues.length ? 'border-rose-500/40 bg-[#1c0f10]' : busy ? 'border-white/10 bg-[#15110c]' : 'border-emerald-500/40 bg-[#0d1a12]']">
     <div class="flex items-center gap-2">
-      <b :class="issues.length ? 'text-rose-200' : busy ? 'text-[#d8ccb4]' : 'text-emerald-200'">{{ issues.length ? holesCount(groups.length) : busy ? tr("精査中", "Checking") : tr("未設定は無かった (5 人で全部の枝を通した)", "Nothing unset (all branches walked by 5 runs)") }}</b>
+      <b :class="issues.length ? 'text-rose-200' : busy ? 'text-[#d8ccb4]' : 'text-emerald-200'">{{ issues.length ? holesCount(unsetN || groups.length) : busy ? tr("精査中", "Checking") : tr("未設定は無かった (5 人で全部の枝を通した)", "Nothing unset (all branches walked by 5 runs)") }}</b>
       <BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
       <button type="button" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
     </div>

@@ -17,9 +17,9 @@ export const finalLockedWhy = (): string => tr("最終チェックに合格す�
  * 未設定の数 (左上の札・赤い札・一覧の見出し・下の帯・スマホで同じ文と同じ数、11-08 オーナー「足りない所と下の未設定の数字が合わない。未設定に合わせて」)。
  * 数は困り事の出た箱の数 (1 つの箱に 2 行あっても 1)。数えは issueGroups の長さ
  */
-export const holesCount = (n: number): string => tr(`未設定 ${n} つ`, `${n} unset`);
-/** 一覧の上の説明 (11-08 オーナー OK の文) */
-export const holesWhat = (): string => tr("!の付いた箱です。全部直すと100人回せます。行を押すとその箱へ移ります", "Boxes marked !. Fix them all to run 100. Click a row to go to the box");
+export const holesCount = (n: number): string => tr(`未設定 ${n} 個`, `${n} unset`); // 下の帯 (stopConfirm の「未設定 n 個・次へ」)・押せない訳「未設定が n 個残っている」と同じ数え方 (S-89b、12-02 に「つ」から揃えた)
+/** 一覧の上の説明 (11-08 オーナー OK の文。12-02 に今の流れ = 未設定 0 → 最終チェック → 合格で回す に合わせた、S-89b ③) */
+export const holesWhat = (): string => tr("!の付いた箱です。全部直すと最終チェックを押せます。行を押すとその箱へ移ります", "Boxes marked !. Fix them all to run the final check. Click a row to go to the box");
 /** 箱ごとにまとめた困り事 (boxId "" = 箱の無い物、木の側の不具合など。1 つにまとめて最後に置く) */
 export type IssueGroup<T extends { boxId: string }> = { boxId: string; rows: T[] };
 /** 困り事を箱ごとにまとめる (上の段から、同じ段は左から)。今の木に無い箱の物は箱の無い組へ */
@@ -36,7 +36,7 @@ export const driveHead = (n: number): string => tr(`最終チェック ${n} 人�
 /** 「100 人回す」を押せない理由 (PC は乗せた時、スマホは下の帯の上に文) */
 export const runLockedWhy = (busy: boolean, holes: number, confirm = 0): string => (busy
   ? tr("最終チェック中。合格すると回せる", "Final check running. You can run once it passes")
-  : holes ? tr(`最終チェックに合格すると回せる。未設定 ${holes} つを直す`, `Pass the final check to run. Fix the ${holes} unset`)
+  : holes ? tr(`最終チェックに合格すると回せる。未設定 ${holes} 個を直す`, `Pass the final check to run. Fix the ${holes} unset`)
   // 要確認 (S-201 ③): 直すか「このままでいい」を押すと回せる
   : confirm ? tr(`要確認 ${confirm} つを見て、直すか「このままでいい」を押すと回せる`, `Review the ${confirm} item(s): fix them or press Keep as is to run`)
   : tr("最終チェックに合格すると回せる", "Pass the final check to run"));

@@ -18,7 +18,7 @@ import { applyHand, sameAimMod } from "./tree-hand-core";
 import { aimsOf, docHeld, holdDocSig, playHand, putCapped, startItemOf } from "./tree-sample";
 import { aimHeldOn } from "./tree-aim";
 import { aimTargetOf } from "./tree-ele-any";
-import { blockMarkOf, contentAimsKey, contentOf, keyForBox, nextAimed, startAimed, treeFamilies } from "./tree-judge";
+import { aimCount, blockMarkOf, contentAimsKey, contentOf, keyForBox, nextAimed, startAimed, treeFamilies } from "./tree-judge";
 import { docPartOf, itemKeyOf, partNo } from "./tree-sample-key";
 import { isRevealHand, veilPick } from "./tree-veil";
 import { carryFloors, floorKeyOf, goalCut, handWhittleSide, isWhittleHand, lvClassOf, lvPart, rankVariants } from "./tree-whittle";
@@ -332,7 +332,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       // 1 つの箱に枠の違う品が着く (結果が 2 通り以上なのに箱が 1 つ = S-27d (ア) の外れ、11-11 ごめんね)。「どれか」の当たり・まとめた箱は人が選んだので見ない
       // 比べは箱をつなぐ時と同じ (keyForBox: この箱の手が要る時だけエッセンス・冒涜の外れの数を見る、S-201c。前は丸ごと比べ、消去の箱に偽の未設定 = r/y5msCmTe の b28)
       // 「いずれか」の狙いがある木は、余分に付いた元素耐性 (外れに数えない、S-10h ③) と外れを同じ形と見る (eleJunk。数・行き先は fitsItem のまま)。(スイッチ oddMixSkip、S-21b2) 外れ・打った後の箱では、この手で完成形の狙いが偶然付いた形 (冒涜で付いた置き石の枠 S-33h も) を比べに入れない = 回すと先へ進むか予期せぬで作り直す人 (r/VK1opGjg の b90)
-      const anyEle = (doc.memoAims ?? []).some((a) => a.anyEle), mixKey = (fr: Frame): string => keyForBox(doc, o, anyEle ? frameKeyOf(contentOf(data, doc, fr.item, fr.aimed, true)) : fr.key), plain = ODD_OUTS.has(c.out) ? all.filter((fr) => !oddIdx(fr.item, from.item).length) : all, mixAll = plain.length ? plain : all;
+      const anyEle = (doc.memoAims ?? []).some((a) => a.anyEle), mixKey = (fr: Frame): string => { const k = keyForBox(doc, o, anyEle ? frameKeyOf(contentOf(data, doc, fr.item, fr.aimed, true)) : fr.key); return c.out === "lost" ? aimCount(k) : k; }, plain = ODD_OUTS.has(c.out) ? all.filter((fr) => !oddIdx(fr.item, from.item).length) : all, mixAll = plain.length ? plain : all;
       if (!c.anyOf?.length && !c.mergedOuts?.length && !c.merged && new Set(mixAll.map(mixKey)).size > 1) mixed.add(o);
       // 重い順の LOOK に入らない枝も、木の族を塞ぐ MOD の組が違えば 1 つずつ当てる (外れの印 (g) の違う枝、代表には選ばない)
       const seenSig = new Set(heavy.map((r) => famSig(r.item))), marks = new Set(all.map((fr) => blockMarkOf(data, doc, fr.item, fr.aimed))), marked: Frame[] = [];

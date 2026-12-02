@@ -4,10 +4,10 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { ANY_ELE_FAMILIES, aimHits, omensFor, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, aimHits, omensFor, parseKey, planSpec, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
-import { engineOmens } from "./tree-hands";
+import { effectOf, engineOmens } from "./tree-hands";
 import { eleClaimOf, isMissMod, missAims } from "./tree-miss";
 import { sameAimMod } from "./tree-hand-core";
 import { looseTierOf } from "./tree-frac-dual";
@@ -16,6 +16,14 @@ import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { handWhittleSide, isWhittleHand, joinKeys, rankVariants, type WhittleGoal } from "./tree-whittle";
 import { goalFluxPairs, judgeGoals } from "./tree-goal-flux";
 
+/**
+ * (S-27d、オーナー 12-02 夜「光お告げ ON の時は残す MOD の決まり自体が当てはまらない」) 冒涜 MOD だけを消す消去 (光のお告げの消去) か。
+ * お告げの名前は持たず、エンジンのお告げの決まり (planSpec の mods.pick = 冒涜だけ、E-68) で見る。お告げの効かない品では false
+ */
+export function isLightAnnul(data: PatchData, h: Pick<Hand, "currency" | "omens"> | null | undefined, item: StageItem | null | undefined): boolean {
+  if (!h || !item || !h.omens.length || effectOf(h.currency) !== "remove") return false;
+  return planSpec(data, item, h.currency, engineOmens({ omens: omensFor(h.currency, [...h.omens], item) }))?.mods.pick === "desecrated";
+}
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
 export const isKeepHand = (h: Hand | null | undefined): h is Hand & { keep: Aim[] } => !!h?.keep;
 /** 残したい MOD の段は完成形の段 (消去の S-27c と同じ。✦ の印の 2 つ持ちは 2 つのうち下の段、S-10g) */

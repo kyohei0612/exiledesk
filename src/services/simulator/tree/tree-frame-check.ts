@@ -11,6 +11,7 @@ import type { TreeDoc } from "./tree-model";
 import { tr } from "../../../i18n/lang";
 import { OUT_WORDS } from "./tree-out-words";
 import { effectOf } from "./tree-hands";
+import { drawnBackOf } from "./tree-strip-fold";
 
 export interface FrameIssue { boxId: string; kind: "frameMiss" | "cantUse" | "frameDone" | "frameMix"; text: string }
 
@@ -56,8 +57,9 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
       : tr("この箱へ来る形の一部で手が打てない (外れが狙い・エッセンスの系統を塞いでいるなど。回すとここで止まる)", "Some shapes reaching this box can't use the craft (a miss blocks the target's or essence's family; runs stop here)") });
   }
   // 1 つの箱に中身 (枠) の違う形が着く = 結果を分けきれていない (S-27d (ア)、11-11 ごめんね 41 人)。合格は止めない知らせ
-  // スイッチ treeEndNoMix (S-201b): 完成 / 失敗の印の付いた終わりの箱 (下に手も戻りも無い) は、混ざってもその先で打つ手が無く止まらないので出さない (未設定に数えない)
-  const endBox = (id: string): boolean => { const b = doc.boxes[id]; return !!b?.done && !b.hand && !b.back && !b.split; };
+  // スイッチ treeEndNoMix (S-201b): 終わりの箱 (② 用語の「戻る箱の表」= 完成 / 失敗の印の箱と、完成 / 失敗の箱へ戻るだけの戻る箱。下に手も分かれ目も無い) は、
+  // 混ざってもその先で打つ手が無く止まらないので出さない (未設定に数えない。完成の箱へ戻る箱は F5、12-02)
+  const endBox = (id: string): boolean => { const b = doc.boxes[id]; if (!b || b.hand || b.split) return false; if (b.done) return !b.back; const to = b.back ? drawnBackOf(doc, id) : null; return !!(to && doc.boxes[to]?.done && !doc.boxes[to]?.hand); };
   for (const id of fr.mixed) if (doc.boxes[id] && !endBox(id)) add({ boxId: id, kind: "frameMix", text: tr("この箱に中身の違う形の人が着く (結果が 2 通り以上なのに箱が 1 つ。下の手が片方の形にしか合わないと止まる)", "Runs with different contents arrive at this box (two or more outcomes share one box; the next craft may fit only one of them)") });
   for (const b of Object.values(doc.boxes)) {
     const why = cantHandOf(data, doc, b.id);
