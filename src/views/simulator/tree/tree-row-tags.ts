@@ -30,7 +30,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf, familyMarkOn } from "../../../services/simulator/tree/tree-family-mark";
-import { familyKeepIds, isFamilyMiss, isNamedMod, lowGoalOf } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
+import { familyKeepIds, goneNameOf, isFamilyMiss, isNamedMod, lowGoalOf } from "../../../services/simulator/tree/tree-mod-kind"; // MOD はネームド / 外れの 2 種類 (S-33n)
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -61,6 +61,14 @@ export const goneTag = (mt: string, why?: string): RowTag => {
   const title = why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`);
   return familyMarkOn() ? { text: mt, tone: "bad", replace: true, title, after: { text: tr("消えてもいい", "May go"), rgb: "252,211,77", title } } : { text: tr("消えてもいい", "May go"), tone: "warn", title };
 };
+/**
+ * (S-27h・S-33n ④) 消えてもいい MOD の行: 名前を出すか (名前の組 / 同じ系統 / 乱数の外れ) は tree-mod-kind の goneNameOf 1 か所。名前なら goneTag、乱数の外れは null (呼ぶ側の「外れ MOD」)。
+ * 手の窓 (tree-gone-tags)・全部消えてよい消去の箱 (下の chainBox)・☑ を外した手の次の箱 (tree-gone-named) が同じこれ。title = 名前の組の時の説明 (同じ系統は familyWhy)
+ */
+export function goneRowOf(d: PatchData, doc: TreeDoc, m: StageMod, it: StageItem, title?: string): RowTag | null {
+  const k = goneNameOf(d, doc, m, it);
+  return k ? goneTag(eleDailyText(d, doc, m.modId, modText(m)), k === "family" ? familyWhy(d, doc, m) : title) : null;
+}
 /**
  * (スイッチ seedMiss、S-82c) ツリーは見本の品の乱数の MOD を見ない (11-28 オーナー「そもそも乱数でみないからそこはMOD名が出る余地が無いのでは」):
  * 外れ MOD の札の説明は「狙い MOD 以外の MOD」(なぜ外れかの一言 why だけ) で、見本の乱数の MOD の文を出さない (オーナー「オススメ分は狙いMOD以外のMOD」)。切ると前の「<訳>: <MOD の文>」
@@ -179,9 +187,9 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 全部消えてよい消去で作られた箱 (直線の途中と終わり) が「外れ MOD」
   // 候補の外の印 (S-27e) は箱の見本の ☑ で見る (下の外れの箱の見方)
   if (chainBox && !aimedOfCard(d, doc, box!.id!, it)) {
-    // (S-27h、スイッチ goneTag) 名前のある MOD (完成形の狙い・木の手で付けたエッセンスの MOD) は名前のまま + 「消えてもいい」。乱数の外れは「外れ MOD」のまま
-    const named = goneOn() ? missAims(d, [...(doc.memoAims ?? []), ...midAims(d, doc)]) : null;
-    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) if (named && !isMissMod(m, named, it)) out.set(m.modId, goneTag(eleDailyText(d, doc, m.modId, modText(m)), tr(`全部消えてよい${nameOfKey("annul", null)}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${nameOfKey("annul", null)}: ${modText(m)}`))); else if (named && isFamilyMiss(d, doc, m, named, it)) out.set(m.modId, goneTag(modText(m), familyWhy(d, doc, m))); else putMiss(d, out, doc, m, missWhy(`全部消えてよい${nameOfKey("annul", null)}で消えうる MOD`, `May be removed by the clear-all ${nameOfKey("annul", null)}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${nameOfKey("annul", null)}で消えうる`, `the clear-all ${nameOfKey("annul", null)} may remove it`]), { cut, it });
+    // (S-27h、スイッチ goneTag) 名前のある MOD は名前のまま + 「消えてもいい」。乱数の外れは「外れ MOD」のまま。拾い方は手の窓と同じ goneRowOf (S-33n ④)
+    const an = nameOfKey("annul", null);
+    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) { const g = goneOn() ? goneRowOf(d, doc, m, it, tr(`全部消えてよい${an}で消えてもいい MOD: ${modText(m)}`, `May be removed by the clear-all ${an}: ${modText(m)}`)) : null; if (g) out.set(m.modId, g); else putMiss(d, out, doc, m, missWhy(`全部消えてよい${an}で消えうる MOD`, `May be removed by the clear-all ${an}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${an}で消えうる`, `the clear-all ${an} may remove it`]), { cut, it }); }
     return out;
   }
   const any = box?.anyOf && box.anyOf.length > 1 ? box.anyOf : null;

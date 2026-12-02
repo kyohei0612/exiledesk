@@ -6,7 +6,8 @@
  * 入口 1 ネームド = 人が選んだ狙い (完成形・置き石 S-33/S-33f・木の手のエッセンス / 合金 S-33c・残したい MOD) に当たる MOD (why "aim") とその系統の MOD (why "family")。
  *   その下の例外 (名前のまま出すが、数えはその決まりのとおり):
  *   - ☑ の無い / ☑ を外した狙い = 名前のまま外れの色で外れに数える (S-33e3 ⑦、札 tree-row-tags の namedMissTag)・次の箱で「消えてもいい」(S-33e3 ⑨、tree-gone-named)
- *   - 手の窓で消えうる候補 = 名前 + 「消えてもいい」(S-27h・S-27i、tree-gone-tags の heldTags)
+ *   - 手の窓で消えうる候補・全部消えてよい消去の箱・☑ を外した手の次の箱 = 名前 + 「消えてもいい」(S-27h・S-27i・S-33e3 ⑨)。
+ *     名前を出すかの拾い方は goneNameOf 1 か所 (12-02 に揃えた、S-33n ④。札は tree-row-tags の goneRowOf)
  *   - 同じ系統の乱数の MOD = 名前 + 「同じ系統」、数えと中身の鍵は外れ 1 つ (S-33e3 ②③、isFamilyMiss)
  *   - 完成形の狙いの低い段 = 「P<n> 以下 … 低ティア MOD」の行 (S-33g ④、lowGoalOf)・止まり (S-33g ①、tree-low-tier)・古い低ティアの道の印 (S-33g ⑧、pathMarkOf)
  *   - エッセンス / 合金を塞ぐ MOD = 「打てない」の印を品に残る間ずっと受け継ぐ (S-33e2 ⑧、pathMarkOf・tree-ess-clash の clashOn / clashStayKey)
@@ -19,7 +20,23 @@ import { hasFamily } from "../../mods/mod-rules";
 import { isMissMod, missAims, type MissAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { chosenFamilyOf, chosenMiss, familyMarkOn } from "./tree-family-mark";
+import { midAims, onceHeld, placedAims } from "./tree-veil";
 import type { Aim, TreeBox, TreeDoc } from "./tree-model";
+
+const GONE = new WeakMap<TreeDoc, [number, MissAims]>();
+/** (S-27h) 名前の組 = 完成形の狙い・木の手のエッセンス / 合金の MOD (S-33c)・置き石 (S-33・S-33f) の外れの式 (木が変わらない間は 1 回だけ作る) */
+const goneNames = (data: PatchData, doc: TreeDoc): MissAims => onceHeld(GONE, doc, () => missAims(data, [...(doc.memoAims ?? []), ...midAims(data, doc), ...placedAims(data, doc)]));
+/**
+ * (S-27h・S-33n ④) 消えてもいい MOD を名前で出すか: "aim" = 名前の組に当たる MOD か名前の付いた MOD (isNamedMod)、"family" = 名前の組と同じ系統の乱数の MOD
+ * (S-33e3 ②、説明は「同じ系統」)、null = 乱数の外れ (「外れ MOD」のまま)・✦・未発現。手の窓 (tree-gone-tags の heldTags)・全部消えてよい消去の箱 (tree-row-tags の chainBox)・
+ * ☑ を外した手の次の箱 (tree-gone-named) が同じこれを見る (前は手の窓と消去の箱で別々に組み、消去の箱だけ置き石・☑ した MOD の拾いが違った)。スイッチ goneTag は呼ぶ側
+ */
+export function goneNameOf(data: PatchData, doc: TreeDoc, m: StageMod, it: StageItem): "aim" | "family" | null {
+  if (m.fractured || m.unrevealed) return null;
+  const named = goneNames(data, doc);
+  if (isFamilyMiss(data, doc, m, named, it)) return "family";
+  return !isMissMod(m, named, it) || isNamedMod(data, doc, m, it) ? "aim" : null;
+}
 
 /** なぜその種類か: aim = 人が選んだ狙いそのもの / family = その系統の別の MOD / random = 乱数の外れ / fixed = ✦ / veiled = 未発現 */
 export type ModWhy = "aim" | "family" | "random" | "fixed" | "veiled";
