@@ -9,7 +9,7 @@ import { modListFor } from "../src/services/craft-stage/mod-list";
 import { parseItemText } from "../src/services/simulator/paste/item-text";
 import { htcBaseInfo } from "../src/services/htc/patch";
 import { jaTypeName } from "../src/i18n/item-names-ja";
-import { classOfBase, devSamples, essenceSwap, floorAims,nextFullSample, planWeek, slotOfClass, topicOfPlan, TOPIC_ILVL, type DailySample, type GenAim } from "../src/views/daily/daily-gen";
+import { blockedKinds, classOfBase, devSamples, kindOk, essenceSwap, floorAims,nextFullSample, planWeek, slotOfClass, topicOfPlan, TOPIC_ILVL, type DailySample, type GenAim } from "../src/views/daily/daily-gen";
 import { eleAnyAims } from "../src/views/daily/daily-ele";
 import { boxCheck, boxModsOk, fullMods } from "../src/views/daily/daily-check";
 import { awardsOf, type Award, type DayResult } from "../src/views/daily/daily-titles";
@@ -323,17 +323,19 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const c = classOfBase(n.s.base);
     return { ...day, base: n.s.base, aims: n.aims, sampleId: n.s.id, ilvl: TOPIC_ILVL, slot: (c && slotOfClass(c)) ?? day.slot };
   };
-  // 今週の残りの予定 (明日から) も直して Worker の予定を書き換える。台本が回らなかった日の控えもフル MOD になる (お題の出た日は Worker が触らない)
-  // D-80f: 表に確かめの印の列があれば、明日から先の予定を全部確かめ、フル MOD (段は D-04) に届いた日に印 (決まりの版) を付けて書き戻す。
-  // 届かない日 (どこにも候補が無い) は印を付けず needMore に出す = daily-roll.mjs が忍者から人数を増やして取り直し、もう一度組む。列の無い D1 は変わった日だけ (前のまま)
-  const ahead = plan.filter((p) => noOf(p.day) > no && !inp.topics.some((t) => t.day === p.day)).map((p) => [p, toFull(p)] as const);
-  const isFull = (p: PlanDay): boolean => !!p.aims && fullMods(data, p.base, p.aims);
-  const marked = (d: string): string | null => builtMarks.get(d) ?? inp.plan.find((p) => p.day === d)?.checked ?? null;
-  const fixes = ahead.filter(([a, b]) => a !== b || (marking && isFull(b) && marked(b.day) !== RULES_VER)).map(([, b]) => b);
-  if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) })).map(withEasy);
-  const short = ahead.filter(([, b]) => !isFull(b)).map(([, b]) => b.day);
-  // 取り直しも印の列がある D1 (= D-80f を出した後) だけ。列を本番に当てるまでは前の動きのまま (忍者を取りに行かない)
-  if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しの合図、D-80f)`); }
+  // 同じ種類は 7 日に 1 回 (D-05b、宝飾品は例外): 予定の日の種類が前 6 日に出ていれば、その曜日のまとまりの別の種類 → 種類を問わず (今週と前の週の型 → 手の辞書の見本) の出せる種類へ。どこにも無ければ予定のまま (毎日 1 個 D-01 が先)
+  const kindFit = (day: PlanDay, block: ReadonlySet<string>): PlanDay => {
+    if (kindOk(day.base, block)) return day;
+    const seen = new Set(historyBefore(noOf(day.day)).map((h) => h.base)), wd = weekdayOf(noOf(day.day));
+    const n = nextFullSample(data, day.day, null, weekSamples, seen, null, { block, slot: wd }) ?? nextFullSample(data, day.day, null, devSamples(data), seen, null, { block, slot: wd })
+      ?? nextFullSample(data, day.day, null, weekSamples, seen, null, { block }) ?? nextFullSample(data, day.day, null, devSamples(data), seen, null, { block });
+    log.push(`予定 ${day.day} ${day.base} は種類 ${classOfBase(day.base)} が 7 日の中で出ている (D-05b) → ${n ? n.s.base : "出せる種類がどこにも無い、予定のまま"}`);
+    if (!n) return day;
+    const c = classOfBase(n.s.base);
+    return { ...day, base: n.s.base, aims: n.aims, sampleId: n.s.id, ilvl: TOPIC_ILVL, slot: (c && slotOfClass(c)) ?? day.slot };
+  };
+  /** 出たお題の日と種類 (D-05b の数え) */
+  const shown: Array<{ day: string; cls: string | null }> = inp.topics.map((t) => ({ day: t.day, cls: t.item_class ?? classOfBase(t.base) }));
 
   // ④ お題 (D-84): 箱にその日の予定のベース → 箱から抽選 → 予定。候補はその日の 16:00 より前に通った投稿で、そのベースのフル MOD 以上の物だけ (前に通った物も見直す)
   if (!inp.topics.some((t) => t.day === inp.target)) {
@@ -341,8 +343,12 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const withQ = qualityOn(inp.target, (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DAILY_QUALITY_ALL === "1");
     const snap = (raw: TopicQuality | null | undefined): { typeSnap?: { quality: TopicQuality } } => { const q = topicQuality(raw); return withQ && q ? { typeSnap: { quality: q } } : {}; }; // 上限超えは 40% にそろえる (TOPIC_QUALITY_MAX)
     const planned = plan.find((p) => p.day === inp.target);
-    const day = planned ? toFull(planned) : null;
-    const box = checkedBox.filter((x) => x.status === "ok" && x.b.created < startAt(no) && boxModsOk(data, (JSON.parse(x.b.item) as { base: string }).base, x.aims)); // 箱は D-14e (スイッチ dailyBoxAnyMods の下では数を問わない)
+    const block = blockedKinds(inp.target, shown); // 前 6 日に出た種類 (D-05b、宝飾品は数えない)
+    const day = planned ? kindFit(toFull(planned), block) : null;
+    const boxAll = checkedBox.filter((x) => x.status === "ok" && x.b.created < startAt(no) && boxModsOk(data, (JSON.parse(x.b.item) as { base: string }).base, x.aims)); // 箱は D-14e (スイッチ dailyBoxAnyMods の下では数を問わない)
+    // 箱も前 6 日に出た種類の投稿は候補から外す (D-05b)。外した投稿は ok のまま箱に残り、種類が空いた日に候補へ戻る
+    const box = boxAll.filter((x) => kindOk((JSON.parse(x.b.item) as { base: string }).base, block));
+    if (block.size) log.push(`7 日の中で出た種類 (D-05b): ${[...block].join("・")}${boxAll.length > box.length ? ` → 箱から外した ${boxAll.length - box.length}` : ""}`);
     const pick = pickBox(box, day?.base ?? null, inp.target);
     // 抽選の候補を記録に残す (D-84b。どの投稿の中から引いたかを後から見られるように)
     log.push(`箱の候補 ${box.length} (予定のベース ${day?.base ?? "なし"} と同じ ${box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === day?.base).length}): ${box.map((x) => `${x.b.id} ${(JSON.parse(x.b.item) as { base: string }).base}`).join("・")}`);
@@ -365,5 +371,24 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const easyCard = t?.aimsEasy ? topicCard(data, t.base, t.ilvl, t.aimsEasy, t.typeSnap?.quality ?? null, true) : null;
     if (t && card) t.typeSnap = { ...(t.typeSnap ?? {}), card, ...(easyCard ? { cardEasy: { ...easyCard, h: ["初心者コース", ...easyCard.h] } } : {}) } as typeof t.typeSnap;
   } else log.push(`お題 ${inp.target}: もう出ている`);
+
+  // 今週の残りの予定 (明日から) も直して Worker の予定を書き換える。台本が回らなかった日の控えもフル MOD になる (お題の出た日は Worker が触らない)
+  // D-80f: 表に確かめの印の列があれば、明日から先の予定を全部確かめ、フル MOD (段は D-04) に届いた日に印 (決まりの版) を付けて書き戻す。
+  // 届かない日 (どこにも候補が無い) は印を付けず needMore に出す = daily-roll.mjs が忍者から人数を増やして取り直し、もう一度組む。列の無い D1 は変わった日だけ (前のまま)
+  // D-05b: 種類の数えは 出たお題 + 今書くお題 + 先に直した予定の日 (古い日から順に決める)。そのためお題を決めた後に回す
+  const nt = body.topic as { day: string; base: string } | undefined;
+  const fixedDays = [...shown, ...(nt ? [{ day: nt.day, cls: classOfBase(nt.base) }] : [])];
+  const ahead = plan.filter((p) => noOf(p.day) > no && !inp.topics.some((t) => t.day === p.day)).sort((x, y) => noOf(x.day) - noOf(y.day)).map((p) => {
+    const b = kindFit(toFull(p), blockedKinds(p.day, fixedDays));
+    fixedDays.push({ day: b.day, cls: classOfBase(b.base) });
+    return [p, b] as const;
+  });
+  const isFull = (p: PlanDay): boolean => !!p.aims && fullMods(data, p.base, p.aims);
+  const marked = (d: string): string | null => builtMarks.get(d) ?? inp.plan.find((p) => p.day === d)?.checked ?? null;
+  const fixes = ahead.filter(([a, b]) => a !== b || (marking && isFull(b) && marked(b.day) !== RULES_VER)).map(([, b]) => b);
+  if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) })).map(withEasy);
+  const short = ahead.filter(([, b]) => !isFull(b)).map(([, b]) => b.day);
+  // 取り直しも印の列がある D1 (= D-80f を出した後) だけ。列を本番に当てるまでは前の動きのまま (忍者を取りに行かない)
+  if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しの合図、D-80f)`); }
   return { body, log };
 }

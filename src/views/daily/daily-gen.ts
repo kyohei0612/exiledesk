@@ -59,8 +59,19 @@ const CLASS_CAT = new Map<string, string>();
 for (const c of ENGINE_CATEGORIES) { const k = clientClassOf(c); if (k && !CLASS_CAT.has(k)) CLASS_CAT.set(k, c); }
 /** ノーマルの無いベース (ジュエル) は部位なし = 予定・引き直し・忍者の品の山に入らない (D-05・D-84、11-14 noNormalBase) */
 export const classOfBase = (base: string): string | null => { const k = baseStatsOf(base)?.cls; return k && CLASS_CAT.has(k) && !noNormalBase(base) ? k : null; };
-/** 宝飾品 = 指輪・アミュレット・ベルト (D-04b の例外) */
-const isJewellery = (base: string): boolean => { const k = classOfBase(base); const c = k ? CLASS_CAT.get(k) : undefined; return !!c && (inGroup(c, "ringAmulet") || clientClassOf(c) === "Belt"); };
+/** 宝飾品 = 指輪・アミュレット・ベルト (D-04b の例外・D-05b の例外) */
+const isJewelCls = (cls: string): boolean => { const c = CLASS_CAT.get(cls); return !!c && (inGroup(c, "ringAmulet") || clientClassOf(c) === "Belt"); };
+const isJewellery = (base: string): boolean => { const k = classOfBase(base); return !!k && isJewelCls(k); };
+/** 同じ種類 (部位 = item class) のお題は 7 日に 1 回まで (D-05b、オーナー 12-02「弓やら矢とか同じ種類の種類は1週間に1回ね流石に宝飾品は例外」) */
+export const KIND_DAYS = 7;
+const dayNo = (d: string): number => Math.round(Date.parse(`${d}T00:00:00Z`) / 86_400_000);
+/** day に出せない種類 = day の前 6 日に出た (出す) 種類。宝飾品は数えない。shown = 出たお題・先に決めた予定の日と種類 */
+export function blockedKinds(day: string, shown: ReadonlyArray<{ day: string; cls: string | null }>): Set<string> {
+  const d = dayNo(day);
+  return new Set(shown.filter((s) => s.cls && !isJewelCls(s.cls) && dayNo(s.day) < d && d - dayNo(s.day) < KIND_DAYS).map((s) => s.cls!));
+}
+/** そのベースの種類が block に入っていないか (部位の無いベースは縛らない) */
+export const kindOk = (base: string, block: ReadonlySet<string>): boolean => { const k = classOfBase(base); return !k || !block.has(k); };
 export const slotOfClass = (cls: string): number | null => { const c = CLASS_CAT.get(cls); if (!c) return null; const i = SLOTS.findIndex((s) => s.has(c)); return i < 0 ? null : i; };
 
 const seedOf = (s: string): number => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -264,12 +275,13 @@ export function topicOfPlan(data: PatchData, p: PlanDay, samples: readonly Daily
  * 予定の 1 人分がお題にできない時の次の 1 人 (D-82)。同じ部位 (base と同じ部位の種別) の型から、まだ出ていないベースを先に、日付の種で無作為に。
  * 予定を組んだ後にフル MOD の判定を足した週 (11-09 の週) の予定も、出す日にここで差し替わる。見つからなければ null
  */
-export function nextFullSample(data: PatchData, day: string, base: string | null, samples: readonly DailySample[], seen: ReadonlySet<string>, skipId: string | null): { s: DailySample; aims: GenAim[] } | null {
+export function nextFullSample(data: PatchData, day: string, base: string | null, samples: readonly DailySample[], seen: ReadonlySet<string>, skipId: string | null, opt: { block?: ReadonlySet<string>; slot?: number } = {}): { s: DailySample; aims: GenAim[] } | null {
   const cls = base ? classOfBase(base) : null;
   if (base && !cls) return null;
   const rng = mulberry32(seedOf(`next:${day}`));
   // base = null は部位を問わない (同じ部位にフル MOD の人が 1 人もいない時の控え、毎日 1 個出す D-01 が先)
-  const inCls = samples.filter((s) => s.id !== skipId && classOfBase(s.base) != null && (!cls || classOfBase(s.base) === cls));
+  // opt.block = 出せない種類 (D-05b)、opt.slot = その曜日のまとまりだけ
+  const inCls = samples.filter((s) => { const k = classOfBase(s.base); return s.id !== skipId && k != null && (!cls || k === cls) && !opt.block?.has(k) && (opt.slot == null || slotOfClass(k) === opt.slot); });
   const fresh = inCls.filter((s) => !seen.has(s.base));
   for (const list of fresh.length ? [fresh, inCls.filter((s) => seen.has(s.base))] : [inCls]) {
     const pool = list.flatMap((s) => Array.from({ length: Math.max(1, s.n) }, () => s));
