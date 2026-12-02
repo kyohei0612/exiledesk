@@ -14,6 +14,7 @@ import { useSurfaceDoc } from "./tree-surface";
 import type { MergeLine } from "./tree-merge";
 import { tr } from "../../../i18n/lang";
 import { reportTreeBug } from "./TreeBugReport.vue";
+import { veilKeep } from "../../../services/simulator/tree/tree-veil";
 const sd = useSurfaceDoc(); // この描き面の木 (S-09c。面の外では今のタブの木)
 /** 止まりの札に乗せた時、その人の MOD と来た道 (S-72) */
 /** 止まりの札の小窓は 1 行 (S-72f、スイッチ stuckOneLine。11-18 オーナー「止まりの説明絶対誰も理解できんし俺もできない。1行で」)。
@@ -21,11 +22,15 @@ const sd = useSurfaceDoc(); // この描き面の木 (S-09c。面の外では今
 /** 不具合の 1 行 (文 B、11-18 オーナー「Ｂ　そのまま送れるように」): 「n 段目「…」の後の行き先がありません (サイトの不具合)」 */
 const noWay = (id: string): string => { const b = boxWord(sd.doc.value, id); return tr(`${b}の後の行き先がありません (サイトの不具合)`, `No next box after ${b} (site bug)`); };
 const bugLine = (id: string): string => tr(`${noWay(id)}。押すと要望・バグを送れます`, `${noWay(id)}. Click to send feedback`);
-const oneLine = (id: string): string => { const w = props.result?.stuckWhy[id]; return !w ? "" : w.bug ? bugLine(id) : (w.short ?? w.reason); };
+/** (案、頼み A Q3) 手の無い箱の親が ☑ なしの骨 (未発現のまま次へ) = 前の「☑ なしでその場で発現」で作った木の下の手が外れた所。やり直しを促し、押すと要望の窓も開く */
+const veilRedo = (id: string): boolean => { const d = sd.doc.value, b = d.boxes[id], p = b?.parent ? d.boxes[b.parent] : null; return !!b && !b.hand && !b.back && !b.done && veilKeep(p?.hand); };
+const redoLineOf = (id: string): string => tr(`${boxWord(sd.doc.value, id)}: 冒涜を ☑ なしで打つと未発現のまま次へ進む形に変わりました (12-02)。この箱に「発現」の手を置き直してください。押すと要望・バグも送れます`, `${boxWord(sd.doc.value, id)}: a desecration with no ticked mod now stays unrevealed (12-02). Put a Reveal craft on this box again. Click to send feedback too`);
+const oneLine = (id: string): string => { const w = props.result?.stuckWhy[id]; return !w ? "" : w.bug ? bugLine(id) : veilRedo(id) ? redoLineOf(id) : (w.short ?? w.reason); };
 function onStuck(id: string): void {
   // 要望の窓を先に開く (寄る方で結果の層が描き直される前に印を読む)。欄には何が起きたかを先に入れ、そのまま送れるように (S-72f)
   const w = props.result?.stuckWhy[id], n = props.result?.stuckAt[id] ?? 0, all = props.result?.n ?? 0;
   if (w?.bug) reportTreeBug(sd.doc.value, tr(`${all} 人回すと ${n} 人が止まった: ${noWay(id)}。止まり方: ${w.short ?? w.reason}`, `${n} of ${all} runs stopped: ${noWay(id)}. How: ${w.short ?? w.reason}`));
+  else if (w && veilRedo(id)) reportTreeBug(sd.doc.value, tr(`${all} 人回すと ${n} 人が止まった: ${redoLineOf(id)}`, `${n} of ${all} runs stopped: ${redoLineOf(id)}`));
   emit("go", id);
 }
 
