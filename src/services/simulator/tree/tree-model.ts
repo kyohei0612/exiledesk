@@ -14,7 +14,6 @@ import type { RecipeExample, RecipeOrphan, RecipePick } from "./tree-recipe-v1";
 import type { DailyPast, TreeBuilt } from "./tree-built";
 import type { StageItem } from "../../craft-stage/engine";
 import { flag, type Flag } from "../../../web/release-flags";
-import { mayHoldAim } from "./tree-lost";
 import { effectOf } from "./tree-hands";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-way-part";
 
@@ -140,7 +139,7 @@ export interface TreeBox {
   via?: StageItem[];
   /** 分かれ目 (打たずに分ける、10-22 オーナー OK): 行を上から見て最初に合った行の箱へ進む。hand・back・done・outs とは一緒に持たない。最後の行は「それ以外」(when が空) */
   split?: SplitRule[];
-  /** 狙いを持って着く人がいないので「狙いが消えた」の結果の箱を作らなかった (tree-lost.ts。後で持って着く道ができても足し直さない。足し直す healLost は何もしないので 12-03 に消した) */
+  /** 狙いを持って着く人がいないので「狙いが消えた」の結果の箱を作らなかった (判定 holdsAim。後で持って着く道ができても足し直さない。足し直す healLost は何もしないので 12-03 に消した) */
   noLost?: true;
   /** 要確認 (tree-migrate の読み替えで読めなかった所: out = 結果の種類・aim = 狙い・hand = 打つ手・link = 矢印の先)。checkRaw = 読めなかった元の値 (捨てない) */
   check?: Array<"out" | "aim" | "hand" | "link">; checkRaw?: Record<string, unknown>;
@@ -298,7 +297,7 @@ const OUTS_OF: Record<HandKind, OutKind[]> = {
 };
 /**
  * 残したい MOD を決めた消去の結果の箱なら、その時点で持っている狙い = 残したい MOD (☑ の無い MOD は外れ MOD、全部消えてよいなら []。10-27 オーナー)。
- * 道の狙いの数え (tree-shape の heldSets・pathHelds、tree-lost) はここで数え直す。そうでなければ null
+ * 道の狙いの数え (tree-shape の heldSets・pathHelds) はここで数え直す。そうでなければ null
  */
 export function keepCut(d: TreeDoc, c: TreeBox): Aim[] | null {
   const h = c.parent ? d.boxes[c.parent]?.hand : null;
@@ -351,8 +350,9 @@ const targetsKey = (h: Hand): string => (h.targets ?? []).map((t) => `${t.modId}
 // (スイッチ veilSame、S-51) 骨の手の発現のさせ方が違えば別の手
 export const sameHand = (a: Hand, b: Hand): boolean => a.currency === b.currency && a.omens.join() === b.omens.join() && targetsKey(a) === targetsKey(b) && (!flag("veilSame" as Flag) || (a.veil ?? "") === (b.veil ?? ""));
 export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims: readonly Aim[] = [], only: ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null = null, groupOf?: (a: Aim) => string, holds?: boolean): void {
-  // holds = この箱の見本に消せる ☑ の狙いがあるか (tree-hand-plan の holdsAimOf)。渡すと道の数え (mayHoldAim) の代わり (大本 1)
-  const hold = (): boolean => holds ?? mayHoldAim(d, id);
+  // holds = この箱の見本に消せる ☑ の狙いがあるか (判定 holdsAim、tree-hand-plan の holdsAimOf)。決め方はこれ 1 つ (sim-rules-hand B17・G-05、12-03 朝。前の道の形の数え mayHoldAim は消した)。
+  // 判定の無い時 (データを読む前) は持って着きうるとして作る (誰も来ない箱は精査で見える。無い箱は回すと止まる)
+  const hold = (): boolean => holds ?? true;
   const b = d.boxes[id];
   if (!b) return;
   // 高貴・カオスの格だけ替えた = 同じ結果の箱は下ごと残す (S-57d、スイッチ gradeKeep)。☑ は起こりうる結果で絞る前の物で比べる
@@ -364,8 +364,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 印の無い木の乱数のフラクチャー (hand.pick) も当たりだけ (起こりうる結果が取れない時の既定。外れの箱は作らない = H3、前は当たり + 外れ、要望 8a159e29)
   const want = only ? OUT_ORDER.filter((k) => only.some((o) => o.out === k)) : hand.pick === "random" ? (["hit"] as OutKind[]) : noLost ? outsOf.filter((k) => k !== "lost") : outsOf;
   // 「2 つとも付いた」の当たり (鍵 a:、S-22d) は狙いの一覧に入れず、下で鍵ごとの箱にする (入れると同じ狙いの鍵の無い箱が 2 つできた)
-  // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = S-210 の枝の突き合わせ、11-22)
-  if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length) aims = hs; }
+  // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = S-210 の枝の突き合わせ、11-22)。狙いの無い鍵付きの当たり (神の目標以上 dv:ge、hand-table A27) は狙いの箱を作らず下の鍵の箱 1 つ
+  if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length || only.some((o) => o.out === "hit" && !o.aim && !!o.junkKey)) aims = hs; }
   // 当たりの箱は完成の狙いの順に並べる (手ごとに順が違った、10-26 モンキー 7 の 17)。完成の狙いに無い物は後ろ
   const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
   aims = [...aims].sort((x, y) => order(x) - order(y));
@@ -400,7 +400,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 「2 つとも付いた」の当たりは付いた組ごとに 1 箱 (鍵 a: を持つ、S-22d)。狙い 1 つの当たりの箱の後に並べる
   const bothHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && bothOf(o.junkKey).length > 0 && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey) === i);
   const bothBoxes = (): string[] => bothHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; });
-  b.outs = want.flatMap((k) => (k === "hit" && swapHits.length ? [...plainHits(), ...swapHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; })] : k === "hit" && groups.length ? [...groups.flatMap(hitBoxesOf), ...bothBoxes()] : k === "hit" && bothHits.length ? bothBoxes() : k !== "hit" && keysOf(k).length ? keysOf(k).map((jk) => { const j = mk(d, k, id); j.junkKey = jk; return j.id; }) : [mk(d, k, id).id]));
+  b.outs = want.flatMap((k) => (k === "hit" && swapHits.length ? [...plainHits(), ...swapHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; })] : k === "hit" && groups.length ? [...groups.flatMap(hitBoxesOf), ...bothBoxes()] : k === "hit" && bothHits.length ? bothBoxes() : keysOf(k).length ? keysOf(k).map((jk) => { const j = mk(d, k, id); j.junkKey = jk; return j.id; }) : [mk(d, k, id).id]));
   // ここでは ↩ を付けない。消去の結果 (外れが消えた) は狙い無しの手の結果と同じ扱いで外れの道に入れず、同じ中身の手のある箱への自動の ↩ は後の見直しが付ける (S-28f・D16、sim-rules-end D1)
   if (kind === "free") addHits(d, b, aims, order);
   if (kept) graftOuts(d, b, kept);

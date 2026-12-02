@@ -25,6 +25,7 @@ import { rowVerdictOf } from "./tree-row-verdict"; // ✦ の名前は札の表 
 import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
 import { drawnBackOf, stripHidden, unsetBox } from "./tree-strip-fold";
+import { divineHitBox } from "./tree-divine"; // 神の目標以上の当たりは付く MOD を持たない = 未設定でない (A27)
 
 // 作られない 11 種類 (unfinished・neverHit・quality・unwanted・noMatch・unexpected・stuck・carry・omenWaste・shapeBody・frameDone) は 12-03 に外した (死蔵の片付け)
 type CheckKind = "open" | "noAim" | "cantUse" | "noDone" | "loop" | "noCatalyst" | "shape" | "fixedFull" | "orphan" | "frameMix" | "frameMiss" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
@@ -89,7 +90,7 @@ export function unsetIssues(doc: TreeDoc): CheckIssue[] {
     // 行き先の無い行は画面の手では作れないが、drop (tree-model.ts) が消した箱を指す行を null にする・古い保存 / 共有の URL は読み替えで split を見ないので残す (12-03 死蔵の片付けで確かめた)
     if (b.split?.some((r) => !r.to)) out.push({ boxId: b.id, kind: "open", text: splitGoneText() });
     if (unsetBox(doc, b.id, hid)) out.push({ boxId: b.id, kind: "open", text: openText(b, false, doc) });
-    if (b.out === "hit" && !b.aim) out.push({ boxId: b.id, kind: "noAim", text: tr("付く MOD を選んでいない", "No mod picked for this hit") });
+    if (b.out === "hit" && !b.aim && !divineHitBox(b)) out.push({ boxId: b.id, kind: "noAim", text: tr("付く MOD を選んでいない", "No mod picked for this hit") });
   }
   if (!boxes.some((b) => b.done === "main")) out.push(...noDoneMarks(doc));
   return ranked(out);
@@ -210,7 +211,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   for (const b of boxes) {
     if (b.split?.some((r) => !r.to)) add(b.id, "open", splitGoneText());
     if (unsetBox(doc, b.id, hid) && !dead.has(b.id)) add(b.id, "open", openText(b, b.out !== "start" && J.holdsAll(b.id), doc));
-    if (b.out === "hit" && !b.aim) add(b.id, "noAim", tr("付く MOD を選んでいない", "No mod picked for this hit"));
+    if (b.out === "hit" && !b.aim && !divineHitBox(b)) add(b.id, "noAim", tr("付く MOD を選んでいない", "No mod picked for this hit"));
     // フラクチャーの手は完成の MOD にフラクチャーの印がある木だけ (10-25 オーナー「最初にフラクチャーを決めないとフラクチャーオーブを打てないように」)。前に保存した印の無い木の手は穴に
     if (b.hand && effectOf(b.hand.currency) === "fracture" && b.hand.pick !== "random" && !fractureMarks(doc).length) add(b.id, "cantUse", tr("フラクチャーの印が無い (先に完成の MOD でフラクチャーを決めて)", "No fracture mark (set a fracture on the final mods first)"));
     // 触媒のお告げはカタリストで入れた品質にだけ効く。カタリストを打つ手が無ければ効きは乗らない (10-22 オーナー「ちゃんと打つルートが無いとあかん」)。

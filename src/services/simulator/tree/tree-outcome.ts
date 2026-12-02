@@ -139,7 +139,7 @@ const craftMarks = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, a
 function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined, own: readonly Aim[], got: readonly Aim[], before: StageItem, after: StageItem, aims0: readonly Aim[], aimed0?: ReadonlySet<string> | null): Outcome {
   // 光のお告げの消去は消えうる冒涜 MOD の印を落としてから数える = 印ありでも消えたら外れが消えた (S-33n5 ①、オーナー 12-02 夜「２そろえるで」)
   const { h, aimed } = lightKept(data, doc, h0, before, aimed0), key = h?.currency;
-  // 目標の数値を決めた神 (S-202): 目標に届いたら以上、届かなければ未満
+  // 目標の数値を決めた神 (S-202): 目標に全部届いたら以上 (当たりの箱、鍵 dv:ge で入る = A27)、どれか届かなければ未満
   if (isDivineAim(h)) return divineOutcome(after, h!);
   // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧)。「打てない」の枝 (S-33e2) があれば boxOutcomeOf の clashOutcomeOf がそこへ、無ければ止まり
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
@@ -177,7 +177,7 @@ function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined,
   const k = [data, doc, h, before, aims0, aimed];
   if (beforeOn && beforeMemo && beforeMemo.k.every((x, i) => x === k[i])) return beforeMemo.v;
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
-  const mid = swapMidAims(data, doc, h, before, aimed), am0 = withoutUnaimed(data, doc, before, aimed, keptAimedOf(data, doc, h, aimed)), am = mid.length && am0 ? new Set([...am0, ...mid.map((a) => markOf(doc, a))]) : am0; // 途中の狙いも消えたら狙いが消えた (S-29、tree-swap-mid)
+  const mid = swapMidAims(data, doc, h, before, aimed), am0 = keptAimedOf(data, doc, h, aimed), am = mid.length && am0 ? new Set([...am0, ...mid.map((a) => markOf(doc, a))]) : am0; // 途中の狙いも消えたら狙いが消えた (S-29、tree-swap-mid)
   const hp = pinEleKeep(data, doc, h, before), v = { am, hp, aims: [...countedAims(data, doc, hp, before, aims0, aimed), ...mid] }; // 残したい「いずれか」は取った元素の札で数える (S-10h2 ⑤)
   if (beforeOn) beforeMemo = { k, v };
   return v;
@@ -202,7 +202,8 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
   // 「いずれかの元素耐性」の札 (S-10h ③): 印の modId は札の名前で、付いた元素とは限らない (冷気で付いた見本の印も火の modId)。
   // 札の分は元素を見ず、一般の火・冷気・雷耐性の数が減ったかで 1 つの鍵 `ele` にする (前は冷気・雷で付いた見本だけ鍵が付かず、空の「狙いが消えた」の枠が出た)
   const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)
-  const eles = (it: StageItem): number => [...it.prefixes, ...it.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).length;
+  // 数えは「いずれか」の札が取った本の数 (tree-keep の eleClaimedOf = tree-miss の eleClaimOf。冒涜も後回しで取り、エッセンスのクラフト MOD の元素耐性も数える。余った耐性は数えない = sim-rules-box A3・G-03、12-03 朝)
+  const eles = (it: StageItem): number => (data && doc ? eleClaimedOf(data, doc, it).size : [...it.prefixes, ...it.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).length);
   const gone = [...kept].filter((id) => !ele.has(id) && has(before, id) && (!has(after, id) || dual.includes(id))).sort(); // (S-27g) ☑ した数より減った同じ MOD も消えた MOD
   if (eg !== undefined) { if (eg) gone.push(eg); } else if ([...kept].some((id) => ele.has(id)) && eles(after) < eles(before)) gone.push("ele"); // 2 本以上 ☑ は消えた本の番号で (eleLostKey、S-10h2 ⑦)
   return gone.length ? `d:${gone.join(",")}` : undefined;
@@ -248,20 +249,17 @@ function countedAims(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
   const am = keptAimedOf(data, doc, h, aimed);
   if (!am) return [...aims0];
   const counted = keptPlus(data, doc, h, mineOf(data, doc, before, aims0, am));
-  return counted.filter((a) => !unaimedOn(data, doc, before, aimed, markOf(doc, a)) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
+  return counted.filter((a) => !(unaimedOn(data, doc, before, aimed, markOf(doc, a)) && !(isKeepHand(h) && am.has(markOf(doc, a)))) && !(a.anyEle && isKeepHand(h) && eleClaimedOf(data, doc, before).has(a.anyEle))); // 品に付いた「いずれか」は残したい MOD の札 (pinEleKeep) で数える
 }
 /**
- * ☑ の無い完成形の MOD は残したい MOD に選んであってもこの人では外れ (消えたら外れが消えた、S-22・S-27d)。自動で写した消去の残したい MOD を、
- * 別の枝で ☑ 無しに付き直して ↩ で来た人が持っていて、消えると「狙いが消えた」で行き先が無かった (oWkFcwYX b11 の 11 人、11-07 エミュでの枝の確かめ)
+ * ☑ の無い完成形の MOD (印なし) = この人では外れ (S-22)。ただし消える手の残したい MOD に ☑ した物は、その手の結果では印あり (消えたら狙いが消えた。
+ * sim-rules-box C3・G-01 のオーナー 12-03 決、12-03 朝「その消去の後だけ」= 呼ぶ側 countedAims が残したい MOD の印を落とさない。前は残したい MOD に選んであっても外れが消えた)
  */
 function unaimedOn(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined, mark: string): boolean {
   if (!aimed || aimed.has(mark)) return false;
   const g = (doc.memoAims ?? []).find((x) => markOf(doc, x) === mark);
   return !!g && aimHeldOn(data, before, g, { sameText: true });
 }
-/** 残したい MOD の印から unaimedOn の物を落とす (次の MOD 群の鍵も同じ見方) */
-const withoutUnaimed = (data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined, am: ReadonlySet<string> | null | undefined): ReadonlySet<string> | null | undefined =>
-  am && aimed ? new Set([...am].filter((id) => !unaimedOn(data, doc, before, aimed, id))) : am;
 /** 当たりは ☑ の札だけ (付いた狙いが ☑ に無ければ外れ MOD。札どうしはエンジンの当て方で sameAim) */
 const ownHits = (data: PatchData, oc: Outcome, own: readonly Aim[]): Outcome => {
   if (oc.out !== "hit") return oc;
@@ -455,7 +453,8 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えたの鍵 (ek:) も、同じ種類・同じほかの鍵で両方並ぶ時だけ残す (1 通りなら外して今の箱のまま)
   const noEk = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutClashStay(e.junkKey) ?? ""}`;
   const list1 = list0.map((e): BoxOut => { if (!clashStayOf(e.junkKey) || list0.some((x) => x.junkKey !== e.junkKey && noEk(x) === noEk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutClashStay(_k); return k ? { ...rest, junkKey: k } : rest; });
-  const list = list1.map((e) => (namedGoneOf(e.junkKey) && !list1.some((x) => !namedGoneOf(x.junkKey) && bare(x) === bare(e)) ? withoutNamed(e) : e)).filter((e, i, l) => l.findIndex((x) => bare(x) === bare(e) && x.junkKey === e.junkKey) === i);
+  // 鍵の無い打てない箱 (前の版の「エッセンスと同じ MOD」) は作らない = 打てない人は打てない枝 (ec:) か止まり (sim-rules-hand G10、12-03 朝)
+  const list = list1.map((e) => (namedGoneOf(e.junkKey) && !list1.some((x) => !namedGoneOf(x.junkKey) && bare(x) === bare(e)) ? withoutNamed(e) : e)).filter((e, i, l) => (e.out !== "blocked" || !!e.junkKey) && l.findIndex((x) => bare(x) === bare(e) && x.junkKey === e.junkKey) === i);
   // 枝に分けられない手で狙いが消えうる: 手の種類の既定の箱 (当たり + 外れ / 狙い無しは打った後) に「狙いが消えた」を足す (S-21a。側の鍵は付けない = 1 箱ずつ)
   if (!list.length && rawLost) return [...(freeSide ? [{ out: "any" as OutKind, aim: null }] : [...extra.filter(unheldAim).map((a) => ({ out: "hit" as OutKind, aim: a })), { out: "junk" as OutKind, aim: null }]), { out: "lost", aim: null }];
   // 足す・入れ替える手が外れだけの時も外れ (と消えた) だけ = 箱の下はエンジンの結果と同じ (S-21、11-06 オーナー「直すのはいいけど」。前はまだ付いていない狙いがあると

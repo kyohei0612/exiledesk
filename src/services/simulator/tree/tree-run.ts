@@ -27,6 +27,7 @@ import { clashNetOf, isClashBox } from "./tree-ess-clash";
 import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
 import { boxStreams, firstTryRun, mergeRetry, perBoxMode, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
 import { outWords } from "./tree-out-words";
+import { stepRow } from "./tree-step-rows";
 
 export interface TreeRunOpts {
   /** 人数 (裏は 100、確かめは 300) */
@@ -315,10 +316,9 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
 }
 
 /** 手の結果の名前 (止まりの文。当たりは付いた MOD の文) */
-/** 箱の呼び名「n 段目の外れ」(止まりの文の来た道。段は深さ、S-141) */
+/** 箱の呼び名「n 段目の外れ」(止まりの文の来た道、S-141。段は左の「n 段目」と同じ数え = tree-step-rows、辞書 F-03) */
 export function boxWord(doc: TreeDoc, id: string): string {
-  let n = 0;
-  for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++;
+  const n = stepRow(doc, id);
   const w = outWords(doc.boxes[id]?.out ?? "start", doc.boxes[id]?.junkKey) ?? ["箱", "box"]; // 名前の表は tree-out-words (整理 ③-6。blocked は鍵で 3 つ、G-08)
   return tr(`${n + 1} 段目の「${w[0]}」`, `step ${n + 1} "${w[1]}"`);
 }

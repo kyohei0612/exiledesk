@@ -32,6 +32,7 @@ import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
 import { pointsOnly } from "../../../services/simulator/tree/tree-same";
 import { annulBackBox, drawnBackOf, unsetBox } from "../../../services/simulator/tree/tree-strip-fold";
 import { backAllOn } from "../../../services/simulator/tree/tree-last-one";
+import { divineHitBox } from "../../../services/simulator/tree/tree-divine"; // 神の目標以上の当たりは付く MOD を選ばない (A27)
 import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
 import { doneOffered } from "./tree-hand-done";
 import { doneShownOf, parentCantOf } from "../../../services/simulator/tree/tree-done-rule";
@@ -98,7 +99,8 @@ const unset = computed(() => !!props.issue);
 const cantHand = computed(() => (s.data.value && props.box.hand ? cantHandOf(s.data.value, sd.doc.value, props.box.id) : null));
 const parentCant = computed(() => parentCantOf(s.data.value, sd.doc.value, props.box.id)); // 完成の判定は tree-done-rule 1 か所 (sim-rules-end B10)
 // 「完成にする」を出す箱 (S-54: 当たり・分かれ目・打った後か、見本が完成形を満たす箱。完成にした箱は外すために出す)
-const canDone = computed(() => props.box.done === "main" || doneOffered(sd.doc.value, props.box.id));
+// 失敗の箱は金の完成のボタンを出さない (文が「失敗 (ここで終わり)」で押すと失敗が外れ、隣の「失敗を外す」と同じ働きが 2 つ並んだ。状態の札と「失敗を外す」1 つ、sim-rules-end B8・12-03 朝)
+const canDone = computed(() => props.box.done !== "fail" && (props.box.done === "main" || doneOffered(sd.doc.value, props.box.id)));
 const doneShown = computed(() => doneShownOf(props.box, parentCant.value));
 /** 箱のカード (見本 → 値を揃える → 札、box-card の 1 本。スマホの道の画面はエッセンスの行を名前で) */
 const sampled = computed(() => (s.data.value ? boxCardOf(s.data.value, sd.doc.value, props.box.id, { box: props.box, routeNames: props.routeNames }) : null));
@@ -282,7 +284,7 @@ const plusModTitle = computed(() => (!flag("startFar")
 
     <!-- 中身: 始まり = ベースとフラクチャー / 当たり = 付く MOD (右の＋に掛からない幅) -->
     <div class="min-w-0">
-      <button v-if="box.out === 'hit' && !box.aim" type="button" class="nodrag block w-[calc(100%-14px)] truncate text-left text-[13px] hover:underline" :style="{ height: `${24 * k}px`, lineHeight: `${24 * k}px` }" :class="[box.aim ? 'text-[#c8c8ff]' : 'text-amber-300', quiet ? 'pointer-events-none' : '']" :title="t.boxAimLabel(box)" @click.stop="!quiet && emit('aim')">
+      <button v-if="box.out === 'hit' && !box.aim && !divineHitBox(box)" type="button" class="nodrag block w-[calc(100%-14px)] truncate text-left text-[13px] hover:underline" :style="{ height: `${24 * k}px`, lineHeight: `${24 * k}px` }" :class="[box.aim ? 'text-[#c8c8ff]' : 'text-amber-300', quiet ? 'pointer-events-none' : '']" :title="t.boxAimLabel(box)" @click.stop="!quiet && emit('aim')">
         {{ box.aim ? t.boxAimLabel(box) : tr("＋ 付く MOD を選ぶ", "+ Pick the mod") }}
       </button>
       <p v-else-if="box.out === 'branch'" data-tree-branch-text class="truncate leading-6 text-teal-100" :title="branchText">{{ branchText }}</p>

@@ -66,7 +66,7 @@ export const outName = (out: TreeBox["out"]): string => tr(OUT_LOOK[out].ja, OUT
 export function outNameOf(h: Hand | null | undefined, out: TreeBox["out"], aim?: TreeBox["aim"], _boxId?: string): string {
   if (out === "any" && veilKeep(h)) return tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added");
   // 神の目標 (S-202): 目標に届いた / 届かなかった
-  if (isDivineAim(h) && (out === "any" || out === "junk")) return out === "any" ? tr("目標以上", "Target met") : tr("目標未満", "Below target");
+  if (isDivineAim(h) && (out === "hit" || out === "junk")) return out === "hit" ? tr("目標以上", "Target met") : tr("目標未満", "Below target"); // 以上は当たりの箱 1 つ (狙いごとに分けない、A27)
   // 印の無い木の狙い無しのフラクチャー (スイッチ fracPick)
   if (h?.free && effectOf(h.currency) === "fracture") {
     if (out === "hit" && aim) { const n = modShort(useTree().aimShort(aim)); return tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`); }
@@ -156,7 +156,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
   const free = fixed && !!ph?.free;
   // 神の目標 (S-202)
-  if (isDivineAim(ph) && (b.out === "any" || b.out === "junk")) return outNameOf(ph, b.out);
+  if (isDivineAim(ph) && (b.out === "hit" || b.out === "junk")) return outNameOf(ph, b.out);
   // ☑ の無いパーフェクトエッセンスの枝 (S-29): どの MOD がエッセンスに入れ替わったか
   const sw = swapGoneOf((b as { junkKey?: string }).junkKey), doc0 = useTree().doc.value;
   const swName = (id: string): string => { if (id === "j") return tr("外れ MOD", "a miss mod"); if (id === "u") return tr("未発現の MOD", "an unrevealed mod"); const a = (doc0.memoAims ?? []).find((g) => g.modId === id); return a ? modShort(aimShort(a)) : id; };

@@ -27,6 +27,12 @@ export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
  * 印の木と違い、狙いごとの箱は分けたまま (☑ ありは ☑ の箱、狙い無しは固定されうる完成の狙いごとの箱)
  */
 export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => !!h && effectOf(h.currency) === "fracture" && !fractureMarks(doc).length;
+/**
+ * 印の無い木のフラクチャーで起こりうる結果が 0 (☑ の MOD が固定されえない・狙い無しで固定されうる MOD も外れも無い) = 手の窓で断る訳 (sim-rules-hand H13、12-03 朝)。
+ * only = 起こりうる結果の一覧 (possibleOutsOf。当たり 0 の時は null)。置けると null
+ */
+export const fracNoneWhy = (doc: TreeDoc, h: Hand | null | undefined, only: readonly unknown[] | null | undefined): string | null =>
+  noMarkFrac(doc, h) && !only?.length ? tr("この品では固定される結果が無い (☑ の MOD がまだ付いていない・未発現・冒涜で付いた物は固定されない)", "Nothing on this item can be fractured this way (ticked mods that aren't on it yet, unrevealed or desecrated mods can't be fractured)") : null;
 /** 印の無い木のフラクチャーの手の箱の当たりの札 (子の当たりの箱の狙い) */
 export const fracKidAims = (doc: TreeDoc, boxId: string): Aim[] => (doc.boxes[boxId]?.outs ?? []).flatMap((o) => { const c = doc.boxes[o]; return c?.out === "hit" ? boxAims(c) : []; });
 /** 固定されてよい狙い: ✦ の印、印の無い木は own (子の当たりの箱の札)、無ければ完成の狙い全部 */

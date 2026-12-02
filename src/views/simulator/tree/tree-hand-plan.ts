@@ -33,10 +33,10 @@ import { joinSameShape } from "./tree-merge";
 import { backChoicesOf } from "./use-tree-link";
 import { revealAimsOf, revealGoalAimsOf } from "./tree-reveal-aims";
 import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
-import { fracFree } from "../../../services/simulator/tree/tree-frac-pick"; import { phaseAim } from "../../../services/simulator/tree/tree-frac-dual";
+import { fracFree } from "../../../services/simulator/tree/tree-frac-pick"; import { fracNoneWhy } from "../../../services/simulator/tree/tree-sure-frac"; import { phaseAim } from "../../../services/simulator/tree/tree-frac-dual";
 import { tr } from "../../../i18n/lang";
 import { extendAnnul, isAnnulHand, trimAnnul } from "./tree-annul-chain";
-import { DIVINE_LT, isDivineAim } from "../../../services/simulator/tree/tree-divine";
+import { DIVINE_LT, divineHitBox, isDivineAim } from "../../../services/simulator/tree/tree-divine";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { keepablesOf } from "./tree-row-tags"; import { dropLowTierBoxes, syncLowTier } from "./tree-low-tier-sync"; import { syncEssClash } from "./tree-ess-clash-sync"; import { dropStaleOuts } from "./tree-stale-outs";
 import { gradeOnly } from "../../../services/simulator/tree/tree-grade-keep"; import { pruneGradeBelow } from "./tree-grade-prune";
@@ -53,7 +53,7 @@ export interface HandPick { held: string; omens: readonly string[]; spam?: boole
  * 当たりの MOD が決まっていない当たりの箱は、この箱のアイテムが作れない (当たりの形が引けず、見本が親のまま = 変成の後でも白のまま)。
  * 棚は出さずに先に当たりの MOD を選ばせる (10-24 モンキー隊長の 1)
  */
-export const needAimOf = (doc: TreeDoc, boxId: string, note: string | null | undefined): boolean => doc.boxes[boxId]?.out === "hit" && !doc.boxes[boxId]?.aim && note === "none";
+export const needAimOf = (doc: TreeDoc, boxId: string, note: string | null | undefined): boolean => doc.boxes[boxId]?.out === "hit" && !doc.boxes[boxId]?.aim && !divineHitBox(doc.boxes[boxId]) && note === "none"; // 神の目標以上の当たりは付く MOD を持たない (A27)
 /**
  * この箱が品質を上げた後か (前にカタリストを自動で足さない) の下では品質は箱の中身 (S-60) なので、見本のカタリストの品質で見る
  * (「n % まで」の結果の箱も、S-31b)。閉じている間は品質だけ上げる手の後の通り抜けの箱だけ
@@ -485,7 +485,7 @@ export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageIte
   const aims = pick && !pick.free ? pick.aims : hitAimsOf(data, doc, id, it, hand, goals);
   const preCat = hand.omens.includes(CATALYSING) && !afterQ ? autoCat : null;
   const only = onlyOf(data, doc, id, hand, preCat, aims);
-  return { hand, kind, aims, preCat, only, problem: fluxBlock(data, doc, it, key) ?? problemOf(data, it, hand, aims, preCat, preFill) };
+  return { hand, kind, aims, preCat, only, problem: fracNoneWhy(doc, hand, only) ?? fluxBlock(data, doc, it, key) ?? problemOf(data, it, hand, aims, preCat, preFill) };
 }
 // 伸ばすカタリスト (2026-10-23 エンジンの for-sim から戻した。中身はエンジンの核の catalystBoosts を呼ぶだけ)。付きうる狙い reachableAims は精査も使うので tree-aim.ts (10-25)
 /** その MOD を伸ばすカタリスト (keys の並びで最初の物、伸ばす物が無ければ null)。伸びるかはエンジンの catalystBoosts (指輪・アミュレットは MOD の tags、ジュエル・上のベースは中身のタグ) */

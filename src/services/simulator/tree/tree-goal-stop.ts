@@ -11,6 +11,7 @@ import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
 import { essenceHold } from "./tree-hit";
+import { stepRow } from "./tree-step-rows";
 
 /** 狙い無しの手で付いた完成形の狙いの MOD (box = その手の箱、aimed = 後でその狙いを ☑ した手を通った)。src = どの手で付いたかだけの印 (S-33e ⑧、どの手でも) */
 export interface GoalMark { box: string; modId: string; aimed: boolean; src?: true }
@@ -60,9 +61,5 @@ export function essStopOf(data: PatchData, key: string, item: StageItem, marks: 
   return { ...(box ? { box } : {}), ...(m ? { mod: m.modId } : {}), why: tr("エッセンス / 合金と同じ系統の MOD が前の手で付いていて打てない (予期せぬ狙い MOD)", "A mod of the same group as the essence / alloy was added by an earlier craft, so it can't be used (unexpected target mod)") };
 }
 
-/** 箱から始まりまでの段 (1 = 始まり。止まりの文の「n 段目」、tree-run の boxWord と同じ数え) */
-export function stepOf(doc: TreeDoc, id: string): number {
-  let n = 1;
-  for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++;
-  return n;
-}
+/** 箱の段 (1 = 始まり。止まりの文の「n 段目」)。左の「n 段目」・畳み・戻り方の文と同じ数え (tree-step-rows、辞書 F-03・オーナー 12-03)。tree-run の boxWord も同じ */
+export const stepOf = (doc: TreeDoc, id: string): number => stepRow(doc, id) + 1;

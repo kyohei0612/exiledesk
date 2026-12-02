@@ -2,7 +2,7 @@
  * tree-low-tier-sync.ts — 「<狙い> 低ティア MOD」の箱 (S-33g) をそろえる。11-16 から木に低ティアの箱は作らず、低いティアで付いた人は
  * 回す時に「予期せぬ狙い MOD」の止まりになる (tree-low-tier の lowTierStopOf)。手を決めた時・外した時に、人の決め (手・人が付けた ↩・完成 / 失敗) の無い低ティアの箱を消す。
  * 11-28 に足した「<狙い> が低い段で付いた」の自動の箱 (鍵 lt:) は 11-29 にやめた (オーナー「必要のない所にもつけてるし…今まで通り低ティアつきました報告でおk」)。
- * 整理のたび・開いた時に、人の決めの無い低ティアの箱を全部消す (dropLowTierBoxes)
+ * 整理のたび・開いた時に、人の決めの無い低ティアの箱を全部消す (dropLowTierBoxes)。鍵の無い古い打てない箱 (打てず止まり、G10) も同じ
  */
 import type { PatchData } from "../../../services/craft-stage/engine";
 import { drop, subtree, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -15,7 +15,8 @@ function syncOne(d: TreeDoc, id: string): boolean {
   let changed = false;
   for (const o of [...b.outs]) {
     const c = d.boxes[o];
-    if (!c || !isLowTierBox(c)) continue;
+    // 鍵の無い古い打てない箱 (前の版の「エッセンスと同じ MOD」= 打てず止まり、今は作らない) も同じ片付け (sim-rules-hand G10、12-03 朝)
+    if (!c || !(isLowTierBox(c) || (c.out === "blocked" && !c.junkKey))) continue;
     if (!c.hand && (!c.back || c.autoBack) && !c.done) { drop(d, [c.id]); b.outs = b.outs.filter((x) => x !== c.id); changed = true; }
   }
   return changed;

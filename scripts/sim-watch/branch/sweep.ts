@@ -82,6 +82,12 @@ function allowOf(data: PatchData, rows: ReadonlySet<string>, h: NonNullable<Tree
     ?? hit("E-100", effectOf(h.currency) === "essence" && (!!essenceHold(data, before, h.currency) || boxes.some((c) => c.out === "blocked")));
 }
 
+/**
+ * フラクチャーで外れ (☑ 以外) が固定された結果は箱を作らず費用で数える (sim-rules-hand H3・S-41b、費用は E-104 の 3 回分) = 「箱が無い」はわざと。
+ * 当たり (狙いが固定された) の行き先が無いのは食い違いのまま
+ */
+const fracMissAllow = (rows: ReadonlySet<string>, h: NonNullable<TreeBox["hand"]>, out: string): string | undefined => (rows.has("E-104") && effectOf(h.currency) === "fracture" && out !== "hit" ? "E-104" : undefined);
+
 /** 1 つの枠の形に 1 つの手を置いて突き合わせる */
 function check(data: PatchData, base: string, shape: Shape, doc0: TreeDoc, key: string, omens: string[], pickNone: boolean, rows: ReadonlySet<string>, finds: Find[], t: Tally): void {
   const d: TreeDoc = structuredClone(doc0);
@@ -114,7 +120,7 @@ function check(data: PatchData, base: string, shape: Shape, doc0: TreeDoc, key: 
       if (!r.applied) { if (r.random) { t.voids++; continue; } push("x 打てない", `木は手を置けたのにエンジンは打てない (${r.reason ?? ""})`, allow); return false; }
       applied++;
       const to1 = route(r.item);
-      if (!to1) { if (!missA) { missA = true; const oc = boxOutcomeOf(data, d, b, before, r.item, aims, aimed); push("a 箱が無い", `結果 ${oc.out}${oc.hits.length ? `(${oc.hits.map((x) => x.modId.split("/").pop()).join(",")})` : ""}${oc.junkKey ? `[${oc.junkKey}]` : ""} の行き先が無い (箱 = ${kids.map(sigBox).join(" / ") || "無し"}、${s} 回目)`, allow); } continue; }
+      if (!to1) { if (!missA) { missA = true; const oc = boxOutcomeOf(data, d, b, before, r.item, aims, aimed); push("a 箱が無い", `結果 ${oc.out}${oc.hits.length ? `(${oc.hits.map((x) => x.modId.split("/").pop()).join(",")})` : ""}${oc.junkKey ? `[${oc.junkKey}]` : ""} の行き先が無い (箱 = ${kids.map(sigBox).join(" / ") || "無し"}、${s} 回目)`, allow ?? fracMissAllow(rows, h, oc.out)); } continue; }
       seen.set(to1, (seen.get(to1) ?? 0) + 1);
     }
     return true;

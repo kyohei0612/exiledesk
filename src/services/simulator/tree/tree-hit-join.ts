@@ -10,6 +10,7 @@ import { sameHitsByContent, shallow } from "./tree-judge-link";
 import type { Judge } from "./tree-judge";
 import type { TreeDoc } from "./tree-model";
 import { joinSameHit } from "./tree-shape";
+import { divineHitBox } from "./tree-divine";
 
 /** (スイッチ hitJoin。表 FLAGS の行はデザインの持ち場なので足すまで as Flag で読む) */
 export const hitJoinOn = (): boolean => flag("hitJoin" as Flag);
@@ -21,13 +22,13 @@ export const hitJoinOn = (): boolean => flag("hitJoin" as Flag);
 export function joinHitsByOrder(doc: TreeDoc, j: Judge): number {
   const cmp = shallow(doc);
   // 人が付けた失敗の箱はまとめない (まとめる側にもまとめ先にもしない。前は印の種類を見ずに移し、後ろの失敗が前の完成に消える・前の道の人まで失敗になった、F11 12-02)
-  const ids = Object.values(doc.boxes).filter((b) => b.out === "hit" && !b.hand && !b.back && !b.split && !b.noAutoBack && !b.outs.length && b.done !== "fail").map((b) => b.id).sort(cmp).reverse();
+  const ids = Object.values(doc.boxes).filter((b) => b.out === "hit" && !b.hand && !b.back && !b.split && !b.noAutoBack && !b.outs.length && b.done !== "fail" && !divineHitBox(b)).map((b) => b.id).sort(cmp).reverse(); // 神の目標以上の当たり (A27) はまとめない (数値は枠に入れないので神の前の当たりと同じ中身に見え、戻すと神の輪になる)
   let n = 0;
   for (const id of ids) {
     const b = doc.boxes[id];
     if (!b || b.back) continue;
     // 完成の箱は手のある箱へまとめない (完成の印が手のある箱に乗り、開き直すと印が落ちて完成の数が減った = d-135f405730 の 6 → 3)
-    const to = sameHitsByContent(doc, id, j).find((t) => cmp(t, id) < 0 && !(b.done && doc.boxes[t]?.hand) && doc.boxes[t]?.done !== "fail");
+    const to = sameHitsByContent(doc, id, j).find((t) => cmp(t, id) < 0 && !(b.done && doc.boxes[t]?.hand) && doc.boxes[t]?.done !== "fail" && !divineHitBox(doc.boxes[t]));
     if (!to) continue;
     joinSameHit(doc, to, [id], true);
     n++;

@@ -11,9 +11,14 @@ import { divineChance } from "../sim-engine";
 import type { Hand, DivineTarget, TreeDoc } from "./tree-model";
 import { rerollsValues } from "./tree-hands";
 
-/** 神の目標の 2 枝の鍵 (箱の junkKey)。以上 = 打った後 (any)、未満 = 外れ (junk) = 自動の ↩ で神の箱へ (S-202 ④) */
+/**
+ * 神の目標の 2 枝の鍵 (箱の junkKey)。以上 = 当たりの箱 (hit、aim は持たない)、未満 = 外れ (junk) = 自動の ↩ で神の箱へ (S-202 ④)。
+ * 以上の当たりの箱は 1 つ (目標が 2 つ以上でも狙いごとに分けない、札は「目標以上」。hand-table A27・オーナー 12-03 朝)。前の版は以上を打った後 (any) に置いた (tree-migrate で読み替え)
+ */
 export const DIVINE_GE = "dv:ge";
 export const DIVINE_LT = "dv:lt";
+/** 神の目標以上の当たりの箱か (付く MOD を選ぶ当たりではない = 「付く MOD を選んでいない」・自動のまとめの外) */
+export const divineHitBox = (b: { out: string; junkKey?: string } | null | undefined): boolean => b?.out === "hit" && b.junkKey === DIVINE_GE;
 
 /** 目標の数値を決めた神の手か (神の手 = 値を振り直す手、エンジンの手の部品 reroll) */
 export const isDivineAim = (h: Hand | null | undefined): boolean => !!h && rerollsValues(h.currency) && !!h.targets?.length;
@@ -49,13 +54,13 @@ export function divineBranches(data: PatchData, item: StageItem, h: Hand, applyO
   return out;
 }
 /** 起こりうる結果の箱 (手を置く時の possibleOutsOf と同じ形) */
-export function divineOuts(data: PatchData, item: StageItem, h: Hand): Array<{ out: "any" | "junk"; aim: null; junkKey: string }> {
+export function divineOuts(data: PatchData, item: StageItem, h: Hand): Array<{ out: "hit" | "junk"; aim: null; junkKey: string }> {
   const p = divineChance(data, item, h.targets ?? []);
-  return [...(p > 0 ? [{ out: "any" as const, aim: null, junkKey: DIVINE_GE }] : []), ...(p < 1 ? [{ out: "junk" as const, aim: null, junkKey: DIVINE_LT }] : [])];
+  return [...(p > 0 ? [{ out: "hit" as const, aim: null, junkKey: DIVINE_GE }] : []), ...(p < 1 ? [{ out: "junk" as const, aim: null, junkKey: DIVINE_LT }] : [])];
 }
-/** 回した結果の分け (tree-outcome の boxOutcomeOf): 届いたら以上、届かなければ未満 */
-export function divineOutcome(after: StageItem, h: Hand): { out: "any" | "junk"; hits: []; junkKey: string } {
-  return divineMet(after, h.targets ?? []) ? { out: "any", hits: [], junkKey: DIVINE_GE } : { out: "junk", hits: [], junkKey: DIVINE_LT };
+/** 回した結果の分け (tree-outcome の boxOutcomeOf): 全部届いたら以上 (当たりの箱、鍵で入る)、どれか届かなければ未満 */
+export function divineOutcome(after: StageItem, h: Hand): { out: "hit" | "junk"; hits: []; junkKey: string } {
+  return divineMet(after, h.targets ?? []) ? { out: "hit", hits: [], junkKey: DIVINE_GE } : { out: "junk", hits: [], junkKey: DIVINE_LT };
 }
 /**
  * 目標の欄の始まりの値 (S-202 ②⑤): 道の手前の神で決めた目標 (その神の以上の枝を通った時) があればその値、無ければ段の下限。

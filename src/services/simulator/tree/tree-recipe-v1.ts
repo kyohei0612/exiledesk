@@ -100,8 +100,30 @@ export function handPickOf(d: TreeDoc, b: TreeBox): { hand: Hand; pre: string | 
 /** 保存しない欄 (箱・番号・形の印・画面だけの物) */
 const NOT_KEPT = new Set(["schema", "boxes", "seq", "picks", "orphans", "startRarity", "droppedOld", "midDropped", "examples", "built", "oldBuilt"]);
 
-/** 木 (どの版でも) → 保存の形 v1 (打ち方だけ。例のアイテムは外す、入れるのは tree-frame の recipeOf)。保存の形ならそのまま (欄を揃えるだけ) */
-export function toRecipeV1(d: TreeDoc): TreeDoc {
+/**
+ * 自動のルーン (止まる 1 つ前に挟んだルーンの手、印 autoRune、views の tree-rune-ask の insertAt) を挟む前の形に戻した写し (無ければ d のまま)。
+ * 保存しない = 人の手は元の箱・下の決めの付け先も元の道の札のまま書く。開いた後は最終チェックがまた挟む (sim-rules-recipe G-02 のオーナー 12-03 決「人の決めは書き換えない。自動で置く手は保存しない印付きだけ」、12-03 朝)
+ */
+function withoutAutoRunes(d: TreeDoc): TreeDoc {
+  if (!Object.values(d.boxes).some((b) => b.autoRune)) return d;
+  const c = clone(d);
+  for (const x of Object.values(c.boxes)) {
+    const r = x.autoRune && x.outs.length === 1 ? c.boxes[x.outs[0]!] : undefined;
+    if (!x.autoRune || !r) continue;
+    x.hand = r.hand; x.outs = r.outs; delete x.autoRune;
+    // 挟む時に移した印 (insertAt の keep = handBack・touched・autoAnnul) は戻す。ほかの人の印 (ownBack・redoAt) は元の箱に残っているので、挟んだ箱に有る時だけ写す (② の読み直し 12-03)
+    const xr = x as unknown as Record<string, unknown>, rr = r as unknown as Record<string, unknown>;
+    for (const k of ["handBack", "touched", "autoAnnul"]) { if (rr[k] !== undefined) xr[k] = rr[k]; else delete xr[k]; }
+    for (const k of ["noLost", "ownBack", "redoAt"]) if (rr[k] !== undefined) xr[k] = rr[k];
+    for (const o of x.outs) if (c.boxes[o]) c.boxes[o]!.parent = x.id;
+    delete c.boxes[r.id];
+    for (const b of Object.values(c.boxes)) { if (b.back === r.id) b.back = x.id; for (const s of b.split ?? []) if (s.to === r.id) s.to = x.id; }
+  }
+  return c;
+}
+/** 木 (どの版でも) → 保存の形 v1 (打ち方だけ。例のアイテムは外す、入れるのは tree-frame の recipeOf)。保存の形ならそのまま (欄を揃えるだけ)。自動のルーンは書かない (withoutAutoRunes) */
+export function toRecipeV1(d0: TreeDoc): TreeDoc {
+  const d = isRecipeV1(d0) ? d0 : withoutAutoRunes(d0);
   if (isRecipeV1(d)) { const { examples: _e, built: _b, ...r } = clone(d); return { ...r, schema: RECIPE_V1, boxes: {}, picks: d.picks ?? [], ...(d.orphans?.length ? { orphans: d.orphans } : {}) }; }
   const out: Record<string, unknown> = { schema: RECIPE_V1 };
   for (const [k, v] of Object.entries(d)) if (!NOT_KEPT.has(k) && v !== undefined) out[k] = clone(v);
@@ -141,8 +163,10 @@ export function premiseOf(rec: TreeDoc, schema: TreeDoc["schema"]): TreeDoc {
   return { ...d, schema, seq: 0, boxes: { start: { id: "start", x: 0, y: 0, out: "start", aim: null, hand: null, outs: [], back: null, done: null, parent: null } } };
 }
 
+/** 道の札の神の目標以上 (鍵 dv:ge) を打った後 (any) → 当たり (hit) に読み替える (12-03 朝、hand-table A27・sim-rules-recipe)。例 `s/any[dv:ge]` → `s/hit[dv:ge]` */
+export const divineHitKey = (k: string): string => k.replace(/\/any\[([^\]]*)\]/g, (all, inner: string) => (inner.split(";").includes("dv:ge") ? `/hit[${inner}]` : all));
 /** 道の札から鍵 x: (消えた途中の狙い、11-07 にやめた) を外す。例 `s/junk[s:0|1;x:A]` → `s/junk[s:0|1]`、`s/junk[x:A]` → `s/junk` */
-const noOldKey = (k: string): string => k.replace(/\[([^\]]*)\]/g, (_, inner: string) => { const parts = inner.split(";").filter((x) => !x.startsWith("x:")); return parts.length ? `[${parts.join(";")}]` : ""; });
+const noOldKey = (k: string): string => divineHitKey(k).replace(/\[([^\]]*)\]/g, (_, inner: string) => { const parts = inner.split(";").filter((x) => !x.startsWith("x:")); return parts.length ? `[${parts.join(";")}]` : ""; });
 /** 読んだ v1 の形を直す (picks の読めない物は要確認へ、捨てない) */
 export function healRecipeV1(raw: Record<string, unknown>): TreeDoc {
   const d = fromEleSlots(clone(raw) as unknown as TreeDoc); // 「いずれか ①②」の名札は借りる元素へ戻す (S-10h2 ⑪)
@@ -151,7 +175,7 @@ export function healRecipeV1(raw: Record<string, unknown>): TreeDoc {
   const bad = list.filter((p) => !ok(p)).map((p): RecipeOrphan => ({ at: "?", why: "check", raw: p }));
   // 例のアイテムは札 → 品の形の物だけ (読めない物は捨てる。次に開いた時に種 1 つで出し直す = 決め (c))
   const ex = d.examples && typeof d.examples === "object" && !Array.isArray(d.examples) ? Object.fromEntries(Object.entries(d.examples).filter(([, v]) => !!v && typeof v === "object" && Array.isArray(v.prefixes) && Array.isArray(v.suffixes))) : {};
-  if (Object.keys(ex).length) d.examples = ex; else delete d.examples;
+  if (Object.keys(ex).length) d.examples = Object.fromEntries(Object.entries(ex).map(([k, v]) => [divineHitKey(k), v])); else delete d.examples; // 例の札も神の目標以上を読み替え
   // 消えた途中の狙いの鍵 x: (11-07 にやめた、S-33c) の付いた決めは x: を外した箱へ付ける。外して同じ所になった決めは先の物だけ (後の物は要確認へ)
   const seen = new Set<string>(), picks: RecipePick[] = [];
   for (const p of list.filter(ok)) {

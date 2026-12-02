@@ -40,7 +40,9 @@ function healBox(id: string, raw: unknown, ids: ReadonlySet<string>): TreeBox {
   const check = new Set<NonNullable<TreeBox["check"]>[number]>(Array.isArray(b.check) ? (b.check as TreeBox["check"])! : []);
   const keep: Record<string, unknown> = obj(b.checkRaw) ? { ...b.checkRaw } : {};
   const bad = (k: "out" | "aim" | "hand" | "link", field: string): void => { check.add(k); keep[field] = b[field]; };
-  const out = OUTS.has(b.out as string) ? (b.out as TreeBox["out"]) : (bad("out", "out"), id === "start" ? "start" : "any");
+  const out0 = OUTS.has(b.out as string) ? (b.out as TreeBox["out"]) : (bad("out", "out"), id === "start" ? "start" : "any");
+  // 神の目標以上 (鍵 dv:ge) の打った後の箱 (12-03 朝より前の形) は当たりの箱に読み替える (hand-table A27・sim-rules-recipe)
+  const out = out0 === "any" && b.junkKey === "dv:ge" ? "hit" : out0;
   const aim = aimOk(b.aim ?? null) ? ((b.aim ?? null) as TreeBox["aim"]) : (bad("aim", "aim"), null);
   const hand = handOk(b.hand ?? null) ? noBlock((b.hand ?? null) as TreeBox["hand"]) : (bad("hand", "hand"), null);
   const outsRaw = Array.isArray(b.outs) ? b.outs : [];
