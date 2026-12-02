@@ -45,7 +45,7 @@ const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=
         </template>
       </template>
       <span v-for="g in tags" :key="g" data-mod-tag-each class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
-      <span v-if="ess.length" data-ess-each class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ ess[0] }}{{ ess.length > 1 ? tr("他", " +") : "" }}</span><!-- 2 種類以上 (レッサー・グレーターなど) は 1 つ目の名前に「他」(オーナー 12-02、U-12r3 ①) -->
+      <span v-if="ess.length" data-ess-each :data-ess-perfect="row?.group === 'perfect_essence' || undefined" class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ ess[0] }}{{ ess.length > 1 ? tr("他", " +") : "" }}</span><!-- 2 種類以上 (レッサー・グレーターなど) は 1 つ目の名前に「他」(オーナー 12-02、U-12r3 ①) -->
     </template>
   </template>
 </template>

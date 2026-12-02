@@ -47,7 +47,7 @@ const pos = computed(() => {
         <template v-for="(s, i) in rest" :key="i">
           <p v-if="typeof s === 'string'" class="mnt-fam">{{ s }}</p>
           <!-- 1 MOD 1 行・頭に出どころの絵 (スイッチ modJumpHint2、オーナー 12-02)。一般は絵なし -->
-          <p v-else-if="s.ess" data-same-row data-same-ess class="mnt-fam mnt-row"><img v-if="iconOfEn(s.ess.en)" :src="iconOfEn(s.ess.en)" alt="" class="mnt-icon object-contain" />{{ tr(s.ess.ja, s.ess.en) }}</p>
+          <p v-else-if="s.ess" data-same-row data-same-ess class="mnt-fam mnt-row"><img v-if="iconOfEn(s.ess.en)" :src="iconOfEn(s.ess.en)" alt="" class="mnt-icon object-contain" /><span :data-ess-perfect="s.g === 'perfect_essence' || undefined">{{ tr(s.ess.ja, s.ess.en) }}</span></p>
           <p v-else data-same-row class="mnt-fam mnt-row"><ModSrcIcon :g="s.g" :rune="s.rune" :jewel="s.jewel" class="mnt-icon" />{{ s.text }}<span v-if="s.tierCount" data-same-tiers class="mnt-tiers">{{ s.tierCount > 1 ? tr(`(ティア1-${s.tierCount})`, `(Tier 1-${s.tierCount})`) : tr("(ティア1)", "(Tier 1)") }}</span></p>
         </template>
       </template>
@@ -82,4 +82,7 @@ const pos = computed(() => {
 .mnt-left { text-align: left; }
 .mnt-left .mnt-row { justify-content: flex-start; }
 .mnt-left .mnt-name.mnt-row { margin-top: 2px; }
+/* U-12r3 ⑤: 欄の名前を明るく (前 --exile-color-card-dim)。パーフェクトエッセンスの名前は金の縁 */
+.mnt-left .mnt-fam { color: var(--exile-color-mod-family); }
+.mnt-left [data-ess-perfect] { padding: 0 4px; border: 1px solid var(--exile-color-accent-focus); border-radius: 3px; }
 </style>

@@ -121,6 +121,9 @@
     --exile-color-card-keyword-line:        #555;
     --exile-color-card-keyword-name:        #e8e8e8;
     --exile-color-card-dim:                 #7f7f7f;
+    --exile-color-mod-family:               #b4b4b4; /* MOD 名の吹き出しの同一ファミリーの欄の字 (U-12r3 ⑤、card-dim より明るく) */
+    --exile-color-mod-ess-chip:             #e0f2fe; /* MOD 一覧のエッセンスの札の字 (U-12r3 ⑤、前は Tailwind sky-200) */
+    --exile-color-mod-ess-chip-edge:        rgba(116, 212, 255, 0.65); /* 同じ札の縁 (前は sky-400 の 40%) */
     --exile-color-card-sep:                 #7a6538;
     --exile-color-card-pin-on:              #ffd479;
     --exile-color-card-pin-off:             #8a8170;
