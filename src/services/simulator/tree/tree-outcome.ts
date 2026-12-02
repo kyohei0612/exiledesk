@@ -18,6 +18,7 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way";
+import { carryEleNos } from "./tree-miss";
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
@@ -397,6 +398,9 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       const sh = flag("outsShare") && !w ? stepOutsShared(data, it, h.currency, engineOmens(h)) : undefined;
       const outs = (sh !== undefined ? (sh === "tooMany" ? null : sh) : stepOutcomes(data, it, h.currency, engineOmens(h)))?.filter((o) => !o.void);
       if (bodyK && outs?.length) doneBodies.add(bodyK);
+      // 「いずれか」の番号の印を打った後の品へ写す (配置 tree-frame・回す tree-run と同じ、S-10h2 ⑥)。前は写さず、① の火が消えると残った ② の冷気が ① を取り直した鍵 (ele1R1) の箱を作り、
+      // 配置の鍵 (ele1) の人の行き先が無く、誰も来ない箱が親の品のまま出た (12-02 オーナー、r/ecM3wj3E の 15 段目のカオス)
+      for (const o of outs ?? []) carryEleNos(data, doc, it, o.item);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)
       if (!outs && !rawLost) for (let k = 0; k < RAW_DRAWS && !rawLost; k++) { const r = applyCurrency(data, it, h.currency, mulberry32(seed * 1000 + k), engineOmens(h)); if (r.applied && handOutcome(data, doc, h, extra, extra, it, r.item, aims, aimed).out === "lost") rawLost = true; }

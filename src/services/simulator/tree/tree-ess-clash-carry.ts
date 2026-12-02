@@ -17,7 +17,7 @@ import { stepOutsShared } from "./tree-step-memo";
 import { effectOf, engineOmens } from "./tree-hands";
 import { aimsOf } from "./tree-sample";
 import { clashAtCauseOn, clashKey, clashOn, isClashBox, missOnlyAdded } from "./tree-ess-clash";
-import { isMissMod, missAims } from "./tree-miss";
+import { carryEleNos, isMissMod, missAims } from "./tree-miss";
 import { aimHeldOn } from "./tree-aim";
 import { isRevealHand } from "./tree-veil";
 import { essenceHold } from "./tree-hit";
@@ -48,7 +48,8 @@ function toward(data: PatchData, doc: TreeDoc, b: TreeBox, item: StageItem, aime
     else { const a = applyHand(data, item, key, mulberry32(1), { omens: h.omens }); r = a.applied ? [{ p: 1, item: a.item }] : []; }
   }
   const aims = aimsOf(data, doc);
-  return r.filter((o) => !o.void && pre(o)).sort((x, y) => y.p - x.p).filter((o) => to.has(outBoxOf(data, doc, b, boxOutcomeOf(data, doc, b, item, o.item, aims, aimed), o.item) ?? ""));
+  // 「いずれか」の番号の印を写してから分ける (配置・回すと同じ、S-10h2 ⑥)
+  return r.filter((o) => !o.void && pre(o)).sort((x, y) => y.p - x.p).filter((o) => { carryEleNos(data, doc, item, o.item); return to.has(outBoxOf(data, doc, b, boxOutcomeOf(data, doc, b, item, o.item, aims, aimed), o.item) ?? ""); });
 }
 
 /** エッセンス / 合金の箱 id へ着く道で、2 段以上前の手で付いたハズレ MOD が消えずに残り打てなくなる、その手の箱 (付いた段ごと、上から) */

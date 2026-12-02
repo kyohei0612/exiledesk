@@ -12,6 +12,7 @@ import { stepOutsShared } from "./tree-step-memo";
 import { engineOmens } from "./tree-hands";
 import { aimsOf } from "./tree-sample";
 import { clashOn } from "./tree-ess-clash";
+import { carryEleNos } from "./tree-miss";
 
 /** エッセンス / 合金の箱 id に打てない品が着きうれば、その品 (無ければ null)。parent = 親の箱の代表 (品と ☑ の印)、items = この箱の代表とほかの形 */
 export function clashArriveOf(data: PatchData, doc: TreeDoc, id: string, parent: { item: StageItem; aimed: ReadonlySet<string> } | undefined, items: readonly StageItem[]): StageItem | null {
@@ -26,6 +27,7 @@ export function clashArriveOf(data: PatchData, doc: TreeDoc, id: string, parent:
   const aims = aimsOf(data, doc);
   for (const o of [...r].sort((x, y) => y.p - x.p)) {
     if (o.void || !clashOn(data, o.item, ess)) continue;
+    carryEleNos(data, doc, parent.item, o.item); // 「いずれか」の番号の印を写してから分ける (配置・回すと同じ、S-10h2 ⑥)
     if (outBoxOf(data, doc, p, boxOutcomeOf(data, doc, p, parent.item, o.item, aims, parent.aimed), o.item) === id) return o.item;
   }
   return null;
