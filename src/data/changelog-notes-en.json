@@ -1,4 +1,11 @@
 {
+  "0.1.857": [
+    "In the Mod List, rows that group several mods now show each mod's own essence (such as the Perfect Essences of Abrasion, Flames, Ice and Electricity) and its own tags, instead of putting them all on the last line. Rows covered by several essences (Lesser, Greater and so on) now read like \"Essence of the Mind +\". Perfect Essence tags now have a gold border, and essence tags and the same-family lists in the tooltip are brighter. \"Weight\" is now labeled \"Chance\", the mod name tooltip lists one mod per line, and the hint under the tabs no longer glows",
+    "Simulator tree: with Chaos (and similar) set to keep two \"any elemental resistance\" mods, the branch where the first resistance is removed showed an unchanged item and the real branch was missing. Fixed",
+    "Simulator tree: after a modifier that blocks a later essence was added, placing a currency on that branch merged it into the plain junk branch even though the modifier was still there, so you could not continue with a removal step. Fixed",
+    "Fixed the Simulator and Daily trees letting you pick \"any elemental resistance\" as a target for an Orb of Augmentation on a magic item whose suffix slot was already full",
+    "Simulator recipes are now saved only when you press Save. Opening a shared recipe URL no longer adds it to your recipe list. If you leave without saving, changes to a recipe are discarded and it reopens as last saved"
+  ],
   "0.1.856": [
     "Polished the mod list: hint badge, one line per same-family mod, mod text laid out like poe2db, and colored badges for weight/tier",
     "In the simulator tree, off-target mods keep their names (in orange), and mods of the same family can now be chosen as \"keep\"",
