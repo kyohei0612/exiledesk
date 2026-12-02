@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.858",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、骨 (冒涜) の手は ☑ を付けるか付けないかの 2 択になりました。☑ なしは未発現のまま次の手へ進み、そこに使う反響のお告げは「今は意味なし」と手の窓に出ます。発現させた時に骨が消した MOD が戻ってしまう所も直しました",
+    "en": "Simulator tree: a Desecrated step is now just checked or unchecked. Unchecked keeps the mod Unrevealed and moves on to the next step, and an Omen of Abyssal Echoes used there is marked \"no effect for now\" in the step window. Revealing no longer brings back mods the Desecration removed"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、☑ なしの骨の下で手を置けない箱に止まった時、決まりが変わった事とやり直しを止まりの札に出し、押すと要望の窓が開くようにしました",
+    "en": "Simulator tree: when a run stops at a box with no step below an unchecked Desecrated step, the stop tag now explains that the rules changed and how to redo it, and clicking it opens the feedback window"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、完成はクラフトの種類を問わず完成形を満たす箱で押せるようにし、完成を押した後は同じく完成形を満たす箱も自動で完成にします",
+    "en": "Simulator tree: Complete can now be pressed on any box whose item meets the goal, whatever the craft type, and after you press it, other boxes that meet the goal are completed automatically"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、手を置いた時の描き直しを軽くしました",
+    "en": "Simulator tree: redrawing after placing a step is lighter"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで、最終チェックが通れば提出を押せるようにしました",
+    "en": "Daily: you can now submit as soon as Final Check passes"
+   }
+  ]
+ },
+ {
   "v": "0.1.857",
   "date": "2026-12-02",
   "items": [
@@ -992,18 +1028,6 @@
     "area": "",
     "text": "シミュレーター: ツリーで冒涜の発現する MOD を選ぶ手の後、プレフィックスとサフィックスに付いた結果が同じ箱に入っていたのを直しました。",
     "en": "Simulator: Fixed the tree putting prefix and suffix results into the same box after a Desecration that picks the revealed mod."
-   }
-  ]
- },
- {
-  "v": "0.1.818",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーで狙いの MOD が消えて低いティアで付き直した時に、同じ形の「狙いが消えた」の箱が 2 つに分かれていたのを直しました。",
-    "en": "Simulator: Fixed the tree splitting the same \"Target lost\" result into two boxes when a target mod was removed and came back at a lower tier."
    }
   ]
  }

@@ -1,4 +1,11 @@
 {
+  "0.1.858": [
+    "Simulator tree: a Desecrated step is now just checked or unchecked. Unchecked keeps the mod Unrevealed and moves on to the next step, and an Omen of Abyssal Echoes used there is marked \"no effect for now\" in the step window. Revealing no longer brings back mods the Desecration removed",
+    "Simulator tree: when a run stops at a box with no step below an unchecked Desecrated step, the stop tag now explains that the rules changed and how to redo it, and clicking it opens the feedback window",
+    "Simulator tree: Complete can now be pressed on any box whose item meets the goal, whatever the craft type, and after you press it, other boxes that meet the goal are completed automatically",
+    "Simulator tree: redrawing after placing a step is lighter",
+    "Daily: you can now submit as soon as Final Check passes"
+  ],
   "0.1.857": [
     "In the Mod List, rows that group several mods now show each mod's own essence (such as the Perfect Essences of Abrasion, Flames, Ice and Electricity) and its own tags, instead of putting them all on the last line. Rows covered by several essences (Lesser, Greater and so on) now read like \"Essence of the Mind +\". Perfect Essence tags now have a gold border, and essence tags and the same-family lists in the tooltip are brighter. \"Weight\" is now labeled \"Chance\", the mod name tooltip lists one mod per line, and the hint under the tabs no longer glows",
     "Simulator tree: with Chaos (and similar) set to keep two \"any elemental resistance\" mods, the branch where the first resistance is removed showed an unchanged item and the real branch was missing. Fixed",
