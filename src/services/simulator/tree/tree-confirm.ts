@@ -29,7 +29,7 @@ export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) &
 export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string;
   /** (catBack) 品質の無い 2 周目の人が止まる触媒のお告げの手の箱。頭 = 止まる人が通る ↩ の箱 (S-60f、11-28) */ stopAt?: string;
   /** (1 つずつの要確認、スイッチ stopConfirm) 知らせの種類 (カードの言葉を分ける) */ kind?: string;
-  /** (catBack、スイッチ lapTwo) 同じ所で止まる ↩ の箱を 1 枚にまとめた時の ↩ の箱 (上の段から。頭はその 1 つ目) */ backs?: string[];
+  /** (catBack、スイッチ lapTwo) 同じ所で止まる ↩ の箱を 1 枚にまとめた時の ↩ の箱。今は作らない (12-03 まとめの分かれ道を消した)。confirm-focus.ts は無ければ頭 1 つで読む */ backs?: string[];
   /** (catBack、スイッチ annulBack) 直す所 = 品質の無い品が入る ↩ の箱 (頭と同じ、S-201g ⑧ 11-29) */ branch?: string }
 
 const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
@@ -53,23 +53,9 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
   const at = (id: string): [number, number] => [depthOf(doc, id), doc.boxes[id]?.x ?? 0];
   const cmp = (a: string, z: string): number => at(a)[0] - at(z)[0] || at(a)[1] - at(z)[1];
   const ones = all.filter((x) => ONE.has(x.kind) && (x.kind !== "catBack" || (x.stopAt && doc.boxes[x.stopAt])));
-  // (S-201g ⑥、スイッチ lapTwo) 同じ箱で止まる ↩ (catBack) は 1 枚にまとめる (11-28 オーナーの木 d-ff66fc2cf6「要確認は２じゃない？直接原因なってんの11段目カオスでしょ」→ ア)
-  // (スイッチ annulBack) 戻る枝が複数ある時は、最後に戻った枝ごとに要確認 1 つ (オーナー 11-28「原因となってるなら枝の最終の数だけ要確認出したら？」) = ⑥ のまとめを止める
-  const lap = flag("lapTwo" as Flag) && !flag("annulBack" as Flag), byStop = new Map<string, string[]>();
-  if (lap) for (const x of ones) if (x.kind === "catBack") byStop.set(x.stopAt!, [...(byStop.get(x.stopAt!) ?? []), x.boxId]);
-  const merged = lap ? [...byStop].map(([stop, ids]): ConfirmGroup => {
-    const backs = [...new Set(ids)].sort(cmp), head = backs[0]!, stopStep = depthOf(doc, stop) + 1, sName = nameIn(doc, stop, nameOf);
-    const tos = [...new Set(backs.flatMap((id) => backOf(doc, id)))].sort(cmp), toStep = tos[0] ? depthOf(doc, tos[0]) + 1 : 0;
-    const x = ones.find((y) => y.kind === "catBack" && y.boxId === head)!;
-    return {
-      key: `cat:${stop}:${backs.join(",")}`, head, boxes: [...backs, stop], stopAt: stop, kind: "catBack", backs,
-      title: toStep
-        ? tr(`${toStep} 段目へ ↩ で戻った人が ${stopStep} 段目の${sName}で止まります (品質 0)`, `Runs that return (↩) to step ${toStep} stop at the ${sName} on step ${stopStep} (no quality)`)
-        : tr(`↩ で戻った人が ${stopStep} 段目の${sName}で止まります`, `Runs returning (↩) stop at the ${sName} on step ${stopStep}`),
-      why: x.text,
-    };
-  }) : [];
-  const cat = ones.filter((x) => !(lap && x.kind === "catBack")).map((x): ConfirmGroup => {
+  // (S-201g ⑥、スイッチ lapTwo) 同じ箱で止まる ↩ を 1 枚にまとめる分かれ道は消した (12-03 死蔵の片付け)。annulBack (本番に出し済み) が
+  // 「戻る枝が複数ある時は、最後に戻った枝ごとに要確認 1 つ」(オーナー 11-28「原因となってるなら枝の最終の数だけ要確認出したら？」) で ⑥ のまとめを止めるので、まとめは通らなかった
+  const cat = ones.map((x): ConfirmGroup => {
     const at = depthOf(doc, x.boxId) + 1;
     if (x.kind !== "catBack") return { key: `${x.kind}:${x.boxId}`, head: x.boxId, boxes: [x.boxId], kind: x.kind, title: tr(`${at} 段目: ${x.text}`, `Step ${at}: ${x.text}`), why: x.text };
     const stop = x.stopAt!, stopStep = depthOf(doc, stop) + 1;
@@ -119,5 +105,5 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
           : tr(`外れが ↩ で ${topStep} 段目の${topName}へ戻るだけで、完成の箱へ着く道が無い`, `Misses only return (↩) to the ${topName} on step ${topStep}; no way to a done box`)
         : tr("行き先が失敗か決めていない箱で終わり、完成の箱へ着く道が無い", "Every path ends in a fail or an undecided box; no way to a done box");
     return { key: `${head}:${[...boxes].sort().join(",")}`, head, boxes: sorted, title, why, ...(aimBox ? { aimBox } : {}) };
-  }).concat(cat, merged).sort((a, z) => cmp(a.head, z.head));
+  }).concat(cat).sort((a, z) => cmp(a.head, z.head));
 }

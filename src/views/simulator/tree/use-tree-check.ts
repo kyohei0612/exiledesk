@@ -21,7 +21,7 @@ export const orphanText = (): string => tr("サイトの不具合です。お手
 
 /**
  * 要確認の一覧 (S-107・⑦20 案 A): 組み直した木に札の無い決め・前の版の人の ↩・分かれ目・読めなかった所。
- * 印は札の残っている一番近い上の箱に付ける (人が一覧で見て、その箱で決め直す)。合格を止める
+ * 印は札の残っている一番近い上の箱に付ける (人が一覧で見て、その箱で決め直す)。合格は止めない (kind orphan は blocksRun に入らない。赤い ! で知らせるだけ)
  */
 export function orphanIssues(d: TreeDoc): CheckIssue[] {
   if (!d.orphans?.length) return [];

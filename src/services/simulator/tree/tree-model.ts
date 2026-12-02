@@ -140,7 +140,7 @@ export interface TreeBox {
   via?: StageItem[];
   /** 分かれ目 (打たずに分ける、10-22 オーナー OK): 行を上から見て最初に合った行の箱へ進む。hand・back・done・outs とは一緒に持たない。最後の行は「それ以外」(when が空) */
   split?: SplitRule[];
-  /** 狙いを持って着く人がいないので「狙いが消えた」の結果の箱を作らなかった (tree-lost.ts。持って着く道ができたら healLost が足す) */
+  /** 狙いを持って着く人がいないので「狙いが消えた」の結果の箱を作らなかった (tree-lost.ts。後で持って着く道ができても足し直さない。足し直す healLost は何もしないので 12-03 に消した) */
   noLost?: true;
   /** 要確認 (tree-migrate の読み替えで読めなかった所: out = 結果の種類・aim = 狙い・hand = 打つ手・link = 矢印の先)。checkRaw = 読めなかった元の値 (捨てない) */
   check?: Array<"out" | "aim" | "hand" | "link">; checkRaw?: Record<string, unknown>;
@@ -282,8 +282,8 @@ export const MATCH_BACK = "match";
 /** 結果の箱の並び (手の種類ごとに必ず付く物) */
 const OUTS_OF: Record<HandKind, OutKind[]> = {
   add: ["hit", "junk"],
-  // フラクチャー: 印の狙いが ✦ になった (当たり、札 = その狙い) だけ。必ず印の狙いを固定し、外れは費用で数える
-  // (10-24 オーナー「2 回外れて 1 回当たり」の費用の足し方 = 前の FRACTURE_MISS は 11-05 に外した)
+  // フラクチャー: 印の狙いが ✦ になった (当たり、札 = その狙い) だけ。必ず印の狙いを固定する
+  // (前の「外れは費用で数える」= 10-24 オーナー「2 回外れて 1 回当たり」の費用の足し方は撤回済み。外れの箱を既定でも作るかはまだ決めていない。前の FRACTURE_MISS は 11-05 に外した)
   fracture: ["hit"],
   remove: ["junkGone", "lost"],
   swap: ["hit", "lost", "junk"],
@@ -370,7 +370,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 当たりの箱は完成の狙いの順に並べる (手ごとに順が違った、10-26 モンキー 7 の 17)。完成の狙いに無い物は後ろ
   const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
   aims = [...aims].sort((x, y) => order(x) - order(y));
-  // 起こりうる結果の一覧に「狙いが消えた」が無いのが、まだ誰も狙いを持って着かないからなら印を残す (後で戻りの矢印が付いたら healLost が足す)。
+  // 起こりうる結果の一覧に「狙いが消えた」が無いのが、まだ誰も狙いを持って着かないからなら印を残す (後で戻りの矢印が付いても足し直さない。人は中身の同じ箱にしか入らない、judgeOne・大本 1)。
   // 持って着く人がいて無いなら、その手では消えない (右側の結晶化で外れだけ消える等) ので足さない
   if (noLost || (only && !want.includes("lost") && outsOf.includes("lost") && !hold())) b.noLost = true; else delete b.noLost;
   // 外れの枝の鍵 (狙い無しの乱数のフラクチャー = 固定された外れの側と種類、スイッチ fracPick。外れ・打った後・外れが消えたの側 = S-65)
@@ -406,7 +406,6 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 前は外れが消えた → 外れの前の箱 (S-50d の残り)・全部消えてよい消去 → 回す時に形の合う箱 (MATCH_BACK、S-28d)
   if (kind === "free") addHits(d, b, aims, order);
   if (kept) graftOuts(d, b, kept);
-  healLost(d);
 }
 
 /** 箱の無い狙いの当たりの箱を後ろに足す (setHand の同じ手を選び直した時) */
@@ -417,9 +416,6 @@ function addHits(d: TreeDoc, b: TreeBox, aims: readonly Aim[], order: (a: Aim) =
   const at = b.outs.reduce((n, o, i) => (d.boxes[o]!.out === "hit" ? i + 1 : n), 0);
   b.outs.splice(at, 0, ...add.map((a) => { const h = mk(d, "hit", b.id); h.aim = { ...a }; return h.id; }));
 }
-
-/** 前は「狙いが消えた」を作らなかった箱に、狙いを持って着く道ができたら足していた。人は中身の同じ箱にしか入らない (judgeOne、大本 1) ので何もしない (呼ぶ所が多いので名前だけ残す、R5) */
-export function healLost(_d: TreeDoc): void {}
 
 /** 次の手を消す (結果の箱と、その下も全部) */
 export function clearHand(d: TreeDoc, id: string): void {
@@ -496,7 +492,7 @@ export function setBack(d: TreeDoc, id: string, to: string | null, auto = false)
   if (to) delete b.noAutoBack;
   b.back = to;
   delete b.autoBack; delete b.merged; delete b.handBack;
-  if (to) { b.done = null; delete b.split; healLost(d); }
+  if (to) { b.done = null; delete b.split; }
 }
 
 /** 完成・失敗の印 (次の手・戻りの矢印とは一緒に持たない) */

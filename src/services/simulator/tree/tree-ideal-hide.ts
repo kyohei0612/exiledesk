@@ -22,7 +22,7 @@ export function idealHidden(d: TreeDoc): ReadonlySet<string> {
 }
 function hiddenRaw(d: TreeDoc): ReadonlySet<string> {
   const bs = Object.values(d.boxes);
-  // (S-142p、スイッチ laneBuild、開発版だけ・案) 完成を押した後も、理想手のレーン (当たりの道) に未設定が残る間は隠したまま。
+  // (S-142p、sim-tree-i2.md 有効。スイッチ laneBuild は見ず常に効く) 完成を押した後も、理想手のレーン (当たりの道) に未設定が残る間は隠したまま。
   // レーンを全部組み終えた時に未設定をまとめて出す (11-21 オーナー「完成させたツリーはグレーアウトさせずに残しておく。を繰り返したら」「そのあとに未設定が多分右側に出現する」)
   if (bs.some((b) => b.done === "main") && !((lanePath(d)?.order?.length ?? 0) > 0)) return NONE;
   // (S-142n4b) 完成の印が無くてもレーンを移さず、組んだ枝はそのまま描く (11-25 オーナー r/hq6tgo6r「実際完成しないからそのまま表示したら？」)

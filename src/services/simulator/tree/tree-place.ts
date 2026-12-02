@@ -62,7 +62,7 @@ function placeRaw(d: TreeDoc, heightOf: (id: string) => number, chipW?: (id: str
   // (S-142j ③、スイッチ hitsSide) 箱と箱の横の間は倍 (11-14 オーナー「枠通しの横枠だけど倍あげようか　詰めすぎてもね？」)
   const g = 2;
   const links = linkTargets(d);
-  const xs = wideX(d, L, kidsOf, chipW, { leaf: GAP_LEAF * g, deep: GAP_DEEP * g, reserve: false }, (id) => [...stacked.values()].includes(id), new Set(links.keys()), lanePath(d)?.path ?? null, links); // (S-142p、開発版だけ) 理想手のレーンを先に、残りはその右
+  const xs = wideX(d, L, kidsOf, chipW, { leaf: GAP_LEAF * g, deep: GAP_DEEP * g, reserve: false }, (id) => [...stacked.values()].includes(id), new Set(links.keys()), lanePath(d)?.path ?? null, links); // (S-142p、sim-tree-i2.md 有効。スイッチを見ず常に効く) 理想手のレーンを先に、残りはその右
   for (const [id, x] of xs) {
     const b = d.boxes[id]!, r = L.rows.get(id);
     b.x = Math.round(x);

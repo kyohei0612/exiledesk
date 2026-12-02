@@ -85,6 +85,7 @@ function noDoneTips(doc: TreeDoc): { box: TreeBox[]; end: boolean } {
 export function unsetIssues(doc: TreeDoc): CheckIssue[] {
   const boxes = Object.values(doc.boxes), out: CheckIssue[] = [];
   for (const b of boxes) {
+    // 行き先の無い行は画面の手では作れないが、drop (tree-model.ts) が消した箱を指す行を null にする・古い保存 / 共有の URL は読み替えで split を見ないので残す (12-03 死蔵の片付けで確かめた)
     if (b.split?.some((r) => !r.to)) out.push({ boxId: b.id, kind: "open", text: tr("分かれ目の行き先を決めていない行がある (その形で来た人はここで止まる)", "A split row has no destination (runs of that shape stop here)") });
     if (openBox(doc, b.id)) out.push({ boxId: b.id, kind: "open", text: openText(b, false, doc) });
     if (b.out === "hit" && !b.aim) out.push({ boxId: b.id, kind: "noAim", text: tr("付く MOD を選んでいない", "No mod picked for this hit") });
@@ -247,7 +248,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   // 2) 完成に着かない道・抜けられない輪 (矢印を逆に辿って、完成の箱へ行ける箱を集める)
   // 失敗 (ここで終わり) の箱も道の終わり (完成の箱が無いかは完成だけで見る)
   const done = boxes.filter((b) => b.done === "main");
-  // 完成にしていない完成の箱 (unfinished) があれば、回す時はそこで完成する (S-54) ので「完成の箱が無い」で合格を止めない (⑦12 → ブラック案・オーナー「進めてくれ」10-28)
+  // 完成の箱が 1 つも無い時の印 (前の「完成にしていない完成の箱 (unfinished) があれば止めない」は unfinished を作らなくなったので無い。12-03 死蔵の片付け)
   if (!done.length) {
     // スイッチ unsetMark: 印は原因の末端の箱に (手・戻り・完成の無い当たり → 無ければほかの末端の箱)。スタートには付けない、スタートしか無い時だけスタート
     // (S-89b・S-77、10-28 深夜オーナー「末端の枠のせいだからスタートに出したら行かんでしょそもそも」「スタートの枠しかない時は勿論枠はあると思うが」)

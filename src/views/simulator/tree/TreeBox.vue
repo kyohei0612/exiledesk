@@ -155,7 +155,7 @@ const neon = computed(() => {
   return { borderColor: `rgba(${rgb.value},${strong ? 0.95 : 0.55})`, boxShadow: `0 0 0 1px rgba(${rgb.value},${strong ? 0.5 : 0.18}), 0 0 ${strong ? 22 : 12}px rgba(${rgb.value},${strong ? 0.45 : 0.16})` };
 });
 const doneText = computed(() => (props.box.done === "fail" ? tr("失敗 (ここで終わり)", "Failed (ends here)") : props.box.done && !doneShown.value ? tr("完成 (結果が作れていない)", "Done (result can't be made)") : props.box.done ? tr("完成", "Done") : tr("完成にする", "Mark done")));
-/** 下の＋を出す (完成の箱からも伸ばせる。手を付けると完成の印は外れ、同じ形の完成の箱もそこへ戻る、tree-merge の joinSameShape) */
+/** 下の＋を出す (完成の箱からは出さない = openBox が完成の箱を外す。設計図も出さない側で決着済み) */
 // 戻りのある箱からも伸ばせる (手を付けると戻りは外れる = setHand。前は × で戻りを外さないと＋が出なかった、10-26 失敗時の挙動の洗い出しの 2)
 // 戻り先 (↩ 戻る・再度挑戦) か「→ 同じ MOD 群のため統合」が付いた箱は次の手を付けない = 下と横の ＋ を出さない。× で外すと戻る (10-26 夜オーナー「共存はしないだろここ」)
 /** ＋ を出す箱 = 未設定の箱 (sim-tree.md ② 用語の「未設定」、最終チェックの未設定と同じ openBox。完成を外せばまた出る) */
