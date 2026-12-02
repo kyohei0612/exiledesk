@@ -10,9 +10,12 @@ import type { ModRow } from "./use-tree";
 
 /**
  * rowOfMod = MOD の id → 木のベースの MOD 一覧の行、tiersOf = その行のうちその MOD の段 (まとめ行は段ごとに modId がある。比べは use-tree に 1 つ)。
- * eleText = 始まりの MOD の文の読み替え (デイリーの「いずれか」のお題の木だけ元素の語を「いずれかの元素耐性」に、S-10h3 ②。既定はそのまま)
+ * eleText = 始まりの MOD の文の読み替え (デイリーの「いずれか」のお題の木だけ元素の語を「いずれかの元素耐性」に、S-10h3 ②。既定はそのまま)。
+ * goalsOf = 完成形の狙い (「いずれか」の本数 = ①② の番号、S-10h2 ⑥。始まりの ＋ の MOD がどの「いずれか」の札か、S-10h2 ④)。
+ * sameStart = 完成形の狙いと始まりの ＋ の MOD が同じ MOD・段か (元素を見ない木の sameAim = エンジンの sameAimTarget、G-40)
  */
-export function makeAimLabels(rowOfMod: (modId: string) => ModRow | undefined, tiersOf: (r: ModRow, modId: string) => ModRow["tiers"], eleText: (modId: string, text: string) => string = (_m, x) => x, eleMany: () => number = () => 0) {
+export function makeAimLabels(rowOfMod: (modId: string) => ModRow | undefined, tiersOf: (r: ModRow, modId: string) => ModRow["tiers"], eleText: (modId: string, text: string) => string = (_m, x) => x, goalsOf: () => readonly Aim[] = () => [], sameStart: (g: Aim, m: StartMod) => boolean = () => false) {
+  const eleMany = (): number => goalsOf().filter((a) => a.anyEle).length;
   /** 当たりの札の文 (「T2 以上」+ MOD の文。箱の幅で切れても段が見えるよう段が先) */
   function aimLabel(a: Aim | null): string {
     if (!a) return "";
@@ -42,13 +45,23 @@ export function makeAimLabels(rowOfMod: (modId: string) => ModRow | undefined, t
   const aimShort = (a: Aim): string => aimText(a);
   /** 当たりの箱の名前 (「どれか」の箱 = 同じ側の狙いの一覧、anyOf。10-26) */
   const boxAimLabel = (b: { aim: Aim | null; anyOf?: Aim[] }): string => (b.anyOf && b.anyOf.length > 1 ? tr(`どれか: ${b.anyOf.map(aimShort).join("・")}`, `Any of: ${b.anyOf.map(aimShort).join(", ")}`) : aimLabel(b.aim));
-  /** 始まりの MOD の文 (その段の数値で埋めた文 + 段)。atLeast = 完成の狙い (✦ の印など) で段を「T2 以上」と言う (10-24 オーナー「T2 を選んだら T2 以上」) */
+  /**
+   * 始まりの MOD の文 (その段の数値で埋めた文 + 段)。atLeast = 完成の狙い (✦ の印など) で段を「T2 以上」と言う (10-24 オーナー「T2 を選んだら T2 以上」)。
+   * 完成形の「いずれか」の元素耐性 (✦ の印・＋の候補・＋で足した本) は中で借りている具体の元素を出さず「いずれかの元素耐性 (幅)」(S-10h2 ④、オーナー 12-02「裏で仮になってるのもキモいからいずれか耐性でそろえて」)
+   */
   function startModLabel(a: Aim | StartMod | null, atLeast = false): string {
     if (!a) return "";
     const r = rowOfMod(a.modId);
     // まとめ行 (同じ系統の別の MOD) は段ごとに modId がある。その MOD の段だけで数える
     const t = r ? tiersOf(r, a.modId)[a.tier - 1] : undefined;
-    return eleText(a.modId, `${atLeast ? tierRankLabel(a.tier) : `T${a.tier}`} ${t?.text ?? r?.text ?? NOT_ON_BASE()}`);
+    const text = t?.text ?? r?.text ?? NOT_ON_BASE(), n = startAnyEle(a);
+    return eleText(a.modId, `${atLeast ? tierRankLabel(a.tier) : `T${a.tier}`} ${n ? eleAnyText(text, n, eleMany()) : text}`);
+  }
+  /** 始まりの MOD が完成形の「いずれか」の何本目か (狙いはその札。＋で足した本は同じ MOD・段の狙いが「いずれか」だけの時、単体の元素の狙いもあればそちらの文) */
+  function startAnyEle(a: Aim | StartMod): number | undefined {
+    if ("anyEle" in a) return a.anyEle;
+    const gs = goalsOf().filter((g) => sameStart(g, a));
+    return gs.length && gs.every((g) => g.anyEle) ? gs[0]!.anyEle : undefined;
   }
   return { aimLabel, aimShort, boxAimLabel, startModLabel };
 }
