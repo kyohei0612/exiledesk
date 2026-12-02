@@ -11,6 +11,7 @@ import { isInfiniteEssence, isQualityCapMod } from "../../craft-stage/apply-esse
 import { addsRandomMod, isBone } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
 import { docHeld } from "./tree-sample";
+import { flowNo } from "./tree-flow-once";
 import { sameAimMod } from "./tree-hand-core";
 import { markOf } from "./tree-ele-mark";
 
@@ -37,7 +38,8 @@ export const veilPick = (h: Pick<Hand, "currency" | "veil"> | null | undefined):
  */
 const PLACED = new WeakMap<TreeDoc, [number, Aim[]]>(), MID = new WeakMap<TreeDoc, [number, Aim[]]>();
 export const onceHeld = <T>(m: WeakMap<TreeDoc, [number, T]>, doc: TreeDoc, make: () => T): T => {
-  const n = docHeld(doc);
+  // 外でも画面の木の 1 回の描きの中なら 1 回 (流れの番号は負で持つ。箱のカードが MOD ごとに作り直し、矢筒 500 箱で 1 手 1.4 秒、要望 20632b68)
+  const n = docHeld(doc) || -flowNo(doc);
   if (!n) return make();
   const had = m.get(doc);
   if (had && had[0] === n) return had[1];

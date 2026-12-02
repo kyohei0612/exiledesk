@@ -55,6 +55,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
   const unseen = new Set([...idealHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);
   const md = mateData(), keys = md ? mateKeys(md, d) : null; // 兄弟の鍵は 1 回の描きで 1 回
+  let route: ReadonlySet<string> | null | undefined; // 理想手の道は 1 回だけ取って兄弟の鍵へ渡す (箱ごとに木全体の鍵を作り直すと箱の数の 2 乗、矢筒 500 箱で 4.6 秒、要望 20632b68)
   for (const b of Object.values(d.boxes)) {
     if (unseen?.has(b.id)) continue;
     // 手の無い枠も出た時から兄弟 (11-20 夜オーナー「枠が出来た瞬間兄弟だよね」)。完成・↩ の箱は手を置く枠でないので入れない
@@ -62,7 +63,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
     const ownDown = out.get(b.id)?.keep === b.id && !out.get(b.id)?.kind;
     if ((!b.hand && (b.done || b.back)) || inside.has(b.id) || (out.has(b.id) && !ownDown)) continue;
     // (S-28h ④) 写す兄弟と同じ鍵 (tree-mates の mateKeys) で組む。フラクチャーを置いた箱も親の手と名前の組で組む (オーナー 11-25「フラクチャーはおけ」)。段はこの下で足す
-    const k = keys ? keys.get(b.id) ?? null : siblingKey(d, b);
+    const k = keys ? keys.get(b.id) ?? null : siblingKey(d, b, route ??= routeSet(d));
     if (k === null) continue;
     const r = `${flowDepth(d, b.id)}|${k}`;
     byRow.set(r, [...(byRow.get(r) ?? []), b]);
@@ -100,7 +101,7 @@ const stackOn = (): boolean => !stackOff();
  * (④) 兄弟の鍵: 親の手 (手の鍵) + 結果の種類 + 狙い + 名前の組 (始まりからの道の当たりの ☑ の狙いと ✦ で固定された狙い)。
  * 側 (P / S) は見ない。S-190d の兄弟枠と同じ見方を描く側だけで組む (保存しない)
  */
-function siblingKey(d: TreeDoc, b: TreeBox): string | null {
+function siblingKey(d: TreeDoc, b: TreeBox, route: ReadonlySet<string> | null): string | null {
   const p = d.boxes[b.parent ?? ""], hk = handKeyOf(d, p);
   if (!hk || b.out === "pass" || b.out === "start") return null;
   const names: string[] = [];
@@ -110,7 +111,7 @@ function siblingKey(d: TreeDoc, b: TreeBox): string | null {
   // (S-10h2 ⑦・決め 4、スイッチ eleNoMark) 「いずれか」の ① が消えた箱と ② が消えた箱も残った本が違うので重ねない (前は ② が消えた箱が ① の後ろに隠れ、3 枝が 2 つに見えた)
   const gone = (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "";
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱と外れの道の箱は重ねない
-  const route = routeSet(d), on = route ? (route.has(b.id) ? "R" : "-") : "";
+  const on = route ? (route.has(b.id) ? "R" : "-") : "";
   return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names.sort(), both, on, ...(gone ? [gone] : [])]);
 }
 

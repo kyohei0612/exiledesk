@@ -8,9 +8,13 @@ import type { TreeDoc } from "./tree-model";
 
 let shown: TreeDoc | null = null;
 /** 画面に出ている木を知らせる (tree-frame の setSigShown から) */
-export const setFlowShown = (d: TreeDoc): void => { shown = d; };
+export const setFlowShown = (d: TreeDoc): void => { if (d !== shown) gen++; shown = d; };
 
-let memo = new Map<string, { d: TreeDoc; dep: unknown; v: unknown }>(), clearing = false;
+let memo = new Map<string, { d: TreeDoc; dep: unknown; v: unknown }>(), clearing = false, gen = 1;
+/** 次の流れで覚えを捨てる (捨てるたびに流れの番号 gen を進める) */
+const armClear = (): void => { if (!clearing) { clearing = true; queueMicrotask(() => { memo = new Map(); gen++; clearing = false; }); } };
+/** d が画面の木なら今の流れの番号 (同じ番号の間は木が変わらない)、ほかは 0。木ごとの WeakMap で覚える所 (tree-veil の onceHeld) が描きの中でも 1 回にするのに使う */
+export const flowNo = (d: TreeDoc): number => { if (d !== shown) return 0; armClear(); return gen; };
 /**
  * name ごとに 1 つ覚える。d が画面の木で、dep (開いた続きの印など、木のほかに効く物) が同じなら前の答え。
  * 返す物は呼ぶ側で書き換えない (書き換える所は写してから)
@@ -21,7 +25,7 @@ export function flowOnce<T>(name: string, d: TreeDoc, dep: unknown, make: () => 
   if (had && had.d === d && had.dep === dep) return had.v as T;
   const v = make();
   memo.set(name, { d, dep, v });
-  if (!clearing) { clearing = true; queueMicrotask(() => { memo = new Map(); clearing = false; }); }
+  armClear();
   return v;
 }
 /**
@@ -32,8 +36,8 @@ export function flowOnce<T>(name: string, d: TreeDoc, dep: unknown, make: () => 
 export function flowScope<T>(d: TreeDoc, fn: () => T): T {
   if (d === shown) return fn();
   const was = shown;
-  shown = d; memo = new Map();
-  try { return fn(); } finally { shown = was; memo = new Map(); }
+  shown = d; memo = new Map(); gen++;
+  try { return fn(); } finally { shown = was; memo = new Map(); gen++; }
 }
 /** 箱の深さ (始まりから何段) を同じ流れの中で覚える */
 export function flowDepth(d: TreeDoc, id: string): number {
