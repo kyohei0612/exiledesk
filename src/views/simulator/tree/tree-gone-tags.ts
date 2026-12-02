@@ -25,7 +25,7 @@ export interface HeldKeep {
  * 持った手の札。前 (スイッチ off) = 聞く手で ☑ の無い候補を全部「外れ MOD」、聞かない手 (候補 1 つ) は替えない。
  * スイッチ goneTag = ☑ の無い候補は名前 + 「消えてもいい」。候補が 1 つ (☑ が出ない) 時もその 1 つに付ける
  */
-export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<string, RowTag>, k: HeldKeep, goals: MissAims): Map<string, RowTag> {
+export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<string, RowTag>, k: HeldKeep, goals: MissAims, at?: string): Map<string, RowTag> {
   const on = goneOn();
   // パーフェクトエッセンスもほかの消える手と同じ (例外なし、S-33n5 ①・⑦ R3)
   if (!(k.ask || (on && k.n === 1))) return tags;
@@ -39,7 +39,7 @@ export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<st
     if (k.kept(m)) { const tg = tags.get(m.modId); if (tg?.tone === "info") continue; if (tg?.tone !== "bad" || !isMissMod(m, goals)) out.delete(m.modId); else out.set(m.modId, tg); continue; }
     const mt = eleDailyText(d, doc, m.modId, modText(m)); // デイリーの「いずれか」の木は元素の語を替える (D-06e ⑤)
     // (S-33e3、スイッチ simFamily) 人が選んだ狙いと同じ系統の外れも名前 + 「消えてもいい」(外れ MOD と書かない、数えは外れのまま)
-    const g = on ? goneRowOf(d, doc, m, it) : null;
+    const g = on ? goneRowOf(d, doc, m, it, undefined, at) : null; // at = 手を置く箱 (エッセンスの同系統はその道だけ、S-33n ②)
     if (g) out.set(m.modId, g);
     else if (on) out.set(m.modId, { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title: missWhy("この手で消えてもいい外れ MOD", "Miss mod this craft may remove", mt, ["この手で消えてもいい", "this craft may remove it"]), noTier: true });
     else putMiss(d, out, doc, m, missWhy("消えてよい MOD", "May be removed", mt, ["この手で消えてもいい", "this craft may remove it"]), { evenChosen: true });

@@ -25,11 +25,11 @@ const goneNames = (data: PatchData, doc: TreeDoc): MissAims => onceHeld(GONE, do
  * (S-33e3 ②、説明は「同じ系統」)、null = 乱数の外れ (「外れ MOD」のまま)・✦・未発現。手の窓 (tree-gone-tags の heldTags)・全部消えてよい消去の箱 (tree-row-tags の chainBox)・
  * ☑ を外した手の次の箱 (tree-gone-named) が同じこれを見る (前は手の窓と消去の箱で別々に組み、消去の箱だけ置き石・☑ した MOD の拾いが違った)。スイッチ goneTag は呼ぶ側
  */
-export function goneNameOf(data: PatchData, doc: TreeDoc, m: StageMod, it: StageItem): "aim" | "family" | null {
+export function goneNameOf(data: PatchData, doc: TreeDoc, m: StageMod, it: StageItem, at?: string): "aim" | "family" | null {
   if (m.fractured || m.unrevealed) return null;
   const named = goneNames(data, doc);
-  if (isFamilyMiss(data, doc, m, named, it)) return "family";
-  return !isMissMod(m, named, it) || isNamedMod(data, doc, m, it) ? "aim" : null;
+  if (isFamilyMiss(data, doc, m, named, it, at)) return "family";
+  return !isMissMod(m, named, it) || isNamedMod(data, doc, m, it, at) ? "aim" : null;
 }
 
 /** なぜその種類か: aim = 人が選んだ狙いそのもの / family = その系統の別の MOD / random = 乱数の外れ / fixed = ✦ / veiled = 未発現 */
@@ -40,12 +40,15 @@ export interface ModKind {
   /** 人が選んだ狙いの系統 (aim・family の時。系統の無い狙いは null) */ readonly family: string | null;
 }
 
-/** (S-33n) 品の MOD m はネームドか外れか + 訳。スイッチ simFamily は見ない (見るのは下の isNamedMod など、読むのは tree-family-mark の familyMarkOn) */
-export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null): ModKind {
+/**
+ * (S-33n) 品の MOD m はネームドか外れか + 訳。スイッチ simFamily は見ない (見るのは下の isNamedMod など、読むのは tree-family-mark の familyMarkOn)。
+ * at = 品の箱 id (エッセンスの同系統はその箱までの道で打ったエッセンスだけ、S-33n ②。無ければ木の全部)
+ */
+export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null, at?: string): ModKind {
   if (m.unrevealed) return { kind: "miss", why: "veiled", family: null };
   const aim = !isMissMod(m, chosenMiss(data, doc), it);
   if (m.fractured) return { kind: aim ? "named" : "miss", why: "fixed", family: null };
-  const family = chosenFamilyOf(data, doc, m);
+  const family = chosenFamilyOf(data, doc, m, at);
   if (aim) return { kind: "named", why: "aim", family };
   return family ? { kind: "named", why: "family", family } : { kind: "miss", why: "random", family: null };
 }
@@ -53,23 +56,23 @@ export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: Stage
 /**
  * (S-33e3 ⑦) 名前の付いた MOD か = ネームドの aim・family (✦・未発現は外)。外れに数える時も「外れ MOD」に名前を替えず、名前のまま外れの色で出す。スイッチの外は false
  */
-export function isNamedMod(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null): boolean {
+export function isNamedMod(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null, at?: string): boolean {
   if (!familyMarkOn()) return false;
-  const w = modKindOf(data, doc, m, it).why;
+  const w = modKindOf(data, doc, m, it, at).why;
   return w === "aim" || w === "family";
 }
 /** (S-33e3 ②) 名前を出す同じ系統の外れか = ネームドの family で、この見方の狙い miss にも当たらない物。スイッチの外は false */
-export function isFamilyMiss(data: PatchData, doc: TreeDoc, m: StageMod, miss: MissAims, it: StageItem): boolean {
-  return familyMarkOn() && modKindOf(data, doc, m, it).why === "family" && isMissMod(m, miss, it);
+export function isFamilyMiss(data: PatchData, doc: TreeDoc, m: StageMod, miss: MissAims, it: StageItem, at?: string): boolean {
+  return familyMarkOn() && modKindOf(data, doc, m, it, at).why === "family" && isMissMod(m, miss, it);
 }
 /**
  * (S-33n3 ②) 消える手の残したい MOD の ☑ に出せる MOD の modId = 品に付いているネームド全部 (✦・未発現の外)。今までの候補 (☑ の印など) に無い物も選べ、
  * 既定で ☑ (use-hand-keep の defaults、⑦ R1)。スイッチの外は空
  */
-export function familyKeepIds(data: PatchData, doc: TreeDoc, it: StageItem): Set<string> {
+export function familyKeepIds(data: PatchData, doc: TreeDoc, it: StageItem, at?: string): Set<string> {
   const out = new Set<string>();
   if (!familyMarkOn()) return out;
-  for (const m of [...it.prefixes, ...it.suffixes]) if (modKindOf(data, doc, m, it).kind === "named" && !m.fractured) out.add(m.modId);
+  for (const m of [...it.prefixes, ...it.suffixes]) if (modKindOf(data, doc, m, it, at).kind === "named" && !m.fractured) out.add(m.modId);
   return out;
 }
 /**

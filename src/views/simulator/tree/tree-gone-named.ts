@@ -39,7 +39,7 @@ export function goneNamedTags(d: PatchData, doc: TreeDoc, boxId: string, it: Sta
   for (const x of dropped) {
     const here = mods.find((m) => sameAimMod(d, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 }));
     // 名前と説明の拾い方は手の窓・消去の箱と同じ goneRowOf (S-33n ④。☑ を外した MOD は名前の付いた MOD なので名前で出る、無ければ前の形)
-    if (here) { used.add(here); out.set(here.modId, goneRowOf(d, doc, here, it) ?? goneTag(namedText(d, doc, here, it))); continue; }
+    if (here) { used.add(here); out.set(here.modId, goneRowOf(d, doc, here, it, undefined, boxId) ?? goneTag(namedText(d, doc, here, it))); continue; }
     // 見本では消えている: 同じ側の乱数の外れの行 1 つを ☑ を外した MOD の名前で (段もその MOD の段)
     const r = mods.find((m) => m.side === x.side && !used.has(m) && plainMiss(out.get(m.modId)));
     // 名前は親の見本で引く (「いずれか」の元素耐性は「いずれかの元素耐性 (幅)」、元素と値を出さない = namedText)

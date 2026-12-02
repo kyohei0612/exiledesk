@@ -10,7 +10,7 @@ import type { PatchData, StageMod } from "../../craft-stage/engine";
 import { hasFamily } from "../../mods/mod-rules";
 import { missAims, type MissAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
-import { essAims, midAims, onceHeld, placedAims } from "./tree-veil";
+import { essAims, essenceModsOf, infiniteModsOf, midAims, onceHeld, placedAims } from "./tree-veil";
 import type { Aim, TreeDoc } from "./tree-model";
 
 /** (S-33e3) スイッチ simFamily (読むのはここ 1 か所) */
@@ -26,17 +26,37 @@ export const chosenAimList = (data: PatchData, doc: TreeDoc): readonly Aim[] => 
  * 木の手のエッセンス / 合金で付きうる MOD (essAims、完成形にある物・無限のエッセンスの能力値も) の系統。見本・置き石・足した狙い・残したい MOD の同系統はネームレス。
  * 「いずれか」の系統の余分の元素耐性は決め済みの例外で「いずれか」の札 (S-33n6 ①、tree-mod-kind の anyEleNameOf) なので、その系統も入れる
  */
-export const chosenFamilies = (data: PatchData, doc: TreeDoc): ReadonlyMap<string, Aim> => onceHeld(FAMS, doc, () => {
+export const chosenFamilies = (data: PatchData, doc: TreeDoc, at?: string): ReadonlyMap<string, Aim> => {
+  if (at === undefined) return onceHeld(FAMS, doc, () => famsOf(data, essAims(data, doc), doc));
+  const had = onceHeld(PATH_FAMS, doc, () => new Map<string, ReadonlyMap<string, Aim>>());
+  let r = had.get(at);
+  if (!r) had.set(at, (r = famsOf(data, pathEssAims(data, doc, at), doc)));
+  return r;
+};
+const PATH_FAMS = new WeakMap<TreeDoc, [number, Map<string, ReadonlyMap<string, Aim>>]>();
+const famsOf = (data: PatchData, ess: readonly Aim[], doc: TreeDoc): ReadonlyMap<string, Aim> => {
   const out = new Map<string, Aim>();
-  for (const a of [...essAims(data, doc), ...chosenAims(data, doc).filter((x) => x.anyEle)]) for (const f of aimFams(data, a)) if (!out.has(f)) out.set(f, a);
+  for (const a of [...ess, ...chosenAims(data, doc).filter((x) => x.anyEle)]) for (const f of aimFams(data, a)) if (!out.has(f)) out.set(f, a);
   return out;
-});
+};
+/**
+ * (S-33n ②、12-02 シミュ部長) 箱 at までの道 (親を辿った手) で打ったエッセンス / 合金で付きうる MOD。「同じ系統」はその道で付けたエッセンスの同系統だけ
+ * (前は木の全部の手から拾い、エッセンスを打っていない隣の枝の筋力にも「同じ系統」が付いた)
+ */
+function pathEssAims(data: PatchData, doc: TreeDoc, at: string): Aim[] {
+  const out = new Map<string, Aim>();
+  for (let b = doc.boxes[at], n = 0; b?.parent && n < 200; b = doc.boxes[b.parent], n++) {
+    const h = doc.boxes[b.parent]?.hand;
+    for (const k of [...essenceModsOf(data, h?.currency), ...infiniteModsOf(h?.currency)]) out.set(k, { modId: k, tier: 99 });
+  }
+  return [...out.values()];
+}
 /** 選んだ狙いそのもの (段を満たす同じ MOD) の外れの式。これに当たらない MOD がネームドの aim (tree-mod-kind の modKindOf。☑ の無い狙いの MOD は今どおり外れ MOD、S-82c) */
 export const chosenMiss = (data: PatchData, doc: TreeDoc): MissAims => onceHeld(CHOSEN, doc, () => missAims(data, chosenAimList(data, doc)));
-/** 品の MOD m が名前を出す系統 (エッセンスの同系統・「いずれか」の系統、chosenFamilies) なら、その系統 (無ければ null) */
-export function chosenFamilyOf(data: PatchData, doc: TreeDoc, m: StageMod): string | null {
+/** 品の MOD m が名前を出す系統 (エッセンスの同系統・「いずれか」の系統、chosenFamilies) なら、その系統 (無ければ null)。at = 箱 id (その箱までの道のエッセンスだけで見る。無ければ木の全部) */
+export function chosenFamilyOf(data: PatchData, doc: TreeDoc, m: StageMod, at?: string): string | null {
   const md = data.mods.get(m.modId);
   if (!md) return null;
-  for (const f of chosenFamilies(data, doc).keys()) if (hasFamily(md, f)) return f;
+  for (const f of chosenFamilies(data, doc, at).keys()) if (hasFamily(md, f)) return f;
   return null;
 }
