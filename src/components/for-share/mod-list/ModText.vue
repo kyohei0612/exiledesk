@@ -14,19 +14,19 @@ import { TAG_STYLE } from "../../../services/craft-stage/mod-list";
 const props = defineProps<{ row?: ListRow; text: string; on: boolean; /** まとめたエッセンスの行: MOD ごとに付けるエッセンスの札 (U-12r3 ①、スイッチ essFamilyRows) */ essEach?: boolean; /** まとめた行: MOD ごとのタグ (データの MOD の displayTags / tags。U-12r3 ①) */ tagsOf?: (modId: string) => string[] }>();
 
 /** MOD ごとの文の行。まとめた行は段の modId ごとに一番上の段の文 (段は MOD ごとに上の段から並ぶ) */
-const mods = computed((): Array<{ lines: string[]; ess: string[]; tags: string[] }> => {
+const mods = computed((): Array<{ lines: string[]; ess: string[]; tags: string[]; perfect: boolean }> => {
   const r = props.row;
-  const out: Array<{ id: string; text: string; ess: string[] }> = [];
+  const out: Array<{ id: string; text: string; ess: string[]; perfect?: boolean }> = [];
   if (r?.tiers.length) {
     for (const t of r.tiers) {
       const id = t.modId ?? r.id;
       let m = out.find((x) => x.id === id);
       if (!m) { m = { id, text: t.text, ess: [] }; out.push(m); }
       const n = t.essence ? tr(t.essence.ja, t.essence.en) : null; // 名前はエンジンの段の t.essence (ゲームのデータの日本語名・英語名)
-      if (props.essEach && n && !m.ess.includes(n)) m.ess.push(n);
+      if (props.essEach && n && !m.ess.includes(n)) { if (!m.ess.length) m.perfect = /^Perfect /.test(t.essence!.en); m.ess.push(n); } // 金の縁はパーフェクトエッセンスだけ (合金などは空色)
     }
   } else out.push({ id: "", text: props.text, ess: [] });
-  return out.map((m) => ({ lines: m.text.split(" / "), ess: m.ess, tags: m.id && props.tagsOf ? props.tagsOf(m.id) : [] }));
+  return out.map((m) => ({ lines: m.text.split(" / "), ess: m.ess, tags: m.id && props.tagsOf ? props.tagsOf(m.id) : [], perfect: !!m.perfect }));
 });
 /** 数値の塊を「数」と「幅のつなぎ」に分ける ((15-20)% → (15 / - / 20)%) */
 const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=\d)([-–])(?=\d)/).map((t, i) => ({ t, d: i % 2 === 1 }));
@@ -35,7 +35,7 @@ const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=
 <template>
   <template v-if="!on">{{ text }}</template>
   <template v-else>
-    <template v-for="({ lines, ess, tags }, m) in mods" :key="m">
+    <template v-for="({ lines, ess, tags, perfect }, m) in mods" :key="m">
       <span v-if="m > 0" data-mod-sep class="my-1 block border-t border-white/10" aria-hidden="true" />
       <template v-for="(line, l) in lines" :key="l">
         <br v-if="l > 0" />
@@ -45,7 +45,7 @@ const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=
         </template>
       </template>
       <span v-for="g in tags" :key="g" data-mod-tag-each class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
-      <span v-if="ess.length" data-ess-each :data-ess-perfect="row?.group === 'perfect_essence' || undefined" class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ ess[0] }}{{ ess.length > 1 ? tr("他", " +") : "" }}</span><!-- 2 種類以上 (レッサー・グレーターなど) は 1 つ目の名前に「他」(オーナー 12-02、U-12r3 ①) -->
+      <span v-if="ess.length" data-ess-each :data-ess-perfect="perfect || undefined" class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ ess[0] }}{{ ess.length > 1 ? tr("他", " +") : "" }}</span><!-- 2 種類以上 (レッサー・グレーターなど) は 1 つ目の名前に「他」(オーナー 12-02、U-12r3 ①) -->
     </template>
   </template>
 </template>
