@@ -110,6 +110,8 @@ const ptrOnly = computed(() => { const b = props.box; return pointsOnly(b) && b.
 /** (S-28n ④、スイッチ backAll) 下に戻り先の緑の札 (TreeBackCopy。戻り先に手がある時だけ、無ければ戻る箱も戻り先も未設定) が出る戻る箱 = 緑文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
 /** (S-142s3、スイッチ boxHandOff) 箱に × を出さない (オーナー 11-29「枠にはばつもいらない」)。箱を消すのは親の手の札の窓の「この手を消す」、戻りの矢印を外すのは同じ窓の「戻りを外す」(TreeBackClear) */
 const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
+/** (S-28n ④ ⑤、② 用語の「戻る箱の表」の完成の行) 戻り先が完成の箱 (手が無い) の戻る箱 = 緑の「↩ n 段目へ戻る」の代わりに「→ 完成」 (オーナー 12-02「完成にしようかそこ」)。失敗の箱へ戻る時は今の緑の行のまま */
+const backDone = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); const t = to ? d.boxes[to] : null; return !!(t && t.done === "main" && !t.hand); });
 /** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
 const runeNames = computed(() => (props.box.out !== "start" ? (cardItem.value?.augments ?? []).map((a) => tr(a.ja, a.en)).join(" · ") : ""));
 /** ヒネコラで持っている所は枠を紫に (S-39、開発版だけ。11-05 オーナー「枠を紫にしようかヒネコラで持ってる挙動」): hold = ヒネコラの結果の箱 (手は「持つ」)、seenOut = そこに持った手の結果の箱 */
@@ -312,8 +314,8 @@ const plusModTitle = computed(() => (!flag("startFar")
       <template v-if="box.back && !copyBelow && !free">
         <!-- 戻り先の札: 乗せると戻りの線が出て戻り先が光る、押すとそこへ寄る (線は既定で引かない、10-22) -->
         <!-- × (戻りを外す) は文のすぐ右隣 (10-26 夜オーナー「バツはその行動のすぐ隣が良いな」。前は札が伸びて × は右端だった) -->
-        <button type="button" data-tree-back-tag class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left text-[#9fe3b4] hover:bg-[#6fd08c]/15" :class="quiet ? '!pointer-events-none' : ''" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
-          @pointerenter="emit('backHover', true)" @pointerleave="emit('backHover', false)" @focus="emit('backHover', true)" @blur="emit('backHover', false)" @click.stop="!quiet && emit('backGo')"><span class="min-w-0 break-words">{{ boxArrow(sd.doc.value, box.id) }} {{ backLabel }}</span></button>
+        <button type="button" data-tree-back-tag :data-tree-back-done="backDone || undefined" class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left" :class="[quiet ? '!pointer-events-none' : '', backDone ? 'text-amber-100 hover:bg-amber-300/15' : 'text-[#9fe3b4] hover:bg-[#6fd08c]/15']" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
+          @pointerenter="emit('backHover', true)" @pointerleave="emit('backHover', false)" @focus="emit('backHover', true)" @blur="emit('backHover', false)" @click.stop="!quiet && emit('backGo')"><span class="min-w-0 break-words">{{ backDone ? tr("→ 完成", "→ Done") : `${boxArrow(sd.doc.value, box.id)} ${backLabel}` }}</span></button>
         <button v-if="!quiet && !boxHandOff()" type="button" class="nodrag -mr-1 flex size-6 items-center justify-center rounded opacity-60 hover:bg-white/10 hover:opacity-100" :title="tr('戻りの矢印を外す', 'Remove the return arrow')" @click.stop="emit('clearBack')"><Icon name="x" class="size-3" /></button>
       </template>
       <template v-else-if="(!box.back || free) && !box.hand && !box.split && box.out !== 'start' && !quiet">
