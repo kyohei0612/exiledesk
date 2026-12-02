@@ -347,24 +347,30 @@ function submitted(): void {
   if (x) tryOf.value = { ...x };
 }
 /** 提出・諦めるは木の右の欄の完成形のカードの下 (D-37m、11-10 オーナー「諦めると提出するは完成形カードの下に配置でいいかもね」)。
- *  右の欄を閉じた時 (シミュの v-show で隠れる) は木の枠の右上の「完成形」の下へ移す。閉じたかは欄の style を見る (シミュの部品は触らない) */
+ *  右の欄を閉じた時 (シミュの v-show で隠れる) は木の枠の右上の「完成形」の下へ移す。閉じたかは欄の style を見る (シミュの部品は触らない)。
+ *  右の欄・木の枠は木が開いてから描かれるので、スタートの箱と同じく出た物を見張って拾う (先に Teleport すると空振りして描き直しが落ちる、12-02) */
 const sideShut = ref(false);
 const giving = ref(false);
+const sideEl = ref<HTMLElement | null>(null);
+const frameEl = ref<HTMLElement | null>(null);
 let sideObs: MutationObserver | null = null;
 watch(treeOn, (on) => {
-  sideObs?.disconnect(); sideObs = null;
-  if (!on) return;
-  void nextTick(() => {
-    const side = document.querySelector<HTMLElement>("[data-daily-play] [data-tree-side]");
-    if (!side) return;
-    const look = (): void => { sideShut.value = side.style.display === "none"; };
-    look();
-    sideObs = new MutationObserver(look);
-    sideObs.observe(side, { attributes: true, attributeFilter: ["style"] });
-  });
+  sideObs?.disconnect(); sideObs = null; sideEl.value = null; frameEl.value = null;
+  const root = document.querySelector<HTMLElement>("[data-daily-play]");
+  if (!on || !root) return;
+  const find = (): void => {
+    const side = root.querySelector<HTMLElement>("[data-tree-side]"), frame = root.querySelector<HTMLElement>("[data-tree-frame]");
+    if (side !== sideEl.value) sideEl.value = side;
+    if (frame !== frameEl.value) frameEl.value = frame;
+    const shut = !!side && side.style.display === "none";
+    if (shut !== sideShut.value) sideShut.value = shut;
+  };
+  find();
+  sideObs = new MutationObserver(find);
+  sideObs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 }, { immediate: true, flush: "post" });
 onBeforeUnmount(() => { sideObs?.disconnect(); });
-const actsTo = computed(() => (sideShut.value ? "[data-daily-play] [data-tree-frame]" : "[data-daily-play] [data-tree-side]"));
+const actsTo = computed(() => (sideShut.value ? frameEl.value : sideEl.value));
 /** このお題を回す人数 (D-58e、11-27〜11-29 のお題は 50 人、ほかは 100 人) */
 const runN = runNOf(props.topic.id);
 const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回して、狙いを満たさない完成の箱を無くすと出せる)`, `No tree has passed the final check (run ${runN} crafters with no finished box missing a target)`)));
@@ -437,7 +443,7 @@ const REFUSED: Record<StartError, () => string> = {
     <SimTreePage v-if="treeOn" v-show="!picking" />
     <p v-else-if="!refused && !picking && !treeOn" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
     <!-- 提出 (主) と諦める (控えめ) は完成形のカードの下。右の欄を閉じた時は木の枠の右上の「完成形」の下 (D-37m) -->
-    <Teleport v-if="treeOn && !picking" defer :to="actsTo">
+    <Teleport v-if="treeOn && !picking && actsTo" :to="actsTo">
       <DailyRuneLine v-if="!sideShut && tryOf" :base="topic.base" :ilvl="topic.ilvl" :aims="tryOf.aims" />
       <DailyEssNote v-if="!sideShut" :day="topic.id" :quality="tryOf?.quality" />
       <!-- レシピに保存はシミュと同じく完成形のカードの下 (D-36e ②、スイッチ dailySaveSplit)。右の欄を閉じた時は出さない (帯の保存だけ、④) -->
