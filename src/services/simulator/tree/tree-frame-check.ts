@@ -13,7 +13,7 @@ import { OUT_WORDS } from "./tree-out-words";
 import { effectOf } from "./tree-hands";
 import { drawnBackOf } from "./tree-strip-fold";
 
-export interface FrameIssue { boxId: string; kind: "frameMiss" | "cantUse" | "frameDone" | "frameMix"; text: string }
+export interface FrameIssue { boxId: string; kind: "frameMiss" | "cantUse" | "frameMix"; text: string }
 
 /**
  * 箱の代表の品に打てない手の理由 (エンジンが断る手。打てるなら null)。お告げが効かないだけ (打てば進む) は精査と同じく打てる扱い。

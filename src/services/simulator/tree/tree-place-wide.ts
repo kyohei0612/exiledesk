@@ -45,16 +45,8 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
         // 置ける一番左: 親の真下 (1 つ目) / 前の兄弟の右 / 同じ段の前の箱の右
         let kx = sib ? x.get(sib)! + BOX_W + sibGap(sib, k) : Math.max(x.get(p)!, floor);
         if (prev) kx = Math.max(kx, edge + (deep(prev) || deep(k) ? gaps.deep : gaps.leaf) - e[0]);
-        // 別の親の箱の真下なら、その箱の右へずらす (上は動かさない)。
-        // (スイッチ kidsUnderOwn、開発版だけ) 別の親の真下でもずらさない = ぶつかるのは同じ段の前の箱とだけ (11-14 オーナー「何その親の下は置かないみたいなルール撤廃でしょ」)
-        for (let moved = false; moved; ) {
-          moved = false;
-          for (const a of above) {
-            if (a === p) continue;
-            const ax = x.get(a)!;
-            if (kx < ax + BOX_W + gaps.leaf && kx + BOX_W + gaps.leaf > ax) { kx = ax + BOX_W + gaps.leaf; moved = true; }
-          }
-        }
+        // 別の親の真下でもずらさない = ぶつかるのは同じ段の前の箱とだけ (11-14 オーナー「何その親の下は置かないみたいなルール撤廃でしょ」。
+        // 前の「別の親の箱の真下なら右へずらす」繰り返しは 1 回も回らない形で残っていたので 12-03 に消した)
         // (S-142p) 上の段のほかの親の手の札から下りる縦の線が、この箱に被るなら右へ 1 レーンずつずらす (上は動かさない)。
         // 11-21 オーナー「縦のラインは下が被れば右側に1レーンずらすはどうかね」
         for (let moved = !!lane; moved; ) {

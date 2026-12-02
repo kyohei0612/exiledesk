@@ -16,7 +16,6 @@ import { modText } from "../src/i18n/lang";
 import { stepOutcomes } from "../src/services/simulator/sim-engine/outcomes";
 import { boxOutcomeOf } from "../src/services/simulator/tree/tree-outcome";
 import { aimsOf } from "../src/services/simulator/tree/tree-sample";
-import { tidy } from "../src/services/simulator/tree/tree-layout";
 import { stepOf } from "../src/views/simulator/tree/tree-fail";
 import { boxCardOf } from "../src/views/simulator/tree/box-card";
 
@@ -42,7 +41,6 @@ it("カオスの枝", async () => {
     const saved = p?.t ? migrateTreeDoc(p.t)?.doc : null;
     if (!saved) continue;
     const doc = rebuildTree(data, saved), fr = frameOfDoc(data, doc), B = doc.boxes;
-    tidy(doc);
     out(`## ${path.replace(/^.*[\\/]/, "")} 箱 ${Object.keys(B).length}`);
     // 数え (全部の手): 「いずれか」を 2 本以上残したい MOD に ☑ した手 / その結果で誰も来ない ele の箱 / 配置で行き先の無い ele の枝
     const eleKeep = Object.values(B).filter((b) => (b.hand?.keep ?? []).filter((a) => a.anyEle).length >= 2);

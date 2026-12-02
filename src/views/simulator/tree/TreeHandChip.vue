@@ -9,9 +9,8 @@ import type { Hand } from "../../../services/simulator/tree/tree-model";
 import { handIcon as iconOf, handLabel, handName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
 import { useSurfaceDoc } from "./tree-surface";
-import { holdsAt } from "../../../services/simulator/tree/tree-foresee";
 import { type LvClass } from "../../../services/simulator/tree/tree-whittle";
-import { backWord, chipTags, freeWord, runeOf } from "./tree-chip-tags";
+import { chipTags } from "./tree-chip-tags";
 import { lvLook } from "./tree-whittle-marks";
 import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
 
@@ -23,11 +22,11 @@ import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
  * links / backs = 畳んで線だけでつなぐ行き先の数 (同じ枠へ・↩、S-146b、スイッチ linkChipHover)。乗せて照らした時だけ渡す (0 なら出さない):
  * 札の上に「行き先は同じ枠へ」(緑)・「↩ 前の段へ戻る」(青)。11-14 オーナー「ライトアップ時に手の札の上のタグ表示が綺麗じゃない？」
  */
-const props = defineProps<{ hand: Hand | null; split?: number; id: string; x: number; y: number; inv: number; off: boolean; room: number; choice?: string; lane?: LvClass | null; links?: number; backs?: number; /** (S-146d 案、スイッチ backOnlyTag) 下に行き先が無く ↩ だけの札の、乗せる前の「↩ n」 */ backOnly?: number; /** (S-146d ②) 戻り先の段の番号 (左の「n 段目」と同じ)。あれば「↩ 2・3 段目へ」、無ければ前の「↩ 前の段へ (n)」 */ backSteps?: readonly number[]; /** (S-142s2) PC の木の札: 付く札を全部下の枠に (スマホの道・全体図は置き場の高さが決まっているので今のまま札の中) */ under?: boolean }>();
-const backStepWord = computed(() => backWord(props.backOnly ?? 0, props.backSteps ?? []));
-const LANE: Record<LvClass, [string, string]> = { lo: ["▼ 低い", "▼ Lower"], eq: ["＝ 同じ", "= Same"], hi: ["▲ 高い", "▲ Higher"] };
-/** (S-142s2) 札に付く札 (▼ 低い・持つ・狙い無し・ルーン・↩ n 段目へ) は全部札の下の 1 つの枠に。決めは tree-chip-tags の chipTags 1 か所 */
-const UNDER = computed(() => !!props.under);
+const props = defineProps<{ hand: Hand | null; split?: number; id: string; x: number; y: number; inv: number; off: boolean; room: number; choice?: string; lane?: LvClass | null; links?: number; backs?: number; /** (S-146d 案、スイッチ backOnlyTag) 下に行き先が無く ↩ だけの札の、乗せる前の「↩ n」 */ backOnly?: number; /** (S-146d ②) 戻り先の段の番号 (左の「n 段目」と同じ)。あれば「↩ 2・3 段目へ」、無ければ前の「↩ 前の段へ (n)」 */ backSteps?: readonly number[] }>();
+/**
+ * (S-142s2) 札に付く札 (▼ 低い・持つ・狙い無し・ルーン・↩ n 段目へ) は全部札の下の 1 つの枠に。決めは tree-chip-tags の chipTags 1 か所。
+ * 前の「札の中に出す古い札」(under を渡さない時) は、使う所 (TreeCanvas) がいつも下の枠だったので 12-03 に消した (死蔵の片付け)
+ */
 const laneRgb = computed(() => (props.lane ? lvLook(props.lane).rgb : null));
 defineEmits<{ open: [] }>();
 /** 下の枠の札の見た目 (前の札の中の色のまま。↩ は前の下の札の色) */
@@ -35,13 +34,7 @@ const TAG_CLS: Record<string, string> = { lane: "font-bold text-black", hold: "b
 /** アイコンの列 (カレンシー → お告げ) */
 const icons = computed(() => (props.hand ? [props.hand.currency, ...props.hand.omens] : []).filter((k) => !!iconOf(k)));
 /** 札の幅の上限: 隣の札と重ならない幅 (倍率で拡げる分を戻す)。はみ出す名前は折り返して全文 (10-26 オーナー「切れる所も直させて」、前は … で切って全文は乗せた時) */
-/**
- * ルーンの手 (札に小さく「ルーン」)。木の側で自動に嵌めるルーンは無い (11-05 オーナー「ツリーに勝手に足しやがって2度とすんなまじで」)
- */
-const runeOn = computed((): string | null => runeOf(props.hand));
-/** 予見の枠の手 (ヒネコラの後) は「打つ」でなく「持つ」(S-39、11-05 オーナー「ヒネコラ後は打つじゃなくて持つになる」) */
 const sd = useSurfaceDoc(); // この描き面の木 (S-09c。面の外では今のタブの木)
-const hold = computed(() => !!props.hand && holdsAt(sd.doc.value, props.id));
 const maxW = computed(() => `${Math.round(props.room / (props.inv * CHIP_K))}px`);
 /** 札の名前 (カレンシー・お告げ)。2 つ以上は 1 つずつ行に分け頭に「・」、行の中は折らず札は横に太くなってよい (S-142m、11-16 オーナー「・で区切って3行にしてくれ」) */
 const names = computed(() => (props.hand ? [props.hand.currency, ...props.hand.omens].map((k) => handName(k)) : []));
@@ -49,13 +42,8 @@ const names = computed(() => (props.hand ? [props.hand.currency, ...props.hand.o
 const rows = computed(() => (props.hand && names.value.length > 1 ? [props.hand.currency, ...props.hand.omens].map((k) => ({ k, icon: iconOf(k), name: handName(k) })) : null));
 /** 札の倍率 (画面の倍率の戻し × 札の大きさ、スイッチ hitsSide で 1.5 倍) */
 const sc = computed(() => String(props.inv * CHIP_K));
-/** 下の枠の札 (UNDER の時だけ。無ければ空) */
-const tags = computed(() => (UNDER.value ? chipTags(sd.doc.value, props.id, props.hand, { lane: props.lane, backs: props.backOnly, backSteps: props.backSteps }) : []));
-/**
- * 削減の手 (削減のお告げ付き) で ☑ が無い = 当たりの箱が無い時も「狙い無し」(S-23。11-11 オーナー「狙い無しなら削減のカレンシーの枝の途中の枠に狙い無しってかかれるはず」)。
- * 削減の手は狙い無しの印 free を持たない作り (付く MOD を選べない手の表 FREE_EFFECTS の外) なので、前から札に出ていなかった
- */
-const freeTag = computed(() => freeWord(sd.doc.value, props.id, props.hand));
+/** 下の枠の札 (持つ・狙い無し・ルーン・↩ も chipTags が決める。無ければ空) */
+const tags = computed(() => chipTags(sd.doc.value, props.id, props.hand, { lane: props.lane, backs: props.backOnly, backSteps: props.backSteps }));
 </script>
 
 <template>
@@ -78,9 +66,6 @@ const freeTag = computed(() => freeWord(sd.doc.value, props.id, props.hand));
       <span v-for="t in tags" :key="t.kind" :data-tree-hand-tag="t.kind" :data-tree-hand-back-only="t.kind === 'back' || undefined" :data-tree-hand-lane="t.kind === 'lane' || undefined" :data-tree-hand-hold="t.kind === 'hold' || undefined" :data-tree-hand-free-tag="t.kind === 'free' || undefined" :data-tree-hand-rune="t.kind === 'rune' || undefined" :title="t.title"
         class="rounded-sm px-1.5" :class="TAG_CLS[t.kind]" :style="t.lane ? { background: `rgb(${lvLook(t.lane).rgb})` } : undefined">{{ t.text }}</span>
     </span>
-    <span v-if="backOnly && !UNDER" data-tree-hand-back-only class="left-1/2 top-full mt-1 -translate-x-1/2 pointer-events-none absolute w-max whitespace-nowrap rounded-sm border border-[#5fd0e0]/40 bg-[#0d181a] px-1.5 text-[10px] font-semibold leading-4 text-[#a3e6ef]/80" :title="tr('乗せると戻り先へ線が出る', 'Hover to show where it goes back')">{{ backStepWord }}</span>
-    <span v-if="!UNDER && lane && laneRgb" data-tree-hand-lane class="shrink-0 rounded-sm px-1 text-[10px] font-bold text-black" :style="{ background: `rgb(${laneRgb})` }">{{ tr(LANE[lane][0], LANE[lane][1]) }}</span>
-    <span v-if="!UNDER && hold" data-tree-hand-hold class="shrink-0 rounded-sm bg-violet-400/25 px-1 text-[10px] text-violet-100" :title="tr('予見の枠: まだ使わずに持って結果を見る', 'Foresight: held, not used yet')">{{ tr("持つ", "Hold") }}</span>
     <span v-if="rows" data-tree-hand-name data-tree-hand-rows class="flex min-w-0 flex-col items-start">
       <span v-for="(r, i) in rows" :key="i" data-tree-hand-row class="flex h-[18px] items-center gap-1 whitespace-nowrap leading-[18px]"><img v-if="r.icon" :src="r.icon" alt="" class="size-[18px] shrink-0 object-contain" /><span v-else class="size-[18px] shrink-0" />・{{ r.name }}</span>
     </span>
@@ -91,8 +76,6 @@ const freeTag = computed(() => freeWord(sd.doc.value, props.id, props.hand));
     <!-- カオススパムオーブ (当たるまで) は横にカオスの段の名前 -->
     <!-- 狙い無しの手 (結果は「打った後」の箱 1 つ。札が高貴だけで狙い無しと分からなかった、10-22 白紙から組んだ試し) -->
     <!-- 骨は 2 択 (S-37、12-02): 未発現のままは「未発現」、発現は札なし -->
-    <span v-if="!UNDER && freeTag" data-tree-hand-free-tag class="shrink-0 rounded-sm bg-white/15 px-1 text-[10px]">{{ freeTag }}</span>
-    <span v-if="!UNDER && runeOn" data-tree-hand-rune class="shrink-0 rounded-sm bg-sky-400/20 px-1 text-[10px] text-sky-100" :title="tr(`この手でルーンが嵌まる: ${runeOn} (一度嵌まったら戻っても嵌まったまま)`, `A rune is socketed at this step: ${runeOn} (stays socketed on return paths)`)">{{ tr("ルーン", "Rune") }}</span>
     <span v-if="choice" data-tree-hand-choice class="min-w-0 whitespace-normal break-words rounded-sm bg-amber-400/20 px-1 leading-tight text-amber-200">{{ choice }} ▾</span>
   </button>
 </template>

@@ -24,21 +24,13 @@ function pathRaw(d: TreeDoc): IdealPath | null {
   memo.set(d, { key, v });
   return v;
 }
-const laneMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath | null }>();
 /**
- * (S-142p ⑥) 描く所 (レーン・1 列・隠す間) の道。laneGone の間は消去などの「外れが消えた」もたどる (理想手で狙った消去の後もレーンが続く)。
- * 自動の ↩・幹のまとめ (tree-judge-link) と「次へ」の順は idealPath のまま (前の実験 junkGoneHit は自動の ↩ まで変えて完成率が落ちた = S-50g)
+ * (S-142p ⑥) 描く所 (レーン・1 列・隠す間) の道 = 理想手の道 (idealRoute。消去などの「外れが消えた」もたどる)。スタートの無い木は null。
+ * 自動の ↩・幹のまとめ (tree-judge-link) と「次へ」の順は idealPath のまま (前の実験 junkGoneHit は自動の ↩ まで変えて完成率が落ちた = S-50g)。
+ * 後半の通らない道 (laneMemo・hitsWalk(d, true)) は 12-03 に消した (死蔵の片付け)
  */
 export function lanePath(d: TreeDoc): IdealPath | null {
-  const ip = idealPath(d);
-  if (ip) return idealRoute(d);
-  if (!ip) return ip;
-  const key = Object.values(d.boxes).map((b) => `${b.id}:${b.out}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}`).join("|");
-  const m = laneMemo.get(d);
-  if (m?.key === key) return m.v;
-  const v = hitsWalk(d, true);
-  laneMemo.set(d, { key, v });
-  return v;
+  return idealPath(d) ? idealRoute(d) : null;
 }
 /** 箱の「次へ」の順 (buildHitsFirst の ① の間の当たりの道の未設定だけ。ほかは null = 今どおり上の段から) */
 export function idealRank(d: TreeDoc, id: string): number | null {

@@ -15,7 +15,8 @@ import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { frameTree, examplesOf, recipeOf } from "../src/services/simulator/tree/tree-frame";
-import { tidy } from "../src/services/simulator/tree/tree-layout";
+import { placeTree } from "../src/services/simulator/tree/tree-place";
+import { EST_H } from "../src/services/simulator/tree/tree-row-tops";
 import { toRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
 import { toEleSlots } from "../src/services/simulator/tree/tree-ele-slot";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
@@ -88,7 +89,7 @@ it("大きな木の負荷", async () => {
     say(`- 箱 ${boxes} 個 / 木の JSON ${kb(JSON.stringify(doc))}`);
     await profiled("配置 (枠 frameTree)", () => frameTree(data, doc));
     await profiled("配置 2 回目 (覚えが効くか)", () => frameTree(data, doc));
-    await profiled("整列 (tidy)", () => tidy(doc));
+    await profiled("整列 (placeTree、箱の高さは見込み EST_H。前の tidy は 12-03 に消した)", () => placeTree(doc, () => EST_H));
     // 保存の形
     await profiled("例のアイテム (examplesOf)", () => examplesOf(data, doc));
     const rec = await profiled("保存の形 (recipeOf、写し込み)", () => recipeOf(data, doc));

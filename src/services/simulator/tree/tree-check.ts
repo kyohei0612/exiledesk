@@ -26,10 +26,10 @@ import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
 import { drawnBackOf, openBox } from "./tree-strip-fold";
 
-type CheckKind = "open" | "unfinished" | "noAim" | "cantUse" | "neverHit" | "noDone" | "loop" | "quality" | "unwanted" | "noMatch" | "noCatalyst" | "unexpected" | "stuck" | "carry" | "omenWaste" | "shape" | "fixedFull" | "shapeBody" | "orphan" | "frameMix" | "frameMiss" | "frameDone" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
-/** 合格を止めない知らせ (shapeBody = 戻り先と外れの数・側だけが違う。回す時は実物で形の合う箱へ移る、S-62・S-73、10-28 仮) */
-/** 合格を止めない知らせ: 戻り先と外れの体だけ違う (S-73)・完成にしていない完成の箱 (S-77、印は付けるが止めない) */
-export const NOTICE_KINDS: readonly CheckKind[] = ["shapeBody", "unfinished", "frameMiss", "frameDone", "frameMix"];
+// 作られない 11 種類 (unfinished・neverHit・quality・unwanted・noMatch・unexpected・stuck・carry・omenWaste・shapeBody・frameDone) は 12-03 に外した (死蔵の片付け)
+type CheckKind = "open" | "noAim" | "cantUse" | "noDone" | "loop" | "noCatalyst" | "shape" | "fixedFull" | "orphan" | "frameMix" | "frameMiss" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
+/** 合格を止めない知らせ: 行き先の無い結果 (frameMiss)。frameMix は下の isNotice で外す */
+export const NOTICE_KINDS: readonly CheckKind[] = ["frameMiss", "frameMix"];
 /** 知らせか (下に手のある箱に中身の違う形が着く frameMix は合格を止める = 知らせでない、S-27d の見張りの直し ア 11-25) */
 export const isNotice = (k: CheckKind): boolean => NOTICE_KINDS.includes(k) && k !== "frameMix";
 /**
@@ -313,7 +313,7 @@ function catOmenBelow(doc: TreeDoc, id: string): string | null {
   }
   return null;
 }
-const RANK: Partial<Record<CheckKind, number>> = { stuck: 0, carry: 0, runeMiss: 0, cantUse: 1, noMatch: 2, unexpected: 3, open: 4, loop: 5, noAimSwap: 5, catBack: 5, backHand: 5, noDone: 6 };
+const RANK: Partial<Record<CheckKind, number>> = { runeMiss: 0, cantUse: 1, open: 4, loop: 5, noAimSwap: 5, catBack: 5, backHand: 5, noDone: 6 };
 function ranked(list: readonly CheckIssue[]): CheckIssue[] {
   return list.map((x, i) => ({ x, i })).sort((a, z) => (RANK[a.x.kind] ?? 9) - (RANK[z.x.kind] ?? 9) || a.i - z.i).map((v) => v.x);
 }

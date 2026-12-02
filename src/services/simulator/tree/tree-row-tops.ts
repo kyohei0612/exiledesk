@@ -24,8 +24,6 @@ export const LINE_Y = 48;
 export const CHIP_K = 1.5;
 /** 手の札の高さ (tree-lines の CHIP_HALF × 2) */
 export const CHIP_Y = 40 * CHIP_K;
-/** 整列の行の見込みの間 (整列の後に settleRows が親ごとに掛け直す) */
-export const LINK_Y = LINE_Y * 3 + CHIP_Y;
 /** 画面に描く前の箱の高さの見込み (カードに MOD が 2 行の結果の箱くらい) */
 export const EST_H = 230;
 
@@ -53,16 +51,6 @@ function drawRows(d: TreeDoc): Map<string, number> {
   down("start", 0);
   return rows;
 }
-/** 整列の行ごとの上端の見込み (始まりの箱の上端を 0)。本当の置き場は settleRows が親ごとに掛け直す */
-export function rowTops(rows: ReadonlyMap<string, number>, heightOf: (id: string) => number): number[] {
-  const tall: number[] = [];
-  for (const [id, r] of rows) tall[r] = Math.max(tall[r] ?? 0, heightOf(id));
-  const tops = [0];
-  for (let r = 1; r < tall.length; r++) tops[r] = tops[r - 1]! + (tall[r - 1] ?? EST_H) + LINK_Y;
-  return tops;
-}
-/** 前の作りの名残 (整列が呼ぶ。今は何もしない) */
-export function noteLaid(_start: number, _tops: number[]): void { /* settleRows が親ごとに掛け直す */ }
 /** 段ごとの決め: 上の枠の高さ・一番下の枠・枝分かれがあるか (同じ段の札も揃える) */
 export interface RowLayout { rows: Map<string, number>; top: number[]; bottom: number[]; branch: boolean[]; /** 縦に積んだ箱の、段の上の枠からの下げ幅 (S-142j) */ off: Map<string, number> }
 /** 縦に積む箱どうしの間 (S-142j) */
@@ -113,21 +101,6 @@ export function laneTexts(d: TreeDoc, drawRows: ReadonlyMap<string, number>): st
 export const laneMarks = (d: TreeDoc, L: RowLayout): Array<{ mid: number; text: string }> => laneTexts(d, L.rows).flatMap((text, r) => (text && L.top[r] != null ? [{ mid: (L.top[r]! + L.bottom[r]!) / 2, text }] : []));
 /** 統合の線の横の区間を通す高さ (段の一番下の枠と札の間の真ん中。どの段も同じ形なので、線を横切る縦の線の上下が揃う) */
 export const laneYs = (L: RowLayout): number[] => L.bottom.map((b, r) => (L.top[r + 1] != null ? b + LINE_Y / 2 : NaN)).filter((y) => Number.isFinite(y));
-/**
- * 箱の縦の置き場を掛け直す: 同じ段の上の枠を揃える (rowLayout、始まりの箱の y は動かさない、x は触らない)。動かしたら true
- */
-export function settleRows(d: TreeDoc, heightOf: (id: string) => number): boolean {
-  if (!d.boxes.start) return false;
-  const L = rowLayout(d, heightOf);
-  let moved = false;
-  for (const [id, r] of L.rows) {
-    if (id === "start") continue;
-    const b = d.boxes[id]!, y = L.top[r]!;
-    if (Math.abs(b.y - y) > 0.5) { b.y = y; moved = true; }
-  }
-  return moved;
-}
-
 /** 箱どうしの横の間 (重なりとみなす) */
 const ROOM_X = 24;
 /**
