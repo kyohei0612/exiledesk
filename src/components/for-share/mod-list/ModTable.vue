@@ -21,11 +21,9 @@ import ModSrcIcon from "./ModSrcIcon.vue"; import ModText from "./ModText.vue";
 import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
-import { isPhoneShape } from "../../../utils/phone-shape";
-import { PICK_CLOSE } from "./pick-close";
+import { isPhoneShape } from "../../../utils/phone-shape"; import { PICK_CLOSE } from "./pick-close";
 import { rowFamilyNames, sameFamilyRows, sameFamilyTexts, type SameRow } from "./family-names";
-import { useNameTip } from "./use-name-tip";
-import ModNameTip from "./ModNameTip.vue";
+import { useNameTip } from "./use-name-tip"; import ModNameTip from "./ModNameTip.vue";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
 /** 右の 3 列 (出やすさ・ティア・Lv) は見出しと値を真ん中揃えに (オーナー 10-28「真ん中ぞろえにしてくれるかズレてる」、tierWord と同じスイッチ) */
@@ -149,6 +147,8 @@ const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.grou
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
 const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"); // 検索欄を外して案内を出す (オーナー 12-01)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
+/** U-12r3 (スイッチ essFamilyRows、オーナー 12-02「ファミリーおなじならまとめて表に出してあげていい」): エッセンスの行は 1 行にまとめず、段の表 (同じファミリーのエッセンス 1 つ 1 行・全段) を開いたまま出す。見出しの「出やすさ」は「確率」に */
+const essRows = flag("essFamilyRows"), essOpen = (r: ListRow): boolean => essRows && isEssenceGroup(r.group);
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -171,7 +171,7 @@ function tierView(key: string, r: ListRow): { shown: ListTier[]; rest: number; f
   const top = all.some((t) => t.tier <= SHOWN_TIERS) ? all.filter((t) => t.tier <= SHOWN_TIERS) : all.slice(0, SHOWN_TIERS);
   const deep = all.filter((t) => !top.includes(t));
   const forced = deep.some((t) => props.tierOn?.(r, t) || isJumpTier(key, t.modId ?? r.id, t.rank));
-  return { shown: forced || moreOpen.value === key ? all : top, rest: deep.length, forced };
+  return { shown: forced || moreOpen.value === key || essOpen(r) ? all : top, rest: essOpen(r) ? 0 : deep.length, forced };
 }
 /** もっと見る / たたむ。押したボタンは画面の同じ所に残す (U-24) */
 function toggleMore(key: string, e: Event): void {
@@ -392,7 +392,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
             <slot name="col-lead" :col="col" />
             <b class="whitespace-nowrap text-[var(--exile-color-text-primary)]">{{ col.title }}</b>
             <span data-chip="count" class="whitespace-nowrap text-[var(--exile-color-text-tertiary)]">{{ foldedLen(col.items) }} {{ tr("系統", "groups") }}</span>
-            <span class="ml-auto flex gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]"><span data-chip="share" class="w-14 whitespace-nowrap" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']">{{ props.shareHead ?? tr("出やすさ", "Weight") }}</span><span data-chip="tier" class="whitespace-nowrap" :class="[COL, tierW]">{{ tr(TIER, "T") }}</span><span data-chip="lv" class="w-7" :class="COL">Lv</span></span>
+            <span class="ml-auto flex gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]"><span data-chip="share" class="w-14 whitespace-nowrap" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']">{{ props.shareHead ?? (essRows ? tr("確率", "Chance") : tr("出やすさ", "Weight")) }}</span><span data-chip="tier" class="whitespace-nowrap" :class="[COL, tierW]">{{ tr(TIER, "T") }}</span><span data-chip="lv" class="w-7" :class="COL">Lv</span></span>
           </p>
           <!-- hideDim で片側の行が全部消えた時は、枠 (見出しと列) はそのまま・中は空 (U-12d、オーナー 11-12「プレサフィだけは非表示でもそのまま枠は残しておいてくれただ何もないけど」) -->
           <p v-if="!col.items.length && !props.hideDim" class="py-2 opacity-40">{{ tr("無し", "None") }}</p>
@@ -418,7 +418,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           </div>
           <div v-else class="mb-1" :data-row-key="`${sec.sid}:${r.id}`" :class="[flashKey === `${sec.sid}:${r.id}` ? 'row-jump' : '', 'scroll-mt-8', sub ? 'ml-5' : '']">
             <!-- 1 系統 1 行。後ろの棒が % (列の一番大きい物を 100%) -->
-            <div class="flex items-center gap-0" :class="props.rowOn?.(r) ? 'rounded-md bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''">
+            <div v-if="!essOpen(r)" class="flex items-center gap-0" :class="props.rowOn?.(r) ? 'rounded-md bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''">
             <slot name="row-lead" :row="r" />
             <button
               type="button"
@@ -444,16 +444,16 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 </span>
                 <span class="flex shrink-0 items-center gap-1 tabular-nums">
                   <slot name="row-badge" :row="r" />
-                  <span data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']" :title="props.shareTitle ? props.shareTitle(r) : (r.group === 'desecrated' || r.group === 'otherworldly') ? tr('骨を使わないと付かない', 'Only rolls via a Bone') : tr('出やすさ (同じ側の重みの割合)', 'Chance (share of weight on the same side)')">{{ pct(shareOf(r)) }}</span>
+                  <span data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']" :title="props.shareTitle ? props.shareTitle(r) : (r.group === 'desecrated' || r.group === 'otherworldly') ? tr('骨を使わないと付かない', 'Only rolls via a Bone') : tr(`${essRows ? '確率' : '出やすさ'} (同じ側の重みの割合)`, 'Chance (share of weight on the same side)')">{{ pct(shareOf(r)) }}</span>
                   <span data-chip="tier" class="text-[12px] text-[var(--exile-color-text-secondary)]" :class="[COL, tierW]" :title="tr(`${TIER}の数 ${tiersOf(r).length}`, `Tiers: ${tiersOf(r).length}`)">{{ tiersOf(r).length }}</span>
                   <span data-chip="lv" class="w-7 text-[12px] text-[var(--exile-color-text-tertiary)]" :class="COL" :title="tr(`T1 の MOD レベル ${r.topLevel}`, `T1 mod level: ${r.topLevel}`)">{{ r.topLevel }}</span>
                 </span>
               </span>
             </button>
             </div>
-            <template v-if="expanded === `${sec.sid}:${r.id}`">
-              <slot name="row-open" :row="r" />
-              <table class="mt-1 w-full text-[11px]">
+            <template v-if="expanded === `${sec.sid}:${r.id}` || essOpen(r)">
+              <slot v-if="!essOpen(r)" name="row-open" :row="r" />
+              <table data-ess-family="" class="w-full text-[11px]" :class="essOpen(r) ? (dimOf(r) ? 'opacity-40' : '') : 'mt-1'">
                 <tbody>
                   <tr v-for="t in tierView(`${sec.sid}:${r.id}`, r).shown" :key="`${t.modId ?? r.id}:${t.rank}`" class="group border-b border-white/5 vo:flex" :class="[...tierRowShape(), tierDimOf(r, t) ? 'opacity-35' : '', isJumpTier(`${sec.sid}:${r.id}`, t.modId ?? r.id, t.rank) ? 'bg-amber-400/15 outline outline-2 outline-amber-300/80' : '']" :title="props.tierTitle ? props.tierTitle(r, t) : t.blockedBy ? blockedTitle(t) : undefined">
                     <slot name="tier-lead" :row="r" :tier="t" />
