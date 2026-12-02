@@ -33,6 +33,7 @@ import { pointsOnly } from "../../../services/simulator/tree/tree-same";
 import { annulBackBox, backToUnset, drawnBackOf } from "../../../services/simulator/tree/tree-strip-fold";
 import { backAllOn } from "../../../services/simulator/tree/tree-last-one";
 import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
+import { doneOffered } from "./tree-hand-done";
 
 const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (S-191・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
@@ -95,6 +96,8 @@ const unset = computed(() => !!props.issue);
 /** この箱の手が代表の品に打てない理由 (保存から開いた木に残った手、S-107c)。親の手が打てない箱は結果が作れていないので「完成」の印を出さない */
 const cantHand = computed(() => (s.data.value && props.box.hand ? cantHandOf(s.data.value, sd.doc.value, props.box.id) : null));
 const parentCant = computed(() => !!s.data.value && !!props.box.parent && !!cantHandOf(s.data.value, sd.doc.value, props.box.parent));
+// 「完成にする」を出す箱 (S-54: 当たり・分かれ目・打った後か、見本が完成形を満たす箱。完成にした箱は外すために出す)
+const canDone = computed(() => props.box.done === "main" || doneOffered(sd.doc.value, props.box.id));
 const doneShown = computed(() => !!props.box.done && !(props.box.done === "main" && parentCant.value));
 /** 箱のカード (見本 → 値を揃える → 札、box-card の 1 本。スマホの道の画面はエッセンスの行を名前で) */
 const sampled = computed(() => (s.data.value ? boxCardOf(s.data.value, sd.doc.value, props.box.id, { box: props.box, routeNames: props.routeNames }) : null));
@@ -316,7 +319,7 @@ const plusModTitle = computed(() => (!flag("startFar")
       <template v-else-if="(!box.back || free) && !box.hand && !box.split && box.out !== 'start' && !quiet">
         <!-- 当たりの箱は「↩ 戻る」を出さない (次の手は＋、10-26 オーナー「狙いがついたら再挑戦おかしくね、狙いついたらシンプルにプラスボタンじゃない？」) -->
         <!-- 当たりの箱の次どうするか = まとめる (横にまとめられる箱がある時だけ。無ければ＋だけ、10-26 オーナー「そこに表示させるとしたらまとめるボタンかな、まぁ原則プレフィックスとサフィではまとめれないけどこれはルール化してもええよな」) -->
-        <button v-if="(box.out === 'hit' || box.out === 'branch' || box.out === 'any')" type="button" class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-amber-400/40 px-1.5 text-amber-200 hover:border-amber-300" @click.stop="emit('done')" :title="doneText">{{ (k > 1 || (box.anyOf?.length ?? 0) > 1) && !box.done ? tr("完成", "Done") : doneText }}</button>
+        <button v-if="canDone" type="button" class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-amber-400/40 px-1.5 text-amber-200 hover:border-amber-300" @click.stop="emit('done')" :title="doneText">{{ (k > 1 || (box.anyOf?.length ?? 0) > 1) && !box.done ? tr("完成", "Done") : doneText }}</button>
         <!-- 失敗 (ここで終わり): 外れ MOD が固定された枝など、続けない結果の箱 (10-28 オーナー) -->
         <button type="button" data-tree-box-fail class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-rose-400/40 px-1.5 text-rose-200 hover:border-rose-300" :title="tr('ここで終わり (回す時はここに着いた人を失敗と数える)', 'End here (runs that arrive here count as failed)')" @click.stop="emit('fail')">{{ box.done === "fail" ? tr("失敗を外す", "Undo fail") : tr("失敗", "Fail") }}</button>
         <!-- 外れ・狙いが消えたの行き先に一番使う手 (オーナー 10-22): 当たりのどれかが付くまでカオス -->

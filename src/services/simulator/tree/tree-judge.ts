@@ -73,6 +73,8 @@ const keptOfTree = (data: PatchData, doc: TreeDoc): Aim[] => {
 // 印は札の印 (tree-ele-mark の markOf: 「いずれか」は自分の印 ele:<番号>、単体で選んだ火・冷気・雷もほかの MOD と同じ本物の modId、S-10h2 ⑧)。
 // 骨・発現の窓で火・冷気・雷を選んだ 3 つの当たりと外れは、それぞれの元素の印で別の中身 (11-24 オーナー r/itsZsY1o「普通枝が4つ分かれるはず」)
 export const goalsOn = (data: PatchData, doc: TreeDoc, it: StageItem): Set<string> => { const no = eleNosOn(data, contentAims(data, doc), it); return new Set(contentAims(data, doc).filter((a) => (no && a.anyEle ? no.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true }))).map((a) => markOf(doc, a))); };
+/** 品が完成形の狙い (フラックスで変えた後の形) を全部持つか。「いずれか」は完成形の札だけで結ぶ (☑ の印・前の品の番号は見ない、S-54 ②) */
+export const goalFilled = (data: PatchData, doc: TreeDoc, it: StageItem): boolean => { const g = judgeGoals(data, doc), any = g.filter((a) => a.anyEle), no = any.length ? new Set([...eleClaimOf(it, missAims(data, any)).values()].map((t) => t.anyEle!)) : null; return g.length > 0 && g.every((a) => (a.anyEle ? !!no?.has(a.anyEle) : aimHeldOn(data, it, heldGoal(a, it), { sameText: true }))); };
 /**
  * (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 品に付いている「いずれか」の番号 = 結び (eleClaimOf、前の品の番号の印を先に見る) で取った本。
  * 数え (n 本付いていれば 1〜n 番) では ① が消えて ② が残った品も「① が付いている」になった。スイッチの外・「いずれか」の無い札は null (今までの数え)
@@ -333,6 +335,8 @@ export interface Judge {
   holdsAim(id: string): boolean;
   /** 箱の見本が全部、完成の狙いを ☑ で持っているか (スマホの自動の完成 S-91) */
   holdsAll(id: string): boolean;
+  /** 箱の見本の品が完成形の狙いを全部持つか (☑ の印は見ない。狙いが消えた・外れの箱の「完成にする」、S-54 ②) */
+  fillsGoal(id: string): boolean;
   /** 箱の見本にカタリストの品質が入っているか (品質を上げた後、S-31b) */
   afterQuality(id: string): boolean;
   /** (S-51d、スイッチ catBack) 箱の見本が全部、カタリスト currency を打ち直しても変わらない (同じ種類で品質が上限) か品質を使い切った (0) か。挟むカタリストを自動の ↩ の邪魔にしない */
@@ -477,6 +481,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     // 当たるかは外れの式 1 本 (☑ の完成形の狙いに当たる = 外れでない。同じ文の別 modId も持っている狙い。前は modId で見た)
     holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, (doc.memoAims ?? []).filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
     holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every(() => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))); }); }, // 比べるのは完成形の見本の形 (フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ
+    fillsGoal: (id) => samples(id).some((s) => goalFilled(data, doc, s.item)),
     afterQuality: (id) => samples(id).slice(0, 1).some((s) => !!s.item.qualityTag && (s.item.catalystQuality ?? s.item.quality ?? 0) > 0),
     catSkip: (id, cur) => { const ss = samples(id); return ss.length > 0 && ss.every((s) => catalystRoom(s.item, catalystTagOf(cur)).full || catalystOf(s.item).pct <= 0); },
   };

@@ -120,7 +120,7 @@ export interface TreeBox {
   back: string | null; /** 人が最後にこの箱へ手を置いた時刻 (ms。applyPick が書き、保存の決めに載せる。自動の手には付けない。要望の場面の「最後に置いた手」が読む。前は newerHome の描く親も見ていた = 11-16 にやめた) */ touched?: number;
   /** 完成の印 (前の版の "compromise" = 妥協は読む時に null = 未完成へ、use-tree の load) */
   /** fail = 失敗 (ここで終わり)。回す時はそこで止めた人を失敗と数える (結果の箱ならどれでも) */
-  done: "main" | "fail" | null;
+  done: "main" | "fail" | null; /** (S-54 ③) 人の完成の後に見本が完成形を満たす箱を自動で完成にした印 / 人が完成・失敗を外した箱 (自動で付け直さない) */ autoDone?: true; noAutoDone?: true;
   parent: string | null;
   /** 箱ごとの短いメモ (オーナー 10-22、既定は閉じる) */
   note?: string;
@@ -499,14 +499,14 @@ export function setBack(d: TreeDoc, id: string, to: string | null, auto = false)
   if (to) { b.done = null; delete b.split; healLost(d); }
 }
 
-/** 完成の印 (当たりの箱だけ。次の手・戻りの矢印とは一緒に持たない) */
+/** 完成・失敗の印 (次の手・戻りの矢印とは一緒に持たない) */
 export function setDone(d: TreeDoc, id: string, v: TreeBox["done"]): void {
   const b = d.boxes[id];
-  // 分かれ目の行の箱 (branch) も完成にできる (「狙いが 2 つ以上 → 完成」)
   if (!b || b.hand || b.back || b.split) return;
-  // 打った後の箱 (ルーンで仕上げる・狙い無しの手の後) も完成にできる (S-31e・S-54、スイッチ runeHand)
-  if (v === "fail" ? b.out === "start" : v && b.out !== "hit" && b.out !== "branch" && b.out !== "any") return;
-  b.done = v;
+  // 完成を付けられる箱 (当たり・分かれ目・打った後か、見本が完成形を満たす箱 = 種類を問わない、S-54) は見本を見る側 (画面の doneOffered) が決める。ここはスタートだけ断る
+  if (v && b.out === "start") return;
+  if (!v && (b.done || b.autoDone)) b.noAutoDone = true; else if (v) delete b.noAutoDone; // 自動の完成は手を置く前に一度外れている (clearAutoDone) ので印 autoDone も見る
+  b.done = v; delete b.autoDone;
   if (v === "main") { for (const o of Object.values(d.boxes)) if (o !== b && !o.done) delete o.doneNow; b.doneNow = true; } // 前に外した完成の印 (doneNow だけ残った箱) は消す = 完成を外した後の道 (S-142i) は一番新しく外した箱から (11-13 最終チェック 11: 2 回外すと古い道に戻った)
 }
 

@@ -17,7 +17,7 @@ import { alignEssenceAims, applyPick, arrivedSteps, kindOf, onlyOf } from "./tre
 import { dropLowTierBoxes } from "./tree-low-tier-sync"; import { syncEssClash } from "./tree-ess-clash-sync";
 import { extendAnnul, holdAnnul, trimAnnul } from "./tree-annul-chain";
 import { junkPath } from "../../../services/simulator/tree/tree-junk-tidy";
-import { judgeMemo } from "../../../services/simulator/tree/tree-judge";
+import { judgeMemo } from "../../../services/simulator/tree/tree-judge"; import { autoDone, clearAutoDone } from "./tree-hand-done";
 import { oldVeil, veilKeep } from "../../../services/simulator/tree/tree-veil";
 import { effectOf, isFixedHand } from "../../../services/simulator/tree/tree-hands";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee";
@@ -53,18 +53,18 @@ function dropBlock(data: PatchData, d: TreeDoc, h: Hand, aims: readonly Aim[]): 
 }
 
 export function rebuildTree(data: PatchData, src: TreeDoc): TreeDoc {
-  const g = rebuildSteps(data, src);
-  for (;;) { const r = g.next(); if (r.done) return r.value; }
+  clearAutoDone(src); const g = rebuildSteps(data, src); // 自動の完成は組み直しの終わりに決め直す (S-54 ③)
+  for (;;) { const r = g.next(); if (r.done) { autoDone(data, r.value); return r.value; } } // 人の完成の後は完成形を満たす箱を自動で完成に (S-54 ③)
 }
 /**
  * 開く時に段に分けて組み直す (S-196)。budget ms ごとに途中の木を描いて画面を返す。live が偽になったら捨てて null。
  * 完成の道を先に打ち、↩ で着く人の箱探しは省く (保存の決めが余った時だけ走らせる。省いた分は最終チェックの整理で足す)
  */
 export async function rebuildInSteps(data: PatchData, src: TreeDoc, paint: (d: TreeDoc) => void, live: () => boolean, budget = 150): Promise<TreeDoc | null> {
-  const g = rebuildSteps(data, src, true);
+  clearAutoDone(src); const g = rebuildSteps(data, src, true);
   for (let last = performance.now(); ;) {
     const r = g.next();
-    if (r.done) return r.value;
+    if (r.done) { if (r.value) autoDone(data, r.value); return r.value; }
     if (performance.now() - last < budget) continue;
     if (r.value) paint(r.value);
     await new Promise((ok) => { const t = setTimeout(ok, 100); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(0); }, 0)); }); // 隠れたタブでも止まらない

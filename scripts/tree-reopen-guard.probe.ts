@@ -15,6 +15,7 @@ import { craftStage } from "../src/state/craft-stage";
 import { packJson, unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
 import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { autoDone, clearAutoDone } from "../src/views/simulator/tree/tree-hand-done";
 import { frameTree, recipeOf } from "../src/services/simulator/tree/tree-frame";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { builtOf, fromBuilt, fromDailyPast } from "../src/services/simulator/tree/tree-built";
@@ -46,8 +47,8 @@ async function savedOf(path: string): Promise<TreeDoc | null> {
 /** 画面の 1 手 (use-tree の edit と同じ順: いずれかの元素の印 → 変える → 印をそろえる → 整理) */
 function edit(data: PatchData, L: TreeDoc, fn: (d: TreeDoc) => void): TreeDoc {
   const d = clone(L);
-  tidyEleAny(data, d); fn(d); tidyEleAny(data, d);
-  if (d.boxes.start) tidyJunk(d, true, data);
+  tidyEleAny(data, d); clearAutoDone(d); fn(d); tidyEleAny(data, d);
+  if (d.boxes.start) { tidyJunk(d, true, data); autoDone(data, d); } // 人の完成の後の自動の完成も画面の edit と同じ (S-54 ③)
   return d;
 }
 

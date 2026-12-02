@@ -3,7 +3,7 @@
  * MOD の一覧はエンジンの入口の modListFor (クラフト台の MOD 一覧と同じ行。自前の表は作らない)。ベースとアイテムレベルは木の base・itemLevel (始まりの箱で選ぶ、10-22。前は金の指輪 ilvl 82 に固定)
  */
 import { computed, ref, shallowRef, watch } from "vue";
-import { craftStage as s } from "../../../state/craft-stage"; import { jewelBlocked, jewelLockOf } from "./tree-jewel-lock";
+import { craftStage as s } from "../../../state/craft-stage"; import { autoDone, clearAutoDone } from "./tree-hand-done"; import { jewelBlocked, jewelLockOf } from "./tree-jewel-lock";
 import { priceOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { makeBaseCost } from "./use-tree-cost"; import { makeAimLabels } from "./use-tree-labels";
 import { freshItem, modListFor } from "../../../services/craft-stage/engine";
@@ -202,10 +202,10 @@ function edit(fn: (d: TreeDoc) => void, open = false): void {
   const d = JSON.parse(before) as TreeDoc;
   const same0 = !open && isOldSame(d) ? (delete d.oldBuilt, JSON.stringify(d)) : before; // 差の無い古いレシピ (S-104g ⑥) は触ったら古い写しを外す (保存の写しは今の版で作り直す)
   if (s.data.value && !open) tidyEleAny(s.data.value, d); // 変える前に印 (新しい木で元素を決めて選んだ狙いを読み替えない、S-10h ④)
-  fn(d); if (!open) dropTouchedOrphans(doc.value, d); if (s.data.value) tidyEleAny(s.data.value, d); // 置き直した箱の要確認は外す (11-08)・いずれかの元素耐性を揃える / 前の木の読み替え (S-10h)
+  clearAutoDone(d); fn(d); if (!open) dropTouchedOrphans(doc.value, d); if (s.data.value) tidyEleAny(s.data.value, d); // 置き直した箱の要確認は外す (11-08)・いずれかの元素耐性を揃える / 前の木の読み替え (S-10h)
   fitLevelIn(d); // 適正のレベルは整理の前に合わせる (S-01c。後から合わせると整理が前のレベルの品で走り、T2→T1 で ↩ が外れた、要望 5dd0d833)
   // 整理は木を変えるたびにその場で (S-201 ①、ハズレ整理のボタンは無い)。同じ組み替えの中なので 1 つ戻すで一緒に戻る
-  if (d.boxes.start) tidyJunk(d, true); // 幅は見ない (S-197「同じ木は幅で変わらない」)
+  if (d.boxes.start) { tidyJunk(d, true); if (s.data.value) autoDone(s.data.value, d); } // 幅は見ない (S-197「同じ木は幅で変わらない」)。人の完成の後は完成形を満たす箱を自動で完成に (S-54 ③)
   const after = JSON.stringify(d);
   if (after === before || after === same0) return;
   undoStack.push(from !== undefined ? withRec(before, from) : before);
