@@ -1,7 +1,7 @@
 /**
  * tree-confirm.ts — 最終チェックの「要確認」(S-201 ③、案 B、スイッチ stopWin。オーナー 11-25「b」)。
  * 抜けられない輪・完成に着かない道・狙い無しのカオス (S-201e) は止まり (未設定) でなく要確認。数えは箱ごとでなく輪・道ごと
- * (完成に着かない箱どうしを親子と ↩ でつないだまとまり 1 つ = 1 つ)。要確認が残る間は「100 人回す」を灰色、「このままでいい」を押せば回せる
+ * (完成に着かない箱どうしを親子と ↩ でつないだまとまり 1 つ = 1 つ)。要確認が残る間は「100 人回す」を灰色、全部直すと回せる (sim-rules-end A11。スイッチ stopConfirm の間は「このままでいい」のボタンを出さない)
  */
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
@@ -21,7 +21,7 @@ const ONE = new Set<string>(["catBack", "backHand", "runeMiss", "frameMix"]);
 export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind) || (ONE.has(x.kind) && flag("stopConfirm"));
 /**
  * 下の帯・上の札の「未設定 n つ」に数えるか (案ア、オーナー 11-25「あ」)。直さないと回せない物 (合格を止める = blocksRun) だけ。
- * 合格を止めない知らせ (↩ の中身違いなど) は数えず、箱の印・一覧では今までどおり見られる
+ * 要確認 (isConfirm) は数えない。知らせ 7 種類 (↩ の中身違いなど) は 12-03 から数える (sim-rules-end A8 ⚠3 決)。箱ごとの数えは tree-unset の unsetIds
  */
 export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) && blocksRun(x.kind);
 

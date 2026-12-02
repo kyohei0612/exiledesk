@@ -42,7 +42,7 @@ export type PageCtx = {
   keep: boolean; liveKey: Readonly<Ref<number>>; t: ReturnType<typeof useTree>;
   hand: Ref<boolean>; panel: Ref<Panel | null>; drag: Ref<Drag | null>;
   jt: ReturnType<typeof useJunkTidy>; tr100: ReturnType<typeof useTreeRun>;
-  glowOf: (b: Box) => boolean; issueOf: (b: Box) => string | null; issueBoxes: () => readonly string[]; stuckAt: () => Readonly<Record<string, number>> | null;
+  glowOf: (b: Box) => boolean; issueOf: (b: Box) => string | null; issueBoxes: () => readonly string[];
   startDrag: (b: Box, e: PointerEvent) => void; onAim: (b: Box) => void; removeHandOf: (id: string) => void; clearBack: (d: TreeDoc, id: string) => void;
   onDone: (b: Box) => void; onFail: (b: Box) => void; openIssues: () => void; goBack: (b: Box) => void; startLink: (b: Box) => void;
   goIssue: (id: string) => Promise<void>; onPaneClick: () => void; onNodeClick: (e: NodeMouseEvent) => void;
@@ -100,12 +100,12 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   // ドラッグ中は Vue Flow の箱だけが動き、離した時に 1 回だけ組み替える (置き場の startDrag)。線は引っ張っている位置に合わせる
   const posOf = (b: Box): { x: number; y: number } => (p.drag.value?.id === b.id ? { x: p.drag.value.x, y: p.drag.value.y } : { x: b.x, y: b.y });
   const boxes = computed(() => Object.values(doc.value.boxes));
-  // 消去の続きを畳む (S-28i ①、use-strip-fold.ts): 隠した箱は描かず、根の最初の自動の消去の箱は札 (TreeStripFold)、止まった箱は札の下
+  // 消去の続きを畳む (S-28i ①、use-strip-fold.ts): 隠した箱は描かず、人の消去の箱の手の札に ×n (重ね、TreeFoldStack)、止まった箱はその下
   // (S-28h ③) 同じ流れの列の札は引き戸で開け閉め (use-fold-slide)。ほかの札は今までどおり
   const slide = useFoldSlide(doc, () => root.value);
   setMateData(() => s.data.value); // (スイッチ sibOne) 重ねる兄弟も写す兄弟と同じ鍵 (品の名前の組・MOD の数) で組むため
   setStackOff(() => tutOn.value); // (S-28h ④) チュートリアルのコースの中は兄弟の枠を畳まない (目印 T-13 の箱が消えるため)
-  const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes, p.stuckAt), toggle: (head: string): Promise<void> => slide.toggle(head) }; // 引き戸が終わるまで待てる (動いている間の次の押しは効かない)
+  const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes), toggle: (head: string): Promise<void> => slide.toggle(head) }; // 引き戸が終わるまで待てる (動いている間の次の押しは効かない)
   /** 描く箱 (品質だけ上げた後の通り抜け pass は箱を描かず、打つ手の札の下に次の札か＋、tree-model の OutKind) */
   const shown = computed(() => boxes.value.filter((b) => !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
   const passes = computed(() => [] as typeof boxes.value); // (S-31j passBox) 箱を描く時は箱の＋

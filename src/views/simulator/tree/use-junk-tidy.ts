@@ -3,17 +3,19 @@
  * 整理はハズレ整理と最終チェックの時だけ。光る箱 = 帯の数 = 未設定の箱、未設定 0 の後は最終チェックで止まる人を送り出す箱
  */
 import { computed, ref, watch, type Ref } from "vue";
-import { guideOn, tidyStep, unsetBoxes } from "../../../services/simulator/tree/tree-junk-tidy";
-import { isNotice, type CheckIssue } from "../../../services/simulator/tree/tree-check";
+import { guideOn, type TidyStep } from "../../../services/simulator/tree/tree-junk-tidy";
+import type { CheckIssue } from "../../../services/simulator/tree/tree-check";
+import { unsetIds } from "../../../services/simulator/tree/tree-unset";
 import type { TreeBox, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { tidyJunk } from "./tree-hand-plan";
 import { lanePath } from "../../../services/simulator/tree/tree-ideal-first";
-import { idealHidden } from "../../../services/simulator/tree/tree-ideal-hide";
+import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
 import { closeConfirm } from "./confirm-focus";
 
 export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) => void, go: (id: string) => void, issues: Ref<CheckIssue[] | null>, passed: Ref<boolean>) {
-  const raw = computed(() => tidyStep(doc.value));
-  const unset = computed(() => unsetBoxes(doc.value));
+  /** 未設定の箱 = 帯の数 = 最終チェックの鍵 = 合格を止める物 (tree-unset で 1 つ、辞書 F-01。形だけの未設定 + 最終チェックの結果 + 要確認の札) */
+  const unset = computed(() => unsetIds(doc.value, issues.value));
+  const raw = computed((): TidyStep => (unset.value.length ? "unset" : "check"));
   /** 「組むに戻る」を押している間は案内を止める。木は何も変えない (一方通行にしない、S-198) */
   const paused = ref(false);
   // 整理は木を変えるたびに自動なので、案内を止めた後も「ハズレ整理」のボタンは出さず「未設定 n つ」のまま (S-192、スイッチ noTidyBtn)。案内へは完成の押し直し・最終チェックで戻る
@@ -23,11 +25,11 @@ export function useJunkTidy(doc: Ref<TreeDoc>, edit: (f: (d: TreeDoc) => void) =
   /** スタートだけの木は整理する物が無い (押せなくする、S-192) */
   const empty = computed(() => Object.keys(doc.value.boxes).length <= 1);
   /** 最終チェックで止まる人を送り出す箱 (S-72 の原因の箱) */
-  const stuck = computed(() => [...new Set((issues.value ?? []).filter((x) => !isNotice(x.kind) && doc.value.boxes[x.boxId]).map((x) => x.boxId))]);
+  const stuck = computed(() => [...new Set((issues.value ?? []).filter((x) => doc.value.boxes[x.boxId]).map((x) => x.boxId))]);
   /** 光る箱 */
   const targets = computed(() => new Set(!guide.value ? [] : raw.value === "unset" ? unset.value : raw.value === "check" ? stuck.value : []));
   /** 帯の数も光る箱と同じ物差し (S-89b) */
-  const shownIssues = computed(() => { const hid = idealHidden(doc.value), l = guide.value ? (issues.value ?? []).filter((x) => targets.value.has(x.boxId)) : issues.value; return hid.size && l ? l.filter((x) => !hid.has(x.boxId)) : l; }); // 隠した外れの箱 (S-142n) は数えない
+  const shownIssues = computed(() => { const hid = stripHidden(doc.value), l = guide.value ? (issues.value ?? []).filter((x) => targets.value.has(x.boxId)) : issues.value; return hid.size && l ? l.filter((x) => !hid.has(x.boxId)) : l; }); // 描かない箱 (畳み・重ねの裏・隠した外れ S-142n) は数えない (end A3・A4)
   /** 完成を押し直したら案内へ戻る */
   // noTidyBtn: 完成の箱の数で見る (前は押した印 doneNow の数で、完成を外して押し直しても印が残って数が増えず戻らなかった。戻る道は名残の「ハズレ整理」だけだった)
   watch(() => Object.values(doc.value.boxes).filter((b) => (b.done === "main")).length, (n, was) => { if (n > was) paused.value = false; });

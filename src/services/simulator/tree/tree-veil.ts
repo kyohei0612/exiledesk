@@ -82,7 +82,7 @@ export const stonesOn = (data: PatchData, doc: TreeDoc, it: StageItem): Aim[] =>
   (doc.memoAims ?? []).filter((g) => stoneHeld(data, doc, g, it)).flatMap((g) => goalStones(data, doc).filter((x) => sameAimMod(data, x, g)));
 /** 無限のエッセンスの窓で ☑ した能力値の当たりの箱か (完成形に無くても選べる = 置き石と同じ扱い、S-33d。スイッチ treeInfinitePick) */
 const infinitePicked = (key: string | undefined): boolean => !!key && isInfiniteEssence(key);
-/** 置き石 = 発現で選んだ MOD。残したい MOD の既定に入らず、消えても「狙いが消えた」にしない (S-33) */
+/** 置き石 = 発現で選んだ MOD。発現した後はほかのネームドと同じ: 残したい MOD の窓で既定の ☑、印ありで消えたら「狙いが消えた」(S-33・sim-rules-hand F13・G-02)。完成の数えには入れない */
 export const stoneAims = (data: PatchData, doc: TreeDoc): Aim[] => placedAims(data, doc);
 /** 手で付ける MOD が 1 つに決まるエッセンスの MOD (無限のエッセンスは決まらないので無し) */
 const ESSENCE_MOD = new Map<string, string | null>();

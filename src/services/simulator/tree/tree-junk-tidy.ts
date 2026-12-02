@@ -10,13 +10,13 @@ const JUNK: ReadonlySet<OutKind | "start"> = new Set(["junk", "lost"]);
 /** 外れの道の箱 = 自動の ↩ を付けない箱 (人が手を決める・同じ枠探しでだけつながる、S-190b) */
 export const junkPath = (b: TreeBox): boolean => JUNK.has(b.out);
 const open = (b: TreeBox): boolean => !b.hand && !b.back && !b.done && !b.split;
-/** 整理の後に残った、人が決める箱 (S-192 ③)。上の段から。完成を押すまで隠す外れの箱 (S-142n、idealHide) は数えない */
-export const unsetBoxes = (d: TreeDoc): string[] => Object.values(d.boxes).filter((b) => open(b) && !idealHidden(d).has(b.id)).map((b) => b.id).sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)
-/** ボタンの状態 (S-192): unset = 未設定 n つ (押す物が無い)、check = 最終チェック。整理は木を変えるたびに走るので「ハズレ整理」の状態は無い (S-201 ①) */
+/**
+ * 手・↩・分かれ目・完成 / 失敗の無い箱 (隠す外れ S-142n は外す)。並べ方 (tree-place の出たばかりの子の順) だけが使う。
+ * 未設定の数え (帯・最終チェックの鍵・合格) はこれでなく tree-unset の unsetIds (12-03 に 1 つにまとめた、辞書 F-01)
+ */
+export const bareBoxes = (d: TreeDoc): string[] => Object.values(d.boxes).filter((b) => open(b) && !idealHidden(d).has(b.id)).map((b) => b.id).sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)
+/** ボタンの状態 (S-192): unset = 未設定 n つ (押す物が無い)、check = 最終チェック。整理は木を変えるたびに走るので「ハズレ整理」の状態は無い (S-201 ①)。決めるのは use-junk-tidy (tree-unset の数え) */
 export type TidyStep = "tidy" | "unset" | "check";
-export function tidyStep(d: TreeDoc): TidyStep {
-  return unsetBoxes(d).length ? "unset" : "check";
-}
 /**
  * 完成を押した後・整理を押した後は全部グレーにして、次に押す物だけ光らせる。合格まで保つ (S-198)。開いただけの木は出さない (S-196)。
  * 木を組める画面ではいつもこの流れ (S-197。窓の幅・端末で分けない。前の「見るだけの幅では出さない」tidyOn は 11-29 に消した)

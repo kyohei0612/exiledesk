@@ -416,7 +416,7 @@ function mergeIntoDecided(data: PatchData, d: TreeDoc, decided: readonly string[
   const j = judgeMemo(data, d), depth = (id: string): number => { let n = 0; for (let b = d.boxes[id]; b?.parent; b = d.boxes[b.parent]) n++; return n; };
   for (const x of decided) {
     for (const l of Object.values(d.boxes)) {
-      if (l.id === x || l.hand || l.done || l.split || l.noAutoBack || (l.back && !l.autoBack) || !OPEN.has(l.out) || depth(l.id) !== depth(x) || !j.fitsBox(l.id, x) || !j.playsAt(l.id, x)) continue; // 打てるかは手の窓と同じ 1 本 (S-60f、11-17)
+      if (l.id === x || l.hand || l.done || l.split || l.noAutoBack || offByParent(d, l.id, j) || (l.back && !l.autoBack) || !OPEN.has(l.out) || depth(l.id) !== depth(x) || !j.fitsBox(l.id, x) || !j.playsAt(l.id, x)) continue; // 打てるかは手の窓と同じ 1 本 (S-60f、11-17)
       for (const o of Object.values(d.boxes)) if (o.autoBack && o.back === l.id) o.back = x;
       l.back = x; l.autoBack = true; l.merged = true;
     }
@@ -432,7 +432,7 @@ function mergeIntoBacked(data: PatchData, d: TreeDoc): void {
   const j = judgeMemo(data, d), depth = (id: string): number => { let n = 0; for (let b = d.boxes[id]; b?.parent; b = d.boxes[b.parent]) n++; return n; };
   const rank = (k: string | undefined): string => k?.split(";").filter((s) => s.startsWith("w:") || s.startsWith("l:")).join(";") ?? "";
   for (const l of Object.values(d.boxes)) {
-    if (!junkPath(l) || l.hand || l.back || l.done || l.split || l.noAutoBack) continue;
+    if (!junkPath(l) || l.hand || l.back || l.done || l.split || l.noAutoBack || offByParent(d, l.id, j)) continue; // × を継いだ箱はつながない (sim-rules-end D9)
     // まとめ先は木の並びで前の箱 (打ち直しの順で番号が振り直されても、削減の枠の並びが変わっても同じ、S-50f の treeOrder)
     const to = Object.values(d.boxes)
       .filter((x) => x.id !== l.id && OPEN.has(x.out) && !x.hand && !x.done && !x.split && !!x.back && !x.autoBack && depth(x.id) === depth(l.id) && rank(x.junkKey) === rank(l.junkKey) && j.fitsBox(l.id, x.id))

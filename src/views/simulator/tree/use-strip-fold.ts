@@ -4,34 +4,21 @@
  */
 import { computed, nextTick, watch, type Ref } from "vue";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
-import { backLabelOf } from "./tree-fail";
-import { tr } from "../../../i18n/lang";
-import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";
 import { foldOf, resetStripFolds, stripChains, stripFolds, stripHidden, stripOpen, toggleStripFold } from "../../../services/simulator/tree/tree-strip-fold";
 
-/** まとめた ↩ だけの箱の行 (S-142s、スイッチ foldEnds): 行き先ごとに「外れ ×2 → 再度挑戦 · 10 段目へ戻る」 */
-function endsLines(d: TreeDoc, ids: readonly string[]): string[] {
-  const by = new Map<string, string[]>();
-  for (const id of ids) { const b = d.boxes[id]; if (!b) continue; const to = backLabelOf(d, b); by.set(to, [...(by.get(to) ?? []), b.out]); }
-  return [...by].map(([to, outs]) => {
-    const words = [...new Set(outs)].map((o) => tr(...((OUT_WORDS as Record<string, readonly [string, string]>)[o] ?? [o, o])) /* 名前の表は tree-out-words (整理 ③-6) */).join(tr("・", " / "));
-    return `${words}${outs.length > 1 ? ` ×${outs.length}` : ""} → ${to}`;
-  });
-}
-export function useStripFold(doc: Ref<TreeDoc>, opened: Ref<number>, active: Ref<number>, issueBoxes: () => readonly string[], stuckAt: () => Readonly<Record<string, number>> | null) {
+export function useStripFold(doc: Ref<TreeDoc>, opened: Ref<number>, active: Ref<number>, issueBoxes: () => readonly string[]) {
   watch([opened, active], resetStripFolds, { immediate: true });
   const folds = computed(() => stripFolds(doc.value));
   const hidden = computed(() => stripHidden(doc.value, folds.value));
   /** 開いた続き (head の箱の左に「≈ 畳む」) */
   const opens = computed(() => [...stripChains(doc.value).values()].filter((f) => stripOpen.value.has(f.head)));
-  /** 札に出す数: 消去の段 n・札の下に並ぶ止まった所 m (まとめて描かない箱は数えない)・中の箱の足りない所 (S-89b) と止まりの人 (S-72) */
-  const countsOf = (head: string): { n: number; m: number; issues: number; stops: number; ends?: string[]; kind?: "frac" | "chaos" | "same"; boxes?: number; bare?: boolean } => {
-    const f = folds.value.get(head), mids = new Set(f?.mids ?? []), st = stuckAt() ?? {}, d = doc.value;
-    const m = (f?.stops ?? []).filter((id) => d.boxes[id] && !mergedAway(d, d.boxes[id]!)).length;
-    // (S-28h) ✦ の枝・同じ流れの列 (③) の札は中に置いた手の数 (boxes) と、まだ手が無いか (bare)
-    const fx = f?.kind === "frac" || f?.kind === "same" ? { kind: f.kind, boxes: f.mids.filter((id) => !!d.boxes[id]?.hand).length, bare: !d.boxes[head]?.hand } : f?.kind ? { kind: f.kind } : {};
-    return { ...fx, ends: f?.ends ? endsLines(d, f.mids) : undefined, n: f?.steps ?? 0, m, issues: issueBoxes().filter((id) => mids.has(id)).length, stops: [...mids].reduce((s, id) => s + (st[id] ?? 0), 0) };
+  /**
+   * 重ねの角に出す数: 中の箱の足りない所 (S-89b の「!」)。
+   * 古い札「消去 × n 段・止まった所 m」の数 (n・m・止まりの人・↩ の行・✦ の枝の手の数) は札ごと 12-03 に消した (sim-rules-view D17)
+   */
+  const countsOf = (head: string): { issues: number } => {
+    const mids = new Set(folds.value.get(head)?.mids ?? []);
+    return { issues: issueBoxes().filter((id) => mids.has(id)).length };
   };
   /** 寄る前に、その箱を隠している続きを開く (並べ直しの後まで待つ) */
   async function openFor(id: string): Promise<void> {

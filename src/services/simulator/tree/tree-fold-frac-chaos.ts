@@ -8,7 +8,7 @@
 import { markOf } from "./tree-ele-mark";
 import { bothOf, subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { treeOrder } from "./tree-order";
-import { flowDepth } from "./tree-flow-once";
+import { stepRow } from "./tree-step-rows";
 import type { StripFold } from "./tree-strip-fold";
 import { idealHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
@@ -65,7 +65,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
     // (S-28h ④) 写す兄弟と同じ鍵 (tree-mates の mateKeys) で組む。フラクチャーを置いた箱も親の手と名前の組で組む (オーナー 11-25「フラクチャーはおけ」)。段はこの下で足す
     const k = keys ? keys.get(b.id) ?? null : siblingKey(d, b, route ??= routeSet(d));
     if (k === null) continue;
-    const r = `${flowDepth(d, b.id)}|${k}`;
+    const r = `${stepRow(d, b.id)}|${k}`; // 段 = 左の「n 段目」(D13)
     byRow.set(r, [...(byRow.get(r) ?? []), b]);
   }
   // 浅い段から。上で畳んだ列の中の箱は下の段の組に入れない (畳みが入れ子にならない)

@@ -19,13 +19,13 @@ import { usePaneSizes } from "./use-pane-sizes";
 import { flag, type Flag } from "../../../web/release-flags";
 import { LINE } from "./use-tree-edges";
 import { laneBandW } from "./tree-lane-band";
-import { BOX_H, BOX_W, type Aim, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { BOX_H, BOX_W, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
 import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { COPY_GAP } from "../../../services/simulator/tree/tree-row-tops";
-import { annulBackBox, backSpotOf, downStack, drawnBackOf, foldCard, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulBackBox, backSpotOf, downStack, drawnBackOf, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
 import TreeBackCopy from "./TreeBackCopy.vue";
 import { copyPickOf } from "./tree-one-mod-copy";
 import { craftStage as cs } from "../../../state/craft-stage";
@@ -60,8 +60,6 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
   const r = ps.reduce((a, b) => (b.x > a.x ? b : a));
   return { x: r.x + BOX_W, y: r.y, inv: inv.value, right: true };
 };
-/** (S-28h、スイッチ foldFracChaos) 畳んだ ✦ の枝の札の MOD の名前 (後ろの数の幅は外す) */
-const fracName = (a: Aim): string => t.aimShort(a).replace(/\s*\([^()]*\)\s*$/, "");
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
 /** (S-146b ④) 乗せている同じ枠の次の手の写しの札 (その ↩ の箱の id)。戻り先の照らしはこの札だけ (箱に乗せた時は繋がる線の強調 = hoverBox、オーナー 11-30) */
@@ -113,13 +111,12 @@ const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySele
  * (11-16 オーナー「手の札と枠両方実装しないとダメじゃね」→ 11-30「手の札だけでいいこの表示は、枠の方ホバーは繋がり先が見たいから線の強調表示でいいよ」= 箱に乗せた時は出さない)
  */
 const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
-  const b = hoverCopy.value ? doc.value.boxes[hoverCopy.value] : undefined, to = b && !foldCard(sf.folds.value, b.id) ? backSpotOf(doc.value, b.id) : null; // (S-28h2) 重ねの中の戻り先は表の箱へ着ける
+  const b = hoverCopy.value ? doc.value.boxes[hoverCopy.value] : undefined, to = b ? backSpotOf(doc.value, b.id) : null; // (S-28h2) 重ねの中の戻り先は表の箱へ着ける
   if (!b || !to || to === b.id) return null;
   const p = posOf(b), q = posOf(doc.value.boxes[to]!), up = q.y < p.y, k = inv.value;
-  // (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱は戻り先と同じ枠の扱い = 緑の弧 (写しの札の下の縁から)
-  const same = annulBackBox(doc.value, b.id);
-  const arcs = [{ id: to, back: !same, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }];
-  const lit = [{ id: b.id, back: !same }, { id: to, back: !same }];
+  // (S-142s の但し書き ②、sim-rules-end D15 ⚠7 勧) ↩ の弧はいつも青 (前は枝の端の ↩ の箱を同じ枠の扱いで緑にした)
+  const arcs = [{ id: to, back: true, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }];
+  const lit = [{ id: b.id, back: true }, { id: to, back: true }];
   return { key: b.id, arcs, css: spotCss(b.id, lit, [], k) };
 };
 /** (S-201 ③、スイッチ checkCard) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
@@ -136,7 +133,6 @@ async function openTagged(k: string | undefined): Promise<void> {
   for (const id of Object.keys(f.look)) {
     // (S-201g ⑧、スイッチ annulBack) 札の無い道の箱 (↩ の先の 11 段目のカオスなど、橙) も重ねを開く = 照らしと ↩ の弧が重ねの裏に隠れない (d-c89742ab5f)
     if (!f.look[id]?.role && !(flag("annulBack" as Flag) && f.look[id]?.tone === "lap2")) continue;
-    if (foldCard(sf.folds.value, id)) { await sf.toggle(id); await nextTick(); await nextTick(); } // 畳みの頭 (×n の札で描く箱) は開いて普通の箱に
     if (!sf.hidden.value.has(id)) continue;
     // 兄弟の重ね (S-28h ④) の後ろの枠: 閉じている重ね (頭が隠れている) だけ頭を開く (×n を押したのと同じ。開いている重ねを押し直すと閉じる)
     const sts = [...sf.folds.value.values()].filter((x) => x.stack && sf.hidden.value.has(x.head));
@@ -150,7 +146,7 @@ async function openTagged(k: string | undefined): Promise<void> {
 const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const f = confirmFocus.value;
   if (!f) return null;
-  const pos = (id: string): { x: number; y: number } | null => (drawnIds.value.has(id) && doc.value.boxes[id] && !foldCard(sf.folds.value, id) ? posOf(doc.value.boxes[id]!) : null);
+  const pos = (id: string): { x: number; y: number } | null => (drawnIds.value.has(id) && doc.value.boxes[id] ? posOf(doc.value.boxes[id]!) : null);
   // (スイッチ lapTwo) 描かない箱 (重ねた先の枠など) の照らしと札は描く箱へ寄せる (↩ 先の 11 段目のカオスの「2 周目はここから」、S-201g ⑥)
   const g = LAP_TWO ? drawnLook(f.boxes, f.look, (id) => !!pos(id), (id) => sf.shownUp(id)) : { boxes: [...f.boxes], look: f.look };
   return confirmSpot(doc.value, g.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value), ...(g.look ? { look: g.look } : {}) });
@@ -194,8 +190,7 @@ const HEAD_TAG = 14;
       :delete-key-code="null" :selection-key-code="null" :multi-selection-key-code="null" :auto-pan-on-node-drag="true"
       @pane-click="onPaneClick" @node-click="onNodeClick">
       <template #node-box="{ id }">
-        <TreeStripFold v-if="foldCard(sf.folds.value, id)" :head="id" v-bind="sf.countsOf(id)" :label="sf.folds.value.get(id)?.kind === 'frac' && doc.boxes[id]?.aim ? fracName(doc.boxes[id]!.aim!) : undefined" />
-        <TreeBox v-else-if="doc.boxes[id]" :box="doc.boxes[id]!" :removable="!!doc.boxes[id]?.parent"                :selected="panel?.id === id || plus?.target === id" :back-label="backLabel(doc.boxes[id]!)" :view-only="viewOnly || hand || jt.dimOf(doc.boxes[id]!)" :gray="jt.dimOf(doc.boxes[id]!)" :guide="jt.targetOf(doc.boxes[id]!)" :settled="jt.settledOf(doc.boxes[id]!)" :glow="glowOf(doc.boxes[id]!) || plus?.target === id" :plus-far="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!) ? 1 / zoomRest : undefined" :swamp="tr100.result.value?.loopAt?.[id] ? Math.max(1, 1 / zoomRest) : 0" :issue="issueOf(doc.boxes[id]!)" :inv="inv" :plus-hit="plusHit" :bands="bd.bandsFor(id)" @quit="bd.onQuit(id)" :band-on="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!)" @band="(x, e) => (viewOnly ? (panel = { kind: 'hand', id: x }) : bd.onBand(x, e))"                @drag="startDrag(doc.boxes[id]!, $event)" @aim="onAim(doc.boxes[id]!)" @plus="(k, e) => onPlus(doc.boxes[id]!, k, e)" @remove="removeHandOf(id)"
+        <TreeBox v-if="doc.boxes[id]" :box="doc.boxes[id]!" :removable="!!doc.boxes[id]?.parent"                :selected="panel?.id === id || plus?.target === id" :back-label="backLabel(doc.boxes[id]!)" :view-only="viewOnly || hand || jt.dimOf(doc.boxes[id]!)" :gray="jt.dimOf(doc.boxes[id]!)" :guide="jt.targetOf(doc.boxes[id]!)" :settled="jt.settledOf(doc.boxes[id]!)" :glow="glowOf(doc.boxes[id]!) || plus?.target === id" :plus-far="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!) ? 1 / zoomRest : undefined" :swamp="tr100.result.value?.loopAt?.[id] ? Math.max(1, 1 / zoomRest) : 0" :issue="issueOf(doc.boxes[id]!)" :inv="inv" :plus-hit="plusHit" :bands="bd.bandsFor(id)" @quit="bd.onQuit(id)" :band-on="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!)" @band="(x, e) => (viewOnly ? (panel = { kind: 'hand', id: x }) : bd.onBand(x, e))"                @drag="startDrag(doc.boxes[id]!, $event)" @aim="onAim(doc.boxes[id]!)" @plus="(k, e) => onPlus(doc.boxes[id]!, k, e)" @remove="removeHandOf(id)"
           @clear-back="t.edit((d: TreeDoc) => clearBack(d, id))" @done="onDone(doc.boxes[id]!)" @fail="onFail(doc.boxes[id]!)"
           @note="panel = { kind: 'note', id }" @base="t.goalPage.value = 1" @issue="openIssues" @back-go="goBack(doc.boxes[id]!)" @checked="t.edit((d: TreeDoc) => { delete d.boxes[id]!.check; })" @hover="(on) => (hoverBox = on ? id : hoverBox === id ? null : hoverBox)" />
       </template>

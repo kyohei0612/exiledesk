@@ -24,7 +24,7 @@ import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./Tree
 import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./TreeAimRows.vue"; import TreeAimOrNote from "./TreeAimOrNote.vue";
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
-import { RESULT, RESULT_CAT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same";
+import { RESULT, RESULT_CAT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
 import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { goneOn } from "./tree-row-tags"; import { flag, type Flag } from "../../../web/release-flags"; import { aimedMiss } from "../../../services/simulator/tree/tree-miss"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
@@ -274,6 +274,7 @@ const kind = computed((): HandKind | null => (hand.value ? kindOf(hand.value) : 
 const resultText = computed((): [string, string] | null => {
   const h = hand.value, k = kind.value;
   if (!h || !k) return null;
+  const ns = noSampleText(h); if (ns) return ns; // 手ごとの決まった形 (ルーン・フラックス・ヒネコラ = 打った後 1 つ、神 = 以上 / 未満。A28・tree-no-sample)
   if (shownOnly.value === undefined) return ["…", "…"]; // 数えている間は組み直さない (S-71e ①)
   const alt = RESULT_NO_LOST[k];
   if (k === "quality" && (h.quality ?? 0) > 0) return RESULT_CAT;

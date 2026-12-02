@@ -15,7 +15,7 @@ import { bandsTogether } from "./tree-band";
 import { keepOrder, type KeptOrder } from "./tree-place-order";
 import { wideOrder, wideX } from "./tree-place-wide";
 import { frontOf, keptHasOrder, takeFront } from "./tree-front-path";
-import { unsetBoxes } from "./tree-junk-tidy";
+import { bareBoxes } from "./tree-junk-tidy";
 import { linkTargets } from "./tree-strip-fold";
 import { lanePath } from "./tree-ideal-first";
 import { flowScope } from "./tree-flow-once";
@@ -40,7 +40,7 @@ function placeRaw(d: TreeDoc, heightOf: (id: string) => number, chipW?: (id: str
   const memo = new Map<string, string[]>();
   // (S-142k、スイッチ treeTidyOnDone) 組んでいる間に手を置いて新しく出た子の枠は、出た瞬間に 狙いどおり (当たり) → 未設定 → 残り (自動の ↩ など決まった物) の順。
   // 開いた時・並べ直しの時 (控えが空) と、もうある箱 (控えのある親) は今の順のまま (11-13 オーナー「狙い通りが一番左やね枝出る内の」「その次未設定って感じで」)
-  const fresh = keptHasOrder(kept), unset = fresh ? new Set(unsetBoxes(d)) : null;
+  const fresh = keptHasOrder(kept), unset = fresh ? new Set(bareBoxes(d)) : null;
   const freshOrder = (ks: string[]): string[] => { const g = (k: string): number => (d.boxes[k]?.out === "hit" ? 0 : unset!.has(k) ? 1 : 2); return ks.map((k, i) => ({ k, i })).sort((a, z) => g(a.k) - g(z.k) || a.i - z.i).map((x) => x.k); };
   const kidsOf = (id: string): string[] => {
     let ks = memo.get(id);

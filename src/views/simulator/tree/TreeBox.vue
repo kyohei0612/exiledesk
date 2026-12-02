@@ -9,7 +9,7 @@ import { useArmed } from "../../../utils/use-armed";
 import { useDismiss } from "../../../utils/use-dismiss";
 import { subtree } from "../../../services/simulator/tree/tree-model";
 import Icon from "../../../components/ui/Icon.vue";
-import { mergedAway, mergedInto } from "../../../services/simulator/tree/tree-merge-open";
+import { mergedAway, mergedInto, mergedSameRow } from "../../../services/simulator/tree/tree-merge-open";
 import StageItemCard from "../../../components/for-share/item/StageItemCard.vue";
 import { craftStage as s } from "../../../state/craft-stage";
 import { boxCardOf } from "./box-card";
@@ -30,10 +30,11 @@ import { cantHandOf } from "../../../services/simulator/tree/tree-frame-check";
 import { LINE_Y } from "../../../services/simulator/tree/tree-row-tops";
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
 import { pointsOnly } from "../../../services/simulator/tree/tree-same";
-import { annulBackBox, drawnBackOf, openBox } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulBackBox, drawnBackOf, unsetBox } from "../../../services/simulator/tree/tree-strip-fold";
 import { backAllOn } from "../../../services/simulator/tree/tree-last-one";
 import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
 import { doneOffered } from "./tree-hand-done";
+import { doneShownOf, parentCantOf } from "../../../services/simulator/tree/tree-done-rule";
 
 const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (S-191・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
@@ -95,10 +96,10 @@ const unset = computed(() => !!props.issue);
 /** スタートの箱も結果の箱と同じアイテムカード (レアリティの色・名前・MOD の行、✦ はフラクチャーの印。10-28 夜オーナー「スタートもアイテムカードで表示させてくれツリー」、スイッチ startCard) */
 /** この箱の手が代表の品に打てない理由 (保存から開いた木に残った手、S-107c)。親の手が打てない箱は結果が作れていないので「完成」の印を出さない */
 const cantHand = computed(() => (s.data.value && props.box.hand ? cantHandOf(s.data.value, sd.doc.value, props.box.id) : null));
-const parentCant = computed(() => !!s.data.value && !!props.box.parent && !!cantHandOf(s.data.value, sd.doc.value, props.box.parent));
+const parentCant = computed(() => parentCantOf(s.data.value, sd.doc.value, props.box.id)); // 完成の判定は tree-done-rule 1 か所 (sim-rules-end B10)
 // 「完成にする」を出す箱 (S-54: 当たり・分かれ目・打った後か、見本が完成形を満たす箱。完成にした箱は外すために出す)
 const canDone = computed(() => props.box.done === "main" || doneOffered(sd.doc.value, props.box.id));
-const doneShown = computed(() => !!props.box.done && !(props.box.done === "main" && parentCant.value));
+const doneShown = computed(() => doneShownOf(props.box, parentCant.value));
 /** 箱のカード (見本 → 値を揃える → 札、box-card の 1 本。スマホの道の画面はエッセンスの行を名前で) */
 const sampled = computed(() => (s.data.value ? boxCardOf(s.data.value, sd.doc.value, props.box.id, { box: props.box, routeNames: props.routeNames }) : null));
 const sample = computed(() => sampled.value?.sample ?? null);
@@ -107,11 +108,13 @@ const cardDoomed = computed((): readonly string[] => { const d = s.data.value, i
 const cardItem = computed(() => sampled.value?.item ?? null);
 /** (S-51g) 同じ中身の本体を指すだけの箱 (手・完成・下が無く ↩ だけ) は中身を描かず札だけ (畳めずに残った時)。中身を描くのは本体の 1 箱 */
 const ptrOnly = computed(() => { const b = props.box; return pointsOnly(b) && b.back !== RESTART && b.back !== MATCH && !annulBackBox(sd.doc.value, b.id); }); // (S-28n ③) 消去の戻る枝の箱は中身も描く
-/** (S-28n ④、スイッチ backAll) 下に戻り先の緑の札 (TreeBackCopy。戻り先に手がある時だけ、無ければ戻る箱も戻り先も未設定) が出る戻る箱 = 緑文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
+/** (S-28n ④、スイッチ backAll) 下に戻り先の青の札 (TreeBackCopy。戻り先に手がある時だけ、無ければ戻る箱も戻り先も未設定) が出る戻る箱 = 青文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
 /** (S-142s3、スイッチ boxHandOff) 箱に × を出さない (オーナー 11-29「枠にはばつもいらない」)。箱を消すのは親の手の札の窓の「この手を消す」、戻りの矢印を外すのは同じ窓の「戻りを外す」(TreeBackClear) */
 const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
-/** (S-28n ④ ⑤、② 用語の「戻る箱の表」の完成の行) 戻り先が完成の箱 (手が無い) の戻る箱 = 緑の「↩ n 段目へ戻る」の代わりに「→ 完成」 (オーナー 12-02「完成にしようかそこ」)。失敗の箱へ戻る時は今の緑の行のまま */
-const backDone = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); const t = to ? d.boxes[to] : null; return !!(t && t.done === "main" && !t.hand); });
+/** (S-28n ④ ⑤、sim-rules-end D14 ⚠7 勧) 戻り先が完成の箱 (手が無い) の ↩ の箱 = 「↩ n 段目へ戻る」の代わりに金の「→ 完成」 (オーナー 12-02「完成にしようかそこ」)。戻る箱だけでなくどの ↩ の箱でも。失敗の箱へ戻る時は今の ↩ の行のまま */
+const backDone = computed(() => { const d = sd.doc.value, to = drawnBackOf(d, props.box.id); const t = to ? d.boxes[to] : null; return !!(t && t.done === "main" && !t.hand); });
+/** (sim-rules-end D15・辞書 F-04 ⚠7 勧) ↩ の字は青。緑は同じ段のまとめ (→ 同じ枠へ) と当たりどうしの統合だけ */
+const backGreen = computed(() => { const d = sd.doc.value, b = props.box, t = b.back ? d.boxes[b.back] : undefined; return mergedSameRow(d, b) || (b.out === "hit" && t?.out === "hit"); });
 /** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
 const runeNames = computed(() => (props.box.out !== "start" ? (cardItem.value?.augments ?? []).map((a) => tr(a.ja, a.en)).join(" · ") : ""));
 /** ヒネコラで持っている所は枠を紫に (S-39、開発版だけ。11-05 オーナー「枠を紫にしようかヒネコラで持ってる挙動」): hold = ヒネコラの結果の箱 (手は「持つ」)、seenOut = そこに持った手の結果の箱 */
@@ -159,7 +162,7 @@ const doneText = computed(() => (props.box.done === "fail" ? tr("失敗 (ここ�
 // 戻りのある箱からも伸ばせる (手を付けると戻りは外れる = setHand。前は × で戻りを外さないと＋が出なかった、10-26 失敗時の挙動の洗い出しの 2)
 // 戻り先 (↩ 戻る・再度挑戦) か「→ 同じ MOD 群のため統合」が付いた箱は次の手を付けない = 下と横の ＋ を出さない。× で外すと戻る (10-26 夜オーナー「共存はしないだろここ」)
 /** ＋ を出す箱 = 未設定の箱 (sim-tree.md ② 用語の「未設定」、最終チェックの未設定と同じ openBox。完成を外せばまた出る) */
-const free = computed(() => openBox(sd.doc.value, props.box.id));
+const free = computed(() => unsetBox(sd.doc.value, props.box.id));
 /** 上の帯の「まとめる」で箱を選んでいる間の見え方 (use-tree-join.ts。箱ごとの「まとめる」は 10-26 に外した = 引いた時に箱の外へ溢れた、オーナー「拡大バグ」) */
 const jl = computed(() => joinLook(sd.doc.value, props.box.id));
 const join = useTreeJoin();
@@ -314,7 +317,7 @@ const plusModTitle = computed(() => (!flag("startFar")
       <template v-if="box.back && !copyBelow && !free">
         <!-- 戻り先の札: 乗せると戻りの線が出て戻り先が光る、押すとそこへ寄る (線は既定で引かない、10-22) -->
         <!-- × (戻りを外す) は文のすぐ右隣 (10-26 夜オーナー「バツはその行動のすぐ隣が良いな」。前は札が伸びて × は右端だった) -->
-        <button type="button" data-tree-back-tag :data-tree-back-done="backDone || undefined" class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left" :class="[quiet ? '!pointer-events-none' : '', backDone ? 'text-amber-100 hover:bg-amber-300/15' : 'text-[#9fe3b4] hover:bg-[#6fd08c]/15']" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
+        <button type="button" data-tree-back-tag :data-tree-back-done="backDone || undefined" class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left" :class="[quiet ? '!pointer-events-none' : '', backDone ? 'text-amber-100 hover:bg-amber-300/15' : backGreen ? 'text-[#9fe3b4] hover:bg-[#6fd08c]/15' : 'text-[#a3e6ef] hover:bg-[#5fd0e0]/15']" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
           @pointerenter="emit('backHover', true)" @pointerleave="emit('backHover', false)" @focus="emit('backHover', true)" @blur="emit('backHover', false)" @click.stop="!quiet && emit('backGo')"><span class="min-w-0 break-words">{{ backDone ? tr("→ 完成", "→ Done") : `${boxArrow(sd.doc.value, box.id)} ${backLabel}` }}</span></button>
         <button v-if="!quiet && !boxHandOff()" type="button" class="nodrag -mr-1 flex size-6 items-center justify-center rounded opacity-60 hover:bg-white/10 hover:opacity-100" :title="tr('戻りの矢印を外す', 'Remove the return arrow')" @click.stop="emit('clearBack')"><Icon name="x" class="size-3" /></button>
       </template>
@@ -322,8 +325,8 @@ const plusModTitle = computed(() => (!flag("startFar")
         <!-- 当たりの箱は「↩ 戻る」を出さない (次の手は＋、10-26 オーナー「狙いがついたら再挑戦おかしくね、狙いついたらシンプルにプラスボタンじゃない？」) -->
         <!-- 当たりの箱の次どうするか = まとめる (横にまとめられる箱がある時だけ。無ければ＋だけ、10-26 オーナー「そこに表示させるとしたらまとめるボタンかな、まぁ原則プレフィックスとサフィではまとめれないけどこれはルール化してもええよな」) -->
         <button v-if="canDone" type="button" class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-amber-400/40 px-1.5 text-amber-200 hover:border-amber-300" @click.stop="emit('done')" :title="doneText">{{ (k > 1 || (box.anyOf?.length ?? 0) > 1) && !box.done ? tr("完成", "Done") : doneText }}</button>
-        <!-- 失敗 (ここで終わり): 外れ MOD が固定された枝など、続けない結果の箱 (10-28 オーナー) -->
-        <button type="button" data-tree-box-fail class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-rose-400/40 px-1.5 text-rose-200 hover:border-rose-300" :title="tr('ここで終わり (回す時はここに着いた人を失敗と数える)', 'End here (runs that arrive here count as failed)')" @click.stop="emit('fail')">{{ box.done === "fail" ? tr("失敗を外す", "Undo fail") : tr("失敗", "Fail") }}</button>
+        <!-- 失敗 (ここで終わり): 外れ MOD が固定された枝など、続けない結果の箱 (10-28 オーナー)。↩ の先が未設定の戻る箱には出さない (押しても何も起きない、sim-rules-end B6 ⚠10 勧) -->
+        <button v-if="!box.back" type="button" data-tree-box-fail class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-rose-400/40 px-1.5 text-rose-200 hover:border-rose-300" :title="tr('ここで終わり (回す時はここに着いた人を失敗と数える)', 'End here (runs that arrive here count as failed)')" @click.stop="emit('fail')">{{ box.done === "fail" ? tr("失敗を外す", "Undo fail") : tr("失敗", "Fail") }}</button>
         <!-- 外れ・狙いが消えたの行き先に一番使う手 (オーナー 10-22): 当たりのどれかが付くまでカオス -->
       </template>
       <!-- 右下: ✎ (メモ) と この当たりを消す ✕ (前は枠の中の 1 行目、10-26 夜オーナー「今のバツの所にメモマークあれば」) -->

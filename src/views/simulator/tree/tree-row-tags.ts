@@ -29,7 +29,7 @@ import type { RowTag } from "../../../components/for-share/item/stage-item-row-t
 import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
-import { chosenFamilies, chosenFamilyOf, familyMarkOn } from "../../../services/simulator/tree/tree-family-mark";
+import { chosenFamilies, chosenFamilyOf } from "../../../services/simulator/tree/tree-family-mark";
 import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { namedModIdsOf, rowVerdictOf, type RowVerdict, type Scene } from "../../../services/simulator/tree/tree-row-verdict"; // 行の札は表 1 枚 (S-33n9)
 
@@ -51,10 +51,10 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
 /** (S-27h) スイッチ goneTag (読むのはここ 1 か所) */
 export const goneOn = (): boolean => flag("goneTag");
 /** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h、スイッチ goneTag) */
-// (S-33e3 ④、スイッチ simFamily) 名前の行は外れの色 (オレンジ) にし、「消えてもいい」は名前の後ろの小さい印 (after) に (名前は替えない)
+// (S-33e3 ④) 名前の行は外れの色 (オレンジ) にし、「消えてもいい」は名前の後ろの小さい印 (after) に (名前は替えない。スイッチ simFamily は 12-03 に片付け)
 export const goneTag = (mt: string, why?: string): RowTag => {
   const title = why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`);
-  return familyMarkOn() ? { text: mt, tone: "bad", replace: true, title, after: { text: tr("消えてもいい", "May go"), rgb: "252,211,77", title } } : { text: tr("消えてもいい", "May go"), tone: "warn", title };
+  return { text: mt, tone: "bad", replace: true, title, after: { text: tr("消えてもいい", "May go"), rgb: "252,211,77", title } };
 };
 /**
  * 名前を出す MOD の文 (ネームドの行・「消えてもいい」・「同じ系統」の札と説明、手の窓の選べる行)。「いずれか」の元素耐性 (取った当たり・系統の余分) は

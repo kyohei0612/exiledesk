@@ -14,7 +14,8 @@ import { applyCurrency, freshItem, modListFor, mulberry32, RUNES, socketCapOf, t
 import { craftStage } from "../src/state/craft-stage";
 import { aimHeldOn } from "../src/services/simulator/tree/tree-aim";
 import { effectOf, isBone, TREE_CATALYSTS } from "../src/services/simulator/tree/tree-hands";
-import { addHit, aimKey, newTree, setAim, setBack, setDone, startRarity, type Aim, type SplitWhen, type TreeDoc } from "../src/services/simulator/tree/tree-model";
+import { setDone } from "../src/services/simulator/tree/tree-done-rule";
+import { addHit, aimKey, newTree, setAim, setBack, startRarity, type Aim, type SplitWhen, type TreeDoc } from "../src/services/simulator/tree/tree-model";
 import { addSplitRow, setSplit, setSplitWhen } from "../src/services/simulator/tree/tree-model-ops";
 import { toggleMemoAim } from "../src/services/simulator/tree/tree-memo";
 import { aimsOf, handProblem, sampleOf } from "../src/services/simulator/tree/tree-sample";

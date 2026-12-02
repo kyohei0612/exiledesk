@@ -13,7 +13,7 @@ import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sampl
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
 import { isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
 import { essenceModsOf, midAims, isRevealHand, revealedOf, revealHitOf, veilKeep, veilPick } from "./tree-veil";
-import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick";
+import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick"; import { noSampleOuts } from "./tree-no-sample";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
@@ -334,14 +334,15 @@ export function holdBefore<T>(fn: () => T, counts: boolean): T {
 }
 function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null, extra: readonly Aim[]): BoxOut[] | null {
   // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)
-  // (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた は確定の箱を作らず、下のいつもの結果へ)
-  // (S-41b、スイッチ startShape) 印の無い木のフラクチャー: 外れの箱を作らず、☑ (狙い無しは固定されうる完成の狙い) ごとの当たりの箱だけ
-  if (noMarkFrac(doc, h)) { const its = Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item); const l = (h.free ? fracFreeOuts(data, doc, its).aims : extra.filter((a) => its.some((it) => sureFracOuts(data, doc, it, h, [a]).length))).map((aim) => ({ out: "hit" as OutKind, aim })); if (l.length) return l; }
-  if (sureFracOn(doc, h)) { const aim = sureFracAim(data, doc, sampleOf(data, doc, boxId, 1).item, h); if (aim) return [{ out: "hit", aim }]; }
-  // 印の無い木の狙い無しのフラクチャー: 固定されうる MOD ごとの箱 (「〇〇がフラクチャーされた場合」。スイッチ fracPick)
-  if (fracFree(doc, h)) { const f = fracFreeOuts(data, doc, Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item)); const l = [...f.aims.map((x) => ({ out: "hit" as OutKind, aim: x })), ...f.junk.map((k) => ({ out: "junk" as OutKind, aim: null, junkKey: k }))]; return l.length ? l : null; }
-  // 目標の数値を決めた神 (S-202): 目標の以上 / 未満 (届く割合が 0 か 1 の側は無し)
-  if (isDivineAim(h)) { const it = sampleOf(data, doc, boxId, 1).item; return divineOuts(data, it, h); }
+  // (S-41b、スイッチ startShape) 印の無い木のフラクチャー: 外れの箱を作らず、☑ (狙い無しは固定されうる完成の狙い = 「〇〇がフラクチャーされた場合」) ごとの当たりの箱だけ
+  // フラクチャーの手は当たりだけ (H3・hand-table A26、オーナー 12-03 決 G-01): 当たりが 0 (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた) でも
+  // 下のいつもの数え上げ (外れの箱が出る) に落とさず null。当たり 0 の時に手の窓で断るかは今のまま。
+  // 例外 H4: 狙い無しで固定されうる完成の狙いが 1 つも無い品は、外れ MOD の側の枝 (「外れ MOD がフラクチャーされた場合」) だけ
+  if (noMarkFrac(doc, h)) { const its = Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item); const f = h.free ? fracFreeOuts(data, doc, its) : null; const l = (f ? f.aims : extra.filter((a) => its.some((it) => sureFracOuts(data, doc, it, h, [a]).length))).map((aim) => ({ out: "hit" as OutKind, aim })); if (l.length) return l; return f?.junk.length ? f.junk.map((k) => ({ out: "junk" as OutKind, aim: null, junkKey: k })) : null; }
+  if (sureFracOn(doc, h)) { const aim = sureFracAim(data, doc, sampleOf(data, doc, boxId, 1).item, h); return aim ? [{ out: "hit", aim }] : null; }
+  if (effectOf(h.currency) === "fracture") return null;
+  // 目標の数値を決めた神 (S-202): 目標の以上 / 未満 (届く割合が 0 か 1 の側は無し)。見本が無ければ以上 / 未満の 2 枝 (A28、tree-no-sample)
+  if (isDivineAim(h)) { const smp = sampleOf(data, doc, boxId, 1); return smp.note === "none" || smp.note?.startsWith("cant:") ? noSampleOuts(h) : divineOuts(data, smp.item, h); }
   // 骨を未発現のまま (狙い無し) は下の未発現の所で「未発現の冒涜が付いた」1 つに
   // 狙い無しは「打った後」1 つ (手の種類の箱) の間は付いた側ごとの「打った後」(S-65)
   const freeSide = !!h.free && !veilKeep(h);
@@ -443,8 +444,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   // もう持っている狙いがもう一度付く道は数えない (S-24。起きない当たりの箱が出た)
   const unheldAim = (a: Aim): boolean => smps.some((s) => !aimHeldOn(data, s.item, a, { sameText: true }));
   if (veiled) return [...extra.filter(unheldAim).map((a) => ({ out: "hit" as OutKind, aim: a })), ...vs("junk"), ...(veiledLost ? veiledLostOuts() : [])];
-  // ✦ の木のフラクチャーも結果は全部箱にする (S-43 の「✦ の当たりだけ箱、外れは費用に足す」は 11-05 撤回。回す時は素のフラクチャーで ✦ の無い MOD も固定されうるのに、
-  // 箱が無く行き先無しになっていた = 枝の外れ探しの rowFracStar b9、11-06。S-200 ①)
+  // (フラクチャーの手はここへ来ない = 上で当たりだけ返す。外れは箱にせず費用で数える、S-41b・H3)
   // 名前の印の MOD が消えた鍵 (n:) は、同じ種類・同じ残りの鍵で消えなかった結果も並ぶ時だけ残す (1 通りなら外して今の箱のまま = 保存した木の決めを崩さない、S-65b2)
   const bare = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutNamed(e).junkKey ?? ""}`;
   // 当たりの側の鍵 (S-65e) は、同じ狙い (MOD と段) で 2 通り以上の時だけ残す (1 通り = 付く側で形が決まる手は今の箱・保存の札のまま)
@@ -460,7 +460,8 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   if (!list.length && rawLost) return [...(freeSide ? [{ out: "any" as OutKind, aim: null }] : [...extra.filter(unheldAim).map((a) => ({ out: "hit" as OutKind, aim: a })), { out: "junk" as OutKind, aim: null }]), { out: "lost", aim: null }];
   // 足す・入れ替える手が外れだけの時も外れ (と消えた) だけ = 箱の下はエンジンの結果と同じ (S-21、11-06 オーナー「直すのはいいけど」。前はまだ付いていない狙いがあると
   // 手の種類の箱へ逃がし、MOD を選ぶ当たりの箱を作ったが、エンジンではどの狙いも付かないので誰も来ない箱だった = 乱数の確かめの高貴のずれ)
-  return list.length ? list : null;
+  // 見本が無い・数え上げられない時は手ごとの正しい形 (骨の ☑ なし = 打った後 1 つ など、A28・tree-no-sample)。決まりの無い手は null (手の種類の箱)
+  return list.length ? list : noSampleOuts(h);
 }
 
 /** ✦ 以外の MOD の数 (全部消えてよい消去では全部外れ MOD) */

@@ -282,8 +282,7 @@ export const MATCH_BACK = "match";
 /** 結果の箱の並び (手の種類ごとに必ず付く物) */
 const OUTS_OF: Record<HandKind, OutKind[]> = {
   add: ["hit", "junk"],
-  // フラクチャー: 印の狙いが ✦ になった (当たり、札 = その狙い) だけ。必ず印の狙いを固定する
-  // (前の「外れは費用で数える」= 10-24 オーナー「2 回外れて 1 回当たり」の費用の足し方は撤回済み。外れの箱を既定でも作るかはまだ決めていない。前の FRACTURE_MISS は 11-05 に外した)
+  // フラクチャー: 狙いが ✦ になった (当たり、札 = その狙い) だけ。外れの箱は作らず費用 (3 回分) で数える (S-41b・H3、オーナー 12-03 決 G-01)
   fracture: ["hit"],
   remove: ["junkGone", "lost"],
   swap: ["hit", "lost", "junk"],
@@ -362,8 +361,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   const outsOf: OutKind[] = kind === "quality" && (hand.quality ?? 0) > 0 ? ["any"] : OUTS_OF[kind];
   // 消せる狙いを持って着く人がいなければ「狙いが消えた」は起きない (10-24 モンキー初めての人の回 6)
   const noLost = !only && outsOf.includes("lost") && outsOf.length > 1 && !hold();
-  // 印の無い木の乱数のフラクチャー (hand.pick) は当たり + 外れ (どの MOD が固定されるかは乱数。起こりうる結果が取れない時の既定、要望 8a159e29)
-  const want = only ? OUT_ORDER.filter((k) => only.some((o) => o.out === k)) : hand.pick === "random" ? (["hit", "junk"] as OutKind[]) : noLost ? outsOf.filter((k) => k !== "lost") : outsOf;
+  // 印の無い木の乱数のフラクチャー (hand.pick) も当たりだけ (起こりうる結果が取れない時の既定。外れの箱は作らない = H3、前は当たり + 外れ、要望 8a159e29)
+  const want = only ? OUT_ORDER.filter((k) => only.some((o) => o.out === k)) : hand.pick === "random" ? (["hit"] as OutKind[]) : noLost ? outsOf.filter((k) => k !== "lost") : outsOf;
   // 「2 つとも付いた」の当たり (鍵 a:、S-22d) は狙いの一覧に入れず、下で鍵ごとの箱にする (入れると同じ狙いの鍵の無い箱が 2 つできた)
   // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = S-210 の枝の突き合わせ、11-22)
   if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length) aims = hs; }
@@ -402,8 +401,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   const bothHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && bothOf(o.junkKey).length > 0 && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey) === i);
   const bothBoxes = (): string[] => bothHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; });
   b.outs = want.flatMap((k) => (k === "hit" && swapHits.length ? [...plainHits(), ...swapHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; })] : k === "hit" && groups.length ? [...groups.flatMap(hitBoxesOf), ...bothBoxes()] : k === "hit" && bothHits.length ? bothBoxes() : k !== "hit" && keysOf(k).length ? keysOf(k).map((jk) => { const j = mk(d, k, id); j.junkKey = jk; return j.id; }) : [mk(d, k, id).id]));
-  // 消去の結果 (外れが消えた) も外れの道なので自動の ↩ を付けない (S-190b、11-04 オーナー「はい、未設定にして」)。
-  // 前は外れが消えた → 外れの前の箱 (S-50d の残り)・全部消えてよい消去 → 回す時に形の合う箱 (MATCH_BACK、S-28d)
+  // ここでは ↩ を付けない。消去の結果 (外れが消えた) は狙い無しの手の結果と同じ扱いで外れの道に入れず、同じ中身の手のある箱への自動の ↩ は後の見直しが付ける (S-28f・D16、sim-rules-end D1)
   if (kind === "free") addHits(d, b, aims, order);
   if (kept) graftOuts(d, b, kept);
 }
@@ -482,30 +480,20 @@ export function setAim(d: TreeDoc, id: string, aim: Aim | null): void {
   if (b && b.out === "hit") { b.aim = aim ? { ...aim } : null; delete b.anyOf; }
 }
 
-/** 戻りの矢印 (to = null で外す)。次の手のある箱・自分自身へは張らない */
+/** 戻りの矢印 (to = null で外す)。次の手のある箱・分かれ目の箱 (sim-rules-end D11 ⚠17 勧) からは張らない、自分自身へも張らない */
 /** auto = 整理が自動で外した時 (人の × の印 noAutoBack を立てない = 次の手の時にまた候補を探す、S-50e 11-17) */
 export function setBack(d: TreeDoc, id: string, to: string | null, auto = false): void {
   const b = d.boxes[id];
   if (!b || b.out === "start" || b.hand) return;
-  if (to && (to === id || !d.boxes[to])) return;
+  if (to && (to === id || !d.boxes[to] || b.split)) return;
   if (!to && b.back && !auto) b.noAutoBack = true;
   if (to) delete b.noAutoBack;
   b.back = to;
   delete b.autoBack; delete b.merged; delete b.handBack;
-  if (to) { b.done = null; delete b.split; }
+  if (to) b.done = null;
 }
 
-/** 完成・失敗の印 (次の手・戻りの矢印とは一緒に持たない) */
-export function setDone(d: TreeDoc, id: string, v: TreeBox["done"]): void {
-  const b = d.boxes[id];
-  if (!b || b.hand || b.back || b.split) return;
-  // 完成を付けられる箱 (当たり・分かれ目・打った後か、見本が完成形を満たす箱 = 種類を問わない、S-54) は見本を見る側 (画面の doneOffered) が決める。ここはスタートだけ断る
-  if (v && b.out === "start") return;
-  if (!v && (b.done || b.autoDone)) b.noAutoDone = true; else if (v) delete b.noAutoDone; // 自動の完成は手を置く前に一度外れている (clearAutoDone) ので印 autoDone も見る
-  b.done = v; delete b.autoDone;
-  if (v === "main") { for (const o of Object.values(d.boxes)) if (o !== b && !o.done) delete o.doneNow; b.doneNow = true; } // 前に外した完成の印 (doneNow だけ残った箱) は消す = 完成を外した後の道 (S-142i) は一番新しく外した箱から (11-13 最終チェック 11: 2 回外すと古い道に戻った)
-}
-
+// 完成・失敗の印 setDone は完成の判定の置き場 tree-done-rule.ts へ移した (sim-rules-end B10、12-03)
 // 箱の配置の小物 (並べ直す・空ける・押す・ずらす・外枠) は tree-model-layout.ts に分けた (1 ファイル 500 行まで、10-28)。呼ぶ所はここから
 export { boundsOf, moveBox, shift } from "./tree-model-layout";
 // ✦ の印・スタートのレアリティ・新しい木は tree-model-start.ts に分けた (11-16 整理 ③)。呼ぶ所はここから

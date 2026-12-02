@@ -1,10 +1,10 @@
 /**
  * tree-frac-pick.ts — ✦ の印の無い木の乱数のフラクチャーの分け方 (10-27 夜オーナー「フラクチャーの場合、未設定なら外れなんて無いよな」「● MOD 名がフラクチャーの場合って記載しないとな」、スイッチ fracPick)。
  * ほかの手と同じく「狙う MOD」の ☑ と狙い無しを選べる:
- *   - 狙い無し (既定): 固定後の形が同じ物どうしで 1 枝 = 固定されうる完成の狙いは 1 つずつ「〇〇がフラクチャーされた場合」、外れ MOD は中身で分けず側と種類ごとに
- *     「外れ MOD がフラクチャーされた場合」(オーナー「1 MOD 3 つなら 3 枝しかできん」「外れ 2 つは同じ側・同じ種類なので固定後の形が同じ」)。
- *     どれが固定されるかはエンジンの乱数のまま (行ごとに等しく、同じ枝の行は足す)
- *   - ☑ あり: ☑ の MOD が固定された = 当たり、ほかが固定された = 外れ (今までの fracRandom の形)
+ *   - 狙い無し (既定): 固定されうる完成の狙いは 1 つずつ「〇〇がフラクチャーされた場合」の当たりの箱
+ *   - ☑ あり: ☑ の MOD が固定された = 当たりの箱
+ *   外れ MOD が固定された結果は箱を作らず費用で数える (S-41b・sim-rules-hand H3、オーナー 12-03 決 G-01。前は「外れ MOD がフラクチャーされた場合」の箱を側ごとに作った)。
+ *   junkKeyOf (外れの枝の鍵) は回す時の分け・古い保存の箱の見本の引き当てに残す
  */
 import { aimHits, unfracturable, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
@@ -23,13 +23,14 @@ export function newlyFractured(before: StageItem, after: StageItem): StageMod | 
 /** 固定されうる MOD (✦ と、エンジンの unfracturable = 未発現・冒涜で付いた物は固定されない) */
 const fixable = (data: PatchData, it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !unfracturable(data, it, m));
 /**
- * 狙い無しの枝: 見本のどれかで固定されうる完成の狙い (完成形の段、完成形の設定の順) と、固定されうる外れ MOD の側と種類 (外れの枝の鍵)
+ * 狙い無しの枝: 見本のどれかで固定されうる完成の狙い (完成形の段、完成形の設定の順)。外れ MOD の枝は作らない (H3)。
+ * ただし固定されうる完成の狙いが 1 つも無い品は、外れ MOD の側の枝 (題「外れ MOD がフラクチャーされた場合」) だけ作る (H4 の例外)
  */
 export function fracFreeOuts(data: PatchData, doc: TreeDoc, items: readonly StageItem[]): { aims: Aim[]; junk: string[] } {
   const goals = doc.memoAims ?? [];
   const aims = goals.filter((a) => items.some((it) => aimHeldOn(data, { ...it, prefixes: fixable(data, it).filter((m) => m.side === "prefix"), suffixes: fixable(data, it).filter((m) => m.side === "suffix") }, a, { sameText: true }))).map((a) => ({ modId: a.modId, tier: a.tier }));
+  if (aims.length) return { aims, junk: [] };
   const isGoal = (m: StageMod): boolean => goals.some((a) => aimHits(m, aimTargetOf(data, a), { data, sameText: true }));
-  // 外れは固定後の形 (側と種類) が同じ物どうしで 1 枝 (10-27 夜オーナー「外れ 2 つは同じ側・同じ種類なので固定後の形が同じ」)。並びはプレ → サフィ、普通 → エッセンス
   const junk = new Set<string>();
   for (const it of items) for (const m of fixable(data, it)) if (!isGoal(m)) junk.add(junkKeyOf(data, m));
   return { aims, junk: [...junk].sort() };

@@ -28,7 +28,7 @@ import type { useTreeFlow } from "./use-tree-flow";
 import { useTreePop } from "./use-tree-pop";
 import { openTreeFirst } from "./tree-open-first";
 import { craftStage as s } from "../../../state/craft-stage";
-import { addHit, aimKey, BOX_W, moveBox, setAim, setBack, setDone, type Aim, type Hand, type HandKind, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { addHit, aimKey, BOX_W, moveBox, setAim, setBack, type Aim, type Hand, type HandKind, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model"; import { setDone } from "../../../services/simulator/tree/tree-done-rule";
 import { handUses } from "../../../services/simulator/tree/tree-memo";
 import { handName, outName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
@@ -44,7 +44,7 @@ import { useArmed } from "../../../utils/use-armed";
 import { backLabelOf } from "./tree-fail";
 import { useTreeCheck } from "./use-tree-check";
 import { noteOpenHealth } from "../../../web/feedback-scene";
-import TreeIssues from "./TreeIssues.vue";import TreeBugReport, { reportTreeBug } from "./TreeBugReport.vue"; import { issueGroups } from "./hole-check"; import { isUnset } from "../../../services/simulator/tree/tree-confirm";
+import TreeIssues from "./TreeIssues.vue";import TreeBugReport, { reportTreeBug } from "./TreeBugReport.vue";
 import TreePanelPage from "./TreePanelPage.vue";
 import BusyTag from "../../../components/ui/BusyTag.vue";
 import { useTreeTune } from "./use-tree-tune";
@@ -59,7 +59,7 @@ const barO = barR && flag("barOne");
 const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
 /** (S-94hx2 ③) 1 行目の右端の道具は入らない幅だけ折り返す (前は 390 の窓で右端が切れた)。入る幅は前と同じ 1 行 */
 const BAR_TOOLS_WRAP = "min-w-0 max-w-full !shrink flex-wrap justify-end gap-y-1";
-import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { foldCard, stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
+import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
 import { backTargetsOf } from "./tree-merge";
@@ -209,7 +209,6 @@ let dragEndedAt = 0;
 function onNodeClick(e: NodeMouseEvent): void {
   const b = doc.value.boxes[e.node.id];
   if (!b || hand.value || performance.now() - dragEndedAt < 300) return;
-  if (foldCard(S().sf.folds.value, b.id)) { S().sf.toggle(b.id); return; } // (S-28i) 縦の重ねの前の箱は普通の箱 (×n で開く)
   // 縮めて見ている時は、その箱の編集を等倍のポップアップで (オーナー 10-22「75% 未満の見るだけをやめる」)
   if (viewOnly.value) { pop.value = b.id; return; }
   if (panel.value) closeHand();
@@ -283,7 +282,7 @@ function openIssues(): void { simOp("open-missing"); issuesShown.value = true; i
 // 100 人回す (結果は木の上に重ねる層だけ、use-tree-run.ts・TreeRunLayer.vue。値段 = 始め方のベースの値段 (結果のまとめで入れる、use-tree の startPrice) + 今の相場)
 const jt = useJunkTidy(doc, t.edit, (id) => void goIssue(id), issues, passed);
 /** 未設定の数 = 困り事の出た箱の数。左上の札・赤い札・一覧の見出し・下の帯で同じ (S-89b、11-08 オーナー「足りない所と下の未設定の数字が合わない」) */
-const holeN = computed(() => issueGroups(jt.shownIssues.value?.filter(isUnset), doc.value).length); // 要確認 (S-201 ③) と合格を止めない知らせ (stopWin の間、案ア) は数えない
+const holeN = computed(() => jt.unset.value.length); // 数えは tree-unset 1 つ (最終チェックの鍵・合格と同じ。要確認 S-201 ③・描かない箱・箱の無い札は数えない、辞書 F-01)
 // 開いた時に黙って外した木の途中の余った印の数を要望に添える (画面には出さない、S-107d・U-05f。スイッチ actLog)
 // 数は開き終えた後の組み直しで書かれ、#recipe からの開きでは loading が替わらない事もあるので、数そのものを見る (11-14 デザイン 8: ワンドで midDropped 2 なのに openIssues が null)
 watch(() => doc.value.midDropped, (n) => { noteOpenHealth({ midUnset: n ?? 0 }); }, { immediate: true });
@@ -369,7 +368,7 @@ const glowOf = (b: Box): boolean => {
   return b.out === "hit" && !!b.aim && aimKey(b.aim) === g;
 };
 /** 描き面へ渡す物 (全部の面で同じ。use-tree-surface の PageCtx) */
-const pageCtx: PageCtx = { keep: true, liveKey, t, hand, panel, drag, jt, tr100, glowOf, issueOf, issueBoxes: () => issues.value?.map((x) => x.boxId) ?? [], stuckAt: () => tr100.result.value?.stuckAt ?? null,
+const pageCtx: PageCtx = { keep: true, liveKey, t, hand, panel, drag, jt, tr100, glowOf, issueOf, issueBoxes: () => issues.value?.map((x) => x.boxId) ?? [],
   startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick, onAddHit,
   register: (k, api) => { if (api) surfs.set(k, api as Surface); else surfs.delete(k); } };
 /**

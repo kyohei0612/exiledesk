@@ -10,7 +10,6 @@
 import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
 import { isMissMod, missAims, type MissAims } from "./tree-miss";
 import { aimedGoalsOf } from "./tree-judge";
-import { familyMarkOn } from "./tree-family-mark";
 import { modKindOf, type ModWhy } from "./tree-mod-kind";
 import type { TreeDoc } from "./tree-model";
 
@@ -64,14 +63,13 @@ export function rowVerdictOf(ctx: RowCtx, m: StageMod): RowVerdict {
   const scene: Scene = m.fractured ? "fixed" : ctx.scene;
   if (m.unrevealed) return { kind: "veiled", why: "veiled", mark: false, cls: "veiled", scene, cell: ROW_RULES.veiled[scene] };
   const k = modKindOf(ctx.data, ctx.doc, m, ctx.it, ctx.at);
-  // スイッチ simFamily の外は同じ系統を名前で出さない (前の見た目、S-33e3 ⑥)
-  const named = k.kind === "named" && (familyMarkOn() || (k.why !== "family" && !(k.why === "fixed" && k.family)));
+  const named = k.kind === "named"; // 同じ系統も名前で出す (S-33e3。スイッチ simFamily は 12-03 に片付け)
   if (!named) return { kind: "nameless", why: k.why, mark: false, cls: "nameless", scene, cell: ROW_RULES.nameless[scene] };
   const mark = scene === "held" || scene === "lone" ? !!ctx.kept?.(m) : !!ctx.marks && !!ctx.it && !isMissMod(m, markMissOf(ctx.data, ctx.doc, ctx.marks), ctx.it);
   const cls: RowClass = mark ? "marked" : k.why === "family" ? "family" : "unmarked";
   return { kind: "named", why: k.why, mark, cls, scene, cell: ROW_RULES[cls][scene] };
 }
-/** (S-33n3 ②) 品のネームド (✦・未発現の外) の modId = 残したい MOD の候補に出せる物 (既定で ☑)。スイッチ simFamily の外は同じ系統を入れない */
+/** (S-33n3 ②) 品のネームド (✦・未発現の外) の modId = 残したい MOD の候補に出せる物 (既定で ☑) */
 export function namedModIdsOf(data: PatchData, doc: TreeDoc, it: StageItem, at?: string): Set<string> {
   const out = new Set<string>();
   for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && rowVerdictOf({ data, doc, it, at, marks: null, scene: "box" }, m).kind === "named") out.add(m.modId);

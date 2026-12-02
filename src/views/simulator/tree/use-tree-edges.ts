@@ -8,8 +8,9 @@ import { busLevels, CHIP_HALF, HAND_DY, hopPath, roundPath, type Pos, type Seg }
 import { nudgeLines } from "./tree-lines-nudge";
 import { gridRoute, sideRoute } from "./tree-lines-grid";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
+import { bothPartOf } from "../../../services/simulator/tree/tree-ideal-first";
 import { CHIP_K, LINE_Y, type RowLayout, passFlat } from "../../../services/simulator/tree/tree-row-tops";
-import { annulLinks, FOLD_H, foldCard, foldOuts, stripFolds, stripHidden, linkTargets, backTargets } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulLinks, foldOuts, stripFolds, stripHidden, linkTargets, backTargets } from "../../../services/simulator/tree/tree-strip-fold";
 import { bandAway, bandGroup, bandHead, bandMidX, headBands } from "../../../services/simulator/tree/tree-band";
 import { stepOf } from "./tree-fail";
 import { TAG_ROW, underKinds } from "../../../services/simulator/tree/tree-chip-under";
@@ -132,8 +133,8 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   const foldMidJy = (b: TreeBox, top: number): number | null => {
     const ks = [...new Set(outsOf(b).map(toOf))];
     if (ks.length > 1 || !(fold.value.folds.has(b.id) || (!!ks[0] && fold.value.folds.has(ks[0])))) return null;
-    const p = posOf(b), card = foldCard(fold.value.folds, b.id);
-    return (card ? bandFrom(b)?.y ?? p.y + FOLD_H : p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2;
+    const p = posOf(b);
+    return (p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2;
   };
   const busSpans = computed(() => boxes.value.filter((b) => (b.hand || b.split) && outsOf(b).length && (bandFrom(b)?.lead ?? b.id) === b.id).map((b) => {
     const os = groupOuts(b), xs = [bandFrom(b)?.col ?? posOf(b).x + BOX_W / 2, ...os.map(toOf).map(midOf)];
@@ -167,15 +168,14 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // 子が ↩ の畳みだけ (描く子も直に線も無い) の時は、手の札を親の下 LINE_Y に (段の決めがあればその段の札の高さ)
     const top = gk.length ? Math.min(...gk.map((k) => posOf(doc.value.boxes[k]!).y)) : p.y + (heightOf?.(b.id) || BOX_H) + 2 * LINE_Y + 2 * CHIP_HALF, multi = gk.length > 1;
     // 帯の中の枠の箱は帯の真下から (手の名前は帯の中なので札は出さない、band)
-    const card = foldCard(fold.value.folds, b.id); // (S-28i) 縦の重ねの前の箱は札でなく普通の箱の高さ
-    const px = bf?.col ?? p.x + BOX_W / 2, py = bf?.y ?? (pass ? p.y : p.y + (card ? FOLD_H : BOX_H));
+    const px = bf?.col ?? p.x + BOX_W / 2, py = bf?.y ?? (pass ? p.y : p.y + BOX_H); // (S-28i) 縦の重ねの前の箱も普通の箱の高さ
     // 段を揃える (S-68): 札はその段の一番下の枠 + LINE_Y、枝分かれは札の下 + LINE_Y (同じ段の札・枝分かれは同じ高さ)
     const Lr = layout?.() ?? null, r = Lr?.rows.get(lead);
     const rowJy = Lr && r != null && !flat ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : null;
     // 畳んだ消去の続きの札の上下 (人の消去の箱 → 札・札 → 止まった箱) は、手の札を前の箱の下端と次の箱の上端の真ん中に (上下の線を同じ長さ。
     // 段の札の高さに揃えると、背の低い札の下の線だけ長くなった。11-07 オーナー「消去と前の枠と次のわくの間において欲しい…不細工にならないように線の長さが」)
     const mid = !pass && !multi && (fold.value.folds.has(b.id) || (!!kids[0] && fold.value.folds.has(kids[0].id)));
-    const midJy = mid ? (card ? py : p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2 : null;
+    const midJy = mid ? (p.y + (heightOf?.(b.id) || BOX_H)) / 2 + top / 2 : null;
     const jy = flat ? p.y : midJy ?? rowJy ?? top - (multi ? 2 : 1) * LINE_Y - CHIP_HALF;
     // (S-142w 案、スイッチ busMidTag、開発版だけ) 横の線は手の札の下の縁と、次の段の箱の上の札 (「知性が付いた」など、箱の上の辺から TAG_UP はみ出す) の上の縁のちょうど間。
     // 11-21 オーナー「この赤線したすぎない？ッての札の下枠ッとっ次の枠の上枠の間から赤線でるべきでは」(箱の上の辺で測ると札にくっついて見えた)
@@ -207,7 +207,8 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
         : `M ${px} ${busY - 10} L ${px} ${busY - r} Q ${px} ${busY} ${px + s * r} ${busY} `
           + [...hops].sort((a, z) => s * (a - z)).map((x) => `L ${x - s * HOP} ${busY} A ${HOP} ${HOP} 0 0 ${s > 0 ? 1 : 0} ${x + s * HOP} ${busY} `).join("")
           + `L ${cx - s * r} ${busY} Q ${cx} ${busY} ${cx} ${busY + r} ` + (side ? `L ${cx} ${ey - 8} Q ${cx} ${ey} ${cx + 8} ${ey} L ${k.q.x} ${ey}` : `L ${cx} ${cy}`);
-      const bad = k.c.out !== "hit" && k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch";
+      // 入る線の色は入る先の箱の枠の色に合わせる (sim-rules-layout E8・hand C9 ⚠13 勧): 片方だけ当たりの箱 (枠が赤、halfHitBox) は赤、外れが消えた箱 (枠が灰青) は灰
+      const bad = k.c.out === "hit" ? bothPartOf(doc.value, k.c) : k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && k.c.out !== "junkGone";
       return { id: k.id, w: 2, color: tone ?? (bad ? LINE.bad : LINE.fwd), kind: bad ? "bad" : "fwd", link: false, d: mk([]), bad, mk, h: s ? { x0: Math.min(px + s * r, cx - s * r), x1: Math.max(px + s * r, cx - s * r), y: busY } : null, pts: null as Pos[] | null };
     });
     // (S-142s、スイッチ hitsSide) 同じ枠へ・同じ中身の箱の続きへの畳みは札も描かず、手の札の真ん中から真下へ伸ばし、行き先の箱の真ん中の高さで曲がって横から入る

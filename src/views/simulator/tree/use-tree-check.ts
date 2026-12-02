@@ -11,7 +11,8 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { track } from "../../../utils/track";
 import { pathKeysOf } from "../../../services/simulator/tree/tree-recipe-v1";
 import { tr } from "../../../i18n/lang";
-import { confirmGroups, isConfirm, isUnset } from "../../../services/simulator/tree/tree-confirm";
+import { confirmGroups, isConfirm } from "../../../services/simulator/tree/tree-confirm";
+import { unsetIds } from "../../../services/simulator/tree/tree-unset";
 
 /** 精査で回した 30 人 (key = その時の道の形) */
 export type CheckRun = { key: string; startCost: number; run: TreeRunResult };
@@ -21,7 +22,8 @@ export const orphanText = (): string => tr("サイトの不具合です。お手
 
 /**
  * 要確認の一覧 (S-107・⑦20 案 A): 組み直した木に札の無い決め・前の版の人の ↩・分かれ目・読めなかった所。
- * 印は札の残っている一番近い上の箱に付ける (人が一覧で見て、その箱で決め直す)。合格は止めない (kind orphan は blocksRun に入らない。赤い ! で知らせるだけ)
+ * 印は札の残っている一番近い上の箱に付ける (人が一覧で見て、その箱で決め直す)。未設定に数え合格を止める (kind orphan は blocksRun、recipe E11・end A8 ⚠3 決)。
+ * ただし札の箱が無い物 (スタートに落ちた、boxId "") は数えない (直す箱が無い。tree-unset、12-03 朝に聞く)
  */
 export function orphanIssues(d: TreeDoc): CheckIssue[] {
   if (!d.orphans?.length) return [];
@@ -113,8 +115,8 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
       const price = priced?.();
       const now = [...(await checkTreeAsync(d, doc.value, (p) => { progress.value = p; issues.value = p.partial; }, price, (run) => { if (price) lastRun = { key, startCost: price.startCost, run }; })), ...orphanIssues(doc.value)];
       issues.value = now;
-      // 合格 (100 人回せる) を止めるのは未設定だけ (S-205 ③)。ほかの足りない所は一覧に残す知らせ
-      if (!now.some((x) => isUnset(x)) && key === routeKey.value) passedKey.value = key; // 要確認 (スイッチ stopConfirm で移した止まりも) は「このままでいい」で見る (confirmLeft)
+      // 合格 (100 人回せる) を止めるのは未設定 (知らせ 7 種類も、end A8)。数えは帯・鍵と同じ tree-unset 1 つ
+      if (!unsetIds(doc.value, now).length && key === routeKey.value) passedKey.value = key; // 要確認 (スイッチ stopConfirm で移した止まりも) は「このままでいい」で見る (confirmLeft)
     } finally {
       checking.value = false; progress.value = null;
     }

@@ -3,7 +3,7 @@
  * 消去の続き (tree-annul-chain の自動の消去 autoAnnul) のうち、結果がどれも消去で続くだけの箱が 2 段以上並ぶ所を、一番上の箱 (head) の場所に
  * 「消去 × n 段・止まり m」の札 1 枚で描き、ほかの続くだけの箱は描かない。札の下には札の中から出る箱 (止まった結果のある消去の箱・止まった箱) を並べる (head の描く子)。
  * 結果が 1 つでも止まった消去の箱は畳まず、止まった箱をその消去の下に普通に描く (11-08 オーナー「消去単品で止まった枝は畳む中に置かない」)。
- * 畳むのは描く所だけ (並べ方の段と帯・線・箱)。木の中身・回す・精査・保存・「n 段目」の数え (tree-row-tops の depthRows) は触らない。
+ * 畳むのは描く所だけ (並べ方の段と帯・線・箱)。木の中身・回す・精査・保存・「n 段目」の数え (tree-step-rows の depthRows。畳みの段もこれで読む、D13) は触らない。
  * 開いた / 畳んだは覚えない (木を開くたびに畳んだ形、画面が resetStripFolds を呼ぶ)。前の S-28b (全部消えてよい消去の直線) の札の作りをそのまま使う
  */
 import { ref, type Ref } from "vue";
@@ -12,7 +12,8 @@ import { subtree, type TreeBox, type TreeDoc } from "./tree-model";
 import { idealHidden } from "./tree-ideal-hide";
 import { frontOf } from "./tree-front-path";
 import { treeOrder } from "./tree-order";
-import { flowDepth, flowOnce } from "./tree-flow-once";
+import { flowOnce } from "./tree-flow-once";
+import { stepRow } from "./tree-step-rows";
 import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
@@ -32,8 +33,6 @@ export function annulBackBox(d: TreeDoc, id: string): boolean {
   return (isAnnul(p) && !p.autoAnnul) || (backAllOn() && !!p.hand && !p.autoAnnul) || p.outs.some((o) => o !== id && !pointsOnly(d.boxes[o]));
 }
 
-/** 札の高さ (TreeStripFold。線は札の下の縁から下りる) */
-export const FOLD_H = 64;
 /** 畳んだ続き: head = 札に描く箱 (根の最初の自動の消去の箱)、mids = 自動の消去の箱全部 (head 込み)、stops = 札の下に並べる止まった箱、steps = 消去の段の数 (根を含む) */
 export interface StripFold { head: string; mids: string[]; stops: string[]; steps: number; /** 札の中の箱へまとめた箱 (S-66)。止まった箱に数えず、スイッチ treeFoldMerged の下は畳んでいる間描かない */ tucked: string[];
   /** (S-142s、スイッチ hitsSide) 行き先が同じ段か先 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) の畳み: 札も描かず、親の手の札から行き先の箱へ直に線 */ link?: true;
@@ -48,8 +47,7 @@ export interface StripFold { head: string; mids: string[]; stops: string[]; step
  * (S-28i ③、スイッチ annulStack、開発版だけ) 消去の続きは人が置いた消去の箱 (head = keep) を普通に描き、その手の札 1 枚に ×n (n = 隠した箱の数)、
  * 下に止まった箱だけを並べる (annulHeadFolds。カオスは S-28h ② の札のまま)。開くと下へ滑る (use-fold-slide)
  */
-/** 札 (TreeStripFold) を描く畳みか (重ねる畳み・直に線・↩ の畳みは札を描かない) */
-export const foldCard = (folds: ReadonlyMap<string, StripFold>, id: string): boolean => { const f = folds.get(id); return !!f && !f.stack && !f.link && !f.back; };
+/* 古い札「消去 × n 段・止まった所 m」(TreeStripFold の札、foldCard) は 12-03 に消した: どの畳みも重ね (stack)・直に線 (link)・↩ (back) で札を描かない (sim-rules-view D17) */
 /** 縦に重ねる畳み (head の箱を前に描く、S-28i) */
 export const downStack = (f: StripFold | undefined): boolean => !!f?.stack && f.keep === f.head;
 
@@ -148,7 +146,8 @@ export const hiddenCount = (f: StripFold): number => f.mids.filter((id) => id !=
  * 自分の下に続きを持つ当たりは畳まない (11-14 オーナー「これもたたむし」)。見分けは tree-same の 1 つ (S-51g)
  */
 const backOnly = pointsOnly;
-const depthOf = (d: TreeDoc, id: string): number => flowDepth(d, id);
+/** 畳みの「同じ段 / 前の段 / 先」の段 = 左の「n 段目」(tree-step-rows、sim-rules-view D13・オーナー 12-03) */
+const depthOf = (d: TreeDoc, id: string): number => stepRow(d, id);
 /** 行き先が同じ段か先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ。tree-fail の isForward と同じ見方、↩ は前の段) */
 const ahead = (d: TreeDoc, id: string): boolean => { const c = d.boxes[id], t = d.boxes[c?.back ?? ""]; return !!t && t.id !== "start" && depthOf(d, t.id) >= depthOf(d, id); };
 /** (S-142s) 札を描かず直に線を引く畳み: 親の箱 → 行き先の箱 (重なりは 1 つ) */
@@ -189,7 +188,7 @@ const frontOf2 = (hidden: ReadonlySet<string>, folds: ReadonlyMap<string, StripF
 };
 /**
  * (sim-tree.md ② 用語の「未設定」) 手・分かれ目・完成 / 失敗が無く、↩ も無いか ↩ の戻り先が未設定の箱 = ＋ を出す箱・最終チェックの「未設定」(open) の箱。
- * 画面の ＋ (TreeBox の free) と `tree-check` の未設定はこれ 1 つを見る。隠した外れ (S-142n) を数えないのは呼ぶ側 (帯の数) と戻り先の見方 (backToUnset)
+ * 描かない箱 (畳み・隠した外れ) も見る素の判定。未設定の数え・＋ は下の unsetBox (描かない箱を外す) を使う。戻り先の見方 (backToUnset) は隠した外れを外す
  */
 export function openBox(d: TreeDoc, id: string, seen?: Set<string>): boolean {
   const b = d.boxes[id];
@@ -208,6 +207,11 @@ export const backToUnset = (d: TreeDoc, id: string, seen = new Set<string>()): b
   seen.add(id);
   return openBox(d, to, seen);
 };
+/**
+ * (辞書「未設定」・F-01、sim-rules-end A3・A4 ⚠1 決) 未設定の箱 = ＋ が出る描いた箱。畳み・兄弟の重ねの裏・完成を押すまで隠す外れ (stripHidden。idealHidden を含む) は数えない。
+ * ＋ (TreeBox)・形だけの未設定 (unsetIssues)・最終チェックの未設定 (open) はみなこれを見る。hid = 描かない箱 (箱ごとに呼ぶ所は 1 回作って渡す)
+ */
+export const unsetBox = (d: TreeDoc, id: string, hid: ReadonlySet<string> = stripHidden(d)): boolean => !hid.has(id) && openBox(d, id);
 /** (S-28h2) 箱に乗せた時の ↩ の青い弧の着く先 (drawnBackOf の、重ねの中の箱は表の箱へ) */
 export const backSpotOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const t = drawnBackOf(d, id, folds); return t ? frontOf2(stripHidden(d, folds), folds, t) ?? t : null; };
 /**

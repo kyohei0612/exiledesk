@@ -46,7 +46,7 @@ function mergeIds(doc: TreeDoc): Set<string> {
 }
 
 /**
- * 合流の線 1 本 (箱 → 行き先)。fwd = 当たりの箱 (進む色)、back = 外れ・消えたの箱 (戻りの色)、
+ * 合流の線 1 本 (箱 → 行き先)。fwd = 同じ段のまとめ (→ 同じ枠へ、緑)、back = ↩ (当たり・打った後も、青。sim-rules-layout E9 ⚠7 勧)、
  * join = 当たりの箱を同じ状態の当たりの箱へまとめた「同じ MOD 群のため統合」(いつも実線・つながりの印、道は joinPath。10-27 オーナー)
  */
 export interface MergeLine { id: string; from: string; to: string; parent: string; kind: "fwd" | "back" | "join"; /** join の印を置く所 */ mark?: { x: number; y: number }; /** 出元の親が全部消えてよい消去の手の箱 (消去の直線の途中。親に乗せても光らせない) */ viaStrip?: boolean }
@@ -69,7 +69,7 @@ export function mergeReqs(doc: TreeDoc, pos: (id: string) => Required<Pos>): { r
       // 行き先へは箱の上の、段の間の空いた高さ (箱の上 24) で入る。箱の上の端の高さは同じ段のほかの箱で塞がり、木の外を大回りした (10-28 夜オーナー「水色の…ふるい感じのきょどう」)。前は箱の横の辺の真ん中 = MOD の行に刺さった
       reqs.push({ id: lid, from: p, to, end: { x: flip ? to.x + to.w - 24 : to.x + 24, y: to.y - 24 }, start: { x: p.x + p.w / 2, y: p.y + p.h }, flip });
       const ph = doc.boxes[b.parent!]?.hand;
-      lines.push({ id: lid, from: id, to: t, parent: b.parent!, kind: b.out === "hit" || b.out === "any" || mergedSameRow(doc, b) ? "fwd" : "back", ...(ph && effectOf(ph.currency) === "remove" && ph.keep && !ph.keep.length ? { viaStrip: true } : {}) });
+      lines.push({ id: lid, from: id, to: t, parent: b.parent!, kind: mergedSameRow(doc, b) ? "fwd" : "back", ...(ph && effectOf(ph.currency) === "remove" && ph.keep && !ph.keep.length ? { viaStrip: true } : {}) });
     }
   }
   return { reqs, lines };

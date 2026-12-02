@@ -37,6 +37,6 @@ export const driveHead = (n: number): string => tr(`最終チェック ${n} 人�
 export const runLockedWhy = (busy: boolean, holes: number, confirm = 0): string => (busy
   ? tr("最終チェック中。合格すると回せる", "Final check running. You can run once it passes")
   : holes ? tr(`最終チェックに合格すると回せる。未設定 ${holes} 個を直す`, `Pass the final check to run. Fix the ${holes} unset`)
-  // 要確認 (S-201 ③): 直すか「このままでいい」を押すと回せる
-  : confirm ? tr(`要確認 ${confirm} つを見て、直すか「このままでいい」を押すと回せる`, `Review the ${confirm} item(s): fix them or press Keep as is to run`)
+  // 要確認 (S-201 ③、sim-rules-end A11・run A3): 全部直すと回せる (見たとして回すボタンは無い)
+  : confirm ? tr(`要確認 ${confirm} つを直すと回せる`, `Fix the ${confirm} to review to run`)
   : tr("最終チェックに合格すると回せる", "Pass the final check to run"));

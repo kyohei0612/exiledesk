@@ -24,19 +24,20 @@ import { eleDailyText } from "./tree-ele-any";
 import { rowVerdictOf } from "./tree-row-verdict"; // ✦ の名前は札の表 1 枚 (S-33n9)
 import { runeMisses, runeMissText } from "./tree-rune-miss";
 import { flag } from "../../../web/release-flags";
-import { drawnBackOf, openBox } from "./tree-strip-fold";
+import { drawnBackOf, stripHidden, unsetBox } from "./tree-strip-fold";
 
 // 作られない 11 種類 (unfinished・neverHit・quality・unwanted・noMatch・unexpected・stuck・carry・omenWaste・shapeBody・frameDone) は 12-03 に外した (死蔵の片付け)
 type CheckKind = "open" | "noAim" | "cantUse" | "noDone" | "loop" | "noCatalyst" | "shape" | "fixedFull" | "orphan" | "frameMix" | "frameMiss" | "runeMiss" | "noAimSwap" | "catBack" | "backHand";
-/** 合格を止めない知らせ: 行き先の無い結果 (frameMiss)。frameMix は下の isNotice で外す */
-export const NOTICE_KINDS: readonly CheckKind[] = ["frameMiss", "frameMix"];
-/** 知らせか (下に手のある箱に中身の違う形が着く frameMix は合格を止める = 知らせでない、S-27d の見張りの直し ア 11-25) */
-export const isNotice = (k: CheckKind): boolean => NOTICE_KINDS.includes(k) && k !== "frameMix";
 /**
- * 100 人回すを止める足りない所 = 未設定 (open) だけ (S-205 ③、11-07 オーナー「未設定がないならそのまま数値だしておｋ」)。
- * 止まり・輪・打てない手などは一覧に知らせとして残し、回した結果に止まった人の数で出る
+ * 合格を止める = 未設定に数える種類 (sim-rules-end 原則 2・A8 ⚠3 決、run B1・recipe E11・E15): 決めていない箱 (open)・刺し忘れのルーン (S-201d)・frameMix と、
+ * 知らせ 7 種類 (打てない cantUse・付く MOD を選んでいない当たり noAim・カタリスト無し noCatalyst・戻り先と中身が違う shape・固定の外れで枠が足りない fixedFull・
+ * 行き先の無い結果 frameMiss・組み直しで置けなかった決め orphan)。前は 7 種類は赤い ! だけで回せた (end G-01)。
+ * 要確認 (tree-confirm の isConfirm) に入る物は未設定に数えない (end A11)
  */
-export const blocksRun = (k: CheckKind): boolean => k === "open" || k === "runeMiss" || k === "frameMix"; // 刺し忘れのルーンの止まりも未設定 (S-201d)
+const BLOCKS: ReadonlySet<CheckKind> = new Set<CheckKind>(["open", "runeMiss", "frameMix", "noAim", "cantUse", "noCatalyst", "shape", "fixedFull", "frameMiss", "orphan"]);
+export const blocksRun = (k: CheckKind): boolean => BLOCKS.has(k);
+/** 分かれ目の行き先の無い行の文 (end A5。自動の片付けで行の箱が消えた・古い保存の行) */
+const splitGoneText = (): string => tr("この分かれ目の行き先が消えた", "This split's destination is gone");
 /** text = 1 行の要約、detail = 開いた時だけ出す詳しい文 (止まりの訳、11-08) */
 export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string; /** (catBack) 戻った人が止まる箱 (戻り先から下の触媒のお告げの手) */ stopAt?: string }
 
@@ -83,11 +84,11 @@ function noDoneTips(doc: TreeDoc): { box: TreeBox[]; end: boolean } {
  * 精査の 1) の形だけで分かる穴と「完成の箱が無い」の印と同じ箱を返す
  */
 export function unsetIssues(doc: TreeDoc): CheckIssue[] {
-  const boxes = Object.values(doc.boxes), out: CheckIssue[] = [];
+  const boxes = Object.values(doc.boxes), out: CheckIssue[] = [], hid = stripHidden(doc);
   for (const b of boxes) {
     // 行き先の無い行は画面の手では作れないが、drop (tree-model.ts) が消した箱を指す行を null にする・古い保存 / 共有の URL は読み替えで split を見ないので残す (12-03 死蔵の片付けで確かめた)
-    if (b.split?.some((r) => !r.to)) out.push({ boxId: b.id, kind: "open", text: tr("分かれ目の行き先を決めていない行がある (その形で来た人はここで止まる)", "A split row has no destination (runs of that shape stop here)") });
-    if (openBox(doc, b.id)) out.push({ boxId: b.id, kind: "open", text: openText(b, false, doc) });
+    if (b.split?.some((r) => !r.to)) out.push({ boxId: b.id, kind: "open", text: splitGoneText() });
+    if (unsetBox(doc, b.id, hid)) out.push({ boxId: b.id, kind: "open", text: openText(b, false, doc) });
     if (b.out === "hit" && !b.aim) out.push({ boxId: b.id, kind: "noAim", text: tr("付く MOD を選んでいない", "No mod picked for this hit") });
   }
   if (!boxes.some((b) => b.done === "main")) out.push(...noDoneMarks(doc));
@@ -205,9 +206,10 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   // 1) 形だけで分かる穴: 決めていない芽・MOD を選んでいない当たり
   // 始まりの MOD は自由 (無くてよい、10-22 オーナー)。付けられない時は見本の理由を出す
   { const note = startItemOf(data, doc, mulberry32(1)).note; if (note) add("start", "cantUse", tr(`始まりの形が作れない: ${note}`, `Can't make the starting item: ${note}`)); }
+  const hid = stripHidden(doc);
   for (const b of boxes) {
-    if (b.split?.some((r) => !r.to)) add(b.id, "open", tr("分かれ目の行き先を決めていない行がある (その形で来た人はここで止まる)", "A split row has no destination (runs of that shape stop here)"));
-    if (openBox(doc, b.id) && !dead.has(b.id)) add(b.id, "open", openText(b, b.out !== "start" && J.holdsAll(b.id), doc));
+    if (b.split?.some((r) => !r.to)) add(b.id, "open", splitGoneText());
+    if (unsetBox(doc, b.id, hid) && !dead.has(b.id)) add(b.id, "open", openText(b, b.out !== "start" && J.holdsAll(b.id), doc));
     if (b.out === "hit" && !b.aim) add(b.id, "noAim", tr("付く MOD を選んでいない", "No mod picked for this hit"));
     // フラクチャーの手は完成の MOD にフラクチャーの印がある木だけ (10-25 オーナー「最初にフラクチャーを決めないとフラクチャーオーブを打てないように」)。前に保存した印の無い木の手は穴に
     if (b.hand && effectOf(b.hand.currency) === "fracture" && b.hand.pick !== "random" && !fractureMarks(doc).length) add(b.id, "cantUse", tr("フラクチャーの印が無い (先に完成の MOD でフラクチャーを決めて)", "No fracture mark (set a fracture on the final mods first)"));

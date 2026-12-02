@@ -8,7 +8,7 @@
  */
 import { BOX_W, type TreeBox, type TreeDoc } from "./tree-model";
 import { annulBackBox, foldOuts, stopToHead, stripFolds, stripHidden } from "./tree-strip-fold";
-import { flowDepth } from "./tree-flow-once";
+import { awayBox as away, depthRows } from "./tree-step-rows";
 import { underGap } from "./tree-chip-under";
 
 /** 縦の線 1 本の長さ (箱 → 札・札 → 枝分かれ・枝分かれ → 箱、枝分かれの無い時は札 → 箱) */
@@ -27,21 +27,13 @@ export const CHIP_Y = 40 * CHIP_K;
 /** 画面に描く前の箱の高さの見込み (カードに MOD が 2 行の結果の箱くらい) */
 export const EST_H = 230;
 
-/** 描かない箱 (ヒネコラのハズレの先頭へまとめた兄弟、tree-merge-open の mergedAway と同じ判定) */
-const depthOf = (d: TreeDoc, id: string): number => flowDepth(d, id);
-const away = (d: TreeDoc, c: TreeBox | undefined): boolean => !!c && !!c.merged && !!c.autoBack && !c.hand && !!c.back && !!d.boxes[c.back] && depthOf(d, c.id) === depthOf(d, c.back) && !!d.boxes[c.back]!.seen;
+/** 描かない箱 (away) と「n 段目」の数え (depthRows) は tree-step-rows (畳みの段と同じ物、D13)。tree-check などがここから読むので出し直す */
+export { depthRows };
 /** 描く子 (まとめた箱はまとめ先へ線が行くので数えない。畳んだ消去の続きは札から止まった箱へ、S-28g) */
 export const drawnKids = (d: TreeDoc, b: TreeBox): string[] => foldOuts(d, b).filter((o) => d.boxes[o] && !away(d, d.boxes[o]));
 /** 横の枝分かれを描くか (線の行き先が 2 つ以上、まとめ先への線を含む) */
 export const branches = (d: TreeDoc, b: TreeBox): boolean => new Set(b.outs.map((o) => (away(d, d.boxes[o]) ? d.boxes[o]!.back! : o))).size > 1;
 
-/** 箱ごとの行 (深さ)。「n 段目」の数え */
-export function depthRows(d: TreeDoc): Map<string, number> {
-  const rows = new Map<string, number>();
-  const down = (id: string, r: number): void => { if (rows.has(id) || !d.boxes[id] || away(d, d.boxes[id])) return; rows.set(id, r); for (const k of d.boxes[id]!.outs) down(k, r + 1); };
-  down("start", 0);
-  return rows;
-}
 /** 描く段 (畳んだ消去の続きの隠した箱は段を取らず、止まった箱は札の次の段、S-28g)。畳んだ物が無ければ depthRows と同じ */
 function drawRows(d: TreeDoc): Map<string, number> {
   const folds = stripFolds(d);

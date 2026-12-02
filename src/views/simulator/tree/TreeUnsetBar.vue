@@ -9,8 +9,8 @@ import { tr } from "../../../i18n/lang";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import type { CheckIssue } from "../../../services/simulator/tree/tree-check";
 import { holesCount } from "./hole-check";
-import { nextCmp } from "../../../services/simulator/tree/tree-ideal-first";
-import { isUnset, type ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
+import type { ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
+import { unsetIds } from "../../../services/simulator/tree/tree-unset";
 import TreeConfirmBar from "./TreeConfirmBar.vue";
 import { flag } from "../../../web/release-flags";
 
@@ -18,11 +18,7 @@ import { flag } from "../../../web/release-flags";
 const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[]; acked?: ReadonlySet<string> }>();
 const emit = defineEmits<{ go: [id: string]; hand: [id: string]; ack: [key: string] }>();
 /** 未設定の箱 (上の段から、同じ段は左から) */
-const ids = computed(() => {
-  const d = props.doc;
-  const set = [...new Set((props.issues ?? []).filter((x) => d.boxes[x.boxId] && isUnset(x)).map((x) => x.boxId))];
-  return set.sort(nextCmp(d)); // buildHitsFirst の ① は当たりの道を左の枝から深く (S-142r)、ほかは上の段から
-});
+const ids = computed(() => unsetIds(props.doc, props.issues)); // 数えは tree-unset 1 つ (帯の数・最終チェックの鍵と同じ、辞書 F-01)
 const at = ref(-1);
 /** (スイッチ stopConfirm) 帯は「未設定 n 個・次へ」(要確認と同じ形、オーナー 11-28「未設定〇個・次へ が分かりやすいUIかと」)。未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
 const hide0 = flag("stopConfirm");

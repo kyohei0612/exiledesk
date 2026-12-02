@@ -26,7 +26,7 @@ import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-s
 import { clashNetOf, isClashBox } from "./tree-ess-clash";
 import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
 import { boxStreams, firstTryRun, mergeRetry, perBoxMode, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
-import { OUT_WORDS } from "./tree-out-words";
+import { outWords } from "./tree-out-words";
 
 export interface TreeRunOpts {
   /** 人数 (裏は 100、確かめは 300) */
@@ -319,7 +319,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
 export function boxWord(doc: TreeDoc, id: string): string {
   let n = 0;
   for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++;
-  const w = OUT_WORDS[doc.boxes[id]?.out ?? "start"] ?? ["箱", "box"]; // 名前の表は tree-out-words (整理 ③-6)
+  const w = outWords(doc.boxes[id]?.out ?? "start", doc.boxes[id]?.junkKey) ?? ["箱", "box"]; // 名前の表は tree-out-words (整理 ③-6。blocked は鍵で 3 つ、G-08)
   return tr(`${n + 1} 段目の「${w[0]}」`, `step ${n + 1} "${w[1]}"`);
 }
 /**
@@ -352,8 +352,8 @@ export const STOP = {
   split: (): string => tr("分かれ目のどの行にも合いません", "No split row matches"),
   noBox: (): string => tr("行き先の箱がありません", "The next box is missing"),
 };
-function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits: Aim[] }, doc?: TreeDoc): string {
-  if (oc.out !== "hit") { const n = OUT_WORDS[oc.out]; return n ? tr(n[0], n[1]) : oc.out; }
+function outcomeText(data: PatchData, item: StageItem, oc: { out: OutKind; hits: Aim[]; junkKey?: string }, doc?: TreeDoc): string {
+  if (oc.out !== "hit") { const n = outWords(oc.out, oc.junkKey); return n ? tr(n[0], n[1]) : oc.out; }
   const mods = [...item.prefixes, ...item.suffixes];
   const names = oc.hits.map((a) => { const t = targetsOf(data, [a]), m = mods.find((x) => isAimMod(x, t, aimOpts(data))); return m ? (a.anyEle ? eleAnyText(modText(m), a.anyEle, (doc?.memoAims ?? []).filter((g) => g.anyEle).length) : modText(m)) : a.modId; }); // 「いずれか」の当たりは元素を出さない (S-10h2 ④)
   return tr(`当たり ${names.join("・")}`, `Hit ${names.join(", ")}`);

@@ -23,7 +23,7 @@ import { hitWayOn, wayLabelOf } from "../../../services/simulator/tree/tree-way-
 import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
-import { modText, tr } from "../../../i18n/lang"; import { OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
+import { modText, tr } from "../../../i18n/lang"; import { blockedWords, OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
 
 
 /** 名前を引く時のアイテム (ツリーのベース。骨・エッセンスの名前が部位で変わる) */
@@ -44,7 +44,7 @@ export const OUT_LOOK: Record<TreeBox["out"], { ja: string; en: string; c: strin
   pass: { ja: OUT_WORDS.pass[0], en: OUT_WORDS.pass[1], c: "200,184,150", icon: "plus" },
   // 分かれ目の行の箱 (打たずに分けた先。副題は行の条件、splitWhenText)
   branch: { ja: OUT_WORDS.branch[0], en: OUT_WORDS.branch[1], c: "120,200,190", icon: "arrow-right" },
-  // 次のエッセンス / 合金と同じ系統の MOD が前の手で付いた (エッセンスを打つ前の分かれ、S-33e。合金の時の題は headOf。11-08 オーナー「エッセンスと同じMOD　でいいと思う」)
+  // 次のエッセンス / 合金が打てない (S-33e2)。鍵を見ない所の名前は打てない枝、題は headOf が鍵で 3 つに分ける (G-08。前は「エッセンスと同じ MOD」1 つ)
   blocked: { ja: OUT_WORDS.blocked[0], en: OUT_WORDS.blocked[1], c: "196,140,90", icon: "x" },
 };
 
@@ -151,7 +151,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   if (ess) return clashHead(ess, ph?.currency === ess);
   const lt = lowTierModOf(b.junkKey);
   if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
-  if (b.out === "blocked") return outName("blocked");
+  if (b.out === "blocked") { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
   // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
   const free = fixed && !!ph?.free;

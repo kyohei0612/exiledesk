@@ -25,7 +25,7 @@ export interface ModKind {
 }
 
 /**
- * (S-33n) 品の MOD m はネームドか外れか + 訳。スイッチ simFamily は見ない (見るのは tree-row-verdict、読むのは tree-family-mark の familyMarkOn)。
+ * (S-33n) 品の MOD m はネームドか外れか + 訳。
  * at = 品の箱 id (エッセンスの同系統はその箱までの道で打ったエッセンスだけ、S-33n ②。無ければ木の全部)
  */
 export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem | null, at?: string): ModKind {
