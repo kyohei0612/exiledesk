@@ -7,18 +7,24 @@
 import { computed } from "vue";
 import type { ListRow } from "../../../services/craft-stage/engine";
 import { numParts } from "./stage-mod-list-look";
+import { tr } from "../../../i18n/lang";
 
-const props = defineProps<{ row?: ListRow; text: string; on: boolean }>();
+const props = defineProps<{ row?: ListRow; text: string; on: boolean; /** まとめたエッセンスの行: MOD ごとに付けるエッセンスの札 (U-12r3 ①、スイッチ essFamilyRows) */ essEach?: boolean }>();
 
 /** MOD ごとの文の行。まとめた行は段の modId ごとに一番上の段の文 (段は MOD ごとに上の段から並ぶ) */
-const mods = computed((): string[][] => {
+const mods = computed((): Array<{ lines: string[]; ess: string[] }> => {
   const r = props.row;
-  const texts: string[] = [];
+  const out: Array<{ id: string; text: string; ess: string[] }> = [];
   if (r?.tiers.length) {
-    const seen = new Set<string>();
-    for (const t of r.tiers) { const id = t.modId ?? r.id; if (!seen.has(id)) { seen.add(id); texts.push(t.text); } }
-  } else texts.push(props.text);
-  return texts.map((s) => s.split(" / "));
+    for (const t of r.tiers) {
+      const id = t.modId ?? r.id;
+      let m = out.find((x) => x.id === id);
+      if (!m) { m = { id, text: t.text, ess: [] }; out.push(m); }
+      const n = t.essence ? tr(t.essence.ja, t.essence.en) : null; // 名前はエンジンの段の t.essence (ゲームのデータの日本語名・英語名)
+      if (props.essEach && n && !m.ess.includes(n)) m.ess.push(n);
+    }
+  } else out.push({ id: "", text: props.text, ess: [] });
+  return out.map((m) => ({ lines: m.text.split(" / "), ess: m.ess }));
 });
 /** 数値の塊を「数」と「幅のつなぎ」に分ける ((15-20)% → (15 / - / 20)%) */
 const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=\d)([-–])(?=\d)/).map((t, i) => ({ t, d: i % 2 === 1 }));
@@ -27,7 +33,7 @@ const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=
 <template>
   <template v-if="!on">{{ text }}</template>
   <template v-else>
-    <template v-for="(lines, m) in mods" :key="m">
+    <template v-for="({ lines, ess }, m) in mods" :key="m">
       <span v-if="m > 0" data-mod-sep class="my-1 block border-t border-white/10" aria-hidden="true" />
       <template v-for="(line, l) in lines" :key="l">
         <br v-if="l > 0" />
@@ -36,6 +42,7 @@ const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=
           <template v-else>{{ p.t }}</template>
         </template>
       </template>
+      <span v-for="e in ess" :key="e" data-ess-each class="ml-1 inline-block whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px align-[1px] text-[10px] leading-none text-sky-200">⚗ {{ e }}</span>
     </template>
   </template>
 </template>

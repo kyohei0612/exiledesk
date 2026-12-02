@@ -147,8 +147,8 @@ const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.grou
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
 const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"); // 検索欄を外して案内を出す (オーナー 12-01)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
-/** U-12r3 (スイッチ essFamilyRows、オーナー 12-02「ファミリーおなじならまとめて表に出してあげていい」): エッセンスの行は 1 行にまとめず、段の表 (同じファミリーのエッセンス 1 つ 1 行・全段) を開いたまま出す。見出しの「出やすさ」は「確率」に */
-const essRows = flag("essFamilyRows"), essOpen = (r: ListRow): boolean => essRows && isEssenceGroup(r.group);
+/** U-12r3 (スイッチ essFamilyRows、オーナー 12-02): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
+const essRows = flag("essFamilyRows"), essEach = (r: ListRow): boolean => essRows && hint2 && isEssenceGroup(r.group) && new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1;
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -171,7 +171,7 @@ function tierView(key: string, r: ListRow): { shown: ListTier[]; rest: number; f
   const top = all.some((t) => t.tier <= SHOWN_TIERS) ? all.filter((t) => t.tier <= SHOWN_TIERS) : all.slice(0, SHOWN_TIERS);
   const deep = all.filter((t) => !top.includes(t));
   const forced = deep.some((t) => props.tierOn?.(r, t) || isJumpTier(key, t.modId ?? r.id, t.rank));
-  return { shown: forced || moreOpen.value === key || essOpen(r) ? all : top, rest: essOpen(r) ? 0 : deep.length, forced };
+  return { shown: forced || moreOpen.value === key ? all : top, rest: deep.length, forced };
 }
 /** もっと見る / たたむ。押したボタンは画面の同じ所に残す (U-24) */
 function toggleMore(key: string, e: Event): void {
@@ -418,7 +418,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           </div>
           <div v-else class="mb-1" :data-row-key="`${sec.sid}:${r.id}`" :class="[flashKey === `${sec.sid}:${r.id}` ? 'row-jump' : '', 'scroll-mt-8', sub ? 'ml-5' : '']">
             <!-- 1 系統 1 行。後ろの棒が % (列の一番大きい物を 100%) -->
-            <div v-if="!essOpen(r)" class="flex items-center gap-0" :class="props.rowOn?.(r) ? 'rounded-md bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''">
+            <div class="flex items-center gap-0" :class="props.rowOn?.(r) ? 'rounded-md bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''">
             <slot name="row-lead" :row="r" />
             <button
               type="button"
@@ -434,11 +434,11 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
                 <span class="flex min-w-0 flex-1 items-center gap-x-1 gap-y-0.5 leading-tight" :class="mixedRow(r) ? 'flex-wrap' : wrapCls">
                   <!-- 勢力 (アマナム・クルガル・ウラマン) は文の頭に札で (2026-10-16 オーナー)。factionChips の時は文の後ろ・タグの先頭 (U-12k、オーナー 11-19「MODのケツでいい」) -->
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" title="" @pointerenter="!hint2 && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="!hint2 && nameTip.leave()" @pointerdown="nameTip.leave()"><ModText :row="r" :text="r.text" :on="hint2" /></span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="[nameCls, mixedRow(r) ? 'pcv:basis-full' : '']" title="" @pointerenter="!hint2 && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="!hint2 && nameTip.leave()" @pointerdown="nameTip.leave()"><ModText :row="r" :text="r.text" :on="hint2" :ess-each="essEach(r)" /></span>
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>
-                  <span v-if="essName(r, props.item)" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}</span>
+                  <span v-if="essName(r, props.item) && !essEach(r)" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}</span>
                   <span v-if="props.onOf ? props.onOf(r) : r.on" class="shrink-0 whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span>
                   <slot name="row-tag" :row="r" />
                 </span>
@@ -451,9 +451,9 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
               </span>
             </button>
             </div>
-            <template v-if="expanded === `${sec.sid}:${r.id}` || essOpen(r)">
-              <slot v-if="!essOpen(r)" name="row-open" :row="r" />
-              <table data-ess-family="" class="w-full text-[11px]" :class="essOpen(r) ? (dimOf(r) ? 'opacity-40' : '') : 'mt-1'" @pointerenter="hint2 && essOpen(r) && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointermove="hint2 && essOpen(r) && !nameTip.tip.value && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="hint2 && essOpen(r) && nameTip.leave()" @pointerdown="hint2 && essOpen(r) && nameTip.leave()">
+            <template v-if="expanded === `${sec.sid}:${r.id}`">
+              <slot name="row-open" :row="r" />
+              <table class="mt-1 w-full text-[11px]">
                 <tbody>
                   <tr v-for="t in tierView(`${sec.sid}:${r.id}`, r).shown" :key="`${t.modId ?? r.id}:${t.rank}`" class="group border-b border-white/5 vo:flex" :class="[...tierRowShape(), tierDimOf(r, t) ? 'opacity-35' : '', isJumpTier(`${sec.sid}:${r.id}`, t.modId ?? r.id, t.rank) ? 'bg-amber-400/15 outline outline-2 outline-amber-300/80' : '']" :title="props.tierTitle ? props.tierTitle(r, t) : t.blockedBy ? blockedTitle(t) : undefined">
                     <slot name="tier-lead" :row="r" :tier="t" />
