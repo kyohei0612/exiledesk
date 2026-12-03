@@ -1,4 +1,7 @@
 {
+  "0.1.863": [
+    "Simulator tree: a \"low-tier mod\" box now also appears when you set a target while the item has miss mods, and a resistance changed to Chaos Resistance by flux on an essence mod now counts toward the goal item"
+  ],
   "0.1.862": [
     "Simulator: when a large tree is zoomed far out, boxes are drawn as simple squares so dragging is smoother"
   ],

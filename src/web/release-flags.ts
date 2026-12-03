@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.863 シミュの木の低ティアの箱 S-33g ⑤ (lowTierNet、要望 8ae7e05d)・エッセンス + フラックスの混沌耐性を完成形に S-31h ⑦ (essChaosHit)。オーナー 12-03 夜「だそうか？」、ブラック 262
+  "lowTierNet", "essChaosHit",
   // 0.1.862 シミュの木の低い倍率 (20% より下) で箱を簡単な四角に描いてドラッグを軽く sim-rules-layout I21 (treeLod、61eed7144)。オーナー 12-03 夜「A」、ブラック
   "treeLod",
   // 0.1.857 MOD 一覧のまとめた行のエッセンスの札を MOD ごとに・パーフェクトの金の縁・「確率」表記 U-12r3 (essFamilyRows)。オーナー 12-02「見た目 OK」「出しておｋ」、ブラック 247

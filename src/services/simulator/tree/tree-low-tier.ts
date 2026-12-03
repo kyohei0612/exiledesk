@@ -11,7 +11,7 @@ import { isMissMod, missAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { effectOf } from "./tree-hands";
 import { eleCopyOf } from "./tree-ele-mark";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** 低ティアの箱の鍵の頭 (後ろは狙いの modId。前に作った箱だけ) */
 export const LOW_TIER = "lt:";
@@ -35,7 +35,7 @@ export function holdsLowTier(data: PatchData, item: StageItem, a: Aim): boolean 
  * 前の手で低い段で付いた狙いを持ったまま、その狙いを ☑ した付け足す手に着いて止まる人 (lowTierStopOf) の行き先に、その手の下の「<狙い> 低ティア MOD」の未設定の箱 (鍵 lt:<modId>)。
  * 箱を出す決めは tree-low-tier-net、そろえるのは views の tree-low-tier-sync。表 release-flags-list.ts はデザイン部の持ち場なので名前だけ渡す
  */
-export const lowTierNetOn = (): boolean => flag("lowTierNet" as Flag);
+export const lowTierNetOn = (): boolean => flag("lowTierNet");
 /** 人が手を置く低ティアの箱 (スイッチ lowTierNet の下。自動の ↩ を付けない・中身の比べで外れの箱へ移さない = 「打てない」の箱 S-33e2 と同じ扱い) */
 export const isLowTierNet = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => lowTierNetOn() && isLowTierBox(b);
 /** 箱 b の手の下の、狙い mod の低ティアの箱 (無ければ undefined) */
