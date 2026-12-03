@@ -21,7 +21,8 @@ const cards = (): number[] => [2, 1].filter((k) => k <= Math.min(2, p.n));
 const tag = computed(() => {
   const c = p.down ? p.chip : null, m = Math.min(2, p.n);
   if (c) return { left: c.x + (Math.max(c.w, 160) * c.k) / 2 + 2 * p.inv, top: c.y - (c.h * c.k) / 2 - 18 * p.inv, corner: true };
-  return { left: p.x + BOX_W + STEP * (p.down ? 0 : m), top: p.y - 6, corner: false };
+  // 兄弟の重ねは箱の右上の角の上 (札の下の縁を角の少し上に置く)。前は角に掛けて置き、箱の右上の赤い「!」(TreeBox の data-tree-unset) を隠した (12-03 見た目の確かめ)
+  return { left: p.x + BOX_W + STEP * (p.down ? 0 : m), top: p.y - 12, corner: false };
 });
 </script>
 
@@ -33,7 +34,7 @@ const tag = computed(() => {
   </template>
   <!-- (S-28i 試し) 消去 (down) は手の札 1 枚に ×n だけ (札も箱も重ねない) -->
   <button type="button" data-tree-fold-stack :data-box-id="head" :data-stack-of="keep" :data-stack-down="down || undefined" class="nodrag nopan pointer-events-auto absolute z-[5] flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-emerald-300/80 bg-[#0f1a16] px-2.5 text-[13px] font-bold leading-6 text-emerald-200 shadow-[0_2px_8px_rgba(0,0,0,0.6)] hover:bg-emerald-500/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-200"
-    :style="{ left: `${tag.left}px`, top: `${tag.top}px`, translate: tag.corner ? '0 0' : '-50% 0', scale: String(inv), transformOrigin: tag.corner ? 'left top' : 'center top', zIndex: down ? 6 : undefined }"
+    :style="{ left: `${tag.left}px`, top: `${tag.top}px`, translate: tag.corner ? '0 0' : '-50% -100%', scale: String(inv), transformOrigin: tag.corner ? 'left top' : 'center bottom', zIndex: down ? 6 : undefined }"
     :title="down ? tr(`止まるまでの間の箱 ${n} つを畳んでいる。押すと下へ滑り出る`, `${n} boxes before the stop are folded here. Click to slide them down`) : tr(`同じ流れの兄弟の枠 ${n} つを重ねている。押すと右へ滑り出る`, `${n} sibling boxes with the same flow are stacked here. Click to slide them open`)" @click.stop="emit('toggle')">
     {{ tr("展開", "Expand") }}<template v-if="n > 1"> ×{{ n }}</template><b v-if="issues" data-tree-strip-issues class="text-rose-400">! {{ issues }}</b>
   </button>

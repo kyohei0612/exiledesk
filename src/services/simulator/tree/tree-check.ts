@@ -65,7 +65,8 @@ function noDoneMarks(doc: TreeDoc): CheckIssue[] {
   const tips = noDoneTips(doc);
   // 木に 1 つだけ (一番上・左の箱。11-08 オーナー OK の案「完成の箱が無い → 木に 1 つだけ」。ほかの末端は「次の手が決まっていません」が出ている)
   const b = [...tips.box].sort((a, z) => a.y - z.y || a.x - z.x)[0];
-  if (b) return [tips.end ? { boxId: b.id, kind: "noDone", text: noDoneText() } : { boxId: b.id, kind: "open", text: noDoneTipText() }];
+  // 印の箱が失敗の箱 (手も ↩ も無い) なら「手か戻りを外して」は合わないので短い文 (12-03 見た目の確かめ、神の目標以上を失敗にした木。sim-rules-end A6)
+  if (b) return [tips.end ? { boxId: b.id, kind: "noDone", text: noDoneText() } : { boxId: b.id, kind: "open", text: b.done === "fail" ? noDoneText() : noDoneTipText() }];
   return [{ boxId: "start", kind: "noDone", text: noDoneText() }];
 }
 /** 印を付ける箱 (end = 末端の箱) */

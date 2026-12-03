@@ -8,6 +8,11 @@
 html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; align-items: stretch !important; }
 html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > div:nth-child(1),
 html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] > div:nth-child(2) { padding: 6px 12px 8px; position: relative; isolation: isolate; align-items: center; align-content: center; }
+/* 頭の箱は木の面 (vue-flow) より前に描く: 頭の箱と 2 段目が isolation: isolate なので、帯から下へ落ちる未設定の一覧 (TreeIssues の z-40) がその中に閉じ込められ、
+   後に描く木の面の裏へ隠れて押せなかった (12-03 見た目の確かめ、simForge を入れた 11-29 から。S-89b) */
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-head] { z-index: 30; }
+/* sideGrid の切れた形 (本番) は右の列が板の右上に absolute で乗り、頭の箱の右の下に入る。頭の箱より前に出して「閉じる」「完成形の設定」を押せるままに (12-03 確かめ ②) */
+html:root:root body [data-tree-page][data-sim-forge] > .g-panel [data-tree-side] { z-index: 31; }
 /* 戻す・やり直しと白紙の間の細い仕切りは鍵をくっつけるので出さない (デイリーは daily/look.css で同じ) */
 html:root:root body [data-tree-page][data-sim-forge] [data-tree-top-tools] > span { display: none; }
 
