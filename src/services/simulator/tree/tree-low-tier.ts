@@ -6,7 +6,7 @@
  */
 import { familiesOf, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
-import { boxAims, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
+import { boxAims, sameHand, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { effectOf } from "./tree-hands";
@@ -40,6 +40,17 @@ export const lowTierNetOn = (): boolean => flag("lowTierNet" as Flag);
 export const isLowTierNet = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => lowTierNetOn() && isLowTierBox(b);
 /** 箱 b の手の下の、狙い mod の低ティアの箱 (無ければ undefined) */
 export const lowTierNetOf = (doc: TreeDoc, b: TreeBox, mod: string): string | undefined => b.outs.find((o) => isLowTierBox(doc.boxes[o]) && doc.boxes[o]!.junkKey === lowTierKey({ modId: mod }));
+
+/**
+ * (スイッチ lowTierNet、S-33g G12b) 同じ手の下で 1 枚に重なる低ティアの箱 (自分を含む、親の結果の並び順)。手の無い物どうし・同じ手の物どうし。
+ * 表の 1 枚の名前に着きうる狙いを全部並べる (12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」、案 A)。スイッチを切った時は自分だけ
+ */
+export function lowTierMates(doc: TreeDoc, b: TreeBox): TreeBox[] {
+  const p = b.parent ? doc.boxes[b.parent] : undefined;
+  if (!lowTierNetOn() || !p || !isLowTierBox(b)) return [b];
+  const same = (c: TreeBox): boolean => (!c.hand && !b.hand) || (!!c.hand && !!b.hand && sameHand(c.hand, b.hand));
+  return p.outs.map((o) => doc.boxes[o]).filter((c): c is TreeBox => !!c && isLowTierBox(c) && same(c));
+}
 
 /** 「いずれかの元素耐性」(S-10h) の狙い、またはデイリーの写しの札 (S-10h2 ⑧、見分けは外れの式 tree-miss と同じ eleCopyOf) か = 低い段を見ない */
 const anyEleAim = (doc: TreeDoc, x: Aim): boolean => !!x.anyEle || !!eleCopyOf(doc.memoAims ?? [], x);

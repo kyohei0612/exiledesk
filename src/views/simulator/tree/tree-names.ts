@@ -18,7 +18,7 @@ import { bothPartOf } from "../../../services/simulator/tree/tree-ideal-first";
 import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
 import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side";
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
-import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
+import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierMates, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
@@ -144,6 +144,16 @@ function clashHead(ess: string, own: boolean): string {
   return own ? tr(`${n} が打てない (同じ系統の MOD が付いている)`, `${n} can't be used (a mod of the same group is on)`)
     : tr(`後の ${n} と同じ系統の MOD が付いた`, `A mod of the same group as the later ${n} was added`);
 }
+/**
+ * 低ティアの箱の狙いの名前。スイッチ lowTierNet の下は同じ手の下で 1 枚に重なる低ティアの箱 (lowTierMates) の狙いを全部並べる
+ * (「混沌・火・冷気・雷耐性」、S-33g G12b。12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」)
+ */
+function lowTierNames(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | null; id?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
+  const d = useTree().doc.value, full = b.id ? d.boxes[b.id] : undefined;
+  const ns = (full ? lowTierMates(d, full) : [b]).map((x) => { const a = lowTierAimOf(d, x, true); return a ? modShort(aimShort(a)) : lowTierModOf(x.junkKey) ?? ""; });
+  const RES = "耐性";
+  return ns.length > 1 && ns.every((n) => n.endsWith(RES) && n.length > RES.length) ? `${ns.map((n) => n.slice(0, -RES.length)).join("・")}${RES}` : ns.join(tr("・", " / "));
+}
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string, drawn?: TreeDoc): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
@@ -151,7 +161,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
   if (ess) return clashHead(ess, ph?.currency === ess);
   const lt = lowTierModOf(b.junkKey);
-  if (b.out === "blocked" && lt) { const a = lowTierAimOf(useTree().doc.value, b, true); const n = a ? modShort(aimShort(a)) : lt; return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
+  if (b.out === "blocked" && lt) { const n = lowTierNames(b, aimShort); return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
   if (b.out === "blocked") { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
   // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
