@@ -10,6 +10,10 @@ import { joinPath, mergeReqs } from "./tree-merge";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
 
+/** 引いた線 (線の一覧と線の id → 道) */
+type Drawn = { lines: ReturnType<typeof mergeReqs>["lines"]; paths: Map<string, string> };
+/** まだ 1 度も引いていない間に返す空の線 (毎回作ると線の層が描き直される) */
+const NO_LINES: Drawn = { lines: [], paths: new Map<string, string>() };
 /** 合流の線を引き直す前に、入力 (箱の位置・高さ) が変わらないのを待つ時間 */
 const SETTLE_MS = 120;
 
@@ -30,6 +34,7 @@ export function useTreeMerge(o: {
   /** 統合の線の横の区間を通す高さ (段の間、tree-row-tops の laneYs) */ lanes?: () => number[];
   /** 引っ張っている箱 (その間はその箱に触れる線だけ引き直す、離したら全部。S-71b) */ moving?: () => string | null;
   /** 手の札の真ん中と札の最大の幅 w (統合の線が避ける。札を横切っていた、線の見張り L3) */ chips?: () => Array<{ x: number; y: number; w?: number }>;
+  /** 線を引くのを待つ間 (箱が出そろって高さが測れる前・始まりの値段の計算中・倍率の後の押せる物の大きさが決まる前)。引っ張っている間は待たない */ wait?: () => boolean;
 }) {
   let before: { paths: Map<string, string>; marks: Map<string, { x: number; y: number } | undefined> } | null = null;
   /** 線の入力 → 引いた線 (1 手で同じ線を何度も全部引き直し、1 つ戻すでも引いていた、S-71b ⑫) */
@@ -40,6 +45,10 @@ export function useTreeMerge(o: {
    */
   const merged = shallowRef<ReturnType<typeof draw>>();
   let frame = 0, settle = 0;
+  /** 待っている間に返す前の線 (merged を effect の中で読むと自分を呼び直すので、ただの変数に持つ)・待ち始めた時刻 */
+  let lastOut: Drawn | undefined, waitAt = 0;
+  /** 待つのはこの長さまで (箱が出ないまま等で待ち続けない) */
+  const WAIT_MAX = 8000;
   const eff = new ReactiveEffect(() => draw());
   const later = (): void => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; merged.value = eff.run(); }); };
   /**
@@ -51,9 +60,19 @@ export function useTreeMerge(o: {
   // 最初は次のコマで (呼ぶ側の段の決め rowL などはこの後に作られる)
   later();
   onScopeDispose(() => { clearTimeout(settle); cancelAnimationFrame(frame); eff.stop(); });
-  function draw() {
+  function draw(): Drawn {
     const d = o.doc.value;
     const mv = o.moving?.() ?? null;
+    // 箱が出そろって高さが測れ、始まりの値段の計算 (スタートの箱の背が変わる) と倍率の後の押せる物の大きさが決まるまで引かない (開く時に見込みの高さ・
+    // 測った高さ・値段が出た後の高さで 3 回引き、540 箱の木で 1 回 3〜5 秒が 3 回 = 12 秒だった。12-03 r/uC0pZjCS)。待つ間は前の線のまま、0.5 秒ごとに見直す
+    if (!mv && o.wait?.()) {
+      if (!waitAt) waitAt = performance.now();
+      if (performance.now() - waitAt < WAIT_MAX) { clearTimeout(settle); settle = window.setTimeout(() => { settle = 0; later(); }, 500); return lastOut ?? NO_LINES; }
+    }
+    waitAt = 0;
+    return (lastOut = drawNow(d, mv));
+  }
+  function drawNow(d: TreeDoc, mv: string | null): Drawn {
     /** 引っ張っている間、この線は前の道のまま (引っ張っている箱に触れない・前の道がある) */
     const keepOf = (id: string, from: string, to: string): string | undefined => (mv && from !== mv && to !== mv ? before?.paths.get(id) : undefined);
     const pos = (id: string) => ({ ...o.posOf(d.boxes[id]!), w: BOX_W, h: o.heightOf?.(id) || BOX_H });

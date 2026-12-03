@@ -91,23 +91,40 @@ const MIN_V = 16;
  * 白紙の後の 1 つ戻すで 56 箱が一度に戻ると線の引き直しが 3 回 140〜190ms 固まった (11-05 オーナー「白紙ご1つ戻るボタンでぎゃっと固まる」)
  */
 function minHeap(): { push: (c: number, k: number) => void; pop: () => [number, number]; size: () => number } {
-  const h: Array<[number, number, number]> = [];
-  let seq = 0;
-  const less = (a: number, b: number): boolean => h[a]![0] < h[b]![0] || (h[a]![0] === h[b]![0] && h[a]![2] < h[b]![2]);
-  const swap = (a: number, b: number): void => { const t = h[a]!; h[a] = h[b]!; h[b] = t; };
+  // 重さ・格子の番号・入れた順を別々の数の配列に持つ (前は [重さ, 番号, 順] の組の配列で、540 箱の木で出し入れだけで数秒。並ぶ順は同じ)
+  let cap = 1024, n = 0, seq = 0;
+  let C = new Float64Array(cap), K = new Float64Array(cap), S = new Float64Array(cap);
+  const less = (a: number, b: number): boolean => C[a]! < C[b]! || (C[a]! === C[b]! && S[a]! < S[b]!);
+  const swap = (a: number, b: number): void => { let t = C[a]!; C[a] = C[b]!; C[b] = t; t = K[a]!; K[a] = K[b]!; K[b] = t; t = S[a]!; S[a] = S[b]!; S[b] = t; };
+  const grow = (): void => { cap *= 2; const c = new Float64Array(cap), k = new Float64Array(cap), q = new Float64Array(cap); c.set(C); k.set(K); q.set(S); C = c; K = k; S = q; };
   return {
-    size: () => h.length,
-    push: (c, k) => { h.push([c, k, seq++]); for (let i = h.length - 1; i > 0 && less(i, (i - 1) >> 1); i = (i - 1) >> 1) swap(i, (i - 1) >> 1); },
+    size: () => n,
+    push: (c, k) => { if (n === cap) grow(); C[n] = c; K[n] = k; S[n] = seq++; for (let i = n++; i > 0 && less(i, (i - 1) >> 1); i = (i - 1) >> 1) swap(i, (i - 1) >> 1); },
     pop: () => {
-      const top = h[0]!, last = h.pop()!;
-      if (h.length) {
-        h[0] = last;
-        for (let i = 0; ;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < h.length && less(l, m)) m = l; if (r < h.length && less(r, m)) m = r; if (m === i) break; swap(i, m); i = m; }
+      const top: [number, number] = [C[0]!, K[0]!];
+      n--;
+      if (n) {
+        C[0] = C[n]!; K[0] = K[n]!; S[0] = S[n]!;
+        for (let i = 0; ;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < n && less(l, m)) m = l; if (r < n && less(r, m)) m = r; if (m === i) break; swap(i, m); i = m; }
       }
-      return [top[0], top[1]];
+      return top;
     },
   };
 }
+/** 距離・来た所の表 (線ごとに作り直さず使い回す。stamp が今の線の番号の所だけ有効 = 答えは同じ) */
+let bufN = 0, distBuf = new Float64Array(0), prevBuf = new Int32Array(0), stampBuf = new Int32Array(0), stampNo = 0;
+function searchBufs(size: number): { dist: (k: number) => number; set: (k: number, c: number, from: number) => void; prev: (k: number) => number } {
+  if (size > bufN) { bufN = Math.max(size, bufN * 2); distBuf = new Float64Array(bufN); prevBuf = new Int32Array(bufN); stampBuf = new Int32Array(bufN); stampNo = 0; }
+  if (++stampNo > 2e9) { stampBuf.fill(0); stampNo = 1; }
+  const no = stampNo, d = distBuf, p = prevBuf, st = stampBuf;
+  return {
+    dist: (k) => (st[k] === no ? d[k]! : Infinity),
+    set: (k, c, from) => { if (st[k] !== no) { st[k] = no; p[k] = -1; } d[k] = c; if (from !== -1) p[k] = from; },
+    prev: (k) => (st[k] === no ? p[k]! : -1),
+  };
+}
+/** 並んだ数 a (小さい順) で v より大きい最初の番号 (無ければ a.length) */
+function gtIdx(a: readonly number[], v: number): number { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m]! > v) h = m; else l = m + 1; } return l; }
 /** 線の 1 本 (縦か横) がほかの箱 (周りを M - 2 空ける) を通るか */
 function hits(ax: number, ay: number, bx: number, by: number, boxes: readonly Box[]): boolean {
   const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by), m = M - 2;
@@ -142,43 +159,48 @@ export function joinPath(from: Box, to: Box, others0: readonly Box[], segs: read
   for (const e of [...A, ...Z]) { xs.add(e.q.x); ys.add(e.q.y); }
   const X = [...xs].sort((a, b) => a - b), Y = [...ys].sort((a, b) => a - b);
   const key = (i: number, j: number, d: number): number => (i * Y.length + j) * 3 + d; // d = 0 着いたばかり / 1 横に来た / 2 縦に来た
-  const dist = new Map<number, number>(), prev = new Map<number, number>();
   const ix = new Map(X.map((x, i) => [x, i])), iy = new Map(Y.map((y, j) => [y, j]));
   // 格子の隣どうしの 1 区間が箱で塞がるか・木の線の上を走るかを、探す前に 1 回だけ表にする (hits・along と同じ答え。前は区間を見るたびに全部の箱・線を数え、
   // 箱 70 の木で線を引くのが 1 回 0.5 秒かかった = 要望 88df3901)。h* = 横の区間 (i → i+1、段 j)、v* = 縦の区間 (j → j+1、列 i)
   const NX = X.length, NY = Y.length, mm = M - 2;
   const hBlock = new Uint8Array(NX * NY), vBlock = new Uint8Array(NX * NY), hAlong = new Uint8Array(NX * NY), vAlong = new Uint8Array(NX * NY);
+  // 回すのは箱・線に掛かりうる格子の範囲だけ (二分探しで元の条件を包む広さに 1 つずつ足す)。中の判定は元のまま = 答えは同じ。
+  // 前は箱 1 つごとに格子の全部を回し、540 箱の木で開く時に線だけで 12 秒かかった (12-03 r/uC0pZjCS)
+  const lo = (a: readonly number[], v: number): number => Math.max(0, gtIdx(a, v) - 1), hi = (a: readonly number[], v: number): number => Math.min(a.length, gtIdx(a, v) + 1);
   for (const r of block) {
     const rx0 = r.x - mm, rx1 = r.x + r.w + mm, ry0 = r.y - mm, ry1 = r.y + r.h + mm;
-    for (let j = 0; j < NY; j++) {
+    const i0 = lo(X, rx0), i1 = hi(X, rx1);
+    for (let j = lo(Y, ry0), j1 = hi(Y, ry1); j < j1; j++) {
       const y = Y[j]!;
-      if (y > ry0 && y < ry1) for (let i = 0; i + 1 < NX; i++) if (X[i]! < rx1 && X[i + 1]! > rx0) hBlock[j * NX + i] = 1;
-      if (j + 1 < NY && y < ry1 && Y[j + 1]! > ry0) for (let i = 0; i < NX; i++) if (X[i]! < rx1 && X[i]! > rx0) vBlock[i * NY + j] = 1;
+      if (y > ry0 && y < ry1) for (let i = i0; i < i1 && i + 1 < NX; i++) if (X[i]! < rx1 && X[i + 1]! > rx0) hBlock[j * NX + i] = 1;
+      if (j + 1 < NY && y < ry1 && Y[j + 1]! > ry0) for (let i = i0; i < i1; i++) if (X[i]! < rx1 && X[i]! > rx0) vBlock[i * NY + j] = 1;
     }
   }
   for (const g of segs) {
     if (Math.abs(g.y0 - g.y1) < 1) {
-      const gx0 = Math.min(g.x0, g.x1), gx1 = Math.max(g.x0, g.x1);
-      for (let j = 0; j < NY; j++) if (Math.abs(g.y0 - Y[j]!) < 6) for (let i = 0; i + 1 < NX; i++) if (gx0 < X[i + 1]! && gx1 > X[i]!) hAlong[j * NX + i] = 1;
+      const gx0 = Math.min(g.x0, g.x1), gx1 = Math.max(g.x0, g.x1), i0 = lo(X, gx0), i1 = hi(X, gx1);
+      for (let j = lo(Y, g.y0 - 7), j1 = hi(Y, g.y0 + 7); j < j1; j++) if (Math.abs(g.y0 - Y[j]!) < 6) for (let i = i0; i < i1 && i + 1 < NX; i++) if (gx0 < X[i + 1]! && gx1 > X[i]!) hAlong[j * NX + i] = 1;
     } else if (Math.abs(g.x0 - g.x1) < 1) {
-      const gy0 = Math.min(g.y0, g.y1), gy1 = Math.max(g.y0, g.y1);
-      for (let i = 0; i < NX; i++) if (Math.abs(g.x0 - X[i]!) < 6) for (let j = 0; j + 1 < NY; j++) if (gy0 < Y[j + 1]! && gy1 > Y[j]!) vAlong[i * NY + j] = 1;
+      const gy0 = Math.min(g.y0, g.y1), gy1 = Math.max(g.y0, g.y1), j0 = lo(Y, gy0), j1 = hi(Y, gy1);
+      for (let i = lo(X, g.x0 - 7), i1 = hi(X, g.x0 + 7); i < i1; i++) if (Math.abs(g.x0 - X[i]!) < 6) for (let j = j0; j < j1 && j + 1 < NY; j++) if (gy0 < Y[j + 1]! && gy1 > Y[j]!) vAlong[i * NY + j] = 1;
     }
   }
+  // 距離と来た所は格子の数の配列で (前は Map。答えは同じ、-1 = 来た所なし)
+  const buf = searchBufs(NX * NY * 3);
   /** i,j → ni,nj (隣) の区間が塞がるか・木の線に沿うか */
   const edgeOf = (i: number, j: number, ni: number, nj: number): [boolean, boolean] => nj === j
     ? [hBlock[j * NX + Math.min(i, ni)] === 1, hAlong[j * NX + Math.min(i, ni)] === 1]
     : [vBlock[i * NY + Math.min(j, nj)] === 1, vAlong[i * NY + Math.min(j, nj)] === 1];
   void along;
   const open = minHeap();
-  const push = (k: number, c: number, from?: number): void => { if (c < (dist.get(k) ?? Infinity)) { dist.set(k, c); if (from !== undefined) prev.set(k, from); open.push(c, k); } };
+  const push = (k: number, c: number, from?: number): void => { if (c < buf.dist(k)) { buf.set(k, c, from ?? -1); open.push(c, k); } };
   for (const e of A) { if (hits(e.p.x, e.p.y, e.q.x, e.q.y, others)) continue; push(key(ix.get(e.q.x)!, iy.get(e.q.y)!, 0), M); }
   const goal = new Map<number, Pos>();
   for (const e of Z) goal.set(ix.get(e.q.x)! * Y.length + iy.get(e.q.y)!, e.p);
   let end: number | null = null;
   while (open.size()) {
     const [c, k] = open.pop();
-    if (c > (dist.get(k) ?? Infinity)) continue;
+    if (c > buf.dist(k)) continue;
     const d = k % 3, cell = (k - d) / 3, i = Math.floor(cell / Y.length), j = cell % Y.length;
     if (goal.has(cell) && !hits(X[i]!, Y[j]!, goal.get(cell)!.x, goal.get(cell)!.y, others)) { end = k; break; }
     for (const [di, dj, nd] of [[1, 0, 1], [-1, 0, 1], [0, 1, 2], [0, -1, 2]] as const) {
@@ -193,7 +215,7 @@ export function joinPath(from: Box, to: Box, others0: readonly Box[], segs: read
   if (end === null) pts = [A[0]!.p, Z[0]!.p];
   else {
     const cells: Pos[] = [];
-    for (let k: number | undefined = end; k !== undefined; k = prev.get(k)) { const cell = (k - (k % 3)) / 3; cells.unshift({ x: X[Math.floor(cell / Y.length)]!, y: Y[cell % Y.length]! }); }
+    for (let k = end; k !== -1; k = buf.prev(k)) { const cell = (k - (k % 3)) / 3; cells.unshift({ x: X[Math.floor(cell / Y.length)]!, y: Y[cell % Y.length]! }); }
     const s0 = A.find((e) => e.q.x === cells[0]!.x && e.q.y === cells[0]!.y)!.p;
     const last = cells[cells.length - 1]!;
     pts = [s0, ...cells, goal.get(ix.get(last.x)! * Y.length + iy.get(last.y)!)!];
