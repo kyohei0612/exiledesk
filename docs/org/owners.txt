@@ -265,3 +265,12 @@ src/state/stage-session.ts           デザイン
 # フックと登録 (G-48、書き換えは印 ~/.claude/exiledesk-hooks-ok が要る)
 .claude/hooks/**                     ブラック
 .claude/settings.json                ブラック
+
+# 名前がどこにも出なかった台本 7 本 (12-04 片付け、作る物が今も使われているので残す。オーナー 12-04「おけ」)
+scripts/audit_affix_vs_poe2db.py         共通
+scripts/build-mod-lines-ja-en.mjs        共通
+scripts/build-pob-item-bases.mjs         共通
+scripts/build-craft-stage-contract.mjs   ジン
+scripts/build-fam-glow.py                デザイン
+scripts/build-fam-uniques.py             デザイン
+scripts/check-htc-odds-vs-coe.mjs        解析
