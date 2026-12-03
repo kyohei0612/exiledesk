@@ -117,7 +117,7 @@ onBeforeUnmount(() => ro?.disconnect());
       <button v-if="baseTop != null" type="button" data-tree-goal-open="base" class="absolute right-2 z-10 -translate-y-1/2" :class="PILL" :style="{ top: `${baseTop ?? 0}px` }" :title="tr('ベース・レアリティ・アイテムレベルを選ぶ', 'Choose the base, rarity and item level') + ` (${rarity})`" @click="t.goalPage.value = 1">{{ tr("ベース", "Base") }}</button>
       <div v-if="modTop != null" ref="modBtn" class="absolute right-2 z-10 flex -translate-y-1/2 gap-1" :style="{ top: `${modTop}px` }">
         <button v-if="n" type="button" data-tree-goal-tier :class="PILL" :title="tr('狙うMODの一括ティア調整 (ティアの下限を下げる)', 'Adjust target mod tiers (lower the minimum tier)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
-        <!-- 狙いのある間は MOD を出さずティア調整 1 つ (スイッチ goalTierOnly、11-13 オーナー「ここのMODってボタンをティア調整にかえてほしいっていみだった」。選び直しは上の段の「2 完成の MOD」) -->
+        <!-- (view A4) 狙いのある間は MOD を出さずティア調整 1 つ (スイッチ goalTierOnly、11-13 オーナー「ここのMODってボタンをティア調整にかえてほしいっていみだった」。選び直しは上の段の「2 完成の MOD」) -->
         <button v-if="!n" type="button" data-tree-goal-open="mods" :class="PILL" :title="tr('完成の MOD を決める (狙いにする・フラクチャーの印)', 'Set the final mods (targets and fracture marks)')" @click="t.goalPage.value = 2">{{ tr("MOD", "Mods") }}</button>
       </div>
       <!-- 自動で嵌めた扱いのルーン (完成形は規格外、10-26 オーナー「MOD選んだら自動で設定って話で、アイテム枠に表示させようか」)。スイッチ goalNoAutoRune (hand E21) の下では出さない = 札の中のソケットの絵で見える、11-17 オーナー「OK 消していいよ完成品の下」 -->

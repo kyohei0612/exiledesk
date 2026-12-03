@@ -4,6 +4,7 @@
  */
 import type { TreeBox } from "./tree-model";
 
+// (view C10) 結果の箱の種類の名前はここ 1 つ
 export const OUT_WORDS: Record<TreeBox["out"], readonly [ja: string, en: string]> = {
   start: ["スタート", "Start"],
   hit: ["当たり", "Hit"],

@@ -50,7 +50,7 @@ onMounted(() => {
 const { t, hand, panel, jt, glowOf, tr100, issueOf, startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick } = props.page;
 const { flowId, pageZ, grid, lanes, v, sf, doc, backLabel, viewOnly, zoom, zoomRest, inv, chipInv, bd, onPlus, hoverBox, shownEdges, edgeHot, rv, posOf, chipRoom, passes, merged, shown, slideCss } = useTreeSurface(props.tabKey, props.page, root);
 /**
- * (sim-rules-layout I21、スイッチ treeLod) 全体が見える低い倍率では、箱を地の色 1 色と枠の色の四角で描き、中身と線の上の手の札は描かない (大きさは同じ =
+ * (sim-rules-layout I21 = layout I21、スイッチ treeLod) 全体が見える低い倍率では、箱を地の色 1 色と枠の色の四角で描き、中身と線の上の手の札は描かない (大きさは同じ =
  * 並べ方・線・高さの測りは変わらない)。木全体が入る 3% で 540 箱の木をドラッグすると 1 コマ 84 ms (12 fps) だった (GPU の描き、12-03 r/uC0pZjCS)。
  * 案 1 = 20% より下、案 2 (開発版の ?lod=2) = 33% 以下で題の札は残す。止まった倍率 zoomRest で切り替える (縮めている途中は切り替えない)
  */

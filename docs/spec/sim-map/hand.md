@@ -10,8 +10,8 @@
 | A2 | ○ | — | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:alchemyHidden (S-20d ほか 1 行) |
 | A3 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
 | A4 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
-| A5 | ○ | — | — |
-| A6 | ○ | — | — |
+| A5 | ○ | src/views/simulator/tree/TreeHandShelf.vue:(頭) | — |
+| A6 | ○ | src/views/simulator/tree/tree-hand-plan.ts:shelfKeysOf | — |
 | A7 | ○ | src/views/simulator/tree/SimTreePage.vue:skipChaos・src/views/simulator/tree/TreeHandPage.vue:skipOk・src/views/simulator/tree/TreeHandPage.vue:<template>・src/views/simulator/tree/TreeHandShelf.vue:<template>・src/views/simulator/tree/tree-chaos-skip.ts:(頭)・src/views/simulator/tree/tree-chaos-skip.ts:layer | — |
 | B0 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 46 |
 | B1 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
@@ -22,7 +22,7 @@
 | B6 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 46 |
 | B7 | ○ | — | src/services/simulator/tree/tree-frame.ts:extra (S-21 ほか 6 行)・src/services/simulator/tree/tree-frame.ts:at (S-21 ほか 6 行)・src/services/simulator/tree/tree-judge.ts:contentParts (S-21 ほか 6 行)・src/services/simulator/tree/tree-model-ops.ts:addOut (S-21 ほか 6 行) ほか 14 |
 | B8 | ○ | src/services/simulator/tree/tree-outcome.ts:rawLost・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn | — |
-| B9 | ○ | — | — |
+| B9 | ○ | src/services/simulator/tree/tree-no-sample.ts:(頭) | — |
 | B10 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
 | B11 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
 | B12 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
@@ -41,8 +41,8 @@
 | C7 | ○ | — | src/services/simulator/tree/tree-frame.ts:anyEle (S-21b2 ほか 1 行)・src/services/simulator/tree/tree-goal-stop.ts:goalOnly (S-21b2 ほか 1 行)・src/services/simulator/tree/tree-run.ts:gm (S-21b2 ほか 1 行) |
 | C8 | ○ | src/services/simulator/tree/tree-ele-any.ts:nextEleOnly・src/services/simulator/tree/tree-fold-frac-chaos.ts:both・src/services/simulator/tree/tree-ideal-first.ts:routeMemo・src/services/simulator/tree/tree-ideal-first.ts:bothPartOf・src/services/simulator/tree/tree-ideal-hide.ts:bothPart・src/services/simulator/tree/tree-judge.ts:nextAimed ほか 14 | src/views/daily/daily-both-aims.ts:(頭) (S-22d) |
 | C9 | ○ | src/views/simulator/tree/use-tree-edges.ts:bad | src/views/simulator/tree/TreeBox.vue:kind (S-22d2 ほか 2 行)・src/views/simulator/tree/tree-names.ts:eleGoneNos (S-22d2 ほか 2 行) |
-| C10 | ○ | — | — |
-| C11 | ○ | — | — |
+| C10 | ○ | src/views/simulator/tree/tree-hand-plan.ts:hitChoicesOf | — |
+| C11 | ○ | src/views/simulator/tree/tree-aim-why.ts:lockedAimRows | — |
 | C12 | ○ | — | src/services/simulator/tree/tree-sample.ts:fracOnceBlock (S-22e ほか 1 行)・src/views/simulator/tree/TreeAimRows.vue:isFixed (S-22e ほか 1 行)・src/views/simulator/tree/TreeAimRows.vue:all (S-22e ほか 1 行)・src/views/simulator/tree/TreeAimRows.vue:sorted (S-22e ほか 1 行) ほか 2 |
 | C13 | ○ | src/views/simulator/tree/TreeAimOrNote.vue:<template>・src/views/simulator/tree/TreeGoalAnyNote.vue:<template>・src/views/simulator/tree/TreeGoalCard.vue:<template>・src/views/simulator/tree/TreeGoalPage.vue:<template> | src/web/release-flags.ts:RELEASED (S-22h) |
 | C14 | ○ | src/services/simulator/tree/tree-family-mark.ts:(頭)・src/services/simulator/tree/tree-family-mark.ts:NamedSources・src/services/simulator/tree/tree-hands.ts:RANDOM_ADD・src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/services/simulator/tree/tree-veil.ts:placedAims・src/views/simulator/tree/TreeHandShelf.vue:pagedAims ほか 3 | — |
@@ -100,7 +100,7 @@
 | F5 | ○ | — | scripts/_daily-recount-veil-entry.ts:(頭) (S-35 ほか 2 行)・scripts/_daily-recount-veil.mjs:(頭) (S-35 ほか 2 行)・scripts/tree-reopen-guard.probe.ts:next (S-32 ほか 7 行)・src/services/simulator/tree/tree-hand-core.ts:HandSpec (S-35 ほか 2 行) ほか 13 |
 | F6 | ○ | — | scripts/_daily-recount-veil-entry.ts:(頭) (S-35 ほか 2 行)・scripts/_daily-recount-veil.mjs:(頭) (S-35 ほか 2 行)・src/services/simulator/tree/tree-hand-core.ts:HandSpec (S-35 ほか 2 行)・src/services/simulator/tree/tree-hand-core.ts:revealFirst (S-35 ほか 2 行) ほか 1 |
 | F7 | ○ | — | scripts/tree-reopen-guard.probe.ts:next (S-32 ほか 7 行)・src/components/for-share/mod-list/pick-close.ts:PICK_CLOSE (S-32d ほか 3 行)・src/views/simulator/tree/TreeHandShelf.vue:veil (S-32 ほか 7 行)・src/views/simulator/tree/TreeHandShelf.vue:setVeil (S-32 ほか 7 行) ほか 12 |
-| F8 | ○ | — | — |
+| F8 | ○ | src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw・src/services/simulator/tree/tree-outcome.ts:vs | — |
 | F9 | ○ | — | src/views/simulator/tree/TreeHandChip.vue:<template> (S-37 ほか 1 行)・src/views/simulator/tree/tree-chip-tags.ts:freeWord (S-37 ほか 1 行)・src/views/simulator/tree/tree-names.ts:boneVeil (S-37 ほか 1 行) |
 | F10 | ○ | src/services/simulator/tree/tree-whittle.ts:carryFloors・src/views/simulator/tree/TreeHandShelf.vue:aimChoices・src/views/simulator/tree/TreeVeilCheck.vue:(頭) | src/components/for-share/mod-list/pick-close.ts:PICK_CLOSE (S-32d ほか 3 行)・src/views/simulator/tree/TreeVeilCheck.vue:pickedHere (S-32d ほか 3 行)・src/views/simulator/tutorial/tut-route.ts:DRAFT_WHY (S-32d ほか 3 行)・src/views/simulator/tutorial/use-sim-tutorial.ts:inChecks (S-32d ほか 3 行) |
 | F11 | ○ | — | src/components/for-share/mod-list/pick-close.ts:PICK_CLOSE (S-32d ほか 3 行)・src/views/simulator/tree/TreeVeilCheck.vue:pickedHere (S-32d ほか 3 行)・src/views/simulator/tutorial/tut-route.ts:DRAFT_WHY (S-32d ほか 3 行)・src/views/simulator/tutorial/use-sim-tutorial.ts:inChecks (S-32d ほか 3 行) |
@@ -134,5 +134,5 @@
 | H9 | ○ | — | scripts/sim-watch/branch/sweep.ts:fracMissAllow (S-41b ほか 3 行)・src/services/simulator/start-cost.ts:fourTotal (S-43a ほか 2 行)・src/services/simulator/tree/tree-box-shape.ts:split (S-43a ほか 2 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-43a ほか 2 行) ほか 27 |
 | H10 | ○ | src/services/simulator/sim-odds.ts:FRACTURE_POOL・src/services/simulator/start-cost.ts:fourTotal | — |
 | H11 | ○ | src/services/simulator/tree/tree-base-cost.ts:(頭)・src/services/simulator/tree/tree-base-cost.ts:costed | — |
-| H12 | ○ | — | — |
+| H12 | ○ | src/services/simulator/tree/tree-check.ts:checkRest | — |
 | H13 | ○ | — | scripts/sim-watch/branch/sweep.ts:fracMissAllow (S-41b ほか 3 行)・src/services/simulator/tree/tree-frac-pick.ts:(頭) (S-41b ほか 3 行)・src/services/simulator/tree/tree-frame.ts:fi (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-41b ほか 3 行) ほか 3 |

@@ -28,11 +28,11 @@ const fluxHidden = (_key: string): boolean => false;
  * 11-05 オーナー「神うって同じようにヒネコラしてどうループするのかって挙動みたら」)。ほかの所の神のオーブは今までどおり出さない (S-20)
  */
 const foreseeShown = (key: string, it: StageItem | null | undefined): boolean => (key === "hinekora" || (key === "divine" && !!it?.foreseen));
-/** 腐食のお告げは品をコラプトして先へ進めず、デイリーでは提出もできないので木の棚に出さない (hand A1、スイッチ treeNoPutrefaction、11-11 オーナー「腐食のオーブ消してあと。シミュでのカレンシー」) */
+/** 腐食のお告げは品をコラプトして先へ進めず、デイリーでは提出もできないので木の棚に出さない (hand A1・hand-table A23、スイッチ treeNoPutrefaction、11-11 オーナー「腐食のオーブ消してあと。シミュでのカレンシー」) */
 const putrefyHidden = (key: string): boolean => key === OMEN_KEY.putrefaction;
 /** 錬金のオーブは木の棚に出さない = 新しく置けない (S-20d、スイッチ treeNoAlchemy、11-12 オーナー「錬金消してもいいけどなシミュ」。もう置いてある錬金の手は棚を通らずに開くので残る) */
 const alchemyHidden = (key: string): boolean => key === "alchemy";
-/** it = 棚に渡したアイテム (無ければ予見の例外は神のオーブに効かない) */
+/** it = 棚に渡したアイテム (無ければ予見の例外は神のオーブに効かない)。品質のカレンシー (砥石・端材など) は simHidden で出さない (hand-table A18) */
 export const treeHidden = (key: string, it?: StageItem | null): boolean => !foreseeShown(key, it) && (simHidden(key) || TREE_HIDDEN.has(key) || fluxHidden(key) || putrefyHidden(key) || alchemyHidden(key));
 
 /** block = 画面の決まりで打たせない理由 (ツリーの「フラクチャーの印が無い」など。null ならエンジンの useReason) */

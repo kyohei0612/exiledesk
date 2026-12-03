@@ -79,7 +79,7 @@ export function outNameOf(h: Hand | null | undefined, out: TreeBox["out"], aim?:
 /** 箱の結果の名前 (同じ形でまとめた箱は「外れ・狙いが消えた」) */
 export const outsName = (b: { out: TreeBox["out"]; mergedOuts?: Array<TreeBox["out"]> }): string => [b.out, ...(b.mergedOuts ?? [])].map(outName).join(tr("・", " / "));
 
-/** MOD の文から数字・括弧・「が増加する」を除いた短い名前 (箱の札で「キャストスピードが(25-28)%増加するが付いた」と長くなった。全文は乗せた時の文で) */
+/** (view C3) MOD の文から数字・括弧・「が増加する」を除いた短い名前 (箱の札で「キャストスピードが(25-28)%増加するが付いた」と長くなった。全文は乗せた時の文で) */
 // 「(12-19)から(22-32)の物理ダメージを…」の「から…の」は数ごと落とす (前は「からの物理ダメージを…が付いた」と残った、11-05 動画の木)。英語の「Adds (a) to (b) X」も同じ
 /** 数 1 つ (幅「(9-15)」か数) */
 const VAL = String.raw`(?:\([^)]*\)|[+-]?\d+(?:\.\d+)?)`;

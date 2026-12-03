@@ -205,7 +205,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     if (b.done === "fail") { item = o.start ? o.start(rng) : startItemOf(data, doc, rng); aimed = startAimed(data, doc, item); marks = []; okLow = new Set(); cost += o.startCost; itemUses = { ...uses }; forget(); restarts++; at = "start"; if (++steps > o.capSteps || cost > o.capDiv) return fin({ end: "capped", cost, at, visits, uses, restarts, odd }); continue; }
     if (b.done === "main") {
       if (o.doneOk && !o.doneOk(item, at)) return fin({ end: "failed", unmet: true, cost, at, visits, uses, restarts, odd });
-      // 完成の箱に着いた人はそのまま完成 (狙いの数え直しはしない、S-05。完成形の品質は指標なので見ない = S-205、11-07 オーナー「完成形はあくまでも指標」)。
+      // 完成の箱に着いた人はそのまま完成 (手より先に見る = 古い木で手と完成を両方持つ箱も完成が勝つ、end E7) (狙いの数え直しはしない、S-05。完成形の品質は指標なので見ない = S-205、11-07 オーナー「完成形はあくまでも指標」)。
       // 完成のアイテムも残す (台本で完成図を出す。止まりの集計 stuckWhy には入れない)
       return fin({ end: "done", cost, at, visits, uses, restarts, odd, why: { reason: tr("完成", "Done"), item } });
     }
@@ -219,7 +219,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     }
     if (b.back && !((isClashBox(b) || isLowTierNet(b)) && !b.hand && b.autoBack)) { // 「打てない」の枝 (S-33e2) は自動の ↩ を辿らず未設定の箱で止まる (人が手を置く)
       if (++hops > 1000) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: STOP.loop(), short: STOP.loop(), item } });
-      if (b.back === RESTART) {
+      if (b.back === RESTART) { // 前の版の木の作り直しの ↩ は作らないが辿る (box F9)
         item = o.start ? o.start(rng) : startItemOf(data, doc, rng);
         aimed = startAimed(data, doc, item); marks = []; okLow = new Set();
         cost += o.startCost; itemUses = { ...uses };

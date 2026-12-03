@@ -105,7 +105,7 @@ const doneShown = computed(() => doneShownOf(props.box, parentCant.value));
 /** 箱のカード (見本 → 値を揃える → 札、box-card の 1 本。スマホの道の画面はエッセンスの行を名前で) */
 const sampled = computed(() => (s.data.value ? boxCardOf(s.data.value, sd.doc.value, props.box.id, { box: props.box, routeNames: props.routeNames }) : null));
 const sample = computed(() => sampled.value?.sample ?? null);
-/** この箱の手で消える・入れ替わる候補の MOD (オレンジの文字。手の窓・エミュと同じエンジンの previewUse、10-27 オーナー「打つ前の箱のカード」も)。手の無い箱・打てない手は無し */
+/** (view C1) この箱の手で消える・入れ替わる候補の MOD (オレンジの文字。手の窓・エミュと同じエンジンの previewUse、10-27 オーナー「打つ前の箱のカード」も)。手の無い箱・打てない手は無し */
 const cardDoomed = computed((): readonly string[] => { const d = s.data.value, it = sample.value, h = props.box.hand; if (!d || !it || !h) return []; try { return previewUse(d, it, h.currency, h.omens, { essence: true })?.change ?? []; } catch { return []; } });
 const cardItem = computed(() => sampled.value?.item ?? null);
 /** (S-51g) 同じ中身の本体を指すだけの箱 (手・完成・下が無く ↩ だけ) は中身を描かず札だけ (畳めずに残った時)。中身を描くのは本体の 1 箱 */
@@ -167,7 +167,7 @@ const doneText = computed(() => (props.box.done === "fail" ? tr("失敗 (ここ�
 /** 下の＋を出す (完成の箱からは出さない = openBox が完成の箱を外す。設計図も出さない側で決着済み) */
 // 戻りのある箱からも伸ばせる (手を付けると戻りは外れる = setHand。前は × で戻りを外さないと＋が出なかった、10-26 失敗時の挙動の洗い出しの 2)
 // 戻り先 (↩ 戻る・再度挑戦) か「→ 同じ MOD 群のため統合」が付いた箱は次の手を付けない = 下と横の ＋ を出さない。× で外すと戻る (10-26 夜オーナー「共存はしないだろここ」)
-/** ＋ を出す箱 = 未設定の箱 (sim-tree.md ② 用語の「未設定」、最終チェックの未設定と同じ openBox。完成を外せばまた出る) */
+/** ＋ を出す箱 = 未設定の箱 (sim-tree.md ② 用語の「未設定」、最終チェックの未設定と同じ openBox。完成を外せばまた出る、end B9) */
 const free = computed(() => unsetBox(sd.doc.value, props.box.id));
 /** 完成の狙いから外した MOD の当たりの箱 (tree-fail の orphanHits) */
 const orphan = computed(() => props.box.out === "hit" && orphanHits(sd.doc.value, false).includes(props.box.id));
@@ -267,7 +267,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
       <button v-if="box.check?.length" type="button" data-tree-check class="nodrag shrink-0 rounded-sm bg-amber-500 px-1.5 text-[11px] font-bold leading-[18px] text-black hover:bg-amber-400" :class="quiet ? 'pointer-events-none' : ''" :title="tr(`読めなかった所: ${checkTitle} (直したら押して印を消す)`, `Couldn’t read: ${checkTitle} (fix it, then click to clear)`)" @click.stop="!quiet && emit('checked')">{{ tr("要確認", "Check") }}</button>
     </template>
     </div>
-    <!-- 1 行目 (始まりの箱だけ: Lv・✎)。ほかの箱は 1 行目を無くし、✎ ✕ は下の行の右 (10-26 夜オーナー「今のバツの所にメモマークあれば上枠もっと広げれるじゃろ」) -->
+    <!-- (start H2) 1 行目 (始まりの箱だけ: Lv・✎)。ほかの箱は 1 行目を無くし、✎ ✕ は下の行の右 (10-26 夜オーナー「今のバツの所にメモマークあれば上枠もっと広げれるじゃろ」) -->
     <div v-if="box.out === 'start'" class="mt-1.5 flex items-center gap-1.5" :style="{ height: `${24 * k}px` }">
       <!-- 始まりのアイテムレベルは見出しに (ベースの名前が長いと下の行で切れて見えない、10-22 靴) -->
       <span v-if="box.out === 'start'" class="shrink-0 text-[11px] opacity-70">{{ tr(`Lv ${sd.doc.value.itemLevel}${sd.doc.value.ilvlFit ? " 適正" : ""}`, `ilvl ${sd.doc.value.itemLevel}${sd.doc.value.ilvlFit ? " fit" : ""}`) }}</span>
@@ -330,7 +330,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
         <button v-if="!box.back" type="button" data-tree-box-fail class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-rose-400/40 px-1.5 text-rose-200 hover:border-rose-300" :title="tr('ここで終わり (回す時はここに着いた人を失敗と数える)', 'End here (runs that arrive here count as failed)')" @click.stop="emit('fail')">{{ box.done === "fail" ? tr("失敗を外す", "Undo fail") : tr("失敗", "Fail") }}</button>
         <!-- 外れ・狙いが消えたの行き先に一番使う手 (オーナー 10-22): 当たりのどれかが付くまでカオス -->
       </template>
-      <!-- 右下: ✎ (メモ) と この当たりを消す ✕ (前は枠の中の 1 行目、10-26 夜オーナー「今のバツの所にメモマークあれば」) -->
+      <!-- 右下: この当たりを消す ✕ (✎ の鉛筆は出さない = layout J2)。前は ✎ (メモ) と ✕ (前は枠の中の 1 行目、10-26 夜オーナー「今のバツの所にメモマークあれば」) -->
       <span v-if="box.out !== 'start' && !quiet && !boxHandOff()" class="ml-auto flex items-center" :style="keep('right center')">
         <button v-if="removable" type="button" data-tree-box-remove class="nodrag -mr-1 flex min-h-6 shrink-0 items-center justify-center rounded" :class="rm.is(box.id) ? 'whitespace-nowrap bg-rose-700 px-1.5 text-[11px] font-bold text-white hover:bg-rose-600' : 'size-6 opacity-60 hover:bg-white/10 hover:opacity-100'" :title="rmTitle" @click.stop="rm.arm(box.id) && emit('remove')"><template v-if="rm.is(box.id)">{{ tr(`下の ${rmCount} 箱ごと消す`, `Remove ${boxesEn(rmCount)}`) }}</template><Icon v-else name="x" class="size-3.5" /></button>
       </span>

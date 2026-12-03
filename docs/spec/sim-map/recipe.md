@@ -13,17 +13,17 @@
 | A5 | ○ | — | scripts/_tree-nosave-probe.test.ts:(頭) (S-100c ほか 5 行)・scripts/_tree-nosave-probe.test.ts:open (S-100c ほか 5 行)・src/services/simulator/tree/tree-built.ts:sameOld (S-100c ほか 5 行)・src/views/simulator/recipe-share.ts:(頭) (S-100c ほか 5 行) ほか 6 |
 | A6 | ○ | — | scripts/_tree-nosave-probe.test.ts:(頭) (S-100c ほか 5 行)・scripts/_tree-nosave-probe.test.ts:open (S-100c ほか 5 行)・src/services/simulator/tree/tree-built.ts:sameOld (S-100c ほか 5 行)・src/views/simulator/recipe-share.ts:(頭) (S-100c ほか 5 行) ほか 6 |
 | A7 | ○ | — | scripts/_tree-nosave-probe.test.ts:(頭) (S-100c ほか 5 行)・scripts/_tree-nosave-probe.test.ts:open (S-100c ほか 5 行)・src/services/simulator/tree/tree-built.ts:sameOld (S-100c ほか 5 行)・src/views/simulator/recipe-share.ts:(頭) (S-100c ほか 5 行) ほか 6 |
-| A8 | ○ | — | — |
+| A8 | ○ | src/views/simulator/tree/TreeRecipeBar.vue:naming | — |
 | A9 | ○ | — | src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行)・src/state/simulator/tree-recipe-z.ts:(頭) (S-101b ほか 4 行)・src/state/simulator/tree-room.ts:(頭) (S-101b ほか 4 行) ほか 16 |
 | A10 | ○ | — | src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行)・src/state/simulator/tree-recipe-z.ts:(頭) (S-101b ほか 4 行)・src/state/simulator/tree-room.ts:(頭) (S-101b ほか 4 行) ほか 16 |
 | A11 | ○ | — | src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行)・src/state/simulator/tree-recipe-z.ts:(頭) (S-101b ほか 4 行)・src/state/simulator/tree-recipes.ts:UNREAD_MAX (S-101c ほか 2 行) ほか 22 |
 | A12 | ○ | — | src/state/simulator/tree-recipes.ts:UNREAD_MAX (S-101c ほか 2 行)・src/state/simulator/tree-recipes.ts:keepUnread (S-101c ほか 2 行)・src/state/simulator/tree-recipes.ts:readList (S-101c ほか 2 行)・src/state/simulator/tree-recipes.ts:recipeWriteFailed (S-101c ほか 2 行) ほか 2 |
 | A13 | ○ | — | src/state/simulator/tree-recipes.ts:UNREAD_MAX (S-101c ほか 2 行)・src/state/simulator/tree-recipes.ts:keepUnread (S-101c ほか 2 行)・src/state/simulator/tree-recipes.ts:readList (S-101c ほか 2 行)・src/state/simulator/tree-recipes.ts:recipeWriteFailed (S-101c ほか 2 行) ほか 2 |
-| B1 | ○ | — | — |
+| B1 | ○ | src/views/simulator/recipe-share.ts:treeShortUrl | — |
 | B2 | ○ | — | src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行)・src/state/simulator/tree-recipe-z.ts:(頭) (S-101b ほか 4 行)・src/state/simulator/tree-room.ts:(頭) (S-101b ほか 4 行) ほか 16 |
 | B3 | ○ | — | scripts/_tree-nosave-probe.test.ts:(頭) (S-100c ほか 5 行)・scripts/_tree-nosave-probe.test.ts:open (S-100c ほか 5 行)・src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行) ほか 26 |
 | B4 | ○ | src/views/simulator/StageRecipesPage.vue:copyUrl・src/views/simulator/recipe-share.ts:LONG_URL_OK・src/views/simulator/recipe-share.ts:copyRecipeUrl・src/views/simulator/recipe-share.ts:longUrlTooLong・src/views/simulator/recipe-share.ts:LONG_COPIED・src/views/simulator/tree/TreeRecipeBar.vue:copyUrl ほか 1 | — |
-| B5 | ○ | — | — |
+| B5 | ○ | src/views/simulator/recipe-card.ts:(頭) | — |
 | B6 | ○ | src/views/simulator/recipe-share.ts:ok | — |
 | B7 | ○ | — | src/views/simulator/recipe-share.ts:SHORT_HOST (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:treeShortUrl (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:newerHands (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:sharedNewer (S-103b ほか 1 行) ほか 1 |
 | B8 | ○ | — | src/views/simulator/recipe-share.ts:SHORT_HOST (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:treeShortUrl (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:newerHands (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:sharedNewer (S-103b ほか 1 行) ほか 1 |
@@ -46,7 +46,7 @@
 | D5 | ○ | — | scripts/tree-build-hash.mjs:(頭) (S-104b ほか 5 行)・scripts/tree-open-speed.probe.ts:(頭) (S-104b ほか 5 行)・scripts/vite-tree-build.mjs:(頭) (S-104b ほか 5 行)・src/services/simulator/tree/tree-built.ts:(頭) (S-104b ほか 5 行) ほか 10 |
 | D6 | ○ | src/views/simulator/tree/SimTreePage.vue:drag・src/views/simulator/tree/act-log.ts:(頭) | src/web/feedback-send.ts:actLogNow (S-104c)・src/web/feedback-send.ts:emu (S-104c) |
 | D7 | ○ | src/views/simulator/tree/tree-dev-log.ts:(頭)・src/views/simulator/tree/use-tree-run.ts:logRun | — |
-| D8 | ○ | — | — |
+| D8 | 口 | — | — |
 | E1 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:j0 (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoDecided (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoBacked (S-105 ほか 3 行) ほか 2 |
 | E2 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:j0 (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoDecided (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoBacked (S-105 ほか 3 行) ほか 2 |
 | E3 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:j0 (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoDecided (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoBacked (S-105 ほか 3 行) ほか 2 |
@@ -65,7 +65,7 @@
 | E16 | ○ | src/services/simulator/tree/tree-frame-check.ts:add・src/services/simulator/tree/tree-sample.ts:runeFirstNote | — |
 | E17 | ○ | — | src/components/for-share/item/mod-range.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:LOW (S-202 ほか 7 行)・src/services/simulator/tree/tree-divine.ts:(頭) (S-202 ほか 7 行) ほか 29 |
 | E18 | ○ | — | src/services/simulator/tree/tree-model.ts:TreeBox (S-107 ほか 6 行)・src/services/simulator/tree/tree-recipe-v1.ts:RecipeOrphan (S-107 ほか 6 行)・src/views/simulator/tree/TreeBox.vue:<template> (S-107 ほか 6 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-107 ほか 6 行) ほか 6 |
-| F1 | ○ | — | — |
-| F2 | ○ | — | — |
-| F3 | ○ | — | — |
-| F4 | ○ | — | — |
+| F1 | 口 | — | — |
+| F2 | 口 | — | — |
+| F3 | 口 | — | — |
+| F4 | ○ | src/views/simulator/tree/SimTreePage.vue:<template> | — |

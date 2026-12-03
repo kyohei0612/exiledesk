@@ -5,14 +5,14 @@
 
 | 行 | コード | 直の印 | 古い印の候補 |
 |---|---|---|---|
-| A0 | ○ | — | — |
-| A1 | ○ | — | — |
+| A0 | ○ | src/views/simulator/tree/TreeGoalPage.vue:onFlow | — |
+| A1 | ○ | src/views/simulator/tree/SimTreePage.vue:<template> | — |
 | A2 | ○ | src/views/simulator/tree/TreeGoalPage.vue:needMod・src/views/simulator/tree/use-goal-shown.ts:plainItem | — |
 | A3 | ○ | src/views/simulator/StageRecipesPage.vue:open・src/views/simulator/tree/TreeRecipeBar.vue:open・src/views/simulator/tree/tree-save.ts:v1Of・src/views/simulator/tree/tree-tab-recipe.ts:(頭)・src/views/simulator/tree/use-tree.ts:h・src/views/simulator/tree/use-tree.ts:focusRecipeTab | — |
-| A4 | ○ | — | — |
+| A4 | ○ | src/views/simulator/tree/tree-tab-recipe.ts:tabOfRecipe | — |
 | A5 | ○ | src/services/simulator/tree/tree-strip-fold.ts:stripOpen・src/views/simulator/tree/SimTreePage.vue:liveKey・src/views/simulator/tree/SimTreePage.vue:plainSwitch・src/views/simulator/tree/SimTreePage.vue:<template>・src/views/simulator/tree/TreeBox.vue:sd・src/views/simulator/tree/TreeCanvas.vue:paneEl ほか 15 | src/views/daily/daily-trees.ts:(頭) (S-09c)・src/web/release-flags.ts:RELEASED (S-09c2) |
 | A6 | ○ | src/services/simulator/tree/tree-run.ts:TreeRunOpts・src/views/simulator/tree/use-tree-run.ts:TreeRunRig | src/views/daily/daily-cost.ts:doneOkOf (S-05b) |
-| A7 | ○ | — | — |
+| A7 | ○ | src/services/simulator/tree/tree-run-retry.ts:perBoxMode | — |
 | B1 | ○ | — | src/views/simulator/recipe-share.ts:openSharedRecipe (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:(頭) (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:openTreeFirst (S-02 ほか 5 行)・src/views/simulator/tree/tree-save.ts:forgetResume (S-02 ほか 5 行) ほか 2 |
 | B2 | ○ | — | src/views/simulator/recipe-share.ts:openSharedRecipe (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:(頭) (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:openTreeFirst (S-02 ほか 5 行)・src/views/simulator/tree/tree-save.ts:forgetResume (S-02 ほか 5 行) ほか 2 |
 | B3 | ○ | — | src/views/simulator/recipe-share.ts:openSharedRecipe (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:(頭) (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:openTreeFirst (S-02 ほか 5 行)・src/views/simulator/tree/tree-save.ts:forgetResume (S-02 ほか 5 行) ほか 2 |
@@ -20,7 +20,7 @@
 | B5 | ○ | — | src/views/simulator/recipe-share.ts:openSharedRecipe (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:(頭) (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:openTreeFirst (S-02 ほか 5 行)・src/views/simulator/tree/tree-save.ts:forgetResume (S-02 ほか 5 行) ほか 2 |
 | B6 | ○ | — | src/views/simulator/recipe-share.ts:openSharedRecipe (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:(頭) (S-02 ほか 5 行)・src/views/simulator/tree/tree-open-first.ts:openTreeFirst (S-02 ほか 5 行)・src/views/simulator/tree/tree-save.ts:forgetResume (S-02 ほか 5 行) ほか 2 |
 | B7 | ○ | src/views/simulator/tree/SimTreePage.vue:onClear | — |
-| B8 | ○ | — | — |
+| B8 | ○ | src/views/simulator/tree/SimTreePage.vue:onFlow | — |
 | B9 | ○ | — | src/views/simulator/recipe-share.ts:p (S-03c ほか 1 行)・src/views/simulator/tree/tree-save.ts:v1Of (S-03c ほか 1 行)・src/views/simulator/tree/tree-save.ts:daily (S-03c ほか 1 行)・src/views/simulator/tree/tree-tab-recipe.ts:OpenedAs (S-03c ほか 1 行) ほか 1 |
 | B10 | ○ | — | src/views/simulator/recipe-share.ts:p (S-03c ほか 1 行)・src/views/simulator/tree/tree-save.ts:v1Of (S-03c ほか 1 行)・src/views/simulator/tree/tree-save.ts:daily (S-03c ほか 1 行)・src/views/simulator/tree/tree-tab-recipe.ts:OpenedAs (S-03c ほか 1 行) ほか 1 |
 | C1 | ○ | — | src/views/simulator/tree/TreeBasePick.vue:onTyped (S-01c ほか 1 行)・src/views/simulator/tree/TreeGoalPage.vue:ilvlCap (S-01d ほか 3 行)・src/views/simulator/tree/use-tree.ts:edit (S-01c ほか 1 行)・src/views/simulator/tree/use-tree.ts:fitLevelOf (S-01d ほか 3 行) ほか 2 |
@@ -58,22 +58,22 @@
 | E15 | ○ | src/services/simulator/tree/tree-check.ts:fixedText・src/services/simulator/tree/tree-ele-any.ts:singlesOff・src/services/simulator/tree/tree-ele-any.ts:eleDailyOn・src/views/simulator/tree/TreeGoalCard.vue:emuGoals・src/views/simulator/tree/tree-row-tags.ts:eleDailyTextOf・src/views/simulator/tree/tree-row-tags.ts:pick ほか 2 | src/views/daily/daily-ele.ts:setEleTopic (S-10h3) |
 | F1 | ○ | src/views/simulator/tree/tree-attach.ts:(頭)・src/views/simulator/tree/use-tree.ts:goalRoll | — |
 | F2 | ○ | — | src/services/craft-stage/aim-odds.ts:AimTarget (S-10h ほか 4 行)・src/services/craft-stage/aim-odds.ts:eleHit (S-10h ほか 4 行)・src/services/craft-stage/aim-odds.ts:sameAimTarget (S-10h ほか 4 行)・src/services/craft-stage/engine.ts:(頭) (S-10h ほか 4 行) ほか 76 |
-| F3 | ○ | — | — |
+| F3 | ○ | src/services/simulator/tree/tree-outcome.ts:aims | — |
 | F4 | ○ | src/views/simulator/tree/use-tree.ts:goalItem | src/components/for-share/item/StageItemCard.vue:fracSplit (S-11c)・src/components/for-share/item/StageItemCard.vue:<template> (S-11c)・src/components/for-share/item/frac-split.ts:bare (S-11c) |
 | F5 | ○ | — | src/services/simulator/tree/tree-base-cost.ts:(頭) (S-13 ほか 2 行)・src/services/simulator/tree/tree-model.ts:migrateStart (S-13 ほか 2 行)・src/views/daily/DailyFracPick.vue:FROMS (S-13 ほか 2 行)・src/views/simulator/tree/TreeStartAsk.vue:hasMarks (S-13 ほか 2 行) ほか 4 |
 | F6 | ○ | — | src/services/simulator/tree/tree-base-cost.ts:(頭) (S-13 ほか 2 行)・src/services/simulator/tree/tree-model.ts:migrateStart (S-13 ほか 2 行)・src/views/daily/DailyFracPick.vue:FROMS (S-13 ほか 2 行)・src/views/simulator/tree/TreeStartAsk.vue:hasMarks (S-13 ほか 2 行) ほか 3 |
 | F7 | ○ | — | src/services/simulator/tree/tree-base-cost.ts:(頭) (S-13 ほか 2 行)・src/services/simulator/tree/tree-model.ts:migrateStart (S-13 ほか 2 行)・src/views/daily/DailyFracPick.vue:FROMS (S-13 ほか 2 行)・src/views/simulator/tree/TreeStartAsk.vue:hasMarks (S-13 ほか 2 行) ほか 3 |
 | F8 | ○ | — | src/views/simulator/tree/TreeStartAsk.vue:hasMarks (S-14 ほか 1 行) |
-| F9 | ○ | — | — |
+| F9 | ○ | src/views/simulator/tree/TreeGoalPage.vue:fracDone | — |
 | F10 | ○ | src/services/simulator/tree/tree-hand-block.ts:noFracBlock・src/services/simulator/tree/tree-model.ts:TreeBasePrices | src/views/daily/daily-aims.ts:fillTopicDoc (S-13b) |
 | H1 | ○ | — | src/services/simulator/sim-engine/start-fracture.ts:addJunk (S-12e ほか 1 行)・src/services/simulator/tree/tree-model.ts:TreeBasePrices (S-12e ほか 1 行)・src/services/simulator/tree/tree-sample.ts:withJunk (S-12e ほか 1 行)・src/views/simulator/tree/TreeStartPick.vue:SIDES (S-12e ほか 1 行) ほか 2 |
-| H2 | ○ | — | — |
+| H2 | ○ | src/views/simulator/tree/TreeBox.vue:<template> | — |
 | H3 | ○ | — | src/views/simulator/tree/TreeBox.vue:startFar (S-12g ほか 1 行)・src/views/simulator/tree/TreeBox.vue:plusModTitle (S-12g ほか 1 行)・src/web/release-flags.ts:RELEASED (S-12g ほか 1 行) |
 | H4 | ○ | — | src/views/simulator/tree/TreeBox.vue:startFar (S-12g ほか 1 行)・src/views/simulator/tree/TreeBox.vue:plusModTitle (S-12g ほか 1 行)・src/web/release-flags.ts:RELEASED (S-12g ほか 1 行) |
 | H5 | ○ | src/services/simulator/tree/tree-model-start.ts:startHasGenesis・src/services/simulator/tree/tree-model-start.ts:shapeRarity・src/services/simulator/tree/tree-sample.ts:startItemOf・src/views/simulator/tree/TreeStartPick.vue:fromWhite・src/views/simulator/tree/TreeStartPick.vue:<template> | src/services/simulator/tree/tree-genesis.ts:(頭) (S-08j2 ほか 2 行)・src/services/simulator/tree/tree-genesis.ts:GENESIS_MAX (S-08j2 ほか 2 行)・src/services/simulator/tree/tree-model-start.ts:startHasGenesis (S-08j2 ほか 2 行)・src/views/simulator/tree/TreeAttachPick.vue:ways (S-08j2 ほか 2 行) ほか 9 |
 | H6 | ○ | src/services/simulator/tree/tree-model-start.ts:shapeRarity・src/services/simulator/tree/tree-model.ts:TreeBasePrices・src/views/simulator/tree/TreeStartPick.vue:fromWhite・src/views/simulator/tree/TreeStartPick.vue:<template> | src/web/release-flags.ts:RELEASED (S-12d) |
 | H7 | ○ | — | src/services/simulator/sim-engine/start-fracture.ts:addJunk (S-12e ほか 1 行)・src/services/simulator/tree/tree-model.ts:TreeBasePrices (S-12e ほか 1 行)・src/services/simulator/tree/tree-sample.ts:withJunk (S-12e ほか 1 行)・src/views/simulator/tree/TreeStartPick.vue:SIDES (S-12e ほか 1 行) ほか 2 |
-| H8 | ○ | — | — |
+| H8 | ○ | src/views/simulator/tree/TreeStartPick.vue:add | — |
 | H9 | ○ | — | src/components/for-share/item/StageItemCard.vue:plainRows (S-10h2 ほか 2 行)・src/components/for-share/item/frac-split.ts:fracNames (S-10h2 ほか 2 行)・src/services/simulator/tree/tree-built.ts:tree (S-10h2 ほか 2 行)・src/services/simulator/tree/tree-ele-any.ts:(頭) (S-10h2 ほか 2 行) ほか 86 |
 | H10 | ○ | — | src/views/simulator/tree/TreeStartAsk.vue:way (S-13d ほか 3 行)・src/views/simulator/tree/TreeStartAsk.vue:<template> (S-13d ほか 3 行)・src/views/simulator/tree/TreeStartPage.vue:missTags (S-13d ほか 3 行)・src/views/simulator/tree/TreeStartPage.vue:<template> (S-13d ほか 3 行) ほか 3 |
 | H11 | ○ | — | src/views/simulator/tree/TreeStartAsk.vue:way (S-13d ほか 3 行)・src/views/simulator/tree/TreeStartAsk.vue:<template> (S-13d ほか 3 行)・src/views/simulator/tree/TreeStartPage.vue:missTags (S-13d ほか 3 行)・src/views/simulator/tree/TreeStartPage.vue:<template> (S-13d ほか 3 行) ほか 3 |

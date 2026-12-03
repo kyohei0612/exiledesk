@@ -263,7 +263,7 @@ function open(tree: TreeDoc, stepped = false): void {
   if (f.wait) { const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); }
   putTree(f.doc);
 }
-/** 古いレシピ (S-104e) を写しを使わず打ち方から今の決まりで組み直す (開くのと同じ覆い。1 つ戻すで古い木へ戻れる)。組んだ木 (捨てた・データがまだの時は null) */
+/** (run F2) 古いレシピ (S-104e) を写しを使わず打ち方から今の決まりで組み直す (開くのと同じ覆い。1 つ戻すで古い木へ戻れる)。組んだ木 (捨てた・データがまだの時は null) */
 const renewOld = (): Promise<TreeDoc | null> => (s.data.value && !loading.value ? openStepped(s.data.value, doc.value, doc, () => { needBase.value = false; opened.value++; }, putTree, true) : Promise.resolve(null)); // 古いレシピを今の決まりで組み直す。保存したレシピの写しは書き直さない (S-100b ①)
 /**
  * 白紙に戻す = 木を最初からやり直す: スタートの箱 (ベース・Lv・スタートの MOD) と完成形の設定は残し、スタートから下の箱・手だけを消す

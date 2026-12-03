@@ -207,7 +207,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
         : `M ${px} ${busY - 10} L ${px} ${busY - r} Q ${px} ${busY} ${px + s * r} ${busY} `
           + [...hops].sort((a, z) => s * (a - z)).map((x) => `L ${x - s * HOP} ${busY} A ${HOP} ${HOP} 0 0 ${s > 0 ? 1 : 0} ${x + s * HOP} ${busY} `).join("")
           + `L ${cx - s * r} ${busY} Q ${cx} ${busY} ${cx} ${busY + r} ` + (side ? `L ${cx} ${ey - 8} Q ${cx} ${ey} ${cx + 8} ${ey} L ${k.q.x} ${ey}` : `L ${cx} ${cy}`);
-      // 入る線の色は入る先の箱の枠の色に合わせる (sim-rules-layout E8・hand C9 ⚠13 勧): 片方だけ当たりの箱 (枠が赤、halfHitBox) は赤、外れが消えた箱 (枠が灰青) は灰
+      // 入る線の色は入る先の箱の枠の色に合わせる (sim-rules-layout E8・hand C9 ⚠13 勧、layout E8): 片方だけ当たりの箱 (枠が赤、halfHitBox) は赤、外れが消えた箱 (枠が灰青) は灰
       const bad = k.c.out === "hit" ? bothPartOf(doc.value, k.c) : k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && k.c.out !== "junkGone";
       return { id: k.id, w: 2, color: tone ?? (bad ? LINE.bad : LINE.fwd), kind: bad ? "bad" : "fwd", link: false, d: mk([]), bad, mk, h: s ? { x0: Math.min(px + s * r, cx - s * r), x1: Math.max(px + s * r, cx - s * r), y: busY } : null, pts: null as Pos[] | null };
     });

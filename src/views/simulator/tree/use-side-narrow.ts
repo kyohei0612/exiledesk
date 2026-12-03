@@ -9,7 +9,7 @@ import { flag } from "../../../web/release-flags";
 /** 狭い間に開いた右の列 (木の上に浮かぶ引き出し) の見た目。位置は side-top.css (デザインの持ち場) のまま */
 export const NARROW_SIDE = "z-30 rounded-lg bg-[#0c0a08]/95 p-2 shadow-[0_10px_30px_rgba(0,0,0,0.7)]";
 /**
- * side-top.css は右の列が出ている間、板の中の物を「--st-w + 8px」だけ右を空ける (390 では木の枠が 13px に潰れた)。
+ * side-top.css は右の列が出ている間、板の中の物を「--st-w + 8px」だけ右を空ける (view A1) (390 では木の枠が 13px に潰れた)。
  * 引き出しの間は板の --st-w を -8px にして空けを 0 にし、列そのものは 298px に戻す (列の幅も --st-w を読むので)
  */
 export const NARROW_PANEL = { "--st-w": "-8px" } as Record<string, string>;

@@ -38,7 +38,7 @@ export function boxStreams(seed: number, i: number, doc?: TreeDoc, mode?: boolea
   };
 }
 
-/** 回しの perBox → boxStreams の引き方。"align" (デイリーの ALIGN_FROM から) だけ新しい枝、ほかは前と同じ (field か否か) */
+/** (start A7) 回しの perBox → boxStreams の引き方。"align" (デイリーの ALIGN_FROM から) だけ新しい枝、ほかは前と同じ (field か否か) */
 export const perBoxMode = (p: boolean | "field" | "align" | undefined): boolean | "align" | "field" => (p === "align" ? "align" : p === "field" ? "field" : false);
 
 export const goalRetryMax = (): number => 10;

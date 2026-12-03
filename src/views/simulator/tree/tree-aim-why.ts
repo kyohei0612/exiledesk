@@ -9,7 +9,7 @@ import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tr
 import { engineOmens } from "../../../services/simulator/tree/tree-hands";
 import { tr } from "../../../i18n/lang";
 
-/** 狙いの欄のグレーの行 = 完成形の狙いのうち、付けられる候補 (choices、画面と同じ hitChoicesOf) に無い物と、その訳 */
+/** 狙いの欄のグレーの行 = 完成形の狙いのうち、付けられる候補 (choices、画面と同じ hitChoicesOf) に無い物と、その訳 (hand C11) */
 export function lockedAimRows(data: PatchData | null | undefined, item: StageItem | null, goals: readonly Aim[], choices: readonly Aim[], hand: Hand | null, label: (a: Aim) => string): Array<{ key: string; label: string; why: string[] }> {
   if (!data || !item || !hand) return [];
   const h = { key: hand.currency, omens: engineOmens(hand) };

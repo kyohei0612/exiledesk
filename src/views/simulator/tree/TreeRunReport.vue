@@ -68,7 +68,7 @@ const redoText = (r: Redo): string =>
 const whyOf = (id: string): string => props.result.stuckWhy[id]?.reason ?? "";
 /** 止まり方の 1 行の要約 (無い古い結果は詳しい文) */
 const shortOf = (id: string): string => props.result.stuckWhy[id]?.short ?? whyOf(id);
-/** 取引所で探す (開くだけ、値段は手で入れる。ノーマル = 白、フラクチャー済み = ✦ の MOD がフラクチャー、ほかは ✦ が無いので探せない) */
+/** (run D17) 取引所で探す (開くだけ、値段は手で入れる。ノーマル = 白、フラクチャー済み = ✦ の MOD がフラクチャー、ほかは ✦ が無いので探せない) */
 const ts = useTreeSearch();
 simOp("report-open");
 // (run D16) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)

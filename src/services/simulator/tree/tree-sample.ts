@@ -154,7 +154,7 @@ export function* playHandSteps(data: PatchData, item: StageItem, h: Hand, rng: (
   if (h.repeat) {
     // カオススパム = その手 (お告げ込み) を 1 回ずつ、選んだ狙いのどれかが付いたら当たり (エミュのエンジンと同じ。前の木だけの「空きがあれば先に高貴を 1 回」は 11-05 オーナー「なんでそもそもこれエミュと違うエンジンなの」で外した)。
     // 1 手ずつはエンジンの applyCurrency (applyHand)、当たりはエンジンの aimDone。ツリーの物は繰り返す順番だけ (スパムシミュは使わない、オーナー「あっちはカオスオーブ全部打つ仕組み」)
-    const cap = h.repeat.max ?? SPAM_CAP;
+    const cap = h.repeat.max ?? SPAM_CAP; // 上限まで当たらない人は止まり (当たるまでの箱は当たりだけ、hand-table A8)
     // 当たり方は木の箱の分けと同じ sameText (aimOpts。前は modId だけで、同じ文の別 MOD で止まらず箱の分けと食い違った)
     const open = targetsOf(data, aims).filter((t) => !aimDone(item, [t], aimOpts(data)));
     const done = (x: StageItem): boolean => open.some((t) => aimDone(x, [t], aimOpts(data)));

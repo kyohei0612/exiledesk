@@ -294,7 +294,7 @@ const cKey = (m: StageMod): string => `c|${fKey(m)}`;
 /**
  * (S-65c ②b) 枠の組の決まった箱の品に、その組の外れの MOD レベルの幅を持たせる: 消える側の乱数の外れが 1 つなら、
  * 「低い」= 上限 (比べる相手 − 1)・「同じ」= 下限 = 上限 = 比べる相手・「高い」= 下限 (比べる相手 + 1)。幅は MOD を変える手 (高貴・フラクチャーなど) の後も
- * 残った外れに持ち回る (carryFloors) ので、次の削減の差し替え (rankVariants) が着かない組の外れを作らない。外れが 2 つ以上の組はどれが比べの外れか決まらないので付けない
+ * 残った外れに持ち回る (carryFloors) ので、次の削減の差し替え (rankVariants) が着かない組の外れを作らない。外れが 2 つ以上の組はどれが比べの外れか決まらないので付けない (外れどうしは枝を分けない、box G7)
  */
 export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: StageSide | null, goal?: WhittleGoal): StageItem {
   const stone = isStone(goal, item), w = wantedLevels(item, miss, side), free = loose(item, side).filter((m) => isMissMod(m, miss, item) && !m.crafted && !m.unrevealed && !stone(m));

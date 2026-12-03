@@ -30,7 +30,7 @@ export function swapTabRecipe(from: number | null, to: number): void {
 export function dropTabRecipe(i: number): void { marks.splice(i, 1); dropTabKey(i); }
 /** 全部のタブを白紙に戻した時 */
 export function clearTabRecipes(): void { marks.length = 0; clearTabKeys(); }
-/** このレシピを開いているほかのタブ (無ければ -1)。一覧・帯でそのレシピを押した時に読み込み直さずそのタブへ移る */
+/** (start A4) このレシピを開いているほかのタブ (無ければ -1)。一覧・帯でそのレシピを押した時に読み込み直さずそのタブへ移る */
 export function tabOfRecipe(id: string, active: number): number {
   return marks.findIndex((m, i) => i !== active && m?.id === id);
 }

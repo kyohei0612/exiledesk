@@ -217,7 +217,7 @@ export const backToUnset = (d: TreeDoc, id: string, seen = new Set<string>()): b
  * (辞書「未設定」・F-01、sim-rules-end A3・A4 ⚠1 決) 未設定の箱 = ＋ が出る描いた箱。畳み・兄弟の重ねの裏・完成を押すまで隠す外れ (stripHidden。idealHidden を含む) は数えない。
  * ＋ (TreeBox)・形だけの未設定 (unsetIssues)・最終チェックの未設定 (open) はみなこれを見る。hid = 描かない箱 (箱ごとに呼ぶ所は 1 回作って渡す)
  */
-export const unsetBox = (d: TreeDoc, id: string, hid: ReadonlySet<string> = stripHidden(d)): boolean => !hid.has(id) && openBox(d, id);
+export const unsetBox = (d: TreeDoc, id: string, hid: ReadonlySet<string> = stripHidden(d)): boolean => !hid.has(id) && openBox(d, id); // 畳まれた箱は数えない (end A4)
 /** (layout E10) 箱に乗せた時の ↩ の青い弧の着く先 (drawnBackOf の、重ねの中の箱は表の箱へ) */
 export const backSpotOf = (d: TreeDoc, id: string, folds = stripFolds(d)): string | null => { const t = drawnBackOf(d, id, folds); return t ? frontOf2(stripHidden(d, folds), folds, t) ?? t : null; };
 /**

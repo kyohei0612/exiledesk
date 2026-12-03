@@ -105,7 +105,7 @@ type Flow = ReturnType<typeof useTreeFlow>;
 /** 出ている面の視点。面がまだ無い間 (新しいタブの面ができる前) は倍率・見るだけ・ページの zoom を読めて、ほかの手 (寄る・覚える) は何もしない */
 const idle = async (): Promise<void> => {};
 const v = new Proxy({ zoom, viewOnly, pageZ } as unknown as Flow, { get: (o, k) => (k in o ? (o as Record<string | symbol, unknown>)[k] : cur.value ? (cur.value.v as unknown as Record<string | symbol, unknown>)[k] : idle) });
-/** 全画面 (帯のボタン。スイッチ treeTrim で外した、前は視点の持ち物) */
+/** 全画面 (帯のボタン。スイッチ treeTrim で外した、前は視点の持ち物。ボタンは置かない = view B7) */
 const full = ref(false);
 const toggleFull = (): void => { full.value = !full.value; };
 
@@ -219,7 +219,7 @@ function closeHand(): void { simOp("cancel", "hand-pick"); panel.value = null; }
 /** カオススパムまでスキップ (hand A7): スタートから消去の結果の箱まで 1 つの組み替えで組む (1 つ戻すで丸ごと戻る) */
 function skipChaos(): void { const id = panel.value!.id, data = s.data.value; if (!data) return; simOp("chaos-skip"); void v.holdBox(id, () => { t.edit((d) => { chaosSkip(data, d, id); S().tidyOf(d); }); return id; }); panel.value = null; }
 /** 下の＋を押した = 打つ手の棚を開き、同時にツリーの箱をつなげる / つなげないで色分けする (箱を押せばそこへつなぐ、棚で選べば新しい箱) */
-/** 箱の × = この箱を作った手 (親の手) を消す。結果の箱すべてとその下も消え、親は手を選び直せる形に (10-27 オーナー、TreeBox の rm) */
+/** (box H1) 箱の × = この箱を作った手 (親の手) を消す。結果の箱すべてとその下も消え、親は手を選び直せる形に (10-27 オーナー、TreeBox の rm) */
 function removeHandOf(id: string): void { const p = doc.value.boxes[id]?.parent; if (!p) return; const ms = foldMirrors(doc.value, p, stripFolds(doc.value)); /* (S-28h ④) 畳んだ兄弟の同じ場所の手も消す */ askLane(doc.value, p, (d) => clearHandAt(d, p), () => { simOp("remove-hand"); t.edit((d) => { clearHandAt(d, p); for (const m of ms) if (d.boxes[m]?.hand) clearHandAt(d, m); }); }); }
 function startLink(b: Box): void { simOp("plus"); panel.value = { kind: "hand", id: b.id }; } // 打つ手の重ね窓 (＋ は押すだけ。引っ張って ↩ を付ける動きは 12-03 に消した、sim-rules-end D5)
 /** 縮めて見ている時に押した箱の編集のポップアップ (use-tree-pop.ts) */
@@ -282,7 +282,7 @@ watch(treeStep, (st, was) => {
   else if (was === "base" || was === "mods") t.goalPage.value = 0;
 }, { immediate: true });
 /**
- * 離れる時の確かめ (10-24 夜オーナー「誤作動もあるからページを離れる警告もセットで。ツリー作成中の場合、保存せずに終了するか聞く」)。
+ * (start B8) 離れる時の確かめ (10-24 夜オーナー「誤作動もあるからページを離れる警告もセットで。ツリー作成中の場合、保存せずに終了するか聞く」)。
  * 作りかけ = 保存していない狙いか手がある (tree-save の unsaved、10-26)、聞く時は「保存して進む」(名前は聞かず自動の名前) も。シミュの中 (レシピ・sim-*) へ移る時は聞かない (木はこのブラウザに残る)
  */
 onMounted(() => setLeaveGuard((to) => !viewPhone.value && !(to === "page=recipes" || to.startsWith("page=sim-")) && unsaved(doc.value), { save: () => void quickSave() })); useSimTabFresh(() => !viewPhone.value && unsaved(doc.value)); // 上のタブ「シミュレーター」で初めての形へ、作りかけなら同じ窓で聞く (U-27)
@@ -362,7 +362,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
     <!-- 題の帯「クラフトの道 (ツリー)」はツリーのページでは出さない (10-26 夜オーナー「いらんわ」)。流れの帯は木の枠の中の一番上 -->
     <!-- ベース選びの段だけ、エミュのベース選び (StageBasePage) と同じ「ベースを選ぶ」の銘板の帯 (U-49。11-03 オーナー「ヘッダー表示してあげていいよシミュも」) -->
     <h1 v-if="t.goalInline.value && t.goalPage.value === 1" data-sim-base-band class="g-tabbar g-brush mb-3 flex min-w-0 items-center px-8 text-[22px] vo:!min-h-[40px] vo:px-6 vo:text-[17px] tracking-[0.18em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]"><span class="g-plate">{{ tr("ベースを選ぶ", "Choose a base") }}</span></h1>
-    <!-- エミュレーター / シミュレーター β の切り替え (エミュの画面の帯と同じ共通の部品、10-23 オーナー「帯を 1 つにして両方に」) -->
+    <!-- (start A1) エミュレーター / シミュレーター β の切り替え (エミュの画面の帯と同じ共通の部品、10-23 オーナー「帯を 1 つにして両方に」) -->
     <div class="mb-3 flex flex-wrap items-center gap-2"><ModeTabs /><SiteSkinPicker class="ml-auto" /></div><!-- 色はタブの行の右端 (U-49) -->
     <TreeJewelNote /><!-- ジュエルの木を開かなかった時の 1 行 (start C9) -->
     <TreeOverlays /><TreeRowBook /><TreeHandPage v-if="panel?.kind === 'hand' && panelBox" :key="`h-${panel.id}`" :box-id="panel.id" :current="panelBox.hand" @pick="pickHand" @skip="skipChaos" @clear="clearHandOf" @close="closeHand" @done="() => { const b = panelBox; panel = null; if (b) onDone(b); }" @aim="panel = { kind: 'aim', id: panel!.id }" />
@@ -392,6 +392,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <div class="relative flex min-w-0 items-center gap-1.5" :data-tree-bar-two="true" :class="'w-full flex-wrap gap-y-1 text-[12px] [&_button]:!text-[12px] [&_button]:!min-h-[26px] [&_button]:!py-0.5'">
         <!-- 足りない所の一覧 = 「足りない所 n ▾」を押した時だけ帯の下に落ちる窓 (枠の外・Esc で閉じる、10-26 夜オーナー) -->
         <TreeIssues v-if="jt.shownIssues.value?.length && issuesShown && issuesOpen" class="absolute left-0 top-full z-40 mt-1" :issues="jt.shownIssues.value" :doc="doc" :busy="checkBusy" :lower="false" :box-name="boxName" @go="goIssue" @close="issuesOpen = false" @report="reportTreeBug(doc)" /><TreeBugReport />
+        <!-- (recipe F4) 保存・レシピ・白紙の帯は共通の印 data-tree-own (デイリーの挑戦がこの印で隠す) -->
         <TreeRecipeBar v-if="t.needBase.value" data-tree-own @opened="v.openView()" />
         <!-- 横に送る所 (浮く窓 = 足りない所の一覧・レシピの窓は送りの外に置く。送りの中に置くと切れる) -->
         <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin] max-w-full shrink-0 !flex-wrap gap-y-1 !overflow-visible">
@@ -407,7 +408,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <!-- relative は狭い窓の引き出しの間だけ (S-94hx2)。広い窓で付けると右の列の基準が板からこの段へ移り、「右の列を上まで通す形」(side-top.css) が崩れて列が帯の下へ下がった (0.1.831〜0.1.835) -->
       <div ref="row" :data-tree-row="rowId" class="flex min-h-0 gap-2 h-[var(--row-h)]" :class="[full ? 'flex-1' : '', sideNarrow ? 'relative' : '']" :style="full ? {} : { '--row-h': `${rowH}px` }">
         <!-- ツリー (暗い地 + ドットの格子、見本の 1)。枠の上・左に浮かぶ物は置かない (完成形の窓・道具・ミニマップは右の列、10-26 夜オーナー) -->
-        <!-- overflow-clip: hidden だと枠の外の箱にフォーカス・寄せが来た時にブラウザが枠ごとスクロールし、枠が上へずれて下が描かれなかった (11-06、未設定の「次へ」の後) -->
+        <!-- (layout H3) 木の面は枠で切る (左に描かない)。overflow-clip: hidden だと枠の外の箱にフォーカス・寄せが来た時にブラウザが枠ごとスクロールし、枠が上へずれて下が描かれなかった (11-06、未設定の「次へ」の後) -->
         <!-- 段の札の列も木の枠と同じくページの zoom を打ち消す (送りと倍率は枠の中の座標。打ち消さないと札が zoom 倍に伸び、下の段ほどずれた、11-08 ayqOgcD9 オーナー「段がバグってる」) -->
         <div data-tree-frame class="relative min-w-0 flex-1 overflow-clip rounded-lg border border-white/[0.06] bg-[#0c0a08]">
         <!-- 段の札の列は木の面 (点々の地) の左端に重ねる (11-11 オーナー「完成形から左側は全部下も含めてツリーの中に収めてくれこの点線をツリー中として」「段目と未設定だけ外に分けてるでしょ今」。前は枠の外の左の列 = 11-08)。ページの zoom を打ち消すのは木の面と同じ -->

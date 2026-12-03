@@ -41,6 +41,7 @@ export interface BoxLook {
   /** 決まっていないマス (見本帳でオーナーと決める、スイッチ名) */ ask?: string;
 }
 
+// 狙いが消えた箱は予見の紫と分けて草色 GRASS (view C11)
 const GOLD = "224,176,96", RED = "224,112,122", GRAY = "154,167,184", GRASS = "176,190,104", SAND = "200,184,150", TEAL = "120,200,190", BROWN = "196,140,90", SKY = "95,180,224", PURPLE = "190,160,255";
 /** 結果の種類ごとの枠と題の札の色 (r,g,b。線の色と同じ系統: 進む = 金 / 外れ・消えた = 赤・草色・灰 / 始まり = 水色。tree-names の OUT_LOOK が読む) */
 export const OUT_RGB: Record<BoxOut, string> = { start: SKY, hit: GOLD, junk: RED, junkGone: GRAY, lost: GRASS, any: SAND, pass: SAND, branch: TEAL, blocked: BROWN };

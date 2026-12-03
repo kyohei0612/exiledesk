@@ -195,7 +195,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
 }
 /**
  * 次に打つ手の窓の「当たりの箱にする MOD」の候補 = 付く MOD を選べない手 (FREE_EFFECTS) で付きうる完成の狙い (狙い無しでも繰り返しでもない形で hitAimsOf に聞く)。
- * 画面 (TreeHandShelf) と、なぜ付かないかの一言 (tree-aim-why) が同じ物を呼ぶ
+ * 画面 (TreeHandShelf) と、なぜ付かないかの一言 (tree-aim-why) が同じ物を呼ぶ (hand C10)
  */
 export function hitChoicesOf(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem, p: Pick<HandPick, "held" | "omens" | "echo" | "veil">, goals: readonly Aim[]): Aim[] {
   // 印の無い木の乱数のフラクチャーも ☑ で狙いを選べる (候補 = 見本に付いている完成の狙い。スイッチ fracPick)
@@ -413,7 +413,7 @@ export function* arrivedSteps(data: PatchData, d: TreeDoc): Generator<void, stri
   return made;
 }
 
-/** 棚に並ぶ物 (CurrencyShelf と同じ: オーブ・骨・エッセンス・液化した感情 (ジュエル)、ソケットがあればクラフトのルーン。隠すのはツリーの棚と同じ treeHidden。猿の口) */
+/** (hand A6) 棚に並ぶ物 (CurrencyShelf と同じ:オーブ・骨・エッセンス・液化した感情 (ジュエル)、ソケットがあればクラフトのルーン。隠すのはツリーの棚と同じ treeHidden。猿の口) */
 export function shelfKeysOf(data: PatchData, it: StageItem): string[] {
   const sockets = socketCapOf(it.base, it.cls.category) > 0 || (it.sockets ?? 0) > 0;
   const runes = sockets ? runesFor(it).flatMap((g) => g.keys).filter((k) => runeOf(k)) : []; // クラフトのルーン・特別なルーン (ほかは treeHidden で外す)

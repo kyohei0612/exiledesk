@@ -10,7 +10,7 @@
 import { computed, nextTick, ref, toRaw, watch } from "vue";
 import { craftStage as s } from "../../../state/craft-stage"; // 名前・絵は木のベースで引く handName・handIcon (骨の名前が部位で変わる。窓だけ「鎖骨」になった、10-28 モンキー 8)
 import StageItemCard from "../../../components/for-share/item/StageItemCard.vue";
-import CurrencyShelf from "../../../components/for-share/shelf/CurrencyShelf.vue";
+import CurrencyShelf from "../../../components/for-share/shelf/CurrencyShelf.vue"; // 節の全部が打てない時の訳 1 行は共通の棚のまま (hand A5)
 import HeldOmens from "../../../components/for-share/shelf/HeldOmens.vue";
 import HeldCursor from "../../../components/for-share/shelf/HeldCursor.vue";
 import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
@@ -131,7 +131,7 @@ function onShelfHold(k: string): void {
 /** ツリーの棚は打てる札だけを出すので、印が無いせいで出ないフラクチャーは窓に理由を 1 行 (アイテムには打てる時だけ) */
 /** 錯乱のエッセンスがこのアイテムに打てるのに棚から外している時は、窓に理由を 1 行 (シミュの棚は打てる札だけを出すので灰色の札は出ない) */
 const delirHidden = computed(() => { const d = s.data.value, it = item.value; return !!d && !!it && Object.keys(ESSENCE_KEYS).some((k) => ESSENCE_KEYS[k]?.en === "Essence of Delirium" && !useReason(d, it, k)); });
-// 品の状態で効かないお告げ (紋章のある品の骨のネクロマンシー) も落とす = エンジンの omensFor に箱の見本を渡す
+// 品の状態で効かないお告げ (紋章のある品の骨のネクロマンシー、hand-table A22) も落とす = エンジンの omensFor に箱の見本を渡す
 const used = computed(() => (held.value ? omensFor(held.value, omens.value, item.value ?? undefined) : []));
 
 /**

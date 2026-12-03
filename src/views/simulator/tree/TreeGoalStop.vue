@@ -24,7 +24,7 @@ const props = defineProps<{ goalStop?: Record<string, number>; essStop?: Record<
 const emit = defineEmits<{ go: [id: string] }>();
 const t = useTree();
 const open = ref(false);
-/** 予測不可の呼び名・茶色 (S-33e ⑨、スイッチ unpredict。オーナー 11-25「止まりが0人だけど止まりって出るの違うね。これ予測不可の話でしょ」) */
+/** (run D9) 予測不可の呼び名・茶色 (S-33e ⑨、スイッチ unpredict。オーナー 11-25「止まりが0人だけど止まりって出るの違うね。これ予測不可の話でしょ」) */
 type Kind = "goal" | "ess" | "low";
 const rows = computed(() => ([["goal", props.goalStop], ["ess", props.essStop], ["low", props.lowStop]] as const)
   .flatMap(([kind, m]) => Object.entries(m ?? {}).map(([id, n]) => ({ id, n, kind: kind as Kind })))

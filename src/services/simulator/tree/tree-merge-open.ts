@@ -31,7 +31,7 @@ export function mergeOpenSame(doc: TreeDoc, ids: readonly string[], j: Judge): v
   const autoOnly = (b: TreeBox): boolean => !!b.back && !!b.autoBack && !b.merged;
   const open = (id: string): boolean => {
     const b = doc.boxes[id];
-    return !!b && outs.has(b.out) && !b.hand && (!b.back || autoOnly(b)) && !b.done && !b.split && !b.noAutoBack && !offByParent(doc, id, j); // × を継いだ箱もつながない (sim-rules-end D9 ⚠9 勧)
+    return !!b && outs.has(b.out) && !b.hand && (!b.back || autoOnly(b)) && !b.done && !b.split && !b.noAutoBack && !offByParent(doc, id, j); // × を継いだ箱もつながない (end D9、sim-rules-end D9⚠9 勧)
   };
   const order = byPlace(doc);
   // 呼ぶ側は ↩ の無い箱だけを渡すので、自動の ↩ だけの箱もここで足して見る

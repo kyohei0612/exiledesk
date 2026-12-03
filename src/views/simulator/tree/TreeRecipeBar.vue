@@ -39,7 +39,7 @@ const SMALL = "g-plain inline-flex h-8 shrink-0 items-center gap-1 whitespace-no
 const btn = computed(() => props.flat ?? SMALL);
 /** 小窓の置き場 (完成形の設定の右端は右寄せ 340px、スマホの上の帯は左寄せ 340px、PC の列は帯の幅いっぱい = 列の中) */
 /**
- * 小窓の縦の置き場と最大の高さ (開く時に測る)。PC の右の列は overflow-hidden なので、列 (無ければ画面) の下までの空きと上までの空きを比べ、
+ * (view A12) 小窓の縦の置き場と最大の高さ (開く時に測る)。PC の右の列は overflow-hidden なので、列 (無ければ画面) の下までの空きと上までの空きを比べ、
  * 広い方へ開いてその空きまで (中は送る)。レシピが 8 つあると窓が 1254px になり、列の下で切れた (10-27 オーナー「切れる。枠内で出すように」)
  */
 const popV = ref<{ up: boolean; max: number }>({ up: false, max: 9999 });
@@ -91,7 +91,7 @@ function endRename(v: string): void {
   else { const d = t.doc.value; withRoom(() => { saveTreeRecipe(v, d); track("tree-recipe:save"); void nextTick(() => { savedNow.value = true; }); }); } // 15 個ある時は 1 つ消してから (S-101b ①)。✓ は保存のボタンと同じ (S-101d)
 }
 /**
- * 保存: 開いているレシピがあれば上書き (名前は聞かない)。まだ名前が無ければ名前の窓 (欄には最初からベースの名前と日時、そのまま「保存」でその名前。
+ * (recipe A8) 保存: 開いているレシピがあれば上書き (名前は聞かない)。まだ名前が無ければ名前の窓 (欄には最初からベースの名前と日時、そのまま「保存」でその名前。
  * 10-27 オーナー「名前を付けて保存だね。基本何も決めずにだったらベースの名前で保存される感じで」)。離れる時の「保存して進む」は今まで通り聞かない (tree-save の quickSave)
  */
 const naming = ref(false);

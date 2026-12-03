@@ -473,7 +473,7 @@ export function setAim(d: TreeDoc, id: string, aim: Aim | null): void {
   if (b && b.out === "hit") { b.aim = aim ? { ...aim } : null; delete b.anyOf; }
 }
 
-/** 戻りの矢印 (to = null で外す)。次の手のある箱・分かれ目の箱 (sim-rules-end D11 ⚠17 勧) からは張らない、自分自身へも張らない */
+/** 戻りの矢印 (to = null で外す)。次の手のある箱・スタート・自分自身へは張らない (end D13)、分かれ目の箱からも張らない (end D11 ⚠17 勧) */
 /** auto = 整理が自動で外した時 (人の × の印 noAutoBack を立てない = 次の手の時にまた候補を探す、S-50e 11-17) */
 export function setBack(d: TreeDoc, id: string, to: string | null, auto = false): void {
   const b = d.boxes[id];

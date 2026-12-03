@@ -56,7 +56,7 @@ export async function treeShareUrl(r: { name: string; tree: TreeDoc }): Promise<
 /** 短い URL の受け口 (サーバー 5 の server/web/recipe-share.js、10-26 夜オーナー OK)。アプリでも本番の住所 (本番の短い URL は本番でしか作らない。開発版は dev 1440 の預かりだけ = S-103b・Y-70b) */
 const SHORT_HOST = "https://exiledesk.com";
 /**
- * レシピの短い URL (https://exiledesk.com/r/<id>)。#recipe= の後ろの code をそのまま POST /r/new に送り { id } を受ける。
+ * (recipe B1) レシピの短い URL (https://exiledesk.com/r/<id>)。#recipe= の後ろの code をそのまま POST /r/new に送り { id } を受ける。
  * 届かない・400 (形が違う・長すぎ)・429 (混んでいる) の時は今の長い URL (共有メモ recipe-short-url-api.md)
  */
 export async function treeShortUrl(r: { name: string; tree: TreeDoc }): Promise<string> {

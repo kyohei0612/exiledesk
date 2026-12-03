@@ -115,7 +115,7 @@ watch(() => t.needBase.value, (v) => { if (v) unpicked.value = true; });
 const hasHand = (d: TreeDoc): boolean => Object.keys(d.boxes).length > 1 || !!d.boxes.start?.hand;
 /**
  * フラクチャーの設定が済んだか (「決めた」の後の窓で答えた = fracAsked。前に組んだ手のある木も済んだ扱い)。済むまでこの窓は × ・枠の外・Esc で閉じず、
- * 進むのは「決めた (ツリーへ)」だけ (10-27 夜オーナー「フラクチャー設定を素通りするから、絶対に MOD 一覧で × はない」「フラクチャー無しでも一旦どうする?って聞く」、スイッチ fracFirst)
+ * (start F9) 進むのは「決めた (ツリーへ)」だけ (10-27 夜オーナー「フラクチャー設定を素通りするから、絶対に MOD 一覧で × はない」「フラクチャー無しでも一旦どうする?って聞く」、スイッチ fracFirst)
  */
 const fracDone = computed(() => !!t.doc.value.fracAsked || hasHand(t.doc.value));
 /**
@@ -131,7 +131,7 @@ function backToTree(): void {
 }
 /** 2 へ進む (段のタブ・「次へ」)。今のベースで決めた扱い (白紙のまま 2 を開いてから閉じても空の形にはしない) */
 function toMods(): void { unpicked.value = false; t.chooseBase(); go(2); }
-/** 流れの帯を押した: 1 = ベース、2 = 完成の MOD、3 = ツリーへ (閉じる)、4 = 閉じて結果のまとめ */
+/** (start A0) 流れの帯を押した: 1 = ベース、2 = 完成の MOD、3 = ツリーへ (閉じる)、4 = 閉じて結果のまとめ */
 function onFlow(n: 1 | 2 | 3 | 4): void {
   if (n === 1) go(1);
   else if (n === 2) toMods();
@@ -293,7 +293,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <p v-if="step === 2 && dropped.length" data-tree-goal-dropped class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words px-3 pb-2 text-[12px] text-rose-200/80" :title="dropped.join('\n')">{{ tr(`このベースに付かない狙いを外した: ${dropped.join("・")}`, `Removed targets this base can't roll: ${dropped.join(", ")}`) }}</p>
     </template>
     <div v-if="step === 1" data-tree-goal-base class="flex min-w-0 flex-col gap-3">
-      <!-- 初めての時だけ、何ができるかの 1 行 (前は共通の BasePickBody の枠の箱。枠を重ねず字だけに、11-03 オーナー「ここのUIがあまりにも終わってる」) -->
+      <!-- (view E1) 初めての時だけ、何ができるかの 1 行 (前は共通の BasePickBody の枠の箱。枠を重ねず字だけに、11-03 オーナー「ここのUIがあまりにも終わってる」) -->
       <p v-if="unpicked" data-tree-goal-lead class="text-[13px] leading-snug text-[var(--exile-color-text-secondary)]">{{ tr("完成させたいアイテムのベースを選び、狙いの MOD を決めると、スタートから完成までの道をツリーで組めます。100 人回して完成の割合と費用を出します", "Choose the base of the item you want and your target mods, then lay out the route from the start to the finished item as a tree. Run it 100 times for the finish rate and the cost") }}</p>
       <!-- 道具の 1 行: 左にレアリティ・アイテムレベル、右に貼り付けて取り込む (一覧の上の口、10-25 オーナー「ベース一覧の所に分かりやすく出したい」)。取り込めたら完成の MOD へ。
            チュートリアルは段の札の右のボタン 1 つ (11-03 オーナー、前は金の帯と貼り付けの帯が横に並んでいた) -->
