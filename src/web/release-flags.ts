@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.862 シミュの木の低い倍率 (20% より下) で箱を簡単な四角に描いてドラッグを軽く sim-rules-layout I21 (treeLod、61eed7144)。オーナー 12-03 夜「A」、ブラック
+  "treeLod",
   // 0.1.857 MOD 一覧のまとめた行のエッセンスの札を MOD ごとに・パーフェクトの金の縁・「確率」表記 U-12r3 (essFamilyRows)。オーナー 12-02「見た目 OK」「出しておｋ」、ブラック 247
   "essFamilyRows",
   // 0.1.856 MOD 一覧の見た目 U-12r2・U-12q2 (modJumpHint2)・シミュの木の外れでも名前のままオレンジ S-33e3 (simFamily、12-03 に片付けてスイッチを外した)・「打てない」の箱をハズレを付けた手の横に S-33e2 ① (clashAtCause)。オーナー 12-02「見た目おｋ全部」「出して」、ブラック 245

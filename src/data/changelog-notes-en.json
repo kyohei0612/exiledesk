@@ -1,4 +1,7 @@
 {
+  "0.1.862": [
+    "Simulator: when a large tree is zoomed far out, boxes are drawn as simple squares so dragging is smoother"
+  ],
   "0.1.861": [
     "Simulator: large trees now open and zoom even faster"
   ],
