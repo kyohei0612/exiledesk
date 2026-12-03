@@ -4,7 +4,7 @@
  * 持つ人 (同じ系統は 1 つなので以後 A は付かない) は、そこで「予期せぬ狙い MOD」の止まり (S-33g ②) になり、やり直し (goalRetry) に入る。
  * 判定は外れの式 (tree-miss の isMissMod = エンジンの aimHits、段の番号) と系統 (E-11a) だけ。前に作った低ティアの箱 (鍵 lt:<modId>) の名前・見分けは残す (前の木を開いた時)
  */
-import { familiesOf, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { familiesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { boxAims, sameHand, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { isMissMod, missAims } from "./tree-miss";
@@ -50,6 +50,20 @@ export function lowTierMates(doc: TreeDoc, b: TreeBox): TreeBox[] {
   if (!lowTierNetOn() || !p || !isLowTierBox(b)) return [b];
   const same = (c: TreeBox): boolean => (!c.hand && !b.hand) || (!!c.hand && !!b.hand && sameHand(c.hand, b.hand));
   return p.outs.map((o) => doc.boxes[o]).filter((c): c is TreeBox => !!c && isLowTierBox(c) && same(c));
+}
+
+/**
+ * (スイッチ lowTierNet、S-33g ④・G12b) 低ティアの箱 b の見本 item で、重なる箱 (lowTierMates) の狙いの系統を持ち狙いに当たらない行と、その狙い
+ * (行は S-33g ④ の薄い紫の形にする。12-03 オーナー「ア　いろだけ使えるって話」)。札だけで、数えは外れのまま
+ */
+export function lowTierRows(data: PatchData, doc: TreeDoc, b: TreeBox | undefined, item: StageItem): Array<[StageMod, Aim]> {
+  if (!b || !lowTierNetOn() || !isLowTierBox(b)) return [];
+  const aims = lowTierMates(doc, b).map((x) => lowTierAimOf(doc, x, true)).filter((a): a is Aim => !!a);
+  return [...item.prefixes, ...item.suffixes].flatMap((m): Array<[StageMod, Aim]> => {
+    const md = data.mods.get(m.modId);
+    const a = !m.unrevealed && md ? aims.find((x) => { const fams = new Set(aimFams(data, x)); return familiesOf(md).some((f) => fams.has(f)) && isMissMod(m, missAims(data, [x]), item); }) : undefined;
+    return a ? [[m, a]] : [];
+  });
 }
 
 /** 「いずれかの元素耐性」(S-10h) の狙い、またはデイリーの写しの札 (S-10h2 ⑧、見分けは外れの式 tree-miss と同じ eleCopyOf) か = 低い段を見ない */

@@ -18,7 +18,7 @@ import { goalStones, midAims, placedAims, singleEleAims, stoneHeld } from "../..
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
-import { useTree } from "./use-tree";
+import { useTree } from "./use-tree"; import { lowTierRows } from "../../../services/simulator/tree/tree-low-tier";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
@@ -226,8 +226,17 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 「打てない」の枝 (S-33e2、鍵 ec:) は、その名前の行に「同じ系統」の札 (打てなくしている行が分かるように。系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
   const ce = box?.id ? clashEssOf(doc.boxes[box.id]?.junkKey) : null;
   if (box?.id && ce) for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) out.set(m.modId, clashTag(ce, it, doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand?.currency === ce));
-  // 前に作った「<狙い> 低ティア MOD」の箱 (S-33g ④) の行もほかと同じ: 低い段・同じ系統の別の MOD はネームレス =「外れ MOD」(S-33n7、⑦ R1・R2)
+  // 低ティアの箱 (S-33g ④・G12b) の行: スイッチ lowTierNet の下は、狙い A と同じ MOD の低い段を S-33g ④ の形 (左「P<A の段 + 1> 以下」・その段の文・右「低ティア MOD」、全部薄い紫、
+  // 乗せると「完成形は <A>。付いたのは …」。12-03 オーナー「ア　いろだけ使えるって話」)。同じ系統の別の MOD・スイッチを切った時はほかと同じ (ネームレス =「外れ MOD」、S-33n7、⑦ R1・R2)。数えは外れのまま
+  for (const [m, a] of lowTierRows(d, doc, box?.id ? doc.boxes[box.id] : undefined, it)) if (isAimMod(m, targetsOf(d, [{ ...a, tier: 99 }]), aimOpts(d))) out.set(m.modId, lowTierRow(m, a, out.get(m.modId)));
   return out;
+}
+/** 低い段の行の色 (r,g,b) = 薄い紫 (S-33g ④、オーナー 11-28「紫で」、6 案の E) */
+const LOW_RGB = "205,182,245";
+/** (S-33g ④) 狙い a と同じ MOD の低い段の行 */
+function lowTierRow(m: StageMod, a: Aim, t: RowTag | undefined): RowTag {
+  const goal = useTree().aimShort(a), mt = modText(m), n = a.tier + 1;
+  return { text: useTree().aimShort({ ...a, tier: n }), tone: t?.tone ?? "bad", replace: true, tierNo: tr(`${n} 以下`, `${n}-`), rgb: LOW_RGB, after: { text: tr("低ティア MOD", "Low-tier mod"), rgb: LOW_RGB }, title: tr(`完成形は ${goal}。付いたのは ${mt}`, `Final target is ${goal}; this item has ${mt}`) };
 }
 /** (S-33e3) 同じ系統の外れの訳 (乗せた時の説明) */
 export const familyWhy = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem, at?: string): string => {
