@@ -8,7 +8,7 @@ import { craftedKindOf, isDesecratedSource, mulberry32, type PatchData, type Sta
 import { craftedLimitOf } from "../../../services/craft-stage/apply-essence";
 import { placeMods } from "../../../services/simulator/sim-engine";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { tr } from "../../../i18n/lang";
+import { smallTag } from "./tree-row-tags";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 
 /** クラフト MOD (エッセンス・合金) か */
@@ -35,17 +35,9 @@ export function desecratedBundle(data: PatchData, doc: TreeDoc): Aim[] | null {
 /** 冒涜で付く狙い (「冒涜」で付けた狙いと冒涜専用 MOD) */
 export const isDesecratedAim = (data: PatchData, a: Aim): boolean => a.via === "desecrated" || isDesecratedSource(data.mods.get(a.modId)?.source);
 /** 冒涜の束の行の札 */
-export const desecratedTag = (): RowTag => ({
-  text: tr("どれか 1 つ", "Any 1"),
-  tone: "info",
-  title: tr("冒涜の MOD はアイテムに 1 つまで。束のどれか 1 つが付く (ツリーの骨の手はベースに付く MOD 全部から選べる)", "Only 1 desecrated mod per item. One of the group is added (Bones in the tree can pick from every mod the base can have)"),
-});
+export const desecratedTag = (): RowTag => smallTag("wayDesecrated"); // 字は小札の表 (tree-box-table の SMALL_TAGS)
 /** 束の行の札 */
-export const bundleTag = (lim: number): RowTag => ({
-  text: tr(`どれか ${lim} つ残る`, `Any ${lim} stay`),
-  tone: "info",
-  title: tr(`エッセンス・合金の MOD は同時に ${lim} つまで。束のどれかが残り、ほかは途中で付けて消える (ツリーはゲームどおり)`, `Up to ${lim} Essence / Alloy mod(s) at once. One of the group stays, the others are added and removed on the way (the tree follows the game)`),
-});
+export const bundleTag = (lim: number): RowTag => smallTag("wayBundle", { lim });
 /** 完成形のカードに足す狙いの行 (束・枠の外の狙い。エンジンでその MOD だけ付けた形から取る) */
 export function aimRows(data: PatchData, doc: TreeDoc, aims: readonly Aim[]): StageMod[] {
   return aims.flatMap((a) => {

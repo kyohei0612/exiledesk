@@ -16,7 +16,9 @@ import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { aimedOfCard, sampleAimed } from "../../../services/simulator/tree/tree-judge"; import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
 import { goalStones, midAims, placedAims, singleEleAims, stoneHeld } from "../../../services/simulator/tree/tree-veil";
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
-const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
+/** 外れの側の結果の種類 (表 tree-box-table の OUT_MISS、段 3) */
+const MISS_OUTS: readonly OutKind[] = BOX_OUTS.filter((o): o is OutKind => o !== "start" && OUT_MISS[o]);
+import { BOX_OUTS, OUT_MISS, SMALL_TAGS, fillWords, type SmallTagKey } from "../../../services/simulator/tree/tree-box-table";
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
 import { useTree } from "./use-tree";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
@@ -93,6 +95,18 @@ type LookArgs = { text?: string; title?: string; clash?: () => RowTag };
 const CLS = new WeakMap<RowTag, RowClass>();
 export const classed = <T extends RowTag | null>(t: T, cls: RowClass): T => { if (t) CLS.set(t, cls); return t; };
 export const classOfTag = (t: RowTag | undefined): RowClass | undefined => (t ? CLS.get(t) : undefined);
+/** (段 3) 小札の表 (tree-box-table の SMALL_TAGS) の 1 行を行の札に。{名前} は p で埋める。where: after の行は札の後ろの印 (smallAfter) */
+export function smallTag(k: SmallTagKey, p: Readonly<Record<string, string | number>> = {}): RowTag {
+  const t: { text: readonly [string, string]; tone?: RowTag["tone"]; title?: readonly [string, string]; replace?: true; noTier?: true } = SMALL_TAGS[k];
+  const w = fillWords(t.text, p), ti = t.title ? fillWords(t.title, p) : null;
+  return { text: tr(w[0], w[1]), tone: t.tone ?? "info", ...(ti ? { title: tr(ti[0], ti[1]) } : {}), ...(t.replace ? { replace: true } : {}), ...(t.noTier ? { noTier: true } : {}) };
+}
+/** 小札の表の after の行 (行の後ろの色付きの印) */
+export function smallAfter(k: SmallTagKey, p: Readonly<Record<string, string | number>> = {}): NonNullable<RowTag["after"]> {
+  const t: { text: readonly [string, string]; rgb?: string; title?: readonly [string, string] } = SMALL_TAGS[k];
+  const w = fillWords(t.text, p), ti = t.title ? fillWords(t.title, p) : null;
+  return { text: tr(w[0], w[1]), rgb: t.rgb ?? "", ...(ti ? { title: tr(ti[0], ti[1]) } : {}) };
+}
 /**
  * (box B) 表の答え c (「ます」) を行の札に直す 1 か所。plain・asIs・base・keep・craftName は札を置かない (null。base・keep・craftName は呼ぶ側がその場面の前の札を残す)
  */

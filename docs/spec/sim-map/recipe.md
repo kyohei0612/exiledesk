@@ -63,7 +63,7 @@
 | E14 | ○ | — | src/services/simulator/tree/tree-model.ts:TreeBox (S-107 ほか 6 行)・src/services/simulator/tree/tree-recipe-v1.ts:RecipeOrphan (S-107 ほか 6 行)・src/views/simulator/tree/TreeBox.vue:<template> (S-107 ほか 6 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-107 ほか 6 行) ほか 6 |
 | E15 | ○ | src/services/simulator/tree/tree-done-rule.ts:parentCantOf・src/services/simulator/tree/tree-frame-check.ts:cantHandOf・src/views/simulator/tree/TreeBox.vue:cantHand・src/views/simulator/tree/tree-ess-clash-sync.ts:needed | src/web/feedback-scene.ts:openHealth (S-107c) |
 | E16 | ○ | src/services/simulator/tree/tree-frame-check.ts:add・src/services/simulator/tree/tree-sample.ts:runeFirstNote | — |
-| E17 | ○ | — | src/components/for-share/item/mod-range.ts:(頭) (S-202 ほか 6 行)・src/services/simulator/sim-engine/outcomes.ts:(頭) (S-202 ほか 6 行)・src/services/simulator/sim-engine/outcomes.ts:LOW (S-202 ほか 6 行)・src/services/simulator/tree/tree-divine.ts:(頭) (S-202 ほか 6 行) ほか 29 |
+| E17 | ○ | — | src/components/for-share/item/mod-range.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:LOW (S-202 ほか 7 行)・src/services/simulator/tree/tree-divine.ts:(頭) (S-202 ほか 7 行) ほか 29 |
 | E18 | ○ | — | src/services/simulator/tree/tree-model.ts:TreeBox (S-107 ほか 6 行)・src/services/simulator/tree/tree-recipe-v1.ts:RecipeOrphan (S-107 ほか 6 行)・src/views/simulator/tree/TreeBox.vue:<template> (S-107 ほか 6 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-107 ほか 6 行) ほか 6 |
 | F1 | ○ | — | — |
 | F2 | ○ | — | — |

@@ -23,6 +23,8 @@ import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
+import { boxKindOf, titleKindOf } from "../../../services/simulator/tree/tree-box-kind";
+import { BOX_LOOK, OUT_RGB, type BoxKind } from "../../../services/simulator/tree/tree-box-table";
 import { modText, tr } from "../../../i18n/lang"; import { blockedWords, OUT_WORDS } from "../../../services/simulator/tree/tree-out-words";  import { isDivineAim } from "../../../services/simulator/tree/tree-divine";
 
 
@@ -35,17 +37,17 @@ const baseItem = computed(() => (s.data.value ? freshItem(s.data.value, t.doc.va
  * 色は線の色 (SimTreePage の LINE) と同じ系統: 進む = 金 / 外れ・消えた = 赤・草色・灰 / 始まり = 水色。箱 (TreeBox) とまとめた札 (TreeMergeLayer) で同じ
  */
 export const OUT_LOOK: Record<TreeBox["out"], { ja: string; en: string; c: string; icon: string }> = {
-  start: { ja: OUT_WORDS.start[0], en: OUT_WORDS.start[1], c: "95,180,224", icon: "sparkles" },
-  hit: { ja: OUT_WORDS.hit[0], en: OUT_WORDS.hit[1], c: "224,176,96", icon: "target" },
-  junk: { ja: OUT_WORDS.junk[0], en: OUT_WORDS.junk[1], c: "224,112,122", icon: "x" },
-  junkGone: { ja: OUT_WORDS.junkGone[0], en: OUT_WORDS.junkGone[1], c: "154,167,184", icon: "check" },
-  lost: { ja: OUT_WORDS.lost[0], en: OUT_WORDS.lost[1], c: "176,190,104", icon: "rotate" }, // 草色 (11-09、前の薄紫はヒネコラの予見の紫 S-39 ⑤ と見分けにくい)
-  any: { ja: OUT_WORDS.any[0], en: OUT_WORDS.any[1], c: "200,184,150", icon: "plus" },
-  pass: { ja: OUT_WORDS.pass[0], en: OUT_WORDS.pass[1], c: "200,184,150", icon: "plus" },
+  start: { ja: OUT_WORDS.start[0], en: OUT_WORDS.start[1], c: OUT_RGB.start, icon: "sparkles" },
+  hit: { ja: OUT_WORDS.hit[0], en: OUT_WORDS.hit[1], c: OUT_RGB.hit, icon: "target" },
+  junk: { ja: OUT_WORDS.junk[0], en: OUT_WORDS.junk[1], c: OUT_RGB.junk, icon: "x" },
+  junkGone: { ja: OUT_WORDS.junkGone[0], en: OUT_WORDS.junkGone[1], c: OUT_RGB.junkGone, icon: "check" },
+  lost: { ja: OUT_WORDS.lost[0], en: OUT_WORDS.lost[1], c: OUT_RGB.lost, icon: "rotate" }, // 草色 (11-09、前の薄紫はヒネコラの予見の紫 S-39 ⑤ と見分けにくい)
+  any: { ja: OUT_WORDS.any[0], en: OUT_WORDS.any[1], c: OUT_RGB.any, icon: "plus" },
+  pass: { ja: OUT_WORDS.pass[0], en: OUT_WORDS.pass[1], c: OUT_RGB.pass, icon: "plus" },
   // 分かれ目の行の箱 (打たずに分けた先。副題は行の条件、splitWhenText)
-  branch: { ja: OUT_WORDS.branch[0], en: OUT_WORDS.branch[1], c: "120,200,190", icon: "arrow-right" },
+  branch: { ja: OUT_WORDS.branch[0], en: OUT_WORDS.branch[1], c: OUT_RGB.branch, icon: "arrow-right" },
   // 次のエッセンス / 合金が打てない (S-33e2)。鍵を見ない所の名前は打てない枝、題は headOf が鍵で 3 つに分ける (G-08。前は「エッセンスと同じ MOD」1 つ)
-  blocked: { ja: OUT_WORDS.blocked[0], en: OUT_WORDS.blocked[1], c: "196,140,90", icon: "x" },
+  blocked: { ja: OUT_WORDS.blocked[0], en: OUT_WORDS.blocked[1], c: OUT_RGB.blocked, icon: "x" },
 };
 
 /** 分かれ目の 1 行の条件の文 (画面で選べる 4 つ + 組み合わせ。空 = それ以外) */
@@ -156,46 +158,75 @@ function lowTierHead(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | n
   const n = ns.every((x) => x.endsWith(RES) && x.length > RES.length) ? `${ns.map((x) => x.slice(0, -RES.length)).join("・")}${RES}` : ns.join(tr("・", " / "));
   return tr(`${n} 低ティア`, `${n} low-tier`);
 }
+/**
+ * 箱の題。種類 (tree-box-kind の titleKindOf、表 tree-box-table の BOX_PICK_ORDER の順) を選び、表の題の作り (BOX_LOOK の title) で呼び分ける。
+ * 親の手は今のタブの木から、片方だけ当たりは描いている木 drawn で見る (前と同じ)
+ */
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string, drawn?: TreeDoc): string {
-  // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
-  // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
-  const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
-  if (ess) return clashHead(ess, ph?.currency === ess);
-  const lt = lowTierModOf(b.junkKey);
-  if (b.out === "blocked" && lt) return lowTierHead(b, aimShort);
-  if (b.out === "blocked") { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
-  // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(hand H6)
-  const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
-  const free = fixed && !!ph?.free;
-  // 神の目標 (S-202)
-  if (isDivineAim(ph) && (b.out === "hit" || b.out === "junk")) return outNameOf(ph, b.out);
-  // ☑ の無いパーフェクトエッセンスの枝 (S-29): どの MOD がエッセンスに入れ替わったか
-  const sw = swapGoneOf((b as { junkKey?: string }).junkKey), doc0 = useTree().doc.value;
+  return headByKind(titleKindOf(b, ph, () => halfHitBox(b, drawn)), b, ph, aimShort);
+}
+type HeadBox = Parameters<typeof headOf>[0];
+/** 木の箱の枠の題 (TreeBox): 打たない箱・帯で見せる枠の頭 (bands) も表の種類 (tree-box-kind の boxKindOf) で */
+export function boxHeadOf(b: TreeBox, bands: boolean, aimShort: (a: NonNullable<TreeBox["aim"]>) => string, drawn?: TreeDoc): string {
+  const doc = useTree().doc.value;
+  return headByKind(boxKindOf(doc, b, bands, drawn ?? doc), b, b.parent ? doc.boxes[b.parent]?.hand : null, aimShort);
+}
+/** 種類ごとの題 (表の title の列。足した題の作りを書き忘れると型で落ちる) */
+export function headByKind(kind: BoxKind, b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
+  const title = BOX_LOOK[kind].title;
+  switch (title) {
+    // 打てない枝 (鍵 ec:、view H7): 外れ MOD が付く手の箱の下 (own = false) は「同じ系統の MOD が付いた」
+    case "clash": { const ess = clashEssOf(b.junkKey) ?? ""; return clashHead(ess, ph?.currency === ess); }
+    // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
+    case "lowTier": return lowTierHead(b, aimShort);
+    case "stop": { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
+    case "divine": return outNameOf(ph, b.out); // 神の目標 (S-202)
+    case "hitName": return hitHead(kind, b, aimShort);
+    // 側 (「(プレフィックス)」など) は付けない (S-41、11-11 オーナー「おけ」。S-65 の題と同じ)
+    case "fracIfMiss": return tr("外れ MOD がフラクチャーされた場合", "If a miss mod is fractured");
+    // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
+    case "fracMiss": return tr("外れ MOD が固定された", "A miss mod fractured");
+    // (S-31b、スイッチ catLabel、開発版だけ・案) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
+    case "catalyst": return tr(OUT_WORDS.pass[0], OUT_WORDS.pass[1]);
+    case "outName": return tailHead(b, ph, aimShort);
+    // ヒネコラのハズレ (当たり以外をまとめた箱、view H8) は「外れ (打たない)」
+    case "seen": return tr("外れ (打たない)", "Miss (not used)");
+    // 帯で見せる枠の頭 (view H8、11-10 オーナー「上のその枠にはMODレベル事設定みたいな名前で」)
+    case "bandHead": return tr("MOD レベルごとの設定", "Settings per mod level");
+    default: { const none: never = title; return none; }
+  }
+}
+/** ☑ の無いパーフェクトエッセンスの枝 (S-29): どの MOD がエッセンスに入れ替わったか (当たりの題・尻尾の両方が添える) */
+function swapLabel(b: HeadBox, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): [string, string] | null {
+  const sw = swapGoneOf(b.junkKey), doc0 = useTree().doc.value;
   const swName = (id: string): string => { if (id === "j") return tr("外れ MOD", "a miss mod"); if (id === "u") return tr("未発現の MOD", "an unrevealed mod"); const a = (doc0.memoAims ?? []).find((g) => g.modId === id); return a ? modShort(aimShort(a)) : id; };
-  const swl: [string, string] | null = sw.length ? [`${sw.map(swName).join("・")} と入れ替わり`, `replaced ${sw.map(swName).join(", ")}`] : null;
-  if (b.out === "hit" && b.aim && swl && !fixed) { const n = boxAims(b).map((a) => modShort(aimShort(a))).join(tr("か", " or ")); return tr(`${n}が付いた (${swl[0]})`, `${n} added (${swl[1]})`); }
+  return sw.length ? [`${sw.map(swName).join("・")} と入れ替わり`, `replaced ${sw.map(swName).join(", ")}`] : null;
+}
+/** 当たりの題 (表の hitName: hit・anyOf・halfHit・fracIfHit・fracHit)。添える順は入れ替わり > 削減の組 > 片方だけ当たり > 付き方 */
+function hitHead(kind: BoxKind, b: HeadBox, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
+  // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(hand H6)
+  const free = kind === "fracIfHit", fixed = free || kind === "fracHit", doc0 = useTree().doc.value, swl = swapLabel(b, aimShort);
+  if (swl && !fixed) { const n = boxAims(b).map((a) => modShort(aimShort(a))).join(tr("か", " or ")); return tr(`${n}が付いた (${swl[0]})`, `${n} added (${swl[1]})`); }
   // 「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8): 付いた狙いを全部「・」で並べる (11-10 オーナー「偉大って２こつくから」)
   // 名前は完成形の狙い・この箱の狙いから引き、無ければ鍵の modId のまま (同じ文の別の modId で付いた狙い)
   const named = new Map([...boxAims(b), ...(doc0.memoAims ?? [])].map((a) => [a.modId, a] as const));
-  const both = bothOf((b as { junkKey?: string }).junkKey).map((id) => named.get(id) ?? { modId: id, tier: b.aim?.tier ?? 1 });
-  const hitName = (): string => (both.length > 1 ? both.map((a) => modShort(aimShort(a))).join("・") : boxAims(b).map((a) => modShort(aimShort(a))).join(tr("か", " or ")));
+  const both = bothOf(b.junkKey).map((id) => named.get(id) ?? { modId: id, tier: b.aim?.tier ?? 1 });
+  const n = both.length > 1 ? both.map((a) => modShort(aimShort(a))).join("・") : boxAims(b).map((a) => modShort(aimShort(a))).join(tr("か", " or "));
   // 当たりの箱の削減の手前の箱 (S-65c ①、11-10): 題に外れの MOD レベルの組を付ける
-  const hl = b.out === "hit" && b.aim && !free && !fixed ? lvPart((b as { junkKey?: string }).junkKey) : null;
-  if (hl) { const n = hitName(), [ja, en] = lvLabel(hl); return tr(`${n}が付いた (${ja})`, `${n} added (${en})`); }
-  if (b.out === "hit" && b.aim && !free && !fixed && halfHitBox(b, drawn)) { const n = hitName(); return tr(`外れ MOD が付いた (${n}も)`, `Miss mod added (with ${n})`); }
-  if (b.out === "hit" && b.aim) { const n = hitName(), hw = !free && !fixed ? wayLabelOf((b as { junkKey?: string }).junkKey) : null; return free ? tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`) : fixed ? tr(`${n}が固定された`, `${n} fractured`) : hw ? tr(`${n}が付いた (${hw[0]})`, `${n} added (${hw[1]})`) : tr(`${n}が付いた`, `${n} added`); } // 付き方で分けた当たり (S-60e2 ②) は付き方を添える
-  // 側 (「(プレフィックス)」など) は付けない (S-41、11-11 オーナー「おけ」。S-65 の題と同じ)
-  if (free && b.out === "junk") return tr("外れ MOD がフラクチャーされた場合", "If a miss mod is fractured");
-  if (fixed && b.out === "junk") return tr("外れ MOD が固定された", "A miss mod fractured");
-  // 骨を未発現のまま次へ 
-  const k = (b as { junkKey?: string }).junkKey;
+  const hl = !fixed ? lvPart(b.junkKey) : null;
+  if (hl) { const [ja, en] = lvLabel(hl); return tr(`${n}が付いた (${ja})`, `${n} added (${en})`); }
+  if (kind === "halfHit") return tr(`外れ MOD が付いた (${n}も)`, `Miss mod added (with ${n})`);
+  const hw = !fixed ? wayLabelOf(b.junkKey) : null; // 付き方で分けた当たり (S-60e2 ②) は付き方を添える
+  return free ? tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`) : fixed ? tr(`${n}が固定された`, `${n} fractured`) : hw ? tr(`${n}が付いた (${hw[0]})`, `${n} added (${hw[1]})`) : tr(`${n}が付いた`, `${n} added`);
+}
+/** 結果の名前に鍵の付け足し (表の outName: 外れ・外れが消えた・狙いが消えた・打った後・分かれ目の先・スタート・狙いの無い古い当たり) */
+function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
+  const k = b.junkKey, doc0 = useTree().doc.value;
   // 狙いが消えた人に付ける狙いが付いた箱 (S-27d、鍵 g:) も題は「狙いが消えた」だけ (付けた瞬間の事なので。10-31 オーナー「狙いが消えただけでいいんじゃない？日本語的に」)。付いた狙いはカードの狙いの行で分かる
   // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (hand G2、11-07。前の「<MOD> が消えた」は撤回)
-  // (S-31b、スイッチ catLabel、開発版だけ・案) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
-  if (b.out === "any" && !b.mergedOuts?.length && ph && isCatalyst(ph.currency)) return tr(OUT_WORDS.pass[0], OUT_WORDS.pass[1]);
   // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道で低ティア MOD が消えた箱 (鍵 lk:0) は「低ティア MOD が消えた」(外れの箱へまとめない)
-  const base0 = b.out === "any" && b.parent && veilKeep(useTree().doc.value.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : lowTierGoneOf(k) && b.out !== "lost" ? tr("低ティア MOD が消えた", "Low-tier mod removed") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
+  const base0 = b.out === "any" && b.parent && veilKeep(doc0.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : lowTierGoneOf(k) && b.out !== "lost" ? tr("低ティア MOD が消えた", "Low-tier mod removed") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
   // 木の手で付けたエッセンス / 合金の MOD が消えた枝 (鍵 n:、S-65b): MOD の名前は出さず「エッセンスの MOD が消えた」とだけ付ける (hand G2 の MOD 名の題は作らないまま)
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で
   // (S-33n9、洗いの K9) エッセンス / 合金でないネームド (置き石・足した狙いなど) が消えた枝は、その MOD の名前で「(<名前>が消えた)」(ネームドは「外れ」と書かない = 決め 2)
@@ -213,10 +244,10 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const base = ga.length ? tr(`${base2} (${ga.map((a) => modShort(aimShort(a))).join("・")})`, `${base2} (${ga.map((a) => modShort(aimShort(a))).join(", ")})`) : base2;
   // 削減の手で外れの順位で分けた箱 (S-65b): 順位の鍵があればいつも付ける
   // 削減の手前の箱 (S-65c): 外れの MOD レベルの組はいつも付ける
-  const lk = lvPart(k), rk = k && b.parent ? (lk ? lvLabel(lk) : null) ?? rankLabel(k) ?? swl : null;
+  const lk = lvPart(k), rk = k && b.parent ? (lk ? lvLabel(lk) : null) ?? rankLabel(k) ?? swapLabel(b, aimShort) : null;
   // 全部消えてよい消去の結果は中身ごとの箱 (S-28d): 2 つ以上並ぶ時だけ残った外れの数を付ける
   // 残したい MOD の消去の「狙いが消えた」(S-28e) も同じ鍵: 同じ種類の箱が 2 つ以上並ぶ時だけ
-  if (isStripKey(k) && b.parent && (useTree().doc.value.boxes[b.parent]?.outs ?? []).filter((o) => useTree().doc.value.boxes[o]?.out === b.out).length > 1) { const [ja, en] = stripKeyLabel(k); return tr(`${base} (${ja})`, `${base} (${en})`); }
+  if (isStripKey(k) && b.parent && (doc0.boxes[b.parent]?.outs ?? []).filter((o) => doc0.boxes[o]?.out === b.out).length > 1) { const [ja, en] = stripKeyLabel(k); return tr(`${base} (${ja})`, `${base} (${en})`); }
   // 側 (S-65 の「プレフィックス → サフィックス」など、S-21 の形の付け足し) は題に付けない (11-11 オーナー「プレフィックスサフィックとかの頭はいらんな」)。側はカードの外れの行で分かる
   return rk ? tr(`${base} (${rk[0]})`, `${base} (${rk[1]})`) : base;
 }

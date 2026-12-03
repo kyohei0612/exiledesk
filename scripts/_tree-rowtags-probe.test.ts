@@ -16,6 +16,35 @@ import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { boxCardOf } from "../src/views/simulator/tree/box-card";
 import { heldTags, type HeldKeep } from "../src/views/simulator/tree/tree-gone-tags";
 import * as verdict from "../src/services/simulator/tree/tree-row-verdict";
+import * as names from "../src/views/simulator/tree/tree-names";
+import { useTree } from "../src/views/simulator/tree/use-tree";
+import { DONE_OUTS, doneShownOf, parentCantOf } from "../src/services/simulator/tree/tree-done-rule";
+import { foreseenAt, holdsAt } from "../src/services/simulator/tree/tree-foresee";
+import { headBands } from "../src/services/simulator/tree/tree-band";
+import type { TreeBox, TreeDoc } from "../src/services/simulator/tree/tree-model";
+
+/**
+ * (段 3) 箱の見せ方の書き出し (ROWTAGS_BOXLOOK=1): 題・枠の色・手の窓の名前・外れの側か・完成にできるか。
+ * 表 (tree-box-table) の後は tree-names の boxHeadOf・tree-box-kind の boxRgbOf・表の OUT_MISS を使い、無い前の版は TreeBox.vue の式をそのまま写す
+ */
+function boxLook(doc: TreeDoc, b: TreeBox): Record<string, string> {
+  const n = names as unknown as Record<string, unknown> & typeof names;
+  const ph = b.parent ? doc.boxes[b.parent]?.hand : null;
+  const bands = headBands(doc, b.id).length > 1, st = { done: doneShownOf(b, parentCantOf(data, doc, b.id)), foresee: holdsAt(doc, b.id) || foreseenAt(doc, b.id) };
+  // 表 (tree-box-table) の後は boxHeadOf・boxRgbOf、前の版は TreeBox.vue の式をそのまま写す
+  const boxHeadOf = n.boxHeadOf as ((b: TreeBox, bands: boolean, s: (a: NonNullable<TreeBox["aim"]>) => string, d?: TreeDoc) => string) | undefined;
+  const kind = names.halfHitBox(b, doc) ? names.OUT_LOOK.junk : names.OUT_LOOK[b.out];
+  const head = boxHeadOf ? boxHeadOf(b, bands, useTree().aimShort, doc) : b.seen ? "外れ (打たない)" : bands ? "MOD レベルごとの設定" : names.headOf(b, useTree().aimShort, doc);
+  const rgb = kindMod ? kindMod.boxRgbOf(doc, b, st) : b.done === "fail" ? "224,112,122" : st.done ? "242,210,122" : st.foresee ? "190,160,255" : kind.c;
+  return {
+    head, rgb, outName: names.outNameOf(ph, b.out, b.aim), outs: names.outsName(b),
+    miss: String(outMiss ? outMiss[b.out] : ["junk", "lost", "junkGone", "any"].includes(b.out)), done: String(DONE_OUTS.has(b.out)),
+    ...(kindMod ? { kind: kindMod.boxKindOf(doc, b, bands) } : {}),
+  };
+}
+/** 表の後の版だけある (前の版は無い) */
+let outMiss: Record<string, boolean> | null = null;
+let kindMod: { boxRgbOf: (d: TreeDoc, b: TreeBox, st: { done: boolean; foresee: boolean }) => string; boxKindOf: (d: TreeDoc, b: TreeBox, bands: boolean) => string } | null = null;
 
 const data = loadPatch();
 const ROOT = "C:/Users/kyohei/ExileDesk";
@@ -42,6 +71,8 @@ function codes(): Map<string, string> {
 }
 
 it("行の札の書き出し", async () => {
+  try { kindMod = (await import("../src/services/simulator/tree/tree-box-kind")) as unknown as typeof kindMod; } catch { kindMod = null; }
+  try { outMiss = ((await import("../src/services/simulator/tree/tree-box-table")) as unknown as { OUT_MISS: Record<string, boolean> }).OUT_MISS; } catch { outMiss = null; }
   const all = codes();
   log(`木の候補 ${all.size}`);
   const res: Record<string, Record<string, Record<string, string>>> = {};
@@ -56,7 +87,9 @@ it("行の札の書き出し", async () => {
     } catch { bad++; continue; }
     const key = `${from.replace(ROOT + "/", "").replace(/\\/g, "/")}#${code.slice(0, 10)}`;
     const t: Record<string, Record<string, string>> = {};
+    if (process.env.ROWTAGS_BOXLOOK) useTree().doc.value = doc;
     for (const id of Object.keys(doc.boxes).sort()) {
+      if (process.env.ROWTAGS_BOXLOOK) { try { t[`${id}|look`] = boxLook(doc, doc.boxes[id]!); } catch (e) { t[`${id}|look`] = { error: String(e).slice(0, 120) }; } }
       for (const route of [false, true]) {
         let c;
         try { c = boxCardOf(data, doc, id, { routeNames: route }); } catch (e) { t[`${id}|${route ? "route" : "pc"}`] = { error: String(e).slice(0, 120) }; continue; }

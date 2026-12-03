@@ -22,9 +22,10 @@ import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surf
 import { lvLook } from "./tree-whittle-marks";
 import type { BandView } from "./use-tree-bands";
 import { bandsInto } from "../../../services/simulator/tree/tree-band";
-import { halfHitBox, handLabel, handLines, headOf, OUT_LOOK, rarityName, splitWhenText, sureFracText, boxesEn } from "./tree-names";
+import { boxHeadOf, halfHitBox, handLabel, handLines, OUT_LOOK, rarityName, splitWhenText, sureFracText, boxesEn } from "./tree-names";
 import { boxArrow, orphanHits } from "./tree-fail";
 import { foreseenAt, holdsAt, noHitHeld } from "../../../services/simulator/tree/tree-foresee";
+import { boxRgbOf } from "../../../services/simulator/tree/tree-box-kind";
 import { cantHandOf } from "../../../services/simulator/tree/tree-frame-check";
 import { LINE_Y } from "../../../services/simulator/tree/tree-row-tops";
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
@@ -140,16 +141,11 @@ const checkTitle = computed(() => (props.box.check ?? []).map((k) => tr(CHECK_PA
 // 外れの箱の道は ↩ 戻る と ＋ で枝を足すだけ、当たるまでは手を足す棚のカオススパムオーブで選ぶ)
 
 /** 結果ごとの名前・色・印 (tree-names.ts の OUT_LOOK、まとめた札と同じ) */
-const kind = computed(() => (halfHitBox(props.box, sd.doc.value) ? OUT_LOOK.junk : OUT_LOOK[props.box.out])); // 2 つ狙いの片方だけ当たりは外れの赤 (S-22d2 ②)
-/** 枠の上の線に乗る題 (tree-names の headOf) */
+const kind = computed(() => (halfHitBox(props.box, sd.doc.value) ? OUT_LOOK.junk : OUT_LOOK[props.box.out])); // 題の札の印 (2 つ狙いの片方だけ当たりは外れの ×、S-22d2 ②)。色は rgb
+/** 枠の上の線に乗る題 (tree-names の boxHeadOf) */
 /** ヒネコラのハズレ (当たり以外をまとめた箱、S-39) は「ハズレ (打たない)」 */
 // 同じ枠へまとめた箱も 11-11 から親の真下に自分の題で描く (S-66。前はまとめ先の題に「 / 」で並べた)
-const head = computed(() => {
-  if (props.box.seen) return tr("外れ (打たない)", "Miss (not used)");
-  // 帯で見せる枠の頭 (S-65c ⑫、11-10 オーナー「上のその枠にはMODレベル事設定みたいな名前で」)
-  if (props.bands?.length) return tr("MOD レベルごとの設定", "Settings per mod level");
-  return headOf(props.box, t.aimShort, sd.doc.value);
-});
+const head = computed(() => boxHeadOf(props.box, !!props.bands?.length, t.aimShort, sd.doc.value)); // 打たない箱・帯の頭 (S-65c ⑫) も表の種類 (tree-box-table) で
 /** 打たない枠のハズレ (ヒネコラで持つ削減を打たない、S-39 ②b) */
 const skipped = computed(() => !!props.box.seen && !!(props.box.parent && sd.doc.value.boxes[props.box.parent]?.hand?.noUse));
 /** ここへまとめた (描かない) 箱の数 = ヒネコラのハズレ箱の「当たり以外 n 通り」(tree-merge-open の mergedInto) */
@@ -162,7 +158,7 @@ const headTitle = computed(() => (props.box.out === "hit" && props.box.aim ? box
 const legendTitle = computed(() => (props.box.out === "hit" && props.box.aim ? tr(`${headTitle.value} (押すと付く MOD を選び直す)`, `${headTitle.value} (click to change the mod)`) : headTitle.value));
 /** 縁の色 (完成は明るい金) と光り方。選んだ・光らせた時は強く */
 /** 失敗 (ここで終わり) の答え  */
-const rgb = computed(() => (props.box.done === "fail" ? "224,112,122" : doneShown.value ? "242,210,122" : hold.value || seenOut.value ? "190,160,255" : kind.value.c));
+const rgb = computed(() => boxRgbOf(sd.doc.value, props.box, { done: doneShown.value, foresee: hold.value || seenOut.value })); // 失敗 > 完成 > 予見 > 種類の色 (表 tree-box-table の STATE_RGB・OUT_RGB)
 const neon = computed(() => {
   const strong = props.glow || props.selected || !!props.box.done;
   return { borderColor: `rgba(${rgb.value},${strong ? 0.95 : 0.55})`, boxShadow: `0 0 0 1px rgba(${rgb.value},${strong ? 0.5 : 0.18}), 0 0 ${strong ? 22 : 12}px rgba(${rgb.value},${strong ? 0.45 : 0.16})` };

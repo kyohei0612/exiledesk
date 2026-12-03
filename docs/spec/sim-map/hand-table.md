@@ -21,8 +21,8 @@
 | A13 | ○ | — | — |
 | A14 | ○ | — | — |
 | A15 | ○ | — | — |
-| A16 | ○ | src/views/simulator/tree/tree-hand-result.ts:RESULT | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 3 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 3 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 3 行) ほか 4 |
-| A17 | ○ | — | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 3 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 3 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 3 行) ほか 4 |
+| A16 | ○ | src/views/simulator/tree/tree-hand-result.ts:RESULT | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 4 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 4 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 4 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 4 行) ほか 4 |
+| A17 | ○ | — | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 4 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 4 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 4 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 4 行) ほか 4 |
 | A18 | ○ | — | — |
 | A19 | ○ | — | — |
 | A20 | ○ | — | — |

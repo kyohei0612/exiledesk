@@ -12,6 +12,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { fluxedGoal, fluxMarked, goalFluxOf } from "../../../services/simulator/tree/tree-goal-flux";
 import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 import { aimRows, bundleTag, craftBundle, desecratedBundle, desecratedTag, isCraftAim, isDesecratedAim } from "./tree-way-mods";
+import { smallTag } from "./tree-row-tags";
 import { flag, type Flag } from "../../../web/release-flags";
 
 export function useGoalShown() {
@@ -71,7 +72,7 @@ export function useGoalShown() {
   /** フラックスで変えた行の札「フラックス ← 火耐性」(行ごと = modId|変える前の文、StageItemCard の tagOf。名前は変える前の MOD の文から数値を除いた物) */
   const fluxTags = computed((): Array<readonly [string, RowTag]> => {
     const fv = fluxView.value, any = anyFlux.value;
-    const tagOf = (was: string): RowTag => ({ text: tr(`フラックス ← ${was}`, `Flux ← ${was}`), tone: "info", title: tr(`完成形はフラックスで変えた形 (狙いは変える前の ${was})`, `The final item after the Flux (the target is ${was} before it)`) });
+    const tagOf = (was: string): RowTag => smallTag("goalFlux", { was }); // 字は小札の表 (tree-box-table の SMALL_TAGS)
     const anyWas = tr("いずれかの元素耐性", "any Elemental Resistance");
     const out: Array<readonly [string, RowTag]> = (fv?.pairs ?? []).map(({ from, to }) => {
       // 「いずれか」の本は借りた元素の名前でなく「いずれかの元素耐性」(仮の火を出さない、11-26 オーナー)
@@ -87,7 +88,7 @@ export function useGoalShown() {
   const tags = computed((): Map<string, RowTag> | null => {
     // いずれかの元素耐性の札 (S-10h ③)。カードは本ごとの行に「いずれかの元素耐性 (幅)%」(2 本以上は頭に ①②、スイッチ eleNoMark の外は番号なし。E-112・S-10h ①・S-10h2 ⑥)
     const b = bundle.value, ds = desecrated.value, ea = eleAll.value, n = ea.length, fx = fluxTags.value;
-    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...(anyFlux.value.size ? [] : ea).map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つがティア以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つがティア以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
+    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...(anyFlux.value.size ? [] : ea).map((a) => [a.modId, smallTag(n > 1 ? "goalEleN" : "goalEle1", { name: t.aimShort(eleShown(a)), n })] as const)]) : null;
   });
   /**
    * カードの並びの束 (StageItemCard の rowGroup): エッセンス・合金の MOD (束でなくても全部) = 1 で、ふつうの MOD の下・冒涜の上に
