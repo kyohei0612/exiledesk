@@ -16,6 +16,7 @@ import type { TreeRunResult } from "./tree-run";
 import { depthRows } from "./tree-row-tops";
 import { MATCH, RESTART } from "./tree-shape";
 import { withTreeTune } from "./tree-tune";
+import { flowScope } from "./tree-flow-once";
 import { frameIssues } from "./tree-frame-check";
 import { judgeMemo } from "./tree-judge";
 import { canPlay } from "./tree-judge-link";
@@ -83,6 +84,10 @@ function noDoneTips(doc: TreeDoc): { box: TreeBox[]; end: boolean } {
  * 精査の 1) の形だけで分かる穴と「完成の箱が無い」の印と同じ箱を返す
  */
 export function unsetIssues(doc: TreeDoc): CheckIssue[] {
+  // 木を書き換えないので、畳み・段の数えは 1 回で覚える (flowScope)。開く途中は木を画面に知らせる前に呼ばれ、箱ごとに木全体を数え直して 540 箱で 8.5 秒だった (12-03 r/uC0pZjCS)
+  return flowScope(doc, () => unsetRaw(doc));
+}
+function unsetRaw(doc: TreeDoc): CheckIssue[] {
   const boxes = Object.values(doc.boxes), out: CheckIssue[] = [], hid = stripHidden(doc);
   for (const b of boxes) {
     // 行き先の無い行は画面の手では作れないが、drop (tree-model.ts) が消した箱を指す行を null にする・古い保存 / 共有の URL は読み替えで split を見ないので残す (12-03 死蔵の片付けで確かめた)
@@ -141,7 +146,8 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<never, CheckIssu
   const add = (boxId: string, kind: CheckKind, text: string, detail?: string): void => { if (!out.some((x) => x.boxId === boxId && x.kind === kind)) out.push({ boxId, kind, text, ...(detail ? { detail } : {}) }); };
   // 木のチェック (S-201 ②): 打たずに配置の木を辿り、行き先の無い結果・代表で打てない手・完成の条件に届かない完成の箱
   for (const x of holdDocSig(doc0, () => frameIssues(data, doc0), true)) add(x.boxId, x.kind, x.text);
-  return holdDocSig(doc, () => checkRest(data, doc, dead, out, add), true);
+  // 辿りの間は木を書き換えないので、畳み・段の数えは 1 回で覚える (flowScope。上限を掛けた写しは画面の木でないので覚えが効かなかった、12-03)
+  return holdDocSig(doc, () => flowScope(doc, () => checkRest(data, doc, dead, out, add)), true);
 }
 function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out: CheckIssue[], add: (boxId: string, kind: CheckKind, text: string, detail?: string) => void): CheckIssue[] {
   const boxes = Object.values(doc.boxes);

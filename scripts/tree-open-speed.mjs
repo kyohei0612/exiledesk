@@ -1,6 +1,6 @@
 /**
  * tree-open-speed.mjs — 出しの見張り「木を開く速さ」(R-06b、11-29 オーナー「Gも台本に組み込む形で」)。`pnpm deploy:web` の頭で毎回勝手に回る (係が手で回す 1 行ではない)。
- * 決まった 3 本の木 (ブリーチの指輪 181 箱・アビス 532 箱・ヴェールの名前の木 122 箱) を打ち方から組み直す秒数と、写しで開く秒数・結果の指紋を出す。
+ * 決まった 4 本の木 (ブリーチの指輪 181 箱・アビス 532 箱・ヴェールの名前の木 122 箱・嘲笑の仮面の木 540 箱) を打ち方から組み直す秒数と、写しで開く秒数・結果の指紋を出す。
  * ブリーチの指輪の組み直しが 5 秒を超えたら止める (出しを止める。11-29 に 4.3〜4.9 秒、PC の混みで揺れるので、越えた時だけ別の回しでもう 1 回測り、2 回とも越えたら止める。
  * 1 回の回しで組むのは 1 回 = 2 回目は覚えが温まって 4 割ほど速く出る)。写しで開けない時・写しで開いた木の箱・配置・例が組み直しと違う時も止める。
  * 加えて、作り直した木で手ごとの整理 (use-tree の edit → tidyJunk) を 2 回回し、ブリーチの指輪の 2 回目が 100 ms を超えたら (もう 1 回測って 2 回とも越えたら) 止める (ほかの木は数だけ残す。アビスは 11-30 に 480 ms 前後で、線に入れると今の main で落ちるため)。
@@ -15,10 +15,16 @@ import { dirname, join, resolve } from "node:path";
 /** 止める線 (ms) */
 const LIMIT_MS = 5000;
 /** 見る木 (先頭が止める線を見る木) */
-const TREES = [["breach-ring.txt", "ブリーチの指輪"], ["abyss-532.txt", "アビスの木"], ["veil-named.txt", "ヴェールの名前の木"]];
+const TREES = [["breach-ring.txt", "ブリーチの指輪"], ["abyss-532.txt", "アビスの木"], ["veil-named.txt", "ヴェールの名前の木"], ["mask-540.txt", "嘲笑の仮面の木"]];
 const [HEAD_FILE, HEAD_NAME] = TREES[0];
 /** 手ごとの整理 (tidyJunk) の止める線 (ms)。作り直した木で 2 回回した 2 回目。1 手 1.6 秒の syncEssClash は 100 倍超 / 画面で打つ手が引っかからない目安 (整理の後に画面の組み直しも掛かるので 1 手の半分以下) */
 const TIDY_LIMIT_MS = 100;
+/**
+ * 開く時の未設定の数え (unsetIssues) の止める線 (ms)。見る木は嘲笑の仮面の木 (540 箱、オーナー 12-03 r/uC0pZjCS「重い理由にぴったしのテスト」)。
+ * 段の数えが箱ごとに木全体を数え直す 2 乗 (12-03 に 8.5 秒、開くのが倍になった) が戻ったら止める。直した後は数十 ms
+ */
+const UNSET_LIMIT_MS = 1000;
+const [UNSET_FILE, UNSET_NAME] = TREES[3];
 const label = new Map(TREES);
 const say = (s) => console.log(`[木を開く速さ] ${s}`);
 const stop = (s) => { console.error(`[木を開く速さ] 止めました: ${s}。出しを止めてシミュ部長へ (R-06b)`); process.exit(1); };
@@ -46,7 +52,7 @@ const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" });
 function report(x, note = "") {
   const fp = Object.entries(x.fp).map(([k, v]) => `${k}=${v}`).join(" ");
   const copy = x.copyMs == null ? `${x.hasBuilt ? "写しが打ち方と合わない" : "写しを作らない"} (木 ${x.chars} 字・${x.schema})` : `${x.copyMs} ms`;
-  const line = `${label.get(x.name) ?? x.name} (${x.boxes} 箱)${note}: 組み直し ${(x.rebuildMs / 1000).toFixed(2)} 秒 / 整理 1 回目 ${x.tidy1Ms} ms・2 回目 ${x.tidy2Ms} ms / 写しで開く ${copy} / 指紋 ${fp}`;
+  const line = `${label.get(x.name) ?? x.name} (${x.boxes} 箱)${note}: 組み直し ${(x.rebuildMs / 1000).toFixed(2)} 秒 / 整理 1 回目 ${x.tidy1Ms} ms・2 回目 ${x.tidy2Ms} ms / 未設定の数え ${x.unsetMs} ms / 最終チェック ${x.checkMs} ms / 写しで開く ${copy} / 指紋 ${fp}`;
   say(line);
   appendFileSync(join(DIR, "history.log"), `${stamp} ${line}\n`);
 }
@@ -75,5 +81,15 @@ if (tidy.tidy2Ms > TIDY_LIMIT_MS) {
   report(tidy, " 整理の 2 回目");
   if (tidy.tidy2Ms > TIDY_LIMIT_MS) bad.push(`${HEAD_NAME}の手ごとの整理が 2 回とも線を越えた (2 回目 ${tidy.tidy2Ms} ms、線は ${TIDY_LIMIT_MS} ms)`);
 }
+// 開く時の未設定の数え: 線を見るのは嘲笑の仮面の木 (ほかの木は数だけ残す)。越えた時だけ別の回しでもう 1 回
+let unset = rows.find((x) => x.name === UNSET_FILE);
+if (!unset) stop(`${UNSET_NAME}の数が無い`);
+if (unset.unsetMs > UNSET_LIMIT_MS) {
+  say(`${UNSET_NAME}の未設定の数えが ${unset.unsetMs} ms で線 (${UNSET_LIMIT_MS} ms) を越えたので、もう 1 回測ります`);
+  unset = measure([UNSET_FILE]).find((x) => x.name === UNSET_FILE);
+  if (!unset) stop(`${UNSET_NAME}の未設定の数えの 2 回目の数が無い`);
+  report(unset, " 未設定の数えの 2 回目");
+  if (unset.unsetMs > UNSET_LIMIT_MS) bad.push(`${UNSET_NAME}の開く時の未設定の数えが 2 回とも線を越えた (${unset.unsetMs} ms、線は ${UNSET_LIMIT_MS} ms。段の数えの 2 乗が戻っていないか)`);
+}
 if (bad.length) stop(bad.join(" / "));
-say(`済み (${HEAD_NAME} ${(head.rebuildMs / 1000).toFixed(2)} 秒 ≦ ${LIMIT_MS / 1000} 秒・写しで開く ${head.copyMs} ms・整理の 2 回目 ${tidy.tidy2Ms} ms ≦ ${TIDY_LIMIT_MS} ms)`);
+say(`済み (${HEAD_NAME} ${(head.rebuildMs / 1000).toFixed(2)} 秒 ≦ ${LIMIT_MS / 1000} 秒・写しで開く ${head.copyMs} ms・整理の 2 回目 ${tidy.tidy2Ms} ms ≦ ${TIDY_LIMIT_MS} ms・${UNSET_NAME}の未設定の数え ${unset.unsetMs} ms ≦ ${UNSET_LIMIT_MS} ms)`);
