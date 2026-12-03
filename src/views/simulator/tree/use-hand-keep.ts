@@ -16,7 +16,7 @@ import { isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 /** 同じ MOD の何番目かの印 (hand D14) */
 export const NTH = ["①", "②", "③", "④"];
-import { keepAskOf, keepChoicesOf } from "./tree-hand-plan";
+import { keepChoicesOf } from "./tree-hand-plan";
 import { aimOpts, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { useTree } from "./use-tree";
@@ -24,7 +24,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { keepablesOf, namedText } from "./tree-row-tags";
 import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
-import { goalCut, revealKeepOn, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
+import { goalCut, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
  import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 
@@ -59,7 +59,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
    * 残したい MOD を聞くか = この品の乱数の外れを付きうる段に差し替えて当てた結果で、消えうる MOD が 2 つ以上 (S-27d の頭の 1 本、11-10 オーナー「3つともおｋ」)。
    * 1 つ以下は確定で消える = ☑ も 2 ページ目も出さず、結果は 1 箱 (光のお告げ + 冒涜 1 つなど、S-27b)。削減で枠が 2 つ以上に分かれる時もこの数えで聞く (前は別の数え whittleSplit)
    */
-  const ask = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return !!d && !!it && !!h && (revealKeepOn() ? choices.value.length > 1 : keepAskOf(d, it, h, o.omens.value, wanted(d, it), goalCut(d, t.doc.value))); });
+  const ask = computed(() => { const d = s.data.value, it = o.item.value, h = o.held.value; return !!d && !!it && !!h && choices.value.length > 1; });
   /** カードの見本の ☑ の印 (箱のカードと同じ見本、S-82) */
   const aimedNow = (d: PatchData, it: StageItem | null): ReadonlySet<string> => (it && aimedOfCard(d, t.doc.value, o.boxId, it)) || sampleAimed(d, t.doc.value, o.boxId, 1);
   /**
@@ -126,7 +126,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     const goals = t.doc.value.memoAims ?? [], it = o.item.value;
     // 「いずれか」が取った元素耐性は「いずれか」の札で残す (S-10h2 ①。前は品の元素の名前の普通の狙いで残し、下の箱の ☑ の印に「いずれか」と同じ MOD が 2 つ並んだ = 11-22 フルチェック)
     const marked = it ? aimedGoalsOf(d, t.doc.value, aimedNow(d, it)) : []; // 印ありのネームドの札 (K6、上の fixed と同じ)
-    return fixed.value.flatMap((m) => { const e = it ? eleAimOf(d, it, m) : null; if (e) return [e]; const g = goals.find((x) => aimOn(d, m, x)) ?? (revealKeepOn() ? stoneAims(d, t.doc.value).find((x) => aimOn(d, m, x)) : undefined) ?? marked.find((x) => !x.anyEle && aimOn(d, m, x)); return g ? [{ modId: m.modId, tier: g.tier }] : []; });
+    return fixed.value.flatMap((m) => { const e = it ? eleAimOf(d, it, m) : null; if (e) return [e]; const g = goals.find((x) => aimOn(d, m, x)) ?? stoneAims(d, t.doc.value).find((x) => aimOn(d, m, x)) ?? marked.find((x) => !x.anyEle && aimOn(d, m, x)); return g ? [{ modId: m.modId, tier: g.tier }] : []; });
   });
   /** 人が ☑ した候補だけ (「全部消えてよい」の欄はこれが空か) */
   const chosen = computed((): Aim[] => picks.value.filter((c) => checked.value.includes(aimKey(c.aim))).map((c) => c.aim));

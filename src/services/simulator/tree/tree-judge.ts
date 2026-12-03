@@ -17,7 +17,7 @@ import { aimedList, eleClaimOf, isMissMod, missAims, type MissAims } from "./tre
 import { eleShown, eleAnyText } from "./tree-ele-any";
 import { keyMarkOf, markOf } from "./tree-ele-mark";
 import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tree-sample";
-import { goalCut, isWhittleHand, lvClassOf, lvPart, revealKeepOn, whittleAimed } from "./tree-whittle";
+import { goalCut, isWhittleHand, lvClassOf, lvPart, whittleAimed } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep";
@@ -130,7 +130,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // 消去の後も ✦ の印の狙いは残る (消去では消えない。S-28b2: 前は全部消えてよい消去の後に ✦ まで外れに数え、✦ だけの箱がスタートと別の中身になった、木 oWkFcwYX の b8)
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
-  const ph = b.parent ? doc.boxes[b.parent]?.hand : null, base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => markOf(doc, a)), ...outsideAimed(data, doc, ph, prev, before), ...(revealKeepOn() && before && isWhittleHand(ph) && lvPart(doc.boxes[b.parent!]?.junkKey) === "lo" ? whittleAimed(data, doc, ph, prev, before) : [])] : prev); // (S-27e2、revealKeep) 「低い」の枠の削減で消えない狙い (whittleAimed の自動の残し) も残す。枠の無い箱は人ごとの外れの段で ☑ が変わるので候補の外 (outsideAimed) だけ (↩ で戻った人が止まった、11-29)
+  const ph = b.parent ? doc.boxes[b.parent]?.hand : null, base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => markOf(doc, a)), ...outsideAimed(data, doc, ph, prev, before), ...(before && isWhittleHand(ph) && lvPart(doc.boxes[b.parent!]?.junkKey) === "lo" ? whittleAimed(data, doc, ph, prev, before) : [])] : prev); // (S-27e2、revealKeep) 「低い」の枠の削減で消えない狙い (whittleAimed の自動の残し) も残す。枠の無い箱は人ごとの外れの段で ☑ が変わるので候補の外 (outsideAimed) だけ (↩ で戻った人が止まった、11-29)
   if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add((ph && effectOf(ph.currency) === "fracture" ? undefined : eleFreeId(data, doc, a, base)) ?? markOf(doc, a)); // フラクチャーの当たりは MOD が増えないので ⑩ の空き番号を使わない (要望 c2f5c5fd)
   // 「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)。
   // 鍵は保存した箱と合わせるため modId のまま (「いずれか」は借りた元素) なので、読む時に印へ (keyMarkOf)

@@ -252,7 +252,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   }
   holdLift(d, false);
   // (box G19、スイッチ whittleRefill) 下に置き場の無い保存の決めが残る削減の箱は、手を置く時と同じ数えで欠けた結果の箱を足して置き直す (置いた時の木に戻すだけ)
-  if (flag("whittleRefill" as Flag)) for (let n = 0; n < 4; n++) {
+  for (let n = 0; n < 4; n++) {
     const left = (id: string): boolean => { const at = placed.get(id)?.[1]; return !!at && [...picks.keys()].some((k) => !used.has(k) && k.startsWith(`${at}/`)); };
     const before = new Set(Object.keys(d.boxes)), add = refillWhittleOuts(data, d, left);
     if (!add.length) break;

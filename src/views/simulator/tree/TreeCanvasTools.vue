@@ -8,7 +8,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { BOX_H, BOX_W, type TreeBox } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
 import { toCss } from "../../../utils/zoom";
-import { gesture } from "./use-gesture"; import { flag, type Flag } from "../../../web/release-flags";
+import { gesture } from "./use-gesture";
 
 /** view = 今見ている所 (ツリーの座標。Vue Flow の viewport から use-tree-flow.ts で出す) */
 const props = defineProps<{ boxes: TreeBox[]; view: { x: number; y: number; w: number; h: number }; zoom: number }>();
@@ -20,8 +20,7 @@ const view = computed(() => props.view);
  * 鍵は新しい名前 (前の鍵 minimap2 に残った「閉じた」を引き継がず、誰でも一度は開いた形から。11-08 オーナー「ミニマップデフォで表示して」)
  */
 /** (S-78f2b、スイッチ mapBelow) 鍵を minimap5 に替え、前に開いた覚え (minimap4 の "1") を引き継がず誰でも閉じた形から。開け閉めはまた覚える (11-28 オーナー「ミニマップはデフォは閉じるで」) */
-const mapBelow = flag("mapBelow" as Flag);
-const MAP_KEY = mapBelow ? "exiledesk.tree.minimap5" : "exiledesk.tree.minimap4";
+const MAP_KEY = "exiledesk.tree.minimap5";
 const showMap = ref((() => { try { const v = localStorage.getItem(MAP_KEY); return v === "1"; } catch { return false; } })());
 watch(showMap, (v) => { try { localStorage.setItem(MAP_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
 /** (run F11 ㉕) ミニマップが出ているかを印 data-tree-map-on と親 (SimTreePage の右の列の欄) へ。CSS は :has(svg[data-tree-minimap]) の代わりにこれで見る */
@@ -69,7 +68,7 @@ const btn = "flex h-8 min-w-7 items-center justify-center rounded-md px-1 text-s
 
 <template>
   <!-- 木の枠の外の右の列の下: ミニマップ (開いた時だけ、残りの高さいっぱい) と、一番下に倍率の道具 (10-26 夜オーナー「A でいい」「ここ使うなら」: 木の上に浮かせると寄った・引っ張った後に箱を隠した、モンキー 8 の 4) -->
-  <div class="mt-auto flex min-h-0 min-w-0 flex-col items-end gap-2" :class="showMap ? 'flex-1' : ''" data-tree-tools :data-tree-map-on="showMap && !mapBelow ? '' : undefined">
+  <div class="mt-auto flex min-h-0 min-w-0 flex-col items-end gap-2" :class="showMap ? 'flex-1' : ''" data-tree-tools>
     <div v-if="showMap" ref="mapBox" class="min-h-[96px] w-full flex-1 overflow-hidden rounded-lg border border-white/10 bg-[#0d0b08]">
     <svg data-tree-minimap class="pointer-events-auto block cursor-pointer" :width="MAP_W" :height="MAP_H" :aria-label="tr('ミニマップ (押すとそこへ)', 'Minimap (click to jump)')" @pointerdown="go">
       <rect v-for="b in boxes" :key="b.id" :x="mx(b.x)" :y="my(b.y)" :width="Math.max(3, BOX_W * box.k)" :height="Math.max(2, BOX_H * box.k)" rx="2" :fill="fill(b)" fill-opacity="0.75" />

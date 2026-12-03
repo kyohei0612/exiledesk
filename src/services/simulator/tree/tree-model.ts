@@ -13,7 +13,6 @@ import type { TreeTune } from "./tree-tune";
 import type { RecipeExample, RecipeOrphan, RecipePick } from "./tree-recipe-v1";
 import type { DailyPast, TreeBuilt } from "./tree-built";
 import type { StageItem } from "../../craft-stage/engine";
-import { flag, type Flag } from "../../../web/release-flags";
 import { effectOf } from "./tree-hands";
 import { HAND_OUTS, type HandKindT } from "./tree-box-table";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-way-part";
@@ -341,7 +340,7 @@ const keepKey = (h: Hand): string => (h.keep ? `k:${h.keep.map((a) => a.modId).s
  * 同じ手か (辞書 sim-dict「同じ手」の 1 つの見方: カレンシー・お告げ (並びは見ない)・残したい MOD・神の目標・骨の発現のさせ方)。
  * 違えば結果が同じでも下を消す (S-57)。自動の ↩・同じ手の戻り (tree-judge-link) もこれを呼ぶ。veil = false で発現のさせ方だけ見ない (tree-judge-link の handOk)
  */
-export const sameHand = (a: Hand, b: Hand, veil = true): boolean => a.currency === b.currency && [...a.omens].sort().join() === [...b.omens].sort().join() && keepKey(a) === keepKey(b) && targetsKey(a) === targetsKey(b) && (!veil || !flag("veilSame" as Flag) || (a.veil ?? "") === (b.veil ?? ""));
+export const sameHand = (a: Hand, b: Hand, veil = true): boolean => a.currency === b.currency && [...a.omens].sort().join() === [...b.omens].sort().join() && keepKey(a) === keepKey(b) && targetsKey(a) === targetsKey(b) && (!veil || (a.veil ?? "") === (b.veil ?? ""));
 export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims: readonly Aim[] = [], only: ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null = null, groupOf?: (a: Aim) => string, holds?: boolean): void {
   // holds = この箱の見本に消せる ☑ の狙いがあるか (判定 holdsAim、tree-hand-plan の holdsAimOf)。決め方はこれ 1 つ (sim-rules-hand B17・G-05、12-03 朝。前の道の形の数え mayHoldAim は消した)。
   // 判定の無い時 (データを読む前) は持って着きうるとして作る (誰も来ない箱は精査で見える。無い箱は回すと止まる)

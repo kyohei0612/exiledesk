@@ -16,7 +16,6 @@ import { isClashBox } from "./tree-ess-clash"; import { isLowTierNet } from "./t
 /** 人が手を置く未設定の箱 (「打てない」の枝 S-33e2・低ティアの箱 S-33g ⑤): 自動の ↩ を付けず、振り分けた人だけが着く */
 const netBox = (b: Parameters<typeof isClashBox>[0]): boolean => isClashBox(b) || isLowTierNet(b);
 import { OUT_END } from "./tree-box-table";
-import { flag, type Flag } from "../../../web/release-flags";
 import { annulBackOn, ownAnnulOut } from "./tree-last-one";
 
 const RESTART = "restart";
@@ -25,7 +24,7 @@ export const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (l
 /** 同じ中身の候補の決め手 = 木の並び (上の段 → 道の並び、削減の枠は 低い→同じ→高い → 箱の番号、S-50e の足し・tree-order)。前は段と箱の番号で、開き直すと行き先が入れ替わった */
 export const shallow = (doc: TreeDoc): ((x: string, y: string) => number) => treeOrder(doc);
 /** (スイッチ veilSame、end D3・S-51d) 骨の手の発現のさせ方 (発現させない / 発現させる) が違うか。違えば別の手 */
-const veilDiff = (x: Hand, h: Hand): boolean => flag("veilSame" as Flag) && (x.veil ?? "") !== (h.veil ?? "");
+const veilDiff = (x: Hand, h: Hand): boolean => (x.veil ?? "") !== (h.veil ?? "");
 /** 同じ手 (辞書 sim-dict の 1 つの見方 = tree-model の sameHand)。sameKind = 発現のさせ方だけ見ない */
 const sameKind = (x: Hand | null | undefined, h: Hand): boolean => !!x && sameModelHand(x, h, false);
 const sameHand = (x: Hand | null | undefined, h: Hand): boolean => !!x && sameModelHand(x, h);

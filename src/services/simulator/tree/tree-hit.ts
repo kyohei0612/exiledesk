@@ -4,7 +4,7 @@
  * デイリー (views/daily) は呼ぶだけで、スイッチと日の門の決め (dailyLowHit・NEW_JUDGE_FROM・忍者産のお題か) は引数で渡す。
  *  ① MOD 1 つが札に当たるか: modHits (木。エンジンの aimHits + エッセンスの火・冷気・雷耐性を付いた値で読み替え = S-10h ⑨、スイッチ essEleHit)
  *  ② MOD 1 つがお題の狙いに当たるか: aimModHit (デイリーの完成 D-35b。エンジンの aimHits + 段の幅の下の端で比べる lowHitOf = D-35b ⑤)
- *  ③ 「いずれか」で数える狙いの割り当て: eleUnmet (デイリーの完成 D-06c)、狙いの全部: unmetAims
+ *  ③ 「いずれか」で数える狙いの割り当てと狙いの全部: unmetAims (デイリーの完成 D-06c。1 対 1 の割り当て oneToOne、E-73a)
  *  ④ エッセンス / 合金を打たない時の同格以上: essenceHold (木の枝 S-33e、値の下限どうし)
  * ① と ② の物差しは別の決め (木 = 付いた値、デイリー = 段の下の端で値の運を入れない) なので名前を分けて並べる
  */
@@ -15,7 +15,7 @@ import { tierDisplayRanges } from "../../mods/stat-scale";
 import { hasFamily, sharesFamily } from "../../mods/mod-rules";
 import { aimTargetOf, ELE_FAMILIES } from "./tree-ele-any";
 import { effectOf } from "./tree-hands";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 type ModOf = NonNullable<ReturnType<PatchData["mods"]["get"]>>;
 type AimLike = { modId: string; tier: number; skip?: readonly number[] };
@@ -141,29 +141,13 @@ export function aimModHit(data: PatchData, m: StageMod, a: AimLike, low: boolean
 
 // ── ③ 「いずれか」で数える狙いの割り当てと、狙いの全部 (デイリーの完成 D-06c・D-35b) ──
 /**
- * 「いずれか」で数える狙いのうち、品の MOD で埋まらない物 (段の厳しい順に割り当て。段が入れ子なので、厳しい狙いから届く MOD を 1 つずつ取れば足りるかが決まる)。
- * hit = 1 つの MOD が 1 つの元素の狙いに当たるか。同じ MOD を 2 つの狙いに使わない
- */
-export function eleUnmet<A extends AimLike>(data: PatchData, mods: readonly StageMod[], aims: readonly A[], hit: (m: StageMod, a: AimLike) => boolean): A[] {
-  const used = new Set<number>(), miss: A[] = [];
-  for (const a of [...aims].sort((x, y) => x.tier - y.tier)) {
-    const ids = anyEleIds(data, a.modId);
-    const i = mods.findIndex((m, k) => !used.has(k) && ids.some((id) => hit(m, { modId: id, tier: a.tier })));
-    if (i < 0) miss.push(a);
-    else used.add(i);
-  }
-  return aims.filter((a) => miss.includes(a));
-}
-/**
  * 品の MOD で埋まらない狙い (デイリーの完成の物差し)。ele = 「いずれか」で数える狙いか (忍者産のお題の一般の火・冷気・雷耐性)、その狙いは違う元素で数える割り当て、
  * ほかは 1 つずつ aimModHit。low は aimModHit へ
  */
 export function unmetAims<A extends AimLike>(data: PatchData, mods: readonly StageMod[], aims: readonly A[], o: { low: boolean; ele: (a: A) => boolean }): A[] {
   const hit = (m: StageMod, a: AimLike): boolean => aimModHit(data, m, a, o.low);
   const ele = aims.filter(o.ele);
-  if (flag("eleStack" as Flag)) return oneToOne(mods, aims, (m, a) => (ele.includes(a) ? anyEleIds(data, a.modId).some((id) => hit(m, { modId: id, tier: a.tier })) : hit(m, a)));
-  const miss = new Set<A>([...aims.filter((a) => !ele.includes(a) && !mods.some((m) => hit(m, a))), ...eleUnmet(data, mods, ele, hit)]);
-  return aims.filter((a) => miss.has(a));
+  return oneToOne(mods, aims, (m, a) => (ele.includes(a) ? anyEleIds(data, a.modId).some((id) => hit(m, { modId: id, tier: a.tier })) : hit(m, a)));
 }
 
 /**

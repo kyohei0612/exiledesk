@@ -13,7 +13,6 @@ import type { Mod } from "../../../vendor/poe2htc/engine/types";
 import { familyBlocked, occupiedKeysOf } from "../../mods/mod-rules";
 import { tierDisplayRanges } from "../../mods/stat-scale";
 import { rawValue } from "../../htc/quality";
-import { flag, type Flag } from "../../../web/release-flags";
 
 export interface SolveLine {
   /** 能力値の id (MOD の tiers[].stats の並び。行の値と同じ数) */
@@ -73,7 +72,7 @@ const KEEP = 6;
 const STACK_RES = /^(Fire|Cold|Lightning|Chaos)Resistance$/;
 function stackTaken(mod: Mod, taken: ReadonlySet<string>): ReadonlySet<string> {
   const fs = mod.families ?? [mod.family];
-  if (fs.length !== 1 || !STACK_RES.test(fs[0] ?? "") || !taken.has(fs[0]!) || !flag("eleStack" as Flag)) return taken;
+  if (fs.length !== 1 || !STACK_RES.test(fs[0] ?? "") || !taken.has(fs[0]!)) return taken;
   const t = new Set(taken); t.delete(fs[0]!); return t;
 }
 
