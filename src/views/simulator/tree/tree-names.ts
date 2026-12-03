@@ -145,14 +145,16 @@ function clashHead(ess: string, own: boolean): string {
     : tr(`後の ${n} と同じ系統の MOD が付いた`, `A mod of the same group as the later ${n} was added`);
 }
 /**
- * 低ティアの箱の狙いの名前。スイッチ lowTierNet の下は同じ手の下で 1 枚に重なる低ティアの箱 (lowTierMates) の狙いを全部並べる
- * (「混沌・火・冷気・雷耐性」、S-33g G12b。12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」)
+ * 低ティアの箱の題。1 つだけは「<狙い> 低ティア MOD」。スイッチ lowTierNet の下で同じ手の下に 1 枚に重なる低ティアの箱 (lowTierMates) が 2 つ以上なら、
+ * 狙いを全部並べ札に収まるよう終わりの MOD を外す (「混沌・火・冷気・雷耐性 低ティア」、S-33g G12b。12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」)
  */
-function lowTierNames(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | null; id?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
+function lowTierHead(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | null; id?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   const d = useTree().doc.value, full = b.id ? d.boxes[b.id] : undefined;
   const ns = (full ? lowTierMates(d, full) : [b]).map((x) => { const a = lowTierAimOf(d, x, true); return a ? modShort(aimShort(a)) : lowTierModOf(x.junkKey) ?? ""; });
+  if (ns.length < 2) return tr(`${ns[0]} 低ティア MOD`, `${ns[0]} low-tier mod`);
   const RES = "耐性";
-  return ns.length > 1 && ns.every((n) => n.endsWith(RES) && n.length > RES.length) ? `${ns.map((n) => n.slice(0, -RES.length)).join("・")}${RES}` : ns.join(tr("・", " / "));
+  const n = ns.every((x) => x.endsWith(RES) && x.length > RES.length) ? `${ns.map((x) => x.slice(0, -RES.length)).join("・")}${RES}` : ns.join(tr("・", " / "));
+  return tr(`${n} 低ティア`, `${n} low-tier`);
 }
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string, drawn?: TreeDoc): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
@@ -161,7 +163,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const ess = b.out === "blocked" ? clashEssOf(b.junkKey) : null;
   if (ess) return clashHead(ess, ph?.currency === ess);
   const lt = lowTierModOf(b.junkKey);
-  if (b.out === "blocked" && lt) { const n = lowTierNames(b, aimShort); return tr(`${n} 低ティア MOD`, `${n} low-tier mod`); }
+  if (b.out === "blocked" && lt) return lowTierHead(b, aimShort);
   if (b.out === "blocked") { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
   // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
