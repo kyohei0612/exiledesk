@@ -1,5 +1,5 @@
 /**
- * confirm-spot.ts — 要確認のカードを開いている間の木の照らし (S-201 ③、スイッチ checkCard)。
+ * confirm-spot.ts — 要確認のカードを開いている間の木の照らし (S-201 ③)。
  * 手の札に乗せた時の照らし (tree-spot-arc の spotCss・spotArc) と同じ作りで、輪の箱と手の札だけを残してほかを暗くし、↩ を青い弧で引く。
  * 輪の箱の縁は要確認のカードと同じ赤、箱の上に役の札 (「ここで打つ」「↩ ここへ戻る」) を付ける (オーナー 11-27「ループの原因となってる枠だけ表示して」)
  */
@@ -9,7 +9,7 @@ import { spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { flag } from "../../../web/release-flags";
 
 type Edge = { id: string; jx: number; jy: number; backLines?: Array<{ id: string }> };
-/** (スイッチ stopConfirm) 道の色: 1 周目 水色・2 周目 橙・止まる / 戻る箱 黄色 */
+/** 道の色: 1 周目 水色・2 周目 橙・止まる / 戻る箱 黄色 */
 const TONE: Record<string, string> = { lap1: "56,189,248", lap2: "251,146,60", stop: "252,211,77", back: "252,211,77" }; // 止まる / 戻る箱は要確認の黄色 (オーナー 11-28「要確認の枠は黄色」)
 type Pos = { x: number; y: number };
 
@@ -18,7 +18,7 @@ export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: reado
   posOf: (id: string) => Pos | null; bodyH: (id: string) => number; drawnBack: (id: string) => string | null; chipK: number; k: number;
   /** 役の札の倍率 = 木の画面での倍率の逆数 (50% 以下の見るだけの倍率でも札の字は画面で 13px のまま。無ければ k) */
   lk?: number;
-  /** (スイッチ stopConfirm) 箱ごとの色と役の札 (無ければ今の赤と「ここで打つ」など) */
+  /** 箱ごとの色と役の札 (無ければ今の赤と「ここで打つ」など) */
   look?: Readonly<Record<string, { tone: string; role: string }>>;
 }): { key: string; arcs: SpotArc[]; css: string } | null {
   const ids = new Set(boxes.filter((id) => doc.boxes[id]));

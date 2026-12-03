@@ -1,5 +1,5 @@
 /**
- * tree-step-memo.ts — (S-196l ⑦、スイッチ outsShare) 新しく置いた手のエンジンの数え上げ (stepOutcomes) を、手を置く前の洗い出し (tree-outcome の possibleOutsOf) と
+ * tree-step-memo.ts — (S-196l ⑦) 新しく置いた手のエンジンの数え上げ (stepOutcomes) を、手を置く前の洗い出し (tree-outcome の possibleOutsOf) と
  * 置いた後の配置の枝分け (tree-frame の splitRaw の outsOf) で 1 回にする。前は同じ代表の品・同じ手を 2 回数え上げていた (大の木の冷えた組み直しの 2 割前後)。
  * 共有するのはエンジンの数え上げだけ (品・手の鍵・お告げ・エンジンの設定で決まる)。結果の分け (当たりの札・側の鍵・削減の枠 = 箱の札 b.outs を見る所) は今どおり両方で別に分ける
  * = 枝の分け方は変わらない。同じ中身 (itemKeyOf) の行き先は 1 つにまとめた形 (配置の枝分けが前から使っている形)

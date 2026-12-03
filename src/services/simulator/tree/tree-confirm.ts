@@ -1,7 +1,7 @@
 /**
  * tree-confirm.ts — 最終チェックの「要確認」(S-201 ③、案 B、スイッチ stopWin。オーナー 11-25「b」)。
  * 抜けられない輪・完成に着かない道・狙い無しのカオス (S-201e) は止まり (未設定) でなく要確認。数えは箱ごとでなく輪・道ごと
- * (完成に着かない箱どうしを親子と ↩ でつないだまとまり 1 つ = 1 つ)。要確認が残る間は「100 人回す」を灰色、全部直すと回せる (sim-rules-end A11。スイッチ stopConfirm の間は「このままでいい」のボタンを出さない)
+ * (完成に着かない箱どうしを親子と ↩ でつないだまとまり 1 つ = 1 つ)。要確認が残る間は「100 人回す」を灰色、全部直すと回せる (sim-rules-end A11。「このままでいい」のボタンは出さない)
  */
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
@@ -13,12 +13,12 @@ import { flag, type Flag } from "../../../web/release-flags";
 /** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス・品質の無い 2 周目が触媒のお告げで止まる ↩ = catBack、S-60f 11-28) */
 const KINDS = new Set<string>(["loop", "noDone", "noAimSwap", "catBack"]);
 /**
- * (スイッチ stopConfirm、S-201 ③ 11-28) 最終チェックを押して初めて分かる止まりも要確認 (オーナー「要確認でおｋ 未設定ではないからな最終チェック押せるって事は」):
+ * (S-201 ③ 11-28) 最終チェックを押して初めて分かる止まりも要確認 (オーナー「要確認でおｋ 未設定ではないからな最終チェック押せるって事は」):
  * 戻り先の手が打てない (backHand)・ルーンの刺し忘れ (runeMiss)・下に手のある箱に中身の違う形が着く (frameMix)。輪・道とまとめず 1 つずつ
  */
 const ONE = new Set<string>(["catBack", "backHand", "runeMiss", "frameMix"]);
 /** この知らせは要確認か */
-export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind) || (ONE.has(x.kind) && flag("stopConfirm"));
+export const isConfirm = (x: Pick<CheckIssue, "kind">): boolean => KINDS.has(x.kind) || ONE.has(x.kind);
 /**
  * 下の帯・上の札の「未設定 n つ」に数えるか (案ア、オーナー 11-25「あ」)。直さないと回せない物 (合格を止める = blocksRun) だけ。
  * 要確認 (isConfirm) は数えない。知らせ 7 種類 (↩ の中身違いなど) は 12-03 から数える (sim-rules-end A8 ⚠3 決)。箱ごとの数えは tree-unset の unsetIds
@@ -28,7 +28,7 @@ export const isUnset = (x: Pick<CheckIssue, "kind">): boolean => !isConfirm(x) &
 /** 要確認 1 つ (輪・道 1 つ)。key = 頭の箱 + まとまりの箱 (木を変えて顔ぶれが変わると別の要確認 = 見た印も外れる) */
 export interface ConfirmGroup { key: string; head: string; boxes: string[]; title: string; why: string; /** 狙い無しのカオスの箱 (「手を開いて ☑ を付ける」で開く) */ aimBox?: string;
   /** (catBack) 品質の無い 2 周目の人が止まる触媒のお告げの手の箱。頭 = 止まる人が通る ↩ の箱 (S-60f、11-28) */ stopAt?: string;
-  /** (1 つずつの要確認、スイッチ stopConfirm) 知らせの種類 (カードの言葉を分ける) */ kind?: string;
+  /** (1 つずつの要確認) 知らせの種類 (カードの言葉を分ける) */ kind?: string;
   /** (catBack、スイッチ lapTwo) 同じ所で止まる ↩ の箱を 1 枚にまとめた時の ↩ の箱。今は作らない (12-03 まとめの分かれ道を消した)。confirm-focus.ts は無ければ頭 1 つで読む */ backs?: string[];
   /** (catBack、スイッチ annulBack) 直す所 = 品質の無い品が入る ↩ の箱 (頭と同じ、S-201g ⑧ 11-29) */ branch?: string }
 
@@ -49,7 +49,7 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
   if (!Object.values(doc.boxes).some((b) => b.done === "main")) return [];
   const all = (issues ?? []).filter((x) => isConfirm(x) && doc.boxes[x.boxId]);
   if (!all.length) return [];
-  // 止まる ↩ (catBack) は輪・道とまとめず 1 つずつ (直すのはその ↩ の箱、止まるのは下の触媒のお告げ)。スイッチ stopConfirm の 3 つも 1 つずつ
+  // 止まる ↩ (catBack) は輪・道とまとめず 1 つずつ (直すのはその ↩ の箱、止まるのは下の触媒のお告げ)。最終チェックで分かる止まり (backHand・runeMiss・frameMix) も 1 つずつ
   const at = (id: string): [number, number] => [depthOf(doc, id), doc.boxes[id]?.x ?? 0];
   const cmp = (a: string, z: string): number => at(a)[0] - at(z)[0] || at(a)[1] - at(z)[1];
   const ones = all.filter((x) => ONE.has(x.kind) && (x.kind !== "catBack" || (x.stopAt && doc.boxes[x.stopAt])));

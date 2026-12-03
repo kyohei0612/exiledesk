@@ -8,7 +8,6 @@
 import { devLog } from "../../../web/dev-log";
 import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { CAP_STEPS, runTreeSteps, withStartCost, type Person, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
-import { flag } from "../../../web/release-flags";
 import { SplitFall, splitDoneOk, splitFirstOk, splitOk, splitStart, splitSum, type SplitSrc } from "./use-tree-run-split";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -110,8 +109,8 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     // 1 人目が届くまでは層の数字を出さない
     let walking = true;
     // 普段の 100 人回し・試走は作業員に手分け (S-71i)。運の列は人ごと (perBox "field") なので、作業員に任せられずに 1 本で回し直しても同じ数
-    // デイリーの挑戦の回しも、場の鍵・共通の乱数 (align、D-58d) のお題なら手分け (S-71i ⑤、スイッチ dailyWorkers)。完成の物差し doneOk は届いた人に画面の側でかける
-    const split = !opt.test && (!rig || (flag("dailyWorkers") && (rig.perBox === "field" || rig.perBox === "align")));
+    // デイリーの挑戦の回しも、場の鍵・共通の乱数 (align、D-58d) のお題なら手分け (S-71i ⑤)。完成の物差し doneOk は届いた人に画面の側でかける
+    const split = !opt.test && (!rig || rig.perBox === "field" || rig.perBox === "align");
     const okd = (p: Person): Person => splitDoneOk(p, rig?.doneOk);
     const perBox = split ? (rig?.perBox === "align" ? "align" as const : "field" as const) : rig?.perBox;
     const runOpts = { n: planned.value, seed, perBox, doneOk: rig?.doneOk, price: priceIn, capDiv, startCost: startCost(), firstTry: first };

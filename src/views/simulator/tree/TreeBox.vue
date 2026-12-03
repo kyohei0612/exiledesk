@@ -17,7 +17,7 @@ import { previewUse } from "../../../services/craft-stage/engine";
 import { CHIP_HALF } from "./tree-lines";
 import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model-ops";
 import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
-import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag"; import { flag } from "../../../web/release-flags";
+import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag";
 import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surface";
 import { lvLook } from "./tree-whittle-marks";
 import type { BandView } from "./use-tree-bands";
@@ -228,18 +228,16 @@ const startTitle = computed(() => [
 const keep = (origin: string): Record<string, string> => (k.value > 1 ? { scale: String(k.value), transformOrigin: origin } : {});
 /** 横に字が並ぶボタンは zoom で戻す (scale は場所を取らず、スタートの「ベース」が右の「フラクチャー済みから」に被った。11-07 オーナー「UI崩れてなかったっけスタートフラクチャー枠のとこ」) */
 const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: String(k.value) } : {}));
-/** (S-12g、スイッチ startFar) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
-const startFar = computed(() => flag("startFar") && props.box.out === "start" && props.plusFar != null);
-/** (スイッチ startFarFit) 45% より縮めたら「ベース」「＋MOD」は出さない (箱に収まらず縦に伸びるので。45% 以上は 1.9 倍で止めて横並び) */
-const startTooFar = computed(() => flag("startFarFit") && startFar.value && (props.plusFar ?? 0) > 1 / 0.45 + 1e-6);
+/** (S-12g) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
+const startFar = computed(() => props.box.out === "start" && props.plusFar != null);
+/** 45% より縮めたら「ベース」「＋MOD」は出さない (箱に収まらず縦に伸びるので。45% 以上は 1.9 倍で止めて横並び) */
+const startTooFar = computed(() => startFar.value && (props.plusFar ?? 0) > 1 / 0.45 + 1e-6);
 const startBtns = computed(() => (!quiet.value || startFar.value) && !startTooFar.value);
-/** (スイッチ startFarFit) 2 つ並べて箱に収まる倍率 (BOX_W の行幅 ÷ 2 つ分の素の幅) で止める。縮めて 45% 以下でも 100% と同じ横並び・箱が縦に伸びない */
+/** 2 つ並べて箱に収まる倍率 (BOX_W の行幅 ÷ 2 つ分の素の幅) で止める。縮めて 45% 以下でも 100% と同じ横並び・箱が縦に伸びない */
 const START_FIT_MAX = 1.9;
-const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(flag("startFarFit") ? Math.min(plusK.value, START_FIT_MAX) : plusK.value) } : keepFlow.value));
-/** ＋MOD に乗せた時の説明 (S-12g。スイッチが閉じている間は今の本番の字) */
-const plusModTitle = computed(() => (!flag("startFar")
-  ? (marks.value.length ? tr("＋ MOD を足す (外れを差し替える)", "+ Add a mod (replaces a miss mod)") : tr("＋ 始まりに付いている MOD を足す", "+ Add a starting mod"))
-  : marks.value.length ? tr("スタートの MOD を任意で選べる (外れを狙いの MOD に差し替えられる)", "Choose the starting mods freely (replace miss mods with targets)")
+const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(Math.min(plusK.value, START_FIT_MAX)) } : keepFlow.value));
+/** ＋MOD に乗せた時の説明 (S-12g) */
+const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MOD を任意で選べる (外れを狙いの MOD に差し替えられる)", "Choose the starting mods freely (replace miss mods with targets)")
     : tr("スタートに付いている MOD を任意で選べる (狙いの MOD・外れ MOD・ルーン。付けた数と側でマジック・レアから始まる)", "Choose the starting mods freely (targets, miss mods, runes). The count and sides make it start as Magic or Rare")));
 
 </script>

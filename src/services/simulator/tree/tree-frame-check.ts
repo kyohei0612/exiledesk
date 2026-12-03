@@ -56,7 +56,7 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
       ? tr("この形では当たるまで打っても当たらない (外れが狙いの系統を塞いでいる・狙いが ☑ 無しで付いているなど。回すとここで止まる)", "Repeating this craft never hits in this shape (a miss blocks the target's family, or the target is on without ☑; runs stop here)")
       : tr("この箱へ来る形の一部で手が打てない (外れが狙い・エッセンスの系統を塞いでいるなど。回すとここで止まる)", "Some shapes reaching this box can't use the craft (a miss blocks the target's or essence's family; runs stop here)") });
   }
-  // 1 つの箱に中身 (枠) の違う形が着く = 結果を分けきれていない (S-27d (ア)、11-11 ごめんね 41 人)。合格を止める (tree-check の blocksRun。スイッチ stopConfirm の間は要確認)
+  // 1 つの箱に中身 (枠) の違う形が着く = 結果を分けきれていない (S-27d (ア)、11-11 ごめんね 41 人)。合格を止める (tree-check の blocksRun。最終チェックでは要確認、tree-confirm の ONE)
   // スイッチ treeEndNoMix (S-201b): 終わりの箱 (② 用語の「戻る箱の表」= 完成 / 失敗の印の箱と、完成 / 失敗の箱へ戻るだけの戻る箱。下に手も分かれ目も無い) は、
   // 混ざってもその先で打つ手が無く止まらないので出さない (未設定に数えない。完成の箱へ戻る箱は F5、12-02)
   const endBox = (id: string): boolean => { const b = doc.boxes[id]; if (!b || b.hand || b.split) return false; if (b.done) return !b.back; const to = b.back ? drawnBackOf(doc, id) : null; return !!(to && doc.boxes[to]?.done && !doc.boxes[to]?.hand); };

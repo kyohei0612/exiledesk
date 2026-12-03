@@ -18,7 +18,7 @@ import { goalStones, midAims, placedAims, singleEleAims, stoneHeld } from "../..
 /** 外れの側の箱 (道で付いた狙いだけを狙いに数える) */
 const MISS_OUTS: readonly OutKind[] = ["junk", "lost", "junkGone", "any"];
 import { effectOf, isRuneHand } from "../../../services/simulator/tree/tree-hands";
-import { useTree } from "./use-tree"; import { flag } from "../../../web/release-flags";
+import { useTree } from "./use-tree";
 import { hasFamily, sharesFamily } from "../../../services/mods/mod-rules";
 /** 品の MOD m がその系統を持つか (系統の比べは mod-rules = E-11、2 つの系統の MOD も) */
 const famOn = (d: PatchData, m: StageMod, f: string): boolean => { const md = d.mods.get(m.modId); return !!md && hasFamily(md, f); };
@@ -48,9 +48,7 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
   }
   return out;
 }
-/** (S-27h) スイッチ goneTag (読むのはここ 1 か所) */
-export const goneOn = (): boolean => flag("goneTag");
-/** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h、スイッチ goneTag) */
+/** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h) */
 // (S-33e3 ④) 名前の行は外れの色 (オレンジ) にし、「消えてもいい」は名前の後ろの小さい印 (after) に (名前は替えない。スイッチ simFamily は 12-03 に片付け)
 export const goneTag = (mt: string, why?: string): RowTag => {
   const title = why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`);
@@ -67,12 +65,11 @@ export function namedText(d: PatchData, doc: TreeDoc, m: StageMod, it?: StageIte
   return e.claimed ? useTree().aimShort(eleShown(e.aim)) : eleAnyText(useTree().aimShort({ modId: e.aim.modId, tier: e.aim.tier }));
 }
 /**
- * (スイッチ seedMiss、S-82c) ツリーは見本の品の乱数の MOD を見ない (11-28 オーナー「そもそも乱数でみないからそこはMOD名が出る余地が無いのでは」):
- * 外れ MOD の札の説明は「狙い MOD 以外の MOD」(なぜ外れかの一言 why だけ) で、見本の乱数の MOD の文を出さない (オーナー「オススメ分は狙いMOD以外のMOD」)。切ると前の「<訳>: <MOD の文>」
+ * (S-82c) ツリーは見本の品の乱数の MOD を見ない (11-28 オーナー「そもそも乱数でみないからそこはMOD名が出る余地が無いのでは」):
+ * 外れ MOD の札の説明は「狙い MOD 以外の MOD」(なぜ外れかの一言 why だけ) で、見本の乱数の MOD の文を出さない (オーナー「オススメ分は狙いMOD以外のMOD」)
  */
-export const seedMissOn = (): boolean => flag("seedMiss");
-export const missWhy = (ja: string, en: string, mt: string, why?: [string, string]): string =>
-  seedMissOn() ? tr(`狙い MOD 以外の MOD${why ? ` (${why[0]})` : ""}`, `Not a target mod${why ? ` (${why[1]})` : ""}`) : tr(`${ja}: ${mt}`, `${en}: ${mt}`);
+export const missWhy = (why?: [string, string]): string =>
+  tr(`狙い MOD 以外の MOD${why ? ` (${why[0]})` : ""}`, `Not a target mod${why ? ` (${why[1]})` : ""}`);
 /**
  * 行の札の見分け 1 つ (S-33n9): 場面 scene・印 marks・品 it を tree-row-verdict の rowVerdictOf に渡す。nameTitle = ネームドの行の説明 (無ければ title)
  */
@@ -90,7 +87,7 @@ function rowTagOf(d: PatchData, doc: TreeDoc, m: StageMod, v: RowVerdict, title:
   if (c.look === "plain" || c.look === "asIs") return null;
   if (c.look === "miss") return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
   const text = namedText(d, doc, m, o.it), nt = o.nameTitle ?? title;
-  if (c.after === "mayGo" && goneOn()) return goneTag(text, v.cls === "family" ? familyWhy(d, doc, m, o.it, o.at) : o.nameTitle);
+  if (c.after === "mayGo") return goneTag(text, v.cls === "family" ? familyWhy(d, doc, m, o.it, o.at) : o.nameTitle);
   if (c.after === "sameGroup") return familyTag(d, doc, m, o.it, o.at);
   return { text, tone: "bad", replace: true, title: nt };
 }
@@ -161,7 +158,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   if (chainBox && !aimedOfCard(d, doc, box!.id!, it)) {
     // 表 (S-33n9) の列「全部消えてよい消去の箱」: ネームドは名前のまま + 「消えてもいい」、ネームレスは「外れ MOD」
     const an = nameOfKey("annul", null);
-    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) putMiss(d, out, doc, m, missWhy(`全部消えてよい${an}で消えうる MOD`, `May be removed by the clear-all ${an}`, eleDailyText(d, doc, m.modId, modText(m)), [`全部消えてよい${an}で消えうる`, `the clear-all ${an} may remove it`]), { it, at, scene: "chain", nameTitle: tr(`全部消えてよい${an}で消えてもいい MOD: ${namedText(d, doc, m, it)}`, `May be removed by the clear-all ${an}: ${namedText(d, doc, m, it)}`) });
+    for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !m.unrevealed) putMiss(d, out, doc, m, missWhy([`全部消えてよい${an}で消えうる`, `the clear-all ${an} may remove it`]), { it, at, scene: "chain", nameTitle: tr(`全部消えてよい${an}で消えてもいい MOD: ${namedText(d, doc, m, it)}`, `May be removed by the clear-all ${an}: ${namedText(d, doc, m, it)}`) });
     return out;
   }
   const any = box?.anyOf && box.anyOf.length > 1 ? box.anyOf : null;
@@ -194,7 +191,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 外れ MOD の札は外れの式 1 本 (tree-miss の isMissMod): ここで決めた当たりに数える札 (☑ の狙い・置き石・この箱の当たりの札) に当たらない MOD
   const missList: Aim[] = [...(missBox ? held : hitHeld ?? [...aimsOf(d, doc), ...goalsX]), ...placed, ...(ownAim ? [ownAim] : [])];
   const miss = missAims(d, missList), bad = targetsOf(d, unwanted.map((u) => ({ modId: u, tier: 99 }))), o = aimOpts(d);
-  const goalMiss = aimedMiss(d, doc), goalAll = missAims(d, goalsX); // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ
+  const goalMiss = aimedMiss(d, doc);
   /** ✦ の MOD を完成形の「いずれか」が取っていればその狙い (取る順は品全体で、eleClaimOf) */
   const goalsM = (doc.memoAims ?? []).some((g) => g.anyEle) ? missAims(d, doc.memoAims ?? []) : null;
   let fracClaim: ReturnType<typeof eleClaimOf> | null = null;
@@ -206,7 +203,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     // デイリーの「いずれか」のお題の木 (S-10h3 ②) は外れのホバーの文も元素の語を「いずれかの元素耐性」に
     const mt = eleDailyText(d, doc, m.modId, modText(m));
     // ✦ で固定した外れの側の行も表 (S-33n9) の列「✦ で固定」: ネームドは名前のまま外れの色 (✦ は種類を変えない、S-33n7。オーナー 12-02)、ネームレスは「外れ MOD」(値を出さない、S-82)
-    if (m.fractured && isMissMod(m, goalMiss, it)) { putMiss(d, out, doc, m, missWhy("固定された外れ MOD", "Fixed (fractured) miss mod", mt, ["固定", "fractured"]), { it, at, marks: pam, nameTitle: tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`) }); continue; }
+    if (m.fractured && isMissMod(m, goalMiss, it)) { putMiss(d, out, doc, m, missWhy(["固定", "fractured"]), { it, at, marks: pam, nameTitle: tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`) }); continue; }
     if (m.unrevealed) continue;
     // ✦ の当たりは文のまま。ただし完成形の「いずれか」が取った ✦ の元素耐性 (「いずれか」を ✦ フラクチャーで付けた形) は下と同じ「いずれかの元素耐性 (段の幅)」(S-10h2 ④)。デイリーの「いずれか」の木の元素耐性も札に
     if (m.fractured) { const fg = fracEleOf(m); if (fg) { const text = useTree().aimShort(eleShown(fg)); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; } eleDailyRow(d, doc, m, it, out); continue; }
@@ -216,12 +213,9 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     if (cg) { const text = useTree().aimShort(eleShown(cg)); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; }
     if (any && isAimMod(m, anyT, o)) out.set(m.modId, { text: anyText, tone: "info", replace: true, title: tr(`どれか 1 つが付けば当たり (この見本は ${mt})`, `Any one of these is a hit (this sample has ${mt})`) });
     else if (isAimMod(m, bad, o)) out.set(m.modId, { text: tr("× 要らない", "× Unwanted"), tone: "bad" });
-    // ☑ の無いまま完成形の狙いを段以上で満たす MOD は名前だけ (「外れ MOD」にしない。当たりの扱いにはしない、箱も分けない。11-16 オーナー「Aで」)。
-    // 小さい「予期せぬ狙い MOD」の札は付けない (11-16 オーナー「予期せぬ狙いMODってカードには書かなくておkだねそもそも」、止まりの欄と詳細は残す)
-    // (スイッチ seedMiss、S-82c) ツリーは見本の乱数を見ないので、たまたま完成形の狙いを満たす乱数の MOD も ☑ が無ければ「外れ MOD」(この行を通らない)
-    else if (!seedMissOn() && goalAll && isMissMod(m, miss, it) && !isMissMod(m, goalAll, it)) eleDailyRow(d, doc, m, it, out);
+    // (S-82c) ツリーは見本の乱数を見ないので、たまたま完成形の狙いを満たす乱数の MOD も ☑ が無ければ「外れ MOD」
     else if (isMissMod(m, miss, it)) {
-      putMiss(d, out, doc, m, missWhy("このツリーの狙いに当たらない MOD", "Not one of this tree's target mods", mt), { it, at, marks: pam }); // 札は表 (S-33n9) の「ふつうの箱」: 印ありのネームドはふつう、印なしは名前 + 外れの色 (同じ系統は「同じ系統」)、ネームレスは「外れ MOD」
+      putMiss(d, out, doc, m, missWhy(), { it, at, marks: pam }); // 札は表 (S-33n9) の「ふつうの箱」: 印ありのネームドはふつう、印なしは名前 + 外れの色 (同じ系統は「同じ系統」)、ネームレスは「外れ MOD」
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
       // 完成形の見本の MOD が狙いの段より低く付いた物はネームレス =「外れ MOD」のまま (S-33n7・S-33n8、⑦ R2。前の紫の「低ティア MOD」の行はやめた)
       // フラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)

@@ -10,7 +10,6 @@ import ModalShell from "../../../components/ui/ModalShell.vue";
 import { tr } from "../../../i18n/lang";
 import { aimKey, startOf, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { applyStartChoice, clearStartMods, hasStartMods } from "./tree-start-choice";
-import { flag } from "../../../web/release-flags";
 import TreeStartPage from "./TreeStartPage.vue";
 import { useTree } from "./use-tree";
 import { noWhiteBase, rarityName, startBaseWords, startFromWords } from "./tree-names";
@@ -46,16 +45,14 @@ const NOTE_CLS = "break-words rounded border border-amber-400/50 bg-amber-950/40
 const noteText = computed(() => { const [ja, en] = startBaseWords(); return multiWhite.value
   ? tr(`⚠ ✦ が 2 つ以上なので、${ja}から始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)。フラクチャー済みから始めるなら ✦ を 1 つにする`, `⚠ With 2 or more ✦ you start from ${en} and fracture in the tree (a hit if any ✦ is fixed). To start from a fractured item, keep just one ✦`)
   : tr(`⚠ ✦ が 1 つならフラクチャー済みからも始められる。2 つ以上なら${noWhiteBase.value ? " " : ""}${ja}から始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)`, `⚠ With one ✦ you can also start from a fractured item. With 2 or more you start from ${en} and fracture in the tree (a hit if any ✦ is fixed)`); });
-const whiteTitle = computed(() => (noWhiteBase.value ? tr("MOD なしのレアから (フラクチャー無し)", "From a blank rare (no fracture)") : tr("白ベースから (フラクチャー無し)", "From a white base (no fracture)")));
 /* ✦ を複数 (10-28 オーナー「✦ を複数設定してよい」「フラクチャーせずに開始にするなよとは思う」): MOD は ☑ で選び、既定は印のある MOD
  * (無ければ完成の MOD 全部 = ✦ 付きで始めるのを勧める)。☑ を全部外すと白ベースから (フラクチャー無し、一番下)
  */
 const pickedGoal = computed(() => (onePicks.value.length === 1 ? goals.value.find((a) => aimKey(a) === onePicks.value[0]) ?? null : null));
 /**
- * (S-13d、スイッチ startBaseWay) 「白ベースから」を「ベースの始め方を選ぶ」に: ノーマルから (MOD 無し) / MOD を追加したマジック・レアから (複数可)。
+ * (S-13d) 「白ベースから」を「ベースの始め方を選ぶ」に: ノーマルから (MOD 無し) / MOD を追加したマジック・レアから (複数可)。
  * 後者はスタートの窓 (TreeStartPage) をこの窓の上に開き、「決めた」「キャンセル」でここへ戻る (11-26 夜オーナー)
  */
-const baseWay = flag("startBaseWay");
 // 既定は「MOD を追加したマジック・レアから」(11-26 夜オーナー「追加するボタンかな？そこはデフォで」)。何も付けなければノーマルからと同じ
 const way = ref<"normal" | "plus">("plus");
 const plusOpen = ref(false);
@@ -84,8 +81,8 @@ const plusTitle = computed(() => (noWhiteBase.value ? tr("MOD を追加したレ
 function cancelAll(): void { if (atOpen) restore(atOpen); emit("close"); }
 function decide(): void {
   const k = (onePicks.value.length > 1 ? onePicks.value : onePicks.value[0] ?? null), f = multiWhite.value ? "four" : from.value;
-  simOp("start-go", k == null || !k.length ? (baseWay ? `white-${way.value}` : "white") : Array.isArray(k) && k.length > 1 ? "multi" : f);
-  t.edit((d) => { applyStartChoice(d, k, f); if (baseWay && !onePicks.value.length && way.value === "normal") clearStartMods(d); d.fracAsked = true; });
+  simOp("start-go", k == null || !k.length ? `white-${way.value}` : Array.isArray(k) && k.length > 1 ? "multi" : f);
+  t.edit((d) => { applyStartChoice(d, k, f); if (!onePicks.value.length && way.value === "normal") clearStartMods(d); d.fracAsked = true; });
   emit("done");
 }
 </script>
@@ -111,7 +108,7 @@ function decide(): void {
         </label>
       </div>
       <!-- (S-13d) ベースの始め方を選ぶ: ノーマルから / MOD を追加したマジック・レアから (スタートの窓を開く) -->
-      <section v-if="baseWay && !multiWhite" data-tree-start-base-way class="g-item flex flex-col gap-1.5 bg-black/50 px-3 py-2.5" :class="!onePicks.length ? 'ring-1 ring-[rgba(163,52,42,0.8)]' : ''">
+      <section v-if="!multiWhite" data-tree-start-base-way class="g-item flex flex-col gap-1.5 bg-black/50 px-3 py-2.5" :class="!onePicks.length ? 'ring-1 ring-[rgba(163,52,42,0.8)]' : ''">
         <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ tr("ベースの始め方を選ぶ (フラクチャー無し)", "Choose how the base starts (no fracture)") }}</b>
         <span class="text-[12px] opacity-70">{{ tr("✦ を付けない。狙いが全部ランダムで付くまで回すので、ふつうは高くつく", "No ✦. Every target has to roll at random, so it usually costs more") }}</span>
         <label data-tree-start-base-normal class="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="!onePicks.length && way === 'normal' ? 'bg-[rgba(163,52,42,0.35)]' : ''">
@@ -130,14 +127,6 @@ function decide(): void {
           <button type="button" data-tree-start-base-plus-edit class="g-btn sm shrink-0" @click="openPlus">{{ plusLine ? tr("変える", "Change") : tr("追加する", "Add") }}</button>
         </div>
       </section>
-      <!-- パターン 1: 白ベースから (フラクチャー無し、オーナー「普通にフラクチャー無しで行く人もいる」) -->
-      <label v-if="!baseWay && !multiWhite" data-tree-start-ask-white class="g-item flex cursor-pointer items-start gap-2 bg-black/50 px-3 py-2.5 hover:bg-white/[0.06]" :class="!onePicks.length ? 'bg-[rgba(163,52,42,0.35)]' : ''">
-        <input type="radio" :checked="!onePicks.length" class="mt-1.5 shrink-0" @change="onePicks = []" />
-        <span class="flex min-w-0 flex-col gap-1">
-          <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ whiteTitle }}</b>
-          <span class="text-[12px] opacity-70">{{ tr("✦ を付けない。狙いが全部ランダムで付くまで回すので、ふつうは高くつく", "No ✦. Every target has to roll at random, so it usually costs more") }}</span>
-        </span>
-      </label>
       <div class="flex justify-end gap-2">
         <button type="button" class="g-btn sm" @click="cancelAll">{{ tr("やめる", "Cancel") }}</button>
         <button type="button" data-tree-start-ask-go class="g-btn-red min-h-10 px-4" @click="decide">{{ tr("これで始める (ツリーへ)", "Start (to the tree)") }}</button>

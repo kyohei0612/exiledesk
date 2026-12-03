@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-/** plain = 押せる 1 枚でなく中にボタンを置く形 (要確認のカード、スイッチ checkCard)。下の行 (slot foot) にボタンを並べる */
+/** plain = 押せる 1 枚でなく中にボタンを置く形 (要確認のカード)。下の行 (slot foot) にボタンを並べる */
 const props = defineProps<{ n: number; unit: string; label: string; tone: "swamp" | "stop" | "odd" | "review"; plain?: boolean }>();
 const emit = defineEmits<{ go: [] }>();
 /** 色の組 (枠と地・左の数字の地・下の札・主役・補足・黄色の行) */

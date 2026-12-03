@@ -10,7 +10,7 @@ export const finalBusy = (): string => tr("最終チェック中…", "Final che
 /** 最終チェック (S-70。前の名前「穴チェック」は 11-29 にやめた、オーナー「穴チェックは削除では？」) */
 export const finalName = (): string => tr("最終チェック", "Final check");
 export const finalTitle = (): string => tr("最終チェック: ハズレを整理してから、人を回さずツリーの全部の枠を 2 周辿って未設定・止まり・行き先の無い結果・輪を探す。未設定が 0 で 100 人回せる", "Final check: sort the misses, then walk every frame of the tree twice without running anyone to find unset boxes, stops, results with nowhere to go and loops. Zero unset unlocks the 100-run");
-/** 最終チェックの押せない訳 (未設定が残る間、S-192 ③、スイッチ finalLock。シミュとデイリーで同じ = オーナー 11-28「最終チェックは押せないよね仕様はそろえて絶対。」) */
+/** 最終チェックの押せない訳 (未設定が残る間、S-192 ③。シミュとデイリーで同じ = オーナー 11-28「最終チェックは押せないよね仕様はそろえて絶対。」) */
 export const finalUnsetWhy = (n: number): string => tr(`未設定が ${n} 個残っている`, `${n} unset left`);
 export const finalLockedWhy = (): string => tr("最終チェックに合格すると回せる", "Pass the final check to run");
 /**

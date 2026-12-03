@@ -17,7 +17,7 @@ import { sameAim } from "../../../services/simulator/tree/tree-hand-core";
 import { openForm } from "./tree-rebuild";
 import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
 import { currentTreeRecipe, currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
-import { tr } from "../../../i18n/lang"; import { flag } from "../../../web/release-flags";
+import { tr } from "../../../i18n/lang";
 import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { eleDailyText, tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
 
 export type ModRow = ReturnType<typeof modListFor>[number];
@@ -362,11 +362,8 @@ function toggleFracture(modId: string, tier: number): void {
     d.start!.rarity = startRarity(d);
   });
 }
-/** 完成形のカードの値は幅の真ん中 (1 本の乱数を順に使うと、狙いを 1 つ外しただけで残りの MOD の値がずれた。10-24 夜 デザイン部長の気付き)。外れの選び方は無い指名の手なので固定でも止まらない */
-const MID_ROLL = (): number => 0.5;
-/** スイッチ goalLowValue (S-10・S-202 ②): 完成形の値も木の箱と同じ段の下限 (11-26 オーナー「基本全てティア下限で、乱数のみもちろんランダムで」)。打った時の数値はエンジンの乱数のまま */
-const LOW_ROLL = (): number => 0;
-const goalRoll = (): (() => number) => (flag("goalLowValue") ? LOW_ROLL : MID_ROLL);
+/** (S-10・S-202 ②) 完成形の値も木の箱と同じ段の下限 (11-26 オーナー「基本全てティア下限で、乱数のみもちろんランダムで」)。打った時の数値はエンジンの乱数のまま。外れの選び方は無い指名の手なので固定でも止まらない */
+const goalRoll = (): (() => number) => () => 0;
 /**
  * 完成形のアイテム (木のベースに狙いを付けられる所まで付けた物、エンジンの入口 placeMods)。狙いは MOD の枠を超えてよい (10-23 オーナー、止めない): 乗らない物は left。
  * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = S-11c)。ノーマル・マジックの完成形は前と同じ startItemOf
@@ -431,8 +428,8 @@ function fitLevelOf(d: TreeDoc): number | null {
   const data = s.data.value;
   if (!data) return null;
   const aims: Aim[] = [...Object.values(d.boxes).flatMap((b) => (b.out === "hit" && b.aim ? [b.aim] : [])), ...startOf(d).mods, ...(d.memoAims ?? [])];
-  // (S-01d ①、スイッチ ilvlTop) 選んだ段でなく MOD ごとの一番上の段 (T1) で数える = T3 以上の狙いでも T2・T1 が付くレベル
-  return minIlvlFor(data, flag("ilvlTop") ? aims.map((a) => ({ modId: a.modId, tier: 1 })) : aims);
+  // (S-01d ①) 選んだ段でなく MOD ごとの一番上の段 (T1) で数える = T3 以上の狙いでも T2・T1 が付くレベル
+  return minIlvlFor(data, aims.map((a) => ({ modId: a.modId, tier: 1 })));
 }
 const fitIlvl = computed<number | null>(() => fitLevelOf(doc.value));
 /** 組み替えの中で適正のレベルを合わせる (S-01c。edit が整理の前に呼ぶ)。合わせた知らせは下の watch と同じ */

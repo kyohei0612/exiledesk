@@ -12,7 +12,7 @@ import { computed, nextTick, onUpdated, ref, watch } from "vue";
     「100 人回す」に乗せた時は押せない訳だけを TreeRunBar が出す */
 
 /** halted = 止まった人が出て途中で止めた (何人目)。1 人目の歩き (「1 人目が進んでいる」「飛ばす」) は 12-03 に消した (sim-rules-run C5) */
-const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 帯の 2 行目の右端に寄せた時 (S-94k2、スイッチ barRight): 文は … で切り、ボタンは切らない */ fit?: boolean; /** fit でも左詰めの置き場 (S-94k3、barOne): 回している間の幅の固定を使う (中止が左へ動かない) */ hold?: boolean }>();
+const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 帯の 2 行目の右端に寄せた時 (S-94k2): 文は … で切り、ボタンは切らない */ fit?: boolean; /** fit でも左詰めの置き場 (S-94k3、barOne): 回している間の幅の固定を使う (中止が左へ動かない) */ hold?: boolean }>();
 const report = defineModel<boolean>("report", { required: true });
 const emit = defineEmits<{ go: [id: string]; stop: [] }>();
 const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)) * 100)}`;

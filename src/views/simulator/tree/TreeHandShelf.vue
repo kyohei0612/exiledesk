@@ -25,7 +25,7 @@ import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./Tr
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
 import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
-import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { goneOn } from "./tree-row-tags"; import { flag, type Flag } from "../../../web/release-flags"; import { aimedMiss } from "../../../services/simulator/tree/tree-miss"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
+import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { flag, type Flag } from "../../../web/release-flags"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
 import { useSimShelf } from "../use-sim-shelf";
@@ -70,7 +70,7 @@ const rowTags = (it: StageItem | null) => { if (!s.data.value || !it) return nul
 /** 残したい MOD・消えうる候補の見分け (品の MOD の modId で引く。前の removeTags の keep・cand と同じ) */
 // (S-27i、スイッチ goneMiss) 候補 1 つの手は、札も打つ手と同じ残す MOD (loneKeep = ネームド全部) で見る
 const keepOf = () => { const keep = new Set(loneGone.value ? loneKeep.value.map((a) => a.modId) : [...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.has(m.modId), cand: (m: StageMod) => cand.has(m.modId), n: k.choices.value.length }; };
-const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, ...keepOf(), light: !!held.value && isLightAnnul(s.data.value!, { currency: held.value, omens: omens.value }, it) }, aimedMiss(s.data.value!, t.doc.value), props.boxId);
+const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, ...keepOf(), light: !!held.value && isLightAnnul(s.data.value!, { currency: held.value, omens: omens.value }, it) }, props.boxId);
 /** 当たりの MOD が決まっていない当たりの箱 (棚は出さずに先に MOD を選ばせる、tree-hand-plan の needAimOf) */
 const needAim = computed(() => needAimOf(t.doc.value, props.boxId, sample.value?.note));
 const held = ref<string | null>(props.current?.currency ?? null);
@@ -248,7 +248,7 @@ const keepAsk = k.ask;
  * 窓でネームドを全部 ☑ したのと同じ残したい MOD を持たせる = 印ありのネームド (見本・エッセンス / 合金・置き石みな同じ) が消えたら「狙いが消えた」、外れ MOD は「外れが消えた」。
  * オーナー 12-02「狙いが消えた かな」(前の 11-28「消えてもいいMODに選ばれたらそれはハズレMODとして扱う」は窓の出ない手では撤回)
  */
-const loneGone = computed(() => flag("goneMiss" as Flag) && goneOn() && !keepAsk.value && k.choices.value.length === 1);
+const loneGone = computed(() => flag("goneMiss" as Flag) && !keepAsk.value && k.choices.value.length === 1);
 const loneKeep = computed((): Aim[] => [...k.aims.value, ...k.picks.value.map((c) => c.aim).filter((a) => !k.aims.value.some((x) => aimKey(x) === aimKey(a)))]);
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */
 const keepShow = computed(() => k.show.value || k.fixedOnly.value);
@@ -452,7 +452,7 @@ function ok(): void {
         <div class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-4 text-center">
           <p class="break-words text-[12px] text-sim-dim">{{ hand ? handLabel(hand) : handName(held) }}</p>
           <h2 class="mt-1 text-[17px] font-bold text-[#f0e4c8]">{{ tr("残したい MOD", "Mods to keep") }}</h2>
-          <p class="mt-1 break-words text-[12px] text-sim-dim">{{ (goneOn() ? tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は消えてもいい", "A ☑ mod removed = Target lost; unchecked mods may go") : tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は外れ MOD", "A ☑ mod removed = Target lost; unchecked mods are misses")) }}</p>
+          <p class="mt-1 break-words text-[12px] text-sim-dim">{{ tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は消えてもいい", "A ☑ mod removed = Target lost; unchecked mods may go") }}</p>
           <div class="mt-3"><TreeKeepList big :k="k" :adds="addLabels" /></div>
           <p v-if="kind && !fracStopNote(s.data.value, t.doc.value, item, hand)" class="mt-2 break-words text-[12px] opacity-70">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
           <p v-if="problem" class="mt-1 break-words text-[12px] text-rose-200/90">{{ tr(`この箱では打てない: ${problem}`, `Can't be used on this box: ${problem}`) }}</p>

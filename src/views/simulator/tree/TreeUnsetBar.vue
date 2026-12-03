@@ -12,16 +12,14 @@ import { holesCount } from "./hole-check";
 import type { ConfirmGroup } from "../../../services/simulator/tree/tree-confirm";
 import { unsetIds } from "../../../services/simulator/tree/tree-unset";
 import TreeConfirmBar from "./TreeConfirmBar.vue";
-import { flag } from "../../../web/release-flags";
 
 /** n = 未設定の数 (困り事の出た箱の数、箱の無い木の不具合も 1 つ。上の札・一覧の見出しと同じ数、11-08) */
 const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[] }>();
-const emit = defineEmits<{ go: [id: string]; hand: [id: string] }>();
+const emit = defineEmits<{ go: [id: string] }>();
 /** 未設定の箱 (上の段から、同じ段は左から) */
 const ids = computed(() => unsetIds(props.doc, props.issues)); // 数えは tree-unset 1 つ (帯の数・最終チェックの鍵と同じ、辞書 F-01)
 const at = ref(-1);
-/** (スイッチ stopConfirm) 帯は「未設定 n 個・次へ」(要確認と同じ形、オーナー 11-28「未設定〇個・次へ が分かりやすいUIかと」)。未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
-const hide0 = flag("stopConfirm");
+/** (S-201g) 帯は「未設定 n 個・次へ」(要確認と同じ形、オーナー 11-28「未設定〇個・次へ が分かりやすいUIかと」)。未設定 0 は出さない (オーナー 11-28「未設定は０なら非表示でいいよそもそもそこかち合ってる」) */
 // 未設定の顔ぶれが変わったら最初から (前は位置が残り、完成を押した後の 1 回目が 2 番目から始まった。猿 21 11-16)
 watch(() => ids.value.join(","), () => { at.value = -1; });
 function next(): void {
@@ -35,15 +33,13 @@ function next(): void {
   <!-- 木の枠の一番下の帯 (木の面はこの上で終わる = 箱の MOD に被らない。⑦11 → ブラック案・オーナー「進めてくれ」10-28) -->
   <!-- 帯は未設定が 0 の時も置く (札が出た時に木の面が縮んで下の＋が札の裏へ隠れない、11-10 最終チェック。ブラック 75「札の分だけ木の下に余白」) -->
   <!-- 11-11 オーナー「基本的に動かせる奴全部枠内におさめてほしい」: 帯は地も線も無し、札だけを木の面の下の真ん中に浮かせる (木の面・段の札は枠の下まで)。寄せは札の分を下に空けて数える (use-tree-flow の BAR_GAP) -->
-  <!-- 要確認がある時 (S-201 ③) は「未設定 0」も薄く並べ、未設定と要確認を分けて見せる -->
   <div data-tree-unset-strip class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-11 items-center justify-center gap-2">
-  <button v-if="n || (confirms?.length && !hide0)" type="button" data-tree-unset-bar :disabled="!n" class="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 py-1 pl-1.5 pr-3 text-[13px] font-bold"
-    :class="n ? 'border-rose-500 bg-[#1a0f10]/95 text-rose-100 shadow-[0_0_16px_rgba(244,63,94,0.45)] hover:bg-[#2a1416]' : 'border-rose-500/25 bg-[#1a0f10]/80 text-rose-100/40'"
+  <button v-if="n" type="button" data-tree-unset-bar class="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 py-1 pl-1.5 pr-3 text-[13px] font-bold border-rose-500 bg-[#1a0f10]/95 text-rose-100 shadow-[0_0_16px_rgba(244,63,94,0.45)] hover:bg-[#2a1416]"
     :title="tr('手も戻りも完成も決めていない箱 (＋ が出ている箱)。押すと順にその箱へ寄る', 'Boxes with no next step, return or finish yet (the ones showing ＋). Click to jump to each in turn')" @click="next">
-    <span class="flex size-5 items-center justify-center rounded-full text-[12px] text-white" :class="n ? 'bg-rose-600' : 'bg-rose-600/30'">!</span>
-    <span>{{ hide0 ? tr(`未設定 ${n} 個`, `${n} unset`) : holesCount(n) }}</span>
-    <span v-if="n" class="text-rose-300">{{ hide0 ? tr("・次へ", "· Next") : tr("▸ 次へ", "▸ Next") }}</span>
+    <span class="flex size-5 items-center justify-center rounded-full text-[12px] text-white bg-rose-600">!</span>
+    <span>{{ holesCount(n) }}</span>
+    <span class="text-rose-300">{{ tr("・次へ", "· Next") }}</span>
   </button>
-  <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :doc="doc" @go="(id) => emit('go', id)" @hand="(id) => emit('hand', id)" />
+  <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :doc="doc" @go="(id) => emit('go', id)" />
   </div>
 </template>

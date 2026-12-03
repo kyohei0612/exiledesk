@@ -51,14 +51,8 @@ import { useTreeTune } from "./use-tree-tune";
 import { ODDS_NOTE, runPrice, useTreeRun } from "./use-tree-run";
 import TreeRunBar from "./TreeRunBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag, type Flag } from "../../../web/release-flags"; import WebFooter from "../../../web/WebFooter.vue"; import { confirmFocus, confirmOpening } from "./confirm-focus";
-/** (S-94k2、スイッチ barRight) 新規〜白紙は 1 行目の右端、押した後に出る物は 2 行目の右端 */
-const barR = flag("barRight");
-/** (S-94k3、スイッチ barOne) 2 行目は最終チェック〜白紙の 1 列の組、回している間・押した後に出る物は 1 行目の割合の札の右 (barR の 2 つの組の置き場を入れ替える) */
-const barO = barR && flag("barOne");
 /** (S-71b ㉕) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
 const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
-/** (S-94hx2 ③) 1 行目の右端の道具は入らない幅だけ折り返す (前は 390 の窓で右端が切れた)。入る幅は前と同じ 1 行 */
-const BAR_TOOLS_WRAP = "min-w-0 max-w-full !shrink flex-wrap justify-end gap-y-1";
 import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
@@ -378,20 +372,20 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <!-- 11-11 オーナー「上も余りまくってるし」「1行でいいだろこんなん」: 手順の段と下の帯を 1 行に並べる。入りきらない幅だけ帯が次の行へ折り返す (帯の basis は道具が全部見える幅 950px、帯の中は今までどおり横に送る) -->
       <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (S-104d) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->
       <div data-tree-head class="flex min-w-0 items-center gap-x-3 gap-y-1.5" :class="'flex-col !items-start'">
-      <div class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-tree-flow-step]]:!min-h-[26px] [&_[data-tree-flow-step]]:!text-[12px]" :class="barR ? 'w-full' : ''">
-        <TreeFlowSteps v-if="!simForgeHere" :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /><BusyTag v-if="busy && !barO" :text="busy.text" :n="busy.n" :of="busy.of" />
+      <div class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-tree-flow-step]]:!min-h-[26px] [&_[data-tree-flow-step]]:!text-[12px] w-full">
+        <TreeFlowSteps v-if="!simForgeHere" :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" />
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
         <DataNote v-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
-        <!-- (S-94k3、barOne) 「回している n/100」は割合の札の右 (オーナー 11-29「右に」) -->
-        <BusyTag v-if="busy && barO" :text="busy.text" :n="busy.n" :of="busy.of" />
-        <!-- (S-94k2・S-94k3、barRight・barOne) 新規・コピー・MOD 一覧・戻す・白紙は 1 行目の右端 (中身が変わらない行なので、回しの前後・タブの数で動かない。オーナー 11-26「割合費用目安の右がいいね」) -->
-        <Teleport defer to="[data-tree-bar-tools-at]" :disabled="!barO"><!-- (S-94k3、barOne) 2 行目の組の右へ移す -->
-        <span v-if="barR" data-tree-bar-tools :class="barO ? '' : BAR_TOOLS_WRAP" class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0" :style="barO ? undefined : { marginLeft: 'auto' }"><!-- 背は 2 行目と同じ 26px -->
+        <!-- (S-94k3) 「回している n/100」は割合の札の右 (オーナー 11-29「右に」) -->
+        <BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
+        <!-- (S-94k2・S-94k3) 新規・コピー・MOD 一覧・戻す・白紙は 2 行目の最終チェック〜白紙の 1 列の組の右 (中身が変わらない行なので、回しの前後・タブの数で動かない) -->
+        <Teleport defer to="[data-tree-bar-tools-at]">
+        <span data-tree-bar-tools class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0"><!-- 背は 2 行目と同じ 26px -->
           <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" add-only @switched="onSwitched" /><TreeTabs mod-only />
           <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
         </span></Teleport>
-        <!-- (S-94k3、barOne) 回している間・押した後に出る物は 1 行目の割合の札のすぐ右から左詰め (右端に寄せない = 「回している n/100」と同じ所、最終チェック5 #1)。合格の札の置き場 data-tree-bar-pass は TreeRunBar より先に描く (Teleport で移すと TreeRunBar が置き場を見つけられず更新が止まった) -->
-        <span v-if="barO && !t.needBase.value" data-tree-bar-right class="flex min-w-0 flex-[1_1_0%] items-center justify-start gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" /><TreeRunSum fit hold class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" /></span>
+        <!-- (S-94k3) 回している間・押した後に出る物は 1 行目の割合の札のすぐ右から左詰め (右端に寄せない = 「回している n/100」と同じ所、最終チェック5 #1)。合格の札の置き場 data-tree-bar-pass は TreeRunBar より先に描く (Teleport で移すと TreeRunBar が置き場を見つけられず更新が止まった) -->
+        <span v-if="!t.needBase.value" data-tree-bar-right class="flex min-w-0 flex-[1_1_0%] items-center justify-start gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" /><TreeRunSum fit hold class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" /></span>
       </div>
       <!-- 帯は 1 行 (10-26 夜オーナー「1 行で表示させてくれ」「必要なのは下段」「テストで回すと 100 人で回すは上の枠内上部でおけ」): 穴チェック・足りない所・100 人回す・結果、タブ、道具。
            幅で形を変えない (字を短くしない・隠さない)。入らない幅は帯の中を横に送る (11-08 夜オーナー「pxみじけーやつは苦労させろ精神」、S-94g)。名前・保存・レシピは右の列の完成形の窓の下。ベースが無い空の形の間は「レシピ ▾」と「メモ」だけ (10-23 オーナー) -->
@@ -400,20 +394,13 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <TreeIssues v-if="jt.shownIssues.value?.length && issuesShown && issuesOpen" class="absolute left-0 top-full z-40 mt-1" :issues="jt.shownIssues.value" :doc="doc" :busy="checkBusy" :lower="false" :box-name="boxName" @go="goIssue" @close="issuesOpen = false" @report="reportTreeBug(doc)" /><TreeBugReport />
         <TreeRecipeBar v-if="t.needBase.value" data-tree-own @opened="v.openView()" />
         <!-- 横に送る所 (浮く窓 = 足りない所の一覧・レシピの窓は送りの外に置く。送りの中に置くと切れる) -->
-        <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin]" :class="barR ? 'max-w-full shrink-0 !flex-wrap gap-y-1 !overflow-visible' : 'flex-[0_1_auto] !flex-wrap gap-y-1 !overflow-visible'">
+        <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin] max-w-full shrink-0 !flex-wrap gap-y-1 !overflow-visible">
         <template v-if="!t.needBase.value">
-          <TreeRunBar :pass-to="barR ? '[data-tree-bar-pass]' : undefined" v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :ready="!!s.data.value && !checking" :test="{ busy: checking || jt.busy.value, passed, holes: holeN, shown: issuesOpen, confirm: confirmLeft }" :tidy="{ step: jt.step.value, unset: holeN, guide: jt.guide.value, busy: jt.busy.value, empty: jt.empty.value, finalLit: jt.finalLit.value }" @tidy="jt.press" @tidy-back="jt.back" :halted="tr100.halted.value" :drive="tr100.test.value" :stopped="tr100.stopped.value" :planned="tr100.planned.value" @test="onTest" @holes-on="openIssues" @list="onTopUnset" @run="(few) => tr100.run({ few })" @go="goIssue" />
-          <TreeRunSum v-if="!barR" class="shrink-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" />
+          <TreeRunBar pass-to="[data-tree-bar-pass]" v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :ready="!!s.data.value && !checking" :test="{ busy: checking || jt.busy.value, passed, holes: holeN, shown: issuesOpen, confirm: confirmLeft }" :tidy="{ step: jt.step.value, unset: holeN, guide: jt.guide.value, busy: jt.busy.value, empty: jt.empty.value, finalLit: jt.finalLit.value }" @tidy="jt.press" @tidy-back="jt.back" :halted="tr100.halted.value" :drive="tr100.test.value" :stopped="tr100.stopped.value" :planned="tr100.planned.value" @test="onTest" @holes-on="openIssues" @list="onTopUnset" @run="(few) => tr100.run({ few })" @go="goIssue" />
         </template>
         <!-- ベースが無い空の形でも、ほかの木があればタブを出す (前の木へ戻れない行き止まりだった、10-24 夜オーナー「一方通行が多い」) -->
-        <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" compact no-mod :no-add="barR" :class="'shrink-0'" @switched="onSwitched" />
-        </div><span v-show="barO" data-tree-bar-tools-at class="contents" />
-        <!-- (S-94k2・S-94k3、barRight・barOne) 押した後に出る物 (合格の札・歩き / 結果の文・飛ばす・中止・結果のまとめ) は 2 行目の右端に寄せる。文は … で切り、ボタンは切らない -->
-        <span v-if="barR && !barO && !t.needBase.value" data-tree-bar-right class="ml-auto flex min-w-[16rem] flex-[1_1_0%] items-center justify-end gap-1.5"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
-          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" /></span>
-        <!-- 戻す・やり直し・白紙は送りの外 (いつも見える。1280 未満の窓で送りの後ろに隠れた、猿 21 11-16) -->
-        <span v-if="!barR" class="flex shrink-0 items-center"><TreeTabs mod-only /></span>
-        <span v-if="!barR" ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
+        <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" compact no-mod no-add :class="'shrink-0'" @switched="onSwitched" />
+        </div><span data-tree-bar-tools-at class="contents" />
       </div>
       <TreeTabs v-if="simForgeHere" forge @switched="onSwitched"><TreeFlowSteps data-sim-forge-flow :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /></TreeTabs></div><!-- (S-94n) 鍛冶場の火のタブの段と手順の 1〜4 -->
       <!-- PC の形 (1280 以上、U-53) だけ。1100px 未満で右の列を木の下へ回す分かれ道は消した -->
@@ -428,7 +415,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <!-- ベースが無い時の空の形 (白紙の木でベースを選ばずに閉じた時): 木は出さず真ん中に「ベースを選ぶ」1 つ (10-23 オーナー、use-tree の needBase) -->
         <div v-if="t.needBase.value" data-tree-need-base class="absolute inset-0 z-30 flex items-center justify-center bg-[#0c0a08]">
           <button type="button" data-tree-pick-base class="g-btn" @click="t.goalPage.value = 1">{{ tr("ベースを選ぶ", "Choose a base") }}</button>
-        </div><TreeUnsetBar v-if="!t.needBase.value && issuesShown" :issues="jt.shownIssues.value" :n="holeN" :doc="doc" :confirms="confirms" @go="goIssue" @hand="(id) => { void goIssue(id); panel = { kind: 'hand', id }; }" />        <!-- 0 完成形の設定の札 (木の箱にせず、木を送っても見える左上。10-23 オーナー)。スイッチ goalCard で完成形のアイテム枠 (10-25 オーナー)。木は札 1 本分 (44px) 下から描く (畳んだ札が下の箱を隠した、10-26 ブラック 12 代目) -->
+        </div><TreeUnsetBar v-if="!t.needBase.value && issuesShown" :issues="jt.shownIssues.value" :n="holeN" :doc="doc" :confirms="confirms" @go="goIssue" />        <!-- 0 完成形の設定の札 (木の箱にせず、木を送っても見える左上。10-23 オーナー)。スイッチ goalCard で完成形のアイテム枠 (10-25 オーナー)。木は札 1 本分 (44px) 下から描く (畳んだ札が下の箱を隠した、10-26 ブラック 12 代目) -->
         <!-- ページの zoom を枠だけ打ち消す (中は実質 1 倍。Vue Flow の座標とマウスが揃う、use-tree-flow.ts)。格子は Vue Flow の送りと倍率に合わせる。ホイールは決まった段へ 1 段ずつ (use-tree-flow の onWheel) -->
         <!-- 描き面 (Vue Flow と箱・線・札・回した層・段の札、TreeCanvas.vue)。スイッチ tabKeep の中は一度開いたタブごとに 1 枚、隠れた面は止めて残す (S-09c)。v-show は外の枠に (部品に付けると替えるたびに面を描き直す) -->
         <div v-for="k in alive" :key="k" v-show="k === liveKey" class="contents" :data-tree-tab-key="k"><TreeCanvas :tab-key="k" :page="pageCtx" /></div>

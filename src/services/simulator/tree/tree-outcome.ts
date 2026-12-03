@@ -23,7 +23,7 @@ import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf,
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashOutcomeOf, clashStayKey, clashStayOf, withoutClashStay } from "./tree-ess-clash";
-import { itemKeyOf } from "./tree-sample-key"; import { flag } from "../../../web/release-flags"; import { stepOutsShared } from "./tree-step-memo";
+import { itemKeyOf } from "./tree-sample-key"; import { stepOutsShared } from "./tree-step-memo";
 
 /**
  * 無限のエッセンス (筋力・器用さ・知性のどれかがランダム) は ☑ した能力値だけ当たり、ほかが付いたら外れ MOD (10-27 オーナー「知性を選んだら知性が付いた = 当たり、
@@ -154,13 +154,13 @@ function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined,
     // ☑ に無い狙いが固定された結果は外れ (当たりの箱は ☑ の札だけ = 手を置く時の onlyOf と同じ、S-22。前は当たりのまま行き先が無かった = 枝の外れ探しの rowFracStar b9、11-06)
     return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => x.modId === a.modId)) ? { ...fo, out: "junk", hits: [] } : fo;
   }
-  const oc = withGot(data, nextKeyed(data, doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, flag("essenceGot") && effectOf(key) === "essence" ? [...got, ...raw.hits] : got); // エッセンス / 合金の MOD (自動 ☑) は当たりの箱が無くても付いたら g: (essenceGot、要望 68b12174・0a4d8bf7)
+  const oc = withGot(data, nextKeyed(data, doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, effectOf(key) === "essence" ? [...got, ...raw.hits] : got); // エッセンス / 合金の MOD (自動 ☑) は当たりの箱が無くても付いたら g: (S-29、要望 68b12174・0a4d8bf7)
   // 数え上げられない手は当たりの人も形で分ける (S-21。組む間は鍵の合う箱が無いので今の 1 箱へ、整理で足す)
   const sc = oc.out === "hit" && h && mainSideOf(data, before, h) ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
   // ☑ の無いパーフェクトエッセンスは入れ替わって消えた MOD ごとに分ける (S-29 のエッセンスの枝)
   // ☑ のある入れ替える手の当たりは、未発現が消えた人だけ別の箱 (鍵 e:u、S-27d (ア))
   const sw = swapKeyOf(data, doc, h, before, after) ?? (sc.out === "hit" && h && (isSwapEssence(h) || effectOf(h.currency) === "swap") ? veilSwapKeyOf(before, after) : undefined);
-  return hitWayTail(data, doc, h, withBoth(sw ? { ...sc, junkKey: joinKeys(sc.junkKey, sw) } : sc), before, after, am); // (S-60e2 ②、スイッチ hitWay) 当たりも付き方の鍵を一番後ろに
+  return hitWayTail(data, doc, h, withBoth(sw ? { ...sc, junkKey: joinKeys(sc.junkKey, sw) } : sc), before, after, am); // (S-60e2 ②) 当たりも付き方の鍵を一番後ろに
 }
 /**
  * 1 手で ☑ の狙いが 2 つ以上付いた結果 (偉大なる高貴なお告げなど 2 つ足す手) は、付いた狙いの組の鍵 `a:<modId>+<modId>` を持つ「2 つとも付いた」箱へ (S-22d、11-10 オーナー
@@ -171,7 +171,7 @@ function withBoth(oc: Outcome): Outcome {
   return k ? { ...oc, junkKey: joinKeys(oc.junkKey, k) } : oc;
 }
 type BeforeCounts = { am: ReadonlySet<string> | null | undefined; hp: Hand | null | undefined; aims: Aim[] };
-/** 洗い出し (possibleOutsOf) の間だけ、打つ前の品で決まる数えを見本ごとに 1 回 (S-196l ②、スイッチ beforeOnce)。洗い出しの間は木を書き換えないので、同じ物の組なら同じ答え */
+/** 洗い出し (possibleOutsOf) の間だけ、打つ前の品で決まる数えを見本ごとに 1 回 (S-196l ②)。洗い出しの間は木を書き換えないので、同じ物の組なら同じ答え */
 let beforeOn = false, beforeMemo: { k: readonly unknown[]; v: BeforeCounts } | null = null;
 function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): BeforeCounts {
   const k = [data, doc, h, before, aims0, aimed];
@@ -318,17 +318,15 @@ function boxOutOf(oc: Outcome, free: boolean): BoxOut {
  * extra = 棚の当たりの候補 (チェックした狙い・欲しい MOD のメモ)。足す・入れ替える手が「外れだけ」の時も外れだけ (11-06 から。前は null で当たりの箱を作って MOD を選ばせた)
  */
 export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null = null, extra: readonly Aim[] = []): BoxOut[] | null {
-  return holdBefore(() => possibleOutsIn(data, doc, boxId, h, pre, extra), flag("beforeOnce"));
+  return holdBefore(() => possibleOutsIn(data, doc, boxId, h, pre, extra));
 }
 /**
- * 木を書き換えない間 (洗い出し・配置の分け) の覚え: counts = 打つ前の数え (beforeCounts、S-196l ②)、スイッチ sideOnce = 打つ前の品の側 (wayKeyOf、S-196l ③)。
- * 配置の分け (tree-frame の splitRaw) は sideOnce の時に両方
+ * 木を書き換えない間 (洗い出し・配置の分け) の覚え: 打つ前の数え (beforeCounts、S-196l ②) と打つ前の品の側 (wayKeyOf、S-196l ③)。
+ * 洗い出しと配置の分け (tree-frame の splitRaw) の両方
  */
-export function holdBefore<T>(fn: () => T, counts: boolean): T {
-  const run = flag("sideOnce") ? () => holdWayBefore(fn) : fn;
-  if (!counts) return run();
+export function holdBefore<T>(fn: () => T): T {
   const was = beforeOn; beforeOn = true;
-  try { return run(); } finally { beforeOn = was; if (!was) { beforeMemo = null; pickedMemo = null; } }
+  try { return holdWayBefore(fn); } finally { beforeOn = was; if (!was) { beforeMemo = null; pickedMemo = null; } }
 }
 function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null, extra: readonly Aim[]): BoxOut[] | null {
   // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)
@@ -391,13 +389,13 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
     for (const it of all) {
       // 打たないエッセンス / 合金は打てない見本として飛ばす (その人は「打てない」の枝 = S-33e2 へ、枝の無い時はエッセンスの箱で止まり = S-33e ⑧)
       if (essenceHold(data, it, h.currency)) continue;
-      // 中身と ☑ が前の見本と同じ品は分け終わっているので飛ばす (S-196l、スイッチ sameSmpOnce)。覚えるのは結果のあった品だけ = 結果の無い品の決まった乱数の打ち (rawLost) は今どおり
-      const bodyK = flag("sameSmpOnce") ? `${itemKeyOf(it)}#${[...aimed].sort().join(",")}` : null;
-      if (bodyK && doneBodies.has(bodyK)) continue;
-      // (S-196l ⑦、スイッチ outsShare) 数え上げは配置の枝分けと共有 (同じ中身の行き先は 1 つ)。削減の差し替えの品は今どおり
-      const sh = flag("outsShare") && !w ? stepOutsShared(data, it, h.currency, engineOmens(h)) : undefined;
+      // 中身と ☑ が前の見本と同じ品は分け終わっているので飛ばす (S-196l)。覚えるのは結果のあった品だけ = 結果の無い品の決まった乱数の打ち (rawLost) は今どおり
+      const bodyK = `${itemKeyOf(it)}#${[...aimed].sort().join(",")}`;
+      if (doneBodies.has(bodyK)) continue;
+      // (S-196l ⑦) 数え上げは配置の枝分けと共有 (同じ中身の行き先は 1 つ)。削減の差し替えの品は今どおり
+      const sh = !w ? stepOutsShared(data, it, h.currency, engineOmens(h)) : undefined;
       const outs = (sh !== undefined ? (sh === "tooMany" ? null : sh) : stepOutcomes(data, it, h.currency, engineOmens(h)))?.filter((o) => !o.void);
-      if (bodyK && outs?.length) doneBodies.add(bodyK);
+      if (outs?.length) doneBodies.add(bodyK);
       // 「いずれか」の番号の印を打った後の品へ写す (配置 tree-frame・回す tree-run と同じ、S-10h2 ⑥)。前は写さず、① の火が消えると残った ② の冷気が ① を取り直した鍵 (ele1R1) の箱を作り、
       // 配置の鍵 (ele1) の人の行き先が無く、誰も来ない箱が親の品のまま出た (12-02 オーナー、r/ecM3wj3E の 15 段目のカオス)
       for (const o of outs ?? []) carryEleNos(data, doc, it, o.item);

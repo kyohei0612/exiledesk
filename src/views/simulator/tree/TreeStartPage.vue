@@ -1,7 +1,7 @@
 <!--
   TreeStartPage.vue — スタートの箱の重ね窓 (2026-10-22 オーナー「ツリー特化」、前は右の欄の「始まりの形」)。
   0 完成形の設定のベースから始める: 印から決まる形・＋の MOD・ルーンは TreeStartPick (10-23)、右にその始まりのアイテムのカード。開いている印は use-tree の startPage
-  askMode (S-13d、スイッチ startBaseWay) = 始め方の窓の「MOD を追加したマジック・レアから」から開いた時: 下は「キャンセル」「決めた」で、どちらも始め方の窓へ戻る
+  askMode (S-13d) = 始め方の窓の「MOD を追加したマジック・レアから」から開いた時: 下は「キャンセル」「決めた」で、どちらも始め方の窓へ戻る
   (キャンセル = 開く前の形に戻すのは呼ぶ側。木を消す確かめ S-67 は出さない)
 -->
 <script setup lang="ts">
@@ -15,7 +15,6 @@ import { mulberry32 } from "../../../services/craft-stage/engine";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
 import { tr } from "../../../i18n/lang";
 import { treeRowTags } from "./tree-row-tags";
-import { flag } from "../../../web/release-flags";
 import TreeStartPick from "./TreeStartPick.vue";
 import { useTree } from "./use-tree";
 import { useEditReset } from "./use-edit-reset";
@@ -28,9 +27,8 @@ const edits = useEditReset(t);
 if (!props.askMode) { edits.remember(); onBeforeUnmount(edits.forgetIfClosed); }
 const close = (): void => (props.askMode ? emit("cancel") : edits.leave(() => { t.startPage.value = false; }));
 const item = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.value, mulberry32(1)).item : null));
-/** (S-13d、スイッチ startBaseWay) 見本の外れ MOD の行は MOD の文でなく「外れ MOD」。札は木の箱と同じ 1 か所 (tree-row-tags の treeRowTags、スタートの箱の見方 = 完成の狙いに当たらない MOD が外れ。S-82b) */
-const baseWay = flag("startBaseWay");
-const missTags = computed((): Map<string, RowTag> | null => (baseWay && item.value && s.data.value ? treeRowTags(s.data.value, t.doc.value, [], item.value, { out: "start" }) : null));
+/** (S-13d) 見本の外れ MOD の行は MOD の文でなく「外れ MOD」。札は木の箱と同じ 1 か所 (tree-row-tags の treeRowTags、スタートの箱の見方 = 完成の狙いに当たらない MOD が外れ。S-82b) */
+const missTags = computed((): Map<string, RowTag> | null => (item.value && s.data.value ? treeRowTags(s.data.value, t.doc.value, [], item.value, { out: "start" }) : null));
 </script>
 
 <template>
@@ -46,7 +44,7 @@ const missTags = computed((): Map<string, RowTag> | null => (baseWay && item.val
       <div class="min-w-0 flex-1"><TreeStartPick :in-ask="askMode" /></div>
       <!-- カードはエミュと同じ既定の幅 (480、スマホは全幅。10-24 オーナー「アイテム絵はシミュと同じ」) -->
       <div class="flex shrink-0 flex-col gap-1 pcv:w-[480px]">
-        <p class="text-[12px] opacity-70">{{ baseWay ? tr("始まりのアイテム (✦ の候補は 1 例)", "Starting item (the ✦ pick is one example)") : tr("始まりのアイテム (外れの MOD・✦ の候補は 1 例)", "Starting item (miss mods and the ✦ pick are one example)") }}</p>
+        <p class="text-[12px] opacity-70">{{ tr("始まりのアイテム (✦ の候補は 1 例)", "Starting item (the ✦ pick is one example)") }}</p>
         <StageItemCard :row-group="null" v-if="item" :item="item" :added="[]" :removed="[]" :holding="false" :flash-key="0" :row-tags="missTags" />
       </div>
     </div>

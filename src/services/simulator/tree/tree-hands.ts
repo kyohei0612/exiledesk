@@ -3,7 +3,6 @@
  * 名前は画面の側 (views/simulator/tree/tree-names.ts、クラフト台の棚と同じ nameOfKey)。手の効果はエンジン (applyCurrency)、ここは種類と並びだけ
  */
 import { actionClassOfKey, CATALYSTS, kindOf, OMEN_FOR, OMEN_KEY, parseKey, parseRuneKey } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 
 /** カタリスト = 品質だけ上げる手 (エンジンの kindOf。catalyst_<タグ>・jcatalyst_<タグ>) */
 export const isCatalyst = (key: string): boolean => kindOf(key) === "catalyst";
@@ -50,10 +49,9 @@ export const TREE_CATALYSTS: readonly string[] = CATALYSTS.map((c) => `catalyst_
  *   remove = 消すだけ (消す) / swap = レアリティを変えずに消して乱数で付ける (remove + add = カオス) / add = それ以外 (付ける・錬金・発現・感情・性質・値)
  */
 export type CurrencyEffect = "quality" | "essence" | "swap" | "remove" | "fracture" | "add";
-// (S-196l ⑤、スイッチ effectMemo) 手の働きは鍵だけで決まる (部品の表は動かない) ので鍵ごとに 1 回だけ引く。前は自動の ↩ の候補探しなどで先祖の箱ごとに部品を引き直していた
+// (S-196l ⑤) 手の働きは鍵だけで決まる (部品の表は動かない) ので鍵ごとに 1 回だけ引く。前は自動の ↩ の候補探しなどで先祖の箱ごとに部品を引き直していた
 const effects = new Map<string, CurrencyEffect>();
 export function effectOf(key: string): CurrencyEffect {
-  if (!flag("effectMemo")) return effectRaw(key);
   let e = effects.get(key);
   if (!e) { e = effectRaw(key); effects.set(key, e); }
   return e;

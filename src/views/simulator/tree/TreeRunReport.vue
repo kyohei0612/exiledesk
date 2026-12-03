@@ -20,12 +20,7 @@ import { tr } from "../../../i18n/lang";
 import { driveHead } from "./hole-check";
 import { simOp } from "../../../web/track";
 import TreeGoalStop from "./TreeGoalStop.vue";
-import TreeSwampCards from "./TreeSwampCards.vue";
-import TreeStopCards from "./TreeStopCards.vue";
 import TreeRunWhy from "./TreeRunWhy.vue";
-import { flag } from "../../../web/release-flags";
-/** (スイッチ checkCard) 完成しなかった訳のカードを完成率のすぐ下に (オーナー 11-27) */
-const whyOn = flag("checkCard");
 
 /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
 /** note = 見出しの下の 1 行 (スマホの 10 人の「振れます」、S-94e。11-07〜11-10 は 100 人で渡していなかった) */
@@ -65,30 +60,10 @@ type Redo = { box: string; step: number; per: number; oneIn: number | null };
 /** 段 + 手の名前 (「8 段目のカオスオーブ」)。手の無い箱は boxName */
 const stepHand = (id: string): string => { const b = t.doc.value.boxes[id]; return b?.hand ? tr(`${stepOf(t.doc.value, id)} 段目の${handLabel(b.hand)}`, `step ${stepOf(t.doc.value, id)} ${handLabel(b.hand)}`) : boxName(id); };
 const num = (x: number): string => Math.round(x).toLocaleString("en-US");
-/** 割合 (0〜1) を言葉に: 9.5 割以上は「ほぼ全部」、1 割以上は「約 n 割」、それより下は「約 n%」 */
-const part = (x: number): string => (x >= 0.95 ? tr("ほぼ全部", "almost all") : x >= 0.095 ? tr(`約 ${Math.round(x * 10)} 割`, `about ${Math.round(x * 10) * 10}%`) : tr(`約 ${Math.max(1, Math.round(x * 100))}%`, `about ${Math.max(1, Math.round(x * 100))}%`));
 /** 打ち直しの行 (S-72): 段と手・1 人あたりの手の数・約何回に 1 回当たり・戻された段 */
 const redoText = (r: Redo): string =>
   tr(`→ ${stepHand(r.box)}で打ち直し 約 ${num(r.per)} 回 (1 人あたり${r.oneIn ? `、約 ${num(r.oneIn)} 回に 1 回で当たり` : ""}。${r.step} 段目の外れで戻された)`,
     `→ redone at ${stepHand(r.box)} ×~${num(r.per)} each${r.oneIn ? ` (hits about 1 in ${num(r.oneIn)})` : ""}, sent back by misses at step ${r.step}`);
-/**
- * 完成率が低い訳 (S-72g、オーナー 11-23「アとウで分かりやすく書いてくれ完成率が低い理由というか」): 完成率のすぐ下に、上限に届いた人が何の上限で止まったか・
- * その人たちの手の一番多い所と当たりの割合を短く。止まり・失敗の人は数だけ (訳は下の欄)。全員完成した時と上限に届いた人がいない時は出さない
- */
-const lowWhy = computed(() => {
-  const r = props.result, w = r.lowWhy, left = r.n - r.finished;
-  if (!w || !left) return null;
-  const lines: string[] = [], other = left - w.steps - w.money;
-  if (w.steps) lines.push(tr(`完成しなかった ${left} 人${other || w.money ? ` のうち ${w.steps} 人は、` : "は、みな "}1 人 ${num(w.capSteps)} 手まで打っても完成しなかった (お金は 1 人の使える額の${part(w.moneyShare)}しか使っていない)`,
-    `${other || w.money ? `${w.steps} of the ${left} unfinished runs` : `All ${left} unfinished runs`} made ${num(w.capSteps)} crafts each without finishing (spending only ${part(w.moneyShare)} of the money a run may use)`));
-  if (w.money) lines.push(tr(`${w.steps ? "" : `完成しなかった ${left} 人のうち `}${w.money} 人は、1 人の使える額 (${div(w.capDiv)} 神) を使い切っても完成しなかった`, `${w.money} unfinished run(s) used up the money a run may use (${div(w.capDiv)} div) without finishing`));
-  if (other > 0) lines.push(tr(`ほかの ${other} 人は止まり・失敗 (下の欄)`, `The other ${other} got stuck or failed (see below)`));
-  return { lines, top: w.top };
-});
-/** 手の一番多い所の 1 行 (押すとその箱へ) */
-const topText = (x: { box: string; share: number; tries: number; hits: number }): string =>
-  tr(`打った手の${part(x.share)}は ${stepHand(x.box)}${x.hits ? `で、当たりになるのは約 ${num(x.tries / x.hits)} 回に 1 回` : ""}`,
-    `${part(x.share).replace(/^./, (c) => c.toUpperCase())} of their crafts were ${stepHand(x.box)}${x.hits ? `, which hits about 1 in ${num(x.tries / x.hits)}` : ""}`);
 /** 止まった理由 (最初の 1 人、tree-run の stuckWhy) */
 const whyOf = (id: string): string => props.result.stuckWhy[id]?.reason ?? "";
 /** 止まり方の 1 行の要約 (無い古い結果は詳しい文) */
@@ -143,14 +118,8 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         <span class="text-[26px] font-bold tabular-nums text-amber-100">{{ div(result.perItem) }}<small class="ml-1 text-[14px] font-normal">{{ tr("神 / 1 個", "div / item") }}</small></span>
         <span class="ml-auto tabular-nums" :class="pct < 100 ? 'text-rose-300' : 'text-emerald-300'">{{ tr(`完成 ${pct}%`, `${pct}% done`) }}</span>
       </div>
-      <!-- (スイッチ checkCard) 完成率のすぐ下に 完成率が低い訳・止まり・沼る・予測不可 のカード (オーナー 11-27)。下の止まりの欄は出さない -->
-      <TreeRunWhy v-if="whyOn" :result="result" :bug-stuck="bugStuck" @go="emit('go', $event)" />
-      <!-- 完成率が低い訳 (S-72g): 何の上限で止まったか・手の一番多い所と当たりの割合。押すとその箱へ -->
-      <div v-else-if="lowWhy" data-tree-run-report-why class="-mt-1 rounded-md border border-rose-400/30 bg-rose-950/30 px-2 py-1.5 text-[12px] leading-snug">
-        <h4 class="mb-0.5 text-rose-200">{{ tr("完成率が低い訳", "Why the finish rate is low") }}</h4>
-        <p v-for="(l, i) in lowWhy.lines" :key="i" class="break-true text-rose-100/90">{{ l }}</p>
-        <button v-if="lowWhy.top" type="button" data-tree-run-report-why-top class="mt-0.5 block w-full break-true text-left text-sky-200 underline-offset-2 hover:underline" @click="emit('go', lowWhy.top.box)">{{ topText(lowWhy.top) }}</button>
-      </div>
+      <!-- (S-72g・S-72h) 完成率のすぐ下に 完成率が低い訳・止まり・沼る・予測不可 のカード (オーナー 11-27) -->
+      <TreeRunWhy :result="result" :bug-stuck="bugStuck" @go="emit('go', $event)" />
       <!-- 1 人目の挑戦 (S-72c、スイッチ firstTry): 失敗でも作り直して完成まで続けた 1 人。100 人の数には入っていない -->
       <p v-if="result.firstTry" data-tree-run-first-try :data-end="result.firstTry.end" class="-mt-2 break-true text-[12px] leading-snug" :class="result.firstTry.end === 'done' ? 'text-emerald-200/90' : 'text-[#a99d86]'">{{ firstTryLine(result.firstTry) }}<span class="ml-1 opacity-70">{{ tr("1 人の例 (運でぶれる)", "One example run (luck varies)") }}</span></p>
       <!-- この始め方のベースの値段 (取引所の値段を手で入れる。入れると回し直さずに 1 個の神へ足し直す = use-tree-run の withStartCost、10-25 オーナー) -->
@@ -185,15 +154,6 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
           <span class="shrink-0 tabular-nums text-[#a99d86]">{{ tr(`${div(startRedo.n)} 個`, `×${div(startRedo.n)}`) }}</span>
           <span class="w-16 shrink-0 text-right tabular-nums">{{ div(startRedo.div) }} {{ tr("神", "div") }}</span>
         </div>
-      </div>
-      <!-- 止まり・沼った場所 -->
-      <div v-if="!whyOn && (result.stuck || result.capped || oddN)" data-tree-run-report-stuck class="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1.5">
-        <div class="text-[#d9ccb4]">{{ tr(`止まり ${result.stuck} 人 · 沼った場所 ${result.capped} 人`, `${result.stuck} stuck · ${result.capped} swamped`) }}<span v-if="oddN" data-tree-run-report-odd class="text-[#e3c9a3]">{{ tr(` · 予測不可 ${oddN} 回`, ` · ${oddN} unpredictable`) }}</span></div>
-        <!-- (S-72h) 止まりも沼・予測不可と同じカード。原因は遊びの言葉、不具合はカードから要望へ -->
-        <TreeStopCards :result="result" :rows="bugStuck" @go="emit('go', $event)" />
-        <!-- (S-72) 沼った場所は止まりの窓と同じ形のカード -->
-        <TreeSwampCards :result="result" @go="emit('go', $event)" />
-        <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" :win="result.stopWin" @go="emit('go', $event)" />
       </div>
       </template>
       <!-- 一番お金を使った箱 (S-70d 11-20 夜: スイッチ runSumWords の間は出さない。オーナー「なら金のかかった手いらんわ」) -->

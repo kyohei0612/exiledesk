@@ -1,5 +1,5 @@
 /**
- * confirm-focus.ts — 要確認のカード (S-201 ③、スイッチ checkCard) の言葉と、開いている間に木で照らす輪の箱。
+ * confirm-focus.ts — 要確認のカード (S-201 ③) の言葉と、開いている間に木で照らす輪の箱。
  * オーナー 11-27「要確認のループも正直文章が死ぬほど分かりづらいからパッと見て分かるようにループの原因となってる枠だけ表示して
  * なんでここがループの原因となってるかしっかり分かるように出してあげてくれ」。
  * 言葉は 3 つに分ける: 輪の道 (どこで何を打ち → どの結果に入り → ↩ どこへ戻るか)・抜けられない訳・直し方。
@@ -28,7 +28,7 @@ export interface SpotLook { tone: "lap1" | "lap2" | "stop" | "back"; role: strin
 /** スタートから id までの箱 (上から順、id も入れる) */
 const upTo = (doc: TreeDoc, id: string): string[] => { const out: string[] = []; for (let b: TreeDoc["boxes"][string] | undefined = doc.boxes[id]; b; b = b.parent ? doc.boxes[b.parent] : undefined) out.unshift(b.id); return out; };
 /**
- * (スイッチ stopConfirm) 要確認 1 つの通る道 (オーナー 11-28「それぞれ要確認でその枠表示して通った道全てライトアップ」)。
+ * 要確認 1 つの通る道 (オーナー 11-28「それぞれ要確認でその枠表示して通った道全てライトアップ」)。
  * 1 周目 = スタートから頭の箱まで。止まる ↩ (stopAt) は ↩ の先から止まる手の箱までが 2 周目、止まる手の箱は赤。輪は輪の箱も足す
  */
 export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; look: Record<string, SpotLook> } {
@@ -192,7 +192,7 @@ function confirmWordsOf(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable
       fix: "", // 直し方は出さない (オーナー 11-28「2週目って事は大多数最後の消去の所の戻り方間違ってるから手前にカタリスト置くアドバイスは違う。理由だけでおｋ」)
     };
   }
-  // (スイッチ stopConfirm) 最終チェックで分かる止まり 1 つ (戻り先の手が打てない・ルーンの刺し忘れ・中身の違う形が着く)。文は知らせの文 (理由と直し方を分ける)
+  // 最終チェックで分かる止まり 1 つ (戻り先の手が打てない・ルーンの刺し忘れ・中身の違う形が着く)。文は知らせの文 (理由と直し方を分ける)
   if (g.kind) {
     const [why, fix] = g.why.split(/。(?=直し方|Fix)/);
     const tail = g.kind === "frameMix" ? tr(" に中身の違う形の人が着く", ": runs of different shapes arrive here")

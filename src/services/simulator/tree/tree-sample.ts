@@ -453,7 +453,7 @@ function sampleFromRaw(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, ba
     if (b.out === "pass") return got(r.item);
     if (b.out !== "any" && o.out !== b.out && !b.mergedOuts?.includes(o.out)) continue;
     if (b.out === "any" && o.out === "lost") continue; // 打った後の箱の見本に狙いが消えた結果を入れない (中身が混ざった、S-71g)
-    if ((b.junkKey && o.junkKey !== b.junkKey) || hitWayBars(b, o)) continue; // 外れの枝の鍵 (狙い無しの乱数のフラクチャー、スイッチ fracPick)。当たりの付き方の鍵 (S-60e2 ②、スイッチ hitWay) も
+    if ((b.junkKey && o.junkKey !== b.junkKey) || hitWayBars(b, o)) continue; // 外れの枝の鍵 (狙い無しの乱数のフラクチャー、スイッチ fracPick)。当たりの付き方の鍵 (S-60e2 ②) も
     if (main && o.junkKey !== main) continue;
     // エッセンスの当たりの箱は札が付いた MOD の名前 (tree-run の outBoxOf と同じ)。無限のエッセンスで箱が 2 つ以上なら付いた MOD の箱
     if (b.out === "hit" && b.aim && effectOf(p.hand.currency) === "essence" && !essenceBoxFits(data, doc, p, b, r.item)) continue;

@@ -371,7 +371,7 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   const lvSibs = /l:(lo|eq|hi)\]/.test(tail) ? (["lo", "eq", "hi"] as const).map((c) => at + tail.replace(/l:(lo|eq|hi)\]/, `l:${c}]`)) : [];
   // 未発現が入れ替わって消えた当たり (鍵 e:u、11-11 から分けた形 S-27d (ア)) は前の保存に無い形なので、鍵の無い札 (見本 = 外れが消えた形の決め) を写さない
   const newVeil = /[[;]e:[^\];]*\bu\b/.test(tail);
-  const tries = [at + tail, at + recraft(tail), at + unrank(tail), at + unlv(tail), at + unlv(unrank(tail)), newVeil || (noBoth && BOTH_KEY.test(tail)) ? "\0" : at + bare(tail), ...(sw ? [at + sw, at + unrank(sw), at + bare(sw)] : []), ...(swapHit(bare(tail)) ? [at + swapHit(bare(tail))!] : []), ...(lj ? [at + lj] : []), ...lvSibs, ...(flag("essenceGot") && /;g:/.test(tail) ? [at + tail.replace(/;g:[^\];]*/g, "")] : [])]; // g: だけ外した札 (essenceGot より前の保存の、当たりの箱の無いエッセンス / 合金の「狙いが消えた」の下の決め)
+  const tries = [at + tail, at + recraft(tail), at + unrank(tail), at + unlv(tail), at + unlv(unrank(tail)), newVeil || (noBoth && BOTH_KEY.test(tail)) ? "\0" : at + bare(tail), ...(sw ? [at + sw, at + unrank(sw), at + bare(sw)] : []), ...(swapHit(bare(tail)) ? [at + swapHit(bare(tail))!] : []), ...(lj ? [at + lj] : []), ...lvSibs, ...(/;g:/.test(tail) ? [at + tail.replace(/;g:[^\];]*/g, "")] : [])]; // g: だけ外した札 (essenceGot より前の保存の、当たりの箱の無いエッセンス / 合金の「狙いが消えた」の下の決め)
   // (S-106b) 鍵を外した札 (unrank) が今の兄弟の札 (exact) と同じで、外した鍵を保存がもう知っている (保存のどこかの札にその鍵がある = 今の形の保存) なら取らない。
   // 取ると、決めの無い箱 (手を消した・控えを捨てた) が兄弟の決めを拾い、開き直すと前の道が戻った (オーナー 11-23 r/5g98EcH4 の b34 を替えた後、側の鍵 u: を外して兄弟のカオス)
   const sibOfNew = (k: string): boolean => exact.has(k) && k !== at + tail && strippedTags(tail, k.slice(at.length)).every((x) => knownTag(onPath, x));

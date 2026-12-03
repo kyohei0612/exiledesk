@@ -26,7 +26,6 @@ import TreeFlowSteps from "./TreeFlowSteps.vue";
 import TreeTabs from "./TreeTabs.vue";
 import TreeStartAsk from "./TreeStartAsk.vue";
 import TreePasteBox from "./TreePasteBox.vue";
-import { flag } from "../../../web/release-flags";
 import TreePasteNote from "./TreePasteNote.vue";
 import { pasteNote } from "./tree-paste";
 import { quickSave, unsaved } from "./tree-save";
@@ -172,8 +171,8 @@ const orphanNames = computed(() => [...new Set(orphans.value.map((id) => t.aimSh
  * 同じ MOD の段の替えは見ない (その MOD を除いた組で聞く)。適正の間はアイテムレベルが狙いに合わせて上がるので、レベルでは断らない。組・ベース・レベルが変わるまで覚える
  */
 const FIT_ILVL = 100;
-/** (S-01d ②、スイッチ ilvlTop) 数を打った時だけ、表の一般 MOD の段をそのアイテムレベルまでに絞る (適正の間は全部) */
-const ilvlCap = computed((): number | undefined => (flag("ilvlTop") && !t.doc.value.ilvlFit ? t.doc.value.itemLevel : undefined));
+/** (S-01d ②) 数を打った時だけ、表の一般 MOD の段をそのアイテムレベルまでに絞る (適正の間は全部) */
+const ilvlCap = computed((): number | undefined => (!t.doc.value.ilvlFit ? t.doc.value.itemLevel : undefined));
 let blockMemo = new Map<string, string | null>(), blockFor = "";
 function blockOf(modId: string, tier: number): string | null {
   const d = s.data.value, doc = t.doc.value;

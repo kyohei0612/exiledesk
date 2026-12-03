@@ -9,7 +9,7 @@
 import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
-import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held"; import { flag } from "../../../web/release-flags";
+import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
 import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsShared } from "./tree-step-memo";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
@@ -81,7 +81,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
       if (s) rs.push(...s.filter((r) => !r.void).map((r) => { carryFloors(data, v.item, r.item, wanted, key); return { p: v.p * r.p, item: r.item }; }));
     }
   } else {
-    const s = flag("outsShare") ? stepOutsShared(data, item, key, engineOmens(h)) : stepOutcomesOrTooMany(data, item, key, engineOmens(h), { merge: (r) => itemKeyOf(r.item) }); // 洗い出しと同じ数え上げ (S-196l ⑦)
+    const s = stepOutsShared(data, item, key, engineOmens(h)); // 洗い出しと同じ数え上げ (S-196l ⑦)
     if (s === "tooMany") return s;
     if (s) rs = s.filter((r) => !r.void);
     else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens }); rs = r.applied ? [{ p: 1, item: r.item }] : []; }
@@ -139,7 +139,7 @@ function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageIte
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
   const rs = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined);
   if (rs === "tooMany") return rs; else for (const r of rs) { carryEleNos(data, doc, f.item, r.item); if ((kidOuts?.length || sure) && r.item !== fi) carryFloors(data, fi, r.item, null, b.hand!.currency); } // 確定フラクチャーの枝も下限・上限を持ち回る (S-65b・S-65c ②b) // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
-  let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) })), flag("sideOnce")); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (S-196l ③)
+  let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }))); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (S-196l ③)
   let noHit = false;
   if (b.hand!.repeat) { const hit = ocs.filter((x) => x.oc.out === "hit"); if (hit.length) { const t = hit.reduce((n, x) => n + x.r.p, 0); ocs = hit.map((x) => ({ ...x, r: { ...x.r, p: x.r.p / t } })); } else noHit = ocs.length > 0; }
   const to = new Map<string, Br[]>(), lost: Split["lost"] = new Map();

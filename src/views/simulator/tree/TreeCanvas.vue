@@ -119,7 +119,7 @@ const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const lit = [{ id: b.id, back: true }, { id: to, back: true }];
   return { key: b.id, arcs, css: spotCss(b.id, lit, [], k) };
 };
-/** (S-201 ③、スイッチ checkCard) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
+/** (S-201 ③) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
 const drawnIds = computed(() => new Set(shown.value.map((b: Box) => b.id)));
 /**
  * (S-201g ⑥、スイッチ lapTwo) 要確認を開いたら、札を付ける箱 (↩ の箱・↩ の先・止まる箱) を隠している重ね・消去の畳みを開く
