@@ -1,5 +1,7 @@
 # 設計図 — シミュのツリー (続き、S-xx の K〜N) の案内
 
+**しまった案内 (12-03 夕)**: 索引の行を `docs/spec/sim-tree.md` の索引へ移したので設計図から `history/` へ移した。今の索引は `sim-tree.md`。
+
 12-03 に辞書と話の紙へ移した。S-xx の今の決まりは `grep -n "S-xx" docs/spec/sim-rules-*.md` で引く。番号は変えていない。
 行き先は主に: K・K2 レシピと L 作り → `sim-rules-recipe.md`、N のカレンシーごとの枝の表 (S-160) と箱の中身の一覧 (S-161) → `sim-rules-hand-table.md`。言葉の正は `sim-dict.md`。
 話の紙 9 枚の一覧・要らないにした 11 個 (この紙の分は S-113)・新しい物を足す手順は `sim-tree.md` (案内の紙)。

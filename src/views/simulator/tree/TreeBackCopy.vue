@@ -1,5 +1,5 @@
 <!--
-  TreeBackCopy.vue — (S-142s の但し書き ②、スイッチ annulBack) 枝の端に描いた ↩ の箱の下に、戻り先の箱 (同じ枠) の次の手の札を写して描く。
+  TreeBackCopy.vue — (S-142s の但し書き ②、スイッチ annulBack) 枝の端に描いた ↩ の箱の下に、戻り先の箱 (同じ枠) の次の手の札を描く (辞書の名前 = 戻り先の手の札、画面の字「同じ枠 (n 段目) の次の手」)。
   色は ↩ の青 (乗せると戻り先へ青の弧。sim-rules-end D15 ⚠7 勧、前は同じ枠の扱いで緑)。写しなので木の中身は持たない。押すとこの ↩ の箱の手を決める窓 = 置いた手はこの箱だけの手 (↩ を外す)、戻り先の箱と下は触らない
   ただし 1 MOD に戻る箱 (toOrigin = copyPickOf が戻り先を返す) は押すと戻り先の手を替え、説明もそう出す (S-28n ④ の例外、オーナー 12-01)。
   (S-142s ②、オーナー 11-28「自動で決まった手を編集する際はその枠だけ決めるって話やろ」。前は戻り先の窓が開き、替えると理想手の道が下ごと消えた)。
@@ -26,8 +26,8 @@ const rows = computed(() => [props.hand.currency, ...props.hand.omens].map((k) =
   <button type="button" data-tree-back-copy :data-back-copy-of="id" :data-back-copy-to="to" class="nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 flex-col items-center gap-0.5 rounded-2xl border-2 border-dashed border-[#5fd0e0]/80 bg-[#0d181a] px-3 py-1 text-[12px] font-semibold text-[#d6f2f6] shadow-[0_0_12px_rgba(95,208,224,0.45)] hover:bg-[#13252a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9fe3b4]"
     :class="off ? '!pointer-events-none' : ''" :style="{ left: `${x}px`, top: `${y}px`, scale: String(inv * CHIP_K), transformOrigin: 'top center', maxWidth: maxW }"
     :title="toOrigin
-      ? tr(`同じ枠 (${step} 段目) の次の手の写し: ${handLabel(hand!)}。押すと戻り先 (${step} 段目) の箱の手を替える`, `Copy of the next craft of the same box (step ${step}): ${handLabel(hand!)}. Click to change the craft of the box it returns to (step ${step})`)
-      : tr(`同じ枠 (${step} 段目) の次の手の写し: ${handLabel(hand!)}。押すとこの箱だけの手を決める (戻り先は変わらない)`, `Copy of the next craft of the same box (step ${step}): ${handLabel(hand!)}. Click to set a craft for this box only (the box it returns to stays as is)`)"
+      ? tr(`同じ枠 (${step} 段目) の次の手: ${handLabel(hand!)}。押すと戻り先 (${step} 段目) の箱の手を替える`, `Same box (step ${step}): next craft: ${handLabel(hand!)}. Click to change the craft of the box it returns to (step ${step})`)
+      : tr(`同じ枠 (${step} 段目) の次の手: ${handLabel(hand!)}。押すとこの箱だけの手を決める (戻り先は変わらない)`, `Same box (step ${step}): next craft: ${handLabel(hand!)}. Click to set a craft for this box only (the box it returns to stays as is)`)"
     @click="$emit('open')" @mouseenter="$emit('hover', true)" @mouseleave="$emit('hover', false)">
     <span data-tree-back-copy-tag class="max-w-full truncate rounded-sm bg-[#5fd0e0]/25 px-1.5 text-[10px] leading-4 text-[#a3e6ef] hover:bg-[#5fd0e0]/45" :title="tr(`押すと ${step} 段目の箱へ寄る`, `Click to go to step ${step}`)" @click.stop="!off && $emit('go')">{{ tr(`同じ枠 (${step} 段目) の次の手`, `Same box (step ${step}): next craft`) }}</span>
     <span v-for="r in rows" :key="r.k" class="flex h-[20px] max-w-full items-center gap-1 whitespace-nowrap"><img v-if="r.icon" :src="r.icon" alt="" class="size-[20px] shrink-0 object-contain" /><span v-else class="size-[20px] shrink-0" /><span class="min-w-0 truncate">{{ r.name }}</span></span>

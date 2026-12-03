@@ -1,10 +1,10 @@
 // シミュのツリーの紙の形の見張り (G-20 の続き・G-46、check-spec-tidy.mjs から呼ぶ。読むだけ)。オーナー 12-03「すすめて」・4 問ともア。
 //   R-1 話の紙 (sim-rules-*.md) の原則は 3 つまで。今 4 つ以上の紙は数を増やした時だけ止める (減らすのは通す)
 //   R-2 原則 1 つは 1 行・文 3 つまで (足した・書き換えた原則だけ)
-//   R-3 例外の表の頭は右の 2 列が「元」「コード」。行のマスの数が頭と同じ・「元」が空でない・「コード」の頭が ○ / 後 / 食 / ×
+//   R-3 例外の表の頭は右の 2 列が「元」「コード」。行のマスの数が頭と同じ・「元」が空でない・「コード」の頭が ○ / 後 / 食 (話の紙の凡例と同じ。× は 12-03 夕に外した)
 //   R-4 例外の表の 1 マスは 250 字まで
 //   R-5 辞書 (sim-dict.md) の「使わない言葉」の表の言葉を話の紙に新しく書いた (紙ごとの数が増えた) ら止める。「」の中・`` の中・通す形は数えない
-//   R-6 索引 (sim-tree.md) の S-xx: 「→ 紙 行」の行き先がその紙の表に無い・「要らない」でないのにどの話の紙の「元」にも無い
+//   R-6 索引 (sim-tree.md。12-03 夕に sim-tree-i2.md・sim-tree-k.md の索引もここへ移した = 全部の番号) の S-xx: 「→ 紙 行」の行き先がその紙の表に無い・「要らない」でないのにどの話の紙の「元」にも無い
 //   R-7 古い 3 枚 (history/sim-tree-1203) の S-xx が、話の紙の行 (「元」の列) にも要らない (scripts/sim-dict-dispo.tsv) にも無い (数えは sim-dict-count.mjs)
 // どれも base から「増えた分」だけ止める (前からある物では止めない)。
 // 使い方: check-spec-tidy.mjs が simRulesCheck({ now, old, changed }) を呼ぶ (now / old = 紙の名前 → 中身)。
@@ -89,7 +89,7 @@ const findAll = (texts, old0, dict = texts.get("sim-dict.md") || "") => {
         if (r.cells.length !== h.length) bad.push(`マスが ${r.cells.length} 個 (頭は ${h.length} 個)`);
         else if (okHead) {
           if (!r.cells[h.length - 2]) bad.push("「元」が空 (S-xx か —)");
-          if (!/^[○後食×]/.test(r.cells[h.length - 1])) bad.push("「コード」の頭が ○ / 後 / 食 / × でない");
+          if (!/^[○後食]/.test(r.cells[h.length - 1])) bad.push("「コード」の頭が ○ / 後 / 食 でない");
         }
         const long = r.cells.find((c) => c.length > LIMITS.cell);
         if (long) bad.push(`マスが ${long.length} 字 (${LIMITS.cell} 字まで。行を分けるか原則を言い直す)`);

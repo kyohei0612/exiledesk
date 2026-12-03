@@ -4,7 +4,7 @@
 
 ## 決まり (正は設計図 docs/spec/sim-dict.md (言葉の辞書)・sim-rules-*.md (話の紙 9 枚、S-xx は `grep -n "S-xx" docs/spec/sim-rules-*.md`)、一覧は案内の紙 sim-tree.md、チュートリアルは docs/spec/tutorial.md の T-xx。ここは番号を指すだけ)
 - 新しい事は G-20。出す前の確かめは R-09・R-18 (作った部長の画面の操作とオーナー、猿は回さない)、確かめの量は G-23b、フルチェックはオーナーの指示の時だけ (足す手順は案内の紙 sim-tree.md)。
-- よく指す番号: G-03・S-20・S-22・S-21・S-60〜S-64・S-81・G-05・S-84・S-110・S-94・S-02・S-100・S-88 (中身は sim-rules-*.md を番号で grep)。
+- よく指す番号: G-03・S-20・S-22・S-21・S-60〜S-64・S-81・G-05・S-84・S-110・S-94l・S-02・S-100・S-88 (中身は sim-rules-*.md を番号で grep)。
 - ゲームの中身 (打てるか・結果・当たり外れ・確率・MOD の文) はエンジンの関数を呼ぶだけで自前で作らない (G-06・G-40)。共有の部品にするかの線は U-01。
 - 組織の回し方・報告は G-26b。
 
@@ -20,7 +20,7 @@
   - tree/ = 木の形と辿り方 (tree-model.ts = 箱と枝・整列、tree-sample.ts = 箱の見本、tree-run.ts = 100 人回し、tree-check.ts = ルート精査、tree-hands.ts = 打つ手と名前)。
   - sim-engine.ts・sim-engine/ = シミュだけが使う計算。持ち主はジン (owners.txt)、ここは呼ぶだけ。
   - auto/ = 順番だけ自動 (計算は解析、呼ぶ側 auto-order*.ts はシミュ)。paste/ = 貼り付けの読み。
-  - htc/ と src/views/htc-craft/ = アプリの旧計算機専用・凍結。Web から import しない、決まりの直しは Web 側だけ (S-113)。
+  - htc/ と src/views/htc-craft/ = アプリの旧計算機専用・凍結。Web から import しない、決まりの直しは Web 側だけ (G-07)。
 - 状態 src/state/simulator/ (木のレシピ tree-recipes)。サーバー server/live/src/sim.ts。
 - チュートリアル・コース: 画面 src/views/tutorial/ (差し込み口 CourseHost.vue)・仕組み src/services/tutorial/・状態 src/state/tutorial/ (判定は course-host.ts 1 か所)・テスト tests/tutorial/。設計図 tutorial.md。
 - 台本: scripts/_tree-*-probe・_sim-formula-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`)、scripts/sim-telemetry.mjs。AI 自動ツリー (設計図の本体には無い、記録は scripts/ai-tree/README.md)。

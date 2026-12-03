@@ -2,7 +2,7 @@
 
 12-03 に辞書と話の紙へ移した。S-xx の今の決まりは `grep -n "S-xx" docs/spec/sim-rules-*.md` で引く (話の紙の例外の表の「元」の列)。番号は変えていない。
 言葉の正は辞書 `sim-dict.md` (1 語 1 意味)。話の紙はその言葉だけで書く。持ち主はシミュ部長。
-元の全文 (12-03 の写し、中身は変えていない) = `history/sim-tree-1203/sim-tree.md` (続きの `sim-tree-i2.md`・`sim-tree-k.md`、目次 `sim-index.md` も同じ所)。それより前の経緯は `history/sim-tree.md`・`history/readme.md` の 12-03 の節。
+元の全文 (12-03 の写し、中身は変えていない) = `history/sim-tree-1203/sim-tree.md` (続きの `sim-tree-i2.md`・`sim-tree-k.md`、目次 `sim-index.md` も同じ所。12-03 夕に 3 枚の 60 行の案内は索引をこの紙へ移して `history/` の `sim-tree-i2-guide-1203.md`・`sim-tree-k-guide-1203.md`・`sim-index-guide-1203.md` へ)。それより前の経緯は `history/sim-tree.md`・`history/readme.md` の 12-03 の節。
 
 ## 話の紙 9 枚 (`docs/spec/`)
 
@@ -15,18 +15,18 @@
 | `sim-rules-end.md` | 箱の行き先と終わり方 (未設定・↩・完成・失敗) |
 | `sim-rules-run.md` | 確かめて回す (最終チェック・整理・100 人回し・結果のまとめ・費用・開く) |
 | `sim-rules-view.md` | 見せ方 (右の列・帯・箱の字・畳む / 隠す・スマホ・不変条件と機能) |
-| `sim-rules-layout.md` | 並べ方 (箱の置き場・線・色・視点、旧 `sim-tree-i2.md`) |
+| `sim-rules-layout.md` | 並べ方 (箱の置き場・線・色・視点、旧 `sim-tree-i2.md`)。色の正は layout E8・E9 (end D15・hand C9 は指すだけ) |
 | `sim-rules-recipe.md` | レシピ (保存・共有・開く・組み直し) と作りの約束 (旧 `sim-tree-k.md` の K・L) |
 
 ## 要らないにした 11 個
 下の番号の索引で「要らない: 訳」の行 (S-27h・S-30c・S-33e3・S-71h・S-72d・S-77・S-94・S-94h・S-142n4・S-149 など)。どの話の紙にも載せない。
 
 ## 不変条件 (旧 ⑤)
-release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足しても親は変わらない・題と見本が合う・名前はデータと同じ・外れの札)。木 ⇄ エンジンの枝の突き合わせ (S-210) と完成形をエミュで試す (S-211 系) は `sim-rules-view.md` の G。
+release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足しても親は変わらない・題と見本が合う・名前はデータと同じ・外れの札)。木 ⇄ エンジンの枝の突き合わせ (S-210) と完成形をエミュで試す (S-211 系) は `sim-rules-view.md` の G。並べ方の守る事は `sim-rules-layout.md` A3 (S-148)。
 
 ## 新しい物を足す手順 (旧 ⑥ を新しい形に言い直した)
 1. 言葉は `sim-dict.md` の物だけ使う。無い言葉・意味が揺れる言葉は先に辞書に 1 行足す (辞書は紙を直すたびに意味を確かめる、オーナー 12-03)。
-2. 話の紙の「原則」で言えない物だけ、その話の紙の例外の表に 1 行足す (# は節の字 + 番号、「元」の列に新しい S-xx、「コード」の列は作るまで ×)。カレンシー・お告げの手なら `sim-rules-hand-table.md` の表に 1 行 (名前は `src/i18n/currency-hover-ja.json` に照らす)。UI・仕様の決めはオーナーの OK (G-20)。
+2. 話の紙の「原則」で言えない物だけ、その話の紙の例外の表に 1 行足す (# は節の字 + 番号、「元」の列に新しい S-xx、「コード」の列は作るまで 後)。カレンシー・お告げの手なら `sim-rules-hand-table.md` の表に 1 行 (名前は `src/i18n/currency-hover-ja.json` に照らす)。UI・仕様の決めはオーナーの OK (G-20)。
 3. 古い紙・今のコードと食い違う物は、その話の紙の「食い違い」の表 (G-xx) に行を足し、オーナーの決めを書く。
 4. 作る。UI はスイッチの下 (G-08)。古いレシピの読み方は `sim-rules-recipe.md` に 1 行。
 5. 出す前は自分で画面の操作で確かめてオーナーの確かめ (R-13) へ (G-21・R-09・R-18)。見張りを全部の見本で回すのはオーナーの指示の時だけ。ただし箱の種類・札の鍵・保存の持ち物を足した時の保存→開き直しの確かめ (`sim-rules-recipe.md` D8、旧 S-104h) と、エンジンの挙動か木の分け方を変えた時の枝の突き合わせ (`sim-rules-view.md` G1、旧 S-210) は指示を待たず先に回す。
@@ -136,8 +136,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-27i | 候補 1 つの消える手は窓でネームドを全部 ☑ したのと同じ | → sim-rules-hand D3・sim-rules-hand D4 |
 | S-28f | 消去もほかの手と同じ決まり 1 本 | → sim-rules-hand D0・sim-rules-hand D3・sim-rules-hand D16 |
 | S-28g | 消去は同じ枠か MOD 1 つまで続け、消去だけの段は札に畳む | → sim-rules-end D12 |
-| S-28n | 消去は最後の一手まで自動で戻す・戻る枝と先に進む枝を分けて描く | → sim-rules-end A1・sim-rules-end D12 |
-| S-28n | ④ 戻る枝はどの手でも箱で描く (消去以外も) | → sim-rules-end A1・sim-rules-end D12 |
+| S-28n | 消去は最後の一手まで自動で戻す・戻る枝と先に進む枝を分けて描く・④ 戻る枝はどの手でも箱で描く (消去以外も) | → sim-rules-end A1・sim-rules-end D12 |
 | S-29 | エッセンスの結果 | → sim-rules-hand C3・sim-rules-hand G1・sim-rules-hand G4 |
 | S-30b | 上限を溢れた狙いは束 (上限はエンジンの決まり) | → sim-rules-hand E25 |
 | S-30c | 棚で打てない訳を 1 行 | 要らない: U-13 を指すだけの行 (決まりの正は U-13。紙 sim-rules-hand の A5 に U-13 で残した) |
@@ -362,3 +361,83 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-211b | エミュで試すはソケットとルーンも載せる | → sim-rules-view G4 |
 | S-211c | 完成形の札に出る物は全部そのままエミュに載せる | → sim-rules-view G5 |
 | S-211d | 「いずれかの元素耐性」はエミュへ渡さない | → sim-rules-view G6 |
+| S-140 | 並べ方は木から 1 つに決まる | → sim-rules-layout A0・sim-rules-layout B4 |
+| S-141 | 段 (縦の置き場) | → sim-rules-layout A1・sim-rules-layout A2 |
+| S-142j | 横幅を詰める並べ方 = 上の段は下を理由に動かさない (案 6、11-13) | → sim-rules-layout C1・sim-rules-layout C2・sim-rules-layout C3・sim-rules-layout C4 |
+| S-142d | 兄弟の順 = 完成への枝が左端、ほかは狙いどおりが左 | → sim-rules-layout B1・sim-rules-layout B2・sim-rules-layout B3・sim-rules-layout B4 ほか |
+| S-142q | 理想手の道を 1 本ずつ同じ列に縦に | → sim-rules-layout C9・sim-rules-layout C10 |
+| S-142k | 完成・最終チェックを押した時に見やすい木へ並べ直す | → sim-rules-layout B5・sim-rules-layout B6・sim-rules-layout B7・sim-rules-layout B8 ほか |
+| S-142l | 組んでいる間に置いた消去の下は「ツリーの形が変わる見込み」 | → sim-rules-layout B9 |
+| S-142r | 理想手 (当たりの道) を先に組む順は 2 段 | → sim-rules-layout B10・sim-rules-layout B11 |
+| S-142p | 理想手のレーンを 1 本ずつ組み、未設定は全部組んだ後に右へ | → sim-rules-layout B10・sim-rules-layout C5・sim-rules-layout C6・sim-rules-layout C7 ほか |
+| S-142w | 横の線は手の札の下の縁と次の段の箱の上の札の間の真ん中 | → sim-rules-layout E2・sim-rules-layout E4 |
+| S-142v | 理想手はまっすぐ | → sim-rules-layout C5 |
+| S-142m | 手の札の中身が 2 つ以上なら 1 つずつ行に | → sim-rules-layout D1・sim-rules-layout D2・sim-rules-layout D3 |
+| S-144 | 線の出入り口 | → sim-rules-layout E1・sim-rules-layout E6 |
+| S-145 | 線の種類ごとの通り道 | → sim-rules-layout E1・sim-rules-layout E3・sim-rules-layout E4・sim-rules-layout E5 ほか |
+| S-145e | 帯の「線」と「メモ」のボタンは出さない | → sim-rules-layout J1 |
+| S-145e2 | 箱の鉛筆 (メモを書く) は出さない | → sim-rules-layout J2 |
+| S-145g | 押している箱を帯から読む口 | → sim-rules-layout J3 |
+| S-145h | 箱から開く「MOD 一覧」 | → sim-rules-layout J5 |
+| S-145i | 次に打つ手の窓の「完成」 | → sim-rules-end B4 |
+| S-145f | 帯の「MOD 一覧」 | → sim-rules-layout J4 |
+| S-146 | 光らせ方 | → sim-rules-layout F1・sim-rules-layout F7 |
+| S-146b | 手の札 (写しの札も) に乗せた時だけ行き先へ弧を描いて照らす・箱に乗せた時は繋 | → sim-rules-layout E3・sim-rules-layout F1・sim-rules-layout F2・sim-rules-layout F3 ほか |
+| S-147a | 視点の表 (どの操作で場所と大きさが変わるか) | → sim-rules-layout I0・sim-rules-layout I1・sim-rules-layout I2・sim-rules-layout I4 ほか |
+| S-142h | 開いた時の寄りと送れる端 | → sim-rules-layout I1・sim-rules-layout I3・sim-rules-layout I10 |
+| S-147 | 段の目印・全体表示 | → sim-rules-layout I13 |
+| S-147o | 100 人回しは視点を動かさない | → sim-rules-layout I16 |
+| S-147d | 縮小は木全体が入る所まで | → sim-rules-layout I14 |
+| S-147b | 開いた後に視点を勝手に戻さない | → sim-rules-layout I5・sim-rules-layout I6 |
+| S-147c | 寄せる時は箱の下の ＋ まで入れる | → sim-rules-layout I11・sim-rules-layout I18 |
+| S-147q | 指の端末では箱の下の ＋ を押しやすく | → sim-rules-layout I19 |
+| S-147e | 手を決めた後は触った箱を画面の同じ場所に | → sim-rules-layout I7・sim-rules-layout I8 |
+| S-147h | 木を変えた後は視点を動かさない | → sim-rules-layout I3・sim-rules-layout I8・sim-rules-layout I9・sim-rules-layout I10 ほか |
+| S-147i | ホイール 1 回は今の大きさの 1 割 | → sim-rules-layout I12 |
+| S-147j | 縮めて押した箱の写しの窓は枠の中に収める | → sim-rules-layout I17・sim-rules-layout I18 |
+| S-147k | 大きさを変えた後は箱を段の札の帯にかぶせない | → sim-rules-layout I15 |
+| S-147m | 段の札の帯の右の線が木の左の端 | → sim-rules-layout H3 |
+| S-147l | 箱へ寄せた後も箱を段の札の帯にかぶせない | → sim-rules-layout I15 |
+| S-147f | 段の番号は横レーンの左に常に出す | → sim-rules-layout A2・sim-rules-layout H1・sim-rules-layout H2 |
+| S-147f3 | PC の札の列は木の面の下で終わる | → sim-rules-layout H3 |
+| S-147g | 倍率の道具に「手」は無い | → sim-rules-layout I20 |
+| S-148 | 守る事 (不変条件、見張りで 0 を数える) | → sim-rules-layout A3 |
+| S-149 | 作り | 要らない: 作りの置き場の札だけ (中身は S-140)。書いてある継ぎはぎの関数はもうコードに無い |
+| S-100 | レシピは消さない | → sim-rules-recipe A0・sim-rules-recipe E10・sim-rules-recipe E11 |
+| S-100b | 保存したレシピは人が保存し直すまで変わらない (11-18 夜) | → sim-rules-recipe A1・sim-rules-recipe A2・sim-rules-recipe A3 |
+| S-100c | レシピへ書くのは人が押した保存だけ (12-02) | → sim-rules-recipe A0・sim-rules-recipe A4・sim-rules-recipe A5・sim-rules-recipe A6 ほか |
+| S-101 | 共有は短い URL (/r/) | → sim-rules-recipe A8・sim-rules-recipe B1 |
+| S-101b | 保存は 15 個まで・保存していない木の共有は聞く (11-17) | → sim-rules-recipe A9・sim-rules-recipe A10・sim-rules-recipe A11・sim-rules-recipe B2 ほか |
+| S-101c | 保存の枠が一杯の時に黙らない (11-18) | → sim-rules-recipe A11・sim-rules-recipe A12・sim-rules-recipe A13 |
+| S-101c2 | 大きな木の共有で黙らない (11-27) | → sim-rules-recipe B4 |
+| S-102 | シェアのカード絵の値 | → sim-rules-recipe B5 |
+| S-103 | 共有の URL はタップ 1 回で木へ | → sim-rules-recipe B6 |
+| S-103b | 開発版の共有は開発版へ・本番で読めない手は知らせる | → sim-rules-recipe B7・sim-rules-recipe B8 |
+| S-103c | 読めないレシピの URL は一言出す | → sim-rules-recipe B9 |
+| S-104 | 保存の正は打ち方 | → sim-rules-recipe D1・sim-rules-recipe D3 |
+| S-104b | 組み上がった木の写しも持つ (開く速さ、11-10) | → sim-rules-recipe C2・sim-rules-recipe C3・sim-rules-recipe C4・sim-rules-recipe C10 ほか |
+| S-104c | 置いた順の記録 (11-14) | → sim-rules-recipe D6 |
+| S-104d | デイリーの順位から開く木は提出した時の写しで (11-16、D-50h) | → sim-rules-recipe C1 |
+| S-104e | 古いレシピは写しのまま見るだけ (11-16) | → sim-rules-recipe C5・sim-rules-recipe C7・sim-rules-recipe C8 |
+| S-104g | 古いレシピは保存したまま開き、組み直しは人が選ぶ (11-18 夜) | → sim-rules-recipe C2・sim-rules-recipe C5・sim-rules-recipe C6・sim-rules-recipe C7 ほか |
+| S-104h | 新しい箱の種類・数え方を足す時の確かめの表 (11-30) | → sim-rules-recipe D8 |
+| S-105 | 写しが使えない時は開く時に組み直す | → sim-rules-recipe C2・sim-rules-recipe E1・sim-rules-recipe E2・sim-rules-recipe E3 |
+| S-106 | 決めは道の札で箱に結ぶ | → sim-rules-recipe E4・sim-rules-recipe E5 |
+| S-106b | 決めの無い箱は隣の札の決めを読まない (11-12、11-23 に広げた) | → sim-rules-recipe E6 |
+| S-107 | 組み直しで増えた枝・消えた枝 | → sim-rules-recipe E7・sim-rules-recipe E8・sim-rules-recipe E9・sim-rules-recipe E11 ほか |
+| S-107b | 今の木に札の無い前の版の決めは外して開く | → sim-rules-recipe E10 |
+| S-107c | 開いた木に残った打てない手は箱に出す (11-07) | → sim-rules-recipe E15 |
+| S-107c2 | アストリッドの創造性を先に差せば打てる手には、そう添える (11-23) | → sim-rules-recipe E16 |
+| S-107d | 前の版の余った印は開いた時に黙って外す (11-14) | → sim-rules-recipe E13 |
+| S-108 | 保存の形は v1 から 1 段ずつ | → sim-rules-recipe D4 |
+| S-109 | 保存の持ち物の分け (17 項目) | → sim-rules-recipe D2 |
+| S-110 | シミュに自我はいらない | → sim-rules-recipe F1 |
+| S-111 | 1 つの判定は 1 か所 | → sim-rules-recipe F2 |
+| S-112 | 新しい状態は先に形・表示・名前へ | → sim-rules-recipe F3 |
+| S-113 | 決まりの直しは Web 側だけ | 要らない: G-07 (アプリは凍結、Web だけ直す) と同じ |
+| S-114 | 自分の木を持ち込む帯の印 `data-tree-own` | → sim-rules-recipe F4 |
+| S-114b | 開発版で木の置き場の部品が変わったらページごと読み直す (11-29) | → sim-rules-recipe C11 |
+| S-28h2 | 重ねて隠した兄弟の枠の中の箱へ戻る ↩ (11-29) | → sim-rules-recipe G1 |
+| S-197x | ツリーの手の記録 (開発版だけ) | → sim-rules-recipe D7 |
+| S-160 | カレンシーの手の枝は下の表が正 | → sim-rules-hand-table A0・sim-rules-hand-table A1・sim-rules-hand-table A2・sim-rules-hand-table A3 ほか |
+| S-161 | 箱の比べに入れる物・入れない物 | → sim-rules-hand-table B0・sim-rules-hand-table B1・sim-rules-hand-table B2・sim-rules-hand-table B3 ほか |
