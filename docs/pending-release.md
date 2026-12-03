@@ -10,6 +10,8 @@
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
 
+済み (2026-12-04、v0.1.864、最終チェック長、オーナー 12-04 未明「一旦出し切っておk」、ブラック 262): release eeff28b72 = スイッチ 8 つを RELEASED へ (simLeftSmall・fracMarkTitle 258b28b80・4de9e39c0 / orAimSample 715c5da3a / sameBoxWord・runSumTight 0c64fa4fc / copyRowAlign da9e008f4 / fluxOnly 29574a127・eleNoFlux)・デイリーのクラフトボックスの投稿の断り D-20d を外す (f79a69bab、サーバー server/live を Web の前に出した)・シミュの決まりの機械管理 (動きは同じ) と片付け。FLAGS に 6 行、as Flag を外した。更新内容 日英 3 行
+
 済み (2026-12-03、v0.1.863、オーナー 12-03 夜「だそうか？」、ブラック 262): release bfbee0c94 = シミュの木の低ティアの箱 (要望 8ae7e05d、スイッチ lowTierNet を RELEASED へ、S-33g ⑤⑨ G12b、7964d0c87・1a272f21c・44db5fcc1・f48d6e3a1・ab9ea865e)・エッセンス + フラックスの混沌耐性を完成形に (スイッチ essChaosHit を RELEASED へ、S-31h ⑦、7964d0c87・03c32d803・e40b054ab)。as Flag を外した。更新内容 日英 1 行。web の Version 73ad39bc、本番の入口 web-Bezn7cd4.js に 0.1.863。
 済み (2026-12-03、v0.1.862、オーナー 12-03 夜「A」、ブラック): release ec52b95f9 = シミュの木の低い倍率 (20% より下) で箱を簡単な四角に描いてドラッグを軽く (61eed7144、スイッチ treeLod を RELEASED へ、sim-rules-layout I21。540 箱の木のドラッグ 1 コマ 84 → 29 ms)。更新内容 日英 1 行。
 
