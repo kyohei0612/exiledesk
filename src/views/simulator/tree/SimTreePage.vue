@@ -228,7 +228,7 @@ function skipChaos(): void { const id = panel.value!.id, data = s.data.value; if
 /** 下の＋を押した = 打つ手の棚を開き、同時にツリーの箱をつなげる / つなげないで色分けする (箱を押せばそこへつなぐ、棚で選べば新しい箱) */
 /** 箱の × = この箱を作った手 (親の手) を消す。結果の箱すべてとその下も消え、親は手を選び直せる形に (10-27 オーナー、TreeBox の rm) */
 function removeHandOf(id: string): void { const p = doc.value.boxes[id]?.parent; if (!p) return; const ms = foldMirrors(doc.value, p, stripFolds(doc.value)); /* (S-28h ④) 畳んだ兄弟の同じ場所の手も消す */ askLane(doc.value, p, (d) => clearHandAt(d, p), () => { simOp("remove-hand"); t.edit((d) => { clearHandAt(d, p); for (const m of ms) if (d.boxes[m]?.hand) clearHandAt(d, m); }); }); }
-function startLink(b: Box): void { simOp("plus"); panel.value = { kind: "hand", id: b.id }; } // 打つ手の重ね窓 (戻り先へは窓の「既にある箱へ戻す」か＋の引っ張り)
+function startLink(b: Box): void { simOp("plus"); panel.value = { kind: "hand", id: b.id }; } // 打つ手の重ね窓 (＋ は押すだけ。引っ張って ↩ を付ける動きは 12-03 に消した、sim-rules-end D5)
 /** 縮めて見ている時に押した箱の編集のポップアップ (use-tree-pop.ts) */
 const { pop, popEl, popStyle, popDo, popBoxH } = useTreePop(doc, v);
 // シミュの操作の流れ (オーナー「シミュは全部監視」、web/sim-trail): 手の窓を開いた (下の ＋・打つ手の札のどちらからでも)
@@ -257,19 +257,17 @@ function addHitWith(b: Box, a: Aim, at?: { x: number; y: number }): void {
 function onAim(b: Box): void { if (b.out === "start") t.startPage.value = true; else panel.value = { kind: "aim", id: b.id }; }
 /**
  * 横の ＋: 選ぶ窓を開くだけ。選んで決めた時に初めて箱を足す (pickAim → addHitWith)。閉じる・Esc・枠の外では何も足さない
- * (10-26 夜オーナー: 押しただけで「＋ 付く MOD を選ぶ」の箱が足され、キャンセルしても残った)。
- * 引っ張って既にある箱へつないだ時は箱を足してつなぐだけで欄を出さない (オーナー 10-22「つなげた時も…表示される。意味が分からないので出さなくて OK」)
+ * (10-26 夜オーナー: 押しただけで「＋ 付く MOD を選ぶ」の箱が足され、キャンセルしても残った)。引っ張って既にある箱へつなぐのは 12-03 に消した
  */
-function onAddHit(b: Box, at?: { x: number; y: number }, link?: string): void {
-  simOp(link ? "set-back" : "side-plus");
-  if (!link) { panel.value = { kind: "aim", id: b.id, add: at ? { at } : {} }; return; }
-  t.edit((d) => { const made = addHit(d, b.parent!, b.id); if (made) { S().tidyOf(d); setBack(d, made, link); } });
+function onAddHit(b: Box, at?: { x: number; y: number }): void {
+  simOp("side-plus");
+  panel.value = { kind: "aim", id: b.id, add: at ? { at } : {} };
 }
 function onDone(b: Box): void { const on = !b.done; t.edit((d) => setDone(d, b.id, b.done ? null : "main")); if (on && doc.value.boxes[b.id]?.done === "main") tidyNow(); } // 完成を押した時は見やすい木へ (S-142k)
 /** 失敗 (ここで終わり) の印を付ける・外す  */
 function onFail(b: Box): void { t.edit((d) => setDone(d, b.id, b.done === "fail" ? null : "fail")); } // 押した箱だけ (兄弟枠へは写さない、S-190d ②)
 // ルート精査 (押した時に始める、use-tree-check.ts)
-const { issues, issuesOpen, shown: issuesShown, issuesFold, checking, progress, passed, onCheck, issueOf, confirms, acked, confirmLeft, ack } = useTreeCheck(doc, () => !t.needBase.value && !t.goalInline.value && !viewPhone.value && !t.loading.value, () => ({ price: runPrice(t.treePrice), startCost: t.startPrice() }), handName);
+const { issues, issuesOpen, shown: issuesShown, issuesFold, checking, passed, onCheck, issueOf, confirms, confirmLeft } = useTreeCheck(doc, () => !t.needBase.value && !t.goalInline.value && !viewPhone.value && !t.loading.value, () => ({ price: runPrice(t.treePrice), startCost: t.startPrice() }), handName);
 // 穴の表示のオフは今のタブの間だけ (タブを替えると見せる、10-25)
 watch(() => t.active.value, () => { issuesShown.value = true; });
 /** 穴の一覧の窓を開く (箱の !・札の横の ▾。光が消えていれば一緒に点ける) */
@@ -287,8 +285,7 @@ const holeN = computed(() => jt.unset.value.length); // 数えは tree-unset 1 �
 // 数は開き終えた後の組み直しで書かれ、#recipe からの開きでは loading が替わらない事もあるので、数そのものを見る (11-14 デザイン 8: ワンドで midDropped 2 なのに openIssues が null)
 watch(() => doc.value.midDropped, (n) => { noteOpenHealth({ midUnset: n ?? 0 }); }, { immediate: true });
 // 1 人目の歩き: 始めに描いている木が全部入る大きさへ、歩きの間は動かさない、回し終わったら押す前の視点へ (S-147o)
-const tr100 = useTreeRun(doc, t.startPrice, t.treePrice, (id) => goIssue(id), (_id, i) => { if (!i) void v.walkFit(); });
-watch(() => tr100.running.value, (on) => { if (!on) void v.walkBack(); });
+const tr100 = useTreeRun(doc, t.startPrice, t.treePrice, (id) => goIssue(id));
 /** 最終チェックのボタン: 人を回さず木の枠を辿る精査だけ (11-11 オーナー「何人か回してるよね。やめさせてくれ。普通に全枠2周して未設定やバグないかのチェックが最終チェックだ」、S-201 ②。前は精査の後に試しの 30 人を回していた) */
 async function onTest(): Promise<void> {
   tidyNow(); // 最終チェックを押した時も見やすい木へ (S-142k)。整理で未設定が出たらそこで止め、全部決まったら押し直さずに続ける (S-190・S-190c)
@@ -322,11 +319,7 @@ const busy = computed((): { text: string; n?: number; of?: number } | null => {
   const r = cur.value?.rv.run.value;
   return r ? { text: tr("読み込み中", "Loading"), n: r.n, of: r.of } : t.baseCostBusy.value ? { text: tr("始まりの値段を計算中", "Pricing the start") } : null;
 });
-const checkBusy = computed((): { text: string; n?: number; of?: number } | null => {
-  if (!checking.value) return null;
-  const p = progress.value;
-  return !p ? { text: tr("精査の準備中", "Preparing") } : p.phase === "walk" ? { text: tr("5 人を辿っている", "Walking runs"), n: p.n, of: p.of } : { text: tr("30 人を回している", "Running"), n: p.n, of: p.of };
-});
+const checkBusy = computed((): { text: string } | null => (checking.value ? { text: tr("最終チェック中…", "Final check running…") } : null));
 async function goIssue(id: string): Promise<void> { if (!doc.value.boxes[id]) return; const at = S().sf.shownUp(id); await S().sf.openFor(at); const to = S().bd.drawnId(at); await v.reveal(to, true); if (confirmFocus.value) { await confirmOpening.p; void v.tagsInView(to); } } // (S-201 ④ ア) 要確認の照らしの札が右で切れたら左へ送る // (S-72h) 描かない箱は描く一番近い親へ // 箱の無い要確認 (S-89c ③) は寄らない
 /** 整列して、全体に合わせる (1 つ戻すで元の並びへ)。出ている面の木・高さ・札の幅・並べの控えで */
 function tidyNow(): void { const c = S(); tidyView(c.doc, c.measureBox, c.chipNatural, c.kept); }
@@ -345,9 +338,8 @@ function onKey(e: KeyboardEvent): void {
   // 乗せた時の印 (合流の線の光) は消す (10-27 オーナー「ホバーのカードも一旦出さなくていい」)
   if (e.key === "Escape" && !e.defaultPrevented && cur.value) { cur.value.cardBox.value = null; cur.value.hoverBox.value = null; }
 }
-// ＋の選び・戻り先選び・全画面の Esc は共通の useDismiss の積み (U-21: 一番後に開いた 1 つだけ。箱の重ね窓 panel は上の useDismiss。前はここで自前に順を決め、足りない所の一覧と一緒に 2 つ閉じていた)
+// 全画面の Esc は共通の useDismiss の積み (U-21: 一番後に開いた 1 つだけ。箱の重ね窓 panel は上の useDismiss。前はここで自前に順を決め、足りない所の一覧と一緒に 2 つ閉じていた)
 const escOff = (f: () => void) => (): void => { if (cur.value) { cur.value.cardBox.value = null; cur.value.hoverBox.value = null; } f(); };
-useDismiss(() => !!cur.value?.plus.value, [], escOff(() => { S().plus.value = null; }), { escOnly: true });
 useDismiss(() => !!full.value, [], escOff(toggleFull), { escOnly: true });
 onMounted(() => window.addEventListener("keydown", onKey));
 onMounted(() => { if (viewWidth.value && !PHONE_GOAL) resumeTree(); else openTreeFirst(); }); // 白紙ならベース選びのページから (tree-open-first.ts)。見るだけの 1 画面は進まず案内 (S-94f)
@@ -418,7 +410,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
           <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
         </span></Teleport>
         <!-- (S-94k3、barOne) 回している間・押した後に出る物は 1 行目の割合の札のすぐ右から左詰め (右端に寄せない = 「回している n/100」と同じ所、最終チェック5 #1)。合格の札の置き場 data-tree-bar-pass は TreeRunBar より先に描く (Teleport で移すと TreeRunBar が置き場を見つけられず更新が止まった) -->
-        <span v-if="barO && !t.needBase.value" data-tree-bar-right class="flex min-w-0 flex-[1_1_0%] items-center justify-start gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" /><TreeRunSum fit hold class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span>
+        <span v-if="barO && !t.needBase.value" data-tree-bar-right class="flex min-w-0 flex-[1_1_0%] items-center justify-start gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" /><TreeRunSum fit hold class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" /></span>
       </div>
       <!-- 帯は 1 行 (10-26 夜オーナー「1 行で表示させてくれ」「必要なのは下段」「テストで回すと 100 人で回すは上の枠内上部でおけ」): 穴チェック・足りない所・100 人回す・結果、タブ、道具。
            幅で形を変えない (字を短くしない・隠さない)。入らない幅は帯の中を横に送る (11-08 夜オーナー「pxみじけーやつは苦労させろ精神」、S-94g)。名前・保存・レシピは右の列の完成形の窓の下。ベースが無い空の形の間は「レシピ ▾」と「メモ」だけ (10-23 オーナー) -->
@@ -430,14 +422,14 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <div data-tree-bar-scroll class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:thin]" :class="barR ? 'max-w-full shrink-0 !flex-wrap gap-y-1 !overflow-visible' : 'flex-[0_1_auto] !flex-wrap gap-y-1 !overflow-visible'">
         <template v-if="!t.needBase.value">
           <TreeRunBar :pass-to="barR ? '[data-tree-bar-pass]' : undefined" v-model:report="t.reportOpen.value" :result="tr100.result.value" :running="tr100.running.value" :ready="!!s.data.value && !checking" :test="{ busy: checking || jt.busy.value, passed, holes: holeN, shown: issuesOpen, confirm: confirmLeft }" :tidy="{ step: jt.step.value, unset: holeN, guide: jt.guide.value, busy: jt.busy.value, empty: jt.empty.value, finalLit: jt.finalLit.value }" @tidy="jt.press" @tidy-back="jt.back" :halted="tr100.halted.value" :drive="tr100.test.value" :stopped="tr100.stopped.value" :planned="tr100.planned.value" @test="onTest" @holes-on="openIssues" @list="onTopUnset" @run="(few) => tr100.run({ few })" @go="goIssue" />
-          <TreeRunSum v-if="!barR" class="shrink-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" />
+          <TreeRunSum v-if="!barR" class="shrink-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" />
         </template>
         <!-- ベースが無い空の形でも、ほかの木があればタブを出す (前の木へ戻れない行き止まりだった、10-24 夜オーナー「一方通行が多い」) -->
         <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" compact no-mod :no-add="barR" :class="'shrink-0'" @switched="onSwitched" />
         </div><span v-show="barO" data-tree-bar-tools-at class="contents" />
         <!-- (S-94k2・S-94k3、barRight・barOne) 押した後に出る物 (合格の札・歩き / 結果の文・飛ばす・中止・結果のまとめ) は 2 行目の右端に寄せる。文は … で切り、ボタンは切らない -->
         <span v-if="barR && !barO && !t.needBase.value" data-tree-bar-right class="ml-auto flex min-w-[16rem] flex-[1_1_0%] items-center justify-end gap-1.5"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" />
-          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :walk="tr100.walk.value" :test="tr100.test.value" @go="goIssue" @skip="tr100.skipWalk" @stop="tr100.stop" /></span>
+          <TreeRunSum fit class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" /></span>
         <!-- 戻す・やり直し・白紙は送りの外 (いつも見える。1280 未満の窓で送りの後ろに隠れた、猿 21 11-16) -->
         <span v-if="!barR" class="flex shrink-0 items-center"><TreeTabs mod-only /></span>
         <span v-if="!barR" ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
@@ -455,7 +447,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <!-- ベースが無い時の空の形 (白紙の木でベースを選ばずに閉じた時): 木は出さず真ん中に「ベースを選ぶ」1 つ (10-23 オーナー、use-tree の needBase) -->
         <div v-if="t.needBase.value" data-tree-need-base class="absolute inset-0 z-30 flex items-center justify-center bg-[#0c0a08]">
           <button type="button" data-tree-pick-base class="g-btn" @click="t.goalPage.value = 1">{{ tr("ベースを選ぶ", "Choose a base") }}</button>
-        </div><TreeUnsetBar v-if="!t.needBase.value && issuesShown" :issues="jt.shownIssues.value" :n="holeN" :doc="doc" :confirms="confirms" :acked="acked" @go="goIssue" @hand="(id) => { void goIssue(id); panel = { kind: 'hand', id }; }" @ack="ack" />        <!-- 0 完成形の設定の札 (木の箱にせず、木を送っても見える左上。10-23 オーナー)。スイッチ goalCard で完成形のアイテム枠 (10-25 オーナー)。木は札 1 本分 (44px) 下から描く (畳んだ札が下の箱を隠した、10-26 ブラック 12 代目) -->
+        </div><TreeUnsetBar v-if="!t.needBase.value && issuesShown" :issues="jt.shownIssues.value" :n="holeN" :doc="doc" :confirms="confirms" @go="goIssue" @hand="(id) => { void goIssue(id); panel = { kind: 'hand', id }; }" />        <!-- 0 完成形の設定の札 (木の箱にせず、木を送っても見える左上。10-23 オーナー)。スイッチ goalCard で完成形のアイテム枠 (10-25 オーナー)。木は札 1 本分 (44px) 下から描く (畳んだ札が下の箱を隠した、10-26 ブラック 12 代目) -->
         <!-- ページの zoom を枠だけ打ち消す (中は実質 1 倍。Vue Flow の座標とマウスが揃う、use-tree-flow.ts)。格子は Vue Flow の送りと倍率に合わせる。ホイールは決まった段へ 1 段ずつ (use-tree-flow の onWheel) -->
         <!-- 描き面 (Vue Flow と箱・線・札・回した層・段の札、TreeCanvas.vue)。スイッチ tabKeep の中は一度開いたタブごとに 1 枚、隠れた面は止めて残す (S-09c)。v-show は外の枠に (部品に付けると替えるたびに面を描き直す) -->
         <div v-for="k in alive" :key="k" v-show="k === liveKey" class="contents" :data-tree-tab-key="k"><TreeCanvas :tab-key="k" :page="pageCtx" /></div>
@@ -468,7 +460,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <div v-if="pop && doc.boxes[pop]" ref="popEl" data-tree-pop class="absolute z-30 w-max rounded-2xl border border-white/10 bg-[#0c0a08]/95 p-3 pb-12 pr-7 shadow-[0_10px_30px_rgba(0,0,0,0.7)]" :style="popStyle">
           <div class="relative" :style="{ width: `${BOX_W}px`, height: `${popBoxH}px` }">
             <TreeBox :box="doc.boxes[pop]!" :x="0" :y="0" :removable="!!doc.boxes[pop]?.parent" :selected="true" :back-label="backLabel(doc.boxes[pop]!)" :issue="issueOf(doc.boxes[pop]!)" :bands="S().bd.bandsFor(pop)" @quit="popDo((x) => S().bd.onQuit(x))"
-              @drag="() => {}" @band="(id) => popDo(() => (panel = { kind: 'hand', id }))" @aim="popDo((_, b) => onAim(b))" @plus="(k) => popDo((_, b) => (k === 'side' ? onAddHit(b) : startLink(b)))" @remove="popDo((id) => removeHandOf(id))"
+              @drag="() => {}" @band="(id) => popDo(() => (panel = { kind: 'hand', id }))" @aim="popDo((_, b) => onAim(b))" @plus="() => popDo((_, b) => startLink(b))" @remove="popDo((id) => removeHandOf(id))"
               @clear-back="t.edit((d) => clearBack(d, pop!))" @done="popDo((_, b) => onDone(b))" @fail="popDo((_, b) => onFail(b))"
               @note="popDo((id) => (panel = { kind: 'note', id }))" @base="popDo(() => (t.goalPage.value = 1))" @issue="popDo(() => openIssues())" @back-go="popDo((_, b) => goBack(b))" />
           </div><TreeBoxModBtn :box-id="pop" class="absolute bottom-2 right-2" @opened="pop = null" />

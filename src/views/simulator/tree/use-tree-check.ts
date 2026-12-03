@@ -4,7 +4,7 @@
 import { computed, ref, triggerRef, watch, type Ref } from "vue";
 import { pruneBacks } from "../../../services/simulator/tree/tree-shape";
 import { markStill } from "../../../services/simulator/tree/tree-sample";
-import { checkTreeAsync, unsetIssues, type CheckIssue, type CheckPrice, type CheckProgress } from "../../../services/simulator/tree/tree-check";
+import { checkTreeAsync, unsetIssues, type CheckIssue, type CheckPrice } from "../../../services/simulator/tree/tree-check";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { fractureMarks, startOf, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -83,17 +83,13 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
   /** 一覧を畳んで見出しだけ (行を押して箱へ寄った時。帯が箱を隠した、10-22 白紙から組んだ試し) */
   const issuesFold = ref(false);
   const checking = ref(false);
-  /** 精査の進み (くるくるの一言「精査中 12/30」、10-22 オーナー「ローディング画面を出さないとバグってるのか分からない」) */
-  const progress = ref<CheckProgress | null>(null);
   const routeKey = computed(() => routeKeyOf(doc.value));
   /** 未設定の無かった道の形 (今の形と同じ間だけ合格) */
   const passedKey = ref<string | null>(null);
-  /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) と「このままでいい」を押した物の鍵。押した物は木を変えても同じ顔ぶれの間は見たまま */
+  /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin)。「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・G-01) */
   const confirms = computed(() => (checkedKey.value === routeKey.value ? confirmGroups(doc.value, issues.value, nameOf) : []));
-  const acked = ref<ReadonlySet<string>>(new Set());
-  const confirmLeft = computed(() => confirms.value.filter((g) => !acked.value.has(g.key)).length);
-  const ack = (key: string): void => { acked.value = new Set([...acked.value, key]); };
-  /** 合格 = 未設定が無い + 要確認を全部見た (案 B、要確認の間は「100 人回す」が灰色) */
+  const confirmLeft = computed(() => confirms.value.length);
+  /** 合格 = 未設定が無い + 要確認が 0 (要確認の間は「100 人回す」が灰色) */
   const passed = computed(() => passedKey.value === routeKey.value && !confirmLeft.value);
   /** 穴を見せる (帯の札のスイッチ、既定はオン) */
   const shown = ref(true);
@@ -108,17 +104,17 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
     checking.value = true;
     const key = routeKey.value;
     checkedKey.value = key;
-    issues.value = []; // 穴は辿った人から順に足す (10-22 オーナー「読み込みながら徐々に出す」)
-    await new Promise((r) => setTimeout(r, 30)); // 「穴チェック中」を先に出す
+    issues.value = [];
+    await new Promise((r) => setTimeout(r, 30)); // 「最終チェック中…」を先に出す
     try {
       lastRun = null;
       const price = priced?.();
-      const now = [...(await checkTreeAsync(d, doc.value, (p) => { progress.value = p; issues.value = p.partial; }, price, (run) => { if (price) lastRun = { key, startCost: price.startCost, run }; })), ...orphanIssues(doc.value)];
+      const now = [...(await checkTreeAsync(d, doc.value, price, (run) => { if (price) lastRun = { key, startCost: price.startCost, run }; })), ...orphanIssues(doc.value)];
       issues.value = now;
       // 合格 (100 人回せる) を止めるのは未設定 (知らせ 7 種類も、end A8)。数えは帯・鍵と同じ tree-unset 1 つ
-      if (!unsetIds(doc.value, now).length && key === routeKey.value) passedKey.value = key; // 要確認 (スイッチ stopConfirm で移した止まりも) は「このままでいい」で見る (confirmLeft)
+      if (!unsetIds(doc.value, now).length && key === routeKey.value) passedKey.value = key; // 要確認 (スイッチ stopConfirm で移した止まりも) は直すまで合格にしない (confirmLeft)
     } finally {
-      checking.value = false; progress.value = null;
+      checking.value = false;
     }
   }
   /** 穴チェックのボタン (記録の印は 1 押し 1 回、10-25 オーナー「回すボタンに記録足して」) */
@@ -129,5 +125,5 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
   const shownIssues = computed(() => nowIssues.value);
   // 箱の赤い ! は未設定だけ (要確認は下の帯の黄色い札とカード、S-201 ③)
   const issueOf = (b: TreeBox): string | null => (!shown.value ? null : nowIssues.value?.filter((x) => x.boxId === b.id && !isConfirm(x)).map((x) => x.text).join(" / ") || null);
-  return { issues: shownIssues, issuesOpen, shown, issuesFold, checking, progress, passed, runCheck, onCheck, issueOf, checkRun: (): CheckRun | null => lastRun, confirms, acked, confirmLeft, ack };
+  return { issues: shownIssues, issuesOpen, shown, issuesFold, checking, passed, runCheck, onCheck, issueOf, checkRun: (): CheckRun | null => lastRun, confirms, confirmLeft };
 }

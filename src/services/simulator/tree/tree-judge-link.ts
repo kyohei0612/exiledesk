@@ -43,13 +43,13 @@ export function straightUp(doc: TreeDoc, id: string, t: string): boolean {
 }
 
 /**
- * t が id の上 (先祖) で、t から id までの手に品質・ルーンだけを変える手 (カタリスト・ルーン) があるか (S-51d の例外)。品質を枠に入れないので (S-60b)
- * その前後は同じ中身に見えるが、人の品は品質・ルーンが違う。戻すと上の手 (カタリストなど) を打ち直す輪になり、後の箱の人の決めた手が消える
+ * t が id の上 (先祖) で、t から id までの手に品質を上げる手 (カタリストなど) があるか (sim-rules-end D10・S-51d の例外)。品質を枠に入れないので (S-60b)
+ * その前後は同じ中身に見えるが、人の品は品質が違う。戻すと上の手 (カタリストなど) を打ち直す輪になり、後の箱の人の決めた手が消える
  * (11-08 夜、消去の木 ownerAnnul1: カタリストの後のカオス + 削減の結果を 2 つ上のエッセンスの箱へまとめ、38 → 16 箱・100 人が上限まで回った)
  */
 export function qualityBetween(doc: TreeDoc, id: string, t: string, j?: Judge): boolean {
   let q = false;
-  // (スイッチ catBack、自動の ↩ だけ = j を渡す所) 挟むカタリストで id の品の品質がもう上限 (同じ種類) か使い切った (0) なら挟んでいないと見る。ルーンは今のまま (S-51d、11-18 オーナー「Bダッシュね」)
+  // (スイッチ catBack、自動の ↩ だけ = j を渡す所) 挟むカタリストで id の品の品質がもう上限 (同じ種類) か使い切った (0) なら挟んでいないと見る (S-51d、11-18 オーナー「Bダッシュね」)
   const skip = j?.catSkip ? j.catSkip.bind(j) : null;
   for (let p = doc.boxes[doc.boxes[id]?.parent ?? ""]; p; p = doc.boxes[p.parent ?? ""]) {
     if (p.hand && ((effectOf(p.hand.currency) === "quality" && !skip?.(id, p.hand.currency)))) q = true;
@@ -152,9 +152,8 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const earlier = (t: string): boolean => (ip && onPath(t) !== onPath(id) ? onPath(t) : cmp(t, id) < 0);
   // (スイッチ wayJoin、S-51d) 次に打つ手で分けるのは同じ親の箱だけ。別の道 (親が違う) から来た同じ中身は、次の手が違っても前の箱 (幹) へまとめ、幹の手を使う
   // (オーナー 11-25「全く同じ付き方の箱はたとえそのルートが違う付き方でも箱はまとめるべき」。r/d-aa2aed0aab 10 段目の上級の高貴 / 完全の高貴)
-  // (S-28m、スイッチ lastOneHand) 消去の最後の 1 つの箱は人が置いた手なので、別の道でも同じ手の箱にだけ重ねる (前は手の違う幹 = 品質のエッセンスの箱へ畳まれ、置いたカオスが消えた)
   // (スイッチ veilSame) 発現のさせ方だけが違う骨の手は別の道でも重ねない = 下の形が違い、下の人の決めを幹へ移せず落ちた (要望 3f7043fc: 開き直すとアビスの骨の 2 箱が 1 つになり下の手 2 つが落ちた)
-  // (スイッチ annulBack) 一番下の段に限らず、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
+  // (スイッチ annulBack、sim-rules-end D4) 一番下の段に限らず (前の S-28m lastOneHand「最後の 1 つの箱だけ」は撤回)、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
   const own = annulBackOn() && ownAnnulOut(doc, id);
   const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !own &&!(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;

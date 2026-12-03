@@ -42,8 +42,6 @@ const splitGoneText = (): string => tr("この分かれ目の行き先が消え�
 /** text = 1 行の要約、detail = 開いた時だけ出す詳しい文 (止まりの訳、11-08) */
 export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string; /** (catBack) 戻った人が止まる箱 (戻り先から下の触媒のお告げの手) */ stopAt?: string; /** (loop、sim-rules-run B9) 先にある一番浅い未設定の箱 */ unsetAt?: string }
 
-/** 精査の進み (walk = 5 人を辿る、run = 30 人回す) */
-export interface CheckProgress { phase: "walk" | "run"; n: number; of: number; /** ここまでに見つかった穴 (辿った人から順に足す、10-22 オーナー「読み込みながら徐々に出す」) */ partial: CheckIssue[] }
 /** 手も戻りも完成も無い箱の文 (holds = 完成の狙いが全部そろっている) */
 // 文は「何が起きているか。何をすればよいか」の 2 文 (11-08 オーナー「普通に日本語がいみわからんな要約の」→ 案に「それでおｋ」)
 // 戻る箱 (② 用語の「戻る箱の表」) は戻り先が未設定の時だけ数え、完成・失敗のボタンを出さない (S-54) ので、戻り先を先に決める文 (F1、12-02)
@@ -101,21 +99,14 @@ export function checkTree(data: PatchData, doc: TreeDoc): CheckIssue[] {
   const g = checkSteps(data, doc);
   for (;;) { const r = withTreeTune(doc, () => g.next()); if (r.done) return r.value; }
 }
-/**
- * ルート精査を 1 人ずつ区切って回し、間に画面を返す (くるくるが回り「精査中 12/30」が出る、10-22 オーナー「ローディング画面を出さないとバグってるのか分からない」)。
- * 中身は checkTree と同じ。木の設定 (tune) は 1 区切りごとに包む
- */
 /** 精査の 30 人を穴チェックの走行に使い回す時の値段 (S-71b)。費用の上限は掛けないので、精査の結果は値段 0 の時と同じ */
 export interface CheckPrice { price: (key: string) => number; startCost: number }
-export async function checkTreeAsync(data: PatchData, doc: TreeDoc, onProgress: (p: CheckProgress) => void, _priced?: CheckPrice, _onRun?: (r: TreeRunResult) => void): Promise<CheckIssue[]> {
-  // 値段・走行の受け取りは 30 人回しをやめた (11-11) ので使わない (呼ぶ側の形はそのまま)
-  const g = checkSteps(data, doc);
-  for (;;) {
-    const r = withTreeTune(doc, () => g.next());
-    if (r.done) return r.value;
-    onProgress(r.value);
-    await new Promise((res) => setTimeout(res, 0));
-  }
+/**
+ * 最終チェック (呼ぶ側が「最終チェック中…」を先に出してから呼ぶ)。中身は checkTree と同じ。人は回さないので途中の進み (前の「5 人を辿る・30 人回す」) は無い
+ * 値段・走行の受け取りは 30 人回しをやめた (11-11) ので使わない (呼ぶ側の形はそのまま)
+ */
+export async function checkTreeAsync(data: PatchData, doc: TreeDoc, _priced?: CheckPrice, _onRun?: (r: TreeRunResult) => void): Promise<CheckIssue[]> {
+  return checkTree(data, doc);
 }
 /**
  * 精査の中だけの「当たるまで」の上限 (上限無し・これより多い物はここで打ち切る)。付かない狙いの当たるまでが 1 人ごとに 5000 回 (見本の上限) 回り、
@@ -142,7 +133,7 @@ function capSpam(data: PatchData, doc: TreeDoc): { doc: TreeDoc; capped: Set<str
   }
   return { doc: capped.size || dead.size ? { ...doc, boxes } : doc, capped, dead };
 }
-function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<CheckProgress, CheckIssue[]> {
+function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<never, CheckIssue[]> {
   // チェックの間は木を書き換えないので、見本 (配置の代表の品) の鍵 = 木を丸ごと文字にするのは木ごとに 1 回だけ (holdDocSig の囲み)。
   // 前は箱ごとの見本のたびに作り、大きな木 (351 箱) で最終チェックの 9 割だった (11-28 sim-load 案 3)。答えは同じ
   const { doc, dead } = holdDocSig(doc0, () => capSpam(data, doc0), true);

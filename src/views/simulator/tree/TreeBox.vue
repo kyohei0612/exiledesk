@@ -54,8 +54,8 @@ const emit = defineEmits<{
   hover: [on: boolean];
   /** 戻り先の札に乗せた / 外した・押した */
   backHover: [on: boolean]; backGo: [];
-  /** ＋を押した (押すだけ = 足す、長押しで引っ張る = 箱の上で離すとつなぐ。決めるのはページ) */
-  plus: [kind: "side" | "next", e: PointerEvent];
+  /** 下の ＋ を押した (押すだけ = 次に打つ手の窓。引っ張って ↩ を付ける動きは 12-03 に消した、sim-rules-end D5) */
+  plus: [e: PointerEvent];
   /** 要確認の印を押した (確かめたので印を消す) */
   checked: [];
   /** 削減の手前の枠の帯を押した (その枠の箱 id) */
@@ -359,7 +359,7 @@ const plusModTitle = computed(() => (!flag("startFar")
     <span v-if="plusOn" data-tree-next-stem class="pointer-events-none absolute left-1/2 top-full w-0.5 -translate-x-1/2 bg-amber-400/40" :style="{ height: `${plusY}px` }" />
     <!-- 予見の枠では ＋ でなく「進む」(次に持つ手を選ぶ、11-05 オーナー「UI的には進むがイイかもね＋じゃなくて」) -->
     <button v-if="plusOn" type="button" data-tree-next :data-tree-foresee-next="hold ? '' : undefined" :style="{ scale: String(plusK), top: `calc(100% + ${plusY}px)` }" class="nodrag absolute left-1/2 flex h-7 -translate-x-1/2 -translate-y-1/2 touch-none items-center justify-center rounded-full border-2 bg-[#1d1812]" :class="hold ? 'whitespace-nowrap border-violet-300/80 px-3 text-[12px] font-bold text-violet-100 hover:bg-violet-500/30' : 'w-7 border-amber-400/70 text-amber-200 hover:bg-amber-500/30'"
-      :title="hold ? tr('予見したアイテムで次に持つ手を選ぶ (結果が見える)', 'Choose the next craft to hold on the foreseen item (its result is visible)') : tr('次に打つ手を足す。長押しで引っ張り箱の上で離すとその箱へ戻る', 'Add the next craft. Hold and drag onto a box to return there')" @pointerdown.stop="emit('plus', 'next', $event)" @click.stop><span v-if="hitCss" data-tree-next-hit aria-hidden="true" class="absolute left-1/2 -translate-x-1/2" :style="hitCss" /><template v-if="hold">{{ tr("進む", "Next") }}</template><Icon v-else name="plus" class="size-4" /></button>
+      :title="hold ? tr('予見したアイテムで次に持つ手を選ぶ (結果が見える)', 'Choose the next craft to hold on the foreseen item (its result is visible)') : tr('次に打つ手を足す', 'Add the next craft')" @pointerdown.stop="emit('plus', $event)" @click.stop><span v-if="hitCss" data-tree-next-hit aria-hidden="true" class="absolute left-1/2 -translate-x-1/2" :style="hitCss" /><template v-if="hold">{{ tr("進む", "Next") }}</template><Icon v-else name="plus" class="size-4" /></button>
   </div>
   <!-- 削減の手前の枠の帯 (S-65c ⑫、11-10 オーナー案 ③): 枠ごとに 1 本、押すとその枠の手の窓 (未設定なら次に打つ手)。線は帯の真下から下へ。帯は枠の外のすぐ下 (追い 8) -->
   <div v-if="bands?.length" data-tree-bands class="relative mt-1 flex gap-1">

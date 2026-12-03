@@ -1,7 +1,7 @@
 <!--
   TreeConfirmBar.vue — 木の枠の下の帯の黄色い「? 要確認 n ▸ 次へ」とカード (S-201 ③、案 B、スイッチ stopWin。オーナー 11-25「b」)。
-  数えは輪・道ごと (tree-confirm)。「次へ」で 1 つずつその箱へ寄り、帯の上にその輪のカード (見出し・原因・その箱へ / 手を開いて ☑ を付ける / このままでいい) を出す。
-  「このままでいい」を全部押すと合格になり「100 人回す」が押せる (use-tree-check の passed)。押した物は「✓ 見た」で薄く残る
+  数えは輪・道ごと (tree-confirm)。「次へ」で 1 つずつその箱へ寄り、帯の上にその輪のカード (見出し・原因・手を開いて ☑ を付ける) を出す。
+  「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・G-01。ボタンは 12-03 に消した)。acked は TreeUnsetBar が渡すまま (いつも空)
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -54,11 +54,6 @@ function next(): void {
   at.value = i;
   emit("go", cardOn && props.doc ? goOf(shownGroup(props.doc, props.groups[i]!, drawn), drawn) : props.groups[i]!.head);
 }
-function keep(): void {
-  if (!card.value) return;
-  emit("ack", card.value.key);
-  if (left.value > 1) next(); else at.value = -1;
-}
 </script>
 
 <template>
@@ -78,7 +73,6 @@ function keep(): void {
         <template v-if="!seen && !pathOn" #foot>
           <button v-if="!pathOn" type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', shown ? goOf(shown, drawn) : card.head)">{{ tr("その箱へ", "Go to box") }}</button>
           <button v-if="shown?.aimBox" type="button" data-tree-confirm-hand class="g-btn sm" @click="emit('hand', shown!.aimBox!)">{{ tr("手を開いて ☑ を付ける", "Open the craft and tick a target") }}</button>
-          <button v-if="!pathOn" type="button" data-tree-confirm-keep class="g-btn sm" :title="tr('この輪を残したまま回せるようにする (回した結果の沼った場所に出る)', 'Keep this loop and allow running (it shows up where runs got stuck)')" @click="keep">{{ tr("このままでいい", "Keep as is") }}</button>
         </template>
       </TreeRunCard>
     </div>
@@ -93,7 +87,6 @@ function keep(): void {
       <div v-if="!seen" class="mt-2 flex flex-wrap gap-1.5">
         <button type="button" data-tree-confirm-go class="g-btn sm" @click="emit('go', card.head)">{{ tr("その箱へ", "Go to box") }}</button>
         <button v-if="card.aimBox" type="button" data-tree-confirm-hand class="g-btn sm" @click="emit('hand', card.aimBox)">{{ tr("手を開いて ☑ を付ける", "Open the craft and tick a target") }}</button>
-        <button type="button" data-tree-confirm-keep class="g-btn sm" :title="tr('この輪を残したまま回せるようにする (回した結果の沼った場所に出る)', 'Keep this loop and allow running (it shows up where runs got stuck)')" @click="keep">{{ tr("このままでいい", "Keep as is") }}</button>
       </div>
     </div>
     <button type="button" data-tree-confirm-bar :data-left="left" class="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 py-1 pl-1.5 pr-3 text-[13px] font-bold hover:bg-[#2a2210]"

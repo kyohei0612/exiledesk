@@ -7,7 +7,7 @@ import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
 
 /** 外れの道 = 狙いを持って打って狙い通りにいかなかった結果 (外れ・狙いが消えた)。狙い無しの結果 (打った後・消去の外れが消えた) は入れない (S-190b。消去もほかの手と同じ、11-04) */
 const JUNK: ReadonlySet<OutKind | "start"> = new Set(["junk", "lost"]);
-/** 外れの道の箱 = 自動の ↩ を付けない箱 (人が手を決める・同じ枠探しでだけつながる、S-190b) */
+/** 外れの道の箱。自動の ↩ はほかの結果の箱と同じく付く (sim-rules-end D1)。同じ枠探し (tree-same-frame・tree-rebuild の linkLeftovers) が拾う箱 (S-190b) */
 export const junkPath = (b: TreeBox): boolean => JUNK.has(b.out);
 const open = (b: TreeBox): boolean => !b.hand && !b.back && !b.done && !b.split;
 /**
