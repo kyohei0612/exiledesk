@@ -266,7 +266,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // (S-33e2 ⑤、11-30 要望 da8a8e92: 前は置き直しの後に足すだけで、開き直すとこの箱に置いた手と下が消えて未設定になった)。置き直した手の下にまた出る時のため 4 回まで
   for (let n = 0; n < 4; n++) {
     const before = new Set(Object.keys(d.boxes));
-    if (!syncEssClash(data, d)) break;
+    const ec = syncEssClash(data, d), lt = dropLowTierBoxes(d, data); // 「<狙い> 低ティア MOD」の箱も同じ (S-33g ⑤、スイッチ lowTierNet)
+    if (!ec && !lt) break;
     const add = Object.keys(d.boxes).filter((id) => !before.has(id) && !placed.has(id));
     if (!add.length) break;
     yield* replay(add);

@@ -37,7 +37,7 @@ const ANY_TIER = 99;
  * 箱 b の手を item に当てたエンジンの枝 (配置 tree-frame の outsOf と同じ: 刺さったルーン・発現・打たないエッセンスは品のまま、
  * 結果が 1 つに決まる手 (ルーンなど) は決まった種で 1 回) のうち、pre に合い、回す・配置と同じ行き先が to のどれかの物 (重い順)。枝が多すぎる手は null
  */
-function toward(data: PatchData, doc: TreeDoc, b: TreeBox, item: StageItem, aimed: ReadonlySet<string> | undefined, to: ReadonlySet<string>, pre: (o: Out) => boolean): Out[] | null {
+export function toward(data: PatchData, doc: TreeDoc, b: TreeBox, item: StageItem, aimed: ReadonlySet<string> | undefined, to: ReadonlySet<string>, pre: (o: Out) => boolean): Out[] | null {
   const h = b.hand!, key = h.currency;
   let r: Out[];
   if (isRevealHand(key) || runeSkip(data, item, key) || essenceHold(data, item, key)) r = [{ p: 1, item }];

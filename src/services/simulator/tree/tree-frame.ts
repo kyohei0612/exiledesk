@@ -27,7 +27,7 @@ import { carryEleNos, type MissAims } from "./tree-miss";
 import { withTreeTune } from "./tree-tune";
 import { setFlowShown } from "./tree-flow-once";
 import { keepSame, reuseOf, stepSig } from "./tree-frame-reuse";
-import { holdsAt } from "./tree-foresee"; import { clashNetOf } from "./tree-ess-clash"; import { clashArriveOf } from "./tree-ess-clash-arrive";
+import { holdsAt } from "./tree-foresee"; import { clashNetOf } from "./tree-ess-clash"; import { clashArriveOf } from "./tree-ess-clash-arrive"; import { isLowTierNet } from "./tree-low-tier"; import { lowTierNeeds } from "./tree-low-tier-net";
 import { fracKidAims, noMarkFrac, sureFracOn, sureFracOuts, sureFracture } from "./tree-sure-frac";
 import { divineBranches, isDivineAim } from "./tree-divine";
 import { toEleSlots } from "./tree-ele-slot";
@@ -414,7 +414,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
         // 枝の来ない箱も印はこの箱の手の後 (残したい MOD の ☑ の無い候補は外れ、S-27e)。親の印の写しのままだと、その下の箱で ☑ しなかった MOD が狙いと出た
         // (11-07 カオス + 左側の抹消 b19 と親 b14 の手の窓のカード、a61362897)。品は親の代表のまま (作れない見本 = カードも親の品)
         if (c.seen) { same(o, null); continue; }
-        if (!brs?.length) { const pf = frames.get(b.parent ?? ""), net = (): Frame | null => { const ca = clashNetOf(doc, b) === o ? clashArriveOf(data, doc, id, pf && !pf.note ? pf : undefined, [f.item, ...(f.alts ?? [])]) : null; return ca ? bestOf(o, [{ item: ca, p: f.p }], f) : null; }, lf = lvFrameOf(o, kids, s.to, f) ?? net(); frames.set(o, lf ?? { ...f, aimed: nextAimed(data, doc, f.aimed, o, f.item, f.item), note: "nobranch" }); continue; } // 「打てない」の箱 (S-33e2) の見本は着きうる品 (打たないので品のまま)
+        if (!brs?.length) { const pf = frames.get(b.parent ?? ""), net = (): Frame | null => { const ca = clashNetOf(doc, b) === o ? clashArriveOf(data, doc, id, pf && !pf.note ? pf : undefined, [f.item, ...(f.alts ?? [])]) : isLowTierNet(doc.boxes[o]) ? lowTierNeeds(data, doc, id, (x) => { const g = frames.get(x); return g && !g.note ? g : undefined; }).get(doc.boxes[o]!.junkKey!) ?? null : null; return ca ? bestOf(o, [{ item: ca, p: f.p }], f) : null; }, lf = lvFrameOf(o, kids, s.to, f) ?? net(); frames.set(o, lf ?? { ...f, aimed: nextAimed(data, doc, f.aimed, o, f.item, f.item), note: "nobranch" }); continue; } // 「打てない」の箱 (S-33e2) の見本は着きうる品 (打たないので品のまま)
         frames.set(o, bestOf(o, brs, f));
       }
     };

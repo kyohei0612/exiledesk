@@ -11,6 +11,7 @@ import { isMissMod, missAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { effectOf } from "./tree-hands";
 import { eleCopyOf } from "./tree-ele-mark";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 低ティアの箱の鍵の頭 (後ろは狙いの modId。前に作った箱だけ) */
 export const LOW_TIER = "lt:";
@@ -29,8 +30,22 @@ export function holdsLowTier(data: PatchData, item: StageItem, a: Aim): boolean 
   return mods.some((m) => { const md = data.mods.get(m.modId); return !!md && familiesOf(md).some((f) => fams.has(f)); });
 }
 
+/**
+ * (S-33g ⑤、スイッチ lowTierNet、12-03 オーナー「…ハズレMODの状態で狙いMODを決めると低ティアが出現します。本来その場合の箱も出現するべき」要望 8ae7e05d)
+ * 前の手で低い段で付いた狙いを持ったまま、その狙いを ☑ した付け足す手に着いて止まる人 (lowTierStopOf) の行き先に、その手の下の「<狙い> 低ティア MOD」の未設定の箱 (鍵 lt:<modId>)。
+ * 箱を出す決めは tree-low-tier-net、そろえるのは views の tree-low-tier-sync。表 release-flags-list.ts はデザイン部の持ち場なので名前だけ渡す
+ */
+export const lowTierNetOn = (): boolean => flag("lowTierNet" as Flag);
+/** 人が手を置く低ティアの箱 (スイッチ lowTierNet の下。自動の ↩ を付けない・中身の比べで外れの箱へ移さない = 「打てない」の箱 S-33e2 と同じ扱い) */
+export const isLowTierNet = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => lowTierNetOn() && isLowTierBox(b);
+/** 箱 b の手の下の、狙い mod の低ティアの箱 (無ければ undefined) */
+export const lowTierNetOf = (doc: TreeDoc, b: TreeBox, mod: string): string | undefined => b.outs.find((o) => isLowTierBox(doc.boxes[o]) && doc.boxes[o]!.junkKey === lowTierKey({ modId: mod }));
+
 /** 「いずれかの元素耐性」(S-10h) の狙い、またはデイリーの写しの札 (S-10h2 ⑧、見分けは外れの式 tree-miss と同じ eleCopyOf) か = 低い段を見ない */
 const anyEleAim = (doc: TreeDoc, x: Aim): boolean => !!x.anyEle || !!eleCopyOf(doc.memoAims ?? [], x);
+
+/** 箱 b の手で ☑ した狙いのうち低い段を見る物 (「いずれか」・写しの札を除く。止まりの lowTierStopOf と同じ) */
+export const lowTierPicked = (doc: TreeDoc, b: TreeBox): Aim[] => pickedOf(doc, b).filter((x) => !anyEleAim(doc, x));
 
 /** 箱 b の手の当たりの箱の狙い (☑) */
 const pickedOf = (doc: TreeDoc, b: TreeBox): Aim[] => b.outs.flatMap((id) => { const c = doc.boxes[id]; return c?.out === "hit" ? boxAims(c) : []; });

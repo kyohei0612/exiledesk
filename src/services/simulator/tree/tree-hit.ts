@@ -35,12 +35,17 @@ function normalOf(data: PatchData, head: string, family: string): ModOf | null {
   memo.set(key, normal);
   return normal;
 }
-/** エッセンスの火・冷気・雷耐性 1 つ → 値で読み替えた一般の MOD の写し (読み替えられない・対象外なら null) */
+/**
+ * (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「エッセンスに理想手でフラックス付けたらネームレスになる意味が分からん」r/AC1bojK4) エッセンスの混沌耐性も読み替える。
+ * 虚無のフラックスでエッセンスの雷耐性が変わった混沌耐性 (エッセンスの MOD のまま、E-73) や破滅のエッセンスの混沌耐性が、同じ幅の完成形の混沌耐性に当たらず外れ (ネームレス) になっていた
+ */
+const essChaosHitOn = (): boolean => flag("essChaosHit" as Flag);
+/** エッセンスの火・冷気・雷耐性 (スイッチ essChaosHit の下は混沌耐性も) 1 つ → 値で読み替えた一般の MOD の写し (読み替えられない・対象外なら null) */
 export function essEleAsNormal(data: PatchData, m: StageMod): StageMod | null {
   if (m.unrevealed) return null;
   const mod = data.mods.get(m.modId);
   if (!mod || !isEss(mod.source)) return null;
-  const fam = familiesOf(mod).find((f) => ELE_FAMILIES.includes(f)); // 系統は mod-rules と同じ familiesOf で見る (E-11)
+  const fam = familiesOf(mod).find((f) => ELE_FAMILIES.includes(f) || (f === "ChaosResistance" && essChaosHitOn())); // 系統は mod-rules と同じ familiesOf で見る (E-11)
   const v = m.values[0];
   if (!fam || v == null) return null;
   const normal = normalOf(data, m.modId.slice(0, m.modId.indexOf("/") + 1), fam);
