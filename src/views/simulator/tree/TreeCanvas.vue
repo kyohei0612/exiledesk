@@ -16,7 +16,7 @@ import TreeRunLayer from "./TreeRunLayer.vue";
 import TreeLaneTags from "./TreeLaneTags.vue";
 import TreeZoomHold from "./TreeZoomHold.vue";
 import { usePaneSizes } from "./use-pane-sizes";
-import { flag, type Flag } from "../../../web/release-flags";
+import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
 import { LINE } from "./use-tree-edges";
 import { laneBandW } from "./tree-lane-band";
 import { BOX_H, BOX_W, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -49,6 +49,13 @@ onMounted(() => {
 // 置き場の手と窓 (全部の面で同じ物) と、この面の作り (テンプレートは切り出す前と同じ名前で使う。ref は上の段なので自動で外れる)
 const { t, hand, panel, jt, glowOf, tr100, issueOf, startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick } = props.page;
 const { flowId, pageZ, grid, lanes, v, sf, doc, backLabel, viewOnly, zoom, zoomRest, inv, chipInv, bd, onPlus, hoverBox, shownEdges, edgeHot, rv, posOf, chipRoom, passes, merged, shown, slideCss } = useTreeSurface(props.tabKey, props.page, root);
+/**
+ * (sim-rules-layout I21、スイッチ treeLod) 全体が見える低い倍率では、箱を地の色 1 色と枠の色の四角で描き、中身と線の上の手の札は描かない (大きさは同じ =
+ * 並べ方・線・高さの測りは変わらない)。木全体が入る 3% で 540 箱の木をドラッグすると 1 コマ 84 ms (12 fps) だった (GPU の描き、12-03 r/uC0pZjCS)。
+ * 案 1 = 20% より下、案 2 (開発版の ?lod=2) = 33% 以下で題の札は残す。止まった倍率 zoomRest で切り替える (縮めている途中は切り替えない)
+ */
+const LOD_PLAN = DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).get("lod") === "2" ? 2 : 1;
+const lod = computed(() => (!flag("treeLod" as Flag) ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.2 ? "1" : undefined));
 /** (S-147q) 指の端末で ＋ の押せる所の幅 (倍率・箱の数が変わったら測り直す) */
 const plusHit = usePlusHit(root, () => [zoom.value, viewOnly.value, Object.keys(doc.value.boxes).length]);
 /** (S-28h ④) 開いた兄弟の「≈ 畳む」は一番右の枠の右上の角 (枠の上、右端に揃える) (11-20 オーナー「畳むは右枠に出して」)。ほかの畳みは今のまま開いた枝の左 */
@@ -178,7 +185,7 @@ const HEAD_TAG = 14;
 
 <template>
   <!-- 面の外枠 (段の札と描き面。置き場の v-show はこの外の枠に掛ける)。段の札の列は木の面 (点々の地) の左端に重ねる (11-11 オーナー、前は置き場) -->
-  <div ref="root" data-tree-surface class="contents">
+  <div ref="root" data-tree-surface :data-tree-lod="lod" class="contents">
   <TreeLaneTags v-if="!t.needBase.value" inside :style="{ zoom: 1 / pageZ }" :lanes="lanes" :ty="v.flow.viewport.value.y" :k="v.flow.viewport.value.zoom" />
   <component :is="'style'" v-if="spot">{{ spot.css }}</component>
   <!-- (S-28h ③) 引き戸で滑っている間だけ隠す箱・線・手の札 -->
@@ -238,6 +245,10 @@ const HEAD_TAG = 14;
 </template>
 
 <style scoped>
+/* (I21、スイッチ treeLod) 低い倍率の簡単な四角: 箱の地は 1 色・影なし、中身と手の札は描かない (visibility なので大きさと並べは同じ)。案 2 は題の札を残す */
+[data-tree-lod] :deep([data-tree-box]) { background: #4a3d28 !important; box-shadow: none !important; filter: none !important; }
+[data-tree-lod] :deep([data-tree-box] *), [data-tree-lod] :deep([data-hand-of]), [data-tree-lod] :deep([data-hand-of] *) { visibility: hidden !important; }
+[data-tree-lod="2"] :deep([data-tree-box] [data-tree-legend]), [data-tree-lod="2"] :deep([data-tree-box] [data-tree-legend] *) { visibility: visible !important; }
 /* (スイッチ linkChipHover) 弧の矢印は札から行き先へ点線が流れる。動きを減らす設定では止める */
 .tree-spot-flow { stroke-dasharray: 14 10; animation: tree-spot-flow 0.9s linear infinite; }
 @keyframes tree-spot-flow { to { stroke-dashoffset: -24; } }
