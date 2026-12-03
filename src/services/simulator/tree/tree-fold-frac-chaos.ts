@@ -123,7 +123,7 @@ export function foldMirrors(d: TreeDoc, id: string, folds: ReadonlyMap<string, S
   const out: string[] = [], cmp = treeOrder(d);
   const step = (x: TreeBox): string => `${x.out}|${x.aim ? markOf(d, x.aim) : ""}`;
   for (const f of folds.values()) {
-    if (!f.stack || !f.keep || f.noMirror) continue;
+    if (!f.stack || !f.keep) continue;
     // 左の枠から id までの道 (結果の種類と、同じ種類の兄弟の中の何番目か)
     const path: Array<[string, number]> = [];
     let x = d.boxes[id];

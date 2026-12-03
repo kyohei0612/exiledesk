@@ -1,7 +1,8 @@
 /**
  * tree-paste.ts — シミュの「アイテムを貼り付けて取り込む」(2026-10-25 オーナー「ベース一覧の所に分かりやすく出したいけどね」)。
  * 貼った文 (トレード 日英・P6 / S0 の段の表記、poe.ninja、ゲームの Ctrl+C / Ctrl+Alt+C) はエンジンの parseItemText (item-text.ts) で読むだけ、シミュで読まない。
- * 読めたら貼った文のベースとアイテムレベル (適正に変えない) に切り替え、付いている MOD を完成形の狙い (その段以上、フラクチャーは ✦) に入れて ② 完成の MOD のページへ。
+ * 読めたら貼った文のベースとアイテムレベル (適正に変えない) に切り替え、付いている MOD を完成形の狙い (その段以上) に入れて ② 完成の MOD のページへ。
+ * 貼った品のフラクチャー MOD に ✦ は自動で付けない (start D1、12-03 オーナー「自動ではつかなくておけ。それこそエミュからのみかな」)。✦ はエミュから来た時だけ (M-06)
  * 足せるかは完成形の窓と同じエンジンの goalBlock。読めなかった行・狙いにできなかった MOD は捨てずに pasteNote (sim-mods の上に出す)。
  * 貼る口はベース選びの枠 (TreePasteBox) と、シミュのどの画面でも Ctrl+V (usePasteAnywhere)。
  * 10-25 オーナー「どの画面からでもコピペしたら 2 の画面に」「ツリーへ押した際にツリー作成中なら保存云々は聞かんとあかん。新しいツリーでやるなら聞かない」:
@@ -69,7 +70,8 @@ function importPaste(text: string): void {
 /**
  * エミュで持っているアイテムを取り込む (エミュの「シミュレーターへ」、sim-links.ts の openSimWithItem。2026-10-26 夜オーナー「忍者コピーに似てる」)。
  * 付いている MOD を全部、貼り付けと同じ読み方で完成形の狙い (その段以上) に入れて ② へ。段は MOD 自身の段の並びから (エッセンスの MOD もエッセンス自身の段、表と同じ)。
- * エミュでフラクチャー済みの MOD は ✦ の印を付けたまま (貼り付けと同じ。10-27 オーナー「ツリーへ行く時に選べるようにしたから、フラクチャー MOD を付けた状態で」、10-26 夜の「オフで渡す」は取り消し)
+ * エミュでフラクチャー済みの MOD は ✦ の印を付けたまま (M-06。10-27 オーナー「ツリーへ行く時に選べるようにしたから、フラクチャー MOD を付けた状態で」、10-26 夜の「オフで渡す」は取り消し)。貼り付けは付けない (start D1)
+ * 品質は持ち込まない (start C8)
  */
 export function requestEmuItem(item: StageItem): void {
   const data = s.data.value;
@@ -79,7 +81,7 @@ export function requestEmuItem(item: StageItem): void {
     const tier = of && !m.unrevealed ? { index: m.tierIndex, of, label: `T${of - m.tierIndex}`, name: m.affix, fits: true } : null;
     return { text, modId: m.unrevealed ? null : m.modId, source: m.desecrated ? "desecrated" : m.crafted ? "essence" : "normal", side: m.side, sideFrom: "engine", tier, values: [...m.values], shownValues: [...m.values], boosts: [], fractured: !!m.fractured, desecrated: !!m.desecrated, crafted: !!m.crafted, unrevealed: !!m.unrevealed };
   });
-  const go = (): void => { takeReadings({ en: item.base, ja: item.baseJa }, item.itemLevel, [{ mods, skipped: [] }], { base: item.base, rollSeed: item.rollSeed, implicitRoll: item.implicitRoll, implicitFixed: item.implicitFixed }, item.quality ? { value: item.quality, tag: item.qualityTag ?? null } : null, (item.augments ?? []).map((a) => a.en)); track("sim:fromEmu"); };
+  const go = (): void => { takeReadings({ en: item.base, ja: item.baseJa }, item.itemLevel, [{ mods, skipped: [] }], { base: item.base, rollSeed: item.rollSeed, implicitRoll: item.implicitRoll, implicitFixed: item.implicitFixed }, null, (item.augments ?? []).map((a) => a.en)); track("sim:fromEmu"); };
   // 作りかけの木を置き換える時は貼り付けと同じ 3 択
   if (unsaved(useTree().doc.value)) askLeave(go, () => void quickSave());
   else go();
@@ -87,7 +89,7 @@ export function requestEmuItem(item: StageItem): void {
 
 /** 読めたアイテム (ベース・アイテムレベル・読み方) を木に入れて ② 完成の MOD のページへ (貼り付けとエミュの共通) */
 /** emu = エミュから来た時の暗黙の振り (TreeDoc.goalImplicit)。貼り付けは無し。implicit = 完成形の暗黙 (既定は emu、貼り付けは貼った値 S-08k) */
-/** quality = 貼った文・エミュのアイテムの品質と種類。完成形の品質の欄に入れておき、「品質も狙う」☑ をオンにした時にその値で出す (☑ は既定オフのまま。10-27 夜オーナー) */
+/** quality = 貼った文の品質と種類 (エミュから来た時は持ち込まない start C8)。完成形の品質の欄に入れておき、「品質も狙う」☑ をオンにした時にその値で出す (☑ は既定オフのまま。10-27 夜オーナー) */
 function takeReadings(base: { en: string; ja: string }, itemLevel: number | null | undefined, readings: ItemTextReading[], emu: TreeDoc["goalImplicit"] | null = null, quality: { value: number; tag: string | null } | null = null, runes: readonly string[] = [], implicit: TreeDoc["goalImplicit"] | null = emu): void {
   const t = useTree();
   t.setBase(base.en, itemLevel ?? t.doc.value.itemLevel);
@@ -96,7 +98,7 @@ function takeReadings(base: { en: string; ja: string }, itemLevel: number | null
   if (ilvl) t.edit((d) => { delete d.ilvlFit; d.itemLevel = ilvl; });
   // 前の木の「適正で合わせました」の一言は消す (貼った値なので)
   t.ilvlNote.value = null;
-  const { aims, bad } = aimsOfReading(readings[0]!);
+  const { aims, bad } = aimsOfReading(readings[0]!, !!emu);
   setAims(aims);
   // 貼った木は名前なしの新しい木 (開いていたレシピの続きではない)
   setCurrentTreeRecipe(null);
@@ -122,14 +124,14 @@ function takeReadings(base: { en: string; ja: string }, itemLevel: number | null
   markPristine(emu ? t.doc.value : null);
 }
 
-/** 1 通りの読み方 → 完成形の狙いと、狙いにできなかった行 (読めなかった行も) */
-function aimsOfReading(rd: ItemTextReading): { aims: Aim[]; bad: Array<{ line: string; why: string }> } {
+/** 1 通りの読み方 → 完成形の狙いと、狙いにできなかった行 (読めなかった行も)。mark = フラクチャー MOD に ✦ を付ける (エミュから来た時だけ M-06、貼り付けは付けない start D1) */
+function aimsOfReading(rd: ItemTextReading, mark: boolean): { aims: Aim[]; bad: Array<{ line: string; why: string }> } {
   const t = useTree();
   const bad: Array<{ line: string; why: string }> = rd.skipped.map((x) => ({ line: x.line, why: tr(x.reason.ja, x.reason.en) }));
   // 完成形の窓の表にある MOD と段 (表に無い MOD は狙いにできない)
   const known = new Set(t.rows.value.flatMap((row) => row.tiers.map((x) => `${x.modId ?? row.id}|${x.tier}`)));
   const aims: Aim[] = [];
-  // フラクチャーの MOD を先に (印の候補)、ほかは貼った順
+  // フラクチャーの MOD を先に (エミュから来た時の印の候補)、ほかは貼った順
   for (const m of [...rd.mods.filter((x) => x.fractured), ...rd.mods.filter((x) => !x.fractured)]) {
     if (!m.modId || !m.tier) { bad.push({ line: m.text, why: m.unrevealed ? tr("未発現 (発現するまで MOD が決まらない)", "Unrevealed (the mod isn't known yet)") : tr("MOD が分からない", "Unknown mod") }); continue; }
     const tier = Number(m.tier.label.replace(/^T/, ""));
@@ -138,7 +140,7 @@ function aimsOfReading(rd: ItemTextReading): { aims: Aim[]; bad: Array<{ line: s
     // 枠 (プレ・サフィの数) で削らず、付いている MOD はシミュで作れないので断らず全部 (S-08d・S-08e、11-05 オーナー「シミュに入れたら減らされるんだよな」「ついてるMODそのまま付与しないと」)
     // 冒涜の MOD はフラクチャーできない (完成形の窓と同じ)。印は付けず狙いだけ
     // 貼った素の値も持つ (完成形のカードにそのまま出す、use-tree の goalItem)
-    aims.push({ modId: m.modId, tier, ...(m.fractured && !m.desecrated ? { fractured: true as const } : {}), ...(m.values.length ? { values: [...m.values] } : {}) });
+    aims.push({ modId: m.modId, tier, ...(mark && m.fractured && !m.desecrated ? { fractured: true as const } : {}), ...(m.values.length ? { values: [...m.values] } : {}) });
   }
   return { aims, bad };
 }
@@ -162,7 +164,7 @@ function setAims(aims: Aim[]): void {
 export function pickReading(i: number): void {
   const n = pasteNote.value, rd = n?.readings?.[i];
   if (!n || !rd || i === n.pick) return;
-  const { aims, bad } = aimsOfReading(rd);
+  const { aims, bad } = aimsOfReading(rd, !!n.emu);
   setAims(aims);
   pasteNote.value = { ...n, aims: aims.length, bad, pick: i, guess: guessOf(rd) };
 }
