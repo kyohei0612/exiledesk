@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.865",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの大きなツリーで、手を置く・消す時の重さを約半分にしました",
+    "en": "Simulator: placing or removing a step on a large tree is now about twice as fast"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのお題の「段以上で完成」を「そのティア以上で完成」にしました",
+    "en": "Daily: the Japanese wording of the elemental resistance challenge now matches the English \"at this tier or better\""
+   }
+  ]
+ },
+ {
   "v": "0.1.864",
   "date": "2026-12-04",
   "items": [
@@ -1034,54 +1052,6 @@
     "area": "",
     "text": "デイリーで大きなツリーを提出すると黙って届かなかったのを直し、1MB まで出せるようにした (超える時は大きすぎると出る)",
     "en": "Fixed large trees silently failing to submit in the daily challenge. Trees up to 1 MB can now be submitted, and a message shows when a tree is too big"
-   }
-  ]
- },
- {
-  "v": "0.1.825",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのアイテムレベルの「適正」が、狙いの MOD の一番上のティアまで付くレベルになりました (T3 以上を狙っても上級・完全のオーブなどで T2・T1 も狙えます)。アイテムレベルに数を打つと、完成の MOD の表はそのレベルで付く MOD だけになります",
-    "en": "In the Simulator, the item level \"Fit\" now uses the level where every tier up to the top one of each target mod can roll (so T2 and T1 stay reachable with Greater/Perfect orbs even when you aim for T3+). Typing an item level now limits the final mods list to what can roll at that level"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュの「次の手で狙う」にエッセンスも出るように (例: マジックの品で火耐性 T3 以上を狙うと、グレーターの火耐性のエッセンスが 100%)",
-    "en": "The emulator's \"Target next move\" now lists essences too (e.g. targeting Fire Resistance T3+ on a magic item shows the Greater fire resistance essence at 100%)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのお題の札を、初心者・ハードのコースごとの MOD の数と時間で見せるようにしました",
-    "en": "The daily challenge card now shows mods and time for each course (Beginner / Hard)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの今週のお題に初心者・ハードのタブを付け、コースごとの MOD の数と挑戦した人数を見られるようにしました",
-    "en": "Added Beginner / Hard tabs to this week's daily challenges, showing mods and players for each course"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーを縮めて見ても、スタートの箱の「ベース」「＋MOD」が押せるように",
-    "en": "The Start box keeps its Base and +Mod buttons when you zoom the tree out"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの始め方で、狙いの MOD や外れ MOD を付けたマジック・レアから始められるように",
-    "en": "You can now start a Simulator tree from a Magic or Rare item with target or miss mods already on it"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの「取引所で探す」が、始まりの品のレアリティ (マジック / レア) も絞って探すように",
-    "en": "Simulator's trade search now also filters by the starting item's rarity (Magic / Rare)"
    }
   ]
  }

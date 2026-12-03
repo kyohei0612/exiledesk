@@ -9,7 +9,7 @@ import { sideRoute } from "./tree-lines-grid";
 import { joinPath, mergeReqs } from "./tree-merge";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import type { JoinJob } from "./tree-join-worker";
 
 /** 引いた線 (線の一覧と線の id → 道) */
@@ -117,7 +117,7 @@ export function useTreeMerge(o: {
     const allX = ids.map(pos);
     const X0 = Math.min(...allX.map((b) => b.x)), X1 = Math.max(...allX.map((b) => b.x + b.w));
     const joins = lines.filter((l) => l.kind === "join"), nth = new Map<string, number>();
-    const useWorker = flag("lineWorker" as Flag), jobs: JoinJob[] = [];
+    const useWorker = flag("lineWorker"), jobs: JoinJob[] = [];
     for (const l of joins) {
       const was = keepOf(l.id, l.from, l.to);
       if (was) { nth.set(l.to, (nth.get(l.to) ?? 0) + 1); joinPaths.set(l.id, was); l.mark = before!.marks.get(l.id); continue; }

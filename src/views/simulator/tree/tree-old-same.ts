@@ -10,7 +10,7 @@ import { markOldSame, sameShown } from "../../../services/simulator/tree/tree-bu
 import { tidyEleAny } from "../../../services/simulator/tree/tree-ele-any";
 import { rebuildInSteps } from "./tree-rebuild";
 import { tidyJunk } from "./tree-hand-plan";
-import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
+import { DEV_BUILD, flag } from "../../../web/release-flags";
 
 /** 裏で組む時間の上限 (超えたら重い木 = 印を出したまま)。4 秒では 100 箱ほどの普通の木 (r/BTjfYr79 で 3.6〜4.0 秒) が時間切れで帯を出したので 12 秒に (S-104g ⑥、11-24) */
 const SAME_MS = 12000;
@@ -54,7 +54,7 @@ export async function checkOldSame(data: PatchData, tree: TreeDoc, doc: ShallowR
   const ob = doc.value.oldBuilt;
   if (!ob) return false;
   const { built: _b, oldBuilt: _o, builtZ: _z, dailyPast: _p, ...src } = tree;
-  const once = flag("oldOnce" as Flag);
+  const once = flag("oldOnce");
   // oldOnce: 時間で切らず最後まで (木が替わったら止める)
   const end = once ? Infinity : performance.now() + SAME_MS;
   const live = (): boolean => performance.now() < end && JSON.stringify(doc.value.oldBuilt) === JSON.stringify(ob);

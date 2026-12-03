@@ -26,7 +26,7 @@ import { useTreeReveal } from "./use-tree-reveal";
 import { boxHeightOf, placeKept, useRowSettle } from "./use-row-settle";
 import { useTreeEdges } from "./use-tree-edges";
 import { useTreeMerge } from "./use-tree-merge";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { useTreePlus } from "./use-tree-plus";
 import { useTreeBands } from "./use-tree-bands";
 import { backLabelOf } from "./tree-fail";
@@ -128,7 +128,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
    * 札ごとに面の全部を探し、555 箱の木で開く時に 0.65 秒、手を置くたびの並べでも走っていた (r/s0hIXAlm、12-04)
    */
   const chipsOnce = (): ((id: string) => number | undefined) => {
-    if (!flag("chipOnce" as Flag)) return chipNatural;
+    if (!flag("chipOnce")) return chipNatural;
     const m = new Map<string, HTMLElement>();
     for (const el of (root.value ?? document).querySelectorAll<HTMLElement>("[data-hand-of]")) { const k = el.dataset.handOf; if (k !== undefined && !m.has(k)) m.set(k, el); }
     return (id) => { const el = m.get(id); return el?.isConnected ? widthOf(el) : chipNatural(id); }; // 一覧に無い・外れた札は今までどおり探す
@@ -139,7 +139,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
    */
   let chipTick: ((id: string) => number | undefined) | null = null;
   const chipLazy = (id: string): number | undefined => {
-    if (!flag("chipOnce" as Flag)) return chipNatural(id);
+    if (!flag("chipOnce")) return chipNatural(id);
     if (!chipTick) { chipTick = chipsOnce(); queueMicrotask(() => { chipTick = null; }); }
     return chipTick(id);
   };
@@ -165,7 +165,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   let flowIds = "";
   watch(flowNodes, (n) => {
     const ids = n.map((x) => x.id).join(",");
-    if (flag("flowInPlace" as Flag) && ids === flowIds && n.every((x) => v.flow.findNode(x.id))) { // Vue Flow の側で箱が欠けていたら今どおり作り直す
+    if (flag("flowInPlace") && ids === flowIds && n.every((x) => v.flow.findNode(x.id))) { // Vue Flow の側で箱が欠けていたら今どおり作り直す
       for (const x of n) { const g = v.flow.findNode(x.id)!; if (g.position.x !== x.position.x || g.position.y !== x.position.y) g.position = { ...x.position }; }
       return;
     }

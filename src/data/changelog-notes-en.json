@@ -1,4 +1,8 @@
 {
+  "0.1.865": [
+    "Simulator: placing or removing a step on a large tree is now about twice as fast",
+    "Daily: the Japanese wording of the elemental resistance challenge now matches the English \"at this tier or better\""
+  ],
   "0.1.864": [
     "Simulator tree: the title of a branch where an essence (or alloy) can't be used now reads \"A mod of the same family as the Essence was added\", \"same frame\" is now \"same box\", return-hand tags line up at the same height, and the goal window links an example of building an any-one-of-several-mods hit in a recipe",
     "Simulator goal item: a flux now changes only the resistance target you picked it for, not resistances added later, and fluxes can no longer be used on \"any elemental resistance\"",
