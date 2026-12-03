@@ -37,7 +37,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.841 シミュの当たりの箱も外れの付き方で分ける S-60e2 ② (hitWay、やふさんの要望 7245e087)・最終チェックを未設定の間も押せない形で end A7 ③ (finalLock、シミュとデイリー)。オーナー 11-28「出して」、ブラック 201
   // (この行のスイッチ hitWay・finalLock は道が無く 12-03 に名前を消した)
   // 0.1.839 シミュの帯の 2 行目を最終チェック〜白紙の 1 列の組に S-94k3 (barOne)・上のタブでエミュ・シミュを最初から U-27・U-28・M-03 (tabFresh)・デイリーのお題の完成形のカードの下に刺すルーンの 1 行 D-37e4 (dailyRuneLine)。オーナー 11-28「修正やから終わったら出して」、ブラック 198
-  "tabFresh", // (dailyRuneLine は 12-04 に道を片付けて名前を消した。barOne は道が無く 12-03 に名前を消した)
+  // (tabFresh・dailyRuneLine は 12-04 に道を片付けて名前を消した。barOne は道が無く 12-03 に名前を消した)
   // 0.1.837 シミュの 2 周目の要確認を 1 つに・「2 周目はここから」の札 S-201g ⑥⑦ (lapTwo)・狙いが低いティアで付いた時の行き先の箱 S-33g ①④ (lowTierBranch)・予測不可のカードから不具合を送る S-72h (oddSend)・デイリーの X シェアを順位のスコアで D-38 (dailyShareScore)・消去の自動の戻りと戻る枝を分けて描く S-28n・S-201g ⑧ (annulBack)・同じ中身の完成の箱を前へまとめる end C5 (hitJoin)・1 人目無しのヨーイドン run C5 (readyGo)。オーナー 11-29「だして」、ブラック 196
   "lapTwo", "dailyShareScore", "annulBack", "hitJoin", // (lowTierBranch・readyGo は道が無く 12-03 に名前を消した)
   // 0.1.836 シミュの削減周り = 木を開き直しても削減の結果の箱を作り直す box G19 (whittleRefill)・発現させた置き石をほかの狙いと同じに S-27e2・hand F13 (revealKeep、要望 497b2edc)・削減の手前の枠の比べる相手に行き先の札 box G16 (whittleGone)・倍率の道具をミニマップの枠の下に・最初は閉じる view A3 (mapBelow)。オーナー 11-28 深夜「札おｋ」「出せる奴だしておｋ」、ブラック 195
