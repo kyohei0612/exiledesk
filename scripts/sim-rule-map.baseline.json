@@ -120,7 +120,7 @@
     "src/services/simulator/tree/tree-mod-kind.ts": 16,
     "src/services/simulator/tree/tree-model-ops.ts": 1,
     "src/services/simulator/tree/tree-model-start.ts": 1,
-    "src/services/simulator/tree/tree-model.ts": 50,
+    "src/services/simulator/tree/tree-model.ts": 49,
     "src/services/simulator/tree/tree-odd.ts": 3,
     "src/services/simulator/tree/tree-order.ts": 2,
     "src/services/simulator/tree/tree-out-words.ts": 3,

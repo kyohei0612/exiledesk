@@ -8,11 +8,12 @@ import type { TreeBox, TreeDoc } from "./tree-model";
 import { judgeMemo, type Judge } from "./tree-judge";
 import { holdDocSig } from "./tree-sample";
 import { cantHandOf } from "./tree-frame-check";
+import { BOX_OUTS, OUT_END } from "./tree-box-table";
 
 /** デイリーの挑戦の木の物差し (シミュは null) */
 export type DoneOk = (doc: TreeDoc, boxId: string) => boolean;
 /** 種類だけで完成にできる箱 (当たり・分かれ目・打った後、B1) */
-export const DONE_OUTS: ReadonlySet<string> = new Set(["hit", "branch", "any"]);
+export const DONE_OUTS: ReadonlySet<string> = new Set(BOX_OUTS.filter((o) => OUT_END[o].done)); // 正は表 tree-box-table の OUT_END (紙 end F1)
 /** 末端 = 完成のボタンを出せる形 (手・↩・分かれ目が無い・スタートでない、B3) */
 export const doneTip = (b: TreeBox): boolean => !b.hand && !b.back && !b.split && b.out !== "start";
 /** 見本が完成形を満たすか (B2): デイリーは物差し ok、シミュは ☑ の印 (holdsAll) か品そのもの (fillsGoal) */

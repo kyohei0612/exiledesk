@@ -15,6 +15,7 @@ import type { DailyPast, TreeBuilt } from "./tree-built";
 import type { StageItem } from "../../craft-stage/engine";
 import { flag, type Flag } from "../../../web/release-flags";
 import { effectOf } from "./tree-hands";
+import { HAND_OUTS, type HandKindT } from "./tree-box-table";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-way-part";
 
 /**
@@ -278,23 +279,11 @@ export function migrateStart(d: TreeDoc): void {
 /** 戻りの矢印の「形の合う箱へ」(tree-run の MATCH と同じ文字。tree-run は形を読むので、ここは文字だけ持つ) */
 export const MATCH_BACK = "match";
 
-/** 結果の箱の並び (手の種類ごとに必ず付く物) */
-const OUTS_OF: Record<HandKind, OutKind[]> = {
-  add: ["hit", "junk"],
-  // フラクチャー: 狙いが ✦ になった (当たり、札 = その狙い) だけ。外れの箱は作らず費用 (3 回分) で数える (S-41b・H3、オーナー 12-03 決 G-01)
-  fracture: ["hit"],
-  remove: ["junkGone", "lost"],
-  swap: ["hit", "lost", "junk"],
-  // 繰り返し (カオススパム): 当たるまで打つので、結果は当たりだけ
-  spam: ["hit"],
-  // 狙い無し: 当たり / 外れに分けず、打ったら必ず次の箱へ
-  free: ["any"],
-  // 品質だけ上げる (カタリストを最大まで): 結果の箱は無く、通り抜けの 1 つ
-  quality: ["pass"],
-  // エッセンス (10-22 オーナー「エッセンスの道」): 付く MOD は必ず付く (当たりの箱の札 = その MOD)。分けるのは何が消えたか =
-  // 付いた (何も消えない・外れが消えた) / 狙いが消えた (付いた MOD はある)。消えない種類は 1 通りの判定で箱 1 つ
-  essence: ["hit", "lost"],
-};
+/** 結果の箱の並び (手の種類ごとに必ず付く物)。正は表 tree-box-table の HAND_OUTS (紙 hand-table C 節、段 4) */
+const OUTS_OF: Record<HandKind, readonly OutKind[]> = HAND_OUTS;
+/** 表の手の種類の写しが HandKind と同じか */
+const sameHandKind: [HandKind, HandKindT] extends [HandKindT, HandKind] ? true : never = true;
+void sameHandKind;
 /**
  * 残したい MOD を決めた消去の結果の箱なら、その時点で持っている狙い = 残したい MOD (☑ の無い MOD は外れ MOD、全部消えてよいなら []。10-27 オーナー)。
  * 道の狙いの数え (tree-shape の heldSets・pathHelds) はここで数え直す。そうでなければ null
@@ -362,7 +351,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 高貴・カオスの格だけ替えた = 同じ結果の箱は下ごと残す (S-57d、スイッチ gradeKeep)。☑ は起こりうる結果で絞る前の物で比べる
   const kept = gradeOnly(d, b, hand, aims) ? takeOuts(d, b) : null;
   // カタリストの手はいつも上限まで = 品質を上げた後 1 つ (「何 % まで」は無い、sim-rules-hand E3。保存の古い quality > 0 の手も上限までとして置き直す)
-  const outsOf: OutKind[] = OUTS_OF[kind];
+  const outsOf: readonly OutKind[] = OUTS_OF[kind];
   // 消せる狙いを持って着く人がいなければ「狙いが消えた」は起きない (10-24 モンキー初めての人の回 6)
   const noLost = !only && outsOf.includes("lost") && outsOf.length > 1 && !hold();
   // 印の無い木の乱数のフラクチャー (hand.pick) も当たりだけ (起こりうる結果が取れない時の既定。外れの箱は作らない = H3、前は当たり + 外れ、要望 8a159e29)

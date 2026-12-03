@@ -142,3 +142,56 @@ export const BOX_NOTES: readonly BoxNote[] = [
   { id: "H7", covers: ["clash", "lowTier", "stop"], how: "茶。打てない枝「<エッセンス> が打てない…」/ 低ティアの枝「<狙い> 低ティア MOD」(重なった時は狙いを全部並べる) / 鍵の無い古い箱は「打てず止まり」", src: "S-33e2・S-33g" }, // view H7
   { id: "H8", covers: ["seen", "bandHead"], how: "打たない箱は「外れ (打たない)」(まとめた数は「当たり以外 n 通り」)。削減の帯の枠の頭は「MOD レベルごとの設定」", src: "S-39・S-65c" }, // view H8
 ];
+
+/* ---- 段 4: 箱の行き先 (紙 end F 節) と手ごとの結果の箱 (紙 hand-table C 節)。紙の節は台本 sim-box-table.mjs が作る ---- */
+
+/** 結果の種類ごとの行き先の決まり。done = 種類だけで完成のボタンを出す (末端なら見本を見ない) / backFrom = 結果の箱ができた時に自動の ↩ を付けてよい / backTo = 手の無い (未設定の) 箱のまま自動の ↩ の戻り先になれる */
+export interface OutEnd { done: boolean; backFrom: boolean; backTo: boolean }
+export const OUT_END: Record<BoxOut, OutEnd> = {
+  start: { done: false, backFrom: false, backTo: false },
+  hit: { done: true, backFrom: true, backTo: true },
+  junk: { done: false, backFrom: true, backTo: true },
+  junkGone: { done: false, backFrom: true, backTo: true },
+  lost: { done: false, backFrom: true, backTo: true },
+  any: { done: true, backFrom: true, backTo: true },
+  pass: { done: false, backFrom: true, backTo: false },
+  branch: { done: true, backFrom: false, backTo: false },
+  blocked: { done: false, backFrom: true, backTo: true },
+};
+export const OUT_END_COLS = ["done", "backFrom", "backTo"] as const;
+/** 紙の行 (sim-rules-end.md の F 節)。covers = この行が言う列 (全部の列をどれかの行が言う、台本が見る) */
+export interface EndNote { id: string; covers: ReadonlyArray<(typeof OUT_END_COLS)[number]>; how: string; src: string }
+export const END_NOTES: readonly EndNote[] = [
+  { id: "F1", covers: ["done"], how: "末端の当たり・打った後・分かれ目の先は種類だけで完成のボタンを出す。ほかの種類は見本が完成形を満たす時だけ (end B1・B2、tree-done-rule の DONE_OUTS)", src: "S-54" }, // end F1
+  { id: "F2", covers: ["backFrom"], how: "結果の箱ができた時の自動の ↩ は、スタートと分かれ目の先には付けない。打てない枝・低ティアの枝 (箱の種類 clash・lowTier) も種類によらず付けない (tree-judge-link の linkByContent)", src: "S-50・S-33e2" }, // end F2
+  { id: "F3", covers: ["backTo"], how: "手の無い箱を戻り先にする時 (同じ中身の幹)、スタート・品質を上げた後・分かれ目の先は戻り先にしない (tree-judge-link の openTrunk・shallowOpenOf)", src: "S-51d・S-50h" }, // end F3
+];
+
+/** 手の種類 (tree-model の HandKind と同じ。import しないので写し、tree-model で型を合わせる) */
+export const HAND_KINDS = ["add", "remove", "swap", "spam", "free", "quality", "essence", "fracture"] as const;
+export type HandKindT = (typeof HAND_KINDS)[number];
+/** 手の種類ごとに必ず作る結果の箱 (起こりうる結果の一覧が取れない時の既定、tree-model の setHand)。一覧が取れる時はその箱だけ (tree-outcome の possibleOutsOf) */
+export const HAND_OUTS: Record<HandKindT, ReadonlyArray<Exclude<BoxOut, "start">>> = {
+  add: ["hit", "junk"],
+  // フラクチャー: 狙いが ✦ になった (当たり、札 = その狙い) だけ。外れの箱は作らず費用 (3 回分) で数える (オーナー 12-03 決 hand-table G-01)
+  fracture: ["hit"],
+  remove: ["junkGone", "lost"],
+  swap: ["hit", "lost", "junk"],
+  // 繰り返し (カオススパム): 当たるまで打つので、結果は当たりだけ
+  spam: ["hit"],
+  // 狙い無し: 当たり / 外れに分けず、打ったら必ず次の箱へ
+  free: ["any"],
+  // 品質だけ上げる (カタリストを最大まで): 結果の箱は無く、通り抜けの 1 つ
+  quality: ["pass"],
+  // エッセンス (10-22 オーナー「エッセンスの道」): 付く MOD は必ず付く。分けるのは何が消えたか = 付いた / 狙いが消えた
+  essence: ["hit", "lost"],
+};
+/** 手の種類の名前 (紙に出す) */
+export const HAND_KIND_LABEL: Record<HandKindT, string> = { add: "付ける手 (変成・増強・王者・錬金・高貴・骨)", remove: "消す手 (消去)", swap: "入れ替える手 (カオス)", spam: "当たるまで", free: "狙い無し", quality: "品質だけ (カタリスト)", essence: "エッセンス・合金", fracture: "フラクチャー" };
+/** 紙の行 (sim-rules-hand-table.md の C 節)。covers = この行が言う手の種類 */
+export interface HandNote { id: string; covers: readonly HandKindT[]; how: string; src: string }
+export const HAND_NOTES: readonly HandNote[] = [
+  { id: "C1", covers: ["add", "swap", "remove", "essence"], how: "起こりうる結果の一覧が取れない時 (見本の前) の既定の箱。消せる狙いを持って着く人がいない手は「狙いが消えた」を作らない (印 noLost)", src: "S-160" }, // hand-table C1
+  { id: "C2", covers: ["fracture", "spam"], how: "当たりの箱だけ。フラクチャーの外れは費用で数え、当たるまでは上限まで当たらない人を止まりにする (A8・A25・A26)", src: "S-160・S-41" }, // hand-table C2
+  { id: "C3", covers: ["free", "quality"], how: "1 通りの手: 狙い無しは打った後 1 つ、カタリストは品質を上げた後 1 つ (A16・A19)", src: "S-160・S-31b" }, // hand-table C3
+];

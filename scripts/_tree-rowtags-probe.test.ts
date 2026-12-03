@@ -18,7 +18,7 @@ import { heldTags, type HeldKeep } from "../src/views/simulator/tree/tree-gone-t
 import * as verdict from "../src/services/simulator/tree/tree-row-verdict";
 import * as names from "../src/views/simulator/tree/tree-names";
 import { useTree } from "../src/views/simulator/tree/use-tree";
-import { DONE_OUTS, doneShownOf, parentCantOf } from "../src/services/simulator/tree/tree-done-rule";
+import { DONE_OUTS, doneOfferedBy, doneShownOf, parentCantOf } from "../src/services/simulator/tree/tree-done-rule";
 import { foreseenAt, holdsAt } from "../src/services/simulator/tree/tree-foresee";
 import { headBands } from "../src/services/simulator/tree/tree-band";
 import type { TreeBox, TreeDoc } from "../src/services/simulator/tree/tree-model";
@@ -89,6 +89,8 @@ it("行の札の書き出し", async () => {
     const t: Record<string, Record<string, string>> = {};
     if (process.env.ROWTAGS_BOXLOOK) useTree().doc.value = doc;
     for (const id of Object.keys(doc.boxes).sort()) {
+      // (段 4) 箱の行き先の書き出し (ROWTAGS_SHAPE=1): 結果の種類・下の箱の種類・戻り先・自動の印・種類だけで完成にできるか
+      if (process.env.ROWTAGS_SHAPE) { const b = doc.boxes[id]!; t[`${id}|shape`] = { out: b.out, outs: b.outs.map((o) => doc.boxes[o]?.out ?? "?").join(","), back: b.back ?? "", auto: String(!!b.autoBack), done: String(doneOfferedBy(doc, id, () => false)) }; }
       if (process.env.ROWTAGS_BOXLOOK) { try { t[`${id}|look`] = boxLook(doc, doc.boxes[id]!); } catch (e) { t[`${id}|look`] = { error: String(e).slice(0, 120) }; } }
       for (const route of [false, true]) {
         let c;
