@@ -89,6 +89,8 @@ it("行の札の書き出し", async () => {
     const t: Record<string, Record<string, string>> = {};
     if (process.env.ROWTAGS_BOXLOOK) useTree().doc.value = doc;
     for (const id of Object.keys(doc.boxes).sort()) {
+      // 箱の段の深さと完成形の狙い (ROWTAGS_META=1、1 本の木を調べる時)
+      if (process.env.ROWTAGS_META) { let dep = 0, p = doc.boxes[id]?.parent; while (p) { dep++; p = doc.boxes[p]?.parent; } t[`${id}|meta`] = { depth: String(dep), out: doc.boxes[id]!.out, aims: (doc.memoAims ?? []).map((g) => `${g.modId}:${g.tier}`).join(","), boxAim: doc.boxes[id]!.aim?.modId ?? "", hand: doc.boxes[id]!.hand?.currency ?? "", parentHand: doc.boxes[id]!.parent ? (doc.boxes[doc.boxes[id]!.parent!]?.hand?.currency ?? "") + "+" + (doc.boxes[doc.boxes[id]!.parent!]?.hand?.omens ?? []).join("+") : "" }; }
       // (段 4) 箱の行き先の書き出し (ROWTAGS_SHAPE=1): 結果の種類・下の箱の種類・戻り先・自動の印・種類だけで完成にできるか
       if (process.env.ROWTAGS_SHAPE) { const b = doc.boxes[id]!; t[`${id}|shape`] = { out: b.out, outs: b.outs.map((o) => doc.boxes[o]?.out ?? "?").join(","), back: b.back ?? "", auto: String(!!b.autoBack), done: String(doneOfferedBy(doc, id, () => false)) }; }
       if (process.env.ROWTAGS_BOXLOOK) { try { t[`${id}|look`] = boxLook(doc, doc.boxes[id]!); } catch (e) { t[`${id}|look`] = { error: String(e).slice(0, 120) }; } }
