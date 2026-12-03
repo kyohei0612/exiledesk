@@ -22,13 +22,13 @@ const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // 係がサーバーを立ててよい印 (G-60、ブラックが 1 行 1 つ題の中の名前を書き、済んだら消す)
 const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
 // 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs)|docs\/org\/owners\.txt)$/;
+const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json)|docs\/org\/owners\.txt)$/;
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
-const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|owners\.txt/i;
+const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|owners\.txt/i;
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
-const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
+const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・check-sim-rows (+ 控え)・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
 // git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む。式は部品 fixonly.cjs の GITP 1 つ
 const gitRe = (sub, flags = "") => new RegExp(fixonly.GITP + sub, flags);
 
@@ -417,6 +417,18 @@ process.stdin.on("end", () => {
         // 写しの知らせ (G-46 ④ の後半、止めない) を届ける
         const tips = all2.filter((l) => /^\[知らせ/.test(l));
         if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-46 ④、止めない): ${tips.slice(0, 2).join(" / ")}`);
+      }
+      // 札の表の見張り (段 1、12-03 夜オーナー「機械的に管理しようルールを全て」): 表・札のファイル・紙 box・スイッチの表の入った commit で scripts/check-sim-rows.mjs を回す
+      //    (R-8 紙 B 節 = 表から作った物・R-9 札を直に作る所の増え・ask のマスのスイッチを本番に入れた、で止める。表の外の印の数・R-12 は知らせ)
+      const rowsJs = path.join(root, "scripts", "check-sim-rows.mjs");
+      if (list.some((f) => /(src\/services\/simulator\/tree\/tree-row-table\.ts|src\/views\/simulator\/tree\/(tree-row-tags|tree-gone-tags|tree-gone-named|box-card)\.ts|docs\/spec\/sim-rules-box\.md|src\/web\/release-flags\.ts|scripts\/sim-row-table\.mjs)$/.test(f)) && fs.existsSync(rowsJs)) {
+        const r = require("child_process").spawnSync(process.execPath, [rowsJs, "--root", root], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+        const all3 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
+        const stops = all3.filter((l) => /^\[札の表\]/.test(l));
+        if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !stops.length)) block(`札の表の見張り (check-sim-rows) が回らなかった (終わりの値 ${r.status}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})`);
+        if (r.status === 1 && stops.length) block(`札の表 (sim-rules-box B・tree-row-table): ${stops.slice(0, 3).join(" / ")}`);
+        const tips = all3.filter((l) => /^\[知らせ/.test(l));
+        if (tips.length) notes.push(`札の表の知らせ (止めない): ${tips.join(" / ")}`);
       }
     }
 
