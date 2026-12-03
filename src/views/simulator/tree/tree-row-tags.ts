@@ -30,7 +30,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf } from "../../../services/simulator/tree/tree-family-mark";
-import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
+import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind"; import { essChaosHitOn } from "../../../services/simulator/tree/tree-hit";
 import { namedModIdsOf, rowVerdictOf, type RowVerdict, type Scene } from "../../../services/simulator/tree/tree-row-verdict"; // 行の札は表 1 枚 (S-33n9)
 
 /**
@@ -214,6 +214,8 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     if (any && isAimMod(m, anyT, o)) out.set(m.modId, { text: anyText, tone: "info", replace: true, title: tr(`どれか 1 つが付けば当たり (この見本は ${mt})`, `Any one of these is a hit (this sample has ${mt})`) });
     else if (isAimMod(m, bad, o)) out.set(m.modId, { text: tr("× 要らない", "× Unwanted"), tone: "bad" });
     // (S-82c) ツリーは見本の乱数を見ないので、たまたま完成形の狙いを満たす乱数の MOD も ☑ が無ければ「外れ MOD」
+    // (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は外れの色にせず、元のエッセンスの MOD と同じ色 (札なし)
+    else if (m.convertedBy === "flux" && !!craftedKindOf(d, m) && essChaosHitOn()) continue;
     else if (isMissMod(m, miss, it)) {
       putMiss(d, out, doc, m, missWhy(), { it, at, marks: pam }); // 札は表 (S-33n9) の「ふつうの箱」: 印ありのネームドはふつう、印なしは名前 + 外れの色 (同じ系統は「同じ系統」)、ネームレスは「外れ MOD」
       // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
