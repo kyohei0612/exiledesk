@@ -4,13 +4,16 @@
 //       その行に「表の外: <なぜ> (オーナー mm-dd)」の印があれば数えない。印の数は毎回知らせる (止めない。段 1 の終わりで 0 が目標)
 //   ask 決まっていないマス: 数を知らせる。そのマスのスイッチが本番の表 (release-flags.ts の RELEASED) に入っていれば止める (出さない)
 //   R-12 話の紙の例外の表の 1 行の合計が 300 字を超えた → 知らせる (止めない、オーナー 12-03 夜)
+//   R-13 表 tree-box-table から作る紙の節 (view H・end F・hand-table C、段 3・4) が表と違う・紙の行が覆っていない種類 / 列 / 手がある → 止める。ask の種類は知らせる
 // 使い方: node scripts/check-sim-rows.mjs [--root <dir>]   止める行は「[札の表]」、知らせは「[知らせ」で始まる。止める行があれば exit 1。
 //   フック (exiledesk-guard) が、表・札のファイル・紙 box・スイッチの表の入った commit で回す。check-sim-rules も R-12 の知らせに使う
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const TAG_FILES = ["src/views/simulator/tree/tree-row-tags.ts", "src/views/simulator/tree/tree-gone-tags.ts", "src/views/simulator/tree/tree-gone-named.ts", "src/views/simulator/tree/box-card.ts"];
+export const TAG_FILES = ["src/views/simulator/tree/tree-row-tags.ts", "src/views/simulator/tree/tree-gone-tags.ts", "src/views/simulator/tree/tree-gone-named.ts", "src/views/simulator/tree/box-card.ts",
+  // 段 3: 小札の 3 ファイル (削減の印・道の MOD・完成形の札)。字と色は表 tree-box-table の SMALL_TAGS
+  "src/views/simulator/tree/tree-whittle-marks.ts", "src/views/simulator/tree/tree-way-mods.ts", "src/views/simulator/tree/use-goal-shown.ts"];
 const OUTSIDE = /表の外[:：]/;
 const TONE = /tone: "/g;
 export const ROW_LIMIT = 300;
@@ -81,6 +84,14 @@ export async function rowsCheck(root) {
     }
     if (down && !stop.some((s) => s.includes("R-9"))) { writeFileSync(basePath, JSON.stringify({ ...base, tags: counts }, null, 2) + "\n"); notes.push("[知らせ 札の表] R-9 札を直に作る所が減ったので控えを書き直した (一緒に commit する)"); }
   }
+  // R-13 (段 3・4) 箱の種類 × 見せ方・行き先・手ごとの結果の箱の表
+  const boxJs = path.join(root, "scripts/sim-box-table.mjs");
+  if (existsSync(boxJs)) {
+    const { sectionsCheck } = await import(pathToFileURL(boxJs).href);
+    const r = await sectionsCheck(root);
+    for (const x of r.stop) stop.push(`[札の表] R-13 ${x}`);
+    if (r.ask.length) notes.push(`[知らせ 箱の表] 決まっていない種類 (ask) ${r.ask.length}: ${r.ask.map((x) => `${x.kind} (${x.flag})`).join("・")}`);
+  } else stop.push("[札の表] R-13 台本 scripts/sim-box-table.mjs が無い");
   // R-12
   const long = longRows(root);
   if (long.length) notes.push(`[知らせ 紙の形] R-12 例外の表の 1 行が ${ROW_LIMIT} 字を超える ${long.length} 行: ${long.slice(0, 6).join("・")}${long.length > 6 ? " …" : ""} (止めない。原則か別の行へ分ける)`);
