@@ -344,11 +344,15 @@ export const kindOfHand = (h: Hand, base: HandKind): HandKind => (h.repeat ? "sp
 /** 同じ当たりの箱にまとめる手 (付く MOD を選べない手。エッセンスは付く MOD ごと・フラクチャーは印ごとの箱のまま) */
 const GROUPED: readonly HandKind[] = ["add", "swap", "spam"];
 /** groupOf = 狙いの側 (渡すと同じ側の狙いは 1 つの当たりの箱、anyOf)。既定は渡さない = 狙いごと (10-26 オーナー「デフォではまとめないほうね」) */
-/** 同じ手か (カレンシーとお告げ。違えば結果が同じでも下を消す、S-57) */
-/** 神の目標 (S-202) も比べる = 目標の違う神は別の手 (同じ手の戻り S-51 で別の目標の神の箱へ戻らない) */
+/** 神の目標 (S-202) の鍵 = 目標の違う神は別の手 (同じ手の戻り S-51 で別の目標の神の箱へ戻らない) */
 const targetsKey = (h: Hand): string => (h.targets ?? []).map((t) => `${t.modId}:${t.vi}:${t.value}`).sort().join();
-// (スイッチ veilSame、S-51) 骨の手の発現のさせ方が違えば別の手
-export const sameHand = (a: Hand, b: Hand): boolean => a.currency === b.currency && a.omens.join() === b.omens.join() && targetsKey(a) === targetsKey(b) && (!flag("veilSame" as Flag) || (a.veil ?? "") === (b.veil ?? ""));
+/** 残したい MOD の鍵 (☑ の並びは見ない) */
+const keepKey = (h: Hand): string => (h.keep ? `k:${h.keep.map((a) => a.modId).sort().join()}` : "");
+/**
+ * 同じ手か (辞書 sim-dict「同じ手」の 1 つの見方: カレンシー・お告げ (並びは見ない)・残したい MOD・神の目標・骨の発現のさせ方)。
+ * 違えば結果が同じでも下を消す (S-57)。自動の ↩・同じ手の戻り (tree-judge-link) もこれを呼ぶ。veil = false で発現のさせ方だけ見ない (tree-judge-link の handOk)
+ */
+export const sameHand = (a: Hand, b: Hand, veil = true): boolean => a.currency === b.currency && [...a.omens].sort().join() === [...b.omens].sort().join() && keepKey(a) === keepKey(b) && targetsKey(a) === targetsKey(b) && (!veil || !flag("veilSame" as Flag) || (a.veil ?? "") === (b.veil ?? ""));
 export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims: readonly Aim[] = [], only: ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null = null, groupOf?: (a: Aim) => string, holds?: boolean): void {
   // holds = この箱の見本に消せる ☑ の狙いがあるか (判定 holdsAim、tree-hand-plan の holdsAimOf)。決め方はこれ 1 つ (sim-rules-hand B17・G-05、12-03 朝。前の道の形の数え mayHoldAim は消した)。
   // 判定の無い時 (データを読む前) は持って着きうるとして作る (誰も来ない箱は精査で見える。無い箱は回すと止まる)

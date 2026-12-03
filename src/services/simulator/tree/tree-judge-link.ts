@@ -6,7 +6,7 @@
 import { mulberry32, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { type Judge } from "./tree-judge";
 import { playHand } from "./tree-sample";
-import { clearHand, MATCH_BACK, setBack, subtree, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
+import { clearHand, MATCH_BACK, sameHand as sameModelHand, setBack, subtree, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 import { DIVINE_LT, isDivineAim } from "./tree-divine";
 import { effectOf } from "./tree-hands";
 import { treeOrder } from "./tree-order";
@@ -21,11 +21,11 @@ const RESTART = "restart";
 export const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
 /** 同じ中身の候補の決め手 = 木の並び (上の段 → 道の並び、削減の枠は 低い→同じ→高い → 箱の番号、S-50e の足し・tree-order)。前は段と箱の番号で、開き直すと行き先が入れ替わった */
 export const shallow = (doc: TreeDoc): ((x: string, y: string) => number) => treeOrder(doc);
-const keepSig = (h: Hand): string => (h.keep ?`k:${h.keep.map((a) => a.modId).sort().join()}` : "");
 /** (スイッチ veilSame、S-51・S-51d) 骨の手の発現のさせ方 (発現させない / 発現させる) が違うか。違えば別の手 */
 const veilDiff = (x: Hand, h: Hand): boolean => flag("veilSame" as Flag) && (x.veil ?? "") !== (h.veil ?? "");
-const sameKind = (x: Hand | null | undefined, h: Hand): boolean => !!x && x.currency === h.currency &&[...x.omens].sort().join() === [...h.omens].sort().join() && keepSig(x) === keepSig(h);
-const sameHand = (x: Hand | null | undefined, h: Hand): boolean => sameKind(x, h) && !veilDiff(x!, h);
+/** 同じ手 (辞書 sim-dict の 1 つの見方 = tree-model の sameHand)。sameKind = 発現のさせ方だけ見ない */
+const sameKind = (x: Hand | null | undefined, h: Hand): boolean => !!x && sameModelHand(x, h, false);
+const sameHand = (x: Hand | null | undefined, h: Hand): boolean => !!x && sameModelHand(x, h);
 
 /**
  * 人が × で ↩ を外した箱の、結果が 1 通りの手の先の箱で中身が同じ物か (S-50、木 xIH1EiqP の b11 → b13)。

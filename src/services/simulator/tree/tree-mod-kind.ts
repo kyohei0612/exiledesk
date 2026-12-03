@@ -35,7 +35,10 @@ export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: Stage
   // ✦ は MOD の種類を変えない (オーナー 12-02「ネームドがネームレスになるルールって存在しなくない？」): ネームドを ✦ で固定した物はネームドのまま、ネームレスの ✦ だけ外れ (S-33n7)
   if (m.fractured) return { kind: aim || family ? "named" : "miss", why: "fixed", family };
   if (aim) return { kind: "named", why: "aim", family };
-  return family ? { kind: "named", why: "family", family } : { kind: "miss", why: "random", family: null };
+  if (!family) return { kind: "miss", why: "random", family: null };
+  // (box A3) 「いずれか」の系統で余った元素耐性は「いずれか」の札の名前だけ (why "aim" = 印なしなら名前 + 外れの色)。同じ系統の札 (小札「同じ系統」) には数えない。
+  // エッセンスの同系統と重なる系統は chosenFamilies がエッセンスの札を先に持つので「同じ系統」のまま
+  return chosenFamilies(data, doc, at).get(family)?.anyEle ? { kind: "named", why: "aim", family } : { kind: "named", why: "family", family };
 }
 
 /**

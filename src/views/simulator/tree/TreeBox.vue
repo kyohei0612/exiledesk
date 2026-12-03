@@ -140,15 +140,15 @@ const checkTitle = computed(() => (props.box.check ?? []).map((k) => tr(CHECK_PA
 // 外れの箱の道は ↩ 戻る と ＋ で枝を足すだけ、当たるまでは手を足す棚のカオススパムオーブで選ぶ)
 
 /** 結果ごとの名前・色・印 (tree-names.ts の OUT_LOOK、まとめた札と同じ) */
-const kind = computed(() => (halfHitBox(props.box) ? OUT_LOOK.junk : OUT_LOOK[props.box.out])); // 2 つ狙いの片方だけ当たりは外れの赤 (S-22d2 ②)
+const kind = computed(() => (halfHitBox(props.box, sd.doc.value) ? OUT_LOOK.junk : OUT_LOOK[props.box.out])); // 2 つ狙いの片方だけ当たりは外れの赤 (S-22d2 ②)
 /** 枠の上の線に乗る題 (tree-names の headOf) */
 /** ヒネコラのハズレ (当たり以外をまとめた箱、S-39) は「ハズレ (打たない)」 */
 // 同じ枠へまとめた箱も 11-11 から親の真下に自分の題で描く (S-66。前はまとめ先の題に「 / 」で並べた)
 const head = computed(() => {
-  if (props.box.seen) return tr("ハズレ (打たない)", "Miss (not used)");
+  if (props.box.seen) return tr("外れ (打たない)", "Miss (not used)");
   // 帯で見せる枠の頭 (S-65c ⑫、11-10 オーナー「上のその枠にはMODレベル事設定みたいな名前で」)
   if (props.bands?.length) return tr("MOD レベルごとの設定", "Settings per mod level");
-  return headOf(props.box, t.aimShort);
+  return headOf(props.box, t.aimShort, sd.doc.value);
 });
 /** 打たない枠のハズレ (ヒネコラで持つ削減を打たない、S-39 ②b) */
 const skipped = computed(() => !!props.box.seen && !!(props.box.parent && sd.doc.value.boxes[props.box.parent]?.hand?.noUse));
@@ -315,8 +315,8 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
     <div data-tree-box-under class="mt-1 flex flex-wrap items-center gap-1 text-[12px]" :class="boxHandOff() ? 'empty:hidden' : ''">
       <!-- 引いた時 (k > 1) は「分ける」を絵 1 つに (行の幅は (箱の幅 − 38) ÷ k で、文字だと「まとめる・↩・完成」が箱の外へ溢れた、10-26 オーナー「拡大バグ」) -->
       <!-- 同じ側の「どれか」の当たりの箱を MOD ごとに分ける / 分けた箱をまとめる (10-26 オーナー「戻るとかの所に分けるみたいな」) -->
-      <span v-if="box.seen" data-tree-box-seen class="w-full text-violet-200/80">{{ skipped ? tr("打たない枠 · 手は使わずアイテムはこのまま", "Skipped frame · craft not used, item unchanged") : tr(`当たり以外 ${joinedIn + 1} 通り · 手は使わずアイテムはこのまま`, `${joinedIn + 1} non-hit result(s) · craft not used, item unchanged`) }}</span>
-      <span v-if="allMiss" data-tree-foresee-nohit class="w-full text-amber-200" :title="tr('ヒネコラの後は狙いの結果だけ使い、ほかはハズレ (打たない)。手の札を押して狙いの MOD に ☑ する', 'After Hinekora only the targeted result is used; everything else is a miss. Click the craft and tick the target mods')">{{ tr("狙いを ☑ して (今は全部ハズレ)", "Tick a target (all results are misses now)") }}</span>
+      <span v-if="box.seen" data-tree-box-seen class="w-full text-violet-200/80">{{ skipped ? tr("打たない箱 · 手は使わずアイテムはこのまま", "Skipped frame · craft not used, item unchanged") : tr(`当たり以外 ${joinedIn + 1} 通り · 手は使わずアイテムはこのまま`, `${joinedIn + 1} non-hit result(s) · craft not used, item unchanged`) }}</span>
+      <span v-if="allMiss" data-tree-foresee-nohit class="w-full text-amber-200" :title="tr('ヒネコラの後は狙いの結果だけ使い、ほかは外れ (打たない)。手の札を押して狙いの MOD に ☑ する', 'After Hinekora only the targeted result is used; everything else is a miss. Click the craft and tick the target mods')">{{ tr("狙いを ☑ して (今は全部外れ)", "Tick a target (all results are misses now)") }}</span>
       <span v-if="box.hand && !bands?.length && !boxHandOff()" data-tree-next-hand class="min-w-0 break-words" :class="hold ? 'text-violet-100' : 'text-amber-100/90'" :title="handLabel(box.hand)">{{ hold ? tr("持つ:", "Hold:") : "→" }} <template v-if="handLines(box.hand).length > 1"><span v-for="(n, i) in handLines(box.hand)" :key="i" class="block">・{{ n }}</span></template><template v-else>{{ handLabel(box.hand) }}</template></span>
       <span v-if="cantHand" data-tree-cant-hand class="w-full break-words text-rose-300">{{ tr(`この品には打てない手 (${cantHand})`, `Can't be used on this item (${cantHand})`) }}</span>
       <template v-if="box.back && !copyBelow && !free">
@@ -353,7 +353,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
   <div v-if="bands?.length" data-tree-bands class="relative mt-1 flex gap-1">
     <!-- 帯の右の「削減をやめる」(S-65c5): 押すと確かめ 1 回 → 枠を 1 つの箱に戻して次に打つ手の窓 -->
     <button v-if="quitOn" type="button" data-tree-whittle-quit class="nodrag absolute left-full top-0 z-10 ml-2 flex h-full w-max items-center gap-1 whitespace-nowrap rounded-md border border-amber-300/60 bg-[#221a0e] px-2.5 text-[12px] font-bold text-amber-100 hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
-      :title="tr('削減の手をまとめてやめる: 枠を 1 つの箱に戻して、次に打つ手を選び直す (押すと確かめ)', 'Stop Whittling: merge the frames back into one box and choose the next craft again (asks first)')" @pointerdown.stop @click.stop="emit('quit')"><Icon name="x" class="size-3.5" />{{ tr("削減をやめる", "Stop Whittling") }}</button>
+      :title="tr('削減の手をまとめてやめる: 分けた箱を 1 つに戻して、次に打つ手を選び直す (押すと確かめ)', 'Stop Whittling: merge the frames back into one box and choose the next craft again (asks first)')" @pointerdown.stop @click.stop="emit('quit')"><Icon name="x" class="size-3.5" />{{ tr("削減をやめる", "Stop Whittling") }}</button>
     <button v-for="x in bands" :key="x.id" type="button" data-tree-band :data-band-lv="x.lv" :data-box-id="x.id" class="nodrag relative flex min-w-0 flex-1 flex-col items-stretch gap-0.5 rounded-md border px-1 pb-0.5 pt-1 text-[11px] leading-4 hover:brightness-125"
       :class="[quiet && !bandOn ? 'pointer-events-none' : '', x.selected ? 'ring-2 ring-amber-200' : '']" :style="{ borderColor: `rgba(${lvLook(x.lv).rgb},0.75)`, background: `linear-gradient(rgba(${lvLook(x.lv).rgb},0.12), rgba(${lvLook(x.lv).rgb},0.12)), #15110c` }"
       :title="`${tr(lvLook(x.lv).tja, lvLook(x.lv).ten)} — ${x.hand ?? tr('未設定 (押して次に打つ手を選ぶ)', 'Unset (click to choose the next craft)')}`" @pointerdown.stop="(!quiet || bandOn) && emit('band', x.id, $event)" @click.stop>

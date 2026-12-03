@@ -32,6 +32,7 @@ export const chosenAimList = (data: PatchData, doc: TreeDoc): readonly Aim[] => 
  * 名前を出す系統 → その系統を持つ最初の札 (木が変わらない間は 1 回だけ作る = onceHeld)。系統で名前を出すのは「エッセンスの同系統」だけ (S-33n ①②、⑦ R1):
  * 木の手のエッセンス / 合金で付きうる MOD (essAims、完成形にある物・無限のエッセンスの能力値も) の系統。見本・置き石・足した狙い・残したい MOD の同系統はネームレス。
  * 「いずれか」の系統の余分の元素耐性は決め済みの例外で「いずれか」の札 (S-33n6 ①、tree-mod-kind の anyEleNameOf) なので、その系統も入れる
+ * (札を引くためだけ。「同じ系統」の札には数えない = tree-mod-kind の modKindOf が why "aim" にする、box A3)
  */
 export const chosenFamilies = (data: PatchData, doc: TreeDoc, at?: string): ReadonlyMap<string, Aim> => {
   if (at === undefined) return onceHeld(FAMS, doc, () => famsOf(data, essAims(data, doc), doc));

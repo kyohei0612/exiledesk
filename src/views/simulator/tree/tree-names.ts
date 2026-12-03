@@ -77,7 +77,7 @@ export function outNameOf(h: Hand | null | undefined, out: TreeBox["out"], aim?:
 /** 箱の結果の名前 (同じ形でまとめた箱は「外れ・狙いが消えた」) */
 export const outsName = (b: { out: TreeBox["out"]; mergedOuts?: Array<TreeBox["out"]> }): string => [b.out, ...(b.mergedOuts ?? [])].map(outName).join(tr("・", " / "));
 
-/** MOD の文から数字・括弧・「が増加する」を除いた短い名前 (枠の札で「キャストスピードが(25-28)%増加するが付いた」と長くなった。全文は乗せた時の文で) */
+/** MOD の文から数字・括弧・「が増加する」を除いた短い名前 (箱の札で「キャストスピードが(25-28)%増加するが付いた」と長くなった。全文は乗せた時の文で) */
 // 「(12-19)から(22-32)の物理ダメージを…」の「から…の」は数ごと落とす (前は「からの物理ダメージを…が付いた」と残った、11-05 動画の木)。英語の「Adds (a) to (b) X」も同じ
 /** 数 1 つ (幅「(9-15)」か数) */
 const VAL = String.raw`(?:\([^)]*\)|[+-]?\d+(?:\.\d+)?)`;
@@ -104,7 +104,7 @@ function junkSideHead(b: { out: TreeBox["out"]; mergedOuts?: Array<TreeBox["out"
   return null;
 }
 /**
- * 箱の題 (枠の上の線に乗る札、スマホの行の題)。当たりは「スピリットが付いた」(どれかの箱は「スピリットかライフが付いた」)、ほかは結果の名前 (外れ・狙いが消えた・打った後…)。
+ * 箱の題 (箱の上の線に乗る札、スマホの行の題)。当たりは「スピリットが付いた」(どれかの箱は「スピリットかライフが付いた」)、ほかは結果の名前 (外れ・狙いが消えた・打った後…)。
  * 「当たり」とは書かない (狙い無しの手の下でも付いた MOD が分かるように、狙いのある手も同じ言い方に揃えた。10-26 オーナー「枠の上のところに●がついた みたいな形でよくある枠の形にしたら枠中ごちゃんなくていいよな」)
  */
 /** 箱 b で消えた名前の印の MOD が全部合金か (tree-box-shape の goneAlloyAt) */
@@ -133,9 +133,10 @@ const eleGoneNos = (k: string | undefined): number[] => {
   const t = (/(?:^|;)d:([^;]*)/.exec(k ?? "")?.[1] ?? "").split(",").find((x) => /^ele\d+(R\d*)?$/.test(x));
   return t ? [...t.slice(3).split("R")[0]!].map(Number) : [];
 };
-export const halfHitBox =(b: object): boolean => bothPartOf(useTree().doc.value, b as TreeBox);
+/** doc = 描いている木 (描き面の木 = tree-surface の useSurfaceDoc、sim-rules-view C19)。渡さなければ今のタブの木 */
+export const halfHitBox = (b: object, doc: TreeDoc = useTree().doc.value): boolean => bothPartOf(doc, b as TreeBox);
 /**
- * エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。ハズレ MOD が付く手の箱の下 (own = false、S-33e2 ⑦) は「同じ系統の MOD が付いた」。
+ * エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。外れ MOD が付く手の箱の下 (own = false、S-33e2 ⑦) は「同じ系統の MOD が付いた」。
  * % は出さない (オーナー 11-30「％はださんでいいわな」、S-200 ⑥)。予測不可でなく未設定の箱 (オーナー 12-01「未設定だね設定してもらお」)
  */
 function clashHead(ess: string, own: boolean): string {
@@ -143,7 +144,7 @@ function clashHead(ess: string, own: boolean): string {
   return own ? tr(`${n} が打てない (同じ系統の MOD が付いている)`, `${n} can't be used (a mod of the same group is on)`)
     : tr(`後の ${n} と同じ系統の MOD が付いた`, `A mod of the same group as the later ${n} was added`);
 }
-export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
+export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string, drawn?: TreeDoc): string {
   // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
   const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
   // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
@@ -167,10 +168,10 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const named = new Map([...boxAims(b), ...(doc0.memoAims ?? [])].map((a) => [a.modId, a] as const));
   const both = bothOf((b as { junkKey?: string }).junkKey).map((id) => named.get(id) ?? { modId: id, tier: b.aim?.tier ?? 1 });
   const hitName = (): string => (both.length > 1 ? both.map((a) => modShort(aimShort(a))).join("・") : boxAims(b).map((a) => modShort(aimShort(a))).join(tr("か", " or ")));
-  // 当たりの箱の削減の手前の枠 (S-65c ①、11-10): 題に外れの MOD レベルの組を付ける
+  // 当たりの箱の削減の手前の箱 (S-65c ①、11-10): 題に外れの MOD レベルの組を付ける
   const hl = b.out === "hit" && b.aim && !free && !fixed ? lvPart((b as { junkKey?: string }).junkKey) : null;
   if (hl) { const n = hitName(), [ja, en] = lvLabel(hl); return tr(`${n}が付いた (${ja})`, `${n} added (${en})`); }
-  if (b.out === "hit" && b.aim && !free && !fixed && halfHitBox(b)) { const n = hitName(); return tr(`外れ MOD が付いた (${n}も)`, `Miss mod added (with ${n})`); }
+  if (b.out === "hit" && b.aim && !free && !fixed && halfHitBox(b, drawn)) { const n = hitName(); return tr(`外れ MOD が付いた (${n}も)`, `Miss mod added (with ${n})`); }
   if (b.out === "hit" && b.aim) { const n = hitName(), hw = !free && !fixed ? wayLabelOf((b as { junkKey?: string }).junkKey) : null; return free ? tr(`${n}がフラクチャーされた場合`, `If ${n} is fractured`) : fixed ? tr(`${n}が固定された`, `${n} fractured`) : hw ? tr(`${n}が付いた (${hw[0]})`, `${n} added (${hw[1]})`) : tr(`${n}が付いた`, `${n} added`); } // 付き方で分けた当たり (S-60e2 ②) は付き方を添える
   // 側 (「(プレフィックス)」など) は付けない (S-41、11-11 オーナー「おけ」。S-65 の題と同じ)
   if (free && b.out === "junk") return tr("外れ MOD がフラクチャーされた場合", "If a miss mod is fractured");
@@ -198,7 +199,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const eg = b.out === "lost" ? eleGoneNos(k) : [], ga = eg.flatMap((n) => (doc0.memoAims ?? []).filter((a) => a.anyEle === n));
   const base = ga.length ? tr(`${base2} (${ga.map((a) => modShort(aimShort(a))).join("・")})`, `${base2} (${ga.map((a) => modShort(aimShort(a))).join(", ")})`) : base2;
   // 削減の手で外れの順位で分けた箱 (S-65b): 順位の鍵があればいつも付ける
-  // 削減の手前の枠 (S-65c): 外れの MOD レベルの組はいつも付ける
+  // 削減の手前の箱 (S-65c): 外れの MOD レベルの組はいつも付ける
   const lk = lvPart(k), rk = k && b.parent ? (lk ? lvLabel(lk) : null) ?? rankLabel(k) ?? swl : null;
   // 全部消えてよい消去の結果は中身ごとの箱 (S-28d): 2 つ以上並ぶ時だけ残った外れの数を付ける
   // 残したい MOD の消去の「狙いが消えた」(S-28e) も同じ鍵: 同じ種類の箱が 2 つ以上並ぶ時だけ
@@ -254,7 +255,7 @@ export function handLines(h: Hand): string[] {
 }
 /** 矢印に出す 1 行 (触媒の時は先にカタリスト → カレンシー・お告げ、繰り返しは「当たるまで」。10-22 オーナー「カタリストを打つルートが無い」で先に出す)。つなぎは「・」(S-142m) */
 export function handLabel(h: Hand): string {
-  if (h.noUse) return tr(`打たない (${handLabel({ ...h, noUse: undefined })})`, `Skip (${handLabel({ ...h, noUse: undefined })})`); // ヒネコラで持つ削減を打たない枠 (S-39 ②b)
+  if (h.noUse) return tr(`打たない (${handLabel({ ...h, noUse: undefined })})`, `Skip (${handLabel({ ...h, noUse: undefined })})`); // ヒネコラで持つ削減を打たない箱 (S-39 ②b)
   const ls = handLines(h), cat = h.catalyst && h.omens.includes(CATALYSING) ? ls.shift() : null;
   // 「スパム」の呼び名は出さない = 設定したカレンシーの名前のまま (10-27 昼オーナー「普通に設定したどおり出せばおｋ」。中は今まで通り当たるまで)
   return (cat ? `${cat} → ` : "") + ls.join(tr("・", " + "));
