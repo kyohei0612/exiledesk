@@ -421,7 +421,7 @@ process.stdin.on("end", () => {
       // 札の表の見張り (段 1、12-03 夜オーナー「機械的に管理しようルールを全て」): 表・札のファイル・紙 box・スイッチの表の入った commit で scripts/check-sim-rows.mjs を回す
       //    (R-8 紙 B 節 = 表から作った物・R-9 札を直に作る所の増え・ask のマスのスイッチを本番に入れた、で止める。表の外の印の数・R-12 は知らせ)
       const rowsJs = path.join(root, "scripts", "check-sim-rows.mjs");
-      if (list.some((f) => /(src\/services\/simulator\/tree\/(tree-row-table|tree-box-table|tree-box-kind)\.ts|src\/views\/simulator\/tree\/(tree-row-tags|tree-gone-tags|tree-gone-named|box-card|tree-whittle-marks|tree-way-mods|use-goal-shown|tree-names)\.ts|src\/views\/simulator\/tree\/TreeBox\.vue|docs\/spec\/sim-rules-(box|view)\.md|src\/web\/release-flags\.ts|scripts\/sim-(row|box)-table\.mjs)$/.test(f)) && fs.existsSync(rowsJs)) {
+      if (list.some((f) => /(src\/services\/simulator\/tree\/(tree-row-table|tree-box-table|tree-box-kind|tree-model|tree-done-rule|tree-judge-link)\.ts|src\/views\/simulator\/tree\/(tree-row-tags|tree-gone-tags|tree-gone-named|box-card|tree-whittle-marks|tree-way-mods|use-goal-shown|tree-names)\.ts|src\/views\/simulator\/tree\/TreeBox\.vue|docs\/spec\/sim-rules-(box|view|end|hand-table)\.md|src\/web\/release-flags\.ts|scripts\/sim-(row|box)-table\.mjs)$/.test(f)) && fs.existsSync(rowsJs)) {
         const r = require("child_process").spawnSync(process.execPath, [rowsJs, "--root", root], { encoding: "utf8", windowsHide: true, timeout: 20000 });
         const all3 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
         const stops = all3.filter((l) => /^\[札の表\]/.test(l));
