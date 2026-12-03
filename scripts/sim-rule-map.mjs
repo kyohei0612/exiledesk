@@ -4,7 +4,7 @@
 //   R-10 コードのコメントに古い S-xx・紙に無い行の名前を新しく書いた (ファイルごとの数が控えより増えた) → 止める
 //   R-11 紙に新しく足した行 (「コード」が ○) にコードの印が 1 つも無い (紙だけが控えより増えた) → 止める。言葉だけの決まりは「コード」を 口 に
 //   控え scripts/sim-rule-map.baseline.json は減った時だけ台本が書き直す (上げる道は作らない)
-// 使い方: node scripts/sim-rule-map.mjs [--root <dir>] [--write] [--replace] [--check]
+// 使い方: node scripts/sim-rule-map.mjs [--root <dir>] [--write] [--replace [--owners <部,…>]] [--check [--files <a,b>]] [--init]
 //   --write = 地図 docs/spec/sim-map.md と docs/spec/sim-map/<紙>.md を作る / --replace = 1 行だけに当たる古い S-xx をコメントの中だけ行の名前へ
 //   --check = R-10・R-11 (止める行は「[地図]」、知らせは「[知らせ 地図]」で始まる。止める行があれば exit 1)。何も付けなければ数えだけ
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync } from "node:fs";
@@ -299,7 +299,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const root = path.resolve(i >= 0 ? process.argv[i + 1] : path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
   let m = mapOf(root);
   if (has("--replace")) {
-    const r = await replaceSingles(root, m);
+    // --owners デザイン,デイリー = 置き換える持ち場 (既定はシミュ部長の持ち場。ほかの部の物はその部長が自分の部で回す、G-41)
+    const oi = process.argv.indexOf("--owners");
+    const r = await replaceSingles(root, m, ...(oi >= 0 ? [process.argv[oi + 1].split(",").map((x) => x.trim()).filter(Boolean)] : []));
     console.log(`置き換え ${r.n} か所 ${r.kinds.size} 種類 ${r.files.size} ファイル`);
     m = mapOf(root);
   }
