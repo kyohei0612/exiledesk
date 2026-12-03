@@ -5,7 +5,7 @@
 //   R-11 紙に新しく足した行 (「コード」が ○) にコードの印が 1 つも無い (紙だけが控えより増えた) → 止める。言葉だけの決まりは「コード」を 口 に
 //   控え scripts/sim-rule-map.baseline.json は減った時だけ台本が書き直す (上げる道は作らない)
 // 使い方: node scripts/sim-rule-map.mjs [--root <dir>] [--write] [--replace [--owners <部,…>]] [--check [--files <a,b>]] [--init]
-//   --write = 地図 docs/spec/sim-map.md と docs/spec/sim-map/<紙>.md を作る / --replace = 1 行だけに当たる古い S-xx をコメントの中だけ行の名前へ
+//   --write = 地図 docs/spec/sim-map.md と docs/spec/sim-map/<紙>.md を作る / --replace = 1 行だけに当たる古い S-xx をコメントの中だけ行の名前へ (書くのは --write と一緒の時だけ。無ければ下見)
 //   --check = R-10・R-11 (止める行は「[地図]」、知らせは「[知らせ 地図]」で始まる。止める行があれば exit 1)。何も付けなければ数えだけ
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -238,7 +238,7 @@ export function countsOf(m) {
 }
 
 /** 1 行だけに当たる古い S-xx をコメントの中だけ行の名前へ (REPLACE_DIRS だけ)。owners = 触ってよい部 (docs/org/owners.txt の持ち主、持ち場 G-41)。返り値 = { files, n, kinds } */
-export async function replaceSingles(root, m, owners = ["シミュ", "チュートリアル", "共通", "アプリ"]) {
+export async function replaceSingles(root, m, owners = ["シミュ", "チュートリアル", "共通", "アプリ"], write = false) {
   const one = new Map([...m.idx].filter(([, v]) => v.length === 1).map(([s, v]) => [s, v[0]]));
   const files = new Map(), kinds = new Set();
   const { loadOwners, ownerOf } = await import(pathToFileURL(path.join(root, "scripts/owner-of.mjs")).href);
@@ -253,7 +253,7 @@ export async function replaceSingles(root, m, owners = ["シミュ", "チュー�
     if (!edits.length) continue;
     let out = text;
     for (const [at, s] of edits.sort((p, q) => q[0] - p[0])) { out = out.slice(0, at) + one.get(s) + out.slice(at + s.length); kinds.add(s); n++; }
-    writeFileSync(path.join(root, f), out);
+    if (write) writeFileSync(path.join(root, f), out); // --write の時だけ書く (無ければ下見 = 数とファイルだけ出す、12-04)
     files.set(f, edits.length);
   }
   return { files, n, kinds };
@@ -301,9 +301,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (has("--replace")) {
     // --owners デザイン,デイリー = 置き換える持ち場 (既定はシミュ部長の持ち場。ほかの部の物はその部長が自分の部で回す、G-41)
     const oi = process.argv.indexOf("--owners");
-    const r = await replaceSingles(root, m, ...(oi >= 0 ? [process.argv[oi + 1].split(",").map((x) => x.trim()).filter(Boolean)] : []));
-    console.log(`置き換え ${r.n} か所 ${r.kinds.size} 種類 ${r.files.size} ファイル`);
-    m = mapOf(root);
+    const owners = oi >= 0 ? process.argv[oi + 1].split(",").map((x) => x.trim()).filter(Boolean) : undefined;
+    const write = has("--write");
+    const r = await replaceSingles(root, m, owners, write);
+    console.log(`${write ? "置き換え" : "下見 (書いていない。書くには --replace --write)"} ${r.n} か所 ${r.kinds.size} 種類 ${r.files.size} ファイル`);
+    if (!write) for (const [f, n] of r.files) console.log(`  ${f} ${n} か所`);
+    if (write) m = mapOf(root);
   }
   if (has("--write")) writeMap(root, m);
   if (has("--init")) {

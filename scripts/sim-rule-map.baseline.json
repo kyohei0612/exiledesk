@@ -147,7 +147,7 @@
     "src/services/simulator/tree/tree-way-key.ts": 2,
     "src/services/simulator/tree/tree-way-part.ts": 1,
     "src/services/simulator/tree/tree-whittle-scene.ts": 3,
-    "src/services/simulator/tree/tree-whittle.ts": 22,
+    "src/services/simulator/tree/tree-whittle.ts": 21,
     "src/services/tutorial/topic-courses-adv.ts": 1,
     "src/state/craft-stage.ts": 1,
     "src/state/for-share/sim-links.ts": 1,
