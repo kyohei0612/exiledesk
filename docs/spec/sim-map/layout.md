@@ -6,8 +6,8 @@
 | 行 | コード | 直の印 | 古い印の候補 |
 |---|---|---|---|
 | A0 | ○ | — | src/services/simulator/tree/tree-merge-open.ts:placedBefore (S-140 ほか 1 行)・src/services/simulator/tree/tree-place.ts:(頭) (S-140 ほか 1 行)・src/views/simulator/tree/use-row-settle.ts:(頭) (S-140 ほか 1 行) |
-| A1 | ○ | — | src/services/simulator/tree/tree-place.ts:(頭) (S-141 ほか 1 行)・src/services/simulator/tree/tree-run-swamp.ts:depthOf (S-141 ほか 1 行)・src/services/simulator/tree/tree-run.ts:boxWord (S-141 ほか 1 行) |
-| A2 | ○ | — | src/services/simulator/tree/tree-place.ts:(頭) (S-141 ほか 1 行)・src/services/simulator/tree/tree-row-tops.ts:laneTexts (S-147f ほか 2 行)・src/services/simulator/tree/tree-row-tops.ts:laneMarks (S-147f ほか 2 行)・src/services/simulator/tree/tree-run-swamp.ts:depthOf (S-141 ほか 1 行) ほか 4 |
+| A1 | ○ | — | src/services/simulator/tree/tree-place.ts:(頭) (S-141 ほか 2 行)・src/services/simulator/tree/tree-run-swamp.ts:depthOf (S-141 ほか 2 行)・src/services/simulator/tree/tree-run.ts:boxWord (S-141 ほか 2 行) |
+| A2 | ○ | — | src/services/simulator/tree/tree-place.ts:(頭) (S-141 ほか 2 行)・src/services/simulator/tree/tree-row-tops.ts:laneTexts (S-147f ほか 2 行)・src/services/simulator/tree/tree-row-tops.ts:laneMarks (S-147f ほか 2 行)・src/services/simulator/tree/tree-run-swamp.ts:depthOf (S-141 ほか 2 行) ほか 4 |
 | A3 | ○ | src/views/simulator/tree/tree-lines.ts:(頭) | — |
 | B1 | ○ | — | src/services/simulator/tree/tree-band.ts:bandsTogether (S-142d ほか 5 行)・src/services/simulator/tree/tree-ideal-line.ts:(頭) (S-142d ほか 5 行)・src/services/simulator/tree/tree-layout.ts:OUT_ORDER (S-142d ほか 5 行)・src/services/simulator/tree/tree-layout.ts:hitRank (S-142d ほか 5 行) ほか 13 |
 | B2 | ○ | — | src/services/simulator/tree/tree-band.ts:bandsTogether (S-142d ほか 5 行)・src/services/simulator/tree/tree-ideal-line.ts:(頭) (S-142d ほか 5 行)・src/services/simulator/tree/tree-layout.ts:OUT_ORDER (S-142d ほか 5 行)・src/services/simulator/tree/tree-layout.ts:hitRank (S-142d ほか 5 行) ほか 13 |
@@ -35,6 +35,7 @@
 | D1 | ○ | — | src/services/simulator/tree/tree-row-tops.ts:CHIP_K (S-142m ほか 2 行)・src/views/simulator/tree/TreeHandChip.vue:names (S-142m ほか 2 行)・src/views/simulator/tree/TreeHandChip.vue:rows (S-142m ほか 2 行)・src/views/simulator/tree/tree-names.ts:handLines (S-142m ほか 2 行) ほか 2 |
 | D2 | ○ | — | src/services/simulator/tree/tree-row-tops.ts:CHIP_K (S-142m ほか 2 行)・src/views/simulator/tree/TreeHandChip.vue:names (S-142m ほか 2 行)・src/views/simulator/tree/TreeHandChip.vue:rows (S-142m ほか 2 行)・src/views/simulator/tree/tree-names.ts:handLines (S-142m ほか 2 行) ほか 2 |
 | D3 | ○ | — | src/services/simulator/tree/tree-row-tops.ts:CHIP_K (S-142m ほか 2 行)・src/views/simulator/tree/TreeHandChip.vue:names (S-142m ほか 2 行)・src/views/simulator/tree/TreeHandChip.vue:rows (S-142m ほか 2 行)・src/views/simulator/tree/tree-names.ts:handLines (S-142m ほか 2 行) ほか 2 |
+| D4 | ○ | src/views/simulator/tree/TreeCanvas.vue:rowLow・src/views/simulator/tree/TreeCanvas.vue:p | src/services/simulator/tree/tree-place.ts:(頭) (S-141 ほか 2 行)・src/services/simulator/tree/tree-run-swamp.ts:depthOf (S-141 ほか 2 行)・src/services/simulator/tree/tree-run.ts:boxWord (S-141 ほか 2 行) |
 | E1 | ○ | — | src/services/simulator/tree/tree-place.ts:GAP_LEAF (S-145 ほか 6 行)・src/views/simulator/tree/TreeMergeLayer.vue:COLOR (S-145 ほか 6 行)・src/views/simulator/tree/TreeMergeLayer.vue:shown (S-145 ほか 6 行)・src/views/simulator/tree/TreeMergeLayer.vue:<template> (S-145 ほか 6 行) ほか 15 |
 | E2 | ○ | — | src/views/simulator/tree/use-tree-edges.ts:midTag (S-142w ほか 1 行) |
 | E3 | ○ | — | src/services/simulator/tree/tree-place.ts:GAP_LEAF (S-145 ほか 6 行)・src/services/simulator/tree/tree-strip-fold.ts:drawnBackOf (S-146b ほか 7 行)・src/views/simulator/tree/TreeCanvas.vue:hoverChip (S-146b ほか 7 行)・src/views/simulator/tree/TreeCanvas.vue:hoverCopy (S-146b ほか 7 行) ほか 21 |
@@ -74,11 +75,11 @@
 | I16 | ○ | src/views/simulator/tree/SimTreePage.vue:tr100 | — |
 | I17 | ○ | — | src/views/simulator/tree/TreeBox.vue:emit (S-147j ほか 1 行)・src/views/simulator/tree/use-tree-pop.ts:popStyle (S-147j ほか 1 行) |
 | I18 | ○ | — | src/views/simulator/tree/TreeBox.vue:props (S-147c ほか 1 行)・src/views/simulator/tree/TreeBox.vue:emit (S-147j ほか 1 行)・src/views/simulator/tree/TreeBox.vue:PLUS_FAR_MAX (S-147c ほか 1 行)・src/views/simulator/tree/TreeBox.vue:<template> (S-147c ほか 1 行) ほか 19 |
-| I19 | ○ | src/views/simulator/tree/TreeBox.vue:emit・src/views/simulator/tree/TreeBox.vue:hitCss・src/views/simulator/tree/TreeCanvas.vue:plusHit・src/views/simulator/tree/plus-tap.ts:(頭)・src/views/simulator/tree/use-tree-plus.ts:onPlus | src/web/release-flags.ts:RELEASED (S-147q) |
+| I19 | ○ | src/views/simulator/tree/TreeBox.vue:emit・src/views/simulator/tree/TreeBox.vue:hitCss・src/views/simulator/tree/TreeCanvas.vue:plusHit・src/views/simulator/tree/plus-tap.ts:(頭)・src/views/simulator/tree/use-tree-plus.ts:onPlus・src/web/release-flags.ts:RELEASED | — |
 | I20 | ○ | src/views/simulator/tree/TreeCanvasTools.vue:mapBelow・src/views/simulator/tree/TreeCanvasTools.vue:<template> | — |
 | I21 | ○ | src/views/simulator/tree/TreeCanvas.vue:LOD_PLAN | — |
 | J1 | ○ | src/views/simulator/tree/TreeTopTools.vue:BTN | — |
 | J2 | ○ | src/views/simulator/tree/TreeBox.vue:<template> | — |
 | J3 | ○ | src/views/simulator/tree/tree-picked.ts:(頭)・src/views/simulator/tree/use-tree-bands.ts:watch | — |
 | J4 | ○ | src/views/simulator/tree/TreeBoxModList.vue:<template> | — |
-| J5 | ○ | src/views/simulator/tree/TreeBoxModBtn.vue:<template>・src/views/simulator/tree/TreeBoxModList.vue:<template>・src/views/simulator/tree/TreeOverlays.vue:<template>・src/views/simulator/tree/tree-box-mods.ts:(頭) | src/components/for-share/mod-list/ModListWin.vue:props (S-145h)・src/components/for-share/mod-list/ModTable.vue:props (S-145h) |
+| J5 | ○ | src/components/for-share/mod-list/ModListWin.vue:props・src/components/for-share/mod-list/ModTable.vue:props・src/views/simulator/tree/TreeBoxModBtn.vue:<template>・src/views/simulator/tree/TreeBoxModList.vue:<template>・src/views/simulator/tree/TreeOverlays.vue:<template>・src/views/simulator/tree/tree-box-mods.ts:(頭) | — |
