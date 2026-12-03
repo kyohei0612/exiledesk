@@ -119,7 +119,7 @@ function socketFor(data: PatchData, base: string, itemLevel: number, aims: reado
   const craftedNeed = aims.filter((m) => isCrafted(data, m)).length + (room.crafted ?? 0);
   while (craftedLimitOf(item) < craftedNeed) {
     const before = craftedLimitOf(item);
-    // (S-31g3) 空きのソケットがあれば品のまま空きへ差し、空きが無い時だけ 1 足す (規格外 E-76a を超えない)。空き = ソケット − 差したルーン − 後のルーンの MOD に空けておく数
+    // (hand E22) 空きのソケットがあれば品のまま空きへ差し、空きが無い時だけ 1 足す (規格外 E-76a を超えない)。空き = ソケット − 差したルーン − 後のルーンの MOD に空けておく数
     const free = (item.sockets ?? 0) - (item.augments?.length ?? 0) - (room.runes ?? 0);
     const r = applyCurrency(data, free > 0 ? item : { ...item, sockets: (item.sockets ?? 0) + 1 }, `rune:${ASTRID}`, rng);
     if (!r.applied || craftedLimitOf(r.item) <= before) break;
@@ -145,7 +145,7 @@ export function placeMods(
   runes: readonly string[] = [],
 ): { item: StageItem; left: Array<TierMod & { reason: string }> } {
   // 完成形は規格外でルーンの嵌まった形から (runeSocketed)。ルーンの MOD はそのルーンが嵌まっているので指名の手で付く。
-  // 使用ルーン (S-31g) はその後に使う順で嵌める (セールの凱旋のサフィ +1 などが枠に効く)
+  // 使用ルーン (hand E20) はその後に使う順で嵌める (セールの凱旋のサフィ +1 などが枠に効く)
   let item = socketGoalRunes(data, runeSocketed(data, base, itemLevel, mods, rng, room), runes, rng);
   const left: Array<TierMod & { reason: string }> = [];
   for (const m of mods) {

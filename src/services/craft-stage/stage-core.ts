@@ -40,7 +40,7 @@ export const stageRuneIds = (item: StageItem): string[] =>
  */
 const EFFECTIVE = new WeakMap<StageItem, ItemBase>();
 export function effectiveCls(item: StageItem): ItemBase { // E-10a ルーンの特殊 MOD は差していれば一般 MOD の置き場に入る
-  // アイテムは書き換えないので 1 品 1 回だけ作る (1 回打つ間に枠・候補で何度も呼び、ルーンの効果を毎回 MOD の文から数えていた。シミュの見本作りの 1 割、S-71b ⑲)
+  // アイテムは書き換えないので 1 品 1 回だけ作る (1 回打つ間に枠・候補で何度も呼び、ルーンの効果を毎回 MOD の文から数えていた。シミュの見本作りの 1 割、run F11 ⑲)
   const had = EFFECTIVE.get(item);
   if (had) return had;
   const ids = stageRuneIds(item);
