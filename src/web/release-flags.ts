@@ -33,7 +33,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.845 デイリーの挑戦の画面の上の形 B D-40c (dailyTopB)・シミュの木の上の帯「鍛冶場の火」S-94n・U-86 (simForge)・シミュの木の箱の仕上げ S-28n ④・S-142s3 (backAll・boxHandOff)・MOD 一覧の窓のルーンの札に ON / OFF U-12n (runeMix)。オーナー 11-28「おk 入れて」・11-29「UI一旦入れようか」「おk 両方入れて」・11-29 夜「おｋ」「まぁいいだろ　出して」
   "dailyTopB", "simForge", "backAll", "boxHandOff", "runeMix",
   // 0.1.842 シミュの木で骨の手の発現のさせ方が違えば別の手と見る box E9 (veilSame、要望 3f7043fc ichiha さん)。オーナー 11-29「UI系はまったく見てないから先に修正系だしておｋ」、ブラック 202
-  "veilSame",
+  // (veilSame は 12-04 に道を片付けて名前を消した)
   // 0.1.841 シミュの当たりの箱も外れの付き方で分ける S-60e2 ② (hitWay、やふさんの要望 7245e087)・最終チェックを未設定の間も押せない形で end A7 ③ (finalLock、シミュとデイリー)。オーナー 11-28「出して」、ブラック 201
   // (この行のスイッチ hitWay・finalLock は道が無く 12-03 に名前を消した)
   // 0.1.839 シミュの帯の 2 行目を最終チェック〜白紙の 1 列の組に S-94k3 (barOne)・上のタブでエミュ・シミュを最初から U-27・U-28・M-03 (tabFresh)・デイリーのお題の完成形のカードの下に刺すルーンの 1 行 D-37e4 (dailyRuneLine)。オーナー 11-28「修正やから終わったら出して」、ブラック 198
@@ -41,9 +41,9 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.837 シミュの 2 周目の要確認を 1 つに・「2 周目はここから」の札 S-201g ⑥⑦ (lapTwo)・狙いが低いティアで付いた時の行き先の箱 S-33g ①④ (lowTierBranch)・予測不可のカードから不具合を送る S-72h (oddSend)・デイリーの X シェアを順位のスコアで D-38 (dailyShareScore)・消去の自動の戻りと戻る枝を分けて描く S-28n・S-201g ⑧ (annulBack)・同じ中身の完成の箱を前へまとめる end C5 (hitJoin)・1 人目無しのヨーイドン run C5 (readyGo)。オーナー 11-29「だして」、ブラック 196
   "lapTwo", "dailyShareScore", "annulBack", "hitJoin", // (lowTierBranch・readyGo は道が無く 12-03 に名前を消した)
   // 0.1.836 シミュの削減周り = 木を開き直しても削減の結果の箱を作り直す box G19 (whittleRefill)・発現させた置き石をほかの狙いと同じに S-27e2・hand F13 (revealKeep、要望 497b2edc)・削減の手前の枠の比べる相手に行き先の札 box G16 (whittleGone)・倍率の道具をミニマップの枠の下に・最初は閉じる view A3 (mapBelow)。オーナー 11-28 深夜「札おｋ」「出せる奴だしておｋ」、ブラック 195
-  "whittleRefill", "revealKeep", "whittleGone", "mapBelow",
+  // (whittleRefill・revealKeep・whittleGone・mapBelow は 12-04 に道を片付けて名前を消した)
   // 0.1.835 貼り付けで積み上げた元素耐性の行を読み、完成の判定を狙いと MOD の 1 対 1 に start D6・E-73a (eleStack)・デイリーの 2 コースの日の順位の窓と諦めをコースごとに D-50c2 (peekCourse、要望 7691bc31)。オーナー 11-28「1おｋ」「おｋ」「出して」、ブラック 194
-  "eleStack", // (peekCourse は 12-04 に道を片付けて名前を消した)
+  // (eleStack・peekCourse は 12-04 に道を片付けて名前を消した)
   // 0.1.834 デイリーの挑戦の 50 人回し・試走も作業員で手分け (場の鍵の日のお題だけ) S-71i ⑤ (dailyWorkers)。オーナー「アで　出して」、ブラック 193
   // (この行のスイッチ dailyWorkers は道が無く 12-03 に名前を消した)
   // 0.1.832 シミュの 100 人回しと試走を作業員 (Web Worker) で手分け S-71i (runWorkers)。オーナー 11-28「ツリーの軽くなる確認まだ？　出して欲しいんだけど」、ブラック 191
