@@ -28,7 +28,7 @@ import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
-import { modText, tr } from "../../../i18n/lang"; import { flag, type Flag } from "../../../web/release-flags";
+import { modText, tr } from "../../../i18n/lang"; import { flag } from "../../../web/release-flags";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf } from "../../../services/simulator/tree/tree-family-mark";
@@ -291,7 +291,7 @@ export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageIte
 export const clashTag = (ess: string, it: StageItem, own: boolean, m?: StageMod): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)
   // (box B17、スイッチ simLeftSmall) 行の名前ごと「同一ファミリー MOD」・段なし (見本の段は人ごとに違う。オーナー 12-02 夜「表示だけ変えてくれ内部計算はそのままでおｋ」)
-  if (flag("simLeftSmall" as Flag)) return smallTag("clashFamily", { pre: own ? "" : "後の ", preEn: own ? "" : "the later ", ess: n, mod: m ? modText(m) : "—" });
+  if (flag("simLeftSmall")) return smallTag("clashFamily", { pre: own ? "" : "後の ", preEn: own ? "" : "the later ", ess: n, mod: m ? modText(m) : "—" });
   return { text: tr("同じ系統", "Same group"), tone: "warn", title: tr(`${own ? "" : "後の "}${n} と同じ系統の MOD (この MOD があると ${n} が打てない)`, `A mod of the same group as ${own ? "" : "the later "}${n} (${n} can't be used while it's on)`) };
 };
 /**

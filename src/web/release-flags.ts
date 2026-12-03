@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.864 シミュの木の打てない枝の題「エッセンスと同一ファミリーがついた」(simLeftSmall)・✦ の木の狙い無しのフラクチャーの題 (fracMarkTitle)・完成形の窓の OR の見本 (orAimSample)・「同じ箱」(sameBoxWord)・帯の目安の札を (i) に (runSumTight)・戻り先の手の札の高さ (copyRowAlign)・完成形の耐性フラックス (fluxOnly・eleNoFlux)。オーナー 12-04 未明「一旦出し切っておk」、ブラック 262
+  "simLeftSmall", "fracMarkTitle", "orAimSample", "sameBoxWord", "runSumTight", "copyRowAlign", "fluxOnly", "eleNoFlux",
   // 0.1.863 シミュの木の低ティアの箱 S-33g ⑤ (lowTierNet、要望 8ae7e05d)・エッセンス + フラックスの混沌耐性を完成形に S-31h ⑦ (essChaosHit)。オーナー 12-03 夜「だそうか？」、ブラック 262
   "lowTierNet", "essChaosHit",
   // 0.1.862 シミュの木の低い倍率 (20% より下) で箱を簡単な四角に描いてドラッグを軽く sim-rules-layout I21 (treeLod、61eed7144)。オーナー 12-03 夜「A」、ブラック

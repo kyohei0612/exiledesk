@@ -9,7 +9,7 @@ import { isDivineAim } from "./tree-divine";
 import { effectOf, isCatalyst } from "./tree-hands";
 import { bothPartOf } from "./tree-ideal-first";
 import { fractureMarks } from "./tree-model-start";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import type { Hand, TreeBox, TreeDoc } from "./tree-model";
 
 /** 型の写し (表は import しない) が TreeBox["out"] と同じか */
@@ -27,7 +27,7 @@ export const fixedHand = (ph: Hand | null | undefined): boolean => ph?.pick === 
 export function titleKindOf(b: BoxLike, ph: Hand | null | undefined, half: () => boolean, marked = false): BoxKind {
   if (b.out === "blocked") return clashEssOf(b.junkKey) ? "clash" : lowTierModOf(b.junkKey) ? "lowTier" : "stop";
   if (isDivineAim(ph) && (b.out === "hit" || b.out === "junk")) return b.out === "hit" ? "divineHit" : "divineMiss";
-  const fixed = fixedHand(ph), free = fixed && !!ph?.free && !(marked && flag("fracMarkTitle" as Flag));
+  const fixed = fixedHand(ph), free = fixed && !!ph?.free && !(marked && flag("fracMarkTitle"));
   if (b.out === "hit") {
     if (!b.aim) return "hitBare";
     if (free) return "fracIfHit";

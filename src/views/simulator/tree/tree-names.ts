@@ -8,7 +8,7 @@ import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf
 import { marketStore } from "../../../state/market-store";
 import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem, type StageMod } from "../../../services/craft-stage/engine";
-import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs"; import { flag, type Flag } from "../../../web/release-flags";
+import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs"; import { flag } from "../../../web/release-flags";
 import { goneAlloyAt, goneNamedPlainAt } from "../../../services/simulator/tree/tree-box-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { CATALYSING, effectOf, isCatalyst } from "../../../services/simulator/tree/tree-hands";
@@ -143,7 +143,7 @@ export const halfHitBox = (b: object, doc: TreeDoc = useTree().doc.value): boole
  */
 function clashHead(ess: string, own: boolean): string {
   // (hand G5・G7、スイッチ simLeftSmall) 手の上でも下でも「エッセンスと同一ファミリーがついた」(合金は「合金と…」)。オーナー 12-02 夜「上の枠の名前にエッセンスと同一ファミリーがついた　にしよう」、表示だけ
-  if (flag("simLeftSmall" as Flag)) return isAlloyKey(ess) ? tr("合金と同一ファミリーがついた", "A mod of the same family as the Alloy was added") : tr("エッセンスと同一ファミリーがついた", "A mod of the same family as the Essence was added");
+  if (flag("simLeftSmall")) return isAlloyKey(ess) ? tr("合金と同一ファミリーがついた", "A mod of the same family as the Alloy was added") : tr("エッセンスと同一ファミリーがついた", "A mod of the same family as the Essence was added");
   const n = nameOfKey(ess, baseItem.value);
   return own ? tr(`${n} が打てない (同じ系統の MOD が付いている)`, `${n} can't be used (a mod of the same group is on)`)
     : tr(`後の ${n} と同じ系統の MOD が付いた`, `A mod of the same group as the later ${n} was added`);
@@ -324,4 +324,4 @@ export function startName(d: TreeDoc): string {
   return f ? tr(`✦ ${t.startModLabel(f, true)} スタート`, `✦ ${t.startModLabel(f, true)} start`) : tr(`${rarityName(startRarity(d, s.data.value))} スタート`, `${rarityName(startRarity(d, s.data.value))} start`);
 }
 /** 画面の字「同じ箱」(辞書 sim-dict の「同じ箱」、スイッチ sameBoxWord。オーナー 12-04「枠を箱にするか辞書ごと」)。切った時は前の字「同じ枠」 */
-export const sameBoxJa = (): string => (flag("sameBoxWord" as Flag) ? "同じ箱" : "同じ枠");
+export const sameBoxJa = (): string => (flag("sameBoxWord") ? "同じ箱" : "同じ枠");

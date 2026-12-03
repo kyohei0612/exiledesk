@@ -1,4 +1,9 @@
 {
+  "0.1.864": [
+    "Simulator tree: the title of a branch where an essence (or alloy) can't be used now reads \"A mod of the same family as the Essence was added\", \"same frame\" is now \"same box\", return-hand tags line up at the same height, and the goal window links an example of building an any-one-of-several-mods hit in a recipe",
+    "Simulator goal item: a flux now changes only the resistance target you picked it for, not resistances added later, and fluxes can no longer be used on \"any elemental resistance\"",
+    "Daily: you can now post to the craft box regardless of what is already in the box"
+  ],
   "0.1.863": [
     "Simulator tree: a \"low-tier mod\" box now also appears when you set a target while the item has miss mods, and a resistance changed to Chaos Resistance by flux on an essence mod now counts toward the goal item"
   ],

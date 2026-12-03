@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.864",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、エッセンス (合金) が打てない枝の箱の題を「エッセンスと同一ファミリーがついた」に、画面の「同じ枠」を「同じ箱」にしました。戻り先の手の札の高さをそろえ、完成形の窓に「どれか 1 つ付けば当たり」をレシピで組む見本を足しました",
+    "en": "Simulator tree: the title of a branch where an essence (or alloy) can't be used now reads \"A mod of the same family as the Essence was added\", \"same frame\" is now \"same box\", return-hand tags line up at the same height, and the goal window links an example of building an any-one-of-several-mods hit in a recipe"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの完成形で、フラックスは選んだ狙いの耐性だけを変え、後から足した耐性は変えないようにしました。「いずれかの元素耐性」にはフラックスを使えないようにしました",
+    "en": "Simulator goal item: a flux now changes only the resistance target you picked it for, not resistances added later, and fluxes can no longer be used on \"any elemental resistance\""
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのクラフトボックスに、箱の中身に関係なく投稿できるようにしました",
+    "en": "Daily: you can now post to the craft box regardless of what is already in the box"
+   }
+  ]
+ },
+ {
   "v": "0.1.863",
   "date": "2026-12-03",
   "items": [
@@ -1058,18 +1082,6 @@
     "area": "",
     "text": "シミュレーターの「取引所で探す」が、始まりの品のレアリティ (マジック / レア) も絞って探すように",
     "en": "Simulator's trade search now also filters by the starting item's rarity (Magic / Rare)"
-   }
-  ]
- },
- {
-  "v": "0.1.824",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのお題を回す人数を 100 人から 50 人に (11/27 のお題から。軽くなり、順位の公平さは変わりません)",
-    "en": "Daily: crafts are now run 50 times instead of 100 (from the 11/27 challenge). Lighter on your PC; ranking stays fair"
    }
   ]
  }

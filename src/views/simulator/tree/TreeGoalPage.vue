@@ -15,7 +15,7 @@ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue"
 import { craftStage as s } from "../../../state/craft-stage";
 import { jaTypeName } from "../../../i18n/item-names-ja";
 import { tr } from "../../../i18n/lang";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { tierRankLabel, type StageMod } from "../../../services/craft-stage/engine";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { goalBlockLoose } from "./tree-goal-cap";
@@ -358,7 +358,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <!-- 見本の MOD はツリーで狙いにできる (start E7、スイッチ aimGroups。11-13 オーナー「フラクチャーで設定した場合でも狙いMODとして定めることが出来るんだなって思うよね」) -->
         <ul v-if="t.goalItem.value" data-tree-goal-aim-note class="list-disc pl-5 text-[12px] leading-snug text-sim-dim"><li>{{ tr("上記の見本に入れた MOD (フラクチャーの候補も) は、ツリーで狙い MOD として設定できます。同じ MOD をもう一度足す必要はありません", "Mods in the item above (fracture candidates too) can be set as target mods in the tree. No need to add the same mod again") }}</li>
           <!-- (start E16、スイッチ orAimSample) どれか 1 つで当たりはレシピで手で組める、の案内と見本 (猫ごたつさんの要望 ③、オーナー 12-04「一旦イ」) -->
-          <li v-if="flag('orAimSample' as Flag)" data-tree-goal-or-sample>{{ tr("どれか 1 つ付けば当たりにしたい時は、レシピで手で組めます", "To count any one of several mods as a hit, build it by hand in a recipe") }} (<a href="https://exiledesk.com/r/4JZ06H3W" target="_blank" rel="noopener" class="text-sky-300 underline hover:text-sky-200">{{ tr("見本", "example") }}</a>)</li></ul>
+          <li v-if="flag('orAimSample')" data-tree-goal-or-sample>{{ tr("どれか 1 つ付けば当たりにしたい時は、レシピで手で組めます", "To count any one of several mods as a hit, build it by hand in a recipe") }} (<a href="https://exiledesk.com/r/4JZ06H3W" target="_blank" rel="noopener" class="text-sky-300 underline hover:text-sky-200">{{ tr("見本", "example") }}</a>)</li></ul>
         <button v-if="t.goals.value.length" type="button" data-tree-goal-tier-step2 class="g-btn sm self-end" :title="tr('狙うMODの一括ティア調整 (フラクチャーの候補 ✦ のティアもここで決める)', 'Adjust target mod tiers (set fracture candidate tiers here too)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
         <TreeTierBulk v-if="tierOpen" frac @close="tierOpen = false" />
         <!-- 自動で嵌めた扱いのルーン (TreeGoalCard と同じ、10-26 オーナー) -->

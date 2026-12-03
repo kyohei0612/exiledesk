@@ -7,7 +7,7 @@
 import { aimHits, anyEleIds, applyCurrency, mulberry32, without, withMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "./tree-model";
 
 /** 選べる耐性のフラックス (棚の「フラックス」の節と同じ 4 つ。変え方はエンジン) */
@@ -17,9 +17,9 @@ export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux
 export const goalFluxOf = (doc: TreeDoc): string | null => (doc.goalFlux && (GOAL_FLUX_KEYS as readonly string[]).includes(doc.goalFlux) ? doc.goalFlux : null);
 
 /** (S-31k ⑥、スイッチ fluxOnly) フラックスはそれを選んだ狙い (印 flux) だけに掛ける。印の無い前の木は今までどおり変わる狙い全部 */
-export const fluxOnlyOn = (): boolean => flag("fluxOnly" as Flag);
+export const fluxOnlyOn = (): boolean => flag("fluxOnly");
 /** (S-31k ⑦) 「いずれかの元素耐性」にはフラックスを付けない・打たない (オーナー 11-28 深夜「いずれか耐性にはフラックスでつけれんくしておｋ」「色々実装不足だから」) */
-export const eleNoFluxOn = (): boolean => flag("eleNoFlux" as Flag);
+export const eleNoFluxOn = (): boolean => flag("eleNoFlux");
 /**
  * (S-31k ⑦) 開いた木の「いずれか」の本に付いたフラックスを外す: 印のある木は「いずれか」の本の印だけ外し、印が無くなれば完成形のフラックスも外す。
  * 印の無い前の木 (変わる狙い全部に掛けていた形) は、「いずれか」でない狙いのうちそのフラックスで変わる物に印を付け直す (無ければフラックスを外す)。スイッチ fluxOnly が閉じている間は何もしない

@@ -79,7 +79,7 @@ const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? 
   if (!tb?.hand) return [];
   // ☑ の狙いの MOD は写さない (MOD の名前で札が横に伸びた。オーナー 11-28「MOD名のせいだからMODなしにしようかここ」)
   // (layout D4、スイッチ copyRowAlign) 写しの上は同じ描く段 (上の辺が同じ) で一番背の高い箱の下に揃える (中身の高さで写しがばらつかない。オーナー 12-04「ア」)
-  const p = posOf(b), low = flag("copyRowAlign" as Flag) ? rowLow.value.get(p.y) ?? p.y + bodyH(b.id) : p.y + bodyH(b.id);
+  const p = posOf(b), low = flag("copyRowAlign") ? rowLow.value.get(p.y) ?? p.y + bodyH(b.id) : p.y + bodyH(b.id);
   return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: low + COPY_GAP, top: p.y }];
 }).map((c, _i, all) => {
   // (end A2 ② の幅) 戻り先の手の札の幅の上限 (ツリーの座標): 同じ段の隣の戻り先の手の札の真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
