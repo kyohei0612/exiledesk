@@ -113,8 +113,17 @@ const ptrOnly = computed(() => { const b = props.box; return pointsOnly(b) && b.
 /** (S-28n ④、スイッチ backAll) 下に戻り先の青の札 (TreeBackCopy。戻り先に手がある時だけ、無ければ戻る箱も戻り先も未設定) が出る戻る箱 = 青文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
 /** (S-142s3、スイッチ boxHandOff) 箱に × を出さない (オーナー 11-29「枠にはばつもいらない」)。箱を消すのは親の手の札の窓の「この手を消す」、戻りの矢印を外すのは同じ窓の「戻りを外す」(TreeBackClear) */
 const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
-/** (S-28n ④ ⑤、sim-rules-end D14 ⚠7 勧) 戻り先が完成の箱 (手が無い) の ↩ の箱 = 「↩ n 段目へ戻る」の代わりに金の「→ 完成」 (オーナー 12-02「完成にしようかそこ」)。戻る箱だけでなくどの ↩ の箱でも。失敗の箱へ戻る時は今の ↩ の行のまま */
-const backDone = computed(() => { const d = sd.doc.value, to = drawnBackOf(d, props.box.id); const t = to ? d.boxes[to] : null; return !!(t && t.done === "main" && !t.hand); });
+/**
+ * (S-28n ④ ⑤、sim-rules-end D14 ⚠7 勧・D17) 戻り先が完成の箱 (手が無い) の ↩ の箱 = 「↩ n 段目へ戻る」の代わりに金の「→ 完成」 (オーナー 12-02「完成にしようかそこ」)。戻る箱だけでなくどの ↩ の箱でも。
+ * 戻り先が失敗の箱 (手が無い) なら同じ形で赤の「→ 失敗」 (D17、オーナー 12-03「失敗でおｋとするけど」)。
+ * 描いた戻り先が指すだけの箱 (完成 / 失敗へ戻る箱は畳まないので描かれる) なら、その先までたどって見る (tree-strip-fold の toEndMark と同じ見方)
+ */
+const backDone = computed((): "main" | "fail" | null => {
+  const d = sd.doc.value, to = drawnBackOf(d, props.box.id);
+  let t = to ? d.boxes[to] : undefined;
+  for (let i = 0; i < 50 && pointsOnly(t); i++) t = d.boxes[t.back!];
+  return t && !t.hand && (t.done === "main" || t.done === "fail") ? t.done : null;
+});
 /** (sim-rules-end D15・辞書 F-04 ⚠7 勧) ↩ の字は青。緑は同じ段のまとめ (→ 同じ枠へ) と当たりどうしの統合だけ */
 const backGreen = computed(() => { const d = sd.doc.value, b = props.box, t = b.back ? d.boxes[b.back] : undefined; return mergedSameRow(d, b) || (b.out === "hit" && t?.out === "hit"); });
 /** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
@@ -319,8 +328,8 @@ const plusModTitle = computed(() => (!flag("startFar")
       <template v-if="box.back && !copyBelow && !free">
         <!-- 戻り先の札: 乗せると戻りの線が出て戻り先が光る、押すとそこへ寄る (線は既定で引かない、10-22) -->
         <!-- × (戻りを外す) は文のすぐ右隣 (10-26 夜オーナー「バツはその行動のすぐ隣が良いな」。前は札が伸びて × は右端だった) -->
-        <button type="button" data-tree-back-tag :data-tree-back-done="backDone || undefined" class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left" :class="[quiet ? '!pointer-events-none' : '', backDone ? 'font-bold text-amber-300 hover:bg-amber-300/15' : backGreen ? 'text-[#9fe3b4] hover:bg-[#6fd08c]/15' : 'text-[#a3e6ef] hover:bg-[#5fd0e0]/15']" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
-          @pointerenter="emit('backHover', true)" @pointerleave="emit('backHover', false)" @focus="emit('backHover', true)" @blur="emit('backHover', false)" @click.stop="!quiet && emit('backGo')"><span class="min-w-0 break-words">{{ backDone ? tr("→ 完成", "→ Done") : `${boxArrow(sd.doc.value, box.id)} ${backLabel}` }}</span></button>
+        <button type="button" data-tree-back-tag :data-tree-back-done="backDone || undefined" class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left" :class="[quiet ? '!pointer-events-none' : '', backDone === 'main' ? 'font-bold text-amber-300 hover:bg-amber-300/15' : backDone === 'fail' ? 'font-bold text-rose-300 hover:bg-rose-300/15' : backGreen ? 'text-[#9fe3b4] hover:bg-[#6fd08c]/15' : 'text-[#a3e6ef] hover:bg-[#5fd0e0]/15']" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
+          @pointerenter="emit('backHover', true)" @pointerleave="emit('backHover', false)" @focus="emit('backHover', true)" @blur="emit('backHover', false)" @click.stop="!quiet && emit('backGo')"><span class="min-w-0 break-words">{{ backDone === "main" ? tr("→ 完成", "→ Done") : backDone === "fail" ? tr("→ 失敗", "→ Fail") : `${boxArrow(sd.doc.value, box.id)} ${backLabel}` }}</span></button>
         <button v-if="!quiet && !boxHandOff()" type="button" class="nodrag -mr-1 flex size-6 items-center justify-center rounded opacity-60 hover:bg-white/10 hover:opacity-100" :title="tr('戻りの矢印を外す', 'Remove the return arrow')" @click.stop="emit('clearBack')"><Icon name="x" class="size-3" /></button>
       </template>
       <template v-else-if="(!box.back || free) && !box.hand && !box.split && box.out !== 'start' && !quiet">

@@ -94,7 +94,8 @@ function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   // (11-25 オーナー「同じ枠ならそもそも枠いらないから手の札ホバーで行先を…従来通りの動きでおｋ」「理想手もア」)
   for (const b of Object.values(d.boxes)) {
     // (S-28n ③、スイッチ annulBack) 人が置いた消去の結果の ↩ だけの箱は畳まず箱で描く (annulBackBox)
-    const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !annulBackBox(d, o));
+    // (sim-rules-end D14・D17) 戻り先が完成 / 失敗の箱の ↩ は畳まず箱で描く (札「→ 完成」/「→ 失敗」。前は同じ段の完成へまとめた当たりが手の札に畳まれ、乗せないと外れだけに見えた = オーナー 12-03 r/77DwK3df の 4 段目)
+    const ends = b.outs.filter((o) => backOnly(d.boxes[o]) && !annulBackBox(d, o) && !toEndMark(d, o));
     // (S-142s) 未設定の兄弟がいても ↩ は畳む (11-25 オーナー「おｋ　この方が良いよね」。細い ↩ の箱を出さず、手の札の右に「↩ n 段目へ」)。→ 同じ枠へ・→ 同じ中身の箱の続きへ も畳む
     if (!ends.length || ends.some((id) => out.has(id))) continue;
     // 行き先が同じ段か先の箱は札も出さず直に線 (11-14 オーナー「表示せず枠を」「同じ枠系はそのごの枠へつなげばいいのでは」)。
@@ -150,6 +151,12 @@ const backOnly = pointsOnly;
 const depthOf = (d: TreeDoc, id: string): number => stepRow(d, id);
 /** 行き先が同じ段か先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ。tree-fail の isForward と同じ見方、↩ は前の段) */
 const ahead = (d: TreeDoc, id: string): boolean => { const c = d.boxes[id], t = d.boxes[c?.back ?? ""]; return !!t && t.id !== "start" && depthOf(d, t.id) >= depthOf(d, id); };
+/** (sim-rules-end D14・D17) ↩ の先 (指すだけの箱はたどった先) が手の無い完成 / 失敗の箱か */
+const toEndMark = (d: TreeDoc, id: string): boolean => {
+  let t = d.boxes[d.boxes[id]?.back ?? ""];
+  for (let i = 0; i < 50 && pointsOnly(t); i++) t = d.boxes[t.back!];
+  return !!t && !t.hand && (t.done === "main" || t.done === "fail");
+};
 /** (S-142s) 札を描かず直に線を引く畳み: 親の箱 → 行き先の箱 (重なりは 1 つ) */
 export const linkTargets = (d: TreeDoc, folds = stripFolds(d)): Map<string, string[]> => targetsOf(d, folds, "link");
 /** (S-142s) ↩ の畳み: 親の箱 → 戻り先の箱 (乗せた時だけ青い線) */

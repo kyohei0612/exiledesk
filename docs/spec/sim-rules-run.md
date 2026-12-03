@@ -114,4 +114,4 @@
 | # | 何が | 古い紙 | 今のコード | この紙 |
 |---|---|---|---|---|
 | G-01 | 「このままでいい」 | S-201g・S-190: 無い (全部直すまで回せない) | ボタンは出さない (スイッチ stopConfirm で本番) が、押せない訳の文 (hole-check の runLockedWhy) と一部の吹き出しに「直すか「このままでいい」を押すと回せる」が残る | 無い形を正に。文を「直すと回せる」に寄せる (後の段)。辞書 8・sim-rules-end A11 は無い形にそろえた (12-03) → 済み (12-03 文を直した) |
-| G-02 | 状態の札が古い | S-71b3「仮・本番待ち」、S-196l「仮・OK 待ち」 | スイッチ startFarFit と、F11 の sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare はみな本番 (RELEASED) | 有効として載せる → 済み (12-03 紙を ○) |
+| G-02 | 状態の札が古い | S-71b3・S-196l に本番の前の仮の札が残っていた | スイッチ startFarFit (0.1.855 で本番) と、F11 の sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare はみな本番 (RELEASED) | 有効として載せる → 済み (12-03 紙を ○) |
