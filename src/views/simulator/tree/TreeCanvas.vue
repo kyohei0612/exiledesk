@@ -71,13 +71,16 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 const hoverChip = ref<string | null>(null);
 /** (S-146b ④) 乗せている戻り先の手の札 (その ↩ の箱の id)。戻り先の照らしはこの札だけ (箱に乗せた時は繋がる線の強調 = hoverBox、オーナー 11-30) */
 const hoverCopy = ref<string | null>(null);
+/** (layout D4) 描いている箱の上の辺 → その段で一番下の箱の下の端 */
+const rowLow = computed(() => { const m = new Map<number, number>(); for (const b of shown.value as Box[]) { const p = posOf(b), y = p.y + bodyH(b.id); if (y > (m.get(p.y) ?? -Infinity)) m.set(p.y, y); } return m; });
 /** (end A2 の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先に手がまだ無い時は出さない = 戻る箱も未設定のまま、S-28n ④) */
 const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
   if (!tb?.hand) return [];
   // ☑ の狙いの MOD は写さない (MOD の名前で札が横に伸びた。オーナー 11-28「MOD名のせいだからMODなしにしようかここ」)
-  const p = posOf(b);
-  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP, top: p.y }];
+  // (layout D4、スイッチ copyRowAlign) 写しの上は同じ描く段 (上の辺が同じ) で一番背の高い箱の下に揃える (中身の高さで写しがばらつかない。オーナー 12-04「ア」)
+  const p = posOf(b), low = flag("copyRowAlign" as Flag) ? rowLow.value.get(p.y) ?? p.y + bodyH(b.id) : p.y + bodyH(b.id);
+  return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: low + COPY_GAP, top: p.y }];
 }).map((c, _i, all) => {
   // (end A2 ② の幅) 戻り先の手の札の幅の上限 (ツリーの座標): 同じ段の隣の戻り先の手の札の真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
   // (要望 36b235d4: 引いた倍率で戻り先の手の札が箱の 3 倍の幅に広がり、隣の箱の手の札と背の高い隣の箱に重なって上に乗り、隣の次の手を押せなかった)
