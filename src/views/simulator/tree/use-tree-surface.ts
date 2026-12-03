@@ -26,6 +26,7 @@ import { useTreeReveal } from "./use-tree-reveal";
 import { boxHeightOf, placeKept, useRowSettle } from "./use-row-settle";
 import { useTreeEdges } from "./use-tree-edges";
 import { useTreeMerge } from "./use-tree-merge";
+import { flag, type Flag } from "../../../web/release-flags";
 import { useTreePlus } from "./use-tree-plus";
 import { useTreeBands } from "./use-tree-bands";
 import { backLabelOf } from "./tree-fail";
@@ -116,15 +117,25 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const { edges, chipRoom } = useTreeEdges(doc, boxes, posOf, () => rowL.value, heightOf);
   const { merged, linesAll, hoverBox, cardBox } = useTreeMerge({ doc, posOf, heightOf, segs: () => edges.value.flatMap((e) => e.segs), moving: () => p.drag.value?.id ?? null, busy: () => !!p.drag.value, reset: () => [v.flow.viewport.value, p.panel.value, p.drag.value], lanes: () => (rowL.value ? laneYs(rowL.value) : []), chips: () => edges.value.filter((e) => e.hand && e.chip).map((e) => ({ x: e.jx, y: e.jy, w: chipRoom.value.get(e.id) ?? 340 })), wait: () => !rv.done.value || t.baseCostBusy.value || rv.visible.value.length < shown.value.length || rv.visible.value.some((b) => !heightOf(b.id)) || inv.value !== invNow.value || zoomRest.value !== zoom.value });
   // 札の幅は名前を切らない幅 (… で切れている分を足す) × 今の倍率で拡げる分 (全体表示で並んでも重ならない)。探すのはこの面の中だけ (隠れた面にも同じ id の札がある)
-  const chipNatural = (id: string): number | undefined => {
-    const el = (root.value ?? document).querySelector<HTMLElement>(`[data-hand-of="${id}"]`);
+  const widthOf = (el: HTMLElement | null | undefined): number | undefined => {
     if (!el) return undefined;
     const name = el.querySelector<HTMLElement>(".truncate");
     return (el.offsetWidth + (name ? name.scrollWidth - name.clientWidth : 0)) * Math.max(1, chipInv.value) * CHIP_K; // 札の大きさの倍率 (スイッチ hitsSide)
   };
+  const chipNatural = (id: string): number | undefined => widthOf((root.value ?? document).querySelector<HTMLElement>(`[data-hand-of="${id}"]`));
+  /**
+   * (スイッチ chipOnce) 並べ 1 回の間は札を 1 回の一覧から引く (同じ id は文書の順で最初の物 = querySelector と同じ札)。
+   * 札ごとに面の全部を探し、555 箱の木で開く時に 0.65 秒、手を置くたびの並べでも走っていた (r/s0hIXAlm、12-04)
+   */
+  const chipsOnce = (): ((id: string) => number | undefined) => {
+    if (!flag("chipOnce" as Flag)) return chipNatural;
+    const m = new Map<string, HTMLElement>();
+    for (const el of (root.value ?? document).querySelectorAll<HTMLElement>("[data-hand-of]")) { const k = el.dataset.handOf; if (k !== undefined && !m.has(k)) m.set(k, el); }
+    return (id) => widthOf(m.get(id));
+  };
   // 行の高さは箱の本当の高さで詰める (描く前は見込み、描いた後に use-row-settle が直す)
   const measureBox = (id: string): number | undefined => v.flow.findNode(id)?.dimensions.height || undefined;
-  const tidyOf = (d: TreeDoc): void => void placeTree(d, boxHeightOf(measureBox), chipNatural, kept);
+  const tidyOf = (d: TreeDoc): void => void placeTree(d, boxHeightOf(measureBox), chipsOnce(), kept);
   useRowSettle(doc, measureBox, chipNatural, { opened, loading: t.loading }, kept);
   /** 乗せた箱につながる木の線 (parent = その箱の手から子へ、child = 親の手からその箱へ、S-85b) */
   const edgeHot = (e: { id: string; to: Array<{ id: string }> }): "parent" | "child" | null => (!hoverBox.value ? null : e.id === hoverBox.value ? "parent" : e.to.some((o) => o.id === hoverBox.value) ? "child" : null);

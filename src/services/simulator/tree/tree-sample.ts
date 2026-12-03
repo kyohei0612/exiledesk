@@ -31,6 +31,7 @@ import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine
 import { noMarkFrac, sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
 import { carryEleNos, stampEleNos } from "./tree-miss";
+import { flag, type Flag } from "../../../web/release-flags";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
 /** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、run F11) */
@@ -60,6 +61,15 @@ export function handAims(doc: TreeDoc, id: string, aims: readonly Aim[]): readon
  * (10-24 不在のアミュ B: 右側の結晶化 + 無限のエッセンスで冒涜の外れを消す。% 能力値を狙いに数えると、次の冒涜で置き換わった時に「狙いが消えた」になった)
  */
 export function aimsOf(data: PatchData, doc: TreeDoc): Aim[] {
+  // (スイッチ tidyQuick) 木が変わらない間 (holdDocSig の中) は 1 回だけ作る。呼ぶたびに木の全部の箱を見て、整理の 2 割・組み直しの 5% だった (r/s0hIXAlm 555 箱、12-04)
+  const no = flag("tidyQuick" as Flag) ? docHeld(doc) : 0;
+  if (no && no === aimsMemo.no && data === aimsMemo.data) return [...aimsMemo.out];
+  const out = aimsRaw(data, doc);
+  if (no) Object.assign(aimsMemo, { no, data, out: [...out] });
+  return out;
+}
+const aimsMemo: { no: number; data: PatchData | null; out: Aim[] } = { no: 0, data: null, out: [] };
+function aimsRaw(data: PatchData, doc: TreeDoc): Aim[] {
   const out: Aim[] = [];
   // 完成形の設定 (memoAims) にフラクチャーの印でない狙いがある木だけ (印だけの古い見本 = 金の指輪はエッセンスの札も狙いのまま)
   const goals = doc.memoAims ?? [];

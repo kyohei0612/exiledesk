@@ -12,6 +12,8 @@ import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
 import { isLowTierBox, lowTierNetOn } from "../../../services/simulator/tree/tree-low-tier";
 import { lowTierNeeds } from "../../../services/simulator/tree/tree-low-tier-net";
+import { holdDocSig } from "../../../services/simulator/tree/tree-sample";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 箱 id の手の結果の低ティアの箱のうち、人の決めの無い物を消す (want にある鍵は残す)。消したら true */
 function syncOne(d: TreeDoc, id: string, want?: ReadonlySet<string>): boolean {
@@ -44,7 +46,9 @@ export function dropLowTierBoxes(d: TreeDoc, data?: PatchData): boolean {
   const want = new Map<string, Set<string>>();
   if (data && lowTierNetOn()) {
     const fr = frameOfDoc(data, d), frameOf = (x: string) => { const g = fr.frames.get(x); return g && !g.note ? g : undefined; };
-    for (const b of Object.values(d.boxes)) if (b.hand) { const n = lowTierNeeds(data, d, b.id, frameOf); if (n.size) want.set(b.id, new Set(n.keys())); }
+    const needs = (): void => { for (const b of Object.values(d.boxes)) if (b.hand) { const n = lowTierNeeds(data, d, b.id, frameOf); if (n.size) want.set(b.id, new Set(n.keys())); } };
+    // (スイッチ tidyQuick) 決めるだけで木は変えないので、木が変わらない間 (holdDocSig) の中で回す = 狙いの一覧・見本の鍵を作り直さない (答えは同じ。12-04 r/s0hIXAlm)
+    if (flag("tidyQuick" as Flag)) holdDocSig(d, needs, true); else needs();
   }
   let changed = false;
   for (const b of Object.values(d.boxes)) {
