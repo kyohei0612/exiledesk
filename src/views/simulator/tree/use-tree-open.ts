@@ -9,7 +9,7 @@ import type { PatchData } from "../../../services/craft-stage/engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { rebuildInSteps } from "./tree-rebuild";
 import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
-import { checkOldSame } from "./tree-old-same";
+import { checkOldSame, takeRenewed } from "./tree-old-same";
 import { staleAnnulOuts } from "./tree-stale-outs";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、run F6) */
@@ -67,7 +67,9 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
     // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、end D12 ⑧) があれば写しを使わず組み直す (下の決めは recipe E10 の帯の数で外す)
     const copy0 = no === openNo && !past ? fromBuilt(tree) : null;
     const copy = copy0 && !staleAnnulOuts(data, copy0).length ? copy0 : null;
-    if (no === openNo) done = past ?? copy ?? (await rebuildInSteps(data, tree, () => {}, () => no === openNo));
+    // (スイッチ oldOnce、recipe C9) 古いレシピの組み直しは、開いた時の裏の比べで組んだ (組んでいる) 木を使う。無ければ今どおり組む
+    const pre = no === openNo && fresh ? takeRenewed(tree0.oldBuilt) : null;
+    if (no === openNo) done = past ?? copy ?? (pre ? await pre : null) ?? (no === openNo ? await rebuildInSteps(data, tree, () => {}, () => no === openNo) : null);
     if (done) markDailyPast(tree, done, !past);
   } finally {
     if (no === openNo) {

@@ -9,6 +9,8 @@ import { sideRoute } from "./tree-lines-grid";
 import { joinPath, mergeReqs } from "./tree-merge";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
+import { flag, type Flag } from "../../../web/release-flags";
+import type { JoinJob } from "./tree-join-worker";
 
 /** 引いた線 (線の一覧と線の id → 道) */
 type Drawn = { lines: ReturnType<typeof mergeReqs>["lines"]; paths: Map<string, string> };
@@ -16,6 +18,22 @@ type Drawn = { lines: ReturnType<typeof mergeReqs>["lines"]; paths: Map<string, 
 const NO_LINES: Drawn = { lines: [], paths: new Map<string, string>() };
 /** 合流の線を引き直す前に、入力 (箱の位置・高さ) が変わらないのを待つ時間 */
 const SETTLE_MS = 120;
+
+/**
+ * (スイッチ lineWorker) 統合の線の道 (joinPath) を引く裏の作業員 (1 つを使い回す)。返ってきたら頼んだ時の線の表へ書き、まだ画面の線ならもう 1 度出す。
+ * 道の形は画面で引く時と同じ。引けるまでは前の道 (無ければその線は出さない)
+ */
+let joinWorker: Worker | null = null, joinNo = 0;
+const joinWait = new Map<number, (out: Array<{ id: string; d: string; mark: { x: number; y: number } }>) => void>();
+function askJoins(jobs: JoinJob[], done: (out: Array<{ id: string; d: string; mark: { x: number; y: number } }>) => void): void {
+  if (!joinWorker) {
+    joinWorker = new Worker(new URL("./tree-join-worker.ts", import.meta.url), { type: "module" });
+    joinWorker.onmessage = (e: MessageEvent<{ no: number; out: Array<{ id: string; d: string; mark: { x: number; y: number } }> }>) => { const f = joinWait.get(e.data.no); joinWait.delete(e.data.no); f?.(e.data.out); };
+  }
+  const no = ++joinNo;
+  joinWait.set(no, done);
+  joinWorker.postMessage({ no, jobs });
+}
 
 /** 乗せた時だけ光る線の道: 初めて get された時にその 1 本だけ引いて覚える (引き直しで全部は引かない。S-145) */
 class LazyPaths extends Map<string, string> {
@@ -99,6 +117,7 @@ export function useTreeMerge(o: {
     const allX = ids.map(pos);
     const X0 = Math.min(...allX.map((b) => b.x)), X1 = Math.max(...allX.map((b) => b.x + b.w));
     const joins = lines.filter((l) => l.kind === "join"), nth = new Map<string, number>();
+    const useWorker = flag("lineWorker" as Flag), jobs: JoinJob[] = [];
     for (const l of joins) {
       const was = keepOf(l.id, l.from, l.to);
       if (was) { nth.set(l.to, (nth.get(l.to) ?? 0) + 1); joinPaths.set(l.id, was); l.mark = before!.marks.get(l.id); continue; }
@@ -114,6 +133,13 @@ export function useTreeMerge(o: {
           l.mark = { x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 };
           continue;
         }
+      }
+      if (useWorker) {
+        // 裏で引く。それまでは前の道 (同じ線の前の形)
+        jobs.push({ id: l.id, from: pos(l.from), to: pos(l.to), others, segs: treeSegs, lanes: o.lanes?.() ?? [] });
+        const p0 = before?.paths.get(l.id);
+        if (p0) { joinPaths.set(l.id, p0); l.mark = before!.marks.get(l.id); }
+        continue;
       }
       const j = joinPath(pos(l.from), pos(l.to), others, treeSegs, o.lanes?.() ?? []);
       joinPaths.set(l.id, j.d); l.mark = j.mark;
@@ -153,8 +179,17 @@ export function useTreeMerge(o: {
     }
     for (const [id, p] of joinPaths) paths.set(id, p);
     before = { paths, marks: new Map(lines.map((l) => [l.id, l.mark])) };
-    if (inputKey) { if (drawn.size >= 8) drawn.delete(drawn.keys().next().value!); drawn.set(inputKey, { lines, paths }); }
-    return { lines, paths };
+    const out: Drawn = { lines, paths };
+    if (inputKey) { if (drawn.size >= 8) drawn.delete(drawn.keys().next().value!); drawn.set(inputKey, out); }
+    if (jobs.length) {
+      askJoins(jobs, (res) => {
+        // 頼んだ時の入力の答えなので、その時の線の表 (覚え drawn も同じ物) へ書く。今の画面の線なら出し直す
+        const lineOf2 = new Map(lines.map((l) => [l.id, l]));
+        for (const r of res) { paths.set(r.id, r.d); const l = lineOf2.get(r.id); if (l) l.mark = r.mark; before?.marks.set(r.id, r.mark); }
+        if (lastOut === out || merged.value === out) { const next: Drawn = { lines: [...lines], paths }; lastOut = next; merged.value = next; if (inputKey) drawn.set(inputKey, next); }
+      });
+    }
+    return out;
   }
   // スイッチ simNoLineMemo: 帯の「線」を出さないので、覚えた入は見ず全員「切」(統合の線は乗せた箱だけ) に固定。覚えた値は書き換えない
   const linesAll = ref(false);

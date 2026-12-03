@@ -131,12 +131,22 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
     if (!flag("chipOnce" as Flag)) return chipNatural;
     const m = new Map<string, HTMLElement>();
     for (const el of (root.value ?? document).querySelectorAll<HTMLElement>("[data-hand-of]")) { const k = el.dataset.handOf; if (k !== undefined && !m.has(k)) m.set(k, el); }
-    return (id) => widthOf(m.get(id));
+    return (id) => { const el = m.get(id); return el?.isConnected ? widthOf(el) : chipNatural(id); }; // 一覧に無い・外れた札は今までどおり探す
+  };
+  /**
+   * (スイッチ chipOnce) 行の詰め (use-row-settle)・並べ直し (tidyNow) も札を 1 回の一覧から引く。一覧は同じ同期の間だけ使い、次の微小な間で捨てる
+   * (画面の DOM は Vue の更新でしか変わらず、更新は同期の間には走らない = querySelector と同じ札)。札ごとの面の全部の探しが手を置くたびに 0.75 秒 (開発版、r/s0hIXAlm 12-04)
+   */
+  let chipTick: ((id: string) => number | undefined) | null = null;
+  const chipLazy = (id: string): number | undefined => {
+    if (!flag("chipOnce" as Flag)) return chipNatural(id);
+    if (!chipTick) { chipTick = chipsOnce(); queueMicrotask(() => { chipTick = null; }); }
+    return chipTick(id);
   };
   // 行の高さは箱の本当の高さで詰める (描く前は見込み、描いた後に use-row-settle が直す)
   const measureBox = (id: string): number | undefined => v.flow.findNode(id)?.dimensions.height || undefined;
   const tidyOf = (d: TreeDoc): void => void placeTree(d, boxHeightOf(measureBox), chipsOnce(), kept);
-  useRowSettle(doc, measureBox, chipNatural, { opened, loading: t.loading }, kept);
+  useRowSettle(doc, measureBox, chipLazy, { opened, loading: t.loading }, kept);
   /** 乗せた箱につながる木の線 (parent = その箱の手から子へ、child = 親の手からその箱へ、S-85b) */
   const edgeHot = (e: { id: string; to: Array<{ id: string }> }): "parent" | "child" | null => (!hoverBox.value ? null : e.id === hoverBox.value ? "parent" : e.to.some((o) => o.id === hoverBox.value) ? "child" : null);
   const rowL = computed(() => rowLayout(doc.value, boxHeightOf(measureBox)));
@@ -149,7 +159,19 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const flowNodes = computed(() => [...rv.visible.value.map((b) => ({ id: b.id, type: "box", position: posOf(b), draggable: false, selectable: false, connectable: false }))]);
   // Vue Flow へは setNodes で直接入れる (:nodes で渡すと、Vue Flow が中の並びを書き戻している一瞬の変化を拾わず、
   // 見本を開いた時に始まりの箱しか出なかった。10-23 開発版で見た)
-  watch(flowNodes, (n) => v.flow.setNodes(n), { immediate: true });
+  // (スイッチ flowInPlace) 箱の顔ぶれと並びが前と同じなら setNodes で全部を作り直さず、位置の変わった箱だけ位置を書き換える
+  // (setNodes は全部の箱を混ぜ直して並びを入れ替え、描き直しが全部の箱に及ぶ。r/s0hIXAlm で手を置くたびに 0.7 秒 + 描き直し、開発版 12-04)。
+  // setNodes で変わるのは位置だけ (型・動かせるかは決まった値) なので、出る物は同じ
+  let flowIds = "";
+  watch(flowNodes, (n) => {
+    const ids = n.map((x) => x.id).join(",");
+    if (flag("flowInPlace" as Flag) && ids === flowIds && n.every((x) => v.flow.findNode(x.id))) { // Vue Flow の側で箱が欠けていたら今どおり作り直す
+      for (const x of n) { const g = v.flow.findNode(x.id)!; if (g.position.x !== x.position.x || g.position.y !== x.position.y) g.position = { ...x.position }; }
+      return;
+    }
+    flowIds = ids;
+    v.flow.setNodes(n);
+  }, { immediate: true });
   /** ドットの格子 (Vue Flow の送りと倍率に合わせて動く) */
   const grid = computed(() => {
     const { x, y, zoom: z } = v.flow.viewport.value;
@@ -158,7 +180,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const backLabel = (b: Box): string => backLabelOf(doc.value, b);
   provideSurfaceDoc({ doc, opened });
   /** 置き場が出ている面へ届ける物 (寄る・整列・畳み・帯・＋・乗せた箱) */
-  const api = { key, doc, kept, v, sf, rv, bd, hoverBox, cardBox, linesAll, measureBox, chipNatural, tidyOf };
+  const api = { key, doc, kept, v, sf, rv, bd, hoverBox, cardBox, linesAll, measureBox, chipNatural: chipLazy, tidyOf };
   p.register(key, api);
   onBeforeUnmount(() => p.register(key, null));
   return { ...api, slideCss: slide.css, flowId, pageZ, zoom, viewOnly, inv, zoomRest, chipInv, grid, lanes, posOf, shown, passes, shownEdges, edgeHot, chipRoom, merged, onPlus, backLabel };

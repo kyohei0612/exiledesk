@@ -15,10 +15,38 @@ import { frameTree, examplesOf, recipeOf } from "../src/services/simulator/tree/
 import { checkTree, unsetIssues } from "../src/services/simulator/tree/tree-check";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { fromBuilt } from "../src/services/simulator/tree/tree-built";
-import { tidyJunk } from "../src/views/simulator/tree/tree-hand-plan";
-import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
+import { applyPick, kindOf, onlyOf, tidyJunk } from "../src/views/simulator/tree/tree-hand-plan";
+import { clearHandAt } from "../src/views/simulator/tree/tree-clear-hand";
+import { autoDone, clearAutoDone } from "../src/views/simulator/tree/tree-hand-done";
+import { placeTree } from "../src/services/simulator/tree/tree-place";
+import { EST_H } from "../src/services/simulator/tree/tree-row-tops";
+import { subtree, type TreeDoc } from "../src/services/simulator/tree/tree-model";
+import type { PatchData } from "../src/services/craft-stage/engine";
 
 const h = (s: string): string => createHash("sha1").update(s).digest("hex").slice(0, 10);
+/**
+ * 手を 1 つ置く ms (R-06b、12-04 オーナー「箱が少ない時と一緒の速度で…誤差1秒」)。一番深い下の段の手を外した木に同じ手を置き直す。
+ * 画面の edit と同じ順 (写し → 結果の数え → 置く → 並べ → 整理 → 自動の完成 → 比べの写し) + 置いた後に画面が読む配置・未設定の数え。
+ * 線の道探し・Vue Flow の測りは画面だけの重さなので入らない。2 回置いて 2 回目 (覚えが温まった、同じ木で続けて打つ形)
+ */
+function handMs(data: PatchData, doc: TreeDoc): number | null {
+  const depth = (id: string): number => { let n = 0; for (let p = doc.boxes[id]?.parent; p; p = doc.boxes[p]?.parent) n++; return n; };
+  const id = Object.values(doc.boxes).filter((b) => b.hand && subtree(doc, b.id).slice(1).every((x) => !doc.boxes[x]?.hand)).map((b) => b.id).sort((a, b) => depth(b) - depth(a))[0];
+  if (!id) return null;
+  const h = doc.boxes[id]!.hand!;
+  const base = structuredClone(doc); clearHandAt(base, id); tidyJunk(base, true, data); autoDone(data, base);
+  let ms = 0;
+  for (let i = 0; i < 2; i++) {
+    const t0 = performance.now();
+    const d = JSON.parse(JSON.stringify(base)) as TreeDoc;
+    clearAutoDone(d);
+    applyPick(d, id, h, kindOf(h), [], null, onlyOf(data, d, id, h, null, []));
+    placeTree(d, () => EST_H); tidyJunk(d, true, data); autoDone(data, d); JSON.stringify(d);
+    frameTree(data, d); unsetIssues(d);
+    ms = performance.now() - t0;
+  }
+  return Math.round(ms);
+}
 const boxesKey = (d: TreeDoc): string => JSON.stringify(d.boxes, (k, v: unknown) => (k === "touched" || k === "redoAt" ? undefined : v));
 
 it("tree-open-speed", async () => {
@@ -46,9 +74,10 @@ it("tree-open-speed", async () => {
     // 写しで開く: 保存の形 (打ち方 + 例 + 写し) にしてから、開く時と同じ fromBuilt
     const stored = recipeOf(data, d);
     const c0 = performance.now(), copy = stored.built ? fromBuilt(stored) : null, copyMs = performance.now() - c0;
+    const hand = handMs(data, d); // 測りの最後 (ほかの数え・指紋に覚えを渡さない)
     rows.push({
       name: path.replace(/^.*[\\/]/, ""), boxes: Object.keys(d.boxes).length,
-      rebuildMs: Math.round(rebuildMs), tidy1Ms: Math.round(tidy1Ms), tidy2Ms: Math.round(tidy2Ms), unsetMs: Math.round(unsetMs), checkMs: Math.round(checkMs), chars: (({ examples: _e, built: _b, ...x }) => JSON.stringify(x).length)(d),
+      rebuildMs: Math.round(rebuildMs), tidy1Ms: Math.round(tidy1Ms), tidy2Ms: Math.round(tidy2Ms), handMs: hand, unsetMs: Math.round(unsetMs), checkMs: Math.round(checkMs), chars: (({ examples: _e, built: _b, ...x }) => JSON.stringify(x).length)(d),
       copyMs: copy ? Math.round(copyMs) : null, hasBuilt: !!stored.built, schema: d.schema ?? null, copySame: copy ? boxesKey(copy) === boxesKey(d) && h(framesKey(copy)) === fp.frames && h(JSON.stringify(examplesOf(data, copy))) === fp.ex : null, fp,
     });
   }
