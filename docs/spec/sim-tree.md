@@ -231,7 +231,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-65c7 | 削減は 1 つの決まり (側のお告げでも同じ)、帯の比べる相手は帯で 1 つ | → sim-rules-box G3 |
 | S-65c8 | 開き直しても削減の結果の箱は手を置いた時と同じ | → sim-rules-box G19 |
 | S-65c9 | 削減の手前の枠の比べる相手の札は行き先で出す | → sim-rules-box G16 |
-| S-65c10 | 外れどうしも、どれが一番低いかは乱数 (スイッチ whittleJunkPair | → sim-rules-box G7 |
+| S-65c10 | 外れどうしは枝を分けない (乱数で分けるスイッチ whittleJunkPair は 12-03 にやめた) | → sim-rules-box G7 |
 | S-65d | 外れの箱の題は付いた側 | → sim-rules-box B13・sim-rules-box B14 |
 | S-65e | 当たりも打った後の側の形で分ける | → sim-rules-box B15・sim-rules-box E7・sim-rules-box E8 |
 | S-66 | まだ手の無い同じ形の箱もまとめる | → sim-rules-box F1・sim-rules-box F2・sim-rules-box F3・sim-rules-box F4 |

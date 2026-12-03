@@ -4,7 +4,7 @@
  * (自前の置き場は作らない)。段は出うる中で一番低い段 = 「その段以上」で全部の段が当たり。
  * 窓の % と灰色 (S-38) はここで引かず、エミュと同じ for-share の useHeldShares (エンジンの heldOdds) と revealPool (TreeVeilCheck)
  */
-import { anyEleMod, revealPool, tierRankOf, unrevealedOf, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { anyEleMod, familyBlocked, occupiedKeysOf, revealPool, tierRankOf, unrevealedOf, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { aimHeldOn } from "../../../services/simulator/tree/tree-aim";
 import { nextEleOnly } from "../../../services/simulator/tree/tree-ele-any";
@@ -26,6 +26,9 @@ export function revealAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item:
   const worst = new Map<string, number>(), goals = doc.memoAims ?? [];
   // 出うる MOD と段はエンジンの revealPool (重みが 0 より大きい段。前は revealOffers を 80 回引いて集め、重みの小さい MOD を落としえた)。反響の引き直しも同じ置き場
   for (const v of veiled.slice(0, 6)) for (const p of revealPool(data, v)) for (const ti of p.tiers) worst.set(p.modId, Math.max(worst.get(p.modId) ?? 0, tierRankOf(data, p.modId, ti)));
+  // (S-38、sim-rules-hand F15) 手を打つ前の品にもう付いている MOD と同じ系統は出さない: 骨が消した MOD は取り戻さず (F3)、消えなければ同じ系統は出ない (F4・E-11) = 選んでも当たらない。オーナー 12-03「冒涜ハズレMODは同一ファミリーを出現させないで統一」
+  const taken = new Set([...item.prefixes, ...item.suffixes].flatMap((m) => { const md = data.mods.get(m.modId); return md ? occupiedKeysOf(md) : []; }));
+  for (const id of [...worst.keys()]) { const md = data.mods.get(id); if (md && familyBlocked(md, taken)) worst.delete(id); }
   // 完成の狙いを先に (完成形の設定の順)、ほかは見つかった順
   // 完成の狙いの MOD は完成形の段 (T1 など)、置き石は出うる一番低い段まで (どの段が出ても当たり)
   const out = [...worst].map(([modId, tier]) => ({ modId, tier: goals.find((g) => g.modId === modId)?.tier ?? tier }));

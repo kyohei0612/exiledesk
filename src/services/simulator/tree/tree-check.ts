@@ -40,7 +40,7 @@ export const blocksRun = (k: CheckKind): boolean => BLOCKS.has(k);
 /** 分かれ目の行き先の無い行の文 (end A5。自動の片付けで行の箱が消えた・古い保存の行) */
 const splitGoneText = (): string => tr("この分かれ目の行き先が消えた", "This split's destination is gone");
 /** text = 1 行の要約、detail = 開いた時だけ出す詳しい文 (止まりの訳、11-08) */
-export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string; /** (catBack) 戻った人が止まる箱 (戻り先から下の触媒のお告げの手) */ stopAt?: string }
+export interface CheckIssue { boxId: string; kind: CheckKind; text: string; detail?: string; /** (catBack) 戻った人が止まる箱 (戻り先から下の触媒のお告げの手) */ stopAt?: string; /** (loop、sim-rules-run B9) 先にある一番浅い未設定の箱 */ unsetAt?: string }
 
 /** 精査の進み (walk = 5 人を辿る、run = 30 人回す) */
 export interface CheckProgress { phase: "walk" | "run"; n: number; of: number; /** ここまでに見つかった穴 (辿った人から順に足す、10-22 オーナー「読み込みながら徐々に出す」) */ partial: CheckIssue[] }
@@ -266,9 +266,26 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
       if (b.outs.some((o) => reach.has(o)) || backTo(b.id).some((x) => reach.has(x))) { reach.add(b.id); changed = true; }
     }
   }
+  /** 箱 id から下と ↩ の先を辿って、一番浅い未設定の箱 (1) の未設定の知らせと同じ見方 = unsetBox で、付く狙いの無い手の箱 dead は除く) */
+  const openBelow = (id: string): string | null => {
+    const seen = new Set<string>([id]), q = [...(doc.boxes[id]?.outs ?? []), ...backTo(id)];
+    let best: string | null = null;
+    while (q.length) {
+      const x = q.shift()!; if (seen.has(x)) continue; seen.add(x);
+      const t = doc.boxes[x]; if (!t) continue;
+      if (unsetBox(doc, x, hid) && !dead.has(x)) { if (!best || depthOf(doc, x) < depthOf(doc, best)) best = x; continue; }
+      q.push(...t.outs, ...backTo(x));
+    }
+    return best;
+  };
   if (done.length) for (const b of boxes) {
     if (reach.has(b.id) || (!b.hand && !b.back && !b.done && !b.split)) continue; // 決めていない芽は 1) で出している
-    if (b.back || b.split) add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
+    if (b.back || b.split) {
+      // (S-201f、sim-rules-run B9) 輪ではなく行き先の先に未設定の箱があるだけの時は、その箱を指す (要望 df857f7e「直し方が分からない」、オーナー 12-03)
+      const open = openBelow(b.id);
+      if (open) { add(b.id, "loop", tr(`この先の ${depthOf(doc, open)} 段目に未設定の箱がある (その箱の手か『完成』『失敗』を決めると直る)`, `An unset box lies ahead at step ${depthOf(doc, open)} (set its craft, or mark it done / failed)`)); const x = out.find((y) => y.boxId === b.id && y.kind === "loop"); if (x) x.unsetAt = open; }
+      else add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
+    }
     else if (b.hand && b.outs.every((o) => !reach.has(o))) {
       // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミス (S-201e)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる。
       // 未設定でなく要確認 (輪・届かないと一緒に tree-confirm で道ごとに数える、S-201 ③)

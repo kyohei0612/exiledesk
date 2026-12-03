@@ -95,7 +95,9 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
     const backs = [...new Set(from.flatMap((id) => backOf(doc, id)))].sort(cmp);
     const top = backs[0], topStep = top ? depthOf(doc, top) + 1 : 0, topName = top ? nameIn(doc, top, nameOf) : "";
     const k = boxes.filter((id) => doc.boxes[id]?.hand).length;
-    const why = aimBox
+    // (sim-rules-run B9) 輪でなく先に未設定の箱があるだけの時は、その知らせ (「この先の n 段目に未設定の箱がある」) を原因に
+    const unsetAhead = hit.find((x) => x.kind === "loop" && boxes.includes(x.boxId) && x.unsetAt);
+    const why = unsetAhead ? unsetAhead.text : aimBox
       ? top
         ? tr(`狙う MOD が決まっていない (狙い無し) ので、打っても ${topStep} 段目の${topName}へ戻るだけ`, `No target mod is ticked, so every roll just returns to the ${topName} on step ${topStep}`)
         : tr("狙う MOD が決まっていない (狙い無し) ので、当たりの箱が出ない", "No target mod is ticked, so no hit box ever appears")
