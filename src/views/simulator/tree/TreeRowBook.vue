@@ -7,7 +7,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import StageItemCard from "../../../components/for-share/item/StageItemCard.vue";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
-import type { StageItem, StageMod } from "../../../services/craft-stage/engine";
+import { applyCurrency, forceKey, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import { DEV_BUILD } from "../../../web/release-flags";
 import { CLASS_LABEL, ROW_CLASSES, ROW_NOTES, ROW_RULES, SCENE_LABEL, SCENES, cellLabel, type RowClass, type Scene } from "../../../services/simulator/tree/tree-row-table";
@@ -17,19 +17,14 @@ import { useTree } from "./use-tree";
 
 const on = ref(DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).has("rowbook"));
 const t = useTree();
-/** 今の木の箱の見本から、✦・未発現でない MOD を 1 つ持つ品を借りる。✦ の場面 (fixed) は見本の中の本物の ✦ の MOD を借りる (品の印を画面で立てない、G-40 H1。木に ✦ が無ければふつうの MOD のまま) */
-const base = computed((): { it: StageItem; m: StageMod; fm: StageMod | null; at: string } | null => {
+/** 今の木の箱の見本から、✦・未発現でない MOD を 1 つ持つ品を借りる */
+const base = computed((): { it: StageItem; m: StageMod; at: string } | null => {
   const d = s.data.value, doc = t.doc.value;
   if (!d || !doc) return null;
-  let fm: StageMod | null = null;
-  for (const id of Object.keys(doc.boxes)) {
-    const c = boxCardOf(d, doc, id);
-    fm ??= (c && [...c.item.prefixes, ...c.item.suffixes].find((x) => x.fractured && !x.unrevealed)) || null;
-  }
   for (const id of Object.keys(doc.boxes)) {
     const c = boxCardOf(d, doc, id);
     const m = c && [...c.item.prefixes, ...c.item.suffixes].find((x) => !x.fractured && !x.unrevealed);
-    if (c && m) return { it: c.item, m, fm, at: id };
+    if (c && m) return { it: c.item, m, at: id };
   }
   return null;
 });
@@ -37,8 +32,11 @@ const base = computed((): { it: StageItem; m: StageMod; fm: StageMod | null; at:
 function sampleOf(cls: RowClass, scene: Scene): { item: StageItem; tags: Map<string, RowTag> } | null {
   const b = base.value, d = s.data.value;
   if (!b || !d) return null;
-  const m: StageMod = { ...(scene === "fixed" && b.fm ? b.fm : b.m),...(cls === "veiled" ? { unrevealed: { floor: 1, altered: false, faction: null } } : {}) };
-  const item: StageItem = { ...b.it, prefixes: m.side === "suffix" ? [] : [m], suffixes: m.side === "suffix" ? [m] : [] };
+  const m0: StageMod = { ...b.m, ...(cls === "veiled" ? { unrevealed: { floor: 1, altered: false, faction: null } } : {}) };
+  const one: StageItem = { ...b.it, prefixes: m0.side === "suffix" ? [] : [m0], suffixes: m0.side === "suffix" ? [m0] : [] };
+  // ✦ の場面 (fixed) はエンジンのフラクチャー (指名で付ける手の "f" = 付いている MOD を固定) で本物の ✦ にする (品の印を画面で立てない、G-40 H1)。未発現は固定できない (エンジンの答えのまま)
+  const fx = scene === "fixed" ? applyCurrency(d, one, forceKey(m0.modId, null, "f"), () => 0) : null;
+  const item: StageItem = fx?.applied ? fx.item : one, m = [...item.prefixes, ...item.suffixes][0] ?? m0;
   const tag = cellTag(d, t.doc.value, m, cls, scene, ROW_RULES[cls][scene], "見本帳", {
     it: item, at: b.at, text: cls === "anyOf" ? "火耐性 か 冷気耐性" : "いずれかの元素耐性 (例)", title: "見本帳", clash: () => clashTag("essence", item, false),
   });
