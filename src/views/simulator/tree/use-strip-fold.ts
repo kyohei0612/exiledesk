@@ -13,7 +13,7 @@ export function useStripFold(doc: Ref<TreeDoc>, opened: Ref<number>, active: Ref
   /** 開いた続き (head の箱の左に「≈ 畳む」) */
   const opens = computed(() => [...stripChains(doc.value).values()].filter((f) => stripOpen.value.has(f.head)));
   /**
-   * 重ねの角に出す数: 中の箱の足りない所 (S-89b の「!」)。
+   * 重ねの角に出す数: 中の箱の足りない所 (end A8 の「!」)。
    * 古い札「消去 × n 段・止まった所 m」の数 (n・m・止まりの人・↩ の行・✦ の枝の手の数) は札ごと 12-03 に消した (sim-rules-view D17)
    */
   const countsOf = (head: string): { issues: number } => {

@@ -1,5 +1,5 @@
 <!--
-  TreeLaneAsk.vue — 削減の手を消す・打ち直す前の一言の窓 (S-65c4、スイッチ treeLaneAsk)。
+  TreeLaneAsk.vue — 削減の手を消す・打ち直す前の一言の窓 (box G13、スイッチ treeLaneAsk)。
   聞くかどうかと数は tree-lane-ask.ts (askLane)。TreeOverlays.vue に 1 つ置く。Esc・×・後ろを押すは「やめる」(何も変えない)
 -->
 <script setup lang="ts">

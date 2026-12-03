@@ -17,7 +17,7 @@ import { flag, type Flag } from "../../../web/release-flags";
 export function useGoalShown() {
   const t = useTree();
   // 「途中で消える」の行は無い: 完成形に入れたクラフト MOD は全部狙い (S-30 撤回 11-07)。木の手で打つエッセンスの MOD (S-30d 撤回)・品質のブリーチ (S-31 撤回) も出さない
-  /** 上限を溢れたクラフト MOD の束 (S-30b)。カードに乗らなかった束の MOD は行を足して全部カードに出す */
+  /** 上限を溢れたクラフト MOD の束 (hand E25)。カードに乗らなかった束の MOD は行を足して全部カードに出す */
   const bundle = computed(() => (s.data.value ? craftBundle(s.data.value, t.doc.value, t.goalItem.value?.item ?? null) : null));
   /** 冒涜の束 (2 つ目から、どれか 1 つ) */
   const desecrated = computed(() => (s.data.value ? desecratedBundle(s.data.value, t.doc.value) : null));
@@ -30,7 +30,7 @@ export function useGoalShown() {
     // 冒涜専用 MOD の行はエミュと同じ冒涜の枠で出す (S-82 と同じ見た目)
     return aimRows(d, t.doc.value, (t.doc.value.memoAims ?? []).filter((a) => bundled.value.has(a.modId) && !on.has(a.modId))).map((m) => (d.mods.get(m.modId)?.source === "desecrated" ? { ...m, desecrated: true } : m));
   });
-  /** 枠に乗らない狙いもカードの中に、ほかと同じふつうの行で (S-04c。カードの行 = ツリーで選べる狙い)。束の物は bundleRows で出すので除く。木の判定は替えない */
+  /** 枠に乗らない狙いもカードの中に、ほかと同じふつうの行で (start E3。カードの行 = ツリーで選べる狙い)。束の物は bundleRows で出すので除く。木の判定は替えない */
   const overRows = computed((): StageMod[] => {
     const d = s.data.value, l = t.goalItem.value?.left ?? [];
     if (!d || !l.length) return [];
@@ -51,7 +51,7 @@ export function useGoalShown() {
     const g = t.goalItem.value?.item, doc = t.doc.value;
     if (!g) return null;
     const q = doc.goalQualityOn && doc.goalQuality ? { ...g, quality: doc.goalQuality, ...(doc.goalQualityTag ? { qualityTag: doc.goalQualityTag } : {}) } : g;
-    // ノーマルに MOD は付かないのでカードは常に空 (前は束の行だけ出て見え方が割れた、S-10c)
+    // ノーマルに MOD は付かないのでカードは常に空 (前は束の行だけ出て見え方が割れた、start A2)
     if (t.goalRarity.value === "normal") return q;
     const ws = [...overRows.value, ...bundleRows.value];
     const it = ws.length ? { ...q, prefixes: [...q.prefixes, ...ws.filter((m) => m.side === "prefix")], suffixes: [...q.suffixes, ...ws.filter((m) => m.side === "suffix")] } : q;

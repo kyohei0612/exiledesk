@@ -29,14 +29,14 @@ import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
 import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
 
-/** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、S-107d) */
+/** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、recipe E13) */
 function sameMarkLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
   const p = o.raw as { hand?: unknown; back?: unknown; done?: unknown } | null;
   if (!p || typeof p !== "object" || p.hand || p.back || !p.done) return false;
   const b = d.boxes[keyOf.get(o.at) ?? ""];
   return !!b && !b.hand && b.done === p.done;
 }
-/** 要確認の印が付く箱 (札の残っている一番近い上の箱、use-tree-check の orphanBoxOf と同じ) が手を持つ = 木の途中の余った印 (S-107d) */
+/** 要確認の印が付く箱 (札の残っている一番近い上の箱、use-tree-check の orphanBoxOf と同じ) が手を持つ = 木の途中の余った印 (recipe E13) */
 function midLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
   let k = o.at;
   while (k.includes("/") && !keyOf.has(k)) k = k.slice(0, k.lastIndexOf("/"));
@@ -44,7 +44,7 @@ function midLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan
 }
 /** 当たりの箱を作らない手 (狙い無し・ルーン・骨を未発現のまま、S-23・S-31e・S-32)。乱数のフラクチャーの狙い無しは固定されうる狙いごとの箱 (S-41) なので除く */
 const noHitHand = (h: Hand): boolean => ((!!h.free && effectOf(h.currency) !== "fracture") || isFixedHand(h.currency) || veilKeep(h));
-/** 前の保存の印 block (エッセンスの「ブロックに使う」☑、S-33b 撤回) を外し、当たりの札は木の狙いの物だけにする (完成形に無いエッセンスの MOD は外れ = S-33c) */
+/** 前の保存の印 block (エッセンスの「ブロックに使う」☑、S-33b 撤回) を外し、当たりの札は木の狙いの物だけにする (完成形に無いエッセンスの MOD は外れ = hand G2) */
 function dropBlock(data: PatchData, d: TreeDoc, h: Hand, aims: readonly Aim[]): { hand: Hand; aims: Aim[] } {
   if (!("block" in h)) return { hand: h, aims: [...aims] };
   const { block: _old, ...rest } = h as Hand & { block?: unknown };
@@ -85,9 +85,9 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   if (src.examples) d.examples = JSON.parse(JSON.stringify(src.examples)) as NonNullable<TreeDoc["examples"]>;
   migrateStart(d);
   dropAnyFlux(data, d); // (S-31k ⑦、スイッチ eleNoFlux) 「いずれか」の本に付いたフラックスは開く時に外す
-  holdAnnul(d, true); holdLift(d, true); // 保存の手を置き直す間は、手を置くたびの消去の続きを止める (終わりの見直しで 1 段ずつ足す、S-28g ⑤ オ)
+  holdAnnul(d, true); holdLift(d, true); // 保存の手を置き直す間は、手を置くたびの消去の続きを止める (終わりの見直しで 1 段ずつ足す、end D12 ⑤ オ)
   const picks = new Map((rec.picks ?? []).map((p) => [p.at, p]));
-  // スイッチ treeBothNoCopy (S-106b): 保存に「2 つとも付いた」の札 (鍵 a:、S-22d) が 1 つでもあれば、決めの無いその箱に隣の「1 つだけ付いた」箱の決めを写さない
+  // スイッチ treeBothNoCopy (recipe E6): 保存に「2 つとも付いた」の札 (鍵 a:、hand C8) が 1 つでもあれば、決めの無いその箱に隣の「1 つだけ付いた」箱の決めを写さない
   const noBoth = [...picks.keys()].some((k) => BOTH_KEY.test(k));
   // 保存の札とその上の札の全部 (子の札を探す時に、決めのある道か見る)
   const onPath = new Set([...picks.keys()].flatMap((k) => k.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))));
@@ -108,11 +108,11 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
     if (!idOf.has(at)) idOf.set(at, id);
     if (p) {
       used.add(at);
-      // 消去の続きで自動の手が先に付いた箱 (S-28g) は、人の決めを置く前に外す (外さないと完成 / 失敗・↩ が置けなかった)
+      // 消去の続きで自動の手が先に付いた箱 (end D12) は、人の決めを置く前に外す (外さないと完成 / 失敗・↩ が置けなかった)
       if (d.boxes[id]?.autoAnnul && (p.hand || p.done || p.back || p.noAutoBack)) clearHand(d, id);
       if (p.back) backs.push([id, p.back, at]);
       // エッセンスの MOD の ☑ は木の狙いの段にそろえる (保存した ☑ が一般の段だと当たりの箱が落ちた、alignEssenceAims)
-      // 前の版の骨の手 (veil 無し) は ☑ があれば発現させる・無ければ未発現のまま (S-59、tree-veil の oldVeil)
+      // 前の版の骨の手 (veil 無し) は ☑ があれば発現させる・無ければ未発現のまま (box H7、tree-veil の oldVeil)
       // 狙い無し・ルーン・未発現のままの手は保存の当たりの札を渡さない (当たりの箱を出さない、S-23・S-31e)
       // 前の保存のエッセンスの「ブロックに使う」☑ (S-33b、11-07 撤回) は読んで捨てる: 付いた MOD は外れ = 完成形に無い MOD の当たりの箱は作らない (打った後の箱)
       if (p.ownBack && d.boxes[id]) d.boxes[id]!.ownBack = true; // (S-28n ④、スイッチ backAll) 印は手を置く前に (置いた中の S-51d のまとめが見る)
@@ -157,7 +157,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // ヒネコラのハズレのまとめは保存しないので付け直す (保存の noAutoBack で打ち直しの途中に外れる、S-39)
   for (const id of Object.keys(d.boxes)) foldMisses(d, id);
   /**
-   * 同じ手で戻り先へつないだ箱 (handBack、S-51) の下の保存の決めは、戻り先の下の同じ道で決めの無い箱の決めとして読む (S-50f、11-10)。
+   * 同じ手で戻り先へつないだ箱 (handBack、end D3) の下の保存の決めは、戻り先の下の同じ道で決めの無い箱の決めとして読む (end D1、11-10)。
    * 中身が同じなので下の結果の箱も同じ。前は読まれずに捨てられ、手袋 r1 を保存して開き直すと削減の枠「高い」の下の消去の先の決めが消え 86 人が止まった
    */
   function* carryPicks(): Generator<TreeDoc> {
@@ -210,11 +210,11 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   if (added.length) for (const id of Object.keys(d.boxes)) foldMisses(d, id); // ↩ で着く人の結果の箱もハズレへ (S-39)
   // 人の決めの無い低ティアの箱 (11-28 の自動の箱「<狙い> が低い段で付いた」を含む) は開いた時に消す (S-33g ①)
   dropLowTierBoxes(d);
-  // 消去の続き (S-28g): つなぎのそろった木で、同じ枠ができた自動の消去を畳み、空いた消去の結果を続ける (手を決める時と同じ)
-  // 続けた消去で足した箱に保存の決めがあれば打ち直し、打ち直した人の手と同じ枠になった自動の消去はまた畳む (S-28g ②「保存の決めがある箱は自動の手を外してから置く」・
+  // 消去の続き (end D12): つなぎのそろった木で、同じ枠ができた自動の消去を畳み、空いた消去の結果を続ける (手を決める時と同じ)
+  // 続けた消去で足した箱に保存の決めがあれば打ち直し、打ち直した人の手と同じ枠になった自動の消去はまた畳む (end D12 ②「保存の決めがある箱は自動の手を外してから置く」・
   // 「後から木に同じ枠の手のある箱ができたら…畳む」)。前は打ち直しの途中は ↩ で止まっていた箱が終わりの見直しで ↩ が外れて消去が続き、足した箱の保存の決めを読まず、
   // その決めと同じ枠の別の枝の自動の消去も畳まずに止まった (11-11 デイリーの提出の木、100 人中 44 人。組んだ画面では人が手を置くたびに整理で畳む)
-  // (スイッチ treeNoAnnulAuto、S-28g ⑤) 消去の続きは 1 回に 1 段ずつ、そのたびに保存の決めを置く。☑ のある消去は前に保存した決めが下にある箱だけ続ける (toward)。
+  // (スイッチ treeNoAnnulAuto、end D12 ⑤) 消去の続きは 1 回に 1 段ずつ、そのたびに保存の決めを置く。☑ のある消去は前に保存した決めが下にある箱だけ続ける (toward)。
   // 足した箱の札は replay で付く。保存の消去の下の続きが道の先で何度も出るので回数は多めに (変わらなくなれば抜ける)
   const toward = (id: string): boolean => { const at = placed.get(id)?.[1]; return !!at && [...picks.keys()].some((k) => k.startsWith(`${at}/`)); };
   for (let n = 0; n < 48; n++) {
@@ -229,8 +229,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // (S-51d の見る時、スイッチ foldLate) 消去の続きで足した箱の同じ中身・同じ手の組も幹へまとめる (前は消去の続きの前にだけ見て、ツリー② の 8 段目の品質のエッセンス b42・b43 が 2 箱で残った)。
   // 浅い段への移しは下の liftToShallow の見直しで (holdLift の間は foldToTrunks の中で移さない)
   if (flag("foldLate" as Flag) && foldToTrunks(d, () => judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
-  // 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
-  // (スイッチ liftReplay、S-51e ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
+  // 幹はいつも浅い段 (end D4、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
+  // (スイッチ liftReplay、end D4 ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
   // 組み直しの途中は自動の ↩ で深い兄弟に手が付き、浅い箱の下の決めの置き場が無かった (11-21 オーナー r2・r3: 2 回目の消去の後のカオス・完全な高貴が「前の版の決め」で外れた)
   for (let n = 0; n < 4; n++) {
     const keys0 = pathKeysOf(d);
@@ -251,7 +251,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
     yield* drain(); flushBacks(); linkLeftovers(data, d); mergeIntoBacked(data, d);
   }
   holdLift(d, false);
-  // (S-65c8、スイッチ whittleRefill) 下に置き場の無い保存の決めが残る削減の箱は、手を置く時と同じ数えで欠けた結果の箱を足して置き直す (置いた時の木に戻すだけ)
+  // (box G19、スイッチ whittleRefill) 下に置き場の無い保存の決めが残る削減の箱は、手を置く時と同じ数えで欠けた結果の箱を足して置き直す (置いた時の木に戻すだけ)
   if (flag("whittleRefill" as Flag)) for (let n = 0; n < 4; n++) {
     const left = (id: string): boolean => { const at = placed.get(id)?.[1]; return !!at && [...picks.keys()].some((k) => !used.has(k) && k.startsWith(`${at}/`)); };
     const before = new Set(Object.keys(d.boxes)), add = refillWhittleOuts(data, d, left);
@@ -274,7 +274,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
     linkLeftovers(data, d); mergeIntoBacked(data, d);
   }
   fillHeldHi(d); // ヒネコラで持つ削減の「高い」の枠は既定で打たない (S-39 ②b、11-11)
-  // (S-51h、スイッチ hitJoin) 全部そろった木で、別の道の同じ中身の当たりの箱 (完成の箱も) を木の並びで前へまとめ、空いた ↩ の候補を付け直す (手を決めた時と同じ)
+  // (end C5、スイッチ hitJoin) 全部そろった木で、別の道の同じ中身の当たりの箱 (完成の箱も) を木の並びで前へまとめ、空いた ↩ の候補を付け直す (手を決めた時と同じ)
   if (hitJoinOn() && joinHitsByOrder(d, judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 決めを打ち直した箱が後の見直しで消えた (同じ手なら戻るで下を畳んだ) 札も要確認
   // 順位の鍵の札は 1 つの箱へまとまったので、使わなかった札は要確認に出さない (S-65b)
@@ -283,9 +283,9 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   // 前の一覧の「gone」で札の箱が今の木にある物は持ち越さない (S-107)
   const now = new Set(pathKeysOf(d).values()), carried = (rec.orphans ?? []).filter((o) => o.why !== "gone" || !now.has(o.at));
   const orphans = [...carried, ...lostBacks, ...gone].filter((o) => o.why !== "gone" || !underAutoBack(d, o.at));
-  // 札の箱の無い前の版の決め (gone) は木に入れずに外し、数だけ帯に出す。次の保存にも持ち越さない (S-107b。前は要確認に残し、置き場の無い物がスタートの「!」になった)
+  // 札の箱の無い前の版の決め (gone) は木に入れずに外し、数だけ帯に出す。次の保存にも持ち越さない (recipe E10。前は要確認に残し、置き場の無い物がスタートの「!」になった)
   const notGone = orphans.filter((o) => o.why !== "gone"), dropped = orphans.length - notGone.length;
-  // 前の版で分かれていた箱がまとまって同じ完成 / 失敗の印が重なった余りは要確認に残さない (数えない・帯にも出さない、S-107d スイッチ actLog)
+  // 前の版で分かれていた箱がまとまって同じ完成 / 失敗の印が重なった余りは要確認に残さない (数えない・帯にも出さない、recipe E13 スイッチ actLog)
   const keyOf = new Map([...pathKeysOf(d)].map(([id, k]) => [k, id]));
   const unSame = keyOf ? notGone.filter((o) => !sameMarkLeft(d, keyOf, o)) : notGone;
   // 木の途中 (印の箱が手を持つ) の余った印も画面に出さず外し、数だけ控える (要望に添える。11-14 オーナー「未設定と出さないでいいんやない　真のエラーは止まるだし」)
@@ -313,19 +313,19 @@ function underAutoBack(d: TreeDoc, at: string): boolean {
   return k !== at && !!b && !b.hand && !!b.back && !!b.autoBack;
 }
 /**
- * 同じ手なら戻る (S-51) を、組み直しの終わりに全部そろった木で見直す (S-51b)。組み直しの途中は木が半分で見本が違い、✦ だけ残った箱が
+ * 同じ手なら戻る (end D3) を、組み直しの終わりに全部そろった木で見直す (end D3)。組み直しの途中は木が半分で見本が違い、✦ だけ残った箱が
  * 同じ手 (左の高貴) のスタートへ戻らず、スタートの下と同じ箱が並んだ (木 oWkFcwYX の b8 → b12・b13)。戻した箱の下の決めは要確認へ (S-107)
  */
 function relinkSameHand(data: PatchData, d: TreeDoc): void {
   for (let n = 0; n < 16; n++) {
     const j = judgeMemo(data, d);
-    // 見る順は木の並びの後ろから (S-50f、11-10 オーナー「ツリーでの枠内では変数はなくていいよな」): 同じ中身・同じ手の 2 箱は後ろの方を畳み、前の方が残る。
+    // 見る順は木の並びの後ろから (end D1、11-10 オーナー「ツリーでの枠内では変数はなくていいよな」): 同じ中身・同じ手の 2 箱は後ろの方を畳み、前の方が残る。
     // 前は箱を作った順で先に見た方を畳むので、どちらが残るかが開き方で変わりえた
     const order = treeOrder(d);
     const hit = Object.values(d.boxes).sort((x, y) => order(y.id, x.id)).map((b) => (b.hand && b.out !== "start" && !b.split ? ([b.id, sameHandByContent(d, b.id, b.hand, j)] as const) : null)).find((x) => !!x?.[1]);
     if (!hit) return;
     const [id, to] = hit, b = d.boxes[id]!, h = b.hand!, auto = !!b.autoAnnul;
-    // 下の人の決めは戻り先の同じ道へ移す (S-50f、前は消えて手袋 r1 を保存して開き直すと 86 人が止まった)
+    // 下の人の決めは戻り先の同じ道へ移す (end D1、前は消えて手袋 r1 を保存して開き直すと 86 人が止まった)
     if (to) graftDecided(d, id, to);
     clearHand(d, id);
     // 全部消えてよい消去の結果の箱も中身ごとに分かれているので、ほかの箱と同じくその箱へ (S-28d。前は「形の合う箱へ」= 一人ずつ止まる所へ)
@@ -340,7 +340,7 @@ function relinkSameHand(data: PatchData, d: TreeDoc): void {
  * 結果の種類が「打った後」と「外れ」で替わった札 (今の決まりで同じ結果の種類が替わった箱、当たりの MOD と側は同じ。兄弟がぴったり合う札は取らない)。
  * 無ければぴったりの札 (決めの無い新しい箱)
  */
-/** 「2 つとも付いた」の当たりの箱の鍵 (a:、S-22d) が札にある */
+/** 「2 つとも付いた」の当たりの箱の鍵 (a:、hand C8) が札にある */
 const BOTH_KEY = /\[(?:[^\]]*;)?a:/;
 /** 札の末尾の鍵の名前 (`;u:`・`;w:` などの 1 字) で、from にあって to に無い物 */
 const tagsOf = (t: string): Set<string> => new Set([...t.matchAll(/[;[]([a-z]):/g)].map((m) => m[1]!));
@@ -373,7 +373,7 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   // 未発現が入れ替わって消えた当たり (鍵 e:u、11-11 から分けた形 S-27d (ア)) は前の保存に無い形なので、鍵の無い札 (見本 = 外れが消えた形の決め) を写さない
   const newVeil = /[[;]e:[^\];]*\bu\b/.test(tail);
   const tries = [at + tail, at + recraft(tail), at + unrank(tail), at + unlv(tail), at + unlv(unrank(tail)), newVeil || (noBoth && BOTH_KEY.test(tail)) ? "\0" : at + bare(tail), ...(sw ? [at + sw, at + unrank(sw), at + bare(sw)] : []), ...(swapHit(bare(tail)) ? [at + swapHit(bare(tail))!] : []), ...(lj ? [at + lj] : []), ...lvSibs, ...(/;g:/.test(tail) ? [at + tail.replace(/;g:[^\];]*/g, "")] : [])]; // g: だけ外した札 (essenceGot より前の保存の、当たりの箱の無いエッセンス / 合金の「狙いが消えた」の下の決め)
-  // (S-106b) 鍵を外した札 (unrank) が今の兄弟の札 (exact) と同じで、外した鍵を保存がもう知っている (保存のどこかの札にその鍵がある = 今の形の保存) なら取らない。
+  // (recipe E6) 鍵を外した札 (unrank) が今の兄弟の札 (exact) と同じで、外した鍵を保存がもう知っている (保存のどこかの札にその鍵がある = 今の形の保存) なら取らない。
   // 取ると、決めの無い箱 (手を消した・控えを捨てた) が兄弟の決めを拾い、開き直すと前の道が戻った (オーナー 11-23 r/5g98EcH4 の b34 を替えた後、側の鍵 u: を外して兄弟のカオス)
   const sibOfNew = (k: string): boolean => exact.has(k) && k !== at + tail && strippedTags(tail, k.slice(at.length)).every((x) => knownTag(onPath, x));
   const hit = tries.find((k, i) => onPath.has(k) && (i < 6 || !exact.has(k) || lvSibs.includes(k)) && !((i === 2 || i === 4) && sibOfNew(k)));
@@ -434,7 +434,7 @@ function mergeIntoBacked(data: PatchData, d: TreeDoc): void {
   const rank = (k: string | undefined): string => k?.split(";").filter((s) => s.startsWith("w:") || s.startsWith("l:")).join(";") ?? "";
   for (const l of Object.values(d.boxes)) {
     if (!junkPath(l) || l.hand || l.back || l.done || l.split || l.noAutoBack || offByParent(d, l.id, j)) continue; // × を継いだ箱はつながない (sim-rules-end D9)
-    // まとめ先は木の並びで前の箱 (打ち直しの順で番号が振り直されても、削減の枠の並びが変わっても同じ、S-50f の treeOrder)
+    // まとめ先は木の並びで前の箱 (打ち直しの順で番号が振り直されても、削減の枠の並びが変わっても同じ、end D1 の treeOrder)
     const to = Object.values(d.boxes)
       .filter((x) => x.id !== l.id && OPEN.has(x.out) && !x.hand && !x.done && !x.split && !!x.back && !x.autoBack && depth(x.id) === depth(l.id) && rank(x.junkKey) === rank(l.junkKey) && j.fitsBox(l.id, x.id))
       .sort((x, y) => treeOrder(d)(x.id, y.id))[0];
@@ -443,7 +443,7 @@ function mergeIntoBacked(data: PatchData, d: TreeDoc): void {
 }
 /**
  * 組み直した後も決めも ↩ も無い箱は、自動の ↩ (S-50e の箱どうし、autoTarget) の候補がある時だけそこへ自動の ↩ (S-107 ②)。
- * 候補が無い箱は未設定のまま (11-17、S-194: 開く時の別の基準 = 中身の鍵が入る手の箱を探してつなぐ後ろの道はやめた。
+ * 候補が無い箱は未設定のまま (11-17、run E4: 開く時の別の基準 = 中身の鍵が入る手の箱を探してつなぐ後ろの道はやめた。
  * そこはカタリストを挟んだ上の箱 (S-51d)・完成への道の上の段 (S-50g)・打てるか (S-60f) を見ず、打ち直しの輪を作った、係 g の #2・#3)
  */
 function linkLeftovers(data: PatchData, d: TreeDoc): void {

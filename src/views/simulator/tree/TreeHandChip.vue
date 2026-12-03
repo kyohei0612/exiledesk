@@ -16,7 +16,7 @@ import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
 
 /** hand が無い = 分かれ目の札 (split = 行の数。打たずに分ける、10-22) */
 /** room = 札の幅の上限 (ツリーの座標、use-tree-edges の chipRoom) */
-/** choice = スマホの道で選んだ枝の MOD (札の中に出す、S-94h) */
+/** choice = スマホの道で選んだ枝の MOD (札の中に出す、box B22) */
 /** lane = 削減の手前の枠の枝の札 (S-65c ⑫、スイッチ treeLaneOwnHand): 縁を枠の色に、頭に ▼ 低い / ＝ 同じ / ▲ 高い の印 (どの枠の手かを札で読める) */
 /**
  * links / backs = 畳んで線だけでつなぐ行き先の数 (同じ枠へ・↩、S-146b、スイッチ linkChipHover)。乗せて照らした時だけ渡す (0 なら出さない):
@@ -34,7 +34,7 @@ const TAG_CLS: Record<string, string> = { lane: "font-bold text-black", hold: "b
 /** アイコンの列 (カレンシー → お告げ) */
 const icons = computed(() => (props.hand ? [props.hand.currency, ...props.hand.omens] : []).filter((k) => !!iconOf(k)));
 /** 札の幅の上限: 隣の札と重ならない幅 (倍率で拡げる分を戻す)。はみ出す名前は折り返して全文 (10-26 オーナー「切れる所も直させて」、前は … で切って全文は乗せた時) */
-const sd = useSurfaceDoc(); // この描き面の木 (S-09c。面の外では今のタブの木)
+const sd = useSurfaceDoc(); // この描き面の木 (start A5。面の外では今のタブの木)
 const maxW = computed(() => `${Math.round(props.room / (props.inv * CHIP_K))}px`);
 /** 札の名前 (カレンシー・お告げ)。2 つ以上は 1 つずつ行に分け頭に「・」、行の中は折らず札は横に太くなってよい (S-142m、11-16 オーナー「・で区切って3行にしてくれ」) */
 const names = computed(() => (props.hand ? [props.hand.currency, ...props.hand.omens].map((k) => handName(k)) : []));

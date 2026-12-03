@@ -14,7 +14,7 @@ export function lockedAimRows(data: PatchData | null | undefined, item: StageIte
   if (!data || !item || !hand) return [];
   const h = { key: hand.currency, omens: engineOmens(hand) };
   // 候補に有るかは狙いの鍵で引くだけ (当たりの判定はしない。判定は呼ぶ側の hitChoicesOf = エンジン)
-  const can = new Set(choices.map((a) => aimKey({ ...a, skip: undefined }))); // 段を外した札 (S-38c) も完成の狙いと同じ候補
+  const can = new Set(choices.map((a) => aimKey({ ...a, skip: undefined }))); // 段を外した札 (hand C15) も完成の狙いと同じ候補
   // もう品に付いている狙いは出さない (付けられないのではなく済んでいるだけ。11-10 オーナー「そもそもグレーアウトしてる狙いＭＯＤだけど別についてるからそこグレーアウトってか非表示でいいんじゃねついたＭＯＤじゃまやろ」。
   // 残すかは「残したい MOD」の欄 = TreeKeepList で選ぶ)
   return goals.filter((a) => !can.has(aimKey(a)) && !aimHeldOn(data, item, a, { sameText: true })).map((a) => ({ key: aimKey(a), label: label(a), why: aimWhyNot(data, item, a, h) }));

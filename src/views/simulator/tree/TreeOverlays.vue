@@ -22,13 +22,13 @@ usePasteAnywhere();
 <template>
   <TreeGoalPage v-if="t.goalPage.value" />
   <TreeStartPage v-else-if="t.startPage.value" />
-  <!-- 箱から開く「MOD 一覧」の窓 (S-145h。ボタンは次に打つ手の窓と箱の大きい写しの窓) -->
+  <!-- 箱から開く「MOD 一覧」の窓 (layout J5。ボタンは次に打つ手の窓と箱の大きい写しの窓) -->
   <TreeBoxModList />
-  <!-- 削減の手を消す・打ち直す前の一言 (S-65c4、ほかの枠の手が消える時だけ) -->
+  <!-- 削減の手を消す・打ち直す前の一言 (box G13、ほかの枠の手が消える時だけ) -->
   <TreeLaneAsk />
   <!-- 最終チェックで刺し忘れのルーンが見つかった時の窓 (S-201d) -->
   <TreeRuneAsk />
-  <!-- 帯の右の「削減をやめる」の確かめ (S-65c5) -->
+  <!-- 帯の右の「削減をやめる」の確かめ (box G14) -->
   <TreeWhittleQuit />
   <!-- 確定フラクチャーが置けない時のポップアップ (S-43a、選んだ MOD が冒涜で付いた / 品に無い) -->
   <TreeFracStop />

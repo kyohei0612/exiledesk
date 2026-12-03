@@ -14,12 +14,12 @@ import type { Aim, TreeDoc } from "./tree-model";
 
 /** まとめる系統 (一般の火・冷気・雷耐性。全ての元素耐性・混沌・2 元素・冒涜・エッセンスの耐性は今のまま) = エンジンの物 */
 export const ELE_FAMILIES = ANY_ELE_FAMILIES;
-/** (S-10h3) 手の窓で火・冷気・雷の単体の行を出さない口 (デイリーの D-06d が使う。シミュの木では使わない = 既定 false) */
+/** (start E15) 手の窓で火・冷気・雷の単体の行を出さない口 (デイリーの D-06d が使う。シミュの木では使わない = 既定 false) */
 const singlesOff = shallowRef(false);
 export const setEleSinglesOff = (b: boolean): void => { singlesOff.value = b; };
 export const eleSinglesOff = (): boolean => singlesOff.value;
 /**
- * (S-10h3 ②〜④) デイリーの「いずれか」のお題の木か: 挑戦の画面 (setEleSinglesOff を置いている間) か、順位から開いた木 (dailyPast) で完成形に「いずれか」がある時。
+ * (start E15 ②〜④) デイリーの「いずれか」のお題の木か: 挑戦の画面 (setEleSinglesOff を置いている間) か、順位から開いた木 (dailyPast) で完成形に「いずれか」がある時。
  * 箱の MOD の行・最終チェックの固まった外れの名前・「エミュで試す」が見る。シミュの木では false (見え方は変わらない)
  */
 export const eleDailyOn = (doc?: Pick<TreeDoc, "dailyPast" | "memoAims"> | null): boolean =>
@@ -29,7 +29,7 @@ export const eleDailyText = (data: PatchData, doc: Pick<TreeDoc, "dailyPast" | "
   eleDailyOn(doc) && isEleMod(data, modId) ? eleAnyText(text) : text;
 
 /**
- * (S-211d) 「エミュで試す」へ渡す完成形の品から「いずれかの元素耐性」の行を外す (枠は空けておく)。札の品は借りた火・冷気・雷の modId で付けているので、
+ * (view G6) 「エミュで試す」へ渡す完成形の品から「いずれかの元素耐性」の行を外す (枠は空けておく)。札の品は借りた火・冷気・雷の modId で付けているので、
  * そのまま渡すとエミュでは「火耐性」などの決め打ちになる (オーナー 11-25「いずれか耐性を選択時にエミュへ行くをするとバグるからそれもっていかないでいいよ。空けといてエミュはそこ」)。
  * 元素を決めた狙いと同じ modId の MOD は残す。枠に入らなかった狙い (left) からも外す
  */
@@ -59,7 +59,7 @@ interface EleAimLike { modId: string; tier: number; skip?: readonly number[]; an
 export function aimTargetOf(data: PatchData, a: EleAimLike, tier = a.tier): EleTarget {
   const t: EleTarget = { modId: a.modId, minTierIndex: tierIndexOf(data, a.modId, tier) };
   if (a.eleOne) t.eleOne = true;
-  if (a.skip?.length) t.skipTiers = a.skip; // 外した段 (S-38c、エンジンの skipTiers)。「いずれか」の割り当ては外しを見ない
+  if (a.skip?.length) t.skipTiers = a.skip; // 外した段 (hand C15、エンジンの skipTiers)。「いずれか」の割り当ては外しを見ない
   if (!a.anyEle) return t;
   t.anyEle = a.anyEle;
   if (a.eleSkip?.length) t.eleSkip = a.eleSkip;
@@ -189,7 +189,7 @@ export const eleShown = <A extends { anyEle?: number }>(a: A): A => a;
 /**
  * 手の窓の ☑ の候補の「いずれか」は、段ごとにまだ付いていない番号の小さい方から、その手で付く数まで (S-10h ②。偉大な高貴なら 2 つ目まで、置いた本数が上限)。
  * 同じ段の本は小さい番号の後でしか付かないので、その上の番号の箱は見本が作れない (白からの錬金で 2 番だけの当たりの箱が「MOD なし」になった)。
- * 2 つとも付いた人は「2 つとも付いた」の箱 (S-22d)
+ * 2 つとも付いた人は「2 つとも付いた」の箱 (hand C8)
  */
 export function nextEleOnly<A extends { anyEle?: number; tier: number }>(open: readonly A[], adds = 1): A[] {
   // 割り当ての数え方 (11-15 夜、S-10h ②): 段の違う本は 1 手でどれも付きうる (T2 以上 + T3 以上なら T2 が付けば 1 番、T3 が付けば 2 番)。

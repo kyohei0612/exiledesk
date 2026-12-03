@@ -1,5 +1,5 @@
 <!--
-  TreeCanvas.vue — 木の枠の中の描き面 (Vue Flow と箱・線・打つ手の札・合流の線・回した層・＋の線・段の札)。SimTreePage から切り出した (11-14、S-09c)。
+  TreeCanvas.vue — 木の枠の中の描き面 (Vue Flow と箱・線・打つ手の札・合流の線・回した層・＋の線・段の札)。SimTreePage から切り出した (11-14、start A5)。
   面ごとの作り (視点・畳み・並べ・段ごとの出し・線・合流・帯・＋) は use-tree-surface.ts、手と窓は置き場 (SimTreePage) の物を page で受け取る。
   スイッチ tabKeep の中はタブごとに 1 枚 (置き場が v-show で並べる)、外は 1 枚
 -->
@@ -39,7 +39,7 @@ const props = defineProps<{ tabKey: number; page: PageCtx }>();
 /** (S-201g ⑥、スイッチ lapTwo。表 FLAGS の行はブラックが足すまで as Flag) 要確認の照らしの札を描く箱へ寄せる */
 const LAP_TWO = flag("lapTwo" as Flag);
 const root = ref<HTMLElement | null>(null);
-/** (S-09c2) 倍率と移動が掛かる層 (Vue Flow の .vue-flow__transformationpane)。面の中身を Teleport でここへ出す (出来るまで待つ) */
+/** (start A5) 倍率と移動が掛かる層 (Vue Flow の .vue-flow__transformationpane)。面の中身を Teleport でここへ出す (出来るまで待つ) */
 const paneEl = ref<HTMLElement | null>(null);
 onMounted(() => {
   let n = 0;
@@ -56,7 +56,7 @@ const { flowId, pageZ, grid, lanes, v, sf, doc, backLabel, viewOnly, zoom, zoomR
  */
 const LOD_PLAN = DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).get("lod") === "2" ? 2 : 1;
 const lod = computed(() => (!flag("treeLod") ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.2 ? "1" : undefined));
-/** (S-147q) 指の端末で ＋ の押せる所の幅 (倍率・箱の数が変わったら測り直す) */
+/** (layout I19) 指の端末で ＋ の押せる所の幅 (倍率・箱の数が変わったら測り直す) */
 const plusHit = usePlusHit(root, () => [zoom.value, viewOnly.value, Object.keys(doc.value.boxes).length]);
 /** (S-28h ④) 開いた兄弟の「≈ 畳む」は一番右の枠の右上の角 (枠の上、右端に揃える) (11-20 オーナー「畳むは右枠に出して」)。ほかの畳みは今のまま開いた枝の左 */
 const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string[] }): { x: number; y: number; inv: number; right?: boolean } => {
@@ -71,7 +71,7 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 const hoverChip = ref<string | null>(null);
 /** (S-146b ④) 乗せている戻り先の手の札 (その ↩ の箱の id)。戻り先の照らしはこの札だけ (箱に乗せた時は繋がる線の強調 = hoverBox、オーナー 11-30) */
 const hoverCopy = ref<string | null>(null);
-/** (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先に手がまだ無い時は出さない = 戻る箱も未設定のまま、S-28n ④) */
+/** (end A2 の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先に手がまだ無い時は出さない = 戻る箱も未設定のまま、S-28n ④) */
 const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
   if (!tb?.hand) return [];
@@ -79,7 +79,7 @@ const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? 
   const p = posOf(b);
   return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP, top: p.y }];
 }).map((c, _i, all) => {
-  // (S-142s ② の幅) 戻り先の手の札の幅の上限 (ツリーの座標): 同じ段の隣の戻り先の手の札の真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
+  // (end A2 ② の幅) 戻り先の手の札の幅の上限 (ツリーの座標): 同じ段の隣の戻り先の手の札の真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
   // (要望 36b235d4: 引いた倍率で戻り先の手の札が箱の 3 倍の幅に広がり、隣の箱の手の札と背の高い隣の箱に重なって上に乗り、隣の次の手を押せなかった)
   const row = (y: number): boolean => Math.abs(y - c.top) < 1;
   const copies = all.filter((o) => o !== c && row(o.top)).map((o) => Math.abs(o.x - c.x) - 12);
@@ -106,11 +106,11 @@ const stacks = computed(() => [...sf.folds.value.values()].filter((f) => f.stack
 const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: number } | null => {
   const e = (shownEdges.value as Array<{ id: string; jx: number; jy: number; chip?: unknown }>).find((x) => x.id === id && x.chip);
   if (!e) return null;
-  // (S-09c2) 大きさは控えから (無ければ前と同じく描いた札から)
+  // (start A5) 大きさは控えから (無ければ前と同じく描いた札から)
   const c = sizes.hand(id), el = c ? null : root.value?.querySelector<HTMLElement>(`[data-tree-hand][data-hand-of="${id}"]`);
   return { x: e.jx, y: e.jy, w: (c ? c.w : el?.offsetWidth) || 150, h: (c ? c.h : el?.offsetHeight) || 28, k: chipInv.value };
 };
-/** (S-09c2) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない) */
+/** (start A5) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない) */
 const sizes = usePaneSizes(root, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
 const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
 /**
@@ -118,15 +118,15 @@ const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySele
  * (11-16 オーナー「手の札と枠両方実装しないとダメじゃね」→ 11-30「手の札だけでいいこの表示は、枠の方ホバーは繋がり先が見たいから線の強調表示でいいよ」= 箱に乗せた時は出さない)
  */
 const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
-  const b = hoverCopy.value ? doc.value.boxes[hoverCopy.value] : undefined, to = b ? backSpotOf(doc.value, b.id) : null; // (S-28h2) 重ねの中の戻り先は表の箱へ着ける
+  const b = hoverCopy.value ? doc.value.boxes[hoverCopy.value] : undefined, to = b ? backSpotOf(doc.value, b.id) : null; // (layout E10) 重ねの中の戻り先は表の箱へ着ける
   if (!b || !to || to === b.id) return null;
   const p = posOf(b), q = posOf(doc.value.boxes[to]!), up = q.y < p.y, k = inv.value;
-  // (S-142s の但し書き ②、sim-rules-end D15 ⚠7 勧) ↩ の弧はいつも青 (前は枝の端の ↩ の箱を同じ枠の扱いで緑にした)
+  // (end A2 の但し書き ②、sim-rules-end D15 ⚠7 勧) ↩ の弧はいつも青 (前は枝の端の ↩ の箱を同じ枠の扱いで緑にした)
   const arcs = [{ id: to, back: true, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }];
   const lit = [{ id: b.id, back: true }, { id: to, back: true }];
   return { key: b.id, arcs, css: spotCss(b.id, lit, [], k) };
 };
-/** (S-201 ③) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
+/** (end A11 ③) 要確認のカードを開いている間は輪の箱と手の札だけ照らし、↩ を青い弧で引く (乗せた時の照らしが先) */
 const drawnIds = computed(() => new Set(shown.value.map((b: Box) => b.id)));
 /**
  * (S-201g ⑥、スイッチ lapTwo) 要確認を開いたら、札を付ける箱 (↩ の箱・↩ の先・止まる箱) を隠している重ね・消去の畳みを開く
@@ -204,7 +204,7 @@ const HEAD_TAG = 14;
     </VueFlow>
   </div>
       <!-- Vue Flow の倍率と移動が掛かる層 (.vue-flow__transformationpane) の一番後ろへ出す: 線は箱の後ろ (z-index -1)、打つ手の札・引っ張る線・戻りの弧は箱の前。
-           (S-09c2) Vue Flow の #zoom-pane に置くと、Vue Flow が木を動かすたびに中身をまるごと描き直させる (渡すだけの差し込み口なので値が同じでも替える) ため、
+           (start A5) Vue Flow の #zoom-pane に置くと、Vue Flow が木を動かすたびに中身をまるごと描き直させる (渡すだけの差し込み口なので値が同じでも替える) ため、
            この面の描き方の中に置いて Teleport で層へ出す。中身は包みの部品の中で描き、使う値が替わった時だけ描き直す -->
       <Teleport v-if="paneEl" :to="paneEl">
         <TreeZoomHold>
@@ -232,7 +232,7 @@ const HEAD_TAG = 14;
         <!-- (S-28h ④) 兄弟の枠を左の枠の後ろへ重ねた形と角の ×n -->
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
         <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="e.backOnly ? e.backs : 0" :back-steps="e.backSteps" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
-        <!-- (S-142s の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手を見せる戻り先の手の札。押すとその ↩ の箱だけの手、1 MOD に戻る箱は戻り先の手を替える (S-28n ④ の例外、オーナー 12-01) -->
+        <!-- (end A2 の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手を見せる戻り先の手の札。押すとその ↩ の箱だけの手、1 MOD に戻る箱は戻り先の手を替える (S-28n ④ の例外、オーナー 12-01) -->
         <TreeBackCopy v-for="c in backCopies" :key="`copy-${c.id}`" v-bind="c" :gap="COPY_GAP" :inv="chipInv" :off="hand" :to-origin="copyPickOf(cs.data.value, doc, c.id, c.to) === c.to" @open="panel = { kind: 'hand', id: copyPickOf(cs.data.value, doc, c.id, c.to) }" @go="goBack(doc.boxes[c.id]!)" @hover="(on: boolean) => (hoverCopy = on ? c.id : hoverCopy === c.id ? null : hoverCopy)" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->
         <button v-for="b in rv.done.value ? passes.filter((x: Box) => !x.hand && !x.back) : []" :key="`pass-${b.id}`" type="button" data-tree-pass-next :data-box-id="b.id" class="nodrag nopan pointer-events-auto absolute z-[5] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/70 bg-[#1d1812] text-amber-200 hover:bg-amber-500/30"

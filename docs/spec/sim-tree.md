@@ -33,6 +33,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 6. 同じ commit で話の紙の行 (コードの列) を直す。
 7. 紙の形 (原則の数・表の列とマス・使わない言葉・索引と古い番号の行き先) は commit の時に `scripts/check-sim-rules.mjs` が止める (流れは G-20 の字下げの行)。決まりを要らないにする時は索引の行を「要らない: 訳」にし、`scripts/sim-dict-dispo.tsv` にも 1 行 (数えは `node scripts/sim-dict-count.mjs`)。
 8. 行の札 (box B) は表 `src/services/simulator/tree/tree-row-table.ts` が正 (12-03 段 1、オーナー「機械的に管理しようルールを全て」)。新しい行の種類・場面は表に足すと型が全部のマスを書かせる。今の動きで分かるマスは埋め、分からないマスは `ask` (スイッチ名つき) にして、作る前に見本帳 (開発版 `?page=sim-tree&rowbook=1`) でオーナーと決める。紙の B 節は `node scripts/sim-row-table.mjs` で作り (手で書かない)、なぜは表の ROW_NOTES の行に書く。表の外で札を作ると `scripts/check-sim-rows.mjs` が commit で止める (ask の残るスイッチは本番に入れられない)。前後で札が変わらないかは `scripts/_tree-rowtags-probe` で手元の木の全部の札を書き出して比べる。
+9. コードのコメントは決まりを紙の行の名前 (`hand A1` の形) で指す。新しい S-xx・紙に無い行の名前を書くと、`scripts/sim-rule-map.mjs --check` が commit で止める (R-10)。紙に「コード」○ の行を足したら、その決まりを動かすコードのコメントに行の名前を置く (無いと R-11 で止まる。言葉だけの決まりは「コード」を 口)。行 → コードの場所は地図 `sim-map.md` (`node scripts/sim-rule-map.mjs --write` で作る。12-03 段 2)。
 
 ## 残っている仮・未決 (旧 ⑦)
 旧 ⑦ の R1〜R15 は 12-02 に全部「済み」か「閉じた」(R13・R15 は決め D1 で閉じた)。中身は全文の写しの ⑦。今の未決は各話の紙の「食い違い」の表と `docs/org/simulator/todo.md`。

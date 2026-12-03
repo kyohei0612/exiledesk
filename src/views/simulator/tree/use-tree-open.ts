@@ -12,14 +12,14 @@ import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simul
 import { checkOldSame } from "./tree-old-same";
 import { staleAnnulOuts } from "./tree-stale-outs";
 
-/** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、S-196f2) */
+/** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、run F6) */
 import { treeLoading, treeWaitTurn } from "./tree-loading";
 import { watch } from "vue";
 import { guideOn, settling } from "../../../utils/phone-pc-view";
 export { treeLoading };
 let openNo = 0, openFrom: TreeDoc | null = null;
 
-/** (S-196k) 2 コマ返す: 2 つ目のコマの前に 1 つ目が描かれているので、覆いと回る輪を描き終えてから組み直しで塞ぐ */
+/** (run F4) 2 コマ返す: 2 つ目のコマの前に 1 つ目が描かれているので、覆いと回る輪を描き終えてから組み直しで塞ぐ */
 const frames2 = (): Promise<void> => new Promise((ok) => { const t = setTimeout(ok, 200); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); ok(); }, 0))); });
 /**
  * (U-53d2b) スマホの縦の案内の間は組み直しを待つ (案内の下に木は描かないので、縦の間に組む要が無い。
@@ -62,9 +62,9 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
       }
     }
     // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
-    // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・S-104d)
+    // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・recipe C1)
     const past = no === openNo ? await fromDailyPast(tree) : null;
-    // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、S-28g ⑧) があれば写しを使わず組み直す (下の決めは S-107b の帯の数で外す)
+    // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、end D12 ⑧) があれば写しを使わず組み直す (下の決めは recipe E10 の帯の数で外す)
     const copy0 = no === openNo && !past ? fromBuilt(tree) : null;
     const copy = copy0 && !staleAnnulOuts(data, copy0).length ? copy0 : null;
     if (no === openNo) done = past ?? copy ?? (await rebuildInSteps(data, tree, () => {}, () => no === openNo));

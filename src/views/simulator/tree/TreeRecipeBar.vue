@@ -32,7 +32,7 @@ const t = useTree();
 const emit = defineEmits<{ opened: [] }>();
 /** menuOnly = 「レシピ ▾」だけ (名前・保存・別名で保存・URL をコピーは出さない)。完成形の設定の段のタブの右端で使う (小窓は右寄せ、10-23 オーナー) */
 /** flat = 保存・レシピ ▾ を絵 + 短い名前の平たいボタンにする時のボタンの class (スマホの上の帯、PC の操作の列 0b131904 と同じ形。10-26 夜オーナー「上の帯が太い」) */
-/** view = スマホの見るだけの 1 画面 (S-94d): 名前は読むだけ、保存・別名で保存は出さない。開く・シェア・URL を貼る・消すは残す */
+/** view = スマホの見るだけの 1 画面 (view F4): 名前は読むだけ、保存・別名で保存は出さない。開く・シェア・URL を貼る・消すは残す */
 const props = defineProps<{ menuOnly?: boolean; flat?: string; view?: boolean }>();
 /** PC の右の列 (248px) で 1 行に入る平たい小さなボタン (操作の列 TreeTopTools と同じ形) */
 const SMALL = "g-plain inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-white/15 bg-white/[0.04] px-1.5 text-[12px] text-sim-body hover:bg-white/10 hover:text-white aria-expanded:border-amber-400/60 aria-expanded:text-amber-100";
@@ -144,7 +144,7 @@ const recent = computed(() => [...treeRecipes.value].sort((a, b) => touchedAtTre
 /** レシピを開く。今の木が作りかけなら 3 択 (保存して進む = 今の木を保存してから開く。10-26 オーナー「レシピを開いて今の木を替える」も) */
 function open(r: TreeRecipe): void {
   const go = (): void => { simOp("open-recipe"); noteOpenFrom(currentTreeRecipe.value?.id ?? null); setCurrentTreeRecipe(r.id); t.open(r.tree, true); pop.value = false; emit("opened"); track("tree-recipe:open"); };
-  if (t.focusRecipeTab(r.id)) { pop.value = false; emit("opened"); return; } // ほかのタブで開いていればそのタブへ (S-09 ②)
+  if (t.focusRecipeTab(r.id)) { pop.value = false; emit("opened"); return; } // ほかのタブで開いていればそのタブへ (start A3 ②)
   if (dirty.value && currentTreeRecipe.value?.id !== r.id) { pop.value = false; askLeave(go, () => void quickSave()); }
   else go();
 }
@@ -158,7 +158,7 @@ async function copyUrl(): Promise<void> {
   const { ok, tooLong } = await copyRecipeUrl({ name, tree: t.doc.value }); // 短い URL (だめなら長い URL、10-26 夜オーナー OK)
   track("tree-recipe:url");
   pop.value = false; share.value = false;
-  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (S-101c2)
+  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (recipe B4)
   if (!ok) say(tr("コピーできませんでした", "Couldn't copy"));
   else if (tooLong) say(LONG_COPIED(), 8_000);
 }
@@ -178,7 +178,7 @@ async function shareX(): Promise<void> {
   const url = await treeShortUrl({ name, tree: t.doc.value });
   track("tree-recipe:x");
   share.value = false;
-  // 短い URL を作れず長い URL が X に乗らない長さの時は X を開かず 1 行 (S-101c2)
+  // 短い URL を作れず長い URL が X に乗らない長さの時は X を開かず 1 行 (recipe B4)
   if (longUrlTooLong(url)) { w?.close(); say(LONG_NO_X(), 8_000); return; }
   const to = xIntentUrl(url, tr(`ExileDesk のシミュレーターで組んだクラフトの道「${name}」\n#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`, `My craft route on ExileDesk Simulator: "${name}"\n#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`));
   if (w) w.location.href = to; else window.open(to, "_blank");
@@ -223,7 +223,7 @@ onBeforeUnmount(() => { window.removeEventListener("keydown", onKey, true); clea
     <!-- 開いたレシピにこの版に無い手 (本番で開くとそこから先を組めない。× で閉じる、S-103b) -->
     <span v-if="!bare && sharedNewer.length" data-tree-recipe-newer class="flex min-w-0 max-w-full items-start gap-1 break-words rounded bg-rose-950/90 px-2 py-0.5 text-[12px] text-rose-100">{{ tr(`このレシピにはまだこの版に無い手 (${sharedNewer.join("・")}) があり、そこから先は組めない (次の版で開ける)`, `This recipe uses a craft this version doesn't have yet (${sharedNewer.join(", ")}); the tree stops there (opens in a later version)`) }}<button type="button" data-tree-recipe-newer-close class="shrink-0 px-1 opacity-80 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="closeNewer">×</button></span>
     <span v-if="!menuOnly && fullNotice" data-tree-recipe-full class="flex min-w-0 max-w-full items-start gap-1 break-words rounded bg-rose-950/90 px-2 py-0.5 text-[12px] text-rose-100">⚠ {{ tr("この端末に保存できませんでした (ブラウザーの保存の枠が一杯です)。今のレシピは開いている間だけ残ります。閉じる前に「シェア」で URL をコピーしてください。", "Couldn't save on this device (the browser's storage is full). This recipe only lasts while the page is open. Before closing, use Share to copy its URL.") }}<button type="button" data-tree-recipe-full-close class="shrink-0 px-1 opacity-80 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="closeFull">×</button></span>
-    <!-- 開いた時に外した前の版の決め (今の木に札の箱が無い物、S-107b。× で閉じる) -->
+    <!-- 開いた時に外した前の版の決め (今の木に札の箱が無い物、recipe E10。× で閉じる) -->
     <span v-if="!bare && t.doc.value.droppedOld" data-tree-recipe-dropped class="flex min-w-0 max-w-full items-start gap-1 break-words rounded bg-amber-950/90 px-2 py-0.5 text-[12px] text-amber-100">{{ tr(`前の版の決め ${t.doc.value.droppedOld} つは今のツリーに無いので外した`, `Removed ${t.doc.value.droppedOld} decision(s) from an older version that this tree no longer has`) }}<button type="button" data-tree-recipe-dropped-close class="shrink-0 px-1 opacity-80 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="t.edit((d) => { delete d.droppedOld; })">×</button></span>
     <span v-if="note" data-tree-recipe-note class="pointer-events-none min-w-0 max-w-full break-words rounded bg-emerald-900/90 px-2 py-0.5 text-[12px] text-emerald-100">{{ note }}</span>
 

@@ -31,7 +31,7 @@ const noOf = (d: TreeDoc): number => { let n = docNo.get(d); if (n === undefined
  */
 export const placeKept: KeptOrder = new Map();
 
-export function useRowSettle(doc: Ref<TreeDoc>, measure: (id: string) => number | undefined, chipW?: (id: string) => number | undefined, open?: { opened: Ref<number>; loading: Ref<boolean> }, kept: KeptOrder = placeKept): void { // kept = 並べの控え (スイッチ tabKeep の間は描き面ごと、S-09c)
+export function useRowSettle(doc: Ref<TreeDoc>, measure: (id: string) => number | undefined, chipW?: (id: string) => number | undefined, open?: { opened: Ref<number>; loading: Ref<boolean> }, kept: KeptOrder = placeKept): void { // kept = 並べの控え (スイッチ tabKeep の間は描き面ごと、start A5)
   const heightOf = boxHeightOf(measure);
   let seenOpen = open?.opened.value;
   watch(doc, setSigShown, { flush: "sync", immediate: true }); // 見本の配置の鍵を 1 回の描きの中で 1 回にするのは、画面に出ている木だけ (スイッチ frameSigOnce、tree-frame)
@@ -48,6 +48,6 @@ export function tidyView(doc: Ref<TreeDoc>, measure: (id: string) => number | un
   const up = drawnUp(doc.value); // 道は並べ直す前に描いていた親でたどる (控えを空にする前に。S-142k ②)
   kept.clear();
   freezeFront(doc.value, kept, up); // (S-142k ②、スイッチ pathLeftCol) 今の一番進んだ道を凍らせて左の列へ (組んでいる間は凍らせ直さない)
-  settleAnnul(doc.value); // 消去の下の「形が変わる見込み」の札はここで消える (S-142l)
+  settleAnnul(doc.value); // 消去の下の「形が変わる見込み」の札はここで消える (layout B9)
   if (placeTree(doc.value, boxHeightOf(measure), chipW, kept)) triggerRef(doc);
 }

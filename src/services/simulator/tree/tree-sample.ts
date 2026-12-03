@@ -3,7 +3,7 @@
  * 外れのやり方を決める時にカレンシーを打たせて決める」)。打つのは全部エンジンの入口 (engine.ts の applyCurrency)、ここで結果は作らない。
  *
  * 見本の作り方: 始まり = 金の指輪のレア + フラクチャー (指名の手 force:…|f をエンジンで打つ。創生の樹の MOD も置ける)。
- * その下の箱 = 道 (始まり → 親の手の並び) だけで決める (S-74。前の「回して着いた人」tree-arrived は 10-30 R5 で外し、11-02 にファイルも消した)。親の見本に親の手を打ち、結果がその箱 (当たり X / 外れ / 外れが消えた / 狙いが消えた) になるまで引き直す (TRIES 回まで)。
+ * その下の箱 = 道 (始まり → 親の手の並び) だけで決める (box D11。前の「回して着いた人」tree-arrived は 10-30 R5 で外し、11-02 にファイルも消した)。親の見本に親の手を打ち、結果がその箱 (当たり X / 外れ / 外れが消えた / 狙いが消えた) になるまで引き直す (TRIES 回まで)。
  * 引けなかった結果の箱は作れない印 (note) を返す (指名で付けて作らない)。分け方は設計 11 の表 (付いた > 消えた > 外れが減った > 外れ)
  */
 import { frameSample } from "./tree-frame";
@@ -33,7 +33,7 @@ import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
 import { carryEleNos, stampEleNos } from "./tree-miss";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
-/** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、S-71b) */
+/** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、run F11) */
 const TRIES_LIGHT = 1000;
 export interface Sample { item: StageItem; note: string | null }
 
@@ -49,7 +49,7 @@ export function handAims(doc: TreeDoc, id: string, aims: readonly Aim[]): readon
   const b = doc.boxes[id];
   // 発現で選ぶ手 (骨の「発現させる」・後から打つ発現) は、その手の当たりの箱の札 (☑。完成の狙いに無い置き石も) だけで選ぶ 
   if (veilPick(b?.hand)) return b!.outs.flatMap((o) => { const c = doc.boxes[o]; return c?.out === "hit" && c.aim ? boxAims(c) : []; });
-  // ✦ の木の確定フラクチャーは ✦ の印だけを固定する (S-42。木の狙い全部を渡すと印の無い狙いまで固定され、✦ の無い側の ✦ の人に行き先が無く止まった、金の指輪 10-31)
+  // ✦ の木の確定フラクチャーは ✦ の印だけを固定する (hand H6。木の狙い全部を渡すと印の無い狙いまで固定され、✦ の無い側の ✦ の人に行き先が無く止まった、金の指輪 10-31)
   if (b?.hand && effectOf(b.hand.currency) === "fracture" && b.hand.pick !== "random" && fractureMarks(doc).length) return fractureMarks(doc);
   if (!b?.hand?.repeat) return aims;
   const own = b.outs.flatMap((o) => { const c = doc.boxes[o]; return c?.out === "hit" && c.aim ? boxAims(c) : []; });
@@ -67,14 +67,14 @@ export function aimsOf(data: PatchData, doc: TreeDoc): Aim[] {
   const label = (b: TreeBox): boolean => {
     const h = b.parent ? doc.boxes[b.parent]?.hand : null;
     // 発現で選んだ置き石 (完成の狙いに無い MOD) は、その手の時だけ当たり。以降の手では冒涜の外れ MOD (10-27 夜オーナー)
-    if ((veilPick(h) || fracFree(doc, h)) && (b.aim!.stone || !goals.some((g) => sameAimMod(data, g, b.aim!)))) return true; // 印 stone の置き石は完成形と同じ MOD でも置き石 (S-33h)
+    if ((veilPick(h) || fracFree(doc, h)) && (b.aim!.stone || !goals.some((g) => sameAimMod(data, g, b.aim!)))) return true; // 印 stone の置き石は完成形と同じ MOD でも置き石 (hand F14)
     return byGoals && !!h && effectOf(h.currency) === "essence" && !goals.some((g) => sameAimMod(data, g, b.aim!));
   };
   for (const b of Object.values(doc.boxes)) if (b.out === "hit" && b.aim && !label(b)) for (const a of boxAims(b)) if (!out.some((x) => sameAim(data, x, a))) out.push(a);
   // 完成形と同じ MOD の置き石 (印 stone) は完成形の狙いと同じ印 (S-33n4・⑦ R8) なので、その完成形の狙いも札に入れる。前は同じ MOD の当たりの箱が木のどこかに
   // あるかで札が変わり、後で置いた手で上の消去の結果が「外れが消えた」→「狙いが消えた」に替わって、置いた直後と開き直しで木が違った (R-06c speed-veil-named、12-02)
   for (const b of Object.values(doc.boxes)) if (b.out === "hit" && b.aim?.stone) for (const g of goals) if (!g.fractured && sameAimMod(data, g, b.aim) && !out.some((x) => sameAim(data, x, g))) out.push(g);
-  // 「2 つとも付いた」の箱 (鍵 a:) の組の狙いも (同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無く、2 本目が並びに入らなかった、S-10h・S-22d)
+  // 「2 つとも付いた」の箱 (鍵 a:) の組の狙いも (同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無く、2 本目が並びに入らなかった、S-10h・hand C8)
   const goalOf = new Map(goals.filter((g) => !g.fractured).map((g) => [g.modId, g] as const));
   for (const b of Object.values(doc.boxes)) if (b.out === "hit" && b.aim && !label(b)) for (const a of bothOf(b.junkKey).flatMap((m) => { const g = goalOf.get(m); return g ? [g] : []; })) if (!out.some((x) => sameAim(data, x, a))) out.push(a);
   // 始めから付いている完成の狙い (スタートの窓の「＋ 外れを狙いに差し替える」)。前は当たりの箱の札だけで、始めの狙いが消える結果を「外れが消えた」と数え、
@@ -205,7 +205,7 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   const st = startOf(doc), marks = fractureMarks(doc);
   // 作り方 (ルーン → 指名の MOD、マジックはノーマルから) はエンジンの入口の startWith (B10 10-22)
   // フラクチャー前から (印あり・start.from four) は必ず白 (ノーマル)。始まりの MOD も付けない (10-24 夜オーナー)
-  // (S-12c、スイッチ startShape) ✦ の印のある白ベースからの木も ＋MOD を付けたまま、格は数と側で (レアを選んだ時だけレアの新品から)
+  // (start H5、スイッチ startShape) ✦ の印のある白ベースからの木も ＋MOD を付けたまま、格は数と側で (レアを選んだ時だけレアの新品から)
   if (!startsFractured(doc)) return withJunk(data, doc, startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: st.mods, runes: st.runes }, rng), rng);
   // ルーンを先に差したレアから (ソケットは規格外の数のまま、ルーンの MOD の候補のルーンは付く時に入れ替わる)
   const pre = startWith(data, doc.base, doc.itemLevel, { rarity: "rare", mods: [], runes: st.runes }, rng);
@@ -246,7 +246,7 @@ export function handProblem(data: PatchData, item: StageItem, h: Hand): string |
 }
 const ASTRID_HAND = `rune:${ASTRID_EN}`;
 /**
- * クラフト MOD の枠 (E-11h) が埋まって打てない手が、アストリッドの創造性を先に差せば打てるか (S-107c2、11-23 兄弟カオスの木の 11 段目)。
+ * クラフト MOD の枠 (E-11h) が埋まって打てない手が、アストリッドの創造性を先に差せば打てるか (recipe E16、11-23 兄弟カオスの木の 11 段目)。
  * 決まりは読まず、エンジンに差させて (差せない品・もう差した品は断られる) 差した品で打てるかを聞くだけ (G-40)
  */
 function runeFirstNote(data: PatchData, item: StageItem, h: Hand): boolean {
@@ -262,7 +262,7 @@ export function fracOnceBlock(item: StageItem, key: string): string | null {
 
 /** 箱の見本 (seed が同じなら同じ物。木の設定 tune で打つ) */
 export function sampleOf(data: PatchData, doc: TreeDoc, boxId: string, seed: number): Sample {
-  // 見本は道だけで決まるので道の鍵で覚え続ける (S-71b ②)。手を足しても新しい箱の分だけ作る
+  // 見本は道だけで決まるので道の鍵で覚え続ける (run F11 ②)。手を足しても新しい箱の分だけ作る
   if (data !== memoData) { memo.clear(); pathMemo.clear(); failMemo.clear(); okMemo.clear(); STARTS.clear(); clearRolls(); memoSig = ""; memoData = data; }
   // 配置の代表の品 (打ち直さない、S-200 段階 3・4)。決まりで出せない箱だけ前の見本
   const fs = frameSample(data, doc, boxId, seed);
@@ -274,7 +274,7 @@ const memo = new Map<string, Sample>();
 let memoSig = "", memoData: PatchData | null = null;
 /** 木の中身の鍵 (位置 x・y と、見本に効かないメモの文を除く) */
 const docSig = (doc: TreeDoc): string => JSON.stringify(doc, (k, v) => (k === "x" || k === "y" || k === "note" || k === "doneNow" || k === "examples" ? undefined : v));
-/** fn の間は木が変わらないので鍵を作り直さない (1 回の JSON が 100 人回しの 4 割だった、S-71b) */
+/** fn の間は木が変わらないので鍵を作り直さない (1 回の JSON が 100 人回しの 4 割だった、run F11) */
 const heldLinks = new Map<string, PathLink>();
 let heldDoc: TreeDoc | null = null, heldSig = "", heldPart: string | null = null, heldLazy = false, holdNo = 0;
 /** lazy = 木全体の鍵は要る時だけ作る (判定と見本作りの短い間。作るだけで箱の数の分だけ掛かる) */
@@ -287,10 +287,10 @@ export function holdDocSig<T>(doc: TreeDoc, fn: () => T, lazy = false): T {
 export const docHeld = (doc: TreeDoc): number => (heldDoc === doc ? holdNo : 0);
 /** 道の鍵で覚えた見本 (鍵 = 見本に効く物全部なので、木が変わっても残してよい。増えすぎたら捨てて作り直す = 結果は同じ) */
 const pathMemo = new Map<string, Sample>();
-/** 打っても作れなかった見本 (鍵 = 道・親の見本・☑ → 印)。起きない結果の箱を手のたびに打ち直していた (100 箱で 1 手 24 万回、S-71b)。作れた見本も同じ鍵で (okMemo。↩ で着く人の形 arrivalsOf の打ち直しが組み直しの 8〜9 割だった、11-06) */
+/** 打っても作れなかった見本 (鍵 = 道・親の見本・☑ → 印)。起きない結果の箱を手のたびに打ち直していた (100 箱で 1 手 24 万回、run F11)。作れた見本も同じ鍵で (okMemo。↩ で着く人の形 arrivalsOf の打ち直しが組み直しの 8〜9 割だった、11-06) */
 const failMemo = new Map<string, string>(), okMemo = new Map<string, StageItem>(), PATH_MEMO_MAX = 20000;
 /**
- * 覚えに入れる。上限を超えたら一番古い物を 1 つ捨てる (前は上限で全部消したので、狙いを何度か付け直すと覚えが丸ごと消え、次の 1 手が冷えた開き並みに重くなった。11-07 S-71b ⑯)。
+ * 覚えに入れる。上限を超えたら一番古い物を 1 つ捨てる (前は上限で全部消したので、狙いを何度か付け直すと覚えが丸ごと消え、次の 1 手が冷えた開き並みに重くなった。11-07 run F11 ⑯)。
  * どの覚えも同じ鍵なら同じ物なので、捨てても作り直すだけで結果は変わらない
  */
 export function putCapped<K, V>(m: Map<K, V>, k: K, v: V, max = PATH_MEMO_MAX): void {
@@ -318,7 +318,7 @@ function sampleIn(data: PatchData, doc: TreeDoc, boxId: string, seed: number): S
   return r;
 }
 /**
- * 画面に置いた木は中を変えない (use-tree の edit は毎回新しい木に差し替える) ので、鍵の材料は木ごとに 1 回だけ作る。描画の箱ごとの見本で道の JSON を作り直していた (S-71e ①)。
+ * 画面に置いた木は中を変えない (use-tree の edit は毎回新しい木に差し替える) ので、鍵の材料は木ごとに 1 回だけ作る。描画の箱ごとの見本で道の JSON を作り直していた (run F11 ①)。
  * 中を書き換えて知らせる時 (triggerRef) はもう一度呼ぶ = 作り直す
  */
 const stillKeys = new WeakMap<TreeDoc, { part: string | null; sig: string; links: Map<string, PathLink> }>();
@@ -338,9 +338,9 @@ const STARTS = new Map<string, Sample>();
 function sampleRaw(data: PatchData, doc: TreeDoc, boxId: string, seed: number): Sample {
   const b = doc.boxes[boxId];
   if (!b) return { item: freshItem(data, doc.base, doc.itemLevel, "rare"), note: null };
-  // 始まりの見本は木の前提と種だけで決まるので元を覚えて写しを返す (狙いが変わっても下の箱の打った並びを使える、S-71b ⑱)
+  // 始まりの見本は木の前提と種だけで決まるので元を覚えて写しを返す (狙いが変わっても下の箱の打った並びを使える、run F11 ⑱)
   if (b.out === "start") { const k = `${premiseOf(doc)}|${seed}`; let s0 = STARTS.get(k); if (!s0) putCapped(STARTS, k, (s0 = startItemOf(data, doc, mulberry32(seed))), 512); return { item: handOut(s0.item), note: s0.note }; }
-  // 見本は道 (始まり → 親の手の並び、種は見本の番号と道の札) だけで決め、ほかの枝に手を足しても変わらない (S-74。前の「回して着いた人」tree-arrived は R5 で外した)
+  // 見本は道 (始まり → 親の手の並び、種は見本の番号と道の札) だけで決め、ほかの枝に手を足しても変わらない (box D11。前の「回して着いた人」tree-arrived は R5 で外した)
   const p = doc.boxes[b.parent!]!;
   const base = sampleIn(data, doc, p.id, seed);
   // 分かれ目の行の箱: その行に合う形が出るまで親の見本を別の種で引き直す (10-22 13 通り組んだ #8: 「サフィの外れ 1 つ以上」の行の見本がプレに外れの形で、
@@ -408,12 +408,12 @@ function sampleFromRaw(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, ba
   if (!p.hand || b.seen) return base;
   const h = p.hand, ha = handAims(doc, p.id, aims);
   stampEleNos(data, doc, base.item); // 打つ前の品で「いずれか」の番号を MOD に付ける (① が消えても残りは ② のまま、S-10h2 ⑥・決め 4)
-  const rs = seed ^ 0x5eed ^ [...pathKeyOf(doc, boxId)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 7); // 種は見本の番号と道の札 (S-74 A。箱の id だと組み直しで振り直されるだけで見本が変わった、bone3 の止まり 0 → 26)
-  // 打った結果の並びは親の見本・手・種・打つ時のエンジンの設定で決まる (繰り返しの手は当たりの札も) ので覚えて、狙いが変わった時は分け直すだけ (S-71b ⑱、tree-rolls)。
+  const rs = seed ^ 0x5eed ^ [...pathKeyOf(doc, boxId)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 7); // 種は見本の番号と道の札 (box D11 A。箱の id だと組み直しで振り直されるだけで見本が変わった、bone3 の止まり 0 → 26)
+  // 打った結果の並びは親の見本・手・種・打つ時のエンジンの設定で決まる (繰り返しの手は当たりの札も) ので覚えて、狙いが変わった時は分け直すだけ (run F11 ⑱、tree-rolls)。
   // 設定は木の tune でなく今の設定 (↩ で着く人の見本は sampleOf を通らずに打つ)
   const rk = `${JSON.stringify(h)}|${rs}|${JSON.stringify(stageTuning())}${h.repeat ? `|${JSON.stringify(ha)}` : ""}`;
   const roll = (i: number): Roll => rollAt(base.item, rk, i, () => mulberry32(rs), (rng) => playHand(data, base.item, h, rng, ha));
-  // MOD を変えない手 (神・ヒネコラ、S-39): 親の見本に 1 回打つだけ、作れなかった見本の印 (note) も親のまま = 中身の組が親と同じ (同じ手の戻り S-51 で前の箱へ戻れる)
+  // MOD を変えない手 (神・ヒネコラ、S-39): 親の見本に 1 回打つだけ、作れなかった見本の印 (note) も親のまま = 中身の組が親と同じ (同じ手の戻り end D3 で前の箱へ戻れる)
   // 打てなければ下の打ち直しは乱数の続き (2 つ目) から
   let from = 0;
   // 目標の数値を決めた神 (S-202): 以上の箱は目標の値、未満の箱は目標の MOD を下限にした品 (配置の代表と同じ、tree-divine)
@@ -432,10 +432,10 @@ function sampleFromRaw(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, ba
   // 箱の形 (道の狙いの組) に合う結果だけ、無ければ合わなかった最初の結果 (途中で狙いが消えた結果が当たりの見本になった、10-28 見張り。boxShape)
   // 道の狙いの組 (heldSets) では絞らない。見本 = 親の見本にエンジンで打った結果 (大本 1)
   // ☑ は打ち直しの間変わらないので 1 回だけ引く (打ち直しのたびに引いて鍵を作っていた)
-  // 親の見本の ☑ は、その見本の種で決める (前は見本の物そのもので引き、引けないと元の種の ☑ で数えたので、引き直した親の見本では先に誰かが ☑ を作ったかで結果が変わった。11-07 b18、S-74)
+  // 親の見本の ☑ は、その見本の種で決める (前は見本の物そのもので引き、引けないと元の種の ☑ で数えたので、引き直した親の見本では先に誰かが ☑ を作ったかで結果が変わった。11-07 b18、box D11)
   let held: ReadonlySet<string> | undefined;
   const aimedNow = (): ReadonlySet<string> | undefined => (held ??= sampleAimed(data, doc, p.id, baseSeed));
-  // 数え上げられない手の側の鍵の無い箱は一番多い形だけ (ほかの形は整理で足す箱へ行く、S-21・S-74)
+  // 数え上げられない手の側の鍵の無い箱は一番多い形だけ (ほかの形は整理で足す箱へ行く、S-21・box D11)
   const main = !b.junkKey && (b.out === "any" || b.out === "junk" || b.out === "hit") ? mainSideOf(data, base.item, p.hand) : undefined;
   const fk = failKeyOf(data, doc, boxId, seed, base.item, aimedNow());
   const failed = fk ? failMemo.get(fk) : undefined;
@@ -452,7 +452,7 @@ function sampleFromRaw(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, ba
     if (p.hand.repeat && o.out !== "hit") break;
     if (b.out === "pass") return got(r.item);
     if (b.out !== "any" && o.out !== b.out && !b.mergedOuts?.includes(o.out)) continue;
-    if (b.out === "any" && o.out === "lost") continue; // 打った後の箱の見本に狙いが消えた結果を入れない (中身が混ざった、S-71g)
+    if (b.out === "any" && o.out === "lost") continue; // 打った後の箱の見本に狙いが消えた結果を入れない (中身が混ざった、run E5)
     if ((b.junkKey && o.junkKey !== b.junkKey) || hitWayBars(b, o)) continue; // 外れの枝の鍵 (狙い無しの乱数のフラクチャー、スイッチ fracPick)。当たりの付き方の鍵 (S-60e2 ②) も
     if (main && o.junkKey !== main) continue;
     // エッセンスの当たりの箱は札が付いた MOD の名前 (tree-run の outBoxOf と同じ)。無限のエッセンスで箱が 2 つ以上なら付いた MOD の箱
@@ -466,7 +466,7 @@ function sampleFromRaw(data: PatchData, doc: TreeDoc, b: TreeBox, p: TreeBox, ba
   const remember = (note: string): Sample => { if (fk) putCapped(failMemo, fk, note); return { item: base.item, note }; };
   if (last && !last.applied) return remember(`cant:${last.reason ?? ""}`);
   // boxShape: 狙いを手で付ける (forceKey) のはやめる。手で付けるのはエミュの「付ける」の親切 (マジックの埋まった側ならレアにして付ける) で、エンジンの手の結果ではない
-  // (増強の当たりの箱の見本がレアになった、10-28 夜オーナー「これはエンジンを参照した動きになってないのと同義では」)。作れない印を返し、親の見本を引き直す (S-74)
+  // (増強の当たりの箱の見本がレアになった、10-28 夜オーナー「これはエンジンを参照した動きになってないのと同義では」)。作れない印を返し、親の見本を引き直す (box D11)
   if (b.out === "hit" && b.aim) return remember("cant:unreachable");
   return remember("none");
 }

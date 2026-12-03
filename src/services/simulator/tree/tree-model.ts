@@ -27,12 +27,12 @@ export type OutKind = "hit" | "junk" | "junkGone" | "lost" | "any" | "pass" | "b
 /** fracture = フラクチャーのオーブ (10-22 オーナー「フラクチャーする所から回す」。結果 = 狙いが ✦ になった / 外れが ✦ になった) */
 export type HandKind = "add" | "remove" | "swap" | "spam" | "free" | "quality" | "essence" | "fracture";
 /** 狙い: MOD と段 (tier = T 何以上、1 = T1 だけ)。フラクチャーの時は「その段」 */
-export interface Aim { modId: string; tier: number; /** 同じ MOD が品に 2 つ以上並ぶ時の何番目か (残したい MOD の 2 つ目以降だけ 2・3…。①② は見分けの印だけで MOD としては同じ、S-27g) */ nth?: number; /** フラクチャーの印 (完成の狙いだけ。印の MOD のどれか 1 つが ✦ のレアからスタート、10-23 オーナー) */ fractured?: true;
-  /** ✦ の印の狙いの普通側の段 (固定されなかった時に要る段、S-10g・スイッチ fracDual)。無ければ tier と同じ。tier は ✦ 側 (フラクチャーの候補の段) */ plainTier?: number;
-  /** 付け方の覚え (完成の狙いだけ、S-10b)。冒涜で付ける狙い。木の判定には使わない */ via?: "desecrated"; /** 置き石の印 (S-33h): 冒涜・発現の窓で選んだ MOD。完成形に同じ MOD があっても別の狙い (段は選んだ段、完成形の数えに入れない) */ stone?: true;
+export interface Aim { modId: string; tier: number; /** 同じ MOD が品に 2 つ以上並ぶ時の何番目か (残したい MOD の 2 つ目以降だけ 2・3…。①② は見分けの印だけで MOD としては同じ、hand D14) */ nth?: number; /** フラクチャーの印 (完成の狙いだけ。印の MOD のどれか 1 つが ✦ のレアからスタート、10-23 オーナー) */ fractured?: true;
+  /** ✦ の印の狙いの普通側の段 (固定されなかった時に要る段、start E14・スイッチ fracDual)。無ければ tier と同じ。tier は ✦ 側 (フラクチャーの候補の段) */ plainTier?: number;
+  /** 付け方の覚え (完成の狙いだけ、S-10b)。冒涜で付ける狙い。木の判定には使わない */ via?: "desecrated"; /** 置き石の印 (hand F14): 冒涜・発現の窓で選んだ MOD。完成形に同じ MOD があっても別の狙い (段は選んだ段、完成形の数えに入れない) */ stone?: true;
   /** 前の作りで完成形の品質のために自動で足したブリーチのエッセンスの MOD の印 (読むだけ。開く時に tree-migrate が狙いから外す、S-31 の撤回 11-07) */ forQuality?: true;
   /** 貼り付けで取り込んだ素の値 (完成の狙いだけ。完成形のカードにそのまま出す、段の中央でなく。段を替えたら外す、10-25 オーナー「コピペした時数値の変更が若干ある」) */ values?: number[]; /** いずれかの元素耐性の n 番 (S-10h、tree-ele-any) と数えない系統 (元素を決めた狙いの系統)・置いた「いずれか」全部の段 (厳しい順、エンジンの割り当て anyEleTiers へ) */ anyEle?: number; eleSkip?: readonly string[]; eleTiers?: readonly number[]; /** 「いずれか」の見本の数 (完成形のカードに同じ行を何行出すか、S-10h ⑪。見せるだけ。無ければ 1) */ show?: 2 | 3; /** 完成形のフラックス (TreeDoc.goalFlux) を掛ける狙いの印 (S-31k ⑥、スイッチ fluxOnly)。「付ける ⌄」でフラックスを選んだ狙いだけに付く */ flux?: true; /** 手の窓で「いずれか」を外して単体で選んだ火・冷気・雷 (元素を決めた手の狙い。「いずれか」の印を写さない、S-10h ⑩ use-ele-aims) */ eleOne?: boolean;
-  /** 外した段の T (S-38c、スイッチ tierSkip): tier 以上のうちこの段は当たりでない (例 tier 3・skip [1] = T2・T3 だけ)。当て方はエンジンの skipTiers (aimTargetOf が渡す) */ skip?: number[] }
+  /** 外した段の T (hand C15、スイッチ tierSkip): tier 以上のうちこの段は当たりでない (例 tier 3・skip [1] = T2・T3 だけ)。当て方はエンジンの skipTiers (aimTargetOf が渡す) */ skip?: number[] }
 /** 外した段の並び (小さい順・重ね無し)。無ければ空 */
 export const skipOf = (a: { skip?: readonly number[] }): number[] => [...new Set(a.skip ?? [])].sort((x, y) => x - y);
 /**
@@ -40,7 +40,7 @@ export const skipOf = (a: { skip?: readonly number[] }): number[] => [...new Set
  * max = 打つ回数の上限 (null = 上限なし)。今はカオススパムだけ画面に出すが、高貴をもう一度・消去にも同じ形で付けられる
  */
 export interface Repeat { until: "hit"; max: number | null }
-/** 1 手で ☑ の狙いが 2 つ以上付いた結果の鍵 `a:<modId>+<modId>` (「2 つとも付いた」の当たりの箱、S-22d。tree-outcome の withBoth が付ける) */
+/** 1 手で ☑ の狙いが 2 つ以上付いた結果の鍵 `a:<modId>+<modId>` (「2 つとも付いた」の当たりの箱、hand C8。tree-outcome の withBoth が付ける) */
 const BOTH = "a:";
 export const bothKeyOf = (hits: readonly { modId: string }[]): string | undefined => { const ids = [...new Set(hits.map((a) => a.modId))].sort(); return ids.length > 1 ? `${BOTH}${ids.join("+")}` : undefined; };
 /** 鍵の「同時に付いた狙い」の modId (無ければ []) */
@@ -50,7 +50,7 @@ export const boxAims = (b: { aim: Aim | null; anyOf?: Aim[] }): Aim[] => (b.anyO
 /** その箱が受ける結果の種類 (まとめた種類も) */
 export const boxOuts = (b: { out: TreeBox["out"]; mergedOuts?: OutKind[] }): Array<TreeBox["out"]> => [b.out, ...(b.mergedOuts ?? [])];
 /** 札の鍵 (同じ MOD + 同じ段以上 = 同じ札) */
-export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.skip?.length ? `|x${skipOf(a).join(".")}` : ""}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}${a.nth ? `|n${a.nth}` : ""}`; // (S-27g) 同じ MOD の 2 つ目の札は別の鍵。単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
+export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.skip?.length ? `|x${skipOf(a).join(".")}` : ""}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}${a.nth ? `|n${a.nth}` : ""}`; // (hand D14) 同じ MOD の 2 つ目の札は別の鍵。単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
 /** 打つ手: カレンシー + お告げ + (触媒の時) カタリストで品質を上げてから。repeat があれば当たるまで繰り返す */
 export interface Hand {
   currency: string; omens: string[];
@@ -143,9 +143,9 @@ export interface TreeBox {
   noLost?: true;
   /** 要確認 (tree-migrate の読み替えで読めなかった所: out = 結果の種類・aim = 狙い・hand = 打つ手・link = 矢印の先)。checkRaw = 読めなかった元の値 (捨てない) */
   check?: Array<"out" | "aim" | "hand" | "link">; checkRaw?: Record<string, unknown>;
-  /** S-51 の同じ手の戻り: 人が選んだ手 (保存の v1 はこれを打ち方として持つ)・fresh = 組み直しで増えた箱 (開いた時だけ、S-107) */ handBack?: Hand; fresh?: true;
+  /** end D3 の同じ手の戻り: 人が選んだ手 (保存の v1 はこれを打ち方として持つ)・fresh = 組み直しで増えた箱 (開いた時だけ、S-107) */ handBack?: Hand; fresh?: true;
   /** ヒネコラで持った手のハズレ (打たない、S-39・tree-foresee の foldMisses。保存しない = 手を決めるたびに付け直す): 人はその手を使わず持つ前のアイテムのままこの箱の手・↩ へ */ seen?: true;
-  /** 消去の続きで自動で足した消去の手 (S-28g、tree-annul-chain。保存しない = 開く時に同じ決まりで作り直す。人が手を置き替えると外れる) */ autoAnnul?: true; /** 人が自動の消去の手を消した箱 = 自動の消去を足し直さない (S-28g ⑤ カ、保存しない) */ noAnnul?: true; /** 人が手を消した箱 = 兄弟枠に入れない・写す元にもしない (S-190d、スイッチ junkSameHand。保存しない) */ sameOff?: true; /** (S-190d、スイッチ checkMissOpen) 人が手を替えた時刻 (ms)。この箱の下に後からできた箱へは、それより前に置かれた兄弟枠の手を写さない (保存しない) */ redoAt?: number; /** 最終チェックで止まる手の前に自動で置いたルーンの手 (S-201d の自動、tree-rune-ask の runesBefore。保存しない、人が手を替えると外れる) */ autoRune?: true;
+  /** 消去の続きで自動で足した消去の手 (end D12、tree-annul-chain。保存しない = 開く時に同じ決まりで作り直す。人が手を置き替えると外れる) */ autoAnnul?: true; /** 人が自動の消去の手を消した箱 = 自動の消去を足し直さない (end D12 ⑤ カ、保存しない) */ noAnnul?: true; /** 人が手を消した箱 = 兄弟枠に入れない・写す元にもしない (S-190d、スイッチ junkSameHand。保存しない) */ sameOff?: true; /** (S-190d、スイッチ checkMissOpen) 人が手を替えた時刻 (ms)。この箱の下に後からできた箱へは、それより前に置かれた兄弟枠の手を写さない (保存しない) */ redoAt?: number; /** 最終チェックで止まる手の前に自動で置いたルーンの手 (S-201d の自動、tree-rune-ask の runesBefore。保存しない、人が手を替えると外れる) */ autoRune?: true;
 }
 /** 分かれ目の条件の範囲 [下, 上] (上は 99 で「以上」) */
 export type SplitRange = [number, number];
@@ -177,16 +177,16 @@ export type TreeRarity = "normal" | "magic" | "rare";
 export type StartFrom = "fractured" | "four";
 export interface TreeStart { rarity: TreeRarity; mods: StartMod[]; runes?: string[]; prices?: TreeBasePrices; price?: number; from?: StartFrom;
   /** ✦ が 2 つ以上で白ベースからに自動で替えた (✦ が 1 つに戻ったらフラクチャー済みからへ戻す) */ autoWhite?: true;
-  /** デイリーの「フラクチャー無しで始める」の木の印: 手の棚でフラクチャーのオーブを打たせない (S-13b、D-03。シミュの木には付けない) */ noFracOrb?: true;
-  /** マジックに入る形でもレアで始める (S-12d、スイッチ startShape) */ asRare?: true; /** 始まりの外れ MOD の数 (側ごと、何の MOD かは見ない。S-12e) */ junk?: { prefix?: number; suffix?: number } }
+  /** デイリーの「フラクチャー無しで始める」の木の印: 手の棚でフラクチャーのオーブを打たせない (start F10、D-03。シミュの木には付けない) */ noFracOrb?: true;
+  /** マジックに入る形でもレアで始める (start H6、スイッチ startShape) */ asRare?: true; /** 始まりの外れ MOD の数 (側ごと、何の MOD かは見ない。S-12e) */ junk?: { prefix?: number; suffix?: number } }
 /** 始め方ごとのベースの値段 (神、手入力。入れていない物は無い)。始まりの箱のベースの値段を比べる tree-base-cost.ts で使う */
 export interface TreeBasePrices { white?: number; four?: number; fractured?: number }
 export interface TreeDoc {
   /** 木の形の番号 (exiledesk-tree/N、上げたら tree-migrate の MIGRATIONS に読み替えを足す) */
   schema: `exiledesk-tree/${number}` | `exiledesk-recipe/${number}`;
-  /** 保存の形 v1 (exiledesk-recipe/1) の打ち方と要確認の一覧 (tree-recipe-v1.ts、S-104〜S-108)。組み直した木も要確認は持ち越す */ picks?: RecipePick[]; orphans?: RecipeOrphan[];
+  /** 保存の形 v1 (exiledesk-recipe/1) の打ち方と要確認の一覧 (tree-recipe-v1.ts、S-104〜recipe D4)。組み直した木も要確認は持ち越す */ picks?: RecipePick[]; orphans?: RecipeOrphan[];
   /** v2 (exiledesk-recipe/2) の例のアイテム (道の札 → 代表の品、S-200 ⑦)。開いた木は保存の時の物を持ち、配置の代表に使う (tree-frame) */ examples?: Record<string, RecipeExample>;
-  /** 保存の形に持たせる組み上がった木の写し (S-104b、tree-built)。同じ組み方の版・同じ打ち方の時だけ開く時に使い、組み直しを省く */ built?: TreeBuilt; /** 古いレシピ (S-104e): 組み方の版の違う写しをそのまま開いた木の元の写し (印。保存の写しもこれのまま) */ oldBuilt?: TreeBuilt; /** デイリーの順位から開いた木の提出の数と写し (D-50h・S-104d、tree-built) */ dailyPast?: DailyPast; builtZ?: string;
+  /** 保存の形に持たせる組み上がった木の写し (S-104b、tree-built)。同じ組み方の版・同じ打ち方の時だけ開く時に使い、組み直しを省く */ built?: TreeBuilt; /** 古いレシピ (S-104e): 組み方の版の違う写しをそのまま開いた木の元の写し (印。保存の写しもこれのまま) */ oldBuilt?: TreeBuilt; /** デイリーの順位から開いた木の提出の数と写し (D-50h・recipe C1、tree-built) */ dailyPast?: DailyPast; builtZ?: string;
   base: string;
   itemLevel: number;
   /** 完成形のレアリティ (0 完成形の設定の箱。無ければレア。スタートの箱の start.rarity とは別、10-22 オーナー) */
@@ -210,9 +210,9 @@ export interface TreeDoc {
   note?: string;
   /** メモの窓で自由に足した欲しい MOD (ツリーの当たりとは別。オーナー 10-22「メモでは自由に MOD をメモに入れられる」) */
   memoAims?: Aim[]; /** いずれかの元素耐性の決まりで組んだ木の印 (無い木は開く時に読み替え、S-10h ④) */ eleAny?: 1;
-  /** 完成形の使用ルーン (英語名、使う順に最大 6。S-31g)。カードの見た目と枠にだけ効き、完成の判定には入れない (オーナー 11-05) */
+  /** 完成形の使用ルーン (英語名、使う順に最大 6。hand E20)。カードの見た目と枠にだけ効き、完成の判定には入れない (オーナー 11-05) */
   goalRunes?: string[]; /** 完成形に置いた耐性フラックスのキー (flux_chaos など。S-31k)。完成形の札は変えた形、完成の判定はフラックスを打った後 */ goalFlux?: string;
-  /** 完成形の品質 % (無ければ決めていない。ベースの最大 (20%) を 11% 以上超えるには木でブリーチのエッセンスを打つ。決める欄は S-31i で無くした、前の保存の値を読む) */
+  /** 完成形の品質 % (無ければ決めていない。ベースの最大 (20%) を 11% 以上超えるには木でブリーチのエッセンスを打つ。決める欄は hand E1 で無くした、前の保存の値を読む) */
   goalQuality?: number;
   /** 品質も狙う (☑、既定はオフ = 品質は見ない。10-27 夕オーナー)。オンの時だけ完成の箱でも品質を見る (足りない人は止まり) */
   goalQualityOn?: true;
@@ -223,9 +223,9 @@ export interface TreeDoc {
   goalQualityTag?: string;
   /** フラクチャーの設定 (「決めた」の後の窓 TreeStartAsk でフラクチャーにする MOD / 白ベースからのどれか) を答えた。済むまで完成形の窓は × で閉じない (10-27 夜オーナー、スイッチ fracFirst) */
   fracAsked?: true;
-  /** 開いた時に外した前の版の決めの数 (今の木に札の箱が無い物、S-107b。帯に 1 行出すだけ、保存しない) */
+  /** 開いた時に外した前の版の決めの数 (今の木に札の箱が無い物、recipe E10。帯に 1 行出すだけ、保存しない) */
   droppedOld?: number;
-  /** 開いた時に黙って外した木の途中の余った印の数 (要確認の札の箱が手を持つ物、S-107d。画面には出さず要望に添えるだけ、保存しない) */
+  /** 開いた時に黙って外した木の途中の余った印の数 (要確認の札の箱が手を持つ物、recipe E13。画面には出さず要望に添えるだけ、保存しない) */
   midDropped?: number;
   /** 前の版の「途中で消える」にしたクラフト MOD (読むだけ。開く時に tree-migrate が完成形から外す、S-30 撤回 11-07) */
   wayMods?: Aim[];
@@ -344,7 +344,7 @@ export const kindOfHand = (h: Hand, base: HandKind): HandKind => (h.repeat ? "sp
 /** 同じ当たりの箱にまとめる手 (付く MOD を選べない手。エッセンスは付く MOD ごと・フラクチャーは印ごとの箱のまま) */
 const GROUPED: readonly HandKind[] = ["add", "swap", "spam"];
 /** groupOf = 狙いの側 (渡すと同じ側の狙いは 1 つの当たりの箱、anyOf)。既定は渡さない = 狙いごと (10-26 オーナー「デフォではまとめないほうね」) */
-/** 神の目標 (S-202) の鍵 = 目標の違う神は別の手 (同じ手の戻り S-51 で別の目標の神の箱へ戻らない) */
+/** 神の目標 (S-202) の鍵 = 目標の違う神は別の手 (同じ手の戻り end D3 で別の目標の神の箱へ戻らない) */
 const targetsKey = (h: Hand): string => (h.targets ?? []).map((t) => `${t.modId}:${t.vi}:${t.value}`).sort().join();
 /** 残したい MOD の鍵 (☑ の並びは見ない) */
 const keepKey = (h: Hand): string => (h.keep ? `k:${h.keep.map((a) => a.modId).sort().join()}` : "");
@@ -367,8 +367,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   const noLost = !only && outsOf.includes("lost") && outsOf.length > 1 && !hold();
   // 印の無い木の乱数のフラクチャー (hand.pick) も当たりだけ (起こりうる結果が取れない時の既定。外れの箱は作らない = H3、前は当たり + 外れ、要望 8a159e29)
   const want = only ? OUT_ORDER.filter((k) => only.some((o) => o.out === k)) : hand.pick === "random" ? (["hit"] as OutKind[]) : noLost ? outsOf.filter((k) => k !== "lost") : outsOf;
-  // 「2 つとも付いた」の当たり (鍵 a:、S-22d) は狙いの一覧に入れず、下で鍵ごとの箱にする (入れると同じ狙いの鍵の無い箱が 2 つできた)
-  // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = S-210 の枝の突き合わせ、11-22)。狙いの無い鍵付きの当たり (神の目標以上 dv:ge、hand-table A27) は狙いの箱を作らず下の鍵の箱 1 つ
+  // 「2 つとも付いた」の当たり (鍵 a:、hand C8) は狙いの一覧に入れず、下で鍵ごとの箱にする (入れると同じ狙いの鍵の無い箱が 2 つできた)
+  // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = view G1 の枝の突き合わせ、11-22)。狙いの無い鍵付きの当たり (神の目標以上 dv:ge、hand-table A27) は狙いの箱を作らず下の鍵の箱 1 つ
   if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length || only.some((o) => o.out === "hit" && !o.aim && !!o.junkKey)) aims = hs; }
   // 当たりの箱は完成の狙いの順に並べる (手ごとに順が違った、10-26 モンキー 7 の 17)。完成の狙いに無い物は後ろ
   const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
@@ -382,7 +382,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   b.back = null;
   delete b.split;
   delete b.autoBack; delete b.merged; delete b.handBack; delete b.fresh; delete b.autoAnnul; delete b.autoRune;
-  // 手をやり直したら (同じ手を選び直した時も) 下は全部消して、今の品と今の手で結果を作り直す。下の手は残さない (S-57b、11-06 オーナー「そもそも手をやり直したら全リセットって話でしょ」。
+  // 手をやり直したら (同じ手を選び直した時も) 下は全部消して、今の品と今の手で結果を作り直す。下の手は残さない (box B16、11-06 オーナー「そもそも手をやり直したら全リセットって話でしょ」。
   // 前は同じ手なら今の箱と先をそのまま残し、上の手で枠が変わった後の古い結果が残った)
   if (!kept) for (const o of b.outs) drop(d, subtree(d, o));
   // この箱へ同じ手で戻っていた箱の控え (handBack) も同じリセット (S-57): 格だけの替えは新しい格へ付け替えて残す、同じ手はそのまま、ほかの替えは捨てる
@@ -401,7 +401,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   const sideKeysOf = (a: Aim): string[] => [...new Set((only ?? []).flatMap((o) => (o.out === "hit" && o.aim && aimKey(o.aim) === aimKey(a) && hitSplitKey(o.junkKey) ? [o.junkKey!] : [])))]; // 側 (s:) と、スイッチ hitWay の間は付き方 (w:、S-60e2 ②) の鍵
   const hitBoxesOf = (g: Aim[]): string[] => { const ks = g.length === 1 ? plainToo(sideKeysOf(g[0]!), only, g[0]!, aimKey) : []; return (ks.length ? ks : [undefined]).map((k) => { const h = mk(d, "hit", id); h.aim = { ...g[0]! }; if (g.length > 1) h.anyOf = g.map((a) => ({ ...a })); if (k) h.junkKey = k; return h.id; }); };
   const hasSwapKey = (k: string | undefined): boolean => !!k?.split(";").some((x) => x.startsWith("e:")), swapHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && hasSwapKey(o.junkKey) && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey && x.aim?.modId === o.aim?.modId) === i), plainHits = (): string[] => groups.filter((g, i, l) => l.findIndex((x) => aimKey(x[0]!) === aimKey(g[0]!)) === i && (only ?? []).some((o) => o.out === "hit" && !hasSwapKey(o.junkKey) && !bothOf(o.junkKey).length && !!o.aim && g.some((a) => aimKey(a) === aimKey(o.aim!)))).flatMap(hitBoxesOf);
-  // 「2 つとも付いた」の当たりは付いた組ごとに 1 箱 (鍵 a: を持つ、S-22d)。狙い 1 つの当たりの箱の後に並べる
+  // 「2 つとも付いた」の当たりは付いた組ごとに 1 箱 (鍵 a: を持つ、hand C8)。狙い 1 つの当たりの箱の後に並べる
   const bothHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && bothOf(o.junkKey).length > 0 && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey) === i);
   const bothBoxes = (): string[] => bothHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; });
   b.outs = want.flatMap((k) => (k === "hit" && swapHits.length ? [...plainHits(), ...swapHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; })] : k === "hit" && groups.length ? [...groups.flatMap(hitBoxesOf), ...bothBoxes()] : k === "hit" && bothHits.length ? bothBoxes() : keysOf(k).length ? keysOf(k).map((jk) => { const j = mk(d, k, id); j.junkKey = jk; return j.id; }) : [mk(d, k, id).id]));
@@ -433,7 +433,7 @@ export function clearHand(d: TreeDoc, id: string): void {
  * next = id の新しい手 (null = 消した)。控えが next と同じ手なら残す・grade (格だけの替え、S-57d) なら next へ付け替える・ほかは捨てる
  * (残ると保存の形 v1 がその箱の手として書き、開き直すと前の手の道が戻った、オーナー 11-23 r/5g98EcH4)。
  * 控えを捨てた ↩ はふつうの自動の ↩ として、手を決めた後の見直し (pruneByContent) が中身で見る。
- * 呼ぶのは人が手を替えた (setHand・同じ手の箱へ戻る applyPick)・消した (clearHandAt) 時。中の組み替えの clearHand (同じ手のまま幹へ移す S-51c・S-51d) は呼ばない
+ * 呼ぶのは人が手を替えた (setHand・同じ手の箱へ戻る applyPick)・消した (clearHandAt) 時。中の組み替えの clearHand (同じ手のまま幹へ移す end D4・S-51d) は呼ばない
  */
 export function resetBackers(d: TreeDoc, id: string, next: Hand | null, grade = false): void {
   const reaches = (x: TreeBox): boolean => {
@@ -460,7 +460,7 @@ export function addHit(d: TreeDoc, parentId: string, after?: string): string | n
   const b = mk(d, "hit", parentId);
   const hits = p.outs.filter((o) => d.boxes[o]!.out === "hit");
   const at = after && p.outs.includes(after) ? p.outs.indexOf(after) + 1 : hits.length ? p.outs.indexOf(hits[hits.length - 1]!) + 1 : 0;
-  p.outs.splice(at, 0, b.id); // 位置は並べ (placeTree) が置く (S-147p)
+  p.outs.splice(at, 0, b.id); // 位置は並べ (placeTree) が置く (view D16)
   return b.id;
 }
 

@@ -2,7 +2,7 @@
   TreeStartPage.vue — スタートの箱の重ね窓 (2026-10-22 オーナー「ツリー特化」、前は右の欄の「始まりの形」)。
   0 完成形の設定のベースから始める: 印から決まる形・＋の MOD・ルーンは TreeStartPick (10-23)、右にその始まりのアイテムのカード。開いている印は use-tree の startPage
   askMode (S-13d) = 始め方の窓の「MOD を追加したマジック・レアから」から開いた時: 下は「キャンセル」「決めた」で、どちらも始め方の窓へ戻る
-  (キャンセル = 開く前の形に戻すのは呼ぶ側。木を消す確かめ S-67 は出さない)
+  (キャンセル = 開く前の形に戻すのは呼ぶ側。木を消す確かめ box H8 は出さない)
 -->
 <script setup lang="ts">
 import { boxesEn } from "./tree-names";
@@ -22,12 +22,12 @@ import { useEditReset } from "./use-edit-reset";
 const props = defineProps<{ askMode?: boolean }>();
 const emit = defineEmits<{ done: []; cancel: [] }>();
 const t = useTree();
-/** 始め方・始まりの MOD を変えたら木はスタートだけに (出る時に保存を聞く。S-67)。始め方の窓から開いた時は聞かない (その窓の出口に任せる) */
+/** 始め方・始まりの MOD を変えたら木はスタートだけに (出る時に保存を聞く。box H8)。始め方の窓から開いた時は聞かない (その窓の出口に任せる) */
 const edits = useEditReset(t);
 if (!props.askMode) { edits.remember(); onBeforeUnmount(edits.forgetIfClosed); }
 const close = (): void => (props.askMode ? emit("cancel") : edits.leave(() => { t.startPage.value = false; }));
 const item = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.value, mulberry32(1)).item : null));
-/** (S-13d) 見本の外れ MOD の行は MOD の文でなく「外れ MOD」。札は木の箱と同じ 1 か所 (tree-row-tags の treeRowTags、スタートの箱の見方 = 完成の狙いに当たらない MOD が外れ。S-82b) */
+/** (S-13d) 見本の外れ MOD の行は MOD の文でなく「外れ MOD」。札は木の箱と同じ 1 か所 (tree-row-tags の treeRowTags、スタートの箱の見方 = 完成の狙いに当たらない MOD が外れ。view C7) */
 const missTags = computed((): Map<string, RowTag> | null => (item.value && s.data.value ? treeRowTags(s.data.value, t.doc.value, [], item.value, { out: "start" }) : null));
 </script>
 

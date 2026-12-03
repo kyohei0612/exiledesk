@@ -20,7 +20,7 @@ const emit = defineEmits<{ go: [id: string]; close: []; /** 木の側の不具�
 
 // 同じ箱の同じ文は 1 行 (要確認は 1 つの箱に何件でも同じ文)
 const groups = computed(() => issueGroups(props.issues, props.doc).map((g) => ({ ...g, rows: g.rows.filter((x, i) => g.rows.findIndex((y) => y.text === x.text) === i) })));
-// 見出しの数は下の帯の「未設定 n」と同じ物差し = 合格を止める未設定の箱の数 (S-89b、12-02)。行は知らせ・読めなかった所も全部並べる (それだけの時は行の数)
+// 見出しの数は下の帯の「未設定 n」と同じ物差し = 合格を止める未設定の箱の数 (end A8、12-02)。行は知らせ・読めなかった所も全部並べる (それだけの時は行の数)
 const unsetN = computed(() => unsetIds(props.doc, props.issues).length); // 数えは tree-unset 1 つ (辞書 F-01)
 const head = (id: string): string => (id ? tr(`${stepOf(props.doc, id)} 段目・${props.boxName(id)}`, `Step ${stepOf(props.doc, id)}: ${props.boxName(id)}`) : tr("ツリーの全体", "Whole tree"));
 // 出しっぱなし: 行を押してもその箱へ移るだけで閉じない。閉じるのは未設定の札をもう一度押す・「閉じる」だけ

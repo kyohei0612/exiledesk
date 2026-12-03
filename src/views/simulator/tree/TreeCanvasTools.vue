@@ -1,7 +1,7 @@
 <!--
   TreeCanvasTools.vue — ツリーの右下に浮かぶ道具 (2026-10-22 見た目の作り直し、research/notes/2026-10-22-tree-ui-references.md の 6・7・16):
   ミニマップ (箱は結果の色、今見ている所の枠。押す / 引っ張るとそこへ送る) と、ComfyUI の並びのツールバー
-  (全体表示・− 倍率 ＋・ミニマップの切り替え。選択 / 手のボタンは 11-08 に外した)。ミニマップは既定で開き、右の列の残りいっぱい (S-147g)
+  (全体表示・− 倍率 ＋・ミニマップの切り替え。選択 / 手のボタンは 11-08 に外した)。ミニマップは既定で開き、右の列の残りいっぱい (layout I20)
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -16,7 +16,7 @@ const emit = defineEmits<{ fit: []; zoomIn: []; zoomOut: []; reset: []; center: 
 
 const view = computed(() => props.view);
 /**
- * ミニマップは既定で開き、道具のボタンで出し入れ。閉じたかはこのブラウザに覚える (S-147g、11-08 オーナー「ミニマップデフォでONでいいよあそこなんかさみしいし」。前は 10-26 夜の既定で閉じ)。
+ * ミニマップは既定で開き、道具のボタンで出し入れ。閉じたかはこのブラウザに覚える (layout I20、11-08 オーナー「ミニマップデフォでONでいいよあそこなんかさみしいし」。前は 10-26 夜の既定で閉じ)。
  * 鍵は新しい名前 (前の鍵 minimap2 に残った「閉じた」を引き継がず、誰でも一度は開いた形から。11-08 オーナー「ミニマップデフォで表示して」)
  */
 /** (S-78f2b、スイッチ mapBelow) 鍵を minimap5 に替え、前に開いた覚え (minimap4 の "1") を引き継がず誰でも閉じた形から。開け閉めはまた覚える (11-28 オーナー「ミニマップはデフォは閉じるで」) */
@@ -24,7 +24,7 @@ const mapBelow = flag("mapBelow" as Flag);
 const MAP_KEY = mapBelow ? "exiledesk.tree.minimap5" : "exiledesk.tree.minimap4";
 const showMap = ref((() => { try { const v = localStorage.getItem(MAP_KEY); return v === "1"; } catch { return false; } })());
 watch(showMap, (v) => { try { localStorage.setItem(MAP_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
-/** (S-71b ㉕) ミニマップが出ているかを印 data-tree-map-on と親 (SimTreePage の右の列の欄) へ。CSS は :has(svg[data-tree-minimap]) の代わりにこれで見る */
+/** (run F11 ㉕) ミニマップが出ているかを印 data-tree-map-on と親 (SimTreePage の右の列の欄) へ。CSS は :has(svg[data-tree-minimap]) の代わりにこれで見る */
 watch(showMap, (v) => emit("map", v), { immediate: true });
 
 /**
@@ -78,7 +78,7 @@ const btn = "flex h-8 min-w-7 items-center justify-center rounded-md px-1 text-s
     </div>
     <!-- スマホの形 (1280 未満、U-53) は区切りを隠し % を細くして木の枠 (375 幅で 281px) に収める (帯が 286px で左の「選択」が枠の外に切れた、10-23 モンキー 5) -->
     <div class="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-0.5 rounded-lg border border-white/10 bg-[#15110c]/95 p-1 text-[12px] shadow-[0_6px_20px_rgba(0,0,0,0.6)]" role="toolbar" :aria-label="tr('見え方', 'View')">
-      <!-- 矢印 (選択) と手 (見るだけで画面を動かす) のボタンは外した (S-147g、11-08 オーナー「この手いらんな　どうせ矢印でも動くし不要」「矢印も外してええよ確かに」)。いつも矢印の動き -->
+      <!-- 矢印 (選択) と手 (見るだけで画面を動かす) のボタンは外した (layout I20、11-08 オーナー「この手いらんな　どうせ矢印でも動くし不要」「矢印も外してええよ確かに」)。いつも矢印の動き -->
 
       <button type="button" data-tree-fit :class="btn" :title="tr('全体を表示 (1)', 'Fit all (1)')" :aria-label="tr('全体を表示', 'Fit all')" @click="emit('fit')">
         <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></svg>

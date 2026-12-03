@@ -1,6 +1,6 @@
 /**
  * use-tree-run-split.ts — 普段の 100 人回し・試走を作業員 (Web Worker、services の tree-run-worker) に 1 人ずつ配って回す (S-71i)。
- * 1 人目を最初に、次に 1 人目の挑戦 (S-72c)、後は空いた作業員から次の番号。受けた人は番号の順に並べ、今と同じ数え (tree-run の summarize) にする。
+ * 1 人目を最初に、次に 1 人目の挑戦 (end E2)、後は空いた作業員から次の番号。受けた人は番号の順に並べ、今と同じ数え (tree-run の summarize) にする。
  * 運の列は人ごとに独り立ち (perBox "field") なので、手分けしても画面の側の 1 本の回し (同じ種・perBox "field") と同じ数。
  * 値段の表に無い鍵・作業員の失敗の時は SplitFall を投げる → 呼ぶ側 (use-tree-run) が 1 本の回しでやり直す
  */

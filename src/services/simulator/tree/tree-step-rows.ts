@@ -1,7 +1,7 @@
 /**
  * tree-step-rows.ts — 段 = ツリーの左側の「n 段目」の数え (辞書 sim-dict の「段」・F-03、オーナー 12-03 決)。
  * 畳みの「同じ段 / 前の段 / 先」(sim-rules-view D13) も戻り方の文の「n 段目」(views の tree-fail の stepOf) もここを読む。
- * 画面の木は同じ流れの中で 1 回だけ数える (flowOnce、S-196i)。返す物は呼ぶ側で書き換えない。
+ * 画面の木は同じ流れの中で 1 回だけ数える (flowOnce、run F11)。返す物は呼ぶ側で書き換えない。
  * tree-row-tops (並べ方) と tree-strip-fold (畳み) の両方が使うので、import の輪を作らないよう別のファイルに置く
  */
 import type { TreeBox, TreeDoc } from "./tree-model";

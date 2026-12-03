@@ -29,7 +29,7 @@ const emit = defineEmits<{ close: []; go: [id: string] }>();
 const t = useTree();
 
 const div = (x: number): string => (!Number.isFinite(x) ? "—" : x >= 100 ? x.toFixed(0) : x.toFixed(1));
-/** 1 人目の挑戦の 1 行 (S-72c) */
+/** 1 人目の挑戦の 1 行 (end E2) */
 const firstTryLine = (f: NonNullable<TreeRunResult["firstTry"]>): string =>
   tr(`1 人目の挑戦 (${props.result.n} 人とは別、失敗しても最初から作り直す): `, `First run (separate from the ${props.result.n}, restarts from scratch on failure): `)
   + (f.end === "done" ? tr(`${f.restarts} 回作り直して完成 · ${div(f.cost)} 神`, `done after ${f.restarts} restart(s) · ${div(f.cost)} div`)
@@ -71,7 +71,7 @@ const shortOf = (id: string): string => props.result.stuckWhy[id]?.short ?? whyO
 /** 取引所で探す (開くだけ、値段は手で入れる。ノーマル = 白、フラクチャー済み = ✦ の MOD がフラクチャー、ほかは ✦ が無いので探せない) */
 const ts = useTreeSearch();
 simOp("report-open");
-// (S-75b) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)
+// (run D16) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)
 const searchKind = computed((): TreeSearchKind | null => (startsFractured(t.doc.value) ? "fractured" : startRarity(t.doc.value) === "normal" ? "white" : "plus"));
 const priceIn = computed(() => startOf(t.doc.value).price ?? null);
 </script>
@@ -120,7 +120,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
       </div>
       <!-- (S-72g・S-72h) 完成率のすぐ下に 完成率が低い訳・止まり・沼る・予測不可 のカード (オーナー 11-27) -->
       <TreeRunWhy :result="result" :bug-stuck="bugStuck" @go="emit('go', $event)" />
-      <!-- 1 人目の挑戦 (S-72c、スイッチ firstTry): 失敗でも作り直して完成まで続けた 1 人。100 人の数には入っていない -->
+      <!-- 1 人目の挑戦 (end E2、スイッチ firstTry): 失敗でも作り直して完成まで続けた 1 人。100 人の数には入っていない -->
       <p v-if="result.firstTry" data-tree-run-first-try :data-end="result.firstTry.end" class="-mt-2 break-true text-[12px] leading-snug" :class="result.firstTry.end === 'done' ? 'text-emerald-200/90' : 'text-[#a99d86]'">{{ firstTryLine(result.firstTry) }}<span class="ml-1 opacity-70">{{ tr("1 人の例 (運でぶれる)", "One example run (luck varies)") }}</span></p>
       <!-- この始め方のベースの値段 (取引所の値段を手で入れる。入れると回し直さずに 1 個の神へ足し直す = use-tree-run の withStartCost、10-25 オーナー) -->
       <div data-tree-run-report-start class="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1.5">

@@ -15,7 +15,7 @@ import { openTreePage, treeStep } from "../../../web/page";
 export function openTreeFirst(): void {
   const t = useTree();
   if (treeLoading.value) return;
-  if (location.hash.startsWith("#recipe=")) return; // 共有 URL はこの後に読む (S-196f。白紙と見てベース選びへ移らない) // レシピを組んでいる間は白紙に見えるだけ (途中の木を描かない、S-196)。ベース選びへ移らない
+  if (location.hash.startsWith("#recipe=")) return; // 共有 URL はこの後に読む (run F5。白紙と見てベース選びへ移らない) // レシピを組んでいる間は白紙に見えるだけ (途中の木を描かない、S-196)。ベース選びへ移らない
   if (resumeTree()) return; // 保存したレシピを開いていた時はそれを開き直してツリーへ (tree-save)
   if (!t.takeAskBase()) return;
   // 端末に残る作りかけの木からは続けない = 開いたらベース選び (S-02、11-10 オーナー「前回の続きからじゃなくていいややっぱり。シミュレーター開いたら同じくベース画面がいい」)

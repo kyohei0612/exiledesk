@@ -96,7 +96,7 @@ const isFracture = computed(() => !!held.value && effectOf(held.value) === "frac
  */
 const echo = computed(() => omens.value.includes(ECHO));
 /** 付く MOD を選べない手 (足す・カオス。当たりの箱にする MOD のチェックと狙い無しを出す) */
-const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(held.value)) || (effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length))); const fracAll = (): boolean => !!held.value && effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length; // (S-41c) 印の無い木のフラクチャーは ☑ を既定で狙いに
+const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(held.value)) || (effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length))); const fracAll = (): boolean => !!held.value && effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length; // (hand H2) 印の無い木のフラクチャーは ☑ を既定で狙いに
 /**
  * Esc: 持っている時は持った物を離すだけ (窓は閉じない。手のある箱も右クリックと同じ = 窓の文「Esc で手放す」どおり、10-31 ブラック 22)。2 回目の Esc で窓 (ModalShell) が閉じる = 何も替えない
  * (オーナー 10-22「枠の外・Esc で取り消し」)。前は window の捕まえる段で聞いていたが、窓の Esc が先に受けて持ったまま窓ごと閉じていた (10-27 モンキー 7 の残り)。
@@ -118,7 +118,7 @@ const heldHelp = computed(() => (held.value ? stageHelp(held.value, s.data.value
 /** 錯乱のエッセンスの鍵 (名前はデータから handName で引く) */
 const DELIRIUM = Object.keys(ESSENCE_KEYS).find((k) => ESSENCE_KEYS[k]?.en === "Essence of Delirium") ?? "";
 /** 棚の灰色 (錯乱・フラクチャー無しの木・フラクチャー 1 回・予見・フラックス) は写す前と同じ 1 本 (tree-copy-block の shelfBlock、S-190d) */
-// 完成形の使用ルーンは棚のルーンの節の先頭に (S-31g、11-05 オーナー「おｋ先頭で」)
+// 完成形の使用ルーンは棚のルーンの節の先頭に (hand E20、11-05 オーナー「おｋ先頭で」)
 const { release, onHold, onShelfDown } = useSimShelf(shelfItem, held, omens, (k) => shelfBlock(s.data.value, t.doc.value, props.boxId, item.value, k), () => (t.doc.value.goalRunes ?? []).map((en) => `${RUNE_PREFIX}${en}`));
 /** 棚の札を持つ = 普通の手 (スパムを持っていたら外して持ち替える。同じカオスを押した時も普通のカオスへ) */
 function onShelfHold(k: string): void {
@@ -146,8 +146,8 @@ const isInfinite = computed(() => !!held.value && infiniteAim(held.value));
 /** 骨の手の「発現させる」☑ (既定は無し = 未発現のまま次へ、TreeVeilCheck)。発現させる時は発現で出うる MOD 全部が狙いの候補 */
 const veilOn = ref(!!props.current && isBone(props.current.currency) && props.current.veil !== "keep" && !props.current.free); // 前の版の骨の手 (veil 無し) は同じ手で発現 = ☑ あり
 const boneVeil = computed(() => !!held.value && isBone(held.value));
-/** スマホの発現の手の ☑ は選んだ物だけ。選ぶのはエミュと同じ MOD の一覧 (S-38b) */
-const pagedAims = computed(() => ((boneVeil.value && veilOn.value) || held.value === "reveal" ? aimChoices.value.filter((a) => checked.value.includes(aimKey(a))) : addsRandomMod(held.value) ? aimChoices.value.filter((a) => !extraOf(a)) : aimChoices.value)); // 普通の手で足した狙いはタグだけ (S-33f)
+/** スマホの発現の手の ☑ は選んだ物だけ。選ぶのはエミュと同じ MOD の一覧 (hand F12) */
+const pagedAims = computed(() => ((boneVeil.value && veilOn.value) || held.value === "reveal" ? aimChoices.value.filter((a) => checked.value.includes(aimKey(a))) : addsRandomMod(held.value) ? aimChoices.value.filter((a) => !extraOf(a)) : aimChoices.value)); // 普通の手で足した狙いはタグだけ (hand C14)
 // ☑ が 1 つ以上の時だけ発現 (pick)、☑ なしは未発現のまま次へ (S-32、オーナー 12-02「なんも選ばずに狙い無し冒涜うったら未発現で次の枠行くだけ」)
 const veil = computed(() => (boneVeil.value ? (veilOn.value && checked.value.length ? "pick" as const : "keep" as const) : undefined));
 // 反響は外さない: 未発現の骨に掛けても選べて「今は意味なし」と出るだけ (problemOf、S-32。オーナー 12-02「選べるけど意味なしってでるだけ」)
@@ -159,10 +159,10 @@ function setBoneMode(m: "reveal" | "keep"): void {
   if (m === "keep") setVeil(false);
 }
 const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => g.modId === x.aim!.modId)) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
-const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (S-33h、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (S-33f) は今のまま
+const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (hand F14、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (hand C14) は今のまま
 // 窓で選んだ一般の火・冷気・雷耐性は元素を決めた狙い (eleOne)。完成形の「いずれか」は同じ元素の名前を借りるので、印が無いと「いずれか」に揃えられた (S-10h ⑩、11-23 オーナー「冒涜で火耐性を選ぶとなぜかいずれか耐性と表示される」)
 function addPicked(a0: Aim): void { const d = s.data.value, a: Aim = d && isEleMod(d, a0.modId) ? { ...a0, eleOne: true } : a0, st = !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => x.modId === a.modId && !x.anyEle); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
-const tiers = useTierSkips({ doc: () => t.doc.value, boxId: props.boxId, current: !!props.current && !props.current.free, data: () => s.data.value, extraAims, checked, checkedAims: () => checkedAims.value, touch: () => { touched = true; }, add: (a) => addPicked(a) }); // 狙いの段を 1 つずつ外す (S-38c、スイッチ tierSkip)
+const tiers = useTierSkips({ doc: () => t.doc.value, boxId: props.boxId, current: !!props.current && !props.current.free, data: () => s.data.value, extraAims, checked, checkedAims: () => checkedAims.value, touch: () => { touched = true; }, add: (a) => addPicked(a) }); // 狙いの段を 1 つずつ外す (hand C15、スイッチ tierSkip)
 function dropPicked(a: Aim): void { const d = s.data.value, g = d ? (checkedAims.value.find((x) => x.stone && sameAimMod(d, x, a)) ?? checkedAims.value.find((x) => sameAimMod(d, x, a))) : null; if (g) toggleAim(g); }
 const revealable = computed(() => !!item.value && !!unrevealedOf(item.value)); // 未発現の冒涜が付いた箱は棚に「発現」の札 (TreeRevealCard)
 const outOf = (o: Parameters<typeof outNameOf>[1], a?: Aim | null): string => outNameOf(hand.value, o, a, props.boxId);
@@ -170,8 +170,8 @@ const aimChoices = computed((): Aim[] => {
   const d = s.data.value, it = item.value;
   if (d && it && held.value && isInfinite.value) return hitAimsOf(d, t.doc.value, props.boxId, it, handOf({ held: held.value, omens: omens.value, spam: false, spamMax: null, free: false, echo: echo.value }), t.goals.value);
   if (!d || !it || !held.value) return [];
-  const base = hitChoicesOf(d, t.doc.value, props.boxId, it, { held: held.value, omens: omens.value, echo: echo.value, veil: boneVeil.value ? "pick" : veil.value }, t.goals.value).map(tiers.withSkip); // 段を外した完成の狙い (S-38c)
-  // 骨・発現: 完成の狙いの候補 + 窓で選んだ MOD (選んだ段のまま。この箱の候補に同じ MOD が無ければ、完成形にある MOD でも捨てずに足す = S-32b)
+  const base = hitChoicesOf(d, t.doc.value, props.boxId, it, { held: held.value, omens: omens.value, echo: echo.value, veil: boneVeil.value ? "pick" : veil.value }, t.goals.value).map(tiers.withSkip); // 段を外した完成の狙い (hand C15)
+  // 骨・発現: 完成の狙いの候補 + 窓で選んだ MOD (選んだ段のまま。この箱の候補に同じ MOD が無ければ、完成形にある MOD でも捨てずに足す = hand F10)
   return base.concat(boneVeil.value || held.value === "reveal" || addsRandomMod(held.value) ? extraAims.value.filter((x) => x.stone || !base.some((g) => sameAimMod(d, g, x))) : []);
 });
 /** 今は付けられない完成形の狙い (グレーで並べ、ホバーで訳。11-08 オーナー「狙いMODは必ず表示で付けれないならグレーアウト」。骨の発現は TreeVeilCheck が持つ) */
@@ -250,11 +250,11 @@ const keepAsk = k.ask;
  */
 const loneGone = computed(() => flag("goneMiss" as Flag) && !keepAsk.value && k.choices.value.length === 1);
 const loneKeep = computed((): Aim[] => [...k.aims.value, ...k.picks.value.map((c) => c.aim).filter((a) => !k.aims.value.some((x) => aimKey(x) === aimKey(a)))]);
-/** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (S-27f。打ち方の keep は聞く時だけ) */
+/** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (hand D7。打ち方の keep は聞く時だけ) */
 const keepShow = computed(() => k.show.value || k.fixedOnly.value);
 /** 上の段の「付ける狙い」= エッセンスの MOD (持ったら自動の ☑、S-27d) */
 const addLabels = computed((): string[] => (keepShow.value && !!held.value && effectOf(held.value) === "essence" ? hitAims.value.map((a) => t.aimLabel(a)) : []));
-/** ルーンのソケットの選び (S-31f、use-hand-rune) */
+/** ルーンのソケットの選び (hand E4、use-hand-rune) */
 const { runeAt, socketWhy, runeHold, runePick, RUNE_PICK, runeNote, onSocket } = useHandRune(held, item, shelfItem, () => problem.value, () => ok());
 const handRaw = computed((): Hand | null => (held.value ? handOf({ held: held.value, omens: omens.value, spam: spam.value, spamMax: spamMax.value, free: freeOn.value && !spam.value, echo: echo.value, veil: veil.value, ...(keepAsk.value ? { keep: k.aims.value } : loneGone.value ? { keep: loneKeep.value } : {}), ...(divOn.value && divTargets.value.length ? { targets: divTargets.value.map((x) => ({ ...x })), ...(divReset.value && item.value?.foreseen ? { foreReset: true as const } : {}) } : {}) }) : null));
 const hand = computed((): Hand | null => { const h = handRaw.value; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
@@ -264,7 +264,7 @@ const resultText = computed((): [string, string] | null => {
   const h = hand.value, k = kind.value;
   if (!h || !k) return null;
   const smp = sample.value, ns = noSampleText(h, !!smp && smp.note !== "none" && !smp.note?.startsWith("cant:")); if (ns) return ns; // 手ごとの決まった形 (ルーン・フラックス・ヒネコラ = 打った後 1 つ、見本の無い神 = 以上 / 未満。A28・tree-no-sample)。見本のある神は届く枝の数だけ (下の数え)
-  if (shownOnly.value === undefined) return ["…", "…"]; // 数えている間は組み直さない (S-71e ①)
+  if (shownOnly.value === undefined) return ["…", "…"]; // 数えている間は組み直さない (run F11 ①)
   const alt = RESULT_NO_LOST[k];
   if (!alt) return RESULT[k];
   const d = structuredClone(toRaw(t.doc.value));
@@ -285,7 +285,7 @@ const onlyNow = computed(() => (hand.value && s.data.value ? onlyOf(s.data.value
 const fracNoAimNow = computed(() => !!s.data.value && fracNoAim(s.data.value, toRaw(t.doc.value), item.value, hand.value, onlyNow.value));
 /** 窓の文の結果の箱: 同じ手のままなら今ある箱 (足した箱も、S-21)、替える時は見本の数え */
 const { later } = useHandLater();
-/** 描画の中で木を組み直さない: 札を先に動かし、数えは絵の後 (S-71e ①)。キーは手と木 */
+/** 描画の中で木を組み直さない: 札を先に動かし、数えは絵の後 (run F11 ①)。キーは手と木 */
 const handKey = (): string => JSON.stringify([hand.value, hitAims.value, null, Object.keys(t.doc.value.boxes).length, t.doc.value.seq]);
 const only = later(handKey, onlyNow);
 const shownOnly = computed(() => {
@@ -312,7 +312,7 @@ const goneNow = computed((): number => {
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
 const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && !fracNoAimNow.value && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
 const redoNote = computed((): string => { const r = props.current && hand.value ? redoGoneOf(toRaw(t.doc.value), props.boxId) : null; return !r?.mates ? "" : tr(`・兄弟 ${r.mates} 箱も同じ手に替わり、兄弟の木 (その下の手 ${r.hands} 個) も消える`, ` · ${r.mates} sibling box${r.mates > 1 ? "es" : ""} switch to this craft too, and their trees (${r.hands} craft${r.hands === 1 ? "" : "s"} below) are removed`); }); // 替え直す兄弟 (S-190d ④)
-const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(S-65c5)
+const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(box G14)
 /**
  * スマホは手を 2 段の質問で選ぶ (10-26 夜オーナー OK): 1 段目 = 棚でカレンシー・お告げを持つ (狙いのチェックの欄は出さない)、
  * 2 段目 = 「どれが付いたら当たり?」(付きうる狙い aimChoices だけ、既定は狙い無し)。狙い無しのままなら 1 段目の帯の「狙い無しで決める」ですぐ決める。
@@ -353,8 +353,8 @@ function ok(): void {
     <div class="flex min-w-0 flex-col gap-8 pcv:w-[min(480px,100%)] pcv:shrink-0">
       <div data-tree-hand-card :class="held && problem ? 'cursor-not-allowed opacity-60' : ''" :title="problem ?? undefined"><StageItemCard :row-group="null" v-if="shelfItem" :item="cardOf(shelfItem)" :note="runeNote" @socket="onSocket" :row-tags="rowTags(shelfItem)" :added="[]" :removed="[]" :holding="!!held && !problem" :flash-key="0" :doomed="preview?.change ?? []" :open="preview?.open ?? null" @use="ok" /></div>
       <div class="flex min-w-0 flex-col gap-1.5">
-        <div class="flex flex-wrap items-center gap-2 self-start"><TreeBoxModBtn :box-id="boxId" /><TreeHandDoneBtn v-if="!current" :box-id="boxId" @done="emit('done')" /></div><!-- 完成は MOD 一覧の右 (S-145i) --><p class="text-[12px] opacity-70">{{ tr("棚から持って、カードを押すとこの箱の次の手になる", "Hold a currency from the shelf and click the item to make it this box's next craft") }}</p>
-        <slot v-if="!held" name="below-mod" /><!-- MOD 一覧の下 (カオススパムまでスキップ、S-22f)。カレンシーを持ったら消す -->
+        <div class="flex flex-wrap items-center gap-2 self-start"><TreeBoxModBtn :box-id="boxId" /><TreeHandDoneBtn v-if="!current" :box-id="boxId" @done="emit('done')" /></div><!-- 完成は MOD 一覧の右 (end B4) --><p class="text-[12px] opacity-70">{{ tr("棚から持って、カードを押すとこの箱の次の手になる", "Hold a currency from the shelf and click the item to make it this box's next craft") }}</p>
+        <slot v-if="!held" name="below-mod" /><!-- MOD 一覧の下 (カオススパムまでスキップ、hand A7)。カレンシーを持ったら消す -->
         <!-- 打たずに分ける (分かれ目) のボタンは 10-25 に外した (オーナー「分かれ道マジでややこしいからボタンいらない」)。分かれ目は見本の木にある物だけ、窓 TreeSplitPick で行を直せる -->
         <p v-if="delirHidden" data-tree-hand-delirium-off class="text-[12px] text-rose-200/90">{{ handName(DELIRIUM) }}: {{ tr("シミュでは使えない (付くノータブルがランダム)", "not usable in the simulator (the notable is random)") }}</p>
         <div v-if="current" class="flex flex-wrap items-center gap-2 self-start"><button type="button" class="g-btn sm self-start" @click="emit('clear')">{{ tr("この手を消す (下も消える)", "Remove this craft (and below)") }}</button><TreeBackClear :box-id="boxId" /></div><!-- 戻りを外す (S-142s3、箱の × の代わり) -->
@@ -370,7 +370,7 @@ function ok(): void {
         <!-- 絵は相場に無く出ないので名前 (「のカタリスト」を省く、10-22 開発版で空の四角が並んだ) -->
         <button v-for="c in TREE_CATALYSTS" :key="c" type="button" data-tree-hand-cat :data-cat="c" class="min-h-7 rounded-md border px-2 text-[12px]" :class="c === held ? 'border-amber-300 bg-amber-500/20 text-amber-100' : 'border-white/10 hover:bg-white/10'" :aria-label="handName(c)" :aria-pressed="c === held" @mouseenter="shelfCardOn($event, c, shelfItem)" @mouseleave="shelfCardOff()" @click="held = c">{{ handName(c).replace(/のカタリスト$| Catalyst$/, "") }}</button>
       </div>
-      <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (S-42、S-43 は 11-05 に撤回) -->
+      <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (hand H6、S-43 は 11-05 に撤回) -->
       <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand, onlyNow) ?? (sureFrac ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
       <!-- 足す手: 当たりの箱にする狙いをチェック (複数可)。チェックした MOD ごとに当たり、どれも付かなければ外れ、0 個 = 狙い無し (10-25 オーナー) -->
       <TreeDivinePick v-if="divOn && item" :item="item" :aims="t.goals.value" :targets="divTargets" :fore-reset="divReset" :problem="problem" :start="(modId, vi) => (item ? divineStart(t.doc.value, boxId, item, { modId, vi }) : null)" @targets="divTargets = $event" @fore-reset="divReset = $event" @decide="ok" @cancel="release()" /> <TreeHeldPick v-if="hand && item" :box-id="boxId" :hand="hand" :item="item" />

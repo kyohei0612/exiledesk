@@ -22,13 +22,13 @@ export const TREE_HIDDEN = new Set<string>([OMEN_KEY.sanctification, OMEN_KEY.bl
  * 閉じている間は前のまま出さない (S-20、10-31 朝オーナー決め 5 の B、エミュには残す)
  */
 const fluxHidden = (_key: string): boolean => false;
-/** ルーンはクラフト以外も消さず、エミュの棚と同じく畳んだ節に出す (S-20・S-31f、11-05 オーナー「いつでもルーンは展開して使えるように」) */
+/** ルーンはクラフト以外も消さず、エミュの棚と同じく畳んだ節に出す (S-20・hand E4、11-05 オーナー「いつでもルーンは展開して使えるように」) */
 /**
  * ヒネコラの髪束 (予見) は木の棚に出す。神のオーブは予見したアイテムの時だけ (予見を消す手、S-39・開発版だけ = FORESEE_ON。
  * 11-05 オーナー「神うって同じようにヒネコラしてどうループするのかって挙動みたら」)。ほかの所の神のオーブは今までどおり出さない (S-20)
  */
 const foreseeShown = (key: string, it: StageItem | null | undefined): boolean => (key === "hinekora" || (key === "divine" && !!it?.foreseen));
-/** 腐食のお告げは品をコラプトして先へ進めず、デイリーでは提出もできないので木の棚に出さない (S-20c、スイッチ treeNoPutrefaction、11-11 オーナー「腐食のオーブ消してあと。シミュでのカレンシー」) */
+/** 腐食のお告げは品をコラプトして先へ進めず、デイリーでは提出もできないので木の棚に出さない (hand A1、スイッチ treeNoPutrefaction、11-11 オーナー「腐食のオーブ消してあと。シミュでのカレンシー」) */
 const putrefyHidden = (key: string): boolean => key === OMEN_KEY.putrefaction;
 /** 錬金のオーブは木の棚に出さない = 新しく置けない (S-20d、スイッチ treeNoAlchemy、11-12 オーナー「錬金消してもいいけどなシミュ」。もう置いてある錬金の手は棚を通らずに開くので残る) */
 const alchemyHidden = (key: string): boolean => key === "alchemy";

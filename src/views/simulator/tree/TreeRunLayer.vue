@@ -14,7 +14,7 @@ import type { MergeLine } from "./tree-merge";
 import { tr } from "../../../i18n/lang";
 import { reportTreeBug } from "./TreeBugReport.vue";
 import { veilKeep } from "../../../services/simulator/tree/tree-veil";
-const sd = useSurfaceDoc(); // この描き面の木 (S-09c。面の外では今のタブの木)
+const sd = useSurfaceDoc(); // この描き面の木 (start A5。面の外では今のタブの木)
 /** 止まりの札に乗せた時、その人の MOD と来た道 (S-72) */
 /** 止まりの札の小窓は 1 行 (S-72f、スイッチ stuckOneLine。11-18 オーナー「止まりの説明絶対誰も理解できんし俺もできない。1行で」)。
  *  木の途中で行き先が無い止まり (印 bug) はサイトの不具合として要望へ促し、押すと木を付けた要望の窓を開く (「ツリー途中だからこれこそ関係なく要望へ送るボタンでしょ」) */

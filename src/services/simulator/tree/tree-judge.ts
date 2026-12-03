@@ -1,7 +1,7 @@
 /**
- * tree-judge.ts — 箱の判定は 2 つだけ (S-50b。10-29 オーナーの大本「箱の判定は箱に描いている中身で決める」「手ごとの特別扱いはしない」)。
+ * tree-judge.ts — 箱の判定は 2 つだけ (box A0。10-29 オーナーの大本「箱の判定は箱に描いている中身で決める」「手ごとの特別扱いはしない」)。
  * 中身 (S-60) = 狙いの組 (付いている完成形の狙い、段は完成形以上、☑ で付いた物) + 体 (tree-box-shape の bodyOf: 側ごとの外れの数と種類・✦ の側・レアリティ) (品質は見ない = 11-08 から、S-60b。下の frameKeyOf の説明)。
- * 箱の中身はその箱の見本 (S-74、箱に描いているカード) の実物から。道から足していく数え (heldSets・pathHelds・形の鍵) は使わない。
+ * 箱の中身はその箱の見本 (box D11、箱に描いているカード) の実物から。道から足していく数え (heldSets・pathHelds・形の鍵) は使わない。
  *   箱どうし fitsBox(from, to) = from の人が to へ行けるか (自動のつなぎ・同じ手なら戻る・まとめ・自動の ↩ の見直し・精査の戻り先・当たりの統合)
  *   人と箱 fitsItem(item, aimed, to) / boxesOf = この人のアイテムはその箱か、違えば中身の同じ箱 (回す時の行き先・消去の直線の止まり・精査の辿り)
  * ☑ で付いた狙い (aimed) はアイテムの実物ごとの印: 見本は見本の打ち方の順に、人は回した順に (当たりの箱に着いたらその札の MOD、消えたら外れる。☑ の無い手で付いた
@@ -36,12 +36,12 @@ import { RUNE_PREFIX } from "../../craft-stage/stage-runes";
 import { catalystTagOf } from "../sim-engine/hand-effect";
 
 /**
- * 箱の中身の狙いの組に入る札 = 完成形の狙い + 発現で選んだ置き石 (S-33) + 木の手で残したい MOD に ☑ した MOD (S-27b・S-33c、11-08)。
+ * 箱の中身の狙いの組に入る札 = 完成形の狙い + 発現で選んだ置き石 (hand F13) + 木の手で残したい MOD に ☑ した MOD (S-27b・hand G2、11-08)。
  * ☑ した完成形に無いエッセンスは、その後の箱でも ☑ の印のある人には狙い (消えたら「狙いが消えた」)。前は完成形の札だけで絞り、☑ しても外れに戻って
  * 「エッセンスが消えて外れが残った」と「外れが消えてエッセンスが残った」が同じ枠で合流した (11-08 オーナー「エッセンスかも扱い　残す方の挙動かなこれ」)
  */
 const contentAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(AIMS, doc, () => contentRaw(data, doc));
-/** 中身の狙いの組の鍵 (配置の覚え S-196j の木全体の鍵に入れる) */
+/** 中身の狙いの組の鍵 (配置の覚え run F11 の木全体の鍵に入れる) */
 export const contentAimsKey = (data: PatchData, doc: TreeDoc): string => JSON.stringify(contentAims(data, doc));
 // 単体で選んだ火・冷気・雷の札 (eleOne) もほかの MOD の札と同じく入れる (印は本物の modId、S-10h2 ⑧)。同じ印の札がもうあれば足さない
 const contentRaw = (data: PatchData, doc: TreeDoc): Aim[] => {
@@ -68,7 +68,7 @@ const keptOfTree = (data: PatchData, doc: TreeDoc): Aim[] => {
   return out;
 };
 /** アイテムに付いている名前の印になりうる MOD (完成形の狙い (段は完成形以上)・置き石・残したい MOD・木の手のエッセンス / 合金)。回す時の印の絞りも同じ物 (tree-run) */
-// ✦ の印の狙い (2 つ持ち) は当たりの札と同じ段で見る (S-10g、heldGoal = 品に ✦ があれば普通側の段)
+// ✦ の印の狙い (2 つ持ち) は当たりの札と同じ段で見る (start E14、heldGoal = 品に ✦ があれば普通側の段)
 // 完成形と同じ MOD の置き石も同じ MOD = 完成形の狙いの印 (別の札にしない、S-33n4・⑦ R8)
 // 印は札の印 (tree-ele-mark の markOf: 「いずれか」は自分の印 ele:<番号>、単体で選んだ火・冷気・雷もほかの MOD と同じ本物の modId、S-10h2 ⑧)。
 // 骨・発現の窓で火・冷気・雷を選んだ 3 つの当たりと外れは、それぞれの元素の印で別の中身 (11-24 オーナー r/itsZsY1o「普通枝が4つ分かれるはず」)
@@ -132,14 +132,14 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
   const ph = b.parent ? doc.boxes[b.parent]?.hand : null, base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => markOf(doc, a)), ...outsideAimed(data, doc, ph, prev, before), ...(revealKeepOn() && before && isWhittleHand(ph) && lvPart(doc.boxes[b.parent!]?.junkKey) === "lo" ? whittleAimed(data, doc, ph, prev, before) : [])] : prev); // (S-27e2、revealKeep) 「低い」の枠の削減で消えない狙い (whittleAimed の自動の残し) も残す。枠の無い箱は人ごとの外れの段で ☑ が変わるので候補の外 (outsideAimed) だけ (↩ で戻った人が止まった、11-29)
   if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add((ph && effectOf(ph.currency) === "fracture" ? undefined : eleFreeId(data, doc, a, base)) ?? markOf(doc, a)); // フラクチャーの当たりは MOD が増えないので ⑩ の空き番号を使わない (要望 c2f5c5fd)
-  // 「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)。
+  // 「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)。
   // 鍵は保存した箱と合わせるため modId のまま (「いずれか」は借りた元素) なので、読む時に印へ (keyMarkOf)
   if (b.out === "hit") for (const id of bothOf(b.junkKey)) base.add(keyMarkOf(doc, id, b));
   // 狙いが消えた・狙いが付いた の箱は付いた狙いも ☑ (S-27d、ズレ 9)
   if (b.out === "lost") for (const id of gotOf(b.junkKey)) base.add(keyMarkOf(doc, id));
   // 偶然付いた狙いの箱 (鍵 o:、S-21b) も付いた狙いを ☑ (鍵の札は「いずれか」の番号を持つ)
   if (ODD_OUTS.has(b.out)) for (const a of oddAimsOf(b.junkKey)) base.add(markOf(doc, a));
-  // 木の手のエッセンス / 合金で付けた完成形に無い MOD は、付いた時に名前の印 (カードで名前のまま、S-33c)。外れるのは後の残したい MOD の窓で選ばれなかった時だけ (上の keep)。
+  // 木の手のエッセンス / 合金で付けた完成形に無い MOD は、付いた時に名前の印 (カードで名前のまま、hand G2)。外れるのは後の残したい MOD の窓で選ばれなかった時だけ (上の keep)。
   // 11-08 オーナー「エッセンスと合金 一度付けた奴で名前がハズレＭＯＤになるのは残すを選択しなかった場合とかどうかね」
   // (スイッチ essKeep) ブリーチのエッセンス (鍵に modId が無い) も付けた MOD に名前の印 (essenceModsOf)
   const es = essenceModsOf(data, b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined);
@@ -170,7 +170,7 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
 export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string>, eleJunk = false): { keys: Set<string>; miss: MissAims; body: string } {
   // 完成形と同じ MOD の置き石もほかのネームドと同じ: 印ありは名前の印、印なしは外れ (S-33n3・S-33n4、⑦ R8)
   const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, goals);
-  const keys = new Set<string>(), dupN = new Map<string, number>(); // (S-60・S-27g) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
+  const keys = new Set<string>(), dupN = new Map<string, number>(); // (S-60・hand D14) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
   for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) { const mk = markOf(doc, g); if (keys.has(mk) && !m.unrevealed) { const n = (dupN.get(mk) ?? 1) + 1; dupN.set(mk, n); keys.add(`${mk}×${n}`); } keys.add(mk); } const w = g && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); if (g && m.abyssMark) keys.add(`${markOf(doc, g)}@${m.side === "prefix" ? "p" : "s"}`); } // (S-60) 名前の印のうちアビサルロードの紋章だけはどちらの側にも付く (E-52) ので「印@p」「印@s」も入れる = 側違いは別の中身 (r/P0faWp98)。(スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
   // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
@@ -180,7 +180,7 @@ export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed
   // 見本と違う人が止まり・保存→開き直しで木が変わった (R-06c、12-02)。名前を出すのは札だけ (tree-row-tags・tree-gone-tags)
   return { keys, miss, body: bodyOf(data, doc, it, eleJunk ? missAims(data, goals.filter((a) => !a.anyEle)) : miss) };
 }
-/** contentParts の ☑ の札 (aimed の付いた中身の狙い)。外れの付き方の鍵の数え (tree-way-key の wayFast、S-196l ⑥) が結果ごとに作り直さないように */
+/** contentParts の ☑ の札 (aimed の付いた中身の狙い)。外れの付き方の鍵の数え (tree-way-key の wayFast、run F11 ⑥) が結果ごとに作り直さないように */
 export const aimedGoalsOf = (data: PatchData, doc: TreeDoc, aimed: ReadonlySet<string>): Aim[] => aimedAims(data, doc, aimed);
 /** contentParts の外れの札 (体の数えの札 = ☑ の札) と同じ物 */
 export const contentMissOf = (data: PatchData, goals: readonly Aim[]): MissAims => missAims(data, goals);
@@ -285,11 +285,11 @@ export { looseKey, failRuneFreeAt, runeFreeAt, needsDesecrated, needsBoneFree, a
 import { runeCutAt, runesAt, keyAt, looseKey, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
 /** クラフト MOD を付ける手 (エッセンス・液化した感情) の箱か (クラフト MOD は 1 品 1 つ E-11h。クラフト MOD の外れを持つ人は打てないので、その数も合わせる、S-60d) */
 export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || kindOf(h.currency) === "emotion"); };
-/** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、S-201c) */
+/** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、run B3) */
 export const keyForBox = (doc: TreeDoc, to: string, k: string): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to), needsBoneFree(doc, to)));
 
 /** 見本の ☑ (見本の item ごと、木を替えて見本が作り直されたら別の物) */
-const AIMED = new WeakMap<StageItem, Map<string, ReadonlySet<string>>>(), aimedKey = (doc: TreeDoc, id: string): string => `${id}|${JSON.stringify([doc.memoAims ?? null, doc.eleAny ?? null])}`; // 見本の品は道の鍵で木をまたいで使い回す (S-71b) が ☑ は完成形でも変わるので、箱と完成形の狙いで覚える (11-29、前の木の ☑ を引いて止まった)
+const AIMED = new WeakMap<StageItem, Map<string, ReadonlySet<string>>>(), aimedKey = (doc: TreeDoc, id: string): string => `${id}|${JSON.stringify([doc.memoAims ?? null, doc.eleAny ?? null])}`; // 見本の品は道の鍵で木をまたいで使い回す (run F11) が ☑ は完成形でも変わるので、箱と完成形の狙いで覚える (11-29、前の木の ☑ を引いて止まった)
 /** 箱 id の seed 番目の見本の ☑ (始まりから見本の打ち方の順に) */
 export function sampleAimed(data: PatchData, doc: TreeDoc, id: string, seed: number): ReadonlySet<string> {
   const s = sampleOf(data, doc, id, seed);
@@ -309,7 +309,7 @@ export const copyOfSample = (copy: StageItem, sample: StageItem): StageItem => {
 /** 見本のアイテムの ☑ (sampleAimed で覚えた物。無ければ null)。カードの写しは元の見本で引く (前は引けずに道の当たりの組で数え、エッセンスの狙いが「外れ MOD」と出た、S-82。スイッチ boxShape) */
 export const aimedOfSample = (doc: TreeDoc, id: string, item: StageItem): ReadonlySet<string> | null => AIMED.get(COPY_OF.get(item) ?? item)?.get(aimedKey(doc, id)) ?? null;
 /**
- * カードの札が使う ☑。aimedOfSample は誰かが sampleAimed を呼んだ後しか引けない。組む間はつなぎを回さない (S-190) ので手を足した直後は誰も呼ばず、
+ * カードの札が使う ☑。aimedOfSample は誰かが sampleAimed を呼んだ後しか引けない。組む間はつなぎを回さない (run A0) ので手を足した直後は誰も呼ばず、
  * 札が道の数え (heldSets) へ落ち、狙いが消えた箱の下のカードで残っている狙いが全部「外れ MOD」と出た (S-27e)。ここで見本の順に引く
  */
 export function aimedOfCard(data: PatchData, doc: TreeDoc, id: string, item: StageItem): ReadonlySet<string> | null {
@@ -408,7 +408,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     const f = full(id);
     return f ? new Set([...f].map((k) => runesAt(doc, to, keyAt(k, d, c, a)))) : null;
   };
-  /** 箱の中身 (代表の品の枠 1 つ)。stop を渡すと、その中身で stop が真なら REJECTED を返す (覚えない、S-71b ⑲) */
+  /** 箱の中身 (代表の品の枠 1 つ)。stop を渡すと、その中身で stop が真なら REJECTED を返す (覚えない、run F11 ⑲) */
   const fullUntil = (id: string, stop?: (k: string) => boolean): ReadonlySet<string> | null | typeof REJECTED => {
     if (memo.has(id)) return memo.get(id)!;
     const f = frameAt(id), out = f ? new Set([f.key]) : null;
@@ -449,7 +449,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
         const f = lf || !lt ? null : frameAt(from);
         if (!f || (!lvFits(f.item, f.aimed, to) && !isWhittleHand(doc.boxes[to]!.hand))) return false;
       }
-      // to の中身に無い中身が from の見本に出たら、from の中身を作り切らずに違う枠 (同じ枠を探す自動の ↩ は、ほとんどの候補と最初の見本で違う。S-71b ⑲)
+      // to の中身に無い中身が from の見本に出たら、from の中身を作り切らずに違う枠 (同じ枠を探す自動の ↩ は、ほとんどの候補と最初の見本で違う。run F11 ⑲)
       // 失敗の箱へは刺さったルーンの組を見ずに比べる
       const rf = runeCutAt(doc, to), strip = (s: ReadonlySet<string> | null): ReadonlySet<string> | null => (s && rf ? new Set([...s].map(rf)) : s);
       const b = strip(contents(to));

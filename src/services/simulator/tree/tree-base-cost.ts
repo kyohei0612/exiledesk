@@ -4,7 +4,7 @@
  *
  * 比べるのは ✦ がちょうど 1 つの木だけ (フラクチャー済みから始められるのは ✦ 1 つの時だけ = S-13。✦ が 2 つ以上は白ベースからで、始めの値段は白のベース代 = use-tree の startChoice)。
  * ✦ の MOD = フラクチャーの狙い、ほかの始まりの MOD は何個でも狙いに入れ、費用に入るのは ✦ の反対側の 1 つ (一番得な物、マジックの枠は 1 つ = keep-compare)・
- * グレーターの道ならエッセンスと残す MOD だけ。ほか (✦ と同じ側・2 つ目から) は費用に入らない (S-44b)。エッセンスの MOD ならグレーターの道 (白から自作だけ)。
+ * グレーターの道ならエッセンスと残す MOD だけ。ほか (✦ と同じ側・2 つ目から) は費用に入らない (hand H11)。エッセンスの MOD ならグレーターの道 (白から自作だけ)。
  * 始め方 = フラクチャー済みを買う・4 MOD を買ってフラクチャー・白から自作 (増強の道 / グレーターの道)。白から自作は買う 2 つの高い方を超えたら道無し (③ と同じ、10-21)。
  * ベースの値段 (白・4 MOD・フラクチャー済み) は手入力の神、カレンシーは今の相場 (price、高貴建て)。結果は神
  */
@@ -46,7 +46,7 @@ export function treeBaseCost(data: PatchData, doc: TreeDoc, prices: TreeBasePric
   ];
   const c = startCalc({ data, item, itemLevel: doc.itemLevel, fracModId: fr.modId, fracMembers, allTargets: targets, targets, white: ex(prices.white), four: ex(prices.four), price, name });
   if (!c) return none(tr("計算できない形", "Can't calculate this shape"));
-  // 費用に入る始まりの MOD = 反対側の 1 つ (keep) か、グレーターの道のエッセンスと残す MOD。ほか (✦ と同じ側・2 つ目から) は入らない (S-44b)
+  // 費用に入る始まりの MOD = 反対側の 1 つ (keep) か、グレーターの道のエッセンスと残す MOD。ほか (✦ と同じ側・2 つ目から) は入らない (hand H11)
   // (費用に入る物は狙い = 始まりの MOD から選ばれるので、数の引き算で足りる)
   const costed = c.greater ? 1 + (c.greater.keep ? 1 : 0) : c.keep ? 1 : 0;
   const uncosted = Math.max(0, others.length - costed);

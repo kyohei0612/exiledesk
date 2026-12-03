@@ -1,7 +1,7 @@
 /**
  * tree-check.ts — ルート精査 = 最終チェック (2026-10-22 オーナー「今どこで止まるのか、今の状態で付くのかをチェック…穴がある所をエラー表記で」)。費用は出さない。
  * 11-11 から人を回さない (オーナー「んでまだ最終チェック何人か回してるよね。やめさせてくれ。普通に全枠2周して未設定やバグないかのチェックが最終チェックだ」
- * 「基本2週したら止まるかどうか分かるよな」、S-201 ②)。見るのは: 木のチェック (tree-frame-check = 打たずに代表の品で全部の枠を 1 周 + ↩ で着く形でもう 1 周。
+ * 「基本2週したら止まるかどうか分かるよな」、end A11 ②)。見るのは: 木のチェック (tree-frame-check = 打たずに代表の品で全部の枠を 1 周 + ↩ で着く形でもう 1 周。
  * 行き先の無い結果・打てない手・当たるまでが当たらない形)、0) 形の違う箱への戻り、1) 決めていない芽・MOD を選んでいない当たり、2) 完成に着かない道・抜けられない輪。
  * 前の 4) 5 人をエンジンで辿る・5) 30 人回す (10-22 靴を白紙から組んで足した物) と、押した後の試しの 30 人は外した
  */
@@ -54,7 +54,7 @@ const noDoneText = (): string => tr("完成の箱がまだありません。狙�
 /** 末端の無い木 (どの箱にも手か ↩ がある) の印の文。完成のボタンは手・↩ の無い箱にだけ出る (S-54) ので、外してから押す (F6、12-02) */
 const noDoneTipText = (): string => tr("完成の箱がまだありません。どの箱にも次の手か戻り先があるので、狙いがそろった箱の手か戻りを外して『完成』を押してください", "No finished box yet. Every box has a next step or a return, so remove the craft or return from a box with all targets and press Finish");
 /**
- * 「完成の箱が無い」の印 (S-89b・S-77・S-89c): 末端の箱 (手・戻り・完成の無い箱、スタートは除く) の当たり → ほかの末端に「完成の箱が無い」。
+ * 「完成の箱が無い」の印 (end A8・S-77・end A6): 末端の箱 (手・戻り・完成の無い箱、スタートは除く) の当たり → ほかの末端に「完成の箱が無い」。
  * 末端が無い木 (どの箱にも手か ↩ が付いた組み終わった木) は一番深い段の当たりの箱 (当たりが無ければ一番深い段の箱) に未設定 (open)「未設定: 完成にする箱が無い」
  * (前は末端が無いとスタートに落ちた、11-03 オーナー「フルでツリー作った後スタートが未設定ですなんて馬鹿な話ないだろ」・11-05「完成の箱がないなら末端に未設定を出すべきでは」)。
  * スタートしか無い木だけスタート
@@ -103,7 +103,7 @@ export function checkTree(data: PatchData, doc: TreeDoc): CheckIssue[] {
   const g = checkSteps(data, doc);
   for (;;) { const r = withTreeTune(doc, () => g.next()); if (r.done) return r.value; }
 }
-/** 精査の 30 人を穴チェックの走行に使い回す時の値段 (S-71b)。費用の上限は掛けないので、精査の結果は値段 0 の時と同じ */
+/** 精査の 30 人を穴チェックの走行に使い回す時の値段 (run F11)。費用の上限は掛けないので、精査の結果は値段 0 の時と同じ */
 export interface CheckPrice { price: (key: string) => number; startCost: number }
 /**
  * 最終チェック (呼ぶ側が「最終チェック中…」を先に出してから呼ぶ)。中身は checkTree と同じ。人は回さないので途中の進み (前の「5 人を辿る・30 人回す」) は無い
@@ -144,7 +144,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<never, CheckIssu
   const out: CheckIssue[] = [];
   for (const id of dead) out.push({ boxId: id, kind: "cantUse", text: tr("この手で付く狙いが無い (当たりの狙いはこのカレンシーでは付かない。当たるまで繰り返すと終わらないので、精査はここで止まる扱い)", "No target this craft can add (this currency can't add the hit's target; repeating would never end, so the check treats this box as a stop)") });
   const add = (boxId: string, kind: CheckKind, text: string, detail?: string): void => { if (!out.some((x) => x.boxId === boxId && x.kind === kind)) out.push({ boxId, kind, text, ...(detail ? { detail } : {}) }); };
-  // 木のチェック (S-201 ②): 打たずに配置の木を辿り、行き先の無い結果・代表で打てない手・完成の条件に届かない完成の箱
+  // 木のチェック (end A11 ②): 打たずに配置の木を辿り、行き先の無い結果・代表で打てない手・完成の条件に届かない完成の箱
   for (const x of holdDocSig(doc0, () => frameIssues(data, doc0), true)) add(x.boxId, x.kind, x.text);
   // 辿りの間は木を書き換えないので、畳み・段の数えは 1 回で覚える (flowScope。上限を掛けた写しは画面の木でないので覚えが効かなかった、12-03)
   return holdDocSig(doc, () => flowScope(doc, () => checkRest(data, doc, dead, out, add)), true);
@@ -152,7 +152,7 @@ function* checkSteps(data: PatchData, doc0: TreeDoc): Generator<never, CheckIssu
 function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out: CheckIssue[], add: (boxId: string, kind: CheckKind, text: string, detail?: string) => void): CheckIssue[] {
   const boxes = Object.values(doc.boxes);
   const aims = aimsOf(data, doc);
-  /** 判定 (戻り先の比べ・辿りの行き先はこれだけ、S-50b・S-73) */
+  /** 判定 (戻り先の比べ・辿りの行き先はこれだけ、box A0・run B1) */
   const J = judgeMemo(data, doc);
   /** 戻りの矢印の行き先 (形の合う箱へ = 行きうる全部、作り直し = 始まり) */
   const backTo = (id: string): string[] => {
@@ -166,7 +166,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
 
   // 0) 形の違う箱への戻り (10-26 オーナー「その選択肢が出てくるのは前提狙いMODの状態でなんかする時やろ」): 付いている狙いの組が違う人が行き先の箱に入り、
   // その箱の結果 (狙いが消えた など) が箱の形と合わなくなる。直すのは戻りの箱 (戻り先を同じ形の箱に)
-  // 戻り先と中身 (S-60) が違う戻りを「箱どうし」で 1 つに (つなぐ時と同じ規則、S-73)。全部消えてよい消去の直線の止まりも同じ
+  // 戻り先と中身 (S-60) が違う戻りを「箱どうし」で 1 つに (つなぐ時と同じ規則、run B1)。全部消えてよい消去の直線の止まりも同じ
   for (const b of boxes) {
     if (!b.back || b.back === MATCH || b.back === RESTART || !doc.boxes[b.back] || J.fitsBox(b.id, b.back)) continue;
     // 見本が作れない箱 (誰も着かない) は分からない扱い
@@ -235,7 +235,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
         stuckFix.add(b.id);
         const sideJa = side === "prefix" ? "プレフィックス" : "サフィックス", sideEn = side === "prefix" ? "prefix" : "suffix";
         // 名前は表 (S-33n9) の列「✦ で固定」: ネームドは名前、ネームレスは「外れ MOD」(名前も値も出さない、S-33n7。段 4 の洗い: 前は乱数の MOD の文を出した)
-        const fixedText = fixed.map((m) => rowVerdictOf({ data, doc, it: item, at: b.id, marks: null, scene: "fixed" }, m).kind === "named" ? eleDailyText(data, doc, m.modId, modText(m)) : tr("外れ MOD", "miss mod")); // デイリーの「いずれか」の木は元素の語を「いずれかの元素耐性」に (S-10h3 ③)
+        const fixedText = fixed.map((m) => rowVerdictOf({ data, doc, it: item, at: b.id, marks: null, scene: "fixed" }, m).kind === "named" ? eleDailyText(data, doc, m.modId, modText(m)) : tr("外れ MOD", "miss mod")); // デイリーの「いずれか」の木は元素の語を「いずれかの元素耐性」に (start E15 ③)
         add(b.id, "fixedFull", tr(`外れに数える固定された MOD (${fixedText.join("・")}) で${sideJa}の枠が足りず、完成の狙い ${want} つが入りきらない (固定は消せないので、この枝は完成できない)`, `Fixed (fractured) mods counted as misses (${fixedText.join(", ")}) leave too few ${sideEn} slots for the ${want} final target(s) (fractured mods can't be removed, so this branch can never finish)`));
         break;
       }
@@ -251,7 +251,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   // 完成の箱が 1 つも無い時の印 (前の「完成にしていない完成の箱 (unfinished) があれば止めない」は unfinished を作らなくなったので無い。12-03 死蔵の片付け)
   if (!done.length) {
     // スイッチ unsetMark: 印は原因の末端の箱に (手・戻り・完成の無い当たり → 無ければほかの末端の箱)。スタートには付けない、スタートしか無い時だけスタート
-    // (S-89b・S-77、10-28 深夜オーナー「末端の枠のせいだからスタートに出したら行かんでしょそもそも」「スタートの枠しかない時は勿論枠はあると思うが」)
+    // (end A8・S-77、10-28 深夜オーナー「末端の枠のせいだからスタートに出したら行かんでしょそもそも」「スタートの枠しかない時は勿論枠はあると思うが」)
     for (const x of noDoneMarks(doc)) add(x.boxId, x.kind, x.text);
   }
   const reach = new Set(boxes.filter((b) => b.done).map((b) => b.id));
@@ -283,8 +283,8 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
       else add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
     }
     else if (b.hand && b.outs.every((o) => !reach.has(o))) {
-      // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミス (S-201e)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる。
-      // 未設定でなく要確認 (輪・届かないと一緒に tree-confirm で道ごとに数える、S-201 ③)
+      // 狙い無しの振り直し・入れ替えの手 (カオスなど) は人のミス (run B5)。当たりの箱が出ず、打った後が同じ形の箱へ戻るだけになる。
+      // 未設定でなく要確認 (輪・届かないと一緒に tree-confirm で道ごとに数える、end A11 ③)
       if (b.hand.free && effectOf(b.hand.currency) === "swap") add(b.id, "noAimSwap", tr(`狙い無しの${nameOfKey(b.hand.currency, null)}は完成へ進まない (当たりの箱が出ない)。手を開いて狙う MOD に ☑ を付ける`, `${nameOfKey(b.hand.currency, null)} with no target never reaches a done box (no hit box). Open the craft and tick a target mod`));
       else add(b.id, "noDone", tr("この先は完成の箱へ一度も着かない", "Nothing below this ever reaches a done box"));
     }
@@ -293,7 +293,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   // 3) 完成の形の食い違い (完成の箱どうしで揃った狙いの数を比べる doneShape) は 11-07 にやめた: 完成の箱に着いた人はそのまま完成で、狙いの数を数え直さない (S-05)。木のチェックは止まりと輪だけ
 
   // 4) 5 人を辿る・5) 30 人回すは 11-11 にやめた (オーナー「んでまだ最終チェック何人か回してるよね。やめさせてくれ。普通に全枠2周して未設定やバグないかのチェックが最終チェックだ」
-  // 「基本2週したら止まるかどうか分かるよな」、S-201 ②)。人を回さず、頭の木のチェック (tree-frame-check = 代表の品で 1 周 + ↩ で着く形でもう 1 周) と 0)〜2) の形の見方だけ
+  // 「基本2週したら止まるかどうか分かるよな」、end A11 ②)。人を回さず、頭の木のチェック (tree-frame-check = 代表の品で 1 周 + ↩ で着く形でもう 1 周) と 0)〜2) の形の見方だけ
   return ranked(out);
 }
 

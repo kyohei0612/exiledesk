@@ -1,8 +1,8 @@
 /**
- * tree-recipe-v1.ts — 保存の形 v1 = 打ち方だけ (S-104〜S-109。10-29 オーナー「そしたら古いレシピでも使えるもんな。新旧システム導入しよう」)。
+ * tree-recipe-v1.ts — 保存の形 v1 = 打ち方だけ (S-104〜recipe D2。10-29 オーナー「そしたら古いレシピでも使えるもんな。新旧システム導入しよう」)。
  * 保存するのは木の前提 (TreeDoc の箱以外の欄) と、決めた箱ごとの「人の決め」(picks) だけ。結果の箱・自動の ↩・まとめ・位置は持たず、開くたびに
  * 今の決まりで組み直す (画面側 views/simulator/tree/tree-rebuild.ts)。決めは道の札 (S-106、⑦18 案 A) で箱に結ぶ。
- * 今の木 (schema 0〜2 の TreeDoc) から v1 への口は toRecipeV1 の 1 つだけ (S-108、⑦21 案 A。位置の読み替えは要らない)
+ * 今の木 (schema 0〜2 の TreeDoc) から v1 への口は toRecipeV1 の 1 つだけ (recipe D4、⑦21 案 A。位置の読み替えは要らない)
  */
 import { bothOf, boxAims, kindOfHand, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
 import { CATALYSING, effectOf } from "./tree-hands";
@@ -21,7 +21,7 @@ export interface RecipeOrphan { at: string; why: "gone" | "back" | "split" | "ch
 
 /**
  * 保存の形 v2 = v1 + 例のアイテム (S-200 ⑦・決め (c)): 箱ごとの代表の品 (箱のカード) を道の札で持つ。開く時は同じ配置の枝なら保存の例を代表にする (tree-frame)。
- * v1 は例が無いだけの同じ形 (1 段で読む、S-108)。例の無い古いレシピはその時だけ種 1 つで出し、次の保存から入れる。% は持たない (決め (d))
+ * v1 は例が無いだけの同じ形 (1 段で読む、recipe D4)。例の無い古いレシピはその時だけ種 1 つで出し、次の保存から入れる。% は持たない (決め (d))
  */
 export const RECIPE_V2 = "exiledesk-recipe/2";
 /** 例のアイテム = 代表の品からベースの欄 (始まりの品と同じ物) を抜いた物 */
@@ -52,7 +52,7 @@ export function childKeysOf(d: TreeDoc, id: string, key: string): Array<[string,
     return [[o, n > 1 ? `${k}~${n}` : k]];
   });
 }
-/** 箱 1 つの道の札 (親をたどる。見本の種にも使う = S-74、箱の id が組み直しで変わっても同じ見本) */
+/** 箱 1 つの道の札 (親をたどる。見本の種にも使う = box D11、箱の id が組み直しで変わっても同じ見本) */
 export function pathKeyOf(d: TreeDoc, id: string): string {
   const b = d.boxes[id];
   if (!b || !b.parent || id === "start") return id === "start" ? "s" : `?${id}`;
@@ -69,7 +69,7 @@ export function pathKeysOf(d: TreeDoc): Map<string, string> {
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 /**
- * 当たりの箱の ☑ (前の「どれか」は MOD ごとに分ける、⑦21)。「2 つとも付いた」箱 (鍵 a:、S-22d) の札は先頭の狙いだけなので、
+ * 当たりの箱の ☑ (前の「どれか」は MOD ごとに分ける、⑦21)。「2 つとも付いた」箱 (鍵 a:、hand C8) の札は先頭の狙いだけなので、
  * 組 (a:) にあってほかの当たりの箱に無い狙いも足す (S-10h2 ⑪: 偉大なる高貴でいずれか 2 本を ☑ すると ② は 1 本だけの箱が無く、☑ が ①① になって ② が落ちた)
  */
 function hitAimsOf(d: TreeDoc, b: TreeBox): Aim[] {
@@ -132,9 +132,9 @@ export function toRecipeV1(d0: TreeDoc): TreeDoc {
   for (const [id, at] of keys) {
     const b = d.boxes[id]!, p: RecipePick = { at };
     const viaPre = b.out === "pass" && !!b.parent && preChildOf(d, d.boxes[b.parent]!) === b;
-    // 消去の続きの自動の手 (S-28g、autoAnnul) は保存しない = 開く時に同じ決まりで作り直す
+    // 消去の続きの自動の手 (end D12、autoAnnul) は保存しない = 開く時に同じ決まりで作り直す
     const h = b.autoAnnul ? null : b.hand ?? b.handBack ?? null;
-    // 消去の続きの手も人の決め (11-04 S-190b。前は組み直しで自動で付くので保存しなかった = S-109 の 10)
+    // 消去の続きの手も人の決め (11-04 end D1。前は組み直しで自動で付くので保存しなかった = recipe D2 の 10)
     if (h && !viaPre) {
       const pass = b.hand ? preChildOf(d, b) : null;
       if (pass) { p.hand = clone(pass.hand!); p.pre = b.hand!.currency; p.aims = hitAimsOf(d, pass); } else { p.hand = clone(h); p.aims = b.hand ? hitAimsOf(d, b) : []; }
@@ -176,7 +176,7 @@ export function healRecipeV1(raw: Record<string, unknown>): TreeDoc {
   // 例のアイテムは札 → 品の形の物だけ (読めない物は捨てる。次に開いた時に種 1 つで出し直す = 決め (c))
   const ex = d.examples && typeof d.examples === "object" && !Array.isArray(d.examples) ? Object.fromEntries(Object.entries(d.examples).filter(([, v]) => !!v && typeof v === "object" && Array.isArray(v.prefixes) && Array.isArray(v.suffixes))) : {};
   if (Object.keys(ex).length) d.examples = Object.fromEntries(Object.entries(ex).map(([k, v]) => [divineHitKey(k), v])); else delete d.examples; // 例の札も神の目標以上を読み替え
-  // 消えた途中の狙いの鍵 x: (11-07 にやめた、S-33c) の付いた決めは x: を外した箱へ付ける。外して同じ所になった決めは先の物だけ (後の物は要確認へ)
+  // 消えた途中の狙いの鍵 x: (11-07 にやめた、hand G2) の付いた決めは x: を外した箱へ付ける。外して同じ所になった決めは先の物だけ (後の物は要確認へ)
   const seen = new Set<string>(), picks: RecipePick[] = [];
   for (const p of list.filter(ok)) {
     const q = { ...p, at: noOldKey(p.at), ...(p.back ? { back: noOldKey(p.back) } : {}) };

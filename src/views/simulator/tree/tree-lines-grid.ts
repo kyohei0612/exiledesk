@@ -11,7 +11,7 @@ const GAP = 10;
 /** 1 回折れるごとの重み (長さの px に足す。少しの遠回りより折れの少ない道) */
 const BEND = 240;
 
-/** 一番近い状態を取り出す山 (距離が同じなら先に入れた状態から = 配列を全部見る前の形と同じ順。S-71b) */
+/** 一番近い状態を取り出す山 (距離が同じなら先に入れた状態から = 配列を全部見る前の形と同じ順。run F11) */
 function nearHeap(): { push: (d: number, no: number, k: number) => void; pop: () => [number, number, number] | undefined } {
   const h: Array<[number, number, number]> = [];
   const less = (a: [number, number, number], z: [number, number, number]): boolean => a[0] < z[0] || (a[0] === z[0] && a[1] < z[1]);
@@ -40,7 +40,7 @@ export function gridRoute(s: P, e: P, boxes: readonly P[], x0: number, x1: numbe
   const xs = new Set<number>([s.x, e.x]), ys = new Set<number>([s.y, s.y + 27, e.y]);
   for (const b of boxes) { xs.add(b.x - GAP - 6); xs.add(right(b) + GAP + 6); ys.add(bottom(b) + 27); if (opt.tops !== false) ys.add(b.y - 24); }
   const X = [...xs].filter((x) => x >= x0 && x <= x1).sort((a, z) => a - z), Y = [...ys].sort((a, z) => a - z);
-  // その列・段にかかる箱だけを見る (同じ列・段を箱の数だけ何度も見ていた、S-71b ⑫)
+  // その列・段にかかる箱だけを見る (同じ列・段を箱の数だけ何度も見ていた、run F11 ⑫)
   const inCol = new Map<number, P[]>(), inRow = new Map<number, P[]>();
   const colOf = (x: number): readonly P[] => { let l = inCol.get(x); if (!l) inCol.set(x, (l = boxes.filter((b) => !(x <= b.x - GAP || x >= right(b) + GAP)))); return l; };
   const rowOf = (y: number): readonly P[] => { let l = inRow.get(y); if (!l) inRow.set(y, (l = boxes.filter((b) => !(y <= b.y - GAP || y >= bottom(b) + GAP)))); return l; };

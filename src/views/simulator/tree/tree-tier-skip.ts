@@ -1,5 +1,5 @@
 /**
- * tree-tier-skip.ts — 手の ☑ の狙いの段を 1 つずつ外す (S-38c、スイッチ tierSkip。オーナー 11-25「選んだボタンを押したら選んだ解除でおｋ→選んでない狙いボタンを押すとまたそこから↑のティアが自動で選ばれる」)。
+ * tree-tier-skip.ts — 手の ☑ の狙いの段を 1 つずつ外す (hand C15、スイッチ tierSkip。オーナー 11-25「選んだボタンを押したら選んだ解除でおｋ→選んでない狙いボタンを押すとまたそこから↑のティアが自動で選ばれる」)。
  * 外した段は狙いの skip (段の T) に入り、当て方はエンジンの skipTiers (tree-ele-any の aimTargetOf が渡す)。
  * 窓 (TreeVeilCheck) は押した段から次の狙いを nextSkipAim で決め、棚 (TreeHandShelf) は useTierSkips で ☑ の狙いを入れ替える。
  */

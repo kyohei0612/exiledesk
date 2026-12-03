@@ -1,5 +1,5 @@
 /**
- * tree-judge-link.ts — 木を組む時・回す時に、判定の 2 つ (tree-judge の箱どうし fitsBox・人と箱 routeOf) を呼ぶ所 (S-50b)。
+ * tree-judge-link.ts — 木を組む時・回す時に、判定の 2 つ (tree-judge の箱どうし fitsBox・人と箱 routeOf) を呼ぶ所 (box A0)。
  * 前の tree-shape の linkSameShape・sameHandReturn・sameHitsOf・linkShapeHit・pruneBacks・joinableShapeOf・settle / matchBox と同じ役で、
  * 比べは全部 Judge に任せる (形の鍵・道の狙いの組・体の比べは持たない)。手ごとの除外 (フラクチャー・カタリストの結果・カオスの外れを親へ) もしない (大本 2)
  */
@@ -23,7 +23,7 @@ const RESTART = "restart";
 export const depthOf = (doc: TreeDoc, id: string): number => { let n = 0; for (let b = doc.boxes[id]; b?.parent; b = doc.boxes[b.parent]) n++; return n; };
 /** 同じ中身の候補の決め手 = 木の並び (上の段 → 道の並び、削減の枠は 低い→同じ→高い → 箱の番号、S-50e の足し・tree-order)。前は段と箱の番号で、開き直すと行き先が入れ替わった */
 export const shallow = (doc: TreeDoc): ((x: string, y: string) => number) => treeOrder(doc);
-/** (スイッチ veilSame、S-51・S-51d) 骨の手の発現のさせ方 (発現させない / 発現させる) が違うか。違えば別の手 */
+/** (スイッチ veilSame、end D3・S-51d) 骨の手の発現のさせ方 (発現させない / 発現させる) が違うか。違えば別の手 */
 const veilDiff = (x: Hand, h: Hand): boolean => flag("veilSame" as Flag) && (x.veil ?? "") !== (h.veil ?? "");
 /** 同じ手 (辞書 sim-dict の 1 つの見方 = tree-model の sameHand)。sameKind = 発現のさせ方だけ見ない */
 const sameKind = (x: Hand | null | undefined, h: Hand): boolean => !!x && sameModelHand(x, h, false);
@@ -103,7 +103,7 @@ export function linkByContent(doc: TreeDoc, ids: readonly string[], j: Judge): v
   for (const id of ids) {
     const c = doc.boxes[id];
     if (!c || c.noAutoBack || c.hand || c.done || c.split || c.out === "branch" || c.out === "start" || netBox(c)) continue; // 「打てない」の枝 (S-33e2) は人が手を置く未設定の箱
-    // 外れの道も同じ枠なら自動でつなぐ (11-06 オーナー「同じ枠があったらその枠に打つカレンシーって決まってる」。前は人が手を決めた時の同じ枠探しだけ = S-190b)
+    // 外れの道も同じ枠なら自動でつなぐ (11-06 オーナー「同じ枠があったらその枠に打つカレンシーって決まってる」。前は人が手を決めた時の同じ枠探しだけ = end D1)
     // 人が付けた戻り・setHand の既定の戻り (外れが消えた → 外れの前の箱、自動の印つき) は pruneByContent が見直す
     if (c.back && c.back !== MATCH_BACK) continue;
     if (offByParent(doc, id, j)) continue;
@@ -124,7 +124,7 @@ export function sameHitsByContent(doc: TreeDoc, id: string, j: Judge): string[] 
   return Object.values(doc.boxes).filter((c) => c.id !== id && c.out === "hit" && !!c.aim && !c.back && !c.split && c.parent !== b.parent && !down.has(c.id) && j.fitsBox(id, c.id)).map((c) => c.id).sort(shallow(doc));
 }
 
-/** 同じ手なら戻る (S-51): 打つ前の箱か木の中の中身が同じ手のある箱 (どの種類の箱でも) と同じ手なら、その箱 (今の戻り先 → 親 → 浅い段の順)。自分と下は除く */
+/** 同じ手なら戻る (end D3): 打つ前の箱か木の中の中身が同じ手のある箱 (どの種類の箱でも) と同じ手なら、その箱 (今の戻り先 → 親 → 浅い段の順)。自分と下は除く */
 export function sameHandByContent(doc: TreeDoc, id: string, h: Hand, j: Judge): string | null {
   const b = doc.boxes[id];
   if (!b || b.out === "start" || b.split) return null;
@@ -163,7 +163,7 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
 /** 人の決めのある箱か (手・完成 / 失敗・人の ↩・分かれ目) */
 const decided = (b: TreeBox | undefined): boolean => !!b && (!!b.hand || !!b.done || (!!b.back && !b.autoBack) || !!b.split);
 /**
- * まとめられる箱 from の下の人の決めを、幹 to の下の同じ道 (結果の札が同じ) で決めの無い箱へ移す (S-50f、11-10)。決めのある箱は上書きしない。
+ * まとめられる箱 from の下の人の決めを、幹 to の下の同じ道 (結果の札が同じ) で決めの無い箱へ移す (end D1、11-10)。決めのある箱は上書きしない。
  * 同じ中身の箱なので下の結果の箱も同じ。前は幹へまとめると from の下の決めが消え、幹の下の同じ箱が未設定で止まった
  * (手袋 r1: 削減の枠「高い」の下の消去の先の決めが「同じ」側へまとめた時に消え、保存して開き直すと 100 人中 86 人が止まった)
  */
@@ -188,14 +188,14 @@ export function graftDecided(doc: TreeDoc, from: string, to: string): void {
     } else if (mb.hand && cb.hand && sameHand(mb.hand, cb.hand)) graftDecided(doc, c, mate);
   }
 }
-/** 箱 x の手と下を消して自動の ↩ to (同じ手なら選んだ手を handBack に持つ = S-51)。x の下の人の決めは幹の同じ道へ移す (graftDecided) */
+/** 箱 x の手と下を消して自動の ↩ to (同じ手なら選んだ手を handBack に持つ = end D3)。x の下の人の決めは幹の同じ道へ移す (graftDecided) */
 function foldInto(doc: TreeDoc, x: string, to: string): void {
   const b = doc.boxes[x]!, h = b.hand!, same = sameHand(doc.boxes[to]?.hand, h), auto = !!b.autoAnnul;
   if (same) graftDecided(doc, x, to);
   clearHand(doc, x);
   setBack(doc, x, to);
   b.autoBack = true;
-  // 自動の消去 (S-28g) は人の選んだ手ではないので控えにしない (控えは保存されて、開き直すと人の消去になった)
+  // 自動の消去 (end D12) は人の選んだ手ではないので控えにしない (控えは保存されて、開き直すと人の消去になった)
   if (same && !auto) b.handBack = { ...h };
 }
 /**
@@ -213,12 +213,12 @@ export function foldToTrunks(doc: TreeDoc, judge: () => Judge): boolean {
   }
   return changed;
 }
-/** 手を決めた箱 id のまわりだけ (S-51d を手を決めた時に、S-51c と同じ所): id に幹があれば id を、無ければ id を幹にする深い箱をまとめる */
+/** 手を決めた箱 id のまわりだけ (S-51d を手を決めた時に、end D4 と同じ所): id に幹があれば id を、無ければ id を幹にする深い箱をまとめる */
 export function foldAround(doc: TreeDoc, id: string, judge: () => Judge): void {
   const tk = trunkOf(doc, id, judge());
   if (tk) { foldInto(doc, id, tk); liftToShallow(doc, judge); return; }
   for (let n = 0; n < 64; n++) {
-    // (S-196l ④) 幹が id になるのは id に手があり b が id と同じ枠の時だけ (trunkOf の篩いの一部) なので、先に見て木全体の幹探しを省く
+    // (run F11 ④) 幹が id になるのは id に手があり b が id と同じ枠の時だけ (trunkOf の篩いの一部) なので、先に見て木全体の幹探しを省く
     const j = judge(), idHand = !!doc.boxes[id]?.hand;
     const x = Object.values(doc.boxes).find((b) => b.id !== id && idHand && !!b.hand && j.fitsBox(b.id, id) && trunkOf(doc, b.id, j) === id);
     if (!x) break;
@@ -228,7 +228,7 @@ export function foldAround(doc: TreeDoc, id: string, judge: () => Judge): void {
 }
 
 /**
- * 幹はいつも浅い段 (S-51e、スイッチ trunkShallow): 手のある箱 id より木の並びで前にある、同じ枠の手の無い箱 (浅い方)。
+ * 幹はいつも浅い段 (end D4、スイッチ trunkShallow): 手のある箱 id より木の並びで前にある、同じ枠の手の無い箱 (浅い方)。
  * id からその箱への ↩ が自動の ↩ の決まりで付けられる物だけ (autoTargets と同じ守り = 輪・カタリスト・S-50g)。当たりの道の箱から道の外の箱へは移さない (S-142r)
  */
 function shallowOpenOf(doc: TreeDoc, id: string, j: Judge): string | null {
@@ -240,7 +240,7 @@ function shallowOpenOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const open = (t: TreeBox): boolean => !t.hand && !netBox(t) && !t.done && !t.split && !t.noAutoBack && !t.seen && !t.merged && (!t.back || (t.back === id && !!t.autoBack)) && t.out !== "start" && t.out !== "pass" && t.out !== "branch";
   return Object.values(doc.boxes).filter((t) => t.id !== id && open(t) && !below.has(t.id) && cmp(t.id, id) < 0 && !(ip && onPath(id) && !onPath(t.id)) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort(cmp)[0] ?? null;
 }
-/** 箱 y の手と下の枝を x へそのまま移し、y を自動の ↩ x にする (S-51e)。y へ ↩ していた箱は x へ */
+/** 箱 y の手と下の枝を x へそのまま移し、y を自動の ↩ x にする (end D4)。y へ ↩ していた箱は x へ */
 function liftInto(doc: TreeDoc, y: string, x: string): void {
   const yb = doc.boxes[y]!, xb = doc.boxes[x]!, h = yb.hand!;
   for (const o of Object.values(doc.boxes)) if (o.back === y) o.back = x;
@@ -259,7 +259,7 @@ function liftInto(doc: TreeDoc, y: string, x: string): void {
 /** 開いた時の組み直しで保存の手を置き直している木 (その間は移さず、組み直しの終わりに 1 回。途中で移すと、まだ置き直していない下の保存の手が行き先を失った) */
 const liftHeld = new WeakSet<TreeDoc>();
 export function holdLift(doc: TreeDoc, on: boolean): void { if (on) liftHeld.add(doc); else liftHeld.delete(doc); }
-/** 木全体で、手のある箱の手と下を浅い段の手の無い同じ枠の箱へ移す (S-51e)。S-51d の幹のまとめの後に呼ぶ。移したら true */
+/** 木全体で、手のある箱の手と下を浅い段の手の無い同じ枠の箱へ移す (end D4)。S-51d の幹のまとめの後に呼ぶ。移したら true */
 export function liftToShallow(doc: TreeDoc, judge: () => Judge): boolean {
   if (liftHeld.has(doc)) return false;
   let changed = false;
@@ -273,7 +273,7 @@ export function liftToShallow(doc: TreeDoc, judge: () => Judge): boolean {
   return changed;
 }
 
-/** 手を決めるたびに自動の ↩ を全部「箱どうし」で見直す (合わない物は外して未設定、S-50b)。人が付けた ↩ は触らない。外したら true */
+/** 手を決めるたびに自動の ↩ を全部「箱どうし」で見直す (合わない物は外して未設定、box A0)。人が付けた ↩ は触らない。外したら true */
 export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
   let changed = false;
   for (const b of Object.values(doc.boxes)) {
@@ -281,7 +281,7 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
     if (!b.autoBack || !b.back || b.seen || b.back === MATCH_BACK || b.back === RESTART || !doc.boxes[b.back]) continue;
     // 低ティアの箱の隣の外れと同じ扱いの ↩ (S-33g ④、tree-low-tier-sync の fillLike) も中身で見直さない (A を名前で持つので外れの箱と中身が合わない)
     if (b.out === "blocked" && b.junkKey?.startsWith("lt:")) continue;
-    // (スイッチ joinChainFix、S-50h) 手の無い箱へ付けた自動の ↩ (idealJoin の openTrunk) は、その箱が後で自分も ↩ を持ったら選び直す。
+    // (スイッチ joinChainFix、end D2) 手の無い箱へ付けた自動の ↩ (idealJoin の openTrunk) は、その箱が後で自分も ↩ を持ったら選び直す。
     // そのままだと ↩ を鎖でたどり、自分の親 (idleLoop で外れる箱) へ着いて輪になった (r/VK1opGjg: 紋章の後にルーンを刺した箱 b88 → b87 → b83 = ルーンの箱)
     const tb = doc.boxes[b.back]!;
     if (!b.handBack && !tb.hand && !!tb.back) {
@@ -291,7 +291,7 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
       changed = true;
       continue;
     }
-    // 人が同じ手を選んで戻った箱 (S-51、handBack) は輪でも人の決めなので外さない。同じ枠の候補が 2 つ以上でも外さない (戻り先はいつも 1 つ、S-52b 11-08 夜)
+    // 人が同じ手を選んで戻った箱 (end D3、handBack) は輪でも人の決めなので外さない。同じ枠の候補が 2 つ以上でも外さない (戻り先はいつも 1 つ、S-52b 11-08 夜)
     if (j.fitsBox(b.id, b.back) && (!!b.handBack || (j.playsAt(b.id, b.back) && !qualityBetween(doc, b.id, b.back, j))) && (!!b.handBack || !idleLoop(doc, b.id, b.back, j))) continue; // 打てるか・カタリストを挟む上の箱も autoTargets と同じに見直す (11-17)
     b.back = null; delete b.autoBack; delete b.merged;
     changed = true;

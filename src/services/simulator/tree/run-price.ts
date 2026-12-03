@@ -16,10 +16,10 @@ export function runPrice(priceOf: (key: string) => number): (key: string) => num
 /** runPrice が返した (相場から引く) 値段。台本の「1 手 1 神」などの値段では鏡の相場が意味を持たないので見分ける */
 const MARKET = new WeakSet<(key: string) => number>();
 
-/** 相場が取れない時の 1 人の打ち止め (神、S-71。11-11 までの固定の値) */
+/** 相場が取れない時の 1 人の打ち止め (神、run C6。11-11 までの固定の値) */
 export const CAP_DIV_FALLBACK = 2000;
 /**
- * 1 人の打ち止め (神) = カランドラの鏡 2 個分 (S-71、11-11 オーナー「2ミラー分の試行回数してもいいと思うけど、現在の価値で毎回直して」)。
+ * 1 人の打ち止め (神) = カランドラの鏡 2 個分 (run C6、11-11 オーナー「2ミラー分の試行回数してもいいと思うけど、現在の価値で毎回直して」)。
  * price は神建て (runPrice の返り)。回すたびに今の相場で数え直す。鏡の相場が無い (0・数でない) 時は CAP_DIV_FALLBACK
  */
 export function capDivOf(price: (key: string) => number): number {

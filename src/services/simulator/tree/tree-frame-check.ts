@@ -1,7 +1,7 @@
 /**
- * tree-frame-check.ts — 最終チェックの木のチェック (S-201 ②、11-06 オーナー「全パターン通しで1回回してみてループするところないかとかのチェックを最終チェックにしたらいいんじゃね…何人とかじゃなくてツリーのチェックって名目で」)。
+ * tree-frame-check.ts — 最終チェックの木のチェック (end A11 ②、11-06 オーナー「全パターン通しで1回回してみてループするところないかとかのチェックを最終チェックにしたらいいんじゃね…何人とかじゃなくてツリーのチェックって名目で」)。
  * 打たずに配置の木 (tree-frame の代表の品と枝) を 1 回辿って、精査の人が通らなかった所も箱ごとに出す: 行き先の無い結果・代表の品で打てない手・完成の箱の代表が完成の条件に届かない。
- * 輪・完成に着かない道は精査の 2) (矢印を逆に辿る) がもう見ている。11-11 から最終チェックは人を回さずこれと精査の形の見方だけ (S-201 ②)。前の 30 人を残していた間の書き置き: 精査で確かめられない物 (行き先の無い結果・完成の条件) は合格を止めない知らせ (frameMiss・frameDone) だった。12-03 から frameMiss も未設定に数え合格を止める (sim-rules-end A8 ⚠3 決)
+ * 輪・完成に着かない道は精査の 2) (矢印を逆に辿る) がもう見ている。11-11 から最終チェックは人を回さずこれと精査の形の見方だけ (end A11 ②)。前の 30 人を残していた間の書き置き: 精査で確かめられない物 (行き先の無い結果・完成の条件) は合格を止めない知らせ (frameMiss・frameDone) だった。12-03 から frameMiss も未設定に数え合格を止める (sim-rules-end A8 ⚠3 決)
  */
 import { mulberry32, type PatchData } from "../../craft-stage/engine";
 import { frameOfDoc } from "./tree-frame"; import { runeSkip } from "./tree-rune-held";
@@ -17,11 +17,11 @@ export interface FrameIssue { boxId: string; kind: "frameMiss" | "cantUse" | "fr
 
 /**
  * 箱の代表の品に打てない手の理由 (エンジンが断る手。打てるなら null)。お告げが効かないだけ (打てば進む) は精査と同じく打てる扱い。
- * 開いた時の組み直しは保存の手を打てるか見ずに置き直すので、箱にも出す (S-107c、11-07 ブラック 54 の頼み 7: 手袋の木の左の道のプリズム)
+ * 開いた時の組み直しは保存の手を打てるか見ずに置き直すので、箱にも出す (recipe E15、11-07 ブラック 54 の頼み 7: 手袋の木の左の道のプリズム)
  */
 export function cantHandOf(data: PatchData, doc: TreeDoc, id: string): string | null {
   const b = doc.boxes[id], f = b?.hand ? frameOfDoc(data, doc).frames.get(id) : undefined;
-  if (!b?.hand || !f || f.note || runeSkip(data, f.item, b.hand.currency)) return null; // もう刺さったルーンの手は素通り (S-60g3、tree-rune-held)
+  if (!b?.hand || !f || f.note || runeSkip(data, f.item, b.hand.currency)) return null; // もう刺さったルーンの手は素通り (box D7、tree-rune-held)
   const why = handProblem(data, f.item, b.hand);
   if (why && !playHand(data, f.item, { ...b.hand, repeat: null }, mulberry32(1)).applied) return why;
   // デイリーの確定フラクチャーが置けない品 (選んだ MOD が無い・冒涜で付いた) に残っている手 = 直す前に置いた木を開いた時 (S-43a)
@@ -50,14 +50,14 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
   // 代表のほかの形 (↩ で着く人・外れが狙いの系統を塞いでいる枝 = S-200 ② の (g)) で手が打てない・当たるまでが当たらない
   for (const c of fr.cant) {
     if (!doc.boxes[c.box]) continue;
-    // 代表の品でも打てない箱は、その理由 (下の cantHandOf、S-107c2 のルーンの一言つき) を先に出す
+    // 代表の品でも打てない箱は、その理由 (下の cantHandOf、recipe E16 のルーンの一言つき) を先に出す
     if (c.why === "cant" && cantHandOf(data, doc, c.box)) continue;
     add({ boxId: c.box, kind: "cantUse", text: c.why === "noHit"
       ? tr("この形では当たるまで打っても当たらない (外れが狙いの系統を塞いでいる・狙いが ☑ 無しで付いているなど。回すとここで止まる)", "Repeating this craft never hits in this shape (a miss blocks the target's family, or the target is on without ☑; runs stop here)")
       : tr("この箱へ来る形の一部で手が打てない (外れが狙い・エッセンスの系統を塞いでいるなど。回すとここで止まる)", "Some shapes reaching this box can't use the craft (a miss blocks the target's or essence's family; runs stop here)") });
   }
   // 1 つの箱に中身 (枠) の違う形が着く = 結果を分けきれていない (S-27d (ア)、11-11 ごめんね 41 人)。合格を止める (tree-check の blocksRun。最終チェックでは要確認、tree-confirm の ONE)
-  // スイッチ treeEndNoMix (S-201b): 終わりの箱 (② 用語の「戻る箱の表」= 完成 / 失敗の印の箱と、完成 / 失敗の箱へ戻るだけの戻る箱。下に手も分かれ目も無い) は、
+  // スイッチ treeEndNoMix (run B2): 終わりの箱 (② 用語の「戻る箱の表」= 完成 / 失敗の印の箱と、完成 / 失敗の箱へ戻るだけの戻る箱。下に手も分かれ目も無い) は、
   // 混ざってもその先で打つ手が無く止まらないので出さない (未設定に数えない。完成の箱へ戻る箱は F5、12-02)
   const endBox = (id: string): boolean => { const b = doc.boxes[id]; if (!b || b.hand || b.split) return false; if (b.done) return !b.back; const to = b.back ? drawnBackOf(doc, id) : null; return !!(to && doc.boxes[to]?.done && !doc.boxes[to]?.hand); };
   for (const id of fr.mixed) if (doc.boxes[id] && !endBox(id)) add({ boxId: id, kind: "frameMix", text: tr("この箱に中身の違う形の人が着く (結果が 2 通り以上なのに箱が 1 つ。下の手が片方の形にしか合わないと止まる)", "Runs with different contents arrive at this box (two or more outcomes share one box; the next craft may fit only one of them)") });

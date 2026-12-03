@@ -2,7 +2,7 @@
  * tree-run-retry.ts — 100 人回しの 1 人分の乱数の列と、予期せぬ狙い MOD で止まった人のやり直し (S-33g ②、スイッチ goalRetry)。
  * オーナー 11-16「予期せぬで止まったらそのルートはカウントには残すけどやり直してもっかい最初から挑戦にしたら損した感じにならんでしょ」「やり直しはおすすめで」
  * (おすすめ = 1 人 10 回まで (goalRetryMax、sim-tree.md と同じ)、超えたら止まりで終わり。100 人回しではやり直す前に使った費用は足さない = 最後の 1 回分だけ (S-33g ③)。
- * 足すのは 1 人目の作り直し (firstTryRun、S-72c) だけ)。tree-run.ts が 500 行に届いたので分けた。
+ * 足すのは 1 人目の作り直し (firstTryRun、end E2) だけ)。tree-run.ts が 500 行に届いたので分けた。
  */
 import { mulberry32 } from "../../craft-stage/engine";
 import { pathKeyOf } from "./tree-run-path";
@@ -70,7 +70,7 @@ const addFracRedo = (a: RetryPart["fracRedo"], b: RetryPart["fracRedo"]): NonNul
  * 止まった前の挑戦 prev とやり直した挑戦 next を 1 人分にする。止まった所は retried に残す。
  * 100 人回し (S-33g ③): やり直しは費用に入れない = 費用・使った物・通った道・作り直し・確定フラクチャーは最後の 1 回分だけ
  * (11-30 オーナー「フラクチャーに関してもやり直しは費用に含めない」「２はやっていいね 絶対おかしいからね」)。
- * keep = 1 人目の挑戦 (S-72c) は前のとおり足す (作り直しの回数・打ち止めの神に数える)
+ * keep = 1 人目の挑戦 (end E2) は前のとおり足す (作り直しの回数・打ち止めの神に数える)
  */
 export function mergeRetry<P extends RetryPart>(prev: P, next: P, keep = false): P {
   const stop = { ...(prev.goalAt ? { goalAt: prev.goalAt } : {}), ...(prev.essAt ? { essAt: prev.essAt } : {}), ...(prev.ltAt ? { ltAt: prev.ltAt } : {}), ...(prev.oddWhat ? { oddWhat: prev.oddWhat } : {}) };
@@ -87,7 +87,7 @@ export function mergeRetry<P extends RetryPart>(prev: P, next: P, keep = false):
 }
 
 /**
- * 1 人目の挑戦 (S-72c): 予期せぬ狙い MOD で止まったら最初から作り直す (11-16 オーナー「1人目も予期せぬなら作り直しで」)。
+ * 1 人目の挑戦 (end E2): 予期せぬ狙い MOD で止まったら最初から作り直す (11-16 オーナー「1人目も予期せぬなら作り直しで」)。
  * 100 人のやり直しの上限 (goalRetryMax) は無く、足した費用が打ち止めの神 (capDiv) を超えるか作り直しが手の上限 (capSteps) 回に届いたら打ち止め。one は 1 回分 (同じ乱数の列の続き)
  */
 export function firstTryRun<P extends RetryPart>(one: () => P, capDiv: number, capSteps: number): P {

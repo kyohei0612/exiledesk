@@ -13,7 +13,7 @@ import { syncLowTier } from "./tree-low-tier-sync";
 export function clearHandAt(d: TreeDoc, id: string): void {
   const p = d.boxes[id]?.parent ?? null;
   // 自動の消去の続きの途中の箱の手を人が消したら、その箱は空きのまま残す (自動の消去を足し直さない。上の自動と横の結果の箱の自動はそのまま。
-  // S-28g ⑤ カ、スイッチ treeNoAnnulAuto。11-12 オーナー「今自動ルートの途中の結果を修正したい時、消去が全部消えちゃうから途中から手動で消して枝決めれるようにして自動処理しても」)
+  // end D12 ⑤ カ、スイッチ treeNoAnnulAuto。11-12 オーナー「今自動ルートの途中の結果を修正したい時、消去が全部消えちゃうから途中から手動で消して枝決めれるようにして自動処理しても」)
   const wasAuto = !!d.boxes[id]?.autoAnnul;
   resetBackers(d, id, null); // この箱へ同じ手で戻っていた控えも捨てる (S-57)
   clearHand(d, id);

@@ -136,7 +136,7 @@ export function aimModHit(data: PatchData, m: StageMod, a: AimLike, low: boolean
   if (low) { const r = lowHitOf(data, a, m.modId, m.tierIndex); if (r !== null) return r; }
   const want = data.mods.get(a.modId), got = data.mods.get(m.modId);
   if (!want || !got || !sharesFamily(want, got) || got.text !== want.text) return false;
-  return tierNoOf(m) <= a.tier && !a.skip?.includes(tierNoOf(m)); // 外した段は当たりでない (S-38c)
+  return tierNoOf(m) <= a.tier && !a.skip?.includes(tierNoOf(m)); // 外した段は当たりでない (hand C15)
 }
 
 // ── ③ 「いずれか」で数える狙いの割り当てと、狙いの全部 (デイリーの完成 D-06c・D-35b) ──
@@ -167,7 +167,7 @@ export function unmetAims<A extends AimLike>(data: PatchData, mods: readonly Sta
 }
 
 /**
- * (スイッチ eleStack、S-08l・E-73a) 狙いと品の MOD を 1 対 1 に割り当て、埋まらない狙いを返す (1 つの MOD は狙い 1 つだけ満たす)。
+ * (スイッチ eleStack、start D6・E-73a) 狙いと品の MOD を 1 対 1 に割り当て、埋まらない狙いを返す (1 つの MOD は狙い 1 つだけ満たす)。
  * フラックスで同じ元素耐性が並ぶ品は、同じ狙いが n 行あれば MOD も n 個要る。割り当ては増やせる道を探す形 (段の入れ子に頼らず、狙いの並びで答えが変わらない)
  */
 function oneToOne<A extends AimLike>(mods: readonly StageMod[], aims: readonly A[], fits: (m: StageMod, a: A) => boolean): A[] {

@@ -24,7 +24,7 @@ export interface StageReplayCtx {
   itemLevel: Ref<number>;
   seed: Ref<number>;
   startMods: Ref<Force[]>;
-  /** 札のとおりに置いた始めの状態 (S-211c)。ある時は手順の start にそのまま書く */
+  /** 札のとおりに置いた始めの状態 (view G5)。ある時は手順の start にそのまま書く */
   startPlaced: Ref<StartSpec | null>;
   omens: Ref<string[]>;
   held: Ref<string | null>;

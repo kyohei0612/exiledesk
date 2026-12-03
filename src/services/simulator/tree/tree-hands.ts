@@ -15,7 +15,7 @@ export const isFluxHand = (key: string): boolean => !isRuneHand(key) && actionCl
 /** 手の窓に ☑ を出さず、当たりの箱を選ばない確定の手 (ルーン S-31e・フラックス S-31h。フラックスはスイッチ treeFlux の間だけ) */
 export const isFixedHand = (key: string): boolean => isRuneHand(key) || isFluxHand(key);
 
-/** 乱数で MOD が 1 つ付く普通の手 (変成・増強・王者・高貴・カオス、上級・完全も)。手の窓の「狙いの MOD を足す」を出す手 (S-33f、スイッチ handAddAim) */
+/** 乱数で MOD が 1 つ付く普通の手 (変成・増強・王者・高貴・カオス、上級・完全も)。手の窓の「狙いの MOD を足す」を出す手 (hand C14、スイッチ handAddAim) */
 const RANDOM_ADD: ReadonlySet<string> = new Set(["transmute", "augment", "regal", "exalt", "chaos"]);
 export const addsRandomMod = (key: string | null | undefined): boolean => !!key && RANDOM_ADD.has(kindOf(key));
 
@@ -49,7 +49,7 @@ export const TREE_CATALYSTS: readonly string[] = CATALYSTS.map((c) => `catalyst_
  *   remove = 消すだけ (消す) / swap = レアリティを変えずに消して乱数で付ける (remove + add = カオス) / add = それ以外 (付ける・錬金・発現・感情・性質・値)
  */
 export type CurrencyEffect = "quality" | "essence" | "swap" | "remove" | "fracture" | "add";
-// (S-196l ⑤) 手の働きは鍵だけで決まる (部品の表は動かない) ので鍵ごとに 1 回だけ引く。前は自動の ↩ の候補探しなどで先祖の箱ごとに部品を引き直していた
+// (run F11 ⑤) 手の働きは鍵だけで決まる (部品の表は動かない) ので鍵ごとに 1 回だけ引く。前は自動の ↩ の候補探しなどで先祖の箱ごとに部品を引き直していた
 const effects = new Map<string, CurrencyEffect>();
 export function effectOf(key: string): CurrencyEffect {
   let e = effects.get(key);

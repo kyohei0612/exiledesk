@@ -13,8 +13,8 @@ import { offByParent } from "./tree-judge-link";
 /** まとめる結果の箱 (外れ・打った後・外れが消えた・狙いが消えた、S-66) */
 const OPEN_JUDGE: ReadonlySet<OutKind | "start"> = new Set(["junk", "any", "junkGone", "lost"]);
 /**
- * a が木の並びで b より前か (上の段・同じ段は道の並び、S-66・S-140)。並びは S-50f の treeOrder (作った順ではない)。
- * 前は各段の親の結果の何番目か (outs の並び) で、削減の手前の枠 (S-65c) は開くたびに 高い・低い・同じ の並びが変わり、まとめ先が入れ替わった (S-50f)
+ * a が木の並びで b より前か (上の段・同じ段は道の並び、S-66・S-140)。並びは end D1 の treeOrder (作った順ではない)。
+ * 前は各段の親の結果の何番目か (outs の並び) で、削減の手前の枠 (S-65c) は開くたびに 高い・低い・同じ の並びが変わり、まとめ先が入れ替わった (end D1)
  */
 export const placedBefore = (doc: TreeDoc, a: string, b: string): boolean => a !== b && treeOrder(doc)(a, b) < 0;
 const byPlace = (doc: TreeDoc): ((a: string, b: string) => number) => treeOrder(doc);

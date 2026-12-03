@@ -31,7 +31,7 @@ import WebFooter from "../../web/WebFooter.vue";
 import { flag, type Flag } from "../../web/release-flags";
 
 const t = useTree();
-/** シミュの見るだけの幅 (S-94d): できるのは 開く・URL をコピー・URL を貼って開く・消すだけ */
+/** シミュの見るだけの幅 (view F4): できるのは 開く・URL をコピー・URL を貼って開く・消すだけ */
 const viewWidth = useViewOnly();
 const view = computed(() => viewWidth.value);
 const baseName = (r: TreeRecipe): string => tr(jaTypeName(r.tree.base), r.tree.base);
@@ -65,14 +65,14 @@ const arm = useArmed();
 
 /** レシピを開く。今の木が作りかけなら 3 択 (保存して進む = 今の木を保存してから開く、10-26 オーナー) */
 function open(r: TreeRecipe): void {
-  if (t.focusRecipeTab(r.id)) { openTreePage(); return; } // ほかのタブで開いていればそのタブへ (S-09 ②)
+  if (t.focusRecipeTab(r.id)) { openTreePage(); return; } // ほかのタブで開いていればそのタブへ (start A3 ②)
   if (dirty.value && currentTreeRecipeId.value !== r.id) { askLeave(() => openNow(r), () => void quickSave()); return; }
   openNow(r);
 }
 function openNow(r: TreeRecipe): void {
   simOp("open-recipe");
   track("tree-recipe:open");
-  noteOpenFrom(currentTreeRecipeId.value); // 開いた直後の 1 つ戻すで今のレシピも戻す (S-196g)
+  noteOpenFrom(currentTreeRecipeId.value); // 開いた直後の 1 つ戻すで今のレシピも戻す (run F8)
   setCurrentTreeRecipe(r.id);
   t.open(r.tree, true);
   openTreePage();
@@ -109,7 +109,7 @@ function endRename(r: TreeRecipe, v: string): void { if (renaming.value !== r.id
 async function copyUrl(r: TreeRecipe): Promise<void> {
   const { ok, tooLong } = await copyRecipeUrl(r); // 短い URL (だめなら長い URL、10-26 夜オーナー OK)
   track("tree-recipe:url");
-  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (S-101c2)
+  // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (recipe B4)
   if (!ok) say(tr("コピーできませんでした", "Couldn't copy"));
   else if (tooLong) say(LONG_COPIED());
 }

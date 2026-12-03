@@ -5,7 +5,7 @@
  * アイテムレベルで付く一番低い段 (値は段の下限) に替える。箱の鍵は狙いの有無だけで段を見ないので、箱の分け・枠の比べは変わらない。
  * 下に削減 (MOD レベル)・目標を決めた神 (値) の手がある箱は替えない、エッセンス / 合金の手があればその同格以上の比べ (S-33e) の相手の系統の狙いだけ替えない
  * (その手の結果が段で変わる)。
- * (スイッチ aimFloorVeil、11-19 オーナー「狙いMODのティア下限で出すルールを冒涜に適応」) 冒涜で付いた狙いもそろえ、置き石 (S-33h) は道の上の置き石の札の段で出す (削減があっても)。
+ * (スイッチ aimFloorVeil、11-19 オーナー「狙いMODのティア下限で出すルールを冒涜に適応」) 冒涜で付いた狙いもそろえ、置き石 (hand F14) は道の上の置き石の札の段で出す (削減があっても)。
  * 見本の見た目と下の手の数え上げの元だけで、100 人回し (本当の乱数) は frames を読まない
  */
 import { familiesOf, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
@@ -48,7 +48,7 @@ function stonesUp(doc: TreeDoc, o: string): Aim[] {
  */
 export function aimFloorItem(data: PatchData, doc: TreeDoc, o: string, from: StageItem, item: StageItem, aimed: ReadonlySet<string>): StageItem | null {
   const veil = true, sens = tierSensitiveBelow(data, doc, o, item);
-  // (S-200 ③、スイッチ aimFloorVeil) 冒涜・発現の窓で段を選んで置いた MOD (置き石 S-33h、完成形の狙いには数えない) は、道の上の置き石の当たりの箱の札の段の一番下。
+  // (S-200 ③、スイッチ aimFloorVeil) 冒涜・発現の窓で段を選んで置いた MOD (置き石 hand F14、完成形の狙いには数えない) は、道の上の置き石の当たりの箱の札の段の一番下。
   // 段はオーナーが選んだ物なので下に削減があっても替える (100 人回しは本当の乱数のまま)
   const stones = veil ? stonesUp(doc, o) : [];
   const goals = sens.all ? [] : (doc.memoAims ?? []).filter((a) => !a.anyEle && aimed.has(markOf(doc, a)));

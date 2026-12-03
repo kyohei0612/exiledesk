@@ -3,7 +3,7 @@
  * 検索の組み立ては ③ と同じ (use-sim-search.ts の searchWhite / searchFour / searchBought): 白 = ノーマル、4 MOD = ✦ の MOD が付いた 4 MOD 以下のレア、
  * フラクチャー済み = ✦ の MOD がフラクチャー。アイテムレベルの下限は ✦ の段を付けられる Lv (木の Lv まで)
  * ✦ が 2 つ以上 (11-10 直し、前は 1 つ目だけ): Lv の下限は ✦ 全部を付けられる Lv、4 MOD は ✦ の MOD を全部持つ物 (start-cost の 4 MOD 買いと同じ)、
- * フラクチャー済みは ✦ のどれか 1 つが固定された物 (S-42「どの ✦ が固定されても当たり」)
+ * フラクチャー済みは ✦ のどれか 1 つが固定された物 (hand H6「どの ✦ が固定されても当たり」)
  */
 import { computed, ref } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -17,7 +17,7 @@ import { useTree } from "./use-tree";
 
 /** 取引所の「MOD の数」の疑似 stat (4 以下 = 空きのあるレア、③ と同じ) */
 const AFFIX_COUNT = "pseudo.pseudo_number_of_affix_mods";
-/** plus = ✦ の無い始め方で ＋MOD・外れ MOD を付けたスタートの品 (マジック / レア、S-75b) */
+/** plus = ✦ の無い始め方で ＋MOD・外れ MOD を付けたスタートの品 (マジック / レア、run D16) */
 export type TreeSearchKind = "white" | "four" | "fractured" | "plus";
 type Filter = { id: string; min?: number };
 
@@ -46,7 +46,7 @@ export function useTreeSearch() {
   async function search(k: TreeSearchKind, skill: string | null = grantedSkill.value): Promise<void> {
     const base = t.doc.value.base;
     const gs = skill ? { grantedSkill: skill } : {};
-    // (S-75b) スタートの品のレアリティ (マジック / レア) と ＋ の狙いの MOD (段の下限つき)。外れ MOD は何でもよいので入れない
+    // (run D16) スタートの品のレアリティ (マジック / レア) と ＋ の狙いの MOD (段の下限つき)。外れ MOD は何でもよいので入れない
     if (k === "plus") {
       const d = s.data.value, r = startRarity(t.doc.value, d);
       const stats = d ? startOf(t.doc.value).mods.filter((m) => d.mods.get(m.modId)).flatMap((m) => tradeFiltersFor(d, [{ modId: m.modId, minTierIndex: tierIndexOf(d, m.modId, m.tier) }]).filters.map((x): Filter => ({ id: x.id, ...(x.min != null ? { min: x.min } : {}) }))) : [];

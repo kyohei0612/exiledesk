@@ -12,7 +12,7 @@ import { touchSlop } from "./plus-tap";
 export function useTreePlus(o: { viewOnly: Ref<boolean>; startLink: (b: Box) => void }) {
   function onPlus(b: Box, _kind: "next", e: PointerEvent): void {
     if (o.viewOnly.value) { o.startLink(b); return; } // 引いて見るだけの時も下の＋は押せる (S-147c)
-    // (S-147q) 指の時は画面の上で 9pt。マウスは今の 5。動かしたら窓は出さない
+    // (layout I19) 指の時は画面の上で 9pt。マウスは今の 5。動かしたら窓は出さない
     gesture(e, { slop: touchSlop(e), onTap: () => o.startLink(b) });
   }
   return { onPlus };

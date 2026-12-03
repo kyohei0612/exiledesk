@@ -6,9 +6,9 @@
  * 高貴・カオスの窓と同じ並び (狙う MOD の ☑ = 完成の狙い → これ → 狙い無し、10-28 オーナー「誰がそこに表示しろって」)。
  * PC: ☑ を付けた時点で「このベースに付く MOD」の窓 (共通の ModTable、完成形の設定と同じ表) を開き、発現で出うる MOD の段から選ばせる
  *     (出ない MOD は灰色で選べない。選んだ物は ☑ の一覧に足して当たり、選ばずに閉じたら ☑ は外れたまま。10-28 オーナー「発現させるチェックで MOD を選ばせよう」)。
- * スマホ (big) も同じ窓を全画面で開く (S-38)。オンの時は「ほかの MOD を選ぶ」で置き石を足せる の下は PC も同じボタンで何度でも開いて足せる (S-32b)。
+ * スマホ (big) も同じ窓を全画面で開く (S-38)。オンの時は「ほかの MOD を選ぶ」で置き石を足せる の下は PC も同じボタンで何度でも開いて足せる (hand F10)。
  * 発現させると狙い無しは同時にオンにならない (狙い無し = 未発現のまま次へ、最後の ☑ を外すと発現させるも外れる。TreeHandShelf、10-28 オーナー)。
- * noCheck = 後から打つ発現の手 (☑ は出さず、選ぶボタンだけ)。plain = 乱数で付く普通の手 (変成・高貴・カオスなど) の「狙いの MOD を足す」(S-33f、スイッチ handAddAim): 反響は出さず、
+ * noCheck = 後から打つ発現の手 (☑ は出さず、選ぶボタンだけ)。plain = 乱数で付く普通の手 (変成・高貴・カオスなど) の「狙いの MOD を足す」(hand C14、スイッチ handAddAim): 反響は出さず、
  *   同じ窓で選ぶと ☑ が入り、完成形に無い MOD は置き石 (名前あり)。11-14 オーナー「選択したら自動チェックがいいだろうね。発現と同じでネームドにしてね」
  * 「発現させる」の下にアビスの反響のお告げの任意の ☑ (既定は無し。10-28 オーナー「発現させるの下に付ける感じで」)
  */
@@ -45,7 +45,7 @@ const sameMod = (x: Aim, a: Aim): boolean => { const d = s.data.value; return !!
 const tags = computed(() => (props.chosen ?? []).filter((c) => c.extra || pickedHere.value.some((p) => sameMod(p, c.aim))));
 /** 窓の段の MOD がタグにあるか (同じ MOD かはエンジンの当て方 sameAimMod) */
 // 段を渡した時は選んでいる段だけ = 押した段とその上の段 (狙いは「その段以上」、T の数字が小さいほど上)。下の段・別の MOD には出さない
-// (S-38c ②、11-25 オーナー「①狙いMODを押すとそこから上の段を自動選択→今これ ②選択したMOD以外もなぜか選んだ表記になる→バグ」。前の b4cfc55e2 は押した段の行だけにしていた)
+// (hand C15 ②、11-25 オーナー「①狙いMODを押すとそこから上の段を自動選択→今これ ②選択したMOD以外もなぜか選んだ表記になる→バグ」。前の b4cfc55e2 は押した段の行だけにしていた)
 const isChosen = (modId: string, tier?: number): boolean => tags.value.some((c) => sameMod(c.aim, { modId, tier: c.aim.tier }) && (tier == null || tierChosen(c.aim, tier)));
 function dropTag(a: Aim): void { pickedHere.value = pickedHere.value.filter((p) => !sameMod(p, a)); emit("drop", a); }
 const MODES = computed((): Array<{ k: BoneMode; label: string }> => [
@@ -73,7 +73,7 @@ const dimTier = (r: ListRow, x: ListTier): boolean => (pool.value ? !poolTier(r,
 /** 「発現で選ぶ」を出す段 = 灰色でない行の灰色でない段 */
 const pickable = (r: ListRow, x: ListTier): boolean => !dimRow(r) && !dimTier(r, x) && (pool.value != null || shares.heldTierShare(r, x) > 0);
 function pick(a: Aim): void {
-  // (S-38c、スイッチ tierSkip) 同じ MOD を選んでいたら段を押すたびに次の狙い (tree-tier-skip の nextSkipAim: 選んでいる段は外す・外した上の段は選び直す・下の段はそこへ下げる)
+  // (hand C15、スイッチ tierSkip) 同じ MOD を選んでいたら段を押すたびに次の狙い (tree-tier-skip の nextSkipAim: 選んでいる段は外す・外した上の段は選び直す・下の段はそこへ下げる)
   const c = tags.value.find((x) => sameMod(x.aim, a))?.aim;
   if (c) { const n = nextSkipAim(c, a.tier); if (!n) { dropTag(c); return; } pickedHere.value = [...pickedHere.value.filter((p) => !sameMod(p, c)), n]; emit("swap", c, n); return; }
   // 窓は開いたまま。☑ の付いた MOD をもう一度押すと外す

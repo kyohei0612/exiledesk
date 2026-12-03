@@ -1,6 +1,6 @@
 /**
  * tree-ess-clash-sync.ts — エッセンス / 合金を打つ箱の下の「<エッセンス> が打てない (同じ系統の MOD が付いている)」の枝 (S-33e2、鍵 ec:) をそろえる。
- * 整理 (S-201 ①) のたび・開いた時に、エッセンス / 合金の箱ごとに、同じ系統の MOD を持って打てない品が着きうれば (tree-ess-clash-arrive) 未設定の箱で足し、
+ * 整理 (end A11 ①) のたび・開いた時に、エッセンス / 合金の箱ごとに、同じ系統の MOD を持って打てない品が着きうれば (tree-ess-clash-arrive) 未設定の箱で足し、
  * 2 段以上前の手で付いたハズレ MOD が消えずに残って打てなくなる時は、そのハズレ MOD が付く手の箱に足す (tree-ess-clash-carry、S-33e2 ⑦、12-01)。
  * 要らない物は人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す。どちらでもない手の下に残った物 (前の版) は決めがあっても消す。
  * オーナー 11-30「エッセンスをつける時にそのハズレMODを見て、枝を作る」「案 A」、12-01「13段目の枝として1枠作るべきよね」
@@ -16,7 +16,7 @@ import { clashAttachOf } from "../../../services/simulator/tree/tree-ess-clash-c
 
 /**
  * エッセンス / 合金の箱 id に同じ系統の MOD を持って打てない品が着きうるか (tree-ess-clash-arrive)。代表の出せない箱は見ない。
- * 代表そのものが打てない箱 (上の箱の選び直しで置けなくなった手) は箱を出さず、ほかの打てない手と同じ印と最終チェックの知らせ (S-107c、tree-frame-check の cantHandOf)
+ * 代表そのものが打てない箱 (上の箱の選び直しで置けなくなった手) は箱を出さず、ほかの打てない手と同じ印と最終チェックの知らせ (recipe E15、tree-frame-check の cantHandOf)
  */
 function needed(data: PatchData, d: TreeDoc, id: string, fr: FrameTree): boolean {
   const f = fr.frames.get(id);
@@ -51,7 +51,7 @@ export function syncEssClash(data: PatchData, d: TreeDoc): boolean {
       const c = d.boxes[o];
       if (!c || !isClashBox(c) || ks?.has(c.junkKey!)) continue;
       // 要らなくなった箱は、親の手のエッセンス / 合金の物で人の決めがあれば残す。ほか (前の手の横の物で今は要らない物) は人の決めがあっても下ごと消す
-      // (オーナー 11-30「バグルールは削除」。開き直しでは作られず、置いた手は木の途中の余りとして外れる = S-107d)
+      // (オーナー 11-30「バグルールは削除」。開き直しでは作られず、置いた手は木の途中の余りとして外れる = recipe E13)
       if (clashEssOf(c.junkKey) === b.hand?.currency && (c.hand || (c.back && !c.autoBack) || c.done)) continue;
       drop(d, subtree(d, c.id)); b.outs = b.outs.filter((x) => x !== c.id); changed = true;
     }

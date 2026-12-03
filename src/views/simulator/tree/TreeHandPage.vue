@@ -23,7 +23,7 @@ const asHeld = ref(!!props.current?.held);
 const hold = computed(() => (more.value ? asHeld.value : holdsAt(t.doc.value, props.boxId)));
 const title = computed(() => (hold.value ? (props.current ? tr("持つ手を替える (予見)", "Change the held craft (foresight)") : tr("次に持つ手 (予見で結果が見える)", "Next craft to hold (result is foreseen)")) : props.current ? tr("打つ手を替える", "Change the craft") : tr("次に打つ手", "Next craft")));
 const emit = defineEmits<{ pick: [hand: Hand, kind: HandKind, aims: Aim[], preCatalyst: string | null, only: OnlyOut]; clear: []; close: []; aim: []; skip: []; done: [] }>();
-/** 「カオススパムまでスキップ」を出すか (スタートのノーマル品・まだ手が無い、S-22f・スイッチ chaosSkip) */
+/** 「カオススパムまでスキップ」を出すか (スタートのノーマル品・まだ手が無い、hand A7・スイッチ chaosSkip) */
 const skipOk = computed(() => chaosSkipOk(craftStage.data.value, t.doc.value, props.boxId));
 /** 持つ / 打つ の選びを手に写す (持つ = held の印。打つは印を外す) */
 function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only: OnlyOut): void {
@@ -41,7 +41,7 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
       <span v-if="asHeld" class="text-[12px] text-violet-200/80">{{ tr("前の持つ手でどれも出なかった人が、この手の予見を見て、狙いが出たら打つ", "Players with no hit from the earlier held crafts foresee this one and use it on a hit") }}</span>
     </div>
     <TreeHandShelf :box-id="boxId" :current="current" @pick="pick" @clear="emit('clear')" @close="emit('close')" @aim="emit('aim')" @done="emit('done')">
-      <!-- カオススパムまでスキップは MOD 一覧の下、カレンシーを持ったら消える (S-22f、11-16 オーナー「スパムスキップはモッド一覧の下に表示。カレンシーもったら消えるでおk」) -->
+      <!-- カオススパムまでスキップは MOD 一覧の下、カレンシーを持ったら消える (hand A7、11-16 オーナー「スパムスキップはモッド一覧の下に表示。カレンシーもったら消えるでおk」) -->
       <template #below-mod>
     <div v-if="skipOk" class="flex flex-col items-start gap-1 text-[13px]" data-tree-chaos-skip>
       <button type="button" class="g-btn sm" :title="tr('変成 → 増強 → 王者を狙い無しで置き、消去 (全部消えてよい) の結果の箱までツリーを組む (1 つ戻すで戻せる)', 'Place Transmutation → Augmentation → Regal with no target, then Annulment (any mod may go), and build the tree up to its result boxes (undo restores it)')" @click="emit('skip')">{{ tr("カオススパムまでスキップ", "Skip to chaos spam") }}</button>

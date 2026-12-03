@@ -1,5 +1,5 @@
 /**
- * tree-goal-cap.ts — 完成形の候補を枠に縛らず 10 まで (S-04、10-28 オーナー「上限10と設定して８こMOD設定→好きな位置でツリーは完成できる」、スイッチ goalTen)。
+ * tree-goal-cap.ts — 完成形の候補を枠に縛らず 10 まで (start E1、10-28 オーナー「上限10と設定して８こMOD設定→好きな位置でツリーは完成できる」、スイッチ goalTen)。
  * 断りの中身はエンジンの入口 goalBlock のまま。枠 (プレ・サフィの数) で断られないように、狙いの組を 1 つずつ add と組にして聞く
  * (同じ系統・タグで止め合う組・冒涜 1 つ・クラフト MOD の上限は 2 つの組でも出る。アイテムレベル・ベースに無いは組無しで出る)
  */
@@ -13,7 +13,7 @@ type TierMod = { modId: string; tier: number };
 
 /** 候補 aims に add を足せない理由 (足せれば null)。same = add と同じ MOD がもう候補にある (段の替えは数に入れない) */
 export function goalBlockLoose(data: PatchData, base: string, itemLevel: number, aims: readonly TierMod[], add: TierMod, same: boolean): string | null {
-  // 上限は付け方ごとに 10 (S-04c)
+  // 上限は付け方ごとに 10 (start E3)
   const k = kindOf(data, add);
   if (!same && aims.filter((a) => kindOf(data, a) === k).length >= GOAL_MAX) return KIND_FULL[k]();
   const alone = goalBlock(data, base, itemLevel, [], add);

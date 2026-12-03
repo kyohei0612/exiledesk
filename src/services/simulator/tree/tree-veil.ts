@@ -3,7 +3,7 @@
  * ゲームどおり未発現のまま次の手を打てる (veil keep)。発現させる時 (骨の手の「発現させる」☑ = veil pick、後から打つ発現の手 REVEAL_KEY) は、
  * 発現で出うる MOD から ☑ の物が出て選べたら当たり、出なければ外れ。発現の 3 つの出方・アビスの反響はエンジンの revealOffers / reveal:N のまま (tree-sample の revealBy)。
  * ☑ の MOD が完成の狙いに無い物 (置き石。例: 全耐性の前に冷気耐性で系統を埋める) は、その手の時だけ当たりで、以降は冒涜の外れ MOD (aimsOf で数えない)。
- * 付いている間その MOD として箱の中身に持つ (S-33、placedAims。完成の狙いには入らないので aimsOf では今のまま数えない)
+ * 付いている間その MOD として箱の中身に持つ (hand F13、placedAims。完成の狙いには入らないので aimsOf では今のまま数えない)
  */
 import { aimHits, ESSENCE_KEYS, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
@@ -20,13 +20,13 @@ export const REVEAL_KEY = "reveal";
 /** 後から打つ発現の手か */
 export const isRevealHand = (key: string | undefined): boolean => key === REVEAL_KEY;
 /**
- * 骨の手の発現の読み方 (S-59)。前の版の骨の手 (veil の無い物 = 打ったら発現まで進む) は、☑ (当たりの札) が無ければ「未発現のまま」(keep。
+ * 骨の手の発現の読み方 (box H7)。前の版の骨の手 (veil の無い物 = 打ったら発現まで進む) は、☑ (当たりの札) が無ければ「未発現のまま」(keep。
  * 10-31 朝オーナー決め 4「A 今は違うけど古いやつどーするって話なら」)。☑ のある前の手は開いた時の組み直し (tree-rebuild の oldVeil) が「発現させる」(pick) を付ける
  * (10-30 オーナー「59は修正で」)。閉じている間は veil のまま (無ければ前の分け方)
  */
 // (試し、頼み A) 狙い無し (free) の骨は未発現のまま = ☑ なしの骨は同じ手で発現しない (オーナー 12-02)
 const veilOf = (h: Pick<Hand, "currency" | "veil" | "free">): Hand["veil"] => (isBone(h.currency) && h.free ? "keep" : h.veil ?? (isBone(h.currency) ? "keep" : undefined));
-/** 骨の手に、保存の ☑ (aims) の有無で読み方を付ける (S-59。組み直しの tree-rebuild が呼ぶ)。☑ があり狙い無しでない骨だけ発現 (pick)、ほかは未発現のまま (keep) */
+/** 骨の手に、保存の ☑ (aims) の有無で読み方を付ける (box H7。組み直しの tree-rebuild が呼ぶ)。☑ があり狙い無しでない骨だけ発現 (pick)、ほかは未発現のまま (keep) */
 /** (試し、頼み A) 前は veil の無い前の版の骨だけ。☑ なしの「発現」「狙い無し」も未発現へ (オーナー 12-02「冒涜を選ばずに骨を打ったら未発現枠が下にでるだけ」) */
 export const oldVeil = (h: Hand, aims: readonly unknown[]): Hand => {
   if (!isBone(h.currency)) return h;
@@ -53,7 +53,7 @@ export const onceHeld = <T>(m: WeakMap<TreeDoc, [number, T]>, doc: TreeDoc, make
   m.set(doc, [n, v]);
   return v;
 };
-/** 木の発現で選ぶ手 (と普通の手で足した狙い S-33f) の当たりの札のうち、完成形に無い物 = 置き石 (S-33。エッセンスの「ブロックに使う」S-33b は 11-07 に撤回 = 置き石は発現だけ)。完成形にあるかはエンジンの sameAimTarget */
+/** 木の発現で選ぶ手 (と普通の手で足した狙い hand C14) の当たりの札のうち、完成形に無い物 = 置き石 (hand F13。エッセンスの「ブロックに使う」S-33b は 11-07 に撤回 = 置き石は発現だけ)。完成形にあるかはエンジンの sameAimTarget */
 export const placedAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(PLACED, doc, () => placedRaw(data, doc));
 function placedRaw(data: PatchData, doc: TreeDoc): Aim[] {
   const goals = doc.memoAims ?? [];
@@ -61,7 +61,7 @@ function placedRaw(data: PatchData, doc: TreeDoc): Aim[] {
   return plain;
 }
 /**
- * (S-33h) 完成形と同じ MOD を冒涜・発現の窓で選んだ置き石 (印 stone)。placedAims には入れない (名前の印の組は MOD の種類で数えるので、入れると完成形の狙いと混ざる)。
+ * (hand F14) 完成形と同じ MOD を冒涜・発現の窓で選んだ置き石 (印 stone)。placedAims には入れない (名前の印の組は MOD の種類で数えるので、入れると完成形の狙いと混ざる)。
  * 代わりに、冒涜で付いたその MOD は完成形の狙いに数えない (goalsOn・stoneHeld) = 完成の数え・「狙いが消えた」に入らず、カードは置き石の名前 (tree-row-tags)
  */
 const GOAL_STONES = new WeakMap<TreeDoc, [number, Aim[]]>();
@@ -77,12 +77,12 @@ export const stoneHeld = (data: PatchData, doc: TreeDoc, g: Aim, it: StageItem):
   const mods = [...it.prefixes, ...it.suffixes].filter((m) => m.desecrated && !m.unrevealed);
   return mods.length > 0 && st.some((s) => sameAimMod(data, s, g) && mods.some((m) => aimHits(m, aimTargetOf(data, s), { data, sameText: true })));
 };
-/** 品 it に冒涜で付いている、完成形と同じ MOD の置き石 (S-33h)。スイッチ veilStoneAim の下では当たりに数える札 (外れにしない) */
+/** 品 it に冒涜で付いている、完成形と同じ MOD の置き石 (hand F14)。スイッチ veilStoneAim の下では当たりに数える札 (外れにしない) */
 export const stonesOn = (data: PatchData, doc: TreeDoc, it: StageItem): Aim[] =>
   (doc.memoAims ?? []).filter((g) => stoneHeld(data, doc, g, it)).flatMap((g) => goalStones(data, doc).filter((x) => sameAimMod(data, x, g)));
-/** 無限のエッセンスの窓で ☑ した能力値の当たりの箱か (完成形に無くても選べる = 置き石と同じ扱い、S-33d。スイッチ treeInfinitePick) */
+/** 無限のエッセンスの窓で ☑ した能力値の当たりの箱か (完成形に無くても選べる = 置き石と同じ扱い、hand G3。スイッチ treeInfinitePick) */
 const infinitePicked = (key: string | undefined): boolean => !!key && isInfiniteEssence(key);
-/** 置き石 = 発現で選んだ MOD。発現した後はほかのネームドと同じ: 残したい MOD の窓で既定の ☑、印ありで消えたら「狙いが消えた」(S-33・sim-rules-hand F13・G-02)。完成の数えには入れない */
+/** 置き石 = 発現で選んだ MOD。発現した後はほかのネームドと同じ: 残したい MOD の窓で既定の ☑、印ありで消えたら「狙いが消えた」(hand F13・sim-rules-hand F13・G-02)。完成の数えには入れない */
 export const stoneAims = (data: PatchData, doc: TreeDoc): Aim[] => placedAims(data, doc);
 /** 手で付ける MOD が 1 つに決まるエッセンスの MOD (無限のエッセンスは決まらないので無し) */
 const ESSENCE_MOD = new Map<string, string | null>();
@@ -93,7 +93,7 @@ const essenceModRaw = (key: string | undefined): string | null => { const k = ke
 const BREACH_IDS = new WeakMap<PatchData, string[]>();
 const breachIds = (data: PatchData): string[] => { let r = BREACH_IDS.get(data); if (!r) BREACH_IDS.set(data, (r = [...data.mods.keys()].filter((id) => isQualityCapMod(data, id)))); return r; };
 /**
- * 手で付ける MOD の候補 (essenceModOf の物。ブリーチのエッセンスは鍵 essence:breach に modId が無いので品質の最大値の MOD、S-33c)。
+ * 手で付ける MOD の候補 (essenceModOf の物。ブリーチのエッセンスは鍵 essence:breach に modId が無いので品質の最大値の MOD、hand G2)。
  * (スイッチ essKeep) 閉じている間はブリーチを拾わない = 前どおり、付いた時から「外れ MOD」で ☑ しても比べる相手に入らない
  */
 export const essenceModsOf = (data: PatchData, key: string | undefined): string[] => {
@@ -103,7 +103,7 @@ export const essenceModsOf = (data: PatchData, key: string | undefined): string[
   return k?.type === "essence" && k.breach ? breachIds(data) : [];
 };
 /**
- * 木の手で打つエッセンスの MOD のうち完成形に無い物。付いた時から外れ (S-33c、11-07 オーナー「そもそも狙いモッドじゃないエッセンスでしょ例外なくハズレMODと同じ扱いで
+ * 木の手で打つエッセンスの MOD のうち完成形に無い物。付いた時から外れ (hand G2、11-07 オーナー「そもそも狙いモッドじゃないエッセンスでしょ例外なくハズレMODと同じ扱いで
  * ハズレMOD エッセンスって表示でいいよ」。前の「途中の狙い」= 道の上で狙いと同じ印は撤回)。使うのはカードの行を「外れ MOD」にせず MOD の文のまま出す所だけ
  * (S-82、11-07 オーナー「つけたエッセンスはそのままカードに表示させよう」。前の札「外れ MOD (エッセンス)」と完成形のカードの「途中で消える」行 S-30d はやめた)
  */

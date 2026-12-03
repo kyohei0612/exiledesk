@@ -11,18 +11,18 @@ export type Area = { x: number; y: number; w: number; h: number };
 export type Ext = { l: number; r: number; t: number; b: number };
 
 /**
- * 倍率は決まった段だけ (10-22 オーナー: 自由な値だと 76% で札がくっついて重なった)。＋−・全体表示・幅が変わった時はこの段に吸い付く (ホイールは S-147i)。
+ * 倍率は決まった段だけ (10-22 オーナー: 自由な値だと 76% で札がくっついて重なった)。＋−・全体表示・幅が変わった時はこの段に吸い付く (ホイールは layout I12)。
  * 75% は縮めたまま組める一番下の段 (VIEW_ONLY)、それ未満は見るだけ。20% は見本の木にプレフィックスをつないで 25% でも収まらなくなった分 (10-22)。
  * 15%・10% は 10-26 に全体表示のために足したが、本番で木が 10% の点になったので外した (10-26 夜オーナー「なんでこうしたの、めっちゃ引きのやつ」)
  */
 export const ZOOM_LEVELS = [0.2, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5] as const;
 export const ZOOM_MIN = ZOOM_LEVELS[0];
 export const ZOOM_MAX = ZOOM_LEVELS[ZOOM_LEVELS.length - 1]!;
-/** 20% でも入らない木の時だけ足す段 (S-147d) */
+/** 20% でも入らない木の時だけ足す段 (layout I14) */
 const WHOLE_STEPS = [0.15, 0.1] as const;
 /** ホイールの量をためてから 1 段動かす (マウスの 1 目盛り ≒ 100、タッチパッドは細かく来る) */
 export const WHEEL_STEP = 60;
-/** ホイール 1 回の倍率 (S-147i、スイッチ treeFineWheel) */
+/** ホイール 1 回の倍率 (layout I12、スイッチ treeFineWheel) */
 export const WHEEL_RATE = 1.1;
 /** これ未満は箱の中の物を押させず、箱を押すと等倍の編集のポップアップ (ボタンが 24px の 3/4 = 18px を切る。10-22 オーナー「75% 未満の見るだけをやめる」) */
 export const VIEW_ONLY = 0.75;
@@ -50,17 +50,17 @@ export const BAR_H = 44;
 
 /** 一番近い段 */
 export const snapTo = (levels: readonly number[], z: number): number => levels.reduce((a, l) => (Math.abs(l - z) < Math.abs(a - z) ? l : a), levels[0]!);
-/** 今の木で使える段。whole = 木全体が入る倍率 (枠が無い間は null)。20% でも全体が入らない木だけ、全体が入る倍率まで下に足す (S-147d) */
+/** 今の木で使える段。whole = 木全体が入る倍率 (枠が無い間は null)。20% でも全体が入らない木だけ、全体が入る倍率まで下に足す (layout I14) */
 export const levelsWith = (whole: number | null): readonly number[] =>
   whole == null || whole >= ZOOM_MIN ? ZOOM_LEVELS : [whole, ...WHOLE_STEPS.filter((l) => l > whole * 1.1), ...ZOOM_LEVELS].sort((a, b) => a - b);
 
 /** 大きさを to に変える。ツリーの座標の点 w が、変えた後も同じ画面の点に来るように */
 export const zoomAt = (vp: Vp, w: { x: number; y: number }, to: number): Vp => ({ x: w.x * vp.zoom + vp.x - w.x * to, y: w.y * vp.zoom + vp.y - w.y * to, zoom: to });
 
-/** 段の札の帯から離す間 (S-147k) */
+/** 段の札の帯から離す間 (layout I15) */
 export const LANE_GAP = 8;
 /**
- * 大きさを変えた後の視点 vp で、木の面の左の段の札の帯 (幅 lw) にかぶる箱があれば、横だけ動きの小さい方へ送った x (S-147k、スイッチ treeZoomLane)。
+ * 大きさを変えた後の視点 vp で、木の面の左の段の札の帯 (幅 lw) にかぶる箱があれば、横だけ動きの小さい方へ送った x (layout I15、スイッチ treeZoomLane)。
  * 帯の右へ出す (箱の左の端 = 帯の右 + LANE_GAP) か、枠の左の外へ逃がす (箱の右の端 = 0) の 2 つから、送った後にかぶる箱が無い方の小さい動き。
  * どちらでもかぶる時は動きの小さい方。boxes = 描いている箱 (ツリーの座標と高さ)、h = 枠の高さ (縦に枠の外の箱は見ない)
  */

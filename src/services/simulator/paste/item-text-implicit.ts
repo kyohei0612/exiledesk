@@ -1,5 +1,5 @@
 /**
- * item-text-implicit.ts — 貼った文のベースの暗黙の値を、エンジンの暗黙の行の番号ごとの値 (StageItem.implicitFixed) にする (S-08k、11-16)。
+ * item-text-implicit.ts — 貼った文のベースの暗黙の値を、エンジンの暗黙の行の番号ごとの値 (StageItem.implicitFixed) にする (start D8、11-16)。
  * シミュの貼り付けで完成形の暗黙を貼った値のまま出すため (前は種から振り直して「11%」が「9%」になった。猿 21)。
  * 行は htcBaseInfo の implicits と、数を抜いた文で照らす。値の数がその行の幅 (lo-hi) の数と同じで、幅の外の数が無い行だけ。合わない行は振りのまま
  */

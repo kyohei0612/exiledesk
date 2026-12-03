@@ -91,8 +91,8 @@ const cloneDoc = (d: TreeDoc): TreeDoc => JSON.parse(JSON.stringify(d)) as TreeD
 /** タブごとの 1 つ戻す・やり直しの控え (替えて戻っても続きから戻せる、10-24 モンキー初めての人の回 9。保存はしない、読み直したら空) */
 const histories: Array<{ u: string[]; r: string[] }> = [];
 /** from = 今の控えをしまうタブ (閉じたタブは null) */
-function setActive(i: number, next: TreeDoc, from: number | null = active.value, keep = false): void { // keep = 替えただけ (開いた扱いにしない = 段ごとの出し直し・並べの控えの捨てをしない、S-09c)
-  if (from !== null) histories[from] = { u: [...undoStack], r: [...redoStack] }; swapTabRecipe(from, i); // 開いているレシピもタブごと (S-09 ②)
+function setActive(i: number, next: TreeDoc, from: number | null = active.value, keep = false): void { // keep = 替えただけ (開いた扱いにしない = 段ごとの出し直し・並べの控えの捨てをしない、start A5)
+  if (from !== null) histories[from] = { u: [...undoStack], r: [...redoStack] }; swapTabRecipe(from, i); // 開いているレシピもタブごと (start A3 ②)
   const h = histories[i] ?? { u: [], r: [] };
   active.value = i;
   undoStack.splice(0, undoStack.length, ...h.u);
@@ -103,11 +103,11 @@ function setActive(i: number, next: TreeDoc, from: number | null = active.value,
   doc.value = next;
   save(next);
 }
-const focusRecipeTab = (id: string): boolean => { const i = tabOfRecipe(id, active.value); if (i < 0) return false; switchTab(i); return true; }; // このレシピをほかのタブで開いていればそのタブへ移る (読み込み直さない、S-09 ②)
+const focusRecipeTab = (id: string): boolean => { const i = tabOfRecipe(id, active.value); if (i < 0) return false; switchTab(i); return true; }; // このレシピをほかのタブで開いていればそのタブへ移る (読み込み直さない、start A3 ②)
 /** タブを替える (1 つ戻すは替えたタブの分から) */
 function switchTab(i: number): void {
   if (i === active.value || !tabDocs.value[i]) return;
-  setActive(i, tabDocs.value[i]!, active.value, true); // tabKeep (S-09c): 写さずタブの木そのもの (木は変えるたびに新しい物なので別のタブと混ざらない。面の木と同じ物なので面を描き直さない)
+  setActive(i, tabDocs.value[i]!, active.value, true); // tabKeep (start A5): 写さずタブの木そのもの (木は変えるたびに新しい物なので別のタブと混ざらない。面の木と同じ物なので面を描き直さない)
   showTab();
 }
 /** タブを替えた・閉じた後の画面: ベースを選ぶ前の白紙のタブはベース選びから、ほかは完成形の設定を閉じてその木へ (完成形の設定の窓の上のタブから替えた時、10-24 モンキー初めての人の回 8) */
@@ -185,14 +185,14 @@ const canUndo = shallowRef(false);
 /** やり直し (1 つ戻した物を戻す。新しく組み替えると消える、10-23 モンキー 1「戻した物がやり直しで戻らない」) */
 const redoStack: string[] = [];
 const canRedo = shallowRef(false);
-/** レシピを開いた控えだけ = 開く前のレシピの id (無ければ空) + RS + 木の JSON。戻すと今のレシピ (名前・保存先) も開く前に戻る (S-196g)。ほかの控えは木の JSON だけ (保存した後に戻してもつながりは外さない) */
+/** レシピを開いた控えだけ = 開く前のレシピの id (無ければ空) + RS + 木の JSON。戻すと今のレシピ (名前・保存先) も開く前に戻る (run F8)。ほかの控えは木の JSON だけ (保存した後に戻してもつながりは外さない) */
 const RS = "";
 const withRec = (json: string, rec: string | null): string => `${rec ?? ""}${RS}${json}`;
 const splitRec = (v: string): [string | null | undefined, string] => { const i = v.indexOf(RS); return i < 0 || v.startsWith("{") ? [undefined, v] : [v.slice(0, i) || null, v.slice(i + 1)]; };
 /** 開く時だけ: 開く前のレシピ (開く側が先に今のレシピを替えるので、控えには替える前の物を入れる) */
 let openFrom: string | null | undefined;
 export function noteOpenFrom(id: string | null): void { openFrom = id; }
-const STEP_MANY = 20; let bigDoc: TreeDoc | null = null; const bigStepNow = (): boolean => !!bigDoc && bigDoc === doc.value; // 1 つ戻す・やり直しで箱がこれ以上増えた木は箱を段ごとに順に出す (S-196c)
+const STEP_MANY = 20; let bigDoc: TreeDoc | null = null; const bigStepNow = (): boolean => !!bigDoc && bigDoc === doc.value; // 1 つ戻す・やり直しで箱がこれ以上増えた木は箱を段ごとに順に出す (run F7)
 /** 組み替えを 1 回 (写しを書き換えて差し替える。前の形は 1 つ戻す用に控える) */
 function edit(fn: (d: TreeDoc) => void, open = false): void {
   if (loading.value) return; // 開いている間は木を変えない (S-196)
@@ -204,8 +204,8 @@ function edit(fn: (d: TreeDoc) => void, open = false): void {
   if (s.data.value && !open) tidyEleAny(s.data.value, d); // 変える前に印 (新しい木で元素を決めて選んだ狙いを読み替えない、S-10h ④)
   clearAutoDone(d); fn(d); if (!open) dropTouchedOrphans(doc.value, d); if (s.data.value) tidyEleAny(s.data.value, d); // 置き直した箱の要確認は外す (11-08)・いずれかの元素耐性を揃える / 前の木の読み替え (S-10h)
   fitLevelIn(d); // 適正のレベルは整理の前に合わせる (S-01c。後から合わせると整理が前のレベルの品で走り、T2→T1 で ↩ が外れた、要望 5dd0d833)
-  // 整理は木を変えるたびにその場で (S-201 ①、ハズレ整理のボタンは無い)。同じ組み替えの中なので 1 つ戻すで一緒に戻る
-  if (d.boxes.start) { tidyJunk(d, true); if (s.data.value) autoDone(s.data.value, d); } // 幅は見ない (S-197「同じ木は幅で変わらない」)。人の完成の後は完成形を満たす箱を自動で完成に (S-54 ③)
+  // 整理は木を変えるたびにその場で (end A11 ①、ハズレ整理のボタンは無い)。同じ組み替えの中なので 1 つ戻すで一緒に戻る
+  if (d.boxes.start) { tidyJunk(d, true); if (s.data.value) autoDone(s.data.value, d); } // 幅は見ない (run A11「同じ木は幅で変わらない」)。人の完成の後は完成形を満たす箱を自動で完成に (S-54 ③)
   const after = JSON.stringify(d);
   if (after === before || after === same0) return;
   undoStack.push(from !== undefined ? withRec(before, from) : before);
@@ -226,7 +226,7 @@ function step(from: string[], to: string[]): void {
     to.push(rec !== undefined ? withRec(now, currentTreeRecipeId.value) : now);
     if (rec !== undefined && rec !== currentTreeRecipeId.value) setCurrentTreeRecipe(rec);
     const d = JSON.parse(prev) as TreeDoc;
-    // 箱が一度に多く増える時 (白紙の後の 1 つ戻すなど) は箱を段ごとに順に出す (S-196c、use-tree-reveal。木の中身は一度に置く)
+    // 箱が一度に多く増える時 (白紙の後の 1 つ戻すなど) は箱を段ごとに順に出す (run F7、use-tree-reveal。木の中身は一度に置く)
     d.note = doc.value.note; if (Object.keys(d.boxes).length - Object.keys(doc.value.boxes).length >= STEP_MANY) bigDoc = d;
     doc.value = d; save(d);
   }
@@ -252,12 +252,12 @@ const putTree = (t: TreeDoc): void => { needBase.value = false; opened.value++; 
 function open(tree: TreeDoc, stepped = false): void {
   // (S-65e ⑥、スイッチ hitSide) 保存したレシピを開いて組み直しただけなら「保存していない」にしない (共有 URL と同じ markOpened。今の決まりで箱が分かれて打ち方の形がずれても、触るまでは作りかけでない)。
   // 開く木がそのレシピの保存そのものの時だけ (作りかけの下書き tree-draft-open は保存と違うので印を付けない)
-  // (S-12f) ジュエルの木は理由を出して開かない (木・レシピは消さない)。データがまだなら来てから見る (組む方は来てから open し直す)
+  // (start C9) ジュエルの木は理由を出して開かない (木・レシピは消さない)。データがまだなら来てから見る (組む方は来てから open し直す)
   if (jewelLockOf(s.data.value, tree.base)) { jewelBlocked.value = tree.base; return; }
   const rec = currentTreeRecipe.value;
   if (stepped && rec && rec.tree === tree) openedHook.mark?.(rec.id); // tree-save が入れた口 (tree-tab-recipe の openedHook)。ツリーの画面は tree-save を読むので入っている
   if (stepped && s.data.value) { void openStepped(s.data.value, tree, doc, () => { needBase.value = false; opened.value++; }, putTree); return; }
-  // (S-196f、スイッチ sharedOpenWait) データがまだの時は読み込み中のまま待ち、来たら組む方で開く (前は待つ間に白紙の木が見えてベース選びへ移った)
+  // (run F5、スイッチ sharedOpenWait) データがまだの時は読み込み中のまま待ち、来たら組む方で開く (前は待つ間に白紙の木が見えてベース選びへ移った)
   if (stepped) { loading.value = true; const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); return; }
   const f = openForm(tree, s.data.value);
   if (f.wait) { const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); }
@@ -362,11 +362,11 @@ function toggleFracture(modId: string, tier: number): void {
     d.start!.rarity = startRarity(d);
   });
 }
-/** (S-10・S-202 ②) 完成形の値も木の箱と同じ段の下限 (11-26 オーナー「基本全てティア下限で、乱数のみもちろんランダムで」)。打った時の数値はエンジンの乱数のまま。外れの選び方は無い指名の手なので固定でも止まらない */
+/** (start F1・S-202 ②) 完成形の値も木の箱と同じ段の下限 (11-26 オーナー「基本全てティア下限で、乱数のみもちろんランダムで」)。打った時の数値はエンジンの乱数のまま。外れの選び方は無い指名の手なので固定でも止まらない */
 const goalRoll = (): (() => number) => () => 0;
 /**
  * 完成形のアイテム (木のベースに狙いを付けられる所まで付けた物、エンジンの入口 placeMods)。狙いは MOD の枠を超えてよい (10-23 オーナー、止めない): 乗らない物は left。
- * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = S-11c)。ノーマル・マジックの完成形は前と同じ startItemOf
+ * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = start F4)。ノーマル・マジックの完成形は前と同じ startItemOf
  */
 const goalItem = computed((): { item: StageItem; note: string | null; left: Array<Aim & { reason: string }> } | null => {
   const data = s.data.value, d = doc.value;
@@ -375,7 +375,7 @@ const goalItem = computed((): { item: StageItem; note: string | null; left: Arra
   if (goalRarity.value !== "rare") return { ...startItemOf(data, { ...d, memoAims: plain, start: { rarity: goalRarity.value, mods: goalRarity.value === "normal" ? [] : plain } }, goalRoll()), left: [] };
   const marks = goals.value.filter((a) => a.fractured);
   const order = [...marks, ...goals.value.filter((a) => !a.fractured)].map((a) => ({ modId: a.modId, tier: a.tier, ...(a.fractured ? { fractured: true } : {}) }));
-  // 枠を増やす MOD を先に付ける。枠の数はエンジンの limitOf (S-04b)。前の「途中で消える」物 (S-30) は 11-07 に撤回したので狙いの外の物は無い
+  // 枠を増やす MOD を先に付ける。枠の数はエンジンの limitOf (start E2)。前の「途中で消える」物 (S-30) は 11-07 に撤回したので狙いの外の物は無い
   const r = placeWithSlots(data, d.base, d.itemLevel, order, [], goalRoll(), goalRunesOf(d));
   // 貼り付けで取り込んだ狙いは貼った素の値で出す (段の中央でなく、10-25 オーナー「コピペした時数値の変更が若干ある」)
   // 文 (textJa / textEn) も値から作り直す (エンジンの retext。値だけ替えると文は段の中央のままだった)

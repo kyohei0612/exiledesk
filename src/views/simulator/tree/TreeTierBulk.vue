@@ -27,7 +27,7 @@ const t = useTree();
 const box = ref<HTMLElement | null>(null);
 useDismiss(() => true, [box], () => emit("close"));
 
-/** plain = ✦ の印の狙いの普通側の行 (S-10g、fracDual)、base = その行の今の段 */
+/** plain = ✦ の印の狙いの普通側の行 (start E14、fracDual)、base = その行の今の段 */
 interface Line { goal: Aim; head: string; locked: boolean; plain: boolean; base: number; tiers: { tier: number; text: string; ilvl: number }[] }
 const upOn = computed(() => true);
 const dualOn = computed(() => t.goals.value.filter((a) => a.fractured).length >= 2);

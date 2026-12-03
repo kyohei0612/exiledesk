@@ -6,7 +6,7 @@
  * 見本帳でオーナーと決める。ask が残ったスイッチは出せない (check-release-tidy)。紙の行 ROW_NOTES の covers が全部のマスを覆わないと台本が止める。
  */
 
-/** 場面 (表の列。紙と見本帳はこの順)。route = スマホの道の画面 (S-94h。箱の札の後に掛ける) */
+/** 場面 (表の列。紙と見本帳はこの順)。route = スマホの道の画面 (box B22。箱の札の後に掛ける) */
 export const SCENES = ["box", "held", "lone", "light", "chain", "afterUncheck", "merged", "fixed", "route"] as const;
 export type Scene = (typeof SCENES)[number];
 /**

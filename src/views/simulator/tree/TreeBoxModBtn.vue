@@ -1,5 +1,5 @@
 <!--
-  TreeBoxModBtn.vue — 箱の側の「MOD 一覧」のボタン (S-145h、スイッチ treeBoxModList)。
+  TreeBoxModBtn.vue — 箱の側の「MOD 一覧」のボタン (layout J5、スイッチ treeBoxModList)。
   次に打つ手の窓のカードの下 (TreeHandShelf) と、箱の大きい写しの窓 (SimTreePage の data-tree-pop) に置く。
   押すと共通の MOD 一覧の窓がその箱の品で開く (窓は TreeBoxModList)。見るだけで木には何もしない。スイッチが閉じている間は出さない
 -->

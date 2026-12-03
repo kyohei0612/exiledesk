@@ -33,12 +33,12 @@ export function startSides(d: TreeDoc, data?: PatchData | null): { prefix: numbe
   const p = st.mods.filter((m) => sideOfMod(data, m.modId) === "prefix").length;
   return { prefix: p + (j.prefix ?? 0), suffix: st.mods.length - p + (j.suffix ?? 0), total };
 }
-/** 始まりの MOD がマジックの枠 (プレ 1・サフィ 1) に入るか (S-12c)。側が分からない時は数だけ (2 つまで) */
+/** 始まりの MOD がマジックの枠 (プレ 1・サフィ 1) に入るか (start H5)。側が分からない時は数だけ (2 つまで) */
 /** (S-08j2、スイッチ genesisStart) 始まりに創生の樹の MOD がある = 品はレア (創生の樹の品はレアしか無い。白・マジックに付けない) */
 export const startHasGenesis = (d: TreeDoc, data?: PatchData | null): boolean => !!data && genesisOn() && startOf(d).mods.some((m) => isGenesisMod(data, m.modId));
 export const startFitsMagic = (d: TreeDoc, data?: PatchData | null): boolean => { if (startHasGenesis(d, data)) return false; const s = startSides(d, data); return s ? s.total > 0 && s.prefix <= 1 && s.suffix <= 1 : startOf(d).mods.length <= 2; };
 /**
- * (S-12c・S-12d、スイッチ startShape) フラクチャー済みから始めない木の格は付けた MOD で決める: 0 = 白、プレ 1・サフィ 1 まで = マジック (選びでレア)、ほか = レア。
+ * (start H5・start H6、スイッチ startShape) フラクチャー済みから始めない木の格は付けた MOD で決める: 0 = 白、プレ 1・サフィ 1 まで = マジック (選びでレア)、ほか = レア。
  * 品を作るのはエンジン (白に付けたらマジック・枠を超えたらレア)。✦ の印の有無は見ない
  */
 function shapeRarity(d: TreeDoc, data?: PatchData | null): TreeRarity {

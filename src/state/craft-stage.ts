@@ -128,7 +128,7 @@ const pob = shallowRef<PobBlock | null>(null);
  */
 const startMods = dual(() => ref<Force[]>([]));
 /**
- * 札のとおりに置いた始めの状態 (シミュの「エミュで試す」、S-211c・スイッチ simToEmuAll)。付きうるかを問わず置いた MOD (placed)・ソケット・ルーン・品質・暗黙の種を丸ごと持つ。
+ * 札のとおりに置いた始めの状態 (シミュの「エミュで試す」、view G5・スイッチ simToEmuAll)。付きうるかを問わず置いた MOD (placed)・ソケット・ルーン・品質・暗黙の種を丸ごと持つ。
  * ある間は始めの MOD を足す・外すはしない (置いた物は 1 つずつ外せない)。手順 JSON の start にそのまま書く (再生・共有・1 手戻すも同じ品から)
  */
 const startPlaced = dual(() => shallowRef<StartSpec | null>(null));
@@ -298,7 +298,7 @@ export const craftStage = {
     }
   },
   /**
-   * 札のとおりの始めの状態 (エンジンの startSpecOf の結果) から、工程なしの品で始める (シミュの「エミュで試す」、S-211c・スイッチ simToEmuAll)。
+   * 札のとおりの始めの状態 (エンジンの startSpecOf の結果) から、工程なしの品で始める (シミュの「エミュで試す」、view G5・スイッチ simToEmuAll)。
    * 付きうるかを問わず置くので、エッセンス・合金・ルーン・冒涜の MOD、規格外のソケット、品質・暗黙の値も札のまま。ソケットは開け足さない (札の数のまま)。
    * 置けなければエンジンの訳を返し、今の品は変えない。載せたら null
    */
@@ -381,7 +381,7 @@ export const craftStage = {
     // まだ打っていない時は、始めの MOD を 1 つ外す。50 手より前に消した手 (dropped) が残っている時は打った後なので外さない
     // (外すとアイテムは白 + 始めの MOD に戻るのに、手順には消した手が残り、再生すると別物になった。2026-10-16 要望 0ce15a82 の調べ)
     if (!l.length && dropped.value.length) return;
-    if (!l.length && startPlaced.value) return; // 札のとおりに置いた始めの状態は 1 つずつ外さない (S-211c。白に戻すは「白に戻す」)
+    if (!l.length && startPlaced.value) return; // 札のとおりに置いた始めの状態は 1 つずつ外さない (view G5。白に戻すは「白に戻す」)
     if (!l.length && startMods.value.length && data.value && !replay.value) {
       startMods.value = startMods.value.slice(0, -1);
       // ソケットも付ける時と同じに (外すと規格外のソケットが消えていた。2026-10-08 使い倒しテスト)

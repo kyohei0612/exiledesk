@@ -11,7 +11,7 @@ import type { Aim, TreeDoc } from "./tree-model";
 
 const W = "w:";
 
-/** 洗い出し・配置の分けの間 (木を書き換えない、holdWayBefore) だけ、打つ前の品の側を 1 回だけ作る (S-196l ③)。結果ごとに同じ打つ前の品の体を作り直していた */
+/** 洗い出し・配置の分けの間 (木を書き換えない、holdWayBefore) だけ、打つ前の品の側を 1 回だけ作る (run F11 ③)。結果ごとに同じ打つ前の品の体を作り直していた */
 let wayHold = 0;
 export function holdWayBefore<T>(fn: () => T): T {
   wayHold++;
@@ -19,7 +19,7 @@ export function holdWayBefore<T>(fn: () => T): T {
 }
 
 /**
- * (S-196l ⑥) 側ごとの c (エッセンス / 合金)・x (冒涜) の外れの数だけを、体 (bodyOf) と同じ式で直に数える。
+ * (run F11 ⑥) 側ごとの c (エッセンス / 合金)・x (冒涜) の外れの数だけを、体 (bodyOf) と同じ式で直に数える。
  * 前は結果 1 つごとに中身の鍵 (contentParts = 名前の印の組・✦・レアリティまで) を丸ごと作って文字から数を読んでいた。
  * 外れの式 (isMissMod) は c・x に入りうる MOD (✦・未発現でない冒涜・エッセンス / 合金) にだけ当て、札 (☑ の札・置き石) は要る時だけ作る
  */
@@ -70,7 +70,7 @@ export function wayKeyOf(data: PatchData, doc: TreeDoc, before: StageItem, after
 }
 
 /** 鍵の付き方の言葉 (箱の題に添える。無ければ null)。例「外れ (エッセンス・合金) が消えた」「外れ (冒涜) が付いた」。題が「外れが消えた」ならそれと置き換える (重ねない、ブラック 172) */
-// named = この箱を作った手 (木の手のエッセンス / 合金) が付けた名前の印の MOD の数 (S-33c。外れの「付いた」の数から引く、スイッチ essKeep)
+// named = この箱を作った手 (木の手のエッセンス / 合金) が付けた名前の印の MOD の数 (hand G2。外れの「付いた」の数から引く、スイッチ essKeep)
 export function wayLabelOf(k: string | undefined, named = 0): [string, string] | null {
   const v = (k ?? "").split(";").find((s) => s.startsWith(W))?.slice(W.length);
   if (!v) return null;

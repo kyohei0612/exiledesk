@@ -10,7 +10,7 @@ import type { ModRow } from "./use-tree";
 
 /**
  * rowOfMod = MOD の id → 木のベースの MOD 一覧の行、tiersOf = その行のうちその MOD の段 (まとめ行は段ごとに modId がある。比べは use-tree に 1 つ)。
- * eleText = 始まりの MOD の文の読み替え (デイリーの「いずれか」のお題の木だけ元素の語を「いずれかの元素耐性」に、S-10h3 ②。既定はそのまま)。
+ * eleText = 始まりの MOD の文の読み替え (デイリーの「いずれか」のお題の木だけ元素の語を「いずれかの元素耐性」に、start E15 ②。既定はそのまま)。
  * goalsOf = 完成形の狙い (「いずれか」の本数 = ①② の番号、S-10h2 ⑥。始まりの ＋ の MOD がどの「いずれか」の札か、S-10h2 ④)。
  * sameStart = 完成形の狙いと始まりの ＋ の MOD が同じ MOD・段か (元素を見ない木の sameAim = エンジンの sameAimTarget、G-40)
  */
@@ -23,7 +23,7 @@ export function makeAimLabels(rowOfMod: (modId: string) => ModRow | undefined, t
     const side = r ? (r.side === "prefix" ? tr("プレ", "Prefix") : tr("サフィ", "Suffix")) : "";
     return `${a.skip?.length ? skipRankLabel(a.tier, a.skip) : tierRankLabel(a.tier)} ${side} ${aimText(a)}`;
   }
-  /** 段を外した狙いの段の札 (S-38c): 残っている段を「T2・T3」、3 つ以上続く所は「T4〜T8」 */
+  /** 段を外した狙いの段の札 (hand C15): 残っている段を「T2・T3」、3 つ以上続く所は「T4〜T8」 */
   function skipRankLabel(tier: number, skip: readonly number[]): string {
     const on = Array.from({ length: tier }, (_, i) => i + 1).filter((x) => !skip.includes(x)), runs: number[][] = [];
     for (const x of on) { const r = runs[runs.length - 1]; if (r && r[r.length - 1] === x - 1) r.push(x); else runs.push([x]); }

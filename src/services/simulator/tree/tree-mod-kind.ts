@@ -2,12 +2,12 @@
  * tree-mod-kind.ts — ツリーの MOD は「ネームド / ネームレス (画面の字は外れ MOD)」の 2 本 (S-33n、オーナー 12-02「ネームドルール / ネームレスルール の２つにわけて」)。
  * 品の MOD 1 つが どちらか + どの訳か を返すのは modKindOf 1 か所。どちらかは MOD が何かだけで決まり、☑ の有無・何段目で付いたかでは変わらない (☑ は数えの印 = S-33n3)。
  *
- * ネームド = ネームドの元の札 (tree-family-mark の namedSourcesOf: 完成形の見本・置き石 S-33/S-33f・木の手のエッセンス / 合金 S-33c・無限のエッセンスの能力値・単体の元素) に当たる MOD (why "aim") と
+ * ネームド = ネームドの元の札 (tree-family-mark の namedSourcesOf: 完成形の見本・置き石 hand F13/hand C14・木の手のエッセンス / 合金 hand G2・無限のエッセンスの能力値・単体の元素) に当たる MOD (why "aim") と
  *   エッセンス / 合金と同じ系統の MOD (why "family"。系統で名前を出すのはエッセンスの同系統だけ、tree-family-mark の chosenFamilies)。
  *   行の札・☑ の候補は全部 tree-row-verdict の rowVerdictOf (種類 × 印 × 場面の表 1 枚、S-33n9) が引く。ここは種類と訳だけ。
  *   決め済みの例外は S-33n6 の 2 つだけ (「いずれか」の札 = anyEleNameOf、「打てない」の道の印 = pathMarkOf)。
  * ネームレス = それ以外 (why "random"。完成形の見本の MOD が低い段で付いた物も)。何の MOD かは見ず側ごとの数だけ (S-33n8)。
- *   ✦ (why "fixed")・フラックスは種類を変えない (ネームドの ✦ はネームド、フラックスで替わった先はその MOD 自身で決める、12-02)。未発現 (why "veiled") は名前の付け替えをしない別の枠 (S-61・S-60)。
+ *   ✦ (why "fixed")・フラックスは種類を変えない (ネームドの ✦ はネームド、フラックスで替わった先はその MOD 自身で決める、12-02)。未発現 (why "veiled") は名前の付け替えをしない別の枠 (box D3・S-60)。
  * 当たるかは外れの式 1 本 (tree-miss の isMissMod)。エンジンは変えない (G-06)
  */
 import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";

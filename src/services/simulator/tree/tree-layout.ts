@@ -10,7 +10,7 @@ export const OUT_ORDER: Record<TreeBox["out"], number> = { start: 0, hit: 0, any
 export const outRank = (b: Pick<TreeBox, "out" | "junkKey">): number => OUT_ORDER[b.out] + lvRank(b.junkKey) + hitRank(b);
 /**
  * 当たりの箱どうしは、この手で付いた狙いの多い順に左から (S-142d、11-10 オーナー「ほんで完成品はいつも一番左端ルールは？偉大」)。
- * 「2 つとも付いた」の箱 (鍵 a:、S-22d) は付いた組の数、ほかの当たりは 1。数が同じなら今の順のまま
+ * 「2 つとも付いた」の箱 (鍵 a:、hand C8) は付いた組の数、ほかの当たりは 1。数が同じなら今の順のまま
  */
 const hitRank = (b: Pick<TreeBox, "out" | "junkKey">): number => (b.out === "hit" ? -0.001 * Math.max(1, bothOf(b.junkKey).length) : 0);
 /** 削減の手前の枠 (S-65c、鍵 l:) は同じ種類の中で 低い → 同じ → 高い の順 (外れが消える方が左 = 狙いどおりが左) */

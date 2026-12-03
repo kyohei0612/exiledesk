@@ -54,13 +54,13 @@ export function builtOf(d: TreeDoc): TreeBuilt | undefined {
 /** 組み上がった木の完成形が「いずれかの元素耐性」の ①② に借りた元素の MOD (番号の順。名札を戻す時の向き先) */
 const anyEleIds = (d: TreeDoc): string[] => (d.memoAims ?? []).filter((a) => a.anyEle && !a.eleOne).sort((x, y) => x.anyEle! - y.anyEle!).map((a) => a.modId);
 
-/** デイリーの順位から開く木の提出の数 (D-50h・S-104d)。rebuilt = 写しが無く打ち方から組み直した、key = 開いた時の打ち方 (変わったら 1 行を出さない) */
+/** デイリーの順位から開く木の提出の数 (D-50h・recipe C1)。rebuilt = 写しが無く打ち方から組み直した、key = 開いた時の打ち方 (変わったら 1 行を出さない) */
 export interface DailyPast { cost: number; rate: number; rebuilt?: boolean; key?: string }
 /** 打ち方の並びの鍵 (開いた後に手を置く・外すと変わる) */
 const picksKey = (d: TreeDoc): string => { try { return JSON.stringify(toRecipeV1(d).picks ?? []); } catch { return ""; } };
 const isPast = (p: unknown): p is DailyPast => !!p && typeof p === "object" && typeof (p as DailyPast).cost === "number" && typeof (p as DailyPast).rate === "number";
 /**
- * デイリーの順位から開く木 (提出の数 dailyPast がある木) で、提出の木に入った写し builtZ があれば、組み方の版を比べず組み直さずにその木 (S-104d)。
+ * デイリーの順位から開く木 (提出の数 dailyPast がある木) で、提出の木に入った写し builtZ があれば、組み方の版を比べず組み直さずにその木 (recipe C1)。
  * 写しが無い・読めない・提出の数が無い時は null (今どおり)
  */
 export async function fromDailyPast(tree0: TreeDoc): Promise<TreeDoc | null> {
@@ -89,7 +89,7 @@ export function dailyPastOf(d: TreeDoc): DailyPast | null {
   const p = d.dailyPast;
   return isPast(p) && (!p.key || p.key === picksKey(d)) ? p : null;
 }
-/** 提出の数の 1 行を打ち方を変えて出さなくなった間も、同じ高さの空きを残すか (木が上へ跳ねない、S-104d ③・決め 6 = ア、スイッチ dailyPastKeep)。残す時はその数 */
+/** 提出の数の 1 行を打ち方を変えて出さなくなった間も、同じ高さの空きを残すか (木が上へ跳ねない、recipe C1 ③・決め 6 = ア、スイッチ dailyPastKeep)。残す時はその数 */
 export function dailyPastGap(d: TreeDoc): DailyPast | null {
   const p = d.dailyPast;
   return isPast(p) && !dailyPastOf(d) ? p : null;

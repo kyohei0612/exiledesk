@@ -10,15 +10,15 @@ export const finalBusy = (): string => tr("最終チェック中…", "Final che
 /** 最終チェック (S-70。前の名前「穴チェック」は 11-29 にやめた、オーナー「穴チェックは削除では？」) */
 export const finalName = (): string => tr("最終チェック", "Final check");
 export const finalTitle = (): string => tr("最終チェック: 外れを整理してから、人を回さずツリーの全部の箱を 2 周辿って未設定・止まり・行き先の無い結果・輪を探す。未設定が 0 で 100 人回せる", "Final check: sort the misses, then walk every frame of the tree twice without running anyone to find unset boxes, stops, results with nowhere to go and loops. Zero unset unlocks the 100-run");
-/** 最終チェックの押せない訳 (未設定が残る間、S-192 ③。シミュとデイリーで同じ = オーナー 11-28「最終チェックは押せないよね仕様はそろえて絶対。」) */
+/** 最終チェックの押せない訳 (未設定が残る間、end A7 ③。シミュとデイリーで同じ = オーナー 11-28「最終チェックは押せないよね仕様はそろえて絶対。」) */
 export const finalUnsetWhy = (n: number): string => tr(`未設定が ${n} 個残っている`, `${n} unset left`);
 export const finalLockedWhy = (): string => tr("最終チェックに合格すると回せる", "Pass the final check to run");
 /**
  * 未設定の数 (左上の札・赤い札・一覧の見出し・下の帯・スマホで同じ文と同じ数、11-08 オーナー「足りない所と下の未設定の数字が合わない。未設定に合わせて」)。
  * 数は困り事の出た箱の数 (1 つの箱に 2 行あっても 1)。数えは issueGroups の長さ
  */
-export const holesCount = (n: number): string => tr(`未設定 ${n} 個`, `${n} unset`); // 下の帯 (stopConfirm の「未設定 n 個・次へ」)・押せない訳「未設定が n 個残っている」と同じ数え方 (S-89b、12-02 に「つ」から揃えた)
-/** 一覧の上の説明 (11-08 オーナー OK の文。12-02 に今の流れ = 未設定 0 → 最終チェック → 合格で回す に合わせた、S-89b ③) */
+export const holesCount = (n: number): string => tr(`未設定 ${n} 個`, `${n} unset`); // 下の帯 (stopConfirm の「未設定 n 個・次へ」)・押せない訳「未設定が n 個残っている」と同じ数え方 (end A8、12-02 に「つ」から揃えた)
+/** 一覧の上の説明 (11-08 オーナー OK の文。12-02 に今の流れ = 未設定 0 → 最終チェック → 合格で回す に合わせた、end A8 ③) */
 export const holesWhat = (): string => tr("!の付いた箱です。全部直すと最終チェックを押せます。行を押すとその箱へ移ります", "Boxes marked !. Fix them all to run the final check. Click a row to go to the box");
 /** 箱ごとにまとめた困り事 (boxId "" = 箱の無い物、木の側の不具合など。1 つにまとめて最後に置く) */
 export type IssueGroup<T extends { boxId: string }> = { boxId: string; rows: T[] };
@@ -37,6 +37,6 @@ export const driveHead = (n: number): string => tr(`最終チェック ${n} 人�
 export const runLockedWhy = (busy: boolean, holes: number, confirm = 0): string => (busy
   ? tr("最終チェック中。合格すると回せる", "Final check running. You can run once it passes")
   : holes ? tr(`最終チェックに合格すると回せる。未設定 ${holes} 個を直す`, `Pass the final check to run. Fix the ${holes} unset`)
-  // 要確認 (S-201 ③、sim-rules-end A11・run A3): 全部直すと回せる (見たとして回すボタンは無い)
+  // 要確認 (end A11 ③、sim-rules-end A11・run A3): 全部直すと回せる (見たとして回すボタンは無い)
   : confirm ? tr(`要確認 ${confirm} つを直すと回せる`, `Fix the ${confirm} to review to run`)
   : tr("最終チェックに合格すると回せる", "Pass the final check to run"));

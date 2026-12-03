@@ -153,7 +153,7 @@ export function startCalc(o: StartCalcIn) {
   const fourN = o.four;
   const fourB = fourN;
   const buyOnce = fourB != null ? fourB + buyRest : null;
-  /** 4 MOD を買う道の 1 個 (フラクチャー済みになるまで) = (ベース代 + フラクチャー) × 3。確定フラクチャー (E-104・S-43a) と同じ「通ったらそこまでの 3 倍」(S-44) */
+  /** 4 MOD を買う道の 1 個 (フラクチャー済みになるまで) = (ベース代 + フラクチャー) × 3。確定フラクチャー (E-104・S-43a) と同じ「通ったらそこまでの 3 倍」(hand H10) */
   const fourTotal = buyOnce != null ? buyOnce * FRACTURE_POOL : null;
   // 適当なレアを消去で 1 MOD → カオスの道は 2026-10-21 に外した (オーナー「誤差やろもはや消してくれ」。白からは増強スパムの道だけ)
   const g = greaterRouteCost({ data: d, targets: o.targets, fracSide: sideOfMod(d, m.id), p: pHit, grade: gr, odds: gr.odds, white, runeLines, price: priceOf, name: nameOf });

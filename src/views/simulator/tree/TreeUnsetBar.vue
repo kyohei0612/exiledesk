@@ -1,5 +1,5 @@
 <!--
-  TreeUnsetBar.vue — 木の枠の下の真ん中の帯「! 未設定 n つ ▸ 次へ」(案 B、S-89b、スイッチ unsetMark。10-28 深夜オーナー「未設定は穴と同意義で赤枠でいいと思うわ。Bで」)。
+  TreeUnsetBar.vue — 木の枠の下の真ん中の帯「! 未設定 n つ ▸ 次へ」(案 B、end A8、スイッチ unsetMark。10-28 深夜オーナー「未設定は穴と同意義で赤枠でいいと思うわ。Bで」)。
   数は箱の右上の「!」の数 = 決める事が残っている箱 (足りない所に何か出ている箱。10-28 深夜オーナー「この未定ってマーク共通にして全体」)。
   押すと上から順に 1 つずつその箱へ寄る (最後の次は最初へ)。色は足りない所と同じ赤 (未設定と穴を別の色にしない)
 -->
@@ -14,7 +14,7 @@ import { unsetIds } from "../../../services/simulator/tree/tree-unset";
 import TreeConfirmBar from "./TreeConfirmBar.vue";
 
 /** n = 未設定の数 (困り事の出た箱の数、箱の無い木の不具合も 1 つ。上の札・一覧の見出しと同じ数、11-08) */
-const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[] }>();
+const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、end A11 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[] }>();
 const emit = defineEmits<{ go: [id: string] }>();
 /** 未設定の箱 (上の段から、同じ段は左から) */
 const ids = computed(() => unsetIds(props.doc, props.issues)); // 数えは tree-unset 1 つ (帯の数・最終チェックの鍵と同じ、辞書 F-01)

@@ -17,7 +17,7 @@ import { eleNoIn, setEleNoIn } from "./tree-ele-no";
 
 /** 外れの式の相手 = 当たりに数える札を段の番号にした物 (1 回作って MOD ごとに使う) */
 export interface MissAims { readonly targets: readonly AimTarget[]; readonly opts: AimHitOpts }
-/** 当たりに数える札 (段の名前の T) から。✦ の印の狙いの 2 つ持ちは 2 つのうち下の段 (S-10g、looseTierOf) */
+/** 当たりに数える札 (段の名前の T) から。✦ の印の狙いの 2 つ持ちは 2 つのうち下の段 (start E14、looseTierOf) */
 export const missAims = (data: PatchData, aims: readonly Aim[]): MissAims => {
   // 「いずれか」の写しの札 (デイリーのお題の木の中の、借りた元素の modId のままの札) はその「いずれか」の札で当てる (写しの決めは tree-ele-mark の eleCopyOf 1 か所、S-10h2 ⑧)。
   // 別の札にすると、その元素を「いずれか」が取らずほかの元素耐性を取って外れが 1 つ減り、結果の箱と合わずに止まった (11-22 デイリー部、くつのお題 92% → 11%)。並び (targets と aims の番号) は変えない
@@ -37,7 +37,7 @@ export function aimedList(data: PatchData, doc: TreeDoc, aimed?: ReadonlySet<str
   const goals = doc.memoAims ?? [];
   if (!aimed) return [...goals];
   const seen = new Set<string>();
-  // ☑ した木の手のエッセンス / 合金の MOD (完成形に無い物) も札 = 削減の比べる相手・消えうる MOD の数えに入る (S-33c「☑ したエッセンスは完成形に狙いを 1 つ足したのと同じ」・S-65c ④)。
+  // ☑ した木の手のエッセンス / 合金の MOD (完成形に無い物) も札 = 削減の比べる相手・消えうる MOD の数えに入る (hand G2「☑ したエッセンスは完成形に狙いを 1 つ足したのと同じ」・S-65c ④)。
   // 前は ☑ していても札に無く、削減の枠が割れなかった (11-26 オーナー、ブリーチのエッセンス + 外れの指輪)
   const mid = midAims(data, doc);
   return [...goals, ...(o.stones === false ? [] : placedAims(data, doc)), ...singleEleAims(doc), ...mid].filter((a) => { const k = markOf(doc, a); if (!aimed.has(k) || seen.has(k)) return false; seen.add(k); return true; });

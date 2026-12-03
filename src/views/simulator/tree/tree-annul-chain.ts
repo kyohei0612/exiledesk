@@ -1,6 +1,6 @@
 /**
- * tree-annul-chain.ts — 消去の続き (S-28g、11-06 オーナー「単純に同じ枠のものが見つかるまで枝作り続けるべきよな最後の1MODになるまで」)。
- * 消去の手の結果の箱は、同じ枠 (配置、S-200 ②) の手のある箱があれば自動の ↩ で止め (S-190b のまま)、無ければ同じ消去 (同じお告げ・同じ残したい MOD) を自動で足し、
+ * tree-annul-chain.ts — 消去の続き (end D12、11-06 オーナー「単純に同じ枠のものが見つかるまで枝作り続けるべきよな最後の1MODになるまで」)。
+ * 消去の手の結果の箱は、同じ枠 (配置、S-200 ②) の手のある箱があれば自動の ↩ で止め (end D1 のまま)、無ければ同じ消去 (同じお告げ・同じ残したい MOD) を自動で足し、
  * アイテムの MOD が 1 つ (✦ も数える) になるまで続ける。外れが消えた・狙いが消えたの両方とも続ける。自動で足した手は印 autoAnnul を持ち、保存しない (開く時に同じ決まりで作り直す)。
  * 打たない: 代表の品に手を数え上げるだけ (possibleOutsOf)。段ごとにまとめて置き、つなぎも段ごとに 1 回 (1 手ずつ組み替えると 8 MOD で 9 秒、annul6c)
  */
@@ -17,7 +17,7 @@ import type { PatchData } from "../../../services/craft-stage/engine";
 
 /** 続ける段の上限 (消せる MOD は多くて 8 なので届かない、壊れた木の止め) */
 const DEPTH_MAX = 12;
-/** 開いている途中 (保存の決めを置き直している間) の木。スイッチ treeNoAnnulAuto の下だけ見る (S-28g ⑤ オ) */
+/** 開いている途中 (保存の決めを置き直している間) の木。スイッチ treeNoAnnulAuto の下だけ見る (end D12 ⑤ オ) */
 const opening = new WeakSet<TreeDoc>();
 export const holdAnnul = (d: TreeDoc, on: boolean): void => { if (on) opening.add(d); else opening.delete(d); };
 export const isAnnulHand =(h: Hand | null | undefined): h is Hand => !!h && effectOf(h.currency) === "remove";
@@ -28,7 +28,7 @@ const open = (b: TreeBox | undefined): b is TreeBox => !!b && !b.hand && !b.back
  * 止まり = 同じ枠の手のある箱へ自動の ↩・同じ段の同じ枠はまとめ (S-66)・アイテムの MOD が 1 つ・消せる MOD が無い (側のお告げならその側)・決まりで配置の出せない箱
  */
 export function extendAnnul(data: PatchData, d: TreeDoc, roots?: readonly string[], toward?: (id: string) => boolean): number {
-  // (スイッチ treeNoAnnulAuto、S-28g ⑤。11-12 オーナー「消去自動は無しだな…すべて削除の奴だけ自動でいいかもね残しMODがある時は自動はやめた方が良いかもね」)
+  // (スイッチ treeNoAnnulAuto、end D12 ⑤。11-12 オーナー「消去自動は無しだな…すべて削除の奴だけ自動でいいかもね残しMODがある時は自動はやめた方が良いかもね」)
   // 残したい MOD (☑) のある消去は、狙いの残る結果の箱では続けない = 置いた手の結果の箱だけ (全部外れになった箱からは続ける)。☑ の無い消去 (全部消えてよい) は今までどおり止まる所まで続ける。
   // 開く時 (toward) は 1 回に 1 段だけ続け、呼ぶ側がそのたびに保存の決めを置く (まとめて続けてから置くと、続きの下の保存の決めが置かれない木があった = オーナーの木の 11 個)。
   // ☑ のある消去は開く時だけ、前に保存した決めへ着くのに要る箱に限って続ける (自動の消去は保存していないので、続けないと下の人の決めの置き場が無くなる)

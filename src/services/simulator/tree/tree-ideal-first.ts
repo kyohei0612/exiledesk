@@ -40,7 +40,7 @@ export function idealRank(d: TreeDoc, id: string): number | null {
   return i < 0 ? null : i;
 }
 
-/** 「次へ」の並べ: ① の当たりの道の未設定を先に左の枝から深く、ほかは上の段から・同じ段は左から (S-89b のまま) */
+/** 「次へ」の並べ: ① の当たりの道の未設定を先に左の枝から深く、ほかは上の段から・同じ段は左から (end A8 のまま) */
 export function nextCmp(d: TreeDoc): (a: string, z: string) => number {
   const r = (id: string): number => idealRank(d, id) ?? Infinity;
   return (a, z) => r(a) - r(z) || d.boxes[a]!.y - d.boxes[z]!.y || d.boxes[a]!.x - d.boxes[z]!.x;
@@ -77,7 +77,7 @@ function hitsWalk(d: TreeDoc, gone = false, part = false): IdealPath {
 /**
  * (S-142t、sim-tree.md 有効。スイッチ idealRule は見ず常に効く) 理想手の道を 1 か所で決める (11-21 オーナー「理想手で狙った通りの道はすべて表示するんよ普通。」
  * 「理想手のルールしっかり作らんと非表示になるぞ偉大に見たいに」)。理想手の道 = スタートから狙いどおりの結果だけを辿った箱。
- * 狙いどおり = 当たり・打った後・通り抜け・分かれ目・外れが消えた (消去の狙い)。ただし 2 つ狙いの片方だけ当たり (S-22d ②) は外れの道。
+ * 狙いどおり = 当たり・打った後・通り抜け・分かれ目・外れが消えた (消去の狙い)。ただし 2 つ狙いの片方だけ当たり (hand C8 ②) は外れの道。
  * レーン・1 列・理想手だけの表示・畳み・重ね・隠すが全部この組を見る。自動の ↩・幹のまとめ (S-50g) と「次へ」の順は idealPath (当たりの道) のまま
  */
 const routeMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath }>();
@@ -94,7 +94,7 @@ function routeRaw(d: TreeDoc): IdealPath {
 /** 理想手の道の箱 (スイッチ idealRule が閉じている・スタートが無い木は null = 今までの見方のまま) */
 export const routeSet = (d: TreeDoc): ReadonlySet<string> | null => (d.boxes.start ? idealRoute(d).path : null);
 /**
- * (S-22d ②) 2 つ狙いの片方だけ当たり = 同じ手の結果に「2 つとも付いた」の箱があり、自分は狙い 1 つだけの当たり (もう 1 つは外れ MOD)。外れの道。
+ * (hand C8 ②) 2 つ狙いの片方だけ当たり = 同じ手の結果に「2 つとも付いた」の箱があり、自分は狙い 1 つだけの当たり (もう 1 つは外れ MOD)。外れの道。
  * 11-21 オーナー「２ＭＯＤ狙いＭＯＤとしてねらってんなら1個ハズレＭＯＤの道はハズレの道としてだから非表示では　１ＭＯＤで狙ってんなら理想手通りだから表示」
  */
 export function bothPartOf(d: TreeDoc, b: TreeBox): boolean {

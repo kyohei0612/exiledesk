@@ -34,19 +34,19 @@ import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind"; i
 import { cellOf, namedModIdsOf, rowVerdictOf, type RowCell, type RowClass, type RowVerdict, type Scene } from "../../../services/simulator/tree/tree-row-verdict"; // 行の札は表 1 枚 (S-33n9)
 
 /**
- * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
+ * スマホの道の画面だけの札 (box B22。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
  * エッセンス・合金で付いた行は「外れ MOD」にまとめず MOD の名前で出す: 完成形の狙いはふつうの色、ほかは外れ MOD と同じ赤 (ブリーチも赤。前のブリーチ・途中で消える MOD の特例は 11-07 に撤回 = S-31・S-30)。それ以外の札はそのまま
  */
 export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> {
   const out = new Map(tags), goalMiss = aimedMiss(d, doc), mid = new Set(midAims(d, doc).map((a) => a.modId));
   for (const m of [...it.prefixes, ...it.suffixes]) {
-    // 完成形に無いエッセンスの MOD は札が無い (S-33c) ので、ここでは外れと同じ赤の名前に拾う
+    // 完成形に無いエッセンスの MOD は札が無い (hand G2) ので、ここでは外れと同じ赤の名前に拾う
     const tag = out.get(m.modId) ?? (mid.has(m.modId) ? missTag(d, doc, m, modText(m)) ?? undefined : undefined);
     // 表の列 route (box B): その行の種類の答えが craftName の時だけ (外れの色の札の種類 = 印あり・印なし・同系統・低ティア・ネームレス)
     const c = classOfTag(tag);
     if (!tag || !c || cellOf(c, "route").look !== "craftName" || m.fractured || !(m.crafted || craftedKindOf(d, m))) continue;
     if (!isMissMod(m, goalMiss, it)) out.delete(m.modId);
-    else out.set(m.modId, { ...tag, text: modText(m), noTier: undefined }); // MOD の名前で出す行は段も出す (S-82b は外れ MOD の名前の行だけ)
+    else out.set(m.modId, { ...tag, text: modText(m), noTier: undefined }); // MOD の名前で出す行は段も出す (view C7 は外れ MOD の名前の行だけ)
   }
   return out;
 }
@@ -79,7 +79,7 @@ type MissOpts = { it?: StageItem; /** 品の箱 id (エッセンスの同系統�
 /**
  * 外れの側の行の札 (札を作るのはここだけ。箱のカード・手の窓・全部消えてよい消去の箱・☑ を外した手の次の箱・スマホの道の画面が全部これ、G-1 V-1)。
  * どう出すかは表 (S-33n9) の答えを字に直すだけ: 印ありのネームドは札なし (null = 名前と段のふつうの表示)、印なしのネームドは名前と段のまま外れの色
- * (+ 場面で「消えてもいい」・同じ系統は「同じ系統」)、ネームレスは「外れ MOD」(段なし、S-82b)、未発現は替えない (null)
+ * (+ 場面で「消えてもいい」・同じ系統は「同じ系統」)、ネームレスは「外れ MOD」(段なし、view C7)、未発現は替えない (null)
  */
 export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): RowTag | null =>
   rowTagOf(d, doc, m, rowVerdictOf({ data: d, doc, it: opts.it ?? null, at: opts.at, marks: opts.marks ?? null, scene: opts.scene ?? "box", kept: opts.kept }, m), title, opts);
@@ -125,7 +125,7 @@ export const tagOfCell = (d: PatchData, doc: TreeDoc, m: StageMod, cls: RowClass
 /** 行に外れの側の札を置く (札が無い行 = 印ありのネームド・未発現は置かない) */
 export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): void => { const t = missTag(d, doc, m, title, opts); if (t) out.set(m.modId, t); };
 /**
- * (S-10h3 ②) デイリーの「いずれか」のお題の木で、文のまま出す行 (✦ の当たり・☑ の無いまま段を満たす行) が一般の火・冷気・雷耐性なら、
+ * (start E15 ②) デイリーの「いずれか」のお題の木で、文のまま出す行 (✦ の当たり・☑ の無いまま段を満たす行) が一般の火・冷気・雷耐性なら、
  * 元素と値を出さず完成形と同じ「いずれかの元素耐性 (段の幅)」の札に。段は満たす完成形の元素耐性の狙いのうち一番厳しい物 (無ければ MOD の文の元素の語だけ替える)。それ以外は何もしない
  */
 function eleDailyTextOf(d: PatchData, doc: TreeDoc, m: StageMod, it: StageItem): string | null {
@@ -213,10 +213,10 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   // 完成形のフラックスで変えた後の狙いも完成形の狙い (見本の形、S-31k ③。☑ なら名前、無ければほかの手と同じ外れ)
   const goalsX: Aim[] = [...(doc.memoAims ?? []), ...goalFluxAims(d, doc)];
   const hitHeld = hitAm ? [...goalsX, ...singleEleAims(doc)].filter((g) => hitAm.has(markOf(doc, g))) : null;
-  // 以降の箱でも見本に付いている置き石は狙い (S-33)。ルーンの手の後の箱も ☑ はその箱の見本で引く (markId。親の id で引くと遺産のルーンの後のソケット効果が「外れ MOD」と出た、11-06 ワンド b12)
+  // 以降の箱でも見本に付いている置き石は狙い (hand F13)。ルーンの手の後の箱も ☑ はその箱の見本で引く (markId。親の id で引くと遺産のルーンの後のソケット効果が「外れ MOD」と出た、11-06 ワンド b12)
   const pam = box?.id ? aimedOfCard(d, doc, markId ?? box.id, it) : null;
   const placed = pam ? placedAims(d, doc).filter((a) => pam.has(markOf(doc, a))) : [];
-  // 完成形と同じ MOD の置き石 (S-33h) は名前の印の組に入らないので、冒涜で付いている間は札だけ置き石の名前 (外れ MOD にしない)
+  // 完成形と同じ MOD の置き石 (hand F14) は名前の印の組に入らないので、冒涜で付いている間は札だけ置き石の名前 (外れ MOD にしない)
   for (const g of doc.memoAims ?? []) if (stoneHeld(d, doc, g, it)) placed.push(...goalStones(d, doc).filter((x) => sameAimMod(d, x, g)));
   // 外れ MOD の札は外れの式 1 本 (tree-miss の isMissMod): ここで決めた当たりに数える札 (☑ の狙い・置き石・この箱の当たりの札) に当たらない MOD
   const missList: Aim[] = [...(missBox ? held : hitHeld ?? [...aimsOf(d, doc), ...goalsX]), ...placed, ...(ownAim ? [ownAim] : [])];
@@ -244,7 +244,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     if (m.fractured && isMissMod(m, goalMiss, it)) return missTag(d, doc, m, missWhy(["固定", "fractured"]), { it, at, marks: pam, nameTitle: tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`) });
     // 3 未発現: 元の文 (未発現の冒涜 MOD) のまま
     if (m.unrevealed) return cell(m, "veiled");
-    // 4 ✦ の当たり: 文のまま。完成形の「いずれか」が取った ✦ の元素耐性と、デイリーの「いずれか」の木の元素耐性は「いずれかの元素耐性 (段の幅)」(S-10h2 ④・S-10h3 ②)
+    // 4 ✦ の当たり: 文のまま。完成形の「いずれか」が取った ✦ の元素耐性と、デイリーの「いずれか」の木の元素耐性は「いずれかの元素耐性 (段の幅)」(S-10h2 ④・start E15 ②)
     if (m.fractured) { const fg = fracEleOf(m), dt = fg ? useTree().aimShort(eleShown(fg)) : eleDailyTextOf(d, doc, m, it); return dt ? cell(m, "anyEle", { text: dt }) : cell(m, "hit"); }
     // 5 「いずれか」が取った行: 完成形と同じ「いずれかの元素耐性 (段の幅)」だけ。元素と値は出さない (見本は 1 人分の品、S-10h2 ④)。取られなかった元素耐性は下の外れ
     const claim = eleClaimOf(it, miss).get(m), cg = claim ? missList[miss.targets.indexOf(claim)] : undefined;

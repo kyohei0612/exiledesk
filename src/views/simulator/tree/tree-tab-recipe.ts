@@ -1,5 +1,5 @@
 /**
- * tree-tab-recipe.ts — タブごとの「開いているレシピ」の印と保存の控え (S-09 ②、スイッチ tabRecipe、11-14 オーナー
+ * tree-tab-recipe.ts — タブごとの「開いているレシピ」の印と保存の控え (start A3 ②、スイッチ tabRecipe、11-14 オーナー
  * 「ツリー①とツリー２で別のレシピ表示したいのにレシピ変更したものが２つ並ぶのバグだね」「別々で管理したいタブみたいな感じで」)。
  * 印 (currentTreeRecipeId) と控え (tree-save の作りかけの比べの元) はページに 1 つなので、タブを替える時に今のタブの分をしまい、替えた先の分を出す。
  * 前は替えても印が残り、①で保存すると②で開いたレシピが①の木で上書きされ、一覧に同じ中身が 2 つ並んだ
@@ -19,7 +19,7 @@ const marks: Array<Mark | undefined> = [];
 
 /** タブを替える時 (use-tree の setActive): from のタブの印をしまい、to のタブの印を出す (新しいタブ・写したタブは無し) */
 export function swapTabRecipe(from: number | null, to: number): void {
-  tabKeyAt(to); // 新しいタブの描き面の番号もここで振る (S-09c)
+  tabKeyAt(to); // 新しいタブの描き面の番号もここで振る (start A5)
   if (from !== null) marks[from] = { id: currentTreeRecipeId.value, opened: openedMark.v };
   const m = marks[to];
   marks[to] = undefined;

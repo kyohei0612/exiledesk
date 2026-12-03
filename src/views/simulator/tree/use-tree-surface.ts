@@ -1,5 +1,5 @@
 /**
- * use-tree-surface.ts — 木の描き面 1 枚分の作り (S-09c、11-14)。前は SimTreePage に 1 つきりで、タブを替えるたびに同じ面へ別の木を描き直した
+ * use-tree-surface.ts — 木の描き面 1 枚分の作り (start A5、11-14)。前は SimTreePage に 1 つきりで、タブを替えるたびに同じ面へ別の木を描き直した
  * (オーナー 11-14「タブ化するってのは木を残しておくって意味」)。
  * スイッチ tabKeep の外: 面は 1 枚、木・開いた回数・畳み・並べの控えはページに 1 つの物 (前と同じ)。
  * スイッチ tabKeep の中: 一度開いたタブごとに面を 1 枚 (SimTreePage が v-show で並べる)。面ごとに作り直すのは
@@ -84,7 +84,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
    * (箱の中の押せる物が 24px を切った、オーナー 10-22 OK。1920 以上は今のまま)。75% でまで戻すと 1.57 倍になり箱の中で重なった (zoom-steps 29 件) ので 75% は前のまま
    */
   const invNow = computed(() => (viewOnly.value ? 1 : zoom.value < 1 ? 1 / zoom.value : Math.max(1, 1 / (zoom.value * pageZ.value))));
-  // 縮めている間 (ホイール・つまみ) は押せる物の倍率を変えず、倍率が 0.15 秒止まってから 1 回だけ変える (S-71b ㉔)。
+  // 縮めている間 (ホイール・つまみ) は押せる物の倍率を変えず、倍率が 0.15 秒止まってから 1 回だけ変える (run F11 ㉔)。
   // 1 歩ごとに変えると箱と札を全部描き直し、箱の背が変わって置き直し・線の道探し・大きさの見張りが毎回走った (オーナーの木 tClXbHsJ で縮める 1 回 0.2 秒)
   // 一望 (75% 未満) の ＋ の大きさ・ループの印 (TreeCanvas の 1 / zoom) も同じ: 止まった倍率 zoomRest で描く
   const inv = ref(invNow.value), zoomRest = ref(zoom.value);
@@ -107,7 +107,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const sf = { ...useStripFold(doc, opened, p.keep ? ref(key) : t.active, p.issueBoxes), toggle: (head: string): Promise<void> => slide.toggle(head) }; // 引き戸が終わるまで待てる (動いている間の次の押しは効かない)
   /** 描く箱 (品質だけ上げた後の通り抜け pass は箱を描かず、打つ手の札の下に次の札か＋、tree-model の OutKind) */
   const shown = computed(() => boxes.value.filter((b) => !mergedAway(doc.value, b) && !bandAway(doc.value, b) && !sf.hidden.value.has(b.id)));
-  const passes = computed(() => [] as typeof boxes.value); // (S-31j passBox) 箱を描く時は箱の＋
+  const passes = computed(() => [] as typeof boxes.value); // (hand E3 passBox) 箱を描く時は箱の＋
   /** 開いた時は箱を上の段から順に出す (データが来てから。use-tree-reveal.ts) */
   const rv = useTreeReveal(shown, () => !!s.data.value, opened, t.bigStepNow);
   /** 出ている箱どうしの線と札だけ描く (通り抜けは箱が無いので数えない) */

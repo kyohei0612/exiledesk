@@ -103,7 +103,7 @@ function closeNow(): void {
   t.needBase.value = unpicked.value;
   go(0);
 }
-/** 今ある木の前提を変えたら木はスタートだけに (出る時に保存を聞く。S-67) */
+/** 今ある木の前提を変えたら木はスタートだけに (出る時に保存を聞く。box H8) */
 const edits = useEditReset(t);
 watch(() => t.goalPage.value, (v, o) => { if (v && !o) edits.remember(); else if (!v) edits.forgetIfClosed(); }, { immediate: true });
 /** 問いはページの上の帯に出るので、下へ送ったまま「これで始める」を押すと画面の上の外に出て見えなかった (最終チェック長 11-02) */
@@ -177,13 +177,13 @@ let blockMemo = new Map<string, string | null>(), blockFor = "";
 function blockOf(modId: string, tier: number): string | null {
   const d = s.data.value, doc = t.doc.value;
   if (!d) return null;
-  // クラフト MOD は 2 つ目以降も足せる (上限を超えた分は束「どれか n つ残る」で自動でまとめる、S-30b)。ほかのクラフト MOD を除いた組で聞く
+  // クラフト MOD は 2 つ目以降も足せる (上限を超えた分は束「どれか n つ残る」で自動でまとめる、hand E25)。ほかのクラフト MOD を除いた組で聞く
   const craft = isCraftAim(d, { modId });
   const lv = doc.ilvlFit ? FIT_ILVL : doc.itemLevel, aims = t.goals.value.filter((a) => a.modId !== modId && !(craft && isCraftAim(d, a))).map((a) => ({ modId: a.modId, tier: a.tier }));
   const key = `${doc.base}|${lv}|${craft ? 1 : 0}|${JSON.stringify(aims)}`;
   if (key !== blockFor) { blockFor = key; blockMemo = new Map(); }
   const k = `${modId}|${tier}`;
-  // 候補は枠に縛らず 10 まで (S-04、スイッチ goalTen): 枠以外の断りだけ
+  // 候補は枠に縛らず 10 まで (start E1、スイッチ goalTen): 枠以外の断りだけ
   if (!blockMemo.has(k)) blockMemo.set(k, goalBlockLoose(d, doc.base, lv, aims, { modId, tier }, t.goals.value.some((a) => a.modId === modId)));
   return blockMemo.get(k) ?? null;
 }
@@ -207,7 +207,7 @@ const tapFrac = useTapFracture();
 function markFracture(modId: string, tier: number): void { simOp("mark-fracture"); t.toggleFracture(modId, tier); }
 /** ツリーへ (「決めた」・流れの帯の 3 / 4): 完成の狙いがあれば「フラクチャーから / 白ベースから」の窓を出してから (どの入口から来ても同じ) */
 const startAsk = ref<null | (() => void)>(null);
-/** 完成形が MOD 0 個のまま進もうとした時の注意 (レアリティは問わない、S-10c)。ノーマルに狙いを付けた時は訳も出す */
+/** 完成形が MOD 0 個のまま進もうとした時の注意 (レアリティは問わない、start A2)。ノーマルに狙いを付けた時は訳も出す */
 const needMod = ref<[string, string] | null>(null);
 function askNeedMod(): boolean {
   const it = t.goalItem.value?.item;
@@ -276,7 +276,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <span class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words">{{ tr(`アイテムレベルを ${t.ilvlNote.value.to} に合わせました (適正)`, `Item level set to ${t.ilvlNote.value.to} (fit)`) }}</span>
         <button type="button" data-tree-ilvl-note-close class="shrink-0 rounded px-1 opacity-60 hover:bg-white/10 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="t.ilvlNote.value = null">×</button>
       </p>
-      <!-- 今ある木の前提を変えた: 木はスタートだけに戻る (S-67) -->
+      <!-- 今ある木の前提を変えた: 木はスタートだけに戻る (box H8) -->
       <div v-if="edits.ask.value" data-tree-edit-reset-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
       <div v-if="edits.ask.value" ref="resetAskEl" data-tree-edit-reset-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] mx-3 mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]'">
         <p class="min-w-0 flex-1 break-words">{{ tr(`この変更で今のツリー (スタートの下の箱 ${edits.ask.value.boxes} 個) は消え、スタートからやり直します。保存しますか?`, `This change clears the current tree (${boxesEn(edits.ask.value.boxes)} below the start) and starts over from the start. Save it first?`) }}</p>
@@ -302,7 +302,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <TreePasteBox class="min-w-[420px] flex-1 vo:min-w-0 vo:basis-full" @done="onPasted" />
       </div>
       <!-- ベースを替えると今の木が消える時だけ、1 回確かめる (上に貼り付けて、一覧を送っていても見える所に) -->
-      <!-- 帯の間はほかを暗くして押せなくする (S-67b と同じ膜、11-16 オーナー「2修正」。前は別のベースを押すと帯の名前が替わった) -->
+      <!-- 帯の間はほかを暗くして押せなくする (box H8 と同じ膜、11-16 オーナー「2修正」。前は別のベースを押すと帯の名前が替わった) -->
       <div v-if="asking" data-tree-base-ask-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
       <div v-if="asking" ref="askEl" data-tree-base-ask class="sticky top-3 before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-panel-toc before:content-[''] flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]'">
         <p class="min-w-0 flex-1 vo:basis-full">{{ tr(`${jaTypeName(asking)} の白紙から組み直します。今のツリー (スタートの下の箱 ${t.lostOnBase.value} 個) が消えます。完成の狙いは ${jaTypeName(asking)} にも付く物だけ残ります (1 つ戻すで戻せます)。`, `Start over from a blank ${asking}. This tree (${boxesEn(t.lostOnBase.value)} below the start) will be removed. Final targets that ${asking} can roll are kept (Undo brings it back).`) }}</p>
@@ -314,7 +314,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <!-- エミュのベースのページと同じ作り (共通の BasePickBody: 帯 + ベースの一覧、未選択の時は人気のベースを上に)。帯はシミュの説明で「すぐ試す」は無し (10-23 オーナー) -->
       <!-- key: 白紙の判定が後から立つと (上の watch)、一覧は金の指輪の部位を開いた形で作られた後で、指輪の 1 回目の押しが畳むだけになっていた (猿 8 匹中 8 匹、10-25)。未選択に変わったら作り直して部位を閉じる -->
       <BasePickBody :key="unpicked ? 'unpicked' : 'picked'" :not-chosen="!t.doc.value.baseChosen" :selected="unpicked ? '' : t.doc.value.base" :popular="unpicked" :intro="false" :quick="false" :lock="(en) => jewelLockOf(s.data.value, en)"
-        @pick="pick" /><!-- ジュエルは灰色・ホバーで理由 (S-12f) -->
+        @pick="pick" /><!-- ジュエルは灰色・ホバーで理由 (start C9) -->
     </div>
     <!-- スマホの形 (1280 未満、U-53) は縦に積む (完成形のカードが上、表は全部の幅。横に並べると表が 1 文字幅に潰れた、10-23 デザイン部長の気づき・メモ web-phone-layout) -->
     <!-- 表とカード (480) を横に並べると表の名前の列が細く縦に折れる幅はスマホと同じくカードを上・表を下に積む。1700 未満 (1280 で横に並べると列が 385px で名前とタグが 2 行に折れた、11-16 オーナー「アとアで」S-10d ②) -->
@@ -352,9 +352,9 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <p v-if="tapFrac.on.value" data-tree-goal-tap-frac class="break-words rounded border border-[#a3342a]/60 bg-[rgba(163,52,42,0.25)] px-2 py-1.5 text-[13px] text-mod-fractured">{{ tapFrac.note.value }}</p>
         <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => x.modId === id))" />
         <!-- 耐性フラックス適用 (S-31k 案 A): カードは変えた形、札の下に「◇ 使用: … (最後に打つ)」 -->
-        <TreeGoalAnyNote big /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (S-22h ①) -->
+        <TreeGoalAnyNote big /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (hand C13 ①) -->
         <!-- 完成形の品質 (31% 以上はブリーチのエッセンスを木で打つ、行は完成形に足さない = S-31) -->
-        <!-- 見本の MOD はツリーで狙いにできる (S-10e、スイッチ aimGroups。11-13 オーナー「フラクチャーで設定した場合でも狙いMODとして定めることが出来るんだなって思うよね」) -->
+        <!-- 見本の MOD はツリーで狙いにできる (start E7、スイッチ aimGroups。11-13 オーナー「フラクチャーで設定した場合でも狙いMODとして定めることが出来るんだなって思うよね」) -->
         <ul v-if="t.goalItem.value" data-tree-goal-aim-note class="list-disc pl-5 text-[12px] leading-snug text-sim-dim"><li>{{ tr("上記の見本に入れた MOD (フラクチャーの候補も) は、ツリーで狙い MOD として設定できます。同じ MOD をもう一度足す必要はありません", "Mods in the item above (fracture candidates too) can be set as target mods in the tree. No need to add the same mod again") }}</li></ul>
         <button v-if="t.goals.value.length" type="button" data-tree-goal-tier-step2 class="g-btn sm self-end" :title="tr('狙うMODの一括ティア調整 (フラクチャーの候補 ✦ のティアもここで決める)', 'Adjust target mod tiers (set fracture candidate tiers here too)')" @click="tierOpen = true">{{ tr("ティア調整", "Tiers") }}</button>
         <TreeTierBulk v-if="tierOpen" frac @close="tierOpen = false" />

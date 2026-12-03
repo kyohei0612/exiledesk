@@ -27,7 +27,7 @@ export function frameSiblings(doc: TreeDoc, id: string): TreeBox[] {
 /** 枠の削減の手: 自分の箱の手が削減ならそれ、無ければ同じ組の兄弟で最初の削減の手 (無ければ null) */
 export function frameHandOf(doc: TreeDoc, id: string): Hand | null {
   const own = doc.boxes[id]?.hand;
-  // (S-65c7) 帯の比べる相手は帯で 1 つ: 組の兄弟の削減の手のうち側のお告げの無い先頭の手 (枠ごとに置いた手の側でずらさない)。
+  // (box G3) 帯の比べる相手は帯で 1 つ: 組の兄弟の削減の手のうち側のお告げの無い先頭の手 (枠ごとに置いた手の側でずらさない)。
   // 側のお告げの手しか無い帯 (パターン 1 = 帯に割らない。前の作りで割れた帯を開いた時だけ) は前どおり
   // (スイッチ whittleSideLv) 側のお告げの手しか無い帯も帯の先頭の手で 1 つ (枠ごとに置いた手の側でずらさない。枠を割る tree-whittle-pre の head と同じ)
   { const hs = frameSiblings(doc, id).map((x) => x.hand).filter((h): h is Hand => isWhittleHand(h)); const head = hs.find((h) => !handWhittleSide(h)) ?? (lvPart(doc.boxes[id]?.junkKey) ? hs[0] : undefined); if (head) return head; }
@@ -45,7 +45,7 @@ export function whittleCompare(data: PatchData, doc: TreeDoc, h: Hand | { omens:
 }
 
 /**
- * 帯の枠の箱 id で、その箱の削減の手の枝を帯の組で絞る時の比べ (S-65c7、スイッチ whittleTwoWays)。帯の比べる手 (frameHandOf) の外れの式と側。
+ * 帯の枠の箱 id で、その箱の削減の手の枝を帯の組で絞る時の比べ (box G3、スイッチ whittleTwoWays)。帯の比べる手 (frameHandOf) の外れの式と側。
  * スイッチが閉じている・帯の枠でない箱は null (= 前どおり、その箱の手の側で絞る)
  */
 export function bandCompare(data: PatchData, doc: TreeDoc, id: string, aimed: ReadonlySet<string> | null | undefined, item?: StageItem | null): WhittleCompare | null {

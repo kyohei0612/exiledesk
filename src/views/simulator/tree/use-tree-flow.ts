@@ -25,7 +25,7 @@ import { laneSize } from "./tree-lane-band";
 
 export const FLOW_ID = "sim-tree";
 
-/** id = Vue Flow の名前 (スイッチ tabKeep の間は描き面ごと)、root = 描き面の外枠 (段の札の帯を探す所。無ければ木の枠、S-09c) */
+/** id = Vue Flow の名前 (スイッチ tabKeep の間は描き面ごと)、root = 描き面の外枠 (段の札の帯を探す所。無ければ木の枠、start A5) */
 export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Element | null) {
   const f = useVueFlow(id);
   const inRoot = (sel: string): Element | null => (root?.() ?? document.querySelector("[data-tree-frame]"))?.querySelector(sel) ?? null;
@@ -41,7 +41,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   const minZoom = computed(() => (levels()[0] ?? ZOOM_MIN) * pageZ.value);
   const maxZoom = computed(() => ZOOM_MAX * pageZ.value);
   const full = ref(false);
-  const bounds = computed(() => treeBounds(doc.value)); // 描く箱だけ (S-147p)
+  const bounds = computed(() => treeBounds(doc.value)); // 描く箱だけ (view D16)
   /** 始まりの箱の左の端 (無ければ null) */
   const startX = (): number | null => doc.value.boxes.start?.x ?? null;
 
@@ -52,12 +52,12 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     return fitZoom(bounds.value, startX(), w, h, topY(), treeBottom(), true) / pageZ.value;
   }
   /**
-   * 今の木で使える段。20% でも全体が入らない PC の木だけ、全体が入る倍率まで下に足す (S-147d、10-26 夜の 10% の点は開いた時の話で、開いた時は 75% のまま)
+   * 今の木で使える段。20% でも全体が入らない PC の木だけ、全体が入る倍率まで下に足す (layout I14、10-26 夜の 10% の点は開いた時の話で、開いた時は 75% のまま)
    */
   const levels = (): readonly number[] => (isViewOnly() ? ZOOM_LEVELS : levelsWith(wholeZoom()));
   const snapZoom = (z: number): number => snapTo(levels(), z);
 
-  /** 倍率を変える (段に吸い付く。at = 軸にする画面の点 (clientX / clientY)、無ければ画面の真ん中。clear = 段の札の帯にかぶる箱を寄せる (人が大きさを変えた時、S-147k)) */
+  /** 倍率を変える (段に吸い付く。at = 軸にする画面の点 (clientX / clientY)、無ければ画面の真ん中。clear = 段の札の帯にかぶる箱を寄せる (人が大きさを変えた時、layout I15)) */
   async function setZoom(z: number, at?: { x: number; y: number }, clear = true): Promise<void> {
     const to = snapZoom(z) * pageZ.value, vp = f.viewport.value;
     if (!at && !(clear && laneOn())) { await scale(to); return; }
@@ -66,13 +66,13 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const n = zoomAt(vp, at ? f.screenToFlowCoordinate(at) : { x: (w / 2 - vp.x) / vp.zoom, y: (h / 2 - vp.y) / vp.zoom }, to);
     await (clear ? zoomPut(n.x, n.y, n.zoom) : put(n.x, n.y, n.zoom));
   }
-  /** スイッチ treeZoomLane (S-147k): 大きさを変えた後に段の札の帯にかぶる箱を横だけ帯の外へ。PC の木だけ (スマホの形 U-53 は今のまま) */
+  /** スイッチ treeZoomLane (layout I15): 大きさを変えた後に段の札の帯にかぶる箱を横だけ帯の外へ。PC の木だけ (スマホの形 U-53 は今のまま) */
   const laneOn = (): boolean => !isViewOnly();
   function zoomPut(x: number, y: number, zoom: number): Promise<unknown> {
     if (!laneOn()) return put(x, y, zoom);
     return put(laneX(x, y, zoom), y, zoom);
   }
-  /** 視点 (x, y, zoom) で段の札の帯にかぶる箱を横だけ帯の外へ出す視点の x (S-147k の laneClear) */
+  /** 視点 (x, y, zoom) で段の札の帯にかぶる箱を横だけ帯の外へ出す視点の x (layout I15 の laneClear) */
   function laneX(x: number, y: number, zoom: number): number {
     const bs = f.getNodes.value.filter((n) => !n.hidden).map((n) => ({ x: n.position.x, y: n.position.y, h: n.dimensions.height || BOX_H }));
     return laneClear(bs, { x, y, zoom }, laneWAt(zoom), f.dimensions.value.height);
@@ -94,7 +94,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     if (Math.abs(wheelAcc) < WHEEL_STEP) return;
     const dir = wheelAcc < 0 ? 1 : -1;
     wheelAcc = 0;
-    // スイッチ treeFineWheel (S-147i): 1 回で今の大きさの 1 割 (段に吸い付かない)。マウスの下の点を軸に、下限・上限で止める
+    // スイッチ treeFineWheel (layout I12): 1 回で今の大きさの 1 割 (段に吸い付かない)。マウスの下の点を軸に、下限・上限で止める
     {
       const vp = f.viewport.value, to = Math.min(maxZoom.value, Math.max(minZoom.value, vp.zoom * (dir > 0 ? WHEEL_RATE : 1 / WHEEL_RATE)));
       const n = zoomAt(vp, f.screenToFlowCoordinate({ x: e.clientX, y: e.clientY }), to);
@@ -116,7 +116,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
    */
   const laneW = (): number => { const e = inRoot("[data-tree-lane-band]"); return e ? e.getBoundingClientRect().width : 0; };
   /**
-   * 倍率 z (Vue Flow の倍率) の時の帯の幅 (S-147k)。帯の幅は札の字の大きさ (laneSize) に比例するので、今描いている幅 × 字の大きさの比。
+   * 倍率 z (Vue Flow の倍率) の時の帯の幅 (layout I15)。帯の幅は札の字の大きさ (laneSize) に比例するので、今描いている幅 × 字の大きさの比。
    * 今描いている字の大きさは札の style から読む (視点を書いた直後は描き直しの前で、帯はまだ前の倍率の幅)
    */
   function laneWAt(z: number): number {
@@ -149,7 +149,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     return openPlace(openBounds(), startX(), lw, f.dimensions.value.width - lw, lv * pageZ.value, topY(), true, left);
   }
   /**
-   * fitAll = 下の段が枠の外に出るなら、収まるまで倍率を 1 段ずつ下げる (全体表示だけ。PC は木の全体が入る倍率まで S-147d、スマホは FIT_MIN まで)。
+   * fitAll = 下の段が枠の外に出るなら、収まるまで倍率を 1 段ずつ下げる (全体表示だけ。PC は木の全体が入る倍率まで layout I14、スマホは FIT_MIN まで)。
    * 開いた時・整列の後は下げるだけで縮めない (10-26 夜ブラック 13: 縮めて 10% になった)
    */
   async function startTop(lv: number, fitAll = false, left = false): Promise<void> {
@@ -159,7 +159,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     for (let i = ls.indexOf(lv); fitAll && i > 0 && ls[i - 1]! >= low && treeBottom() * p.z + p.y > h - PAD_MIN; i--) p = placeOf(ls[i - 1]!);
     await put(p.x, p.y, p.z);
   }
-  /** 全体に合わせる (「1」・右下の道具)。PC は木の全体が入る倍率まで (S-147d)。whole = スマホでも 50% の下限を使わず木の全体 (回すの 1 人目が歩く時。光る枠を画面の外へ出さない) */
+  /** 全体に合わせる (「1」・右下の道具)。PC は木の全体が入る倍率まで (layout I14)。whole = スマホでも 50% の下限を使わず木の全体 (回すの 1 人目が歩く時。光る枠を画面の外へ出さない) */
   async function fit(whole = false): Promise<void> {
     const lv = fitLevel();
     if (lv == null) return;
@@ -242,13 +242,13 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const out = sx < m || sy < m || sx + sw > w - m || sy + sh > h - bar - m;
     if (!(mid || out)) return;
     await center(b.x + BOX_W / 2, sh > h - bar - m * 2 ? b.y + (h / 2 - m) / z : b.y + sh / (2 * z) + bar / (2 * z), z);
-    // 寄せた後も段の札の帯にかぶる箱を横だけ帯の外へ (S-147l、「未設定 → 次へ」の飛び先など。11-13 オーナー「被り直して」)。寄せた箱が枠から出る送りはしない
+    // 寄せた後も段の札の帯にかぶる箱を横だけ帯の外へ (layout I15、「未設定 → 次へ」の飛び先など。11-13 オーナー「被り直して」)。寄せた箱が枠から出る送りはしない
     if (!laneOn()) return;
     const v = f.viewport.value, nx = laneX(v.x, v.y, v.zoom), bx = b.x * v.zoom + nx;
     if (nx !== v.x && bx >= 0 && bx + BOX_W * v.zoom <= w) await put(nx, v.y, v.zoom);
   }
   /**
-   * (S-201 ④ ア) 要確認の照らしの札 (箱の右の外の ::before) が木の枠の右で切れる時、寄った箱 id を枠の左から出さない分だけ木を左へ送る
+   * (end A11 ④ ア) 要確認の照らしの札 (箱の右の外の ::before) が木の枠の右で切れる時、寄った箱 id を枠の左から出さない分だけ木を左へ送る
    * (オーナー 11-28「ア」。右端の箱の「2 周目はここから・↩ ここから戻る」が「2 周」で切れた)。札の幅は描いた ::before を測る (札の CSS が描かれる 2 こま後)
    */
   async function tagsInView(id: string): Promise<void> {
@@ -286,11 +286,11 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
    */
   // 手を置いて木の形 (箱の左・上の端) が変わった時も掛け直す (11-17、オーナー「Aでおｋ」。前は視点が動いた時だけで、置いた後の寄せの後に端より右に残り、掴んだ 1 歩目に左へ飛んだ)
   const shapeKey = (): string => { const ns = f.getNodes.value; let x = Infinity, y = Infinity; for (const n of ns) { if (n.position.x < x) x = n.position.x; if (n.position.y < y) y = n.position.y; } return `${ns.length}|${Math.round(x)}|${Math.round(y)}`; };
-  // 動かす・拡大する 1 歩ごとに木を全部辿らない (S-71b ㉓): 木が変わらず (doc の知らせ・箱の並びが同じ) 視点だけ動いた間は前の範囲を使う
+  // 動かす・拡大する 1 歩ごとに木を全部辿らない (run F11 ㉓): 木が変わらず (doc の知らせ・箱の並びが同じ) 視点だけ動いた間は前の範囲を使う
   let docTick = 0, edgeMemo: { tick: number; ns: unknown; sk: string; b: Area } | null = null;
   watch(doc, () => { docTick++; }, { flush: "sync" });
   watch(() => `${shapeKey()}|${f.viewport.value.x}|${f.viewport.value.y}|${f.viewport.value.zoom}`, (key) => {
-    // スイッチ treeZoomLane (S-147k): ここは描き直しの前なので帯はまだ前の倍率の幅。倍率 z の幅で数える (古い幅で端を数えると、帯の右へ出した箱を帯の下へ押し戻した)
+    // スイッチ treeZoomLane (layout I15): ここは描き直しの前なので帯はまだ前の倍率の幅。倍率 z の幅で数える (古い幅で端を数えると、帯の右へ出した箱を帯の下へ押し戻した)
     const d = doc.value, { x, y, zoom: z } = f.viewport.value, lw = laneOn() ? laneWAt(z) : laneW(), w = f.dimensions.value.width - lw;
     if (isViewOnly() || !d.boxes.start || w <= 0) return;
     const ns = f.getNodes.value, sk = key.split("|", 3).join("|");

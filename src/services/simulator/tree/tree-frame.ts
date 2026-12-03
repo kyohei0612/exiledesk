@@ -81,7 +81,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
       if (s) rs.push(...s.filter((r) => !r.void).map((r) => { carryFloors(data, v.item, r.item, wanted, key); return { p: v.p * r.p, item: r.item }; }));
     }
   } else {
-    const s = stepOutsShared(data, item, key, engineOmens(h)); // 洗い出しと同じ数え上げ (S-196l ⑦)
+    const s = stepOutsShared(data, item, key, engineOmens(h)); // 洗い出しと同じ数え上げ (run F11 ⑦)
     if (s === "tooMany") return s;
     if (s) rs = s.filter((r) => !r.void);
     else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens }); rs = r.applied ? [{ p: 1, item: r.item }] : []; }
@@ -136,10 +136,10 @@ function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageIte
   const fi = isWhittleHand(b.hand!) ? f.item : frameBoundItem(data, doc, b.id, f.item, f.aimed); // 枠の箱に削減でない手 (高貴・フラクチャーなど) を置いた時は、組の外れの MOD レベルの幅を持たせた品から (S-65c ②b)
   const kidOuts = noMarkFrac(doc, b.hand) ? sureFracOuts(data, doc, fi, b.hand!, fracKidAims(doc, b.id)) : null, sure = kidOuts ? null : sureFracOn(doc, b.hand) ? sureFracture(data, doc, fi, b.hand!) : null;
   // 削減の差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る・回す時と同じ)
-  const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
+  const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (box G3)
   const rs = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined);
   if (rs === "tooMany") return rs; else for (const r of rs) { carryEleNos(data, doc, f.item, r.item); if ((kidOuts?.length || sure) && r.item !== fi) carryFloors(data, fi, r.item, null, b.hand!.currency); } // 確定フラクチャーの枝も下限・上限を持ち回る (S-65b・S-65c ②b) // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
-  let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }))); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (S-196l ③)
+  let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }))); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (run F11 ③)
   let noHit = false;
   if (b.hand!.repeat) { const hit = ocs.filter((x) => x.oc.out === "hit"); if (hit.length) { const t = hit.reduce((n, x) => n + x.r.p, 0); ocs = hit.map((x) => ({ ...x, r: { ...x.r, p: x.r.p / t } })); } else noHit = ocs.length > 0; }
   const to = new Map<string, Br[]>(), lost: Split["lost"] = new Map();
@@ -190,7 +190,7 @@ const sigOf = (doc: TreeDoc): string => {
 export function frameOfDoc(data: PatchData, doc: TreeDoc): FrameTree {
   let m = FRAMES.get(data);
   if (!m) FRAMES.set(data, (m = new WeakMap()));
-  // holdDocSig の同じ回の中は木が変わらないので、鍵の JSON を作り直さない (結果の一覧を箱ごとに出す間に毎回木を丸ごと JSON にしていた、S-28g の 8 MOD)
+  // holdDocSig の同じ回の中は木が変わらないので、鍵の JSON を作り直さない (結果の一覧を箱ごとに出す間に毎回木を丸ごと JSON にしていた、end D12 の 8 MOD)
   const held = docHeld(doc), had = m.get(doc);
   if (had && held && had.held === held) return had.ft;
   const sig = sigOf(doc);
@@ -265,7 +265,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     };
     /**
      * 保存の例を代表にする時、例の品は外れの下限を持たない (開いた時に JSON から作った品)。親の代表の下限を持ち回り、親の手の段の下限 (E-11d) を
-     * この手で付いた MOD に付ける (S-65c6、スイッチ whittleFloor。前は例の道で下限が無く、上級の手の後の削減に付きえない「同じ」の帯が出た = e0N7mhG3 の 13 段目)
+     * この手で付いた MOD に付ける (box G6、スイッチ whittleFloor。前は例の道で下限が無く、上級の手の後の削減に付きえない「同じ」の帯が出た = e0N7mhG3 の 13 段目)
      */
     // 比べる元 (A-r2): 親の箱の保存の例があればそれ (例の品は保存の道で 1 手ずつ続く。親の代表が差し替えの品の時に、例に前からある外れを「この手で付いた」と取り違えない)。
     // 親の例が下限を持たなければ、親の代表から同じ MOD の下限だけ写す (分からない MOD は下限 0 = 付きうる枠を取りこぼさない側)。
@@ -293,7 +293,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     const setBy = new Map<string, Src>();
     const stale = (s: Src | undefined): boolean => !!s && frames.get(s[0]) !== s[1];
     const cant: FrameCant[] = [], fams = treeFamilies(data, doc), gf = goalFamilies(data, doc, aims);
-    // (S-196j) 木全体の鍵 = 箱の外の木 (と完成形の狙い・置き石)・中身の狙いの組・木の族・保存の例の札。始まりの代表は中身が同じなら前の物そのもの (下の段の覚えを使うため)
+    // (run F11) 木全体の鍵 = 箱の外の木 (と完成形の狙い・置き石)・中身の狙いの組・木の族・保存の例の札。始まりの代表は中身が同じなら前の物そのもの (下の段の覚えを使うため)
     const reuse = reuseOf(data, [part, contentAimsKey(data, doc), [...fams].sort().join(","), doc.examples ? Object.keys(doc.examples).sort().join(",") : ""].join("\n"));
     if (reuse) { const s0 = frames.get("start")!, r0 = reuse.start; if (r0 && r0.key === s0.key && r0.note === s0.note && [...r0.aimed].sort().join() === [...s0.aimed].sort().join() && itemKeyOf(r0.item) === itemKeyOf(s0.item)) frames.set("start", r0); else reuse.start = s0; }
     /** 木の族を塞ぎうる MOD の組 (狙いも入る粗い分け。印の違う枝を探すだけ) */
@@ -330,8 +330,8 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       const sorted = [...brs].sort((x, y) => Number(!!x.off) - Number(!!y.off) || y.p - x.p), heavy = sorted.slice(0, LOOK);
       const all = heavy.map(pick);
       // 1 つの箱に枠の違う品が着く (結果が 2 通り以上なのに箱が 1 つ = S-27d (ア) の外れ、11-11 ごめんね)。「どれか」の当たり・まとめた箱は人が選んだので見ない
-      // 比べは箱をつなぐ時と同じ (keyForBox: この箱の手が要る時だけエッセンス・冒涜の外れの数を見る、S-201c。前は丸ごと比べ、消去の箱に偽の未設定 = r/y5msCmTe の b28)
-      // 「いずれか」の狙いがある木は、余分に付いた元素耐性 (外れに数えない、S-10h ③) と外れを同じ形と見る (eleJunk。数・行き先は fitsItem のまま)。(スイッチ oddMixSkip、S-21b2) 外れ・打った後の箱では、この手で完成形の狙いが偶然付いた形 (冒涜で付いた置き石の枠 S-33h も) を比べに入れない = 回すと先へ進むか予期せぬで作り直す人 (r/VK1opGjg の b90)
+      // 比べは箱をつなぐ時と同じ (keyForBox: この箱の手が要る時だけエッセンス・冒涜の外れの数を見る、run B3。前は丸ごと比べ、消去の箱に偽の未設定 = r/y5msCmTe の b28)
+      // 「いずれか」の狙いがある木は、余分に付いた元素耐性 (外れに数えない、S-10h ③) と外れを同じ形と見る (eleJunk。数・行き先は fitsItem のまま)。(スイッチ oddMixSkip、S-21b2) 外れ・打った後の箱では、この手で完成形の狙いが偶然付いた形 (冒涜で付いた置き石の枠 hand F14 も) を比べに入れない = 回すと先へ進むか予期せぬで作り直す人 (r/VK1opGjg の b90)
       const anyEle = (doc.memoAims ?? []).some((a) => a.anyEle), mixKey = (fr: Frame): string => { const k = keyForBox(doc, o, anyEle ? frameKeyOf(contentOf(data, doc, fr.item, fr.aimed, true)) : fr.key); return c.out === "lost" ? aimCount(k) : k; }, plain = ODD_OUTS.has(c.out) ? all.filter((fr) => !oddIdx(fr.item, from.item).length) : all, mixAll = plain.length ? plain : all;
       if (!c.anyOf?.length && !c.mergedOuts?.length && !c.merged && new Set(mixAll.map(mixKey)).size > 1) mixed.add(o);
       // 重い順の LOOK に入らない枝も、木の族を塞ぐ MOD の組が違えば 1 つずつ当てる (外れの印 (g) の違う枝、代表には選ばない)
@@ -377,7 +377,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       const alts = [...all, ...marked].filter((fr) => fr !== best).map((fr) => fr.item);
       return alts.length ? { ...best, alts } : best;
     };
-    // (S-196j、スイッチ frameReuse) 段の鍵と親の代表が前と同じ段は前の答えをそのまま使う (tree-frame-reuse)
+    // (run F11、スイッチ frameReuse) 段の鍵と親の代表が前と同じ段は前の答えをそのまま使う (tree-frame-reuse)
     const walk = (q: string[]): void => { while (q.length) {
       const id = q.shift()!, b = doc.boxes[id], f = frames.get(id);
       if (!b || !f) continue;

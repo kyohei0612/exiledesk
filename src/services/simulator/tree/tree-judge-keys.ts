@@ -22,14 +22,14 @@ export const failRuneFreeAt = (doc: TreeDoc, to: string): boolean => FAIL_OUTS.h
 /** ルーンを刺す手の箱 (手の鍵 rune:<名前>[@n])。この箱へ入る比べはルーンの組を見る = 刺さった人は刺した後の箱へ移る (飛ばす) */
 export const runeHandAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to]?.hand?.currency.startsWith(RUNE_PREFIX);
 /**
- * (S-60g3 11-18) 箱の種類を問わず、ルーンを刺す手の箱以外へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
+ * (box D7 11-18) 箱の種類を問わず、ルーンを刺す手の箱以外へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
  * 失敗の道でルーンの付いた人が本線の当たりの箱へ戻れず、同じ中身・同じ手の箱をルーン付きでもう 1 本組ませていた (r/ub6AAuwK の b90 → b91、300 人中 254 人が止まり)
  */
 export const runeFreeAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to] && !runeHandAt(doc, to);
 /** 中身の鍵の枠の ~r<ルーンの組>.<ソケット数> からルーンの組を外す */
 export const noRunes = (k: string): string => k.replace(/~r([^~#]*)\.(\d+)(?=~|#|$)/, "~r.$2");
 /**
- * (S-60g3) ルーンを刺す手の箱へ入る比べは、その手のルーンが刺さっているかだけを見る (ほかのルーンは見ない。ソケットの数は見る)。
+ * (box D7) ルーンを刺す手の箱へ入る比べは、その手のルーンが刺さっているかだけを見る (ほかのルーンは見ない。ソケットの数は見る)。
  * 前はルーンの組を全部見たので、外れの道で別のルーンを刺した人が本線のルーンの手の箱にも刺した後の箱にも合わず止まった (11-19 シミュ部長 sim-veil-named の 100 人中 49 人)
  */
 export const ownRuneOf = (doc: TreeDoc, to: string): string | null => (runeHandAt(doc, to) ? doc.boxes[to]!.hand!.currency.slice(RUNE_PREFIX.length).replace(/@\d+$/, "") : null);
@@ -37,7 +37,7 @@ export const ownRunes = (k: string, r: string): string => k.replace(/~r([^~#]*)\
 /** 箱 to へ入る比べのルーンの見方 (見ない・その手のルーンだけ・全部 = null) */
 export const runeCutAt = (doc: TreeDoc, to: string): ((k: string) => string) | null => { if (runeFreeAt(doc, to)) return noRunes; const r = ownRuneOf(doc, to); return r ? (onceRune(r) ? noRunes : (k) => ownRunes(k, r)) : null; }; // 1 つまでのルーンは刺さっているかも見ない (tree-rune-held)
 export const runesAt = (doc: TreeDoc, to: string, k: string): string => runeCutAt(doc, to)?.(k) ?? k;
-/** 中身の鍵の ☑ の狙いの札 (先頭から最初の枠 ~ まで) を数だけにした物 = 狙いが消えた箱はどの狙いが消えたかを見ない (回す時の fitsLost と最終チェックの mixed で 1 本、S-201c) */
+/** 中身の鍵の ☑ の狙いの札 (先頭から最初の枠 ~ まで) を数だけにした物 = 狙いが消えた箱はどの狙いが消えたかを見ない (回す時の fitsLost と最終チェックの mixed で 1 本、run B3) */
 export const aimCount = (k: string): string => { const i = k.indexOf("~"), head = i < 0 ? k : k.slice(0, i); return `${head ? head.split(",").length : 0}${i < 0 ? "" : k.slice(i)}`; };
 export const keyAt =(k: string, d: boolean, c: boolean, a = false): string => k.replace(/#d(\d+\.\d+)#c(\d+\.\d+)#a(\d+)$/, (_, xd: string, xc: string, xa: string) => `${d ? `#d${xd}` : ""}${c ? `#c${xc}` : ""}${a ? `#a${xa}` : ""}`);
 /**

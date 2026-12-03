@@ -1,5 +1,5 @@
 /**
- * tree-way-mods.ts — 完成形のクラフト MOD (エッセンス・合金などのエッセンスの MOD、ブリーチも) と冒涜の狙いの束 (S-30b)。
+ * tree-way-mods.ts — 完成形のクラフト MOD (エッセンス・合金などのエッセンスの MOD、ブリーチも) と冒涜の狙いの束 (hand E25)。
  * 完成形の MOD 一覧でクラフト MOD を 2 つ目以降も足せる。足した物は全部完成の狙い (memoAims)。エンジンのクラフト MOD の上限 (craftedLimitOf) を超えた分は
  * 「どれか n つ残る」の束で自動でまとめる。前の行ごとの「途中で消える / 残る」(S-30、TreeDoc.wayMods) は 11-07 に撤回
  * (オーナー「エッセンスは途中で消えるとかべつにいらんかな」。前の保存の印の MOD は開く時に tree-migrate が完成形から外す)
@@ -16,7 +16,7 @@ export const isCraftAim = (data: PatchData, a: Pick<Aim, "modId">): boolean => !
 /** 残るクラフト MOD の上限 (完成形のアイテムのルーンから、エンジンの craftedLimitOf) */
 export const craftLimit = (goal: StageItem): number => craftedLimitOf(goal);
 /**
- * 上限を溢れたクラフト MOD の束 (S-30b、10-31 オーナー「固定で上限は今まで通りで、溢れたら、消えるかどっちかみたいな表記にする？」)。
+ * 上限を溢れたクラフト MOD の束 (hand E25、10-31 オーナー「固定で上限は今まで通りで、溢れたら、消えるかどっちかみたいな表記にする？」)。
  * 完成の狙いのクラフト MOD (ブリーチも同じ、前の例外は 11-07 に撤回) が上限を超えたら、その全部を「どれか n つ」の束にする。木の判定は替えない (ゲームどおり同時には付かない)
  */
 export function craftBundle(data: PatchData, doc: TreeDoc, goal: StageItem | null): { aims: Aim[]; lim: number } | null {
@@ -25,7 +25,7 @@ export function craftBundle(data: PatchData, doc: TreeDoc, goal: StageItem | nul
   return aims.length > lim ? { aims, lim } : null;
 }
 /**
- * 冒涜の束 (S-30b、10-31 オーナー「A」= エッセンスの束と同じ形)。冒涜の MOD はアイテムに 1 つまでなので、
+ * 冒涜の束 (hand E25、10-31 オーナー「A」= エッセンスの束と同じ形)。冒涜の MOD はアイテムに 1 つまでなので、
  * 冒涜で付く狙い (冒涜専用 MOD と「冒涜」で付けた狙い) が 2 つ以上なら全部を「どれか 1 つ」の束にする。骨の発現の窓・木の判定は替えない (S-32)
  */
 export function desecratedBundle(data: PatchData, doc: TreeDoc): Aim[] | null {

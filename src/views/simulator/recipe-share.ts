@@ -44,7 +44,7 @@ export async function treeCodeOf(r: { name: string; tree: TreeDoc }, max = DRAFT
 const DRAFT_CODE_MAX = 16_500;
 /** 短い URL に乗せる code の字数の上限 = 受け口の code の上限 (server/web/recipe-share.js の CODE_MAX 200,000 字、11-27 オーナー「ア」。前は 16,000 字で、要望 ed480590 の 209 箱の木が断られていた) */
 const SHORT_CODE_MAX = 200_000;
-/** 短い URL を作れなかった時、長い URL がこれより長ければ知らせる (Discord の 1 回の字数の上限 2,000 字。S-101c2) */
+/** 短い URL を作れなかった時、長い URL がこれより長ければ知らせる (Discord の 1 回の字数の上限 2,000 字。recipe B4) */
 const LONG_URL_OK = 2_000;
 /** ツリーのレシピの URL (#recipe= の頭は同じ。開くと読む側が v で見分ける) */
 export async function treeShareUrl(r: { name: string; tree: TreeDoc }): Promise<string> {
@@ -86,7 +86,7 @@ export async function treeShortUrl(r: { name: string; tree: TreeDoc }): Promise<
 }
 /**
  * レシピの URL をクリップボードへ (短い URL、だめなら長い URL)。Safari は await の後の writeText を断るので、押した瞬間に
- * ClipboardItem に Promise を渡して書く (無ければ・断られたら writeText)。ok = 書けた、short = 短い URL だった、tooLong = 短い URL を作れず長い URL が Discord などに貼れない長さ (S-101c2)
+ * ClipboardItem に Promise を渡して書く (無ければ・断られたら writeText)。ok = 書けた、short = 短い URL だった、tooLong = 短い URL を作れず長い URL が Discord などに貼れない長さ (recipe B4)
  */
 export async function copyRecipeUrl(r: { name: string; tree: TreeDoc }): Promise<{ ok: boolean; short: boolean; tooLong: boolean }> {
   const url = treeShortUrl(r);
@@ -103,9 +103,9 @@ export async function copyRecipeUrl(r: { name: string; tree: TreeDoc }): Promise
 }
 /** 短い URL = 本番の /r/<id> か、dev 1440 の今の origin の /r/d-… (Y-70b) */
 function shortUrl(u: string): boolean { return u.startsWith(`${SHORT_HOST}/r/`) || (import.meta.env.DEV && u.startsWith(`${location.origin}/r/`)); }
-/** 短い URL を作れず、長い URL が Discord などに貼れない長さ (S-101c2。小さい木で回線が悪かっただけの時は今どおり黙って長い URL) */
+/** 短い URL を作れず、長い URL が Discord などに貼れない長さ (recipe B4。小さい木で回線が悪かっただけの時は今どおり黙って長い URL) */
 export function longUrlTooLong(u: string): boolean { return !shortUrl(u) && u.length > LONG_URL_OK; }
-/** S-101c2 の 1 行 (コピー・X) */
+/** recipe B4 の 1 行 (コピー・X) */
 export const LONG_COPIED = (): string => tr("短い URL を作れなかったので、長い URL をコピーしました (Discord などには貼れない事があります)", "Couldn't make a short URL, so the long URL was copied (it may not paste into Discord and similar apps)");
 export const LONG_NO_X = (): string => tr("短い URL を作れなかったので、X に出せませんでした", "Couldn't make a short URL, so this can't be posted to X");
 
@@ -148,15 +148,15 @@ export async function openSharedRecipe(): Promise<void> {
   const m = /^#recipe=([A-Za-z0-9_-]+)$/.exec(location.hash);
   // 開いた後は URL から外す (読み直すたびに足されないように)。外すのと一緒に、前に開いていたレシピの戻り先も捨てる (外した後は resumeTree が #recipe= を見られず前のレシピを開いた、S-02)
   forgetResume();
-  // (S-196f、スイッチ sharedOpenWait) 読み終えて木が入るまで「読み込み中」。木の頁を白紙と見てベース選びへ移らない (URL の印を外した後に木の頁が開くと、白紙と見て移っていた)
+  // (run F5、スイッチ sharedOpenWait) 読み終えて木が入るまで「読み込み中」。木の頁を白紙と見てベース選びへ移らない (URL の印を外した後に木の頁が開くと、白紙と見て移っていた)
   treeLoading.value = true;
   try { history.replaceState(null, "", location.pathname + location.search); } catch { /* 外せなくても開く */ }
-  // タップ 1 回で木まで: スマホは「完成形と全体図」の窓を開いて着く (PC は木のページがそのまま木。S-103、スイッチ recipeJump)
+  // タップ 1 回で木まで: スマホは「完成形と全体図」の窓を開いて着く (PC は木のページがそのまま木。recipe B6、スイッチ recipeJump)
   const ok = !!m && (await openRecipeCode(m[1]!).catch(() => false));
   if (!ok) treeLoading.value = false; // 読めない時は外す (読めた時は木を組む方 openStepped が組み終えて外す)
   logRecord("tree_recipe_open", { ok });
   if (ok) setMapFold(false);
-  // 読めない URL (1 字欠けた・使えない字が混ざった) は黙らず一言 (S-103c)。シミュを止めている時は読まないだけなので出さない
+  // 読めない URL (1 字欠けた・使えない字が混ざった) は黙らず一言 (recipe B9)。シミュを止めている時は読まないだけなので出さない
   recipeOpenFailed.value = !ok && !SIM_LOCKED;
 }
 

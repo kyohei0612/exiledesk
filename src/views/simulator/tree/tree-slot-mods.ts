@@ -1,5 +1,5 @@
 /**
- * tree-slot-mods.ts — 枠を増やす MOD (S-04b、11-03 オーナー「MOD一覧で増やせるMOD上限足すだけでしょ？」)。
+ * tree-slot-mods.ts — 枠を増やす MOD (start E2、11-03 オーナー「MOD一覧で増やせるMOD上限足すだけでしょ？」)。
  * ジュエルの液化した軽蔑の「+1 プレ / サフィ枠」など。どの MOD が枠を増やすかは自前で持たず、エンジンの limitOf で見る
  * (その MOD 1 つだけを付けた形の枠の数が、白のレアより多ければ枠を増やす MOD)。
  * 完成形のカードは枠を増やす MOD を先に付けてからほかの狙いを付ける (後に付けると 3 つ目のサフィが枠の外に落ちた)。
@@ -10,7 +10,7 @@ import { placeMods } from "../../../services/simulator/sim-engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 
 type TierMod = { modId: string; tier: number; fractured?: boolean };
-/** 完成形のカードに嵌める使用ルーン (S-31g) */
+/** 完成形のカードに嵌める使用ルーン (hand E20) */
 export const goalRunesOf = (d: TreeDoc): readonly string[] => (d.goalRunes ?? []);
 
 const slotMemo = new Map<string, number>();

@@ -20,7 +20,7 @@ const setKey = <T extends { junkKey?: string }>(o: T, k: string | undefined): T 
 
 /** 手の結果の最後 (handOutcome): 狙いの付いた当たりに、打つ前 → 後の付き方の鍵を一番後ろに足す。kept = 打つ前の ☑ の印 (外れの数え方は外れの箱の鍵と同じ) */
 export function hitWayTail<T extends Oc>(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, oc: T, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): T {
-  // 狙い無しの手 (free) の当たりは「打った後」の箱になる (boxOutOf) ので付けない (枝の突き合わせ S-210 で、鍵付きの打った後の箱に誰も入らなかった)
+  // 狙い無しの手 (free) の当たりは「打った後」の箱になる (boxOutOf) ので付けない (枝の突き合わせ view G1 で、鍵付きの打った後の箱に誰も入らなかった)
   if (h?.free || oc.out !== "hit" || !oc.hits.length) return oc;
   // この手で付いた狙いは外れに数えない (打った後の印 = 打つ前の印 + 当たりの札。削減の枠の lvKeyed と同じ)
   const am = kept ? new Set([...kept, ...oc.hits.map((a) => markOf(doc, a))]) : kept;

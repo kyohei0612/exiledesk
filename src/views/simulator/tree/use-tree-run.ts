@@ -2,8 +2,8 @@
  * use-tree-run.ts — ツリーの「100 人回す」の状態 (2026-10-22 オーナー「回すボタンもやろ？」「オーバーレイでいい、修正しやすい」)。
  * 回すのは services/simulator/tree/tree-run.ts の runTreeSteps を 1 人ずつ区切り、2 人ごとに途中の結果を出して画面を返す。
  * 結果は木の上に重ねる層 (TreeRunLayer.vue) だけが読む。組み替えたら消す (位置を動かしただけでは消さない)。
- * 1 人目の歩き (通った箱を順に光らせる) は出さず、押した直後から全員の数えを始める (sim-rules-run C5・S-72d2。歩きの枝は 12-03 に消した)。
- * 1 人目の挑戦の数え (firstTry、S-72c) は別で残す
+ * 1 人目の歩き (通った箱を順に光らせる) は出さず、押した直後から全員の数えを始める (sim-rules-run C5・run C5。歩きの枝は 12-03 に消した)。
+ * 1 人目の挑戦の数え (firstTry、end E2) は別で残す
  */
 import { devLog } from "../../../web/dev-log";
 import { computed, ref, shallowRef, watch, type Ref } from "vue";
@@ -33,7 +33,7 @@ function freshSeed(): number {
  * 「変な作りでも普通にカレンシーを付けた時の動きだから止まる事は無いでしょ、ループはあると思うけど。それで止まる所が分かる」)。止まった人が出ても止めない
  */
 export const TEST_N = 30;
-/** 割合・費用の青の札の説明 (S-75b・U-18)。木の上の帯と結果のまとめの見出しで同じ。「・」の縦の箇条書きで出る (11-09 オーナー「区切った方が良いね　・　で縦にホバー時の説明」) */
+/** 割合・費用の青の札の説明 (run D16・U-18)。木の上の帯と結果のまとめの見出しで同じ。「・」の縦の箇条書きで出る (11-09 オーナー「区切った方が良いね　・　で縦にホバー時の説明」) */
 export const ODDS_NOTE = (n = runN.value): string[] => [
   tr("ゲームは MOD の付きやすさ (重み) を公表していない", "The game does not publish how likely each mod is (its weight)"),
   tr(`割合・費用は、サイトの重みの目安 (MOD 表の札のとおり) で ${n} 人を回して数えた物`, `Odds and costs come from ${n} runs using the site's estimated weights (see the notes on the mod table)`),
@@ -42,7 +42,7 @@ export const ODDS_NOTE = (n = runN.value): string[] => [
 ];
 /** 途中の結果を出す間隔 (人) と、その間の最低の間 (ms)。速い木でも 3 秒ほどかけて数字が増えていくのが見える (オーナー「ヌルヌルとカウントアップ」) */
 const EVERY = 2;
-/** 途中の結果を作り直す間隔 (人)。1 人ごとに全員分を集計すると 100 人回しの 1 割以上を使った (S-71b) */
+/** 途中の結果を作り直す間隔 (人)。1 人ごとに全員分を集計すると 100 人回しの 1 割以上を使った (run F11) */
 const PROGRESS_EVERY = 5;
 const PACE_MS = 60;
 /** 試しの 30 人 (test) は 1 人の途中でもこの間ごとに画面へ返す (11-09 猿: 見本のアミュで 1 人 0.24 秒ずつ 30 回固まった)。100 人回しは今までどおり 1 人ずつ */
@@ -55,7 +55,7 @@ export { runPrice };
  * 木を外から持たせる画面 (デイリーの挑戦、D-41 ④) が回す時の種・値段・ベースの値段 (S-70c)。null = 普段 (押すたびに新しい種・木の相場・木のベースの値段)。
  * price は相場のまま (高貴建て、priceOfKey と同じ形)。神に直すのは runPrice。入れた画面が出る時に null に戻す
  */
-export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field" | "align"; /** 完成の箱に着いた人の品を完成に数えてよいか (S-05b、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 100 人 = 11-27〜29 のお題だけ 50 人)。無ければ RUN_N */ n?: number };
+export type TreeRunRig = { seed: number; price: (key: string) => number; startCost?: number; perBox?: boolean | "field" | "align"; /** 完成の箱に着いた人の品を完成に数えてよいか (start A6、回しの doneOk へそのまま渡す。無ければ全員完成) */ doneOk?: TreeRunOpts["doneOk"]; /** 普段の回し (試走・穴チェック以外) の人数 (S-70c、デイリーは 100 人 = 11-27〜29 のお題だけ 50 人)。無ければ RUN_N */ n?: number };
 export const treeRunRig = shallowRef<TreeRunRig | null>(null);
 /** 普段の回しの人数 (回すボタン・ホバー・まとめの字もこれ)。treeRunRig の n、無ければ RUN_N */
 export const runN = computed(() => treeRunRig.value?.n ?? RUN_N);
@@ -87,7 +87,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
   // 道の形・種と値段が同じなら何もしない。箱の置き直し (use-row-settle の triggerRef) でも呼ばれ、回し始めに箱の高さが変わると回しを止めていた
   // (11-07 猿「100 人回すが全体表示に引くだけで回らない」。treeRunRig が shallowRef なので値が同じでも呼ばれる)
   watch([() => routeKeyOf(doc.value), treeRunRig], ([key, rig], was) => { if (was && key === was[0] && rig === was[1]) return; token++; live?.stop(); live = null; raw.value = null; running.value = false; halted.value = null; test.value = false; stopped.value = null; });
-  /** 開発版の記録 (S-197x)。test = 最終チェックの 30 人 */
+  /** 開発版の記録 (recipe D7)。test = 最終チェックの 30 人 */
   const logRun = (): void => { const r = result.value; if (r) devLog("tree-run", { test: test.value, n: r.n, finished: r.finished, failed: r.failed, swamped: r.capped, stuck: r.stuck, perItem: Math.round(r.perItem), loopAt: r.loopAt, stuckAt: r.stuckAt, failAt: r.failAt, boxes: Object.keys(doc.value.boxes).length }); };
   /** opt.test = 穴チェックの走行 (TEST_N 人、止まった人が出ても止めない)。opt.few = 10 人回し (S-70e ⓪) */
   async function run(opt: { test?: boolean; few?: boolean; /** 手分けに任せられずに 1 本で回し直す時 (S-71i) */ one?: boolean } = {}): Promise<void> {
@@ -103,7 +103,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
     const seed = rig?.seed ?? (opt.test ? 1 : freshSeed());
     const priceIn = runPrice(rig?.price ?? priceOf);
     const capDiv = capDivOf(priceIn);
-    // 1 人目の挑戦 (S-72c、スイッチ firstTry) は 100 人回しだけ
+    // 1 人目の挑戦 (end E2、スイッチ firstTry) は 100 人回しだけ
     const first = !opt.test;
     let last: TreeRunResult | null = null;
     // 1 人目が届くまでは層の数字を出さない
@@ -154,7 +154,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
       };
     }
     try {
-      // 1 人目が届くのを待つ (歩きは出さない、S-72d2)
+      // 1 人目が届くのを待つ (歩きは出さない、run C5)
       let got1: Person1 | null;
       try { got1 = await src.first(); } catch (e) { if (!(e instanceof SplitFall) || my !== token) throw e; running.value = false; live = null; return run({ ...opt, one: true }); }
       if (my !== token || !got1) return;

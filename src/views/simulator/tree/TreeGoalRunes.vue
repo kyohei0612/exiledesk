@@ -1,5 +1,5 @@
 <!--
-  TreeGoalRunes.vue — 完成形の使用ルーン (S-31g。11-05 オーナー「ルーンは使用ルーンとして最大６つまで選べるように」)。
+  TreeGoalRunes.vue — 完成形の使用ルーン (hand E20。11-05 オーナー「ルーンは使用ルーンとして最大６つまで選べるように」)。
   使う順に最大 6 つ。ソケットより多ければ前から置き換えた形がカードに出る (嵌め方はエンジンの入口 socketGoalRunes)。
   効くのはカードの見た目と枠 (セールの凱旋のサフィ +1 など) だけで、完成の判定には入れない (オーナー 11-05「おｋ」)。
   完成の狙いに要るルーン (requiredRunes = ルーンの MOD・アストリッドの創造性) は「自動」で並べ、外せない。並べ替え・外すはこの欄の中だけ (木の手ではない)
@@ -19,7 +19,7 @@ const fresh = computed(() => (s.data.value ? freshItem(s.data.value, t.doc.value
 const cap = computed(() => (fresh.value ? socketCapOf(fresh.value.base, fresh.value.cls.category) : 0));
 /**
  * 差せるルーン・ソウルコア・アイドル (今のゲームに有る物のうち、このベースのレアに差せる物。差せるかはエンジンの applyCurrency)。クラフトのルーンを先に、ソウルコア・アイドルは後ろの節。
- * 11-05 動画 G3pdLFAZxN0 の手袋の #17: 前はルーンだけで、シリウスのアイドルを入れられなかった (棚の手では差せる、S-31g)
+ * 11-05 動画 G3pdLFAZxN0 の手袋の #17: 前はルーンだけで、シリウスのアイドルを入れられなかった (棚の手では差せる、hand E20)
  */
 const choices = computed(() => {
   const d = s.data.value, it = fresh.value;

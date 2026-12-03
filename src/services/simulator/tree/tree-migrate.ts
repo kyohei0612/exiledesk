@@ -56,7 +56,7 @@ function healBox(id: string, raw: unknown, ids: ReadonlySet<string>): TreeBox {
 
 /** 木を今の形へ (読めない箱・手は要確認の印で残す)。木として読めなければ null。fixed = 要確認の印が付いた箱の数 */
 export function migrateTreeDoc(raw: unknown): { doc: TreeDoc; fixed: number } | null {
-  // 保存の形 v1 (打ち方だけ、S-104〜S-108) はそのまま (開く時に組み直す)。v1 の後に形を変えたら v1 → v2 をここに 1 段ずつ
+  // 保存の形 v1 (打ち方だけ、S-104〜recipe D4) はそのまま (開く時に組み直す)。v1 の後に形を変えたら v1 → v2 をここに 1 段ずつ
   if (obj(raw) && isRecipeV1(raw)) { const doc = oldGoalMarks(healRecipeV1(raw)); return { doc, fixed: doc.orphans?.length ?? 0 }; }
   let n = versionOf(raw);
   if (n === null || n > TREE_SCHEMA_N) return null;
@@ -76,7 +76,7 @@ export function migrateTreeDoc(raw: unknown): { doc: TreeDoc; fixed: number } | 
 }
 /**
  * 完成形の前の印を読み捨てる (11-07): 品質のために狙いへ足したブリーチの MOD (forQuality) は外す (S-31 撤回。残すと完成の狙いになる)。
- * 「途中で消える」にしたクラフト MOD (wayMods) は完成形から外す (S-30 撤回。完成形は見本 = 最後の品に無い物は入れない。木の手で打つエッセンスとして判定は外れ・カードは文のまま = S-33c。
+ * 「途中で消える」にしたクラフト MOD (wayMods) は完成形から外す (S-30 撤回。完成形は見本 = 最後の品に無い物は入れない。木の手で打つエッセンスとして判定は外れ・カードは文のまま = hand G2。
  * 狙いへ戻すと、残す合金と消すブリーチが「どれか 1 つ残る」の束になり、作った人の意味と逆になった、ブラック 59 11-07)
  */
 function oldGoalMarks(doc: TreeDoc): TreeDoc {

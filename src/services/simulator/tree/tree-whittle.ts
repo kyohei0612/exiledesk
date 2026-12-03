@@ -20,7 +20,7 @@ import { flag, type Flag } from "../../../web/release-flags";
 import { stoneAims } from "./tree-veil";
 
 export const WHITTLE = OMEN_KEY.whittling;
-/** (S-27e2・S-33、スイッチ revealKeep) 発現させた置き石を名前のある狙いと同じに扱う・削減で消えない狙いを外れ込みの一番低い MOD レベルで見る */
+/** (S-27e2・hand F13、スイッチ revealKeep) 発現させた置き石を名前のある狙いと同じに扱う・削減で消えない狙いを外れ込みの一番低い MOD レベルで見る */
 export const revealKeepOn = (): boolean => flag("revealKeep" as Flag);
 /** 削減のお告げを含む手か ( が閉じていれば false = 今のまま見本の MOD レベルで決まる) */
 export const isWhittleHand = (h: { omens: readonly string[] } | null | undefined): boolean => !!h && engineOmens(h).includes(WHITTLE);
@@ -128,7 +128,7 @@ const FREE_MAX = 2;
  * 削減の手で見る見本の差し替え (割合 p 付き、p の和 1)。boxKey = 手の箱の junkKey (前の削減で順位の決まった外れは差し替えない)。
  * 欲しい MOD が無い・差し替える外れが無ければ見本 1 つ (p 1)
  */
-/** lvSide = 枠の組で絞る時の比べる側 (帯の比べる手の側、S-65c7。undefined = side と同じ) */
+/** lvSide = 枠の組で絞る時の比べる側 (帯の比べる手の側、box G3。undefined = side と同じ) */
 export function rankVariants(data: PatchData, item: StageItem, aims: readonly AimLike[], boxKey?: string, lvMiss?: MissAims, side?: StageSide | null, lvSide?: StageSide | null, goal?: WhittleGoal): Array<{ p: number; item: StageItem }> {
   const all = rankVariantsAll(data, item, aims, boxKey, side, goal), want = lvPart(boxKey);
   if (!want || all.length < 2) return all;
@@ -168,7 +168,7 @@ function junkSubs(data: PatchData, s: VState, j: StageMod, miss: MissAims, keyOf
   // 冒涜の外れは発現で出うる池 (冒涜専用 + 一般、E-62 = run-plan の発現と同じ) から、冒涜の印のまま
   const k = j.side === "prefix" ? "prefixes" : "suffixes";
   const pool = j.desecrated ? { pools: () => [...(base.cls.pools.desecrated?.[k] ?? []), ...effectiveCls(base).pools.normal[k]] } : {};
-  // 手の段の下限 (E-11d) はエンジンの candidates に渡す = 下限に届く段が無い系統は一番上の段が残る (S-65c6、11-18 完全高貴のアイテムレアリティ Lv40)。
+  // 手の段の下限 (E-11d) はエンジンの candidates に渡す = 下限に届く段が無い系統は一番上の段が残る (box G6、11-18 完全高貴のアイテムレアリティ Lv40)。
   // 削減で消えた MOD から来る下限 (S-65b) は例外なく下限未満を捨てる (下の lv < floor)
   for (const c of candidates(data, base, [j.side], orb, pool)) {
     for (const t of c.tiers) {
@@ -246,7 +246,7 @@ function aimVariants(data: PatchData, item: StageItem, miss: MissAims, side?: St
       if (!cur) { next.push(s); continue; }
       const base = without(s.item, cur), by = new Map<number, { w: number; top: number; mod: StageMod }>();
       let total = 0;
-      // 狙いを付けた手の段の下限 (oKey) もエンジンの candidates に渡す (S-65c6。上級高貴で付いた狙いに Lv33 の段を混ぜない、レビュワー 1 の ④)
+      // 狙いを付けた手の段の下限 (oKey) もエンジンの candidates に渡す (box G6。上級高貴で付いた狙いに Lv33 の段を混ぜない、レビュワー 1 の ④)
       for (const c of candidates(data, base, [a.side], fl0?.get(oKey(cur)) ?? 0)) {
         if (c.mod.id !== a.modId) continue;
         for (const t of c.tiers) {
@@ -287,7 +287,7 @@ function mergeBySignature(vs: ReadonlyArray<{ p: number; item: StageItem }>, mis
  */
 const FLOORS = new WeakMap<object, ReadonlyMap<string, number>>();
 const fKey = (m: StageMod): string => `${m.side}|${m.modId}|${m.tierIndex}`;
-/** 手の段の下限 (E-11d) の鍵。削減から来る下限 (fKey) と分けて持つ: こちらはエンジンの candidates に渡し「下限に届く段が無い系統は一番上の段」の決まりに任せる (S-65c6) */
+/** 手の段の下限 (E-11d) の鍵。削減から来る下限 (fKey) と分けて持つ: こちらはエンジンの candidates に渡し「下限に届く段が無い系統は一番上の段」の決まりに任せる (box G6) */
 const oKey = (m: StageMod): string => `o|${fKey(m)}`;
 /** 削減の手前の枠 (S-65c) の組から来る外れの MOD レベルの上限の鍵 (「低い」= 比べる相手未満、「同じ」= 比べる相手ちょうど。S-65c ②b) */
 const cKey = (m: StageMod): string => `c|${fKey(m)}`;
@@ -309,14 +309,14 @@ export function boundToLv(item: StageItem, miss: MissAims, c: LvClass, side?: St
 const floorsOf = (it: StageItem): ReadonlyMap<string, number> | undefined => FLOORS.get(it) ?? FLOORS.get(originOf(it));
 /** 持ち回っている下限の比べの文字 (品の JSON の外にあるので、品の答えを覚える鍵に足す。tree-frame の outsOf の覚え) */
 export const floorKeyOf = (it: StageItem): string => { const f = floorsOf(it); return f?.size ? JSON.stringify([...f].sort()) : ""; };
-/** 手の段の下限 (E-11d、エンジンの orbFloor。上級の王者・高貴・カオス 35 など)。オーブでない手・下限の無い手は 0 (S-65c6、スイッチ whittleFloor) */
+/** 手の段の下限 (E-11d、エンジンの orbFloor。上級の王者・高貴・カオス 35 など)。オーブでない手・下限の無い手は 0 (box G6、スイッチ whittleFloor) */
 const handFloorOf = (key: string | undefined): number => {
   if (!key) return 0;
   const k = parseKey(key);
   return k.type === "currency" ? orbFloor(k.kind, k.strength) : 0;
 };
 /**
- * (S-65c6) 骨の段の下限 (古代の骨など、エンジンの手の計画 planSpec の addUnrevealed の floor)。骨でない手は 0。
+ * (box G6) 骨の段の下限 (古代の骨など、エンジンの手の計画 planSpec の addUnrevealed の floor)。骨でない手は 0。
  * 骨の下限を持ち回り、発現した冒涜の外れを下限より低い段に差し替えない (起こらない「同じ」の枠の枝を作らない、フルチェックの候補 G)
  */
 const boneFloorOf = (data: PatchData, item: StageItem, key: string | undefined): number => {
@@ -326,7 +326,7 @@ const boneFloorOf = (data: PatchData, item: StageItem, key: string | undefined):
 };
 /**
  * before に手を打った after へ下限を持ち回る。wanted = 削減の手の欲しい MOD (削減でなければ null): 消えた MOD の MOD レベルを、残った外れの下限に足す。
- * key = 打った手の鍵: その手の段の下限 (E-11d) を、この手で付いた MOD の下限にする (S-65c6。外れの差し替えで下限より低い段を数えない)
+ * key = 打った手の鍵: その手の段の下限 (E-11d) を、この手で付いた MOD の下限にする (box G6。外れの差し替えで下限より低い段を数えない)
  */
 export function carryFloors(data: PatchData, before: StageItem, after: StageItem, wanted: readonly AimLike[] | null, key?: string): void {
   const was = floorsOf(before), bm = loose(before), am = loose(after), next = new Map<string, number>();
@@ -339,7 +339,7 @@ export function carryFloors(data: PatchData, before: StageItem, after: StageItem
   for (const m of had) { const b = bm.find((x) => slotOf(x) === slotOf(m))!, f = was?.get(oKey(b)); if (f !== undefined) next.set(oKey(m), f); }
   const hf = Math.max(handFloorOf(key), boneFloorOf(data, before, key));
   if (hf > 0) for (const m of am) if (!had.includes(m)) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, hf));
-  // 後から打つ発現 (S-32c) で出た MOD は、その側の未発現の冒涜が持っていた骨の段の下限 (エンジンの unrevealed.floor) を持つ
+  // 後から打つ発現 (hand F10) で出た MOD は、その側の未発現の冒涜が持っていた骨の段の下限 (エンジンの unrevealed.floor) を持つ
   for (const m of am) if (!had.includes(m) && m.desecrated && !m.unrevealed) { const u = bm.find((b) => b.unrevealed && b.side === m.side)?.unrevealed?.floor ?? 0; if (u > 0) next.set(oKey(m), Math.max(next.get(oKey(m)) ?? 0, u)); }
   const gone = wanted ? bm.filter((b) => !am.some((m) => fKey(m) === fKey(b))) : [];
   // 外れかは rankVariants と同じ isMissMod (sameText・段も見る)

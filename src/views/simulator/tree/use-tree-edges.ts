@@ -60,9 +60,9 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const add = [...(sameTo.value.size && !fold.value.hidden.has(b.id) ? b.outs.flatMap((x) => sameTo.value.get(x) ?? []) : []), ...(annulTo.value.get(b.id) ?? [])];
     return add.length ? [...new Set([...o, ...add])] : o;
   };
-  /** (S-142s、スイッチ hitsSide) 札も描かず直に線を引く畳み: 親 → 行き先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) */
+  /** (end A2、スイッチ hitsSide) 札も描かず直に線を引く畳み: 親 → 行き先の箱 (→ 同じ枠へ・→ 同じ中身の箱の続きへ) */
   const links = computed(() => linkTargets(doc.value, fold.value.folds));
-  /** (S-142s、スイッチ hitsSide) ↩ の畳み: 親 → 戻り先の箱 (手の札に乗せた時だけ青い線) */
+  /** (end A2、スイッチ hitsSide) ↩ の畳み: 親 → 戻り先の箱 (手の札に乗せた時だけ青い線) */
   const backs = computed(() => backTargets(doc.value, fold.value.folds));
   /** 戻りの青い線が避ける箱 (描く箱だけ) */
   const avoid = computed(() => backs.value.size || links.value.size ? boxes.value.filter((b) => !fold.value.hidden.has(b.id) && !mergedAway(doc.value, b) && !bandAway(doc.value, b)).map((b) => ({ id: b.id, ...posOf(b), w: BOX_W, h: heightOf?.(b.id) || BOX_H })) : []);
@@ -148,10 +148,10 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     return new Map(busSpans.value.flatMap((s) => (m.has(key(s.y)) ? [[s.id, m.get(key(s.y))!] as const] : [])));
   });
   // 分かれ目 (手の無い箱) も、札を「分かれ目」にして同じ線で下の行の箱へ
-  // 結果の箱があるのに線が 1 本も残らない手 (行き先が全部描かない箱 = S-142n2 で線を引かない) も札は出す (11-21 控え: 消去の ☑ を外して結果が「外れが消えた ↩ 兄弟の重ねの中の箱」1 つになり、札ごと消えて窓を開き直せなかった)
+  // 結果の箱があるのに線が 1 本も残らない手 (行き先が全部描かない箱 = view D15 で線を引かない) も札は出す (11-21 控え: 消去の ☑ を外して結果が「外れが消えた ↩ 兄弟の重ねの中の箱」1 つになり、札ごと消えて窓を開き直せなかった)
   const edges = computed(() => boxes.value.filter((b) => (b.hand || b.split) && (outsOf(b).length || links.value.has(b.id) || backs.value.has(b.id) || (!!b.hand && b.outs.length > 0))).map((b) => {
     const p = posOf(b), boxed = true, pass = b.out === "pass" && !boxed;
-    // (S-31j) passBox = 通り抜けも普通の箱 / passRow = 箱は無いまま段の高さを取り、手の札は段の札の高さ (線は箱の上の端から札まで通す)
+    // (hand E3) passBox = 通り抜けも普通の箱 / passRow = 箱は無いまま段の高さを取り、手の札は段の札の高さ (線は箱の上の端から札まで通す)
     const flat = passFlat(b);
     // 通り抜けは箱が無いので、手の札を箱の上の端の所に置き、そこから下りる
     // まとめて描かない箱 (案 A) は、まとめ先の箱へ直に線を引く (同じまとめ先が 2 つあれば 1 本)
@@ -211,7 +211,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
       const bad = k.c.out === "hit" ? bothPartOf(doc.value, k.c) : k.c.out !== "any" && k.c.out !== "pass" && k.c.out !== "branch" && k.c.out !== "junkGone";
       return { id: k.id, w: 2, color: tone ?? (bad ? LINE.bad : LINE.fwd), kind: bad ? "bad" : "fwd", link: false, d: mk([]), bad, mk, h: s ? { x0: Math.min(px + s * r, cx - s * r), x1: Math.max(px + s * r, cx - s * r), y: busY } : null, pts: null as Pos[] | null };
     });
-    // (S-142s、スイッチ hitsSide) 同じ枠へ・同じ中身の箱の続きへの畳みは札も描かず、手の札の真ん中から真下へ伸ばし、行き先の箱の真ん中の高さで曲がって横から入る
+    // (end A2、スイッチ hitsSide) 同じ枠へ・同じ中身の箱の続きへの畳みは札も描かず、手の札の真ん中から真下へ伸ばし、行き先の箱の真ん中の高さで曲がって横から入る
     // (11-14 オーナー「左の枠の真ん中めがけて横の線はそこで縦の線は消去の真ん中から下へのばして」「同じ枠系はそのごの枠へつなげばいいのでは」)
     // 手の札の真ん中から始める (札の裏を通って下の縁で切れない。CHIP_HALF は札の高さの見込みで本物より大きく、下の縁から始めると隙間が出た。11-14 オーナー「緑くっついてないぞ手の札に」)
     const linkY0 = jy, linkSegs: Seg[] = [], px0 = px;
@@ -245,7 +245,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     // ↩ の畳みの戻り先への青い線 (手の札に乗せた時だけ描く。TreeCanvas)
     const backLines = (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).map((t) => ({ id: t, d: backPath(px, jy, t) }));
     // (S-146d) 下に描く行き先が無く ↩ (前の段へ) だけの札は、乗せる前から札の下に小さな「↩ n」を出す (消去の札 ×n の下が空に見えた、r4 の 6 段目)
-    // (S-142s) 描く子もある手の札で ↩ を畳んだ時も「↩ n 段目へ」を出す。
+    // (end A2) 描く子もある手の札で ↩ を畳んだ時も「↩ n 段目へ」を出す。
     // (S-142s2、11-26 オーナー「手の札に付ける系は手の札の下枠に配置で」) 子があっても札の下 (子が無い時と同じ場所)
     const backFolded = to.length > 0 && backLines.length > 0;
     const backOnly = (!to.length || backFolded) && backLines.length > 0;

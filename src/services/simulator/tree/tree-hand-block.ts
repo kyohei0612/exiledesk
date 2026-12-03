@@ -17,7 +17,7 @@ import { tr } from "../../../i18n/lang";
 
 /** 錯乱のエッセンス (付くノータブルがランダム) はシミュでは選べない (10-27 オーナー) */
 const deliriumBlock = (k: string): string | null => (ESSENCE_KEYS[k]?.en === "Essence of Delirium" ? tr("シミュでは使えない", "Not usable in the simulator") : null);
-/** フラクチャー無しで始めた木 (印 noFracOrb、デイリー) ではフラクチャーのオーブを打たせない (S-13b) */
+/** フラクチャー無しで始めた木 (印 noFracOrb、デイリー) ではフラクチャーのオーブを打たせない (start F10) */
 const noFracBlock = (doc: TreeDoc, k: string): string | null => (k === "fracture" && doc.start?.noFracOrb ? tr("フラクチャー無しで始めたツリーでは使えない", "Not usable in a tree started without a fracture") : null);
 
 /**

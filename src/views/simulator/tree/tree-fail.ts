@@ -24,7 +24,7 @@ export function stepOf(doc: TreeDoc, id: string): number {
   return b && s ? Math.max(1, Math.round((b.y - s.y) / GAP_Y) + 1) : 1;
 }
 /**
- * 行き先が from の箱より前の段でない (同じ段・後ろの段・別の枝の先) = 「進む」(S-87d。10-29 深夜オーナー「戻るはその段の前へ戻るとき、それ以外は進むだね」)。
+ * 行き先が from の箱より前の段でない (同じ段・後ろの段・別の枝の先) = 「進む」(end D16。10-29 深夜オーナー「戻るはその段の前へ戻るとき、それ以外は進むだね」)。
  * from が無い・始まりへ・スイッチが閉じている時は今までどおり「戻る」
  */
 export const isForward = (doc: TreeDoc, from: string | undefined, to: string): boolean => !!from && to !== "start" && stepOf(doc, to) >= stepOf(doc, from);
@@ -41,9 +41,9 @@ export function backLabelOf(doc: TreeDoc, b: TreeBox): string {
   const one = `${backText(doc, b.id, to[0]!)}${qualityNote(doc, b.id)}`;
   return to.length > 1 ? tr(`${one} ほか ${to.length - 1} か所`, `${one} +${to.length - 1} more`) : one;
 }
-/** 行き先の印: 戻る = ↩、進む = → (S-87d) */
+/** 行き先の印: 戻る = ↩、進む = → (end D16) */
 export const routeArrow = (doc: TreeDoc, from: string | undefined, to: readonly string[]): string => (to.length && to.every((x) => isForward(doc, from, x)) ? "→" : "↩");
-/** 「n 段目へ戻る」(英語は GLOSSARY に無いので案 Back to step n、notes/2026-10-26-failure-behavior.md)。from を渡すと前の段でない行き先は「n 段目へ進む」(S-87d) */
+/** 「n 段目へ戻る」(英語は GLOSSARY に無いので案 Back to step n、notes/2026-10-26-failure-behavior.md)。from を渡すと前の段でない行き先は「n 段目へ進む」(end D16) */
 export const stepBackText = (doc: TreeDoc, to: string, from?: string): string => { const n = stepOf(doc, to); return isForward(doc, from, to) ? tr(`${n} 段目へ進む`, `Go to step ${n}`) : tr(`${n} 段目へ戻る`, `Back to step ${n}`); };
 /** 再度挑戦 = 戻り先の箱の手が、この箱を出した手と同じ (同じ手をもう一度打ちに戻る。外れのカオスを打ち直す・狙いが残った消去など。10-26 オーナー「狙い残った時とかの日本語は、再度挑戦にしたら分かりやすいかな」) */
 export function isRetry(doc: TreeDoc, id: string): boolean {
@@ -55,12 +55,12 @@ export function isRetry(doc: TreeDoc, id: string): boolean {
 }
 /** 戻りの札の文: 「n 段目へ戻る」、再度挑戦なら「再度挑戦 · n 段目へ戻る」(英語の案は Retry · Back to step n、notes/2026-10-26-failure-behavior.md) */
 export function backText(doc: TreeDoc, id: string, to: string): string {
-  // (S-51g) 同じ中身の本体を指すだけの札 (当たりの合流・同じ枠のまとめ) は文を 2 つに: 「n 段目の箱へ」(同じ段・先) /「n 段目へ戻る」(前の段、S-87d)
+  // (S-51g) 同じ中身の本体を指すだけの札 (当たりの合流・同じ枠のまとめ) は文を 2 つに: 「n 段目の箱へ」(同じ段・先) /「n 段目へ戻る」(前の段、end D16)
   if (sameJoin(doc, id, to)) { const n = stepOf(doc, to); return isForward(doc, id, to) ? tr(`${n} 段目の箱へ`, `To the box at step ${n}`) : tr(`${n} 段目へ戻る`, `Back to step ${n}`); }
   const step = stepBackText(doc, to, id);
   return isRetry(doc, id) ? tr(`再度挑戦 · ${step}`, `Retry · ${step}`) : step;
 }
-/** 箱の行き先の札の印: 当たりどうしの統合と前の段でない行き先は →、ほかは ↩ (PC の箱の札、S-87・S-87d) */
+/** 箱の行き先の札の印: 当たりどうしの統合と前の段でない行き先は →、ほかは ↩ (PC の箱の札、S-87・end D16) */
 /** 同じ中身の本体への合流の札 (当たりどうしの統合 S-87・同じ段の同じ枠のまとめ S-66) */
 function sameJoin(doc: TreeDoc, id: string, to: string): boolean {
   const b = doc.boxes[id];
@@ -86,7 +86,7 @@ export function routeKind(doc: TreeDoc, id: string): RouteKind {
   return b.autoBack ? "auto" : "other";
 }
 
-/** 行き先の見本と品質が違う箱の添え書き「 · 品質 40% のまま」(S-50c。品質は箱の比べに入らない S-60b ので、持ったまま行くと文で見せる)。同じなら空 */
+/** 行き先の見本と品質が違う箱の添え書き「 · 品質 40% のまま」(box F8。品質は箱の比べに入らない S-60b ので、持ったまま行くと文で見せる)。同じなら空 */
 export function qualityNote(doc: TreeDoc, id: string): string {
   const d = s.data.value;
   if (!d) return "";
@@ -112,7 +112,7 @@ export function routeText(doc: TreeDoc, id: string, name?: (id: string) => strin
   const steps = [...new Set(to.map((x) => stepOf(doc, x)))].sort((a, b) => a - b);
   const names = name ? `: ${to.map(name).join(tr("・", ", "))}` : "";
   const head = isRetry(doc, id) ? tr("再度挑戦 · ", "Retry · ") : "";
-  // 行き先が全部前の段でない時は「→ n 段目へ進む」(S-87d)
+  // 行き先が全部前の段でない時は「→ n 段目へ進む」(end D16)
   if (routeArrow(doc, id, to) === "→") return tr(`→ ${head}${steps.join("・")} 段目へ進む${note}${names}`, `→ ${head}Go to step ${steps.join(", ")}${note}${names}`);
   return tr(`↩ ${head}${steps.join("・")} 段目へ戻る${note}${names}`, `↩ ${head}Back to step ${steps.join(", ")}${note}${names}`);
 }
@@ -120,7 +120,7 @@ export function routeText(doc: TreeDoc, id: string, name?: (id: string) => strin
 
 
 /** 完成の狙い (memoAims) に無い MOD を当たりにしている箱 (完成の MOD で狙いを外しても箱は残る。知らせと箱の札、10-26 モンキー 7 の 5)。完成の狙いが無い木は数えない */
-/** stones = false で置き石 (普通の手の「狙いの MOD を足す」・発現で選んだ MOD の当たりの箱、S-33・S-33f) を数えない = 箱の札 (11-16 オーナー「1外す」) */
+/** stones = false で置き石 (普通の手の「狙いの MOD を足す」・発現で選んだ MOD の当たりの箱、hand F13・hand C14) を数えない = 箱の札 (11-16 オーナー「1外す」) */
 export function orphanHits(doc: TreeDoc, stones = true): string[] {
   const goals = doc.memoAims ?? [];
   if (!goals.length) return [];

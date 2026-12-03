@@ -1,5 +1,5 @@
 /**
- * use-hand-later.ts — 手の窓の重い数えを描画の外へ出す (S-71e ①)。結果の数え・消える数・手だけ替えるの組み直しは描画の中で打たず、
+ * use-hand-later.ts — 手の窓の重い数えを描画の外へ出す (run F11 ①)。結果の数え・消える数・手だけ替えるの組み直しは描画の中で打たず、
  * 札を先に動かして絵を出してから 1 つずつ読む。中身は同じ computed なので、決める時は computed を直に読めば待たずに同じ答え
  */
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";

@@ -45,7 +45,7 @@ export function unsaved(d: TreeDoc, current = true): boolean {
  * 組み直した木は保存した写しと打ち方の形が字面でずれる事がある (提出の形・古い版の読み替え) ので、開いたままなら作りかけに数えない。触って変われば今までどおり。
  * at = その時のレシピの最後の保存 (上書きした後は保存した物と比べる)
  */
-// 控えはタブごと (S-09 ②、tree-tab-recipe の openedMark。タブを替えると替わる)
+// 控えはタブごと (start A3 ②、tree-tab-recipe の openedMark。タブを替えると替わる)
 const v1Of = (d: TreeDoc): string => JSON.stringify(toRecipeV1(d));
 /**
  * デイリーの挑戦の木をシミュで映している (S-03c ②、D-37g の帯で移った時)。挑戦の木は挑戦の側が持つので、離れる時に保存を聞かない。

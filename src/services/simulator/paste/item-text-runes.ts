@@ -61,7 +61,7 @@ export function readRuneSockets(data: PatchData, out: ItemTextResult): void {
 
 /**
  * ルーンの池の MOD (コルの狩りの手袋の投射物の速度など、そのルーンを差すと一般の置き場に入る物 = E-10a)。品にあればそのルーンを差している印なので、
- * 読みの割り当ての候補に入れる (一般の MOD で説明できる時はそちらが先、item-text-solve の sourceCost、S-08g)
+ * 読みの割り当ての候補に入れる (一般の MOD で説明できる時はそちらが先、item-text-solve の sourceCost、start D3)
  */
 export function runePoolMods(data: PatchData, base: string): Mod[] {
   const cls = classOfBase(data, base);
@@ -69,7 +69,7 @@ export function runePoolMods(data: PatchData, base: string): Mod[] {
   return Object.values(cls.pools.rune).flatMap((p) => [...p.prefixes, ...p.suffixes]).flatMap((id) => { const m = data.mods.get(id); return m ? [m] : []; });
 }
 
-/** 読んだ MOD にルーンの池の物があれば、そのルーンを差していた物の名前に足す (S-08g、行から戻した名前に無い時だけ 1 個) */
+/** 読んだ MOD にルーンの池の物があれば、そのルーンを差していた物の名前に足す (start D3、行から戻した名前に無い時だけ 1 個) */
 export function addPoolRunes(data: PatchData, out: ItemTextResult): void {
   const names = out.sockets.names ?? [];
   for (const m of out.mods) {

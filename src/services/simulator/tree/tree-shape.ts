@@ -1,7 +1,7 @@
 /**
  * tree-shape.ts — ツリーの形合わせの残り (分かれ目・結果の箱・道の狙いの組・まとめ)。tree-run.ts から分けた (シミュ部長 25 本目、2026-10-25、1 ファイル 500 行まで)。
  * 回す所 (tree-run)・精査 (tree-check)・配置 (tree-frame)・画面が同じ物を読む。
- * 箱の比べ (行き先・つなぎ・まとめ) は tree-judge の judgeMemo 1 本 (S-50b)。前の世代の形の鍵の判定 (shapesOf・matchBox・settle・matchItem・matchTargets・linkSameShape と、
+ * 箱の比べ (行き先・つなぎ・まとめ) は tree-judge の judgeMemo 1 本 (box A0)。前の世代の形の鍵の判定 (shapesOf・matchBox・settle・matchItem・matchTargets・linkSameShape と、
  * その下の形の鍵・体の比べ) は、台本 2 本 (_tree-patterns-ui・_tree-autolink-probe) を今の判定 (applyPick・runTree) へ移したので 11-07 に消した
  */
 import { parseKey, type PatchData, type StageItem } from "../../craft-stage/engine";
@@ -146,7 +146,7 @@ function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKi
   }
   // 外れの枝が側と種類で分かれている時は鍵の合う箱 (狙い無しの乱数のフラクチャー、スイッチ fracPick。外れ・打った後・外れが消えたの側 = S-65)。
   // 鍵の合う箱が無ければ (前の版の 1 箱の外れ、見本で出なかった側) 今までどおり種類の合う箱
-  // 狙いが消えたの箱も側の鍵を持つので (S-71g)、外れの人を同じ鍵の狙いが消えたの箱へ入れない
+  // 狙いが消えたの箱も側の鍵を持つので (run E5)、外れの人を同じ鍵の狙いが消えたの箱へ入れない
   if (oc.junkKey) { const k = b.outs.find((id) => doc.boxes[id]?.junkKey === oc.junkKey && (oc.out === "hit" || doc.boxes[id]?.out !== "hit") && (oc.out !== "lost" || doc.boxes[id]?.out === "lost") && (oc.out === "lost" || doc.boxes[id]?.out !== "lost") && (oc.out !== "hit" || !oc.hits.length || (doc.boxes[id]?.out === "hit" && boxAims(doc.boxes[id]!).some((x) => oc.hits.some((a) => sameAim(data, a, x)))))); if (k) return k; }
   // 種類がぴったり合う箱を先に (打った後の箱と狙いが消えたの箱が並ぶ時、狙いが消えた人を打った後へ入れない。10-25 起こりうる結果の箱 possibleOutsOf)
   // まとめた結果の箱 (mergedOuts) はまとめた種類も受ける (10-26)
@@ -166,7 +166,7 @@ function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKi
     if ((oc.out === "hit" && swapKeyed(c.junkKey) && !swapKeyed(oc.junkKey)) || hitWayBars(c, oc)) return false; // 付き方の鍵 (S-60e2 ②) の当たりの箱も同じ付き方の人だけ
     // エッセンスの当たりの箱は 1 つ (付く MOD は必ず付く)。付く MOD が完成の狙いに無い時は hits が空でもこの箱 (tree-sample の outcomeOf)
     if (oc.out === "hit" && b.hand && effectOf(b.hand.currency) === "essence") return !after || essenceBoxFits(data, doc, b, c, after);
-    // 「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) は、同じ組が付いた人だけ (鍵の合う人は上の junkKey で入る。片方だけ付いた人を入れない)
+    // 「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8) は、同じ組が付いた人だけ (鍵の合う人は上の junkKey で入る。片方だけ付いた人を入れない)
     if (oc.out === "hit" && bothOf(c.junkKey).length) return bothOf(c.junkKey).join("+") === bothOf(oc.junkKey).join("+");
     // 「どれか」の当たりの箱は、その一覧のどれかが付いたら (anyOf、10-26)
     return oc.out !== "hit" || boxAims(c).some((x) => oc.hits.some((a) => sameAim(data, a, x)));
@@ -178,6 +178,6 @@ function outBoxOfRaw(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKi
  * (S-50、スイッチ bodyStrict。前の版の木・見本が変わった木の古いつなぎ)。人が付けた ↩ は触らない。外したら true
  */
 export function pruneBacks(data: PatchData, doc: TreeDoc): boolean {
-  // 見直しも「箱どうし」の判定 (S-50b)
+  // 見直しも「箱どうし」の判定 (box A0)
   return pruneByContent(doc, judgeMemo(data, doc));
 }

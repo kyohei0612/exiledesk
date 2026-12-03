@@ -19,7 +19,7 @@ import { modKindOf } from "./tree-mod-kind";
  * 例 `1.0.0.1|0.0.0.0|✦g1j0.g0j0|rare`。スイッチ boxShape が閉じている間は前の外れの鍵 (`n.c.x|n.c.x`、10-27 夕 goalShape)
  */
 export function bodyOf(data: PatchData, d: TreeDoc, it: StageItem, aims?: MissAims): string {
-  // aims = その箱 (その人) が ☑ で持っている狙い (と ☑ の置き石、S-33) = 当たりに数える札。外れは外れの式 1 本 (tree-miss の isMissMod)。
+  // aims = その箱 (その人) が ☑ で持っている狙い (と ☑ の置き石、hand F13) = 当たりに数える札。外れは外れの式 1 本 (tree-miss の isMissMod)。
   // 持っていない完成形の MOD は外れに数える (☑ の無い狙いは外れ、S-22・S-82。数えないと、カオスの外れの見本のうち完成形の MOD を引いた見本だけ体が変わり
   // mixed になって、同じ形の箱へつながらなかった、10-28 夜オーナー「一緒のMODがふくすうあるけど認識されない」)。渡さなければ完成形の狙い全部
   const all = aimedMiss(data, d), miss = aims ?? all;

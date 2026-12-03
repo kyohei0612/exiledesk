@@ -165,7 +165,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const lt = lowTierModOf(b.junkKey);
   if (b.out === "blocked" && lt) return lowTierHead(b, aimShort);
   if (b.out === "blocked") { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
-  // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(S-42)
+  // ✦ の木のフラクチャー (どの ✦ が固定されても当たり) も「〜が固定された」(hand H6)
   const fixed = ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
   const free = fixed && !!ph?.free;
   // 神の目標 (S-202)
@@ -175,7 +175,7 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   const swName = (id: string): string => { if (id === "j") return tr("外れ MOD", "a miss mod"); if (id === "u") return tr("未発現の MOD", "an unrevealed mod"); const a = (doc0.memoAims ?? []).find((g) => g.modId === id); return a ? modShort(aimShort(a)) : id; };
   const swl: [string, string] | null = sw.length ? [`${sw.map(swName).join("・")} と入れ替わり`, `replaced ${sw.map(swName).join(", ")}`] : null;
   if (b.out === "hit" && b.aim && swl && !fixed) { const n = boxAims(b).map((a) => modShort(aimShort(a))).join(tr("か", " or ")); return tr(`${n}が付いた (${swl[0]})`, `${n} added (${swl[1]})`); }
-  // 「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d): 付いた狙いを全部「・」で並べる (11-10 オーナー「偉大って２こつくから」)
+  // 「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8): 付いた狙いを全部「・」で並べる (11-10 オーナー「偉大って２こつくから」)
   // 名前は完成形の狙い・この箱の狙いから引き、無ければ鍵の modId のまま (同じ文の別の modId で付いた狙い)
   const named = new Map([...boxAims(b), ...(doc0.memoAims ?? [])].map((a) => [a.modId, a] as const));
   const both = bothOf((b as { junkKey?: string }).junkKey).map((id) => named.get(id) ?? { modId: id, tier: b.aim?.tier ?? 1 });
@@ -191,19 +191,19 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 骨を未発現のまま次へ 
   const k = (b as { junkKey?: string }).junkKey;
   // 狙いが消えた人に付ける狙いが付いた箱 (S-27d、鍵 g:) も題は「狙いが消えた」だけ (付けた瞬間の事なので。10-31 オーナー「狙いが消えただけでいいんじゃない？日本語的に」)。付いた狙いはカードの狙いの行で分かる
-  // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (S-33c、11-07。前の「<MOD> が消えた」は撤回)
+  // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (hand G2、11-07。前の「<MOD> が消えた」は撤回)
   // (S-31b、スイッチ catLabel、開発版だけ・案) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
   if (b.out === "any" && !b.mergedOuts?.length && ph && isCatalyst(ph.currency)) return tr(OUT_WORDS.pass[0], OUT_WORDS.pass[1]);
   // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道で低ティア MOD が消えた箱 (鍵 lk:0) は「低ティア MOD が消えた」(外れの箱へまとめない)
   const base0 = b.out === "any" && b.parent && veilKeep(useTree().doc.value.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : lowTierGoneOf(k) && b.out !== "lost" ? tr("低ティア MOD が消えた", "Low-tier mod removed") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
-  // 木の手で付けたエッセンス / 合金の MOD が消えた枝 (鍵 n:、S-65b): MOD の名前は出さず「エッセンスの MOD が消えた」とだけ付ける (S-33c の MOD 名の題は作らないまま)
+  // 木の手で付けたエッセンス / 合金の MOD が消えた枝 (鍵 n:、S-65b): MOD の名前は出さず「エッセンスの MOD が消えた」とだけ付ける (hand G2 の MOD 名の題は作らないまま)
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で
   // (S-33n9、洗いの K9) エッセンス / 合金でないネームド (置き石・足した狙いなど) が消えた枝は、その MOD の名前で「(<名前>が消えた)」(ネームドは「外れ」と書かない = 決め 2)
   const plainGone = namedGoneOf(k) && !goneAlloy(b) ? goneNamedPlain(b) : [];
   const base1 = !namedGoneOf(k) ? base0 : goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : plainGone.length ? tr(`${base0} (${plainGone.map((m) => modShort(modText(m))).join("・")}が消えた)`, `${base0} (${plainGone.map((m) => modShort(modText(m))).join(", ")} removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`);
   // 偶然付いた狙いの箱 (S-21b、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
   // 外れの付き方で分けた枝 (鍵 w:、S-60e2): 題が「外れが消えた」なら付き方の形「外れ (エッセンス・合金) が消えた」に置き換え、ほかは付き方を添える (言葉を重ねない)
-  // 木の手のエッセンス / 合金で付いた MOD は名前の印 (S-33c) なので「外れ (エッセンス・合金) が付いた」に数えない (鍵 w: は打つ前の印で数えるので、付けた 1 つを言葉から引く)
+  // 木の手のエッセンス / 合金で付いた MOD は名前の印 (hand G2) なので「外れ (エッセンス・合金) が付いた」に数えない (鍵 w: は打つ前の印で数えるので、付けた 1 つを言葉から引く)
   const crafted = !!ph && !!s.data.value && essenceModsOf(s.data.value, ph.currency).length > 0;
   const wl = wayLabelOf(k, crafted ? 1 : 0), gone = tr("外れが消えた", "Miss removed"), base1w = !wl ? base1 : base1.startsWith(gone) ? tr(wl[0], wl[1]) + base1.slice(gone.length) : tr(`${base1} (${wl[0]})`, `${base1} (${wl[1]})`);
   const base2 = oddOf(k).length ? tr(`${base1w} · 狙いが付いた`, `${base1w} · target added`) : base1w;
@@ -244,7 +244,7 @@ export const startBaseWords = (): [string, string] => (noWhiteBase.value ? ["MOD
 export const handName = (key: string): string => nameOfKey(key, baseItem.value);
 /** 値段のキー → 絵 (骨の絵も部位で変わるので木のベースで引く。前はクラフト台のアイテムで引いていた、10-28) */
 export const handIcon = (key: string): string => {
-  // 木のベースと相場の表が同じ間は鍵ごとに 1 回だけ引く (相場の行を毎回探すと、縮めるたびに札を描き直す大きな木で重い、S-71b ㉓)。
+  // 木のベースと相場の表が同じ間は鍵ごとに 1 回だけ引く (相場の行を毎回探すと、縮めるたびに札を描き直す大きな木で重い、run F11 ㉓)。
   // 2 つを読むのは描き直しの見張りを前と同じに残すため
   const it = baseItem.value, rows = marketStore.items.value;
   if (iconMemo.item !== it || iconMemo.rows !== rows) { iconMemo.item = it; iconMemo.rows = rows; iconMemo.map.clear(); }

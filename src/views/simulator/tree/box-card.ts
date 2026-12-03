@@ -18,7 +18,7 @@ import { goneNamedTags } from "./tree-gone-named";
 export interface CardOpts {
   /** 札を引く箱 (無ければ doc.boxes[boxId]。PC の箱は自分の props.box を渡す) */
   box?: TreeBox | null;
-  /** スマホの道の画面: エッセンスの行は MOD の名前で出す (S-94h、routeRowTags) */
+  /** スマホの道の画面: エッセンスの行は MOD の名前で出す (box B22、routeRowTags) */
   routeNames?: boolean;
 }
 /** 出すカード (値を揃えた品) と行の札 */
@@ -41,7 +41,7 @@ export function boxCardOf(d: PatchData, doc: TreeDoc, boxId: string, opts: CardO
   const s = runeFirst(d, doc, boxId, shapeSampleWithNote(d, doc, boxId));
   return { ...cardFor(d, doc, boxId, s.item, opts), sample: s.item, note: s.note };
 }
-/** (S-60g2、スイッチ failRuneSample。11-17 見本 A/B はブラック 132 の決めで B) ルーンを見ずにまとめた失敗の箱で、見本にルーンが無く ↩ で入る人にルーン付きがいれば、その人を見本に (S-60g の続き) */
+/** (box D12、スイッチ failRuneSample。11-17 見本 A/B はブラック 132 の決めで B) ルーンを見ずにまとめた失敗の箱で、見本にルーンが無く ↩ で入る人にルーン付きがいれば、その人を見本に (S-60g の続き) */
 function runeFirst(d: PatchData, doc: TreeDoc, boxId: string, s: { item: StageItem; note: string | null }): { item: StageItem; note: string | null } {
   if (!failRuneFreeAt(doc, boxId) || s.item.augments?.length) return s;
   for (const y of Object.values(doc.boxes)) {

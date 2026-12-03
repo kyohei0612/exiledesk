@@ -36,10 +36,10 @@ import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
 import { doneOffered } from "./tree-hand-done";
 import { doneShownOf, parentCantOf } from "../../../services/simulator/tree/tree-done-rule";
 
-const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (S-191・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
+const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (end A3・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
-  /** (S-147q) 指の端末で下の ＋ の押せる所の幅 (＋ の中の px、0 = 広げない。木の面が plus-tap で測る) */ plusHit?: number;
-  /** スマホの道の画面: エッセンスの行は MOD の名前で出す (S-94h、tree-row-tags の routeRowTags) */ routeNames?: boolean;
+  /** (layout I19) 指の端末で下の ＋ の押せる所の幅 (＋ の中の px、0 = 広げない。木の面が plus-tap で測る) */ plusHit?: number;
+  /** スマホの道の画面: エッセンスの行は MOD の名前で出す (box B22、tree-row-tags の routeRowTags) */ routeNames?: boolean;
   /** 削減の手前の枠の帯 (帯の頭の箱だけ、S-65c ⑫) */ bands?: BandView[];
   /** 見るだけの箱でも帯は押せる (縮めて見ている時。帯を押すとその枠の手の窓、S-147j) */ bandOn?: boolean }>();
 const emit = defineEmits<{
@@ -59,12 +59,12 @@ const emit = defineEmits<{
   checked: [];
   /** 削減の手前の枠の帯を押した (その枠の箱 id) */
   band: [id: string, e: PointerEvent];
-  /** 帯の右の「削減をやめる」を押した (S-65c5) */
+  /** 帯の右の「削減をやめる」を押した (box G14) */
   quit: [];
 }>();
 const t = useTree();
-const sd = useSurfaceDoc(); // この描き面の木 (S-09c。面の外では今のタブの木)
-/** 組んでいる間に置いた消去の下の箱 = 結果の札の代わりに「ツリーの形が変わる見込み」(S-142l、スイッチ annulShapeTag) */
+const sd = useSurfaceDoc(); // この描き面の木 (start A5。面の外では今のタブの木)
+/** 組んでいる間に置いた消去の下の箱 = 結果の札の代わりに「ツリーの形が変わる見込み」(layout B9、スイッチ annulShapeTag) */
 const shapeTag = computed(() => props.box.out !== "start" && shapeTagOf(sd.doc.value, props.box.id, sd.opened.value));
 /**
  * × = この箱を作った手を消す (その手の結果の箱すべてと、その下も。親の箱は手が無い形に戻り、手を選び直せる)。1 回目で赤く「下の n 箱ごと消す」、
@@ -88,13 +88,13 @@ const fitH = computed(() => (props.x === undefined ? rowFitOf(sd.doc.value, prop
 let ro: ResizeObserver | null = null;
 onMounted(() => { if (props.x !== undefined || !rootEl.value) return; ro = new ResizeObserver(() => { const r = rootEl.value; if (r) setNatural(props.box.id, Math.round(r.offsetHeight - (fillEl.value?.offsetHeight ?? 0))); }); ro.observe(rootEl.value); });
 onBeforeUnmount(() => ro?.disconnect());
-/** 決める事が残っている箱 (足りない所に何か出ている箱) は全部、右上の角の丸い赤の「!」の 1 つの印 + 赤枠。題の横の「! 未定」は出さない (S-89b、スイッチ unsetMark、10-28 深夜オーナー「この未定ってマーク共通にして全体」) */
+/** 決める事が残っている箱 (足りない所に何か出ている箱) は全部、右上の角の丸い赤の「!」の 1 つの印 + 赤枠。題の横の「! 未定」は出さない (end A8、スイッチ unsetMark、10-28 深夜オーナー「この未定ってマーク共通にして全体」) */
 const unset = computed(() => !!props.issue);
 // 別の道の同じ状態の当たり (sameHitsOf) は、完成・次の手がある箱どうしでもまとめられる (10-26 夜オーナー「中身がある箱どうしは自動でせずまとめる」)
 /* 人が選ぶ「まとめる」「↩ 戻り先を選ぶ」は出さない (S-52b。10-28 深夜オーナー「だってなかったら自分でカレンシー足してるじゃんね今　まとめるは消していいわな」)。「分ける」は前の「どれか」の箱にだけ */
 /** MOD の値は木の中で揃える (貼った値か段の真ん中、tree-fixed-values。10-26 夜オーナー「ツリー内で同じ MOD じゃないと混乱する」) */
 /** スタートの箱も結果の箱と同じアイテムカード (レアリティの色・名前・MOD の行、✦ はフラクチャーの印。10-28 夜オーナー「スタートもアイテムカードで表示させてくれツリー」、スイッチ startCard) */
-/** この箱の手が代表の品に打てない理由 (保存から開いた木に残った手、S-107c)。親の手が打てない箱は結果が作れていないので「完成」の印を出さない */
+/** この箱の手が代表の品に打てない理由 (保存から開いた木に残った手、recipe E15)。親の手が打てない箱は結果が作れていないので「完成」の印を出さない */
 const cantHand = computed(() => (s.data.value && props.box.hand ? cantHandOf(s.data.value, sd.doc.value, props.box.id) : null));
 const parentCant = computed(() => parentCantOf(s.data.value, sd.doc.value, props.box.id)); // 完成の判定は tree-done-rule 1 か所 (sim-rules-end B10)
 // 「完成にする」を出す箱 (S-54: 当たり・分かれ目・打った後か、見本が完成形を満たす箱。完成にした箱は外すために出す)
@@ -125,7 +125,7 @@ const backDone = computed((): "main" | "fail" | null => {
 });
 /** (sim-rules-end D15・辞書 F-04 ⚠7 勧) ↩ の字は青。緑は同じ段のまとめ (→ 同じ枠へ) と当たりどうしの統合だけ */
 const backGreen = computed(() => { const d = sd.doc.value, b = props.box, t = b.back ? d.boxes[b.back] : undefined; return mergedSameRow(d, b) || (b.out === "hit" && t?.out === "hit"); });
-/** (スイッチ boxRuneLine、S-81b) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
+/** (スイッチ boxRuneLine、view C6) 結果の箱の見本に刺さっているルーンの名前 (刺さっていなければ空 = カードの中のソケットの行を出さない) */
 const runeNames = computed(() => (props.box.out !== "start" ? (cardItem.value?.augments ?? []).map((a) => tr(a.ja, a.en)).join(" · ") : ""));
 /** ヒネコラで持っている所は枠を紫に (S-39、開発版だけ。11-05 オーナー「枠を紫にしようかヒネコラで持ってる挙動」): hold = ヒネコラの結果の箱 (手は「持つ」)、seenOut = そこに持った手の結果の箱 */
 const hold = computed(() => holdsAt(sd.doc.value, props.box.id));
@@ -179,7 +179,7 @@ const orphan = computed(() => props.box.out === "hit" && orphanHits(sd.doc.value
 const branchText = computed(() => { const r = props.box.parent ? sd.doc.value.boxes[props.box.parent]?.split?.find((x) => x.to === props.box.id) : null; return r ? splitWhenText(r.when) : ""; });
 /** 押せる物を隠す時 (一望) */
 const quiet = computed(() => !!props.viewOnly);
-/** 帯の右の「削減をやめる」(S-65c5): 枠が 2 つ以上で、押せる箱の時だけ */
+/** 帯の右の「削減をやめる」(box G14): 枠が 2 つ以上で、押せる箱の時だけ */
 const quitOn = computed(() => !quiet.value && (props.bands?.length ?? 0) > 1);
 const k = computed(() => Math.max(1, props.inv ?? 1));
 /** 箱の下の端 → ＋ の真ん中 = 手の札の真ん中と同じ (use-tree-edges の rowJy) */
@@ -190,7 +190,7 @@ const PLUS_Y = LINE_Y + CHIP_HALF;
 /** 倍率を上げても ＋ が枠に掛からない所まで下げる (半径 14 + 間 6) */
 const plusY = computed(() => Math.max(PLUS_Y, 20 * plusK.value));
 const plusOn = computed(() => free.value && (!quiet.value || !!props.plusFar) && !props.bands?.length);
-/** (S-147q) ＋ の透明の当たり: 横 plusHit・下 plusHit/2、上は箱の下の端まで (箱の中のボタンに掛けない。＋ の中は plusK 倍されるので割る) */
+/** (layout I19) ＋ の透明の当たり: 横 plusHit・下 plusHit/2、上は箱の下の端まで (箱の中のボタンに掛けない。＋ の中は plusK 倍されるので割る) */
 const hitCss = computed(() => {
   const w = props.plusHit ?? 0;
   if (!w) return null;
@@ -351,7 +351,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
   </div>
   <!-- 削減の手前の枠の帯 (S-65c ⑫、11-10 オーナー案 ③): 枠ごとに 1 本、押すとその枠の手の窓 (未設定なら次に打つ手)。線は帯の真下から下へ。帯は枠の外のすぐ下 (追い 8) -->
   <div v-if="bands?.length" data-tree-bands class="relative mt-1 flex gap-1">
-    <!-- 帯の右の「削減をやめる」(S-65c5): 押すと確かめ 1 回 → 枠を 1 つの箱に戻して次に打つ手の窓 -->
+    <!-- 帯の右の「削減をやめる」(box G14): 押すと確かめ 1 回 → 枠を 1 つの箱に戻して次に打つ手の窓 -->
     <button v-if="quitOn" type="button" data-tree-whittle-quit class="nodrag absolute left-full top-0 z-10 ml-2 flex h-full w-max items-center gap-1 whitespace-nowrap rounded-md border border-amber-300/60 bg-[#221a0e] px-2.5 text-[12px] font-bold text-amber-100 hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200"
       :title="tr('削減の手をまとめてやめる: 分けた箱を 1 つに戻して、次に打つ手を選び直す (押すと確かめ)', 'Stop Whittling: merge the frames back into one box and choose the next craft again (asks first)')" @pointerdown.stop @click.stop="emit('quit')"><Icon name="x" class="size-3.5" />{{ tr("削減をやめる", "Stop Whittling") }}</button>
     <button v-for="x in bands" :key="x.id" type="button" data-tree-band :data-band-lv="x.lv" :data-box-id="x.id" class="nodrag relative flex min-w-0 flex-1 flex-col items-stretch gap-0.5 rounded-md border px-1 pb-0.5 pt-1 text-[11px] leading-4 hover:brightness-125"
@@ -368,7 +368,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
 </template>
 
 <style scoped>
-/* 頭の札の列を大きく (S-80c 案 A、スイッチ headTagsA)。列の子 (結果の名前・予見・来た帯…) をそろえて 15px */
+/* 頭の札の列を大きく (view C5 案 A、スイッチ headTagsA)。列の子 (結果の名前・予見・来た帯…) をそろえて 15px */
 .head-a > * { font-size: 15px !important; line-height: 26px !important; padding: 0 8px !important; border-radius: 7px !important; }
 .head-a > * :deep(svg) { width: 16px; height: 16px; }
 /* 入らない時は結果の名前の札を縮めず (「…」で切らない)、ほかの札を上の段へ回す (枠の上辺に乗るのは結果の名前の段) */

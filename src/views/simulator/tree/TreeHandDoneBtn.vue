@@ -1,5 +1,5 @@
 <!--
-  TreeHandDoneBtn.vue — 次に打つ手の窓の「MOD 一覧」の右の「完成」(S-145i)。
+  TreeHandDoneBtn.vue — 次に打つ手の窓の「MOD 一覧」の右の「完成」(end B4)。
   その箱が「完成にする」を付けられる時だけ出す (灰色にしない)。押すと箱の「完成」と同じ (親が受けて窓を閉じる)
 -->
 <script setup lang="ts">

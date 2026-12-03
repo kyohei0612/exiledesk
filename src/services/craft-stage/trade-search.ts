@@ -42,7 +42,7 @@ function statGroupsOfMod(data: PatchData, t: ModPick, withMin = false): Array<Ar
  */
 export async function searchModGroups(
   data: PatchData,
-  opts: { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (S-75b・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" },
+  opts: { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (run D16・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" },
 ): Promise<void> {
   const stats: Array<{ id: string; min?: number }> = [];
   const anyOf: Array<{ filters: Array<{ id: string; min?: number }>; count?: number }> = [];

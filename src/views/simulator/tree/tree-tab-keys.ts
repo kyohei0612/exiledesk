@@ -1,5 +1,5 @@
 /**
- * tree-tab-keys.ts — タブごとの変わらない番号 (S-09c、スイッチ tabKeep)。タブの並び (use-tree の tabDocs) は閉じると詰まり、
+ * tree-tab-keys.ts — タブごとの変わらない番号 (start A5、スイッチ tabKeep)。タブの並び (use-tree の tabDocs) は閉じると詰まり、
  * 木の中の tabNo はレシピを開くと替わるので、描き面 (TreeCanvas) をタブに結び付ける番号はここで振る。
  * 並びの変わり目は tree-tab-recipe の 3 つ (替える・閉じる・全部白紙) と同じ所で直す
  */

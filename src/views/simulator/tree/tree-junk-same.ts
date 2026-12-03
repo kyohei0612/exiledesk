@@ -25,7 +25,7 @@ const KINDS = new Set(["junk", "junkGone", "lost", "any"]);
 const fracHit = (d: TreeDoc, id: string): boolean => { const b = d.boxes[id]; const h = b?.parent ? d.boxes[b.parent]?.hand : null; return !!b && b.out === "hit" && !!h && effectOf(h.currency) === "fracture"; };
 /** 兄弟枠に入る・写す元になれる箱 = 手・↩・完成 / 失敗が無く、人が手を消した箱 (sameOff) でもない (11-16 オーナー「自動で置いたやつを編集したり消したりするときはその枠だけで良さそうやね」) */
 const open = (d: TreeDoc, id: string): boolean => { const b = d.boxes[id]; return !!b && (KINDS.has(b.out) || fracHit(d, id) || b.out === "hit") && !b.hand && !b.back && !b.done && !b.sameOff && !lvFrame(b); };
-/** 削減の手前の枠 (S-65c、鍵 l:) は兄弟枠に入れない = 写す先にも写す元にもしない (S-190d2、スイッチ whittleNoSame。11-18 オーナー「あと同じと高いは未設定でおｋよデフォ」) */
+/** 削減の手前の枠 (S-65c、鍵 l:) は兄弟枠に入れない = 写す先にも写す元にもしない (run E14、スイッチ whittleNoSame。11-18 オーナー「あと同じと高いは未設定でおｋよデフォ」) */
 const lvFrame = (b: TreeBox): boolean => !!lvPart(b.junkKey);
 
 /** id の箱と同じ外れの種類のほかの箱 (決めの有無は見ない、木の並びの順)。同じ手の親の同じ種類の結果。フラクチャーで固定された箱どうしは固定された狙いも同じ物だけ */

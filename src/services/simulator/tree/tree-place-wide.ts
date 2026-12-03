@@ -68,7 +68,7 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
     }
   };
   if (!lane) { for (let r = 1; r < byRow.length; r++) placeRow(r, () => true, -Infinity); return x; }
-  // (S-142v、sim-tree-i2.md 有効。スイッチ laneStraight は見ず常に効く) レーンは枝ごとの幅 (下の段まで) で兄弟の枝を右へ置き、どの理想手も 1 つ目の子が親の真下に続く
+  // (layout C5、sim-tree-i2.md 有効。スイッチ laneStraight は見ず常に効く) レーンは枝ごとの幅 (下の段まで) で兄弟の枝を右へ置き、どの理想手も 1 つ目の子が親の真下に続く
   straightLane(x, kids, inLane, L.rows, ext, gaps.deep);
   // (S-142p ⑨、sim-tree-i2.md 有効。スイッチ junkOneCol は見ず常に効く) 外れ・未設定の起点は木全体の理想手の一番右の縦の列のすぐ右 (どの段でも同じ列から)。
   // 11-21 オーナー「縦レーン左から4列目ってはなしじゃないのそもそもこれ　未設定だからって理由で」「未設定は理想手の1レーン右側の縦にくるはず」
@@ -84,7 +84,7 @@ export function wideX(d: TreeDoc, L: RowLayout, kidsOf: (id: string) => string[]
 }
 
 /**
- * (S-142v、sim-tree-i2.md 有効。スイッチ laneStraight は見ず常に効く) 理想手のレーンをまっすぐに。11-21 オーナー「下の段に被ったら横にずれる上ごとルールなら理想手は基本的にまっすぐなはずだが」。
+ * (layout C5、sim-tree-i2.md 有効。スイッチ laneStraight は見ず常に効く) 理想手のレーンをまっすぐに。11-21 オーナー「下の段に被ったら横にずれる上ごとルールなら理想手は基本的にまっすぐなはずだが」。
  * 段ごとに詰める並べ (placeRow) は上の段が下の段の広がりを知らないので、分かれ目の左の枝の 2 本目が下の段で右の枝の真下に入り、右の枝の続きが押されて曲がる (r3 の 11 段目)。
  * かわりに枝 (レーンの箱とその下のレーンの箱) ごとに段ごとの左右の端を持ち、1 つ目の子は親の真下、2 つ目からは前の兄弟の枝のどの段とも被らない一番左に置く (= 被った側を上ごと右へ)
  */

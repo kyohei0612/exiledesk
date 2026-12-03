@@ -38,9 +38,9 @@ const PILL = "rounded-md border border-[#c9a45c]/60 bg-gradient-to-b from-[#3a2c
 const FOLD_KEY = "exiledesk.tree.goalFolded";
 const rarity = computed(() => rarityName(t.goalRarity.value));
 const n = computed(() => t.goals.value.length);
-/** エミュへ渡す狙い: デイリーの「いずれか」のお題の木は「いずれか」の狙いを渡さない (エミュに「いずれか」は無い、S-10h3 ④。オーナー 11-21「エミュは実装なしでおｋ」) */
+/** エミュへ渡す狙い: デイリーの「いずれか」のお題の木は「いずれか」の狙いを渡さない (エミュに「いずれか」は無い、start E15 ④。オーナー 11-21「エミュは実装なしでおｋ」) */
 const emuGoals = () => (eleDailyOn(t.doc.value) ? t.goals.value.filter((g) => !g.anyEle) : t.goals.value);
-/** 「エミュで試す」を出すか = エミュへ渡す MOD が 1 つ以上 (「いずれかの元素耐性」は渡さない = S-211d なので、それだけの完成形では出さない、S-211 12-02) */
+/** 「エミュで試す」を出すか = エミュへ渡す MOD が 1 つ以上 (「いずれかの元素耐性」は渡さない = view G6 なので、それだけの完成形では出さない、S-211 12-02) */
 const emuOk = computed(() => emuGoals().some((g) => !g.anyEle));
 const marks = computed(() => t.goals.value.filter((a) => a.fractured).map((a) => a.modId));
 /** 段の「以上」は 2 段目より下の狙いがある時だけ (左の P / S の列が太くなる) */
@@ -76,7 +76,7 @@ function place(): void {
   modTop.value = mid(sep);
   balanceRows(card);
 }
-/** 段の札を枠ぎりぎりに寄せた時 (S-78h)、MOD の行の右の空きの幅をその行の左の札と同じにして、MOD の文をカードの真ん中にそろえる
+/** 段の札を枠ぎりぎりに寄せた時 (view A6)、MOD の行の右の空きの幅をその行の左の札と同じにして、MOD の文をカードの真ん中にそろえる
  *  (11-18 オーナー「MOD名の真ん中ちょっとずれてる？」。札の幅は行ごとに違う = P1 と「S3 以上」で文が左右に揺れていた) */
 function balanceRows(card: HTMLElement): void {
   // (U-53d3 ②) 行ごとに読んで書くと次の行の読みで頁を並べ直すので、全部の行の札の幅を先に読んでから書く (行の札の幅はほかの行の右の空きで変わらない)
@@ -112,7 +112,7 @@ onBeforeUnmount(() => ro?.disconnect());
     </button>
     <div v-if="!folded" ref="wrap" class="relative mt-1 max-h-[calc(100vh-14rem)] overflow-y-auto overflow-x-hidden">
       <div :style="{ zoom: ZOOM }"><StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="CARD_W" compact tight-tier :fracture-group="marks" :tier-at-least="atLeast" /></div>
-      <TreeGoalAnyNote /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (S-22h ①) -->
+      <TreeGoalAnyNote /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (hand C13 ①) -->
       <!-- ベースは名前の帯のすぐ下の種類の行の右、MOD は MOD の上の区切り線の右 (上下を札の高さだけ空ける、11-05) (10-25 オーナー「ベースのとこにベースボタン、その下に MOD ボタン」)。文字に重ならない小さな札 -->
       <button v-if="baseTop != null" type="button" data-tree-goal-open="base" class="absolute right-2 z-10 -translate-y-1/2" :class="PILL" :style="{ top: `${baseTop ?? 0}px` }" :title="tr('ベース・レアリティ・アイテムレベルを選ぶ', 'Choose the base, rarity and item level') + ` (${rarity})`" @click="t.goalPage.value = 1">{{ tr("ベース", "Base") }}</button>
       <div v-if="modTop != null" ref="modBtn" class="absolute right-2 z-10 flex -translate-y-1/2 gap-1" :style="{ top: `${modTop}px` }">
@@ -120,7 +120,7 @@ onBeforeUnmount(() => ro?.disconnect());
         <!-- 狙いのある間は MOD を出さずティア調整 1 つ (スイッチ goalTierOnly、11-13 オーナー「ここのMODってボタンをティア調整にかえてほしいっていみだった」。選び直しは上の段の「2 完成の MOD」) -->
         <button v-if="!n" type="button" data-tree-goal-open="mods" :class="PILL" :title="tr('完成の MOD を決める (狙いにする・フラクチャーの印)', 'Set the final mods (targets and fracture marks)')" @click="t.goalPage.value = 2">{{ tr("MOD", "Mods") }}</button>
       </div>
-      <!-- 自動で嵌めた扱いのルーン (完成形は規格外、10-26 オーナー「MOD選んだら自動で設定って話で、アイテム枠に表示させようか」)。スイッチ goalNoAutoRune (S-31g2) の下では出さない = 札の中のソケットの絵で見える、11-17 オーナー「OK 消していいよ完成品の下」 -->
+      <!-- 自動で嵌めた扱いのルーン (完成形は規格外、10-26 オーナー「MOD選んだら自動で設定って話で、アイテム枠に表示させようか」)。スイッチ goalNoAutoRune (hand E21) の下では出さない = 札の中のソケットの絵で見える、11-17 オーナー「OK 消していいよ完成品の下」 -->
       <!-- カードの枠に乗らない狙い (TreeGoalPage と同じ。どれかが付けば当たり) -->
     </div>
     <!-- 完成形をエミュで試す (S-211、畳んだ時も出す) -->
@@ -133,7 +133,7 @@ onBeforeUnmount(() => ro?.disconnect());
 </template>
 
 <style>
-/* 段の札 (P1・S1・P3 以上・P·S✦・暗黙) をカードの左の枠ぎりぎりに寄せ、札と MOD の文の間を空けて文の欄を横に広くする (S-78h。シミュの右の列・デイリーの挑戦の札とも)。MOD の文の寄せは今どおり真ん中。
+/* 段の札 (P1・S1・P3 以上・P·S✦・暗黙) をカードの左の枠ぎりぎりに寄せ、札と MOD の文の間を空けて文の欄を横に広くする (view A6。シミュの右の列・デイリーの挑戦の札とも)。MOD の文の寄せは今どおり真ん中。
    11-18 オーナー「完成形のスナップ左詰めってMOD文字じゃなくてP1とS1とかを文字と近すぎるから枠ぎりぎりに表示してMODの横広く見せたいって意味ね」。
    札の列 (w-6 / w-9) は札の長さまで広げる (「S3 以上」は w-9 より長く、真ん中寄せの文の下に隠れていた)。カードの名前・種類の行は変えない */
 :root:root [data-tree-goal] [data-stage-card] .space-y-1.px-4 { padding-left: 3px; padding-right: 3px; }

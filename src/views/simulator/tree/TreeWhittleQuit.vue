@@ -1,5 +1,5 @@
 <!--
-  TreeWhittleQuit.vue — 帯の右の「削減をやめる」を押した時の確かめの窓 (S-65c5、スイッチ treeWhittleQuit)。
+  TreeWhittleQuit.vue — 帯の右の「削減をやめる」を押した時の確かめの窓 (box G14、スイッチ treeWhittleQuit)。
   数えと組み替えは tree-whittle-quit.ts (askQuit)。TreeOverlays.vue に 1 つ置く。Esc・×・後ろを押すは「やめる」(何も変えない)
 -->
 <script setup lang="ts">

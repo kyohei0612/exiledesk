@@ -39,7 +39,7 @@ const RAW_DRAWS = 24;
 /** 手を置く時の結果の箱の形 (当たりは札 1 つ) */
 type BoxOut = { out: OutKind; aim: Aim | null; junkKey?: string };
 /** 箱の当たりの札 = この手の当たりの箱の ☑ */
-// 「2 つとも付いた」の箱 (鍵 a:、S-22d) の組の狙いも札に入れる: 同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無いので、
+// 「2 つとも付いた」の箱 (鍵 a:、hand C8) の組の狙いも札に入れる: 同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無いので、
 // 箱の狙い (1 本目) だけだと 2 本目が札に無く、2 つ付いた人も 1 本目の当たりになって「2 つとも付いた」の箱の見本が作れなかった (S-10h、11-15 夜)
 const ownOf = (doc: TreeDoc, b: Pick<TreeBox, "outs">): Aim[] => {
   const goal = new Map((doc.memoAims ?? []).map((g) => [g.modId, g] as const));
@@ -47,7 +47,7 @@ const ownOf = (doc: TreeDoc, b: Pick<TreeBox, "outs">): Aim[] => {
   const k = (a: Aim): string => `${aimKey(a)}#${a.anyEle ?? 0}`;
   return xs.filter((a, i) => xs.findIndex((x) => k(x) === k(a)) === i);
 };
-/** 外れ・打った後・外れが消えた・狙いが消えたに側の鍵を付ける (S-65・S-71g。狙いが消えたは消去もほかの手と同じく側で分ける、11-04。鍵があればそのまま) */
+/** 外れ・打った後・外れが消えた・狙いが消えたに側の鍵を付ける (S-65・run E5。狙いが消えたは消去もほかの手と同じく側で分ける、11-04。鍵があればそのまま) */
 function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
   // 狙いの付かないエッセンスの結果 (当たりで札が空) は洗い出しでは打った後の箱
   const bare = oc.out === "hit" && !oc.hits.length;
@@ -127,7 +127,7 @@ function lvKeyed(data: PatchData, doc: TreeDoc, b: TreeBox, oc: Outcome, after: 
   return c ? { ...oc, junkKey: withLv(oc.junkKey, c) } : oc;
 }
 /**
- * (スイッチ essKeep) 手 h (木の手のエッセンス / 合金) が付けた完成形に無い MOD の名前の印 (S-33c。打った後の印 tree-judge の nextAimed と同じ物)。
+ * (スイッチ essKeep) 手 h (木の手のエッセンス / 合金) が付けた完成形に無い MOD の名前の印 (hand G2。打った後の印 tree-judge の nextAimed と同じ物)。
  * 枠の行き先 (lvKeyed) は打つ前の印 + 当たりの札で比べ、完成形に無いエッセンスは当たりの札が空なので、足さないとその MOD を比べる相手に入れず枠に着かなかった
  * (11-26 ブリーチのエッセンスでサフィの外れと入れ替わった箱、2000 人中 593 人が木に無い結果)
  */
@@ -149,7 +149,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined,
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
   const bc = beforeCounts(data, doc, h, before, aims0, aimed), am = bc.am, hp = unpinMoved(data, doc, h, bc.hp, before, after); // 入れ替わった「いずれか」は新しい元素耐性に結び直す = 消えていない (S-10h2 ⑤)
-  const aims = hp === bc.hp ? bc.aims : [...countedAims(data, doc, hp, before, aims0, aimed), ...bc.aims.slice(countedAims(data, doc, bc.hp, before, aims0, aimed).length)], raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (S-27g) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
+  const aims = hp === bc.hp ? bc.aims : [...countedAims(data, doc, hp, before, aims0, aimed), ...bc.aims.slice(countedAims(data, doc, bc.hp, before, aims0, aimed).length)], raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (hand D14) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
     const fo = withGot(data, nextKeyed(data, doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
@@ -167,7 +167,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined,
   return hitWayTail(data, doc, h, withBoth(sw ? { ...sc, junkKey: joinKeys(sc.junkKey, sw) } : sc), before, after, am); // (S-60e2 ②) 当たりも付き方の鍵を一番後ろに
 }
 /**
- * 1 手で ☑ の狙いが 2 つ以上付いた結果 (偉大なる高貴なお告げなど 2 つ足す手) は、付いた狙いの組の鍵 `a:<modId>+<modId>` を持つ「2 つとも付いた」箱へ (S-22d、11-10 オーナー
+ * 1 手で ☑ の狙いが 2 つ以上付いた結果 (偉大なる高貴なお告げなど 2 つ足す手) は、付いた狙いの組の鍵 `a:<modId>+<modId>` を持つ「2 つとも付いた」箱へ (hand C8、11-10 オーナー
  * 「偉大って２こつくから２こ狙いMODえらんだり１こ狙いMOD選んだりで枝が結構違ってくるから作りこんでくれ」。前は当たりの箱が狙い 1 つの形しか無く、2 つとも付いた人は先頭の狙いの箱に入った)
  */
 function withBoth(oc: Outcome): Outcome {
@@ -175,7 +175,7 @@ function withBoth(oc: Outcome): Outcome {
   return k ? { ...oc, junkKey: joinKeys(oc.junkKey, k) } : oc;
 }
 type BeforeCounts = { am: ReadonlySet<string> | null | undefined; hp: Hand | null | undefined; aims: Aim[] };
-/** 洗い出し (possibleOutsOf) の間だけ、打つ前の品で決まる数えを見本ごとに 1 回 (S-196l ②)。洗い出しの間は木を書き換えないので、同じ物の組なら同じ答え */
+/** 洗い出し (possibleOutsOf) の間だけ、打つ前の品で決まる数えを見本ごとに 1 回 (run F11 ②)。洗い出しの間は木を書き換えないので、同じ物の組なら同じ答え */
 let beforeOn = false, beforeMemo: { k: readonly unknown[]; v: BeforeCounts } | null = null;
 function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): BeforeCounts {
   const k = [data, doc, h, before, aims0, aimed];
@@ -197,7 +197,7 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
 }
 /**
  * 狙いが消えた結果の、消えた残したい MOD の鍵 `d:<modId>,…` (S-27d (ア)「結果が 2 通り以上なら枠に分ける」)。
- * 前は側の数 (s:) だけで、同じ側の別の狙い (例 クリティカル / マナコストのエッセンス) が消えた人が 1 箱にまとまり、下の自動の消去 (S-28g) が
+ * 前は側の数 (s:) だけで、同じ側の別の狙い (例 クリティカル / マナコストのエッセンス) が消えた人が 1 箱にまとまり、下の自動の消去 (end D12) が
  * 見本の形にしか合わず、もう 1 つの形の人が止まった (11-11 オーナーの木 /r/lefrj8Hz、100 人中 17 人)
  */
 function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, doc?: TreeDoc, eg?: string, data?: PatchData, dual: readonly string[] = []): string | undefined {
@@ -208,12 +208,12 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
   const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)
   // 数えは「いずれか」の札が取った本の数 (tree-keep の eleClaimedOf = tree-miss の eleClaimOf。冒涜も後回しで取り、エッセンスのクラフト MOD の元素耐性も数える。余った耐性は数えない = sim-rules-box A3・G-03、12-03 朝)
   const eles = (it: StageItem): number => (data && doc ? eleClaimedOf(data, doc, it).size : [...it.prefixes, ...it.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).length);
-  const gone = [...kept].filter((id) => !ele.has(id) && has(before, id) && (!has(after, id) || dual.includes(id))).sort(); // (S-27g) ☑ した数より減った同じ MOD も消えた MOD
+  const gone = [...kept].filter((id) => !ele.has(id) && has(before, id) && (!has(after, id) || dual.includes(id))).sort(); // (hand D14) ☑ した数より減った同じ MOD も消えた MOD
   if (eg !== undefined) { if (eg) gone.push(eg); } else if ([...kept].some((id) => ele.has(id)) && eles(after) < eles(before)) gone.push("ele"); // 2 本以上 ☑ は消えた本の番号で (eleLostKey、S-10h2 ⑦)
   return gone.length ? `d:${gone.join(",")}` : undefined;
 }
 /**
- * 名前の印の付いた完成形に無い MOD (木の手のエッセンス / 合金で付けた物、S-33c) が消えた数の鍵 `n:<数>` (S-65b)。側の数は同じでも、中身 (名前の印の組) が打つ前と違うので別の枝
+ * 名前の印の付いた完成形に無い MOD (木の手のエッセンス / 合金で付けた物、hand G2) が消えた数の鍵 `n:<数>` (S-65b)。側の数は同じでも、中身 (名前の印の組) が打つ前と違うので別の枝
  * (11-11 枝のフルチェック: 完成のエッセンスの後のカオスで、エッセンスの MOD が普通の外れに替わった人が「外れ (同じ側)」= ↩ 前の箱 に混ざり、前の箱と中身が違って止まった)
  */
 function namedGoneKey(doc: TreeDoc, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): string | undefined {
@@ -239,7 +239,7 @@ const pickedAims = (data: PatchData, before: StageItem, aims: readonly Aim[], pi
 };
 let pickedMemo: { data: PatchData; before: StageItem; aims: readonly Aim[]; picked: readonly Aim[]; v: Aim[] } | null = null;
 /**
- * 消去の残したい MOD (☑) の段は完成形の段で見る (S-27c)。保存の ☑ は見本の段 (最大ライフ T4) で、完成形 (T5) の人の最大ライフが消えても
+ * 消去の残したい MOD (☑) の段は完成形の段で見る (hand D13)。保存の ☑ は見本の段 (最大ライフ T4) で、完成形 (T5) の人の最大ライフが消えても
  * 「外れが消えた」になった (木 oWkFcwYX の b9)。完成形に無い MOD はそのまま
  */
 const keepAims = goalTierOf;
@@ -270,7 +270,7 @@ const ownHits = (data: PatchData, oc: Outcome, own: readonly Aim[]): Outcome => 
   const hits = oc.hits.filter((a) => own.some((x) => sameAim(data, x, a)));
   return hits.length ? { out: "hit", hits } : { out: "junk", hits: [] };
 };
-/** 無限のエッセンス (S-33d): 新しく付いた MOD が ☑ の札の MOD なら当たり、ほかは外れ (☑ は完成形に無い能力値でもよいので、木の狙いでは見ない) */
+/** 無限のエッセンス (hand G3): 新しく付いた MOD が ☑ の札の MOD なら当たり、ほかは外れ (☑ は完成形に無い能力値でもよいので、木の狙いでは見ない) */
 const infiniteHit = (data: PatchData, oc: Outcome, own: readonly Aim[], before: StageItem, after: StageItem, key: string): Outcome => {
   if (oc.out !== "hit") return oc;
   const hits = outcomeOf(data, before, after, own, key).hits; // 新しく付いた ☑ の札 (付いたかはエンジンの aimDiff)
@@ -315,7 +315,7 @@ function boxOutOf(oc: Outcome, free: boolean): BoxOut {
 }
 /**
  * 起こりうる結果の箱 (10-25 オーナー「結局 例えばプレフィックスに付いたらどか考えられるでしょ」、前は手の種類ごとの決め打ち OUTS_OF と「1 通りなら 1 つ」だけ):
- * 手を置く時に、この箱の見本 (tree-sample、道で決める。S-74) を SINGLE_SEEDS 個まで取り (同じ箱でも外れが左右どちらかなどで違う)、
+ * 手を置く時に、この箱の見本 (tree-sample、道で決める。box D11) を SINGLE_SEEDS 個まで取り (同じ箱でも外れが左右どちらかなどで違う)、
  * それぞれにエンジンの stepOutcomes で起こりうる行き先を全部たどり、回す時と同じ分け方 (handOutcome、当たりの札 = extra) を全部集める (当たりは付く札ごと)。お告げ込み。
  * 狙いの付かない当たり (エッセンスで外れを置き換える等) は「打った後」(any)。箱に着かなかった見本は数えない。pre = 前に打つカタリスト (エンジンで 1 回)。
  * 繰り返し・狙い無し・品質だけの手・未発現が付く手 (冒涜の骨、発現で選ぶ候補で分かれる) と、エンジンが枝に分けられない手は null (今までどおり手の種類の箱)。
@@ -325,7 +325,7 @@ export function possibleOutsOf(data: PatchData, doc: TreeDoc, boxId: string, h: 
   return holdBefore(() => possibleOutsIn(data, doc, boxId, h, pre, extra));
 }
 /**
- * 木を書き換えない間 (洗い出し・配置の分け) の覚え: 打つ前の数え (beforeCounts、S-196l ②) と打つ前の品の側 (wayKeyOf、S-196l ③)。
+ * 木を書き換えない間 (洗い出し・配置の分け) の覚え: 打つ前の数え (beforeCounts、run F11 ②) と打つ前の品の側 (wayKeyOf、run F11 ③)。
  * 洗い出しと配置の分け (tree-frame の splitRaw) の両方
  */
 export function holdBefore<T>(fn: () => T): T {
@@ -363,7 +363,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
     return [...extra.filter((a) => got.includes(a)).map((a) => ({ out: "hit" as OutKind, aim: a })), ...(got.includes(null) ? [{ out: "junk" as OutKind, aim: null }] : [])];
   }
   // 消去もほかの手と同じ狙いの並び (残したい MOD は keptAimedOf の印で見る、S-27d。11-04 に消去だけの見方は撤回)
-  // 手の ☑ に段を外した同じ狙い (S-38c) があれば完成の狙いの代わりにそれで数える (外した段が完成の狙いで当たりにならないように)
+  // 手の ☑ に段を外した同じ狙い (hand C15) があれば完成の狙いの代わりにそれで数える (外した段が完成の狙いで当たりにならないように)
   const tree = aimsOf(data, doc).map((x) => extra.find((a) => a.skip?.length && a.modId === x.modId && a.tier === x.tier && (a.anyEle ?? 0) === (x.anyEle ?? 0)) ?? x), aims = [...tree, ...extra.filter((a) => !tree.some((x) => sameAim(data, x, a)))];
   const found = new Map<string, BoxOut>();
   // 見本の中身だけで見る (持って着きうる狙いを足した形は作らない、狙いが消えうるのは見本に付いている狙い。大本 1)
@@ -378,7 +378,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   // 見本ごとの ☑ (付いていて ☑ の無い完成形の MOD は外れ MOD、消えても狙いが消えたにしない)
   for (let s = 1; s <= SINGLE_SEEDS; s++) sampleAimed(data, doc, boxId, s);
   const seen = new Set<StageItem>(), doneBodies = new Set<string>();
-  /** エンジンが枝に分けられない手 (錬金など 3 つ以上足す・振り直す) で、エンジンそのもので打つと狙いが消える人がいたか (S-21a) */
+  /** エンジンが枝に分けられない手 (錬金など 3 つ以上足す・振り直す) で、エンジンそのもので打つと狙いが消える人がいたか (hand B8) */
   let rawLost = false;
   for (const [i, smp] of smps.entries()) {
     const seed = i + 1;
@@ -388,15 +388,15 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
     const aimed = aimedOfSample(doc, boxId, smp.item) ?? sampleAimed(data, doc, boxId, seed);
     // 削減の手は外れを MOD レベルの範囲ごとの代わりに差し替えた形で見る (見本の外れ 1 つの MOD レベルで決めない、S-65b・tree-whittle)
     // 差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る所と同じ)
-    const w = isWhittleHand(h) ? whittleCompare(data, doc, h, aimed, item) : null, bw = w ? bandCompare(data, doc, boxId, aimed, item) : null; // 帯の枠は帯の比べる手で絞る (S-65c7)
+    const w = isWhittleHand(h) ? whittleCompare(data, doc, h, aimed, item) : null, bw = w ? bandCompare(data, doc, boxId, aimed, item) : null; // 帯の枠は帯の比べる手で絞る (box G3)
     const all = w ? rankVariants(data, item, w.wanted, doc.boxes[boxId]?.junkKey, bw ? bw.miss : w.miss, w.side, bw?.side, goalCut(data, doc)).map((v) => v.item) : [item];
     for (const it of all) {
       // 打たないエッセンス / 合金は打てない見本として飛ばす (その人は「打てない」の枝 = S-33e2 へ、枝の無い時はエッセンスの箱で止まり = S-33e ⑧)
       if (essenceHold(data, it, h.currency)) continue;
-      // 中身と ☑ が前の見本と同じ品は分け終わっているので飛ばす (S-196l)。覚えるのは結果のあった品だけ = 結果の無い品の決まった乱数の打ち (rawLost) は今どおり
+      // 中身と ☑ が前の見本と同じ品は分け終わっているので飛ばす (run F11)。覚えるのは結果のあった品だけ = 結果の無い品の決まった乱数の打ち (rawLost) は今どおり
       const bodyK = `${itemKeyOf(it)}#${[...aimed].sort().join(",")}`;
       if (doneBodies.has(bodyK)) continue;
-      // (S-196l ⑦) 数え上げは配置の枝分けと共有 (同じ中身の行き先は 1 つ)。削減の差し替えの品は今どおり
+      // (run F11 ⑦) 数え上げは配置の枝分けと共有 (同じ中身の行き先は 1 つ)。削減の差し替えの品は今どおり
       const sh = !w ? stepOutsShared(data, it, h.currency, engineOmens(h)) : undefined;
       const outs = (sh !== undefined ? (sh === "tooMany" ? null : sh) : stepOutcomes(data, it, h.currency, engineOmens(h)))?.filter((o) => !o.void);
       if (outs?.length) doneBodies.add(bodyK);
@@ -428,7 +428,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       for (const o of outs) {
         const oc0 = sideThenWay(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), (x) => hitSideOf(x, it, o.item)); // 側の鍵 (S-65e) は付き方の鍵 (S-60e2 ②) を外して見る
         const stay = oc0.out !== "hit" && oc0.out !== "blocked" && doc.boxes[boxId], ek = stay ? joinKeys(clashStayKey(data, doc, doc.boxes[boxId]!, it, o.item), lowTierStayKey(data, doc, doc.boxes[boxId]!, it, o.item)) : undefined, oc = ek ? { ...oc0, junkKey: joinKeys(oc0.junkKey, ek) } : oc0; // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えた・(S-33g ⑨) 低ティア MOD が残る / 消えた
-        // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、S-22d。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
+        // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、hand C8。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
         const e = boxOutOf(freeSide ? splitHitWay(oc)[0] : oc, freeSide); // 狙い無しの手の当たりは「打った後」= 当たりの付き方の鍵 (S-60e2 ②) は付けない
         found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); // 単体の元素と「いずれか」は別の箱 (S-10h2 ②)
       }
@@ -459,7 +459,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   const list1 = list1a.map((e): BoxOut => { if (!lowTierStayOf(e.junkKey) || list1a.some((x) => x.junkKey !== e.junkKey && noLk(x) === noLk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutLowTierStay(_k); return k ? { ...rest, junkKey: k } : rest; });
   // 鍵の無い打てない箱 (前の版の「エッセンスと同じ MOD」) は作らない = 打てない人は打てない枝 (ec:) か止まり (sim-rules-hand G10、12-03 朝)
   const list = list1.map((e) => (namedGoneOf(e.junkKey) && !list1.some((x) => !namedGoneOf(x.junkKey) && bare(x) === bare(e)) ? withoutNamed(e) : e)).filter((e, i, l) => (e.out !== "blocked" || !!e.junkKey) && l.findIndex((x) => bare(x) === bare(e) && x.junkKey === e.junkKey) === i);
-  // 枝に分けられない手で狙いが消えうる: 手の種類の既定の箱 (当たり + 外れ / 狙い無しは打った後) に「狙いが消えた」を足す (S-21a。側の鍵は付けない = 1 箱ずつ)
+  // 枝に分けられない手で狙いが消えうる: 手の種類の既定の箱 (当たり + 外れ / 狙い無しは打った後) に「狙いが消えた」を足す (hand B8。側の鍵は付けない = 1 箱ずつ)
   if (!list.length && rawLost) return [...(freeSide ? [{ out: "any" as OutKind, aim: null }] : [...extra.filter(unheldAim).map((a) => ({ out: "hit" as OutKind, aim: a })), { out: "junk" as OutKind, aim: null }]), { out: "lost", aim: null }];
   // 足す・入れ替える手が外れだけの時も外れ (と消えた) だけ = 箱の下はエンジンの結果と同じ (S-21、11-06 オーナー「直すのはいいけど」。前はまだ付いていない狙いがあると
   // 手の種類の箱へ逃がし、MOD を選ぶ当たりの箱を作ったが、エンジンではどの狙いも付かないので誰も来ない箱だった = 乱数の確かめの高貴のずれ)

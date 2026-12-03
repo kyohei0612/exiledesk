@@ -26,7 +26,7 @@ export function isLightAnnul(data: PatchData, h: Pick<Hand, "currency" | "omens"
 }
 /** 残したい MOD を決めた手か。消去も同じ (11-04、[] = 全部消えてよい = 残したい MOD 無し。前は消去だけ tree-outcome の isKeepAnnul で別に数えた) */
 export const isKeepHand = (h: Hand | null | undefined): h is Hand & { keep: Aim[] } => !!h?.keep;
-/** 残したい MOD の段は完成形の段 (消去の S-27c と同じ。✦ の印の 2 つ持ちは 2 つのうち下の段、S-10g) */
+/** 残したい MOD の段は完成形の段 (消去の hand D13 と同じ。✦ の印の 2 つ持ちは 2 つのうち下の段、start E14) */
 export const goalTierOf = (data: PatchData, doc: TreeDoc, keep: readonly Aim[]): Aim[] => keep.map((a) => { const g = (doc.memoAims ?? []).find((x) => sameAimMod(data, x, a)); return g ? { ...a, tier: looseTierOf(g) } : a; });
 /** 消える手の残したい MOD (段は完成形の段)。残したい MOD を決めていない手は null (既定 = 持っている狙い) */
 export const keptAimsOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined): Aim[] | null => (isKeepHand(h) ? goalTierOf(data, doc, h.keep) : null);
@@ -200,7 +200,7 @@ export function withGot<T extends { out: string; junkKey?: string }>(data: Patch
 export const gotOf = (key: string | undefined): string[] => key?.split(";").find((s) => s.startsWith(GOT))?.slice(GOT.length).split(",").filter(Boolean) ?? [];
 
 /**
- * (S-27g) 残したい MOD に同じ MOD を何個残すか (modId → 個数)。2 つ目以降の札は nth (2・3…) を持つ。nth の無い重なりは ①② を分けられなかった前の保存なので 1 つと読む。
+ * (hand D14) 残したい MOD に同じ MOD を何個残すか (modId → 個数)。2 つ目以降の札は nth (2・3…) を持つ。nth の無い重なりは ①② を分けられなかった前の保存なので 1 つと読む。
  * 2 個以上の MOD だけ入れる (1 個は今までの「付いているか」の見方のまま)
  */
 export function dualNeedOf(h: Hand | null | undefined): ReadonlyMap<string, number> {
@@ -212,7 +212,7 @@ export function dualNeedOf(h: Hand | null | undefined): ReadonlyMap<string, numb
 /** 品に付いている MOD の数 (modId ごと、未発現は数えない)。free = ✦ を数えない (残したい MOD の候補は消えうる MOD だけ = keepChoicesOf と同じ数え) */
 const countsOf = (it: StageItem, free = false): Map<string, number> => { const n = new Map<string, number>(); for (const m of [...it.prefixes, ...it.suffixes]) if (!m.unrevealed && !(free && m.fractured)) n.set(m.modId, (n.get(m.modId) ?? 0) + 1); return n; };
 /**
- * (S-27g) ☑ した数より減った同じ MOD (modId)。打つ前に ☑ の数だけ付いていて、打った後に減った物 (全部消えた物は今までの見方で消えた = ここに入れない)。
+ * (hand D14) ☑ した数より減った同じ MOD (modId)。打つ前に ☑ の数だけ付いていて、打った後に減った物 (全部消えた物は今までの見方で消えた = ここに入れない)。
  * ①② は見分けの印だけなので、どちらが消えても同じ (オーナー 11-27「被ってるからまとまるイメージ」)。
  * 数えるのは ✦ でない物だけ (①② の番号も ✦ を数えない、keepChoicesOf)。✦ と同じ MOD を残したい MOD にした品 (例 ✦ 火耐性 + フラックスの火耐性) は、
  * ☑ が 1 つでも ✦ の分が残って「付いているか」の見方では消えたと分からないので、ここで数える (要望 48de5172、11-27)
@@ -226,7 +226,7 @@ export function dualGoneOf(h: Hand | null | undefined, before: StageItem, after:
   return [...need].filter(([id, n]) => (b.get(id) ?? 0) >= n && (a.get(id) ?? 0) < n && (all.get(id) ?? 0) > 0).map(([id]) => id).sort();
 }
 /**
- * (S-27g) 残したい MOD を聞かなかった手 (keep の無い手 = 候補 1 つ・前の版の木) の ①② の数え: 完成形 (フラックスで変えた形、judgeGoals) に同じ MOD が 2 つ以上ある時、
+ * (hand D14) 残したい MOD を聞かなかった手 (keep の無い手 = 候補 1 つ・前の版の木) の ①② の数え: 完成形 (フラックスで変えた形、judgeGoals) に同じ MOD が 2 つ以上ある時、
  * その数を要る数として、打つ前より要る数の中で減ったら狙いが消えた (✦ も完成形の 1 つに数える)。全部消えた物は今までの見方で消えた = 入れない。
  * 同じ MOD かは段を見ない (エンジンの aimHits、同じ文の別 modId も同じ)。オーナー 11-28「1.2とかで分けんとな…ただしMODの扱いは一緒なんよね」
  */
@@ -259,6 +259,6 @@ function dupGroupsOf(data: PatchData, doc: TreeDoc): ReadonlyArray<{ g: Aim; nee
   DUP_GROUPS.set(base, { data, pairs, groups });
   return groups;
 }
-/** (S-27g) ①② の数えで減った同じ MOD = 残したい MOD の数え (dualGoneOf) + 聞かなかった手の完成形の数え (goalDupGoneOf) */
+/** (hand D14) ①② の数えで減った同じ MOD = 残したい MOD の数え (dualGoneOf) + 聞かなかった手の完成形の数え (goalDupGoneOf) */
 export const dupGoneOf = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string[] =>
   [...new Set([...dualGoneOf(h, before, after), ...goalDupGoneOf(data, doc, h, before, after)])].sort();

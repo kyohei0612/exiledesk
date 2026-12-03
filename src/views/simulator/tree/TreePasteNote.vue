@@ -15,7 +15,7 @@ import DataNote from "../../../components/ui/DataNote.vue";
 
 const phone = useViewOnly();
 
-/** 仮の読み・ティアは目安の青の札の説明 (S-75b・U-18、「・」の縦の箇条書き) */
+/** 仮の読み・ティアは目安の青の札の説明 (run D16・U-18、「・」の縦の箇条書き) */
 const guessNote = (): string[] => [
   tr("貼った文は同じ文の MOD を 1 行に足して出す", "Pasted text sums mods with the same wording into one line"),
   tr(`足された値の割り方が何通りもあるので、単体の MOD を高い${TIER}に置いた仮`, "The sum can be split several ways, so the single mod is guessed at the higher tier"),

@@ -23,7 +23,7 @@ const marks = computed(() => fractureMarks(t.doc.value));
 
 /** 始まりの形を書き換える (前の版の形は先に今の形へ。レアリティは印と＋から決まる。1 つ戻すで戻せる) */
 function change(fn: (x: TreeStart) => void): void { t.edit((d) => { migrateStart(d); fn(d.start!); d.start!.rarity = startRarity(d, s.data.value); }); }
-/** (S-12c・S-12d、スイッチ startShape) フラクチャー済みから始めない木は ＋MOD の数と側で格、マジックに入る形はマジック / レアを選べる */
+/** (start H5・start H6、スイッチ startShape) フラクチャー済みから始めない木は ＋MOD の数と側で格、マジックに入る形はマジック / レアを選べる */
 const fromWhite = computed(() => !(marks.value.length && st.value.from !== "four"));
 const fitsMagic = computed(() => startFitsMagic(t.doc.value, s.data.value));
 /** このベースにマジックがあるか (E-18c の白・マジックの無いベースはエンジンの新品がレアから。選びを出さない) */
@@ -124,7 +124,7 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
         <button v-for="a in addable" :key="a.modId" type="button" data-tree-start-add class="g-tab !min-h-[26px] max-w-full !px-2 !text-[12px] vo:whitespace-normal vo:text-left vo:!px-3 vo:!py-1.5" :title="t.startModLabel(a)" @click="add(a)"><span class="truncate vo:overflow-visible vo:whitespace-normal vo:break-words">＋ {{ t.startModLabel(a) }}</span></button>
         <span v-if="!addable.length" class="text-[12px] opacity-60">{{ t.goals.value.length ? tr("足せる狙いが無い (印・＋済み)", "No more targets to add") : tr("完成の狙いがまだ無い (0 完成形の設定で決める)", "No final targets yet (set them in 0 Final item)") }}</span>
       </div>
-      <!-- (S-12c・S-12d) 始まりの格: マジックの枠 (プレ 1・サフィ 1) に入る形だけマジック / レアを選べる -->
+      <!-- (start H5・start H6) 始まりの格: マジックの枠 (プレ 1・サフィ 1) に入る形だけマジック / レアを選べる -->
       <label v-if="fromWhite && used && fitsMagic && magicBase" data-tree-start-rarity class="flex items-center gap-2">
         <span class="flex-1">{{ tr("始まりの格", "Start rarity") }}</span>
         <select class="h-7 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="st.asRare ? 'rare' : 'magic'" @change="setAsRare(($event.target as HTMLSelectElement).value === 'rare')">

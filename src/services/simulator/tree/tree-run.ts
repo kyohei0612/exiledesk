@@ -38,9 +38,9 @@ export interface TreeRunOpts {
   price: (key: string) => number;
   /** 始めの形の値段 (神)。始まりの 1 回だけ払う */
   startCost?: number;
-  /** 1 人の打ち止め (神、既定 = 相場の値段 (runPrice) なら鏡 2 個分、ほかは 2000。S-71・run-price の defaultCapDiv) */
+  /** 1 人の打ち止め (神、既定 = 相場の値段 (runPrice) なら鏡 2 個分、ほかは 2000。run C6・run-price の defaultCapDiv) */
   capDiv?: number;
-  /** 1 人の手の上限 (既定 CAP_STEPS = 50,000、S-71) */
+  /** 1 人の手の上限 (既定 CAP_STEPS = 50,000、run C6) */
   capSteps?: number;
   /** 狙いの札 (既定 = ツリーの当たりの箱の札、aimsOf)。分かれ目の箱だけで組んだツリーは当たりの箱が無いので渡す */
   aims?: Aim[];
@@ -71,11 +71,11 @@ export interface TreeRunOpts {
    */
   perBox?: boolean | "field" | "align";
   /**
-   * 完成の箱に着いた人の品を見て、完成に数えてよいかを返す (S-05b、デイリーが「お題の狙いを全部持つ品だけ完成」に使う)。
+   * 完成の箱に着いた人の品を見て、完成に数えてよいかを返す (start A6、デイリーが「お題の狙いを全部持つ品だけ完成」に使う)。
    * 無ければ今までどおり着いた人は全員完成。false の人はその箱の失敗と同じ数え (そこで終わり・費用は合計に入る・完成に数えない)、箱ごとの人数は結果の unmetAt
    */
   doneOk?: (item: StageItem, box: string) => boolean;
-  /** 1 人目の挑戦 (S-72c、スイッチ firstTry): 100 人とは別にもう 1 人、失敗の箱でも作り直して完成まで回す。結果は firstTry に (100 人の数には入れない) */
+  /** 1 人目の挑戦 (end E2、スイッチ firstTry): 100 人とは別にもう 1 人、失敗の箱でも作り直して完成まで回す。結果は firstTry に (100 人の数には入れない) */
   firstTry?: boolean;
 }
 interface BoxStat {
@@ -135,14 +135,14 @@ export interface TreeRunResult {
   /** 回した時のベースの値段 (神) と、人ごとの費用・作り直しの回数・完成したか (ベースの値段を替えた時に回し直さず足し直す、withStartCost) */
   startCost: number;
   persons: Array<{ cost: number; restarts: number; done: boolean; redo?: number }>;
-  /** 1 人目の挑戦 (S-72c、opts.firstTry の時だけ): 終わり方・費用・作り直しの回数 */
+  /** 1 人目の挑戦 (end E2、opts.firstTry の時だけ): 終わり方・費用・作り直しの回数 */
   firstTry?: { end: End; cost: number; restarts: number };
 }
 
 export type End = "done" | "capped" | "stuck" | "failed";
 export interface Person { /** 止まりの付け先 (体の違う人を送り出した ↩ の箱・移した箱、スイッチ bodyStrict) */ blame?: string; /** 完成の箱で doneOk が false (失敗と同じ数え) */ unmet?: true; end: End; cost: number; at: string; visits: { box: string; cost: number; pass?: true }[]; uses: Record<string, number>; restarts: number; /** 確定フラクチャーで足した始まりの品の数 (S-43a) */ redo?: number; /** 箱ごとの作り直し分 (S-70d) */ fracRedo?: FracRedo; odd: Set<string>; /** 予期せぬ狙い MOD で止まった時の狙い無しの手の箱 (S-33g ②) */ goalAt?: string; /** エッセンス / 合金と同じ系統が付いた手の箱 (S-33e ⑧) */ essAt?: string; /** ☑ した狙いが低いティアで付いた手の箱 (S-33g) */ ltAt?: string; /** 止まりの窓の中身 (打てなかった手・邪魔した MOD、スイッチ stopWin) */ oddWhat?: OddWhat; /** やり直す前に止まった所 (S-33g ②、tree-run-retry) */ retried?: RetryPart["retried"]; why?: { reason: string; short?: string; item: StageItem; noBox?: boolean; open?: boolean; bug?: boolean; spam?: number; from?: string; to?: string; diff?: string[] } }
 
-/** 1 人の手の上限 (S-71、11-24 に 20,000 → 50,000。100,000 は沼る木の 100 人回しが 5 倍に延びた) */ export const CAP_STEPS = 50000;
+/** 1 人の手の上限 (run C6、11-24 に 20,000 → 50,000。100,000 は沼る木の 100 人回しが 5 倍に延びた) */ export const CAP_STEPS = 50000;
 const startItemOf = (data: PatchData, doc: TreeDoc, rng: () => number): StageItem => startOf(data, doc, rng).item;
 /** 止まった人のアイテム → その時の ☑ */
 const STOP_AIMED = new WeakMap<StageItem, ReadonlySet<string>>();
@@ -152,7 +152,7 @@ export const stopAimedOf = (item: StageItem): ReadonlySet<string> | null => STOP
 /** 輪の 1 周の記録 (手の費用か来訪。同じ順に足し直して、1 手ずつ回した時と同じ費用・来訪にする) */
 type LoopOp = { box: string; pass?: true } | { key: string; n: number };
 function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, rng0: () => number, pick: ReturnType<typeof boxStreams> | null, o: Required<Pick<TreeRunOpts, "price" | "startCost" | "capDiv" | "capSteps" | "untilHit" | "slice">> & Pick<TreeRunOpts, "start" | "onHand" | "doneOk"> & { retryFail?: boolean }): Generator<void, Person> {
-  // 輪の早送り (S-71b): 乱数を引かない手だけで同じ箱・同じアイテム・同じ狙いへ戻ったら、この先は同じ周回しか起きないので、残りの周は打たずに記録だけ足す
+  // 輪の早送り (run F11): 乱数を引かない手だけで同じ箱・同じアイテム・同じ狙いへ戻ったら、この先は同じ周回しか起きないので、残りの周は打たずに記録だけ足す
   const light = !o.onHand;
   let rolls = 0, seenRolls = -1;
   // 引く列 (perBox の時は箱ごと、無ければ全員で 1 本)。輪の早送りは引いた回数 rolls で見るので、どの列から引いても数える
@@ -201,7 +201,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 完成の印は "main" だけ (前の版の妥協 "compromise" は未完成 = 印の無い箱として先へ読む)。
     // 失敗 (ここで終わり) の箱: そこで止める。止まり (行き先未定) とは別に数える 
     if (b.done === "fail" && !o.retryFail) return fin({ end: "failed", cost, at, visits, uses, restarts, odd });
-    // 1 人目の挑戦 (S-72c): 失敗の箱でもスタートから作り直す (作り直しの手 RESTART と同じ数え)。打ち切りは打ち止めの上限
+    // 1 人目の挑戦 (end E2): 失敗の箱でもスタートから作り直す (作り直しの手 RESTART と同じ数え)。打ち切りは打ち止めの上限
     if (b.done === "fail") { item = o.start ? o.start(rng) : startItemOf(data, doc, rng); aimed = startAimed(data, doc, item); marks = []; okLow = new Set(); cost += o.startCost; itemUses = { ...uses }; forget(); restarts++; at = "start"; if (++steps > o.capSteps || cost > o.capDiv) return fin({ end: "capped", cost, at, visits, uses, restarts, odd }); continue; }
     if (b.done === "main") {
       if (o.doneOk && !o.doneOk(item, at)) return fin({ end: "failed", unmet: true, cost, at, visits, uses, restarts, odd });
@@ -476,7 +476,7 @@ export function personAt(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st: R
   do { const g = runOne(data, doc, st.aims, st.j, rng, pick, { ...st.o, slice: 0 }); const q = holdDocSig(doc, () => { for (;;) { const s = g.next(); if (s.done) return s.value; } }); p = p ? mergeRetry(p, q) : q; } while (retryable(p));
   return p;
 }
-/** 1 人目の挑戦 (S-72c): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun) */
+/** 1 人目の挑戦 (end E2): 100 人とは別の乱数の列で 1 人 (100 人の数は変えない)。予期せぬ狙い MOD で止まったら同じ列の続きで最初から (firstTryRun) */
 export function firstTryOf(data: PatchData, doc: TreeDoc, opts: TreeRunOpts, st: ReturnType<typeof runSetup>): NonNullable<TreeRunResult["firstTry"]> {
   const p = firstTryPerson(data, doc, opts, st);
   return { end: p.end, cost: p.cost, restarts: p.restarts };

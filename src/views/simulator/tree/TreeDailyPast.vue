@@ -1,7 +1,7 @@
 <!--
-  TreeDailyPast.vue — デイリーの順位から開いた木の上の 1 行 (S-104d・D-50h): 提出した時の数 (順位と同じ)。写しが無く打ち方から組み直した木は注記も。
+  TreeDailyPast.vue — デイリーの順位から開いた木の上の 1 行 (recipe C1・D-50h): 提出した時の数 (順位と同じ)。写しが無く打ち方から組み直した木は注記も。
   打ち方が開いた時と変わったら出さない (今の決まりの木)。中身は tree-built の dailyPastOf。
-  出さなくなった後も同じ高さの空きを残す (木が上へ跳ねない、S-104d ③・スイッチ dailyPastKeep。中身は dailyPastGap、見えない同じ文で高さを取る)
+  出さなくなった後も同じ高さの空きを残す (木が上へ跳ねない、recipe C1 ③・スイッチ dailyPastKeep。中身は dailyPastGap、見えない同じ文で高さを取る)
 -->
 <script setup lang="ts">
 import { computed } from "vue";

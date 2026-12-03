@@ -66,7 +66,7 @@ interface Body {
   template: string | null; values: number[];
   side?: "prefix" | "suffix"; group?: "implicit" | "enchant" | "rune"; tierName?: string;
   /** トレードのサイトの段の表記 (行頭の「P6 」「S0 」、または P6 だけの行の次の行)。0 はエッセンス・完全エッセンス・合金 */
-  tradeTier?: number; /** 2 行以上で 1 つの MOD の行を束ねた行 (S-08h) */ paired?: boolean;
+  tradeTier?: number; /** 2 行以上で 1 つの MOD の行を束ねた行 (start D5) */ paired?: boolean;
 }
 /** トレードのサイトの段の表記: 「P6 文」「S0 文」、または「P6」だけの行 (2026-10-24 オーナーの見本、jp.pathofexile.com の画面) */
 const TRADE_TIER = /^([PS])(\d+)(?:\s+(.+))?$/;
@@ -182,7 +182,7 @@ export function parseItemText(data: PatchData, text: string): ItemTextResult {
   const explicit = splitImplicits(data, out, body, grantAt);
   readRuneSockets(data, out); // ルーンの行から差していた物の名前と、その込みの枠 (S-08e、セールの凱旋 = サフィ +1)
   readMods(data, out, explicit);
-  addPoolRunes(data, out); // ルーンの池の MOD を読んだら、そのルーンも差していた物に (S-08g)
+  addPoolRunes(data, out); // ルーンの池の MOD を読んだら、そのルーンも差していた物に (start D3)
   for (const u of unrevealed) {
     out.mods.push({ text: u.line, modId: null, source: "desecrated", side: u.side, sideFrom: "paste", tier: null, values: [], shownValues: [], boosts: [], fractured: false, desecrated: true, crafted: false, unrevealed: true });
   }
@@ -310,7 +310,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
       t.texts.forEach((x, k) => { if (!taken.has(k) && x.endsWith("(アルダーで重ねる)")) pick(b, k, true); });
       continue;
     }
-     // スイッチ pasteDropOnly の間は下で同じ部位のエンジンの MOD (E-18a の special) として読む (S-08j)
+     // スイッチ pasteDropOnly の間は下で同じ部位のエンジンの MOD (E-18a の special) として読む (start D7)
     if (!t.skipped.includes(b.text)) { parts.push(b); continue; }
     // 置き場の索引に無い (液化した感情の MOD など、プールではなく別の表で付く物)。同じクラスのエンジンの MOD を文で引く
     const k = matchKey(b.template!);
@@ -323,7 +323,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
       else out.skipped.push(skip(b.line, "corruptionUnknown"));
     } else out.skipped.push(skip(b.line, "notInPool"));
   }
-  // 2 行以上で 1 つの MOD の「もう 1 行」は、その MOD に当たった行と束ねて値を全部使う (S-08h、スイッチ pasteHybridPair)。束ねられなかった行は今までどおり 1 つに数えた行
+  // 2 行以上で 1 つの MOD の「もう 1 行」は、その MOD に当たった行と束ねて値を全部使う (start D5、スイッチ pasteHybridPair)。束ねられなかった行は今までどおり 1 つに数えた行
   for (const p of picked) {
     const got = p.fixed ? null : pairLines(p.mod, p.b, parts, matchKey, hybridStatsOf(data));
     if (got) { const b2: Body = { ...got.body, paired: true }; used[used.indexOf(p.b)] = b2; p.b = b2; for (const b of got.used) parts.splice(parts.indexOf(b), 1); }
@@ -408,7 +408,7 @@ function readMods(data: PatchData, out: ItemTextResult, rows: Body[]): void {
     free.forEach((p, i) => { if (per[i]! > 0 && !primary.has(i)) skipped.push(skip(p.b.line, "hybridPart")); });
     // どの組み合わせでも説明できない行: コラプトした物は今までどおり段に収まらないの印 (コラプトで値が変わったかは推し量らない)、ほかは読めなかった行
     for (const i of sol.unexplained) {
-      // 束ねた行の値が 1 つの段に収まらない時は、値ごとに入る段の低い方で読んで通す (S-08h)
+      // 束ねた行の値が 1 つの段に収まらない時は、値ごとに入る段の低い方で読んで通す (start D5)
       const f = free[i]!, low = f.b.paired ? lowTierOf(f.mod, signed(f.mod, f.b.values), linePct(i, f.mod), level) : null;
       if (low !== null) list.push({ ...f, fixed: { index: low, fits: true }, at: used.indexOf(f.b) });
       else if (out.corrupted > 0) list.push({ ...free[i]!, at: used.indexOf(free[i]!.b) });

@@ -14,7 +14,7 @@ import { singleEleAims, stoneAims } from "../../../services/simulator/tree/tree-
 import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tree-model";
 import { isSwapEssenceKey } from "../../../services/simulator/tree/tree-keep";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-/** 同じ MOD の何番目かの印 (S-27g) */
+/** 同じ MOD の何番目かの印 (hand D14) */
 export const NTH = ["①", "②", "③", "④"];
 import { keepAskOf, keepChoicesOf } from "./tree-hand-plan";
 import { aimOpts, targetsOf } from "../../../services/simulator/tree/tree-sample";
@@ -80,22 +80,22 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   /**
    * ☑ の既定 (S-33n3 ②、⑦ R1・R10): 候補に出たネームドは全部最初から ☑ (完成形の狙い・エッセンス / 合金の MOD・置き石・足した狙い・エッセンスの同系統・
    * パーフェクトエッセンスの前から付いていた物・☑ の無いまま付いた狙い・前の手で ☑ を外した物みな同じ。例外を作らない)。
-   * 全部 ☑ すると何も残せない消去 (候補に外れ MOD が無い消去) だけは ☑ 無し (=「全部消えてよい」) から。同じ MOD の ② 以降は完成形で要る数まで (S-27g)。
+   * 全部 ☑ すると何も残せない消去 (候補に外れ MOD が無い消去) だけは ☑ 無し (=「全部消えてよい」) から。同じ MOD の ② 以降は完成形で要る数まで (hand D14)。
    * 既定は新しく手の窓で持った時だけ (置いてある手・保存したレシピの ☑ は変えない = touched)
    */
   const defaults = (): string[] => {
     const d = s.data.value;
     if (!d) return [];
-    // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォでチェック完成形にいる数はまじで正論だね」)
+    // (hand D14) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォでチェック完成形にいる数はまじで正論だね」)
     const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
     // (S-33g ⑨、スイッチ lowTierNet) 低ティア MOD は選べるが既定の ☑ に入れない (消えていい側。人が ☑ した時だけ残す、オーナー 12-03「残すMODのデフォチェックは切らんといかんよな」)
     const base = picks.value.filter((c) => !c.mod.unrevealed && (c.aim.nth ?? 1) <= need(c.aim) && !lowTierOf(c.mod));
     if (isRemove.value && picks.value.length >= choices.value.length) return [];
     return base.map((c) => aimKey(c.aim));
   };
-  /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (S-27f) */
+  /** 消去でない消える手で、候補が 1 つ (確定で消える = 聞かない) か (hand D7) */
   const lone = computed(() => !isRemove.value && !ask.value && choices.value.length === 1);
-  /** この手で消えない狙いの MOD (☑ 固定の行、S-27e。✦ は出さない。候補を聞く時と、候補 1 つの消える手 = S-27f) */
+  /** この手で消えない狙いの MOD (☑ 固定の行、S-27e。✦ は出さない。候補を聞く時と、候補 1 つの消える手 = hand D7) */
   const fixed = computed((): StageMod[] => {
     const d = s.data.value, it = o.item.value, h = o.held.value;
     if (!d || !it || !h || !(ask.value || lone.value)) return [];
@@ -142,7 +142,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   /** 選べるのは狙いだけなので一覧の字はいつも MOD の名前 (前は乱数の外れを「外れ MOD」の字で並べた、S-83) */
   // 「いずれか」の候補は箱のカードと同じ「いずれかの元素耐性 (段の幅)」(元素と値は出さない、S-10h2 ④・D-06e ⑤)
   // 「いずれか」2 本以上の木は完成形の並びの番号 ①② を頭に (どこでも同じ番号、S-10h2 ⑥)
-  // (S-27g) 同じ MOD が 2 つ以上の候補は ①② を後ろに (見分けの印だけ、MOD としては同じ)
+  // (hand D14) 同じ MOD が 2 つ以上の候補は ①② を後ろに (見分けの印だけ、MOD としては同じ)
   const dupIds = computed((): Map<string, number> => { const n = new Map<string, number>(); for (const x of choices.value) n.set(x.mod.modId, (n.get(x.mod.modId) ?? 0) + 1); return n; });
   const nthMark = (c: { aim: Aim; mod: StageMod }): string => ((dupIds.value.get(c.mod.modId) ?? 0) > 1 ? ` ${NTH[(c.aim.nth ?? 1) - 1] ?? `(${c.aim.nth})`}` : "");
   // 「いずれか」の系統の余分の元素耐性 (選べる同じ系統の MOD) も「いずれかの元素耐性 (幅)」で、元素と値は出さない (anyEleText、12-02 オーナー「仮MODは置かない」)
@@ -154,7 +154,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   // 「いずれか」が取った元素耐性は選べる行 (label) と同じ「いずれかの元素耐性 (段の幅)」(S-10h2 ④。前は「火耐性 +36%」と元素と値で出た、11-22 レシピの洗い)
   const fixedLabel = (m: StageMod): string => { const d = s.data.value, it = o.item.value, e = d && it ? eleAimOf(d, it, m) : null; return e ? t.aimShort({ ...e, anyEle: 1 }) : anyEleText(m) ?? text(m); };
   /**
-   * 聞かないが欄は出す = 候補 1 つの消える手で、消えない狙いがある時 (S-27f、11-07 オーナー「残したいMODってのでまぁデフォでチェック欲しいね 一応ね」)。
+   * 聞かないが欄は出す = 候補 1 つの消える手で、消えない狙いがある時 (hand D7、11-07 オーナー「残したいMODってのでまぁデフォでチェック欲しいね 一応ね」)。
    * ☑ 固定の行だけを見せ、打ち方・保存 (Hand.keep) は変えない
    */
   const fixedOnly = computed(() => lone.value && fixed.value.length > 0);

@@ -13,7 +13,7 @@ import { underGap } from "./tree-chip-under";
 
 /** 縦の線 1 本の長さ (箱 → 札・札 → 枝分かれ・枝分かれ → 箱、枝分かれの無い時は札 → 箱) */
 /**
- * (S-31j、開発版だけ) カタリストの通り抜け (品質だけ上げた後、out = pass) の描き方。passBox = 「品質を上げた後」の箱を描く (11-21 オーナーの答えで (イ) を入れた。(ア) の passRow = 箱を描かず段の高さだけ取る形はやめた)。
+ * (hand E3、開発版だけ) カタリストの通り抜け (品質だけ上げた後、out = pass) の描き方。passBox = 「品質を上げた後」の箱を描く (11-21 オーナーの答えで (イ) を入れた。(ア) の passRow = 箱を描かず段の高さだけ取る形はやめた)。
  * 切ると今の形 (高さ 0、札が上に詰まる)
  */
 export const passTallOn = (): boolean => true;
@@ -29,12 +29,12 @@ export const EST_H = 230;
 
 /** 描かない箱 (away) と「n 段目」の数え (depthRows) は tree-step-rows (畳みの段と同じ物、D13)。tree-check などがここから読むので出し直す */
 export { depthRows };
-/** 描く子 (まとめた箱はまとめ先へ線が行くので数えない。畳んだ消去の続きは札から止まった箱へ、S-28g) */
+/** 描く子 (まとめた箱はまとめ先へ線が行くので数えない。畳んだ消去の続きは札から止まった箱へ、end D12) */
 export const drawnKids = (d: TreeDoc, b: TreeBox): string[] => foldOuts(d, b).filter((o) => d.boxes[o] && !away(d, d.boxes[o]));
 /** 横の枝分かれを描くか (線の行き先が 2 つ以上、まとめ先への線を含む) */
 export const branches = (d: TreeDoc, b: TreeBox): boolean => new Set(b.outs.map((o) => (away(d, d.boxes[o]) ? d.boxes[o]!.back! : o))).size > 1;
 
-/** 描く段 (畳んだ消去の続きの隠した箱は段を取らず、止まった箱は札の次の段、S-28g)。畳んだ物が無ければ depthRows と同じ */
+/** 描く段 (畳んだ消去の続きの隠した箱は段を取らず、止まった箱は札の次の段、end D12)。畳んだ物が無ければ depthRows と同じ */
 function drawRows(d: TreeDoc): Map<string, number> {
   const folds = stripFolds(d);
   if (!folds.size) return depthRows(d);
@@ -59,7 +59,7 @@ export const stackEnds = (d: TreeDoc, b: TreeBox): string[] => {
   // (スイッチ hitsSide) 畳んだ箱は描かない (札も無い、S-142j ③)
   return ends.length >= 2 ? ends : [];
 };
-/** 箱の下の縁から戻り先の手の札 (TreeBackCopy) までの間 (S-142s の但し書き ②) */
+/** 箱の下の縁から戻り先の手の札 (TreeBackCopy) までの間 (end A2 の但し書き ②) */
 export const COPY_GAP = 28;
 /**
  * 段を揃える (10-28 夜オーナー「段を合わせて欲しいな今横のラインが気持ちよくない…一番下枠が出ているものに合わせてそこを起点として次の段の位置を決める。
@@ -102,7 +102,7 @@ const ROOM_X = 24;
  */
 export function centerMerged(d: TreeDoc): boolean {
   let moved = false;
-  // 親は描く親 (畳んだ消去の続きの止まった箱は札、S-28g)。隠した箱は古い位置のままなので、真ん中に入れると札から離れた (11-06 MISV6HZL、オーナー「たたんだ状態でそれだすなよ」)
+  // 親は描く親 (畳んだ消去の続きの止まった箱は札、end D12)。隠した箱は古い位置のままなので、真ん中に入れると札から離れた (11-06 MISV6HZL、オーナー「たたんだ状態でそれだすなよ」)
   const toHead = stopToHead(stripFolds(d));
   const drawnParent = (b: TreeBox): string | null => toHead.get(b.id) ?? b.parent;
   for (const t of Object.values(d.boxes)) {

@@ -64,7 +64,7 @@ export function lowerGoalTier(data: PatchData, d: TreeDoc, from: Aim, to: Aim, f
 }
 
 /**
- * 当たりの箱 (と残す MOD を持つ手の箱) が固定の後か = その手を打つ前の品 (見本) に ✦ が付いているか (S-10g の当たりの札の段の分け方と同じ)。
+ * 当たりの箱 (と残す MOD を持つ手の箱) が固定の後か = その手を打つ前の品 (見本) に ✦ が付いているか (start E14 の当たりの札の段の分け方と同じ)。
  * 2 つ持ちで段を下げる時、✦ 側は固定の前の箱だけ・普通側は固定の後の箱だけを下げるのに使う。書き換える前に全部の箱で 1 回ずつ取る (prime)
  */
 export function fixedAfter(data: PatchData, d: TreeDoc): (boxId: string) => boolean {
@@ -83,7 +83,7 @@ export function fixedAfter(data: PatchData, d: TreeDoc): (boxId: string) => bool
   return of;
 }
 /**
- * ✦ の印の狙いの普通側の段 (固定されなかった時に要る段) を to に下げる (S-10g、スイッチ fracDual)。
+ * ✦ の印の狙いの普通側の段 (固定されなかった時に要る段) を to に下げる (start E14、スイッチ fracDual)。
  * 完成形の狙いの plainTier と、固定の後の当たりの箱・残す MOD の段も一緒に下げる (11-13 オーナー「一括やから変えるで」)。after = 書き換える前に作った fixedAfter
  */
 export function lowerPlainTier(data: PatchData, d: TreeDoc, goal: Aim, to: number, after: (boxId: string) => boolean = fixedAfter(data, d), up = false): boolean {

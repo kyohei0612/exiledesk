@@ -32,12 +32,12 @@ export function useTreeMerge(o: {
   /** 箱の今の高さ (アイテムの枠で BOX_H より高い。測れなければ BOX_H。線がほかの箱を横切っていた、10-27 オーナーの絵) */ heightOf?: (id: string) => number;
   /** カードを出さない・消す時 (引っ張っている・画面が動いた・欄を開いた) */ busy: () => boolean; reset: () => unknown;
   /** 統合の線の横の区間を通す高さ (段の間、tree-row-tops の laneYs) */ lanes?: () => number[];
-  /** 引っ張っている箱 (その間はその箱に触れる線だけ引き直す、離したら全部。S-71b) */ moving?: () => string | null;
+  /** 引っ張っている箱 (その間はその箱に触れる線だけ引き直す、離したら全部。run F11) */ moving?: () => string | null;
   /** 手の札の真ん中と札の最大の幅 w (統合の線が避ける。札を横切っていた、線の見張り L3) */ chips?: () => Array<{ x: number; y: number; w?: number }>;
   /** 線を引くのを待つ間 (箱が出そろって高さが測れる前・始まりの値段の計算中・倍率の後の押せる物の大きさが決まる前)。引っ張っている間は待たない */ wait?: () => boolean;
 }) {
   let before: { paths: Map<string, string>; marks: Map<string, { x: number; y: number } | undefined> } | null = null;
-  /** 線の入力 → 引いた線 (1 手で同じ線を何度も全部引き直し、1 つ戻すでも引いていた、S-71b ⑫) */
+  /** 線の入力 → 引いた線 (1 手で同じ線を何度も全部引き直し、1 つ戻すでも引いていた、run F11 ⑫) */
   const drawn = new Map<string, { lines: ReturnType<typeof mergeReqs>["lines"]; paths: Map<string, string> }>();
   /**
    * 引いた線。入力が変わったら次のコマで 1 回だけ引き直す (引っ張っている間はすぐ)。前は computed で、白紙の後の 1 つ戻すで 56 箱が戻ると
@@ -77,7 +77,7 @@ export function useTreeMerge(o: {
     const keepOf = (id: string, from: string, to: string): string | undefined => (mv && from !== mv && to !== mv ? before?.paths.get(id) : undefined);
     const pos = (id: string) => ({ ...o.posOf(d.boxes[id]!), w: BOX_W, h: o.heightOf?.(id) || BOX_H });
     const all = mergeReqs(d, pos);
-    // (S-142s、スイッチ hitsSide) 札も描かない畳みの箱からは引かない (位置が古いまま。線は use-tree-edges が手の札から行き先へ直に引く)
+    // (end A2、スイッチ hitsSide) 札も描かない畳みの箱からは引かない (位置が古いまま。線は use-tree-edges が手の札から行き先へ直に引く)
     const hid = stripHidden(d), off = (id: string): boolean => hid.has(id.split(">")[0]!);
     const reqs = hid.size ? all.reqs.filter((r) => !off(r.id)) : all.reqs, lines = hid.size ? all.lines.filter((l) => !hid.has(l.from) && !hid.has(l.to)) : all.lines;
     // 避ける箱 = 描く箱。11-11 からまとめた箱も各親の下に描く (S-66) ので、描かないのはヒネコラのハズレの先頭へまとめた箱 (mergedAway) と畳んで隠した箱 (stripHidden) だけ。

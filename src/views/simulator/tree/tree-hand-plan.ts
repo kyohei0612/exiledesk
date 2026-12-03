@@ -66,7 +66,7 @@ export function keepChoicesOf(data: PatchData, item: StageItem, currency?: strin
   const all = [...item.prefixes, ...item.suffixes].filter((m) => !m.fractured);
   // 消去でない手 (S-27d) は打てなければ候補無し (消去は前のまま、打てない時は全部を出す)
   const gone = (currency ? goneOf(data, item, currency, omens, wanted, goal) : null) ?? (currency && effectOf(currency) !== "remove" ? new Set<string>() : null);
-  // (S-27g) 同じ MOD の 2 つ目以降の候補は札に何番目か (nth) を持つ = 別々に ☑ できる (前は札が同じで片方を押すと両方に ☑ が付いた)
+  // (hand D14) 同じ MOD の 2 つ目以降の候補は札に何番目か (nth) を持つ = 別々に ☑ できる (前は札が同じで片方を押すと両方に ☑ が付いた)
   const seen = new Map<string, number>();
   return all.filter((m) => !gone || gone.has(m.modId)).map((m) => { const n = (seen.get(m.modId) ?? 0) + 1; seen.set(m.modId, n); return { aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex), ...(n >= 2 ? { nth: n } : {}) }, mod: m }; });
 }
@@ -98,7 +98,7 @@ export function handOf(p: HandPick): Hand {
     // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も (S-27d。消せる MOD が無い手には呼ぶ側が渡さない)
     // 「いずれか」の印 (番号・段の並び・数えない系統) は残す (S-10h2 ⑤⑦。前は modId と段だけにして、2 本 ☑ の消去の「狙いが消えた」が ①② に分かれず、
     // 兄弟枠への写し (S-190d ①) が借りた元素の札で比べて写らなかった = 11-22 レシピ 2 の b84→b87)。置いた後は木の揃え (tidyEleAny) が完成形どおりに直す
-    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a), ...(a.eleOne ? { eleOne: true } : {}), ...(a.nth ? { nth: a.nth } : {}) })) } : {}), // 同じ MOD の何番目か (S-27g) も残す
+    ...(p.keep ? { keep: p.keep.map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a), ...(a.eleOne ? { eleOne: true } : {}), ...(a.nth ? { nth: a.nth } : {}) })) } : {}), // 同じ MOD の何番目か (hand D14) も残す
     ...(p.veil && isBone(p.held) ? { veil: p.veil } : {}),
     ...(p.targets?.length && rerollsValues(p.held) ? { targets: p.targets.map((x) => ({ ...x })), ...(p.foreReset ? { foreReset: true as const } : {}) } : {}),
   };
@@ -143,7 +143,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
     // 当たりにするのは完成の狙いの MOD だけ。狙いで無い MOD が付くだけのエッセンス (冒涜の外れを無限のエッセンスで置き換える等) は当たりを作らず、
     // applyPick が結果を「付いた」の箱 1 つにする (10-25 オーナー「ここに関してはあたりなんてもんは存在しない」、前は筋力・器用さ・知性の当たり 3 つ + 狙いが消えたで 4 つ出た)
     const goals = [...(doc.memoAims ?? []), ...aimsOf(data, doc)];
-    return infiniteAim(h.currency) ? out : out.filter((a) => goals.some((g) => sameAimMod(data, g, a))); // 無限は完成形に無くても選べる (S-33d)
+    return infiniteAim(h.currency) ? out : out.filter((a) => goals.some((g) => sameAimMod(data, g, a))); // 無限は完成形に無くても選べる (hand G3)
   }
   // 液化した感情 = 付く MOD は感情ごとに決まっている (版は空きのある側から等しく、E-73)。エッセンスと同じくエンジンの結果で新しく付いた完成の狙いを札に
   // (11-03 シミュ部長 68: 確率の表 reachableAims は感情の MOD を知らず、軽蔑・獰猛の ☑ が空で当たりの箱が作れなかった)
@@ -173,7 +173,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
   const sameInPool = (x: Aim, a: Aim): boolean => x.modId === a.modId && (!reuse || (x.anyEle ?? 0) === (a.anyEle ?? 0));
   const pool0 = [...aimsOf(data, doc), ...(goals.length ? goals : doc.memoAims ?? [])].filter((a, i, l) => l.findIndex((x) => sameInPool(x, a)) === i);
   const anyOn = reuse && pool0.some((a) => a.anyEle && !a.eleOne);
-  const pool = pool0.filter((a) => !(anyOn && a.eleOne && ELE_FAMILIES.includes(data.mods.get(a.modId)?.family ?? ""))).map((a) => phaseAim(a, (doc.memoAims ?? []).find((g) => sameAimMod(data, g, a)), item)); // ✦ の 2 つ持ちは固定の後 = 普通側の段 (S-10g)
+  const pool = pool0.filter((a) => !(anyOn && a.eleOne && ELE_FAMILIES.includes(data.mods.get(a.modId)?.family ?? ""))).map((a) => phaseAim(a, (doc.memoAims ?? []).find((g) => sameAimMod(data, g, a)), item)); // ✦ の 2 つ持ちは固定の後 = 普通側の段 (start E14)
   const open = nextEleOnly((reuse ? withEleReuse(data, item, pool, () => stepOutcomes(data, item, h.currency, engineOmens(h))?.map((o) => o.item)) : pool).filter((a) => !aimHeldOn(data, item, a, { sameText: true })), addOddsBySpec(data, item, h.currency, engineOmens(h))?.n ?? 1); // いずれかの元素耐性はまだ付いていない一番小さい番号だけ (S-10h ②)
   // 見本を数個見て、どれかで付く狙いは並べる (1 つだけだと見本に低い段が付いていて T2 が出なかった、10-22 13 通り組んだ #17)。どの見本でも行き先が無ければ全部。
   // 当たるまで (どれでも) も同じ絞り: 前は付いていない狙い全部で、カオスで付かない狙い (冒涜の MOD・アイテムレベルの足りない段) だけが残ると
@@ -218,13 +218,13 @@ export function pickedHits(choices: readonly Aim[], checked: readonly string[], 
 }
 /** 起こりうる結果の一覧 (この箱の見本 8 つにエンジンで打った行き先を全部たどる。触媒の手は前のカタリストを入れた後で。フラクチャーも同じ) */
 export function onlyOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, preCat: string | null, hitAims: Aim[]): OnlyOut {
-  const l = holdDocSig(doc, () => possibleOutsOf(data, doc, boxId, h, preCat, hitAims), true); // 数える間は木が変わらないので鍵は 1 回だけ (S-71e ①)
+  const l = holdDocSig(doc, () => possibleOutsOf(data, doc, boxId, h, preCat, hitAims), true); // 数える間は木が変わらないので鍵は 1 回だけ (run F11 ①)
   if (!l || !hitAims.length) return l;
   // チェックした狙いでない当たり (木のほかの狙いが付いた) は外れとして数える (当たりの箱はチェックした札だけ)
   const out = l.map((e) => (e.out === "hit" && e.aim && !hitAims.some((a) => sameTier(a, e.aim!)) ? { out: "junk" as OutKind, aim: null } : e));
   return out.filter((e, i) => out.findIndex((x) => x.out === e.out && (x.aim && e.aim ? sameTier(x.aim, e.aim) : x.aim === e.aim) && x.junkKey === e.junkKey) === i);
 }
-/** 同じ MOD・同じ段・同じ外した段 (S-38c) */
+/** 同じ MOD・同じ段・同じ外した段 (hand C15) */
 const sameTier = (a: Aim, b: Aim): boolean => a.modId === b.modId && a.tier === b.tier && skipOf(a).join() === skipOf(b).join();
 /** この箱の見本に打てない手は確定させない (お告げが効かない・消せる物が無い等。オーナー 10-22「進行不能」、tree-sample の handProblem) */
 export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Aim[]): string | null {
@@ -256,10 +256,10 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   // 外れで、打つ前の箱・同じ形の箱と同じ手 = 新しい段を作らずその箱へ戻る (シミュのルール、PC・スマホ共通。tree-shape の sameHandReturn)。外れに手がもう付いていれば下を消してから (前に同じ手で段を足して伸びた木)。戻ったかは呼ぶ側が箱の back で見る
   // 触媒 (pre) 付きの手も同じ判定 (PC・スマホで 1 つ、10-27 夕ブラックの決め B4。前は PC が pre のある時は見ず、スマホは pre を見ずに戻っていた)
   const data = craftStage.data.value;
-  // 比べは判定の「箱どうし」だけ (S-50b)。同じ手の戻り (S-51) も自動の ↩ (中身で決めた物なので、手を決めるたびに pruneByContent が見直す)。選んだ手は handBack に残す (保存の v1 はこれを打ち方として持ち、開いた時にまた同じ手で戻る、S-105)
+  // 比べは判定の「箱どうし」だけ (box A0)。同じ手の戻り (end D3) も自動の ↩ (中身で決めた物なので、手を決めるたびに pruneByContent が見直す)。選んだ手は handBack に残す (保存の v1 はこれを打ち方として持ち、開いた時にまた同じ手で戻る、S-105)
   const j0 = data ? judgeMemo(data, d) : null;
   const found = j0 ? sameHandByContent(d, id, h, j0) : null;
-  // 同じ枠・同じ手の箱が 2 つになる時は浅い方が幹 (S-51c、オーナー 11-04「浅い方でおk」): 相手が自分より深い段なら、自分に手を置いてから相手の下の決めを自分の下の同じ道へ移し (S-50f の graftDecided、自分の下の決めは上書きしない、11-17 係 g #1)、相手を ↩ 自分にする
+  // 同じ枠・同じ手の箱が 2 つになる時は浅い方が幹 (end D4、オーナー 11-04「浅い方でおk」): 相手が自分より深い段なら、自分に手を置いてから相手の下の決めを自分の下の同じ道へ移し (end D1 の graftDecided、自分の下の決めは上書きしない、11-17 係 g #1)、相手を ↩ 自分にする
   const trunk = found && depthOf(d, found) > depthOf(d, id) ? found : null;
   const to = trunk ? null : found;
   // この箱へ前の手で戻っていた控えは、同じ手でなければ捨てる (S-57)
@@ -277,11 +277,11 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   if (data) fillMissOuts(data, d, at);
   if (trunk) { graftDecided(d, trunk, id); clearHand(d, trunk); setBack(d, trunk, id); d.boxes[trunk]!.autoBack = true; d.boxes[trunk]!.handBack = { ...h }; }
   joinSameShape(d, id);
-  // ヒネコラで持った手は、当たり以外を先にハズレ箱へまとめてからつなぐ (後でまとめると、ハズレの箱をふつうの箱として中身作り・つなぎにかけてから捨てていた、S-39・S-71b)
+  // ヒネコラで持った手は、当たり以外を先にハズレ箱へまとめてからつなぐ (後でまとめると、ハズレの箱をふつうの箱として中身作り・つなぎにかけてから捨てていた、S-39・run F11)
   foldMisses(d, id);
   if (data) relinkByContent(data, d, had);
-  if (data && isAnnulHand(h)) extendAnnul(data, d, [at]); // 消去は同じ枠か残り 1 MOD まで続ける (S-28g)
-  afterHandSet(data, d, id, id, h, pre); // 新しい枝は未設定・同じ枠探し (S-190b)
+  if (data && isAnnulHand(h)) extendAnnul(data, d, [at]); // 消去は同じ枠か残り 1 MOD まで続ける (end D12)
+  afterHandSet(data, d, id, id, h, pre); // 新しい枝は未設定・同じ枠探し (end D1)
   pinDivineMisses(d);
   // 同じ中身は木に 1 箱 (S-51d): 中身の同じ手のある箱が浅い所にあればこの箱を ↩ そこへ、深い所にあればそちらを ↩ この箱へ (手が違っても)
   if (data && d.boxes[at]?.hand) foldAround(d, at, () => judgeMemo(data, d));
@@ -302,7 +302,7 @@ function pinDivineMisses(d: TreeDoc): void {
   }
 }
 /**
- * 組み替えのつなぎ (S-50・S-50b・S-66): 新しい箱と手も戻りも完成も無い箱を、中身の同じ手のある箱へ自動の ↩ (linkByContent)、
+ * 組み替えのつなぎ (S-50・box A0・S-66): 新しい箱と手も戻りも完成も無い箱を、中身の同じ手のある箱へ自動の ↩ (linkByContent)、
  * まだ手の無い同じ中身の箱をまとめ (mergeOpenSame)、新しい当たりの箱は中身の同じ当たりの箱へ統合し、最後に自動の ↩ を全部「箱どうし」で見直す
  */
 function relinkByContent(data: PatchData, d: TreeDoc, had: ReadonlySet<string>): void {
@@ -311,7 +311,7 @@ function relinkByContent(data: PatchData, d: TreeDoc, had: ReadonlySet<string>):
   // 同じ枠なら手を決めたその場で自動の ↩ とまとめ (組む間も止めない、11-06 オーナー「同じ枠があったらその枠に打つカレンシーって決まってる」。前は整理を押すまで待った = S-193)
   linkByContent(d, loose, j);
   mergeOpenSame(d, loose, j);
-  // (S-51h、スイッチ hitJoin) 新しい箱だけでなく手の無い当たりの箱全部を、木の並びで後ろ → 前へまとめる (できる順で付く / 付かないが変わらない)
+  // (end C5、スイッチ hitJoin) 新しい箱だけでなく手の無い当たりの箱全部を、木の並びで後ろ → 前へまとめる (できる順で付く / 付かないが変わらない)
   if (hitJoinOn()) joinHitsByOrder(d, j);
   else for (const b of Object.values(d.boxes)) {
     if (had.has(b.id) || b.out !== "hit" || b.hand || b.noAutoBack) continue;
@@ -333,10 +333,10 @@ function fillMissOuts(data: PatchData, d: TreeDoc, at: string): void {
     addOut(d, at, m.oc.out, m.oc.junkKey);
   }
 }
-/** 前は組む間のつなぎをここで止めていた (S-190)。11-06 からつなぎは手を決めたその場で回すので、呼ぶ側の形だけ残す */
+/** 前は組む間のつなぎをここで止めていた (run A0)。11-06 からつなぎは手を決めたその場で回すので、呼ぶ側の形だけ残す */
 export const holdLinks = <T>(fn: () => T): T => fn();
 /** ハズレ整理 (S-193): 決めの無い箱を上の段から見て同じ枠へつなぎ、残りを未設定にする。人の決めは触らない */
-/** auto = 木を変えるたびに回す整理 (S-201 ①)。完成の後の案内 (S-198 の doneNow) は完成を押した時だけなので、ここでは立てない */
+/** auto = 木を変えるたびに回す整理 (end A11 ①)。完成の後の案内 (S-198 の doneNow) は完成を押した時だけなので、ここでは立てない */
 /** given = データを渡す口 (デイリーの検算 runCost は画面の状態を持たない所でも呼ぶ、D-35b 11-17) */
 export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
   const data = given ?? craftStage.data.value;
@@ -350,13 +350,13 @@ export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
     pruneByContent(d, j);
   };
   link();
-  // 消去の続き (S-28g): 後から同じ枠ができた自動の消去は ↩ に畳み、空いた消去の結果は続ける
+  // 消去の続き (end D12): 後から同じ枠ができた自動の消去は ↩ に畳み、空いた消去の結果は続ける
   const trimmed = trimAnnul(data, d);
   if (extendAnnul(data, d) || trimmed) link();
   // ↩ がそろった木で、↩ で着く人の結果の箱を足す (S-21)
   if (addArrivedOuts(data, d).length) link();
   if (dropLowTierBoxes(d, data)) link(); // 人の決めの無い低ティアの箱は消す (S-33g ①、11-28 の自動の箱は 11-29 にやめた)。スイッチ lowTierNet の下は要る手の下に足す (S-33g ⑤)
-  if (dropStaleOuts(data, d)) link(); // 消去の手の誰も来ない古い結果の箱 (今の数えにも無い・下に人の決めが無い) は消す (S-28g ⑧、11-30)
+  if (dropStaleOuts(data, d)) link(); // 消去の手の誰も来ない古い結果の箱 (今の数えにも無い・下に人の決めが無い) は消す (end D12 ⑧、11-30)
   if (syncEssClash(data, d)) link(); // エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2)
   dropUnplayable(data, d);
   pinDivineMisses(d);
@@ -364,7 +364,7 @@ export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
 }
 /** 見本に ↩ 先の手を打てない人がいる自動の ↩ は外して未設定にする (止まる所を ↩ 元の箱へ、S-193) */
 function dropUnplayable(data: PatchData, d: TreeDoc): void {
-  // 見るのは木を変えずに 1 回 (見本ごとに配置の鍵の JSON を作り直していた、S-28g の 8 MOD で 0.37 秒)、外すのはその後
+  // 見るのは木を変えずに 1 回 (見本ごとに配置の鍵の JSON を作り直していた、end D12 の 8 MOD で 0.37 秒)、外すのはその後
   const drop = holdDocSig(d, () => Object.values(d.boxes).filter((b) => {
     const to = b.back && b.autoBack ? d.boxes[b.back]?.hand : null;
     if (!to) return false;
@@ -425,7 +425,7 @@ export type PickOpt = Omit<HandPick, "held" | "omens"> & { hitAims?: string[] };
  * 棚で選んだ物 → 手を決める時に渡す物一式 (棚の窓の決め方と同じ。枝の突き合わせの台本 sweep も呼ぶ)。problem があれば確定させない
  */
 export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageItem, key: string, omens: string[], opt: PickOpt, goals: readonly Aim[]) {
-  // 発現させる手は置き石 (完成形に無い MOD、S-33) も ☑ の候補 = 棚の窓の「ほかの MOD を選ぶ」(TreeHandShelf の extraAims) と同じ。前は完成の狙いだけで、置き石の ☑ が落ちて狙い無しになった (bone2b)
+  // 発現させる手は置き石 (完成形に無い MOD、hand F13) も ☑ の候補 = 棚の窓の「ほかの MOD を選ぶ」(TreeHandShelf の extraAims) と同じ。前は完成の狙いだけで、置き石の ☑ が落ちて狙い無しになった (bone2b)
   const choices = hitChoicesOf(data, doc, id, it, { held: key, omens, echo: opt.echo, veil: opt.veil }, goals);
   const veilH = handOf({ held: key, omens, echo: opt.echo, veil: opt.veil });
   const stones = opt.hitAims?.length && veilPick(veilH) ? revealAimsOf(data, doc, id, it, veilH).filter((a) => !choices.some((c) => c.modId === a.modId)) : [];

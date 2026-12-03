@@ -83,7 +83,7 @@ const negative = (m: Mod): boolean => m.tiers.length > 0 && m.tiers.every((t) =>
 function sourceCost(m: Mod, l: SolveLine): number | null {
   const src = String(m.source ?? "normal");
   const ess = /essence|alloy/.test(src), des = src === "desecrated";
-  // ルーンの池の MOD (S-08g) は一般の MOD で説明できない時だけ
+  // ルーンの池の MOD (start D3) は一般の MOD で説明できない時だけ
   if (m.rune) return l.tradeTier === 0 || l.note === "crafted" || l.note === "desecrated" ? null : 3;
   if (l.tradeTier === 0) return ess ? 0 : des ? 1 : null;
   if (l.note === "crafted") return ess ? 0 : null;
@@ -317,10 +317,10 @@ export function tierOf(mod: Mod, shown: readonly number[], pct: number, level: n
 }
 
 /**
- * 2 行以上で 1 つの MOD (アーマー / 最大 ES など) の行を、MOD の文の行の順 (= 能力値の順) に束ねて 1 つの行にする (S-08h)。
+ * 2 行以上で 1 つの MOD (アーマー / 最大 ES など) の行を、MOD の文の行の順 (= 能力値の順) に束ねて 1 つの行にする (start D5)。
  * main = その MOD に当たった行、parts = 「もう 1 行」と読まれた行。MOD の文の行が全部そろい、# の数が能力値の数と合う時だけ束ねる (そろわなければ null = 今までどおり)。
  * 束ねた行は値が能力値の数だけあるので、solveLines が全部の値の入る段を探す (同じ段に収まらない組は unexplained のまま)
- * 能力値を持たない 2 行のエッセンス / 合金は lent (借りた能力値、item-text-hybrid の hybridStatsOf) で数える (S-08h2。前は束ねずにもう 1 行を捨て、値も片方だけになっていた)
+ * 能力値を持たない 2 行のエッセンス / 合金は lent (借りた能力値、item-text-hybrid の hybridStatsOf) で数える (start D5。前は束ねずにもう 1 行を捨て、値も片方だけになっていた)
  */
 export function pairLines<B extends { line: string; text: string; template: string | null; values: number[] }>(mod: Mod, main: B, parts: readonly B[], key: (s: string) => string, lent?: (m: Mod) => readonly string[]): { body: B; used: B[] } | null {
   const ls = (mod.text ?? "").split("\n"), need = ls.map((l) => (l.match(/#/g) ?? []).length);
@@ -338,7 +338,7 @@ export function pairLines<B extends { line: string; text: string; template: stri
 }
 
 /**
- * 束ねた行 (pairLines) の値が 1 つの段に収まらない時の段 (S-08h): 値ごとに入る段 (上から見て最初に幅へ入る段) を探し、その中で低い方 (番号の大きい方) の段。
+ * 束ねた行 (pairLines) の値が 1 つの段に収まらない時の段 (start D5): 値ごとに入る段 (上から見て最初に幅へ入る段) を探し、その中で低い方 (番号の大きい方) の段。
  * どれかの値がどの段にも入らなければ null (読めなかった行のまま)。pct > 0 の表示は切り捨てなので tierOf と同じ帯で比べる
  */
 export function lowTierOf(mod: Mod, shown: readonly number[], pct: number, level: number): number | null {

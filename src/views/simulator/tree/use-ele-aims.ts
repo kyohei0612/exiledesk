@@ -23,7 +23,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { tr } from "../../../i18n/lang";
 
 // ① 2 個目の MOD も狙う (S-10h ②)
-/** 窓の「結果の箱」の文で「2 つとも付いた」の当たりの箱 (鍵 a:、S-22d) を名前で分ける (前は当たりが全部「当たり」で 1 つにまとまり、☐ を入れても文が変わらなかった)。スイッチ eleAny の下だけ */
+/** 窓の「結果の箱」の文で「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8) を名前で分ける (前は当たりが全部「当たり」で 1 つにまとまり、☐ を入れても文が変わらなかった)。スイッチ eleAny の下だけ */
 export const bothLabel = (o: { out: string; junkKey?: string }, plain: string): string => (o.out === "hit" && bothOf(o.junkKey).length ? tr("当たり (2 つとも付いた)", "Hit (both landed)") : plain);
 
 export function useEleSecond(choices: Ref<readonly Aim[]>) {
@@ -55,7 +55,7 @@ export function useEleSingles(choices: Ref<readonly Aim[]>, item: Ref<StageItem 
   /** 「いずれか」の鍵 → 出す単体 (元素の系統と、その元素の同じ段の札) */
   const singles = computed((): Record<string, EleSingle[]> => {
     const d = s.data.value, it = item.value, out: Record<string, EleSingle[]> = {};
-    if (eleSinglesOff() || !d || !it) return out; // (S-10h3) デイリーの D-06d は単体の行を出さない
+    if (eleSinglesOff() || !d || !it) return out; // (start E15) デイリーの D-06d は単体の行を出さない
     // 品に「いずれか」が取った元素耐性が付いた後は単体の行を出さない (S-10h ⑩)。まだ 1 つも付いていない (1 MOD 目) 間は「いずれか」の下に火・冷気・雷を出す
     const dc = doc();
     if (dc && eleClaimedOf(d, dc, it).size) return out;

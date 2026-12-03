@@ -1,5 +1,5 @@
 /**
- * tree-whittle-quit.ts — 削減の手をまとめてやめる入口 2 つ (S-65c5、スイッチ treeWhittleQuit)。
+ * tree-whittle-quit.ts — 削減の手をまとめてやめる入口 2 つ (box G14、スイッチ treeWhittleQuit)。
  * ① 帯 (低い・同じ・高い) の右の「削減をやめる」: 確かめ 1 回の後、枠を 1 つの箱に戻して次に打つ手の窓を開く (askQuit → quitWhittle)
  * ② 手の窓で削減の手を別の手に替える時、ほかの枠にも削減の手が残っていれば、確かめの窓に「削減を全部やめる」を足す (quitChoiceOf → armQuitAll → pickQuit)
  * 枠を畳む決まりは今のまま (S-65c ⑦、tree-whittle-pre の unsplit): ほかの枠の削減の手を先に外してから、残す枠で畳むだけ = 出来る木は枠を 1 つずつ替えた時と同じ

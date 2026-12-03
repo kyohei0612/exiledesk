@@ -1,5 +1,5 @@
 /**
- * use-pane-sizes.ts — 木の面の倍率と移動が掛かる層 (TreeCanvas の #zoom-pane) が描く時に読む、箱の本体と打つ手の札の大きさの控え (S-09c2、11-26)。
+ * use-pane-sizes.ts — 木の面の倍率と移動が掛かる層 (TreeCanvas の #zoom-pane) が描く時に読む、箱の本体と打つ手の札の大きさの控え (start A5、11-26)。
  * 前は描くたびに箱・札の大きさを DOM (offsetHeight・offsetWidth) から読み、木を動かすと 1 動きごとにスタイルの計算をやり直させていた
  * (大の木で 30 歩 5〜9 秒 / CPU 4 倍遅く、共有メモ progress/phone-heavy.md)。
  * 描いた後 (post) に面の中の箱・札を ResizeObserver で見て大きさを控え、描く時は控えを読む (大きさが替わった時だけ描き直す)。

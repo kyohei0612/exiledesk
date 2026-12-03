@@ -22,7 +22,7 @@ const anyGo = (): string => { const k = props.k; return k.isRemove.value ? tr(`�
     </label>
   </div>
   <div data-tree-hand-keep :class="big ? 'flex flex-col gap-1.5 text-left' : 'flex flex-col gap-1 text-[12px]'">
-    <!-- 候補 1 つの消える手 (聞かない) は、この手で消えない狙いを ☑ 固定で見せるだけ (S-27f) -->
+    <!-- 候補 1 つの消える手 (聞かない) は、この手で消えない狙いを ☑ 固定で見せるだけ (hand D7) -->
     <span v-if="!big && k.fixedOnly.value" class="opacity-80">{{ tr("残したい MOD (この手では消えない狙い。自動で ☑)", "Mods to keep (targets this craft can't remove; ☑ automatically)") }}</span>
     <span v-else-if="!big" class="opacity-80">{{ k.isRemove.value ? tr("残したい MOD (☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は消えてもいい)", "Mods to keep (a ☑ mod removed = Target lost; unchecked mods may go)") : k.isSwap.value ? tr("残したい MOD (☑ の MOD が消えたら「狙いが消えた」。☑ が無ければ、どの MOD と入れ替わったかで箱を分ける)", "Mods to keep (a ☑ mod removed = Target lost; with none checked, one box per replaced mod)") : tr("残したい MOD (☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は消えても外れ MOD)", "Mods to keep (a ☑ mod removed = Target lost; unchecked mods count as misses even if removed)") }}</span>
     <label v-if="!big && !k.fixedOnly.value" data-tree-hand-keep-none class="flex min-h-7 cursor-pointer items-center gap-2 vo:min-h-11">

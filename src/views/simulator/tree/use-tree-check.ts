@@ -31,7 +31,7 @@ export function orphanIssues(d: TreeDoc): CheckIssue[] {
   // 札の箱が今の木にある「gone」は手を足し直した古い一覧 (S-107)
   // 人が組んだのに木の途中で出る物 = サイトの不具合。要望へ促す (11-08 オーナー「ツリー途中に未設定が出るのは本体バグとして要望へって促してくれ」)。
   // 中身の訳は送る時の木の URL から読む (一覧の行の「要望・バグを送る」が URL を写して要望の窓を開く、kind orphan)。
-  // 札の残る上の箱がスタートしか無い時は、スタート自身の決めでなければ箱に付けず一覧と帯の数だけ (S-89c ③。保存を開き直すとスタートに落ちた)
+  // 札の残る上の箱がスタートしか無い時は、スタート自身の決めでなければ箱に付けず一覧と帯の数だけ (end A6 ③。保存を開き直すとスタートに落ちた)
   return d.orphans.filter((o) => o.why !== "gone" || !idOf.has(o.at)).map((o) => ({ boxId: orphanBoxOf(idOf, o.at), kind: "orphan" as const, text: orphanText() }));
 }
 
@@ -74,9 +74,9 @@ export const routeKeyOf = (d: TreeDoc): string => JSON.stringify([(({ price: _p,
  */
 /** nameOf = 要確認のカードの手の名前 (置き場が tree-names の handName を渡す。ここで tree-names を読むと読み込みの順で useTree が早く呼ばれる) */
 export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () => CheckPrice, nameOf?: (key: string) => string) {
-  /** 今の精査で回した 30 人 (穴チェックの走行が使い回す、S-71b) */
+  /** 今の精査で回した 30 人 (穴チェックの走行が使い回す、run F11) */
   let lastRun: CheckRun | null = null;
-  watch(doc, markStill, { flush: "sync", immediate: true }); // 置いた木の鍵は 1 回だけ (S-71e ①)
+  watch(doc, markStill, { flush: "sync", immediate: true }); // 置いた木の鍵は 1 回だけ (run F11 ①)
   const issues = ref<CheckIssue[] | null>(null);
   /** 穴の一覧の窓 (人が開いた時だけ: 箱の ! か札の横の ▾。10-25 オーナー「デフォではここ出さないけど穴は UI で光る」) */
   const issuesOpen = ref(false);
@@ -86,7 +86,7 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
   const routeKey = computed(() => routeKeyOf(doc.value));
   /** 未設定の無かった道の形 (今の形と同じ間だけ合格) */
   const passedKey = ref<string | null>(null);
-  /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin)。「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・G-01) */
+  /** 要確認 (輪・道ごと、end A11 ③、スイッチ stopWin)。「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・G-01) */
   const confirms = computed(() => (checkedKey.value === routeKey.value ? confirmGroups(doc.value, issues.value, nameOf) : []));
   const confirmLeft = computed(() => confirms.value.length);
   /** 合格 = 未設定が無い + 要確認が 0 (要確認の間は「100 人回す」が灰色) */
@@ -121,9 +121,9 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
   async function onCheck(): Promise<void> { if (!checking.value) track("sim:test"); await runCheck(); }
   /** 今の穴: 押した時の形のままなら押した結果、それ以外は形だけの未設定 */
   const nowIssues = computed(() => (checkedKey.value !== routeKey.value ? [...unsetIssues(doc.value), ...orphanIssues(doc.value)] : issues.value));
-  // 始めたばかり (スタートしか無い) の木もスタートに印を出す (S-89b・S-89c。前の 10-26 の「見せない」= S-132 は 10-28 深夜に撤回)
+  // 始めたばかり (スタートしか無い) の木もスタートに印を出す (end A8・end A6。前の 10-26 の「見せない」= S-132 は 10-28 深夜に撤回)
   const shownIssues = computed(() => nowIssues.value);
-  // 箱の赤い ! は未設定だけ (要確認は下の帯の黄色い札とカード、S-201 ③)
+  // 箱の赤い ! は未設定だけ (要確認は下の帯の黄色い札とカード、end A11 ③)
   const issueOf = (b: TreeBox): string | null => (!shown.value ? null : nowIssues.value?.filter((x) => x.boxId === b.id && !isConfirm(x)).map((x) => x.text).join(" / ") || null);
   return { issues: shownIssues, issuesOpen, shown, issuesFold, checking, passed, runCheck, onCheck, issueOf, checkRun: (): CheckRun | null => lastRun, confirms, confirmLeft };
 }

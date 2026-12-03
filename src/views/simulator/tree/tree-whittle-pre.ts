@@ -49,8 +49,8 @@ export function syncWhittlePre(data: PatchData, d: TreeDoc, a: string | null, ch
   let ft: ReturnType<typeof frameOfDoc> | null = null;
   for (const ids of groups.values()) {
     const holders = ids.filter((id) => isWhittleHand(d.boxes[id]!.hand));
-    // 帯を割る手 (S-65c7、スイッチ whittleTwoWays): 側のお告げの無い削減の手 (パターン 2 = 付いている一番低い MOD と比べる)。側のお告げの手だけならパターン 1 = 帯に割らない
-    // (S-65c7 ①) 側のお告げの削減も同じ部品で割る: 側の無い手が無ければ先頭の削減の手 (その手の側の一番低い残したい MOD と比べる)
+    // 帯を割る手 (box G3、スイッチ whittleTwoWays): 側のお告げの無い削減の手 (パターン 2 = 付いている一番低い MOD と比べる)。側のお告げの手だけならパターン 1 = 帯に割らない
+    // (box G3 ①) 側のお告げの削減も同じ部品で割る: 側の無い手が無ければ先頭の削減の手 (その手の側の一番低い残したい MOD と比べる)
     const head = holders.find((id) => !handWhittleSide(d.boxes[id]!.hand)) ?? holders[0];
     // 付きうる組 (どの箱の代表の品でも、乱数の外れは全部の出方に差し替えて見るので同じ答え)
     let cls: Set<LvClass> | null = null, own: LvClass | null = null;
@@ -61,7 +61,7 @@ export function syncWhittlePre(data: PatchData, d: TreeDoc, a: string | null, ch
         const f = ft.frames.get(id), smp = !f || f.note ? sampleOf(data, d, id, 1) : null;
         if (smp && (smp.note === "none" || smp.note?.startsWith("cant:"))) continue;
         const item = smp ? smp.item : f!.item, aimed = smp ? aimedOfSample(d, id, smp.item) ?? sampleAimed(data, d, id, 1) : f!.aimed;
-        // 残したい MOD は外れの式の札 (完成形の ☑ の狙い・置き石) で見る = 回す時の lvKeyed・判定と同じ (完成形に無いエッセンスの MOD は外れ、S-33c)
+        // 残したい MOD は外れの式の札 (完成形の ☑ の狙い・置き石) で見る = 回す時の lvKeyed・判定と同じ (完成形に無いエッセンスの MOD は外れ、hand G2)
         // 削減の手で残したい MOD を決めていれば、☑ を外した MOD は外れとして比べる (S-27b 11-10)
         // 比べるのは削減の手のお告げで消える側の MOD だけ (左側の抹消ならプレフィックス、11-10)。札と側は tree-whittle-scene の 1 つ
         const { wanted, miss, side } = whittleCompare(data, d, d.boxes[head]!.hand, aimed, item);

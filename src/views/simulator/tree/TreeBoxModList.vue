@@ -1,8 +1,8 @@
 <!--
-  TreeBoxModList.vue — 箱から開く「MOD 一覧」の窓 (S-145h、スイッチ treeBoxModList)。TreeOverlays に 1 つだけ置く。
+  TreeBoxModList.vue — 箱から開く「MOD 一覧」の窓 (layout J5、スイッチ treeBoxModList)。TreeOverlays に 1 つだけ置く。
   共通の窓 (ModListWin、U-12e) を「箱の品」が選ばれた形で開く: 品 = その箱の見本の 1 人目 (当たりの MOD を選ぶ窓 TreeModPick と同じ sampleOf の seed 1)。
   「付いている」の札は、その品で付いている完成の狙い (aimHeldOn、同じ系統・同じ文も = 狙いの窓と同じ判定) の行だけ (口 boxOnOf)。外れ MOD・2 つ組の片方の系統は「付いている」にしない (11-17 オーナー)。
-  窓の上の切り替えで素の品 (木のベース・アイテムレベルの何も付いていない品) にも替えられる。帯の「MOD 一覧」(TreeTabs、S-145f) は今までどおり素の品で開く。
+  窓の上の切り替えで素の品 (木のベース・アイテムレベルの何も付いていない品) にも替えられる。帯の「MOD 一覧」(TreeTabs、layout J4) は今までどおり素の品で開く。
   見るだけで木には何もしない。次に打つ手の窓の上に重ねて出る (閉じると手の窓に戻る)
 -->
 <script setup lang="ts">
