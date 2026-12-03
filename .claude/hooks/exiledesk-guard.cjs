@@ -22,13 +22,13 @@ const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // 係がサーバーを立ててよい印 (G-60、ブラックが 1 行 1 つ題の中の名前を書き、済んだら消す)
 const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
 // 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json)|docs\/org\/owners\.txt)$/;
+const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json)|docs\/org\/owners\.txt)$/;
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
-const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|owners\.txt/i;
+const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|owners\.txt/i;
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
-const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・check-sim-rows (+ 控え)・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
+const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・check-sim-rows (+ 控え)・sim-rule-map (+ 控え)・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
 // git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む。式は部品 fixonly.cjs の GITP 1 つ
 const gitRe = (sub, flags = "") => new RegExp(fixonly.GITP + sub, flags);
 
@@ -429,6 +429,19 @@ process.stdin.on("end", () => {
         if (r.status === 1 && stops.length) block(`札の表 (sim-rules-box B・tree-row-table): ${stops.slice(0, 3).join(" / ")}`);
         const tips = all3.filter((l) => /^\[知らせ/.test(l));
         if (tips.length) notes.push(`札の表の知らせ (止めない): ${tips.join(" / ")}`);
+      }
+      // 紙の行 ⇄ コードの地図の見張り (段 2、12-03 夜オーナー「機械的に管理しようルールを全て」・「任せる」): コードか話の紙の入った commit で scripts/sim-rule-map.mjs --check を回す
+      //    (R-10 コメントに古い S-xx・紙に無い行の名前を足した = commit に入るファイルだけ、R-11 紙に足した行にコードの印が無い、で止める。紙だけ・コードだけの数は知らせ)
+      const mapJs = path.join(root, "scripts", "sim-rule-map.mjs");
+      const mapFiles = list.filter((f) => /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/.test(f) || /docs\/spec\/sim-rules-[^/]+\.md$/.test(f));
+      if (mapFiles.length && fs.existsSync(mapJs)) {
+        const r = require("child_process").spawnSync(process.execPath, [mapJs, "--root", root, "--check", "--files", mapFiles.join(",")], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+        const all4 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
+        const stops = all4.filter((l) => /^\[地図\]/.test(l));
+        if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !stops.length)) block(`地図の見張り (sim-rule-map) が回らなかった (終わりの値 ${r.status}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})`);
+        if (r.status === 1 && stops.length) block(`紙の行 ⇄ コードの地図 (sim-map): ${stops.slice(0, 3).join(" / ")}`);
+        const tips = all4.filter((l) => /^\[知らせ/.test(l));
+        if (tips.length) notes.push(`地図の知らせ (止めない): ${tips.join(" / ")}`);
       }
     }
 
