@@ -1,4 +1,14 @@
 {
+  "0.1.859": [
+    "Simulator tree: unset boxes are now counted one way everywhere, and boxes showing a red ! count as unset too. Fixed the unset list hiding behind the tree where it could not be clicked",
+    "Simulator tree: ↩ lines are now blue, and boxes that lead back to a Complete or Fail box are drawn as \"→ Complete\" / \"→ Fail\" instead of being folded away. This also fixes target mods appearing as Miss under a step (such as a reveal hit on step 4)",
+    "Simulator tree: a Divine Orb at or above the goal is now a single Hit box. Where no target mod exists, Fracturing no longer draws Miss boxes and instead shows \"No target mod to fracture. Rebuild the tree.\"",
+    "Simulator tree: Catalysts are now always applied up to the Quality cap (the Quality field is gone), and a Catalyst is no longer added automatically before an Omen of Catalysing Exaltation",
+    "Simulator tree: holding the lower ＋ no longer attaches a ↩. Fractured mods on a pasted item no longer get ✦ automatically; only items sent from the Emulator do",
+    "Simulator tree: Desecrated reveal choices and leftover \"any elemental resistance\" mods no longer offer mods of the same family as ones already on the item",
+    "Simulator tree: when a ↩ never reaches Complete and there is an unset box ahead, it now says \"An unset box lies ahead at step n\". Also fixed runs looking stuck partway through a tree that was fully built",
+    "Simulator: unified on-screen wording (tier, Miss, box)"
+  ],
   "0.1.858": [
     "Simulator tree: a Desecrated step is now just checked or unchecked. Unchecked keeps the mod Unrevealed and moves on to the next step, and an Omen of Abyssal Echoes used there is marked \"no effect for now\" in the step window. Revealing no longer brings back mods the Desecration removed",
     "Simulator tree: when a run stops at a box with no step below an unchecked Desecrated step, the stop tag now explains that the rules changed and how to redo it, and clicking it opens the feedback window",
