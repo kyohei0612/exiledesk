@@ -77,7 +77,7 @@
 | G1 | ○ | src/services/simulator/tree/tree-hit-way.ts:hitWayTail・src/services/simulator/tree/tree-model.ts:setHand | scripts/sim-watch/branch/branch.test.ts:(頭) (S-210)・scripts/sim-watch/branch/sweep.ts:(頭) (S-210)・scripts/sim-watch/branch/vitest.config.ts:(頭) (S-210) |
 | G2 | 口 | — | — |
 | G3 | ○ | — | src/state/craft-stage.ts:it (S-211 ほか 1 行)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:emuOk (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:<template> (S-211 ほか 1 行) |
-| G4 | 口 | — | — |
+| G4 | ○ | src/views/simulator/tree/TreeGoalCard.vue:<template> | — |
 | G5 | ○ | src/state/craft-stage.ts:startPlaced・src/state/craft-stage.ts:startWithSpec・src/state/craft-stage.ts:undo・src/state/stage-replay.ts:StageReplayCtx | src/services/craft-stage/start-place.ts:(頭) (S-211c)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211c)・src/state/for-share/sim-links.ts:td (S-211c)・src/state/stage-session.ts:Snapshot (S-211c) |
 | G6 | ○ | src/services/simulator/tree/tree-ele-any.ts:dropAnyEleForEmu・src/views/simulator/tree/TreeGoalCard.vue:emuOk | src/state/craft-stage.ts:it (S-211 ほか 1 行)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211 ほか 1 行)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211d)・src/views/simulator/tree/TreeGoalCard.vue:emuOk (S-211 ほか 1 行) ほか 1 |
 | H1 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/services/simulator/tree/tree-box-shape.ts:all (S-22 ほか 3 行)・src/services/simulator/tree/tree-frame.ts:outsOf (S-60e2 ほか 2 行)・src/services/simulator/tree/tree-hand-core.ts:back (S-60e2 ほか 2 行)・src/services/simulator/tree/tree-hit-way.ts:(頭) (S-60e2 ほか 2 行) ほか 27 |

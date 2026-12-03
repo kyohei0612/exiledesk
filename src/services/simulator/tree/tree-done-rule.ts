@@ -66,5 +66,5 @@ export function setDone(d: TreeDoc, id: string, v: TreeBox["done"]): void {
   if (v && b.out === "start") return;
   if (!v && (b.done || b.autoDone)) b.noAutoDone = true; else if (v) delete b.noAutoDone; // 自動の完成は手を置く前に一度外れている (clearAutoDone) ので印 autoDone も見る
   b.done = v; delete b.autoDone;
-  if (v === "main") { for (const o of Object.values(d.boxes)) if (o !== b && !o.done) delete o.doneNow; b.doneNow = true; } // 前に外した完成の印 (doneNow だけ残った箱) は消す = 完成を外した後の道 (S-142i) は一番新しく外した箱から (11-13 最終チェック 11: 2 回外すと古い道に戻った)
+  if (v === "main") { for (const o of Object.values(d.boxes)) if (o !== b && !o.done) delete o.doneNow; b.doneNow = true; } // 前に外した完成の印 (doneNow だけ残った箱) は消す = 完成を外した後の道 (end B11) は一番新しく外した箱から (11-13 最終チェック 11: 2 回外すと古い道に戻った)
 }

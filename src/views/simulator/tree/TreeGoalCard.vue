@@ -120,7 +120,7 @@ onBeforeUnmount(() => ro?.disconnect());
         <!-- (view A4) 狙いのある間は MOD を出さずティア調整 1 つ (スイッチ goalTierOnly、11-13 オーナー「ここのMODってボタンをティア調整にかえてほしいっていみだった」。選び直しは上の段の「2 完成の MOD」) -->
         <button v-if="!n" type="button" data-tree-goal-open="mods" :class="PILL" :title="tr('完成の MOD を決める (狙いにする・フラクチャーの印)', 'Set the final mods (targets and fracture marks)')" @click="t.goalPage.value = 2">{{ tr("MOD", "Mods") }}</button>
       </div>
-      <!-- 自動で嵌めた扱いのルーン (完成形は規格外、10-26 オーナー「MOD選んだら自動で設定って話で、アイテム枠に表示させようか」)。スイッチ goalNoAutoRune (hand E21) の下では出さない = 札の中のソケットの絵で見える、11-17 オーナー「OK 消していいよ完成品の下」 -->
+      <!-- (view G4) 自動で嵌めた扱いのルーン (完成形は規格外、10-26 オーナー「MOD選んだら自動で設定って話で、アイテム枠に表示させようか」)。スイッチ goalNoAutoRune (hand E21) の下では出さない = 札の中のソケットの絵で見える、11-17 オーナー「OK 消していいよ完成品の下」 -->
       <!-- カードの枠に乗らない狙い (TreeGoalPage と同じ。どれかが付けば当たり) -->
     </div>
     <!-- 完成形をエミュで試す (S-211、畳んだ時も出す) -->

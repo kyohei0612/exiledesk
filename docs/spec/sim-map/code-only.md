@@ -30,7 +30,6 @@
 - S-60c (3) — src/services/simulator/tree/tree-judge-link.ts:ts・src/services/simulator/tree/tree-judge.ts:playsAt・src/services/simulator/tree/tree-judge.ts:fitsBox
 - S-28e (3) — src/services/simulator/tree/tree-outcome.ts:nextKeyed・src/views/simulator/tree/tree-names.ts:tailHead・src/views/simulator/tutorial/tut-route.ts:(頭)
 - S-142e (3) — src/services/simulator/tree/tree-place-order.ts:KeptOrder・src/services/simulator/tree/tree-place-wide.ts:(頭)・src/services/simulator/tree/tree-place.ts:(頭)
-- S-101d (3) — src/state/simulator/tree-recipes.ts:sameKey・src/views/simulator/tree/TreeRecipeBar.vue:endRename・src/views/simulator/tree/TreeRecipeBar.vue:saveThenShare
 - S-94 (3) — src/utils/phone-pc-view.ts:(頭)・src/utils/view-only.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:viewWidth
 - S-94f (3) — src/utils/view-only.ts:(頭)・src/views/simulator/phone/phone-goal-steps.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:escOff
 - S-94g (3) — src/views/simulator/tree/SimTreePage.vue:<template>・src/views/simulator/tree/use-tree-cost.ts:wideNow・src/views/simulator/tree/use-tree-cost.ts:costMk
@@ -41,7 +40,6 @@
 - S-2 (2) — src/services/simulator/quiz-recipe.ts:QuizHit・src/services/simulator/tree/tree-miss.ts:(頭)
 - S-7 (2) — src/services/simulator/sim-greater.ts:(頭)・src/services/tutorial/topic-courses-adv.ts:ADV_COURSES
 - S-77 (2) — src/services/simulator/tree/tree-check.ts:noDoneMarks・src/services/simulator/tree/tree-check.ts:done
-- S-142i (2) — src/services/simulator/tree/tree-done-rule.ts:setDone・src/services/simulator/tree/tree-ideal-first.ts:(頭)
 - S-60g (2) — src/services/simulator/tree/tree-judge-keys.ts:failRuneFreeAt・src/views/simulator/tree/box-card.ts:runeFirst
 - S-31c (2) — src/services/simulator/tree/tree-model.ts:TreeDoc・src/views/daily/daily-aims.ts:setGoalQuality
 - S-1 (2) — src/services/simulator/tree/tree-outcome.ts:(頭)・src/services/simulator/tree/tree-outcome.ts:keep
@@ -56,6 +54,7 @@
 - S-172 (1) — scripts/ai-tree/ai-tree.mjs:runRecipe
 - S-30c (1) — src/components/for-share/shelf/CurrencyShelf.vue:shelfWhy
 - S-20b (1) — src/services/simulator/tree/tree-hand-core.ts:canUse
+- S-142i (1) — src/services/simulator/tree/tree-ideal-first.ts:(頭)
 - S-50d (1) — src/services/simulator/tree/tree-judge-link.ts:straightUp
 - S-28b2 (1) — src/services/simulator/tree/tree-judge.ts:ph
 - S-91 (1) — src/services/simulator/tree/tree-judge.ts:holdsAll
@@ -64,6 +63,7 @@
 - S-28b (1) — src/services/simulator/tree/tree-strip-fold.ts:(頭)
 - S-78f2b (1) — src/views/simulator/tree/TreeCanvasTools.vue:mapBelow
 - S-147f2 (1) — src/views/simulator/tree/TreeLaneTags.vue:shown
+- S-101d (1) — src/views/simulator/tree/TreeRecipeBar.vue:endRename
 - S-27h2 (1) — src/views/simulator/tree/tree-gone-tags.ts:heldTags
 - S-87b (1) — src/views/simulator/tree/tree-lines.ts:BAND
 - S-08d (1) — src/views/simulator/tree/tree-paste.ts:aims
@@ -106,7 +106,7 @@
 - S-145 → layout E1・layout E3・layout E4・layout E5・layout E7・layout E9・layout F1 (19 か所)
 - S-31h → box B20・hand E0・hand E6 (18 か所)
 - S-21 → hand B0・hand B5・hand B6・hand B7・hand B16・hand B17・view H5 (18 か所)
-- S-54 → end B1・end B2・end B3・end B10・end C1・end C2・end C3・end C4・end C6・end E1・end F1 (17 か所)
+- S-54 → end B1・end B2・end B3・end B10・end B11・end C1・end C2・end C3・end C4・end C6・end E1・end F1 (17 か所)
 - S-27b → hand D1・hand D6 (17 か所)
 - S-71i → run C10・run C11 (17 か所)
 - S-72 → run D5・run D6・run D7・run D8 (17 か所)

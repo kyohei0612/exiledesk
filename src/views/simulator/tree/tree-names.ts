@@ -187,7 +187,7 @@ export function headByKind(kind: BoxKind, b: HeadBox, ph: Hand | null | undefine
     case "fracIfMiss": return tr("外れ MOD がフラクチャーされた場合", "If a miss mod is fractured");
     // ✦ の印の無い木の乱数のフラクチャーの結果は「〜が固定された」「外れ MOD が固定された」(付いたのではない。10-27 夜、要望 8a159e29、スイッチ fracRandom)
     case "fracMiss": return tr("外れ MOD が固定された", "A miss mod fractured");
-    // (S-31b、スイッチ catLabel、開発版だけ・案) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
+    // (S-31b。スイッチ catLabel は本番に入れた後、名前を消した = G-56 ②) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
     case "catalyst": return tr(OUT_WORDS.pass[0], OUT_WORDS.pass[1]);
     case "outName": return tailHead(b, ph, aimShort);
     // ヒネコラのハズレ (当たり以外をまとめた箱、view H8) は「外れ (打たない)」

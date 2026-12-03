@@ -47,6 +47,7 @@
 | D6 | ○ | src/views/simulator/tree/SimTreePage.vue:drag・src/views/simulator/tree/act-log.ts:(頭) | src/web/feedback-send.ts:actLogNow (S-104c)・src/web/feedback-send.ts:emu (S-104c) |
 | D7 | ○ | src/views/simulator/tree/tree-dev-log.ts:(頭)・src/views/simulator/tree/use-tree-run.ts:logRun | — |
 | D8 | 口 | — | — |
+| D9 | ○ | src/state/simulator/tree-recipes.ts:sameKey・src/views/simulator/tree/TreeRecipeBar.vue:saveThenShare | — |
 | E1 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:j0 (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoDecided (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoBacked (S-105 ほか 3 行) ほか 2 |
 | E2 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:j0 (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoDecided (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoBacked (S-105 ほか 3 行) ほか 2 |
 | E3 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:j0 (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoDecided (S-105 ほか 3 行)・src/views/simulator/tree/tree-rebuild.ts:mergeIntoBacked (S-105 ほか 3 行) ほか 2 |

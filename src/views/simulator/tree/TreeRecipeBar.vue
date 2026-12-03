@@ -133,7 +133,7 @@ function saveThenShare(): void {
   simAct("save");
   const name = defaultName(), d = t.doc.value;
   share.value = false; askShare.value = false;
-  // ✓ は次の描き替えの後に立てる (保存で開いているレシピが替わると上の watch が消すので、その後。前はここで立てても消えて出なかった、S-101d)
+  // ✓ は次の描き替えの後に立てる (保存で開いているレシピが替わると上の watch が消すので、その後。前はここで立てても消えて出なかった、recipe D9)
   withRoom(() => { saveTreeRecipe(name, d); track("tree-recipe:save-share"); share.value = true; void nextTick(() => { savedNow.value = true; }); });
 }
 

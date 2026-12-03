@@ -192,7 +192,7 @@ export function canOverwrite(id: string): boolean {
 export const touchedAtTree = (r: TreeRecipe): number => r.updatedAt;
 /** 中身が同じか (保存していない変更があるか)。箱の位置も木の一部として比べる */
 /** 打ち方だけを比べる (組み直した木と保存した形の打ち方が同じなら同じ、S-104) */
-// 「いずれかの元素耐性」は両側とも保存の名札「いずれか ①②」の形にそろえて比べる (S-101d。保存した物は名札・開いた木は借りた元素で、
+// 「いずれかの元素耐性」は両側とも保存の名札「いずれか ①②」の形にそろえて比べる (recipe D9。保存した物は名札・開いた木は借りた元素で、
 // 前は保存した直後も「保存していない変更」の点が残り「✓ 保存しました」が出なかった = 11-24 利用者「保存押しても保存されてないものあり」)
 const sameKey = (d: TreeDoc): string => JSON.stringify(toEleSlots(toRecipeV1(d)));
 export const sameTree = (a: TreeDoc, b: TreeDoc): boolean => sameKey(a) === sameKey(b);

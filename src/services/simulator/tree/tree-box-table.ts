@@ -137,9 +137,9 @@ export const BOX_NOTES: readonly BoxNote[] = [
   { id: "H1", covers: ["hit", "anyOf"], how: "金。題は「<狙い>が付いた」(どれかは「か」・2 つとも付いたは「・」で並べる)。入れ替わり・削減の組・付き方を ( ) で添える", src: "S-22・S-60e2" }, // view H1
   { id: "H2", covers: ["halfHit"], how: "外れの赤。題は「外れ MOD が付いた (<狙い>も)」。中の扱いは当たりのまま", src: "S-22d2" }, // view H2
   { id: "H3", covers: ["divineHit", "divineMiss"], how: "神の目標。題は「目標以上」(金) /「目標未満」(赤)", src: "S-202" }, // view H3
-  { id: "H4", covers: ["fracIfHit", "fracIfMiss", "fracHit", "fracMiss"], how: "フラクチャー。「〜がフラクチャーされた場合」(✦ の印の無い木の選べる固定) /「〜が固定された」(乱数・確定)。外れは「外れ MOD が…」。付け足しは付けない", src: "S-41・S-42・S-160" }, // view H4
+  { id: "H4", covers: ["fracIfHit", "fracIfMiss", "fracHit", "fracMiss"], how: "フラクチャー。「〜がフラクチャーされた場合」(✦ の印の無い木の選べる固定) /「〜が固定された」(乱数・確定)。色は当たり 金・外れ 赤。外れの 2 つは外れの箱を作らない決め (hand-table G-01) の前に保存した木だけ。付け足しは付けない", src: "S-41・S-42・S-160" }, // view H4
   { id: "H5", covers: ["junk", "junkGone", "lost", "any", "pass", "branch", "start", "hitBare"], how: "結果の名前 (スタート 水色・狙いの無い古い当たり 金・外れ 赤・外れが消えた 灰・狙いが消えた 草色・打った後 / 品質を上げた後 砂色・分かれ目の先 青緑) に鍵の付け足し (増えた側・消えた MOD・付き方・偶然の狙い・「いずれか」の本・削減の順位と組・中身の数)。まとめた箱は結果の名前を「・」で並べる", src: "S-41・S-65b・S-21" }, // view H5
-  { id: "H6", covers: ["catalystAny"], how: "カタリストの手の下の打った後は「品質を上げた後」(まとめた箱は除く)", src: "S-31b" }, // view H6
+  { id: "H6", covers: ["catalystAny"], how: "狙い無しのカタリストの手の下の打った後は「品質を上げた後」(砂色。まとめた箱は除く)", src: "S-31b" }, // view H6
   { id: "H7", covers: ["clash", "lowTier", "stop"], how: "茶。打てない枝「<エッセンス> が打てない…」/ 低ティアの枝「<狙い> 低ティア MOD」(重なった時は狙いを全部並べる) / 鍵の無い古い箱は「打てず止まり」", src: "S-33e2・S-33g" }, // view H7
   { id: "H8", covers: ["seen", "bandHead"], how: "打たない箱は「外れ (打たない)」(まとめた数は「当たり以外 n 通り」)。削減の帯の枠の頭は「MOD レベルごとの設定」", src: "S-39・S-65c" }, // view H8
 ];
