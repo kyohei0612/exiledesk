@@ -55,7 +55,7 @@ const { flowId, pageZ, grid, lanes, v, sf, doc, backLabel, viewOnly, zoom, zoomR
  * 案 1 = 20% より下、案 2 (開発版の ?lod=2) = 33% 以下で題の札は残す。止まった倍率 zoomRest で切り替える (縮めている途中は切り替えない)
  */
 const LOD_PLAN = DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).get("lod") === "2" ? 2 : 1;
-const lod = computed(() => (!flag("treeLod" as Flag) ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.2 ? "1" : undefined));
+const lod = computed(() => (!flag("treeLod") ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.2 ? "1" : undefined));
 /** (S-147q) 指の端末で ＋ の押せる所の幅 (倍率・箱の数が変わったら測り直す) */
 const plusHit = usePlusHit(root, () => [zoom.value, viewOnly.value, Object.keys(doc.value.boxes).length]);
 /** (S-28h ④) 開いた兄弟の「≈ 畳む」は一番右の枠の右上の角 (枠の上、右端に揃える) (11-20 オーナー「畳むは右枠に出して」)。ほかの畳みは今のまま開いた枝の左 */
