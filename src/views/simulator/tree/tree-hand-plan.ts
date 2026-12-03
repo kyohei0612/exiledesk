@@ -33,7 +33,7 @@ import { joinSameShape } from "./tree-merge";
 import { backChoicesOf } from "./use-tree-link";
 import { revealAimsOf, revealGoalAimsOf } from "./tree-reveal-aims";
 import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
-import { fracFree } from "../../../services/simulator/tree/tree-frac-pick"; import { fracNoneWhy } from "../../../services/simulator/tree/tree-sure-frac"; import { phaseAim } from "../../../services/simulator/tree/tree-frac-dual";
+import { fracFree, fracNoAim, fracNoAimText } from "../../../services/simulator/tree/tree-frac-pick"; import { fracNoneWhy } from "../../../services/simulator/tree/tree-sure-frac"; import { phaseAim } from "../../../services/simulator/tree/tree-frac-dual";
 import { tr } from "../../../i18n/lang";
 import { extendAnnul, isAnnulHand, trimAnnul } from "./tree-annul-chain";
 import { DIVINE_LT, divineHitBox, isDivineAim } from "../../../services/simulator/tree/tree-divine";
@@ -439,5 +439,5 @@ export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageIte
   const aims = pick && !pick.free ? pick.aims : hitAimsOf(data, doc, id, it, hand, goals);
   const preCat: string | null = null; // 前にカタリストを自動で足さない (sim-rules-hand E26)
   const only = onlyOf(data, doc, id, hand, preCat, aims);
-  return { hand, kind, aims, preCat, only, problem: fracNoneWhy(doc, hand, only) ?? fluxBlock(data, doc, it, key) ?? problemOf(data, it, hand, aims) };
+  return { hand, kind, aims, preCat, only, problem: (fracNoAim(data, doc, it, hand, only) ? fracNoAimText() : null) ?? fracNoneWhy(doc, hand, only) ?? fluxBlock(data, doc, it, key) ?? problemOf(data, it, hand, aims) };
 }

@@ -333,8 +333,8 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   // (S-41b、スイッチ startShape) 印の無い木のフラクチャー: 外れの箱を作らず、☑ (狙い無しは固定されうる完成の狙い = 「〇〇がフラクチャーされた場合」) ごとの当たりの箱だけ
   // フラクチャーの手は当たりだけ (H3・hand-table A26、オーナー 12-03 決 G-01): 当たりが 0 (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた) でも
   // 下のいつもの数え上げ (外れの箱が出る) に落とさず null。当たり 0 の時に手の窓で断るかは今のまま。
-  // 例外 H4: 狙い無しで固定されうる完成の狙いが 1 つも無い品は、外れ MOD の側の枝 (「外れ MOD がフラクチャーされた場合」) だけ
-  if (noMarkFrac(doc, h)) { const its = Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item); const f = h.free ? fracFreeOuts(data, doc, its) : null; const l = (f ? f.aims : extra.filter((a) => its.some((it) => sureFracOuts(data, doc, it, h, [a]).length))).map((aim) => ({ out: "hit" as OutKind, aim })); if (l.length) return l; return f?.junk.length ? f.junk.map((k) => ({ out: "junk" as OutKind, aim: null, junkKey: k })) : null; }
+  // H4: 狙い無しで固定されうる完成の狙いが 1 つも無い品も null (外れの枝は描かず、手の窓でポップ = tree-frac-pick の fracNoAim。オーナー 12-03 夕)
+  if (noMarkFrac(doc, h)) { const its = Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item); const l = (h.free ? fracFreeOuts(data, doc, its) : extra.filter((a) => its.some((it) => sureFracOuts(data, doc, it, h, [a]).length))).map((aim) => ({ out: "hit" as OutKind, aim })); return l.length ? l : null; }
   if (sureFracOn(doc, h)) { const aim = sureFracAim(data, doc, sampleOf(data, doc, boxId, 1).item, h); return aim ? [{ out: "hit", aim }] : null; }
   if (effectOf(h.currency) === "fracture") return null;
   // 目標の数値を決めた神 (S-202): 目標の以上 / 未満 (届く割合が 0 か 1 の側は無し)。見本が無ければ以上 / 未満の 2 枝 (A28、tree-no-sample)

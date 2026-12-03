@@ -29,7 +29,7 @@ import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../..
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
 import { useSimShelf } from "../use-sim-shelf";
-import { infiniteAim } from "../../../services/simulator/tree/tree-outcome";  import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
+import { infiniteAim } from "../../../services/simulator/tree/tree-outcome";  import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop"; import { fracNoAim } from "../../../services/simulator/tree/tree-frac-pick";
 import { gradeKindOf, gradeOnly } from "../../../services/simulator/tree/tree-grade-keep";
 import { dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
 import { tr } from "../../../i18n/lang"; import { isEleMod } from "../../../services/simulator/tree/tree-ele-any";
@@ -281,6 +281,8 @@ const hitAims = computed((): Aim[] => {
 });
 /** 結果が 1 通りの手か (tree-hand-plan の onlyOf) */
 const onlyNow = computed(() => (hand.value && s.data.value ? onlyOf(s.data.value, t.doc.value, props.boxId, hand.value, null, hitAims.value) : null));
+/** 印の無い木の狙い無しのフラクチャーで、打てるのに狙いの MOD が品に 1 つも無い (sim-rules-hand H4) = 「使う」でポップを出して置かせない (手の窓の「打てない」にはしない) */
+const fracNoAimNow = computed(() => !!s.data.value && fracNoAim(s.data.value, toRaw(t.doc.value), item.value, hand.value, onlyNow.value));
 /** 窓の文の結果の箱: 同じ手のままなら今ある箱 (足した箱も、S-21)、替える時は見本の数え */
 const { later } = useHandLater();
 /** 描画の中で木を組み直さない: 札を先に動かし、数えは絵の後 (S-71e ①)。キーは手と木 */
@@ -308,7 +310,7 @@ const goneNow = computed((): number => {
 });
 /** この箱の見本に打てない手は確定させない (tree-hand-plan の problemOf) */
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
-const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
+const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && !fracNoAimNow.value && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
 const redoNote = computed((): string => { const r = props.current && hand.value ? redoGoneOf(toRaw(t.doc.value), props.boxId) : null; return !r?.mates ? "" : tr(`・兄弟 ${r.mates} 箱も同じ手に替わり、兄弟の木 (その下の手 ${r.hands} 個) も消える`, ` · ${r.mates} sibling box${r.mates > 1 ? "es" : ""} switch to this craft too, and their trees (${r.hands} craft${r.hands === 1 ? "" : "s"} below) are removed`); }); // 替え直す兄弟 (S-190d ④)
 const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(S-65c5)
 /**
@@ -334,7 +336,7 @@ function use(): void {
 function ok(): void {
   simOp("hand-decide");
   if (runePick.value) { socketWhy.value = RUNE_PICK(); return; }
-  if (!hand.value || !kind.value || problem.value || (!!item.value && !!s.data.value && stopSureFrac(s.data.value, toRaw(t.doc.value), item.value, hand.value))) return; // 確定フラクチャーが置けない品はポップアップで断る (S-43a)
+  if (!hand.value || !kind.value || problem.value || (!!item.value && !!s.data.value && stopSureFrac(s.data.value, toRaw(t.doc.value), item.value, hand.value, onlyNow.value))) return; // 確定フラクチャーが置けない品・印の無い木で狙いの MOD が無い品はポップアップで断る (S-43a・sim-rules-hand H4)
   if (goneNow.value > 0) warnOpen.value = true; else use();
 } watch(() => goneNow.value, (n) => { if (warnOpen.value && !(n > 0)) { warnOpen.value = false; use(); } });
 </script>
@@ -369,7 +371,7 @@ function ok(): void {
         <button v-for="c in TREE_CATALYSTS" :key="c" type="button" data-tree-hand-cat :data-cat="c" class="min-h-7 rounded-md border px-2 text-[12px]" :class="c === held ? 'border-amber-300 bg-amber-500/20 text-amber-100' : 'border-white/10 hover:bg-white/10'" :aria-label="handName(c)" :aria-pressed="c === held" @mouseenter="shelfCardOn($event, c, shelfItem)" @mouseleave="shelfCardOff()" @click="held = c">{{ handName(c).replace(/のカタリスト$| Catalyst$/, "") }}</button>
       </div>
       <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (S-42、S-43 は 11-05 に撤回) -->
-      <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand) ?? (sureFrac ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
+      <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand, onlyNow) ?? (sureFrac ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
       <!-- 足す手: 当たりの箱にする狙いをチェック (複数可)。チェックした MOD ごとに当たり、どれも付かなければ外れ、0 個 = 狙い無し (10-25 オーナー) -->
       <TreeDivinePick v-if="divOn && item" :item="item" :aims="t.goals.value" :targets="divTargets" :fore-reset="divReset" :problem="problem" :start="(modId, vi) => (item ? divineStart(t.doc.value, boxId, item, { modId, vi }) : null)" @targets="divTargets = $event" @fore-reset="divReset = $event" @decide="ok" @cancel="release()" /> <TreeHeldPick v-if="hand && item" :box-id="boxId" :hand="hand" :item="item" />
       <div v-if="showAims && !phone" data-tree-hand-aims class="flex flex-col gap-1 text-[12px]">
@@ -385,7 +387,7 @@ function ok(): void {
       </div>
       <!-- 消去: 残したい MOD (10-27 オーナー)。既定は全部消えてよい = ✦ 以外は「n MOD 外れ MOD」、同じ形の箱になるまで消去の箱を並べる -->
       <TreeKeepList v-if="keepShow && !P27" :k="k" :adds="addLabels" />
-      <p v-if="kind && !(divOn && divTargets.length < divNeed) && !fracStopNote(s.data.value, t.doc.value, item, hand)" class="text-[11px] opacity-70 pcv:truncate" :title="boxesLine">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
+      <p v-if="kind && !(divOn && divTargets.length < divNeed) && !fracStopNote(s.data.value, t.doc.value, item, hand, onlyNow)" class="text-[11px] opacity-70 pcv:truncate" :title="boxesLine">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
       <!-- 替える時は、消える箱の数を先に小さく (オーナー 10-22。1 つ戻す / Ctrl+Z で戻せる)。持ち直しは棚で別の物を押すだけ。決めるのはカードを押す -->
       <div class="flex min-h-[1lh] flex-wrap items-center gap-1.5 text-[11px]"><!-- ☑ を押すたびにこの行が出たり消えたりして窓が上下に揺れたので、1 行ぶんの高さをいつも取る (11-12 オーナー「絶対この2行のせいだろ」) -->
         <span v-if="problem && !divOn" data-tree-hand-problem class="text-[11px] text-rose-200/90">{{ tr(`この箱では打てない: ${problem}`, `Can't be used on this box: ${problem}`) }}</span>
@@ -439,7 +441,7 @@ function ok(): void {
             </label></TreeAimRows>
           </div>
           <div v-if="keepShow && !k.isRemove.value" class="mt-3 text-left"><h3 class="mb-1.5 text-[15px] font-bold text-[#f0e4c8]">{{ tr("残したい MOD", "Mods to keep") }}</h3><TreeKeepList big :k="k" /></div>
-          <p v-if="kind && !fracStopNote(s.data.value, t.doc.value, item, hand)" class="mt-2 break-words text-[12px] opacity-70">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
+          <p v-if="kind && !fracStopNote(s.data.value, t.doc.value, item, hand, onlyNow)" class="mt-2 break-words text-[12px] opacity-70">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
           <p v-if="problem" class="mt-1 break-words text-[12px] text-rose-200/90">{{ tr(`この箱では打てない: ${problem}`, `Can't be used on this box: ${problem}`) }}</p>
         </div>
         <div class="flex gap-2 border-t border-white/10 px-3 py-2">
@@ -454,7 +456,7 @@ function ok(): void {
           <h2 class="mt-1 text-[17px] font-bold text-[#f0e4c8]">{{ tr("残したい MOD", "Mods to keep") }}</h2>
           <p class="mt-1 break-words text-[12px] text-sim-dim">{{ tr("☑ の MOD が消えたら「狙いが消えた」。☑ の無い MOD は消えてもいい", "A ☑ mod removed = Target lost; unchecked mods may go") }}</p>
           <div class="mt-3"><TreeKeepList big :k="k" :adds="addLabels" /></div>
-          <p v-if="kind && !fracStopNote(s.data.value, t.doc.value, item, hand)" class="mt-2 break-words text-[12px] opacity-70">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
+          <p v-if="kind && !fracStopNote(s.data.value, t.doc.value, item, hand, onlyNow)" class="mt-2 break-words text-[12px] opacity-70">{{ tr("結果の箱", "Result boxes") }}: {{ boxesLine }}</p>
           <p v-if="problem" class="mt-1 break-words text-[12px] text-rose-200/90">{{ tr(`この箱では打てない: ${problem}`, `Can't be used on this box: ${problem}`) }}</p>
         </div>
         <div class="flex gap-2 border-t border-white/10 px-3 py-2">
@@ -467,10 +469,10 @@ function ok(): void {
       <div class="w-full max-w-sm rounded-xl border border-rose-400/60 bg-[#1d0f10] px-4 py-3 text-center">
         <p class="text-[16px] font-bold text-rose-100">{{ tr("この手以降は削除されます", "Everything after this craft will be removed") }}</p>
         <!-- 窓の数は実際に消える数 (S-57)。前の below は下の箱全部 (描かない通り抜けも) で、結果が同じ手でも n と出た (⑦ R1) -->
-        <p data-tree-hand-warn-n :data-n="goneNow" class="mt-1 break-words text-[13px] text-[#e8d8c8]">{{ tr(`続けるとこの箱から下の ${goneNow} 箱が消えます${redoNote} (1 つ戻すで戻せる)`, `Continuing removes ${boxesEn(goneNow)} below this one${redoNote} (Undo restores them)`) }}<span data-tree-hand-warn-lane class="mt-1 block empty:hidden">{{ laneNoteOf(t.doc.value, boxId, hand, kind, hitAims, null, onlyNow) }}</span><span v-if="quitC" data-tree-hand-warn-quit-note class="mt-2 block font-bold text-amber-200">{{ tr(`ほかの枠にも削減の手が ${quitC.others} つ残っています。`, quitC.others === 1 ? "1 other frame still has a Whittling craft." : `${quitC.others} other frames still have a Whittling craft.`) }}</span></p>
+        <p data-tree-hand-warn-n :data-n="goneNow" class="mt-1 break-words text-[13px] text-[#e8d8c8]">{{ tr(`続けるとこの箱から下の ${goneNow} 箱が消えます${redoNote} (1 つ戻すで戻せる)`, `Continuing removes ${boxesEn(goneNow)} below this one${redoNote} (Undo restores them)`) }}<span data-tree-hand-warn-lane class="mt-1 block empty:hidden">{{ laneNoteOf(t.doc.value, boxId, hand, kind, hitAims, null, onlyNow) }}</span><span v-if="quitC" data-tree-hand-warn-quit-note class="mt-2 block font-bold text-amber-200">{{ tr(`ほかの箱にも削減の手が ${quitC.others} つ残っています。`, quitC.others === 1 ? "1 other frame still has a Whittling craft." : `${quitC.others} other frames still have a Whittling craft.`) }}</span></p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button type="button" data-tree-hand-warn-stop class="g-btn !min-h-11 flex-1" @click="warnOpen = false">{{ tr("やめる", "Cancel") }}</button>
-          <button type="button" data-tree-hand-warn-go class="g-btn-red !min-h-11 flex-1" @click="warnOpen = false; use()">{{ quitC ? tr("この枠だけ替える", "Change this frame only") : tr("続ける", "Continue") }}</button><button v-if="quitC" type="button" data-tree-hand-warn-quit class="g-btn-red !min-h-11 basis-full" @click="warnOpen = false; armQuitAll(); use()">{{ tr(`削減を全部やめる (${quitC.frames} つの枠 → 1 つの箱)`, `Stop Whittling everywhere (${quitC.frames} frames → 1 box)`) }}</button>
+          <button type="button" data-tree-hand-warn-go class="g-btn-red !min-h-11 flex-1" @click="warnOpen = false; use()">{{ quitC ? tr("この箱だけ替える", "Change this frame only") : tr("続ける", "Continue") }}</button><button v-if="quitC" type="button" data-tree-hand-warn-quit class="g-btn-red !min-h-11 basis-full" @click="warnOpen = false; armQuitAll(); use()">{{ tr(`削減を全部やめる (${quitC.frames} つの箱 → 1 つの箱)`, `Stop Whittling everywhere (${quitC.frames} frames → 1 box)`) }}</button>
         </div>
       </div>
     </div>
