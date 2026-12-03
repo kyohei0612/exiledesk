@@ -23,7 +23,7 @@ let topicData: PatchData | null = null;
 export function setEleTopic(fromBox: boolean | null | undefined, data?: PatchData | null, aims?: readonly { anyEle?: 1 }[] | null): void {
   on = eleTopicOf(fromBox, aims);
   if (data) topicData = data;
-  setEleSinglesOff(on); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 S-10h3)
+  setEleSinglesOff(on); // 手の窓の火・冷気・雷の単体の行を出さない (D-06d ② = 案 A、シミュの口 start E15)
 }
 /** そのお題を「いずれか」で見せるか (setEleTopic と同じ決め。今のお題でないカード = 一覧・締めた日のお題のカードが使う) */
 export const eleTopicOf = (fromBox: boolean | null | undefined, aims?: readonly { anyEle?: 1 }[] | null): boolean => (fromBox === false || !!aims?.some((a) => a.anyEle));
@@ -73,7 +73,7 @@ export function eleCardTags(data: PatchData, aims: readonly { modId: string; tie
   const rows = aims.filter((a) => anyEleMod(data, a.modId)).sort((x, y) => x.tier - y.tier);
   const n = rows.length;
   if (!n) return null;
-  const title = n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で完成`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で完成", "Any one of fire / cold / lightning at this tier or better");
+  const title = n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つがそのティア以上で完成`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つがそのティア以上で完成", "Any one of fire / cold / lightning at this tier or better");
   return new Map(rows.map((a): [string, RowTag] => [a.modId, { text: eleAnyText(tr(a.ja, a.en)), replace: true, tone: "info", title }]));
 }
 

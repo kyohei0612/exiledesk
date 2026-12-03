@@ -90,8 +90,8 @@ const pick = computed({ get: () => { void stamp.value; return myTitlePick() ?? "
 /** 今週の棚: 月〜日の 7 枠。来ていない日は曜日の部位だけ出す (D-05・D-60d) */
 const WD: readonly (readonly [string, string])[] = [["月", "Mon"], ["火", "Tue"], ["水", "Wed"], ["木", "Thu"], ["金", "Fri"], ["土", "Sat"], ["日", "Sun"]];
 const slots = computed(() => week.value.map((d) => ({ ...d, label: `${tr(...WD[d.wd]!)} ${d.md}`, part: SLOT_NAMES[d.wd]! })));
-/** 今週の棚のコースのタブ (D-39i、スイッチ dailyWeekTabs): 初心者のある日が今週に 1 つでもある時だけ。最初は今日の挑戦のコース、無ければ最後に選んだコース。押しても lastCourse は書かない (見るだけ) */
-const weekTabs = computed(() => flag("dailyWeekTabs") && week.value.some((d) => hasEasy(d.t)));
+/** 今週の棚のコースのタブ (D-39i): 初心者のある日が今週に 1 つでもある時だけ。最初は今日の挑戦のコース、無ければ最後に選んだコース。押しても lastCourse は書かない (見るだけ) */
+const weekTabs = computed(() => week.value.some((d) => hasEasy(d.t)));
 const weekPicked = ref<Course | null>(null);
 const weekCourse = computed<Course>({
   get: () => (weekTabs.value ? weekPicked.value ?? viewedCourse() ?? (today.value && getTry(today.value.id) ? courseOfTry(getTry(today.value.id)) : lastCourse()) : "hard"),

@@ -23,7 +23,6 @@ import DailyRank from "./DailyRank.vue";
 import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
 import { eleTopicOf } from "./daily-ele";
 import { zeroRanked } from "./daily-score";
-import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
 /** 挑戦できない画面 (D-70 = 指の端末のスマホの画面で、横持ちの PC の画面でない間。幅では決めない) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
@@ -107,8 +106,8 @@ const action = computed(() => {
   if (two.value) return canStartAny(props.now, hasEasy(props.topic)) ? { label: tr("挑戦を始める", "Start the challenge") } : null;
   return canStartCourse(props.now, "hard") ? { label: tr("1 時間の挑戦を始める", "Start the 1 hour challenge") } : null;
 });
-/** 札の文を 2 コースの形に (D-39h、スイッチ dailyCardWords): コースごとの MOD の数と時間の行・始める前の一文はボタンの上 */
-const words = computed(() => two.value && flag("dailyCardWords"));
+/** 札の文を 2 コースの形に (D-39h): コースごとの MOD の数と時間の行・始める前の一文はボタンの上 */
+const words = two;
 const easyN = computed(() => (hasEasy(props.topic) ? props.topic.easyN ?? 0 : 0));
 /** 始める前の一文 (ボタンの上、オーナー 11-26「始めると初心者・ハードが選べ、それぞれ 1 回ずつ挑戦可能。ただし一度開始すると制限時間は止まらない」) */
 const beforeNote = computed(() => (easyN.value ? tr("始めると初心者・ハードが選べ、それぞれ 1 回ずつ挑戦可能。ただし一度開始すると制限時間は止まらない。", "When you start, you choose Beginner or Hard, and you can try each once. Once started, the clock doesn't stop.") : tr("挑戦は 1 回。ただし一度開始すると制限時間は止まらない。", "One try. Once started, the clock doesn't stop.")));
@@ -149,7 +148,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
       <!-- 締めた日・挑戦済みの人は狙いを完成形のカードで (D-37e・D-37e2)。挑戦前・挑戦中の今日のお題は伏せたまま (D-32b) -->
       <DailyAimCard v-if="cardAims" data-daily-aims ess-note :day="topic.id" :base="topic.base" :ilvl="topic.ilvl" :aims="cardAims" :quality="cardQuality" :ele="eleCard" />
       <template v-if="phone">
-        <!-- 始める前の一文はボタンの上 (D-39h、スイッチ dailyCardWords) -->
+        <!-- 始める前の一文はボタンの上 (D-39h) -->
         <p v-if="words && pcOn && !closed && !t && action" data-daily-before-note class="daily-sub daily-before-note">{{ beforeNote }}{{ tr(" 横持ちで組みます。", " You build it in landscape.") }}</p>
         <p v-if="closed" data-daily-closed class="daily-sub">{{ tr("この日は締めた。お題と順位は見られるが、挑戦はできない。", "This day is closed. You can see the challenge and ranking, but not take it.") }}</p>
         <!-- スマホの端末は PC の挑戦ボタンと同じ働きの「PC 版を表示して挑戦」(D-70c、スイッチ dailyPcView)。出せない時は今の字 -->

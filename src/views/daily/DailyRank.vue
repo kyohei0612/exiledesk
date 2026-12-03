@@ -13,7 +13,6 @@ import DailyNoteEdit from "./DailyNoteEdit.vue";
 import DailyTurnout from "./DailyTurnout.vue";
 import DailyRankTabs from "./DailyRankTabs.vue";
 import { courseOfTry, courseTopic, hasEasy, lastCourse, rememberViewed, viewedCourse, type Course } from "./daily-course";
-import { flag, type Flag } from "../../web/release-flags";
 
 const props = defineProps<{ topic: DailyTopic }>();
 /** 見ているコース (D-50k)。最初は自分の挑戦のコース、まだ始めていなければこの端末で最後に選んだコース (D-39d) */
@@ -52,8 +51,8 @@ const { busy, failed, open } = useRankRecipe();
 /** 窓を出している名前 (D-50c) と、名前を決めてから窓へ進む名前 (諦めの印は名前に置く、D-51) */
 const peekName = ref<string | null>(null);
 const nickFor = ref<string | null>(null);
-/** (D-50c ②、スイッチ peekCourse) 2 コースの日は窓と諦めをタブのコースごと: そのコースを終えた人は窓なしで開き、もう片方のコースは残る (オーナー 11-27「ア」) */
-const peekCourse = computed<Course | null>(() => (twoOn() && tabs.value && flag("peekCourse" as Flag) ? cur.value : null));
+/** (D-50c ②) 2 コースの日は窓と諦めをタブのコースごと: そのコースを終えた人は窓なしで開き、もう片方のコースは残る (オーナー 11-27「ア」) */
+const peekCourse = computed<Course | null>(() => (twoOn() && tabs.value ? cur.value : null));
 function press(name: string, me?: boolean): void {
   const still = canStillTry(props.topic.id) && (!peekCourse.value || courseOpen());
   if (me || !still) { void open(props.topic.id, name, props.topic.day, cur.value); return; }

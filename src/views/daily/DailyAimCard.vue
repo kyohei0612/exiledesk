@@ -1,6 +1,6 @@
 <!--
   DailyAimCard.vue — お題の狙いを完成形のカードで見せる (D-37e)。シミュの完成形と同じ placeWithSlots でベースに狙いを付け、段は「以上」。
-  共有の木 (useTree) には触らない (締めた日のお題・投稿のページで木を壊さない)。値は段の下限 (スイッチ dailyLowValue、D-60e2。閉じている間は段の真ん中)
+  共有の木 (useTree) には触らない (締めた日のお題・投稿のページで木を壊さない)。値はティアの下限 (D-60e2)
 -->
 <script setup lang="ts">
 import { computed } from "vue";
@@ -15,7 +15,6 @@ import type { RowTag } from "../../components/for-share/item/stage-item-row-tag"
 import { withTopicQuality } from "./daily-quality-item";
 import { withoutAutoAstrid } from "./daily-show-item";
 import { placeWithSlots } from "../simulator/tree/tree-slot-mods";
-import { flag } from "../../web/release-flags";
 import type { DailyAim } from "./daily-api";
 import DailyEssNote from "./DailyEssNote.vue";
 import DailyRuneLine from "./DailyRuneLine.vue";
@@ -33,8 +32,8 @@ const placed = computed(() => {
   // 読んだ品のフラクチャーの印 (狙いと同じ順) はそのままエンジンの口へ流す (印の付いた MOD として置くのはエンジン、画面の側で品を書き換えない)
   const fr = props.fractured;
   // 「いずれか」も狙いの数だけ置く (行ごとに「いずれかの元素耐性」の札、D-06c ④)
-  // 値は段の下限 (スイッチ dailyLowValue、D-60e2: 段に入れば下限で完成。閉じている間は段の真ん中)
-  const roll = flag("dailyLowValue") ? 0 : 0.5;
+  // 値はティアの下限 (D-60e2: ティアに入れば下限で完成)
+  const roll = 0;
   return placeWithSlots(data, props.base, props.ilvl, props.aims.map((a, i) => ({ modId: a.modId, tier: a.tier, fractured: !!fr?.[i] })), [], () => roll);
 });
 // 品質のあるお題は品にその品質と種類を載せる (カードの品質の行・品質で伸びた値がゲームの品と同じに出る、D-03d)

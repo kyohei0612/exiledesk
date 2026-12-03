@@ -1,7 +1,7 @@
 <!--
   DailyRankTabs.vue — 順位のタブ「ハード n 人」「初心者 n 人」(D-50k)。n = そのコースの挑戦の数 (D-50g と同じ数え、古いサーバーは数なし)。
   初心者のあるお題だけ DailyRank が出す。選んだコースは v-model で DailyRank へ。
-  week = 今週のお題の棚の上のタブ (D-39i、スイッチ dailyWeekTabs): 同じ形で「ハード」「初心者」の順 (スイッチ dailyWeekHardFirst、閉じている間は「初心者」「ハード」)・人数なし
+  week = 今週のお題の棚の上のタブ (D-39i): 同じ形で「ハード」「初心者」の順 (スイッチ dailyWeekHardFirst、閉じている間は「初心者」「ハード」)・人数なし
 -->
 <script setup lang="ts">
 import { tr } from "../../i18n/lang";

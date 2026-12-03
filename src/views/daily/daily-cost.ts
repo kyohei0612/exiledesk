@@ -118,7 +118,7 @@ export function qualityShort(data: PatchData, doc: TreeDoc, boxId: string, q: To
 }
 
 /**
- * 回す時に完成の箱へ着いた人の品を見る物差し (D-35b ④。シミュの回しの口 doneOk = S-05b へ渡す)。
+ * 回す時に完成の箱へ着いた人の品を見る物差し (D-35b ④。シミュの回しの口 doneOk = start A6 へ渡す)。
  * お題の狙いを段の下限まで全部持つ人だけ完成に数え、足りない人はその箱の失敗と同じ数え (そこで終わり・費用は合計に入る)。
  * 完成の精査 (missingAims) は箱の見本の品 1 つを見るので、見本は満たすが着く人の一部は満たさない箱 (最後の手の ☑ の段がお題より緩い時など) を回す所で受ける。
  * 挑戦の画面 (DailyPlay の treeRunRig) と 16:00 の検算 (runCost) が同じここを呼ぶ。日の門 (NEW_JUDGE_FROM) より前の日のお題は undefined = 今までどおり全員完成

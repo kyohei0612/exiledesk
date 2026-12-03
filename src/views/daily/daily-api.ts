@@ -339,7 +339,7 @@ export async function giveUpTry(id: string, want?: Course): Promise<boolean> {
   const a = auth();
   if (!a) return false;
   // 2 コース (D-39f ⑤): 今の挑戦が終わっていなければそのコース、終わっていればまだ挑んでいないコース (サーバーが選ぶ)
-  // want = 順位のタブのコース (D-50c ②、スイッチ peekCourse): そのコースだけを諦めにする
+  // want = 順位のタブのコース (D-50c ②): そのコースだけを諦めにする
   const cur = act(id), course = twoOn() && want ? want : twoOn() && cur && !tryOver(cur) ? (cur.course ?? "hard") : null;
   const r = await call<(DailyTry & { error?: undefined }) | { ended?: undefined; error: string }>("/daily/giveup", { ...a, id, ...(course ? { course } : {}) });
   if (!r?.ended) return false;

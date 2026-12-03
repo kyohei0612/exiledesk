@@ -10,7 +10,7 @@ import { giveUpTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import type { Course } from "./daily-course";
 
-/** course = 順位のタブのコース (D-50c ②、スイッチ peekCourse)。その時はそのコースだけを諦めにし、文もコースの名前で言う */
+/** course = 順位のタブのコース (D-50c ②)。その時はそのコースだけを諦めにし、文もコースの名前で言う */
 const props = defineProps<{ id: string; name: string | null; course?: Course | null }>();
 const emit = defineEmits<{ close: []; done: [] }>();
 const failed = ref(false);

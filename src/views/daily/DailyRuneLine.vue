@@ -9,12 +9,11 @@ import { tr } from "../../i18n/lang";
 import { craftStage as s } from "../../state/craft-stage";
 import { RUNES } from "../../services/craft-stage/stage-runes";
 import { requiredRunes } from "../../services/simulator/sim-engine/start-fracture";
-import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ base: string; ilvl: number; aims: ReadonlyArray<{ modId: string; tier: number }> }>();
 const names = computed((): string[] => {
   const data = s.data.value;
-  if (!data || !flag("dailyRuneLine") || !props.aims.length) return [];
+  if (!data || !props.aims.length) return [];
   return requiredRunes(data, props.base, props.ilvl, props.aims.map((a) => ({ modId: a.modId, tier: a.tier })))
     .filter((x) => x.why === "rune-mod")
     .map((x) => tr(RUNES[x.en]?.ja ?? x.en, x.en));

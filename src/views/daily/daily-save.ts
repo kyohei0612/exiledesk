@@ -22,7 +22,7 @@ export function dailyRecipeName(topic: DailyTopic): string {
   return tr(`デイリー ${md} ${topic.baseJa}`, `Daily ${md} ${topic.base}`);
 }
 
-/** 保存した直後の印 (S-03b と同じく、次に木を変えるまで残す)。どの挑戦の木を保存したかの打ち方 */
+/** 保存した直後の印 (view A13 と同じく、次に木を変えるまで残す)。どの挑戦の木を保存したかの打ち方 */
 export const dailySavedNow = ref<string | null>(null);
 
 /** 写しを 1 つ足す。もう一度押せばもう 1 つ (前の写しは上書きしない) */
