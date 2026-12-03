@@ -42,7 +42,7 @@ interface Snapshot {
   itemLevel: number;
   /** 工程があれば手順 JSON、無ければ null (ベースだけ選んだ所) */
   plan: CraftStagePlan | null;
-  /** 工程が無く、札のとおりに置いた始めの状態だけある時 (S-211c、シミュの「エミュで試す」の直後) */
+  /** 工程が無く、札のとおりに置いた始めの状態だけある時 (view G5、シミュの「エミュで試す」の直後) */
   start?: StartSpec;
 }
 

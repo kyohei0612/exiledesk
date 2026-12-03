@@ -8,7 +8,7 @@ export interface RowTag {
   replace?: boolean;
   /** replace の名前の字を行の元の色 (MOD の青など) のままにする (tone の色を付けない。U-10c、シミュの完成形の段の幅の札) */
   keepColor?: boolean;
-  /** true なら行の左の札を側の字だけにする (段の数を出さない。「P 外れ MOD」、未発現の行と同じ形。シミュの外れ MOD の行、S-82b) */
+  /** true なら行の左の札を側の字だけにする (段の数を出さない。「P 外れ MOD」、未発現の行と同じ形。シミュの外れ MOD の行、view C7) */
   noTier?: boolean;
   /** 行の左の札の段の字を替える (「P4 以下」の「4 以下」。シミュの低い段の狙いの行、S-33g ④) */
   tierNo?: string;

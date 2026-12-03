@@ -20,72 +20,72 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "essFamilyRows",
   // 0.1.856 MOD 一覧の見た目 U-12r2・U-12q2 (modJumpHint2)・シミュの木の外れでも名前のままオレンジ S-33e3 (simFamily、12-03 に片付けてスイッチを外した)・「打てない」の箱をハズレを付けた手の横に S-33e2 ① (clashAtCause)。オーナー 12-02「見た目おｋ全部」「出して」、ブラック 245
   "modJumpHint2", "clashAtCause",
-  // 0.1.855 MOD 一覧の検索欄を外して案内 U-12r (modJumpHint)・MOD 名の札を同一ファミリーに U-12q (modSameFamily)・アイテムの札の値の幅を値の直後に U-10e (modRangeInline)・シミュの木を縮めた時のスタートの箱 S-71b3 (startFarFit)・デイリーの順位のレシピを開いただけでは保存しない D-50b (dailyRecipePeek)・デイリーのコースを前回の方で開く D-39k (dailyCourseMemo)。オーナー 12-02「出して」、ブラック 242
-  "modJumpHint", "modSameFamily", "modRangeInline", "startFarFit", "dailyRecipePeek", "dailyCourseMemo",
+  // 0.1.855 MOD 一覧の検索欄を外して案内 U-12r (modJumpHint)・MOD 名の札を同一ファミリーに U-12q (modSameFamily)・アイテムの札の値の幅を値の直後に U-10e (modRangeInline)・シミュの木を縮めた時のスタートの箱 run F10 (startFarFit)・デイリーの順位のレシピを開いただけでは保存しない D-50b (dailyRecipePeek)・デイリーのコースを前回の方で開く D-39k (dailyCourseMemo)。オーナー 12-02「出して」、ブラック 242
+  "modJumpHint", "modSameFamily", "modRangeInline", "dailyCourseMemo", // (startFarFit・dailyRecipePeek は道が無く 12-03 に名前を消した)
   // 0.1.852 MOD 一覧の特殊な出どころに絵と色・区切りの見出しを大きく U-12p (modSource)。オーナー 12-01「おｋ」「これだしていいｙ」
   "modSource",
   // 0.1.849 シミュの木で、狙いで埋まった品にエッセンス / 合金を打って狙いが入れ替わった時、付いた MOD を狙いとして数える S-29 (essenceGot、要望 68b12174・0a4d8bf7)。オーナー 11-30「しゅうせいごだして」
-  "essenceGot",
+  // (この行のスイッチ essenceGot は道が無く 12-03 に名前を消した)
   // 0.1.846 シミュの木の上の帯の並べ直し S-94k3 ④ (runBarB、0.1.845 で出し忘れ)。オーナー 11-29「帯はB」
   "runBarB",
   // 0.1.845 デイリーの挑戦の画面の上の形 B D-40c (dailyTopB)・シミュの木の上の帯「鍛冶場の火」S-94n・U-86 (simForge)・シミュの木の箱の仕上げ S-28n ④・S-142s3 (backAll・boxHandOff)・MOD 一覧の窓のルーンの札に ON / OFF U-12n (runeMix)。オーナー 11-28「おk 入れて」・11-29「UI一旦入れようか」「おk 両方入れて」・11-29 夜「おｋ」「まぁいいだろ　出して」
   "dailyTopB", "simForge", "backAll", "boxHandOff", "runeMix",
-  // 0.1.842 シミュの木で骨の手の発現のさせ方が違えば別の手と見る S-51d3 (veilSame、要望 3f7043fc ichiha さん)。オーナー 11-29「UI系はまったく見てないから先に修正系だしておｋ」、ブラック 202
+  // 0.1.842 シミュの木で骨の手の発現のさせ方が違えば別の手と見る box E9 (veilSame、要望 3f7043fc ichiha さん)。オーナー 11-29「UI系はまったく見てないから先に修正系だしておｋ」、ブラック 202
   "veilSame",
-  // 0.1.841 シミュの当たりの箱も外れの付き方で分ける S-60e2 ② (hitWay、やふさんの要望 7245e087)・最終チェックを未設定の間も押せない形で S-192 ③ (finalLock、シミュとデイリー)。オーナー 11-28「出して」、ブラック 201
-  "hitWay", "finalLock",
+  // 0.1.841 シミュの当たりの箱も外れの付き方で分ける S-60e2 ② (hitWay、やふさんの要望 7245e087)・最終チェックを未設定の間も押せない形で end A7 ③ (finalLock、シミュとデイリー)。オーナー 11-28「出して」、ブラック 201
+  // (この行のスイッチ hitWay・finalLock は道が無く 12-03 に名前を消した)
   // 0.1.839 シミュの帯の 2 行目を最終チェック〜白紙の 1 列の組に S-94k3 (barOne)・上のタブでエミュ・シミュを最初から U-27・U-28・M-03 (tabFresh)・デイリーのお題の完成形のカードの下に刺すルーンの 1 行 D-37e4 (dailyRuneLine)。オーナー 11-28「修正やから終わったら出して」、ブラック 198
-  "barOne", "tabFresh", "dailyRuneLine",
-  // 0.1.837 シミュの 2 周目の要確認を 1 つに・「2 周目はここから」の札 S-201g ⑥⑦ (lapTwo)・狙いが低いティアで付いた時の行き先の箱 S-33g ①④ (lowTierBranch)・予測不可のカードから不具合を送る S-72h (oddSend)・デイリーの X シェアを順位のスコアで D-38 (dailyShareScore)・消去の自動の戻りと戻る枝を分けて描く S-28n・S-201g ⑧ (annulBack)・同じ中身の完成の箱を前へまとめる S-51h (hitJoin)・1 人目無しのヨーイドン S-72d2 (readyGo)。オーナー 11-29「だして」、ブラック 196
-  "lapTwo", "lowTierBranch", "dailyShareScore", "annulBack", "hitJoin", "readyGo",
-  // 0.1.836 シミュの削減周り = 木を開き直しても削減の結果の箱を作り直す S-65c8 (whittleRefill)・発現させた置き石をほかの狙いと同じに S-27e2・S-33 (revealKeep、要望 497b2edc)・削減の手前の枠の比べる相手に行き先の札 S-65c9 (whittleGone)・倍率の道具をミニマップの枠の下に・最初は閉じる S-78f3 (mapBelow)。オーナー 11-28 深夜「札おｋ」「出せる奴だしておｋ」、ブラック 195
+  "tabFresh", "dailyRuneLine", // (barOne は道が無く 12-03 に名前を消した)
+  // 0.1.837 シミュの 2 周目の要確認を 1 つに・「2 周目はここから」の札 S-201g ⑥⑦ (lapTwo)・狙いが低いティアで付いた時の行き先の箱 S-33g ①④ (lowTierBranch)・予測不可のカードから不具合を送る S-72h (oddSend)・デイリーの X シェアを順位のスコアで D-38 (dailyShareScore)・消去の自動の戻りと戻る枝を分けて描く S-28n・S-201g ⑧ (annulBack)・同じ中身の完成の箱を前へまとめる end C5 (hitJoin)・1 人目無しのヨーイドン run C5 (readyGo)。オーナー 11-29「だして」、ブラック 196
+  "lapTwo", "dailyShareScore", "annulBack", "hitJoin", // (lowTierBranch・readyGo は道が無く 12-03 に名前を消した)
+  // 0.1.836 シミュの削減周り = 木を開き直しても削減の結果の箱を作り直す box G19 (whittleRefill)・発現させた置き石をほかの狙いと同じに S-27e2・hand F13 (revealKeep、要望 497b2edc)・削減の手前の枠の比べる相手に行き先の札 box G16 (whittleGone)・倍率の道具をミニマップの枠の下に・最初は閉じる view A3 (mapBelow)。オーナー 11-28 深夜「札おｋ」「出せる奴だしておｋ」、ブラック 195
   "whittleRefill", "revealKeep", "whittleGone", "mapBelow",
-  // 0.1.835 貼り付けで積み上げた元素耐性の行を読み、完成の判定を狙いと MOD の 1 対 1 に S-08l・E-73a (eleStack)・デイリーの 2 コースの日の順位の窓と諦めをコースごとに D-50c2 (peekCourse、要望 7691bc31)。オーナー 11-28「1おｋ」「おｋ」「出して」、ブラック 194
+  // 0.1.835 貼り付けで積み上げた元素耐性の行を読み、完成の判定を狙いと MOD の 1 対 1 に start D6・E-73a (eleStack)・デイリーの 2 コースの日の順位の窓と諦めをコースごとに D-50c2 (peekCourse、要望 7691bc31)。オーナー 11-28「1おｋ」「おｋ」「出して」、ブラック 194
   "eleStack", "peekCourse",
   // 0.1.834 デイリーの挑戦の 50 人回し・試走も作業員で手分け (場の鍵の日のお題だけ) S-71i ⑤ (dailyWorkers)。オーナー「アで　出して」、ブラック 193
-  "dailyWorkers",
+  // (この行のスイッチ dailyWorkers は道が無く 12-03 に名前を消した)
   // 0.1.832 シミュの 100 人回しと試走を作業員 (Web Worker) で手分け S-71i (runWorkers)。オーナー 11-28「ツリーの軽くなる確認まだ？　出して欲しいんだけど」、ブラック 191
   // (この行のスイッチ runWorkers は 12-01 に分かれ道ごと片付けた)
-  // 0.1.831 シミュの木を狭い窓で開いた時に右の列が木を潰さない S-94hx2 (narrowTree)・元素耐性の繰り返し狙いと複数選択の一言・注意の帯を消す S-22h (orAimNote)・要確認の箱の札を枠の右の外に S-201 ④ (confirmTagIn)・縮める時の箱の中のボタンの大きさを縮め終わってから 1 回 S-71b ㉔ (zoomSettle)。オーナー 11-28「出しておk」、ブラック 191
+  // 0.1.831 シミュの木を狭い窓で開いた時に右の列が木を潰さない S-94hx2 (narrowTree)・元素耐性の繰り返し狙いと複数選択の一言・注意の帯を消す hand C13 (orAimNote)・要確認の箱の札を枠の右の外に end A11 ④ (confirmTagIn)・縮める時の箱の中のボタンの大きさを縮め終わってから 1 回 run F11 ㉔ (zoomSettle)。オーナー 11-28「出しておk」、ブラック 191
   // (この行のスイッチ narrowTree・orAimNote・confirmTagIn・zoomSettle は 12-01 に分かれ道ごと片付けた)
-  // 0.1.830 デイリーの初心者で 1 時間何もしていない人を挑戦中に数えない D-50g2 (dailyIdle)・シミュの 100 人回しの止まりのカードを見出しと直し方だけに S-72h (stopShort)・木の拡大縮小を軽く S-71b ㉕ (treeNoHas、tree-side-has.css を消し CSS の印を :root に戻した)。オーナー 11-28「軽くする奴は見た目のやつやないから終わり次第だして」、ブラック 190
+  // 0.1.830 デイリーの初心者で 1 時間何もしていない人を挑戦中に数えない D-50g2 (dailyIdle)・シミュの 100 人回しの止まりのカードを見出しと直し方だけに S-72h (stopShort)・木の拡大縮小を軽く run F11 ㉕ (treeNoHas、tree-side-has.css を消し CSS の印を :root に戻した)。オーナー 11-28「軽くする奴は見た目のやつやないから終わり次第だして」、ブラック 190
   "dailyIdle", // (stopShort・treeNoHas は 12-01 に分かれ道ごと片付けた)
-  // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに S-201 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188 (dailyBoxDraw は 11-30 に分かれ道ごと片付けた)
-  "goneTag", "goneMiss", "foldLate", "confirmOne", "catBackQ", "seedMiss", "stopConfirm", "dailyEasyExact", "dailyWeekHardFirst",
-  // 0.1.828 シミュの木で同じ MOD 2 つの残したい MOD を ①② で S-27g・S-60 (dualMod)・MOD の 1 行の後ろに段の幅を全部の画面で U-10d (modLine)・次に打つ手の窓に「完成」 S-145i (handDone)。オーナー 11-27「だして」「一緒に」、ブラック 186 (dualMod・modLine・handDone は 11-30 に分かれ道ごと片付けた)
-  // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に S-201 ④・S-72g (checkCard)・(付け方を選んだら段の表を閉じるを全部の画面で U-12m の pickClose は 11-29 に分かれ道ごと片付けた)。オーナー 11-27「出しておｋ」、ブラック 186
-  "checkCard",
-  // 0.1.825 シミュのアイテムレベルの適正を狙いの一番上のティアで S-01d (ilvlTop)・エミュの次の手で狙うにエッセンス M-31b (aimEssence)・デイリーのお題の札を 2 コースの形に D-39h (dailyCardWords)・今週のお題に初心者 / ハードのタブ D-39i (dailyWeekTabs)・木のスタートの箱を縮めても押せる S-12g (startFar)・ベースの始め方を選ぶ S-13d (startBaseWay)・取引所で探す時にレアリティも S-75c (tradeRarity)。startFar・startBaseWay の FLAGS の行は 11-27 に足した (fed24bc57)。オーナー 11-26 夜「おｋ出して」、ブラック 184 (tradeRarity は 11-29 に分かれ道ごと片付けた)
-  "ilvlTop", "dailyCardWords", "dailyWeekTabs", "startFar", "startBaseWay",
+  // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに end A11 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188 (dailyBoxDraw は 11-30 に分かれ道ごと片付けた)
+  "goneMiss", "foldLate", "dailyEasyExact", "dailyWeekHardFirst", // (goneTag・confirmOne・catBackQ・seedMiss・stopConfirm は道が無く 12-03 に名前を消した)
+  // 0.1.828 シミュの木で同じ MOD 2 つの残したい MOD を ①② で hand D14・S-60 (dualMod)・MOD の 1 行の後ろに段の幅を全部の画面で U-10d (modLine)・次に打つ手の窓に「完成」 end B4 (handDone)。オーナー 11-27「だして」「一緒に」、ブラック 186 (dualMod・modLine・handDone は 11-30 に分かれ道ごと片付けた)
+  // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に end A11 ④・S-72g (checkCard)・(付け方を選んだら段の表を閉じるを全部の画面で U-12m の pickClose は 11-29 に分かれ道ごと片付けた)。オーナー 11-27「出しておｋ」、ブラック 186
+  // (この行のスイッチ checkCard は道が無く 12-03 に名前を消した)
+  // 0.1.825 シミュのアイテムレベルの適正を狙いの一番上のティアで S-01d (ilvlTop)・エミュの次の手で狙うにエッセンス M-31b (aimEssence)・デイリーのお題の札を 2 コースの形に D-39h (dailyCardWords)・今週のお題に初心者 / ハードのタブ D-39i (dailyWeekTabs)・木のスタートの箱を縮めても押せる S-12g (startFar)・ベースの始め方を選ぶ S-13d (startBaseWay)・取引所で探す時にレアリティも run D18 (tradeRarity)。startFar・startBaseWay の FLAGS の行は 11-27 に足した (fed24bc57)。オーナー 11-26 夜「おｋ出して」、ブラック 184 (tradeRarity は 11-29 に分かれ道ごと片付けた)
+  "dailyCardWords", "dailyWeekTabs", // (ilvlTop・startFar・startBaseWay は道が無く 12-03 に名前を消した)
   // 0.1.824 デイリーの回す人数を 11-27 のお題から 50 人に D-58e (dailyFifty)。オーナー 11-26「明日から乱数一緒なら50人にしようか100人だとPCが死ぬ」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
-  // 0.1.822 指の端末で木の箱の下の ＋ を押しやすく S-147q (plusTap)。オーナー 11-26「OK」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
-  // 0.1.821 シミュの削減の外れの差し替えで骨の段の下限を持ち回る S-65c6 (whittleBoneFloor)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
+  // 0.1.822 指の端末で木の箱の下の ＋ を押しやすく layout I19 (plusTap)。オーナー 11-26「OK」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
+  // 0.1.821 シミュの削減の外れの差し替えで骨の段の下限を持ち回る box G6 (whittleBoneFloor)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182 (この行のスイッチは 11-30 に分かれ道ごと片付けた)
   // 0.1.820 シミュの削減の外れの差し替えで置き石を替えない S-65b ③ (whittleStone)。オーナー 11-26「バグだから修正次第OKでいいよ」、ブラック 182 (この行のスイッチは 11-28 に分かれ道ごと片付けた)
   // 0.1.819 シミュの発現で選ぶ骨の手で発現した冒涜の MOD を外れの付き方に数えない S-60e2 (veilWay)。オーナー 11-26「修正分出しておけ」、ブラック 182 (この行のスイッチは 11-28 に分かれ道ごと片付けた)
   // 0.1.818 シミュの狙いが消えた結果で完成形の段より下に付き直した狙いも消えた鍵に数える S-27d (ア) (lostTierDrop)。オーナー 11-26「修正分出しておけ」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
   // 0.1.817 シミュの削減の手前の枠の外れの MOD レベルの幅を高貴・フラクチャーなどの後も持ち回る S-65c ②b (whittleFrameBound)。オーナー 11-26「修正分出しておけ」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
-  // 0.1.816 (デイリーの 2 コース D-39e〜D-39g の dailyTwo は 11-29 に分かれ道ごと片付けた)・シミュの木のエッセンスの MOD を名前で出し ☑ したら削減の比べる相手に S-33c・S-65c ④ (essKeep)。オーナー 11-26「おけ、それ完了後見た目OKとしてリリースで」「絵の見た目OK」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
-  // 0.1.814 シミュの側のお告げの削減も外れの MOD レベルで分ける S-65c7 ① (whittleSideLv)・削減の外れに完成形の狙いを入れない S-65b ⑤ (whittleGoalJunk)・削減の外れの割合を「いずれか」の結びで S-65b ⑤ (whittleFirstLv)・完成形の耐性フラックスを「付ける ⌄」から、木のフラックスはほかの手と同じ S-31k ①③・S-31h ⑤⑥ (fluxBtn)。オーナー 11-26「たてて」、ブラック 180 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
-  // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め S-196l・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare) (デイリーの 100 人回しの運を品の場 × 手で D-58d の dailyField は 11-29 に片付けた)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
-  "dailyLowValue", "sameSmpOnce", "beforeOnce", "sideOnce", "foldPre", "effectMemo", "pageWOnce", "rowsOnce", "wayFast", "outsShare", "goalLowValue",
-  // 0.1.812 シミュの完成形に耐性フラックス S-31k (goalFlux)・手の札の札を下の 1 行へ S-142s2 (backUnder)・スマホの縦の案内の間は組まない U-53d2b (guideBuildLater)・スマホの木の重さ U-53d2・S-09c2・S-196k (guideNoTree・paneHold・guideTiltStop・busySpin)・デイリーの初心者コース D-39 (dailyEasy)。オーナー 11-26「だして」、ブラック 177
+  // 0.1.816 (デイリーの 2 コース D-39e〜D-39g の dailyTwo は 11-29 に分かれ道ごと片付けた)・シミュの木のエッセンスの MOD を名前で出し ☑ したら削減の比べる相手に hand G2・S-65c ④ (essKeep)。オーナー 11-26「おけ、それ完了後見た目OKとしてリリースで」「絵の見た目OK」、ブラック 181 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
+  // 0.1.814 シミュの側のお告げの削減も外れの MOD レベルで分ける box G3 ① (whittleSideLv)・削減の外れに完成形の狙いを入れない S-65b ⑤ (whittleGoalJunk)・削減の外れの割合を「いずれか」の結びで S-65b ⑤ (whittleFirstLv)・完成形の耐性フラックスを「付ける ⌄」から、木のフラックスはほかの手と同じ S-31k ①③・S-31h ⑤⑥ (fluxBtn)。オーナー 11-26「たてて」、ブラック 180 (この行のスイッチは 11-29 に分かれ道ごと片付けた)
+  // 0.1.813 シミュのフラックスで低ティアの MOD を続けて組む S-31h ⑤ (fluxLow)・デイリーの完成形の数値を段の下限で D-60e2 (dailyLowValue)・スマホの木を組む重さの詰め run F11・U-53d3 (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・pageWOnce・rowsOnce・wayFast・outsShare) (デイリーの 100 人回しの運を品の場 × 手で D-58d の dailyField は 11-29 に片付けた)・シミュの完成形の札の数値を段の下限で S-202 ② (goalLowValue)。オーナー 11-26「削減以外出しておけ」、ブラック 179
+  "dailyLowValue", // (sameSmpOnce・beforeOnce・sideOnce・foldPre・effectMemo・rowsOnce・wayFast・outsShare・goalLowValue は道が無く、pageWOnce は分かれ道ごと片付けて 12-03 に名前を消した)
+  // 0.1.812 シミュの完成形に耐性フラックス S-31k (goalFlux)・手の札の札を下の 1 行へ S-142s2 (backUnder)・スマホの縦の案内の間は組まない U-53d2b (guideBuildLater)・スマホの木の重さ U-53d2・start A5・run F4 (guideNoTree・paneHold・guideTiltStop・busySpin)・デイリーの初心者コース D-39 (dailyEasy)。オーナー 11-26「だして」、ブラック 177
   // (この行のスイッチ goalFlux・backUnder・guideBuildLater・guideNoTree・paneHold・busySpin は 12-01 に分かれ道ごと片付けた。guideTiltStop も)
-  // 0.1.811 シミュの木を完成の印が無くても組んだ枝のまま描く S-142n4b (builtShow)・100 人回すの間は中止を動かさない S-70e ③ (runHold)・(768 の境をやめ画面の形を 1280 の 1 本に U-53e の twoOnly は 11-29 に分かれ道ごと片付けた)・帯の右の組の固定 S-94k2 (barRight)。オーナー 11-26「それ出しておk完了にしちゃおう」「あってる」、ブラック 175
-  "barRight",
-  // 0.1.809 シミュの木の戻りの箱を手の札に畳む S-142s・S-51g (backFold)・深淵のエッセンスの紋章の側違いを 2 枝に S-60 (markSide)。オーナー 11-25「見た目おｋ」「なら出して」、ブラック 174
+  // 0.1.811 シミュの木を完成の印が無くても組んだ枝のまま描く view D14 (builtShow)・100 人回すの間は中止を動かさない S-70e ③ (runHold)・(768 の境をやめ画面の形を 1280 の 1 本に U-53e の twoOnly は 11-29 に分かれ道ごと片付けた)・帯の右の組の固定 S-94k2 (barRight)。オーナー 11-26「それ出しておk完了にしちゃおう」「あってる」、ブラック 175
+  // (この行のスイッチ barRight は道が無く 12-03 に名前を消した)
+  // 0.1.809 シミュの木の戻りの箱を手の札に畳む end A2・S-51g (backFold)・深淵のエッセンスの紋章の側違いを 2 枝に S-60 (markSide)。オーナー 11-25「見た目おｋ」「なら出して」、ブラック 174
   // 0.1.807 シミュの木の兄弟の重ねで後ろの枠が深い時は重ねない S-28h ④ (sibDeeper)。オーナー 11-25「ア」「見た目おｋ」「出して」、ブラック 173
-  // 0.1.806 シミュの狙いの段を 1 つずつ外す S-38c ③ (tierSkip)・スタートの格と外れ MOD S-12c・S-12d・S-12e (startShape)。オーナー 11-25「見た目おｋ」「5 つとも OK」「出し待ち出して」、ブラック 173
-  // 0.1.805 シミュの枝不足 S-60e2・S-201f (wayBranch)・シミュのジュエルを灰色・選べない S-12f・U-16 (jewelLock)・返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む U-36 (replySignal)。オーナー 11-25「不足枝おｋ」「ジュエルおｋ」「返事だけの道おｋ」「出して」、ブラック 172
+  // 0.1.806 シミュの狙いの段を 1 つずつ外す hand C15 ③ (tierSkip)・スタートの格と外れ MOD start H5・start H6・S-12e (startShape)。オーナー 11-25「見た目おｋ」「5 つとも OK」「出し待ち出して」、ブラック 173
+  // 0.1.805 シミュの枝不足 S-60e2・S-201f (wayBranch)・シミュのジュエルを灰色・選べない start C9・U-16 (jewelLock)・返事の合図を別サイト signal.exiledesk.com/reply.txt からも読む U-36 (replySignal)。オーナー 11-25「不足枝おｋ」「ジュエルおｋ」「返事だけの道おｋ」「出して」、ブラック 172
   // 0.1.804 シミュの予期せぬ狙いのカードを「予測不可」・茶色に S-33e ⑨ (unpredict)・止まりカード・押すとその箱へ・「不具合を送る」S-72h (stopCard)。オーナー 11-25「見た目おｋ」「止まりカード見た目おｋ」「出して」、ブラック 171
   // 0.1.789 チュートリアルを画面から隠す T-40 (tutHide、オーナー 11-24「見た目おｋ」「入ったら出して」)。ブラック 161 (この行のスイッチは 11-28 に分かれ道ごと片付けた)
   // 0.1.786 デイリーの挑戦の木を最初から 3 本・提出で木を選ぶ D-33b (dailyTrees、オーナー 11-23「出しておｋ3つ」)。ブラック 159
   // 0.1.774 シミュの木の並べ (trunkShallow〜busMidTag)・カタリストの札・消去の畳み・いずれか 2 本の番号 (eleNoMark)・倍率 50% (openHalf)・デイリーの写し (dailyPastKeep)・デイリーのいずれか (dailyEleAll・dailyEleReason)。オーナー 11-23「済んだらリリースでおｋ」、ブラック 150。fracture3 は入れない
-  // 0.1.751 格の持ち替えで下を残す・お告げの引き継ぎ (S-57d2)・いずれかの元素耐性の結び (S-10h2)・完成形の冒涜 (E-60c)・止まりの 1 行 (S-72f)・当たりを側ごとの箱に (S-65e)・フラクチャー後のカオス (S-10g)・削減の枝 (S-65c6・S-190d2)・兄弟枠 (S-190d)・完成見本の段の札 (S-78h)・隠れた行き先の手の札 (S-142n2)。オーナー 11-18「だして」、ブラック 135
+  // 0.1.751 格の持ち替えで下を残す・お告げの引き継ぎ (S-57d2)・いずれかの元素耐性の結び (S-10h2)・完成形の冒涜 (E-60c)・止まりの 1 行 (S-72f)・当たりを側ごとの箱に (S-65e)・フラクチャー後のカオス (start E14)・削減の枝 (box G6・run E14)・兄弟枠 (S-190d)・完成見本の段の札 (view A6)・隠れた行き先の手の札 (view D15)。オーナー 11-18「だして」、ブラック 135
   // 0.1.718 デイリーの完成の判定 (値の下限・完成を押した時に比べる、11-13 のお題から)・完成の仕組みの注意書き・エミュから「デイリーに投稿 →」・投稿の中のエミュは別の品・投稿を止めるのは MOD の数が足りない時だけ・貼った品の 2 行で 1 つの MOD・無限のエッセンスの手の窓・縮めた木の写しの窓・開き直しの決めの写し・クラフト箱の知らせの品の絵と貼った文の控え (オーナー 11-12「全部実装終わったら出していいよリリース今やってるやつ」、ブラック 90 の合図)
   // 0.1.773 デイリーの忍者産のお題の火・冷気・雷耐性を「いずれかの元素耐性」で狙う・数える D-06c (オーナー 11-20 夜「おk 出して」、ブラック 143)
   // 0.1.798 デイリーの 100 人回しの運を箱の名前でなく手の道筋で決める D-58b (オーナー 11-25「デイリー出して新しいやり方で回してみて」、ブラック 166)
   // 0.1.800 デイリーの箱の投稿で「聖別あり難易度」= フラクチャーできない MOD を 1 つまで選べる D-14f・D-03g (オーナー 11-25「おｋ　その形で」「出して」、ブラック 168)
-  // 0.1.802 シミュの最終チェックの刺し忘れの窓 S-201d・S-201e / 止まりの窓と要確認 S-33e ⑧・S-201 ③ / 木の同じ枠 S-51d・S-60e / 当たりの箱を畳まない S-142s / 兄弟を 1 本に S-190d・S-28h ④ (オーナー 11-25「よしだそうか」、ブラック 169)
+  // 0.1.802 シミュの最終チェックの刺し忘れの窓 S-201d・run B5 / 止まりの窓と要確認 S-33e ⑧・end A11 ③ / 木の同じ枠 S-51d・S-60e / 当たりの箱を畳まない end A2 / 兄弟を 1 本に S-190d・S-28h ④ (オーナー 11-25「よしだそうか」、ブラック 169)
   // 0.1.803 シミュの木の同じ中身の箱は 1 回だけ描く・同じ枠を 2 つ指す時は線 2 本 (水色・緑) S-51g (オーナー 11-25「出して　合格」、ブラック 170)
 ]);
 

@@ -75,14 +75,15 @@
 | 分かれ目 (打たずに分ける) | Split (Split without crafting) |
 | 戻り先 | Returns to (札は return tag) |
 | 完成 / 完成にする | Done / Mark done |
-| 精査 (ルート精査) | Check (Check route) |
+| 最終チェック (前の「精査」「ルート精査」「穴チェック」は使わない。sim-dict ⑧) | Final check |
 | 回す / N 人回す / 回している | Run / Run N / Running (「Play」は使わない) |
 | 止まり / 打ち止め | stuck / capped |
-| 欲しい MOD のメモ | wanted mods memo (見出しは Notes) |
+| この箱のメモ / メモを消す (メモは文だけ。前の「欲しい MOD のメモ」の欄は外した) | Note for this box / Delete note |
 | カオスオーブで振り直し続ける (前の「カオススパム」、10-27 オーナー「スパムとかっていうけどそういうのいらない」) | reroll with Chaos Orbs (「chaos spam」は使わない) |
 | 触媒のお告げ (= 触媒の高貴のお告げ) | Omen of Catalysing Exaltation (poe2db、items-ja-poe2db.json)。「Catalysing omen」と縮めない |
 | 区切りの「・」 | 英語は ", " |
-| 未設定 (回すのを止める足りない所。前の「穴」「要確認」は使わない、11-08) / 未設定 N つ / 未設定は無かった | Unset / N unset / Nothing unset (「hole」「gap」は箱には使わない。操作の名前は「最終チェック = Final check」) |
+| 未設定 (回すのを止める足りない所。前の「穴」は使わない、11-08) / 未設定 N 個 / 未設定が N 個残っている / 未設定は無かった | Unset / N unset / N unset left / Nothing unset (「hole」「gap」は箱には使わない。操作の名前は「最終チェック = Final check」) |
+| 要確認 (最終チェックで初めて分かる止まり・輪。未設定とは別、sim-dict ⑧) / 要確認 N | to review / N to review。古い木の読めなかった所の印は「読めなかった所」で、要確認と呼ばない |
 | 止まりの訳の要約 (止まった人の 1 行。tree-run の STOP、11-08) | 文の形をそろえる: 次の手が決まっていません = No next step yet / 打てません = Can't use the craft / N 回打っても当たりません = No hit in N tries / この結果の行き先がありません = No box for this result / 行き先と中身が違います = The next box holds a different item / 戻り先と中身が違います = The return target holds a different item / 戻れる箱がありません = No box to return to / 戻りがぐるぐる回っています = The returns go round in a loop / 分かれ目のどの行にも合いません = No split row matches / 行き先の箱がありません = The next box is missing |
 | 詳しく (要約の下で開く詳しい文) | Details (チュートリアルの開く所だけは More) |
 | サイトの不具合 (人が組んだのに木の途中で出る未設定。要望へ促す) | site bug (「サイトの不具合です」= This is a site bug) |

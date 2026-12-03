@@ -127,7 +127,7 @@ const dropClose = (): void => closeTurned(fallback, true, outGo.value ?? undefin
   <!-- 端末を倒した直後の幕 (並べ直しの途中を見せない。落ち着いたら薄く消す) -->
   <Transition name="turn-curtain">
     <div v-if="settling" class="turn-curtain" aria-hidden="true" data-turn-curtain>
-      <!-- (S-196k) 回る輪と「読み込み中…」。輪は transform で回すので、頁の作り直しで主の処理が塞がっても止まらない -->
+      <!-- (run F4) 回る輪と「読み込み中…」。輪は transform で回すので、頁の作り直しで主の処理が塞がっても止まらない -->
       <div class="turn-curtain-busy" data-turn-curtain-busy>
         <span class="turn-curtain-ring" />
         {{ tr("読み込み中…", "Loading…") }}

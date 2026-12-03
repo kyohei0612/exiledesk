@@ -19,7 +19,7 @@ export const simEmuNote = ref<string | null>(null);
 /**
  * シミュの完成形をエミュで試す (S-211・M-06d、スイッチ simToEmu、オーナー 11-13「完成形の見本通りにエミュで表示させたらおk」):
  * 完成形のカードの品 (use-tree の goalItem、段・値・フラクチャー・冒涜の印ごと) を工程なしの品としてエミュに載せる (狙いには入れない)。
- * 狙いが枠 (プレ / サフィの上限) より多い時は枠に入った分だけ載せ、載らなかった分を上に一言出す (白に戻さない、S-211c)。
+ * 狙いが枠 (プレ / サフィの上限) より多い時は枠に入った分だけ載せ、載らなかった分を上に一言出す (白に戻さない、view G5)。
  * エンジンがそのまま付けられないと答えた時だけ、同じベース・アイテムレベルの白で開き、上に訳を出す (M-06d)。
  * goals は数だけ見る (0 なら何もしない)。シミュの画面はここだけを呼び、エミュの中 (views/craft-stage) は読まない
  */
@@ -34,7 +34,7 @@ export async function openEmuWithGoals(base: string, itemLevel: number, goals: R
   ]);
   // エミュをまだ開いていない時も載せた後に init (写しの戻し・白) で上書きされないよう、先にデータを読む (済みなら何もしない)
   await s.init();
-  // 「いずれかの元素耐性」の行は渡さず枠を空ける (S-211d、オーナー 11-25)
+  // 「いずれかの元素耐性」の行は渡さず枠を空ける (view G6、オーナー 11-25)
   const { dropAnyEleForEmu } = await import("../../services/simulator/tree/tree-ele-any");
   const g0 = useTree().goalItem.value, g = g0 ? dropAnyEleForEmu(g0, useTree().goals.value) : null;
   closeTreePage(() => {
@@ -45,9 +45,9 @@ export async function openEmuWithGoals(base: string, itemLevel: number, goals: R
     sb.pickSimBase(base); // ベースを選んだ印・白に戻す (s.reset)
     s.itemLevel.value = itemLevel;
     if (!g) { s.reset(); simEmuNote.value = null; return; }
-    // (S-211c) 札の品を付きうるかを問わず札のとおりに置く (エンジンの startSpecOf → startFrom)。枠に入らない狙いは白に戻さず一言
+    // (view G5) 札の品を付きうるかを問わず札のとおりに置く (エンジンの startSpecOf → startFrom)。枠に入らない狙いは白に戻さず一言
     // (11-17 オーナー「このレシピ以外にもエミュにうつして成功したことないんだよね」「完成形につく奴全部エミュに対応したらいい」)
-    // 完成形の品質 (TreeGoalQuality の「品質も狙う」の値・種類) も載せる。札の品 (goalItem) は品質を持たないので木の設定から足す (S-211c ④)
+    // 完成形の品質 (TreeGoalQuality の「品質も狙う」の値・種類) も載せる。札の品 (goalItem) は品質を持たないので木の設定から足す (view G5 ④)
     const td = useTree().doc.value;
     const q = td.goalQualityOn && td.goalQuality ? { quality: td.goalQuality, ...(td.goalQualityTag ? { qualityTag: td.goalQualityTag } : {}) } : {};
     const why = s.startWithSpec(base, itemLevel, { ...startSpecOf(g.item), ...q });
@@ -57,10 +57,10 @@ export async function openEmuWithGoals(base: string, itemLevel: number, goals: R
   });
 }
 
-/** レシピが読めない時の文 (レシピの URL を貼る欄と URL で開いた時で同じ言葉、S-103c) */
+/** レシピが読めない時の文 (レシピの URL を貼る欄と URL で開いた時で同じ言葉、recipe B9) */
 export const RECIPE_UNREADABLE: [string, string] = ["このレシピは読めませんでした", "Couldn't read this recipe"];
 /**
- * URL の #recipe= が読めなかった (1 字欠けた・壊れた)。黙ってベース選びに着かず、全体の帯で一言出す (WebApp.vue、× で閉じる。S-103c、
+ * URL の #recipe= が読めなかった (1 字欠けた・壊れた)。黙ってベース選びに着かず、全体の帯で一言出す (WebApp.vue、× で閉じる。recipe B9、
  * 11-02 オーナー「修正、まぁこれはレシピURLだからよっぽどやと思うがな短いし」)
  */
 export const recipeOpenFailed = ref(false);

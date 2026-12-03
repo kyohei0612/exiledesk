@@ -8,8 +8,6 @@
  * 回している間の innerHeight は turn-page が overrideHeight で上書きする。PC のブラウザは setSteady されないので元のまま
  */
 
-import { flag } from "../web/release-flags";
-
 type Getter = () => number;
 
 /** 元の innerWidth / innerHeight の読み手 (window か、その上の型に付いている getter) */
@@ -31,14 +29,13 @@ let steady = false;
 let over: Getter | null = null;
 
 /**
- * (スイッチ pageWOnce、U-53d3) PC の画面の間の根の幅は、今の流れ (同じマイクロタスクの間) の中では 1 回だけ読む。
+ * (U-53d3、0.1.813 で本番入り。スイッチ pageWOnce は 12-03 に分かれ道ごと片付けた) PC の画面の間の根の幅は、今の流れ (同じマイクロタスクの間) の中では 1 回だけ読む。
  * 根の clientWidth を読むと、書き換えの途中の頁をその場で並べ直す。木を出す時に品のカード (StageItemCard) が作られるたびに幅を読み、
  * カードの数だけ頁を並べ直していた (大の木を横にして出すまでの 18 秒のうち 1.5 秒、CPU 4 倍)。同じ流れの中で窓の大きさは変わらない
  * (向き・大きさの変わりは別の流れの resize で届く)。値は毎回読むのと同じ
  */
 let wNow: number | null = null;
 const steadyW = (): number => {
-  if (!flag("pageWOnce")) return root().clientWidth || rawW();
   if (wNow === null) { wNow = root().clientWidth || rawW(); queueMicrotask(() => { wNow = null; }); }
   return wNow;
 };

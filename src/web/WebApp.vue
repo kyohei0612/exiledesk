@@ -163,7 +163,7 @@ window.addEventListener("resize", fitZoom);
 // 向きを変えた時・幅が変わったのに resize が来ない時もある (2026-10-13 確かめで外枠が 1024px のまま残った)
 window.addEventListener("orientationchange", fitZoom);
 window.visualViewport?.addEventListener("resize", fitZoom);
-// スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦のページ) は、横持ちの時だけ PC の画面を縮めて出す (U-53d・S-94l・D-70c)。
+// スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦のページ) は、横持ちの時だけ PC の画面を縮めて出す (U-53d・view F2・D-70c)。
 // 縦持ちの間はスマホの画面のまま、ヘッダーの下を TurnSideways の案内 (木は見せない)。離れたら元のスマホの画面へ。替えた後に幅を測り直す
 watch(() => !feedbackPage.value && !recipesPage.value
   && ((treePage.value && treeStep.value === "tree") || (!treePage.value && dailyPage.value?.view === "start")), (on) => {
@@ -171,7 +171,7 @@ watch(() => !feedbackPage.value && !recipesPage.value
   // 木を組む画面の印 (U-53e・U-53g): この中は木の部品の詰め vo: を効かせず、PC のブラウザの狭い窓でも PC の木のまま (style.css)
   document.documentElement.toggleAttribute("data-tree-build", on);
 }, { immediate: true });
-// (S-196k) 向きを替えた直後 (幕を出している時) は、幕と回る輪を描き終えてから頁の幅を替える (替えると頁全体の作り直しで数秒塞がる)
+// (run F4) 向きを替えた直後 (幕を出している時) は、幕と回る輪を描き終えてから頁の幅を替える (替えると頁全体の作り直しで数秒塞がる)
 watch(() => wantPc(), (on) => {
   if (settling.value) { afterPaint(() => { setPcView(wantPc()); fitZoom(); }); return; }
   setPcView(on); fitZoom();
@@ -221,7 +221,7 @@ watch(() => wantPc(), (on) => {
       <InstallButton v-if="!phone" pc :phone="false" class="max-lg:hidden" />
     </header>
     <MarketNotice />
-    <!-- レシピの URL が読めなかった時の一言 (黙ってベース選びに着かない、S-103c) -->
+    <!-- レシピの URL が読めなかった時の一言 (黙ってベース選びに着かない、recipe B9) -->
     <p v-if="recipeOpenFailed" data-recipe-open-failed class="flex items-center gap-2 bg-amber-900/40 px-4 py-1.5 text-[12px] text-amber-200">
       {{ tr(...RECIPE_UNREADABLE) }}
       <button type="button" class="g-plain ml-auto opacity-60 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="recipeOpenFailed = false">×</button>
@@ -238,7 +238,7 @@ watch(() => wantPc(), (on) => {
     <PressPopups /><!-- 次に押した時に出すポップアップ: 強制更新 (U-35)・要望への返事 (U-36)。web/force-update.ts -->
     <LeaveConfirm /><!-- ツリーの作りかけで外へ移る前の確かめ (web/page.ts の setLeaveGuard) -->
     <ToTop /><!-- スマホの「上へ戻る」(全部の画面の右下) -->
-    <TreeLoadingCover /><!-- 共有 URL で開いた時は頁を読み始めた時から木が入るまで「レシピ読み込み中…」(S-196f2、スイッチ sharedOpenCover) -->
+    <TreeLoadingCover /><!-- 共有 URL で開いた時は頁を読み始めた時から木が入るまで「レシピ読み込み中…」(run F6、スイッチ sharedOpenCover) -->
     <TurnSideways /><!-- スマホで木を組む画面が縦持ちなら「画面の向きのロックを解除し、画面を横にしてください」(U-53d) -->
     <!-- スマホの広告の枠: 上の帯の下に 1 つ。棚・「ベースを変える」から指 1 本分離す (誤タップは規約違反。utils/ads.ts) -->
     <div v-if="phone && textPage" class="mb-4 flex justify-center pt-2 empty:hidden"><AdSlot id="phone-top" :w="320" :h="100" :tick="pageTick" /></div>

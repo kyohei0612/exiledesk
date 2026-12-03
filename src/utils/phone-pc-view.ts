@@ -1,5 +1,5 @@
 /**
- * phone-pc-view.ts — スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦) は、横持ちの時だけ PC と同じ画面を全体表示で縮めて出す (U-53d・S-94l・D-70c、2026-11-24)
+ * phone-pc-view.ts — スマホの端末で木を組む画面 (シミュの木・デイリーの挑戦) は、横持ちの時だけ PC と同じ画面を全体表示で縮めて出す (U-53d・view F2・D-70c、2026-11-24)
  * その間は頁の viewport を width=1280 (U-53 の境) にする。頁のピンチ拡大は虫めがねとして効く (枠の並びは page-size で動かさない、U-53d4)。木の中では木の拡大が勝つ。
  * 頁は回さない (回すのは端末に任せる)。ただし縦の案内の「横に向ける」で端末の向きを固定できない時 (iPhone) だけ、頁を回す (utils/turn-page.ts、11-24 オーナー)。
  * 幅の判定 (usePhone・CSS の境) は頁の幅を見るので、この間は全部 PC 扱いになる (スマホの見るだけの木 S-94 は出ない)。PC のブラウザは viewport を見ないので変わらない。
@@ -54,7 +54,7 @@ function startSettle(): void {
   requestAnimationFrame(tick);
 }
 
-/** (S-196k) 幕と回る輪を出してから 2 コマ後に呼ぶ (2 つ目のコマの前に 1 つ目が描かれている = 幕を描き終えてから頁の幅を替えて塞ぐ) */
+/** (run F4) 幕と回る輪を出してから 2 コマ後に呼ぶ (2 つ目のコマの前に 1 つ目が描かれている = 幕を描き終えてから頁の幅を替えて塞ぐ) */
 export function afterPaint(fn: () => void): void {
   if (typeof requestAnimationFrame !== "function") { fn(); return; }
   requestAnimationFrame(() => requestAnimationFrame(fn));
@@ -137,7 +137,7 @@ const canTurnByButton = (): boolean =>
 /** 横に固定した (木を組む画面を離れたら外す) */
 let turnedByButton = false;
 export async function turnByButton(): Promise<boolean> {
-  startSettle(); // (S-196k) 押した直後も幕と回る輪 (頁の幅を替える前に描く)
+  startSettle(); // (run F4) 押した直後も幕と回る輪 (頁の幅を替える前に描く)
   // 向きを固定できない端末 (iPhone) は頁を回す (turn-page、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)
   if (!canTurnByButton()) { setTurned(true); return true; }
   try {

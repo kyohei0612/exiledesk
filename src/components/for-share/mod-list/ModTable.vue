@@ -63,7 +63,7 @@ const props = withDefaults(defineProps<{
   groups?: readonly ModGroup[];
   /** 選んでいる行に印を付ける (次の手で狙うの窓) */
   rowOn?: (r: ListRow) => boolean;
-  /** 行の「付いている」の札を呼ぶ側の見方で出す (シミュの箱の品 = 狙いの窓と同じ判定、S-145h)。渡さなければ r.on */
+  /** 行の「付いている」の札を呼ぶ側の見方で出す (シミュの箱の品 = 狙いの窓と同じ判定、layout J5)。渡さなければ r.on */
   onOf?: (r: ListRow) => boolean;
   /** 選んでいる段 (狙い・付ける)。T4 以下なら段の表を最初から全部開く (U-34) */
   tierOn?: (r: ListRow, t: ListTier) => boolean;

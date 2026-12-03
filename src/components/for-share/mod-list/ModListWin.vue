@@ -26,9 +26,9 @@ import { flag } from "../../../web/release-flags";
  * blank = 何も付いていない素の品 (開いた時はいつもこれ。オーナー 11-12「アイテムカードに何もついてない状態で見たいな話し」)。
  * boxItem = 押している箱の品 (渡した時だけ上に切り替え「素の品 / 箱の品」を出す。箱の品ではエミュと同じく、付いている MOD と同じ系統は付かないので消える)。
  * hidden = 帯に出さない物 (シミュの木の棚と同じ物を渡す)
- * startBox = 開いた時に箱の品から始める (箱の側のボタンから開く時、S-145h。渡さなければ今までどおり素の品から)
+ * startBox = 開いた時に箱の品から始める (箱の側のボタンから開く時、layout J5。渡さなければ今までどおり素の品から)
  */
-const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、S-145h) */ boxOnOf?: (r: ListRow) => boolean; /** 畳む行と、開かせないか (表へそのまま。デイリーの「いずれかの元素耐性」、U-12i2) */ folds?: readonly ModFold[]; foldShut?: boolean }>();
+const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、layout J5) */ boxOnOf?: (r: ListRow) => boolean; /** 畳む行と、開かせないか (表へそのまま。デイリーの「いずれかの元素耐性」、U-12i2) */ folds?: readonly ModFold[]; foldShut?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const onBox = ref(false);
 const base = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));

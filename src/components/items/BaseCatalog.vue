@@ -22,7 +22,7 @@ import { cameByTab, justPickedBase, markBasePick } from "../../utils/tab-arrive"
 import { vFitText } from "../../utils/fit-text";
 
 /** popular: 一番上に「人気のベース」の段を出す (初めての人のベース選び。2026-10-11 オーナー「解析で人気のベースをそのまま選択させる」) */
-const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean; /** 選べないベース: 文を返したらカードを灰色・その文をホバー (スマホはカードの下)・押しても選ばない (U-16。シミュのジュエル S-12f) */ lock?: (en: string) => string | null }>();
+const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean; /** 選べないベース: 文を返したらカードを灰色・その文をホバー (スマホはカードの下)・押しても選ばない (U-16。シミュのジュエル start C9) */ lock?: (en: string) => string | null }>();
 const emit = defineEmits<{ pick: [en: string] }>();
 
 const all = computed(() => (props.data ? baseCatalog(props.data, !!props.extras) : []));

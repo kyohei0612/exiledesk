@@ -46,7 +46,7 @@ function modLine(m: StageMod): string {
   const tier = m.tierIndex == null || !data ? "" : kind ? " T0" : ` T${tierRankOf(data, m.modId, m.tierIndex)}`;
   return `${m.modId}${tier}${kind ? ` (${KIND_JA[kind]})` : ""}${m.fractured ? " (固定)" : ""}${m.desecrated ? " (冒涜)" : ""}`;
 }
-/** 置いた順の記録 (シミュの木の S-104c) を詰めた物。記録の無い端末・作れない時は null */
+/** 置いた順の記録 (シミュの木の recipe D6) を詰めた物。記録の無い端末・作れない時は null */
 async function actLogNow(): Promise<unknown> {
   try { const m = await import("../views/simulator/tree/act-log"); return await m.actLogCode(40_000); } catch { return null; }
 }
@@ -87,7 +87,7 @@ async function feedbackContextNow(): Promise<Record<string, unknown>> {
     hand: emu ? hand : null,
     // シミュの作りかけの木 (保存していなくても・別のページからでも。web/feedback-tree.ts、11-08 オーナー「1おけ」)。開くのは web.html?page=sim-tree#recipe=<code>
     treeDraft: treeDraftNow(),
-    // 置いた順の記録 (詰めた code = JSON → deflate-raw → base64url、S-104c・U-05e)。どのページから送っても端末に残っている物を
+    // 置いた順の記録 (詰めた code = JSON → deflate-raw → base64url、recipe D6・U-05e)。どのページから送っても端末に残っている物を
     actLog: await actLogNow(),
   };
 }

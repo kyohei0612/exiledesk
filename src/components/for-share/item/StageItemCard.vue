@@ -42,9 +42,9 @@ import { isGenesisModId, modSourceOn } from "../mod-list/mod-source";
  * compact: 撮影用。英語のベース名を出さず、区切りの余白を詰める (詰めた分だけ拡大できる。MOD の文字を 1080p で 32px 以上に)
  */
 /** doomed: 今持っている物を打つと消える・入れ替わる・数値が変わる・固定される候補 (ゲームと同じく打つ前に色を付ける。2026-10-04 削減、2026-10-17 全部の手に) */
-/** qualityRow = modsOnly でも品質の行を出す (スマホのシミュの箱、S-94h。オーナー 11-01「カード内にゲーム仕様で品質かいてくれ」) */
-const props = defineProps<{ qualityRow?: boolean; /** modsOnly でもソケットの丸 (刺さったルーンの絵) の行を出す (シミュの結果の箱、S-81b) */ socketRow?: boolean; item: StageItem; /** カードの下の案内の代わりに出す 1 行 (聖別の見本、M-55) */ note?: string; /** 品質の行と暗黙の間の小さな見出し (シミュの完成形のカードの「完成形の MOD」、S-31d) */ modsHead?: string; added: readonly StageMod[]; removed: readonly StageMod[]; holding: boolean; flashKey: number; minH?: number; compact?: boolean; focus?: string | null; width?: number; showTags?: boolean; doomed?: readonly string[]; /** 付く空き (側ごとに光らせる枠の数。spec/preview.ts) */ open?: Record<"prefix" | "suffix", number> | null; /** MOD の行に × を出して外せる (手で打つ画面) */ removable?: boolean; /** 付いた瞬間の確率 (無ければステージの工程から。スパムシミュレーターの運試しは自分の物を渡す) */ chances?: ReadonlyMap<string, number> | null; /** MOD の行ごとの札 (modId → 文と色。シミュの「外れ MOD」など。渡さなければ出ない) */ rowTags?: ReadonlyMap<string, RowTag> | null; /** フラクチャーの印の MOD (modId)。2 つ以上付いていれば 1 行「フラクチャー MOD ×n」にまとめ、ホバーで中身 (シミュの完成形、2026-10-23 オーナー) */ fractureGroup?: readonly string[] | null; /** × を出さずに、MOD の行の右クリックで fracture を出す (シミュの完成形。removable なら言わなくても出る) */ fracturable?: boolean; clickFracture?: boolean; /** 明示の MOD の行にホバーした時だけ小さな × (remove を出す)。ルーン・暗黙・列の幅は変えない (シミュの完成形、2026-10-24 オーナー「アイテムにつく UI から × で消したい」) */ rowRemove?: boolean; /** 段を「S2 以上」(英語 S2+) と出す。狙いの段 (シミュの完成形、2026-10-24 オーナー「S2 なら S2 以上って書かんと」)。一番上の段 (1) には付けない */ tierAtLeast?: boolean; /** MOD の行だけ (題の帯・種類・アイテムレベル・品質・ベースの値・ソケット・ルーン・エンチャント・暗黙を出さない。シミュのツリーの箱の中の小さなカード、2026-10-26 オーナー「枠は現状のアイテムの枠」) */ modsOnly?: boolean; /** 左の段の札 (P1・S2 以上・暗黙) の列と右の空きを半分ほどに・字を 10px に、空いた分 MOD の文を 16px に (シミュの細い右の列の完成形、10-26 夜オーナー「ティアの表示は小さくていいから、その分文字大きく」) */ tightTier?: boolean; /** modsOnly でも題の帯 (ベース名) だけは出す (シミュのツリーの箱、10-26 夜オーナー「『不在のアミュレット』っていう感じで枠作ってほしい」) */ withTitle?: boolean; /** MOD の行の札の後ろに押せる札 (modId → 文字・押された状態。押すと toggle)。渡さなければ出ない (シミュの完成形の「途中で消える」、オーナー 10-27 夜) */ rowToggles?: ReadonlyMap<string, RowToggle> | null; /** MOD の行の束 (modId → 束の番号)。渡すと (束が無くて null でも) 並びは全部プレ → 全部サフィ、各側の中は ふつう → エッセンス・合金 (束の番号の順)、冒涜だけ一番下。渡さなければ並びは今のまま (シミュの完成形、S-30b・U-10) */ rowGroup?: ReadonlyMap<string, number> | null}>();
-/** 完成形の札 (tightTier = シミュの右の列だけ) は MOD の行を縮めず折り返す (S-78c、スイッチ goalCardFull) */
+/** qualityRow = modsOnly でも品質の行を出す (スマホのシミュの箱、box B22。オーナー 11-01「カード内にゲーム仕様で品質かいてくれ」) */
+const props = defineProps<{ qualityRow?: boolean; /** modsOnly でもソケットの丸 (刺さったルーンの絵) の行を出す (シミュの結果の箱、view C6) */ socketRow?: boolean; item: StageItem; /** カードの下の案内の代わりに出す 1 行 (聖別の見本、M-55) */ note?: string; /** 品質の行と暗黙の間の小さな見出し (シミュの完成形のカードの「完成形の MOD」、view A7) */ modsHead?: string; added: readonly StageMod[]; removed: readonly StageMod[]; holding: boolean; flashKey: number; minH?: number; compact?: boolean; focus?: string | null; width?: number; showTags?: boolean; doomed?: readonly string[]; /** 付く空き (側ごとに光らせる枠の数。spec/preview.ts) */ open?: Record<"prefix" | "suffix", number> | null; /** MOD の行に × を出して外せる (手で打つ画面) */ removable?: boolean; /** 付いた瞬間の確率 (無ければステージの工程から。スパムシミュレーターの運試しは自分の物を渡す) */ chances?: ReadonlyMap<string, number> | null; /** MOD の行ごとの札 (modId → 文と色。シミュの「外れ MOD」など。渡さなければ出ない) */ rowTags?: ReadonlyMap<string, RowTag> | null; /** フラクチャーの印の MOD (modId)。2 つ以上付いていれば 1 行「フラクチャー MOD ×n」にまとめ、ホバーで中身 (シミュの完成形、2026-10-23 オーナー) */ fractureGroup?: readonly string[] | null; /** × を出さずに、MOD の行の右クリックで fracture を出す (シミュの完成形。removable なら言わなくても出る) */ fracturable?: boolean; clickFracture?: boolean; /** 明示の MOD の行にホバーした時だけ小さな × (remove を出す)。ルーン・暗黙・列の幅は変えない (シミュの完成形、2026-10-24 オーナー「アイテムにつく UI から × で消したい」) */ rowRemove?: boolean; /** 段を「S2 以上」(英語 S2+) と出す。狙いの段 (シミュの完成形、2026-10-24 オーナー「S2 なら S2 以上って書かんと」)。一番上の段 (1) には付けない */ tierAtLeast?: boolean; /** MOD の行だけ (題の帯・種類・アイテムレベル・品質・ベースの値・ソケット・ルーン・エンチャント・暗黙を出さない。シミュのツリーの箱の中の小さなカード、2026-10-26 オーナー「枠は現状のアイテムの枠」) */ modsOnly?: boolean; /** 左の段の札 (P1・S2 以上・暗黙) の列と右の空きを半分ほどに・字を 10px に、空いた分 MOD の文を 16px に (シミュの細い右の列の完成形、10-26 夜オーナー「ティアの表示は小さくていいから、その分文字大きく」) */ tightTier?: boolean; /** modsOnly でも題の帯 (ベース名) だけは出す (シミュのツリーの箱、10-26 夜オーナー「『不在のアミュレット』っていう感じで枠作ってほしい」) */ withTitle?: boolean; /** MOD の行の札の後ろに押せる札 (modId → 文字・押された状態。押すと toggle)。渡さなければ出ない (シミュの完成形の「途中で消える」、オーナー 10-27 夜) */ rowToggles?: ReadonlyMap<string, RowToggle> | null; /** MOD の行の束 (modId → 束の番号)。渡すと (束が無くて null でも) 並びは全部プレ → 全部サフィ、各側の中は ふつう → エッセンス・合金 (束の番号の順)、冒涜だけ一番下。渡さなければ並びは今のまま (シミュの完成形、hand E25・U-10) */ rowGroup?: ReadonlyMap<string, number> | null}>();
+/** 完成形の札 (tightTier = シミュの右の列だけ) は MOD の行を縮めず折り返す (view A0、スイッチ goalCardFull) */
 const fitOn = computed(() => !props.tightTier);
 const toggleOf = (m: StageMod): RowToggle | null => (!m.unrevealed ? props.rowToggles?.get(m.modId) ?? null : null);
 /** 行の札の色 */
@@ -152,7 +152,7 @@ const tierLabel = (m: StageMod): string => (craftStage.data.value ? cardTierName
 const tierNo = (m: StageMod): string => tierLabel(m).replace(/^T/, "");
 /** 行の左の札 (P3・S2)。tierAtLeast なら「S2 以上」/「S2+」(1 と、エッセンス・合金の 0 はそのまま。10-25 オーナー「P0 以上」が変) */
 const sideTier = (r: { side: string; m: StageMod }): string => {
-  // 札が段を出さないと言う行 (シミュの外れ MOD、S-82b) は側の字だけ
+  // 札が段を出さないと言う行 (シミュの外れ MOD、view C7) は側の字だけ
   const n = tagOf(r.m)?.noTier ? "" : tagOf(r.m)?.tierNo ?? tierNo(r.m);
   return `${r.side === "プレフィックス" ? "P" : "S"}${n}${props.tierAtLeast && n && n !== "1" && n !== "0" ? tr(" 以上", "+") : ""}`;
 };
@@ -216,7 +216,7 @@ const rows = computed(() => {
   const low = (r: { m: StageMod }): number => Number(!!(r.m.desecrated || r.m.unrevealed));
   const sideNo = (r: { side: string }): number => (r.side === "サフィックス" ? 1 : 0);
   // rowGroup を渡した画面 (シミュの完成形。束が無くて null でも) は全部プレ → 全部サフィ、各側の中は ふつう (ゲームの順) → エッセンス・合金 (束の番号の順)、
-  // 冒涜だけ一番下。付けた順に依らない (同じ順なら modId)。11-01 オーナー「完成カードのプレサフィがバラバラよな」→「A」(S-30b・U-10)
+  // 冒涜だけ一番下。付けた順に依らない (同じ順なら modId)。11-01 オーナー「完成カードのプレサフィがバラバラよな」→「A」(hand E25・U-10)
   if (props.rowGroup !== undefined) {
     const d = craftStage.data.value;
     const craft = (r: { m: StageMod }): number => (r.m.crafted || (d && craftedKindOf(d, r.m)) ? 1 + (props.rowGroup?.get(r.m.modId) ?? 0) : 0);
@@ -248,7 +248,7 @@ const fracRows = computed(() => {
 /** ✦ のまとめ行・小窓の行の名前: 札が行の名前を替える時 (「いずれかの元素耐性」、S-10h2 ④) は札の文、無ければ MOD の文 */ const fracText = (r: { m: StageMod; text: string }): string => (tagOf(r.m)?.replace ? tagOf(r.m)!.text : r.text);
 const plainRows = computed(() => (fracRows.value.length ? rows.value.filter((r) => !fracRows.value.includes(r)) : rows.value));
 /**
- * まとめた行を枠ごとに開く (S-11c、スイッチ fracSplit。オーナー 11-13「フラクチャー３MOD、P1狙いMOD×３P1狙いMOD×３の３つならべないと」)。
+ * まとめた行を枠ごとに開く (start F4、スイッチ fracSplit。オーナー 11-13「フラクチャー３MOD、P1狙いMOD×３P1狙いMOD×３の３つならべないと」)。
  * ✦ の行 1 つ (どれか 1 つが固定) + 残りの狙いの行 (印の数 − 1)。名前は短く (frac-split.ts)。閉じている間は「フラクチャー MOD ×n」の 1 行
  */
 const fracSplit = computed(() => {
@@ -301,7 +301,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
       <p v-if="item.quality > 0" data-card-quality class="text-[12px] text-white/50">{{ extraCat ? qualityLabelOf(null) : qualityLabel }}: <span class="text-rarity-magic">+{{ item.quality }}%</span></p>
       <p v-if="extraCat && (item.catalystQuality ?? 0) > 0" data-card-quality class="text-[12px] text-white/50">{{ qualityLabel }}: <span class="text-rarity-magic">+{{ item.catalystQuality }}%</span></p>
       </div>
-      <!-- modsOnly のソケットの行 (シミュの結果の箱、S-81b): 完成形のカードと同じ丸、刺さった丸はルーンの絵。見るだけ (押しても外さない) -->
+      <!-- modsOnly のソケットの行 (シミュの結果の箱、view C6): 完成形のカードと同じ丸、刺さった丸はルーンの絵。見るだけ (押しても外さない) -->
       <div v-if="modsOnly && socketRow && item.sockets" data-card-socket-row class="flex justify-center gap-1.5 pb-0.5" :class="qualityRow && (item.quality > 0 || (extraCat && (item.catalystQuality ?? 0) > 0)) ? 'pt-0.5' : 'pt-3'">
         <span v-for="i in item.sockets" :key="'s' + i + (item.augments?.[i - 1]?.key ?? '')" :data-stage-socket="i" :title="item.augments?.[i - 1] ? tr(`${i} 番目: ${nameOf(item.augments[i - 1]!)}`, `Socket ${i}: ${nameOf(item.augments[i - 1]!)}`) : tr(`${i} 番目: 空き`, `Socket ${i}: empty`)" class="grid place-items-center rounded-full border-2 border-stage-socket-rim bg-bg-elevated shadow-[inset_0_0_4px_rgba(0,0,0,0.9)]" :class="item.augments?.[i - 1] ? 'stage-socket-glow h-7 w-7' : 'h-4 w-4'">
           <img v-if="item.augments?.[i - 1] && runeArt(item.augments[i - 1]!.en)" :src="runeArt(item.augments[i - 1]!.en)!" alt="" class="h-6 w-6 object-contain" draggable="false" />
@@ -372,7 +372,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
       <div v-if="!hidden" class="space-y-1">
         <!-- フラクチャーの印が 2 つ以上: 1 行にまとめ、ホバー (スマホは押す) でどれが重なっているかを小窓に。小窓の行は押すと MOD 一覧へ、右クリックで印を外す (2026-10-23 オーナー) -->
         <div v-if="fracRows.length" ref="fracEl" data-fracture-group class="group/fg relative" @mouseenter="hover = 'mod'" @mouseleave="(hover = null), (fracOpen = false)">
-          <!-- 枠ごとの行 (S-11c、スイッチ fracSplit): ✦ の行 + 残りの狙いの行。小窓は今と同じくホバー・押すで -->
+          <!-- 枠ごとの行 (start F4、スイッチ fracSplit): ✦ の行 + 残りの狙いの行。小窓は今と同じくホバー・押すで -->
           <template v-if="fracSplit">
             <p data-fracture-head class="flex cursor-pointer items-center gap-2 rounded px-2 py-0.5 text-mod-fractured hover:bg-white/[0.04]" @click.stop="fracOpen = !fracOpen">
               <span class="shrink-0 whitespace-nowrap text-left font-bold" :class="[leftColW, tightTier ? 'text-[10px]' : 'text-[12px]']">{{ fracSplit.head.tag }}</span>
