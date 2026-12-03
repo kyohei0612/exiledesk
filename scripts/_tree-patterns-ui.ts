@@ -33,7 +33,7 @@ type Row = { kind: "held"; n: number } | { kind: "none" } | { kind: "junk"; side
 /** TreeSplitPick の whenOf と同じ */
 const whenOf = (r: Row): SplitWhen => (r.kind === "none" ? { heldCount: [0, 0] } : r.kind === "junk" ? { junk: { [r.side]: [Math.max(1, r.n), 99] } } : { heldCount: [Math.max(1, r.n), 99] });
 export interface Find { pat: string; where: string; what: string }
-interface HandOpt { spam?: boolean; max?: number; free?: boolean; /** 骨の手のアビスの反響 (既定で付ける) */ echo?: boolean; /** 触媒の前のカタリスト (手の窓のカタリストの選び。既定は planPick の autoCatOf) */ cat?: string }
+interface HandOpt { spam?: boolean; max?: number; free?: boolean; /** 骨の手のアビスの反響 (既定で付ける) */ echo?: boolean; /** 触媒の前のカタリスト (古い保存の木の読み替え用。planPick はいつも preCat = null = 前にカタリストを自動で足さない、sim-rules-hand E26) */ cat?: string }
 
 export class Ui {
   d: TreeDoc;
@@ -167,7 +167,7 @@ export class Ui {
     if (b.back) { this.log.push(`${id} は戻り (${b.back}${b.autoBack ? " 自動" : ""}) を × で外してから完成`); setBack(this.d, id, null); }
     setDone(this.d, id, "main");
   }
-  /** 戻り (onTarget。灰色 = use-tree-link で押せない時も、＋の引っ張りではつながる) */
+  /** 戻り (台本だけで付ける人の ↩。画面では作れない = sim-rules-end D5・S-52b、前の版の保存にある人の ↩ を作る口) */
   back(from: string | undefined, to: string | undefined): void {
     const d = this.d;
     if (!from || !to || !d.boxes[from]) return;

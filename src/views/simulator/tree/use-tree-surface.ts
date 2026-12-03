@@ -35,7 +35,7 @@ import type { useJunkTidy } from "./use-junk-tidy";
 import type { useTreeRun } from "./use-tree-run";
 
 /** 右の欄 (箱を選んだ時だけ)。add = 横の ＋ で開いた選ぶ窓 */
-export type Panel = { kind: "hand" | "aim" | "start" | "note" | "base" | "split"; id: string; add?: { at?: { x: number; y: number } } };
+export type Panel = { kind: "hand" | "aim" | "start" | "note" | "base" | "split"; id: string };
 type Drag = { id: string; x: number; y: number };
 /** 置き場 (SimTreePage) が全部の面へ同じ物を渡す (面ごとに替わらない。手はどれも今のタブの木へ) */
 export type PageCtx = {
@@ -46,7 +46,6 @@ export type PageCtx = {
   startDrag: (b: Box, e: PointerEvent) => void; onAim: (b: Box) => void; removeHandOf: (id: string) => void; clearBack: (d: TreeDoc, id: string) => void;
   onDone: (b: Box) => void; onFail: (b: Box) => void; openIssues: () => void; goBack: (b: Box) => void; startLink: (b: Box) => void;
   goIssue: (id: string) => Promise<void>; onPaneClick: () => void; onNodeClick: (e: NodeMouseEvent) => void;
-  onAddHit: (b: Box, at?: { x: number; y: number }, link?: string) => void;
   /** 面ができた / 消えた (置き場は出ている面の物を使う。型は Surface) */
   register: (key: number, api: object | null) => void;
 };
@@ -115,7 +114,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const shownEdges = computed(() => edges.value.filter((e) => [e.id, ...e.to.map((o) => o.id)].every((id) => doc.value.boxes[id]?.out === "pass" || rv.isShown(bd.drawnId(id)))));
   const heightOf = (id: string): number => v.flow.findNode(id)?.dimensions.height ?? 0;
   const { edges, chipRoom } = useTreeEdges(doc, boxes, posOf, () => rowL.value, heightOf);
-  const { merged, linesAll, hoverBox, cardBox } = useTreeMerge({ doc, posOf, heightOf, segs: () => edges.value.flatMap((e) => e.segs), moving: () => p.drag.value?.id ?? null, busy: () => !!p.drag.value || !!plus.value, reset: () => [v.flow.viewport.value, p.panel.value, p.drag.value], lanes: () => (rowL.value ? laneYs(rowL.value) : []), chips: () => edges.value.filter((e) => e.hand && e.chip).map((e) => ({ x: e.jx, y: e.jy, w: chipRoom.value.get(e.id) ?? 340 })) });
+  const { merged, linesAll, hoverBox, cardBox } = useTreeMerge({ doc, posOf, heightOf, segs: () => edges.value.flatMap((e) => e.segs), moving: () => p.drag.value?.id ?? null, busy: () => !!p.drag.value, reset: () => [v.flow.viewport.value, p.panel.value, p.drag.value], lanes: () => (rowL.value ? laneYs(rowL.value) : []), chips: () => edges.value.filter((e) => e.hand && e.chip).map((e) => ({ x: e.jx, y: e.jy, w: chipRoom.value.get(e.id) ?? 340 })) });
   // 札の幅は名前を切らない幅 (… で切れている分を足す) × 今の倍率で拡げる分 (全体表示で並んでも重ならない)。探すのはこの面の中だけ (隠れた面にも同じ id の札がある)
   const chipNatural = (id: string): number | undefined => {
     const el = (root.value ?? document).querySelector<HTMLElement>(`[data-hand-of="${id}"]`);
@@ -132,9 +131,9 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const rowL = computed(() => rowLayout(doc.value, boxHeightOf(measureBox)));
   // 段の札は 11-11 から木の面の中に重ねる (枠の幅が変わらない) ので、帯の幅の変わりを木の送りで打ち消す laneShift は呼ばない
   const lanes = computed(() => laneMarks(doc.value, rowL.value));
-  // ＋を引っ張ってつなぐ (use-tree-plus.ts)
-  const { plus, onPlus, plusLine } = useTreePlus({ doc, posOf, viewOnly, toWorld: v.toWorld, edit: t.edit, onAddHit: p.onAddHit, startLink: p.startLink });
-  const bd = useTreeBands({ doc, selectedId: () => p.panel.value?.id ?? plus.value?.id ?? null, issueOf: p.issueOf, openHand: (id) => (p.panel.value = { kind: "hand", id }), onPlus: (b, e) => onPlus(b, "next", e), edit: t.edit }); // 削減の手前の枠の帯 (S-65c ⑫)
+  // 箱の下の ＋ (押すだけ = 次に打つ手の窓、use-tree-plus.ts)
+  const { onPlus } = useTreePlus({ viewOnly, startLink: p.startLink });
+  const bd = useTreeBands({ doc, selectedId: () => p.panel.value?.id ?? null, issueOf: p.issueOf, openHand: (id) => (p.panel.value = { kind: "hand", id }), onPlus: (b, e) => onPlus(b, "next", e), edit: t.edit }); // 削減の手前の枠の帯 (S-65c ⑫)
   /** Vue Flow に渡す箱 (位置は木の形のまま。動かせるのは組める時だけ = 手・一望・戻り先を選んでいる間は画面だけ動く) */
   const flowNodes = computed(() => [...rv.visible.value.map((b) => ({ id: b.id, type: "box", position: posOf(b), draggable: false, selectable: false, connectable: false }))]);
   // Vue Flow へは setNodes で直接入れる (:nodes で渡すと、Vue Flow が中の並びを書き戻している一瞬の変化を拾わず、
@@ -148,9 +147,9 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const backLabel = (b: Box): string => backLabelOf(doc.value, b);
   provideSurfaceDoc({ doc, opened });
   /** 置き場が出ている面へ届ける物 (寄る・整列・畳み・帯・＋・乗せた箱) */
-  const api = { key, doc, kept, v, sf, rv, bd, plus, hoverBox, cardBox, linesAll, measureBox, chipNatural, tidyOf };
+  const api = { key, doc, kept, v, sf, rv, bd, hoverBox, cardBox, linesAll, measureBox, chipNatural, tidyOf };
   p.register(key, api);
   onBeforeUnmount(() => p.register(key, null));
-  return { ...api, slideCss: slide.css, flowId, pageZ, zoom, viewOnly, inv, zoomRest, chipInv, grid, lanes, posOf, shown, passes, shownEdges, edgeHot, chipRoom, merged, plusLine, onPlus, backLabel };
+  return { ...api, slideCss: slide.css, flowId, pageZ, zoom, viewOnly, inv, zoomRest, chipInv, grid, lanes, posOf, shown, passes, shownEdges, edgeHot, chipRoom, merged, onPlus, backLabel };
 }
 export type Surface = ReturnType<typeof useTreeSurface>;

@@ -1,8 +1,8 @@
 /**
- * tree-model-ops.ts — 木の箱の「まとめる・分ける」(動きをまとめる・同じ形でまとめる、10-26 オーナー) と分かれ目の行の操作。
+ * tree-model-ops.ts — 木の箱の「分ける」(古い木の「どれか」の当たりの箱・まとめた結果の箱を戻す) と分かれ目の行の操作。
  * tree-model.ts が 500 行を超えたので分けた (中身はそのまま移した)
  */
-import { addHit, boxAims, boxOuts, drop, mk, subtree, type Aim, type OutKind, type SplitWhen, type TreeDoc } from "./tree-model";
+import { addHit, drop, mk, subtree, type OutKind, type SplitWhen, type TreeDoc } from "./tree-model";
 
 /** 手のある箱に結果の箱を 1 つ足す (未設定の箱、S-21) */
 export function addOut(d: TreeDoc, parentId: string, out: OutKind, junkKey: string | undefined): string {
@@ -27,15 +27,6 @@ export function splitAny(d: TreeDoc, id: string): string[] {
   for (const a of rest) { const n = addHit(d, b.parent, after); if (!n) continue; d.boxes[n]!.aim = { ...a }; made.push(n); after = n; }
   return made;
 }
-/** 同じ形の横の結果の箱 (ids、呼ぶ側が tree-shape の joinableShapeOf で選んだ物) をこの箱へまとめる: 受ける結果の種類を足して、その箱は消す */
-export function absorbOuts(d: TreeDoc, id: string, ids: readonly string[]): void {
-  const b = d.boxes[id], p = b?.parent ? d.boxes[b.parent] : undefined;
-  if (!b || !p || !ids.length) return;
-  const outs = new Set<OutKind>((b.mergedOuts ?? []) as OutKind[]);
-  for (const o of ids) { const c = d.boxes[o]; if (!c) continue; for (const k of boxOuts(c)) if (k !== b.out) outs.add(k as OutKind); drop(d, subtree(d, o)); }
-  p.outs = p.outs.filter((o) => !ids.includes(o));
-  if (outs.size) b.mergedOuts = [...outs]; else delete b.mergedOuts;
-}
 /** まとめた結果の箱を種類ごとの箱に戻す (この箱は元の種類のまま、ほかの種類は横に。狙いが消えたは今までどおり始めに戻る) */
 export function splitOuts(d: TreeDoc, id: string): string[] {
   const b = d.boxes[id], p = b?.parent ? d.boxes[b.parent] : undefined;
@@ -49,28 +40,6 @@ export function splitOuts(d: TreeDoc, id: string): string[] {
   }
   delete b.mergedOuts;
   return made;
-}
-/** 同じ側で手も戻りも完成も無い横の当たりの箱 (動きをまとめられる相手)。groupOf = 狙いの側。プレとサフィはまとめない */
-export function joinableOf(d: TreeDoc, id: string, groupOf: (a: Aim) => string): string[] {
-  const b = d.boxes[id], p = b?.parent ? d.boxes[b.parent] : undefined;
-  if (!b || !p || b.out !== "hit" || !b.aim) return [];
-  return p.outs.filter((o) => { const c = d.boxes[o]; return o !== id && !!c && c.out === "hit" && !!c.aim && !c.hand && !c.back && !c.split && !c.done && groupOf(c.aim) === groupOf(b.aim!); });
-}
-/**
- * 動きをまとめる (10-26 オーナー「動きが一緒なら動きが一緒って設定を置いた方が良い」「まとめたかったら挙動をまとめるボタンみたいなの作って選択した枠にまとめる」):
- * 人が選んだ同じ側の横の当たりの箱 (pick、joinableOf の中だけ) の狙いをこの箱へ足して「どれか」の 1 箱に、選んだ箱は消す。以後の手は 1 本。1 つ戻す・「分ける」で戻せる
- */
-export function joinSide(d: TreeDoc, id: string, groupOf: (a: Aim) => string, pick?: readonly string[]): void {
-  const ok = joinableOf(d, id, groupOf), b = d.boxes[id], ids = pick ? ok.filter((x) => pick.includes(x)) : ok;
-  if (!b?.aim || !ids.length) return;
-  const all = [...boxAims(b)];
-  for (const o of ids) { for (const a of boxAims(d.boxes[o]!)) if (!all.some((x) => x.modId === a.modId)) all.push({ ...a }); drop(d, subtree(d, o)); }
-  const p = d.boxes[b.parent!]!;
-  p.outs = p.outs.filter((o) => !ids.includes(o));
-  const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
-  all.sort((x, y) => order(x) - order(y));
-  b.aim = { ...all[0]! };
-  if (all.length > 1) b.anyOf = all; else delete b.anyOf;
 }
 
 /**

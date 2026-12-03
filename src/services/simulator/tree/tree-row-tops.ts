@@ -54,12 +54,12 @@ export const STACK_GAP = 28;
 export const stackEnds = (d: TreeDoc, b: TreeBox): string[] => {
   // (スイッチ hitsSide) 積むのは外れ側だけ。当たり・打った後 (→ 同じ中身の箱の続きへ など) は横に並べる (11-14 オーナー「当たりだけ横に出して他たためば？」)
   const side = (c: TreeBox): boolean => c.out === "junk" || c.out === "junkGone" || c.out === "lost";
-  // (S-28n ③) 消去の戻る枝の箱 (下に写しの札を描く) は積まず、兄弟と同じ段に横に並べる (11-28 オーナー「被ってるから」「2段目に横並びで良くないか」)
+  // (S-28n ③) 消去の戻る枝の箱 (下に戻り先の手の札を描く) は積まず、兄弟と同じ段に横に並べる (11-28 オーナー「被ってるから」「2段目に横並びで良くないか」)
   const ends = drawnKids(d, b).filter((k) => { const c = d.boxes[k]!; return !!c.back && !c.done && c.out !== "pass" && !drawnKids(d, c).length && side(c) && !annulBackBox(d, k); });
   // (スイッチ hitsSide) 畳んだ箱は描かない (札も無い、S-142j ③)
   return ends.length >= 2 ? ends : [];
 };
-/** 箱の下の縁から戻り先の次の手の写しの札 (TreeBackCopy) までの間 (S-142s の但し書き ②) */
+/** 箱の下の縁から戻り先の手の札 (TreeBackCopy) までの間 (S-142s の但し書き ②) */
 export const COPY_GAP = 28;
 /**
  * 段を揃える (10-28 夜オーナー「段を合わせて欲しいな今横のラインが気持ちよくない…一番下枠が出ているものに合わせてそこを起点として次の段の位置を決める。

@@ -297,14 +297,6 @@ export function pruneByContent(doc: TreeDoc, j: Judge): boolean {
   return changed;
 }
 
-/** 同じ親の横の結果の箱で中身が同じ物 (手で「まとめる」の相手。当たり以外・手も分かれ目も完成も無い物) */
-export function joinableByContent(doc: TreeDoc, id: string, j: Judge): string[] {
-  const b = doc.boxes[id], p = b?.parent ? doc.boxes[b.parent] : undefined;
-  const plain = (c: TreeBox | undefined): boolean => !!c && c.out !== "hit" && c.out !== "start" && c.out !== "pass" && c.out !== "branch";
-  if (!b || !p || !plain(b)) return [];
-  return p.outs.filter((o) => { const c = doc.boxes[o]; return o !== id && plain(c) && !c!.hand && !c!.split && !c!.done && j.fitsBox(id, o); });
-}
-
 /** 回す時に手が打てるか (playHand。乱数の当たり所で弾かれる物は打てる扱い) */
 export const canPlay = (data: PatchData, item: StageItem, h: Hand): boolean => { const r = playHand(data, item, { ...h, repeat: null }, mulberry32(1)); return r.applied || !!r.random; };
 

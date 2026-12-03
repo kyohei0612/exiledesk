@@ -437,7 +437,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-113 | 決まりの直しは Web 側だけ | 要らない: G-07 (アプリは凍結、Web だけ直す) と同じ |
 | S-114 | 自分の木を持ち込む帯の印 `data-tree-own` | → sim-rules-recipe F4 |
 | S-114b | 開発版で木の置き場の部品が変わったらページごと読み直す (11-29) | → sim-rules-recipe C11 |
-| S-28h2 | 重ねて隠した兄弟の枠の中の箱へ戻る ↩ (11-29) | → sim-rules-recipe G1 |
+| S-28h2 | 重ねて隠した兄弟の枠の中の箱へ戻る ↩ (11-29) | → sim-rules-layout E10 |
 | S-197x | ツリーの手の記録 (開発版だけ) | → sim-rules-recipe D7 |
 | S-160 | カレンシーの手の枝は下の表が正 | → sim-rules-hand-table A0・sim-rules-hand-table A1・sim-rules-hand-table A2・sim-rules-hand-table A3 ほか |
 | S-161 | 箱の比べに入れる物・入れない物 | → sim-rules-hand-table B0・sim-rules-hand-table B1・sim-rules-hand-table B2・sim-rules-hand-table B3 ほか |

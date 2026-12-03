@@ -28,7 +28,7 @@ import type { useTreeFlow } from "./use-tree-flow";
 import { useTreePop } from "./use-tree-pop";
 import { openTreeFirst } from "./tree-open-first";
 import { craftStage as s } from "../../../state/craft-stage";
-import { addHit, aimKey, BOX_W, moveBox, setAim, setBack, type Aim, type Hand, type HandKind, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model"; import { setDone } from "../../../services/simulator/tree/tree-done-rule";
+import { aimKey, BOX_W, moveBox, setAim, setBack, type Aim, type Hand, type HandKind, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model"; import { setDone } from "../../../services/simulator/tree/tree-done-rule";
 import { handUses } from "../../../services/simulator/tree/tree-memo";
 import { handName, outName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
@@ -79,7 +79,6 @@ const noTreeUnderGuide = computed(() => guideOn());
 // エンジンの設定 (触媒・聖別の倍率・MOD の重み) は開いている間この木の値 (use-tree-tune.ts)
 useTreeTune(doc, t.edit);
 /** 右の欄 (箱を選んだ時だけ) */
-/** add = 横の ＋ で開いた選ぶ窓 (id は押した横の箱。選んで決めた時に初めて箱を足す、at = 引っ張って置いた所) */
 const panel = ref<Panel | null>(null); guardOldRecipe(panel); // 古いレシピは窓を開く前に今の決まりで組み直す (S-104e)
 /** メモの窓を開いているか (このブラウザに覚える。無くても使える) */
 const MEMO_KEY = "exiledesk.tree.memo-open";
@@ -242,27 +241,9 @@ function clearHandOf(): void { const id = panel.value!.id; askLane(doc.value, id
 function pickAim(a: Aim): void {
   const p = panel.value!;
   panel.value = null;
-  if (p.add) { const at = p.add.at, b = doc.value.boxes[p.id]; if (b) addHitWith(b, a, at); return; }
   t.edit((d) => setAim(d, p.id, a));
 }
-/** 横の ＋ で選んで決めた狙いの当たりの箱を足す。押した側 (この箱のすぐ右) に置き、横の箱はずらして整列まで (10-26 夜オーナー「横の＋置いたら置いた側に即配置で、横はそのままずらして、位置の整頓まで」)。引っ張って置いた所に置く時はその所のまま */
-function addHitWith(b: Box, a: Aim, at?: { x: number; y: number }): void {
-  t.edit((d) => {
-    const made = addHit(d, b.parent!, b.id);
-    if (!made) return;
-    setAim(d, made, a);
-    if (at) moveBox(d, made, at.x - BOX_W / 2, at.y); else S().tidyOf(d);
-  });
-}
 function onAim(b: Box): void { if (b.out === "start") t.startPage.value = true; else panel.value = { kind: "aim", id: b.id }; }
-/**
- * 横の ＋: 選ぶ窓を開くだけ。選んで決めた時に初めて箱を足す (pickAim → addHitWith)。閉じる・Esc・枠の外では何も足さない
- * (10-26 夜オーナー: 押しただけで「＋ 付く MOD を選ぶ」の箱が足され、キャンセルしても残った)。引っ張って既にある箱へつなぐのは 12-03 に消した
- */
-function onAddHit(b: Box, at?: { x: number; y: number }): void {
-  simOp("side-plus");
-  panel.value = { kind: "aim", id: b.id, add: at ? { at } : {} };
-}
 function onDone(b: Box): void { const on = !b.done; t.edit((d) => setDone(d, b.id, b.done ? null : "main")); if (on && doc.value.boxes[b.id]?.done === "main") tidyNow(); } // 完成を押した時は見やすい木へ (S-142k)
 /** 失敗 (ここで終わり) の印を付ける・外す  */
 function onFail(b: Box): void { t.edit((d) => setDone(d, b.id, b.done === "fail" ? null : "fail")); } // 押した箱だけ (兄弟枠へは写さない、S-190d ②)
@@ -361,7 +342,7 @@ const glowOf = (b: Box): boolean => {
 };
 /** 描き面へ渡す物 (全部の面で同じ。use-tree-surface の PageCtx) */
 const pageCtx: PageCtx = { keep: true, liveKey, t, hand, panel, drag, jt, tr100, glowOf, issueOf, issueBoxes: () => issues.value?.map((x) => x.boxId) ?? [],
-  startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick, onAddHit,
+  startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick,
   register: (k, api) => { if (api) surfs.set(k, api as Surface); else surfs.delete(k); } };
 /**
  * タブを替えた・足した・閉じた後の視点。スイッチ tabKeep の中でただ替えただけ (開き直していない) の時は、その面の前の視点のまま (S-09c)。
@@ -391,7 +372,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
     <div class="mb-3 flex flex-wrap items-center gap-2"><ModeTabs /><SiteSkinPicker class="ml-auto" /></div><!-- 色はタブの行の右端 (U-49) -->
     <TreeJewelNote /><!-- ジュエルの木を開かなかった時の 1 行 (S-12f) -->
     <TreeOverlays /><TreeHandPage v-if="panel?.kind === 'hand' && panelBox" :key="`h-${panel.id}`" :box-id="panel.id" :current="panelBox.hand" @pick="pickHand" @skip="skipChaos" @clear="clearHandOf" @close="closeHand" @done="() => { const b = panelBox; panel = null; if (b) onDone(b); }" @aim="panel = { kind: 'aim', id: panel!.id }" />
-    <TreePanelPage v-else-if="panel && panelBox" :key="`${panel.kind}-${panel.id}`" :kind="panel.kind === 'split' || panel.kind === 'note' ? panel.kind : 'aim'" :box-id="panel.id" :current="panel.add ? null : panelBox.aim" :adding="!!panel.add" @pick="pickAim" @close="simOp('cancel', panel?.add ? 'side-plus' : panel?.kind === 'aim' ? 'aim-pick' : panel?.kind ?? ''); panel = null" />
+    <TreePanelPage v-else-if="panel && panelBox" :key="`${panel.kind}-${panel.id}`" :kind="panel.kind === 'split' || panel.kind === 'note' ? panel.kind : 'aim'" :box-id="panel.id" :current="panelBox.aim" @pick="pickAim" @close="simOp('cancel', panel?.kind === 'aim' ? 'aim-pick' : panel?.kind ?? ''); panel = null" />
     <div v-show="!t.goalInline.value" :data-tree-panel="!sideGrid ? '' : undefined" :data-tree-side-open="!sideGrid && !t.needBase.value && !sideClosed ? '' : undefined" :data-tree-side-col="sideGrid ? '' : undefined" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex gap-2 px-3 pb-0.5 pt-2 vo:px-0.5" :class="[full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : '-mb-3.5', sideGrid ? '' : 'flex-col']" :style="sideNarrow ? NARROW_PANEL : undefined"><Wrap :on="sideGrid" data-tree-main class="flex min-h-0 min-w-0 flex-1 flex-col gap-2"><!-- (U-54 ①) 左の区画 = 頭・帯・木の段。スイッチの外は包まない (前の DOM のまま) -->
       <!-- 流れの 4 段の帯 (今どこにいるか、10-24 オーナー): 上のタブの下、木の枠の中の一番上に小さく (10-26 夜オーナー「普通出すのはタブの下」「ここは枠内でしょ」)。右上の「← 戻る」は置かない -->
       <!-- 11-11 オーナー「上も余りまくってるし」「1行でいいだろこんなん」: 手順の段と下の帯を 1 行に並べる。入りきらない幅だけ帯が次の行へ折り返す (帯の basis は道具が全部見える幅 950px、帯の中は今までどおり横に送る) -->

@@ -6,7 +6,7 @@ import { treeOrder } from "../../../services/simulator/tree/tree-order"; import 
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { afterHandSet } from "../../../services/simulator/tree/tree-same-frame";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
-import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, sideOfMod, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { craftStage } from "../../../state/craft-stage"; import { emotionKeysFor } from "../../../services/craft-stage/apply-emotion"; // 棚 (CurrencyShelf) と同じ口
 import { bonesFor, essenceShelf, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { treeHidden } from "../use-sim-shelf";
@@ -24,7 +24,7 @@ import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-
 import { goalCut } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
-import { depthOf, shallow, foldAround, graftDecided, joinableByContent, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
+import { depthOf, shallow, foldAround, graftDecided, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
 import { joinSameHit } from "../../../services/simulator/tree/tree-shape";
 import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
@@ -249,15 +249,6 @@ export function judgeOf(d: TreeDoc): Judge | null {
 export function holdsAimOf(d: TreeDoc, id: string): boolean | undefined {
   const j = judgeOf(d);
   return j && d.boxes[id] ? j.holdsAim(id) : undefined;
-}
-/** 中身の同じ当たりの箱 (手で「まとめる」の候補。箱どうしの判定。データを読み込む前は判定が無いので候補なし) */
-export function sameHitsFor(d: TreeDoc, id: string): string[] { const j = judgeOf(d); return j ? sameHitsByContent(d, id, j) : []; }
-/** 同じ親の横の同じ中身の結果の箱 (手で「まとめる」の相手。データを読み込む前は候補なし) */
-export function joinableFor(d: TreeDoc, id: string): string[] { const j = judgeOf(d); return j ? joinableByContent(d, id, j) : []; }
-/** 同じ当たりの箱にまとめる鍵 = 狙いの側 (エンジンの sideOfMod。setHand の groupOf、10-26 オーナーの決め「同じ側の狙いは当たりの箱 1 つ」) */
-export function sideGroup(): ((a: Aim) => string) | undefined {
-  const data = craftStage.data.value;
-  return data ? (a) => sideOfMod(data, a.modId) : undefined;
 }
 export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims: Aim[], pre: string | null, only: OnlyOut): string {
   // ✦ の印の無い木のフラクチャーは乱数で固定する手 (スイッチ fracRandom)

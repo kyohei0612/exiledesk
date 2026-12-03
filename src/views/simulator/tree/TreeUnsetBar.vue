@@ -15,8 +15,8 @@ import TreeConfirmBar from "./TreeConfirmBar.vue";
 import { flag } from "../../../web/release-flags";
 
 /** n = 未設定の数 (困り事の出た箱の数、箱の無い木の不具合も 1 つ。上の札・一覧の見出しと同じ数、11-08) */
-const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[]; acked?: ReadonlySet<string> }>();
-const emit = defineEmits<{ go: [id: string]; hand: [id: string]; ack: [key: string] }>();
+const props = defineProps<{ issues: readonly CheckIssue[] | null; n: number; doc: TreeDoc; /** 要確認 (輪・道ごと、S-201 ③、スイッチ stopWin) */ confirms?: readonly ConfirmGroup[] }>();
+const emit = defineEmits<{ go: [id: string]; hand: [id: string] }>();
 /** 未設定の箱 (上の段から、同じ段は左から) */
 const ids = computed(() => unsetIds(props.doc, props.issues)); // 数えは tree-unset 1 つ (帯の数・最終チェックの鍵と同じ、辞書 F-01)
 const at = ref(-1);
@@ -44,6 +44,6 @@ function next(): void {
     <span>{{ hide0 ? tr(`未設定 ${n} 個`, `${n} unset`) : holesCount(n) }}</span>
     <span v-if="n" class="text-rose-300">{{ hide0 ? tr("・次へ", "· Next") : tr("▸ 次へ", "▸ Next") }}</span>
   </button>
-  <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :doc="doc" :acked="acked ?? new Set()" @go="(id) => emit('go', id)" @hand="(id) => emit('hand', id)" @ack="(k) => emit('ack', k)" />
+  <TreeConfirmBar v-if="confirms?.length" :groups="confirms" :doc="doc" @go="(id) => emit('go', id)" @hand="(id) => emit('hand', id)" />
   </div>
 </template>

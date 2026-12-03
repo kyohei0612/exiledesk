@@ -62,7 +62,7 @@ const refoldAt = (f: { kind?: string; head: string; keep?: string; cols?: string
 };
 /** (S-146b、スイッチ hitsSide) 乗せている手の札 (その手の ↩ の畳みの戻り先へ青い線を出す) */
 const hoverChip = ref<string | null>(null);
-/** (S-146b ④) 乗せている同じ枠の次の手の写しの札 (その ↩ の箱の id)。戻り先の照らしはこの札だけ (箱に乗せた時は繋がる線の強調 = hoverBox、オーナー 11-30) */
+/** (S-146b ④) 乗せている戻り先の手の札 (その ↩ の箱の id)。戻り先の照らしはこの札だけ (箱に乗せた時は繋がる線の強調 = hoverBox、オーナー 11-30) */
 const hoverCopy = ref<string | null>(null);
 /** (S-142s の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先に手がまだ無い時は出さない = 戻る箱も未設定のまま、S-28n ④) */
 const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
@@ -72,14 +72,14 @@ const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? 
   const p = posOf(b);
   return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: p.y + bodyH(b.id) + COPY_GAP, top: p.y }];
 }).map((c, _i, all) => {
-  // (S-142s ② の幅) 写しの札の幅の上限 (ツリーの座標): 同じ段の隣の写しの真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
-  // (要望 36b235d4: 引いた倍率で写しが箱の 3 倍の幅に広がり、隣の箱の手の札と背の高い隣の箱に重なって上に乗り、隣の次の手を押せなかった)
+  // (S-142s ② の幅) 戻り先の手の札の幅の上限 (ツリーの座標): 同じ段の隣の戻り先の手の札の真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
+  // (要望 36b235d4: 引いた倍率で戻り先の手の札が箱の 3 倍の幅に広がり、隣の箱の手の札と背の高い隣の箱に重なって上に乗り、隣の次の手を押せなかった)
   const row = (y: number): boolean => Math.abs(y - c.top) < 1;
   const copies = all.filter((o) => o !== c && row(o.top)).map((o) => Math.abs(o.x - c.x) - 12);
   const boxes = shown.value.filter((b: Box) => b.id !== c.id && row(posOf(b).y)).map((b: Box) => 2 * (Math.abs(posOf(b).x + BOX_W / 2 - c.x) - BOX_W / 2) - 12);
   return { ...c, room: Math.max(BOX_W, Math.min(COPY_MAX, ...copies, ...boxes)) };
 }));
-/** 写しの札の幅の上限 (隣が無い時、手の札の CHIP_MAX と同じ) */
+/** 戻り先の手の札の幅の上限 (隣が無い時、手の札の CHIP_MAX と同じ) */
 const COPY_MAX = 340;
 /** (S-51g) 手の札 → 行き先 → 線の本数 */
 const linkN = computed(() => linkCounts(doc.value, sf.folds.value));
@@ -107,7 +107,7 @@ const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: nu
 const sizes = usePaneSizes(root, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
 const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
 /**
- * (linkChipHover) 同じ枠の次の手の写しの札 (↩ の箱の下) に乗せた時、その ↩ の箱と戻り先を照らし、弧で引っ張る
+ * (linkChipHover) 戻り先の手の札 (↩ の箱の下) に乗せた時、その ↩ の箱と戻り先を照らし、弧で引っ張る
  * (11-16 オーナー「手の札と枠両方実装しないとダメじゃね」→ 11-30「手の札だけでいいこの表示は、枠の方ホバーは繋がり先が見たいから線の強調表示でいいよ」= 箱に乗せた時は出さない)
  */
 const boxSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
@@ -225,13 +225,13 @@ const HEAD_TAG = 14;
         <!-- (S-28h ④) 兄弟の枠を左の枠の後ろへ重ねた形と角の ×n -->
         <TreeFoldStack v-for="f in rv.done.value ? stacks : []" :key="`stack-${f.head}`" :head="f.head" :keep="f.keep!" v-bind="posOf(doc.boxes[f.keep!]!)" :h="bodyH(f.keep!)" :n="downStack(f) ? hiddenCount(f) : f.cols?.length ?? 1" :issues="sf.countsOf(f.head).issues" :inv="inv" :chip="downStack(f) ? chipOf(f.head) : null" :down="downStack(f)" @toggle="sf.toggle(f.head)" />
         <TreeHandChip v-for="e in shownEdges.filter((x: ChipEdge) => x.chip)" :key="`hand-${e.id}`" :id="e.id" :hand="e.hand" :split="e.split" :x="e.jx" :y="e.jy" :inv="chipInv" :off="hand" :room="chipRoom.get(e.id) ?? 340" :lane="e.lane" :links="hoverChip === e.id ? linkSum(e.id, e.links) : 0" :backs="hoverChip === e.id ? e.backs : 0" :back-only="e.backOnly ? e.backs : 0" :back-steps="e.backSteps" @mouseenter="hoverChip = e.id" @mouseleave="hoverChip = hoverChip === e.id ? null : hoverChip" @open="panel = { kind: e.hand ? 'hand' : 'split', id: e.id }" />
-        <!-- (S-142s の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手の写し。押すとその ↩ の箱だけの手、1 MOD に戻る箱は戻り先の手を替える (S-28n ④ の例外、オーナー 12-01) -->
+        <!-- (S-142s の但し書き ②) 枝の端の ↩ の箱の下に戻り先 (同じ枠) の次の手を見せる戻り先の手の札。押すとその ↩ の箱だけの手、1 MOD に戻る箱は戻り先の手を替える (S-28n ④ の例外、オーナー 12-01) -->
         <TreeBackCopy v-for="c in backCopies" :key="`copy-${c.id}`" v-bind="c" :gap="COPY_GAP" :inv="chipInv" :off="hand" :to-origin="copyPickOf(cs.data.value, doc, c.id, c.to) === c.to" @open="panel = { kind: 'hand', id: copyPickOf(cs.data.value, doc, c.id, c.to) }" @go="goBack(doc.boxes[c.id]!)" @hover="(on: boolean) => (hoverCopy = on ? c.id : hoverCopy === c.id ? null : hoverCopy)" />
         <!-- 品質だけ上げた後 (箱無し) で次の手がまだ無い所の＋ (押すと次の手の棚) -->
         <button v-for="b in rv.done.value ? passes.filter((x: Box) => !x.hand && !x.back) : []" :key="`pass-${b.id}`" type="button" data-tree-pass-next :data-box-id="b.id" class="nodrag nopan pointer-events-auto absolute z-[5] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/70 bg-[#1d1812] text-amber-200 hover:bg-amber-500/30"
           :class="viewOnly || hand ? '!pointer-events-none opacity-60' : ''" :style="{ left: `${posOf(b).x + BOX_W / 2}px`, top: `${posOf(b).y}px`, scale: String(inv) }" :title="tr('次に打つ手を足す', 'Add the next craft')" @click="startLink(b)"><Icon name="plus" class="size-4" /></button>
         <TreeMergeLayer v-if="merged && rv.done.value" :lines="merged.lines" :paths="merged.paths" :hover="spot && spot.key === hoverBox ? null : hoverBox" :sel="panel?.id ?? null" @hover="(id) => (hoverBox = id)" />
-        <TreeRunLayer v-if="tr100.result.value && rv.done.value" :result="tr100.result.value" :k="1 / zoom" :boxes="shown" :pos-of="posOf" :edges="shownEdges" :lines="merged?.lines ?? []" :paths="merged?.paths ?? new Map()" :height-of="(id: string) => v.flow.findNode(id)?.dimensions.height ?? 0" @go="goIssue" />
+        <TreeRunLayer v-if="tr100.result.value && rv.done.value" :result="tr100.result.value" :boxes="shown" :pos-of="posOf" :edges="shownEdges" :lines="merged?.lines ?? []" :paths="merged?.paths ?? new Map()" :height-of="(id: string) => v.flow.findNode(id)?.dimensions.height ?? 0" @go="goIssue" />
         </TreeZoomHold>
       </Teleport>
   </div>
