@@ -1,0 +1,90 @@
+/**
+ * 行の札の前後の比べ (シミュ部長 sim-rulesmachine 段 1、12-03 夜。札を表 1 枚に寄せる片付けで見た目が変わらないことを見る)。
+ * 手元の木 (progress/ の要望の json の treeDraft.code と、txt・md の #recipe=) を全部開き、全部の箱のカード (木の箱・スマホの道) の行の札を書き出す。
+ * 回し方: ROWTAGS_OUT=<出す json> pnpm -s exec vitest run -c scripts/_tree-rowtags-probe.config.ts
+ *   ROWTAGS_SRC=<木を探す所 (; で)> 既定は progress/・開発版の短い URL の預かり (~/.exiledesk/dev-short)・共有の紙。出す json は { 木: { "箱 id|pc / route": { modId: 札 } } }
+ *   ROWTAGS_HITS=1 で表の行の種類 × 場面の通った数も出す (tree-row-verdict の countRowHits)
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync, appendFileSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
+import { it } from "vitest";
+import { loadPatch } from "../tests/helpers/patch";
+import { unpackJson } from "../src/services/craft-stage/share";
+import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
+import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { boxCardOf } from "../src/views/simulator/tree/box-card";
+import { heldTags, type HeldKeep } from "../src/views/simulator/tree/tree-gone-tags";
+import * as verdict from "../src/services/simulator/tree/tree-row-verdict";
+
+const data = loadPatch();
+const ROOT = "C:/Users/kyohei/ExileDesk";
+const OUT = process.env.ROWTAGS_OUT ?? `${ROOT}/progress/.rowtags-out.json`;
+const LOG = process.env.ROWTAGS_LOG ?? `${ROOT}/progress/sim-rulesmachine-run.log`;
+const log = (s: string): void => appendFileSync(LOG, `${new Date().toISOString().slice(11, 19)} rowtags ${s}\n`);
+
+/** 木の code を集める (同じ code は 1 本) */
+function codes(): Map<string, string> {
+  const out = new Map<string, string>();
+  const srcs = (process.env.ROWTAGS_SRC ?? `${ROOT}/progress;${homedir().split("\\").join("/")}/.exiledesk/dev-short;C:/Users/kyohei/AppData/Roaming/Claude/side-session-notes`).split(";");
+  const walk = (p: string, depth: number): void => {
+    let st; try { st = statSync(p); } catch { return; }
+    if (st.isDirectory()) { if (depth > 3 || /node_modules|old-worktrees|\.git/.test(p)) return; for (const f of readdirSync(p)) walk(join(p, f), depth + 1); return; }
+    if (!/\.(json|txt|md)$/.test(p) || st.size > 3_000_000) return;
+    const t = readFileSync(p, "utf8");
+    for (const m of t.matchAll(/"code"\s*:\s*"([A-Za-z0-9_-]{40,})"/g)) if (!out.has(m[1]!)) out.set(m[1]!, p);
+    for (const m of t.matchAll(/#recipe=([A-Za-z0-9_-]{40,})/g)) if (!out.has(m[1]!)) out.set(m[1]!, p);
+    // 開発版の短い URL の預かり (scripts/vite-recipe-short.mjs) は中身がそのまま code
+    if (/dev-short/.test(p) && /^[A-Za-z0-9_-]{40,}$/.test(t.trim()) && !out.has(t.trim())) out.set(t.trim(), p);
+  };
+  for (const s of srcs) walk(s, 0);
+  return out;
+}
+
+it("行の札の書き出し", async () => {
+  const all = codes();
+  log(`木の候補 ${all.size}`);
+  const res: Record<string, Record<string, Record<string, string>>> = {};
+  let ok = 0, bad = 0, boxes = 0;
+  const hits = process.env.ROWTAGS_HITS && typeof (verdict as { countRowHits?: unknown }).countRowHits === "function" ? (verdict as unknown as { countRowHits: (on: boolean) => Map<string, number> }).countRowHits(true) : null;
+  for (const [code, from] of all) {
+    let doc;
+    try {
+      const p = (await unpackJson(code)) as { t?: unknown };
+      if (!p?.t) { bad++; continue; }
+      doc = rebuildTree(data, migrateTreeDoc(p.t)!.doc);
+    } catch { bad++; continue; }
+    const key = `${from.replace(ROOT + "/", "").replace(/\\/g, "/")}#${code.slice(0, 10)}`;
+    const t: Record<string, Record<string, string>> = {};
+    for (const id of Object.keys(doc.boxes).sort()) {
+      for (const route of [false, true]) {
+        let c;
+        try { c = boxCardOf(data, doc, id, { routeNames: route }); } catch (e) { t[`${id}|${route ? "route" : "pc"}`] = { error: String(e).slice(0, 120) }; continue; }
+        if (!c) continue;
+        const dump = (m: Map<string, unknown>): Record<string, string> => { const rows: Record<string, string> = {}; for (const [k, v] of [...m].sort((a, b) => a[0].localeCompare(b[0]))) rows[k] = JSON.stringify(v); return rows; };
+        t[`${id}|${route ? "route" : "pc"}`] = dump(c.tags);
+        if (route) continue;
+        // 手の窓の場面 (tree-gone-tags の heldTags): 全部 ☑・半分 ☑ (並びの偶数番目)・窓の出ない手・光のお告げ
+        const mods = [...c.item.prefixes, ...c.item.suffixes], half = new Set(mods.filter((_, i) => i % 2 === 0));
+        const ks: Record<string, HeldKeep> = {
+          heldAll: { ask: true, n: 2, kept: () => true, cand: () => true },
+          heldHalf: { ask: true, n: 2, kept: (m) => half.has(m), cand: () => true },
+          lone: { ask: false, n: 1, kept: () => true, cand: () => true },
+          light: { ask: false, n: 2, light: true, kept: () => false, cand: () => true },
+        };
+        for (const [name, k] of Object.entries(ks)) {
+          try { t[`${id}|${name}`] = dump(heldTags(data, doc, c.item, c.tags, k, id)); } catch (e) { t[`${id}|${name}`] = { error: String(e).slice(0, 120) }; }
+        }
+      }
+      boxes++;
+    }
+    res[key] = t; ok++;
+  }
+  writeFileSync(OUT, JSON.stringify(res, null, 0));
+  log(`済み 木 ${ok} 本・開けない ${bad}・箱 ${boxes} → ${OUT}`);
+  if (hits) {
+    const lines = [...hits].sort((a, b) => a[0].localeCompare(b[0])).map(([k, n]) => `${k} ${n}`);
+    writeFileSync(OUT.replace(/\.json$/, "-hits.txt"), lines.join("\n"));
+    log(`通った数 ${lines.length} マス`);
+  }
+}, 3_600_000);

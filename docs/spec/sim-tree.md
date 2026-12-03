@@ -32,6 +32,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 5. 出す前は自分で画面の操作で確かめてオーナーの確かめ (R-13) へ (G-21・R-09・R-18)。見張りを全部の見本で回すのはオーナーの指示の時だけ。ただし箱の種類・札の鍵・保存の持ち物を足した時の保存→開き直しの確かめ (`sim-rules-recipe.md` D8、旧 S-104h) と、エンジンの挙動か木の分け方を変えた時の枝の突き合わせ (`sim-rules-view.md` G1、旧 S-210) は指示を待たず先に回す。
 6. 同じ commit で話の紙の行 (コードの列) を直す。
 7. 紙の形 (原則の数・表の列とマス・使わない言葉・索引と古い番号の行き先) は commit の時に `scripts/check-sim-rules.mjs` が止める (流れは G-20 の字下げの行)。決まりを要らないにする時は索引の行を「要らない: 訳」にし、`scripts/sim-dict-dispo.tsv` にも 1 行 (数えは `node scripts/sim-dict-count.mjs`)。
+8. 行の札 (box B) は表 `src/services/simulator/tree/tree-row-table.ts` が正 (12-03 段 1、オーナー「機械的に管理しようルールを全て」)。新しい行の種類・場面は表に足すと型が全部のマスを書かせる。今の動きで分かるマスは埋め、分からないマスは `ask` (スイッチ名つき) にして、作る前に見本帳 (開発版 `?page=sim-tree&rowbook=1`) でオーナーと決める。紙の B 節は `node scripts/sim-row-table.mjs` で作り (手で書かない)、なぜは表の ROW_NOTES の行に書く。表の外で札を作ると `scripts/check-sim-rows.mjs` が commit で止める (ask の残るスイッチは本番に入れられない)。前後で札が変わらないかは `scripts/_tree-rowtags-probe` で手元の木の全部の札を書き出して比べる。
 
 ## 残っている仮・未決 (旧 ⑦)
 旧 ⑦ の R1〜R15 は 12-02 に全部「済み」か「閉じた」(R13・R15 は決め D1 で閉じた)。中身は全文の写しの ⑦。今の未決は各話の紙の「食い違い」の表と `docs/org/simulator/todo.md`。

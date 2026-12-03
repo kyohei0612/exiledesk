@@ -13,7 +13,7 @@ import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whit
 import { headBands } from "../../../services/simulator/tree/tree-band";
 import { frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { tr } from "../../../i18n/lang";
-import { missTag } from "./tree-row-tags"; // 行の札は表 1 枚 (S-33n9)
+import { classed, missTag } from "./tree-row-tags"; // 行の札は表 1 枚 (S-33n9)
 import { flag, type Flag } from "../../../web/release-flags";
 
 /** (S-65c9、スイッチ whittleGone) 比べる相手の行の札 = 次の削減でその MOD がどうなるか (枠の組ごと) */
@@ -59,7 +59,7 @@ export function lvRowTags(data: PatchData, doc: TreeDoc, id: string, item: Stage
   // 比べる相手は名前の行のまま、後ろに小さな札 (今の札があればそれを残す)
   const wantKey = want.modId;
   // (S-65c9、スイッチ whittleGone) 札は枠ごとの行き先: 高い = 消える・同じ = 半々で消える・低い = 残る (11-28 深夜オーナー「比べる相手が消えるにしようか下の表示」)
-  if (out.get(wantKey) === undefined && flag("whittleGone" as Flag)) out.set(wantKey, goneOf(c));
-  if (out.get(wantKey) === undefined) out.set(wantKey, { text: tr("比べる相手", "Compared"), tone: "info", title: tr("外れ以外で MOD レベルが一番低い MOD (削減で次に消える物)。外れ MOD の ▼ ＝ ▲ はこれと比べた", "The lowest-level mod other than the miss (the next to go with whittling). The miss's ▼ = ▲ compares with this") });
+  if (out.get(wantKey) === undefined && flag("whittleGone" as Flag)) out.set(wantKey, c === "lo" ? classed(goneOf(c), "whittleStay") : goneOf(c)); // 「残る」は表の種類 whittleStay (手の窓で ☑ した間は小札のまま、box B23)
+  if (out.get(wantKey) === undefined) out.set(wantKey, classed({ text: tr("比べる相手", "Compared"), tone: "info", title: tr("外れ以外で MOD レベルが一番低い MOD (削減で次に消える物)。外れ MOD の ▼ ＝ ▲ はこれと比べた", "The lowest-level mod other than the miss (the next to go with whittling). The miss's ▼ = ▲ compares with this") }, "whittleStay"));
   return out;
 }

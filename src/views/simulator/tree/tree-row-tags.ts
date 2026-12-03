@@ -31,7 +31,7 @@ import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf } from "../../../services/simulator/tree/tree-family-mark";
 import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind"; import { essChaosHitOn } from "../../../services/simulator/tree/tree-hit";
-import { namedModIdsOf, rowVerdictOf, type RowVerdict, type Scene } from "../../../services/simulator/tree/tree-row-verdict"; // 行の札は表 1 枚 (S-33n9)
+import { cellOf, namedModIdsOf, rowVerdictOf, type RowCell, type RowClass, type RowVerdict, type Scene } from "../../../services/simulator/tree/tree-row-verdict"; // 行の札は表 1 枚 (S-33n9)
 
 /**
  * スマホの道の画面だけの札 (S-94h。オーナー 11-01「これだとエッセンス系は全部名前ありでいいよ ただ狙いMOD以外のエッセンスは赤文字でハズレMODと同じ色でいいな ブリーチとかは必須モッドじゃないけど道で必要だからそのまま出していい気がするけどまぁこの最短ルート設定時は特別って事で」)。
@@ -42,7 +42,9 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
   for (const m of [...it.prefixes, ...it.suffixes]) {
     // 完成形に無いエッセンスの MOD は札が無い (S-33c) ので、ここでは外れと同じ赤の名前に拾う
     const tag = out.get(m.modId) ?? (mid.has(m.modId) ? missTag(d, doc, m, modText(m)) ?? undefined : undefined);
-    if (!tag?.replace || tag.tone !== "bad" || m.fractured || !(m.crafted || craftedKindOf(d, m))) continue;
+    // 表の列 route (box B): その行の種類の答えが craftName の時だけ (外れの色の札の種類 = 印あり・印なし・同系統・低ティア・ネームレス)
+    const c = classOfTag(tag);
+    if (!tag || !c || cellOf(c, "route").look !== "craftName" || m.fractured || !(m.crafted || craftedKindOf(d, m))) continue;
     if (!isMissMod(m, goalMiss, it)) out.delete(m.modId);
     else out.set(m.modId, { ...tag, text: modText(m), noTier: undefined }); // MOD の名前で出す行は段も出す (S-82b は外れ MOD の名前の行だけ)
   }
@@ -82,29 +84,55 @@ type MissOpts = { it?: StageItem; /** 品の箱 id (エッセンスの同系統�
 export const missTag = (d: PatchData, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): RowTag | null =>
   rowTagOf(d, doc, m, rowVerdictOf({ data: d, doc, it: opts.it ?? null, at: opts.at, marks: opts.marks ?? null, scene: opts.scene ?? "box", kept: opts.kept }, m), title, opts);
 /** (S-33n9) 表の答え v を行の札に。plain・asIs は null (札を置かない) */
-function rowTagOf(d: PatchData, doc: TreeDoc, m: StageMod, v: RowVerdict, title: string, o: MissOpts): RowTag | null {
-  const c = v.cell;
-  if (c.look === "plain" || c.look === "asIs") return null;
-  if (c.look === "miss") return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
-  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道の低ティア MOD は「外れ MOD」と同じ形で紫の「低ティア MOD」だけ (オーナー 12-03「ハズレMODみたいな感じで紫で低ティアMODって名前出しておk」)
-  if (c.look === "low") return { text: tr("低ティア MOD", "Low-tier mod"), tone: "bad", replace: true, noTier: true, rgb: LOW_RGB, title: tr(`狙いと同じ MOD が狙いより低い段で付いた (付いたのは ${modText(m)})`, `The target mod was added at a lower tier (${modText(m)})`) };
-  const text = namedText(d, doc, m, o.it), nt = o.nameTitle ?? title;
-  if (c.after === "mayGo") return goneTag(text, v.cls === "family" ? familyWhy(d, doc, m, o.it, o.at) : o.nameTitle);
-  if (c.after === "sameGroup") return familyTag(d, doc, m, o.it, o.at);
-  return { text, tone: "bad", replace: true, title: nt };
+function rowTagOf(d: PatchData, doc: TreeDoc, m: StageMod, v: Pick<RowVerdict, "cls" | "cell" | "scene">, title: string, o: MissOpts): RowTag | null {
+  return cellTag(d, doc, m, v.cls, v.scene, v.cell, title, o);
 }
+/** 札の形の材料 (表の答えの「ます」に入れる字): text = anyEle・anyOf の字 / title = 乗せた時の説明 / clash = 「同じ系統」の札 */
+type LookArgs = { text?: string; title?: string; clash?: () => RowTag };
+/** 札の種類の印 (行の札 → 表の種類)。スマホの道 (route の列)・手の窓 (keep)・☑ を外した次の箱が、札の形でなく種類で表を引くため */
+const CLS = new WeakMap<RowTag, RowClass>();
+export const classed = <T extends RowTag | null>(t: T, cls: RowClass): T => { if (t) CLS.set(t, cls); return t; };
+export const classOfTag = (t: RowTag | undefined): RowClass | undefined => (t ? CLS.get(t) : undefined);
+/**
+ * (box B) 表の答え c (「ます」) を行の札に直す 1 か所。plain・asIs・base・keep・craftName は札を置かない (null。base・keep・craftName は呼ぶ側がその場面の前の札を残す)
+ */
+export function cellTag(d: PatchData, doc: TreeDoc, m: StageMod, cls: RowClass, _scene: Scene, c: RowCell, title: string, o: MissOpts & LookArgs): RowTag | null {
+  return classed(lookTag(d, doc, m, cls, c, title, o), cls);
+}
+function lookTag(d: PatchData, doc: TreeDoc, m: StageMod, cls: RowClass, c: RowCell, title: string, o: MissOpts & LookArgs): RowTag | null {
+  switch (c.look) {
+    // ask = 決まっていないマス (見本帳で「決めて」。画面は札なし、そのスイッチは出せない)
+    // whittle = 削減の手前の小札 (tree-whittle-marks が箱の札の後に付ける。見せ方の表は段 3)
+    case "plain": case "asIs": case "base": case "keep": case "craftName": case "whittle": case "ask": return null;
+    case "miss": return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
+    // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道の低ティア MOD は「外れ MOD」と同じ形で紫の「低ティア MOD」だけ (オーナー 12-03「ハズレMODみたいな感じで紫で低ティアMODって名前出しておk」)
+    case "low": return { text: tr("低ティア MOD", "Low-tier mod"), tone: "bad", replace: true, noTier: true, rgb: LOW_RGB, title: tr(`狙いと同じ MOD が狙いより低い段で付いた (付いたのは ${modText(m)})`, `The target mod was added at a lower tier (${modText(m)})`) };
+    case "anyEle": return { text: o.text ?? "", tone: "info", replace: true, title: o.text ?? "" };
+    case "anyOf": return { text: o.text ?? "", tone: "info", replace: true, title: o.title ?? "" };
+    case "unwanted": return { text: tr("× 要らない", "× Unwanted"), tone: "bad" };
+    case "clash": return o.clash?.() ?? null;
+    case "name": {
+      const text = namedText(d, doc, m, o.it), nt = o.nameTitle ?? title;
+      if (c.after === "mayGo") return goneTag(text, cls === "family" ? familyWhy(d, doc, m, o.it, o.at) : o.nameTitle);
+      if (c.after === "sameGroup") return familyTag(d, doc, m, o.it, o.at);
+      return { text, tone: "bad", replace: true, title: nt };
+    }
+  }
+}
+/** 表の種類 cls・場面 scene の答えを札に (表の外で札を作らない入口。☑ を外した次の箱 tree-gone-named が使う) */
+export const tagOfCell = (d: PatchData, doc: TreeDoc, m: StageMod, cls: RowClass, scene: Scene, title: string, o: MissOpts = {}): RowTag | null =>
+  cellTag(d, doc, m, cls, scene, cellOf(cls, scene), title, o);
 /** 行に外れの側の札を置く (札が無い行 = 印ありのネームド・未発現は置かない) */
 export const putMiss = (d: PatchData, out: Map<string, RowTag>, doc: TreeDoc, m: StageMod, title: string, opts: MissOpts = {}): void => { const t = missTag(d, doc, m, title, opts); if (t) out.set(m.modId, t); };
 /**
  * (S-10h3 ②) デイリーの「いずれか」のお題の木で、文のまま出す行 (✦ の当たり・☑ の無いまま段を満たす行) が一般の火・冷気・雷耐性なら、
  * 元素と値を出さず完成形と同じ「いずれかの元素耐性 (段の幅)」の札に。段は満たす完成形の元素耐性の狙いのうち一番厳しい物 (無ければ MOD の文の元素の語だけ替える)。それ以外は何もしない
  */
-function eleDailyRow(d: PatchData, doc: TreeDoc, m: StageMod, it: StageItem, out: Map<string, RowTag>): void {
-  if (!eleDailyOn(doc) || !isEleMod(d, m.modId)) return;
+function eleDailyTextOf(d: PatchData, doc: TreeDoc, m: StageMod, it: StageItem): string | null {
+  if (!eleDailyOn(doc) || !isEleMod(d, m.modId)) return null;
   const meets = (g: Aim): boolean => { const md = d.mods.get(m.modId), id = eleIdsOf(d, g.modId).find((x) => { const a = d.mods.get(x); return !!a && !!md && sharesFamily(a, md); }); return !!id && !isMissMod(m, missAims(d, [{ modId: id, tier: g.tier }]), it); };
   const g = (doc.memoAims ?? []).filter((a) => isEleMod(d, a.modId) && meets(a)).sort((x, y) => x.tier - y.tier)[0];
-  const text = g ? useTree().aimShort({ modId: g.modId, tier: g.tier, anyEle: 1 }) : eleAnyText(modText(m));
-  out.set(m.modId, { text, tone: "info", replace: true, title: text });
+  return g ? useTree().aimShort({ modId: g.modId, tier: g.tier, anyEle: 1 }) : eleAnyText(modText(m));
 }
 /**
  * 残したい MOD に選べる MOD (modId) = 外れ MOD 以外 = 箱のカードの ☑ の印 + 品のネームド全部 (✦・未発現の外。表 S-33n9 の答え kind が named の物 = tree-row-verdict の namedModIdsOf)。
@@ -198,36 +226,41 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   const goalsM = (doc.memoAims ?? []).some((g) => g.anyEle) ? missAims(d, doc.memoAims ?? []) : null;
   let fracClaim: ReturnType<typeof eleClaimOf> | null = null;
   const fracEleOf = (m: StageMod): Aim | undefined => { if (!goalsM) return undefined; fracClaim ??= eleClaimOf(it, goalsM); const t = fracClaim.get(m), g = t ? (doc.memoAims ?? [])[goalsM.targets.indexOf(t)] : undefined; return g?.anyEle ? g : undefined; };
-  for (const m of [...it.prefixes, ...it.suffixes]) {
-    // 未発現の枠は元の文 (未発現の冒涜 MOD) のまま 
-    // 固定された外れ (✦ の外れ) も「外れ MOD」だけ (値を出さない、S-82 仮。見本ごとに違う MOD が箱の名前に見えた、10-28 モンキー 7。スイッチ boxShape)
-    // 比べるのは完成の狙い全部 (✦ で始まった狙いは道の当たりに無いので、道の狙いで見るとスペル +3 ✦ まで外れになった、10-28 見張り)
-    // デイリーの「いずれか」のお題の木 (S-10h3 ②) は外れのホバーの文も元素の語を「いずれかの元素耐性」に
-    const mt = eleDailyText(d, doc, m.modId, modText(m));
-    // ✦ で固定した外れの側の行も表 (S-33n9) の列「✦ で固定」: ネームドは名前のまま外れの色 (✦ は種類を変えない、S-33n7。オーナー 12-02)、ネームレスは「外れ MOD」(値を出さない、S-82)
-    if (m.fractured && isMissMod(m, goalMiss, it)) { putMiss(d, out, doc, m, missWhy(["固定", "fractured"]), { it, at, marks: pam, nameTitle: tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`) }); continue; }
-    if (m.unrevealed) continue;
-    // ✦ の当たりは文のまま。ただし完成形の「いずれか」が取った ✦ の元素耐性 (「いずれか」を ✦ フラクチャーで付けた形) は下と同じ「いずれかの元素耐性 (段の幅)」(S-10h2 ④)。デイリーの「いずれか」の木の元素耐性も札に
-    if (m.fractured) { const fg = fracEleOf(m); if (fg) { const text = useTree().aimShort(eleShown(fg)); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; } eleDailyRow(d, doc, m, it, out); continue; }
-    // 「いずれか」が取った行は完成形と同じ「いずれかの元素耐性 (段の幅)」だけ。元素と値は出さない (見本は 1 人分の品で、元素はその人の乱数、S-10h2 ④、スイッチ eleBind)。
-    // 取られなかった元素耐性は下の外れ MOD
-    const claim = eleClaimOf(it, miss).get(m), cg = claim ? missList[miss.targets.indexOf(claim)] : undefined;
-    if (cg) { const text = useTree().aimShort(eleShown(cg)); out.set(m.modId, { text, tone: "info", replace: true, title: text }); continue; }
-    if (any && isAimMod(m, anyT, o)) out.set(m.modId, { text: anyText, tone: "info", replace: true, title: tr(`どれか 1 つが付けば当たり (この見本は ${mt})`, `Any one of these is a hit (this sample has ${mt})`) });
-    else if (isAimMod(m, bad, o)) out.set(m.modId, { text: tr("× 要らない", "× Unwanted"), tone: "bad" });
-    // (S-82c) ツリーは見本の乱数を見ないので、たまたま完成形の狙いを満たす乱数の MOD も ☑ が無ければ「外れ MOD」
-    // (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は外れの色にせず、元のエッセンスの MOD と同じ色 (札なし)
-    else if (m.convertedBy === "flux" && !!craftedKindOf(d, m) && essChaosHitOn()) continue;
-    else if (isMissMod(m, miss, it)) {
-      putMiss(d, out, doc, m, missWhy(), { it, at, marks: pam }); // 札は表 (S-33n9) の「ふつうの箱」: 印ありのネームドはふつう、印なしは名前 + 外れの色 (同じ系統は「同じ系統」)、ネームレスは「外れ MOD」
-      // 完成形の狙いの系統で段の足りない MOD は「外れ MOD (低ティア)」(低ティアの箱を作らず外れの箱とまとめた人、S-33g ⑧ 1A)
-      // 完成形の見本の MOD が狙いの段より低く付いた物はネームレス =「外れ MOD」のまま (S-33n7・S-33n8、⑦ R2。前の紫の「低ティア MOD」の行はやめた)
-      // フラックスで変わった MOD もほかの手と同じ札 (変えた後の狙いは中身の狙いなので ☑ なら名前。特別な札を置かない、S-31h ⑤ を消す。11-26 オーナー「ア」)
-    }
-  }
-  // 「打てない」の枝 (S-33e2、鍵 ec:) は、その名前の行に「同じ系統」の札 (打てなくしている行が分かるように。系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
+  // 「打てない」の枝 (S-33e2、鍵 ec:) で、後のエッセンス / 合金と同じ系統の行 (系統はエンジンの E-56 essenceTierVerdict の families。オーナー 12-01 案 B)
   const ce = box?.id ? clashEssOf(doc.boxes[box.id]?.junkKey) : null;
-  if (box?.id && ce) for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) out.set(m.modId, clashTag(ce, it, doc.boxes[doc.boxes[box.id]?.parent ?? ""]?.hand?.currency === ce));
+  const clashOn = new Set<StageMod>();
+  if (box?.id && ce) for (const f of sameModFamilies(d, doc, box.id, it)) for (const m of [...it.prefixes, ...it.suffixes]) if (famOn(d, m, f)) clashOn.add(m);
+  const own = !!ce && doc.boxes[doc.boxes[box?.id ?? ""]?.parent ?? ""]?.hand?.currency === ce;
+  /** 表の種類 cls の答えを札に (場面は ✦ なら fixed、ほかは box) */
+  const cell = (m: StageMod, cls: RowClass, p: LookArgs = {}): RowTag | null => { const scene: Scene = m.fractured ? "fixed" : "box"; return cellTag(d, doc, m, cls, scene, cellOf(cls, scene), p.title ?? "", { it, at, ...p }); };
+  /**
+   * (box B) 箱のカードの行の種類を上から順に当てる (最初に当たった種類の表の答え。順も決まり = 紙 box B の「見分けの順」、tree-row-table の ROW_PICK_ORDER)。
+   * 上 6 つの種類 (印あり・印なし・同系統・低ティア・ネームレス・未発現) は外れの式に当たった行で rowVerdictOf (missTag) が見分ける
+   */
+  const pick = (m: StageMod): RowTag | null => {
+    // 1 clash: 「打てない」の枝の同じ系統の行は名前の後ろに「同じ系統」(打てなくしている行が分かるように)
+    if (clashOn.has(m)) return cell(m, "clash", { clash: () => clashTag(ce!, it, own) });
+    // 2 ✦ の外れ: 表の列「✦ で固定」(ネームドは名前のまま外れの色 = ✦ は種類を変えない S-33n7、ネームレスは「外れ MOD」で値を出さない S-82)。比べるのは完成の狙い全部 (10-28 見張り)
+    if (m.fractured && isMissMod(m, goalMiss, it)) return missTag(d, doc, m, missWhy(["固定", "fractured"]), { it, at, marks: pam, nameTitle: tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`) });
+    // 3 未発現: 元の文 (未発現の冒涜 MOD) のまま
+    if (m.unrevealed) return cell(m, "veiled");
+    // 4 ✦ の当たり: 文のまま。完成形の「いずれか」が取った ✦ の元素耐性と、デイリーの「いずれか」の木の元素耐性は「いずれかの元素耐性 (段の幅)」(S-10h2 ④・S-10h3 ②)
+    if (m.fractured) { const fg = fracEleOf(m), dt = fg ? useTree().aimShort(eleShown(fg)) : eleDailyTextOf(d, doc, m, it); return dt ? cell(m, "anyEle", { text: dt }) : cell(m, "hit"); }
+    // 5 「いずれか」が取った行: 完成形と同じ「いずれかの元素耐性 (段の幅)」だけ。元素と値は出さない (見本は 1 人分の品、S-10h2 ④)。取られなかった元素耐性は下の外れ
+    const claim = eleClaimOf(it, miss).get(m), cg = claim ? missList[miss.targets.indexOf(claim)] : undefined;
+    if (cg) return cell(m, "anyEle", { text: useTree().aimShort(eleShown(cg)) });
+    // 6 「どれか」の当たりの箱 (anyOf) の当たる行は「A か B」
+    if (any && isAimMod(m, anyT, o)) { const mt = eleDailyText(d, doc, m.modId, modText(m)); return cell(m, "anyOf", { text: anyText, title: tr(`どれか 1 つが付けば当たり (この見本は ${mt})`, `Any one of these is a hit (this sample has ${mt})`) }); }
+    // 7 × の印 (前の試し打ち) の行は「× 要らない」
+    if (isAimMod(m, bad, o)) return cell(m, "unwanted");
+    // 8 (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は元のエッセンスの MOD と同じ色
+    if (m.convertedBy === "flux" && !!craftedKindOf(d, m) && essChaosHitOn()) return cell(m, "fluxed");
+    // 9 外れの式に当たる行 (S-82c: 乱数でたまたま完成形の狙いを満たす MOD も ☑ が無ければ外れ): 上 6 つの種類を rowVerdictOf が見分ける (表の列「ふつうの箱」)
+    if (isMissMod(m, miss, it)) return missTag(d, doc, m, missWhy(), { it, at, marks: pam });
+    // 10 ほか = その箱の当たりに数える行 (札なし)
+    return cell(m, "hit");
+  };
+  for (const m of [...it.prefixes, ...it.suffixes]) { const t = pick(m); if (t) out.set(m.modId, t); }
   return out;
 }
 /** 低ティア MOD の行の色 (r,g,b) = 薄い紫 (S-33g ④、オーナー 11-28「紫で」、6 案の E) */
@@ -241,7 +274,7 @@ export const familyWhy = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageIte
 // (S-33e3 ④) 名前は外れの色 (オレンジ)、「同じ系統」は名前の後ろの小さい印
 export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem, at?: string): RowTag => { const title = familyWhy(d, doc, m, it, at); return { text: namedText(d, doc, m, it), tone: "bad", replace: true, title, after: { text: tr("同じ系統", "Same group"), rgb: "252,211,77", title } }; };
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
-const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
+export const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)
   return { text: tr("同じ系統", "Same group"), tone: "warn", title: tr(`${own ? "" : "後の "}${n} と同じ系統の MOD (この MOD があると ${n} が打てない)`, `A mod of the same group as ${own ? "" : "the later "}${n} (${n} can't be used while it's on)`) };
 };

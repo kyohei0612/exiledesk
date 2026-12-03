@@ -16,7 +16,7 @@ import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sampl
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { flag } from "../../../web/release-flags";
 import { tr } from "../../../i18n/lang";
-import { goneTag, keepablesOf, keepCandsAt, missTag, namedText } from "./tree-row-tags"; // 札は表 1 枚 (S-33n9) の列「☑ を外した手の次の箱」「まとめ / ↩ 先とその下」
+import { classed, classOfTag, keepablesOf, keepCandsAt, missTag, namedText, tagOfCell } from "./tree-row-tags"; // 札は表 1 枚 (S-33n9) の列「☑ を外した手の次の箱」「まとめ / ↩ 先とその下」
 import { aimedOfCard } from "../../../services/simulator/tree/tree-judge";
 import { eleClaimedOf } from "../../../services/simulator/tree/tree-keep";
 import { rowVerdictOf, type Scene } from "../../../services/simulator/tree/tree-row-verdict";
@@ -25,7 +25,7 @@ import { rowVerdictOf, type Scene } from "../../../services/simulator/tree/tree-
 export const goneNamedOn = (): boolean => flag("goneNamed");
 
 /** 乱数の外れの行の札 (missTag の最後の形 = 「外れ MOD」の名前、段は出さない) */
-const plainMiss = (t: RowTag | undefined): boolean => !!t && !!t.replace && !!t.noTier && t.tone === "bad" && t.text === tr("外れ MOD", "Miss");
+const plainMiss = (t: RowTag | undefined): boolean => classOfTag(t) === "nameless";
 
 /** 箱 boxId の親の手が残したい MOD を選ぶ手なら、その手で ☑ を外した名前の MOD (親の見本の MOD) と親の見本 px */
 function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): { px: StageItem | null; mods: StageMod[] } {
@@ -98,15 +98,15 @@ export function goneNamedTags(d: PatchData, doc: TreeDoc, boxId: string, it: Sta
   for (const { x, px, scene } of carried) {
     const here = scene === "afterUncheck" ? mods.find((m) => sameAimMod(d, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 })) : undefined;
     // 札は表 (S-33n9) の列「☑ を外した手の次の箱」(印なしのネームド = 名前 + 「消えてもいい」)。☑ を外した MOD は候補 = ネームドなので名前で出る
-    if (here) { used.add(here); out.set(here.modId, missTag(d, doc, here, "", { it, at: boxId, scene: "afterUncheck", nameTitle: tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${namedText(d, doc, here, it)}`, `Unchecked in the keep list (may go; counts as a miss): ${namedText(d, doc, here, it)}`) }) ?? goneTag(namedText(d, doc, here, it))); continue; }
+    if (here) { used.add(here); const ht = missTag(d, doc, here, "", { it, at: boxId, scene: "afterUncheck", nameTitle: tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${namedText(d, doc, here, it)}`, `Unchecked in the keep list (may go; counts as a miss): ${namedText(d, doc, here, it)}`) }); if (ht) out.set(here.modId, ht); continue; }
     // 見本では消えている: 同じ側の乱数の外れの行 1 つを ☑ を外した MOD の名前で (段もその MOD の段)
     const r = mods.find((m) => m.side === x.side && !used.has(m) && plainMiss(out.get(m.modId)));
     // 名前は親の見本で引く (「いずれか」の元素耐性は「いずれかの元素耐性 (幅)」、元素と値を出さない = namedText)
-    const mt = namedText(d, doc, x, px), g = scene === "afterUncheck" ? goneTag(mt, tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked in the keep list (may go; counts as a miss): ${mt}`))
-      : goneTag(mt, tr(`↩・まとめで来た人が持つ ☑ の無いネームド (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked named mod carried in by a return / merge (may go; counts as a miss): ${mt}`));
-    if (!r || !g.replace) continue;
+    const mt = namedText(d, doc, x, px), g = tagOfCell(d, doc, x, "unmarked", scene, "", { it: px, nameTitle: scene === "afterUncheck" ? tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked in the keep list (may go; counts as a miss): ${mt}`)
+      : tr(`↩・まとめで来た人が持つ ☑ の無いネームド (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked named mod carried in by a return / merge (may go; counts as a miss): ${mt}`) });
+    if (!r || !g?.replace) continue;
     used.add(r);
-    out.set(r.modId, { ...g, tierNo: cardTierName(d, x).replace(/^T/, "") });
+    out.set(r.modId, classed({ ...g, tierNo: cardTierName(d, x).replace(/^T/, "") }, "unmarked"));
   }
   return out;
 }
