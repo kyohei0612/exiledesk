@@ -1,4 +1,7 @@
 {
+  "0.1.860": [
+    "Simulator: large trees open quickly again (fixes the slowdown introduced in v0.1.859)"
+  ],
   "0.1.859": [
     "Simulator tree: unset boxes are now counted one way everywhere, and boxes showing a red ! count as unset too. Fixed the unset list hiding behind the tree where it could not be clicked",
     "Simulator tree: ↩ lines are now blue, and boxes that lead back to a Complete or Fail box are drawn as \"→ Complete\" / \"→ Fail\" instead of being folded away. This also fixes target mods appearing as Miss under a step (such as a reveal hit on step 4)",

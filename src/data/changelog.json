@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.860",
+  "date": "2026-12-03",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、大きなツリーを開く時の重さを直しました (v0.1.859 で重くなっていた分)",
+    "en": "Simulator: large trees open quickly again (fixes the slowdown introduced in v0.1.859)"
+   }
+  ]
+ },
+ {
   "v": "0.1.859",
   "date": "2026-12-03",
   "items": [
@@ -1058,18 +1070,6 @@
     "area": "",
     "text": "シミュレーター: ツリーで古代の骨で付いた冒涜の MOD がある時に、カオス + 削減の「同じ」の枠へ起こらない結果が出ていたのを直しました。",
     "en": "Simulator: Fixed the tree showing an impossible result in the \"same\" frame of Chaos + Whittling when a desecrated mod from an Ancient bone was on the item."
-   }
-  ]
- },
- {
-  "v": "0.1.820",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーで冒涜の置き石を付けた箱にカオス + 削減を置くと、起こらない「置き石が消えた」結果が出ていたのを直しました。",
-    "en": "Simulator: Fixed the tree showing an impossible \"placed mod removed\" result when Chaos + Whittling was used on a box with a placed desecrated mod."
    }
   ]
  }
