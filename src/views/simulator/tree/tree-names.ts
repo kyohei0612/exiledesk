@@ -323,3 +323,5 @@ export function startName(d: TreeDoc): string {
   if (fs.length > 1) return tr(`✦ 候補 ${fs.length} スタート`, `✦ ${fs.length} candidates start`);
   return f ? tr(`✦ ${t.startModLabel(f, true)} スタート`, `✦ ${t.startModLabel(f, true)} start`) : tr(`${rarityName(startRarity(d, s.data.value))} スタート`, `${rarityName(startRarity(d, s.data.value))} start`);
 }
+/** 画面の字「同じ箱」(辞書 sim-dict の「同じ箱」、スイッチ sameBoxWord。オーナー 12-04「枠を箱にするか辞書ごと」)。切った時は前の字「同じ枠」 */
+export const sameBoxJa = (): string => (flag("sameBoxWord" as Flag) ? "同じ箱" : "同じ枠");

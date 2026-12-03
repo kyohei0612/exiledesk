@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Hand } from "../../../services/simulator/tree/tree-model";
-import { handIcon, handLabel, handName } from "./tree-names";
+import { handIcon, handLabel, handName, sameBoxJa } from "./tree-names";
 import { tr } from "../../../i18n/lang";
 import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
 
@@ -26,10 +26,10 @@ const rows = computed(() => [props.hand.currency, ...props.hand.omens].map((k) =
   <button type="button" data-tree-back-copy :data-back-copy-of="id" :data-back-copy-to="to" class="nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 flex-col items-center gap-0.5 rounded-2xl border-2 border-dashed border-[#5fd0e0]/80 bg-[#0d181a] px-3 py-1 text-[12px] font-semibold text-[#d6f2f6] shadow-[0_0_12px_rgba(95,208,224,0.45)] hover:bg-[#13252a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9fe3b4]"
     :class="off ? '!pointer-events-none' : ''" :style="{ left: `${x}px`, top: `${y}px`, scale: String(inv * CHIP_K), transformOrigin: 'top center', maxWidth: maxW }"
     :title="toOrigin
-      ? tr(`同じ枠 (${step} 段目) の次の手: ${handLabel(hand!)}。押すと戻り先 (${step} 段目) の箱の手を替える`, `Same box (step ${step}): next craft: ${handLabel(hand!)}. Click to change the craft of the box it returns to (step ${step})`)
-      : tr(`同じ枠 (${step} 段目) の次の手: ${handLabel(hand!)}。押すとこの箱だけの手を決める (戻り先は変わらない)`, `Same box (step ${step}): next craft: ${handLabel(hand!)}. Click to set a craft for this box only (the box it returns to stays as is)`)"
+      ? tr(`${sameBoxJa()} (${step} 段目) の次の手: ${handLabel(hand!)}。押すと戻り先 (${step} 段目) の箱の手を替える`, `Same box (step ${step}): next craft: ${handLabel(hand!)}. Click to change the craft of the box it returns to (step ${step})`)
+      : tr(`${sameBoxJa()} (${step} 段目) の次の手: ${handLabel(hand!)}。押すとこの箱だけの手を決める (戻り先は変わらない)`, `Same box (step ${step}): next craft: ${handLabel(hand!)}. Click to set a craft for this box only (the box it returns to stays as is)`)"
     @click="$emit('open')" @mouseenter="$emit('hover', true)" @mouseleave="$emit('hover', false)">
-    <span data-tree-back-copy-tag class="max-w-full truncate rounded-sm bg-[#5fd0e0]/25 px-1.5 text-[10px] leading-4 text-[#a3e6ef] hover:bg-[#5fd0e0]/45" :title="tr(`押すと ${step} 段目の箱へ寄る`, `Click to go to step ${step}`)" @click.stop="!off && $emit('go')">{{ tr(`同じ枠 (${step} 段目) の次の手`, `Same box (step ${step}): next craft`) }}</span>
+    <span data-tree-back-copy-tag class="max-w-full truncate rounded-sm bg-[#5fd0e0]/25 px-1.5 text-[10px] leading-4 text-[#a3e6ef] hover:bg-[#5fd0e0]/45" :title="tr(`押すと ${step} 段目の箱へ寄る`, `Click to go to step ${step}`)" @click.stop="!off && $emit('go')">{{ tr(`${sameBoxJa()} (${step} 段目) の次の手`,`Same box (step ${step}): next craft`) }}</span>
     <span v-for="r in rows" :key="r.k" class="flex h-[20px] max-w-full items-center gap-1 whitespace-nowrap"><img v-if="r.icon" :src="r.icon" alt="" class="size-[20px] shrink-0 object-contain" /><span v-else class="size-[20px] shrink-0" /><span class="min-w-0 truncate">{{ r.name }}</span></span>
   </button>
 </template>
