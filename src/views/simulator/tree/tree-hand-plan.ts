@@ -5,15 +5,15 @@
 import { treeOrder } from "../../../services/simulator/tree/tree-order"; import { ELE_FAMILIES, eleMarkOf, nextEleOnly } from "../../../services/simulator/tree/tree-ele-any"; import { withEleReuse } from "../../../services/simulator/tree/tree-ele-reuse";
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { afterHandSet } from "../../../services/simulator/tree/tree-same-frame";
-import { foldMisses, holdsAt } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
-import { addOddsBySpec, catalystBoosts, craftedKindOf, isEmotion, mulberry32, omensAllowedFor, omensFor, reachOmens, runeOf, sideOfMod, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageApply, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { foldMisses } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
+import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, sideOfMod, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { craftStage } from "../../../state/craft-stage"; import { emotionKeysFor } from "../../../services/craft-stage/apply-emotion"; // 棚 (CurrencyShelf) と同じ口
 import { bonesFor, essenceShelf, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { treeHidden } from "../use-sim-shelf";
-import { catalystFull, catalystTagOf, fillCatalyst, stepOutcomes } from "../../../services/simulator/sim-engine";
+import { stepOutcomes } from "../../../services/simulator/sim-engine";
 import { rolledOutcomes } from "../../../services/simulator/tree/tree-uncountable";
 import { aimHeldOn, reachableAims } from "../../../services/simulator/tree/tree-aim";
-import { canSpam, CATALYSING, ECHO, effectOf, engineOmens, isBone, isCatalyst, isFixedHand, PICK_EFFECTS, rerollsValues, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
+import { canSpam, CATALYSING, ECHO, effectOf, engineOmens, isBone, isFixedHand, PICK_EFFECTS, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { aimsOf, handProblem, holdDocSig, possibleOutsOf, sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { handBlockOn } from "../../../services/simulator/tree/tree-hand-block";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
@@ -46,7 +46,6 @@ export type OnlyOut = ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: s
 /** 棚で選んだ物 (持った物・掛けたお告げ・当たるまで・狙い無し・骨の反響・フラクチャーで ✦ にする狙い) */
 export interface HandPick { held: string; omens: readonly string[]; spam?: boolean; spamMax?: number | null; free?: boolean; echo?: boolean; /** 消去の残したい MOD ([] = 全部消えてよい、tree-model の Hand.keep) */ keep?: readonly Aim[];
   /** 骨の手の発現 (keep = 未発現のまま次へ、pick = 発現させる。tree-model の Hand.veil) */ veil?: "keep" | "pick";
-  /** カタリストの手の「何 % まで」(S-31b、スイッチ catHand。0 = 前の「最大まで」の通り抜け) */ qualityTo?: number;
   /** 神の手の目標の数値と予見リセット (S-202、tree-model の Hand.targets・foreReset) */ targets?: readonly DivineTarget[]; foreReset?: boolean }
 
 /**
@@ -54,36 +53,6 @@ export interface HandPick { held: string; omens: readonly string[]; spam?: boole
  * 棚は出さずに先に当たりの MOD を選ばせる (10-24 モンキー隊長の 1)
  */
 export const needAimOf = (doc: TreeDoc, boxId: string, note: string | null | undefined): boolean => doc.boxes[boxId]?.out === "hit" && !doc.boxes[boxId]?.aim && !divineHitBox(doc.boxes[boxId]) && note === "none"; // 神の目標以上の当たりは付く MOD を持たない (A27)
-/**
- * この箱が品質を上げた後か (前にカタリストを自動で足さない) の下では品質は箱の中身 (S-60) なので、見本のカタリストの品質で見る
- * (「n % まで」の結果の箱も、S-31b)。閉じている間は品質だけ上げる手の後の通り抜けの箱だけ
- */
-export function afterQualityOf(doc: TreeDoc, boxId: string): boolean {
-  // 予見の箱 (S-39) では前にカタリストを自動で足さない: カタリストもアイテムを変えるので予見が消える (エンジンの dropForesight、11-11 オーナーの決め A)。品質は ヒネコラの前に
-  if (holdsAt(doc, boxId)) return true;
-  const j = judgeOf(doc);
-  if (j && doc.boxes[boxId]) return j.afterQuality(boxId);
-  const b = doc.boxes[boxId], p = b?.out === "pass" && b.parent ? doc.boxes[b.parent] : null;
-  return !!p?.hand && isCatalyst(p.hand.currency);
-}
-/**
- * 前に足すカタリストの既定 = この箱でまだ付いていない狙い (木の狙い、次に欲しい MOD のメモ) を伸ばす物 (エンジンの catalystBoosts)。後から札を押して替えられる。
- * どの狙いも伸ばせない (靴・鎧など品質が乗らない装備) なら null = 前のカタリストは足さない (触媒のお告げはエンジンの omenBlock で掛けられない、10-22 ブラック)。
- * メモも見るのは 10-22 13 通り組んだ #7 (白紙ではいつもライフになった)
- */
-export function autoCatOf(data: PatchData, doc: TreeDoc, item: StageItem): string | null {
-  for (const a of [...aimsOf(data, doc), ...(doc.memoAims ?? [])].filter((x) => !aimHeldOn(data, item, x, { sameText: true }))) {
-    const c = catalystForMod(data, item, a.modId, TREE_CATALYSTS);
-    if (c) return c;
-  }
-  return null;
-}
-/**
- * 棚に渡すアイテム = 前にカタリストの手を足す時はそれを 1 回打った後 (品質 0 では触媒のお告げが「品質が要る」で掛けられない。
- * 前は品質 0 の見本を渡していて、触媒の手を開き直すとお告げが外れていた、10-22)。needPre = 持った物に触媒のお告げが掛けられて、まだ品質を上げる手の後でない。
- * 打ち方は木を回す時と同じ最大まで (fillCatalyst、S-31b。前は 1 回だけで、手の窓のカードだけ品質 2% と木の箱とずれた、11-08)
- */
-export const preFillOf = (data: PatchData, item: StageItem, needPre: boolean, autoCat: string | null): StageApply | null => (needPre && autoCat ? fillCatalyst(data, item, autoCat, mulberry32(1)) : null);
 /**
  * 狙い無し (結果は「打った後」の 1 つ) にできる手 = 付く MOD を選べない手 (足す・カオス。10-25 オーナー「全カレンシーで」。前は足す手だけ)。
  * エッセンス・合金 (キーは同じ essence:) は付く MOD がそれ自身の 1 つに決まっているので入れない (オーナー「エッセンスではエッセンスでしか付かんでしょうに」)
@@ -121,7 +90,7 @@ export function handOf(p: HandPick): Hand {
     // 未発現のまま次へ (veil keep) は発現しないので反響を既定で付けない
     // boneLater の木は反響を任意 (手の窓の ☑ か棚のお告げで付けた時だけ、10-28 オーナー「そこまで必須って感じで出したくない」)
     currency: p.held, omens: ((isBone(p.held) && p.veil !== "keep") || isRevealHand(p.held)) && p.echo === true && !used.includes(ECHO) ? [...used, ECHO] : used,
-    catalyst: null, quality: isCatalyst(p.held) && p.qualityTo ? Math.round(p.qualityTo) : 0,
+    catalyst: null, quality: 0, // カタリストはいつも上限まで (「何 % まで」は無い、sim-rules-hand E3)
     repeat: p.spam && canSpam(p.held) ? { until: "hit", max: p.spamMax && p.spamMax > 0 ? Math.round(p.spamMax) : null } : null,
     // 乱数のフラクチャーの狙い無し (固定されうる MOD ごとの箱。印の無い木だけ、applyPick が pick を付ける。スイッチ fracPick)
     // 目標の無い神 (神で数値の変わる狙いの MOD が無い) は狙い無し = 打った後の 1 箱 (S-202 ⑥・S-39 ⑤b)
@@ -258,17 +227,14 @@ export function onlyOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pr
 /** 同じ MOD・同じ段・同じ外した段 (S-38c) */
 const sameTier = (a: Aim, b: Aim): boolean => a.modId === b.modId && a.tier === b.tier && skipOf(a).join() === skipOf(b).join();
 /** この箱の見本に打てない手は確定させない (お告げが効かない・消せる物が無い等。オーナー 10-22「進行不能」、tree-sample の handProblem) */
-export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Aim[], preCat: string | null, preFill: StageApply | null): string | null {
-  // 前に足すカタリストが入らないベース (装飾品だけに入る。前は触媒のお告げの「品質が要る」と出た、10-22 13 通り組んだ #16)
-  const full = !!preCat && catalystFull(item, preCat);
-  if (preCat && preFill && !preFill.applied && !full) return tr(`前に足すカタリストが入らない: ${preFill.reason ?? ""}`, `The catalyst before this can't be used: ${preFill.reason ?? ""}`);
+export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Aim[]): string | null {
   // 当たるまで繰り返すのに狙いが 1 つも無い時は決めさせない (MOD を選んでいない・まだ付いていない狙いが無い・このカレンシーでは付かない)
   if (kindOf(h) === "spam" && !hitAims.length) return tr("狙う MOD を選んで (当たるまで繰り返す手は狙う MOD が要る。候補が無い時は、完成の MOD に足してから)", "Pick a target mod (a repeat-until-hit craft needs one; if there are none, add one to the final mods first)");
-  // 品質の無い品で触媒のお告げを持つ (予見の箱で、前にカタリストを足さない時、S-39 ⑦)
-  if (!preCat && h.omens.includes(CATALYSING) && !(item.quality > 0)) return tr("品質が要る: カタリストはヒネコラの前に打つ (ヒネコラの後に打つと予見が消える)", "Needs quality: use the catalyst before Hinekora’s Lock (anything used after it clears the foresight)");
+  // 品質の無い品で触媒のお告げを持つ: 前にカタリストの手を自動で足さず打てない (sim-rules-hand E26・E9、オーナー 12-03「自動はダメ。止まるが正解」。予見の箱はヒネコラの前に、S-39 ⑦)
+  if (h.omens.includes(CATALYSING) && !(item.quality > 0)) return !item.foreseen ? tr("品質が要る: 前にカタリストの手を置く", "Needs quality: put a catalyst craft before this") : tr("品質が要る: カタリストはヒネコラの前に打つ (ヒネコラの後に打つと予見が消える)", "Needs quality: use the catalyst before Hinekora’s Lock (anything used after it clears the foresight)");
   // 未発現のまま次へ (☑ なし) の骨に反響: 反響は発現の時に効くので、ほかの効かないお告げと同じく「今は意味なし」(S-32、オーナー 12-02「選べるけど意味なしってでるだけ」)
   if (veilKeep(h) && h.omens.includes(ECHO)) return tr("アビスの反響のお告げは今は意味なし (発現の時に効く。☑ で発現させるか、後から打つ発現の手に掛ける)", "Omen of Abyssal Echoes has no effect now (it works when revealing: tick a mod to reveal, or put it on a later reveal)");
-  return handProblem(data, preCat && preFill ? preFill.item : item, h);
+  return handProblem(data, item, h);
 }
 /**
  * 手を決めた時の組み替え (SimTreePage の pickHand と猿の口で同じ)。pre = 前に足す品質だけ上げる手のカタリスト (触媒のお告げ、10-22 オーナーの案 A)。
@@ -468,9 +434,6 @@ export type PickOpt = Omit<HandPick, "held" | "omens"> & { hitAims?: string[] };
  * 棚で選んだ物 → 手を決める時に渡す物一式 (棚の窓の決め方と同じ。枝の突き合わせの台本 sweep も呼ぶ)。problem があれば確定させない
  */
 export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageItem, key: string, omens: string[], opt: PickOpt, goals: readonly Aim[]) {
-  const afterQ = afterQualityOf(doc, id), autoCat = autoCatOf(data, doc, it);
-  const needPre = omensAllowedFor(key).includes(CATALYSING) && !afterQ;
-  const preFill = preFillOf(data, it, needPre, autoCat);
   // 発現させる手は置き石 (完成形に無い MOD、S-33) も ☑ の候補 = 棚の窓の「ほかの MOD を選ぶ」(TreeHandShelf の extraAims) と同じ。前は完成の狙いだけで、置き石の ☑ が落ちて狙い無しになった (bone2b)
   const choices = hitChoicesOf(data, doc, id, it, { held: key, omens, echo: opt.echo, veil: opt.veil }, goals);
   const veilH = handOf({ held: key, omens, echo: opt.echo, veil: opt.veil });
@@ -483,14 +446,7 @@ export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageIte
   const keep = opt.keep && keepAskOf(data, it, key, omens, aimedList(data, doc, aimedOfCard(data, doc, id, it) ?? sampleAimed(data, doc, id, 1)), goalCut(data, doc)) ? opt.keep.filter((a) => !am || am.has(markOf(doc, a))) : undefined;
   const hand = handOf({ held: key, omens, ...opt, keep, ...(pick ? { free: pick.free } : {}) }), kind = kindOf(hand);
   const aims = pick && !pick.free ? pick.aims : hitAimsOf(data, doc, id, it, hand, goals);
-  const preCat = hand.omens.includes(CATALYSING) && !afterQ ? autoCat : null;
+  const preCat: string | null = null; // 前にカタリストを自動で足さない (sim-rules-hand E26)
   const only = onlyOf(data, doc, id, hand, preCat, aims);
-  return { hand, kind, aims, preCat, only, problem: fracNoneWhy(doc, hand, only) ?? fluxBlock(data, doc, it, key) ?? problemOf(data, it, hand, aims, preCat, preFill) };
-}
-// 伸ばすカタリスト (2026-10-23 エンジンの for-sim から戻した。中身はエンジンの核の catalystBoosts を呼ぶだけ)。付きうる狙い reachableAims は精査も使うので tree-aim.ts (10-25)
-/** その MOD を伸ばすカタリスト (keys の並びで最初の物、伸ばす物が無ければ null)。伸びるかはエンジンの catalystBoosts (指輪・アミュレットは MOD の tags、ジュエル・上のベースは中身のタグ) */
-function catalystForMod(data: PatchData, item: StageItem, modId: string, keys: readonly string[]): string | null {
-  const mod = data.mods.get(modId);
-  if (!mod) return null;
-  return keys.find((k) => catalystBoosts(item, { modId, tags: mod.tags }, catalystTagOf(k), data)) ?? null;
+  return { hand, kind, aims, preCat, only, problem: fracNoneWhy(doc, hand, only) ?? fluxBlock(data, doc, it, key) ?? problemOf(data, it, hand, aims) };
 }

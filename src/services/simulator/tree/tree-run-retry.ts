@@ -1,7 +1,8 @@
 /**
  * tree-run-retry.ts — 100 人回しの 1 人分の乱数の列と、予期せぬ狙い MOD で止まった人のやり直し (S-33g ②、スイッチ goalRetry)。
  * オーナー 11-16「予期せぬで止まったらそのルートはカウントには残すけどやり直してもっかい最初から挑戦にしたら損した感じにならんでしょ」「やり直しはおすすめで」
- * (おすすめ = やり直す前に使った費用はその人の費用に足す・1 人 10 回まで (goalRetryMax、sim-tree.md と同じ)、超えたら止まりで終わり)。tree-run.ts が 500 行に届いたので分けた。
+ * (おすすめ = 1 人 10 回まで (goalRetryMax、sim-tree.md と同じ)、超えたら止まりで終わり。100 人回しではやり直す前に使った費用は足さない = 最後の 1 回分だけ (S-33g ③)。
+ * 足すのは 1 人目の作り直し (firstTryRun、S-72c) だけ)。tree-run.ts が 500 行に届いたので分けた。
  */
 import { mulberry32 } from "../../craft-stage/engine";
 import { pathKeyOf } from "./tree-run-path";

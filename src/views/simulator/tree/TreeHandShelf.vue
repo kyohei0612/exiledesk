@@ -18,20 +18,20 @@ import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
 import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
 import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
-import { addsRandomMod, CATALYSING, ECHO, isBone, isCatalyst, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
+import { addsRandomMod, ECHO, isBone, isCatalyst, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
 import { handIcon as iconOf, handLabel, handName, outNameOf, boxesEn } from "./tree-names";
 import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./TreeCatPick.vue"; import { shelfCardOff, shelfCardOn } from "./use-shelf-card";
 import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./TreeAimRows.vue"; import TreeAimOrNote from "./TreeAimOrNote.vue";
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
-import { RESULT, RESULT_CAT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
+import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
 import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { goneOn } from "./tree-row-tags"; import { flag, type Flag } from "../../../web/release-flags"; import { aimedMiss } from "../../../services/simulator/tree/tree-miss"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
 import { useSimShelf } from "../use-sim-shelf";
 import { infiniteAim } from "../../../services/simulator/tree/tree-outcome";  import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core"; import { fracStopNote, stopSureFrac } from "./tree-frac-stop";
 import { gradeKindOf, gradeOnly } from "../../../services/simulator/tree/tree-grade-keep";
-import { afterQualityOf, autoCatOf, dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, preFillOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
+import { dropCountOf, drawnBelow, FREE_EFFECTS, handOf, hitAimsOf, holdsAimOf, hitChoicesOf, kindOf, needAimOf, onlyOf, problemOf, type OnlyOut } from "./tree-hand-plan"; import { laneNoteOf } from "./tree-lane-ask"; import { armQuitAll, quitChoiceOf } from "./tree-whittle-quit";
 import { tr } from "../../../i18n/lang"; import { isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { stageHelp } from "../../../state/for-share/craft-stage-help";
 import { useViewOnly } from "../../../utils/view-only";
@@ -44,7 +44,7 @@ import { heldOutNames } from "../../../services/simulator/tree/tree-foresee"; im
 import { keepsMods } from "../../../services/simulator/sim-engine";
 
 const props = defineProps<{ boxId: string; current: Hand | null }>();
-/** pick の preCatalyst = 前に足す品質だけ上げる手のカタリスト (触媒のお告げで、まだ品質を上げる手の後でない時) */
+/** pick の preCatalyst はいつも null (前にカタリストを自動で足さない、sim-rules-hand E26。口は古い保存の木の読み直し tree-rebuild と同じ applyPick のため残す) */
 /** only = 起こりうる結果の一覧 (tree-hand-plan の onlyOf = tree-outcome の possibleOutsOf、光のお告げ + 消去など) */
 const emit = defineEmits<{ pick: [hand: Hand, kind: HandKind, aims: Aim[], preCatalyst: string | null, only: OnlyOut]; clear: []; close: []; aim: []; done: [] }>();
 const t = useTree();
@@ -58,7 +58,7 @@ const item = computed(() => sample.value?.item ?? null);
  * (10-27 オーナー「削減やらエッセンスやら、エミュだと消す候補の MOD の色を変えるよね。それをシミュにも同じのを導入しよう」)。打てない時は出さない。
  * 木の箱のカードには出さない (10-27 に箱へも出す書き換えをオーナーが止めた)
  */
-const preview = computed(() => { const d = s.data.value, it = preCat.value ? shelfItem.value : item.value ?? shelfItem.value, h = held.value; return d && it && h && !problem.value && !runePick.value ? previewUse(d, it, h, omens.value, { essence: true }) : null; });
+const preview = computed(() => { const d = s.data.value, it = item.value, h = held.value; return d && it && h && !problem.value && !runePick.value ? previewUse(d, it, h, omens.value, { essence: true }) : null; });
 const cardOf = (it: StageItem): StageItem => (s.data.value ? fixedValues(s.data.value, t.doc.value, it, props.boxId) : it);
 /** 狙いに当たらない MOD の行は「外れ MOD」(箱のカードと同じ組み立て box-card の cardFor に持った手の札を重ねる。10-25 オーナー「プラスで MOD 選んだ時ハズレ MOD の表示が溶けてる」) */
 // 削減の手前の枠の印 (比べる相手・▼＝▲、S-65c ⑧) は持った手の札で替えた後にも同じ作りで付け直す (替える所が「比べる相手」を消し、外れ MOD の札を印の無い札で上書きしていた。11-10 オーナー「ここでもリンクさせてくれ」)
@@ -73,7 +73,7 @@ const keepOf = () => { const keep = new Set(loneGone.value ? loneKeep.value.map(
 const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, ...keepOf(), light: !!held.value && isLightAnnul(s.data.value!, { currency: held.value, omens: omens.value }, it) }, aimedMiss(s.data.value!, t.doc.value), props.boxId);
 /** 当たりの MOD が決まっていない当たりの箱 (棚は出さずに先に MOD を選ばせる、tree-hand-plan の needAimOf) */
 const needAim = computed(() => needAimOf(t.doc.value, props.boxId, sample.value?.note));
-const held = ref<string | null>(props.current?.currency ?? null); /** カタリストの手の「何 % まで」(S-31b、スイッチ catHand) */ const catTo = ref(props.current?.quality ?? 0);
+const held = ref<string | null>(props.current?.currency ?? null);
 const omens = ref<string[]>(props.current ? [...props.current.omens] : []);
 const spam = ref(!!props.current?.repeat);
 const spamMax = ref<number | null>(props.current?.repeat?.max ?? null);
@@ -104,19 +104,11 @@ const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(h
  */
 useDismiss(() => !!held.value, [() => document.querySelector<HTMLElement>("[data-tree-shelf]")], () => release(), { swallow: false, keep: '[aria-modal="true"]' });
 /** 持つ / 離す (クラフト台と同じ: 同じ物をもう一度押す・右クリック・Esc = 離す。お告げの欄も閉じる、オーナー 10-22) 棚・打てるかは use-sim-shelf */
-/** この箱が品質だけ上げる手の後 (通り抜け) か */
-const afterQuality = computed(() => afterQualityOf(t.doc.value, props.boxId));
-/** 持った物に触媒のお告げが掛けられるか */
-const canCatalyse = computed(() => !!held.value && omensAllowedFor(held.value).includes(CATALYSING));
-/** 前に足すカタリストの既定 (tree-hand-plan の autoCatOf) */
-const autoCat = computed((): string | null => { const d = s.data.value, it = item.value; return d && it ? autoCatOf(d, t.doc.value, it) : null; });
 /**
- * 棚に渡すアイテム = 前にカタリストの手を足す時はそれで品質を最大まで入れた後 (品質 0 では触媒のお告げが「品質が要る」で掛けられない。
- * 前は品質 0 の見本を渡していて、触媒の手を開き直すとお告げが外れていた、10-22)
+ * 棚に渡すアイテム = この箱の見本のまま。品質の無い所で触媒のお告げを選んでも前にカタリストの手を自動で足さない (品質が要るで打てず、置いた木は止まり・最終チェックの要確認で気付く。
+ * sim-rules-hand E26、オーナー 12-03「自動はダメ。止まるが正解そしたら要確認で気付ける」。前は品質を最大まで入れた品を渡し、前にカタリストの手を足していた)
  */
-const needPre = computed(() => canCatalyse.value && !afterQuality.value);
-const preFill = computed(() => { const d = s.data.value, it = item.value; return d && it ? preFillOf(d, it, needPre.value, autoCat.value) : null; });
-const shelfItem = computed(() => preFill.value?.item ?? item.value);
+const shelfItem = item;
 /** スマホの下の帯に出す持った札の説明 (PC は札に乗せると出るカードと同じ文、** の太字の印は外す。省略しない。10-26 夜オーナー「スマホも PC と同じ動きに」) */
 const heldHelp = computed(() => (held.value ? stageHelp(held.value, s.data.value, shelfItem.value).map((l) => l.replace(/\*\*/g, "")) : []));
 /**
@@ -141,7 +133,6 @@ function onShelfHold(k: string): void {
 const delirHidden = computed(() => { const d = s.data.value, it = item.value; return !!d && !!it && Object.keys(ESSENCE_KEYS).some((k) => ESSENCE_KEYS[k]?.en === "Essence of Delirium" && !useReason(d, it, k)); });
 // 品の状態で効かないお告げ (紋章のある品の骨のネクロマンシー) も落とす = エンジンの omensFor に箱の見本を渡す
 const used = computed(() => (held.value ? omensFor(held.value, omens.value, item.value ?? undefined) : []));
-const catalysing = computed(() => used.value.includes(CATALYSING));
 
 /**
  * 当たりの箱にできる狙い = この手で付きうる完成の狙い (tree-hand-plan の hitAimsOf、狙い無しでも繰り返しでもない形で聞く)。
@@ -249,7 +240,7 @@ const k = useHandKeep({ boxId: props.boxId, current: props.current, item, held, 
 watch(held, (h, was) => {
   touched = false;
   if (h && was && gradeKindOf(h) === gradeKindOf(was)) { const ok = new Set<string>(omensAllowedFor(h)); omens.value = omens.value.filter((o) => ok.has(o) || (o === ECHO && isBone(h))); return; }
-  omens.value = []; checked.value = spam.value || fracAll() ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; divTargets.value = []; divReset.value = false; catTo.value = 0; k.reset();
+  omens.value = []; checked.value = spam.value || fracAll() ? aimChoices.value.map(aimKey) : []; extraAims.value = []; ele1.clear(); veilOn.value = false; divTargets.value = []; divReset.value = false; k.reset();
 });
 const keepAsk = k.ask;
 /**
@@ -265,10 +256,8 @@ const keepShow = computed(() => k.show.value || k.fixedOnly.value);
 const addLabels = computed((): string[] => (keepShow.value && !!held.value && effectOf(held.value) === "essence" ? hitAims.value.map((a) => t.aimLabel(a)) : []));
 /** ルーンのソケットの選び (S-31f、use-hand-rune) */
 const { runeAt, socketWhy, runeHold, runePick, RUNE_PICK, runeNote, onSocket } = useHandRune(held, item, shelfItem, () => problem.value, () => ok());
-const handRaw = computed((): Hand | null => (held.value ? handOf({ held: held.value, omens: omens.value, spam: spam.value, spamMax: spamMax.value, free: freeOn.value && !spam.value, echo: echo.value, veil: veil.value, qualityTo: catTo.value, ...(keepAsk.value ? { keep: k.aims.value } : loneGone.value ? { keep: loneKeep.value } : {}), ...(divOn.value && divTargets.value.length ? { targets: divTargets.value.map((x) => ({ ...x })), ...(divReset.value && item.value?.foreseen ? { foreReset: true as const } : {}) } : {}) }) : null));
+const handRaw = computed((): Hand | null => (held.value ? handOf({ held: held.value, omens: omens.value, spam: spam.value, spamMax: spamMax.value, free: freeOn.value && !spam.value, echo: echo.value, veil: veil.value, ...(keepAsk.value ? { keep: k.aims.value } : loneGone.value ? { keep: loneKeep.value } : {}), ...(divOn.value && divTargets.value.length ? { targets: divTargets.value.map((x) => ({ ...x })), ...(divReset.value && item.value?.foreseen ? { foreReset: true as const } : {}) } : {}) }) : null));
 const hand = computed((): Hand | null => { const h = handRaw.value; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
-/** 前に足すカタリスト (触媒のお告げを使い、まだ品質を上げる手の後でない時) */
-const preCat = computed((): string | null => (catalysing.value && !afterQuality.value ? autoCat.value : null));
 const kind = computed((): HandKind | null => (hand.value ? kindOf(hand.value) : null)); /** 削減を含む手の分かれ方の一行 (S-65c ⑨) */ const lvHint = computed(() => (s.data.value && !problem.value ? whittleHint(s.data.value, t.doc.value, props.boxId, hand.value) : null));
 /** 結果の箱の文 (写しに手を付けて「狙いが消えた」が出来るかを見る) */
 const resultText = computed((): [string, string] | null => {
@@ -277,7 +266,6 @@ const resultText = computed((): [string, string] | null => {
   const smp = sample.value, ns = noSampleText(h, !!smp && smp.note !== "none" && !smp.note?.startsWith("cant:")); if (ns) return ns; // 手ごとの決まった形 (ルーン・フラックス・ヒネコラ = 打った後 1 つ、見本の無い神 = 以上 / 未満。A28・tree-no-sample)。見本のある神は届く枝の数だけ (下の数え)
   if (shownOnly.value === undefined) return ["…", "…"]; // 数えている間は組み直さない (S-71e ①)
   const alt = RESULT_NO_LOST[k];
-  if (k === "quality" && (h.quality ?? 0) > 0) return RESULT_CAT;
   if (!alt) return RESULT[k];
   const d = structuredClone(toRaw(t.doc.value));
   setHand(d, props.boxId, h, k, hitAims.value, null, undefined, holdsAimOf(d, props.boxId));
@@ -292,11 +280,11 @@ const hitAims = computed((): Aim[] => {
   return d && it && h ? hitAimsOf(d, t.doc.value, props.boxId, it, h, t.goals.value) : [];
 });
 /** 結果が 1 通りの手か (tree-hand-plan の onlyOf) */
-const onlyNow = computed(() => (hand.value && s.data.value ? onlyOf(s.data.value, t.doc.value, props.boxId, hand.value, preCat.value, hitAims.value) : null));
+const onlyNow = computed(() => (hand.value && s.data.value ? onlyOf(s.data.value, t.doc.value, props.boxId, hand.value, null, hitAims.value) : null));
 /** 窓の文の結果の箱: 同じ手のままなら今ある箱 (足した箱も、S-21)、替える時は見本の数え */
 const { later } = useHandLater();
 /** 描画の中で木を組み直さない: 札を先に動かし、数えは絵の後 (S-71e ①)。キーは手と木 */
-const handKey = (): string => JSON.stringify([hand.value, hitAims.value, preCat.value, Object.keys(t.doc.value.boxes).length, t.doc.value.seq]);
+const handKey = (): string => JSON.stringify([hand.value, hitAims.value, null, Object.keys(t.doc.value.boxes).length, t.doc.value.seq]);
 const only = later(handKey, onlyNow);
 const shownOnly = computed(() => {
   const b = t.doc.value.boxes[props.boxId], h = hand.value;
@@ -316,11 +304,11 @@ const goneNow = computed((): number => {
   const d = toRaw(t.doc.value);
   // 高貴・カオスの格だけ替えた時も組み替えで数える (無くなる結果の箱の下だけ消える、S-57d)
   const b = d.boxes[props.boxId];
-  return sameHand(props.current, h) || (!!b && gradeOnly(d, b, h, hitAims.value)) ? dropCountOf(d, props.boxId, h, k, hitAims.value, preCat.value, onlyNow.value) : drawnBelow(d, props.boxId).length;
+  return sameHand(props.current, h) || (!!b && gradeOnly(d, b, h, hitAims.value)) ? dropCountOf(d, props.boxId, h, k, hitAims.value, null, onlyNow.value) : drawnBelow(d, props.boxId).length;
 });
 /** この箱の見本に打てない手は確定させない (tree-hand-plan の problemOf) */
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
-const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value, preCat.value, preFill.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
+const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
 const redoNote = computed((): string => { const r = props.current && hand.value ? redoGoneOf(toRaw(t.doc.value), props.boxId) : null; return !r?.mates ? "" : tr(`・兄弟 ${r.mates} 箱も同じ手に替わり、兄弟の木 (その下の手 ${r.hands} 個) も消える`, ` · ${r.mates} sibling box${r.mates > 1 ? "es" : ""} switch to this craft too, and their trees (${r.hands} craft${r.hands === 1 ? "" : "s"} below) are removed`); }); // 替え直す兄弟 (S-190d ④)
 const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(S-65c5)
 /**
@@ -341,7 +329,7 @@ const keepStep = ref(false);
 watch(held, () => { aimStep.value = false; keepStep.value = false; helpOpen.value = false; });
 function use(): void {
   const h = hand.value, k = kind.value;
-  if (h && k) emit("pick", h, k, hitAims.value, preCat.value, onlyNow.value);
+  if (h && k) emit("pick", h, k, hitAims.value, null, onlyNow.value);
 }
 function ok(): void {
   simOp("hand-decide");
@@ -361,7 +349,7 @@ function ok(): void {
     <!-- この箱の時点のアイテム (見本)。持ってカードを押す = この手にする (エミュと同じ操作) -->
     <!-- カードの下はエミュと同じく空ける (持っている間はカードのすぐ下に「押すと使う · 右クリック / Esc で手放す」が重ねて出る) -->
     <div class="flex min-w-0 flex-col gap-8 pcv:w-[min(480px,100%)] pcv:shrink-0">
-      <div data-tree-hand-card :class="held && problem ? 'cursor-not-allowed opacity-60' : ''" :title="problem ?? undefined"><StageItemCard :row-group="null" v-if="shelfItem" :item="cardOf(preCat ? shelfItem : item ?? shelfItem)" :note="runeNote" @socket="onSocket" :row-tags="rowTags(item ?? shelfItem)" :added="[]" :removed="[]" :holding="!!held && !problem" :flash-key="0" :doomed="preview?.change ?? []" :open="preview?.open ?? null" @use="ok" /></div>
+      <div data-tree-hand-card :class="held && problem ? 'cursor-not-allowed opacity-60' : ''" :title="problem ?? undefined"><StageItemCard :row-group="null" v-if="shelfItem" :item="cardOf(shelfItem)" :note="runeNote" @socket="onSocket" :row-tags="rowTags(shelfItem)" :added="[]" :removed="[]" :holding="!!held && !problem" :flash-key="0" :doomed="preview?.change ?? []" :open="preview?.open ?? null" @use="ok" /></div>
       <div class="flex min-w-0 flex-col gap-1.5">
         <div class="flex flex-wrap items-center gap-2 self-start"><TreeBoxModBtn :box-id="boxId" /><TreeHandDoneBtn v-if="!current" :box-id="boxId" @done="emit('done')" /></div><!-- 完成は MOD 一覧の右 (S-145i) --><p class="text-[12px] opacity-70">{{ tr("棚から持って、カードを押すとこの箱の次の手になる", "Hold a currency from the shelf and click the item to make it this box's next craft") }}</p>
         <slot v-if="!held" name="below-mod" /><!-- MOD 一覧の下 (カオススパムまでスキップ、S-22f)。カレンシーを持ったら消す -->
@@ -380,7 +368,6 @@ function ok(): void {
         <!-- 絵は相場に無く出ないので名前 (「のカタリスト」を省く、10-22 開発版で空の四角が並んだ) -->
         <button v-for="c in TREE_CATALYSTS" :key="c" type="button" data-tree-hand-cat :data-cat="c" class="min-h-7 rounded-md border px-2 text-[12px]" :class="c === held ? 'border-amber-300 bg-amber-500/20 text-amber-100' : 'border-white/10 hover:bg-white/10'" :aria-label="handName(c)" :aria-pressed="c === held" @mouseenter="shelfCardOn($event, c, shelfItem)" @mouseleave="shelfCardOff()" @click="held = c">{{ handName(c).replace(/のカタリスト$| Catalyst$/, "") }}</button>
       </div>
-      <p v-if="preCat" data-tree-hand-pre-cat class="text-[12px] text-sky-200/90">{{ tr(`前に「${handName(preCat)} (品質を最大まで)」の手を足す (札を押すとカタリストを替えられる)`, `Adds "${handName(preCat)} (to max quality)" before this (click its chip to change the catalyst)`) }}</p>
       <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (S-42、S-43 は 11-05 に撤回) -->
       <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand) ?? (sureFrac ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
       <!-- 足す手: 当たりの箱にする狙いをチェック (複数可)。チェックした MOD ごとに当たり、どれも付かなければ外れ、0 個 = 狙い無し (10-25 オーナー) -->
@@ -412,7 +399,7 @@ function ok(): void {
       <!-- カオススパムオーブ (シミュだけの札、レアの時だけ)。棚の札と同じ形 (ShelfButton の枠・絵・名前)、絵はカオスオーブそのまま、
            右上に「上級」「完全」と同じ形の札で「スパム」、見分けは札と枠の色だけ (10-25 オーナー、前の ↻ の印はこれに置き換え) -->
       <TreeRevealCard v-if="revealable" :on="held === 'reveal'" @hold="onShelfHold('reveal')" />
-      <TreeCatPick v-model="catTo" :item="shelfItem" :held="held" @hold="onShelfHold" /><CurrencyShelf @hold="onShelfHold">
+      <TreeCatPick :item="shelfItem" :held="held" @hold="onShelfHold" /><CurrencyShelf @hold="onShelfHold">
         <!-- 持った物に掛けられるお告げ = クラフト台と同じ部品と置き場 (HeldOmens.vue を持ったアイコンのすぐ下に重ねる。inline-held だと棚の一番下で見切れた、10-21 本物のマウス)。
              足す手は同じ欄に「狙い無し」(適当打ち、オーナー 10-22「お告げの欄の中に適当打ちがまだ無い」) -->
         <template v-if="omensAllowedFor(held).length || (!!held && isBone(held))" #held><HeldOmens><!-- アビスの反響は並びのお告げの 1 つ (骨を持つと既定で掛かる)。前は並びとは別の大きな札「アビスの反響」を置いていた (10-26 夜オーナー「でかいアイコンもある」) -->
@@ -480,7 +467,7 @@ function ok(): void {
       <div class="w-full max-w-sm rounded-xl border border-rose-400/60 bg-[#1d0f10] px-4 py-3 text-center">
         <p class="text-[16px] font-bold text-rose-100">{{ tr("この手以降は削除されます", "Everything after this craft will be removed") }}</p>
         <!-- 窓の数は実際に消える数 (S-57)。前の below は下の箱全部 (描かない通り抜けも) で、結果が同じ手でも n と出た (⑦ R1) -->
-        <p data-tree-hand-warn-n :data-n="goneNow" class="mt-1 break-words text-[13px] text-[#e8d8c8]">{{ tr(`続けるとこの箱から下の ${goneNow} 箱が消えます${redoNote} (1 つ戻すで戻せる)`, `Continuing removes ${boxesEn(goneNow)} below this one${redoNote} (Undo restores them)`) }}<span data-tree-hand-warn-lane class="mt-1 block empty:hidden">{{ laneNoteOf(t.doc.value, boxId, hand, kind, hitAims, preCat, onlyNow) }}</span><span v-if="quitC" data-tree-hand-warn-quit-note class="mt-2 block font-bold text-amber-200">{{ tr(`ほかの枠にも削減の手が ${quitC.others} つ残っています。`, quitC.others === 1 ? "1 other frame still has a Whittling craft." : `${quitC.others} other frames still have a Whittling craft.`) }}</span></p>
+        <p data-tree-hand-warn-n :data-n="goneNow" class="mt-1 break-words text-[13px] text-[#e8d8c8]">{{ tr(`続けるとこの箱から下の ${goneNow} 箱が消えます${redoNote} (1 つ戻すで戻せる)`, `Continuing removes ${boxesEn(goneNow)} below this one${redoNote} (Undo restores them)`) }}<span data-tree-hand-warn-lane class="mt-1 block empty:hidden">{{ laneNoteOf(t.doc.value, boxId, hand, kind, hitAims, null, onlyNow) }}</span><span v-if="quitC" data-tree-hand-warn-quit-note class="mt-2 block font-bold text-amber-200">{{ tr(`ほかの枠にも削減の手が ${quitC.others} つ残っています。`, quitC.others === 1 ? "1 other frame still has a Whittling craft." : `${quitC.others} other frames still have a Whittling craft.`) }}</span></p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button type="button" data-tree-hand-warn-stop class="g-btn !min-h-11 flex-1" @click="warnOpen = false">{{ tr("やめる", "Cancel") }}</button>
           <button type="button" data-tree-hand-warn-go class="g-btn-red !min-h-11 flex-1" @click="warnOpen = false; use()">{{ quitC ? tr("この枠だけ替える", "Change this frame only") : tr("続ける", "Continue") }}</button><button v-if="quitC" type="button" data-tree-hand-warn-quit class="g-btn-red !min-h-11 basis-full" @click="warnOpen = false; armQuitAll(); use()">{{ tr(`削減を全部やめる (${quitC.frames} つの枠 → 1 つの箱)`, `Stop Whittling everywhere (${quitC.frames} frames → 1 box)`) }}</button>

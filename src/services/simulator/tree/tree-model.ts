@@ -357,8 +357,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   if (!b) return;
   // 高貴・カオスの格だけ替えた = 同じ結果の箱は下ごと残す (S-57d、スイッチ gradeKeep)。☑ は起こりうる結果で絞る前の物で比べる
   const kept = gradeOnly(d, b, hand, aims) ? takeOuts(d, b) : null;
-  // カタリストの手で「何 % まで」を決めた物は見える「打った後」の箱 1 つ (S-31b、スイッチ catHand。0 = 前の「最大まで」の通り抜け)
-  const outsOf: OutKind[] = kind === "quality" && (hand.quality ?? 0) > 0 ? ["any"] : OUTS_OF[kind];
+  // カタリストの手はいつも上限まで = 品質を上げた後 1 つ (「何 % まで」は無い、sim-rules-hand E3。保存の古い quality > 0 の手も上限までとして置き直す)
+  const outsOf: OutKind[] = OUTS_OF[kind];
   // 消せる狙いを持って着く人がいなければ「狙いが消えた」は起きない (10-24 モンキー初めての人の回 6)
   const noLost = !only && outsOf.includes("lost") && outsOf.length > 1 && !hold();
   // 印の無い木の乱数のフラクチャー (hand.pick) も当たりだけ (起こりうる結果が取れない時の既定。外れの箱は作らない = H3、前は当たり + 外れ、要望 8a159e29)

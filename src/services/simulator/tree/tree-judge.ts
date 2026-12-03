@@ -22,7 +22,7 @@ import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
-import { essenceModsOf, midAims, onceHeld } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
+import { essenceModsOf, midAims, onceHeld, placedAims } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
 import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
@@ -195,7 +195,7 @@ export function contentDiff(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
   const aimText = (x: StageItem, id: string): string => { const g = contentAims(data, doc).find((y) => markOf(doc, y) === id.replace(/@[冒Eps]$/, "")), m = g && [...x.prefixes, ...x.suffixes].find((y) => isAimMod(y, targetsOf(data, [g]), opts)); return m ? (g.anyEle ? eleAnyText(modText(m), eleShown(g).anyEle, (doc.memoAims ?? []).filter((x) => x.anyEle).length) : modText(m)) : id; }; // 「いずれか」は元素を出さない (S-10h2 ④)
   for (const id of [...a.keys].sort()) if (!b.keys.has(id)) out.push(tr(`狙い「${aimText(it, id)}」が付いている`, `has the target "${aimText(it, id)}"`));
   for (const id of [...b.keys].sort()) if (!a.keys.has(id)) out.push(tr(`狙い「${aimText(f.item, id)}」が無い`, `lacks the target "${aimText(f.item, id)}"`));
-  // 体 (bodyOf の `n.c.x.u|n.c.x.u|✦…|レアリティ`): 外れの数 (種類は見ない = junkOne)・未発現、光のお告げ・骨 / エッセンスの手の箱へは冒涜 / クラフトの外れの数も (keyFor と同じ)
+  // 体 (bodyOf の `n.c.x.u|n.c.x.u|✦…|レアリティ`): 側ごと・付き方 (普通 / エッセンス・合金 / 冒涜の発現済み / 未発現) ごとの外れの数 (junkOne、sim-rules-box D2)。光のお告げ・骨 / エッセンスの手の箱へは末尾の冒涜 / クラフトの外れの数も (keyFor と同じ)
   const pa = a.body.split("|"), pb = b.body.split("|");
   // 名前を出す外れは体と同じ外れの式 (前は modId で見る写しで、同じ文の別 modId の狙いを外れの名前に出しえた)
   const isJunk = (m: StageMod): boolean => !m.fractured && !m.unrevealed && isMissMod(m, a.miss, it);
@@ -270,8 +270,8 @@ const frameOf = (it: StageItem): string => `~q0..~e${it.enchant?.id ?? ""}.${it.
 /** 刺さっているルーンの名前の組 (順は見ない) */
 const runesOf = (it: StageItem): string => (it.augments ?? []).map((a) => a.en).sort().join("+");
 /**
- * 外れは種類を見ない (S-60、10-29 深夜オーナー「そもそもハズレMODはどんな形であれハズレMODだからな」): 側ごとの 普通.エッセンス.冒涜の発現済み.未発現 を
- * 外れ.未発現 の 2 つに (「未発現のみ別枠として全然おｋ」)。冒涜の発現済みの数は最後の `#d<プレ>.<サフィ>` に残し、光のお告げの手のある箱と比べる時だけ見る (looseKey で落とす)
+ * 外れは名前で分けず、側ごと・付き方 (普通.エッセンス・合金.冒涜の発現済み.未発現) ごとの数を体にそのまま入れる (sim-rules-box D2・sim-rules-hand-table B4。前の「外れ.未発現 の 2 つに」は 12-03 に読み違いと分かった)。
+ * 末尾の `#d<プレ>.<サフィ>` (冒涜の発現済み)・`#c` (クラフト) は光のお告げ・骨・エッセンスの手のある箱と比べる時だけ見る (ふだんは looseKey で落とす)
  */
 function junkOne(body: string): string {
   const [p = "", s = "", ...rest] = body.split("|");
@@ -486,9 +486,8 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       return Object.values(doc.boxes).filter((b) => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split && !!setFor(b.id, b.id, m)?.has(keyFor(b.id, k, m)) && lvFits(item, aimed, b.id)).map((b) => b.id).sort(treeOrder(doc));
     },
     aimedOf: (id) => samples(id).map(() => aimedAt(id)),
-    // 置き石は完成形に無いので数えない (消えても狙いが消えたにしない、S-33)
-    // 当たるかは外れの式 1 本 (☑ の完成形の狙いに当たる = 外れでない。同じ文の別 modId も持っている狙い。前は modId で見た)
-    holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, (doc.memoAims ?? []).filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
+    // 当たるかは外れの式 1 本 (☑ の完成形の狙い・☑ の置き石に当たる = 外れでない。同じ文の別 modId も持っている狙い。置き石も消えたら狙いが消えた = sim-rules-hand F13・G-02)
+    holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, [...(doc.memoAims ?? []), ...placedAims(data, doc)].filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
     holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every(() => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))); }); }, // 比べるのは完成形の見本の形 (フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ
     fillsGoal: (id) => samples(id).some((s) => goalFilled(data, doc, s.item)),
     afterQuality: (id) => samples(id).slice(0, 1).some((s) => !!s.item.qualityTag && (s.item.catalystQuality ?? s.item.quality ?? 0) > 0),
