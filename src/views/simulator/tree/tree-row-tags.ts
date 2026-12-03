@@ -28,7 +28,7 @@ import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
-import { modText, tr } from "../../../i18n/lang";
+import { modText, tr } from "../../../i18n/lang"; import { flag, type Flag } from "../../../web/release-flags";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf } from "../../../services/simulator/tree/tree-family-mark";
@@ -253,7 +253,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
    */
   const pick = (m: StageMod): RowTag | null => {
     // 1 clash: 「打てない」の枝の同じ系統の行は名前の後ろに「同じ系統」(打てなくしている行が分かるように)
-    if (clashOn.has(m)) return cell(m, "clash", { clash: () => clashTag(ce!, it, own) });
+    if (clashOn.has(m)) return cell(m, "clash", { clash: () => clashTag(ce!, it, own, m) });
     // 2 ✦ の外れ: 表の列「✦ で固定」(ネームドは名前のまま外れの色 = ✦ は種類を変えない S-33n7、ネームレスは「外れ MOD」で値を出さない S-82)。比べるのは完成の狙い全部 (10-28 見張り)
     if (m.fractured && isMissMod(m, goalMiss, it)) return missTag(d, doc, m, missWhy(["固定", "fractured"]), { it, at, marks: pam, nameTitle: tr(`固定された MOD (数えは外れ MOD): ${namedText(d, doc, m, it)}`, `Fixed (fractured) mod (counts as a miss): ${namedText(d, doc, m, it)}`) });
     // 3 未発現: 元の文 (未発現の冒涜 MOD) のまま
@@ -288,8 +288,10 @@ export const familyWhy = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageIte
 // (S-33e3 ④) 名前は外れの色 (オレンジ)、「同じ系統」は名前の後ろの小さい印
 export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem, at?: string): RowTag => { const title = familyWhy(d, doc, m, it, at); return { text: namedText(d, doc, m, it), tone: "bad", replace: true, title, after: { text: tr("同じ系統", "Same group"), rgb: "252,211,77", title } }; };
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
-export const clashTag = (ess: string, it: StageItem, own: boolean): RowTag => {
+export const clashTag = (ess: string, it: StageItem, own: boolean, m?: StageMod): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)
+  // (box B17、スイッチ simLeftSmall) 行の名前ごと「同一ファミリー MOD」・段なし (見本の段は人ごとに違う。オーナー 12-02 夜「表示だけ変えてくれ内部計算はそのままでおｋ」)
+  if (flag("simLeftSmall" as Flag)) return smallTag("clashFamily", { pre: own ? "" : "後の ", preEn: own ? "" : "the later ", ess: n, mod: m ? modText(m) : "—" });
   return { text: tr("同じ系統", "Same group"), tone: "warn", title: tr(`${own ? "" : "後の "}${n} と同じ系統の MOD (この MOD があると ${n} が打てない)`, `A mod of the same group as ${own ? "" : "the later "}${n} (${n} can't be used while it's on)`) };
 };
 /**

@@ -8,6 +8,8 @@ import { lowTierModOf } from "./tree-low-tier";
 import { isDivineAim } from "./tree-divine";
 import { effectOf, isCatalyst } from "./tree-hands";
 import { bothPartOf } from "./tree-ideal-first";
+import { fractureMarks } from "./tree-model-start";
+import { flag, type Flag } from "../../../web/release-flags";
 import type { Hand, TreeBox, TreeDoc } from "./tree-model";
 
 /** 型の写し (表は import しない) が TreeBox["out"] と同じか */
@@ -19,12 +21,13 @@ type BoxLike = Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?
 export const fixedHand = (ph: Hand | null | undefined): boolean => ph?.pick === "random" || (!!ph && effectOf(ph.currency) === "fracture");
 
 /**
- * 題の種類 (打たない箱・帯の頭の前まで)。ph = 親の箱の手 (headOf は今のタブの木から引く)、half = 2 つ狙いの片方だけ当たりか (描いている木で見る)
+ * 題の種類 (打たない箱・帯の頭の前まで)。ph = 親の箱の手 (headOf は今のタブの木から引く)、half = 2 つ狙いの片方だけ当たりか (描いている木で見る)。
+ * marked = 木に ✦ の印がある。スイッチ fracMarkTitle の下では ✦ の木の狙い無しのフラクチャーも「〜が固定された」(hand H6、fracFree と同じ見方。オーナー 12-03 夜「おすすめでおｋ」)
  */
-export function titleKindOf(b: BoxLike, ph: Hand | null | undefined, half: () => boolean): BoxKind {
+export function titleKindOf(b: BoxLike, ph: Hand | null | undefined, half: () => boolean, marked = false): BoxKind {
   if (b.out === "blocked") return clashEssOf(b.junkKey) ? "clash" : lowTierModOf(b.junkKey) ? "lowTier" : "stop";
   if (isDivineAim(ph) && (b.out === "hit" || b.out === "junk")) return b.out === "hit" ? "divineHit" : "divineMiss";
-  const fixed = fixedHand(ph), free = fixed && !!ph?.free;
+  const fixed = fixedHand(ph), free = fixed && !!ph?.free && !(marked && flag("fracMarkTitle" as Flag));
   if (b.out === "hit") {
     if (!b.aim) return "hitBare";
     if (free) return "fracIfHit";
@@ -42,7 +45,7 @@ export function titleKindOf(b: BoxLike, ph: Hand | null | undefined, half: () =>
 export function boxKindOf(doc: TreeDoc, b: TreeBox, bands: boolean, drawn: TreeDoc = doc): BoxKind {
   if (b.seen) return "seen";
   if (bands) return "bandHead";
-  return titleKindOf(b, b.parent ? doc.boxes[b.parent]?.hand : null, () => bothPartOf(drawn, b));
+  return titleKindOf(b, b.parent ? doc.boxes[b.parent]?.hand : null, () => bothPartOf(drawn, b), fractureMarks(doc).length > 0);
 }
 
 /** 枠と題の札の色 (失敗・完成・予見の上塗りの前)。片方だけ当たりは題の種類 (打たない箱・帯の頭) より先に色だけ表の halfHit の color (外れの赤、view H2)、ほかは結果の種類の色 */

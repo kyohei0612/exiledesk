@@ -123,6 +123,8 @@ export const SMALL_TAGS = {
   // 道の MOD の束 (完成形のカード)
   wayDesecrated: { where: "tag", text: ["どれか 1 つ", "Any 1"], tone: "info", title: ["冒涜の MOD はアイテムに 1 つまで。束のどれか 1 つが付く (ツリーの骨の手はベースに付く MOD 全部から選べる)", "Only 1 desecrated mod per item. One of the group is added (Bones in the tree can pick from every mod the base can have)"], file: WAY, src: "S-10b" },
   wayBundle: { where: "tag", text: ["どれか {lim} つ残る", "Any {lim} stay"], tone: "info", title: ["エッセンス・合金の MOD は同時に {lim} つまで。束のどれかが残り、ほかは途中で付けて消える (ツリーはゲームどおり)", "Up to {lim} Essence / Alloy mod(s) at once. One of the group stays, the others are added and removed on the way (the tree follows the game)"], file: WAY, src: "S-10b" },
+  // 打てない枝の箱の同じ系統の行 (スイッチ simLeftSmall、box B17。オーナー 12-02 夜「同一ファミリーMODって名前に」= 段は人ごとに違うので名前ごと替えて段を出さない。数えは変えない)
+  clashFamily: { where: "tag", text: ["同一ファミリー MOD", "Same-family mod"], tone: "warn", replace: true, noTier: true, title: ["{pre}{ess} と同じ系統の MOD (この MOD があると {ess} が打てない。付いた段は人ごとに違う): {mod}", "A mod of the same group as {preEn}{ess} ({ess} can't be used while it's on; the tier differs per run): {mod}"], file: "tree-row-tags", src: "box B17" },
   // 完成形の札
   goalFlux: { where: "tag", text: ["フラックス ← {was}", "Flux ← {was}"], tone: "info", title: ["完成形はフラックスで変えた形 (狙いは変える前の {was})", "The final item after the Flux (the target is {was} before it)"], file: GOAL, src: "S-10h" },
   goalEle1: { where: "tag", text: ["{name}", "{name}"], tone: "info", replace: true, title: ["火・冷気・雷耐性のどれか 1 つがティア以上で当たり", "Any one of fire / cold / lightning at this tier or better"], file: GOAL, src: "S-10h ③" },
@@ -140,7 +142,7 @@ export const BOX_NOTES: readonly BoxNote[] = [
   { id: "H4", covers: ["fracIfHit", "fracIfMiss", "fracHit", "fracMiss"], how: "フラクチャー。「〜がフラクチャーされた場合」(✦ の印の無い木の選べる固定) /「〜が固定された」(乱数・確定)。色は当たり 金・外れ 赤。外れの 2 つは外れの箱を作らない決め (hand-table G-01) の前に保存した木だけ。付け足しは付けない", src: "S-41・S-42・S-160" }, // view H4
   { id: "H5", covers: ["junk", "junkGone", "lost", "any", "pass", "branch", "start", "hitBare"], how: "結果の名前 (スタート 水色・狙いの無い古い当たり 金・外れ 赤・外れが消えた 灰・狙いが消えた 草色・打った後 / 品質を上げた後 砂色・分かれ目の先 青緑) に鍵の付け足し (増えた側・消えた MOD・付き方・偶然の狙い・「いずれか」の本・削減の順位と組・中身の数)。まとめた箱は結果の名前を「・」で並べる", src: "S-41・S-65b・S-21" }, // view H5
   { id: "H6", covers: ["catalystAny"], how: "狙い無しのカタリストの手の下の打った後は「品質を上げた後」(砂色。まとめた箱は除く)", src: "S-31b" }, // view H6
-  { id: "H7", covers: ["clash", "lowTier", "stop"], how: "茶。打てない枝「<エッセンス> が打てない…」/ 低ティアの枝「<狙い> 低ティア MOD」(重なった時は狙いを全部並べる) / 鍵の無い古い箱は「打てず止まり」", src: "S-33e2・S-33g" }, // view H7
+  { id: "H7", covers: ["clash", "lowTier", "stop"], how: "茶。打てない枝「<エッセンス> が打てない…」(スイッチ simLeftSmall の下は「エッセンスと同一ファミリーがついた」、合金は「合金と…」。表示だけ) / 低ティアの枝「<狙い> 低ティア MOD」(重なった時は狙いを全部並べる) / 鍵の無い古い箱は「打てず止まり」", src: "S-33e2・S-33g" }, // view H7
   { id: "H8", covers: ["seen", "bandHead"], how: "打たない箱は「外れ (打たない)」(まとめた数は「当たり以外 n 通り」)。削減の帯の枠の頭は「MOD レベルごとの設定」", src: "S-39・S-65c" }, // view H8
 ];
 
