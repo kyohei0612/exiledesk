@@ -247,7 +247,7 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
   // 削減の手で外れの順位で分けた箱 (S-65b): 順位の鍵があればいつも付ける
   // 削減の手前の箱 (S-65c): 外れの MOD レベルの組はいつも付ける
   const lk = lvPart(k), rk = k && b.parent ? (lk ? lvLabel(lk) : null) ?? rankLabel(k) ?? swapLabel(b, aimShort) : null;
-  // 全部消えてよい消去の結果は中身ごとの箱 (S-28d): 2 つ以上並ぶ時だけ残った外れの数を付ける
+  // 全部消えてよい消去の結果は中身ごとの箱 (S-28d): 2 つ以上並ぶ時だけ残った外れの数を付ける。鍵 c: は今は作らない (11-04 から s:) が、組み直さずに開く古い保存の写し (recipe C3) には残るので消さない
   // 残したい MOD の消去の「狙いが消えた」(S-28e) も同じ鍵: 同じ種類の箱が 2 つ以上並ぶ時だけ
   if (isStripKey(k) && b.parent && (doc0.boxes[b.parent]?.outs ?? []).filter((o) => doc0.boxes[o]?.out === b.out).length > 1) { const [ja, en] = stripKeyLabel(k); return tr(`${base} (${ja})`, `${base} (${en})`); }
   // 側 (S-65 の「プレフィックス → サフィックス」など、S-21 の形の付け足し) は題に付けない (11-11 オーナー「プレフィックスサフィックとかの頭はいらんな」)。側はカードの外れの行で分かる
