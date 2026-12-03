@@ -7,6 +7,7 @@
  * - (決め D1、スイッチは同じ goneNamed) ↩・まとめで来る人と親の箱に持ち込まれた人の印なしのネームドも同じ形で (carriedOf)
  * 呼ぶのは箱のカードの組み立て 1 か所 (box-card の cardFor)。
  */
+import { lowTierHeldAim } from "../../../services/simulator/tree/tree-low-tier";
 import type { PatchData, StageItem, StageMod } from "../../../services/craft-stage/engine";
 import { cardTierName } from "../../../services/craft-stage/tier-rank";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
@@ -38,7 +39,8 @@ function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): { px: StageItem |
   // 「いずれか」の ☑ (keep の札は番号つき) はその本が取った元素耐性を残した = 外していない (S-10h2 ①、tree-keep の eleClaimedOf と同じ結び)。
   // 前は札の番号と品の MOD の番号が合わず、☑ した「いずれか」まで次の箱で「消えてもいい」と出た (段 4 の洗い)
   const claimed = eleClaimedOf(d, doc, px), keptEle = new Set(keep.flatMap((a) => (a.anyEle && claimed.get(a.anyEle) ? [claimed.get(a.anyEle)!] : [])));
-  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && cands.includes(m) && !keptEle.has(m) && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
+  // (S-33g ⑨、スイッチ lowTierNet) 低ティア MOD は「消えてもいい」の行で運ばない (消えた人は「低ティア MOD が消えた」の箱 lk:0 に分かれる = それだけの処理)
+  return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && cands.includes(m) && !keptEle.has(m) && !lowTierHeldAim(d, doc, m, px, p.id) && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
 }
 
 /** 箱に持ち込まれた印なしのネームド 1 つ (x = 元の品 px の MOD、scene = 表の列: ☑ を外した手の次の箱 / まとめ・↩ 先とその下) */

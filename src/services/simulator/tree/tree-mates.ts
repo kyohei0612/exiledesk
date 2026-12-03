@@ -7,6 +7,7 @@
  */
 import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
 import { modKindOf } from "./tree-mod-kind";
+import { isLowTierBox, lowTierHeldAim } from "./tree-low-tier";
 import { bothOf, type TreeDoc } from "./tree-model";
 import { markOf } from "./tree-ele-mark";
 import { frameOfDoc } from "./tree-frame";
@@ -49,7 +50,9 @@ function keyOf(data: PatchData, d: TreeDoc, id: string, f: Frame | undefined, ro
   const mods = [...f.item.prefixes, ...f.item.suffixes];
   // ✦ はネームドだけ名前で、ネームレスの ✦ は数だけ (外れの ✦ が何の MOD かで兄弟を分けない、S-33n9・S-161。洗いの K4)
   const fr = mods.filter((m) => m.fractured), frNamed = fr.filter((m) => modKindOf(data, d, m as StageMod, f.item as StageItem, id).kind === "named").map((m) => m.modId).sort();
-  const names = JSON.stringify([[...f.aimed].sort(), frNamed, fr.length - frNamed.length]);
+  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道の低ティア MOD (ネームド) も名前の組に (低ティアの箱そのものは重ねたまま = G12b) = 持つ箱と消えた箱を兄弟にせず手を写さない。持たない木は鍵を変えない
+  const lt = isLowTierBox(b) ? [] : mods.filter((m) => !m.fractured && !!lowTierHeldAim(data, d, m as StageMod, f.item as StageItem, id)).map((m) => m.modId).sort();
+  const names = JSON.stringify([[...f.aimed].sort(), frNamed, fr.length - frNamed.length, ...(lt.length ? [lt] : [])]);
   const both = bothOf(b.junkKey).sort().join("+");
   const gone = (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "";
   const on = route ? (route.has(b.id) ? "R" : "-") : "";

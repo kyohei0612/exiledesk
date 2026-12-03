@@ -376,7 +376,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
    */
   const ltMemo = new Map<string, string | null>();
   const ltOf = (id: string): string | null => {
-    if (!ltMemo.has(id)) ltMemo.set(id, pathMarkOf(doc, id, isLowTierBox, (b) => { const a = lowTierAimOf(doc, b), f = frameAt(id); return !!(a && f && holdsLowTier(data, f.item, a)); }));
+    if (!ltMemo.has(id)) ltMemo.set(id, pathMarkOf(doc, id, isLowTierBox, (b) => { const a = lowTierAimOf(doc, b, true), f = frameAt(id); /* 狙いは親の手の当たりの箱から先に (箱の名前と同じ。デイリーの写しの札で完成形の modId が違う木 = ごめんねさんの木、S-33g ⑨) */ return !!(a && f && holdsLowTier(data, f.item, a)); }));
     return ltMemo.get(id)!;
   };
   /**

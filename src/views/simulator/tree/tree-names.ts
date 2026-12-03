@@ -18,7 +18,7 @@ import { bothPartOf } from "../../../services/simulator/tree/tree-ideal-first";
 import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
 import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side";
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
-import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierMates, lowTierModOf } from "../../../services/simulator/tree/tree-low-tier";
+import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierMates, lowTierModOf, lowTierGoneOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
 import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
@@ -194,7 +194,8 @@ export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> 
   // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (S-33c、11-07。前の「<MOD> が消えた」は撤回)
   // (S-31b、スイッチ catLabel、開発版だけ・案) カタリストの手の結果の箱は用語の表どおり「品質を上げた後」(前は狙い無しの手と同じ「打った後」)
   if (b.out === "any" && !b.mergedOuts?.length && ph && isCatalyst(ph.currency)) return tr(OUT_WORDS.pass[0], OUT_WORDS.pass[1]);
-  const base0 = b.out === "any" && b.parent && veilKeep(useTree().doc.value.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
+  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道で低ティア MOD が消えた箱 (鍵 lk:0) は「低ティア MOD が消えた」(外れの箱へまとめない)
+  const base0 = b.out === "any" && b.parent && veilKeep(useTree().doc.value.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : lowTierGoneOf(k) && b.out !== "lost" ? tr("低ティア MOD が消えた", "Low-tier mod removed") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
   // 木の手で付けたエッセンス / 合金の MOD が消えた枝 (鍵 n:、S-65b): MOD の名前は出さず「エッセンスの MOD が消えた」とだけ付ける (S-33c の MOD 名の題は作らないまま)
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で
   // (S-33n9、洗いの K9) エッセンス / 合金でないネームド (置き石・足した狙いなど) が消えた枝は、その MOD の名前で「(<名前>が消えた)」(ネームドは「外れ」と書かない = 決め 2)

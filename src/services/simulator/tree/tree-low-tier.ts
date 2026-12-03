@@ -52,19 +52,42 @@ export function lowTierMates(doc: TreeDoc, b: TreeBox): TreeBox[] {
   return p.outs.map((o) => doc.boxes[o]).filter((c): c is TreeBox => !!c && isLowTierBox(c) && same(c));
 }
 
-/**
- * (スイッチ lowTierNet、S-33g ④・G12b) 低ティアの箱 b の見本 item で、重なる箱 (lowTierMates) の狙いの系統を持ち狙いに当たらない行と、その狙い
- * (行は S-33g ④ の薄い紫の形にする。12-03 オーナー「ア　いろだけ使えるって話」)。札だけで、数えは外れのまま
- */
-export function lowTierRows(data: PatchData, doc: TreeDoc, b: TreeBox | undefined, item: StageItem): Array<[StageMod, Aim]> {
-  if (!b || !lowTierNetOn() || !isLowTierBox(b)) return [];
-  const aims = lowTierMates(doc, b).map((x) => lowTierAimOf(doc, x, true)).filter((a): a is Aim => !!a);
-  return [...item.prefixes, ...item.suffixes].flatMap((m): Array<[StageMod, Aim]> => {
-    const md = data.mods.get(m.modId);
-    const a = !m.unrevealed && md ? aims.find((x) => { const fams = new Set(aimFams(data, x)); return familiesOf(md).some((f) => fams.has(f)) && isMissMod(m, missAims(data, [x]), item); }) : undefined;
-    return a ? [[m, a]] : [];
-  });
+/** 低ティアの箱 lt に重なる狙いのうち、品 item の MOD m が同じ MOD の段の足りない形で当たる物 (段を問わない札 99 には当たり、狙いの段には当たらない。未発現は見ない) */
+function lowTierAimFor(data: PatchData, doc: TreeDoc, lt: TreeBox, m: StageMod, item: StageItem | null | undefined): Aim | undefined {
+  if (m.unrevealed) return undefined;
+  return lowTierMates(doc, lt).map((x) => lowTierAimOf(doc, x, true)).find((x): x is Aim => !!x && !isMissMod(m, missAims(data, [{ ...x, tier: 99 }]), item) && isMissMod(m, missAims(data, [x]), item));
 }
+/** 箱 id から上へ辿って最初の低ティアの箱 (自分を含む。スイッチ lowTierNet の下だけ) */
+function lowTierNetAbove(doc: TreeDoc, id: string | undefined): TreeBox | undefined {
+  if (!id || !lowTierNetOn()) return undefined;
+  for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) if (isLowTierBox(b)) return b;
+  return undefined;
+}
+/**
+ * (スイッチ lowTierNet、S-33g ⑨、12-03 オーナー「ネームドにしないと同じ枠にいっちゃうよね？そいつだけの処理で決めてあげた方が良さそうだね最後まで」)
+ * 箱 at (低ティアの箱かその下) の品 item の MOD m が低ティアの MOD (重なる狙いの系統を段の足りない形で持つ) ならその狙い = ネームド (tree-mod-kind の why "lowTier")
+ */
+export const lowTierHeldAim = (data: PatchData, doc: TreeDoc, m: StageMod, item: StageItem | null | undefined, at: string | undefined): Aim | undefined => {
+  const lt = lowTierNetAbove(doc, at);
+  return lt ? lowTierAimFor(data, doc, lt, m, item) : undefined;
+};
+const LK = (p: string): boolean => p === "lk:0" || p === "lk:1";
+/**
+ * (S-33g ⑨) 低ティアの道の箱 b の手の結果の鍵 `lk:1` (低ティアの MOD が残る) / `lk:0` (消えた = 「低ティア MOD が消えた」の箱)。外れの箱へまとめない。
+ * 打つ前に持たない人・道の外は undefined。「打てない」の道の ek: (tree-ess-clash の clashStayKey) と同じ使い方 (両方並ぶ時だけ残す)
+ */
+export function lowTierStayKey(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem): string | undefined {
+  const lt = lowTierNetAbove(doc, b.id);
+  if (!lt) return undefined;
+  const has = (it: StageItem): boolean => [...it.prefixes, ...it.suffixes].some((m) => !!lowTierAimFor(data, doc, lt, m, it));
+  return has(before) ? (has(after) ? "lk:1" : "lk:0") : undefined;
+}
+/** 鍵に lowTierStayKey の部品があるか */
+export const lowTierStayOf = (k: string | undefined): boolean => !!k && k.split(";").some(LK);
+/** 鍵が「低ティア MOD が消えた」(lk:0) か (箱の題) */
+export const lowTierGoneOf = (k: string | undefined): boolean => !!k && k.split(";").includes("lk:0");
+/** 鍵から lowTierStayKey の部品を外す (無くなれば undefined) */
+export const withoutLowTierStay = (k: string | undefined): string | undefined => (k ? k.split(";").filter((p) => !LK(p)).join(";") || undefined : undefined);
 
 /** 「いずれかの元素耐性」(S-10h) の狙い、またはデイリーの写しの札 (S-10h2 ⑧、見分けは外れの式 tree-miss と同じ eleCopyOf) か = 低い段を見ない */
 const anyEleAim = (doc: TreeDoc, x: Aim): boolean => !!x.anyEle || !!eleCopyOf(doc.memoAims ?? [], x);

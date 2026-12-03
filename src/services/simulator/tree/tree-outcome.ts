@@ -23,7 +23,7 @@ import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf,
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashOutcomeOf, clashStayKey, clashStayOf, withoutClashStay } from "./tree-ess-clash";
-import { itemKeyOf } from "./tree-sample-key"; import { stepOutsShared } from "./tree-step-memo";
+import { lowTierStayKey, lowTierStayOf, withoutLowTierStay } from "./tree-low-tier"; import { itemKeyOf } from "./tree-sample-key"; import { stepOutsShared } from "./tree-step-memo";
 
 /**
  * 無限のエッセンス (筋力・器用さ・知性のどれかがランダム) は ☑ した能力値だけ当たり、ほかが付いたら外れ MOD (10-27 オーナー「知性を選んだら知性が付いた = 当たり、
@@ -81,9 +81,13 @@ function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: Stage
   return clashStayed(data, doc, b, attachHitWay(data, doc, b, namedGoneOf(oc.junkKey) && !b.outs.some((id) => doc.boxes[id]?.junkKey === oc.junkKey) ? withoutNamed(oc) : oc, hw), before, after);
 }
 /** (S-33e2 ⑧) 「打てない」の道の手の結果に塞ぐ MOD が残る / 消えたの鍵 (ek:、tree-ess-clash の clashStayKey) を、同じ鍵の結果の箱がある時だけ足す (無い = 1 通りなので今の箱) */
-function clashStayed(data: PatchData, doc: TreeDoc, b: TreeBox, oc: Outcome, before: StageItem, after: StageItem): Outcome {
+function clashStayed(data: PatchData, doc: TreeDoc, b: TreeBox, oc0: Outcome, before: StageItem, after: StageItem): Outcome {
+  const oc = stayKeyed(doc, b, oc0, clashStayKey(data, doc, b, before, after));
+  return stayKeyed(doc, b, oc, lowTierStayKey(data, doc, b, before, after)); // (S-33g ⑨) 低ティア MOD が残る / 消えた (lk:) も同じ形で
+}
+function stayKeyed(doc: TreeDoc, b: TreeBox, oc: Outcome, k: string | undefined): Outcome {
   if (oc.out === "hit" || oc.out === "blocked") return oc;
-  const k = clashStayKey(data, doc, b, before, after), j = k ? joinKeys(oc.junkKey, k) : undefined;
+  const j = k ? joinKeys(oc.junkKey, k) : undefined;
   return j && b.outs.some((id) => (doc.boxes[id]?.out === oc.out || (doc.boxes[id]?.out === "any" && oc.out !== "lost")) && stripLv(doc.boxes[id]?.junkKey) === j) ? { ...oc, junkKey: j } : oc; // 種類も合わせる (外れの ek: の箱を見て狙いが消えたに鍵を付けない)
 }
 /**
@@ -423,7 +427,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       // 結果の分けは回す時と同じ handOutcome (当たりの札・付いた狙いの札 = 棚の当たりの候補 extra)
       for (const o of outs) {
         const oc0 = sideThenWay(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), (x) => hitSideOf(x, it, o.item)); // 側の鍵 (S-65e) は付き方の鍵 (S-60e2 ②) を外して見る
-        const ek = oc0.out !== "hit" && oc0.out !== "blocked" && doc.boxes[boxId] ? clashStayKey(data, doc, doc.boxes[boxId]!, it, o.item) : undefined, oc = ek ? { ...oc0, junkKey: joinKeys(oc0.junkKey, ek) } : oc0; // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えた
+        const stay = oc0.out !== "hit" && oc0.out !== "blocked" && doc.boxes[boxId], ek = stay ? joinKeys(clashStayKey(data, doc, doc.boxes[boxId]!, it, o.item), lowTierStayKey(data, doc, doc.boxes[boxId]!, it, o.item)) : undefined, oc = ek ? { ...oc0, junkKey: joinKeys(oc0.junkKey, ek) } : oc0; // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えた・(S-33g ⑨) 低ティア MOD が残る / 消えた
         // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、S-22d。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
         const e = boxOutOf(freeSide ? splitHitWay(oc)[0] : oc, freeSide); // 狙い無しの手の当たりは「打った後」= 当たりの付き方の鍵 (S-60e2 ②) は付けない
         found.set(`${e.out}:${e.aim ? `${e.aim.modId}/${e.aim.tier}${e.aim.eleOne ? "/1" : ""}` : ""}:${e.junkKey ?? ""}`, e); // 単体の元素と「いずれか」は別の箱 (S-10h2 ②)
@@ -450,7 +454,9 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   const list0 = [...found.values()].map((e): BoxOut => { if (e.out !== "hit" || !PURE_SIDE.test(noHitWay(e.junkKey) ?? "") || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e, w = hitWayOf(_k); return w ? { ...rest, junkKey: w } : rest; });
   // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えたの鍵 (ek:) も、同じ種類・同じほかの鍵で両方並ぶ時だけ残す (1 通りなら外して今の箱のまま)
   const noEk = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutClashStay(e.junkKey) ?? ""}`;
-  const list1 = list0.map((e): BoxOut => { if (!clashStayOf(e.junkKey) || list0.some((x) => x.junkKey !== e.junkKey && noEk(x) === noEk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutClashStay(_k); return k ? { ...rest, junkKey: k } : rest; });
+  const list1a = list0.map((e): BoxOut => { if (!clashStayOf(e.junkKey) || list0.some((x) => x.junkKey !== e.junkKey && noEk(x) === noEk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutClashStay(_k); return k ? { ...rest, junkKey: k } : rest; });
+  const noLk = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutLowTierStay(e.junkKey) ?? ""}`; // (S-33g ⑨) 低ティアの lk: も同じ
+  const list1 = list1a.map((e): BoxOut => { if (!lowTierStayOf(e.junkKey) || list1a.some((x) => x.junkKey !== e.junkKey && noLk(x) === noLk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutLowTierStay(_k); return k ? { ...rest, junkKey: k } : rest; });
   // 鍵の無い打てない箱 (前の版の「エッセンスと同じ MOD」) は作らない = 打てない人は打てない枝 (ec:) か止まり (sim-rules-hand G10、12-03 朝)
   const list = list1.map((e) => (namedGoneOf(e.junkKey) && !list1.some((x) => !namedGoneOf(x.junkKey) && bare(x) === bare(e)) ? withoutNamed(e) : e)).filter((e, i, l) => (e.out !== "blocked" || !!e.junkKey) && l.findIndex((x) => bare(x) === bare(e) && x.junkKey === e.junkKey) === i);
   // 枝に分けられない手で狙いが消えうる: 手の種類の既定の箱 (当たり + 外れ / 狙い無しは打った後) に「狙いが消えた」を足す (S-21a。側の鍵は付けない = 1 箱ずつ)

@@ -14,10 +14,11 @@ import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
 import { eleClaimOf, isMissMod } from "./tree-miss";
 import { chosenAimList, chosenFamilies, chosenFamilyOf, chosenMiss } from "./tree-family-mark";
 import { isEleMod } from "./tree-ele-any";
+import { lowTierHeldAim } from "./tree-low-tier";
 import type { Aim, TreeBox, TreeDoc } from "./tree-model";
 
-/** なぜその種類か: aim = 人が選んだ狙いそのもの / family = その系統の別の MOD / random = 乱数の外れ / fixed = ✦ / veiled = 未発現 */
-export type ModWhy = "aim" | "family" | "random" | "fixed" | "veiled";
+/** なぜその種類か: aim = 人が選んだ狙いそのもの / family = その系統の別の MOD / lowTier = 低ティアの道の低ティア MOD (S-33g ⑨) / random = 乱数の外れ / fixed = ✦ / veiled = 未発現 */
+export type ModWhy = "aim" | "family" | "lowTier" | "random" | "fixed" | "veiled";
 export interface ModKind {
   /** ネームド (名前で持つ) か外れか (S-33n) */ readonly kind: "named" | "miss";
   readonly why: ModWhy;
@@ -35,6 +36,8 @@ export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: Stage
   // ✦ は MOD の種類を変えない (オーナー 12-02「ネームドがネームレスになるルールって存在しなくない？」): ネームドを ✦ で固定した物はネームドのまま、ネームレスの ✦ だけ外れ (S-33n7)
   if (m.fractured) return { kind: aim || family ? "named" : "miss", why: "fixed", family };
   if (aim) return { kind: "named", why: "aim", family };
+  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの箱とその下で、その箱の狙いと同じ MOD を低い段で持つ間はネームド (オーナー 12-03「そいつだけの処理で決めてあげた方が良さそうだね最後まで」)
+  if (lowTierHeldAim(data, doc, m, it, at)) return { kind: "named", why: "lowTier", family };
   if (!family) return { kind: "miss", why: "random", family: null };
   // (box A3) 「いずれか」の系統で余った元素耐性は「いずれか」の札の名前だけ (why "aim" = 印なしなら名前 + 外れの色)。同じ系統の札 (小札「同じ系統」) には数えない。
   // エッセンスの同系統と重なる系統は chosenFamilies がエッセンスの札を先に持つので「同じ系統」のまま

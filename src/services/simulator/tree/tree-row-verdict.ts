@@ -19,13 +19,13 @@ import type { TreeDoc } from "./tree-model";
  * chain = 全部消えてよい消去の箱 / afterUncheck = ☑ を外した手の次の箱 / merged = まとめ・↩ 先とその下 / fixed = ✦ で固定 (品の MOD が ✦ なら場面に関わらずこれ)
  */
 export type Scene = "box" | "held" | "lone" | "light" | "chain" | "afterUncheck" | "merged" | "fixed";
-/** 表の行: marked = 印ありのネームド / unmarked = 印なしのネームド / family = 印なしのエッセンスの同系統 (その道だけ) / nameless = ネームレス / veiled = 未発現 */
-export type RowClass = "marked" | "unmarked" | "family" | "nameless" | "veiled";
-/** ます: plain = 名前と段のふつうの表示 (札なし) / name = 名前と段のまま外れの色 / miss = 「外れ MOD」(段なし) / asIs = 行を替えない。after = 名前の後ろの小札 */
-export interface RowCell { readonly look: "plain" | "name" | "miss" | "asIs"; readonly after?: "mayGo" | "sameGroup" }
+/** 表の行: marked = 印ありのネームド / unmarked = 印なしのネームド / family = 印なしのエッセンスの同系統 (その道だけ) / lowTier = 低ティアの道の低ティア MOD (印に関わらず、S-33g ⑨) / nameless = ネームレス / veiled = 未発現 */
+export type RowClass = "marked" | "unmarked" | "family" | "lowTier" | "nameless" | "veiled";
+/** ます: plain = 名前と段のふつうの表示 (札なし) / name = 名前と段のまま外れの色 / miss = 「外れ MOD」(段なし) / low = 紫の「低ティア MOD」(段なし、miss と同じ形) / asIs = 行を替えない。after = 名前の後ろの小札 */
+export interface RowCell { readonly look: "plain" | "name" | "miss" | "low" | "asIs"; readonly after?: "mayGo" | "sameGroup" }
 
 const PLAIN: RowCell = { look: "plain" }, NAME: RowCell = { look: "name" }, MAY_GO: RowCell = { look: "name", after: "mayGo" }, SAME: RowCell = { look: "name", after: "sameGroup" };
-const MISS: RowCell = { look: "miss" }, AS_IS: RowCell = { look: "asIs" };
+const MISS: RowCell = { look: "miss" }, LOW: RowCell = { look: "low" }, AS_IS: RowCell = { look: "asIs" };
 const all = (c: RowCell): Record<Scene, RowCell> => ({ box: c, held: c, lone: c, light: c, chain: c, afterUncheck: c, merged: c, fixed: c });
 /**
  * (S-33n9) 札の表 (設計図の表をそのまま)。merged (まとめ・↩ 先とその下) = ↩・まとめで来た人が持つ印なしのネームドで、箱の見本に無い物を同じ側の「外れ MOD」の行 1 つに
@@ -35,6 +35,7 @@ export const ROW_RULES: Readonly<Record<RowClass, Readonly<Record<Scene, RowCell
   marked: { ...all(PLAIN), held: PLAIN, light: NAME, chain: MAY_GO },
   unmarked: { box: NAME, held: MAY_GO, lone: PLAIN, light: NAME, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
   family: { box: SAME, held: MAY_GO, lone: PLAIN, light: NAME, chain: MAY_GO, afterUncheck: MAY_GO, merged: MAY_GO, fixed: NAME },
+  lowTier: all(LOW),
   nameless: all(MISS),
   veiled: all(AS_IS),
 };
@@ -66,7 +67,7 @@ export function rowVerdictOf(ctx: RowCtx, m: StageMod): RowVerdict {
   const named = k.kind === "named"; // 同じ系統も名前で出す (S-33e3。スイッチ simFamily は 12-03 に片付け)
   if (!named) return { kind: "nameless", why: k.why, mark: false, cls: "nameless", scene, cell: ROW_RULES.nameless[scene] };
   const mark = scene === "held" || scene === "lone" ? !!ctx.kept?.(m) : !!ctx.marks && !!ctx.it && !isMissMod(m, markMissOf(ctx.data, ctx.doc, ctx.marks), ctx.it);
-  const cls: RowClass = mark ? "marked" : k.why === "family" ? "family" : "unmarked";
+  const cls: RowClass = k.why === "lowTier" ? "lowTier" : mark ? "marked" : k.why === "family" ? "family" : "unmarked";
   return { kind: "named", why: k.why, mark, cls, scene, cell: ROW_RULES[cls][scene] };
 }
 /** (S-33n3 ②) 品のネームド (✦・未発現の外) の modId = 残したい MOD の候補に出せる物 (既定で ☑) */

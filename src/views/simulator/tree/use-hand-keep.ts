@@ -20,7 +20,7 @@ import { keepAskOf, keepChoicesOf } from "./tree-hand-plan";
 import { aimOpts, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { useTree } from "./use-tree";
-import { modText } from "../../../i18n/lang";
+import { modText, tr } from "../../../i18n/lang";
 import { keepablesOf, namedText } from "./tree-row-tags";
 import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
@@ -75,6 +75,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   });
   /** 残したい MOD の欄を出すか = 聞く手で、選べる狙いが 1 つ以上 (0 なら欄を出さず全部消えてよい) */
   const show = computed(() => ask.value && picks.value.length > 0);
+  /** 低ティアの道の低ティア MOD か (S-33g ⑨。名前は「低ティア MOD」だけ、既定の ☑ に入れない) */
+  const lowTierOf = (m: StageMod): boolean => { const d = s.data.value; return !!d && rowVerdictOf({ data: d, doc: t.doc.value, it: o.item.value, at: o.boxId, marks: null, scene: "box" }, m).why === "lowTier"; };
   /**
    * ☑ の既定 (S-33n3 ②、⑦ R1・R10): 候補に出たネームドは全部最初から ☑ (完成形の狙い・エッセンス / 合金の MOD・置き石・足した狙い・エッセンスの同系統・
    * パーフェクトエッセンスの前から付いていた物・☑ の無いまま付いた狙い・前の手で ☑ を外した物みな同じ。例外を作らない)。
@@ -86,7 +88,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     if (!d) return [];
     // (S-27g) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォでチェック完成形にいる数はまじで正論だね」)
     const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
-    const base = picks.value.filter((c) => !c.mod.unrevealed && (c.aim.nth ?? 1) <= need(c.aim));
+    // (S-33g ⑨、スイッチ lowTierNet) 低ティア MOD は選べるが既定の ☑ に入れない (消えていい側。人が ☑ した時だけ残す、オーナー 12-03「残すMODのデフォチェックは切らんといかんよな」)
+    const base = picks.value.filter((c) => !c.mod.unrevealed && (c.aim.nth ?? 1) <= need(c.aim) && !lowTierOf(c.mod));
     if (isRemove.value && picks.value.length >= choices.value.length) return [];
     return base.map((c) => aimKey(c.aim));
   };
@@ -144,7 +147,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const nthMark = (c: { aim: Aim; mod: StageMod }): string => ((dupIds.value.get(c.mod.modId) ?? 0) > 1 ? ` ${NTH[(c.aim.nth ?? 1) - 1] ?? `(${c.aim.nth})`}` : "");
   // 「いずれか」の系統の余分の元素耐性 (選べる同じ系統の MOD) も「いずれかの元素耐性 (幅)」で、元素と値は出さない (anyEleText、12-02 オーナー「仮MODは置かない」)
   const anyEleText = (m: StageMod): string | null => { const d = s.data.value, it = o.item.value; return d && anyEleNameOf(d, t.doc.value, m, it) ? namedText(d, t.doc.value, m, it) : null; };
-  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort(eleShown(c.aim)) : (anyEleText(c.mod) ?? text(c.mod)) + nthMark(c));
+  const label = (c: { aim: Aim; mod: StageMod }): string => (c.aim.anyEle ? t.aimShort(eleShown(c.aim)) : lowTierOf(c.mod) ? tr("低ティア MOD", "Low-tier mod") : (anyEleText(c.mod) ?? text(c.mod)) + nthMark(c));
   /** 残したい MOD (aims) に選ばれた候補の品の MOD の modId (「いずれか」の候補は札の名前と品の元素が違うので、品の側の名前で引く) */
   const keptMods = computed((): Set<string> => { const ks = new Set(aims.value.map(aimKey)); return new Set(choices.value.filter((c) => ks.has(aimKey(c.aim))).map((c) => c.mod.modId)); });
   /** この手で消えない MOD の行の字も値はカードと同じ (木の数値は既定で段の下限、S-202 ②。前は元の品の値で、欄 27% / カード 25% と割れた) */
