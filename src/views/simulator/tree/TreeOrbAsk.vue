@@ -27,7 +27,7 @@ function swap(box: string, to: string): void { t.edit((d) => { const h = d.boxes
 <template>
   <div v-if="rows.length" data-tree-orb-ask class="mt-1.5 rounded-md border border-amber-400/60 bg-amber-950/40 p-1.5 text-[12px] leading-snug">
     <div class="flex items-start gap-1">
-      <p class="flex-1 font-bold text-amber-200">{{ tr("オーブをどうしますか (今のオーブでは下げた段が出ない手)", "Switch orbs? (These steps' orbs can't roll the lowered tier)") }}</p>
+      <p class="flex-1 font-bold text-amber-200">{{ tr("オーブをどうしますか (今のオーブでは下げたティアが出ない手)", "Switch orbs? (These steps' orbs can't roll the lowered tier)") }}</p>
       <button type="button" class="shrink-0 rounded px-1 text-white/60 hover:bg-white/10 hover:text-white" :title="tr('このままにする', 'Keep as is')" @click="emit('close')">×</button>
     </div>
     <div v-for="r in rows" :key="r.box" data-tree-orb-row :data-box="r.box" class="mt-1 rounded bg-black/30 px-1.5 py-1">

@@ -138,7 +138,7 @@ function apply(): void {
           <span class="min-w-0 flex-1 truncate text-white/85" :title="l.head"><span v-if="l.goal.fractured && !l.plain" class="mr-1 text-[#9fd3ff]">✦</span><span v-if="dualOn && l.goal.fractured" data-tree-tier-side class="mr-1 rounded-sm px-1 text-[11px]" :class="l.plain ? 'bg-white/10 text-white/70' : 'bg-[#9fd3ff]/15 text-[#9fd3ff]'">{{ l.plain ? tr("フラクチャーしない時", "If not fractured") : tr("フラクチャー時", "If fractured") }}</span>{{ l.head }}</span>
           <span v-if="l.locked" data-tree-tier-locked class="shrink-0 text-[12px] text-white/50">{{ tr(`${tierRankLabel(l.goal.tier)} のまま (フラクチャーの候補は 2 完成の MOD で決める)`, `Stays ${tierRankLabel(l.goal.tier)} (set fracture candidates in step 2)`) }}</span>
           <template v-else>
-            <select v-model.number="picked[i]" data-tree-tier-select :aria-label="tr(`${l.head} の段`, `${l.head} tier`)"
+            <select v-model.number="picked[i]" data-tree-tier-select :aria-label="tr(`${l.head} のティア`, `${l.head} tier`)"
               class="w-[9.5rem] shrink-0 rounded border border-[#c9a45c]/50 bg-[#0f0b06] px-1 py-0.5 text-[12px] tabular-nums text-[#f2d27a]">
               <option v-for="x in l.tiers" :key="x.tier" :value="x.tier">{{ tierRankLabel(x.tier) }}{{ x.tier === l.base ? tr(" (今)", " (now)") : "" }} · Lv{{ x.ilvl }}</option>
             </select>
@@ -154,15 +154,15 @@ function apply(): void {
       <details data-tree-tier-rules class="mt-2 text-[12px] leading-snug text-white/55">
         <summary class="cursor-pointer select-none text-white/70">{{ tr("詳細ルール", "Rules") }}</summary>
         <ul class="mt-1 list-disc space-y-0.5 pl-5">
-          <li v-if="upOn">{{ tr("今の段より上にも下にも選べる", "Pick a tier above or below the current one") }}</li>
-          <li v-else>{{ tr("選べるのは今の段と、それより下だけ", "Only the current tier or lower") }}</li>
+          <li v-if="upOn">{{ tr("今のティアより上にも下にも選べる", "Pick a tier above or below the current one") }}</li>
+          <li v-else>{{ tr("選べるのは今のティアと、それより下だけ", "Only the current tier or lower") }}</li>
           <li v-if="upOn">{{ tr("% = 100 人回した後、その行だけ変えた時の完成率", "% = completion rate if only that row is changed (after running 100)") }}</li>
           <li v-else>{{ tr("% = 100 人回した後、その行だけ下げた時の完成率", "% = completion rate if only that row is lowered (after running 100)") }}</li>
-          <li v-if="upOn">{{ tr("決めるとツリーの当たりの箱の段も選んだ段に揃う (1 つ戻すで戻せる)", "Applying also sets the hit boxes in the tree to that tier (Undo restores)") }}</li>
-          <li v-else>{{ tr("決めるとツリーの当たりの箱の段も下がる (1 つ戻すで戻せる)", "Applying also lowers the hit boxes in the tree (Undo restores)") }}</li>
-          <li>{{ tr("今のオーブでその段が出ない手は、決めた後に替えるかを聞く", "If an orb can't roll the new tier, you'll be asked whether to switch it") }}</li>
-          <li v-if="t.goals.value.some((a) => a.fractured)">{{ tr("フラクチャーの候補 (✦) も選べる。決めた段が付けたい MOD の下限", "Fracture candidates (✦) can be set too; the tier is their minimum") }}</li>
-          <li v-if="dualOn">{{ tr("✦ の MOD は 2 行: フラクチャー時 = 固定される段 (固定の前に狙う段)・フラクチャーしない時 = 固定されずに残った時に要る段", "✦ mods have two rows: if fractured = tier to fix (aimed before fracturing); if not fractured = tier needed if it stays unfixed") }}</li>
+          <li v-if="upOn">{{ tr("決めるとツリーの当たりの箱のティアも選んだティアに揃う (1 つ戻すで戻せる)", "Applying also sets the hit boxes in the tree to that tier (Undo restores)") }}</li>
+          <li v-else>{{ tr("決めるとツリーの当たりの箱のティアも下がる (1 つ戻すで戻せる)", "Applying also lowers the hit boxes in the tree (Undo restores)") }}</li>
+          <li>{{ tr("今のオーブでそのティアが出ない手は、決めた後に替えるかを聞く", "If an orb can't roll the new tier, you'll be asked whether to switch it") }}</li>
+          <li v-if="t.goals.value.some((a) => a.fractured)">{{ tr("フラクチャーの候補 (✦) も選べる。決めたティアが付けたい MOD の下限", "Fracture candidates (✦) can be set too; the tier is their minimum") }}</li>
+          <li v-if="dualOn">{{ tr("✦ の MOD は 2 行: フラクチャー時 = 固定されるティア (固定の前に狙うティア)・フラクチャーしない時 = 固定されずに残った時に要るティア", "✦ mods have two rows: if fractured = tier to fix (aimed before fracturing); if not fractured = tier needed if it stays unfixed") }}</li>
         </ul>
       </details>
       <div class="mt-2 flex justify-end gap-2">

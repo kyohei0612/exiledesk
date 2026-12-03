@@ -29,7 +29,7 @@ const BTN = "h-7 rounded px-2.5 text-[12px] ring-1";
 <template>
   <div v-if="rows.length" data-tree-held-pick class="rounded-lg border border-amber-300/45 bg-[#1b150e] p-2.5 text-[13px]">
     <p class="font-bold text-amber-300">{{ tr("MOD レベルごとに 打つ / 打たない", "Use or skip per mod level") }}</p>
-    <p class="text-[12px] opacity-70">{{ tr("持ったまま決めて、カードを押すと枠ごとに入る。打たない枠は「ハズレ (打たない)」の箱。未選択の枠は決めるまで未設定", "Decide while holding, then click the card to place it per frame. Skipped frames become one “Miss (not used)” box. Undecided frames stay unset") }}</p>
+    <p class="text-[12px] opacity-70">{{ tr("持ったまま決めて、カードを押すと箱ごとに入る。打たない箱は「外れ (打たない)」の箱。未選択の箱は決めるまで未設定", "Decide while holding, then click the card to place it per frame. Skipped frames become one “Miss (not used)” box. Undecided frames stay unset") }}</p>
     <div v-for="r in rows" :key="r.lv" data-tree-held-pick-row :data-lv="r.lv" class="mt-1.5 flex flex-wrap items-center gap-2">
       <span class="min-w-16 rounded px-1.5 text-center font-bold text-black" :style="{ background: `rgb(${lvLook(r.lv).rgb})` }">{{ tr(TXT[r.lv][0], TXT[r.lv][1]) }}</span>
       <span class="min-w-0 flex-1 opacity-85">{{ tr(TXT[r.lv][2], TXT[r.lv][3]) }}</span>

@@ -34,7 +34,7 @@ export function whittleHint(data: PatchData, doc: TreeDoc, boxId: string, h: Han
   const [nj, ne] = lvNote(own);
   if (all.length === 1) return [`この手では結果は 1 通り: 外れの MOD レベルはこの場面では「${WORD[own][0]}」だけ (${nj})`, `One possible result for this craft: the miss's mod level can only be "${WORD[own][1]}" here (${ne})`];
   return [
-    `外れの MOD レベルで結果が変わる: ${all.map((c) => `「${WORD[c][0]}」`).join("")}の ${all.length} つの枠に分かれる。この箱は「${WORD[own][0]}」の枠 (${nj})`,
+    `外れの MOD レベルで結果が変わる: ${all.map((c) => `「${WORD[c][0]}」`).join("")}の ${all.length} つの箱に分かれる。この箱は「${WORD[own][0]}」の箱 (${nj})`,
     `The result depends on the miss's mod level: splits into ${all.length} frames (${all.map((c) => `"${WORD[c][1]}"`).join(", ")}). This box is the "${WORD[own][1]}" frame (${ne})`,
   ];
 }

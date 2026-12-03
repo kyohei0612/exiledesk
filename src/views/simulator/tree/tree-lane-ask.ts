@@ -27,7 +27,7 @@ export function laneLossOf(doc: TreeDoc, id: string, op: (d: TreeDoc) => void): 
 }
 
 /** 窓の本文 (n = 消える手の数)。手の窓の「この手以降は削除されます」に足す 1 行も同じ字 */
-export const laneText = (n: number): string => tr(`この削減で分けたほかの枠に置いた手 ${n} つも、下の枝ごと消えます。`,
+export const laneText = (n: number): string => tr(`この削減で分けたほかの箱に置いた手 ${n} つも、下の枝ごと消えます。`,
   n === 1 ? "1 other craft placed in the frames this Whittling split will be removed too, along with its branches." : `${n} other crafts placed in the frames this Whittling split will be removed too, along with their branches.`);
 
 /**

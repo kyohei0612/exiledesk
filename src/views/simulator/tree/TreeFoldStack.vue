@@ -35,7 +35,7 @@ const tag = computed(() => {
   <!-- (S-28i 試し) 消去 (down) は手の札 1 枚に ×n だけ (札も箱も重ねない) -->
   <button type="button" data-tree-fold-stack :data-box-id="head" :data-stack-of="keep" :data-stack-down="down || undefined" class="nodrag nopan pointer-events-auto absolute z-[5] flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-emerald-300/80 bg-[#0f1a16] px-2.5 text-[13px] font-bold leading-6 text-emerald-200 shadow-[0_2px_8px_rgba(0,0,0,0.6)] hover:bg-emerald-500/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-200"
     :style="{ left: `${tag.left}px`, top: `${tag.top}px`, translate: tag.corner ? '0 0' : '-50% -100%', scale: String(inv), transformOrigin: tag.corner ? 'left top' : 'center bottom', zIndex: down ? 6 : undefined }"
-    :title="down ? tr(`止まるまでの間の箱 ${n} つを畳んでいる。押すと下へ滑り出る`, `${n} boxes before the stop are folded here. Click to slide them down`) : tr(`同じ流れの兄弟の枠 ${n} つを重ねている。押すと右へ滑り出る`, `${n} sibling boxes with the same flow are stacked here. Click to slide them open`)" @click.stop="emit('toggle')">
+    :title="down ? tr(`止まるまでの間の箱 ${n} つを畳んでいる。押すと下へ滑り出る`, `${n} boxes before the stop are folded here. Click to slide them down`) : tr(`同じ流れの兄弟の箱 ${n} つを重ねている。押すと右へ滑り出る`, `${n} sibling boxes with the same flow are stacked here. Click to slide them open`)" @click.stop="emit('toggle')">
     {{ tr("展開", "Expand") }}<template v-if="n > 1"> ×{{ n }}</template><b v-if="issues" data-tree-strip-issues class="text-rose-400">! {{ issues }}</b>
   </button>
 </template>

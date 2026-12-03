@@ -47,8 +47,8 @@ const groups = computed((): Array<{ key: string; title: string | null; list: Aim
   // (11-16 オーナー「フラクチャー後は上のフラクチャー予定MODは非表示やね」「フラクチャー後はそもそも狙いMODとしては機能しないでしょ」、S-22e)
   const sorted = fractured.value ? all.filter((a) => !isFixed(a)) : all;
   return [
-    ...(fr.length && !fractured.value ? [{ key: "frac", title: tr("フラクチャーの候補 (✦ の段のまま)", "Fracture candidates (✦ tier stays)"), list: fr }] : []),
-    ...(sorted.length ? [{ key: "rest", title: tr("狙い MOD (段は完成形の設定で変えられる)", "Target mods (tier set in the final item)"), list: sorted }] : []),
+    ...(fr.length && !fractured.value ? [{ key: "frac", title: tr("フラクチャーの候補 (✦ のティアのまま)", "Fracture candidates (✦ tier stays)"), list: fr }] : []),
+    ...(sorted.length ? [{ key: "rest", title: tr("狙い MOD (ティアは完成形の設定で変えられる)", "Target mods (tier set in the final item)"), list: sorted }] : []),
   ];
 });
 const on = (a: Aim): boolean => props.checked.includes(aimKey(a));

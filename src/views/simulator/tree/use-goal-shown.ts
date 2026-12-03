@@ -87,7 +87,7 @@ export function useGoalShown() {
   const tags = computed((): Map<string, RowTag> | null => {
     // いずれかの元素耐性の札 (S-10h ③)。カードは本ごとの行に「いずれかの元素耐性 (幅)%」(2 本以上は頭に ①②、スイッチ eleNoMark の外は番号なし。E-112・S-10h ①・S-10h2 ⑥)
     const b = bundle.value, ds = desecrated.value, ea = eleAll.value, n = ea.length, fx = fluxTags.value;
-    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...(anyFlux.value.size ? [] : ea).map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つが段以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つが段以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
+    return b || ds || ea.length || fx.length ? new Map([...fx, ...(b?.aims ?? []).map((a) => [a.modId, bundleTag(b!.lim)] as const), ...(ds ?? []).map((a) => [a.modId, desecratedTag()] as const), ...(anyFlux.value.size ? [] : ea).map((a) => [a.modId, { text: t.aimShort(eleShown(a)), replace: true, tone: "info", title: n > 1 ? tr(`火・冷気・雷耐性のうち違う元素 ${n} つがティア以上で当たり`, `${n} different elements among fire / cold / lightning at this tier or better`) : tr("火・冷気・雷耐性のどれか 1 つがティア以上で当たり", "Any one of fire / cold / lightning at this tier or better") } as RowTag] as const)]) : null;
   });
   /**
    * カードの並びの束 (StageItemCard の rowGroup): エッセンス・合金の MOD (束でなくても全部) = 1 で、ふつうの MOD の下・冒涜の上に

@@ -85,10 +85,10 @@ const short = (s: string): string => s.replace(/\s*(以上|\+)$/, "");
 <template>
   <!-- スマホの形 (vo: = 1280 未満、木を組む画面の中は PC の形のまま、U-53g) は段の選びの下に付けるを積む (「✓ ふつう ◇ 虚無」で横に並べると行の名前が 1 字ずつに潰れた、sim-fluxbtn 390) -->
   <span class="inline-flex items-center gap-1 vo:flex-col vo:items-end" @click.stop>
-    <select data-tree-ele-any-tier :title="tr('この段以上で当たり', 'This tier or better')" class="w-[3.25rem] rounded border border-amber-300/40 bg-black/40 px-0.5 py-0 text-[11px] text-amber-100" :value="tier" @change="onTier(Number(($event.target as HTMLSelectElement).value))">
+    <select data-tree-ele-any-tier :title="tr('このティア以上で当たり', 'This tier or better')" class="w-[3.25rem] rounded border border-amber-300/40 bg-black/40 px-0.5 py-0 text-[11px] text-amber-100" :value="tier" @change="onTier(Number(($event.target as HTMLSelectElement).value))">
       <option v-for="x in ef.steps.value" :key="x.tier" :value="x.tier">{{ short(x.label) }}</option>
     </select>
-    <button ref="btn" type="button" data-tree-ele-any-attach class="tbtn whitespace-nowrap" :class="here ? (here === 'fracture' ? 'on !text-mod-fractured' : 'on') : ''" :aria-expanded="open" :title="n ? tr('押すと付け方を替える・外す', 'Click to change how it is added, or remove it') : tr('この段以上を完成の狙いにする (付け方を選ぶ)', 'Make this tier or better a final target (choose how)')" @click.stop="toggle">{{ label }}<Icon name="chevron-down" class="ml-0.5 size-3" /></button>
+    <button ref="btn" type="button" data-tree-ele-any-attach class="tbtn whitespace-nowrap" :class="here ? (here === 'fracture' ? 'on !text-mod-fractured' : 'on') : ''" :aria-expanded="open" :title="n ? tr('押すと付け方を替える・外す', 'Click to change how it is added, or remove it') : tr('このティア以上を完成の狙いにする (付け方を選ぶ)', 'Make this tier or better a final target (choose how)')" @click.stop="toggle">{{ label }}<Icon name="chevron-down" class="ml-0.5 size-3" /></button>
     <Teleport to="body">
       <div v-if="open" ref="menu" data-ele-any-ways role="menu" class="fixed z-[360] overflow-hidden rounded-md border bg-[var(--exile-color-bg-elevated)] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.6)]" :class="fluxMode ? 'border-violet-400/60' : 'border-[var(--exile-color-border-brass)]'" :style="style">
         <!-- フラックスを選ぶポップ (付け方の「◇ フラックス」から。TreeAttachPick と同じ) -->

@@ -40,7 +40,7 @@ const noteWords = (h: Hand): string[] => noteParts(h).map((p) =>
 export const chipTags = (doc: TreeDoc, id: string, h: Hand | null, o: { lane?: LvClass | null; backs?: number; backSteps?: readonly number[] }): ChipTag[] =>
   underKinds(doc, id, h, o).map((kind): ChipTag => {
     if (kind === "lane") return { kind, text: tr(LANE[o.lane!][0], LANE[o.lane!][1]), lane: o.lane! };
-    if (kind === "hold") return { kind, text: tr("持つ", "Hold"), title: tr("予見の枠: まだ使わずに持って結果を見る", "Foresight: held, not used yet") };
+    if (kind === "hold") return { kind, text: tr("持つ", "Hold"), title: tr("予見の箱: まだ使わずに持って結果を見る", "Foresight: held, not used yet") };
     if (kind === "free") return { kind, text: freeWord(doc, id, h) ?? "" };
     if (kind === "rune") { const r = runeOf(h); return { kind, text: tr("ルーン", "Rune"), title: tr(`この手でルーンが嵌まる: ${r} (一度嵌まったら戻っても嵌まったまま)`, `A rune is socketed at this step: ${r} (stays socketed on return paths)`) }; }
     if (kind === "note") return { kind, text: noteWords(h!).join(tr("・", " · ")) };
