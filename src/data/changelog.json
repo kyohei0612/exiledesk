@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.861",
+  "date": "2026-12-03",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、大きなツリーを開く時と拡大縮小の時の重さをさらに軽くしました",
+    "en": "Simulator: large trees now open and zoom even faster"
+   }
+  ]
+ },
+ {
   "v": "0.1.860",
   "date": "2026-12-03",
   "items": [
@@ -1058,18 +1070,6 @@
     "area": "",
     "text": "シミュレーターの木をスマホで触る時、箱の下の ＋ が押しやすくなりました (少し外れても、指が少し動いても反応します)",
     "en": "In the Simulator tree on phones, the + under each box is now easier to tap (it responds even if you tap slightly off or your finger moves a little)"
-   }
-  ]
- },
- {
-  "v": "0.1.821",
-  "date": "2026-11-26",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: ツリーで古代の骨で付いた冒涜の MOD がある時に、カオス + 削減の「同じ」の枠へ起こらない結果が出ていたのを直しました。",
-    "en": "Simulator: Fixed the tree showing an impossible result in the \"same\" frame of Chaos + Whittling when a desecrated mod from an Ancient bone was on the item."
    }
   ]
  }

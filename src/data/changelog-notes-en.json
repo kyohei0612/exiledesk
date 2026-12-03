@@ -1,4 +1,7 @@
 {
+  "0.1.861": [
+    "Simulator: large trees now open and zoom even faster"
+  ],
   "0.1.860": [
     "Simulator: large trees open quickly again (fixes the slowdown introduced in v0.1.859)"
   ],
