@@ -25,7 +25,7 @@ import type { ModGroup } from "../../services/craft-stage/trade-search";
 defineProps<{ phone: boolean }>();
 const s = craftStage;
 const inApp = isTauriRuntime();
-/** シミュへ持っていく入口 (M-06)。品があればどの幅・端末でも出す (スマホの端末もシミュでベース・完成の MOD を組める、S-94l2) */
+/** シミュへ持っていく入口 (M-06)。品があればどの幅・端末でも出す (スマホの端末もシミュでベース・完成の MOD を組める、view F3) */
 const TO_SIM_ON = computed(() => s.mode.value === "hand" && !!s.item.value);
 /** 「デイリーに投稿 →」(D-10・M-06b、スイッチ emuToDaily)。スマホの幅でも出す。投稿の中のエミュ (D-12) では帯の「この品で投稿へ」と 2 重になるので出さない */
 const TO_DAILY_ON = computed(() => s.mode.value === "hand" && !!s.item.value && dailyPage.value?.q !== "post-emu");

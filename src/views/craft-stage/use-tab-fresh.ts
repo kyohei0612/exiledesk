@@ -1,5 +1,5 @@
 /**
- * use-tab-fresh.ts — 上のタブ「エミュレーター」を押したら、初めて開いた時と同じ形に戻す (U-27・M-03、オーナー 11-29「おけ」。スイッチ tabFresh)。
+ * use-tab-fresh.ts — 上のタブ「エミュレーター」を押したら、初めて開いた時と同じ形に戻す (U-27・M-03、オーナー 11-29「おけ」。本番 0.1.839、12-04 にスイッチを外した)。
  * 初めての形 = リロードと同じ: Web はベース選びの空から、ベースは既定の金の指輪・アイテムレベル 82 (state/craft-stage.ts の base・itemLevel の初めの値)、
  * 工程・お告げ・持っている物・始めの MOD・狙い (M-30)・付与スキルの選び (M-05) は空。人が選んだベースの印 (chosenBase) はリロードと同じく残す。
  * 呼ばれるのは、タブを押してページの確かめ (U-28: シミュの作りかけ・デイリーの挑戦) を通った後 (ModeTabs → utils/tab-arrive の tabPicked)。
@@ -13,7 +13,6 @@ import { tradeSkill } from "../../state/emulator/trade-skill";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { onTabPick } from "../../utils/tab-arrive";
 import { askLeave } from "../../web/page";
-import { flag } from "../../web/release-flags";
 import { useStageBase } from "./use-stage-base";
 
 const FIRST_BASE = "Gold Ring";
@@ -38,7 +37,7 @@ export function useTabFresh(endLesson: () => void): void {
     if (!isTauriRuntime()) handNoBase.value = true;
   };
   const off = onTabPick((t, go) => {
-    if (t !== "hand" || !flag("tabFresh") || s.replay.value) return;
+    if (t !== "hand" || s.replay.value) return;
     s.hold(null);
     endLesson();
     // デイリーの投稿の中のエミュ・コースを閉じた後、置き場がエミュに戻ってから (post-slot・course-entry が watch で戻す)
