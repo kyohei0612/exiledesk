@@ -15,11 +15,13 @@ import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { isConfirm, isUnset, backOf, deferHiddenConfirm } from "../src/services/simulator/tree/tree-confirm";
 import { idealHidden } from "../src/services/simulator/tree/tree-ideal-hide";
+import { setMateData } from "../src/services/simulator/tree/tree-mates";
 import { stripHidden } from "../src/services/simulator/tree/tree-strip-fold";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
 
 (globalThis as { requestAnimationFrame?: (f: () => void) => unknown }).requestAnimationFrame ??= (f) => setTimeout(f, 0);
 const data = loadPatch();
+setMateData(() => data); // 重ねを画面と同じ鍵 (mateKeys) で組む (use-tree-surface と同じ。無いと siblingKey で組み、view D10 の写しの相手を見ない)
 
 /** 置き場のファイル 1 つから保存の形 (tree-reopen-guard.probe と同じ読み: 要望の控え code・#recipe= の URL・デイリーの { recipe }・要望の JSON) */
 async function savedOf(path: string): Promise<TreeDoc | null> {
