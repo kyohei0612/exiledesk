@@ -1,6 +1,4 @@
 {
-  "bad": {
-    "server/web/daily-card.js": 1
-  },
+  "bad": {},
   "paperOnly": []
 }
