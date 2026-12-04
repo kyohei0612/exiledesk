@@ -35,7 +35,7 @@ import { isPhoneShape } from "../../../utils/phone-shape";
 import { shownModText } from "./base-values";
 import { modRangeInline, modRangeTail } from "./mod-range";
 import { flag } from "../../../web/release-flags";
-import { isGenesisModId, modSourceOn } from "../mod-list/mod-source";
+import { isGenesisModId } from "../mod-list/mod-source";
 
 /**
  * minH: 枠の最低の高さ (px)。動画モードの撮影用で、一番長い時の高さを確保して中身は上詰めにする (手ごとに枠が伸び縮みしない)。
@@ -173,10 +173,10 @@ function look(m: StageMod): { cls: string; tag: string } {
   if (isEmotionMod(m)) return { cls: "text-mod-crafted", tag: tr("デリリウム", "Delirium") };
   // エッセンスか合金かはエンジンの craftedKindOf (付け方の印ではなく MOD の出どころ。貼り付けた物も、2026-10-24 オーナー「冒涜よろしく MOD の横にエッセンス」。スイッチ essCard)
   const kind = craftStage.data.value ? craftedKindOf(craftStage.data.value, m) : null;
-  // スイッチ modSource: エッセンス・合金の字と創生の樹の MOD の字は MOD 一覧の札と同じ変数 (styles/mod-source.css、U-12p 案)
-  if (kind) return { cls: modSourceOn() ? "mod-ess-text" : "text-mod-crafted", tag: kind === "alloy" ? tr("合金", "Alloy") : tr("エッセンス", "Essence") };
-  if (m.crafted) return { cls: modSourceOn() ? "mod-ess-text" : "text-mod-crafted", tag: tr("エッセンス", "Essence") };
-  if (modSourceOn() && isGenesisModId(craftStage.data.value, m.modId)) return { cls: "mod-tree-text", tag: "" };
+  // (U-12p) エッセンス・合金の字と創生の樹の MOD の字は MOD 一覧の札と同じ変数 (styles/mod-source.css、U-12p 案)
+  if (kind) return { cls: "mod-ess-text", tag: kind === "alloy" ? tr("合金", "Alloy") : tr("エッセンス", "Essence") };
+  if (m.crafted) return { cls: "mod-ess-text", tag: tr("エッセンス", "Essence") };
+  if (isGenesisModId(craftStage.data.value, m.modId)) return { cls: "mod-tree-text", tag: "" };
   // 要望 ㉙: 特殊 MOD のルーンの MOD (重みは仮定) / アルダーのルーンで属性を変えた MOD
   // 札は「ルーン」だけ (POE2Tube 要望 ㉚-3: 動画では「データサイトでは特殊 MOD の出やすさは全部同じ = 完全にランダムな抽選」と説明する。
   // 重みが仮定なのは結果 JSON の assumed_weight に残る)

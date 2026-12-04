@@ -7,7 +7,6 @@ import { tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { jewelEmotionJa } from "../../../services/htc/patch";
 import { runeToneOf } from "../../../services/craft-stage/mod-list";
-import { modSourceOn } from "./mod-source";
 import { flag } from "../../../web/release-flags";
 
 /** エッセンスの段の名前 (英語) → 日本語 */
@@ -75,27 +74,20 @@ export function sectionNote(g: string, rune: boolean, jewel: boolean): { short: 
   return null;
 }
 /**
- * 種類の色 (普通 = 青、エッセンス = 水色、冒涜 = 淀んだ深緑のグラデーション、異界 = 緑がかった青。
- * 2026-10-05 オーナー「エッセンスは水色で普通は青、冒涜は深緑、冒涜の緑はよどんでる感じでふよふよってグラデーション」)
+ * 種類の色 (普通 = 青、ルーン = 琥珀、2026-10-05 オーナー「エッセンスは水色で普通は青、冒涜は深緑」)。
+ * エッセンス・創生の樹など・冒涜と異界は MOD のカードの行と同じ CSS 変数から (styles/mod-source.css。エッセンス --mod-ess・創生の樹など --mod-tree・冒涜と異界 --mod-abyss、U-12p。
+ * 0.1.852 で本番入りしたスイッチ modSource の古い色 (sky・cyan・緑のグラデーション・teal・灰) は 12-04 に片付けた、G-56)
  */
 const TONE: Record<ModGroup, { tab: string; bar: string }> = {
   normal: { tab: "bg-rarity-magic/25 text-stage-mod ring-1 ring-rarity-magic/60", bar: "bg-rarity-magic/10" },
   rune: { tab: "bg-amber-500/20 text-amber-100 ring-1 ring-amber-400/60", bar: "bg-amber-500/[0.08]" },
-  essence: { tab: "bg-sky-400/20 text-sky-100 ring-1 ring-sky-300/60", bar: "bg-sky-400/[0.08]" },
-  perfect_essence: { tab: "bg-cyan-400/20 text-cyan-100 ring-1 ring-cyan-300/60", bar: "bg-cyan-400/[0.08]" },
-  desecrated: { tab: "bg-gradient-to-r from-green-900/70 via-emerald-800/40 to-lime-900/60 text-lime-100/90 ring-1 ring-green-700/70", bar: "bg-gradient-to-r from-green-950/40 via-emerald-900/25 to-lime-900/20" },
-  otherworldly: { tab: "bg-teal-500/20 text-teal-100 ring-1 ring-teal-400/60", bar: "bg-teal-500/[0.08]" },
-  special: { tab: "bg-white/10 text-[var(--exile-color-text-secondary)] ring-1 ring-white/25", bar: "bg-white/[0.04]" },
-};
-/** スイッチ modSource: 札と行の棒を MOD のカードの行と同じ CSS 変数から (styles/mod-source.css。エッセンス --mod-ess・創生の樹など --mod-tree・冒涜と異界 --mod-abyss、U-12p 案) */
-const SRC_TONE: Partial<Record<ModGroup, { tab: string; bar: string }>> = {
   essence: { tab: "mod-ess-tab", bar: "mod-ess-bar" }, perfect_essence: { tab: "mod-ess-tab", bar: "mod-ess-bar" },
   special: { tab: "mod-tree-tab", bar: "mod-tree-bar" }, otherworldly: { tab: "mod-abyss-tab", bar: "mod-abyss-bar" }, desecrated: { tab: "mod-abyss-tab", bar: "mod-abyss-bar" },
 };
 /** 節の色 (ルーンの節はルーンのアイコンの色) */
-export const toneOf = (sec: { g: ModGroup; rune: string | null }): { tab: string; bar: string } => runeToneOf(sec.rune) ?? (modSourceOn() ? SRC_TONE[sec.g] : undefined) ?? TONE[sec.g];
-/** 目次の札の色の印 (data-src。styles/mod-source.css、スイッチ modSource) */
-export const srcMark = (g: ModGroup): string | undefined => (!modSourceOn() ? undefined : g === "essence" || g === "perfect_essence" ? "ess" : g === "special" ? "tree" : g === "desecrated" || g === "otherworldly" ? "abyss" : undefined);
+export const toneOf = (sec: { g: ModGroup; rune: string | null }): { tab: string; bar: string } => runeToneOf(sec.rune) ?? TONE[sec.g];
+/** 目次の札の色の印 (data-src。styles/mod-source.css、U-12p) */
+export const srcMark = (g: ModGroup): string | undefined => (g === "essence" || g === "perfect_essence" ? "ess" : g === "special" ? "tree" : g === "desecrated" || g === "otherworldly" ? "abyss" : undefined);
 /** 数字の塊「(15-20)%」「+2」「(1-12)」「25(25-29)」(段の値の幅つき) を折らない部分に分ける (スイッチ modJumpHint2 の行の折り返し、オーナー 12-02 ブラック 244)。off は文 1 つのまま */
 const NUM_RE = /[+-]?(?:\d[\d.,]*(?:\(\d[\d.,]*[-–]\d[\d.,]*\))?|\(\d[\d.,]*[-–]\d[\d.,]*\))%?/g;
 export function numParts(s: string, on: boolean): Array<{ t: string; n: boolean }> {

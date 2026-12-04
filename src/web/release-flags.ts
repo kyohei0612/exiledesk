@@ -37,7 +37,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.855 MOD 一覧の検索欄を外して案内 U-12r (modJumpHint)・MOD 名の札を同一ファミリーに U-12q (modSameFamily)・アイテムの札の値の幅を値の直後に U-10e (modRangeInline)・シミュの木を縮めた時のスタートの箱 run F10 (startFarFit)・デイリーの順位のレシピを開いただけでは保存しない D-50b (dailyRecipePeek)・デイリーのコースを前回の方で開く D-39k (dailyCourseMemo)。オーナー 12-02「出して」、ブラック 242
   "modJumpHint", "modSameFamily", "modRangeInline", "dailyCourseMemo", // (startFarFit・dailyRecipePeek は道が無く 12-03 に名前を消した)
   // 0.1.852 MOD 一覧の特殊な出どころに絵と色・区切りの見出しを大きく U-12p (modSource)。オーナー 12-01「おｋ」「これだしていいｙ」
-  "modSource",
+  // (modSource は 12-04 に道を片付けて名前を消した)
   // 0.1.849 シミュの木で、狙いで埋まった品にエッセンス / 合金を打って狙いが入れ替わった時、付いた MOD を狙いとして数える S-29 (essenceGot、要望 68b12174・0a4d8bf7)。オーナー 11-30「しゅうせいごだして」
   // (この行のスイッチ essenceGot は道が無く 12-03 に名前を消した)
   // 0.1.846 シミュの木の上の帯の並べ直し S-94k3 ④。オーナー 11-29「帯はB」 (この行のスイッチ runBarB は道を 12-04 に片付け (8d7a7d1c6) 名前を消した)

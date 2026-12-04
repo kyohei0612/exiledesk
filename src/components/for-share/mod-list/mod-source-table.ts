@@ -39,7 +39,7 @@ export const RUNE_ICON: Readonly<Record<string, string>> = {
   "Medved's Tending": "rune-medveds-tending",
 };
 
-/** 色の CSS 変数の値 (スイッチ modSource が入っている時。オーナー 12-01「エッセンス色B創生の樹C」)。台本が styles/mod-source.css の字と照らす */
+/** 色の CSS 変数の値 (オーナー 12-01「エッセンス色B創生の樹C」)。台本が styles/mod-source.css の字と照らす */
 export const SOURCE_COLORS: Readonly<Record<NonNullable<SourceRule["color"]>, { value: string; css: string; ja: string }>> = {
   "--mod-ess": { value: "#38b4f2", css: "--mod-ess: #38b4f2", ja: "エッセンス (濃い水色、案 B)" },
   "--mod-tree": { value: "#e09cff", css: "--mod-tree: #e09cff", ja: "創生の樹 (赤みの紫、案 C)" },
