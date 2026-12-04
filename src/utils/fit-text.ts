@@ -29,6 +29,26 @@ function fit(el: HTMLElement, on = true): void {
   if (over(el)) el.style.whiteSpace = "";
 }
 
+// 字体 (ゲームの字) が後から読み込まれると、枠の幅は同じまま字だけ広がる。1 行にぎりぎり入っていた文が隣の物 (暗黙の ▼▲) へはみ出すので測り直す
+// (12-04 エミュ部長の見張りで見つけた: スマホ 390 の金の指輪の暗黙「…8%増加する」の「る」に ▼ が重なる)。
+// 日本語の字体は字の範囲ごとに読み込みの知らせが何十回も来る。枠ごとに全部測り直すと枠が何百もある頁 (デイリーの木) で重くなるので、
+// 知らせはコマに 1 回にまとめ、まず全部の枠を読むだけで見て、今はみ出している枠だけ測り直す (shared-ui U-42)
+const live = new Set<FitEl>();
+let fontsOn = false, queued = false;
+const refitOver = (): void => {
+  queued = false;
+  const bad = [...live].filter((el) => el.isConnected && el.dataset.fitOff !== "1" && el.clientWidth > 0 && over(el));
+  for (const el of bad) fit(el, true);
+};
+const queueRefit = (): void => { if (!queued) { queued = true; requestAnimationFrame(refitOver); } };
+function watchFonts(): void {
+  const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+  if (fontsOn || !fonts) return;
+  fontsOn = true;
+  void fonts.ready.then(queueRefit);
+  fonts.addEventListener?.("loadingdone", queueRefit);
+}
+
 const onOf = (b: DirectiveBinding<boolean | undefined>): boolean => b.value !== false;
 export const vFitText: Directive<FitEl, boolean | undefined> = {
   mounted(el, b) {
@@ -39,7 +59,9 @@ export const vFitText: Directive<FitEl, boolean | undefined> = {
       el.__fitRo = new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fit(el, el.dataset.fitOff !== "1"); } });
       el.__fitRo.observe(el);
     }
+    live.add(el);
+    watchFonts();
   },
   updated(el, b) { el.dataset.fitOff = onOf(b) ? "" : "1"; fit(el, onOf(b)); },
-  unmounted(el) { el.__fitRo?.disconnect(); },
+  unmounted(el) { el.__fitRo?.disconnect(); live.delete(el); },
 };

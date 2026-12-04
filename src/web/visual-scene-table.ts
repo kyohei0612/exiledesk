@@ -18,18 +18,22 @@ export type VgType =
   | 7 // 画面の外に出ない
   | 8 // 押せる大きさ (スマホの場面だけ)
   | 9 // 数字が変わっても幅が同じ
-  | 10 // JS のエラー 0
+  | 10 // JS のエラー 0 (場面ごと、開いてから測り終わるまで)
   | 11; // 出てはいけない物の数が許し以下 (場面の下ごしらえが済んだ所で数える)
 
 export interface VgScene {
   owner: VgOwner;
   ja: string;
-  /** 開く道 (台本が ?rec=1 を足す)。{today} = 見本の daily.json の今日のお題の id、{tree} = 見本の木 (オーナーの 12-03 のデイリーの木 r/s0hIXAlm、今日のお題と同じ品) の共有の中身 */
+  /** 開く道 (台本が ?rec=1 を足す)。{today} = 見本の daily.json の今日のお題の id、{yesterday} = 見本の daily.json の昨日 (締めた日)、{tree} = 見本の木 (オーナーの 12-03 のデイリーの木 r/s0hIXAlm、今日のお題と同じ品) の共有の中身 */
   url: string;
   /** 下ごしらえの名前 (台本の中の手順) */
-  prep: "simTree" | "dailyTree" | "simTreeHint" | "plain" | "emuCraft" | "emuRoutes";
+  prep: "simTree" | "dailyTree" | "simTreeHint" | "plain" | "emuCraft" | "emuRoutes" | "emuUse" | "emuModList" | "emuPhoneHold" | "emuPhonePin" | "simHand" | "simGoalMods" | "simTier";
   /** 測る印 (今ある data-*) の置き場 */
   at: { file: string; has: string };
+  /** 開いた後に待つ中身の印 (通信の後に出る物。plain の場面だけ) */
+  wait?: string;
+  /** 測る幅 (無ければ VG_WIDTHS)。3 つ目 = スマホ (タッチ・倍率 2) */
+  widths?: ReadonlyArray<readonly [number, number, boolean?]>;
 }
 
 /** 測る幅 (日本語)。最初の 1 週は PC の 2 つ */
@@ -44,6 +48,19 @@ export const VG_SCENES = {
   E: { owner: "emu", ja: "クラフト台 (ベース選びの「金の指輪ですぐ試す」の後)", url: "/web.html?page=base", prep: "emuCraft", at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-root" } },
   F: { owner: "emu", ja: "スパムシミュレーター (E から棚の「スパムシミュレーター」)", url: "/web.html?page=base", prep: "emuRoutes", at: { file: "src/views/craft-stage/StageRoutesPage.vue", has: "data-routes-page" } },
   G: { owner: "design", ja: "要望・バグを送る", url: "/web.html?page=feedback", prep: "plain", at: { file: "src/web/WebApp.vue", has: "data-feedback-page" } },
+  // 2 段目 (12-04 デイリー部長の紙 vg-scenes-daily.md): D-37n 枠からはみ出たボタン・D-50j 一覧の折り方・D-35e2 一言の行の高さ・D-70 スマホは一覧
+  H: { owner: "daily", ja: "デイリーの一覧 (今週のお題・昨日のお題・遊び方)", url: "/web.html?page=daily", prep: "plain", wait: "[data-daily-page] [data-daily-start], [data-daily-slot]", at: { file: "src/views/daily/DailyPage.vue", has: "data-daily-page" } },
+  I: { owner: "daily", ja: "締めた日 (見本の昨日、作った一言 2 行入り) のお題と順位の表", url: "/web.html?page=daily&q={yesterday}", prep: "plain", at: { file: "src/views/daily/DailyRank.vue", has: "data-daily-rank-row" } },
+  J: { owner: "daily", ja: "スマホ 390 のデイリーの一覧", url: "/web.html?page=daily", prep: "plain", wait: "[data-daily-page] [data-daily-start], [data-daily-slot]", widths: [[390, 844, true]], at: { file: "src/views/daily/DailyPage.vue", has: "data-daily-page" } },
+  // 2 段目 エミュ (12-04 エミュ部長の紙 vg-scenes-emu.md。下ごしらえは scripts/visual-guard-emu.mjs、押すのは本物のマウス)
+  K: { owner: "emu", ja: "クラフト台で金の指輪に錬金を打った後 (E の後に棚の錬金を持ち、カードを押す)", url: "/web.html?page=base", prep: "emuUse", at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-well" } },
+  L: { owner: "emu", ja: "K の後に「MOD 一覧」で開く MOD 一覧の窓", url: "/web.html?page=base", prep: "emuModList", at: { file: "src/views/craft-stage/CraftStage.vue", has: 'data-rec="mod-list-open"' } },
+  M: { owner: "emu", ja: "スマホ 390: クラフト台で錬金を持った所 (下の帯)", url: "/web.html?page=base", prep: "emuPhoneHold", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/StagePhoneBar.vue", has: "data-bottom-bar" } },
+  N: { owner: "emu", ja: "スマホ 390: M の後に棚の 200px 上まで下へ送った所 (上に止まるカード)", url: "/web.html?page=base", prep: "emuPhonePin", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-item-pin" } },
+  // 2 段目 シミュ (12-04 シミュ部長の紙 vg-scenes-sim.md。紙の L・N・P をエミュの K〜N とぶつからない Q・R・S に。紙の K 完成形の札・O 結果のまとめは A に決まりを掛ける)。押すのは本物のマウス、回さない
+  Q: { owner: "simulator", ja: "シミュの木の手の窓 (A の木で最初の手の札を押す)", url: "/web.html#recipe={tree}", prep: "simHand", at: { file: "src/views/simulator/tree/TreeHandPage.vue", has: 'rec="tree-hand"' } },
+  R: { owner: "simulator", ja: "完成形の設定 2 完成の MOD (A の木で上の流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: 'rec="tree-goal"' } },
+  S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;
 
@@ -55,6 +72,20 @@ export interface VgRule {
   sel: string;
   /** 許し (px)。これを超えたら × */
   tol: number;
+  /** 2 つ目の選び方 (型 ① 場面 1 つ = 切れを見る欄、⑨ = 動いてはいけない横の組、⑦ = 窓の中のボタン) */
+  sub?: string;
+  /** 型 ④: 頁と、sel の箱の中の物が箱の左右から出る px (中で送る箱の中は除く) */
+  inner?: boolean;
+  /** 型 ⑤: sel の中の、字を直に持ち横を切っている物を全部見る (無ければ sel の物そのもの) */
+  deep?: boolean;
+  /** 型 ⑤: 越えた px が tol を超えた物だけ数える (「…」で切る作りは除く)。無ければ tol は数 */
+  px?: boolean;
+  /** 型 ⑦: 頁を送った所で sel が CSS の top に止まっている (上端 − top) */
+  pin?: boolean;
+  /** 型 ⑦: 窓を開くボタン (木の場面は 100 人回しの後に押せるまで待って押す) */
+  open?: string;
+  /** 型 ⑨: 測る間 (ms、既定 4500) */
+  ms?: number;
 }
 
 /** 決まり (最初の 1 週は 3 つ。オーナー 12-04 に見つけたずれ) */
@@ -68,5 +99,35 @@ export const VG_RULES = {
   hintTop: { type: 3, ja: "C で吹き出し (data-site-note-tip) の 5 点 (真ん中と四隅の 4px 内) が一番上", scenes: ["C"], sel: "[data-tree-head] [data-site-note-tip]", tol: 0 },
   // オーナー 12-04「ア」(ブラック 263): 操作の画面 (クラフト台・ベース選び・スパムシミュ・要望・シミュとデイリーの木) に広告の枠を置かない。
   // 本番は審査まで枠そのものを出さない (ADS_LIVE = false) ので、効くのは開発版 (枠の場所を出す版) で回した時
-  noAd: { type: 11, ja: "操作の画面 (A・B・D〜G) に広告の枠 (data-ad-slot) が 0 個", scenes: ["A", "B", "D", "E", "F", "G"], sel: "[data-ad-slot]", tol: 0 },
+  noAd: { type: 11, ja: "操作の画面 (A・B・D〜G・K〜N) に広告の枠 (data-ad-slot) が 0 個", scenes: ["A", "B", "D", "E", "F", "G", "K", "L", "M", "N"], sel: "[data-ad-slot]", tol: 0 },
+  // 2 段目 デイリー (12-04 デイリー部長の紙)。B は場面を足さず決まりを 2 つ (時計は回す前、提出の窓は回した後)
+  dailyListFit: { type: 4, ja: "デイリーの一覧・お題の頁に横のはみ出しが無い (html と [data-daily-page] の scrollWidth − 見える幅)", scenes: ["H", "I", "J"], sel: "[data-daily-page]", tol: 0 },
+  dailyBtnText: { type: 5, ja: "デイリーの頁の枠付きボタンの字が枠の内側 (scrollWidth/Height ≤ client + 1、D-37n)", scenes: ["H", "I", "J"], sel: "[data-daily-page] button:not([data-daily-rank-open]), [data-daily-page] a.g-btn", tol: 0 },
+  rankRowSame: { type: 1, ja: "I の順位の行の高さが全部同じ (最大 − 最小)・行の中のはみ出し 0・数の欄の切れ 0 (D-35e2)", scenes: ["I"], sel: "[data-daily-rank-row]", sub: "[data-daily-rank-row] .daily-num", tol: 1 },
+  clockWidth: { type: 9, ja: "B の残り時間の数の幅が 4.5 秒 (3 通り以上の数) の間で変わらない・右の組 (これで提出・諦める・費用) が横に動かない", scenes: ["B"], sel: "[data-daily-time] [role=timer]", sub: "[data-daily-acts] button, [data-daily-cost]", ms: 4500, tol: 1 },
+  submitAsk: { type: 7, ja: "B の提出の確かめの窓が画面の中・やめる / 提出するが一番上で字が切れず窓の内側 (D-35c)", scenes: ["B"], sel: "[data-daily-submit-ask]", sub: "[data-daily-submit-ok], [data-daily-submit-cancel]", open: "[data-daily-submit]", tol: 0 },
+  dailyTap: { type: 8, ja: "J の頁のボタン・タブの幅と背の小さい方が 24 px 以上 (WCAG 2.2 の最小の的)", scenes: ["J"], sel: "[data-daily-page] button, [data-daily-page] a.g-btn, [data-daily-page] [role=tab]", tol: 24 },
+  // 2 段目 エミュ (12-04 エミュ部長の紙)
+  useStill: { type: 2, ja: "K の錬金を持って打つ間、棚・カード・スパムシミュの札の x と y が動かない (オーナー 10-04「上に出すと持っているカレンシーがずれる」)", scenes: ["K"], sel: "[data-shelf-root], [data-stage-card], [data-routes-open]", tol: 1 },
+  stageNoSpill: { type: 4, ja: "K の打った後のクラフト台に横のはみ出しが無い (M-72)", scenes: ["K"], sel: "[data-stage-root]", tol: 0 },
+  stageNoClip: { type: 5, ja: "K の打った後のクラフト台で字が切れない (line-clamp は除く)", scenes: ["K"], sel: "[data-stage-root]", deep: true, tol: 0 },
+  listInView: { type: 7, ja: "L の MOD 一覧の窓が画面の外に出ない (10-11「後ろの窓の 75%」)", scenes: ["L"], sel: "[role=dialog][data-rec=mod-list]", tol: 0 },
+  listNoSpill: { type: 4, ja: "L の MOD 一覧の窓の中の物が窓の左右から出ない (中で送る箱の中は除く)", scenes: ["L"], sel: "[role=dialog][data-rec=mod-list]", inner: true, tol: 1 },
+  listNoClip: { type: 5, ja: "L の MOD 一覧の窓で字が切れない", scenes: ["L"], sel: "[role=dialog][data-rec=mod-list]", deep: true, tol: 0 },
+  routesNoSpill: { type: 4, ja: "F のスパムシミュに横のはみ出しが無い (頁と面の中)", scenes: ["F"], sel: "[data-routes-page]", inner: true, tol: 1 },
+  routesNoClip: { type: 5, ja: "F のスパムシミュで字が切れない", scenes: ["F"], sel: "[data-routes-page]", deep: true, tol: 0 },
+  phoneBarTap: { type: 8, ja: "M の下の帯のボタン (説明・使う・×) の幅と背の小さい方が 32 px 以上 (M-70「大きめの ×」)", scenes: ["M"], sel: "[data-bottom-bar] button", tol: 32 },
+  phoneBarInView: { type: 7, ja: "M の下の帯が画面の外に出ない", scenes: ["M"], sel: "[data-bottom-bar]", tol: 0 },
+  phonePinTop: { type: 7, ja: "N の棚まで下へ送るとカードが上に止まる (M-72・M-72b)", scenes: ["N"], sel: "[data-item-pin]", pin: true, tol: 1 },
+  phoneNoSpill: { type: 4, ja: "M・N のスマホのクラフト台に横のはみ出しが無い (M-72「横スクロールは無しで目一杯」)", scenes: ["M", "N"], sel: "[data-stage-root]", tol: 0 },
+  emuNoErr: { type: 10, ja: "エミュの場面で JS のエラー 0", scenes: ["D", "E", "F", "K", "L", "M", "N"], sel: "", tol: 0 },
+  // 12-04 エミュ部長の知らせ: スマホ 390 で暗黙「…8%増加する」の「る」に ▼▲ が重なった (字体が後から読み込まれ、縮める枠 v-fit-text が測り直さなかった。fit-text.ts で直した)。
+  // 縮める枠 (data-fit-off="") の字が枠を越えれば隣の ▼▲ に乗るので、⑤ で枠を越えた数を見る
+  cardFit: { type: 5, ja: "E・K・M のカードの縮める文 (v-fit-text) が枠の内側 (暗黙の文が ▼▲ に乗らない、U-42)", scenes: ["E", "K", "M"], sel: '[data-stage-card] [data-fit-off=""]', tol: 0 },
+  // 2 段目 シミュ (12-04 シミュ部長の紙)。A は回す前に完成形の札 (紙の K)、回した後に結果のまとめ (紙の O) を測る。R は窓でなく頁なので ⑦ を掛けない
+  simWinIn: { type: 7, ja: "Q 手の窓・S ティア調整・A の回した後の結果のまとめが画面の外へ出ない", scenes: ["Q", "S", "A"], sel: "[data-rec=tree-hand], [data-tree-tier-bulk], [data-tree-run-report]", tol: 0 },
+  simSpill: { type: 4, ja: "A 完成形の札 (11-17 の札の右欠け)・Q・R・S の中の見える物が根の左右から出ない・頁の横のはみ出し 0", scenes: ["A", "Q", "R", "S"], sel: "[data-tree-goal], [data-rec=tree-hand], [data-rec=tree-goal], [data-tree-run-report], [data-tree-tier-bulk]", inner: true, tol: 1 },
+  // tol 2 px: R の「×」のボタン 6 個が縦に 2 px 越える (両幅とも同じ、字の上下の余白と読んでいる = シミュ部長の残り)
+  simClip: { type: 5, ja: "同じ根の中のボタンの中身が枠の内側を 2 px より越えない (「…」で切る作りは除く)", scenes: ["A", "Q", "R", "S"], sel: ":is([data-tree-goal], [data-rec=tree-hand], [data-rec=tree-goal], [data-tree-run-report], [data-tree-tier-bulk]) :is(button, a.g-btn, [role=tab])", px: true, tol: 2 },
+  simNoErr: { type: 10, ja: "シミュの場面 (A は回しまで・Q・R・S) で JS のエラー 0", scenes: ["A", "Q", "R", "S"], sel: "", tol: 0 },
 } as const satisfies Record<string, VgRule>;

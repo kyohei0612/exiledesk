@@ -17,6 +17,8 @@ import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 import { openChrome, sleep } from "./sim-watch/cdp.mjs";
 import { bundleEntry } from "./_bundle-ts.mjs";
+import { atPrep, judge, measureExpr } from "./visual-guard-measure.mjs";
+import { EMU_PREPS, SIM_WIN_PREPS, prepEmu2, prepSimWin } from "./visual-guard-emu.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -41,12 +43,13 @@ if (args.includes("--check")) { log(`済み: 表の印 ${Object.keys(VG_SCENES).
 const owner = opt("--owner");
 const only = opt("--only")?.split(",") ?? null;
 const rules = Object.entries(VG_RULES).filter(([, r]) => (!owner || r.scenes.some((s) => VG_SCENES[s].owner === owner)) && (!only || r.scenes.some((s) => only.includes(s))));
-const scenes = [...new Set(rules.flatMap(([, r]) => r.scenes))];
+// --only は書いた場面だけ開く (2 場面を比べる型 ① は相手も書く。開かない場面の決まりは数えない)
+const scenes = [...new Set(rules.flatMap(([, r]) => r.scenes))].filter((s) => !only || only.includes(s));
 if (!rules.length) { log("中止: 回す決まりが無い (--owner / --only を見直す)"); process.exit(1); }
 
 // --- 見本 ---
 // 見本は repo の scripts/visual-guard-samples/ (どの PC・出す前の流れでも同じ物)。
-// daily.json = 本番の daily.json (12-04 昼) の写しで、人の名前は「見本 n」に置き換え・コメントは外した。boot.json = 10-22 の /boot.json (相場入り、字の幅の揺れ止め)
+// daily.json = 本番の daily.json (12-04 昼) の写しで、人の名前は「見本 n」に置き換え・コメントは外した (昨日の順位の 1・3 行目だけ作った一言を戻した = 決まり rankRowSame が一言の行の高さを見るため、12-04 2 段目)。boot.json = 10-22 の /boot.json (相場入り、字の幅の揺れ止め)
 const SAMPLES = resolve(ROOT, "scripts/visual-guard-samples");
 const DAILY = readFileSync(resolve(SAMPLES, "daily.json"), "utf8");
 const DJ = JSON.parse(DAILY);
@@ -113,7 +116,7 @@ await c.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const 
 
 const settle = async (max = 10000) => { const s = Date.now(); while (Date.now() - s < max) { if ((await c.ev(QUIET).catch(() => 0)) >= 300) return true; await sleep(80); } return false; };
 const open = async (scene) => {
-  const [path, hash] = scene.url.replace(/^\/web\.html/, args.includes("--prod") ? "/" : "/web.html").replace("{today}", TODAY).replace("{tree}", TREE.code).split("#");
+  const [path, hash] = scene.url.replace(/^\/web\.html/, args.includes("--prod") ? "/" : "/web.html").replace("{today}", TODAY).replace("{yesterday}", DJ.yesterday).replace("{tree}", TREE.code).split("#");
   const url = `${ORIGIN}${path}${path.includes("?") ? "&" : "?"}rec=1${hash ? `#${hash}` : ""}`;
   // 場面どうしを混ぜない: 前の場面の控え (デイリーの挑戦・シミュの作りかけ) を消してから開く (名前は開く時の台本が入れ直す)
   await c.send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "local_storage,session_storage,indexeddb,cache_storage" }).catch(() => null);
@@ -168,6 +171,8 @@ const prepEmu = async (s) => {
     if (s.prep === "emuRoutes") await c.ev(`(() => { history.pushState(null, "", location.pathname + "?page=routes&rec=1"); dispatchEvent(new PopStateEvent("popstate")); return true; })()`);
   }
   if (!(await c.until(mark, 30000))) return `${s.at.has} が出ない`;
+  // wait = 中身 (通信の後に出る物) の印。表の場面が持つ時だけ待つ
+  if (s.wait && !(await c.until(`(() => { ${VIS} return [...document.querySelectorAll(${JSON.stringify(s.wait)})].some(vis); })()`, 30000))) return `${s.wait} が出ない`;
   await settle();
   return null;
 };
@@ -211,32 +216,64 @@ const hoverTop = async (hoverSel, tipSel) => {
 
 // --- 回す ---
 mkdirSync(SNAP, { recursive: true });
-log(`始め: ${ORIGIN}・決まり ${rules.map(([id]) => id).join(",")}・場面 ${scenes.join(",")}・幅 ${VG_WIDTHS.map(([w]) => w).join("/")}`);
+// 幅は場面ごと (widths、3 つ目 = スマホ)。持たない場面は VG_WIDTHS
+const widthsOf = (id) => VG_SCENES[id].widths ?? VG_WIDTHS;
+const ALL_W = [...new Map(scenes.flatMap(widthsOf).map((x) => [x[0], x])).values()];
+log(`始め: ${ORIGIN}・決まり ${rules.map(([id]) => id).join(",")}・場面 ${scenes.join(",")}・幅 ${ALL_W.map(([w]) => w).join("/")}`);
 const res = []; const shape = {};
-for (const [w, h] of VG_WIDTHS) {
-  await c.size(w, h, false);
+/** 型 ⑦ の窓: open を押せるまで待って押し、sel が出たら測る */
+const openAndMeasure = async (r) => {
+  if (r.open && !(await c.until(`(() => { const b = document.querySelector(${JSON.stringify(r.open)}); if (!b || b.disabled) return false; b.click(); return true; })()`, 20000))) return { err: `${r.open} が押せない` };
+  if (!(await c.until(`!!document.querySelector(${JSON.stringify(r.sel)})`, 10000))) return { err: `${r.sel} が出ない` };
+  await settle();
+  return c.ev(measureExpr(r));
+};
+for (const [w, h, mobile] of ALL_W) {
+  await c.size(w, h, !!mobile);
   const got = {};
-  for (const id of scenes) {
+  const here = scenes.filter((id) => widthsOf(id).some((x) => x[0] === w));
+  for (const id of here) {
     const s = VG_SCENES[id];
+    const e0 = c.errors.length;
     await open(s);
-    const emu = ["plain", "emuCraft", "emuRoutes"].includes(s.prep);
-    const why = emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);
-    if (why) { got[id] = { err: why }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); continue; }
+    const simWin = s.prep in SIM_WIN_PREPS; // シミュの窓 = 木を開いて押して窓を出すだけ (回さない)
+    const emu = ["plain", "emuCraft", "emuRoutes", ...EMU_PREPS].includes(s.prep) || simWin;
+    // 2 段目のエミュの下ごしらえ (本物のマウス・打つ間の型 ②) は visual-guard-emu.mjs
+    let still2 = null;
+    const why = EMU_PREPS.includes(s.prep) ? await prepEmu2(s, rules.filter(([, r]) => r.type === 2 && r.scenes.includes(id)), { c, sleep, settle, toCraft: () => prepEmu({ ...s, prep: "emuCraft", wait: undefined, at: { file: s.at.file, has: "data-stage-root" } }) }).then((x) => { still2 = x.still ?? null; return x.why; }) : simWin ? await prepSimWin(s, { c, sleep, settle, prepSim: () => prepSim(false, s) }) : emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);
+    if (why) { got[id] = { err: why, still: still2 ?? undefined }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); continue; }
     await c.shot(`${SNAP}/${id}-${w}-pre.png`);
     // 型 ⑪ は下ごしらえが済んだ所 (木は回す前) で数える
     const count = {};
     for (const [rid, r] of Object.entries(VG_RULES)) if (r.type === 11 && r.scenes.includes(id)) count[rid] = await c.ev(countOf(r.sel));
-    if (emu) { got[id] = { count }; log(`${w} ${id} 測った: ${JSON.stringify(count)}`); continue; }
+    // ④⑤⑧⑨ と ① (場面 1 つ) は下ごしらえの直後 (木は回す前) に測る。⑦ の窓は最後 (木は回した後)
+    const m = {};
+    for (const [rid, r] of rules) if (r.scenes.includes(id) && r.type !== 10 && atPrep(r, r.scenes.length)) m[rid] = await c.ev(measureExpr(r)).catch((e) => ({ err: String(e).slice(0, 80) }));
+    const dialogs = rules.filter(([, r]) => r.type === 7 && r.scenes.includes(id));
+    if (emu) {
+      for (const [rid, r] of dialogs) { m[rid] = await openAndMeasure(r); await c.shot(`${SNAP}/${id}-${w}-${rid}.png`); }
+      for (const [rid, r] of rules) if (r.type === 10 && r.scenes.includes(id)) m[rid] = { errs: c.errors.length - e0, ex: c.errors.slice(e0, e0 + 1).join("").slice(0, 100) };
+      got[id] = { count, m, still: still2 ?? undefined }; log(`${w} ${id} 測った: ${JSON.stringify({ count, m }).slice(0, 220)}`); continue;
+    }
     if (s.prep === "simTreeHint") got[id] = await hoverTop("[data-tree-head] [data-site-note]", VG_RULES.hintTop.sel);
     else got[id] = await runPhases(Object.entries(VG_RULES).filter(([, r]) => r.type === 2 && r.scenes.includes(id)).map(([rid, r]) => [rid, r.sel]));
-    if (got[id]) got[id].count = count;
+    if (got[id]) { got[id].count = count; got[id].m = m; }
     await c.shot(`${SNAP}/${id}-${w}-post.png`);
     shape[`${id}-${w}`] = await c.ev(rectOf("[data-tree-head]"));
+    for (const [rid, r] of dialogs) { m[rid] = got[id]?.err ? { err: got[id].err } : await openAndMeasure(r); await c.shot(`${SNAP}/${id}-${w}-${rid}.png`); }
+    for (const [rid, r] of rules) if (r.type === 10 && r.scenes.includes(id)) m[rid] = { errs: c.errors.length - e0, ex: c.errors.slice(e0, e0 + 1).join("").slice(0, 100) };
     log(`${w} ${id} 測った: ${JSON.stringify(got[id]).slice(0, 220)}`);
   }
   for (const [rid, r] of rules) {
     let ok, val;
-    if (r.type === 1) {
+    const on = r.scenes.filter((x) => here.includes(x));
+    if (!on.length) continue; // この幅で開かない場面だけの決まり (例: スマホの場面の ⑧ は PC の幅で見ない)
+    if (r.type === 7 || atPrep(r, r.scenes.length)) {
+      // 新しい型 (2 段目): 場面ごとに judge、全部 ○ で ○
+      const per = on.map((x) => [x, judge(r, got[x]?.err && !got[x]?.m?.[rid] ? { err: got[x].err } : got[x]?.m?.[rid])]);
+      ok = per.every(([, j]) => j.ok);
+      val = per.map(([x, j]) => `${x} ${j.val}`).join(" / ");
+    } else if (r.type === 1) {
       const [a, b] = r.scenes.map((x) => got[x]);
       if (!a || !b || a.err || b.err) { ok = false; val = `測れない (${a?.err ?? ""} ${b?.err ?? ""})`; }
       else {
@@ -257,7 +294,7 @@ for (const [w, h] of VG_WIDTHS) {
       else { ok = g.shown && g.bad <= r.tol; val = g.shown ? `5 点のうち一番上でない ${g.bad} 点 (${(g.on ?? []).join(",")})` : "吹き出しが出ない"; }
     } else if (r.type === 11) {
       // 場面ごとの数。開けなかった場面は × (測れない)。数は回す前に数えたので、木の場面の回しの失敗は関わらない
-      const per = r.scenes.map((x) => [x, got[x]?.count?.[rid]]);
+      const per = on.map((x) => [x, got[x]?.count?.[rid]]);
       ok = per.every(([, n]) => typeof n === "number" && n <= r.tol);
       val = per.map(([x, n]) => `${x} ${typeof n === "number" ? n : `測れない (${got[x]?.err ?? ""})`}`).join("・") + " 個";
     } else { ok = false; val = `台本に型 ${r.type} の測り方が無い`; }
