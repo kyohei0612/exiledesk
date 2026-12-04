@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 155 (印 149・口 6・表 0)。印のある行 149・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 7 か所 3 種類**
+- 紙の行 155 (印 143・口 6・表 6)。印のある行 149・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 1 か所 1 種類**
 
 ## 行
 
@@ -17,10 +17,10 @@
 | D-03 | 印 | scripts/_daily-recount-frac.mjs:FROM・src/services/simulator/tree/tree-model.ts:TreeBasePrices・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn・src/services/simulator/tree/tree-sure-frac.ts:(頭)・src/views/daily/DailyFracPick.vue:props ほか 11 |
 | D-03d | 印 | scripts/_daily-roll-entry.ts:TopicRow・scripts/_daily-roll-entry.ts:sampleReadOf・scripts/_daily-roll-entry.ts:quality・scripts/_daily-roll-entry.ts:verify・scripts/_daily-roll-entry.ts:withQ ほか 32 |
 | D-03f | 印 | scripts/_daily-recount-frac-entry.ts:(頭)・scripts/_daily-recount-frac.mjs:(頭) |
-| D-03g | 印 | src/views/daily/DailyFracPick.vue:noFrac・src/views/daily/DailyFracPick.vue:<template>・src/views/daily/daily-cost.ts:NO_FRAC_AIMS・src/views/daily/daily-cost.ts:runCost・src/views/daily/daily-gen.ts:GenAim ほか 1 |
-| D-04 | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:out・scripts/_daily-roll-entry.ts:checked・scripts/_daily-roll-entry.ts:checkedBox・scripts/_daily-roll-entry.ts:toFull ほか 15 |
+| D-03g | 表 | NO_FRAC_AIMS (表) |
+| D-04 | 表 | TIER_RULE (表) |
 | D-04b | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:fl・src/views/daily/daily-gen.ts:isJewelCls・src/views/daily/daily-gen.ts:essenceFill・src/views/daily/daily-gen.ts:texts ほか 3 |
-| D-05 | 印 | scripts/_daily-roll-entry.ts:RULES_VER・server/live/src/ninja/character.ts:(頭)・src/views/daily/DailyPage.vue:WD・src/views/daily/daily-api.ts:SLOT_NAMES・src/views/daily/daily-check.ts:noNormalBase ほか 4 |
+| D-05 | 表 | WEEK_SLOTS (表) |
 | D-05b | 印 | scripts/_daily-roll-entry.ts:kindFit・scripts/_daily-roll-entry.ts:shown・scripts/_daily-roll-entry.ts:block・scripts/_daily-roll-entry.ts:box・scripts/_daily-roll-entry.ts:nt ほか 3 |
 | D-06 | 印 | scripts/_daily-roll-entry.ts:sampleModsOf・scripts/_daily-roll-entry.ts:plan・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・server/live/src/ninja/character.ts:(頭) ほか 5 |
 | D-06c | 印 | src/services/simulator/tree/tree-hit.ts:(頭)・src/services/simulator/tree/tree-hit.ts:unmetAims・src/views/daily/DailyAimCard.vue:props・src/views/daily/DailyAimCard.vue:roll・src/views/daily/DailyHero.vue:rankCourse ほか 10 |
@@ -94,12 +94,12 @@
 | D-37n | 印 | src/views/daily/daily-skin.css:<style> |
 | D-38 | 印 | server/web/daily-card.js:(頭)・server/web/og-card.js:PACK・src/views/daily/DailyHero.vue:share・src/views/daily/DailyPage.vue:skin・src/views/daily/daily-share.ts:(頭) ほか 3 |
 | D-39 | 印 | scripts/_daily-roll-entry.ts:TryRow・scripts/_daily-roll-entry.ts:RollInput・server/live/src/daily/api.ts:TryRow・server/live/src/daily/api.ts:hasEasy・server/live/src/daily/api.ts:tryOut ほか 8 |
-| D-39b | 印 | scripts/_daily-roll-entry.ts:withEasy・scripts/_daily-roll-entry.ts:easyCard・server/live/src/daily/api.ts:TopicRow・server/live/src/daily/api.ts:easyTo・server/live/src/daily/roll.ts:rollPost ほか 8 |
+| D-39b | 印 | scripts/_daily-roll-entry.ts:withEasy・scripts/_daily-roll-entry.ts:easyCard・server/live/src/daily/api.ts:TopicRow・server/live/src/daily/api.ts:easyTo・server/live/src/daily/roll.ts:rollPost ほか 9 |
 | D-39c | 印 | src/views/daily/DailyCourseAsk.vue:last・src/views/daily/DailyCourseAsk.vue:notes・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:start ほか 4 |
 | D-39d | 印 | src/views/daily/DailyHero.vue:easyTry・src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:(頭)・src/views/daily/daily-course.ts:lastCourse・src/views/daily/daily-skin.css:<style> |
 | D-39e | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/easy.ts:twoCols・server/live/src/daily/time.ts:HARD_LIMIT_MS ほか 18 |
 | D-39f | 印 | server/live/src/daily/api.ts:twoOn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailyMine・server/live/src/daily/api.ts:dailyGiveup・server/live/src/daily/easy.ts:twoCols ほか 26 |
-| D-39g | 印 | server/live/src/daily/api.ts:rows・server/live/src/daily/two.ts:(頭)・server/live/src/daily/two.ts:markOf・src/views/daily/DailyName.vue:props・src/views/daily/daily-api.ts:DailyRankRow ほか 2 |
+| D-39g | 表 | COURSE_MARKS (表) |
 | D-39h | 印 | src/views/daily/DailyHero.vue:words・src/views/daily/DailyHero.vue:<template>・src/views/daily/daily-skin.css:<style>・src/web/release-flags.ts:RELEASED |
 | D-39i | 印 | src/views/daily/DailyPage.vue:weekTabs・src/views/daily/DailyRankTabs.vue:tabs・src/views/daily/DailyRankTabs.vue:<template>・src/web/release-flags.ts:RELEASED |
 | D-39j | 印 | src/views/daily/DailyPlay.vue:exactOf・src/views/daily/DailyPlay.vue:fresh・src/views/daily/DailyPlay.vue:extra・src/views/daily/daily-cost.ts:exactOn・src/views/daily/daily-cost.ts:extraOf ほか 6 |
@@ -132,7 +132,7 @@
 | D-57 | 印 | server/live/src/daily/live.ts:(頭)・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭) |
 | D-57b | 印 | scripts/daily-live.mjs:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/daily/live.ts:TREE_MAX・server/live/src/daily/routes.ts:out・server/live/src/daily/turnout.ts:TurnRow ほか 10 |
 | D-58 | 印 | scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:VERIFY_TOP・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:VERIFY・src/views/daily/DailyPlay.vue:rigKey ほか 3 |
-| D-58d | 印 | scripts/_tree-field-probe.test.ts:(頭)・src/services/simulator/tree/tree-run-field.ts:(頭)・src/services/simulator/tree/tree-run-field.ts:handFamily・src/services/simulator/tree/tree-run-field.ts:ALIGN_FROM・src/services/simulator/tree/tree-run-retry.ts:streamOf ほか 7 |
+| D-58d | 表 | ALIGN_FAMILY (表) |
 | D-58c | 口 | — |
 | D-58e | 印 | src/views/daily/DailyPlay.vue:liveRun・src/views/daily/DailyPlay.vue:runN・src/views/daily/daily-cost.ts:FIFTY_FROM・src/web/release-flags.ts:RELEASED |
 | D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 11 |
@@ -149,7 +149,7 @@
 | D-85 | 口 | — |
 | D-85b | 印 | scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:t・scripts/_daily-roll-entry.ts:card・scripts/_daily-roll-entry.ts:easyCard・scripts/daily-roll.mjs:pingTopic ほか 11 |
 | D-100 | 印 | scripts/_daily-roll-entry.ts:Verify・server/live/src/daily/live.ts:pruneDailyLive・src/views/daily/daily-api.ts:rankByScore・src/views/daily/daily-titles.ts:DayResult |
-| D-101 | 印 | scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:all・server/live/src/daily/roll.ts:c |
+| D-101 | 表 | TITLES (表) |
 | D-102 | 印 | src/views/daily/daily-titles.ts:shownAward |
 | D-103 | 印 | src/views/daily/daily-api.ts:myResults・src/views/daily/daily-titles.ts:DayResult |
 | D-70 | 印 | src/utils/view-only.ts:(頭)・src/views/daily/DailyHero.vue:narrow・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPlay.vue:phone・src/views/daily/daily-play.css:<style> |
@@ -173,10 +173,4 @@
 
 ## コードだけ (紙に無い行の名前)
 
-- D-58b — scripts/_tree-field-probe.test.ts:5 ((頭))
 - D-3 — server/web/daily-card.js:3 ((頭))
-- D-58b — src/services/simulator/tree/tree-run-path.ts:2 ((頭))
-- D-58b — src/services/simulator/tree/tree-run-retry.ts:14 (streamOf)
-- D-58b — src/services/simulator/tree/tree-run.ts:69 (TreeRunOpts)
-- D-36c — src/web/page.ts:96 (LayerGuard)
-- D-58b — src/web/release-flags.ts:90 (RELEASED)

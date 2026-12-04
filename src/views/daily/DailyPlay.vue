@@ -264,7 +264,7 @@ function goTree(k: number): void {
   t.switchTab(k);
   if (!dev) liveTree(k + 1);
 }
-/** ＋ で木を増やす・空いた木へ写す (D-40c ⑤⑥、スイッチ dailyTopB) */
+/** ＋ で木を増やす・空いた木へ写す (D-40c ⑤⑥) */
 const more = treeMore({ id: props.topic.id, base: props.topic.base, ilvl: props.topic.ilvl, dev: !!dev, get: () => tryOf.value, set: (x) => { tryOf.value = x; }, before: flushSave, after: () => { justOpened = true; doneNote.value = null; } });
 const runUnmet = ref<ReadonlySet<string>>(new Set());
 let rigKey = "";
@@ -396,7 +396,7 @@ const REFUSED: Record<StartError, () => string> = {
     <button type="button" class="g-btn sm mt-2" data-daily-leave @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
   </div>
   <!-- data-daily-bar-tools (D-40b、スイッチ dailyBarTools): 木の帯の新規・コピーを daily-skin.css で隠す印 -->
-  <div v-else data-daily-play :data-daily-heat="heat || undefined" :data-daily-tree="treeOn || undefined" :data-daily-phone-pc="pcViewOn || undefined" :data-daily-bar-tools="flag('dailyBarTools' as Flag) || undefined" :data-daily-top-b="flag('dailyTopB' as Flag) || undefined">
+  <div v-else data-daily-play :data-daily-heat="heat || undefined" :data-daily-tree="treeOn || undefined" :data-daily-phone-pc="pcViewOn || undefined" :data-daily-bar-tools="flag('dailyBarTools' as Flag) || undefined" data-daily-top-b="true">
     <!-- 上の切り替えタブ (D-37g、11-09 オーナー「出るルートが一切ないよね」)。木の中のタブは隠したまま、ここに出す -->
     <ModeTabs class="daily-play-tabs mb-2" :active="null" @pick="onTab" />
     <header class="daily-band">

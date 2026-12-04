@@ -1,7 +1,7 @@
 <!--
   DailyTreeTabs.vue — 挑戦の木のタブ「ツリー①・②・③」(D-33b ①、スイッチ dailyTrees)。最初から 3 本。名前は番号のまま。消すボタンは無い。
   木の枠のすぐ上 (始め方の画面の時も出す = 始め方を選ぶ前の木から、ほかの木へ戻れる)。各タブに小さく 始め方の前 / 最終チェック済み の印。
-  スイッチ dailyTopB の下 (D-40c ②⑤⑥): 道具の段の上の段へ移し、タブの右に ＋ (5 本まで増やす)、その右に「写す」(空いた木を選んで今の木を写す)。
+  (D-40c ②⑤⑥、スイッチ dailyTopB は 12-04 に道を片付けた = 本番の形だけ) 道具の段の上の段へ移し、タブの右に ＋ (5 本まで増やす)、その右に「写す」(空いた木を選んで今の木を写す)。
   始め方の窓の間は木の画面が隠れるので、移さずにその場 (窓の上) に出す
 -->
 <script setup lang="ts">
@@ -9,15 +9,13 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import type { TreeChoice } from "./daily-trees";
 import { TREE_MAX } from "./daily-api";
-import { flag, type Flag } from "../../web/release-flags";
 
 const props = defineProps<{ choices: readonly TreeChoice[]; cur: number; over?: boolean; picking?: boolean }>();
 const emit = defineEmits<{ go: [i: number]; add: []; copy: [i: number] }>();
 const CIRCLED = "①②③④⑤";
 const name = (i: number): string => tr(`ツリー${CIRCLED[i] ?? i + 1}`, `Tree ${i + 1}`);
-const topB = flag("dailyTopB" as Flag);
 /** ＋ を出すか (5 本まで、終わった挑戦には出さない) */
-const canAdd = computed(() => topB && !props.over && props.choices.length < TREE_MAX);
+const canAdd = computed(() => !props.over && props.choices.length < TREE_MAX);
 /** 写す先 = 始め方の前の木。今の木が始め方の前なら写す物が無い */
 const empties = computed(() => props.choices.filter((c) => !c.started && c.i !== props.cur).map((c) => c.i));
 const curStarted = computed(() => !!props.choices.find((c) => c.i === props.cur)?.started);
@@ -47,20 +45,19 @@ const addFromCopy = (): void => { copyOpen.value = false; emit("add"); };
 </script>
 
 <template>
-  <!-- (D-40c、スイッチ dailyTopB) 道具の帯の枠の中の上の段へ移す (枠を上へ伸ばしてタブを入れる)。並びは daily-top-b.css の order。始め方の窓の間は移さない -->
-  <Teleport defer to="[data-daily-play] [data-tree-head]" :disabled="!topB || !!picking">
-  <div data-forge-tabs class="forge-tabs" :class="topB && picking ? 'forge-tabs-solo' : ''" role="tablist" :aria-label="tr('挑戦のツリー', 'Challenge trees')">
-    <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab forge-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :aria-label="topB ? name(c.i) : undefined" :data-forge-tab="c.i" @click="emit('go', c.i)">
+  <!-- (D-40c) 道具の帯の枠の中の上の段へ移す (枠を上へ伸ばしてタブを入れる)。並びは daily-top-b.css の order。始め方の窓の間は移さない -->
+  <Teleport defer to="[data-daily-play] [data-tree-head]" :disabled="!!picking">
+  <div data-forge-tabs class="forge-tabs" :class="picking ? 'forge-tabs-solo' : ''" role="tablist" :aria-label="tr('挑戦のツリー', 'Challenge trees')">
+    <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab forge-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :aria-label="name(c.i)" :data-forge-tab="c.i" @click="emit('go', c.i)">
       <!-- (D-40c ②「鍛冶場の火」) 大きな刻印の数字 + 小さく「ツリー」。読み上げは aria-label の「ツリー①」 -->
-      <template v-if="topB"><b class="dn" aria-hidden="true">{{ c.i + 1 }}</b><span class="dl" aria-hidden="true">{{ tr("ツリー", "Tree") }}</span></template>
-      <span v-else>{{ name(c.i) }}</span>
+      <b class="dn" aria-hidden="true">{{ c.i + 1 }}</b><span class="dl" aria-hidden="true">{{ tr("ツリー", "Tree") }}</span>
       <small v-if="!c.started" class="forge-tab-sub">{{ tr("始め方の前", "Not started") }}</small>
       <small v-else-if="c.ok" class="forge-tab-sub forge-tab-ok" data-forge-tab-ok>{{ tr("✓ 最終チェック済み", "✓ Checked") }}</small>
     </button>
     <!-- (D-40c ⑤) ＋ でツリーを増やす。刻印の数字と同じ大きさ -->
     <button v-if="canAdd" type="button" class="forge-add" data-forge-add :aria-label="tr('ツリーを増やす', 'Add a tree')" :title="tr(`ツリーを増やす (${TREE_MAX} 本まで)`, `Add a tree (up to ${TREE_MAX})`)" @click="emit('add')"><b aria-hidden="true">＋</b></button>
     <!-- (D-40c ⑥) 写す = ＋ の右の帳面の札。押すと空いた木の数字を並べた小さな鉄の板 -->
-    <div v-if="topB && !over" class="forge-copy-wrap" data-forge-copy-wrap>
+    <div v-if="!over" class="forge-copy-wrap" data-forge-copy-wrap>
       <button ref="copyBtn" type="button" class="forge-copy" data-forge-copy :disabled="!curStarted" :aria-expanded="copyOpen" aria-haspopup="true" :title="curStarted ? undefined : tr('始め方を選んだツリーだけ写せる', 'Only a started tree can be copied')" @click="copyOpen = !copyOpen">{{ tr("写す", "Copy") }}</button>
       <Teleport to="[data-daily-play]">
       <div v-if="copyOpen" ref="pop" class="forge-copy-pop" data-forge-copy-pop role="menu" :style="{ left: `${popAt.left}px`, top: `${popAt.top}px` }" :aria-label="tr(`${name(cur)} を写す先`, `Copy Tree ${cur + 1} to`)">

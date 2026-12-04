@@ -48,7 +48,7 @@ export type TreeRun = { rate: number; cost: number | null; key: string };
 /** 木 1 本分の控え (D-33b ③)。今の木はこの欄を DailyTry の上の欄に持つ */
 export const SLOT_KEYS = ["fractured", "from", "tree", "treeAt", "builtZ", "saved", "run"] as const;
 export type DailySlot = Partial<Pick<DailyTry, (typeof SLOT_KEYS)[number]>>;
-/** 挑戦の木の始めの本数 (D-33b ①) と、＋ で増やせる上限 (D-40c ⑤、スイッチ dailyTopB) */
+/** 挑戦の木の始めの本数 (D-33b ①) と、＋ で増やせる上限 (D-40c ⑤) */
 export const TREE_N = 3;
 export const TREE_MAX = 5;
 const topSlot = (t: DailyTry): DailySlot => { const o: Record<string, unknown> = {}; for (const k of SLOT_KEYS) if (t[k] !== undefined) o[k] = t[k]; return o as DailySlot; };

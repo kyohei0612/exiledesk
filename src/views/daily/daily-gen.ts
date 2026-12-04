@@ -13,6 +13,7 @@ import { lang } from "../../i18n/lang";
 import { DAILY_TYPES } from "./daily-types";
 import { fullMods, noNormalBase } from "./daily-check";
 import { easyNewOn } from "./daily-judge-day";
+import { TIER_RULE, WEEK_SLOTS, type SlotId } from "./daily-rows-table";
 
 export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1; /** 箱の投稿の「聖別あり難易度」で選んだフラクチャーできない MOD (D-14f。お題の狙いへそのまま引き継ぎ、D-03g と同じに扱う) */ noFrac?: 1 };
 /** 型の 1 品。mods = 接頭・接尾の行の名前 (エンジンの行の id の / の後ろ) と段。暗黙は持たない (D-06) */
@@ -43,16 +44,18 @@ export function aimTextsOf(data: PatchData, base: string, ilvl: number): (modId:
   return (modId, tier) => { const j = textOf(ja, modId, tier), e = textOf(en, modId, tier); return j && e ? { ja: j, en: e } : null; };
 }
 
-/** 曜日の部位 (D-05、0 = 月)。部位は item-classes のまとまりで見て、名前を手で並べない */
-export const SLOTS: readonly { ja: string; en: string; has: (category: string) => boolean }[] = [
-  { ja: "片手武器", en: "One-handed weapons", has: (c) => kindOf(c) === "weapon" && handsOf(c) === 1 },
-  { ja: "両手武器", en: "Two-handed weapons", has: (c) => kindOf(c) === "weapon" && handsOf(c) === 2 },
-  { ja: "オフハンド", en: "Off-hands", has: (c) => inGroup(c, "quiver") || inGroup(c, "shieldLike") }, // ジュエルは 11-14 から出さない (noNormalBase)
-  { ja: "兜・手袋", en: "Helmets & gloves", has: (c) => ["Helmet", "Gloves"].includes(clientClassOf(c) ?? "") },
-  { ja: "鎧", en: "Body armour", has: (c) => inGroup(c, "bodyArmour") },
-  { ja: "靴・ベルト", en: "Boots & belts", has: (c) => ["Boots", "Belt"].includes(clientClassOf(c) ?? "") },
-  { ja: "アミュ・指輪", en: "Amulets & rings", has: (c) => inGroup(c, "ringAmulet") },
-];
+/** 曜日の部位の中身 (D-05)。部位は item-classes のまとまりで見て、名前を手で並べない。曜日と札は表 daily-rows-table.ts の WEEK_SLOTS */
+const SLOT_HAS: Record<SlotId, (category: string) => boolean> = {
+  oneHand: (c) => kindOf(c) === "weapon" && handsOf(c) === 1,
+  twoHand: (c) => kindOf(c) === "weapon" && handsOf(c) === 2,
+  offHand: (c) => inGroup(c, "quiver") || inGroup(c, "shieldLike"), // ジュエルは 11-14 から出さない (noNormalBase)
+  headHands: (c) => ["Helmet", "Gloves"].includes(clientClassOf(c) ?? ""),
+  body: (c) => inGroup(c, "bodyArmour"),
+  feetWaist: (c) => ["Boots", "Belt"].includes(clientClassOf(c) ?? ""),
+  jewellery: (c) => inGroup(c, "ringAmulet"),
+};
+/** 曜日の部位 (D-05、0 = 月) */
+export const SLOTS: readonly { ja: string; en: string; has: (category: string) => boolean }[] = WEEK_SLOTS.map((s) => ({ ja: s.ja, en: s.en, has: SLOT_HAS[s.id] }));
 
 /** ベース → 部位 (クライアントの部位 Id)。エンジンに部位の表が無い物は null (山に入らない、D-05) */
 const CLASS_CAT = new Map<string, string>();
@@ -82,7 +85,7 @@ const nameOf = (r: ListRow): string => r.id.slice(r.id.indexOf("/") + 1);
  * 段の下限 (D-04): 元の段に関係なく全部 T2 (11-28 のお題から、オーナー 11-27「デイリーのお題今日からティア２にしといてくれハードモードのお題」。初心者の狙いは D-39b ⑦ の T3 のまま。スキルのレベル系は下の floorTierOf で今まで通り T1、オーナー 11-27「あ、スキルレベルは今まで通りT1で」)。
  * 前の「全部 T1」(11-26・11-27 のお題、オーナー 11-25「ティアはもうここまできたらティア１にしてくれ」)・「全部 T2 以上」(11-13〜11-25 のお題、11-24・11-25 は 1 日だけ T1 に書き換え)・「全部 T3 以上」(11-10〜11-12 のお題。11-12 に 1 回 T2 に上げてすぐ戻した、そのお題も出た直後に T3 に書き換えた = D-21 の例外の記録)・「元が T1 なら T1、ほかは T2 以上」(11-05) はやめ。引数は前の形のまま残す (呼ぶ所を変えない)
  */
-const TIER_FLOOR = 2;
+const TIER_FLOOR = TIER_RULE.floor; // 正は表 daily-rows-table.ts
 const tierFloor = (_tier: number): number => TIER_FLOOR;
 /**
  * 行の段のうちアイテムレベルで出る物から、下限 (D-04 = T2) の段。無ければその下の段の一番近い物、それも無ければ持っている中で一番下の段
@@ -319,7 +322,7 @@ const easyCount = (n: number): number => (n > 4 ? 4 : n >= 2 ? n - 1 : 0);
  * 初心者の狙いの段 (D-39b ⑦、オーナー 11-28「初心者コース　ティア3以上」→ ブラック経由の「イ」): T3 以上。お題の段がもっと緩い時はお題の段のまま (ハードより厳しくしない)。
  * 日の門 EASY_EXACT_FROM (daily-judge-day.ts、完全一致 D-39j と同じ) より前の日のお題は T4 以上のまま
  */
-const easyTierOf = (day: string | null | undefined): number => (easyNewOn(day) ? 3 : 4);
+const easyTierOf = (day: string | null | undefined): number => (easyNewOn(day) ? TIER_RULE.easy : 4); // 門の日からの段は表 daily-rows-table.ts
 
 /**
  * お題の狙い (aims) から初心者の狙いを選ぶ (D-39b)。並びはお題の並びのまま、印 noFrac はそのまま写す。

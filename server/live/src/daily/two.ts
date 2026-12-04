@@ -4,6 +4,7 @@
  */
 import { courseOf, type Course } from "./easy";
 import { endOf, SUBMIT_GRACE_MS } from "./time";
+import { markOfCourse } from "../../../../src/views/daily/daily-rows-table";
 
 export type TwoRow = { course?: string | null; started_at: number; submitted_at: number | null; gave_up_at?: number | null };
 
@@ -42,5 +43,5 @@ export function giveUpCourse(rows: TwoRow[], want: Course | null, hasEasy: boole
 export function markOf(row: { course?: string | null; started_at: number }, mine: TwoRow[]): "mentor" | "apprentice" | null {
   const c = courseOf(row.course);
   const before = mine.some((r) => courseOf(r.course) !== c && !preGiveUp(r) && r.started_at < row.started_at);
-  return before ? (c === "easy" ? "mentor" : "apprentice") : null;
+  return before ? markOfCourse(c) : null; // 印の表は daily-rows-table.ts の COURSE_MARKS (初心者の行 = mentor・ハードの行 = apprentice)
 }

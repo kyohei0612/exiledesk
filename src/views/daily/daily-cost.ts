@@ -25,6 +25,7 @@ import { marketStore } from "../../state/market-store";
 import { priceOfKey } from "../../state/for-share/craft-stage-shelf";
 import type { TopicQuality } from "./daily-quality";
 import { DAY_GATES } from "./daily-rules-table";
+import { NO_FRAC_AIMS, type NoFracRule } from "./daily-rows-table";
 
 /** 回す人数 (S-70 の RUN_N と同じ) */
 export const RUN_N = 100;
@@ -46,28 +47,15 @@ export const perBoxOn = (day?: string): "field" | "align" => luckOfDay(day);
 export const FOUR_ONLY_FROM = DAY_GATES.fourOnly.from;
 /** その日のお題が (b) だけか (始め方の窓は (a) を出さない) */
 export const fourOnlyOn = (day: string): boolean => day.replace(/^d/, "") >= FOUR_ONLY_FROM;
-/**
- * お題ごとにフラクチャー予定に選べない MOD と注意書き (D-03g、11-24 オーナー「単純にこのお題では聖別視野に入れたクラフトです的な注意書きから、フラクチャー禁止したいんよねミニオン4」)。
- * キーはお題の日 "YYYY-MM-DD"。始め方の 2 段目 (DailyFracPick) はこの MOD の行を出さず注意書きを出し、検算 (runCost) はこの MOD を ✦ にした提出を数えない
- */
-export const NO_FRAC_AIMS: Readonly<Record<string, { mods: readonly string[]; note: readonly [string, string] }>> = {
-  "2026-11-24": {
-    mods: ["Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon"],
-    note: ["このお題は聖別を入れて組むクラフトです。ミニオンのレベルはフラクチャーできません。", "This topic is meant to be crafted with Sanctification. Minion skill levels cannot be fractured."],
-  },
-  // 11-25 オーナー「今日のお題はこっちが任意で調整しよ。昨日と同じく聖別お題でスキル４不可にしてティア１オールで」(ブラック 167 経由)
-  "2026-11-25": {
-    mods: ["Wands/GlobalIncreaseSpellSkillGemLevelWeapon"],
-    note: ["このお題は聖別を入れて組むクラフトです。スペルスキルのレベル +4 はフラクチャーできません。", "This topic is meant to be crafted with Sanctification. The +4 Spell Skill level mod cannot be fractured."],
-  },
-};
+/** お題ごとにフラクチャー予定に選べない MOD と注意書き (D-03g)。表は daily-rows-table.ts (紙の行もそこから作る) */
+export { NO_FRAC_AIMS };
 /**
  * そのお題でフラクチャーできない MOD の決まり (無ければ null)。日付の表 (NO_FRAC_AIMS) が先、無ければお題の狙いの印 (箱の投稿の「聖別あり難易度」、D-14f) から作る。
  * 印の注意書きは「このお題は聖別を入れて組むクラフトです。<MOD の文> はフラクチャーできません。」
  */
-export const noFracOf = (day: string | undefined, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): (typeof NO_FRAC_AIMS)[string] | null => {
+export const noFracOf = (day: string | undefined, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): NoFracRule | null => {
   const byDay = day ? NO_FRAC_AIMS[day.replace(/^d/, "")] : undefined;
-  if (byDay) return byDay;
+  if (byDay) return { mods: byDay.mods, note: byDay.note }; // 表の紙の言葉 (paper) は渡さない
   const marked = aims?.filter((a) => a.noFrac) ?? [];
   if (!marked.length) return null;
   return {
