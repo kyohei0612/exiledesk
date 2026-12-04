@@ -1,6 +1,7 @@
 // commit の時の見張りの部品 (guard が 500 行を超えないよう分けた、フック係 11-23)。作業場 (root) の台本を回す。台本の無い古い作業場は見ない。
 //   G-56 古いスイッチ: スイッチの表 (release-flags-list.ts の FLAGS) に新しい名前を足す commit で scripts/check-flag-age.mjs --gate
 //   G-46・G-48 決まりの機械管理 (12-04): 6 紙の地図 rule-map.mjs と表の台本 6 本の --check (ruleGuards)
+//   G-65 出す前の見張り (12-04): 見た目の見張りの表・比べの表・入口に触れた commit で scripts/pre-deploy-guard.mjs --check (TABLES の最後の行)
 const fs = require("fs");
 const path = require("path");
 const { execFileSync, spawnSync } = require("child_process");
@@ -44,6 +45,8 @@ const TABLES = [
   ["server/live/scripts/gates-table.mjs", "[受け口]", "受け口の表", /(^|\/)(server\/live\/src\/.+|server\/web\/[^/]+\.js|docs\/spec\/system\.md|server\/live\/scripts\/gates-table\.mjs)$/],
   ["scripts/tut-rule-table.mjs", "[チュートリアルの表]", "チュートリアルの表", /(^|\/)(docs\/spec\/tutorial\.md|src\/views\/simulator\/tutorial\/.+|src\/data\/sim-tutorial\.json|src\/services\/tutorial\/course-release\.ts|src\/services\/tutorial\/topic-courses[^/]*|src\/views\/simulator\/tree\/.+|src\/components\/for-share\/.+|scripts\/tut-rule-table\.mjs)$/],
   ["scripts/engine-num-table.mjs", "[数の表]", "エンジンの数の表", /(^|\/)(docs\/spec\/engine\.md|src\/services\/craft-stage\/.+|src\/vendor\/poe2htc\/engine\/.+|src\/services\/htc\/(quality|catalysing-multiplier|catalysing-setup)\.ts|src\/services\/items\/base-catalog\.ts|scripts\/_engine-num-entry\.ts|scripts\/engine-num-table\.mjs)$/],
+  // G-65 出す前の見張り (shared-ui U-87・U-88、12-04 オーナー「あ」): 見た目の見張りの表・比べの表・入口の台本・見本と、表の印 (at.has) を持つ画面のファイル。許しの px の書き換えは --check が G-48 の印を見る
+  ["scripts/pre-deploy-guard.mjs", "[出す前の見張り] 止めました", "出す前の見張り", /(^|\/)(src\/web\/visual-scene-table\.ts|scripts\/(pre-deploy-guard|pre-deploy-table|visual-guard)\.mjs|scripts\/_(pre-deploy|visual-guard)-[\w-]+\.ts|scripts\/visual-guard-samples\/.+|src\/views\/simulator\/tree\/SimTreePage\.vue|src\/views\/daily\/DailyTreeTabs\.vue|src\/components\/ui\/DataNote\.vue|src\/views\/craft-stage\/(StageBasePage|CraftStage|StageRoutesPage)\.vue|src\/web\/WebApp\.vue)$/],
 ];
 /** 台本 1 本を回し、止める文 (無ければ null) と知らせの行を返す */
 function runOne(root, rel, args, head, name) {
