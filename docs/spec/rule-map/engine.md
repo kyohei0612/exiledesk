@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 129 (印 118・口 11・表 0)。印のある行 118・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 1 か所 1 種類**
+- 紙の行 129 (印 118・口 11・表 0)。印のある行 118・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -44,7 +44,7 @@
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
 | E-19 | 印 | src/services/mods/corruption.ts:corruptionRowsFor |
 | E-20 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
-| E-20a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/key.ts:SET_PREFIX・src/services/craft-stage/spec/action-class.ts:(頭)・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/run-spec.ts:k ほか 4 |
+| E-20a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/key.ts:SET_PREFIX・src/services/craft-stage/spec/action-class.ts:(頭)・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/run-spec.ts:k ほか 5 |
 | E-21 | 印 | src/services/craft-stage/spec/judge.ts:limitBlock |
 | E-22 | 印 | src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/spec/parts.ts:Remove |
 | E-22a | 印 | src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/stage-draw.ts:rem・src/services/simulator/tree/tree-goal-flux.ts:ids・src/views/simulator/tree/use-flux-pick.ts:blockNow |
@@ -147,4 +147,4 @@
 
 ## コードだけ (紙に無い行の名前)
 
-- E-1 — src/services/simulator/tree/tree-hands.ts:47 (CurrencyEffect)
+- 無し

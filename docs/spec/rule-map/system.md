@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 80 (印 64・口 16・表 0)。印のある行 46・**紙だけ (印なのにコードの印が無い) 21**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 80 (印 64・口 16・表 0)。印のある行 47・**紙だけ (印なのにコードの印が無い) 20**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -34,7 +34,7 @@
 | Y-27 | 印 | src/components/for-share/ModeTabs.vue:EXTRA・src/web/WebApp.vue:textPage |
 | Y-30 | 印 | server/web/move-gate.js:(頭) |
 | Y-31 | 印 | scripts/check-www-redirect.mjs:(頭) |
-| Y-32 | 印 | server/web/limits.js:WEB_LIMITS・server/web/og-card.js:SPAM_CODE・server/web/recipe-share.js:ID |
+| Y-32 | 印 | server/web/limits.js:WEB_LIMITS・server/web/og-card.js:SPAM_CODE・server/web/og-card.js:now・server/web/recipe-share.js:ID |
 | Y-32b | 印 | — |
 | Y-33 | 印 | — |
 | Y-34 | 印 | — |
@@ -60,13 +60,13 @@
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
 | Y-62 | 印 | src/views/simulator/tree/act-log.ts:(頭)・src/views/simulator/tree/tree-odd-log.ts:(頭)・src/views/simulator/tree/use-tree-draft.ts:(頭)・src/web/feedback-tree.ts:KEY・src/web/ui-tally.ts:(頭) |
 | Y-63 | 印 | server/live/src/forget.ts:MAX・server/live/src/gates.ts:Num・src/views/daily/daily-api.ts:livePost・src/views/daily/daily-api.ts:viewPost・src/views/daily/paste-log.ts:logPaste ほか 1 |
-| Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 1 |
+| Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 2 |
 | Y-65 | 印 | src/state/tutorial/craft-lesson.ts:retryStep・src/state/tutorial/craft-topic.ts:topicNext・src/web/ui-tally.ts:(頭) |
 | Y-66 | 印 | scripts/pull-server-notes.mjs:(頭)・server/live/src/gates.ts:Num・server/live/src/logs-prune.ts:(頭)・server/live/src/logs-prune.ts:LOGS_LIMIT_BYTES |
 | Y-67 | 印 | src/views/simulator/tutorial/use-sim-tutorial.ts:tutTick・src/web/track.ts:ut・src/web/ui-tally.ts:(頭) |
 | Y-70 | 口 | — |
-| Y-70b | 印 | scripts/vite-recipe-short.mjs:(頭)・src/views/simulator/recipe-share.ts:SHORT_HOST・src/views/simulator/recipe-share.ts:treeShortUrl・src/views/simulator/recipe-share.ts:shortUrl・src/views/simulator/recipe-share.ts:shortIdOf ほか 1 |
-| Y-70c | 印 | — |
+| Y-70b | 印 | scripts/vite-recipe-short.mjs:(頭)・src/views/simulator/recipe-share.ts:SHORT_HOST・src/views/simulator/recipe-share.ts:treeShortUrl・src/views/simulator/recipe-share.ts:shortUrl・src/views/simulator/recipe-share.ts:shortIdOf ほか 2 |
+| Y-70c | 印 | scripts/rule-map.mjs:codeFiles・vite.web.config.ts:OUT |
 | Y-71 | 印 | scripts/daily-roll.mjs:(頭)・scripts/dev-daily-api.mjs:(頭)・scripts/dev-daily-api.mjs:todayFromProd・scripts/preview-prod.mjs:(頭) |
 | Y-72 | 印 | src/utils/ads.ts:AD_FRAMES |
 | Y-73 | 口 | — |
@@ -82,7 +82,7 @@
 | Y-91 | 口 | — |
 | Y-92 | 口 | — |
 | Y-93 | 印 | server/live/scripts/gates-table.mjs:(頭)・server/live/src/daily/roll.ts:(頭)・server/live/src/gates.ts:Num・server/live/src/gates.ts:Access・server/live/src/ninja/job.ts:fetchItemsJson |
-| Y-94 | 印 | server/live/src/daily/nick.ts:NICK_PER_HOUR・server/live/src/daily/routes.ts:dailyRoute・server/live/src/gates.ts:Num・server/live/src/gates.ts:Route・server/web/limits.js:WEB_LIMITS |
+| Y-94 | 印 | server/live/src/daily/nick.ts:NICK_PER_HOUR・server/live/src/daily/routes.ts:dailyRoute・server/live/src/gates.ts:Num・server/live/src/gates.ts:Route・server/web/limits.js:WEB_LIMITS ほか 1 |
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
 | Y-100 | 印 | server/live/src/daily/live.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭)・src/web/force-update.ts:(頭) |
@@ -94,7 +94,7 @@
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-Y-03・Y-04・Y-10・Y-12・Y-13・Y-14・Y-17・Y-20・Y-21・Y-22・Y-23・Y-24・Y-32b・Y-33・Y-34・Y-41・Y-70c・Y-80・Y-103・Y-104・Y-105
+Y-03・Y-04・Y-10・Y-12・Y-13・Y-14・Y-17・Y-20・Y-21・Y-22・Y-23・Y-24・Y-32b・Y-33・Y-34・Y-41・Y-80・Y-103・Y-104・Y-105
 
 ## コードだけ (紙に無い行の名前)
 
