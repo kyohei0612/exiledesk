@@ -6,10 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| 新しく開いた時は古い ?page=base でもクラフト台から (スイッチ baseFresh を RELEASED へ、M-02、要望 a7fad5eb 猫ごたつさん。オーナー 12-04「ア」。出したら R-20 の返事: 「お知らせありがとうございます。前の版でベース選びのページの URL (exiledesk.com/?page=base) がブラウザの履歴・ブックマークに残っていて、そこから開くとハンマーのお試しでなくベース選びに飛んでいました。早速反映させましたので、ブックマークやアドレス欄から開いた時もハンマー (作りかけがあればその品) から始まります。」) | 4b193f87a | ブックマークや履歴の古いベース選びの URL から開いた時も、最初の画面 (ハンマーのクラフト台) から始まるようにしました | Opening an old base-picker URL from bookmarks or history now starts on the first screen (the hammer crafting stage) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-12-04、v0.1.873、最終チェック長、オーナー 12-04「いとこの件以外進めて」、ブラック 263): release c0bb80922 = スイッチ 3 つを RELEASED へ — 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb 猫ごたつさん)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、f077754a4・fc2eb9edd)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d・061d93084)。スイッチ無し: MOD 一覧の窓の ON を同じ品の作り直しで消さない U-12e (3d92214d8)・削減の木の整理を軽く (4fdcec554)・modSource の片付け (454b35c22・9d517ef47)・試しの台本の片付け (54baffff6)。stackSibOnly は開発版だけのまま (1460 で点くスイッチ 45 = RELEASED 45)。強制更新 U-35 = public/force.txt `21 0.1.873`。返事 R-20 a7fad5eb (57aaab8d6・KV・deploy:signal)。見張り: 速さ R-06b 通過 (ブリーチ 4.73 秒・手の差 586 ms)・開き直し R-06c 33 本同じ・結果の動き R-06d 39 本動いた 0・出す前の入口 U-88 止め 0 知らせ 1 (印の数え)・見た目 × 0 / 60 (JS エラー 0)。Version 8331e7a6。本番の入口 web-DJ2PK4jG.js に 0.1.873・JS のエラー 0・/force.txt 21 0.1.873。更新内容 日英 4 行
 
 済み (2026-12-04、v0.1.872、最終チェック長、オーナー 12-04「強制ポップでおｋ」・whittleTieAll は「おｋ アで」、ブラック 263): release 0c2acd16b = スイッチ 1 つを RELEASED へ — 削減のお告げの比べる札を一番低い MOD レベルの残したい MOD 全部に (3 つ以上は「1/n で消える」) box G16b (whittleTieAll、1dfbadca9・f2b454100・5f0e00b6a・94b00ce6d)。runeMulti (f90a9937b・6ba534cf1、MOD 一覧のルーンをソケット数まで U-12n) はこの版で本番に。スイッチ無し: デイリーの完成形のカードの P/S D-37e (1017e629f)・木の簡略表示 20% → 10% I21 (1c114ac86・e76e6cacb)。紙と見張り (05b55c6bb・46f77b590)。stackSibOnly は開発版だけのまま (1460 で点くスイッチ 43 = RELEASED 43)。強制更新 U-35 = public/force.txt `20 0.1.872`。見張り: 速さ R-06b 通過 (ブリーチ 4.61 秒・手の差 587 ms)・開き直し R-06c 33 本同じ・結果の動き R-06d 39 本動いた 0・出す前の入口 U-88 止め 0 知らせ 1 (印の数え)・見た目 × 0 / 60 (JS エラー 0)。本番の入口 web-CVhuF8qY.js に 0.1.872・JS のエラー 0・/force.txt 20 0.1.872。更新内容 日英 4 行
 

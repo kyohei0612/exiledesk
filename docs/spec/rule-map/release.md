@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 26 (印 14・口 12・表 0)。印のある行 8・**紙だけ (印なのにコードの印が無い) 6**・**コードだけ (紙に無い行の名前) 1 か所 1 種類**
+- 紙の行 26 (印 14・口 12・表 0)。印のある行 10・**紙だけ (印なのにコードの印が無い) 5**・**コードだけ (紙に無い行の名前) 1 か所 1 種類**
 
 ## 行
 
@@ -16,15 +16,15 @@
 | R-03 | 印 | scripts/check-release-tidy.mjs:(頭) |
 | R-04 | 口 | — |
 | R-05 | 口 | — |
-| R-06 | 印 | — |
+| R-06 | 印 | scripts/pre-deploy-table.mjs:RELEASE_MARKS |
 | R-06b | 印 | scripts/tree-open-speed.config.ts:(頭)・scripts/tree-open-speed.mjs:(頭)・scripts/tree-open-speed.probe.ts:(頭)・scripts/tree-open-speed.probe.ts:handMs・scripts/tree-open-speed.probe.ts:tw ほか 3 |
 | R-06c | 印 | scripts/tree-drift-guard.mjs:(頭)・scripts/tree-drift-guard.mjs:GROUPS・scripts/tree-drift-guard.probe.ts:(頭)・scripts/tree-reopen-guard.config.ts:(頭)・scripts/tree-reopen-guard.mjs:(頭) ほか 6 |
-| R-06d | 印 | scripts/tree-drift-guard.config.ts:(頭)・scripts/tree-drift-guard.mjs:(頭)・scripts/tree-drift-guard.probe.ts:(頭) |
+| R-06d | 印 | scripts/pre-deploy-guard.mjs:common・scripts/pre-deploy-table.mjs:COMPARES・scripts/tree-drift-guard.config.ts:(頭)・scripts/tree-drift-guard.mjs:(頭)・scripts/tree-drift-guard.probe.ts:(頭) |
 | R-07 | 印 | scripts/check-release-tidy.mjs:missing |
 | R-08 | 口 | — |
 | R-08b | 口 | — |
 | R-09 | 口 | — |
-| R-10 | 口 | — |
+| R-10 | 口 | scripts/pre-deploy-table.mjs:RELEASE_MARKS |
 | R-11 | 印 | — |
 | R-12 | 印 | — |
 | R-13 | 口 | — |
@@ -40,7 +40,7 @@
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-R-02・R-06・R-11・R-12・R-32・R-33
+R-02・R-11・R-12・R-32・R-33
 
 ## コードだけ (紙に無い行の名前)
 
