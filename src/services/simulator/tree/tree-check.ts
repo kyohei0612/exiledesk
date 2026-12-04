@@ -262,24 +262,36 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
       if (b.outs.some((o) => reach.has(o)) || backTo(b.id).some((x) => reach.has(x))) { reach.add(b.id); changed = true; }
     }
   }
-  /** 箱 id から下と ↩ の先を辿って、一番浅い未設定の箱 (1) の未設定の知らせと同じ見方 = unsetBox で、付く狙いの無い手の箱 dead は除く) */
-  const openBelow = (id: string): string | null => {
+  /**
+   * 箱 id から下と ↩ の先を辿って、一番浅い未設定の箱 (1) の未設定の知らせと同じ見方 = unsetBox で、付く狙いの無い手の箱 dead は除く)。
+   * 描いた未設定が無ければ、畳み・兄弟の重ねの裏の手の無い箱 (end A4 で数えない箱) を behind で返す (sim-rules-run B9。要望 e5cb3f11 12-04:
+   * ↩ の先が重ねの裏の箱で「戻りの輪から抜けられない」としか言わず、直す所が見えなかった)
+   */
+  const openBelow = (id: string): { at: string; behind: boolean } | null => {
     const seen = new Set<string>([id]), q = [...(doc.boxes[id]?.outs ?? []), ...backTo(id)];
-    let best: string | null = null;
+    let best: string | null = null, back: string | null = null;
+    const shallow = (x: string, y: string | null): boolean => !y || depthOf(doc, x) < depthOf(doc, y);
     while (q.length) {
       const x = q.shift()!; if (seen.has(x)) continue; seen.add(x);
       const t = doc.boxes[x]; if (!t) continue;
-      if (unsetBox(doc, x, hid) && !dead.has(x)) { if (!best || depthOf(doc, x) < depthOf(doc, best)) best = x; continue; }
+      if (unsetBox(doc, x, hid) && !dead.has(x)) { if (shallow(x, best)) best = x; continue; }
+      if (hid.has(x) && !t.hand && !t.back && !t.done && !t.split?.length && !dead.has(x) && shallow(x, back)) back = x;
       q.push(...t.outs, ...backTo(x));
     }
-    return best;
+    return best ? { at: best, behind: false } : back ? { at: back, behind: true } : null;
   };
   if (done.length) for (const b of boxes) {
     if (reach.has(b.id) || (!b.hand && !b.back && !b.done && !b.split)) continue; // 決めていない芽は 1) で出している
     if (b.back || b.split) {
       // (S-201f、sim-rules-run B9) 輪ではなく行き先の先に未設定の箱があるだけの時は、その箱を指す (要望 df857f7e「直し方が分からない」、オーナー 12-03)
       const open = openBelow(b.id);
-      if (open) { add(b.id, "loop", tr(`この先の ${depthOf(doc, open)} 段目に未設定の箱がある (その箱の手か『完成』『失敗』を決めると直る)`, `An unset box lies ahead at step ${depthOf(doc, open)} (set its craft, or mark it done / failed)`)); const x = out.find((y) => y.boxId === b.id && y.kind === "loop"); if (x) x.unsetAt = open; }
+      if (open) {
+        const n = depthOf(doc, open.at);
+        add(b.id, "loop", open.behind
+          ? tr(`この先の ${n} 段目に、重ねた枠の裏で手の決まっていない箱がある (その段の重ねの「展開」で開き、手か『完成』『失敗』を決めると直る)`, `A box with no craft lies ahead at step ${n}, hidden behind stacked boxes (open the stack there, then set its craft or mark it done / failed)`)
+          : tr(`この先の ${n} 段目に未設定の箱がある (その箱の手か『完成』『失敗』を決めると直る)`, `An unset box lies ahead at step ${n} (set its craft, or mark it done / failed)`));
+        const x = out.find((y) => y.boxId === b.id && y.kind === "loop"); if (x) x.unsetAt = open.at;
+      }
       else add(b.id, "loop", tr("戻りの輪から抜けられない (完成の箱へ着く道が無い)", "Stuck in a return loop (no way to a done box)"));
     }
     else if (b.hand && b.outs.every((o) => !reach.has(o))) {

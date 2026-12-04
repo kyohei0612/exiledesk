@@ -82,6 +82,15 @@ const inner = (b: TreeBox | undefined): boolean => !!b?.autoAnnul && isAnnul(b);
 
 /** 畳める続きを全部 (開いた物も)。head → 畳み */
 export const stripChains = (d: TreeDoc): Map<string, StripFold> => flowOnce("chains", d, null, () => chainsRaw(d)); // 画面の木は同じ流れで 1 回 (run F11)。返す物は書き換えない
+/**
+ * (sim-rules-layout C11、tree-ideal-hide の中から) 覚え (flowOnce) を使わずに畳みを作り、描かない箱 (畳みの中・重ねの裏。隠す外れは含めない) を返す。
+ * 途中の答えで作った畳みを画面の覚えに残さないため。開いた畳みは除く (stripFolds と同じ)
+ */
+export function foldAwayRaw(d: TreeDoc): Set<string> {
+  const open = stripOpen.value, s = new Set<string>();
+  for (const [k, f] of chainsRaw(d)) { if (open.has(k)) continue; for (const id of f.mids) if ((id !== f.head || f.link || f.back || f.stack) && id !== f.keep) s.add(id); for (const id of f.tucked) s.add(id); }
+  return s;
+}
 function chainsRaw(d: TreeDoc): Map<string, StripFold> {
   const out = new Map<string, StripFold>();
   annulHeadFolds(d, out);
