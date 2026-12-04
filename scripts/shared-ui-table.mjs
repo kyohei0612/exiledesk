@@ -93,7 +93,7 @@ export const BLOCKS = [
     body: (t) => [
       "節の種類ごとの絵と色 (mod-source.ts が引く。絵は public/ui-art/mod-src/<名前>.webp):",
       "",
-      "| 出どころ (節) | 絵 | ジュエルの時の絵 | 色の変数 | 色 (スイッチ modSource の時) |",
+      "| 出どころ (節) | 絵 | ジュエルの時の絵 | 色の変数 | 色 |",
       "|---|---|---|---|---|",
       ...Object.entries(t.GROUP_SOURCE).map(([g, r]) => `| ${r.ja} (${g}) | ${r.icon ?? "—"} | ${r.jewelIcon ?? "—"} | ${r.color ?? "—"} | ${r.color ? t.SOURCE_COLORS[r.color].value : "—"} |`),
       ...Object.entries(t.RUNE_ICON).map(([en, icon]) => `| 　ルーン ${en} | ${icon} | — | — | — |`),
