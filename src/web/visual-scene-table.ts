@@ -43,7 +43,7 @@ export const VG_SCENES = {
   D: { owner: "emu", ja: "ベース選び (まだ選んでいない所)", url: "/web.html?page=base", prep: "plain", at: { file: "src/views/craft-stage/StageBasePage.vue", has: "data-base-page" } },
   E: { owner: "emu", ja: "クラフト台 (ベース選びの「金の指輪ですぐ試す」の後)", url: "/web.html?page=base", prep: "emuCraft", at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-root" } },
   F: { owner: "emu", ja: "スパムシミュレーター (E から棚の「スパムシミュレーター」)", url: "/web.html?page=base", prep: "emuRoutes", at: { file: "src/views/craft-stage/StageRoutesPage.vue", has: "data-routes-page" } },
-  G: { owner: "design", ja: "要望・バグを送る", url: "/web.html?page=feedback", prep: "plain", at: { file: "src/web/WebApp.vue", has: "data-feedback" } },
+  G: { owner: "design", ja: "要望・バグを送る", url: "/web.html?page=feedback", prep: "plain", at: { file: "src/web/WebApp.vue", has: "data-feedback-page" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;
 

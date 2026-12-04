@@ -131,28 +131,41 @@ const passCheck = async () => {
   return c.until(RUN_READY, 60000);
 };
 /** 下ごしらえ: シミュは見本の木 (#recipe=) が開くのを待ち、最終チェックを通す (C は乗せるだけなので通さない) */
-const prepSim = async (hint = false) => {
-  if (!(await c.until(`!!document.querySelector("[data-tree-head]") && !!document.querySelector("[data-tree-run]")`, 30000))) return "シミュの木が開かない";
+const prepSim = async (hint = false, scene = null) => {
+  const treeUp = `!!document.querySelector("[data-tree-head]") && !!document.querySelector("[data-tree-run]")`;
+  if (!(await c.until(treeUp, 30000))) {
+    // 12-04 の回し 12: 1920 の C だけ 1 回ベースの段のまま (訳 = 回しの最中に表を書き換え、開発サーバーが画面を読み直させた)。1 回だけ開き直す (記録に残す)
+    if (!scene) return "シミュの木が開かない";
+    log(`シミュの木が開かないので開き直す: ${String(await c.ev(WHY).catch(() => "")).slice(0, 160)}`);
+    await open(scene);
+    if (!(await c.until(treeUp, 30000))) return "シミュの木が開かない (開き直しても)";
+  }
   await settle();
   if (hint) return null;
   return (await passCheck()) ? null : "100 人回すが押せない";
 };
 /** 下ごしらえ: デイリーは挑戦の始め (/daily/start) に見本の木が返るので、木が開くのを待ち、最終チェックを通す */
-const prepDaily = async () => {
-  if (!(await c.until(`!!document.querySelector("[data-daily-play] [data-tree-head]") && !!document.querySelector("[data-daily-play] [data-tree-run]")`, 30000))) return "デイリーの木が開かない";
+const prepDaily = async (scene) => {
+  const up = `!!document.querySelector("[data-daily-play] [data-tree-head]") && !!document.querySelector("[data-daily-play] [data-tree-run]")`;
+  if (!(await c.until(up, 60000))) {
+    // 12-04 回し 13・14: 1920 の最初のデイリーだけ、木は出ているのに画面が固まって式が返らない (残り時間が止まった絵、「始まりの値段を計算中」)。1 回だけ開き直す (記録に残す)
+    log(`デイリーの木が返らないので開き直す: ${String(await c.ev(WHY).catch(() => "式が返らない")).slice(0, 160)}`);
+    await open(scene);
+    if (!(await c.until(up, 60000))) return "デイリーの木が開かない (開き直しても)";
+  }
   await settle();
   return (await passCheck()) ? null : "100 人回すが押せない";
 };
 /** 下ごしらえ: 操作の画面 (D〜G)。plain = 開いた面の印を待つだけ、emuCraft = ベース選びの「金の指輪ですぐ試す」でクラフト台へ、emuRoutes = その後に棚の「スパムシミュレーター」 */
-const clickText = (re) => `(() => { ${VIS} const b = [...document.querySelectorAll("button")].find((x) => vis(x) && !x.disabled && ${re}.test(x.textContent)); if (!b) return false; b.click(); return true; })()`;
 const prepEmu = async (s) => {
   const mark = `(() => { ${VIS} return [...document.querySelectorAll("[${s.at.has}]")].some(vis); })()`;
   if (s.prep !== "plain") {
-    if (!(await c.until(`!!document.querySelector("[data-base-quick]")`, 30000))) return "ベース選びが開かない";
-    await c.ev(`document.querySelector("[data-base-quick]").click()`);
+    // 「すぐ試す」はまだ選んでいない時だけ出る。選んだ扱い (クラフトへ戻る が出る) の時はそちらでクラフト台へ
+    if (!(await c.until(`(() => { const b = document.querySelector("[data-base-quick]") ?? document.querySelector("[data-base-page-back]"); if (!b) return false; b.click(); return true; })()`, 30000))) return "ベース選びが開かない";
     if (!(await c.until(`(() => { ${VIS} return [...document.querySelectorAll("[data-stage-root]")].some(vis); })()`, 30000))) return "クラフト台が開かない";
     await settle();
-    if (s.prep === "emuRoutes" && !(await c.until(clickText(/スパムシミュレーター|Spam simulator/i), 10000))) return "スパムシミュレーターの入口が無い";
+    // スパムシミュは道 (?page=routes) を変えて popstate を送る (web/page.ts の戻る・進むと同じ道。ボタンの字で探すと別の物を押した、12-04 回し 14)
+    if (s.prep === "emuRoutes") await c.ev(`(() => { history.pushState(null, "", location.pathname + "?page=routes&rec=1"); dispatchEvent(new PopStateEvent("popstate")); return true; })()`);
   }
   if (!(await c.until(mark, 30000))) return `${s.at.has} が出ない`;
   await settle();
@@ -207,7 +220,7 @@ for (const [w, h] of VG_WIDTHS) {
     const s = VG_SCENES[id];
     await open(s);
     const emu = ["plain", "emuCraft", "emuRoutes"].includes(s.prep);
-    const why = emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily() : await prepSim(s.prep === "simTreeHint");
+    const why = emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);
     if (why) { got[id] = { err: why }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); continue; }
     await c.shot(`${SNAP}/${id}-${w}-pre.png`);
     // 型 ⑪ は下ごしらえが済んだ所 (木は回す前) で数える
