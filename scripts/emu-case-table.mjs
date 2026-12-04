@@ -1,0 +1,145 @@
+// emu-case-table.mjs — 紙 docs/spec/emu.md の ③ H 節の「場面 → 答え」(M-43・M-63・M-51) を、表 src/state/emulator/emu-case-table.ts から作り、
+// コードが表どおりかを本物の関数・本番のデータで回して見る (12-04 決まりの機械管理を強くする、ブラック 263・オーナー「あ」)。
+//   node scripts/emu-case-table.mjs          紙の EMU_CASES の印の間を書き直す (無ければ EMU_RULES の印の後ろに足す)
+//   node scripts/emu-case-table.mjs --check  書き直さず、次のどれかがあれば「[エミュの場面]」で知らせて 1 で終わる
+//     - 紙の EMU_CASES の節が表と違う / 紙の行 (M-43・M-43a〜c・M-51・M-63) の文に表の言い回しが無い
+//     - M-43: use-held-shares (for-share) を本番のデータで回した出し方が表の HELD_SHOW と違う / 表のマスで回らなかった物がある
+//     - M-63: routeFromBlockKey (route-race) の答えが表の ROUTE_FROM_CHECKS の順の答えと違う / 理由の鍵に文が無い
+//     - M-51: StageQualityBar (for-share) の長押しの間・幅が表の QUALITY_HOLD と違う
+// 正は表のファイル。答えを出すコードは持ち場の外なので、答えを変える時は持ち主に頼み、同じ commit で表と紙の行の文を直す。
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PAPER = "docs/spec/emu.md";
+const TABLE = "src/state/emulator/emu-case-table.ts";
+const ENTRY = "scripts/_emu-case-entry.ts";
+const QBAR = "src/components/for-share/item/StageQualityBar.vue";
+export const BEGIN = `<!-- EMU_CASES から作る (node scripts/emu-case-table.mjs)。手で書き換えない。正は ${TABLE} (答えを出すコードは use-held-shares・route-race・StageQualityBar で、--check が回して比べる) -->`;
+export const END = "<!-- ここまで EMU_CASES -->";
+const AFTER = "<!-- ここまで EMU_RULES -->";
+
+export const loadTable = async (root = ROOT) => import(pathToFileURL(path.join(root, TABLE)).href);
+
+/** M-51 StageQualityBar の長押しの数 (コードの形が変わって読めなければ null) */
+export function qualityHoldOf(root = ROOT) {
+  const text = readFileSync(path.join(root, QBAR), "utf8");
+  const every = /\{\s*step\(d\);\s*rep = setTimeout\(tick, (\d+)\);\s*\}/.exec(text);
+  const first = /^\s*rep = setTimeout\(tick, (\d+)\);/m.exec(text);
+  const minus = /hold\(-(\d+)\)/.exec(text), plus = /hold\((\d+)\)/.exec(text);
+  return {
+    firstMs: first ? Number(first[1]) : null,
+    everyMs: every ? Number(every[1]) : null,
+    step: minus && plus && minus[1] === plus[1] ? Number(plus[1]) : null,
+  };
+}
+
+const sec = (ms) => String(ms / 1000);
+const holdWords = (t, k) => t.QUALITY_HOLD_WORDS[k].replace("{sec}", sec(t.QUALITY_HOLD[k])).replace("{v}", String(t.QUALITY_HOLD[k]));
+
+/** 紙の EMU_CASES の中身 (印の間) */
+export function blockOf(t) {
+  const out = [BEGIN, ""];
+  out.push("M-43 MOD 一覧の 1 行の出し方 (持っていない / 持っている × 行の状態):", "");
+  out.push("| 行の状態 | 持っていない | 持っている |", "|---|---|---|");
+  for (const s of t.HELD_STATES) out.push(`| ${t.HELD_STATE_WORDS[s]} | ${t.SHOW_WORDS[t.HELD_SHOW.free[s]].text} | ${t.SHOW_WORDS[t.HELD_SHOW.held[s]].text} |`);
+  out.push("", `- M-63 今のアイテムから始められない理由 (上から順に確かめ、当たった物の札): ${t.ROUTE_FROM_CHECKS.map((c, i) => `${i + 1} ${c.when} (${c.key})`).join(" → ")}。どれにも当たらなければ選べる。`);
+  out.push(`- M-51 品質の − / +: ${t.QUALITY_HOLD.step}% ずつ、長押しは押した時に 1 つ、${sec(t.QUALITY_HOLD.firstMs)} 秒後から ${sec(t.QUALITY_HOLD.everyMs)} 秒ごと。`);
+  out.push("", END);
+  return out.join("\n");
+}
+
+/** 紙の行の文 (箇条の 1 行目) */
+function rowText(text, id) {
+  const m = new RegExp(`^\\s*- \\*\\*${id.replace(/-/g, "\\-")}\\b[^\\n]*`, "m").exec(text);
+  return m ? m[0] : null;
+}
+
+/** 紙の行の文に表の言い回しが無い所 */
+export function wordGaps(t, text) {
+  const want = [];
+  const used = new Set([...Object.values(t.HELD_SHOW.free), ...Object.values(t.HELD_SHOW.held)]);
+  for (const k of t.SHOW_KINDS) { const w = t.SHOW_WORDS[k]; if (used.has(k) && w.row && w.words) want.push([w.row, w.words, `M-43 の出し方 ${k}`]); }
+  for (const c of t.ROUTE_FROM_CHECKS) want.push(["M-63", c.words, `M-63 の ${c.key}`]);
+  for (const k of Object.keys(t.QUALITY_HOLD)) want.push(["M-51", holdWords(t, k), `M-51 の ${k} = ${t.QUALITY_HOLD[k]}`]);
+  const bad = [];
+  for (const [row, w, what] of want) {
+    const line = rowText(text, row);
+    if (line === null) bad.push(`${row} の行が紙に無い (${what})`);
+    else if (!line.includes(w)) bad.push(`${row} の文に「${w}」が無い (${what}。表を変えたら紙の行の文も直す)`);
+  }
+  return bad;
+}
+
+/** コードを回して表と比べる (違い・回らなかったマスの文) */
+export async function codeGaps(t, root = ROOT) {
+  const bad = [], note = [];
+  // M-51
+  const q = qualityHoldOf(root);
+  for (const k of Object.keys(t.QUALITY_HOLD)) {
+    if (q[k] === null) bad.push(`M-51 ${QBAR} から ${k} が読めない (コードの形が変わった。台本の読み方を直すか、持ち主のデザインに聞く)`);
+    else if (q[k] !== t.QUALITY_HOLD[k]) bad.push(`M-51 ${k}: コード ${q[k]} ≠ 表 ${t.QUALITY_HOLD[k]} (${QBAR})`);
+  }
+  // M-43・M-63 は束ねて回す
+  const { bundleEntry } = await import(pathToFileURL(path.join(root, "scripts/_bundle-ts.mjs")).href);
+  const M = await bundleEntry(path.join(root, ENTRY));
+  const h = M.heldCases();
+  for (const s of h.scenes) if (s.includes(":")) bad.push(`M-43 ${s}`);
+  const seen = new Set();
+  for (const [key, n] of Object.entries(h.cells)) {
+    const [side, st, show] = key.split("|");
+    seen.add(`${side}|${st}`);
+    const want = t.HELD_SHOW[side]?.[st];
+    if (want !== show) bad.push(`M-43 ${side === "held" ? "持っている" : "持っていない"}・${st}: 画面 ${show} ≠ 表 ${want ?? "(表に無い状態)"} (${n} 行)`);
+  }
+  for (const side of ["free", "held"])
+    for (const st of t.HELD_STATES)
+      if (t.HELD_SHOW[side][st] !== "none" && !seen.has(`${side}|${st}`)) bad.push(`M-43 ${side}・${st} の場面が回らなかった (scripts/_emu-case-entry.ts の SCENES に足す)`);
+  note.push(`M-43 ${h.scenes.length} 場面・${h.rows} 行・持った時の段 ${h.tiers}`);
+  const r = M.routeFromCases(t.ROUTE_FROM_RARITIES);
+  for (const c of r) {
+    const hit = t.ROUTE_FROM_CHECKS.find((x) => (x.key === "notRare" && c.rarity !== "rare") || (x.key === "corrupted" && c.corrupted) || (x.key === "noMods" && c.mods === "無し"));
+    const want = hit ? hit.key : null;
+    if (want !== c.key) bad.push(`M-63 ${c.rarity}・コラプト ${c.corrupted ? "有" : "無"}・MOD ${c.mods}: エンジン ${c.key ?? "選べる"} ≠ 表 ${want ?? "選べる"}`);
+  }
+  for (const x of t.ROUTE_FROM_CHECKS) if (!M.hasOffWords(x.key)) bad.push(`M-63 理由の鍵 ${x.key} に文が無い (route-race の OFF_WORDS)`);
+  note.push(`M-63 ${r.length} 組`);
+  return { bad, note };
+}
+
+/** 紙の今の印の間 (無ければ null) */
+export function paperBlockOf(text) {
+  const a = text.indexOf(BEGIN), b = text.indexOf(END);
+  return a < 0 || b < a ? null : text.slice(a, b + END.length).split(/\r?\n/).join("\n");
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const t0 = Date.now();
+  const t = await loadTable();
+  const want = blockOf(t);
+  const file = path.join(ROOT, PAPER), text = readFileSync(file, "utf8"), nl = text.includes("\r\n") ? "\r\n" : "\n";
+  const have = paperBlockOf(text);
+  if (process.argv.includes("--check")) {
+    const bad = [];
+    if (have === null) bad.push(`紙 ${PAPER} に EMU_CASES の印が無い (node scripts/emu-case-table.mjs で作る)`);
+    else if (have !== want) bad.push(`紙の EMU_CASES の節が表 ${TABLE} と違う (node scripts/emu-case-table.mjs で作り直す。手で書き換えない)`);
+    bad.push(...wordGaps(t, text));
+    const c = await codeGaps(t);
+    bad.push(...c.bad);
+    for (const b of bad) console.log(`[エミュの場面] ${b}`);
+    if (!bad.length) console.log(`[エミュの場面] 紙の節・行の文・コードの答えは表と同じ (${c.note.join("・")}、${((Date.now() - t0) / 1000).toFixed(1)} 秒)`);
+    process.exit(bad.length ? 1 : 0);
+  }
+  let next;
+  if (have !== null) next = text.slice(0, text.indexOf(BEGIN)) + want.split("\n").join(nl) + text.slice(text.indexOf(END) + END.length);
+  else {
+    const at = text.indexOf(AFTER);
+    if (at < 0) { console.log("[エミュの場面] 紙の EMU_RULES の終わりの印が見つからない"); process.exit(1); }
+    const end = at + AFTER.length;
+    next = text.slice(0, end) + nl + nl + want.split("\n").join(nl) + text.slice(end);
+  }
+  writeFileSync(file, next);
+  console.log(`紙の EMU_CASES を作った (M-43 の状態 ${t.HELD_STATES.length}・M-63 の確かめ ${t.ROUTE_FROM_CHECKS.length}・M-51)`);
+  for (const g of wordGaps(t, readFileSync(file, "utf8"))) console.log(`[エミュの場面] ${g}`);
+}

@@ -1,0 +1,60 @@
+/**
+ * emu-case-table.ts — エミュの画面の「場面 → 答え」の表 (M-43・M-63・M-51。12-04 決まりの機械管理を強くする、ブラック 263・オーナー「あ」)。
+ * import を持たない (台本 scripts/emu-case-table.mjs が node で直に読み、紙 docs/spec/emu.md の ③ H 節の EMU_CASES の印の間を作る)。
+ * 答えを出すコードは持ち場の外 (use-held-shares = デザイン、route-race = ジン、StageQualityBar = デザイン) なのでここでは決めず、
+ * 台本の --check が本物の関数を本番のデータで回して、全部の場面がこの表の答えと同じかを見る (ずれたら止まる)。
+ * 場面を足す時は、全部の答えを書かないと型が通らない (Record)。答えを変える時は、コードの持ち主に頼み、同じ commit でここと紙の行の文を直す。
+ */
+
+/** M-43 の行の状態 (MOD 一覧の 1 行。持った物の有無で意味が分かれる物は none で「起きない」) */
+export const HELD_STATES = ["rolls", "blocked", "boneOnly", "noWeight", "heldNo", "unseen"] as const;
+export type HeldState = (typeof HELD_STATES)[number];
+export const HELD_STATE_WORDS: Readonly<Record<HeldState, string>> = {
+  rolls: "付く (持っている時は持った物で付く確率が 0 より大きい)",
+  blocked: "今付かない (同じ系統・付いている MOD が止める・付いている MOD そのもの・差していないルーン)",
+  boneOnly: "冒涜・異界の MOD で骨を持っていない",
+  noWeight: "普通の引きに入らない (エッセンス・特殊の MOD・重み 0。持っていない時だけ分ける)",
+  heldNo: "持った物では付かない (下限・アイテムレベル・その手の候補に無い)",
+  unseen: "回して数える手で 1 度も出なかったが付く候補にある (E-88a)",
+};
+
+/** M-43 の画面の出し方 */
+export const SHOW_KINDS = ["weight", "held", "dim0", "zero", "under01", "hide", "none"] as const;
+export type ShowKind = (typeof SHOW_KINDS)[number];
+/** 出し方の言葉と、紙のどの行の文に入っているはずの言い回しか (words が無い物は突き合わせない) */
+export const SHOW_WORDS: Readonly<Record<ShowKind, { readonly text: string; readonly row?: string; readonly words?: string }>> = {
+  weight: { text: "出やすさ (同じ側の重みの割合)", row: "M-43", words: "出やすさ" },
+  held: { text: "持った物で次に付く確率", row: "M-43", words: "それで次に付く確率" },
+  dim0: { text: "灰色の 0%", row: "M-43a", words: "灰色の 0%" },
+  zero: { text: "0% (灰色にしない)" },
+  under01: { text: "`<0.1%`", row: "M-43b", words: "`<0.1%`" },
+  hide: { text: "出さない", row: "M-43c", words: "出さない" },
+  none: { text: "— (起きない)" },
+};
+
+/** M-43 持っていない (free) / 持っている (held) × 行の状態 → 出し方 */
+export const HELD_SHOW: Readonly<Record<"free" | "held", Readonly<Record<HeldState, ShowKind>>>> = {
+  free: { rolls: "weight", blocked: "dim0", boneOnly: "zero", noWeight: "zero", heldNo: "none", unseen: "none" },
+  held: { rolls: "held", blocked: "hide", boneOnly: "hide", noWeight: "none", heldNo: "hide", unseen: "under01" },
+};
+
+/** M-63 今のアイテムから始められない理由を、上から順に確かめる (エンジンの routeFromBlockKey)。key = 理由の鍵 (route-race の OFF_WORDS)、words = 紙の M-63 の行の文に入っているはずの言い回し */
+export const ROUTE_FROM_CHECKS: readonly { readonly key: string; readonly when: string; readonly words: string }[] = [
+  { key: "notRare", when: "レアでない", words: "レア" },
+  { key: "corrupted", when: "コラプトしている", words: "コラプトしていない" },
+  { key: "noMods", when: "MOD が 1 つも無い", words: "MOD のある" },
+];
+/** M-63 確かめる場面 (この全部の組で、上の順の答えとエンジンが同じか見る) */
+export const ROUTE_FROM_RARITIES = ["normal", "magic", "rare", "unique"] as const;
+
+/** M-51 品質の − / + の長押し (ミリ秒) と 1 回の幅 (%)。コードは for-share の StageQualityBar (デザイン)、台本がファイルから読んで比べる */
+export const QUALITY_HOLD = {
+  /** 押した時に 1 つ動かしてから、続けて動き始めるまで */
+  firstMs: 400,
+  /** 続けて動く間 */
+  everyMs: 60,
+  /** 1 回の幅 */
+  step: 1,
+} as const;
+/** M-51 紙の行の文に入っているはずの言い回し ({sec} = 秒) */
+export const QUALITY_HOLD_WORDS = { firstMs: "{sec} 秒後から", everyMs: "{sec} 秒ごと", step: "{v}% ずつ" } as const;

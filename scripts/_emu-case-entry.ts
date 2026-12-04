@@ -1,0 +1,112 @@
+/**
+ * _emu-case-entry.ts — emu-case-table.mjs が束ねる入口 (12-04)。表 src/state/emulator/emu-case-table.ts の場面を、画面と同じ関数・本番のデータで回す。
+ * 写さない: M-43 は for-share の useHeldShares (エミュの StageModList と同じ物)、M-63 はエンジンの routeFromBlockKey・routeOffText。
+ * 返すのは「場面 → 画面の答え」の生の数え。表と比べるのは台本の側。
+ */
+import { applyCurrency, freshItem, modListFor, type ListRow, type PatchData, type StageItem } from "../src/services/craft-stage/engine";
+import { routeFromBlockKey, routeOffText } from "../src/services/craft-stage/route-race";
+import { useHeldShares } from "../src/components/for-share/mod-list/use-held-shares";
+import { loadPatchSync } from "./_htc-bridge-entry";
+
+/** 種の決まった乱数 (毎回同じ品) */
+function rngOf(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+
+/** 回す場面: ベース・打つ手 (始めの品を作る)・持つ物 (null = 持たない) */
+const SCENES: Array<{ name: string; base: string; prep: string[]; held: string | null; seed: number }> = [
+  { name: "指輪 ノーマル 持たない", base: "Gold Ring", prep: [], held: null, seed: 1 },
+  { name: "指輪 レア 持たない", base: "Gold Ring", prep: ["alchemy"], held: null, seed: 2 },
+  { name: "杖 レア 持たない", base: "Volatile Wand", prep: ["alchemy"], held: null, seed: 3 },
+  { name: "指輪 ノーマル 錬金", base: "Gold Ring", prep: [], held: "alchemy", seed: 4 },
+  { name: "アミュレット ノーマル 錬金", base: "Absent Amulet", prep: [], held: "alchemy", seed: 5 },
+  { name: "杖 ノーマル 錬金", base: "Chiming Staff", prep: [], held: "alchemy", seed: 12 },
+  { name: "指輪 レア エクザルト", base: "Gold Ring", prep: ["alchemy"], held: "exalt", seed: 6 },
+  { name: "指輪 レア カオス", base: "Gold Ring", prep: ["alchemy"], held: "chaos", seed: 7 },
+  { name: "指輪 レア 骨", base: "Gold Ring", prep: ["alchemy"], held: "desecrate", seed: 8 },
+  { name: "杖 レア エクザルト", base: "Volatile Wand", prep: ["alchemy"], held: "exalt", seed: 9 },
+  { name: "指輪 マジック 増強", base: "Gold Ring", prep: ["transmute"], held: "augment", seed: 10 },
+];
+
+/** use-held-shares の UNSEEN_SHARE (書き出していないので同じ値をここに。変わったら M-43b の場面が回らず止まる) */
+const UNSEEN = 1e-9;
+const BONE_GROUPS = new Set(["desecrated", "otherworldly"]);
+
+/** 行の状態 (紙の言葉で。表の縦) */
+function stateOf(r: ListRow, heldOn: boolean, boneHeld: boolean, w: number, unseen: boolean): string {
+  if (r.blocked || (r.group === "rune" && !r.socketed)) return "blocked";
+  if (BONE_GROUPS.has(r.group) && !boneHeld) return "boneOnly";
+  if (!heldOn) return r.share > 0 ? "rolls" : "noWeight";
+  if (w > 0) return "rolls";
+  return unseen ? "unseen" : "heldNo";
+}
+
+/** M-43: 場面ごとに全部の行を回し、(持つ / 持たない, 状態, 出し方) の数え */
+export function heldCases(): { cells: Record<string, number>; scenes: string[]; rows: number; tiers: number } {
+  const data: PatchData = loadPatchSync();
+  const cells: Record<string, number> = {};
+  const scenes: string[] = [];
+  let rows = 0, tiers = 0;
+  for (const sc of SCENES) {
+    const rng = rngOf(sc.seed);
+    let item: StageItem = freshItem(data, sc.base, 82);
+    for (const k of sc.prep) item = applyCurrency(data, item, k, rng).item;
+    const list = modListFor(data, item);
+    const held = sc.held ? { data, item, key: sc.held, omens: [] as string[], name: sc.held } : null;
+    const h = useHeldShares(() => held, () => data);
+    const hc = h.heldCands.value;
+    if (sc.held && !hc) { scenes.push(`${sc.name}: 持った物の確率が出ない (場面を見直す)`); continue; }
+    const heldOn = !!hc;
+    const boneHeld = !!hc && "bone" in hc;
+    for (const r of list) {
+      const ids = new Set(r.tiers.map((t) => t.modId ?? r.id));
+      let w = 0;
+      let unseen = false;
+      for (const id of ids) { w += hc?.byMod.get(id)?.w ?? 0; if (hc?.unseen?.has(id)) unseen = true; }
+      const st = stateOf(r, heldOn, boneHeld, w, unseen);
+      // 画面の出し方: 持っている時は灰色の行を出さない (StageModList の hide-dim = 持っている時)
+      const share = h.shareOf(r), dim = h.rowDim(r);
+      const show = heldOn && dim ? "hide" : share === UNSEEN ? "under01" : share === 0 ? (dim ? "dim0" : "zero") : heldOn ? "held" : share === r.share ? "weight" : "other";
+      const key = `${heldOn ? "held" : "free"}|${st}|${show}`;
+      cells[key] = (cells[key] ?? 0) + 1;
+      rows++;
+      // 持っている時は段 (ティア) も同じ表で見る (付かない段は ModTable の hideDim で出さない、1 度も出なかった段は <0.1% = M-43b・M-43c)
+      if (!hc) continue;
+      for (const t of r.tiers) {
+        const id = t.modId ?? r.id, idx = h.tierIndexOf(id, t);
+        const wt = hc.byMod.get(id)?.tiers.find((x) => x.index === idx)?.w ?? 0;
+        const tst = st === "blocked" || st === "boneOnly" ? st : t.blockedBy ? "blocked" : wt > 0 ? "rolls" : hc.unseen?.get(id)?.includes(idx) ? "unseen" : "heldNo";
+        // 1 度も出なかった印は use-held-shares の UNSEEN_SHARE (1e-9)。本当にごく小さい確率も字は <0.1% なので、字でなく値で分ける
+        const tshow = h.tierDim(r, t) ? "hide" : h.heldTierShare(r, t) === UNSEEN ? "under01" : h.tierShareOf(r, t) === "0%" ? "zero" : "held";
+        const tk = `held|${tst}|${tshow}`;
+        cells[tk] = (cells[tk] ?? 0) + 1;
+        tiers++;
+      }
+    }
+    scenes.push(sc.name);
+  }
+  return { cells, scenes, rows, tiers };
+}
+
+/** M-63: レアの度合い × コラプト × MOD (無し・前だけ・後だけ・両方) の全部の組で、エンジンの答え */
+export function routeFromCases(rarities: readonly string[]): Array<{ rarity: string; corrupted: boolean; mods: string; key: string | null }> {
+  const data: PatchData = loadPatchSync();
+  const rng = rngOf(11);
+  const rare = applyCurrency(data, freshItem(data, "Gold Ring", 82), "alchemy", rng).item;
+  const pre = rare.prefixes.slice(0, 1), suf = rare.suffixes.slice(0, 1);
+  const out: Array<{ rarity: string; corrupted: boolean; mods: string; key: string | null }> = [];
+  for (const rarity of rarities)
+    for (const corrupted of [false, true])
+      for (const [mods, p, s] of [["無し", [], []], ["前だけ", pre, []], ["後だけ", [], suf], ["両方", pre, suf]] as const) {
+        const it = { ...rare, rarity, corrupted, prefixes: [...p], suffixes: [...s] } as StageItem;
+        out.push({ rarity, corrupted, mods, key: routeFromBlockKey(it) });
+      }
+  return out;
+}
+
+/** 理由の鍵が route-race に文を持つか (無ければ鍵がそのまま返る) */
+export const hasOffWords = (k: string): boolean => routeOffText(k) !== k;
