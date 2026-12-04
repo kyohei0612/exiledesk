@@ -52,7 +52,7 @@ export function devTry(topic: DailyTopic, st: DevState, now = Date.now()): Daily
 /**
  * 一覧・お題のページの見本 (D-37h2、11-09 オーナー「保存後もっかいデイリーに戻ってきた設定でURLみせてくれよ」)。`?page=daily(&q=<お題の id>)&dev=<状態>`:
  * back = 挑戦の途中で離れて戻ってきた (「続きから始める」と「諦める」) / backdone = 提出して戻ってきた (「挑戦済み」の灰色と提出の記録) /
- * backgiveup = 諦めて戻ってきた (「挑戦済み」の灰色と「今日の挑戦は諦めた」)。
+ * backgiveup = 諦めて戻ってきた (「挑戦済み」の灰色と「今日の挑戦は諦めた」)。戻ってきた状態の口は D-37h3。
  * 見本の挑戦は端末の控えにもサーバーにも書かない (諦める・続きからを押しても本物は動かない)
  */
 const DEV_BACK_STATES = ["back", "backdone", "backgiveup"] as const;

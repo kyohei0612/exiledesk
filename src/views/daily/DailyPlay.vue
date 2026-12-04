@@ -281,7 +281,7 @@ watch([treeOn, tryOf, () => s.data.value, () => (dev ? devPrices() : null)], ([o
   // 完成の箱に着いた人の品も見る (D-35b ④、検算と同じ物差し doneOkOf)。足りない人の着いた箱を控えて 1 行で知らせる
   const ok = doneOkOf(data!, x!.aims, x!.quality, exactOf(x!));
   const doneOk = ok && ((item: StageItem, box: string): boolean => { const r = ok(item); if (!r && !runUnmet.value.has(box)) runUnmet.value = new Set([...runUnmet.value, box]); return r; });
-  treeRunRig.value = { seed: x!.seed!, price, startCost: 0, perBox: perBoxOn(props.topic.id), doneOk, n: runNOf(props.topic.id) }; // 箱ごとの乱数は D-58b の日から (検算と同じ)
+  treeRunRig.value = { seed: x!.seed!, price, startCost: 0, perBox: perBoxOn(props.topic.id), doneOk, n: runNOf(props.topic.id) }; // 運の引き方はお題の日で決まる (D-58d、検算と同じ)
 }, { immediate: true });
 onBeforeUnmount(() => { treeRunRig.value = null; setHandDoneOk(null); });
 // 次に打つ手の窓の「完成」はお題の完成形を満たす箱だけ出す (シミュの口 end B4。物差しは完成を押した時の精査 doneGate と同じ)
@@ -334,7 +334,7 @@ function submit(): void {
 }
 /** 提出の窓で選んだ木を今の木にしてから送る (D-33b ⑤。送るのは今の木の控え) */
 function pickTree(k: number): void { goTree(k); flushSave(); }
-/** 「これで提出」を押せるか。3 本の時は最終チェックを通った木が 1 本でもあれば (D-33b ⑤) */
+/** 「これで提出」を押せるか (提出できる条件 D-35)。3 本の時は最終チェックを通った木が 1 本でもあれば (D-33b ⑤) */
 const canSubmit = computed(() => choices.value.some((c) => c.ok));
 // 回した結果を木の控えへ (D-33b ④)
 watch(liveRun, (r) => { if (r && !dev && tryOf.value && !over.value) updateTry(props.topic.id, { run: { ...r, key: runKeyOf(t.doc.value) } }); });
@@ -372,7 +372,7 @@ const actsTo = computed(() => (sideShut.value ? frameEl.value : sideEl.value));
 /** このお題を回す人数 (D-58e、11-27〜11-29 のお題は 50 人、ほかは 100 人) */
 const runN = runNOf(props.topic.id);
 const submitTitle = computed(() => (over.value ? tr("時間切れ", "Time is up") : canSubmit.value ? "" : tr(`最終チェックを通ったツリーが無い (${runN} 人回すと出せる)`, `No tree has passed the final check (run ${runN} crafters to submit)`)));
-/** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (どれも離れる時の窓 D-36c を通る) */
+/** 上の切り替えタブ (D-37g、11-09)。エミュは木のページを閉じた後にデイリーのページも閉じる。シミュ β・デイリーはタブが自分で移る (離れる時の窓は 11-18 に撤回) */
 function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
 /** 提出して終わった挑戦の一言 (今の記録は端末の控え = サーバーの返り) */
 function submittedNote(): string {

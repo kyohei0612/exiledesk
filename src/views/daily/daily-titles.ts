@@ -32,5 +32,5 @@ export function awardsOf(nick: string, all: readonly DayResult[], prior: readonl
   return out.sort((a, b) => b.rank - a.rank || a.firstDay.localeCompare(b.firstDay));
 }
 
-/** 札に出す称号 (D-54)。選んだ物を持っていればそれ、無ければ格の一番高い物 */
+/** 札に出す称号 (D-54・出し方 D-102)。選んだ物を持っていればそれ、無ければ格の一番高い物 */
 export const shownAward = (awards: readonly Award[], pick: string | null | undefined): Award | null => awards.find((a) => a.id === pick) ?? awards[0] ?? null;

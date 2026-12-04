@@ -1,7 +1,8 @@
 /**
  * daily-quality.ts — お題の品質 (D-03d、11-15)。指輪・アミュレット・ジュエルのカタリストの品質 (値と種類) をお題に持たせ、完成に「その種類で n% 以上」を足す。
- * 何も import しない (サーバー server/live と 16:00 の台本も同じここを読む)。品の品質を見る所は daily-cost.ts の qualityMet
+ * import するのは何も読まない表 daily-rules-table.ts だけ (サーバー server/live と 16:00 の台本も同じここを読む)。品の品質を見る所は daily-cost.ts の qualityMet
  */
+import { DAY_GATES } from "./daily-rules-table";
 
 /** お題の品質 = カタリストの種類 (エンジンの CATALYSTS の tag) と % */
 export type TopicQuality = { value: number; tag: string };
@@ -40,6 +41,6 @@ export function qualityOfSnap(snap: unknown): TopicQuality | null {
  * お題に品質を入れる最初のお題の日 (D-03d の日の門)。16:00 の台本は手元の本線から回るので、本番の Web とサーバーに出す前に品質つきのお題を出さない
  * (古い画面は品質を見ずに提出し、新しい検算は品質で外す = 順位から落ちる)。出した日に「出した後に最初に始まるお題の日」に直す。それまでは来ない日
  */
-export const QUALITY_FROM = "2026-11-17";
+export const QUALITY_FROM = DAY_GATES.quality.from;
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題に品質を入れるか。手元の確かめは台本に DAILY_QUALITY_ALL=1 を付ける */
 export const qualityOn = (day: string, all = false): boolean => all || day.replace(/^d/, "") >= QUALITY_FROM;

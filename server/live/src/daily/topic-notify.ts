@@ -12,9 +12,10 @@ import { cardPng, CARD_ORIGIN, type BoxCard } from "./box-notify";
 import { qualityOfSnap } from "../../../../src/views/daily/daily-quality";
 import { dayNoOf, dayNoOfName, idOf } from "./time";
 import { easyAimsOf, easyCols } from "./easy";
+import { DAY_GATES } from "../../../../src/views/daily/daily-rules-table";
 
 /** この日より前のお題は流さない (出した時にもう出ているお題を後から流さない) */
-export const NOTIFY_FROM = "2026-11-17";
+export const NOTIFY_FROM = DAY_GATES.notify.from;
 const MARK = "dailyTopicSent:";
 const MARK_TTL = 30 * 86400;
 export const DAILY_ORIGIN = "https://exiledesk.com";

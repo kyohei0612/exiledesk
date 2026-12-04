@@ -50,6 +50,7 @@
    --tp = 絵の倍 (高さ 164 × --tp が題の高さ)、--tp-w = 左右の羽だけの倍 (スマホは羽を詰めて窓を広く) */
 .daily-root[data-daily-page] .daily-title { --tp: 0.72; --tp-w: var(--tp); min-height: 0; align-items: flex-end; padding: 0; font-size: 25px; letter-spacing: 0.12em; color: var(--exile-color-tab-on-ink); text-shadow: 0 1px 0 var(--skin-title); }
 .daily-root[data-daily-page] .daily-title::before { content: none; }
+/* 題は金の銘板の窓を字の幅に伸ばす 9 分割、字は必ず枠の内側 (D-37n) */
 .daily-root[data-daily-page] .daily-title-plate {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; box-sizing: content-box;
   min-width: calc(230px * var(--tp)); max-width: calc(100% - 430px * var(--tp-w)); height: calc(50px * var(--tp)); padding: 0 6px;

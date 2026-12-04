@@ -56,6 +56,7 @@ export async function dailyShare(id: string, cost: number | null, rate: number, 
   const url = `${shareOrigin()}/s/${await shortIdOf(code)}`;
   const day = id.replace(/^d\d{4}-/, "").replace("-", "/");
   const rankLine = place ? tr(`${place} 位 / ${entered} 人`, `#${place} of ${entered}`) : tr("順位なし (完成 0)", "unranked (nothing finished)");
+  // 文の頭は正式名 (デイリークラフトチャレンジ / Daily Craft Challenge、D-10b)
   const text = score
     ? tr(
       `デイリークラフトチャレンジ ${day} 「${name}」 スコア ${costText}・完成率 ${rate}%・${rankLine}\n${SHARE_TAGS_JA}`,

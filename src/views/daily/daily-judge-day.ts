@@ -6,9 +6,10 @@
  * 数えの部品 (daily-cost.ts) と注意書きの部品が同じここを見る (注意書きが数えの部品を丸ごと引き込まないよう、門だけ分けた)
  */
 import { DEV_BUILD, flag } from "../../web/release-flags";
+import { DAY_GATES } from "./daily-rules-table";
 
 /** 新しい完成の物差しが効く最初のお題の日。本番に出す日が替わったら「出した後に最初に始まるお題の日」に直す (11-12 の夜に出す見込み = 11-13 のお題から、ブラック 90 の決め) */
-export const NEW_JUDGE_FROM = "2026-11-13";
+export const NEW_JUDGE_FROM = DAY_GATES.newJudge.from;
 
 /**
  * その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題に新しい完成の物差しが効くか。
@@ -21,7 +22,7 @@ export const newJudgeOn = (day: string | null | undefined): boolean => DEV_BUILD
  * 11-27 のお題から (オーナー 11-28「ティア３ね今日からやる」)。門より前の日のお題は前の決まり (外れ MOD があっても完成・段は T4 以上)。開発版はどの日のお題でも効く。
  * 9:00 の台本は本番の形のスイッチで回るので、出すまでは前の決まりで初心者の狙いを置く
  */
-export const EASY_EXACT_FROM = "2026-11-27";
+export const EASY_EXACT_FROM = DAY_GATES.easyExact.from;
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題に初心者の新しい決まりが効くか */
 export const easyNewOn = (day: string | null | undefined): boolean =>
   (flag("dailyEasyExact") || easyNewEnv()) && (DEV_BUILD || (!!day && day.replace(/^d/, "") >= EASY_EXACT_FROM));

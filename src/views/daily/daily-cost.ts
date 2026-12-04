@@ -24,12 +24,13 @@ import { freshItem } from "../../services/craft-stage/engine";
 import { marketStore } from "../../state/market-store";
 import { priceOfKey } from "../../state/for-share/craft-stage-shelf";
 import type { TopicQuality } from "./daily-quality";
+import { DAY_GATES } from "./daily-rules-table";
 
 /** 回す人数 (S-70 の RUN_N と同じ) */
 export const RUN_N = 100;
 /** 回す人数を 50 人にした期間の最初と最後のお題の日 (D-58e)。この間のお題だけ 50 人 (締めた日の検算の数を変えない)、前後の日は 100 人 */
-export const FIFTY_FROM = "2026-11-27";
-export const FIFTY_UNTIL = "2026-11-29";
+export const FIFTY_FROM = DAY_GATES.fifty.from;
+export const FIFTY_UNTIL = DAY_GATES.fifty.until.day;
 /** その日 ("YYYY-MM-DD"、お題の id "dYYYY-MM-DD" も可) のお題を回す人数。挑戦の画面・提出の確かめ・16:00 の検算が同じここを見る */
 export const runNOf = (day?: string): number => {
   const d = (day ?? "").replace(/^d/, "");
@@ -38,11 +39,11 @@ export const runNOf = (day?: string): number => {
 
 /**
  * デイリーの回しの運の引き方 (D-58d)。日の門 ALIGN_FROM (tree-run-field.ts) からのお題は「何人目 × 手の系統 × その系統の何回目」("align" = 共通の乱数)、前の日は「打つ前の品の場 × 打つ手」("field" = 場の鍵) のまま (締めた日の検算の数を変えない)。
- * 挑戦の画面・提出・16:00 の検算・順位から開く木が同じここを見る。11-26 より前のお題の古い引き方 (11-11〜11-25 の道筋の鍵 D-58b・11-10 までの全員で 1 本の列) は守らない (オーナー 11-29「しなくていい」)
+ * 挑戦の画面・提出・16:00 の検算・順位から開く木が同じここを見る。11-26 より前のお題の古い引き方 (11-11〜11-25 の道筋の鍵・11-10 までの全員で 1 本の列、経緯は history/daily.md) は守らない (オーナー 11-29「しなくていい」)
  */
 export const perBoxOn = (day?: string): "field" | "align" => luckOfDay(day);
 /** 始め方を (b) 白から確定フラクチャーだけにする最初のお題の日 (D-03・D-37j、11-11 オーナー「２だねフラクチャー時の挙動は失敗費用含めたら絶対いいわ」)。前の日は (a) も選べたまま */
-export const FOUR_ONLY_FROM = "2026-11-12";
+export const FOUR_ONLY_FROM = DAY_GATES.fourOnly.from;
 /** その日のお題が (b) だけか (始め方の窓は (a) を出さない) */
 export const fourOnlyOn = (day: string): boolean => day.replace(/^d/, "") >= FOUR_ONLY_FROM;
 /**
