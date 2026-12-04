@@ -28,7 +28,7 @@ import type { useTreeFlow } from "./use-tree-flow";
 import { useTreePop } from "./use-tree-pop";
 import { openTreeFirst } from "./tree-open-first";
 import { craftStage as s } from "../../../state/craft-stage";
-import { aimKey, BOX_W, moveBox, setAim, setBack, type Aim, type Hand, type HandKind, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model"; import { setDone } from "../../../services/simulator/tree/tree-done-rule";
+import { aimKey, BOX_W, moveBox, setAim, type Aim, type Hand, type HandKind, type TreeBox as Box } from "../../../services/simulator/tree/tree-model"; import { setDone } from "../../../services/simulator/tree/tree-done-rule";
 import { handUses } from "../../../services/simulator/tree/tree-memo";
 import { handName, outName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
@@ -79,8 +79,6 @@ const MEMO_KEY = "exiledesk.tree.memo-open";
 const memoOpen = ref((() => { try { return localStorage.getItem(MEMO_KEY) === "1"; } catch { return false; } })());
 watch(memoOpen, (v) => { try { localStorage.setItem(MEMO_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });
 /** 右の列 (完成形・保存・ミニマップ・倍率) を閉じて木を右端まで広げる (view A8、このブラウザに覚える) */
-/** ↩ の札の × (↩ を外す) */
-const clearBack = (d: TreeDoc, id: string): void => { setBack(d, id, null); };
 const SIDE_KEY = "exiledesk.tree.side-closed";
 const sideClosed = ref((() => { try { return localStorage.getItem(SIDE_KEY) === "1"; } catch { return false; } })());
 /** 閉じる / 完成形の小さなボタン (上の帯の道具と同じ平たい形。border-white の枠はサイトの絵の枠が掛かるので ring) */
@@ -219,8 +217,6 @@ function closeHand(): void { simOp("cancel", "hand-pick"); panel.value = null; }
 /** カオススパムまでスキップ (hand A7): スタートから消去の結果の箱まで 1 つの組み替えで組む (1 つ戻すで丸ごと戻る) */
 function skipChaos(): void { const id = panel.value!.id, data = s.data.value; if (!data) return; simOp("chaos-skip"); void v.holdBox(id, () => { t.edit((d) => { chaosSkip(data, d, id); S().tidyOf(d); }); return id; }); panel.value = null; }
 /** 下の＋を押した = 打つ手の棚を開き、同時にツリーの箱をつなげる / つなげないで色分けする (箱を押せばそこへつなぐ、棚で選べば新しい箱) */
-/** (box H1) 箱の × = この箱を作った手 (親の手) を消す。結果の箱すべてとその下も消え、親は手を選び直せる形に (10-27 オーナー、TreeBox の rm) */
-function removeHandOf(id: string): void { const p = doc.value.boxes[id]?.parent; if (!p) return; const ms = foldMirrors(doc.value, p, stripFolds(doc.value)); /* (S-28h ④) 畳んだ兄弟の同じ場所の手も消す */ askLane(doc.value, p, (d) => clearHandAt(d, p), () => { simOp("remove-hand"); t.edit((d) => { clearHandAt(d, p); for (const m of ms) if (d.boxes[m]?.hand) clearHandAt(d, m); }); }); }
 function startLink(b: Box): void { simOp("plus"); panel.value = { kind: "hand", id: b.id }; } // 打つ手の重ね窓 (＋ は押すだけ。引っ張って ↩ を付ける動きは 12-03 に消した、sim-rules-end D5)
 /** 縮めて見ている時に押した箱の編集のポップアップ (use-tree-pop.ts) */
 const { pop, popEl, popStyle, popDo, popBoxH } = useTreePop(doc, v);
@@ -231,6 +227,7 @@ watch(() => panel.value?.kind, (k) => { if (k === "hand") simOp("hand-open"); })
  * 押した物には届ける。ツリーの枠の中は数えない (空き所は押した時だけ閉じ、引っ張って画面を動かしても閉じない = onPaneClick、箱・札は開き直す)。メモの窓・窓から出した小窓も中に数える
  */
 useDismiss(() => !!panel.value, [], closeHand, { swallow: false, keep: "[data-tree-canvas], [data-tree-mode-pill], [data-tree-memo-float], [role=dialog], [data-helptip-pop], [data-mod-list], [data-mod-add-menu]" });
+/** (box H1・view C15) 手の窓の「この手を消す」= その手と結果の箱・その下を消す (箱の × は 0.1.845 から出さない、view C15) */
 function clearHandOf(): void { const id = panel.value!.id; askLane(doc.value, id, (d) => clearHandAt(d, id), () => { t.edit((d) => clearHandAt(d, id)); panel.value = null; }); }
 function pickAim(a: Aim): void {
   const p = panel.value!;
@@ -336,7 +333,7 @@ const glowOf = (b: Box): boolean => {
 };
 /** 描き面へ渡す物 (全部の面で同じ。use-tree-surface の PageCtx) */
 const pageCtx: PageCtx = { keep: true, liveKey, t, hand, panel, drag, jt, tr100, glowOf, issueOf, issueBoxes: () => issues.value?.map((x) => x.boxId) ?? [],
-  startDrag, onAim, removeHandOf, clearBack, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick,
+  startDrag, onAim, onDone, onFail, openIssues, goBack, startLink, goIssue, onPaneClick, onNodeClick,
   register: (k, api) => { if (api) surfs.set(k, api as Surface); else surfs.delete(k); } };
 /**
  * タブを替えた・足した・閉じた後の視点。スイッチ tabKeep の中でただ替えただけ (開き直していない) の時は、その面の前の視点のまま (start A5)。
@@ -430,9 +427,9 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <!-- 縮めて見ている時の箱の編集 (等倍。枠の外・Esc で閉じる) -->
         <div v-if="pop && doc.boxes[pop]" ref="popEl" data-tree-pop class="absolute z-30 w-max rounded-2xl border border-white/10 bg-[#0c0a08]/95 p-3 pb-12 pr-7 shadow-[0_10px_30px_rgba(0,0,0,0.7)]" :style="popStyle">
           <div class="relative" :style="{ width: `${BOX_W}px`, height: `${popBoxH}px` }">
-            <TreeBox :box="doc.boxes[pop]!" :x="0" :y="0" :removable="!!doc.boxes[pop]?.parent" :selected="true" :back-label="backLabel(doc.boxes[pop]!)" :issue="issueOf(doc.boxes[pop]!)" :bands="S().bd.bandsFor(pop)" @quit="popDo((x) => S().bd.onQuit(x))"
-              @drag="() => {}" @band="(id) => popDo(() => (panel = { kind: 'hand', id }))" @aim="popDo((_, b) => onAim(b))" @plus="() => popDo((_, b) => startLink(b))" @remove="popDo((id) => removeHandOf(id))"
-              @clear-back="t.edit((d) => clearBack(d, pop!))" @done="popDo((_, b) => onDone(b))" @fail="popDo((_, b) => onFail(b))"
+            <TreeBox :box="doc.boxes[pop]!" :x="0" :y="0" :selected="true" :back-label="backLabel(doc.boxes[pop]!)" :issue="issueOf(doc.boxes[pop]!)" :bands="S().bd.bandsFor(pop)" @quit="popDo((x) => S().bd.onQuit(x))"
+              @drag="() => {}" @band="(id) => popDo(() => (panel = { kind: 'hand', id }))" @aim="popDo((_, b) => onAim(b))" @plus="() => popDo((_, b) => startLink(b))"
+              @done="popDo((_, b) => onDone(b))" @fail="popDo((_, b) => onFail(b))"
               @note="popDo((id) => (panel = { kind: 'note', id }))" @base="popDo(() => (t.goalPage.value = 1))" @issue="popDo(() => openIssues())" @back-go="popDo((_, b) => goBack(b))" />
           </div><TreeBoxModBtn :box-id="pop" class="absolute bottom-2 right-2" @opened="pop = null" />
         </div>

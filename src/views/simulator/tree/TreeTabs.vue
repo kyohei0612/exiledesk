@@ -24,7 +24,7 @@ const emit = defineEmits<{ switched: [] }>();
 /** compact = 木の枠の上の 1 行の帯の中 (SimTreePage、10-26 夜オーナー「1 行で」): 新しいツリー・コピーを道具の列と同じ平たいボタンにし、名前は帯が広い時だけ */
 /** modOnly = 「MOD 一覧」のボタンと窓だけ (帯の送りの外、戻す・白紙の左に置く。1280 未満の窓で送りの奥に隠れた、猿 21 11-16)。noMod = その時はこちらで出さない */
 /** addOnly = 新規・コピーだけ (帯の 1 行目の右端)、noAdd = その時はタブの横に出さない (S-94k2) */
-/** forge = 「鍛冶場の火」のタブの段 (S-94n、スイッチ simForge): 刻印の番号 + 名前 (無ければ ツリー) とベース。新規 (＋)・コピーは今の動きのまま 5 本まで。slot = 手順の 1〜4 */
+/** forge = 「鍛冶場の火」のタブの段 (S-94n): 刻印の番号 + 名前 (無ければ ツリー) とベース。新規 (＋)・コピーは今の動きのまま 5 本まで。slot = 手順の 1〜4 */
 defineProps<{ compact?: boolean; modOnly?: boolean; noMod?: boolean; addOnly?: boolean; noAdd?: boolean; forge?: boolean }>();
 /** (S-94n) 鍛冶場の火の形の時のタブの上限 (オーナー 11-28「おｋ」= 5 本まで。6 本以上ある木は消さず、足す口だけ出さない) */
 const FORGE_MAX = 5;
@@ -93,7 +93,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocDown, tru
     <button type="button" data-tree-tab-add :class="FLAT" :aria-label="tr('新しいツリー', 'New tree')" :title="tr('新しいツリーを白紙から作る (ベース選びから)', 'Start a new tree from scratch (choose a base first)')" @click="add"><Icon name="plus" class="size-4" /><span>{{ tr("新規", "New") }}</span></button>
     <button type="button" data-tree-tab-copy :class="FLAT" :aria-label="tr('コピー', 'Copy')" :title="tr('今のツリーを丸ごと写して新しいタブで開く (元は変わらない)', 'Copy this whole tree into a new tab (the original stays)')" @click="copy"><Icon name="copy" class="size-4" /><span>{{ tr("コピー", "Copy") }}</span></button>
   </span>
-  <!-- (S-94n、スイッチ simForge) 鍛冶場の火のタブの段: 木の頭の箱の一番上の行 (styles/forge-tabs.css・sim-forge.css)。名前の変更 (ダブルクリック)・× はそのまま -->
+  <!-- (S-94n) 鍛冶場の火のタブの段: 木の頭の箱の一番上の行 (styles/forge-tabs.css・sim-forge.css)。名前の変更 (ダブルクリック)・× はそのまま -->
   <div v-else-if="forge" data-tree-tabs data-sim-forge-tabs class="forge-tabs" role="tablist" :aria-label="tr('ツリー', 'Trees')">
     <span v-for="(_, i) in t.tabDocs.value" :key="i" class="forge-tab-wrap" :class="i === t.active.value ? 'on' : ''">
       <input v-if="editing === i" ref="input" data-tree-tab-name-input :value="t.tabLabel(i)" class="forge-tab-input"

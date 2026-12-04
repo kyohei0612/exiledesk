@@ -61,7 +61,7 @@
 - S-142b (1) — src/services/simulator/tree/tree-place.ts:(頭)
 - S-142f (1) — src/services/simulator/tree/tree-place.ts:(頭)
 - S-28b (1) — src/services/simulator/tree/tree-strip-fold.ts:(頭)
-- S-78f2b (1) — src/views/simulator/tree/TreeCanvasTools.vue:mapBelow
+- S-78f2b (1) — src/views/simulator/tree/TreeCanvasTools.vue:MAP_KEY
 - S-147f2 (1) — src/views/simulator/tree/TreeLaneTags.vue:shown
 - S-101d (1) — src/views/simulator/tree/TreeRecipeBar.vue:endRename
 - S-27h2 (1) — src/views/simulator/tree/tree-gone-tags.ts:heldTags
@@ -89,12 +89,12 @@
 - S-200 → hand A4・hand B0・hand B1・hand B2・hand B3・hand B4・hand B5・hand B6・hand B10・hand B11・hand B12・hand B13・hand B14・hand B15・hand B16 (36 か所)
 - S-31k → hand E23・hand E24 (35 か所)
 - S-190d → run E6・run E7・run E8・run E9・run E10・run E11・run E12・run E13 (34 か所)
-- S-28h → view D0・view D9・view D10・view D11・view D13 (34 か所)
 - S-33n9 → box B1・box B2・box B3・box B4・box B5・box B6・box B7・box B8・box B9・box B10・box B11・box B12・box B14・box C3 (33 か所)
+- S-28h → view D0・view D9・view D10・view D11・view D13 (33 か所)
 - S-65b → box E1・box E2・box G6・view H5 (29 か所)
 - S-51d → end D4・end D10・end F3 (28 か所)
 - S-28i → view D0・view D1・view D2・view D3・view D4・view D13・view D15・view D17 (27 か所)
-- S-28n → end A1・end D12・view D6 (26 か所)
+- S-28n → end A1・end D12・view D6 (25 か所)
 - S-43a → hand H7・hand H8・hand H9 (24 か所)
 - S-60 → box A0・box B21・box C1・box D1・box D4 (22 か所)
 - S-60e2 → box E3・box E4・view H1 (22 か所)
@@ -162,7 +162,6 @@
 - S-13 → start F5・start F6・start F7 (7 か所)
 - S-142s2 → view C12・view C13 (7 か所)
 - S-41 → hand-table C2・hand H2・hand H4・hand H5・view H4・view H5 (7 か所)
-- S-27e2 → hand D2・hand D9 (7 か所)
 - S-70d → run D1・run D2 (7 か所)
 - S-101c → recipe A11・recipe A12・recipe A13 (7 か所)
 - S-147e → layout I7・layout I8 (7 か所)
@@ -171,6 +170,7 @@
 - S-12e → start H1・start H7 (6 か所)
 - S-11b → box E11・box E12・run E13 (6 か所)
 - S-33n4 → box B11・box D1・box D2 (6 か所)
+- S-27e2 → hand D2・hand D9 (6 か所)
 - S-142m → layout D1・layout D2・layout D3 (6 か所)
 - S-22e → hand C12・hand H1 (6 か所)
 - S-70c → run C8・run C9 (6 か所)
@@ -199,7 +199,6 @@
 - S-10f → start E11・start E12・start E13 (4 か所)
 - S-10f2 → start C3・start E11・start E12・start E13 (4 か所)
 - S-211 → view G3・view G6 (4 か所)
-- S-142s3 → view C14・view C15・view C16 (4 か所)
 - S-70b → run A3・run A4 (4 か所)
 - S-20d → hand A1・hand A2 (3 か所)
 - S-33n7 → box A5・box B4・box B5 (3 か所)
@@ -209,6 +208,7 @@
 - S-161 → hand-table B0・hand-table B1・hand-table B2・hand-table B3・hand-table B4・hand-table B5・hand-table B6・hand-table B7・hand-table B8・hand-table B9・hand-table B10・hand-table B11 (3 か所)
 - S-140 → layout A0・layout B4 (3 か所)
 - S-141 → layout A1・layout A2・layout D4 (3 か所)
+- S-142s3 → box H1・view C14・view C15・view C16 (3 か所)
 - S-01c → start C1・start C4 (3 か所)
 - S-12g → start H3・start H4 (3 か所)
 - S-01d → start C1・start C2・start C3・start C5 (3 か所)

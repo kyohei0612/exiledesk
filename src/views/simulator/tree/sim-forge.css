@@ -1,5 +1,5 @@
 /*
- * シミュの木の上の帯「鍛冶場の火」のシミュだけの決まり (S-94n、スイッチ simForge、根の印 data-sim-forge = section[data-tree-page])。
+ * シミュの木の上の帯「鍛冶場の火」のシミュだけの決まり (S-94n、0.1.845 で本番入り、根の印 data-sim-forge = section[data-tree-page])。
  * 形と色の本体はデイリーと共有の styles/forge-*.css (U-86)。ここはデイリーに無い物だけ:
  * 木の頭の箱を 2 段の格子に (デイリーは daily/look.css)、タブの名前・× ・名前の欄、タブの段の右の手順の 1〜4、白紙の 3 つ目の鍵
  * (オーナー 11-28「一旦残そうか」)。色は sim-forge.ts の固定の 1 組 (--forge-h/a/f/s)。

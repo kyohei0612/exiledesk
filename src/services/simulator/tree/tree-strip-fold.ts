@@ -18,7 +18,7 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
-import { annulBackOn, backAllOn } from "./tree-last-one";
+import { annulBackOn } from "./tree-last-one";
 
 /**
  * (S-28n ③、スイッチ annulBack) 人が置いた消去の結果で、前の段へ ↩ するだけの箱 (戻る枝)。手の札の「↩ n 段目へ」に畳まず、先に進む枝 (外れが消えた) の隣に箱で描く
@@ -29,8 +29,8 @@ export function annulBackBox(d: TreeDoc, id: string): boolean {
   if (!annulBackOn() || !pointsOnly(c) || !p || ahead(d, id)) return false;
   // (end A2 の書き替え) どの手でも、↩ と手の札は枝の一番最後: 兄弟に続きの箱 (指すだけでない箱) がある手の札に ↩ を載せない
   // (オーナー 11-28「戻る時とか何する時もそうなんだけど枠と手の札が一番最後であるべき、じゃ無いと変えれないからね戻る時の先が間違ってる時とか」)
-  // (S-28n ④、スイッチ backAll) 消去に限らず、人が置いた手 (自動の消去でない) の結果の ↩ だけの箱も畳まず箱で描く (兄弟が全部 ↩ か → 同じ枠へ でも。横の上限なし)
-  return (isAnnul(p) && !p.autoAnnul) || (backAllOn() && !!p.hand && !p.autoAnnul) || p.outs.some((o) => o !== id && !pointsOnly(d.boxes[o]));
+  // (S-28n ④、0.1.845 で本番入り) 消去に限らず、人が置いた手 (自動の消去でない) の結果の ↩ だけの箱も畳まず箱で描く (兄弟が全部 ↩ か → 同じ枠へ でも。横の上限なし)
+  return (isAnnul(p) && !p.autoAnnul) || (!!p.hand && !p.autoAnnul) || p.outs.some((o) => o !== id && !pointsOnly(d.boxes[o]));
 }
 
 /** 畳んだ続き: head = 札に描く箱 (根の最初の自動の消去の箱)、mids = 自動の消去の箱全部 (head 込み)、stops = 札の下に並べる止まった箱、steps = 消去の段の数 (根を含む) */
@@ -202,12 +202,12 @@ export function openBox(d: TreeDoc, id: string, seen?: Set<string>): boolean {
   return !b.back || backToUnset(d, id, seen);
 }
 /**
- * (S-28n ④、スイッチ backAll。② 用語の「戻る箱の表」) 戻る箱は戻り先 (同じ枠) が未設定の時だけ、戻り先と同じ未設定 (＋・未設定の数に入れる。オーナー 12-01)。
+ * (S-28n ④。② 用語の「戻る箱の表」) 戻る箱は戻り先 (同じ枠) が未設定の時だけ、戻り先と同じ未設定 (＋・未設定の数に入れる。オーナー 12-01)。
  * 戻り先に手・完成 / 失敗・分かれ目・↩ (行き先の決まった ↩) があれば決まった行き先 = 未設定にしない (12-02 /r/sK0wSf9P の 12 段目、オーナー「Aだね」)。
  * 戻り先が完成まで隠す外れ (end A3) なら描かない = 数えない
  */
 export const backToUnset = (d: TreeDoc, id: string, seen = new Set<string>()): boolean => {
-  if (!backAllOn() || !annulBackBox(d, id)) return false;
+  if (!annulBackBox(d, id)) return false;
   const to = drawnBackOf(d, id);
   if (!to || seen.has(to) || idealHidden(d).has(to)) return false;
   seen.add(id);

@@ -76,7 +76,7 @@
 | I17 | ○ | — | src/views/simulator/tree/TreeBox.vue:emit (S-147j ほか 1 行)・src/views/simulator/tree/use-tree-pop.ts:popStyle (S-147j ほか 1 行) |
 | I18 | ○ | — | src/views/simulator/tree/TreeBox.vue:props (S-147c ほか 1 行)・src/views/simulator/tree/TreeBox.vue:emit (S-147j ほか 1 行)・src/views/simulator/tree/TreeBox.vue:PLUS_FAR_MAX (S-147c ほか 1 行)・src/views/simulator/tree/TreeBox.vue:<template> (S-147c ほか 1 行) ほか 19 |
 | I19 | ○ | src/views/simulator/tree/TreeBox.vue:emit・src/views/simulator/tree/TreeBox.vue:hitCss・src/views/simulator/tree/TreeCanvas.vue:plusHit・src/views/simulator/tree/plus-tap.ts:(頭)・src/views/simulator/tree/use-tree-plus.ts:onPlus・src/web/release-flags.ts:RELEASED | — |
-| I20 | ○ | src/views/simulator/tree/TreeCanvasTools.vue:mapBelow・src/views/simulator/tree/TreeCanvasTools.vue:<template> | — |
+| I20 | ○ | src/views/simulator/tree/TreeCanvasTools.vue:MAP_KEY・src/views/simulator/tree/TreeCanvasTools.vue:<template> | — |
 | I21 | ○ | src/views/simulator/tree/TreeCanvas.vue:LOD_PLAN | — |
 | J1 | ○ | src/views/simulator/tree/TreeTopTools.vue:BTN | — |
 | J2 | ○ | src/views/simulator/tree/TreeBox.vue:<template> | — |

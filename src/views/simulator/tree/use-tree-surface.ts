@@ -44,7 +44,7 @@ export type PageCtx = {
   hand: Ref<boolean>; panel: Ref<Panel | null>; drag: Ref<Drag | null>;
   jt: ReturnType<typeof useJunkTidy>; tr100: ReturnType<typeof useTreeRun>;
   glowOf: (b: Box) => boolean; issueOf: (b: Box) => string | null; issueBoxes: () => readonly string[];
-  startDrag: (b: Box, e: PointerEvent) => void; onAim: (b: Box) => void; removeHandOf: (id: string) => void; clearBack: (d: TreeDoc, id: string) => void;
+  startDrag: (b: Box, e: PointerEvent) => void; onAim: (b: Box) => void;
   onDone: (b: Box) => void; onFail: (b: Box) => void; openIssues: () => void; goBack: (b: Box) => void; startLink: (b: Box) => void;
   goIssue: (id: string) => Promise<void>; onPaneClick: () => void; onNodeClick: (e: NodeMouseEvent) => void;
   /** 面ができた / 消えた (置き場は出ている面の物を使う。型は Surface) */

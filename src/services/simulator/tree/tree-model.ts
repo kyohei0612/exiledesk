@@ -131,7 +131,7 @@ export interface TreeBox {
   merged?: true;
   /** 人が戻りの矢印を × で外した (自動の矢印を付け直さない。10-26 オーナー「処理は当人が決めれるように」、前は別の箱に手を置くたび linkSameShape が付け直した) */
   noAutoBack?: true;
-  /** (S-28n ④、スイッチ backAll) 人が ↩ の箱 (前の段へ戻る結果の箱) に手を置き替えた = 別の道の手の違う幹へまとめ直さない (tree-last-one の ownAnnulOut。保存する) */
+  /** (S-28n ④) 人が ↩ の箱 (前の段へ戻る結果の箱) に手を置き替えた = 別の道の手の違う幹へまとめ直さない (tree-last-one の ownAnnulOut。保存する) */
   ownBack?: true;
   /** この画面で完成を押した・整理を押した印 (S-198 の案内の元。保存しない) */
   doneNow?: true;

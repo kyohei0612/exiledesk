@@ -5,9 +5,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { rowFitOf, setNatural } from "./use-row-fit";
-import { useArmed } from "../../../utils/use-armed";
-import { useDismiss } from "../../../utils/use-dismiss";
-import { subtree } from "../../../services/simulator/tree/tree-model";
 import Icon from "../../../components/ui/Icon.vue";
 import { mergedAway, mergedInto, mergedSameRow } from "../../../services/simulator/tree/tree-merge-open";
 import StageItemCard from "../../../components/for-share/item/StageItemCard.vue";
@@ -22,7 +19,7 @@ import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surf
 import { lvLook } from "./tree-whittle-marks";
 import type { BandView } from "./use-tree-bands";
 import { bandsInto } from "../../../services/simulator/tree/tree-band";
-import { boxHeadOf, halfHitBox, handLabel, handLines, OUT_LOOK, rarityName, splitWhenText, sureFracText, boxesEn } from "./tree-names";
+import { boxHeadOf, halfHitBox, OUT_LOOK, rarityName, splitWhenText, sureFracText } from "./tree-names";
 import { boxArrow, orphanHits } from "./tree-fail";
 import { foreseenAt, holdsAt, noHitHeld } from "../../../services/simulator/tree/tree-foresee";
 import { boxRgbOf } from "../../../services/simulator/tree/tree-box-kind";
@@ -31,13 +28,11 @@ import { LINE_Y } from "../../../services/simulator/tree/tree-row-tops";
 import { MATCH, RESTART } from "../../../services/simulator/tree/tree-shape";
 import { pointsOnly } from "../../../services/simulator/tree/tree-same";
 import { annulBackBox, drawnBackOf, unsetBox } from "../../../services/simulator/tree/tree-strip-fold";
-import { backAllOn } from "../../../services/simulator/tree/tree-last-one";
 import { divineHitBox } from "../../../services/simulator/tree/tree-divine"; // 神の目標以上の当たりは付く MOD を選ばない (A27)
-import { boxHandOff } from "../../../services/simulator/tree/tree-chip-under";
 import { doneOffered } from "./tree-hand-done";
 import { doneShownOf, parentCantOf } from "../../../services/simulator/tree/tree-done-rule";
 
-const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; removable: boolean; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (end A3・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
+const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (end A3・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
   /** (layout I19) 指の端末で下の ＋ の押せる所の幅 (＋ の中の px、0 = 広げない。木の面が plus-tap で測る) */ plusHit?: number;
   /** スマホの道の画面: エッセンスの行は MOD の名前で出す (box B22、tree-row-tags の routeRowTags) */ routeNames?: boolean;
@@ -47,7 +42,7 @@ const emit = defineEmits<{
   /** 箱を引っ張り始めた (押した所から。判定はページの use-gesture.ts) */
   drag: [e: PointerEvent]; aim: [];
   /** 穴の ! を押した (穴の一覧の窓を開く、10-25 オーナー) */
-  issue: []; remove: []; clearBack: []; done: []; fail: []; note: [];
+  issue: []; done: []; fail: []; note: [];
   /** 始まりの箱のベースを押した (ベースとアイテムレベルを選ぶ欄) */
   base: [];
   /** マウスを乗せた / 外した (その箱の線を濃く・乗せた時のカード) */
@@ -67,17 +62,7 @@ const t = useTree();
 const sd = useSurfaceDoc(); // この描き面の木 (start A5。面の外では今のタブの木)
 /** 組んでいる間に置いた消去の下の箱 = 結果の札の代わりに「ツリーの形が変わる見込み」(layout B9、スイッチ annulShapeTag) */
 const shapeTag = computed(() => props.box.out !== "start" && shapeTagOf(sd.doc.value, props.box.id, sd.opened.value));
-/**
- * × = この箱を作った手を消す (その手の結果の箱すべてと、その下も。親の箱は手が無い形に戻り、手を選び直せる)。1 回目で赤く「下の n 箱ごと消す」、
- * 3 秒のうちにもう一度で消す (1 つ戻すで戻せる)。どの箱にも (スタートは除く)。前の「この当たりを消す」(当たりの箱 1 つだけ) はこれにまとめた
- * (10-27 オーナー「途中で狙いの MOD を変えたい時の挙動が分かりづらい。枠の × ボタンを押して消せるように。消したら作ったカレンシーごと消える感じ」)
- */
-/** 「下の n 箱ごと消す」は 8 秒待つ (3 秒では押す前に × に戻った、10-27 夕モンキー 5) */
-// 時間では戻さず、枠 (この箱の ×) の外を押すか Esc で戻す (8 秒でもモンキーの台本の間に戻った、10-27 夜モンキー 2 回目 3。スイッチ armKeep)
-const rm = useArmed(2147483647);
-useDismiss(() => rm.is(props.box.id), [], rm.clear, { swallow: false, keep: `[data-box-id="${props.box.id}"] [data-tree-box-remove]` });
-const rmCount = computed(() => { const d = sd.doc.value, p = props.box.parent ? d.boxes[props.box.parent] : undefined; return p ? p.outs.reduce((n, o) => n + subtree(d, o).length, 0) : 0; });
-const rmTitle = computed(() => tr(`この箱を作った手 (${(() => { const h = props.box.parent ? sd.doc.value.boxes[props.box.parent]?.hand : null; return h ? handLabel(h) : ""; })()}) と、その結果の箱 ${rmCount.value} 個を消す (手を選び直せる)`, `Remove the craft that made this box and its ${boxesEn(rmCount.value, "result ")} (pick the craft again)`));
+/** (view C15・C14・C16、0.1.845 で本番入り) 箱に × を出さない (オーナー 11-29「枠にはばつもいらない」)。箱を消すのは親の手の札の窓の「この手を消す」、戻りの矢印を外すのは同じ窓の「戻りを外す」(TreeBackClear)。箱の一番下の「→ 次の手」の行も出さない (手の付け足しは手の札の下の札 note、tree-chip-under の noteParts) */
 /** 箱の中の今のアイテムの枠 (乗せた時のカードと同じ部品を縮める。見本は箱の形に合う人、10-26 オーナー「枠は現状のアイテムの枠が表示してあげたら？いまカードで表示してる情報」) */
 /** アイテムの枠の幅 (乗せた時のカードと同じ大きさ。縮めない、10-26 オーナー「枠いっぱいに表示していいのにこれ縮小してるから？拡大も欲しいんだけどそこ」) */
 const CARD_W = BOX_W - 16;
@@ -110,9 +95,8 @@ const cardDoomed = computed((): readonly string[] => { const d = s.data.value, i
 const cardItem = computed(() => sampled.value?.item ?? null);
 /** (S-51g) 同じ中身の本体を指すだけの箱 (手・完成・下が無く ↩ だけ) は中身を描かず札だけ (畳めずに残った時)。中身を描くのは本体の 1 箱 */
 const ptrOnly = computed(() => { const b = props.box; return pointsOnly(b) && b.back !== RESTART && b.back !== MATCH && !annulBackBox(sd.doc.value, b.id); }); // (S-28n ③) 消去の戻る枝の箱は中身も描く
-/** (S-28n ④、スイッチ backAll) 下に戻り先の青の札 (TreeBackCopy。戻り先に手がある時だけ、無ければ戻る箱も戻り先も未設定) が出る戻る箱 = 青文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
-/** (S-142s3、スイッチ boxHandOff) 箱に × を出さない (オーナー 11-29「枠にはばつもいらない」)。箱を消すのは親の手の札の窓の「この手を消す」、戻りの矢印を外すのは同じ窓の「戻りを外す」(TreeBackClear) */
-const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!backAllOn() || !annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
+/** (S-28n ④、0.1.845 で本番入り) 下に戻り先の青の札 (TreeBackCopy。戻り先に手がある時だけ、無ければ戻る箱も戻り先も未設定) が出る戻る箱 = 青文字の「↩ n 段目へ戻る」の行を出さない (オーナー 11-29「この水色だけ非表示でおkってかんじだよね」) */
+const copyBelow = computed(() => { const d = sd.doc.value, id = props.box.id; if (!annulBackBox(d, id)) return false; const to = drawnBackOf(d, id); return !!(to && d.boxes[to]?.hand); });
 /**
  * (S-28n ④ ⑤、sim-rules-end D14 ⚠7 勧・D17) 戻り先が完成の箱 (手が無い) の ↩ の箱 = 「↩ n 段目へ戻る」の代わりに金の「→ 完成」 (オーナー 12-02「完成にしようかそこ」)。戻る箱だけでなくどの ↩ の箱でも。
  * 戻り先が失敗の箱 (手が無い) なら同じ形で赤の「→ 失敗」 (D17、オーナー 12-03「失敗でおｋとするけど」)。
@@ -220,8 +204,6 @@ const startTitle = computed(() => [
   ...(marks.value.length > 1 ? [tr("この中のどれか 1 つが固定される", "One of these gets fractured")] : []),
   ...marks.value.map((m) => `✦ ${t.startModLabel(m, true)}`), ...plusMods.value.map((m) => `＋ ${t.startModLabel(m)}`),
 ].join("\n") || tr("白 (ノーマル) から。押すと始まりの形", "From white (normal). Click for the start"));
-/** 押せる物を倍率の逆数で戻す (origin = 大きくする軸。まとまりごとに端を軸にして、隣と重ならないように) */
-const keep = (origin: string): Record<string, string> => (k.value > 1 ? { scale: String(k.value), transformOrigin: origin } : {});
 /** 横に字が並ぶボタンは zoom で戻す (scale は場所を取らず、スタートの「ベース」が右の「フラクチャー済みから」に被った。11-07 オーナー「UI崩れてなかったっけスタートフラクチャー枠のとこ」) */
 const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: String(k.value) } : {}));
 /** (S-12g) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
@@ -246,7 +228,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
   <!-- 包み = 置き場だけ。中に枠 (data-tree-box) と、その下の枠の外に削減の帯 (S-65c ⑫、11-11 オーナー追い 8「線出すならこいつら枠の下がいいんじゃね」)。Vue Flow の箱の高さは帯まで -->
   <div data-tree-box-wrap :class="x === undefined ? 'relative' : 'absolute'" :style="{ ...(x === undefined ? {} : { left: `${x}px`, top: `${y}px` }), width: `${BOX_W}px` }">
   <div ref="rootEl" data-tree-box :data-box-id="box.id" :data-tree-swamp="swamp ? '' : undefined" :data-sample-note="sampled?.note || undefined" class="relative select-none rounded-xl border-[1.5px] bg-gradient-to-b from-[#1d1812] to-[#110e0a] px-2 py-1 text-[12px] transition-shadow"
-    :class="['flex flex-col', boxHandOff() ? 'pb-4' : '', viewOnly ? 'cursor-pointer' : 'cursor-default', gray ? 'opacity-45 grayscale' : '', guide ? 'ring-2 ring-amber-300 !border-amber-200 !shadow-[0_0_24px_rgba(252,211,77,0.8)]' : '', settled ? 'ring-1 ring-amber-200/35' : '', glow ? 'ring-2 ring-amber-200/70' : '', issue && !hold && !seenOut ? '!border-rose-500 !shadow-[0_0_16px_rgba(244,63,94,0.55)]' : '']"
+    :class="['flex flex-col pb-4', viewOnly ? 'cursor-pointer' : 'cursor-default', gray ? 'opacity-45 grayscale' : '', guide ? 'ring-2 ring-amber-300 !border-amber-200 !shadow-[0_0_24px_rgba(252,211,77,0.8)]' : '', settled ? 'ring-1 ring-amber-200/35' : '', glow ? 'ring-2 ring-amber-200/70' : '', issue && !hold && !seenOut ? '!border-rose-500 !shadow-[0_0_16px_rgba(244,63,94,0.55)]' : '']"
     :style="{ width: `${BOX_W}px`, minHeight: ptrOnly ? undefined : `${Math.max(BOX_H, fitH)}px`, ...neon, ...(swamp ? { outline: `${3 * swamp}px solid #38bdf8` } : {}) }" @pointerenter="emit('hover', true)" @pointerleave="emit('hover', false)">
     <!-- 縮めている時 (k > 1) は押せる物の行を倍率分高くし、まだ「—」だけの数字の行は隠す (箱が小さくても押せる物どうしが重ならない) -->
     <!-- 題は枠の上の線に乗る札 (よくある枠の形。枠の中は割合・中身・戻り方だけ。10-26 オーナー「枠の上のところに●がついた みたいな形でよくある枠の形にしたら枠中ごちゃんなくていいよな」) -->
@@ -276,9 +258,6 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
       <span v-if="box.unwanted?.length" data-tree-unwanted class="shrink-0 rounded-sm bg-rose-400/20 px-1.5 text-[11px] font-bold text-rose-200" :title="tr(`× (要らない) の印 ${box.unwanted.length} 個 (前の試し打ちで付けた物)`, `${box.unwanted.length} mod(s) marked × (unwanted, set in the old try-out)`)">× {{ box.unwanted.length }}</span>
       <button v-if="box.check?.length" type="button" data-tree-check class="nodrag shrink-0 rounded-sm bg-amber-500/80 px-1.5 text-[11px] font-bold text-black hover:bg-amber-400" :class="quiet ? 'pointer-events-none' : ''" :title="tr(`読めなかった所: ${checkTitle} (直したら押して印を消す)`, `Couldn’t read: ${checkTitle} (fix it, then click to clear)`)" @click.stop="!quiet && emit('checked')">{{ tr("要確認", "Check") }}</button>
       <span class="flex-1" />
-      <span class="flex items-center" :style="keep('right center')">
-      <button v-if="removable && !quiet && !boxHandOff()" type="button" data-tree-box-remove class="nodrag -mr-1 flex min-h-6 shrink-0 items-center justify-center rounded" :class="rm.is(box.id) ? 'whitespace-nowrap bg-rose-700 px-1.5 text-[11px] font-bold text-white hover:bg-rose-600' : 'size-6 opacity-60 hover:bg-white/10 hover:opacity-100'" :title="rmTitle" @click.stop="rm.arm(box.id) && emit('remove')"><template v-if="rm.is(box.id)">{{ tr(`下の ${rmCount} 箱ごと消す`, `Remove ${boxesEn(rmCount)}`) }}</template><Icon v-else name="x" class="size-3.5" /></button>
-      </span>
     </div>
 
     <!-- 中身: 始まり = ベースとフラクチャー / 当たり = 付く MOD (右の＋に掛からない幅) -->
@@ -308,19 +287,18 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
     <!-- 次どうするか (10-26 オーナー「アイテム枠は個人的に好きやからそのままがいいなさっきの」「枠内はアイテムの形とその下に次どうするかくらいか？まとめるとかも別にアイテム枠の下とかに出したらええんちゃう」) -->
     <!-- 切らずに折り返す (10-26 オーナー「枠いっぱいに表示していいのにこれ縮小してるから？拡大も欲しいんだけどそこ」「↩ 再度挑戦 · 3 …」が切れていた) -->
     <div ref="fillEl" class="flex-1" />
-    <div data-tree-box-under class="mt-1 flex flex-wrap items-center gap-1 text-[12px]" :class="boxHandOff() ? 'empty:hidden' : ''">
+    <!-- 箱に ✎ (メモを書く) の鉛筆は出さない (layout J2)。× も出さない (view C15) -->
+    <div data-tree-box-under class="mt-1 flex flex-wrap items-center gap-1 text-[12px] empty:hidden">
       <!-- 引いた時 (k > 1) は「分ける」を絵 1 つに (行の幅は (箱の幅 − 38) ÷ k で、文字だと「まとめる・↩・完成」が箱の外へ溢れた、10-26 オーナー「拡大バグ」) -->
       <!-- 同じ側の「どれか」の当たりの箱を MOD ごとに分ける / 分けた箱をまとめる (10-26 オーナー「戻るとかの所に分けるみたいな」) -->
       <span v-if="box.seen" data-tree-box-seen class="w-full text-violet-200/80">{{ skipped ? tr("打たない箱 · 手は使わずアイテムはこのまま", "Skipped frame · craft not used, item unchanged") : tr(`当たり以外 ${joinedIn + 1} 通り · 手は使わずアイテムはこのまま`, `${joinedIn + 1} non-hit result(s) · craft not used, item unchanged`) }}</span>
       <span v-if="allMiss" data-tree-foresee-nohit class="w-full text-amber-200" :title="tr('ヒネコラの後は狙いの結果だけ使い、ほかは外れ (打たない)。手の札を押して狙いの MOD に ☑ する', 'After Hinekora only the targeted result is used; everything else is a miss. Click the craft and tick the target mods')">{{ tr("狙いを ☑ して (今は全部外れ)", "Tick a target (all results are misses now)") }}</span>
-      <span v-if="box.hand && !bands?.length && !boxHandOff()" data-tree-next-hand class="min-w-0 break-words" :class="hold ? 'text-violet-100' : 'text-amber-100/90'" :title="handLabel(box.hand)">{{ hold ? tr("持つ:", "Hold:") : "→" }} <template v-if="handLines(box.hand).length > 1"><span v-for="(n, i) in handLines(box.hand)" :key="i" class="block">・{{ n }}</span></template><template v-else>{{ handLabel(box.hand) }}</template></span>
       <span v-if="cantHand" data-tree-cant-hand class="w-full break-words text-rose-300">{{ tr(`この品には打てない手 (${cantHand})`, `Can't be used on this item (${cantHand})`) }}</span>
       <template v-if="box.back && !copyBelow && !free">
         <!-- 戻り先の札: 乗せると戻りの線が出て戻り先が光る、押すとそこへ寄る (線は既定で引かない、10-22) -->
         <!-- × (戻りを外す) は文のすぐ右隣 (10-26 夜オーナー「バツはその行動のすぐ隣が良いな」。前は札が伸びて × は右端だった) -->
         <button type="button" data-tree-back-tag :data-tree-back-done="backDone || undefined" class="nodrag flex min-h-6 min-w-0 items-center rounded px-1 text-left" :class="[quiet ? '!pointer-events-none' : '', backDone === 'main' ? 'font-bold text-amber-300 hover:bg-amber-300/15' : backDone === 'fail' ? 'font-bold text-rose-300 hover:bg-rose-300/15' : backGreen ? 'text-[#9fe3b4] hover:bg-[#6fd08c]/15' : 'text-[#a3e6ef] hover:bg-[#5fd0e0]/15']" :title="tr(`${backLabel} (押すとそこへ寄る)`, `${backLabel} (click to go there)`)"
           @pointerenter="emit('backHover', true)" @pointerleave="emit('backHover', false)" @focus="emit('backHover', true)" @blur="emit('backHover', false)" @click.stop="!quiet && emit('backGo')"><span class="min-w-0 break-words">{{ backDone === "main" ? tr("→ 完成", "→ Done") : backDone === "fail" ? tr("→ 失敗", "→ Fail") : `${boxArrow(sd.doc.value, box.id)} ${backLabel}` }}</span></button>
-        <button v-if="!quiet && !boxHandOff()" type="button" class="nodrag -mr-1 flex size-6 items-center justify-center rounded opacity-60 hover:bg-white/10 hover:opacity-100" :title="tr('戻りの矢印を外す', 'Remove the return arrow')" @click.stop="emit('clearBack')"><Icon name="x" class="size-3" /></button>
       </template>
       <template v-else-if="(!box.back || free) && !box.hand && !box.split && box.out !== 'start' && !quiet">
         <!-- 当たりの箱は「↩ 戻る」を出さない (次の手は＋、10-26 オーナー「狙いがついたら再挑戦おかしくね、狙いついたらシンプルにプラスボタンじゃない？」) -->
@@ -330,10 +308,6 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
         <button v-if="!box.back" type="button" data-tree-box-fail class="nodrag h-6 shrink-0 whitespace-nowrap rounded border border-rose-400/40 px-1.5 text-rose-200 hover:border-rose-300" :title="tr('ここで終わり (回す時はここに着いた人を失敗と数える)', 'End here (runs that arrive here count as failed)')" @click.stop="emit('fail')">{{ box.done === "fail" ? tr("失敗を外す", "Undo fail") : tr("失敗", "Fail") }}</button>
         <!-- 外れ・狙いが消えたの行き先に一番使う手 (オーナー 10-22): 当たりのどれかが付くまでカオス -->
       </template>
-      <!-- 右下: この当たりを消す ✕ (✎ の鉛筆は出さない = layout J2)。前は ✎ (メモ) と ✕ (前は枠の中の 1 行目、10-26 夜オーナー「今のバツの所にメモマークあれば」) -->
-      <span v-if="box.out !== 'start' && !quiet && !boxHandOff()" class="ml-auto flex items-center" :style="keep('right center')">
-        <button v-if="removable" type="button" data-tree-box-remove class="nodrag -mr-1 flex min-h-6 shrink-0 items-center justify-center rounded" :class="rm.is(box.id) ? 'whitespace-nowrap bg-rose-700 px-1.5 text-[11px] font-bold text-white hover:bg-rose-600' : 'size-6 opacity-60 hover:bg-white/10 hover:opacity-100'" :title="rmTitle" @click.stop="rm.arm(box.id) && emit('remove')"><template v-if="rm.is(box.id)">{{ tr(`下の ${rmCount} 箱ごと消す`, `Remove ${boxesEn(rmCount)}`) }}</template><Icon v-else name="x" class="size-3.5" /></button>
-      </span>
     </div>
     <!-- 操作 (分ける。古い木の「どれか」の当たりの箱・まとめた結果の箱を戻す、箱の一番下) -->
     <div v-if="!quiet && ((box.anyOf?.length ?? 0) > 1 || (box.mergedOuts?.length ?? 0) > 0)" class="mt-1 flex items-center justify-end gap-1 text-[12px]">

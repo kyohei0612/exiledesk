@@ -70,6 +70,6 @@ export const takeQuitAll = (): boolean => { const q = quitAll; quitAll = false; 
 /** 手を決める組み替え (applyPick) の前に、q ならほかの枠の削減の手を外す = この枠の手を替えた所で枠が 1 つに畳まれる */
 export function pickQuit(q: boolean, d: TreeDoc, id: string, h: Hand, kind: HandKind, aims: Aim[], pre: string | null, only: OnlyOut): string {
   if (q) dropOthers(d, id);
-  markOwnBack(d, id); // (S-28n ④、スイッチ backAll) ↩ の箱に置き替えた手は戻り先へまとめ直さない (まとめは applyPick の中なので先に印)
+  markOwnBack(d, id); // (S-28n ④) ↩ の箱に置き替えた手は戻り先へまとめ直さない (まとめは applyPick の中なので先に印)
   return applyPick(d, id, h, kind, aims, pre, only);
 }

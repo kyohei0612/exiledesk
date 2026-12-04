@@ -11,7 +11,7 @@ import type { StageItem } from "../../craft-stage/engine";
 import type { Hand, TreeDoc } from "./tree-model";
 
 /** 箱ごとの列 (perBox)。種・何人目・箱の名前を混ぜて 1 本ずつ作る。やり直しも同じ列の続きを引く (同じ木なら同じ数) */
-// (スイッチ pathRng、D-58b) doc を渡すと鍵は箱の名前でなく道筋 (tree-run-path の pathKeyOf) = 組み直して名前が変わっても同じ木なら同じ数。
+// (スイッチ pathRng、D-58d) doc を渡すと鍵は箱の名前でなく道筋 (tree-run-path の pathKeyOf) = 組み直して名前が変わっても同じ木なら同じ数。
 // 同じ人が同じ箱へ何度来ても同じ列の続きを引く (目はだぶらない)。閉じている間は今のまま箱の名前
 // (D-58d、field = デイリーの回しで日の門の後・スイッチ dailyField) 打つ手の箱は打つ直前の品 item と手 hand の場で引く (tree-run-field の fieldKeyOf)。
 // 同じ人が同じ場に同じ手で k 回目に来たら同じ列の k 番目。"start" (始めの品・作り直し) は item が無いので今のまま

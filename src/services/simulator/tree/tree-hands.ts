@@ -44,7 +44,7 @@ export const rerollsValues = (key: string): boolean => actionClassOfKey(key).par
 /** 触媒の高貴の前に品質を上げるカタリスト = エンジンの CATALYSTS の並び (値段のキー catalyst_<タグ>。前は自前の 12 個、10-23 にエンジンを軸に) */
 export const TREE_CATALYSTS: readonly string[] = CATALYSTS.map((c) => `catalyst_${c.tag}`);
 /**
- * 手の働き (箱の分け方を決める種類) = エンジンの動作の部品 (actionClassOfKey、E-1) から引く。鍵の文字では決めない (G-1 S-5、11-07):
+ * 手の働き (箱の分け方を決める種類) = エンジンの動作の部品 (actionClassOfKey、E-20a) から引く。鍵の文字では決めない (G-1 S-5、11-07):
  *   essence = 付く MOD が決まっている (addEssence、カレンシーの枝) / quality = カタリスト (catalyst、品質だけ) / fracture = 固定 (fracture) /
  *   remove = 消すだけ (消す) / swap = レアリティを変えずに消して乱数で付ける (remove + add = カオス) / add = それ以外 (付ける・錬金・発現・感情・性質・値)
  */

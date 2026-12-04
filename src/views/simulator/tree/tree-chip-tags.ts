@@ -29,7 +29,7 @@ export const runeOf = (h: Hand | null): string | null => (h && parseRuneKey(h.cu
 export const backWord = (backs: number, steps: readonly number[]): string =>
   steps.length ? tr(`↩ ${steps.join("・")} 段目へ`, `↩ To step${steps.length > 1 ? "s" : ""} ${steps.join(", ")}`) : tr(`↩ 前の段へ (${backs})`, `↩ Earlier step (${backs})`);
 
-/** (スイッチ boxHandOff) 箱の下の行から寄せた手の付け足しの文 (tree-names の handTail・handLines と同じ言葉) */
+/** (view C14) 箱の下の行から寄せた手の付け足しの文 (tree-names の handTail・handLines と同じ言葉) */
 const noteWords = (h: Hand): string[] => noteParts(h).map((p) =>
   p === "skip" ? tr("打たない", "Skip")
   : p === "cat" ? (h.catalystCount ? tr(`先に ${handName(h.catalyst!)} ${h.quality}% (${h.catalystCount} 個)`, `First ${handName(h.catalyst!)} ${h.quality}% (×${h.catalystCount})`) : tr(`先に ${handName(h.catalyst!)} 最大まで`, `First ${handName(h.catalyst!)} to max`))
