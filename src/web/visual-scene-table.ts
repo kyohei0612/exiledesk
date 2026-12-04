@@ -105,6 +105,9 @@ export const VG_RULES = {
   // 2 段目 デイリー (12-04 デイリー部長の紙)。B は場面を足さず決まりを 2 つ (時計は回す前、提出の窓は回した後)
   dailyListFit: { type: 4, ja: "デイリーの一覧・お題の頁に横のはみ出しが無い (html と [data-daily-page] の scrollWidth − 見える幅)", scenes: ["H", "I", "J"], sel: "[data-daily-page]", tol: 0 },
   dailyBtnText: { type: 5, ja: "デイリーの頁の枠付きボタンの字が枠の内側 (scrollWidth/Height ≤ client + 1、D-37n)", scenes: ["H", "I", "J"], sel: "[data-daily-page] button:not([data-daily-rank-open]), [data-daily-page] a.g-btn", tol: 0 },
+  // オーナー 12-04「なぜかプレフィックスとサフィックス逆転してる」(デイリーの完成形のカードがサフィ → プレの順だった。D-37e、1017e629f でシミュの完成形と同じ 全部プレ → 全部サフィ)。デイリー部長の紙 vg-scenes-daily.md。
+  // 今の見本の昨日のお題 (矢筒) は狙いに説明文の表に無いエッセンスがあり、直す前の並べ方でもプレ → サフィに分かれるので直す前でも 0 (効くのは見本のお題を説明文の順でサフィが先に来る品 = 手袋などにした時。見本の差し替えは形の控えの書き直し = G-48 の印が要る)
+  dailyCardPS: { type: 11, ja: "I のお題の完成形のカードでサフィの行より後ろにあるプレの行が 0 個 (D-37e)", scenes: ["I"], sel: "[data-daily-aim-card] [data-stage-card] [data-card-mod]:has(> span.text-stage-suffix) ~ [data-card-mod]:has(> span.text-stage-prefix)", tol: 0 },
   rankRowSame: { type: 1, ja: "I の順位の行の高さが全部同じ (最大 − 最小)・行の中のはみ出し 0・数の欄の切れ 0 (D-35e2)", scenes: ["I"], sel: "[data-daily-rank-row]", sub: "[data-daily-rank-row] .daily-num", tol: 1 },
   clockWidth: { type: 9, ja: "B の残り時間の数の幅が 4.5 秒 (3 通り以上の数) の間で変わらない・右の組 (これで提出・諦める・費用) が横に動かない", scenes: ["B"], sel: "[data-daily-time] [role=timer]", sub: "[data-daily-acts] button, [data-daily-cost]", ms: 4500, tol: 1 },
   submitAsk: { type: 7, ja: "B の提出の確かめの窓が画面の中・やめる / 提出するが一番上で字が切れず窓の内側 (D-35c)", scenes: ["B"], sel: "[data-daily-submit-ask]", sub: "[data-daily-submit-ok], [data-daily-submit-cancel]", open: "[data-daily-submit]", tol: 0 },
