@@ -62,14 +62,13 @@ export function dropPick(): void {
 }
 
 type Turnout = NonNullable<DailyTopic["turnout"]>;
-/** 離席の人 (D-50g2、サーバーが turnoutEasy に載せる away) を挑戦中と合計から引く。スイッチ dailyIdle が閉じている間・away の無いサーバーは今のまま */
+/** 離席の人 (D-50g2、サーバーが turnoutEasy に載せる away) を挑戦中と合計から引く。away の無いサーバーは今のまま */
 const seen = (c: Turnout | undefined): Turnout | undefined => {
   const n = c?.away ?? 0;
   return c && n > 0 ? { ...c, tried: Math.max(0, c.tried - n), playing: Math.max(0, c.playing - n), away: 0 } : c;
 };
 /** GET /daily.json を読んだ直後に 1 回 (帯・順位のタブ・今週の棚が同じ数を読む) */
 export function awayOff<R extends { week: Array<{ t: DailyTopic | null }>; yesterdayTopic: DailyTopic | null }>(r: R): R {
-  if (!flag("dailyIdle")) return r;
   const one = (t: DailyTopic | null): DailyTopic | null => (t?.turnoutEasy ? { ...t, turnoutEasy: seen(t.turnoutEasy) } : t);
   return { ...r, week: r.week.map((d) => ({ ...d, t: one(d.t) })), yesterdayTopic: one(r.yesterdayTopic) };
 }
