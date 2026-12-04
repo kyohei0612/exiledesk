@@ -10,34 +10,36 @@
  *   エミュのアイテムと工程は stage-session.ts (前からある写し) で、見分けはここの cameBack を使う
  */
 
+import { ARRIVE_RULES, type ArriveKind } from "./page-arrive-table";
+
 const KEY = "exiledesk.page.memo.v1";
 
-export function cameBack(): boolean {
+/**
+ * 読み込んだ来方 (U-27 の表 page-arrive-table.ts の行)。戻る・進む = back、版替わりの自動の読み直し = stale (リロードのうち印の 90 秒の窓の中)、
+ * ほかのリロード = reload、同じ origin の referrer = link、それ以外 (ブックマーク・打ち直し・外のサイト・読めない時) = fresh
+ */
+export function arriveKind(): ArriveKind {
   try {
     const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (nav?.type === "back_forward") return true;
+    if (nav?.type === "back_forward") return "back";
     if (nav?.type === "reload") {
       const [f, n] = (sessionStorage.getItem("exiledesk-stale-reload") ?? "").split(":").map(Number);
-      return !!n && Date.now() - (f ?? 0) < 90_000;
+      return !!n && Date.now() - (f ?? 0) < 90_000 ? "stale" : "reload";
     }
-    return !!document.referrer && new URL(document.referrer).origin === location.origin;
+    return !!document.referrer && new URL(document.referrer).origin === location.origin ? "link" : "fresh";
   } catch {
-    return false;
+    return "fresh";
   }
 }
+
+/** 戻って来た読み込みか (前の画面を戻す来方。表 ARRIVE_RULES の content) */
+export const cameBack = (): boolean => ARRIVE_RULES[arriveKind()].content;
 
 /**
  * ブラウザの戻る・進む (と版替わりの自動の読み直し) で来たか。送りの位置はこれの時だけ戻す (backPlace)。サイトの中のリンク (記事のロゴ・ヘッダー) は
- * 中身は cameBack で戻すが、位置は一番上から (オーナー 10-28「ちなみにまだエミュレーターではMODから開始されるするクロール」= ロゴで来ると MOD の所だった)
+ * 中身は cameBack で戻すが、位置は一番上から (オーナー 10-28「ちなみにまだエミュレーターではMODから開始されるするクロール」= ロゴで来ると MOD の所だった)。表 ARRIVE_RULES の place
  */
-export function backNav(): boolean {
-  try {
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    return nav?.type === "back_forward" || (nav?.type === "reload" && cameBack());
-  } catch {
-    return false;
-  }
-}
+export const backNav = (): boolean => ARRIVE_RULES[arriveKind()].place;
 
 interface Memo { search: string; data: Record<string, unknown> }
 const ON = typeof window !== "undefined";

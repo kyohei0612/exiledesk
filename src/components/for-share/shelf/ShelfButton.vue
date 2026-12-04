@@ -18,6 +18,7 @@ import { iconOfKey, nameOfKey, priceOfKey } from "../../../state/for-share/craft
 import { displayCurrency } from "../../../state/display-currency";
 import { toCss } from "../../../utils/zoom";
 import { shelfTag } from "../../../state/for-share/craft-stage-help";
+import { CURRENCY_BARS, TIER_BADGES } from "../../../state/for-share/tier-mark-table";
 import { useShelf } from "../../../state/for-share/shelf-context";
 import { omenNote } from "../../../services/craft-stage/omens";
 import { omenBlock, omenTag as omenTagOf, parseKey } from "../../../services/craft-stage/engine";
@@ -36,28 +37,19 @@ const emit = defineEmits<{ pick: [key: string] }>();
  */
 const nameParts = (s: string): string[] => s.split(/(?<=の)|(?= \()/);
 
-/** 段の札。強さ・エッセンスの段はエンジンの parseKey で読む (骨の種類は鍵そのもの) */
-const BADGE: Record<string, [[string, string], string]> = {
-  greater: [["上級", "Greater"], "text-sky-300"],
-  perfect: [["完全", "Perfect"], "text-amber-300"],
-  "essence:lesser": [["レッサー", "Lesser"], "text-white/60"],
-  "essence:greater": [["グレーター", "Greater"], "text-sky-300"],
-  "essence:perfect": [["パーフェクト", "Perfect"], "text-amber-300"],
-  desecrate_ancient: [["古びた", "Ancient"], "text-sky-300"],
-  desecrate_altered: [["変質", "Altered"], "text-fuchsia-300"],
-};
+/** 段の札。強さ・エッセンスの段はエンジンの parseKey で読む (骨の種類は鍵そのもの)。札の字と色は表 tier-mark-table.ts (U-13d) */
 const badge = computed(() => {
   const p = parseKey(props.k);
   const id = p.type === "currency" ? p.strength : p.type === "essence" ? (p.breach ? "" : `essence:${p.tier}`) : props.k;
-  const b = BADGE[id];
-  return b ? ([id, ...b] as const) : null;
+  const b = TIER_BADGES[id];
+  return b ? ([id, [b.ja, b.en], b.cls] as const) : null;
 });
 /**
  * カレンシーの格の印 = マスの右下の縦の棒: 上級は 2 本、完全は 3 本、ふつうは無し (ゲームの持ち物でなじみのある形。
  * 11-12 オーナー「上級は2縦完全は3縦」)。骨・エッセンスの格には棒の形が無いので字の札のまま。
  * 小さい形 (bare = MOD 一覧の窓の帯) はいつも棒、いつもの棚 (エミュ・木の手の棚) はスイッチ tierBars の下 (U-13d)
  */
-const bars = computed((): number => { if (props.nobadge || props.corner) return 0; const p = parseKey(props.k); return p.type !== "currency" ? 0 : p.strength === "greater" ? 2 : p.strength === "perfect" ? 3 : 0; });
+const bars = computed((): number => { if (props.nobadge || props.corner) return 0; const p = parseKey(props.k); return p.type !== "currency" ? 0 : CURRENCY_BARS[p.strength]; });
 /** 札の印 (上級・完全など) を出しているか */
 const badgeShown = computed(() => !!badge.value && !props.nobadge && !props.corner && !bars.value);
 /** 札に出す名前。印があっても「(上級)」「(完全)」は外さない (U-13b の撤回、2026-11-08 オーナー「アイコンに完全上級ついててもやっぱりカレンシー名に上級完全ほしいみたい」) */

@@ -21,7 +21,6 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
 import { baseNameOf, tr } from "../../../i18n/lang";
 import { runeChipsOf } from "./rune-on";
-import { flag } from "../../../web/release-flags";
 
 /**
  * blank = 何も付いていない素の品 (開いた時はいつもこれ。オーナー 11-12「アイテムカードに何もついてない状態で見たいな話し」)。
@@ -34,12 +33,11 @@ const emit = defineEmits<{ close: [] }>();
 const onBox = ref(false);
 const base = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));
 /**
- * 特殊 MOD (ルーン) のオン / オフ (U-12n、スイッチ runeMix)。オンのルーン 1 つを見る品に差した形にし (エンジンの applyRune)、その MOD を一般の表に混ぜて本当の % で出す。
+ * 特殊 MOD (ルーン) のオン / オフ (U-12n。0.1.845 で本番入り、スイッチ runeMix の古い道は 12-04 に消した)。オンのルーン 1 つを見る品に差した形にし (エンジンの applyRune)、その MOD を一般の表に混ぜて本当の % で出す。
  * カレンシーの札のオンはそのまま (ルーンを足した時に候補へ入るのを見られる)。見る品が替わる・開き直すとオフ
  */
-const runeMix = flag("runeMix");
 const runeOn = ref<string | null>(null);
-const runeChips = computed(() => (runeMix && props.open ? runeChipsOf(s.data.value, base.value) : []));
+const runeChips = computed(() => (props.open ?runeChipsOf(s.data.value, base.value) : []));
 const item = computed(() => (runeOn.value ? runeChips.value.find((c) => c.id === runeOn.value)?.item ?? base.value : base.value));
 function toggleRune(ja: string): void { const c = runeChips.value.find((x) => x.ja === ja); if (c && !c.why) runeOn.value = runeOn.value === c.id ? null : c.id; }
 /** 表の目次のルーンの札に付ける ON / OFF (11-29 オーナー「今MODがあるここにもうONOFFつけたらいいのでは」)。差せるルーンだけ */
@@ -120,8 +118,8 @@ const sh = useHeldShares(() => {
           :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="!!sh.heldCands.value"
           :row-title="sh.rowTitle" :tier-title="sh.tierTitle" :share-title="sh.shareTitle"
           :share-head="sh.shareHead.value" :tone="sh.heldCands.value ? 'sky' : 'amber'" :section-late="sh.sectionLate"
-          :on-of="onBox && boxItem ? boxOnOf : undefined" :folds="folds" :fold-shut="foldShut" :rune-mix="runeMix"
-          :rune-switch="runeMix ? runeSwitch : undefined" :rune-toggle="toggleRune"
+          :on-of="onBox && boxItem ? boxOnOf : undefined" :folds="folds" :fold-shut="foldShut" rune-mix
+          :rune-switch="runeSwitch" :rune-toggle="toggleRune"
         />
       </div>
     </div>
