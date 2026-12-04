@@ -33,6 +33,14 @@ export const TIER_BADGES: Readonly<Record<string, TierBadge>> = {
   "essence:lesser": { group: "エッセンス", ja: "レッサー", en: "Lesser", cls: "text-white/60" },
   "essence:greater": { group: "エッセンス", ja: "グレーター", en: "Greater", cls: "text-sky-300" },
   "essence:perfect": { group: "エッセンス", ja: "パーフェクト", en: "Perfect", cls: "text-amber-300" },
+  /*
+   * レアに 1 つ足す物 (パーフェクトエッセンス・合金・ブリーチ・アビスのエッセンス) の字の札は、段 (パーフェクト) でなく付く MOD の側 = 鍵 side:<側>
+   * (スイッチ shelfSide、U-13d。オーナー 12-04「パーフェクトじゃなくてサフィかプレかのどっちかがいい」「パーフェクトなのレアになった瞬間分かる」)。
+   * 側はデータで決まる (鍵の MOD の種類。12-04 に全 67 ベースで数え、同じベースで同じ名前が両側になる物は 0)。英語は GLOSSARY の狭い所の形。色はステージの側の色。
+   * 上の essence:perfect は側が分からない時とスイッチを閉じた時の札
+   */
+  "side:prefix": { group: "エッセンス", ja: "プレ", en: "Pre", cls: "text-stage-prefix" },
+  "side:suffix": { group: "エッセンス", ja: "サフィ", en: "Suf", cls: "text-stage-suffix" },
   desecrate_ancient: { group: "骨", ja: "古びた", en: "Ancient", cls: "text-sky-300" },
   desecrate_altered: { group: "骨", ja: "変質", en: "Altered", cls: "text-fuchsia-300" },
 };

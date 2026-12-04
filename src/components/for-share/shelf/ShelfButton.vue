@@ -1,7 +1,7 @@
 <!--
   ShelfButton.vue — クラフトステージの棚の 1 つ (2026-09-27、ADR-001)
 
-  アイコン・名前・強さの札 (上級 / 完全 / レッサー / グレーター / パーフェクト / 古びた / 変質)・値段。
+  アイコン・名前・強さの札 (上級 / 完全 / レッサー / グレーター / 古びた / 変質。レアに 1 つ足すエッセンス・合金は付く側 プレ / サフィ、U-13d)・値段。
   カレンシー等は「持つ」(持っている物は金の枠)、お告げは「掛ける」。打てない物は灰色。
   2026-09-28 オーナー:
     「お告げとかオンにした時の挙動とかもゲーム内リスペクトで表示させて」→ 掛けたお告げはゲームの有効化と同じく赤金に脈打って「有効」
@@ -19,6 +19,8 @@ import { displayCurrency } from "../../../state/display-currency";
 import { toCss } from "../../../utils/zoom";
 import { shelfTag } from "../../../state/for-share/craft-stage-help";
 import { CURRENCY_BARS, TIER_BADGES } from "../../../state/for-share/tier-mark-table";
+import { essenceTarget } from "../../../services/craft-stage/apply-essence";
+import { flag } from "../../../web/release-flags";
 import { useShelf } from "../../../state/for-share/shelf-context";
 import { omenNote } from "../../../services/craft-stage/omens";
 import { omenBlock, omenTag as omenTagOf, parseKey } from "../../../services/craft-stage/engine";
@@ -40,6 +42,14 @@ const nameParts = (s: string): string[] => s.split(/(?<=の)|(?= \()/);
 /** 段の札。強さ・エッセンスの段はエンジンの parseKey で読む (骨の種類は鍵そのもの)。札の字と色は表 tier-mark-table.ts (U-13d) */
 const badge = computed(() => {
   const p = parseKey(props.k);
+  // レアに 1 つ足す物 (パーフェクト・合金・ブリーチ・アビス = 鍵の段が perfect) は段でなく付く MOD の側 (スイッチ shelfSide、U-13d)。
+  // 側は棚の品で引く (ブリーチは品で MOD が決まる)、品が無ければ鍵の MOD の種類。どちらも分からない時は前の札のまま
+  if (p.type === "essence" && p.tier === "perfect" && flag("shelfSide")) {
+    const data = shelf.data.value, item = shelf.item.value;
+    const side = data ? ((item ? essenceTarget(data, item, props.k)?.side : null) ?? (p.modId ? data.mods.get(p.modId)?.type : null)) : null;
+    const s = side === "prefix" || side === "suffix" ? TIER_BADGES[`side:${side}`] : null;
+    if (s) return [`side:${side}`, [s.ja, s.en], s.cls] as const;
+  }
   const id = p.type === "currency" ? p.strength : p.type === "essence" ? (p.breach ? "" : `essence:${p.tier}`) : props.k;
   const b = TIER_BADGES[id];
   return b ? ([id, [b.ja, b.en], b.cls] as const) : null;
