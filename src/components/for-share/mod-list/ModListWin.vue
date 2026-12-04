@@ -67,7 +67,8 @@ function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)
 const canUse = (k: string): boolean => { const d = s.data.value, it = item.value; return !!d && !!it && useReason(d, it, k, []) === null; };
 // 開くたびに素の品 (startBox なら箱の品)・オフから。品が替わった時もオフ (前の品でオンにした物を持ち越さない)
 watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); runeOn.value = []; });
-watch(base, () => { off(); runeOn.value = []; });
+// 品の中身で見る (U-12e): 幅を変えると親が同じ品を作り直して渡すので、物の入れ替わりで見るとオンが消えていた (12-04、後でやるの表 11 ⑨)
+watch(() => (base.value ? JSON.stringify(base.value) : ""), () => { off(); runeOn.value = []; });
 
 /**
  * 帯に並べる種類 = MOD をランダムで付ける挙動の物だけ: 変成・増強・王者・高貴・カオス (それぞれの格) と冒涜 (骨)。
