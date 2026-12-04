@@ -107,13 +107,24 @@ function oddCol(d: TreeDoc, id: string, keep: string, keys: ReadonlyMap<string, 
   if (!holes.length) return false;
   if (handLevels(d, id, true).length < handLevels(d, keep, true).length) return true;
   if (!keys) return false;
-  const front = subtree(d, keep);
+  const front = subtree(d, keep), own = new Set(subtree(d, id)), byKey = keyIds(keys);
   return holes.some((u) => {
     const k = keys.get(u);
     if (k == null) return false;
     const mates = front.filter((x) => keys.get(x) === k);
-    return !mates.length || mates.some((x) => !undecided(d, x));
+    if (mates.length && mates.every((x) => undecided(d, x))) return false;
+    // (穴 a、12-05) 列の外に同じ鍵の未設定の箱がある穴は数えない = そこへ置けば写る (224 本の 5 列: 穴は下の段の別の重ねの裏で、表がまだ未設定)
+    return !(byKey.get(k) ?? []).some((x) => !own.has(x) && undecided(d, x));
   });
+}
+const keyMemo = new WeakMap<ReadonlyMap<string, string | null>, Map<string, string[]>>();
+function keyIds(keys: ReadonlyMap<string, string | null>): Map<string, string[]> {
+  let m = keyMemo.get(keys);
+  if (m) return m;
+  m = new Map();
+  for (const [id, k] of keys) if (k != null) m.set(k, [...(m.get(k) ?? []), id]);
+  keyMemo.set(keys, m);
+  return m;
 }
 
 /** (④) 兄弟の畳みを使うか (スイッチ foldFracChaos の間。チュートリアルのコースの中は畳まない = 画面が setStackOff で渡す) */
