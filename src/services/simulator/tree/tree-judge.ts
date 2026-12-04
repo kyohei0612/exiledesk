@@ -424,7 +424,9 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
   const lvOf = (id: string): string | null => lvPart(doc.boxes[id]?.junkKey);
   // 比べるのは枠の削減の手のお告げで消える側の MOD だけ (tree-whittle-pre と同じ)
   // 削減の手は枠の組の手 (手の無い兄弟の枠も、tree-whittle-scene の frameHandOf)
-  const lvFits = (item: StageItem, aimed: ReadonlySet<string>, to: string): boolean => { const c = lvOf(to); if (!c) return true; const w = whittleCompare(data, doc, frameHandOf(doc, to), aimed, item); return lvClassOf(item, w.miss, w.side) === c; };
+  // 答えは品・☑・枠で決まるので、この判定の 1 回の中は覚える (配置 fr と同じく木を変えない間。削減の木の整理が同じ箱数の木の約 3 倍だった、12-04 chaos-cut #6)
+  const lvMemo = new Map<unknown, WeakMap<StageItem, WeakMap<ReadonlySet<string>, string | null>>>();
+  const lvFits = (item: StageItem, aimed: ReadonlySet<string>, to: string): boolean => { const c = lvOf(to); if (!c) return true; const h = frameHandOf(doc, to); let a = lvMemo.get(h); if (!a) lvMemo.set(h, (a = new WeakMap())); let b = a.get(item); if (!b) a.set(item, (b = new WeakMap())); let r = b.get(aimed); if (r === undefined) { const w = whittleCompare(data, doc, h, aimed, item); b.set(aimed, (r = lvClassOf(item, w.miss, w.side))); } return r === c; };
   return {
     contents,
     playsAt(from, to) {
