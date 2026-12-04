@@ -134,7 +134,9 @@ export function goneOf(data: PatchData, item: StageItem, currency: string, omens
   if (!m) GONE.set(data, (m = new Map()));
   // 削減の手か・消える側は木のほかの所と同じ見方 (isWhittleHand・handWhittleSide = エンジンに渡すお告げで見る)
   const whittle = isWhittleHand({ omens }) && wanted.length > 0;
-  const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : []), ...(whittle && goal ? ["g:" + goal.targets.map((t) => JSON.stringify(t)).join(",")] : []), ...(whittle && goal?.stones ? ["st:" + goal.stones.targets.map((t) => JSON.stringify(t)).join(",")] : [])].join("|");
+  // 冒涜の印 d も鍵に (光のお告げの消去は冒涜の MOD だけを消すので、同じ MOD・段でもどれが冒涜かで答えが違う。前は鍵に無く、
+  // 混沌耐性が冒涜だった品の答えを雷耐性が冒涜の品に使い、残る混沌耐性の ☑ が外れになって止まった = r/s0hIXAlm の 13 段目、hand D4)
+  const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}${x.desecrated ? "d" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : []), ...(whittle && goal ? ["g:" + goal.targets.map((t) => JSON.stringify(t)).join(",")] : []), ...(whittle && goal?.stones ? ["st:" + goal.stones.targets.map((t) => JSON.stringify(t)).join(",")] : [])].join("|");
   if (m.has(key)) return m.get(key)!;
   const mods = [...item.prefixes, ...item.suffixes], ids = new Set(mods.map((x) => x.modId)), miss = missAims(data, wanted);
   // 外れか = 外れの式 (tree-miss の isMissMod、当たり方はエンジンの aimHits の sameText)
