@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 155 (印 143・口 6・表 6)。印のある行 149・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 1 か所 1 種類**
+- 紙の行 155 (印 143・口 6・表 6)。印のある行 149・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -106,7 +106,7 @@
 | D-39k | 印 | src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:VIEW_KEY・src/web/release-flags.ts:RELEASED |
 | D-40 | 印 | src/views/daily/daily-skin.css:<style> |
 | D-40b | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-skin.css:<style> |
-| D-40c | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/daily/DailyPlay.vue:more・src/views/daily/DailyPlayBar.vue:emit ほか 13 |
+| D-40c | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/daily/DailyPlay.vue:more・src/views/daily/DailyPlayBar.vue:emit ほか 15 |
 | D-41 | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/daily-aims.ts:(頭)・src/views/daily/daily-skin.css:<style>・src/views/simulator/tree/use-tree-run.ts:TreeRunRig |
 | D-50 | 印 | scripts/_daily-roll-entry.ts:Verify・server/live/src/daily/api.ts:rankSql・src/views/daily/DailyRank.vue:courseOpen・src/views/daily/DailyRank.vue:<template>・src/views/daily/DailyTurnout.vue:props ほか 3 |
 | D-50b | 印 | scripts/dev-daily-api.mjs:yt・server/live/src/daily/api.ts:dailyRecipe・src/views/daily/DailyPage.vue:maint・src/views/daily/DailyPage.vue:yTopic・src/views/daily/DailyPage.vue:<template> ほか 8 |
@@ -173,4 +173,4 @@
 
 ## コードだけ (紙に無い行の名前)
 
-- D-3 — server/web/daily-card.js:3 ((頭))
+- 無し
