@@ -8,7 +8,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { MAX_IMAGES, imagesFromClipboard, shrinkImage, type PickedImage } from "./feedback-images";
 import { WEB_API_BASE } from "./config";
 import { track } from "./track";
-import { scenePage } from "./feedback-scene";
+import { scenePage, treeScene as treeSceneOf } from "./feedback-scene";
 import { sendFeedback, webUid } from "./feedback-send";
 import { tr } from "../i18n/lang";
 import ModalShell from "../components/ui/ModalShell.vue";
@@ -67,8 +67,8 @@ watch(() => [props.open, props.prefill] as const, ([v, p]) => {
   }, () => {});
 }, { immediate: true });
 
-/** 窓の下の一言を木の言い方にする画面 (シミュ・デイリー) */
-const treeScene = computed(() => props.open && ["sim", "daily"].includes(scenePage()));
+/** 窓の下の一言を木の言い方にする画面 (シミュ・デイリー。表 feedback-scene-table.ts の tree、U-05e) */
+const treeScene = computed(() => props.open && treeSceneOf(scenePage()));
 
 async function send(): Promise<void> {
   if (!canSend.value) return;

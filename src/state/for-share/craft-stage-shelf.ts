@@ -20,6 +20,7 @@ import { runeCategoryOf, runeKeys, runeNameOf } from "../../services/craft-stage
 import { runeArt } from "../../components/art/rune-art";
 import { marketStore } from "../market-store";
 import { lang, tr } from "../../i18n/lang";
+import type { OrbKind } from "./shelf-band-table";
 
 type Named = Record<string, { en: string; ja: string }>;
 const KEYS = PRICE_KEYS as unknown as { currency: Named; bones: Named; omens: Named };
@@ -27,8 +28,8 @@ const ESS: Named = ESSENCE_KEYS;
 
 interface ShelfGroup { kind: string; label: string; keys: string[] }
 
-/** オーブと、MOD を足し引きしない物 */
-export const ORBS: ShelfGroup[] = [
+/** オーブと、MOD を足し引きしない物 (種類 kind は shelf-band-table.ts の ORB_KINDS。足すと帯の表 BAND_RULES に答えを書くまで型が通らない、U-12e) */
+export const ORBS: (ShelfGroup & { kind: OrbKind })[] = [
   // label は英語の画面に切り替えた時も変わるように getter (2026-10-10 英語版)
   { kind: "transmute", get label() { return tr("変成", "Transmutation"); }, keys: ["transmute", "transmute_greater", "transmute_perfect"] },
   { kind: "augment", get label() { return tr("増強", "Augmentation"); }, keys: ["augment", "augment_greater", "augment_perfect"] },

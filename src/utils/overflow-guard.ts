@@ -1,5 +1,5 @@
 /**
- * overflow-guard.ts — 開発版だけ: 画面の横幅からはみ出した物を見つけて赤い枠と console.warn で知らせる (2026-10-13)
+ * overflow-guard.ts — 開発版だけ: 画面の横幅からはみ出した物を見つけて赤い枠と console.warn で知らせる (2026-10-13) (shared-ui U-43・U-44・U-80)
  *
  * スマホの Web 版は横を overflow-x: clip で切っているので、はみ出した所は黙って見切れる (要望 ea383d1e の発現の候補)。
  * オーナー「崩れない設計にするべき」→ 作っている時に気付けるように。横に送る箱 (overflow-x: auto など) の中と、印 [data-overflow-ok] を付けた所の中は数えない。

@@ -16,8 +16,7 @@ import { unpackJson } from "../services/craft-stage/share";
 import { aimLabel, ESSENCE_KEYS, PRICE_KEYS, tierIndexOf } from "../services/craft-stage/engine";
 import type { Aim, Hand } from "../services/simulator/tree/tree-model";
 import type { RecipePick } from "../services/simulator/tree/tree-recipe-v1";
-
-type ScenePage = "emu" | "sim" | "daily" | "routes" | "tutorial" | "recipes" | "skins";
+import { emuScene, SCENE_RULES, treeScene, type ScenePage } from "./feedback-scene-table";
 type DailyState = "playing" | "submitted" | "gaveUp" | "timeUp" | "notYet";
 type Scene = {
   page: ScenePage;
@@ -50,8 +49,8 @@ export function scenePage(): ScenePage {
   return "emu";
 }
 
-/** エミュの欄 (base・item・hand・今のアイテムのまとめ) を付ける画面 */
-export const emuScene = (p: ScenePage): boolean => p === "emu" || p === "routes";
+/** エミュの欄 (base・item・hand・今のアイテムのまとめ) を付ける画面・木のまとめを付ける画面 (答えの正は表 feedback-scene-table.ts の SCENE_RULES、段 3) */
+export { emuScene, treeScene };
 
 type PackedTree = { base?: string; itemLevel?: number; memoAims?: Aim[]; picks?: RecipePick[] };
 /** 作りかけの木を開く (無い・大きすぎる・読めない時は null) */
@@ -98,13 +97,13 @@ const DAILY_VIEW_JA: Record<string, string> = { list: "一覧", detail: "お題"
 /** 送った画面とそのまとめ (本文の行)。エミュはエミュのまとめ (今どおり) */
 export async function sceneNow(): Promise<{ scene: Scene; summaryJa: string[] }> {
   const page = scenePage();
-  if (page !== "sim" && page !== "daily") {
+  if (!treeScene(page)) {
     let summaryJa: string[] = [];
     try { summaryJa = emuScene(page) ? feedbackSummaryJa() : []; } catch { /* まとめが作れなくても送れる */ }
     return { scene: { page }, summaryJa };
   }
   const out: string[] = [];
-  const daily = page === "daily" ? await dailyOf().catch(() => undefined) : undefined;
+  const daily = SCENE_RULES[page].daily ? await dailyOf().catch(() => undefined) : undefined;
   if (daily) {
     const day = daily.topicId ? `お題 ${daily.topicId.slice(1)}` : "";
     out.push(`デイリー: ${[DAILY_VIEW_JA[daily.view] ?? daily.view, day, daily.state ? DAILY_STATE_JA[daily.state] : "", daily.minutes != null && daily.state === "playing" ? `始めて ${daily.minutes} 分` : ""].filter(Boolean).join(" · ")}`);

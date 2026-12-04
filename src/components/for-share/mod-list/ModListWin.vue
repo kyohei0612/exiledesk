@@ -16,6 +16,7 @@ import { heldOmensOf } from "../shelf/held-omens";
 import { useHeldShares } from "./use-held-shares";
 import { ORBS, bonesFor, iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { provideShelf } from "../../../state/for-share/shelf-context";
+import { boneOutOfBand, inBand } from "../../../state/for-share/shelf-band-table";
 import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
 import { baseNameOf, tr } from "../../../i18n/lang";
@@ -59,14 +60,14 @@ watch(base, () => { off(); runeOn.value = null; });
  * エッセンスは確定で付くだけなので出さない、錬金 (木の棚から外した)・神・フラクチャー・消去・品質なども出さない
  * (オーナー 11-12「MODランダムで付ける系の挙動の奴のみでいいんじゃねっておもうんだよな」「王者もいれておｋ」)。
  * 棚の種類 (ORBS の kind) の名前で決める: エンジンに「ランダムで付ける手」だけを返す口が無い (木の effectOf は錬金・神も付ける側に入る)
+ * 答えの正は表 state/for-share/shelf-band-table.ts の BAND_RULES・BAND_BONE_OUT (段 3、12-04)
  */
-const BAND = new Set(["transmute", "augment", "regal", "exalt", "chaos"]);
 /** 帯の札 (いつも同じ場所に同じ並び: オーブ → 骨)。今の品に打てない物も場所は残し、薄くして押せない (canUse) */
 const chips = computed((): string[] => {
   const it = item.value;
   if (!s.data.value || !it) return [];
-  // 噛み切られた骨 (アイテムレベル 64 以下だけの物) は帯に出さない (11-12 オーナー、88 の問い「帯から外す / 薄いまま置く」に「ア」= 外す)
-  return [...ORBS.filter((g) => BAND.has(g.kind)).flatMap((g) => g.keys), ...bonesFor(it).filter((k) => k !== "desecrate_gnawed")].filter((k) => !props.hidden?.(k, it));
+  // 噛み切られた骨 (アイテムレベル 64 以下だけの物) は帯に出さない (11-12 オーナー、88 の問い「帯から外す / 薄いまま置く」に「ア」= 外す。表の BAND_BONE_OUT)
+  return [...ORBS.filter((g) => inBand(g.kind)).flatMap((g) => g.keys), ...bonesFor(it).filter((k) => !boneOutOfBand(k))].filter((k) => !props.hidden?.(k, it));
 });
 /** オンの物に掛けられるお告げ (エミュ・木の手の窓と同じ入口。帯に出さない物は除く)。掛けられない物を押せなくするのは札の側 (エンジンの omenBlock) */
 const omenChips = computed(() => (on.value ? heldOmensOf(on.value).filter((o) => !props.hidden?.(o, item.value)) : []));

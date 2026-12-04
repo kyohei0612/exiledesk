@@ -1,5 +1,5 @@
 /**
- * release-flags-list.ts — スイッチの名前 → 中身の表 (release-flags.ts から分けた、11-21。1 ファイル 500 行まで G-26d)。
+ * release-flags-list.ts — スイッチの名前 → 中身の表 (release-flags.ts から分けた、11-21。1 ファイル 500 行まで G-26d)。 (shared-ui U-70)
  * 使い方・本番の表 RELEASED・flag() は release-flags.ts。名前はここに 1 行足して `flag("名前")` で読む (`as Flag` で渡さない)。
  */
 

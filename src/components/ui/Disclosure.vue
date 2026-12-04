@@ -1,5 +1,5 @@
 <!--
-  Disclosure.vue — 開く / たたむ のボタン (2026-10-10 動きの揃え 3)。エミュレーターが原点:
+  Disclosure.vue — 開く / たたむ のボタン (2026-10-10 動きの揃え 3)。エミュレーターが原点: (shared-ui U-30)
   BaseCardGrid の「もっと見る (あと N)」(中で送らない、g-plain の中央の文字ボタン) と StageModList の見出しの畳み (chevron の Icon)。
 
   言葉は 3 つだけ (閉じている時 / 開いている時):
