@@ -1,4 +1,8 @@
 {
+  "0.1.866": [
+    "Spam Simulator luck shares now have a posting limit from the same connection (20 per 10 minutes)",
+    "Internal rule cleanup (no change to the look or the calculations)"
+  ],
   "0.1.865": [
     "Simulator: placing or removing a step on a large tree is now about twice as fast",
     "Daily: the Japanese wording of the elemental resistance challenge now matches the English \"at this tier or better\""

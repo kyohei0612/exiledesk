@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.866",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スパムシミュレーターの運試しのシェアに、同じ所からの連投の制限 (10 分に 20 本) を足しました",
+    "en": "Spam Simulator luck shares now have a posting limit from the same connection (20 per 10 minutes)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "中の決まりの整理をしました (見た目と計算は変わりません)",
+    "en": "Internal rule cleanup (no change to the look or the calculations)"
+   }
+  ]
+ },
+ {
   "v": "0.1.865",
   "date": "2026-12-04",
   "items": [
@@ -1022,36 +1040,6 @@
     "area": "",
     "text": "シミュレーターの完成形の MOD 一覧で、付け方を選んだ後も段の表が開いたままだったのを、エミュと同じく閉じるように揃えた",
     "en": "In the Simulator final-item mod list, the tier list now closes after you pick how to add a mod, the same as in the Emulator"
-   }
-  ]
- },
- {
-  "v": "0.1.826",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの始め方を選ぶ画面で、完成形のカードにシミュレーターで組んでいた別の装備が出ることがあったのを直した",
-    "en": "Fixed the start screen of the daily challenge sometimes showing a different item you had built in the Simulator instead of the day's target"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの「未設定」の一覧で、長い説明の文が次の行に重なって読めなかったのを直した",
-    "en": "Fixed long explanations in the Simulator tree's list of unset steps overlapping the next line"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーをすぐ離れると、組んでいた木が後からほかの画面 (デイリーなど) に入り込むことがあったのを直した",
-    "en": "Fixed a tree you were building in the Simulator sometimes showing up on another screen (such as the daily challenge) after you quickly left the tree"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで大きなツリーを提出すると黙って届かなかったのを直し、1MB まで出せるようにした (超える時は大きすぎると出る)",
-    "en": "Fixed large trees silently failing to submit in the daily challenge. Trees up to 1 MB can now be submitted, and a message shows when a tree is too big"
    }
   ]
  }
