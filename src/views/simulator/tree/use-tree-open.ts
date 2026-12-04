@@ -13,7 +13,8 @@ import { checkOldSame, takeRenewed } from "./tree-old-same";
 import { staleAnnulOuts } from "./tree-stale-outs";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、run F6) */
-import { treeLoading, treeWaitTurn } from "./tree-loading";
+import { treeLoading, treeRenewing, treeWaitTurn } from "./tree-loading";
+import { flag } from "../../../web/release-flags";
 import { watch } from "vue";
 import { guideOn, settling } from "../../../utils/phone-pc-view";
 export { treeLoading };
@@ -49,7 +50,7 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
   const no = ++openNo;
   quitWait?.(); // 前の木が縦の案内の間で待っていたら捨てる
   openFrom ??= doc.value;
-  treeLoading.value = true; start();
+  treeLoading.value = true; treeRenewing.value = fresh && flag("renewCover"); start();
   let done: TreeDoc | null = null;
   try {
     await frames2();
@@ -73,7 +74,7 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
     if (done) markDailyPast(tree, done, !past);
   } finally {
     if (no === openNo) {
-      doc.value = openFrom!; openFrom = null; treeLoading.value = false;
+      doc.value = openFrom!; openFrom = null; treeLoading.value = false; treeRenewing.value = false;
       if (done) put(done);
       // (スイッチ recipeFrozen、S-104g ⑥) 古い写しのまま開いた木は、裏で 1 回組み直して差が無ければ古いレシピの印を出さない
       if (done?.oldBuilt && !fresh) void checkOldSame(data, tree, doc);
