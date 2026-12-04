@@ -6,11 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| MOD 一覧の窓のルーンの ON をソケットの数まで (オーナー 12-04 見た目「ア」、U-12n、スイッチ runeMulti を RELEASED へ) | f90a9937b | MOD 一覧で、ルーンをソケットの数まで (手袋ならカトラの陰鬱とコルの狩りの 2 つ) 一緒に ON にできるようにしました | In the Mod List, you can now turn on runes up to the item's socket count together (on gloves, both Katla's Gloom and Kolr's Hunt) |
-| デイリーの完成形のカードの並び (オーナー 12-04 見た目「ア」、D-37e・D-37l、スイッチなし) | 1017e629f | デイリーのお題・始め方の画面の完成形のカードで、プレフィックスとサフィックスの並びが逆になっていたのを直しました | Fixed the prefix and suffix order being swapped on the target item card in the Daily challenge |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+
+済み (2026-12-04、v0.1.872、最終チェック長、オーナー 12-04「強制ポップでおｋ」・whittleTieAll は「おｋ アで」、ブラック 263): release 0c2acd16b = スイッチ 1 つを RELEASED へ — 削減のお告げの比べる札を一番低い MOD レベルの残したい MOD 全部に (3 つ以上は「1/n で消える」) box G16b (whittleTieAll、1dfbadca9・f2b454100・5f0e00b6a・94b00ce6d)。runeMulti (f90a9937b・6ba534cf1、MOD 一覧のルーンをソケット数まで U-12n) はこの版で本番に。スイッチ無し: デイリーの完成形のカードの P/S D-37e (1017e629f)・木の簡略表示 20% → 10% I21 (1c114ac86・e76e6cacb)。紙と見張り (05b55c6bb・46f77b590)。stackSibOnly は開発版だけのまま (1460 で点くスイッチ 43 = RELEASED 43)。強制更新 U-35 = public/force.txt `20 0.1.872`。見張り: 速さ R-06b 通過 (ブリーチ 4.61 秒・手の差 587 ms)・開き直し R-06c 33 本同じ・結果の動き R-06d 39 本動いた 0・出す前の入口 U-88 止め 0 知らせ 1 (印の数え)・見た目 × 0 / 60 (JS エラー 0)。本番の入口 web-CVhuF8qY.js に 0.1.872・JS のエラー 0・/force.txt 20 0.1.872。更新内容 日英 4 行
 
 済み (2026-12-04、v0.1.871、最終チェック長、オーナー 12-04「1.2だけどまずはきょうせいぽっぷでだして」「ア」、ブラック 263): release 4d4dcca6d・ba0633f13 = RELEASED の足しなし (stackSibOnly は開発版だけのまま、1460 で点くスイッチ 41 = RELEASED 41)。重ねの裏の空箱で外れの箱が隠れ要確認から進めない S-142p・S-201f (2907bf1eb)・スマホのエミュの × ・戻す 44px M-70 (b80fb8c10・d184c0a79)・デイリーの「ほか n 人」24px D-50f (fc891967b)・動きを減らす設定で縮める文がはみ出す U-42 (0d36d79cc)・重ねのいとこの列 stackSibOnly (b76165c36、開発版だけ)・見張りと紙 (33b322cb9・63f1856d7・fd3a934cc・1304a3519・ac6107c7d・51009fa55・b38c9c9b8・ebb1cbf16・3c67c225c・ab1c4b61b・32b95708d・fe2a576ff)。強制更新 U-35 = public/force.txt `19 0.1.871`。見た目の見張りは 1 回目 × 8 (場面 Q の待ち、fe2a576ff で直し)・2 回目 × 1 (場面 M の cardFit、0d36d79cc で直し)・3 回目 × 0 / 58 (JS エラー 0)。本番 v0.1.871・JS のエラー 0・/force.txt 19 0.1.871。返事 R-20 ea0d6afb・e5cb3f11 (reply.txt・KV・deploy:signal)。更新内容 日英 4 行
 
