@@ -480,6 +480,12 @@ table th {
     animation-duration: 0.01ms !important;
     transition-duration: var(--exile-motion-fast) !important;
   }
+  /* 上の 80ms は transition-property の初期値 all と組むので、字の大きさまで 80ms かけて変わる。縮める文 (v-fit-text、U-42) は字を戻した直後に測るので、
+     途中の小さい字で「入る」と見て、伸びきった後のはみ出しが残る (12-04 見張り U-87 の場面 M: スマホ 390 の暗黙 6〜8% が 13px のまま 54 px、▲ に重なる)。
+     縮める文とその中身は色・枠・透けだけ動かす */
+  [data-fit-off], [data-fit-off] * {
+    transition-property: color, background-color, border-color, opacity, box-shadow !important;
+  }
 }
 
 /* ============================================================
