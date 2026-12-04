@@ -47,6 +47,7 @@ import { wayName } from "./tree-attach";
 import { simOp } from "../../../web/track";
 import TreeTierBulk from "./TreeTierBulk.vue";
 import { useEleFold } from "./use-ele-fold";
+import TreeGoalModList from "./TreeGoalModList.vue";
 const tierOpen = ref(false);
 /** 段の行のボタンを「付ける」1 つに (S-10b) */
 
@@ -322,6 +323,8 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
     <div v-else data-tree-goal-mods class="flex min-h-0 min-w-0 items-start gap-4 max-[106.25rem]:flex-col max-[106.25rem]:items-stretch">
       <div class="min-w-0 flex-1"><ModTable overlay :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn" :max-level="ilvlCap">
         <!-- いずれかの元素耐性 (S-10h ①): 段の選び 1 つと「付ける ▾」(1 つ / 2 つ / 3 つ / 外す) だけ (11-16 オーナー「付けるボタンとティアボタンのみでおk」) -->
+        <!-- 目次のエッセンスの右に「MOD 一覧」(start E17、スイッチ goalModList。オーナー 12-04) -->
+        <template v-if="flag('goalModList')" #toc-extra><TreeGoalModList /></template>
         <template #fold-tier>
           <TreeEleAnyPick :ef="ef" />
         </template>
