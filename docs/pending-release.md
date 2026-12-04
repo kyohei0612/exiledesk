@@ -10,6 +10,8 @@
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
 
+済み (2026-12-04、v0.1.865、最終チェック長、オーナー 12-04 朝「ア」、ブラック 262): release 4a07f3ab3 = シミュの大きな木の重さのスイッチ 6 つを RELEASED へ (tidyQuick・chipOnce 5934a742b / lineAstar・lineWorker・flowInPlace・oldOnce a79569358、as Flag を外した。oldOnce は 1460 で古いレシピ r/s0hIXAlm の最初の手の窓 2.55 秒・JS のエラー 0 を見てから入れた)・古い道のスイッチ 12 個の片付け (シミュ 6・デイリー 5・エミュ tabFresh)・デイリーの「段以上で完成」→「そのティア以上で完成」(2d04a9bdd)。見張り: 速さ R-06b 通過 (ブリーチ 4.46 秒・手の差 551 ms)・開き直し R-06c 同じ・結果の動き R-06d 動いた 0。更新内容 日英 2 行
+
 済み (2026-12-04、v0.1.864、最終チェック長、オーナー 12-04 未明「一旦出し切っておk」、ブラック 262): release eeff28b72 = スイッチ 8 つを RELEASED へ (simLeftSmall・fracMarkTitle 258b28b80・4de9e39c0 / orAimSample 715c5da3a / sameBoxWord・runSumTight 0c64fa4fc / copyRowAlign da9e008f4 / fluxOnly 29574a127・eleNoFlux)・デイリーのクラフトボックスの投稿の断り D-20d を外す (f79a69bab、サーバー server/live を Web の前に出した)・シミュの決まりの機械管理 (動きは同じ) と片付け。FLAGS に 6 行、as Flag を外した。更新内容 日英 3 行
 
 済み (2026-12-03、v0.1.863、オーナー 12-03 夜「だそうか？」、ブラック 262): release bfbee0c94 = シミュの木の低ティアの箱 (要望 8ae7e05d、スイッチ lowTierNet を RELEASED へ、S-33g ⑤⑨ G12b、7964d0c87・1a272f21c・44db5fcc1・f48d6e3a1・ab9ea865e)・エッセンス + フラックスの混沌耐性を完成形に (スイッチ essChaosHit を RELEASED へ、S-31h ⑦、7964d0c87・03c32d803・e40b054ab)。as Flag を外した。更新内容 日英 1 行。web の Version 73ad39bc、本番の入口 web-Bezn7cd4.js に 0.1.863。
