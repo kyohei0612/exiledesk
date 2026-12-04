@@ -10,7 +10,7 @@ import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { useTree } from "../simulator/tree/use-tree";
 import { startFromWords } from "../simulator/tree/tree-names";
-import { tierRankLabel } from "../../services/craft-stage/engine";
+import { craftedKindOf, tierRankLabel } from "../../services/craft-stage/engine";
 import { craftStage as s } from "../../state/craft-stage";
 import STAT_ORDER from "../../data/stat-order.json";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
@@ -65,8 +65,9 @@ const SHORT: Record<StartFrom, { title: [string, string]; sub: [string, string] 
   four: { title: ["ベースから", "From the base"], sub: ["MOD の無い品から始める。フラクチャーは選んだ MOD が必ず付き、費用はここまでに使った物全部を 3 回に 1 回成功 (33%) として数える", "Start with no mods. Fracturing always fixes the chosen mod; everything spent up to it counts as 1 success in 3 tries (33%)"] },
 };
 /**
- * 2 段目の MOD の行はカードと同じ並び (D-37l、11-09 夜オーナー「完成と並びが一致しない」)。カード (StageItemCard の rowGroup 無し) の並べ方の写し:
- * 説明文の表の順 (stat-order.json)、表に無い MOD があればプレ → サフィで分ける (お題の狙いに冒涜は無い)。カードに無い狙いは後ろへ
+ * 2 段目の MOD の行はカードと同じ並び (D-37l、11-09 夜オーナー「完成と並びが一致しない」)。カード (StageItemCard の rowGroup = null、シミュの完成形と同じ) の並べ方の写し:
+ * 全部プレ → 全部サフィ、各側の中は ふつう → エッセンス・合金、その中は説明文の表の順 (stat-order.json)、同じなら modId (お題の狙いに冒涜は無い)。カードに無い狙いは後ろへ
+ * (12-04 オーナー「なぜかプレフィックスとサフィックス逆転してる」= 前は rowGroup 無しの説明文の順でサフィが上に来ていた)
  */
 const ordered = computed<readonly DailyAim[]>(() => {
   const c = card.value, d = s.data.value;
@@ -74,10 +75,10 @@ const ordered = computed<readonly DailyAim[]>(() => {
   const rows = [...c.prefixes.map((m) => ({ m, suf: 0 })), ...c.suffixes.map((m) => ({ m, suf: 1 }))].map((r, i) => {
     const em = d?.mods.get(r.m.modId);
     const st = (r.m as { stats?: string[] }).stats?.[0] ?? (em?.tiers?.[0] as { stats?: string[] } | undefined)?.stats?.[0];
-    return { ...r, i, ord: st != null ? (STAT_ORDER as Record<string, number>)[st] ?? 1e9 : 1e9 };
+    const craft = r.m.crafted || (d && craftedKindOf(d, r.m)) ? 1 : 0;
+    return { ...r, i, craft, ord: st != null ? (STAT_ORDER as Record<string, number>)[st] ?? 1e9 : 1e9 };
   });
-  const bySide = rows.some((r) => r.ord >= 1e9);
-  rows.sort((x, y) => (bySide ? x.suf - y.suf : 0) || x.ord - y.ord || x.i - y.i);
+  rows.sort((x, y) => x.suf - y.suf || x.craft - y.craft || x.ord - y.ord || (x.m.modId < y.m.modId ? -1 : x.m.modId > y.m.modId ? 1 : 0) || x.i - y.i);
   const rank = new Map(rows.map((r, k) => [r.m.modId, k] as const));
   const at = (a: DailyAim): number => rank.get(a.modId) ?? rows.length + props.aims.indexOf(a);
   return [...props.aims].sort((x, y) => at(x) - at(y));
@@ -107,7 +108,7 @@ watch(peek, (id) => {
     <div class="daily-frac-body">
       <!-- 完成形のカード (両方の段で同じ、D-37l) -->
       <div class="daily-frac-card" data-daily-frac-card>
-        <StageItemCard v-if="card" :item="card" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="400" compact tier-at-least :row-tags="cardTags" />
+        <StageItemCard v-if="card" :row-group="null" :item="card" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="400" compact tier-at-least :row-tags="cardTags" />
         <p v-else class="text-[14px] opacity-70">{{ tr("読み込み中", "Loading") }}</p>
         <DailyRuneLine v-if="card" :base="base" :ilvl="ilvl" :aims="aims" />
         <DailyEssNote v-if="card" :day="day" :quality="quality" style="max-width: 400px" />

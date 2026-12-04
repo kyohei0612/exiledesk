@@ -53,7 +53,8 @@ const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.fin
 
 <template>
   <div data-daily-aim-card class="daily-aim-card">
-    <StageItemCard v-if="item" :item="item" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="width ?? (phone ? 340 : 400)" compact tier-at-least :row-tags="eleTags" />
+    <!-- 並びはシミュの完成形と同じ 全部プレ → 全部サフィ (row-group を渡す。渡さないとゲームの説明文の順でサフィが上に来る、オーナー 12-04「プレフィックスとサフィックス逆転してる」D-37e) -->
+    <StageItemCard v-if="item" :row-group="null" :item="item" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="width ?? (phone ? 340 : 400)" compact tier-at-least :row-tags="eleTags" />
     <p v-else class="text-[14px] opacity-70">{{ tr("読み込み中", "Loading") }}</p>
     <DailyRuneLine v-if="item" :base="base" :ilvl="ilvl" :aims="aims" />
     <DailyEssNote v-if="essNote && item" :day="day" :quality="quality" :style="{ width: '100%', maxWidth: `${width ?? (phone ? 340 : 400)}px` }" />

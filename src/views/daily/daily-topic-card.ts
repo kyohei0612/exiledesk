@@ -33,7 +33,9 @@ export function topicCard(data: PatchData, base: string, ilvl: number, aims: Rea
     const raw = (a.ja || a.en || "").replace(/\s+/g, " ").trim();
     const t = (any && !a.anyEle && anyEleMod(data, a.modId) ? eleAnyText(raw) : raw).slice(0, 120);
     return t ? { s, g: `${s}${a.tier}${a.tier === 1 ? "" : " 以上"}`, t } : null;
-  }).filter((x): x is TopicCard["r"][number] => !!x);
+  }).filter((x): x is TopicCard["r"][number] => !!x)
+    // 画面の完成形のカードと同じく全部プレ → 全部サフィ (各側の中はお題の狙いの順のまま。オーナー 12-04「プレフィックスとサフィックス逆転してる」D-37e)
+    .map((x, i) => ({ x, i })).sort((a, b) => Number(a.x.s === "S") - Number(b.x.s === "S") || a.i - b.i).map(({ x }) => x);
   if (!r.length) return null;
   const cls = classOfBase(base);
   // 完成に刺すルーン (狙いのルーンの MOD のルーンだけ。アストリッドの創造性は出さない、オーナー 11-28「カトラだけでええよ見せるの」)。画面の完成形のカードと同じ requiredRunes (D-85b、オーナー 11-28「ささんと完成しない」)
