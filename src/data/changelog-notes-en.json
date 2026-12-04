@@ -1,4 +1,7 @@
 {
+  "0.1.868": [
+    "The site now opens straight to a Fortified Hammer ready to craft. The bar at the top links to today's daily, articles and the Simulator"
+  ],
   "0.1.867": [
     "Internal rule cleanup and removal of old switches (no change to the look or the calculations)"
   ],

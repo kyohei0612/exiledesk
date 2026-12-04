@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.868",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "サイトを開くと頑丈なハンマーですぐ打てる画面から始まるようにしました。上の帯から今日のデイリー・記事・シミュレーターへ行けます",
+    "en": "The site now opens straight to a Fortified Hammer ready to craft. The bar at the top links to today's daily, articles and the Simulator"
+   }
+  ]
+ },
+ {
   "v": "0.1.867",
   "date": "2026-12-04",
   "items": [
@@ -992,42 +1004,6 @@
     "area": "",
     "text": "デイリーの今週のお題のタブを、順位と同じ ハード → 初心者 の並びに",
     "en": "The Daily Challenge \"This week\" tabs are now in the same order as the rankings: Hard, then Beginner"
-   }
-  ]
- },
- {
-  "v": "0.1.828",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、次に打つ手の窓の「MOD 一覧」の横に「完成」ボタンを追加 (その箱が完成にできる時だけ。デイリーは完成形を満たす時だけ)",
-    "en": "Simulator tree: added a \"Done\" button next to \"Mod list\" in the next-craft window (shown only when the box can be marked done; in the daily challenge, only when it matches the target item)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD の数値の後ろに、そのティアの数値の幅を薄い字で出すようにした (例「スピリット +47 (47-50)」)。エミュレーター・シミュレーター・デイリーのどこでも同じ書き方です",
-    "en": "Mods now show their tier's value range in faint text after the value (e.g. \"+47 to Spirit (47-50)\"), written the same way in the Emulator, Simulator and Daily"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "大きなツリーでもシェアの短い URL を作れるようにしました。短い URL を作れなかった時は一言出します",
-    "en": "Large trees can now be shared with a short URL. If a short URL can't be made, you'll see a note"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、同じ MOD が 2 つ付いたアイテムの「残したい MOD」を 1 つ目・2 つ目で別々に選べるようにしました (最初は完成形で要る数だけチェック)。同じ MOD が 1 つと 2 つのアイテムを別の箱として扱います",
-    "en": "In the Simulator tree, when an item has the same mod twice, you can now pick each copy separately in \"mods to keep\" (by default only as many as the final item needs are checked). Items with one copy and two copies of a mod are now treated as different boxes"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形の MOD 一覧で、アイテムレベルを数で打った時に MOD の数値が一番下のティアの値で出ていたのを、付く一番上のティアの値に直した",
-    "en": "In the Simulator final-item mod list, mod values showed the lowest tier's numbers when you typed an item level; they now show the highest tier available at that level"
    }
   ]
  }

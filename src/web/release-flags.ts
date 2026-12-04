@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.868 エミュの入口を頑丈なハンマーのクラフト台に・上の細い帯・タブで作りかけへ戻る M-02・M-03 (maceHome、c47c096db)。オーナー 12-04「おｋ」「ア　たてて」、ブラック 263
+  "maceHome",
   // 0.1.865 シミュの大きな木で手を置く・消すたびの重さ (tidyQuick・chipOnce・lineAstar・lineWorker・flowInPlace・oldOnce、5934a742b・a79569358)。オーナー 12-04 朝「ア」、ブラック 262
   "tidyQuick", "chipOnce", "lineAstar", "lineWorker", "flowInPlace", "oldOnce",
   // 0.1.864 シミュの木の打てない枝の題「エッセンスと同一ファミリーがついた」(simLeftSmall)・✦ の木の狙い無しのフラクチャーの題 (fracMarkTitle)・完成形の窓の OR の見本 (orAimSample)・「同じ箱」(sameBoxWord)・帯の目安の札を (i) に (runSumTight)・戻り先の手の札の高さ (copyRowAlign)・完成形の耐性フラックス (fluxOnly・eleNoFlux)。オーナー 12-04 未明「一旦出し切っておk」、ブラック 262
