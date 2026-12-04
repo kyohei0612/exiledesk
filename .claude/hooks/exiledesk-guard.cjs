@@ -1,6 +1,7 @@
 // ExileDesk の PreToolUse の見張り (10-28 夜に始め、決まりの正は設計図 docs/spec/README.md ⑥ G-30〜62)
 // G-32 stash・autostash・add -A / G-33 cd のつなぎ / G-34 本体の reset --hard・ブランチの切り替え
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
+// commit の時 (12-04 足した): 決まりの機械管理 = 6 紙 (daily・shared-ui・emu・system・release・engine) の地図 rule-map.mjs と表の台本 6 本 (部品 commit-more.cjs の ruleGuards)
 // G-38 ① 本番の出し・② RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
 // G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-59 返事は強制で
 // 止める時は exit 2 + stderr に理由 (Claude に返る)
@@ -22,13 +23,13 @@ const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // 係がサーバーを立ててよい印 (G-60、ブラックが 1 行 1 つ題の中の名前を書き、済んだら消す)
 const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
 // 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json)|docs\/org\/owners\.txt)$/;
+const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json|rule-map\.mjs|rule-map\/[^/]+\.baseline\.json|daily-rules-table\.mjs|shared-ui-table\.mjs|emu-rule-table\.mjs|tut-rule-table\.mjs|engine-num-table\.mjs)|server\/live\/scripts\/gates-table\.mjs|docs\/org\/owners\.txt)$/;
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
-const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|owners\.txt/i;
+const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|(?<![\w-])rule-map(\.mjs|[\\/]+[^\\/\s]+\.baseline\.json)|daily-rules-table\.mjs|shared-ui-table\.mjs|emu-rule-table\.mjs|gates-table\.mjs|tut-rule-table\.mjs|engine-num-table\.mjs|owners\.txt/i;
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
-const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・sim-box-table・check-sim-rows (+ 控え)・sim-rule-map (+ 控え)・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
+const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・sim-box-table・check-sim-rows (+ 控え)・sim-rule-map (+ 控え)・rule-map (+ 控え scripts/rule-map/*.baseline.json)・daily-rules-table・shared-ui-table・emu-rule-table・tut-rule-table・engine-num-table・server/live/scripts/gates-table・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
 // git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む。式は部品 fixonly.cjs の GITP 1 つ
 const gitRe = (sub, flags = "") => new RegExp(fixonly.GITP + sub, flags);
 
@@ -443,6 +444,11 @@ process.stdin.on("end", () => {
         const tips = all4.filter((l) => /^\[知らせ/.test(l));
         if (tips.length) notes.push(`地図の知らせ (止めない): ${tips.join(" / ")}`);
       }
+      // 決まりの機械管理 (段 2〜4、12-04 オーナー「一気通貫で」): 6 紙の地図 (scripts/rule-map.mjs --check、コードか紙の入った commit) と
+      //    表の台本 6 本 (表か紙の入った commit) を回す。止めの行の頭で拾い、回らなかった時も止める。中身は部品 commit-more.cjs の ruleGuards
+      const rg = more.ruleGuards(root, list);
+      if (rg.stops.length) block(`決まりの地図と表 (G-46): ${rg.stops.slice(0, 4).join(" / ")}`);
+      notes.push(...rg.notes);
     }
 
     // 出しの見張り (G-38・44・42) は、heredoc の中身と -m の文を除いたコマンドで見る (commit の文に「deploy:web」と書いただけで止めない、11-07)

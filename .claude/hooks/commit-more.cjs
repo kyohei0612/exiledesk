@@ -1,5 +1,6 @@
 // commit の時の見張りの部品 (guard が 500 行を超えないよう分けた、フック係 11-23)。作業場 (root) の台本を回す。台本の無い古い作業場は見ない。
 //   G-56 古いスイッチ: スイッチの表 (release-flags-list.ts の FLAGS) に新しい名前を足す commit で scripts/check-flag-age.mjs --gate
+//   G-46・G-48 決まりの機械管理 (12-04): 6 紙の地図 rule-map.mjs と表の台本 6 本の --check (ruleGuards)
 const fs = require("fs");
 const path = require("path");
 const { execFileSync, spawnSync } = require("child_process");
@@ -28,4 +29,50 @@ function flagAgeBreaks(root, list, opts) {
   return [`新しいスイッチ ${added.slice(0, 3).join("・")} を足すなら、本番入りから何版も経ったスイッチの古い道も消す`, ...(out.length ? out : [`回らなかった (終わりの値 ${r.status})`])];
 }
 
-module.exports = { flagAgeBreaks };
+// 決まりの機械管理 (段 2〜4、12-04 オーナー「一気通貫で」): 6 枚の紙の地図 scripts/rule-map.mjs --check と、表から紙の節を作る台本 6 本の --check。
+//   どれも止めの行の頭で拾い、終わりの値が 0・1 以外か、1 なのに止めの行が無い時 (台本が落ちた) も止める。[知らせ で始まる行は止めない
+const CODE = /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/;
+// [紙, 行の名前の頭] (当て紙 rules-spread-*-guard.md、12-04 の各部長)
+const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"]];
+// [台本, 止めの行の頭, 名前, 回す時 = commit に入るファイル (台本そのものも入れる)]
+const TABLES = [
+  ["scripts/daily-rules-table.mjs", "[表 daily]", "デイリーの表", /(^|\/)(docs\/spec\/daily\.md|src\/views\/daily\/daily-rules-table\.ts|scripts\/daily-rules-table\.mjs)$/],
+  ["scripts/shared-ui-table.mjs", "[一緒の部品の表]", "一緒の部品の表", /(^|\/)(docs\/spec\/shared-ui\.md|src\/state\/for-share\/shelf-band-table\.ts|src\/web\/feedback-scene-table\.ts|scripts\/shared-ui-table\.mjs)$/],
+  ["scripts/emu-rule-table.mjs", "[エミュの表]", "エミュの表", /(^|\/)(docs\/spec\/emu\.md|src\/state\/emulator\/.+|src\/views\/craft-stage\/.+|src\/state\/craft-stage\.ts|src\/state\/web-page\.ts|src\/utils\/format-pct\.ts|scripts\/emu-rule-table\.mjs)$/],
+  ["server/live/scripts/gates-table.mjs", "[受け口]", "受け口の表", /(^|\/)(server\/live\/src\/.+|server\/web\/[^/]+\.js|docs\/spec\/system\.md|server\/live\/scripts\/gates-table\.mjs)$/],
+  ["scripts/tut-rule-table.mjs", "[チュートリアルの表]", "チュートリアルの表", /(^|\/)(docs\/spec\/tutorial\.md|src\/views\/simulator\/tutorial\/.+|src\/data\/sim-tutorial\.json|src\/services\/tutorial\/course-release\.ts|src\/services\/tutorial\/topic-courses[^/]*|src\/views\/simulator\/tree\/.+|src\/components\/for-share\/.+|scripts\/tut-rule-table\.mjs)$/],
+  ["scripts/engine-num-table.mjs", "[数の表]", "エンジンの数の表", /(^|\/)(docs\/spec\/engine\.md|src\/services\/craft-stage\/.+|src\/vendor\/poe2htc\/engine\/.+|src\/services\/htc\/(quality|catalysing-multiplier|catalysing-setup)\.ts|src\/services\/items\/base-catalog\.ts|scripts\/_engine-num-entry\.ts|scripts\/engine-num-table\.mjs)$/],
+];
+/** 台本 1 本を回し、止める文 (無ければ null) と知らせの行を返す */
+function runOne(root, rel, args, head, name) {
+  const js = path.join(root, rel);
+  if (!fs.existsSync(js)) return { stop: null, tips: [] };
+  const r = spawnSync(process.execPath, [js, ...args], { cwd: root, encoding: "utf8", windowsHide: true, timeout: 30000 });
+  const out = `${r.stdout || ""}\n${r.stderr || ""}`.split(/\r?\n/).filter(Boolean);
+  const stops = out.filter((l) => l.startsWith(head));
+  const tips = out.filter((l) => /^\[知らせ/.test(l));
+  if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !stops.length))
+    return { stop: `${name}の見張り (${rel}) が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`, tips };
+  return { stop: r.status === 1 ? `${name}: ${stops.slice(0, 3).join(" / ")}` : null, tips };
+}
+/** commit に入るファイル list で回す。{ stops: 止める文, notes: 知らせ } */
+function ruleGuards(root, list) {
+  const stops = [], tips = [];
+  const code = list.filter((f) => CODE.test(f));
+  for (const [paper, prefix] of MAP_PAPERS) {
+    const files = [...code, ...list.filter((f) => f.endsWith(`docs/spec/${paper}.md`))];
+    if (!files.length) continue;
+    const r = runOne(root, "scripts/rule-map.mjs", ["--root", root, "--paper", paper, "--prefix", prefix, "--check", "--files", files.join(",")], `[地図 ${paper}]`, `紙 ${paper}.md ⇄ コードの地図`);
+    if (r.stop) stops.push(r.stop);
+    tips.push(...r.tips.filter((l) => !/紙だけ \d+ 行・コードだけ/.test(l))); // 毎回の数えは出さない (控えを書き直した・地図の紙が古い、だけ)
+  }
+  for (const [rel, head, name, when] of TABLES) {
+    if (!list.some((f) => when.test(f))) continue;
+    const r = runOne(root, rel, ["--check", "--root", root], head, name);
+    if (r.stop) stops.push(r.stop);
+    tips.push(...r.tips.filter((l) => !/^\[知らせ\] 道 /.test(l)));
+  }
+  return { stops, notes: tips.length ? [`決まりの地図と表の知らせ (止めない): ${tips.slice(0, 4).join(" / ")}`] : [] };
+}
+
+module.exports = { flagAgeBreaks, ruleGuards };
