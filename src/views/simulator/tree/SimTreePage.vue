@@ -349,7 +349,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
-  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2">
+  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-bar="!simForgeHere && flag('barShare' as Flag) ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2">
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = run F6) -->
