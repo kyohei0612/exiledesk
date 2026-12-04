@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.870",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの手の棚で、「発現」の札の下にも相場に無い印の「—」を出すようにしました",
+    "en": "Simulator tree: the \"Reveal\" tag on the action shelf now also shows \"—\" under it, as it has no market price"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、古い共有のツリーを開いて 100 人回すを押すと、最終チェックを待ったまま回せないことがあったのを直しました",
+    "en": "Simulator: fixed Run 100 sometimes not starting on an old shared tree because it kept waiting for the Final check"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、光のお告げで MOD を消した後に、100 人に 1 人ほど止まる人が出ることがあったのを直しました",
+    "en": "Simulator: fixed about 1 in 100 runs sometimes getting stuck after removing a mod with Omen of Light"
+   }
+  ]
+ },
+ {
   "v": "0.1.869",
   "date": "2026-12-04",
   "items": [
@@ -926,60 +950,6 @@
     "area": "",
     "text": "シミュレーターのツリーを縮める時 (ホイール・つまみ) は、箱の中のボタンや ＋ の大きさを縮め終わってから 1 回だけ合わせるようにし、遅い PC でも縮めがカクカクしにくくなりました",
     "en": "Simulator tree: while zooming out (wheel or pinch), buttons and \"+\" marks in boxes now resize once after you stop, so zooming stays smooth even on slower PCs"
-   }
-  ]
- },
- {
-  "v": "0.1.830",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの「次に打つ手」の窓で、狙い MOD がプレフィックス → サフィックスの順に並ぶように (フラクチャーの候補が 2 つ以上ある時にサフィックスの後ろへプレフィックスが回っていました)",
-    "en": "Simulator \"next craft\" window: target mods now list prefixes before suffixes (with 2+ fracture candidates, prefixes could appear after suffixes)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "アイテムの文を貼り付けて読む時、合金の「明示耐性モッドの強さ」を数えるように (強さで上がった耐性も元のティアで読めます)",
-    "en": "When pasting item text, alloy \"explicit resistance modifier magnitude\" is now counted (boosted resistances read as their original tier)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの初心者コースで、最後の手から 1 時間何もしていない人を「挑戦中」と挑戦の人数に数えないように (手を打てば戻ります)",
-    "en": "Daily Beginner course: players idle for an hour since their last action are no longer counted as \"playing\" or in the player count (they come back once they act again)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの 100 人回しで、狙いを ☑ した手で ☑ していない完成形の狙いが偶然付いた人が「行く箱が無く止まる」(サイトの不具合) になっていたのを、予期せぬ狙い MOD として作り直すように。止まりのカードは見出しと直し方の 2 つだけに",
-    "en": "Simulator 100-run: when a craft with checked targets happened to add a different unchecked goal mod, the run stopped as \"no box to go to\" (site bug); it now counts as an unexpected target mod and restarts. Stop cards now show only the heading and how to fix it"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの拡大・縮小を軽く (大きな木で縮める時の引っかかりを減らしました)",
-    "en": "Simulator tree: zooming in and out is lighter (less stutter when zooming large trees)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの「未設定 → 次へ」で、重ねて描いた同じ流れの箱へ寄る時に、＋ の無い親の箱へ寄ってしまうことがあったのを直しました",
-    "en": "Simulator \"Unset → Next\": fixed the camera sometimes jumping to a parent box without a + instead of the stacked box"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーをドラッグで動かす時のカクつきを減らしました",
-    "en": "Simulator tree: dragging the tree around is smoother"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの最終チェック (穴チェック) を速く (大きな木で約 0.4 秒かかっていた所がすぐ終わります)",
-    "en": "Simulator final check (hole check) is faster on large trees"
    }
   ]
  }

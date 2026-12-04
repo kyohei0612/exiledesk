@@ -1,4 +1,9 @@
 {
+  "0.1.870": [
+    "Simulator tree: the \"Reveal\" tag on the action shelf now also shows \"—\" under it, as it has no market price",
+    "Simulator: fixed Run 100 sometimes not starting on an old shared tree because it kept waiting for the Final check",
+    "Simulator: fixed about 1 in 100 runs sometimes getting stuck after removing a mod with Omen of Light"
+  ],
   "0.1.869": [
     "Emulator shelves and more: Perfect Essence, Alloy, Breach and Abyss Essence tags now show the side they add to (\"Pre\" / \"Suf\") instead of \"Perfect\"",
     "Runeforged bases now show the art of their original base",
