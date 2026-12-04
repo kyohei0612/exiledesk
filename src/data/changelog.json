@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.874",
+  "date": "2026-12-05",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ツリーで、同じ形の枝を重ねて畳んだ時、手が写らずに未設定のままの箱が裏に隠れ、完成に見えて先へ進めない・要確認が見えない箱を指すことがあったのを直しました。手が打てなかった箱は重ねから出て、未設定として見えるようにしました",
+    "en": "In the tree, when branches of the same shape were stacked, a box with no action set could hide behind the stack, so the tree looked finished but could not proceed, or a check pointed at a box you could not see. Boxes where the action could not be used now leave the stack and show as not set"
+   }
+  ]
+ },
+ {
   "v": "0.1.873",
   "date": "2026-12-04",
   "items": [
@@ -962,30 +974,6 @@
     "area": "",
     "text": "デイリーの 2 コースの日に、ハードを終えた後でハードの順位から他人のレシピを開くと、まだ遊んでいない初心者まで諦めた扱いになり遊べなくなっていたのを直しました。順位の「諦めて見る」はそのコースだけに掛かり、終えたコースの順位とレシピは窓なしで見られます。",
     "en": "On two-course days, opening another player's recipe from the Hard ranking after finishing Hard no longer forfeits your unplayed Beginner run. \"Give up and view\" now applies only to that course, and rankings and recipes of a course you finished open without the prompt."
-   }
-  ]
- },
- {
-  "v": "0.1.834",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの 100 人回しと試走で中止を押した時、画面に出ていた人数より多い人数の結果が出ることがあったのを直しました",
-    "en": "Fixed the Simulator's Run 100 and Trial run sometimes showing results for more runs than were on screen when you pressed Stop"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの挑戦で、50 人回しと試走を画面の裏で手分けして回すようにしました (結果は今までと同じで、待ち時間が短くなります)",
-    "en": "In the Daily challenge, Run 50 and Trial run are now split across background workers (same results, shorter wait)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの 100 人回しで、1 人目が木を進む様子を、通った箱と道が飛ばずに全部見える速さにしました (長い道は 10 秒まで)",
-    "en": "In the Simulator's Run 100, the first run now walks the tree at a pace that shows every box and path it passes through without skipping (long paths finish within 10 seconds)"
    }
   ]
  }

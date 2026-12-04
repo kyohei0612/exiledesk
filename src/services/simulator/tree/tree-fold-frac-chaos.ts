@@ -14,7 +14,7 @@ import { idealHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
 import { mateData, mateKeys } from "./tree-mates";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 
 /**
@@ -52,7 +52,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   const cmp = treeOrder(d), inside = new Set([...out.values()].flatMap((f) => f.mids.filter((id) => id !== f.head)));
   const byRow = new Map<string, TreeBox[]>();
   if (!stackOn()) return;
-  const sibOnly = flag("stackSibOnly" as Flag); // 表 release-flags-list.ts への 1 行はデザインの持ち物 (ブラックに頼んだ)
+  const sibOnly = flag("stackSibOnly");
   // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 end A3・削減の帯の頭に入る枠 S-65c ⑫) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった。
   // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
   const unseen = new Set([...idealHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);

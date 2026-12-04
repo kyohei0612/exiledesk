@@ -50,7 +50,7 @@ export const backOf = (doc: TreeDoc, id: string): string[] => {
  * または輪・完成に着かない道 (loop・noDone) の先 (下と ↩ の行き先) の手の無い箱が隠す外れ。要望 ea0d6afb・e5cb3f11 (いとこの重ねを開いた後)
  */
 export function deferHiddenConfirm(doc: TreeDoc, issues: readonly CheckIssue[]): CheckIssue[] {
-  if (!flag("stackSibOnly" as Flag)) return [...issues];
+  if (!flag("stackSibOnly")) return [...issues];
   const ih = idealHidden(doc);
   if (!ih.size || !issues.some((x) => isUnset(x) && !ih.has(x.boxId))) return [...issues];
   const open = (id: string): boolean => { const b = doc.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
