@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 新しく開いた時は古い ?page=base でもクラフト台から (スイッチ baseFresh を RELEASED へ、M-02、要望 a7fad5eb 猫ごたつさん。オーナー 12-04「ア」。出したら R-20 の返事: 「お知らせありがとうございます。前の版でベース選びのページの URL (exiledesk.com/?page=base) がブラウザの履歴・ブックマークに残っていて、そこから開くとハンマーのお試しでなくベース選びに飛んでいました。早速反映させましたので、ブックマークやアドレス欄から開いた時もハンマー (作りかけがあればその品) から始まります。」) | 4b193f87a | ブックマークや履歴の古いベース選びの URL から開いた時も、最初の画面 (ハンマーのクラフト台) から始まるようにしました | Opening an old base-picker URL from bookmarks or history now starts on the first screen (the hammer crafting stage) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
