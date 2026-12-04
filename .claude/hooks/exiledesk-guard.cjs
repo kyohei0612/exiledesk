@@ -419,7 +419,7 @@ process.stdin.on("end", () => {
         if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-46 ④、止めない): ${tips.slice(0, 2).join(" / ")}`);
       }
       // 札の表の見張り (段 1、12-03 夜オーナー「機械的に管理しようルールを全て」): 表・札のファイル・紙 box・スイッチの表の入った commit で scripts/check-sim-rows.mjs を回す
-      //    (R-8 紙 B 節 = 表から作った物・R-9 札を直に作る所の増え・ask のマスのスイッチを本番に入れた、で止める。表の外の印の数・R-12 は知らせ)
+      //    (SR-8 紙 B 節 = 表から作った物・SR-9 札を直に作る所の増え・ask のマスのスイッチを本番に入れた、で止める。表の外の印の数・SR-12 は知らせ)
       const rowsJs = path.join(root, "scripts", "check-sim-rows.mjs");
       if (list.some((f) => /(src\/services\/simulator\/tree\/(tree-row-table|tree-box-table|tree-box-kind|tree-model|tree-done-rule|tree-judge-link)\.ts|src\/views\/simulator\/tree\/(tree-row-tags|tree-gone-tags|tree-gone-named|box-card|tree-whittle-marks|tree-way-mods|use-goal-shown|tree-names)\.ts|src\/views\/simulator\/tree\/TreeBox\.vue|docs\/spec\/sim-rules-(box|view|end|hand-table)\.md|src\/web\/release-flags\.ts|scripts\/sim-(row|box)-table\.mjs)$/.test(f)) && fs.existsSync(rowsJs)) {
         const r = require("child_process").spawnSync(process.execPath, [rowsJs, "--root", root], { encoding: "utf8", windowsHide: true, timeout: 20000 });
@@ -431,7 +431,7 @@ process.stdin.on("end", () => {
         if (tips.length) notes.push(`札の表の知らせ (止めない): ${tips.join(" / ")}`);
       }
       // 紙の行 ⇄ コードの地図の見張り (段 2、12-03 夜オーナー「機械的に管理しようルールを全て」・「任せる」): コードか話の紙の入った commit で scripts/sim-rule-map.mjs --check を回す
-      //    (R-10 コメントに古い S-xx・紙に無い行の名前を足した = commit に入るファイルだけ、R-11 紙に足した行にコードの印が無い、で止める。紙だけ・コードだけの数は知らせ)
+      //    (SR-10 コメントに古い S-xx・紙に無い行の名前を足した = commit に入るファイルだけ、SR-11 紙に足した行にコードの印が無い、で止める。紙だけ・コードだけの数は知らせ)
       const mapJs = path.join(root, "scripts", "sim-rule-map.mjs");
       const mapFiles = list.filter((f) => /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/.test(f) || /docs\/spec\/sim-rules-[^/]+\.md$/.test(f));
       if (mapFiles.length && fs.existsSync(mapJs)) {

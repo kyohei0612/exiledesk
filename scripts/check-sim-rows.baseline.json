@@ -1,5 +1,5 @@
 {
-  "note": "check-sim-rows R-9 の控え (札を直に作る所 tone: の数)。減った時だけ台本が書き直す。手で上げない",
+  "note": "check-sim-rows SR-9 の控え (札を直に作る所 tone: の数)。減った時だけ台本が書き直す。手で上げない",
   "tags": {
     "src/views/simulator/tree/tree-row-tags.ts": 9,
     "src/views/simulator/tree/tree-gone-tags.ts": 0,

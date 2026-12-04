@@ -1,12 +1,12 @@
 // sim-rule-map.mjs — シミュの紙の行 ⇄ コードの地図 (段 2、12-03 夜。オーナー「機械的に管理しようルールを全て」・ブラック 262 の揉み)。
 //   紙 = docs/spec/sim-rules-*.md の例外の表の行 (「<紙> <番号>」、例 hand A1)。コードの印 = コメントの中の行の名前 (`box B4`) と古い S-xx。
 //   古い S-xx は紙の「元」の列で行へ引く (1 行だけに当たる物は --replace で行の名前へ置き換える。2 行以上・紙に無い物は地図に候補として出す)。
-//   R-10 コードのコメントに古い S-xx・紙に無い行の名前を新しく書いた (ファイルごとの数が控えより増えた) → 止める
-//   R-11 紙に新しく足した行 (「コード」が ○) にコードの印が 1 つも無い (紙だけが控えより増えた) → 止める。言葉だけの決まりは「コード」を 口 に
+//   SR-10 コードのコメントに古い S-xx・紙に無い行の名前を新しく書いた (ファイルごとの数が控えより増えた) → 止める
+//   SR-11 紙に新しく足した行 (「コード」が ○) にコードの印が 1 つも無い (紙だけが控えより増えた) → 止める。言葉だけの決まりは「コード」を 口 に
 //   控え scripts/sim-rule-map.baseline.json は減った時だけ台本が書き直す (上げる道は作らない)
 // 使い方: node scripts/sim-rule-map.mjs [--root <dir>] [--write] [--replace [--owners <部,…>]] [--check [--files <a,b>]] [--init]
 //   --write = 地図 docs/spec/sim-map.md と docs/spec/sim-map/<紙>.md を作る / --replace = 1 行だけに当たる古い S-xx をコメントの中だけ行の名前へ (書くのは --write と一緒の時だけ。無ければ下見)
-//   --check = R-10・R-11 (止める行は「[地図]」、知らせは「[知らせ 地図]」で始まる。止める行があれば exit 1)。何も付けなければ数えだけ
+//   --check = SR-10・SR-11 (止める行は「[地図]」、知らせは「[知らせ 地図]」で始まる。止める行があれば exit 1)。何も付けなければ数えだけ
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -215,7 +215,7 @@ export function writeMap(root, m) {
   writeFileSync(path.join(root, "docs/spec/sim-map.md"), [HEAD,
     "# 地図 — シミュの紙の行 ⇄ コード (開発用の道具)", "",
     "紙 (sim-rules-*.md) の例外の表の行と、コードのコメントの印 (行の名前・古い番号) を台本で結んだ物。紙ごとの一覧は `sim-map/<紙>.md`、紙に無い印は `sim-map/code-only.md`。",
-    "見張り (scripts/sim-rule-map.mjs --check) が R-10 (コメントに古い番号・紙に無い行の名前を新しく書いた) と R-11 (紙に足した行にコードの印が無い) で止める。言葉だけの決まりは「コード」の列を 口 に。", "",
+    "見張り (scripts/sim-rule-map.mjs --check) が SR-10 (コメントに古い番号・紙に無い行の名前を新しく書いた) と SR-11 (紙に足した行にコードの印が無い) で止める。言葉だけの決まりは「コード」の列を 口 に。", "",
     "## 数え", "",
     `- 紙の行 ${c.rows} (うち「コード」○ ${c.on})。直の印のある行 ${c.direct}・古い印の候補だけの行 ${c.candOnly}・**紙だけ (○ なのに印が無い) ${c.paperOnly}**`,
     `- **コードだけ**: 紙に無い行の名前 ${c.codeOnlyNew} か所・どの紙の「元」にも無い古い番号 ${c.noRowKinds} 種類 ${c.noRowAt} か所`,
@@ -259,7 +259,7 @@ export async function replaceSingles(root, m, owners = ["シミュ", "チュー�
   return { files, n, kinds };
 }
 
-/** R-10・R-11。only = commit に入るファイル (root からの / 区切り)。あれば R-10 はそのファイルだけ、R-11 は話の紙が入る時だけ見る (ほかのセッションの書きかけで止めない) */
+/** SR-10・SR-11。only = commit に入るファイル (root からの / 区切り)。あれば SR-10 はそのファイルだけ、SR-11 は話の紙が入る時だけ見る (ほかのセッションの書きかけで止めない) */
 export function mapCheck(root, m = mapOf(root), only = null) {
   const stop = [], notes = [], c = countsOf(m);
   notes.push(`[知らせ 地図] 紙だけ ${c.paperOnly} 行・コードだけ ${c.codeOnlyNew + c.noRowAt} か所 (紙に無い行の名前 ${c.codeOnlyNew}・紙に無い古い番号 ${c.noRowKinds} 種類 ${c.noRowAt} か所)・古い番号の印 ${c.oldAt} か所`);
@@ -275,14 +275,14 @@ export function mapCheck(root, m = mapOf(root), only = null) {
       if (now[f]) next[kind][f] = now[f]; else delete next[kind][f];
       const n = now[f] || 0, b = was[f] || 0;
       if (n > b) stop.push(kind === "old"
-        ? `[地図] R-10 ${f} のコメントの古い番号 (S-xx) が ${b} → ${n} に増えた。決まりは紙の行の名前 (\`hand A1\` の形) で指す (node scripts/sim-rule-map.mjs で「元」から引ける)`
-        : `[地図] R-10 ${f} のコメントに紙に無い行の名前が ${b} → ${n}: ${m.codeOnly.filter((x) => x.file === f).map((x) => x.name).join("・")}。紙に行を足すか名前を直す`);
+        ? `[地図] SR-10 ${f} のコメントの古い番号 (S-xx) が ${b} → ${n} に増えた。決まりは紙の行の名前 (\`hand A1\` の形) で指す (node scripts/sim-rule-map.mjs で「元」から引ける)`
+        : `[地図] SR-10 ${f} のコメントに紙に無い行の名前が ${b} → ${n}: ${m.codeOnly.filter((x) => x.file === f).map((x) => x.name).join("・")}。紙に行を足すか名前を直す`);
       if (n < b) down = true;
     }
   }
   const wasOnly = new Set(base.paperOnly || []), newOnly = m.paperOnly.filter((k) => !wasOnly.has(k));
   const papers = !only || only.some((f) => /docs\/spec\/sim-rules-[^/]+\.md$/.test(f));
-  if (papers && newOnly.length) stop.push(`[地図] R-11 紙の行にコードの印が無い (紙だけ): ${cap(newOnly, 8)}。その決まりを動かすコードのコメントに行の名前を書く。言葉だけの決まりは「コード」を 口 に`);
+  if (papers && newOnly.length) stop.push(`[地図] SR-11 紙の行にコードの印が無い (紙だけ): ${cap(newOnly, 8)}。その決まりを動かすコードのコメントに行の名前を書く。言葉だけの決まりは「コード」を 口 に`);
   if (papers && m.paperOnly.length < wasOnly.size && !newOnly.length) { next.paperOnly = m.paperOnly; down = true; }
   if (down && !stop.length) {
     writeFileSync(bp, JSON.stringify(next, null, 2) + "\n");

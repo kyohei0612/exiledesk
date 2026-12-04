@@ -1,11 +1,11 @@
 // シミュのツリーの紙の形の見張り (G-20 の続き・G-46、check-spec-tidy.mjs から呼ぶ。読むだけ)。オーナー 12-03「すすめて」・4 問ともア。
-//   R-1 話の紙 (sim-rules-*.md) の原則は 3 つまで。今 4 つ以上の紙は数を増やした時だけ止める (減らすのは通す)
-//   R-2 原則 1 つは 1 行・文 3 つまで (足した・書き換えた原則だけ)
-//   R-3 例外の表の頭は右の 2 列が「元」「コード」。行のマスの数が頭と同じ・「元」が空でない・「コード」の頭が ○ / 後 / 食 / 口 (話の紙の凡例と同じ。× は 12-03 夕に外した。口 = 言葉だけの決まりは 12-03 夜の段 2、地図 sim-rule-map の R-11 の外)
-//   R-4 例外の表の 1 マスは 250 字まで
-//   R-5 辞書 (sim-dict.md) の「使わない言葉」の表の言葉を話の紙に新しく書いた (紙ごとの数が増えた) ら止める。「」の中・`` の中・通す形は数えない
-//   R-6 索引 (sim-tree.md。12-03 夕に sim-tree-i2.md・sim-tree-k.md の索引もここへ移した = 全部の番号) の S-xx: 「→ 紙 行」の行き先がその紙の表に無い・「要らない」でないのにどの話の紙の「元」にも無い
-//   R-7 古い 3 枚 (history/sim-tree-1203) の S-xx が、話の紙の行 (「元」の列) にも要らない (scripts/sim-dict-dispo.tsv) にも無い (数えは sim-dict-count.mjs)
+//   SR-1 話の紙 (sim-rules-*.md) の原則は 3 つまで。今 4 つ以上の紙は数を増やした時だけ止める (減らすのは通す)
+//   SR-2 原則 1 つは 1 行・文 3 つまで (足した・書き換えた原則だけ)
+//   SR-3 例外の表の頭は右の 2 列が「元」「コード」。行のマスの数が頭と同じ・「元」が空でない・「コード」の頭が ○ / 後 / 食 / 口 (話の紙の凡例と同じ。× は 12-03 夕に外した。口 = 言葉だけの決まりは 12-03 夜の段 2、地図 sim-rule-map の SR-11 の外)
+//   SR-4 例外の表の 1 マスは 250 字まで
+//   SR-5 辞書 (sim-dict.md) の「使わない言葉」の表の言葉を話の紙に新しく書いた (紙ごとの数が増えた) ら止める。「」の中・`` の中・通す形は数えない
+//   SR-6 索引 (sim-tree.md。12-03 夕に sim-tree-i2.md・sim-tree-k.md の索引もここへ移した = 全部の番号) の S-xx: 「→ 紙 行」の行き先がその紙の表に無い・「要らない」でないのにどの話の紙の「元」にも無い
+//   SR-7 古い 3 枚 (history/sim-tree-1203) の S-xx が、話の紙の行 (「元」の列) にも要らない (scripts/sim-dict-dispo.tsv) にも無い (数えは sim-dict-count.mjs)
 // どれも base から「増えた分」だけ止める (前からある物では止めない)。
 // 使い方: check-spec-tidy.mjs が simRulesCheck({ now, old, changed }) を呼ぶ (now / old = 紙の名前 → 中身)。
 //   単体: node scripts/check-sim-rules.mjs [--root <dir>] [--all]  (--all = 今の紙の落ちを全部出す)
@@ -97,14 +97,14 @@ const findAll = (texts, old0, dict = texts.get("sim-dict.md") || "") => {
       }
     }
   }
-  // R-5 使わない言葉 (紙ごとの数)
+  // SR-5 使わない言葉 (紙ごとの数)
   //   表は今の辞書の物を前の紙にも当てる (表を足した・言葉を足した commit で、前からある分を新しく書いたと見ない)
   const banned = parseBanned(dict);
   for (const f of rules) for (const b of banned) {
     const n = countWord(texts.get(f) || "", b);
     if (n) res.set(`${f}:禁:${b.word}`, { n, msg: `[言葉] ${f}: 辞書で使わない言葉「${b.word}」を書いた → 「${b.say}」(辞書 sim-dict.md の 使わない言葉 の表)` });
   }
-  // R-6 索引の行き先
+  // SR-6 索引の行き先
   const idx = parseIndex(texts.get("sim-tree.md") || "");
   if (idx.length) {
     const placed = new Set(); const rowsOf = new Map();
@@ -116,7 +116,7 @@ const findAll = (texts, old0, dict = texts.get("sim-dict.md") || "") => {
       if (!placed.has(r.id)) res.set(`索引:${r.id}:無し`, { msg: `[索引] sim-tree.md: ${r.id} がどの話の紙にも無い。話の紙の行の「元」に書くか、索引を「要らない: <訳>」に (消した決まりは行き先を残す)` });
     }
   }
-  // R-7 古い番号の行き先
+  // SR-7 古い番号の行き先
   if (old0?.defs.size) for (const o of countSim(old0.defs, new Map(rules.map((f) => [f, texts.get(f) || ""])), old0.gone).open)
     res.set(`旧:${o.id}`, { msg: `[行き先] ${o.id} (${o.d.title}) がどの話の紙の行の「元」にも、要らないの表 (scripts/sim-dict-dispo.tsv) にも無い。消した決まりは訳を 1 行足す (node scripts/sim-dict-count.mjs --list)` });
   return res;

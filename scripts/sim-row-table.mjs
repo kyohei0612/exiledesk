@@ -1,6 +1,6 @@
 // sim-row-table.mjs — 紙 docs/spec/sim-rules-box.md の B 節 (札) を、表 src/services/simulator/tree/tree-row-table.ts から作る (段 1、12-03 夜。オーナー「機械的に管理しようルールを全て」)。
 //   node scripts/sim-row-table.mjs          紙の印の間を書き直す
-//   node scripts/sim-row-table.mjs --check  書き直さず、紙と違う・覆っていないマスがある・ask が残る時に知らせて 1 で終わる (見張り check-sim-rules の R-8 が呼ぶ)
+//   node scripts/sim-row-table.mjs --check  書き直さず、紙と違う・覆っていないマスがある・ask が残る時に知らせて 1 で終わる (見張り check-sim-rules の SR-8 が呼ぶ)
 // 正は表のファイル。紙の印の間は手で書き換えない (書き換えても次に作り直すと消える)。
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";

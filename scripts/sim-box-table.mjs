@@ -101,7 +101,7 @@ export const SECTIONS = [
   { paper: "docs/spec/sim-rules-hand-table.md", begin: HAND_BEGIN, end: HAND_END, head: "### C. 手の種類ごとの結果の箱 (表から作る)。表 `tree-box-table` の HAND_OUTS が正で、手を置いた時の既定の箱 (tree-model の setHand) は表を読むだけ。手ごとの細かい分け方は A", build: handBlockOf },
 ];
 
-/** 見張り (check-sim-rows の R-13) が呼ぶ: 止める文の並び */
+/** 見張り (check-sim-rows の SR-13) が呼ぶ: 止める文の並び */
 export async function sectionsCheck(root = ROOT) {
   const t = await loadTable(root), stop = [];
   for (const sc of SECTIONS) {

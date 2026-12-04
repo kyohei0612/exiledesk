@@ -304,12 +304,12 @@ if (msg !== undefined && (!only || only === "N")) {
 
 // R シミュのツリーの紙の形 (辞書 sim-dict.md + 話の紙 sim-rules-*.md + 索引 sim-tree.md、12-03 オーナー「すすめて」)。増えた分だけ
 if (!only || only === "R") out.push(...simRulesCheck({ now, old, changed, root }));
-// R-8・R-12 札の表と行の長さ (scripts/check-sim-rows.mjs、段 1 12-03 夜)。紙 box を変えた時は B 節が表から作った物か (止める)、話の紙を変えた時は 1 行 300 字超えを知らせる (止めない)
+// SR-8・SR-12 札の表と行の長さ (scripts/check-sim-rows.mjs、段 1 12-03 夜)。紙 box を変えた時は B 節が表から作った物か (止める)、話の紙を変えた時は 1 行 300 字超えを知らせる (止めない)
 if ((!only || only === "R") && changed.some((f) => /^sim-rules-.*\.md$/.test(f)) && existsSync(path.join(root, "scripts/check-sim-rows.mjs"))) {
   const rows = await import(new URL("./check-sim-rows.mjs", import.meta.url).href);
   const long = rows.longRows(root, changed);
-  if (long.length) notes.push(`[知らせ 紙の形] R-12 例外の表の 1 行が ${rows.ROW_LIMIT} 字を超える: ${long.slice(0, 4).join("・")} (止めない。原則か別の行へ分ける)`);
-  if (changed.includes("sim-rules-box.md")) out.push(...(await rows.rowsCheck(root)).stop.filter((l) => /R-8/.test(l)));
+  if (long.length) notes.push(`[知らせ 紙の形] SR-12 例外の表の 1 行が ${rows.ROW_LIMIT} 字を超える: ${long.slice(0, 4).join("・")} (止めない。原則か別の行へ分ける)`);
+  if (changed.includes("sim-rules-box.md")) out.push(...(await rows.rowsCheck(root)).stop.filter((l) => /SR-8/.test(l)));
 }
 
 // 知らせは止めない。数えるために 1 行ずつ控える (過去の commit への当て直し --head の時は控えない)
