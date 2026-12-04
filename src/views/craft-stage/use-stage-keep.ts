@@ -9,8 +9,9 @@
  * タブ「エミュレーター」で戻すかの見分け (use-tab-fresh.ts) も同じ inMaking
  */
 import { ref, watch } from "vue";
-import { craftStage as s } from "../../state/craft-stage";
+import { craftStage as s, priceOf } from "../../state/craft-stage";
 import { htcBaseInfo } from "../../services/craft-stage/engine"; // ベースの有無 (?base= と同じ見方)
+import { marketStore } from "../../state/market-store";
 import type { CraftStagePlan } from "../../services/craft-stage/contract";
 import type { StartSpec } from "../../services/craft-stage/run-plan";
 
@@ -80,6 +81,24 @@ function save(): void {
 }
 
 /**
+ * 工程の費用を今の相場で数え直す (手・乱数・品はそのまま、cost だけ)。相場の前に戻した手とその後に打った手 (値段 0) の両方を直す。
+ * 数え方は run-plan.ts の playStep と同じ (使えなかった手は 0、カレンシー × 回数 + 使ったお告げ)
+ */
+function recost(): void {
+  if (!marketStore.items.value.length || s.play.value !== "emu" || s.replay.value || !s.log.value.length) return;
+  // 50 手より前に消した手の分は頭の手の「前までの累計」に残っている (戻した直後は 0)
+  let cumulative = s.log.value[0]!.out.cost.cumulative - s.log.value[0]!.out.cost.subtotal;
+  s.log.value = s.log.value.map((p) => {
+    const o = p.out;
+    const used = o.omen ? o.omen.split("+") : [];
+    const each = priceOf(o.currency);
+    const subtotal = o.applied ? each * Math.max(0, o.cost.amount - used.length) + used.reduce((a, k) => a + priceOf(k), 0) : 0;
+    cumulative += subtotal;
+    return { ...p, out: { ...o, cost: { ...o.cost, each, subtotal, cumulative } } };
+  });
+}
+
+/**
  * 読み込みが済んだ時に 1 回 (use-stage-base.ts の入口の watch から): 手元の作りかけがあれば戻して true。
  * 無い・時間切れ・戻せない時は false (呼んだ側がハンマーの白にする)。この後から覚え始める
  */
@@ -100,7 +119,11 @@ export function restoreKept(home: string): boolean {
       } else if (k.start) { if (s.startWithSpec(k.base, k.itemLevel, k.start)) s.reset(); ok = true; } else { s.reset(); ok = true; }
       ok = ok && !s.replay.value && !!s.item.value && !s.error.value;
     } catch { ok = false; }
-    if (ok) { pickedHere.value = true; lastTouch = k.at; } else {
+    if (ok) {
+      pickedHere.value = true; lastTouch = k.at;
+      // 相場 (/boot.json) より先に戻すと工程の費用が 0 で積まれる → 相場が来たら数え直す (12-04 小さな残り)
+      if (k.plan && !marketStore.items.value.length) void marketStore.ensureMarket().then(recost);
+    } else {
       drop();
       s.replay.value = null;
       s.error.value = null;
