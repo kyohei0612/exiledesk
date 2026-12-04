@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 119 (印 103・口 16・表 0)。印のある行 105・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 122 (印 105・口 17・表 0)。印のある行 108・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -31,7 +31,7 @@
 | U-12b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-12c | 印 | src/views/craft-stage/StageAimPicker.vue:<template> |
 | U-12d | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:tiersOf・src/components/for-share/mod-list/ModTable.vue:parts・src/components/for-share/mod-list/ModTable.vue:<template> |
-| U-12e | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/shelf/ShelfButton.vue:props・src/state/for-share/craft-stage-shelf.ts:ORBS・src/state/for-share/shelf-band-table.ts:ORB_KINDS ほか 1 |
+| U-12e | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/shelf/ShelfButton.vue:props・src/state/for-share/craft-stage-shelf.ts:ORBS・src/state/for-share/shelf-band-table.ts:ORB_KINDS ほか 2 |
 | U-12f | 印 | src/components/for-share/trade/GrantedSkillPick.vue:<template>・src/components/for-share/trade/granted-skills.ts:(頭)・src/services/craft-stage/trade-search.ts:searchModGroups・src/state/emulator/trade-skill.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template> ほか 2 |
 | U-12g | 印 | src/components/for-share/mod-list/ModTable.vue:listEl |
 | U-12h | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/components/for-share/trade/GrantedSkillPick.vue:labelCls |
@@ -47,26 +47,28 @@
 | U-12n | 印 | src/components/for-share/mod-list/ModListWin.vue:runeOn・src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:mixed・src/components/for-share/mod-list/ModTable.vue:tocTabs・src/components/for-share/mod-list/ModTable.vue:<template> ほか 2 |
 | U-12o | 印 | src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/for-share/mod-list/ModTable.vue:rowFams・src/components/for-share/mod-list/ModTable.vue:nameTip・src/components/for-share/mod-list/family-names.ts:(頭)・src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-12r | 印 | src/web/release-flags.ts:RELEASED |
-| U-12r2 | 印 | src/components/for-share/mod-list/ModText.vue:<template>・src/components/for-share/mod-list/mod-chip-table.ts:ChipRule・src/styles/mod-source.css:<style>・src/web/release-flags.ts:RELEASED |
+| U-12r2 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModText.vue:<template>・src/components/for-share/mod-list/mod-chip-table.ts:ChipRule・src/styles/mod-source.css:<style>・src/web/release-flags.ts:RELEASED |
 | U-12q | 印 | src/components/for-share/mod-list/family-names.ts:sameModOf・src/components/for-share/mod-list/family-names.ts:sameFamilyRows・src/components/for-share/mod-list/family-names.ts:push・src/web/release-flags.ts:RELEASED |
 | U-12q2 | 印 | src/components/for-share/mod-list/family-names.ts:sameFamilyRows・src/state/for-share/craft-stage-shelf.ts:iconOfEn・src/web/release-flags.ts:RELEASED |
 | U-12q3 | 印 | src/components/for-share/mod-list/family-names.ts:SameRow・src/components/for-share/mod-list/family-names.ts:span |
 | U-12r3 | 印 | src/components/for-share/mod-list/ModNameTip.vue:essRows・src/components/for-share/mod-list/ModNameTip.vue:<style>・src/components/for-share/mod-list/ModTable.vue:essRows・src/components/for-share/mod-list/ModText.vue:props・src/components/for-share/mod-list/ModText.vue:<template> ほか 7 |
 | U-10e | 印 | src/web/release-flags.ts:RELEASED |
-| U-12p | 印 | src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source.ts:(頭)・src/components/for-share/mod-list/stage-mod-list-look.ts:SRC_TONE ほか 2 |
+| U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source.ts:(頭) ほか 3 |
 | U-34 | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:top |
 | U-13 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:shelfWhy |
 | U-13a | 印 | src/components/decor/GameItemCard.vue:props・src/components/for-share/shelf/ShelfButton.vue:infoOn・src/components/for-share/shelf/ShelfButton.vue:<template> |
 | U-13b | 印 | src/components/for-share/shelf/ShelfButton.vue:shownName |
 | U-13c | 印 | src/components/for-share/shelf/HeldOmens.vue:<template> |
-| U-13d | 印 | src/components/for-share/shelf/ShelfButton.vue:badge・src/components/for-share/shelf/ShelfButton.vue:bars・src/state/for-share/tier-mark-table.ts:(頭) |
+| U-13d | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/shelf/ShelfButton.vue:badge・src/components/for-share/shelf/ShelfButton.vue:bars・src/components/for-share/shelf/ShelfButton.vue:<template>・src/state/for-share/tier-mark-table.ts:(頭) ほか 1 |
 | U-13e | 印 | src/state/for-share/craft-stage-help-mods.ts:sp |
+| U-13f | 印 | src/components/for-share/shelf/ShelfButton.vue:priceAll・src/components/for-share/shelf/ShelfButton.vue:<template> |
 | U-14 | 印 | src/components/for-share/item/StageQualityBar.vue:<template> |
-| U-15 | 印 | src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/web/ToTop.vue:<template> |
+| U-15 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/web/ToTop.vue:<template> |
 | U-16 | 印 | src/components/items/BaseCardGrid.vue:props・src/components/items/BaseCatalog.vue:props・src/components/items/BaseCatalog.vue:famLock・src/web/release-flags.ts:RELEASED |
-| U-17 | 印 | src/components/decor/HoverStack.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/views/simulator/tutorial/SimTutorialGuide.vue:<style> ほか 3 |
+| U-17 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/decor/HoverStack.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer ほか 4 |
 | U-18 | 印 | src/components/for-share/item/RuneforgedRows.vue:WARD_NOTE・src/components/for-share/item/RuneforgedRows.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf・src/components/for-share/mod-list/stage-mod-list-look.ts:weightNote・src/components/for-share/mod-list/stage-mod-list-look.ts:sectionNote ほか 4 |
 | U-19 | 印 | src/components/for-share/item/RuneforgedRows.vue:<template> |
+| U-19b | 印 | src/components/art/base-art.ts:runeBase |
 | U-20 | 印 | src/web/ForceUpdateAsk.vue:<template> |
 | U-21 | 印 | src/views/simulator/StageRecipesPage.vue:back・src/views/simulator/tree/SimTreePage.vue:escOff・src/views/simulator/tree/TreeAttachPick.vue:close・src/views/simulator/tree/TreeGoalPage.vue:askEl・src/views/simulator/tree/TreeRecipeBar.vue:closeAll ほか 2 |
 | U-22 | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
@@ -74,7 +76,7 @@
 | U-24 | 印 | src/components/for-share/mod-list/ModTable.vue:toggleMore |
 | U-25 | 印 | src/state/craft-stage.ts:redo・src/views/craft-stage/CraftStage.vue:mod |
 | U-26 | 印 | src/utils/pointer-moved.ts:lastX |
-| U-27 | 印 | src/components/for-share/ModeTabs.vue:pick・src/components/items/BaseCatalog.vue:tabStay・src/utils/tab-arrive.ts:at・src/utils/tab-arrive.ts:TabName・src/views/craft-stage/CraftStage.vue:pickMode ほか 11 |
+| U-27 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/ModeTabs.vue:pick・src/components/items/BaseCatalog.vue:tabStay・src/utils/tab-arrive.ts:at・src/utils/tab-arrive.ts:TabName ほか 12 |
 | U-28 | 印 | src/components/for-share/TurnSideways.vue:turn・src/utils/tab-arrive.ts:TabName・src/views/craft-stage/use-tab-fresh.ts:(頭)・src/views/simulator/tree/use-sim-tab-fresh.ts:(頭)・src/web/LeaveConfirm.vue:<template> ほか 2 |
 | U-29 | 口 | — |
 | U-30 | 印 | src/components/ui/Disclosure.vue:<template> |
@@ -84,7 +86,7 @@
 | U-36 | 印 | scripts/deploy-signal.mjs:(頭)・server/live/src/feedback.ts:Feedback・server/live/src/feedback.ts:reply・server/live/src/index.ts:(頭)・server/live/src/index.ts:rt ほか 17 |
 | U-37 | 印 | src/i18n/lang.ts:langChosen・src/web/LangAsk.vue:<template>・src/web/PressPopups.vue:<template> |
 | U-38 | 印 | src/utils/no-context-menu.ts:TYPING・src/views/craft-stage/CraftStage.vue:s・src/web/WebApp.vue:StageRecipesPage・src/web/main.ts:(頭) |
-| U-39 | 印 | src/views/daily/DailyPage.vue:<template>・src/views/simulator/StageRecipesPage.vue:<template>・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/footer-pages-table.ts:FooterAt |
+| U-39 | 印 | scripts/shared-ui-table.mjs:(頭)・src/views/daily/DailyPage.vue:<template>・src/views/simulator/StageRecipesPage.vue:<template>・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/footer-pages-table.ts:FooterAt |
 | U-70 | 印 | src/web/release-flags-list.ts:FLAGS |
 | U-71 | 印 | src/web/release-flags.ts:(頭) |
 | U-72 | 口 | — |
@@ -100,7 +102,7 @@
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
 | U-48 | 口 | src/styles/site-look.css:<style> |
 | U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/styles/site-look.css:<style>・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:picked・src/views/simulator/tree/SimTreePage.vue:<template> ほか 1 |
-| U-49b | 印 | src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice・src/state/site-skin.ts:JST ほか 4 |
+| U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 5 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
@@ -130,6 +132,7 @@
 | U-84 | 印 | src/views/craft-stage/StageBasePicker.vue:<template> |
 | U-85 | 口 | — |
 | U-86 | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/simulator/tree/sim-forge.css:<style>・src/views/simulator/tree/sim-forge.ts:(頭) ほか 1 |
+| U-87 | 口 | scripts/visual-guard.mjs:(頭)・src/web/visual-scene-table.ts:VgOwner・src/web/visual-scene-table.ts:VgType |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
