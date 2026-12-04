@@ -10,6 +10,8 @@
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
 
+済み (2026-12-04、v0.1.866、最終チェック長、オーナー 12-04「先出して」、ブラック 262): release 677809797 = 運試しのシェア /s/new に同じ IP 10 分 20 本の制限 (0a96f8b07、D1 0024_shares_ip を先に --remote で当てた → server/live → deploy:web の server/web)・決まりの機械管理を 6 紙へ (0f2dd1073・55673ebfc・120815706・b9815b193・7883f681a・b5fa9c434・eaee72f1c、動きは同じ)。1460 で入口・デイリー・エミュ・チュートリアル・r/s0hIXAlm の JS のエラー 0。見張り: 速さ R-06b 通過 (ブリーチ 4.59 秒・手の差 565 ms)・開き直し R-06c 33 本同じ・結果の動き R-06d 動いた 0。本番で /s/new 1 本 (3IVLB7q) 200・ip 入り。更新内容 日英 2 行
+
 済み (2026-12-04、v0.1.865、最終チェック長、オーナー 12-04 朝「ア」、ブラック 262): release 4a07f3ab3 = シミュの大きな木の重さのスイッチ 6 つを RELEASED へ (tidyQuick・chipOnce 5934a742b / lineAstar・lineWorker・flowInPlace・oldOnce a79569358、as Flag を外した。oldOnce は 1460 で古いレシピ r/s0hIXAlm の最初の手の窓 2.55 秒・JS のエラー 0 を見てから入れた)・古い道のスイッチ 12 個の片付け (シミュ 6・デイリー 5・エミュ tabFresh)・デイリーの「段以上で完成」→「そのティア以上で完成」(2d04a9bdd)。見張り: 速さ R-06b 通過 (ブリーチ 4.46 秒・手の差 551 ms)・開き直し R-06c 同じ・結果の動き R-06d 動いた 0。更新内容 日英 2 行
 
 済み (2026-12-04、v0.1.864、最終チェック長、オーナー 12-04 未明「一旦出し切っておk」、ブラック 262): release eeff28b72 = スイッチ 8 つを RELEASED へ (simLeftSmall・fracMarkTitle 258b28b80・4de9e39c0 / orAimSample 715c5da3a / sameBoxWord・runSumTight 0c64fa4fc / copyRowAlign da9e008f4 / fluxOnly 29574a127・eleNoFlux)・デイリーのクラフトボックスの投稿の断り D-20d を外す (f79a69bab、サーバー server/live を Web の前に出した)・シミュの決まりの機械管理 (動きは同じ) と片付け。FLAGS に 6 行、as Flag を外した。更新内容 日英 3 行
