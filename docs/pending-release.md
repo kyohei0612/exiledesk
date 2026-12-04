@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| デイリーの完成形のカードの並び (オーナー 12-04 見た目「ア」、D-37e・D-37l、スイッチなし) | 1017e629f | デイリーのお題・始め方の画面の完成形のカードで、プレフィックスとサフィックスの並びが逆になっていたのを直しました | Fixed the prefix and suffix order being swapped on the target item card in the Daily challenge |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
