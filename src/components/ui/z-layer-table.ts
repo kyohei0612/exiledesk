@@ -29,7 +29,7 @@ export const Z_LAYERS: readonly ZLayer[] = [
   { ja: "ホバーのカード (ルーンフォージ版のベースの一覧)", z: "1400", group: "例外", at: { file: "src/views/craft-stage/StageRuneforgedBases.vue", has: `:z="1400"` } },
   { ja: "乗せて開く説明 (HelpTip)", z: "1400", group: "例外", at: { file: "src/components/ui/HelpTip.vue", has: "fixed z-[1400]" } },
   { ja: "乗せて開く説明 (MOD の名前の説明 ModNameTip)", z: "1400", group: "例外", at: { file: "src/components/for-share/mod-list/ModNameTip.vue", has: "zIndex: 1400" } },
-  // ↓ 紙に無かった今の物 (12-04 ブラックへ ア/イ を聞いている)
+  // ↓ 12-04 に例外へ足した 2 つ (今の動きのまま。オーナー 12-04「おすすめ」= ア、ブラック 263 経由)
   { ja: "シミュの木の畳みで滑る箱 (vue-flow の箱の中だけの段。外の窓・幕とは比べない)", z: "3000", group: "例外", at: { file: "src/views/simulator/tree/use-fold-slide.ts", has: "z-index:3000" } },
   { ja: "スマホの縦持ちの向きの幕 (TurnSideways、U-53d。全部を覆う)", z: "2147483000", group: "例外", at: { file: "src/components/for-share/TurnSideways.vue", has: "z-index: 2147483000" } },
 ];
