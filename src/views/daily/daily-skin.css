@@ -159,7 +159,7 @@
 .daily-out-title { font-size: 14px; color: var(--skin-title); opacity: 0.85; }
 .daily-out-row { display: flex; align-items: center; gap: 8px; padding: 2px 8px; color: var(--skin-dim); }
 .daily-out-tag { margin-left: 8px; padding: 0 5px; font-size: 11px; border: 1px solid var(--skin-dim); border-radius: 3px; }
-.daily-out-more { margin-top: 4px; padding: 2px 8px; font-size: 13px; color: var(--skin-dim); text-decoration: underline; }
+.daily-out-more { margin-top: 4px; padding: 2px 8px; min-height: 24px; font-size: 13px; /* 押せる大きさ 24px (U-87 の見張り dailyTap、12-04 ブラック「ア」) */ color: var(--skin-dim); text-decoration: underline; }
 .daily-out-more:hover { color: var(--skin-title); }
 /* 今週の棚の「n 人挑戦」(D-50g) */
 .daily-tile-tries { color: var(--skin-title); font-variant-numeric: tabular-nums; }
