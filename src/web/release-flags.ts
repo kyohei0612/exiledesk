@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.868 MOD 一覧の合金とアビスのエッセンスの札・吹き出しの名前をパーフェクトエッセンスと同じ金の縁に U-12r3 ⑤ (alloyGold)。オーナー 12-02「合金系は金枠でおｋ」、12-04「ア」、ブラック 263
+  "alloyGold",
   // 0.1.868 エミュの入口を頑丈なハンマーのクラフト台に・上の細い帯・タブで作りかけへ戻る M-02・M-03 (maceHome、c47c096db)。オーナー 12-04「おｋ」「ア　たてて」、ブラック 263
   "maceHome",
   // 0.1.865 シミュの大きな木で手を置く・消すたびの重さ (tidyQuick・chipOnce・lineAstar・lineWorker・flowInPlace・oldOnce、5934a742b・a79569358)。オーナー 12-04 朝「ア」、ブラック 262
