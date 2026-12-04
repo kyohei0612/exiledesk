@@ -15,5 +15,7 @@ export const WEB_LIMITS = {
   recipePerIpMs: { v: 10 * 60 * 1000, unit: "ms", rule: "Y-32", what: "/r/new: 同じ IP の数を数える間" },
   recipePerDay: { v: 2000, unit: "本", rule: "Y-32", what: "/r/new: 全体で (下の間に)" },
   recipePerDayMs: { v: 24 * 60 * 60 * 1000, unit: "ms", rule: "Y-32", what: "/r/new: 全体の数を数える間" },
-  spamCodeMax: { v: 8000, unit: "字", rule: "Y-32", what: "/s/new: 運試しの code (IP ごとの数の制限は無い)" },
+  spamCodeMax: { v: 8000, unit: "字", rule: "Y-32", what: "/s/new: 運試しの code" },
+  spamPerIp: { v: 20, unit: "本", rule: "Y-32", what: "/s/new: 同じ IP から (下の間に。もうある中身は数えない)" },
+  spamPerIpMs: { v: 10 * 60 * 1000, unit: "ms", rule: "Y-32", what: "/s/new: 同じ IP の数を数える間" },
 };

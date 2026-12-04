@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 26 (印 15・口 11・表 0)。印のある行 12・**紙だけ (印なのにコードの印が無い) 4**・**コードだけ (紙に無い行の名前) 17 か所 9 種類**
+- 紙の行 26 (印 14・口 12・表 0)。印のある行 12・**紙だけ (印なのにコードの印が無い) 4**・**コードだけ (紙に無い行の名前) 17 か所 9 種類**
 
 ## 行
 
@@ -24,7 +24,7 @@
 | R-08 | 口 | — |
 | R-08b | 口 | — |
 | R-09 | 口 | — |
-| R-10 | 印 | scripts/sim-rule-map.mjs:(頭)・scripts/sim-rule-map.mjs:mapCheck |
+| R-10 | 口 | scripts/sim-rule-map.mjs:(頭)・scripts/sim-rule-map.mjs:mapCheck |
 | R-11 | 印 | scripts/check-sim-rules.mjs:(頭)・scripts/sim-rule-map.mjs:(頭)・scripts/sim-rule-map.mjs:mapCheck |
 | R-12 | 印 | scripts/check-sim-rows.mjs:(頭)・scripts/check-sim-rows.mjs:longRows・scripts/check-sim-rows.mjs:long・scripts/check-spec-tidy.mjs:msg |
 | R-13 | 口 | scripts/check-sim-rows.mjs:(頭)・scripts/check-sim-rows.mjs:boxJs・scripts/sim-box-table.mjs:sectionsCheck |

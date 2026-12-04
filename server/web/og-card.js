@@ -272,7 +272,17 @@ export async function ogCard(request, env, ctx) {
     if (!SPAM_CODE.test(code)) return new Response("bad", { status: 400, headers: CORS });
     try { await unpack(code); } catch { return new Response("bad", { status: 400, headers: CORS }); }
     const id = await shortIdOf(code);
-    await env.LOGS.prepare("INSERT OR IGNORE INTO shares (id, code, at) VALUES (?, ?, ?)").bind(id, code, Date.now()).run();
+    // Y-32・Y-94 同じ IP から 10 分に 20 本まで (/r/new と同じ。12-04 オーナー「おすすめ」)。もうある中身は数えずに返す。
+    // ip の列 (migrations/0024) がまだ無い D1 では数えずに今までどおり置く (出す順で /s/new を壊さない)
+    const now = Date.now();
+    const ip = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`spam:${request.headers.get("cf-connecting-ip") ?? "?"}`))).slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (!(await env.LOGS.prepare("SELECT 1 FROM shares WHERE id = ?").bind(id).first())) {
+      let mine = null;
+      try { mine = await env.LOGS.prepare("SELECT COUNT(*) AS n FROM shares WHERE ip = ? AND at > ?").bind(ip, now - WEB_LIMITS.spamPerIpMs.v).first(); } catch { /* ip の列がまだ無い */ }
+      if ((mine?.n ?? 0) >= WEB_LIMITS.spamPerIp.v) return new Response(JSON.stringify({ error: "busy" }), { status: 429, headers: { "content-type": "application/json", ...CORS } });
+      try { await env.LOGS.prepare("INSERT OR IGNORE INTO shares (id, code, at, ip) VALUES (?, ?, ?, ?)").bind(id, code, now, ip).run(); }
+      catch { await env.LOGS.prepare("INSERT OR IGNORE INTO shares (id, code, at) VALUES (?, ?, ?)").bind(id, code, now).run(); }
+    }
     // カードの絵を先に作ってキャッシュ (X が読みに来た時にすぐ出す)
     const picUrl = new URL(`/og/${id}.png`, url.origin);
     ctx?.waitUntil?.((async () => {

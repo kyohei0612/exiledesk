@@ -51,7 +51,7 @@ export function render({ LIMITS, ROUTES }, WEB_LIMITS) {
     const lim = Array.isArray(r.limit) ? r.limit.map((n) => `${LIMITS[n].what.replace(/^[^:]+: /, "")} ${show(LIMITS[n])}`).join("・") : r.limit;
     out.push(`| \`${p}\` | ${r.method} | ${ACCESS[r.access]} | ${r.write ? "○" : ""} | ${cell(lim)} | ${cell(r.what)} | ${r.owner} |`);
   }
-  out.push("", "web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/s/new` (code の長さだけ)。", "", END);
+  out.push("", "web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/s/new` (数は上の Y-32)。", "", END);
   return out.join("\n");
 }
 
