@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+/**
+ * pre-deploy-guard.mjs — 出す前の見張りの入口 1 本 (shared-ui U-88。12-04 デザイン部長、オーナー「たてて」= ブラック 263 の案)。
+ * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない)。
+ *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs) ② 見た目の見張り (dist-web を 1462 で立てて U-87 を回し、止める)
+ *   node scripts/pre-deploy-guard.mjs --check         … commit ごと: 見た目の見張りの表の印 (visual-guard --check) と比べの表の入口が揃っているかだけ (Chrome なし、数秒)
+ *   node scripts/pre-deploy-guard.mjs --compare-only [id …] … ① だけ (行を足した時に控えを作る)
+ *   node scripts/pre-deploy-guard.mjs --visual-only   … ② だけ
+ *   --dist <置き場>  … ② で見る本番の作りの置き場 (既定 dist-web。vite.web.config の WEB_OUT と同じ。出しの最中の dist-web を触らずに試す時)
+ * 止める物: 見た目の見張りの × ・比べの strict の行の違い・入口が落ちた。知らせだけ: strict でない行の違い。
+ * 区切りごとに progress/pre-deploy-guard-run.log へ 1 行、最後に「済み: 止め n・知らせ m」。止めが 1 つでもあれば終わりの番号 1
+ */
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { bundleEntry } from "./_bundle-ts.mjs";
+import { COMPARES } from "./pre-deploy-table.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const LOG = resolve(ROOT, "progress/pre-deploy-guard-run.log");
+const t0 = Date.now();
+const log = (s) => { const line = `${new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19)} ${s} (${Math.round((Date.now() - t0) / 1000)} 秒)`; mkdirSync(dirname(LOG), { recursive: true }); appendFileSync(LOG, `${line}\n`); console.log(line); };
+const stops = [], notes = [];
+const node = (file, extra = []) => spawnSync(process.execPath, [resolve(ROOT, file), ...extra], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+
+// --- --check: 表と入口が揃っているか (commit ごと) ---
+if (args.includes("--check")) {
+  const v = node("scripts/visual-guard.mjs", ["--check"]);
+  if (v.status !== 0) stops.push(`見た目の見張りの表: ${(v.stdout + v.stderr).trim().split("\n").pop()}`);
+  const ids = new Set();
+  for (const c of COMPARES) {
+    if (ids.has(c.id)) stops.push(`比べの表: id が重なっている ${c.id}`);
+    ids.add(c.id);
+    const f = resolve(ROOT, c.entry);
+    if (!existsSync(f)) stops.push(`比べの表: ${c.id} の入口が無い (${c.entry})`);
+    else if (!/export\s+(async\s+)?function\s+run\b|export\s+const\s+run\b/.test(readFileSync(f, "utf8"))) stops.push(`比べの表: ${c.id} の入口に run が無い (${c.entry})`);
+  }
+  for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
+  if (!stops.length) console.log(`[出す前の見張り] 済み: 見た目の表の印・比べの表 ${COMPARES.length} 行とも揃っている`);
+  process.exit(stops.length ? 1 : 0);
+}
+
+const only = (flag) => args.includes(flag);
+const doCompare = !only("--visual-only");
+const doVisual = !only("--compare-only");
+const distAt = args.indexOf("--dist");
+const DIST_ARG = distAt >= 0 ? args[distAt + 1] : null;
+const pick = args.filter((a, i) => !a.startsWith("--") && (distAt < 0 || i !== distAt + 1));
+
+// --- ① 前後の比べ ---
+if (doCompare) {
+  // 作業場で回しても本体の置き場 (git の共通の .git の上の data-cache) を見る (R-06d と同じ)
+  const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" }).trim();
+  const CACHE = join(dirname(resolve(common)), "data-cache", "pre-deploy-guard");
+  const version = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
+  const vnum = (v) => v.split(".").reduce((n, x) => n * 10000 + Number(x), 0);
+  for (const c of COMPARES.filter((x) => !pick.length || pick.includes(x.id))) {
+    let now;
+    try { now = (await bundleEntry(resolve(ROOT, c.entry))).run(); } catch (e) { stops.push(`${c.id} が落ちた: ${String(e?.message ?? e).slice(0, 160)}`); log(`比べ ${c.id} 落ちた`); continue; }
+    if (!now || typeof now !== "object") { stops.push(`${c.id} の結果が鍵 → 値の形でない`); continue; }
+    const dir = join(CACHE, c.id, "versions");
+    mkdirSync(dir, { recursive: true });
+    const prevV = readdirSync(dir).map((f) => f.replace(/\.json$/, "")).filter((v) => v !== version && vnum(v) < vnum(version)).sort((a, b) => vnum(b) - vnum(a))[0];
+    writeFileSync(join(dir, `${version}.json`), JSON.stringify(now));
+    if (!prevV) { log(`比べ ${c.id}: 前の版の控えが無い (今の版 ${version} の控えを書いた、${Object.keys(now).length} 鍵)`); continue; }
+    const prev = JSON.parse(readFileSync(join(dir, `${prevV}.json`), "utf8"));
+    const keys = new Set([...Object.keys(prev), ...Object.keys(now)]);
+    const diff = [...keys].filter((k) => JSON.stringify(prev[k]) !== JSON.stringify(now[k]));
+    const msg = `比べ ${c.id} (${c.owner}): ${prevV} → ${version} で違い ${diff.length} / ${keys.size} 鍵${diff.length ? ` (${diff.slice(0, 5).join("・")}${diff.length > 5 ? " …" : ""})` : ""}`;
+    log(msg);
+    if (diff.length) (c.strict ? stops : notes).push(msg);
+  }
+}
+
+// --- ② 見た目の見張り (本番の作り dist-web を 1462 で立てて回す) ---
+if (doVisual) {
+  const DIST = resolve(ROOT, DIST_ARG ?? "dist-web");
+  if (!existsSync(join(DIST, "index.html"))) stops.push("dist-web/index.html が無い (build:web の後に回す)");
+  else {
+    const PORT = 1462;
+    const srv = spawn("pnpm -s exec vite preview --config vite.web.config.ts --port " + PORT + " --strictPort", { cwd: ROOT, shell: true, stdio: "ignore", windowsHide: true, env: { ...process.env, WEB_OUT: DIST } });
+    const kill = () => { try { execFileSync("taskkill", ["/PID", String(srv.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }); } catch { try { srv.kill("SIGKILL"); } catch { /* もう無い */ } } };
+    process.on("exit", kill);
+    let up = false;
+    for (let i = 0; i < 120 && !up; i++) { try { up = (await fetch(`http://localhost:${PORT}/`)).ok; } catch { await new Promise((r) => setTimeout(r, 500)); } }
+    if (!up) stops.push(`本番の作りの見せ口 ${PORT} が立たない`);
+    else {
+      log(`見た目の見張り: 本番の作り http://localhost:${PORT}/ で回す`);
+      const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/visual-guard.mjs"), `http://localhost:${PORT}`, "--prod"], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+      const last = (r.stdout ?? "").trim().split("\n").pop() ?? "";
+      if (r.status !== 0) stops.push(`見た目の見張り: ${last} (progress/visual-guard-run.log)`);
+      else log(`見た目の見張り: ${last}`);
+    }
+    kill();
+  }
+}
+
+for (const n of notes) console.log(`[出す前の見張り] 知らせ: ${n}`);
+for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
+log(`済み: 止め ${stops.length}・知らせ ${notes.length}`);
+process.exit(stops.length ? 1 : 0);

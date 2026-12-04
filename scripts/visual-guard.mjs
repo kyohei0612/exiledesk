@@ -2,15 +2,16 @@
 /**
  * visual-guard.mjs — 見た目のずれの見張り (shared-ui U-87。12-04 デザイン部長、オーナー「どれも機械的に管理するって目的だからねＡＩ判断じゃなくて」「ア」)。
  * 場面と決まりの正は src/web/visual-scene-table.ts。○/× はここが数字で決める (AI が絵を見て通す道は作らない。絵は人が見る控えだけ)。
- *   node scripts/visual-guard.mjs [http://localhost:1445] [--owner daily] [--only A,C] [--check] [--shape-write]
+ *   node scripts/visual-guard.mjs [http://localhost:1445] [--owner daily] [--only A,C] [--check] [--shape-write] [--prod]
  *   --check        … 表の印 (at.has) がファイルから消えていないかだけ見る (Chrome を立てない)
  *   --owner <部>   … その部の場面を含む決まりだけ回す (相手の場面も一緒に開く)
+ *   --prod         … 本番の作り (dist-web。入口は web.html でなく index.html = /) を見る。出す前の見張り scripts/pre-deploy-guard.mjs が使う
  *   --shape-write  … 形の控え (scripts/visual-guard.shape.json) を書き直す。G-48 の印 (オーナーの OK) がある時だけ
  * 窓なし Chrome は scripts/sim-watch/cdp.mjs (外の道具なし)。揺れ止め: 動きを減らす設定・?rec=1・document.fonts.ready・Date を見本の時刻へずらす・
- * デイリーの通信 (/daily.json・/daily/*) と /boot.json は data-cache/visual-guard/ と data-cache/boot/ の見本で返す。
+ * デイリーの通信 (/daily.json・/daily/*) と /boot.json は scripts/visual-guard-samples/ の見本で返す (人の名前は抜いてある)。
  * 区切りごとに progress/visual-guard-run.log へ 1 行、最後に「済み: × n / 決まり m」。× が 1 つでもあれば終わりの番号 1。
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
@@ -44,18 +45,18 @@ const scenes = [...new Set(rules.flatMap(([, r]) => r.scenes))];
 if (!rules.length) { log("中止: 回す決まりが無い (--owner / --only を見直す)"); process.exit(1); }
 
 // --- 見本 ---
-const DAILY = readFileSync(resolve(ROOT, "data-cache/visual-guard/daily.json"), "utf8");
+// 見本は repo の scripts/visual-guard-samples/ (どの PC・出す前の流れでも同じ物)。
+// daily.json = 本番の daily.json (12-04 昼) の写しで、人の名前は「見本 n」に置き換え・コメントは外した。boot.json = 10-22 の /boot.json (相場入り、字の幅の揺れ止め)
+const SAMPLES = resolve(ROOT, "scripts/visual-guard-samples");
+const DAILY = readFileSync(resolve(SAMPLES, "daily.json"), "utf8");
 const DJ = JSON.parse(DAILY);
-const bootDir = resolve(ROOT, "data-cache/boot");
-const bootFile = existsSync(bootDir) ? readdirSync(bootDir).filter((f) => f.endsWith(".json")).sort().pop() : null;
-const BOOT = bootFile ? readFileSync(resolve(bootDir, bootFile), "utf8") : "{}";
+const BOOT = readFileSync(resolve(SAMPLES, "boot.json"), "utf8");
 const NOW = DJ.now; // Date をこの時刻からの経過へずらす (お題の日・昨日が止まる)
-// 見本の木 = オーナーの 12-03 のデイリーの木 (r/s0hIXAlm、100 人で 100%)。data-cache/visual-guard/r-s0hIXAlm.html = 本番の /r/s0hIXAlm を 1 回読んだ写し。
-// code = 共有の中身 (#recipe= の後ろ)、text = デイリーの控えの木の文字 (daily-trees の treeTextOf と同じ形、_visual-guard-tree-entry.ts で作る)
-const TREE_HTML = readFileSync(resolve(ROOT, "data-cache/visual-guard/r-s0hIXAlm.html"), "utf8");
-const TREE = { code: /location\.replace\("\/?#recipe=([A-Za-z0-9_-]+)"\)/.exec(TREE_HTML)?.[1] ?? "" };
-TREE.text = TREE.code ? await (await bundleEntry(resolve(ROOT, "scripts/_visual-guard-tree-entry.ts"))).treeTextOf(TREE.code) : null;
-if (!TREE.text) { console.error("見本の木が読めない (data-cache/visual-guard/r-s0hIXAlm.html)"); process.exit(1); }
+// 見本の木 = オーナーの 12-03 のデイリーの木 (r/s0hIXAlm、100 人で 100%)。tree-s0hIXAlm.txt = 共有の中身 (#recipe= の後ろ)。
+// text = デイリーの控えの木の文字 (daily-trees の treeTextOf と同じ形、_visual-guard-tree-entry.ts で作る)
+const TREE = { code: readFileSync(resolve(SAMPLES, "tree-s0hIXAlm.txt"), "utf8").trim() };
+TREE.text = await (await bundleEntry(resolve(ROOT, "scripts/_visual-guard-tree-entry.ts"))).treeTextOf(TREE.code);
+if (!TREE.text) { console.error("見本の木が読めない (scripts/visual-guard-samples/tree-s0hIXAlm.txt)"); process.exit(1); }
 const TT = JSON.parse(TREE.text);
 const TODAY = DJ.today;
 if (DJ.week.find((w) => w.id === TODAY)?.t?.base !== TT.base) { console.error(`見本の木 (${TT.base}) と今日のお題の品が違う`); process.exit(1); }
@@ -81,10 +82,10 @@ const posOf = (sel) => `(() => { ${VIS} const h = [...document.querySelectorAll(
   for (const e of document.querySelectorAll(${JSON.stringify(sel)})) { if (!vis(e)) continue; const k = [...e.attributes].map((a) => a.name).find((n) => n.startsWith("data-")) ?? e.tagName; const r = e.getBoundingClientRect(); o[k] ??= { x: Math.round((r.left - L) * 10) / 10, w: Math.round(r.width * 10) / 10 }; }
   return o; })()`;
 const rectOf = (sel) => `(() => { ${VIS} const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find(vis); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })()`;
-/** 型 ②: rAF ごとに x を測り始める (止めるのは __vgStop) */
-const startStill = (sel) => `(() => { ${VIS} const els = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(vis).map((e) => ({ e, x: e.getBoundingClientRect().left, t: (e.getAttribute("aria-label") || e.textContent.trim()).slice(0, 20) }));
-  window.__vgStill = { max: 0, who: "", frames: 0, n: els.length }; window.__vgStop = false;
-  const tick = () => { if (window.__vgStop) return; window.__vgStill.frames++; for (const o of els) { if (!vis(o.e)) continue; const d = Math.abs(o.e.getBoundingClientRect().left - o.x); if (d > window.__vgStill.max) { window.__vgStill.max = Math.round(d * 10) / 10; window.__vgStill.who = o.t; } } requestAnimationFrame(tick); };
+/** 型 ②: rAF ごとに x を測り始める (決まりごとに window.__vgStill[rid]。止めるのは __vgStop) */
+const startStill = (rid, sel) => `(() => { ${VIS} const els = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(vis).map((e) => ({ e, x: e.getBoundingClientRect().left, t: (e.getAttribute("aria-label") || e.textContent.trim()).slice(0, 20) }));
+  window.__vgStill ??= {}; const S = window.__vgStill[${JSON.stringify(rid)}] = { max: 0, who: "", frames: 0, n: els.length }; window.__vgStop = false;
+  const tick = () => { if (window.__vgStop) return; S.frames++; for (const o of els) { if (!vis(o.e)) continue; const d = Math.abs(o.e.getBoundingClientRect().left - o.x); if (d > S.max) { S.max = Math.round(d * 10) / 10; S.who = o.t; } } requestAnimationFrame(tick); };
   requestAnimationFrame(tick); return els.length; })()`;
 
 // --- Chrome ---
@@ -96,7 +97,8 @@ c.on("Fetch.requestPaused", (p) => {
   // 差し替えるのはデイリーの口 (開発 = :8797、本番の作り = exiledesk-live) と /boot.json だけ。画面の部品の道 (/src/views/daily/…) は触らない
   const api = /:8797\/|exiledesk-live\./.test(u);
   // 挑戦の始め (/daily/start) は見本の木入りの挑戦、名前の確かめ (/daily/nick) は同じ名前を返す。ほかの口 (送る物) は 404 = どこにも書かない
-  const body = !api ? (/\/boot\.json(\?|$)/.test(u) ? BOOT : null) : /\/daily\.json/.test(u) ? DAILY : /\/daily\/start/.test(u) ? TRY : /\/daily\/nick/.test(u) ? JSON.stringify(NICK) : null;
+  // /boot.json (配信の情報 + 相場) は開発 = 今の origin、本番の作り = exiledesk-live の上。どちらも見本で返す (相場が無いと「相場が取れていません」の帯が出て全体が下がる)
+  const body = /\/boot\.json(\?|$)/.test(u) ? BOOT : !api ? null : /\/daily\.json/.test(u) ? DAILY : /\/daily\/start/.test(u) ? TRY : /\/daily\/nick/.test(u) ? JSON.stringify(NICK) : null;
   if (body !== null) return c.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }], body: b64(body) });
   if (api) return c.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: 404, responseHeaders: [{ name: "access-control-allow-origin", value: "*" }], body: "" });
   return c.send("Fetch.continueRequest", { requestId: p.requestId });
@@ -111,8 +113,10 @@ await c.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const 
 
 const settle = async (max = 10000) => { const s = Date.now(); while (Date.now() - s < max) { if ((await c.ev(QUIET).catch(() => 0)) >= 300) return true; await sleep(80); } return false; };
 const open = async (scene) => {
-  const [path, hash] = scene.url.replace("{today}", TODAY).replace("{tree}", TREE.code).split("#");
+  const [path, hash] = scene.url.replace(/^\/web\.html/, args.includes("--prod") ? "/" : "/web.html").replace("{today}", TODAY).replace("{tree}", TREE.code).split("#");
   const url = `${ORIGIN}${path}${path.includes("?") ? "&" : "?"}rec=1${hash ? `#${hash}` : ""}`;
+  // 場面どうしを混ぜない: 前の場面の控え (デイリーの挑戦・シミュの作りかけ) を消してから開く (名前は開く時の台本が入れ直す)
+  await c.send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "local_storage,session_storage,indexeddb,cache_storage" }).catch(() => null);
   await c.go(url);
   await c.until(`document.readyState === "complete"`, 20000);
   // 開発サーバーは最初の 1 回の組み立てが遅い。起動の幕 (読み込み中…) が消えるまで
@@ -139,18 +143,45 @@ const prepDaily = async () => {
   await settle();
   return (await passCheck()) ? null : "100 人回すが押せない";
 };
+/** 下ごしらえ: 操作の画面 (D〜G)。plain = 開いた面の印を待つだけ、emuCraft = ベース選びの「金の指輪ですぐ試す」でクラフト台へ、emuRoutes = その後に棚の「スパムシミュレーター」 */
+const clickText = (re) => `(() => { ${VIS} const b = [...document.querySelectorAll("button")].find((x) => vis(x) && !x.disabled && ${re}.test(x.textContent)); if (!b) return false; b.click(); return true; })()`;
+const prepEmu = async (s) => {
+  const mark = `(() => { ${VIS} return [...document.querySelectorAll("[${s.at.has}]")].some(vis); })()`;
+  if (s.prep !== "plain") {
+    if (!(await c.until(`!!document.querySelector("[data-base-quick]")`, 30000))) return "ベース選びが開かない";
+    await c.ev(`document.querySelector("[data-base-quick]").click()`);
+    if (!(await c.until(`(() => { ${VIS} return [...document.querySelectorAll("[data-stage-root]")].some(vis); })()`, 30000))) return "クラフト台が開かない";
+    await settle();
+    if (s.prep === "emuRoutes" && !(await c.until(clickText(/スパムシミュレーター|Spam simulator/i), 10000))) return "スパムシミュレーターの入口が無い";
+  }
+  if (!(await c.until(mark, 30000))) return `${s.at.has} が出ない`;
+  await settle();
+  return null;
+};
+/** 型 ⑪: 出てはいけない物の数 (場面ごとに数える) */
+const countOf = (sel) => `document.querySelectorAll(${JSON.stringify(sel)}).length`;
 /** 100 人回しの前・中・後の上の枠の高さ (と ② の測り)。still = ② の選び方 */
+/** still = その場面に掛かる型 ② の決まり [[rid, sel], …] */
 const runPhases = async (still) => {
   const h = { pre: await c.ev(posOf(VG_RULES.barSame.sel)) };
-  if (still) await c.ev(startStill(still));
-  if (!(await c.ev(`(() => { ${VIS} const b = [...document.querySelectorAll("[data-tree-run]")].find((x) => vis(x) && !x.disabled); if (!b) return false; b.click(); return true; })()`))) return { ...h, err: "100 人回すを押せない" };
-  if (!(await c.until(RUNNING, 15000))) return { ...h, err: "回し始めない" };
+  for (const [rid, sel] of still) await c.ev(startStill(rid, sel));
+  const press = `(() => { ${VIS} const b = [...document.querySelectorAll("[data-tree-run]")].find((x) => vis(x) && !x.disabled); if (!b) return false; b.click(); return true; })()`;
+  if (!(await c.ev(press))) return { ...h, err: "100 人回すを押せない" };
+  // 本番の作りでは古い版の木は「新しい版で組み直してから回します」= 押すと組み直し → 最終チェック → 合格なら回す (run A1・recipe C6)。
+  // 組み直しの後に回し始めない時は、最終チェックを通してもう 1 回押す (その時の様子は記録に残す。○/× には使わない)
+  if (!(await c.until(RUNNING, 30000))) {
+    log(`回し始めないので押し直す: ${String(await c.ev(WHY).catch(() => "")).slice(0, 200)}`);
+    if (!(await passCheck()) || !(await c.ev(press)) || !(await c.until(RUNNING, 60000))) {
+      log(`押し直しても回らない: 最終チェック=${await c.ev(`[...document.querySelectorAll("[data-tree-test]")].map((b) => b.textContent.trim() + (b.disabled ? "×" : "")).join("/")`).catch(() => "?")} ${String(await c.ev(WHY).catch(() => "")).slice(0, 160)}`);
+      return { ...h, err: "回し始めない" };
+    }
+  }
   await sleep(400);
   h.mid = await c.ev(posOf(VG_RULES.barSame.sel));
   if (!(await c.until(`!(${RUNNING})`, 180000))) return { ...h, err: "回し終わらない" };
   await settle();
   h.post = await c.ev(posOf(VG_RULES.barSame.sel));
-  if (still) { await c.ev(`window.__vgStop = true`); h.still = await c.ev(`window.__vgStill`); }
+  if (still.length) { await c.ev(`window.__vgStop = true`); h.still = await c.ev(`window.__vgStill`); }
   return h;
 };
 /** 型 ③: 本物のマウスを乗せて、5 点の一番上が吹き出しか */
@@ -175,11 +206,17 @@ for (const [w, h] of VG_WIDTHS) {
   for (const id of scenes) {
     const s = VG_SCENES[id];
     await open(s);
-    const why = s.prep === "dailyTree" ? await prepDaily() : await prepSim(s.prep === "simTreeHint");
+    const emu = ["plain", "emuCraft", "emuRoutes"].includes(s.prep);
+    const why = emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily() : await prepSim(s.prep === "simTreeHint");
     if (why) { got[id] = { err: why }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); continue; }
     await c.shot(`${SNAP}/${id}-${w}-pre.png`);
+    // 型 ⑪ は下ごしらえが済んだ所 (木は回す前) で数える
+    const count = {};
+    for (const [rid, r] of Object.entries(VG_RULES)) if (r.type === 11 && r.scenes.includes(id)) count[rid] = await c.ev(countOf(r.sel));
+    if (emu) { got[id] = { count }; log(`${w} ${id} 測った: ${JSON.stringify(count)}`); continue; }
     if (s.prep === "simTreeHint") got[id] = await hoverTop("[data-tree-head] [data-site-note]", VG_RULES.hintTop.sel);
-    else got[id] = await runPhases(id === "B" ? VG_RULES.runStill.sel : null);
+    else got[id] = await runPhases(Object.entries(VG_RULES).filter(([, r]) => r.type === 2 && r.scenes.includes(id)).map(([rid, r]) => [rid, r.sel]));
+    if (got[id]) got[id].count = count;
     await c.shot(`${SNAP}/${id}-${w}-post.png`);
     shape[`${id}-${w}`] = await c.ev(rectOf("[data-tree-head]"));
     log(`${w} ${id} 測った: ${JSON.stringify(got[id]).slice(0, 220)}`);
@@ -198,13 +235,19 @@ for (const [w, h] of VG_WIDTHS) {
       }
     } else if (r.type === 2) {
       const g = got[r.scenes[0]];
-      if (!g || g.err || !g.still) { ok = false; val = `測れない (${g?.err ?? "still 無し"})`; }
-      else { ok = g.still.max <= r.tol; val = `最大のずれ ${g.still.max} px (${g.still.who}・ボタン ${g.still.n}・${g.still.frames} コマ)`; }
+      const S = g?.still?.[rid];
+      if (!g || g.err || !S) { ok = false; val = `測れない (${g?.err ?? "still 無し"})`; }
+      else { ok = S.max <= r.tol && S.n > 0; val = `最大のずれ ${S.max} px (${S.who}・ボタン ${S.n}・${S.frames} コマ)`; }
     } else if (r.type === 3) {
       const g = got[r.scenes[0]];
       if (!g || g.err) { ok = false; val = `測れない (${g?.err ?? ""})`; }
       else { ok = g.shown && g.bad <= r.tol; val = g.shown ? `5 点のうち一番上でない ${g.bad} 点 (${(g.on ?? []).join(",")})` : "吹き出しが出ない"; }
-    }
+    } else if (r.type === 11) {
+      // 場面ごとの数。開けなかった場面は × (測れない)。数は回す前に数えたので、木の場面の回しの失敗は関わらない
+      const per = r.scenes.map((x) => [x, got[x]?.count?.[rid]]);
+      ok = per.every(([, n]) => typeof n === "number" && n <= r.tol);
+      val = per.map(([x, n]) => `${x} ${typeof n === "number" ? n : `測れない (${got[x]?.err ?? ""})`}`).join("・") + " 個";
+    } else { ok = false; val = `台本に型 ${r.type} の測り方が無い`; }
     res.push({ w, rid, ok, val });
     log(`${w} ${rid} ${ok ? "○" : "×"} ${val}`);
   }
