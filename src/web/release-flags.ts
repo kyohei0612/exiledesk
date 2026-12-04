@@ -33,7 +33,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.846 シミュの木の上の帯の並べ直し S-94k3 ④ (runBarB、0.1.845 で出し忘れ)。オーナー 11-29「帯はB」
   "runBarB",
   // 0.1.845 デイリーの挑戦の画面の上の形 B D-40c (dailyTopB)・シミュの木の上の帯「鍛冶場の火」S-94n・U-86 (simForge)・シミュの木の箱の仕上げ S-28n ④・S-142s3 (backAll・boxHandOff)・MOD 一覧の窓のルーンの札に ON / OFF U-12n (runeMix)。オーナー 11-28「おk 入れて」・11-29「UI一旦入れようか」「おk 両方入れて」・11-29 夜「おｋ」「まぁいいだろ　出して」
-  "dailyTopB", "simForge", "backAll", "boxHandOff", "runeMix",
+  "dailyTopB", // (simForge・backAll・boxHandOff・runeMix は 12-04 に道を片付けて名前を消した)
   // 0.1.842 シミュの木で骨の手の発現のさせ方が違えば別の手と見る box E9 (veilSame、要望 3f7043fc ichiha さん)。オーナー 11-29「UI系はまったく見てないから先に修正系だしておｋ」、ブラック 202
   // (veilSame は 12-04 に道を片付けて名前を消した)
   // 0.1.841 シミュの当たりの箱も外れの付き方で分ける S-60e2 ② (hitWay、やふさんの要望 7245e087)・最終チェックを未設定の間も押せない形で end A7 ③ (finalLock、シミュとデイリー)。オーナー 11-28「出して」、ブラック 201
