@@ -7,27 +7,14 @@
 import { ref, watch } from "vue";
 import { skinVars, type Skin } from "../views/daily/skin/skin";
 import { tr } from "../i18n/lang";
+import { MONTH_SKINS } from "./site-skin-table";
 
 export const SITE_SKIN_KEY = "exiledesk.site.skin";
 /** "default" | "daily" | 札の id */
 export type SiteSkinChoice = string;
 
-/** 12 か月の色 (U-49b の表。オーナー 11-03「12色で…12月から1月まで表して」「霜月とか」)。g = 0.7、f = a。12 色とも文字の濃さの見張り 4.5 以上 */
-const month = (id: string, ja: string, en: string, h: number, s: number, d: number, a: number): Skin => ({ id, ja, en, h, s, d, g: 0.7, a, f: a });
-export const MONTH_SKINS: readonly Skin[] = [
-  month("mutsuki", "睦月", "Mutsuki (Jan)", 356, 30, 0.9, 44),
-  month("kisaragi", "如月", "Kisaragi (Feb)", 214, 12, 0.9, 335),
-  month("yayoi", "弥生", "Yayoi (Mar)", 340, 26, 0.9, 345),
-  month("uzuki", "卯月", "Uzuki (Apr)", 95, 22, 0.9, 75),
-  month("satsuki", "皐月", "Satsuki (May)", 268, 28, 0.9, 280),
-  month("minazuki", "水無月", "Minazuki (Jun)", 222, 34, 0.9, 232),
-  month("fumizuki", "文月", "Fumizuki (Jul)", 238, 40, 0.93, 50),
-  month("hazuki", "葉月", "Hazuki (Aug)", 186, 40, 0.9, 176),
-  month("nagatsuki", "長月", "Nagatsuki (Sep)", 40, 20, 0.88, 48),
-  month("kannazuki", "神無月", "Kannazuki (Oct)", 16, 38, 0.9, 24),
-  month("shimotsuki", "霜月", "Shimotsuki (Nov)", 198, 20, 0.88, 192),
-  month("shiwasu", "師走", "Shiwasu (Dec)", 0, 10, 0.93, 2),
-];
+/** 12 か月の色 (U-49b の表) の正は site-skin-table.ts (紙の表をそこから作る、12-04) */
+export { MONTH_SKINS } from "./site-skin-table";
 const monthById = (id: string): Skin | null => MONTH_SKINS.find((k) => k.id === id) ?? null;
 
 /** 16:00 JST 区切りの日の番号 = デイリーの切り替えと同じ (views/daily/daily-api.ts の dayNoOf と同じ式。あちらはお題の部品まで読むので、入口からは読まない。U-49b、11-10 オーナー「日替わりは任せる」→ デイリーと同じに) */

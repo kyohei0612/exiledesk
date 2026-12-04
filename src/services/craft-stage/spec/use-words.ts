@@ -78,7 +78,7 @@ export function limitWords(l: Limit): Words2 | null {
   }
 }
 /** その鍵のカレンシーを打てる条件の文 (レアリティ → limits の順)。説明文に移していない鍵は [] */
-export function useConditions(key: string, item?: StageItem | null, data?: PatchData): Words2[] {
+export function useConditions(key: string, item?: StageItem | null, data?: PatchData): Words2[] { // E-98a
   const r = item ? resolveSpec(key, item, data) : null;
   const spec = r?.spec ?? specOfKey(key);
   if (!spec) return [];

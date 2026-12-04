@@ -1,5 +1,5 @@
 /**
- * 手の種類を動作の部品から引く (E-1、2026-11-07 ジン jin-base。洗い出し base-audit-1107 の G-1)。
+ * 手の種類を動作の部品から引く (E-20a、2026-11-07 ジン jin-base の 1 つ目。洗い出し base-audit-1107 の G-1)。
  *
  * 土台は「付ける・消す・入れ替える」+「性質を変える」+「値」(オーナー 11-07)。カレンシーは部品 (CurrencySpec.actions) の並びなので、
  * 種類は鍵の文字 (kindOf の "chaos" など) ではなく部品で決める: 消す (remove) と付ける (add・addUnrevealed・addEssence・addEmotion) が両方ある・発現 = 入れ替える。

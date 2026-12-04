@@ -1,5 +1,5 @@
 /**
- * 手の鍵 (price-keys.json の鍵と、手順の手の鍵) の読み (E-4、2026-11-07 ジン jin-base。洗い出し base-audit-1107 の G-1)。
+ * 手の鍵 (price-keys.json の鍵と、手順の手の鍵) の読み (E-20a、2026-11-07 ジン jin-base の 4 つ目。洗い出し base-audit-1107 の G-1)。
  *
  * `essence:<段>:<MOD の id>`・`essence:breach`・`reveal:<番号>[:reroll]`・`qset:` などの読み方が、エンジンに 7〜8 か所・画面に約 15 か所あった。
  * 読み方はここ 1 つ。kind は手の種類 (お告げの対応を引く鍵、apply-currency.ts の kindOf と同じ値)。

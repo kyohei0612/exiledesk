@@ -16,8 +16,10 @@ import type { Action, CurrencySpec, Limit, ModPool, OmenSpec, Source, Target } f
  * 消した MOD が無い紋章 (空きに付いた・L を持つ前の保存) は下限なし (オーナー「アイテムレベルではなくエッセンスで消したMODのMODレベルが正解」。
  * 前のアイテムレベル × 0.4 の切り捨て = 2026-10-16 CoE poe2_desecrate は 11-06 に撤回、今の決まりは E-65)
  */
+/** E-65 印から打つ骨の下限 = 消された元の MOD のレベル × これ の四捨五入 + 1 */
+export const MARK_FLOOR_RATIO = 0.4;
 export const markFloorOf = (mark: { markFrom?: number }): number => // E-65
-  mark.markFrom != null ? Math.round(mark.markFrom * 0.4) + 1 : 0;
+  mark.markFrom != null ? Math.round(mark.markFrom * MARK_FLOOR_RATIO) + 1 : 0;
 
 /** 骨の部位ごとの説明文と対象 (種類 = 噛み切られた / 保存された / 古代の は同じ文) */
 const BONE_PARTS = {
@@ -152,7 +154,7 @@ const faction = (key: string, hover: string, tag: string, name: { en: string; ja
 });
 
 /** 腐食のお告げの動作: 固定以外を全部消し、枠いっぱいまで未発現 (発現は普通の MOD だけ)、コラプト */
-const PUTREFY: Action[] = [
+const PUTREFY: Action[] = [ // E-69a 腐食のお告げ
   { remove: { n: "all", pick: "equal" } },
   // 発現は普通の MOD だけなので、冒涜専用の MOD のアイテムレベルの扱いは関係ない。古代の骨でも段の下限は掛からない (PoE2 Wiki)
   { addUnrevealed: { pools: ["normal"], floor: 0, exclusiveAnyLevel: true, fill: true } },

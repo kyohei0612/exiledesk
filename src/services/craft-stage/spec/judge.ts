@@ -139,7 +139,7 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
  * 壊れた・処分した・ミラー・未鑑定・聖別・コラプト (用語集 Corrupted「ほとんどのクラフトはコラプトに使えない」)・今のゲームに無いお告げ。
  * フラスコ・スキルジェムはこのステージが MOD を扱わない (ゲームの決まりではない)
  */
-export function stateBlock(spec: CurrencySpec, item: StageItem, omens: readonly string[]): string | null { // E-18 フラスコ・E-26 聖別済み (状態の決まり)
+export function stateBlock(spec: CurrencySpec, item: StageItem, omens: readonly string[]): string | null { // E-18 フラスコ・E-26 聖別済み・E-26a コラプト (状態の決まり)
   const st = itemStateBlock(item, ANY_STATE.includes(spec.stageKey)) ?? lockedStateBlock(item, { sanctifiedOk: !!spec.allowSanctified, unidentifiedOk: false });
   if (st) return st;
   if (item.corrupted && !spec.allowCorrupted) return tr("コラプトしたアイテムには使えない", "Can't modify a Corrupted item");
@@ -159,7 +159,7 @@ export function modlessBlock(item: StageItem): string | null {
  * どの手にも掛かる品の状態の決まりのうち、壊れた・処分した・ミラー (anyState = 状態を問わない手 = 鏡・抽出は通す)。
  * 説明文で打つ手 (stateBlock) と、まだ説明文に移していない手を振り分ける applyCurrency の頭が同じ物を呼ぶ (2026-11-07 に写しを 1 本に)
  */
-export function itemStateBlock(item: StageItem, anyState: boolean): string | null {
+export function itemStateBlock(item: StageItem, anyState: boolean): string | null { // E-26b 壊れた・処分・ミラー・未鑑定
   if (item.destroyed) return tr("壊れたアイテムには何も使えない", "Item is destroyed");
   if (item.disposed) return tr(`${DISPOSE_JA[item.disposed]}したアイテムには何も使えない`, `Item was ${item.disposed === "disenchant" ? "disenchanted" : "salvaged"}`);
   if (item.mirrored && !anyState) return tr("ミラーしたアイテムには使えない", "Can't modify a Mirrored item");
@@ -168,7 +168,7 @@ export function itemStateBlock(item: StageItem, anyState: boolean): string | nul
 /** 聖別済みの品には何も打てない (E-26)。apply-currency の SANCTIFIED_REASON もこの文 */
 export const sanctifiedReason = (): string => tr("聖別済みのアイテムには手を加えられない", "Can't modify a Sanctified item");
 /** 聖別済み (sanctifiedOk の手だけ通す)・未鑑定 (unidentifiedOk = 鑑定の巻物だけ通す) */
-export function lockedStateBlock(item: StageItem, o: { sanctifiedOk: boolean; unidentifiedOk: boolean }): string | null {
+export function lockedStateBlock(item: StageItem, o: { sanctifiedOk: boolean; unidentifiedOk: boolean }): string | null { // E-26b
   if (item.sanctified && !o.sanctifiedOk) return sanctifiedReason();
   if (item.identified === false && !o.unidentifiedOk) return tr("未鑑定 (先に鑑定の巻物で鑑定する)", "Unidentified (identify it with a Scroll of Wisdom first)");
   return null;

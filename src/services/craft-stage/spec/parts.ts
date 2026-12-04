@@ -240,7 +240,7 @@ function catalyst(ctx: PartCtx, item: StageItem): StageApply {
 }
 
 /** 手で打つ触媒 1 個で上がる品質 (等分) */
-const CATALYST_ROLLS = [1, 2] as const;
+export const CATALYST_ROLLS = [1, 2] as const; // E-71a
 
 /** 液化した感情の作った MOD を付ける (消すのは前の部品)。2 つの版がある物は、空きのある側の版から等しく 1 つ */
 function addEmotion(ctx: PartCtx, item: StageItem): StageApply {

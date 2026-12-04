@@ -65,6 +65,7 @@ type ShareKey = { side: string; group: string; weight: number };
  * base = 合計を取る元 (検索で絞る前の全部。省略時は rows)。
  * live = 今付くか (M-43a。付かない行は分子・分母に入れず 0。省略時は全部付く = 品を見ない計算機の狙う MOD)
  */
+// E-85 出やすさ (live = 今付く行だけで割る)
 export function fillShares<T extends ShareKey & { share: number }, B extends ShareKey = ShareKey>(rows: T[], base: readonly B[] = rows as unknown as B[], live: (r: T | B) => boolean = () => true): T[] {
   const totals = new Map<string, number>();
   for (const r of base) if (live(r)) totals.set(`${r.side}|${r.group}`, (totals.get(`${r.side}|${r.group}`) ?? 0) + r.weight);

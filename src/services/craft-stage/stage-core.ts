@@ -23,7 +23,7 @@ import type { StageApply, StageAugment, StageItem, StageMod, StageSide } from ".
 export const SIDES: StageSide[] = ["prefix", "suffix"];
 /** 噛み切られた骨が使えるアイテムレベルの上限 (クライアントの AbyssBenchTicketTypes.MaximumItemLevel、2026-09-29) */
 export const GNAWED_MAX_ILVL = 64;
-const MAGIC_LIMIT = 1;
+export const MAGIC_LIMIT = 1; // E-11e
 export const SIDE_JA = { prefix: "プレフィックス", suffix: "サフィックス" } as const;
 /** MOD の id → 側 (サフィックスでなければプレフィックス。データに無い id もプレフィックス) */
 export const sideOfMod = (data: PatchData | null | undefined, modId: string): StageSide => (data?.mods.get(modId)?.type === "suffix" ? "suffix" : "prefix");
@@ -248,7 +248,7 @@ export function magnitudeTagOf(stat: string | undefined): string | null {
 /**
  * MOD の段 (tierIndex) が「明示 ○○ MOD の強さ」ならその種類のタグ。段に stats の無い MOD (エッセンス・合金) はクライアントの表 (filledStatsOf) で見る。
  * 合金 Sovereign Alloy「#% increased Explicit Resistance Modifier magnitudes」(アミュレット・ベルト・指輪) = heist_enchantment_resistance_mod_effect_+% → resistance。
- * エミュの品の MOD (makeStageMod が stats を埋める) と貼り付けの読み取り (MOD の表のまま) が同じ物を引くための 1 本 (11-28 E-15b)
+ * エミュの品の MOD (makeStageMod が stats を埋める) と貼り付けの読み取り (MOD の表のまま) が同じ物を引くための 1 本 (11-28、E-15a)
  */
 export function magnitudeTagOfMod(mod: { id: string; tiers: readonly unknown[] }, tierIndex = 0): string | null {
   const own = (mod.tiers[tierIndex] as { stats?: string[] } | undefined)?.stats ?? [];

@@ -104,7 +104,7 @@ export { DESECRATION_EXCLUSIVE_COUNT } from "../../vendor/poe2htc/engine/probabi
 
 // 名簿
 export { OMEN_FOR } from "./omens";
-// 土台とお告げの層・鍵の読み・手の種類 (2026-11-07 ジン jin-base、E-1〜E-5。シミュの木・画面はこれを呼ぶ)
+// 土台とお告げの層・鍵の読み・手の種類 (2026-11-07 ジン jin-base、jin-base の 1〜5 = E-20a。シミュの木・画面はこれを呼ぶ)
 export { parseKey, revealKey, essenceKey, type ParsedKey, type EssenceTier } from "./key";
 export { actionClass, actionClassOf, actionClassOfKey, type ActionClass, type ActionName } from "./spec/action-class";
 export { FACTION_TAG, OMEN_EXCLUSIVE, omenFor, omenRivals, omenSideOf, omensOfKind, toggleOmen } from "./spec/omen-layer";

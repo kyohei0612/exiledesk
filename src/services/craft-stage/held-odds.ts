@@ -42,7 +42,7 @@ const BOSS_OF_TAG: ReadonlyMap<string, DesecrationBossOmen> = new Map(Object.ent
 /** 発現でアビスの反響の引き直しが使える回数 (発現の手に掛かるお告げの効き目から) */
 const rerollsOf = (omens: readonly string[]): number => modsOf(omensOf(REVEAL_SPEC, omens)).rerolls;
 
-export function heldOdds(data: PatchData, item: StageItem, key: string, omens: readonly string[]): HeldOdds | null { // E-80
+export function heldOdds(data: PatchData, item: StageItem, key: string, omens: readonly string[]): HeldOdds | null { // E-80・E-86
   const plan = planSpec(data, item, key, omens);
   if (!plan) return null;
   const bone = plan.actions.find((a) => "addUnrevealed" in a);
@@ -63,7 +63,7 @@ export function heldOdds(data: PatchData, item: StageItem, key: string, omens: r
  */
 /** 狙いの 1 つ = MOD の id と段 (`<modId>#<tierIndex>`)。MOD 一覧の行のチェックは付きうる段を全部、段の表のチェックはその段以上 */
 export const aimTierKey = (modId: string, tierIndex: number): string => `${modId}#${tierIndex}`;
-export function heldAnyOf(data: PatchData, item: StageItem, key: string, omens: readonly string[], keys: ReadonlySet<string>, h: HeldOdds): number {
+export function heldAnyOf(data: PatchData, item: StageItem, key: string, omens: readonly string[], keys: ReadonlySet<string>, h: HeldOdds): number { // E-87
   if (!keys.size) return 0;
   if (h.single) {
     if (!(h.total > 0)) return 0;

@@ -95,7 +95,7 @@ export const isRemovedBase = (en: string): boolean => REMOVED.has(en);
  * ユニーク専用のベース (白・マジック・レアの品がゲームに無い。E-18d、ベースの選びから外す、スイッチ rareStartBase)。
  * 出どころ = poe2db のベース 1 つずつのページ (中の名前がユニーク用・使うユニークが 1 つだけ・Starlit Ore などからの作り)。オーナー 11-20「ユニークはA」(ブラック 142 経由)
  */
-const UNIQUE_ONLY = new Set([
+export const UNIQUE_ONLY: ReadonlySet<string> = new Set([ // E-18d
   "Veridical Chain", "Warding Quarterstaff", "Twisted Wand", "Runic Fork", "Aberrant Sledge", "Venerable Defender", "Heartwood Shortbow", "Perching Staff",
   "Tethering Bands", "Primal Markings", "Ancient Mail", "Ancient Leggings", "Ancient Visor", "Ornate Ringmail", "Tenebrous Crown", "Glacial Fortress",
 ]);

@@ -95,7 +95,7 @@ const TAG: Readonly<Record<string, readonly [string, string]>> = {
 };
 
 /** お告げの効き方の説明 (行の並び、日英)。知らないお告げは null */
-export function omenHelp(key: string): { ja: readonly string[]; en: readonly string[] } | null {
+export function omenHelp(key: string): { ja: readonly string[]; en: readonly string[] } | null { // E-98a
   const ja = HELP_JA[key];
   return ja ? { ja, en: HELP_EN[key] ?? ja } : null;
 }

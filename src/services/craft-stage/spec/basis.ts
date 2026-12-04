@@ -1,5 +1,5 @@
 /**
- * 土台: 消える候補・付く候補・側・骨の枠 (E-2、2026-11-07 ジン jin-base。洗い出し base-audit-1107 の G-1)。
+ * 土台: 消える候補・付く候補・側・骨の枠 (E-20a、2026-11-07 ジン jin-base の 2 つ目。洗い出し base-audit-1107 の G-1)。
  *
  * 「付ける・消す・入れ替える」はどの手も同じ物を見る。打つ処理 (parts.ts・parts-unrevealed.ts)・確率の表 (odds.ts・held-odds.ts)・
  * 数え上げ (sim-engine/outcomes.ts)・プレビュー (use-preview.ts) は、選び方をここから引き、乱数で 1 つ選ぶか・全部の枝に分けるか・光らせるかだけが違う。

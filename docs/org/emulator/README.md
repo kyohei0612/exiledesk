@@ -22,7 +22,7 @@
 - シミュ・エミュだけが使う計算 (置き場は画面の部の下、持ち主はジン): src/services/simulator/sim-engine.ts・sim-engine/、src/services/emulator/emu-engine/。
 - MOD・データ: src/vendor/poe2htc (段の重みの式は engine/pool.ts の 1 本)、src/services/htc/ (乱数 rng.ts はどの部も同じ)、src/services/mods/、src/services/items/。
 - トレードのデータ (確かめに使う、正は poe2db = E-01。消さない): services/items/tradeable-bases.json、i18n の trade2-*・stat-*、constants/trade2.ts。アプリの trade2 は凍結で触らない。
-- 見張り: scripts/check-engine-entry.mjs (何を見るかは台本の頭の B〜F。控え check-engine-entry.baseline.json、減ったら `--head --write`)、scripts/check-golden.mjs、scripts/check-spec-refs.mjs。テスト tests/ (currency-spec-*・held-odds-parity・step-outcomes-all/・omen-layer ほか)。
+- 見張り: scripts/check-engine-entry.mjs (何を見るかは台本の頭の B〜F。控え check-engine-entry.baseline.json、減ったら `--head --write`)、scripts/check-golden.mjs、紙の数の表 scripts/engine-num-table.mjs (⑧、--check)・紙 ⇄ コードの地図 scripts/rule-map.mjs --paper engine --prefix E (--check・--write)。テスト tests/ (currency-spec-*・held-odds-parity・step-outcomes-all/・omen-layer ほか)。
 - 台本 scripts/: データを作る・照らす build-poe2db-*・audit-poe2db*・build-corruption-mods・build-*-weights* は解析の持ち物 (owners.txt)。貼り付けの見本 notes/paste-samples/。
 - 画面・部品の地図はここに置かない: エミュ docs/org/emu/README.md、シミュ docs/org/simulator/README.md、部品 docs/org/design/README.md。
 - 元の記録: docs/reviews/2026-10-17-rule-checklist.md・2026-10-16-coe-rule-check.md・2026-10-18-tag-audit.md、docs/decisions/001・004。分け方の経過 notes/2026-10-22-entry-split-plan.md。

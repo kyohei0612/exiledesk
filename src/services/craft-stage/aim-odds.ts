@@ -243,7 +243,7 @@ export function aimOdds(data: PatchData, item: StageItem, ts: AimTarget | readon
  *   「カオススパムも候補に」: MOD が 1 つのレアはカオスで必ずその MOD が消え、消えたら外れの決まりでいつも 0% になって一覧に出なかった)
  * 返すのは 打った回数あたりの当たりの割合 (1 回の費用 ÷ これ = 付くまでの平均費用)。hit = 当たりの式の設定 (aimOdds と同じ)
  */
-export function aimChain(data: PatchData, start: StageItem, ts: readonly AimTarget[], c: AimCombo, n: number, seed: number, hit0?: AimHitOpts): number {
+export function aimChain(data: PatchData, start: StageItem, ts: readonly AimTarget[], c: AimCombo, n: number, seed: number, hit0?: AimHitOpts): number { // E-83
   const keepIds = [...start.prefixes, ...start.suffixes].filter((m) => !m.unrevealed).map((m) => m.modId);
   const keeps = (it: StageItem): boolean => !it.corrupted && keepIds.every((id) => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id));
   const missing = (it: StageItem): AimTarget[] => ts.filter((t) => !has(it, t, hit0));

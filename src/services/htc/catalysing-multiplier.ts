@@ -34,7 +34,7 @@ const DEFAULT_MAX = CATALYSING_FULL_PCT;
 /** 既定の 1% あたり (CoE) と、20% を超えた分の 1% あたり (= 0.2 × 0.6) */
 export const CATALYSING_PER_PCT = 0.2;
 export const CATALYSING_OVER_RATIO = 0.6;
-const OVER_PER_PCT = 0.12;
+export const OVER_PER_PCT = 0.12; // E-32
 /** 区間は reddit の実測 2 点 (各 100 個) の 95% 区間を結んだ物 (画面の幅だけに使う) */
 function lineThrough(loSample: number, hiSample: number): (q: number) => number {
   const [a, b] = CATALYSING_SAMPLES as readonly [CatalysingSample, CatalysingSample];

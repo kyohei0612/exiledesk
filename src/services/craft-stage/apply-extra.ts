@@ -40,6 +40,7 @@ export const ANY_STATE = ["mirror", "extraction"];
  * 打った手がヒネコラ自身でなければ旗を下ろす。説明文で打つ手 (spec/run-spec.ts の applyBySpec) と振り分けの手 (apply-currency.ts) が同じ物を呼ぶ
  */
 const FORESIGHT_KEY = "hinekora";
+// E-79 予見は品を変える手を 1 つ打つと消える
 export const dropForesight = (item: StageItem, key: string): StageItem => (key !== FORESIGHT_KEY && item.foreseen ? { ...item, foreseen: false } : item);
 
 /** インフューザーの対象 (説明文の言葉のまとまり、services/mods/item-classes.ts) */
