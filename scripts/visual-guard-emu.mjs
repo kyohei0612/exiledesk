@@ -3,7 +3,7 @@
  * 押すのは本物のマウス (Input.dispatchMouseEvent) で見える物の真ん中 (合成の click ではカードも「MOD 一覧」も効かなかった、エミュ部長)。棚の鍵は短い名前 (錬金 = alchemy)。
  *   emuUse      … クラフト台で金の指輪に錬金を打つ。打つ間 (持つ → カードを押す → 落ち着く) の型 ② (x と y) をここで測る。カードの字が変わらなければ「打てていない」
  *   emuModList  … emuUse の後に「MOD 一覧」で窓を開く
- *   emuPhoneHold… (スマホの幅で) クラフト台で錬金を持ち、下の帯が出るまで
+ *   emuPhoneHold… (スマホの幅で) クラフト台で暗黙を ▼ で一番下まで下げ、錬金を持ち、下の帯が出るまで
  *   emuPhonePin … emuPhoneHold の後、棚の 200px 上まで下へ送る (上に止まるカード)
  * 返り = { why: 止まりの訳 | null, still: { [rid]: { max, who, n, frames } } }
  */
@@ -67,7 +67,17 @@ export async function prepEmu2(s, stillRules, h) {
     }
     return { why: null, still };
   }
-  // スマホ: 錬金を持って下の帯が出るまで (Pin はその後に棚の 200px 上まで下へ送る)
+  // スマホ: 暗黙を ▼ で一番下まで下げてから (cardFit を運に任せない: 字の長さが毎回同じ。12-04 ブラック 263、× が出たのは 6〜8% の時)、
+  // 錬金を持って下の帯が出るまで (Pin はその後に棚の 200px 上まで下へ送る)
+  // 押した直後は ▼ が一瞬見えない事がある → 見えない時は待ち直す。押せる ▼ が残らなくなったら済み
+  const downLeft = `(() => { ${VIS} return [...document.querySelectorAll("[data-stage-card] button")].some((b) => b.textContent.trim() === "▼" && !b.disabled && vis(b)); })()`;
+  for (let i = 0; i < 20 && (await c.ev(downLeft)); i++) {
+    const r = await c.ev(`(() => { ${VIS} const e = [...document.querySelectorAll("[data-stage-card] button")].find((b) => b.textContent.trim() === "▼" && !b.disabled && vis(b)); if (!e) return null; e.scrollIntoView({ block: "center" }); const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
+    if (r) for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await c.send("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 });
+    await sleep(500);
+  }
+  if (await c.ev(downLeft)) return { why: `暗黙の ▼ が一番下まで下がらない (${await c.ev(`(() => { ${VIS} return [...document.querySelectorAll("[data-stage-card] button")].filter((b) => b.textContent.trim() === "▼").map((b) => { const q = b.getBoundingClientRect(); return (b.disabled ? "止" : "可") + (vis(b) ? "見" : "隠") + Math.round(q.top) + (document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === b ? "当" : "外") + " " + (b.parentElement?.parentElement?.textContent ?? "").trim().slice(0, 24); }).join(" / "); })()`)})` };
+  await c.ev(`scrollTo(0, 0)`);
   if (!(await hold("alchemy"))) return { why: "錬金が棚に無い" };
   await settle(3000);
   if (!(await c.until(seen("[data-bottom-bar]"), 10000))) return { why: "下の帯が出ない" };

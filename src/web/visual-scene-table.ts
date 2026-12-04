@@ -57,7 +57,7 @@ export const VG_SCENES = {
   // 2 段目 エミュ (12-04 エミュ部長の紙 vg-scenes-emu.md。下ごしらえは scripts/visual-guard-emu.mjs、押すのは本物のマウス)
   K: { owner: "emu", ja: "クラフト台で金の指輪に錬金を打った後 (E の後に棚の錬金を持ち、カードを押す)", url: "/web.html?page=base", prep: "emuUse", at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-well" } },
   L: { owner: "emu", ja: "K の後に「MOD 一覧」で開く MOD 一覧の窓", url: "/web.html?page=base", prep: "emuModList", at: { file: "src/views/craft-stage/CraftStage.vue", has: 'data-rec="mod-list-open"' } },
-  M: { owner: "emu", ja: "スマホ 390: クラフト台で錬金を持った所 (下の帯)", url: "/web.html?page=base", prep: "emuPhoneHold", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/StagePhoneBar.vue", has: "data-bottom-bar" } },
+  M: { owner: "emu", ja: "スマホ 390: クラフト台で暗黙を ▼ で一番下 (6%) まで下げ、錬金を持った所 (下の帯)", url: "/web.html?page=base", prep: "emuPhoneHold", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/StagePhoneBar.vue", has: "data-bottom-bar" } },
   N: { owner: "emu", ja: "スマホ 390: M の後に棚の 200px 上まで下へ送った所 (上に止まるカード)", url: "/web.html?page=base", prep: "emuPhonePin", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-item-pin" } },
   // 2 段目 シミュ (12-04 シミュ部長の紙 vg-scenes-sim.md。紙の L・N・P をエミュの K〜N とぶつからない Q・R・S に。紙の K 完成形の札・O 結果のまとめは A に決まりを掛ける)。押すのは本物のマウス、回さない。窓ごとに木を開き直して重い (1 つ約 50 秒) ので watch = シミュの画面が変わった版だけ
   Q: { owner: "simulator", ja: "シミュの木の手の窓 (A の木で最初の手の札を押す)", url: "/web.html#recipe={tree}", prep: "simHand", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeHandPage.vue", has: 'rec="tree-hand"' } },
