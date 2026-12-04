@@ -108,7 +108,12 @@ if (doVisual) {
     if (!up) stops.push(`本番の作りの見せ口 ${PORT} が立たない`);
     else {
       log(`見た目の見張り: 本番の作り http://localhost:${PORT}/ で回す`);
-      const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/visual-guard.mjs"), `http://localhost:${PORT}`, "--prod"], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+      // 前の版 = 今の版でない一番新しい release の commit (出しの最中は今の版の release の commit が HEAD にある)。watch を持つ重い場面は、そこから変わった時だけ回る
+      const ver = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
+      const relRe = new RegExp(`^\\w+ release: v${ver.replace(/\./g, "\\.")}(?![\\d.])`);
+      const prevRel = execFileSync("git", ["-C", ROOT, "log", "--format=%H %s", "--grep=^release: v", "-20"], { encoding: "utf8", windowsHide: true }).split(/\r?\n/).find((l) => l && !relRe.test(l))?.split(" ")[0];
+      log(`見た目の見張り: 前の版の release の commit ${prevRel?.slice(0, 9) ?? "無し (全部の場面を回す)"}`);
+      const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/visual-guard.mjs"), `http://localhost:${PORT}`, "--prod", ...(prevRel ? ["--since", prevRel] : [])], { cwd: ROOT, encoding: "utf8", windowsHide: true });
       const last = (r.stdout ?? "").trim().split("\n").pop() ?? "";
       if (r.status !== 0) stops.push(`見た目の見張り: ${last} (progress/visual-guard-run.log)`);
       else log(`見た目の見張り: ${last}`);

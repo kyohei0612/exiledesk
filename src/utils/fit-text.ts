@@ -13,6 +13,9 @@ type FitEl = HTMLElement & { __fitRo?: ResizeObserver };
 const over = (el: HTMLElement): boolean => el.scrollWidth > el.clientWidth + 0.5;
 
 function fit(el: HTMLElement, on = true): void {
+  // 幅 0 (一瞬隠れた・付け直しの途中) の時は大きさを戻さずに次のコマへ。戻してから帰ると、同じコマの中で見える形に戻った時に幅の見張りが変化を見ず、
+  // 元の大きさ・1 行のまま枠を越えて残る (12-04 見張りの回し 4〜8: スマホ 390 の暗黙 6〜8% が 13px のまま 54 px はみ出し、▲ に重なった)
+  if (on && !el.clientWidth) { queueRefit(); return; }
   el.style.fontSize = "";
   el.style.whiteSpace = on ? "nowrap" : "";
   el.style.wordBreak = on ? "keep-all" : "";
@@ -47,6 +50,8 @@ function watchFonts(): void {
   fontsOn = true;
   void fonts.ready.then(queueRefit);
   fonts.addEventListener?.("loadingdone", queueRefit);
+  // 画面の幅が変わった時 (スマホの向き・PC の窓) も、はみ出した枠だけ
+  addEventListener("resize", queueRefit);
 }
 
 const onOf = (b: DirectiveBinding<boolean | undefined>): boolean => b.value !== false;
@@ -61,6 +66,8 @@ export const vFitText: Directive<FitEl, boolean | undefined> = {
     }
     live.add(el);
     watchFonts();
+    // 付いた時の測りの後に並びが決まる事がある (12-04 見張りの回し 4〜7: スマホ 390 の暗黙 6〜8% が 13px・1 行のまま 54 px はみ出した)。次のコマにはみ出した枠だけ測り直す
+    queueRefit();
   },
   updated(el, b) { el.dataset.fitOff = onOf(b) ? "" : "1"; fit(el, onOf(b)); },
   unmounted(el) { el.__fitRo?.disconnect(); live.delete(el); },

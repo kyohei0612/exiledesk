@@ -24,7 +24,7 @@ const clipIn = (r) => `(() => { ${VIS} const R = [...document.querySelectorAll($
 /** 型 ⑦ (pin): sel が頁を送った所で CSS の top に止まっている (上端 − top) */
 const pinTop = (r) => `(() => { ${VIS} const e = [...document.querySelectorAll(${Q(r.sel)})].find(vis); if (!e) return { none: true }; const want = parseFloat(getComputedStyle(e).top) || 0; return { pin: true, top: Math.round(e.getBoundingClientRect().top * 10) / 10, want, y: Math.round(scrollY) }; })()`;
 /** 型 ⑤: 字の切れ = sel の中身が枠の内側を越える (scrollWidth/Height > client + 1) 数と名前 */
-const clipped = (r) => r.deep ? clipIn(r) : `(() => { ${VIS} ${NAME} const all = [...document.querySelectorAll(${Q(r.sel)})].filter(vis)${r.px ? ".filter((e) => getComputedStyle(e).textOverflow !== \"ellipsis\")" : ""}; const lim = ${r.px ? Number(r.tol) : 1}; const bad = all.filter((e) => e.scrollWidth > e.clientWidth + lim || e.scrollHeight > e.clientHeight + lim).map((e) => nm(e) + " " + (e.scrollWidth - e.clientWidth) + "/" + (e.scrollHeight - e.clientHeight)); return { all: all.length, n: bad.length, who: bad.slice(0, 6) }; })()`;
+const clipped = (r) => r.deep ? clipIn(r) : `(() => { ${VIS} ${NAME} const all = [...document.querySelectorAll(${Q(r.sel)})].filter(vis)${r.px ? ".filter((e) => getComputedStyle(e).textOverflow !== \"ellipsis\")" : ""}; const lim = ${r.px ? Number(r.tol) : 1}; const bad = all.filter((e) => e.scrollWidth > e.clientWidth + lim || e.scrollHeight > e.clientHeight + lim).map((e) => nm(e) + " " + (e.scrollWidth - e.clientWidth) + "/" + (e.scrollHeight - e.clientHeight) + " 幅 " + e.clientWidth + " 字 " + getComputedStyle(e).fontSize + " " + getComputedStyle(e).whiteSpace); return { all: all.length, n: bad.length, who: bad.slice(0, 6), first: all[0] ? nm(all[0]) : "" }; })()`;
 /** 型 ⑧: 押せる大きさ (幅・背の小さい方) が tol 未満の数 */
 const small = (r) => `(() => { ${VIS} ${NAME} const all = [...document.querySelectorAll(${Q(r.sel)})].filter(vis); const bad = all.filter((e) => { const q = e.getBoundingClientRect(); return Math.min(q.width, q.height) < ${Number(r.tol)}; }).map((e) => { const q = e.getBoundingClientRect(); return nm(e) + " " + Math.round(q.width) + "x" + Math.round(q.height); }); return { all: all.length, n: bad.length, who: bad.slice(0, 8) }; })()`;
 /** 型 ① (場面 1 つ): sel の行の高さの最大 − 最小・行の 1 つ目の子のはみ出し・sub の欄の切れ */
@@ -69,7 +69,7 @@ export function judge(r, g) {
   if (r.type === 10) return { ok: g.errs <= r.tol, val: `JS エラー ${g.errs}${g.ex ? " " + g.ex : ""}` };
   if (r.type === 4 && r.inner) return g.has ? { ok: g.px <= r.tol, val: `はみ出し ${g.px} px (頁 ${g.page}・${g.who || "-"})` } : { ok: false, val: `${r.sel} が無い` };
   if (r.type === 4) return g.has ? { ok: g.px <= r.tol, val: `横のはみ出し ${g.px} px` } : { ok: false, val: `${r.sel} が無い` };
-  if (r.type === 5) return { ok: g.all > 0 && g.n <= (r.px ? 0 : r.tol), val: `枠を越えた ${g.n} / ${g.all} (${g.who.join(",")})` };
+  if (r.type === 5) return { ok: g.all > 0 && g.n <= (r.px ? 0 : r.tol), val: `枠を越えた ${g.n} / ${g.all} (${g.who.join(",") || (g.first ? "例 " + g.first : "")})` };
   if (r.type === 8) return { ok: g.all > 0 && g.n === 0, val: `${r.tol} px 未満 ${g.n} / ${g.all} (${g.who.join(",")})` };
   if (r.type === 1) return g.n ? { ok: g.d <= r.tol && g.over === 0 && g.cut === 0, val: `行 ${g.n}・高さの差 ${g.d} px (最小 ${g.hmin})・行のはみ出し ${g.over}・欄の切れ ${g.cut}` } : { ok: false, val: "行が無い" };
   if (r.type === 9) return g.none ? { ok: false, val: "数が無い" } : { ok: g.ticks >= 3 && g.dw <= r.tol && g.mv <= r.tol, val: `幅の揺れ ${g.dw} px (幅 ${g.w}・${g.ticks} 通り・最後 ${g.last})・横の組のずれ ${g.mv} px` };

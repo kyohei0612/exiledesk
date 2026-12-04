@@ -34,6 +34,8 @@ export interface VgScene {
   wait?: string;
   /** 測る幅 (無ければ VG_WIDTHS)。3 つ目 = スマホ (タッチ・倍率 2) */
   widths?: ReadonlyArray<readonly [number, number, boolean?]>;
+  /** 見るファイル (repo の根からの頭)。持つ場面は、出す前の入口が渡す前の版の release の commit から、このどれかで始まるファイルが変わった時だけ開く (台本の --since。重い場面だけ、ブラック 263 の 12-04 の決め = 人も AI も選ばない) */
+  watch?: readonly string[];
 }
 
 /** 測る幅 (日本語)。最初の 1 週は PC の 2 つ */
@@ -57,10 +59,10 @@ export const VG_SCENES = {
   L: { owner: "emu", ja: "K の後に「MOD 一覧」で開く MOD 一覧の窓", url: "/web.html?page=base", prep: "emuModList", at: { file: "src/views/craft-stage/CraftStage.vue", has: 'data-rec="mod-list-open"' } },
   M: { owner: "emu", ja: "スマホ 390: クラフト台で錬金を持った所 (下の帯)", url: "/web.html?page=base", prep: "emuPhoneHold", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/StagePhoneBar.vue", has: "data-bottom-bar" } },
   N: { owner: "emu", ja: "スマホ 390: M の後に棚の 200px 上まで下へ送った所 (上に止まるカード)", url: "/web.html?page=base", prep: "emuPhonePin", widths: [[390, 844, true]], at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-item-pin" } },
-  // 2 段目 シミュ (12-04 シミュ部長の紙 vg-scenes-sim.md。紙の L・N・P をエミュの K〜N とぶつからない Q・R・S に。紙の K 完成形の札・O 結果のまとめは A に決まりを掛ける)。押すのは本物のマウス、回さない
-  Q: { owner: "simulator", ja: "シミュの木の手の窓 (A の木で最初の手の札を押す)", url: "/web.html#recipe={tree}", prep: "simHand", at: { file: "src/views/simulator/tree/TreeHandPage.vue", has: 'rec="tree-hand"' } },
-  R: { owner: "simulator", ja: "完成形の設定 2 完成の MOD (A の木で上の流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: 'rec="tree-goal"' } },
-  S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
+  // 2 段目 シミュ (12-04 シミュ部長の紙 vg-scenes-sim.md。紙の L・N・P をエミュの K〜N とぶつからない Q・R・S に。紙の K 完成形の札・O 結果のまとめは A に決まりを掛ける)。押すのは本物のマウス、回さない。窓ごとに木を開き直して重い (1 つ約 50 秒) ので watch = シミュの画面が変わった版だけ
+  Q: { owner: "simulator", ja: "シミュの木の手の窓 (A の木で最初の手の札を押す)", url: "/web.html#recipe={tree}", prep: "simHand", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeHandPage.vue", has: 'rec="tree-hand"' } },
+  R: { owner: "simulator", ja: "完成形の設定 2 完成の MOD (A の木で上の流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: 'rec="tree-goal"' } },
+  S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;
 

@@ -11,6 +11,7 @@
  * デイリーの通信 (/daily.json・/daily/*) と /boot.json は scripts/visual-guard-samples/ の見本で返す (人の名前は抜いてある)。
  * 区切りごとに progress/visual-guard-run.log へ 1 行、最後に「済み: × n / 決まり m」。× が 1 つでもあれば終わりの番号 1。
  */
+import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +45,14 @@ const owner = opt("--owner");
 const only = opt("--only")?.split(",") ?? null;
 const rules = Object.entries(VG_RULES).filter(([, r]) => (!owner || r.scenes.some((s) => VG_SCENES[s].owner === owner)) && (!only || r.scenes.some((s) => only.includes(s))));
 // --only は書いた場面だけ開く (2 場面を比べる型 ① は相手も書く。開かない場面の決まりは数えない)
-const scenes = [...new Set(rules.flatMap(([, r]) => r.scenes))].filter((s) => !only || only.includes(s));
+// --since <ref>: 見るファイル (watch) を持つ場面は、ref から HEAD までに watch のどれかで始まるファイルが変わった時だけ開く。
+// 出す前の入口が前の版の release の commit を渡す (人も AI も選ばない、ブラック 263 の 12-04 の決め)。変わっていなければ「飛ばした: 変わりなし」と記録
+const since = opt("--since");
+const changed = since ? execFileSync("git", ["-C", ROOT, "diff", "--name-only", since, "HEAD"], { encoding: "utf8", windowsHide: true }).split(/\r?\n/).filter(Boolean) : null;
+const quiet = (id) => !!changed && !!VG_SCENES[id].watch && !changed.some((f) => VG_SCENES[id].watch.some((w) => f.startsWith(w)));
+const scenes0 = [...new Set(rules.flatMap(([, r]) => r.scenes))].filter((s) => !only || only.includes(s));
+const scenes = scenes0.filter((s) => !quiet(s));
+for (const s of scenes0.filter(quiet)) log(`飛ばした: 変わりなし (${s}、${since} から ${VG_SCENES[s].watch.join("・")} に変更なし)`);
 if (!rules.length) { log("中止: 回す決まりが無い (--owner / --only を見直す)"); process.exit(1); }
 
 // --- 見本 ---
