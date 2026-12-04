@@ -35,7 +35,9 @@ export async function prepSimWin(s, h) {
   if (why) return why;
   const [btn, win] = SIM_WIN_PREPS[s.prep];
   if (!(await makePress(h.c, h.sleep)(btn))) return `${btn} が無い`;
-  if (!(await h.c.until(seen(win), 8000))) return `${win} が出ない`;
+  // 待ち 45 秒: 本番の作りでは見本の木の写しが前の組み方の版の物 (木の仕組みを変えた版) だと古いレシピ (recipe C5・C7) になり、
+  // 窓を開く前に今の決まりで組み直してから開く (12-04 v0.1.871 の Q、1 回目の押しから約 16 秒。開発版は写しを使わないので速い)
+  if (!(await h.c.until(seen(win), 45000))) return `${win} が出ない`;
   await h.settle();
   return null;
 }
