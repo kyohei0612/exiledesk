@@ -1,4 +1,7 @@
 {
+  "0.1.867": [
+    "Internal rule cleanup and removal of old switches (no change to the look or the calculations)"
+  ],
   "0.1.866": [
     "Spam Simulator luck shares now have a posting limit from the same connection (20 per 10 minutes)",
     "Internal rule cleanup (no change to the look or the calculations)"

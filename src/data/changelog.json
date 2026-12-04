@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.867",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "中の決まりの整理と古い切り替えの片付けをしました (見た目と計算は変わりません)",
+    "en": "Internal rule cleanup and removal of old switches (no change to the look or the calculations)"
+   }
+  ]
+ },
+ {
   "v": "0.1.866",
   "date": "2026-12-04",
   "items": [
@@ -1016,30 +1028,6 @@
     "area": "",
     "text": "シミュレーターの完成形の MOD 一覧で、アイテムレベルを数で打った時に MOD の数値が一番下のティアの値で出ていたのを、付く一番上のティアの値に直した",
     "en": "In the Simulator final-item mod list, mod values showed the lowest tier's numbers when you typed an item level; they now show the highest tier available at that level"
-   }
-  ]
- },
- {
-  "v": "0.1.827",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、アビスのエッセンスなどの後に手を置いた箱まで「未設定」と出て最終チェックが通らなかったのを直した (途中で付けた耐性が消えた時も別の箱に分けます)",
-    "en": "Fixed boxes after an Abyss Essence (and similar essences) in the Simulator tree being flagged as unset even when a next step was set, which blocked the final check (losing a resistance added mid-tree now goes to its own box)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの最終チェックの「要確認」を見やすくした (どこから先が完成に進まないか・訳・直し方を 1 枚のカードに、ループしている箱だけを照らします)。結果のまとめでも、完成しなかった訳・止まり・沼る所・予測不可を完成率のすぐ下にカードで並べます",
-    "en": "The Simulator's final-check \"Needs review\" is easier to read: one card shows where the tree stops reaching done, why, and how to fix it, and only the looping boxes are highlighted. Run results now list why runs did not finish, stops, swamps and unpredictable spots as cards right under the finish rate"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形の MOD 一覧で、付け方を選んだ後も段の表が開いたままだったのを、エミュと同じく閉じるように揃えた",
-    "en": "In the Simulator final-item mod list, the tier list now closes after you pick how to add a mod, the same as in the Emulator"
    }
   ]
  }
