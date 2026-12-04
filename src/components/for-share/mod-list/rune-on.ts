@@ -3,9 +3,10 @@
  * 窓の見る品にルーンを 1 つ差した形を作るだけ。差すのはエンジンの applyRune (E-75。差せない時はエンジンの訳)、窓の外の品・木は変えない。
  * オーナー 11-28「MOD一覧にカトラルーンとかの特殊モッドを見たい時に表示されないから、特殊MODONができるようにして要はルーンONOFFだね特殊もっど」
  */
-import { applyRune, runeKeyForId } from "../../../services/craft-stage/stage-runes";
+import { applyRune, baseSocketsOf, runeKeyForId } from "../../../services/craft-stage/stage-runes";
 import { runeEnOf, runeJaOf } from "../../../services/craft-stage/mod-list";
 import { applyCurrency, stageRuneIds, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { runePrep } from "../../../services/emulator/emu-engine";
 import { tr } from "../../../i18n/lang";
 
 export interface RuneChip { id: string; ja: string; key: string; label: string; item: StageItem | null; why: string | null }
@@ -24,4 +25,16 @@ export function runeChipsOf(data: PatchData | null, item: StageItem | null): Run
     const r = direct?.applied ? direct : viaSocket?.applied ? viaSocket : direct;
     return { id, ja, key: key ?? "", label: tr(ja, runeEnOf(ja)), item: r?.applied ? r.item : null, why: r?.applied ? null : (r?.reason ?? tr("ルーンが見つからない", "Rune not found")) };
   });
+}
+
+/** その品に差せるルーンの数 = ソケットの数 (木のスタートと同じ規格外 = 熟練工の上限 + 1、baseSocketsOf) − もう差してある数 (U-12n、スイッチ runeMulti) */
+export function runeRoomOf(item: StageItem | null): number {
+  if (!item) return 0;
+  return Math.max(0, Math.max(item.sockets ?? 0, baseSocketsOf(item.base, item.cls.category)) - (item.augments?.length ?? 0));
+}
+
+/** 押した順にルーンを差した形の品 (エンジンの runePrep = ソケットを規格外まで開けて順に嵌める、スパムシミュの下ごしらえと同じ。差せない物は飛ばす。見るだけの品、窓の外は変えない) */
+export function runeStackOf(data: PatchData | null, item: StageItem | null, ids: readonly string[]): StageItem | null {
+  if (!data || !item) return item;
+  return runePrep(data, ids)?.(item) ?? item;
 }

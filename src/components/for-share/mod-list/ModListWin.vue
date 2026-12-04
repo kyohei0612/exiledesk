@@ -20,7 +20,8 @@ import { boneOutOfBand, inBand } from "../../../state/for-share/shelf-band-table
 import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
 import { baseNameOf, tr } from "../../../i18n/lang";
-import { runeChipsOf } from "./rune-on";
+import { runeChipsOf, runeRoomOf, runeStackOf } from "./rune-on";
+import { flag } from "../../../web/release-flags";
 
 /**
  * blank = 何も付いていない素の品 (開いた時はいつもこれ。オーナー 11-12「アイテムカードに何もついてない状態で見たいな話し」)。
@@ -33,15 +34,30 @@ const emit = defineEmits<{ close: [] }>();
 const onBox = ref(false);
 const base = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));
 /**
- * 特殊 MOD (ルーン) のオン / オフ (U-12n。0.1.845 で本番入り、スイッチ runeMix の古い道は 12-04 に消した)。オンのルーン 1 つを見る品に差した形にし (エンジンの applyRune)、その MOD を一般の表に混ぜて本当の % で出す。
+ * 特殊 MOD (ルーン) のオン / オフ (U-12n。0.1.845 で本番入り、スイッチ runeMix の古い道は 12-04 に消した)。オンのルーン (runeMulti の下ではソケットの数まで) を見る品に差した形にし (エンジンの applyRune)、その MOD を一般の表に混ぜて本当の % で出す。
  * カレンシーの札のオンはそのまま (ルーンを足した時に候補へ入るのを見られる)。見る品が替わる・開き直すとオフ
  */
-const runeOn = ref<string | null>(null);
+const runeOn = ref<string[]>([]);
 const runeChips = computed(() => (props.open ?runeChipsOf(s.data.value, base.value) : []));
-const item = computed(() => (runeOn.value ? runeChips.value.find((c) => c.id === runeOn.value)?.item ?? base.value : base.value));
-function toggleRune(ja: string): void { const c = runeChips.value.find((x) => x.ja === ja); if (c && !c.why) runeOn.value = runeOn.value === c.id ? null : c.id; }
+/** スイッチ runeMulti (オーナー 12-04「ア ソケットの数だけ選べるでおｋ」): ON はその品のソケットの数まで、押した順に差す。閉じている間は ON は 1 つ (別の札で替わる) */
+const multi = flag("runeMulti");
+const runeRoom = computed(() => runeRoomOf(base.value));
+const item = computed(() => {
+  if (!runeOn.value.length) return base.value;
+  if (multi) return runeStackOf(s.data.value, base.value, runeOn.value) ?? base.value;
+  return runeChips.value.find((c) => c.id === runeOn.value[0])?.item ?? base.value;
+});
+function toggleRune(ja: string): void {
+  const c = runeChips.value.find((x) => x.ja === ja);
+  if (!c || c.why) return;
+  if (runeOn.value.includes(c.id)) runeOn.value = runeOn.value.filter((x) => x !== c.id);
+  else if (!multi) runeOn.value = [c.id];
+  else if (runeOn.value.length < runeRoom.value) runeOn.value = [...runeOn.value, c.id];
+}
+/** ソケットが埋まっていて足せない時の訳 (runeMulti) */
+const fullWhy = (): string => tr(`ソケットは ${runeRoom.value} つまで (ほかのルーンを OFF にしてから)`, `Only ${runeRoom.value} socket${runeRoom.value === 1 ? "" : "s"} (turn another rune OFF first)`);
 /** 表の目次のルーンの札に付ける ON / OFF (11-29 オーナー「今MODがあるここにもうONOFFつけたらいいのでは」)。差せるルーンだけ */
-const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string | null } | null => { const c = runeChips.value.find((x) => x.ja === ja); return c ? { on: runeOn.value === c.id, why: c.why, icon: (c.key && iconOfKey(c.key, base.value)) || null } : null; };
+const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string | null } | null => { const c = runeChips.value.find((x) => x.ja === ja); if (!c) return null; const on = runeOn.value.includes(c.id); return { on, why: c.why ?? (multi && !on && runeOn.value.length >= runeRoom.value ? fullWhy() : null), icon: (c.key && iconOfKey(c.key, base.value)) || null }; };
 /** オンの札 (null = オフ = 全部の MOD と出やすさ) と、掛けたお告げ */
 const on = ref<string | null>(null);
 const omens = ref<string[]>([]);
@@ -50,8 +66,8 @@ function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)
 /** 今の品に打てるか (エンジンの useReason、棚の「使用可能」と同じ判定)。打てない札は薄くして押せない (場所は残す) */
 const canUse = (k: string): boolean => { const d = s.data.value, it = item.value; return !!d && !!it && useReason(d, it, k, []) === null; };
 // 開くたびに素の品 (startBox なら箱の品)・オフから。品が替わった時もオフ (前の品でオンにした物を持ち越さない)
-watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); runeOn.value = null; });
-watch(base, () => { off(); runeOn.value = null; });
+watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); runeOn.value = []; });
+watch(base, () => { off(); runeOn.value = []; });
 
 /**
  * 帯に並べる種類 = MOD をランダムで付ける挙動の物だけ: 変成・増強・王者・高貴・カオス (それぞれの格) と冒涜 (骨)。
