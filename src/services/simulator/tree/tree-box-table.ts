@@ -112,6 +112,7 @@ export const SMALL_TAGS = {
   // 削減の手前の枠の比べる相手の行: 次の削減での行き先 (スイッチ whittleGone、box G16)。無ければ「比べる相手」
   whittleGoneHi: { where: "tag", text: ["消える", "Removed"], tone: "bad", title: ["外れの MOD レベルの方が高いので、次の削減でこの MOD が消える", "The miss has a higher mod level, so whittling removes this mod"], file: WHITTLE, src: "box G16" },
   whittleGoneEq: { where: "tag", text: ["半々で消える", "50% removed"], tone: "warn", title: ["外れと MOD レベルが同じなので、次の削減でこの MOD か外れが半々で消える", "Same mod level as the miss: whittling removes this mod or the miss, half and half"], file: WHITTLE, src: "box G16" },
+  whittleGoneShare: { where: "tag", text: ["1/{n} で消える", "1/{n} removed"], tone: "warn", title: ["MOD レベルが一番低い {n} つ (外れを含む) のうちどれか 1 つが、次の削減で消える", "One of the {n} lowest-level mods (the miss included) is removed by the next whittling"], file: WHITTLE, src: "box G16b" },
   whittleGoneLo: { where: "tag", text: ["残る", "Stays"], tone: "info", title: ["外れの MOD レベルの方が低いので、次の削減では外れが消えてこの MOD は残る", "The miss has a lower mod level, so whittling removes the miss and this mod stays"], file: WHITTLE, src: "box G16" },
   whittleCompared: { where: "tag", text: ["比べる相手", "Compared"], tone: "info", title: ["外れ以外で MOD レベルが一番低い MOD (削減で次に消える物)。外れ MOD の ▼ ＝ ▲ はこれと比べた", "The lowest-level mod other than the miss (the next to go with whittling). The miss's ▼ = ▲ compares with this"], file: WHITTLE, src: "S-65c ⑧" },
   whittleMiss: { where: "tag", text: ["外れ MOD", "Miss mod"], tone: "bad", replace: true, noTier: true, file: WHITTLE, src: "S-65c ⑧" },

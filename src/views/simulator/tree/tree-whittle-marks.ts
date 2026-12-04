@@ -13,6 +13,7 @@ import { lvPart, type LvClass } from "../../../services/simulator/tree/tree-whit
 import { headBands } from "../../../services/simulator/tree/tree-band";
 import { frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { tr } from "../../../i18n/lang";
+import { flag, type Flag } from "../../../web/release-flags";
 import { classed, missTag, smallAfter, smallTag } from "./tree-row-tags"; import { SMALL_TAGS } from "../../../services/simulator/tree/tree-box-table"; // 行の札は表 1 枚 (S-33n9)
 
 /** (box G16、スイッチ whittleGone) 比べる相手の行の札 = 次の削減でその MOD がどうなるか (枠の組ごと。字は小札の表 tree-box-table の SMALL_TAGS) */
@@ -50,6 +51,15 @@ export function lvRowTags(data: PatchData, doc: TreeDoc, id: string, item: Stage
   // 比べる相手は名前の行のまま、後ろに小さな札 (今の札があればそれを残す)
   const wantKey = want.modId;
   // (box G16、スイッチ whittleGone) 札は枠ごとの行き先: 高い = 消える・同じ = 半々で消える・低い = 残る (11-28 深夜オーナー「比べる相手が消えるにしようか下の表示」)
-  if (out.get(wantKey) === undefined) out.set(wantKey, c === "lo" ? classed(goneOf(c), "whittleStay") : goneOf(c)); // 「残る」は表の種類 whittleStay (手の窓で ☑ した間は小札のまま、box B23)
+  if (!flag("whittleTieAll" as Flag)) {
+    if (out.get(wantKey) === undefined) out.set(wantKey, c === "lo" ? classed(goneOf(c), "whittleStay") : goneOf(c)); // 「残る」は表の種類 whittleStay (手の窓で ☑ した間は小札のまま、box B23)
+    return out;
+  }
+  // (box G16b、スイッチ whittleTieAll、オーナー 12-04「比べるが1つしかないからややこしい…比べるを2こ出す案がいい」) 比べる相手は 1 つに絞らず、
+  // 一番低い MOD レベルの残したい MOD 全部 (プレ・サフィを問わず) に札。削減は同じレベルの中から 1 つを消す (E-33) ので、外れも同じレベルなら数に入れ、3 つ以上は「1/n で消える」
+  const lv = whittleLevel(want), isMiss = (m: StageMod): boolean => isMissMod(m, miss, item);
+  const ties = loose.filter((m) => !isMiss(m) && whittleLevel(m) === lv), n = ties.length + loose.filter((m) => isMiss(m) && whittleLevel(m) === lv).length;
+  const tagOf = (): RowTag => (c === "lo" ? classed(goneOf(c), "whittleStay") : n > (c === "eq" ? 2 : 1) ? smallTag("whittleGoneShare", { n }) : goneOf(c));
+  for (const m of ties) if (out.get(m.modId) === undefined) out.set(m.modId, tagOf()); // 札は行ごとに別の物 (classed の印を行ごとに持つ)
   return out;
 }
