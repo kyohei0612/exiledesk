@@ -10,10 +10,13 @@ import { retext } from "../../../services/simulator/sim-engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { copyOfSample } from "../../../services/simulator/tree/tree-judge";
 import { DIVINE_LT, divineStart } from "../../../services/simulator/tree/tree-divine";
+import { whittleShown } from "./tree-whittle-shown";
 
 const LOW_ROLL = (): number => 0;
 
-export function fixedValues(data: PatchData, doc: TreeDoc, item: StageItem, boxId?: string): StageItem {
+export function fixedValues(data: PatchData, doc: TreeDoc, sample: StageItem, boxId?: string): StageItem {
+  // 削減の差し替え (box G5・G6) で入った MOD は親の見本の元の MOD に戻して出す (box G20、スイッチ whittleShown)
+  const item = whittleShown(data, doc, sample, boxId);
   const goals = doc.memoAims ?? [];
   const fix = (m: StageMod): StageMod => {
     const def = data.mods.get(m.modId);
@@ -38,5 +41,5 @@ export function fixedValues(data: PatchData, doc: TreeDoc, item: StageItem, boxI
   const gi = doc.goalImplicit?.base === doc.base ? doc.goalImplicit : null;
   const imp = gi ? { rollSeed: gi.rollSeed, implicitRoll: gi.implicitRoll, implicitFixed: gi.implicitFixed } : {};
   // 写しから元の見本の ☑ を引けるように (カードの「外れ MOD」の札、S-82)
-  return copyOfSample({ ...item, ...imp, prefixes: item.prefixes.map(fix), suffixes: item.suffixes.map(fix) }, item);
+  return copyOfSample({ ...item, ...imp, prefixes: item.prefixes.map(fix), suffixes: item.suffixes.map(fix) }, sample);
 }
