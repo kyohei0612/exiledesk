@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| MOD 一覧の窓のルーンの ON をソケットの数まで (オーナー 12-04 見た目「ア」、U-12n、スイッチ runeMulti を RELEASED へ) | f90a9937b | MOD 一覧で、ルーンをソケットの数まで (手袋ならカトラの陰鬱とコルの狩りの 2 つ) 一緒に ON にできるようにしました | In the Mod List, you can now turn on runes up to the item's socket count together (on gloves, both Katla's Gloom and Kolr's Hunt) |
 | デイリーの完成形のカードの並び (オーナー 12-04 見た目「ア」、D-37e・D-37l、スイッチなし) | 1017e629f | デイリーのお題・始め方の画面の完成形のカードで、プレフィックスとサフィックスの並びが逆になっていたのを直しました | Fixed the prefix and suffix order being swapped on the target item card in the Daily challenge |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
