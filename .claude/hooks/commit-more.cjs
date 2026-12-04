@@ -46,13 +46,15 @@ const TABLES = [
   ["scripts/tut-rule-table.mjs", "[チュートリアルの表]", "チュートリアルの表", /(^|\/)(docs\/spec\/tutorial\.md|src\/views\/simulator\/tutorial\/.+|src\/data\/sim-tutorial\.json|src\/services\/tutorial\/course-release\.ts|src\/services\/tutorial\/topic-courses[^/]*|src\/views\/simulator\/tree\/.+|src\/components\/for-share\/.+|scripts\/tut-rule-table\.mjs)$/],
   ["scripts/engine-num-table.mjs", "[数の表]", "エンジンの数の表", /(^|\/)(docs\/spec\/engine\.md|src\/services\/craft-stage\/.+|src\/vendor\/poe2htc\/engine\/.+|src\/services\/htc\/(quality|catalysing-multiplier|catalysing-setup)\.ts|src\/services\/items\/base-catalog\.ts|scripts\/_engine-num-entry\.ts|scripts\/engine-num-table\.mjs)$/],
   // G-65 出す前の見張り (shared-ui U-87・U-88、12-04 オーナー「あ」): 見た目の見張りの表・比べの表・入口の台本・見本と、表の印 (at.has) を持つ画面のファイル。許しの px の書き換えは --check が G-48 の印を見る
+  // S-201f 知らせが指す箱は画面で行ける (sim-rules-run B11、12-04 オーナー「1」): 最終チェックの数えと描く側の数えを置き場の木で突き合わせる。木 35 本で 25 秒前後なので 5 つ目に 90 秒の待ち
+  ["scripts/tree-shown-guard.mjs", "[知らせが指す箱]", "知らせが指す箱", /(^|\/)(src\/services\/simulator\/tree\/.+\.ts|src\/views\/simulator\/tree\/(tree-rebuild|confirm-focus|confirm-spot|hole-check)\.ts|docs\/spec\/sim-rules-(run|end|layout|view)\.md|scripts\/tree-shown-guard\.(mjs|probe\.ts|config\.ts))$/, 90000],
   ["scripts/pre-deploy-guard.mjs", "[出す前の見張り] 止めました", "出す前の見張り", /(^|\/)(src\/web\/visual-scene-table\.ts|scripts\/(pre-deploy-guard|pre-deploy-table|visual-guard)\.mjs|scripts\/_(pre-deploy|visual-guard)-[\w-]+\.ts|scripts\/visual-guard-samples\/.+|src\/views\/simulator\/tree\/SimTreePage\.vue|src\/views\/daily\/DailyTreeTabs\.vue|src\/components\/ui\/DataNote\.vue|src\/views\/craft-stage\/(StageBasePage|CraftStage|StageRoutesPage)\.vue|src\/web\/WebApp\.vue)$/],
 ];
 /** 台本 1 本を回し、止める文 (無ければ null) と知らせの行を返す */
-function runOne(root, rel, args, head, name) {
+function runOne(root, rel, args, head, name, timeout = 30000) {
   const js = path.join(root, rel);
   if (!fs.existsSync(js)) return { stop: null, tips: [] };
-  const r = spawnSync(process.execPath, [js, ...args], { cwd: root, encoding: "utf8", windowsHide: true, timeout: 30000 });
+  const r = spawnSync(process.execPath, [js, ...args], { cwd: root, encoding: "utf8", windowsHide: true, timeout });
   const out = `${r.stdout || ""}\n${r.stderr || ""}`.split(/\r?\n/).filter(Boolean);
   const stops = out.filter((l) => l.startsWith(head));
   const tips = out.filter((l) => /^\[知らせ/.test(l));
@@ -71,9 +73,9 @@ function ruleGuards(root, list) {
     if (r.stop) stops.push(r.stop);
     tips.push(...r.tips.filter((l) => !/紙だけ \d+ 行・コードだけ/.test(l))); // 毎回の数えは出さない (控えを書き直した・地図の紙が古い、だけ)
   }
-  for (const [rel, head, name, when] of TABLES) {
+  for (const [rel, head, name, when, timeout] of TABLES) {
     if (!list.some((f) => when.test(f))) continue;
-    const r = runOne(root, rel, ["--check", "--root", root], head, name);
+    const r = runOne(root, rel, ["--check", "--root", root], head, name, timeout);
     if (r.stop) stops.push(r.stop);
     tips.push(...r.tips.filter((l) => !/^\[知らせ\] 道 /.test(l)));
   }
