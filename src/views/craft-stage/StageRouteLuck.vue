@@ -10,6 +10,7 @@ import { mulberry32, type StageItem, type StageMod } from "../../services/craft-
 import { medianOf, type SpamStats } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { usePhone } from "../../utils/use-phone";
+import { SPAM_PEOPLE } from "../../state/emulator/emu-rule-table";
 import { craftStage as s, iconOf, nameOf, priceOf } from "../../state/craft-stage";
 import { routeKey, routeRun } from "../../services/craft-stage/engine";
 import { packRace, routeHitIndex, type RaceRow, type RaceTarget, type RoutePrep, type RouteRun, rankOf, unluckyOf, baseArtFile } from "../../services/emulator/emu-engine";
@@ -32,7 +33,7 @@ const people = computed(() => props.row.people);
  * 人数が少ない時 (スマホの 10 人) は % ではなく「何位」で出す (2026-10-19 オーナー「スマホだと 10 人だから何位だね、表示は % やなくて」)。
  * 位 = 自分より早く付いた人の数 + 1、自分を入れて people + 1 人の中。付かなかった人は自分より遅い
  */
-const byPlace = computed(() => people.value <= 20);
+const byPlace = computed(() => people.value <= SPAM_PEOPLE.byPlaceMax); // M-61 数は表 emu-rule-table
 const placeOf = (n: number): number => 1 + props.row.tries.filter((x) => x < n).length;
 const emit = defineEmits<{ close: []; pick: [row: RaceRow] }>();
 const GRADE_NAME: Record<RaceRow["grade"], [string, string]> = { base: ["無印", "Regular"], greater: ["上級", "Greater"], perfect: ["完全", "Perfect"] }; // 道のカードと同じ呼び方

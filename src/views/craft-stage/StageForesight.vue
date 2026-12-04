@@ -1,5 +1,5 @@
 <!--
-  StageForesight.vue — ヒネコラの髪束の予見 (CraftStage.vue から分けた、2026-10-18 500 行の決まり)。
+  StageForesight.vue — ヒネコラの髪束の予見 (M-47) (CraftStage.vue から分けた、2026-10-18 500 行の決まり)。
   持っているカレンシーを打った時の結果 (次の手の seed で引くので、打つとこの通りになる)
 -->
 <script setup lang="ts">

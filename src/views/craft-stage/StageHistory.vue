@@ -1,5 +1,5 @@
 <!--
-  StageHistory.vue — クラフトステージの工程履歴 (2026-09-27、ADR-001)
+  StageHistory.vue — クラフトステージの工程履歴 (2026-09-27、ADR-001。M-15 手を押して戻る・M-45 工程)
 
   1 手ずつ下に積み上がる (POE2Tube の「積み上げ図解」と同じ見え方)。手の番号・カレンシー・付いた / 消えた MOD・レアリティの変化・累計の費用。
   打てなかった手は理由を薄く出す。手を押すとその手を打った直後に戻る (craftStage.goTo、この後に打てば先の手は捨てる)。先頭の「始め」は 1 手も打っていない状態へ (goToStart)。
@@ -54,7 +54,7 @@ const goTitle = tr("この手を打った直後に戻す (この後に打つと�
           </span>
           <span v-if="!s.out.applied" class="ml-1.5 text-rose-300/80">{{ s.out.reason }}</span>
         </p>
-        <!-- 付いた瞬間のその段の確率 (2026-10-09 オーナー「このMODは今付けた瞬間に何％の確率で付いたのかが分かるとへーってなる」)。低い物 (0.2% 以下、format-pct.ts の RARE_CHANCE) は金色 -->
+        <!-- 付いた瞬間のその段の確率 (2026-10-09 オーナー「このMODは今付けた瞬間に何％の確率で付いたのかが分かるとへーってなる」)。低い物 (0.2% 以下、format-pct.ts の RARE_CHANCE) は金色 (M-46) -->
         <p v-for="(m, i) in s.added" :key="'a' + i + m.modId" class="text-emerald-300">{{ tr('＋', '+') }} {{ stageModText(m, s.after) }} <span class="text-[10px] opacity-60">{{ m.side === "prefix" ? tr("プレフィックス", "Pre") : tr("サフィックス", "Suf") }} {{ m.tierName }}</span><span v-if="s.chances?.[m.modId] != null" data-rec-part="odds" class="ml-1.5 text-[10px] tabular-nums" :class="isRareChance(s.chances[m.modId]!) ? 'font-bold text-amber-300' : 'text-[var(--exile-color-text-tertiary)]'" :title="tr(`付いた瞬間に、この${TIER}が付く確率 (その${TIER}の重み ÷ この手で付きうる全部の重み)`, 'Chance this tier rolled at that moment (tier weight ÷ total weight of everything this step could add)')">{{ fmtChance(s.chances[m.modId]!) }}</span></p>
         <p v-for="(m, i) in s.removed" :key="'r' + i + m.modId" class="text-rose-300 line-through">{{ tr('－', '-') }} {{ stageModText(m, s.before) }}</p>
         <p v-if="s.after.enchant && s.after.enchant !== s.before.enchant" class="text-sky-200">{{ tr('＋', '+') }} {{ modText(s.after.enchant) }} <span class="text-[10px] opacity-60">{{ tr("エンチャント", "Enchantment") }}</span></p>

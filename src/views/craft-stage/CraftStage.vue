@@ -76,7 +76,7 @@ usePinTop(rootEl);
 const openRecipeUrl = (): void => { if (location.hash.startsWith("#recipe=")) openSharedRecipe(); };
 onMounted(() => { openRecipeUrl(); window.addEventListener("hashchange", openRecipeUrl); });
 onBeforeUnmount(() => window.removeEventListener("hashchange", openRecipeUrl));
-// 使った時の音を先に読んでおく (初めて使うカレンシーで遅れないように)
+// M-22 使った時の音を先に読んでおく (初めて使うカレンシーで遅れないように)
 onMounted(preloadSfx);
 /** 読めなかった時の「もう一度」 */
 function retryInit(): void { s.error.value = null; void s.init(); }
@@ -105,7 +105,7 @@ function onKey(e: KeyboardEvent): void {
   const t = e.target as HTMLElement | null;
   const typing = !!t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
   const dialog = !!document.querySelector("[role=dialog], [aria-modal=true]");
-  // MOD 一覧の窓: Tab でいつでも開け閉め (2026-10-11 オーナー)。Esc は ModalShell が窓だけ閉じる (持っている物は離さない)
+  // M-17 MOD 一覧の窓: Tab でいつでも開け閉め (2026-10-11 オーナー)。Esc は ModalShell が窓だけ閉じる (持っている物は離さない)
   const otherDialog = document.querySelectorAll("[role=dialog], [aria-modal=true]").length > (s.modOverlay.value ? 1 : 0);
   if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey && !typing && !otherDialog && s.item.value && (s.mode.value === "hand" || s.replay.value) && !phone.value) { e.preventDefault(); s.modOverlay.value = !s.modOverlay.value; return; }
   // 1 手戻す: R (2026-10-11 オーナー「Ctrl+Z はデフォルトみたいな存在だから R でいい」)。Ctrl+Z も残す
@@ -117,6 +117,7 @@ function onKey(e: KeyboardEvent): void {
 }
 onMounted(() => { window.addEventListener("mousemove", onMove); window.addEventListener("keydown", onKey); });
 onBeforeUnmount(() => { window.removeEventListener("mousemove", onMove); window.removeEventListener("keydown", onKey); s.hold(null); });
+/** M-10 押して持つ: 同じ物をもう一度で離す・別の物で持ち替え */
 function hold(k: string): void { s.hold(s.held.value === k ? null : k); }
 /** カレンシーの枠 (棚)。持っている間に、棚・アイテムのカード・スマホの下の帯・窓・小窓の外を押したら離す (2026-10-22 オーナー「キャンセルは枠の外をクリックで」。押した物には届ける) */
 const shelfEl = ref<HTMLElement | null>(null);
@@ -128,10 +129,10 @@ const HELD_KEEP = ", :is(button, a[href], input, select, textarea, label, summar
 useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list]${", [data-rec=undo]"}${HELD_KEEP}` });
 /** 持っている物に掛けられるお告げ (欄は HeldOmens.vue。ここは slot を出すかだけ) */
 const heldOmens = computed(() => heldOmensOf(s.held.value));
-/** 持っている物を打つ前に光らせる: 変わる候補の MOD (オレンジの文字) と付く空き (緑の枠)。エンジンの previewUse から (2026-10-17 オーナー、前は削減のカオスだけ) */
+/** M-40 持っている物を打つ前に光らせる: 変わる候補の MOD (オレンジの文字) と付く空き (緑の枠)。エンジンの previewUse から (2026-10-17 オーナー、前は削減のカオスだけ) */
 const preview = computed(() => (s.held.value && s.item.value && s.data.value && !s.replay.value ? previewUse(s.data.value, s.item.value, s.held.value, s.omens.value) : null));
 const doomed = computed(() => preview.value?.change ?? []);
-/** 打った瞬間の演出 (波紋・枠の光・「レアに!」など) */
+/** M-42 打った瞬間の演出 (波紋・枠の光・「レアに!」など) */
 const fx = useStageFx(mouse);
 const fxCls = computed(() => (fx.value ? { hit: "stage-hit", up: "stage-up", shake: "stage-shake" }[fx.value.kind] : ""));
 /** 付いた / 消えた MOD を光らせ直すための番号 (手ごとに変わる) */
@@ -150,7 +151,7 @@ const cardEl = ref<HTMLElement | null>(null);
  * アイテムの MOD を右クリックでフラクチャー (今の段のまま固定。2026-10-09 オーナー「MOD 右クリックでフラクチャー化させてあげてもいいかも」)。
  * MOD 一覧の「フラクチャー」と同じ手 (レアだけ・1 つまで。打てない時は理由が出る)
  */
-/** 品質の欄: 続けて押した分は 1 手にまとめる (前の手も品質の手なら戻してから) */
+/** M-54 品質の欄: 続けて押した分は 1 手にまとめる (前の手も品質の手なら戻してから) */
 function setQuality(n: number, tag?: string): void {
   // 種類は戻す前に読む (前の手が種類を付けた手なら、戻すと消える)
   const keep = tag ?? s.item.value?.qualityTag ?? null;
@@ -207,7 +208,7 @@ const inApp = isTauriRuntime();
 const guidePage = computed(() => !inApp && s.mode.value === "tutorial" && !inLesson.value && !s.replay.value); // Web の使い方・コツのページ (コース一覧)
 // ベースを選んだか・選ぶ (設定の欄と共通、use-stage-base.ts)
 const { handNoBase } = useStageBase();
-// Web はベース選びを別のページに (?page=base、StageBasePage.vue)。まだ選んでいない時もそのページ (エミュレーターだけ。シミュレーターは今まで通り)
+// M-02・M-04 Web はベース選びを別のページに (?page=base、StageBasePage.vue)。まだ選んでいない時もそのページ (エミュレーターだけ。シミュレーターは今まで通り)
 watch(() => PAGES_ON && !s.replay.value && s.mode.value === "hand" && handNoBase.value, (u) => { baseUnpicked.value = u; }, { immediate: true });
 const subPage = computed(() => PAGES_ON && !s.replay.value && s.mode.value === "hand" && !inLesson.value && (basePage.value || baseUnpicked.value));
 useTabFresh(endLesson); // 上のタブで初めてと同じ形に (U-27・M-03)
@@ -283,6 +284,7 @@ function pickMode(m: typeof s.mode.value): void {
         <!-- 品質を変える帯はアイテムの説明の窓の外、すぐ上 (2026-10-10)。カードの上の帯: 左に「MOD 一覧へ」、右に品質 (2026-10-10 オーナー「アイテムカードの枠左上に MOD 一覧へ、行ったり来たり、ワープでいい」) -->
         <div v-if="!courseHidesEmulator" class="-mb-6 flex w-full max-w-[480px] items-center gap-2 max-md:-mb-2">
           <button type="button" data-rec="mod-list-open" data-rec-part="mod-list-button" class="tbtn-top shrink-0" :title="tr('このベースに付く MOD の一覧へ (Tab でも開く)', 'Go to the mod list (Tab also opens it)')" @click="toModList">{{ tr("MOD 一覧", "Mod list") }}</button><!-- Tab の札は説明へ (品質の帯が 1 行に入らなかった。2026-10-18) -->
+          <!-- M-50・M-51・M-52・M-53 品質の帯 (土台は for-share の StageQualityBar、続けた分は 1 手 = M-54) -->
           <StageQualityBar v-if="s.item.value && !s.replay.value" data-rec-part="quality" :item="s.item.value" class="flex-1" @quality="setQuality" @cap="setQualityCap" @catalyst="setCatalyst" />
         </div>
         <!-- 2 行目: 付与スキルの選び (嘆きの / 前兆の / 不在のアミュレットだけ。取引所の検索にも効く。M-05・U-12f、スイッチ tradeSkill、オーナー 11-13「1行目品質系の設定おいて二行目に付与スキルでプルダウン」) -->
@@ -292,6 +294,7 @@ function pickMode(m: typeof s.mode.value): void {
         <!-- 聖別の数値を決める帯 (聖別したアイテムだけ、品質の帯の下。2026-10-20) -->
         <!-- スマホはカードそのものを上に貼る (下へ送っても打っている物が見える。前の文字だけの要約の帯の代わり、オーナー 11-10「今打ってるアイテムカードから固定に」) -->
         <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls]" :style="fx ? { '--fx': fx.color } : undefined">
+        <!-- M-11 持ったままカードを押すと打つ (@use、打てない時は理由 = M-41)・M-48 シミュの札は出さない -->
         <StageItemCard
           :doomed="doomed" :open="preview?.open"
           :item="sanctifySample ?? s.item.value!"
@@ -341,6 +344,7 @@ function pickMode(m: typeof s.mode.value): void {
             <span v-else-if="!s.held.value" class="g-sec-sub whitespace-nowrap">{{ tr("押して持つ → アイテムを押す", "Click to hold → click the item") }}</span>
             <span v-for="o in s.omens.value" :key="o" class="cursor-pointer whitespace-nowrap rounded-full bg-violet-500/20 px-2 text-violet-200 max-md:px-3 max-md:py-1.5" :title="tr('押すと外す', 'Click to remove')" @click="s.toggleOmen(o)">{{ nameOf(o) }} ×</span><button v-if="PAGES_ON && s.mode.value === 'hand' && !courseHidesEmulator && s.item.value" type="button" data-routes-open class="g-btn sm ml-auto" :title="tr('MOD を 1 つ選んで、増強・カオス・高貴のどのスパムが一番安く着くかを比べる', 'Pick one mod and compare which spam (augment / chaos / exalt) gets there cheapest')" @click="openRoutes">{{ tr("スパムシミュレーター", "Spam simulator") }}</button>
           </p>
+          <!-- M-07 見出しの右の「スパムシミュレーター」(openRoutes)・M-10 押して持つ (hold) -->
           <CurrencyShelf @hold="hold">
             <!-- 棚の中の「神〜ヴァールオーブ」の段の下に出る (置き場は CurrencyShelf が決める。上に出すと持っているカレンシーがずれる、オーナー 2026-10-04) -->
             <template v-if="heldOmens.length" #held>

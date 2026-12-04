@@ -86,7 +86,7 @@ async function searchStageMods(): Promise<void> {
   const rarity = (it.rarity === "normal" || it.rarity === "magic" || it.rarity === "rare") ? it.rarity : undefined;
   await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
 }
-/** 白に戻す (2 回押し。2026-10-10 動きの揃え 7: utils/use-armed.ts) */
+/** M-16 白に戻す (2 回押し。ジュエルは MOD なしのマジックへ = M-16b、中身は state の reset。2026-10-10 動きの揃え 7: utils/use-armed.ts) */
 const resetArm = useArmed();
 function armReset(): void {
   if (resetArm.arm()) s.reset();

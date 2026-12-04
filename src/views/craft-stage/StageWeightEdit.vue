@@ -1,5 +1,5 @@
 <!--
-  StageWeightEdit.vue — MOD 一覧の行の重みの札と、重みを直す 1 行 (2026-10-22 オーナー「1000 で置いて、修正できるように」、直す欄は開発版だけ)。
+  StageWeightEdit.vue — MOD 一覧の行の重みの札と、重みを直す 1 行 (M-21・M-21a) (2026-10-22 オーナー「1000 で置いて、修正できるように」、直す欄は開発版だけ)。
   badge: 行の右の札。直した行は「重みを直した」、推定で埋めた重み (weight-overrides) は「重みは推定」(前は StageModList.vue にあった札)。
   無し: 段の表の上の 1 行「重み [1000] ↺ · 全部戻す」。値 = その MOD の一番重い段の重み (ほかの段は同じ比で動く)。系統をまとめた行は出さない。
   値はエンジンの入口に渡すだけ (state/emulator/stage-tuning.ts → services/craft-stage/stage-tuning.ts、打つ結果と確率の表の両方に効く)。

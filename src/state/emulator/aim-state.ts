@@ -4,6 +4,7 @@
  */
 import { ref } from "vue";
 import type { StageItem } from "../../services/craft-stage/engine";
+import { AIM_ODDS } from "./emu-rule-table";
 
 /**
  * エミュレーターの「狙う」(2026-10-09): 狙う MOD (その段以上)。最大 6 つ (2026-10-16 にカオススパムに合わせて 4 → 6)、全部揃えば当たり。
@@ -12,7 +13,7 @@ import type { StageItem } from "../../services/craft-stage/engine";
 /** at = 押した段の印 (MOD 一覧の data-aim-at。確率の一覧の「＋ 足す」でそこへ戻る) */
 export const aims = ref<Array<{ modId: string; minTierIndex: number; label: string; at?: string }>>([]);
 /** 狙いの数 (2026-10-16 カオススパムモードに合わせて 4 → 6。オーナーのメモ「MOD を選ぶ (複数でも可) 最高 6 MOD」) */
-export const AIM_MAX = 6;
+export const AIM_MAX: number = AIM_ODDS.max; // M-30 数は表 emu-rule-table
 export type AimPick = { modId: string; minTierIndex: number; label: string; at?: string };
 /**
  * 「次の手で狙う」の選ぶ窓 (StageAimPicker.vue)。seed = 押した段 (最初からチェックが入る)。null = 閉じている

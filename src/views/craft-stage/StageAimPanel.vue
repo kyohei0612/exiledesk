@@ -24,6 +24,7 @@ import { logRecord } from "../../utils/log-record";
 import { keepPlace, keepTopOf, scrollToTop } from "../../utils/keep-place";
 import { tr } from "../../i18n/lang";
 import { isPhoneWidth } from "../../utils/use-phone";
+import { AIM_HOW, AIM_HOW_OMEN, AIM_ODDS, AIM_ROLL_DEFAULT, AIM_ROLLS } from "../../state/emulator/emu-rule-table";
 
 /** 分析用の記録 (狙い・今のアイテムの MOD と一緒に) */
 function logAim(kind: string, extra: Record<string, unknown>): void {
@@ -33,8 +34,8 @@ function logAim(kind: string, extra: Record<string, unknown>): void {
 }
 
 /** 打ち方ごとに続けて打つ回数 (当たったら今の状態に戻って続ける。aim-odds.ts の aimChain) */
-const TRIALS = 2000;
-/** 確率の青の札の説明 (U-18、行ごとに: 出どころ・何が仮か・どう見るか) */
+const TRIALS = AIM_ODDS.trials;
+/** 確率の青の札の説明 (U-18・M-21a、行ごとに: 出どころ・何が仮か・どう見るか) */
 const oddsNote = (): string[] => [
   tr("ゲームは MOD の重みを公表していない", "The game doesn't publish mod weights"),
   tr(`確率はサイトの重み (poe2db・コミュニティの推定を含む) で、打ち方ごとに ${TRIALS.toLocaleString()} 回打って数えた`, `Chances use the site's weights (including poe2db and community estimates), counted from ${TRIALS.toLocaleString()} simulated uses per method`),
@@ -42,8 +43,8 @@ const oddsNote = (): string[] => [
 ];
 const rows = ref<AimOdd[]>([]);
 const total = ref(0);
-/** 既定で出すのは上位 5 件 (残りは畳む。2026-10-09 オーナー「上位 5 個でいい、あとは畳んどけばええよデフォルトで」) */
-const TOP = 5;
+/** M-31 既定で出すのは上位 5 件 (残りは畳む。2026-10-09 オーナー「上位 5 個でいい、あとは畳んどけばええよデフォルトで」。数は表 emu-rule-table) */
+const TOP = AIM_ODDS.top;
 const showAll = ref(false);
 let gen = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -52,10 +53,10 @@ let timer: ReturnType<typeof setTimeout> | undefined;
  * 当たり方はエンジンの aimHits の sameText (同じ系統・同じ文の別 MOD も当たり。スパムシミュ・木と同じ、11-07 ブラック 57 の決め)。
  * 同じ系統・同じ文のエッセンスの MOD も当たり (essence の口、M-31b。11-26 オーナー「狙えるならエッセンスも対象にしてくれ」)
  */
-const hitOf = (d: PatchData) => ({ data: d, sameText: true, essence: true });
+const hitOf = (d: PatchData) => ({ data: d, ...AIM_ODDS.hit });
 const done = computed(() => (s.item.value && s.data.value ? aimDone(s.item.value, s.aims.value, hitOf(s.data.value)) : false));
 
-/** 今のアイテムと狙いで出し直す (少しずつ。画面を止めない) */
+/** M-34 今のアイテムと狙いで出し直す (少しずつ。画面を止めない) */
 function recompute(): void {
   const my = ++gen;
   clearTimeout(timer);
@@ -72,9 +73,9 @@ function recompute(): void {
     if (my !== gen) return;
     const t0 = performance.now();
     const out: AimOdd[] = [];
-    while (i < combos.length && performance.now() - t0 < 30) {
+    while (i < combos.length && performance.now() - t0 < AIM_ODDS.sliceMs) {
       const c = combos[i++]!;
-      out.push({ ...c, p: aimChain(d, it, t, c, TRIALS, 17, hitOf(d)), n: TRIALS });
+      out.push({ ...c, p: aimChain(d, it, t, c, TRIALS, AIM_ODDS.seed, hitOf(d)), n: TRIALS });
     }
     rows.value = [...rows.value, ...out].sort(byValue);
     if (i < combos.length) timer = setTimeout(step, 0);
@@ -115,7 +116,7 @@ const busy = computed(() => rows.value.length < total.value);
 const costOf = (r: AimCombo): number => stepCost(r, priceOf);
 const perHit = (r: AimOdd): number => { const c = costOf(r); return r.p > 0 && c > 0 ? c / r.p : Infinity; };
 /**
- * 並びは付きやすい順 (2026-10-09 オーナー「やっぱり付きやすさランキングじゃないとダメ、費用で並べると高貴が絶対上に来る。付きやすさで下に通貨書いてればおｋ」)。
+ * M-31 並びは付きやすい順 (表 emu-rule-table の AIM_ORDER。2026-10-09 オーナー「やっぱり付きやすさランキングじゃないとダメ、費用で並べると高貴が絶対上に来る。付きやすさで下に通貨書いてればおｋ」)。
  * 同じ確率なら付くまでの平均が安い方を上に
  */
 function byValue(a: AimOdd, b: AimOdd): number { return b.p - a.p || perHit(a) - perHit(b); }
@@ -126,7 +127,7 @@ const best = computed(() => hitRows.value[0]?.p ?? 0);
 
 const nameRow = (r: AimOdd): string => (r.currency === REVEAL ? tr("発現 (未発現の MOD)", "Reveal (unrevealed mod)") : nameOf(r.currency));
 const omenNames = (r: AimOdd): string[] => r.omens.map((o) => nameOf(o));
-/** 確率の % (2026-10-10 動きの揃え 5: 書き方は utils/format-pct.ts の 1 つ) */
+/** M-44 確率の % (2026-10-10 動きの揃え 5: 書き方は utils/format-pct.ts の 1 つ) */
 const pct = (p: number): string => fmtPct(p);
 
 /** その打ち方を持つ: カレンシーを持ち、お告げはその手の種類の物をこの組み合わせに揃える (ほかの種類のお告げは残す) */
@@ -145,8 +146,9 @@ function pick(r: AimOdd): void {
  * 回す (2026-10-09 オーナー「ここでも回したいよね、何回やったら何回付くのか」): その打ち方を今の状態から N 回 (毎回今の状態から) 打って、付いた回数。
  * 試すたびに乱数は変わる (確率の目安とは別の、実際の 1 回 1 回)
  */
-const ROLLS = [10, 100, 1000] as const;
-const rollN = ref<number>(100);
+// M-33 回数は表 emu-rule-table
+const ROLLS = AIM_ROLLS;
+const rollN = ref<number>(AIM_ROLL_DEFAULT);
 const rolled = ref<{ key: string; n: number; hit: number } | null>(null);
 const keyOf = (r: AimOdd): string => r.currency + "|" + r.omens.join("+");
 function roll(r: AimOdd): void {
@@ -164,19 +166,11 @@ const every = (p: number): string => (p <= 0 ? "" : p >= 0.995 ? tr("毎回", "E
  * 数えた回し方を 1 行で (2026-10-16 要望 007801cc「何をどう回した数字か」)。文の分けはエンジンの aimChainMode (aimChain と同じ分かれ方)。開いた時だけ出す (文字は最低限)
  */
 const howOpen = ref<string | null>(null);
+/** M-31 文は表 emu-rule-table の AIM_HOW (エンジンの回し方が増えると、ここの型が落ちて文を書かせる) */
+const HOW: Readonly<Record<ReturnType<typeof aimChainMode>, (n: string, om: string) => readonly [string, string]>> = AIM_HOW;
 function howOf(r: AimOdd): string {
-  const n = nameRow(r);
-  const om = r.omens.some((o) => o !== OMEN_KEY.echoes) ? tr("お告げは毎回掛け直し。", "Omens are reapplied every time. ") : "";
-  const mode = aimChainMode(r);
-  if (mode === "reveal") return tr("発現 (アビスの反響で 1 回引き直し) を、今の状態から繰り返す。候補に出れば当たり。", "Reveal (one reroll with Omen of Abyssal Echoes), repeated from the current state. A hit if the target is offered.");
-  switch (mode) {
-    case "bone":
-      return tr(`${n} → 発現 (アビスの反響で 1 回引き直し)。候補に出れば当たり。毎回今の状態に戻して打ち直す。${om}`, `${n} → reveal (one reroll with Omen of Abyssal Echoes). A hit if the target is offered. Restarts from the current state every time. ${om}`);
-    case "spam":
-      return tr(`${n} を続けて打つ (カオススパム)。今の MOD が消えても狙いが揃えば当たり。外れたらその結果に続けて打つ。${om}`, `${n} is used repeatedly (Chaos spam). A hit when all targets are on, even if current mods were removed. A miss keeps going from the result. ${om}`);
-    default:
-      return tr(`${n} を続けて打つ (外れても今の MOD が残っていればそのまま)。狙いが揃えば当たり。今の MOD が消えたら今の状態に戻す。${om}`, `${n} is used repeatedly (a miss keeps going while the current mods stay). A hit when all targets are on. Restarts from the current state when a current mod is removed. ${om}`);
-  }
+  const om = r.omens.some((o) => o !== OMEN_KEY.echoes) ? tr(...AIM_HOW_OMEN) : "";
+  return tr(...HOW[aimChainMode(r)](nameRow(r), om));
 }
 const isHeld = (r: AimOdd): boolean => s.held.value === r.currency && r.omens.every((o) => s.omens.value.includes(o));
 </script>

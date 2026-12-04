@@ -1,5 +1,5 @@
 <!--
-  StageRoutesPage.vue — スパムシミュレーター (?page=routes、2026-10-18 オーナー「エミュレーターに簡易シミュレーターページ。1 MOD を対象にどのルートが一番早く着くか。
+  StageRoutesPage.vue — スパムシミュレーター (M-04・M-62、?page=routes、2026-10-18 オーナー「エミュレーターに簡易シミュレーターページ。1 MOD を対象にどのルートが一番早く着くか。
   要はスパム。冒涜スパムは無し。高貴・増強・カオスのスパム」)。カレンシーの見出しの「スパムシミュレーター」で開き、最初に MOD を 1 つ選ぶ (StageAimPicker の routes)。
   オーナー「全てのスパムで計測、100 人で。カオスは今まで通り」。カオスの完全は最初は外していたが入れる (2026-10-19 オーナー「流石に完全カオスも出してあげるか」)
   計算は services/craft-stage/route-race.ts (エミュレーターと同じ applyCurrency で 1 通り 100 人分)。9 通り (3 つの道 × 無印 / 上級 / 完全) を 1 つずつ間を空けて回し、出た順に出す (回す順も道のカードの並びも無印から。2026-10-22 オーナー「無印から実行してくれ」)。
@@ -30,10 +30,11 @@ import HelpTip from "../../components/ui/HelpTip.vue";
 import BusyTag from "../../components/ui/BusyTag.vue";
 import DataNote from "../../components/ui/DataNote.vue";
 import { isPhoneWidth } from "../../utils/use-phone";
+import { SPAM_PEOPLE } from "../../state/emulator/emu-rule-table";
 
 const GRADE_JA: Record<Grade, [string, string]> = { perfect: ["完全", "Perfect"], greater: ["上級", "Greater"], base: ["無印", "Regular"] };
 /** 1 通りの人数。PC は 30 人 (M-61、スイッチ spam30。オーナー 10-31「後エミュのスパムだけど30人にして今100っしょなげーわパソコンでも」)。スマホは 10 人 (2026-10-19 スマホ相当で 100 人は 35 秒・画面が最長 9 秒固まった。オーナー「スマホだと 10 人だな規模感的に」) */
-const RUNS = isPhoneWidth() ? 10 : 30;
+const RUNS: number = isPhoneWidth() ? SPAM_PEOPLE.phone : SPAM_PEOPLE.pc; // 数は表 emu-rule-table
 type Step = { k: string | null; ja: string; en: string };
 /** 道の名前 (文は画面。何をどの順に打つか・札の絵・主のカレンシー・等級はエンジンの ROUTE_DEFS = routeStep と同じ定義、M-60・engine-gaps ① 14) */
 const ROUTE_NAME: Record<RouteKind, [string, string]> = { augment: ["増強スパム", "Augment spam"], chaos: ["カオススパム", "Chaos spam"], exalt: ["高貴スパム", "Exalt spam"] };

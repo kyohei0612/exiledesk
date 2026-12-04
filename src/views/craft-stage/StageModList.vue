@@ -28,7 +28,7 @@ const table = ref<InstanceType<typeof ModTable> | null>(null);
 /** 始めの状態を組める (まだ打っていない・再生でない) */
 const canStart = computed(() => !s.log.value.length && !s.replay.value);
 /**
- * 持っているカレンシーで次に付く確率・灰色・札 (エミュレーターでカレンシーを持っている時だけ。2026-10-09 オーナー「持った時の挙動が UI 的に全然足りてない」)。
+ * M-43・M-43b・M-43c 持っているカレンシーで次に付く確率・灰色・札 (エミュレーターでカレンシーを持っている時だけ。2026-10-09 オーナー「持った時の挙動が UI 的に全然足りてない」)。
  * 中身は for-share の useHeldShares (シミュの発現の MOD の窓も同じ物、S-38)。null = 持っていない / MOD を足さない物
  */
 const { heldCands, tierIndexOf, heldShare, heldTierShare, shareOf, tierShareOf, rowDim, rowTitle, tierDim, tierTitle, shareTitle, shareHead, sectionLate } = useHeldShares(() => {
@@ -37,7 +37,7 @@ const { heldCands, tierIndexOf, heldShare, heldTierShare, shareOf, tierShareOf, 
 }, () => s.data.value);
 
 /**
- * 狙う MOD を幾つか選んで「どれか 1 つでも付く確率」(2026-10-12 要望 c9dee700、オーナー「カレンシー持ったら MOD の横にチェック欄、
+ * M-20 狙う MOD を幾つか選んで「どれか 1 つでも付く確率」(2026-10-12 要望 c9dee700、オーナー「カレンシー持ったら MOD の横にチェック欄、
  * キャンセルや付けたらリセット」)。持つ物を変えた・離した・打った・ベースを変えた時は空に戻す
  */
 const aimSel = ref<Set<string>>(new Set());
