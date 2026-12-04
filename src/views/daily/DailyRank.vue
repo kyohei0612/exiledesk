@@ -77,7 +77,7 @@ function peeked(): void {
     <template v-if="rows.length">
       <p class="daily-cols" aria-hidden="true"><span class="flex-1">{{ tr("名前", "Name") }}</span><span v-if="showTime" class="w-12 daily-rank-time">{{ tr("時間", "Time") }}</span><span class="w-10">{{ tr("完成率", "Done") }}</span><span class="w-16" :class="{ 'daily-rank-cost': score }" :title="tr('完成 1 個あたりの費用', 'Cost per finished item')">{{ tr("1 個あたり", "Per item") }}</span><span v-if="score" class="w-14" :title="tr(`1 個あたりの費用 ÷ 完成率${pw}。小さいほど上`, `Cost per item ÷ finish rate${pw}. Lower is better`)">{{ tr("スコア", "Score") }}</span><span class="daily-rank-views" :title="tr('このレシピを開いた人の数', 'People who opened this recipe')">{{ tr("閲覧", "Views") }}</span></p>
       <ol>
-        <li v-for="(r, i) in rows" :key="r.name" class="daily-rank-row" :class="r.me ? 'me' : ''">
+        <li v-for="(r, i) in rows" :key="r.name" class="daily-rank-row" data-daily-rank-row :class="r.me ? 'me' : ''">
           <component :is="canOpen(r.me) ? 'button' : 'div'" :type="canOpen(r.me) ? 'button' : undefined" class="daily-rank-in" :class="canOpen(r.me) ? 'link' : ''" :disabled="canOpen(r.me) && !!busy" :data-daily-rank-open="canOpen(r.me) ? r.name : undefined"
             :title="canOpen(r.me) ? tr(`${r.name} のレシピをシミュレーターで開く`, `Open ${r.name}'s recipe in the Simulator`) : undefined" @click="canOpen(r.me) && press(r.name, r.me)">
             <span class="daily-place">{{ i + 1 }}</span>
