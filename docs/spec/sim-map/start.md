@@ -57,6 +57,8 @@
 | E14 | ○ | src/services/simulator/tree/tree-frac-dual.ts:(頭)・src/services/simulator/tree/tree-judge.ts:goalsOn・src/services/simulator/tree/tree-keep.ts:goalTierOf・src/services/simulator/tree/tree-miss.ts:missAims・src/services/simulator/tree/tree-model.ts:skipOf・src/services/simulator/tree/tree-tier-down.ts:fixedAfter ほか 4 | — |
 | E15 | ○ | src/services/simulator/tree/tree-check.ts:fixedText・src/services/simulator/tree/tree-ele-any.ts:singlesOff・src/services/simulator/tree/tree-ele-any.ts:eleDailyOn・src/views/daily/daily-ele.ts:setEleTopic・src/views/simulator/tree/TreeGoalCard.vue:emuGoals・src/views/simulator/tree/tree-row-tags.ts:eleDailyTextOf ほか 3 | — |
 | E16 | ○ | src/views/simulator/tree/TreeGoalPage.vue:<template> | src/services/simulator/tree/tree-box-shape.ts:all (S-22 ほか 4 行)・src/services/simulator/tree/tree-judge.ts:(頭) (S-22 ほか 4 行)・src/services/simulator/tree/tree-outcome.ts:aims (S-22 ほか 4 行)・src/services/simulator/tree/tree-outcome.ts:countedAims (S-22 ほか 4 行) ほか 7 |
+| E17 | ○ | src/components/for-share/mod-list/ModListWin.vue:props・src/views/simulator/tree/TreeGoalModList.vue:<template>・src/views/simulator/tree/TreeGoalPage.vue:<template>・src/web/release-flags.ts:RELEASED | — |
+| E17b | ○ | src/views/simulator/tree/TreeGoalModList.vue:<template> | — |
 | F1 | ○ | src/views/simulator/tree/tree-attach.ts:(頭)・src/views/simulator/tree/use-tree.ts:goalRoll | — |
 | F2 | ○ | — | src/services/craft-stage/aim-odds.ts:AimTarget (S-10h ほか 4 行)・src/services/craft-stage/aim-odds.ts:eleHit (S-10h ほか 4 行)・src/services/craft-stage/aim-odds.ts:sameAimTarget (S-10h ほか 4 行)・src/services/craft-stage/engine.ts:(頭) (S-10h ほか 4 行) ほか 76 |
 | F3 | ○ | src/services/simulator/tree/tree-outcome.ts:aims | — |

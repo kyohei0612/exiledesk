@@ -150,7 +150,7 @@ function clashHead(ess: string, own: boolean): string {
 }
 /**
  * 低ティアの箱の題。1 つだけは「<狙い> 低ティア MOD」。スイッチ lowTierNet の下で同じ手の下に 1 枚に重なる低ティアの箱 (lowTierMates) が 2 つ以上なら、
- * 狙いを全部並べ札に収まるよう終わりの MOD を外す (「混沌・火・冷気・雷耐性 低ティア」、S-33g G12b。12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」)
+ * 狙いを全部並べ札に収まるよう終わりの MOD を外す (「混沌・火・冷気・雷耐性 低ティア」、S-33g hand G12c。12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」)
  */
 function lowTierHead(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | null; id?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
   const d = useTree().doc.value, full = b.id ? d.boxes[b.id] : undefined;

@@ -42,7 +42,7 @@ export const isLowTierNet = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): b
 export const lowTierNetOf = (doc: TreeDoc, b: TreeBox, mod: string): string | undefined => b.outs.find((o) => isLowTierBox(doc.boxes[o]) && doc.boxes[o]!.junkKey === lowTierKey({ modId: mod }));
 
 /**
- * (スイッチ lowTierNet、S-33g G12b) 同じ手の下で 1 枚に重なる低ティアの箱 (自分を含む、親の結果の並び順)。手の無い物どうし・同じ手の物どうし。
+ * (スイッチ lowTierNet、S-33g hand G12c) 同じ手の下で 1 枚に重なる低ティアの箱 (自分を含む、親の結果の並び順)。手の無い物どうし・同じ手の物どうし。
  * 表の 1 枚の名前に着きうる狙いを全部並べる (12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」、案 A)。スイッチを切った時は自分だけ
  */
 export function lowTierMates(doc: TreeDoc, b: TreeBox): TreeBox[] {
