@@ -1,4 +1,12 @@
 {
+  "0.1.869": [
+    "Emulator shelves and more: Perfect Essence, Alloy, Breach and Abyss Essence tags now show the side they add to (\"Pre\" / \"Suf\") instead of \"Perfect\"",
+    "Runeforged bases now show the art of their original base",
+    "Simulator goal item: added a \"Mod List\" button to the right of the tabs in the final-mods table",
+    "Emulator: an item with only a base picked is now kept as in progress, and you can continue it after reloading the page",
+    "Daily tree: fixed the top bar buttons and the \"Copy\" tab button shifting sideways after running 100 players, and the \"rates and costs are estimates\" tooltip showing behind the tree",
+    "Shelves now always show the price under the icon, including Essence and Catalyst tags with a mod name and Omens. Items with no market price show \"—\""
+  ],
   "0.1.868": [
     "The site now opens straight to a Fortified Hammer ready to craft. The bar at the top links to today's daily, articles and the Simulator",
     "In the Mod List, Alloy and Essence of the Abyss tags now have the same gold frame as Perfect Essences"

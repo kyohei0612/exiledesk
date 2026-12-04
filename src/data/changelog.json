@@ -1,5 +1,47 @@
 [
  {
+  "v": "0.1.869",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュレーターの棚などで、パーフェクトエッセンス・合金・ブリーチ・アビスのエッセンスの札を「パーフェクト」から付く側の「プレ」「サフィ」にしました",
+    "en": "Emulator shelves and more: Perfect Essence, Alloy, Breach and Abyss Essence tags now show the side they add to (\"Pre\" / \"Suf\") instead of \"Perfect\""
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ルーンフォージ版のベースに、元のベースの絵が出るようにしました",
+    "en": "Runeforged bases now show the art of their original base"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの完成形の「完成の MOD」の表の目次の右に「MOD 一覧」ボタンを足しました",
+    "en": "Simulator goal item: added a \"Mod List\" button to the right of the tabs in the final-mods table"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュレーターで、ベースを選んだだけの品も作りかけとして残し、リロードしても作りかけから続けられるようにしました",
+    "en": "Emulator: an item with only a base picked is now kept as in progress, and you can continue it after reloading the page"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのツリーで 100 人回すと上の帯のボタンやタブの「写す」が横へずれる・「割合・費用は目安」の吹き出しがツリーの裏に出るのを直しました",
+    "en": "Daily tree: fixed the top bar buttons and the \"Copy\" tab button shifting sideways after running 100 players, and the \"rates and costs are estimates\" tooltip showing behind the tree"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "棚のアイコンの下に、エッセンス・カタリストの MOD 名やお告げの一言が出る札も含めて、いつも値段を出すようにしました。相場に無い物は「—」です",
+    "en": "Shelves now always show the price under the icon, including Essence and Catalyst tags with a mod name and Omens. Items with no market price show \"—\""
+   }
+  ]
+ },
+ {
   "v": "0.1.868",
   "date": "2026-12-04",
   "items": [
@@ -938,78 +980,6 @@
     "area": "",
     "text": "シミュレーターの最終チェック (穴チェック) を速く (大きな木で約 0.4 秒かかっていた所がすぐ終わります)",
     "en": "Simulator final check (hole check) is faster on large trees"
-   }
-  ]
- },
- {
-  "v": "0.1.829",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュのツリーで残したい MOD を選ぶ手 (消去・カオスなど) を持った時、チェックの無い MOD を「外れ MOD」と書かず名前のまま出し、横に「消えてもいい」の札を付けるように",
-    "en": "In the simulator tree, when holding a craft that lets you pick mods to keep (Annulment, Chaos, etc.), unchecked mods now keep their names with a small \"May go\" tag instead of showing as \"Bad mod\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュのツリーで、消去の後に消せる MOD が最後の 1 つになった箱は、前の段へ自動で戻さず次の手を自分で置けるように (同じ手なら同じ枠へ戻る)",
-    "en": "In the simulator tree, a box where only one removable mod is left after Annulment no longer jumps back automatically; you choose the next craft yourself (the same craft still loops back to the same box)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュのツリーで、MOD が 1 つだけでチェックを出せない手 (カオスなど) も、その MOD は「消えてもいい」として数えるように (カードにも札)",
-    "en": "In the simulator tree, a craft on an item with a single mod (no checkbox to show) now counts that mod as \"May go\" too, with the tag on the card"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュのツリーを開いた時、同じ中身で同じ手の箱が 2 つ残らず 1 つにまとまるように",
-    "en": "In the simulator tree, boxes with the same item and the same craft are now merged into one when a tree is opened"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの最終チェックで要確認のカードを開いた時、照らす箱を輪の入口の箱 1 つだけに",
-    "en": "In the simulator's final check, opening a \"to review\" card now highlights only the box where the loop starts"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの初心者コースは、完成形と同じ MOD だけの品で完成に (外れ MOD が付いた品は完成にならない)。初心者の狙いの段は T3 以上に",
-    "en": "In the Daily Challenge Beginner course, only an item with exactly the target mods counts as finished (an extra mod no longer counts). Beginner target tiers are now T3 or better"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "クラフトボックスからのお題は、投稿の中から毎日抽選で選ぶように (前は投稿の早い順に選ばれることがあった)",
-    "en": "Daily topics from the Craft Box are now drawn at random from the submissions each day (before, earlier submissions could be picked first)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの最終チェックで、触媒のお告げで品質を使い切った後に戻って 2 周目に止まる木を、合格でなく要確認と出すように",
-    "en": "The simulator's final check now flags trees that stop on the second loop after Catalysing Exaltation used up the quality, instead of passing them"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュのツリーの札に、見本の品にたまたま付いた MOD の名前を出さず「外れ MOD」にそろえるように (説明は「狙い MOD 以外の MOD」)",
-    "en": "In the simulator tree, mods that only happened to roll on the sample item are no longer named on tags; they show as \"Bad mod\" (a mod other than your targets)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの最終チェックで止まる所は全部黄色の要確認で出し、「次へ」で止まるまでに通る道を周ごとの色で照らすように。要確認が残る間は試走・100 人回すは押せない",
-    "en": "The simulator's final check now shows every stopping point as a yellow \"to review\" card, and \"Next\" highlights the path taken to it, colored by loop. Test run and 100-run stay disabled until every review is fixed"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの今週のお題のタブを、順位と同じ ハード → 初心者 の並びに",
-    "en": "The Daily Challenge \"This week\" tabs are now in the same order as the rankings: Hard, then Beginner"
    }
   ]
  }
