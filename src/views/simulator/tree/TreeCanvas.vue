@@ -52,10 +52,10 @@ const { flowId, pageZ, grid, lanes, v, sf, doc, backLabel, viewOnly, zoom, zoomR
 /**
  * (sim-rules-layout I21 = layout I21、スイッチ treeLod) 全体が見える低い倍率では、箱を地の色 1 色と枠の色の四角で描き、中身と線の上の手の札は描かない (大きさは同じ =
  * 並べ方・線・高さの測りは変わらない)。木全体が入る 3% で 540 箱の木をドラッグすると 1 コマ 84 ms (12 fps) だった (GPU の描き、12-03 r/uC0pZjCS)。
- * 案 1 = 20% より下、案 2 (開発版の ?lod=2) = 33% 以下で題の札は残す。止まった倍率 zoomRest で切り替える (縮めている途中は切り替えない)
+ * 案 1 = 10% より下 (12-03 は 20% より下、オーナー 12-04「10％からでいい」)、案 2 (開発版の ?lod=2) = 33% 以下で題の札は残す。止まった倍率 zoomRest で切り替える (縮めている途中は切り替えない)
  */
 const LOD_PLAN = DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).get("lod") === "2" ? 2 : 1;
-const lod = computed(() => (!flag("treeLod") ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.2 ? "1" : undefined));
+const lod = computed(() => (!flag("treeLod") ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.1 ? "1" : undefined));
 /** (layout I19) 指の端末で ＋ の押せる所の幅 (倍率・箱の数が変わったら測り直す) */
 const plusHit = usePlusHit(root, () => [zoom.value, viewOnly.value, Object.keys(doc.value.boxes).length]);
 /** (S-28h ④) 開いた兄弟の「≈ 畳む」は一番右の枠の右上の角 (枠の上、右端に揃える) (11-20 オーナー「畳むは右枠に出して」)。ほかの畳みは今のまま開いた枝の左 */
