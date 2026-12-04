@@ -143,7 +143,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
   if (daily) return daily;
   // AI の評価と見解の全文を #日報 へ (ai-review.ts)。D1 に置いた物を流すだけで中身は受け取らない
   if (url.pathname === "/ai-review/flush" && req.method === "POST") return json(await flushAiReview(env));
-  // 窓なしの Chrome (部長たちの確かめ) の分析の記録は置かない (10-24 オーナー「2 で」。記録に UA が無く後から見分けられないため、受ける時に外す)
+  // Y-64 Y-102 窓なしの Chrome (部長たちの確かめ) の分析の記録は置かない (10-24 オーナー「2 で」。記録に UA が無く後から見分けられないため、受ける時に外す)
   if ((url.pathname === "/log" || url.pathname === "/event") && req.method === "POST" && /HeadlessChrome/.test(req.headers.get("user-agent") ?? "")) return json({ ok: true, n: 0 });
   // 操作の印 (Web 版の track.ts が sendBeacon でまとめて送る)
   if (url.pathname === "/event" && req.method === "POST") {
@@ -264,6 +264,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
   }
   switch (url.pathname) {
     // 開いた時に 1 回だけ読む物をまとめて (配信の情報 + 1 時間おきにサーバーが取った相場。2026-10-10 前は live.json と相場 2 本の 3 回)
+    // Y-40 画面が開いた時に聞くのはこの 1 回 (配信 + 相場 + 本日の訪問者)
     case "/boot.json": {
       const [live, market, visitors] = await Promise.all([env.LIVE.get(STATE_KEY, { cacheTtl: 300 }), env.LIVE.get(MARKET_KEY, { cacheTtl: 300 }), env.LIVE.get(VISITORS_KEY, { cacheTtl: 300 })]);
       let m = market;
@@ -351,6 +352,7 @@ async function updateVisitors(env: Env, now = new Date()): Promise<void> {
 }
 
 export default {
+  // Y-42 外への問い合わせ (相場・配信・アイコン・Discord) はこの cron だけ
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // 1 時間おきに相場、8 時間おきに配信の見張り (最新動画。2026-10-10 オーナー「5 分監視、8 時間に 1 回でええな」「相場も 1 時間に 1 回」)、毎朝 9 時 (JST = 0:00 UTC) は画像の掃除
     // 毎朝 9:03 (JST = 0:03 UTC): Discord を読むだけの Bot が前回より後の書き込みを D1 に置く (discord.ts、毎朝 9 時の AI の評価と見解が読む)

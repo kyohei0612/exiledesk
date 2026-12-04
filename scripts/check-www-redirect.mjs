@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-www-redirect.mjs — www の Bot 向けの 301 (Cloudflare の Redirect Rules) と、トップ・シェアが今どおり返るかを本番で見る (2026-10-25)
+ * check-www-redirect.mjs (Y-31) — www の Bot 向けの 301 (Cloudflare の Redirect Rules) と、トップ・シェアが今どおり返るかを本番で見る (2026-10-25)
  *
  *   node scripts/check-www-redirect.mjs [--share <id>]   … Redirect Rule を作った後・本番に出した後に 1 回ずつ (読み込みは 7 回、--share で 9 回)
  *

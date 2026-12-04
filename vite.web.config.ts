@@ -117,6 +117,7 @@ export default defineConfig({
     // 画面に入らない所 (進み具合・設計図・テスト・サーバー・撮った絵・md・回しの出力) は見張らない: ほかのセッションの書き込みで開いているページが丸ごと読み直され、
     // 共有 URL を開く途中なら #recipe= が落ちてベース選びへ移っていた (11-18 シミュ手伝い 93、ブラック 134 の案 A。本番の作りは変わらない)
     // .claude/worktrees (100 個の作業場の写し) を見張ると node が 5GB 超まで膨らみ web.html の返事が返らない (11-29 サーバー係)
+    // Y-70c 画面に入らない所 (progress・docs・tests・server ほか) の書き込みで読み直さない
     watch: { ignored: [(p: string) => p.replace(/\\/g, "/").startsWith(CLAUDE_DIR), "**/src-tauri/**", "**/data-cache/**", "**/scripts/**", "**/video/**", "**/.dev-logs/**", "**/progress/**", "**/docs/**", "**/tests/**", "**/server/**", "**/shots/**", "**/dist/**", "**/dist-web/**", "**/*.md", "**/*.log", "**/*.out"] },
     proxy: {
       "/api/poe2scout": { target: "https://api.poe2scout.com", changeOrigin: true, rewrite: (path) => path.replace(/^\/api\/poe2scout/, "") },

@@ -4,6 +4,7 @@
 //                       一度作った絵は Cloudflare のキャッシュに置いて使い回す (同じ URL は作り直さない)
 // 中身 (URL の ?): l=ja|en, b=ベースの英語名, bn=ベースの表示名, a=ベースの絵のファイル名, m=狙った MOD, k=カオスの名前,
 //                  n=何回目で付いたか, r=100 人中の順位 (1〜100、小さいほど早い), md=半分の人, u=運が悪い 10 人に 1 人, c=費用
+import { WEB_LIMITS } from "./limits.js";
 import { ImageResponse } from "workers-og";
 import { readDaily, dailySharePage, dailyCardImage } from "./daily-card.js";
 import { readBox, boxCardImage } from "./box-card.js";
@@ -227,6 +228,8 @@ async function cardImage(url, env, c) {
  * 画面は押した時に POST /s/new (keepalive) で置いてすぐ X へ。置いた時にカードの絵も作ってキャッシュしておく (X が読みに来た時に待たせない)。KV は使わない
  */
 const SHORT = /^[A-Za-z0-9]{7}$/;
+/** /s/new の code の形と長さ (Y-32、数は受け口の表 limits.js) */
+const SPAM_CODE = new RegExp(`^[A-Za-z0-9_-]{8,${WEB_LIMITS.spamCodeMax.v}}$`);
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 export async function shortIdOf(code) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)));
@@ -266,7 +269,7 @@ export async function ogCard(request, env, ctx) {
     const code = (await request.text()).trim();
     // 中身の長さは 8,000 まで (2026-10-21: スパムシミュレーターの運試しは 100 人の手数・道ごとの結果・カレンシーの絵のアドレスまで入り、1,500 を越えて
     // 断られていた。置けないと /s/<id> がトップへ飛び、X には普通のカードが出て、開いても運試しにならなかった。10-19 の運試しから 1 行も増えていなかった)
-    if (!/^[A-Za-z0-9_-]{8,8000}$/.test(code)) return new Response("bad", { status: 400, headers: CORS });
+    if (!SPAM_CODE.test(code)) return new Response("bad", { status: 400, headers: CORS });
     try { await unpack(code); } catch { return new Response("bad", { status: 400, headers: CORS }); }
     const id = await shortIdOf(code);
     await env.LOGS.prepare("INSERT OR IGNORE INTO shares (id, code, at) VALUES (?, ?, ?)").bind(id, code, Date.now()).run();

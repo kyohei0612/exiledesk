@@ -12,7 +12,7 @@
  * (b) 開発版のビルドの印 VITE_DEV_PREVIEW=1 (チュートリアル・シミュレーターが開く、分析は送らない、ブログは下書きも)。
  *     相場・配信は本番の server/live の /boot.json を読む (読むだけ。要望を送ると本番に届く)。
  *     10-24 にネットの開発版 (web-dev.exiledesk.workers.dev・deploy-web-dev.mjs・dev-gate.js) を消し、開発版はこの手元の (b) だけになった (オーナー)。
- * D1 は手元の写し (.wrangler/state-preview。シェアの shares は本番から新しい 20 行を読んで写す)。止める時は Ctrl+C (子の workerd も止まる)。
+ * Y-71 Y-102 D1 は手元の写し (.wrangler/state-preview。シェアの shares は本番から新しい 20 行を読んで写す)。止める時は Ctrl+C (子の workerd も止まる)。
  * 本番と並べて比べる: node scripts/compare-prod-local.mjs http://127.0.0.1:1460 (Node からは *.localhost が引けないことがあるので数字で)
  */
 import { execFileSync, spawn } from "node:child_process";
@@ -88,4 +88,5 @@ try {
 console.log(`\n手元の${DEV ? "開発版" : "本番"}と同じ環境: ${ORIGIN}/  止めるのは Ctrl+C`);
 const child = spawn(process.execPath, [WRANGLER, "dev", "-c", CONF, "--local", "--persist-to", STATE, "--ip", "localhost", "--port", String(PORT)], { cwd: WEB, stdio: "inherit", windowsHide: true });
 child.on("exit", (c) => process.exit(c ?? 0));
+// R-14 止める時は子 (wrangler・workerd) まで止める。外から止める時は taskkill /T /F /PID で、1460・1461 の LISTEN が 0 かを見る
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => child.kill(s));

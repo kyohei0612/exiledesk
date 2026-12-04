@@ -19,7 +19,7 @@ const BASE = process.env.EXILEDESK_LIVE_BASE ?? "https://exiledesk-live.exiledes
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry");
 const day = args.find((a) => /^\d{4}-\d{2}-\d{2}$/.test(a)) ?? new Date(Date.now() + 9 * 3600e3 - 86400e3).toISOString().slice(0, 10);
-const LIMIT = 1900; // Discord の 1 回の上限は 2000 字。少し余らせる
+const LIMIT = 1900; // Discord の 1 回の上限は 2000 字。少し余らせる (日報の 1 通 1,500 字 = Y-45b は書く側の決まり。--dry で字数を見る)
 
 const md = readFileSync(resolve(ROOT, `docs/org/analytics/daily/${day}-ai.md`), "utf8");
 

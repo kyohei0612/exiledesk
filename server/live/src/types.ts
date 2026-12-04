@@ -48,6 +48,7 @@ export interface LiveState {
 }
 
 export interface Env {
+  /** Y-02 KV は LIVE 1 つだけ (増やさない。新しい物は D1 の LOGS に表を足す) */
   LIVE: KVNamespace;
   /** 操作の印の置き場 (Workers Analytics Engine。無ければ印は捨てる) */
   EVENTS?: AnalyticsEngineDataset;

@@ -9,11 +9,12 @@
  */
 import { forgottenUids, notForgotten } from "./forget";
 import type { Env, Fetch } from "./types";
+import { LIMITS } from "./gates";
 
 export const DATASET = "exiledesk_events";
 const ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
 const NAME_RE = /^[a-z0-9:_.-]{1,40}$/;
-const MAX_EVENTS = 50;
+const MAX_EVENTS = LIMITS.eventMaxPerBatch.v; // Y-61 (gates.ts)
 
 export interface EventBatch { uid: string; sid: string; first?: boolean; dev?: string; ref?: string; ev: Array<{ n: string; x?: string; s?: number }> }
 

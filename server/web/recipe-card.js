@@ -4,10 +4,11 @@
 // public/og-art/_ui-ihead-rare-*.png、MOD の行、フラクチャーはその色と印) で ③ 右の額にそのレシピの木の形を影絵で敷き (code の中の箱と線、木ごとに違う)、ベースの絵を重ねる
 // ④ 完成の割合が高いほど額を豪華に (90% 以上 = 金の二重枠・角の飾り・強い光、50〜89% = 金の二重枠、それ未満 = 細い枠)。左 (題・絵・札) を大きく右の額は細く。PC・スマホ共通の 1 枚なので、縮んでも題・割合が潰れない大きさ (10-28 オーナー「PCでもスマホでもここは多分絵は固定」)。
 // 割合・費用はサーバーで回さない (Y-01): シェアを押した時に画面が POST /r/new に一緒に送った card (recipe-share.js) を D1 の recipe_shares.card から読む。card の無い古い行は名前とベースだけ
+import { WEB_LIMITS } from "./limits.js";
 import { ImageResponse } from "workers-og";
 import { dataUrl, esc, font, pngSize } from "./og-card.js";
 
-const MAX_MODS = 8, SHOW_MODS = 4;
+const MAX_MODS = WEB_LIMITS.recipeCardMods.v, SHOW_MODS = 4; // Y-35 (limits.js)
 const num = (v, max) => { const n = Number(v); return v != null && v !== "" && Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
 const str = (v, n) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
 

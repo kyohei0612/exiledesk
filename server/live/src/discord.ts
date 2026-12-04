@@ -7,6 +7,7 @@
  * トークンかチャンネルが無い時は status "未設定" の行を置く (読む側には「Bot 未設定」)。初めての回は 24 時間前までに絞る。
  */
 import type { Env, Fetch } from "./types";
+import { LIMITS } from "./gates";
 
 const API = "https://discord.com/api/v10";
 const PAGE = 100, MAX_PAGES = 5;
@@ -14,7 +15,7 @@ const PAGE = 100, MAX_PAGES = 5;
  * 1 回の取り込みで Discord を叩く数の上限 (無料プランの外へのサブリクエストは 1 回の起動で 50 まで。D1 は別枠)。
  * チャンネルの一覧 2 回 (チャンネル・動いているスレッド) + 1 チャンネル 1〜5 回。超えた分のチャンネルは今回は読まず、次の朝に前回の続きから
  */
-const MAX_CALLS = 45;
+const MAX_CALLS = LIMITS.discordMaxCalls.v; // Y-46 (gates.ts)
 /** 文字の読めるチャンネルの種類 (0 = 文字、5 = お知らせ、10・11・12 = スレッド)。ボイス・カテゴリ・フォーラムの親は読まない */
 const TEXT_TYPES = new Set([0, 5, 10, 11, 12]);
 const headers = (token: string) => ({ authorization: `Bot ${token}`, "user-agent": "ExileDeskBot (https://exiledesk.com, 1.0)" });

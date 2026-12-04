@@ -5,6 +5,7 @@
  * KV に 90 日残し、DISCORD_WEBHOOK があれば Discord にも流す。同じ IP から 1 時間 10 件まで
  */
 import type { Fetch } from "./types";
+import { LIMITS } from "./gates";
 import { appendImages, type ImageIn } from "./feedback-images";
 
 export interface Feedback {
@@ -24,14 +25,15 @@ export interface Feedback {
   replyHead?: string;
 }
 
-const MAX_TEXT = 4000;
-const MAX_CONTACT = 200;
+// 数は受け口の表 gates.ts の LIMITS (Y-43・Y-43b)
+const MAX_TEXT = LIMITS.feedbackMaxText.v;
+const MAX_CONTACT = LIMITS.feedbackMaxContact.v;
 /** 画面の状態の添付の上限 (11-14 に 96 KB → 192 KB: シミュの木と置いた順の記録を一緒に入れるため、U-05e・Y-43) */
-const MAX_CONTEXT = 192 * 1024;
-const PER_HOUR = 10;
+const MAX_CONTEXT = LIMITS.feedbackMaxContext.v;
+const PER_HOUR = LIMITS.feedbackPerHour.v;
 /** 連投よけ: 同じ IP は 1 分に 1 件 (2026-10-07 オーナー「1 分レートで連続で送れないように」) */
-const PER_MINUTE = 1;
-const KEEP_DAYS = 90;
+const PER_MINUTE = LIMITS.feedbackPerMinute.v;
+const KEEP_DAYS = LIMITS.feedbackKeepDays.v;
 const PREFIX = "fb:";
 
 export type Parsed = { ok: true; kind: Feedback["kind"]; text: string; contact: string; context: unknown } | { ok: false; why: string };
@@ -63,10 +65,10 @@ const secsTo = (ms: number) => Math.max(1, Math.ceil(ms / 1000));
 /** 同じ IP の数 (KV)。1 分に 1 件・1 時間に 10 件を超えたら理由と残り秒を返す (通れば null) */
 export async function allowIp(kv: KVNamespace, ip: string, now = Date.now()): Promise<Limited | null> {
   const minKey = `fbmin:${ip}:${Math.floor(now / 60e3)}`;
-  if (Number((await kv.get(minKey)) ?? 0) >= PER_MINUTE) return { error: "続けて送れるのは 1 分に 1 件", retryAfter: secsTo(60e3 - (now % 60e3)) };
+  if (Number((await kv.get(minKey)) ?? 0) >= PER_MINUTE) return { error: `続けて送れるのは 1 分に ${PER_MINUTE} 件`, retryAfter: secsTo(60e3 - (now % 60e3)) };
   const hourKey = `fbip:${ip}:${Math.floor(now / 3600e3)}`;
   const n = Number((await kv.get(hourKey)) ?? 0);
-  if (n >= PER_HOUR) return { error: "送りすぎ (1 時間に 10 件まで)", retryAfter: secsTo(3600e3 - (now % 3600e3)) };
+  if (n >= PER_HOUR) return { error: `送りすぎ (1 時間に ${PER_HOUR} 件まで)`, retryAfter: secsTo(3600e3 - (now % 3600e3)) };
   await kv.put(minKey, "1", { expirationTtl: 120 });
   await kv.put(hourKey, String(n + 1), { expirationTtl: 3700 });
   return null;
@@ -77,9 +79,9 @@ export async function allowIp(kv: KVNamespace, ip: string, now = Date.now()): Pr
  * 印は kind=bug かつ context.from="treeStop"。同じ IP で 3 件までは続けて送れ、4 件目からは前の送りから 1 分あける (1 分以上あいたら数え直し)。
  * 乱用よけに 1 時間 20 件まで。ふつうの要望 (allowIp) とは別に数える
  */
-export const TREE_STOP_BURST = 3;
-export const TREE_STOP_GAP_MS = 60e3;
-export const TREE_STOP_PER_HOUR = 20;
+export const TREE_STOP_BURST = LIMITS.treeStopBurst.v;
+export const TREE_STOP_GAP_MS = LIMITS.treeStopGapMs.v;
+export const TREE_STOP_PER_HOUR = LIMITS.treeStopPerHour.v;
 export function isTreeStopBug(kind: Feedback["kind"], context: unknown): boolean {
   return kind === "bug" && (context as { from?: unknown } | null)?.from === "treeStop";
 }
@@ -139,7 +141,8 @@ export async function getFeedback(kv: KVNamespace, id: string): Promise<Feedback
 /** askImage: 「画像を下さい」(返事の窓に画像を送るボタンを出す。2026-10-14) */
 export interface FeedbackReply { text: string; en?: string; version?: string; askImage?: boolean; at: string }
 const REPLY_PREFIX = "fbr:";
-const REPLY_DAYS = 180;
+/** 返事を残す日数 (R-20・Y-43、gates.ts) */
+const REPLY_DAYS = LIMITS.replyKeepDays.v;
 export const FEEDBACK_ID_RE = /^[A-Za-z0-9-]{4,16}$/;
 export async function saveReply(kv: KVNamespace, id: string, r: Omit<FeedbackReply, "at">): Promise<FeedbackReply> {
   const v: FeedbackReply = { ...r, at: new Date().toISOString() };

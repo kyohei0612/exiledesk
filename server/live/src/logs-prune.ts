@@ -9,13 +9,14 @@
  */
 import type { Env } from "./types";
 import { alert } from "./monitor";
+import { LIMITS } from "./gates";
 
 /** 上限 (バイト)。D1 の無料の上限は 5 GB */
-export const LOGS_LIMIT_BYTES = 3e9;
+export const LOGS_LIMIT_BYTES = LIMITS.logsLimitBytes.v; // Y-66 (gates.ts)
 /** 消す時に下げる先 */
-export const LOGS_TARGET_BYTES = 2.7e9;
+export const LOGS_TARGET_BYTES = LIMITS.logsTargetBytes.v;
 /** 1 回の DELETE で消す行の数 (1 つの問い合わせを重くしない) */
-const BATCH = 5000;
+const BATCH = LIMITS.logsPruneBatch.v;
 
 export interface PruneResult { size: number; data: number | null; days: string[]; deleted: number }
 

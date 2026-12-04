@@ -7,9 +7,10 @@
  * 手元には scripts/pull-logs.mjs。日報に昨日の件数を載せる。
  */
 import type { Env } from "./types";
+import { LIMITS } from "./gates";
 
 /** 1 まとまりの上限 (これより大きい物は捨てる。送る側は本文 500,000 字で切る) */
-export const MAX_BODY = 512 * 1024;
+export const MAX_BODY = LIMITS.logMaxBody.v; // Y-60 (gates.ts)
 
 /** 日本時間の日付 */
 export const jstDay = (d = new Date()): string => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);

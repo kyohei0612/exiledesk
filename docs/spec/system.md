@@ -40,7 +40,7 @@
 
 ### A. 全体の形
 
-- **Y-01 計算はブラウザ、サーバーは配る・受けるだけ**: 打つ・確率・100 人・スパムシミュ・シミュのツリー・チュートリアルの計算は全部ブラウザの中でし、サーバーに計算させない。サーバーは静的な画面を配り、相場と配信をまとめて配り、記録・要望・シェアを受けるだけ。サーバーに置く物・送る量を増やす案は、先に手元 (ブラウザの保存・URL) で済む形を探す。自動で取る値 (相場・素材) に手入力の上書き欄は付けない (おかしければ取る側を直す)。
+- **Y-01 計算はブラウザ、サーバーは配る・受けるだけ**: 〔口〕 打つ・確率・100 人・スパムシミュ・シミュのツリー・チュートリアルの計算は全部ブラウザの中でし、サーバーに計算させない。サーバーは静的な画面を配り、相場と配信をまとめて配り、記録・要望・シェアを受けるだけ。サーバーに置く物・送る量を増やす案は、先に手元 (ブラウザの保存・URL) で済む形を探す。自動で取る値 (相場・素材) に手入力の上書き欄は付けない (おかしければ取る側を直す)。
   - 有効。出どころ: オーナー 10-09「サーバー重くならない仕組みで」、棚卸し docs/org/analytics/notes/2026-10-25-request-inventory.md (操作で Worker への取り物が増えない)。確かめ: Y-100。
 - **Y-02 置き場は D1 1 つと KV 1 つ、新しい物は D1**: 新しく持つデータ (記録・シェア・表) は D1 `exiledesk-logs` に表を足す。KV は今ある物のまま増やさない。
   - 有効。出どころ: オーナー (メモ analytics-logs「KV は絶対に増やさない」)、10-11 KV の一覧で無料枠の 9 割 (forget.ts)。確かめ: server/live/migrations と wrangler.jsonc の kv_namespaces が 1 つ、コードを読む。
@@ -53,7 +53,7 @@
 
 - **Y-10 クラフト台は `/`、ほかの画面は別のページ**: エミュのクラフト台は `/`、それ以外は `?page=<名前>` (base・routes・feedback・guide・recipes・sim-base / sim-mods / sim-tree・daily・skins)、コースは `?course=<id>`。ページごとに URL と題を変え、履歴に積む (戻るで前のページ)。daily (デイリークラフトチャレンジ) の中身は `daily.md` (D-xx)。skins (コスメティック) は広告を載せないページ (Y-27)。動画の撮影の口 (撮影 URL・`?rec=1`・受け渡しの JSON の形) を変える時は、動画とジンの両方を同じ commit で直す。
   - 有効。出どころ: オーナー 10-18 (メモ ads-page-model)、10-22〜25 (web/page.ts の頭)。確かめ: `src/web/page.ts` の表と画面。
-- **Y-11 新しい機能はページを移る形で作る**: 新しい機能・チュートリアルは「1 つの画面の中の切り替え」でなく、ページを移る形 (URL・題が変わる) で考える。MOD 一覧は重ねる窓のまま (M-17)。
+- **Y-11 新しい機能はページを移る形で作る**: 〔口〕 新しい機能・チュートリアルは「1 つの画面の中の切り替え」でなく、ページを移る形 (URL・題が変わる) で考える。MOD 一覧は重ねる窓のまま (M-17)。
   - 有効。出どころ: オーナー 10-18「チュートリアルも今後の実装もなにかとページ変える形にする」(メモ ads-page-model)。確かめ: 画面。
 - **Y-12 ページの入口は page.ts 1 か所**: ページの URL・題・履歴・離れる時の確かめは `src/web/page.ts` (デザイン部長) だけが持つ。各部 (デイリー・スキン・シミュ) はページの中身だけを持ち、入口・タブはデザイン部長に頼む。移り方の決まりは U-27・U-28。
   - 有効。出どころ: 10-23 の線引き (docs/org/daily/README.md 3・docs/org/skins/README.md)。確かめ: コードを読む。
@@ -76,13 +76,13 @@
   - 有効。出どころ: オーナー 10-12 (utils/ads.ts の頭)。確かめ: `AD_MIN_GAP_S`、開発版の枠の回数の表示。
 - **Y-22 審査が通るまで道具の画面と自動の読み物に広告を出さない**: AdSense の審査中は道具の画面 (web.html) に枠を出さない (`ADS_LIVE = false`)、自動で作った読み物にも広告のコードを置かない (`ADS_ON_AUTO_PAGES = false`)。開発版だけ場所を見せる。通ったらスイッチ 1 つで出す。ブログの記事だけは本番にコードを置く (Y-26)。
   - 有効。出どころ: オーナー 10-18 (メモ ads-page-model)、10-27 模擬審査 (docs/org/analytics/notes/2026-10-27-adsense-mock-review.md)。確かめ: 1460 で枠 0。
-- **Y-22b 審査の間は読み物と広告のコードを壊さない**: 審査の間、読み物のページ・AdSense のコード・ads.txt を壊さない。審査が通ったら隠したタブを戻す (段取りは `docs/org/design/todo.md`、コードがそこを指す)。
+- **Y-22b 審査の間は読み物と広告のコードを壊さない**: 〔口〕 審査の間、読み物のページ・AdSense のコード・ads.txt を壊さない。審査が通ったら隠したタブを戻す (段取りは `docs/org/design/todo.md`、コードがそこを指す)。
   - 有効。出どころ: 部の紙 (emu・design の README) にあった決まり (11-12 に設計図へ上げた)。確かめ: 1460 で読み物と ads.txt が開く。
 - **Y-23 スマホは上の帯の下に 1 つ、押す物から離す**: スマホは上の帯の下に 1 つ。棚・「ベースを変える」から指 1 本分離す (誤タップは規約違反)。自動のアンカー広告は下の固定の帯とぶつかるので切る。
   - 有効。出どころ: オーナーと決めた形 (メモ web-ads-domain-plan)。確かめ: 画面 (mobile preset)。
 - **Y-24 ブログは本文の下に横長 1 つ**: 記事は本文の下に横長のバナー 1 つ、見出し 4 つ以上の長い記事は真ん中の見出しの前にもう 1 つ。本文の横には置かない。
   - 有効。出どころ: オーナー 10-22「記事は note 準拠」(build-blog-pages.mjs の頭)。確かめ: 開発版の見本の箱 (--drafts)。
-- **Y-25 アプリには広告を出さない**: AdSense は Web 専用。
+- **Y-25 アプリには広告を出さない**: 〔口〕 AdSense は Web 専用。
   - 有効。出どころ: メモ web-ads-domain-plan。確かめ: コードを読む。
 - **Y-26 広告のコードはブログの記事だけ**: AdSense のコード (adsbygoogle.js・枠) はブログの記事 (`/blog/<slug>/`・`/en/blog/<slug>/`) だけに置く。トップ・道具の画面 (エミュ・シミュ・デイリー = web.html)・ブログの一覧・使い方・入門・固定ページ (About・お問い合わせ・プライバシー)・自動の読み物には置かない。トップはサイトの紐付けの印 `<meta name="google-adsense-account">` だけ (広告のコードは読まない)。ads.txt は変えない。Y-20〜23 の画面の枠は本番では出さないまま (`ADS_LIVE = false`、開発版の場所だけ)。道具の画面に戻すのは、読み物を足して審査が通った後にオーナーが決める。Y-22b の「AdSense のコードを壊さない」は記事の分。
   - 有効。出どころ: AdSense 3 回目の「有用性の低いコンテンツ」(Google の「広告枠の価値」= 読み物の無い操作の画面に広告を置かない)、オーナー 11-14「そだね」「記事オンリーやな」(ブラック 106 経由)。確かめ: 手元の本番の作り (1460) でトップ・道具の画面・一覧・固定ページの adsbygoogle / pagead が 0、記事に 1。
@@ -129,18 +129,109 @@
   - 有効。出どころ: オーナー 11-10「日報長くね？1メッセージでいいし」。確かめ: `node scripts/post-ai-review.mjs <日> --dry` の字数。
 - **Y-46 Discord の Bot は読むだけ**: 毎朝 9:03 にサーバー (DISCORD_GUILD_ID) の見られるチャンネルの前回より後の書き込みを D1 `discord_daily` に 1 日 1 行。Bot は何も書かない。1 回 45 回まで叩く。
   - 有効。出どころ: オーナー 10-24 (10-21 の「作らない」を決め直し)・10-26「全部読んで」。確かめ: D1 の discord_daily。
-- **Y-47 24 時間見張らない**: サーバーの見張りは毎朝 (使用量・異常・要望) と大きな確かめの前後だけ。常に回す見張り役は置かない。
+- **Y-47 24 時間見張らない**: 〔口〕 サーバーの見張りは毎朝 (使用量・異常・要望) と大きな確かめの前後だけ。常に回す見張り役は置かない。
   - 有効。出どころ: docs/org/analytics/README.md 5 (10-26)。確かめ: —。
+
+### E2. 受け口の表 (表から作る)
+
+サーバーの数の決まり・道ごとの鍵はコードの表が正 (段 3、12-04)。この節は台本が作り、上の行の文の数と違えば表が正。表を変える = 決まりを変える (先にオーナーと揉む)。見張り: `node server/live/scripts/gates-table.mjs --check`。
+
+<!-- 受け口の表から作る (server/live/scripts/gates-table.mjs --write)。手で直さない -->
+
+#### 数の決まり (live の Worker = `server/live/src/gates.ts` の LIMITS、web の Worker = `server/web/limits.js` の WEB_LIMITS)
+
+| 中身 | 値 | 決まり | 表の名前 |
+|---|---|---|---|
+| /r/new: 同じ IP から (下の間に) | 20 本 | Y-32 | web recipePerIp |
+| /r/new: 同じ IP の数を数える間 | 10 分 | Y-32 | web recipePerIpMs |
+| /r/new: 全体で (下の間に) | 2,000 本 | Y-32 | web recipePerDay |
+| /r/new: 全体の数を数える間 | 24 時間 | Y-32 | web recipePerDayMs |
+| /s/new: 運試しの code (IP ごとの数の制限は無い) | 8,000 字 | Y-32 | web spamCodeMax |
+| /r/new: カード絵の値 card の JSON (超えたら card を捨てる) | 3,000 字 | Y-35 | web recipeCardMax |
+| カード絵の値: MOD の行 | 8 行 | Y-35 | web recipeCardMods |
+| /r/new: code | 200,000 字 | Y-35b | web recipeCodeMax |
+| /r/new: 本文の上限 = code の上限 + これ (カード絵の値と JSON の枠) | 4,000 字 | Y-35b | web recipeBodyExtra |
+| /r/<id>: これより長い code は丸ごと展開せず頭だけ読む | 16,000 字 | Y-35b | web recipeFullMax |
+| /r/<id>: 頭だけ読む時に展開する長さ | 4,000 字 | Y-35b | web recipeHeadMax |
+| 要望の本文 | 4,000 字 | Y-43 | live feedbackMaxText |
+| 要望の連絡先 (超えた分は切る) | 200 字 | Y-43 | live feedbackMaxContact |
+| 要望の画面の状態の添付 (JSON の字数) | 192 K 字 | Y-43 | live feedbackMaxContext |
+| 要望 (KV fb:) を残す | 90 日 | Y-43 | live feedbackKeepDays |
+| 返事 (KV fbr:) を残す (置き方は R-20) | 180 日 | Y-43 | live replyKeepDays |
+| 要望の画像: 1 回に (後から足すのは合わせて 3 倍まで) | 3 枚 | Y-43 | live imagesPerSend |
+| 要望の画像: 1 枚 | 1,200,000 バイト | Y-43 | live imageMaxBytes |
+| 要望の画像 (D1 fb_images) を残す | 90 日 | Y-43 | live imageKeepDays |
+| 要望・後から足す画像: 同じ IP から 1 分に | 1 件 | Y-43b | live feedbackPerMinute |
+| 要望・後から足す画像: 同じ IP から 1 時間に | 10 件 | Y-43b | live feedbackPerHour |
+| シミュの「不具合を送る」: 続けて送れる数 | 3 件 | Y-43b | live treeStopBurst |
+| シミュの「不具合を送る」: 続けての数を超えた後にあける間 | 1 分 | Y-43b | live treeStopGapMs |
+| シミュの「不具合を送る」: 同じ IP から 1 時間に | 20 件 | Y-43b | live treeStopPerHour |
+| 異常の控え: 同じ物を 1 回だけ控える間 | 6 時間 | Y-44 | live alertOnceSec |
+| 異常の控え (KV alertlog:) を残す | 2 日 | Y-44 | live alertKeepSec |
+| Discord を読む Bot: 1 回の起動で叩く | 45 回 | Y-46 | live discordMaxCalls |
+| 記録 /log の 1 便の本文 | 512 KB | Y-60 | live logMaxBody |
+| 操作の印 /event の 1 便 | 50 件 | Y-61 | live eventMaxPerBatch |
+| 記録しない端末: D1 nolog から読む数 | 500 台 | Y-63 | live nologMaxUids |
+| D1 の記録の整理: これを超えたら | 3 GB | Y-66 | live logsLimitBytes |
+| D1 の記録の整理: ここまで下げる | 2.7 GB | Y-66 | live logsTargetBytes |
+| D1 の記録の整理: 1 回に消す | 5,000 行 | Y-66 | live logsPruneBatch |
+
+#### 道 (live の Worker = `server/live/src/gates.ts` の ROUTES。鍵の口 = Y-93、誰でも書ける口 = Y-94)
+
+| 道 | 方法 | 鍵 | 誰でも書ける | 数・大きさ | 中身 | 持ち主 |
+|---|---|---|---|---|---|---|
+| `/boot.json` | GET | 誰でも |  | 端のキャッシュ | 配信 + 相場 + 本日の訪問者 (Y-40) | 分析 |
+| `/live.json` | GET | 誰でも |  | — | 配信の状態 | 分析 |
+| `/health` | GET | 誰でも |  | — | 動いているか | 分析 |
+| `/api/poe2scout/*` | GET | 誰でも |  | 端のキャッシュ 10 分 (Y-42) | 相場の中継 | 分析 |
+| `/feedback/replies` | GET | 誰でも |  | — | 自分の要望の返事を聞く | 分析 |
+| `/log` | POST | 誰でも | ○ | 記録 /log の 1 便の本文 512 KB | 分析の記録 (窓なしの Chrome・記録しない端末は置かない、Y-64・Y-63) | 分析 |
+| `/event` | POST | 誰でも | ○ | 操作の印 /event の 1 便 50 件 | 操作の印 (同上) | 分析 |
+| `/forget` | POST | 誰でも | ○ | uid の形だけ (自分の端末の記録を消すだけ) | 記録しない端末 (Y-63) | 分析 |
+| `/feedback` | POST | 誰でも | ○ | 同じ IP から 1 分に 1 件・同じ IP から 1 時間に 10 件・続けて送れる数 3 件・続けての数を超えた後にあける間 1 分・同じ IP から 1 時間に 20 件・要望の本文 4,000 字・要望の画面の状態の添付 (JSON の字数) 192 K 字・1 回に (後から足すのは合わせて 3 倍まで) 3 枚・1 枚 1,200,000 バイト | 要望・バグ (bot よけの欄あり) | 分析 |
+| `/feedback/<id>/images` | POST | 誰でも | ○ | 同じ IP から 1 分に 1 件・同じ IP から 1 時間に 10 件・1 回に (後から足すのは合わせて 3 倍まで) 3 枚・1 枚 1,200,000 バイト | 後から画像を足す (送った端末だけ) | 分析 |
+| `/ai-review/flush` | POST | 誰でも |  | 体を読まない。同じ日は 1 回だけ流す | AI の評価と見解を #日報 へ (Y-45) | 分析 |
+| `/feedback/reply` | POST | 鍵 (ヘッダー) |  | — | 要望への返事を書く (R-20) | 分析 |
+| `/feedback.json` | GET | 鍵 (ヘッダー) |  | — | 要望の一覧 | 分析 |
+| `/feedback/<id>.json` | GET | 鍵 (ヘッダー) |  | — | 要望 1 件 | 分析 |
+| `/feedback/image/<id>` | GET | 鍵 (ヘッダー) |  | — | 要望の画像 | 分析 |
+| `/logs/day` | GET | 鍵 (ヘッダー) |  | — | 1 日分の記録 | 分析 |
+| `/refresh` | GET | 鍵 (ヘッダー) |  | — | 配信を今すぐ調べ直す | 分析 |
+| `/errors.json` | GET | 鍵 (ヘッダー) |  | — | 画面のエラー | 分析 |
+| `/kv-usage.json` | GET | 鍵 (ヘッダー) |  | — | KV の使用量 | 分析 |
+| `/daily/fetch.json` | GET | 鍵 (ヘッダー) |  | — | デイリーの週の取得の結果 (Y-53) | 分析 |
+| `/__sim/export` | GET | 試しの Worker + 鍵 (ほかは 404) |  | — | 試しの Worker の書き出し | 分析 |
+| `/__sim/compare` | GET | 試しの Worker + 鍵 (ほかは 404) |  | — | 試しの Worker の比べ | 分析 |
+| `/daily/roll.json` | GET | 鍵 (ヘッダー) |  | — | 16:00 の切り替えの材料 | デイリー |
+| `/daily/topic` | POST | 鍵 (ヘッダー) |  | 本文 1MB | お題・締めを書く | デイリー |
+| `/daily.json` | GET | 誰でも |  | 端のキャッシュ | 今日のお題 | デイリー |
+| `/daily/recipe.json` | GET | 誰でも |  | — | 順位のレシピ | デイリー |
+| `/daily/box.json` | GET | 誰でも |  | — | クラフト箱の状態 | デイリー |
+| `/daily/topic-ping` | POST | 誰でも |  | 体を読まない。お題 1 つに 1 通だけ流す (D-85b) | お題を #日報・報告 へ | デイリー |
+| `/daily/nick` | POST | 誰でも | ○ | Y-94b (1 IP 1 時間 5 件 + 1 分 60 回) | 名前 | デイリー |
+| `/daily/start` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | 挑戦を始める | デイリー |
+| `/daily/mine` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | 自分の挑戦 | デイリー |
+| `/daily/submit` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回・本文 2MB) | 提出 | デイリー |
+| `/daily/note` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | ひとこと | デイリー |
+| `/daily/giveup` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | あきらめる | デイリー |
+| `/daily/title` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | 称号 | デイリー |
+| `/daily/box` | POST | 誰でも | ○ | Y-94b (1 IP 1 時間 5 件 + 1 分 60 回) | クラフト箱の投稿 | デイリー |
+| `/daily/live` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | 挑戦の間の木の控え (D-57) | デイリー |
+| `/daily/view` | POST | 誰でも | ○ | Y-94b (名前なしは IP の印ごとに 1 行 + 1 分 60 回) | 順位のレシピを開いた記録 | デイリー |
+
+web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/s/new` (code の長さだけ)。
+
+<!-- ここまで 受け口の表 -->
 
 ### F. データの流れ
 
-- **Y-50 出どころの順は E-01、作り直しは台本で**: ゲームのデータの出どころの順と食い違いの決め方は E-01〜04。同梱のデータは `scripts/` の作り直しの台本で作り (表は ARCHITECTURE.md「データの出どころ」)、手で直す値は直しのファイルに出どころ付きで置く (E-04)。データの直しの持ち主はジン部長。
+- **Y-50 出どころの順は E-01、作り直しは台本で**: 〔口〕 ゲームのデータの出どころの順と食い違いの決め方は E-01〜04。同梱のデータは `scripts/` の作り直しの台本で作り (表は ARCHITECTURE.md「データの出どころ」)、手で直す値は直しのファイルに出どころ付きで置く (E-04)。データの直しの持ち主はジン部長。
   - 有効。出どころ: E-01〜04、ARCHITECTURE.md。確かめ: engine.md の確かめ方。
 - **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe2scout → live の cron (毎時) → KV `market` → /boot.json → 画面 (表示の通貨は `state/display-currency.ts`)。ビルドの時に控え `market-fallback.json` を作る。
   - 有効。出どころ: 10-07・10-10 (boot.ts・market.ts)。確かめ: /boot.json の market.at が 1 時間以内。
-- **Y-52 外の API を試しに叩かない**: Claude・部長は調べ物で外の API (poe2scout・poe.ninja) を叩かない。公式の取引所 (トレード) は Y-42b。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
+- **Y-52 外の API を試しに叩かない**: 〔口〕 Claude・部長は調べ物で外の API (poe2scout・poe.ninja) を叩かない。公式の取引所 (トレード) は Y-42b。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
   - 有効。出どころ: 09-16 (メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。
-- **Y-42b 公式トレードはオーナーが見る**: AI は公式トレードを数えない・API を叩かない。検索の URL (`?q=`) を作って渡すだけ。
+- **Y-42b 公式トレードはオーナーが見る**: 〔口〕 AI は公式トレードを数えない・API を叩かない。検索の URL (`?q=`) を作って渡すだけ。
   - 有効。出どころ: オーナー 11-05「次から俺が調べるよ URL渡して貰ったら調べるよ」。確かめ: 渡した URL をオーナーが開く。
 - **Y-53 Y-52 の例外 = デイリーの週の取得 (poe.ninja)**: 週 1 回、家の PC の予定のタスク (`scripts/daily-fetch-home.mjs`) だけが poe.ninja の上位プレイヤーの装備を取る (D-80b)。Workers からは Cloudflare の確認ページで弾かれるので、server/live の cron の取得は止めのスイッチ (`ninja_ctl` の stop = 1) で止めたまま。Claude・部長が手で叩くのは今までどおり Y-52 (試しは先に断って 1 回だけ)。
   - 取る時間・窓・PC が点いていなかった週は D-80e (予定のタスクは次に開いた時に回る)。
@@ -177,7 +268,7 @@
 
 ### H. 環境・スイッチ・1 日の枠
 
-- **Y-70 開発版は手元だけ**: 環境は 本番・1460・1461・1440 の 4 つ (② の表)。Cloudflare の上に開発版を置かない (web-dev は 10-24 に消した、作り直さない)。作る・確かめるは 1440 (出す前の猿は回さない = R-18)。本番の作り (1460 / 1461、1 回 5 分) を立てる時・数・見る物は R-09。オーナーが触るのは R-13。1440 は共用なので、止める前に使い手 (最終チェック長・シミュ部長など) に聞き、ブラックの交代では前の 1440 を残す。
+- **Y-70 開発版は手元だけ**: 〔口〕 環境は 本番・1460・1461・1440 の 4 つ (② の表)。Cloudflare の上に開発版を置かない (web-dev は 10-24 に消した、作り直さない)。作る・確かめるは 1440 (出す前の猿は回さない = R-18)。本番の作り (1460 / 1461、1 回 5 分) を立てる時・数・見る物は R-09。オーナーが触るのは R-13。1440 は共用なので、止める前に使い手 (最終チェック長・シミュ部長など) に聞き、ブラックの交代では前の 1440 を残す。
   - 有効。出どころ: オーナー 10-23「開発版は絶対ローカル」(経緯は記録の紙)。確かめ: —。
 - **Y-70b 開発版 1440 の短い URL**: 手元の開発サーバー (vite serve) だけに `/r/<id>` の口を置く。本番・server/web・D1 は触らない。オーナーに木を渡すのはいつもこの短い URL (長い `#recipe=` は貼らない = G-64 ④): 1440 が動いている時に `curl -X POST --data-binary "<#recipe= の後ろ>" http://localhost:1440/r/dev-new` → 返る `{"id":"d-…"}` を `http://localhost:1440/r/d-…` で渡す (中身は `~/.exiledesk/dev-short/`)。元の URL の控えの隣に `<名前>-short.txt` で置く。 — 開発用の道具 (本番に入らない) / オーナー 11-16「本番から開発は実装してもいいでしょ。毎回用意してもらうのめんどくさいし」(ブラック 115 経由)・11-23「てか開発版でもURL短くできんのかね」→ 案ア「アで」(ブラック 160 経由)
   - 本番の短い URL を開く: 本番 `https://exiledesk.com/r/<id>` の返す HTML から `#recipe=` の中身を抜いて `/web.html#recipe=…` へ送る (付けた ?off= などはそのまま渡す)。開発から本番へは送らない (読むのは本番の公開の URL 1 回だけ)。
@@ -190,13 +281,13 @@
   - 例外: 開発版 (1440・1461) から要望を送ると本番に届く (preview-prod.mjs「本番の /boot.json を読むだけ。要望を送ると本番に届く」)。有効。出どころ: オーナー 10-28「おｋ」(今のまま)。
 - **Y-72 本番と開発版の分け目はスイッチ 1 か所**: 本番に出していない物の出し分けは `src/web/release-flags.ts` (RELEASED・`flag()`、名前 → 中身の表 FLAGS は隣の `release-flags-list.ts`) 1 か所で、開発版の印は `DEV_BUILD` (`import.meta.env.DEV` か `VITE_DEV_PREVIEW=1`)。書き方は U-70〜73、開け方は R-02。
   - 有効。出どころ: オーナー 10-24「今本番に出てるやつそっくり出す」。確かめ: コードを読む (`flag()` と RELEASED、本番のビルドでは DEV_BUILD が偽)。開発版の側は dev 1440。広告の枠 (`utils/ads.ts` の AD_FRAMES) も DEV_BUILD を使う (10-28)。
-- **Y-73 1 日の枠は Worker の回数で数え、操作で増やさない**: 枠に数えるのは Worker が動いた回数だけ (静的なファイルは数えない)。どの画面でも操作で Worker への取り物を増やさない (Y-01・Y-30・Y-40)。普段は枠の 1 割以下に収める。
+- **Y-73 1 日の枠は Worker の回数で数え、操作で増やさない**: 〔口〕 枠に数えるのは Worker が動いた回数だけ (静的なファイルは数えない)。どの画面でも操作で Worker への取り物を増やさない (Y-01・Y-30・Y-40)。普段は枠の 1 割以下に収める。
   - 有効。出どころ: 10-23 (開発版だけで 11.9 万回、docs/org/analytics/notes/2026-10-23-workers-limit.md)・10-25 棚卸し (1 人 1 訪問 2〜4 回、月 10 万 PV でも 1 日 1 万弱)。確かめ: Cloudflare の集計 (毎朝、サーバー管理人)。
-- **Y-74 枠の 5 割で先に知らせる**: Cloudflare の使用量 (Worker ごと・KV・D1) を毎朝と大きな確かめの前後に見て、上限の 5 割を超えそうならブラックへ先に知らせる。
+- **Y-74 枠の 5 割で先に知らせる**: 〔口〕 Cloudflare の使用量 (Worker ごと・KV・D1) を毎朝と大きな確かめの前後に見て、上限の 5 割を超えそうならブラックへ先に知らせる。
   - 有効。出どころ: docs/org/analytics/README.md 2 (10-23 の 75% の知らせに誰も先に気付けなかった)。確かめ: —。
-- **Y-75 本番の設定・お金の掛かる物はオーナーの OK の後**: 本番の Worker の設定・Cloudflare のダッシュボードの設定 (Redirect Rules など)・お金の掛かる設定は、オーナーの OK の後にだけ変える。
+- **Y-75 本番の設定・お金の掛かる物はオーナーの OK の後**: 〔口〕 本番の Worker の設定・Cloudflare のダッシュボードの設定 (Redirect Rules など)・お金の掛かる設定は、オーナーの OK の後にだけ変える。
   - 有効。出どころ: docs/org/analytics/README.md 3。確かめ: —。
-- **Y-76 Workers は無料のまま**: Workers の有料プラン (月 5 ドル) にしない。枠は作り (Y-30・Y-73) で守る。
+- **Y-76 Workers は無料のまま**: 〔口〕 Workers の有料プラン (月 5 ドル) にしない。枠は作り (Y-30・Y-73) で守る。
   - 有効。出どころ: オーナー 10-28「無料で頑張る」(10-23 の案 2、docs/org/analytics/notes/2026-10-23-workers-limit.md)。確かめ: —。
 
 ### I. 英語・SEO
@@ -217,17 +308,17 @@
 
 - **Y-90 鍵は wrangler の secret だけに置く**: 鍵・トークン (REFRESH_KEY・YOUTUBE_API_KEY・TWITCH_*・DISCORD_WEBHOOK・DISCORD_BOT_TOKEN・REPORT_WEBHOOK・BOX_WEBHOOK・CF_ANALYTICS_TOKEN) は wrangler の secret だけに置き、リポジトリ・手元のファイル・ログ・報告に書かない。手元に鍵を置かない。
   - 有効。出どころ: docs/org/analytics/README.md 4、メモ feedback-replies (鍵は手元に無い)。確かめ: コードを読む (今の作業の木の鍵の形)。過去の commit は鍵を回した時に 1 回。
-- **Y-91 鍵の要る作業は wrangler の login か一時の合言葉で**: 要望の一覧・返事・D1 の読み出しは `wrangler kv` / `wrangler d1 execute --remote` (オーナーの login) で行う。鍵の口を手元で使う時は一時の合言葉で `wrangler dev --remote` を立て、終わったら PID で止めて .dev.vars を消す。
+- **Y-91 鍵の要る作業は wrangler の login か一時の合言葉で**: 〔口〕 要望の一覧・返事・D1 の読み出しは `wrangler kv` / `wrangler d1 execute --remote` (オーナーの login) で行う。鍵の口を手元で使う時は一時の合言葉で `wrangler dev --remote` を立て、終わったら PID で止めて .dev.vars を消す。
   - 有効。出どころ: 10-12・10-17 (メモ feedback-replies)、メモ stop-processes-by-pid。確かめ: 8799 などの LISTEN が 0。
-- **Y-92 CI に Cloudflare の鍵を置かない**: GitHub (CI) には Cloudflare の鍵を置かない。出すのは手元の `pnpm deploy:web` と server/live の deploy。
+- **Y-92 CI に Cloudflare の鍵を置かない**: 〔口〕 GitHub (CI) には Cloudflare の鍵を置かない。出すのは手元の `pnpm deploy:web` と server/live の deploy。
   - 有効。出どころ: 10-10 (静的なファイルで相場を配る案を鍵の要る所でやめた、boot.ts の頭)。確かめ: .github/workflows に Cloudflare の鍵が無い。
-- **Y-93 鍵の口はヘッダーだけで受ける**: 鍵の要る口 (/feedback.json・/feedback/<id>.json・/feedback/image/・/feedback/reply・/logs/day・/refresh・/errors.json・/kv-usage.json・/daily/roll.json・/daily/topic) は `x-exiledesk-key` のヘッダーだけで受け、URL に鍵を載せない。
+- **Y-93 鍵の口はヘッダーだけで受ける**: 鍵の要る口 (E2 の受け口の表で「鍵」の道。一覧は表が正) は `x-exiledesk-key` のヘッダーだけで受け、URL に鍵を載せない。
   - 有効。出どころ: 10-16 (`?key=` からヘッダーへ、メモ feedback-replies)。確かめ: index.ts の keyOk。
 - **Y-94 人が書ける口は数と大きさを絞る**: 誰でも書ける口 (/feedback・画像・/r/new・/s/new) は IP ごとの数の制限と大きさの上限を持ち、bot よけを置く。
   - 有効。出どころ: 各ファイルの頭 (feedback 10-07〜14、recipe-share.js 10-26)。確かめ: コードを読む、tests/live-worker.test.ts。
 - **Y-94b デイリーの書ける口も IP ごとに数を絞る (11-22)**: `/daily/nick`・`/daily/box` は 1 IP 1 時間 5 件 (D1 で数える)、`/daily/view` は名前なしなら IP の印ごとに 1 行。これに加えて、デイリーの誰でも書ける口 (鍵つきの `/daily/topic` のほか全部) は 1 IP 1 分 60 回まで (Cloudflare の Rate Limiting の `DAILY_RL`。超えたら 429。binding の無い手元は絞らない)。大きさの上限は口ごとのまま。
   - 有効 (11-22 に server/live を本番へ出した、版 6f396ce6)。出どころ: オーナー 11-22 (spec-fix-decisions.md のその他 2)。確かめ: 手元の wrangler dev で 61 回目から 429 と普段の遊び (nick→start→live→submit) が 200、本番で /daily/mine・/daily.json が 200 (本番の 429 は叩いていない。共有 progress/server2.md)。
-- **Y-95 秘密でない設定は書いてよい**: アカウント id・Web Analytics のサイト・Discord のサーバー id・KV / D1 の id は秘密ではなく wrangler.jsonc の vars に書く。
+- **Y-95 秘密でない設定は書いてよい**: 〔口〕 アカウント id・Web Analytics のサイト・Discord のサーバー id・KV / D1 の id は秘密ではなく wrangler.jsonc の vars に書く。
   - 有効。出どころ: server/live/wrangler.jsonc の説明。確かめ: —。
 
 ## ④ 表示の決まり

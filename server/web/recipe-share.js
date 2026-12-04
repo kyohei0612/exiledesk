@@ -6,15 +6,16 @@
 // カード絵 (2026-10-28、設計図 Y-35): 本文を JSON { code, card } にすると card (完成の割合・平均の費用など、画面が持っている値) を列 card (0013) に置き、
 //   /r/<id> の og:image を /og/r/<id>(-c).png (recipe-card.js) にする。本文がただの code の時 (古い形) も今までどおり受ける
 import { cleanCard, readRecipeCard, recipeCardImage, recipeDesc, recipeTitle } from "./recipe-card.js";
+import { WEB_LIMITS as L } from "./limits.js"; // 数は受け口の表 (Y-32・Y-35・Y-35b)
 const ID = /^[0-9A-Za-z]{8}$/;
 // code は 20 万字まで (11-27 オーナー「ア」、要望 ed480590 の 209 箱の木 = 24K 字が 16,000 字の上限で断られ、画面は黙って長い URL に戻していた)。
 // 本文の上限は code + カード絵の値 (3,000 字まで) + JSON の枠
-const CODE_MAX = 200000;
+const CODE_MAX = L.recipeCodeMax.v;
 const CODE = new RegExp(`^[A-Za-z0-9_-]{20,${CODE_MAX}}$`);
 // これより長い code は丸ごと展開して読まない (Workers の無料の枠 CPU 10ms、Y-76。手元の node で 24K 字 = JSON 900KB の読みが約 4ms)。
 // 頭だけ読んで名前とベースを取り、カード絵は名前とベースだけ (木の影絵は出さない = 読めない時と同じ形)
-const FULL_MAX = 16000;
-const IP_N = 20, IP_MS = 10 * 60 * 1000, DAY_N = 2000, DAY_MS = 24 * 60 * 60 * 1000;
+const FULL_MAX = L.recipeFullMax.v;
+const IP_N = L.recipePerIp.v, IP_MS = L.recipePerIpMs.v, DAY_N = L.recipePerDay.v, DAY_MS = L.recipePerDayMs.v;
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
 
@@ -53,7 +54,7 @@ async function recipeHeadOf(code) {
   const reader = inflate(code).pipeThrough(new TextDecoderStream()).getReader();
   let s = "";
   try {
-    while (s.length < 4000) { const { done, value } = await reader.read(); if (done) break; s += value; }
+    while (s.length < L.recipeHeadMax.v) { const { done, value } = await reader.read(); if (done) break; s += value; }
   } finally { reader.cancel().catch(() => { /* 止めるだけ */ }); }
   const m = HEAD.exec(s);
   if (!m) throw new Error("form");
@@ -76,6 +77,7 @@ async function renderCard(url, env, row) {
 }
 
 function recipePage(url, id, code, c, img) {
+  // Y-16 外に出た #recipe= の形は約束 (古い長い URL もそのまま開く)
   const to = `/#recipe=${code}`;
   const t = esc(recipeTitle(c));
   const d = esc(recipeDesc(c));
@@ -100,7 +102,7 @@ export async function recipeShare(request, env, ctx, now = Date.now()) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (request.method !== "POST" || !env.LOGS) return json({ error: "no" }, 405);
     const raw = (await request.text()).trim();
-    if (raw.length > CODE_MAX + 4000) return json({ error: "bad" }, 400);
+    if (raw.length > CODE_MAX + L.recipeBodyExtra.v) return json({ error: "bad" }, 400);
     let code = raw, card = null;
     if (raw.startsWith("{")) {
       let v;
@@ -108,7 +110,7 @@ export async function recipeShare(request, env, ctx, now = Date.now()) {
       code = typeof v?.code === "string" ? v.code.trim() : "";
       const c = cleanCard(v?.card);
       card = c && RECIPE_CARD ? JSON.stringify(c) : null;
-      if (card && card.length > 3000) card = null;
+      if (card && card.length > L.recipeCardMax.v) card = null;
     }
     if (!CODE.test(code)) return json({ error: "bad" }, 400);
     let name;

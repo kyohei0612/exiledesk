@@ -8,9 +8,10 @@
  * uid は端末の乱数で、自分の端末の物しか知らないので、他人の記録は消せない
  */
 import type { Env } from "./types";
+import { LIMITS } from "./gates";
 
 const KEY = "nolog:uids";
-const MAX = 500;
+const MAX = LIMITS.nologMaxUids.v; // Y-63 (gates.ts)
 export const UID_RE = /^[A-Za-z0-9_-]{6,40}$/;
 
 /** 記録しない端末の uid (D1 の nolog と、前の KV の 1 つのリスト "nolog:uids") */

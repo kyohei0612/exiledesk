@@ -1,0 +1,15 @@
+{
+  "bad": {
+    "scripts/check-sim-rows.mjs": 4,
+    "scripts/check-sim-rules.mjs": 10,
+    "scripts/check-spec-tidy.mjs": 1,
+    "scripts/sim-dict-count.mjs": 1,
+    "scripts/sim-row-table.mjs": 1
+  },
+  "paperOnly": [
+    "R-02",
+    "R-06",
+    "R-32",
+    "R-33"
+  ]
+}

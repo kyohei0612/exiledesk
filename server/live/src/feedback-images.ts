@@ -6,12 +6,14 @@
  * 中身は D1 の fb_images (KV は増やさない)。端末で縮めてから送る (長い辺 1600px の JPEG)。90 日で消す
  */
 import type { Fetch } from "./types";
+import { LIMITS } from "./gates";
 
-export const MAX_IMAGES = 3;
+// 数は受け口の表 gates.ts の LIMITS (Y-43)
+export const MAX_IMAGES = LIMITS.imagesPerSend.v;
 /** 1 枚の上限 (縮めた後。D1 の 1 行は 2MB まで) */
-export const MAX_IMAGE_BYTES = 1_200_000;
+export const MAX_IMAGE_BYTES = LIMITS.imageMaxBytes.v;
 const MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const KEEP_DAYS = 90;
+const KEEP_DAYS = LIMITS.imageKeepDays.v;
 export const IMAGE_ID_RE = /^[a-f0-9]{12}$/;
 
 export interface ImageIn { mime: string; bytes: Uint8Array }

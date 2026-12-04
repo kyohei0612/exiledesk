@@ -4,9 +4,11 @@
  *   - reqLog(): 1 回ごとの記録 (ダッシュボードの「ログ」で見る。path・status・ms・国)
  */
 import type { Env, Fetch } from "./types";
+import { LIMITS } from "./gates";
 
-const ALERT_TTL = 6 * 3600;
-const ALERT_LOG_TTL = 2 * 86400;
+// Y-44 (数は gates.ts)
+const ALERT_TTL = LIMITS.alertOnceSec.v;
+const ALERT_LOG_TTL = LIMITS.alertKeepSec.v;
 
 /**
  * 異常を控える。同じ key は ALERT_TTL の間は 1 回だけ。alertlog: に残すだけで Discord には送らない (2026-10-08 オーナー「定時報告とバグのリアルタイム通知のみ」)。
