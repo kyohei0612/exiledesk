@@ -12,6 +12,7 @@ import { restoredFromSession } from "../../state/stage-session";
 import { isPhoneWidth } from "../../utils/use-phone";
 import { htcBaseInfo } from "../../services/craft-stage/engine";
 import { flag } from "../../web/release-flags";
+import { arm, pickedHere, restoreKept } from "./use-stage-keep";
 
 /** 入口のベース (maceHome): 頑丈なハンマー (片手メイス、データ extra-bases.json の "Fortified Hammer") */
 const HOME_BASE = "Fortified Hammer";
@@ -45,14 +46,16 @@ function create() {
   function homeBase(): string {
     return htcBaseInfo()[HOME_BASE] ? HOME_BASE : s.base.value;
   }
-  // 読み込みが済んだ時、まだ何もしていない白の品 (?base=・録画の始め・戻って来た写し・コース・再生でない) なら入口のベースに替える
+  // 読み込みが済んだ時、まだ何もしていない白の品 (?base=・録画の始め・戻って来た写し・コース・再生でない) なら、
+  // 手元に覚えた作りかけ (use-stage-keep.ts、最後に触ってから 24 時間) から出す。無ければ入口のベースに替える。この後から作りかけを手元に覚える
   if (MACE && !inApp) {
     const stop = watch(() => s.ready.value, (r) => {
       if (!r) return;
       void nextTick(() => stop());
-      if (URL_BASE || s.recPreset.value || restoredFromSession.value || s.replay.value || course.value || topic.value) return;
-      if (s.mode.value !== "hand" || s.play.value !== "emu" || s.log.value.length || s.startMods.value.length) return;
       const b = homeBase();
+      if (URL_BASE || s.recPreset.value || restoredFromSession.value || s.replay.value || course.value || topic.value) { arm(b); return; }
+      if (s.mode.value !== "hand" || s.play.value !== "emu" || s.log.value.length || s.startMods.value.length) { arm(b); return; }
+      if (restoreKept(b)) return;
       if (s.base.value !== b) { s.base.value = b; s.reset(); }
     }, { immediate: true });
   }
@@ -66,6 +69,7 @@ function create() {
   const handNoBase = computed({ get: () => (s.play.value === "post" ? postNoBase : emuNoBase).value, set: (v) => { (s.play.value === "post" ? postNoBase : emuNoBase).value = v; } });
   /** 人が選んだ印だけ付ける (今のベースを押し直した時はアイテムはそのまま) */
   function markChosen(en: string): void {
+    pickedHere.value = true; // スイッチ maceHome: 選んだだけの白 (工程 0) も作りかけ (タブで戻す・手元に覚える。M-03、オーナー 12-04「ベースから途中判定にしたらいいのかな」)
     chosenBase.value = en;
     try { localStorage.setItem(CHOSEN_KEY, en); } catch { /* 無くてよい */ }
   }

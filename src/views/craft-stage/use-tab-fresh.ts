@@ -5,7 +5,7 @@
  * 呼ばれるのは、タブを押してページの確かめ (U-28: シミュの作りかけ・デイリーの挑戦) を通った後 (ModeTabs → utils/tab-arrive の tabPicked)。
  * 作りかけ (打った手・始めの MOD のある品) が消える時は、離れる時の確かめ (U-28) と同じ窓で先に聞く (シミュのタブと同じ、オーナー 11-29「きく」)。
  * エミュには保存の手が無いので「保存せずに終了 / やめる」。やめたら今の品のまま。
- * スイッチ maceHome (オーナー 12-04): 作っている最中の品があればその品のクラフト台へ戻るだけ (聞かない・白に戻さない)。品が無い時だけ頑丈なハンマーの白から
+ * スイッチ maceHome (オーナー 12-04): 作っている最中の品 (ベースを選んだ品、工程 0 の白も) があればその品のクラフト台へ戻るだけ (聞かない・白に戻さない)。何も選んでいない時だけ頑丈なハンマーの白から
  */
 import { nextTick, onBeforeUnmount } from "vue";
 import { craftStage as s } from "../../state/craft-stage";
@@ -15,6 +15,7 @@ import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { onTabPick } from "../../utils/tab-arrive";
 import { askLeave } from "../../web/page";
 import { useStageBase } from "./use-stage-base";
+import { inMaking } from "./use-stage-keep"; // 作りかけ = 工程・始めの MOD・この間に選んだベース・入口でないベース
 
 const FIRST_BASE = "Gold Ring";
 const FIRST_ILVL = 82;
@@ -45,8 +46,9 @@ export function useTabFresh(endLesson: () => void): void {
     // デイリーの投稿の中のエミュ・コースを閉じた後、置き場がエミュに戻ってから (post-slot・course-entry が watch で戻す)
     void nextTick(() => {
       if (s.play.value !== "emu") { go(); return; }
-      // スイッチ maceHome: 作っている最中の品 (打った手・始めの MOD がある) はそのクラフト台へ戻るだけ (白に戻さない・窓も出さない。オーナー 12-04「今作ってるページに飛ぶようにしようか」)
-      if (dirty() && MACE) go();
+      // スイッチ maceHome: 作っている最中の品はそのクラフト台へ戻るだけ (白に戻さない・窓も出さない。オーナー 12-04「今作ってるページに飛ぶようにしようか」)。
+      // 作っている最中 = ベースを選んだ品 (工程 0 の白でも。オーナー 12-04「ベースから途中判定にしたらいいのかな？」)。何も選んでいない時だけハンマーの白
+      if (MACE && inMaking(homeBase())) go();
       else if (dirty()) askLeave(() => { fresh(); go(); });
       else { fresh(); go(); }
     });
