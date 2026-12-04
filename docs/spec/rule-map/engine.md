@@ -31,7 +31,7 @@
 | E-11h | 印 | src/services/craft-stage/apply-essence.ts:ASTRID_EN・src/services/craft-stage/apply-essence.ts:craftedLimitOf・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/start-place.ts:PlacedMod・src/services/simulator/tree/tree-hit.ts:isEss ほか 3 |
 | E-11i | 印 | scripts/build-spell-tags-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/mod-list.ts:ListRow・src/services/htc/patch.ts:applyExtras ほか 9 |
 | E-12 | 印 | src/services/craft-stage/spec/use-words.ts:GROUP・src/services/mods/item-classes.ts:inGroup |
-| E-13 | 印 | src/services/htc/patch.ts:htcDropOnly・tests/engine-rules.test.ts:mail・tests/grasping-mail.test.ts:it0・tests/mod-weights.test.ts:b |
+| E-13 | 印 | src/services/htc/patch.ts:htcDropOnly・tests/grasping-mail.test.ts:it0・tests/mod-weights.test.ts:b |
 | E-14 | 印 | src/services/craft-stage/stage-core.ts:rollValue |
 | E-15 | 印 | src/services/craft-stage/stage-props.ts:implicitRows |
 | E-15a | 印 | src/services/craft-stage/stage-core.ts:magnitudeTagOfMod・src/services/simulator/paste/item-text.ts:tag |
@@ -40,7 +40,7 @@
 | E-18 | 印 | src/services/craft-stage/spec/judge.ts:stateBlock・src/services/craft-stage/spec/judge.ts:modlessBlock |
 | E-18a | 印 | src/services/simulator/paste/item-text.ts:i |
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) |
-| E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 6 |
+| E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 7 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
 | E-19 | 印 | src/services/mods/corruption.ts:corruptionRowsFor |
 | E-20 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
@@ -64,7 +64,7 @@
 | E-30a | 印 | src/services/craft-stage/held-odds.ts:it2・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/odds.ts:addCands ほか 5 |
 | E-31 | 印 | src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS |
 | E-32 | 印 | scripts/analysis/absent-amulet-ev.mjs:(頭)・scripts/analysis/breach-ring-ev.mjs:(頭)・src/services/craft-stage/spec/basis.ts:catalysingBoost・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/omen-layer.ts:omenWeightOnly ほか 6 |
-| E-33 | 印 | src/components/for-share/item/StageItemCard.vue:<template>・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS・src/services/simulator/tree/tree-frame.ts:rs・src/services/simulator/tree/tree-whittle.ts:(頭) ほか 2 |
+| E-33 | 印 | src/components/for-share/item/StageItemCard.vue:<template>・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS・src/services/simulator/tree/tree-frame.ts:rs・src/services/simulator/tree/tree-whittle.ts:(頭) ほか 3 |
 | E-34 | 印 | src/services/craft-stage/spec/orb-specs.ts:ORBS |
 | E-35 | 印 | server/live/src/ninja/character.ts:RareItem・src/services/craft-stage/apply-vaal.ts:sanctifiedValue・src/services/craft-stage/apply-vaal.ts:applySanctify・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS ほか 6 |
 | E-36 | 印 | src/services/craft-stage/spec/desecrate-specs.ts:ANNUL_SPEC |
@@ -103,7 +103,7 @@
 | E-74 | 印 | src/services/craft-stage/apply-extra.ts:INFUSER_CORRUPT_P・src/services/craft-stage/engine.ts:(頭) |
 | E-75 | 印 | scripts/analysis/socket-as-gear-probe.mjs:(頭)・scripts/analysis/socket-as-gear-probe.mjs:byName・scripts/analysis/socket-as-gear-probe.mjs:ok・src/components/for-share/mod-list/rune-on.ts:(頭)・src/services/craft-stage/stage-runes.ts:singleSlotEffectOf ほか 2 |
 | E-76 | 印 | src/services/craft-stage/spec/other-specs.ts:ARTIFICER_SPEC・src/services/craft-stage/stage-runes.ts:socketCapOf |
-| E-76a | 印 | scripts/_sim-socket-probe.test.ts:(頭)・src/services/simulator/sim-engine/goal-runes.ts:(頭)・src/services/simulator/sim-engine/start-fracture.ts:free・src/views/daily/daily-show-item.ts:(頭) |
+| E-76a | 印 | src/services/simulator/sim-engine/goal-runes.ts:(頭)・src/services/simulator/sim-engine/start-fracture.ts:free・src/views/daily/daily-show-item.ts:(頭) |
 | E-77 | 印 | src/services/craft-stage/spec/other-specs.ts:RUNE_SPEC |
 | E-77a | 印 | src/services/simulator/tree/tree-rune-held.ts:runeSkip |
 | E-78 | 印 | scripts/build-runeforged.mjs:(頭)・src/components/for-share/item/RuneforgedRows.vue:<template>・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/stage-props.ts:runicWardOf・src/services/craft-stage/stage-props.ts:runeforgedStatsOf ほか 3 |
