@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.872",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "削減のお告げのカオスで、同じ MOD レベルの MOD が複数ある時、消えうる MOD 全部に札 (残る / 1/n で消える) を付けるようにしました",
+    "en": "With Omen of Whittling + Chaos, when several mods share the lowest mod level, every mod that can be removed now gets a tag (Stays / 1/n removed)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧で、ルーンをソケットの数まで (手袋ならカトラの陰鬱とコルの狩りの 2 つ) 一緒に ON にできるようにしました",
+    "en": "In the Mod List, you can now turn on runes up to the item's socket count together (on gloves, both Katla's Gloom and Kolr's Hunt)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのお題・始め方の画面の完成形のカードで、プレフィックスとサフィックスの並びが逆になっていたのを直しました",
+    "en": "Fixed the prefix and suffix order being swapped on the target item card in the Daily challenge"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、大きなツリーの箱を簡単な四角で描くのを、10% より小さく縮めた時からにしました",
+    "en": "Simulator: large trees now switch to simple squares only when zoomed out below 10% (was 20%)"
+   }
+  ]
+ },
+ {
   "v": "0.1.871",
   "date": "2026-12-04",
   "items": [
@@ -938,18 +968,6 @@
     "area": "",
     "text": "デイリーで、50 人回して合格しても「これで提出」が押せなかった不具合を直しました",
     "en": "Fixed a Daily bug where \"Submit this\" stayed disabled after passing and running 50 crafters"
-   }
-  ]
- },
- {
-  "v": "0.1.832",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの「100 人回す」と「試走」を、PC の CPU を何本か使って並べて回すようにし、重い木でも結果が 3〜4 倍ほど早く出ます (数え方は今と同じで、同じ木でも押すたびに少し変わります)",
-    "en": "Simulator \"Run 100\" and \"Trial run\" now use several CPU cores in parallel, so results come about 3-4x faster on heavy trees (same counting; numbers still vary a little each run)"
    }
   ]
  }

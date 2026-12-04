@@ -12,8 +12,10 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
-  // 出し待ち: MOD 一覧の窓のルーンの ON をソケットの数まで (カトラの陰鬱 + コルの狩り) U-12n (runeMulti、f90a9937b)。オーナー 12-04「ア」、ブラック 263
+  // 0.1.872 MOD 一覧の窓のルーンの ON をソケットの数まで (カトラの陰鬱 + コルの狩り) U-12n (runeMulti、f90a9937b)。オーナー 12-04「ア」、ブラック 263
   "runeMulti",
+  // 0.1.872 削減のお告げの比べる札を一番低い MOD レベルの残したい MOD 全部に (3 つ以上は「1/n で消える」) box G16b (whittleTieAll、1dfbadca9・5f0e00b6a・94b00ce6d)。オーナー 12-04「おｋ アで」、ブラック 263
+  "whittleTieAll",
   // 0.1.869 棚の札のパーフェクト系を付く側 プレ / サフィ に U-13d (shelfSide)・ルーンフォージ版のベースの絵 U-19b (runeArt、947e8e77b)・シミュの完成の MOD に「MOD 一覧」start E17 (goalModList、ca1f000b0・b11c10d55)・デイリーの木の下の段をシミュと同じ並びに・目安の吹き出しを木の前に sim-rules-view B9・B10 (barShare、e054830bb)・棚の札の値段をいつも出す U-13f (shelfPriceAll、d9fb78cc8)。オーナー 12-04「おｋ」「ルーンおｋ」「完了で」「見た目おけ」「他準備です出」、ブラック 263
   "shelfSide", "runeArt", "goalModList", "barShare", "shelfPriceAll",
   // 0.1.868 MOD 一覧の合金とアビスのエッセンスの札・吹き出しの名前をパーフェクトエッセンスと同じ金の縁に U-12r3 ⑤ (alloyGold)。オーナー 12-02「合金系は金枠でおｋ」、12-04「ア」、ブラック 263
