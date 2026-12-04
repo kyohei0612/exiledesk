@@ -26,7 +26,7 @@ export const TUT_BASE = "Absent Amulet";
 export const TUT_ILVL = 75;
 export const SPELL = "Amulets/GlobalIncreaseSpellSkillGemLevel";
 export const SPIRIT = "Amulets/BaseSpirit", CAST = "Amulets/IncreasedCastSpeed", WARD = "Amulets/PerfectEssence_RunicWardPercent";
-/** 完成形の 4 つと付け方 (手順 1〜4 で人が「付ける」で選ぶ) */
+/** 完成形の 4 つと付け方 (T-09。手順 1〜4 で人が「付ける」で選ぶ) */
 export const TUT_GOALS: Array<{ modId: string; tier: number; way: Exclude<AttachWay, "start"> }> = [
   { modId: SPELL, tier: 1, way: "fracture" },
   { modId: SPIRIT, tier: 1, way: "normal" },

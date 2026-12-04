@@ -135,7 +135,7 @@ function restore(x: Snap): void {
  * 2026-10-17 オーナー「完全打った時には神の演出入る MOD つけさせてあげるか、せっかくだし」
  */
 const RIG = new Set(["regal_perfect", "exalt_perfect", "chaos_perfect"]);
-/** 触媒の高貴のお告げを掛けた高貴は、足した MOD が全部品質の種類の物 (火の品質なら火の MOD) になる乱数を選ぶ (2026-10-18 オーナー「触媒を使った成功例見せたい」) */
+/** 成功例の乱数を先に選ぶ (T-36)。触媒の高貴のお告げを掛けた高貴は、足した MOD が全部品質の種類の物 (火の品質なら火の MOD) になる乱数を選ぶ (2026-10-18 オーナー「触媒を使った成功例見せたい」) */
 const CATALYSING = OMEN_KEY.catalysing;
 export function rigRare(key: string): void {
   const it = s.item.value, d = s.data.value;

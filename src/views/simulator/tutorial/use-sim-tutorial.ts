@@ -1,10 +1,10 @@
 /**
  * use-sim-tutorial.ts — シミュのチュートリアルの状態と進み (手順と文は src/data/sim-tutorial.json = tut-data.ts、箱の見分けと下書きは tut-route.ts、
- * 出し方は SimTutorialGuide.vue、入口は SimTutorialEntry.vue、スマホの場面 (T-26) は消した)。
+ * 出し方は SimTutorialGuide.vue、入口は SimTutorialEntry.vue、スマホの場面 (前のスマホの決まり) は消した)。
  * 今どの一手かは覚えずに、毎回「木の中身 + 開いている窓 (DOM)」から求める: 違う所を押しても壊れず、案内がそこから戻すだけ (T-10、オーナー 10-26 夜「違う所を押した時は案内に戻す」)。
  * 覚えるのは木に出ない 3 つだけ: 帯の「次へ」を押した・テストを押した・100 人回した (どれも押した所を見るだけで、手順の番号は覚えない)。
  * 札の文は「手順の id.場面」の鍵で JSON から引く (オーナーが dev で打つ)。無ければ下書き (場面の一言 + 手順のなぜ)。
- * 木は変えない (前の「残りを自動で付ける」は 10-31 朝 Q1 A で消した)。打つ・確率・当たりはエンジン
+ * 木は変えない (前の「残りを自動で付ける」は 10-31 朝 Q1 A で消した。変える時は画面と同じ関数、T-12)。打つ・確率・当たりはエンジン
  */
 import { computed, nextTick, ref } from "vue";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
@@ -17,6 +17,7 @@ import { pauseUiTallyWhen } from "../../../web/ui-tally";
 import { DRAFT_WHY, ECHO_OMEN, SPELL, TUT_GOALS, goalMatches, isTutorialDoc, rolesOf, tutorialDoc, type Role, type TutNames } from "./tut-route";
 import { wayName } from "../tree/tree-attach";
 import { liveSteps, tutData, type TutStepDef } from "./tut-data";
+import type { TutKind } from "./tut-rule-table";
 import { aimSel, aimsChecked, checked, doneButton, handOpen, holding, inFrame, keepSel, omenOn, omensOnNow, shelfSel, shown } from "./tut-dom";
 
 /** 案内中か */
@@ -58,19 +59,28 @@ const startOk = (d: TreeDoc): boolean => !!d.fracAsked && d.start?.from === "fra
 export const goalPageShown = (): boolean => !!shown("[data-tree-goal-mods]") && treeStep.value === "mods";
 /** 始め方の窓が開いている */
 export const startAskOpen = (): boolean => !!document.querySelector("[data-tree-start-ask]");
+type DoneFn<K extends TutKind> = (d: TreeDoc, r: Roles, st: TutStepDef & { kind: K }) => boolean;
+/**
+ * 手順の種類ごとの「済み」の判定 (T-10。言葉は表 tut-rule-table.ts の DONE_RULES、紙 tutorial.md の済みの判定の表はそこから作る)。
+ * 種類を足すとここと DONE_RULES の両方に書かないと型が通らない
+ */
+const DONE: { [K in TutKind]: DoneFn<K> } = {
+  pick: (d, _r, st) => pickOk(d, st),
+  goal: (d) => goalOk(d) && (!!d.fracAsked || startAskOpen()),
+  start: (d) => startOk(d),
+  hand: (d, r, st) => !!r[st.box] && (handMatches(d, r[st.box]!, st) || (!!st.foldTo && !!r[st.foldTo] && d.boxes[r[st.box]!]?.back === r[st.foldTo])),
+  done: (d, r, st) => !!r[st.box] && d.boxes[r[st.box]!]?.done === "main",
+  fail: (d, r, st) => !!r[st.box] && d.boxes[r[st.box]!]?.done === "fail",
+  // 帯の「次へ」を押した (または未設定だった cj にもう手がある = 前に押した)
+  unset: (d, r) => barUsed.value || !!(r.cj && d.boxes[r.cj]?.hand),
+  test: () => (testPressed.value && !!document.querySelector("[data-tree-test-ok]")) || ran.value,
+  run: () => false,
+  end: () => false,
+  note: (_d, _r, st) => notesDone.value.includes(st.id),
+};
 /** その一手が済んだか (木の中身で決める。帯・テスト・100 人・文だけの手順は押したか) */
 export function stepDone(d: TreeDoc, r: Roles, st: TutStepDef): boolean {
-  if (st.kind === "pick") return pickOk(d, st);
-  if (st.kind === "goal") return goalOk(d) && (!!d.fracAsked || startAskOpen());
-  if (st.kind === "start") return startOk(d);
-  if (st.kind === "hand") return !!r[st.box] && (handMatches(d, r[st.box]!, st) || (!!st.foldTo && !!r[st.foldTo] && d.boxes[r[st.box]!]?.back === r[st.foldTo]));
-  if (st.kind === "done") return !!r[st.box] && d.boxes[r[st.box]!]?.done === "main";
-  if (st.kind === "fail") return !!r[st.box] && d.boxes[r[st.box]!]?.done === "fail";
-  // 帯の「次へ」を押した (または未設定だった cj にもう手がある = 前に押した)
-  if (st.kind === "unset") return barUsed.value || !!(r.cj && d.boxes[r.cj]?.hand);
-  if (st.kind === "test") return (testPressed.value && !!document.querySelector("[data-tree-test-ok]")) || ran.value;
-  if (st.kind === "note") return notesDone.value.includes(st.id);
-  return false;
+  return (DONE[st.kind] as unknown as DoneFn<TutKind>)(d, r, st);
 }
 /** 押した所を拾う (SimTutorialGuide が document に capture で付ける) */
 export function noteClick(e: Event): void {

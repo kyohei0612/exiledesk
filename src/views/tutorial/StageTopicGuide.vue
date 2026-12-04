@@ -208,7 +208,7 @@ const faction = computed(() => {
 });
 /** MOD の札: ティア · MOD レベル · プレ / サフィ */
 const modInfo = (m: StageMod): string => [m.tierName, tr(`MOD レベル ${m.modLevel}`, `mod level ${m.modLevel}`), m.side === "prefix" ? tr("プレフィックス", "Prefix") : tr("サフィックス", "Suffix")].filter(Boolean).join(" · ");
-/** 手の一覧はいつも元の順 (2026-10-17 オーナー「全容が見れるので並び替えずにそのまま」。前は済んだ手を最後尾に回していた) */
+/** 手の一覧はいつも元の順 (T-02。2026-10-17 オーナー「全容が見れるので並び替えずにそのまま」。前は済んだ手を最後尾に回していた) */
 const order = computed(() => [...Array(topic.value?.steps.length ?? 0).keys()]);
 </script>
 

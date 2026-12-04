@@ -2,7 +2,7 @@
  * tut-data.ts — シミュのチュートリアルの手順と文 (src/data/sim-tutorial.json) の読み込みと、手元の dev だけの保存
  * (2026-10-26 夜オーナー「開発版で文字を俺が打つから保存と修正が開発版でできるような構造」)。
  *   steps   = 手順 (tutorial.md T-21 の表の 19 段、9・16 段は並びに無く 17 段。種類 pick / goal / start / hand / done / fail / unset / test / run / note、pick は完成形の MOD と付け方、hand は箱の役・打つ物・お告げ・狙い・発現・残したい MOD。
- *             進む条件は木の中身を見る use-sim-tutorial)。スマホの順 (T-26) は消した
+ *             進む条件は木の中身を見る use-sim-tutorial)。スマホの順 (前のスマホの決まり) は消した
  *   texts   = 札の文 { 鍵: { ja, en } }。鍵は「手順の id.場面」(hand は plus / bar / hold / omen-off / omen / aim / aim-off / free / keep / use / wrong / missing、
  *             スマホだけの場面は p- を頭に付ける。ほかは main ほか)。空なら下書き (tut-route の既定の文)
  *   targets = 光らせる所を人が選び直した物 { 鍵: CSS }。無ければ既定の所
@@ -40,7 +40,7 @@ export const tutData = ref<TutData>(clone(seed));
 export const liveSteps = (steps: TutStepDef[]): TutStepDef[] => steps.filter((s) => !s.unless || !flag(s.unless));
 /** 保存していない書き換えがある */
 export const tutDirty = ref(false);
-/** 書ける画面か (手元の dev だけ。開発版・本番のビルドでは書く所を出さない) */
+/** 書ける画面か (T-11。手元の dev だけ。開発版・本番のビルドでは書く所を出さない) */
 export const TUT_EDITABLE = import.meta.env.DEV;
 
 export function setText(key: string, lang: "ja" | "en", v: string): void {

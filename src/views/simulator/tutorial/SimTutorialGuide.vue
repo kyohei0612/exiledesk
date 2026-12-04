@@ -3,7 +3,7 @@
   押す所を光る枠で囲み、そのそばにメモ帳のような小さな札 (文 + n / m・最初から・やめる)。手順が進むと札も一緒に動く。札は光る枠に被らない所へ (T-35)。
   光る所・道の箱・結果のほかは灰色の幕で覆い、押せなくする (T-30・Q7 A、11-03 オーナー「ほかグレーアウトして欲しいな完全に」。重なりの段は U-17 の 4)。
   文と光らせる所は src/data/sim-tutorial.json (tut-data)。手元の dev だけ札の中で書ける (SimTutorialEditor)。進みは use-sim-tutorial が木の中身と窓から毎回求める。
-  スマホの形 (1280 未満、U-53) は札を画面の下に固定 (下の帯の上。光る所に重なる時だけ上へ、tutorial.md T-26)、光る枠は同じ。記録は simOp (tutorial-start / step / done、デザイン部長 9 本目の頼み)
+  スマホの形 (1280 未満、U-53) は札を画面の下に固定 (下の帯の上。光る所に重なる時だけ上へ、前のスマホの決まり、紙からは 11-29 に消した)、光る枠は同じ。記録は simOp (tutorial-start / step / done、デザイン部長 9 本目の頼み)
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -71,7 +71,7 @@ const SCROLLBAR = 18;
 /** スマホで札の床にする、画面の下の決めるボタン */
 const BOTTOM_BTNS = "[data-tree-hand-aim-go], [data-tree-hand-aim-back], [data-tree-hand-keep-go], [data-tree-hand-keep-back], [data-tree-hand-aim-step], [data-tree-hand-keep-step], [data-tree-hand-use], [data-tree-hand-cancel], [data-tree-goal-done], [data-tree-start-ask-go]";
 /**
- * スマホ: 画面の下に全幅で固定 (T-26)。下の帯 [data-phone-bar] が前に見えていればその上。光る所が下の方にある時だけ、光る所のすぐ上へ寄せる
+ * スマホ: 画面の下に全幅で固定 (前のスマホの決まり、紙からは消した)。下の帯 [data-phone-bar] が前に見えていればその上。光る所が下の方にある時だけ、光る所のすぐ上へ寄せる
  * (前は重なると画面の上へ跳び、窓の題を隠した。手の窓の中では隠れた下の帯を床にして真ん中に出た、モンキー 7 の 3)
  */
 function placePhone(r: { y: number; h: number } | null, W: number, H: number, ch: number, m: number): void {
@@ -159,7 +159,7 @@ function frame(): void {
   place(ring.value, hs ? [...hs.clear.slice(el ? 1 : 0), ...hs.soft] : []);
   raf = requestAnimationFrame(frame);
 }
-/** 回しを始める (チュートリアルの間だけ。倍率もここで読み直す) */
+/** 回しを始める (チュートリアルの間だけ。倍率もここで読み直す、T-35b) */
 function startFrames(): void { if (raf || !tutOn.value) return; readZoom(); raf = requestAnimationFrame(frame); }
 watch(tutOn, (on) => { if (on) startFrames(); });
 onMounted(() => {
