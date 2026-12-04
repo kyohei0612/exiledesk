@@ -93,7 +93,7 @@ const guardCanSave = ref(false);
 let askSave: (() => void) | null = null;
 const askCanSave = ref(false);
 /**
- * 外の層 (デイリーの挑戦のページ) の確かめ (2026-11-09 オーナー「ページ離れる時とかも保存促したりしてね」、D-36c・U-28)。
+ * 外の層 (デイリーの挑戦のページ) の確かめ (2026-11-09 オーナー「ページ離れる時とかも保存促したりしてね」、U-28)。
  * ある間はページの確かめより先に聞く (ツリーのページでなくても)。置くのはデイリーの挑戦のページだけ (DailyPlay が mount で置き unmount で null)。null の間は今までと同じ
  */
 type LayerGuard = { ask: (to: string) => boolean; save: () => void };
