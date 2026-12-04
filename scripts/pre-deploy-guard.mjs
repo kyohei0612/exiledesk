@@ -3,7 +3,7 @@
  * pre-deploy-guard.mjs — 出す前の見張りの入口 1 本 (shared-ui U-88。12-04 デザイン部長、オーナー「たてて」= ブラック 263 の案)。
  * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない)。
  *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs) ② 見た目の見張り (dist-web を 1462 で立てて U-87 を回し、止める)
- *   node scripts/pre-deploy-guard.mjs --check         … commit ごと: 見た目の見張りの表の印 (visual-guard --check) と比べの表の入口が揃っているかだけ (Chrome なし、数秒)
+ *   node scripts/pre-deploy-guard.mjs --check         … commit ごと (フック commit-more.cjs、G-65): 見た目の見張りの表の印 (visual-guard --check)・許しの px を変えていないか (変えるのは G-48 の印の下)・比べの表の入口が揃っているかだけ (Chrome なし、数秒)
  *   node scripts/pre-deploy-guard.mjs --compare-only [id …] … ① だけ (行を足した時に控えを作る)
  *   node scripts/pre-deploy-guard.mjs --visual-only   … ② だけ
  *   --dist <置き場>  … ② で見る本番の作りの置き場 (既定 dist-web。vite.web.config の WEB_OUT と同じ。出しの最中の dist-web を触らずに試す時)
@@ -12,6 +12,7 @@
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
@@ -29,6 +30,14 @@ const node = (file, extra = []) => spawnSync(process.execPath, [resolve(ROOT, fi
 if (args.includes("--check")) {
   const v = node("scripts/visual-guard.mjs", ["--check"]);
   if (v.status !== 0) stops.push(`見た目の見張りの表: ${(v.stdout + v.stderr).trim().split("\n").pop()}`);
+  // 許しの px (表の tol) を変える・決まりを消すのは G-48 の印の下 (オーナーの OK の後にブラックが置く ~/.claude/exiledesk-hooks-ok)。比べ元は HEAD
+  const TBL = "src/web/visual-scene-table.ts";
+  const tolOf = (t) => Object.fromEntries([...String(t || "").matchAll(/^\s{2}(\w+): \{ type: \d+,.*\btol: ([\d.]+) \}/gm)].map((m) => [m[1], Number(m[2])]));
+  let head = "";
+  try { head = execFileSync("git", ["-C", ROOT, "show", `HEAD:${TBL}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }); } catch { /* 表がまだ無い */ }
+  const was = tolOf(head), now = tolOf(readFileSync(resolve(ROOT, TBL), "utf8"));
+  const moved = Object.keys(was).filter((k) => now[k] !== was[k]).map((k) => `${k} ${was[k]} → ${now[k] ?? "消した"}`);
+  if (moved.length && !existsSync(resolve(homedir(), ".claude/exiledesk-hooks-ok"))) stops.push(`見た目の見張りの許しを変えた・決まりを消した (${moved.join("・")})。G-48 の印 (オーナーの OK の後にブラックが置く) が要る`);
   const ids = new Set();
   for (const c of COMPARES) {
     if (ids.has(c.id)) stops.push(`比べの表: id が重なっている ${c.id}`);
