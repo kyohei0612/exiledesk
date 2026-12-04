@@ -246,10 +246,11 @@ process.stdin.on("end", () => {
       if (!/cross-session-message|"name":"SendMessage"|"name":"mcp__ccd_session__start_session"/.test(after))
         block("前の監視は新しい行 0 のまま期限が来た。何も動いていない時は立て直さない (G-52)。係に頼みを出したか係から知らせが来てから立てる");
     }
-    // G-45 ② (オーナー 11-18「トークンの減りがぐろい」): 回しの記録を見る見張りは、済み・中止・エラーなどの行だけ通す (1 行ごとに起こすと毎回会話を全部読み直す)
+    // G-45 ②⑤ (オーナー 11-18「トークンの減りがぐろい」・12-04「機械管理するにあたっておすすめを頼む」= ア): 回しの記録を見る見張りは scripts/watch-run-log.mjs を通す。
+    // 済み・中止・エラーなどの行だけ通し (1 行ごとに起こすと毎回会話を全部読み直す)、記録が 10 分伸びなければ「止まり」を出して起こす (12-04 シミュ部長が 22 分止まった)
     const mc = String(ti.command || "");
-    if (/-run\.log/.test(mc) && !(/grep\b[^\n]*済み/.test(mc) && /grep\b[^\n]*中止/.test(mc)))
-      block("回しの記録の見張りは、1 行ごとに起こさない (G-45 ②)。grep --line-buffered -E \"済み|中止|エラー|止ま|詰ま\" で、その行だけ通す形にしてもう一度。進みは記録のファイルで見る");
+    if (/-run\.log/.test(mc) && !/watch-run-log\.mjs/.test(mc))
+      block("回しの記録の見張りは scripts/watch-run-log.mjs を通す (G-45 ②⑤)。node scripts/watch-run-log.mjs progress/<名前>-run.log で、済み・中止・エラー・止ま・詰ま の行だけと、10 分伸びない時の「止まり」が出る。止まりが出たら回しを TaskStop で止めてブラックへ 1 行");
   }
 
   // G-54 ③ (オーナー 11-18「フックでお勧め」「フェーブルは週間上限も使うよ」): 係を立てる時はモデルを書く。サーバー係は Sonnet
