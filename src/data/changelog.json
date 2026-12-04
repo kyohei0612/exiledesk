@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.871",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの最終チェックで、重ねて描いた箱の裏の空の箱のせいで外れの箱が隠れたままになり、「要確認」だけが出て先へ進めなかったのを直しました。「未設定 n 個・次へ」で手を決める箱へ順に寄れます",
+    "en": "Simulator final check: fixed an empty box behind stacked boxes keeping a miss box hidden, which left only \"to review\" and blocked you from going on. \"N unset · Next\" now takes you to each box that needs a move"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホのエミュレーターで、下の帯の「×」「戻す」ボタンを押しやすい大きさにしました",
+    "en": "Emulator on phones: the \"×\" and \"Undo\" buttons in the bottom bar are now larger and easier to tap"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの参加の数の「ほか n 人」を押しやすくしました",
+    "en": "Daily: the \"+ n more\" participant count is now easier to tap"
+   }
+  ]
+ },
+ {
   "v": "0.1.870",
   "date": "2026-12-04",
   "items": [
@@ -920,36 +944,6 @@
     "area": "",
     "text": "シミュレーターの「100 人回す」と「試走」を、PC の CPU を何本か使って並べて回すようにし、重い木でも結果が 3〜4 倍ほど早く出ます (数え方は今と同じで、同じ木でも押すたびに少し変わります)",
     "en": "Simulator \"Run 100\" and \"Trial run\" now use several CPU cores in parallel, so results come about 3-4x faster on heavy trees (same counting; numbers still vary a little each run)"
-   }
-  ]
- },
- {
-  "v": "0.1.831",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーを狭い窓 (幅 390 など) で開いた時、右の列がツリーを潰さないように (完成形は「◂ 完成形」で開く引き出しに)。「次に打つ手」の窓の棚はカードの下へ、上の段の道具 (新規・コピー・MOD 一覧・戻す・白紙) は右端で切れずに次の行へ折り返します",
-    "en": "Simulator tree in narrow windows (e.g. 390px wide): the right column no longer squeezes the tree (the goal panel opens as a drawer via \"◂ Goal\"). In the \"next craft\" window the shelf moves below the card, and the top toolbar (New, Copy, Mod list, Undo, Clear) wraps to the next line instead of being cut off"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、完成形と MOD を決める画面に「いずれかの元素耐性は繰り返し狙い MOD で狙うことができます。」の一言、「次に打つ手」の窓に「狙いたい MOD は複数選択可能」の一言を出すように。MOD を決める画面の上の分かりづらい「注意」の帯は消しました",
-    "en": "Simulator: the goal and mod-picking screens now note that any elemental resistance can be targeted with a repeated target mod, and the \"next craft\" window notes that you can pick several target mods. The confusing \"Note\" banner at the top of the mod-picking screen is gone"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの要確認のカードを開いた時に箱に付く札 (「1 周目」「輪の中」など) を、箱の枠の右の外に出すように (左端の列の箱で札が段の列の下に隠れていました)",
-    "en": "Simulator: when a review card is open, the role tags on boxes (\"1st lap\", \"In the loop\", etc.) now sit just outside the box's right edge (on the leftmost column they used to hide under the row labels)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーを縮める時 (ホイール・つまみ) は、箱の中のボタンや ＋ の大きさを縮め終わってから 1 回だけ合わせるようにし、遅い PC でも縮めがカクカクしにくくなりました",
-    "en": "Simulator tree: while zooming out (wheel or pinch), buttons and \"+\" marks in boxes now resize once after you stop, so zooming stays smooth even on slower PCs"
    }
   ]
  }
