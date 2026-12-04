@@ -50,8 +50,12 @@ const bootDir = resolve(ROOT, "data-cache/boot");
 const bootFile = existsSync(bootDir) ? readdirSync(bootDir).filter((f) => f.endsWith(".json")).sort().pop() : null;
 const BOOT = bootFile ? readFileSync(resolve(bootDir, bootFile), "utf8") : "{}";
 const NOW = DJ.now; // Date をこの時刻からの経過へずらす (お題の日・昨日が止まる)
-// 見本の木 = オーナーの 12-03 のデイリーの木 (r/s0hIXAlm、100 人で 100%)。code = 共有の中身、text = デイリーの控えの木の文字 (daily-trees の treeTextOf と同じ形)
-const TREE = JSON.parse(readFileSync(resolve(ROOT, "data-cache/visual-guard/tree-s0hIXAlm.json"), "utf8"));
+// 見本の木 = オーナーの 12-03 のデイリーの木 (r/s0hIXAlm、100 人で 100%)。data-cache/visual-guard/r-s0hIXAlm.html = 本番の /r/s0hIXAlm を 1 回読んだ写し。
+// code = 共有の中身 (#recipe= の後ろ)、text = デイリーの控えの木の文字 (daily-trees の treeTextOf と同じ形、_visual-guard-tree-entry.ts で作る)
+const TREE_HTML = readFileSync(resolve(ROOT, "data-cache/visual-guard/r-s0hIXAlm.html"), "utf8");
+const TREE = { code: /location\.replace\("\/?#recipe=([A-Za-z0-9_-]+)"\)/.exec(TREE_HTML)?.[1] ?? "" };
+TREE.text = TREE.code ? await (await bundleEntry(resolve(ROOT, "scripts/_visual-guard-tree-entry.ts"))).treeTextOf(TREE.code) : null;
+if (!TREE.text) { console.error("見本の木が読めない (data-cache/visual-guard/r-s0hIXAlm.html)"); process.exit(1); }
 const TT = JSON.parse(TREE.text);
 const TODAY = DJ.today;
 if (DJ.week.find((w) => w.id === TODAY)?.t?.base !== TT.base) { console.error(`見本の木 (${TT.base}) と今日のお題の品が違う`); process.exit(1); }
