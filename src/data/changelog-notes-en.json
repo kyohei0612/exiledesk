@@ -1,4 +1,10 @@
 {
+  "0.1.873": [
+    "Opening an old base-picker URL from bookmarks or history now starts on the first screen (the hammer crafting stage)",
+    "With Omen of Whittling + Chaos, the sample item in the \"Target lost\" box now shows the item after the swap that actually happened",
+    "Opening a recipe saved in an earlier version now shows \"Rebuilding with the current rules…\" while the tree is rebuilt",
+    "Tidying a simulator tree that uses Omen of Whittling + Chaos is now lighter"
+  ],
   "0.1.872": [
     "With Omen of Whittling + Chaos, when several mods share the lowest mod level, every mod that can be removed now gets a tag (Stays / 1/n removed)",
     "In the Mod List, you can now turn on runes up to the item's socket count together (on gloves, both Katla's Gloom and Kolr's Hunt)",

@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263
+  "baseFresh", "whittleShown", "renewCover",
   // 0.1.872 MOD 一覧の窓のルーンの ON をソケットの数まで (カトラの陰鬱 + コルの狩り) U-12n (runeMulti、f90a9937b)。オーナー 12-04「ア」、ブラック 263
   "runeMulti",
   // 0.1.872 削減のお告げの比べる札を一番低い MOD レベルの残したい MOD 全部に (3 つ以上は「1/n で消える」) box G16b (whittleTieAll、1dfbadca9・5f0e00b6a・94b00ce6d)。オーナー 12-04「おｋ アで」、ブラック 263

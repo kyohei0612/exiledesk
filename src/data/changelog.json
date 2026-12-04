@@ -1,5 +1,35 @@
 [
  {
+  "v": "0.1.873",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブックマークや履歴の古いベース選びの URL から開いた時も、最初の画面 (ハンマーのクラフト台) から始まるようにしました",
+    "en": "Opening an old base-picker URL from bookmarks or history now starts on the first screen (the hammer crafting stage)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "削減のお告げのカオスで、「狙いが消えた」の箱の見本を、実際に起きた入れ替えの後の品で見せるようにしました",
+    "en": "With Omen of Whittling + Chaos, the sample item in the \"Target lost\" box now shows the item after the swap that actually happened"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "前の版で保存したレシピを開いた時、組み直しの間に「新しい版で組み直し中…」と出すようにしました",
+    "en": "Opening a recipe saved in an earlier version now shows \"Rebuilding with the current rules…\" while the tree is rebuilt"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "削減のお告げのカオスを置いた木の整理を軽くしました",
+    "en": "Tidying a simulator tree that uses Omen of Whittling + Chaos is now lighter"
+   }
+  ]
+ },
+ {
   "v": "0.1.872",
   "date": "2026-12-04",
   "items": [
@@ -956,18 +986,6 @@
     "area": "",
     "text": "シミュレーターの 100 人回しで、1 人目が木を進む様子を、通った箱と道が飛ばずに全部見える速さにしました (長い道は 10 秒まで)",
     "en": "In the Simulator's Run 100, the first run now walks the tree at a pace that shows every box and path it passes through without skipping (long paths finish within 10 seconds)"
-   }
-  ]
- },
- {
-  "v": "0.1.833",
-  "date": "2026-11-27",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで、50 人回して合格しても「これで提出」が押せなかった不具合を直しました",
-    "en": "Fixed a Daily bug where \"Submit this\" stayed disabled after passing and running 50 crafters"
    }
   ]
  }
