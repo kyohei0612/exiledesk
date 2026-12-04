@@ -27,6 +27,8 @@ export function codeFiles(root, dirs = CODE_DIRS) {
     }
   };
   for (const d of dirs) if (existsSync(path.join(root, d))) walk(d);
+  // 根の設定ファイル (vite.web.config.ts の Y-70c など、12-04 Y-70c)。dirs に関わらず読む
+  for (const n of readdirSync(root)) if (/^(vite|vitest)(\.[\w-]+)?\.config\.(ts|mjs|js)$/.test(n)) out.push(n);
   return out.sort();
 }
 /** コメントの範囲 [start, end, 置き場]。.css はブロックのコメントだけ、ほかは sim-rule-map の読み方 (字の列・テンプレートの中は数えない) */

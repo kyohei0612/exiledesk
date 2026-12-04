@@ -31,14 +31,16 @@ function flagAgeBreaks(root, list, opts) {
 
 // 決まりの機械管理 (段 2〜4、12-04 オーナー「一気通貫で」): 6 枚の紙の地図 scripts/rule-map.mjs --check と、表から紙の節を作る台本 6 本の --check。
 //   どれも止めの行の頭で拾い、終わりの値が 0・1 以外か、1 なのに止めの行が無い時 (台本が落ちた) も止める。[知らせ で始まる行は止めない
-const CODE = /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/;
+const CODE = /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$|^(vite|vitest)(\.[\w-]+)?\.config\.(ts|mjs|js)$/;
 // [紙, 行の名前の頭] (当て紙 rules-spread-*-guard.md、12-04 の各部長)
 const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"]];
 // [台本, 止めの行の頭, 名前, 回す時 = commit に入るファイル (台本そのものも入れる)]
 const TABLES = [
   ["scripts/daily-rules-table.mjs", "[表 daily]", "デイリーの表", /(^|\/)(docs\/spec\/daily\.md|src\/views\/daily\/daily-rules-table\.ts|scripts\/daily-rules-table\.mjs)$/],
-  ["scripts/shared-ui-table.mjs", "[一緒の部品の表]", "一緒の部品の表", /(^|\/)(docs\/spec\/shared-ui\.md|src\/state\/for-share\/shelf-band-table\.ts|src\/web\/feedback-scene-table\.ts|scripts\/shared-ui-table\.mjs)$/],
+  ["scripts/daily-rows-table.mjs", "[表 daily 行]", "デイリーの行の表", /(^|\/)(docs\/spec\/daily\.md|src\/views\/daily\/.+|server\/live\/src\/daily\/two\.ts|src\/services\/simulator\/tree\/tree-run-field\.ts|src\/services\/mods\/item-classes\.(ts|json)|scripts\/_daily-rows-entry\.ts|scripts\/daily-rows-table\.mjs)$/],
+  ["scripts/shared-ui-table.mjs", "[一緒の部品の表]", "一緒の部品の表", /(^|\/)(docs\/spec\/shared-ui\.md|scripts\/shared-ui-table\.mjs|src\/.+\.(vue|ts|css))$/],
   ["scripts/emu-rule-table.mjs", "[エミュの表]", "エミュの表", /(^|\/)(docs\/spec\/emu\.md|src\/state\/emulator\/.+|src\/views\/craft-stage\/.+|src\/state\/craft-stage\.ts|src\/state\/web-page\.ts|src\/utils\/format-pct\.ts|scripts\/emu-rule-table\.mjs)$/],
+  ["scripts/emu-case-table.mjs", "[エミュの場面]", "エミュの場面", /(^|\/)(docs\/spec\/emu\.md|src\/state\/emulator\/.+|scripts\/(emu-case-table\.mjs|_emu-case-entry\.ts)|src\/components\/for-share\/mod-list\/(use-held-shares\.ts|ModTable\.vue)|src\/components\/for-share\/item\/StageQualityBar\.vue|src\/services\/craft-stage\/(route-race|held-odds|mod-list)\.ts)$/],
   ["server/live/scripts/gates-table.mjs", "[受け口]", "受け口の表", /(^|\/)(server\/live\/src\/.+|server\/web\/[^/]+\.js|docs\/spec\/system\.md|server\/live\/scripts\/gates-table\.mjs)$/],
   ["scripts/tut-rule-table.mjs", "[チュートリアルの表]", "チュートリアルの表", /(^|\/)(docs\/spec\/tutorial\.md|src\/views\/simulator\/tutorial\/.+|src\/data\/sim-tutorial\.json|src\/services\/tutorial\/course-release\.ts|src\/services\/tutorial\/topic-courses[^/]*|src\/views\/simulator\/tree\/.+|src\/components\/for-share\/.+|scripts\/tut-rule-table\.mjs)$/],
   ["scripts/engine-num-table.mjs", "[数の表]", "エンジンの数の表", /(^|\/)(docs\/spec\/engine\.md|src\/services\/craft-stage\/.+|src\/vendor\/poe2htc\/engine\/.+|src\/services\/htc\/(quality|catalysing-multiplier|catalysing-setup)\.ts|src\/services\/items\/base-catalog\.ts|scripts\/_engine-num-entry\.ts|scripts\/engine-num-table\.mjs)$/],

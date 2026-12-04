@@ -1,6 +1,4 @@
 {
-  "bad": {
-    "src/services/simulator/tree/tree-hands.ts": 1
-  },
+  "bad": {},
   "paperOnly": []
 }

@@ -1,12 +1,6 @@
 {
   "bad": {
-    "scripts/_tree-field-probe.test.ts": 1,
-    "server/web/daily-card.js": 1,
-    "src/services/simulator/tree/tree-run-path.ts": 1,
-    "src/services/simulator/tree/tree-run-retry.ts": 1,
-    "src/services/simulator/tree/tree-run.ts": 1,
-    "src/web/page.ts": 1,
-    "src/web/release-flags.ts": 1
+    "server/web/daily-card.js": 1
   },
   "paperOnly": []
 }
