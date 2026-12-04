@@ -1,6 +1,6 @@
 /* 共有の置き場 (U-86): デイリー (D-40c、根 data-daily-top-b) とシミュ (S-94n、根の印 data-sim-forge は木の画面の section[data-tree-page] に付く) で同じ見た目。色は --forge-h/a/f/s だけが違う。元 views/daily/daily-top-b-more.css */
 /*
- * 挑戦の木を ＋ で増やす・写す (D-40c ⑤⑥、スイッチ dailyTopB、根の印 data-daily-top-b)。見た目は「鍛冶場の火」(styles/forge-tabs.css) のまま:
+ * 挑戦の木を ＋ で増やす・写す (D-40c ⑤⑥、スイッチ dailyTopB は 12-04 に道と名前を消した = 本番の形だけ、根の印 data-daily-top-b)。見た目は「鍛冶場の火」(styles/forge-tabs.css) のまま:
  * ＋ = 選んでいない木の数字と同じ彫った暗い色の十字 (乗せると火の色)。写す = MOD 一覧と同じ帳面の札 (印は重ねた 2 枚の紙)。
  * 写す先の窓 (「写す」の真下に浮かせる、位置は DailyTreeTabs.vue) = 角を落とした小さな鉄の板に、空いた木の刻印の数字。始め方の窓の間 (タブを木の画面へ移さない時) のタブの段も同じ形。
  */
