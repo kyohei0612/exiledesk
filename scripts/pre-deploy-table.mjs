@@ -7,4 +7,28 @@
  */
 export const COMPARES = [
   { id: "design-art", owner: "design", ja: "ベースの絵の引き当て (全ベースとルーンフォージ版、U-19b) と棚の札の表 (U-13d)", entry: "scripts/_pre-deploy-design.ts", strict: false },
+  // ブラック 263 の表 1 ② (12-04 デザイン部長): デイリー部長の一度きりの比べ (HEAD と今、本番の型 326 品) を常に。決まりを変えた版では動くのが当たり前なので知らせだけ。答えるのはデイリー部長
+  { id: "daily-topic", owner: "daily", ja: "本番の型 326 品でお題を組む計算 (型 → 狙い・エッセンス・週の予定 2 週・お題・やさしい・フラクチャー禁止、D-06・D-04b・D-82・D-03g)", entry: "scripts/_pre-deploy-daily.ts", strict: false },
+];
+
+/**
+ * release.md (R-xx) の印の置き場 (ブラック 263 の表 1、12-04 サーバー管理人の一覧 rules-spread-release-marks.md の「置く所」イ の行)。
+ * 1 行 = 行の名前と、その名前をコメントに書く所 (files のどれか 1 つに `R-06` の形で有れば ○)。入口が読み、無い数を知らせる (止めない。置くのは各持ち主)。
+ * R-10 は置き所が無い (口にする案)・偽の印 (シミュの見張りの R-xx) は数えない側の話なので、ここには入れない
+ */
+export const RELEASE_MARKS = [
+  { row: "R-02", files: ["src/web/release-flags.ts"], owner: "デザイン" },
+  { row: "R-03", files: ["scripts/count-growth.mjs"], owner: "共通" },
+  { row: "R-06", files: ["scripts/bump-version.mjs", "scripts/build-changelog.mjs"], owner: "最終チェック" },
+  { row: "R-06b", files: ["scripts/tree-open-speed.mjs"], owner: "共通" },
+  { row: "R-06c", files: ["scripts/tree-reopen-guard.mjs"], owner: "共通" },
+  { row: "R-06d", files: ["scripts/tree-drift-guard.mjs"], owner: "共通" },
+  { row: "R-07", files: ["scripts/build-changelog.mjs"], owner: "最終チェック" },
+  { row: "R-11", files: ["scripts/build-changelog.mjs"], owner: "最終チェック" },
+  { row: "R-12", files: ["scripts/build-changelog.mjs"], owner: "最終チェック" },
+  { row: "R-14", files: ["scripts/preview-prod.mjs"], owner: "サーバー" },
+  { row: "R-20", files: ["server/live/src/feedback.ts", "server/signal/public/reply.txt"], owner: "分析" },
+  { row: "R-30", files: ["src/services/simulator/tree/tree-box-shape.ts"], owner: "シミュ" },
+  { row: "R-32", files: ["src/services/simulator/tree/tree-sample.ts", "src/services/simulator/tree/tree-sample-shape.ts"], owner: "シミュ" },
+  { row: "R-33", files: ["scripts/check-ja-terms.mjs", "scripts/check-engine-entry.mjs"], owner: "共通 / ジン" },
 ];

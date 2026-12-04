@@ -16,7 +16,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
-import { COMPARES } from "./pre-deploy-table.mjs";
+import { COMPARES, RELEASE_MARKS } from "./pre-deploy-table.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -24,7 +24,13 @@ const LOG = resolve(ROOT, "progress/pre-deploy-guard-run.log");
 const t0 = Date.now();
 const log = (s) => { const line = `${new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19)} ${s} (${Math.round((Date.now() - t0) / 1000)} 秒)`; mkdirSync(dirname(LOG), { recursive: true }); appendFileSync(LOG, `${line}\n`); console.log(line); };
 const stops = [], notes = [];
-const node = (file, extra = []) => spawnSync(process.execPath, [resolve(ROOT, file), ...extra], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+// release.md の印の置き場 (表 RELEASE_MARKS)。無い行は知らせるだけ (置くのは各持ち主、ブラック 263 の表 1)
+const marksMissing = () => RELEASE_MARKS.filter((m) => !m.files.some((f) => {
+  const p = resolve(ROOT, f);
+  return existsSync(p) && new RegExp(`${m.row.replace("-", "\\-")}(?![\\w-])`).test(readFileSync(p, "utf8"));
+}));
+const marksNote = () => { const miss = marksMissing(); return miss.length ? `release の印 ${RELEASE_MARKS.length - miss.length} / ${RELEASE_MARKS.length} 行 (無い: ${miss.map((m) => `${m.row} ${m.owner}`).join("・")})` : null; };
+const node =(file, extra = []) => spawnSync(process.execPath, [resolve(ROOT, file), ...extra], { cwd: ROOT, encoding: "utf8", windowsHide: true });
 
 // --- --check: 表と入口が揃っているか (commit ごと) ---
 if (args.includes("--check")) {
@@ -46,6 +52,8 @@ if (args.includes("--check")) {
     if (!existsSync(f)) stops.push(`比べの表: ${c.id} の入口が無い (${c.entry})`);
     else if (!/export\s+(async\s+)?function\s+run\b|export\s+const\s+run\b/.test(readFileSync(f, "utf8"))) stops.push(`比べの表: ${c.id} の入口に run が無い (${c.entry})`);
   }
+  const mk = marksNote();
+  if (mk) console.log(`[出す前の見張り] 知らせ: ${mk}`);
   for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
   if (!stops.length) console.log(`[出す前の見張り] 済み: 見た目の表の印・比べの表 ${COMPARES.length} 行とも揃っている`);
   process.exit(stops.length ? 1 : 0);
@@ -65,6 +73,9 @@ if (doCompare) {
   const CACHE = join(dirname(resolve(common)), "data-cache", "pre-deploy-guard");
   const version = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
   const vnum = (v) => v.split(".").reduce((n, x) => n * 10000 + Number(x), 0);
+  // 読み込みの時に location・history を読む画面の部品がある (daily-cost → シミュの木 → web/track・web/page.ts)。daily-roll.mjs と同じ、無い時だけ住所の無い形を置く
+  globalThis.location ??= { hostname: "", href: "", search: "", hash: "", pathname: "/" };
+  globalThis.history ??= { state: null, replaceState() {}, pushState() {}, back() {} };
   for (const c of COMPARES.filter((x) => !pick.length || pick.includes(x.id))) {
     let now;
     try { now = (await bundleEntry(resolve(ROOT, c.entry))).run(); } catch (e) { stops.push(`${c.id} が落ちた: ${String(e?.message ?? e).slice(0, 160)}`); log(`比べ ${c.id} 落ちた`); continue; }
@@ -106,6 +117,7 @@ if (doVisual) {
   }
 }
 
+{ const mk = marksNote(); if (mk) { notes.push(mk); log(mk); } }
 for (const n of notes) console.log(`[出す前の見張り] 知らせ: ${n}`);
 for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
 log(`済み: 止め ${stops.length}・知らせ ${notes.length}`);
