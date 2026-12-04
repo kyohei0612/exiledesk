@@ -20,6 +20,12 @@
     "area": "",
     "text": "デイリーの参加の数の「ほか n 人」を押しやすくしました",
     "en": "Daily: the \"+ n more\" participant count is now easier to tap"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "動きを減らす設定の時、スマホで MOD の文が枠からはみ出すことがあったのを直しました",
+    "en": "Fixed mod text sometimes overflowing its box on phones when reduced motion is on"
    }
   ]
  },

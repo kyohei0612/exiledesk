@@ -2,7 +2,8 @@
   "0.1.871": [
     "Simulator final check: fixed an empty box behind stacked boxes keeping a miss box hidden, which left only \"to review\" and blocked you from going on. \"N unset · Next\" now takes you to each box that needs a move",
     "Emulator on phones: the \"×\" and \"Undo\" buttons in the bottom bar are now larger and easier to tap",
-    "Daily: the \"+ n more\" participant count is now easier to tap"
+    "Daily: the \"+ n more\" participant count is now easier to tap",
+    "Fixed mod text sometimes overflowing its box on phones when reduced motion is on"
   ],
   "0.1.870": [
     "Simulator tree: the \"Reveal\" tag on the action shelf now also shows \"—\" under it, as it has no market price",
