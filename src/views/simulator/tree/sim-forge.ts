@@ -11,7 +11,7 @@ import "../../../styles/forge-tabs.css";
 import "../../../styles/forge-tools.css";
 import "../../../styles/forge-more.css";
 import "./sim-forge.css";
-import "./sim-runbar.css"; // (S-94k3 ④、スイッチ runBarB) 帯の頭の段の並べ直し。html の印 data-flag-runbarb の間だけ
+import "./sim-runbar.css"; // (S-94k3 ④) 帯の頭の段の並べ直し (0.1.846 で本番入り。スイッチ runBarB の分かれ道は 12-04 に片付けた、G-56)
 
 /** シミュの木の画面で鍛冶場の火を出すか (デイリーの挑戦の中の木には付けない) */
 export const simForgeHere = computed(() => !dailyPage.value);
