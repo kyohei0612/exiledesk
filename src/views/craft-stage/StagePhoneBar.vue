@@ -55,7 +55,8 @@ watch(() => s.held.value, () => { helpOpen.value = false; });
       <div class="flex items-center gap-2">
         <img v-if="iconOf(s.held.value!)" :src="iconOf(s.held.value!)" alt="" class="h-9 w-9 object-contain" />
         <span class="min-w-0 flex-1 text-[12px] leading-tight"><b class="text-amber-100">{{ nameOf(s.held.value!) }}</b><span v-if="s.omens.value.length" class="ml-1 text-orange-200">+ {{ s.omens.value.map((o) => nameOf(o)).join(tr("・", ", ")) }}</span></span>
-        <button v-if="s.log.value.length" type="button" class="g-btn sm min-h-11 shrink-0 whitespace-nowrap" :title="tr('直前の 1 手を取り消す', 'Undo the last step')" @click="s.undo()">{{ tr("戻す", "Undo") }}</button>
+        <!-- !min-h-11: game-ui.css の .g-btn.sm (min-height 28px) が min-h-11 を上書きしていた (12-04 見た目の見張り U-87 ⑧、× と同じ 44px に) -->
+        <button v-if="s.log.value.length" type="button" class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" :title="tr('直前の 1 手を取り消す', 'Undo the last step')" @click="s.undo()">{{ tr("戻す", "Undo") }}</button>
         <button type="button" class="g-btn-red min-h-11 shrink-0 whitespace-nowrap px-2 text-[14px]" :disabled="!!heldWhy" @click="useFromBar">{{ tr("使う", "Use") }}</button>
         <!-- 離す = 大きめの × (2026-10-08 オーナー「バツボタン割とデカく」)。g-plain = game-ui.css の枠線のボタンの決まり (min-height 28px) を外して 44px を効かせる (12-04 見た目の見張り U-87 ⑧ で 28px と分かった) -->
         <button type="button" class="g-plain grid min-h-11 min-w-11 place-items-center rounded-lg border border-white/25 text-[22px] leading-none opacity-80" :title="tr('離す', 'Drop')" @click="s.hold(null)">×</button>
