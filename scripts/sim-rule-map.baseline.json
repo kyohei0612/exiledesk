@@ -201,7 +201,7 @@
     "src/views/simulator/tree/TreeOverlays.vue": 3,
     "src/views/simulator/tree/TreeRecipeBar.vue": 8,
     "src/views/simulator/tree/TreeRoomModal.vue": 1,
-    "src/views/simulator/tree/TreeRunBar.vue": 15,
+    "src/views/simulator/tree/TreeRunBar.vue": 14,
     "src/views/simulator/tree/TreeRunCard.vue": 4,
     "src/views/simulator/tree/TreeRunLayer.vue": 5,
     "src/views/simulator/tree/TreeRunReport.vue": 8,
