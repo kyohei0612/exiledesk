@@ -4,7 +4,8 @@
  * 工程・お告げ・持っている物・始めの MOD・狙い (M-30)・付与スキルの選び (M-05) は空。人が選んだベースの印 (chosenBase) はリロードと同じく残す。
  * 呼ばれるのは、タブを押してページの確かめ (U-28: シミュの作りかけ・デイリーの挑戦) を通った後 (ModeTabs → utils/tab-arrive の tabPicked)。
  * 作りかけ (打った手・始めの MOD のある品) が消える時は、離れる時の確かめ (U-28) と同じ窓で先に聞く (シミュのタブと同じ、オーナー 11-29「きく」)。
- * エミュには保存の手が無いので「保存せずに終了 / やめる」。やめたら今の品のまま
+ * エミュには保存の手が無いので「保存せずに終了 / やめる」。やめたら今の品のまま。
+ * スイッチ maceHome (オーナー 12-04): 作っている最中の品があればその品のクラフト台へ戻るだけ (聞かない・白に戻さない)。品が無い時だけ頑丈なハンマーの白から
  */
 import { nextTick, onBeforeUnmount } from "vue";
 import { craftStage as s } from "../../state/craft-stage";
@@ -23,10 +24,11 @@ const dirty = (): boolean => s.log.value.length > 0 || s.startMods.value.length 
 
 /** CraftStage の setup で 1 回呼ぶ。endLesson = チュートリアルのコースを抜ける (タブの pickMode と同じ) */
 export function useTabFresh(endLesson: () => void): void {
-  const { handNoBase } = useStageBase();
+  const { handNoBase, homeBase, MACE } = useStageBase();
   const fresh = (): void => {
     s.mode.value = "hand";
-    s.base.value = FIRST_BASE;
+    // スイッチ maceHome: 開いた時と同じく、頑丈なハンマーの白でクラフト台から
+    s.base.value = MACE ? homeBase() : FIRST_BASE;
     s.itemLevel.value = FIRST_ILVL;
     s.reset();
     aims.value = [];
@@ -34,7 +36,7 @@ export function useTabFresh(endLesson: () => void): void {
     modJump.value = null;
     modOverlay.value = false;
     tradeSkill.value = null;
-    if (!isTauriRuntime()) handNoBase.value = true;
+    if (!isTauriRuntime()) handNoBase.value = !MACE;
   };
   const off = onTabPick((t, go) => {
     if (t !== "hand" || s.replay.value) return;
@@ -43,7 +45,9 @@ export function useTabFresh(endLesson: () => void): void {
     // デイリーの投稿の中のエミュ・コースを閉じた後、置き場がエミュに戻ってから (post-slot・course-entry が watch で戻す)
     void nextTick(() => {
       if (s.play.value !== "emu") { go(); return; }
-      if (dirty()) askLeave(() => { fresh(); go(); });
+      // スイッチ maceHome: 作っている最中の品 (打った手・始めの MOD がある) はそのクラフト台へ戻るだけ (白に戻さない・窓も出さない。オーナー 12-04「今作ってるページに飛ぶようにしようか」)
+      if (dirty() && MACE) go();
+      else if (dirty()) askLeave(() => { fresh(); go(); });
       else { fresh(); go(); }
     });
     return true;

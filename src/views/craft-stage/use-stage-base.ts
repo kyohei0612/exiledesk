@@ -10,6 +10,11 @@ import { scrollToTop } from "../../utils/keep-place";
 import { course, topic } from "../tutorial/course-entry";
 import { restoredFromSession } from "../../state/stage-session";
 import { isPhoneWidth } from "../../utils/use-phone";
+import { htcBaseInfo } from "../../services/craft-stage/engine";
+import { flag } from "../../web/release-flags";
+
+/** 入口のベース (maceHome): 頑丈なハンマー (片手メイス、データ extra-bases.json の "Fortified Hammer") */
+const HOME_BASE = "Fortified Hammer";
 
 function create() {
   const inApp = isTauriRuntime();
@@ -30,7 +35,27 @@ function create() {
    * ベースの読み物のページから ?base= で来た時は、選ぶ所を飛ばしてそのベースから
    */
   // スイッチ emuFresh (10-25 オーナー「エミュもリロードしたら基本最初から」): スマホの選んだ事のある人もベース選びから (ベースは覚えていないので、前は既定の金の指輪のクラフトの画面になっていた)
-  const emuNoBase = ref(!inApp && !URL_BASE && s.mode.value === "hand" && !s.log.value.length);
+  // スイッチ maceHome (M-02・M-03、オーナー 12-04「メイス始まりで即打てる画面をホームに」): ベース選びから始めず、すぐ下の watch でクラフト台の白から
+  const MACE = flag("maceHome");
+  const emuNoBase = ref(!MACE && !inApp && !URL_BASE && s.mode.value === "hand" && !s.log.value.length);
+  /**
+   * 入口のベース (maceHome): いつも頑丈なハンマー (片手メイス)。前に選んだベースがあっても最初の画面はこれ (オーナー 12-04「１P目は頑丈なハンマーからスタートしてあげるか」)。
+   * 選んだ印 (chosenBase) はベース選びのページの選んだ見た目にだけ使う。データに無い時 (版替わりで消えた等) は今までの既定のまま
+   */
+  function homeBase(): string {
+    return htcBaseInfo()[HOME_BASE] ? HOME_BASE : s.base.value;
+  }
+  // 読み込みが済んだ時、まだ何もしていない白の品 (?base=・録画の始め・戻って来た写し・コース・再生でない) なら入口のベースに替える
+  if (MACE && !inApp) {
+    const stop = watch(() => s.ready.value, (r) => {
+      if (!r) return;
+      void nextTick(() => stop());
+      if (URL_BASE || s.recPreset.value || restoredFromSession.value || s.replay.value || course.value || topic.value) return;
+      if (s.mode.value !== "hand" || s.play.value !== "emu" || s.log.value.length || s.startMods.value.length) return;
+      const b = homeBase();
+      if (s.base.value !== b) { s.base.value = b; s.reset(); }
+    }, { immediate: true });
+  }
   // 録画モードで URL の最初の状態を入れた時もベースは決まっている (POE2Tube 要望 ㊷)
   watch(() => s.recPreset.value, (v) => { if (v) emuNoBase.value = false; }, { immediate: true });
   // 記事などから戻って写しから戻した時: 戻したベースが人の選んだ物の時だけクラフトの画面へ (既定の金の指輪の写しならベース選びのまま、2026-10-23)
@@ -53,7 +78,7 @@ function create() {
     // スマホ: 選んだ所 (下の方) から一番上の見出しまで飛ばず、ベースの欄 (次に決めるアイテムレベル・始め方) を画面の上に (2026-10-09)
     if (phone.value) void nextTick(() => scrollToTop(document.querySelector("[data-stage-settings]"), "auto"));
   }
-  return { handNoBase, chosenBase, markChosen, pickSimBase };
+  return { handNoBase, chosenBase, markChosen, pickSimBase, homeBase, MACE };
 }
 let one: ReturnType<typeof create> | null = null;
 export function useStageBase(): ReturnType<typeof create> {

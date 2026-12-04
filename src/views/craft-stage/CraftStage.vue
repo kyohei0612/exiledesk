@@ -33,6 +33,7 @@ import StageAimPanel from "./StageAimPanel.vue";
 import StageForesight from "./StageForesight.vue";
 import StageBasePage from "./StageBasePage.vue";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
+import StageHomeBar from "./StageHomeBar.vue";
 import { PAGES_ON, basePage, baseUnpicked, openRoutes } from "../../state/web-page"; // Web のページ (ベース選び。web/page.ts)
 import { openSharedRecipe, simEmuNote } from "../../state/for-share/sim-links";
 import StageAimPicker from "./StageAimPicker.vue";
@@ -207,7 +208,7 @@ function scrollToReveal(): void { scrollToTop(document.querySelector("[data-reve
 const inApp = isTauriRuntime();
 const guidePage = computed(() => !inApp && s.mode.value === "tutorial" && !inLesson.value && !s.replay.value); // Web の使い方・コツのページ (コース一覧)
 // ベースを選んだか・選ぶ (設定の欄と共通、use-stage-base.ts)
-const { handNoBase } = useStageBase();
+const { handNoBase, MACE } = useStageBase();
 // M-02・M-04 Web はベース選びを別のページに (?page=base、StageBasePage.vue)。まだ選んでいない時もそのページ (エミュレーターだけ。シミュレーターは今まで通り)
 watch(() => PAGES_ON && !s.replay.value && s.mode.value === "hand" && handNoBase.value, (u) => { baseUnpicked.value = u; }, { immediate: true });
 const subPage = computed(() => PAGES_ON && !s.replay.value && s.mode.value === "hand" && !inLesson.value && (basePage.value || baseUnpicked.value));
@@ -255,6 +256,8 @@ function pickMode(m: typeof s.mode.value): void {
       </div>
     </div>
 
+    <!-- スイッチ maceHome: 紹介文 1 行と今日のデイリー・記事・シミュへの入口の細い帯 (M-02、オーナー 12-04) -->
+    <StageHomeBar v-if="MACE && PAGES_ON && s.mode.value === 'hand' && !inLesson && !s.replay.value && s.play.value === 'emu'" />
     <!-- data-stage-table: スイッチ siteLook の時はここが外枠 1 枚の卓 (中の枠は外して仕切りの絵、U-49 の 3。styles/site-look.css) -->
     <div data-stage-table>
     <!-- 再生モード -->
