@@ -140,11 +140,14 @@ describe("エンジンの決まり (設計図の番号)", () => {
   });
 
   it("E-88a: 回して数える表 (錬金) は、付く候補を「数字のある物」か「出なかったが付く」の印で全部持つ。どちらにも無いのは本当に付かない物だけ", () => {
-    // グラスピングメイル: 重み 1 の MOD (E-13) は 1,500 回では出ないことが多い。それでも付く候補なので印に入る
-    const mail = freshItem(data, "Grasping Mail", 82);
-    const h = heldOdds(data, mail, "alchemy", [])!;
-    const pool = [...mail.cls.pools.normal.prefixes, ...mail.cls.pools.normal.suffixes];
-    for (const id of pool) expect(h.byMod.has(id) || !!h.unseen?.has(id), `グラスピングメイルの ${id}`).toBe(true);
+    // 元はグラスピングメイル (オーナー 11-12) だが、E-18c で新品が MOD なしのレアになり錬金を打てない。
+    // 白からある創生の樹の首飾り (Absent Amulet、E-18c の外) で見る: 重みのごく小さい MOD は決まった回数では出ないことが多い。それでも付く候補なので印に入る
+    const amu = freshItem(data, "Absent Amulet", 82);
+    expect(amu.rarity).toBe("normal");
+    const h = heldOdds(data, amu, "alchemy", [])!;
+    expect(h, "Absent Amulet の錬金の表").toBeTruthy();
+    const pool = [...amu.cls.pools.normal.prefixes, ...amu.cls.pools.normal.suffixes];
+    for (const id of pool) expect(h.byMod.has(id) || !!h.unseen?.has(id), `Absent Amulet の ${id}`).toBe(true);
     expect(h.unseen?.size ?? 0).toBeGreaterThan(0);
     for (const [id, tiers] of h.unseen!) {
       const m = data.mods.get(id)!;
