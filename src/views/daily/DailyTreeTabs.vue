@@ -51,8 +51,11 @@ const addFromCopy = (): void => { copyOpen.value = false; emit("add"); };
     <button v-for="c in choices" :key="c.i" type="button" role="tab" class="g-tab forge-tab" :class="c.i === cur ? 'on' : ''" :aria-selected="c.i === cur" :aria-label="name(c.i)" :data-forge-tab="c.i" @click="emit('go', c.i)">
       <!-- (D-40c ②「鍛冶場の火」) 大きな刻印の数字 + 小さく「ツリー」。読み上げは aria-label の「ツリー①」 -->
       <b class="dn" aria-hidden="true">{{ c.i + 1 }}</b><span class="dl" aria-hidden="true">{{ tr("ツリー", "Tree") }}</span>
-      <small v-if="!c.started" class="forge-tab-sub">{{ tr("始め方の前", "Not started") }}</small>
-      <small v-else-if="c.ok" class="forge-tab-sub forge-tab-ok" data-forge-tab-ok>{{ tr("✓ 最終チェック済み", "✓ Checked") }}</small>
+      <!-- (D-40c ⑥) 小さな字の欄はいつも 2 つの字の長い方の幅 (疑似要素の見えない字) = 100 人回して「✓ 最終チェック済み」が出てもタブの幅が変わらず、＋・写す が横へ動かない -->
+      <span class="forge-tab-subs" :data-w1="tr('始め方の前', 'Not started')" :data-w2="tr('✓ 最終チェック済み', '✓ Checked')">
+        <small v-if="!c.started" class="forge-tab-sub">{{ tr("始め方の前", "Not started") }}</small>
+        <small v-else-if="c.ok" class="forge-tab-sub forge-tab-ok" data-forge-tab-ok>{{ tr("✓ 最終チェック済み", "✓ Checked") }}</small>
+      </span>
     </button>
     <!-- (D-40c ⑤) ＋ でツリーを増やす。刻印の数字と同じ大きさ -->
     <button v-if="canAdd" type="button" class="forge-add" data-forge-add :aria-label="tr('ツリーを増やす', 'Add a tree')" :title="tr(`ツリーを増やす (${TREE_MAX} 本まで)`, `Add a tree (up to ${TREE_MAX})`)" @click="emit('add')"><b aria-hidden="true">＋</b></button>
@@ -82,4 +85,9 @@ const addFromCopy = (): void => { copyOpen.value = false; emit("add"); };
 .forge-tab-sub { font-size: 11px; opacity: 0.65; }
 .forge-tab-ok { color: var(--skin-title); opacity: 0.9; }
 .forge-tab.on .forge-tab-sub { color: inherit; opacity: 0.8; } /* 今のタブは金の地なので字は地の色に合わせる */
+/* (D-40c ⑥) 字の欄の幅を取っておく: 見える字と 2 つの見えない字を同じ升に重ねる (字の大きさは共有の .forge-tab-sub と同じ) */
+.forge-tab-subs { display: inline-grid; align-self: start; font-size: 12px; line-height: 1.25; letter-spacing: 0.02em; }
+.forge-tab-subs > *, .forge-tab-subs::before, .forge-tab-subs::after { grid-area: 1 / 1; white-space: nowrap; }
+.forge-tab-subs::before { content: attr(data-w1); visibility: hidden; }
+.forge-tab-subs::after { content: attr(data-w2); visibility: hidden; }
 </style>
