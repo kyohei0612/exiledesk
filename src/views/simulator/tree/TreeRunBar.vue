@@ -32,10 +32,19 @@ async function renewThen(run: boolean, few = false): Promise<void> {
   try {
     const d = await useTree().renewOld();
     if (!d || !run) return;
-    // 組み直すと穴チェックが自動で回る (S-70)。済むまで待ち、合格なら回す・穴があれば穴の一覧
+    // 組み直した木で最終チェックを回し (押した時だけ回る = 11-01 の後は自動で回らない。前はここで自動を待ち 60 秒で諦め、本番の作りで回せなかった、recipe C6)、
+    // 済むまで待って、合格なら回す・穴があれば穴の一覧。整理で未設定が出たらそこで止める (光る箱へ寄る、run A5)
     const ok = await new Promise<boolean>((done) => {
       const t0 = setTimeout(() => { stop(); done(false); }, 60_000);
-      const stop = watch(() => `${props.test.busy}|${props.test.passed}`, () => { if (props.test.busy) return; clearTimeout(t0); queueMicrotask(() => stop()); done(props.test.passed); });
+      // ran = 最終チェックが一度回った (回る前の「不合格」で止めない)。sorted = 整理が一度走った (組み直した直後の整理前の未設定で止めない)
+      let ran = false, sorted = false;
+      const stop = watch(() => `${props.test.busy}|${props.test.passed}|${props.tidy?.step}|${props.tidy?.busy}`, () => {
+        if (props.tidy?.busy) { sorted = true; return; }
+        if (props.test.busy) { ran = true; return; }
+        if (!props.test.passed && !ran && !(sorted && props.tidy?.step === "unset")) return;
+        clearTimeout(t0); queueMicrotask(() => stop()); done(props.test.passed);
+      });
+      emit("test");
     });
     if (ok) emit("run", few); else emit("holesOn");
   } finally { renewing.value = false; }
