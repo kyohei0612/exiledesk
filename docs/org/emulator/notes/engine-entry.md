@@ -86,3 +86,8 @@ interface ItemTextResult {
 - 文: fillModText・jaUniqueText・tagLabel / 乱数: mulberry32
 
 入口は `export *` を使わない (ワーカーを重くしない)。名前を足す・形を変える時はシミュ・チュートリアル・解析君に知らせる。
+
+## MOD の入れ替わりを読んで戻す (2026-12-04、シミュ部長の頼み = box G20。mod-swap.ts、E-113)
+- `sameStageMod(a, b)` → 同じ MOD か (側・modId・段。値・フラクチャーの印は比べない)。画面で modId を自前で比べる代わりにこれを呼ぶ。
+- `modSwapsOf(before, after)` → `{ added, removed, swaps }`。added = after で入った MOD、removed = 消えた MOD、swaps = `ModSwap { to, from }[]` (同じ側・同じ modId の段の差し替えを先に、残りは同じ側の並び順で組む)。
+- `undoModSwaps(item, swaps)` → item の中の to と同じ MOD を from へ戻した品 (位置そのまま、フラクチャーの印は item の物。from がもう他の所に有れば戻さない)。

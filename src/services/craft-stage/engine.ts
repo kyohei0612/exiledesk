@@ -173,3 +173,6 @@ export { qualityLabelOf } from "../htc/quality";
 export { boostedMod } from "./stage-core";
 export { shownTags, TAG_STYLE } from "./mod-list";
 export { SHARDS_PER_ORB } from "./apply-act";
+// 2 つの品の MOD の入れ替わりを読んで元へ戻す (E-113、木の削減の箱の見本の戻し = シミュの box G20、12-04)
+export type { ModSwap } from "./mod-swap";
+export { sameStageMod, modSwapsOf, undoModSwaps } from "./mod-swap";

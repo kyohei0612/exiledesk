@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 129 (印 118・口 11・表 0)。印のある行 118・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 130 (印 118・口 12・表 0)。印のある行 119・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -134,6 +134,7 @@
 | E-110 | 口 | — |
 | E-111 | 口 | — |
 | E-112 | 印 | src/views/simulator/tree/use-goal-shown.ts:it2・src/views/simulator/tree/use-goal-shown.ts:b |
+| E-113 | 口 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/mod-swap.ts:(頭) |
 | E-95 | 印 | src/services/craft-stage/mod-list.ts:GROUP_JA・src/views/simulator/tree/tree-attach.ts:(頭) |
 | E-96 | 印 | src/services/htc/quality.ts:rawValue・src/services/simulator/paste/item-text.ts:spread |
 | E-96b | 印 | src/components/for-share/item/base-values.ts:shownModText |
