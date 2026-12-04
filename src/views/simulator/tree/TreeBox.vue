@@ -16,7 +16,8 @@ import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model
 import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag";
 import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surface";
-import { lvLook } from "./tree-whittle-marks";
+import { lvLook, whittleTieN } from "./tree-whittle-marks";
+import { smallTag } from "./tree-row-tags";
 import type { BandView } from "./use-tree-bands";
 import { bandsInto } from "../../../services/simulator/tree/tree-band";
 import { boxHeadOf, halfHitBox, OUT_LOOK, rarityName, splitWhenText, sureFracText } from "./tree-names";
@@ -179,6 +180,8 @@ const hitCss = computed(() => {
 });
 /** 帯の上の字 (組の名前と次の削減で消える物、11-10 案 ③ の見本と同じ) */
 const BAND_TXT: Record<string, [string, string, string, string]> = { lo: ["▼ 低い", "▼ Lower", "外れが消える", "miss goes"], eq: ["＝ 同じ", "= Same", "半々で消える", "50/50"], hi: ["▲ 高い", "▲ Higher", "狙いが消える", "keeper goes"] };
+/** (box G16b、スイッチ whittleTieAll) 帯の下の字: ＝ の組で同じ MOD レベルの物が 3 つ以上なら「1/n で消える」(字は小札の表)、ほかは BAND_TXT */
+const bandSub = (x: BandView): string => { const n = x.lv === "eq" && s.data.value ? whittleTieN(s.data.value, sd.doc.value, x.id) : 0; return n ? smallTag("whittleGoneShare", { n }).text : tr(BAND_TXT[x.lv]![2], BAND_TXT[x.lv]![3]); };
 /** スタートの形は印で決まる (10-23 オーナー): フラクチャーの印 (✦ の候補)・＋の MOD・1 行目の文 */
 // フラクチャー前から (start.from four) は印があっても白から始まるので、スタートの箱には印も＋の MOD も出さない (10-24 夜オーナー)
 const marks = computed(() => (startsFractured(sd.doc.value) ? fractureMarks(sd.doc.value) : []));
@@ -328,7 +331,7 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
       :class="[quiet && !bandOn ? 'pointer-events-none' : '', x.selected ? 'ring-2 ring-amber-200' : '']" :style="{ borderColor: `rgba(${lvLook(x.lv).rgb},0.75)`, background: `linear-gradient(rgba(${lvLook(x.lv).rgb},0.12), rgba(${lvLook(x.lv).rgb},0.12)), #15110c` }"
       :title="`${tr(lvLook(x.lv).tja, lvLook(x.lv).ten)} — ${x.hand ?? tr('未設定 (押して次に打つ手を選ぶ)', 'Unset (click to choose the next craft)')}`" @pointerdown.stop="(!quiet || bandOn) && emit('band', x.id, $event)" @click.stop>
       <span class="truncate rounded-sm text-center font-bold text-black" :style="{ background: `rgb(${lvLook(x.lv).rgb})` }">{{ tr(BAND_TXT[x.lv]![0], BAND_TXT[x.lv]![1]) }}</span>
-      <span class="truncate text-center text-white/70">{{ tr(BAND_TXT[x.lv]![2], BAND_TXT[x.lv]![3]) }}</span>
+      <span class="truncate text-center text-white/70">{{ bandSub(x) }}</span>
       <!-- 手は帯の下の札 (絵と名前、11-11 オーナー「どこに何打って…一ミリも分からん」)。帯の中は未設定の時だけ -->
       <span v-if="!x.hand" data-tree-band-hand class="truncate text-center font-bold text-rose-300">{{ tr("未設定 ＋", "Unset +") }}</span>
       <span v-if="x.issue" data-tree-band-issue class="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white">!</span>

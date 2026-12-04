@@ -14,6 +14,7 @@ import { headBands } from "../../../services/simulator/tree/tree-band";
 import { frameHandOf, whittleCompare } from "../../../services/simulator/tree/tree-whittle-scene";
 import { tr } from "../../../i18n/lang";
 import { flag } from "../../../web/release-flags";
+import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { classed, missTag, smallAfter, smallTag } from "./tree-row-tags"; import { SMALL_TAGS } from "../../../services/simulator/tree/tree-box-table"; // 行の札は表 1 枚 (S-33n9)
 
 /** (box G16、スイッチ whittleGone) 比べる相手の行の札 = 次の削減でその MOD がどうなるか (枠の組ごと。字は小札の表 tree-box-table の SMALL_TAGS) */
@@ -57,9 +58,28 @@ export function lvRowTags(data: PatchData, doc: TreeDoc, id: string, item: Stage
   }
   // (box G16b、スイッチ whittleTieAll、オーナー 12-04「比べるが1つしかないからややこしい…比べるを2こ出す案がいい」) 比べる相手は 1 つに絞らず、
   // 一番低い MOD レベルの残したい MOD 全部 (プレ・サフィを問わず) に札。削減は同じレベルの中から 1 つを消す (E-33) ので、外れも同じレベルなら数に入れ、3 つ以上は「1/n で消える」
-  const lv = whittleLevel(want), isMiss = (m: StageMod): boolean => isMissMod(m, miss, item);
-  const ties = loose.filter((m) => !isMiss(m) && whittleLevel(m) === lv), n = ties.length + loose.filter((m) => isMiss(m) && whittleLevel(m) === lv).length;
+  const { ties, n } = tiesOf(loose, want, (m) => isMissMod(m, miss, item));
   const tagOf = (): RowTag => (c === "lo" ? classed(goneOf(c), "whittleStay") : n > (c === "eq" ? 2 : 1) ? smallTag("whittleGoneShare", { n }) : goneOf(c));
   for (const m of ties) if (out.get(m.modId) === undefined) out.set(m.modId, tagOf()); // 札は行ごとに別の物 (classed の印を行ごとに持つ)
   return out;
+}
+/** 一番低い MOD レベル (want の) の残したい MOD 全部と、外れを含めた同じレベルの数 n (box G16b) */
+function tiesOf(loose: readonly StageMod[], want: StageMod, isMiss: (m: StageMod) => boolean): { ties: StageMod[]; n: number } {
+  const lv = whittleLevel(want), same = loose.filter((m) => whittleLevel(m) === lv);
+  return { ties: same.filter((m) => !isMiss(m)), n: same.length };
+}
+/**
+ * (box G16b、スイッチ whittleTieAll、オーナー 12-04「アで」) 帯の「＝ 同じ」の下の字の数: 枠の箱 id の見本で、一番低い MOD レベルの物 (外れを含む) の数。
+ * 3 つ以上なら帯は「1/n で消える」、それ以外 (2 つ・数えられない・スイッチ OFF) は 0 = 今の「半々で消える」
+ */
+export function whittleTieN(data: PatchData, doc: TreeDoc, id: string): number {
+  if (!flag("whittleTieAll") || lvPart(doc.boxes[id]?.junkKey) !== "eq") return 0;
+  const item = sampleOf(data, doc, id, 1).item;
+  const f = frameOfDoc(data, doc).frames.get(id), aimed = f && !f.note ? f.aimed : sampleAimed(data, doc, id, 1), { miss, side } = whittleCompare(data, doc, frameHandOf(doc, id), aimed, item);
+  const loose = [...item.prefixes, ...item.suffixes].filter((m) => !m.fractured && (!side || m.side === side));
+  const isMiss = (m: StageMod): boolean => isMissMod(m, miss, item);
+  const want = loose.filter((m) => !isMiss(m)).reduce<StageMod | undefined>((a, m) => (!a || whittleLevel(m) < whittleLevel(a) ? m : a), undefined);
+  if (!want || !loose.some(isMiss)) return 0;
+  const { n } = tiesOf(loose, want, isMiss);
+  return n > 2 ? n : 0;
 }
