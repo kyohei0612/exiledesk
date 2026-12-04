@@ -14,6 +14,7 @@ import { idealHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
 import { mateData, mateKeys } from "./tree-mates";
+import { flag, type Flag } from "../../../web/release-flags";
 
 
 /**
@@ -51,6 +52,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   const cmp = treeOrder(d), inside = new Set([...out.values()].flatMap((f) => f.mids.filter((id) => id !== f.head)));
   const byRow = new Map<string, TreeBox[]>();
   if (!stackOn()) return;
+  const sibOnly = flag("stackSibOnly" as Flag); // 表 release-flags-list.ts への 1 行はデザインの持ち物 (ブラックに頼んだ)
   // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 end A3・削減の帯の頭に入る枠 S-65c ⑫) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった。
   // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
   const unseen = new Set([...idealHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);
@@ -83,7 +85,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
       if (ids.length < 2) continue;
       const done = (id: string): boolean => subtree(d, id).some((x) => d.boxes[x]?.done === "main");
       // 開くのは一番左の枠。完成の印を持つ列は畳まない (11-20 オーナー「2A」)
-      const keep = ids[0]!, cols = ids.filter((id) => id !== keep && !done(id));
+      const keep = ids[0]!, cols = ids.filter((id) => id !== keep && !done(id) && !(sibOnly && oddCousin(d, id, keep, keys)));
       if (!cols.length) continue;
       // 帯の頭の箱を重ねる時は、帯の中のほかの枠 (描かない箱) の下も一緒にしまう (帯の頭の後ろに入るので、枠の手の札と結果だけが残らない)
       const mids = cols.flatMap((id) => [id, ...headBands(d, id).map((x) => x.id).filter((x) => x !== id)]).flatMap((id) => subtree(d, id));
@@ -91,6 +93,23 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
       out.set(cols[0]!, { head: cols[0]!, mids, stops: [], steps: cols.length, tucked: [], kind: "same", cols, keep, stack: true });
     }
   }
+}
+
+const undecided = (d: TreeDoc, id: string): boolean => { const b = d.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
+/**
+ * (view D10、スイッチ stackSibOnly) 重ねから外すいとこの列: 親が左の枠と違い、かつ表と違って列の下に未設定 (手の無い箱) がある。
+ * 表と違う = 列の手の段が左の枠より浅い、または未設定の箱の写しの相手 (同じ mateKeys の左の枠の下の箱) に手がある。
+ * 品の違い (未発現の有無) で表の手が写らない箱が未設定のまま裏に入った (要望 ea0d6afb・e5cb3f11、オーナー 12-04「いとこにかんしての箱だけだせばいい」)。
+ * 手が決まって表と同じいとこ・兄弟 (手の無い兄弟どうしも) は今までどおり重ねる。写しの組 (mateKeys) は変えない
+ */
+function oddCousin(d: TreeDoc, id: string, keep: string, keys: ReadonlyMap<string, string | null> | null): boolean {
+  if (d.boxes[id]?.parent === d.boxes[keep]?.parent) return false;
+  const holes = subtree(d, id).filter((x) => undecided(d, x));
+  if (!holes.length) return false;
+  if (handLevels(d, id, true).length < handLevels(d, keep, true).length) return true;
+  if (!keys) return false;
+  const front = subtree(d, keep);
+  return holes.some((u) => { const k = keys.get(u); return k != null && front.some((x) => keys.get(x) === k && !!d.boxes[x]?.hand); });
 }
 
 /** (④) 兄弟の畳みを使うか (スイッチ foldFracChaos の間。チュートリアルのコースの中は畳まない = 画面が setStackOff で渡す) */

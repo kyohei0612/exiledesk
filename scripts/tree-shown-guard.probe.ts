@@ -13,7 +13,7 @@ import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
 import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
-import { isConfirm, isUnset, backOf } from "../src/services/simulator/tree/tree-confirm";
+import { isConfirm, isUnset, backOf, deferHiddenConfirm } from "../src/services/simulator/tree/tree-confirm";
 import { idealHidden } from "../src/services/simulator/tree/tree-ideal-hide";
 import { stripHidden } from "../src/services/simulator/tree/tree-strip-fold";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
@@ -44,7 +44,7 @@ it("知らせが指す箱は画面で行ける", async () => {
       const saved = await savedOf(path);
       if (!saved) { rows.push({ name, error: "読めない" }); continue; }
       const doc = rebuildTree(data, saved);
-      const issues = checkTree(data, doc);
+      const issues = deferHiddenConfirm(doc, checkTree(data, doc)); // 画面と同じ: レーンに未設定がある間は隠す外れを指す要確認を出さない (run B12、スイッチ stackSibOnly)
       const ih = idealHidden(doc), hid = stripHidden(doc);
       const step = (id: string): number => { let n = 0; for (let b = doc.boxes[id]; b; b = doc.boxes[b.parent ?? ""]) n++; return n; };
       const bad = new Set<string>();

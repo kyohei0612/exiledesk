@@ -9,6 +9,7 @@ import { blocksRun, type CheckIssue } from "./tree-check";
 import type { TreeDoc } from "./tree-model";
 import { MATCH, RESTART } from "./tree-shape";
 import { flag, type Flag } from "../../../web/release-flags";
+import { idealHidden } from "./tree-ideal-hide";
 
 /** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス・品質の無い 2 周目が触媒のお告げで止まる ↩ = catBack、S-60f 11-28) */
 const KINDS = new Set<string>(["loop", "noDone", "noAimSwap", "catBack"]);
@@ -42,6 +43,31 @@ export const backOf = (doc: TreeDoc, id: string): string[] => {
   if (!b?.back || b.back === MATCH) return [];
   return [b.back === RESTART ? "start" : b.back];
 };
+
+/**
+ * (sim-rules-run B12、スイッチ stackSibOnly、オーナー 12-04「ア」) 理想手のレーンに描いた未設定がある間は、完成まで隠す外れ (layout C11) を指す要確認を出さない
+ * = 「未設定 n 個・次へ」で先に未設定を埋めさせる (埋めると外れが出て、その時に要確認が出て直せる)。指す = 箱・先の未設定の箱 (unsetAt) が隠す外れ、
+ * または輪・完成に着かない道 (loop・noDone) の先 (下と ↩ の行き先) の手の無い箱が隠す外れ。要望 ea0d6afb・e5cb3f11 (いとこの重ねを開いた後)
+ */
+export function deferHiddenConfirm(doc: TreeDoc, issues: readonly CheckIssue[]): CheckIssue[] {
+  if (!flag("stackSibOnly" as Flag)) return [...issues];
+  const ih = idealHidden(doc);
+  if (!ih.size || !issues.some((x) => isUnset(x) && !ih.has(x.boxId))) return [...issues];
+  const open = (id: string): boolean => { const b = doc.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
+  const behind = (x: CheckIssue): boolean => {
+    if (ih.has(x.boxId) || (x.unsetAt && ih.has(x.unsetAt))) return true;
+    if (x.kind !== "loop" && x.kind !== "noDone") return false;
+    const seen = new Set<string>([x.boxId]), q = [...(doc.boxes[x.boxId]?.outs ?? []), ...backOf(doc, x.boxId)];
+    while (q.length) {
+      const id = q.shift()!; if (seen.has(id)) continue; seen.add(id);
+      const b = doc.boxes[id]; if (!b) continue;
+      if (open(id)) { if (ih.has(id)) return true; continue; }
+      q.push(...b.outs, ...backOf(doc, id));
+    }
+    return false;
+  };
+  return issues.filter((x) => !(isConfirm(x) && behind(x)));
+}
 
 /** 要確認の知らせを輪・道ごとにまとめる (上の段から、同じ段は左から) */
 export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null | undefined, nameOf: (key: string) => string = (k) => nameOfKey(k, null)): ConfirmGroup[] {

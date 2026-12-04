@@ -11,7 +11,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { track } from "../../../utils/track";
 import { pathKeysOf } from "../../../services/simulator/tree/tree-recipe-v1";
 import { tr } from "../../../i18n/lang";
-import { confirmGroups, isConfirm } from "../../../services/simulator/tree/tree-confirm";
+import { confirmGroups, deferHiddenConfirm, isConfirm } from "../../../services/simulator/tree/tree-confirm";
 import { unsetIds } from "../../../services/simulator/tree/tree-unset";
 
 /** 精査で回した 30 人 (key = その時の道の形) */
@@ -109,7 +109,7 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
     try {
       lastRun = null;
       const price = priced?.();
-      const now = [...(await checkTreeAsync(d, doc.value, price, (run) => { if (price) lastRun = { key, startCost: price.startCost, run }; })), ...orphanIssues(doc.value)];
+      const now = [...deferHiddenConfirm(doc.value, await checkTreeAsync(d, doc.value, price, (run) => { if (price) lastRun = { key, startCost: price.startCost, run }; })), ...orphanIssues(doc.value)];
       issues.value = now;
       // 合格 (100 人回せる) を止めるのは未設定 (知らせ 7 種類も、end A8)。数えは帯・鍵と同じ tree-unset 1 つ
       if (!unsetIds(doc.value, now).length && key === routeKey.value) passedKey.value = key; // 要確認 (スイッチ stopConfirm で移した止まりも) は直すまで合格にしない (confirmLeft)
