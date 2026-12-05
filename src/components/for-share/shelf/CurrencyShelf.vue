@@ -164,7 +164,7 @@ const usableAll = computed(() => {
 });
 const usableCount = computed(() => usableAll.value.reduce((a, x) => a + x.keys.length, 0));
 /**
- * 節が丸ごと消えた訳 (スイッチ shelfWhy、U-13・S-30c): 棚に載る物が全部打てない時だけ「エッセンス: 理由」を 1 行。理由はエンジンの useReason、多い物を 1 つ。
+ * 節が丸ごと消えた訳 (スイッチ shelfWhy、U-13): 棚に載る物が全部打てない時だけ「エッセンス: 理由」を 1 行。理由はエンジンの useReason、多い物を 1 つ。
  * 詰まり「ブリーチの後の箱でエッセンスの列が丸ごと消え、訳が画面に出ない」
  */
 const shelfWhy = computed(() => {
