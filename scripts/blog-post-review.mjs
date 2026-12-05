@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * blog-post-review.mjs — 人の記事を出す・隠す・戻す (設計図 docs/spec/post.md P-34、⑦ P-93 = 台本。鍵の口を増やさない Y-91)。
+ * blog-post-review.mjs — 人の記事を出す・隠す・戻す (設計図 docs/spec/post.md P-34 = 台本。鍵の口を増やさない Y-91)。
  *   node scripts/blog-post-review.mjs <id> show                … 状態を見るだけ (読み)
  *   node scripts/blog-post-review.mjs <id> publish             … 出す: 出した版 (pub_*) ← 最新 (title / md / html)・published・直し待ちを解く・使っていない画像を消す
  *   node scripts/blog-post-review.mjs <id> hide "訳"           … 隠す: hidden・訳を why に "hidden:<訳>" (本人の画面に出る)。本文は残す (P-35)

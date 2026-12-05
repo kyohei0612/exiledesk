@@ -103,7 +103,7 @@ export const linkCount = (md: string): number => [...md.matchAll(/(?<!!)\[[^\]]*
 export const imageCount = (md: string): number => [...md.matchAll(/!\[[^\]]*\]\(i\/\d+\)/g)].length;
 
 /**
- * 人の md → HTML (プレビュー・書く画面に入れる、P-22・P-97)。img は i/<n> → 画面の場所。
+ * 人の md → HTML (プレビュー・書く画面に入れる、P-22)。img は i/<n> → 画面の場所。
  * blogHtml の 4 つ目 { ugc: true } はジン部長が足す (P-20・P-21)。足すまでは今の blogHtml が読む (余る引数は無視される)
  */
 export function postHtml(md: string, img: (n: number) => string, lang: "ja" | "en"): string {
