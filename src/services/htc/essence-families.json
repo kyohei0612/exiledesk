@@ -1,0 +1,68 @@
+{
+  "note": "エッセンス・パーフェクトエッセンス・合金の MOD の系統をクライアントの Mods の Families に合わせる (E-11a)。scripts/build-essence-families-from-client.mjs が作る、手で書かない",
+  "families": {
+    "Bows/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ],
+    "Crossbows/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ],
+    "Gloves_dex_int/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "Gloves_dex/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "Gloves_int/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "Gloves_str_dex/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "Gloves_str_int/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "Gloves_str/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "OneHand_Maces/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ],
+    "Quarterstaves/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ],
+    "Rings/PerfectEssence_IncreasedCastSpeed": [
+      "IncreasedCastSpeed",
+      "IncreasedAttackSpeed"
+    ],
+    "Spears/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ],
+    "Talismans/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ],
+    "TwoHand_Maces/PerfectEssence_Strength": [
+      "Strength",
+      "Dexterity",
+      "Intelligence"
+    ]
+  }
+}
