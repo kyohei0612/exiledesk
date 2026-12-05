@@ -26,7 +26,7 @@ import { BLOG_GONE, BLOG_MOVED } from "../server/web/gone.js";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, process.argv[2] ?? "dist-web");
 const SITE = "https://exiledesk.com";
-// AdSense のコード。審査中はこの自動ページには置かない (2026-10-27 模擬審査 docs/org/analytics/notes/2026-10-27-adsense-mock-review.md:
+// AdSense のコード。審査中はこの自動ページには置かない (Y-22、2026-10-27 模擬審査 docs/org/analytics/notes/2026-10-27-adsense-mock-review.md:
 // ゲームのデータ・借り物の一覧に広告のコードが付いていると「有用性の低いコンテンツ」に見られやすい)。審査が通ったら true に戻す (docs/org/analytics/todo.md)
 const ADS_ON_AUTO_PAGES = false;
 // ベースのページを作るか (2026-10-31 false、Y-84)。false の時は前の作りの残り (出力先の bases/・en/bases/) も消して、置き場に上げない

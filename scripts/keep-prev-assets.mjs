@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * keep-prev-assets.mjs — 本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (2026-10-25、最終チェック長。案は docs/org/design/notes/2026-10-23-keep-prev-assets.md)
- * 開いたままのタブ・出した直後に Cloudflare が返す古い web.html (40 秒ほど古い版と新しい版が入れ替わりで返る) が前の版の塊を取っても 404 にならない。
+ * Y-33・Y-104: 開いたままのタブ・出した直後に Cloudflare が返す古い web.html (40 秒ほど古い版と新しい版が入れ替わりで返る) が前の版の塊を取っても 404 にならない。
  * 残すのは 1 つ前の版の自分の分だけ (その版が残していたさらに前の分は落とす = 膨らまない)。自分の分の一覧は node_modules/.cache/ (git にも配る物にも入らない)。
  * 一覧が無い時 (初回・出す端末が替わった時) は今ある assets/ を全部前の版と見る。OUT が空なら何も残らない (今までと同じ)。
  *   node scripts/keep-prev-assets.mjs save <OUT> <名前>      … vite build の前 (vite が OUT を空にするので退避)

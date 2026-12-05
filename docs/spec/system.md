@@ -44,7 +44,7 @@
   - 有効。出どころ: オーナー 10-09「サーバー重くならない仕組みで」、棚卸し docs/org/analytics/notes/2026-10-25-request-inventory.md (操作で Worker への取り物が増えない)。確かめ: Y-100。
 - **Y-02 置き場は D1 1 つと KV 1 つ、新しい物は D1**: 新しく持つデータ (記録・シェア・表) は D1 `exiledesk-logs` に表を足す。KV は今ある物のまま増やさない。
   - 有効。出どころ: オーナー (メモ analytics-logs「KV は絶対に増やさない」)、10-11 KV の一覧で無料枠の 9 割 (forget.ts)。確かめ: server/live/migrations と wrangler.jsonc の kv_namespaces が 1 つ、コードを読む。
-- **Y-03 Web だけ、アプリは凍結**: 更新するのは Web だけ (G-07)。アプリの物 (src-tauri・アプリの部品と state・`services/simulator/htc/` ほか) は消さず死蔵の洗い出しにも数えない。Web からは import しない。
+- **Y-03 Web だけ、アプリは凍結**: 〔口〕 更新するのは Web だけ (G-07)。アプリの物 (src-tauri・アプリの部品と state・`services/simulator/htc/` ほか) は消さず死蔵の洗い出しにも数えない。Web からは import しない。
   - 有効。出どころ: オーナー 10-16・10-23 (メモ feedback-web-only-for-now)。確かめ: コードを読む (Web の入口から `services/simulator/htc/` への import が無い)。
 - **Y-04 持ち主は owners.txt が正**: どのファイルを誰が直すかは `docs/org/owners.txt` (`node scripts/owner-of.mjs <パス>`)。地図・README と食い違えば owners.txt。server/ はサーバー管理人、ページの入口は デザイン部長、エンジンは ジン部長 (G-06)。
   - 有効。出どころ: docs/org/dev/README.md の地図 (10-21〜23)。確かめ: `node scripts/owner-of.mjs --check <部> <パス…>`。
@@ -65,7 +65,7 @@
   - 有効。出どころ: オーナー 10-13 (ベースのページ)・10-22 (ブログ)・10-25 (コスメ)、各台本の頭。確かめ: `pnpm build:web` 後の dist-web。
 - **Y-16 外から来る URL の形は変えない**: 外に出た URL の形 (`/?base=<英語名>`・`?lang=`・`?nolog=`・`#recipe=`・`/r/<id>`・`/s/<id>`・`web.exiledesk.workers.dev`) は約束として残す。古い長い `#recipe=` もそのまま開く。`workers_dev: true` を消さない。
   - 有効。出どころ: 10-11 (workers.dev を切って 404 になった、server/web/wrangler.jsonc)、10-26 (recipe-share.js)。確かめ: 本番で古い形の URL を開く。
-- **Y-17 ジェムコラプトは Web に出さない**: Web 版からジェムコラプトの入口 (スイッチ gemCorrupt・`?page=gem-corrupt`・track の `mode:gem-corrupt`・Web 専用の `GemCorruptWebPanel.vue`・`web-materials.ts`) を外す。開発版にも出さない。アプリと共有のコード (`views/gem-corrupt/` のアプリが使う物・gem-watch) は消さずに残し、Web から読まれないだけにする (Y-03)。
+- **Y-17 ジェムコラプトは Web に出さない**: 〔口〕 (外した入口は無い物なので札を付ける所が無い) Web 版からジェムコラプトの入口 (スイッチ gemCorrupt・`?page=gem-corrupt`・track の `mode:gem-corrupt`・Web 専用の `GemCorruptWebPanel.vue`・`web-materials.ts`) を外す。開発版にも出さない。アプリと共有のコード (`views/gem-corrupt/` のアプリが使う物・gem-watch) は消さずに残し、Web から読まれないだけにする (Y-03)。
   - 有効。出どころ: オーナー 10-28「ジェムコラ一旦コードからも非表示でおｋかなり先になる」(経緯は記録の紙)。確かめ: `grep -rn "gem-corrupt\|gemCorrupt" src/web src/views/craft-stage` が 0、Web の入口から `views/gem-corrupt/` への import が無い。
 
 ### C. 広告の枠

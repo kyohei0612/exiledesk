@@ -1,6 +1,6 @@
 // 相場の控え (2026-10-10 オーナー「一番ダメなのはサーバーにアクセスできなくなる事」)。
 // Web 版を出すたびに今の相場を dist-web/market-fallback.json に置く。画面と同じ静的なファイルの置き場 (数えられない・上限なし) なので、
-// サーバー (exiledesk-live) が無料枠を使い切ったり落ちたりしても、値段だけはこれで出せる (出した時点の値段)。失敗してもビルドは止めない
+// サーバー (exiledesk-live) が無料枠を使い切ったり落ちたりしても、値段だけはこれで出せる (出した時点の値段、Y-41・Y-103。読む側は src/web/boot.ts)。失敗してもビルドは止めない
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 

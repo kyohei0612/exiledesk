@@ -151,7 +151,7 @@ for (const lang of ["ja", "en"]) {
 
 /** 横長のバナーの枠 (AdSense が通るまで本番は空、開発版は見本の箱)。ボタン・リンクから離す (上下 48px) */
 const adBanner = (l) => (DEV ? `<aside class="adbn dev">${L[l].ad} · 728 × 90 / 320 × 100</aside>` : `<aside class="adbn"></aside>`);
-/** 長い記事 (見出し 4 つ以上) は真ん中の見出しの前にもう 1 つ */
+/** 長い記事 (見出し 4 つ以上) は真ん中の見出しの前にもう 1 つ (Y-24) */
 function withMidAd(html, lang) {
   const at = [...html.matchAll(/<h2>/g)].map((m) => m.index);
   if (at.length < 4) return html;

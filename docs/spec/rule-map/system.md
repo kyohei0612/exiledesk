@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 81 (印 65・口 16・表 0)。印のある行 50・**紙だけ (印なのにコードの印が無い) 20**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 81 (印 63・口 18・表 0)。印のある行 56・**紙だけ (印なのにコードの印が無い) 12**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | Y-01 | 口 | server/web/recipe-card.js:(頭) |
 | Y-02 | 印 | server/live/src/types.ts:Env |
-| Y-03 | 印 | — |
+| Y-03 | 口 | — |
 | Y-04 | 印 | — |
 | Y-10 | 印 | — |
 | Y-11 | 口 | — |
@@ -22,13 +22,13 @@
 | Y-14 | 印 | — |
 | Y-15 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-16 | 印 | server/web/recipe-share.js:to |
-| Y-17 | 印 | — |
+| Y-17 | 口 | — |
 | Y-20 | 印 | — |
 | Y-21 | 印 | — |
-| Y-22 | 印 | — |
+| Y-22 | 印 | scripts/build-seo-pages.mjs:ADS_ON_AUTO_PAGES |
 | Y-22b | 口 | — |
 | Y-23 | 印 | — |
-| Y-24 | 印 | — |
+| Y-24 | 印 | scripts/build-blog-pages.mjs:withMidAd |
 | Y-25 | 口 | — |
 | Y-26 | 印 | scripts/build-blog-pages.mjs:page・src/utils/ads.ts:ADS_LIVE |
 | Y-27 | 印 | src/components/for-share/ModeTabs.vue:EXTRA・src/web/WebApp.vue:textPage |
@@ -36,12 +36,12 @@
 | Y-31 | 印 | scripts/check-www-redirect.mjs:(頭) |
 | Y-32 | 印 | server/web/limits.js:WEB_LIMITS・server/web/og-card.js:SPAM_CODE・server/web/og-card.js:now・server/web/recipe-share.js:ID |
 | Y-32b | 印 | — |
-| Y-33 | 印 | — |
+| Y-33 | 印 | scripts/keep-prev-assets.mjs:(頭) |
 | Y-34 | 印 | — |
 | Y-35 | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-card.js:(頭)・server/web/recipe-card.js:MAX_MODS・server/web/recipe-share.js:(頭)・server/web/recipe-share.js:ID ほか 2 |
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
 | Y-40 | 印 | server/live/src/index.ts:one |
-| Y-41 | 印 | — |
+| Y-41 | 印 | scripts/build-market-fallback.mjs:(頭) |
 | Y-42 | 印 | server/live/src/index.ts:scheduled |
 | Y-43 | 印 | server/live/src/feedback-images.ts:MAX_IMAGES・server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:MAX_CONTEXT・server/live/src/feedback.ts:REPLY_DAYS・server/live/src/gates.ts:Num |
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
@@ -89,13 +89,13 @@
 | Y-100 | 印 | server/live/src/daily/live.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭)・src/web/force-update.ts:(頭) |
 | Y-101 | 印 | server/web/move-gate.js:(頭) |
 | Y-102 | 印 | scripts/preview-prod.mjs:(頭)・server/live/src/index.ts:handle |
-| Y-103 | 印 | — |
-| Y-104 | 印 | — |
+| Y-103 | 印 | scripts/build-market-fallback.mjs:(頭) |
+| Y-104 | 印 | scripts/keep-prev-assets.mjs:(頭) |
 | Y-105 | 印 | — |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-Y-03・Y-04・Y-10・Y-12・Y-13・Y-14・Y-17・Y-20・Y-21・Y-22・Y-23・Y-24・Y-32b・Y-33・Y-34・Y-41・Y-80・Y-103・Y-104・Y-105
+Y-04・Y-10・Y-12・Y-13・Y-14・Y-20・Y-21・Y-23・Y-32b・Y-34・Y-80・Y-105
 
 ## コードだけ (紙に無い行の名前)
 
