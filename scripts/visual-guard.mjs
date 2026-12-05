@@ -16,9 +16,9 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { homedir } from "node:os";
 import { openChrome, sleep } from "./sim-watch/cdp.mjs";
 import { bundleEntry } from "./_bundle-ts.mjs";
+import { markWhy } from "./_marks.mjs";
 import { atPrep, judge, measureExpr } from "./visual-guard-measure.mjs";
 import { EMU_PREPS, SIM_WIN_PREPS, prepEmu2, prepSimWin } from "./visual-guard-emu.mjs";
 
@@ -29,7 +29,6 @@ const ORIGIN = (args.find((a) => /^https?:\/\//.test(a)) ?? "http://localhost:14
 const LOG = resolve(ROOT, "progress/visual-guard-run.log");
 const SNAP = resolve(ROOT, "progress/owner-snaps/visual-guard");
 const SHAPE = resolve(ROOT, "scripts/visual-guard.shape.json");
-const OK_MARK = resolve(homedir(), ".claude/exiledesk-hooks-ok");
 const t0 = Date.now();
 const TAG = opt("--tag") ? `[${opt("--tag")}] ` : "";
 const log = (s) => { const line = `${new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19)} ${TAG}${s} (${Math.round((Date.now() - t0) / 1000)} 秒)`; appendFileSync(LOG, `${line}\n`); console.log(line); };
@@ -322,7 +321,7 @@ for (const [w, h, mobile] of ALL_W) {
 // --- 形の控え ---
 if (args.includes("--shape-write")) {
   if (units) log("形の控え: 書かない (--units は一部の場面だけなので、全部を 1 本で回す時に書く)");
-  else if (!existsSync(OK_MARK)) log("形の控え: 書かない (G-48 の印が無い = オーナーの OK の後にブラックが置く)");
+  else if (markWhy("hooks")) log(`形の控え: 書かない (G-48 の印が使えない = オーナーの OK の後にブラックが引用を入れて置く G-38b: ${markWhy("hooks")})`);
   else { writeFileSync(SHAPE, `${JSON.stringify(shape, null, 1)}\n`); log("形の控え: 書き直した"); }
 } else if (existsSync(SHAPE)) {
   const base = JSON.parse(readFileSync(SHAPE, "utf8"));

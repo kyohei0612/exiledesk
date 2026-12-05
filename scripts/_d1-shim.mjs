@@ -9,6 +9,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { d1WriteGate, isRemoteWrite } from "./_marks.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LIVE = join(ROOT, "server/live");
@@ -84,8 +85,12 @@ function wranglerJs() {
   return hit;
 }
 
-/** wrangler を 1 回。shell を通さず node で直に起こす (値の引用で崩れない) */
+/**
+ * wrangler を 1 回。shell を通さず node で直に起こす (値の引用で崩れない)。
+ * 本番の D1・KV の書く口はここ 1 か所 (Y-96): 書き換え (--remote の SELECT 以外・--file・kv put / delete) は日課でなければ印が要る (_marks.mjs)
+ */
 export function wrangler(args) {
+  if (isRemoteWrite(args)) d1WriteGate(`本番への書き込み (wrangler ${args.slice(0, 2).join(" ")})`);
   const r = spawnSync(process.execPath, [wranglerJs(), ...args], { cwd: LIVE, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, WRANGLER_SEND_METRICS: "false", FORCE_COLOR: "0" } });
   if (r.status !== 0) throw new Error(`wrangler ${args.slice(0, 3).join(" ")}: ${(r.stderr || r.stdout || "").trim().split("\n").slice(-4).join(" / ").slice(0, 400)}`);
   return r.stdout;

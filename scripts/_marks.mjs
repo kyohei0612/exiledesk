@@ -1,0 +1,87 @@
+/**
+ * _marks.mjs — オーナーの OK の印 (~/.claude/exiledesk-<名前>-ok) を台本から見る口と、本番の D1・KV の書き換えの 2 段 (設計図 Y-96・G-38b、12-05)
+ *   markWhy(name)  … 印が使えなければその訳、使えれば null。使える = ある・置いてから 2 時間以内・中に「引用: <オーナーの言葉>」の行がある。
+ *                    引用が会話の記録のオーナーの発言にあるかは、印を置く時にフック (.claude/hooks/marks.cjs) が照らす。台本は形と期限だけ見る
+ *   d1Routine()    … 今の回しが日課 (予定のタスクの形) ならその名前、でなければ null
+ *   d1WriteGate()  … 本番の D1・KV に書く前に呼ぶ。日課なら通し、それ以外は印 exiledesk-d1-ok が無ければ投げる
+ * 日課 = ① daily-roll.mjs --d1 のその日の分 (--day を付けないか、付けても既定の日。--redo・--redo-restore・--after・--reject-box・--verify は除く)
+ *        ② daily-fetch-home.mjs (引数なし = 日曜の週の取得、--more = daily-roll の取り直し)  ③ post-ai-review.mjs の昨日か今日の分
+ */
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, join } from "node:path";
+
+/** 印の期限 (Y-96・G-38b)。印のファイルの時刻から */
+export const MARK_TTL_MS = 2 * 3600e3;
+export const markPath = (name) => join(homedir(), ".claude", `exiledesk-${name}-ok`);
+/** 印の中の引用の行 (「引用: …」、全角のコロンも可) */
+export const quoteOf = (text) => (/^\s*引用\s*[:：]\s*(\S.*?)\s*$/m.exec(String(text)) || [])[1] || null;
+
+export function markWhy(name, now = Date.now()) {
+  const p = markPath(name);
+  if (!existsSync(p)) return `印 ${p} が無い`;
+  const age = now - statSync(p).mtimeMs;
+  if (age > MARK_TTL_MS) return `印 ${p} は ${Math.round(age / 60e3)} 分前に置いた物 (期限 2 時間)。オーナーの言葉を引いて置き直す`;
+  if (!quoteOf(readFileSync(p, "utf8"))) return `印 ${p} に「引用: <オーナーの言葉>」の行が無い (touch の空の印は使えない、G-38b)`;
+  return null;
+}
+
+const JST = 9 * 3600e3, H16 = 16 * 3600e3, DAY = 86400e3;
+/** daily-roll.mjs の既定の組む日 (D-59): 4:00〜16:00 JST なら次の日、16:00〜翌 4:00 なら今の日 */
+export function rollDefaultDay(now = Date.now()) {
+  const curNo = Math.floor((now + JST - H16) / DAY);
+  const sinceStart = (now + JST - H16) % DAY;
+  return new Date((sinceStart >= 12 * 3600e3 ? curNo + 1 : curNo) * DAY).toISOString().slice(0, 10);
+}
+const jstDay = (now, back = 0) => new Date(now + JST - back * DAY).toISOString().slice(0, 10);
+
+/** 日課の形か (Y-96 の 1 段目)。引数は知っている物だけ (知らない引数が 1 つでもあれば日課でない) */
+export function d1Routine(argv = process.argv, now = Date.now()) {
+  const script = basename(String(argv[1] || "")).toLowerCase();
+  const a = argv.slice(2);
+  const only = (ok) => a.every((x) => ok.includes(x));
+  if (script === "daily-roll.mjs") {
+    const at = a.indexOf("--day");
+    const rest = at >= 0 ? a.filter((_, i) => i !== at && i !== at + 1) : a;
+    if (!rest.includes("--d1") || !rest.every((x) => ["--d1", "--week-only", "--no-more", "--dry"].includes(x))) return null;
+    if (at >= 0 && a[at + 1] !== rollDefaultDay(now)) return null;
+    return "daily-roll --d1 (その日の分)";
+  }
+  if (script === "daily-fetch-home.mjs" && only(["--more"])) return "daily-fetch-home (週の取得・取り直し)";
+  if (script === "post-ai-review.mjs") {
+    const days = a.filter((x) => x !== "--dry");
+    if (days.length <= 1 && (!days.length || [jstDay(now, 1), jstDay(now)].includes(days[0]))) return "post-ai-review (昨日・今日の日報)";
+  }
+  return null;
+}
+
+/** 本番の D1・KV に書く前の確かめ (Y-96)。日課でなく印も使えなければ投げる (何も書かずに止まる) */
+export function d1WriteGate(what = "本番の D1・KV への書き込み") {
+  if (d1Routine()) return;
+  const why = markWhy("d1");
+  if (why) throw new Error(`${what}を止めた (Y-96): 日課 (予定のタスクの daily-roll --d1 その日の分・daily-fetch-home・post-ai-review の昨日今日) でない回しは、オーナーの言葉の後にブラックが置く印が要る — ${why}`);
+}
+
+/** wrangler の引数が本番の D1・KV の書き換えか (読み = SELECT・PRAGMA の読み・kv get / list は false)。_d1-shim の wrangler() が使う */
+export function isRemoteWrite(args) {
+  const a = args.map(String);
+  const has = (f) => a.includes(f);
+  if (a[0] === "d1" && a[1] === "execute") {
+    if (!has("--remote")) return false;
+    const ci = a.indexOf("--command");
+    if (has("--file")) return true;
+    return ci < 0 || !readOnlySql(a[ci + 1] || "");
+  }
+  if (a[0] === "d1" && a[1] === "migrations") return a[2] === "apply" && has("--remote");
+  if (a[0] === "d1" && a[1] === "time-travel") return a[2] === "restore";
+  if (a[0] === "d1") return ["delete", "create"].includes(a[1]);
+  if (a[0] === "kv") return ["put", "delete"].includes(a[2]) && !has("--local");
+  return false;
+}
+
+/** 読むだけの SQL か: どの文も SELECT・EXPLAIN・WITH・PRAGMA (= の無い物) で、'…' の外に書きの語が無い */
+export function readOnlySql(sql) {
+  const bare = String(sql).replace(/'(?:[^']|'')*'/g, "''");
+  if (/\b(INSERT|UPDATE|DELETE|REPLACE|UPSERT|CREATE|DROP|ALTER|VACUUM|ATTACH|DETACH|REINDEX)\b/i.test(bare)) return false;
+  return bare.split(";").map((s) => s.trim()).filter(Boolean).every((s) => /^(SELECT|EXPLAIN|WITH)\b/i.test(s) || (/^PRAGMA\b/i.test(s) && !s.includes("=")));
+}

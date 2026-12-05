@@ -14,10 +14,10 @@
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
+import { markWhy } from "./_marks.mjs";
 import { COMPARES, RELEASE_MARKS } from "./pre-deploy-table.mjs";
 import { prevRelease, screenScope } from "./visual-guard-scope.mjs";
 
@@ -74,7 +74,7 @@ if (args.includes("--check")) {
   try { head = execFileSync("git", ["-C", ROOT, "show", `HEAD:${TBL}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }); } catch { /* 表がまだ無い */ }
   const was = tolOf(head), now = tolOf(readFileSync(resolve(ROOT, TBL), "utf8"));
   const moved = Object.keys(was).filter((k) => now[k] !== was[k]).map((k) => `${k} ${was[k]} → ${now[k] ?? "消した"}`);
-  if (moved.length && !existsSync(resolve(homedir(), ".claude/exiledesk-hooks-ok"))) stops.push(`見た目の見張りの許しを変えた・決まりを消した (${moved.join("・")})。G-48 の印 (オーナーの OK の後にブラックが置く) が要る`);
+  if (moved.length && markWhy("hooks")) stops.push(`見た目の見張りの許しを変えた・決まりを消した (${moved.join("・")})。G-48 の印 (オーナーの OK の後にブラックが引用を入れて置く、G-38b) が要る: ${markWhy("hooks")}`);
   const ids = new Set();
   for (const c of COMPARES) {
     if (ids.has(c.id)) stops.push(`比べの表: id が重なっている ${c.id}`);

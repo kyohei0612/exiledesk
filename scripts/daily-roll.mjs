@@ -26,6 +26,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { longValue, remoteD1, remoteKv } from "./_d1-shim.mjs";
+import { rollDefaultDay } from "./_marks.mjs";
 
 const BASE = process.env.EXILEDESK_LIVE_BASE ?? "https://exiledesk-live.exiledesk.workers.dev";
 const KEY = process.env.EXILEDESK_LIVE_KEY;
@@ -41,14 +42,11 @@ if (!KEY && !D1) {
   process.exit(1);
 }
 
-const JST = 9 * 3600e3, H16 = 16 * 3600e3, DAY = 86400e3;
 const now = Date.now();
-const curNo = Math.floor((now + JST - H16) / DAY);
-const sinceStart = (now + JST - H16) % DAY;
 // 4:00〜16:00 JST (= 今の日の後ろ半分、朝 9:00 の回) なら次の日を、16:00〜翌 4:00 (遅れて回した時) なら今の日を組む (D-59)。
-// 11-23 まで境目が 14:00 (15:00 に回していた名残) のままで、9:00 の回が今の日を組んで「書く物は無い」で終わった
-const NEXT_FROM = 12 * 3600e3; // 16:00 からの時間。12 時間 = 翌 4:00
-const target = dayArg && /^\d{4}-\d{2}-\d{2}$/.test(dayArg) ? dayArg : new Date((sinceStart >= NEXT_FROM ? curNo + 1 : curNo) * DAY).toISOString().slice(0, 10);
+// 11-23 まで境目が 14:00 (15:00 に回していた名残) のままで、9:00 の回が今の日を組んで「書く物は無い」で終わった。
+// 既定の日は _marks.mjs の 1 か所 (本番の書き換えの 2 段 Y-96 も「その日の分」をこの日で見る)
+const target = dayArg && /^\d{4}-\d{2}-\d{2}$/.test(dayArg) ? dayArg : rollDefaultDay(now);
 
 const headers = { "x-exiledesk-key": KEY, "content-type": "application/json" };
 const R = D1 ? await bundleEntry("server/live/src/daily/roll.ts") : null;

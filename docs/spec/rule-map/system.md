@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 80 (印 64・口 16・表 0)。印のある行 47・**紙だけ (印なのにコードの印が無い) 20**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 81 (印 65・口 16・表 0)。印のある行 48・**紙だけ (印なのにコードの印が無い) 20**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -85,6 +85,7 @@
 | Y-94 | 印 | server/live/src/daily/nick.ts:NICK_PER_HOUR・server/live/src/daily/routes.ts:dailyRoute・server/live/src/gates.ts:Num・server/live/src/gates.ts:Route・server/web/limits.js:WEB_LIMITS ほか 1 |
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
+| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 2 |
 | Y-100 | 印 | server/live/src/daily/live.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭)・src/web/force-update.ts:(頭) |
 | Y-101 | 印 | server/web/move-gate.js:(頭) |
 | Y-102 | 印 | scripts/preview-prod.mjs:(頭)・server/live/src/index.ts:handle |

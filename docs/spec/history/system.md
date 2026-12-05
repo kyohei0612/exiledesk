@@ -72,3 +72,9 @@
 
 ## Y-20 広告の枠は読み物の面だけ (12-04)
 - 前は「広告ありきで作る: クラフト台は右の列、クラフト台以外のページは両脇の縦長」。コード (WebApp.vue の textPage) は操作の画面に枠を置いていなかった。オーナー 12-04「ア」= コードが正 → 読み物の面だけに言い直した (文の案はデザイン部長、エミュの M-04 も同じ日に言い直し、ブラック 263)
+
+## Y-96 本番の D1・KV の書き換えは 2 段 (12-05)
+- 前は本番の D1・KV の書き換えがフックの外だった (フックは d1・kv を読みとして通し、`_d1-shim` の書きと `post-ai-review` の wrangler 直呼びは誰でも回せた)。印 (G-48・出し) も「オーナーが言った」を AI が判断して touch で置いていた
+- オーナー 12-05「穴の案 機械管理完璧にしたいから揉んで欲しい 2 回くらい」→ 2 回揉んだ案 v3.1 の 5 (D1/KV 2 段)・6 (印に引用) に「作ろう」「たてて」。毎日の予定のタスク (daily-roll --d1・daily-fetch-home・post-ai-review) は止めない事が前提
+- 書き手の洗い出し (12-05、サーバー管理人): shim の書き (writeSql・run・batch) を使う = daily-roll --d1・daily-fetch-home・_daily-recount-frac / -veil・_daily-redo (daily-roll --redo)・daily-reset-one。wrangler を直に = post-ai-review (ai_review)。読むだけ = daily-live・daily-views・daily-box-src・pull-logs・pull-server-notes・compare-prod-local・preview-prod (手元へ写す)・dev-daily-api (手元)。手で打つ = Y-53 の止めの INSERT・要望の返事 `kv key put fbr:` (R-20)
+- 残る穴 (Y-96 の外): 新しく書いた台本が wrangler.js を直に起こす (案 v3.1 の 3「動かす時に止める」で見る)・`wrangler dev --remote` の口に POST (G-60 のサーバーの印)・鍵の要る口 (Y-90 で鍵を持たない)

@@ -323,6 +323,8 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
   - 有効 (11-22 に server/live を本番へ出した、版 6f396ce6)。出どころ: オーナー 11-22 (spec-fix-decisions.md のその他 2)。確かめ: 手元の wrangler dev で 61 回目から 429 と普段の遊び (nick→start→live→submit) が 200、本番で /daily/mine・/daily.json が 200 (本番の 429 は叩いていない。共有 progress/server2.md)。
 - **Y-95 秘密でない設定は書いてよい**: 〔口〕 アカウント id・Web Analytics のサイト・Discord のサーバー id・KV / D1 の id は秘密ではなく wrangler.jsonc の vars に書く。
   - 有効。出どころ: server/live/wrangler.jsonc の説明。確かめ: —。
+- **Y-96 本番の D1・KV の書き換えは 2 段 (12-05)**: 日課 = 予定のタスクの形 (① `daily-roll.mjs --d1` のその日の分 = `--day` 無しか既定の日、`--redo`・`--redo-restore`・`--after`・`--reject-box`・`--verify` は除く ② `daily-fetch-home.mjs` (引数なし・`--more`) ③ `post-ai-review.mjs` の昨日・今日の分) はそのまま通す。それ以外 (`_daily-recount-*`・`daily-roll --redo`・`daily-reset-one`・Y-53 の止めの INSERT・`wrangler d1 execute --remote` の SELECT と読む PRAGMA 以外と `--file`・`d1 migrations apply --remote`・`kv key put / delete` など) はオーナーの言葉の後にブラックが置く印 `~/.claude/exiledesk-d1-ok` が要る (中に「引用: <オーナーの言葉>」の行、置いてから 2 時間まで。引用は置く時にフックが会話の記録と照らす)。台本の中の確かめは書く口 1 か所 = `scripts/_d1-shim.mjs` の `wrangler()` (と直に書く `post-ai-review.mjs`)、見分けは `scripts/_marks.mjs`。打つコマンドはフック (`marks.cjs` の d1Block) が見る。要望の返事 `fbr:` の put (R-20) は出しの印でも通す。手元の D1 (`--local`・`EXILEDESK_D1_LOCAL`) と読みは見ない
+  - 有効。出どころ: オーナー 12-05「作ろう」(穴の案 v3.1 の 5、経緯は history)。確かめ: `scripts/_marks.mjs` の d1Routine・isRemoteWrite、予定の道は `node scripts/daily-roll.mjs --d1 --dry`。
 
 ## ④ 表示の決まり
 

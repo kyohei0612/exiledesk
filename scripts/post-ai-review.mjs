@@ -12,6 +12,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { d1WriteGate } from "./_marks.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LIVE = resolve(ROOT, "server/live");
@@ -75,6 +76,8 @@ else {
   const dir = mkdtempSync(join(tmpdir(), "ai-review-"));
   const f = join(dir, "put.sql");
   const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
+  // 本番の D1 に書く前の確かめ (Y-96): 昨日・今日の分 (予定のタスク) は通し、ほかの日は印が要る
+  d1WriteGate("日報の置き直し (D1 ai_review)");
   writeFileSync(f, `INSERT OR REPLACE INTO ai_review (day, chunks, at, sent, posted_at) VALUES (${lit(day)}, ${lit(JSON.stringify(chunks))}, ${Date.now()}, 0, NULL);\n`);
   try { wr(["d1", "execute", "exiledesk-logs", "--remote", "--file", f, "-y"]); } finally { rmSync(dir, { recursive: true, force: true }); }
   console.log(`D1 に置いた`);
