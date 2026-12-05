@@ -94,7 +94,7 @@ function gateBlock(cmd, hooksOk) {
   const bare = String(cmd).replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
   if (/\bgit\b[^;&|\n]*\bcommit\b[^;&|\n]*(\s--no-verify\b|\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$))/.test(bare))
     return "commit の --no-verify (-n) は使わない。git の pre-commit の見張り (.githooks/pre-commit、G-46) が止めたなら、出た文のとおりに直す";
-  if (/\bcore\.hooksPath\b/i.test(bare) && !hooksOk) return "git の見張りの場所 core.hooksPath (.githooks、G-46) は変えない・外さない。要る時はブラックへ (印 hooks、G-48)";
+  if (/\bgit\b(?:\s+-C\s+\S+)?\s+(?:config\b(?![^;&|\n]*--get)[^;&|\n]*|-c\s+)core\.hooksPath\b/i.test(bare) && !hooksOk) return "git の見張りの場所 core.hooksPath (.githooks、G-46) は変えない・外さない。要る時はブラックへ (印 hooks、G-48)";
   return null;
 }
 
