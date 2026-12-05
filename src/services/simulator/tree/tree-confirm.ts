@@ -45,12 +45,11 @@ export const backOf = (doc: TreeDoc, id: string): string[] => {
 };
 
 /**
- * (sim-rules-run B12、スイッチ stackSibOnly、オーナー 12-04「ア」) 理想手のレーンに描いた未設定がある間は、完成まで隠す外れ (layout C11) を指す要確認を出さない
+ * (sim-rules-run B12、オーナー 12-04「ア」、0.1.874 で本番) 理想手のレーンに描いた未設定がある間は、完成まで隠す外れ (layout C11) を指す要確認を出さない
  * = 「未設定 n 個・次へ」で先に未設定を埋めさせる (埋めると外れが出て、その時に要確認が出て直せる)。指す = 箱・先の未設定の箱 (unsetAt) が隠す外れ、
  * または輪・完成に着かない道 (loop・noDone) の先 (下と ↩ の行き先) の手の無い箱が隠す外れ。要望 ea0d6afb・e5cb3f11 (いとこの重ねを開いた後)
  */
 export function deferHiddenConfirm(doc: TreeDoc, issues: readonly CheckIssue[]): CheckIssue[] {
-  if (!flag("stackSibOnly")) return [...issues];
   const ih = idealHidden(doc);
   if (!ih.size || !issues.some((x) => isUnset(x) && !ih.has(x.boxId))) return [...issues];
   const open = (id: string): boolean => { const b = doc.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };

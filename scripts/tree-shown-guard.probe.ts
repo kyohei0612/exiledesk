@@ -4,6 +4,7 @@
  *  ① 知らせが指す箱 (要確認の「この先の未設定」は先の箱 unsetAt) が、完成を押すまで隠す外れ (idealHidden) = 人が開けない所
  *  ② 輪・届かない (要確認) の先 (下と ↩ の行き先) にある手の無い箱が隠す外れ = 直す箱が描かれず、未設定にも数えられない (今回の穴)
  *  ③ 指す先が畳み・重ねの裏 (開けば出る) なのに、文が「展開」を言わない = 直す所が見えない
+ *  ④ 完成ありでレーンに未設定が残るのに、その箱が全部畳み・重ねの裏 = 隠す外れ (C11) がずっと出ない (12-05 に消した逃げ道の代わりの見張り)
  * 呼ぶのは scripts/tree-shown-guard.mjs。木 SG_TREES (; 区切り)、答え SG_OUT (JSON)
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,12 +17,17 @@ import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { isConfirm, isUnset, backOf, deferHiddenConfirm } from "../src/services/simulator/tree/tree-confirm";
 import { idealHidden } from "../src/services/simulator/tree/tree-ideal-hide";
 import { setMateData } from "../src/services/simulator/tree/tree-mates";
+import { lanePath } from "../src/services/simulator/tree/tree-ideal-first";
 import { stripHidden } from "../src/services/simulator/tree/tree-strip-fold";
+import { craftStage } from "../src/state/craft-stage";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
 
 (globalThis as { requestAnimationFrame?: (f: () => void) => unknown }).requestAnimationFrame ??= (f) => setTimeout(f, 0);
 const data = loadPatch();
 setMateData(() => data); // 重ねを画面と同じ鍵 (mateKeys) で組む (use-tree-surface と同じ。無いと siblingKey で組み、view D10 の写しの相手を見ない)
+// 手を置く (applyPick・judgeOf) は画面と同じく読み込んだデータを craftStage から読む (tree-reopen-guard.probe と同じ)。
+// 前は空で、組み直しが中身の同じ箱へ ↩ せず、画面に無い未設定を数えていた (12-05、今の出題の hard p03: 台本は裏の未設定 6・画面は 0)
+craftStage.data.value = data;
 
 /** 置き場のファイル 1 つから保存の形 (tree-reopen-guard.probe と同じ読み: 要望の控え code・#recipe= の URL・デイリーの { recipe }・要望の JSON) */
 async function savedOf(path: string): Promise<TreeDoc | null> {
@@ -46,7 +52,7 @@ it("知らせが指す箱は画面で行ける", async () => {
       const saved = await savedOf(path);
       if (!saved) { rows.push({ name, error: "読めない" }); continue; }
       const doc = rebuildTree(data, saved);
-      const issues = deferHiddenConfirm(doc, checkTree(data, doc)); // 画面と同じ: レーンに未設定がある間は隠す外れを指す要確認を出さない (run B12、スイッチ stackSibOnly)
+      const issues = deferHiddenConfirm(doc, checkTree(data, doc)); // 画面と同じ: レーンに未設定がある間は隠す外れを指す要確認を出さない (run B12)
       const ih = idealHidden(doc), hid = stripHidden(doc);
       const step = (id: string): number => { let n = 0; for (let b = doc.boxes[id]; b; b = doc.boxes[b.parent ?? ""]) n++; return n; };
       const bad = new Set<string>();
@@ -70,6 +76,9 @@ it("知らせが指す箱は画面で行ける", async () => {
           for (const to of backOf(doc, x.boxId)) if (undecided(doc, to) && hid.has(to) && !ih.has(to)) bad.add(`③ 要確認 (loop, ${x.boxId}) の ↩ の先 ${to} は畳み・重ねの裏の手の無い箱なのに、文が「抜けられない」のまま`);
         }
       }
+      // ④ (layout C11、12-05 逃げ道を消した代わり) 完成ありでレーンに未設定が残るのに、その箱が全部描かれない (畳み・重ねの裏) = 隠す外れがずっと出ず、置く所も見えない
+      const rest = lanePath(doc)?.order ?? [];
+      if (Object.values(doc.boxes).some((b) => b.done === "main") && rest.length && rest.every((id) => hid.has(id))) bad.add(`④ 完成ありでレーンの未設定 ${rest.map((id) => `${step(id)} 段目の ${id}`).join("・")} が全部描かれず、隠す外れ ${ih.size} 箱が出ない`);
       rows.push({ name, boxes: Object.keys(doc.boxes).length, unset: issues.filter(isUnset).length, confirm: issues.filter(isConfirm).length, bad: [...bad] });
     } catch (e) { rows.push({ name, error: String((e as Error)?.stack ?? e).slice(0, 300) }); }
   }

@@ -14,7 +14,6 @@ import { idealHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
 import { mateData, mateKeys } from "./tree-mates";
-import { flag } from "../../../web/release-flags";
 
 
 /**
@@ -52,7 +51,6 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   const cmp = treeOrder(d), inside = new Set([...out.values()].flatMap((f) => f.mids.filter((id) => id !== f.head)));
   const byRow = new Map<string, TreeBox[]>();
   if (!stackOn()) return;
-  const sibOnly = flag("stackSibOnly");
   // (⑤、スイッチ stackHiddenSkip) 描かない箱 (完成まで隠す外れの箱 end A3・削減の帯の頭に入る枠 S-65c ⑫) は重ねない。左の枠になると親の手から描かない箱へ線が足され、手の札ごと出なかった。
   // 帯の枠は帯の頭が自分の箱として描かないので、左の枠にすると後ろのカードだけが空の枠 ×1 で出て、重ねた枠の手の札が帯から離れた所にはぐれた (11-23 戦争屋の弓の 14 段目)
   const unseen = new Set([...idealHidden(d), ...Object.values(d.boxes).filter((b) => bandAway(d, b)).map((b) => b.id)]);
@@ -85,7 +83,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
       if (ids.length < 2) continue;
       const done = (id: string): boolean => subtree(d, id).some((x) => d.boxes[x]?.done === "main");
       // 開くのは一番左の枠。完成の印を持つ列は畳まない (11-20 オーナー「2A」)
-      const keep = ids[0]!, cols = ids.filter((id) => id !== keep && !done(id) && !(sibOnly && oddCol(d, id, keep, keys)));
+      const keep = ids[0]!, cols = ids.filter((id) => id !== keep && !done(id) && !oddCol(d, id, keep, keys));
       if (!cols.length) continue;
       // 帯の頭の箱を重ねる時は、帯の中のほかの枠 (描かない箱) の下も一緒にしまう (帯の頭の後ろに入るので、枠の手の札と結果だけが残らない)
       const mids = cols.flatMap((id) => [id, ...headBands(d, id).map((x) => x.id).filter((x) => x !== id)]).flatMap((id) => subtree(d, id));
@@ -97,7 +95,7 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
 
 const undecided = (d: TreeDoc, id: string): boolean => { const b = d.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
 /**
- * (view D10、スイッチ stackSibOnly、オーナー 12-04「ア」= 案 C) 重ねから外す列: 表 (左の枠) で決まっているのに裏の列だけ未設定 (手の無い箱) がある。兄弟もいとこも同じ。
+ * (view D10、オーナー 12-04「ア」= 案 C、0.1.874 で本番) 重ねから外す列: 表 (左の枠) で決まっているのに裏の列だけ未設定 (手の無い箱) がある。兄弟もいとこも同じ。
  * 決まっている = 列の手の段が左の枠より浅い、または未設定の箱の写しの相手 (同じ mateKeys の左の枠の下の箱) に手・完成・↩・分かれ目がある、または相手が無い。
  * 品の違い (未発現の有無・狙っていない MOD) で表の手・自動の完成 / ↩ が裏に付かず、表に ＋ が出ないまま未設定が裏に入った (要望 ea0d6afb・e5cb3f11、オーナー 12-04「いとこにかんしての箱だけだせばいい」)。
  * 表も同じ位置が未設定の列 (表に ＋ が出て置けば写る) と、手が決まって表と同じ列は今までどおり重ねる。写しの組 (mateKeys) は変えない
