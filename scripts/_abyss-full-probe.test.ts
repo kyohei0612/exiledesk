@@ -9,7 +9,7 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { checkTree, blocksRun } from "../src/services/simulator/tree/tree-check";
 import { frameIssues } from "../src/services/simulator/tree/tree-frame-check";
 import { frameOfDoc } from "../src/services/simulator/tree/tree-frame";
@@ -28,7 +28,7 @@ it("frameMix の箱の読み", async () => {
     const src = migrateTreeDoc(p.t)!.doc;
     const dbg: Record<string, unknown> = {};
     (globalThis as unknown as { __mixDbg?: (o: string, x: unknown) => void }).__mixDbg = (o, x) => { dbg[o] = x; };
-    const doc = rebuildTree(data, src);
+    const doc = openTree(data, src, { copies: "none" });
     const issues = checkTree(data, doc);
     const txt = (m: { modId: string; tierIndex?: number; side?: string; fractured?: boolean; unrevealed?: unknown }) => `${m.side?.[0] ?? ""}:${m.modId}${m.fractured ? "✦" : ""}${m.unrevealed ? "(未)" : ""}`;
     const itemTxt = (it: { prefixes: Parameters<typeof txt>[0][]; suffixes: Parameters<typeof txt>[0][] }) => [...it.prefixes, ...it.suffixes].map(txt).join(" , ");

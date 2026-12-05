@@ -12,7 +12,7 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { boxCardOf } from "../src/views/simulator/tree/box-card";
 import { heldTags, type HeldKeep } from "../src/views/simulator/tree/tree-gone-tags";
 import * as verdict from "../src/services/simulator/tree/tree-row-verdict";
@@ -83,7 +83,7 @@ it("行の札の書き出し", async () => {
     try {
       const p = (await unpackJson(code)) as { t?: unknown };
       if (!p?.t) { bad++; continue; }
-      doc = rebuildTree(data, migrateTreeDoc(p.t)!.doc);
+      doc = openTree(data, migrateTreeDoc(p.t)!.doc, { copies: "none" });
     } catch { bad++; continue; }
     const key = `${from.replace(ROOT + "/", "").replace(/\\/g, "/")}#${code.slice(0, 10)}`;
     const t: Record<string, Record<string, string>> = {};

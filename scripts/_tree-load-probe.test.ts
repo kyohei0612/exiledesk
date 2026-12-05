@@ -11,7 +11,7 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson, packJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { frameTree, examplesOf, recipeOf } from "../src/services/simulator/tree/tree-frame";
@@ -84,7 +84,7 @@ it("大きな木の負荷", async () => {
     const p = (await unpackJson(code)) as { t: unknown };
     const saved = migrateTreeDoc(p.t)!.doc;
     say(`- 共有の code ${kb(code)} / 打ち方 ${saved.picks?.length ?? 0} 手 / 写し (built) ${saved.built ? "あり" : "なし"}`);
-    const doc = await profiled("組み直し (開く)", () => rebuildTree(data, saved));
+    const doc = await profiled("組み直し (開く)", () => openTree(data, saved, { copies: "none" }));
     const boxes = Object.keys(doc.boxes).length;
     say(`- 箱 ${boxes} 個 / 木の JSON ${kb(JSON.stringify(doc))}`);
     await profiled("配置 (枠 frameTree)", () => frameTree(data, doc));

@@ -3,18 +3,18 @@
  * 呼ぶのは scripts/tree-reopen-guard.mjs だけ (vitest は TS とデータを読む道具として使う)。
  * 木ごとに: 保存の打ち方を画面と同じ道 (use-tree の edit = 手を 1 つ置く → いずれかの元素をそろえる → 整理 tidyJunk) で 1 手ずつ置いて「手を置いた直後の木」L を作り、
  * L を保存の 4 つの道で開き直した木と比べる:
- *   ① レシピ (recipeOf の写しつき → fromBuilt) ② 組み直し (写し無しの打ち方 → rebuildTree)
- *   ③ 共有 URL (packJson → unpackJson → migrateTreeDoc → rebuildTree) ④ デイリーの提出 (builtZ → fromDailyPast) と控え (提出の打ち方 → rebuildTree)
+ *   ① レシピ (recipeOf の写しつき → fromBuilt) ② 組み直し (写し無しの打ち方 → openTree)
+ *   ③ 共有 URL (packJson → unpackJson → migrateTreeDoc → openTree) ④ デイリーの提出 (builtZ → fromDailyPast) と控え (提出の打ち方 → openTree)。開くのは木を開く口 tree-open-core の openTree (copies "none")
  * 比べる物: 未設定の箱の数 (unsetBoxes)・箱 (道の札ごとの結果・手・行き先 ↩・完成 / 失敗)・箱の題と数 (frameTree の配置)・30 人回しの数 (完成・止まり・失敗)。
  * 結果は RG_OUT の JSON へ。止めるかどうかは呼ぶ側が決める
  */
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
-import { craftStage } from "../src/state/craft-stage";
 import { packJson, unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree, savedPickOf } from "../src/views/simulator/tree/tree-rebuild";
+import { savedPickOf } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree, prepTreeData } from "../src/views/simulator/tree/tree-open-core";
 import { autoDone, clearAutoDone } from "../src/views/simulator/tree/tree-hand-done";
 import { frameTree, recipeOf } from "../src/services/simulator/tree/tree-frame";
 import { runTree } from "../src/services/simulator/tree/tree-run";
@@ -127,7 +127,7 @@ function diffOf(data: PatchData, L: TreeDoc, sL: Map<string, string>, runL: stri
 
 it("tree-reopen-guard", async () => {
   const data = loadPatch();
-  craftStage.data.value = data; // 手を置く (applyPick・整理) は画面と同じく読み込んだデータを craftStage から読む
+  prepTreeData(data); // 手を置く (applyPick・整理) と重ねの鍵を画面と同じデータに (木を開く口 tree-open-core。開き直しの前の「手を置いた直後の木」も同じデータで置く)
   const rows: unknown[] = [];
   for (const path of (process.env.RG_TREES ?? "").split(";").filter(Boolean)) {
     const name = path.replace(/^.*[\\/]/, ""), t0 = performance.now();
@@ -142,13 +142,13 @@ it("tree-reopen-guard", async () => {
       const rec = recipeOf(data, L), bare = (({ built: _b, ...r }) => r)(clone(rec)) as TreeDoc;
       const ways: Record<string, TreeDoc | null> = {};
       ways["レシピ (写し)"] = fromBuilt(clone(rec));
-      ways["組み直し"] = rebuildTree(data, clone(bare));
+      ways["組み直し"] = openTree(data, clone(bare), { copies: "none" });
       const code = await packJson({ v: 2, n: "", t: rec });
       const shared = migrateTreeDoc(((await unpackJson(code)) as { t: unknown }).t)?.doc ?? null;
-      ways["共有 URL"] = shared ? rebuildTree(data, (({ built: _b, ...r }) => r)(shared) as TreeDoc) : null;
+      ways["共有 URL"] = shared ? openTree(data, (({ built: _b, ...r }) => r)(shared) as TreeDoc, { copies: "none" }) : null;
       const b = builtOf(L);
       ways["デイリーの提出の写し"] = b ? await fromDailyPast({ ...clone(bare), dailyPast: { cost: 1, rate: 1 }, builtZ: await packJson(b.doc) }) : null;
-      ways["デイリーの控え (組み直しの 2 回目)"] = ways["組み直し"] ? rebuildTree(data, (({ built: _b, ...r }) => r)(recipeOf(data, ways["組み直し"]!)) as TreeDoc) : null;
+      ways["デイリーの控え (組み直しの 2 回目)"] = ways["組み直し"] ? openTree(data, (({ built: _b, ...r }) => r)(recipeOf(data, ways["組み直し"]!)) as TreeDoc, { copies: "none" }) : null;
       tick("開き直し 5 つ");
       // 同じ中身に開き直した道は比べを 1 回で済ませる (組み直し・共有 URL・控えはたいてい同じ木)
       const seen = new Map<string, string[]>(), jL = JSON.stringify(L.boxes);

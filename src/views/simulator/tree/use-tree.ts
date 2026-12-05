@@ -14,7 +14,7 @@ import { goalRunesOf, placeWithSlots } from "./tree-slot-mods";
 import type { StageItem } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, newTree, startOf, startRarity, type Aim, type StartFrom, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
 import { sameAim } from "../../../services/simulator/tree/tree-hand-core";
-import { openForm } from "./tree-rebuild";
+import { openForm } from "./tree-open-core";
 import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
 import { currentTreeRecipe, currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
 import { tr } from "../../../i18n/lang";

@@ -7,7 +7,7 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { frameTree } from "../src/services/simulator/tree/tree-frame";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { possibleOutsOf } from "../src/services/simulator/tree/tree-outcome";
@@ -20,7 +20,7 @@ it("要望の木の消去", async () => {
   const out: string[] = [];
   out.push(`picks ${JSON.stringify(saved.picks, null, 0)}`);
   out.push(`start ${JSON.stringify(saved.start)} goalFlux ${JSON.stringify((saved as { goalFlux?: unknown }).goalFlux)}`);
-  const doc = rebuildTree(data, saved);
+  const doc = openTree(data, saved, { copies: "none" });
   const fr = frameTree(data, doc);
   const ms = (it: { prefixes: { id?: string; modId?: string; tier?: number; fractured?: boolean; textJa?: string }[]; suffixes: typeof it.prefixes }): string =>
     [...it.prefixes.map((m) => `P:${(m as Record<string, unknown>).textJa ?? m.id}${m.fractured ? "✦" : ""}${(m as Record<string, unknown>).fluxed ? "(flux)" : ""}`), ...it.suffixes.map((m) => `S:${(m as Record<string, unknown>).textJa ?? m.id}${m.fractured ? "✦" : ""}${(m as Record<string, unknown>).fluxed ? "(flux)" : ""}`)].join(" / ");

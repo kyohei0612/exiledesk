@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { fieldKeyOf, itemFieldSig } from "../src/services/simulator/tree/tree-run-field";
 import type { StageItem } from "../src/services/craft-stage/types";
@@ -22,7 +22,7 @@ const N = 10, SEED = 20261125;
 
 const docOf = (name: string): TreeDoc => {
   const raw = JSON.parse((JSON.parse(readFileSync(`${DIR}/${name}.json`, "utf8")) as { recipe: string }).recipe) as Record<string, unknown>;
-  return rebuildTree(data, healRecipeV1(raw));
+  return openTree(data, healRecipeV1(raw), { copies: "none" });
 };
 
 /** 1 人ごとに「場 × 手 #k → すぐ下の箱の結果の場」 */

@@ -8,10 +8,9 @@
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
-import { craftStage } from "../src/state/craft-stage";
+import { openTree, prepTreeData } from "../src/views/simulator/tree/tree-open-core";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { omenBlock, omensAllowedFor, useReason, type PatchData, type StageItem, type StageMod } from "../src/services/craft-stage/engine";
 import { effectOf } from "../src/services/simulator/tree/tree-hands";
 import { aimedOfCard, sampleAimed } from "../src/services/simulator/tree/tree-judge";
@@ -82,14 +81,14 @@ function windowOf(d: PatchData, doc: TreeDoc, boxId: string, it: StageItem, held
 
 it("残したい MOD の既定の ☑ の全手点検", async () => {
   const data = loadPatch();
-  craftStage.data.value = data;
+  prepTreeData(data); // 木を開く口 tree-open-core でデータをそろえる (手を置くデータ・重ねの鍵)
   writeFileSync(LOG, "");
   log("始め");
   const files = readdirSync(DIR).filter((f) => /\.(json|txt)$/.test(f));
   const rows: Record<string, { n: number; ok: number; specEmpty: number; ng: number; notPick: number; ex: string[]; hidden?: number; hex?: string[] }> = {};
   for (const f of files) {
     let doc: TreeDoc | null = null;
-    try { const s = await savedOf(`${DIR}/${f}`); doc = s ? rebuildTree(data, (({ built: _b, ...r }) => r)(s) as TreeDoc) : null; } catch (e) { log(`${f} 開けない ${(e as Error).message.slice(0, 80)}`); continue; }
+    try { const s = await savedOf(`${DIR}/${f}`); doc = s ? openTree(data, (({ built: _b, ...r }) => r)(s) as TreeDoc, { copies: "none" }) : null; } catch (e) { log(`${f} 開けない ${(e as Error).message.slice(0, 80)}`); continue; }
     if (!doc) { log(`${f} 開けない`); continue; }
     const seen = new Set<string>();
     let boxes = 0;

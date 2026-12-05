@@ -1,0 +1,215 @@
+{
+ "note": "tree-shown-guard.mjs の控え (木の名前の指紋 → 箱と手の形・未設定・要確認・描く箱)。書き直しは --write-baseline",
+ "trees": {
+  "074a17aed451": {
+   "shape": "62381f675ef0",
+   "unset": 2,
+   "confirm": 4,
+   "drawn": 69
+  },
+  "0ca96f7beaff": {
+   "shape": "c8a9a10015a7",
+   "unset": 1,
+   "confirm": 1,
+   "drawn": 9
+  },
+  "103588d33504": {
+   "shape": "91dd0b604beb",
+   "unset": 1,
+   "confirm": 1,
+   "drawn": 34
+  },
+  "1237673bcc91": {
+   "shape": "5638d9b41511",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 51
+  },
+  "13c3da5c47e9": {
+   "shape": "3164756785bc",
+   "unset": 22,
+   "confirm": 16,
+   "drawn": 194
+  },
+  "19b685d9ed6b": {
+   "shape": "86827555c89f",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 82
+  },
+  "1f33f8ec5b61": {
+   "shape": "c6f354c0f01f",
+   "unset": 0,
+   "confirm": 0,
+   "drawn": 59
+  },
+  "22167da20524": {
+   "shape": "7b999a896c3b",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 59
+  },
+  "296986a128e5": {
+   "shape": "08c71ef26cf2",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 45
+  },
+  "37f4b6f22a10": {
+   "shape": "9c3574661190",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 36
+  },
+  "3ab103b980c2": {
+   "shape": "ccec3ce589ed",
+   "unset": 3,
+   "confirm": 1,
+   "drawn": 21
+  },
+  "45e858ac31da": {
+   "shape": "6c739af57714",
+   "unset": 2,
+   "confirm": 7,
+   "drawn": 39
+  },
+  "46973944001a": {
+   "shape": "111b48f3844c",
+   "unset": 36,
+   "confirm": 101,
+   "drawn": 228
+  },
+  "583eabfb7934": {
+   "shape": "d9c158eda558",
+   "unset": 3,
+   "confirm": 1,
+   "drawn": 26
+  },
+  "64b628566c3e": {
+   "shape": "1e18d962726d",
+   "unset": 24,
+   "confirm": 14,
+   "drawn": 207
+  },
+  "66157f9d9c8e": {
+   "shape": "9a81d4c31017",
+   "unset": 0,
+   "confirm": 0,
+   "drawn": 27
+  },
+  "66763f14e45d": {
+   "shape": "419a903a62f1",
+   "unset": 2,
+   "confirm": 2,
+   "drawn": 63
+  },
+  "7390b568950d": {
+   "shape": "da57b83923a1",
+   "unset": 2,
+   "confirm": 157,
+   "drawn": 139
+  },
+  "7f9823b2ee76": {
+   "shape": "b4dc112347ed",
+   "unset": 3,
+   "confirm": 0,
+   "drawn": 84
+  },
+  "8a0dca654d8a": {
+   "shape": "d54c2ea60c40",
+   "unset": 3,
+   "confirm": 1,
+   "drawn": 39
+  },
+  "8ec4f107a060": {
+   "shape": "eb0b9893eb07",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 39
+  },
+  "958cb75bb39f": {
+   "shape": "0d37feab4ae7",
+   "unset": 2,
+   "confirm": 4,
+   "drawn": 15
+  },
+  "98daeb247f4d": {
+   "shape": "eb708c5bf219",
+   "unset": 23,
+   "confirm": 25,
+   "drawn": 86
+  },
+  "a12e0c5ccd73": {
+   "shape": "6759af046b08",
+   "unset": 0,
+   "confirm": 0,
+   "drawn": 65
+  },
+  "b41ed69c1728": {
+   "shape": "eda14ca9d970",
+   "unset": 3,
+   "confirm": 1,
+   "drawn": 26
+  },
+  "b586c1d72fb6": {
+   "shape": "9bd21b9f1c95",
+   "unset": 9,
+   "confirm": 8,
+   "drawn": 58
+  },
+  "bb0953c8ca7d": {
+   "shape": "96e79f699822",
+   "unset": 3,
+   "confirm": 0,
+   "drawn": 95
+  },
+  "c19912c6e88c": {
+   "shape": "a8d67dfc1914",
+   "unset": 5,
+   "confirm": 1,
+   "drawn": 169
+  },
+  "c375e2692fee": {
+   "shape": "d44abc655636",
+   "unset": 2,
+   "confirm": 0,
+   "drawn": 174
+  },
+  "c5795dbf8cd6": {
+   "shape": "e5a037a84de2",
+   "unset": 1,
+   "confirm": 0,
+   "drawn": 40
+  },
+  "c79146eb77b7": {
+   "shape": "7bc53956adee",
+   "unset": 1,
+   "confirm": 1,
+   "drawn": 10
+  },
+  "d0d4349b06a1": {
+   "shape": "1c8fc95a257f",
+   "unset": 20,
+   "confirm": 19,
+   "drawn": 87
+  },
+  "dfa0a759fda8": {
+   "shape": "50df6e3682b6",
+   "unset": 0,
+   "confirm": 0,
+   "drawn": 60
+  },
+  "e6edeff68a95": {
+   "shape": "eb0839b2fcff",
+   "unset": 1,
+   "confirm": 1,
+   "drawn": 4
+  },
+  "f61d8f8d0c0c": {
+   "shape": "6457ee946802",
+   "unset": 0,
+   "confirm": 0,
+   "drawn": 63
+  }
+ }
+}

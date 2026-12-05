@@ -10,7 +10,7 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { frameTree, examplesOf, recipeOf } from "../src/services/simulator/tree/tree-frame";
 import { checkTree, unsetIssues } from "../src/services/simulator/tree/tree-check";
 import { runTree } from "../src/services/simulator/tree/tree-run";
@@ -22,6 +22,9 @@ import { placeTree } from "../src/services/simulator/tree/tree-place";
 import { EST_H } from "../src/services/simulator/tree/tree-row-tops";
 import { subtree, type TreeDoc } from "../src/services/simulator/tree/tree-model";
 import type { PatchData } from "../src/services/craft-stage/engine";
+
+// 木を開く口 openTree が手を置くデータ (craftStage.data) を入れると、画面の費用の見張り (use-tree-cost) が動いて requestAnimationFrame を呼ぶ (tree-shown-guard.probe と同じ代わり)
+(globalThis as { requestAnimationFrame?: (f: () => void) => unknown }).requestAnimationFrame ??= (f) => setTimeout(f, 0);
 
 const h = (s: string): string => createHash("sha1").update(s).digest("hex").slice(0, 10);
 /**
@@ -56,7 +59,7 @@ it("tree-open-speed", async () => {
     const t = readFileSync(path, "utf8").trim(), code = /#recipe=([A-Za-z0-9_-]+)/.exec(t)?.[1] ?? t;
     const saved = migrateTreeDoc(((await unpackJson(code)) as { t: unknown }).t)!.doc;
     // 組み直しは 1 回 (2 回目はエンジンの覚えが温まって 4 割ほど速く出る = 画面で開く時の数でない)
-    const t0 = performance.now(), d = rebuildTree(data, saved), rebuildMs = performance.now() - t0;
+    const t0 = performance.now(), d = openTree(data, saved, { copies: "none" }), rebuildMs = performance.now() - t0;
     // 手を決めるたびの整理 (use-tree の edit → tidyJunk、R-06b)。作り直した木で 2 回回す (1 回目は覚えを温める。画面で重いのは同じ木で続けて打つ 2 手目以降)
     const tw = structuredClone(d), u0 = performance.now(); tidyJunk(tw, true, data); const tidy1Ms = performance.now() - u0;
     const u1 = performance.now(); tidyJunk(tw, true, data); const tidy2Ms = performance.now() - u1;

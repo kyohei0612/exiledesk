@@ -77,6 +77,11 @@ export async function rebuildInSteps(data: PatchData, src: TreeDoc, paint: (d: T
     last = performance.now();
   }
 }
+/** 段に分けて開く時 (rebuildInSteps) と同じ順で、途中で返さず最後まで組む (tree-open-core の openTree の stepped。見張り・台本は openTree から呼ぶ) */
+export function rebuildSteppedNow(data: PatchData, src: TreeDoc): TreeDoc {
+  clearAutoDone(src); const g = rebuildSteps(data, src, true);
+  for (;;) { const r = g.next(); if (r.done) { if (r.value) autoDone(data, r.value); return r.value; } }
+}
 /** stepped = 開く時の順 (rebuildInSteps)。途中で返す木は決めの打ち終わった所まで */
 function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generator<TreeDoc | void, TreeDoc> {
   const src = readEleAny(data, fromEleSlots(src0)); // 前の木の火・冷気・雷の狙いは「いずれかの元素耐性」に読み替えて組む (S-10h ④、スイッチ eleAny)
@@ -453,9 +458,4 @@ function linkLeftovers(data: PatchData, d: TreeDoc): void {
     const same = autoTarget(d, b.id, j);
     if (same) { b.back = same; b.autoBack = true; }
   }
-}
-
-/** 開く木の形 (use-tree の open): v1 の木は組み直す。データがまだ無ければ前提だけ (wait = データが来たら開き直す) */
-export function openForm(tree: TreeDoc, data: PatchData | null | undefined): { doc: TreeDoc; wait: boolean } {
-  return data ? { doc: rebuildTree(data, tree), wait: false } : { doc: premiseOf(toRecipeV1(fromEleSlots(tree)), `exiledesk-tree/${TREE_SCHEMA_N}`), wait: true };
 }

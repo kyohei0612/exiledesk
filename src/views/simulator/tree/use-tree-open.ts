@@ -1,5 +1,5 @@
 /**
- * use-tree-open.ts — 木を開く (S-196)。組み直しは tree-rebuild の rebuildInSteps
+ * use-tree-open.ts — 木を開く (S-196)。写しと組み直しは木を開く口 tree-open-core の openTree (ここは覆い・待ち・置くだけ)
  * 組み直しは途中で描かず、組み終わった木を 1 回だけ置く (PC・スマホ共通、11-10 オーナー「1回組んじゃえばおｋ」。前は 150ms ごとに途中の木を描き、
  * スマホで描き直しだけで約 1.7 秒使っていた)。組んでいる間は「レシピ読み込み中…」で全ての操作を止める (TreeLoadingCover.vue)。
  * 途中は保存も 1 つ戻すの履歴も通さない。別の木を開いたら今の読み込みは捨てる
@@ -7,10 +7,8 @@
 import type { ShallowRef } from "vue";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
-import { rebuildInSteps } from "./tree-rebuild";
-import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
-import { checkOldSame, takeRenewed } from "./tree-old-same";
-import { staleAnnulOuts } from "./tree-stale-outs";
+import { openTree } from "./tree-open-core";
+import { checkOldSame } from "./tree-old-same";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、run F6) */
 import { treeLoading, treeRenewing, treeWaitTurn } from "./tree-loading";
@@ -62,16 +60,8 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
         await settled(); await frames2();
       }
     }
-    // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
-    // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・recipe C1)
-    const past = no === openNo ? await fromDailyPast(tree) : null;
-    // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、end D12 ⑧) があれば写しを使わず組み直す (下の決めは recipe E10 の帯の数で外す)
-    const copy0 = no === openNo && !past ? fromBuilt(tree) : null;
-    const copy = copy0 && !staleAnnulOuts(data, copy0).length ? copy0 : null;
-    // (スイッチ oldOnce、recipe C9) 古いレシピの組み直しは、開いた時の裏の比べで組んだ (組んでいる) 木を使う。無ければ今どおり組む
-    const pre = no === openNo && fresh ? takeRenewed(tree0.oldBuilt) : null;
-    if (no === openNo) done = past ?? copy ?? (pre ? await pre : null) ?? (no === openNo ? await rebuildInSteps(data, tree, () => {}, () => no === openNo) : null);
-    if (done) markDailyPast(tree, done, !past);
+    // 写し (デイリーの提出・組み上がり・古いレシピの裏の組み) か段に分けた組み直しで組む (中身は木を開く口 tree-open-core の openTree)
+    if (no === openNo) done = await openTree(data, tree0, { copies: "screen", fresh, live: () => no === openNo });
   } finally {
     if (no === openNo) {
       doc.value = openFrom!; openFrom = null; treeLoading.value = false; treeRenewing.value = false;

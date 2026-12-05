@@ -13,7 +13,7 @@ import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
 import { toRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
-import { craftStage } from "../src/state/craft-stage";
+import { prepTreeData } from "../src/views/simulator/tree/tree-open-core";
 import { noteTreeDraft } from "../src/web/feedback-tree";
 import { treeCodeOf } from "../src/views/simulator/recipe-share";
 import { resumeTree } from "../src/views/simulator/tree/tree-save";
@@ -48,7 +48,7 @@ it("共有のレシピを開いても一覧へ足さない", async () => {
  * 下書きの無い時に戻って開いた木と打ち方 (v1) が同じで、下書きの書き足しが無い・置き場は変わらない
  */
 it("保存せずに離れて戻るとレシピの中身のまま", async () => {
-  craftStage.data.value = loadPatch();
+  prepTreeData(loadPatch()); // 木を開く口 tree-open-core でデータをそろえる (手を置くデータ・重ねの鍵)
   const r = treeRecipes.value[0]!, t = useTree();
   const v1 = (d: TreeDoc): string => JSON.stringify(toRecipeV1(d));
   const back = async (): Promise<string> => {

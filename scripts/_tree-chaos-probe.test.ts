@@ -9,7 +9,7 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { frameOfDoc } from "../src/services/simulator/tree/tree-frame";
 import type { StageItem, StageMod } from "../src/services/craft-stage/engine";
 import { modText } from "../src/i18n/lang";
@@ -40,7 +40,7 @@ it("カオスの枝", async () => {
     const p = (await unpackJson(code)) as { t?: unknown } | null;
     const saved = p?.t ? migrateTreeDoc(p.t)?.doc : null;
     if (!saved) continue;
-    const doc = rebuildTree(data, saved), fr = frameOfDoc(data, doc), B = doc.boxes;
+    const doc = openTree(data, saved, { copies: "none" }), fr = frameOfDoc(data, doc), B = doc.boxes;
     out(`## ${path.replace(/^.*[\\/]/, "")} 箱 ${Object.keys(B).length}`);
     // 数え (全部の手): 「いずれか」を 2 本以上残したい MOD に ☑ した手 / その結果で誰も来ない ele の箱 / 配置で行き先の無い ele の枝
     const eleKeep = Object.values(B).filter((b) => (b.hand?.keep ?? []).filter((a) => a.anyEle).length >= 2);

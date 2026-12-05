@@ -12,22 +12,20 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { checkTree } from "../src/services/simulator/tree/tree-check";
 import { isConfirm, isUnset, backOf, deferHiddenConfirm } from "../src/services/simulator/tree/tree-confirm";
 import { idealHidden } from "../src/services/simulator/tree/tree-ideal-hide";
-import { setMateData } from "../src/services/simulator/tree/tree-mates";
 import { lanePath } from "../src/services/simulator/tree/tree-ideal-first";
 import { stripHidden } from "../src/services/simulator/tree/tree-strip-fold";
-import { craftStage } from "../src/state/craft-stage";
+import { createHash } from "node:crypto";
+import { toRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
 
 (globalThis as { requestAnimationFrame?: (f: () => void) => unknown }).requestAnimationFrame ??= (f) => setTimeout(f, 0);
 const data = loadPatch();
-setMateData(() => data); // 重ねを画面と同じ鍵 (mateKeys) で組む (use-tree-surface と同じ。無いと siblingKey で組み、view D10 の写しの相手を見ない)
-// 手を置く (applyPick・judgeOf) は画面と同じく読み込んだデータを craftStage から読む (tree-reopen-guard.probe と同じ)。
-// 前は空で、組み直しが中身の同じ箱へ ↩ せず、画面に無い未設定を数えていた (12-05、今の出題の hard p03: 台本は裏の未設定 6・画面は 0)
-craftStage.data.value = data;
+// 開くのは木を開く口 openTree だけ (12-05 穴の案 v3.1): 重ねの鍵 (setMateData) と手を置くデータ (craftStage.data) を画面と同じにそろえてから組む。
+// 前はここで手で入れていて、12-05 に空のまま数え、画面に無い未設定を数えていた (今の出題の hard p03: 台本は裏の未設定 6・画面は 0)
 
 /** 置き場のファイル 1 つから保存の形 (tree-reopen-guard.probe と同じ読み: 要望の控え code・#recipe= の URL・デイリーの { recipe }・要望の JSON) */
 async function savedOf(path: string): Promise<TreeDoc | null> {
@@ -42,16 +40,21 @@ async function savedOf(path: string): Promise<TreeDoc | null> {
   return migrateTreeDoc(((await unpackJson(code)) as { t: unknown }).t)?.doc ?? null;
 }
 
+const hashOf = (s: string): string => createHash("sha1").update(s).digest("hex").slice(0, 12);
+/** 手の形 = 保存の打ち方 (札と手・↩・完成の決め)。組む前に取る (組み直しが自動の完成を外す) */
+const shapeOf = (saved: TreeDoc): string => JSON.stringify(toRecipeV1(JSON.parse(JSON.stringify(saved)) as TreeDoc).picks ?? []);
+
 const undecided = (doc: TreeDoc, id: string): boolean => { const b = doc.boxes[id]; return !!b && id !== "start" && !b.hand && !b.back && !b.done && !b.split?.length; };
 
 it("知らせが指す箱は画面で行ける", async () => {
-  const rows: Array<{ name: string; boxes?: number; unset?: number; confirm?: number; bad?: string[]; error?: string }> = [];
+  const rows: Array<{ name: string; shape?: string; boxes?: number; unset?: number; confirm?: number; drawn?: number; bad?: string[]; error?: string }> = [];
   for (const path of (process.env.SG_TREES ?? "").split(";").filter(Boolean)) {
     const name = path.replace(/^.*[\\/]/, "");
     try {
       const saved = await savedOf(path);
       if (!saved) { rows.push({ name, error: "読めない" }); continue; }
-      const doc = rebuildTree(data, saved);
+      const shape = shapeOf(saved);
+      const doc = openTree(data, saved, { copies: "none" });
       const issues = deferHiddenConfirm(doc, checkTree(data, doc)); // 画面と同じ: レーンに未設定がある間は隠す外れを指す要確認を出さない (run B12)
       const ih = idealHidden(doc), hid = stripHidden(doc);
       const step = (id: string): number => { let n = 0; for (let b = doc.boxes[id]; b; b = doc.boxes[b.parent ?? ""]) n++; return n; };
@@ -79,7 +82,10 @@ it("知らせが指す箱は画面で行ける", async () => {
       // ④ (layout C11、12-05 逃げ道を消した代わり) 完成ありでレーンに未設定が残るのに、その箱が全部描かれない (畳み・重ねの裏) = 隠す外れがずっと出ず、置く所も見えない
       const rest = lanePath(doc)?.order ?? [];
       if (Object.values(doc.boxes).some((b) => b.done === "main") && rest.length && rest.every((id) => hid.has(id))) bad.add(`④ 完成ありでレーンの未設定 ${rest.map((id) => `${step(id)} 段目の ${id}`).join("・")} が全部描かれず、隠す外れ ${ih.size} 箱が出ない`);
-      rows.push({ name, boxes: Object.keys(doc.boxes).length, unset: issues.filter(isUnset).length, confirm: issues.filter(isConfirm).length, bad: [...bad] });
+      // (穴の案 v3.1 の 4) 数えが甘くなったかの控えの数: 箱と手の形・未設定・要確認・描く箱 (完成まで隠す外れ・畳み・重ねの裏でない箱)
+      const box = Object.values(doc.boxes).map((b) => `${b.id}<${b.parent ?? ""}:${b.out ?? ""}`).sort().join(";");
+      const drawn = Object.keys(doc.boxes).filter((id) => !ih.has(id) && !hid.has(id)).length;
+      rows.push({ name, shape: hashOf(`${shape}|${box}`), boxes: Object.keys(doc.boxes).length, unset: issues.filter(isUnset).length, confirm: issues.filter(isConfirm).length, drawn, bad: [...bad] });
     } catch (e) { rows.push({ name, error: String((e as Error)?.stack ?? e).slice(0, 300) }); }
   }
   writeFileSync(process.env.SG_OUT!, JSON.stringify(rows));

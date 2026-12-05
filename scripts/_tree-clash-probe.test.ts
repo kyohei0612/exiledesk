@@ -12,7 +12,6 @@ import { it } from "vitest";
 import { loadPatch } from "../tests/helpers/patch";
 import { unpackJson } from "../src/services/craft-stage/share";
 import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
 import { frameOfDoc } from "../src/services/simulator/tree/tree-frame";
 import { clashEssOf, clashOn, isClashBox } from "../src/services/simulator/tree/tree-ess-clash";
 import type { TreeDoc } from "../src/services/simulator/tree/tree-model";
@@ -39,7 +38,7 @@ it("打てないの道の数え", async () => {
     const saved = p?.t ? migrateTreeDoc(p.t)?.doc : null;
     if (!saved) continue;
     let doc: TreeDoc;
-    try { doc = rebuildTree(data, saved); } catch (e) { log(`${name} 組み直しで落ちた ${String(e).slice(0, 80)}`); continue; }
+    try { doc = openTree(data, saved, { copies: "none" }); } catch (e) { log(`${name} 組み直しで落ちた ${String(e).slice(0, 80)}`); continue; }
     const fr = frameOfDoc(data, doc), B = doc.boxes;
     const frame = (id: string) => { const f = fr.frames.get(id); return f && !f.note ? f : null; };
     /** 上にある「打てない」の箱のエッセンス (無ければ null) */
@@ -71,7 +70,7 @@ it("打てないの道の数え", async () => {
  * 代表の品に同じ系統の MOD が残るか (印) と、同じ箱へ着くほかの枝の品 (alts) が残る / 消えたかを出す。(a) 消えた人の箱 = 印なし、(b) 残った人の箱 = 印あり、
  * (a)(b) が同じ箱にまとまると印が代表しだいになる。回し方: CLASH_ANNUL=<木> CLASH_TREES= で同じ設定
  */
-import { craftStage } from "../src/state/craft-stage";
+import { openTree, prepTreeData } from "../src/views/simulator/tree/tree-open-core";
 import { applyPick, planPick } from "../src/views/simulator/tree/tree-hand-plan";
 import { sampleOf } from "../src/services/simulator/tree/tree-sample";
 import { judgeMemo } from "../src/services/simulator/tree/tree-judge";
@@ -79,12 +78,12 @@ import { judgeMemo } from "../src/services/simulator/tree/tree-judge";
 it("打てないの下に消去を置く", async () => {
   const path = process.env.CLASH_ANNUL;
   if (!path) return;
-  craftStage.data.value = data;
+  prepTreeData(data); // 木を開く口 tree-open-core でデータをそろえる (手を置くデータ・重ねの鍵)
   const name = path.replace(/^.*[\/]/, ""), code = codeOf(path);
   const p = code ? ((await unpackJson(code).catch(() => null)) as { t?: unknown } | null) : null;
   const saved = p?.t ? migrateTreeDoc(p.t)?.doc : null;
   if (!saved) { log(`${name} 開けない`); return; }
-  const base = rebuildTree(data, saved);
+  const base = openTree(data, saved, { copies: "none" });
   const fr0 = frameOfDoc(data, base);
   const essAbove = (doc: TreeDoc, id: string): string | null => { for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) if (isClashBox(b)) return clashEssOf(b.junkKey); return null; };
   const spots = Object.keys(base.boxes).filter((id) => { const e = essAbove(base, id), f = fr0.frames.get(id); return !!e && !!f && !f.note && clashOn(data, f.item, e); });

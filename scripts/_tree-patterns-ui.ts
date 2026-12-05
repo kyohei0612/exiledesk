@@ -11,7 +11,7 @@
  * - 完成の中身 (doneHeld) は、前は台本の中で回し方 (shapesOf・matchItem・settle) を写していた。今は回す所そのもの (runTree の onPerson) で完成した人の品を見る
  */
 import { applyCurrency, freshItem, modListFor, mulberry32, RUNES, socketCapOf, type PatchData } from "../src/services/craft-stage/engine";
-import { craftStage } from "../src/state/craft-stage";
+import { prepTreeData } from "../src/views/simulator/tree/tree-open-core";
 import { aimHeldOn } from "../src/services/simulator/tree/tree-aim";
 import { effectOf, isBone, TREE_CATALYSTS } from "../src/services/simulator/tree/tree-hands";
 import { setDone } from "../src/services/simulator/tree/tree-done-rule";
@@ -45,7 +45,7 @@ export class Ui {
   constructor(readonly data: PatchData, readonly pat: string, base: string, ilvl = 82) {
     this.d = newTree(base, ilvl);
     // tree-hand-plan (applyPick・judgeOf) は読み込んだデータを craftStage から読む (画面と同じ)
-    craftStage.data.value = data;
+    prepTreeData(data); // 木を開く口 tree-open-core でデータをそろえる (手を置くデータ・重ねの鍵)
   }
   find(where: string, what: string): void { this.finds.push({ pat: this.pat, where, what }); }
   private rows() { return modListFor(this.data, freshItem(this.data, this.d.base, this.d.itemLevel, "rare")); }
