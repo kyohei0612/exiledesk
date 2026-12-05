@@ -1,4 +1,7 @@
 {
+  "0.1.877": [
+    "You can now write and publish your own posts from the \"Post\" button on the blog list"
+  ],
   "0.1.876": [
     "Simulator: Opening a saved recipe or shared URL could drop a hit box when another box returned with the same craft, adding extra \"never reaches a finished box\" warnings. Fixed"
   ],

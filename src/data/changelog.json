@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.877",
+  "date": "2026-12-05",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブログの一覧に「投稿」ボタンを付け、記事を書いて投稿できるようにしました",
+    "en": "You can now write and publish your own posts from the \"Post\" button on the blog list"
+   }
+  ]
+ },
+ {
   "v": "0.1.876",
   "date": "2026-12-05",
   "items": [
@@ -920,48 +932,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、消去の結果の「↩ n 段目へ戻る」の箱が 2 つ以上ある時に縦に積まれて、緑の札が下の箱に被っていたのを直しました。戻る箱は同じ段に横に並べ、それぞれの下に札を出します",
     "en": "Simulator tree: when an Annulment had two or more \"back to step n\" boxes, they were stacked and the green copy card overlapped the box below. They are now side by side in the same row, each with its copy underneath"
-   }
-  ]
- },
- {
-  "v": "0.1.837",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの最終チェックで、↩ で戻った 2 周目に同じ手で止まる要確認を 1 つにまとめ、戻った先に「2 周目はここから」の札を出すようにしました。抜けられない輪は原因の手と ↩ に札が付きます",
-    "en": "In the Simulator's final check, \"needs review\" items where runs that loop back with ↩ stop at the same craft on their second lap are now merged into one, with a \"Lap 2 starts here\" tag on the box they return to. For loops that can't be escaped, the craft and ↩ causing it are tagged"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、狙いを ☑ した手で狙いの MOD が低いティアで付いた時の行き先を「<狙い> が T<n> 以下で付いた」の箱として決められるようにしました (予測不可で止まらなくなります)。カードでは「P4 以下・その段の MOD・低ティア MOD」と紫で出ます。結果の予測不可のカードからも不具合を送れるようにしました",
-    "en": "In the Simulator tree, when a checked craft adds the target mod at a lower tier, you can now decide where those runs go with a new \"<target> added at T<n> or lower\" box, so they no longer end as unpredictable. Such mods are shown in purple as \"P4 or lower · mod text · Low-tier mod\". You can also send a bug report from unpredictable result cards"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの X シェアのカードと投稿の文を、神のオーブの値段でなく順位のスコアで出すようにしました。",
-    "en": "The daily challenge X share card and post now show your ranking score instead of the Divine Orb cost."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消去の結果を最後の一手まで自動で戻すようにし、戻る枝と先へ進む枝を分けて描くようにしました。戻る枝の端には戻り先の次の手が緑の札で出て、押すとそこで手を替えられます。品質が無くて止まる所は要確認で光ります",
-    "en": "In the Simulator tree, Orb of Annulment results now loop back automatically down to the last step, and the branch that returns is drawn separately from the one that continues. The end of a returning branch shows the destination's next move as a green card you can click to change it, and spots where returning items get stuck for lack of quality light up under \"needs review\"."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、別の道から来た同じ中身の完成の箱を、前の方の箱へまとめるようにしました。開き直すと完成の箱が減ることがあったのも直しました",
-    "en": "In the Simulator tree, finished boxes with identical contents reached by different routes are now merged into the earlier box, and finished boxes no longer go missing when you reopen a tree."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの「100 人回す」と「試走」で、1 人目の歩きを見せずに全員一斉に数え始めるようにしました",
-    "en": "In the Simulator, \"Run 100 people\" and test runs now start everyone at once instead of replaying the first person's path first."
    }
   ]
  }
