@@ -1,0 +1,59 @@
+/* post-paper.css — 人が書く記事の白い紙面 (post.md P-04「紙面の幅と字は運営の記事と同じ白い紙面」)。
+   値は scripts/build-blog-pages.mjs の CSS (運営の記事) を写した物。向こうが変わったら合わせる (書く時と読む時で同じ見た目)。
+   書く画面 (Tiptap の .ProseMirror) とプレビュー (blogHtml の HTML) の両方にかける */
+.post-paper {
+  --bg: #fff; --ink: #2b2b2b; --sub: #6b6b6b; --line: #e6e6e6; --link: #b5651d; --accent: #c8922a; --soft: #f6f6f4;
+  background: var(--bg); color: var(--ink);
+  font: 18px/2 "Yu Gothic Medium", "YuGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+.post-paper-in { max-width: 640px; margin: 0 auto; padding: 40px 20px 56px; }
+@media (max-width: 767px) { .post-paper { font-size: 16px; } .post-paper-in { padding: 24px 16px 40px; } }
+.post-title {
+  display: block; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink);
+  font-family: inherit; font-weight: 700; font-size: 30px; line-height: 1.5; margin: 0 0 14px; padding: 0; resize: none; overflow: hidden;
+}
+.post-title::placeholder { color: #c4c4c4; }
+@media (max-width: 767px) { .post-title { font-size: 24px; } }
+/* スマホの欄の字を 16px に揃える決まり (:root:root の !important、iOS の拡大よけ) より強く。題は 16px より大きいので拡大は起きない */
+:root:root textarea.post-title { font-size: 30px !important; }
+@media (max-width: 767px) { :root:root textarea.post-title { font-size: 24px !important; } }
+.post-body .ProseMirror { outline: 0; min-height: 40vh; }
+.post-body :is(.ProseMirror, .post-html) > :first-child { margin-top: 0; }
+.post-body h2 { font-size: 24px; line-height: 1.6; margin: 56px 0 18px; font-weight: 700; }
+.post-body h3 { font-size: 20px; line-height: 1.6; margin: 40px 0 12px; font-weight: 700; }
+.post-body a { color: var(--link); }
+.post-body p { margin: 0 0 2em; }
+.post-body ul, .post-body ol { margin: 0 0 2em; padding-left: 1.4em; }
+.post-body ul { list-style: disc; } .post-body ol { list-style: decimal; }
+.post-body li { margin: 0.2em 0; } .post-body li p { margin: 0; }
+.post-body strong { font-weight: 700; }
+.post-body blockquote { margin: 0 0 1.6em; padding: 2px 0 2px 18px; border-left: 3px solid var(--line); color: var(--sub); }
+.post-body blockquote p:last-child { margin-bottom: 0; }
+.post-body figure { margin: 32px 0; }
+.post-body img { display: block; width: 100%; height: auto; margin: 32px 0; border-radius: 2px; }
+.post-body figure img { margin: 0; }
+.post-body figcaption { color: var(--sub); font-size: 13px; line-height: 1.6; margin-top: 8px; text-align: center; }
+.post-body hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+/* 書く画面だけ: 選んだ画像・区切り線に光の色の枠、空の本文の案内 */
+.post-body .ProseMirror img.ProseMirror-selectednode, .post-body .ProseMirror hr.ProseMirror-selectednode { outline: 3px solid var(--accent); }
+.post-body .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: #c4c4c4; pointer-events: none; }
+
+/* 選んだ字の上の小さな帯・行の頭の＋ (note の形。紙面の上なので黒い小さな帯) */
+.post-bubble { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: #222; box-shadow: 0 4px 14px rgb(0 0 0 / 0.35); color: #fff; font-size: 13px; }
+.post-bubble button { min-width: 32px; height: 30px; padding: 0 8px; border-radius: 6px; color: #eee; }
+.post-bubble button:hover, .post-bubble button.on { background: #444; color: #ffd98a; }
+.post-bubble input { height: 30px; width: 240px; max-width: 60vw; border-radius: 6px; border: 0; padding: 0 8px; background: #fff; color: #222; outline: 0; }
+.post-plus { position: relative; padding-right: 12px; }
+.post-plus > .post-bubble { position: absolute; left: 42px; top: 0; white-space: nowrap; z-index: 1; }
+@media (max-width: 767px) { .post-plus { padding-right: 4px; } }
+.post-plus > button.post-plus-open { width: 30px; height: 30px; border-radius: 999px; border: 1px solid #ccc; background: #fff; color: #888; font-size: 20px; line-height: 1; }
+.post-plus > button.post-plus-open:hover, .post-plus > button.post-plus-open.on { border-color: var(--accent, #c8922a); color: #c8922a; }
+
+/* 状態の札 (post-words.ts の statusTone) */
+.post-tag { display: inline-flex; align-items: center; white-space: nowrap; border-radius: 999px; padding: 1px 9px; font-size: 12px; line-height: 1.6; border: 1px solid; }
+.post-tag-ok { color: #8fe3a8; border-color: rgb(143 227 168 / 0.5); background: rgb(143 227 168 / 0.1); }
+.post-tag-wait { color: #f0c870; border-color: rgb(240 200 112 / 0.5); background: rgb(240 200 112 / 0.1); }
+.post-tag-ng { color: #ff9b8a; border-color: rgb(255 155 138 / 0.5); background: rgb(255 155 138 / 0.1); }
+.post-tag-draft { color: #bbb; border-color: rgb(255 255 255 / 0.25); background: rgb(255 255 255 / 0.05); }

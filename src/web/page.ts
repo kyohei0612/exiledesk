@@ -32,6 +32,7 @@ import { arriveKind, backNav, remember } from "./page-memo";
 import { flag } from "./release-flags";
 import { REC } from "../utils/rec-mode";
 import { holdLeave } from "../state/simulator/tree-room";
+import { postOf, postPage, postQuery, postTitle } from "./post-page";
 
 /** コスメティック = PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins、views/skins/SkinsPage.vue はスキン部長。2026-10-25 オーナー)。開発版だけ (スイッチ skins) */
 export const skinsPage = ref(false);
@@ -199,7 +200,7 @@ function stateAt(i: number): Record<string, unknown> {
 /** ベース選び・計算機・要望のページを閉じる (別のページへ移る時) */
 function leaveSubPages(): void {
   feedbackPage.value = false;
-  skinsPage.value = false;
+  skinsPage.value = false; postPage.value = null;
   recipesPage.value = false;
   treePage.value = false;
   dailyPage.value = null;
@@ -282,7 +283,7 @@ export function openSkinsPage(): void {
     feedbackPage.value = false;
     recipesPage.value = false;
     treePage.value = false;
-    dailyPage.value = null;
+    dailyPage.value = null; postPage.value = null;
     skinsPage.value = true;
   });
 }
@@ -334,6 +335,7 @@ export const page = computed((): string => {
   if (treePage.value) return `page=sim-${treeStep.value}`;
   if (dailyPage.value) return dailyQuery(dailyPage.value);
   if (skinsPage.value) return "page=skins";
+  if (postPage.value) return postQuery(postPage.value); // 人が書く記事 (post-page.ts、スイッチ blogPost)
   if (routesOpen.value) return "page=routes";
   const id = topic.value?.id ?? course.value?.id;
   if (id) return `course=${id}`;
@@ -353,7 +355,8 @@ export const pageTitle = computed((): string => {
   if (p === "page=skins") return tr("コスメティック (PoE1 の MTX・スキン) — ExileDesk", "Cosmetics (PoE1 MTX & skins) — ExileDesk"); // 検索で「PoE2 MTX」と探す人向け (ブラック 10 代目の呼び名の決め)
   if (p === "page=sim-base") return tr("ベースを選ぶ — シミュレーター — ExileDesk", "Choose a base — Simulator — ExileDesk");
   if (p === "page=sim-mods") return tr("完成の MOD — シミュレーター — ExileDesk", "Target mods — Simulator — ExileDesk");
-  const d = dailyOf(p);
+  const d = dailyOf(p), pt = postTitle(p);
+  if (pt) return pt;
   if (d) return d.view === "list" ? tr("デイリークラフトチャレンジ — ExileDesk", "Daily Craft Challenge — ExileDesk") : d.view === "detail" ? tr("お題 — デイリークラフトチャレンジ — ExileDesk", "Challenge — Daily Craft Challenge — ExileDesk") : tr("フラクチャー選び — デイリークラフトチャレンジ — ExileDesk", "Pick a fracture — Daily Craft Challenge — ExileDesk");
   const t = topic.value?.title ?? course.value?.video.title;
   if (t) return `${tr(t[0], t[1])} — ExileDesk`;
@@ -367,7 +370,7 @@ function urlFor(p: string): string {
   const u = new URL(location.href);
   u.searchParams.delete("page");
   u.searchParams.delete("course");
-  u.searchParams.delete("q");
+  u.searchParams.delete("q"); u.searchParams.delete("id"); u.searchParams.delete("new");
   // sample はツリーの見本を開く鍵。ツリーを出る時は消す (残すと「← 戻る」で /?sample=… になっていた。2026-10-23 シミュのモンキー 2 回目)
   if (!(p in TREE_PAGES)) u.searchParams.delete("sample");
   for (const [k, v] of new URLSearchParams(p)) u.searchParams.set(k, v);
@@ -379,6 +382,7 @@ function pageOfUrl(): string {
   if (c) return `course=${c}`;
   const p = q.get("page");
   if (p === "daily" || p === "daily-start") return dailyQuery(dailyOf(q.toString())!);
+  if (p === "post" && postOf(q.toString())) return postQuery(postOf(q.toString())!);
   return p && PAGE_KEYS.includes(p) ? `page=${p}` : "";
 }
 /** URL を今の画面に合わせる (出せなかったページ・自分で出たベース選び。履歴は積まない) */
@@ -401,6 +405,7 @@ function apply(p: string): void {
     if (d) { dailyPage.value = d; return; }
     dailyPage.value = null;
     if (p === "page=skins") { skinsPage.value = true; return; }
+    postPage.value = postOf(p); if (postPage.value) return;
     skinsPage.value = false;
     if (p.startsWith("course=")) {
       const c = TOPIC_COURSES.find((x) => x.id === p.slice(7) && courseShown(x));
@@ -455,6 +460,7 @@ export function startPages(): void {
     else if (p === "page=sim-mods") track("page:sim-mods");
     else if (dailyOf(p)) track("page:daily", dailyOf(p)!.view);
     else if (p === "page=skins") track("page:skins");
+    else if (postOf(p)) track("page:post", postOf(p)!.id ? "edit" : postOf(p)!.isNew ? "new" : "list");
     else if (p === "page=routes") track("page:routes");
     else if (p.startsWith("page=sim-")) track("page:sim", p.slice(9));
     else if (p === "") track("page:craft");

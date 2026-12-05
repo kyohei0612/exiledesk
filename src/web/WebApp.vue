@@ -33,6 +33,7 @@ import { loadBoot, type Boot } from "./boot";
 import InstallButton from "./InstallButton.vue";
 import LangSwitch from "../components/LangSwitch.vue";
 import { closeDailyPage, openFeedback, page, skinsPage, treeStep } from "./page";
+import { postPage } from "./post-page";
 import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
 import { pageTick, sideAdW } from "../utils/ads";
@@ -40,6 +41,7 @@ import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } f
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";
 const SideReads = defineAsyncComponent(() => import("./SideReads.vue")); // 右の列の読み物 (関係する記事・新しい記事・使い方、/blog/index.json)
+const PostPage = defineAsyncComponent(() => import("../views/post/PostPage.vue")); // 人が書く記事のページ ?page=post (post.md、スイッチ blogPost。Tiptap はこの塊だけ)
 const SkinsPage = defineAsyncComponent(() => import("../views/skins/SkinsPage.vue")); // コスメティック = PoE2 で使える PoE1 のスキンの一覧 (2026-10-25、開発版だけ。中身はスキン部長)
 const StageRoutesPage = defineAsyncComponent(() => import("../views/craft-stage/StageRoutesPage.vue"));
 const loadTree = () => import("../views/simulator/tree/SimTreePage.vue");
@@ -271,9 +273,10 @@ watch(() => wantPc(), (on) => {
         </section>
       </template>
       <SkinsPage v-if="skinsPage && !feedbackPage" />
+      <PostPage v-if="postPage && !skinsPage && !feedbackPage" />
       <!-- 要望の間は作り直さず隠すだけ (閉じると同じ見え方で戻る、U-05c) -->
       <div v-if="treePage && !recipesPage" v-show="!feedbackPage" class="contents"><SimTreePage /></div><!-- クラフトの道 (ツリー) のページ (2026-10-22、開発版だけ) -->
-      <CraftStage v-show="!feedbackPage && !recipesPage && !treePage && !dailyPage && !skinsPage && !(routesOpen && craftStage.item.value)" class="min-w-0 flex-1 !h-auto !overflow-visible" :class="phone ? 'shrink-0' : ''">
+      <CraftStage v-show="!feedbackPage && !recipesPage && !treePage && !dailyPage && !skinsPage && !postPage && !(routesOpen && craftStage.item.value)" class="min-w-0 flex-1 !h-auto !overflow-visible" :class="phone ? 'shrink-0' : ''">
         <template #footer>
           <WebFooter class="-mx-4" />
         </template>
@@ -283,7 +286,7 @@ watch(() => wantPc(), (on) => {
       <div v-if="textPage && !phone" class="sticky top-3 shrink-0 self-start py-4 pr-4 empty:hidden"><AdSlot id="page-right" :w="sideAdW()" :h="600" :tick="pageTick" /></div>
       <!-- スマホのシミュ (ツリー) では出さない (空いた所にシミュがツリーの全体図を置く。2026-10-26 オーナー「スマホ版が死ぬほど使いづらい」、シミュ部長 30)。
            シミュのレシピのページも出さない (同日オーナー「シミュレータースマホに関してはブログやらチャンネルやらは載せなくてよろしい。邪魔なだけ」、シミュ部長 32)。デイリーの挑戦も木の操作の画面なので出さない (D-61) -->
-      <aside v-show="(phone && !treePage && !recipesPage && dailyPage?.view !== 'start') || craftPage" data-rec-part="channel" class="shrink-0 border-[var(--exile-color-border-subtle)] p-3" :class="phone ? 'border-t' : BLOG_ON ? 'w-[324px] border-l' : 'w-[280px] border-l'" @contextmenu="preventMenu($event); craftStage.hold(null)">
+      <aside v-show="(phone && !postPage && !treePage && !recipesPage && dailyPage?.view !== 'start') || craftPage" data-rec-part="channel" class="shrink-0 border-[var(--exile-color-border-subtle)] p-3" :class="phone ? 'border-t' : BLOG_ON ? 'w-[324px] border-l' : 'w-[280px] border-l'" @contextmenu="preventMenu($event); craftStage.hold(null)">
         <div :class="phone ? '' : 'sticky top-3'">
           <!-- 読み物 (関係する記事・新しい記事・使い方) を上、チャンネルを下 (2026-10-22、開発版だけ。右の列の広告の枠は外した) -->
           <SideReads v-if="BLOG_ON" class="mb-3" />
