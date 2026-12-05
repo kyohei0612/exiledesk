@@ -5,3 +5,4 @@ User-agent: SemrushBot
 Disallow: /
 
 Sitemap: https://exiledesk.com/sitemap.xml
+Sitemap: https://exiledesk.com/blog/u/sitemap.xml

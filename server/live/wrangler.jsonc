@@ -21,10 +21,14 @@
   // 操作の印 (無料 10 万/日、3 か月残る)。日報は SQL API で集計する (CF_ANALYTICS_TOKEN が要る)
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "exiledesk_events" }],
   // 分析用の記録 (POST /log、2026-10-09)。届いたまとまりを 1 行ずつ (無料 10 万行/日・5 GB)。取り出しは GET /logs/day?day=&key= か scripts/pull-logs.mjs
-  "d1_databases": [{ "binding": "LOGS", "database_name": "exiledesk-logs", "database_id": "26272a12-1dfa-4d2f-aab4-cc27f7bc0efe", "migrations_dir": "migrations" }],
+  // POSTS = 人が書く記事の D1 (記録と別、無料は 1 つ 500 MB のため。設計図 post.md P-95)。2026-12-05 本番に作った (ブラック 264・オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」)。表は migrations-posts/
+  "d1_databases": [
+    { "binding": "LOGS", "database_name": "exiledesk-logs", "database_id": "26272a12-1dfa-4d2f-aab4-cc27f7bc0efe", "migrations_dir": "migrations" },
+    { "binding": "POSTS", "database_name": "exiledesk-posts", "database_id": "bb904c10-eedb-4bed-95ee-bc7dd08af138", "migrations_dir": "migrations-posts" }
+  ],
   // デイリーの書ける口の IP ごとの回数 (1 分 60 回、src/daily/routes.ts・設計図 Y-94)。KV / D1 の書き込みを使わない (本番へはオーナーの OK の後)
-  // POST_RL = 人の記事の書く口 /post/* の IP ごとの回数 (1 分 60 回、src/post/routes.ts・設計図 post.md P-40、12-05。本番へはオーナーの OK の後 Y-75)
-  // 人の記事の口はスイッチ BLOG_POST=1 の時だけ開く (ここの vars には置かない。手元は `wrangler dev --var BLOG_POST:1`)。Discord の行き先は秘密 POST_WEBHOOK (オーナーの OK の後に secret put、無ければ DISCORD_WEBHOOK)
+  // POST_RL = 人の記事の書く口 /post/* の IP ごとの回数 (1 分 60 回、src/post/routes.ts・設計図 post.md P-40、12-05)
+  // 人の記事の口はスイッチ BLOG_POST=1 の時だけ開く (12-05 本番で開けた = vars の BLOG_POST)。Discord の行き先は秘密 POST_WEBHOOK、入れていないので DISCORD_WEBHOOK (#要望管理場所) に流れる (ブラック 264 が決めた)
   "ratelimits": [{ "name": "DAILY_RL", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }, { "name": "POST_RL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }],
   "vars": {
     // 日報の集計 (GraphQL / SQL API) に使う。秘密ではない
@@ -34,7 +38,9 @@
     // 数え始め (UTC)。これより前は日報と記録の取り出しで数えない (消してはいない)。2026-10-09 オーナーの PC の分を外すためにリセット
     "STATS_SINCE": "2026-10-09T11:15:51Z",
     // Discord を読むだけの Bot が読むサーバー (guild) の id (秘密ではない)。文字のチャンネルを毎朝全部拾って読む (src/discord.ts、オーナー 10-26「全部読んで」)。トークンは secret の DISCORD_BOT_TOKEN
-    "DISCORD_GUILD_ID": "1504880690867732630"
+    "DISCORD_GUILD_ID": "1504880690867732630",
+    // 人の記事の口 /post/* を開くスイッチ (スイッチ blogPost の server 側、post.md)。2026-12-05 本番で開けた。閉じる時は消して deploy
+    "BLOG_POST": "1"
   },
   "observability": { "enabled": true }
 }

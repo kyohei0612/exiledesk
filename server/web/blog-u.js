@@ -1,7 +1,7 @@
 // 人が書く記事の読むページ・画像・一覧・サイトマップ (設計図 docs/spec/post.md ⑥-2・P-08・P-31〜P-33・P-50〜P-52、2026-12-05)。
 // 中身は live の Worker (/post/*) が D1 に置いた物。ここは記事の D1 (POSTS、exiledesk-posts、P-95) と名前の D1 (LOGS の daily_nicks) を読んで、置いてある html / pub_html を紙面の型に入れるだけ (md は描かない、P-22)。
 // 紙面の CSS は build-blog-pages.mjs が書き出す /blog/u.css (運営の記事と同じ)。広告のコードは置かない (P-50・P-103)。
-// スイッチ blogPost の server 側 = env.BLOG_POST が "1" の時だけ動く (本番の wrangler.jsonc には置かない)。閉じている時は null (静的な置き場の 404 へ)
+// スイッチ blogPost の server 側 = env.BLOG_POST が "1" の時だけ動く (本番は wrangler.jsonc の vars に "1"、12-05 開けた)。閉じている時は null (静的な置き場の 404 へ)
 const SITE = "https://exiledesk.com";
 const ID = "[A-Za-z0-9]{10}";
 const RE_PAGE = new RegExp(`^/blog/u/(${ID})/?$`);

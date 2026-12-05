@@ -1,6 +1,6 @@
 /**
  * 人の記事の口の振り分け (設計図 post.md ⑥-1・P-30・P-40・P-42)。index.ts が /post/* の道の名前を並べて呼ぶ (受け口の表 G2 は index.ts を読む)。
- * スイッチ blogPost の server 側 = env.BLOG_POST が "1" の時だけ開く (本番の wrangler.jsonc には置かない、手元は --var BLOG_POST:1)。閉じている時は無い道と同じ 404
+ * スイッチ blogPost の server 側 = env.BLOG_POST が "1" の時だけ開く (本番は wrangler.jsonc の vars に "1"、12-05 開けた。手元は --var BLOG_POST:1)。閉じている時は無い道と同じ 404
  */
 import { LIMITS } from "../gates";
 import type { Env } from "../types";

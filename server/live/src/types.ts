@@ -60,7 +60,7 @@ export interface Env {
   POST_RL?: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** 人の記事の置き場 (別の D1 exiledesk-posts、P-95。無料は 1 つの D1 が 500 MB なので記録の LOGS と分ける)。本番の wrangler.jsonc にはまだ無い (出す時にオーナーの OK の後で作って足す)。手元は scripts/dev-post-servers.mjs が足す */
   POSTS?: D1Database;
-  /** 人の記事の口を開くスイッチ (スイッチ blogPost の server 側)。"1" の時だけ /post/* が動く。本番の wrangler.jsonc には置かない (手元は --var BLOG_POST:1) */
+  /** 人の記事の口を開くスイッチ (スイッチ blogPost の server 側)。"1" の時だけ /post/* が動く。本番は wrangler.jsonc の vars に "1" (12-05 開けた。手元は --var BLOG_POST:1) */
   BLOG_POST?: string;
   /** 人の記事の Discord の送り先 (秘密、P-36。オーナーの OK の後に `wrangler secret put POST_WEBHOOK`)。無ければ DISCORD_WEBHOOK */
   POST_WEBHOOK?: string;

@@ -19,7 +19,7 @@
 | 画面 | `pnpm build:web` が作る静的なファイル (dist-web)。server/web の静的な置き場から配る |
 | web の Worker | server/web (`move-gate.js`)。シェアの /s/・/og/・/r/ と、消した住所 (410・301、Y-84) だけを受ける |
 | live の Worker | server/live (`exiledesk-live.exiledesk.workers.dev`)。/boot.json・/log・/event・/feedback・cron |
-| D1 | `exiledesk-logs` 1 つ。記録 (logs)・記録しない端末 (nolog)・要望の画像・シェア (shares・recipe_shares、列 card = レシピのカード絵の値 0013)・Discord の写し・AI の評価と見解。大きさは 10-28 に 79 MB、400 MB を超えたら古い記録から消す (Y-66)。人が書く記事 (post.md) は別の D1 `exiledesk-posts` (binding POSTS、まだ本番に無い。出す時にオーナーの OK の後で作る) |
+| D1 | `exiledesk-logs` 1 つ。記録 (logs)・記録しない端末 (nolog)・要望の画像・シェア (shares・recipe_shares、列 card = レシピのカード絵の値 0013)・Discord の写し・AI の評価と見解。大きさは 10-28 に 79 MB、400 MB を超えたら古い記録から消す (Y-66)。人が書く記事 (post.md) は別の D1 `exiledesk-posts` (binding POSTS、id bb904c10-eedb-4bed-95ee-bc7dd08af138、12-05 本番に作った。表は server/live/migrations-posts/、当てるのは `wrangler d1 migrations apply exiledesk-posts --remote`) |
 | KV | `LIVE` 1 つ。配信の状態・相場・本日の訪問者・要望 fb:・返事 fbr:・異常 alertlog:・前の nolog のリスト |
 | AE | Analytics Engine `exiledesk_events`。操作の印・画面のエラー (3 か月) |
 | 枠 (1 日) | Cloudflare Workers の無料の上限 1 日 10 万リクエスト。アカウント全体、UTC 0:00 (JST 9:00) に戻る |

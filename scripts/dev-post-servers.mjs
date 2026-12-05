@@ -3,7 +3,7 @@
  * dev-post-servers.mjs — 人が書く記事の組み合わせの確かめ用に、live と web の Worker を手元で 2 つ立てる (設計図 docs/spec/post.md ⑥-4 の終わり)。
  *   live = http://localhost:8795 (デイリーの名前の窓もここ。dev-daily-api.mjs の 8797 とぶつけない)、web = http://localhost:8796 (/blog/u/*)
  *   2 つは同じ置き場 (Temp/exiledesk-post-dev) の D1 を使う: 記録の exiledesk-logs (名前) と記事の exiledesk-posts (POSTS、P-95 で分けた)
- * 本番の wrangler.jsonc は書き換えない。読んで POSTS・BLOG_POST を足した写しを Temp に置いて立てる (本番の D1 はまだ作っていないので、本番の設定に id を書かない)。
+ * 本番の wrangler.jsonc は書き換えない。読んで POSTS・BLOG_POST を足した写しを Temp に置いて立てる (12-05 本番の設定に POSTS が入ったので、写しでは本番の POSTS を外して手元の id に差し替える)。
  * 画面 (1440) は `VITE_WEB_API=http://localhost:8795 VITE_DAILY_API=http://localhost:8795 VITE_BLOG_BASE=http://localhost:8796 pnpm dev:web` で向ける。
  * 使い方: node scripts/dev-post-servers.mjs [--fresh]   止めるのは Ctrl+C (2 つとも止まる)。本番の D1・KV には触らない (Y-71)
  */
@@ -34,7 +34,7 @@ const liveDir = join(ROOT, "server/live");
 const live = readJsonc(join(liveDir, "wrangler.jsonc"));
 live.main = abs(liveDir, live.main);
 live.triggers = { crons: [] };
-live.d1_databases = [...live.d1_databases.map((d) => ({ ...d, migrations_dir: abs(liveDir, d.migrations_dir ?? "migrations") })), { ...POSTS, migrations_dir: abs(liveDir, "migrations-posts") }];
+live.d1_databases = [...live.d1_databases.filter((d) => d.binding !== "POSTS").map((d) => ({ ...d, migrations_dir: abs(liveDir, d.migrations_dir ?? "migrations") })), { ...POSTS, migrations_dir: abs(liveDir, "migrations-posts") }];
 delete live.$schema;
 const liveCfg = join(DIR, "live.jsonc");
 writeFileSync(liveCfg, JSON.stringify(live, null, 2));
@@ -48,7 +48,7 @@ if (b.status !== 0) throw new Error(`build-blog-pages: ${(b.stdout + b.stderr).s
 web.main = abs(webDir, web.main);
 delete web.routes; delete web.$schema;
 web.assets = { ...web.assets, directory: assets.replace(/\\/g, "/") };
-web.d1_databases = [...web.d1_databases, POSTS];
+web.d1_databases = [...web.d1_databases.filter((d) => d.binding !== "POSTS"), POSTS];
 const webCfg = join(DIR, "web.jsonc");
 writeFileSync(webCfg, JSON.stringify(web, null, 2));
 

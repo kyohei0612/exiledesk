@@ -7,7 +7,13 @@
   "main": "move-gate.js",
   "compatibility_date": "2026-09-01",
   // シェアの短い URL (/s/<id>) の中身。分析の記録と同じ D1 (KV は増やさない)。表は server/live/migrations/0007_shares.sql (2026-10-18)
-  "d1_databases": [{ "binding": "LOGS", "database_name": "exiledesk-logs", "database_id": "26272a12-1dfa-4d2f-aab4-cc27f7bc0efe" }],
+  // POSTS = 人が書く記事の D1 (/blog/u/*、blog-u.js が読むだけ。書くのは live。設計図 post.md P-95、2026-12-05 本番に作った)。名前と称号は LOGS の daily_nicks
+  "d1_databases": [
+    { "binding": "LOGS", "database_name": "exiledesk-logs", "database_id": "26272a12-1dfa-4d2f-aab4-cc27f7bc0efe" },
+    { "binding": "POSTS", "database_name": "exiledesk-posts", "database_id": "bb904c10-eedb-4bed-95ee-bc7dd08af138" }
+  ],
+  // 人の記事の読むページ /blog/u/* を開くスイッチ (スイッチ blogPost の server 側)。2026-12-05 本番で開けた (オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」)。閉じる時は消して deploy
+  "vars": { "BLOG_POST": "1" },
   // 独自ドメイン (2026-10-11 Porkbun で取得、ネームサーバーは Cloudflare)。www も同じ所へ。web.exiledesk.workers.dev も残る
   // routes を書くと workers.dev が既定で切れる (2026-10-11 一度 404 になった)。今の URL (X のリンク) を生かすので必ず true
   "workers_dev": true,
@@ -23,7 +29,7 @@
     // /r/* はシミュのレシピの短い URL (recipe-share.js、表は 0011_recipe_shares.sql。2026-10-26)
     // /bases・/en/bases は消したベースのページ (Y-84、2026-10-31 オーナー「Aで」)。静的な置き場は 410 を返せないので Worker で返す (gone.js)
     // 続きの /blog/<slug>・/en/blog/<slug> は整理した記事 (2026-11-09、gone.js の BLOG_GONE・BLOG_MOVED と同じ 12 本。410・301、Y-84 の追記)。
-    // /blog/u・/blog/u/* は人が書く記事 (blog-u.js、設計図 post.md P-31・⑥-2、2026-12-05)。D1 の blog_posts を読む。BLOG_POST=1 の時だけ動き、無ければ静的な置き場へ (本番の vars には置かない)
+    // /blog/u・/blog/u/* は人が書く記事 (blog-u.js、設計図 post.md P-31・⑥-2、2026-12-05)。D1 の blog_posts を読む。BLOG_POST=1 の時だけ動き、無ければ静的な置き場へ (12-05 本番で開けた = 上の vars)
     // 配列の中に一言を書かない (Y-101 の確かめでコードを読む時に JSON として読む)
     "run_worker_first": ["/s/*", "/og/*", "/r/*", "/blog/u", "/blog/u/*", "/bases", "/bases/*", "/en/bases", "/en/bases/*",
       "/blog/crafting-calculator-mistakes", "/blog/crafting-calculator-mistakes/*", "/en/blog/crafting-calculator-mistakes", "/en/blog/crafting-calculator-mistakes/*", "/blog/x-share-bug", "/blog/x-share-bug/*", "/en/blog/x-share-bug", "/en/blog/x-share-bug/*", "/blog/desecration-lords-tag-audit", "/blog/desecration-lords-tag-audit/*", "/en/blog/desecration-lords-tag-audit", "/en/blog/desecration-lords-tag-audit/*", "/blog/crafting-simulator-no-exceptions", "/blog/crafting-simulator-no-exceptions/*", "/en/blog/crafting-simulator-no-exceptions", "/en/blog/crafting-simulator-no-exceptions/*", "/blog/chaos-reroll-vs-restart", "/blog/chaos-reroll-vs-restart/*", "/en/blog/chaos-reroll-vs-restart", "/en/blog/chaos-reroll-vs-restart/*", "/blog/crafting-order-cost", "/blog/crafting-order-cost/*", "/en/blog/crafting-order-cost", "/en/blog/crafting-order-cost/*", "/blog/optimal-move-vs-intuition", "/blog/optimal-move-vs-intuition/*", "/en/blog/optimal-move-vs-intuition", "/en/blog/optimal-move-vs-intuition/*", "/blog/coe-desecrate-no-handler", "/blog/coe-desecrate-no-handler/*", "/en/blog/coe-desecrate-no-handler", "/en/blog/coe-desecrate-no-handler/*", "/blog/catalyst-types", "/blog/catalyst-types/*", "/en/blog/catalyst-types", "/en/blog/catalyst-types/*", "/blog/quality-rounding-down", "/blog/quality-rounding-down/*", "/en/blog/quality-rounding-down", "/en/blog/quality-rounding-down/*", "/blog/kolrs-hunt-gloves", "/blog/kolrs-hunt-gloves/*", "/en/blog/kolrs-hunt-gloves", "/en/blog/kolrs-hunt-gloves/*", "/blog/poe2db-cast-speed-weight", "/blog/poe2db-cast-speed-weight/*", "/en/blog/poe2db-cast-speed-weight", "/en/blog/poe2db-cast-speed-weight/*"],
