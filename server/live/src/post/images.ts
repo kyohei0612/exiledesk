@@ -30,6 +30,7 @@ export async function postImage(env: Env, db: D1Database, logs: D1Database, req:
   if (Number(req.headers.get("content-length") ?? 0) > LIMITS.postImageMaxBytes.v + 16 * 1024) return { error: "too-big" };
   let form: FormData;
   try { form = await req.formData(); } catch { return { error: "bad" }; }
+  // P-105・P-30 本人の確かめ
   const nick = await authNick(logs, form.get("nick"), form.get("code"));
   if (!nick) return { error: "auth" };
   const id = form.get("id");

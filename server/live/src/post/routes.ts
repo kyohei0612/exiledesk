@@ -61,6 +61,7 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
   } catch {
     return out(json, { error: "bad" } satisfies Fail);
   }
+  // P-105・P-30 本人の確かめ
   const nick = await authNick(logs, body.nick, body.code);
   if (!nick) return out(json, { error: "auth" } satisfies Fail);
 

@@ -68,9 +68,10 @@ ${body}
 
 const html = (request, body, status, extra = {}) =>
   new Response(request.method === "HEAD" ? null : body, { status, headers: { "content-type": "text/html; charset=utf-8", ...extra } });
+// P-51 見る待ちの読むページ・404・410 は X-Robots-Tag noindex (と robots の meta)
 const NOINDEX = { "x-robots-tag": "noindex", "cache-control": "no-store" };
 
-/** 書いた人の名前と称号 (P-92 = 出す、D-54。デイリーの DailyName と同じ選び方 = 選んだ札、無ければ一番上)。記録の D1 (LOGS) にあり、記事の D1 (POSTS) と JOIN できないので別に読む */
+/** 書いた人の名前と称号 (P-08 = 出す、D-54。デイリーの DailyName と同じ選び方 = 選んだ札、無ければ一番上)。記録の D1 (LOGS) にあり、記事の D1 (POSTS) と JOIN できないので別に読む */
 async function authorsOf(env, nickIds) {
   const ids = [...new Set(nickIds)].slice(0, 90), out = new Map();
   if (!ids.length) return out;

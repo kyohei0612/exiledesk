@@ -124,7 +124,7 @@ export async function postDelete(db: D1Database, body: Record<string, unknown>, 
 /** 頭の字 (OGP・一覧の抜き書き): HTML の字だけ n 字 */
 export const excerptOf = (html: string, n = 120): string => [...html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()].slice(0, n).join("");
 
-/** 名前の横の称号 (D-54・P-92): 選んだ札、無ければ一番上の札 (daily/api.ts の称号の選び方と同じ) */
+/** 名前の横の称号 (D-54・P-08): 選んだ札、無ければ一番上の札 (daily/api.ts の称号の選び方と同じ) */
 export type TitleTag = { ja: string; en: string; rank: number } | null;
 
 /** 書いた人の名前と称号 (記録の D1 の daily_nicks・daily_awards。記事の D1 とは JOIN できないので別に読む) */
