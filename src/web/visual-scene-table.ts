@@ -63,6 +63,8 @@ export const VG_SCENES = {
   Q: { owner: "simulator", ja: "シミュの木の手の窓 (A の木で最初の手の札を押す)", url: "/web.html#recipe={tree}", prep: "simHand", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeHandPage.vue", has: 'rec="tree-hand"' } },
   R: { owner: "simulator", ja: "完成形の設定 2 完成の MOD (A の木で上の流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: 'rec="tree-goal"' } },
   S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
+  // 人が書く記事のページ (post.md P-02・P-91、12-05 デザイン部長、スイッチ blogPost): 操作の画面なので広告の枠を置かない。名前が無い端末では名前の窓、ある端末では自分の記事の一覧
+  T: { owner: "design", ja: "人が書く記事のページ ?page=post (名前の窓か自分の記事の一覧)", url: "/web.html?page=post", prep: "plain", wait: "[data-post-nick], [data-post-list]", at: { file: "src/views/post/PostList.vue", has: "data-post-list" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;
 
@@ -101,7 +103,7 @@ export const VG_RULES = {
   hintTop: { type: 3, ja: "C で吹き出し (data-site-note-tip) の 5 点 (真ん中と四隅の 4px 内) が一番上", scenes: ["C"], sel: "[data-tree-head] [data-site-note-tip]", tol: 0 },
   // オーナー 12-04「ア」(ブラック 263): 操作の画面 (クラフト台・ベース選び・スパムシミュ・要望・シミュとデイリーの木) に広告の枠を置かない。
   // 本番は審査まで枠そのものを出さない (ADS_LIVE = false) ので、効くのは開発版 (枠の場所を出す版) で回した時
-  noAd: { type: 11, ja: "操作の画面 (A・B・D〜G・K〜N) に広告の枠 (data-ad-slot) が 0 個", scenes: ["A", "B", "D", "E", "F", "G", "K", "L", "M", "N"], sel: "[data-ad-slot]", tol: 0 },
+  noAd: { type: 11, ja: "操作の画面 (A・B・D〜G・K〜N・T) に広告の枠 (data-ad-slot) が 0 個", scenes: ["A", "B", "D", "E", "F", "G", "K", "L", "M", "N", "T"], sel: "[data-ad-slot]", tol: 0 },
   // 2 段目 デイリー (12-04 デイリー部長の紙)。B は場面を足さず決まりを 2 つ (時計は回す前、提出の窓は回した後)
   dailyListFit: { type: 4, ja: "デイリーの一覧・お題の頁に横のはみ出しが無い (html と [data-daily-page] の scrollWidth − 見える幅)", scenes: ["H", "I", "J"], sel: "[data-daily-page]", tol: 0 },
   dailyBtnText: { type: 5, ja: "デイリーの頁の枠付きボタンの字が枠の内側 (scrollWidth/Height ≤ client + 1、D-37n)", scenes: ["H", "I", "J"], sel: "[data-daily-page] button:not([data-daily-rank-open]), [data-daily-page] a.g-btn", tol: 0 },

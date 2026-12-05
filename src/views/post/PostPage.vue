@@ -1,13 +1,13 @@
 <!--
   PostPage.vue — 人が書く記事のページ ?page=post (post.md P-02、スイッチ blogPost)。一覧 (P-07) か書く画面 (P-04) を出す。
-  この端末にデイリーの名前が無ければ先に名前の窓 (P-03、DailyNick を借りる。控えはデイリーの物をそのまま)。窓を閉じたらブログの一覧へ戻す。
+  この端末にデイリーの名前が無ければ先に名前の窓 (P-03、PostNick。名前と控えはデイリーの物をそのまま)。窓を閉じたらブログの一覧へ戻す。
   Tiptap はこのページの塊にだけ入る (WebApp が開いた時に読む)
 -->
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import { myNick } from "../daily/daily-api";
-import DailyNick from "../daily/DailyNick.vue";
+import PostNick from "./PostNick.vue";
 import { postPage, type PostView } from "../../web/post-page";
 import PostList from "./PostList.vue";
 import PostEditor from "./PostEditor.vue";
@@ -35,7 +35,7 @@ function adopt(id: string): void {
 </script>
 
 <template>
-  <DailyNick v-if="!named" @done="named = true" @close="leave" />
+  <PostNick v-if="!named" @done="named = true" @close="leave" />
   <PostList v-else-if="postPage && !postPage.id && !postPage.isNew" @open="go({ id: $event })" @write="go({ isNew: true })" />
   <PostEditor v-else-if="postPage" :id="postPage.id ?? null" :key="edKey" @list="go({})" @adopt="adopt" />
 </template>
