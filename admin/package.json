@@ -1,0 +1,30 @@
+{
+  "name": "exiledesk-admin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "ExileDesk の手元だけの管理画面 (設計図 Y-110〜115)。作った物 dist/ を scripts/admin/server.mjs が 127.0.0.1:1470 で配る",
+  "scripts": {
+    "build": "vite build --config vite.admin.config.ts",
+    "watch": "vite build --watch --config vite.admin.config.ts",
+    "dev:fake": "vite --config vite.admin.config.ts --port 1471 --strictPort",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.admin.json"
+  },
+  "dependencies": {
+    "@formkit/auto-animate": "^0.8.2",
+    "@vueuse/core": "^13.0.0",
+    "lucide-vue-next": "^0.460.0",
+    "reka-ui": "^2.0.0",
+    "vue": "^3.5.13",
+    "vue-sonner": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.10.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.6.2",
+    "vite": "^6.4.0",
+    "vue-tsc": "^2.2.12"
+  }
+}

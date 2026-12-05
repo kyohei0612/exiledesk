@@ -1,0 +1,66 @@
+/** 作り物の中身 (画面だけで見た目を作る用。本番の値ではない) */
+import type { BoxEntry, DailyCompare, DailyFile, Feedback, LogEntry, PostFull } from "../api/types";
+
+const now = Date.now();
+const ago = (min: number) => new Date(now - min * 60e3).toISOString();
+
+export function fakeFeedback(): Feedback[] {
+  return [
+    { id: "a1b2c3d4", at: ago(12), kind: "bug", title: "金の指輪で強制ポップの後に MOD が 6 個になる", text: "強制ポップのお告げを掛けてから打つと、MOD が 6 個付いた状態になりました。ゲームだと 6 個になる事はありますか？\n画面の状態を添付します。", version: "v0.1.878", lang: "ja", base: "金の指輪", summary: "エミュ · 金の指輪 (ilvl 82) · 手 14 · お告げ 1", images: ["img-1", "img-2"], reply: null, hold: false },
+    { id: "b7e81f20", at: ago(110), kind: "request", title: "シミュの 100 人の結果を並べて比べたい", text: "別々の木の 100 人回しの結果を 1 枚で見比べたいです。今はタブを行き来しています。", version: "v0.1.878", lang: "ja", base: "", summary: "シミュ · 木 2 本", images: [], reply: null, hold: false },
+    { id: "c90de1aa", at: ago(160), kind: "bug", title: "The essence tree stops at step 9", text: "When I add an essence on step 9 the tree does not continue. It just shows the same node again.", version: "v0.1.877", lang: "en", base: "Sapphire Ring", summary: "Sim · 9 steps · essence", images: ["img-3"], reply: null, hold: false },
+    { id: "d43ac9b0", at: ago(205), kind: "bug", title: "デイリーの順位に自分の名前が出ない", text: "提出したのに順位の表に名前が無く、もう一度出すと「出し済み」と出ます。", version: "v0.1.878", lang: "ja", base: "", summary: "デイリー · 12-06 のお題", images: [], reply: null, hold: true },
+    { id: "e5f0a1b2", at: ago(860), kind: "request", title: "スマホで棚が少し見切れます", text: "縦持ちで棚の右端のオーブが半分隠れます。", version: "v0.1.876", lang: "ja", base: "", summary: "エミュ · 幅 390", images: [], reply: null, hold: false },
+    { id: "f0aa31c2", at: ago(2900), kind: "bug", title: "お告げの説明が英語のまま", text: "日本語の画面でお告げの説明が英語で出ます。", version: "v0.1.875", lang: "ja", base: "", summary: "エミュ · お告げの棚", images: [], reply: { text: "v0.1.875 で直しました。ありがとうございます！", en: "Fixed in v0.1.875. Thank you!", version: "v0.1.875", at: ago(2800) }, hold: false },
+    { id: "f1bb42d3", at: ago(4300), kind: "bug", title: "クラフト箱に送れない", text: "送るボタンを押しても何も起きません。", version: "v0.1.873", lang: "ja", base: "", summary: "デイリー · 箱", images: [], reply: { text: "v0.1.873 で直しました。", version: "v0.1.873", at: ago(4200) }, hold: false },
+  ];
+}
+
+export function fakeBox(): BoxEntry[] {
+  const it = (base: string, baseJa: string, ilvl: number, aims: string) => ({ base, baseJa, ilvl, aims });
+  return [
+    { id: "pmx37b5bace7b", created: ago(40), status: "wait", why: "", note: "強制ポップで 6 MOD を狙います", item: it("Gold Ring", "金の指輪", 82, "移動速度 · 元素耐性 3 つ"), nick: "kia", reply: null },
+    { id: "pmx37b5bace7c", created: ago(300), status: "wait", why: "", note: "", item: it("Soaring Spear", "飛翔のスピア", 82, "物理ダメージ増加 T1 · 攻撃速度"), nick: "ごめんね", reply: null },
+    { id: "pmx37b5bace7d", created: ago(1500), status: "ok", why: "", note: "エッセンスの木で", item: it("Sapphire Ring", "サファイアの指輪", 81, "冷気耐性 · 最大マナ"), nick: "tora", reply: null },
+    { id: "pmx37b5bace7e", created: ago(3000), status: "no", why: "狙いの MOD がこのベースに付かない", note: "", item: it("Leather Belt", "革のベルト", 80, "攻撃速度"), nick: "mono", reply: null },
+    { id: "pmx37b5bace7f", created: ago(9000), status: "used", why: "", note: "", item: it("Stellar Amulet", "星のアミュレット", 82, "全能力値 · スキルレベル"), nick: "kia", topicDay: "2026-12-04", reply: { text: "お題に使わせていただきました！", at: ago(8000) } },
+  ];
+}
+
+const page = (title: string, body: string) =>
+  `<!doctype html><html><head><meta charset="utf-8"><style>body{font:15px/1.7 sans-serif;background:#13100C;color:#E6D8B5;padding:20px}h1{font-size:20px}</style></head><body><h1>${title}</h1>${body}</body></html>`;
+
+export function fakePosts(): PostFull[] {
+  return [
+    { id: "p-91a", title: "金の指輪で 3 耐性を安く作る", lang: "ja", status: "pending", re_pending: 0, why: null, published_at: null, nick: "kia", images: 2, md: "# 金の指輪…", html: page("金の指輪で 3 耐性を安く作る", "<p>まず高貴で 2 つ付けてから…</p><p>(作り物の本文)</p>"), pub_html: null },
+    { id: "p-92b", title: "Essence tree tips", lang: "en", status: "pending", re_pending: 1, why: null, published_at: ago(5000), nick: "tora", images: 0, md: "# Essence…", html: page("Essence tree tips", "<p>Start with a greater essence…</p>"), pub_html: page("Essence tree tips", "<p>(前に出した版)</p>") },
+    { id: "p-80c", title: "デイリーの 1 位の手順", lang: "ja", status: "published", re_pending: 0, why: null, published_at: ago(9000), nick: "ごめんね", images: 1, md: "# 1 位…", html: page("デイリーの 1 位の手順", "<p>…</p>"), pub_html: page("デイリーの 1 位の手順", "<p>…</p>") },
+    { id: "p-70d", title: "宣伝のリンクだけの記事", lang: "ja", status: "hidden", re_pending: 0, why: "宣伝だけ", published_at: null, nick: "spam1", images: 0, md: "", html: page("宣伝", "<p>…</p>"), pub_html: null },
+  ];
+}
+
+export function fakeLog(): LogEntry[] {
+  return [
+    { id: "lg1", at: ago(30), state: "ok", by: "admin", kind: "reply", what: "要望 f0aa31c2 に返事を置いた", target: "KV fbr:f0aa31c2", before: null, after: { text: "v0.1.875 で直しました。", en: "Fixed in v0.1.875." } },
+    { id: "lg2", at: ago(90), state: "ok", by: "admin", kind: "box", what: "箱 pmx37b5bace7e を落とした", target: "D1 daily_box pmx37b5bace7e", before: { status: "wait", why: "" }, after: { status: "no", why: "狙いの MOD がこのベースに付かない" }, bookmark: "000001a2-0000" },
+    { id: "lg3", at: ago(1600), state: "fail", by: "script", kind: "reply", what: "要望 f1bb42d3 に返事を置いた", target: "KV fbr:f1bb42d3", before: null, after: { text: "v0.1.873 で直しました。" }, note: "signal の出しで止まった (wrangler 1)" },
+    { id: "lg4", at: ago(1700), state: "ok", by: "admin", kind: "post", what: "記事 p-70d を隠した", target: "D1 blog_posts p-70d", before: { status: "pending" }, after: { status: "hidden", why: "宣伝だけ" } },
+  ];
+}
+
+export function fakeDailyFiles(): DailyFile[] {
+  return [
+    { name: "swap-gomenne-20261204005142.json", kind: "swap", at: "2026-12-04T00:51:42+09:00", what: "デイリー 12-03 ごめんねさんの行の差し替え" },
+    { name: "redo-2026-12-02-144054.json", kind: "redo", at: "2026-12-02T14:40:54+09:00", what: "12-02 のお題のやり直し" },
+    { name: "fixele-1795934657463-remote-d2026-11-29.json", kind: "fixele", at: "2026-11-29T10:00:00+09:00" },
+    { name: "recount-frac-20261116191805.json", kind: "recount", at: "2026-11-16T19:18:05+09:00" },
+  ];
+}
+
+export function fakeDailyCompare(name: string): DailyCompare {
+  return {
+    name, what: "デイリー 12-03 ごめんねさんの行の差し替え (作り物)",
+    summary: [{ key: "cost", before: "512.0", after: "433.9" }, { key: "rate", before: "100", after: "100" }, { key: "recipe の長さ", before: "98,120", after: "116,743" }],
+    before: { cost: 512, rate: 100 }, after: { cost: 433.9, rate: 100 },
+  };
+}

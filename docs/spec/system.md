@@ -345,9 +345,24 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
   - 有効 (11-22 に server/live を本番へ出した、版 6f396ce6)。出どころ: オーナー 11-22 (spec-fix-decisions.md のその他 2)。確かめ: 手元の wrangler dev で 61 回目から 429 と普段の遊び (nick→start→live→submit) が 200、本番で /daily/mine・/daily.json が 200 (本番の 429 は叩いていない。共有 progress/server2.md)。
 - **Y-95 秘密でない設定は書いてよい**: 〔口〕 アカウント id・Web Analytics のサイト・Discord のサーバー id・KV / D1 の id は秘密ではなく wrangler.jsonc の vars に書く。
   - 有効。出どころ: server/live/wrangler.jsonc の説明。確かめ: —。
-- **Y-96 本番の D1・KV の書き換えは 2 段 (12-05)**: 日課 = 予定のタスクの形 (① `daily-roll.mjs --d1` のその日の分 = `--day` 無しか既定の日、`--redo`・`--redo-restore`・`--after`・`--reject-box`・`--verify` は除く ② `daily-fetch-home.mjs` (引数なし・`--more`) ③ `post-ai-review.mjs` の昨日・今日の分) はそのまま通す。それ以外 (`_daily-recount-*`・`daily-roll --redo`・`daily-reset-one`・Y-53 の止めの INSERT・`wrangler d1 execute --remote` の SELECT と読む PRAGMA 以外と `--file`・`d1 migrations apply --remote`・`kv key put / delete` など) はオーナーの言葉の後にブラックが置く印 `~/.claude/exiledesk-d1-ok` が要る (中に「引用: <オーナーの言葉>」の行、置いてから 2 時間まで。引用は置く時にフックが会話の記録と照らす)。台本の中の確かめは書く口 1 か所 = `scripts/_d1-shim.mjs` の `wrangler()` (と直に書く `post-ai-review.mjs`)、見分けは `scripts/_marks.mjs`。打つコマンドはフック (`marks.cjs` の d1Block) が見る。要望の返事 `fbr:` の put (R-20) は出しの印でも通す。手元の D1 (`--local`・`EXILEDESK_D1_LOCAL`) と読みは見ない
+- **Y-96 本番の D1・KV の書き換えは 2 段 (12-05)**: 日課 = 予定のタスクの形 (① `daily-roll.mjs --d1` のその日の分 = `--day` 無しか既定の日、`--redo`・`--redo-restore`・`--after`・`--reject-box`・`--verify` は除く ② `daily-fetch-home.mjs` (引数なし・`--more`) ③ `post-ai-review.mjs` の昨日・今日の分) はそのまま通す。それ以外 (`_daily-recount-*`・`daily-roll --redo`・`daily-reset-one`・Y-53 の止めの INSERT・`wrangler d1 execute --remote` の SELECT と読む PRAGMA 以外と `--file`・`d1 migrations apply --remote`・`kv key put / delete` など) はオーナーの言葉の後にブラックが置く印 `~/.claude/exiledesk-d1-ok` が要る (中に「引用: <オーナーの言葉>」の行、置いてから 2 時間まで。引用は置く時にフックが会話の記録と照らす)。台本の中の確かめは書く口 1 か所 = `scripts/_d1-shim.mjs` の `wrangler()` (と直に書く `post-ai-review.mjs`)、見分けは `scripts/_marks.mjs`。打つコマンドはフック (`marks.cjs` の d1Block) が見る。要望の返事 `fbr:` の put (R-20) は出しの印でも通す。手元の D1 (`--local`・`EXILEDESK_D1_LOCAL`) と読みは見ない。管理画面でオーナーが押した 3 つの書き込みは例外 (Y-113)
   - 有効。出どころ: オーナー 12-05「作ろう」(穴の案 v3.1 の 5、経緯は history)。確かめ: `scripts/_marks.mjs` の d1Routine・isRemoteWrite、予定の道は `node scripts/daily-roll.mjs --d1 --dry`。
 
+
+### K. 管理画面 (この PC だけ)
+
+- **Y-110 管理画面はこの PC だけで開き、本番に出さない**: 〔口〕 オーナーが手元で使う管理画面は `127.0.0.1:1470` だけで聞く node のサーバー `scripts/admin/` と、画面 `admin/` (Vite + Vue、`admin/package.json` で本体と別に道具を持つ。本体の package.json・`tsconfig.json`・`vite.web.config.ts` に入れない)。サーバーは作った画面 (`admin/dist`、git の外) を配り、本番へは wrangler (オーナーのログイン) だけで行く。REST の API トークンを手元に置かない (Y-90)。本番のビルド (dist-web) に管理画面の物が入らない。
+  - 有効。出どころ: オーナー 12-06「そら管理画面出すわけないだろ　開発しか使わないんだから」(ブラック 264 経由、案 docs/org/analytics/notes/2026-12-06-admin-plan.md)。確かめ: `admin/` が `tsconfig.json` の include の外、dist-web に `admin` の物が無い。
+- **Y-111 読むは並べて、書くは 1 つずつ・1 か所から**: 管理画面のサーバーは本番を読む時は wrangler を並べて呼び (画面を止めない)、取った物は手元 (`data-cache/admin/`、git の外) に控えて「取り直し」で読み直す。書く時は 1 つずつ順に、D1 は `scripts/_d1-shim.mjs` の `wrangler()`、要望・投稿への返事は台本 `scripts/reply-put.mjs`、記事は `scripts/blog-post-review.mjs` の `review()` を通す (書く道を新しく作らない)。
+  - 有効。出どころ: 案の紙の 5・6d (揉み 2 回目「spawnSync で止まる」)。確かめ: コードを読む。
+- **Y-112 書く守り**: 管理画面の書き込みはどれも ① 確かめの窓 (どこへ・前 → 後の差・返事は日英の全文) か、8 秒の「元に戻す」(戻しの効く物だけ。待ちはサーバーの待ち列に持ち、画面を閉じた・サーバーが止まった時は送らず捨てる) を通す ② 書く前にその行・その鍵の今の値を読み、手元の記録 (`data-cache/admin/log.jsonl`、1 行 1 件: 日時・何を・変えた欄の前と後・D1 は Time Travel の印) に書く。記録に書けなければ本番へ書かない ③ 記録の行から「戻す」(確かめの窓を通す) ④ 出しの印 (`~/.claude/exiledesk-release-ok`) がある間は書くボタンを止める ⑤ 書く口は立てた時にメモリで作る合言葉と、Host / Origin が `127.0.0.1:1470` の時だけ受ける ⑥ 利用者の文は文字だけで出す (HTML として入れない。記事の見た目は sandbox の枠で) ⑦ 二重に立たない。記録は人の分かる物 (IP・連絡先) を入れず (Y-62)、30 日で消す。
+  - 有効。出どころ: 案の紙の 5・6b (揉み 4 回)。確かめ: コードを読む、手元の写し (wrangler --local) で書いて記録と戻しを見る。
+- **Y-113 画面で印なしに書ける物は 3 つ (Y-96 の例外)**: オーナーが管理画面で押した書き込みのうち、① 要望・クラフト箱の投稿への返事 (KV `fbr:<id>` と合図の 1 行、R-20) ② クラフト箱の投稿の状態・メモ・狙い (D-20d) ③ 人の記事の出す・隠す・戻す・消す (P-34・P-35b) だけは、Y-96 の印を求めない (代わりに Y-112)。ほかの本番の書き換えは画面からでも印。AI の台本・コマンドの書き込みは今までどおり印。
+  - 有効。出どころ: オーナー 12-06「お勧め機能とか一旦全部実装しておｋ」(案の決め ② のア、ブラック 264 経由)。確かめ: `scripts/_marks.mjs` の例外の形 (管理画面のサーバーが種類を名指しした時だけ)。
+- **Y-114 AI は管理画面の書く口を叩かない**: 〔口〕 Claude・部長・係は管理画面の書く口 (`127.0.0.1:1470` の書きの道) を Bash・Chrome の道具から叩かない。押すのはオーナーだけ。フックが Bash の curl・node からこの口への書きを止める (同じ PC なので「うっかり」の守り。本体は Y-112 の記録と戻し)。
+  - 有効。出どころ: 案の紙の 5 (揉み 2 回目「AI は叩けないは弱い守り」)。確かめ: フック。
+- **Y-115 Workers の回数の 5 割を先に知らせる (仮)**: Y-74 の見張りを人の目から台本へ。live の 1 時間おきの cron が既に読んでいる Cloudflare の集計で Workers の回数 (live・web) も読み、5 割を超えたら異常の控え (`alert`) に 1 行 → 毎朝の #日報 に出る。管理画面の上の帯にも今日の回数を 1 行。
+  - 仮 (server/live の直しと出しが要る = オーナーの「出して」の後)。出どころ: 案の紙の 4 の「後で」(揉み 1 回目「画面は見に行かないと意味が無い」)、オーナー 12-06「お勧め機能とか一旦全部実装しておｋ」。確かめ: 手元の workerd で cron を回して alert の行。
 ## ④ 表示の決まり
 
 - 画面の見た目・言葉は shared-ui.md (U-xx)、各画面は emu.md・sim-tree.md・tutorial.md。この紙が画面に出す物は無い。
@@ -378,4 +393,4 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
 
 ## ⑦ 残っている仮・未決
 
-今は無し (片付いた物は記録の紙)。
+- Y-115 (Workers の回数の 5 割の知らせ) は server/live の直しと出しの後に「有効」へ。

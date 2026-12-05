@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/**
+ * admin/server.mjs — 手元だけの管理画面のサーバー (設計図 system.md の K: Y-110〜Y-114、daily.md D-20d、post.md P-34・P-35b、release.md R-20)。
+ *   node scripts/admin/server.mjs [--fake]
+ *   Y-110 127.0.0.1:1470 だけで聞き (EXILEDESK_ADMIN_PORT で替えられる)、admin/dist を配る。本番へは wrangler (オーナーのログイン) だけ。
+ *   Y-111 読むは並べて (read.mjs・wr.mjs)、書くは 1 つずつ・1 か所から (write.mjs)。
+ *   Y-112 書く守り: Host が 127.0.0.1 / localhost:<port> だけ・POST は合言葉 (x-admin-token) と Origin・出しの印の間は 423・二重に立たない・記録 (log.mjs)。
+ *   Y-113 書く間だけ EXILEDESK_ADMIN_WRITE / EXILEDESK_ADMIN_NONCE を置き、合言葉は ~/.claude/exiledesk-admin-nonce にも置く (止める時に消す)。
+ *   --fake (か EXILEDESK_ADMIN_FAKE=1) = 本番に行かず作り物 (fake.mjs)。合言葉のファイルは置かず、記録は data-cache/admin-fake/。
+ *   EXILEDESK_D1_LOCAL=<置き場> = 手元の D1 / KV (wrangler --local)。
+ */
+import http from "node:http";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const DIST = join(ROOT, "admin", "dist");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+const IMG_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+const D1_DASH = "https://dash.cloudflare.com/?to=/:account/workers/d1";
+const BASE_HEADERS = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "cache-control": "no-store" };
+
+export async function startAdmin({ fake = false, port = Number(process.env.EXILEDESK_ADMIN_PORT || 1470), say = console.log } = {}) {
+  if (fake && !process.env.EXILEDESK_ADMIN_DIR) process.env.EXILEDESK_ADMIN_DIR = join(ROOT, "data-cache", "admin-fake");
+  const { prune, readLog } = await import("./log.mjs");
+  const R = await import("./read.mjs");
+  const W = await import("./write.mjs");
+  const { LOCAL } = await import("./wr.mjs");
+  const { makeQueue } = await import("./queue.mjs");
+  let src = null; // port を取ってから作る (二重に立てた時に作り物の記録を作り直さない)
+  const nonce = randomBytes(24).toString("hex");
+  const nonceFile = join(homedir(), ".claude", "exiledesk-admin-nonce");
+  const releaseMark = (fake && process.env.EXILEDESK_ADMIN_RELEASE_MARK) || join(homedir(), ".claude", "exiledesk-release-ok");
+  const releasing = () => existsSync(releaseMark);
+  const ctx = { src: null, nonce, now: () => (fake && process.env.EXILEDESK_ADMIN_FAKE_NOW ? Date.parse(process.env.EXILEDESK_ADMIN_FAKE_NOW) : Date.now()) };
+  const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+  const origins = new Set([...hosts].map((h) => `http://${h}`));
+  const dev = process.env.EXILEDESK_ADMIN_DEV_ORIGIN; // 画面の vite の開発サーバー (手元の別 port) から叩く時だけ
+  if (dev && /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(dev)) origins.add(dev);
+  const fail = (status, msg) => Object.assign(new Error(msg), { status });
+  const tokenOk = (t) => { const a = Buffer.from(String(t ?? "")), b = Buffer.from(nonce); return a.length === b.length && timingSafeEqual(a, b); };
+
+  /** 書く口 (POST) の中身。HTTP と待ち列 (queue.mjs) の両方がここを通る */
+  async function post(path, body) {
+    if (releasing()) throw fail(423, "releasing");
+    let m;
+    if (path === "/api/reply") return W.serial(() => W.reply(ctx, body));
+    if (path === "/api/reply/resume") return W.serial(() => W.reply(ctx, { ...body, resume: true, kind: body.kind ?? "feedback" }));
+    if (path === "/api/hold") return W.hold(ctx, body, await R.feedbackList(src, false));
+    if ((m = /^\/api\/feedback\/([^/]+)\/done$/.exec(path))) return W.done(ctx, m[1], body);
+    if ((m = /^\/api\/box\/([^/]+)$/.exec(path))) return W.serial(() => W.boxAct(ctx, m[1], body));
+    if ((m = /^\/api\/posts\/([^/]+)$/.exec(path))) return W.serial(() => W.postAct(ctx, m[1], body));
+    if ((m = /^\/api\/log\/([^/]+)\/undo$/.exec(path))) return W.serial(() => W.undo(ctx, m[1]));
+    throw fail(404, "その道は無い");
+  }
+  const queue = makeQueue((op) => post(op.path, op.body));
+
+  async function get(path, url) {
+    const refresh = url.searchParams.get("refresh") === "1";
+    let m;
+    if (path === "/api/state") {
+      const [fb, box, posts] = await Promise.allSettled([R.feedbackList(src, refresh), R.boxList(src, refresh), R.postList(src, refresh)]);
+      const v = (x, f) => (x.status === "fulfilled" ? f(x.value) : null);
+      return {
+        releasing: releasing(), fake, local: !!LOCAL, fetchedAt: R.fetchedAt(),
+        counts: { feedback: v(fb, (a) => a.filter((f) => !f.reply && !f.hold).length), box: v(box, (a) => a.filter((b) => b.status === "wait").length), post: v(posts, (a) => a.filter((p) => p.status === "pending" || p.re_pending).length) },
+        usage: null, links: { d1Dashboard: D1_DASH },
+        errors: [fb, box, posts].filter((x) => x.status === "rejected").map((x) => x.reason?.message ?? String(x.reason)),
+        ...(fake ? { devToken: nonce } : {}), // 作り物だけ (本番に行かないので合言葉を出してよい。vite の開発サーバーの画面が使う)
+      };
+    }
+    if (path === "/api/feedback") return R.feedbackList(src, refresh);
+    if ((m = /^\/api\/feedback\/image\/([A-Za-z0-9_-]{4,40})$/.exec(path))) return { image: await R.feedbackImage(src, m[1]) };
+    if (path === "/api/box") return R.boxList(src, refresh);
+    if (path === "/api/posts") return R.postList(src, refresh);
+    if ((m = /^\/api\/posts\/([A-Za-z0-9]{10})$/.exec(path))) return (await R.postOne(src, m[1])) ?? Promise.reject(fail(404, "その記事が無い"));
+    if ((m = /^\/api\/posts\/([A-Za-z0-9]{10})\/image\/(\d{1,3})$/.exec(path))) return { image: await R.postImage(src, m[1], m[2]) };
+    if (path === "/api/log") return readLog();
+    if (path === "/api/queue") return queue.list();
+    if (path === "/api/daily-compare") return R.dailyCompare(url.searchParams.get("name")) ?? Promise.reject(fail(404, "その控えが無い"));
+    if (path === "/api/usage") return null; // Y-115 が出るまで
+    throw fail(404, "その道は無い");
+  }
+
+  function send(res, status, body, headers = {}) {
+    res.writeHead(status, { ...BASE_HEADERS, ...headers });
+    res.end(body);
+  }
+  const json = (res, status, obj) => send(res, status, JSON.stringify(obj), { "content-type": "application/json; charset=utf-8" });
+
+  function readBody(req) {
+    return new Promise((ok, ng) => {
+      let n = 0; const parts = [];
+      req.on("data", (c) => { n += c.length; if (n > 1 << 20) { ng(fail(413, "中身が大きすぎる")); req.destroy(); } else parts.push(c); });
+      req.on("end", () => { const s = Buffer.concat(parts).toString("utf8"); if (!s.trim()) return ok({}); try { const j = JSON.parse(s); ok(j && typeof j === "object" && !Array.isArray(j) ? j : {}); } catch { ng(fail(400, "JSON が読めない")); } });
+      req.on("error", ng);
+    });
+  }
+
+  function serveStatic(res, pathname) {
+    if (!existsSync(join(DIST, "index.html"))) {
+      return send(res, 200, `<!doctype html><meta charset="utf-8"><title>ExileDesk 管理</title><p>画面がまだ作られていません。<code>cd admin &amp;&amp; pnpm build</code> の後に開き直してください。</p>`, { "content-type": "text/html; charset=utf-8" });
+    }
+    let f = resolve(DIST, "." + decodeURIComponent(pathname));
+    if (!(f + sep).startsWith(DIST + sep) && f !== DIST) return send(res, 403, "");
+    if (!existsSync(f) || statSync(f).isDirectory()) {
+      if (extname(pathname)) return send(res, 404, "");
+      f = join(DIST, "index.html");
+    }
+    if (f === join(DIST, "index.html")) {
+      const html = readFileSync(f, "utf8").replace(/<head([^>]*)>/i, `<head$1>\n<meta name="admin-token" content="${nonce}">`);
+      return send(res, 200, html, { "content-type": TYPES[".html"] });
+    }
+    send(res, 200, readFileSync(f), { "content-type": TYPES[extname(f).toLowerCase()] ?? "application/octet-stream", "cache-control": "private, max-age=3600" });
+  }
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      if (!src) return json(res, 503, { error: "立ち上げ中" });
+      if (!hosts.has(String(req.headers.host ?? "").toLowerCase())) return json(res, 403, { error: "この画面の外からは受けない (Host)" });
+      const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
+      const path = url.pathname;
+      if (!path.startsWith("/api/")) return req.method === "GET" || req.method === "HEAD" ? serveStatic(res, path) : json(res, 405, { error: "使えない形" });
+      if (req.method === "GET") {
+        const out = await get(path, url);
+        if (out && typeof out === "object" && "image" in out && Object.keys(out).length === 1) {
+          if (!out.image) return json(res, 404, { error: "その画像が無い" });
+          const type = IMG_TYPES.has(out.image.mime) ? out.image.mime : "application/octet-stream";
+          return send(res, 200, out.image.bytes, { "content-type": type, "content-security-policy": "sandbox; default-src 'none'", "cache-control": "private, max-age=3600" });
+        }
+        return json(res, 200, out);
+      }
+      if (req.method !== "POST") return json(res, 405, { error: "使えない形" });
+      if (!origins.has(String(req.headers.origin ?? ""))) return json(res, 403, { error: "この画面の外からは受けない (Origin)" });
+      if (!tokenOk(req.headers["x-admin-token"])) return json(res, 403, { error: "合言葉が合わない (画面を開き直す)" });
+      const body = await readBody(req);
+      let m;
+      if (path === "/api/queue") {
+        if (releasing()) return json(res, 423, { error: "releasing" });
+        return json(res, 200, queue.add(body.op, body.delayMs));
+      }
+      if ((m = /^\/api\/queue\/([a-f0-9]{12})\/(keep|cancel)$/.exec(path))) {
+        const r = m[2] === "keep" ? queue.keep(m[1], body.pause) : queue.cancel(m[1]);
+        return r ? json(res, 200, r) : json(res, 404, { error: "その待ちは無い (もう送ったか捨てた)" });
+      }
+      return json(res, 200, await post(path, body));
+    } catch (e) {
+      const status = e.status ?? 500;
+      if (!res.headersSent) json(res, status, { error: e.message || "止まった" });
+    }
+  });
+
+  await new Promise((ok, ng) => {
+    server.once("error", (e) => ng(e.code === "EADDRINUSE" ? new Error(`port ${port} はもう使われている (管理画面がもう立っているか、別の物)。二重には立たない`) : e));
+    server.listen(port, "127.0.0.1", ok);
+  });
+  src = ctx.src = fake ? await (await import("./fake.mjs")).fakeSource() : (await import("./source.mjs")).realSource();
+  const pruned = prune();
+  if (!fake) writeFileSync(nonceFile, nonce, { mode: 0o600 });
+  say(`管理画面: http://127.0.0.1:${port}/ ${fake ? "(作り物)" : LOCAL ? `(手元の D1 ${LOCAL})` : "(本番)"}${pruned ? ` · 30 日を過ぎた記録 ${pruned} 行を消した` : ""}`);
+
+  let stopped = false;
+  async function stop() {
+    if (stopped) return;
+    stopped = true;
+    queue.stop();
+    if (!fake) { try { if (readFileSync(nonceFile, "utf8").trim() === nonce) rmSync(nonceFile, { force: true }); } catch { /* 無くてよい */ } }
+    server.closeAllConnections?.();
+    await new Promise((ok) => server.close(() => ok()));
+  }
+  return { port, nonce, server, stop };
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const fake = process.argv.includes("--fake") || process.env.EXILEDESK_ADMIN_FAKE === "1";
+  try {
+    const s = await startAdmin({ fake });
+    const end = () => s.stop().then(() => process.exit(0));
+    process.on("SIGINT", end);
+    process.on("SIGTERM", end);
+  } catch (e) {
+    console.error(`止まった: ${e.message}`);
+    process.exit(1);
+  }
+}
