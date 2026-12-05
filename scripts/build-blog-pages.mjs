@@ -35,8 +35,10 @@ const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).
 const M = await bundleEntry(resolve(ROOT, "src/services/blog/blog-md.ts"));
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-// 人が書く記事 (docs/spec/post.md): スイッチ blogPost = 開発版の作り (--drafts) だけ。一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)
-const POST = DEV;
+// 人が書く記事 (docs/spec/post.md): スイッチ blogPost = 開発版の作り (--drafts)、または src/web/release-flags.ts の RELEASED に blogPost がある時 (本番、読み方は pre-deploy-guard.mjs と同じ)。
+// 一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)・投稿の決まりのページ (P-60)
+const RELEASED = new Set([...(/const RELEASED[^=]*=\s*new Set<Flag>\(\[([\s\S]*?)\]\)/.exec(readFileSync(process.env.RELEASE_FLAGS_SRC ? resolve(process.env.RELEASE_FLAGS_SRC) : resolve(ROOT, "src/web/release-flags.ts"), "utf8"))?.[1] ?? "").replace(/\/\/.*$/gm, "").matchAll(/"(\w+)"/g)].map((m) => m[1]));
+const POST = DEV || RELEASED.has("blogPost");
 // P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
 if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
