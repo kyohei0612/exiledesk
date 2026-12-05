@@ -35,6 +35,10 @@ const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).
 const M = await bundleEntry(resolve(ROOT, "src/services/blog/blog-md.ts"));
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// 人が書く記事 (docs/spec/post.md): スイッチ blogPost = 開発版の作り (--drafts) だけ。一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)
+const POST = DEV;
+// P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
+if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
   .map((p) => (AS_PUBLISHED ? { ...p, meta: { ...p.meta, draft: false } } : p))
   // 仕上がった印 (ready: true) が無い記事は出さない (ページも作らない)。部品の見本 (sample) だけは開発版で作る (一覧などには出ない)
@@ -102,6 +106,10 @@ ul.posts p{margin:6px 0 0;color:var(--sub);font-size:14px}
 .faq-toc{margin:0 0 2em;padding:16px 20px 16px 2.6em;background:var(--soft);border-radius:8px;font-size:16px;line-height:1.8}.faq-toc a{color:var(--ink);text-decoration:none}.faq-toc a:hover{color:var(--link)}h2[id^=q]{scroll-margin-top:16px}
 footer{border-top:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.7;background:#fafafa}footer .in{max-width:960px;margin:0 auto;padding:16px 20px 24px}footer .fnav{margin:0 0 6px}footer .fnav a{color:var(--sub)}@media (max-width:767px){footer a{display:inline-block;padding:12px 2px}}
 @media (max-width:767px){body{font-size:16px;line-height:1.9}main{padding:28px 22px 48px}h1{font-size:24px}h2{font-size:21px;margin-top:44px}h3{font-size:18px}.say img{flex-basis:44px;width:44px;height:44px}}`;
+/** 人の記事の入口の見た目 (スイッチ blogPost の時だけ足す。本番の出力は変えない): 題の右の「投稿」ボタン (P-01、note の形)・みんなの記事の欄 (P-09) */
+const POST_CSS = `.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.bhead h1{margin:0 0 14px}
+.postbtn{flex:none;display:inline-block;padding:8px 20px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:14px;line-height:1.6;margin:0 0 14px}.postbtn:hover{background:#000}
+.more.ugc{margin-top:56px}.more.ugc h2{margin-top:0}`;
 
 const L = {
   ja: {
@@ -110,7 +118,7 @@ const L = {
     foot: `<p class="fnav"><a href="/">クラフトステージ</a> · <a href="/guide">使い方</a> · <a href="/craft-basics">クラフト入門</a> · <a href="/blog/">ブログ</a> · <a href="/about">ExileDesk について</a> · <a href="/privacy">プライバシーポリシー</a> · <a href="/contact">お問い合わせ</a> · <a href="/en/about" hreflang="en">English</a></p>ExileDesk は非公式のファンサイトです。Path of Exile 2 とゲーム内の画像・名称の権利は Grinding Gear Games に帰属します。記事の数字はゲームのデータ・poe2db・Craft of Exile とエンジンの計算を元にした物で、結果を保証するものではありません。`,
     listTitle: "ExileDesk のブログ — PoE2 のクラフトで分かった事", listDesc: "Path of Exile 2 のクラフトを ExileDesk のエンジンで回して分かった事のレポート。確率・重み・手の順番を、出どころと一緒に。",
     listIntro: "Path of Exile 2 のクラフトを、ExileDesk のエンジンで実際に回して分かった事を書いています。数字には台本と出どころ (poe2db・Craft of Exile) を添えています。",
-    tree: "このツリーで試す", craft: "クラフト台で打つ", more: "ほかの記事", updated: "更新", draft: "下書き", none: "まだ記事はありません。", ad: "広告 (開発版だけ)",
+    tree: "このツリーで試す", craft: "クラフト台で打つ", more: "ほかの記事", updated: "更新", draft: "下書き", none: "まだ記事はありません。", ad: "広告 (開発版だけ)", write: "投稿", ugcTitle: "みんなの記事", ugcMore: "もっと見る",
     author: "Path of Exile 2 のクラフトをエンジンで回して確かめています", backCraft: "← クラフトに戻る", backSim: "← シミュレーターに戻る", share: "シェア", copyLink: "リンクをコピー", copyDiscord: "Discord 用にコピー", copied: "コピーしました",
   },
   en: {
@@ -119,7 +127,7 @@ const L = {
     foot: `<p class="fnav"><a href="/?lang=en">Craft Stage</a> · <a href="/en/craft-basics">Crafting basics</a> · <a href="/en/blog/">Blog</a> · <a href="/en/about">About</a> · <a href="/en/privacy">Privacy Policy</a> · <a href="/en/contact">Contact</a> · <a href="/blog/" hreflang="ja">日本語</a></p>ExileDesk is an unofficial fan site. Path of Exile 2 and its images and names belong to Grinding Gear Games. Numbers in these posts come from game data, poe2db, Craft of Exile and the ExileDesk engine and are not guaranteed.`,
     listTitle: "ExileDesk blog — what we found crafting in PoE2", listDesc: "Reports on Path of Exile 2 crafting, run through the ExileDesk engine: chances, weights and step order, with sources.",
     listIntro: "Findings from running Path of Exile 2 crafts through the ExileDesk engine. Every number comes with its script and sources (poe2db, Craft of Exile).",
-    tree: "Try it in the tree", craft: "Craft it on the Craft Stage", more: "More posts", updated: "Updated", draft: "Draft", none: "No posts yet.", ad: "Ad (dev only)",
+    tree: "Try it in the tree", craft: "Craft it on the Craft Stage", more: "More posts", updated: "Updated", draft: "Draft", none: "No posts yet.", ad: "Ad (dev only)", write: "Write", ugcTitle: "Posts from readers", ugcMore: "See more",
     author: "Testing Path of Exile 2 crafting by running it through the engine", backCraft: "← Back to Craft Stage", backSim: "← Back to Simulator", share: "Share", copyLink: "Copy link", copyDiscord: "Copy for Discord", copied: "Copied",
   },
 };
@@ -193,7 +201,7 @@ ${alt ? `<link rel="alternate" hreflang="${other}" href="${SITE}${L[other].prefi
 <meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${og.published ? `<meta property="article:published_time" content="${og.published}" />\n<meta property="article:modified_time" content="${og.modified}" />\n` : ""}<link rel="icon" href="/favicon.ico" sizes="any" />
-<style>${CSS}</style>
+<style>${CSS}${POST && wide ? POST_CSS : ""}</style>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}${clientTag(lang, slug)}
 ${og.type === "article" ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1993030721214430" crossorigin="anonymous"></script>\n` : ""}</head>
 <body>
@@ -280,7 +288,9 @@ ${others.length ? `<section class="more"><h2>${l.more}</h2><ul class="posts">${o
   const shown = mine.filter(listed);
   const list = shown.length ? `${listHead(lang, shown)}${cards(lang, shown)}` : `<p>${l.none}</p>`;
   const ld = { "@context": "https://schema.org", "@type": "Blog", name: l.listTitle, url: `${SITE}${l.prefix}/blog/`, inLanguage: lang };
-  writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.listTitle, desc: l.listDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body: `<h1>${l.blog}</h1>\n<p>${l.listIntro}</p>\n${list}${tagSections(lang, shown)}`, wide: true }));
+  const head = POST ? `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>` : `<h1>${l.blog}</h1>`;
+  const ugcList = POST ? `<section class="more ugc" data-ugc-list data-lang="${lang}" data-api="${API}" hidden><h2>${l.ugcTitle}</h2><ul class="posts" data-ugc-items></ul><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcMore}</a></p><script defer src="/blog/u-list.js"></script></section>` : "";
+  writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.listTitle, desc: l.listDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body: `${head}\n<p>${l.listIntro}</p>\n${list}${ugcList}${tagSections(lang, shown)}`, wide: true }));
   urls.push(`${l.prefix}/blog/`);
   const newest = shown.filter((x) => !x.meta.draft).map((x) => x.meta.updated || x.meta.date).sort().at(-1);
   if (newest) lastmod.set(`${l.prefix}/blog/`, newest);
@@ -310,6 +320,11 @@ for (const p of faqs) {
 // クラフト台の右の列が読む (新しい順、日本語・英語)
 writeFileSync(resolve(OUT, "blog", "index.json"), JSON.stringify(index));
 cpSync(resolve(ROOT, "scripts/_blog-client.js"), resolve(OUT, "blog", "blog.js"));
+// 人の記事 (スイッチ blogPost): 読むページの紙面の CSS (運営の記事と同じ中身、web の Worker が <link> で読む ⑥-2) と一覧の「みんなの記事」の JS
+if (POST) {
+  writeFileSync(resolve(OUT, "blog", "u.css"), CSS);
+  cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
+}
 cpSync(resolve(SRC, "chars"), resolve(OUT, "blog", "chars"), { recursive: true });
 if (existsSync(resolve(SRC, "img"))) cpSync(resolve(SRC, "img"), resolve(OUT, "blog", "img"), { recursive: true, filter: (f) => !f.endsWith(".gitkeep") });
 

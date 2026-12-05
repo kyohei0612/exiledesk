@@ -132,8 +132,65 @@ function chartSvg(kind: string, title: string, body: string[]): string {
   return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><title>${esc(title)}</title>${parts.join("")}</svg>${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
 }
 
-/** 本文の Markdown → HTML。img: 絵の場所 (img/foo.png → /blog/img/foo.png)。lang: 箱の見出し・キャラの名前の言語 */
-export function blogHtml(md: string, img: (src: string) => string, lang: "ja" | "en" = "ja"): string {
+/** 人の記事 (ugc) の 1 行: 太字と http / https のリンクだけ (post.md P-20・P-21)。ほかの書き方・HTML の字は全部字のまま */
+function ugcInline(s: string): string {
+  // 太字が先 (リンクの先の ** に <strong> が入ったら下の形に合わず字だけになる)
+  let out = esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/(!?)\[([^\]]+)\]\(([^)\s]+)\)/g, (all, bang: string, t: string, href: string) =>
+    bang ? all : /^https?:\/\/[^\s"'<>]+$/i.test(href) ? `<a href="${href}" rel="ugc nofollow noopener" target="_blank">${t}</a>` : t);
+  return out;
+}
+
+/** 人の記事 (ugc) の段落・引用の中身: 行末の \ は改行、ほかの行の切れ目は空白 (P-20 の hardBreak) */
+const ugcLines = (ls: string[]): string => ls.map((x, k) => (k < ls.length - 1 && /\\$/.test(x) ? `${ugcInline(x.replace(/\\$/, "").trimEnd())}<br>` : `${ugcInline(x)} `)).join("").trimEnd();
+
+/**
+ * 人の記事 (ugc) の md → HTML (post.md P-20 の 9 つだけ)。運営の部品 (:::・<svg・[!…]・表・コード・h4) は通さず字として出す (P-21)。
+ * 画像は 1 行に 1 つの `![alt](i/<n>)` だけ、ほかの絵の先は字のまま。img は `i/<n>` → `/blog/u/<id>/i/<n>` を呼ぶ側が渡す
+ */
+function ugcHtml(md: string, img: (src: string) => string): string {
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  const out: string[] = [];
+  const HEAD = /^(#{2,3})\s+(.*)$/, ITEM = /^\s*([-*]|\d+\.)\s+/, FIG = /^!\[([^\]]*)\]\((i\/\d{1,3})\)\s*$/, HR = /^\s*---\s*$/, QUOTE = /^>\s?/;
+  const isBlock = (l: string): boolean => HEAD.test(l) || ITEM.test(l) || FIG.test(l.trim()) || HR.test(l) || QUOTE.test(l);
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i]!;
+    if (!l.trim()) { i++; continue; }
+    const h = HEAD.exec(l);
+    if (h) { const n = h[1]!.length; out.push(`<h${n}>${ugcInline(h[2]!.trim())}</h${n}>`); i++; continue; }
+    if (HR.test(l)) { out.push("<hr>"); i++; continue; }
+    const fig = FIG.exec(l.trim());
+    if (fig) { out.push(`<figure><img src="${esc(img(fig[2]!))}" alt="${esc(fig[1]!)}" loading="lazy" />${fig[1] ? `<figcaption>${esc(fig[1]!)}</figcaption>` : ""}</figure>`); i++; continue; }
+    const list = ITEM.exec(l);
+    if (list) {
+      const tag = /\d/.test(list[1]!) ? "ol" : "ul";
+      const items: string[] = [];
+      while (i < lines.length && ITEM.test(lines[i]!) && /\d/.test(ITEM.exec(lines[i]!)![1]!) === (tag === "ol")) { items.push(`<li>${ugcInline(lines[i]!.replace(ITEM, "").trim())}</li>`); i++; }
+      out.push(`<${tag}>${items.join("")}</${tag}>`);
+      continue;
+    }
+    if (QUOTE.test(l)) {
+      const q: string[] = [];
+      while (i < lines.length && QUOTE.test(lines[i]!)) { q.push(lines[i]!.replace(QUOTE, "").trim()); i++; }
+      const ps = q.join("\n").split(/\n\s*\n/).map((b) => b.split("\n")).filter((b) => b.some((x) => x.trim()));
+      out.push(`<blockquote>${ps.map((b) => `<p>${ugcLines(b)}</p>`).join("")}</blockquote>`);
+      continue;
+    }
+    const p: string[] = [l.trim()];
+    i++;
+    while (i < lines.length && lines[i]!.trim() && !isBlock(lines[i]!)) { p.push(lines[i]!.trim()); i++; }
+    out.push(`<p>${ugcLines(p)}</p>`);
+  }
+  return out.join("\n");
+}
+
+/**
+ * 本文の Markdown → HTML。img: 絵の場所 (img/foo.png → /blog/img/foo.png)。lang: 箱の見出し・キャラの名前の言語。
+ * opts.ugc: 人の記事の形 (post.md P-20・P-21、ugcHtml)。無い時 (運営の記事) は下の今までの描き方のまま
+ */
+export function blogHtml(md: string, img: (src: string) => string, lang: "ja" | "en" = "ja", opts?: { ugc?: boolean }): string {
+  if (opts?.ugc) return ugcHtml(md, img);
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const out: string[] = [];
   let i = 0;
