@@ -4,7 +4,7 @@
  * 要確認が描かない箱を指して直す所が無かった穴を、置き場の木ごとに突き合わせて見る (中身は tree-shown-guard.probe.ts)。
  * 木の置き場 (repo の外、人の木なので公開のリポジトリに入れない): data-cache/tree-shown-guard/ (この見張りの木) と data-cache/tree-reopen-guard/ (開き直しの見張りの木、読むだけ)。
  * node scripts/tree-shown-guard.mjs [--check] [--root <作業場>] [木の名前の一部 …]。× があれば「[知らせが指す箱]」で始まる行を出して終わりの値 1。
- * 箱と手の形が同じなのに未設定・要確認が控え (scripts/tree-count-baseline.json) より減った木があれば「[数えが甘くなった]」の行を出して終わりの値 3 (--write-baseline で控えを書く)
+ * 箱と手の形が同じなのに未設定・要確認・描く箱が控え (scripts/tree-count-baseline.json、HEAD の物。試しは --base <file>) より減った木があれば「[数えが甘くなった]」の行を出して終わりの値 3 (--write-baseline で控えを書く)
  */
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ const HEAD = "[知らせが指す箱]";
 const argv = process.argv.slice(2);
 const rootAt = argv.indexOf("--root");
 const root = resolve(rootAt >= 0 ? argv[rootAt + 1] : process.cwd());
-const only = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--root");
+const only = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--root" && argv[i - 1] !== "--base");
 const say = (s) => console.log(`${HEAD} ${s}`);
 
 // 作業場で回しても本体の置き場を見る (git の共通の .git の上)
@@ -52,19 +52,25 @@ for (const x of rows) {
 const sec = ((Date.now() - t0) / 1000).toFixed(0);
 
 // (穴の案 v3.1 の 4、12-05 オーナー「作ろう」) 数えが甘くなった時だけ止める: 控え scripts/tree-count-baseline.json (git の中。鍵は木の名前の指紋 = 人の名前を入れない) と比べ、
-// 箱と手の形 (shape) が同じなのに未設定・要確認が減った木があれば止める。形が違う木・控えに無い木は比べない (知らせだけ)。
-// --write-baseline で今の数を控えに書く (甘くなった時に書き直すのはオーナーの印の後。印の口はフックの所 = ブラック、G-48)。名前で絞った回しは比べも書きもしない
+// 箱と手の形 (shape) が同じなのに未設定・要確認・描く箱が減った木があれば止める。形が違う木・控えに無い木は比べない (知らせだけ)。
+// --write-baseline で今の数を手元の控えに書く (甘くなった時に書き直すのはオーナーの印の後。控えだけ先に commit してからコードを commit。印の口はフックの所 = ブラック、G-48)。名前で絞った回しは比べも書きもしない
 const BASE = join(root, "scripts", "tree-count-baseline.json");
 const keyOf = (name) => createHash("sha1").update(name).digest("hex").slice(0, 12);
 let lax = 0;
 if (!only.length) {
-  const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")).trees ?? {} : {};
+  // 比べるのは HEAD の控え (手元で --write-baseline しても、控えを印 hooks で commit するまでは前の控えで比べる、G-48)。HEAD に無ければ手元の控え
+  // --base <file> = 試しだけ: HEAD の代わりにこの控えと比べる (穴を外す / 戻すの試し)
+  const baseAt = argv.indexOf("--base");
+  let headBase = baseAt >= 0 ? readFileSync(resolve(argv[baseAt + 1]), "utf8") : null;
+  if (!headBase) try { headBase = execFileSync("git", ["-C", root, "show", "HEAD:scripts/tree-count-baseline.json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch { /* まだ HEAD に無い */ }
+  const base = (headBase ? JSON.parse(headBase).trees : existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")).trees : null) ?? {};
   const now = Object.fromEntries(rows.filter((x) => !x.error && x.shape).map((x) => [keyOf(x.name), { shape: x.shape, unset: x.unset, confirm: x.confirm, drawn: x.drawn }]));
   for (const x of rows) {
     const p = base[keyOf(x.name)], c = now[keyOf(x.name)];
     if (!p || !c || p.shape !== c.shape) continue;
-    const why = [c.unset < p.unset ? `未設定 ${p.unset} → ${c.unset}` : "", c.confirm < p.confirm ? `要確認 ${p.confirm} → ${c.confirm}` : ""].filter(Boolean);
-    if (why.length) { console.log(`[数えが甘くなった] ${x.name}: 箱と手の形が同じなのに ${why.join("・")} (描く箱 ${p.drawn} → ${c.drawn})`); lax++; }
+    // 描く箱が減った = 隠す箱が増えた (穴 a = tree-fold-frac-chaos の「分けた先の決まらない箱」を外すと 11-13 hard p48 で描く箱 42 → 39、未設定・要確認は同じ。12-05 試し)
+    const why = [c.unset < p.unset ? `未設定 ${p.unset} → ${c.unset}` : "", c.confirm < p.confirm ? `要確認 ${p.confirm} → ${c.confirm}` : "", p.drawn != null && c.drawn < p.drawn ? `描く箱 ${p.drawn} → ${c.drawn}` : ""].filter(Boolean);
+    if (why.length) { console.log(`[数えが甘くなった] ${x.name}: 箱と手の形が同じなのに ${why.join("・")}`); lax++; }
   }
   if (argv.includes("--write-baseline")) {
     writeFileSync(BASE, `${JSON.stringify({ note: "tree-shown-guard.mjs の控え (木の名前の指紋 → 箱と手の形・未設定・要確認・描く箱)。書き直しは --write-baseline", trees: Object.fromEntries(Object.entries(now).sort()) }, null, 1)}\n`);
@@ -72,6 +78,6 @@ if (!only.length) {
     lax = 0;
   }
 }
-if (lax) { console.log(`[数えが甘くなった] × ${lax} 本。箱と手の形が同じなのに未設定・要確認が減った = 見張りの逃げ道かもしれない。オーナーの印で控えを書き直すまで止める (穴の案 v3.1 の 4)`); process.exit(3); }
+if (lax) { console.log(`[数えが甘くなった] × ${lax} 本。箱と手の形が同じなのに未設定・要確認・描く箱が減った = 見張りの逃げ道かもしれない。オーナーの印で控えを書き直すまで止める (穴の案 v3.1 の 4)`); process.exit(3); }
 if (n) { say(`× ${n} 件 (${rows.length} 本・${sec} 秒)。最終チェックの知らせが、描かない箱を指している = 直す所が画面に出ない (run B11・run B9・layout C11)`); process.exit(1); }
 console.log(`[知らせ] 知らせが指す箱の見張り ○ (${rows.length} 本・${sec} 秒・未設定 ${rows.reduce((s, x) => s + (x.unset ?? 0), 0)}・要確認 ${rows.reduce((s, x) => s + (x.confirm ?? 0), 0)})`);
