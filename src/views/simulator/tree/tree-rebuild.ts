@@ -12,7 +12,7 @@ import { aimsOf } from "../../../services/simulator/tree/tree-sample";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { autoTarget, foldToTrunks, graftDecided, holdLift, liftToShallow, offByParent, sameHandByContent } from "../../../services/simulator/tree/tree-judge-link";
 import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
-import { childKeysOf, isRecipeV1, pathKeysOf, premiseOf, toRecipeV1, type RecipeOrphan } from "../../../services/simulator/tree/tree-recipe-v1";
+import { childKeysOf, gotAimsOf, isRecipeV1, pathKeysOf, premiseOf, toRecipeV1, type RecipeOrphan } from "../../../services/simulator/tree/tree-recipe-v1";
 import { alignEssenceAims, applyPick, arrivedSteps, kindOf, onlyOf } from "./tree-hand-plan";
 import { dropLowTierBoxes } from "./tree-low-tier-sync"; import { syncEssClash } from "./tree-ess-clash-sync";
 import { extendAnnul, holdAnnul, trimAnnul } from "./tree-annul-chain";
@@ -91,6 +91,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc): Generator<TreeDoc | void
   const noBoth = [...picks.keys()].some((k) => BOTH_KEY.test(k));
   // 保存の札とその上の札の全部 (子の札を探す時に、決めのある道か見る)
   const onPath = new Set([...picks.keys()].flatMap((k) => k.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))));
+  /** (recipe D2b) ☑ を当たりの箱からしか拾わなかった前の保存: 当たりの箱を作らない手の ☑ を、保存の子の札「狙いが消えた」の付いた狙いの鍵 g: から読み戻す */
+  const gotPicked = (data: PatchData, x: TreeDoc, h: Hand, at: string): Aim[] => gotAimsOf(h, [...picks.keys()].flatMap((k) => (k.startsWith(`${at}/lost[`) ? [k.slice(at.length + 6, k.indexOf("]", at.length + 6))] : [])), [...(x.memoAims ?? []), ...aimsOf(data, x)]);
   const used = new Set<string>(), decided: string[] = [], idOf = new Map<string, string>(), backs: Array<[string, string, string]> = [];
   // [箱, 今の札, 保存の札]。側の鍵の無い保存の札 (S-65 より前の木) は、側に分かれた箱の全部に同じ決めを付ける (S-106・S-65「両方の側を受ける」)
   const q: Array<[string, string, string]> = [["start", "s", "s"]];
@@ -113,7 +115,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc): Generator<TreeDoc | void
       // 狙い無し・ルーン・未発現のままの手は保存の当たりの札を渡さない (当たりの箱を出さない、S-23・S-31e)
       // 前の保存のエッセンスの「ブロックに使う」☑ (S-33b、11-07 撤回) は読んで捨てる: 付いた MOD は外れ = 完成形に無い MOD の当たりの箱は作らない (打った後の箱)
       if (p.ownBack && d.boxes[id]) d.boxes[id]!.ownBack = true; // (S-28n ④) 印は手を置く前に (置いた中の S-51d のまとめが見る)
-      if (p.hand) { const { hand: h, aims } = savedPickOf(data, d, p.hand, p.aims ?? []), pre = p.pre ?? null; applyPick(d, id, h, kindOf(h), aims, pre, onlyOf(data, d, id, h, pre, aims)); }
+      if (p.hand) { const { hand: h, aims: a0 } = savedPickOf(data, d, p.hand, p.aims ?? []), pre = p.pre ?? null, aims = a0.length ? a0 : gotPicked(data, d, h, at); applyPick(d, id, h, kindOf(h), aims, pre, onlyOf(data, d, id, h, pre, aims)); }
       const b = d.boxes[id];
       if (b) {
         // 手を置いた時刻は保存の時刻へ戻す (組み直しで打ち直した今の時刻にしない = 開いただけでは「最後に置いた手」が変わらない)

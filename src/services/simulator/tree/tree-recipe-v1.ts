@@ -5,7 +5,7 @@
  * 今の木 (schema 0〜2 の TreeDoc) から v1 への口は toRecipeV1 の 1 つだけ (recipe D4、⑦21 案 A。位置の読み替えは要らない)
  */
 import { bothOf, boxAims, kindOfHand, type Aim, type Hand, type TreeBox, type TreeDoc } from "./tree-model";
-import { CATALYSING, effectOf } from "./tree-hands";
+import { CATALYSING, effectOf, PICK_EFFECTS } from "./tree-hands";
 import type { StageItem } from "../../craft-stage/types";
 import { fromEleSlots } from "./tree-ele-slot";
 
@@ -83,7 +83,20 @@ function hitAimsOf(d: TreeDoc, b: TreeBox): Aim[] {
     const a: Aim | null = g ? clone(g) : lead ? { ...clone(lead), modId: id, anyEle: Math.max(...out.filter((x) => x.anyEle && !x.eleOne).map((x) => x.anyEle!)) + 1 } : null;
     if (a) { out.push(a); have.add(id); }
   }
-  return out;
+  return hits.length || !b.hand ? out : gotAimsOf(b.hand, b.outs.flatMap((o) => (d.boxes[o]?.out === "lost" ? [d.boxes[o]!.junkKey ?? ""] : [])), d.memoAims ?? []);
+}
+/**
+ * (recipe D2b) 当たりの箱を作らない付ける / 入れ替える手 (残したい MOD の付くカオスなど、hand-table A6) の ☑ は、狙いが消えた箱の付いた狙いの鍵 `g:` (hand D11) にだけ出る。
+ * 狙いが消えた箱の鍵 (keys) の g: の MOD を完成の狙い (goals) の札で返す。狙い無し・エッセンスなど付ける / 入れ替える手でなければ [] (エッセンスは ☑ 無しでも g:、hand G4)。
+ * 前は当たりの箱からだけ拾い ☑ が [] で保存され、組み直すと g: の枝とその下の決めが消えた (12-05 デイリーのハード 3 本が完成 0%)
+ */
+export function gotAimsOf(h: Hand, keys: readonly string[], goals: readonly Aim[]): Aim[] {
+  if (h.free || !PICK_EFFECTS.includes(effectOf(h.currency))) return [];
+  // g: の読みは tree-keep の gotOf と同じ (読み込みの輪を作らないためここに 1 行)
+  const ids = new Set(keys.flatMap((k) => k.split(";").find((s) => s.startsWith("g:"))?.slice(2).split(",").filter(Boolean) ?? []));
+  // 札の MOD → 完成の狙いの札 (✦ の印でない物を先に。上の hitAimsOf と同じ引き方)
+  const byId = new Map([...goals].reverse().sort((a, b) => Number(!!b.fractured) - Number(!!a.fractured)).map((g) => [g.modId, g] as const));
+  return [...ids].sort().flatMap((id) => { const g = byId.get(id); return g ? [clone(g)] : []; });
 }
 const kind = (h: Hand) => kindOfHand(h, effectOf(h.currency));
 /** 触媒の前に足したカタリスト (品質 0 の通り抜け) の箱なら、その通り抜けの箱 (手は 1 つの決めにまとめる = applyPick の pre) */
