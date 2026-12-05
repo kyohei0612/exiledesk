@@ -21,6 +21,7 @@ import { driveHead } from "./hole-check";
 import { simOp } from "../../../web/track";
 import TreeGoalStop from "./TreeGoalStop.vue";
 import TreeRunWhy from "./TreeRunWhy.vue";
+import { luckBandOf } from "../../../services/simulator/tree/tree-luck-band";
 
 /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
 /** note = 見出しの下の 1 行 (スマホの 10 人の「振れます」、S-94e。11-07〜11-10 は 100 人で渡していなかった) */
@@ -35,7 +36,9 @@ const firstTryLine = (f: NonNullable<TreeRunResult["firstTry"]>): string =>
   + (f.end === "done" ? tr(`${f.restarts} 回作り直して完成 · ${div(f.cost)} 神`, `done after ${f.restarts} restart(s) · ${div(f.cost)} div`)
   : f.end === "capped" ? tr(`上限まで挑戦したが完成せず (${f.restarts} 回作り直し)`, `hit the limit without finishing (${f.restarts} restart(s))`)
   : tr("途中で止まった", "got stuck"));
-const pct = computed(() => Math.round((props.result.finished / (props.result.n || 1)) * 100));
+/** 1 個あたりの運の幅 (run D16b)。ベースの値段を入れ直すと persons ごと足し直されるので出し直しになる (withStartCost) */
+const band = computed(() => luckBandOf(props.result.persons));
+const pct = computed(() =>Math.round((props.result.finished / (props.result.n || 1)) * 100));
 /** 1 個 (高貴建ての値段 → 神、回した時と同じ) */
 const price = (k: string): number => t.treePrice(k) / (t.treePrice("divine") || 1);
 /** 箱の名前 (打つ手の名前、無ければ結果の名前) */
@@ -118,6 +121,12 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
         <span class="text-[26px] font-bold tabular-nums text-amber-100">{{ div(result.perItem) }}<small class="ml-1 text-[14px] font-normal">{{ tr("神 / 1 個", "div / item") }}</small></span>
         <span class="ml-auto tabular-nums" :class="pct < 100 ? 'text-rose-300' : 'text-emerald-300'">{{ tr(`完成 ${pct}%`, `${pct}% done`) }}</span>
       </div>
+      <!-- (run D16b) 1 個あたりの運の幅 (tree-luck-band の luckBandOf。下の「完成した人の費用」= 1 人ずつの費用の幅とは別物) -->
+      <p v-if="band" data-tree-run-luck :data-kind="band.kind" class="-mt-2 break-true text-[12px] leading-snug text-[#cfc3a8]">
+        <template v-if="band.kind === 'band'">{{ tr("1 個あたりの運の幅", "Luck range (cost per item)") }} <b class="tabular-nums text-[13px] text-amber-100">{{ tr(`${div(band.lo)}〜${div(band.hi)} 神`, `${div(band.lo)}–${div(band.hi)} div`) }}</b>
+          <span class="text-[#a99d86]">{{ tr("(この木の本当の 1 個あたりは、たいていこの中。別の運で回せば、この幅くらいずれる。幅が重なっても同じ強さとは限らない。)", "(This tree's true cost per item is most likely in this range. With different luck, a run could land anywhere around here. Overlapping ranges don't mean equal strength.)") }}</span></template>
+        <span v-else class="text-[#a99d86]">{{ tr("完成が低いので幅は出しません", "Completion rate too low to show a luck range.") }}</span>
+      </p>
       <!-- (S-72g・S-72h) 完成率のすぐ下に 完成率が低い訳・止まり・沼る・予測不可 のカード (オーナー 11-27) -->
       <TreeRunWhy :result="result" :bug-stuck="bugStuck" @go="emit('go', $event)" />
       <!-- 1 人目の挑戦 (end E2、スイッチ firstTry): 失敗でも作り直して完成まで続けた 1 人。100 人の数には入っていない -->
