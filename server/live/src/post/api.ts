@@ -127,20 +127,37 @@ export const excerptOf = (html: string, n = 120): string => [...html.replace(/<[
 /** 名前の横の称号 (D-54・P-92): 選んだ札、無ければ一番上の札 (daily/api.ts の称号の選び方と同じ) */
 export type TitleTag = { ja: string; en: string; rank: number } | null;
 
+/** 書いた人の名前と称号 (記録の D1 の daily_nicks・daily_awards。記事の D1 とは JOIN できないので別に読む) */
+export async function authorsOf(logs: D1Database, nickIds: readonly string[]): Promise<Map<string, { name: string; title: TitleTag }>> {
+  const ids = [...new Set(nickIds)].slice(0, 90);
+  const out = new Map<string, { name: string; title: TitleTag }>();
+  if (!ids.length) return out;
+  const q = ids.map(() => "?").join(", ");
+  const [nicks, awards] = await Promise.all([
+    logs.prepare(`SELECT id, name, title_pick FROM daily_nicks WHERE id IN (${q})`).bind(...ids).all<{ id: string; name: string; title_pick: string | null }>(),
+    logs.prepare(`SELECT nick_id, title_id, ja, en, rank FROM daily_awards WHERE nick_id IN (${q}) ORDER BY rank DESC`).bind(...ids).all<{ nick_id: string; title_id: string; ja: string; en: string; rank: number }>(),
+  ]);
+  for (const n of nicks.results) {
+    const mine = awards.results.filter((a) => a.nick_id === n.id);
+    const a = mine.find((x) => x.title_id === n.title_pick) ?? mine[0];
+    out.set(n.id, { name: n.name, title: a ? { ja: a.ja, en: a.en ?? a.ja, rank: a.rank ?? 0 } : null });
+  }
+  return out;
+}
+
 /** GET /post/list.json?lang=&n= (出した物だけ、P-100) */
-export async function postList(db: D1Database, lang: Lang | null, n: number): Promise<{ posts: Array<{ id: string; lang: Lang; title: string; author: string; title_pick: TitleTag; publishedAt: number; pubUpdated: number; excerpt: string; cover: string | null }> }> {
+export async function postList(db: D1Database, logs: D1Database, lang: Lang | null, n: number): Promise<{ posts: Array<{ id: string; lang: Lang; title: string; author: string; title_pick: TitleTag; publishedAt: number; pubUpdated: number; excerpt: string; cover: string | null }> }> {
   const rows = (await db.prepare(
-    `SELECT p.id, p.lang, p.pub_title, p.pub_md, p.pub_html, p.published_at, p.pub_updated, n.name, a.ja, a.en, a.rank
-       FROM blog_posts p LEFT JOIN daily_nicks n ON n.id = p.nick_id
-       LEFT JOIN (SELECT a2.nick_id, a2.ja, a2.en, a2.rank, row_number() OVER (PARTITION BY a2.nick_id ORDER BY (a2.title_id = n2.title_pick) DESC, a2.rank DESC) AS k FROM daily_awards a2 JOIN daily_nicks n2 ON n2.id = a2.nick_id) a ON a.nick_id = p.nick_id AND a.k = 1
-      WHERE p.status = 'published' ${lang ? "AND p.lang = ?" : ""} ORDER BY p.published_at DESC LIMIT ?`,
-  ).bind(...(lang ? [lang, n] : [n])).all<{ id: string; lang: string; pub_title: string; pub_md: string; pub_html: string; published_at: number; pub_updated: number; name: string | null; ja: string | null; en: string | null; rank: number | null }>()).results;
+    `SELECT id, nick_id, lang, pub_title, pub_md, pub_html, published_at, pub_updated FROM blog_posts
+      WHERE status = 'published' ${lang ? "AND lang = ?" : ""} ORDER BY published_at DESC LIMIT ?`,
+  ).bind(...(lang ? [lang, n] : [n])).all<{ id: string; nick_id: string; lang: string; pub_title: string; pub_md: string; pub_html: string; published_at: number; pub_updated: number }>()).results;
+  const who = await authorsOf(logs, rows.map((r) => r.nick_id));
   return {
     posts: rows.map((r) => {
       const img = /!\[[^\]]*\]\(i\/(\d+)\)/.exec(r.pub_md ?? "");
+      const w = who.get(r.nick_id);
       return {
-        id: r.id, lang: isLang(r.lang) ? r.lang : "ja", title: r.pub_title ?? "", author: r.name ?? "?",
-        title_pick: r.ja != null ? { ja: r.ja, en: r.en ?? r.ja, rank: r.rank ?? 0 } : null,
+        id: r.id, lang: isLang(r.lang) ? r.lang : "ja", title: r.pub_title ?? "", author: w?.name ?? "?", title_pick: w?.title ?? null,
         publishedAt: r.published_at, pubUpdated: r.pub_updated, excerpt: excerptOf(r.pub_html ?? ""), cover: img ? `/blog/u/${r.id}/i/${img[1]}` : null,
       };
     }),

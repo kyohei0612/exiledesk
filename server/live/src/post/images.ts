@@ -25,12 +25,12 @@ const dim = (v: unknown): number => {
 };
 
 /** POST /post/image (multipart: nick・code・id・file・w・h) */
-export async function postImage(env: Env, db: D1Database, req: Request, now: number): Promise<{ n: number; src: string; w: number; h: number; bytes: number } | Fail> {
+export async function postImage(env: Env, db: D1Database, logs: D1Database, req: Request, now: number): Promise<{ n: number; src: string; w: number; h: number; bytes: number } | Fail> {
   // 1 枚の上限 + multipart の囲いの分まで (ヘッダーが無い・嘘の時は下で中身を数える)
   if (Number(req.headers.get("content-length") ?? 0) > LIMITS.postImageMaxBytes.v + 16 * 1024) return { error: "too-big" };
   let form: FormData;
   try { form = await req.formData(); } catch { return { error: "bad" }; }
-  const nick = await authNick(db, form.get("nick"), form.get("code"));
+  const nick = await authNick(logs, form.get("nick"), form.get("code"));
   if (!nick) return { error: "auth" };
   const id = form.get("id");
   if (typeof id !== "string" || !POST_ID_RE.test(id)) return { error: "bad" };

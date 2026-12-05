@@ -1,4 +1,6 @@
 -- 人が書く記事 (設計図 docs/spec/post.md ⑥-3、2026-12-05 オーナー「一旦おすすめで作ってからだね」)。全部スイッチ blogPost の後ろ (live の BLOG_POST=1 の時だけ口が開く)
+-- 置き場は記録の D1 (exiledesk-logs) と別の D1 exiledesk-posts (binding POSTS)。無料は 1 つの D1 が 500 MB までなので記録と分ける (P-95、オーナー 12-05「ええな」= 案ア)
+-- 名前と称号 (daily_nicks・daily_awards) は記録の D1 にあるので、ここから JOIN しない (口が 2 つの D1 を別に読む)
 -- 書く口は live の /post/* (server/live/src/post/)、読むページ・画像は web の /blog/u/* (server/web/blog-u.js)。出す・隠すは台本 scripts/blog-post-review.mjs (P-34)
 CREATE TABLE IF NOT EXISTS blog_posts (
   id TEXT PRIMARY KEY,            -- 10 字の乱数 (URL)

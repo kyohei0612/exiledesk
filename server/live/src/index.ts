@@ -2,7 +2,7 @@
  * exiledesk-live: Web 版のサーバー (Cloudflare Worker、無料枠)。
  *
  *   scheduled (1 時間おき) … 相場 (poe2scout → KV "market")。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
- *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 3 GB を超えたら古い日の記録から消す (logs-prune.ts)
+ *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 400 MB を超えたら古い日の記録から消す (logs-prune.ts。無料は 1 つの D1 が 500 MB、12-05 に 3 GB から直した)
  *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
  *   GET  /api/poe2scout/…  … 相場の中継 (端のキャッシュ 10 分)
@@ -377,7 +377,7 @@ export default {
       // 数字の日報を #日報 に流すのは 10-26 にやめた (オーナー「既定の報告はいらなくなった」)。サーバーの異常は KV の alertlog に残り、scripts/pull-server-notes.mjs が毎朝読む
       // 前の日の記録の件数を #分析ログファイル管理 に流すのは 10-26 にやめた (オーナー「分析ログファイル管理はいらんね」)。記録は D1 に残り、分析の部が pull-logs.mjs で読む
       if (env.LOGS) ctx.waitUntil(pruneImages(env.LOGS).catch((e) => console.warn("fb images:", String(e).slice(0, 160))));
-      // D1 が 3 GB を超えたら古い日の記録から消す (logs-prune.ts、10-28 オーナー「３ＧＢ上限で設定あふっれたら古い奴から整理」)
+      // D1 が 400 MB (無料の 1 つの D1 は 500 MB、12-05 に 3 GB から直した) を超えたら古い日の記録から消す (logs-prune.ts、10-28 オーナー「３ＧＢ上限で設定あふっれたら古い奴から整理」)
       ctx.waitUntil(pruneLogsDaily(env, new Date(controller.scheduledTime)).catch((e) => alert(env, "記録の整理", `消せなかった: ${String(e).slice(0, 200)}`)));
     } else {
       // 1 時間おき: 相場を取り直す (全員に同じ物を配る、market.ts)。配信の見張りは 8 時間おき (UTC 0・8・16 時)

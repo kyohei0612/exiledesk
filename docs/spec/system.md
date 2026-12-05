@@ -19,7 +19,7 @@
 | 画面 | `pnpm build:web` が作る静的なファイル (dist-web)。server/web の静的な置き場から配る |
 | web の Worker | server/web (`move-gate.js`)。シェアの /s/・/og/・/r/ と、消した住所 (410・301、Y-84) だけを受ける |
 | live の Worker | server/live (`exiledesk-live.exiledesk.workers.dev`)。/boot.json・/log・/event・/feedback・cron |
-| D1 | `exiledesk-logs` 1 つ。記録 (logs)・記録しない端末 (nolog)・要望の画像・シェア (shares・recipe_shares、列 card = レシピのカード絵の値 0013)・Discord の写し・AI の評価と見解。大きさは 10-28 に 79 MB、3 GB を超えたら古い記録から消す (Y-66) |
+| D1 | `exiledesk-logs` 1 つ。記録 (logs)・記録しない端末 (nolog)・要望の画像・シェア (shares・recipe_shares、列 card = レシピのカード絵の値 0013)・Discord の写し・AI の評価と見解。大きさは 10-28 に 79 MB、400 MB を超えたら古い記録から消す (Y-66)。人が書く記事 (post.md) は別の D1 `exiledesk-posts` (binding POSTS、まだ本番に無い。出す時にオーナーの OK の後で作る) |
 | KV | `LIVE` 1 つ。配信の状態・相場・本日の訪問者・要望 fb:・返事 fbr:・異常 alertlog:・前の nolog のリスト |
 | AE | Analytics Engine `exiledesk_events`。操作の印・画面のエラー (3 か月) |
 | 枠 (1 日) | Cloudflare Workers の無料の上限 1 日 10 万リクエスト。アカウント全体、UTC 0:00 (JST 9:00) に戻る |
@@ -84,14 +84,14 @@
   - 有効。出どころ: オーナー 10-22「記事は note 準拠」(build-blog-pages.mjs の頭)。確かめ: 開発版の見本の箱 (--drafts)。
 - **Y-25 アプリには広告を出さない**: 〔口〕 AdSense は Web 専用。
   - 有効。出どころ: メモ web-ads-domain-plan。確かめ: コードを読む。
-- **Y-26 広告のコードはブログの記事だけ**: AdSense のコード (adsbygoogle.js・枠) はブログの記事 (`/blog/<slug>/`・`/en/blog/<slug>/`) だけに置く。トップ・道具の画面 (エミュ・シミュ・デイリー = web.html)・ブログの一覧・使い方・入門・固定ページ (About・お問い合わせ・プライバシー)・自動の読み物には置かない。トップはサイトの紐付けの印 `<meta name="google-adsense-account">` だけ (広告のコードは読まない)。ads.txt は変えない。Y-20〜23 の画面の枠は本番では出さないまま (`ADS_LIVE = false`、開発版の場所だけ)。道具の画面に戻すのは、読み物を足して審査が通った後にオーナーが決める。Y-22b の「AdSense のコードを壊さない」は記事の分。
+- **Y-26 広告のコードはブログの記事だけ**: AdSense のコード (adsbygoogle.js・枠) はブログの記事 (`/blog/<slug>/`・`/en/blog/<slug>/`) だけに置く。人が書く記事 (`/blog/u/*`) と書く画面 (`?page=post`) は「ブログの記事」に入れない (post.md P-50・P-103)。トップ・道具の画面 (エミュ・シミュ・デイリー = web.html)・ブログの一覧・使い方・入門・固定ページ (About・お問い合わせ・プライバシー)・自動の読み物には置かない。トップはサイトの紐付けの印 `<meta name="google-adsense-account">` だけ (広告のコードは読まない)。ads.txt は変えない。Y-20〜23 の画面の枠は本番では出さないまま (`ADS_LIVE = false`、開発版の場所だけ)。道具の画面に戻すのは、読み物を足して審査が通った後にオーナーが決める。Y-22b の「AdSense のコードを壊さない」は記事の分。
   - 有効。出どころ: AdSense 3 回目の「有用性の低いコンテンツ」(Google の「広告枠の価値」= 読み物の無い操作の画面に広告を置かない)、オーナー 11-14「そだね」「記事オンリーやな」(ブラック 106 経由)。確かめ: 手元の本番の作り (1460) でトップ・道具の画面・一覧・固定ページの adsbygoogle / pagead が 0、記事に 1。
 - **Y-27 コスメティックは広告を載せない場所**: コスメティック (PoE2 で使える PoE1 のスキンの一覧、`?page=skins` と静的な `/cosmetics/`・`/en/cosmetics/`) には Google の広告を一切置かない。画面は両脇の縦長の枠 (page-left / page-right)・スマホの上の枠 (phone-top) を置かず (Y-20 の例外、WebApp の textPage から外す)、静的なページにも adsbygoogle.js を置かない (Y-22 の `ADS_ON_AUTO_PAGES` を審査の後に戻しても入れない)。審査で問題にならないよう `/cosmetics/` は noindex のまま・サイトマップに入れない (Y-82)。広告の無いページなので、上の切り替えタブに入口を出す (Y-22b で隠したタブの例外)。ほかのページの広告はそのまま。ページの頭に「動作は保証しない」を出し、データは 1 ファイル、絵は遅れて読む。
   - 有効。出どころ: オーナー 11-23「Google広告載せない場所としてだしたいんだけどPOE1スキンのあのページ合ったじゃんあれ復活させて」(ブラック 151 経由)。確かめ: 1440 でタブから開いて AdSlot が 0・pagead / adsbygoogle の取り物が 0、ほかのページ (使い方) の枠は今どおり。
 
 ### D. サーバー: 配信 (server/web)
 
-- **Y-30 web の Worker を通るのは /s/*・/og/*・/r/* と、消した住所 (Y-84) だけ**: トップ・読み物・絵・JS・CSS・ads.txt は静的な置き場から直接配る (枠に数えず、上限を越えても止まらない)。消したベース・記事の住所だけは 410 / 301 を返すために Worker を通す (Y-84、wrangler.jsonc の run_worker_first に並べる)。Worker を通す道を足す時はサーバー管理人に聞き、オーナーの OK の後。
+- **Y-30 web の Worker を通るのは /s/*・/og/*・/r/*・人が書く記事 /blog/u/* と、消した住所 (Y-84) だけ**: トップ・読み物・絵・JS・CSS・ads.txt は静的な置き場から直接配る (枠に数えず、上限を越えても止まらない)。消したベース・記事の住所だけは 410 / 301 を返すために Worker を通す (Y-84、wrangler.jsonc の run_worker_first に並べる)。人が書く記事の `/blog/u`・`/blog/u/*` は D1 から読んで返すために通す (server/web/blog-u.js、post.md P-31。スイッチ BLOG_POST が無い時は静的な置き場の 404 へ)。Worker を通す道を足す時はサーバー管理人に聞き、オーナーの OK の後。
   - 有効。出どころ: オーナー OK 10-25 (docs/org/analytics/notes/2026-10-25-www-redirect-rule.md、Bot の巡回が web の Worker の 6〜8 割)、docs/org/skins/README.md 5。確かめ: server/web/wrangler.jsonc の run_worker_first、Y-101。
 - **Y-31 www の Bot 向けの 301 は Redirect Rules**: www.exiledesk.com → exiledesk.com の Bot 向けの 301 は Cloudflare の Redirect Rules (オーナーのダッシュボード) が返す。人は www でも 200 のまま、web.html の script でデータごと移る。workers.dev の 301 はやめた。
   - 有効。出どころ: オーナー OK 10-25 (同上)。確かめ: `node scripts/check-www-redirect.mjs` (本番を見るだけ)。
@@ -155,7 +155,7 @@
 | 人の記事の画像: 1 記事に | 10 枚 | P-41 | live postImagesPerPost |
 | 人の記事の画像: 1 人 24 時間に (消した物も数える) | 30 枚 | P-41 | live postImagesPerDay |
 | 人の記事の画像: 1 枚 | 1,200,000 バイト | P-41 | live postImageMaxBytes |
-| 人の記事の画像の合計 (超えたら新しい画像を断る) | 1 GB | P-41 | live postImagesTotalBytes |
+| 人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95) | 300,000,000 バイト | P-41 | live postImagesTotalBytes |
 | /r/new: 同じ IP から (下の間に) | 20 本 | Y-32 | web recipePerIp |
 | /r/new: 同じ IP の数を数える間 | 10 分 | Y-32 | web recipePerIpMs |
 | /r/new: 全体で (下の間に) | 2,000 本 | Y-32 | web recipePerDay |
@@ -188,8 +188,8 @@
 | 記録 /log の 1 便の本文 | 512 KB | Y-60 | live logMaxBody |
 | 操作の印 /event の 1 便 | 50 件 | Y-61 | live eventMaxPerBatch |
 | 記録しない端末: D1 nolog から読む数 | 500 台 | Y-63 | live nologMaxUids |
-| D1 の記録の整理: これを超えたら | 3 GB | Y-66 | live logsLimitBytes |
-| D1 の記録の整理: ここまで下げる | 2.7 GB | Y-66 | live logsTargetBytes |
+| D1 の記録の整理: これを超えたら | 390625 KB | Y-66 | live logsLimitBytes |
+| D1 の記録の整理: ここまで下げる | 360,000,000 バイト | Y-66 | live logsTargetBytes |
 | D1 の記録の整理: 1 回に消す | 5,000 行 | Y-66 | live logsPruneBatch |
 
 #### 道 (live の Worker = `server/live/src/gates.ts` の ROUTES。鍵の口 = Y-93、誰でも書ける口 = Y-94)
@@ -238,7 +238,7 @@
 | `/post/get` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 自分の記事 1 本 | 分析 |
 | `/post/save` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB・同じ IP から 1 時間に 5 本・1 人の書きかけと見る待ちを合わせて 20 本・同じ記事に続けて保存できる間 10 秒 | 人の記事: 保存 (新規・直し) | 分析 |
 | `/post/submit` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・1 人 24 時間に 3 回・人の記事の題 (全角 40 字 = 半角 80) 80 幅・人の記事の本文 (記号を除いた字) の下限 200 字・人の記事の本文の md 20,000 字・人の記事の外へのリンク 5 本・1 記事に 10 枚 | 人の記事: 投稿 (機械の確かめ P-37 → Discord) | 分析 |
-| `/post/image` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・1 枚 1,200,000 バイト・1 記事に 10 枚・1 人 24 時間に (消した物も数える) 30 枚・人の記事の画像の合計 (超えたら新しい画像を断る) 1 GB | 人の記事: 画像を足す (multipart) | 分析 |
+| `/post/image` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・1 枚 1,200,000 バイト・1 記事に 10 枚・1 人 24 時間に (消した物も数える) 30 枚・人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95) 300,000,000 バイト | 人の記事: 画像を足す (multipart) | 分析 |
 | `/post/image-delete` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 画像を消す | 分析 |
 | `/post/delete` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 消す (P-35) | 分析 |
 | `/post/list.json` | GET | 誰でも |  | 端のキャッシュ 5 分 | 人の記事: 出した記事の新しい順 (みんなの記事 P-09) | 分析 |
@@ -285,8 +285,8 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
   - 開発の dev サーバーだけの例外は U-33 (オーナーが URL で触った操作を手元の `.dev-logs/` に足す)。U-33 に無い受け口 (`scripts/vite-dev-log.mjs`) の側: `.dev-logs/YYYY-MM-DD.jsonl` は git に入れない、本文は JSON 1 つか配列で 1 つが 1 行、サーバーへは送らない、よそのページからの POST と窓なしの Chrome は置かない。出どころ: オーナー 11-02「シミュだけやないよ触ったボタン全てな」「必ず俺がURLで触った奴」。
 - **Y-65 チュートリアルの手は記録しない**: チュートリアルの手は emu_use・履歴に入れず、`tutorial` {c: コース, e: start | clear} と、どの手で止まったかの `tutorial` {c, e: step | retry, i: 手の番号} (手の中身は入れない、11-02) だけ残す。
   - 有効。出どころ: オーナー 10-18「チュートリアルの手はいらない」、step・retry は 11-02「分析の幅が広がるようなものすべて」。確かめ: 窓なしで横取り。
-- **Y-66 D1 は 3 GB で古い記録から整理する**: D1 の記録 (`logs`) は期間でなく大きさで持つ。毎朝 9:00 (JST、cron `0 0 * * *`) に `server/live/src/logs-prune.ts` が ① D1 の大きさ (問い合わせの `meta.size_after`) が 3 GB 以下なら何もしない ② 超えていたら中身 (logs の body + 要望の画像) を数え、3 GB 以下なら消さない (SQLite は消しても入れ物が縮まないため) ③ 中身も超えていたら logs を古い日から日ごと消して 2.7 GB まで下げる (今日の分は残す、5,000 行ずつ)。消したら異常の控え `記録の整理` に残す。シェア・記録しない端末の表は消さない。今の大きさは毎朝の材料 (`pull-server-notes.mjs` の `d1`) に出し、AI の評価と見解の終わりに 1 行。
-  - 有効。出どころ: オーナー 10-28「ギガで管理だな３ＧＢ上限で設定あふっれたら古い奴から整理」(D1 の無料の上限は 5 GB)。確かめ: 手元の SQLite で 4 つの場合 (入れ物が以下・入れ物だけ超え・中身も超え・今日だけ残る) を回す。
+- **Y-66 D1 は 400 MB で古い記録から整理する**: D1 の記録 (`logs`) は期間でなく大きさで持つ。毎朝 9:00 (JST、cron `0 0 * * *`) に `server/live/src/logs-prune.ts` が ① D1 の大きさ (問い合わせの `meta.size_after`) が 400 MB 以下なら何もしない ② 超えていたら中身 (logs の body + 要望の画像) を数え、400 MB 以下なら消さない (SQLite は消しても入れ物が縮まないため) ③ 中身も超えていたら logs を古い日から日ごと消して 360 MB まで下げる (今日の分は残す、5,000 行ずつ)。消したら異常の控え `記録の整理` に残す。シェア・記録しない端末の表は消さない。今の大きさは毎朝の材料 (`pull-server-notes.mjs` の `d1`) に出し、AI の評価と見解の終わりに 1 行。
+  - 有効。出どころ: オーナー 10-28「ギガで管理だな３ＧＢ上限で設定あふっれたら古い奴から整理」。12-05 に 3 GB → 400 MB に直した: 無料は 1 つの D1 が 500 MB まで (5 GB はアカウント全体、Cloudflare の D1 の limits の紙 2026-11-30 版)。1 つの D1 の上限の 8 割で整理を始め、前と同じ 9 割まで下げる (サーバー管理人、ブラック 264 経由でオーナー 12-05「ええな」= P-95 の案ア)。人が書く記事は別の D1 にして、ここの数に入れない。確かめ: 手元の SQLite で 4 つの場合 (入れ物が以下・入れ物だけ超え・中身も超え・今日だけ残る) を回す。
 - **Y-67 押した数は端末で数えて 1 便に 1 件**: Web の押せる物 (ボタン・タブ・切り替え・選ぶ欄) を押した数を、端末の中で名前ごとに数え、離れる時の 1 便 (Y-60) に `ui_tally` {t: {名前: 回数}, s: 開いてから何秒目か} を 1 件だけ載せる (`src/web/ui-tally.ts`、D1 の行も問い合わせも増えない)。名前は付け札 `data-ui`、無ければその物の最初の `data-*` (値が 20 字までの英数なら `=値` も)、それも無ければ `?<近い親の data-*>`。ボタンの字・入力欄の中身は入れない (Y-62)。記録しない端末 (Y-63) とチュートリアルの中 (Y-65、エミュのコースとシミュのチュートリアル) は数えない。1 便 100 名前・1 名前 48 字まで。集計は `analyze-logs.py` の「押した数」(少ない順と、分母 = Web の画面の .vue の付け札の一覧で 0 回の物)。付け札の無い物は「辺り」しか分からないので、要る所だけ各部が `data-ui` を足す。
   - 有効。出どころ: オーナー 11-14「使ってないボタンとか把握したいし分析周りちょっと強化しようか色々無駄を削ごうか」「ボタンの数えも足してええよ」。確かめ: 窓なしで `__exiledeskLog` を横取り。
 
@@ -338,7 +338,7 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
   - 有効。出どころ: 10-10 (静的なファイルで相場を配る案を鍵の要る所でやめた、boot.ts の頭)。確かめ: .github/workflows に Cloudflare の鍵が無い。
 - **Y-93 鍵の口はヘッダーだけで受ける**: 鍵の要る口 (E2 の受け口の表で「鍵」の道。一覧は表が正) は `x-exiledesk-key` のヘッダーだけで受け、URL に鍵を載せない。
   - 有効。出どころ: 10-16 (`?key=` からヘッダーへ、メモ feedback-replies)。確かめ: index.ts の keyOk。
-- **Y-94 人が書ける口は数と大きさを絞る**: 誰でも書ける口 (/feedback・画像・/r/new・/s/new) は IP ごとの数の制限と大きさの上限を持ち、bot よけを置く。数は E2 の受け口の表が正 (/s/new の 10 分 20 本は 12-04 に足した、オーナー「おすすめ」)。
+- **Y-94 人が書ける口は数と大きさを絞る**: 誰でも書ける口 (/feedback・画像・/r/new・/s/new・人が書く記事の /post/*) は IP ごとの数の制限と大きさの上限を持ち、bot よけを置く。数は E2 の受け口の表が正 (/s/new の 10 分 20 本は 12-04 に足した、オーナー「おすすめ」)。/post/* は 1 IP 1 分 60 回 (`POST_RL`)・新規 1 IP 1 時間 5 本・投稿 1 人 24 時間 3 回ほか (post.md P-40・P-41、12-05 オーナー「一旦おすすめで」)。
   - 数えない口と訳 (12-04 オーナー「おすすめ」= 今のまま): /log・/event = 端末が 1 時間に 1 便まとめて送る記録で、大きさ (512 KB・1 便 50 件) だけ絞る / /forget = 自分の端末の記録を消すだけ (uid の形だけ見る) / /ai-review/flush・/daily/topic-ping = 体を読まず、置いてある物を 1 回だけ流す (同じ物は 2 度流さない)。
   - 有効。出どころ: 各ファイルの頭 (feedback 10-07〜14、recipe-share.js 10-26)。確かめ: コードを読む、tests/live-worker.test.ts。
 - **Y-94b デイリーの書ける口も IP ごとに数を絞る (11-22)**: `/daily/nick`・`/daily/box` は 1 IP 1 時間 5 件 (D1 で数える)、`/daily/view` は名前なしなら IP の印ごとに 1 行。これに加えて、デイリーの誰でも書ける口 (鍵つきの `/daily/topic` のほか全部) は 1 IP 1 分 60 回まで (Cloudflare の Rate Limiting の `DAILY_RL`。超えたら 429。binding の無い手元は絞らない)。大きさの上限は口ごとのまま。
@@ -355,7 +355,7 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
 
 ## ⑤ 不変条件 (どんな時も成り立つ事)
 
-- **Y-100** 画面の操作 (打つ・回す・スパムシミュ・シミュ・チュートリアル) の間、Worker への取り物は 0。除く物: 共有を押した・要望を送った・離れる時の /log、返事の合図 (別サイトの `signal.exiledesk.com/reply.txt`) が自分の送った要望の id を含んだ時の返事の問い合わせ 1 回 (U-36 の replyPush)、デイリーの押した時の 1 回と挑戦の間の木の控え (D-57)。
+- **Y-100** 画面の操作 (打つ・回す・スパムシミュ・シミュ・チュートリアル) の間、Worker への取り物は 0。除く物: 共有を押した・要望を送った・離れる時の /log、返事の合図 (別サイトの `signal.exiledesk.com/reply.txt`) が自分の送った要望の id を含んだ時の返事の問い合わせ 1 回 (U-36 の replyPush)、デイリーの押した時の 1 回と挑戦の間の木の控え (D-57)、人が書く記事の書く画面の保存 (押した時と 60 秒おき、post.md P-05・P-104)。
   - 有効。確かめ: 画面 (開発者ツールの通信。クラフト台・MOD 一覧・スパムシミュの間)。シミュの操作の間は棚卸し 10-25 の数え方 (シミュ部長 23 本目)。
 - **Y-101** トップ (/)・読み物・ads.txt・/assets/・絵は Worker を通らない (上限を越えても止まらない。Y-84 の消した住所だけ例外)。返事の合図だけの別サイト `signal.exiledesk.com` (server/signal、U-36) も Worker のコードを持たない静的なファイルだけ (Worker を起こさない、KV・D1 も使わない Y-02)。
   - 有効。確かめ: server/web/wrangler.jsonc の run_worker_first、server/signal/wrangler.jsonc に main が無い、本番で叩いて Worker の回数が増えない (棚卸し 10-25 の数え方)。

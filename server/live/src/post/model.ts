@@ -3,6 +3,7 @@
  * 口 (api.ts・images.ts) と Discord の流し (notify.ts) と描く所 (render.ts) が使う
  */
 import { blogHtml } from "../../../../src/services/blog/blog-md";
+import { plainChars } from "../../../../src/views/post/post-md";
 
 export type PostStatus = "draft" | "pending" | "no" | "published" | "hidden" | "deleted";
 export type Lang = "ja" | "en";
@@ -50,16 +51,8 @@ const whyOf = (s: string | null): string[] => {
   try { const a = JSON.parse(s); return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string") : []; } catch { return []; }
 };
 
-/** 本文の字数 (P-37 の too-short と同じ数え方: md から書き方の記号・画像・リンクの先を除いた字) */
-export function plainChars(md: string): number {
-  const s = md
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/^\s*(?:#{2,3}\s|>\s?|[-*]\s|\d+\.\s|---\s*$)/gm, "")
-    .replace(/\*\*|\\$/gm, "")
-    .replace(/\s+/g, "");
-  return [...s].length;
-}
+/** 本文の字数 (P-37 の too-short) は画面の書く画面と同じ 1 か所 (src/views/post/post-md.ts の plainChars、デザイン部長 12-05「同じ数え方にそろえたい」)。数え方を変える時はそちらを直す */
+export { plainChars };
 
 /** md の中の画像の番号 (`![..](i/<n>)`) */
 export const imageNumsOf = (md: string): number[] => [...md.matchAll(/!\[[^\]]*\]\(i\/(\d+)\)/g)].map((m) => Number(m[1]));

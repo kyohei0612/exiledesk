@@ -5,8 +5,8 @@
  *   node scripts/blog-post-review.mjs <id> publish             … 出す: 出した版 (pub_*) ← 最新 (title / md / html)・published・直し待ちを解く・使っていない画像を消す
  *   node scripts/blog-post-review.mjs <id> hide "訳"           … 隠す: hidden・訳を why に "hidden:<訳>" (本人の画面に出る)。本文は残す (P-35)
  *   node scripts/blog-post-review.mjs <id> unhide              … 戻す: 出した版があれば published、無ければ見る待ち
- * 行き先は本番の D1 (オーナーの wrangler の login、scripts/_d1-shim.mjs の remoteD1)。本番へ書くのはオーナーかブラックで、印が要る (_marks.mjs の d1WriteGate)。
- * EXILEDESK_D1_LOCAL=<置き場> の時は手元の D1 (wrangler dev --persist-to と同じ置き場) に読み書きする。読むページの端のキャッシュ (5 分) は待てば替わる
+ * 行き先は本番の記事の D1 exiledesk-posts (P-95 で記録の D1 と分けた。オーナーの wrangler の login、下の postsD1 = _d1-shim.mjs の wrangler() を通す)。本番へ書くのはオーナーかブラックで、印が要る (_marks.mjs の d1WriteGate)。
+ * EXILEDESK_D1_LOCAL=<置き場> と EXILEDESK_POSTS_CONFIG=<POSTS を足した設定> の時は手元の D1 に読み書きする (scripts/dev-post-servers.mjs が出す)。読むページの端のキャッシュ (5 分) は待てば替わる
  */
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -62,15 +62,53 @@ export async function review(db, id, act, why = "", now = Date.now()) {
   return { ok: true, msg: `${id} を戻した → ${to}` };
 }
 
+/**
+ * 記事の D1 (exiledesk-posts) を wrangler で読み書きする D1 の形。_d1-shim.mjs の wrangler() を通す = 本番への書き込みは印の関所 (Y-96) を通る。
+ * 読みは 1 文ずつ --command、書き (batch) はまとめて 1 つの --file (途中で落ちれば全部戻る)。_d1-shim.mjs の remoteD1 と同じ形で、名前だけ記事の D1
+ */
+export async function postsD1() {
+  const { wrangler, inline } = await import("./_d1-shim.mjs");
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const local = process.env.EXILEDESK_D1_LOCAL || null, cfg = process.env.EXILEDESK_POSTS_CONFIG || null;
+  const where = [...(local ? ["--local", "--persist-to", local] : ["--remote"]), ...(cfg ? ["-c", cfg] : [])];
+  const run = (args) => {
+    const out = wrangler(["d1", "execute", "exiledesk-posts", ...where, "--json", ...args]);
+    const j = JSON.parse(out.slice(out.indexOf("[")));
+    if (!Array.isArray(j) || j.some((x) => x.success === false)) throw new Error(`d1: ${out.slice(0, 300)}`);
+    return j;
+  };
+  const read = (sql) => run(["--command", sql])[0]?.results ?? [];
+  const write = (lines) => {
+    const dir = mkdtempSync(path.join(tmpdir(), "exiledesk-posts-"));
+    const f = path.join(dir, "write.sql");
+    try {
+      writeFileSync(f, lines.map((l) => l.trim().replace(/;$/, "") + ";").join("\n") + "\n");
+      run(["--file", f, "--yes"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const mk = (sql, args) => ({
+    bind: (...a) => mk(sql, a),
+    first: async () => read(inline(sql, args))[0] ?? null,
+    all: async () => ({ results: read(inline(sql, args)), success: true }),
+    run: async () => (write([inline(sql, args)]), { success: true }),
+    _sql: () => inline(sql, args),
+  });
+  const db = { prepare: (sql) => mk(sql, []), batch: async (stmts) => (write(stmts.map((x) => x._sql())), stmts.map(() => ({ success: true }))) };
+  return { db, target: local ? `手元の D1 (${local})` : "本番の記事の D1 exiledesk-posts" };
+}
+
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const [id, act, why] = process.argv.slice(2);
   if (!id || !act) {
-    console.log("使い方: node scripts/blog-post-review.mjs <id> show|publish|hide|unhide [\"訳\"]  (手元の D1 は EXILEDESK_D1_LOCAL=<置き場>)");
+    console.log("使い方: node scripts/blog-post-review.mjs <id> show|publish|hide|unhide [\"訳\"]  (手元の D1 は EXILEDESK_D1_LOCAL=<置き場> EXILEDESK_POSTS_CONFIG=<設定>)");
     process.exit(1);
   }
-  const { remoteD1, target } = await import("./_d1-shim.mjs");
-  console.log(`行き先: ${target()}`);
-  const out = await review(remoteD1(), id, act, why);
+  const { db, target } = await postsD1();
+  console.log(`行き先: ${target}`);
+  const out = await review(db, id, act, why);
   console.log(out.msg);
   process.exit(out.ok ? 0 : 1);
 }

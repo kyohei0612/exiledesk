@@ -31,8 +31,8 @@ export const LIMITS = {
   alertOnceSec: { v: 6 * 3600, unit: "秒", rule: "Y-44", what: "異常の控え: 同じ物を 1 回だけ控える間" },
   alertKeepSec: { v: 2 * 86400, unit: "秒", rule: "Y-44", what: "異常の控え (KV alertlog:) を残す" },
   // D1 の整理 (logs-prune.ts)
-  logsLimitBytes: { v: 3e9, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: これを超えたら" },
-  logsTargetBytes: { v: 2.7e9, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: ここまで下げる" },
+  logsLimitBytes: { v: 4e8, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: これを超えたら" },
+  logsTargetBytes: { v: 3.6e8, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: ここまで下げる" },
   logsPruneBatch: { v: 5000, unit: "行", rule: "Y-66", what: "D1 の記録の整理: 1 回に消す" },
   // 外への問い合わせ (discord.ts)
   discordMaxCalls: { v: 45, unit: "回", rule: "Y-46", what: "Discord を読む Bot: 1 回の起動で叩く" },
@@ -50,7 +50,7 @@ export const LIMITS = {
   postImagesPerPost: { v: 10, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 記事に" },
   postImagesPerDay: { v: 30, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 人 24 時間に (消した物も数える)" },
   postImageMaxBytes: { v: 1_200_000, unit: "バイト", rule: "P-41", what: "人の記事の画像: 1 枚" },
-  postImagesTotalBytes: { v: 1e9, unit: "バイト", rule: "P-41", what: "人の記事の画像の合計 (超えたら新しい画像を断る)" },
+  postImagesTotalBytes: { v: 3e8, unit: "バイト", rule: "P-41", what: "人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95)" },
 } as const satisfies Record<string, Num>;
 
 /** 道の鍵: key = ヘッダー x-exiledesk-key が要る (Y-93) / open = 誰でも / sim = 試しの Worker (SIM=1) で鍵がある時だけ、ほかは 404 */

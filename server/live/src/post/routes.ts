@@ -26,8 +26,9 @@ function out(json: Json, x: unknown): Response {
 
 export async function postRoute(req: Request, env: Env, url: URL, ctx: ExecutionContext, json: Json): Promise<Response> {
   if (env.BLOG_POST !== "1") return json({ error: "無い道" }, 404);
-  const db = env.LOGS;
-  if (!db) return json({ error: "置き場が無い" }, 500);
+  // 記事は別の D1 (POSTS、P-95)、名前と本人の確かめは記録の D1 (LOGS の daily_nicks)
+  const db = env.POSTS, logs = env.LOGS;
+  if (!db || !logs) return json({ error: "置き場が無い" }, 500);
   const p = url.pathname, now = Date.now();
 
   if (p === "/post/list.json") {
@@ -38,7 +39,7 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
     const key = new Request(`${url.origin}/post/list.json?lang=${isLang(lang) ? lang : ""}&n=${n}`, { method: "GET" });
     const hit = cache ? await cache.match(key) : undefined;
     if (hit) return hit;
-    const res = json(await postList(db, isLang(lang) ? lang : null, n), 200, { "cache-control": `public, max-age=${LIST_TTL}` });
+    const res = json(await postList(db, logs, isLang(lang) ? lang : null, n), 200, { "cache-control": `public, max-age=${LIST_TTL}` });
     if (cache) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   }
@@ -48,7 +49,7 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
   if (env.POST_RL && !(await env.POST_RL.limit({ key: ip })).success) return out(json, { error: "limit", retryAfter: Math.ceil(60 / LIMITS.postPerMinute.v) } satisfies Fail);
 
   // 画像は multipart (本人の確かめは images.ts の中)
-  if (p === "/post/image") return out(json, await postImage(env, db, req, now));
+  if (p === "/post/image") return out(json, await postImage(env, db, logs, req, now));
 
   if (Number(req.headers.get("content-length") ?? 0) > LIMITS.postMaxBody.v) return out(json, { error: "too-big" } satisfies Fail);
   let body: Record<string, unknown>;
@@ -60,7 +61,7 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
   } catch {
     return out(json, { error: "bad" } satisfies Fail);
   }
-  const nick = await authNick(db, body.nick, body.code);
+  const nick = await authNick(logs, body.nick, body.code);
   if (!nick) return out(json, { error: "auth" } satisfies Fail);
 
   switch (p) {
