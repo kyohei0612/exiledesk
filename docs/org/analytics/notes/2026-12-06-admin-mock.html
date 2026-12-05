@@ -58,6 +58,7 @@
   .tag.info { color:var(--info); border-color:rgba(159,184,201,.5); background:rgba(159,184,201,.10); }
   .detail { overflow:auto; padding:18px 24px; }
   .detail .wrap { max-width:720px; }
+  .pager { display:flex; gap:8px; align-items:center; font-size:12px; color:var(--t2); margin-bottom:10px; }
   .detail h2 { font-size:16px; margin:0 0 4px; }
   .detail .sub { font-size:12px; color:var(--t2); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .body { margin:14px 0; padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:8px; font-size:15px; line-height:1.6; }
@@ -86,7 +87,7 @@
 <body>
 <header>
   <span class="name">ExileDesk 管理</span><span class="local">この PC だけ · 127.0.0.1</span>
-  <span class="sp"></span>
+  <span class="local" style="color:var(--warn);border-color:var(--warn)">見本 — 中身は作り物</span><span class="sp"></span>
   <span class="meta">最後に取った 12:52</span><button class="btn">取り直し</button>
 </header>
 <nav>
@@ -95,7 +96,6 @@
   <a href="#">人の記事 <span class="n">1</span></a>
   <div class="sep"></div>
   <a href="#">記録</a>
-  <a href="#">D1 を SQL で見る ↗</a>
   <div class="foot"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 置く<br><kbd>Esc</kbd> やめる</div>
 </nav>
 <main>
@@ -118,6 +118,7 @@
   </section>
   <section class="detail">
     <div class="wrap">
+      <div class="pager"><button class="btn">‹ 前</button><span>1 / 5 (返事なし)</span><button class="btn">次 ›</button></div>
       <h2>金の指輪で強制ポップの後に MOD が 6 個になる</h2>
       <div class="sub"><span class="tag bug">! バグ</span><span>a1b2c3d4</span>·<span>12-06 12:40</span>·<span>v0.1.878</span>·<span>ja</span>·<span>金の指輪</span></div>
       <div class="body">強制ポップのお告げを掛けてから打つと、MOD が 6 個付いた状態になりました。ゲームだと 6 個になる事はありますか？ 画面の状態を添付します。</div>
@@ -136,7 +137,8 @@
 <div class="shade">
   <div class="modal">
     <h4>この返事を置きますか</h4>
-    <div class="diff"><span class="k">どこへ  KV fbr:a1b2c3d4 (要望) · 合図の 1 行に a1b2c3d4 を足す</span>
+    <div class="diff"><span class="k">どこへ  要望 a1b2c3d4 への返事 (本番の KV fbr:a1b2c3d4)
+        この人が次に開いた時に 1 回出す印を付ける</span>
 <span class="m">- (返事なし)</span>
 <span class="p">+ 日: 強制ポップの後は 6 個になる事がゲームでもあります (今の動きのままです)。
 + 英: Six mods after a forced pop can also happen in the game (no change).
@@ -146,8 +148,8 @@
   </div>
 </div>
 <div class="toasts">
-  <div class="toast"><span style="color:var(--ok)">✓</span> 返事を置きました e9f0a1b2 · 置く → 合図 → 確かめ 済み <a href="#">記録で見る</a></div>
+  <div class="toast"><span style="color:var(--ok)">✓</span> 返事を置きました e9f0a1b2 · 置いた → 印を付けた → 読めた <a href="#">記録で見る</a></div>
 </div>
-<script>if (location.hash === "#confirm") document.querySelector(".shade").classList.add("on");</script>
+<script>if (location.hash === "#confirm") { document.querySelector(".shade").classList.add("on"); document.querySelector(".toasts").style.display = "none"; }</script>
 </body>
 </html>
