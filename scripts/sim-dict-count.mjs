@@ -1,7 +1,7 @@
 // 抜け落ちの数え (シミュ部長 12-03 作、12-03 にリポジトリへ移した): 古い 3 枚 (history/sim-tree-1203 の sim-tree.md・sim-tree-i2.md・sim-tree-k.md) の
 // S-xx を全部拾い、各番号が ① 話の紙 (docs/spec/sim-rules-*.md) の例外の表の行 ② 要らない (訳) ③ 行き先未定 のどれかを出す。
 // 要らないの訳は同じ置き場の sim-dict-dispo.tsv (1 行 = 「S-xx<TAB>要らない<TAB>訳」)。決まりを要らないにする時はここへ 1 行と、索引 sim-tree.md の行を「要らない: 訳」に。
-// commit の時は check-sim-rules.mjs (R-7) が countSim を呼び、行き先未定が増えたら止める。
+// commit の時は check-sim-rules.mjs (SR-7) が countSim を呼び、行き先未定が増えたら止める。
 // 使い方: node scripts/sim-dict-count.mjs [<ExileDesk の根>] [--list]   (--list = 行き先未定の番号を全部出す)
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
