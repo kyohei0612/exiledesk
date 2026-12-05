@@ -8,6 +8,7 @@ import type { BoxCard, BoxPost } from "./box-notify";
 import { viewCounts } from "./views";
 import { turnoutOf, type TurnRow } from "./turnout";
 import { courseCol, courseOf, easyAimsOf, easyCols, twoCols, type Course } from "./easy";
+import { bandCols, bandField, bandOf } from "./band";
 import { giveUpCourse, markOf, pickRow, rowEnd, rowEnded, wantOf, type TwoRow } from "./two";
 import { byScore, rankOrderSql, rankWhereSql, squaredDay, zeroRanked } from "../../../../src/views/daily/daily-score";
 import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
@@ -26,7 +27,7 @@ const submitNoteBad = (s: string): boolean => hasBadWord(s) || /https?:|www\.|\.
 
 type Aim = { modId: string; tier: number; ja: string; en: string };
 type TopicRow = { id: string; day: string; week: string; box_id: string | null; sample_id: string | null; slot: number; item_class: string | null; base: string; base_ja: string | null; ilvl: number; aims: string; prices: string | null; seed: number; shown_by: string; /** お題の写し (JSON)。品質 (D-03d) を {quality} で持つ */ type_snap?: string | null; /** 初心者の狙い (D-39b、列 0022) */ aims_easy?: string | null };
-type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; checked: number | null; gave_up_at?: number | null; /** コース (D-39、空 = ハード、列 0022) */ course?: string | null };
+type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; checked: number | null; gave_up_at?: number | null; /** コース (D-39、空 = ハード、列 0022) */ course?: string | null; /** 1 個あたりの運の幅 (D-56c、列 0025、空 = 幅なし) */ band_lo?: number | null; band_hi?: number | null };
 
 /**
  * 台本が回らなかった日 (今日まで) を週の予定から出す。出した後は変えない (INSERT OR IGNORE)。
@@ -78,7 +79,7 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
 const courseSql = (c: Course | null): string => (c == null ? "" : c === "easy" ? " AND t.course = 'easy'" : " AND COALESCE(t.course, '') <> 'easy'");
 /** 順位 (D-50): 解決だけ・検算で外れた物は除く・費用の安い順 (D-02b の日からはスコアの小さい順、並べは daily-score.ts の 1 か所)・同じなら先に出した人。
  * ZERO_RANK_FROM の日からは完成 0% の提出も、完成した人の下に出した順で載せる (D-35g) */
-const rankSql = (topicId: string, course: Course | null = null): string => `SELECT n.name, t.nick_id, t.started_at, ${course ? "t.course, " : ""}t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
+const rankSql = (topicId: string, course: Course | null = null, band = false): string => `SELECT n.name, t.nick_id, t.started_at, ${course ? "t.course, " : ""}${band ? "t.band_lo, t.band_hi, " : ""}t.cost, t.rate, t.submitted_at - t.started_at AS ms, t.note FROM daily_tries t JOIN daily_nicks n ON n.id = t.nick_id
   WHERE t.topic_id = ? AND ${rankWhereSql(topicId)}${courseSql(course)} ORDER BY ${rankOrderSql(byScore(topicId), zeroRanked(topicId), squaredDay(topicId))} LIMIT ?`;
 
 function topicOut(t: TopicRow, tries: number, closed: boolean): Record<string, unknown> {
@@ -100,7 +101,7 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   const { results: topics } = await db.prepare("SELECT * FROM daily_topics WHERE day >= ? AND day <= ? ORDER BY day").bind(dayName(from), dayName(today)).all<TopicRow>();
   // 挑戦の行 (tries = 行の数、シェアの「n 人中」。参加の数と諦めた人の並びは turnout、D-50f・D-50g)
   const turnRows = new Map<string, Array<TurnRow & { course?: string | null; nick_id?: string }>>();
-  const easyOn = await easyCols(db), two = easyOn && (await twoCols(db));
+  const easyOn = await easyCols(db), two = easyOn && (await twoCols(db)), bandOn = await bandCols(db);
   /** 行の時間の終わり (D-39e、時間切れの数え) */
   const endFn = (r: TwoRow): number => rowEnd(r, two);
   if (topics.length) {
@@ -123,13 +124,13 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   const week = Array.from({ length: 7 }, (_, i) => ({ id: idOf(monday + i), wd: i, md: dayName(monday + i).slice(5).replace("-", "/"), today: monday + i === today, t: monday + i <= today ? out(monday + i) : null }));
   const ranks: Record<string, unknown[]> = {}, ranksEasy: Record<string, unknown[]> = {};
   const rankOf = async (t: TopicRow, course: Course | null): Promise<unknown[]> => {
-    // 一言 (D-35e) の無い行は欄を付けない
-    type Raw = { name: string; nick_id: string; started_at: number; course?: string | null; note?: string | null };
+    // 一言 (D-35e)・運の幅 (D-56c) の無い行は欄を付けない
+    type Raw = { name: string; nick_id: string; started_at: number; course?: string | null; note?: string | null; band_lo?: number | null; band_hi?: number | null };
     const mine = turnRows.get(t.id) ?? [];
     // 師範代 / 見習い (D-39g、2 コースの表の時だけ)。名前の id・始めた時刻・コースは返さない
-    const rows = (await db.prepare(rankSql(t.id, course)).bind(t.id, RANK_TOP).all<Raw>()).results.map(({ note, nick_id, started_at, course: c, ...r }) => {
+    const rows = (await db.prepare(rankSql(t.id, course, bandOn)).bind(t.id, RANK_TOP).all<Raw>()).results.map(({ note, nick_id, started_at, course: c, band_lo, band_hi, ...r }) => {
       const mark = two ? markOf({ course: c, started_at }, mine.filter((x) => x.nick_id === nick_id)) : null;
-      return { ...r, ...(note ? { note } : {}), ...(mark ? { mark } : {}) };
+      return { ...r, ...(note ? { note } : {}), ...(mark ? { mark } : {}), ...bandField({ band_lo, band_hi }) };
     });
     // レシピを開いた人の数 (D-50e)。1 人も開いていない行には欄を付けない (画面は「—」)
     const views = rows.length ? await viewCounts(db, t.id, two ? course : null) : new Map<string, number>();
@@ -168,7 +169,7 @@ const qualityField = (t: TopicRow): { quality?: { value: number; tag: string } }
 const tryOut = (t: TryRow, topic: TopicRow, two = false) => ({
   topicId: t.topic_id, startedAt: t.started_at, ...(two ? { endsAt: rowEnd(t, true) } : {}), ...(t.gave_up_at ? { ended: true, gaveUpAt: t.gave_up_at } : {}), ...(t.submitted_at ? { ended: true, submitted: true } : {}),
   ...(courseOf(t.course) === "easy" && easyAimsOf(topic) ? { course: "easy", aims: easyAimsOf(topic) as Aim[] } : { aims: JSON.parse(topic.aims) as Aim[] }), ...qualityField(topic), base: topic.base, ilvl: topic.ilvl, seed: topic.seed, prices: topic.prices ? JSON.parse(topic.prices) : null,
-  ...(t.cost != null ? { best: t.rate! >= SOLVE_RATE ? { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at } : undefined, last: { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at } } : {}),
+  ...(t.cost != null ? { best: t.rate! >= SOLVE_RATE ? { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at, ...bandField(t) } : undefined, last: { cost: t.cost, rate: t.rate, ms: t.submitted_at! - t.started_at, at: t.submitted_at, ...bandField(t) } } : {}),
 });
 
 /** 自分のその日の行 (始めた順)。2 コースの表では 2 行まで */
@@ -245,13 +246,15 @@ export async function dailySubmit(db: D1Database, b: Body, now: number): Promise
   if (note && submitNoteBad(note)) return { ok: false, error: "note" };
   const two = await twoOn(db);
   const rows = await rowsOf(db, id, nick.id), t = two ? pickRow(rows, wantOf(b.course), now, true) : rows[0] ?? null;
-  const best = (r: TryRow | null) => (r && r.cost != null && r.rate! >= SOLVE_RATE ? { cost: r.cost, rate: r.rate, ms: r.submitted_at! - r.started_at, at: r.submitted_at } : null);
+  const best = (r: TryRow | null) => (r && r.cost != null && r.rate! >= SOLVE_RATE ? { cost: r.cost, rate: r.rate, ms: r.submitted_at! - r.started_at, at: r.submitted_at, ...bandField(r) } : null);
   if (!t || t.gave_up_at || now > rowEnd(t, two) + SUBMIT_GRACE_MS) return { ok: false, best: best(t) };
   // 出した後は受けない (D-35c)。同時に 2 回押されても 1 回目だけが書く (submitted_at IS NULL の時だけ書き替える)
   if (t.submitted_at) return { ok: false, done: true, best: best(t) };
-  const w = await db.prepare(`UPDATE daily_tries SET submitted_at = ?, cost = ?, rate = ?, recipe = ?, note = ? WHERE ${rowWhere(two)} AND submitted_at IS NULL`).bind(now, cost, rate, recipe, note, ...rowBind(two, id, nick.id, t)).run();
+  // 運の幅 (D-56c): 検査で外れた・無い時は空のまま受ける。列 0025 の無い D1 では書かない
+  const band = (await bandCols(db)) ? bandOf(b.band, cost, rate) : null, bandSet = band ? ", band_lo = ?, band_hi = ?" : "";
+  const w = await db.prepare(`UPDATE daily_tries SET submitted_at = ?, cost = ?, rate = ?, recipe = ?, note = ?${bandSet} WHERE ${rowWhere(two)} AND submitted_at IS NULL`).bind(now, cost, rate, recipe, note, ...(band ? [band.lo, band.hi] : []), ...rowBind(two, id, nick.id, t)).run();
   if (!w.meta.changes) return { ok: false, done: true, best: best(t) };
-  return { ok: true, best: best({ ...t, submitted_at: now, cost, rate }) };
+  return { ok: true, best: best({ ...t, submitted_at: now, cost, rate, band_lo: band?.lo ?? null, band_hi: band?.hi ?? null }) };
 }
 
 /** 一言の整え (D-35e): 空白を 1 つに・前後を落とす・40 字まで。空は null */
