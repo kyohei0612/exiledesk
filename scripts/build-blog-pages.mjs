@@ -180,7 +180,7 @@ function ogImageOf(p) {
 const clientTag = (lang, slug) => `<script defer src="/blog/blog.js" data-slug="${esc(slug)}" data-lang="${lang}" data-api="${API}" data-v="${VERSION}" data-copied="${esc(L[lang].copied)}"${DEV ? ' data-dev="1"' : ""}></script>`;
 
 /** 広告のコードは記事 (og.type が article) だけ。一覧には置かない (system.md Y-26、オーナー 11-14「記事オンリーやな」) */
-function page(lang, { title, desc, path, alt, og, ld, body, slug = "", wide = false }) {
+function page(lang, { title, desc, path, alt, og, ld, body, slug = "", wide = false, noindex = false }) {
   const l = L[lang];
   const other = lang === "ja" ? "en" : "ja";
   return `<!doctype html>
@@ -188,7 +188,7 @@ function page(lang, { title, desc, path, alt, og, ld, body, slug = "", wide = fa
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${esc(title)}</title>
+${noindex ? `<meta name="robots" content="noindex" />\n` : ""}<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
 <link rel="canonical" href="${SITE}${l.prefix}${path}" />
 <link rel="alternate" hreflang="${lang}" href="${SITE}${l.prefix}${path}" />
@@ -315,6 +315,26 @@ for (const p of faqs) {
   const about = resolve(dir, "about.html");
   if (existsSync(about)) writeFileSync(about, readFileSync(about, "utf8").replace(/<p class="fnav">[\s\S]*?<\/p>/, (fnav) => fnav.replace(lang === "ja" ? ">ExileDesk について</a>" : ">About</a>", (s) => `${s} · <a href="${l.prefix}/faq">${FAQ_NAME[lang]}</a>`)).replace(/(<span data-ver>)[^<]*(<\/span>)/g, `$1v${VERSION}$2`));
   console.log(`${lang}: よくある質問 ${qs.length} 問 → ${l.prefix}/faq`);
+}
+// 投稿の決まりのページ (post.md P-60、元は src/data/blog/post-rules.<ja|en>.md・記事編集長): /blog/post-rules/。FAQ と同じ形の固定ページ、広告なし (P-50)、
+// 一覧・タグ・ほかの記事・サイトマップに出さない・今は noindex。スイッチ blogPost (開発版の作り) の時だけ作る
+const RULES = "post-rules";
+if (posts.some((p) => p.meta.slug === RULES)) throw new Error(`slug ${RULES} は記事にしない (投稿の決まりの固定ページ、post.md P-60)。頭の ready を外す`);
+if (POST) {
+  const rules = ["ja", "en"].map((lang) => { const f = resolve(SRC, `${RULES}.${lang}.md`); return existsSync(f) ? M.parseBlogFile(`${RULES}.${lang}.md`, readFileSync(f, "utf8")) : null; }).filter(Boolean);
+  for (const p of rules) {
+    const lang = p.meta.lang;
+    const l = L[lang];
+    let n = 0;
+    const html = M.blogHtml(p.body, imgUrl, lang).replace(/<h2>/g, () => `<h2 id="r${++n}">`);
+    const hs = [...html.matchAll(/<h2 id="(r\d+)">([\s\S]*?)<\/h2>/g)];
+    const toc = hs.length ? `<ol class="faq-toc">${hs.map(([, id, h]) => `<li><a href="#${id}">${h}</a></li>`).join("")}</ol>` : "";
+    const body = `<p class="crumb"><a href="${l.prefix}/blog/">${l.blog}</a></p>\n<h1>${esc(p.meta.title)}</h1>\n${toc}\n${html}`;
+    const dir = resolve(OUT, `${l.prefix.slice(1)}${l.prefix ? "/" : ""}blog`, RULES);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(resolve(dir, "index.html"), page(lang, { title: `${p.meta.title} | ExileDesk`, desc: p.meta.description, path: `/blog/${RULES}/`, alt: rules.some((x) => x.meta.lang !== lang), og: { type: "website", image: `${SITE}/web/og.png` }, body, slug: RULES, noindex: true }));
+    console.log(`${lang}: 投稿の決まり → ${l.prefix}/blog/${RULES}/`);
+  }
 }
 
 // クラフト台の右の列が読む (新しい順、日本語・英語)
