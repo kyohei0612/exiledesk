@@ -11,7 +11,7 @@ import { tr } from "../../../i18n/lang";
 import { tagLabel } from "../../../services/craft-stage/engine";
 import { TAG_STYLE } from "../../../services/craft-stage/mod-list";
 
-const props = defineProps<{ row?: ListRow; text: string; on: boolean; /** まとめたエッセンスの行: MOD ごとに付けるエッセンスの札 (U-12r3 ①、スイッチ essFamilyRows) */ essEach?: boolean; /** まとめた行: MOD ごとのタグ (データの MOD の displayTags / tags。U-12r3 ①) */ tagsOf?: (modId: string) => string[] }>();
+const props = defineProps<{ row?: ListRow; text: string; on: boolean; /** まとめたエッセンスの行: MOD ごとに付けるエッセンスの札 (U-12r3 ①) */ essEach?: boolean; /** まとめた行: MOD ごとのタグ (データの MOD の displayTags / tags。U-12r3 ①) */ tagsOf?: (modId: string) => string[] }>();
 
 /** MOD ごとの文の行。まとめた行は段の modId ごとに一番上の段の文 (段は MOD ごとに上の段から並ぶ) */
 const mods = computed((): Array<{ lines: string[]; ess: string[]; tags: string[]; perfect: boolean }> => {

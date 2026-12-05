@@ -9,7 +9,6 @@
 import namesFile from "./family-names.json";
 import { familiesOf, type ListRow, type ModGroup, type PatchData } from "../../../services/craft-stage/engine";
 import { isEssenceGroup } from "../../../services/craft-stage/mod-list";
-import { flag } from "../../../web/release-flags";
 
 const NAMES = (namesFile as { names: Record<string, string[]> }).names;
 
@@ -59,7 +58,7 @@ function sameModOf(mine: readonly ListRow[]): (tiers: readonly { text: string }[
 }
 
 /** 同一ファミリーの 1 行 = MOD 1 つ (段の値の幅まで) と出どころの節 (絵は ModSrcIcon)。ess = エッセンスの段 (文の代わりにエッセンスの名前と絵) */
-export interface SameRow { text: string; g: ModGroup; rune?: string; jewel?: boolean; ess?: { en: string; ja: string }; /** 段の数 (一般の MOD を一般以外の行の札に出す時だけ。文はティア 1、後ろに「(ティア1-N)」、U-12q3) */ tierCount?: number; /** 乗せた行自身の MOD (上の「同一ファミリー」の欄、U-12r3 ④ スイッチ essFamilyRows) */ own?: boolean }
+export interface SameRow { text: string; g: ModGroup; rune?: string; jewel?: boolean; ess?: { en: string; ja: string }; /** 段の数 (一般の MOD を一般以外の行の札に出す時だけ。文はティア 1、後ろに「(ティア1-N)」、U-12q3) */ tierCount?: number; /** 乗せた行自身の MOD (上の「同一ファミリー」の欄、U-12r3 ④) */ own?: boolean }
 /**
  * スイッチ modJumpHint2 (U-12q2 仮、オーナー 12-02「1 MOD 1 行で」「頭に出どころのアイコン」「3 段にしようか」): sameFamilyTexts の行を、
  * 同じ系統をまとめた行 (「A / B」) は MOD ごとに分けて 1 行ずつ、行の出どころの節 (冒涜など) を付ける。
@@ -69,7 +68,6 @@ export interface SameRow { text: string; g: ModGroup; rune?: string; jewel?: boo
 export function sameFamilyRows(data: PatchData | null | undefined, rows: readonly ListRow[], mine: readonly ListRow[], jewel = false): SameRow[] {
   const keys = new Set<string>();
   for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
-  if (!keys.size && !flag("essFamilyRows")) return [];
   const own = new Set(mine.map((r) => r.id)), same = sameModOf(mine);
   // 一般以外 (エッセンス・冒涜など) の行の札では、一般の MOD に段の幅の補足を付ける (オーナー 12-02「移動速度が35％増加する（ティア１-６） みたいなかんじで」、U-12q3)
   const span = mine.every((r) => r.group !== "normal");
@@ -77,7 +75,7 @@ export function sameFamilyRows(data: PatchData | null | undefined, rows: readonl
   const out: SameRow[] = [];
   const push = (x: SameRow): void => { if (!out.some((o) => o.text === x.text && o.g === x.g)) out.push(x); };
   // 乗せた行自身の MOD も下の欄と同じ決まり (1 MOD 1 行・頭に出どころの絵) で上の欄に (まとめた行の「A / B / …」を分ける。オーナー 12-02「ルール同じで始まりをそろえて」、U-12r3 ④)
-  if (flag("essFamilyRows")) for (const r of mine) for (const [, ts] of modTiers(r)) push({ text: ts[0]!.text, g: r.group, own: true, ...(r.runeJa ? { rune: r.runeJa } : {}), ...(jewel ? { jewel } : {}) });
+  for (const r of mine) for (const [, ts] of modTiers(r)) push({ text: ts[0]!.text, g: r.group, own: true, ...(r.runeJa ? { rune: r.runeJa } : {}), ...(jewel ? { jewel } : {}) });
   for (const r of rows) {
     if (own.has(r.id) || ![...rowFamilyKeys(data, r)].some((k) => keys.has(k))) continue;
     const essTiers = isEssenceGroup(r.group) ? r.tiers.filter((t) => t.essence && hits(t.modId ?? r.id)) : [];

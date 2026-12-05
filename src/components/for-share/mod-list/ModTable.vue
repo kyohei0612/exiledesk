@@ -147,8 +147,8 @@ const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.grou
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
 const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"); // 検索欄を外して案内を出す (オーナー 12-01)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
-/** U-12r3 (スイッチ essFamilyRows、オーナー 12-02): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
-const essRows = flag("essFamilyRows"), multi = (r: ListRow): boolean => essRows && hint2 && new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (essRows && new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
+/** U-12r3 (オーナー 12-02。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
+const multi = (r: ListRow): boolean => hint2 && new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -392,7 +392,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
             <slot name="col-lead" :col="col" />
             <b class="whitespace-nowrap text-[var(--exile-color-text-primary)]">{{ col.title }}</b>
             <span data-chip="count" class="whitespace-nowrap text-[var(--exile-color-text-tertiary)]">{{ foldedLen(col.items) }} {{ tr("系統", "groups") }}</span>
-            <span class="ml-auto flex gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]"><span data-chip="share" class="w-14 whitespace-nowrap" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']">{{ props.shareHead ?? (essRows ? tr("確率", "Chance") : tr("出やすさ", "Weight")) }}</span><span data-chip="tier" class="whitespace-nowrap" :class="[COL, tierW]">{{ tr(TIER, "T") }}</span><span data-chip="lv" class="w-7" :class="COL">Lv</span></span>
+            <span class="ml-auto flex gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]"><span data-chip="share" class="w-14 whitespace-nowrap" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']">{{ props.shareHead ?? tr("確率", "Chance") }}</span><span data-chip="tier" class="whitespace-nowrap" :class="[COL, tierW]">{{ tr(TIER, "T") }}</span><span data-chip="lv" class="w-7" :class="COL">Lv</span></span>
           </p>
           <!-- hideDim で片側の行が全部消えた時は、枠 (見出しと列) はそのまま・中は空 (U-12d、オーナー 11-12「プレサフィだけは非表示でもそのまま枠は残しておいてくれただ何もないけど」) -->
           <p v-if="!col.items.length && !props.hideDim" class="py-2 opacity-40">{{ tr("無し", "None") }}</p>
@@ -444,7 +444,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 </span>
                 <span class="flex shrink-0 items-center gap-1 tabular-nums">
                   <slot name="row-badge" :row="r" />
-                  <span data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']" :title="props.shareTitle ? props.shareTitle(r) : (r.group === 'desecrated' || r.group === 'otherworldly') ? tr('骨を使わないと付かない', 'Only rolls via a Bone') : tr(`${essRows ? '確率' : '出やすさ'} (同じ側の重みの割合)`, 'Chance (share of weight on the same side)')">{{ pct(shareOf(r)) }}</span>
+                  <span data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']" :title="props.shareTitle ? props.shareTitle(r) : (r.group === 'desecrated' || r.group === 'otherworldly') ? tr('骨を使わないと付かない', 'Only rolls via a Bone') : tr('確率 (同じ側の重みの割合)','Chance (share of weight on the same side)')">{{ pct(shareOf(r)) }}</span>
                   <span data-chip="tier" class="text-[12px] text-[var(--exile-color-text-secondary)]" :class="[COL, tierW]" :title="tr(`${TIER}の数 ${tiersOf(r).length}`, `Tiers: ${tiersOf(r).length}`)">{{ tiersOf(r).length }}</span>
                   <span data-chip="lv" class="w-7 text-[12px] text-[var(--exile-color-text-tertiary)]" :class="COL" :title="tr(`T1 の MOD レベル ${r.topLevel}`, `T1 mod level: ${r.topLevel}`)">{{ r.topLevel }}</span>
                 </span>

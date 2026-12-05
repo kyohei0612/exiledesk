@@ -8,7 +8,6 @@ import { heldOdds, type ListRow, type ListTier, type PatchData, type StageItem }
 import { TIER } from "../../../state/for-share/tier-word";
 import { fmtPct } from "../../../utils/format-pct";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 /**
  * 回して数える表 (錬金) で、付く候補にあるのに 1 度も出なかった MOD・段 (エンジンの HeldOdds.unseen、E-88a) に入れるごく小さい確率。
@@ -86,9 +85,9 @@ export function useHeldShares(held: () => HeldAt | null, data: () => PatchData |
     const h = heldCands.value;
     if (h && heldShare(r) === UNSEEN_SHARE) return unseenTitle();
     if (h) return "bone" in h ? tr(`持っている ${h.name} の次の発現で、候補 3 つに出る確率 (専用 MOD 1〜3 個 + 残り普通。計算機と同じ)`, `Chance to appear among the 3 options on the next reveal with the held ${h.name} (1-3 desecrated-only mods + the rest normal, same as the calculator)`) : tr(`持っている ${h.name} で次に付く確率`, `Chance to roll next with the held ${h.name}`);
-    return r.group === "desecrated" || r.group === "otherworldly" ? tr("骨を使わないと付かない (骨を持つと候補に出る確率)", "Only rolls via a Bone (hold a Bone to see the chance to be offered)") : tr(`${flag("essFamilyRows") ? "確率" : "出やすさ"} (同じ側の重みの割合)`, "Chance (share of weight on the same side)");
+    return r.group === "desecrated" || r.group === "otherworldly" ? tr("骨を使わないと付かない (骨を持つと候補に出る確率)", "Only rolls via a Bone (hold a Bone to see the chance to be offered)") : tr("確率 (同じ側の重みの割合)", "Chance (share of weight on the same side)");
   }
-  const shareHead: ComputedRef<string> = computed(() => (heldCands.value ? ("bone" in heldCands.value ? tr("候補に出る", "Offered") : tr("付く確率", "Chance")) : flag("essFamilyRows") ? tr("確率", "Chance") : tr("出やすさ", "Weight"))); // 見出しの「出やすさ」を「確率」に (U-12r3、スイッチ essFamilyRows、オーナー 12-02)
+  const shareHead: ComputedRef<string> = computed(() => (heldCands.value ? ("bone" in heldCands.value ? tr("候補に出る", "Offered") : tr("付く確率", "Chance")) : tr("確率", "Chance"))); // 見出しの「出やすさ」を「確率」に (U-12r3、オーナー 12-02。スイッチ essFamilyRows は 12-05 に片付けた)
   /** カレンシーを持っている時は、それで付く節を上に、付かない節を下に (2026-10-11 オーナー)。持っていない時は差していないルーンだけ下 */
   const sectionLate = (sec: SectionLike): boolean => (heldCands.value ? !sec.columns.some((c) => c.items.some((r) => heldShare(r) > 0)) : sec.rune != null && !sec.socketed);
   return { heldCands, tierIndexOf, heldShare, heldTierShare, cannow, shareOf, tierShareOf, rowDim, rowTitle, tierDim, tierTitle, shareTitle, shareHead, sectionLate };

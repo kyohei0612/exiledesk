@@ -53,9 +53,9 @@
 :root[data-flag-modjumphint2] [data-mod-list] [data-chip="count"] { --chip: 200, 190, 170; font-weight: 400; }
 :root[data-flag-modjumphint2] [data-mod-list] [data-mod-sec] > h3 > [data-chip="count"] { font-size: 12px; line-height: 20px; opacity: 1; }
 :root[data-flag-modjumphint2] [data-mod-list] :has(> [data-chip="lv"]) { gap: 3px; }
-/* スイッチ essFamilyRows (U-12r3 ③、オーナー 12-02「輝き消しておk ちょっと気が散る」): 案内の札の光る縁・2 回光る動き・矢印の丸の光を消す。札の形と色はそのまま */
-:root[data-flag-essfamilyrows] .mod-jump-hint2 { animation: none; box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.25); }
-:root[data-flag-essfamilyrows] .mod-jump-hint2::before { box-shadow: none; }
-/* スイッチ essFamilyRows (U-12r3 ⑤、オーナー 12-02「1.2進めておｋ」): エッセンスの札 (行・段の表・まとめた行の MOD ごと) の空色を明るく、パーフェクトエッセンスの札だけ金の縁 */
-:root[data-flag-essfamilyrows] [data-mod-list] :is([data-ess-tag], [data-ess-chip], [data-ess-each]) { border-color: var(--exile-color-mod-ess-chip-edge); color: var(--exile-color-mod-ess-chip); }
-:root[data-flag-essfamilyrows] [data-mod-list] :is([data-ess-tag], [data-ess-chip], [data-ess-each])[data-ess-perfect] { border-color: var(--exile-color-accent-focus); }
+/* U-12r3 ③ (オーナー 12-02「輝き消しておk ちょっと気が散る」。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 案内の札の光る縁・2 回光る動き・矢印の丸の光を消す。札の形と色はそのまま */
+:root .mod-jump-hint2 { animation: none; box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.25); }
+:root .mod-jump-hint2::before { box-shadow: none; }
+/* U-12r3 ⑤ (オーナー 12-02「1.2進めておｋ」): エッセンスの札 (行・段の表・まとめた行の MOD ごと) の空色を明るく、パーフェクトエッセンスの札だけ金の縁 */
+:root [data-mod-list] :is([data-ess-tag], [data-ess-chip], [data-ess-each]) { border-color: var(--exile-color-mod-ess-chip-edge); color: var(--exile-color-mod-ess-chip); }
+:root [data-mod-list] :is([data-ess-tag], [data-ess-chip], [data-ess-each])[data-ess-perfect] { border-color: var(--exile-color-accent-focus); }

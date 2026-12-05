@@ -11,14 +11,12 @@ import { tr } from "../../../i18n/lang";
 import type { NameTip } from "./use-name-tip";
 import ModSrcIcon from "./ModSrcIcon.vue";
 import { iconOfEn } from "../../../state/for-share/craft-stage-shelf";
-import { flag } from "../../../web/release-flags";
 import type { SameRow } from "./family-names";
 import { isGoldEss } from "./stage-mod-list-look";
 
 const props = defineProps<{ tip: NameTip | null }>();
-/** U-12r3 ④ (スイッチ essFamilyRows、オーナー 12-02「上は同一ファミリーって書いて、下をその他同一ファミリーって名前に変えて」): 乗せた行の MOD (own) を上の「同一ファミリー」に 1 MOD 1 行、残りを「その他同一ファミリー」に。行の始まりを左で揃える */
-const essRows = flag("essFamilyRows");
-const own = computed((): SameRow[] => (essRows ? (props.tip?.same ?? []).filter((s): s is SameRow => typeof s !== "string" && !!s.own) : []));
+/** U-12r3 ④ (オーナー 12-02「上は同一ファミリーって書いて、下をその他同一ファミリーって名前に変えて」、0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 乗せた行の MOD (own) を上の「同一ファミリー」に 1 MOD 1 行、残りを「その他同一ファミリー」に。行の始まりを左で揃える */
+const own = computed((): SameRow[] => (props.tip?.same ?? []).filter((s): s is SameRow => typeof s !== "string" && !!s.own));
 const rest = computed(() => (props.tip?.same ?? []).filter((s) => typeof s === "string" || !s.own));
 const EDGE = 12;
 const el = ref<HTMLElement | null>(null);
@@ -37,7 +35,7 @@ const pos = computed(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="tip" ref="el" data-mod-name-tip role="tooltip" class="mnt pointer-events-none fixed" :class="essRows ? 'mnt-left' : ''" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, zIndex: 1400 }">
+    <div v-if="tip" ref="el" data-mod-name-tip role="tooltip" class="mnt mnt-left pointer-events-none fixed" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, zIndex: 1400 }">
       <template v-if="own.length">
         <p data-tip-own-head class="mnt-own-head mnt-label">{{ tr("同一ファミリー", "Same family") }}</p>
         <p v-for="(s, i) in own" :key="i" data-same-row data-same-own class="mnt-name mnt-row"><ModSrcIcon :g="s.g" :rune="s.rune" :jewel="s.jewel" class="mnt-icon" />{{ s.text }}</p>
@@ -78,7 +76,7 @@ const pos = computed(() => {
 .mnt-icon { width: 18px; height: 18px; }
 .mnt-tiers { margin-left: -2px; color: var(--exile-color-card-dim); opacity: 0.8; font-size: 11.5px; }
 .mnt-label { color: var(--exile-color-card-keyword-name); }
-/* U-12r3 ④: 上の「同一ファミリー」の見出しと、行の始まり (出どころの絵) を左で揃える (スイッチ essFamilyRows) */
+/* U-12r3 ④: 上の「同一ファミリー」の見出しと、行の始まり (出どころの絵) を左で揃える */
 .mnt-own-head { font-size: 12.5px; }
 .mnt-left { text-align: left; }
 .mnt-left .mnt-row { justify-content: flex-start; }
