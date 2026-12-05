@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 27 (印 15・口 12・表 0)。印のある行 16・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 27 (印 15・口 12・表 0)。印のある行 17・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -23,7 +23,7 @@
 | R-06e | 印 | scripts/pre-deploy-scope.mjs:(頭)・scripts/recipe-guards.mjs:(頭)・scripts/visual-guard-scope.mjs:(頭) |
 | R-07 | 印 | scripts/check-release-tidy.mjs:missing |
 | R-08 | 口 | — |
-| R-08b | 口 | — |
+| R-08b | 口 | scripts/reply-put.mjs:(頭) |
 | R-09 | 口 | scripts/pre-deploy-guard.mjs:entryCheck・scripts/pre-deploy-guard.mjs:ent |
 | R-10 | 口 | — |
 | R-11 | 印 | scripts/build-changelog.mjs:out |
@@ -32,7 +32,7 @@
 | R-14 | 印 | scripts/preview-prod.mjs:child |
 | R-18 | 口 | — |
 | R-19 | 口 | — |
-| R-20 | 印 | scripts/deploy-signal.mjs:(頭)・server/live/src/feedback.ts:REPLY_DAYS |
+| R-20 | 印 | scripts/admin/server.mjs:(頭)・scripts/admin/source.mjs:REPLY_TTL・scripts/admin/source.mjs:reply・scripts/admin/write.mjs:(頭)・scripts/admin/write.mjs:STEPS ほか 3 |
 | R-30 | 印 | src/services/simulator/tree/tree-box-shape.ts:(頭) |
 | R-31 | 口 | — |
 | R-32 | 印 | src/services/simulator/tree/tree-sample-shape.ts:shapeSampleWithNote |

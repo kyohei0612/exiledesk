@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 157 (印 145・口 6・表 6)。印のある行 151・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 158 (印 146・口 6・表 6)。印のある行 152・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -45,6 +45,7 @@
 | D-20 | 印 | scripts/_daily-roll-entry.ts:checkedBox・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:dailyBox・server/live/src/daily/nick.ts:BAD・server/live/src/daily/roll.ts:rollPost ほか 9 |
 | D-20b | 印 | server/live/src/daily/box-notify.ts:(頭)・server/live/src/daily/routes.ts:ip・server/live/src/daily/topic-notify.ts:(頭) |
 | D-20c | 印 | server/live/src/daily/api.ts:cardOf・server/live/src/daily/api.ts:src・server/live/src/daily/box-notify.ts:BoxCard・server/live/src/daily/routes.ts:ip・server/live/src/daily/topic-notify.ts:(頭) ほか 7 |
+| D-20d | 印 | scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:boxList・scripts/admin/server.mjs:(頭)・scripts/admin/write.mjs:(頭)・scripts/admin/write.mjs:STEPS ほか 11 |
 | D-21 | 印 | scripts/daily-roll.mjs:(頭)・src/views/daily/daily-gen.ts:TIER_FLOOR |
 | D-30 | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/look.css:<style> |
 | D-31 | 印 | src/views/daily/DailyPlay.vue:<template> |
@@ -111,7 +112,7 @@
 | D-50 | 印 | scripts/_daily-roll-entry.ts:Verify・server/live/src/daily/api.ts:rankSql・src/views/daily/DailyRank.vue:courseOpen・src/views/daily/DailyRank.vue:<template>・src/views/daily/DailyTurnout.vue:props ほか 3 |
 | D-50b | 印 | scripts/dev-daily-api.mjs:yt・server/live/src/daily/api.ts:dailyRecipe・src/views/daily/DailyPage.vue:maint・src/views/daily/DailyPage.vue:yTopic・src/views/daily/DailyPage.vue:<template> ほか 8 |
 | D-50b2 | 印 | src/views/simulator/recipe-share.ts:tr2 |
-| D-50c | 印 | server/live/src/daily/api.ts:dailyGiveup・server/live/src/daily/api.ts:dailyRecipe・server/live/src/daily/turnout.ts:(頭)・server/live/src/daily/two.ts:preGiveUp・src/views/daily/DailyHero.vue:action ほか 9 |
+| D-50c | 印 | server/live/src/daily/api.ts:dailyGiveup・server/live/src/daily/api.ts:dailyRecipe・server/live/src/daily/turnout.ts:(頭)・server/live/src/daily/two.ts:preGiveUp・src/views/daily/DailyBandTip.vue:<template> ほか 10 |
 | D-50c2 | 印 | src/views/daily/daily-api.ts:act・src/web/release-flags.ts:RELEASED |
 | D-50e | 印 | scripts/daily-views.mjs:(頭)・server/live/src/daily/api.ts:views・server/live/src/daily/routes.ts:ip・server/live/src/daily/views.ts:(頭)・src/views/daily/daily-api.ts:DailyRankRow ほか 3 |
 | D-50f | 印 | server/live/src/daily/api.ts:turnRows・server/live/src/daily/turnout.ts:(頭)・src/views/daily/DailyTurnout.vue:<template>・src/views/daily/daily-api.ts:DailyTopic・src/views/daily/daily-skin.css:<style> |
@@ -121,7 +122,7 @@
 | D-50j | 印 | src/views/daily/DailyHero.vue:sp・src/views/daily/DailyPage.vue:pageZ・src/views/daily/daily-skin.css:<style>・src/web/visual-scene-table.ts:VG_SCENES |
 | D-50g2 | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/turnout.ts:Turnout・server/live/src/daily/turnout.ts:AWAY_MS・server/live/src/daily/turnout.ts:turnoutOf・src/views/daily/daily-api.ts:DailyTopic ほか 2 |
 | D-50k | 印 | server/live/src/daily/api.ts:courseSql・server/live/src/daily/api.ts:aims・server/live/src/daily/api.ts:hard・server/live/src/daily/api.ts:dailyJson・src/views/daily/DailyHero.vue:period ほか 8 |
-| D-50l | 印 | src/views/daily/daily-band.ts:BAND_RATE_MIN |
+| D-50l | 印 | src/views/daily/DailyBandTip.vue:<template>・src/views/daily/DailyRank.vue:tipOf・src/views/daily/daily-api.ts:DailyRankRow・src/views/daily/daily-band.ts:BAND_RATE_MIN |
 | D-51 | 印 | server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:BAD・src/views/daily/DailyHero.vue:choosing・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyNick.vue:<template> ほか 6 |
 | D-51b | 印 | src/views/daily/DailyPlay.vue:askNick・src/views/daily/daily-api.ts:startTry |
 | D-51a | 印 | server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:nameError・server/live/src/post/check.ts:(頭)・src/views/daily/DailyNick.vue:decide・src/views/daily/daily-api.ts:NICK_WIDTH_MAX ほか 1 |
@@ -130,7 +131,7 @@
 | D-55 | 印 | src/views/daily/daily-api.ts:submitTry |
 | D-56 | 印 | server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:BOX_PER_HOUR・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/routes.ts:(頭) ほか 13 |
 | D-56b | 印 | server/live/src/daily/api.ts:topic・src/views/daily/DailyHero.vue:sync・src/views/daily/daily-api.ts:save・src/views/daily/daily-api.ts:syncTodayTry |
-| D-56c | 印 | server/live/src/daily/api.ts:TryRow・server/live/src/daily/api.ts:Raw・server/live/src/daily/api.ts:band・server/live/src/daily/band.ts:(頭)・src/views/daily/daily-band.ts:BAND_RATE_MIN |
+| D-56c | 印 | server/live/src/daily/api.ts:TryRow・server/live/src/daily/api.ts:Raw・server/live/src/daily/api.ts:band・server/live/src/daily/band.ts:(頭)・src/views/daily/DailyBandTip.vue:<template> ほか 8 |
 | D-57 | 印 | server/live/src/daily/live.ts:(頭)・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭) |
 | D-57b | 印 | scripts/daily-live.mjs:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/daily/live.ts:TREE_MAX・server/live/src/daily/routes.ts:out・server/live/src/daily/turnout.ts:TurnRow ほか 10 |
 | D-58 | 印 | scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:VERIFY_TOP・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:VERIFY・src/services/simulator/tree/tree-luck-band.ts:seedOf ほか 4 |
@@ -146,7 +147,7 @@
 | D-80f | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:RollInput・scripts/_daily-roll-entry.ts:sampleRowsOf・scripts/_daily-roll-entry.ts:marking ほか 12 |
 | D-82 | 印 | scripts/_daily-roll-entry.ts:PlanDay・scripts/_pre-deploy-daily.ts:(頭)・server/live/src/daily/roll.ts:rollPost・server/live/src/daily/roll.ts:fix・src/views/daily/daily-gen.ts:(頭) ほか 3 |
 | D-83 | 印 | src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:aimsOfSample・src/views/daily/daily-gen.ts:fullAimsOfSample・src/views/daily/daily-gen.ts:pool |
-| D-84 | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:roll・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:boxCutoff ほか 8 |
+| D-84 | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:roll・scripts/admin/write.mjs:lotteryWindow・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:(頭) ほか 9 |
 | D-84b | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:shown・src/web/release-flags.ts:RELEASED |
 | D-85 | 口 | — |
 | D-85b | 印 | scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:t・scripts/_daily-roll-entry.ts:card・scripts/_daily-roll-entry.ts:easyCard・scripts/daily-roll.mjs:pingTopic ほか 11 |

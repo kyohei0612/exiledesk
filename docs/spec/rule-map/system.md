@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 81 (印 63・口 18・表 0)。印のある行 68・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 87 (印 67・口 20・表 0)。印のある行 74・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -58,7 +58,7 @@
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
 | Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
-| Y-62 | 印 | src/views/simulator/tree/act-log.ts:(頭)・src/views/simulator/tree/tree-odd-log.ts:(頭)・src/views/simulator/tree/use-tree-draft.ts:(頭)・src/web/feedback-tree.ts:KEY・src/web/ui-tally.ts:(頭) |
+| Y-62 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:feedbackList・scripts/admin/read.mjs:boxList・src/views/simulator/tree/act-log.ts:(頭) ほか 4 |
 | Y-63 | 印 | server/live/src/forget.ts:MAX・server/live/src/gates.ts:Num・src/views/daily/daily-api.ts:livePost・src/views/daily/daily-api.ts:viewPost・src/views/daily/paste-log.ts:logPaste ほか 1 |
 | Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 2 |
 | Y-65 | 印 | src/state/tutorial/craft-lesson.ts:retryStep・src/state/tutorial/craft-topic.ts:topicNext・src/web/ui-tally.ts:(頭) |
@@ -85,7 +85,13 @@
 | Y-94 | 印 | server/live/src/daily/nick.ts:NICK_PER_HOUR・server/live/src/daily/routes.ts:dailyRoute・server/live/src/gates.ts:Num・server/live/src/gates.ts:Route・server/web/limits.js:WEB_LIMITS ほか 1 |
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
-| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 3 |
+| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 5 |
+| Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/server.mjs:(頭) |
+| Y-111 | 印 | scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/source.mjs:(頭)・scripts/admin/wr.mjs:(頭) ほか 5 |
+| Y-112 | 印 | scripts/admin/fake.mjs:reply・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:postOne ほか 5 |
+| Y-113 | 印 | scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/server.mjs:(頭)・scripts/admin/source.mjs:(頭)・scripts/admin/source.mjs:kvWrite ほか 4 |
+| Y-114 | 口 | scripts/_marks.mjs:ADMIN_KINDS・scripts/admin/server.mjs:(頭) |
+| Y-115 | 印 | scripts/admin/server.mjs:get |
 | Y-100 | 印 | server/live/src/daily/live.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭)・src/web/force-update.ts:(頭) |
 | Y-101 | 印 | server/web/move-gate.js:(頭) |
 | Y-102 | 印 | scripts/preview-prod.mjs:(頭)・server/live/src/index.ts:handle |
