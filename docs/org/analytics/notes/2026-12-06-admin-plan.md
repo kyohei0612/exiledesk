@@ -7,7 +7,7 @@
 
 - 似たファンサイト (Craft of Exile・pobb.in・Path of Building) に専用の管理画面は見えない。要望は GitHub Issues か連絡の窓口、データ更新は台本で作り直してお知らせ・Changelog で知らせる。運営の中身 (poe.ninja・poe2db・Maxroll) は公開の場に出ていない。
   - https://www.craftofexile.com/ ・ https://github.com/Dav1dde/pasteofexile ・ https://github.com/PathOfBuildingCommunity/PathOfBuilding/blob/dev/CONTRIBUTING.md
-- Workers + D1 の小さなサイトで管理画面を持つ例は「利用者の投稿の承認待ちの列」が中心 (承認まで出さない・Telegram の Bot を承認の窓にする・入口を Cloudflare Access で守る)。
+- Workers + D1 の小さなサイトで管理画面を持つ例は「利用者の投稿の承認待ちの列」が中心 (承認まで出さない・Telegram の Bot を承認の窓にする)。
   - https://mighil.com/mygb-brew-your-own-guestbook-using-cloudflare-workers ・ https://dev.to/piyaklabs/comments-on-a-static-blog-no-backend-no-login-all-cloudflare-18b
 - D1 は外から SQL で直につなげない (REST の口か Worker 経由か wrangler)。REST のトークンは D1 の読み / 書きを分けられるが DB ごとには絞れない。既製の DB 道具 (Drizzle Studio・Outerbase・Retool 系) は手元にトークンを置く形が多い。Cloudflare のダッシュボードに D1 の表と SQL の画面は既にある。出どころは 3 の頭。
 - 本番を壊さない定番 = 読むと書くを分ける・書く前に件数を SELECT で見せる・D1 は Time Travel (無料は 7 日) の印を控えて戻せるようにする・書いた事を記録に残す・手元の写しで先に試す。
@@ -48,19 +48,21 @@
 | 決まり (計算の動き・判定)・更新内容の文 | コード・設計図 | **移せない** (コードの変更) | 設計図 268・更新内容 203 |
 | 相場の値 | KV (自動で取る) | **移さない** (Y-01 = 手入力の上書きを置かない) | — |
 
-## 3. 置き場の比べ
+## 3. 置き場 (決まり: この PC だけ)
 
-調べの出どころ: D1 の REST の口 https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/ ・D1 の枠 https://developers.cloudflare.com/d1/platform/limits/ ・https://developers.cloudflare.com/d1/platform/pricing/ ・トークンの権限 https://developers.cloudflare.com/fundamentals/api/reference/permissions/ ・Access の値段 https://www.cloudflare.com/plans/zero-trust-services/ ・One-time PIN https://developers.cloudflare.com/cloudflare-one/identity/one-time-pin/ ・Worker で Access の JWT を確かめる https://developers.cloudflare.com/cloudflare-one/identity/authorization-cookie/validating-json/ ・Drizzle Studio の D1 https://orm.drizzle.team/docs/guides/d1-http-with-drizzle-kit ・D1 の外の道具 https://developers.cloudflare.com/d1/reference/community-projects/ ・Workers の回数を GraphQL で https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-workers-metrics/ ・Time Travel https://developers.cloudflare.com/d1/reference/time-travel/
+**決まり (オーナー 12-06、ブラック 264 経由)**: 「そら管理画面出すわけないだろ　開発しか使わないんだから」= この PC の `127.0.0.1` だけで開く。本番の裏に置く形とその鍵の話は案から外した。
 
-| | ア 手元だけ (おすすめ) | イ 本番の裏に鍵付き | ウ 既製の道具 |
-|---|---|---|---|
-| 形 | この PC の `127.0.0.1` だけで開く小さな node のサーバー + 1 枚の画面。本番へは今の台本と同じ `wrangler` (オーナーのログイン) で読む | live の Worker に管理の道 (か管理用の別の Worker) を足し、前に Cloudflare Access (メールの PIN) | Cloudflare のダッシュボードの D1 の画面 (表と SQL)・Drizzle Studio・Outerbase・Retool / Appsmith など |
-| 良い所 | 外に面が無い (攻撃されない)。Workers の枠を食わない。鍵の作り (Y-90・Y-91) と書く印 (Y-96) にそのまま乗る。今ある台本 (`pull-server-notes`・`blog-post-review`・`daily-roll --verify`) を呼べば作るのが少ない | スマホ・外出先から開ける | 作らずに済む。D1 を SQL でのぞく・表を見るは既にダッシュボードでできる |
-| 手間 | この PC でしか開けない。wrangler を 1 回呼ぶと 2〜4 秒 → 取った物は手元 (data-cache、git の外) に控え、「取り直し」で読み直す | 管理の道が本番の Worker の 1 日 10 万回と CPU 10ms (Y-76) を食う。JWT の確かめを間違えると丸見え。新しい道は Y-30・Y-75 でオーナーの OK と出しが要る。書く口を外に置くので壊す怖さが一番大きい | D1 は外から SQL で直につなげない → Drizzle 等は REST のトークン (D1 の読み書きはアカウント全体に効き DB ごとに絞れない) を手元に置く = Y-90 とぶつかる。Retool 系は D1 の公式の案内が無く 1 人には重い。要望の返事 (KV + 合図のサイト) のような流れは載らない |
-| 鍵 | 新しい鍵なし (wrangler のログインのまま) | Access (50 人まで無料) + Worker で JWT の確かめ | REST の API トークン (手元に置く) か Cloudflare のログイン |
-| 費用 | 0 円。D1 の読みの枠 (1 日 500 万行) と KV の読み (1 日 10 万) を少し使う | Access は 0 円、Workers の回数を食う | ダッシュボードは 0 円。Retool 等は無料枠あり、人数・機能に上限 |
+調べの出どころ: D1 の REST の口 https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/ ・D1 の枠 https://developers.cloudflare.com/d1/platform/limits/ ・https://developers.cloudflare.com/d1/platform/pricing/ ・トークンの権限 https://developers.cloudflare.com/fundamentals/api/reference/permissions/ ・Drizzle Studio の D1 https://orm.drizzle.team/docs/guides/d1-http-with-drizzle-kit ・D1 の外の道具 https://developers.cloudflare.com/d1/reference/community-projects/ ・Workers の回数を GraphQL で https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-workers-metrics/ ・Time Travel https://developers.cloudflare.com/d1/reference/time-travel/
 
-**おすすめ = ア を本体にし、ウ のダッシュボードの D1 の画面は「SQL でのぞく」用にそのまま使う (画面からリンクを置くだけ、SQL の窓は作らない)**。イ は「外からスマホで見たい」理由が出た時に、読むだけの物から足す。
+| | 手元だけ (決まり) | 既製の道具 (使うのはダッシュボードだけ) |
+|---|---|---|
+| 形 | この PC の `127.0.0.1` だけで開く小さな node のサーバー + 1 枚の画面。本番へは今の台本と同じ `wrangler` (オーナーのログイン) で読み書きする | Cloudflare のダッシュボードの D1 の画面 (表と SQL)・Drizzle Studio・Outerbase・Retool / Appsmith など |
+| 良い所 | 外に面が無い。Workers の枠を食わない。鍵の作り (Y-90・Y-91) と書く印 (Y-96) にそのまま乗る。今ある台本 (`pull-server-notes`・`blog-post-review`・`daily-roll`) を呼べば作るのが少ない | 作らずに済む。D1 を SQL でのぞく・表を見るは既にダッシュボードでできる |
+| 手間 | この PC でしか開けない。wrangler を 1 回呼ぶと 2〜4 秒 → 取った物は手元 (data-cache、git の外) に控え、「取り直し」で読み直す | D1 は外から SQL で直につなげない → Drizzle 等は REST のトークン (D1 の読み書きはアカウント全体に効き DB ごとに絞れない) を手元に置く = Y-90 とぶつかる。Retool 系は D1 の公式の案内が無く 1 人には重い。要望の返事 (KV + 合図のサイト) のような流れは載らない |
+| 鍵 | 新しい鍵なし (wrangler のログインのまま) | REST の API トークン (手元に置く) か Cloudflare のログイン |
+| 費用 | 0 円。D1 の読みの枠 (1 日 500 万行) と KV の読み (1 日 10 万) を少し使う | ダッシュボードは 0 円 |
+
+**手元の画面を本体にし、ダッシュボードの D1 の画面は「SQL でのぞく」用にそのまま使う (画面からリンクを置くだけ、SQL の窓は作らない)。**
 
 ## 4. 載せる機能
 
@@ -117,7 +119,6 @@
 - コードにある値を D1 の設定の表に移す (名前の禁止語・受け口の数など): 一度 Worker のコードを変えて出す。どれを移すかは使ってみて要る物から 1 つずつ (オーナーとその時に決める)。
 - 本番の具合 (Workers の回数・D1 の大きさ): 揉み 1 回目で「画面は見に行かないと意味が無い」→ **先に毎朝の台本で 5 割 (Y-74) を超えたら #日報 に 1 行**。画面は 1 行の表示だけ後で。
 - 出し待ちの紙・スイッチの一覧 (読むだけ): 揉み 1 回目で「オーナーが見る回数は少ない」→ 最初から外した。
-- スマホから (置き場 イ): 理由が出てから、読むだけで。
 - 本番の D1 を SQL でのぞく: ダッシュボードの D1 の画面へのリンクだけ (作らない)。
 
 ## 5. 本番を壊さない作り (書く守り)
@@ -181,7 +182,7 @@
 
 ## 8. オーナーに決めてほしい事
 
-- **① 置き場**: ア この PC だけで開く (おすすめ。外に面が無く、Workers の枠も鍵も増えない) / イ 本番の裏に鍵 (Cloudflare Access のメールの PIN) を付けてスマホからも開く (Workers の枠を食い、壊す怖さが一番大きい)。
+- **① 置き場 = 決まり**: この PC だけで開く (オーナー 12-06「そら管理画面出すわけないだろ　開発しか使わないんだから」)。本番の裏に置く形は外した。
 - **② 画面で押した書き込みに印を求めるか**: ア 返事・箱・記事の 3 つだけ、オーナーが画面で押せば印なしで書ける。ほかは今の印 (おすすめ。いつもの 3 つは画面で済み、印の仕組みは広く弱めない) / イ 画面で押した物も全部今の印 (ブラック) を通す (一番固い。画面は「見る + 頼む」になる) / ウ 画面の書き込みは全部印なし (一番楽だが、印の仕組みが弱まる)。
 - **③ 投稿した人への返事の形 (4b)**: ア 投稿への返事 = 今の要望の返事を箱の投稿にも広げる、次に開いた時に 1 回出す (おすすめ。サーバーを変えず、Workers の回数も増えない。要望と箱を同じ窓から返せる) / イ 名前ごとのお知らせ箱 (読み返せる。名前の無い人に届かない) / ウ 相手も返せるチャット (荒らしの見張りがずっと要る)。
 
@@ -221,5 +222,5 @@
 
 変えなかった所と訳:
 - 係は「返事は台本 1 本で足り、画面は要らない」と言ったが、オーナーが画面での返事を名指ししたので、台本を先に作り画面はそれを呼ぶ形にした (書く道は台本 1 本のまま)。
-- 係は「置き場 ① は決める事が薄い」と言ったが、スマホから開けるかはオーナーの使い方で変わり、作りが大きく分かれる (イ は本番の Worker と Access) ので残した。
+- 係は「置き場 ① は決める事が薄い」と言った。決めに残したが、オーナーは 12-06 にすぐ「この PC だけ」と決めた (係の見立てどおり)。本番の裏の形は案から外した。
 - 1 回目の「記録は本番の側にも」は 2 回目の「本番に表を足さない」と食い違う。D1 の戻しは Time Travel (本番の側に 7 日残る) で足り、KV の返事は台本の控えと reply.txt の commit が git に残るので、手元の JSONL だけにした。
