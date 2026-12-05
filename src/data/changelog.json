@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.878",
+  "date": "2026-12-05",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの「100 人回した結果」に、1 個あたりの運の幅 (この木の本当の 1 個あたりが、たいてい入る幅) を出しました。完成が 8 割未満の時は出しません",
+    "en": "The Simulator's \"100 crafters\" result now shows the luck range of the cost per item (where this tree's true cost per item most likely lies). It's hidden when under 80% finish."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの順位表で、1 個あたりの数に乗せる (スマホは押す) と運の幅が出るようにしました。これから提出した分から出ます",
+    "en": "On the Daily ranking, hover (or tap on phones) the per-item cost to see its luck range. Shown for submissions from now on."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "残したい MOD を決めたカオスの分かれが、保存して開き直すと消えて完成 0% になる事があったのを直しました",
+    "en": "Fixed Chaos Orb branches with mods to keep being lost when a tree was saved and reopened, which could drop the finish rate to 0%."
+   }
+  ]
+ },
+ {
   "v": "0.1.877",
   "date": "2026-12-05",
   "items": [
@@ -902,36 +926,6 @@
     "area": "",
     "text": "デイリーで初心者コースを選んで始めたのに、ハードで始まることがあったのを直しました。コースの窓の「前回」の印も、前に選んだコースがある時だけ出すようにしました",
     "en": "Daily: fixed choosing the Beginner course sometimes starting a Hard run. The \"Last\" mark in the course window now only appears if you picked a course before"
-   }
-  ]
- },
- {
-  "v": "0.1.838",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、同じ名前の MOD が 2 つある品 (例: フラクチャーの火耐性 + フラックスの火耐性) の消去やカオスで、片方が消えても「外れが消えた」になって先へ進めなかったのを直しました (同じ名前の MOD も 1 つずつ数えます)",
-    "en": "Simulator tree: when an item has two mods with the same name (e.g. fractured Fire Res + fluxed Fire Res), losing one of them to Annulment or Chaos is now counted as losing a target instead of \"junk removed\", so the tree can move forward"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形の「エミュレーターで試す」のボタンの説明を今の動きに合わせました (枠に入らない狙いは載せずに一言、白で開くのはエンジンが付けられない時だけ)",
-    "en": "The tooltip of \"Try in the emulator\" on the finished item now matches what it does (targets that don't fit are left off with a note; a fresh base only if the engine can't place the mods)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消去の戻る箱の下の緑の札 (戻り先の次の手の写し) から手を替えると、戻り先の箱から下のツリーが全部消えていたのを直しました。札から決めた手はその戻る箱だけの手になり、戻り先と下のツリーはそのまま残ります",
-    "en": "Simulator tree: changing the craft from the green copy card under an Annulment \"back to step n\" box wiped the whole tree below the box it returns to. The craft now goes on that back box only, and the rest of the tree stays"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消去の結果の「↩ n 段目へ戻る」の箱が 2 つ以上ある時に縦に積まれて、緑の札が下の箱に被っていたのを直しました。戻る箱は同じ段に横に並べ、それぞれの下に札を出します",
-    "en": "Simulator tree: when an Annulment had two or more \"back to step n\" boxes, they were stacked and the green copy card overlapped the box below. They are now side by side in the same row, each with its copy underneath"
    }
   ]
  }

@@ -1,4 +1,9 @@
 {
+  "0.1.878": [
+    "The Simulator's \"100 crafters\" result now shows the luck range of the cost per item (where this tree's true cost per item most likely lies). It's hidden when under 80% finish.",
+    "On the Daily ranking, hover (or tap on phones) the per-item cost to see its luck range. Shown for submissions from now on.",
+    "Fixed Chaos Orb branches with mods to keep being lost when a tree was saved and reopened, which could drop the finish rate to 0%."
+  ],
   "0.1.877": [
     "You can now write and publish your own posts from the \"Post\" button on the blog list"
   ],
