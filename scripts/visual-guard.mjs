@@ -7,6 +7,7 @@
  *   --owner <部>   … その部の場面を含む決まりだけ回す (相手の場面も一緒に開く)
  *   --prod         … 本番の作り (dist-web。入口は web.html でなく index.html = /) を見る。出す前の見張り scripts/pre-deploy-guard.mjs が使う
  *   --shape-write  … 形の控え (scripts/visual-guard.shape.json) を書き直す。G-48 の印 (オーナーの OK) がある時だけ
+ *   --units A@1920,B@1280 … その場面 × 幅の組だけ開く (並べて回す台本 scripts/visual-guard-split.mjs が組ごとに渡す。--port・--out・--tag と一緒に)
  * 窓なし Chrome は scripts/sim-watch/cdp.mjs (外の道具なし)。揺れ止め: 動きを減らす設定・?rec=1・document.fonts.ready・Date を見本の時刻へずらす・
  * デイリーの通信 (/daily.json・/daily/*) と /boot.json は scripts/visual-guard-samples/ の見本で返す (人の名前は抜いてある)。
  * 区切りごとに progress/visual-guard-run.log へ 1 行、最後に「済み: × n / 決まり m」。× が 1 つでもあれば終わりの番号 1。
@@ -30,7 +31,8 @@ const SNAP = resolve(ROOT, "progress/owner-snaps/visual-guard");
 const SHAPE = resolve(ROOT, "scripts/visual-guard.shape.json");
 const OK_MARK = resolve(homedir(), ".claude/exiledesk-hooks-ok");
 const t0 = Date.now();
-const log = (s) => { const line = `${new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19)} ${s} (${Math.round((Date.now() - t0) / 1000)} 秒)`; appendFileSync(LOG, `${line}\n`); console.log(line); };
+const TAG = opt("--tag") ? `[${opt("--tag")}] ` : "";
+const log = (s) => { const line = `${new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19)} ${TAG}${s} (${Math.round((Date.now() - t0) / 1000)} 秒)`; appendFileSync(LOG, `${line}\n`); console.log(line); };
 
 const T = await bundleEntry(resolve(ROOT, "src/web/visual-scene-table.ts"));
 const { VG_SCENES, VG_RULES, VG_WIDTHS } = T;
@@ -42,7 +44,9 @@ if (args.includes("--check")) { log(`済み: 表の印 ${Object.keys(VG_SCENES).
 
 // --- 回す決まりと場面 ---
 const owner = opt("--owner");
-const only = opt("--only")?.split(",") ?? null;
+// --units = 場面 × 幅の組 (並べて回す時)。開く場面は --only と同じに数える
+const units = opt("--units")?.split(",") ?? null;
+const only = units ? [...new Set(units.map((u) => u.split("@")[0]))] : opt("--only")?.split(",") ?? null;
 const rules = Object.entries(VG_RULES).filter(([, r]) => (!owner || r.scenes.some((s) => VG_SCENES[s].owner === owner)) && (!only || r.scenes.some((s) => only.includes(s))));
 // --only は書いた場面だけ開く (2 場面を比べる型 ① は相手も書く。開かない場面の決まりは数えない)
 // --since <ref>: 見るファイル (watch) を持つ場面は、ref から HEAD までに watch のどれかで始まるファイルが変わった時だけ開く。
@@ -100,7 +104,7 @@ const startStill = (rid, sel) => `(() => { ${VIS} const els = [...document.query
   requestAnimationFrame(tick); return els.length; })()`;
 
 // --- Chrome ---
-const c = await openChrome(9372);
+const c = await openChrome(Number(opt("--port") ?? 9372));
 const fail = (m) => { log(`中止: ${m}`); c.close(); process.exit(1); };
 process.on("uncaughtException", (e) => fail(String(e?.stack ?? e).slice(0, 300).replace(/\n/g, " ")));
 c.on("Fetch.requestPaused", (p) => {
@@ -226,9 +230,10 @@ const hoverTop = async (hoverSel, tipSel) => {
 mkdirSync(SNAP, { recursive: true });
 // 幅は場面ごと (widths、3 つ目 = スマホ)。持たない場面は VG_WIDTHS
 const widthsOf = (id) => VG_SCENES[id].widths ?? VG_WIDTHS;
-const ALL_W = [...new Map(scenes.flatMap(widthsOf).map((x) => [x[0], x])).values()];
+const unitOn = (id, w) => !units || units.includes(`${id}@${w}`);
+const ALL_W = [...new Map(scenes.flatMap((id) => widthsOf(id).filter((x) => unitOn(id, x[0]))).map((x) => [x[0], x])).values()];
 log(`始め: ${ORIGIN}・決まり ${rules.map(([id]) => id).join(",")}・場面 ${scenes.join(",")}・幅 ${ALL_W.map(([w]) => w).join("/")}`);
-const res = []; const shape = {};
+const res = []; const shape = {}; const took = {};
 /** 型 ⑦ の窓: open を押せるまで待って押し、sel が出たら測る */
 const openAndMeasure = async (r) => {
   if (r.open && !(await c.until(`(() => { const b = document.querySelector(${JSON.stringify(r.open)}); if (!b || b.disabled) return false; b.click(); return true; })()`, 20000))) return { err: `${r.open} が押せない` };
@@ -239,9 +244,11 @@ const openAndMeasure = async (r) => {
 for (const [w, h, mobile] of ALL_W) {
   await c.size(w, h, !!mobile);
   const got = {};
-  const here = scenes.filter((id) => widthsOf(id).some((x) => x[0] === w));
+  const here = scenes.filter((id) => widthsOf(id).some((x) => x[0] === w) && unitOn(id, w));
   for (const id of here) {
     const s = VG_SCENES[id];
+    const tS = Date.now();
+    const done = () => { took[`${id}@${w}`] = Math.round((Date.now() - tS) / 100) / 10; };
     const e0 = c.errors.length;
     await open(s);
     const simWin = s.prep in SIM_WIN_PREPS; // シミュの窓 = 木を開いて押して窓を出すだけ (回さない)
@@ -249,7 +256,7 @@ for (const [w, h, mobile] of ALL_W) {
     // 2 段目のエミュの下ごしらえ (本物のマウス・打つ間の型 ②) は visual-guard-emu.mjs
     let still2 = null;
     const why = EMU_PREPS.includes(s.prep) ? await prepEmu2(s, rules.filter(([, r]) => r.type === 2 && r.scenes.includes(id)), { c, sleep, settle, toCraft: () => prepEmu({ ...s, prep: "emuCraft", wait: undefined, at: { file: s.at.file, has: "data-stage-root" } }) }).then((x) => { still2 = x.still ?? null; return x.why; }) : simWin ? await prepSimWin(s, { c, sleep, settle, prepSim: () => prepSim(false, s) }) : emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);
-    if (why) { got[id] = { err: why, still: still2 ?? undefined }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); continue; }
+    if (why) { got[id] = { err: why, still: still2 ?? undefined }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); done(); continue; }
     await c.shot(`${SNAP}/${id}-${w}-pre.png`);
     // 型 ⑪ は下ごしらえが済んだ所 (木は回す前) で数える
     const count = {};
@@ -261,7 +268,7 @@ for (const [w, h, mobile] of ALL_W) {
     if (emu) {
       for (const [rid, r] of dialogs) { m[rid] = await openAndMeasure(r); await c.shot(`${SNAP}/${id}-${w}-${rid}.png`); }
       for (const [rid, r] of rules) if (r.type === 10 && r.scenes.includes(id)) m[rid] = { errs: c.errors.length - e0, ex: c.errors.slice(e0, e0 + 1).join("").slice(0, 100) };
-      got[id] = { count, m, still: still2 ?? undefined }; log(`${w} ${id} 測った: ${JSON.stringify({ count, m }).slice(0, 220)}`); continue;
+      got[id] = { count, m, still: still2 ?? undefined }; log(`${w} ${id} 測った: ${JSON.stringify({ count, m }).slice(0, 220)}`); done(); continue;
     }
     if (s.prep === "simTreeHint") got[id] = await hoverTop("[data-tree-head] [data-site-note]", VG_RULES.hintTop.sel);
     else got[id] = await runPhases(Object.entries(VG_RULES).filter(([, r]) => r.type === 2 && r.scenes.includes(id)).map(([rid, r]) => [rid, r.sel]));
@@ -271,6 +278,7 @@ for (const [w, h, mobile] of ALL_W) {
     for (const [rid, r] of dialogs) { m[rid] = got[id]?.err ? { err: got[id].err } : await openAndMeasure(r); await c.shot(`${SNAP}/${id}-${w}-${rid}.png`); }
     for (const [rid, r] of rules) if (r.type === 10 && r.scenes.includes(id)) m[rid] = { errs: c.errors.length - e0, ex: c.errors.slice(e0, e0 + 1).join("").slice(0, 100) };
     log(`${w} ${id} 測った: ${JSON.stringify(got[id]).slice(0, 220)}`);
+    done();
   }
   for (const [rid, r] of rules) {
     let ok, val;
@@ -313,7 +321,8 @@ for (const [w, h, mobile] of ALL_W) {
 
 // --- 形の控え ---
 if (args.includes("--shape-write")) {
-  if (!existsSync(OK_MARK)) log("形の控え: 書かない (G-48 の印が無い = オーナーの OK の後にブラックが置く)");
+  if (units) log("形の控え: 書かない (--units は一部の場面だけなので、全部を 1 本で回す時に書く)");
+  else if (!existsSync(OK_MARK)) log("形の控え: 書かない (G-48 の印が無い = オーナーの OK の後にブラックが置く)");
   else { writeFileSync(SHAPE, `${JSON.stringify(shape, null, 1)}\n`); log("形の控え: 書き直した"); }
 } else if (existsSync(SHAPE)) {
   const base = JSON.parse(readFileSync(SHAPE, "utf8"));
@@ -325,7 +334,7 @@ if (args.includes("--shape-write")) {
 } else log("形の控え: まだ無い (--shape-write は G-48 の印の下)");
 
 const bad = res.filter((x) => !x.ok).length;
-writeFileSync(resolve(ROOT, "progress/.visual-guard-out.json"), JSON.stringify({ origin: ORIGIN, at: new Date().toISOString(), res, shape, jsErrors: c.errors.slice(0, 20) }, null, 1));
+writeFileSync(resolve(ROOT, opt("--out") ?? "progress/.visual-guard-out.json"), JSON.stringify({ origin: ORIGIN, at: new Date().toISOString(), res, shape, took, jsErrors: c.errors.slice(0, 20) }, null, 1));
 log(`済み: × ${bad} / 決まり ${res.length} (JS エラー ${c.errors.length})`);
 c.close();
 process.exit(bad ? 1 : 0);

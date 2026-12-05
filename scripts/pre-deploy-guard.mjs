@@ -2,7 +2,9 @@
 /**
  * pre-deploy-guard.mjs — 出す前の見張りの入口 1 本 (shared-ui U-88。12-04 デザイン部長、オーナー「たてて」= ブラック 263 の案)。
  * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない)。
- *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs) ② 見た目の見張り (dist-web を 1462 で立てて U-87 を回し、止める)
+ *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs) ② dist-web を 1462 で立てて a 入口の確かめ (毎回。開く・JS 0・点くスイッチ = RELEASED)
+ *                                                        b 見た目の見張り U-87 (前の出しから画面のファイルが変わった時だけ = visual-guard-scope.mjs、4 本の窓で並べて = visual-guard-split.mjs)。× で止める
+ *   --force-visual   … ②b を変わりに関わらず回す (手で回す口)
  *   node scripts/pre-deploy-guard.mjs --check         … commit ごと (フック commit-more.cjs、G-65): 見た目の見張りの表の印 (visual-guard --check)・許しの px を変えていないか (変えるのは G-48 の印の下)・比べの表の入口が揃っているかだけ (Chrome なし、数秒)
  *   node scripts/pre-deploy-guard.mjs --compare-only [id …] … ① だけ (行を足した時に控えを作る)
  *   node scripts/pre-deploy-guard.mjs --visual-only   … ② だけ
@@ -17,6 +19,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { COMPARES, RELEASE_MARKS } from "./pre-deploy-table.mjs";
+import { prevRelease, screenScope } from "./visual-guard-scope.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -30,6 +33,34 @@ const marksMissing = () => RELEASE_MARKS.filter((m) => !m.files.some((f) => {
   return existsSync(p) && new RegExp(`${m.row.replace("-", "\\-")}(?![\\w-])`).test(readFileSync(p, "utf8"));
 }));
 const marksNote = () => { const miss = marksMissing(); return miss.length ? `release の印 ${RELEASE_MARKS.length - miss.length} / ${RELEASE_MARKS.length} 行 (無い: ${miss.map((m) => `${m.row} ${m.owner}`).join("・")})` : null; };
+/**
+ * 入口の確かめ (②a、毎回): 本番の作りの / を窓なし Chrome で 1 回開き、開くか・JS のエラー 0・<html> の点くスイッチ (data-flag-*) = RELEASED を数字で見る。
+ * 出す直前に 1460 を立てて人が見ていた中身 (R-09) と同じ。外の口 (exiledesk-live・/boot.json) は見張りの見本と同じく手元で返す (本番のサーバーに触らない)
+ */
+async function entryCheck(origin) {
+  const { openChrome, sleep } = await import("./sim-watch/cdp.mjs");
+  const src = readFileSync(resolve(ROOT, "src/web/release-flags.ts"), "utf8");
+  const want = new Set([...(/const RELEASED[^=]*=\s*new Set<Flag>\(\[([\s\S]*?)\]\)/.exec(src)?.[1] ?? "").replace(/\/\/.*$/gm, "").matchAll(/"(\w+)"/g)].map((m) => m[1].toLowerCase()));
+  const boot = readFileSync(resolve(ROOT, "scripts/visual-guard-samples/boot.json"), "utf8");
+  const c = await openChrome(9380);
+  try {
+    c.on("Fetch.requestPaused", (p) => {
+      const b = /\/boot\.json(\?|$)/.test(p.request.url) ? boot : null;
+      return c.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: b ? 200 : 404, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }], body: Buffer.from(b ?? "", "utf8").toString("base64") });
+    });
+    await c.send("Fetch.enable", { patterns: [{ urlPattern: "*exiledesk-live.*" }, { urlPattern: "*/boot.json*" }] });
+    await c.size(1920, 1080, false);
+    await c.go(`${origin}/?rec=1`);
+    const up = await c.until(`document.readyState === "complete" && !/読み込み中/.test(document.body.innerText) && document.querySelectorAll("button").length > 0`, 60000);
+    await sleep(2000);
+    const lit = new Set(await c.ev(`[...document.documentElement.attributes].map((a) => a.name).filter((n) => n.startsWith("data-flag-")).map((n) => n.slice(10))`).catch(() => []) ?? []);
+    const extra = [...lit].filter((f) => !want.has(f)), miss = [...want].filter((f) => !lit.has(f));
+    const errs = c.errors.slice();
+    const line = `開く ${up ? "○" : "×"}・JS のエラー ${errs.length}${errs.length ? ` (${errs[0].slice(0, 100)})` : ""}・点くスイッチ ${lit.size} / RELEASED ${want.size}${extra.length ? ` 余計 ${extra.join(",")}` : ""}${miss.length ? ` 足りない ${miss.join(",")}` : ""}`;
+    const stop = !up ? `画面が開かない (${line})` : errs.length ? `JS のエラー ${errs.length} (${errs[0].slice(0, 120)})` : extra.length || miss.length ? `点くスイッチが RELEASED と違う (${line})` : null;
+    return { line, stop };
+  } finally { c.close(); }
+}
 const node =(file, extra = []) => spawnSync(process.execPath, [resolve(ROOT, file), ...extra], { cwd: ROOT, encoding: "utf8", windowsHide: true });
 
 // --- --check: 表と入口が揃っているか (commit ごと) ---
@@ -107,16 +138,22 @@ if (doVisual) {
     for (let i = 0; i < 120 && !up; i++) { try { up = (await fetch(`http://localhost:${PORT}/`)).ok; } catch { await new Promise((r) => setTimeout(r, 500)); } }
     if (!up) stops.push(`本番の作りの見せ口 ${PORT} が立たない`);
     else {
-      log(`見た目の見張り: 本番の作り http://localhost:${PORT}/ で回す`);
-      // 前の版 = 今の版でない一番新しい release の commit (出しの最中は今の版の release の commit が HEAD にある)。watch を持つ重い場面は、そこから変わった時だけ回る
-      const ver = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).version;
-      const relRe = new RegExp(`^\\w+ release: v${ver.replace(/\./g, "\\.")}(?![\\d.])`);
-      const prevRel = execFileSync("git", ["-C", ROOT, "log", "--format=%H %s", "--grep=^release: v", "-20"], { encoding: "utf8", windowsHide: true }).split(/\r?\n/).find((l) => l && !relRe.test(l))?.split(" ")[0];
-      log(`見た目の見張り: 前の版の release の commit ${prevRel?.slice(0, 9) ?? "無し (全部の場面を回す)"}`);
-      const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/visual-guard.mjs"), `http://localhost:${PORT}`, "--prod", ...(prevRel ? ["--since", prevRel] : [])], { cwd: ROOT, encoding: "utf8", windowsHide: true });
-      const last = (r.stdout ?? "").trim().split("\n").pop() ?? "";
-      if (r.status !== 0) stops.push(`見た目の見張り: ${last} (progress/visual-guard-run.log)`);
-      else log(`見た目の見張り: ${last}`);
+      // ②a 入口の確かめ (毎回。出す直前の 1460 の手の確かめ = 開く・JS 0・点くスイッチ = RELEASED を台本で、R-09 の言い直しはブラックへ)
+      const ent = await entryCheck(`http://localhost:${PORT}`);
+      if (ent.stop) stops.push(`入口の確かめ: ${ent.stop}`);
+      log(`入口の確かめ: ${ent.line}`);
+      // ②b 見た目の見張りは前の出しから画面のファイルが変わった時だけ (scripts/visual-guard-scope.mjs が決める。12-05 オーナー「ア」)
+      const scope = args.includes("--force-visual") ? { run: true, prev: prevRelease(), why: "手で回す (--force-visual)" } : await screenScope();
+      log(`見た目の見張り: ${scope.why}`);
+      if (scope.run) {
+        // 前の版 = 今の版でない一番新しい release の commit。watch を持つ重い場面は、そこから変わった時だけ回る。場面は 4 本の窓に分けて同時に回す (visual-guard-split.mjs)
+        const prevRel = scope.prev;
+        log(`見た目の見張り: 本番の作り http://localhost:${PORT}/ で並べて回す (前の版の release の commit ${prevRel?.slice(0, 9) ?? "無し = 全部の場面"})`);
+        const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/visual-guard-split.mjs"), `http://localhost:${PORT}`, "--prod", ...(prevRel ? ["--since", prevRel] : [])], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+        const last = (r.stdout ?? "").trim().split("\n").pop() ?? "";
+        if (r.status !== 0) stops.push(`見た目の見張り: ${last} (progress/visual-guard-run.log)`);
+        else log(`見た目の見張り: ${last}`);
+      }
     }
     kill();
   }
