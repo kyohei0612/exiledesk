@@ -12,8 +12,6 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 (ここに 1 行足す) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
-  // 0.1.874 表で決まって裏だけ未設定の列は兄弟もいとこも重ねない・未設定がある間は隠す外れの要確認を先送り view D9・D10・run B12 (stackSibOnly、b76165c36・0cd8ebadc・0a7daad55、要望 ea0d6afb・e5cb3f11)。オーナー 12-05「一旦出して全部修正分整理した奴」、ブラック 263
-  "stackSibOnly",
   // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263
   "baseFresh", "whittleShown", "renewCover",
   // 0.1.872 MOD 一覧の窓のルーンの ON をソケットの数まで (カトラの陰鬱 + コルの狩り) U-12n (runeMulti、f90a9937b)。オーナー 12-04「ア」、ブラック 263
