@@ -3,10 +3,8 @@
     "scripts/sim-dict-count.mjs": 1
   },
   "paperOnly": [
-    "R-02",
     "R-11",
     "R-12",
-    "R-32",
-    "R-33"
+    "R-32"
   ]
 }
