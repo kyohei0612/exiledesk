@@ -130,6 +130,9 @@ const open = async (scene) => {
   const [path, hash] = scene.url.replace(/^\/web\.html/, args.includes("--prod") ? "/" : "/web.html").replace("{today}", TODAY).replace("{yesterday}", DJ.yesterday).replace("{tree}", TREE.code).split("#");
   const url = `${ORIGIN}${path}${path.includes("?") ? "&" : "?"}rec=1${hash ? `#${hash}` : ""}`;
   // 場面どうしを混ぜない: 前の場面の控え (デイリーの挑戦・シミュの作りかけ) を消してから開く (名前は開く時の台本が入れ直す)
+  // 先に空のページへ移って前の場面を閉じる: 閉じる時 (pagehide) にクラフト台が控えを書くので、消した後に閉じると前の場面の控えが残った
+  // (12-06 v0.1.878 の出し、最終チェック長: エミュの L の後の Q だけ手の窓が出ない × 8。L → Q で毎回 ×、間に空のページで ○)
+  await c.go("about:blank");
   await c.send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "local_storage,session_storage,indexeddb,cache_storage" }).catch(() => null);
   await c.go(url);
   await c.until(`document.readyState === "complete"`, 20000);
