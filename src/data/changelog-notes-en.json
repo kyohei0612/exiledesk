@@ -1,4 +1,7 @@
 {
+  "0.1.876": [
+    "Simulator: Opening a saved recipe or shared URL could drop a hit box when another box returned with the same craft, adding extra \"never reaches a finished box\" warnings. Fixed"
+  ],
   "0.1.875": [
     "Mod families added by essence alloys now match the game: Swift Alloy can no longer be used on items with an Attack Speed or Cast Speed mod, and Transcendent Alloy can no longer be used on items with an Attribute mod"
   ],

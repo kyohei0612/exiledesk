@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.876",
+  "date": "2026-12-05",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 保存したレシピや共有 URL を開いた時、同じ手で戻る箱があると当たりの箱が抜け、「完成の箱へ一度も着かない」などの要確認が余計に出ることがあったのを直しました",
+    "en": "Simulator: Opening a saved recipe or shared URL could drop a hit box when another box returned with the same craft, adding extra \"never reaches a finished box\" warnings. Fixed"
+   }
+  ]
+ },
+ {
   "v": "0.1.875",
   "date": "2026-12-05",
   "items": [
@@ -950,24 +962,6 @@
     "area": "",
     "text": "シミュレーターの「100 人回す」と「試走」で、1 人目の歩きを見せずに全員一斉に数え始めるようにしました",
     "en": "In the Simulator, \"Run 100 people\" and test runs now start everyone at once instead of replaying the first person's path first."
-   }
-  ]
- },
- {
-  "v": "0.1.836",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで削減のお告げを使った木を開き直すと、「外れが消えた」側の枠と下に置いた手が消えていたのを直しました。冒涜で発現させた MOD が削減の後に「外れ MOD」になり、比べる相手がずれていたのも直し、発現させた MOD はほかの狙いと同じに扱います。削減で比べる MOD に、行き先の札 (「消える」「半々で消える」「残る」) を出します。",
-    "en": "Fixed the Simulator tree dropping the \"miss removed\" branch and the steps placed under it when reopening a tree that uses the Omen of Whittling. Mods revealed with Desecration no longer turn into \"miss mods\" after whittling, and are treated like your other target mods. The mod compared by whittling is now tagged with where it goes (\"Removed\", \"50% removed\" or \"Stays\")."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、右の列が上の帯の下から始まる形に戻っていたのを直しました。ミニマップは最初は閉じた形にし、倍率の道具と重ならないようにしました。",
-    "en": "Fixed the Simulator tree's right column starting below the top bar. The minimap now starts closed and no longer overlaps the zoom tools."
    }
   ]
  }
