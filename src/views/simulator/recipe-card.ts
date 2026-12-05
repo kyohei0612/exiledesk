@@ -14,15 +14,20 @@ import { isEn } from "../../i18n/lang";
 import { routeKeyOf } from "./tree/use-tree-check";
 import { useTree } from "./tree/use-tree";
 import { shownCost, shownRate } from "../../services/simulator/tree/run-price";
+import { luckBandOf, type LuckBand } from "../../services/simulator/tree/tree-luck-band";
 
 /** POST /r/new の card (どれも無くてよい) */
 export interface RecipeCard { l: "ja" | "en"; bn?: string; a?: string; m?: Array<[string, 0 | 1]>; p?: number; n?: number; c?: number; o?: string }
 
 /** 最後に 100 人回した結果 (木の鍵つき。use-tree-run が回し終えた時に入れる) */
-const lastRun = ref<{ key: string; p: number; n: number; c: number } | null>(null);
+const lastRun = ref<{ key: string; p: number; n: number; c: number; band: LuckBand | null } | null>(null);
 export function noteCardRun(doc: TreeDoc, r: TreeRunResult): void {
   if (!r.n) return;
-  lastRun.value = { key: routeKeyOf(doc), p: (r.finished / r.n) * 100, n: r.n, c: r.perItem };
+  lastRun.value = { key: routeKeyOf(doc), p: (r.finished / r.n) * 100, n: r.n, c: r.perItem, band: luckBandOf(r.persons) };
+}
+/** 最後に 100 人回したこの木の 1 個あたりの運の幅 (run D16b、デイリーの提出が送る)。木の鍵が合わない・回していなければ null */
+export function lastRunBand(tree: TreeDoc): LuckBand | null {
+  return lastRun.value && lastRun.value.key === routeKeyOf(tree) ? lastRun.value.band : null;
 }
 
 /** その木のカードの値 */
