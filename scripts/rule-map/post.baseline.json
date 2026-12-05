@@ -1,0 +1,10 @@
+{
+  "bad": {
+    "server/live/src/post/api.ts": 1,
+    "server/web/blog-u.js": 1
+  },
+  "paperOnly": [
+    "P-51",
+    "P-105"
+  ]
+}
