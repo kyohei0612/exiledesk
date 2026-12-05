@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- 管理画面のラフの見本 (2026-12-06、案の紙 2026-12-06-admin-plan.md の 6)。見た目だけの静的な 1 枚で、中身は作り物。本番・手元のサーバーにはつながない。design の目 (12-06) の直しを入れた 2 版 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ExileDesk 管理 (見本)</title>
+<style>
+  :root {
+    --canvas:#0B0907; --surface:#13100C; --elevated:#1C1812; --line:#2A2218; --edge:#7A6B52; --brass:#7A5A2E;
+    --t1:#E6D8B5; --t2:#9A8A6A; --t3:#7A6B52; --focus:#C9A25A; --focus-h:#D4B26A;
+    --ok:#7EC994; --warn:#E0C97A; --err:#E5806B; --bug:#E0A06B; --info:#9FB8C9;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--canvas); color:var(--t1); font:14px/1.5 "Segoe UI","Yu Gothic UI","Meiryo",sans-serif; height:100vh; display:grid; grid-template-columns:200px 1fr; grid-template-rows:44px 1fr; }
+  header { grid-column:1/3; display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--surface); border-bottom:1px solid var(--line); }
+  header .name { font-weight:600; }
+  header .local { font-size:12px; color:var(--t2); border:1px solid var(--edge); border-radius:4px; padding:0 6px; }
+  header .sp { flex:1; }
+  header .meta { font-size:12px; color:var(--t2); }
+  .btn { font:inherit; font-size:13px; color:var(--t1); background:transparent; border:1px solid var(--edge); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  .btn:hover { background:var(--elevated); }
+  .btn.fill { background:var(--focus); border-color:var(--focus); color:var(--canvas); font-weight:600; }
+  .btn.main { border-color:var(--focus); color:var(--focus-h); }
+  .btn.focus { outline:2px solid var(--focus-h); outline-offset:2px; }
+  kbd { font:12px Consolas,monospace; color:var(--t2); border:1px solid var(--edge); border-bottom-width:2px; border-radius:4px; padding:0 4px; }
+  nav { background:var(--surface); border-right:1px solid var(--line); padding:12px 8px; display:flex; flex-direction:column; gap:2px; }
+  nav a { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; color:var(--t2); text-decoration:none; }
+  nav a.on { background:var(--elevated); color:var(--t1); box-shadow:inset 2px 0 0 var(--focus); }
+  nav a .n { margin-left:auto; font-size:12px; color:var(--t2); border:1px solid var(--edge); border-radius:9px; padding:0 7px; }
+  nav a.on .n { color:var(--canvas); background:var(--focus); border-color:var(--focus); }
+  nav .sep { border-top:1px solid var(--line); margin:10px 4px; }
+  nav .foot { margin-top:auto; font-size:12px; color:var(--t2); padding:8px 6px; line-height:1.9; }
+  main { display:grid; grid-template-columns:400px 1fr; min-height:0; }
+  .list { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  .tools { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .tools .line { display:flex; gap:6px; align-items:center; }
+  .tools .lab { font-size:12px; color:var(--t2); width:34px; }
+  .search { background:var(--canvas); border:1px solid var(--edge); border-radius:6px; color:var(--t1); padding:5px 10px; font:inherit; font-size:13px; }
+  .chip { font-size:12px; border:1px solid var(--edge); border-radius:12px; padding:1px 10px; color:var(--t2); }
+  .chip.on { border-color:var(--focus); color:var(--focus-h); background:rgba(201,162,90,.08); }
+  .newbar { font-size:12px; color:var(--info); background:rgba(159,184,201,.08); border-bottom:1px solid var(--line); padding:5px 12px; }
+  .rows { overflow:auto; flex:1; }
+  .row { display:grid; grid-template-columns:10px 1fr auto; gap:2px 8px; padding:8px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .row:hover { background:var(--surface); }
+  .row.sel { background:var(--elevated); box-shadow:inset 2px 0 0 var(--focus); }
+  .dot { width:6px; height:6px; border-radius:3px; background:var(--focus); margin-top:8px; }
+  .dot.off { background:transparent; }
+  .row .t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .t.new { font-weight:600; }
+  .row .t.done { color:var(--t2); }
+  .row .p { grid-column:2/3; font-size:12px; color:var(--t2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .m { font-size:12px; color:var(--t2); text-align:right; white-space:nowrap; }
+  .row .tag { justify-self:end; align-self:start; }
+  .tag { font-size:12px; line-height:18px; border-radius:4px; padding:0 6px; border:1px solid; white-space:nowrap; }
+  .tag.wait { color:var(--warn); border-color:rgba(224,201,122,.5); background:rgba(224,201,122,.12); }
+  .tag.done { color:var(--ok); border-color:rgba(126,201,148,.5); background:rgba(126,201,148,.12); }
+  .tag.bug { color:var(--bug); border-color:rgba(224,160,107,.5); background:rgba(224,160,107,.12); }
+  .tag.info { color:var(--info); border-color:rgba(159,184,201,.5); background:rgba(159,184,201,.10); }
+  .detail { overflow:auto; padding:18px 24px; }
+  .detail .wrap { max-width:720px; }
+  .detail h2 { font-size:16px; margin:0 0 4px; }
+  .detail .sub { font-size:12px; color:var(--t2); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .body { margin:14px 0; padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:8px; font-size:15px; line-height:1.6; }
+  .kv { display:grid; grid-template-columns:110px 1fr; gap:4px 12px; font-size:12px; color:var(--t1); margin-bottom:14px; }
+  .kv b { color:var(--t2); font-weight:400; }
+  .thumbs { display:flex; gap:8px; margin-bottom:16px; }
+  .thumb { width:96px; height:64px; border:1px solid var(--edge); border-radius:6px; background:repeating-linear-gradient(45deg,#16120d 0 6px,#1a150f 6px 12px); display:grid; place-items:center; font-size:12px; color:var(--t2); }
+  .reply h3 { font-size:13px; color:var(--t2); margin:0 0 6px; font-weight:600; }
+  .snips { display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap; }
+  textarea { width:100%; min-height:64px; background:var(--canvas); border:1px solid var(--edge); border-radius:6px; color:var(--t1); font:inherit; padding:8px 10px; margin-bottom:8px; resize:vertical; }
+  .acts { display:flex; gap:8px; align-items:center; }
+  .acts .hint { margin-left:auto; font-size:12px; color:var(--t2); }
+  .shade { display:none; }
+  .shade.on { position:fixed; inset:0; background:rgba(11,9,7,.8); display:grid; place-items:center; }
+  .modal { width:520px; background:var(--elevated); border:1px solid var(--brass); border-top:2px solid var(--focus); border-radius:10px; padding:18px 20px; box-shadow:0 12px 40px rgba(0,0,0,.6); }
+  .modal h4 { margin:0 0 10px; font-size:15px; }
+  .diff { font:13px/1.6 Consolas,"Yu Gothic UI",monospace; background:var(--canvas); border:1px solid var(--edge); border-radius:6px; padding:8px 10px; margin-bottom:10px; white-space:pre-wrap; }
+  .diff .m { color:var(--err); } .diff .p { color:var(--ok); } .diff .k { color:var(--t2); }
+  .modal .note { font-size:12px; color:var(--t2); margin-bottom:12px; }
+  .modal .acts { justify-content:flex-end; }
+  .toasts { position:fixed; right:16px; bottom:16px; display:flex; flex-direction:column; gap:6px; }
+  .toast { background:var(--elevated); border:1px solid var(--edge); border-radius:8px; padding:8px 12px; font-size:13px; display:flex; gap:12px; align-items:center; box-shadow:0 6px 24px rgba(0,0,0,.5); }
+  .toast a { color:var(--focus-h); }
+</style>
+</head>
+<body>
+<header>
+  <span class="name">ExileDesk 管理</span><span class="local">この PC だけ · 127.0.0.1</span>
+  <span class="sp"></span>
+  <span class="meta">最後に取った 12:52</span><button class="btn">取り直し</button>
+</header>
+<nav>
+  <a class="on" href="#">要望 <span class="n">5</span></a>
+  <a href="#">クラフト箱 <span class="n">2</span></a>
+  <a href="#">人の記事 <span class="n">1</span></a>
+  <div class="sep"></div>
+  <a href="#">記録</a>
+  <a href="#">D1 を SQL で見る ↗</a>
+  <div class="foot"><kbd>j</kbd>/<kbd>k</kbd> 移る · <kbd>e</kbd> 済み<br><kbd>h</kbd> 保留 · <kbd>r</kbd> 返事<br><kbd>z</kbd> 元に戻す · <kbd>/</kbd> 探す</div>
+</nav>
+<main>
+  <section class="list">
+    <div class="tools">
+      <input class="search" placeholder="探す (本文・id・ベース)   /">
+      <div class="line"><span class="lab">状態</span><span class="chip on">! 返事なし 5</span><span class="chip">… 保留</span><span class="chip">✓ 返事済み</span><span class="chip">すべて</span></div>
+      <div class="line"><span class="lab">種類</span><span class="chip on">すべて</span><span class="chip">バグ</span><span class="chip">要望</span></div>
+    </div>
+    <div class="newbar">新着 2 件 — [出す] (今の並びは変えていません)</div>
+    <div class="rows">
+      <div class="row sel"><span class="dot"></span><span class="t new">金の指輪で強制ポップの後に MOD が 6 個になる</span><span class="tag bug">! バグ</span><span class="p">強制ポップのお告げを掛けてから打つと、MOD が 6 個…</span><span class="m">12:40 · v0.1.878</span></div>
+      <div class="row"><span class="dot"></span><span class="t">シミュの 100 人の結果を並べて比べたい</span><span class="tag info">要望</span><span class="p">別々の木の 100 人回しの結果を 1 枚で見比べたいです…</span><span class="m">11:02 · v0.1.878</span></div>
+      <div class="row"><span class="dot"></span><span class="t new">The essence tree stops at step 9</span><span class="tag bug">! バグ</span><span class="p">When I add an essence on step 9 the tree does not…</span><span class="m">10:15 · v0.1.877</span></div>
+      <div class="row"><span class="dot"></span><span class="t new">デイリーの順位に自分の名前が出ない</span><span class="tag bug">! バグ</span><span class="p">提出したのに順位の表に名前が無く、…</span><span class="m">09:48 · v0.1.877</span></div>
+      <div class="row"><span class="dot"></span><span class="t">スマホで棚が少し見切れます</span><span class="tag info">要望</span><span class="p">縦持ちで棚の右端のオーブが半分…</span><span class="m">昨日 22:31</span></div>
+      <div class="row"><span class="dot off"></span><span class="t done">お告げの説明が英語のまま</span><span class="tag done">✓ 返事済み</span><span class="p">v0.1.875 で直した · 返事を置いた 12-04</span><span class="m">12-04</span></div>
+      <div class="row"><span class="dot off"></span><span class="t done">クラフト箱に送れない</span><span class="tag done">✓ 返事済み</span><span class="p">v0.1.873 で直した · 返事を置いた 12-03</span><span class="m">12-03</span></div>
+    </div>
+  </section>
+  <section class="detail">
+    <div class="wrap">
+      <h2>金の指輪で強制ポップの後に MOD が 6 個になる</h2>
+      <div class="sub"><span class="tag bug">! バグ</span><span>a1b2c3d4</span>·<span>12-06 12:40</span>·<span>v0.1.878</span>·<span>ja</span>·<span>金の指輪</span></div>
+      <div class="body">強制ポップのお告げを掛けてから打つと、MOD が 6 個付いた状態になりました。ゲームだと 6 個になる事はありますか？ 画面の状態を添付します。</div>
+      <div class="kv"><b>画面の状態</b><span>エミュ · 金の指輪 (ilvl 82) · 手 14 · お告げ 1</span><b>画像</b><span>2 枚</span></div>
+      <div class="thumbs"><div class="thumb">画像 1</div><div class="thumb">画像 2</div></div>
+      <div class="reply">
+        <h3>返事 (次にこの人が開いた時に 1 回出ます)</h3>
+        <div class="snips"><span class="chip">型文: 直しました</span><span class="chip">型文: ゲームどおりです</span><span class="chip">型文: 調べています</span></div>
+        <textarea>強制ポップの後は 6 個になる事がゲームでもあります (今の動きのままです)。</textarea>
+        <textarea>Six mods after a forced pop can also happen in the game (no change).</textarea>
+        <div class="acts"><button class="btn main">返事を置く…</button><button class="btn">済みにする (返事なし)</button><span class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 置く · 置いたら次の 1 件へ</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="shade">
+  <div class="modal">
+    <h4>この返事を置きますか</h4>
+    <div class="diff"><span class="k">どこへ  KV fbr:a1b2c3d4 (要望) · 合図の 1 行に a1b2c3d4 を足す</span>
+<span class="m">- (返事なし)</span>
+<span class="p">+ 日: 強制ポップの後は 6 個になる事がゲームでもあります (今の動きのままです)。
++ 英: Six mods after a forced pop can also happen in the game (no change).
++ 版: v0.1.878</span></div>
+    <div class="note">記録に 1 行残ります。間違えた時は「記録」から戻せます (戻すのも確かめの窓を通ります)。</div>
+    <div class="acts"><button class="btn focus">やめる (Esc)</button><button class="btn fill">置く (Ctrl+Enter)</button></div>
+  </div>
+</div>
+<div class="toasts">
+  <div class="toast">クラフト箱 b7x2k… を落としました (訳: 狙いが読めない) · 8 秒後に置きます <a href="#">元に戻す (z)</a></div>
+</div>
+<script>if (location.hash === "#confirm") document.querySelector(".shade").classList.add("on");</script>
+</body>
+</html>
