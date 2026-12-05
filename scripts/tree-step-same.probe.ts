@@ -1,8 +1,8 @@
 /**
- * tree-step-same.probe.ts — 見張り「段に分けて開いた木と一気に開いた木の数えが同じ」の中身 (12-05 穴の案 v3.1 の 2、オーナー「作ろう」)。
- * 画面の開き方は 2 本: レシピ・共有 URL = 段に分けて開く (stepped、完成の道を先に打つ) / デイリーの枠・チュートリアル = 一気に開く。
- * 見張りの probe (shown・reopen・drift・速さ) は一気に開く道で数えるので、置き場の木ごとに 2 本の道の 箱の数・未設定・要確認・最終チェックの知らせの種類ごとの数 が
- * 同じかを見る (同じなら見張りは一気に開く道のままでよい)。開くのは木を開く口 tree-open-core の openTree だけ。
+ * tree-step-same.probe.ts — 見張り「画面が開く道 (レシピ・共有 URL) と一気に組む道 (デイリーの枠・チュートリアル・見張り) の数えが同じ」の中身 (12-05 穴の案 v3.1 の 2、オーナー「作ろう」)。
+ * 12-05 オーナー「ウで」で段の道 (完成の道を先に打つ) はやめ、画面の開き方 (openTree copies "screen" = rebuildInSteps、間で画面を返す) も一気の道と同じ順で組む。
+ * その 2 本が置き場の木ごとに 箱の数・未設定・要確認・最終チェックの知らせの種類ごとの数 で同じかを見る (違えば画面の開き方が見張りの数えとずれた)。
+ * 開くのは木を開く口 tree-open-core の openTree だけ (写しは外して渡す = 組み直しの道)。
  * 呼ぶのは scripts/tree-step-same.mjs。木 SS_TREES (; 区切り)、答え SS_OUT (JSON)
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -39,16 +39,19 @@ function countOf(doc: TreeDoc): Count {
   return { boxes: Object.keys(doc.boxes).length, unset: issues.filter(isUnset).length, confirm: issues.filter(isConfirm).length, kinds: [...by].sort().map(([k, n]) => `${k} ${n}`).join("・") };
 }
 
-it("段に分けて開いた木と一気に開いた木の数えが同じ", async () => {
+it("画面が開く道と一気に組む道の数えが同じ", async () => {
   const rows: Array<{ name: string; flat?: Count; stepped?: Count; error?: string }> = [];
   for (const path of (process.env.SS_TREES ?? "").split(";").filter(Boolean)) {
     const name = path.replace(/^.*[\\/]/, "");
     try {
       const saved = await savedOf(path);
       if (!saved) { rows.push({ name, error: "読めない" }); continue; }
-      const json = JSON.stringify(saved);
+      const { built: _b, oldBuilt: _o, builtZ: _z, dailyPast: _p, ...src } = saved;
+      const json = JSON.stringify(src);
       const flat = countOf(openTree(data, JSON.parse(json) as TreeDoc, { copies: "none" }));
-      const stepped = countOf(openTree(data, JSON.parse(json) as TreeDoc, { copies: "none", stepped: true }));
+      const opened = await openTree(data, JSON.parse(json) as TreeDoc, { copies: "screen", live: () => true });
+      if (!opened) { rows.push({ name, error: "画面の道で開けない" }); continue; }
+      const stepped = countOf(opened);
       rows.push({ name, flat, stepped });
     } catch (e) { rows.push({ name, error: String((e as Error)?.stack ?? e).slice(0, 300) }); }
   }

@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュ: レシピ・共有 URL を写し無しで開く時の組み方を一気に組む道と同じに (run E3、オーナー 12-05「ウで」。スイッチ無し) | シミュ部長の fix(sim) 「段の道をやめる」(12-05) | シミュレーター: 保存したレシピや共有 URL を開いた時、同じ手で戻る箱があると当たりの箱が抜け、「完成の箱へ一度も着かない」などの要確認が余計に出ることがあったのを直しました | Simulator: Opening a saved recipe or shared URL could drop a hit box when another box returned with the same craft, adding extra "never reaches a finished box" warnings. Fixed |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

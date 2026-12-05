@@ -3,9 +3,9 @@
  * 訳: 見張り・調べの台本が画面と違う道で木を組み (setMateData・craftStage.data の入れ忘れ、stepped の違い)、数えを誤った (12-04〜05 のいとこの件)。
  * - prepTreeData: 手を置く (applyPick・judgeOf は craftStage.data を読む) と重ね (mateKeys は setMateData の getter を読む) を画面と同じにそろえる。
  *   画面では既に同じなので何も変えない
- * - openTree copies "none" = 同期。写しを使わず打ち方から今の決まりで組む。stepped = レシピの開き方の順 (完成の道を先に打つ) を最後まで一気に
+ * - openTree copies "none" = 同期。写しを使わず打ち方から今の決まりで組む
  * - openTree copies "screen" = 画面のレシピの開き方 (use-tree-open の openStepped)。デイリーの提出の写し → 組み上がりの写し → 古いレシピの裏の組み →
- *   段に分けた組み直しの順。live が偽になったら捨てて null (別の木を開いた)
+ *   組み直し (rebuildInSteps、組む順と中身は copies "none" と同じ。間で画面を返すだけ、12-05 オーナー「ウで」) の順。live が偽になったら捨てて null (別の木を開いた)
  * 画面の操作 (覆い・輪・縦の案内の待ち・置く) は use-tree-open / use-tree に残す
  */
 import type { PatchData } from "../../../services/craft-stage/engine";
@@ -15,7 +15,7 @@ import { mateData, setMateData } from "../../../services/simulator/tree/tree-mat
 import { fromBuilt, fromDailyPast, markDailyPast } from "../../../services/simulator/tree/tree-built";
 import { premiseOf, toRecipeV1 } from "../../../services/simulator/tree/tree-recipe-v1";
 import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
-import { rebuildInSteps, rebuildSteppedNow, rebuildTree } from "./tree-rebuild";
+import { rebuildInSteps, rebuildTree } from "./tree-rebuild";
 import { takeRenewed } from "./tree-old-same";
 import { staleAnnulOuts } from "./tree-stale-outs";
 
@@ -25,16 +25,16 @@ export function prepTreeData(data: PatchData): void {
   if (mateData() !== data) setMateData(() => craftStage.data.value);
 }
 
-export interface OpenNone { copies: "none"; stepped?: boolean }
+export interface OpenNone { copies: "none" }
 export interface OpenScreen { copies: "screen"; fresh?: boolean; live: () => boolean }
 
-/** 写しを使わず打ち方から組む (stepped = レシピの開き方の順) */
+/** 写しを使わず打ち方から組む */
 export function openTree(data: PatchData, saved: TreeDoc, opt: OpenNone): TreeDoc;
 /** 画面のレシピの開き方 (写しがあれば使う)。fresh = 写しを使わず今の決まりで組み直す (古いレシピの組み直し S-104e) */
 export function openTree(data: PatchData, saved: TreeDoc, opt: OpenScreen): Promise<TreeDoc | null>;
 export function openTree(data: PatchData, saved: TreeDoc, opt: OpenNone | OpenScreen): TreeDoc | Promise<TreeDoc | null> {
   prepTreeData(data);
-  if (opt.copies === "none") return opt.stepped ? rebuildSteppedNow(data, saved) : rebuildTree(data, saved);
+  if (opt.copies === "none") return rebuildTree(data, saved);
   return openScreen(data, saved, opt);
 }
 

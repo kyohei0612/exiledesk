@@ -62,11 +62,11 @@ export function rebuildTree(data: PatchData, src: TreeDoc): TreeDoc {
   for (;;) { const r = g.next(); if (r.done) { autoDone(data, r.value); return r.value; } } // 人の完成の後は完成形を満たす箱を自動で完成に (S-54 ③)
 }
 /**
- * 開く時に段に分けて組み直す (S-196)。budget ms ごとに途中の木を描いて画面を返す。live が偽になったら捨てて null。
- * 完成の道を先に打ち、↩ で着く人の箱探しは省く (保存の決めが余った時だけ走らせる。省いた分は最終チェックの整理で足す)
+ * 開く時に組み直す (S-196)。組む順と中身は rebuildTree と同じ (12-05 オーナー「ウで」= 前の「完成の道を先に打つ・↩ で着く箱探しを省く」段の道はやめた、run F1・E3)。
+ * budget ms ごとに画面を返す (覆いと輪を回すため)。live が偽になったら捨てて null
  */
 export async function rebuildInSteps(data: PatchData, src: TreeDoc, paint: (d: TreeDoc) => void, live: () => boolean, budget = 150): Promise<TreeDoc | null> {
-  clearAutoDone(src); const g = rebuildSteps(data, src, true);
+  clearAutoDone(src); const g = rebuildSteps(data, src);
   for (let last = performance.now(); ;) {
     const r = g.next();
     if (r.done) { if (r.value) autoDone(data, r.value); return r.value; }
@@ -77,13 +77,8 @@ export async function rebuildInSteps(data: PatchData, src: TreeDoc, paint: (d: T
     last = performance.now();
   }
 }
-/** 段に分けて開く時 (rebuildInSteps) と同じ順で、途中で返さず最後まで組む (tree-open-core の openTree の stepped。見張り・台本は openTree から呼ぶ) */
-export function rebuildSteppedNow(data: PatchData, src: TreeDoc): TreeDoc {
-  clearAutoDone(src); const g = rebuildSteps(data, src, true);
-  for (;;) { const r = g.next(); if (r.done) { if (r.value) autoDone(data, r.value); return r.value; } }
-}
-/** stepped = 開く時の順 (rebuildInSteps)。途中で返す木は決めの打ち終わった所まで */
-function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generator<TreeDoc | void, TreeDoc> {
+/** 組み直しの本体 (一気に組む rebuildTree と開く時の rebuildInSteps の両方)。途中で返す木は決めの打ち終わった所まで */
+function* rebuildSteps(data: PatchData, src0: TreeDoc): Generator<TreeDoc | void, TreeDoc> {
   const src = readEleAny(data, fromEleSlots(src0)); // 前の木の火・冷気・雷の狙いは「いずれかの元素耐性」に読み替えて組む (S-10h ④、スイッチ eleAny)
   const rec = toRecipeV1(src), d = premiseOf(rec, `exiledesk-tree/${TREE_SCHEMA_N}`);
   // 保存の例のアイテム (v2、S-200 ⑦) は開いた木に持たせ、配置の代表に使う (tree-frame)。打ち方の比べ (toRecipeV1) には入れない
@@ -96,8 +91,6 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   const noBoth = [...picks.keys()].some((k) => BOTH_KEY.test(k));
   // 保存の札とその上の札の全部 (子の札を探す時に、決めのある道か見る)
   const onPath = new Set([...picks.keys()].flatMap((k) => k.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))));
-  // 完成の箱とその上の札 (先に打つ)
-  const goal = new Set(stepped ? (rec.picks ?? []).filter((p) => p.done === "main").flatMap((p) => p.at.split("/").map((_, i, a) => a.slice(0, i + 1).join("/"))) : []);
   const used = new Set<string>(), decided: string[] = [], idOf = new Map<string, string>(), backs: Array<[string, string, string]> = [];
   // [箱, 今の札, 保存の札]。側の鍵の無い保存の札 (S-65 より前の木) は、側に分かれた箱の全部に同じ決めを付ける (S-106・S-65「両方の側を受ける」)
   const q: Array<[string, string, string]> = [["start", "s", "s"]];
@@ -105,8 +98,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   const placed = new Map<string, [string, string]>();
   function* drain(): Generator<TreeDoc> { while (q.length) {
     yield d;
-    const i = goal.size ? q.findIndex((x) => goal.has(x[2])) : -1;
-    const [id, key, at] = q.splice(Math.max(i, 0), 1)[0]!;
+    const [id, key, at] = q.shift()!; // 上の段から、同じ段は結果の順 (recipe E1。☑ を持つ幹が同じ手の戻りより先に打たれる = E2)
     if (!d.boxes[id]) continue;
     placed.set(id, [key, at]);
     const p = picks.get(at);
@@ -208,8 +200,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
   yield* carryFrac();
   mergeIntoDecided(data, d, decided); relinkSameHand(data, d); foldToTrunks(d, () => judgeMemo(data, d)); yield* carryPicks(); linkLeftovers(data, d); mergeIntoBacked(data, d); // 同じ中身は木に 1 箱 (S-51d)
   // ↩ で着く人の結果の箱を足す (S-21)。足した箱に保存の決めがあれば打ち直す
-  const left = !stepped || [...picks.keys()].some((k) => !used.has(k));
-  const added = left ? yield* arrivedSteps(data, d) : [];
+  const added = yield* arrivedSteps(data, d);
   yield* replay(added);
   if (added.length) { relinkSameHand(data, d); foldToTrunks(d, () => judgeMemo(data, d)); linkLeftovers(data, d); mergeIntoBacked(data, d); }
   if (added.length) for (const id of Object.keys(d.boxes)) foldMisses(d, id); // ↩ で着く人の結果の箱もハズレへ (S-39)
