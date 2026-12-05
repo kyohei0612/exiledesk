@@ -23,7 +23,9 @@
   // 分析用の記録 (POST /log、2026-10-09)。届いたまとまりを 1 行ずつ (無料 10 万行/日・5 GB)。取り出しは GET /logs/day?day=&key= か scripts/pull-logs.mjs
   "d1_databases": [{ "binding": "LOGS", "database_name": "exiledesk-logs", "database_id": "26272a12-1dfa-4d2f-aab4-cc27f7bc0efe", "migrations_dir": "migrations" }],
   // デイリーの書ける口の IP ごとの回数 (1 分 60 回、src/daily/routes.ts・設計図 Y-94)。KV / D1 の書き込みを使わない (本番へはオーナーの OK の後)
-  "ratelimits": [{ "name": "DAILY_RL", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+  // POST_RL = 人の記事の書く口 /post/* の IP ごとの回数 (1 分 60 回、src/post/routes.ts・設計図 post.md P-40、12-05。本番へはオーナーの OK の後 Y-75)
+  // 人の記事の口はスイッチ BLOG_POST=1 の時だけ開く (ここの vars には置かない。手元は `wrangler dev --var BLOG_POST:1`)。Discord の行き先は秘密 POST_WEBHOOK (オーナーの OK の後に secret put、無ければ DISCORD_WEBHOOK)
+  "ratelimits": [{ "name": "DAILY_RL", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }, { "name": "POST_RL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }],
   "vars": {
     // 日報の集計 (GraphQL / SQL API) に使う。秘密ではない
     "CF_ACCOUNT_ID": "b824ebc2247db353f01cabcee65b567f",

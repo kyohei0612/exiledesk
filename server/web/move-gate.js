@@ -5,9 +5,13 @@
 import { ogCard } from "./og-card.js";
 import { recipeShare } from "./recipe-share.js";
 import { basesGone, blogGone } from "./gone.js";
+import { blogU } from "./blog-u.js";
 
 export default {
   async fetch(request, env, ctx) {
+    // 人が書く記事の読むページ・画像・一覧・サイトマップ (/blog/u/*、blog-u.js・設計図 post.md ⑥-2)。BLOG_POST=1 の時だけ (スイッチ blogPost)
+    const ugc = await blogU(request, env, ctx);
+    if (ugc) return ugc;
     // カオススパムの自慢のカード (/s/spam・/og/spam.png。og-card.js)
     const og = await ogCard(request, env, ctx);
     if (og) return og;

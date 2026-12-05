@@ -16,6 +16,7 @@
  *   GET  /daily/roll.json・POST /daily/topic (ヘッダー x-exiledesk-key) … 16:00 の切り替えの台本 (scripts/daily-roll.mjs) が読む・書く (D-59)
  *   GET  /daily/fetch.json?week=(ヘッダー x-exiledesk-key) … デイリーの週の取得の結果と型の材料 (ninja/job.ts、Y-53)。16:00 の生成の側が読む
  *   scheduled (5 分おき、UTC の日・月) … デイリーの週の取得。日曜 16:00〜月曜 16:00 JST の窓の中だけ poe.ninja を数本ずつ (ninja/job.ts)
+ *   POST /post/mine・get・save・submit・image・image-delete・delete・GET /post/list.json … 人の記事 (post/、設計図 post.md ⑥-1)。BLOG_POST=1 の時だけ (スイッチ blogPost)
  *   GET  /health
  *
  * 見る人が何人いても YouTube / Twitch への問い合わせは 8 時間に 1 回なので、無料枠 (Workers 10 万/日、KV 読み 10 万/日・書き 1,000/日、
@@ -38,6 +39,7 @@ import { MARKET_KEY, refreshMarket } from "./market";
 import { compare, exportSessions } from "./sim";
 import { fetchItemsJson, ninjaTick } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
+import { postRoute } from "./post/routes";
 import type { ChannelDef, Env, Fetch, LiveState } from "./types";
 
 const STATE_KEY = "state";
@@ -141,6 +143,12 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
   // デイリー (クラフト挑戦状) の口 (daily/routes.ts、設計図 D-56・D-59)
   const daily = await dailyRoute(req, env, url, ctx, json, () => keyOk(env, req), MARKET_KEY);
   if (daily) return daily;
+  // 人の記事の口 (post/routes.ts、設計図 post.md ⑥-1)。道の名前はここに並べる (受け口の表 gates.ts の G2 が index.ts を読む)
+  switch (url.pathname) {
+    case "/post/mine": case "/post/get": case "/post/save": case "/post/submit":
+    case "/post/image": case "/post/image-delete": case "/post/delete": case "/post/list.json":
+      return postRoute(req, env, url, ctx, json);
+  }
   // AI の評価と見解の全文を #日報 へ (ai-review.ts)。D1 に置いた物を流すだけで中身は受け取らない
   if (url.pathname === "/ai-review/flush" && req.method === "POST") return json(await flushAiReview(env));
   // Y-64 Y-102 窓なしの Chrome (部長たちの確かめ) の分析の記録は置かない (10-24 オーナー「2 で」。記録に UA が無く後から見分けられないため、受ける時に外す)

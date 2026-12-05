@@ -36,6 +36,21 @@ export const LIMITS = {
   logsPruneBatch: { v: 5000, unit: "行", rule: "Y-66", what: "D1 の記録の整理: 1 回に消す" },
   // 外への問い合わせ (discord.ts)
   discordMaxCalls: { v: 45, unit: "回", rule: "Y-46", what: "Discord を読む Bot: 1 回の起動で叩く" },
+  // 人の記事 (post/、設計図 post.md P-37・P-40・P-41。12-05 オーナー「一旦おすすめで」の仮の数)
+  postPerMinute: { v: 60, unit: "回", rule: "P-40", what: "人の記事の書く口: 同じ IP から 1 分に (POST_RL)" },
+  postNewPerHour: { v: 5, unit: "本", rule: "P-40", what: "人の記事を新しく作る: 同じ IP から 1 時間に" },
+  postOpenMax: { v: 20, unit: "本", rule: "P-40", what: "人の記事: 1 人の書きかけと見る待ちを合わせて" },
+  postSaveGapMs: { v: 10e3, unit: "ms", rule: "P-40", what: "人の記事の保存: 同じ記事に続けて保存できる間" },
+  postSubmitPerDay: { v: 3, unit: "回", rule: "P-40", what: "人の記事の投稿: 1 人 24 時間に" },
+  postMaxBody: { v: 64 * 1024, unit: "バイト", rule: "P-40", what: "人の記事の書く口の要求の本文 (画像の外)" },
+  postTitleWidth: { v: 80, unit: "幅", rule: "P-37", what: "人の記事の題 (全角 40 字 = 半角 80)" },
+  postMinChars: { v: 200, unit: "字", rule: "P-37", what: "人の記事の本文 (記号を除いた字) の下限" },
+  postMaxChars: { v: 20_000, unit: "字", rule: "P-37", what: "人の記事の本文の md" },
+  postMaxLinks: { v: 5, unit: "本", rule: "P-37", what: "人の記事の外へのリンク" },
+  postImagesPerPost: { v: 10, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 記事に" },
+  postImagesPerDay: { v: 30, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 人 24 時間に (消した物も数える)" },
+  postImageMaxBytes: { v: 1_200_000, unit: "バイト", rule: "P-41", what: "人の記事の画像: 1 枚" },
+  postImagesTotalBytes: { v: 1e9, unit: "バイト", rule: "P-41", what: "人の記事の画像の合計 (超えたら新しい画像を断る)" },
 } as const satisfies Record<string, Num>;
 
 /** 道の鍵: key = ヘッダー x-exiledesk-key が要る (Y-93) / open = 誰でも / sim = 試しの Worker (SIM=1) で鍵がある時だけ、ほかは 404 */
@@ -86,4 +101,13 @@ export const ROUTES = {
   "/daily/box": { method: "POST", access: "open", write: true, owner: "デイリー", limit: "Y-94b (1 IP 1 時間 5 件 + 1 分 60 回)", what: "クラフト箱の投稿" },
   "/daily/live": { method: "POST", access: "open", write: true, owner: "デイリー", limit: "Y-94b (1 IP 1 分 60 回)", what: "挑戦の間の木の控え (D-57)" },
   "/daily/view": { method: "POST", access: "open", write: true, owner: "デイリー", limit: "Y-94b (名前なしは IP の印ごとに 1 行 + 1 分 60 回)", what: "順位のレシピを開いた記録" },
+  // 人の記事 (post/、設計図 post.md ⑥-1)。live の BLOG_POST=1 の時だけ開く (スイッチ blogPost)。本人の確かめは nick + code (P-30)
+  "/post/mine": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 自分の記事の一覧" },
+  "/post/get": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 自分の記事 1 本" },
+  "/post/save": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody", "postNewPerHour", "postOpenMax", "postSaveGapMs"], what: "人の記事: 保存 (新規・直し)" },
+  "/post/submit": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postSubmitPerDay", "postTitleWidth", "postMinChars", "postMaxChars", "postMaxLinks", "postImagesPerPost"], what: "人の記事: 投稿 (機械の確かめ P-37 → Discord)" },
+  "/post/image": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postImageMaxBytes", "postImagesPerPost", "postImagesPerDay", "postImagesTotalBytes"], what: "人の記事: 画像を足す (multipart)" },
+  "/post/image-delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 画像を消す" },
+  "/post/delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 消す (P-35)" },
+  "/post/list.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ 5 分", what: "人の記事: 出した記事の新しい順 (みんなの記事 P-09)" },
 } as const satisfies Record<string, Route>;

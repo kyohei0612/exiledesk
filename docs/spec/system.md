@@ -142,6 +142,20 @@
 
 | 中身 | 値 | 決まり | 表の名前 |
 |---|---|---|---|
+| 人の記事の題 (全角 40 字 = 半角 80) | 80 幅 | P-37 | live postTitleWidth |
+| 人の記事の本文 (記号を除いた字) の下限 | 200 字 | P-37 | live postMinChars |
+| 人の記事の本文の md | 20,000 字 | P-37 | live postMaxChars |
+| 人の記事の外へのリンク | 5 本 | P-37 | live postMaxLinks |
+| 人の記事の書く口: 同じ IP から 1 分に (POST_RL) | 60 回 | P-40 | live postPerMinute |
+| 人の記事を新しく作る: 同じ IP から 1 時間に | 5 本 | P-40 | live postNewPerHour |
+| 人の記事: 1 人の書きかけと見る待ちを合わせて | 20 本 | P-40 | live postOpenMax |
+| 人の記事の保存: 同じ記事に続けて保存できる間 | 10 秒 | P-40 | live postSaveGapMs |
+| 人の記事の投稿: 1 人 24 時間に | 3 回 | P-40 | live postSubmitPerDay |
+| 人の記事の書く口の要求の本文 (画像の外) | 64 KB | P-40 | live postMaxBody |
+| 人の記事の画像: 1 記事に | 10 枚 | P-41 | live postImagesPerPost |
+| 人の記事の画像: 1 人 24 時間に (消した物も数える) | 30 枚 | P-41 | live postImagesPerDay |
+| 人の記事の画像: 1 枚 | 1,200,000 バイト | P-41 | live postImageMaxBytes |
+| 人の記事の画像の合計 (超えたら新しい画像を断る) | 1 GB | P-41 | live postImagesTotalBytes |
 | /r/new: 同じ IP から (下の間に) | 20 本 | Y-32 | web recipePerIp |
 | /r/new: 同じ IP の数を数える間 | 10 分 | Y-32 | web recipePerIpMs |
 | /r/new: 全体で (下の間に) | 2,000 本 | Y-32 | web recipePerDay |
@@ -220,6 +234,14 @@
 | `/daily/box` | POST | 誰でも | ○ | Y-94b (1 IP 1 時間 5 件 + 1 分 60 回) | クラフト箱の投稿 | デイリー |
 | `/daily/live` | POST | 誰でも | ○ | Y-94b (1 IP 1 分 60 回) | 挑戦の間の木の控え (D-57) | デイリー |
 | `/daily/view` | POST | 誰でも | ○ | Y-94b (名前なしは IP の印ごとに 1 行 + 1 分 60 回) | 順位のレシピを開いた記録 | デイリー |
+| `/post/mine` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 自分の記事の一覧 | 分析 |
+| `/post/get` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 自分の記事 1 本 | 分析 |
+| `/post/save` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB・同じ IP から 1 時間に 5 本・1 人の書きかけと見る待ちを合わせて 20 本・同じ記事に続けて保存できる間 10 秒 | 人の記事: 保存 (新規・直し) | 分析 |
+| `/post/submit` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・1 人 24 時間に 3 回・人の記事の題 (全角 40 字 = 半角 80) 80 幅・人の記事の本文 (記号を除いた字) の下限 200 字・人の記事の本文の md 20,000 字・人の記事の外へのリンク 5 本・1 記事に 10 枚 | 人の記事: 投稿 (機械の確かめ P-37 → Discord) | 分析 |
+| `/post/image` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・1 枚 1,200,000 バイト・1 記事に 10 枚・1 人 24 時間に (消した物も数える) 30 枚・人の記事の画像の合計 (超えたら新しい画像を断る) 1 GB | 人の記事: 画像を足す (multipart) | 分析 |
+| `/post/image-delete` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 画像を消す | 分析 |
+| `/post/delete` | POST | 誰でも | ○ | 同じ IP から 1 分に (POST_RL) 60 回・人の記事の書く口の要求の本文 (画像の外) 64 KB | 人の記事: 消す (P-35) | 分析 |
+| `/post/list.json` | GET | 誰でも |  | 端のキャッシュ 5 分 | 人の記事: 出した記事の新しい順 (みんなの記事 P-09) | 分析 |
 
 web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/s/new` (数は上の Y-32)。
 
