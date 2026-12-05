@@ -3,6 +3,7 @@
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
 // commit の時 (12-04 足した): 決まりの機械管理 = 6 紙 (daily・shared-ui・emu・system・release・engine) の地図 rule-map.mjs と表の台本 6 本 (部品 commit-more.cjs の ruleGuards)
 // G-38 ① 本番の出し・② RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
+// G-38b 印は引用を入れて Write で置き 2 時間で切れる・Y-96 本番の D1・KV の書き換えは日課のほか印 d1 (部品 marks.cjs)
 // G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-59 返事は強制で
 // 止める時は exit 2 + stderr に理由 (Claude に返る)
 const fs = require("fs");
@@ -14,6 +15,7 @@ const fixonly = require(path.join(__dirname, "fixonly.cjs"));
 const more = require(path.join(__dirname, "commit-more.cjs"));
 const longOut = require(path.join(__dirname, "long-output.cjs")); // G-54 ⑥ 長い出力 (Bash・PowerShell・Read・Grep)
 const ownerSend = require(path.join(__dirname, "owner-send.cjs")); // G-53 ③④・G-64 オーナーへ送る物と問い
+const marks = require(path.join(__dirname, "marks.cjs")); // G-38b 印の置き方と期限・Y-96 本番の D1・KV の 2 段
 
 const MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 // repo の中の物 (.claude/hooks/、入口 run.cjs が main の作業場の物を読む)。道はこのファイルの置き場から引く
@@ -23,13 +25,13 @@ const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // 係がサーバーを立ててよい印 (G-60、ブラックが 1 行 1 つ題の中の名前を書き、済んだら消す)
 const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
 // 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json|rule-map\.mjs|rule-map\/[^/]+\.baseline\.json|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|tut-rule-table\.mjs|engine-num-table\.mjs)|server\/live\/scripts\/gates-table\.mjs|docs\/org\/owners\.txt)$/;
+const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json|rule-map\.mjs|rule-map\/[^/]+\.baseline\.json|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|tut-rule-table\.mjs|engine-num-table\.mjs|_marks\.mjs|_d1-shim\.mjs|post-ai-review\.mjs)|server\/live\/scripts\/gates-table\.mjs|docs\/org\/owners\.txt)$/;
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
-const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|(?<![\w-])rule-map(\.mjs|[\\/]+[^\\/\s]+\.baseline\.json)|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|gates-table\.mjs|tut-rule-table\.mjs|engine-num-table\.mjs|owners\.txt/i;
+const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|(?<![\w-])rule-map(\.mjs|[\\/]+[^\\/\s]+\.baseline\.json)|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|gates-table\.mjs|tut-rule-table\.mjs|engine-num-table\.mjs|_marks\.mjs|_d1-shim\.mjs|post-ai-review\.mjs|owners\.txt/i;
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
-const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・sim-box-table・check-sim-rows (+ 控え)・sim-rule-map (+ 控え)・rule-map (+ 控え scripts/rule-map/*.baseline.json)・daily-rules-table・daily-rows-table (+ 入口 _daily-rows-entry)・shared-ui-table・emu-rule-table・emu-case-table (+ 入口 _emu-case-entry)・tut-rule-table・engine-num-table・server/live/scripts/gates-table・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)`;
+const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・sim-box-table・check-sim-rows (+ 控え)・sim-rule-map (+ 控え)・rule-map (+ 控え scripts/rule-map/*.baseline.json)・daily-rules-table・daily-rows-table (+ 入口 _daily-rows-entry)・shared-ui-table・emu-rule-table・emu-case-table (+ 入口 _emu-case-entry)・tut-rule-table・engine-num-table・server/live/scripts/gates-table・本番の書く口 scripts/_marks・_d1-shim・post-ai-review・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)${marks.tip("hooks")}`;
 // git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む。式は部品 fixonly.cjs の GITP 1 つ
 const gitRe = (sub, flags = "") => new RegExp(fixonly.GITP + sub, flags);
 
@@ -227,8 +229,10 @@ process.stdin.on("end", () => {
     process.stderr.write(`[ExileDesk の見張り] 止めました: ${why}\n`);
     process.exit(2);
   };
-  const releaseOk = () => fs.existsSync(MARK);
+  const releaseOk = () => marks.ok("release"); // G-38b: ある・2 時間以内・引用の行
   { const lo = longOut.why(tool, ti, input.cwd); if (lo) block(lo); }
+  // G-38b 印 (release・hooks・d1) は Write で引用を入れて置く。引用は会話の記録のオーナーの発言 (2 時間以内) と照らす。Bash での作り・touch は止める
+  { const pb = marks.placeBlock(tool, ti, input); if (pb) block(pb); }
 
   // G-52 空振りの監視を立て直さない (オーナー 11-14「何も動いてなかったら即監視解いて良いよ」「フックしといてこれ夜中トークンめっちゃつかったやろ」)
   // 一番新しい Monitor の期限切れが「新しい行 0」で、その後に係との送り合い・係を立てる事が無ければ止める
@@ -315,7 +319,7 @@ process.stdin.on("end", () => {
     if (!inPreview && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で。G-34)");
     // G-48 (11-22): Bash / PowerShell からフック・台本・持ち物の表を書き換える (sed -i・>・tee・cp・Set-Content・writeFileSync など) のも印が要る。
     //    区切り (; & | 改行) ごとに、守る物の名前と書き換えの語が同じ区切りにあれば止める。heredoc の中身は見ない
-    if (!fs.existsSync(HOOKS_MARK)) {
+    if (!marks.ok("hooks")) {
       const noDoc = cmd.replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "");
       const hit = noDoc.split(/[;&|\n]+/).find((s) => HOOK_NAME.test(s) && ((!READ_ONLY.test(s) && WRITE_VERB.test(s)) || new RegExp(String.raw`>\s*["']?[^\s;&|]*(?:${HOOK_NAME.source})`, "i").test(s)));
       if (hit) block(`${hooksWhy()}。Bash・PowerShell・台本からの書き換えも同じ (「${hit.trim().slice(0, 60)}」)`);
@@ -328,6 +332,8 @@ process.stdin.on("end", () => {
     // G-59 要望の返事は強制で届ける (隣の reply-check.cjs)
     const rp = require(path.join(__dirname, "reply-check.cjs")).replyBlock(ecmd, REPO);
     if (rp) block(rp);
+    // Y-96 本番の D1・KV の書き換え (d1 execute --remote の SELECT 以外・--file・kv put / delete) は印 d1。日課は台本の中 (scripts/_marks.mjs) で通る
+    { const d1 = marks.d1Block(ecmd, input.cwd); if (d1) block(d1); }
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
     if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
@@ -359,7 +365,7 @@ process.stdin.on("end", () => {
       const dd = after.lastIndexOf(" -- ");
       if (dd >= 0) after.slice(dd + 4).split(/[;&|\n]/)[0].split(/\s+/).filter(Boolean).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       const list = [...files].map((f) => f.replace(/\\/g, "/"));
-      if (list.some((f) => HOOK_FILE.test(f)) && !fs.existsSync(HOOKS_MARK)) block(hooksWhy());
+      if (list.some((f) => HOOK_FILE.test(f)) && !marks.ok("hooks")) block(hooksWhy());
       // フックを変える時は README ⑥ の表を同じ時に直す (⑥ の頭、11-22 から見張る)。決まりの変わらない直しは文にその G 番号を書けば通す
       if (list.some((f) => /(^|\/)\.claude\/hooks\/[^/]+\.cjs$/.test(f)) && !list.some((f) => /(^|\/)docs\/spec\/README\.md$/.test(f)) && !/\bG-\d{2}[a-z]?\b/.test(msg))
         block("フック (.claude/hooks/) を変える commit は、同じ commit で設計図 README ⑥ の表を直す (⑥ の頭)。決まりの変わらない直しなら commit の文にその番号 (G-38 など) を書く");
@@ -457,11 +463,11 @@ process.stdin.on("end", () => {
     // 判定は releaseKinds (区切りごと。11-22 まではコマンド全体に deploy:web-dev の字があると本番の出しも通っていた)
     const rel = releaseKinds(bare);
     if (rel.prod && !releaseOk())
-      block(`本番の出し (deploy:web・bump-version.mjs) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・G-08・R-02・R-03)`);
+      block(`本番の出し (deploy:web・bump-version.mjs) は、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・G-08・R-02・R-03)${marks.tip("release")}`);
     // サーバーの出しと直の出しも同じ印 (G-38、11-12 オーナー「問い1はア」): server/live・server/web の deploy の口を直に呼ぶ・wrangler deploy を直に打つ。
     // 手元で立てるだけ (wrangler dev)・--dry-run・d1 / kv / tail / deployments の読みは出しではないので見ない
     if (rel.direct && !releaseOk())
-      block(`サーバーの出し・直の出し (server/live・server/web の deploy、wrangler deploy) も、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・R-07)。手元で形だけ見るなら --dry-run`);
+      block(`サーバーの出し・直の出し (server/live・server/web の deploy、wrangler deploy) も、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・R-07)${marks.tip("release")}。手元で形だけ見るなら --dry-run`);
     // 出しの最中は push しない (R-08b): 出しの印がある間の main への push は知らせる (出す人の版上げの push もあるので止めない)
     if (releaseOk() && gitRe(String.raw`push\b`).test(bare) && !rel.prod)
       notes.push("本番の出しの印がある = 出しの最中 (R-08b)。出す人でなければ main へ push せず、ブラックの「push してよい」を待つ");
@@ -481,7 +487,7 @@ process.stdin.on("end", () => {
 
   if (tool === "Edit" || tool === "Write" || tool === "MultiEdit") {
     const fp = String(ti.file_path || "").replace(/\\/g, "/");
-    if (new RegExp(`^${REPO}/`, "i").test(fp) && HOOK_FILE.test(fp) && !fs.existsSync(HOOKS_MARK)) block(hooksWhy());
+    if (new RegExp(`^${REPO}/`, "i").test(fp) && HOOK_FILE.test(fp) && !marks.ok("hooks")) block(hooksWhy());
     const foreign = new RegExp(`^${REPO}/`, "i").test(fp) ? foreignFiles(input, [fp]) : null;
     if (foreign) block(foreignWhy(foreign));
     if (/src\/web\/release-flags\.ts$/.test(fp)) {
