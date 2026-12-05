@@ -8,7 +8,7 @@
 | A0 | ○ | src/components/for-share/item/StageItemCard.vue:fitOn | — |
 | A1 | ○ | src/views/simulator/tree/use-side-narrow.ts:NARROW_PANEL | — |
 | A2 | 口 | — | — |
-| A3 | ○ | src/web/release-flags.ts:RELEASED | — |
+| A3 | ○ | src/views/simulator/tree/TreeCanvasTools.vue:MAP_KEY・src/web/release-flags.ts:RELEASED | — |
 | A4 | ○ | src/views/simulator/tree/TreeGoalCard.vue:<template> | — |
 | A5 | 口 | — | — |
 | A6 | ○ | src/views/simulator/tree/TreeGoalCard.vue:balanceRows・src/views/simulator/tree/TreeGoalCard.vue:<style>・src/web/release-flags.ts:RELEASED | — |
@@ -19,8 +19,8 @@
 | A11 | 口 | — | — |
 | A12 | ○ | src/views/simulator/tree/TreeRecipeBar.vue:popV | — |
 | A13 | ○ | src/views/daily/DailySaveRecipe.vue:<template>・src/views/daily/daily-save.ts:dailySavedNow | — |
-| B1 | ○ | — | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
-| B2 | ○ | — | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
+| B1 | ○ | src/views/simulator/tree/SimTreePage.vue:<template>・src/views/simulator/tree/TreeRunSum.vue:props・src/views/simulator/tree/TreeRunSum.vue:holding・src/views/simulator/tree/TreeRunSum.vue:<template>・src/views/simulator/tree/TreeTabs.vue:emit | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
+| B2 | ○ | src/views/simulator/tree/TreeRunBar.vue:props・src/views/simulator/tree/TreeRunBar.vue:<template> | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
 | B3 | ○ | — | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
 | B4 | ○ | — | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
 | B5 | ○ | — | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:simForgeHere (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
@@ -36,7 +36,7 @@
 | C4 | 口 | — | — |
 | C5 | ○ | src/views/simulator/tree/TreeBox.vue:<style> | — |
 | C6 | ○ | src/components/for-share/item/StageItemCard.vue:props・src/components/for-share/item/StageItemCard.vue:<template>・src/views/simulator/tree/TreeBox.vue:runeNames | — |
-| C7 | ○ | src/components/for-share/item/StageItemCard.vue:n・src/components/for-share/item/stage-item-row-tag.ts:RowTag・src/views/simulator/tree/TreeStartPage.vue:missTags・src/views/simulator/tree/tree-row-tags.ts:out・src/views/simulator/tree/tree-row-tags.ts:missTag | src/services/simulator/tree/tree-box-shape.ts:all (S-82 ほか 1 行)・src/services/simulator/tree/tree-judge.ts:aimedOfSample (S-82 ほか 1 行)・src/services/simulator/tree/tree-outcome.ts:countedAims (S-82 ほか 1 行)・src/services/simulator/tree/tree-veil.ts:midAims (S-82 ほか 1 行) ほか 6 |
+| C7 | ○ | src/components/for-share/item/StageItemCard.vue:n・src/components/for-share/item/stage-item-row-tag.ts:RowTag・src/views/simulator/tree/TreeStartPage.vue:missTags・src/views/simulator/tree/tree-row-tags.ts:out・src/views/simulator/tree/tree-row-tags.ts:missWhy・src/views/simulator/tree/tree-row-tags.ts:missTag ほか 1 | src/services/simulator/tree/tree-box-shape.ts:all (S-82 ほか 1 行)・src/services/simulator/tree/tree-judge.ts:aimedOfSample (S-82 ほか 1 行)・src/services/simulator/tree/tree-outcome.ts:countedAims (S-82 ほか 1 行)・src/services/simulator/tree/tree-veil.ts:midAims (S-82 ほか 1 行) ほか 6 |
 | C8 | ○ | — | src/services/simulator/tree/tree-box-shape.ts:all (S-82 ほか 1 行)・src/services/simulator/tree/tree-judge.ts:aimedOfSample (S-82 ほか 1 行)・src/services/simulator/tree/tree-outcome.ts:countedAims (S-82 ほか 1 行)・src/services/simulator/tree/tree-veil.ts:midAims (S-82 ほか 1 行) ほか 7 |
 | C9 | ○ | — | src/views/simulator/tree/use-hand-keep.ts:dupIds (S-83 ほか 1 行) |
 | C10 | ○ | src/services/simulator/tree/tree-out-words.ts:OUT_WORDS | — |
@@ -55,11 +55,11 @@
 | D3 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28i ほか 7 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:ownDown (S-28i ほか 7 行)・src/services/simulator/tree/tree-strip-fold.ts:(頭) (S-28i ほか 7 行)・src/services/simulator/tree/tree-strip-fold.ts:downStack (S-28i ほか 7 行) ほか 20 |
 | D4 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28i ほか 7 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:ownDown (S-28i ほか 7 行)・src/services/simulator/tree/tree-strip-fold.ts:(頭) (S-28i ほか 7 行)・src/services/simulator/tree/tree-strip-fold.ts:downStack (S-28i ほか 7 行) ほか 20 |
 | D5 | ○ | — | src/services/simulator/tree/tree-strip-fold.ts:r (S-146c ほか 1 行) |
-| D6 | ○ | — | src/services/simulator/tree/tree-last-one.ts:(頭) (S-28n ほか 2 行)・src/services/simulator/tree/tree-last-one.ts:ownAnnulOut (S-28n ほか 2 行)・src/services/simulator/tree/tree-last-one.ts:markOwnBack (S-28n ほか 2 行)・src/services/simulator/tree/tree-model.ts:TreeBox (S-28n ほか 2 行) ほか 20 |
+| D6 | ○ | src/services/simulator/tree/tree-strip-fold.ts:(頭) | src/services/simulator/tree/tree-last-one.ts:(頭) (S-28n ほか 2 行)・src/services/simulator/tree/tree-last-one.ts:ownAnnulOut (S-28n ほか 2 行)・src/services/simulator/tree/tree-last-one.ts:markOwnBack (S-28n ほか 2 行)・src/services/simulator/tree/tree-model.ts:TreeBox (S-28n ほか 2 行) ほか 20 |
 | D7 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:on (S-142t ほか 1 行)・src/services/simulator/tree/tree-ideal-first.ts:routeMemo (S-142t ほか 1 行)・src/services/simulator/tree/tree-ideal-hide.ts:v (S-142t ほか 1 行)・src/services/simulator/tree/tree-ideal-line.ts:r (S-142t ほか 1 行) ほか 2 |
 | D8 | ○ | src/services/simulator/tree/tree-fold-frac-chaos.ts:fracChaosFolds | — |
 | D9 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:k (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:g (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:fracChaosFolds (S-28h ほか 4 行) ほか 23 |
-| D10 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:k (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:g (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:fracChaosFolds (S-28h ほか 4 行) ほか 23 |
+| D10 | ○ | src/services/simulator/tree/tree-fold-frac-chaos.ts:oddCol・src/services/simulator/tree/tree-ideal-hide.ts:hiddenRaw | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:k (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:g (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:fracChaosFolds (S-28h ほか 4 行) ほか 23 |
 | D11 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:k (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:g (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:fracChaosFolds (S-28h ほか 4 行) ほか 23 |
 | D12 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:on (S-142t ほか 1 行)・src/services/simulator/tree/tree-ideal-first.ts:routeMemo (S-142t ほか 1 行)・src/services/simulator/tree/tree-ideal-hide.ts:v (S-142t ほか 1 行)・src/services/simulator/tree/tree-ideal-line.ts:r (S-142t ほか 1 行) ほか 1 |
 | D13 | ○ | — | src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28h ほか 4 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:(頭) (S-28i ほか 7 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:ownDown (S-28i ほか 7 行)・src/services/simulator/tree/tree-fold-frac-chaos.ts:k (S-28h ほか 4 行) ほか 48 |
@@ -71,8 +71,8 @@
 | E2 | 口 | — | — |
 | E3 | ○ | — | src/views/simulator/tree/TreeGoalPage.vue:<template> (S-10d ほか 1 行) |
 | E4 | ○ | — | src/views/simulator/tree/TreeGoalPage.vue:<template> (S-10d ほか 1 行) |
-| F0 | 口 | — | — |
-| F1 | 口 | — | — |
+| F0 | 口 | src/views/simulator/tree/SimTreePage.vue:viewWidth | — |
+| F1 | 口 | src/views/simulator/tree/TreeMergeLayer.vue:COLOR | — |
 | F2 | ○ | src/utils/phone-pc-view.ts:(頭)・src/views/simulator/phone/phone-goal-steps.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/WebApp.vue:fitZoom | — |
 | F3 | ○ | src/views/craft-stage/StageSettings.vue:TO_SIM_ON・src/views/simulator/phone/phone-goal-steps.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:PHONE_GOAL | — |
 | F4 | ○ | src/views/simulator/StageRecipesPage.vue:viewWidth・src/views/simulator/tree/TreeRecipeBar.vue:props | — |
@@ -89,4 +89,4 @@
 | H5 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/services/simulator/tree/tree-frac-pick.ts:junkKeyOf (S-41 ほか 5 行)・src/services/simulator/tree/tree-frame.ts:rs (S-65b ほか 3 行)・src/services/simulator/tree/tree-frame.ts:ocs (S-65b ほか 3 行)・src/services/simulator/tree/tree-frame.ts:exFloored (S-65b ほか 3 行) ほか 46 |
 | H6 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
 | H7 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES・src/views/simulator/tree/tree-names.ts:title | scripts/_tree-clash-probe.test.ts:(頭) (S-33e2 ほか 10 行)・src/components/for-share/item/stage-item-row-tag.ts:RowTag (S-33g ほか 7 行)・src/services/simulator/tree/tree-ess-clash-arrive.ts:(頭) (S-33e2 ほか 10 行)・src/services/simulator/tree/tree-ess-clash-carry.ts:(頭) (S-33e2 ほか 10 行) ほか 105 |
-| H8 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES・src/views/simulator/tree/tree-names.ts:title | src/components/for-share/item/stage-item-row-tag.ts:RowTag (S-65c ほか 18 行)・src/services/simulator/tree/tree-band.ts:(頭) (S-65c ほか 18 行)・src/services/simulator/tree/tree-band.ts:bandGroup (S-65c ほか 18 行)・src/services/simulator/tree/tree-band.ts:bandsTogether (S-65c ほか 18 行) ほか 102 |
+| H8 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES・src/views/simulator/tree/tree-names.ts:title | src/components/for-share/item/stage-item-row-tag.ts:RowTag (S-65c ほか 20 行)・src/services/simulator/tree/tree-band.ts:(頭) (S-65c ほか 20 行)・src/services/simulator/tree/tree-band.ts:bandGroup (S-65c ほか 20 行)・src/services/simulator/tree/tree-band.ts:bandsTogether (S-65c ほか 20 行) ほか 102 |

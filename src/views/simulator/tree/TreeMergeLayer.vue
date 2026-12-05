@@ -9,7 +9,7 @@ import type { MergeLine } from "./tree-merge";
 
 const props = defineProps<{ lines: readonly MergeLine[]; paths: ReadonlyMap<string, string>; hover: string | null; /** 選んだ箱 (窓を開いている箱) */ sel: string | null }>();
 const emit = defineEmits<{ hover: [id: string | null] }>();
-/** 乗せた時だけつながる線を光らせ、ほかは少し暗く。乗せていない時は全部普段の色 (統合の線もいつも光らせない。S-85b、10-28 夜オーナー「真ん中とか枠にホバーしたら繋がってる線のみライトアップしてくれ」) */
+/** 乗せた時だけつながる線を光らせ、ほかは少し暗く。乗せていない時は全部普段の色 (統合の線もいつも光らせない。view F1、10-28 夜オーナー「真ん中とか枠にホバーしたら繋がってる線のみライトアップしてくれ」) */
 // スイッチ treeLinesOnHover (S-145・S-146、11-12): 同じ枠への線 (統合・当たりの ↩・まとめた箱) は緑、いつも出す線は無し、乗せた箱が出元か行き先の線だけ (前後 1 枠)
 const COLOR = { fwd: "#6fd08c", back: "#5fd0e0", join: "#6fd08c" } as const;
 

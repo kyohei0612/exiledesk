@@ -52,8 +52,8 @@ export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Ma
   }
   return out;
 }
-/** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (S-27h) */
-// (S-33e3 ④) 名前の行は外れの色 (オレンジ) にし、「消えてもいい」は名前の後ろの小さい印 (after) に (名前は替えない。スイッチ simFamily は 12-03 に片付け)
+/** 「消えてもいい」の小札 (名前は替えない)。手の窓 (tree-gone-tags) も同じ物 (box B6) */
+// (box B6) 名前の行は外れの色 (オレンジ) にし、「消えてもいい」は名前の後ろの小さい印 (after) に (名前は替えない。スイッチ simFamily は 12-03 に片付け)
 export const goneTag = (mt: string, why?: string): RowTag => {
   const title = why ?? tr(`この手で消えてもいい MOD: ${mt}`, `May be removed by this craft: ${mt}`);
   return { text: mt, tone: "bad", replace: true, title, after: { text: tr("消えてもいい", "May go"), rgb: "252,211,77", title } };
@@ -69,7 +69,7 @@ export function namedText(d: PatchData, doc: TreeDoc, m: StageMod, it?: StageIte
   return e.claimed ? useTree().aimShort(eleShown(e.aim)) : eleAnyText(useTree().aimShort({ modId: e.aim.modId, tier: e.aim.tier }));
 }
 /**
- * (S-82c) ツリーは見本の品の乱数の MOD を見ない (11-28 オーナー「そもそも乱数でみないからそこはMOD名が出る余地が無いのでは」):
+ * (view C7) ツリーは見本の品の乱数の MOD を見ない (11-28 オーナー「そもそも乱数でみないからそこはMOD名が出る余地が無いのでは」):
  * 外れ MOD の札の説明は「狙い MOD 以外の MOD」(なぜ外れかの一言 why だけ) で、見本の乱数の MOD の文を出さない (オーナー「オススメ分は狙いMOD以外のMOD」)
  */
 export const missWhy = (why?: [string, string]): string =>
@@ -269,7 +269,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     if (isAimMod(m, bad, o)) return cell(m, "unwanted");
     // 8 (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は元のエッセンスの MOD と同じ色
     if (m.convertedBy === "flux" && !!craftedKindOf(d, m) && essChaosHitOn()) return cell(m, "fluxed");
-    // 9 外れの式に当たる行 (S-82c: 乱数でたまたま完成形の狙いを満たす MOD も ☑ が無ければ外れ): 上 6 つの種類を rowVerdictOf が見分ける (表の列「ふつうの箱」)
+    // 9 外れの式に当たる行 (view C7: 乱数でたまたま完成形の狙いを満たす MOD も ☑ が無ければ外れ): 上 6 つの種類を rowVerdictOf が見分ける (表の列「ふつうの箱」)
     if (isMissMod(m, miss, it)) return missTag(d, doc, m, missWhy(), { it, at, marks: pam });
     // 10 ほか = その箱の当たりに数える行 (札なし)
     return cell(m, "hit");
@@ -279,13 +279,13 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
 }
 /** 低ティア MOD の行の色 (r,g,b) = 薄い紫 (S-33g ④、オーナー 11-28「紫で」、6 案の E) */
 const LOW_RGB = "205,182,245";
-/** (S-33e3) 同じ系統の外れの訳 (乗せた時の説明) */
+/** (box B3) 同じ系統の外れの訳 (乗せた時の説明) */
 export const familyWhy = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem, at?: string): string => {
   const f = chosenFamilyOf(d, doc, m, at), a = f ? chosenFamilies(d, doc, at).get(f) : undefined, g = a ? useTree().aimShort(eleShown(a)) : "", mt = namedText(d, doc, m, it);
   return tr(`選んだ狙い ${g} と同じ系統の MOD (数えは外れ MOD): ${mt}`, `Same group as the chosen target ${g} (counts as a miss): ${mt}`);
 };
-/** (S-33e3) 同じ系統の外れの行の札 = 名前のまま、後ろに小さく「同じ系統」(S-33e2 の「打てない」の箱の札と同じ形) */
-// (S-33e3 ④) 名前は外れの色 (オレンジ)、「同じ系統」は名前の後ろの小さい印
+/** (box B3) 同じ系統の外れの行の札 = 名前のまま、後ろに小さく「同じ系統」(S-33e2 の「打てない」の箱の札と同じ形) */
+// (box B3) 名前は外れの色 (オレンジ)、「同じ系統」は名前の後ろの小さい印
 export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageItem, at?: string): RowTag => { const title = familyWhy(d, doc, m, it, at); return { text: namedText(d, doc, m, it), tone: "bad", replace: true, title, after: { text: tr("同じ系統", "Same group"), rgb: "252,211,77", title } }; };
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
 export const clashTag = (ess: string, it: StageItem, own: boolean, m?: StageMod): RowTag => {

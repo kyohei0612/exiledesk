@@ -88,7 +88,7 @@ function endRename(v: string): void {
   renaming.value = false;
   if (!v.trim()) return;
   if (currentTreeRecipe.value) renameTreeRecipe(currentTreeRecipe.value.id, v);
-  else { const d = t.doc.value; withRoom(() => { saveTreeRecipe(v, d); track("tree-recipe:save"); void nextTick(() => { savedNow.value = true; }); }); } // 15 個ある時は 1 つ消してから (S-101b ①)。✓ は保存のボタンと同じ (S-101d)
+  else { const d = t.doc.value; withRoom(() => { saveTreeRecipe(v, d); track("tree-recipe:save"); void nextTick(() => { savedNow.value = true; }); }); } // 15 個ある時は 1 つ消してから (S-101b ①)。✓ は保存のボタンと同じ (recipe D9)
 }
 /**
  * (recipe A8) 保存: 開いているレシピがあれば上書き (名前は聞かない)。まだ名前が無ければ名前の窓 (欄には最初からベースの名前と日時、そのまま「保存」でその名前。

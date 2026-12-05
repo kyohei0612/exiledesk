@@ -1,13 +1,13 @@
 /**
  * tree-last-one.ts — 消去の結果の箱の戻り方 (スイッチ annulBack、S-28n・S-51d)。
- * 前の「消去の一番下の段は自動で戻さない」(S-28m、スイッチ lastOneHand) は撤回して消した (11-28)。
+ * 前の「消去の一番下の段は自動で戻さない」(スイッチ lastOneHand、end D12 の前の形) は撤回して消した (11-28)。
  */
 import { flag, type Flag } from "../../../web/release-flags";
 import { effectOf } from "./tree-hands";
 import type { TreeDoc } from "./tree-model";
 
 /**
- * (スイッチ annulBack、S-28m の撤回・S-51d) 消去の一番下の段も前のように自動の ↩ で戻す (オーナー 11-28「消去は前の仕様に戻して欲しいかも。自動で最後の一手までも戻すやり方」)。
+ * (スイッチ annulBack、end D12・D4) 消去の一番下の段も前のように自動の ↩ で戻す (オーナー 11-28「消去は前の仕様に戻して欲しいかも。自動で最後の一手までも戻すやり方」)。
  * 人が置いた手は残す (「1アやな、他も変えるとループするし変えたら」)
  */
 export const annulBackOn = (): boolean => flag("annulBack" as Flag);

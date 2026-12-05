@@ -17,7 +17,7 @@ const props = defineProps<{ lanes: Lane[]; /** 木の送り (縦) */ ty: number;
 const size = computed(() => laneSize(props.k));
 const bandW = computed(() => laneBandW(props.lanes.map((l) => l.text), props.k));
 /**
- * 出す札: 上から順に、前に出した札と重なる札は飛ばす (11-10 オーナー「どのスマホや画面でもいけるようにしたいけどわざわざその型にあわせてやるんじゃなくて」、S-147f2)。
+ * 出す札: 上から順に、前に出した札と重なる札は飛ばす (11-10 オーナー「どのスマホや画面でもいけるようにしたいけどわざわざその型にあわせてやるんじゃなくて」、layout H2)。
  * 字は最小 12px より小さくしないので、縮めて段の間が字の高さより狭くなると重なっていた (縦の短いスマホの全体図など)。画面の大きさでは分けず、間 (段の間 × 倍率) だけを見る
  */
 const shown = computed(() => {

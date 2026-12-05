@@ -19,7 +19,7 @@ const view = computed(() => props.view);
  * ミニマップは既定で開き、道具のボタンで出し入れ。閉じたかはこのブラウザに覚える (layout I20、11-08 オーナー「ミニマップデフォでONでいいよあそこなんかさみしいし」。前は 10-26 夜の既定で閉じ)。
  * 鍵は新しい名前 (前の鍵 minimap2 に残った「閉じた」を引き継がず、誰でも一度は開いた形から。11-08 オーナー「ミニマップデフォで表示して」)
  */
-/** (S-78f2b、スイッチ mapBelow) 鍵を minimap5 に替え、前に開いた覚え (minimap4 の "1") を引き継がず誰でも閉じた形から。開け閉めはまた覚える (11-28 オーナー「ミニマップはデフォは閉じるで」) */
+/** (view A3、スイッチ mapBelow) 鍵を minimap5 に替え、前に開いた覚え (minimap4 の "1") を引き継がず誰でも閉じた形から。開け閉めはまた覚える (11-28 オーナー「ミニマップはデフォは閉じるで」) */
 const MAP_KEY = "exiledesk.tree.minimap5";
 const showMap = ref((() => { try { const v = localStorage.getItem(MAP_KEY); return v === "1"; } catch { return false; } })());
 watch(showMap, (v) => { try { localStorage.setItem(MAP_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても使える */ } });

@@ -234,7 +234,7 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
   // (S-33n9、洗いの K9) エッセンス / 合金でないネームド (置き石・足した狙いなど) が消えた枝は、その MOD の名前で「(<名前>が消えた)」(ネームドは「外れ」と書かない = 決め 2)
   const plainGone = namedGoneOf(k) && !goneAlloy(b) ? goneNamedPlain(b) : [];
   const base1 = !namedGoneOf(k) ? base0 : goneAlloy(b) ? tr(`${base0} (合金の MOD が消えた)`, `${base0} (alloy mod removed)`) : plainGone.length ? tr(`${base0} (${plainGone.map((m) => modShort(modText(m))).join("・")}が消えた)`, `${base0} (${plainGone.map((m) => modShort(modText(m))).join(", ")} removed)`) : tr(`${base0} (エッセンスの MOD が消えた)`, `${base0} (essence mod removed)`);
-  // 偶然付いた狙いの箱 (S-21b、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
+  // 偶然付いた狙いの箱 (hand C6、鍵 o:): 「<種類> · 狙いが付いた」(狙いの名前は長く題の札で切れたので出さない。どの狙いかはカードの狙いの行で分かる)
   // 外れの付き方で分けた枝 (鍵 w:、S-60e2): 題が「外れが消えた」なら付き方の形「外れ (エッセンス・合金) が消えた」に置き換え、ほかは付き方を添える (言葉を重ねない)
   // 木の手のエッセンス / 合金で付いた MOD は名前の印 (hand G2) なので「外れ (エッセンス・合金) が付いた」に数えない (鍵 w: は打つ前の印で数えるので、付けた 1 つを言葉から引く)
   const crafted = !!ph && !!s.data.value && essenceModsOf(s.data.value, ph.currency).length > 0;
@@ -247,8 +247,8 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
   // 削減の手で外れの順位で分けた箱 (S-65b): 順位の鍵があればいつも付ける
   // 削減の手前の箱 (S-65c): 外れの MOD レベルの組はいつも付ける
   const lk = lvPart(k), rk = k && b.parent ? (lk ? lvLabel(lk) : null) ?? rankLabel(k) ?? swapLabel(b, aimShort) : null;
-  // 全部消えてよい消去の結果は中身ごとの箱 (S-28d): 2 つ以上並ぶ時だけ残った外れの数を付ける。鍵 c: は今は作らない (11-04 から s:) が、組み直さずに開く古い保存の写し (recipe C3) には残るので消さない
-  // 残したい MOD の消去の「狙いが消えた」(S-28e) も同じ鍵: 同じ種類の箱が 2 つ以上並ぶ時だけ
+  // 全部消えてよい消去の結果は中身ごとの箱 (hand D16): 2 つ以上並ぶ時だけ残った外れの数を付ける。鍵 c: は今は作らない (11-04 から s:) が、組み直さずに開く古い保存の写し (recipe C3) には残るので消さない
+  // 残したい MOD の消去の「狙いが消えた」(hand D16) も同じ鍵: 同じ種類の箱が 2 つ以上並ぶ時だけ
   if (isStripKey(k) && b.parent && (doc0.boxes[b.parent]?.outs ?? []).filter((o) => doc0.boxes[o]?.out === b.out).length > 1) { const [ja, en] = stripKeyLabel(k); return tr(`${base} (${ja})`, `${base} (${en})`); }
   // 側 (S-65 の「プレフィックス → サフィックス」など、S-21 の形の付け足し) は題に付けない (11-11 オーナー「プレフィックスサフィックとかの頭はいらんな」)。側はカードの外れの行で分かる
   return rk ? tr(`${base} (${rk[0]})`, `${base} (${rk[1]})`) : base;
@@ -260,7 +260,7 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
 export const sureFracText = (): string => `×${FRACTURE_POOL} = ${Math.round(100 / FRACTURE_POOL)}%`;
 /**
  * フラクチャーの始め方 (a) / (b) の見出しと説明 (シミュの始め方の窓 TreeStartAsk、S-13)。文を持つのはここ 1 か所
- * (デイリーの始め方 DailyFracPick も同じ物を使う、D-37j)。白の無いベース (E-18c) は白と言わず「MOD なしのレア」(S-13c)
+ * (デイリーの始め方 DailyFracPick も同じ物を使う、D-37j)。白の無いベース (E-18c) は白と言わず「MOD なしのレア」(start F7)
  */
 export const startFromWords = (): Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> => { const x = sureFracText(), b = startBaseWords(); return [
   { k: "fractured", title: ["(a) フラクチャー済みから", "(a) From fractured"], sub: ["選んだ MOD が ✦ で付いたレアから始める (フラクチャーの費用は無し)", "Start from a rare with the chosen mod fractured (no fracture cost)"] },
@@ -268,10 +268,10 @@ export const startFromWords = (): Array<{ k: StartFrom; title: [string, string];
 ]; };
 /**
  * 木のベースが白・マジックの無いベースか (E-18c の 21 個、`startRarityOf` が rare。新品は MOD なしのレアから)。
- * 始め方の窓 (S-13c)・デイリーの始め方・取引所の白の札 (use-tree-search) が聞く 1 か所
+ * 始め方の窓 (start F7)・デイリーの始め方・取引所の白の札 (use-tree-search) が聞く 1 か所
  */
 export const noWhiteBase = computed(() => !!baseItem.value && startRarityOf(baseItem.value.base, baseItem.value.cls.category) === "rare");
-/** 始まりの品の言い方 (白ベース / 白の無いベースは MOD なしのレア、S-13c) */
+/** 始まりの品の言い方 (白ベース / 白の無いベースは MOD なしのレア、start F7) */
 export const startBaseWords = (): [string, string] => (noWhiteBase.value ? ["MOD なしのレア", "a rare with no mods"] : ["白 (ノーマル) のベース", "a white (normal) base"]);
 /** 値段のキー (カレンシー・お告げ・骨・エッセンス・カタリスト) → 画面の言語の名前 (クラフト台の棚と同じ) */
 export const handName = (key: string): string => nameOfKey(key, baseItem.value);

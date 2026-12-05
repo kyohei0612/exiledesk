@@ -64,7 +64,7 @@ const cardOf = (it: StageItem): StageItem => (s.data.value ? fixedValues(s.data.
 // 削減の手前の枠の印 (比べる相手・▼＝▲、S-65c ⑧) は持った手の札で替えた後にも同じ作りで付け直す (替える所が「比べる相手」を消し、外れ MOD の札を印の無い札で上書きしていた。11-10 オーナー「ここでもリンクさせてくれ」)
 const rowTags = (it: StageItem | null) => { if (!s.data.value || !it) return null; const c = cardFor(s.data.value, t.doc.value, props.boxId, it); return lvRowTags(s.data.value, t.doc.value, props.boxId, c.item, removeTags(c.item, c.tags)); };
 /**
- * 残したい MOD を選ぶ手を持った時のカードの札 (☑ を変えるとすぐ変わる。10-27 夜オーナー、スイッチ heldTags)。作りは tree-gone-tags (S-27h、スイッチ goneTag = ☑ の無い候補は名前 + 「消えてもいい」)。
+ * 残したい MOD を選ぶ手を持った時のカードの札 (☑ を変えるとすぐ変わる。10-27 夜オーナー、スイッチ heldTags)。作りは tree-gone-tags (box B6・B9、スイッチ goneTag = ☑ の無い候補は名前 + 「消えてもいい」)。
  * ☑ した完成形の狙いは前の手で外れでも狙いに戻る (結果の箱の判定 nextAimed と同じ)。替えるのは消えうる候補の MOD だけ (光のお告げなら冒涜だけ、S-27b)
  */
 /** 残したい MOD・消えうる候補の見分け (品の MOD の modId で引く。前の removeTags の keep・cand と同じ) */
@@ -304,7 +304,7 @@ const goneNow = computed((): number => {
   if (!props.current || !h || !k) return 0;
   // 別の手は下を全部消す。同じ手で ☑ を替える時だけ手を決める時と同じ組み替えで数える (S-57)
   const d = toRaw(t.doc.value);
-  // 高貴・カオスの格だけ替えた時も組み替えで数える (無くなる結果の箱の下だけ消える、S-57d)
+  // 高貴・カオスの格だけ替えた時も組み替えで数える (無くなる結果の箱の下だけ消える、box H5)
   const b = d.boxes[props.boxId];
   return sameHand(props.current, h) || (!!b && gradeOnly(d, b, h, hitAims.value)) ? dropCountOf(d, props.boxId, h, k, hitAims.value, null, onlyNow.value) : drawnBelow(d, props.boxId).length;
 });
@@ -370,7 +370,7 @@ function ok(): void {
         <!-- 絵は相場に無く出ないので名前 (「のカタリスト」を省く、10-22 開発版で空の四角が並んだ) -->
         <button v-for="c in TREE_CATALYSTS" :key="c" type="button" data-tree-hand-cat :data-cat="c" class="min-h-7 rounded-md border px-2 text-[12px]" :class="c === held ? 'border-amber-300 bg-amber-500/20 text-amber-100' : 'border-white/10 hover:bg-white/10'" :aria-label="handName(c)" :aria-pressed="c === held" @mouseenter="shelfCardOn($event, c, shelfItem)" @mouseleave="shelfCardOff()" @click="held = c">{{ handName(c).replace(/のカタリスト$| Catalyst$/, "") }}</button>
       </div>
-      <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (hand H6、S-43 は 11-05 に撤回) -->
+      <!-- フラクチャー: デイリーの印の時は確定・オーブ 3 個分 (D-03)、ほかはエンジンの乱数のまま (hand H6。前の決まりは 11-05 に撤回) -->
       <p v-if="isFracture" data-tree-hand-frac-rule class="text-[12px] opacity-70">{{ fracStopNote(s.data.value, t.doc.value, item, hand, onlyNow) ?? (sureFrac ? tr("選んだ MOD が必ず固定される。費用はここまでに使った物全部の 3 倍 (3 回に 1 回成功)", "The chosen mod is always fractured. Costs 3× everything used on this item so far (1 success in 3)") : tr("固定できる MOD のどれか 1 つがゲームと同じ乱数で固定される。印の狙いが ✦ になれば当たり、ほかの MOD なら外れ。オーブは 1 回 1 個", "One of the mods that can be fractured is picked at random, as in the game. The marked mod becomes a hit; any other mod is a miss. 1 orb per use")) }}</p>
       <!-- 足す手: 当たりの箱にする狙いをチェック (複数可)。チェックした MOD ごとに当たり、どれも付かなければ外れ、0 個 = 狙い無し (10-25 オーナー) -->
       <TreeDivinePick v-if="divOn && item" :item="item" :aims="t.goals.value" :targets="divTargets" :fore-reset="divReset" :problem="problem" :start="(modId, vi) => (item ? divineStart(t.doc.value, boxId, item, { modId, vi }) : null)" @targets="divTargets = $event" @fore-reset="divReset = $event" @decide="ok" @cancel="release()" /> <TreeHeldPick v-if="hand && item" :box-id="boxId" :hand="hand" :item="item" />

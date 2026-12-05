@@ -40,7 +40,7 @@ function goalOnly(data: PatchData, doc: TreeDoc, at: string, before: StageItem, 
 
 /**
  * 止まった人の印のうち、☑ の手を通り止まった時もまだ付いている物の狙い無しの手の箱 (無ければ undefined)。
- * noBox = 形の合う箱が無くて止まった。スイッチ oddStop (S-21b、11-18 オーナー「それは予期せぬでしょりするんじゃなかったの」) の間は、☑ の手を通らなくても
+ * noBox = 形の合う箱が無くて止まった。スイッチ oddStop (hand C6、11-18 オーナー「それは予期せぬでしょりするんじゃなかったの」) の間は、☑ の手を通らなくても
  * 狙い無しの手で偶然付いた狙いを持ったまま形の合う箱が無く止まった人を予期せぬ狙い MOD に数える (前は「狙いが付いた」の箱を足していた)
  */
 export const goalStopAt = (marks: readonly GoalMark[], item: StageItem, noBox = false): string | undefined => goalStopMark(marks, item, noBox)?.box;

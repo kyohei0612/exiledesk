@@ -193,7 +193,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     /** 今までの開く大きさで横が枠に入らない木か (スイッチ treeOpenStartLeft の時だけ見る) */
     const wideAt = (z: number): boolean => late && openBounds().w * z * pageZ.value > f.dimensions.value.width - laneW() - 2 * LEFT_PAD;
     const wide = (l: number): boolean => wideAt(Math.max(l, OPEN_MIN));
-    // スイッチ openHalf (S-147b2、決め 5 = イ): PC はいつも 50% で始める (横に入る木は真ん中、入らない木はスタートを左上へ)。手を決めた後の 50% (S-147h) と同じ大きさ
+    // スイッチ openHalf (layout I1、決め 5 = イ): PC はいつも 50% で始める (横に入る木は真ん中、入らない木はスタートを左上へ)。手を決めた後の 50% (S-147h) と同じ大きさ
     const half = late;
     const place = (l: number): Promise<void> => (half ? startTop(CALM_Z, false, wideAt(CALM_Z)) : wide(l) ? startTop(CALM_Z, false, true) : startTop(Math.max(l, OPEN_MIN)));
     await place(lv);

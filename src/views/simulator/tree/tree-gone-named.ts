@@ -1,6 +1,6 @@
 /**
  * tree-gone-named.ts — 残したい MOD を選ぶ手 (消去・カオスなど) で ☑ を外した名前の MOD を、その手の次の箱で「<MOD 名> + 消えてもいい」で出す
- * (S-33e3 の続き 仮、スイッチ goneNamed。オーナー 12-02)。中身の数え (箱の鍵) は外れのまま、ここは行の札だけ。
+ * (box B10 の続き 仮、スイッチ goneNamed。オーナー 12-02)。中身の数え (箱の鍵) は外れのまま、ここは行の札だけ。
  * ☑ を外した MOD は外れに数えるので、乱数の外れが残った人と同じ箱にまとまり、見本がその人だと「外れ MOD」だけが出て ☑ を外した MOD の行がどこにも無かった。
  * - 見本に ☑ を外した MOD が残っていれば、その行を名前 + 「消えてもいい」(前は名前のまま外れの色だけ = namedMissTag)
  * - 見本で消えていれば、同じ側の「外れ MOD」の行 1 つを ☑ を外した MOD の名前 + 「消えてもいい」で出す (箱の中では外れ 1 つ = どちらが残っても同じ箱)
@@ -21,7 +21,7 @@ import { aimedOfCard } from "../../../services/simulator/tree/tree-judge";
 import { eleClaimedOf } from "../../../services/simulator/tree/tree-keep";
 import { rowVerdictOf, type Scene } from "../../../services/simulator/tree/tree-row-verdict";
 
-/** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (S-33n・S-33e3 ⑨) */
+/** スイッチ goneNamed (読むのはここ 1 か所)。ネームドの例外「☑ を外した」の札 (box B10) */
 export const goneNamedOn = (): boolean => flag("goneNamed");
 
 /** 乱数の外れの行の札 (missTag の最後の形 = 「外れ MOD」の名前、段は出さない) */

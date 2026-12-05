@@ -324,7 +324,7 @@ function relinkSameHand(data: PatchData, d: TreeDoc): void {
     // 下の人の決めは戻り先の同じ道へ移す (end D1、前は消えて手袋 r1 を保存して開き直すと 86 人が止まった)
     if (to) graftDecided(d, id, to);
     clearHand(d, id);
-    // 全部消えてよい消去の結果の箱も中身ごとに分かれているので、ほかの箱と同じくその箱へ (S-28d。前は「形の合う箱へ」= 一人ずつ止まる所へ)
+    // 全部消えてよい消去の結果の箱も中身ごとに分かれているので、ほかの箱と同じくその箱へ (hand D16。前は「形の合う箱へ」= 一人ずつ止まる所へ)
     setBack(d, id, to);
     b.autoBack = true;
     if (!auto) b.handBack = { ...h }; // 自動の消去は控えにしない (tree-judge-link の foldInto と同じ)
@@ -374,7 +374,7 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   const sibOfNew = (k: string): boolean => exact.has(k) && k !== at + tail && strippedTags(tail, k.slice(at.length)).every((x) => knownTag(onPath, x));
   const hit = tries.find((k, i) => onPath.has(k) && (i < 6 || !exact.has(k) || lvSibs.includes(k)) && !((i === 2 || i === 4) && sibOfNew(k)));
   if (hit) return hit;
-  // (スイッチ oddCarry) 偶然付いた狙いの鍵 (`o:`、S-21b) は組み直しで付く段がずれる (消去の続きの 1 段目 / 2 段目)。道の全部の段から o: を外して同じ札の決めとして読む
+  // (スイッチ oddCarry) 偶然付いた狙いの鍵 (`o:`、hand C6) は組み直しで付く段がずれる (消去の続きの 1 段目 / 2 段目)。道の全部の段から o: を外して同じ札の決めとして読む
   // (11-18 オーナー eEn6Yd8f「直してからだすで」: 版が変わって組み直すと、2 段目の o: の箱の下に置いた偉大な高貴・骨・フラクチャー・消去が付かずに消えた)
   {
     const unodd = (k: string): string => k.replace(/;o:[^\];]*/g, "").replace(/\[o:[^\];]*;?/g, "[").replace(/\[\]/g, "");
@@ -385,7 +385,7 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   const gone = /^(.*\[c:[^~\]]*)~[0-9a-z]+(\](?:~\d+)?)$/.exec(tail);
   const loose = gone ? [...onPath].find((k) => k.startsWith(at + gone[1] + "~") && k.endsWith(gone[2]!) && !exact.has(k)) : undefined;
   if (loose) return loose;
-  // 消去の結果の札は 11-04 からほかの手と同じ側の増減の鍵 (`s:<プレ>|<サフィ>`、S-28d の中身の鍵は撤回)。前の保存の `c:` (消した後の数) は、
+  // 消去の結果の札は 11-04 からほかの手と同じ側の増減の鍵 (`s:<プレ>|<サフィ>`、hand D16 の中身の鍵は撤回)。前の保存の `c:` (消した後の数) は、
   // 兄弟の組で親の数をそろえて読む (親の数 = c − 増減が一番多く合う物)
   const side = /^\/(junkGone|lost)\[s:(-?\d+)\|(-?\d+)/.exec(tail);
   if (side) {

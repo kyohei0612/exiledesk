@@ -11,7 +11,7 @@ import { judgeMemo } from "../../../services/simulator/tree/tree-judge";
 /**
  * 同じ枠で手の打てる戻り先の候補 (始まりの箱も入る、分かれ目は入れない)。打てない人がいて外した自動の ↩ の付け直しが、浅い 1 つを選ぶのに使う
  * (S-52b・S-193。人が選ぶ「↩ 戻り先を選ぶ (n 個)」は 11-08 夜に無くした)。
- * 戻せるかは「箱どうし」の判定 (中身が同じ箱だけ、box A0・S-62)、手が打てるかはエンジンの入口 (handProblem = canUse)
+ * 戻せるかは「箱どうし」の判定 (中身が同じ箱だけ、box A0)、手が打てるかはエンジンの入口 (handProblem = canUse)
  */
 export function backChoicesOf(d: PatchData, doc: TreeDoc, id: string): string[] {
   const item = sampleOf(d, doc, id, 1).item;

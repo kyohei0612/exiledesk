@@ -1,5 +1,5 @@
 /**
- * tree-gone-tags.ts — 手の窓で残したい MOD を選ぶ手 (消去・カオスなど) を持った時のカードの札 (S-27h。TreeHandShelf の removeTags から分けた)。
+ * tree-gone-tags.ts — 手の窓で残したい MOD を選ぶ手 (消去・カオスなど) を持った時のカードの札 (box B6。TreeHandShelf の removeTags から分けた)。
  * オーナー 11-27「消去のハズレMOD表記がおかしいからな　あそこは消えるMODって表記に変えるべき　カレンシーもった時」
  * 「残したいMODをチェック付けなかったら消えるMODとしてUIにはまず表示する。MODが１つならそもそもチェックがつかないのでカオス持った瞬間その１MODは消えるMODとしてここでは表示される」
  * 「ハズレＭＯＤも消えるＭＯＤになるよね？…ＭＯＤの横に消えてもいいＭＯＤってやった方が分かりやすいかな？」。
@@ -29,7 +29,7 @@ export function heldTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<st
   // パーフェクトエッセンスもほかの消える手と同じ (例外なし、S-33n5 ①・⑦ R3)
   if (!(light || k.ask || k.n === 1)) return tags;
   const out = new Map(tags), scene = light ? "light" : k.ask ? "held" : "lone";
-  // ネームド / ネームレスは表 1 枚 (S-33n9)。ネームレス (乱数で付いた外れ) は ☑ が無くても「外れ MOD」のまま (S-27h2、11-28 オーナー「ハズレMODの中身はハズレMODのはず」)
+  // ネームド / ネームレスは表 1 枚 (S-33n9)。ネームレス (乱数で付いた外れ) は ☑ が無くても「外れ MOD」のまま (box C7、11-28 オーナー「ハズレMODの中身はハズレMODのはず」)
   for (const m of [...it.prefixes, ...it.suffixes]) {
     if (m.fractured || m.unrevealed || !k.cand(m)) continue; // 未発現の枠は元の文のまま (木の箱のカード treeRowTags と同じ。11-21 オーナー「今のルール通りで」)
     // ☑ した候補は表の答え (ネームドは印ありのふつうの表示、ネームレスは箱の札のまま)。「いずれか」が取った元素耐性は ☑ しても「いずれかの元素耐性 (幅)」の札のまま (S-10h2 ④)。

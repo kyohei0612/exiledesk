@@ -59,7 +59,7 @@ function pathEssAims(data: PatchData, doc: TreeDoc, at: string): Aim[] {
   }
   return [...out.values()];
 }
-/** 選んだ狙いそのもの (段を満たす同じ MOD) の外れの式。これに当たらない MOD がネームドの aim (tree-mod-kind の modKindOf。☑ の無い狙いの MOD は今どおり外れ MOD、S-82c) */
+/** 選んだ狙いそのもの (段を満たす同じ MOD) の外れの式。これに当たらない MOD がネームドの aim (tree-mod-kind の modKindOf。☑ の無い狙いの MOD は今どおり外れ MOD、hand C0) */
 export const chosenMiss = (data: PatchData, doc: TreeDoc): MissAims => onceHeld(CHOSEN, doc, () => missAims(data, chosenAimList(data, doc)));
 /** 品の MOD m が名前を出す系統 (エッセンスの同系統・「いずれか」の系統、chosenFamilies) なら、その系統 (無ければ null)。at = 箱 id (その箱までの道のエッセンスだけで見る。無ければ木の全部) */
 export function chosenFamilyOf(data: PatchData, doc: TreeDoc, m: StageMod, at?: string): string | null {

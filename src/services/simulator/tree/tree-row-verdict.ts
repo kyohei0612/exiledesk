@@ -55,7 +55,7 @@ export function rowVerdictOf(ctx: RowCtx, m: StageMod): RowVerdict {
   const scene: Scene = m.fractured ? "fixed" : ctx.scene;
   if (m.unrevealed) return { kind: "veiled", why: "veiled", mark: false, cls: "veiled", scene, cell: cellOf("veiled", scene) };
   const k = modKindOf(ctx.data, ctx.doc, m, ctx.it, ctx.at);
-  const named = k.kind === "named"; // 同じ系統も名前で出す (S-33e3。スイッチ simFamily は 12-03 に片付け)
+  const named = k.kind === "named"; // 同じ系統も名前で出す (box B3。スイッチ simFamily は 12-03 に片付け)
   if (!named) return { kind: "nameless", why: k.why, mark: false, cls: "nameless", scene, cell: cellOf("nameless", scene) };
   const mark = scene === "held" || scene === "lone" ? !!ctx.kept?.(m) : !!ctx.marks && !!ctx.it && !isMissMod(m, markMissOf(ctx.data, ctx.doc, ctx.marks), ctx.it);
   const cls: RowClass = k.why === "lowTier" ? "lowTier" : mark ? "marked" : k.why === "family" ? "family" : "unmarked";

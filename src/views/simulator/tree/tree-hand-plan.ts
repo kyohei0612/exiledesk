@@ -271,7 +271,7 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   // 数え直す間はこの箱に手を置いた形で (枠の代表の品は枠の削減の手 = frameHandOf で作る。手を置く前だと枠の見本が作れず一覧が空 = 手の種類の既定になり、
   // 未発現 + 左側の抹消 + 削減の狙い無しが「打った後」1 箱、既定は札の無い当たりの箱になった = 11-11 枝のフルチェック)
   if (data && syncBeforeHand(data, d, at, h) && only) { const ab = d.boxes[at]!, was = ab.hand; ab.hand = h; only = onlyOf(data, d, at, h, null, aims); ab.hand = was; }
-  // 格だけ替えた (S-57d・S-57d2) か = 下の手を残す替え。残した下は最後に新しい下限で数え直す (スイッチ gradeKeepAll)
+  // 格だけ替えた (box H5) か = 下の手を残す替え。残した下は最後に新しい下限で数え直す (スイッチ gradeKeepAll)
   const graded = !!d.boxes[at]?.hand && gradeOnly(d, d.boxes[at]!, h, aims);
   setHand(d, at, h, kind, aims, only, undefined, holdsAimOf(d, at));
   if (data) fillMissOuts(data, d, at);

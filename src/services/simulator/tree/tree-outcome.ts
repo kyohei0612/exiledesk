@@ -1,7 +1,7 @@
 /**
  * tree-outcome.ts — 箱の手の結果の分け方 (回す tree-run・見本 tree-sample・精査 tree-check・配置 tree-frame・台本で同じ物を呼ぶ。2026-10-27 tree-sample.ts から分けた)。
  * ☑ の無い MOD は外れ MOD (メモ feedback-unchecked-is-junk)、消去の残したい MOD (Hand.keep) もここ。打った前後の比べはエンジンの入口 (outcomeOf の aimDiff)。
- * 分け方は handOutcome の 1 本 (G-1 S-1、11-07): 箱の結果は boxOutcomeOf、手を置く時に起こりうる結果の箱 (possibleOutsOf) は列挙した枝を handOutcome に通して集めるだけ
+ * 分け方は handOutcome の 1 本 (hand B0、11-07): 箱の結果は boxOutcomeOf、手を置く時に起こりうる結果の箱 (possibleOutsOf) は列挙した枝を handOutcome に通して集めるだけ
  */
 import { ANY_ELE_FAMILIES, applyCurrency, mulberry32, unrevealedOf, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
@@ -187,7 +187,7 @@ function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined,
   if (beforeOn) beforeMemo = { k, v };
   return v;
 }
-/** 外れ・打った後・狙いが消えたに次の MOD 群の鍵を足す (S-65b の総則)。残したい MOD の消去は中身の鍵 (S-28e)、印の無い乱数のフラクチャーは S-41 の鍵のまま、当たりは ☑ の札 */
+/** 外れ・打った後・狙いが消えたに次の MOD 群の鍵を足す (S-65b の総則)。残したい MOD の消去は中身の鍵 (hand D0)、印の無い乱数のフラクチャーは S-41 の鍵のまま、当たりは ☑ の札 */
 function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, oc: T, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, eg?: string): T {
   if ((oc.out === "hit" && (oc as { hits?: readonly Aim[] }).hits?.length !== 0) || fracFree(doc, h)) return oc;
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
@@ -302,7 +302,7 @@ function boxOutcomeRaw(data: PatchData, doc: TreeDoc, h: Hand | null | undefined
   if (!key || effectOf(key) === "essence" || effectOf(key) === "fracture") return outcomeOf(data, before, after, aims, key);
   // 消去 (hand-table A9 全部消えてよい・hand-table A10 残したい MOD・hand-table A12 側のお告げ)
   // 消去の残したい MOD (10-27 オーナー): ☑ があればその MOD だけで消えた / 外れが消えたを分ける (ほかは外れ MOD)。全部消えてよい ([]) は狙い無しで数える = 外れが消えた 1 つ
-  // (前は全部消えてよいだけ別の道で「外れが消えた」と決め打っていた。消すだけの手なので狙い無しで数えると同じ、G-1 S-1)
+  // (前は全部消えてよいだけ別の道で「外れが消えた」と決め打っていた。消すだけの手なので狙い無しで数えると同じ、hand B0)
   const keep = effectOf(key) === "remove" ? h?.keep : undefined;
   // どれが狙いかは打つ前のアイテムの中身 (付いている完成形の狙い、S-60・S-29)。道で持って着く狙いの数え (heldSets) は使わない (大本 1、R5 で消した)
   // 入れ替える・付ける手 (☑ を選ぶ手) は 消す → 付ける の順 (持っていた狙いが消えたら ☑ が付いても狙いが消えた、エッセンス S-29 と同じ順、S-22b)

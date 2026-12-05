@@ -23,7 +23,7 @@ import { jaTypeName } from "../../../i18n/item-names-ja";
 const emit = defineEmits<{ switched: [] }>();
 /** compact = 木の枠の上の 1 行の帯の中 (SimTreePage、10-26 夜オーナー「1 行で」): 新しいツリー・コピーを道具の列と同じ平たいボタンにし、名前は帯が広い時だけ */
 /** modOnly = 「MOD 一覧」のボタンと窓だけ (帯の送りの外、戻す・白紙の左に置く。1280 未満の窓で送りの奥に隠れた、猿 21 11-16)。noMod = その時はこちらで出さない */
-/** addOnly = 新規・コピーだけ (帯の 1 行目の右端)、noAdd = その時はタブの横に出さない (S-94k2) */
+/** addOnly = 新規・コピーだけ (帯の 1 行目の右端)、noAdd = その時はタブの横に出さない (view B1) */
 /** forge = 「鍛冶場の火」のタブの段 (S-94n): 刻印の番号 + 名前 (無ければ ツリー) とベース。新規 (＋)・コピーは今の動きのまま 5 本まで。slot = 手順の 1〜4 */
 defineProps<{ compact?: boolean; modOnly?: boolean; noMod?: boolean; addOnly?: boolean; noAdd?: boolean; forge?: boolean }>();
 /** (S-94n) 鍛冶場の火の形の時のタブの上限 (オーナー 11-28「おｋ」= 5 本まで。6 本以上ある木は消さず、足す口だけ出さない) */

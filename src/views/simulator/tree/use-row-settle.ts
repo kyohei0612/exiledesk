@@ -1,5 +1,5 @@
 /**
- * use-row-settle.ts — 箱の置き場を、開いた時・手を足した時・消した時・箱の高さが変わった時にいつも掛け直す (位置は木から 1 つの計算 = tree-place の placeTree、S-140・S-149)。
+ * use-row-settle.ts — 箱の置き場を、開いた時・手を足した時・消した時・箱の高さが変わった時にいつも掛け直す (位置は木から 1 つの計算 = tree-place の placeTree、layout A0)。
  * 1 つ戻すの履歴には入れない (並びの微調整だけ)。x は見ない = 手で引っ張った位置は次の並べ直しまでの一時の物。
  * 木は shallowRef なので、動かしたら triggerRef で画面へ知らせる (前は座標だけ変わって画面は前の位置のままだった)。
  * 前の継ぎはぎ (settleRows・centerMerged・整列し直し・slideAll、スイッチ layoutOne の外) は R5 で消した (10-31)

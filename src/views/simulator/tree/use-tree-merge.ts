@@ -151,7 +151,7 @@ export function useTreeMerge(o: {
     const bundled = routeBacks(reqs.filter((r) => !r.flip), bx, sg, { bundle: true });
     for (const [id, p] of back) bundled.set(id, mirrorPath(p));
     // 再挑戦の線は乗せた時に 1 本だけ光るので、ほかの線を避けず 1 本ずつ引く。今の向きで木の中に通り道が無ければ反対の辺から、
-    // どちらも無い時だけ前の道 (束ねて引いた木の外の列)。全部を一緒に引くと先に引いた線に押されて外の列を回り、木を囲む四角になった (S-87c、10-28 深夜オーナー「P１は案①だな」)
+    // どちらも無い時だけ前の道 (束ねて引いた木の外の列)。全部を一緒に引くと先に引いた線に押されて外の列を回り、木を囲む四角になった (layout E7、10-28 深夜オーナー「P１は案①だな」)
     // 再挑戦 (back) も灰の ↩ (fwd) も乗せた時だけ出るので、引き直しでは引かず、乗せて読まれた時にその 1 本だけ引いて覚える (LazyPaths。覚えは箱の配置が変わると
     // 次の draw で捨てる。前は引き直しのたびに 34 本を 1 本 37ms で全部引き、1 回 1.2 秒掛かった。d-a708822d94、12-02。S-145)
     const pending = new Map<string, () => string | undefined>();
@@ -168,7 +168,7 @@ export function useTreeMerge(o: {
       pending.set(r.id, () => {
         const line = lineOf.get(r.id), was = line && mv && line.from !== mv && line.to !== mv ? prev?.get(r.id) : undefined;
         if (was) return was;
-        // まず横の辺の真ん中どうしを最短で (S-87c、10-28 深夜オーナー「枠の横枠空いてるから最短距離で…その枠の真ん中に付ける」)。箱の上の縁へ下ろす足し (backRoute) はしない
+        // まず横の辺の真ん中どうしを最短で (layout E6、10-28 深夜オーナー「枠の横枠空いてるから最短距離で…その枠の真ん中に付ける」)。箱の上の縁へ下ろす足し (backRoute) はしない
         const others = bx.filter((b) => !(b.x === r.from.x && b.y === r.from.y) && !(b.x === r.to.x && b.y === r.to.y));
         const side = sideRoute(r.from, r.to, [...others, ...chipBoxes], X0, X1);
         if (side) return roundPath(side);

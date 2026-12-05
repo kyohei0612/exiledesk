@@ -17,7 +17,7 @@ export const looseKey = (k: string): string => k.replace(/#d\d+\.\d+#c\d+\.\d+#a
  * 外れが消えたは狙い無しの手の結果と同じ扱いで外れの道に入れない (S-28f・sim-rules-hand D16・G-07。前は入れていた)
  */
 export const FAIL_OUTS: ReadonlySet<string> = new Set(["junk", "lost"]);
-/** 失敗の箱か (S-60g の見本 = box-card の runeFirst は失敗の箱だけ) */
+/** 失敗の箱か (box D12 の見本 = box-card の runeFirst は失敗の箱だけ) */
 export const failRuneFreeAt = (doc: TreeDoc, to: string): boolean => FAIL_OUTS.has(doc.boxes[to]?.out ?? "") && !runeHandAt(doc, to);
 /** ルーンを刺す手の箱 (手の鍵 rune:<名前>[@n])。この箱へ入る比べはルーンの組を見る = 刺さった人は刺した後の箱へ移る (飛ばす) */
 export const runeHandAt = (doc: TreeDoc, to: string): boolean => !!doc.boxes[to]?.hand?.currency.startsWith(RUNE_PREFIX);

@@ -137,7 +137,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   if (b.out === "hit") for (const id of bothOf(b.junkKey)) base.add(keyMarkOf(doc, id, b));
   // 狙いが消えた・狙いが付いた の箱は付いた狙いも ☑ (S-27d、ズレ 9)
   if (b.out === "lost") for (const id of gotOf(b.junkKey)) base.add(keyMarkOf(doc, id));
-  // 偶然付いた狙いの箱 (鍵 o:、S-21b) も付いた狙いを ☑ (鍵の札は「いずれか」の番号を持つ)
+  // 偶然付いた狙いの箱 (鍵 o:、hand C6) も付いた狙いを ☑ (鍵の札は「いずれか」の番号を持つ)
   if (ODD_OUTS.has(b.out)) for (const a of oddAimsOf(b.junkKey)) base.add(markOf(doc, a));
   // 木の手のエッセンス / 合金で付けた完成形に無い MOD は、付いた時に名前の印 (カードで名前のまま、hand G2)。外れるのは後の残したい MOD の窓で選ばれなかった時だけ (上の keep)。
   // 11-08 オーナー「エッセンスと合金 一度付けた奴で名前がハズレＭＯＤになるのは残すを選択しなかった場合とかどうかね」
@@ -352,7 +352,7 @@ export interface Judge {
   afterQuality(id: string): boolean;
   /** (S-51d、スイッチ catBack) 箱の見本が全部、カタリスト currency を打ち直しても変わらない (同じ種類で品質が上限) か品質を使い切った (0) か。挟むカタリストを自動の ↩ の邪魔にしない */
   catSkip?(id: string, currency: string): boolean;
-  /** from の代表の品に to の手が打てるか (自動の ↩ の先を選ぶ時。枠の比べ fitsBox は手を見ないまま、S-60c。11-11 骨の発現の後の外れが骨の箱へ戻って打てなかった) */
+  /** from の代表の品に to の手が打てるか (自動の ↩ の先を選ぶ時。枠の比べ fitsBox は手を見ないまま。11-11 骨の発現の後の外れが骨の箱へ戻って打てなかった) */
   playsAt(from: string, to: string): boolean;
   /** 箱どうし: ✦ で固定された狙いの MOD だけが違い、ほかの中身は同じ (スイッチ fracSplit で分けた合流の写し、S-11b) */
   fracOnly(from: string, to: string): boolean;

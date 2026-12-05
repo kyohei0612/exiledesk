@@ -53,7 +53,7 @@ export const onceHeld = <T>(m: WeakMap<TreeDoc, [number, T]>, doc: TreeDoc, make
   m.set(doc, [n, v]);
   return v;
 };
-/** 木の発現で選ぶ手 (と普通の手で足した狙い hand C14) の当たりの札のうち、完成形に無い物 = 置き石 (hand F13。エッセンスの「ブロックに使う」S-33b は 11-07 に撤回 = 置き石は発現だけ)。完成形にあるかはエンジンの sameAimTarget */
+/** 木の発現で選ぶ手 (と普通の手で足した狙い hand C14) の当たりの札のうち、完成形に無い物 = 置き石 (hand F13。エッセンスの「ブロックに使う」は 11-07 に撤回 (今は hand G2) = 置き石は発現だけ)。完成形にあるかはエンジンの sameAimTarget */
 export const placedAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(PLACED, doc, () => placedRaw(data, doc));
 function placedRaw(data: PatchData, doc: TreeDoc): Aim[] {
   const goals = doc.memoAims ?? [];
@@ -105,7 +105,7 @@ export const essenceModsOf = (data: PatchData, key: string | undefined): string[
 /**
  * 木の手で打つエッセンスの MOD のうち完成形に無い物。付いた時から外れ (hand G2、11-07 オーナー「そもそも狙いモッドじゃないエッセンスでしょ例外なくハズレMODと同じ扱いで
  * ハズレMOD エッセンスって表示でいいよ」。前の「途中の狙い」= 道の上で狙いと同じ印は撤回)。使うのはカードの行を「外れ MOD」にせず MOD の文のまま出す所だけ
- * (S-82、11-07 オーナー「つけたエッセンスはそのままカードに表示させよう」。前の札「外れ MOD (エッセンス)」と完成形のカードの「途中で消える」行 S-30d はやめた)
+ * (S-82、11-07 オーナー「つけたエッセンスはそのままカードに表示させよう」。前の札「外れ MOD (エッセンス)」と完成形のカードの「途中で消える」行はやめた (今は hand G2・E25))
  */
 export const midAims = (data: PatchData, doc: TreeDoc): Aim[] => onceHeld(MID, doc, () => midRaw(data, doc));
 function midRaw(data: PatchData, doc: TreeDoc): Aim[] {

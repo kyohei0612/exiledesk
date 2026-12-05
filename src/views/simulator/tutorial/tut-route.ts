@@ -105,7 +105,7 @@ export const DRAFT_WHY: Record<string, Why> = {
     ["狙いが全部揃った。この箱を完成にする (完成は人が押した箱だけ)。押すと、隠れていた外れの箱がまとめて出て「未設定」になる。上の帯の「次へ」で 1 つずつ決める", "All targets are in. Mark this box done (only boxes you mark are done). The hidden miss boxes then all appear as \"unset\"; decide them one by one from the top bar's \"Next\""],
   "cj-dex": (n) => [`${n.mod(CAST)}が付かなかった人。サフィの外れを${n.item(DEX_KEY)}で置き換え、骨を打ち直す下準備にする`, `Runs that missed ${n.mod(CAST)}. Replace the suffix miss with ${n.item(DEX_KEY)} to get ready to desecrate again`],
   "ce-bone": (n) =>
-    // 完成への道の結果もまとめる (idealJoin、S-50g をやめた): 当たりも外れも中身の同じ前の箱へ自動の ↩ (16 段の高貴は要らない、T-21d ⑤)
+    // 完成への道の結果もまとめる (idealJoin、end D1): 当たりも外れも中身の同じ前の箱へ自動の ↩ (16 段の高貴は要らない、T-21d ⑤)
     [`骨をもう一度 (スピリットの箱と同じ手)。外れはエッセンスの前の箱へ、${n.mod(CAST)}が付いた人は前の${n.mod(CAST)}の当たりの箱へ、どちらも中身が同じなので自動で戻る (↩)`, `Desecrate again (same craft as on the Spirit box). Misses go back to the box before the essence, and ${n.mod(CAST)} hits go back to the earlier ${n.mod(CAST)} hit box; both have the same mods, so they return by themselves (↩)`],
   "wl-annul": (n) => [`${n.mod(SPIRIT)}が消えた人は${n.item("annul")}で消して作り直す (どれが消えてもよい)。続きの消去は自動で付き、カオスの前の箱と同じ中身になった人はそこへ戻る (↩)`, `Runs that lost ${n.mod(SPIRIT)} start over with ${n.item("annul")} (anything may go). The next annuls are added for you, and runs that match the box before Chaos go back there (↩)`],
   test: () => ["未設定が 0 になったら「最終チェック」。✓ 合格が出るまで「100 人回す」は押せない", "With nothing left unset, press \"Final check\". \"Run 100\" stays locked until it shows ✓ Passed"],

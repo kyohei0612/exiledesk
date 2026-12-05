@@ -61,7 +61,7 @@ import { phoneGoalSteps } from "../phone/phone-goal-steps"; import { useSideNarr
 const t = useTree();
 const doc = t.doc;
 /**
- * スマホの端末で PC の画面でない間 (view-only の useViewOnly)。木の段でこの時は何も描かない (見るだけの画面 S-94 は撤回して消した、11-29 オーナー)。
+ * スマホの端末で PC の画面でない間 (view-only の useViewOnly)。木の段でこの時は何も描かない (見るだけの画面は撤回して消した (view F0)、11-29 オーナー)。
  * 着くのは要望の頁の裏 (木の頁は隠れて残り、PC の画面が切れる) と、端末を倒した直後に頁の幅を替えるまでの 2 コマ (run F4) だけ。縦持ちは手前の noTreeUnderGuide
  */
 const viewWidth = useViewOnly();
@@ -377,7 +377,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <DataNote v-else-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
         <!-- (S-94k3) 「回している n/100」は割合の札の右 (オーナー 11-29「右に」) -->
         <BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
-        <!-- (S-94k2・S-94k3) 新規・コピー・MOD 一覧・戻す・白紙は 2 行目の最終チェック〜白紙の 1 列の組の右 (中身が変わらない行なので、回しの前後・タブの数で動かない) -->
+        <!-- (view B1) 新規・コピー・MOD 一覧・戻す・白紙は 2 行目の最終チェック〜白紙の 1 列の組の右 (中身が変わらない行なので、回しの前後・タブの数で動かない) -->
         <Teleport defer to="[data-tree-bar-tools-at]">
         <span data-tree-bar-tools class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0"><!-- 背は 2 行目と同じ 26px -->
           <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" add-only @switched="onSwitched" /><TreeTabs mod-only />

@@ -41,7 +41,7 @@ const FROMS = computed(() => startFromWords());
  * 注意書きは見出しの下 (11-16 オーナーが見本 A を選んだ)
  */
 const NOTE_CLS = "break-words rounded border border-amber-400/50 bg-amber-950/40 px-2.5 py-1.5 text-[12px] font-semibold leading-relaxed text-amber-200";
-/** 始まりの品の言い方は tree-names の startBaseWords 1 か所 (白の無いベース E-18c は「MOD なしのレア」、S-13c) */
+/** 始まりの品の言い方は tree-names の startBaseWords 1 か所 (白の無いベース E-18c は「MOD なしのレア」、start F7) */
 const noteText = computed(() => { const [ja, en] = startBaseWords(); return multiWhite.value
   ? tr(`⚠ ✦ が 2 つ以上なので、${ja}から始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)。フラクチャー済みから始めるなら ✦ を 1 つにする`, `⚠ With 2 or more ✦ you start from ${en} and fracture in the tree (a hit if any ✦ is fixed). To start from a fractured item, keep just one ✦`)
   : tr(`⚠ ✦ が 1 つならフラクチャー済みからも始められる。2 つ以上なら${noWhiteBase.value ? " " : ""}${ja}から始め、フラクチャーはツリーの中で打つ (どの ✦ が固定されても当たり)`, `⚠ With one ✦ you can also start from a fractured item. With 2 or more you start from ${en} and fracture in the tree (a hit if any ✦ is fixed)`); });

@@ -227,7 +227,7 @@ export interface TreeDoc {
   droppedOld?: number;
   /** 開いた時に黙って外した木の途中の余った印の数 (要確認の札の箱が手を持つ物、recipe E13。画面には出さず要望に添えるだけ、保存しない) */
   midDropped?: number;
-  /** 前の版の「途中で消える」にしたクラフト MOD (読むだけ。開く時に tree-migrate が完成形から外す、S-30 撤回 11-07) */
+  /** 前の版の「途中で消える」にしたクラフト MOD (読むだけ。開く時に tree-migrate が完成形から外す、11-07 撤回、今は hand E25) */
   wayMods?: Aim[];
   /**
    * エミュの「シミュレーターへ」で来た時の暗黙の値の振り (エミュのアイテムの rollSeed・implicitRoll・implicitFixed)。完成形のアイテムの暗黙をエミュと同じ値で出す
@@ -347,7 +347,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   const hold = (): boolean => holds ?? true;
   const b = d.boxes[id];
   if (!b) return;
-  // 高貴・カオスの格だけ替えた = 同じ結果の箱は下ごと残す (S-57d、スイッチ gradeKeep)。☑ は起こりうる結果で絞る前の物で比べる
+  // 高貴・カオスの格だけ替えた = 同じ結果の箱は下ごと残す (box H5、スイッチ gradeKeep)。☑ は起こりうる結果で絞る前の物で比べる
   const kept = gradeOnly(d, b, hand, aims) ? takeOuts(d, b) : null;
   // カタリストの手はいつも上限まで = 品質を上げた後 1 つ (「何 % まで」は無い、sim-rules-hand E3。保存の古い quality > 0 の手も上限までとして置き直す)
   const outsOf: readonly OutKind[] = OUTS_OF[kind];
@@ -418,7 +418,7 @@ export function clearHand(d: TreeDoc, id: string): void {
 }
 /**
  * 手を替えた・消した箱 id へ同じ手で戻っていた箱 (手の無い箱の自動の ↩ をたどって id に着く、handBack を持つ箱) の控えを直す (S-57)。
- * next = id の新しい手 (null = 消した)。控えが next と同じ手なら残す・grade (格だけの替え、S-57d) なら next へ付け替える・ほかは捨てる
+ * next = id の新しい手 (null = 消した)。控えが next と同じ手なら残す・grade (格だけの替え、box H5) なら next へ付け替える・ほかは捨てる
  * (残ると保存の形 v1 がその箱の手として書き、開き直すと前の手の道が戻った、オーナー 11-23 r/5g98EcH4)。
  * 控えを捨てた ↩ はふつうの自動の ↩ として、手を決めた後の見直し (pruneByContent) が中身で見る。
  * 呼ぶのは人が手を替えた (setHand・同じ手の箱へ戻る applyPick)・消した (clearHandAt) 時。中の組み替えの clearHand (同じ手のまま幹へ移す end D4・S-51d) は呼ばない

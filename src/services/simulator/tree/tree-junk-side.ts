@@ -28,7 +28,7 @@ export function nextKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet
 export const namedGoneOf = (k: string | undefined): boolean => !!k && k.split(";").some((p) => p.startsWith("n:"));
 
 
-/** 全部消えてよい消去の結果の中身の鍵か (S-28d、tree-outcome の stripKeyOf `c:<プレ>|<サフィ>~<印>`) */
+/** 全部消えてよい消去の結果の中身の鍵か (hand D16、tree-outcome の stripKeyOf `c:<プレ>|<サフィ>~<印>`) */
 export const isStripKey = (k: string | undefined): k is string => !!k && k.startsWith("c:");
 /** 消去の結果の箱の題の付け足し: 残った外れの数 (側ごと、エッセンス・冒涜があれば内訳)。例「残り プレ 1 (エッセンス 1)・サフィ 1」 */
 export function stripKeyLabel(key: string): [string, string] {

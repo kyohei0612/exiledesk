@@ -137,7 +137,7 @@ function aimsOfReading(rd: ItemTextReading, mark: boolean): { aims: Aim[]; bad: 
     const tier = Number(m.tier.label.replace(/^T/, ""));
     if (!known.has(`${m.modId}|${tier}`)) { bad.push({ line: m.text, why: tr("完成の MOD の表に無い", "Not in the final-mod table") }); continue; }
     if (aims.some((a) => a.modId === m.modId)) continue;
-    // 枠 (プレ・サフィの数) で削らず、付いている MOD はシミュで作れないので断らず全部 (S-08d・S-08e、11-05 オーナー「シミュに入れたら減らされるんだよな」「ついてるMODそのまま付与しないと」)
+    // 枠 (プレ・サフィの数) で削らず、付いている MOD はシミュで作れないので断らず全部 (start D2、11-05 オーナー「シミュに入れたら減らされるんだよな」「ついてるMODそのまま付与しないと」)
     // 冒涜の MOD はフラクチャーできない (完成形の窓と同じ)。印は付けず狙いだけ
     // 貼った素の値も持つ (完成形のカードにそのまま出す、use-tree の goalItem)
     aims.push({ modId: m.modId, tier, ...(mark && m.fractured && !m.desecrated ? { fractured: true as const } : {}), ...(m.values.length ? { values: [...m.values] } : {}) });

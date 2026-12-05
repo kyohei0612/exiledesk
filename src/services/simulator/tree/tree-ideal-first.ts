@@ -1,6 +1,6 @@
 /**
  * tree-ideal-first.ts — 組む順 2 段の当たりの道と「次へ」の順 (S-142r、スイッチ buildHitsFirst)。
- * 前の S-142i (スイッチ treeIdealFirst、完成を押すまで組んでいる道の横の枝を灰色) は treeTidyOnDone (本番) の下で通らないので 11-16 に消した (整理 ①)。
+ * 前の置き方 (スイッチ treeIdealFirst、完成を押すまで組んでいる道の横の枝を灰色) は treeTidyOnDone (本番) の下で通らないので 11-16 に消した (整理 ①)。
  * 覚えておく物は無く、手の付き方だけで決まる (開き直しても同じ)
  */
 import { bothOf, type TreeBox, type TreeDoc } from "./tree-model";
@@ -26,7 +26,7 @@ function pathRaw(d: TreeDoc): IdealPath | null {
 }
 /**
  * (S-142p ⑥) 描く所 (レーン・1 列・隠す間) の道 = 理想手の道 (idealRoute。消去などの「外れが消えた」もたどる)。スタートの無い木は null。
- * 自動の ↩・幹のまとめ (tree-judge-link) と「次へ」の順は idealPath のまま (前の実験 junkGoneHit は自動の ↩ まで変えて完成率が落ちた = S-50g)。
+ * 自動の ↩・幹のまとめ (tree-judge-link) と「次へ」の順は idealPath のまま (前の実験 junkGoneHit は自動の ↩ まで変えて完成率が落ちた)。
  * 後半の通らない道 (laneMemo・hitsWalk(d, true)) は 12-03 に消した (死蔵の片付け)
  */
 export function lanePath(d: TreeDoc): IdealPath | null {
@@ -46,9 +46,9 @@ export function nextCmp(d: TreeDoc): (a: string, z: string) => number {
   return (a, z) => r(a) - r(z) || d.boxes[a]!.y - d.boxes[z]!.y || d.boxes[a]!.x - d.boxes[z]!.x;
 }
 
-/** 完成への道の結果 (S-50g と同じ当たり・打った後に、通り抜け・分かれ目) */
+/** 完成への道の結果 (end D1 と同じ当たり・打った後に、通り抜け・分かれ目) */
 const HIT_SIDE: ReadonlySet<string> = new Set(["hit", "any", "pass", "branch"]);
-/** 当たりの道に入る結果か (消去などの「外れが消えた」は入れない。実験 junkGoneHit は 11-16 にやめた = S-50g) */
+/** 当たりの道に入る結果か (消去などの「外れが消えた」は入れない。実験 junkGoneHit は 11-16 にやめた) */
 export const onHitSide = (out: string | undefined): boolean => !!out && HIT_SIDE.has(out);
 const RANK = ["hit", "any", "pass", "branch", "lost", "junkGone", "junk", "blocked"];
 
@@ -78,7 +78,7 @@ function hitsWalk(d: TreeDoc, gone = false, part = false): IdealPath {
  * (S-142t、sim-tree.md 有効。スイッチ idealRule は見ず常に効く) 理想手の道を 1 か所で決める (11-21 オーナー「理想手で狙った通りの道はすべて表示するんよ普通。」
  * 「理想手のルールしっかり作らんと非表示になるぞ偉大に見たいに」)。理想手の道 = スタートから狙いどおりの結果だけを辿った箱。
  * 狙いどおり = 当たり・打った後・通り抜け・分かれ目・外れが消えた (消去の狙い)。ただし 2 つ狙いの片方だけ当たり (hand C8 ②) は外れの道。
- * レーン・1 列・理想手だけの表示・畳み・重ね・隠すが全部この組を見る。自動の ↩・幹のまとめ (S-50g) と「次へ」の順は idealPath (当たりの道) のまま
+ * レーン・1 列・理想手だけの表示・畳み・重ね・隠すが全部この組を見る。自動の ↩・幹のまとめ (end D1・D4) と「次へ」の順は idealPath (当たりの道) のまま
  */
 const routeMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath }>();
 /** 画面の木・並べ直しの間 (flowScope) は 1 回の描きで 1 回 (箱ごとに木全体の鍵を作ると 184 箱で 0.75 秒)。ほかは木の形の鍵で覚える */

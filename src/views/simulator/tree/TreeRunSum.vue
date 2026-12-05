@@ -12,7 +12,7 @@ import { computed, nextTick, onUpdated, ref, watch } from "vue";
     「100 人回す」に乗せた時は押せない訳だけを TreeRunBar が出す */
 
 /** halted = 止まった人が出て途中で止めた (何人目)。1 人目の歩き (「1 人目が進んでいる」「飛ばす」) は 12-03 に消した (sim-rules-run C5) */
-const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 帯の 2 行目の右端に寄せた時 (S-94k2): 文は … で切り、ボタンは切らない */ fit?: boolean; /** fit でも左詰めの置き場 (S-94k3、barOne): 回している間の幅の固定を使う (中止が左へ動かない) */ hold?: boolean }>();
+const props = defineProps<{ result: TreeRunResult | null; running: boolean; stuck: [string, number][]; halted?: { box: string; n: number } | null; /** 穴チェックの走行の結果 (費用を出さず人数だけ) */ test?: boolean; /** 中止した時の人数 (S-70e) */ stopped?: number | null; /** 帯の 2 行目の右端に寄せた時 (view B1): 文は … で切り、ボタンは切らない */ fit?: boolean; /** fit でも左詰めの置き場 (S-94k3、barOne): 回している間の幅の固定を使う (中止が左へ動かない) */ hold?: boolean }>();
 const report = defineModel<boolean>("report", { required: true });
 const emit = defineEmits<{ go: [id: string]; stop: [] }>();
 const pct = (r: TreeRunResult): string => `${Math.round((r.finished / (r.n || 1)) * 100)}`;
@@ -23,7 +23,7 @@ const div = (x: number): string => (Number.isFinite(x) ? (x >= 100 ? x.toFixed(0
 /** (S-70e ③) 回している間は文の枠を一番広かった幅より縮めない = 中止が左へ動かない (帯が縮んで中止の所に「+ 新規」が来ていた、要望 fb:8204384024605:24bbe4a1) */
 const hold = ref<HTMLElement | null>(null);
 const holdW = ref(0);
-/* fit (S-94k2) の時は使わない: 右寄せなので中止は右端で動かず、幅を固定すると文が短くなった後に中止が帯の右へはみ出した (1397 → 1472) */
+/* fit (view B1) の時は使わない: 右寄せなので中止は右端で動かず、幅を固定すると文が短くなった後に中止が帯の右へはみ出した (1397 → 1472) */
 const holding = computed(() => props.running && !props.test && (!props.fit || !!props.hold));
 const measure = (): void => { if (!holding.value || !hold.value) return; const w = hold.value.offsetWidth; /* CSS の px (getBoundingClientRect は html の拡大 zoom の分大きく、min-width に入れると増え続けた) */ if (w > holdW.value) holdW.value = w; };
 watch(holding, (on) => { if (!on) holdW.value = 0; else void nextTick(measure); });
@@ -35,7 +35,7 @@ const MINI ="shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-whi
   <span class="flex min-w-0 items-center gap-1.5">
     <!-- 文の枠 (S-70e ③、runHold で回している間は縮めない) -->
     <span ref="hold" data-tree-run-hold class="flex items-center gap-1.5 empty:hidden" :class="[holdW ? '!flex' : '', fit ? 'min-w-0 justify-end' : 'shrink-0']" :style="holdW ? { minWidth: `${holdW}px` } : undefined">
-    <!-- 一番大事な数字なので切らない (縮めるのはレシピの名前、10-22 金の指輪の録画で完成 % が … で切れた)。fit (S-94k2) の時だけ入らない分を … で切る (全文は乗せた時の title) -->
+    <!-- 一番大事な数字なので切らない (縮めるのはレシピの名前、10-22 金の指輪の録画で完成 % が … で切れた)。fit (view B1) の時だけ入らない分を … で切る (全文は乗せた時の title) -->
     <span v-if="result" data-tree-run-sum class="whitespace-nowrap tabular-nums" :class="[result && !running ? '' : 'opacity-70', fit ? 'min-w-0 truncate' : 'shrink-0']" @mouseenter="fit && (($event.currentTarget as HTMLElement).title = ($event.currentTarget as HTMLElement).textContent?.trim() ?? '')">
       <template v-if="halted && halted.n === 1">{{ tr("1 人目が止まったので止めた (止まった箱を直して回し直す)", "Run 1 got stuck, stopped (fix the box and run again)") }}</template>
       <template v-else-if="halted">{{ tr(`${halted.n} 人目で止まったので止めた (止まった箱を直して回し直す)`, `Stopped at run ${halted.n}: a run got stuck (fix the box and run again)`) }}</template>

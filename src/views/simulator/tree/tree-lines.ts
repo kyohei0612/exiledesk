@@ -53,7 +53,7 @@ export function mirrorPath(d: string): string {
 }
 /** 平行に走る線どうしの間 */
 const LANE = 7;
-/** 戻りの線の引き方を揃える (S-87b) */
+/** 戻りの線の引き方を揃える (layout E7) */
 /** 出口の横の線を通す帯 (箱の下 +20〜+34。手の札 +40〜 より上、箱の枠に沿わない高さ) */
 const BAND = [CLEAR_Y, 34] as const;
 /** 跨ぐ形の半径 */
@@ -64,7 +64,7 @@ const HOP = 5;
  * 1 本ずつ、箱の下から帯の中の空いた高さへ下り → 横へ → 札より左の箱の無い縦の通り道 (先に引いた線と重ならない所) を上 (下) へ → 札の高さで右へ入る。
  * 同じ札へ入る線は札の高さの中で少しずつずらす。進む線・先に引いた戻りの線と交わる所は跨ぐ。通り道が無ければ木の左の外側
  */
-/** avoid = inside の時にほかの箱と同じく避ける物 (手の札、線の見張り L3)。inside = 木の中に縦の通り道が無い線は引かない (返さない。呼ぶ側が左右を替えて引き直す、S-87c) */
+/** avoid = inside の時にほかの箱と同じく避ける物 (手の札、線の見張り L3)。inside = 木の中に縦の通り道が無い線は引かない (返さない。呼ぶ側が左右を替えて引き直す、layout E7) */
 export function routeBacks(reqs: readonly BackReq[], boxes: readonly Pos[], fwd: readonly Seg[], o: { bundle?: boolean; inside?: boolean; avoid?: readonly Pos[] } = {}): Map<string, string> {
   // bundle = 同じ行き先の線を 1 本に束ねる (先に引いた同じ行き先の縦の通り道に合流して、札へは 1 本で入る。10-22 オーナー「線を減らす」)
   const vs: Array<{ x: number; y0: number; y1: number; to?: string }> = [];
@@ -139,7 +139,7 @@ export function routeBacks(reqs: readonly BackReq[], boxes: readonly Pos[], fwd:
   return out;
 }
 
-/** 角を丸めた折れ線 (跨ぐ所無し。乗せた時だけの再挑戦の線、S-87c) */
+/** 角を丸めた折れ線 (跨ぐ所無し。乗せた時だけの再挑戦の線、layout E7) */
 export const roundPath = (pts: readonly Pos[]): string => hopped(pts, () => []);
 
 /** 角を丸めた折れ線。hops(a, b) = その真っ直ぐな所で跨ぐ位置 (横なら x、縦なら y)。跨ぐ形は上 (縦は右) へふくらむ半円 */

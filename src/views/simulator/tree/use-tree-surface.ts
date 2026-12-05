@@ -147,7 +147,7 @@ export function useTreeSurface(key: number, p: PageCtx, root: Ref<HTMLElement | 
   const measureBox = (id: string): number | undefined => v.flow.findNode(id)?.dimensions.height || undefined;
   const tidyOf = (d: TreeDoc): void => void placeTree(d, boxHeightOf(measureBox), chipsOnce(), kept);
   useRowSettle(doc, measureBox, chipLazy, { opened, loading: t.loading }, kept);
-  /** 乗せた箱につながる木の線 (parent = その箱の手から子へ、child = 親の手からその箱へ、S-85b) */
+  /** 乗せた箱につながる木の線 (parent = その箱の手から子へ、child = 親の手からその箱へ、layout F1) */
   const edgeHot = (e: { id: string; to: Array<{ id: string }> }): "parent" | "child" | null => (!hoverBox.value ? null : e.id === hoverBox.value ? "parent" : e.to.some((o) => o.id === hoverBox.value) ? "child" : null);
   const rowL = computed(() => rowLayout(doc.value, boxHeightOf(measureBox)));
   // 段の札は 11-11 から木の面の中に重ねる (枠の幅が変わらない) ので、帯の幅の変わりを木の送りで打ち消す laneShift は呼ばない

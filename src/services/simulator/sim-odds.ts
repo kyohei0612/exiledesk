@@ -52,7 +52,7 @@ export function chaosAfterFix(data: PatchData, blank: StageItem, key: string, fi
  * 狙い (fracture 候補の 1 つ目) + ほかの MOD (others 個) + 骨の壁 (未発現 1 つ) のレアにフラクチャーを 1 回打った時、狙いのどれかが固定される割合。
  * ③ の道は どれも「3 MOD + 壁」(白から: 狙い・反対側・王者 / 高貴、グレーター: 狙い・残す MOD・エッセンス、買う: 4 MOD の壁つき)
  */
-/** 「3 MOD + 壁」で固定されうる MOD の数 (フラクチャーは MOD 4 つから、壁 1 つは固定されない)。S-43・hand H10 の文 (sureFracText・tree-base-cost の札) も費用もこの数 */
+/** 「3 MOD + 壁」で固定されうる MOD の数 (フラクチャーは MOD 4 つから、壁 1 つは固定されない)。hand H10 の文 (sureFracText・tree-base-cost の札) も費用もこの数 */
 export const FRACTURE_POOL = 3;
 export function fractureOdds(data: PatchData, blank: StageItem, targets: readonly OddsTarget[], others = FRACTURE_POOL - 1): number {
   const t = targets[0];

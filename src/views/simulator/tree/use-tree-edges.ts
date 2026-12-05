@@ -127,7 +127,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
   const chipHalfOf = (b: TreeBox): number => { const n = b.hand ? 1 + b.hand.omens.length : 1; return (n > 1 ? Math.max(CHIP_HALF, ((6 + 18 * n) * CHIP_K) / 2) : CHIP_HALF) + (underTags(b) ? TAG_ROW * CHIP_K : 0); };
   /** 下の枠に札が出るか (札の部品と同じ tree-chip-under の underKinds。↩ は戻り先の箱がある時) */
   const underTags = (b: TreeBox): boolean => !!b.hand && underKinds(doc.value, b.id, b.hand, { lane: bandFrom(b) ? lvPart(b.junkKey) ?? null : null, backs: (backs.value.get(b.id) ?? []).filter((t) => doc.value.boxes[t]).length }).length > 0;
-  /** 段をそろえた手の札の真ん中の高さ (S-68、下の edges の rowJy と同じ式。段の決めが無い・通り抜けの札は -Infinity) */
+  /** 段をそろえた手の札の真ん中の高さ (layout A1、下の edges の rowJy と同じ式。段の決めが無い・通り抜けの札は -Infinity) */
   const rowJyOf = (b: TreeBox): number => { const Lr = layout?.() ?? null, r = Lr?.rows.get(bandFrom(b)?.lead ?? b.id); return Lr && r != null && !passFlat(b) ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : -Infinity; };
   /** 畳んだ消去の続きの札 (下の edges の mid) の真ん中の高さ (前の箱の下端と次の箱の上端 top の真ん中)。違えば null */
   const foldMidJy = (b: TreeBox, top: number): number | null => {
@@ -158,7 +158,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const kids = [...new Map(outsOf(b).map((o) => { const to = toOf(o); return [to, { id: to, c: doc.value.boxes[to]!, q: posOf(doc.value.boxes[to]!) }] as const; })).values()];
     // 札は子の箱の上の辺から測る (横の棒の上、前と同じ 68)。箱の中にアイテムの枠を出して箱の高さが中身で伸びるので、親の下 (y + BOX_H) から測ると背の高い親の中に札が入った (10-26)
     // 札 → 枝分かれも同じ長さ (LINE_Y) に (前は札のすぐ下 8 で分かれて詰まって見えた、10-28 夜オーナー「えだわかれするところもいっしょのながさに」)
-    // 縦の線は全部 LINE_Y (tree-row-tops の settleRows と同じ式): 枝分かれがあれば 箱 → 札・札 → 枝分かれ・枝分かれ → 箱、無ければ 箱 → 札・札 → 箱 (S-68)
+    // 縦の線は全部 LINE_Y (tree-row-tops の settleRows と同じ式): 枝分かれがあれば 箱 → 札・札 → 枝分かれ・枝分かれ → 箱、無ければ 箱 → 札・札 → 箱 (layout A1)
     // 同じ手の帯の組は組の結果で札・枝分かれの高さを決める (組の線が同じ所を通る)
     // 枠ごとに 1 本ずつの時 (S-65c ⑫、スイッチ treeLaneOwnHand) は、帯 → 手の札 → 結果の箱の線を枠の色に (どの枠の枝かを線で追える。11-12 オーナー「線が無いと分かりづらい」)
     const lane: LvClass | null = bandFrom(b) ? lvPart(b.junkKey) ?? null : null, tone = lane ? `rgb(${lvLook(lane).rgb})` : null;
@@ -169,7 +169,7 @@ export function useTreeEdges(doc: Ref<TreeDoc>, boxes: ComputedRef<TreeBox[]>, p
     const top = gk.length ? Math.min(...gk.map((k) => posOf(doc.value.boxes[k]!).y)) : p.y + (heightOf?.(b.id) || BOX_H) + 2 * LINE_Y + 2 * CHIP_HALF, multi = gk.length > 1;
     // 帯の中の枠の箱は帯の真下から (手の名前は帯の中なので札は出さない、band)
     const px = bf?.col ?? p.x + BOX_W / 2, py = bf?.y ?? (pass ? p.y : p.y + BOX_H); // (S-28i) 縦の重ねの前の箱も普通の箱の高さ
-    // 段を揃える (S-68): 札はその段の一番下の枠 + LINE_Y、枝分かれは札の下 + LINE_Y (同じ段の札・枝分かれは同じ高さ)
+    // 段を揃える (layout A1): 札はその段の一番下の枠 + LINE_Y、枝分かれは札の下 + LINE_Y (同じ段の札・枝分かれは同じ高さ)
     const Lr = layout?.() ?? null, r = Lr?.rows.get(lead);
     const rowJy = Lr && r != null && !flat ? Lr.bottom[r]! + LINE_Y + CHIP_HALF : null;
     // 畳んだ消去の続きの札の上下 (人の消去の箱 → 札・札 → 止まった箱) は、手の札を前の箱の下端と次の箱の上端の真ん中に (上下の線を同じ長さ。

@@ -11,6 +11,6 @@ const natural = reactive(new Map<string, number>());
 export function setNatural(id: string, h: number): void { if (natural.get(id) !== h) natural.set(id, h); }
 /** その箱の段で一番高い中身の高さ (段の箱が測れていなければ 0) */
 export function rowFitOf(_d: TreeDoc, _id: string): number {
-  // 縦幅を無理にそろえない = 箱は中身の高さだけ (S-141c、スイッチ treeOwnHeight。11-11 オーナー「あと別に枠の縦幅そろえなくてもおｋ無理やり」)
+  // 縦幅を無理にそろえない = 箱は中身の高さだけ (layout A1、スイッチ treeOwnHeight。11-11 オーナー「あと別に枠の縦幅そろえなくてもおｋ無理やり」)
   return 0;
 }

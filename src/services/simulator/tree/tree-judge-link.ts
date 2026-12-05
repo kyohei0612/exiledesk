@@ -38,7 +38,7 @@ export function offByParent(doc: TreeDoc, id: string, j: Judge): boolean {
   return false;
 }
 
-/** t が id の上で、間の手の結果が全部 1 通りの箱か (自動の ↩ を付けると打っても変わらない手の輪になる、S-50・S-50d が閉じていれば親だけ) */
+/** t が id の上で、間の手の結果が全部 1 通りの箱か (自動の ↩ を付けると打っても変わらない手の輪になる、S-50・end D7 が閉じていれば親だけ) */
 export function straightUp(doc: TreeDoc, id: string, t: string): boolean {
   for (let p = doc.boxes[doc.boxes[id]?.parent ?? ""]; p && p.outs.length <= 1; p = doc.boxes[p.parent ?? ""]) { if (p.id === t) return true; }
   return false;
@@ -88,7 +88,7 @@ export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
   const below = new Set(subtree(doc, id)), p = doc.boxes[id]?.parent ?? null;
   const rank = (t: string): number => (t === p ? 0 : 1);
   const cmp = shallow(doc);
-  // 品質はどこでも見ない (S-60b・S-60c、11-08 オーナー「いやだから品質みないっての」): カタリストの n % に届くかで候補を外さない
+  // 品質はどこでも見ない (box D5、11-08 オーナー「いやだから品質みないっての」): カタリストの n % に届くかで候補を外さない
   // (スイッチ idealJoin) 手の無い同じ枠の箱も、木の並びで自分より前なら候補 (後ろから前へだけ = 輪にならない)
   const ts = Object.values(doc.boxes).filter((t) => (!!t.hand || (t.id !== id && openTrunk(t) && cmp(t.id, id) < 0)) && !below.has(t.id) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id, j) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id);
   // 結果が 1 通りの手 (カタリストなど) で上の候補から続くだけの候補は、上の 1 つと数える (S-52b、11-08 オーナーの木の 13 段目 → 10 段目。11 段目はカタリストを打った後)
@@ -155,7 +155,7 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (スイッチ wayJoin、S-51d) 次に打つ手で分けるのは同じ親の箱だけ。別の道 (親が違う) から来た同じ中身は、次の手が違っても前の箱 (幹) へまとめ、幹の手を使う
   // (オーナー 11-25「全く同じ付き方の箱はたとえそのルートが違う付き方でも箱はまとめるべき」。r/d-aa2aed0aab 10 段目の上級の高貴 / 完全の高貴)
   // (スイッチ veilSame) 発現のさせ方だけが違う骨の手は別の道でも重ねない = 下の形が違い、下の人の決めを幹へ移せず落ちた (要望 3f7043fc: 開き直すとアビスの骨の 2 箱が 1 つになり下の手 2 つが落ちた)
-  // (スイッチ annulBack、sim-rules-end D4) 一番下の段に限らず (前の S-28m lastOneHand「最後の 1 つの箱だけ」は撤回)、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
+  // (スイッチ annulBack、sim-rules-end D4) 一番下の段に限らず (前の lastOneHand「最後の 1 つの箱だけ」は撤回)、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
   const own = annulBackOn() && ownAnnulOut(doc, id);
   const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !own &&!(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
@@ -229,7 +229,7 @@ export function foldAround(doc: TreeDoc, id: string, judge: () => Judge): void {
 
 /**
  * 幹はいつも浅い段 (end D4、スイッチ trunkShallow): 手のある箱 id より木の並びで前にある、同じ枠の手の無い箱 (浅い方)。
- * id からその箱への ↩ が自動の ↩ の決まりで付けられる物だけ (autoTargets と同じ守り = 輪・カタリスト・S-50g)。当たりの道の箱から道の外の箱へは移さない (S-142r)
+ * id からその箱への ↩ が自動の ↩ の決まりで付けられる物だけ (autoTargets と同じ守り = 輪・カタリスト・end D1)。当たりの道の箱から道の外の箱へは移さない (S-142r)
  */
 function shallowOpenOf(doc: TreeDoc, id: string, j: Judge): string | null {
   const b = doc.boxes[id];

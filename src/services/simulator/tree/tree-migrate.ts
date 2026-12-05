@@ -23,7 +23,7 @@ const str = (v: unknown): v is string => typeof v === "string" && !!v;
 const num = (v: unknown, d: number): number => (typeof v === "number" && Number.isFinite(v) ? v : d);
 const aimOk = (a: unknown): boolean => a === null || (obj(a) && str(a.modId) && typeof a.tier === "number");
 const handOk = (h: unknown): boolean => h === null || (obj(h) && str(h.currency) && Array.isArray(h.omens) && h.omens.every(str));
-/** 前の保存のエッセンスの「ブロックに使う」☑ の印 block (S-33b、11-07 撤回) は読んで捨てる (付いた MOD は外れ。保存の形 v1 の決めは tree-rebuild の dropBlock) */
+/** 前の保存のエッセンスの「ブロックに使う」☑ の印 block (11-07 撤回、今は hand G2) は読んで捨てる (付いた MOD は外れ。保存の形 v1 の決めは tree-rebuild の dropBlock) */
 const noBlock = (h: TreeBox["hand"]): TreeBox["hand"] => { if (!h || !("block" in h)) return h; const { block: _old, ...rest } = h as NonNullable<TreeBox["hand"]> & { block?: unknown }; return rest; };
 
 /** 木として読めるか (start の箱がある) と、どの版か。読めなければ null */
@@ -76,7 +76,7 @@ export function migrateTreeDoc(raw: unknown): { doc: TreeDoc; fixed: number } | 
 }
 /**
  * 完成形の前の印を読み捨てる (11-07): 品質のために狙いへ足したブリーチの MOD (forQuality) は外す (S-31 撤回。残すと完成の狙いになる)。
- * 「途中で消える」にしたクラフト MOD (wayMods) は完成形から外す (S-30 撤回。完成形は見本 = 最後の品に無い物は入れない。木の手で打つエッセンスとして判定は外れ・カードは文のまま = hand G2。
+ * 「途中で消える」にしたクラフト MOD (wayMods) は完成形から外す (hand E25、前の「途中で消える」は撤回。完成形は見本 = 最後の品に無い物は入れない。木の手で打つエッセンスとして判定は外れ・カードは文のまま = hand G2。
  * 狙いへ戻すと、残す合金と消すブリーチが「どれか 1 つ残る」の束になり、作った人の意味と逆になった、ブラック 59 11-07)
  */
 function oldGoalMarks(doc: TreeDoc): TreeDoc {

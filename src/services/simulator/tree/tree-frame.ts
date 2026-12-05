@@ -286,7 +286,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
      * 代表のほかに手を当てる形 (S-21 を配置で、打ち直さない): at の箱の手を f に当てた枝の、行き先の無い結果を from 付きの miss にする (開く・整理で箱を足す)。
      * ↩ で着く人 (from = ↩ 元の箱) と、1 つの箱に形の違う枝が入る時のほかの形 (狙い無しの結果を 1 箱にした any など。from = その箱、重い順に LOOK まで)
      */
-    const extra: Array<{ at: string; f: Frame; from: string; /** 偶然付いた狙いの枝 (S-21b) */ odd?: true; /** 元にした箱とその時の代表 (スイッチ oddStale: 代表が替わった後は当てない) */ src?: Src }> = [];
+    const extra: Array<{ at: string; f: Frame; from: string; /** 偶然付いた狙いの枝 (hand C6) */ odd?: true; /** 元にした箱とその時の代表 (スイッチ oddStale: 代表が替わった後は当てない) */ src?: Src }> = [];
     /** 今 bestOf が枝を作っている元 (step の箱の代表、ほかの形の枝はその枝の元) */
     let src: Src | undefined;
     /** ほかの形の枝で見本を埋めた箱 → その枝の元 (スイッチ oddStale: 元が替わったら埋め直してよい) */
@@ -297,7 +297,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     const reuse = reuseOf(data, [part, contentAimsKey(data, doc), [...fams].sort().join(","), doc.examples ? Object.keys(doc.examples).sort().join(",") : ""].join("\n"));
     if (reuse) { const s0 = frames.get("start")!, r0 = reuse.start; if (r0 && r0.key === s0.key && r0.note === s0.note && [...r0.aimed].sort().join() === [...s0.aimed].sort().join() && itemKeyOf(r0.item) === itemKeyOf(s0.item)) frames.set("start", r0); else reuse.start = s0; }
     /** 木の族を塞ぎうる MOD の組 (狙いも入る粗い分け。印の違う枝を探すだけ) */
-    /** (S-21b) 満たしている完成形・木の狙いの組 (段の足りない物は満たさない = エンジンの aimHeldOn。偶然狙いが付いた枝を見分けるだけ) */
+    /** (hand C6) 満たしている完成形・木の狙いの組 (段の足りない物は満たさない = エンジンの aimHeldOn。偶然狙いが付いた枝を見分けるだけ) */
     const sigAims = [...aims, ...(doc.memoAims ?? [])];
     const sigT = sigAims.map((a) => aimTargetOf(data, a));
     /** 同じ MOD の狙い (段は見ない、エンジンの sameAimTarget) は一番前の番号にまとめる */
@@ -371,7 +371,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       const markOf = (fr: Frame): string => `${fr.key}|${blockMarkOf(data, doc, fr.item, fr.aimed)}`;
       const hit: Frame[] = [best];
       if (at) { const keys = new Set([markOf(best)]); for (const fr of [...all, ...marked]) { const k = markOf(fr); if (!keys.has(k)) { keys.add(k); hit.push(fr); extra.push({ at, f: fr, from: o, src }); } } }
-      // (スイッチ oddShapes、S-21b) 代表と上で手を当てた枝のほか、付いている完成形の狙いの MOD の組が違う枝 (重い枝も) にも手を当てる。
+      // (スイッチ oddShapes、hand C6) 代表と上で手を当てた枝のほか、付いている完成形の狙いの MOD の組が違う枝 (重い枝も) にも手を当てる。
       // 枠の鍵・外れの印が代表と同じでも、偶然狙いが付いた人は次の手の後に形が分かれる (バナナの 4 段目「打った後」の受け流し)。代表・見本には使わない
       // 数値の両端の形 (前の rollEnds) は当てない: 木の数値は既定で段の下限、数値を決めるのは神の目標 (S-202 ②、11-06 オーナー)
       const alts = [...all, ...marked].filter((fr) => fr !== best).map((fr) => fr.item);
@@ -443,7 +443,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
       return null;
     };
     /**
-     * (スイッチ oddShapes、S-21b) ほかの形の枝 fa に箱 x の手を当てた枝で、偶然付いた完成形の狙い (行き先の箱の代表に無い) を持ち、
+     * (スイッチ oddShapes、hand C6) ほかの形の枝 fa に箱 x の手を当てた枝で、偶然付いた完成形の狙い (行き先の箱の代表に無い) を持ち、
      * 行き先の箱の代表と中身が違い、中身の同じ手・完成の箱も無い (回すとそこで止まる) 物は、鍵 o: の結果を行き先の無い結果にする (整理で未設定の箱を足す)
      */
     const oddMiss = (at: string, x: TreeBox, fa: Frame, from: string, to: Map<string, Br[]>): void => {
@@ -482,7 +482,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
         const s = splitOf(data, doc, x, fa, aims, part);
         if (s === "tooMany") continue;
         // 代表のほかの形でこの手が打てない・当たるまでが当たらない (外れの印 (g) の違う枝など。回すとここで止まる)
-        if (odd) { /* 偶然の枝は知らせない (S-21b) */ } else if (!s.to.size && !s.lost.size) cant.push({ box: at, from, why: "cant" });
+        if (odd) { /* 偶然の枝は知らせない (hand C7) */ } else if (!s.to.size && !s.lost.size) cant.push({ box: at, from, why: "cant" });
         else if (s.noHit) cant.push({ box: at, from, why: "noHit" });
         // 偶然の枝 (odd) からは止まる人の箱 (oddMiss) だけ足す。ほかの行き先の無い結果まで足すと、止まらない木にも外れの箱が増えた (見張りの木 4 本で +2〜3)
         if (!odd) for (const [out, y] of s.lost) miss.push({ box: at, out, p: y.p, from, oc: y.oc });

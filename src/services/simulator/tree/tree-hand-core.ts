@@ -60,7 +60,7 @@ export function canUse(data: PatchData, item: StageItem, key: string, omens: rea
   const now = splitOmens(key, omens).now;
   // 後から打つ発現の手: エンジンの発現 (reveal:1、反響があれば引き直した組) が打てるか。revealFirst と同じ鍵
   if (isRevealHand(key)) return revealReason(data, item, now.includes(ABYSSAL_ECHO_OMEN));
-  for (const o of now) { const why = omenBlock(data, item, key, now, o); if (why) return why; } // エミュと同じ判定 (「今は意味なし」も止める。S-20b は 11-06 撤回)
+  for (const o of now) { const why = omenBlock(data, item, key, now, o); if (why) return why; } // エミュと同じ判定 (「今は意味なし」も止める。前の「今は意味なしは掛けられる」は 11-06 撤回)
   return useReason(data, item, key, now);
 }
 
