@@ -335,6 +335,7 @@ process.stdin.on("end", () => {
     const rp = require(path.join(__dirname, "reply-check.cjs")).replyBlock(ecmd, REPO);
     if (rp) block(rp);
     { const gb = require(path.join(__dirname, "commit-more.cjs")).gateBlock(ecmd, marks.ok("hooks")); if (gb) block(gb); } // G-46 git の pre-commit (12-05)
+    { const ab = require(path.join(__dirname, "admin-guard.cjs")).adminBlock(ecmd); if (ab) block(ab); } // Y-114 AI は管理画面の書く口を叩かない (12-06)
     // Y-96 本番の D1・KV の書き換え (d1 execute --remote の SELECT 以外・--file・kv put / delete) は印 d1。日課は台本の中 (scripts/_marks.mjs) で通る
     { const d1 = marks.d1Block(ecmd, input.cwd); if (d1) block(d1); }
     // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る

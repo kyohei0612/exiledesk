@@ -55,9 +55,19 @@ export function d1Routine(argv = process.argv, now = Date.now()) {
   return null;
 }
 
+/** 管理画面でオーナーが押した書き込み (Y-113、12-06 オーナー「お勧め機能とか一旦全部実装しておｋ」)。種類は 3 つだけ。
+ *  合言葉は管理画面のサーバー (scripts/admin/) が立った時に ~/.claude/exiledesk-admin-nonce に置く物と同じ時だけ。AI がこの環境を名乗るのはフック (Y-114) が止める */
+export const ADMIN_KINDS = ["reply", "box", "post"];
+export function adminWrite(env = process.env) {
+  const kind = env.EXILEDESK_ADMIN_WRITE, nonce = env.EXILEDESK_ADMIN_NONCE;
+  if (!ADMIN_KINDS.includes(kind) || !nonce) return null;
+  try { return readFileSync(join(homedir(), ".claude", "exiledesk-admin-nonce"), "utf8").trim() === nonce ? kind : null; } catch { return null; }
+}
+
 /** 本番の D1・KV に書く前の確かめ (Y-96)。日課でなく印も使えなければ投げる (何も書かずに止まる) */
 export function d1WriteGate(what = "本番の D1・KV への書き込み") {
   if (d1Routine()) return;
+  if (adminWrite()) return; // Y-113 管理画面でオーナーが押した書き込み (返事・箱・記事の 3 つ)
   const why = markWhy("d1");
   if (why) throw new Error(`${what}を止めた (Y-96): 日課 (予定のタスクの daily-roll --d1 その日の分・daily-fetch-home・post-ai-review の昨日今日) でない回しは、オーナーの言葉の後にブラックが置く印が要る — ${why}`);
 }
