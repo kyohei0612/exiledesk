@@ -47,20 +47,24 @@ const TABLES = [
   ["scripts/engine-num-table.mjs", "[数の表]", "エンジンの数の表", /(^|\/)(docs\/spec\/engine\.md|src\/services\/craft-stage\/.+|src\/vendor\/poe2htc\/engine\/.+|src\/services\/htc\/(quality|catalysing-multiplier|catalysing-setup)\.ts|src\/services\/items\/base-catalog\.ts|scripts\/_engine-num-entry\.ts|scripts\/engine-num-table\.mjs)$/],
   // G-65 出す前の見張り (shared-ui U-87・U-88、12-04 オーナー「あ」): 見た目の見張りの表・比べの表・入口の台本・見本と、表の印 (at.has) を持つ画面のファイル。許しの px の書き換えは --check が G-48 の印を見る
   // S-201f 知らせが指す箱は画面で行ける (sim-rules-run B11、12-04 オーナー「1」): 最終チェックの数えと描く側の数えを置き場の木で突き合わせる。木 35 本で 25 秒前後なので 5 つ目に 90 秒の待ち
-  ["scripts/tree-shown-guard.mjs", "[知らせが指す箱]", "知らせが指す箱", /(^|\/)(src\/services\/simulator\/tree\/.+\.ts|src\/views\/simulator\/tree\/(tree-rebuild|confirm-focus|confirm-spot|hole-check)\.ts|docs\/spec\/sim-rules-(run|end|layout|view)\.md|scripts\/tree-shown-guard\.(mjs|probe\.ts|config\.ts))$/, 90000],
+  // 数えが甘くなった (recipe E20、12-05 オーナー「作ろう」= 穴の案 v3.1 の 4): 箱と手の形が同じなのに未設定・要確認・描く箱が HEAD の控え scripts/tree-count-baseline.json より減ったら終わりの値 3 で止める
+  ["scripts/tree-shown-guard.mjs", ["[知らせが指す箱]", "[数えが甘くなった]"], "知らせが指す箱", /(^|\/)(src\/services\/simulator\/tree\/.+\.ts|src\/views\/simulator\/tree\/(tree-rebuild|confirm-focus|confirm-spot|hole-check)\.ts|docs\/spec\/sim-rules-(run|end|layout|view)\.md|scripts\/tree-shown-guard\.(mjs|probe\.ts|config\.ts))$/, 90000],
   ["scripts/pre-deploy-guard.mjs", "[出す前の見張り] 止めました", "出す前の見張り", /(^|\/)(src\/web\/visual-scene-table\.ts|scripts\/(pre-deploy-guard|pre-deploy-table|visual-guard)\.mjs|scripts\/_(pre-deploy|visual-guard)-[\w-]+\.ts|scripts\/visual-guard-samples\/.+|src\/views\/simulator\/tree\/SimTreePage\.vue|src\/views\/daily\/DailyTreeTabs\.vue|src\/components\/ui\/DataNote\.vue|src\/views\/craft-stage\/(StageBasePage|CraftStage|StageRoutesPage)\.vue|src\/web\/WebApp\.vue)$/],
 ];
-/** 台本 1 本を回し、止める文 (無ければ null) と知らせの行を返す */
+/** 台本 1 本を回し、止める文 (無ければ null) と知らせの行を返す。head は止めの行の頭 (1 つか配列)。終わりの値 1 = 止め、3 = 数えが甘くなった (止め) */
 function runOne(root, rel, args, head, name, timeout = 30000) {
   const js = path.join(root, rel);
   if (!fs.existsSync(js)) return { stop: null, tips: [] };
   const r = spawnSync(process.execPath, [js, ...args], { cwd: root, encoding: "utf8", windowsHide: true, timeout });
   const out = `${r.stdout || ""}\n${r.stderr || ""}`.split(/\r?\n/).filter(Boolean);
-  const stops = out.filter((l) => l.startsWith(head));
+  const heads = [].concat(head);
+  const stops = out.filter((l) => heads.some((h) => l.startsWith(h)));
+  const halt = r.status === 1 || r.status === 3;
   const tips = out.filter((l) => /^\[知らせ/.test(l));
-  if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !stops.length))
+  if ((r.status !== 0 && !halt) || (halt && !stops.length))
     return { stop: `${name}の見張り (${rel}) が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`, tips };
-  return { stop: r.status === 1 ? `${name}: ${stops.slice(0, 3).join(" / ")}` : null, tips };
+  const lax = r.status === 3 ? "。わざと (数えを正しく減らした直し) なら、オーナーの OK の後にブラックが印 (exiledesk-hooks-ok、引用入り、G-38b) を置き、node scripts/tree-shown-guard.mjs --write-baseline で控えを書いて控えだけ先に commit し、それからこのコードを commit (G-48)" : "";
+  return { stop: halt ? `${name}: ${stops.slice(0, 3).join(" / ")}${lax}` : null, tips };
 }
 /** commit に入るファイル list で回す。{ stops: 止める文, notes: 知らせ } */
 function ruleGuards(root, list) {
