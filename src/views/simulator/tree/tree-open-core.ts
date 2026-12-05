@@ -30,7 +30,7 @@ export interface OpenScreen { copies: "screen"; fresh?: boolean; live: () => boo
 
 /** 写しを使わず打ち方から組む */
 export function openTree(data: PatchData, saved: TreeDoc, opt: OpenNone): TreeDoc;
-/** 画面のレシピの開き方 (写しがあれば使う)。fresh = 写しを使わず今の決まりで組み直す (古いレシピの組み直し S-104e) */
+/** 画面のレシピの開き方 (写しがあれば使う)。fresh = 写しを使わず今の決まりで組み直す (古いレシピの組み直し recipe C5・C7) */
 export function openTree(data: PatchData, saved: TreeDoc, opt: OpenScreen): Promise<TreeDoc | null>;
 export function openTree(data: PatchData, saved: TreeDoc, opt: OpenNone | OpenScreen): TreeDoc | Promise<TreeDoc | null> {
   prepTreeData(data);
@@ -40,7 +40,7 @@ export function openTree(data: PatchData, saved: TreeDoc, opt: OpenNone | OpenSc
 
 async function openScreen(data: PatchData, tree0: TreeDoc, { fresh = false, live }: OpenScreen): Promise<TreeDoc | null> {
   const tree = fresh ? (({ built: _b, oldBuilt: _o, builtZ: _z, dailyPast: _p, ...r }) => r as TreeDoc)(tree0) : tree0;
-  // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (S-104b、開く速さの案 E)。無ければ・違えば今どおり組み直す
+  // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (recipe C3、開く速さの案 E)。無ければ・違えば今どおり組み直す
   // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・recipe C1)
   const past = live() ? await fromDailyPast(tree) : null;
   // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、end D12 ⑧) があれば写しを使わず組み直す (下の決めは recipe E10 の帯の数で外す)
