@@ -10,7 +10,7 @@ import { FLAGS } from "./release-flags-list";
 export { FLAGS };
 export type Flag = keyof typeof FLAGS;
 
-/** OK が出て本番にも入れた物 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
+/** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.877 人が書く記事 ?page=post・ブログの一覧の「投稿」ボタン・みんなの記事の欄・/blog/u/*・/blog/post-rules/ (post.md、blogPost、dc0200ab7〜68d233a07)。オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」、ブラック 264
   "blogPost",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * owner-of.mjs — ファイルの持ち主の部を docs/org/owners.txt から引く (2026-10-20、オーナー OK の「持ち主の表を機械で持つ」)。
- * 開発部長が振る時・部長が commit する前に使う。案は docs/org/dev/notes/2026-10-20-agent-friendly.md の 3。
+ * 持ち主の正は owners.txt (Y-04)。開発部長が振る時・部長が commit する前に使う。案は docs/org/dev/notes/2026-10-20-agent-friendly.md の 3。
  *
  *   node scripts/owner-of.mjs <パス…>   … 1 行ずつ「部<TAB>パス」
  *   node scripts/owner-of.mjs --status  … git status の書きかけ (未 commit・未追跡) を部ごとに並べる

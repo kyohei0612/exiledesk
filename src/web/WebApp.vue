@@ -36,7 +36,7 @@ import { closeDailyPage, openFeedback, page, skinsPage, treeStep } from "./page"
 import { postPage } from "./post-page";
 import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
-import { pageTick, sideAdW } from "../utils/ads";
+import { pageTick, sideAdW } from "../utils/ads"; // 枠は読み物の面 (textPage) の両脇だけ Y-20、スマホは上の帯の下に phone-top 1 つ Y-23
 import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } from "../state/web-page";
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";

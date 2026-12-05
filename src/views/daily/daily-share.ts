@@ -15,7 +15,7 @@ import { byScore, scoreOf, squaredDay, zeroRanked } from "./daily-score";
 import { flag } from "../../web/release-flags";
 
 /**
- * 検索に引っかかる基本のハッシュタグ (11-11 オーナー「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」)。
+ * 検索に引っかかる基本のハッシュタグ Y-32b (11-11 オーナー「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」)。
  * X は日本語を 2 字で数えるので、本文・URL (23 字) 込みで 280 字に収まる数 (日本語の文で長い名前でも 230 字ほど)
  */
 const SHARE_TAGS_JA = "#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk #デイリークラフト";

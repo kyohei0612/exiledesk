@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 81 (印 63・口 18・表 0)。印のある行 56・**紙だけ (印なのにコードの印が無い) 12**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 81 (印 63・口 18・表 0)。印のある行 68・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -14,20 +14,20 @@
 | Y-01 | 口 | server/web/recipe-card.js:(頭) |
 | Y-02 | 印 | server/live/src/types.ts:Env |
 | Y-03 | 口 | — |
-| Y-04 | 印 | — |
-| Y-10 | 印 | — |
+| Y-04 | 印 | scripts/owner-of.mjs:(頭) |
+| Y-10 | 印 | src/web/page.ts:(頭) |
 | Y-11 | 口 | — |
-| Y-12 | 印 | — |
-| Y-13 | 印 | — |
-| Y-14 | 印 | — |
+| Y-12 | 印 | src/web/page.ts:(頭) |
+| Y-13 | 印 | src/web/page.ts:stop |
+| Y-14 | 印 | src/web/release-flags.ts:RELEASED |
 | Y-15 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-16 | 印 | server/web/recipe-share.js:to |
 | Y-17 | 口 | — |
-| Y-20 | 印 | — |
-| Y-21 | 印 | — |
+| Y-20 | 印 | src/web/WebApp.vue:(頭) |
+| Y-21 | 印 | src/utils/ads.ts:(頭) |
 | Y-22 | 印 | scripts/build-seo-pages.mjs:ADS_ON_AUTO_PAGES |
 | Y-22b | 口 | — |
-| Y-23 | 印 | — |
+| Y-23 | 印 | src/web/WebApp.vue:(頭) |
 | Y-24 | 印 | scripts/build-blog-pages.mjs:withMidAd |
 | Y-25 | 口 | — |
 | Y-26 | 印 | scripts/build-blog-pages.mjs:page・src/utils/ads.ts:ADS_LIVE |
@@ -35,9 +35,9 @@
 | Y-30 | 印 | server/web/move-gate.js:(頭) |
 | Y-31 | 印 | scripts/check-www-redirect.mjs:(頭) |
 | Y-32 | 印 | server/web/limits.js:WEB_LIMITS・server/web/og-card.js:SPAM_CODE・server/web/og-card.js:now・server/web/recipe-share.js:ID |
-| Y-32b | 印 | — |
+| Y-32b | 印 | src/views/daily/daily-share.ts:SHARE_TAGS_JA |
 | Y-33 | 印 | scripts/keep-prev-assets.mjs:(頭) |
-| Y-34 | 印 | — |
+| Y-34 | 印 | src/web/pwa.ts:(頭) |
 | Y-35 | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-card.js:(頭)・server/web/recipe-card.js:MAX_MODS・server/web/recipe-share.js:(頭)・server/web/recipe-share.js:ID ほか 2 |
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
 | Y-40 | 印 | server/live/src/index.ts:one |
@@ -73,7 +73,7 @@
 | Y-74 | 口 | — |
 | Y-75 | 口 | — |
 | Y-76 | 口 | server/live/src/ninja/job.ts:(頭)・server/web/recipe-share.js:FULL_MAX |
-| Y-80 | 印 | — |
+| Y-80 | 印 | src/i18n/lang.ts:(頭) |
 | Y-81 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-82 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-83 | 印 | scripts/build-seo-pages.mjs:(頭) |
@@ -91,11 +91,11 @@
 | Y-102 | 印 | scripts/preview-prod.mjs:(頭)・server/live/src/index.ts:handle |
 | Y-103 | 印 | scripts/build-market-fallback.mjs:(頭) |
 | Y-104 | 印 | scripts/keep-prev-assets.mjs:(頭) |
-| Y-105 | 印 | — |
+| Y-105 | 印 | src/web/page.ts:stop |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-Y-04・Y-10・Y-12・Y-13・Y-14・Y-20・Y-21・Y-23・Y-32b・Y-34・Y-80・Y-105
+無し
 
 ## コードだけ (紙に無い行の名前)
 

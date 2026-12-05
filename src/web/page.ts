@@ -1,5 +1,5 @@
 /**
- * Web 版のページ (2026-10-18 オーナー「チュートリアルはタブに大々的に出さず、使い方にしまう。ページ遷移させて」)。
+ * Web 版のページ (2026-10-18 オーナー「チュートリアルはタブに大々的に出さず、使い方にしまう。ページ遷移させて」)。Y-10 (クラフト台は /、ほかは ?page=)・Y-12 (入口はここ 1 か所)。
  * 広告はページで数えるので ([[ads-page-model]])、画面ごとに URL と題を変える:
  *   - エミュレーターなど: / (今までどおり)
  *   - 使い方・コツ (動画へのリンク + チュートリアルのコース一覧): ?page=guide
@@ -449,7 +449,7 @@ export function startPages(): void {
     if (p === old) return;
     movedAt = performance.now();
     pageTick.value++; // ページを移った = 広告の枠の出し直し (utils/ads.ts、60 秒に 1 回まで)
-    // ページを移った印 (D1 の screen。広告のページの数を見る)。クラフト画面へ戻ったのも 1 ページ (広告の枠を出し直すので。2026-10-19 PV の点検で抜けていた)
+    // Y-13・Y-105: ページを移った印 (D1 の screen。広告のページの数を見る)。クラフト画面へ戻ったのも 1 ページ (広告の枠を出し直すので。2026-10-19 PV の点検で抜けていた)
     if (p === "page=guide") track("page:guide");
     else if (p.startsWith("course=")) track("page:course", p.slice(7));
     else if (p === "page=base") track("page:base");

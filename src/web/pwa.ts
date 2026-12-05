@@ -1,5 +1,5 @@
 /**
- * pwa.ts — ホーム画面に追加 (PWA、2026-10-17 オーナー)。サービスワーカー (public/sw.js) を登録し、追加のボタン (InstallButton.vue) に状態を渡す。
+ * pwa.ts — ホーム画面に追加 (PWA、2026-10-17 オーナー)。サービスワーカー (public/sw.js。送り物とシェアに触らない Y-34) を登録し、追加のボタン (InstallButton.vue) に状態を渡す。
  *   - Chrome・Edge・Android: ブラウザの beforeinstallprompt を取っておき、ボタンで出す
  *   - iPhone・iPad の Safari: 仕組みが無いので、ボタンで「共有 → ホーム画面に追加」の手順を出す
  *   - もう追加して開いている時 (standalone) は出さない
