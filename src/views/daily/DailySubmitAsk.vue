@@ -11,11 +11,11 @@ import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
 import { scoreOf, squaredDay, zeroRanked } from "./daily-score";
 import { runNOf } from "./daily-cost";
-import type { TreeChoice } from "./daily-trees";
+import type { RunNums, TreeChoice } from "./daily-trees";
 import type { RecipeLarge } from "./daily-recipe-size";
 
 /** cost = null は完成 0 人 (費用が無い = —、D-35d)。サーバーには 0 で送り、完成率 0% なので順位には載らない */
-const props = defineProps<{ id: string; open: boolean; cost: number | null; rate: number; /** 開発版の見本: 結果の窓から開く (dev=done) */ shown?: { cost: number | null; rate: number } | null; /** 開発版の見本: サーバーに送らない */ dev?: boolean;
+const props = defineProps<{ id: string; open: boolean; cost: number | null; rate: number; /** 1 個あたりの運の幅 (D-56c、無ければ送らない) */ band?: [number, number]; /** 開発版の見本: 結果の窓から開く (dev=done) */ shown?: { cost: number | null; rate: number } | null; /** 開発版の見本: サーバーに送らない */ dev?: boolean;
   /** 3 本の木 (D-33b ⑤): あれば頭に木の番号を並べ、最終チェックを通った木から選ぶ (最初はどれも選ばれていない)。pickTree = 選んだ木を今の木にする (送るのは今の木) */ choices?: readonly TreeChoice[]; pickTree?: (i: number) => void }>();
 const emit = defineEmits<{ close: []; done: [] }>();
 const step = ref<"ask" | "sending" | "done">(props.shown ? "done" : "ask");
@@ -32,7 +32,7 @@ const picked = ref<number | null>(null);
 const CIRCLED = "①②③④⑤";
 const treeName = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`);
 /** 送る数: 3 本の時は選んだ木の数、ほかは渡された数 */
-const nums = computed((): { cost: number | null; rate: number } | null => { if (!props.choices) return { cost: props.cost, rate: props.rate }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });
+const nums = computed((): RunNums | null => { if (!props.choices) return { cost: props.cost, rate: props.rate, ...(props.band ? { band: props.band } : {}) }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });
 /** 行のスコア (D-02b、完成 0 は —) */
 const scoreText = (r: { cost: number | null; rate: number }): string => { const v = r.cost != null && r.rate > 0 ? scoreOf(r.cost, r.rate, squaredDay(props.id)) : null; return v == null ? "—" : String(v); };
 const whyText = (c: TreeChoice): string => (!c.started ? tr("始め方の前", "Not started") : tr(`${runNOf(props.id)} 人回すと出せる`, `Run ${runNOf(props.id)} crafters to submit`));
@@ -54,7 +54,7 @@ async function send(): Promise<void> {
   if (props.choices && picked.value != null) props.pickTree?.(picked.value); // 選んだ木を今の木に (D-33b ⑤)
   step.value = "sending";
   if (!props.dev) await liveFlush(); // 終える前に最後の手を控えへ (D-57b)
-  const r: { ok: boolean; badNote?: boolean; large?: RecipeLarge } = props.dev ? { ok: true } : await submitTry(props.id, n.cost ?? 0, n.rate, note.value);
+  const r: { ok: boolean; badNote?: boolean; large?: RecipeLarge } = props.dev ? { ok: true } : await submitTry(props.id, n.cost ?? 0, n.rate, note.value, Date.now(), n.band ?? null);
   if (r.badNote) { step.value = "ask"; badNote.value = true; return; }
   if (r.large) { step.value = "ask"; large.value = r.large; return; }
   if (!r.ok) { step.value = "ask"; failed.value = true; return; }

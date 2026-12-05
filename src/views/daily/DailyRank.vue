@@ -2,7 +2,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
-import { canEditNote, canStillTry, getTry, leftMs, myNick, rankByScore, rankOf, SOLVE_RATE, tryOfCourse, twoOn, type DailyTopic } from "./daily-api";
+import { canEditNote, canStillTry, getTry, leftMs, myNick, rankByScore, rankOf, SOLVE_RATE, tryOfCourse, twoOn, type DailyRankRow, type DailyTopic } from "./daily-api";
+import { BAND_RATE_MIN } from "./daily-band";
+import DailyBandTip from "./DailyBandTip.vue";
 import { scoreOf, squaredDay } from "./daily-score";
 import { usePhone } from "../../utils/use-phone";
 import { useRankRecipe } from "./daily-open";
@@ -48,6 +50,9 @@ const closed = computed(() => !!props.topic.aims);
 const canOpen = (_me?: boolean): boolean => true;
 const mins = (ms: number): string => tr(`${Math.round(ms / 60_000)} 分`, `${Math.round(ms / 60_000)}m`);
 const { busy, failed, open } = useRankRecipe();
+/** 1 個あたりの数の吹き出し (D-50l): 幅のある行は幅、完成率 80% 未満は「出しません」。伏せ字・開いている最中・数の無い行 (—) は無し */
+const tipOf = (r: DailyRankRow): "band" | "low" | null => (veiled.value || busy.value === r.name || r.rate < SOLVE_RATE ? null : r.rate < BAND_RATE_MIN ? "low" : r.band ? "band" : null);
+const costText = (r: DailyRankRow): string => (busy.value === r.name ? tr("開いている", "Opening") : num(r.rate >= SOLVE_RATE ? `${r.cost} ${tr("神", "div")}` : "—", `000.0 ${tr("神", "div")}`));
 /** 窓を出している名前 (D-50c) と、名前を決めてから窓へ進む名前 (諦めの印は名前に置く、D-51) */
 const peekName = ref<string | null>(null);
 const nickFor = ref<string | null>(null);
@@ -85,7 +90,7 @@ function peeked(): void {
             <span v-else class="daily-rank-who flex-1" :class="{ side: noteSide }"><DailyName :name="r.name" :mark="r.mark" /><small class="daily-rank-note" data-daily-rank-note :class="{ 'daily-veiled': veiled }" :title="veiled ? undefined : r.note">{{ tr("「", "“") }}{{ veiled ? tr("ひとことはまだ見えない", "Hidden for now") : r.note }}{{ tr("」", "”") }}</small></span>
             <span v-if="showTime" class="daily-num w-12 daily-rank-time" :class="{ 'daily-veiled': veiled }">{{ num(mins(r.ms), tr("00 分", "00m")) }}</span>
             <span class="daily-num w-10" :class="{ 'daily-veiled': veiled }">{{ num(`${r.rate}%`, "00%") }}</span>
-            <component :is="score ? 'span' : 'b'" class="daily-num w-16" :class="[score ? 'daily-rank-cost' : 'daily-points', { 'daily-veiled': veiled }]">{{ busy === r.name ? tr("開いている", "Opening") : num(r.rate >= SOLVE_RATE ? `${r.cost} ${tr("神", "div")}` : "—", `000.0 ${tr("神", "div")}`) }}</component>
+            <component :is="score ? 'span' : 'b'" class="daily-num w-16" :class="[score ? 'daily-rank-cost' : 'daily-points', { 'daily-veiled': veiled }]"><DailyBandTip v-if="tipOf(r)" :band="r.band" :low="tipOf(r) === 'low'">{{ costText(r) }}</DailyBandTip><template v-else>{{ costText(r) }}</template></component>
             <b v-if="score" class="daily-num daily-points w-14" data-daily-rank-score :class="{ 'daily-veiled': veiled }">{{ num(String(scoreOf(r.cost, r.rate, sq) ?? "—"), "000.0") }}</b>
             <span class="daily-num daily-rank-views" data-daily-rank-views :class="{ 'daily-veiled': veiled }">{{ num(r.views ? String(r.views) : "—", "00") }}</span>
             <!-- スマホの形の幅は一言を行の 2 行目に、行の幅いっぱい・2 行まで (D-35e2) -->

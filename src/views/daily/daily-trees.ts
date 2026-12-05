@@ -54,19 +54,21 @@ export function openTrees(x: DailyTry, base: string, ilvl: number): void {
   t.goalPage.value = 0;
 }
 
+/** 100 人回しの数 (band = 1 個あたりの運の幅 D-56c、完成 8 割未満・幅の無い回しは無し) */
+export type RunNums = { rate: number; cost: number | null; band?: [number, number] };
 /** 提出の窓の 1 行 (D-33b ⑤)。ok = 最終チェックを通った (選べる) */
-export type TreeChoice = { i: number; started: boolean; run: { rate: number; cost: number | null } | null; ok: boolean };
+export type TreeChoice = { i: number; started: boolean; run: RunNums | null; ok: boolean };
 
 /**
  * 3 本の木の提出の行。今の木は画面の回した結果 (curRun)、ほかの木は控えの回した結果を、木の形が回した時のままの時だけ使う。
  * docs = タブの木 (今の木は use-tree の doc)
  */
-export function treeChoices(x: DailyTry, docs: readonly (TreeDoc | undefined)[], curRun: { rate: number; cost: number | null } | null): TreeChoice[] {
+export function treeChoices(x: DailyTry, docs: readonly (TreeDoc | undefined)[], curRun: RunNums | null): TreeChoice[] {
   const cur = x.cur ?? 0;
   return slotsOf(x).map((sl, i) => {
     const d = docs[i], started = slotStarted(sl);
     const kept: TreeRun | undefined = sl.run;
-    const run = !started || !d ? null : i === cur ? curRun : kept && sl.tree && kept.key === hashText(sl.tree) ? { rate: kept.rate, cost: kept.cost } : null;
+    const run = !started || !d ? null : i === cur ? curRun : kept && sl.tree && kept.key === hashText(sl.tree) ? { rate: kept.rate, cost: kept.cost, ...(kept.band ? { band: kept.band } : {}) } : null;
     return { i, started, run, ok: !!run }; // 最終チェック (100 人回した結果) を通れば出せる。完成の箱は改めて確かめない (D-35b ①)
   });
 }

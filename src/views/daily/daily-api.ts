@@ -38,13 +38,13 @@ export type DailyTopic = { id: string; day: string; dayNo: number; base: string;
   out?: { ms: number; timeout?: true }[];
   /** 初心者コース (D-39・D-50k): 狙いの数 (無い日は無し)・締めた日の狙い・参加の数と諦めた人 (turnout・out はハード) */
   easyN?: number; aimsEasy?: DailyAim[]; turnoutEasy?: DailyTopic["turnout"]; outEasy?: DailyTopic["out"] };
-export type DailyRecord = { cost: number; rate: number; ms: number; at: number };
+export type DailyRecord = { cost: number; rate: number; ms: number; at: number; /** 1 個あたりの運の幅 (D-56c、無い提出は無し) */ band?: [number, number] };
 /** startedAt = スタートを押した時刻 (サーバーの時計、D-32)。seed・prices はお題に固定した種と相場の写し (D-34)。fractured・from・tree はこの端末だけ */
 export type DailyTry = { topicId: string; startedAt: number; aims: DailyAim[]; /** 完成形の品質 (D-03d、始めた時にサーバーが返す。品質の無いお題は無し) */ quality?: TopicQuality;/** 終わった = 諦めた (D-37b) か提出した (D-35c)。木は見るだけ、提出できない */ ended?: boolean; /** 提出して終わった (D-35c) */ submitted?: boolean; seed?: number; prices?: unknown; fractured?: string; /** 始め方 (D-37j)。無ければ (a) フラクチャー済みから */ from?: StartFrom; tree?: string; /** 木を書いた時刻 (この端末。タブの写しと新しい方を開く、D-32・daily-tree-keep) */ treeAt?: number; /** 画面の組み上がった木の写し (縮めた文字、提出で tree に足して送る。D-50h、スイッチ dailyBuilt) */ builtZ?: string; /** レシピに写しで保存した時の打ち方 (D-36b、この端末だけ) */ saved?: string; best?: DailyRecord; last?: DailyRecord; /** 提出の一言 (D-35e、この端末の控え。空 = 後から消した) */ note?: string; /** 後から一言を置いた時刻 (D-35e、少しの間だけ順位の自分の行に重ねる) */ noteAt?: number;
   /** 今の木の 100 人回しの結果 (D-33b ④、木を替えても残す。key = 回した時の道の形の印、木を変えると合わなくなる) */ run?: TreeRun;
   /** 3 本の木 (D-33b、スイッチ dailyTrees)。今の木 (cur) の中身は上の欄 (fractured・from・tree など) が持ち、slots[cur] は空。無い = 前の形の 1 本 = ツリー① */ slots?: DailySlot[]; cur?: number; /** コース (D-39、サーバーが返す。無い = ハード) */ course?: "easy"; /** 時間の終わり (D-39e、2 コースのサーバーが返す。無い = 始めてから 1 時間) */ endsAt?: number };
 /** 木の 100 人回しの結果 (D-33b ④)。cost = null は完成 0 人 */
-export type TreeRun = { rate: number; cost: number | null; key: string };
+export type TreeRun = { rate: number; cost: number | null; key: string; /** 1 個あたりの運の幅 (D-56c、完成 8 割未満・幅の無い回しは無し) */ band?: [number, number] };
 /** 木 1 本分の控え (D-33b ③)。今の木はこの欄を DailyTry の上の欄に持つ */
 export const SLOT_KEYS = ["fractured", "from", "tree", "treeAt", "builtZ", "saved", "run"] as const;
 export type DailySlot = Partial<Pick<DailyTry, (typeof SLOT_KEYS)[number]>>;
@@ -57,7 +57,7 @@ export const treeCount = (t: DailyTry): number => Math.min(TREE_MAX, Math.max(TR
 /** 木の控え (今の木は上の欄から)。前の形の控えはツリー① だけ中身があり、ほかは空 */
 export function slotsOf(t: DailyTry): DailySlot[] { const cur = t.cur ?? 0; return Array.from({ length: treeCount(t) }, (_, i) => (i === cur ? topSlot(t) : t.slots?.[i] ?? {})); }
 /** views = そのレシピを開いた人の数 (D-50e、1 人も開いていない行には無い) */
-export type DailyRankRow = { name: string; cost: number; rate: number; ms: number; me?: boolean; views?: number; /** 提出の一言 (D-35e、無い人は無し) */ note?: string; /** 師範代 / 見習い (D-39g、2 コースのサーバーだけ) */ mark?: "mentor" | "apprentice" };
+export type DailyRankRow = { name: string; cost: number; rate: number; ms: number; me?: boolean; views?: number; /** 提出の一言 (D-35e、無い人は無し) */ note?: string; /** 師範代 / 見習い (D-39g、2 コースのサーバーだけ) */ mark?: "mentor" | "apprentice"; /** 1 個あたりの運の幅 (D-56c・D-50l、幅の無い行は無し) */ band?: [number, number] };
 /** 提出の一言の字数の上限 (D-35e、サーバーの SUBMIT_NOTE_MAX と同じ) */
 export const SUBMIT_NOTE_MAX = 40;
 export type DailyNick = { id: string; name: string; code: string };
@@ -377,17 +377,17 @@ function recipeToSend(t: DailyTry): string | null {
   try { return JSON.stringify({ ...(JSON.parse(t.tree) as Record<string, unknown>), builtZ: t.builtZ }); } catch { return t.tree; }
 }
 /** POST /daily/submit。1 回だけで、出したら挑戦は終わり (D-35c)。木 (recipe) も一緒に送る (D-55、検算 D-58 の材料)。1 時間 + 30 秒を過ぎたらサーバーが断る */
-export async function submitTry(id: string, cost: number, rate: number, note = "", now = Date.now()): Promise<{ ok: boolean; best: DailyRecord | null; /** 一言が悪口・URL で断られた (D-35e) */ badNote?: boolean; /** 木が大きすぎる (D-56、送る前に数える・サーバーが断った時も) */ large?: RecipeLarge }> {
+export async function submitTry(id: string, cost: number, rate: number, note = "", now = Date.now(), /** 1 個あたりの運の幅 (D-56c、無ければ送らない) */ band: [number, number] | null = null): Promise<{ ok: boolean; best: DailyRecord | null; /** 一言が悪口・URL で断られた (D-35e) */ badNote?: boolean; /** 木が大きすぎる (D-56、送る前に数える・サーバーが断った時も) */ large?: RecipeLarge }> {
   const a = auth(), t = act(id), recipe = t ? recipeToSend(t) : null, size = recipe ? recipeBytes(recipe) : 0;
   if (!a || !t || size > RECIPE_MAX) return { ok: false, best: t?.best ?? null, ...(size > RECIPE_MAX ? { large: { kb: recipeKb(size), maxKb: recipeKb(RECIPE_MAX) } } : {}) };
-  const r = await call<{ ok?: boolean; best?: DailyRecord | null; error?: string; max?: number }>("/daily/submit", { ...a, id, ...(twoOn() ? { course: t.course ?? "hard" } : {}), cost, rate, recipe, ...(note.trim() ? { note: note.trim() } : {}) });
+  const r = await call<{ ok?: boolean; best?: DailyRecord | null; error?: string; max?: number }>("/daily/submit", { ...a, id, ...(twoOn() ? { course: t.course ?? "hard" } : {}), cost, rate, recipe, ...(note.trim() ? { note: note.trim() } : {}), ...(band ? { band } : {}) });
   if (r?.error === "note" || r?.error === "large") return { ok: false, best: t.best ?? null, ...(r.error === "note" ? { badNote: true } : { large: { kb: recipeKb(size), maxKb: recipeKb(r.max ?? 48 * 1024) } }) }; // 古いサーバーは max を返さない (48KB)
   // 前に出していた (別の画面・別の PC) 時も終わりの印を付ける
   if (r?.error === undefined && (r as { done?: boolean } | null)?.done) { t.ended = true; t.submitted = true; save(); }
   if (!r?.ok) return { ok: false, best: t.best ?? null };
   t.ended = true;
   t.submitted = true;
-  t.last = { cost, rate, ms: now - t.startedAt, at: now };
+  t.last = { cost, rate, ms: now - t.startedAt, at: now, ...(band ? { band } : {}) };
   if (note.trim()) t.note = note.trim();
   if (r.best) t.best = r.best; else delete t.best;
   save();
@@ -446,7 +446,7 @@ export function rankOf(id: string, course: Course = "hard"): DailyRankRow[] {
   const fresh = mine?.noteAt != null && Date.now() - mine.noteAt < NOTE_FRESH_MS;
   const withNote = (r: DailyRankRow): DailyRankRow => { if (!fresh) return r; const { note: _n, ...rest } = r; return mine!.note ? { ...rest, note: mine!.note } : rest; };
   const rows = ((course === "easy" ? daily.remote?.ranksEasy : daily.remote?.ranks)?.[id] ?? []).map((r) => (r.name === me ? withNote({ ...r, me: true }) : r));
-  if (best && me && !rows.some((r) => r.me)) rows.push({ name: me, cost: best.cost, rate: best.rate, ms: best.ms, me: true, ...(mine?.note ? { note: mine.note } : {}) });
+  if (best && me && !rows.some((r) => r.me)) rows.push({ name: me, cost: best.cost, rate: best.rate, ms: best.ms, me: true, ...(mine?.note ? { note: mine.note } : {}), ...(best.band ? { band: best.band } : {}) });
   const score = rankByScore(id);
   return rows.sort((a, b) => rankCmp(a, b, score, squaredDay(id)));
 }

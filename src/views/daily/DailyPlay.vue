@@ -15,7 +15,7 @@ import { zeroRanked } from "./daily-score";
 import { useViewOnly } from "../../utils/view-only";
 import SimTreePage from "../simulator/tree/SimTreePage.vue"; import { setHandDoneOk } from "../simulator/tree/tree-hand-done";
 import { useTree } from "../simulator/tree/use-tree";
-import { recipeCardOf } from "../simulator/recipe-card";
+import { lastRunBand, recipeCardOf } from "../simulator/recipe-card";
 import DailyEssNote from "./DailyEssNote.vue";
 import DailyRuneLine from "./DailyRuneLine.vue";
 import { toRecipeV1 } from "../../services/simulator/tree/tree-recipe-v1";
@@ -51,7 +51,7 @@ import "../../styles/forge-more.css";
 import { pcViewOn } from "../../utils/phone-pc-view";
 import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
-import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices } from "./daily-trees";
+import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices, type RunNums } from "./daily-trees";
 import DailyTreeTabs from "./DailyTreeTabs.vue";
 import { treeMore } from "./daily-tree-more";
 import { liveTree } from "./daily-live";
@@ -295,11 +295,11 @@ window.addEventListener("pagehide", flushSave);
 onBeforeUnmount(() => { flushSave(); window.removeEventListener("pagehide", flushSave); liveStop(true); clearInterval(tick); window.removeEventListener("paste", noPaste, true); setLayerLeaveGuard(null); });
 
 /** 今の木の 100 人の結果。画面で回した結果 (liveRun) が無ければ、その木の控え (木を替えても残す、D-33b ④) を木の形が回した時のままの時だけ */
-const run = computed((): { rate: number; cost: number | null } | null => {
+const run = computed((): RunNums | null => {
   const r = liveRun.value;
   if (r || !treeOn.value) return r;
   const kept = (dev ? tryOf.value : getTry(props.topic.id))?.run;
-  return kept && kept.key === runKeyOf(t.doc.value) ? { rate: kept.rate, cost: kept.cost } : null;
+  return kept && kept.key === runKeyOf(t.doc.value) ? { rate: kept.rate, cost: kept.cost, ...(kept.band ? { band: kept.band } : {}) } : null;
 });
 /** 3 本の木の提出の行 (D-33b ⑤)。タブ i = 木 i */
 const choices = computed(() => {
@@ -310,11 +310,11 @@ const choices = computed(() => {
   return treeChoices(x, docs, run.value);
 });
 /** 画面で今回した結果 (recipe-card の控え。組み替えると消える)。人数はお題の回す人数 (D-58e の 50 人の日は 50、runNOf) と同じ時だけ = 試走 10 人は数えない */
-const liveRun = computed((): { rate: number; cost: number | null } | null => {
+const liveRun = computed((): RunNums | null => {
   if (!treeOn.value) return null;
   const c = recipeCardOf(t.doc.value);
   if (c.n !== runNOf(props.topic.id) || c.p == null) return null;
-  if (c.c != null) return { rate: c.p, cost: c.c };
+  if (c.c != null) { const b = lastRunBand(t.doc.value); return { rate: c.p, cost: c.c, ...(b?.kind === "band" ? { band: [b.lo, b.hi] as [number, number] } : {}) }; } // 運の幅 (D-56c、完成 8 割未満は無し)
   // 完成 0 人は費用が無い (—) が、そのまま提出できる (D-35d、11-10 オーナー「完成率０でも別にいいと思う」)。順位には載らない
   return c.p === 0 ? { rate: 0, cost: null } : null;
 });
@@ -325,7 +325,7 @@ watch(run, (r) => { if (!r && runUnmet.value.size) runUnmet.value = new Set(); }
 /** 今も完成の印のある箱だけ数える (印を外した・失敗に替えた箱は知らせない) */
 const runUnmetN = computed(() => (run.value ? [...runUnmet.value].filter((id) => t.doc.value.boxes[id]?.done === "main").length : 0));
 /** 提出の確かめと結果の窓 (D-35c)。出したら挑戦は終わり */
-const asking = ref<{ cost: number | null; rate: number } | null>(null);
+const asking = ref<RunNums | null>(null);
 /** 開発版の見本の「終わった後の結果」(dev=done) */
 const doneShown = ref<{ cost: number | null; rate: number } | null>(null);
 function submit(): void {
@@ -432,7 +432,7 @@ const REFUSED: Record<StartError, () => string> = {
     <!-- 完成を押した時の精査の訳 (D-35b ③)。注意書きと同じ金の縦線の枠 -->
     <p v-if="doneNote && treeOn && !over" data-daily-done-note class="daily-note daily-done-note" role="alert"><span aria-hidden="true">⚠</span><span>{{ doneNote }}</span></p>
 
-    <DailySubmitAsk v-if="asking" :id="topic.id" :open="!!asking" :cost="asking.cost" :rate="asking.rate" :shown="doneShown" :dev="!!dev" :choices="choices" :pick-tree="pickTree" @close="asking = null" @done="submitted" />
+    <DailySubmitAsk v-if="asking" :id="topic.id" :open="!!asking" :cost="asking.cost" :rate="asking.rate" :band="asking.band" :shown="doneShown" :dev="!!dev" :choices="choices" :pick-tree="pickTree" @close="asking = null" @done="submitted" />
     <p v-if="devNoAims" class="daily-note">{{ tr("開発の見本: このお題の狙いが見えない (締めた日のお題か、この端末で始めたお題の id を q に)。", "Dev sample: this topic's targets aren't visible (use a closed day's id or one you started here).") }}</p>
     <DailyTreeTabs v-if="treeOn" :choices="choices" :cur="tryOf?.cur ?? 0" :over="over" :picking="picking" @go="goTree" @add="more.add" @copy="more.copy" />
     <DailyFracPick v-if="picking" :base="topic.base" :ilvl="topic.ilvl" :aims="tryOf!.aims" :quality="tryOf!.quality":initial-from="dev === 'frac' ? 'fractured' : undefined" :four-only="fourOnlyHere(topic.id)" :day="topic.id" @pick="pick" />
