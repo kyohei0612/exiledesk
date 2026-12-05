@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.875",
+  "date": "2026-12-05",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エッセンスの合金で付く MOD の系統をゲームに合わせました。迅速の合金はアタックスピード・キャストスピードの MOD が付いた品に、超越の合金は能力値の MOD が付いた品に打てなくなります",
+    "en": "Mod families added by essence alloys now match the game: Swift Alloy can no longer be used on items with an Attack Speed or Cast Speed mod, and Transcendent Alloy can no longer be used on items with an Attribute mod"
+   }
+  ]
+ },
+ {
   "v": "0.1.874",
   "date": "2026-12-05",
   "items": [
@@ -956,24 +968,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、右の列が上の帯の下から始まる形に戻っていたのを直しました。ミニマップは最初は閉じた形にし、倍率の道具と重ならないようにしました。",
     "en": "Fixed the Simulator tree's right column starting below the top bar. The minimap now starts closed and no longer overlaps the zoom tools."
-   }
-  ]
- },
- {
-  "v": "0.1.835",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "貼り付けの読み取りで、フラックスなどで積み上げた同じ元素耐性の行 (例: 冷気耐性 +324%) を読めるようにしました。あわせて完成の判定を、狙い 1 つに MOD 1 つの割り当てで数えるようにしました。",
-    "en": "Pasted items now read stacked single-element resistance lines (e.g. +324% to Cold Resistance from Flux), and completion now matches each target to its own modifier one-to-one."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの 2 コースの日に、ハードを終えた後でハードの順位から他人のレシピを開くと、まだ遊んでいない初心者まで諦めた扱いになり遊べなくなっていたのを直しました。順位の「諦めて見る」はそのコースだけに掛かり、終えたコースの順位とレシピは窓なしで見られます。",
-    "en": "On two-course days, opening another player's recipe from the Hard ranking after finishing Hard no longer forfeits your unplayed Beginner run. \"Give up and view\" now applies only to that course, and rankings and recipes of a course you finished open without the prompt."
    }
   ]
  }

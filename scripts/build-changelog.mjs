@@ -27,7 +27,7 @@ const git = (...args) => execFileSync("git", args, { windowsHide: true, cwd: ROO
 const tags = git("tag", "--list", "v*", "--sort=-v:refname").split("\n").filter(Boolean);
 const notes = existsSync(NOTES) ? JSON.parse(readFileSync(NOTES, "utf8")) : {};
 const notesEn = existsSync(NOTES_EN) ? JSON.parse(readFileSync(NOTES_EN, "utf8")) : {};
-/** ポップアップを出す版 (大型のリリースだけ。2026-10-17 オーナー) */
+/** ポップアップを出す版 (大型のリリースだけ。2026-10-17 オーナー)、R-12 */
 const POPUP = resolve(ROOT, "src/data/changelog-popup.json");
 const popup = new Set(existsSync(POPUP) ? JSON.parse(readFileSync(POPUP, "utf8")).versions : []);
 const vnum = (v) => v.split(".").map(Number);
@@ -71,5 +71,5 @@ for (const v of versions) {
 }
 writeFileSync(OUT, JSON.stringify(out.filter((e) => e.items.length), null, 1) + "\n");
 console.error(`changelog: ${out.length} 版 → src/data/changelog.json`);
-// 英語の文の忘れ (英語はセットで。2026-10-17)
+// 英語の文の忘れ (英語はセットで。2026-10-17)、R-11
 if (next && notes[next] && (notesEn[next]?.length ?? 0) !== notes[next].length) console.error(`⚠ changelog-notes-en.json に ${next} の英語が無い (または数が違う)`);

@@ -1,4 +1,7 @@
 {
+  "0.1.875": [
+    "Mod families added by essence alloys now match the game: Swift Alloy can no longer be used on items with an Attack Speed or Cast Speed mod, and Transcendent Alloy can no longer be used on items with an Attribute mod"
+  ],
   "0.1.874": [
     "In the tree, when branches of the same shape were stacked, a box with no action set could hide behind the stack, so the tree looked finished but could not proceed, or a check pointed at a box you could not see. Boxes where the action could not be used now leave the stack and show as not set"
   ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * bump-version.mjs
+ * bump-version.mjs — R-06 版上げの手順の 1 段目
  * --------------------------------------------------------------
  * tauri.conf.json をバージョン SSoT として patch/minor/major を bump し、
  * Cargo.toml と package.json を同期して、bump 後の値を stdout に返す。
