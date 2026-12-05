@@ -1,0 +1,3 @@
+#!/bin/sh
+# 決まりの地図と表の見張りを、git が本当に入れるファイルで回す (scripts/precommit-guard.mjs、G-46)
+exec node "$(git rev-parse --show-toplevel)/scripts/precommit-guard.mjs"

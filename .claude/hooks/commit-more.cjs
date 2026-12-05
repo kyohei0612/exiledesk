@@ -87,4 +87,15 @@ function ruleGuards(root, list) {
   return { stops, notes: tips.length ? [`決まりの地図と表の知らせ (止めない): ${tips.slice(0, 4).join(" / ")}`] : [] };
 }
 
-module.exports = { flagAgeBreaks, ruleGuards };
+/** G-46 (12-05 ブラック 264、オーナー「なら直し方もんで最良をやろうか」): 地図と表は git の pre-commit (.githooks/pre-commit → scripts/precommit-guard.mjs) が
+ *  本当に入るファイルで回す (コマンドの字を読む見張りは `commit -- $(cat files)`・xargs・台本の中の commit を素通りした = beaf2281e)。
+ *  それを飛ばす commit の --no-verify / -n と、見張りの場所 core.hooksPath の書き換え・上書き (git config・git -c、印 hooks の無い時) を止める。止める文か null */
+function gateBlock(cmd, hooksOk) {
+  const bare = String(cmd).replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
+  if (/\bgit\b[^;&|\n]*\bcommit\b[^;&|\n]*(\s--no-verify\b|\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$))/.test(bare))
+    return "commit の --no-verify (-n) は使わない。git の pre-commit の見張り (.githooks/pre-commit、G-46) が止めたなら、出た文のとおりに直す";
+  if (/\bcore\.hooksPath\b/i.test(bare) && !hooksOk) return "git の見張りの場所 core.hooksPath (.githooks、G-46) は変えない・外さない。要る時はブラックへ (印 hooks、G-48)";
+  return null;
+}
+
+module.exports = { flagAgeBreaks, ruleGuards, gateBlock };
