@@ -4,7 +4,8 @@
  * 送った時にその要望の id と本文の頭を、送った人のブラウザにだけ覚える (rememberSent)。
  * 開いた時 (と 45 分おいて戻った時) に、まだ返事を見ていない id だけをサーバーに聞き (GET /feedback/replies)、
  * 返事があれば「更新しました」の窓の一番上に出す (ChangelogDialog)。スイッチ replyPopup の時は次に押した時のポップアップ (web/ReplyAsk.vue、U-36)。1 回見たら出さない。
- * 聞きに行くのは送ったことのある人だけなので、来た人全員の問い合わせは増えない
+ * 聞きに行くのは送ったことのある人だけなので、来た人全員の問い合わせは増えない。
+ * クラフト箱の投稿 (D-20d) も同じ道: 投稿の id を box の印付きで覚え、返事 (KV fbr:<箱の id>) を同じ窓に出す。お礼の一文だけ箱の物に変える (boxThanks)
  */
 import { ref } from "vue";
 import { WEB_API_BASE } from "../web/config";
@@ -14,8 +15,11 @@ export const REPLY_POPUP = typeof window !== "undefined";
 
 const SENT_KEY = "exiledesk.feedback.sent";
 const SEEN_KEY = "exiledesk.feedback.replySeen";
-interface Sent { id: string; at: string; text: string }
-interface ShownReply { id: string; asked: string; reply: string; en?: string; version?: string; askImage?: boolean }
+/** box = クラフト箱の投稿 (D-20d、text は品の名前と MOD の数) */
+interface Sent { id: string; at: string; text: string; box?: true }
+interface ShownReply { id: string; asked: string; reply: string; en?: string; version?: string; askImage?: boolean; box?: true }
+/** 返事の窓のお礼の決まった一文 (要望は 10-11 オーナー「お礼も言ってな」、箱の投稿は D-20d)。[日本語, 英語] */
+export const replyThanks = (r: { box?: true }): readonly [string, string] => (r.box ? ["クラフト箱への投稿ありがとうございます！", "Thank you for your craft box submission!"] : ["ご報告ありがとうございます！", "Thank you for your feedback!"]);
 /** 出す返事 (まだ見ていない物) */
 export const feedbackReplies = ref<ShownReply[]>([]);
 /** ポップアップで出す返事 (REPLY_POPUP の時だけ。閉じたら見た事に) */
@@ -28,11 +32,20 @@ export const imageAskFor = ref<string | null>(null);
 const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 const write = (k: string, v: unknown): void => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 覚えられなくても送れる */ } };
 
-/** 要望を送れた時に呼ぶ (新しい 20 件まで) */
-export function rememberSent(id: string, text: string): void {
+/** 要望を送れた時 (box = クラフト箱に投稿できた時) に呼ぶ (新しい 20 件まで) */
+export function rememberSent(id: string, text: string, box = false): void {
   if (!id) return;
   const list = read<Sent[]>(SENT_KEY, []).filter((x) => x.id !== id);
-  write(SENT_KEY, [{ id, at: new Date().toISOString(), text: text.slice(0, 60) }, ...list].slice(0, 20));
+  write(SENT_KEY, [{ id, at: new Date().toISOString(), text: text.slice(0, 60), ...(box ? { box: true as const } : {}) }, ...list].slice(0, 20));
+}
+
+/** この仕組みより前の箱の投稿を足す (デイリーを開いた時、D-20d)。まだ覚えていない id だけ、投稿の時刻の順に混ぜて新しい 20 件まで */
+export function rememberBoxes(items: readonly { id: string; at: number; text: string }[]): void {
+  const list = read<Sent[]>(SENT_KEY, []);
+  const have = new Set(list.map((x) => x.id));
+  const add = items.filter((x) => x.id && !have.has(x.id)).map((x): Sent => ({ id: x.id, at: new Date(x.at).toISOString(), text: x.text.slice(0, 60), box: true }));
+  if (!add.length) return;
+  write(SENT_KEY, [...list, ...add].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 20));
 }
 
 /** まだ返事を見ていない id の返事を聞く。あれば feedbackReplies に入れて true */
@@ -45,7 +58,7 @@ export async function checkReplies(): Promise<boolean> {
     const r = await fetch(`${WEB_API_BASE}/feedback/replies?ids=${ask.map((x) => encodeURIComponent(x.id)).join(",")}`, { credentials: "omit" });
     if (!r.ok) return false;
     const j = (await r.json()) as { replies?: Record<string, { text: string; en?: string; version?: string; askImage?: boolean }> };
-    const got = ask.flatMap((x) => { const v = j.replies?.[x.id]; return v ? [{ id: x.id, asked: x.text, reply: v.text, ...(v.en ? { en: v.en } : {}), ...(v.version ? { version: v.version } : {}), ...(v.askImage ? { askImage: true } : {}) }] : []; });
+    const got = ask.flatMap((x) => { const v = j.replies?.[x.id]; return v ? [{ id: x.id, asked: x.text, reply: v.text, ...(v.en ? { en: v.en } : {}), ...(v.version ? { version: v.version } : {}), ...(v.askImage ? { askImage: true } : {}), ...(x.box ? { box: true as const } : {}) }] : []; });
     const list = REPLY_POPUP ? popupReplies : feedbackReplies;
     const have = new Set(list.value.map((x) => x.id));
     list.value = [...list.value, ...got.filter((x) => !have.has(x.id))];
