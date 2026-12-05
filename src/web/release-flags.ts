@@ -10,7 +10,7 @@ import { FLAGS } from "./release-flags-list";
 export { FLAGS };
 export type Flag = keyof typeof FLAGS;
 
-/** OK が出て本番にも入れた物 (ここに 1 行足す) */
+/** OK が出て本番にも入れた物 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263
   "baseFresh", "whittleShown", "renewCover",

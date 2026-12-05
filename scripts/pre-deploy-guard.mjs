@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * pre-deploy-guard.mjs — 出す前の見張りの入口 1 本 (shared-ui U-88。12-04 デザイン部長、オーナー「たてて」= ブラック 263 の案)。
- * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない)。
- *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs) ② dist-web を 1462 で立てて a 入口の確かめ (毎回。開く・JS 0・点くスイッチ = RELEASED)
+ * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない。R-06 版上げの手順の deploy:web の中の 1 段)。
+ *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs。行ごとに読むファイルが前の出しから変わった時だけ = pre-deploy-scope.mjs、--force-compare で全部) ② dist-web を 1462 で立てて a 入口の確かめ (毎回。開く・JS 0・点くスイッチ = RELEASED)
  *                                                        b 見た目の見張り U-87 (前の出しから画面のファイルが変わった時だけ = visual-guard-scope.mjs、4 本の窓で並べて = visual-guard-split.mjs)。× で止める
  *   --force-visual   … ②b を変わりに関わらず回す (手で回す口)
  *   node scripts/pre-deploy-guard.mjs --check         … commit ごと (フック commit-more.cjs、G-65): 見た目の見張りの表の印 (visual-guard --check)・許しの px を変えていないか (変えるのは G-48 の印の下)・比べの表の入口が揃っているかだけ (Chrome なし、数秒)
@@ -83,6 +83,12 @@ if (args.includes("--check")) {
     if (!existsSync(f)) stops.push(`比べの表: ${c.id} の入口が無い (${c.entry})`);
     else if (!/export\s+(async\s+)?function\s+run\b|export\s+const\s+run\b/.test(readFileSync(f, "utf8"))) stops.push(`比べの表: ${c.id} の入口に run が無い (${c.entry})`);
   }
+  // release の印の表の行 = release.md の種類が 印 の行みな (〔口〕 = 紙だけの行は入れない)。紙と表がずれたら止める
+  const { paperRows } = await import("./rule-map.mjs");
+  const markRows = paperRows(ROOT, "release", ["R"]).rows.filter((r) => r.kind === "印").map((r) => r.id);
+  const inTable = new Set(RELEASE_MARKS.map((m) => m.row));
+  const noRow = markRows.filter((id) => !inTable.has(id)), extraRow = [...inTable].filter((id) => !markRows.includes(id));
+  if (noRow.length || extraRow.length) stops.push(`release の印の表 (pre-deploy-table.mjs の RELEASE_MARKS) が release.md の 印 の行と違う${noRow.length ? ` (表に無い: ${noRow.join("・")})` : ""}${extraRow.length ? ` (紙で 印 でない・無い: ${extraRow.join("・")})` : ""}`);
   const mk = marksNote();
   if (mk) console.log(`[出す前の見張り] 知らせ: ${mk}`);
   for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
@@ -107,7 +113,12 @@ if (doCompare) {
   // 読み込みの時に location・history を読む画面の部品がある (daily-cost → シミュの木 → web/track・web/page.ts)。daily-roll.mjs と同じ、無い時だけ住所の無い形を置く
   globalThis.location ??= { hostname: "", href: "", search: "", hash: "", pathname: "/" };
   globalThis.history ??= { state: null, replaceState() {}, pushState() {}, back() {} };
+  // 行ごとに、前の出しからその行の読むファイルが変わった時だけ回す (scripts/pre-deploy-scope.mjs。id を書いた時・--force-compare は回す)
+  const { compareScope } = await import("./pre-deploy-scope.mjs");
+  const forceCmp = pick.length > 0 || args.includes("--force-compare");
   for (const c of COMPARES.filter((x) => !pick.length || pick.includes(x.id))) {
+    const scope = forceCmp ? { run: true, why: "手で回す" } : await compareScope(c, { cacheDir: join(CACHE, c.id, "versions") });
+    if (!scope.run) { log(`比べ ${c.id}: ${scope.why}`); continue; }
     let now;
     try { now = (await bundleEntry(resolve(ROOT, c.entry))).run(); } catch (e) { stops.push(`${c.id} が落ちた: ${String(e?.message ?? e).slice(0, 160)}`); log(`比べ ${c.id} 落ちた`); continue; }
     if (!now || typeof now !== "object") { stops.push(`${c.id} の結果が鍵 → 値の形でない`); continue; }

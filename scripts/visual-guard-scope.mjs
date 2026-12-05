@@ -38,7 +38,8 @@ const IGNORE = {
 
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
 
-function esbuildOf() {
+/** esbuild を探す (pnpm の store の下も)。pre-deploy-scope.mjs も使う */
+export function esbuildOf() {
   const req = createRequire(join(ROOT, "package.json"));
   try { return req("esbuild"); } catch {
     const store = join(ROOT, "node_modules/.pnpm");

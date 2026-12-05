@@ -4,6 +4,8 @@
  * 見張りは版ごとに結果を data-cache/pre-deploy-guard/<id>/versions/<版>.json に控え、前の版と鍵ごとに比べる。
  * strict = true の行は違いが 1 つでも出しを止める (変わってはいけない物)。false の行は違いの数と最初の鍵を知らせるだけ (決まりを変えた版では動くのが当たり前、R-06d と同じ)。
  * 行を足す時: 部長が entry を書いて行を足し、`node scripts/pre-deploy-guard.mjs --compare-only <id>` で 1 回回して控えを作る (前の版の控えが無い間は比べない)
+ * 出しの中では、前の出しからその行の読むファイル (entry の取り込みの一覧) が変わった時だけ回る (scripts/pre-deploy-scope.mjs、12-05 出しを 5 分以内に)。
+ * そのため entry は読む物をみな import で読む (fs で読む物があれば行に reads: ["道", …] を書く。書き漏れは変わっても飛ばされる)
  */
 export const COMPARES = [
   { id: "design-art", owner: "design", ja: "ベースの絵の引き当て (全ベースとルーンフォージ版、U-19b) と棚の札の表 (U-13d)", entry: "scripts/_pre-deploy-design.ts", strict: false },
@@ -13,17 +15,19 @@ export const COMPARES = [
 
 /**
  * release.md (R-xx) の印の置き場 (ブラック 263 の表 1、12-04 サーバー管理人の一覧 rules-spread-release-marks.md の「置く所」イ の行)。
- * 1 行 = 行の名前と、その名前をコメントに書く所 (files のどれか 1 つに `R-06` の形で有れば ○)。入口が読み、無い数を知らせる (止めない。置くのは各持ち主)。
- * R-10 は置き所が無い (口にする案)・偽の印 (シミュの見張りの R-xx) は数えない側の話なので、ここには入れない
+ * 1 行 = 行の名前と、その名前をコメントに書く所 (files のどれか 1 つに行の名前の形で有れば ○)。入口が読み、無い数を知らせる (止めない。置くのは各持ち主)。
+ * 表の行 = release.md の種類が 印 の行みな (〔口〕 の行 = 人の判断で台本で見張れない紙だけの行は入れない)。揃っているかは --check が rule-map の紙の行と照らして止める。
+ * このコメントに行の名前をそのまま書かない (地図 rule-map がここを印と数えてしまう)
  */
 export const RELEASE_MARKS = [
   { row: "R-02", files: ["src/web/release-flags.ts"], owner: "デザイン" },
-  { row: "R-03", files: ["scripts/count-growth.mjs"], owner: "共通" },
+  { row: "R-03", files: ["scripts/check-release-tidy.mjs", "scripts/count-growth.mjs"], owner: "共通" },
   { row: "R-06", files: ["scripts/bump-version.mjs", "scripts/build-changelog.mjs"], owner: "最終チェック" },
   { row: "R-06b", files: ["scripts/tree-open-speed.mjs"], owner: "共通" },
   { row: "R-06c", files: ["scripts/tree-reopen-guard.mjs"], owner: "共通" },
   { row: "R-06d", files: ["scripts/tree-drift-guard.mjs"], owner: "共通" },
-  { row: "R-07", files: ["scripts/build-changelog.mjs"], owner: "最終チェック" },
+  { row: "R-06e", files: ["scripts/recipe-guards.mjs", "scripts/visual-guard-scope.mjs"], owner: "共通" },
+  { row: "R-07", files: ["scripts/build-changelog.mjs", "scripts/check-release-tidy.mjs"], owner: "最終チェック" },
   { row: "R-11", files: ["scripts/build-changelog.mjs"], owner: "最終チェック" },
   { row: "R-12", files: ["scripts/build-changelog.mjs"], owner: "最終チェック" },
   { row: "R-14", files: ["scripts/preview-prod.mjs"], owner: "サーバー" },

@@ -83,6 +83,7 @@ const cl = JSON.parse(readFileSync(join(ROOT, "src/i18n/items-ja-client.json"), 
 const ja2 = JSON.parse(readFileSync(join(ROOT, "src/i18n/items-ja.json"), "utf8"));
 const look = (en) => cl[en] ?? ja2[en] ?? null;
 console.log("\n生成物とクライアント辞書:");
+// 名前の正 price-keys.json がクライアントの辞書と同じか (R-33 名前はデータと同じ、E-90)
 const pk = JSON.parse(readFileSync(join(ROOT, "src/services/htc/price-keys.json"), "utf8"));
 let checked = 0, missing = 0;
 for (const sec of ["currency", "bones", "omens"]) {
