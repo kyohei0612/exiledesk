@@ -1,3 +1,5 @@
 # bat / cmd は CRLF でないと cmd が行を読み違える (2026-09-17)
 *.bat text eol=crlf
 *.cmd text eol=crlf
+# git の見張り (.githooks、G-46) は sh が読むので LF (12-05)
+.githooks/* text eol=lf
