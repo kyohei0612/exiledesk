@@ -1,0 +1,106 @@
+{
+ "what": "デイリー d2026-12-05 (ニーモニックリング) の絵の元 (card・cardEasy) の品質の字を「品質 (マナモッド): +40%」に作り直した (オーナー 12-05「ただの品質じゃなくてカタリスト マナモッドで 40%」、ブラック 263、daily-topic-card.ts の直し)。戻す時は before.type_snap を書き戻す (prices は触っていない)",
+ "at": 1796432084432,
+ "after": {
+  "type_snap": {
+   "card": {
+    "n": "ニーモニックリング",
+    "a": "Rings_BreachlordRing_Esh",
+    "h": [
+     "アイテムレベル: 82",
+     "品質 (マナモッド): +40%"
+    ],
+    "r": [
+     {
+      "s": "P",
+      "g": "P2 以上",
+      "t": "最大マナ (150-164)"
+     },
+     {
+      "s": "P",
+      "g": "P1",
+      "t": "最大マナが(4-6)%増加する"
+     },
+     {
+      "s": "P",
+      "g": "P2 以上",
+      "t": "見つかるアイテムのレアリティが(12-15)%増加する"
+     },
+     {
+      "s": "S",
+      "g": "S2 以上",
+      "t": "キャストスピードが(19-21)%増加する"
+     },
+     {
+      "s": "S",
+      "g": "S2 以上",
+      "t": "マナ自動回復レートが(50-59)%増加する"
+     },
+     {
+      "s": "S",
+      "g": "S2 以上",
+      "t": "見つかるアイテムのレアリティが(11-14)%増加する"
+     }
+    ],
+    "l": "ja",
+    "k": "topic"
+   },
+   "cardEasy": {
+    "n": "ニーモニックリング",
+    "a": "Rings_BreachlordRing_Esh",
+    "h": [
+     "初心者コース",
+     "アイテムレベル: 82",
+     "品質 (マナモッド): +40%"
+    ],
+    "r": [
+     {
+      "s": "P",
+      "g": "P3 以上",
+      "t": "最大マナ (125-149)"
+     },
+     {
+      "s": "P",
+      "g": "P3 以上",
+      "t": "見つかるアイテムのレアリティが(8-11)%増加する"
+     },
+     {
+      "s": "S",
+      "g": "S3 以上",
+      "t": "キャストスピードが(16-18)%増加する"
+     },
+     {
+      "s": "S",
+      "g": "S3 以上",
+      "t": "マナ自動回復レートが(40-49)%増加する"
+     }
+    ],
+    "l": "ja",
+    "k": "topic"
+   },
+   "quality": {
+    "tag": "mana",
+    "value": 40
+   }
+  }
+ },
+ "before": {
+  "id": "d2026-12-05",
+  "day": "2026-12-05",
+  "week": "2026-11-30",
+  "box_id": "pmx9ososha795",
+  "sample_id": null,
+  "slot": 5,
+  "item_class": null,
+  "base": "Mnemonic Ring",
+  "base_ja": "ニーモニックリング",
+  "ilvl": 82,
+  "type_snap": "{\"card\":{\"n\":\"ニーモニックリング\",\"a\":\"Rings_BreachlordRing_Esh\",\"h\":[\"アイテムレベル: 82\",\"品質: +40%\"],\"r\":[{\"s\":\"P\",\"g\":\"P2 以上\",\"t\":\"最大マナ (150-164)\"},{\"s\":\"P\",\"g\":\"P1\",\"t\":\"最大マナが(4-6)%増加する\"},{\"s\":\"P\",\"g\":\"P2 以上\",\"t\":\"見つかるアイテムのレアリティが(12-15)%増加する\"},{\"s\":\"S\",\"g\":\"S2 以上\",\"t\":\"キャストスピードが(19-21)%増加する\"},{\"s\":\"S\",\"g\":\"S2 以上\",\"t\":\"マナ自動回復レートが(50-59)%増加する\"},{\"s\":\"S\",\"g\":\"S2 以上\",\"t\":\"見つかるアイテムのレアリティが(11-14)%増加する\"}],\"l\":\"ja\",\"k\":\"topic\"},\"cardEasy\":{\"n\":\"ニーモニックリング\",\"a\":\"Rings_BreachlordRing_Esh\",\"h\":[\"初心者コース\",\"アイテムレベル: 82\",\"品質: +40%\"],\"r\":[{\"s\":\"P\",\"g\":\"P3 以上\",\"t\":\"最大マナ (125-149)\"},{\"s\":\"P\",\"g\":\"P3 以上\",\"t\":\"見つかるアイテムのレアリティが(8-11)%増加する\"},{\"s\":\"S\",\"g\":\"S3 以上\",\"t\":\"キャストスピードが(16-18)%増加する\"},{\"s\":\"S\",\"g\":\"S3 以上\",\"t\":\"マナ自動回復レートが(40-49)%増加する\"}],\"l\":\"ja\",\"k\":\"topic\"},\"quality\":{\"tag\":\"mana\",\"value\":40}}",
+  "aims": "[{\"modId\":\"Rings/IncreasedMana\",\"tier\":2,\"ja\":\"最大マナ (150-164)\",\"en\":\"+(150-164) to maximum Mana\"},{\"modId\":\"Rings/PerfectEssence_MaximumManaIncreasePercent\",\"tier\":1,\"ja\":\"最大マナが(4-6)%増加する\",\"en\":\"(4-6)% increased maximum Mana\"},{\"modId\":\"Rings/ItemFoundRarityIncreasePrefix\",\"tier\":2,\"ja\":\"見つかるアイテムのレアリティが(12-15)%増加する\",\"en\":\"(12-15)% increased Rarity of Items found\"},{\"modId\":\"Rings/IncreasedCastSpeed\",\"tier\":2,\"ja\":\"キャストスピードが(19-21)%増加する\",\"en\":\"(19-21)% increased Cast Speed\"},{\"modId\":\"Rings/ManaRegeneration\",\"tier\":2,\"ja\":\"マナ自動回復レートが(50-59)%増加する\",\"en\":\"(50-59)% increased Mana Regeneration Rate\"},{\"modId\":\"Rings/ItemFoundRarityIncrease\",\"tier\":2,\"ja\":\"見つかるアイテムのレアリティが(11-14)%増加する\",\"en\":\"(11-14)% increased Rarity of Items found\"}]",
+  "seed": 2899366416,
+  "engine_ver": "0.1.874",
+  "rules_ver": "D04T2R-D04bE-D05-2026-11-28",
+  "shown_by": "roll",
+  "aims_easy": "[{\"modId\":\"Rings/IncreasedMana\",\"tier\":3,\"ja\":\"最大マナ (125-149)\",\"en\":\"+(125-149) to maximum Mana\"},{\"modId\":\"Rings/ItemFoundRarityIncreasePrefix\",\"tier\":3,\"ja\":\"見つかるアイテムのレアリティが(8-11)%増加する\",\"en\":\"(8-11)% increased Rarity of Items found\"},{\"modId\":\"Rings/IncreasedCastSpeed\",\"tier\":3,\"ja\":\"キャストスピードが(16-18)%増加する\",\"en\":\"(16-18)% increased Cast Speed\"},{\"modId\":\"Rings/ManaRegeneration\",\"tier\":3,\"ja\":\"マナ自動回復レートが(40-49)%増加する\",\"en\":\"(40-49)% increased Mana Regeneration Rate\"}]"
+ }
+}
