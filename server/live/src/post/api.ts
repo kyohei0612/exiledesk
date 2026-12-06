@@ -5,10 +5,10 @@
 import { LIMITS } from "../gates";
 import { ipHash } from "../daily/nick";
 import { checkPost } from "./check";
-import type { Fail, Lang, Post, PostImage, PostRow, PostSummary } from "./model";
-import { imageNumsOf, isLang, newPostId, POST_ID_RE, postOf, renderUgc, summaryOf, unsafeHtml } from "./model";
+import type { Fail, Lang, Post, PostImage, PostRow, PostSummary, PostTag } from "./model";
+import { imageNumsOf, isLang, isTag, newPostId, POST_ID_RE, postOf, renderUgc, summaryOf, unsafeHtml } from "./model";
 
-const COLS = "id, nick_id, lang, title, md, html, pub_title, pub_md, pub_html, status, re_pending, why, created, updated, submitted_at, published_at, pub_updated";
+const COLS = "id, nick_id, lang, tag, title, md, html, pub_title, pub_md, pub_html, status, re_pending, why, created, updated, submitted_at, published_at, pub_updated";
 
 /** 持ち主の記事 1 行 (無い・人の物は null) */
 export async function ownPost(db: D1Database, id: string, nickId: string): Promise<PostRow | null> {
@@ -46,6 +46,7 @@ export async function postGet(db: D1Database, body: Record<string, unknown>, nic
  */
 export async function postSave(db: D1Database, body: Record<string, unknown>, nickId: string, ip: string, now: number): Promise<{ post: PostSummary } | Fail> {
   const { title, md, lang } = body;
+  const tag = isTag(body.tag) ? body.tag : null; // 3 つの外・無しは前の値のまま (P-24)
   if (typeof title !== "string" || typeof md !== "string" || !isLang(lang)) return { error: "bad" };
   if (title.length > 400 || [...md].length > LIMITS.postMaxChars.v * 2) return { error: "too-big" };
   if (body.id === undefined || body.id === null || body.id === "") {
@@ -59,7 +60,7 @@ export async function postSave(db: D1Database, body: Record<string, unknown>, ni
     const id = newPostId();
     const html = renderUgc(id, md, lang);
     await db.batch([
-      db.prepare("INSERT INTO blog_posts (id, nick_id, lang, title, md, html, status, created, updated, ip_hash) VALUES (?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?)").bind(id, nickId, lang, title, md, unsafeHtml(html) ? "" : html, now, now, ih),
+      db.prepare("INSERT INTO blog_posts (id, nick_id, lang, tag, title, md, html, status, created, updated, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?)").bind(id, nickId, lang, tag, title, md, unsafeHtml(html) ? "" : html, now, now, ih),
       log(db, id, nickId, "create", null, now),
     ]);
     const r = await ownPost(db, id, nickId);
@@ -75,10 +76,11 @@ export async function postSave(db: D1Database, body: Record<string, unknown>, ni
   const changed = title !== r.title || md !== r.md || lang !== r.lang;
   const status = r.status === "pending" && changed ? "draft" : r.status;
   const rePending = r.status === "published" && changed ? 0 : r.re_pending;
-  await db.prepare("UPDATE blog_posts SET lang = ?, title = ?, md = ?, html = ?, status = ?, re_pending = ?, updated = ? WHERE id = ?")
-    .bind(lang, title, md, unsafeHtml(html) ? "" : html, status, rePending, now, r.id).run();
+  const tagNow = tag ?? r.tag ?? null;
+  await db.prepare("UPDATE blog_posts SET lang = ?, tag = ?, title = ?, md = ?, html = ?, status = ?, re_pending = ?, updated = ? WHERE id = ?")
+    .bind(lang, tagNow, title, md, unsafeHtml(html) ? "" : html, status, rePending, now, r.id).run();
   const n = await db.prepare("SELECT count(*) AS n FROM blog_post_images WHERE post_id = ?").bind(r.id).first<{ n: number }>();
-  return { post: summaryOf({ ...r, lang, title, md, html, status, re_pending: rePending, updated: now }, n?.n ?? 0) };
+  return { post: summaryOf({ ...r, lang, tag: tagNow, title, md, html, status, re_pending: rePending, updated: now }, n?.n ?? 0) };
 }
 
 /** 投稿の結果 (Discord の流しに渡す物も添える) */
@@ -95,7 +97,7 @@ export async function postSubmit(db: D1Database, body: Record<string, unknown>, 
   const day = await db.prepare("SELECT count(*) AS n, min(at) AS first FROM blog_post_log WHERE nick_id = ? AND act IN ('submit', 'no') AND at > ?").bind(nickId, now - 86400e3).first<{ n: number; first: number | null }>();
   if ((day?.n ?? 0) >= LIMITS.postSubmitPerDay.v) return { error: "limit", retryAfter: Math.max(1, Math.ceil(((day?.first ?? now) + 86400e3 - now) / 1000)) };
   const images = await imagesOf(db, r.id);
-  const why: string[] = checkPost(r.title, r.md, new Set(images.map((x) => x.n)));
+  const why: string[] = checkPost(r.title, r.md, new Set(images.map((x) => x.n)), r.tag);
   if (!why.includes("markup") && (!r.html || unsafeHtml(r.html))) why.push("markup");
   const pass = why.length === 0;
   const pub = r.status === "published";
@@ -161,18 +163,18 @@ export async function authorsOf(logs: D1Database, nickIds: readonly string[]): P
 }
 
 /** GET /post/list.json?lang=&n= (出した物だけ、P-100) */
-export async function postList(db: D1Database, logs: D1Database, lang: Lang | null, n: number): Promise<{ posts: Array<{ id: string; lang: Lang; title: string; author: string; title_pick: TitleTag; publishedAt: number; pubUpdated: number; excerpt: string; cover: string | null }> }> {
+export async function postList(db: D1Database, logs: D1Database, lang: Lang | null, n: number): Promise<{ posts: Array<{ id: string; lang: Lang; tag: PostTag | null; title: string; author: string; title_pick: TitleTag; publishedAt: number; pubUpdated: number; excerpt: string; cover: string | null }> }> {
   const rows = (await db.prepare(
-    `SELECT id, nick_id, lang, pub_title, pub_md, pub_html, published_at, pub_updated FROM blog_posts
+    `SELECT id, nick_id, lang, tag, pub_title, pub_md, pub_html, published_at, pub_updated FROM blog_posts
       WHERE status = 'published' ${lang ? "AND lang = ?" : ""} ORDER BY published_at DESC LIMIT ?`,
-  ).bind(...(lang ? [lang, n] : [n])).all<{ id: string; nick_id: string; lang: string; pub_title: string; pub_md: string; pub_html: string; published_at: number; pub_updated: number }>()).results;
+  ).bind(...(lang ? [lang, n] : [n])).all<{ id: string; nick_id: string; lang: string; tag: string | null; pub_title: string; pub_md: string; pub_html: string; published_at: number; pub_updated: number }>()).results;
   const who = await authorsOf(logs, rows.map((r) => r.nick_id));
   return {
     posts: rows.map((r) => {
       const img = /!\[[^\]]*\]\(i\/(\d+)\)/.exec(r.pub_md ?? "");
       const w = who.get(r.nick_id);
       return {
-        id: r.id, lang: isLang(r.lang) ? r.lang : "ja", title: r.pub_title ?? "", author: w?.name ?? "?", title_pick: w?.title ?? null,
+        id: r.id, lang: isLang(r.lang) ? r.lang : "ja", tag: isTag(r.tag) ? r.tag : null, title: r.pub_title ?? "", author: w?.name ?? "?", title_pick: w?.title ?? null,
         publishedAt: r.published_at, pubUpdated: r.pub_updated, excerpt: excerptOf(r.pub_html ?? ""), cover: img ? `/blog/u/${r.id}/i/${img[1]}` : null,
       };
     }),

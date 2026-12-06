@@ -12,7 +12,7 @@ export const POST_ORIGIN = "https://exiledesk.com";
 
 /** P-37 の訳のコード → Discord の文 (画面の文は i18n、デザイン部長) */
 const WHY_JA: Record<string, string> = {
-  title: "題 (1〜全角 40 字)", "too-short": "本文が短い (200 字未満)", "too-long": "本文が長い (20,000 字超)", "bad-word": "悪口の表の言葉",
+  tag: "タグ (初心者向け・上級者向け・稼ぎ紹介のどれか)", title: "題 (1〜全角 40 字)", "too-short": "本文が短い (200 字未満)", "too-long": "本文が長い (20,000 字超)", "bad-word": "悪口の表の言葉",
   links: "リンク (5 本まで・http / https だけ)", images: "画像 (10 枚まで・この記事の画像だけ)", markup: "使えない書き方 (:::・<svg)",
 };
 

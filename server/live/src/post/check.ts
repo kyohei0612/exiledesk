@@ -4,16 +4,17 @@
  */
 import { LIMITS } from "../gates";
 import { hasBadWord, nickWidth } from "../daily/nick";
-import { imageNumsOf, plainChars } from "./model";
+import { imageNumsOf, isTag, plainChars } from "./model";
 
-export type WhyCode = "title" | "too-short" | "too-long" | "bad-word" | "links" | "images" | "markup";
+export type WhyCode = "tag" | "title" | "too-short" | "too-long" | "bad-word" | "links" | "images" | "markup";
 
 /** 外へのリンク (`[字](先)`、画像の `![..](..)` は除く) の先 */
 export const linkTargetsOf = (md: string): string[] => [...md.matchAll(/(?<!!)\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
 
-/** title・md・この記事にある画像の番号 → 外れた訳 (P-37 の表の順) */
-export function checkPost(title: string, md: string, have: ReadonlySet<number>): WhyCode[] {
+/** タグ・title・md・この記事にある画像の番号 → 外れた訳 (P-37 の表の順。タグ無し・3 つの外は "tag" で一番上) */
+export function checkPost(title: string, md: string, have: ReadonlySet<number>, tag: unknown = null): WhyCode[] {
   const why: WhyCode[] = [];
+  if (!isTag(tag)) why.push("tag");
   const t = title.trim();
   if (!t || nickWidth(t) > LIMITS.postTitleWidth.v || /[\r\n]/.test(t)) why.push("title");
   if (plainChars(md) < LIMITS.postMinChars.v) why.push("too-short");

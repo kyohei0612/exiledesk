@@ -19,7 +19,7 @@ const L = {
   ja: {
     app: "/", nav: `<a href="/">クラフトステージ</a><a href="/blog/">ブログ</a><a href="/blog/u/">みんなの記事</a>`,
     foot: `<p class="fnav"><a href="/">クラフトステージ</a> · <a href="/blog/">ブログ</a> · <a href="/blog/u/">みんなの記事</a> · <a href="/about">ExileDesk について</a> · <a href="/privacy">プライバシーポリシー</a> · <a href="/contact">お問い合わせ</a></p>ExileDesk は非公式のファンサイトです。Path of Exile 2 とゲーム内の画像・名称の権利は Grinding Gear Games に帰属します。`,
-    tag: "読者の投稿", updated: "更新", pending: "運営の確認待ち (一覧には載っていません)",
+    tag: "読者の投稿", updated: "更新", tags: { beginner: "初心者向け", advanced: "上級者向け", farming: "稼ぎ紹介" }, edit: "編集", pending: "運営の確認待ち (一覧には載っていません)",
     note: "この記事は読者の投稿です。内容は運営が確かめた物ではありません。", write: "記事を投稿する", rules: "投稿の決まり", rulesHref: "/blog/post-rules/",
     listTitle: "みんなの記事 | ExileDesk", listH1: "みんなの記事", listDesc: "ExileDesk の読者が書いた Path of Exile 2 のクラフト・ビルドの記事。", none: "まだ記事はありません。",
     prev: "← 新しい記事", next: "古い記事 →", gone: "この記事は削除されました。", missing: "記事が見つかりません。", back: "みんなの記事へ",
@@ -27,12 +27,16 @@ const L = {
   en: {
     app: "/?lang=en", nav: `<a href="/?lang=en">Craft Stage</a><a href="/en/blog/">Blog</a><a href="/blog/u/?lang=en">Reader posts</a>`,
     foot: `<p class="fnav"><a href="/?lang=en">Craft Stage</a> · <a href="/en/blog/">Blog</a> · <a href="/blog/u/?lang=en">Reader posts</a> · <a href="/en/about">About</a> · <a href="/en/privacy">Privacy</a> · <a href="/en/contact">Contact</a></p>ExileDesk is an unofficial fan site. Path of Exile 2 and its images and names belong to Grinding Gear Games.`,
-    tag: "Reader post", updated: "Updated", pending: "Awaiting review (not listed yet)",
+    tag: "Reader post", updated: "Updated", tags: { beginner: "Beginner", advanced: "Advanced", farming: "Farming" }, edit: "Edit", pending: "Awaiting review (not listed yet)",
     note: "This article was written by a reader. Its content has not been checked by ExileDesk.", write: "Write an article", rules: "Posting rules", rulesHref: "/en/blog/post-rules/",
     listTitle: "Reader posts | ExileDesk", listH1: "Reader posts", listDesc: "Path of Exile 2 crafting and build articles written by ExileDesk readers.", none: "No posts yet.",
     prev: "← Newer", next: "Older →", gone: "This article has been deleted.", missing: "Article not found.", back: "Back to reader posts",
   },
 };
+/** 自分の記事の「編集」(P-25): 書く画面のこの記事。出すのは u-mine.js (端末の名前で /post/mine を 1 回呼び、id が合えば hidden を外す、記事編集長) */
+const editHref = (lang, id) => (lang === "en" ? `/?lang=en&amp;page=post&amp;id=${id}` : `/?page=post&amp;id=${id}`);
+/** live の Worker (/post/*) の置き場 (u-mine.js が叩く)。env.LIVE_API で替えられる */
+const LIVE_API = "https://exiledesk-live.exiledesk.workers.dev";
 const writeHref = (lang) => (lang === "en" ? "/?lang=en&amp;page=post&amp;new=1" : "/?page=post&amp;new=1");
 
 function shell(lang, { title, desc, canonical, robots, og, ld, body }) {
@@ -101,7 +105,7 @@ async function cached(request, ctx, make) {
 
 /** 読むページ (P-08・⑥-2) */
 async function postPage(request, env, id) {
-  const r = await env.POSTS.prepare("SELECT id, nick_id, lang, title, html, pub_title, pub_html, status, created, published_at, pub_updated, updated, pub_md FROM blog_posts WHERE id = ?").bind(id).first();
+  const r = await env.POSTS.prepare("SELECT id, nick_id, lang, tag, title, html, pub_title, pub_html, status, created, published_at, pub_updated, updated, pub_md FROM blog_posts WHERE id = ?").bind(id).first();
   const lang = r?.lang === "en" ? "en" : "ja";
   const l = L[lang];
   if (!r || ["draft", "no", "hidden"].includes(r.status)) {
@@ -129,11 +133,12 @@ async function postPage(request, env, id) {
     og: { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` }, ld,
     body: `<article class="ugc">
 ${pub ? "" : `<p class="ugc-pending">${l.pending}</p>\n`}<h1>${esc(title)}</h1>
-<p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span></p>
+<p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}<a data-ugc-edit hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
 ${body}
 <p class="ugc-note">${l.note}</p>
 <p class="ugc-write"><a class="postbtn" href="${writeHref(lang)}">${l.write}</a> · <a href="${l.rulesHref}">${l.rules}</a></p>
-</article>`,
+</article>
+<script defer src="/blog/u-mine.js" data-api="${esc(env.LIVE_API || LIVE_API)}"></script>`,
   });
   return html(request, page, 200, pub ? { "cache-control": `public, max-age=${TTL}` } : NOINDEX);
 }

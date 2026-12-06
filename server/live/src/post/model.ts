@@ -7,10 +7,15 @@ import { plainChars } from "../../../../src/views/post/post-md";
 
 export type PostStatus = "draft" | "pending" | "no" | "published" | "hidden" | "deleted";
 export type Lang = "ja" | "en";
+/** 記事のタグ (P-24): 初心者向け・上級者向け・稼ぎ紹介。古い記事は null */
+export type PostTag = "beginner" | "advanced" | "farming";
+export const POST_TAGS: readonly PostTag[] = ["beginner", "advanced", "farming"];
+export const isTag = (v: unknown): v is PostTag => typeof v === "string" && (POST_TAGS as readonly string[]).includes(v);
 export interface PostImage { n: number; w: number; h: number; bytes: number }
 export interface Post {
   id: string;
   lang: Lang;
+  tag: PostTag | null;
   title: string;
   md: string;
   status: PostStatus;
@@ -25,7 +30,7 @@ export type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCo
 
 /** blog_posts の 1 行 (読む列だけ) */
 export interface PostRow {
-  id: string; nick_id: string; lang: string; title: string; md: string; html: string;
+  id: string; nick_id: string; lang: string; tag: string | null; title: string; md: string; html: string;
   pub_title: string | null; pub_md: string | null; pub_html: string | null;
   status: string; re_pending: number; why: string | null;
   created: number; updated: number; submitted_at: number | null; published_at: number | null; pub_updated: number | null;
@@ -59,7 +64,7 @@ export const imageNumsOf = (md: string): number[] => [...md.matchAll(/!\[[^\]]*\
 
 export function summaryOf(r: PostRow, imageCount: number): PostSummary {
   return {
-    id: r.id, lang: isLang(r.lang) ? r.lang : "ja", title: r.title, status: r.status as PostStatus, rePending: !!r.re_pending, why: whyOf(r.why),
+    id: r.id, lang: isLang(r.lang) ? r.lang : "ja", tag: isTag(r.tag) ? r.tag : null, title: r.title, status: r.status as PostStatus, rePending: !!r.re_pending, why: whyOf(r.why),
     created: r.created, updated: r.updated, submittedAt: r.submitted_at, publishedAt: r.published_at, pubUpdated: r.pub_updated, url: urlOf(r.id),
     chars: plainChars(r.md), imageCount,
   };
