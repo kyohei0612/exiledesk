@@ -109,9 +109,16 @@ export async function replyPut(o, say = console.log) {
     mark("signal");
   }
   if (!done("verify")) {
-    const res = await fetch(`${LIVE_URL}/feedback/replies?ids=${encodeURIComponent(s.id)}`);
-    const j = await res.json().catch(() => ({}));
-    if (j.replies?.[s.id]?.text !== s.ja) throw new Error("確かめで止まった: 本番の返事の口から今の文が読めない (少し待って --resume)");
+    // 置いた直後は本番の口 (KV) に届くまで 1 分ほどかかる。読めるまで 5 秒ごとに見張り、2 分読めない時だけ止める (オーナー 12-06「読めるまで見張って待機してチェックにならないが正しい」)
+    const until = Date.now() + 120e3;
+    for (;;) {
+      const res = await fetch(`${LIVE_URL}/feedback/replies?ids=${encodeURIComponent(s.id)}`).catch(() => null);
+      const j = res ? await res.json().catch(() => ({})) : {};
+      if (j.replies?.[s.id]?.text === s.ja) break;
+      if (Date.now() > until) throw new Error("確かめで止まった: 2 分待っても本番の返事の口から今の文が読めない (--resume で見直す)");
+      say("確かめ: まだ本番の口に届いていない。5 秒後に見直す");
+      await new Promise((r) => setTimeout(r, 5000));
+    }
     mark("verify");
   }
   return s;
