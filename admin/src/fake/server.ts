@@ -5,6 +5,7 @@
  * ?fake&arrive=<ms> = 開いてから届く箱の投稿と要望 (見張りの見本。既定 40 秒、0 で届かない) / ?fake&nonext = 次のお題がまだ無い (16:00〜翌 9:00) /
  * ?fake&nocols = 予定の表に品質の列がまだ無い / ?fake&livebad = スイッチのサイトが読めない / ?fake&watchms=<ms> = 見張りの間隔 (live.ts)
  */
+import { fakeRelease } from "./release";
 import type { Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyStep, SwState, Topic } from "../api/types";
 import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePlan, fakePosts, fakeTopics } from "./data";
 import { FAKE_CURRENCIES } from "./currencies";
@@ -121,8 +122,10 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
       const parts = (url.searchParams.get("parts") ?? "").split(",").filter((x) => x in lists()) as (keyof ReturnType<typeof lists>)[];
       const L = lists();
       const at = new Date().toISOString();
-      return ok({ ...Object.fromEntries(parts.map((x) => [x, { sig: sig(L[x]), n: Array.isArray(L[x]) ? (L[x] as unknown[]).length : null, at, read: true }])), log: { last: db.log[0]?.id ?? null, at: db.log[0]?.at ?? null } });
+      const rel = url.searchParams.get("parts")?.split(",").includes("release") ? { release: { sig: fakeRelease(q).sig, n: null, at: null, read: true } } : {};
+      return ok({ ...Object.fromEntries(parts.map((x) => [x, { sig: sig(L[x]), n: Array.isArray(L[x]) ? (L[x] as unknown[]).length : null, at, read: true }])), ...rel, log: { last: db.log[0]?.id ?? null, at: db.log[0]?.at ?? null } });
     }
+    if (p === "/api/release") return ok(fakeRelease(q));
     if (p === "/api/switch") { const live = swLive(); return ok({ local: db.sw, live, liveError: live ? null : "サイトの maint.txt が読めない (作り物)", inSync: live ? true : null, currencies: FAKE_CURRENCIES }); }
     if (p === "/api/plan") return ok({ cols: !q.has("nocols"), checker: true, rows: db.plan });
     if (p === "/api/daily-compare") {

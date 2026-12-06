@@ -109,9 +109,31 @@ export type TopicMode = "pick" | "plan" | "reject";
 export interface TopicChangeRes { ok: boolean; logId: string; next: Topic | null; out: string }
 
 /** 見張り (GET /api/watch、Y-111) */
-export type WatchPart = "feedback" | "box" | "posts" | "topics";
+export type WatchPart = "feedback" | "box" | "posts" | "topics" | "release";
 export type WatchOne = { sig: string; n: number | null; at: string | null; read: boolean } | { error: string };
 export type WatchRes = Partial<Record<WatchPart, WatchOne>> & { log: { last: string | null; at: string | null } };
+
+/** 出しの進み (GET /api/release、Y-117)。手元の共有メモ release-<版>.md・-run.log・-deploy*.txt と出しの印から */
+export type RelStageState = "wait" | "run" | "done" | "skip" | "fail";
+export interface RelStage { id: string; ja: string; state: RelStageState }
+export interface ReleaseRes {
+  marked: boolean;
+  markAt: number | null;
+  found: boolean;
+  sig: string;
+  ver?: string;
+  stages?: RelStage[];
+  current?: string | null;
+  upload?: { n: number; m: number } | null;
+  stopped?: string | null;
+  done?: boolean;
+  board?: { now: string; stuck: string; updated: string };
+  startedAt?: number | null;
+  endedAt?: number | null;
+  lastAt?: number | null;
+  lines?: { hm: string; text: string }[];
+  tries?: number;
+}
 
 /** 週の予定 (GET /api/plan、D-80g)。今日の前の日から 14 日分。cols = false の間は書けない */
 export interface PlanAim extends Aim { noFrac?: boolean | number }

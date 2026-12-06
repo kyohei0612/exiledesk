@@ -7,12 +7,13 @@
 import { nextTick, reactive, watch, type Ref } from "vue";
 import { api, isFake } from "../api/client";
 import type { Topic, WatchPart, WatchRes } from "../api/types";
-import { app, res } from "./app";
+import { app, loadState, res } from "./app";
 import { say } from "./notice";
 
 const q = new URLSearchParams(location.search);
 const TICK = 10_000;
-const EVERY: Record<WatchPart, number> = { box: 30_000, posts: 30_000, topics: 30_000, feedback: 120_000 };
+// release = 出しの進み (手元のファイルだけ、Y-117)。本番の取り物にならないので毎回 (10 秒おき) 見る
+const EVERY: Record<WatchPart, number> = { box: 30_000, posts: 30_000, topics: 30_000, feedback: 120_000, release: 10_000 };
 const fastMs = () => { const n = Number(q.get("watchms")); return (isFake || app.state?.fake) && n >= 1000 ? n : 0; };
 
 export const live = reactive({
@@ -59,7 +60,8 @@ export async function watchTick() {
     if (changed.length || logChanged) {
       live.reloading++;
       try {
-        await Promise.all([...changed.map((p) => res[p].load()), ...(logChanged ? [res.log.load()] : [])]);
+        // 出しの進みが変わったら上の帯 (出しの印 = 書けるか) も読み直す
+        await Promise.all([...changed.map((p) => res[p].load()), ...(logChanged ? [res.log.load()] : []), ...(changed.includes("release") ? [loadState()] : [])]);
         await nextTick();
       } finally { live.reloading--; }
     }

@@ -82,10 +82,13 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if (path === "/api/topics") return R.topicList(src, refresh, ctx.now());
     if (path === "/api/switch") return (await import("./switch.mjs")).switchState(src);
     if (path === "/api/plan") return (await import("./plan.mjs")).planList(src, ctx.now());
+    if (path === "/api/release") return (await import("./release.mjs")).releaseState({ mark: releaseMark }); // 出しの進み (Y-117、手元のファイルだけ)
     if (path === "/api/watch") { // 見張り (Y-111): 画面が前にある間だけ叩く。sig が変わった部を画面が読み直す
-      const parts = String(url.searchParams.get("parts") ?? "").split(",").filter((p) => R.WATCH_PARTS.includes(p));
+      const asked = String(url.searchParams.get("parts") ?? "").split(",");
+      const parts = asked.filter((p) => R.WATCH_PARTS.includes(p));
       const last = readLog(1).at(-1);
-      return { ...(await R.watch(src, parts, ctx.now())), log: { last: last?.id ?? null, at: last?.at ?? null } };
+      const rel = asked.includes("release") ? { release: { sig: (await import("./release.mjs")).releaseState({ mark: releaseMark }).sig, n: null, at: null, read: true } } : {};
+      return { ...(await R.watch(src, parts, ctx.now())), ...rel, log: { last: last?.id ?? null, at: last?.at ?? null } };
     }
     if ((m = /^\/api\/feedback\/image\/([A-Za-z0-9_-]{4,40})$/.exec(path))) return { image: await R.feedbackImage(src, m[1]) };
     if (path === "/api/box") return R.boxList(src, refresh);
