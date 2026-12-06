@@ -18,7 +18,7 @@ const open = ref(false);
 onReplySignal(checkPushed);
 addPressAsker(() => { if (!popupReplies.value.length) return false; open.value = true; return true; }, () => open.value);
 
-function close(): void { open.value = false; markRepliesSeen(); }
+function close(): void { open.value = false; markRepliesSeen("popup"); }
 function write(id: string): void {
   const r = popupReplies.value.find((x) => x.id === id) ?? null;
   close();

@@ -15,7 +15,7 @@ const list = computed(() => (changelogOpen.value === "new" ? changelogNew.value 
 /** 英語の文が無い行がある (古い版) */
 const someJa = computed(() => list.value.some((e) => e.items.some((it) => !it.en)));
 const replies = computed(() => (changelogOpen.value === "new" ? feedbackReplies.value : []));
-const close = (): void => { if (changelogOpen.value === "new") markRepliesSeen(); changelogOpen.value = null; };
+const close = (): void => { if (changelogOpen.value === "new") markRepliesSeen("list"); changelogOpen.value = null; };
 /** 「画像を下さい」の返事: この窓を閉じて、その要望に画像を送る窓を開く */
 const sendImage = (id: string): void => { close(); imageAskFor.value = id; };
 </script>
