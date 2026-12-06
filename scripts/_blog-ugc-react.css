@@ -1,0 +1,49 @@
+/* 人の記事のいいね・コメント欄の見た目 (post.md H、P-71〜P-75。デザイン部長)。build-blog-pages.mjs が /blog/u.css の後ろに足す (スイッチ postReact)。
+   色は記事の白い紙面の決め (build-blog-pages.mjs の CSS の頭) の中: 線 --line・補足 --sub・地 --soft・いいねの色は図の系列の #c2507e・赤は注意の箱の #b8322d */
+.ugc-react [hidden],.ugc-comments [hidden]{display:none!important}
+.ugc-react{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:8px 0 0;padding:20px 0 0;border-top:1px solid var(--line);line-height:1.6}
+.ugc-react .share{margin:0}
+.ugc-like{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;padding:6px 16px 6px 12px;border:1px solid #d6d6d6;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.ugc-like svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.ugc-like:hover{border-color:#c2507e;color:#c2507e}
+.ugc-like[aria-pressed=true]{border-color:#c2507e;background:#fdf0f5;color:#c2507e}.ugc-like[aria-pressed=true] svg{fill:currentColor}
+.ugc-like:disabled{opacity:.45;cursor:default}
+.ugc-like-n{font-variant-numeric:tabular-nums;font-weight:400}
+.ugc-like-why{color:#b8322d;font-size:13px}
+.ugc-likes{color:var(--sub);font-size:14px}
+.ugc-comments h2{font-size:20px;margin:48px 0 8px}
+ol.cmts{list-style:none;padding:0;margin:0}
+ol.cmts>li.cmt{margin:0;padding:16px 0;border-bottom:1px solid var(--line);line-height:1.6}
+ol.cmts.replies{margin:12px 0 0 6px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+ol.cmts.replies>li.cmt{padding:10px 0 2px;border-bottom:0}
+.cmt.fresh{animation:cmt-in 1.6s ease-out}@keyframes cmt-in{from{background:#fbf5e6}to{background:transparent}}
+.cmeta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0 0 4px;color:var(--sub);font-size:12px;line-height:1.6}
+.cmeta .author{display:inline;margin:0;padding:0;border:0;color:var(--ink);font-size:14px;font-weight:700}/* u.css の .author (記事の下の書き手の箱) を外す */
+.ugc-comments .utitle{display:inline-block;padding:0 8px;border-radius:4px;background:var(--soft);border:1px solid var(--line);color:var(--sub);font-size:11px;font-weight:700;line-height:18px;white-space:nowrap}
+.ugc-comments .utitle.top{background:#fbf5e6;border-color:#e3c98a;color:#9a6b12}
+.cbody{font-size:15px;line-height:1.8;overflow-wrap:anywhere}html[lang=ja] .cbody{line-break:strict}
+.cact{display:flex;gap:4px;margin:4px 0 0 -6px;line-height:1.6}
+.cact button,.cto-x{font:inherit;font-size:12px;padding:2px 6px;border:0;border-radius:4px;background:none;color:var(--sub);cursor:pointer}
+.cact button:hover,.cto-x:hover{color:var(--link);background:var(--soft)}
+.cact .cdel[data-armed]{color:#b8322d;background:#fdeeee}
+.cgone{margin:0;color:var(--sub);font-size:13px}
+.cnone{margin:12px 0 0;color:var(--sub);font-size:14px;line-height:1.6}
+.cform{margin:20px 0 0;padding:14px 16px;border-radius:10px;background:var(--soft);line-height:1.6}
+ol.cmts .cform{margin:12px 0 6px}
+.cto{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;font-weight:700}
+.cwho{margin:0 0 8px;color:var(--sub);font-size:13px}.cwho b{color:var(--ink)}
+.cnick{font:inherit;font-size:13px;font-weight:700;margin-left:4px;padding:3px 12px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}.cnick:hover{background:var(--ink);color:#fff}
+.cform textarea{display:block;width:100%;min-height:84px;padding:10px 12px;border:1px solid #d6d6d6;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:15px;line-height:1.7;resize:vertical}
+.cform textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 0}
+.ccount{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}.ccount.over{color:#b8322d;font-weight:700}
+.csend,.ugc-nick-ok{font:inherit;font-size:14px;font-weight:700;padding:7px 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;cursor:pointer}
+.csend:hover,.ugc-nick-ok:hover{background:#000}.csend:disabled,.ugc-nick-ok:disabled{opacity:.4;cursor:default}
+.cwhy,.ugc-nick-why{margin:8px 0 0;color:#b8322d;font-size:13px;line-height:1.6}
+.ugc-nick-bg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
+.ugc-nick{position:relative;width:min(440px,94vw);padding:20px 22px;border-radius:12px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.7}
+.ugc-nick p{margin:0 0 10px}.ugc-nick-h{font-size:16px;font-weight:700}.ugc-nick-sub{color:var(--sub);font-size:13px}
+.ugc-nick input{display:block;width:100%;padding:9px 12px;border:1px solid #d6d6d6;border-radius:8px;font:inherit;font-size:15px}.ugc-nick input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.ugc-nick-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;border-radius:6px;background:none;color:var(--sub);font-size:20px;line-height:1;cursor:pointer}.ugc-nick-x:hover{background:var(--soft);color:var(--ink)}
+.ugc-nick-foot{display:flex;justify-content:flex-end;margin:12px 0 0}
+@media (max-width:767px){.cform{padding:12px}.ugc-comments h2{font-size:19px}ol.cmts.replies{padding-left:12px;margin-left:2px}.cact button{padding:6px 8px}}

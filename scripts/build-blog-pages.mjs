@@ -42,6 +42,8 @@ const RELEASED = new Set([...(/const RELEASED[^=]*=\s*new Set<Flag>\(\[([\s\S]*?
 const POST = DEV || RELEASED.has("blogPost");
 // 記事の中のカレンシー名に名前と動きの札 (P-26、スイッチ blogCurHover): /blog/cur.js・/blog/cur-{ja,en}.json。運営の記事は頭の <script>、人の記事は u-mine.js が読み込む
 const CUR = DEV || RELEASED.has("blogCurHover");
+// 人の記事のいいね・コメント欄 (post.md H、スイッチ postReact): /blog/u-react.js と、u.css の後ろに足す見た目 (web の Worker が POST_REACT の時に描く HTML に付く)
+const REACT = DEV || RELEASED.has("postReact");
 // P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
 if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
@@ -361,9 +363,10 @@ writeFileSync(resolve(OUT, "blog", "index.json"), JSON.stringify(index));
 cpSync(resolve(ROOT, "scripts/_blog-client.js"), resolve(OUT, "blog", "blog.js"));
 // 人の記事 (スイッチ blogPost): 読むページの紙面の CSS (運営の記事と同じ中身、web の Worker が <link> で読む ⑥-2)・一覧の JS (P-09)・読むページの「編集」の目印 (P-25)
 if (POST) {
-  writeFileSync(resolve(OUT, "blog", "u.css"), CSS);
+  writeFileSync(resolve(OUT, "blog", "u.css"), REACT ? `${CSS}\n${readFileSync(resolve(ROOT, "scripts/_blog-ugc-react.css"), "utf8")}` : CSS);
   cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
   cpSync(resolve(ROOT, "scripts/_blog-ugc-mine.js"), resolve(OUT, "blog", "u-mine.js"));
+  if (REACT) cpSync(resolve(ROOT, "scripts/_blog-ugc-react.js"), resolve(OUT, "blog", "u-react.js"));
 }
 if (CUR) {
   cpSync(resolve(ROOT, "scripts/_blog-cur.js"), resolve(OUT, "blog", "cur.js"));
