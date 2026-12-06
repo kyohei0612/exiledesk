@@ -59,6 +59,8 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if (path === "/api/topic/tune") return W.serial(() => W.topicTune(ctx, body)); // 次のお題の細かい設定 (Y-113 ⑥)
     if ((m = /^\/api\/plan\/(\d{4}-\d{2}-\d{2})$/.exec(path))) return W.serial(() => W.planSave(ctx, m[1], body)); // 週の予定を直す (D-80g)
     if (path === "/api/switch") return W.serial(async () => (await import("./switch.mjs")).switchSet(ctx, body, "", fake ? "fake" : "admin")); // 止めるスイッチ (Y-116)
+    if (path === "/api/announce") return W.serial(async () => (await import("./announce.mjs")).announceSet(ctx, body, "", fake ? "fake" : "admin")); // 全体アナウンス (Y-118)
+    if (path === "/api/announce/translate") return (await import("./announce.mjs")).announceTranslate(ctx, body); // 英語を作るだけ (本番に触れない)
     if ((m = /^\/api\/box\/([^/]+)$/.exec(path))) return W.serial(() => W.boxAct(ctx, m[1], body));
     if ((m = /^\/api\/posts\/([^/]+)$/.exec(path))) return W.serial(() => W.postAct(ctx, m[1], body));
     if ((m = /^\/api\/log\/([^/]+)\/undo$/.exec(path))) return W.serial(() => W.undo(ctx, m[1]));
@@ -85,6 +87,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if (path === "/api/feedback") return R.feedbackList(src, refresh);
     if (path === "/api/topics") return R.topicList(src, refresh, ctx.now());
     if (path === "/api/switch") return (await import("./switch.mjs")).switchState(src);
+    if (path === "/api/announce") return (await import("./announce.mjs")).announceState(src);
     if (path === "/api/plan") return (await import("./plan.mjs")).planList(src, ctx.now());
     if (path === "/api/release") return (await import("./release.mjs")).releaseState({ mark: releaseMark }); // 出しの進み (Y-117、手元のファイルだけ)
     if (path === "/api/watch") { // 見張り (Y-111): 画面が前にある間だけ叩く。sig が変わった部を画面が読み直す

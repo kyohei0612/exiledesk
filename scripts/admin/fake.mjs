@@ -132,6 +132,7 @@ export async function fakeSource(now = Date.now()) {
   await seedPosts(posts, now);
   seedLog(now);
   const pick = (db) => (db === "exiledesk-posts" ? posts : logs);
+  let ann = ""; // 全体アナウンスも初めは出していない
   let maint = ""; // 初めは何も止めていない (本物の maint.txt が無い時と同じ)。止めの見本は試しの台本の中で押して作る
   // 見張り (Y-111) の見本: 立てて少し後に、箱の投稿と要望が 1 つずつ届く (EXILEDESK_ADMIN_FAKE_ARRIVE_MS、0 で届かない)
   const arrive = Number(process.env.EXILEDESK_ADMIN_FAKE_ARRIVE_MS ?? 40000);
@@ -154,6 +155,11 @@ export async function fakeSource(now = Date.now()) {
     maintLocal: () => maint,
     maintWrite: async (text) => { await new Promise((ok) => setTimeout(ok, 1500)); maint = text; },
     maintLive: async () => maint,
+    /** 全体アナウンスの作り物 (Y-118): announce.json はメモリだけ。英語は claude を呼ばず、決まった見本の文を 1.5 秒で返す */
+    annLocal: () => ann,
+    annWrite: async (text) => { await new Promise((ok) => setTimeout(ok, 1500)); ann = text; },
+    annLive: async () => ann,
+    translate: async (ja) => { await new Promise((ok) => setTimeout(ok, 1500)); return `[EN sample] ${ja.length} chars of Japanese. Maintenance will finish around 18:00 JST. Thank you for using ExileDesk!`; },
     /** 次のお題の差し替えの作り物 (台本 daily-roll --redo の形だけ: 前のお題の箱を ok に戻し、選んだ物を used にして行を書き換える) */
     async redo(args) {
       const day = args[args.indexOf("--day") + 1], id = `d${day}`;

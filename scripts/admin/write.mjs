@@ -276,6 +276,12 @@ export async function undo(ctx, logId) {
     if (formatMaint(parseMaint(ctx.src.maintLocal())) !== formatMaint(e.after)) throw new HttpError(409, "後でスイッチが変わっている。今の形を見てから");
     return switchSet(ctx, e.before, tag, by(ctx));
   }
+  if (e.kind === "announce") {
+    // 全体アナウンスを戻す = 前の形 (同じ id = もう見た人には出ない) で置き直す (Y-118)。後で変えていたら止める
+    const { parseAnn, formatAnn, announceSet } = await import("./announce.mjs");
+    if (formatAnn(parseAnn(ctx.src.annLocal())) !== formatAnn(e.after ?? null)) throw new HttpError(409, "後でアナウンスが変わっている。今の形を見てから");
+    return announceSet(ctx, null, tag, by(ctx), e.before ?? null);
+  }
   if (e.kind === "topic" && Array.isArray(e.after?.aims)) {
     // 細かい設定を戻す = 前の段・印・品質で直し直す (お題が替わっていれば topicTune が止める)
     return topicTune(ctx, { topicId: String(e.target ?? "").replace(/^daily_topics:/, ""), aims: (e.before?.aims ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: e.before?.quality ?? null });

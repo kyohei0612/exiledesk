@@ -18,8 +18,8 @@ export interface QItem { k: Kind; id: string }
 
 /** 1〜6 のキーとタブの並び */
 export const PAGES = ["req", "box", "plan", "post", "log", "switch"] as const;
-export const PAGE_JA: Record<Page, string> = { home: "入口", req: "要望・バグ", box: "クラフト箱", plan: "お題の予定", post: "記事", log: "記録", switch: "スイッチ" };
-export const PAGE_EN: Record<Page, string> = { home: "HOME", req: "REQ", box: "BOX", plan: "PLAN", post: "POST", log: "LOG", switch: "SWITCH" };
+export const PAGE_JA: Record<Page, string> = { home: "入口", req: "要望・バグ", box: "クラフト箱", plan: "お題の予定", post: "記事", log: "記録", switch: "スイッチ・アナウンス" };
+export const PAGE_EN: Record<Page, string> = { home: "HOME", req: "REQ", box: "BOX", plan: "PLAN", post: "POST", log: "LOG", switch: "SWITCH·ANN" };
 export const KIND_JA: Record<Kind, string> = { req: "要望", box: "クラフト箱", post: "人の記事" };
 const KEY_PRE: Record<Kind, string> = { req: "fb", box: "box", post: "post" };
 export const keyOf = (x: QItem) => `${KEY_PRE[x.k]}:${x.id}`;

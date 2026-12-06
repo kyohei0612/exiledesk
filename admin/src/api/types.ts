@@ -169,6 +169,11 @@ export interface Currency { id: string; ja: string }
 export interface SwitchRes { local: SwState; live: SwState | null; liveError: string | null; inSync: boolean | null; currencies: Currency[] }
 export interface SwitchSetRes { ok: boolean; logId: string; state: SwState; live: boolean }
 
+/** 全体アナウンス (GET /api/announce、Y-118・U-37c)。null = 下げている。local = 手元の announce.json、live = 合図のサイトから読めた物 */
+export interface Ann { id: string; ja: string; en: string; at: string | null }
+export interface AnnRes { local: Ann | null; live: Ann | null; liveError: string | null; inSync: boolean | null; jaMax: number; enMax: number }
+export interface AnnSetRes { ok: boolean; logId: string; state: Ann | null; live: boolean }
+
 /** 8 秒の待ち列に積む中身 = 約束の POST の道と中身 */
 export interface QueueOp { path: string; body: Record<string, unknown> }
 export interface QueueRes { qid: string; at: string }

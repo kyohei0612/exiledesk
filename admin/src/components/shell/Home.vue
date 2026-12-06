@@ -71,6 +71,7 @@ const swPages = computed(() => { const s = sw.value?.local; return s ? [...(s.da
           <Tag v-for="c in sw?.local.cards ?? []" :key="c" tone="hold" :text="names.get(c) ?? c" />
           <span v-if="sw && !swPages.length && !sw.local.cards.length" class="text-xs text-ink-2">全部開いています</span>
         </div>
+        <div v-if="res.ann.data.value?.local" class="cl mt-1"><Tag tone="info" text="お知らせ" /><span class="t">{{ res.ann.data.value.local.ja }}</span></div>
       </div>
     </section>
   </div>

@@ -7,7 +7,7 @@
  * ?fake&bgfail = 返事の裏の確かめが 1 回止まる / ?fake&bgerr = 返事済みの 1 件 (fake00a1) が裏の確かめで止まった形で始まる (R-20)
  */
 import { fakeRelease } from "./release";
-import type { Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyBg, ReplyStep, SwState, Topic } from "../api/types";
+import type { Ann, Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyBg, ReplyStep, SwState, Topic } from "../api/types";
 import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePlan, fakePosts, fakeTopics } from "./data";
 import { FAKE_CURRENCIES } from "./currencies";
 
@@ -18,6 +18,8 @@ const db = {
   topics: { today: topics0.today as Topic | null, next: (q.has("nonext") ? null : topics0.next) as Topic | null },
   plan: fakePlan() as PlanRow[],
   sw: { daily: false, pages: [], cards: [], until: null } as SwState, // 初めは何も止めていない (止めの見本は押して作る)
+  // 全体アナウンス (Y-118)。?fake&ann = 出している見本から始める
+  ann: (q.has("ann") ? { id: "k3m9x2ab", ja: "18:00 から 30 分ほどメンテナンスをします。\nデイリーはその間止まります。", en: "We will have about 30 minutes of maintenance from 18:00 JST.\nThe Daily challenge will be paused during that time.", at: new Date(Date.now() - 3600e3).toISOString() } : null) as Ann | null,
 };
 let fetchedAt = new Date().toISOString();
 let failOnce = q.has("fail");
@@ -140,6 +142,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
       return ok({ ...Object.fromEntries(parts.map((x) => [x, { sig: sig(L[x]), n: Array.isArray(L[x]) ? (L[x] as unknown[]).length : null, at, read: true }])), ...rel, log: { last: db.log[0]?.id ?? null, at: db.log[0]?.at ?? null } });
     }
     if (p === "/api/release") return ok(fakeRelease(q));
+    if (p === "/api/announce") return ok({ local: db.ann, live: q.has("livebad") ? null : db.ann, liveError: q.has("livebad") ? "サイトの announce.json が読めない (作り物)" : null, inSync: q.has("livebad") ? null : true, jaMax: 400, enMax: 1000 });
     if (p === "/api/switch") { const live = swLive(); return ok({ local: db.sw, live, liveError: live ? null : "サイトの maint.txt が読めない (作り物)", inSync: live ? true : null, currencies: FAKE_CURRENCIES }); }
     if (p === "/api/plan") return ok({ cols: !q.has("nocols"), checker: true, rows: db.plan });
     if (p === "/api/daily-compare") {
@@ -210,6 +213,22 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const logId = addLog("topic", "次のお題の細かい設定", `daily_topics:${n.id}`, before, { aims, quality: n.quality });
     return ok({ ok: true, logId, next: n, out: "" });
   }
+  if (p === "/api/announce/translate") {
+    const ja = String(b.ja ?? "").trim();
+    if (!ja) return err(400, "日本語の文が空");
+    await wait(1500);
+    return ok({ en: `[EN sample] ${ja.length} chars of Japanese. Maintenance will finish around 18:00 JST. Thank you for using ExileDesk!` });
+  }
+  if (p === "/api/announce") {
+    const ja = String(b.ja ?? "").trim(), en = String(b.en ?? "").trim();
+    if (b.off && !db.ann) return err(400, "今は出していない");
+    if (!b.off && (!ja || !en)) return err(400, "日本語か英語の文が空");
+    const next: Ann | null = b.off ? null : { id: Math.random().toString(36).slice(2, 10).padEnd(8, "0"), ja, en, at: new Date().toISOString() };
+    await wait(1500);
+    const logId = addLog("announce", b.off ? "全体アナウンスを下げる" : "全体アナウンスを出す", "signal:announce.json", clone(db.ann), next);
+    db.ann = next;
+    return ok({ ok: true, logId, state: next, live: !q.has("livebad") });
+  }
   if (p === "/api/switch") {
     const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((x) => x === "sim" || x === "emu"))].sort() as SwState["pages"], cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort(), until: null };
     const um = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(b.until ?? "").trim());
@@ -268,6 +287,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const x = db.log.find((y) => y.id === um[1]); if (!x) return err(404, "その記録はありません");
     if (x.kind === "done") for (const [id, was] of Object.entries(x.before as Record<string, boolean>)) { const f = db.feedback.find((y) => y.id === id); if (f) f.done = was; }
     if (x.kind === "switch") { await wait(1500); db.sw = clone(x.before as SwState); }
+    if (x.kind === "announce") { await wait(1500); db.ann = clone(x.before as Ann | null); }
     if (x.kind === "plan") { const r = db.plan.find((y) => `daily_plan:${y.day}` === x.target); if (r) Object.assign(r, clone(x.before as object)); }
     if (x.kind === "topic") {
       const bf = x.before as { boxId: string | null };

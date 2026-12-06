@@ -140,6 +140,8 @@ input[type="checkbox"] { accent-color: var(--ui-accent); width: 14px; height: 14
 .paim .tier { font: 500 13px var(--ui-mono); color: var(--ui-accent); text-align: center; }
 
 /* スイッチ */
+/* スイッチ・アナウンスのページは中身が窓より高くなる (1280x720 等) ので、ページの中で送る (Y-118 で欄が増えた) */
+.swp { overflow-y: auto; overflow-x: hidden; padding-right: 6px; }
 .swlive { display: flex; align-items: center; gap: 10px; font-size: 13px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--ui-line); }
 .swgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
 .swt { position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: 4px 14px; align-items: center; text-align: left; font: inherit; color: var(--ui-ok);

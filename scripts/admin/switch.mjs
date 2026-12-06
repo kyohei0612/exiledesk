@@ -109,16 +109,19 @@ function run(cmd, args, opts = {}) {
   });
 }
 
-/** 本物の書き: maint.txt を書き、その 1 ファイルだけ commit (push しない)、合図のサイトを置き直す */
-export async function realMaintWrite(text) {
-  writeFileSync(MAINT_FILE, text);
-  const add = await run("git", ["-C", ROOT, "add", "--", "server/signal/public/maint.txt"]);
-  if (add.status !== 0) throw new Error(`maint.txt の git add で止まった: ${add.out.trim().slice(0, 200)}`);
-  const g = await run("git", ["-C", ROOT, "commit", "-q", "-m", "chore(switch): 止めるスイッチ (Y-116、管理画面)", "--", "server/signal/public/maint.txt"]);
-  if (g.status !== 0 && !/nothing to commit|no changes/i.test(g.out)) throw new Error(`maint.txt の commit で止まった: ${g.out.trim().slice(0, 200)}`);
+/** 合図のサイトの 1 ファイル (server/signal/public/<name>) を書き、その 1 ファイルだけ commit (push しない)、合図のサイトを置き直す (スイッチ・全体アナウンス) */
+export async function signalWrite(name, text, msg) {
+  const rel = `server/signal/public/${name}`;
+  writeFileSync(join(ROOT, ...rel.split("/")), text);
+  const add = await run("git", ["-C", ROOT, "add", "--", rel]);
+  if (add.status !== 0) throw new Error(`${name} の git add で止まった: ${add.out.trim().slice(0, 200)}`);
+  const g = await run("git", ["-C", ROOT, "commit", "-q", "-m", msg, "--", rel]);
+  if (g.status !== 0 && !/nothing to commit|no changes/i.test(g.out)) throw new Error(`${name} の commit で止まった: ${g.out.trim().slice(0, 200)}`);
   const r = await run(process.execPath, [join(ROOT, "scripts", "deploy-signal.mjs")]);
   if (r.status !== 0) throw new Error(`合図のサイトを置き直す所で止まった: ${r.out.trim().split("\n").slice(-3).join(" / ").slice(0, 300)}`);
 }
+/** 本物の書き: maint.txt を書き、その 1 ファイルだけ commit (push しない)、合図のサイトを置き直す */
+export const realMaintWrite = (text) => signalWrite("maint.txt", text, "chore(switch): 止めるスイッチ (Y-116、管理画面)");
 
 export async function realMaintLive() {
   const r = await fetch(`${MAINT_URL}?t=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });

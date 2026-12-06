@@ -19,5 +19,5 @@ export const counts = computed<Record<Exclude<Page, "home">, Count>>(() => ({
   plan: { n: nextTopic.value && !tuneLock.value ? 1 : 0, fresh: 0, label: "直せるお題" },
   post: { n: res.posts.data.value ? qPost.value.length : null, fresh: freshIn("post", qPost.value.map((p) => p.id)), label: "見る待ち" },
   log: { n: res.log.data.value ? stopped.value : null, fresh: 0, warn: stopped.value > 0, label: "止まった" },
-  switch: { n: swStop.value ? swStop.value.pages + swStop.value.cards : null, fresh: 0, warn: !!swStop.value && swStop.value.pages + swStop.value.cards > 0, label: "止めている" },
+  switch: { n: swStop.value ? swStop.value.pages + swStop.value.cards + (res.ann.data.value?.local ? 1 : 0) : null, fresh: 0, warn: !!swStop.value && swStop.value.pages + swStop.value.cards > 0, label: res.ann.data.value?.local ? "止め・お知らせ" : "止めている" },
 }));

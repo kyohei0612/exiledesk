@@ -13,6 +13,7 @@ import { spawn } from "node:child_process";
 import { bookmark, d1Read, kvBulk, kvGet, kvList, where } from "./wr.mjs";
 import { ROOT } from "./log.mjs";
 import * as SW from "./switch.mjs";
+import * as AN from "./announce.mjs";
 
 export const REPLY_TTL = "15552000"; // 180 日 (R-20 の形と同じ)
 
@@ -46,6 +47,11 @@ export function realSource() {
     maintLocal: () => SW.realMaintLocal(),
     maintWrite: (text) => SW.realMaintWrite(text),
     maintLive: () => SW.realMaintLive(),
+    /** 全体アナウンス (Y-118): 手元の announce.json・書いて置き直す・合図のサイトから読む・英語の訳 (announce.mjs) */
+    annLocal: () => AN.realAnnLocal(),
+    annWrite: (text) => AN.realAnnWrite(text),
+    annLive: () => AN.realAnnLive(),
+    translate: (ja) => AN.realTranslate(ja),
     /** 次のお題の差し替え (Y-113 ④): D-59 の直す口の台本そのもの (daily-roll.mjs --d1 --redo …)。黒い窓を出さず、画面を止めないよう別のプロセスで。返り = 台本の出力 */
     redo(args) {
       return new Promise((ok, ng) => {

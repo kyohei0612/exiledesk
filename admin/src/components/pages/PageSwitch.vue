@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * スイッチのページ (Y-116・U-37b): ページ (デイリー・シミュ・エミュ) とカレンシー 1 つずつを止める・開ける。
+ * スイッチ・アナウンスのページ (Y-116・U-37b、下に全体アナウンス Y-118・U-37c = AnnounceBox.vue): ページ (デイリー・シミュ・エミュ) とカレンシー 1 つずつを止める・開ける。
  *   置き場は合図のサイトの maint.txt。押すと管理画面のサーバーが書いて置き直す (本番は 10〜30 秒)。待ち列には置けないので
  *   確かめの窓 (前 → 後) を通して直に送り、進みを出してボタンを止める。400 / 409 / 423 は文をそのまま出す。戻すのは記録のページから。
  *   手元で直した形 (draft) は「本番に出す」まで送らない。上に「サイトの今」(live)、手元と揃っていない・読めない時は黄色の帯。
@@ -14,6 +14,7 @@ import { canWrite, editing, res } from "../../stores/app";
 import { ask, type DiffLine } from "../../stores/confirm";
 import { useViewKeys } from "../../stores/keys";
 import { say } from "../../stores/notice";
+import AnnounceBox from "./AnnounceBox.vue";
 
 const sw = computed(() => res.sw.data.value);
 const names = computed(() => new Map((sw.value?.currencies ?? []).map((c) => [c.id, c.ja])));
@@ -161,5 +162,6 @@ useViewKeys({ submit: () => void send() }, [["Ctrl+Enter", "本番に出す"]]);
         </div>
       </div>
     </template>
+    <AnnounceBox />
   </div>
 </template>
