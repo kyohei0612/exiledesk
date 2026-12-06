@@ -21,6 +21,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { titleCard } from "./_blog-og.mjs";
+import { curData } from "./_blog-cur-data.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -39,6 +40,8 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 // 一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)・投稿の決まりのページ (P-60)
 const RELEASED = new Set([...(/const RELEASED[^=]*=\s*new Set<Flag>\(\[([\s\S]*?)\]\)/.exec(readFileSync(process.env.RELEASE_FLAGS_SRC ? resolve(process.env.RELEASE_FLAGS_SRC) : resolve(ROOT, "src/web/release-flags.ts"), "utf8"))?.[1] ?? "").replace(/\/\/.*$/gm, "").matchAll(/"(\w+)"/g)].map((m) => m[1]));
 const POST = DEV || RELEASED.has("blogPost");
+// 記事の中のカレンシー名に名前と動きの札 (P-26、スイッチ blogCurHover): /blog/cur.js・/blog/cur-{ja,en}.json。運営の記事は頭の <script>、人の記事は u-mine.js が読み込む
+const CUR = DEV || RELEASED.has("blogCurHover");
 // P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
 if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
@@ -185,7 +188,7 @@ function ogImageOf(p) {
   return titleCard({ title: m.title, date: m.date, lang: m.lang, out: resolve(OUT, "blog", "og", name) }) ? `${SITE}/blog/og/${name}` : `${SITE}/web/og.png`;
 }
 /** 数える・コピーの JS (scripts/_blog-client.js)。slug が空 = 一覧 */
-const clientTag = (lang, slug) => `<script defer src="/blog/blog.js" data-slug="${esc(slug)}" data-lang="${lang}" data-api="${API}" data-v="${VERSION}" data-copied="${esc(L[lang].copied)}"${DEV ? ' data-dev="1"' : ""}></script>`;
+const clientTag = (lang, slug) => `<script defer src="/blog/blog.js" data-slug="${esc(slug)}" data-lang="${lang}" data-api="${API}" data-v="${VERSION}" data-copied="${esc(L[lang].copied)}"${DEV ? ' data-dev="1"' : ""}></script>${CUR && slug ? '<script defer src="/blog/cur.js"></script>' : ""}`;
 
 /** 広告のコードは記事 (og.type が article) だけ。一覧には置かない (system.md Y-26、オーナー 11-14「記事オンリーやな」) */
 function page(lang, { title, desc, path, alt, og, ld, body, slug = "", wide = false, noindex = false }) {
@@ -361,6 +364,13 @@ if (POST) {
   writeFileSync(resolve(OUT, "blog", "u.css"), CSS);
   cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
   cpSync(resolve(ROOT, "scripts/_blog-ugc-mine.js"), resolve(OUT, "blog", "u-mine.js"));
+}
+if (CUR) {
+  cpSync(resolve(ROOT, "scripts/_blog-cur.js"), resolve(OUT, "blog", "cur.js"));
+  const cur = curData(ROOT);
+  for (const l of ["ja", "en"]) writeFileSync(resolve(OUT, "blog", `cur-${l}.json`), JSON.stringify(cur[l]));
+  // 人の記事の読むページ (web の Worker が描く) には u-mine.js の後ろから読み込む (Worker を変えずに済む)
+  if (POST) writeFileSync(resolve(OUT, "blog", "u-mine.js"), `${readFileSync(resolve(OUT, "blog", "u-mine.js"), "utf8")}\n(function () { var s = document.createElement("script"); s.src = "/blog/cur.js"; s.defer = true; document.head.appendChild(s); })();\n`);
 }
 cpSync(resolve(SRC, "chars"), resolve(OUT, "blog", "chars"), { recursive: true });
 if (existsSync(resolve(SRC, "img"))) cpSync(resolve(SRC, "img"), resolve(OUT, "blog", "img"), { recursive: true, filter: (f) => !f.endsWith(".gitkeep") });
