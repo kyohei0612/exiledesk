@@ -20,6 +20,8 @@
  *     置いた次の日のお題を、出る前 (16:00 より前)・挑戦が 0 の時だけ消して、同じ回の中で組み直す (箱から出たお題なら箱の印も戻す)。
  *     消す前の行は docs/org/daily/notes/redo-<日>-<時刻>.json に控え、組み直しが落ちたら控えから戻す。手で戻すのは --redo-restore <控え>。
  *     予定のタスクは付けない (人が回す時だけ)。--dry = 消す行と組み直したお題を出すだけで書かない
+ *     --pick <箱の id|plan> = 箱の候補をその 1 つだけに (plan = 箱を使わず予定のベース)。選んだ物が出なければ戻して止める (12-06、管理画面の「お題を変える」Y-113 ④)
+ *     --reject-box "<訳>" = 今のお題の箱の投稿を落ちた (no) にしてから組み直す
  *   明日から先にお題に使える人のいない日があれば、書いた後に daily-fetch-home.mjs --more で取り直して、もう 1 回だけ回す (D-80f、--no-more で止める)
  */
 import { readFileSync } from "node:fs";
@@ -100,10 +102,25 @@ if (D1 && !WEEK_ONLY && !redo) {
 }
 // 直す口: --dry は消していないので、読んだ材料から置いたお題を抜いた形で組む。組み直しで書くのは 箱の確かめ・予定の揃え直し・お題 だけ (週・締めは書かない)
 if (redo && DRY) redo.patch(inp);
+// --pick <箱の id|plan> (D-59、12-06 管理画面の「お題を変える」): 組み直す時の箱の候補をその 1 つだけに (plan = 箱を使わず予定のベース)。
+// ほかの投稿の確かめは書かない (次の 9:00 に回る)。選んだ物が出なかった時は下で控えから戻して止める
+const pickAt = args.indexOf("--pick"), PICK = pickAt >= 0 ? args[pickAt + 1] ?? "" : null;
+if (PICK != null) {
+  if (!redo || !/^(plan|[A-Za-z0-9]{4,20})$/.test(PICK)) { if (redo && !DRY) await redo.restore("--pick の形が違う"); console.error("--pick <箱の id|plan> は --redo と一緒の時だけ"); process.exit(1); }
+  inp.box = PICK === "plan" ? [] : inp.box.filter((b) => b.id === PICK);
+  if (PICK !== "plan" && !inp.box.length) { if (!DRY) await redo.restore(`選んだ投稿 ${PICK} が箱に無い`); console.log(`直す口: 何も書かずに終わる — 選んだ投稿 ${PICK} が箱に無い (wait か ok の物だけ選べる)`); process.exit(1); }
+}
 let rolled;
 try { rolled = M.roll(data, inp, ver, VERIFY); } catch (e) { if (redo && !DRY) await redo.restore(`組み直しが落ちた (${String(e).slice(0, 120)})`); throw e; }
 const { body, log } = rolled;
 if (redo) { delete body.week; delete body.close; if (!body.topic && !DRY) { await redo.restore("組み直してもお題が出なかった"); process.exit(1); } }
+if (PICK != null && (PICK === "plan" ? !body.topic || body.topic.boxId : body.topic?.boxId !== PICK)) {
+  const why = `選んだ${PICK === "plan" ? "予定のベース" : `投稿 ${PICK}`}が出なかった (前 6 日に出た種類 D-05b か、確かめ D-20 で落ちた)`;
+  for (const l of log) console.log(l);
+  if (!DRY) await redo.restore(why);
+  console.log(`直す口: ${DRY ? "" : "控えから戻して"}止める — ${why}`);
+  process.exit(1);
+}
 if (WEEK_ONLY) for (const k of Object.keys(body)) if (k !== "week") delete body[k];
 for (const l of log) console.log(l);
 if (DRY) {

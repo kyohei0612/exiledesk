@@ -75,7 +75,13 @@ async function seedLogs(db, now) {
   await box("pbox000004", 40, "nk2", "ok", null, "ジュエルで", "Time-Lost Diamond", "タイムロストダイヤモンド", 82, [aim("ミニオンの効果範囲 (3-5)% 増加", "Minions have (3-5)% increased Area of Effect")]);
   await box("pbox000005", 50, null, "no", "運営が落としました: 同じ品が続いた", "", "Iron Ring", "アイアンリング", 50, [aim("+(5-10) の筋力", "+(5-10) to Strength")]);
   await box("pbox000006", 80, "nk2", "used", null, "お題に出た", "Amethyst Ring", "アメジストリング", 82, [aim("+(13-17)% の混沌耐性", "+(13-17)% to Chaos Resistance")]);
-  db.raw.exec(`INSERT INTO daily_topics (id, day, week, box_id, slot, base, base_ja, ilvl, aims, seed, shown_by) VALUES ('d2026-12-04', '2026-12-04', '2026-11-30', 'pbox000006', 3, 'Amethyst Ring', 'アメジストリング', 82, '[]', 1, 'roll')`);
+  // 今日のお題 (出ている物) と次のお題 (16:00 に出る物)。日 D のお題は D の 16:00 JST から
+  const jst = new Date(now + 9 * H), h = jst.getUTCHours(), dayOf = (n) => new Date(Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate() + n)).toISOString().slice(0, 10);
+  const [today, next] = h < 16 ? [dayOf(-1), dayOf(0)] : [dayOf(0), dayOf(1)];
+  const topic = (day, boxId, base, baseJa, aims) => db.prepare("INSERT INTO daily_topics (id, day, week, box_id, slot, base, base_ja, ilvl, aims, seed, shown_by) VALUES (?, ?, ?, ?, 3, ?, ?, 82, ?, 1, 'roll')").bind(`d${day}`, day, day, boxId, base, baseJa, JSON.stringify(aims)).run();
+  await topic(today, "pbox000006", "Amethyst Ring", "アメジストリング", [aim("+(13-17)% の混沌耐性", "+(13-17)% to Chaos Resistance"), aim("+(31-35)% の火耐性", "+(31-35)% to Fire Resistance")]);
+  await box("pbox000007", 26, "nk1", "used", null, "次のお題に", "Emerald Ring", "エメラルドリング", 82, [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance"), aim("最大ライフ +(60-69)", "+(60-69) to maximum Life")]);
+  await topic(next, "pbox000007", "Emerald Ring", "エメラルドリング", [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance"), aim("最大ライフ +(60-69)", "+(60-69) to maximum Life")]);
   db.prepare("INSERT INTO fb_images (id, fb_id, at, mime, data) VALUES (?, ?, ?, ?, ?)").bind("imgFake01", "fA1b2C3d", now - 5 * H, "image/png", PNG).run();
 }
 
@@ -119,6 +125,13 @@ export async function fakeSource(now = Date.now()) {
   await seedPosts(posts, now);
   seedLog(now);
   const pick = (db) => (db === "exiledesk-posts" ? posts : logs);
+  // 見張り (Y-111) の見本: 立てて少し後に、箱の投稿と要望が 1 つずつ届く (EXILEDESK_ADMIN_FAKE_ARRIVE_MS、0 で届かない)
+  const arrive = Number(process.env.EXILEDESK_ADMIN_FAKE_ARRIVE_MS ?? 40000);
+  if (arrive > 0) setTimeout(() => {
+    const t = Date.now();
+    logs.raw.prepare("INSERT INTO daily_box (id, created, ip_hash, nick_id, note, item, status, why) VALUES (?, ?, NULL, 'nk2', ?, ?, 'wait', NULL)").run("pboxnew001", t, "今送った投稿", JSON.stringify({ base: "Topaz Ring", baseJa: "トパーズリング", ilvl: 82, aims: [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance")] }));
+    kv.set(`fb:${String(9_999_999_999_999 - t).padStart(13, "0")}:fNew0001`, JSON.stringify({ id: "fNew0001", kind: "bug", text: "今送った要望: 打ち直しで画面が固まる", at: iso(t), context: { version: "0.1.879", lang: "ja" }, images: [] }));
+  }, arrive).unref();
   return {
     fake: true,
     d1Read: async (db, sql) => pick(db).raw.prepare(sql).all(),
@@ -129,6 +142,27 @@ export async function fakeSource(now = Date.now()) {
     writer: async (db) => pick(db),
     kvWrite: async (key, value) => void (value == null ? kv.delete(key) : kv.set(key, value)),
     /** 返事の作り物: 台本と同じ記録 (Y-112 ②) を通して Map に置くだけ。合図・確かめの段は済みとする */
+    /** 次のお題の差し替えの作り物 (台本 daily-roll --redo の形だけ: 前のお題の箱を ok に戻し、選んだ物を used にして行を書き換える) */
+    async redo(args) {
+      const day = args[args.indexOf("--day") + 1], id = `d${day}`;
+      const cur = logs.raw.prepare("SELECT box_id FROM daily_topics WHERE id = ?").get(id);
+      if (!cur) throw new Error("お題を変えられなかった: 直す口: ④ 置いたお題が無い");
+      const pi = args.indexOf("--pick"), ri = args.indexOf("--reject-box");
+      // 本物は外れたら控えから戻す = 何も変わらない。作り物は先に確かめる
+      if (pi >= 0 && args[pi + 1] !== "plan" && !["ok", "wait"].includes(logs.raw.prepare("SELECT status FROM daily_box WHERE id = ?").get(args[pi + 1])?.status)) throw new Error(`お題を変えられなかった: 直す口: 何も書かずに終わる — 選んだ投稿 ${args[pi + 1]} が箱に無い`);
+      if (cur.box_id) logs.raw.prepare(ri >= 0 ? "UPDATE daily_box SET status = 'no', why = ? WHERE id = ?" : "UPDATE daily_box SET status = 'ok' WHERE id = ?").run(...(ri >= 0 ? [args[ri + 1], cur.box_id] : [cur.box_id]));
+      const want = pi >= 0 ? args[pi + 1] : logs.raw.prepare("SELECT id FROM daily_box WHERE status = 'ok' AND id != ? ORDER BY id LIMIT 1").get(cur.box_id ?? "")?.id ?? "plan";
+      if (want === "plan") {
+        logs.raw.prepare("UPDATE daily_topics SET box_id = NULL, base = 'Lazuli Ring', base_ja = 'ラズライトリング', aims = ? WHERE id = ?").run(JSON.stringify([aim("最大マナ +(60-69)", "+(60-69) to maximum Mana")]), id);
+        return "作り物: 予定のベースで組み直した";
+      }
+      const b = logs.raw.prepare("SELECT id, item, status FROM daily_box WHERE id = ?").get(want);
+      if (!b || !["ok", "wait"].includes(b.status)) throw new Error(`お題を変えられなかった: 直す口: 何も書かずに終わる — 選んだ投稿 ${want} が箱に無い`);
+      const it = JSON.parse(b.item);
+      logs.raw.prepare("UPDATE daily_box SET status = 'used' WHERE id = ?").run(want);
+      logs.raw.prepare("UPDATE daily_topics SET box_id = ?, base = ?, base_ja = ?, aims = ? WHERE id = ?").run(want, it.base, it.baseJa ?? null, JSON.stringify(it.aims ?? []), id);
+      return `作り物: 投稿 ${want} で組み直した`;
+    },
     async reply(o) {
       const { logBefore, logDone } = await import("./log.mjs");
       if (o.resume) return { id: o.id, done: ["put", "txt", "signal", "verify"] };

@@ -3,6 +3,7 @@
  *   要望 = KV fb:<時刻>:<id> (pull-server-notes.mjs と同じ読み方) + 返事 fbr:、画像 = D1 fb_images。箱 = D1 daily_box (D-20d)。記事 = D1 exiledesk-posts (P-34・P-35b)。
  *   利用者の連絡先・IP・端末の印は画面へ出さない (Y-62)。利用者の文は文字のまま返す (画面が文字だけで出す Y-112 ⑥)。
  */
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { ADMIN_DIR, ROOT } from "./log.mjs";
@@ -42,15 +43,19 @@ const summaryOf = (c) => {
   return [c.mode === "sim" ? "シミュレーター" : c.mode === "hand" ? "エミュレーター" : "", c.base, c.itemLevel ? `ilvl ${c.itemLevel}` : "", c.viewport?.w ? (c.viewport.w < 768 ? "スマホ" : "PC") : ""].filter(Boolean).join(" · ");
 };
 
-export async function feedbackList(src, refresh) {
+/** 要望の読み。watch = 見張りの読み直し (新しく増えた鍵だけ bulk get、返事 fbr: は読み直さない = 返事は画面から置いた時に控えを捨てる)。KV の枠 (Y-76) を食わないため */
+export async function feedbackList(src, refresh, { watch = false } = {}) {
+  const prev = watch && cachedAt("feedback") ? await cached("feedback", false, async () => []) : null;
   const [raw, rep] = await Promise.all([
     cached("feedback", refresh, async () => {
       const keys = (await src.kvList("fb:")).filter((k) => /^fb:\d{13}:/.test(k));
-      const vals = keys.length ? await src.kvBulk(keys) : {};
+      const have = new Map((prev?.data ?? []).filter((f) => f._k).map((f) => [f._k, f]));
+      const need = keys.filter((k) => !have.has(k));
+      const vals = need.length ? await src.kvBulk(need) : {};
       // 連絡先・ua・ip・uid は控えにも入れない (Y-62)
-      return keys.map((k) => parse(vals[k])).filter(Boolean).map((f) => ({ id: f.id, at: f.at, kind: f.kind, text: String(f.text ?? ""), context: { version: f.context?.version, lang: f.context?.lang, base: f.context?.base, mode: f.context?.mode, itemLevel: f.context?.itemLevel, summaryJa: f.context?.summaryJa, viewport: f.context?.viewport }, images: Array.isArray(f.images) ? f.images : [], replyTo: f.replyTo ?? null }));
+      return keys.map((k) => have.get(k) ?? ((f) => f && { _k: k, id: f.id, at: f.at, kind: f.kind, text: String(f.text ?? ""), context: { version: f.context?.version, lang: f.context?.lang, base: f.context?.base, mode: f.context?.mode, itemLevel: f.context?.itemLevel, summaryJa: f.context?.summaryJa, viewport: f.context?.viewport }, images: Array.isArray(f.images) ? f.images : [], replyTo: f.replyTo ?? null })(parse(vals[k]))).filter(Boolean);
     }, { disk: !src.fake }),
-    replies(src, refresh),
+    replies(src, refresh && !watch),
   ]);
   const holds = readHolds(), dones = readDone();
   return raw.data.map((f) => ({
@@ -80,6 +85,17 @@ export async function boxList(src, refresh) {
     const it = parse(r.item, {}) ?? {};
     return { id: r.id, created: r.created, status: r.status, why: r.why ?? null, note: r.note ?? "", item: { base: it.base ?? "", baseJa: it.baseJa ?? "", ilvl: it.ilvl ?? null, aims: Array.isArray(it.aims) ? it.aims : [] }, nick: r.nick ?? null, ...(r.topicDay ? { topicDay: r.topicDay } : {}), reply: rep.data[r.id] ?? null };
   });
+}
+
+/** お題 (D-59・Y-113 ④): 今日のお題 (出ている物) と次のお題 (9:00 に置いて 16:00 に出る物)。日 D のお題は D の 16:00 JST から D+1 の 16:00 まで */
+export const topicStart = (day) => Date.parse(`${day}T16:00:00+09:00`);
+export async function topicList(src, refresh, now = Date.now()) {
+  const c = await cached("topics", refresh, () => src.d1Read("exiledesk-logs", "SELECT t.id, t.day, t.box_id, t.base, t.base_ja, t.ilvl, t.aims, t.item_class, (SELECT count(*) FROM daily_tries r WHERE r.topic_id = t.id) AS tries, n.name AS nick, b.note AS note FROM daily_topics t LEFT JOIN daily_box b ON b.id = t.box_id LEFT JOIN daily_nicks n ON n.id = b.nick_id ORDER BY t.day DESC LIMIT 3"), { disk: !src.fake });
+  const rows = c.data.map((r) => ({ id: r.id, day: r.day, boxId: r.box_id ?? null, base: r.base, baseJa: r.base_ja ?? null, ilvl: r.ilvl, itemClass: r.item_class ?? null, aims: (parse(r.aims, []) ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ja: a.ja, en: a.en })), tries: Number(r.tries ?? 0), nick: r.nick ?? null, note: r.note ?? "", startsAt: new Date(topicStart(r.day)).toISOString() }));
+  const next = rows.find((r) => topicStart(r.day) > now) ?? null;
+  const today = rows.find((r) => topicStart(r.day) <= now) ?? null;
+  // 変えられる = 出る前 (16:00 より前)・挑戦 0 (守りの本体は台本 _daily-redo.mjs の中)
+  return { today, next, canChange: !!next && next.tries === 0 && now < topicStart(next.day), at: c.at };
 }
 
 const POST_COLS = "p.id, p.title, p.lang, p.status, p.re_pending, p.why, p.published_at, p.updated, p.nick_id, (SELECT count(*) FROM blog_post_images i WHERE i.post_id = p.id) AS images";
@@ -136,6 +152,24 @@ export function dailyCompare(name) {
     for (const [k, v] of Object.entries(j)) summary.push({ key: k, before: null, after: short(v) });
   }
   return { name, what: whatOf(j) ?? name.split("-")[0], summary, before, after };
+}
+
+/* ---- 見張り (Y-111): 画面が前にある間の読み直し。同じ物を D1 は 20 秒・KV は 110 秒より短く読み直さない ---- */
+const WATCH_MIN = { feedback: 110e3, box: 20e3, posts: 20e3, topics: 20e3 };
+export const WATCH_PARTS = Object.keys(WATCH_MIN);
+const sigOf = (v) => createHash("sha1").update(JSON.stringify(v)).digest("hex").slice(0, 12);
+/** 返り = { <部>: { sig, n, at, read } }。sig が変わった部だけ画面が読み直す (読み直しは控えから = 本番へ行かない) */
+export async function watch(src, parts, now = Date.now()) {
+  const out = {};
+  await Promise.all(parts.filter((p) => WATCH_MIN[p]).map(async (p) => {
+    const at = cachedAt(p);
+    const stale = !at || now - Date.parse(at) >= (src.fake ? 3000 : WATCH_MIN[p]); // 作り物は本番に行かないので短く
+    try {
+      const data = p === "feedback" ? await feedbackList(src, stale, { watch: true }) : p === "box" ? await boxList(src, stale) : p === "posts" ? await postList(src, stale) : (({ at: _a, ...t }) => t)(await topicList(src, stale, now));
+      out[p] = { sig: sigOf(data), n: Array.isArray(data) ? data.length : null, at: cachedAt(p), read: stale };
+    } catch (e) { out[p] = { error: e.message ?? String(e) }; }
+  }));
+  return out;
 }
 
 export const fetchedAt = () => ["feedback", "box", "posts"].map(cachedAt).filter(Boolean).sort()[0] ?? null;

@@ -1,13 +1,14 @@
 /**
  * admin/write.mjs — 管理画面の書く口 (設計図 Y-111〜Y-113・D-20d・P-34・P-35b・R-20)。
  *   書くは 1 つずつ順に (serial = 待ち行列 1 本)。書く前にその行・その鍵の今の値を読み、記録 (log.mjs の logBefore) に書けた時だけ本番へ書き、logDone で結果を足す (Y-112 ②)。
- *   本番へ書く道は 3 つだけ: 返事 = reply-put の replyPut() (R-20、記録は台本の中)、箱 = _d1-shim の remoteD1() (= wrangler())、記事 = blog-post-review の review() と postsD1() (P-34・P-35b)。
- *   書く間だけ process.env に EXILEDESK_ADMIN_WRITE=<reply|box|post> と EXILEDESK_ADMIN_NONCE を置く (Y-113 の例外の名乗り、_marks.mjs の adminWrite が合言葉のファイルと照らす)。
+ *   本番へ書く道は 4 つだけ: 返事 = reply-put の replyPut() (R-20、記録は台本の中)、箱 = _d1-shim の remoteD1() (= wrangler())、記事 = blog-post-review の review() と postsD1() (P-34・P-35b)、
+ *   次のお題の差し替え = daily-roll.mjs --d1 --redo (D-59 の直す口、Y-113 ④。守りは台本の中)。まとめて済み (doneBulk) は手元のファイルだけ。
+ *   書く間だけ process.env に EXILEDESK_ADMIN_WRITE=<reply|box|post|topic> と EXILEDESK_ADMIN_NONCE を置く (Y-113 の例外の名乗り、_marks.mjs の adminWrite が合言葉のファイルと照らす)。
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ADMIN_DIR, ensureDir, logBefore, logDone, readLog } from "./log.mjs";
-import { ID_RE, POST_ID_RE, doneFile, holdFile, readDone, readHolds } from "./read.mjs";
+import { ID_RE, POST_ID_RE, doneFile, holdFile, readDone, readHolds, topicList } from "./read.mjs";
 import { dropCache } from "./wr.mjs";
 
 export class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -53,6 +54,21 @@ export function done(ctx, id, b) {
   ensureDir();
   writeFileSync(doneFile(), JSON.stringify(d));
   return { ok: true, done: !!b.on };
+}
+
+/** まとめて済み (要望をメールのように選んで済みにする、12-06)。手元のファイルだけ。記録に 1 行 (戻すは記録から) */
+export function doneBulk(ctx, b) {
+  const ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))] : [];
+  if (!ids.length || ids.length > 200 || !ids.every((id) => ID_RE.test(id))) throw bad("ids は要望の id の配列 (200 件まで)");
+  const on = b.on !== false;
+  const d = readDone();
+  const before = Object.fromEntries(ids.map((id) => [id, !!d[id]]));
+  const logId = logBefore({ by: by(ctx), kind: "done", what: `要望 ${ids.length} 件を${on ? "済みに" : "済みから外す"}`, target: "done.json", before, after: Object.fromEntries(ids.map((id) => [id, on])) });
+  for (const id of ids) { if (on) d[id] = d[id] ?? Date.now(); else delete d[id]; }
+  ensureDir();
+  writeFileSync(doneFile(), JSON.stringify(d));
+  logDone(logId, true);
+  return { ok: true, logId, n: ids.length, done: on };
 }
 
 /* ---- 返事 (R-20・D-20d の返事。台本 reply-put をそのまま回す) ---- */
@@ -128,8 +144,7 @@ export async function boxAct(ctx, id, b, now = ctx.now()) {
     if (JSON.stringify(item).length > 4096) throw bad("狙いが大きすぎる");
     after = { status: "wait", item: JSON.stringify(item), why: null }; // 狙いを直したら wait に戻し、次の 9:00 の確かめに通し直す (D-20d)
   } else if (act === "drop") {
-    if (!w) throw bad("落とす訳を 1 言 (投稿者の画面に出る)");
-    after = { status: "no", why: w };
+    after = { status: "no", why: w || "運営が落としました" }; // 訳は書かなくてよい (D-20d、オーナー 12-06「一々コメントしなくても消したい」)
   } else if (act === "delete") after = { status: "no", why: w ? `消した: ${w}` : "消した" }; // 新しい状態は作らない (D-20d)
   else if (act === "restore") after = { status: "wait", why: null };
   else throw bad("act は note / aims / drop / restore / delete");
@@ -223,6 +238,19 @@ export async function undo(ctx, logId) {
     const before = Object.fromEntries(Object.keys(e.before).map((k) => [k, r[k] ?? null]));
     return boxWrite(ctx, bid, { ...before, status: r.status }, e.before, `箱を戻す ${tag}`, ctx.now());
   }
+  if (e.kind === "done") {
+    const d = readDone();
+    const logId = logBefore({ by: by(ctx), kind: "done", what: `済みを戻す ${tag}`, target: "done.json", before: e.after, after: e.before });
+    for (const [id, was] of Object.entries(e.before ?? {})) { if (was) d[id] = d[id] ?? Date.now(); else delete d[id]; }
+    ensureDir();
+    writeFileSync(doneFile(), JSON.stringify(d));
+    logDone(logId, true);
+    return { ok: true, logId };
+  }
+  if (e.kind === "topic") {
+    // お題の差し替えを戻す = 前のお題の品で組み直す (前が箱の投稿ならその投稿、無ければ予定のベース)
+    return topicChange(ctx, { mode: e.before?.boxId ? "pick" : "plan", boxId: e.before?.boxId ?? null }, tag);
+  }
   if (e.kind === "post") {
     const act = e.after?.act;
     if (act === "delete") throw new HttpError(409, "消した記事は戻せない。控えは data-cache/admin/posts-backup/ に");
@@ -232,4 +260,33 @@ export async function undo(ctx, logId) {
     return postAct(ctx, pid, { act: m[0], why: m[1] }, tag);
   }
   throw bad("戻せない記録");
+}
+
+/* ---- 次のお題の差し替え (Y-113 ④・D-59 の直す口。守りの本体は台本 _daily-redo.mjs の中) ---- */
+export async function topicChange(ctx, b, tag = "") {
+  const now = ctx.now();
+  if (lotteryWindow(now)) throw new HttpError(409, "抽選の前後なので止めています");
+  const { next, canChange } = await topicList(ctx.src, true, now);
+  if (!next) throw new HttpError(409, "次のお題がまだ無い (毎朝 9:00 に置く)");
+  if (!canChange) throw new HttpError(409, "次のお題はもう変えられない (16:00 を過ぎたか、挑戦がある)");
+  const mode = b.mode;
+  let args;
+  if (mode === "pick") {
+    if (!/^[A-Za-z0-9]{4,20}$/.test(b.boxId ?? "")) throw bad("boxId の形が違う");
+    if (b.boxId === next.boxId) throw bad("今のお題と同じ投稿");
+    args = ["--pick", b.boxId];
+  } else if (mode === "plan") args = ["--pick", "plan"];
+  else if (mode === "reject") {
+    if (!next.boxId) throw bad("今のお題は箱の投稿でない (落とす投稿が無い)");
+    args = ["--reject-box", String(b.why ?? "").replace(/s+/g, " ").trim().slice(0, 200) || "運営が差し替えました"];
+  } else throw bad("mode は pick / plan / reject");
+  const before = { day: next.day, boxId: next.boxId, base: next.base, baseJa: next.baseJa };
+  const logId = logBefore({ by: by(ctx), kind: "topic", what: `次のお題を変える (${mode}${mode === "pick" ? ` ${b.boxId}` : ""})${tag ? ` ${tag}` : ""}`, target: `daily_topics:d${next.day}`, before, after: { mode, args }, bookmark: await ctx.src.bookmark("exiledesk-logs") });
+  let out;
+  try { out = await withWrite(ctx, "topic", () => ctx.src.redo(["--day", next.day, ...args])); }
+  catch (e) { logDone(logId, false, e.message); dropCache("topics", "box"); throw new HttpError(409, e.message); }
+  dropCache("topics", "box");
+  const after = (await topicList(ctx.src, true, now)).next;
+  logDone(logId, true, after ? `→ ${after.boxId ?? "予定"} ${after.baseJa ?? after.base}` : "");
+  return { ok: true, logId, next: after, out: out.slice(-1500) };
 }

@@ -13,6 +13,7 @@ const ALLOW = [
   [/^\/api\/posts\/[A-Za-z0-9]{10}$/, (b) => b.act === "hide"],
   [/^\/api\/hold$/, () => true],
   [/^\/api\/feedback\/[A-Za-z0-9-]{4,16}\/done$/, () => true],
+  [/^\/api\/feedback\/done$/, (b) => Array.isArray(b.ids) && b.ids.length > 0], // まとめて済み (12-06)
 ];
 
 export function makeQueue(run) {

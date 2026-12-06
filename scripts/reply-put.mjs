@@ -98,13 +98,13 @@ export async function replyPut(o, say = console.log) {
     const line = nextReplyLine(existsSync(REPLY_TXT) ? readFileSync(REPLY_TXT, "utf8") : "", s.id.slice(0, 8), ages);
     writeFileSync(REPLY_TXT, line ? line + "\n" : "");
     writeFileSync(HEADS_AGE(), JSON.stringify(ages));
-    const g = spawnSync("git", ["-C", ROOT, "commit", "-q", "-m", `chore(reply): 返事の合図に ${s.id.slice(0, 8)} (R-20、reply-put)`, "--", "server/signal/public/reply.txt"], { encoding: "utf8" });
+    const g = spawnSync("git", ["-C", ROOT, "commit", "-q", "-m", `chore(reply): 返事の合図に ${s.id.slice(0, 8)} (R-20、reply-put)`, "--", "server/signal/public/reply.txt"], { encoding: "utf8", windowsHide: true }); // 管理画面の裏のサーバーから呼んでも黒い窓を出さない
     if (g.status !== 0 && !/nothing to commit|no changes/i.test(g.stdout + g.stderr)) throw new Error(`reply.txt の commit で止まった: ${(g.stderr || g.stdout).trim().slice(0, 300)}`);
     mark("txt");
   }
   if (signal && !done("signal")) {
     if (releasing()) throw new Error("出しの最中 (出しの印がある) なので合図のサイトは出していない。出しの後に --resume で続ける (R-08b)");
-    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "deploy-signal.mjs")], { cwd: ROOT, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "deploy-signal.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true });
     if (r.status !== 0) throw new Error(`合図のサイトを出す所で止まった: ${(r.stderr || r.stdout).trim().split("\n").slice(-3).join(" / ").slice(0, 300)}`);
     mark("signal");
   }
