@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 52 (印 43・口 9・表 0)。印のある行 51・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 53 (印 43・口 10・表 0)。印のある行 52・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -52,7 +52,8 @@
 | P-75 | 口 | scripts/_blog-ugc-react.css:<style>・scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:delBtn・scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:commentAct ほか 10 |
 | P-76 | 口 | scripts/_blog-ugc-react.js:(頭)・server/live/src/gates.ts:LIMITS・server/live/src/gates.ts:ROUTES・server/live/src/index.ts:(頭)・server/live/src/post/react.ts:(頭) ほか 4 |
 | P-77 | 印 | scripts/build-blog-pages.mjs:shareBar・server/web/blog-u-react.js:shareBar・server/web/blog-u.js:L |
-| P-78 | 口 | server/live/src/gates.ts:ROUTES・server/live/src/post/routes.ts:REACT_PATHS・server/live/src/post/routes.ts:react・server/live/src/types.ts:Env・server/web/blog-u-react.js:esc ほか 1 |
+| P-78 | 口 | server/live/src/gates.ts:ROUTES・server/live/src/post/routes.ts:REACT_PATHS・server/live/src/post/routes.ts:react・server/live/src/post/views.ts:(頭)・server/live/src/types.ts:Env ほか 2 |
+| P-79 | 口 | scripts/admin/comments.mjs:dropReactions・server/live/src/index.ts:scheduled・server/live/src/post/react.ts:dropReactions・server/live/src/post/views.ts:(頭)・server/web/blog-u-react.js:reactBlock |
 | P-100 | 印 | server/live/src/post/api.ts:postList・server/web/blog-u.js:listPage |
 | P-101 | 印 | scripts/build-blog-pages.mjs:REACT |
 | P-102 | 印 | scripts/blog-post-review.mjs:unsafeHtml・server/live/src/post/model.ts:unsafeHtml・tests/blog-md-ugc.test.ts:(頭)・tests/blog-md-ugc.test.ts:BAD |
