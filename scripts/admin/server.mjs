@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * admin/server.mjs — 手元だけの管理画面のサーバー (設計図 system.md の K: Y-110〜Y-114、daily.md D-20d、post.md P-34・P-35b、release.md R-20)。
- *   node scripts/admin/server.mjs [--fake]
+ *   node scripts/admin/server.mjs [--fake] [--idle]
+ *   --idle = 使わなければ止まる (G-60): 画面は開いている間 30 秒ごとに /api/ping を叩く。3 分 (EXILEDESK_ADMIN_IDLE_MS) 何も来ず、書きかけも待ちも無ければ止まる。アイコンの立ち上げ (launch.mjs) が付ける
  *   Y-110 127.0.0.1:1470 だけで聞き (EXILEDESK_ADMIN_PORT で替えられる)、admin/dist を配る。本番へは wrangler (オーナーのログイン) だけ。
  *   Y-111 読むは並べて (read.mjs・wr.mjs)、書くは 1 つずつ・1 か所から (write.mjs)。
  *   Y-112 書く守り: Host が 127.0.0.1 / localhost:<port> だけ・POST は合言葉 (x-admin-token) と Origin・出しの印の間は 423・二重に立たない・記録 (log.mjs)。
@@ -23,7 +24,7 @@ const IMG_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]
 const D1_DASH = "https://dash.cloudflare.com/?to=/:account/workers/d1";
 const BASE_HEADERS = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "cache-control": "no-store" };
 
-export async function startAdmin({ fake = false, port = Number(process.env.EXILEDESK_ADMIN_PORT || 1470), say = console.log } = {}) {
+export async function startAdmin({ fake = false, port = Number(process.env.EXILEDESK_ADMIN_PORT || 1470), say = console.log, idleMs = 0, onIdle = null } = {}) {
   if (fake && !process.env.EXILEDESK_ADMIN_DIR) process.env.EXILEDESK_ADMIN_DIR = join(ROOT, "data-cache", "admin-fake");
   const { prune, readLog } = await import("./log.mjs");
   const R = await import("./read.mjs");
@@ -118,12 +119,16 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     send(res, 200, readFileSync(f), { "content-type": TYPES[extname(f).toLowerCase()] ?? "application/octet-stream", "cache-control": "private, max-age=3600" });
   }
 
+  let lastSeen = Date.now(), inflight = 0; // 使わなければ止まる (--idle) の見張り
   const server = http.createServer(async (req, res) => {
+    lastSeen = Date.now(); inflight++;
+    res.on("close", () => { inflight--; lastSeen = Date.now(); });
     try {
       if (!src) return json(res, 503, { error: "立ち上げ中" });
       if (!hosts.has(String(req.headers.host ?? "").toLowerCase())) return json(res, 403, { error: "この画面の外からは受けない (Host)" });
       const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
       const path = url.pathname;
+      if (path === "/api/ping") return json(res, 200, { app: "exiledesk-admin", fake, idleMs }); // 立ち上げの台本が「もう立っているか」を見る・画面の生きている合図
       if (!path.startsWith("/api/")) return req.method === "GET" || req.method === "HEAD" ? serveStatic(res, path) : json(res, 405, { error: "使えない形" });
       if (req.method === "GET") {
         const out = await get(path, url);
@@ -164,9 +169,15 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
   say(`管理画面: http://127.0.0.1:${port}/ ${fake ? "(作り物)" : LOCAL ? `(手元の D1 ${LOCAL})` : "(本番)"}${pruned ? ` · 30 日を過ぎた記録 ${pruned} 行を消した` : ""}`);
 
   let stopped = false;
+  const idleTimer = idleMs > 0 ? setInterval(() => {
+    if (inflight > 0 || queue.list().length || Date.now() - lastSeen < idleMs) return;
+    say(`${Math.round(idleMs / 1000)} 秒使われなかったので止める (G-60)`);
+    void stop().then(() => onIdle?.());
+  }, Math.min(15000, idleMs)) : null;
   async function stop() {
     if (stopped) return;
     stopped = true;
+    if (idleTimer) clearInterval(idleTimer);
     queue.stop();
     if (!fake) { try { if (readFileSync(nonceFile, "utf8").trim() === nonce) rmSync(nonceFile, { force: true }); } catch { /* 無くてよい */ } }
     server.closeAllConnections?.();
@@ -177,8 +188,9 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const fake = process.argv.includes("--fake") || process.env.EXILEDESK_ADMIN_FAKE === "1";
+  const idleMs = process.argv.includes("--idle") ? Number(process.env.EXILEDESK_ADMIN_IDLE_MS || 180000) : 0;
   try {
-    const s = await startAdmin({ fake });
+    const s = await startAdmin({ fake, idleMs, onIdle: () => process.exit(0) });
     const end = () => s.stop().then(() => process.exit(0));
     process.on("SIGINT", end);
     process.on("SIGTERM", end);

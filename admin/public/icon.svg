@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- ExileDesk 管理画面のアイコン (③ 操作盤: 抽選までの輪と四隅の計器)。scripts/admin/shortcut.mjs が .ico を作る元 -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#12323A"/>
+      <stop offset="1" stop-color="#061013"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FF7EC"/>
+      <stop offset="1" stop-color="#2FC9B8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#2C6B78" stroke-width="3"/>
+  <!-- 四隅の計器 -->
+  <g stroke="#5CF2E0" stroke-width="9" stroke-linecap="round" fill="none" opacity=".85">
+    <path d="M44 74 V44 H74"/><path d="M182 44 H212 V74"/><path d="M212 182 V212 H182"/><path d="M74 212 H44 V182"/>
+  </g>
+  <!-- 輪: 外は区切り、内は 3/4 まで満ちた弧 -->
+  <circle cx="128" cy="128" r="62" fill="none" stroke="#2C6B78" stroke-width="10" stroke-dasharray="6 7.0"/>
+  <circle cx="128" cy="128" r="62" fill="none" stroke="url(#ring)" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="292 400" transform="rotate(-90 128 128)"/>
+  <!-- 真ん中の 1 件 -->
+  <circle cx="128" cy="128" r="22" fill="#5CF2E0"/>
+  <circle cx="128" cy="128" r="10" fill="#061013"/>
+  <!-- 輪の先の印 -->
+  <circle cx="66" cy="128" r="9" fill="#FFB347"/>
+</svg>
