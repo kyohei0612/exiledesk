@@ -11,7 +11,7 @@ import { courseCol, courseOf, easyAimsOf, easyCols, twoCols, type Course } from 
 import { bandCols, bandField, bandOf } from "./band";
 import { giveUpCourse, markOf, pickRow, rowEnd, rowEnded, wantOf, type TwoRow } from "./two";
 import { byScore, rankOrderSql, rankWhereSql, squaredDay, zeroRanked } from "../../../../src/views/daily/daily-score";
-import { cleanQuality, qualityOfSnap } from "../../../../src/views/daily/daily-quality";
+import { cleanQuality, qualityOfSnap, topicQuality, type TopicQuality } from "../../../../src/views/daily/daily-quality";
 import { RECIPE_MAX, recipeBytes } from "../../../../src/views/daily/daily-recipe-size";
 import { canStartCourse, dayName, dayNoOf, dayNoOfName, idOf, noOfId, seedOfDay, SOLVE_RATE, startAt, SUBMIT_GRACE_MS, weekdayOf, weekOf } from "./time";
 
@@ -35,11 +35,13 @@ type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted
  * 台本はフル MOD・段 D-04 を確かめた予定にだけ印を付ける。11-10 に古い予定の MOD 5 の弓がそのまま出た)。前の日のお題も無ければ予定のまま。
  * 列の無い D1 (印の列を足す前) は今までどおり予定のまま
  */
+/** 管理画面で直した日の品質 (D-80g)。形と上限 40% を整える。読めなければ品質なし */
+const pinnedQuality = (s: string | null | undefined): TopicQuality | null => { try { return s ? topicQuality(cleanQuality(JSON.parse(s))) : null; } catch { return null; } };
 export async function settleFromPlan(db: D1Database, upTo: number, prices: string | null): Promise<void> {
   const from = upTo - weekdayOf(upTo);
   const days = Array.from({ length: upTo - from + 1 }, (_, i) => dayName(from + i));
   const marks = days.map(() => "?").join(",");
-  type PlanRow = { day: string; week: string; slot: number; item_class: string | null; base: string; base_ja: string | null; sample_id: string | null; ilvl: number | null; aims: string; checked?: string | null; aims_easy?: string | null };
+  type PlanRow = { day: string; week: string; slot: number; item_class: string | null; base: string; base_ja: string | null; sample_id: string | null; ilvl: number | null; aims: string; checked?: string | null; aims_easy?: string | null; /** 管理画面で直した日 (D-80g、migrations/0026) */ pinned?: number | null; quality?: string | null };
   const { results: plan } = await db
     .prepare(`SELECT p.* FROM daily_plan p LEFT JOIN daily_topics t ON t.day = p.day WHERE p.day IN (${marks}) AND t.day IS NULL AND p.aims IS NOT NULL ORDER BY p.day`)
     .bind(...days)
@@ -52,10 +54,12 @@ export async function settleFromPlan(db: D1Database, upTo: number, prices: strin
   };
   // 前の日から順に 1 日ずつ (続けて落ちた日は、前の日に出した物をまた繰り返す)
   for (const p of plan) {
-    if (!("checked" in p) || p.checked) {
+    // 管理画面で直した日 (D-80g) は書く前に検査を通っているので印と同じに扱い、行の品質をお題の写しへ (D-03d の上限・形は cleanQuality)
+    if (!("checked" in p) || p.checked || p.pinned) {
+      const q = p.pinned ? pinnedQuality(p.quality) : null;
       await db
-        .prepare("INSERT OR IGNORE INTO daily_topics (id, day, week, sample_id, slot, item_class, base, base_ja, ilvl, aims, prices, seed, shown_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'plan')")
-        .bind(`d${p.day}`, p.day, p.week, p.sample_id, p.slot, p.item_class, p.base, p.base_ja, p.ilvl ?? 82, p.aims, prices, seedOfDay(p.day))
+        .prepare("INSERT OR IGNORE INTO daily_topics (id, day, week, sample_id, slot, item_class, base, base_ja, ilvl, aims, prices, seed, shown_by, type_snap) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'plan', ?)")
+        .bind(`d${p.day}`, p.day, p.week, p.sample_id, p.slot, p.item_class, p.base, p.base_ja, p.ilvl ?? 82, p.aims, prices, seedOfDay(p.day), q ? JSON.stringify({ quality: q }) : null)
         .run();
       await easyTo(p.day, p.aims_easy);
       continue;

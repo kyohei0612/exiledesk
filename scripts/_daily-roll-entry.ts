@@ -24,6 +24,7 @@ export { topicCard };
 export { loadPatchSync } from "./_htc-bridge-entry";
 /** 管理画面で予定の 1 行を直す前の検査 (D-80g)。管理画面のサーバーがこの束から呼ぶ */
 export { planCheck } from "../src/views/daily/daily-plan-check";
+import { planCheck } from "../src/views/daily/daily-plan-check";
 
 const DAY = 86400e3, JST = 9 * 3600e3, H16 = 16 * 3600e3;
 /** 順位に載る完成率の下限 (%、D-02)。11-09 から 1 人でも完成すれば載る (100 人回しなので 1%、前は 90) */
@@ -51,7 +52,8 @@ type TryRow = { nick_id: string; name: string; started_at: number; submitted_at:
 type ResultRow = { day: string; nick_id: string; place: number | null; cost: number; rate: number; used_ms: number; solved_n: number; entered_n: number; slot: number; base: string };
 type AwardRow = { nick_id: string; title_id: string; title_ver: number; first_day: string; ja: string; en: string; rank: number; retired: number };
 /** checked = 台本の確かめの印 (D-80f)。表に列がある D1 の行だけがこの鍵を持つ (無い D1 では鍵ごと無い) */
-type PlanRow = { day: string; base: string; slot: number; sample_id: string | null; ilvl: number | null; aims: string | null; checked?: string | null };
+/** quality・pinned = 管理画面で直した日の品質と印 (D-80g、migrations/0026。列の無い D1 では来ない) */
+type PlanRow = { day: string; base: string; slot: number; sample_id: string | null; ilvl: number | null; aims: string | null; checked?: string | null; quality?: string | null; pinned?: number | null };
 export type RollInput = {
   now: number; target: string; week: string; closing: string; closed: boolean;
   job: { state: string } | null; items: FetchItem[]; samples: Array<{ id: string; base: string; mods: string; n: number }>; prevSamples: Array<{ id: string; base: string; mods: string; n: number }>;
@@ -239,7 +241,9 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   const historyBefore = (d: number) => inp.topics.filter((t) => noOf(t.day) < d).map((t) => ({ slot: t.slot, cls: t.item_class ?? classOfBase(t.base) ?? "", base: t.base }));
 
   // ① 週の予定 (D-06・D-80b ④): その週の予定がまだ無ければ、取れた型 (足りなければ + 前の週、1 つも無ければ手の辞書) から月〜日を組む
-  let plan = inp.plan.map((p) => ({ day: p.day, base: p.base, aims: p.aims ? (JSON.parse(p.aims) as GenAim[]) : null, ilvl: p.ilvl ?? TOPIC_ILVL, slot: p.slot, sampleId: p.sample_id }));
+  // pinned = 管理画面で直した日 (D-80g)。見本への差し替え・種類の入れ替え・箱の抽選をせず、同じ検査 (planCheck) だけ通す。品質はその行の物
+  const qOf = (s: string | null | undefined): TopicQuality | null => { try { return s ? cleanQuality(JSON.parse(s)) : null; } catch { return null; } };
+  let plan: Array<{ day: string; base: string; aims: GenAim[] | null; ilvl: number; slot: number; sampleId: string | null; pinned?: true; quality?: TopicQuality | null }> = inp.plan.map((p) => ({ day: p.day, base: p.base, aims: p.aims ? (JSON.parse(p.aims) as GenAim[]) : null, ilvl: p.ilvl ?? TOPIC_ILVL, slot: p.slot, sampleId: p.sample_id, ...(p.pinned ? { pinned: true as const, quality: qOf(p.quality) } : {}) }));
   // 表に確かめの印の列があるか (D-80f)。列の無い D1 では印を送らない (書くと全部が落ちる)
   const marking = !!inp.planMarks || inp.plan.some((p) => "checked" in p);
   // その回で組んだ週の予定に付けた印 (日曜の組み立て、11-11)。後の「明日から先」の確かめで二重に直さない
@@ -336,6 +340,14 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const c = classOfBase(n.s.base);
     return { ...day, base: n.s.base, aims: n.aims, sampleId: n.s.id, ilvl: TOPIC_ILVL, slot: (c && slotOfClass(c)) ?? day.slot };
   };
+  /** 管理画面で直した日 (D-80g): 9:00 にも同じ検査を通す。落ちた日は null (お題を置かない・予定を書き戻さない) */
+  const pinnedFit = (day: PlanDay): PlanDay | null => {
+    const r = planCheck(data, { base: day.base, ilvl: day.ilvl, aims: day.aims ?? [], quality: day.quality ?? null });
+    if ("why" in r) { log.push(`⚠ 管理画面で直した予定 ${day.day} ${day.base} が検査に落ちた (${r.why}、D-80g) → 見本に替えず、この台本はお題を置かない`); return null; }
+    return { ...day, aims: r.aims, ilvl: r.ilvl, quality: r.quality };
+  };
+  /** 予定の 1 日を整える: 管理画面で直した日は pinnedFit、ほかは D-82 のフル MOD → D-05b の種類 */
+  const fitDay = (day: PlanDay, block: ReadonlySet<string>): PlanDay | null => (day.pinned ? pinnedFit(day) : kindFit(toFull(day), block));
   /** 出たお題の日と種類 (D-05b の数え) */
   const shown: Array<{ day: string; cls: string | null }> = inp.topics.map((t) => ({ day: t.day, cls: t.item_class ?? classOfBase(t.base) }));
 
@@ -346,12 +358,12 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
     const snap = (raw: TopicQuality | null | undefined): { typeSnap?: { quality: TopicQuality } } => { const q = topicQuality(raw); return withQ && q ? { typeSnap: { quality: q } } : {}; }; // 上限超えは 40% にそろえる (TOPIC_QUALITY_MAX)
     const planned = plan.find((p) => p.day === inp.target);
     const block = blockedKinds(inp.target, shown); // 前 6 日に出た種類 (D-05b、宝飾品は数えない)
-    const day = planned ? kindFit(toFull(planned), block) : null;
+    const day = planned ? fitDay(planned, block) : null;
     const boxAll = checkedBox.filter((x) => x.status === "ok" && x.b.created < startAt(no) && boxModsOk(data, (JSON.parse(x.b.item) as { base: string }).base, x.aims)); // 箱は D-14e (スイッチ dailyBoxAnyMods の下では数を問わない)
     // 箱も前 6 日に出た種類の投稿は候補から外す (D-05b)。外した投稿は ok のまま箱に残り、種類が空いた日に候補へ戻る
     const box = boxAll.filter((x) => kindOk((JSON.parse(x.b.item) as { base: string }).base, block));
     if (block.size) log.push(`7 日の中で出た種類 (D-05b): ${[...block].join("・")}${boxAll.length > box.length ? ` → 箱から外した ${boxAll.length - box.length}` : ""}`);
-    const pick = pickBox(box, day?.base ?? null, inp.target);
+    const pick = planned?.pinned ? null : pickBox(box, day?.base ?? null, inp.target); // 管理画面で直した日は箱から引かない (D-80g)
     // 抽選の候補を記録に残す (D-84b。どの投稿の中から引いたかを後から見られるように)
     log.push(`箱の候補 ${box.length} (予定のベース ${day?.base ?? "なし"} と同じ ${box.filter((x) => (JSON.parse(x.b.item) as { base: string }).base === day?.base).length}): ${box.map((x) => `${x.b.id} ${(JSON.parse(x.b.item) as { base: string }).base}`).join("・")}`);
     if (pick) {
@@ -361,10 +373,10 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       body.topic = { day: inp.target, boxId: pick.b.id, slot: (cls && slotOfClass(cls)) ?? weekdayOf(no), itemClass: cls, base: it.base, baseJa: jaTypeName(it.base), ilvl: it.ilvl, aims: eleAnyAims(data, pick.aims), ...snap(q), engineVer, rulesVer: RULES_VER };
       log.push(`お題 ${inp.target}: 投稿 ${pick.b.id} (${it.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else if (day?.aims) {
-      const q = day.sampleId ? samplesOf(data, inp.items).quality.get(day.sampleId) : null;
+      const q = day.pinned ? day.quality ?? null : day.sampleId ? samplesOf(data, inp.items).quality.get(day.sampleId) : null; // 管理画面で直した日は行の品質 (D-80g)
       body.topic = { day: inp.target, sampleId: day.sampleId, slot: day.slot, itemClass: classOfBase(day.base), base: day.base, baseJa: jaTypeName(day.base), ilvl: day.ilvl, aims: day.aims && eleAnyAims(data, day.aims), ...snap(q), engineVer, rulesVer: RULES_VER };
       log.push(`お題 ${inp.target}: 予定 (${day.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
-    } else log.push(`お題 ${inp.target}: 出せる物が無い`);
+    } else log.push(`お題 ${inp.target}: 出せる物が無い${planned?.pinned ? " (管理画面で直した予定が検査に落ちた、D-80g)" : ""}`);
     // お題の知らせ (D-85b) に付ける品の絵の元を、お題の写しに一緒に残す (Worker はエンジンを持たないので MOD の側をここで引く)
     const t = body.topic as { base: string; ilvl: number; aims: GenAim[]; aimsEasy?: GenAim[]; boxId?: string; typeSnap?: { quality?: TopicQuality } } | undefined;
     if (t) Object.assign(t, withEasy({ day: inp.target, base: t.base, ilvl: t.ilvl, aims: t.aims }));
@@ -380,8 +392,9 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   // D-05b: 種類の数えは 出たお題 + 今書くお題 + 先に直した予定の日 (古い日から順に決める)。そのためお題を決めた後に回す
   const nt = body.topic as { day: string; base: string } | undefined;
   const fixedDays = [...shown, ...(nt ? [{ day: nt.day, cls: classOfBase(nt.base) }] : [])];
+  // 管理画面で直した日 (D-80g) は書き戻さない (検査に落ちても元のまま = 運営が直す)
   const ahead = plan.filter((p) => noOf(p.day) > no && !inp.topics.some((t) => t.day === p.day)).sort((x, y) => noOf(x.day) - noOf(y.day)).map((p) => {
-    const b = kindFit(toFull(p), blockedKinds(p.day, fixedDays));
+    const b = p.pinned ? (pinnedFit(p), p) : kindFit(toFull(p), blockedKinds(p.day, fixedDays));
     fixedDays.push({ day: b.day, cls: classOfBase(b.base) });
     return [p, b] as const;
   });
@@ -389,7 +402,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   const marked = (d: string): string | null => builtMarks.get(d) ?? inp.plan.find((p) => p.day === d)?.checked ?? null;
   const fixes = ahead.filter(([a, b]) => a !== b || (marking && isFull(b) && marked(b.day) !== RULES_VER)).map(([, b]) => b);
   if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) })).map(withEasy);
-  const short = ahead.filter(([, b]) => !isFull(b)).map(([, b]) => b.day);
+  const short = ahead.filter(([, b]) => !b.pinned && !isFull(b)).map(([, b]) => b.day);
   // 取り直しも印の列がある D1 (= D-80f を出した後) だけ。列を本番に当てるまでは前の動きのまま (忍者を取りに行かない)
   if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しの合図、D-80f)`); }
   return { body, log };
