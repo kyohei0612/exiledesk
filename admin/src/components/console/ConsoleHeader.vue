@@ -7,7 +7,7 @@ import { computed } from "vue";
 import { RefreshCw } from "lucide-vue-next";
 import Dec from "../Dec.vue";
 import ReleaseBand from "./ReleaseBand.vue";
-import { app, fmtTime, refreshAll, res, RES_JA } from "../../stores/app";
+import { app, fmtTime, refreshAll, res, RES_JA, server } from "../../stores/app";
 import { isFake } from "../../api/client";
 import { live } from "../../stores/live";
 
@@ -21,6 +21,7 @@ const errors = computed(() => {
   for (const [k, r] of Object.entries(res)) if (r.error.value) out.push(`${RES_JA[k as keyof typeof res]}: ${r.error.value}`);
   return [...new Set(out)];
 });
+const reload = () => location.reload();
 const online = computed(() => !!app.state && !app.stateError);
 /** 最後に本番を読んだ時刻 = 取り直し (state.fetchedAt) と見張り (live.at) の新しい方 */
 const lastAt = computed(() => [app.state?.fetchedAt, live.at].filter(Boolean).map((x) => Date.parse(x!)).sort((a, b) => b - a)[0] ?? null);
@@ -51,6 +52,13 @@ const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望
     </button>
   </header>
   <ReleaseBand />
+  <div v-if="server.moved" class="band warn" role="status">
+    <b>SERVER</b>管理画面のサーバーが立て直されました — 直している欄を済ませてから読み直してください (合言葉が替わったので、書くのは読み直しの後)
+    <button class="btn sm" @click="reload()">今すぐ読み直す</button>
+  </div>
+  <div v-else-if="server.stale || app.state?.server?.stale" class="band warn" role="status">
+    <b>SERVER</b>管理画面のサーバーが古いままです (台本が変わった後も立っている) — 新しい画面の道が無く「その道は無い」が出ます。窓を閉じて、アイコンから開き直すと立て直します
+  </div>
   <div v-if="errors.length" class="band err" role="alert">
     <b>READ ERR</b>
     <span class="min-w-0 flex-1 truncate" :title="errors.join('\n')">読めなかった物: {{ errors.join(" / ") }} — 前に読めた中身はそのまま出しています</span>

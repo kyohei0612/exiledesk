@@ -12,7 +12,10 @@ export interface AppState {
   errors?: string[];
   /** サーバーの今 (作り物は EXILEDESK_ADMIN_FAKE_NOW)。抽選の前後の止めと輪をサーバーの時計に合わせる */
   now?: string;
+  /** サーバー自身 (Y-110)。stale = 台本が変わった後も立っている古いサーバー (アイコンで開き直すと立て直す) */
+  server?: ServerInfo;
 }
+export interface ServerInfo { pid: number; sig: string; startedAt: string; stale: boolean }
 
 /** pop = false は強制ポップを外して置いた返事 (飛び出さず、次に版が上がった時の「更新しました」の窓に出る) */
 export interface Reply { text: string; en?: string; version?: string; at: string; pop?: boolean }

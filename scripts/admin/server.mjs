@@ -31,6 +31,8 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
   const W = await import("./write.mjs");
   const { LOCAL } = await import("./wr.mjs");
   const { makeQueue } = await import("./queue.mjs");
+  const { codeSig, codeSigCached } = await import("./fingerprint.mjs");
+  const bootSig = codeSig(), bootAt = new Date().toISOString();
   let src = null; // port を取ってから作る (二重に立てた時に作り物の記録を作り直さない)
   const nonce = randomBytes(24).toString("hex");
   const nonceFile = join(homedir(), ".claude", "exiledesk-admin-nonce");
@@ -71,6 +73,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
       const v = (x, f) => (x.status === "fulfilled" ? f(x.value) : null);
       return {
         releasing: releasing(), fake, local: !!LOCAL, fetchedAt: R.fetchedAt(),
+        server: { pid: process.pid, sig: bootSig, startedAt: bootAt, stale: codeSigCached() !== bootSig }, // 台本が変わった後も立っている = 古い (画面が帯で知らせる)
         counts: { feedback: v(fb, (a) => a.filter((f) => !f.reply && !f.hold).length), box: v(box, (a) => a.filter((b) => b.status === "wait").length), post: v(posts, (a) => a.filter((p) => p.status === "pending" || p.re_pending).length) },
         usage: null, links: { d1Dashboard: D1_DASH },
         errors: [fb, box, posts].filter((x) => x.status === "rejected").map((x) => x.reason?.message ?? String(x.reason)),
@@ -143,7 +146,8 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
       if (!hosts.has(String(req.headers.host ?? "").toLowerCase())) return json(res, 403, { error: "この画面の外からは受けない (Host)" });
       const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
       const path = url.pathname;
-      if (path === "/api/ping") return json(res, 200, { app: "exiledesk-admin", fake, idleMs }); // 立ち上げの台本が「もう立っているか」を見る・画面の生きている合図
+      // 立ち上げの台本が「もう立っているか・古くないか」を見る・画面の生きている合図。sig = 立った時の台本の指紋、busy = 書きの待ち・書きかけがある (止めない)
+      if (path === "/api/ping") return json(res, 200, { app: "exiledesk-admin", fake, idleMs, pid: process.pid, sig: bootSig, startedAt: bootAt, stale: codeSigCached() !== bootSig, busy: queue.list().length > 0 || inflight > 1 });
       if (!path.startsWith("/api/")) return req.method === "GET" || req.method === "HEAD" ? serveStatic(res, path) : json(res, 405, { error: "使えない形" });
       if (req.method === "GET") {
         const out = await get(path, url);

@@ -85,6 +85,27 @@ export const lotteryHold = computed(() => jstMin.value >= LOT_FROM && jstMin.val
 /** 直している欄がある間の守り (離れる時に確かめる)。値 = 何を直しているか */
 export const editing = ref<string | null>(null);
 
+/**
+ * サーバーの見張り (Y-110): 開いている間 30 秒ごとの /api/ping (--idle の生きている合図) の答えで、
+ *   ① サーバーが古い (台本が変わった、stale) → 上の帯で「窓を閉じてアイコンから開き直す」
+ *   ② サーバーが立て直された (pid が替わった) → 合言葉も替わるので読み直す。直している欄がある間は帯で知らせるだけ
+ */
+export const server = reactive({ stale: false, moved: false, pid: 0, gone: false });
+export async function pingServer() {
+  try {
+    const r = await fetch("/api/ping", { cache: "no-store" });
+    const j = (await r.json()) as { pid?: number; stale?: boolean };
+    server.gone = false;
+    server.stale = !!j.stale;
+    if (!j.pid) { server.stale = true; return; } // 前の版のサーバー (pid を返さない) = 古い
+    if (server.pid && j.pid !== server.pid) {
+      if (!editing.value) { location.reload(); return; }
+      server.moved = true;
+    }
+    if (!server.pid) server.pid = j.pid;
+  } catch { server.gone = true; }
+}
+
 export function fmtTime(iso: string | number | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);

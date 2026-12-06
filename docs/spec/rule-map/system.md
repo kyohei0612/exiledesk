@@ -86,7 +86,7 @@
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
 | Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 5 |
-| Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/server.mjs:(頭) |
+| Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/fingerprint.mjs:(頭)・scripts/admin/server.mjs:(頭) |
 | Y-111 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:WATCH_MIN・scripts/admin/server.mjs:(頭) ほか 8 |
 | Y-112 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:postOne ほか 5 |
 | Y-113 | 印 | scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/plan.mjs:(頭)・scripts/admin/read.mjs:topicStart・scripts/admin/server.mjs:(頭) ほか 11 |

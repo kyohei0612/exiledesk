@@ -4,6 +4,7 @@
  *   アイコン → wscript launch.vbs (黒い窓を出さない) → node launch.mjs [--fake]
  *   ① admin の作りが元より古ければ build する (vite を node で直に。黒い窓を出さない)
  *   ② 1470 にサーバーが居なければ、裏で server.mjs --idle を立てる (窓を閉じて 3 分で自分で止まる、G-60)。居れば立てない (2 回押しても 1 つ)
+ *      居ても台本の指紋 (fingerprint.mjs) が今のファイルと違えば古いので止めて立て直す (書きの待ちがある時は止めない)。開いている窓は番号が替わったのを見て読み直す
  *   ③ Chrome (無ければ Edge) の --app で 1 枚の窓を開く (app-window.mjs)。置き場は管理画面だけの物 (data-cache/admin/app-profile、いつもの Chrome と混ぜない)
  * 落ちたら data-cache/admin/launch-error.txt に 1 行書いて 1 で終わる (launch.vbs が窓で知らせる)。サーバーの出力は data-cache/admin/server-out.log。
  * EXILEDESK_ADMIN_DEBUG_PORT = 窓を外から確かめる時だけ (--remote-debugging-port)。
@@ -13,6 +14,7 @@ import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { ROOT, ADMIN_DIR, ensureDir } from "./log.mjs";
 import { PORT, openAppWindow } from "./app-window.mjs";
+import { codeSig } from "./fingerprint.mjs";
 
 const URL_ = `http://127.0.0.1:${PORT}`;
 const ADMIN = join(ROOT, "admin");
@@ -46,9 +48,33 @@ async function ping() {
   } catch { return null; }
 }
 
+/** port を聞いている物の PID (前の版のサーバーは ping に pid を返さない) */
+function pidOnPort() {
+  const r = spawnSync("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8", windowsHide: true });
+  const line = (r.stdout ?? "").split(/\r?\n/).find((l) => new RegExp(`127\\.0\\.0\\.1:${PORT}\\s+\\S+\\s+LISTENING`).test(l));
+  const pid = Number(line?.trim().split(/\s+/).at(-1));
+  return Number.isInteger(pid) && pid > 0 ? pid : null;
+}
+const isNode = (pid) => /node\.exe/i.test(spawnSync("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true }).stdout ?? "");
+
+/** 台本が変わった後も立っている古いサーバーを止める (書きの待ち・書きかけがある時は止めない = 画面の帯が知らせる)。止めたら true */
+async function stopIfOld(p) {
+  if (p.sig === codeSig()) return false;
+  if (p.busy) return false;
+  const pid = p.pid ?? pidOnPort();
+  if (!pid || pid === process.pid || !isNode(pid)) return false;
+  try { process.kill(pid); } catch { return false; }
+  for (let i = 0; i < 30; i++) {
+    await new Promise((ok) => setTimeout(ok, 200));
+    if (!(await ping())) return true;
+  }
+  throw new Error("古い管理画面のサーバーが止まりませんでした (窓を全部閉じて 3 分待ってから開き直す)");
+}
+
 async function ensureServer() {
   let p = await ping();
-  if (p && typeof p === "object") return p;
+  if (p && typeof p === "object" && !(await stopIfOld(p))) return p;
+  if (p && typeof p === "object") p = null; // 古いのを止めた → 立て直す
   if (p === "other") throw new Error(`port ${PORT} を別の物が使っています`);
   if (p !== "starting") {
     ensureDir();

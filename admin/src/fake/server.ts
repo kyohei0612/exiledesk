@@ -97,6 +97,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
         links: { d1Dashboard: "https://dash.cloudflare.com/" },
         errors: q.has("broken") ? ["記事: wrangler が答えません (作り物の失敗)"] : [],
         now: q.has("lottery") ? lotteryNow() : new Date().toISOString(),
+        server: { pid: 1, sig: "fake", startedAt: fetchedAt, stale: q.has("stale") },
       });
     }
     if (p === "/api/feedback") {
