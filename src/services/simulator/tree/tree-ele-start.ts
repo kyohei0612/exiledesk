@@ -5,7 +5,7 @@
  * ここは元素の候補ごとに始まりの品を作り、木のエッセンスの手が打てるか (エンジンの canUse) を数えて、打てない手が一番少ない元素を選ぶだけ (同じ数なら今の元素)。
  * 呼ぶのは tree-sample の startItemOf (見本・最終チェック・100 人回しで同じ品)
  */
-import { mulberry32, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { mulberry32, parseKey, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { flag } from "../../../web/release-flags";
 import { fullExample, type RecipeExample } from "./tree-recipe-v1";
 import { eleIdsOf, isEleMod, startEleClaim } from "./tree-ele-any";
@@ -32,14 +32,14 @@ const MEMO_MAX = 32;
 type EleHeld = { eleHeld?: readonly { key: string; omens: string[] }[] };
 /** 持っているエッセンスを数えた木の写し (エッセンスでない・「いずれか」の始まりが無い時は d のまま) */
 export function withEleHeld(data: PatchData | null | undefined, d: TreeDoc, key: string | null | undefined, omens: readonly string[] = []): TreeDoc {
-  if (!data || !key?.startsWith("essence") || !startEleClaim(data, d.memoAims ?? [], d.start?.mods ?? []).size) return d;
+  if (!data || !key || parseKey(key).type !== "essence" || !startEleClaim(data, d.memoAims ?? [], d.start?.mods ?? []).size) return d;
   return { ...d, eleHeld: [{ key, omens: [...omens] }] } as TreeDoc & EleHeld;
 }
 /** 木のエッセンスの手 (カレンシーの鍵とお告げ、重なりなし。手の窓で持っている物も) */
 function essenceHands(d: TreeDoc): { key: string; omens: string[] }[] {
   const seen = new Map<string, { key: string; omens: string[] }>();
   for (const h of (d as TreeDoc & EleHeld).eleHeld ?? []) seen.set(`${h.key}|${[...h.omens].sort().join()}`, h);
-  for (const b of Object.values(d.boxes)) { const h = b.hand; if (h?.currency.startsWith("essence")) seen.set(`${h.currency}|${[...h.omens].sort().join()}`, { key: h.currency, omens: [...h.omens] }); }
+  for (const b of Object.values(d.boxes)) { const h = b.hand; if (h && parseKey(h.currency).type === "essence") seen.set(`${h.currency}|${[...h.omens].sort().join()}`, { key: h.currency, omens: [...h.omens] }); }
   return [...seen.values()];
 }
 
@@ -57,7 +57,7 @@ export function eleStartMods(data: PatchData, d: TreeDoc, rarity: Parameters<typ
     const i = out.indexOf(m);
     // 候補 = 今の元素を先に、ほかの始まりの MOD の元素と数えない系統 (元素を決めた狙い) を除いた火・冷気・雷
     const taken = new Set(out.filter((x, j) => j !== i && isEleMod(data, x.modId)).map((x) => data.mods.get(x.modId)?.family ?? ""));
-    const cands = [m.modId, ...eleIdsOf(data, m.modId).filter((id) => id !== m.modId)].filter((id) => { const f = data.mods.get(id)?.family ?? ""; return !taken.has(f) && !(g.eleSkip ?? []).includes(f); });
+    const cands = [...new Set([m.modId, ...eleIdsOf(data, m.modId)])].filter((id) => { const f = data.mods.get(id)?.family ?? ""; return !taken.has(f) && !(g.eleSkip ?? []).includes(f); });
     let best = m.modId, bestN = Infinity;
     for (const id of cands) {
       const tryMods = out.map((x, j) => (j === i ? { ...x, modId: id } : x));
@@ -66,7 +66,7 @@ export function eleStartMods(data: PatchData, d: TreeDoc, rarity: Parameters<typ
       const n = hands.filter((h) => canUse(data, s.item, h.key, h.omens)).length; // 打てない手の数 (canUse = 打てない訳、打てるなら null)
       if (n < bestN) { best = id; bestN = n; }
     }
-    if (best !== m.modId) out = out.map((x, j) => (j === i ? { ...x, modId: best } : x));
+    out = out.map((x, j) => (j === i ? { ...x, modId: best } : x));
   }
   memo.set(key, out);
   while (memo.size > MEMO_MAX) memo.delete(memo.keys().next().value as string);

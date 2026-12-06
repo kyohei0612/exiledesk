@@ -5,12 +5,12 @@
  * そのまま足して雷耐性を狙いに数え、外れの箱の見本 (外れ MOD) と中身が合わず「行き先と中身が違います」で止まった。
  * 新しく付いた同じ MOD は外れ (残したい MOD は「残す」物で、付ける狙いではない)
  */
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { markOf } from "./tree-ele-mark";
 import type { Aim, TreeDoc } from "./tree-model";
 
 /** 残したい MOD の札 keep のうち、打つ前の品に付いていた札 (on = 打つ前の品に付いている狙いの印。無い・スイッチの外は keep のまま) */
 export function keepHeld(doc: TreeDoc, keep: Aim[] | null | undefined, on: ReadonlySet<string> | null | undefined): Aim[] | null | undefined {
-  if (!keep || !on || !flag("keepHeldMark" as Flag)) return keep;
+  if (!keep || !on || !flag("keepHeldMark")) return keep;
   return keep.filter((a) => on.has(markOf(doc, a)));
 }

@@ -3,7 +3,7 @@
  * 要望 5e473b5c (猫ごたつさん)「いずれか耐性が付いた状態だと、火耐性のグレーターエッセンスが打てない」: 見本の「いずれか」が借りた火耐性で付いていて、
  * 棚の判定 (画面の決まり shelfBlock と、その後のエンジンの useReason) が両方その見本で見て灰色にしていた
  */
-import type { PatchData, StageItem } from "../../../services/craft-stage/engine";
+import { parseKey, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { shelfBlock } from "../../../services/simulator/tree/tree-copy-block";
 import { withEleHeld } from "../../../services/simulator/tree/tree-ele-start";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -20,6 +20,6 @@ export function eleItemOf(data: PatchData | null | undefined, doc: TreeDoc, id: 
 
 /** 棚のこの鍵が打てない訳 (打てるなら null)。エッセンスは持った形の見本で見る */
 export function eleShelfBlock(data: PatchData | null | undefined, doc: TreeDoc, id: string, item: StageItem | null | undefined, key: string): string | null {
-  const it2 = key.startsWith("essence") ? eleItemOf(data, doc, id, key) : null;
+  const it2 = parseKey(key).type === "essence" ? eleItemOf(data, doc, id, key) : null;
   return it2 ? shelfBlock(data, withEleHeld(data, doc, key), id, it2, key) : shelfBlock(data, doc, id, item, key);
 }
