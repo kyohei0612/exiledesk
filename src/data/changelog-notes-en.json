@@ -1,4 +1,11 @@
 {
+  "0.1.885": [
+    "Hovering a currency name in articles now shows its icon, name and effect",
+    "User articles now have likes, comments, share buttons and view counts (comments need your daily nickname)",
+    "The mod list search box is back, and matching text is highlighted",
+    "Added hand-card search (click to light up related boxes) and more to the simulator tree. Fixed Greater Essence of Insulation being blocked by an \"any resistance\" mod",
+    "Omen of Greater Exaltation now needs 2 open slots; fixed rune magnitude ranges in brackets"
+  ],
   "0.1.884": [
     "Added a one-time popup for announcements from ExileDesk",
     "Daily challenge mods now require tier 3 or higher (skill levels stay at tier 1)"

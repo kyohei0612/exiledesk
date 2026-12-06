@@ -1,5 +1,41 @@
 [
  {
+  "v": "0.1.885",
+  "date": "2026-12-07",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事のカレンシー名にカーソルを合わせると、絵と名前・動きの札が出るようにしました",
+    "en": "Hovering a currency name in articles now shows its icon, name and effect"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "みんなの記事に、いいね・コメント・シェアと閲覧数を付けました (コメントはデイリーのニックネームが要ります)",
+    "en": "User articles now have likes, comments, share buttons and view counts (comments need your daily nickname)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧に検索欄を戻し、当たった字を色で示すようにしました",
+    "en": "The mod list search box is back, and matching text is highlighted"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュの木に、手の札の検索 (押すと関わる箱が光る) などを足しました。いずれか耐性のある品にも火耐性のグレーターエッセンスが打てるように直しました",
+    "en": "Added hand-card search (click to light up related boxes) and more to the simulator tree. Fixed Greater Essence of Insulation being blocked by an \"any resistance\" mod"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "偉大なる高貴なお告げを空きが 2 つ無い時に使えないように、ルーンの強さのかっこ内の数値を直しました",
+    "en": "Omen of Greater Exaltation now needs 2 open slots; fixed rune magnitude ranges in brackets"
+   }
+  ]
+ },
+ {
   "v": "0.1.884",
   "date": "2026-12-06",
   "items": [
@@ -812,60 +848,6 @@
     "area": "",
     "text": "ツリーで「いずれかの元素耐性」を完成形に入れ、削減のお告げと残したい MOD を使った時に人が止まる・別の箱に混ざる事があったのと、完成形を替えた後も前のツリーの ☑ が残っていたのを直しました。",
     "en": "Fixed tree items stalling or landing in the wrong box when using an Omen of Whittling with kept mods while \"any elemental resistance\" is in the final item, and checkmarks from a previous tree carrying over after changing the final item."
-   }
-  ]
- },
- {
-  "v": "0.1.845",
-  "date": "2026-11-29",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの挑戦の画面の上を組み直しました。上の帯を 1 本のすっきりした帯にし、ツリーのタブと道具の段を新しい形にしました。帯に「スタートに戻す」ボタンを足し、タブの「＋」でツリーを 5 本まで増やせ、「写す」で今のツリーを空いたツリーへ写せます。未設定が残る間は最終チェックの横に残りの数を出します",
-    "en": "Reworked the top of the Daily challenge screen: a single cleaner top bar and a new look for the tree tabs and toolbar. Added a \"Back to start\" button, \"+\" on the tabs to add trees (up to 5) and \"Copy\" to copy the current tree into an empty one. While unset boxes remain, the final check shows how many are left"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの上の帯をデイリーと同じ新しい形にしました。ツリーのタブは大きな数字で並び、「＋」で 5 本まで増やせます。道具の段もボタンごとに形を変えて見分けやすくしました",
-    "en": "Gave the Simulator's tree bar the same new look as the Daily one: tree tabs with large numbers, \"+\" to add trees (up to 5), and toolbar buttons shaped by role"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの箱をすっきりさせました。前の段へ戻る結果はどの手でも箱で描き、下に戻り先で次に打つ手を出します。箱の中の「→ 次の手」の行と × を無くし、手は下の札で分かるようにしました。箱の上下の余白もそろえました",
-    "en": "Tidied the boxes in the Simulator tree: results that go back to an earlier step are now drawn as boxes for every craft, with the next craft shown below. Removed the \"→ next craft\" line and the × from boxes, and matched the spacing above and below"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の窓で、コルの狩り・カトラの陰鬱などルーンの札に ON / OFF を付け、ON にするとそのルーンの特殊 MOD を一般の MOD と一緒の出やすさで見られるようにしました",
-    "en": "In the Mod list window, rune tabs such as Kolr's Hunt now have an ON / OFF switch; ON shows its special mods in the General list at their real weights"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ツリーで「いずれかの元素耐性」を使った時に「行き先と中身が違います」で止まる人が出ていたのを直しました (フラクチャーオーブの後・消去のオーブの後・当たりでない耐性が固定された時・残したい MOD にして打った時や戻ってきた時)",
-    "en": "Fixed tree stalls (\"destination does not match\") with \"any elemental resistance\": after a Fracturing Orb, after an Orb of Annulment, when a Fracturing Orb fixed a resistance that was not the hit, and when keeping it as a wanted MOD or returning with it lost"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの1回の数えを 100 人に戻し、平均の揺れを小さくしました (11-30 のお題から)",
-    "en": "Daily challenge runs are back to 100 players per evaluation, reducing average-cost variance (from the Nov 30 challenge)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの運の引き方を揃え、オーブの格だけ替えたツリーどうしの平均の差がぶれにくくなりました (11-30 のお題から)",
-    "en": "Daily luck is now drawn from shared random numbers, so trees that differ only in orb tier compare with much less noise in average cost (from the Nov 30 challenge)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの畳んだ枠の札を「×1」から「展開」に変えました (2 つ以上は「展開 ×2」)",
-    "en": "Folded-box tags in the tree now read \"Expand\" instead of \"×1\" (2 or more: \"Expand ×2\")"
    }
   ]
  }

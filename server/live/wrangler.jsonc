@@ -41,7 +41,9 @@
     // Discord を読むだけの Bot が読むサーバー (guild) の id (秘密ではない)。文字のチャンネルを毎朝全部拾って読む (src/discord.ts、オーナー 10-26「全部読んで」)。トークンは secret の DISCORD_BOT_TOKEN
     "DISCORD_GUILD_ID": "1504880690867732630",
     // 人の記事の口 /post/* を開くスイッチ (スイッチ blogPost の server 側、post.md)。2026-12-05 本番で開けた。閉じる時は消して deploy
-    "BLOG_POST": "1"
+    "BLOG_POST": "1",
+    // 人の記事のいいね・コメント・閲覧数の口を開くスイッチ (スイッチ postReact の server 側、P-78)。2026-12-07 本番で開けた (オーナー 12-07「なら出して」)。閉じる時は消して deploy
+    "POST_REACT": "1"
   },
   "observability": { "enabled": true }
 }

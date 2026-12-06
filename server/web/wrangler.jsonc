@@ -13,7 +13,7 @@
     { "binding": "POSTS", "database_name": "exiledesk-posts", "database_id": "bb904c10-eedb-4bed-95ee-bc7dd08af138" }
   ],
   // 人の記事の読むページ /blog/u/* を開くスイッチ (スイッチ blogPost の server 側)。2026-12-05 本番で開けた (オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」)。閉じる時は消して deploy
-  "vars": { "BLOG_POST": "1" },
+  "vars": { "BLOG_POST": "1", "POST_REACT": "1" },
   // 独自ドメイン (2026-10-11 Porkbun で取得、ネームサーバーは Cloudflare)。www も同じ所へ。web.exiledesk.workers.dev も残る
   // routes を書くと workers.dev が既定で切れる (2026-10-11 一度 404 になった)。今の URL (X のリンク) を生かすので必ず true
   "workers_dev": true,
