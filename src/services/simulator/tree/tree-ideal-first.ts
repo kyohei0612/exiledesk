@@ -5,6 +5,18 @@
  */
 import { bothOf, type TreeBox, type TreeDoc } from "./tree-model";
 import { flowOnce } from "./tree-flow-once";
+import { flag } from "../../../web/release-flags";
+
+/**
+ * (スイッチ idealOne、辞書 12 節・view D12・layout B10・B11・end D4、12-06) 理想手の道を 1 本に: 「次へ」の順・幹・D4 の移しの守りも消す系で狙った結果を辿る。
+ * 外れが消えた (消去の狙い) と避けられない狙いが消えた (手の結果の箱が全部狙いが消えた = 削減・抹消・結晶化で ☑ を狙って消す) を通す。
+ * 箱の種類と自動の ↩ (end D1・E4) は変えない (11-16 の junkGoneHit は ↩ の付き方まで変えて完成率が落ちた)
+ */
+const oneOn = (): boolean => flag("idealOne");
+/** 手の結果の箱が全部「狙いが消えた」(どの人も ☑ を失う = その消え方が手の狙い) */
+const allLost = (d: TreeDoc, b: TreeBox): boolean => { const p = d.boxes[b.parent ?? ""]; const os = (p?.outs ?? []).filter((o) => !!d.boxes[o]); return os.length > 0 && os.every((o) => d.boxes[o]!.out === "lost"); };
+/** 狙いが消えたの箱のうち ☑ の付いた物 (札の g:) を先に辿る */
+const gotFirst = (b: TreeBox): number => (b.out === "lost" && /(^|;)g:/.test(b.junkKey ?? "") ? 0 : 1);
 
 export interface IdealPath {
   /** 組んでいる道の箱 (スタートから一番下の手の箱まで。道の先の結果の箱は含まない。buildHitsFirst の間は当たりの道の箱を全部) */ path: ReadonlySet<string>;
@@ -14,7 +26,16 @@ export interface IdealPath {
 const memo = new WeakMap<TreeDoc, { key: string; v: IdealPath | null }>();
 
 /** 組んでいる道 (buildHitsFirst の当たりの道。スイッチが閉じている・スタートが無い木は null) */
-export const idealPath = (d: TreeDoc): IdealPath | null => (d.boxes.start ? flowOnce("path", d, null, () => pathRaw(d)) : null);
+export const idealPath = (d: TreeDoc): IdealPath | null => (d.boxes.start ? flowOnce("path", d, null, () => (oneOn() ? oneRaw(d) : pathRaw(d))) : null);
+/** (idealOne) 当たりの道 + 外れが消えた + 避けられない狙いが消えた。2 つ狙いの片方だけ当たりは今の当たりの道のまま入れる (幹・次への順を変えない) */
+const oneMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath }>();
+function oneRaw(d: TreeDoc): IdealPath {
+  const key = routeKey(d), m = oneMemo.get(d);
+  if (m?.key === key) return m.v;
+  const v = hitsWalk(d, true, false, true);
+  oneMemo.set(d, { key, v });
+  return v;
+}
 function pathRaw(d: TreeDoc): IdealPath | null {
   // 木の形と手の付き方だけで決まるので、それを鍵にして同じ木では 1 回だけ数える (箱ごとに呼ばれる)
   const key = Object.values(d.boxes).map((b) => `${b.id}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}${b.doneNow ? "n" : ""}`).join("|");
@@ -56,11 +77,11 @@ const RANK = ["hit", "any", "pass", "branch", "lost", "junkGone", "junk", "block
  * (S-142r) 当たりの道 = スタートから完成への道の結果だけをたどった箱を全部。灰色は無し (どの箱も押せる)。
  * 当たりの道に未設定が残る間 (①) の「次へ」の順は、当たりの道を左の枝から深く → その後に残りを上の段から。道は左端の幹のために返す
  */
-function hitsWalk(d: TreeDoc, gone = false, part = false): IdealPath {
-  const onSide = (k: string): boolean => { const b = d.boxes[k]!; return (onHitSide(b.out) || (gone && b.out === "junkGone")) && !(part && bothPartOf(d, b)); };
+function hitsWalk(d: TreeDoc, gone = false, part = false, lost = false): IdealPath {
+  const onSide = (k: string): boolean => { const b = d.boxes[k]!; return (onHitSide(b.out) || (gone && b.out === "junkGone") || (lost && b.out === "lost" && allLost(d, b))) && !(part && bothPartOf(d, b)); };
   const path = new Set<string>(), order: string[] = [];
   const open = (id: string): boolean => { const b = d.boxes[id]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
-  const kids = (id: string): string[] => (d.boxes[id]?.outs ?? []).filter((o) => !!d.boxes[o]).map((o, i) => ({ o, i })).sort((a, z) => RANK.indexOf(d.boxes[a.o]!.out) - RANK.indexOf(d.boxes[z.o]!.out) || a.i - z.i).map((x) => x.o);
+  const kids = (id: string): string[] => (d.boxes[id]?.outs ?? []).filter((o) => !!d.boxes[o]).map((o, i) => ({ o, i })).sort((a, z) => RANK.indexOf(d.boxes[a.o]!.out) - RANK.indexOf(d.boxes[z.o]!.out) || (lost ? gotFirst(d.boxes[a.o]!) - gotFirst(d.boxes[z.o]!) : 0) || a.i - z.i).map((x) => x.o);
   const dfs = (id: string): void => {
     if (path.has(id)) return;
     path.add(id);
@@ -83,11 +104,12 @@ function hitsWalk(d: TreeDoc, gone = false, part = false): IdealPath {
 const routeMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath }>();
 /** 画面の木・並べ直しの間 (flowScope) は 1 回の描きで 1 回 (箱ごとに木全体の鍵を作ると 184 箱で 0.75 秒)。ほかは木の形の鍵で覚える */
 export const idealRoute = (d: TreeDoc): IdealPath => flowOnce("route", d, null, () => routeRaw(d));
+const routeKey = (d: TreeDoc): string => Object.values(d.boxes).map((b) => `${b.id}:${b.out}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}:${b.junkKey ?? ""}`).join("|");
 function routeRaw(d: TreeDoc): IdealPath {
-  const key = Object.values(d.boxes).map((b) => `${b.id}:${b.out}:${b.outs.join(",")}:${b.hand ? 1 : 0}${b.split?.length ? 1 : 0}${b.back ? "b" : ""}${b.done ?? ""}:${b.junkKey ?? ""}`).join("|");
+  const key = routeKey(d);
   const m = routeMemo.get(d);
   if (m?.key === key) return m.v;
-  const v = d.boxes.start ? hitsWalk(d, true, true) : { path: new Set<string>(), order: [] };
+  const v = d.boxes.start ? hitsWalk(d, true, true, oneOn()) : { path: new Set<string>(), order: [] };
   routeMemo.set(d, { key, v });
   return v;
 }
