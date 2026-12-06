@@ -6,6 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 記事のカレンシー名にホバーの札と絵 P-26 (スイッチ blogCurHover、オーナー 12-06 夜「ア」) | 51eb2861b・c2fcd586a・f8eafd087 | 記事のカレンシー名にカーソルを合わせると、絵と名前・動きの札が出るようにしました | Hovering a currency name in articles now shows its icon, name and effect |
+| 人の記事にいいね・コメント・シェア・閲覧数 P-70〜79 (スイッチ postReact、オーナー 12-06 夜「見た目おｋ」「ア」)。出す前に D1 exiledesk-posts へ 0003・0004、live と web の vars に POST_REACT "1" | 19700740c・62632b885・a3471396b・f226d679b・59bf975a1・0514e33e0・349a05b72・dbe3d4525・dc6a876ec・c53560060・63ffd8b9e・0e30129fe | みんなの記事に、いいね・コメント・シェアと閲覧数を付けました (コメントはデイリーのニックネームが要ります) | User articles now have likes, comments, share buttons and view counts (comments need your daily nickname) |
+| MOD 一覧の検索欄を全部の画面で戻す U-12r4・当たった字を金で塗る U-12r5・MOD 一覧の窓のお告げの覚え U-12e4 (スイッチ modSearchBack・modSearchHit・modWinOmenKeep、オーナー 12-06「見た目おｋ」・12-06 夜「ア」、要望 263cc9fa・72ff8a12) | 95934894e・49b6450c3・fae086fff・72afe2887・16eecb800・d61182140 | MOD 一覧に検索欄を戻し、当たった字を色で示すようにしました | The mod list search box is back, and matching text is highlighted |
+| シミュの手の札をまとめて置く・木の横軸・ツリー内の検索 (手の札だけ、押すと上下 1 箱も光る)・100 人の結果を残す・断熱のグレーターを最初の品に打てる (スイッチ handBulk・treeCols・handFind・runKeep・eleStartFree、オーナー 12-06 夜「見た目おｋ」、要望 5e473b5c) | c766b4376 | シミュの木に、手の札の検索 (押すと関わる箱が光る) などを足しました。いずれか耐性のある品にも火耐性のグレーターエッセンスが打てるように直しました | Added hand-card search (click to light up related boxes) and more to the simulator tree. Fixed Greater Essence of Insulation being blocked by an "any resistance" mod |
+| スイッチ無し: 偉大なる高貴なお告げは空き 2 つ要る E-31 (cdc2abc17・8bdca8a90)・明示 MOD の強さのルーンの幅 (20b814bac、要望 8f450f4a) | cdc2abc17・8bdca8a90・20b814bac | 偉大なる高貴なお告げを空きが 2 つ無い時に使えないように、ルーンの強さのかっこ内の数値を直しました | Omen of Greater Exaltation now needs 2 open slots; fixed rune magnitude ranges in brackets |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
