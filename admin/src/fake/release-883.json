@@ -1,0 +1,767 @@
+{
+ "note": "本物の v0.1.883 の出しの記録 (repo の progress/release-883-*) を途中で切って release.mjs・release-steps.mjs で読んだ物 (12-06、作り物の見本 ?fake&relreal=run|stop|done)",
+ "run": {
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "done"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "run"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   }
+  ],
+  "current": "preguard",
+  "upload": null,
+  "stopped": null,
+  "done": false,
+  "board": {
+   "now": "",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック pnpm -s exec vue-tsc --noEmit -p tsconfig.json",
+     "rule": "R-06",
+     "state": "done",
+     "note": "20:59 型チェック済み 終了コード 0"
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "done",
+     "note": "ブリーチの指輪 4.45 秒 ≦ 5 秒・写しで開く 9 ms・整理の 2 回目 32 ms ≦ 100 ms・嘲笑の仮面の木の未設定の数え 12 ms ≦ 1000 ms・手を 1 つ置く差 775 ms ≦ 1000 ms · 77 秒",
+     "history": [
+      "21:03 止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問",
+      "最後の回:  ブリーチの指輪が 5.45 秒で線 (5 秒) を越えたので、もう 1 回測ります"
+     ]
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "done",
+     "note": "33 本・108 秒、どの道で開き直しても手を置いた直後と同じ · 108 秒"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "done",
+     "note": "39 本・96 秒・前の版 0.1.882・動いた 0 · 97 秒"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 30.86s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "0.1.882 → 0.1.883 で違い 0 / 1320 鍵"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "0.1.882 → 0.1.883 で違い 0 / 621 鍵"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 47 / RELEASED 47"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "run",
+     "note": "本番の作り http://localhost:1462/ で並べて回す (前の版の release の commit 6eadaa043)"
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "summary": null,
+  "lines": [
+   {
+    "hm": "20:57",
+    "text": "始め: 手順を読んだ"
+   },
+   {
+    "hm": "20:59",
+    "text": "版上げ・更新内容・RELEASED 足し済み。型チェックへ"
+   },
+   {
+    "hm": "20:59",
+    "text": "型チェック済み 終了コード 0"
+   },
+   {
+    "hm": "21:01",
+    "text": "版上げ commit 済み (7ae0abed6)。deploy:web 開始"
+   },
+   {
+    "hm": "21:03",
+    "text": "deploy:web 終了 コード 0"
+   },
+   {
+    "hm": "21:03",
+    "text": "止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問"
+   },
+   {
+    "hm": "21:04",
+    "text": "回し直し: deploy:web 2 回目を開始 (ブラック 264 の (a))"
+   }
+  ],
+  "tries": 1
+ },
+ "stop": {
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "done"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "fail"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   }
+  ],
+  "current": "preguard",
+  "upload": null,
+  "stopped": "[出す前の見張り] 止めました: 見た目の見張り: 21:13:49 [並べ] 済み: × 23 / 決まり 60 (JS エラー 0) (224 秒) (progress/visual-guard-run.log)",
+  "done": false,
+  "board": {
+   "now": "",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック pnpm -s exec vue-tsc --noEmit -p tsconfig.json",
+     "rule": "R-06",
+     "state": "done",
+     "note": "20:59 型チェック済み 終了コード 0"
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "done",
+     "note": "ブリーチの指輪 4.45 秒 ≦ 5 秒・写しで開く 9 ms・整理の 2 回目 32 ms ≦ 100 ms・嘲笑の仮面の木の未設定の数え 12 ms ≦ 1000 ms・手を 1 つ置く差 775 ms ≦ 1000 ms · 77 秒",
+     "history": [
+      "21:03 止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問",
+      "最後の回:  ブリーチの指輪が 5.45 秒で線 (5 秒) を越えたので、もう 1 回測ります"
+     ]
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "done",
+     "note": "33 本・108 秒、どの道で開き直しても手を置いた直後と同じ · 108 秒"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "done",
+     "note": "39 本・96 秒・前の版 0.1.882・動いた 0 · 97 秒"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 30.86s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "0.1.882 → 0.1.883 で違い 0 / 1320 鍵"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "0.1.882 → 0.1.883 で違い 0 / 621 鍵"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 47 / RELEASED 47"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "fail",
+     "note": "× 23 / 決まり 60 (JS エラー 0) (progress/visual-guard-run.log)"
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "summary": null,
+  "lines": [
+   {
+    "hm": "20:57",
+    "text": "始め: 手順を読んだ"
+   },
+   {
+    "hm": "20:59",
+    "text": "版上げ・更新内容・RELEASED 足し済み。型チェックへ"
+   },
+   {
+    "hm": "20:59",
+    "text": "型チェック済み 終了コード 0"
+   },
+   {
+    "hm": "21:01",
+    "text": "版上げ commit 済み (7ae0abed6)。deploy:web 開始"
+   },
+   {
+    "hm": "21:03",
+    "text": "deploy:web 終了 コード 0"
+   },
+   {
+    "hm": "21:03",
+    "text": "止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問"
+   },
+   {
+    "hm": "21:04",
+    "text": "回し直し: deploy:web 2 回目を開始 (ブラック 264 の (a))"
+   },
+   {
+    "hm": "21:13",
+    "text": "deploy:web 終了 コード 1"
+   }
+  ],
+  "tries": 1
+ },
+ "done": {
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "done"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "done"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "done"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "done"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "done"
+   }
+  ],
+  "current": null,
+  "upload": {
+   "n": 114,
+   "m": 114
+  },
+  "stopped": null,
+  "done": true,
+  "board": {
+   "now": "",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック pnpm -s exec vue-tsc --noEmit -p tsconfig.json",
+     "rule": "R-06",
+     "state": "done",
+     "note": "20:59 型チェック済み 終了コード 0"
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "done",
+     "note": "ブリーチの指輪 4.45 秒 ≦ 5 秒・写しで開く 9 ms・整理の 2 回目 32 ms ≦ 100 ms・嘲笑の仮面の木の未設定の数え 12 ms ≦ 1000 ms・手を 1 つ置く差 775 ms ≦ 1000 ms · 77 秒",
+     "history": [
+      "21:03 止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問",
+      "最後の回:  ブリーチの指輪が 5.45 秒で線 (5 秒) を越えたので、もう 1 回測ります",
+      "21:14 R-06b 4.45 秒で通過。見た目 × 23 は全部デイリー (メンテ)。server/web deploy だけ開始"
+     ]
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "done",
+     "note": "33 本・108 秒、どの道で開き直しても手を置いた直後と同じ · 108 秒"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "done",
+     "note": "39 本・96 秒・前の版 0.1.882・動いた 0 · 97 秒"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 30.86s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "0.1.882 → 0.1.883 で違い 0 / 1320 鍵"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "0.1.882 → 0.1.883 で違い 0 / 621 鍵"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 47 / RELEASED 47"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "fail",
+     "note": "× 23 / 決まり 60 (JS エラー 0) (progress/visual-guard-run.log)",
+     "history": [
+      "21:14 R-06b 4.45 秒で通過。見た目 × 23 は全部デイリー (メンテ)。server/web deploy だけ開始"
+     ]
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ wrangler deploy (server/web)",
+     "rule": "",
+     "state": "done",
+     "note": "上げ 114 / 114 · Version cabda41d"
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "done",
+     "note": "21:14 済み: v0.1.883 本番 Version cabda41d・push 済み (pending-release 済みへ)"
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "done",
+     "note": "21:14 済み: v0.1.883 本番 Version cabda41d・push 済み (pending-release 済みへ)"
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "summary": [
+   {
+    "k": "出した中身",
+    "text": "シミュの木の理想手の道を 1 本に (idealOne、1075b688b)・削減・抹消・消去で餌を確定で消す手を「狙いが消えた」にしない (sureGone、2d4d1c3da・4d9b33153)・フラックス・ルーンは打つ前の ☑ を持ち越し変わった先へ引き継ぐ (fixedCarry、4d9b33153・0f666789e・957a5fd7b)"
+   },
+   {
+    "k": "スイッチ",
+    "text": "RELEASED に idealOne・sureGone・fixedCarry"
+   },
+   {
+    "k": "止まって回し直し",
+    "text": "21:03 止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問 → 21:04 回し直し: deploy:web 2 回目を開始 (ブラック 264 の (a))"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "この出しで無い段: D1・Worker"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "出す前の見張り: 見た目の見張り (U-87) ✕ × 23 / 決まり 60 (JS エラー 0) (progress/visual-guard-run.log) → 21:14 R-06b 4.45 秒で通過。見た目 × 23 は全部デイリー (メンテ)。server/web deploy だけ開始"
+   }
+  ],
+  "lines": [
+   {
+    "hm": "20:59",
+    "text": "版上げ・更新内容・RELEASED 足し済み。型チェックへ"
+   },
+   {
+    "hm": "20:59",
+    "text": "型チェック済み 終了コード 0"
+   },
+   {
+    "hm": "21:01",
+    "text": "版上げ commit 済み (7ae0abed6)。deploy:web 開始"
+   },
+   {
+    "hm": "21:03",
+    "text": "deploy:web 終了 コード 0"
+   },
+   {
+    "hm": "21:03",
+    "text": "止まり: R-06b ブリーチの指輪の組み直し 9.52→5.00 秒 (線 5 秒) で 2 回とも越え deploy 中止。ブラックへ質問"
+   },
+   {
+    "hm": "21:04",
+    "text": "回し直し: deploy:web 2 回目を開始 (ブラック 264 の (a))"
+   },
+   {
+    "hm": "21:13",
+    "text": "deploy:web 終了 コード 1"
+   },
+   {
+    "hm": "21:14",
+    "text": "R-06b 4.45 秒で通過。見た目 × 23 は全部デイリー (メンテ)。server/web deploy だけ開始"
+   },
+   {
+    "hm": "21:14",
+    "text": "server/web deploy 終了 コード 0"
+   },
+   {
+    "hm": "21:14",
+    "text": "済み: v0.1.883 本番 Version cabda41d・push 済み (pending-release 済みへ)"
+   }
+  ],
+  "tries": 2
+ }
+}

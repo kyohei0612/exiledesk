@@ -5,9 +5,10 @@
  *   出しが済んで印が外れた後も 15 分は緑の帯で「済み」を出す (× で閉じる)。進みのメモが見つからない時は前の黄の帯の文だけ。
  */
 import { computed, ref } from "vue";
-import { useNow } from "@vueuse/core";
+import { useEventListener, useNow } from "@vueuse/core";
 import { Check, ChevronDown, ChevronUp, Loader2, Minus, X } from "lucide-vue-next";
 import { app, res } from "../../stores/app";
+import ReleaseStageTip from "./ReleaseStageTip.vue";
 
 const rel = computed(() => res.release.data.value);
 const now = useNow({ interval: 1000 });
@@ -37,6 +38,15 @@ const curJa = computed(() => rel.value?.stages?.find((s) => s.id === rel.value?.
 const pct = computed(() => { const u = rel.value?.upload; return u && u.m ? Math.round((u.n / u.m) * 100) : null; });
 const STATE_JA = { wait: "まだ", run: "今ここ", done: "済み", skip: "この出しでは無い段", fail: "止まった" } as const;
 const lastLine =computed(() => rel.value?.lines?.at(-1) ?? null);
+
+/** 段の箱の吹き出し (ホバー・フォーカスで出し、押すと固定。Esc・外を押すと閉じる) */
+const tip = ref<{ id: string; anchor: HTMLElement; pinned: boolean } | null>(null);
+const tipStage = computed(() => rel.value?.stages?.find((s) => s.id === tip.value?.id) ?? null);
+const tipOpen = (id: string, ev: Event) => { if (!tip.value?.pinned) tip.value = { id, anchor: ev.currentTarget as HTMLElement, pinned: false }; };
+const tipClose = (id: string) => { if (tip.value && !tip.value.pinned && tip.value.id === id) tip.value = null; };
+const tipPin = (id: string, ev: Event) => { tip.value = tip.value?.pinned && tip.value.id === id ? null : { id, anchor: ev.currentTarget as HTMLElement, pinned: true }; };
+useEventListener(window, "keydown", (e: KeyboardEvent) => { if (e.key === "Escape") tip.value = null; });
+useEventListener(window, "pointerdown", (e: PointerEvent) => { const t = e.target as HTMLElement | null; if (tip.value?.pinned && !t?.closest(".steps li, .reltip")) tip.value = null; });
 const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done ? Math.round((now.value.getTime() - r.lastAt) / 60e3) : 0; });
 </script>
 
@@ -62,16 +72,22 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
       </div>
       <div class="stepsrow">
         <ol class="steps">
-          <li v-for="s in rel.stages" :key="s.id" :class="s.state" :title="STATE_JA[s.state]" :aria-label="`${s.ja}: ${STATE_JA[s.state]}`" :aria-current="s.state === 'run' ? 'step' : undefined">
+          <li v-for="s in rel.stages" :key="s.id" :class="[s.state, { tipped: tip?.id === s.id }]" tabindex="0" :aria-label="`${s.ja}: ${STATE_JA[s.state]}`" :aria-describedby="tip?.id === s.id ? `relb-tip-${s.id}` : undefined" :aria-current="s.state === 'run' ? 'step' : undefined"
+            @mouseenter="tipOpen(s.id, $event)" @mouseleave="tipClose(s.id)" @focus="tipOpen(s.id, $event)" @blur="tipClose(s.id)" @click="tipPin(s.id, $event)" @keydown.enter.prevent="tipPin(s.id, $event)">
             <Check v-if="s.state === 'done'" :size="12" :stroke-width="3" /><Loader2 v-else-if="s.state === 'run'" :size="12" class="spin" /><X v-else-if="s.state === 'fail'" :size="12" :stroke-width="3" /><Minus v-else-if="s.state === 'skip'" :size="11" /><i v-else class="dot" />
             {{ s.ja }}<em v-if="s.state === 'run'" class="here">今ここ</em><em v-else-if="s.state === 'fail'" class="here">止まり</em>
           </li>
         </ol>
+        <ReleaseStageTip v-if="tip && tipStage" :stage="tipStage" :items="rel.items?.[tip.id] ?? []" :anchor="tip.anchor" :pinned="tip.pinned" />
         <span class="legend" aria-hidden="true"><i class="lg done"><Check :size="10" :stroke-width="3" />済み</i><i class="lg run">● 今</i><i class="lg wait"><i class="dot" />まだ</i><i class="lg fail"><X :size="10" :stroke-width="3" />止まり</i><i class="lg skip">無い段</i></span>
       </div>
       <div v-if="rel.stopped" class="why"><b>WHY</b>{{ rel.stopped }}</div>
       <div v-else-if="rel.board?.stuck && !/^なし/.test(rel.board.stuck) && !justDone" class="why soft"><b>詰まり</b>{{ rel.board.stuck }}</div>
-      <div v-if="!open && lastLine && !justDone" class="last"><span class="font-mono">{{ lastLine.hm }}</span> {{ lastLine.text }}</div>
+      <dl v-if="(justDone || doneMarked) && rel.summary?.length" class="sum">
+        <template v-for="(x, i) in rel.summary" :key="i"><dt>{{ x.k }}</dt><dd>{{ x.text }}</dd></template>
+        <dd class="hint">段の箱にホバーすると、その段で確かめた物が 1 行ずつ出ます</dd>
+      </dl>
+      <div v-if="!open && lastLine && !justDone && !(doneMarked && rel.summary?.length)" class="last"><span class="font-mono">{{ lastLine.hm }}</span> {{ lastLine.text }}</div>
       <ol v-if="open" class="lines">
         <li v-for="(l, i) in rel.lines" :key="i"><span class="font-mono">{{ l.hm }}</span> {{ l.text }}</li>
         <li v-if="rel.board" class="text-ink-2">板: 今「{{ rel.board.now || "—" }}」· 詰まり「{{ rel.board.stuck || "—" }}」· 更新 {{ rel.board.updated || "—" }}</li>
@@ -105,6 +121,8 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .steps li { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 22px; padding: 0 8px; border: 1px dashed rgba(255, 255, 255, .18); color: var(--ui-ink-2); opacity: .7; position: relative; margin-left: 10px; }
 .steps li + li::before { content: "→"; position: absolute; left: -12px; font-size: 10px; color: var(--ui-ink-2); opacity: .6; }
 .steps li:first-child { margin-left: 0; }
+.steps li { cursor: help; }
+.steps li:focus-visible, .steps li.tipped { outline: 2px solid var(--ui-ink-hi); outline-offset: 1px; }
 .steps li.done { opacity: 1; color: #0c1a10; font-weight: 600; border: 1px solid var(--ui-ok); background: var(--ui-ok); }
 .steps li.done + li::before, .steps li.done + li.done::before { color: var(--ui-ok); opacity: 1; }
 .steps li.run { opacity: 1; color: #1a1206; font-weight: 700; border: 1px solid var(--ui-warn); background: var(--ui-warn); box-shadow: 0 0 0 2px rgba(255, 179, 71, .25), 0 0 14px rgba(255, 179, 71, .45); animation: here 1.6s ease-in-out infinite; }
@@ -123,11 +141,15 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .why.soft { color: var(--ui-warn); }
 .why b { font: 500 11px var(--ui-mono); letter-spacing: .14em; flex: none; }
 .last { font-size: 12px; color: var(--ui-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1px 10px; margin: 0; font-size: 12px; }
+.sum dt { color: var(--ui-ok); font-size: 11px; white-space: nowrap; }
+.sum dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.sum .hint { grid-column: 2; color: var(--ui-ink-2); font-size: 11px; }
 .lines { margin: 0; padding: 4px 0 0; list-style: none; font-size: 12px; color: var(--ui-ink); max-height: 180px; overflow: auto; border-top: 1px dashed var(--ui-line); }
 .lines li { padding: 1px 0; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (max-height: 800px) { .last { display: none; } .relb { padding-top: 4px; padding-bottom: 5px; } }
+@media (max-height: 800px) { .sum dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sum .hint { display: none; } .last { display: none; } .relb { padding-top: 4px; padding-bottom: 5px; } }
 @media (max-width: 1400px) { .legend { display: none; } }
 @media (prefers-reduced-motion: reduce) { .spin, .steps li.run { animation: none; } .bar i { transition: none; } }
 </style>

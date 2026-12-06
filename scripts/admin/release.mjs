@@ -12,6 +12,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { stageItems } from "./release-steps.mjs";
+import { releaseSummary } from "./release-summary.mjs";
 
 /** 置き場の根 (設定はここ 1 か所)。EXILEDESK_RELEASE_NOTES で替えられる (作り物・確かめ用) */
 export const NOTES_ROOT = process.env.EXILEDESK_RELEASE_NOTES || join(homedir(), "AppData", "Roaming", "Claude", "side-session-notes");
@@ -191,13 +193,17 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const deploy = depP ? read(depP) : "";
   const deployAll = deploys.slice().reverse().map((d) => read(d.p)).join("\n");
   const j = judge({ runLines, deploy, deployAll, md });
+  // 段の箱のホバーの中身 (段ごとに通る物・確かめる物を 1 行ずつ、出しの台本から機械で、release-steps.mjs)
+  const items = stageItems({ runs: deploys.slice().reverse().map((d) => read(d.p)), runLines, stages: j.stages, stopped: j.stopped });
   const startedAt = runLines[0]?.at ?? null;
   const endedAt = j.done ? runLines.at(-1)?.at ?? mtime(mdP) : null;
   const pkg = (() => { try { return JSON.parse(read(join(process.cwd(), "package.json"))).version; } catch { return null; } })();
   const ver = f.ver.includes(".") ? f.ver : pkg && /^\d+\.\d+\./.test(pkg) ? `${pkg.split(".").slice(0, 2).join(".")}.${f.ver}` : f.ver;
   const val = {
     marked, markAt, found: true, ver, dir: f.dir,
-    ...j, startedAt, endedAt, lastAt: runLines.at(-1)?.at ?? null,
+    ...j, items, startedAt, endedAt,
+    // 済みの短いまとめ (出した中身・スイッチ・止まって回し直した所・飛ばした所、release-summary.mjs)
+    summary: j.done ? releaseSummary({ ver, runLines, stages: j.stages, items }) : null, lastAt: runLines.at(-1)?.at ?? null,
     lines: runLines.slice(-10).map(({ hm, text }) => ({ hm, text })),
     deployFile: deploys[0]?.n ?? null, tries: deploys.length,
     sig: createHash("sha1").update(key).digest("hex").slice(0, 12),

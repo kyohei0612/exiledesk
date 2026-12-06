@@ -124,6 +124,10 @@ export type WatchRes = Partial<Record<WatchPart, WatchOne>> & { log: { last: str
 /** 出しの進み (GET /api/release、Y-117)。手元の共有メモ release-<版>.md・-run.log・-deploy*.txt と出しの印から */
 export type RelStageState = "wait" | "run" | "done" | "skip" | "fail";
 export interface RelStage { id: string; ja: string; state: RelStageState }
+/** 段の中身の 1 行 (段の箱のホバー、scripts/admin/release-steps.mjs が出しの台本から機械で作る) */
+export interface RelItem { label: string; rule: string; state: RelStageState; note: string; history?: string[] }
+/** 済みの短いまとめの 1 行 (scripts/admin/release-summary.mjs) */
+export interface RelSummary { k: string; text: string }
 export interface ReleaseRes {
   marked: boolean;
   markAt: number | null;
@@ -131,6 +135,8 @@ export interface ReleaseRes {
   sig: string;
   ver?: string;
   stages?: RelStage[];
+  items?: Record<string, RelItem[]>;
+  summary?: RelSummary[] | null;
   current?: string | null;
   upload?: { n: number; m: number } | null;
   stopped?: string | null;
