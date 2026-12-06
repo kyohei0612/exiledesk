@@ -88,14 +88,14 @@ export type SubmitOut = { status: "pending" | "no" | "published"; rePending: boo
 /** wasPub = 出した記事の直し (前から出していた) */
 export type SubmitDone = SubmitOut & { row: PostRow; first: boolean; wasPub: boolean; imageCount: number };
 
-/** POST /post/submit { id }。保存済みの中身を P-37 で見る。1 人 24 時間に 3 回 (通った・落ちたの両方を数える) */
+/** POST /post/submit { id }。保存済みの中身を P-37 で見る。1 人 前の投稿から 60 秒 (通った・落ちたの両方を数える、P-40。12-06 までは 1 日 3 回) */
 export async function postSubmit(db: D1Database, body: Record<string, unknown>, nickId: string, now: number): Promise<SubmitDone | Fail> {
   if (typeof body.id !== "string" || !POST_ID_RE.test(body.id)) return { error: "bad" };
   const r = await ownPost(db, body.id, nickId);
   if (!r) return { error: "not-found" };
   if (r.status === "deleted" || r.status === "hidden") return { error: "state" };
-  const day = await db.prepare("SELECT count(*) AS n, min(at) AS first FROM blog_post_log WHERE nick_id = ? AND act IN ('submit', 'no') AND at > ?").bind(nickId, now - 86400e3).first<{ n: number; first: number | null }>();
-  if ((day?.n ?? 0) >= LIMITS.postSubmitPerDay.v) return { error: "limit", retryAfter: Math.max(1, Math.ceil(((day?.first ?? now) + 86400e3 - now) / 1000)) };
+  const last = await db.prepare("SELECT max(at) AS at FROM blog_post_log WHERE nick_id = ? AND act IN ('submit', 'no') AND at > ?").bind(nickId, now - LIMITS.postSubmitGapMs.v).first<{ at: number | null }>();
+  if (last?.at != null) return { error: "limit", retryAfter: Math.max(1, Math.ceil((last.at + LIMITS.postSubmitGapMs.v - now) / 1000)) };
   const images = await imagesOf(db, r.id);
   const why: string[] = checkPost(r.title, r.md, new Set(images.map((x) => x.n)), r.tag);
   if (!why.includes("markup") && (!r.html || unsafeHtml(r.html))) why.push("markup");

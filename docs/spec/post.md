@@ -100,7 +100,7 @@
 
 ### E. 数の制限 (E2 の受け口の表に足す案、表の名前は live の LIMITS)
 
-- **P-40 書く口の数**: `/post/*` の書ける口は 1 IP 1 分 60 回 (新しい Rate Limiting の `POST_RL`、DAILY_RL と同じ形)。新しい記事を作るのは 1 IP 1 時間 5 本・1 人 書きかけと見る待ちを合わせて 20 本まで。保存は同じ記事に 10 秒に 1 回 (前の `updated` から 10 秒たっていなければ 429 + retryAfter)。投稿 (`/post/submit`) は 1 人 1 日 3 回。本文の要求は 64KB まで。 — 有効 / オーナー 12-05「一旦おすすめで作ってからだね」
+- **P-40 書く口の数**: `/post/*` の書ける口は 1 IP 1 分 60 回 (新しい Rate Limiting の `POST_RL`、DAILY_RL と同じ形)。新しい記事を作るのは 1 IP 1 時間 5 本・1 人 書きかけと見る待ちを合わせて 20 本まで。保存は同じ記事に 10 秒に 1 回 (前の `updated` から 10 秒たっていなければ 429 + retryAfter)。投稿 (`/post/submit`) は 1 人 前の投稿から 60 秒たって (続けて押した時だけ止める。12-06 までの 1 人 1 日 3 回はやめた)。本文の要求は 64KB まで。 — 有効 / オーナー 12-05「一旦おすすめで作ってからだね」・12-06「記事の連続投稿ができないから切ってほしいな　スパムっ対策だと思うけど投稿後1分とかでいいと思う制限」
 - **P-41 画像の数**: 1 枚 1,200,000 バイトまで (要望の画像 Y-43 と同じ上限)・1 記事 10 枚・1 人 24 時間 30 枚 (消した画像も数える)。人の記事の画像の合計が 300 MB を超えたら新しい画像を断り (507 `{ error: "full" }`)、異常の控えに残す (Y-44)。置き場は記事の D1 `exiledesk-posts` (P-95)。 — 有効 / 案の 2 (1MB 前後・10 枚)・オーナー 12-05「一旦おすすめで作ってからだね」・12-05「ええな」(別の D1 で 300 MB)
 - **P-42 断る時の形**: 数で断る時は Y-43b と同じ 429 + `{ error, retryAfter }` + ヘッダー `retry-after`。画面はボタンに残りの秒を出す。 — 有効 / オーナー 12-05「一旦おすすめで作ってからだね」
 
@@ -160,7 +160,7 @@ type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCount: nu
 | `POST /post/mine` | — | `{ posts: PostSummary[] }` (新しい順、消した物は出さない) | P-40 の 1 分 60 回 |
 | `POST /post/get` | `id` | `{ post: Post }` | 同上 |
 | `POST /post/save` | `id?` (無ければ新規)・`lang`・`tag?` (P-24、3 つの外は無視)・`title`・`md` | `{ post: PostSummary }`。新規は 1 IP 1 時間 5 本・1 人 20 本。出した記事を直した時は `status` は published のまま (出した版は変わらない) | 10 秒に 1 回・本文 64KB |
-| `POST /post/submit` | `id` | `{ status: "pending" \| "no" \| "published", rePending, why: string[] }`。保存済みの中身を P-37 で見る。出した記事なら通った時に `rePending = true` | 1 人 1 日 3 回 |
+| `POST /post/submit` | `id` | `{ status: "pending" \| "no" \| "published", rePending, why: string[] }`。保存済みの中身を P-37 で見る。出した記事なら通った時に `rePending = true` | 1 人 前の投稿から 60 秒 |
 | `POST /post/image` | multipart: `nick`・`code`・`id`・`file` (WebP / PNG / JPEG)・`w`・`h` | `{ n, src: "i/<n>", w, h, bytes }` | P-41 |
 | `POST /post/image-delete` | `id`・`n` | `{ ok: true }` (出した版が使っている番号は消さず `state`) | 1 分 60 回 |
 | `POST /post/delete` | `id` | `{ ok: true }` (P-35) | 同上 |
@@ -252,7 +252,7 @@ CREATE INDEX blog_post_log_nick ON blog_post_log (nick_id, act, at);
 | `postNewPerHour` | 5 本 | P-40 | 人の記事を新しく作る: 同じ IP から 1 時間に |
 | `postOpenMax` | 20 本 | P-40 | 人の記事: 1 人の書きかけと見る待ちを合わせて |
 | `postSaveGapMs` | 10,000 ms | P-40 | 人の記事の保存: 同じ記事に続けて保存できる間 |
-| `postSubmitPerDay` | 3 回 | P-40 | 人の記事の投稿: 1 人 24 時間に |
+| `postSubmitGapMs` | 60,000 ms | P-40 | 人の記事の投稿: 1 人が続けて投稿できる間 |
 | `postMaxBody` | 65,536 バイト | P-40 | 人の記事の書く口の要求の本文 (画像の外) |
 | `postTitleWidth` | 80 幅 | P-37 | 人の記事の題 (全角 40 字 = 半角 80) |
 | `postMinChars` | 200 字 | P-37 | 人の記事の本文 (記号を除いた字) の下限 |
