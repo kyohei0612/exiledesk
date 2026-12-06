@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.879",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "クラフト箱に投稿した品にも、運営からの返事が届くようにしました",
+    "en": "Replies from the operator can now reach your Craft Box submissions too."
+   }
+  ]
+ },
+ {
   "v": "0.1.878",
   "date": "2026-12-05",
   "items": [
@@ -878,54 +890,6 @@
     "area": "",
     "text": "デイリー: お題の完成形のカードに、自動で入るアストリッドの創造性 (ソケットと「クラフトモッドを追加で1個」の行) を出さないように。ソケットの数もベースどおりに戻しました",
     "en": "Daily: the finished-item card no longer shows the Astrid's Creativity that is added automatically (its socket and the extra crafted mod line). The socket count now matches the base again"
-   }
-  ]
- },
- {
-  "v": "0.1.839",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの上の帯で、2 行目を「最終チェック」から「白紙」までの 1 列にまとめました。回している間の「回している n/100」と、回した後の合格・結果の文・結果のまとめは 1 行目の割合の札のすぐ右に出ます",
-    "en": "Simulator tree: the second row of the top bar now holds Final check through Clear as one group. \"Running n/100\" while running, and the pass badge, result text and summary afterwards, now appear right after the odds badge on the first row"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの「穴チェック」の名前を「最終チェック」にしました",
-    "en": "Simulator: \"Hole check\" is now called \"Final check\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "上のタブの「エミュレーター」「シミュレーター」を押すと、初めて開いた時と同じベース選びから始まるようにしました。打った手のある品や保存していないツリーがある時は、先に確かめの窓を出します (デイリーの挑戦中にシミュレーターへ移った時は挑戦のツリーのままです)",
-    "en": "Clicking the Emulator or Simulator tab at the top now starts fresh from base selection, like opening it for the first time. If you have an item with crafts on it or an unsaved tree, you are asked first (moving to the Simulator during a Daily challenge keeps the challenge tree)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで古いレシピを開いただけで「保存していない変更があります」の窓が出ていたのを直しました",
-    "en": "Simulator: opening an old recipe no longer shows the \"unsaved changes\" prompt when you haven't changed anything"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのお題の完成形のカードの下に「刺すルーン: …」の 1 行を出すようにしました",
-    "en": "Daily: the finished-item card now shows a \"Socketed rune: …\" line underneath"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの初心者コースの説明を、判定と同じ「T3 以上」に直しました",
-    "en": "Daily: the Beginner course description now says \"T3 or better\", matching how it is judged"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで初心者コースを選んで始めたのに、ハードで始まることがあったのを直しました。コースの窓の「前回」の印も、前に選んだコースがある時だけ出すようにしました",
-    "en": "Daily: fixed choosing the Beginner course sometimes starting a Hard run. The \"Last\" mark in the course window now only appears if you picked a course before"
    }
   ]
  }
