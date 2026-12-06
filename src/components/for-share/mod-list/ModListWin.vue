@@ -62,11 +62,25 @@ const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string
 const on = ref<string | null>(null);
 const omens = ref<string[]>([]);
 function off(): void { on.value = null; omens.value = []; }
-function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)) { on.value = k; omens.value = []; } }
+function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)) { on.value = k; omens.value = keepOmen ? omensFor(k) : []; } }
+/**
+ * お告げの覚え (U-12e4、スイッチ modWinOmenKeep。オーナー 12-06 夜「同じ高貴ならお告げはリセットせずに…また高貴とかに選んだら高貴の時にお告げを選んでたらそれおぼえておいて表示して欲しい」):
+ * 掛けたお告げを覚え (wish)、札を替えた時はその札に掛けられる物だけ掛け直す = 同じ高貴の段なら残る・カオスなど掛けられない札では外れて見えるだけ・高貴に戻すとまた出る。
+ * お告げを押して外した物は覚えからも消す。オフ (off)・品の替わりでは覚えは消さない。掛けられるか・押せないかはエンジン (omensAllowedFor・omenBlock) の答えのまま
+ */
+const keepOmen = flag("modWinOmenKeep");
+const wish = ref<string[]>([]);
+function omensFor(k: string): string[] {
+  const ok = heldOmensOf(k).filter((o) => !props.hidden?.(o, item.value));
+  return wish.value.reduce<string[]>((out, o) => (ok.includes(o) && !omenBlock(s.data.value, item.value, k, out, o) ? toggleHeld(out, o) : out), []);
+}
 /** 今の品に打てるか (エンジンの useReason、棚の「使用可能」と同じ判定)。打てない札は薄くして押せない (場所は残す) */
 const canUse = (k: string): boolean => { const d = s.data.value, it = item.value; return !!d && !!it && useReason(d, it, k, []) === null; };
 // 開くたびに素の品 (startBox なら箱の品)・オフから。品が替わった時もオフ (前の品でオンにした物を持ち越さない)
-watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); runeOn.value = []; });
+watch(() => props.open, (v) => { onBox.value = v && !!props.startBox; off(); runeOn.value = []; q.value = ""; });
+/** 窓の検索 (U-12e3、スイッチ modWinSearch。要望 263cc9fa 猫ごたつさん 12-06「MOD一覧内に検索機能があると良い。スピリットなどを探すのに手こずっている」): 字は表へ渡すだけ (探し方は表の今の検索 = 文面とタグ)。開き直すと空 */
+const searchOn = flag("modWinSearch");
+const q = ref("");
 // 品の中身で見る (U-12e): 幅を変えると親が同じ品を作り直して渡すので、物の入れ替わりで見るとオンが消えていた (12-04、後でやるの表 11 ⑨)
 watch(() => (base.value ? JSON.stringify(base.value) : ""), () => { off(); runeOn.value = []; });
 
@@ -86,7 +100,11 @@ const chips = computed((): string[] => {
 });
 /** オンの物に掛けられるお告げ (エミュ・木の手の窓と同じ入口。帯に出さない物は除く)。掛けられない物を押せなくするのは札の側 (エンジンの omenBlock) */
 const omenChips = computed(() => (on.value ? heldOmensOf(on.value).filter((o) => !props.hidden?.(o, item.value)) : []));
-function toggleOmen(o: string): void { omens.value = toggleHeld(omens.value, o); }
+function toggleOmen(o: string): void {
+  const next = toggleHeld(omens.value, o);
+  if (keepOmen) { const w = wish.value.filter((x) => !omens.value.includes(x) || next.includes(x)); wish.value = next.includes(o) && !w.includes(o) ? toggleHeld(w, o) : w; }
+  omens.value = next;
+}
 // 札はいつもの棚のアイコン (ShelfButton)。棚の文脈 = この窓の品・オンの物・掛けたお告げ (エミュの今の品とは別)。止めた札 (Y-116) も灰色にしない (見るだけの窓、nomaint。ブラック 264 の決め 2)
 provideShelf({
   data: s.data, item, omens, held: on,
@@ -111,6 +129,8 @@ const sh = useHeldShares(() => {
         <button type="button" role="tab" :aria-selected="onBox" class="g-tab !min-h-[28px] !px-3 !text-[12px]" :class="onBox ? 'on' : ''" @click="onBox = true">{{ tr("押している箱の品", "Selected box's item") }}</button>
       </span>
       <span v-else class="g-sec-sub shrink-0 opacity-70">{{ tr("何も付いていない状態", "nothing attached") }}</span>
+      <!-- 窓の検索 (U-12e3)。× の隣、スマホは次の行に幅いっぱい -->
+      <input v-if="searchOn && item" v-model="q" type="search" data-mod-win-search :placeholder="tr('MOD を探す (例: スピリット、耐性)', 'Search mods (e.g. Spirit, Resistance)')" :aria-label="tr('MOD を探す', 'Search mods')" class="ml-auto w-60 min-w-0 rounded-lg border border-white/15 bg-black/30 px-2 py-1 text-[12px] vo:w-full" />
     </template>
     <div v-if="item" data-mod-win class="flex h-full min-h-0 flex-col vo:overflow-y-auto" @contextmenu="on && ($event.preventDefault(), off())">
       <!-- 上: 打てるカレンシーの帯 (2 行まで、多い時は帯の中だけ送る)。押す = オン / もう一度でオフ -->
@@ -131,7 +151,7 @@ const sh = useHeldShares(() => {
       <!-- 下: エミュの MOD 一覧と同じ表 (同じ % ・同じ判定。窓の幅いっぱいなのでプレフィックス / サフィックスが横 2 列) -->
       <div data-mod-win-table class="min-h-0 flex-1 px-3 pb-3 pcv:overflow-y-auto">
         <ModTable
-          overlay :data="s.data.value" :item="item"
+          overlay :data="s.data.value" :item="item" :search="searchOn ? q : undefined"
           :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="!!sh.heldCands.value"
           :row-title="sh.rowTitle" :tier-title="sh.tierTitle" :share-title="sh.shareTitle"
           :share-head="sh.shareHead.value" :tone="sh.heldCands.value ? 'sky' : 'amber'" :section-late="sh.sectionLate"

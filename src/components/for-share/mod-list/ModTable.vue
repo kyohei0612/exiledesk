@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<{
   data: PatchData | null;
   item: StageItem | null;
   /** 重ねの窓の中 (目次の帯の左右の余白を詰めない時は false) */
-  overlay?: boolean;
+  overlay?: boolean; /** 外から渡す検索の字 (MOD 一覧の窓の検索欄 U-12e3)。渡した間は表の中の欄の字より先 */ search?: string;
   /** 行の % (既定 = 出やすさ = 同じ側の重みの割合。今は付かない行は 0) */
   share?: (r: ListRow) => number;
   /** 段の % の文字 (既定 = 出やすさを段の重みで割った物) */
@@ -195,7 +195,7 @@ function toggleRow(key: string, ev: MouseEvent): void {
 }
 /** 種類ごとの節 (中身のある物だけ)。ルーンの特殊 MOD はルーンごとに別の節で、見出しはルーンの名前 (2026-10-04 オーナー) */
 const sections = computed((): ModSection[] => {
-  const q = query.value.trim();
+  const q = (props.search ?? query.value).trim();
   const parts: Array<{ g: ModGroup; sid: string; label: string; rune: string | null }> = useGroups.value.filter((g) => counts.value[g]).flatMap((g): Array<{ g: ModGroup; sid: string; label: string; rune: string | null }> =>
     g === "rune"
       ? [...new Set(rows.value.filter((r) => r.group === "rune" && !mixed(r)).map((r) => r.runeJa ?? ""))].map((ja) => ({ g, sid: `rune:${ja}`, label: tr(ja, runeEnOf(ja)), rune: ja }))
@@ -250,7 +250,7 @@ function toggleSec(sid: string): void {
   if (n.has(sid)) n.delete(sid); else n.add(sid);
   secClosed.value = n;
 }
-const secShown = (sid: string): boolean => !phone || !!query.value.trim() || !secClosed.value.has(sid);
+const secShown = (sid: string): boolean => !phone || !!(props.search ?? query.value).trim() || !secClosed.value.has(sid);
 let io: IntersectionObserver | null = null;
 function observe(): void {
   io?.disconnect();
@@ -372,9 +372,9 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
     <p v-if="jumpHint" data-mod-jump-hint :class="hint2 ? 'mod-jump-hint2' : 'mb-3 rounded-md border border-accent-focus/60 bg-accent-focus/15 px-3 py-1.5 text-[13px] font-bold text-accent-focus'">{{ tr("上の枠を押すと、その欄へ飛べます。", "Press a box above to jump to that section.") }}</p>
     <slot name="notes" />
 
-    <p v-if="query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
+    <p v-if="(props.search ?? query).trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
     <!-- hideDim で全部の節が消えた時 (例: MOD が上限まで付いた品で高貴を持つ) は一言 (U-12d、オーナー 11-13「出そうか」) -->
-    <p v-else-if="props.hideDim && !query.trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
+    <p v-else-if="props.hideDim && !(props.search ?? query).trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
     <section data-mod-sec v-for="sec in sections" :key="sec.sid" :ref="(el) => setSection(sec.sid, el)" class="mb-4 scroll-mt-12">
       <h3 class="mb-3 mt-1 flex flex-wrap items-center gap-2 text-[13px] font-bold vo:min-h-11 vo:cursor-pointer" @click="phone && toggleSec(sec.sid)">
         <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5" :class="toneOf(sec).tab"><ModSrcIcon :g="sec.g" :rune="sec.rune" :jewel="props.item?.cls.category === 'Jewels'" class="-ml-1" />{{ sec.label }}</span>
