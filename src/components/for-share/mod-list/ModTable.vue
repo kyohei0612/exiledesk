@@ -23,7 +23,7 @@ import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
 import { isPhoneShape } from "../../../utils/phone-shape"; import { PICK_CLOSE } from "./pick-close";
 import { rowFamilyNames, sameFamilyRows, sameFamilyTexts, type SameRow } from "./family-names";
-import { useNameTip } from "./use-name-tip"; import ModNameTip from "./ModNameTip.vue";
+import { useNameTip } from "./use-name-tip"; import ModNameTip from "./ModNameTip.vue"; import { useSearchHit } from "./use-search-hit";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
 /** 右の 3 列 (出やすさ・ティア・Lv) は見出しと値を真ん中揃えに (オーナー 10-28「真ん中ぞろえにしてくれるかズレてる」、tierWord と同じスイッチ) */
@@ -145,7 +145,7 @@ const mixed = (r: { group: ModGroup; socketed?: boolean }): boolean => !!props.r
 const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boolean => (mixed(r) ? g === "normal" : r.group === g || (g === "essence" && isEssenceGroup(r.group)));
 const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.groups!.includes(g)) : GROUPS));
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
-const query = ref("");
+const query = ref(""); useSearchHit(() => listEl.value, query, flag("modSearchHit")); // 当たった字に色 (U-12r5、要望 72ff8a12)
 const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"), findBack = flag("modSearchBack"); // 検索欄を外して案内を出す (オーナー 12-01)。findBack = 検索欄だけ戻す (U-12r4、オーナー 12-06 夜「検索機能はツリーとMOD一覧内でもやっぱり復活させて」)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
 /** U-12r3 (オーナー 12-02。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
 const multi = (r: ListRow): boolean => hint2 && new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
