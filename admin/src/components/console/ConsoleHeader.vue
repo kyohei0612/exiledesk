@@ -7,7 +7,7 @@ import { computed, watchEffect } from "vue";
 import { RefreshCw } from "lucide-vue-next";
 import Dec from "../Dec.vue";
 import ReleaseBand from "./ReleaseBand.vue";
-import { app, fmtTime, refreshAll, res, RES_JA, server } from "../../stores/app";
+import { app, editing, fmtTime, refreshAll, res, RES_JA, restartServer, server } from "../../stores/app";
 import { isFake } from "../../api/client";
 import { live } from "../../stores/live";
 
@@ -60,8 +60,12 @@ const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望
     <b>SERVER</b>管理画面のサーバーが立て直されました — 直している欄を済ませてから読み直してください (合言葉が替わったので、書くのは読み直しの後)
     <button class="btn sm" @click="reload()">今すぐ読み直す</button>
   </div>
-  <div v-else-if="server.stale || app.state?.server?.stale" class="band warn" role="status">
-    <b>SERVER</b>管理画面のサーバーが古いままです (台本が変わった後も立っている) — 新しい画面の道が無く「その道は無い」が出ます。窓を閉じて、アイコンから開き直すと立て直します
+  <div v-else-if="server.restarting || server.restartErr || server.stale || app.state?.server?.stale" class="band warn" role="status">
+    <b>SERVER</b>
+    <span v-if="server.restarting" class="min-w-0 flex-1">管理画面のサーバーを立て直しています — 書きの待ちがあれば済んでから。立ったら読み直します</span>
+    <span v-else-if="server.restartErr" class="min-w-0 flex-1">{{ server.restartErr }}</span>
+    <span v-else class="min-w-0 flex-1">管理画面のサーバーが古いままです (台本が変わった後も立っている) — 「その道は無い」が出ます。再起動で立て直します{{ editing ? " (直している欄は消えます)" : "" }}</span>
+    <button class="btn sm" :disabled="server.restarting" @click="restartServer()"><RefreshCw :size="12" :class="{ 'animate-spin': server.restarting }" />再起動</button>
   </div>
   <div v-if="errors.length" class="band err" role="alert">
     <b>READ ERR</b>

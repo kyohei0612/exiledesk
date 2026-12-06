@@ -6,6 +6,7 @@
  *   ② 1470 にサーバーが居なければ、裏で server.mjs --idle を立てる (窓を閉じて 3 分で自分で止まる、G-60)。居れば立てない (2 回押しても 1 つ)
  *      居ても台本の指紋 (fingerprint.mjs) が今のファイルと違えば古いので止めて立て直す (書きの待ちがある時は止めない)。開いている窓は番号が替わったのを見て読み直す
  *   ③ Chrome (無ければ Edge) の --app で 1 枚の窓を開く (app-window.mjs)。置き場は管理画面だけの物 (data-cache/admin/app-profile、いつもの Chrome と混ぜない)
+ *   --after <pid> --no-open = 画面の「再起動」(POST /api/restart、Y-110) でサーバーが立てる後継ぎ。前のサーバー (pid) が消えるのを待ってから ①② だけ (窓は開かない、開いている窓が読み直す)
  * 落ちたら data-cache/admin/launch-error.txt に 1 行書いて 1 で終わる (launch.vbs が窓で知らせる)。サーバーの出力は data-cache/admin/server-out.log。
  * EXILEDESK_ADMIN_DEBUG_PORT = 窓を外から確かめる時だけ (--remote-debugging-port)。
  */
@@ -19,6 +20,19 @@ import { codeSig } from "./fingerprint.mjs";
 const URL_ = `http://127.0.0.1:${PORT}`;
 const ADMIN = join(ROOT, "admin");
 const fake = process.argv.includes("--fake");
+const afterPid = Number(process.argv[process.argv.indexOf("--after") + 1]) || 0;
+const noOpen = process.argv.includes("--no-open");
+
+/** 前のサーバーが消える (port が空く) のを 15 秒まで待つ */
+async function waitGone(pid) {
+  for (let i = 0; i < 75; i++) {
+    let alive = true;
+    try { process.kill(pid, 0); } catch { alive = false; }
+    if (!alive && !(await ping())) return;
+    await new Promise((ok) => setTimeout(ok, 200));
+  }
+  throw new Error(`前の管理画面のサーバー (pid ${pid}) が 15 秒で止まりませんでした`);
+}
 const ERR = join(ADMIN_DIR, "launch-error.txt");
 
 /** 下の一番新しい更新時刻 */
@@ -91,9 +105,10 @@ async function ensureServer() {
 }
 
 try {
+  if (afterPid) await waitGone(afterPid);
   buildIfOld();
   await ensureServer();
-  openAppWindow();
+  if (!noOpen) openAppWindow();
   process.exit(0);
 } catch (e) {
   try { ensureDir(); writeFileSync(ERR, String(e.message ?? e)); } catch { /* 書けなくても終わる */ }

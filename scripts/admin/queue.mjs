@@ -61,6 +61,8 @@ export function makeQueue(run) {
       return { qid, cancelled: true };
     },
     list: () => [...items.values()].map(view),
+    /** まだ送っていない・送っている最中の数 (送り済みは 10 分残るので list の長さで見ない) */
+    pending: () => [...items.values()].filter((it) => it.state === "wait" || it.state === "sending").length,
     stop: () => clearInterval(tick),
   };
 }

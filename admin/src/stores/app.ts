@@ -87,10 +87,10 @@ export const editing = ref<string | null>(null);
 
 /**
  * サーバーの見張り (Y-110): 開いている間 30 秒ごとの /api/ping (--idle の生きている合図) の答えで、
- *   ① サーバーが古い (台本が変わった、stale) → 上の帯で「窓を閉じてアイコンから開き直す」
+ *   ① サーバーが古い (台本が変わった、stale) → 直している欄が無ければ自分で立て直す。ある間は上の帯の「再起動」ボタン
  *   ② サーバーが立て直された (pid が替わった) → 合言葉も替わるので読み直す。直している欄がある間は帯で知らせるだけ
  */
-export const server = reactive({ stale: false, moved: false, pid: 0, gone: false });
+export const server = reactive({ stale: false, moved: false, pid: 0, gone: false, restarting: false, restartErr: "", autoTried: false });
 export async function pingServer() {
   try {
     const r = await fetch("/api/ping", { cache: "no-store" });
@@ -103,7 +103,34 @@ export async function pingServer() {
       server.moved = true;
     }
     if (!server.pid) server.pid = j.pid;
+    if (server.stale && !editing.value && !server.autoTried && !server.restarting) { server.autoTried = true; void restartServer(); }
   } catch { server.gone = true; }
+}
+
+/**
+ * 画面の「再起動」(Y-110、オーナー 12-06「ここ出るくらいなら再起動ボタンあって再起動したいわ管理画面」): POST /api/restart → サーバーが書きの待ち・書きかけを済ませて
+ * 後継ぎを立てて止まる → pid が替わるのを 1 秒ごとに見て (60 秒まで) 読み直す。前の版のサーバー (道が無い) は窓を閉じて開き直すしかない
+ */
+export async function restartServer() {
+  if (server.restarting) return;
+  Object.assign(server, { restarting: true, restartErr: "" });
+  const before = server.pid;
+  try {
+    await api.post("/api/restart");
+  } catch (e) {
+    const msg = (e as Error).message;
+    server.restartErr = /その道は無い|404/.test(msg) ? "このサーバーは再起動の口より前の物です — 窓を閉じて、アイコンから開き直してください" : msg;
+    server.restarting = false;
+    return;
+  }
+  for (let i = 0; i < 60; i++) {
+    await new Promise((ok) => setTimeout(ok, 1000));
+    try {
+      const j = (await (await fetch("/api/ping", { cache: "no-store" })).json()) as { pid?: number };
+      if (j.pid && j.pid !== before) { location.reload(); return; }
+    } catch { /* 立て直しの間は読めない */ }
+  }
+  Object.assign(server, { restarting: false, restartErr: "60 秒で立ち直りませんでした — アイコンから開き直してください (data-cache/admin/server-out.log)" });
 }
 
 export function fmtTime(iso: string | number | null | undefined): string {
