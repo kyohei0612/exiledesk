@@ -262,6 +262,10 @@ export async function undo(ctx, logId) {
     if (formatMaint(parseMaint(ctx.src.maintLocal())) !== formatMaint(e.after)) throw new HttpError(409, "後でスイッチが変わっている。今の形を見てから");
     return switchSet(ctx, e.before, tag, by(ctx));
   }
+  if (e.kind === "topic" && Array.isArray(e.after?.aims)) {
+    // 細かい設定を戻す = 前の段・印・品質で直し直す (お題が替わっていれば topicTune が止める)
+    return topicTune(ctx, { topicId: String(e.target ?? "").replace(/^daily_topics:/, ""), aims: (e.before?.aims ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: e.before?.quality ?? null });
+  }
   if (e.kind === "topic") {
     // お題の差し替えを戻す = 前のお題の品で組み直す (前が箱の投稿ならその投稿、無ければ予定のベース)
     return topicChange(ctx, { mode: e.before?.boxId ? "pick" : "plan", boxId: e.before?.boxId ?? null }, tag);
@@ -293,7 +297,7 @@ export async function topicChange(ctx, b, tag = "") {
   } else if (mode === "plan") args = ["--pick", "plan"];
   else if (mode === "reject") {
     if (!next.boxId) throw bad("今のお題は箱の投稿でない (落とす投稿が無い)");
-    args = ["--reject-box", String(b.why ?? "").replace(/s+/g, " ").trim().slice(0, 200) || "運営が差し替えました"];
+    args = ["--reject-box", String(b.why ?? "").replace(/\s+/g, " ").trim().slice(0, 200) || "運営が差し替えました"];
   } else throw bad("mode は pick / plan / reject");
   const before = { day: next.day, boxId: next.boxId, base: next.base, baseJa: next.baseJa };
   const logId = logBefore({ by: by(ctx), kind: "topic", what: `次のお題を変える (${mode}${mode === "pick" ? ` ${b.boxId}` : ""})${tag ? ` ${tag}` : ""}`, target: `daily_topics:d${next.day}`, before, after: { mode, args }, bookmark: await ctx.src.bookmark("exiledesk-logs") });
@@ -310,4 +314,35 @@ export async function topicChange(ctx, b, tag = "") {
 const planDeps = (ctx) => ({ withWrite, logBefore, logDone, lotteryWindow, HttpError, by: by(ctx) });
 export async function planSave(ctx, day, b) {
   return (await import("./plan.mjs")).planSet(ctx, day, b, planDeps(ctx));
+}
+
+/**
+ * 次のお題の細かい設定 (Y-113 ⑥・D-59 の --tune、オーナー 12-06「次に出るお題の修正をすんねんここでは…ティアとか細かい設定はここでやる予定」):
+ * 段・聖別の印 (noFrac)・品質だけを直して組み直す。品と MOD は替えない。知らせ (D-85b) は台本が止める。出る 10 分前 (15:50) まで
+ */
+export async function topicTune(ctx, b) {
+  const now = ctx.now();
+  const { tuneClosed } = await import("../_daily-tune.mjs");
+  const { next, canChange } = await topicList(ctx.src, true, now);
+  if (!next) throw new HttpError(409, "次のお題がまだ無い (毎朝 9:00 に置く)");
+  if (next.id !== b.topicId) throw new HttpError(409, "次のお題が替わりました — 読み直してから直す");
+  if (tuneClosed(now, next.day)) throw new HttpError(409, "出る 10 分前 (15:50) を過ぎたので直さない");
+  if (!canChange) throw new HttpError(409, "次のお題はもう変えられない (16:00 を過ぎたか、挑戦がある)");
+  const aims = Array.isArray(b.aims) ? b.aims : [];
+  const ids = next.aims.map((a) => a.modId);
+  if (aims.length !== ids.length || aims.some((a, i) => a?.modId !== ids[i])) throw bad("狙いの MOD は替えられない (段・聖別・品質だけ)");
+  if (aims.some((a) => !Number.isInteger(a.tier) || a.tier < 1 || a.tier > 40)) throw bad("段は 1〜40 の整数");
+  if (aims.filter((a) => a.noFrac).length > 1) throw bad("聖別は 1 つまで");
+  const q = b.quality;
+  if (q != null && !(typeof q.tag === "string" && /^[A-Za-z_]{1,40}$/.test(q.tag) && Number.isInteger(q.value) && q.value > 0 && q.value <= 40)) throw bad("品質は {tag, value} (1〜40 の整数) か空");
+  const tune = { aims: aims.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: q == null ? null : { tag: q.tag, value: q.value } };
+  const before = { day: next.day, boxId: next.boxId, aims: next.aims, quality: next.quality ?? null };
+  const logId = logBefore({ by: by(ctx), kind: "topic", what: "次のお題の細かい設定 (段・聖別・品質)", target: `daily_topics:${next.id}`, before, after: tune, bookmark: await ctx.src.bookmark("exiledesk-logs") });
+  let out;
+  try { out = await withWrite(ctx, "topic", () => ctx.src.redo(["--day", next.day, "--tune", JSON.stringify(tune)])); }
+  catch (e) { logDone(logId, false, e.message); dropCache("topics", "box", "plan"); throw new HttpError(409, e.message); }
+  dropCache("topics", "box", "plan");
+  const after = (await topicList(ctx.src, true, now)).next;
+  logDone(logId, true, after ? `→ ${after.baseJa ?? after.base} 狙い ${after.aims.length}` : "");
+  return { ok: true, logId, next: after, out: out.slice(-1500) };
 }

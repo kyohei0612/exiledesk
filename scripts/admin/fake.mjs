@@ -158,6 +158,14 @@ export async function fakeSource(now = Date.now()) {
       const day = args[args.indexOf("--day") + 1], id = `d${day}`;
       const cur = logs.raw.prepare("SELECT box_id FROM daily_topics WHERE id = ?").get(id);
       if (!cur) throw new Error("お題を変えられなかった: 直す口: ④ 置いたお題が無い");
+      const ti = args.indexOf("--tune");
+      if (ti >= 0) { // 細かい設定の作り物: 段・印をお題の狙いに写し、品質を写しに置く (本物は _daily-tune.mjs で組み直す)
+        const t = JSON.parse(args[ti + 1]), by = new Map(t.aims.map((a) => [a.modId, a]));
+        const row = logs.raw.prepare("SELECT aims FROM daily_topics WHERE id = ?").get(id);
+        const aims = JSON.parse(row.aims).map((a) => { const x = by.get(a.modId) ?? {}; const { noFrac: _n, ...rest } = a; return { ...rest, tier: x.tier ?? a.tier, ...(x.noFrac ? { noFrac: 1 } : {}) }; });
+        logs.raw.prepare("UPDATE daily_topics SET aims = ?, type_snap = ? WHERE id = ?").run(JSON.stringify(aims), JSON.stringify({ quality: t.quality, quiet: 1 }), id);
+        return "作り物: 段・聖別・品質を直して組み直した (知らせは流さない)";
+      }
       const pi = args.indexOf("--pick"), ri = args.indexOf("--reject-box");
       // 本物は外れたら控えから戻す = 何も変わらない。作り物は先に確かめる
       if (pi >= 0 && args[pi + 1] !== "plan" && !["ok", "wait"].includes(logs.raw.prepare("SELECT status FROM daily_box WHERE id = ?").get(args[pi + 1])?.status)) throw new Error(`お題を変えられなかった: 直す口: 何も書かずに終わる — 選んだ投稿 ${args[pi + 1]} が箱に無い`);

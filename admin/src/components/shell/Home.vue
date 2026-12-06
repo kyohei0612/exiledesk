@@ -21,7 +21,6 @@ const hold = computed(() => fb.value.filter((f) => f.hold && !f.reply && !f.done
 const done = computed(() => fb.value.filter((f) => f.reply || f.done).length);
 const box = computed(() => res.box.data.value ?? []);
 const nOk = computed(() => box.value.filter((b) => b.status === "ok").length);
-const plans = computed(() => (res.plan.data.value?.rows ?? []).filter((r) => r.editable).slice(0, 3));
 const logs = computed(() => (res.log.data.value ?? []).slice(0, 7));
 const sw = computed(() => res.sw.data.value);
 const names = computed(() => new Map((sw.value?.currencies ?? []).map((c) => [c.id, c.ja])));
@@ -56,8 +55,6 @@ const swPages = computed(() => { const s = sw.value?.local; return s ? [...(s.da
       </div>
       <div v-else-if="p === 'plan'" class="cbody2">
         <NextTopic :t="nextTopic" small />
-        <div v-if="res.plan.data.value?.cols === false" class="cmeta text-warn">品質の列は次の出しの後</div>
-        <div v-for="r in plans" :key="r.day" class="cl"><span class="m">{{ r.day.slice(5) }}</span><span class="t">{{ r.baseJa || r.base }}</span><Tag v-if="r.pinned" tone="hold" text="手" /><span v-else /></div>
       </div>
       <div v-else-if="p === 'post'" class="cbody2">
         <div class="cmeta">うち直し <b>{{ qPost.filter((x) => x.re_pending).length }}</b></div>

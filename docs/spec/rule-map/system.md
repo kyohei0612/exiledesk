@@ -69,7 +69,7 @@
 | Y-70c | 印 | scripts/rule-map.mjs:codeFiles・vite.web.config.ts:OUT |
 | Y-71 | 印 | scripts/daily-roll.mjs:(頭)・scripts/dev-daily-api.mjs:(頭)・scripts/dev-daily-api.mjs:todayFromProd・scripts/dev-post-servers.mjs:(頭)・scripts/preview-prod.mjs:(頭) |
 | Y-72 | 印 | src/utils/ads.ts:AD_FRAMES |
-| Y-73 | 口 | src/views/post/post-draft.ts:(頭) |
+| Y-73 | 口 | scripts/_blog-ugc-mine.js:(頭)・src/views/post/post-draft.ts:(頭) |
 | Y-74 | 口 | — |
 | Y-75 | 口 | — |
 | Y-76 | 口 | scripts/admin/read.mjs:feedbackList・server/live/src/ninja/job.ts:(頭)・server/web/recipe-share.js:FULL_MAX |
@@ -85,11 +85,11 @@
 | Y-94 | 印 | server/live/src/daily/nick.ts:NICK_PER_HOUR・server/live/src/daily/routes.ts:dailyRoute・server/live/src/gates.ts:Num・server/live/src/gates.ts:Route・server/web/limits.js:WEB_LIMITS ほか 1 |
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
-| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 5 |
+| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 6 |
 | Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/fingerprint.mjs:(頭)・scripts/admin/launch.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:restartWhenFree |
 | Y-111 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:WATCH_MIN・scripts/admin/server.mjs:(頭) ほか 8 |
 | Y-112 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:postOne ほか 5 |
-| Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/plan.mjs:(頭)・scripts/admin/read.mjs:topicStart ほか 12 |
+| Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/plan.mjs:(頭)・scripts/admin/read.mjs:topicStart ほか 13 |
 | Y-114 | 口 | scripts/_marks.mjs:ADMIN_KINDS・scripts/admin/server.mjs:(頭) |
 | Y-115 | 印 | scripts/admin/server.mjs:get |
 | Y-116 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/switch.mjs:(頭)・scripts/admin/write.mjs:tag ほか 16 |

@@ -111,7 +111,7 @@ export interface Topic {
 }
 /** next = 9:00 に置かれて 16:00 に出る物 (16:00〜翌 9:00 は null) */
 export interface TopicsRes { today: Topic | null; next: Topic | null; canChange: boolean; at: string | null }
-export type TopicMode = "pick" | "plan" | "reject";
+export type TopicMode = "pick" | "plan" | "reject" | "tune";
 export interface TopicChangeRes { ok: boolean; logId: string; next: Topic | null; out: string }
 
 /** 見張り (GET /api/watch、Y-111) */

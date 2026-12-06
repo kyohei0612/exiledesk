@@ -180,6 +180,21 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const logId = addLog("topic", `次のお題を変える (${mode}${mode === "pick" ? ` ${String(b.boxId)}` : ""})`, `daily_topics:d${n.day}`, before, { mode });
     return ok({ ok: true, logId, next: db.topics.next, out });
   }
+  if (p === "/api/topic/tune") {
+    const n = db.topics.next;
+    if (!n) return err(409, "次のお題がまだ無い (毎朝 9:00 に置く)");
+    if (n.id !== b.topicId) return err(409, "次のお題が替わりました — 読み直してから直す");
+    if (!canChange()) return err(409, "次のお題はもう変えられない (16:00 を過ぎたか、挑戦がある)");
+    const aims = Array.isArray(b.aims) ? (b.aims as { modId: string; tier?: number; noFrac?: number }[]) : [];
+    if (aims.length !== n.aims.length || aims.some((a, i) => a.modId !== n.aims[i].modId)) return err(400, "狙いの MOD は替えられない (段・聖別・品質だけ)");
+    if (aims.filter((a) => a.noFrac).length > 1) return err(400, "聖別は 1 つまで");
+    await wait(2500); // 台本を回す時間の見本
+    const before = { aims: clone(n.aims), quality: n.quality ?? null };
+    n.aims = n.aims.map((a, i) => ({ ...a, tier: aims[i].tier, noFrac: aims[i].noFrac ? 1 : undefined }));
+    n.quality = (b.quality as Topic["quality"]) ?? null;
+    const logId = addLog("topic", "次のお題の細かい設定", `daily_topics:${n.id}`, before, { aims, quality: n.quality });
+    return ok({ ok: true, logId, next: n, out: "" });
+  }
   if (p === "/api/switch") {
     const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((x) => x === "sim" || x === "emu"))].sort() as SwState["pages"], cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort(), until: null };
     const um = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(b.until ?? "").trim());

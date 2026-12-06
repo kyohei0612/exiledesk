@@ -56,6 +56,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if (path === "/api/feedback/done") return W.doneBulk(ctx, body); // まとめて済み (12-06)
     if ((m = /^\/api\/feedback\/([^/]+)\/done$/.exec(path))) return W.done(ctx, m[1], body);
     if (path === "/api/topic") return W.serial(() => W.topicChange(ctx, body)); // 次のお題の差し替え (Y-113 ④)
+    if (path === "/api/topic/tune") return W.serial(() => W.topicTune(ctx, body)); // 次のお題の細かい設定 (Y-113 ⑥)
     if ((m = /^\/api\/plan\/(\d{4}-\d{2}-\d{2})$/.exec(path))) return W.serial(() => W.planSave(ctx, m[1], body)); // 週の予定を直す (D-80g)
     if (path === "/api/switch") return W.serial(async () => (await import("./switch.mjs")).switchSet(ctx, body, "", fake ? "fake" : "admin")); // 止めるスイッチ (Y-116)
     if ((m = /^\/api\/box\/([^/]+)$/.exec(path))) return W.serial(() => W.boxAct(ctx, m[1], body));
