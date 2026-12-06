@@ -258,7 +258,8 @@ export function magnitudePct(item: StageItem, m: StageMod, data?: PatchData): nu
   const tags = data?.mods.get(m.modId)?.tags ?? m.tags ?? [];
   let pct = 0;
   for (const x of allMods(item)) {
-    if (x === m || x.unrevealed || !x.values.length) continue;
+    // 自分自身は数えない。幅の表示 (mod-range) は値を替えた写しで聞くので、同じ物かでなく id と側で見る (要望 8f450f4a、30(32-39))
+    if (x === m || (x.modId === m.modId && x.side === m.side) || x.unrevealed || !x.values.length) continue;
     const mod = data?.mods.get(x.modId);
     const tag = x.stats?.length ? magnitudeTagOf(x.stats[0]) : mod ? magnitudeTagOfMod(mod, x.tierIndex) : null;
     if (tag && tags.includes(tag)) pct += x.values[0] ?? 0;
