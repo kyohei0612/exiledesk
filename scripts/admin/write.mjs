@@ -62,17 +62,18 @@ export async function reply(ctx, b) {
   if (!kind) throw bad("kind は feedback か box");
   if (!ID_RE.test(b.id ?? "")) throw bad("id の形が違う");
   if (!b.resume && !String(b.ja ?? "").trim()) throw bad("返事の文 (日本語) が要る");
-  const o = { kind, id: b.id, ja: String(b.ja ?? "").slice(0, 2000), en: String(b.en ?? "").slice(0, 2000), version: String(b.version ?? "").slice(0, 20), resume: !!b.resume, signal: true };
+  const o = { kind, id: b.id, ja: String(b.ja ?? "").slice(0, 2000), en: String(b.en ?? "").slice(0, 2000), version: String(b.version ?? "").slice(0, 20), resume: !!b.resume, pop: b.pop !== false, signal: b.pop !== false }; // 強制ポップを外すと静かな返事 = 合図なし (U-36・R-20 の --no-pop)
+  const want = o.pop ? STEPS : ["put", "verify"];
   const say = [];
   try {
     const s = await withWrite(ctx, "reply", () => ctx.src.reply(o, (m) => say.push(m)));
     dropCache("replies");
-    return { ok: true, steps: s?.done ?? [], ...(s?.done?.length < STEPS.length ? { stoppedAt: null, note: "手元の D1 では合図と確かめはしない" } : {}) };
+    return { ok: true, steps: s?.done ?? [], pop: o.pop, ...(s?.done?.length < want.length ? { stoppedAt: null, note: "手元の D1 では合図と確かめはしない" } : {}) };
   } catch (e) {
     dropCache("replies");
     const f = join(ADMIN_DIR, `reply-${o.id}.json`); // 台本の段の控え (--resume の元)
     const done = (existsSync(f) ? parse(readFileSync(f, "utf8"), {})?.done : null) ?? say.filter((m) => m.startsWith("済み: ")).map((m) => m.slice(4));
-    return { ok: false, steps: done, stoppedAt: STEPS.find((x) => !done.includes(x)) ?? null, error: e.message };
+    return { ok: false, steps: done, stoppedAt: want.find((x) => !done.includes(x)) ?? null, error: e.message };
   }
 }
 

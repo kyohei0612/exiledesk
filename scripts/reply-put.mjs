@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * reply-put.mjs — 要望・クラフト箱の投稿への返事を 1 本で置く (設計図 R-20 の台本・D-20d・Y-111)
- *   node scripts/reply-put.mjs <要望|箱> <id> --ja "<文>" [--en "<文>"] [--version <版>] [--resume] [--no-signal]
+ *   node scripts/reply-put.mjs <要望|箱> <id> --ja "<文>" [--en "<文>"] [--version <版>] [--resume] [--no-signal] [--no-pop]
+ *   --no-pop = 静かな返事 (中身に pop:false、飛び出さず次の「更新しました」の窓に出る U-36)。合図は出さず、置いて確かめるだけ
  * 段: ① 前の返事を読み記録に控える (Y-112) → ② KV fbr:<id> を置く → ③ reply.txt に id の頭 (英数 8 字) を足し 7 日を過ぎた頭を消して、その 1 ファイルだけ commit (push しない)
  *     → ④ 合図のサイトを出す (pnpm deploy:signal。出しの印 = 出しの最中は止める R-08b) → ⑤ /feedback/replies?ids= で読めたか確かめる。
  * 落ちたら、どの段で止まったかを出して終わる。--resume で済んだ段を飛ばして続ける (段の控え data-cache/admin/reply-<id>.json)。
@@ -28,7 +29,7 @@ const releasing = () => existsSync(join(homedir(), ".claude", "exiledesk-release
 
 export function parseArgs(argv) {
   const [kindWord, id, ...rest] = argv;
-  const o = { kind: KINDS[kindWord], id, ja: "", en: "", version: "", resume: false, signal: true };
+  const o = { kind: KINDS[kindWord], id, ja: "", en: "", version: "", resume: false, signal: true, pop: true };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--ja") o.ja = rest[++i] ?? "";
@@ -36,6 +37,7 @@ export function parseArgs(argv) {
     else if (a === "--version") o.version = rest[++i] ?? "";
     else if (a === "--resume") o.resume = true;
     else if (a === "--no-signal") o.signal = false;
+    else if (a === "--no-pop") { o.pop = false; o.signal = false; } // 静かな返事 (U-36): 飛び出さないので合図も出さない (R-20)
     else throw new Error(`知らない引数 ${a}`);
   }
   if (!o.kind) throw new Error("1 つ目は 要望 か 箱");
@@ -66,14 +68,14 @@ function kvGet(key) {
 export async function replyPut(o, say = console.log) {
   let s = o.resume ? readSteps(o.id) : null;
   if (o.resume && !s) throw new Error(`続きの控え ${stepFile(o.id)} が無い`);
-  if (!s) s = { kind: o.kind, id: o.id, ja: o.ja.trim(), en: o.en.trim(), version: o.version, done: [] };
+  if (!s) s = { kind: o.kind, id: o.id, ja: o.ja.trim(), en: o.en.trim(), version: o.version, pop: o.pop !== false, signal: o.signal, done: [] };
   const done = (k) => s.done.includes(k);
   const mark = (k) => { s.done.push(k); saveSteps(o.id, s); say(`済み: ${k}`); };
 
   if (!done("put")) {
     const key = `fbr:${s.id}`;
     const before = kvGet(key);
-    const body = { text: s.ja, ...(s.en ? { en: s.en } : {}), ...(s.version ? { version: s.version } : {}), at: new Date().toISOString(), ...(s.kind === "box" ? { kind: "box" } : {}) };
+    const body = { text: s.ja, ...(s.en ? { en: s.en } : {}), ...(s.version ? { version: s.version } : {}), at: new Date().toISOString(), ...(s.kind === "box" ? { kind: "box" } : {}), ...(s.pop === false ? { pop: false } : {}) };
     const logId = logBefore({ by: process.env.EXILEDESK_ADMIN_WRITE ? "admin" : "script", kind: "reply", what: `${s.kind === "box" ? "クラフト箱の投稿" : "要望"}への返事`, target: key, before, after: JSON.stringify(body) });
     const dir = mkdtempSync(join(tmpdir(), "exiledesk-reply-"));
     try {
@@ -86,9 +88,11 @@ export async function replyPut(o, say = console.log) {
     s.logId = logId;
     mark("put");
   }
-  if (LOCAL || !o.signal) { say("手元の試し / --no-signal: 合図と確かめはしない"); return s; }
+  if (LOCAL) { say("手元の試し: 合図と確かめはしない"); return s; }
+  const signal = s.signal !== false && o.signal !== false;
+  if (!signal) say(s.pop === false ? "静かな返事 (--no-pop): 合図は出さない" : "--no-signal: 合図は出さない");
 
-  if (!done("txt")) {
+  if (signal && !done("txt")) {
     const ages = existsSync(HEADS_AGE()) ? JSON.parse(readFileSync(HEADS_AGE(), "utf8")) : {};
     const line = nextReplyLine(existsSync(REPLY_TXT) ? readFileSync(REPLY_TXT, "utf8") : "", s.id.slice(0, 8), ages);
     writeFileSync(REPLY_TXT, line ? line + "\n" : "");
@@ -97,7 +101,7 @@ export async function replyPut(o, say = console.log) {
     if (g.status !== 0 && !/nothing to commit|no changes/i.test(g.stdout + g.stderr)) throw new Error(`reply.txt の commit で止まった: ${(g.stderr || g.stdout).trim().slice(0, 300)}`);
     mark("txt");
   }
-  if (!done("signal")) {
+  if (signal && !done("signal")) {
     if (releasing()) throw new Error("出しの最中 (出しの印がある) なので合図のサイトは出していない。出しの後に --resume で続ける (R-08b)");
     const r = spawnSync(process.execPath, [join(ROOT, "scripts", "deploy-signal.mjs")], { cwd: ROOT, encoding: "utf8" });
     if (r.status !== 0) throw new Error(`合図のサイトを出す所で止まった: ${(r.stderr || r.stdout).trim().split("\n").slice(-3).join(" / ").slice(0, 300)}`);

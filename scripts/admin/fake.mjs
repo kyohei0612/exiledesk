@@ -133,11 +133,11 @@ export async function fakeSource(now = Date.now()) {
       const { logBefore, logDone } = await import("./log.mjs");
       if (o.resume) return { id: o.id, done: ["put", "txt", "signal", "verify"] };
       const key = `fbr:${o.id}`;
-      const body = { text: o.ja.trim(), ...(o.en?.trim() ? { en: o.en.trim() } : {}), ...(o.version ? { version: o.version } : {}), at: new Date().toISOString(), ...(o.kind === "box" ? { kind: "box" } : {}) };
+      const body = { text: o.ja.trim(), ...(o.en?.trim() ? { en: o.en.trim() } : {}), ...(o.version ? { version: o.version } : {}), at: new Date().toISOString(), ...(o.kind === "box" ? { kind: "box" } : {}), ...(o.pop === false ? { pop: false } : {}) };
       const logId = logBefore({ by: "fake", kind: "reply", what: `${o.kind === "box" ? "クラフト箱の投稿" : "要望"}への返事`, target: key, before: kv.get(key) ?? null, after: JSON.stringify(body) });
       kv.set(key, JSON.stringify(body));
       logDone(logId, true);
-      return { id: o.id, logId, done: ["put", "txt", "signal", "verify"] };
+      return { id: o.id, logId, done: o.pop === false ? ["put", "verify"] : ["put", "txt", "signal", "verify"] };
     },
   };
 }

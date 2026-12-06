@@ -5,6 +5,7 @@
  * 開いた時 (と 45 分おいて戻った時) に、まだ返事を見ていない id だけをサーバーに聞き (GET /feedback/replies)、
  * 返事があれば「更新しました」の窓の一番上に出す (ChangelogDialog)。スイッチ replyPopup の時は次に押した時のポップアップ (web/ReplyAsk.vue、U-36)。1 回見たら出さない。
  * 聞きに行くのは送ったことのある人だけなので、来た人全員の問い合わせは増えない。
+ * 強制ポップ (U-36、12-06): 返事の中身の pop が false の物は飛び出さず feedbackReplies に静かに残し、次に版替わりで「更新しました」の窓が開いた時に出す (窓は開かせない)。印の無い返事は今までどおり飛び出す。
  * クラフト箱の投稿 (D-20d) も同じ道: 投稿の id を box の印付きで覚え、返事 (KV fbr:<箱の id>) を同じ窓に出す。お礼の一文だけ箱の物に変える (boxThanks)
  */
 import { ref } from "vue";
@@ -57,13 +58,15 @@ export async function checkReplies(): Promise<boolean> {
   try {
     const r = await fetch(`${WEB_API_BASE}/feedback/replies?ids=${ask.map((x) => encodeURIComponent(x.id)).join(",")}`, { credentials: "omit" });
     if (!r.ok) return false;
-    const j = (await r.json()) as { replies?: Record<string, { text: string; en?: string; version?: string; askImage?: boolean }> };
-    const got = ask.flatMap((x) => { const v = j.replies?.[x.id]; return v ? [{ id: x.id, asked: x.text, reply: v.text, ...(v.en ? { en: v.en } : {}), ...(v.version ? { version: v.version } : {}), ...(v.askImage ? { askImage: true } : {}), ...(x.box ? { box: true as const } : {}) }] : []; });
-    const list = REPLY_POPUP ? popupReplies : feedbackReplies;
-    const have = new Set(list.value.map((x) => x.id));
-    list.value = [...list.value, ...got.filter((x) => !have.has(x.id))];
+    const j = (await r.json()) as { replies?: Record<string, { text: string; en?: string; version?: string; askImage?: boolean; pop?: boolean }> };
+    const got = ask.flatMap((x) => { const v = j.replies?.[x.id]; return v ? [{ quiet: v.pop === false, r: { id: x.id, asked: x.text, reply: v.text, ...(v.en ? { en: v.en } : {}), ...(v.version ? { version: v.version } : {}), ...(v.askImage ? { askImage: true } : {}), ...(x.box ? { box: true as const } : {}) } as ShownReply }] : []; });
+    const add = (list: typeof feedbackReplies, rs: ShownReply[]): void => { const have = new Set(list.value.map((x) => x.id)); list.value = [...list.value, ...rs.filter((x) => !have.has(x.id))]; };
+    const loud = got.filter((g) => !g.quiet).map((g) => g.r);
+    // 静かな返事 (pop:false、U-36) は更新の窓の行へ残すだけで窓は開かせない
+    add(feedbackReplies, got.filter((g) => g.quiet).map((g) => g.r));
+    add(REPLY_POPUP ? popupReplies : feedbackReplies, loud);
     // ポップアップの時は更新の窓を開かせない (false)
-    return got.length > 0 && !REPLY_POPUP;
+    return loud.length > 0 && !REPLY_POPUP;
   } catch { return false; }
 }
 
@@ -81,13 +84,13 @@ export function checkPushed(heads: readonly string[]): void {
   void checkReplies();
 }
 
-/** 窓を閉じた時に呼ぶ: 出した返事は見た事にする (ポップアップの返事も) */
-export function markRepliesSeen(): void {
-  const all = [...feedbackReplies.value, ...popupReplies.value];
+/** 窓を閉じた時に呼ぶ: 出した側の返事だけ見た事にする (popup = 返事のポップアップ、list = 「更新しました」の窓。まだ出していない静かな返事は残す U-36) */
+export function markRepliesSeen(which?: "popup" | "list"): void {
+  const lists = which === "popup" ? [popupReplies] : which === "list" ? [feedbackReplies] : [popupReplies, feedbackReplies]; // 省くと両方 (前の呼び方)
+  const all = lists.flatMap((l) => l.value);
   if (!all.length) return;
   const seen = new Set(read<string[]>(SEEN_KEY, []));
   for (const r of all) seen.add(r.id);
   write(SEEN_KEY, [...seen].slice(-50));
-  feedbackReplies.value = [];
-  popupReplies.value = [];
+  for (const l of lists) l.value = [];
 }
