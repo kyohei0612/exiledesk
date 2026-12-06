@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.883 シミュの木の理想手の道を 1 本に (idealOne、1075b688b)・削減・抹消・消去で餌を確定で消す手を「狙いが消えた」にしない (sureGone、2d4d1c3da・4d9b33153)・フラックス・ルーンは打つ前の ☑ を持ち越し変わった先へ引き継ぐ (fixedCarry、4d9b33153・0f666789e・957a5fd7b)。オーナー 12-06「一旦ここまで修正したもの出そうか」、ブラック 264
+  "idealOne", "sureGone", "fixedCarry",
   // 0.1.877 人が書く記事 ?page=post・ブログの一覧の「投稿」ボタン・みんなの記事の欄・/blog/u/*・/blog/post-rules/ (post.md、blogPost、dc0200ab7〜68d233a07)。オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」、ブラック 264
   "blogPost",
   // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263

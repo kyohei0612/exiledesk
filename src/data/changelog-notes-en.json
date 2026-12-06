@@ -1,4 +1,7 @@
 {
+  "0.1.883": [
+    "Fixed simulator tree issues where whittling/annulment hands or the ideal path jumped to junk, and where mods changed by a Flux were treated as junk."
+  ],
   "0.1.882": [
     "Fixed the tag picker layout on the article editor, and the side column on the craft page now shows community articles."
   ],

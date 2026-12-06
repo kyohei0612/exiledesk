@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.883",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、削減・消去の手や理想手の道が外れに飛ぶ不具合と、フラックスで変えた MOD が外れ扱いになる不具合を直しました",
+    "en": "Fixed simulator tree issues where whittling/annulment hands or the ideal path jumped to junk, and where mods changed by a Flux were treated as junk."
+   }
+  ]
+ },
+ {
   "v": "0.1.882",
   "date": "2026-12-06",
   "items": [
@@ -848,42 +860,6 @@
     "area": "",
     "text": "シミュレーターの木で、結果の箱に同じルーンを置くと箱が勝手に増え続けて木が崩れる不具合を直しました",
     "en": "Simulator tree: fixed a bug where placing the same rune in a result box made boxes keep multiplying on their own and broke the tree"
-   }
-  ]
- },
- {
-  "v": "0.1.843",
-  "date": "2026-11-29",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで、ページを離れる・閉じる・読み直す時に、まだ保存されていなかった木の変更をすぐ保存するようにしました。直前の操作が消える事がなくなります",
-    "en": "Daily: when you leave, close or reload the page, tree changes that were still waiting to be saved are now saved right away, so your last action is no longer lost"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの挑戦のページを開いた時に名前が決まっていないと、その場で名前の窓を出し、決めるとそのまま挑戦を始められるようにしました",
-    "en": "Daily: opening a challenge page without a name now shows the name window on the spot, and you start the challenge as soon as you set one"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、重ねて隠した枠の中の箱から出る戻る ↩ が、重ねの表の箱につながるようにしました。押すと重ねを開いて戻り先へ寄ります",
-    "en": "Simulator tree: the return ↩ from a box inside a stacked, hidden frame now attaches to the box of the stack table; pressing it opens the stack and jumps to where it returns"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、狙いが低い段で付いた時の 3 本目の箱「<狙い> が低い段で付いた」をやめました。低い段で付いた人は予測不可のカードで知らせます",
-    "en": "Simulator tree: removed the third box \"<target> landed at a low tier\"; players who landed at a low tier are now told by the unpredictable card"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、予測不可になった時の記録を、100 人回しの終わりに同じ人から 1 回だけ自動で送るようにしました。カードから不具合を送る操作は要りません",
-    "en": "Simulator tree: when a run turns out unpredictable, a record is now sent automatically once per person at the end of the 100-person run. There is no need to send a report from the card"
    }
   ]
  }
