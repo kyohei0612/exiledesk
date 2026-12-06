@@ -218,10 +218,18 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     say(`${Math.round(idleMs / 1000)} 秒使われなかったので止める (G-60)`);
     void stop().then(() => onIdle?.());
   }, Math.min(15000, idleMs)) : null;
+  // 台本が直って古くなったら自分で立て直す (Y-110、オーナー 12-06「再起動必要なら強制再起動してくれ管理画面修正後」)。書きかけ・裏の確かめは restartWhenFree が待つ
+  const staleTimer = onRestart ? setInterval(() => {
+    if (restarting || stopped || codeSigCached() === bootSig) return;
+    restarting = true;
+    say("台本が直ったので立て直す (Y-110)");
+    void restartWhenFree();
+  }, 30000) : null;
   async function stop() {
     if (stopped) return;
     stopped = true;
     if (idleTimer) clearInterval(idleTimer);
+    if (staleTimer) clearInterval(staleTimer);
     queue.stop();
     if (!fake) { try { if (readFileSync(nonceFile, "utf8").trim() === nonce) rmSync(nonceFile, { force: true }); } catch { /* 無くてよい */ } }
     server.closeAllConnections?.();
