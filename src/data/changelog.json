@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.880",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "不具合のあるカレンシーやページだけを一時的に止められるようにしました (止めている間は「メンテナンス中」と出ます)",
+    "en": "Individual currencies or pages can now be paused temporarily during maintenance (they show “Under maintenance”)."
+   }
+  ]
+ },
+ {
   "v": "0.1.879",
   "date": "2026-12-06",
   "items": [
@@ -872,24 +884,6 @@
     "area": "",
     "text": "シミュレーターとデイリーの最終チェックは、未設定の箱が残る間も消えずに押せない形で出て、残りの数を教えてくれるようにしました",
     "en": "Simulator and Daily: while unset boxes remain, the Final check button stays visible but disabled and shows how many are left"
-   }
-  ]
- },
- {
-  "v": "0.1.840",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、↩ の箱の下の緑の点線の写しが横に伸びて隣の手に重なり、押せなくなる事があったのを直しました。写しには残したい MOD (☑) の行を出しません",
-    "en": "Simulator tree: fixed the green dotted copy under a ↩ box stretching sideways over the next step so it could not be clicked. The copy no longer lists the mods you keep (☑)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: お題の完成形のカードに、自動で入るアストリッドの創造性 (ソケットと「クラフトモッドを追加で1個」の行) を出さないように。ソケットの数もベースどおりに戻しました",
-    "en": "Daily: the finished-item card no longer shows the Astrid's Creativity that is added automatically (its socket and the extra crafted mod line). The socket count now matches the base again"
    }
   ]
  }

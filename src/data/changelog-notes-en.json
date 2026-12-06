@@ -1,4 +1,7 @@
 {
+  "0.1.880": [
+    "Individual currencies or pages can now be paused temporarily during maintenance (they show “Under maintenance”)."
+  ],
   "0.1.879": [
     "Replies from the operator can now reach your Craft Box submissions too."
   ],
