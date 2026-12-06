@@ -41,23 +41,9 @@
 .boot .cin > * { animation: fadeup .4s ease-out both; animation-delay: calc(860ms + var(--i, 0) * 40ms); }
 @keyframes fadeup { from { opacity: 0; transform: translateY(5px); } }
 
-/* 計器と真ん中をつなぐ線。描かれる時だけ桃色に光り、青緑の細線で落ち着く。今の計器の線は明るく */
-svg.wires { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
-.wires path { fill: none; stroke: rgba(255, 46, 136, .45); stroke-width: 1; transition: stroke .3s; }
-.wires path.on { stroke: var(--ui-accent); filter: drop-shadow(0 0 3px rgba(92, 242, 224, .8)); }
-.wires path.pulse { stroke: var(--ui-pink); stroke-width: 2; stroke-dasharray: .14 1; stroke-dashoffset: .14; filter: drop-shadow(0 0 4px var(--ui-pink)); animation: pulse .5s ease-in both; }
-@keyframes pulse { to { stroke-dashoffset: -1; } }
-.wires rect { fill: var(--ui-accent); }
-.boot .wires path { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: draw .5s ease-out both, cool .9s ease-out both; animation-delay: 820ms; }
-.boot .wires rect { animation: fadeup .2s both; animation-delay: 1150ms; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes cool { 0%, 50% { stroke: var(--ui-pink); filter: drop-shadow(0 0 4px var(--ui-pink)); stroke-width: 2; } }
 
 @media (prefers-reduced-motion: reduce) {
   .burst, .scan { display: none; }
-  .boot .core, .boot .g, .boot .g::before, .boot .unf, .boot .floor, .boot .cin > *, .boot .wires path, .boot .wires rect {
+  .boot .core, .boot .g, .boot .g::before, .boot .unf, .boot .floor, .boot .cin > * {
     animation: fadeup .25s ease-out both !important; animation-delay: 0s !important; }
-  .boot .wires path { stroke-dashoffset: 0 !important; }
-  .wires path.pulse { animation: none; stroke-dasharray: none; }
-  .deck { transition: none; }
 }

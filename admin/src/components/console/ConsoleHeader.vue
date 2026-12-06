@@ -3,7 +3,7 @@
  * 上の帯 (44px) と、その下の帯: 出しの最中 (423、黄の縞。進み具合は ReleaseBand、Y-117) と読めなかった物 (state.errors と一覧の読みの失敗、赤)。
  * 一覧の読みが失敗しても前の中身は消さない (6b)。帯の「取り直し」は全部を読み直す。「最後に取った」は見張りの読みも入れる (Y-111)。
  */
-import { computed } from "vue";
+import { computed, watchEffect } from "vue";
 import { RefreshCw } from "lucide-vue-next";
 import Dec from "../Dec.vue";
 import ReleaseBand from "./ReleaseBand.vue";
@@ -22,6 +22,9 @@ const errors = computed(() => {
   return [...new Set(out)];
 });
 const reload = () => location.reload();
+/** 作り物のモード (?fake か作り物のサーバー)。見間違えないよう画面全体の縁を桃色に、上に太い帯 (ブラック 12-06: 作り物の例を本物と見間違えた) */
+const fakeMode = computed(() => isFake || !!app.state?.fake);
+watchEffect(() => document.documentElement.classList.toggle("is-fake", fakeMode.value));
 const online = computed(() => !!app.state && !app.stateError);
 /** 最後に本番を読んだ時刻 = 取り直し (state.fetchedAt) と見張り (live.at) の新しい方 */
 const lastAt = computed(() => [app.state?.fetchedAt, live.at].filter(Boolean).map((x) => Date.parse(x!)).sort((a, b) => b - a)[0] ?? null);
@@ -30,6 +33,7 @@ const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望
 
 <template>
   <div v-if="app.state?.releasing" class="hazard" aria-hidden="true" />
+  <div v-if="fakeMode" class="fakeband" role="status"><b>FAKE</b>作り物 — 本番ではありません。ここの中身 (要望・箱・止め・記録) は全部見本で、本番とは関係ありません</div>
   <header class="hdr frame unf" style="--d: 240">
     <span class="tagline"><Dec text="OPS.CONSOLE // LOCAL" :at="300" /></span>
     <span class="name"><small>ED</small>ExileDesk 管理</span>

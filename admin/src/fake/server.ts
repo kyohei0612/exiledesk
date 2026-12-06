@@ -16,7 +16,7 @@ const db = {
   feedback: fakeFeedback(), box: fakeBox(), posts: fakePosts(), log: fakeLog(),
   topics: { today: topics0.today as Topic | null, next: (q.has("nonext") ? null : topics0.next) as Topic | null },
   plan: fakePlan() as PlanRow[],
-  sw: { daily: false, pages: [], cards: ["omenofwhittling"], until: null } as SwState,
+  sw: { daily: false, pages: [], cards: [], until: null } as SwState, // 初めは何も止めていない (止めの見本は押して作る)
 };
 let fetchedAt = new Date().toISOString();
 let failOnce = q.has("fail");
@@ -47,8 +47,8 @@ function lotteryNow(): string {
 const arriveMs = q.has("arrive") ? Number(q.get("arrive")) : 40_000;
 if (arriveMs > 0) setTimeout(() => {
   const t = new Date().toISOString();
-  db.box.unshift({ id: "pboxnew001", created: t, status: "wait", why: null, note: "今送った投稿", item: { base: "Topaz Ring", baseJa: "トパーズリング", ilvl: 82, aims: [{ modId: "fake/new", tier: 1, ja: "+(31-35)% の雷耐性" }] }, nick: "ゴメンネ", reply: null });
-  db.feedback.unshift({ id: "fNew0001", at: t, kind: "bug", title: "今送った要望: 打ち直しで画面が固まる", text: "今送った要望: 打ち直しで画面が固まる", version: "v0.1.879", lang: "ja", base: "", summary: "エミュ", images: [], reply: null, hold: false });
+  db.box.unshift({ id: "pboxnew001", created: t, status: "wait", why: null, note: "今送った投稿", item: { base: "Topaz Ring", baseJa: "トパーズリング", ilvl: 82, aims: [{ modId: "fake/new", tier: 1, ja: "+(31-35)% の雷耐性" }] }, nick: "見本D", reply: null });
+  db.feedback.unshift({ id: "fakenew1", at: t, kind: "bug", title: "今送った要望: 打ち直しで画面が固まる", text: "今送った要望: 打ち直しで画面が固まる", version: "v0.1.879", lang: "ja", base: "", summary: "エミュ", images: [], reply: null, hold: false });
 }, arriveMs);
 
 /** 見張りの印 (中身の短い印。中身が変わると変わる) */

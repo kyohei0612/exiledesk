@@ -41,8 +41,6 @@ export const con = reactive({
   dailyName: null as string | null,
   /** 畳み (済み・落とした など)。最初は閉じる */
   fold: { req: false, box: false, post: false } as Record<Kind, boolean>,
-  /** ページが替わるたびに 1 回 (光の線) */
-  pulse: 0,
 });
 
 /** 8 秒の待ちに入れた・送った直後の物 (読み直すまで見る待ちから外しておく) */
@@ -66,7 +64,6 @@ export async function leaveOk(): Promise<boolean> {
 export async function open(x: QItem) {
   if (con.page === x.k && con.sel[x.k] === x.id && (x.k !== "box" || con.boxView === "item")) return;
   if (!(await leaveOk())) return;
-  if (con.page !== x.k) con.pulse++;
   con.page = x.k;
   con.sel[x.k] = x.id;
   if (x.k === "box") con.boxView = "item";
@@ -77,22 +74,20 @@ export async function goPage(p: Page) {
   if (con.page === p) return;
   if (!(await leaveOk())) return;
   con.page = p;
-  con.pulse++;
 }
 export async function goTopic() {
   if (!(await leaveOk())) return;
-  if (con.page !== "box") con.pulse++;
   con.page = "box";
   con.boxView = "topic";
   forget("topic");
 }
 export async function goDaily(name?: string) {
   if (!(await leaveOk())) return;
-  con.page = "log"; con.logView = "daily"; if (name) con.dailyName = name; con.pulse++;
+  con.page = "log"; con.logView = "daily"; if (name) con.dailyName = name;
 }
 export async function goLog(id?: string) {
   if (!(await leaveOk())) return;
-  con.page = "log"; con.logView = "log"; if (id) con.logId = id; con.pulse++;
+  con.page = "log"; con.logView = "log"; if (id) con.logId = id;
 }
 /** Esc (欄の外・選びが無い時): お題を変える → 箱の 1 件 / デイリーの比べ → 記録 */
 export async function back() {

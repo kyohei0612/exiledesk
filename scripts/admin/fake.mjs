@@ -42,14 +42,14 @@ const aim = (ja, en) => ({ modId: `fake/${en.replace(/\W+/g, "")}`, tier: 1, ja,
 function seedFeedback(kv, now) {
   const ctx = (o) => ({ version: "0.1.878", lang: "ja", base: "Sapphire Ring", mode: "hand", ...o });
   const list = [
-    { id: "fA1b2C3d", kind: "bug", text: "エミュでカオスオーブを打つと MOD が 2 つ消えることがある。再現はまだ 1 回だけです。", context: ctx({ summaryJa: ["エミュレーター · Sapphire Ring · 手 12"] }), images: ["imgFake01"] },
-    { id: "fB2c3D4e", kind: "request", text: "シミュレーターの木を画像で保存したいです", context: ctx({ mode: "sim" }) },
-    { id: "fC3d4E5f", kind: "bug", text: "The daily ranking does not update after I submit.", context: ctx({ lang: "en", base: "Time-Lost Diamond" }) },
-    { id: "fD4e5F6g", kind: "request", text: "Please add a dark/light theme toggle.", context: ctx({ lang: "en" }) },
-    { id: "fE5f6G7h", kind: "request", text: "スパムシミュの音を小さくできるようにしてほしい", context: ctx({}) },
-    { id: "fF6g7H8i", kind: "bug", text: "スマホでクラフト台が横にはみ出す", context: ctx({ viewport: { w: 390, h: 844 } }) },
-    { id: "fG7h8I9j", kind: "request", text: "相場の表示を Divine 換算にもしてほしい", context: ctx({}) },
-    { id: "fH8i9J0k", kind: "bug", text: "(返事への返事) まだ直っていないようです", context: ctx({}), replyTo: "fA1b2C3d" },
+    { id: "fake000A", kind: "bug", text: "エミュでカオスオーブを打つと MOD が 2 つ消えることがある。再現はまだ 1 回だけです。", context: ctx({ summaryJa: ["エミュレーター · Sapphire Ring · 手 12"] }), images: ["imgFake01"] },
+    { id: "fake000B", kind: "request", text: "シミュレーターの木を画像で保存したいです", context: ctx({ mode: "sim" }) },
+    { id: "fake000C", kind: "bug", text: "The daily ranking does not update after I submit.", context: ctx({ lang: "en", base: "Time-Lost Diamond" }) },
+    { id: "fake000D", kind: "request", text: "Please add a dark/light theme toggle.", context: ctx({ lang: "en" }) },
+    { id: "fake000E", kind: "request", text: "スパムシミュの音を小さくできるようにしてほしい", context: ctx({}) },
+    { id: "fake000F", kind: "bug", text: "スマホでクラフト台が横にはみ出す", context: ctx({ viewport: { w: 390, h: 844 } }) },
+    { id: "fake000G", kind: "request", text: "相場の表示を Divine 換算にもしてほしい", context: ctx({}) },
+    { id: "fake000H", kind: "bug", text: "(返事への返事) まだ直っていないようです", context: ctx({}), replyTo: "fake000A" },
   ];
   list.forEach((f, i) => {
     const at = now - (i + 1) * 5 * H;
@@ -57,15 +57,15 @@ function seedFeedback(kv, now) {
     kv.set(`fb:${String(9_999_999_999_999 - at).padStart(13, "0")}:${f.id}`, JSON.stringify(fb));
   });
   // 返事済み 2 (fbr:)。箱の 1 件にも返事
-  kv.set("fbr:fB2c3D4e", JSON.stringify({ text: "木を画像で保存できるようにしました。", version: "0.1.870", at: iso(now - 30 * H) }));
-  kv.set("fbr:fD4e5F6g", JSON.stringify({ text: "テーマの切り替えを足しました。", en: "Added a theme toggle. Sharing ExileDesk helps a lot!", version: "0.1.871", at: iso(now - 20 * H) }));
+  kv.set("fbr:fake000B", JSON.stringify({ text: "木を画像で保存できるようにしました。", version: "0.1.870", at: iso(now - 30 * H) }));
+  kv.set("fbr:fake000D", JSON.stringify({ text: "テーマの切り替えを足しました。", en: "Added a theme toggle. Sharing ExileDesk helps a lot!", version: "0.1.871", at: iso(now - 20 * H) }));
   kv.set("fbr:pbox000003", JSON.stringify({ text: "強制ポップで 6 MOD ですけどよろしいですか！？", at: iso(now - 10 * H), kind: "box" }));
   // 保留 1 (手元のファイルだけ、write.mjs の hold と同じ形)
-  writeFileSync(join(ADMIN_DIR, "hold.json"), JSON.stringify({ fE5f6G7h: { at: now - H, imgs: 0 } }));
+  writeFileSync(join(ADMIN_DIR, "hold.json"), JSON.stringify({ fake000E: { at: now - H, imgs: 0 } }));
 }
 
 async function seedLogs(db, now) {
-  db.raw.exec(`INSERT INTO daily_nicks (id, name, name_key, pass_hash, created) VALUES ('nk1', 'kia', 'kia', 'x', ${now - 30 * D}), ('nk2', 'ゴメンネ', 'ごめんね', 'x', ${now - 20 * D})`);
+  db.raw.exec(`INSERT INTO daily_nicks (id, name, name_key, pass_hash, created) VALUES ('nk1', '見本A', '見本A', 'x', ${now - 30 * D}), ('nk2', '見本D', '見本D', 'x', ${now - 20 * D})`);
   const box = (id, h, nick, status, why, note, base, baseJa, ilvl, aims) =>
     db.prepare("INSERT INTO daily_box (id, created, ip_hash, nick_id, note, item, status, why) VALUES (?, ?, NULL, ?, ?, ?, ?, ?)")
       .bind(id, now - h * H, nick, note, JSON.stringify({ base, baseJa, ilvl, aims }), status, why).run();
@@ -88,7 +88,7 @@ async function seedLogs(db, now) {
     await db.prepare("INSERT INTO daily_plan (day, week, slot, item_class, base, base_ja, sample_id, ilvl, aims) VALUES (?, ?, ?, ?, ?, ?, NULL, 82, ?)").bind(day, day, i % 7, PLAN[i][2], PLAN[i][0], PLAN[i][1], JSON.stringify([aim("最大ライフ +(60-69)", "+(60-69) to maximum Life"), aim("+(31-35)% の火耐性", "+(31-35)% to Fire Resistance")])).run();
   }
   await topic(next, "pbox000007", "Emerald Ring", "エメラルドリング", [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance"), aim("最大ライフ +(60-69)", "+(60-69) to maximum Life")]);
-  db.prepare("INSERT INTO fb_images (id, fb_id, at, mime, data) VALUES (?, ?, ?, ?, ?)").bind("imgFake01", "fA1b2C3d", now - 5 * H, "image/png", PNG).run();
+  db.prepare("INSERT INTO fb_images (id, fb_id, at, mime, data) VALUES (?, ?, ?, ?, ?)").bind("imgFake01", "fake000A", now - 5 * H, "image/png", PNG).run();
 }
 
 async function seedPosts(db, now) {
@@ -106,8 +106,8 @@ async function seedPosts(db, now) {
 function seedLog(now) {
   rmSync(LOG_FILE, { force: true });
   const rows = [
-    [{ by: "fake", kind: "reply", what: "要望への返事", target: "fbr:fB2c3D4e", before: null, after: JSON.stringify({ text: "木を画像で保存できるようにしました。", version: "0.1.870", at: iso(now - 30 * H) }) }, "ok", 30],
-    [{ by: "script", kind: "reply", what: "要望への返事", target: "fbr:fD4e5F6g", before: null, after: JSON.stringify({ text: "テーマの切り替えを足しました。" }) }, "ok", 20],
+    [{ by: "fake", kind: "reply", what: "要望への返事", target: "fbr:fake000B", before: null, after: JSON.stringify({ text: "木を画像で保存できるようにしました。", version: "0.1.870", at: iso(now - 30 * H) }) }, "ok", 30],
+    [{ by: "script", kind: "reply", what: "要望への返事", target: "fbr:fake000D", before: null, after: JSON.stringify({ text: "テーマの切り替えを足しました。" }) }, "ok", 20],
     [{ by: "fake", kind: "box", what: "箱 drop", target: "daily_box:pbox000005", before: { status: "wait", why: null }, after: { status: "no", why: "運営が落としました: 同じ品が続いた" } }, "ok", 12],
     [{ by: "fake", kind: "box", what: "箱 note", target: "daily_box:pbox000002", before: { status: "wait", note: "x" }, after: { status: "wait", note: "" } }, "fail", 8],
     [{ by: "fake", kind: "post", what: "記事 publish", target: "blog_posts:pstAAAA003", before: { status: "pending", re_pending: 0, why: null }, after: { act: "publish" } }, "ok", 6],
@@ -131,13 +131,13 @@ export async function fakeSource(now = Date.now()) {
   await seedPosts(posts, now);
   seedLog(now);
   const pick = (db) => (db === "exiledesk-posts" ? posts : logs);
-  let maint = "メンテ 0\n札 omenofwhittling\n"; // 見本: 削減のお告げを止めている
+  let maint = ""; // 初めは何も止めていない (本物の maint.txt が無い時と同じ)。止めの見本は試しの台本の中で押して作る
   // 見張り (Y-111) の見本: 立てて少し後に、箱の投稿と要望が 1 つずつ届く (EXILEDESK_ADMIN_FAKE_ARRIVE_MS、0 で届かない)
   const arrive = Number(process.env.EXILEDESK_ADMIN_FAKE_ARRIVE_MS ?? 40000);
   if (arrive > 0) setTimeout(() => {
     const t = Date.now();
     logs.raw.prepare("INSERT INTO daily_box (id, created, ip_hash, nick_id, note, item, status, why) VALUES (?, ?, NULL, 'nk2', ?, ?, 'wait', NULL)").run("pboxnew001", t, "今送った投稿", JSON.stringify({ base: "Topaz Ring", baseJa: "トパーズリング", ilvl: 82, aims: [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance")] }));
-    kv.set(`fb:${String(9_999_999_999_999 - t).padStart(13, "0")}:fNew0001`, JSON.stringify({ id: "fNew0001", kind: "bug", text: "今送った要望: 打ち直しで画面が固まる", at: iso(t), context: { version: "0.1.879", lang: "ja" }, images: [] }));
+    kv.set(`fb:${String(9_999_999_999_999 - t).padStart(13, "0")}:fNew0001`, JSON.stringify({ id: "fakenew1", kind: "bug", text: "今送った要望: 打ち直しで画面が固まる", at: iso(t), context: { version: "0.1.879", lang: "ja" }, images: [] }));
   }, arrive).unref();
   return {
     fake: true,
