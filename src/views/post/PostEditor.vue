@@ -56,6 +56,8 @@ const TAG_HINT: Record<PostTag, () => string> = {
   advanced: () => tr("慣れた人へ: 狙いの MOD・高い装備のクラフト・確率の話", "For experienced players: targeted mods, high-end crafts, odds"),
   farming: () => tr("稼ぎ方: 周回・売れる物・お金になるクラフト", "Making currency: farming routes, what sells, profitable crafts"),
 };
+/** 説明は区切り (: ・ ,) の所でだけ折り返す = 言葉の途中で切らない。ボタンの幅で 2 行に収まる (オーナー 12-06「２ぎょうだっつーの」) */
+const hintParts = (t: PostTag): string[] => TAG_HINT[t]().split(/(?<=: |・|, )/);
 const askTag = computed(() => opened.value && !d.tag.value && !d.fail.value);
 function pickTag(t: PostTag): void {
   const first = !d.tag.value;
@@ -220,9 +222,9 @@ function onLang(): void { d.changed(); }
         <p class="text-[17px] font-bold">{{ tr("まず、記事のタグを選んでください", "First, pick a tag for your post") }}</p>
         <p class="text-[13px] opacity-75">{{ tr("ブログの一覧はこのタグで絞り込まれます。後から上の帯で変えられます。", "The blog list is filtered by this tag. You can change it later from the bar above.") }}</p>
         <div class="grid grid-cols-3 gap-3 max-md:grid-cols-1">
-          <button v-for="t in POST_TAGS" :key="t" type="button" class="g-btn flex !h-auto min-w-0 flex-col !items-start !justify-start gap-1 !whitespace-normal !px-4 !py-3 text-left" :data-post-tag="t" @click="pickTag(t)">
+          <button v-for="t in POST_TAGS" :key="t" type="button" class="g-btn flex !h-auto min-w-0 flex-col !items-center !justify-start gap-1 !whitespace-normal !px-4 !py-3 text-center" :data-post-tag="t" @click="pickTag(t)">
             <b class="text-[16px]">{{ tagLabel(t) }}</b>
-            <span class="text-[12px] font-normal opacity-75">{{ TAG_HINT[t]() }}</span>
+            <span class="text-[12px] font-normal opacity-75"><span v-for="(p, i) in hintParts(t)" :key="i" class="inline-block whitespace-pre">{{ p }}</span></span>
           </button>
         </div>
       </div>
