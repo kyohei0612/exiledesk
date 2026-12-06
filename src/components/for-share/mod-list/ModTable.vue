@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<{
   data: PatchData | null;
   item: StageItem | null;
   /** 重ねの窓の中 (目次の帯の左右の余白を詰めない時は false) */
-  overlay?: boolean; /** 外から渡す検索の字 (MOD 一覧の窓の検索欄 U-12e3)。渡した間は表の中の欄の字より先 */ search?: string;
+  overlay?: boolean;
   /** 行の % (既定 = 出やすさ = 同じ側の重みの割合。今は付かない行は 0) */
   share?: (r: ListRow) => number;
   /** 段の % の文字 (既定 = 出やすさを段の重みで割った物) */
@@ -146,7 +146,7 @@ const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boole
 const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.groups!.includes(g)) : GROUPS));
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
 const query = ref("");
-const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"); // 検索欄を外して案内を出す (オーナー 12-01)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
+const jumpHint = flag("modJumpHint"), hint2 = flag("modJumpHint2"), findBack = flag("modSearchBack"); // 検索欄を外して案内を出す (オーナー 12-01)。findBack = 検索欄だけ戻す (U-12r4、オーナー 12-06 夜「検索機能はツリーとMOD一覧内でもやっぱり復活させて」)。hint2 = 文字の幅の目立つ札 (12-02、styles/mod-source.css)
 /** U-12r3 (オーナー 12-02。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
 const multi = (r: ListRow): boolean => hint2 && new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
 /** 開いている段の表 (種類:系統) */
@@ -195,7 +195,7 @@ function toggleRow(key: string, ev: MouseEvent): void {
 }
 /** 種類ごとの節 (中身のある物だけ)。ルーンの特殊 MOD はルーンごとに別の節で、見出しはルーンの名前 (2026-10-04 オーナー) */
 const sections = computed((): ModSection[] => {
-  const q = (props.search ?? query.value).trim();
+  const q = query.value.trim();
   const parts: Array<{ g: ModGroup; sid: string; label: string; rune: string | null }> = useGroups.value.filter((g) => counts.value[g]).flatMap((g): Array<{ g: ModGroup; sid: string; label: string; rune: string | null }> =>
     g === "rune"
       ? [...new Set(rows.value.filter((r) => r.group === "rune" && !mixed(r)).map((r) => r.runeJa ?? ""))].map((ja) => ({ g, sid: `rune:${ja}`, label: tr(ja, runeEnOf(ja)), rune: ja }))
@@ -250,7 +250,7 @@ function toggleSec(sid: string): void {
   if (n.has(sid)) n.delete(sid); else n.add(sid);
   secClosed.value = n;
 }
-const secShown = (sid: string): boolean => !phone || !!(props.search ?? query.value).trim() || !secClosed.value.has(sid);
+const secShown = (sid: string): boolean => !phone || !!query.value.trim() || !secClosed.value.has(sid);
 let io: IntersectionObserver | null = null;
 function observe(): void {
   io?.disconnect();
@@ -345,7 +345,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
 <template>
   <div ref="listEl" data-mod-list class="@container text-[12px]">
     <!-- 目次 (押すとその種類までスクロール。スクロールしても上に残る) と検索。スマホは検索を目次の横送りの外 -->
-    <input v-if="!jumpHint" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
+    <input v-if="!jumpHint || findBack" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
     <div ref="tocEl" data-mod-toc :style="stickTop ? { top: `${stickTop}px`, boxShadow: `0 -${stickTop}px 0 0 var(--exile-color-panel-toc)` } : undefined" class="sticky top-0 z-10 -mx-3 mb-4 flex flex-wrap items-center gap-1.5 bg-panel-toc/95 px-3 py-1.5 backdrop-blur vo:static vo:flex-nowrap vo:overflow-x-auto">
       <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
       <!-- 節の切り替えはほかのタブと同じ .g-tab (2026-10-18 オーナーの UI 点検)。細い帯に合うよう低く -->
@@ -366,15 +366,15 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
         </button>
       </template>
       <slot name="toc-extra" />
-      <input v-if="!jumpHint" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
+      <input v-if="!jumpHint || findBack" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
     </div>
     <!-- 検索欄の代わりの案内 (スイッチ modJumpHint、オーナー 12-01)。金の枠で目立たせる -->
     <p v-if="jumpHint" data-mod-jump-hint :class="hint2 ? 'mod-jump-hint2' : 'mb-3 rounded-md border border-accent-focus/60 bg-accent-focus/15 px-3 py-1.5 text-[13px] font-bold text-accent-focus'">{{ tr("上の枠を押すと、その欄へ飛べます。", "Press a box above to jump to that section.") }}</p>
     <slot name="notes" />
 
-    <p v-if="(props.search ?? query).trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
+    <p v-if="query.trim() && !sections.length" data-mod-none class="py-4 text-center opacity-50">{{ tr("見つかりません", "No matches") }}</p>
     <!-- hideDim で全部の節が消えた時 (例: MOD が上限まで付いた品で高貴を持つ) は一言 (U-12d、オーナー 11-13「出そうか」) -->
-    <p v-else-if="props.hideDim && !(props.search ?? query).trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
+    <p v-else-if="props.hideDim && !query.trim() && !sections.length" data-mod-empty class="py-4 text-center opacity-50">{{ tr("付けられる MOD はありません", "No mods can be added") }}</p>
     <section data-mod-sec v-for="sec in sections" :key="sec.sid" :ref="(el) => setSection(sec.sid, el)" class="mb-4 scroll-mt-12">
       <h3 class="mb-3 mt-1 flex flex-wrap items-center gap-2 text-[13px] font-bold vo:min-h-11 vo:cursor-pointer" @click="phone && toggleSec(sec.sid)">
         <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5" :class="toneOf(sec).tab"><ModSrcIcon :g="sec.g" :rune="sec.rune" :jewel="props.item?.cls.category === 'Jewels'" class="-ml-1" />{{ sec.label }}</span>
