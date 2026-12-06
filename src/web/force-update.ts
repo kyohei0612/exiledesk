@@ -17,6 +17,7 @@ import pkg from "../../package.json";
 import { leaveAsk } from "./page";
 import { craftStage } from "../state/craft-stage";
 import { readMaint } from "./maint";
+import { takeAnnounce } from "./announce";
 
 export const FORCE_ON = typeof window !== "undefined";
 /**
@@ -72,11 +73,13 @@ async function readSignal(): Promise<void> {
   try {
     const t = Date.now();
     // /force.txt と別サイトの reply.txt・maint.txt (止めるスイッチ Y-116、読みと間は maint.ts) を並べて読む (片方が読めなくてももう片方は効く)
-    const [force, sig] = await Promise.allSettled([
+    const [force, sig, , ann] = await Promise.allSettled([
       readText(`/force.txt?t=${t}`),
       readText(`${SIGNAL_URL}/reply.txt?t=${t}`),
       readMaint(),
+      readText(`${SIGNAL_URL}/announce.json?t=${t}`), // 全体アナウンス (Y-118・U-37c、読みと出しは announce.ts。404 = "" = 下げた扱い)
     ]);
+    if (ann.status === "fulfilled") takeAnnounce(ann.value);
     const [first = ""] = (force.status === "fulfilled" ? force.value : "").trim().split(/\r?\n/);
     const sigLine = (sig.status === "fulfilled" ? sig.value : "").trim().split(/\r?\n/)[0] ?? "";
     const heads = [...new Set(replyHeads(sigLine))];
