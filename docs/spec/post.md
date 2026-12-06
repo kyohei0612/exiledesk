@@ -5,8 +5,8 @@
 
 ## ① この紙の範囲
 
-- 読む人がサイトの上で記事を書いて投稿し、見た後に一覧・検索に載る仕組み全部 = 入口・書く画面・自分の記事の一覧・読むページ・サーバーの口・D1 の表・機械の確かめ・Discord の流し・出す / 隠す・SEO・広告・数の制限・無料の枠。
-- 範囲の外: 運営の記事 (`src/data/blog/*.md` → `build-blog-pages.mjs`、記事編集長の README)・コメント欄 (blog README 決まり 9、再申請の後)・文字の色・引用の色・背景の色 (2 段目、P-90)。
+- 読む人がサイトの上で記事を書いて投稿し、見た後に一覧・検索に載る仕組み全部と、人の記事へのいいね・コメント・シェア (H、P-70〜79) = 入口・書く画面・自分の記事の一覧・読むページ・サーバーの口・D1 の表・機械の確かめ・Discord の流し・出す / 隠す・SEO・広告・数の制限・無料の枠。
+- 範囲の外: 運営の記事 (`src/data/blog/*.md` → `build-blog-pages.mjs`、記事編集長の README)・運営の記事のいいね・コメント (P-70、人の記事だけに付ける)・文字の色・引用の色・背景の色 (2 段目、P-90)。
 - ほかの紙との境: 名前は daily.md D-51・D-51a・D-52 を使う (写さない)。受け口の数は system.md E2 の表が正 (この紙の P-40〜49 の数は表に足す案、P-91)。広告は Y-20・Y-26、SEO は Y-81〜83、セキュリティは Y-90〜94。ページの入口は Y-12 (page.ts)。
 
 ## ② 状態・用語の表
@@ -116,6 +116,18 @@
 
 - **P-60 投稿の決まりのページ**: 書く画面と確かめの窓からリンクする静的な固定ページ (`/blog/u/` の下は Worker の道なので `/blog/post-rules/`・`/en/blog/post-rules/` に置き、記事の一覧には出さない) = 書いてよい物 (PoE2 のクラフト・ビルド・遊びの記事)、書かない物 (悪口・他人の物の写し・宣伝だけ・RMT・個人の情報・アカウントの売り買い)、運営が見てから載る事、運営が隠す事がある事、消すのは本人がいつでもできる事、画像は自分で撮った物か使ってよい物、記事の権利は書いた人・サイトは表示と紹介に使える・内容は書いた人の責任、名前はデイリーと同じ。文の元は `src/data/blog/post-rules.<ja|en>.md` (記事編集長、頭に `page: post-rules`・`ready` を付けない = 記事としては作らず一覧・記事のサイトマップに出ない)。ページに描くのは build-blog-pages.mjs (共通、FAQ と同じ形の固定ページ・広告のコードなし = P-50)。 — 有効 / オーナー 12-05「ア」(案の文のまま、権利と責任の節を見て)
 
+### H. いいね・コメント・シェア (人の記事だけ。オーナー 12-06 夜「記事にたいしていいねきのうとコメント機能、シェア機能もかな基本的な奴実装したいね」「基本おすすめで コメントだけはいつものニックネーム設定必須で」、案 progress/blog-react-plan.md の 5 つとも ア)
+
+- **P-70 付けるのは人の記事の読むページ `/blog/u/<id>/` だけ**: 〔口〕(作るまで。作った部がコードの印に替える) 出した記事 (published・直し待ちの公開版) に、いいね・コメント・シェアを付ける。運営の記事 (`/blog/<slug>/`) には付けない (一覧は人の記事だけ = P-09、AdSense の審査中の紙に人の書き込みを載せない)。運営の記事の今のシェアの帯はそのまま。広告は置かないまま (P-50)。前の決まり「コメント欄は AdSense の再申請の後」(記事部 README 決まり 9) はこの節で言い直した。 — 有効 / オーナー 12-06 夜「記事にたいしていいねきのうとコメント機能、シェア機能もかな基本的な奴実装したいね」「基本おすすめで コメントだけはいつものニックネーム設定必須で」
+- **P-71 いいねは名前なしで誰でも、1 端末 1 回**: 〔口〕(作るまで。作った部がコードの印に替える) 読むページの本文の下に「いいね」と数。押すと 1 足し、もう一度押すと取り消す。1 回は端末の印 (`exiledesk.web.uid`、無ければ作る) で数え、サーバーは (記事・印) を 1 行にする。同じ IP からの数の止め (P-76)。数は記事の行の `likes` を読むページが描く時に出す (JS 無しでも数は見える、押すのは JS)。自分の記事にも押せる。 — 有効 / 案 ② ア
+- **P-72 コメントはデイリーの名前が必須**: 〔口〕(作るまで。作った部がコードの印に替える) 書くにはこの端末のデイリーの名前とコード (D-51・D-52) が要る。無ければ書く画面と同じ名前の窓 (P-03 = `DailyNick` を借りる) を出し、決めたらそのまま書く。名前の横に称号の札 (D-54、P-08 と同じ見た目)。名前なしでは書けない (読むのは誰でも)。 — 有効 / オーナー「コメントだけはいつものニックネーム設定必須で」
+- **P-73 コメントは機械の確かめを通ればすぐ出す**: 〔口〕(作るまで。作った部がコードの印に替える) 本文は 1〜400 字・改行は 5 つまで・URL は 1 つまで (リンクは `rel="ugc nofollow noopener"`、http / https だけ)・HTML は全部逃がす。悪口の表 (D-51・D-20 と同じ表、live の post/check.ts) に当たる物と、同じ名前の同じ本文の 10 分以内の繰り返しは断り、訳を窓に赤字で出す (出さない)。通ればその場で出す (P-34 と同じ形、運営は後から隠す・消す = P-75)。並びは古い順。 — 有効 / 案 ④ ア
+- **P-74 返信は 1 段だけ**: 〔口〕(作るまで。作った部がコードの印に替える) コメントに「返信」を付け、返信は親の下に字下げして並べる。返信への返信は付けない (返信の返信ボタンは親への返信になる)。親を消した時は「消されたコメント」の札だけ残し、返信はそのまま見せる。 — 有効 / 案 ④ ア
+- **P-75 消すは本人と運営、隠すは運営**: 〔口〕(作るまで。作った部がコードの印に替える) 本人は自分のコメントをいつでも消せる (読むページの自分のコメントに「消す」、本人の確かめは P-30 と同じ nick・code)。運営は管理画面の記事のタブ (Y-113 に 1 つ足す) から、新しい順のコメントの一覧で隠す・戻す・消す。記事を消した (P-35・P-35b) 時は、その記事のいいね・コメントも消す。 — 有効 / 案 ④ ア・記事部 README 決まり 9「先に管理」
+- **P-76 数の止め**: 〔口〕(作るまで。作った部がコードの印に替える) いいね = 1 IP 1 分 30 回・1 端末 1 日 200 回。コメント = 1 名前 1 分 1 回・1 日 50 回、1 IP 1 時間 20 回、1 記事 500 件まで。読む口は開いた時の 1 回だけ (Y-100・P-104、操作で取り物を増やさない)。数は E2 の受け口の表に足す (P-91 と同じ扱い)。 — 有効 / 案
+- **P-77 シェアは運営の記事と同じ帯**: 読むページの頭 (題と札の下) と本文の下 (いいねの横) に、X・Reddit・リンクのコピー・Discord 用のコピーの帯。字と形は build-blog-pages.mjs の shareBar と同じ (web の Worker が同じ HTML を描く。JS が無い時はコピーのボタンを出さず、X・Reddit はただのリンク)。押した数は /blog/blog.js と同じ `blog_share` (slug は `u:<id>`) で記録。 — 有効 / 案 ⑤ ア
+- **P-78 出すまではスイッチの下**: 〔口〕(作るまで。作った部がコードの印に替える) 画面 (いいね・コメント欄・シェアの帯) はスイッチ `postReact` (U-70)、web の Worker は env `POST_REACT` = "1" の時だけ描き、live の口も同じ値の時だけ受ける (P-31 の `BLOG_POST` と同じ形)。管理 (P-75) がそろうまで開けない。 — 有効 / 記事部 README 決まり 9「付けるなら先に管理」
+
 ## ④ 表示の決まり
 
 - 状態の札の言葉 (日 / 英): 書きかけ Draft・運営の確認待ち In review・落ちた Not accepted・公開中 Published・直しの確認待ち Edit in review・非公開 Hidden。札の色はデザイン部長 (U-40 台の色の決まりの中で)。
@@ -166,6 +178,10 @@ type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCount: nu
 | `POST /post/image` | multipart: `nick`・`code`・`id`・`file` (WebP / PNG / JPEG)・`w`・`h` | `{ n, src: "i/<n>", w, h, bytes }` | P-41 |
 | `POST /post/image-delete` | `id`・`n` | `{ ok: true }` (出した版が使っている番号は消さず `state`) | 1 分 60 回 |
 | `POST /post/delete` | `id` | `{ ok: true }` (P-35) | 同上 |
+| `POST /post/like` | (nick・code 無し) `id`・`uid`・`on` (true / false) | `{ likes: number, on: boolean }` (P-71) | P-76 |
+| `GET /post/comments?id=` | (誰でも) | `{ comments: { id, parent, author, title_pick, body, at, state: "ok" \| "gone" }[] }` (古い順、隠した物は出さない、消した親は gone、端のキャッシュ 1 分) | 開いた時 1 回 |
+| `POST /post/comment` | `id`・`parent?`・`body` | `{ comment }` か `{ error: "why", why: string[] }` (P-73 の訳のコード: bad_word・url・long・repeat・rate) | P-76 |
+| `POST /post/comment-delete` | `cid` | `{ ok: true }` (本人だけ、P-75) | 1 分 60 回 |
 | `GET /post/list.json?lang=ja\|en&n=10` | (誰でも、nick・code 無し) | `{ posts: { id, lang, tag, title, author, title_pick, publishedAt, pubUpdated, excerpt, cover }[] }` (出した物だけ、`n` は 30 まで、端のキャッシュ 5 分。一覧の P-09 と右の列の P-09b が読む) | 端のキャッシュ |
 
 ### ⑥-2 web の Worker `/blog/u/*` (GET、HTML・画像)
@@ -216,6 +232,19 @@ CREATE TABLE blog_post_log (
   why TEXT, at INTEGER NOT NULL
 );
 CREATE INDEX blog_post_log_nick ON blog_post_log (nick_id, act, at);
+-- いいね・コメント (P-70〜76、migrations-posts/0003_react.sql)。blog_posts に likes INTEGER NOT NULL DEFAULT 0・comments INTEGER NOT NULL DEFAULT 0 を足す
+CREATE TABLE blog_post_likes (
+  post_id TEXT NOT NULL, uid TEXT NOT NULL, ip_hash TEXT NOT NULL, at INTEGER NOT NULL,
+  PRIMARY KEY (post_id, uid)
+);
+CREATE TABLE blog_post_comments (
+  id TEXT PRIMARY KEY, post_id TEXT NOT NULL, parent TEXT,   -- parent は 1 段だけ (P-74)
+  nick_id TEXT NOT NULL, body TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'ok', -- ok|hidden|deleted (P-75)
+  ip_hash TEXT NOT NULL, at INTEGER NOT NULL
+);
+CREATE INDEX blog_post_comments_post ON blog_post_comments (post_id, at);
+CREATE INDEX blog_post_comments_nick ON blog_post_comments (nick_id, at);
 ```
 
 ### ⑥-4 作りの分け方 (同時に作れる線)
@@ -226,6 +255,7 @@ CREATE INDEX blog_post_log_nick ON blog_post_log (nick_id, act, at);
 | デザイン部長 (src/web・書く画面) | `?page=post` (page.ts)・Tiptap の書く画面 (P-04、P-20 の 9 つだけ)・Tiptap の JSON → 人の md の書き出し・画像を縮める (P-32)・自分の記事の一覧 (P-07)・確かめの窓 (P-06)・名前の窓 (P-03)・状態の札と訳の字 (④)・スイッチ `blogPost` | ⑥-1 の形の偽の口 (手元の固定の応答) で作れる。手元の wrangler dev (local D1) ができたら `VITE_WEB_API` で繋ぐ |
 | 共通 (ジン部長: blog-md.ts・build-blog-pages.mjs) | `blogHtml` の `{ ugc: true }` (P-20・P-21: hr・行末 `\` の br・リンクの絞りと rel・部品を通さない・`i/<n>` の画像) と試し・一覧の「投稿」ボタン (P-01)・人の記事だけの一覧 (P-09、`_blog-ugc-list.js`)・「編集」の目印 (P-25、`_blog-ugc-mine.js`)・`/blog/u.css` の書き出し (⑥-2)・P-101 の止め | P-20 の表が取り決め。サーバーと画面はこの表に合わせて書く |
 | 記事編集長 | この紙・投稿の決まりのページ (P-60)・Discord の文の形 (P-36) の確かめ・出す前の読み | — |
+| H (P-70〜78) の分け方 | サーバー管理人 = live の口 4 つ・0003 の表・数の止め・悪口の確かめ・web の Worker の読むページにいいねの数・コメントの並び・シェアの帯を描く (帯の HTML は記事編集長が出す) / デザイン部長 = いいねのボタンとコメント欄の見た目と動き (読むページの小さな JS、名前の窓は DailyNick) / 管理画面の持ち主 = 記事のタブのコメントの一覧と隠す・戻す・消す (Y-113) / 記事編集長 = この節・帯の字と形・投稿の決まりのページ (P-60) にコメントの決まりを足す | ⑥-1・⑥-3 の形が取り決め |
 
 組み合わせの確かめ (全部そろった後): 手元の wrangler dev (local D1) + 1440 で、新規 → 画像 2 枚 → 保存 → 投稿 (通る・落ちる) → 読むページ (noindex) → 台本で出す → 一覧・サイトマップ → 直して投稿 (直し待ち・出した版のまま) → 消す (410)。CPU の時間は 20,000 字の md の保存と読むページで wrangler の CPU の数を見る (10ms の内か)。
 

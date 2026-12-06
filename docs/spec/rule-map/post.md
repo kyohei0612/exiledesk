@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 43 (印 42・口 1・表 0)。印のある行 42・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 52 (印 43・口 9・表 0)。印のある行 43・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -21,7 +21,7 @@
 | P-08 | 印 | server/live/src/post/api.ts:TitleTag・server/web/blog-u.js:SITE・server/web/blog-u.js:authorsOf・server/web/blog-u.js:postPage |
 | P-09 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:ugcHead・scripts/build-blog-pages.mjs:body ほか 2 |
 | P-09b | 印 | src/views/post/post-api.ts:publishedPosts・src/web/SideReads.vue:<template>・src/web/WebApp.vue:SideReads |
-| P-24 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/blog-post-tag-fill.mjs:(頭)・scripts/build-blog-pages.mjs:ugcHead・server/live/src/post/api.ts:tag・server/live/src/post/model.ts:PostTag ほか 7 |
+| P-24 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/blog-post-tag-fill.mjs:(頭)・scripts/build-blog-pages.mjs:ugcHead・server/live/src/post/api.ts:tag・server/live/src/post/model.ts:PostTag ほか 5 |
 | P-25 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-mine.js:(頭)・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:editHref |
 | P-26 | 印 | scripts/_blog-cur-data.mjs:(頭)・scripts/_blog-cur.js:(頭)・scripts/build-blog-pages.mjs:CUR |
 | P-20 | 印 | src/services/blog/blog-md.ts:ugcInline・src/services/blog/blog-md.ts:ugcLines・src/services/blog/blog-md.ts:ugcHtml・src/services/blog/blog-md.ts:blogHtml・src/views/post/PostEditor.vue:<template> ほか 9 |
@@ -44,6 +44,15 @@
 | P-51 | 印 | server/web/blog-u.js:NOINDEX |
 | P-52 | 印 | server/web/blog-u.js:SITE・server/web/blog-u.js:sitemap |
 | P-60 | 印 | scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:RULES・src/views/post/PostSubmitDialog.vue:<template> |
+| P-70 | 口 | — |
+| P-71 | 口 | — |
+| P-72 | 口 | — |
+| P-73 | 口 | — |
+| P-74 | 口 | — |
+| P-75 | 口 | — |
+| P-76 | 口 | — |
+| P-77 | 印 | scripts/build-blog-pages.mjs:shareBar |
+| P-78 | 口 | — |
 | P-100 | 印 | server/live/src/post/api.ts:postList・server/web/blog-u.js:listPage |
 | P-101 | 印 | scripts/build-blog-pages.mjs:CUR |
 | P-102 | 印 | scripts/blog-post-review.mjs:unsafeHtml・server/live/src/post/model.ts:unsafeHtml・tests/blog-md-ugc.test.ts:(頭)・tests/blog-md-ugc.test.ts:BAD |

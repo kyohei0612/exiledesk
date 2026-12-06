@@ -169,7 +169,7 @@ function withMidAd(html, lang) {
 }
 const imgUrl = (src) => (/^(https?:|\/)/.test(src) ? src : `/blog/${src.replace(/^\.?\//, "")}`);
 
-/** シェアの帯 (X・Reddit はリンク、コピーの 2 つは JS がある時だけ出る) */
+/** シェアの帯 (X・Reddit はリンク、コピーの 2 つは JS がある時だけ出る)。人の記事の読むページも同じ字と形 (post.md P-77) */
 function shareBar(lang, title, url) {
   const l = L[lang];
   const q = encodeURIComponent;
