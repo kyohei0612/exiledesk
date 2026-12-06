@@ -247,6 +247,15 @@ export async function undo(ctx, logId) {
     logDone(logId, true);
     return { ok: true, logId };
   }
+  if (e.kind === "plan") {
+    // 予定を戻す = 前の行の値で書き直す (D-80g)。もうお題になった日・後で変えていた日は止める
+    const P = await import("./plan.mjs");
+    const day = String(e.target ?? "").replace(/^daily_plan:/, "");
+    const row = (await P.planList(ctx.src, ctx.now())).rows.find((r) => r.day === day);
+    if (!row?.editable) throw new HttpError(409, "その日はもうお題になっている (戻せない)");
+    if (JSON.stringify(row.aims) !== String(e.after?.aims ?? "null") || row.base !== e.after?.base) throw new HttpError(409, "後で予定が変わっている。今の値を見てから");
+    return P.writeRow(ctx, day, row, e.before, `予定 ${day} を戻す ${tag}`, planDeps(ctx));
+  }
   if (e.kind === "switch") {
     // 止めるスイッチを戻す = 前の形で書いて置き直す (Y-116)。後で変えていたら止める
     const { parseMaint, formatMaint, switchSet } = await import("./switch.mjs");
@@ -295,4 +304,10 @@ export async function topicChange(ctx, b, tag = "") {
   const after = (await topicList(ctx.src, true, now)).next;
   logDone(logId, true, after ? `→ ${after.boxId ?? "予定"} ${after.baseJa ?? after.base}` : "");
   return { ok: true, logId, next: after, out: out.slice(-1500) };
+}
+
+/* ---- 週の予定 (D-80g。中身は plan.mjs) ---- */
+const planDeps = (ctx) => ({ withWrite, logBefore, logDone, lotteryWindow, HttpError, by: by(ctx) });
+export async function planSave(ctx, day, b) {
+  return (await import("./plan.mjs")).planSet(ctx, day, b, planDeps(ctx));
 }

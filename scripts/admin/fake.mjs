@@ -81,6 +81,12 @@ async function seedLogs(db, now) {
   const topic = (day, boxId, base, baseJa, aims) => db.prepare("INSERT INTO daily_topics (id, day, week, box_id, slot, base, base_ja, ilvl, aims, seed, shown_by) VALUES (?, ?, ?, ?, 3, ?, ?, 82, ?, 1, 'roll')").bind(`d${day}`, day, day, boxId, base, baseJa, JSON.stringify(aims)).run();
   await topic(today, "pbox000006", "Amethyst Ring", "アメジストリング", [aim("+(13-17)% の混沌耐性", "+(13-17)% to Chaos Resistance"), aim("+(31-35)% の火耐性", "+(31-35)% to Fire Resistance")]);
   await box("pbox000007", 26, "nk1", "used", null, "次のお題に", "Emerald Ring", "エメラルドリング", 82, [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance"), aim("最大ライフ +(60-69)", "+(60-69) to maximum Life")]);
+  // 週の予定 (D-80g の見本): 今日のお題の日から 8 日分。お題になっていない日だけ管理画面で直せる
+  const PLAN = [["Sapphire Ring", "サファイアリング", "Ring"], ["Leather Belt", "レザーベルト", "Belt"], ["Gold Amulet", "ゴールドアミュレット", "Amulet"], ["Iron Ring", "アイアンリング", "Ring"], ["Heavy Belt", "ヘビーベルト", "Belt"], ["Jade Amulet", "ジェードアミュレット", "Amulet"], ["Ruby Ring", "ルビーリング", "Ring"], ["Topaz Ring", "トパーズリング", "Ring"]];
+  for (let i = 0; i < PLAN.length; i++) {
+    const day = dayOf(i - (h < 16 ? 1 : 0));
+    await db.prepare("INSERT INTO daily_plan (day, week, slot, item_class, base, base_ja, sample_id, ilvl, aims) VALUES (?, ?, ?, ?, ?, ?, NULL, 82, ?)").bind(day, day, i % 7, PLAN[i][2], PLAN[i][0], PLAN[i][1], JSON.stringify([aim("最大ライフ +(60-69)", "+(60-69) to maximum Life"), aim("+(31-35)% の火耐性", "+(31-35)% to Fire Resistance")])).run();
+  }
   await topic(next, "pbox000007", "Emerald Ring", "エメラルドリング", [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance"), aim("最大ライフ +(60-69)", "+(60-69) to maximum Life")]);
   db.prepare("INSERT INTO fb_images (id, fb_id, at, mime, data) VALUES (?, ?, ?, ?, ?)").bind("imgFake01", "fA1b2C3d", now - 5 * H, "image/png", PNG).run();
 }
