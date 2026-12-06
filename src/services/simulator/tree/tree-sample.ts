@@ -31,7 +31,7 @@ import { DIVINE_LT, divineBranches, divineMet, isDivineAim } from "./tree-divine
 import { noMarkFrac, sureFracOn, sureFracture } from "./tree-sure-frac";
 import { goalFamilies, junkClean, junkTaking } from "./tree-junk-frame";
 import { carryEleNos, stampEleNos } from "./tree-miss";
-import { flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags"; import { eleStartMods } from "./tree-ele-start";
 export { fractureChoices } from "./tree-frac-pick"; // フラクチャーの小物は tree-frac-pick へ (1 ファイル 500 行まで、10-28)
 
 /** 打ち直しの上限 (見本の木 9 本で成功は全部 1000 回以内、run F11) */
@@ -216,7 +216,7 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   // 作り方 (ルーン → 指名の MOD、マジックはノーマルから) はエンジンの入口の startWith (B10 10-22)
   // フラクチャー前から (印あり・start.from four) は必ず白 (ノーマル)。始まりの MOD も付けない (10-24 夜オーナー)
   // (start H5、スイッチ startShape) ✦ の印のある白ベースからの木も ＋MOD を付けたまま、格は数と側で (レアを選んだ時だけレアの新品から)
-  if (!startsFractured(doc)) return withJunk(data, doc, startWith(data, doc.base, doc.itemLevel, { rarity: startRarity(doc, data), mods: st.mods, runes: st.runes }, rng), rng);
+  if (!startsFractured(doc)) { const rarity = startRarity(doc, data), mods = flag("eleStartFree") ? eleStartMods(data, doc, rarity, st.mods, st.runes) : st.mods; return withJunk(data, doc, startWith(data, doc.base, doc.itemLevel, { rarity, mods, runes: st.runes }, rng), rng); } // 「いずれか」の元素はエッセンスの手とぶつからない元素へ (start H9b)
   // ルーンを先に差したレアから (ソケットは規格外の数のまま、ルーンの MOD の候補のルーンは付く時に入れ替わる)
   const pre = startWith(data, doc.base, doc.itemLevel, { rarity: "rare", mods: [], runes: st.runes }, rng);
   if (pre.note) return pre;

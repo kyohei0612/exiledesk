@@ -13,6 +13,8 @@ import { useTree } from "./use-tree";
 import { canHoldMore, holdsAt } from "../../../services/simulator/tree/tree-foresee";
 import { craftStage } from "../../../state/craft-stage";
 import { chaosSkipOk } from "./tree-chaos-skip";
+import { bulkMatesOf, bulkOn } from "./tree-hand-bulk";
+import { flag } from "../../../web/release-flags";
 
 const props = defineProps<{ boxId: string; current: Hand | null }>();
 const t = useTree();
@@ -25,6 +27,9 @@ const title = computed(() => (hold.value ? (props.current ? tr("持つ手を替�
 const emit = defineEmits<{ pick: [hand: Hand, kind: HandKind, aims: Aim[], preCatalyst: string | null, only: OnlyOut]; clear: []; close: []; aim: []; skip: []; done: [] }>();
 /** 「カオススパムまでスキップ」を出すか (スタートのノーマル品・まだ手が無い、hand A7・スイッチ chaosSkip) */
 const skipOk = computed(() => chaosSkipOk(craftStage.data.value, t.doc.value, props.boxId));
+/** 同じ手のほかの箱の数 (hand A8、スイッチ handBulk)。☑ は開くたびに外す */
+const mates = computed(() => (flag("handBulk") && props.current ? bulkMatesOf(t.doc.value, props.boxId).length : 0));
+bulkOn.value = false;
 /** 持つ / 打つ の選びを手に写す (持つ = held の印。打つは印を外す) */
 function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only: OnlyOut): void {
   const { held: _h, ...rest } = hand;
@@ -40,6 +45,11 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
       <button type="button" class="rounded border px-3 py-1" :class="asHeld ? 'border-violet-400 bg-violet-400/15 text-violet-200' : 'border-white/15 text-white/70'" :aria-pressed="asHeld" @click="asHeld = true">{{ (asHeld ? "● " : "") + tr("持つ (もう 1 つ予見で見る)", "Hold (foresee one more)") }}</button>
       <span v-if="asHeld" class="text-[12px] text-violet-200/80">{{ tr("前の持つ手でどれも出なかった人が、この手の予見を見て、狙いが出たら打つ", "Players with no hit from the earlier held crafts foresee this one and use it on a hit") }}</span>
     </div>
+    <label v-if="mates" class="mb-2 flex w-fit cursor-pointer items-center gap-2 text-[13px]" data-tree-hand-bulk>
+      <input v-model="bulkOn" type="checkbox" class="h-4 w-4 accent-amber-400" />
+      <span>{{ tr(`同じ手の箱 ${mates} 個もまとめて替える`, `Also change the ${mates} other box${mates > 1 ? "es" : ""} with the same craft`) }}</span>
+      <span class="text-[12px] text-[var(--c-muted,#a99)]">{{ tr("(☑ の狙いは箱ごとのまま・打てない箱は替えない)", "(each box keeps its own targets; boxes that can't take it are left as is)") }}</span>
+    </label>
     <TreeHandShelf :box-id="boxId" :current="current" @pick="pick" @clear="emit('clear')" @close="emit('close')" @aim="emit('aim')" @done="emit('done')">
       <!-- カオススパムまでスキップは MOD 一覧の下、カレンシーを持ったら消える (hand A7、11-16 オーナー「スパムスキップはモッド一覧の下に表示。カレンシーもったら消えるでおk」) -->
       <template #below-mod>

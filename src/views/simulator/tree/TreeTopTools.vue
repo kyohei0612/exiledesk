@@ -8,6 +8,8 @@ import Icon from "../../../components/ui/Icon.vue";
 import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
 import { simOp } from "../../../web/track";
+import TreeHandFind from "./TreeHandFind.vue";
+import { flag } from "../../../web/release-flags";
 
 /** armed = 白紙に戻すを 1 回押した (もう一度押すと戻す) */
 defineProps<{ linesAll: boolean; memoOpen: boolean; full: boolean; note: boolean; armed: boolean }>();
@@ -25,6 +27,7 @@ const BTN = "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitesp
       <button type="button" data-tree-undo :class="BTN" :disabled="!t.canUndo.value" :title="tr('1 つ戻す (Ctrl+Z)', 'Undo (Ctrl+Z)')" :aria-label="tr('1 つ戻す', 'Undo')" @click="simOp('undo'); t.undo()"><Icon name="undo" class="size-4" /><span>{{ tr("戻す", "Undo") }}</span></button>
       <button type="button" data-tree-redo :class="BTN" :disabled="!t.canRedo.value" :title="tr('やり直し (Ctrl+Shift+Z / Ctrl+Y)', 'Redo (Ctrl+Shift+Z / Ctrl+Y)')" :aria-label="tr('やり直し', 'Redo')" @click="simOp('redo'); t.redo()"><Icon name="undo" class="size-4 -scale-x-100" /></button>
       <span class="mx-0.5 h-5 w-0.5 rounded bg-white/10" aria-hidden="true" />
+      <TreeHandFind v-if="flag('handFind')" /><!-- ツリー内の検索 = 手の札のカレンシー (view B11) -->
     </template>
     <template v-if="!t.needBase.value">
       <span class="mx-0.5 h-5 w-0.5 rounded bg-white/10" aria-hidden="true" />

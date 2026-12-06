@@ -30,7 +30,7 @@ import { keepSame, reuseOf, stepSig } from "./tree-frame-reuse";
 import { holdsAt } from "./tree-foresee"; import { clashNetOf } from "./tree-ess-clash"; import { clashArriveOf } from "./tree-ess-clash-arrive"; import { isLowTierNet } from "./tree-low-tier"; import { lowTierNeeds } from "./tree-low-tier-net";
 import { fracKidAims, noMarkFrac, sureFracOn, sureFracOuts, sureFracture } from "./tree-sure-frac";
 import { divineBranches, isDivineAim } from "./tree-divine";
-import { toEleSlots } from "./tree-ele-slot";
+import { toEleSlots } from "./tree-ele-slot"; import { eleExampleStale } from "./tree-ele-start";
 import { fullExample, isRecipeV1, pathKeysOf, RECIPE_V2, slimExample, toRecipeV1, type RecipeExample } from "./tree-recipe-v1";
 import type { Aim, TreeBox, TreeDoc } from "./tree-model";
 import { ODD_OUTS, oddOf, withOddKey, withoutOdd } from "./tree-odd";
@@ -251,7 +251,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
     const frames = new Map<string, Frame>(), miss: FrameMiss[] = [], mixed = new Set<string>(), aims = aimsOf(data, doc), part = docPartOf(data, doc);
     const st = startItemOf(data, doc, mulberry32(1)), sa = startAimed(data, doc, st.item);
     // 保存の例のアイテム (v2、S-200 ⑦)。同じ配置の枝があればその代わりに代表にする。例の無い箱・古いレシピは種 1 つのまま (決め (c))
-    const keys = doc.examples ? pathKeysOf(doc) : null;
+    const keys0 = doc.examples ? pathKeysOf(doc) : null, keys = keys0 && eleExampleStale(st.item, doc.examples!, keys0) ? null : keys0; // 借り直した始まり (start H9b) は保存の例を使わない
     const exOf = (id: string): StageItem | null => {
       const e = keys ? doc.examples![keys.get(id) ?? ""] : undefined;
       if (!e) return null;

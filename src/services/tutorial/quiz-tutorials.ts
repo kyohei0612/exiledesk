@@ -122,7 +122,7 @@ function wand(): QuizTutorial {
           rule({ C: 2, n: 5 }, use("exalt"),
             ["最後の 1 枠を埋めるには?", "Fill the last slot?"],
             ["最後の 1 枠は普通の高貴で埋める", "Fill the last slot with an Exalted Orb"],
-            [d(use("exalt_greater", OMEN_KEY.greater), "空きが 1 つだと 1 つしか付かない。高くつくだけ", "With one slot it only adds 1; it just costs more"),
+            [d(use("exalt_greater", OMEN_KEY.greater), "偉大なる高貴なお告げは空きが 2 つ無いと使えない", "Omen of Greater Exaltation can't be used without 2 open slots"),
               d(use("annul"), "消去は MOD を減らす", "Annulment removes a mod")],
             ["動画は 2 つ付けて終わり (始めのマジックにプレフィックスが付いていたため)", "The video stops after 2 mods (its magic base already had a prefix)"]),
         ],

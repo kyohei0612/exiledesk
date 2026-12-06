@@ -17,7 +17,7 @@ import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod
 import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
 import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
-import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape";
+import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { withEleHeld } from "../../../services/simulator/tree/tree-ele-start"; import { eleItemOf, eleShelfBlock } from "./tree-ele-held";
 import { addsRandomMod, ECHO, isBone, isCatalyst, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
 import { handIcon as iconOf, handLabel, handName, outNameOf, boxesEn } from "./tree-names";
 import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./TreeCatPick.vue"; import { shelfCardOff, shelfCardOn } from "./use-shelf-card";
@@ -40,7 +40,7 @@ import { fixedValues } from "./tree-fixed-values";
 import { previewUse } from "../../../services/craft-stage/engine";
 import { useDismiss } from "../../../utils/use-dismiss";
 import { useHandLater } from "./use-hand-later"; import { whittleHint } from "./tree-whittle-hint";
-import { heldOutNames } from "../../../services/simulator/tree/tree-foresee"; import { shelfBlock } from "../../../services/simulator/tree/tree-copy-block";
+import { heldOutNames } from "../../../services/simulator/tree/tree-foresee";
 import { keepsMods } from "../../../services/simulator/sim-engine";
 
 const props = defineProps<{ boxId: string; current: Hand | null }>();
@@ -50,7 +50,7 @@ const emit = defineEmits<{ pick: [hand: Hand, kind: HandKind, aims: Aim[], preCa
 const t = useTree();
 
 /** 見本は箱のカードと同じ物 (S-82、11-02 オーナー「仕組みとしてはツリーで出してるカードとイコールでおｋ」) */
-const sample = computed(() => (s.data.value ? shapeSampleWithNote(s.data.value, t.doc.value, props.boxId) : null));
+const sample = computed(() => (s.data.value ? shapeSampleWithNote(s.data.value, flag("eleStartFree") ? withEleHeld(s.data.value, t.doc.value, held.value, omens.value) : t.doc.value, props.boxId) : null)); // 持ったエッセンスとぶつからない元素で「いずれか」を付ける (start H9b)
 const item = computed(() => sample.value?.item ?? null);
 /** 出すカードの MOD の値は木の中で揃える (箱・完成形のカードと同じ、tree-fixed-values。10-26 夜 カードが +49・手の窓が +48 で食い違った)。打つ・判定は見本の値のまま */
 /**
@@ -119,7 +119,7 @@ const heldHelp = computed(() => (held.value ? stageHelp(held.value, s.data.value
 const DELIRIUM = Object.keys(ESSENCE_KEYS).find((k) => ESSENCE_KEYS[k]?.en === "Essence of Delirium") ?? "";
 /** 棚の灰色 (錯乱・フラクチャー無しの木・フラクチャー 1 回・予見・フラックス) は写す前と同じ 1 本 (tree-copy-block の shelfBlock、S-190d) */
 // 完成形の使用ルーンは棚のルーンの節の先頭に (hand E20、11-05 オーナー「おｋ先頭で」)
-const { release, onHold, onShelfDown } = useSimShelf(shelfItem, held, omens, (k) => shelfBlock(s.data.value, t.doc.value, props.boxId, item.value, k), () => (t.doc.value.goalRunes ?? []).map((en) => `${RUNE_PREFIX}${en}`));
+const { release, onHold, onShelfDown } = useSimShelf(shelfItem, held, omens, (k) => eleShelfBlock(s.data.value, t.doc.value, props.boxId, item.value, k), () => (t.doc.value.goalRunes ?? []).map((en) => `${RUNE_PREFIX}${en}`), (k) => (k.startsWith("essence") ? eleItemOf(s.data.value, t.doc.value, props.boxId, k) : null));
 /** 棚の札を持つ = 普通の手 (スパムを持っていたら外して持ち替える。同じカオスを押した時も普通のカオスへ) */
 function onShelfHold(k: string): void {
   simOp("hold", k);

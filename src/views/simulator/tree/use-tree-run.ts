@@ -18,6 +18,7 @@ import { noteOddRun } from "./tree-odd-log";
 import { track } from "../../../utils/track";
 import { capDivOf, runPrice } from "../../../services/simulator/tree/run-price";
 import { tr } from "../../../i18n/lang";
+import { flag } from "../../../web/release-flags";
 
 /** 回す人数 (帯の「100 人回した時」と同じ) */
 export const RUN_N = 100;
@@ -60,10 +61,19 @@ export const treeRunRig = shallowRef<TreeRunRig | null>(null);
 /** 普段の回しの人数 (回すボタン・ホバー・まとめの字もこれ)。treeRunRig の n、無ければ RUN_N */
 export const runN = computed(() => treeRunRig.value?.n ?? RUN_N);
 /**
+ * 回した結果の覚え (run C12、スイッチ runKeep)。ページ・タブを移ると useTreeRun が作り直されて結果が消えていた (オーナー 12-06 夜「不快」)。
+ * 鍵 = 道の形 (routeKeyOf)。普段の 100 人回し・試走だけ (最終チェックの 30 人・デイリーの挑戦は覚えない)。開いている間の画面だけ・新しい KEEP_MAX 個まで
+ */
+type Kept = { raw: TreeRunResult; stopped: number | null; planned: number };
+const kept = new Map<string, Kept>();
+const KEEP_MAX = 6;
+function keep(key: string, k: Kept): void { kept.delete(key); kept.set(key, k); while (kept.size > KEEP_MAX) kept.delete(kept.keys().next().value as string); }
+/**
  * _onHalt = 前の「止まった人が出て止めた時 (その箱へ寄る)」。11-07 から止めずに最後まで回すので呼ばない (S-205 ③)。
  */
 export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, priceOf: (key: string) => number, _onHalt: (box: string) => void) {
   const startCost = (): number => treeRunRig.value?.startCost ?? treeStartCost();
+  const keepOn = flag("runKeep");
   /** 回した結果 (回した時のベースの値段で)。外へは今のベースの値段で足し直した result を渡す (回し直さない、tree-run の withStartCost、10-25 オーナー) */
   const raw = ref<TreeRunResult | null>(null);
   const result = computed(() => (raw.value ? withStartCost(raw.value, startCost()) : null));
@@ -86,7 +96,10 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
   // 組み替えたら結果を消す (回している途中なら止める)
   // 道の形・種と値段が同じなら何もしない。箱の置き直し (use-row-settle の triggerRef) でも呼ばれ、回し始めに箱の高さが変わると回しを止めていた
   // (11-07 猿「100 人回すが全体表示に引くだけで回らない」。treeRunRig が shallowRef なので値が同じでも呼ばれる)
-  watch([() => routeKeyOf(doc.value), treeRunRig], ([key, rig], was) => { if (was && key === was[0] && rig === was[1]) return; token++; live?.stop(); live = null; raw.value = null; running.value = false; halted.value = null; test.value = false; stopped.value = null; });
+  watch([() => routeKeyOf(doc.value), treeRunRig], ([key, rig], was) => { if (was && key === was[0] && rig === was[1]) return; token++; live?.stop(); live = null; raw.value = null; running.value = false; halted.value = null; test.value = false; stopped.value = null; restore(key, rig); });
+  /** run C12: 同じ道の形で前に回した結果があれば出す (作り直した時・タブを替えた時・1 つ戻すで同じ形に戻った時) */
+  function restore(key: string, rig: TreeRunRig | null): void { const k = keepOn && !rig ? kept.get(key) : undefined; if (!k) return; raw.value = k.raw; stopped.value = k.stopped; planned.value = k.planned; }
+  restore(routeKeyOf(doc.value), treeRunRig.value);
   /** 開発版の記録 (recipe D7)。test = 最終チェックの 30 人 */
   const logRun = (): void => { const r = result.value; if (r) devLog("tree-run", { test: test.value, n: r.n, finished: r.finished, failed: r.failed, swamped: r.capped, stuck: r.stuck, perItem: Math.round(r.perItem), loopAt: r.loopAt, stuckAt: r.stuckAt, failAt: r.failAt, boxes: Object.keys(doc.value.boxes).length }); };
   /** opt.test = 穴チェックの走行 (TEST_N 人、止まった人が出ても止めない)。opt.few = 10 人回し (S-70e ⓪) */
@@ -177,7 +190,7 @@ export function useTreeRun(doc: Ref<TreeDoc>, treeStartCost: () => number, price
         await new Promise((res) => setTimeout(res, wait));
         if (!(r.value % EVERY)) t0 = performance.now();
       }
-    } finally { if (my === token) { running.value = false; live = null; logRun(); } }
+    } finally { if (my === token) { running.value = false; live = null; logRun(); if (keepOn && !rig && !opt.test && raw.value) keep(routeKeyOf(d), { raw: raw.value, stopped: stopped.value, planned: planned.value }); } }
   }
   /** 止まり・打ち止めの箱 (多い順) */
   const stuckBoxes = computed(() => Object.entries(result.value?.stuckAt ?? {}).sort((a, z) => z[1] - a[1]));
