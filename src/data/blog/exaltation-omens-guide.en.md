@@ -1,19 +1,20 @@
 ---
 title: PoE2 Omen of Dextral & Sinistral Exaltation (+ Greater)
-description: How the PoE2 Omen of Dextral and Sinistral Exaltation and the Omen of Greater Exaltation work, how they stack and what they cost. Greater adds only one mod when just one slot is open, and Sinistral + Greater Exalted Orb made ES gloves for 105 div.
+description: How the PoE2 Omen of Dextral and Sinistral Exaltation and the Omen of Greater Exaltation work, how they stack and what they cost. Greater can't be used unless two slots are open, and Sinistral + Greater Exalted Orb made ES gloves for 105 div.
 date: 2026-10-22
+updated: 2026-12-06
 tags: Exalted Orb, omens, Omen of Sinistral Exaltation, Omen of Dextral Exaltation, Omen of Greater Exaltation
 image: img/exaltation-omens-guide-og.en.png
 ready: true
 ---
-In PoE2, the **Omen of Sinistral Exaltation makes your next Exalted Orb add only a prefix, the Omen of Dextral Exaltation only a suffix, and the Omen of Greater Exaltation adds two mods in one use**. Greater stacks with either side omen, so you can aim for two mods on one side. But if only one slot is open, Greater adds only one mod.
+In PoE2, the **Omen of Sinistral Exaltation makes your next Exalted Orb add only a prefix, the Omen of Dextral Exaltation only a suffix, and the Omen of Greater Exaltation adds two mods in one use**. Greater stacks with either side omen, so you can aim for two mods on one side. But Greater can't be used unless two slots are open.
 
 :::zundamon normal
 With Omen of Greater Exaltation, I always get two mods, right?
 :::
 
 :::metan normal
-Easy to think so. But how it works depends on the open slots.
+With two open slots it always adds two. But without two open slots, you can't use it at all.
 :::
 
 :::zundamon surprised
@@ -26,7 +27,7 @@ The side omens change where the mod goes. Greater changes how many. Let's go one
 
 :::summary What you'll learn
 - What Sinistral, Dextral and Greater Exaltation each change
-- Greater adds only one mod when one slot is open; stacked with a side omen, the open slots on that side decide
+- Greater needs two open slots; stacked with a side omen, it needs two open slots on that side
 - An example: Sinistral + Greater Exalted Orb finished ES glove prefixes for 105 div per item
 :::
 
@@ -71,10 +72,10 @@ Which way each rate is quoted is our estimate, though. Thinly traded items are a
 
 ## Does Greater Exaltation Always Add Two Mods?
 
-No. If only one slot is open, it stops at one.
+With two open slots, it always adds two. With only one open slot, an Exalted Orb under Omen of Greater Exaltation can't be used.
 
 :::zundamon normal
-It's a two-mod omen, but it stops at one?
+So it doesn't just add one when one slot is open?
 :::
 
 :::metan normal
@@ -82,15 +83,15 @@ Picture a Rare with three prefixes filled and only one open suffix slot.
 :::
 
 :::metan normal
-Omen of Greater Exaltation still adds just one mod. There's nowhere for the second to go.
+With Omen of Greater Exaltation active, the Exalted Orb can't be used. There's nowhere for the second mod to go.
 :::
 
 :::zundamon troubled
-If I used it expecting two, that's a waste...
+So I need to open two slots before using it...
 :::
 
 :::metan normal
-We set this rule after checking how Craft of Exile handles it (rolling stops once nothing more fits).
+This post and our crafting bench used to say "one slot open, one mod added." On 2026-12-06 we fixed both to "can't be used without two open slots."
 :::
 
 ## Can You Stack Greater With Sinistral or Dextral?
@@ -99,20 +100,16 @@ Yes. In the ExileDesk engine, Greater plus a side omen puts both mods on that si
 
 | Omens used | Mods added | When slots run short | What happens |
 |---|---|---|---|
-| Greater | 2 (either side) | 1 if only one slot is open | no side choice, just more mods |
-| Greater + Sinistral | 2 prefixes | 1 if only one prefix slot is open | aim for two on one side |
-| Greater + Dextral | 2 suffixes | 1 if only one suffix slot is open | aim for two on one side |
+| Greater | 2 (either side) | can't be used without two open slots | no side choice, just more mods |
+| Greater + Sinistral | 2 prefixes | can't be used without two open prefix slots | aim for two on one side |
+| Greater + Dextral | 2 suffixes | can't be used without two open suffix slots | aim for two on one side |
 
 :::zundamon happy
 So with a side omen stacked, I always get two on that side!
 :::
 
 :::metan troubled
-Not quite. If that side has one open slot, you get one.
-:::
-
-:::metan troubled
-Our simulation screen actually said "adds two." We fixed that line in v0.1.450.
+Not quite. Without two open slots on that side, you can't use it.
 :::
 
 :::zundamon normal
@@ -182,15 +179,15 @@ So did I at first. But when targets fill one at a time, open slots and misses se
 If your targets are on one side only, pick that side with Sinistral or Dextral. Only consider Greater when the target side has two or more open slots.
 :::
 
-Side omens pick the side, and Greater raises the count. Greater stops when slots run out, so check the open slots on your target side first.
+Side omens pick the side, and Greater raises the count. Greater can't be used without two open slots, so check the open slots on your target side first.
 
 ## Where the Numbers Come From
 
 :::fold Show sources (7)
 - Omen names and effects: poe2db descriptions (English and Japanese pages). **poe2db / CoE**
 - Prices (Sinistral ~0.1 div, Dextral ~9 Exalted Orbs, Greater ~3 Exalted Orbs): trade rates on poe2db pages, read 2026-10-22. Direction is **estimated**
-- Greater adds one mod when one slot is open: rule checked against Craft of Exile (rollAffixes), docs/reviews/2026-10-17-rule-checklist.md. **poe2db / CoE**
-- Greater + side omen = two mods on that side, and the screen text fix: ExileDesk v0.1.450. **Engine**
+- Greater can't be used without two open slots: how the game behaves (fixed on 2026-12-06; we used to follow Craft of Exile's "one slot open, one mod added"). **Engine**
+- Greater + side omen = two mods on that side: ExileDesk v0.1.450. **Engine**
 - Catalysing + Greater weights both mods, multiplier 1 + 0.2 × quality: Craft of Exile (exaltedParams), v0.1.525 and v0.1.534. **poe2db / CoE**
 - ES gloves at 105 div: ExileDesk engine, 300 runs ([ES gloves post](/en/blog/es-gloves-greater-exalt/)). **Engine**
 - 54.8 → 54.7 div: backward best-move calculation experiment on gloves. **Engine** (calculation experiment)
@@ -198,12 +195,17 @@ Side omens pick the side, and Greater raises the count. Greater stops when slots
 
 ## Try It Yourself
 
-On the [crafting bench](/?base=Sirenscale%20Gloves) you can activate an omen and then use an Exalted Orb. Try Omen of Greater Exaltation on a Rare with one open slot and watch it stop at one mod.
+On the [crafting bench](/?base=Sirenscale%20Gloves) you can activate an omen and then use an Exalted Orb. Try Omen of Greater Exaltation on a Rare with one open slot and see that the Exalted Orb can't be used.
 
 **Related posts**
 
 - [PoE2 omens worth it? When a plain Annul is enough](/en/blog/are-omens-worth-it/)
 - [PoE2 ring suffix craft: annul misses early](/en/blog/dont-hoard-misses/)
 - [PoE2 Energy Shield gloves craft: Greater Exalt beats Perfect](/en/blog/es-gloves-greater-exalt/)
+
+**Update history**
+
+- 2026-12-06: We wrote that Omen of Greater Exaltation adds one mod when only one slot is open. That was wrong: it can't be used without two open slots. Fixed here and on the crafting bench the same day.
+- 2026-10-22: Published.
 
 VOICEVOX: Zundamon / Shikoku Metan
