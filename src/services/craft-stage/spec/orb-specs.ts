@@ -148,7 +148,7 @@ const CLIENT: Source = { client: "currency-hover の説明文" };
 export const ORB_OMEN_SPECS: readonly OmenSpec[] = [
   { key: "OmenofSinistralExaltation", hover: "omenofsinistralexaltation", appliesTo: "exalt", text: omenText("Exalted Orb will add only prefix modifiers", "次に使用する高貴なオーブはプレフィックスモッドをのみを追加する。"), effect: { side: "prefix" }, exclusive: "exaltationSide", source: CLIENT }, // E-11g
   { key: "OmenofDextralExaltation", hover: "omenofdextralexaltation", appliesTo: "exalt", text: omenText("Exalted Orb will add only suffix modifiers", "次に使用する高貴なオーブはサフィックスモッドをのみを追加する。"), effect: { side: "suffix" }, exclusive: "exaltationSide", source: CLIENT }, // E-11g
-  { key: "OmenofGreaterExaltation", hover: "omenofgreaterexaltation", appliesTo: "exalt", text: omenText("Exalted Orb will add two random modifiers", "次に使用する高貴なオーブはモッドを2個追加する。"), effect: { addCount: 2 }, source: { client: "currency-hover の説明文", owner: "空きが 1 つなら 1 つ", coe: "付かなくなったら止まる (package_poe2.js rollAffixes、2026-10-16)" } }, // E-31
+  { key: "OmenofGreaterExaltation", hover: "omenofgreaterexaltation", appliesTo: "exalt", text: omenText("Exalted Orb will add two random modifiers", "次に使用する高貴なオーブはモッドを2個追加する。"), effect: { addCount: 2 }, limits: [{ kind: "openSlot", n: 2, reason: { ja: "偉大なる高貴なお告げは空きが 2 つ要る (左右のお告げがあればその側に 2 つ)", en: "Omen of Greater Exaltation needs 2 open slots (on the Omen's side if Sinistral / Dextral)" } }], source: { client: "currency-hover の説明文", owner: "2 つ付く空きが無い時は使えない (2026-12-06)" } }, // E-31
   {
     key: "OmenofCatalysingExaltation", hover: "omenofcatalysingexaltation", appliesTo: "exalt", // E-32
     text: {

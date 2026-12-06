@@ -77,7 +77,8 @@ export function omenNoteOf(omen: string, item: StageItem | null, data?: PatchDat
     return null;
   }
   if (omen === OMEN_KEY.greater) {
-    return openSlots(item) === 1 ? say(tr("1 つしか付かない", "Only 1 slot open")) : null;
+    // E-31: 2 つ付く空きが無い時は使えない (オーナー 12-06「２MOD絶対つくときに空いてないとダメ」)。左右のお告げと重ねた時の側ごとの数は打つ処理の前提 (OmenSpec.limits) が見る
+    return openSlots(item) < 2 ? no(tr("空きが 2 つ要る", "Needs 2 open slots")) : null;
   }
   if (omen === OMEN_KEY.catalysing) return hasCatalystQuality(item) ? null : no(tr("品質が要る", "Needs quality"));
   return null;

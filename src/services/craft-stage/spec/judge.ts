@@ -86,6 +86,11 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
       return allMods(item).some((m) => m.unrevealed) ? null : tr("未発現の冒涜 MOD が無い", "No Unrevealed Desecrated mod");
     case "openSlot": { // E-11e・E-11g (お告げの側だけを見る)
       const side = mods?.side;
+      const need = l.n ?? 1;
+      if (need > 1) { // E-31 偉大なる高貴なお告げ: 2 つ付く空きが無ければ使えない (オーナー 12-06)
+        const free = (side ? [side] : SIDES).reduce((t, s) => t + Math.max(0, limitOf(item, s) - (s === "prefix" ? item.prefixes : item.suffixes).length), 0);
+        return free >= need ? null : l.reason ? tr(l.reason.ja, l.reason.en) : tr(`足す枠が ${need} つ要る`, `Needs ${need} open affix slots`);
+      }
       if ((side ? [side] : SIDES).some((s) => room(item, s))) return null;
       if (side) return tr("お告げの側に空きが無い", "No open slot on the Omen's side");
       // ベースの暗黙で枠が 0 のマジック (不在のアミュレット = プレフィックス -1 / サフィックス -1。要望 752b6d80 で「見えない MOD が付いている」と思われた)

@@ -56,9 +56,9 @@ export type Limit =
   | { kind: "hasUnrevealed" }
   /**
    * 付ける側に空きがある (お告げの側があればその側)。「Augments … with a new random modifier」は空きが無いと使えない。
-   * 一言は手ごとに違う (今の関数の文のまま)
+   * 一言は手ごとに違う (今の関数の文のまま)。n = 要る空きの数 (偉大なる高貴なお告げは 2、E-31。既定 1)
    */
-  | { kind: "openSlot"; reason?: Words }
+  | { kind: "openSlot"; n?: number; reason?: Words }
   /** MOD が n 個以上 (フラクチャー「with at least 4 modifiers」。未発現の枠も数に入る) */
   | { kind: "modsAtLeast"; n: number }
   /** 固定 (フラクチャー) した MOD がまだ無い (固定は 1 つ。2026-10-08 オーナー確認、11-16「フラクチャーは今と同じ1つまで」。E-40) */
