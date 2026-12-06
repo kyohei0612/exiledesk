@@ -41,6 +41,7 @@ import { compare, exportSessions } from "./sim";
 import { fetchItemsJson, ninjaTick } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
 import { postRoute } from "./post/routes";
+import { countViews } from "./post/views";
 import type { ChannelDef, Env, Fetch, LiveState } from "./types";
 
 const STATE_KEY = "state";
@@ -388,6 +389,8 @@ export default {
       ctx.waitUntil(updateVisitors(env, new Date(controller.scheduledTime)).catch((e) => console.warn("visitors:", String(e).slice(0, 160))));
       // 流しそびれた AI の評価と見解があれば流す (台本の flush が落ちた時の拾い)
       ctx.waitUntil(flushAiReview(env).then(() => undefined).catch((e) => console.warn("ai-review:", String(e).slice(0, 160))));
+      // 人の記事の閲覧数 (post/views.ts、P-79): 記録の D1 から 1 端末 1 日 1 回で数え、変わった記事だけ書く。POST_REACT=1 の時だけ
+      ctx.waitUntil(countViews(env, new Date(controller.scheduledTime)).then(() => undefined).catch((e) => alert(env, "記事の閲覧数", `数えられなかった: ${String(e).slice(0, 200)}`)));
     }
   },
 

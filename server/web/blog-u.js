@@ -27,7 +27,7 @@ const L = {
     prev: "← 新しい記事", next: "古い記事 →", gone: "この記事は削除されました。", missing: "記事が見つかりません。", back: "みんなの記事へ",
     // いいね・コメント・シェア (P-71〜P-77)。帯の字は build-blog-pages.mjs の L と同じ
     share: "シェア", copyLink: "リンクをコピー", copyDiscord: "Discord 用にコピー", copied: "コピーしました",
-    like: "いいね", comments: "コメント", cgone: "消されたコメント", cnone: "まだコメントはありません。",
+    like: "いいね", views: "閲覧", comments: "コメント", cgone: "消されたコメント", cnone: "まだコメントはありません。",
   },
   en: {
     app: "/?lang=en", nav: `<a href="/?lang=en">Craft Stage</a><a href="/en/blog/">Blog</a><a href="/blog/u/?lang=en">Reader posts</a>`,
@@ -37,7 +37,7 @@ const L = {
     listTitle: "Reader posts | ExileDesk", listH1: "Reader posts", listDesc: "Path of Exile 2 crafting and build articles written by ExileDesk readers.", none: "No posts yet.",
     prev: "← Newer", next: "Older →", gone: "This article has been deleted.", missing: "Article not found.", back: "Back to reader posts",
     share: "Share", copyLink: "Copy link", copyDiscord: "Copy for Discord", copied: "Copied",
-    like: "Like", comments: "Comments", cgone: "Deleted comment", cnone: "No comments yet.",
+    like: "Like", views: "Views", comments: "Comments", cgone: "Deleted comment", cnone: "No comments yet.",
   },
 };
 /** 自分の記事の「編集」(P-25): 書く画面のこの記事。出すのは u-mine.js (端末の名前で /post/mine を 1 回呼び、id が合えば hidden を外す、記事編集長) */
@@ -137,16 +137,16 @@ async function postPage(request, env, id) {
   } : null;
   // いいね・コメント・シェア (P-70〜P-78): 出した記事だけ、POST_REACT=1 の時だけ。表が無い (0003 の前) 時は付けずに今までのページ
   const api = env.LIVE_API || LIVE_API;
-  let react = "";
+  let react = "", views = "";
   if (pub && env.POST_REACT === "1") {
-    try { react = await reactBlock(env, r, l, lang, { title, url: `${SITE}${path}`, api, authorsOf, byline }); } catch { react = ""; }
+    try { ({ html: react, views } = await reactBlock(env, r, l, lang, { title, url: `${SITE}${path}`, api, authorsOf, byline })); } catch { react = ""; views = ""; }
   }
   const page = shell(lang, {
     title: `${title} | ExileDesk`, desc, canonical: path, robots: pub ? "" : "noindex, nofollow",
     og: { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` }, ld,
     body: `<article class="ugc">
 ${pub ? "" : `<p class="ugc-pending">${l.pending}</p>\n`}<h1>${esc(title)}</h1>
-<p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}<a data-ugc-edit data-id="${r.id}" hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
+<p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}${views}<a data-ugc-edit data-id="${r.id}" hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
 ${react ? `${shareBar(l, title, `${SITE}${path}`)}\n` : ""}${body}
 <p class="ugc-note">${l.note}</p>
 ${react ? `${react}\n` : ""}<p class="ugc-write"><a class="postbtn" href="${writeHref(lang)}">${l.write}</a> · <a href="${l.rulesHref}">${l.rules}</a></p>

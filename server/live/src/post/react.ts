@@ -146,5 +146,6 @@ export async function deleteComment(db: D1Database, body: Record<string, unknown
 export const dropReactions = (db: D1Database, id: string) => [
   db.prepare("DELETE FROM blog_post_likes WHERE post_id = ?").bind(id),
   db.prepare("DELETE FROM blog_post_comments WHERE post_id = ?").bind(id),
-  db.prepare("UPDATE blog_posts SET likes = 0, comments = 0 WHERE id = ?").bind(id),
+  db.prepare("DELETE FROM blog_post_views WHERE post_id = ?").bind(id), // 閲覧数 (P-79、0004)
+  db.prepare("UPDATE blog_posts SET likes = 0, comments = 0, views = 0 WHERE id = ?").bind(id),
 ];

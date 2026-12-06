@@ -35,12 +35,12 @@ export function visibleRows(rows) {
 }
 
 /**
- * 読むページの本文の下に置く物 (いいね・帯・コメント)。
+ * 読むページの本文の下に置く物 (いいね・帯・コメント) = html と、題の下の札の行に置く閲覧数 (P-79) = views。
  * authorsOf = blog-u.js の名前と称号の読み (記録の D1)、byline = 名前と称号の HTML
  */
 export async function reactBlock(env, r, l, lang, { title, url, api, authorsOf, byline }) {
   const [counts, list] = await Promise.all([
-    env.POSTS.prepare("SELECT likes, comments FROM blog_posts WHERE id = ?").bind(r.id).first(),
+    env.POSTS.prepare("SELECT likes, comments, views FROM blog_posts WHERE id = ?").bind(r.id).first(),
     env.POSTS.prepare("SELECT id, parent, nick_id, body, state, at FROM blog_post_comments WHERE post_id = ? ORDER BY at, id LIMIT 600").bind(r.id).all(),
   ]);
   const rows = visibleRows(list.results ?? []);
@@ -54,8 +54,9 @@ export async function reactBlock(env, r, l, lang, { title, url, api, authorsOf, 
     return `<li class="cmt" id="c-${c.id}" data-cid="${c.id}" data-author="${esc(w?.name ?? "?")}"><p class="cmeta">${byline(w, lang)}<time datetime="${t.iso}">${t.text}</time></p><div class="cbody">${commentHtml(c.body)}</div>${sub}</li>`;
   };
   const tops = rows.filter((c) => !c.parent);
-  const likes = Number(counts?.likes) || 0, n = Number(counts?.comments) || 0;
-  return `<div class="ugc-react" data-react data-id="${r.id}" data-api="${esc(api)}" data-lang="${lang}">
+  const likes = Number(counts?.likes) || 0, n = Number(counts?.comments) || 0, seen = Number(counts?.views) || 0;
+  const views = `<span class="ugc-views" data-views="${seen}">${l.views} ${seen}</span>`;
+  const html = `<div class="ugc-react" data-react data-id="${r.id}" data-api="${esc(api)}" data-lang="${lang}">
 <button type="button" class="ugc-like" data-like hidden>${l.like}</button><span class="ugc-likes" data-likes="${likes}">${l.like} ${likes}</span>
 ${shareBar(l, title, url)}
 </div>
@@ -64,4 +65,5 @@ ${shareBar(l, title, url)}
 ${tops.length ? `<ol class="cmts">\n${tops.map((c) => li(c, true)).join("\n")}\n</ol>` : `<p class="cnone">${l.cnone}</p>`}
 <div data-comment-form></div>
 </section>`;
+  return { html, views };
 }
