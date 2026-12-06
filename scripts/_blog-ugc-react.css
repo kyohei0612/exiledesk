@@ -18,9 +18,7 @@ ol.cmts.replies{margin:12px 0 0 6px;padding:0 0 0 18px;border-left:2px solid var
 ol.cmts.replies>li.cmt{padding:10px 0 2px;border-bottom:0}
 .cmt.fresh{animation:cmt-in 1.6s ease-out}@keyframes cmt-in{from{background:#fbf5e6}to{background:transparent}}
 .cmeta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0 0 4px;color:var(--sub);font-size:12px;line-height:1.6}
-.cmeta .author{display:inline;margin:0;padding:0;border:0;color:var(--ink);font-size:14px;font-weight:700}/* u.css の .author (記事の下の書き手の箱) を外す */
-.ugc-comments .utitle{display:inline-block;padding:0 8px;border-radius:4px;background:var(--soft);border:1px solid var(--line);color:var(--sub);font-size:11px;font-weight:700;line-height:18px;white-space:nowrap}
-.ugc-comments .utitle.top{background:#fbf5e6;border-color:#e3c98a;color:#9a6b12}
+.cmeta .author{display:inline;margin:0;padding:0;border:0;color:var(--ink);font-size:14px;font-weight:700}/* u.css の .meta .author と同じく書き手の箱 .author を外す (.cmeta は .meta ではない) */
 .cbody{font-size:15px;line-height:1.8;overflow-wrap:anywhere}html[lang=ja] .cbody{line-break:strict}
 .cact{display:flex;gap:4px;margin:4px 0 0 -6px;line-height:1.6}
 .cact button,.cto-x{font:inherit;font-size:12px;padding:2px 6px;border:0;border-radius:4px;background:none;color:var(--sub);cursor:pointer}
