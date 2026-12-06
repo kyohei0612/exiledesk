@@ -23,7 +23,7 @@ import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type Tree
 import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld, placedAims } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
-import { fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
+import { fixedCarryOn, fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
@@ -144,8 +144,8 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // (スイッチ essKeep) ブリーチのエッセンス (鍵に modId が無い) も付けた MOD に名前の印 (essenceModsOf)
   const es = essenceModsOf(data, b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined);
   if (es.length) for (const a of midAims(data, doc)) if (es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 }))) base.add(markOf(doc, a));
-  // 耐性のフラックスで狙いの MOD を変えた先も狙い (S-31h)
-  if (fluxOn(b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined)) for (const id of fluxAimed(data, doc, prev, before, item)) base.add(id);
+  // 耐性のフラックスで狙いの MOD を変えた先も狙い (S-31h)。(スイッチ fixedCarry、hand E0b) 変わった先の候補に木の中身の狙い (冒涜で ☑ した「いずれか」の火・冷気・雷など) も入れる
+  if (fluxOn(b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined)) for (const id of fluxAimed(data, doc, prev, before, item, fixedCarryOn() ? contentAims(data, doc) : undefined)) base.add(id);
   const on = goalsOn(data, doc, item);
   return new Set([...base].filter((id) => on.has(id)));
 }

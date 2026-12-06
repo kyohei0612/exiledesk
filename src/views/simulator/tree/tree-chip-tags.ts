@@ -11,14 +11,18 @@ import { parseRuneKey } from "../../../services/craft-stage/engine";
 import { type LvClass } from "../../../services/simulator/tree/tree-whittle";
 import { noteParts, underKinds, whittleNoAim, type UnderKind } from "../../../services/simulator/tree/tree-chip-under";
 import { handName } from "./tree-names";
+import { isFixedHand } from "../../../services/simulator/tree/tree-hands";
+import { fixedCarryOn } from "../../../services/simulator/tree/tree-flux";
 
 export type ChipTag = { kind: UnderKind; text: string; title?: string; lane?: LvClass };
 
 const LANE: Record<LvClass, [string, string]> = { lo: ["▼ 低い", "▼ Lower"], eq: ["＝ 同じ", "= Same"], hi: ["▲ 高い", "▲ Higher"] };
 
-/** 狙い無しの札の文 (無ければ null)。骨は 2 択 (S-37): 未発現のまま = 「未発現」、発現 = 札なし。ほか (後から打つ発現も) は「狙い無し」 */
+/** 狙い無しの札の文 (無ければ null)。骨は 2 択 (S-37): 未発現のまま = 「未発現」、発現 = 札なし。ほか (後から打つ発現も) は「狙い無し」。
+ * (スイッチ fixedCarry、hand E0b) 結果が打つ前に決まる手 (フラックス・ルーン) は ☑ を写すだけなので札なし (前の保存の free が残っていても) */
 export const freeWord = (doc: TreeDoc, id: string, h: Hand | null): string | null => {
   if (!h || !(h.free || veilKeep(h) || whittleNoAim(doc, id, h))) return null;
+  if (fixedCarryOn() && isFixedHand(h.currency)) return null;
   return veilKeep(h) ? tr("未発現", "unrevealed") : tr("狙い無し", "no target");
 };
 

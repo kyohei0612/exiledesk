@@ -13,6 +13,11 @@ import { isEleMark, markModId, markOf } from "./tree-ele-mark";
 import { goalFluxAims } from "./tree-goal-flux";
 
 export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key);
+/**
+ * スイッチ fixedCarry (sim-rules-hand E0b、オーナー 12-06 r/d-943bbbac0d「変換とか付けるとかの時は狙い無しとかっていう概念はないでしょ…そのままついてるMODを次の箱へ写す」):
+ * 結果が打つ前に決まる手 (フラックス・ルーン = isFixedHand) は打つ前の ☑ をそのまま写し、変わった MOD は変わった先へ ☑ を引き継ぐ。手の札に「狙い無し」を出さない
+ */
+export const fixedCarryOn = (): boolean => flag("fixedCarry");
 
 /** 打てるかを見る狙い = 木の当たりの箱の狙い + 完成形の狙い */
 export function fluxAims(data: PatchData, doc: TreeDoc): Aim[] {
@@ -27,7 +32,7 @@ export function fluxAims(data: PatchData, doc: TreeDoc): Aim[] {
  * フラックスの後の ☑ (名前の印): 狙いの MOD を変えた先も狙いのまま (カードで「外れ MOD」と出さない)。打つ前の品に無く後に付いている完成形の狙いの MOD を足す。
  * 印の付いていた MOD が 1 つも変わっていなければ足さない (外れが変わっただけ = 見ない)
  */
-export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<string>, before: StageItem | null | undefined, item: StageItem): string[] {
+export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<string>, before: StageItem | null | undefined, item: StageItem, more?: readonly Aim[]): string[] {
   if (!before) return [];
   const on = (it: StageItem, modId: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true }));
   // 「いずれか」の印は火・冷気・雷のどれで付いていても (仮の火だけで見ない、S-31k ③)。印の MOD が変わったか = 打つ前の印の MOD が打った後の品に同じ modId で無い
@@ -36,7 +41,9 @@ export function fluxAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   const marked = [...before.prefixes, ...before.suffixes].filter((m) => [...prev].some((id) => idsOf(id).some((x) => aimHits(m, { modId: x, minTierIndex: 0 }, { data, sameText: true }))));
   const after = [...item.prefixes, ...item.suffixes];
   if (!marked.some((m) => !after.some((x) => aimHits(x, { modId: m.modId, minTierIndex: 0 }, { data })))) return [];
-  return fluxAims(data, doc).filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => markOf(doc, a));
+  // (fixedCarry) 変わった先の候補に木の中身の狙い more (冒涜で ☑ した「いずれか」の火・冷気・雷など) も。前は木の当たりの箱と完成の MOD だけで、冷気 → 火の火耐性が外れになり外れの箱へ ↩ した
+  const seen = new Set<string>(), cands = [...fluxAims(data, doc), ...(more ?? [])].filter((a) => !seen.has(markOf(doc, a)) && !!seen.add(markOf(doc, a)));
+  return cands.filter((a) => !on(before, a.modId) && on(item, a.modId)).map((a) => markOf(doc, a));
 }
 /** (S-31k ⑦) 「いずれか」の狙いのある木で、品に火・冷気・雷の耐性 (「いずれか」の狙いの MOD) が付いているか */
 function anyEleOn(data: PatchData, doc: TreeDoc, item: StageItem): boolean {
