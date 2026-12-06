@@ -62,7 +62,8 @@ const saveSteps = (id, s) => (ensureDir(), writeFileSync(stepFile(id), JSON.stri
 
 function kvGet(key) {
   try { return wrangler(["kv", "key", "get", key, "--binding", "LIVE", ...where()]).trim() || null; }
-  catch (e) { if (/not found|404/i.test(String(e))) return null; throw e; }
+  // 無いキーの get は Windows の Node 24 で wrangler が libuv の assertion で落ちる (404 の文が出ない)。無い扱いにし、置いた後の ⑤ で読めたかを確かめる
+  catch (e) { if (/not found|404|UV_HANDLE_CLOSING/i.test(String(e))) return null; throw e; }
 }
 
 export async function replyPut(o, say = console.log) {
