@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | 全体アナウンスのポップ (Y-118・U-37c、スイッチ無し。管理画面で出した時だけ出る) | 88562c836 (サイト)・bbf2c8f31 (管理画面、手元だけ) | 運営からのお知らせを、サイトを開いている人に 1 回だけポップで出せるようにしました | Added a one-time popup for announcements from ExileDesk |
+| デイリー投稿の画面の一言を T3 に (D-04、段そのものは 12-07 の台本から効く・出し不要) | 0562b3cd8 | デイリーのお題の MOD の段を T3 以上にしました (スキルのレベルは T1 のまま) | Daily challenge mods now require tier 3 or higher (skill levels stay at tier 1) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
