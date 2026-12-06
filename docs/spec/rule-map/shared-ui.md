@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 123 (印 105・口 18・表 0)。印のある行 109・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 124 (印 106・口 18・表 0)。印のある行 110・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -51,7 +51,7 @@
 | U-12q | 印 | src/components/for-share/mod-list/family-names.ts:sameModOf・src/components/for-share/mod-list/family-names.ts:sameFamilyRows・src/components/for-share/mod-list/family-names.ts:push・src/web/release-flags.ts:RELEASED |
 | U-12q2 | 印 | src/components/for-share/mod-list/family-names.ts:sameFamilyRows・src/state/for-share/craft-stage-shelf.ts:iconOfEn・src/web/release-flags.ts:RELEASED |
 | U-12q3 | 印 | src/components/for-share/mod-list/family-names.ts:SameRow・src/components/for-share/mod-list/family-names.ts:span |
-| U-12r3 | 印 | src/components/for-share/mod-list/ModNameTip.vue:essRows・src/components/for-share/mod-list/ModNameTip.vue:<style>・src/components/for-share/mod-list/ModTable.vue:essRows・src/components/for-share/mod-list/ModText.vue:props・src/components/for-share/mod-list/ModText.vue:<template> ほか 7 |
+| U-12r3 | 印 | src/components/for-share/mod-list/ModNameTip.vue:own・src/components/for-share/mod-list/ModNameTip.vue:<style>・src/components/for-share/mod-list/ModTable.vue:multi・src/components/for-share/mod-list/ModText.vue:props・src/components/for-share/mod-list/ModText.vue:<template> ほか 7 |
 | U-10e | 印 | src/web/release-flags.ts:RELEASED |
 | U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source.ts:(頭) ほか 4 |
 | U-34 | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:top |
@@ -72,7 +72,7 @@
 | U-20 | 印 | src/web/ForceUpdateAsk.vue:<template> |
 | U-21 | 印 | src/views/simulator/StageRecipesPage.vue:back・src/views/simulator/tree/SimTreePage.vue:escOff・src/views/simulator/tree/TreeAttachPick.vue:close・src/views/simulator/tree/TreeGoalPage.vue:askEl・src/views/simulator/tree/TreeRecipeBar.vue:closeAll ほか 2 |
 | U-22 | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
-| U-23 | 印 | src/utils/use-armed.ts:(頭) |
+| U-23 | 印 | src/utils/use-armed.ts:(頭)・src/views/post/PostList.vue:<template> |
 | U-24 | 印 | src/components/for-share/mod-list/ModTable.vue:toggleMore |
 | U-25 | 印 | src/state/craft-stage.ts:redo・src/views/craft-stage/CraftStage.vue:mod |
 | U-26 | 印 | src/utils/pointer-moved.ts:lastX |
@@ -83,15 +83,16 @@
 | U-32 | 印 | src/utils/keep-place.ts:scrollSectionTop |
 | U-33 | 印 | src/views/daily/paste-log.ts:(頭)・src/views/simulator/tree/tree-dev-log.ts:(頭)・src/web/dev-log.ts:(頭)・src/web/main.ts:(頭) |
 | U-35 | 印 | scripts/visual-guard-scope.mjs:IGNORE・src/web/ForceUpdateAsk.vue:<template>・src/web/PressPopups.vue:<template>・src/web/WebApp.vue:<template>・src/web/force-update.ts:(頭) ほか 1 |
-| U-36 | 印 | scripts/deploy-signal.mjs:(頭)・server/live/src/feedback.ts:Feedback・server/live/src/feedback.ts:reply・server/live/src/index.ts:(頭)・server/live/src/index.ts:rt ほか 17 |
+| U-36 | 印 | scripts/admin/write.mjs:o・scripts/deploy-signal.mjs:(頭)・scripts/reply-put.mjs:(頭)・scripts/reply-put.mjs:o・server/live/src/feedback.ts:Feedback ほか 22 |
 | U-37 | 印 | src/i18n/lang.ts:langChosen・src/web/LangAsk.vue:<template>・src/web/PressPopups.vue:<template> |
+| U-37b | 印 | scripts/admin/switch.mjs:(頭) |
 | U-38 | 印 | src/utils/no-context-menu.ts:TYPING・src/views/craft-stage/CraftStage.vue:s・src/web/WebApp.vue:StageRecipesPage・src/web/main.ts:(頭) |
 | U-39 | 印 | scripts/shared-ui-table.mjs:(頭)・src/views/daily/DailyPage.vue:<template>・src/views/simulator/StageRecipesPage.vue:<template>・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/footer-pages-table.ts:FooterAt |
 | U-70 | 印 | src/web/release-flags-list.ts:FLAGS |
 | U-71 | 印 | src/web/release-flags.ts:(頭) |
 | U-72 | 口 | — |
 | U-73 | 口 | — |
-| U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
+| U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> ほか 1 |
 | U-40b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-41 | 口 | src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
 | U-42 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/fit-text.ts:(頭)・src/utils/fit-text.ts:live |
@@ -132,8 +133,8 @@
 | U-84 | 印 | src/views/craft-stage/StageBasePicker.vue:<template> |
 | U-85 | 口 | — |
 | U-86 | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/simulator/tree/sim-forge.css:<style>・src/views/simulator/tree/sim-forge.ts:(頭) ほか 1 |
-| U-87 | 口 | scripts/_visual-guard-tree-entry.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/visual-guard-emu.mjs:VIS・scripts/visual-guard-measure.mjs:VIS・scripts/visual-guard-scope.mjs:(頭) ほか 7 |
-| U-88 | 口 | scripts/_pre-deploy-daily.ts:(頭)・scripts/_pre-deploy-design.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-table.mjs:COMPARES・scripts/visual-guard-scope.mjs:(頭) |
+| U-87 | 口 | scripts/_visual-guard-tree-entry.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/visual-guard-emu.mjs:VIS・scripts/visual-guard-measure.mjs:VIS ほか 8 |
+| U-88 | 口 | scripts/_pre-deploy-daily.ts:(頭)・scripts/_pre-deploy-design.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/pre-deploy-table.mjs:COMPARES ほか 1 |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
