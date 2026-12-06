@@ -247,6 +247,12 @@ export async function undo(ctx, logId) {
     logDone(logId, true);
     return { ok: true, logId };
   }
+  if (e.kind === "switch") {
+    // 止めるスイッチを戻す = 前の形で書いて置き直す (Y-116)。後で変えていたら止める
+    const { parseMaint, formatMaint, switchSet } = await import("./switch.mjs");
+    if (formatMaint(parseMaint(ctx.src.maintLocal())) !== formatMaint(e.after)) throw new HttpError(409, "後でスイッチが変わっている。今の形を見てから");
+    return switchSet(ctx, e.before, tag, by(ctx));
+  }
   if (e.kind === "topic") {
     // お題の差し替えを戻す = 前のお題の品で組み直す (前が箱の投稿ならその投稿、無ければ予定のベース)
     return topicChange(ctx, { mode: e.before?.boxId ? "pick" : "plan", boxId: e.before?.boxId ?? null }, tag);

@@ -125,6 +125,7 @@ export async function fakeSource(now = Date.now()) {
   await seedPosts(posts, now);
   seedLog(now);
   const pick = (db) => (db === "exiledesk-posts" ? posts : logs);
+  let maint = "メンテ 0\n札 omenofwhittling\n"; // 見本: 削減のお告げを止めている
   // 見張り (Y-111) の見本: 立てて少し後に、箱の投稿と要望が 1 つずつ届く (EXILEDESK_ADMIN_FAKE_ARRIVE_MS、0 で届かない)
   const arrive = Number(process.env.EXILEDESK_ADMIN_FAKE_ARRIVE_MS ?? 40000);
   if (arrive > 0) setTimeout(() => {
@@ -142,6 +143,10 @@ export async function fakeSource(now = Date.now()) {
     writer: async (db) => pick(db),
     kvWrite: async (key, value) => void (value == null ? kv.delete(key) : kv.set(key, value)),
     /** 返事の作り物: 台本と同じ記録 (Y-112 ②) を通して Map に置くだけ。合図・確かめの段は済みとする */
+    /** 止めるスイッチの作り物 (Y-116): maint.txt はメモリだけ (本物のファイル・合図のサイトに触れない)。置き直しは 1.5 秒かかる形 */
+    maintLocal: () => maint,
+    maintWrite: async (text) => { await new Promise((ok) => setTimeout(ok, 1500)); maint = text; },
+    maintLive: async () => maint,
     /** 次のお題の差し替えの作り物 (台本 daily-roll --redo の形だけ: 前のお題の箱を ok に戻し、選んだ物を used にして行を書き換える) */
     async redo(args) {
       const day = args[args.indexOf("--day") + 1], id = `d${day}`;

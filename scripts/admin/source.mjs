@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { bookmark, d1Read, kvBulk, kvGet, kvList, where } from "./wr.mjs";
 import { ROOT } from "./log.mjs";
+import * as SW from "./switch.mjs";
 
 export const REPLY_TTL = "15552000"; // 180 日 (R-20 の形と同じ)
 
@@ -41,6 +42,10 @@ export function realSource() {
       const { replyPut } = await import("../reply-put.mjs");
       return replyPut(o, say);
     },
+    /** 止めるスイッチ (Y-116): 手元の maint.txt・書いて置き直す・合図のサイトから読む (switch.mjs) */
+    maintLocal: () => SW.realMaintLocal(),
+    maintWrite: (text) => SW.realMaintWrite(text),
+    maintLive: () => SW.realMaintLive(),
     /** 次のお題の差し替え (Y-113 ④): D-59 の直す口の台本そのもの (daily-roll.mjs --d1 --redo …)。黒い窓を出さず、画面を止めないよう別のプロセスで。返り = 台本の出力 */
     redo(args) {
       return new Promise((ok, ng) => {

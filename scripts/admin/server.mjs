@@ -54,6 +54,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if (path === "/api/feedback/done") return W.doneBulk(ctx, body); // まとめて済み (12-06)
     if ((m = /^\/api\/feedback\/([^/]+)\/done$/.exec(path))) return W.done(ctx, m[1], body);
     if (path === "/api/topic") return W.serial(() => W.topicChange(ctx, body)); // 次のお題の差し替え (Y-113 ④)
+    if (path === "/api/switch") return W.serial(async () => (await import("./switch.mjs")).switchSet(ctx, body, "", fake ? "fake" : "admin")); // 止めるスイッチ (Y-116)
     if ((m = /^\/api\/box\/([^/]+)$/.exec(path))) return W.serial(() => W.boxAct(ctx, m[1], body));
     if ((m = /^\/api\/posts\/([^/]+)$/.exec(path))) return W.serial(() => W.postAct(ctx, m[1], body));
     if ((m = /^\/api\/log\/([^/]+)\/undo$/.exec(path))) return W.serial(() => W.undo(ctx, m[1]));
@@ -78,6 +79,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     }
     if (path === "/api/feedback") return R.feedbackList(src, refresh);
     if (path === "/api/topics") return R.topicList(src, refresh, ctx.now());
+    if (path === "/api/switch") return (await import("./switch.mjs")).switchState(src);
     if (path === "/api/watch") { // 見張り (Y-111): 画面が前にある間だけ叩く。sig が変わった部を画面が読み直す
       const parts = String(url.searchParams.get("parts") ?? "").split(",").filter((p) => R.WATCH_PARTS.includes(p));
       const last = readLog(1).at(-1);
