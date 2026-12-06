@@ -18,6 +18,9 @@ import { boxModsOk, genesisWhy } from "./daily-check";
 import { srcOfEmu, srcOfPaste, type PostSrc } from "./daily-post-src";
 import { cardOfScreen } from "./daily-post-card";
 import { floorAims } from "./daily-gen";
+import { TIER_RULE } from "./daily-rows-table";
+/** 段の下限の一言 [日, 英] (D-04、数は表 daily-rows-table.ts の TIER_RULE) */
+const tierNote = (): [string, string] => [`段の下限は全部 T${TIER_RULE.floor} になる (スキルのレベルは T${TIER_RULE.skill})。`, `Every mod is set to T${TIER_RULE.floor} (skill levels: T${TIER_RULE.skill}).`];
 import { allMods } from "../../services/craft-stage/engine";
 import DailyAimCard from "./DailyAimCard.vue";
 import DailyNick from "./DailyNick.vue";
@@ -110,8 +113,8 @@ const failText = (e: BoxError): string =>
     <template v-if="sent">
       <h2 class="g-brush daily-post-title">{{ sent.status === "no" ? tr("投稿は通らなかった", "The post was rejected") : tr("箱に入った", "Added to the craft box") }}</h2>
       <p v-if="sent.status === 'no'" data-daily-post-why class="mb-4 text-[15px]">{{ sent.why === "bad-word" ? tr("名前か一言に使えない言葉がある。言葉を直して投稿し直す。", "The name or note has a banned word. Change it and post again.") : sent.why === "not-full" ? notFull() : sent.why === "no-mods" ? tr("お題にできる MOD が無い。", "No usable mods.") : sent.why === "genesis-2" ? genesisWhy() : sent.why === "no-normal" ? tr("ジュエルはお題にできない (ノーマルの無いベース。デイリーは白い品から始める)。", "Jewels can't be daily topics (no normal rarity; the daily starts from a plain base).") : sent.why }}</p>
-      <p v-else-if="sent.status === 'wait'" data-daily-post-wait class="mb-4 text-[15px]">{{ tr("毎朝 9:00 に機械が確かめて、通れば箱のお題になる。段の下限は全部 T2 になる。", "It's checked at 9:00 JST each morning, and if it passes it becomes a challenge from the box. Every mod becomes T2 (second tier).") }}</p>
-      <p v-else class="mb-4 text-[15px]">{{ tr("箱の投稿は 16:00 のお題に先に使われる。段の下限は全部 T2 になる。", "Posts in the box are used first for the 16:00 challenge. Every mod becomes T2 (second tier).") }}</p>
+      <p v-else-if="sent.status === 'wait'" data-daily-post-wait class="mb-4 text-[15px]">{{ tr(`毎朝 9:00 に機械が確かめて、通れば箱のお題になる。${tierNote()[0]}`, `It's checked at 9:00 JST each morning, and if it passes it becomes a challenge from the box. ${tierNote()[1]}`) }}</p>
+      <p v-else class="mb-4 text-[15px]">{{ tr(`箱の投稿は 16:00 のお題に先に使われる。${tierNote()[0]}`, `Posts in the box are used first for the 16:00 challenge. ${tierNote()[1]}`) }}</p>
       <button type="button" class="g-btn" data-daily-post-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button>
     </template>
     <template v-else-if="item">

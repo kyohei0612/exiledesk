@@ -38,7 +38,8 @@ const SOLVE_RATE = 1;
 // 11-13 (2 回目): 段の下限を T3 → T2 に (D-04、11-13 のお題から、オーナー 11-13「t2でいっちゃうか」)。前は "D04T3L1-D04bE-D05-2026-11-13"
 // 11-25: 段の下限を T2 → T1 に (D-04、11-26 のお題から、オーナー 11-25「ティア１にしてくれクラフト箱と忍者産の奴難易度上げよ」)。前は "D04T2L1-D04bE-D05-2026-11-13b"
 // 11-27: 段の下限を T1 → T2 に (D-04、11-28 のお題から、オーナー 11-27「デイリーのお題今日からティア２にしといてくれハードモードのお題」)。前は "D04T1-D04bE-D05-2026-11-25"
-export const RULES_VER = "D04T2R-D04bE-D05-2026-11-28";
+// 12-06: 段の下限を T2 → T3 に (D-04、12-07 のお題から、オーナー 12-06「例のT1特例以外基本のティアをT3以上に設定してくれ」)。前は "D04T2R-D04bE-D05-2026-11-28"
+export const RULES_VER = "D04T3R-D04bE-D05-2026-12-07";
 
 const noOf = (day: string): number => Math.round(Date.parse(`${day}T00:00:00Z`) / DAY);
 const nameOf = (no: number): string => new Date(no * DAY).toISOString().slice(0, 10);
@@ -315,7 +316,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   type PlanDay = (typeof plan)[number];
   const weekSamples = [...inp.samples, ...inp.prevSamples].map((x) => ({ id: x.id, base: x.base, mods: JSON.parse(x.mods), n: x.n }) as DailySample);
   const toFull = (day: PlanDay): PlanDay => {
-    // 段は D-04 (全部 T2、11-28 のお題から。11-26・11-27 は T1、11-13〜11-25 は T2 以上、11-10〜11-12 は T3 以上)。前の決まりで組んだ予定の段もここで揃える (変わった時だけ新しい物 = planFix で書き戻す)
+    // 段は D-04 (全部 T3、12-07 のお題から。11-28〜12-06 は T2、11-26・11-27 は T1、11-13〜11-25 は T2 以上、11-10〜11-12 は T3 以上)。前の決まりで組んだ予定の段もここで揃える (変わった時だけ新しい物 = planFix で書き戻す)
     if (day.aims && fullMods(data, day.base, day.aims)) {
       // 完全なエッセンスを 1 つ (D-04b、11-11)。もう入っていればそのまま
       const fl = essenceSwap(data, day.base, day.ilvl ?? TOPIC_ILVL, floorAims(data, day.base, day.ilvl ?? TOPIC_ILVL, day.aims), weekSamples).aims;
