@@ -1,5 +1,5 @@
 /** 作り物の中身 (画面だけで見た目を作る用。本番の値ではない) */
-import type { BoxEntry, DailyCompare, DailyFile, Feedback, LogEntry, PostFull } from "../api/types";
+import type { BoxEntry, DailyCompare, DailyFile, Feedback, LogEntry, PlanRow, PostFull, Topic } from "../api/types";
 
 const now = Date.now();
 const ago = (min: number) => new Date(now - min * 60e3).toISOString();
@@ -23,8 +23,45 @@ export function fakeBox(): BoxEntry[] {
     { id: "pmx37b5bace7c", created: ago(300), status: "wait", why: "", note: "", item: it("Soaring Spear", "飛翔のスピア", 82, "物理ダメージ増加 T1 · 攻撃速度"), nick: "ごめんね", reply: null },
     { id: "pmx37b5bace7d", created: ago(1500), status: "ok", why: "", note: "エッセンスの木で", item: it("Sapphire Ring", "サファイアの指輪", 81, "冷気耐性 · 最大マナ"), nick: "tora", reply: null },
     { id: "pmx37b5bace7e", created: ago(3000), status: "no", why: "狙いの MOD がこのベースに付かない", note: "", item: it("Leather Belt", "革のベルト", 80, "攻撃速度"), nick: "mono", reply: null },
-    { id: "pmx37b5bace7f", created: ago(9000), status: "used", why: "", note: "", item: it("Stellar Amulet", "星のアミュレット", 82, "全能力値 · スキルレベル"), nick: "kia", topicDay: "2026-12-04", reply: { text: "お題に使わせていただきました！", at: ago(8000) } },
+    { id: "pmx37b5bace7f", created: ago(9000), status: "used", why: "", note: "", item: it("Stellar Amulet", "星のアミュレット", 82, "全能力値 · スキルレベル"), nick: "kia", topicDay: topicDays().today, reply: { text: "お題に使わせていただきました！", at: ago(8000) } },
+    { id: "pmx37b5bace80", created: ago(1300), status: "used", why: "", note: "次のお題に", item: it("Emerald Ring", "エメラルドリング", 82, "雷耐性 · 最大ライフ"), nick: "tora", topicDay: topicDays().next, reply: null },
+    { id: "pmx37b5bace81", created: ago(2000), status: "ok", why: "", note: "", item: it("Ruby Ring", "ルビーリング", 82, "冷気耐性"), nick: "mono", reply: null },
+    { id: "pmx37b5bace82", created: ago(5000), status: "no", why: "運営が落としました", note: "", item: it("Iron Ring", "アイアンリング", 50, "筋力"), nick: null, reply: null },
+    { id: "pmx37b5bace83", created: ago(12000), status: "used", why: "", note: "", item: it("Amethyst Ring", "アメジストリング", 82, "混沌耐性"), nick: "ごめんね", topicDay: "2026-11-30", reply: null },
   ];
+}
+
+/** 今日のお題の日と次のお題の日 (日 D のお題は D の 16:00 JST に出る。作り物はいつも次のお題がある形 = scripts/admin/fake.mjs と同じ) */
+export function topicDays(t = now) {
+  const j = new Date(t + 9 * 3600e3);
+  const dayOf = (n: number) => new Date(Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate() + n)).toISOString().slice(0, 10);
+  return j.getUTCHours() < 16 ? { today: dayOf(-1), next: dayOf(0) } : { today: dayOf(0), next: dayOf(1) };
+}
+const startsAt = (day: string) => new Date(Date.parse(`${day}T16:00:00+09:00`)).toISOString();
+const aimsOf = (s: string) => s.split(" · ").map((ja, i) => ({ modId: `fake/t${i}`, tier: 1, ja }));
+
+export function fakeTopics(): { today: Topic; next: Topic } {
+  const d = topicDays();
+  return {
+    today: { id: `d${d.today}`, day: d.today, boxId: "pmx37b5bace7f", base: "Stellar Amulet", baseJa: "星のアミュレット", ilvl: 82, itemClass: "Amulet", aims: aimsOf("全能力値 · スキルレベル"), tries: 37, nick: "kia", note: "", startsAt: startsAt(d.today) },
+    next: { id: `d${d.next}`, day: d.next, boxId: "pmx37b5bace80", base: "Emerald Ring", baseJa: "エメラルドリング", ilvl: 82, itemClass: "Ring", aims: aimsOf("雷耐性 · 最大ライフ"), tries: 0, nick: "tora", note: "次のお題に", startsAt: startsAt(d.next) },
+  };
+}
+
+/** 週の予定 8 日分 (前の日から)。お題になった日は次のお題の日まで */
+export function fakePlan(): PlanRow[] {
+  const d = topicDays();
+  const j = new Date(now + 9 * 3600e3);
+  const BASES = [["Sapphire Ring", "サファイアリング"], ["Gold Ring", "ゴールドリング"], ["Leather Belt", "レザーベルト"], ["Stellar Amulet", "星のアミュレット"], ["Ruby Ring", "ルビーリング"], ["Topaz Ring", "トパーズリング"], ["Lapis Amulet", "ラピスアミュレット"], ["Heavy Belt", "ヘビーベルト"]];
+  return BASES.map(([base, baseJa], i) => {
+    const day = new Date(Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate() - 1 + i)).toISOString().slice(0, 10);
+    const topic = day <= d.next;
+    return {
+      day, week: "2026-W49", slot: (i % 3) + 1, itemClass: base.includes("Ring") ? "Ring" : base.includes("Belt") ? "Belt" : "Amulet", base, baseJa, ilvl: 82,
+      aims: [{ modId: `fake/p${i}a`, tier: 2, ja: "最大ライフ +(60-69)" }, { modId: `fake/p${i}b`, tier: 3, ja: "+(31-35)% の火耐性", ...(i === 4 ? { noFrac: 1 } : {}) }, ...(i % 2 ? [{ modId: `fake/p${i}c`, tier: 1, ja: "移動速度 (20-25)% 増加" }] : [])],
+      quality: i === 5 ? { tag: "attack", value: 20 } : null, pinned: i === 6, checked: 1, topic, editable: !topic,
+    };
+  });
 }
 
 const page = (title: string, body: string) =>

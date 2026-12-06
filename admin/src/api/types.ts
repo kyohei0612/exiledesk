@@ -88,6 +88,50 @@ export interface DailyCompare { name: string; what: string; summary: { key: stri
 export type ReplyStep = "put" | "txt" | "signal" | "verify";
 export interface ReplyResult { ok: boolean; steps: ReplyStep[]; stoppedAt?: ReplyStep; error?: string; pop?: boolean }
 
+/** お題 (GET /api/topics の 1 行)。日 D のお題は D の 16:00 JST に出る */
+export interface Topic {
+  id: string;
+  day: string;
+  boxId: string | null;
+  base: string;
+  baseJa: string | null;
+  ilvl: number;
+  itemClass: string | null;
+  aims: Aim[];
+  tries: number;
+  nick: string | null;
+  note: string;
+  startsAt: string;
+}
+/** next = 9:00 に置かれて 16:00 に出る物 (16:00〜翌 9:00 は null) */
+export interface TopicsRes { today: Topic | null; next: Topic | null; canChange: boolean; at: string | null }
+export type TopicMode = "pick" | "plan" | "reject";
+export interface TopicChangeRes { ok: boolean; logId: string; next: Topic | null; out: string }
+
+/** 見張り (GET /api/watch、Y-111) */
+export type WatchPart = "feedback" | "box" | "posts" | "topics";
+export type WatchOne = { sig: string; n: number | null; at: string | null; read: boolean } | { error: string };
+export type WatchRes = Partial<Record<WatchPart, WatchOne>> & { log: { last: string | null; at: string | null } };
+
+/** 週の予定 (GET /api/plan、D-80g)。今日の前の日から 14 日分。cols = false の間は書けない */
+export interface PlanAim extends Aim { noFrac?: boolean | number }
+export interface Quality { tag: string; value: number }
+export interface PlanRow {
+  day: string; week: string; slot: number; itemClass: string | null; base: string; baseJa: string | null; ilvl: number | null;
+  aims: PlanAim[] | null; quality: Quality | null; pinned: boolean; checked: number | null;
+  /** もうお題になった日 */
+  topic: boolean;
+  editable: boolean;
+}
+export interface PlanRes { cols: boolean | null; checker: boolean; rows: PlanRow[] }
+
+/** 止めるスイッチ (GET /api/switch、Y-116・U-37b)。local = 手元の maint.txt、live = 合図のサイトから読めた物 */
+export type SwPage = "sim" | "emu";
+export interface SwState { daily: boolean; pages: SwPage[]; cards: string[] }
+export interface Currency { id: string; ja: string }
+export interface SwitchRes { local: SwState; live: SwState | null; liveError: string | null; inSync: boolean | null; currencies: Currency[] }
+export interface SwitchSetRes { ok: boolean; logId: string; state: SwState; live: boolean }
+
 /** 8 秒の待ち列に積む中身 = 約束の POST の道と中身 */
 export interface QueueOp { path: string; body: Record<string, unknown> }
 export interface QueueRes { qid: string; at: string }

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
  * 上の帯 (44px) と、その下の帯: 出しの最中 (423、黄の縞) と読めなかった物 (state.errors と一覧の読みの失敗、赤)。
- * 一覧の読みが失敗しても前の中身は消さない (6b)。帯の「取り直し」は全部を読み直す。
+ * 一覧の読みが失敗しても前の中身は消さない (6b)。帯の「取り直し」は全部を読み直す。「最後に取った」は見張りの読みも入れる (Y-111)。
  */
 import { computed } from "vue";
 import { RefreshCw } from "lucide-vue-next";
 import Dec from "../Dec.vue";
 import { app, fmtTime, refreshAll, res, RES_JA } from "../../stores/app";
 import { isFake } from "../../api/client";
+import { live } from "../../stores/live";
 
 const loading = computed(() => app.stateLoading || Object.values(res).some((r) => r.loading.value));
 const usage = computed(() => app.state?.usage ?? null);
@@ -20,6 +21,9 @@ const errors = computed(() => {
   return [...new Set(out)];
 });
 const online = computed(() => !!app.state && !app.stateError);
+/** 最後に本番を読んだ時刻 = 取り直し (state.fetchedAt) と見張り (live.at) の新しい方 */
+const lastAt = computed(() => [app.state?.fetchedAt, live.at].filter(Boolean).map((x) => Date.parse(x!)).sort((a, b) => b - a)[0] ?? null);
+const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望は 2 分おき)、裏にある間は止める · 最後に見た ${live.checkedAt ? new Date(live.checkedAt).toLocaleTimeString("ja-JP") : "—"}${live.error ? ` · 失敗: ${live.error}` : ""}`);
 </script>
 
 <template>
@@ -37,7 +41,10 @@ const online = computed(() => !!app.state && !app.stateError);
       Workers {{ pct(usage.live + usage.web, usage.limit) }}%
     </span>
     <span class="status" :class="{ off: !online && !loading }"><Dec :text="online ? 'ONLINE' : loading ? 'LINKING' : 'OFFLINE'" :at="1250" /></span>
-    <span class="meta">最後に取った {{ fmtTime(app.state?.fetchedAt) }}</span>
+    <span class="pill watch" :class="{ off: !live.visible, err: !!live.error }" :title="watchTip" role="status">
+      <i :class="{ blink: live.busy }" />{{ !live.on ? "見張り 待ち" : live.visible ? "見張り中" : "見張り 休み (裏)" }}
+    </span>
+    <span class="meta" :title="watchTip">最後に取った {{ fmtTime(lastAt) }}</span>
     <button class="btn sm" :disabled="loading" @click="refreshAll()">
       <RefreshCw :size="12" :class="{ 'animate-spin': loading }" />取り直し
     </button>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * 真ん中のクラフト箱の 1 件 (D-20d の手だけ): wait = メモ・狙いを直す・落とす / ok = メモ・落とす (狙いを直すと wait に戻る) /
- * no = 戻す (wait へ) / used = 見るだけ。消す = no + 訳の頭「消した」(赤の窓・訳が要る)。落とすは訳が要り、8 秒の「元に戻す」を通る。
+ * 箱のページの右の 1 件 (D-20d の手だけ): wait = メモ・狙いを直す・落とす / ok = メモ・落とす (狙いを直すと wait に戻る) /
+ * no = 戻す (wait へ) / used = 見るだけ。消す = no + 訳の頭「消した」。落とす・消すは訳を書かなくてよく (空なら「運営が落としました」/「消した」)、
+ * 確かめの窓は出さず 8 秒の「元に戻す」だけ (オーナー 12-06「一々コメントしなくても消したい」)。
  * 狙いを直す = 付いている狙いから外す物を選ぶ (足すのはエミュの画面から。1 つは残す)。抽選の前後 (15:30〜16:10) は書く手を止める。直している欄は黄の枠、離れる時は確かめる。投稿者への返事は要望と同じ欄。
  */
 import { computed, ref, watch } from "vue";
@@ -27,7 +28,6 @@ const note = ref("");
 const keep = ref<boolean[]>([]);
 const why = ref("");
 const edit = ref<"" | "note" | "aims">("");
-const need = ref(false);
 const resetAims = () => { keep.value = b.value.item.aims.map(() => true); };
 watch(() => props.item.id, () => { note.value = b.value.note; resetAims(); why.value = ""; edit.value = ""; }, { immediate: true });
 watch(() => [props.item.note, props.item.item.aims], () => { if (!editing.value) { note.value = b.value.note; resetAims(); } });
@@ -80,24 +80,17 @@ function resetEdit() { note.value = b.value.note; resetAims(); edit.value = ""; 
 function drop() {
   if (!writable.value || !live.value) return;
   const w = why.value.trim();
-  if (!w) { need.value = false; requestAnimationFrame(() => (need.value = true)); whyEl.value?.focus(); say("落とす訳を書いてください (投稿者の画面に出ます)", "err"); return; }
-  void act8(`箱を落とした (${w}): ${b.value.item.baseJa}`, { k: "box", id: b.value.id }, { path: `/api/box/${b.value.id}`, body: { act: "drop", why: w } }, reload);
+  void act8(`箱を落とした${w ? ` (${w})` : ""}: ${b.value.item.baseJa}`, { k: "box", id: b.value.id }, { path: `/api/box/${b.value.id}`, body: { act: "drop", ...(w ? { why: w } : {}) } }, reload);
 }
 function restore() {
   if (!writable.value || b.value.status !== "no") return;
   void act8(`箱を戻した (no → wait): ${b.value.item.baseJa}`, { k: "box", id: b.value.id }, { path: `/api/box/${b.value.id}`, body: { act: "restore" } }, reload);
 }
-async function del() {
-  if (!writable.value || b.value.status === "used") return;
-  const r = await ask({
-    title: "この投稿を消しますか",
-    where: [target.value, "行は消さず、状態を no にして訳の頭に「消した」を付けます (記録から戻せます)"],
-    diff: [{ sign: "-", text: `状態: ${b.value.status}${b.value.why ? ` (${b.value.why})` : ""}` }, { sign: "+", text: "状態: no (消した: <訳>)" }],
-    okLabel: "消す",
-    danger: true,
-    reason: { label: "消す訳", placeholder: "例: 同じ人の重複の投稿" },
-  });
-  if (r.ok) await post({ act: "delete", why: r.reason }, "消しました (no)");
+/** 消す = no + 訳の頭「消した」(行は消さない。8 秒の間は元に戻せ、後は記録から戻せる) */
+function del() {
+  if (!writable.value || b.value.status === "used" || b.value.status === "no") return;
+  const w = why.value.trim();
+  void act8(`箱を消した${w ? ` (${w})` : ""}: ${b.value.item.baseJa}`, { k: "box", id: b.value.id }, { path: `/api/box/${b.value.id}`, body: { act: "delete", ...(w ? { why: w } : {}) } }, reload, true); // サーバーの待ち列は delete を受けないので画面の中で 8 秒持つ
 }
 
 useViewKeys(
@@ -118,7 +111,7 @@ useViewKeys(
     <b>狙い</b><dd>{{ aimText(b.item.aims) }}</dd>
     <b>投稿者のメモ</b><dd class="whitespace-pre-wrap">{{ b.note || "なし" }}</dd>
     <template v-if="b.why"><b>訳</b><dd>{{ b.why }}</dd></template>
-    <template v-if="b.topicDay"><b>お題に出た日</b><dd>{{ b.topicDay }} (直してもお題は変わりません。差し替えは台本 D-59 の --after)</dd></template>
+    <template v-if="b.topicDay"><b>お題に出た日</b><dd>{{ b.topicDay }} (直してもお題は変わりません。出る前の次のお題は上の「お題を変える」から)</dd></template>
   </dl>
   <div class="lot" :class="{ on: lotteryHold }" style="--i: 4">
     <template v-if="lotteryHold"><b>15:30〜16:10</b> 抽選の前後なので、書く手を止めています (あと {{ lotLeft }})</template>
@@ -142,11 +135,11 @@ useViewKeys(
     <template v-if="live">
       <button class="btn" :disabled="!writable" @click="edit = 'note'"><NotebookPen :size="14" />メモ</button>
       <button class="btn" :disabled="!writable" @click="edit = 'aims'"><Target :size="14" />狙いを直す</button>
-      <input ref="whyEl" v-model="why" class="field sm !w-60" :class="{ need }" placeholder="落とす訳 (投稿者に出ます)" :disabled="!writable" @keydown.enter="drop" />
-      <button class="btn" :disabled="!writable || !why.trim()" :title="why.trim() ? '8 秒の間は元に戻せます' : '訳を書くと押せます'" @click="drop"><ArchiveX :size="14" />落とす <span class="kbd">x</span></button>
+      <input ref="whyEl" v-model="why" class="field sm !w-60" placeholder="訳 (任意・投稿者に出ます)" :disabled="!writable" @keydown.enter="drop" />
+      <button class="btn" :disabled="!writable" :title="'8 秒の間は元に戻せます。訳が空なら「運営が落としました」'" @click="drop"><ArchiveX :size="14" />落とす <span class="kbd">x</span></button>
     </template>
     <button v-if="b.status === 'no'" class="btn" :disabled="!writable" @click="restore"><RotateCcw :size="14" />戻す (wait へ)</button>
-    <button v-if="b.status !== 'used'" class="btn btn-danger ml-auto" :disabled="!writable" @click="del"><Trash2 :size="14" />消す…</button>
+    <button v-if="live" class="btn btn-danger ml-auto" :disabled="!writable" :title="'8 秒の間は元に戻せます。訳が空なら「消した」'" @click="del"><Trash2 :size="14" />消す</button>
   </div>
 
   <ReplyBox ref="replyBox" kind="box" :id="b.id" :reply="b.reply" version="" :disabled="busy" style="--i: 7" @placed="reload" />

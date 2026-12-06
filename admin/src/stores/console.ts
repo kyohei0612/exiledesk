@@ -1,73 +1,58 @@
 /**
- * 操作盤の真ん中 (案 ③): 手の要る物を 1 列 (要望 → 箱 → 記事) に並べ、今の 1 件を真ん中に出す。
- *   item  = 要望・箱・記事の 1 件 (列の中の物か、計器や探すから開いた列の外の物)
- *   list  = 1 つの種類の全部 (保留・済み・お題に出た物なども、ここから開く)
- *   log   = 記録 (戻す・続きから)   daily = デイリーの比べ (読むだけ)
- * 済ませた物 (返事を置いた・8 秒の待ちに入れた) は列から抜け、同じ位置の次の 1 件へ移る。
+ * 画面の組み (オーナー 12-06「開いたらできる管理をまず選択させてそれ以外を今のアプリみたいに上のタブで」):
+ *   home = 入口 (大きなカードで 要望・バグ / クラフト箱 / 記事 / 記録 を選ぶ)
+ *   req・box・plan・post・log・switch = その 1 つの管理だけのページ (左に一覧・右に 1 件)。ほかへは上のタブ (0 = 入口、1〜6)。
+ * ページごとに「今の 1 件」(con.sel) を持つ。済ませた物 (返事を置いた・8 秒の待ちに入れた) は見る待ちから抜け、同じ位置の次の 1 件へ移る。
+ * 見張り (live.ts) の読み直しでは今の 1 件を勝手に替えない。
  */
-import { computed, reactive, watch } from "vue";
+import { computed, reactive, watch, type ComputedRef } from "vue";
 import type { QueueOp } from "../api/types";
 import { editing, res } from "./app";
 import { askLeave } from "./confirm";
 import { enqueue, pending, queueHooks } from "./queue";
+import { forget, live } from "./live";
 
 export type Kind = "req" | "box" | "post";
-export type Mode = "item" | "list" | "log" | "daily";
+export type Page = "home" | Kind | "plan" | "log" | "switch";
 export interface QItem { k: Kind; id: string }
 
-export const KIND_EN: Record<Kind, string> = { req: "REQ", box: "BOX", post: "POST" };
+/** 1〜6 のキーとタブの並び */
+export const PAGES = ["req", "box", "plan", "post", "log", "switch"] as const;
+export const PAGE_JA: Record<Page, string> = { home: "入口", req: "要望・バグ", box: "クラフト箱", plan: "お題の予定", post: "記事", log: "記録", switch: "スイッチ" };
+export const PAGE_EN: Record<Page, string> = { home: "HOME", req: "REQ", box: "BOX", plan: "PLAN", post: "POST", log: "LOG", switch: "SWITCH" };
 export const KIND_JA: Record<Kind, string> = { req: "要望", box: "クラフト箱", post: "人の記事" };
 const KEY_PRE: Record<Kind, string> = { req: "fb", box: "box", post: "post" };
 export const keyOf = (x: QItem) => `${KEY_PRE[x.k]}:${x.id}`;
 const kindOfPre: Record<string, Kind> = { fb: "req", box: "box", post: "post" };
 
 export const con = reactive({
-  mode: "item" as Mode,
-  cur: null as QItem | null,
-  /** 計器・探すから開いた列の外の 1 件 (列が変わっても動かさない) */
-  pinned: false,
-  listKind: "req" as Kind,
-  /** 記事の前後を並べる間だけ真ん中を広げる */
+  page: "home" as Page,
+  /** ページごとの今の 1 件 */
+  sel: { req: null, box: null, post: null } as Record<Kind, string | null>,
+  /** 箱のページの右 = 1 件 か お題を変える */
+  boxView: "item" as "item" | "topic",
+  /** 記録のページ = 記録 か デイリーの比べ */
+  logView: "log" as "log" | "daily",
+  /** 記事の前後を並べる間だけ一覧を細く */
   wide: false,
   logId: null as string | null,
+  /** お題の予定のページの今の日 */
+  planDay: null as string | null,
   dailyName: null as string | null,
-  /** 計器から真ん中へ走る線の光 (数が変わるたびに 1 回) */
+  /** 畳み (済み・落とした など)。最初は閉じる */
+  fold: { req: false, box: false, post: false } as Record<Kind, boolean>,
+  /** ページが替わるたびに 1 回 (光の線) */
   pulse: 0,
 });
 
-/** 8 秒の待ちに入れた・送った直後の物 (読み直すまで列から外しておく) */
+/** 8 秒の待ちに入れた・送った直後の物 (読み直すまで見る待ちから外しておく) */
 const gone = reactive(new Set<string>());
-const away = (key: string) => gone.has(key) || pending.some((p) => p.key === key);
+export const away = (key: string) => gone.has(key) || pending.some((p) => p.keys.includes(key));
 
 export const qReq = computed(() => (res.feedback.data.value ?? []).filter((f) => !f.reply && !f.done && !f.hold && !away(`fb:${f.id}`)));
 export const qBox = computed(() => (res.box.data.value ?? []).filter((b) => b.status === "wait" && !away(`box:${b.id}`)));
 export const qPost = computed(() => (res.posts.data.value ?? []).filter((p) => p.status !== "deleted" && (p.status === "pending" || !!p.re_pending) && !away(`post:${p.id}`)));
-export const Q = computed<QItem[]>(() => [
-  ...qReq.value.map((f) => ({ k: "req" as const, id: f.id })),
-  ...qBox.value.map((b) => ({ k: "box" as const, id: b.id })),
-  ...qPost.value.map((p) => ({ k: "post" as const, id: p.id })),
-]);
 export const loaded = computed(() => !!res.feedback.data.value && !!res.box.data.value && !!res.posts.data.value);
-
-const same = (a: QItem | null, b: QItem | null) => !!a && !!b && a.k === b.k && a.id === b.id;
-export const qIndex = computed(() => Q.value.findIndex((x) => same(x, con.cur)));
-/** 今の種類の中の位置 (1 から) と数 */
-export const kindPos = computed(() => {
-  const c = con.cur;
-  if (!c) return { pos: 0, n: 0 };
-  const same = Q.value.filter((x) => x.k === c.k);
-  return { pos: same.findIndex((x) => x.id === c.id) + 1, n: same.length };
-});
-
-let lastIdx = 0;
-watch(qIndex, (i) => { if (i >= 0) lastIdx = i; });
-watch(Q, (list) => {
-  if (con.cur && list.some((x) => same(x, con.cur))) return;
-  if (con.cur && con.pinned) return;
-  const x = list[Math.min(lastIdx, list.length - 1)] ?? null;
-  con.cur = x;
-  con.pinned = false;
-}, { immediate: true });
 
 /** 直している欄を捨ててよいか (無ければそのまま true) */
 export async function leaveOk(): Promise<boolean> {
@@ -77,68 +62,82 @@ export async function leaveOk(): Promise<boolean> {
   return true;
 }
 
-export async function open(x: QItem, pinned = !Q.value.some((y) => same(y, x))) {
-  if (con.mode === "item" && same(con.cur, x)) return;
+/** その 1 件をそのページの右に出す (探す・記録・一覧の行から) */
+export async function open(x: QItem) {
+  if (con.page === x.k && con.sel[x.k] === x.id && (x.k !== "box" || con.boxView === "item")) return;
   if (!(await leaveOk())) return;
-  con.mode = "item";
-  con.cur = x;
-  con.pinned = pinned;
-  con.pulse++;
+  if (con.page !== x.k) con.pulse++;
+  con.page = x.k;
+  con.sel[x.k] = x.id;
+  if (x.k === "box") con.boxView = "item";
+  forget(keyOf(x));
 }
 
-/** j / k: 列の中を次・前へ (端は回る)。列の外の物を見ている時は、離れた位置から */
-export async function step(d: 1 | -1) {
-  const list = Q.value;
-  if (!list.length) return;
-  let i = qIndex.value;
-  if (i < 0) i = d > 0 ? lastIdx - 1 : lastIdx;
-  const x = list[(i + d + list.length) % list.length];
-  await open(x, false);
-}
-
-/** 1〜3 = その種類の列の頭 (無ければその種類の全部) / 4 = 記録 */
-export async function goKind(k: Kind | "log") {
+export async function goPage(p: Page) {
+  if (con.page === p) return;
   if (!(await leaveOk())) return;
+  con.page = p;
   con.pulse++;
-  if (k === "log") { con.mode = "log"; return; }
-  const x = Q.value.find((y) => y.k === k);
-  if (x) { if (con.mode === "item" && con.cur?.k === k) { con.mode = "item"; return; } con.mode = "item"; con.cur = x; con.pinned = false; return; }
-  con.mode = "list";
-  con.listKind = k;
 }
-export async function goList(k: Kind) {
+export async function goTopic() {
   if (!(await leaveOk())) return;
-  con.mode = "list"; con.listKind = k; con.pulse++;
+  if (con.page !== "box") con.pulse++;
+  con.page = "box";
+  con.boxView = "topic";
+  forget("topic");
 }
 export async function goDaily(name?: string) {
   if (!(await leaveOk())) return;
-  con.mode = "daily"; if (name) con.dailyName = name; con.pulse++;
+  con.page = "log"; con.logView = "daily"; if (name) con.dailyName = name; con.pulse++;
 }
 export async function goLog(id?: string) {
   if (!(await leaveOk())) return;
-  con.mode = "log"; if (id) con.logId = id; con.pulse++;
+  con.page = "log"; con.logView = "log"; if (id) con.logId = id; con.pulse++;
 }
-/** Esc (欄の外): 記録・比べ・一覧から今の 1 件へ戻る */
+/** Esc (欄の外・選びが無い時): お題を変える → 箱の 1 件 / デイリーの比べ → 記録 */
 export async function back() {
-  if (con.mode === "item") return;
-  if (!(await leaveOk())) return;
-  con.mode = "item";
-  if (!con.cur) con.cur = Q.value[0] ?? null;
+  if (con.page === "box" && con.boxView === "topic") { if (await leaveOk()) con.boxView = "item"; return; }
+  if (con.page === "log" && con.logView === "daily") con.logView = "log";
 }
 
-/** 今の計器 (線を光らせる・LIVE の印) */
-export const liveGauge = computed<Kind | "log">(() => (con.mode === "log" || con.mode === "daily" ? "log" : con.mode === "list" ? con.listKind : con.cur?.k ?? "req"));
+/**
+ * 一覧の今の 1 件を見る待ちに合わせる: 今の 1 件が自分の手で見る待ちから抜けたら、同じ位置の次へ。
+ * 見張りの読み直しで抜けた時は動かさない (勝手に替えない)。今の 1 件が無い・消えた時は見る待ちの頭 (無ければ一覧の頭)。
+ */
+export function followTodo(k: Kind, todo: ComputedRef<string[]>, all: ComputedRef<string[]>) {
+  watch(todo, (now, before) => {
+    const cur = con.sel[k];
+    if (!cur || (all.value.length && !all.value.includes(cur))) { con.sel[k] = now[0] ?? all.value[0] ?? null; return; }
+    if (before?.includes(cur) && !now.includes(cur) && !live.reloading) {
+      const i = before.indexOf(cur);
+      if (now.length) con.sel[k] = now[Math.min(i, now.length - 1)];
+    }
+  }, { immediate: true });
+}
 
-/** 8 秒の待ちに入れる (済み・保留・落とす・隠す)。入れたらその 1 件は列から抜け、次の 1 件へ */
-export async function act8(label: string, x: QItem, op: QueueOp, reload: () => Promise<unknown>) {
-  const key = keyOf(x);
-  const ok = await enqueue(label, key, op, () => { void reload().finally(() => gone.delete(key)); });
-  if (ok) gone.add(key);
+/** j / k: 並んだ行の次・前へ (端は止まる) */
+export async function stepIn(k: Kind, ids: string[], d: 1 | -1) {
+  if (!ids.length) return;
+  const i = ids.indexOf(con.sel[k] ?? "");
+  const id = ids[i < 0 ? 0 : Math.max(0, Math.min(ids.length - 1, i + d))];
+  await open({ k, id });
+}
+
+/** 8 秒の待ちに入れる (済み・保留・落とす・隠す)。入れたらその 1 件は見る待ちから抜ける */
+export async function act8(label: string, x: QItem, op: QueueOp, reload: () => Promise<unknown>, local = false) {
+  return act8Many(label, [x], op, reload, local);
+}
+/** まとめて 8 秒の待ちに入れる (要望のまとめて済み) */
+export async function act8Many(label: string, xs: QItem[], op: QueueOp, reload: () => Promise<unknown>, local = false) {
+  const keys = xs.map(keyOf);
+  const ok = await enqueue(label, keys, op, () => { void reload().finally(() => keys.forEach((k) => gone.delete(k))); }, local);
+  if (ok) keys.forEach((k) => gone.add(k));
   return ok;
 }
-queueHooks.undone = (key) => {
-  gone.delete(key);
-  const [pre, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
-  const k = kindOfPre[pre];
-  if (k) void open({ k, id }, false);
+queueHooks.undone = (keys) => {
+  keys.forEach((k) => gone.delete(k));
+  if (keys.length !== 1) return;
+  const key = keys[0];
+  const k = kindOfPre[key.slice(0, key.indexOf(":"))];
+  if (k) void open({ k, id: key.slice(key.indexOf(":") + 1) });
 };

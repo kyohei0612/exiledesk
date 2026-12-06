@@ -2,7 +2,7 @@
 import { computed, reactive, ref, shallowRef, type Ref } from "vue";
 import { useNow } from "@vueuse/core";
 import { api } from "../api/client";
-import type { AppState, BoxEntry, DailyFile, Feedback, LogEntry, Post } from "../api/types";
+import type { AppState, BoxEntry, DailyFile, Feedback, LogEntry, PlanRes, Post, SwitchRes, TopicsRes } from "../api/types";
 
 export const app = reactive({
   state: null as AppState | null,
@@ -13,20 +13,20 @@ export const app = reactive({
 });
 
 /** 1 つの一覧の読み。失敗しても前の中身は消さない (6b「一覧は消さない」) */
-export interface Resource<T> {
-  data: Ref<T[] | null>;
+export interface Resource<D> {
+  data: Ref<D | null>;
   loading: Ref<boolean>;
   error: Ref<string>;
   load: (refresh?: boolean) => Promise<void>;
 }
-function resource<T>(path: string): Resource<T> {
-  const data = shallowRef<T[] | null>(null);
+function resource<D>(path: string): Resource<D> {
+  const data = shallowRef<D | null>(null);
   const loading = ref(false);
   const error = ref("");
   async function load(refresh = false) {
     loading.value = true;
     try {
-      data.value = await api.get<T[]>(refresh ? `${path}?refresh=1` : path);
+      data.value = await api.get<D>(refresh ? `${path}?refresh=1` : path);
       error.value = "";
     } catch (e) {
       error.value = (e as Error).message;
@@ -38,13 +38,16 @@ function resource<T>(path: string): Resource<T> {
 }
 
 export const res = {
-  feedback: resource<Feedback>("/api/feedback"),
-  box: resource<BoxEntry>("/api/box"),
-  posts: resource<Post>("/api/posts"),
-  log: resource<LogEntry>("/api/log"),
-  daily: resource<DailyFile>("/api/daily-compare"),
+  feedback: resource<Feedback[]>("/api/feedback"),
+  box: resource<BoxEntry[]>("/api/box"),
+  posts: resource<Post[]>("/api/posts"),
+  log: resource<LogEntry[]>("/api/log"),
+  daily: resource<DailyFile[]>("/api/daily-compare"),
+  topics: resource<TopicsRes>("/api/topics"),
+  sw: resource<SwitchRes>("/api/switch"),
+  plan: resource<PlanRes>("/api/plan"),
 };
-export const RES_JA: Record<keyof typeof res, string> = { feedback: "要望", box: "クラフト箱", posts: "人の記事", log: "記録", daily: "デイリーの控え" };
+export const RES_JA: Record<keyof typeof res, string> = { feedback: "要望", box: "クラフト箱", posts: "人の記事", log: "記録", daily: "デイリーの控え", topics: "お題", sw: "スイッチ", plan: "お題の予定" };
 
 export async function loadState(refresh = false) {
   app.stateLoading = true;

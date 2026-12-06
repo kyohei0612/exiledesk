@@ -17,4 +17,6 @@ export function quietReply(l: LogEntry): boolean {
   const a = typeof l.after === "string" ? (() => { try { return JSON.parse(l.after as string); } catch { return null; } })() : l.after;
   return !!a && typeof a === "object" && (a as { pop?: unknown }).pop === false;
 }
-export const KIND_LOG_JA: Record<string, string> = { reply: "返事", box: "クラフト箱", post: "記事" };
+export const KIND_LOG_JA: Record<string, string> = { reply: "返事", box: "クラフト箱", post: "記事", done: "まとめて済み", topic: "お題", switch: "スイッチ" };
+/** 戻すのに台本・置き直しを回す (時間がかかる) 記録 */
+export const SLOW_UNDO: Record<string, string> = { topic: "お題を前の品で組み直しています (数十秒〜数分)", switch: "スイッチを前の形で置き直しています (10〜30 秒)" };

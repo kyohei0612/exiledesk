@@ -7,8 +7,8 @@ import { computed, onMounted, ref, watch } from "vue";
 import { Check, CircleAlert, Info, Pause, Undo2 } from "lucide-vue-next";
 import Dec from "../Dec.vue";
 import { app, refreshAll, res } from "../../stores/app";
-import { con, goDaily, goKind, open, type QItem } from "../../stores/console";
-import { ui } from "../../stores/keys";
+import { con, goDaily, goPage, goTopic, open, PAGE_JA, PAGES, type QItem } from "../../stores/console";
+import { hasKey, keyHelp, runKey, ui, type KeyName } from "../../stores/keys";
 import { notice } from "../../stores/notice";
 import { cancel, DELAY, pause, pending, undoLast } from "../../stores/queue";
 import { aimText } from "../../views/labels";
@@ -20,20 +20,20 @@ const focused = ref(false);
 const input = ref<HTMLInputElement | null>(null);
 onMounted(() => { ui.cmdEl = input.value; });
 
-const kind = computed(() => (con.mode === "item" ? con.cur?.k : null));
-const key = (k: "e" | "h" | "x" | "r" | "submit") => () => ui.keys[k]?.();
+const page = computed(() => con.page);
+const key = (k: KeyName) => () => void runKey(k);
 const actions = computed<Cmd[]>(() => {
   const a: Cmd[] = [];
-  if (kind.value === "req") a.push({ id: "put", label: "返事を置く", hint: "Ctrl+Enter", run: key("submit"), group: "手" }, { id: "done", label: "済みにする (返事なし)", hint: "e", run: key("e"), group: "手" }, { id: "hold", label: "保留", hint: "h", run: key("h"), group: "手" }, { id: "reply", label: "返事の欄へ", hint: "r", run: key("r"), group: "手" });
-  if (kind.value === "box") a.push({ id: "bput", label: "投稿者へ返事を置く", hint: "Ctrl+Enter", run: key("submit"), group: "手" }, { id: "drop", label: "箱を落とす (訳が要る)", hint: "x", run: key("x"), group: "手" });
-  if (kind.value === "post") a.push({ id: "pub", label: "記事を出す", hint: "e", run: key("e"), group: "手" }, { id: "hide", label: "記事を隠す", hint: "x", run: key("x"), group: "手" });
+  void ui.layers.length; // 手の層が替わったら作り直す
+  if (page.value === "req") a.push({ id: "put", label: "返事を置く", hint: "Ctrl+Enter", run: key("submit"), group: "手" }, { id: "done", label: "済みにする (選んだ物があればまとめて)", hint: "e", run: key("e"), group: "手" }, { id: "sel", label: "全部を選ぶ", hint: "Ctrl+A", run: key("selAll"), group: "手" }, { id: "hold", label: "保留", hint: "h", run: key("h"), group: "手" }, { id: "reply", label: "返事の欄へ", hint: "r", run: key("r"), group: "手" });
+  if (page.value === "box" && hasKey("x")) a.push({ id: "bput", label: "投稿者へ返事を置く", hint: "Ctrl+Enter", run: key("submit"), group: "手" }, { id: "drop", label: "箱を落とす (訳は任意)", hint: "x", run: key("x"), group: "手" });
+  if (page.value === "box" || page.value === "home") a.push({ id: "topic", label: "次のお題を変える", hint: "箱", run: () => void goTopic(), group: "手" });
+  if (page.value === "post") a.push({ id: "pub", label: "記事を出す", hint: "e", run: key("e"), group: "手" }, { id: "hide", label: "記事を隠す", hint: "x", run: key("x"), group: "手" });
   if (pending.length) a.push({ id: "undo", label: "8 秒の待ちを元に戻す", hint: "z", run: () => void undoLast(), group: "手" });
   a.push({ id: "refresh", label: "取り直し (全部)", hint: "読む", run: () => void refreshAll(), group: "手" });
   a.push(
-    { id: "g1", label: "要望へ", hint: "1", run: () => void goKind("req"), group: "移る" },
-    { id: "g2", label: "クラフト箱へ", hint: "2", run: () => void goKind("box"), group: "移る" },
-    { id: "g3", label: "人の記事へ", hint: "3", run: () => void goKind("post"), group: "移る" },
-    { id: "g4", label: "記録へ", hint: "4", run: () => void goKind("log"), group: "移る" },
+    { id: "g0", label: "入口へ", hint: "0", run: () => void goPage("home"), group: "移る" },
+    ...PAGES.map((p, i) => ({ id: `g${i + 1}`, label: `${PAGE_JA[p]}へ`, hint: String(i + 1), run: () => void goPage(p), group: "移る" as const })),
     { id: "gd", label: "デイリーの比べへ", hint: "読むだけ", run: () => void goDaily(), group: "移る" },
     { id: "d1", label: "D1 のダッシュボードを開く", hint: "別の窓", run: () => window.open(app.state?.links.d1Dashboard ?? "https://dash.cloudflare.com/", "_blank", "noopener"), group: "移る" },
   );
@@ -67,7 +67,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 const top = computed(() => pending[pending.length - 1] ?? null);
-const hints = computed<[string, string][]>(() => [...(ui.keys.j ? [] : [["j k", "次・前"] as [string, string]]), ["1〜4", "計器"], ...ui.help, ["Esc", con.mode === "item" ? "やめる" : "戻る"]]);
+const hints = computed<[string, string][]>(() => [["0", "入口"], ["1〜6", "タブ"], ...keyHelp.value, ...(keyHelp.value.some(([k]) => k === "Esc") ? [] : [["Esc", "やめる"] as [string, string]])]);
 </script>
 
 <template>
@@ -78,7 +78,7 @@ const hints = computed<[string, string][]>(() => [...(ui.keys.j ? [] : [["j k", 
       <input
         ref="input"
         v-model="query"
-        placeholder="命令・探す — 返事を置く / 箱を落とす / 記事を出す / id や題"
+        placeholder="命令・探す — 返事を置く / 箱を落とす / お題を変える / id や題"
         aria-label="命令の行"
         @focus="focused = true"
         @blur="focused = false"

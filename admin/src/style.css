@@ -2,6 +2,7 @@
 @import "./theme/theme.css";
 @import "./theme/console.css";
 @import "./theme/boot.css";
+@import "./theme/shell.css";
 
 /* Tailwind の色の名前を theme の変数につなぐ (案の差し替えは theme.css だけ) */
 @theme inline {

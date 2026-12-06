@@ -13,7 +13,7 @@ import { ask, lines } from "../../stores/confirm";
 import { con, open, type Kind } from "../../stores/console";
 import { useViewKeys } from "../../stores/keys";
 import { say } from "../../stores/notice";
-import { KIND_LOG_JA, logLabel, quietReply, targetId } from "../console/logfmt";
+import { KIND_LOG_JA, logLabel, quietReply, SLOW_UNDO, targetId } from "../console/logfmt";
 
 const kind = ref("all");
 const all = computed(() => res.log.data.value ?? []);
@@ -42,17 +42,20 @@ const origin = computed<{ k: Kind; id: string } | null>(() => {
 
 async function undo() {
   const l = sel.value;
-  if (!l || !canWrite.value) return;
+  if (!l || !canWrite.value || busy.value) return;
   const r = await ask({
     title: "この記録を戻しますか (前の値を書き戻す)",
     where: [l.target, `記録 ${l.id} · ${logLabel(l)}`],
     diff: [...lines("-", "今: ", l.after), ...lines("+", "戻す: ", l.before)],
     okLabel: "戻す",
-    note: "戻したことも記録に 1 行残ります。記事の「出す」を戻すのは「隠す」になります。",
+    note: SLOW_UNDO[l.kind] ? `${SLOW_UNDO[l.kind]}。戻したことも記録に 1 行残ります。` : "戻したことも記録に 1 行残ります。記事の「出す」を戻すのは「隠す」になります。",
   });
   if (!r.ok) return;
+  busy.value = true;
+  if (SLOW_UNDO[l.kind]) say(`${SLOW_UNDO[l.kind]}…`, "info", l.id);
   try { await api.post(`/api/log/${l.id}/undo`); say("記録の 1 行を戻しました", "ok", l.id); void refreshAll(false); }
   catch (e) { say((e as Error).message, "err"); }
+  finally { busy.value = false; }
 }
 async function resume() {
   const o = origin.value;
@@ -108,7 +111,7 @@ useViewKeys({ j: () => move(1), k: () => move(-1), submit: () => (sel.value?.sta
       <pre class="mb-3 whitespace-pre-wrap break-words border border-line bg-[var(--ui-well)] px-3 py-2 font-mono text-[13px]"><span class="text-err">- {{ full(sel.before) }}</span>
 <span class="text-ok">+ {{ full(sel.after) }}</span></pre>
       <div class="acts">
-        <button v-if="sel.state === 'ok'" class="btn btn-main" :disabled="!canWrite" @click="undo"><RotateCcw :size="14" />戻す…</button>
+        <button v-if="sel.state === 'ok'" class="btn btn-main" :disabled="!canWrite || busy" @click="undo"><RotateCcw :size="14" :class="{ spin: busy }" />{{ busy ? "戻しています…" : "戻す…" }}</button>
         <button v-else-if="sel.kind === 'reply' && origin" class="btn btn-main" :disabled="!canWrite || busy" @click="resume"><Play :size="14" />続きから</button>
         <button v-if="origin" class="btn" @click="open(origin)"><SquareArrowOutUpRight :size="14" />元の 1 件を開く</button>
         <span v-if="sel.state !== 'ok' && sel.kind !== 'reply'" class="text-xs text-ink-2">止まった行は元の 1 件からやり直します</span>

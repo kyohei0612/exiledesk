@@ -63,7 +63,7 @@ function onKey(e: KeyboardEvent) {
               <span class="lab mb-1 block">{{ req.reason.label }} (要る)</span>
               <input ref="reasonEl" v-model="reason" class="field" :placeholder="req.reason.placeholder" />
             </label>
-            <p class="mb-4 text-xs text-ink-2">{{ req.note ?? "記録に 1 行残ります。間違えた時は右下の記録 (4) から戻せます (戻すのも確かめの窓を通ります)。" }}</p>
+            <p class="mb-4 text-xs text-ink-2">{{ req.note ?? "記録に 1 行残ります。間違えた時は記録のタブ (5) から戻せます (戻すのも確かめの窓を通ります)。" }}</p>
             <div class="flex items-center justify-end gap-2">
               <span v-if="req.reason && !canOk" class="mr-auto text-xs text-warn">訳を書くと押せます</span>
               <button ref="cancelBtn" class="btn" @click="settle({ ok: false })">やめる (Esc)</button>

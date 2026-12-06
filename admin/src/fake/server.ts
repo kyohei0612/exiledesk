@@ -1,13 +1,22 @@
 /**
  * 作り物のサーバー (画面だけで動かす用)。約束の口を全部メモリの中で答える。書くとメモリの中だけ変わる。
  * URL の切り替え: ?fake&releasing = 出しの最中 / ?fake&lottery = 抽選の前後 (サーバーの今を JST 15:45 に) / ?fake&fail = 返事の 2 段目で止まる /
- * ?fake&slow = 読みを 1.2 秒遅らせる / ?fake&error = 要望の読みが 1 回失敗 / ?fake&broken = 状態に「読めなかった物」(state.errors) / ?fake&usage = Workers の回数
+ * ?fake&slow = 読みを 1.2 秒遅らせる / ?fake&error = 要望の読みが 1 回失敗 / ?fake&broken = 状態に「読めなかった物」(state.errors) / ?fake&usage = Workers の回数 /
+ * ?fake&arrive=<ms> = 開いてから届く箱の投稿と要望 (見張りの見本。既定 40 秒、0 で届かない) / ?fake&nonext = 次のお題がまだ無い (16:00〜翌 9:00) /
+ * ?fake&nocols = 予定の表に品質の列がまだ無い / ?fake&livebad = スイッチのサイトが読めない / ?fake&watchms=<ms> = 見張りの間隔 (live.ts)
  */
-import type { Feedback, LogEntry, PostFull, QueueOp, ReplyStep } from "../api/types";
-import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePosts } from "./data";
+import type { Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyStep, SwState, Topic } from "../api/types";
+import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePlan, fakePosts, fakeTopics } from "./data";
+import { FAKE_CURRENCIES } from "./currencies";
 
 const q = new URLSearchParams(location.search);
-const db = { feedback: fakeFeedback(), box: fakeBox(), posts: fakePosts(), log: fakeLog() };
+const topics0 = fakeTopics();
+const db = {
+  feedback: fakeFeedback(), box: fakeBox(), posts: fakePosts(), log: fakeLog(),
+  topics: { today: topics0.today as Topic | null, next: (q.has("nonext") ? null : topics0.next) as Topic | null },
+  plan: fakePlan() as PlanRow[],
+  sw: { daily: false, pages: [], cards: ["omenofwhittling"] } as SwState,
+};
 let fetchedAt = new Date().toISOString();
 let failOnce = q.has("fail");
 let errorOnce = q.has("error");
@@ -18,9 +27,12 @@ interface Res { status: number; json: unknown }
 const ok = (json: unknown): Res => ({ status: 200, json: json === undefined ? json : JSON.parse(JSON.stringify(json)) });
 const err = (status: number, error: string): Res => ({ status, json: { error } });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 function addLog(kind: string, what: string, target: string, before: unknown, after: unknown, state: LogEntry["state"] = "ok") {
-  db.log.unshift({ id: `fk${Date.now().toString(36)}`, at: new Date().toISOString(), state, by: "admin", kind, what, target, before, after, note: "fake" });
+  const id = `fk${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  db.log.unshift({ id, at: new Date().toISOString(), state, by: "admin", kind, what, target, before, after, note: "fake" });
+  return id;
 }
 
 /** 今日の JST 15:45 (抽選の前後の止めの中) */
@@ -30,6 +42,41 @@ function lotteryNow(): string {
   return new Date(d.getTime() - 9 * 3600e3).toISOString();
 }
 
+/* ---- 見張りの見本: 開いて少し後に箱の投稿と要望が 1 つずつ届く ---- */
+const arriveMs = q.has("arrive") ? Number(q.get("arrive")) : 40_000;
+if (arriveMs > 0) setTimeout(() => {
+  const t = new Date().toISOString();
+  db.box.unshift({ id: "pboxnew001", created: t, status: "wait", why: null, note: "今送った投稿", item: { base: "Topaz Ring", baseJa: "トパーズリング", ilvl: 82, aims: [{ modId: "fake/new", tier: 1, ja: "+(31-35)% の雷耐性" }] }, nick: "ゴメンネ", reply: null });
+  db.feedback.unshift({ id: "fNew0001", at: t, kind: "bug", title: "今送った要望: 打ち直しで画面が固まる", text: "今送った要望: 打ち直しで画面が固まる", version: "v0.1.879", lang: "ja", base: "", summary: "エミュ", images: [], reply: null, hold: false });
+}, arriveMs);
+
+/** 見張りの印 (中身の短い印。中身が変わると変わる) */
+function sig(v: unknown): string {
+  const s = JSON.stringify(v);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(16);
+}
+const lists = () => ({ feedback: db.feedback, box: db.box, posts: db.posts.map(({ md: _m, html: _h, pub_html: _p, ...rest }) => rest), topics: db.topics });
+const canChange = () => !!db.topics.next && db.topics.next.tries === 0 && !q.has("lottery");
+const swLive = () => (q.has("livebad") ? null : db.sw);
+
+/** 次のお題を組み直す (scripts/admin/fake.mjs の redo と同じ形だけ) */
+function redo(mode: string, boxId?: string, why?: string): string {
+  const n = db.topics.next!;
+  const cur = n.boxId ? db.box.find((b) => b.id === n.boxId) : null;
+  if (cur) { if (mode === "reject") { cur.status = "no"; cur.why = why || "運営が差し替えました"; } else { cur.status = "ok"; delete cur.topicDay; } }
+  const want = mode === "pick" ? boxId! : mode === "reject" ? db.box.find((b) => b.status === "ok" && b.id !== n.boxId)?.id ?? "plan" : "plan";
+  if (want === "plan") {
+    db.topics.next = { ...n, boxId: null, base: "Lazuli Ring", baseJa: "ラズライトリング", nick: null, note: "", aims: [{ modId: "fake/plan", tier: 1, ja: "最大マナ +(60-69)" }] };
+    return "作り物: 予定のベースで組み直した";
+  }
+  const b = db.box.find((x) => x.id === want)!;
+  b.status = "used"; b.topicDay = n.day;
+  db.topics.next = { ...n, boxId: b.id, base: b.item.base, baseJa: b.item.baseJa, nick: b.nick, note: b.note, aims: clone(b.item.aims) };
+  return `作り物: 投稿 ${b.id} で組み直した`;
+}
+
 const queue = new Map<string, { timer: ReturnType<typeof setTimeout>; op: QueueOp; left: number; startedAt: number }>();
 
 export async function fakeFetch(method: string, path: string, body: unknown): Promise<Res> {
@@ -37,7 +84,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   const b = (body ?? {}) as Record<string, unknown>;
   const url = new URL(path, location.origin);
   const p = url.pathname;
-  if (method === "POST" && q.has("releasing")) return err(423, "releasing");
+  if (method === "POST" && q.has("releasing") && !p.startsWith("/api/queue/")) return err(423, "releasing");
 
   if (method === "GET") {
     if (p === "/api/state") {
@@ -53,8 +100,8 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     }
     if (p === "/api/feedback") {
       if (errorOnce) { errorOnce = false; return err(502, "wrangler が答えません (作り物の失敗)"); }
-      // 2 回目の取り直しで新着が 2 件届く (新着の帯を見る用)
-      if (url.searchParams.has("refresh") && !arrived) {
+      // 2 回目の取り直しで新着が 2 件届く (新着の印を見る用)
+      if (url.searchParams.has("refresh") && !arrived && fetchedAt !== "") {
         arrived = true;
         const t = new Date().toISOString();
         db.feedback.unshift(
@@ -65,10 +112,19 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
       return ok(db.feedback);
     }
     if (p === "/api/box") return ok(db.box);
-    if (p === "/api/posts") return ok(db.posts.map(({ md: _m, html: _h, pub_html: _p, ...rest }) => rest));
+    if (p === "/api/posts") return ok(lists().posts);
     const pm = p.match(/^\/api\/posts\/([^/]+)$/);
     if (pm) { const x = db.posts.find((y) => y.id === pm[1]); return x ? ok(x) : err(404, "その記事はありません"); }
     if (p === "/api/log") return ok(db.log);
+    if (p === "/api/topics") return ok({ ...db.topics, canChange: canChange(), at: fetchedAt });
+    if (p === "/api/watch") {
+      const parts = (url.searchParams.get("parts") ?? "").split(",").filter((x) => x in lists()) as (keyof ReturnType<typeof lists>)[];
+      const L = lists();
+      const at = new Date().toISOString();
+      return ok({ ...Object.fromEntries(parts.map((x) => [x, { sig: sig(L[x]), n: Array.isArray(L[x]) ? (L[x] as unknown[]).length : null, at, read: true }])), log: { last: db.log[0]?.id ?? null, at: db.log[0]?.at ?? null } });
+    }
+    if (p === "/api/switch") { const live = swLive(); return ok({ local: db.sw, live, liveError: live ? null : "サイトの maint.txt が読めない (作り物)", inSync: live ? true : null, currencies: FAKE_CURRENCIES }); }
+    if (p === "/api/plan") return ok({ cols: !q.has("nocols"), checker: true, rows: db.plan });
     if (p === "/api/daily-compare") {
       const name = url.searchParams.get("name");
       return ok(name ? fakeDailyCompare(name) : fakeDailyFiles());
@@ -94,8 +150,55 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const f = db.feedback.find((x) => x.id === b.id); if (!f) return err(404, "その id はありません");
     f.hold = !!b.on; return ok({ ok: true });
   }
+  if (p === "/api/feedback/done") {
+    const ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))] : [];
+    if (!ids.length || ids.length > 200) return err(400, "ids は要望の id の配列 (200 件まで)");
+    const on = b.on !== false;
+    const before = Object.fromEntries(ids.map((id) => [id, !!db.feedback.find((f) => f.id === id)?.done]));
+    for (const f of db.feedback) if (ids.includes(f.id)) f.done = on;
+    const logId = addLog("done", `要望 ${ids.length} 件を${on ? "済みに" : "済みから外す"}`, "done.json", before, Object.fromEntries(ids.map((id) => [id, on])));
+    return ok({ ok: true, logId, n: ids.length, done: on });
+  }
   const dm = p.match(/^\/api\/feedback\/([^/]+)\/done$/);
   if (dm) { const f = db.feedback.find((x) => x.id === dm[1]); if (!f) return err(404, "その id はありません"); f.done = !!b.on; return ok({ ok: true }); }
+  if (p === "/api/topic") {
+    if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
+    const n = db.topics.next;
+    if (!n) return err(409, "次のお題がまだ無い (毎朝 9:00 に置く)");
+    if (!canChange()) return err(409, "次のお題はもう変えられない (16:00 を過ぎたか、挑戦がある)");
+    const mode = String(b.mode);
+    if (mode === "pick" && !db.box.some((x) => x.id === b.boxId && (x.status === "ok" || x.status === "wait"))) return err(409, `お題を変えられなかった: 直す口: 何も書かずに終わる — 選んだ投稿 ${String(b.boxId)} が箱に無い`);
+    if (mode === "reject" && !n.boxId) return err(400, "今のお題は箱の投稿でない (落とす投稿が無い)");
+    if (!["pick", "plan", "reject"].includes(mode)) return err(400, "mode は pick / plan / reject");
+    await wait(2500); // 台本を回す時間の見本
+    const before = { day: n.day, boxId: n.boxId, base: n.base, baseJa: n.baseJa };
+    const out = redo(mode, b.boxId ? String(b.boxId) : undefined, b.why ? String(b.why) : undefined);
+    const logId = addLog("topic", `次のお題を変える (${mode}${mode === "pick" ? ` ${String(b.boxId)}` : ""})`, `daily_topics:d${n.day}`, before, { mode });
+    return ok({ ok: true, logId, next: db.topics.next, out });
+  }
+  if (p === "/api/switch") {
+    const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((x) => x === "sim" || x === "emu"))].sort() as SwState["pages"], cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort() };
+    if (next.cards.some((c) => !FAKE_CURRENCIES.some((x) => x.id === c))) return err(400, "知らないカレンシーの id がある (currency-hover-ja.json の鍵だけ)");
+    if (JSON.stringify(next) === JSON.stringify({ ...db.sw, pages: [...db.sw.pages].sort(), cards: [...db.sw.cards].sort() })) return err(400, "変わる所が無い");
+    await wait(1500);
+    const logId = addLog("switch", "止めるスイッチ", "signal:maint.txt", clone(db.sw), next);
+    db.sw = next;
+    return ok({ ok: true, logId, state: next, live: !q.has("livebad") });
+  }
+  const plm = p.match(/^\/api\/plan\/(\d{4}-\d{2}-\d{2})$/);
+  if (plm) {
+    if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
+    if (q.has("nocols")) return err(409, "予定の表に品質・pinned の列がまだ無い (migration 0026 の出しの後に使える)");
+    const r = db.plan.find((x) => x.day === plm[1]); if (!r) return err(404, "その日の予定が無い");
+    if (!r.editable) return err(409, "その日はもうお題になっている (変えるのは「お題を変える」の側)");
+    const aims = Array.isArray(b.aims) ? (b.aims as PlanRow["aims"])! : [];
+    if (!String(b.base ?? "").trim() || !aims.length) return err(400, "base・ilvl・aims が要る");
+    if (aims.some((a) => (a.tier ?? 1) > 8)) return err(409, "通らない: 段 T9 より下はこの ilvl では出ない (作り物の検査)");
+    const before = clone(r);
+    Object.assign(r, { base: String(b.base), ilvl: Number(b.ilvl), aims, quality: b.quality ?? null, pinned: true });
+    const logId = addLog("plan", `予定 ${r.day} を直す`, `daily_plan:${r.day}`, { base: before.base, ilvl: before.ilvl, aims: before.aims, quality: before.quality, pinned: before.pinned }, { base: r.base, ilvl: r.ilvl, aims: r.aims, quality: r.quality, pinned: true });
+    return ok({ ok: true, logId, day: r.day });
+  }
   const bm = p.match(/^\/api\/box\/([^/]+)$/);
   if (bm) {
     if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
@@ -105,9 +208,9 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     if (x.status === "used") return err(409, "お題に出した投稿は直せません");
     if (act === "note") x.note = String(b.note ?? "");
     else if (act === "aims") { if (!Array.isArray(b.aims) || !b.aims.length) return err(400, "狙いの配列が要る"); x.item.aims = b.aims as typeof x.item.aims; x.status = "wait"; }
-    else if (act === "drop") { x.status = "no"; x.why = String(b.why || "運営が落とした"); }
+    else if (act === "drop") { x.status = "no"; x.why = String(b.why || "運営が落としました"); }
     else if (act === "restore") { x.status = "wait"; x.why = ""; }
-    else if (act === "delete") { x.status = "no"; x.why = `消した: ${String(b.why ?? "")}`; }
+    else if (act === "delete") { x.status = "no"; x.why = b.why ? `消した: ${String(b.why)}` : "消した"; }
     else return err(400, "知らない手です");
     addLog("box", `箱 ${x.id} を ${act}`, `D1 daily_box ${x.id}`, before, { status: x.status, why: x.why, note: x.note, aims: x.item.aims });
     return ok({ ok: true });
@@ -126,7 +229,16 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   const um = p.match(/^\/api\/log\/([^/]+)\/undo$/);
   if (um) {
     const x = db.log.find((y) => y.id === um[1]); if (!x) return err(404, "その記録はありません");
-    addLog(x.kind, `戻した: ${x.what}`, x.target, x.after, x.before);
+    if (x.kind === "done") for (const [id, was] of Object.entries(x.before as Record<string, boolean>)) { const f = db.feedback.find((y) => y.id === id); if (f) f.done = was; }
+    if (x.kind === "switch") { await wait(1500); db.sw = clone(x.before as SwState); }
+    if (x.kind === "plan") { const r = db.plan.find((y) => `daily_plan:${y.day}` === x.target); if (r) Object.assign(r, clone(x.before as object)); }
+    if (x.kind === "topic") {
+      const bf = x.before as { boxId: string | null };
+      if (!canChange()) return err(409, "次のお題はもう変えられない");
+      await wait(2500);
+      if (bf.boxId) { const bb = db.box.find((y) => y.id === bf.boxId); if (bb) bb.status = "ok"; redo("pick", bf.boxId); } else redo("plan");
+    }
+    addLog(x.kind, `戻した: ${x.what} (戻す ${x.id})`, x.target, x.after, x.before);
     return ok({ ok: true });
   }
   if (p === "/api/queue") {
@@ -147,4 +259,3 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   }
   return err(404, `作り物に無い口: ${p}`);
 }
-

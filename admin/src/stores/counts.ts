@@ -1,0 +1,23 @@
+/** 入口のカードと上のタブで同じ数 (待ちの数・新着の数・止めている数)。見張り (live.ts) で読み直すたびに動く */
+import { computed } from "vue";
+import { res } from "./app";
+import { qBox, qPost, qReq, type Page } from "./console";
+import { fresh, freshIn } from "./live";
+
+export interface Count { n: number | null; fresh: number; warn?: boolean; label: string }
+
+const stopped = computed(() => (res.log.data.value ?? []).filter((l) => l.state !== "ok").length);
+export const swStop = computed(() => {
+  const s = res.sw.data.value?.local;
+  return s ? { pages: (s.daily ? 1 : 0) + s.pages.length, cards: s.cards.length } : null;
+});
+export const planOpen = computed(() => res.plan.data.value?.rows.filter((r) => r.editable).length ?? null);
+
+export const counts = computed<Record<Exclude<Page, "home">, Count>>(() => ({
+  req: { n: res.feedback.data.value ? qReq.value.length : null, fresh: freshIn("fb", qReq.value.map((f) => f.id)), label: "返事なし" },
+  box: { n: res.box.data.value ? qBox.value.length : null, fresh: freshIn("box", qBox.value.map((b) => b.id)) + (fresh.has("topic") ? 1 : 0), label: "見る待ち" },
+  plan: { n: planOpen.value, fresh: 0, label: "直せる日" },
+  post: { n: res.posts.data.value ? qPost.value.length : null, fresh: freshIn("post", qPost.value.map((p) => p.id)), label: "見る待ち" },
+  log: { n: res.log.data.value ? stopped.value : null, fresh: 0, warn: stopped.value > 0, label: "止まった" },
+  switch: { n: swStop.value ? swStop.value.pages + swStop.value.cards : null, fresh: 0, warn: !!swStop.value && swStop.value.pages + swStop.value.cards > 0, label: "止めている" },
+}));
