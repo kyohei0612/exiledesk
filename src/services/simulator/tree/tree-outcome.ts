@@ -23,7 +23,7 @@ import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf,
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashOutcomeOf, clashStayKey, clashStayOf, withoutClashStay } from "./tree-ess-clash";
-import { lowTierStayKey, lowTierStayOf, withoutLowTierStay } from "./tree-low-tier"; import { itemKeyOf } from "./tree-sample-key"; import { stepOutsShared } from "./tree-step-memo";
+import { lowTierStayKey, lowTierStayOf, withoutLowTierStay } from "./tree-low-tier"; import { markedWithoutBait, sureGoneBait, withoutBait } from "./tree-sure-gone"; import { itemKeyOf } from "./tree-sample-key"; import { stepOutsShared } from "./tree-step-memo";
 
 /**
  * 無限のエッセンス (筋力・器用さ・知性のどれかがランダム) は ☑ した能力値だけ当たり、ほかが付いたら外れ MOD (10-27 オーナー「知性を選んだら知性が付いた = 当たり、
@@ -148,8 +148,9 @@ function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined,
   // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧)。「打てない」の枝 (S-33e2) があれば boxOutcomeOf の clashOutcomeOf がそこへ、無ければ止まり
   if (key && after === before && essenceHold(data, before, key)) return { out: "blocked", hits: [] };
   // 消える手の残したい MOD (S-27d): 打つ前の ☑ の代わりに残したい MOD で数える
-  const bc = beforeCounts(data, doc, h, before, aims0, aimed), am = bc.am, hp = unpinMoved(data, doc, h, bc.hp, before, after); // 入れ替わった「いずれか」は新しい元素耐性に結び直す = 消えていない (S-10h2 ⑤)
-  const aims = hp === bc.hp ? bc.aims : [...countedAims(data, doc, hp, before, aims0, aimed), ...bc.aims.slice(countedAims(data, doc, bc.hp, before, aims0, aimed).length)], raw0 = boxOutcomeRaw(data, doc, hp, own, before, after, aims), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (hand D14) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
+  // (hand C2、スイッチ sureGone) 確定で消える餌 (完成の MOD に無い) は数えない = 消えても狙いが消えたにしない。当たりの箱の無い手は狙いが消えたの g: の ☑ で当たりを見る
+  const bait = sureGoneBait(data, doc, h, before), bc = baitless(beforeCounts(data, doc, h, before, aims0, aimed), bait), am = bc.am, ownB = bait.size && !own.length ? got : own, hp = unpinMoved(data, doc, h, bc.hp, before, after); // 入れ替わった「いずれか」は新しい元素耐性に結び直す = 消えていない (S-10h2 ⑤)
+  const aims = hp === bc.hp ? bc.aims : [...countedAims(data, doc, hp, before, aims0, aimed), ...bc.aims.slice(countedAims(data, doc, bc.hp, before, aims0, aimed).length)], raw0 = boxOutcomeRaw(data, doc, hp, ownB, before, after, [...withoutBait(aims, bait)]), raw = raw0.out !== "lost" && raw0.out !== "blocked" && dupGoneOf(data, doc, hp, before, after).length ? { out: "lost" as const, hits: key && effectOf(key) === "essence" ? raw0.hits : [] } : raw0; // (hand D14) 同じ MOD を ☑ した数より減ったら狙いが消えた (①② のどちらが消えても同じ 1 つの結果)
   // フラクチャー (S-41 の鍵) は側で分けない。エッセンスは側と次の MOD 群で分ける (S-65b)
   if (!key || effectOf(key) === "fracture") {
     const fo = withGot(data, nextKeyed(data, doc, h, raw, before, after, am, eleLostKey(data, doc, h, before, after)), before, after, got);
@@ -176,6 +177,7 @@ function withBoth(oc: Outcome): Outcome {
   return k ? { ...oc, junkKey: joinKeys(oc.junkKey, k) } : oc;
 }
 type BeforeCounts = { am: ReadonlySet<string> | null | undefined; hp: Hand | null | undefined; aims: Aim[] };
+const baitless = (v: BeforeCounts, bait: ReadonlySet<string>): BeforeCounts => (bait.size ? { ...v, am: markedWithoutBait(v.am, bait), aims: [...withoutBait(v.aims, bait)] } : v);
 /** 洗い出し (possibleOutsOf) の間だけ、打つ前の品で決まる数えを見本ごとに 1 回 (run F11 ②)。洗い出しの間は木を書き換えないので、同じ物の組なら同じ答え */
 let beforeOn = false, beforeMemo: { k: readonly unknown[]; v: BeforeCounts } | null = null;
 function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): BeforeCounts {

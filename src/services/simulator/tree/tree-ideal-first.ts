@@ -13,6 +13,8 @@ import { flag } from "../../../web/release-flags";
  * 箱の種類と自動の ↩ (end D1・E4) は変えない (11-16 の junkGoneHit は ↩ の付き方まで変えて完成率が落ちた)
  */
 const oneOn = (): boolean => flag("idealOne");
+/** 全部「狙いが消えた」の子を道に通すのは sureGone の前だけ (sureGone は餌の消えを狙いが消えたにしないので、外れを通さない。hand C2・view D12、オーナー 12-06 r/d-e9e07f0b55) */
+const lostPass = (): boolean => !flag("sureGone");
 /** 手の結果の箱が全部「狙いが消えた」(どの人も ☑ を失う = その消え方が手の狙い) */
 const allLost = (d: TreeDoc, b: TreeBox): boolean => { const p = d.boxes[b.parent ?? ""]; const os = (p?.outs ?? []).filter((o) => !!d.boxes[o]); return os.length > 0 && os.every((o) => d.boxes[o]!.out === "lost"); };
 /** 狙いが消えたの箱のうち ☑ の付いた物 (札の g:) を先に辿る */
@@ -32,7 +34,7 @@ const oneMemo = new WeakMap<TreeDoc, { key: string; v: IdealPath }>();
 function oneRaw(d: TreeDoc): IdealPath {
   const key = routeKey(d), m = oneMemo.get(d);
   if (m?.key === key) return m.v;
-  const v = hitsWalk(d, true, false, true);
+  const v = hitsWalk(d, true, false, lostPass());
   oneMemo.set(d, { key, v });
   return v;
 }
@@ -109,7 +111,7 @@ function routeRaw(d: TreeDoc): IdealPath {
   const key = routeKey(d);
   const m = routeMemo.get(d);
   if (m?.key === key) return m.v;
-  const v = d.boxes.start ? hitsWalk(d, true, true, oneOn()) : { path: new Set<string>(), order: [] };
+  const v = d.boxes.start ? hitsWalk(d, true, true, oneOn() && lostPass()) : { path: new Set<string>(), order: [] };
   routeMemo.set(d, { key, v });
   return v;
 }

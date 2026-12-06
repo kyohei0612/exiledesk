@@ -24,7 +24,7 @@ import { modText, tr } from "../../../i18n/lang";
 import { eleDailyText } from "./tree-ele-any";
 import { rowVerdictOf } from "./tree-row-verdict"; // ✦ の名前は札の表 1 枚 (S-33n9)
 import { runeMisses, runeMissText } from "./tree-rune-miss";
-import { drawnBackOf, stripHidden, unsetBox } from "./tree-strip-fold";
+import { drawnBackOf, stripHidden, unsetBox } from "./tree-strip-fold"; import { flag } from "../../../web/release-flags";
 import { divineHitBox } from "./tree-divine"; // 神の目標以上の当たりは付く MOD を持たない = 未設定でない (A27)
 
 // 作られない 11 種類 (unfinished・neverHit・quality・unwanted・noMatch・unexpected・stuck・carry・omenWaste・shapeBody・frameDone) は 12-03 に外した (死蔵の片付け)
@@ -69,7 +69,9 @@ function noDoneMarks(doc: TreeDoc): CheckIssue[] {
 }
 /** 印を付ける箱 (end = 末端の箱) */
 function noDoneTips(doc: TreeDoc): { box: TreeBox[]; end: boolean } {
-  const boxes = Object.values(doc.boxes);
+  // (スイッチ sureGone、run B11) 完成まで隠す外れ (end A3) は描かないので印を付けない = 描く箱だけで選ぶ (描く末端が無ければ一番深い段の当たりの箱)。
+  // sureGone で餌を消す手の外れ (ライフが付いた等) だけが末端になり、印が描かない箱を指した (daily-2-recipe-today の b63)
+  const hid = flag("sureGone") ? stripHidden(doc) : null, boxes = Object.values(doc.boxes).filter((b) => !hid?.has(b.id));
   const tip = (b: TreeBox): boolean => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split;
   const ends = boxes.filter((b) => tip(b) && b.out === "hit");
   if (ends.length) return { box: ends, end: true };

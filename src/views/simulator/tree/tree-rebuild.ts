@@ -25,7 +25,7 @@ import { restoreWhittlePre } from "./tree-whittle-pre";
 import { dropAnyFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { refillWhittleOuts } from "./tree-whittle-refill";
 import { fillHeldHi } from "./tree-held-use";
-import { lvPart } from "../../../services/simulator/tree/tree-whittle";
+import { lvPart } from "../../../services/simulator/tree/tree-whittle"; import { baitSavedKey } from "../../../services/simulator/tree/tree-sure-gone";
 import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
 import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
 
@@ -376,6 +376,9 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   const sibOfNew = (k: string): boolean => exact.has(k) && k !== at + tail && strippedTags(tail, k.slice(at.length)).every((x) => knownTag(onPath, x));
   const hit = tries.find((k, i) => onPath.has(k) && (i < 6 || !exact.has(k) || lvSibs.includes(k)) && !((i === 2 || i === 4) && sibOfNew(k)));
   if (hit) return hit;
+  // (スイッチ sureGone、hand C2) 餌を消す手の前の「狙いが消えた」の札は、今の当たり (付いた狙い g:) / 外れの箱の決めとして読む
+  const bait = baitSavedKey(at, tail, onPath, exact);
+  if (bait) return bait;
   // (スイッチ oddCarry) 偶然付いた狙いの鍵 (`o:`、hand C6) は組み直しで付く段がずれる (消去の続きの 1 段目 / 2 段目)。道の全部の段から o: を外して同じ札の決めとして読む
   // (11-18 オーナー eEn6Yd8f「直してからだすで」: 版が変わって組み直すと、2 段目の o: の箱の下に置いた偉大な高貴・骨・フラクチャー・消去が付かずに消えた)
   {
