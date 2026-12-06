@@ -91,7 +91,7 @@ function wranglerJs() {
  */
 export function wrangler(args) {
   if (isRemoteWrite(args)) d1WriteGate(`本番への書き込み (wrangler ${args.slice(0, 2).join(" ")})`);
-  const r = spawnSync(process.execPath, [wranglerJs(), ...args], { cwd: LIVE, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, WRANGLER_SEND_METRICS: "false", FORCE_COLOR: "0" } });
+  const r = spawnSync(process.execPath, [wranglerJs(), ...args], { cwd: LIVE, encoding: "utf8", windowsHide: true, maxBuffer: 256 * 1024 * 1024, env: { ...process.env, WRANGLER_SEND_METRICS: "false", FORCE_COLOR: "0" } });
   if (r.status !== 0) throw new Error(`wrangler ${args.slice(0, 3).join(" ")}: ${(r.stderr || r.stdout || "").trim().split("\n").slice(-4).join(" / ").slice(0, 400)}`);
   return r.stdout;
 }
