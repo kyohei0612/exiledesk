@@ -100,6 +100,7 @@ details.box.fold{padding:4px 20px}details.box.fold>summary{border-bottom:0;margi
 .adbn{margin:48px 0;line-height:1.6}.adbn.dev{display:grid;place-items:center;min-height:120px;background:#f3f3f1;color:#9a9a9a;font-size:12px;border-radius:6px}
 .author{display:flex;gap:14px;align-items:center;margin:32px 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);line-height:1.6}.author b{display:block;font-size:15px}.author span{color:var(--sub);font-size:13px}.author img{width:48px;height:48px;border-radius:50%}
 .meta .author{display:inline;margin:0;padding:0;border:0;color:var(--ink);font-weight:700}
+.ugc-write .postbtn{display:inline-block;padding:8px 20px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:14px;line-height:1.6}.ugc-write .postbtn:hover{background:#000}
 .utitle{display:inline-block;padding:0 8px;border-radius:4px;background:var(--soft);border:1px solid var(--line);color:var(--sub);font-size:11px;font-weight:700;line-height:18px;white-space:nowrap}
 .utitle:is(.top,.r10,.r11,.r12,.r13,.r14,.r15,.r16,.r17,.r18,.r19,.r20){background:#fbf5e6;border-color:#e3c98a;color:#9a6b12}
 .credit{color:var(--sub);font-size:12px;line-height:1.6;margin:16px 0 0}
