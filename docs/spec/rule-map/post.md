@@ -30,7 +30,7 @@
 | P-31 | 印 | server/web/blog-u.js:SITE |
 | P-32 | 印 | server/live/src/post/images.ts:(頭)・server/web/blog-u.js:postImage・src/views/post/PostEditor.vue:altText・src/views/post/post-api.ts:addImage・src/views/post/post-image.ts:LONG |
 | P-33 | 印 | server/web/blog-u.js:SITE・server/web/blog-u.js:listPage |
-| P-34 | 印 | scripts/admin/read.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/write.mjs:(頭)・scripts/admin/write.mjs:postRow・scripts/blog-post-review.mjs:(頭) ほか 3 |
+| P-34 | 印 | scripts/admin/read.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/write.mjs:(頭)・scripts/admin/write.mjs:postRow・scripts/blog-post-review.mjs:(頭) ほか 5 |
 | P-35 | 印 | scripts/blog-post-review.mjs:(頭)・server/live/src/post/api.ts:postDelete |
 | P-35b | 印 | scripts/admin/read.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/write.mjs:(頭)・scripts/admin/write.mjs:postRow・scripts/admin/write.mjs:postDelete |
 | P-36 | 印 | server/live/src/post/notify.ts:(頭)・server/live/src/post/routes.ts:nick・server/live/src/types.ts:Env |

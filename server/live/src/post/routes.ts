@@ -75,9 +75,9 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
     case "/post/submit": {
       const r = await postSubmit(db, body, nick.id, now);
       if (isFail(r)) return out(json, r);
-      const { row, first, imageCount, ...res } = r;
+      const { row, first, wasPub, imageCount, ...res } = r;
       // 通った・落ちたの両方を Discord に 1 通 (P-36)。流せなくても投稿は済んでいる
-      ctx.waitUntil(notifyPost(env.POST_WEBHOOK || env.DISCORD_WEBHOOK, { row, author: nick.name, first, imageCount, ...res }).then(() => undefined));
+      ctx.waitUntil(notifyPost(env.POST_WEBHOOK || env.DISCORD_WEBHOOK, { row, author: nick.name, first, wasPub, imageCount, ...res }).then(() => undefined));
       return out(json, res);
     }
     case "/post/image-delete":

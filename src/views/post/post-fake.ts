@@ -81,9 +81,10 @@ export async function fakeCall<T>(path: string, b: Record<string, unknown>): Pro
       s.submits.push(Date.now());
       const why = check(p);
       p.submittedAt = Date.now();
-      const r: SubmitResult = p.status === "published"
-        ? { status: "published", rePending: !why.length, why }
-        : { status: why.length ? "no" : "pending", rePending: false, why };
+      // P-34: 通ったらその場で出す (出した記事の直しが落ちた時は出した版のまま)
+      const r: SubmitResult = p.status === "published" || !why.length
+        ? { status: "published", rePending: false, why }
+        : { status: "no", rePending: false, why };
       if (p.status !== "published") p.status = r.status;
       p.rePending = r.rePending;
       p.why = why;

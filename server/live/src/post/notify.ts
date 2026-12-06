@@ -16,16 +16,16 @@ const WHY_JA: Record<string, string> = {
   links: "リンク (5 本まで・http / https だけ)", images: "画像 (10 枚まで・この記事の画像だけ)", markup: "使えない書き方 (:::・<svg)",
 };
 
-export type PostNote = { row: PostRow; author: string; status: "pending" | "no" | "published"; rePending: boolean; why: string[]; first: boolean; imageCount: number };
+export type PostNote = { row: PostRow; author: string; status: "pending" | "no" | "published"; rePending: boolean; why: string[]; first: boolean; wasPub?: boolean; imageCount: number };
 
 /** Discord に出す文 (2000 字まで) */
 export function postContent(p: PostNote, origin = POST_ORIGIN): string {
   const r = p.row;
   const jst = new Date((r.submitted_at ?? Date.now()) + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
-  const kind = p.status === "published" ? "出した記事の直し" : p.first ? "初めての投稿" : "投稿し直し";
+  const kind = p.wasPub ? "出した記事の直し" : p.first ? "初めての投稿" : "投稿し直し";
   const state = p.why.length
-    ? `✕ 落ちた: ${p.why.map((w) => WHY_JA[w] ?? w).join("・")}${p.status === "published" ? " (出した版のまま)" : ""}`
-    : p.rePending ? "✓ 機械の確かめを通った → 直し待ち (`node scripts/blog-post-review.mjs <id> publish` で出した版を入れ替え)" : "✓ 機械の確かめを通った → 見る待ち (`node scripts/blog-post-review.mjs <id> publish` で出す)";
+    ? `✕ 落ちた: ${p.why.map((w) => WHY_JA[w] ?? w).join("・")}${p.wasPub ? " (出した版のまま)" : ""}`
+    : `✓ 機械の確かめを通った → ${p.wasPub ? "出し直した" : "出した"} (P-34。止める時は管理画面の記事か \`node scripts/blog-post-review.mjs <id> hide "訳"\`)`;
   return [
     `**📝 人の記事** 👤 **${p.author.slice(0, 40)}** · ${jst} JST · ${kind}`,
     `**${r.title.slice(0, 120) || "(題なし)"}**`,

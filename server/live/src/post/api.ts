@@ -6,7 +6,7 @@ import { LIMITS } from "../gates";
 import { ipHash } from "../daily/nick";
 import { checkPost } from "./check";
 import type { Fail, Lang, Post, PostImage, PostRow, PostSummary } from "./model";
-import { isLang, newPostId, POST_ID_RE, postOf, renderUgc, summaryOf, unsafeHtml } from "./model";
+import { imageNumsOf, isLang, newPostId, POST_ID_RE, postOf, renderUgc, summaryOf, unsafeHtml } from "./model";
 
 const COLS = "id, nick_id, lang, title, md, html, pub_title, pub_md, pub_html, status, re_pending, why, created, updated, submitted_at, published_at, pub_updated";
 
@@ -83,7 +83,8 @@ export async function postSave(db: D1Database, body: Record<string, unknown>, ni
 
 /** 投稿の結果 (Discord の流しに渡す物も添える) */
 export type SubmitOut = { status: "pending" | "no" | "published"; rePending: boolean; why: string[] };
-export type SubmitDone = SubmitOut & { row: PostRow; first: boolean; imageCount: number };
+/** wasPub = 出した記事の直し (前から出していた) */
+export type SubmitDone = SubmitOut & { row: PostRow; first: boolean; wasPub: boolean; imageCount: number };
 
 /** POST /post/submit { id }。保存済みの中身を P-37 で見る。1 人 24 時間に 3 回 (通った・落ちたの両方を数える) */
 export async function postSubmit(db: D1Database, body: Record<string, unknown>, nickId: string, now: number): Promise<SubmitDone | Fail> {
@@ -98,14 +99,28 @@ export async function postSubmit(db: D1Database, body: Record<string, unknown>, 
   if (!why.includes("markup") && (!r.html || unsafeHtml(r.html))) why.push("markup");
   const pass = why.length === 0;
   const pub = r.status === "published";
-  const status: SubmitOut["status"] = pub ? "published" : pass ? "pending" : "no";
-  const rePending = pub && pass;
   const first = !pub && r.submitted_at == null;
+  if (!pass) {
+    // 落ちた: 出した記事の直しなら出した版のまま (P-34)
+    const status: SubmitOut["status"] = pub ? "published" : "no";
+    await db.batch([
+      db.prepare("UPDATE blog_posts SET status = ?, re_pending = 0, why = ?, submitted_at = ? WHERE id = ?").bind(status, JSON.stringify(why), now, r.id),
+      log(db, r.id, nickId, "no", why.join(","), now),
+    ]);
+    return { status, rePending: false, why, row: { ...r, status, re_pending: 0, submitted_at: now }, first, wasPub: pub, imageCount: images.length };
+  }
+  // 通った = その場で出す (P-34、運営の「出す」は待たない)。使っていない画像はここで消す
+  const keep = [...new Set(imageNumsOf(r.md))];
   await db.batch([
-    db.prepare("UPDATE blog_posts SET status = ?, re_pending = ?, why = ?, submitted_at = ? WHERE id = ?").bind(status, rePending ? 1 : 0, why.length ? JSON.stringify(why) : null, now, r.id),
-    log(db, r.id, nickId, pass ? "submit" : "no", why.length ? why.join(",") : null, now),
+    db.prepare("UPDATE blog_posts SET pub_title = title, pub_md = md, pub_html = html, status = 'published', re_pending = 0, why = NULL, submitted_at = ?, published_at = coalesce(published_at, ?), pub_updated = ? WHERE id = ?").bind(now, now, now, r.id),
+    keep.length
+      ? db.prepare(`DELETE FROM blog_post_images WHERE post_id = ? AND n NOT IN (${keep.map(() => "?").join(", ")})`).bind(r.id, ...keep)
+      : db.prepare("DELETE FROM blog_post_images WHERE post_id = ?").bind(r.id),
+    log(db, r.id, nickId, "submit", null, now),
+    log(db, r.id, nickId, "publish", null, now),
   ]);
-  return { status, rePending, why, row: { ...r, status, re_pending: rePending ? 1 : 0, submitted_at: now }, first, imageCount: images.length };
+  const row: PostRow = { ...r, status: "published", re_pending: 0, why: null, submitted_at: now, published_at: r.published_at ?? now, pub_updated: now, pub_title: r.title, pub_md: r.md, pub_html: r.html };
+  return { status: "published", rePending: false, why, row, first, wasPub: pub, imageCount: keep.length ? images.filter((x) => keep.includes(x.n)).length : 0 };
 }
 
 /** POST /post/delete { id } (P-35): 本文・出した版・画像をすぐ消し、行は札だけ残す */
