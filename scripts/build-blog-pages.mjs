@@ -21,7 +21,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { titleCard } from "./_blog-og.mjs";
-import { curData } from "./_blog-cur-data.mjs";
+import { curData, curIcons } from "./_blog-cur-data.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -367,7 +367,7 @@ if (POST) {
 }
 if (CUR) {
   cpSync(resolve(ROOT, "scripts/_blog-cur.js"), resolve(OUT, "blog", "cur.js"));
-  const cur = curData(ROOT);
+  const cur = curData(ROOT, await curIcons(ROOT));
   for (const l of ["ja", "en"]) writeFileSync(resolve(OUT, "blog", `cur-${l}.json`), JSON.stringify(cur[l]));
   // 人の記事の読むページ (web の Worker が描く) には u-mine.js の後ろから読み込む (Worker を変えずに済む)
   if (POST) writeFileSync(resolve(OUT, "blog", "u-mine.js"), `${readFileSync(resolve(OUT, "blog", "u-mine.js"), "utf8")}\n(function () { var s = document.createElement("script"); s.src = "/blog/cur.js"; s.defer = true; document.head.appendChild(s); })();\n`);

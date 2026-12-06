@@ -2,7 +2,7 @@
  * cur.js — 記事の本文のカレンシー名に名前と動きの札を付ける (記事編集長、2026-12-06、post.md P-26・スイッチ blogCurHover)。
  * scripts/build-blog-pages.mjs が /blog/cur.js に写す。運営の記事 (<article>) と人の記事 (<article class="ugc">、/blog/u-mine.js が読み込む) の両方。
  * 中身 /blog/cur-<言語>.json は scripts/_blog-cur-data.mjs (ジンのデータ currency-hover-{ja,en}.json の名前と説明だけ)。
- * 名前は点線の下線。マウスを乗せる・押す (スマホ)・Tab で札、外を押す・Esc で閉じる。本文は JS 無しでもそのまま読める。
+ * 名前は点線の下線と前に小さな絵 (相場の絵、オーナー 12-06 夜「アイコンも付けてくれ分かりづらい」)。マウスを乗せる・押す (スマホ)・Tab で札、外を押す・Esc で閉じる。本文は JS 無しでもそのまま読める。
  */
 (function () {
   var art = document.querySelector("article");
@@ -35,7 +35,9 @@
         w.setAttribute("role", "button");
         w.setAttribute("aria-haspopup", "dialog");
         w.setAttribute("data-cur", String(byName[m[1]]));
-        w.textContent = m[0];
+        var ic = rows[byName[m[1]]][3];
+        if (ic) { var im = document.createElement("img"); im.className = "curi"; im.src = ic; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; w.appendChild(im); }
+        w.appendChild(document.createTextNode(m[0]));
         frag.appendChild(w);
         last = m.index + m[0].length;
         found++;
@@ -48,7 +50,10 @@
     var css = document.createElement("style");
     css.textContent = ".cur{border-bottom:1px dotted currentColor;cursor:help}.cur:hover,.cur:focus-visible,.cur[aria-expanded=true]{color:#8a5a00;outline:none}"
       + ".curcard{position:absolute;z-index:50;width:min(360px,calc(100vw - 16px));box-sizing:border-box;padding:10px 12px 12px;border:1px solid #6b5a3a;border-radius:8px;background:#141210;color:#e8e2d4;font-size:13px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:left}"
-      + ".curcard b{display:block;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #3a3226;color:#d9c08a;font-size:15px;text-align:center}"
+      + ".curcard b{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #3a3226;color:#d9c08a;font-size:15px;text-align:center}.curcard b img{width:36px;height:36px;object-fit:contain;flex:none}"
+      // 記事の CSS の img{display:block;width:100%} (図・カード用) に負けないよう、字の中に並べる指定は強く
+      + "article .cur img.curi{display:inline-block!important;width:1.15em!important;height:1.15em!important;max-width:none!important;aspect-ratio:auto!important;margin:0 .1em 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;object-fit:contain;vertical-align:-.22em}"
+      + ".curcard b img{display:block!important;margin:0!important;border:0!important;background:none!important;border-radius:0!important}"
       + ".curcard p{margin:0 0 4px}.curcard i{display:block;margin-top:8px;color:#a59b85;font-style:normal;font-size:12px}.curcard ul{margin:2px 0 0;padding-left:1.2em}.curcard li{margin:0}";
     document.head.appendChild(css);
     var card = null, owner = null, pinned = false;
@@ -68,7 +73,9 @@
       card.className = "curcard";
       card.setAttribute("role", "dialog");
       card.setAttribute("aria-label", r[0][0]);
-      card.appendChild(el("b", r[0][0]));
+      var head = el("b", r[0][0]);
+      if (r[3]) { var hi = document.createElement("img"); hi.src = r[3]; hi.alt = ""; head.insertBefore(hi, head.firstChild); }
+      card.appendChild(head);
       r[1].forEach(function (line) { card.appendChild(el("p", line)); });
       (r[2] || []).forEach(function (g) {
         card.appendChild(el("i", g[0]));
