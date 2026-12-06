@@ -30,7 +30,7 @@ async function tick() {
     else say(`返事 ${id} の裏の${STEP_JA[v.stoppedAt ?? ""] ?? "確かめ"}で止まりました — 済みのリストの赤い行から「続きから」`, "err", id);
   }
   if (changed) void Promise.all([res.feedback.load(), res.box.load(), res.log.load()]);
-  if (Object.values(bgMap.value).some((b) => b.state === "run")) timer = setTimeout(tick, 3000);
+  if (!timer && Object.values(bgMap.value).some((b) => b.state === "run")) timer = setTimeout(tick, 3000); // 読み直しの watch が先に積んでいたら二重にしない
 }
 /** 回っている物がある間だけ読む (返事を置いた時・続きからの後・開いた時) */
 export function watchBg(soon = 1500) {
