@@ -23,7 +23,7 @@ import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type Tree
 import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld, placedAims } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
-import { fixedCarryOn, fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
+import { fixedCarryOn, fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals, treeFluxAims } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
@@ -46,7 +46,7 @@ export const contentAimsKey = (data: PatchData, doc: TreeDoc): string => JSON.st
 // 単体で選んだ火・冷気・雷の札 (eleOne) もほかの MOD の札と同じく入れる (印は本物の modId、S-10h2 ⑧)。同じ印の札がもうあれば足さない
 const contentRaw = (data: PatchData, doc: TreeDoc): Aim[] => {
   // 札の元はネームドの元の 1 本 (tree-family-mark の namedSourcesOf、S-33n9) + 木の手の残したい MOD (印が付きうる札。ネームドは作らない)
-  const s = namedSourcesOf(data, doc), flux = s.goal.slice((doc.memoAims ?? []).length);
+  const s = namedSourcesOf(data, doc), flux = [...s.goal.slice((doc.memoAims ?? []).length), ...treeFluxAims(data, doc)]; // (fixedCarry、hand E0b) 木に置いたフラックスで変わった先も
   // 完成形のフラックスで変えた後の狙いも中身の狙い (見本の形 = カードで名前、S-31k ③)
   const out = [...(doc.memoAims ?? []), ...s.stone, ...keptOfTree(data, doc), ...s.mid], seen = new Set(out.map((a) => markOf(doc, a)));
   // 印 (modId) が完成形のほかの狙いと同じでも段が違えば足す (虚無で火耐性 T2 → 混沌耐性 T2 と完成形の混沌耐性 T1 など。印はどちらかが付いていれば付く = goalsOn)

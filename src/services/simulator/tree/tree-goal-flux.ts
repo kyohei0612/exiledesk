@@ -8,7 +8,7 @@ import { aimHits, anyEleIds, applyCurrency, mulberry32, without, withMod, type P
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
 import { flag } from "../../../web/release-flags";
-import type { Aim, TreeDoc } from "./tree-model";
+import { aimKey, type Aim, type TreeDoc } from "./tree-model";
 
 /** 選べる耐性のフラックス (棚の「フラックス」の節と同じ 4 つ。変え方はエンジン) */
 export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux_chaos"] as const;
@@ -107,7 +107,10 @@ const pairMemo = new Map<string, Array<{ from: Aim; to: Aim }>>();
 export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim; to: Aim }> {
   const key = goalFluxOf(doc);
   if (!key) return [];
-  const aims = fluxMarked(doc) ?? doc.memoAims ?? []; // (S-31k ⑥) 印のある狙いだけ
+  return fluxPairsOf(data, doc, key, fluxMarked(doc) ?? doc.memoAims ?? []); // (S-31k ⑥) 印のある狙いだけ
+}
+/** 狙い aims をフラックス key で変えた狙いの組 (完成形のフラックス hand E23 と、木に置いたフラックスの持ち越し hand E0b で同じ作り) */
+function fluxPairsOf(data: PatchData, doc: TreeDoc, key: string, aims: readonly Aim[]): Array<{ from: Aim; to: Aim }> {
   const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}#${a.anyEle ?? ""}#${a.fractured ? 1 : ""}#${a.flux ? 1 : ""}`).join(",")}`;
   const hit = pairMemo.get(memo);
   if (hit && hit.every((x) => aims.includes(x.from))) return hit; // 組の from は狙いの札そのもの (judgeGoals が札で引く)。札が作り直されていれば引き直す
@@ -137,6 +140,23 @@ export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim;
  * フラックスで変わった MOD が完成形の段に届くかを見るのに使う (S-31h ⑤ の「低ティア」にしない)
  */
 export const goalFluxAims = (data: PatchData, doc: TreeDoc): Aim[] => goalFluxPairs(data, doc).map((x) => x.to);
+/**
+ * (スイッチ fixedCarry、sim-rules-hand E0b) 木の箱に置いたフラックスで、完成の MOD と木の当たりの箱の狙いが変わった先の狙い。
+ * オーナー 12-06 r/d-a46d990a5c「狙い通り行動したことに対してネームドからネームレスに変換はルールにそもそも反するでしょ」: 変わった先が完成の MOD に無くても (虚無で火・冷気 → 混沌など)
+ * 中身の狙いに入れ、☑ を変わった先へ持ち越す (tree-flux の fluxAimed が拾う)。前は変わった先が外れ (オレンジ) になった (要望 6d048eb9 猫ごたつさん)
+ */
+export function treeFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
+  if (!flag("fixedCarry")) return [];
+  const keys = new Set<string>(), aims: Aim[] = [...(doc.memoAims ?? [])], had = new Set(aims.map(aimKey)); // 重ねは札の鍵で見る (MOD の一致はエンジンの口だけ、G-40)
+  for (const b of Object.values(doc.boxes)) {
+    const k = b.hand?.currency;
+    if (k && (GOAL_FLUX_KEYS as readonly string[]).includes(k)) keys.add(k);
+    for (const a of b.out === "hit" && b.aim ? [b.aim, ...(b.anyOf ?? [])] : []) if (!had.has(aimKey(a))) { had.add(aimKey(a)); aims.push(a); }
+  }
+  const out: Aim[] = [], got = new Set<string>();
+  for (const k of keys) for (const { to } of fluxPairsOf(data, doc, k, aims)) if (!got.has(aimKey(to))) { got.add(aimKey(to)); out.push(to); }
+  return out;
+}
 /**
  * 完成の案内 (holdsAll) で比べる狙い = 完成形の見本の形: フラックスで変わる狙いは変えた後の狙いに替える (S-31k ③)。
  * フラックスを置いていない木は完成形の狙いのまま
