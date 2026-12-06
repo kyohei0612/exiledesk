@@ -18,7 +18,7 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, lightKept, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way";
-import { carryEleNos } from "./tree-miss";
+import { carryEleNos } from "./tree-miss"; import { kindReps } from "./tree-outs-kind";
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
@@ -407,7 +407,8 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       if (outs?.length) doneBodies.add(bodyK);
       // 「いずれか」の番号の印を打った後の品へ写す (配置 tree-frame・回す tree-run と同じ、S-10h2 ⑥)。前は写さず、① の火が消えると残った ② の冷気が ① を取り直した鍵 (ele1R1) の箱を作り、
       // 配置の鍵 (ele1) の人の行き先が無く、誰も来ない箱が親の品のまま出た (12-02 オーナー、r/ecM3wj3E の 15 段目のカオス)
-      for (const o of outs ?? []) carryEleNos(data, doc, it, o.item);
+      const reps = outs && !w ? kindReps(data, doc, boxId, h, it, outs, aims, extra) : null; // (hand A9b、スイッチ outsByKind) 箱の種類を決める物が同じ結果は 1 本だけ仕分ける
+      for (const o of reps ?? outs ?? []) carryEleNos(data, doc, it, o.item);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)
       if (!outs && !rawLost) for (let k = 0; k < RAW_DRAWS && !rawLost; k++) { const r = applyCurrency(data, it, h.currency, mulberry32(seed * 1000 + k), engineOmens(h)); if (r.applied && handOutcome(data, doc, h, extra, extra, it, r.item, aims, aimed).out === "lost") rawLost = true; }
@@ -430,7 +431,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
         continue;
       }
       // 結果の分けは回す時と同じ handOutcome (当たりの札・付いた狙いの札 = 棚の当たりの候補 extra)
-      for (const o of outs) {
+      for (const o of reps ?? outs) {
         const oc0 = sideThenWay(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), (x) => hitSideOf(x, it, o.item)); // 側の鍵 (S-65e) は付き方の鍵 (S-60e2 ②) を外して見る
         const stay = oc0.out !== "hit" && oc0.out !== "blocked" && doc.boxes[boxId], ek = stay ? joinKeys(clashStayKey(data, doc, doc.boxes[boxId]!, it, o.item), lowTierStayKey(data, doc, doc.boxes[boxId]!, it, o.item)) : undefined, oc = ek ? { ...oc0, junkKey: joinKeys(oc0.junkKey, ek) } : oc0; // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えた・(S-33g ⑨) 低ティア MOD が残る / 消えた
         // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、hand C8。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)

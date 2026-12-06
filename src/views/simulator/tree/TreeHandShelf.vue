@@ -17,7 +17,7 @@ import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod
 import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
 import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
-import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { withEleHeld } from "../../../services/simulator/tree/tree-ele-start"; import { eleItemOf, eleShelfBlock } from "./tree-ele-held";
+import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { withEleHeld } from "../../../services/simulator/tree/tree-ele-start"; import { eleItemOf, eleShelfBlock } from "./tree-ele-held"; import { holdLazy } from "./tree-hand-lazy";
 import { addsRandomMod, ECHO, isBone, isCatalyst, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
 import { handIcon as iconOf, handLabel, handName, outNameOf, boxesEn } from "./tree-names";
 import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./TreeCatPick.vue"; import { shelfCardOff, shelfCardOn } from "./use-shelf-card";
@@ -119,7 +119,7 @@ const heldHelp = computed(() => (held.value ? stageHelp(held.value, s.data.value
 const DELIRIUM = Object.keys(ESSENCE_KEYS).find((k) => ESSENCE_KEYS[k]?.en === "Essence of Delirium") ?? "";
 /** 棚の灰色 (錯乱・フラクチャー無しの木・フラクチャー 1 回・予見・フラックス) は写す前と同じ 1 本 (tree-copy-block の shelfBlock、S-190d) */
 // 完成形の使用ルーンは棚のルーンの節の先頭に (hand E20、11-05 オーナー「おｋ先頭で」)
-const { release, onHold, onShelfDown } = useSimShelf(shelfItem, held, omens, (k) => eleShelfBlock(s.data.value, t.doc.value, props.boxId, item.value, k), () => (t.doc.value.goalRunes ?? []).map((en) => `${RUNE_PREFIX}${en}`), (k) => (k.startsWith("essence") ? eleItemOf(s.data.value, t.doc.value, props.boxId, k) : null));
+const { release, onHold, onShelfDown } = useSimShelf(shelfItem, held, omens, (k) => eleShelfBlock(s.data.value, t.doc.value, props.boxId, item.value, k), () => (t.doc.value.goalRunes ?? []).map((en) => `${RUNE_PREFIX}${en}`), (k) => eleItemOf(s.data.value, t.doc.value, props.boxId, k));
 /** 棚の札を持つ = 普通の手 (スパムを持っていたら外して持ち替える。同じカオスを押した時も普通のカオスへ) */
 function onShelfHold(k: string): void {
   simOp("hold", k);
@@ -266,7 +266,7 @@ const resultText = computed((): [string, string] | null => {
   const smp = sample.value, ns = noSampleText(h, !!smp && smp.note !== "none" && !smp.note?.startsWith("cant:")); if (ns) return ns; // 手ごとの決まった形 (ルーン・フラックス・ヒネコラ = 打った後 1 つ、見本の無い神 = 以上 / 未満。A28・tree-no-sample)。見本のある神は届く枝の数だけ (下の数え)
   if (shownOnly.value === undefined) return ["…", "…"]; // 数えている間は組み直さない (run F11 ①)
   const alt = RESULT_NO_LOST[k];
-  if (!alt) return RESULT[k];
+  if (!alt || holdLazy(h)) return RESULT[k];
   const d = structuredClone(toRaw(t.doc.value));
   setHand(d, props.boxId, h, k, hitAims.value, null, undefined, holdsAimOf(d, props.boxId));
   return d.boxes[props.boxId]?.outs.some((o) => d.boxes[o]?.out === "lost") ? RESULT[k] : alt;
@@ -280,7 +280,10 @@ const hitAims = computed((): Aim[] => {
   return d && it && h ? hitAimsOf(d, t.doc.value, props.boxId, it, h, t.goals.value) : [];
 });
 /** 結果が 1 通りの手か (tree-hand-plan の onlyOf) */
-const onlyNow = computed(() => (hand.value && s.data.value ? onlyOf(s.data.value, t.doc.value, props.boxId, hand.value, null, hitAims.value) : null));
+const onlyNow = computed(() => (hand.value && s.data.value && !holdLazy(hand.value) ? onlyOf(s.data.value, t.doc.value, props.boxId, hand.value, null, hitAims.value) : null));
+/** (hand A9、スイッチ holdNoCount) 持っただけでは数えず、置く時に 1 回だけ数える (同じ手・同じ木なら使い回す)。goneClick = 置く時に数えた「替えると消える箱」 */
+const goneClick = ref(0); let clickMemo: { k: string; v: OnlyOut } | null = null;
+const countNow = (): OnlyOut => { const h = hand.value, d = s.data.value; if (!holdLazy(h) || !h || !d) return onlyNow.value; const k = handKey(); if (clickMemo?.k !== k) clickMemo = { k, v: onlyOf(d, t.doc.value, props.boxId, h, null, hitAims.value) }; return clickMemo.v; };
 /** 印の無い木の狙い無しのフラクチャーで、打てるのに狙いの MOD が品に 1 つも無い (sim-rules-hand H4) = 「使う」でポップを出して置かせない (手の窓の「打てない」にはしない) */
 const fracNoAimNow = computed(() => !!s.data.value && fracNoAim(s.data.value, toRaw(t.doc.value), item.value, hand.value, onlyNow.value));
 /** 窓の文の結果の箱: 同じ手のままなら今ある箱 (足した箱も、S-21)、替える時は見本の数え */
@@ -290,6 +293,7 @@ const handKey = (): string => JSON.stringify([hand.value, hitAims.value, null, O
 const only = later(handKey, onlyNow);
 const shownOnly = computed(() => {
   const b = t.doc.value.boxes[props.boxId], h = hand.value;
+  if (holdLazy(h)) return b?.hand && JSON.stringify(toRaw(b.hand)) === JSON.stringify(h) ? b.outs.map((o) => t.doc.value.boxes[o]).filter((c): c is NonNullable<typeof c> => !!c).map((c) => ({ out: c.out, aim: c.aim ?? null })) : null; // (hand A9) 持っただけの時は今ある箱か既定の文
   // 骨の 3 択 (発現 / 狙い無し / 未発現) を替えるのは別の手 (今ある箱を出さない、S-32)
   if (!only.value || !b?.hand || !h || b.hand.currency !== h.currency || b.hand.omens.join() !== h.omens.join() || b.hand.veil !== h.veil || !!b.hand.free !== !!h.free || JSON.stringify(b.hand.keep ?? []) !== JSON.stringify(h.keep ?? [])) return only.value; // ☑ を替えた時も新しい数え (S-57。前は ☑ を外しても「狙いが消えた」が残った、11-21)
   const l = b.outs.map((o) => t.doc.value.boxes[o]).filter((c): c is NonNullable<typeof c> => !!c);
@@ -306,7 +310,7 @@ const goneNow = computed((): number => {
   const d = toRaw(t.doc.value);
   // 高貴・カオスの格だけ替えた時も組み替えで数える (無くなる結果の箱の下だけ消える、box H5)
   const b = d.boxes[props.boxId];
-  return sameHand(props.current, h) || (!!b && gradeOnly(d, b, h, hitAims.value)) ? dropCountOf(d, props.boxId, h, k, hitAims.value, null, onlyNow.value) : drawnBelow(d, props.boxId).length;
+  return sameHand(props.current, h) || (!!b && gradeOnly(d, b, h, hitAims.value)) ? (holdLazy(h) ? goneClick.value : dropCountOf(d, props.boxId, h, k, hitAims.value, null, onlyNow.value)) : drawnBelow(d, props.boxId).length;
 });
 /** この箱の見本に打てない手は確定させない (tree-hand-plan の problemOf) */
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
@@ -331,12 +335,13 @@ const keepStep = ref(false);
 watch(held, () => { aimStep.value = false; keepStep.value = false; helpOpen.value = false; });
 function use(): void {
   const h = hand.value, k = kind.value;
-  if (h && k) emit("pick", h, k, hitAims.value, null, onlyNow.value);
+  if (h && k) emit("pick", h, k, hitAims.value, null, countNow());
 }
 function ok(): void {
   simOp("hand-decide");
   if (runePick.value) { socketWhy.value = RUNE_PICK(); return; }
   if (!hand.value || !kind.value || problem.value || (!!item.value && !!s.data.value && stopSureFrac(s.data.value, toRaw(t.doc.value), item.value, hand.value, onlyNow.value))) return; // 確定フラクチャーが置けない品・印の無い木で狙いの MOD が無い品はポップアップで断る (S-43a・sim-rules-hand H4)
+  if (holdLazy(hand.value)) { const d = toRaw(t.doc.value), b = d.boxes[props.boxId], h = hand.value!; goneClick.value = props.current && (sameHand(props.current, h) || (!!b && gradeOnly(d, b, h, hitAims.value))) ? dropCountOf(d, props.boxId, h, kind.value!, hitAims.value, null, countNow()) : 0; } // (hand A9) 消える箱は置く時に数える
   if (goneNow.value > 0) warnOpen.value = true; else use();
 } watch(() => goneNow.value, (n) => { if (warnOpen.value && !(n > 0)) { warnOpen.value = false; use(); } });
 </script>
