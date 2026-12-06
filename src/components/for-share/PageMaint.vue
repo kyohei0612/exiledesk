@@ -1,0 +1,40 @@
+<!--
+  PageMaint.vue — ページを止めた時のメンテナンス中の画面 (止めるスイッチ Y-116・shared-ui.md U-37b ①・daily.md D-104)。
+  デイリー・シミュ・エミュで同じ物 (工具の絵 + 「<ページ>はただいまメンテナンス中です」+ 「再開まで少しお待ちください」)。
+  上の切り替えタブはそのまま出し、ほかのページへ移れるように (タブを押した後の片付けは使う側が @pick で)。止めの判定は web/maint.ts。
+  デイリーは DailyMaint.vue がこれを包む。シミュ・エミュは WebApp.vue が中身の代わりに置く。12-06 デザイン部長 (DailyMaint.vue の絵を移した)
+-->
+<script setup lang="ts">
+import { computed } from "vue";
+import { tr } from "../../i18n/lang";
+import ModeTabs from "./ModeTabs.vue";
+import { pageStopped, type MaintPage } from "../../web/maint";
+
+const props = defineProps<{ page: MaintPage; active?: "hand" | "sim" | null }>();
+const emit = defineEmits<{ pick: ["hand" | "sim"] }>();
+const NAME: Record<MaintPage, readonly [string, string]> = { daily: ["デイリー", "Daily"], sim: ["シミュレーター", "Simulator"], emu: ["エミュレーター", "Emulator"] };
+const name = computed(() => tr(...NAME[props.page]));
+/** ほかの止めていないページ (「〜はこのまま使えます」。全部止めた時は出さない) */
+const open = computed(() => (["emu", "sim", "daily"] as const).filter((p) => p !== props.page && !pageStopped(p)));
+const openLine = computed(() => {
+  if (!open.value.length) return null;
+  const names = open.value.map((p) => tr(...NAME[p]));
+  return tr(`${names.join("・")}はこのまま使えます。`, `${names.join(" and ")} ${names.length > 1 ? "are" : "is"} still available.`);
+});
+</script>
+
+<template>
+  <section data-maint-page :data-maint-for="page" class="min-w-0 flex-1 p-3">
+    <ModeTabs class="mb-3" :active="active ?? null" @pick="(m) => emit('pick', m)" />
+    <div data-maint class="g-panel mx-auto mt-10 flex max-w-lg flex-col items-center gap-3 px-6 py-10 text-center max-md:mt-6">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full border border-[var(--exile-color-border-subtle)] text-[var(--exile-color-accent,#d4a64a)]">
+        <svg viewBox="0 0 24 24" class="h-11 w-11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+      </div>
+      <h2 class="text-[18px] font-bold text-[var(--exile-color-text-primary)]">{{ tr(`${name}はただいまメンテナンス中です`, `${name} is under maintenance`) }}</h2>
+      <p class="text-[14px] leading-relaxed text-[var(--exile-color-text-secondary)]">{{ tr("再開まで少しお待ちください", "Please check back shortly") }}</p>
+      <p v-if="openLine" class="text-[12px] leading-relaxed text-[var(--exile-color-text-secondary)] opacity-80">{{ openLine }}</p>
+    </div>
+  </section>
+</template>

@@ -24,6 +24,8 @@ interface ShelfCtx {
   omenBlock?: (held: string | null, omens: string[], omen: string) => string | null;
   /** ルーンの節の先頭に「使用ルーン」として並べるルーンのキー (シミュの完成形の使用ルーン hand E20。無ければ節を出さない) */
   runeFirst?: () => readonly string[];
+  /** 止めた札 (止めるスイッチ Y-116・U-37b ②) を止めない間。エミュの棚はチュートリアルのコースの間 (チュートリアルは止めない)。無ければいつも止める */
+  maintFree?: () => boolean;
 }
 /**
  * シミュレーションの棚に出さない物 (2026-10-09 オーナー「基本的な動きはエンジン産、品質とか必要ないクラフトアイテムはそもそも削るってだけ」)。
@@ -35,6 +37,7 @@ const KEY: InjectionKey<ShelfCtx> = Symbol("shelf");
 const handCtx = (): ShelfCtx => ({
   data: craftStage.data, item: craftStage.item, omens: craftStage.omens, held: craftStage.held,
   usable: (k) => craftStage.usable(k), usableBare: (k) => craftStage.usableBare(k), toggleOmen: (id) => craftStage.toggleOmen(id),
+  maintFree: () => craftStage.play.value === "lesson",
 });
 export const provideShelf = (ctx: ShelfCtx): void => provide(KEY, ctx);
 export const useShelf = (): ShelfCtx => inject(KEY, handCtx, true);

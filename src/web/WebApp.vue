@@ -60,6 +60,8 @@ import { isPhoneWidth, PHONE_MAX } from "../utils/use-phone";
 import { afterPaint, setPcView, settling, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
+import PageMaint from "../components/for-share/PageMaint.vue";
+import { pageStopped } from "./maint";
 
 
 /**
@@ -82,6 +84,14 @@ watch(feedbackPage, (on) => {
  * 右の列を外して、両脇に縦長の枠 (2026-10-18 オーナー「固定スクロールがあるのはクラフト画面のみ、それ以外は全部別ページ扱い」。MOD 一覧だけ重ねる窓)
  */
 const craftPage = computed(() => page.value === "");
+/**
+ * 止めるスイッチ (Y-116・U-37b ①): シミュ = 木のページ、エミュ = エミュの画面とスパムシミュをメンテの画面 (PageMaint) に替える。上の切り替えタブはそのまま。
+ * チュートリアル (使い方のページ = mode tutorial・コースの間 = play lesson) は止めない。デイリーは DailyPage が自分で替える (D-104)
+ */
+const simStopped = computed(() => pageStopped("sim"));
+const emuStopped = computed(() => pageStopped("emu") && craftStage.mode.value === "hand" && craftStage.play.value !== "lesson");
+/** エミュの画面かスパムシミュを出す所 (ほかのページが上に無い) */
+const emuShown = computed(() => !feedbackPage.value && !recipesPage.value && !treePage.value && !dailyPage.value && !skinsPage.value && !postPage.value);
 /** 広告の枠を置くのは文章のあるページだけ (使い方・コツ、コース、デイリー)。操作の画面 (クラフト台・ベース選び・スパムシミュレーター・要望) には置かない (2026-10-22 AdSense の再申請。デイリーはデイリー部長の頼みで両脇に置く) */
 /** スマホのヘッダーのアイコンのボタン (ブログ・使い方・要望。1 段に収める、2026-10-25)。絵の下に小さな名前 (絵だけだと押すまで分からない、モンキー 10-26 の 14・オーナー「直して」) */
 const PHONE_ICON = "!flex !h-10 !min-h-0 !w-9 max-[374px]:!w-[32px] max-[374px]:![border-inline-width:16px] max-[374px]:![border-image-width:0_16px] !min-w-0 shrink-0 flex-col items-center justify-center !gap-0.5 !p-0"; // 幅は前と同じ決め打ち (g-btn sm の左右の枠 18px ずつで中身の幅は 0、絵と名前は真ん中に寄せてはみ出させる)。375 未満は枠を 16px ずつにして 32px (320 で帯からはみ出した、10-26 夜)
@@ -258,7 +268,7 @@ watch(() => wantPc(), (on) => {
         </div>
       </section>
       <!-- スパムシミュレーターのページ (カレンシーの見出しから。2026-10-18) -->
-      <StageRoutesPage v-if="routesOpen && craftStage.item.value" />
+      <StageRoutesPage v-if="routesOpen && craftStage.item.value && !emuStopped" />
       <!-- シミュレーターのレシピのページ (2026-10-21) -->
       <StageRecipesPage v-if="recipesPage && !feedbackPage" />
       <template v-if="dailyPage && !feedbackPage && !recipesPage && !treePage">
@@ -275,8 +285,9 @@ watch(() => wantPc(), (on) => {
       <SkinsPage v-if="skinsPage && !feedbackPage" />
       <PostPage v-if="postPage && !skinsPage && !feedbackPage" />
       <!-- 要望の間は作り直さず隠すだけ (閉じると同じ見え方で戻る、U-05c) -->
-      <div v-if="treePage && !recipesPage" v-show="!feedbackPage" class="contents"><SimTreePage /></div><!-- クラフトの道 (ツリー) のページ (2026-10-22、開発版だけ) -->
-      <CraftStage v-show="!feedbackPage && !recipesPage && !treePage && !dailyPage && !skinsPage && !postPage && !(routesOpen && craftStage.item.value)" class="min-w-0 flex-1 !h-auto !overflow-visible" :class="phone ? 'shrink-0' : ''">
+      <div v-if="treePage && !recipesPage" v-show="!feedbackPage" class="contents"><PageMaint v-if="simStopped" page="sim" active="sim" /><SimTreePage v-else /></div><!-- クラフトの道 (ツリー) のページ (2026-10-22、開発版だけ) -->
+      <PageMaint v-if="emuStopped && emuShown" page="emu" active="hand" />
+      <CraftStage v-show="!emuStopped && !feedbackPage && !recipesPage && !treePage && !dailyPage && !skinsPage && !postPage && !(routesOpen && craftStage.item.value)" class="min-w-0 flex-1 !h-auto !overflow-visible" :class="phone ? 'shrink-0' : ''">
         <template #footer>
           <WebFooter class="-mx-4" />
         </template>

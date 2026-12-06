@@ -16,6 +16,7 @@ markFlags();
 import { loadBoot } from "./boot";
 import { page, pageTitle, startPages } from "./page";
 import { startForceUpdate } from "./force-update";
+import { startMaint } from "./maint";
 import { startDevLog } from "./dev-log";
 import type { CurrencyItem, League } from "../api/poe2scout";
 
@@ -43,6 +44,7 @@ createApp(WebApp).mount("#app");
 watchEffect(() => { document.title = pageTitle.value; });
 startPages();
 startForceUpdate(); // 強制更新の合図を押した時に読む (U-35、スイッチ forceUpdate)
+startMaint(); // 止めるスイッチ (Y-116) を開いた時・画面に戻った時に読む。押した時は上の押しの見張りから
 // 分析用の記録 (開発中は送らない)
 if (!import.meta.env.DEV) startLogSender("web");
 // ホーム画面に追加 (PWA) とオフライン (public/sw.js)。開発中は登録しない (2026-10-17)

@@ -87,7 +87,7 @@ const chips = computed((): string[] => {
 /** オンの物に掛けられるお告げ (エミュ・木の手の窓と同じ入口。帯に出さない物は除く)。掛けられない物を押せなくするのは札の側 (エンジンの omenBlock) */
 const omenChips = computed(() => (on.value ? heldOmensOf(on.value).filter((o) => !props.hidden?.(o, item.value)) : []));
 function toggleOmen(o: string): void { omens.value = toggleHeld(omens.value, o); }
-// 札はいつもの棚のアイコン (ShelfButton)。棚の文脈 = この窓の品・オンの物・掛けたお告げ (エミュの今の品とは別)
+// 札はいつもの棚のアイコン (ShelfButton)。棚の文脈 = この窓の品・オンの物・掛けたお告げ (エミュの今の品とは別)。止めた札 (Y-116) も灰色にしない (見るだけの窓、nomaint。ブラック 264 の決め 2)
 provideShelf({
   data: s.data, item, omens, held: on,
   usable: (k) => { const d = s.data.value, it = item.value; return d && it ? useReason(d, it, k, omens.value) : null; },
@@ -115,7 +115,7 @@ const sh = useHeldShares(() => {
     <div v-if="item" data-mod-win class="flex h-full min-h-0 flex-col vo:overflow-y-auto" @contextmenu="on && ($event.preventDefault(), off())">
       <!-- 上: 打てるカレンシーの帯 (2 行まで、多い時は帯の中だけ送る)。押す = オン / もう一度でオフ -->
       <div data-mod-win-shelf role="toolbar" :aria-label="tr('カレンシー (押すとその手で付く MOD だけ)', 'Currency (press to show only what it can roll)')" class="flex max-h-[106px] shrink-0 flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto border-b border-white/10 px-3 py-1.5 vo:max-h-none">
-        <ShelfButton v-for="k in chips" :key="k" :k="k" bare :aria-pressed="on === k" :class="canUse(k) ? '' : 'cursor-not-allowed'" @pick="toggle" />
+        <ShelfButton v-for="k in chips" :key="k" :k="k" bare nomaint :aria-pressed="on === k" :class="canUse(k) ? '' : 'cursor-not-allowed'" @pick="toggle" />
         <span v-if="!chips.length" class="text-[12px] opacity-50">{{ tr("この品に打てるカレンシーが無い", "No currency can be used on this item") }}</span>
       </div>
       <!-- オンの間だけ、帯のすぐ下の 1 行: オンの物の名前 (札に名前が無いので) と、掛けられるお告げのいつものアイコン (オン / オフ)。掛けると進めない・意味が無い物は押せない (理由は乗せた時のカード) -->
@@ -124,7 +124,7 @@ const sh = useHeldShares(() => {
         <template v-if="omenChips.length">
           <span class="shrink-0 text-[11px] text-violet-200/80">{{ tr("お告げ", "Omens") }}</span>
           <span data-held-omens class="flex flex-wrap items-center gap-x-0.5 gap-y-1">
-            <ShelfButton v-for="o in omenChips" :key="o" :k="o" omen bare :data-omen="o" :aria-pressed="omens.includes(o)" @pick="toggleOmen" />
+            <ShelfButton v-for="o in omenChips" :key="o" :k="o" omen bare nomaint :data-omen="o" :aria-pressed="omens.includes(o)" @pick="toggleOmen" />
           </span>
         </template>
       </div>

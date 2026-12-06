@@ -25,13 +25,14 @@ import { useShelf } from "../../../state/for-share/shelf-context";
 import { omenNote } from "../../../services/craft-stage/omens";
 import { omenBlock, omenTag as omenTagOf, parseKey } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
+import { cardStopped, MAINT_WORD } from "../../../web/maint";
 import ModalShell from "../../ui/ModalShell.vue";
 import StageCurrencyCard from "../../../views/craft-stage/StageCurrencyCard.vue";
 
 defineOptions({ inheritAttrs: false });
 
-/** label: 名前の上書き (エッセンスを種類でまとめたアイコン)。nobadge: 段の札を出さない。bare: 絵と段の印だけの小さい形 (名前・値段・一言は出さず、乗せた時の説明のカードで。MOD 一覧の窓の帯、U-12e) */
-const props = defineProps<{ k: string; omen?: boolean; label?: string; nobadge?: boolean; corner?: string; bare?: boolean }>();
+/** nomaint: 止めた札 (Y-116) でも灰色にしない (見るだけの MOD 一覧の窓の帯、ブラック 264 の決め 2)。label: 名前の上書き (エッセンスを種類でまとめたアイコン)。nobadge: 段の札を出さない。bare: 絵と段の印だけの小さい形 (名前・値段・一言は出さず、乗せた時の説明のカードで。MOD 一覧の窓の帯、U-12e) */
+const props = defineProps<{ k: string; omen?: boolean; label?: string; nobadge?: boolean; corner?: string; bare?: boolean; nomaint?: boolean }>();
 const emit = defineEmits<{ pick: [key: string] }>();
 /**
  * 名前を折る所: 「の」の後ろと「(」の前だけ (日本語はどこでも折れて「ヒネコラの髪 / 束」になっていた。2026-10-18 オーナーの UI 点検)。
@@ -72,10 +73,16 @@ const iconOf = (k: string): string => iconOfKey(k, shelf.item.value);
 const priceOf = (k: string): number => priceOfKey(k, shelf.item.value);
 /** 値段をいつも出す (一言・MOD 名の下にも、相場に無い物は「—」。2026-12-04 オーナー「値段出てないの全部出して」、U-13f) */
 const priceAll = flag("shelfPriceAll");
+/**
+ * 止めるスイッチで止めた札 (Y-116・U-37b ②、判定は web/maint.ts)。消さずに灰色で押せない、乗せる (スマホは長押し) と「メンテナンス中」の札。
+ * 棚の文脈が止めない間 (エミュのチュートリアルのコース) は止めない
+ */
+const stopped = computed(() => !props.nomaint && !shelf.maintFree?.() && cardStopped(props.k, shelf.item.value));
+const maintWord = computed(() => tr(...MAINT_WORD));
 const tag = computed(() => (props.omen ? null : shelfTag(props.k, shelf.data.value, shelf.item.value)));
-const reason = computed(() => (props.omen ? null : shelf.usable(props.k)));
+const reason = computed(() => (stopped.value ? maintWord.value : props.omen ? null : shelf.usable(props.k)));
 /** 掛けているお告げのせいで打てない (お告げを抜けば打てる)。灰色にせず、値段の代わりに理由を出す */
-const omenBlocked = computed(() => !!reason.value && !!shelf.usableBare && !shelf.usableBare(props.k));
+const omenBlocked = computed(() => !stopped.value && !!reason.value && !!shelf.usableBare && !shelf.usableBare(props.k));
 /**
  * お告げの効き方の一言 (アイコンの下。2026-10-10 オーナー「サフィにつくのかプレにつくのかぱっと見わからない、カタリストみたいにアイコンの下に」)。
  * 文はエンジンの omenTag (側のお告げは効き目から、2026-11-07)
@@ -168,13 +175,14 @@ onBeforeUnmount(holdCancel);
     v-bind="$attrs"
     type="button"
     class="group relative flex flex-col items-center text-[10px] pcv:text-[11px] transition vo:text-[11px]"
-    :class="[bare ? 'w-[58px] shrink-0' : 'w-[74px] pcv:w-[80px] px-0.5 pb-1 vo:w-[calc(25vw-1.6rem)] vo:min-w-[60px]', on && !omen ? 'text-[var(--exile-color-text-title)]' : '', (reason && !omenBlocked) || (omenNo && !on) ? 'opacity-35' : '', omenNo && !on ? 'cursor-not-allowed' : '', infoOn ? 'select-none [-webkit-touch-callout:none]' : '']"
-    :aria-disabled="omenNo && !on ? 'true' : undefined"
+    :class="[bare ? 'w-[58px] shrink-0' : 'w-[74px] pcv:w-[80px] px-0.5 pb-1 vo:w-[calc(25vw-1.6rem)] vo:min-w-[60px]', on && !omen ? 'text-[var(--exile-color-text-title)]' : '', stopped ? 'cursor-not-allowed [&>:not([data-maint-tag])]:opacity-35' : (reason && !omenBlocked) || (omenNo && !on) ? 'opacity-35' : '', !stopped && omenNo && !on ? 'cursor-not-allowed' : '', infoOn ? 'select-none [-webkit-touch-callout:none]' : '']"
+    :aria-disabled="stopped || (omenNo && !on) ? 'true' : undefined"
+    :data-maint="stopped ? '' : undefined"
     :aria-label="`${nameOf(k)}${reason ? ` — ${reason}` : ''}`"
     :data-key="k"
     :data-rec="`shelf:${k}`"
     data-shelf
-    @click="leave(); if (!(omenNo && !on)) emit('pick', k)"
+    @click="leave(); if (!stopped && !(omenNo && !on)) emit('pick', k)"
     @mouseenter="enter"
     @mouseleave="leave"
     @pointerdown="holdDown"
@@ -193,6 +201,8 @@ onBeforeUnmount(holdCancel);
     <span v-if="!bare" class="mt-0.5 flex min-h-[2.5em] items-start justify-center leading-tight"><span class="line-clamp-2 vo:line-clamp-none text-center [overflow-wrap:anywhere] [word-break:keep-all]"><template v-for="(p, i) in nameParts(shownName)" :key="i"><wbr v-if="i" />{{ p }}</template></span></span>
     <span v-if="corner" class="absolute right-0.5 top-0.5 rounded bg-black/60 px-1 text-[9px] text-amber-200 vo:text-[10px]">{{ corner }}</span>
     <span v-if="badge && badgeShown" class="absolute rounded bg-black/60 px-1" :class="[badge[2], bare ? 'right-0 top-0 whitespace-nowrap text-[8px] leading-[1.3]' : 'right-0.5 top-0.5 text-[9px] vo:text-[10px]']">{{ tr(badge[1][0], badge[1][1]) }}</span>
+    <!-- 止めた札の札 (乗せた時だけ。灰色にしない、U-37b ②) -->
+    <span v-if="stopped" data-maint-tag class="pointer-events-none absolute left-1/2 top-[18px] z-[2] hidden -translate-x-1/2 whitespace-nowrap rounded bg-black/85 px-1.5 py-0.5 text-[10px] font-bold text-amber-200 shadow group-hover:block group-focus-visible:block">{{ maintWord }}</span>
     <span v-if="omen && on" class="absolute left-0.5 top-0.5 rounded bg-orange-600/80 px-1 text-[9px] vo:text-[10px] font-bold text-white">{{ tr("有効", "Active") }}</span>
     <template v-if="!bare">
     <span v-if="omenTag" class="mt-px block w-full line-clamp-2 vo:line-clamp-none text-center text-[9px] vo:text-[10px] font-semibold leading-tight text-emerald-300">{{ tr("・", "· ") }}{{ omenTag }}</span>
