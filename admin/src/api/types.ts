@@ -90,7 +90,9 @@ export interface DailyFile { name: string; kind: string; at: string; what?: stri
 export interface DailyCompare { name: string; what: string; summary: { key: string; before: string; after: string }[]; before: unknown; after: unknown }
 
 export type ReplyStep = "put" | "txt" | "signal" | "verify";
-export interface ReplyResult { ok: boolean; steps: ReplyStep[]; stoppedAt?: ReplyStep; error?: string; pop?: boolean }
+/** 返事の裏の合図・確かめ (GET /api/reply/bg の 1 件、R-20)。err = 止まった (済みのリストの行を赤く) */
+export interface ReplyBg { kind: "feedback" | "box"; state: "run" | "ok" | "err"; at: number; rest: ReplyStep[]; error?: string; stoppedAt?: ReplyStep | null }
+export interface ReplyResult { ok: boolean; steps: ReplyStep[]; stoppedAt?: ReplyStep | null; error?: string; pop?: boolean; note?: string; bg?: ReplyBg }
 
 /** お題 (GET /api/topics の 1 行)。日 D のお題は D の 16:00 JST に出る */
 export interface Topic {

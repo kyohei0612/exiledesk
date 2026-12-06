@@ -3,10 +3,11 @@
  * URL の切り替え: ?fake&releasing = 出しの最中 / ?fake&lottery = 抽選の前後 (サーバーの今を JST 15:45 に) / ?fake&fail = 返事の 2 段目で止まる /
  * ?fake&slow = 読みを 1.2 秒遅らせる / ?fake&error = 要望の読みが 1 回失敗 / ?fake&broken = 状態に「読めなかった物」(state.errors) / ?fake&usage = Workers の回数 /
  * ?fake&arrive=<ms> = 開いてから届く箱の投稿と要望 (見張りの見本。既定 40 秒、0 で届かない) / ?fake&nonext = 次のお題がまだ無い (16:00〜翌 9:00) /
- * ?fake&nocols = 予定の表に品質の列がまだ無い / ?fake&livebad = スイッチのサイトが読めない / ?fake&watchms=<ms> = 見張りの間隔 (live.ts)
+ * ?fake&nocols = 予定の表に品質の列がまだ無い / ?fake&livebad = スイッチのサイトが読めない / ?fake&watchms=<ms> = 見張りの間隔 (live.ts) /
+ * ?fake&bgfail = 返事の裏の確かめが 1 回止まる / ?fake&bgerr = 返事済みの 1 件 (fake00a1) が裏の確かめで止まった形で始まる (R-20)
  */
 import { fakeRelease } from "./release";
-import type { Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyStep, SwState, Topic } from "../api/types";
+import type { Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyBg, ReplyStep, SwState, Topic } from "../api/types";
 import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePlan, fakePosts, fakeTopics } from "./data";
 import { FAKE_CURRENCIES } from "./currencies";
 
@@ -22,6 +23,17 @@ let fetchedAt = new Date().toISOString();
 let failOnce = q.has("fail");
 let errorOnce = q.has("error");
 let arrived = false;
+/** 返事の裏の合図・確かめ (R-20)。4 秒で読めた、?fake&bgfail なら 1 回止まる */
+const bg: Record<string, ReplyBg> = q.has("bgerr") ? { fake00a1: { kind: "feedback", state: "err", at: Date.now(), rest: ["verify"], stoppedAt: "verify", error: "確かめで止まった: 2 分待っても本番の返事の口から今の文が読めない (作り物)" } } : {};
+let bgFail = q.has("bgfail");
+function bgRun(id: string, kind: ReplyBg["kind"], rest: ReplyStep[]) {
+  bg[id] = { kind, state: "run", at: Date.now(), rest };
+  setTimeout(() => {
+    if (bgFail) { bgFail = false; bg[id] = { kind, state: "err", at: Date.now(), rest: ["verify"], stoppedAt: "verify", error: "確かめで止まった: 2 分待っても本番の返事の口から今の文が読めない (作り物)" }; }
+    else bg[id] = { kind, state: "ok", at: Date.now(), rest: [] };
+  }, 4000);
+  return bg[id];
+}
 
 interface Res { status: number; json: unknown }
 // 写しを返す (同じ配列を返すと画面の shallowRef が変わったと気づかない)
@@ -118,6 +130,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const pm = p.match(/^\/api\/posts\/([^/]+)$/);
     if (pm) { const x = db.posts.find((y) => y.id === pm[1]); return x ? ok(x) : err(404, "その記事はありません"); }
     if (p === "/api/log") return ok(db.log);
+    if (p === "/api/reply/bg") return ok(bg);
     if (p === "/api/topics") return ok({ ...db.topics, canChange: canChange(), at: fetchedAt });
     if (p === "/api/watch") {
       const parts = (url.searchParams.get("parts") ?? "").split(",").filter((x) => x in lists()) as (keyof ReturnType<typeof lists>)[];
@@ -142,13 +155,15 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const id = String(b.id);
     const pop = b.pop !== false;
     const steps: ReplyStep[] = pop ? ["put", "txt", "signal", "verify"] : ["put", "verify"];
-    if (failOnce && p === "/api/reply") { failOnce = false; return ok({ ok: false, steps: steps.slice(0, 2), stoppedAt: "signal", error: "合図のサイトの出しで止まりました (作り物)" }); }
+    if (bg[id]?.state === "run") return err(409, "この返事は裏で合図・確かめを回している最中です (済んでから)");
+    if (failOnce && p === "/api/reply") { failOnce = false; return ok({ ok: false, steps: steps.slice(0, 1), stoppedAt: "txt", error: "reply.txt の commit で止まった (作り物)" }); }
     const target: { reply: Feedback["reply"] } | undefined = db.feedback.find((f) => f.id === id) ?? db.box.find((x) => x.id === id);
     if (!target) return err(404, "その id はありません");
     const before = target.reply;
     if (p === "/api/reply") target.reply = { text: String(b.ja), en: b.en ? String(b.en) : undefined, version: b.version ? String(b.version) : undefined, at: new Date().toISOString(), ...(pop ? {} : { pop: false }) };
     addLog("reply", `${b.kind === "box" ? "箱" : "要望"} ${id} に返事を置いた`, `KV fbr:${id}`, before, target.reply);
-    return ok({ ok: true, steps, pop });
+    const head = steps.slice(0, pop ? 2 : 1); // 印 (静かは置いた所) まで済んで返り、残りは裏で (R-20)
+    return ok({ ok: true, steps: head, pop, bg: bgRun(id, b.kind === "box" ? "box" : "feedback", steps.filter((s) => !head.includes(s))) });
   }
   if (p === "/api/hold") {
     const f = db.feedback.find((x) => x.id === b.id); if (!f) return err(404, "その id はありません");

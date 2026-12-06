@@ -10,17 +10,19 @@ import CoreTopic from "./CoreTopic.vue";
 import CoreBox from "../core/CoreBox.vue";
 import RowList, { type Group, type Row } from "../shell/RowList.vue";
 import type { BoxEntry } from "../../api/types";
-import { fmtShort, res } from "../../stores/app";
+import { canWrite, fmtShort, res } from "../../stores/app";
 import { away, con, followTodo, open, qBox, stepIn } from "../../stores/console";
 import { arriving, isFresh } from "../../stores/live";
 import { useViewKeys } from "../../stores/keys";
 import { aimText } from "../../views/labels";
+import { bgMark, bgOf, resumeBg } from "../../stores/replyBg";
 
 const all = computed(() => res.box.data.value ?? []);
 const TONE = { wait: "wait", ok: "ok", no: "drop", used: "used" } as const;
 const row = (b: BoxEntry): Row => ({
   id: b.id, title: `${b.item.baseJa || b.item.base} · ${aimText(b.item.aims)}`, m: `${b.nick || "—"} · ${b.topicDay ? `お題 ${b.topicDay.slice(5)}` : fmtShort(b.created)}`,
   tone: TONE[b.status], tag: b.status, quiet: b.reply?.pop === false, pend: away(`box:${b.id}`), fresh: isFresh(`box:${b.id}`), arrive: arriving(`box:${b.id}`),
+  run: bgMark(b.id) === "run", ...(bgMark(b.id) === "err" ? { bad: bgOf(b.id)?.error ?? "止まった" } : {}), // 返事の裏の確かめ (R-20)
 });
 const done = computed(() => all.value.filter((b) => b.status === "no" || b.status === "used"));
 const groups = computed<Group[]>(() => [
@@ -44,7 +46,7 @@ useViewKeys({ j: () => void stepIn("box", ids.value, 1), k: () => void stepIn("b
       <aside class="pane">
         <div class="lscroll">
           <div v-if="!res.box.data.value" class="flex flex-col gap-2 p-2"><div class="skel h-5 w-full" /><div class="skel h-5 w-full" /></div>
-          <RowList v-else :groups="groups" :cur="con.boxView === 'item' ? con.sel.box : null" @pick="pick" @fold="con.fold.box = !con.fold.box" />
+          <RowList v-else :groups="groups" :cur="con.boxView === 'item' ? con.sel.box : null" @pick="pick" @fold="con.fold.box = !con.fold.box" @resume="(id) => canWrite && void resumeBg(id, 'box')" />
         </div>
       </aside>
       <section class="detail">

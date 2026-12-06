@@ -2,7 +2,7 @@
 import { computed, reactive, ref, shallowRef, type Ref } from "vue";
 import { useNow } from "@vueuse/core";
 import { api } from "../api/client";
-import type { AppState, BoxEntry, DailyFile, Feedback, LogEntry, PlanRes, Post, ReleaseRes, SwitchRes, TopicsRes } from "../api/types";
+import type { AppState, BoxEntry, DailyFile, Feedback, LogEntry, PlanRes, Post, ReleaseRes, ReplyBg, SwitchRes, TopicsRes } from "../api/types";
 
 export const app = reactive({
   state: null as AppState | null,
@@ -47,8 +47,9 @@ export const res = {
   sw: resource<SwitchRes>("/api/switch"),
   plan: resource<PlanRes>("/api/plan"),
   release: resource<ReleaseRes>("/api/release"),
+  rbg: resource<Record<string, ReplyBg>>("/api/reply/bg"),
 };
-export const RES_JA: Record<keyof typeof res, string> = { feedback: "要望", box: "クラフト箱", posts: "人の記事", log: "記録", daily: "デイリーの控え", topics: "お題", sw: "スイッチ", plan: "お題の予定", release: "出しの進み" };
+export const RES_JA: Record<keyof typeof res, string> = { feedback: "要望", box: "クラフト箱", posts: "人の記事", log: "記録", daily: "デイリーの控え", topics: "お題", sw: "スイッチ", plan: "お題の予定", release: "出しの進み", rbg: "返事の裏の確かめ" };
 
 export async function loadState(refresh = false) {
   app.stateLoading = true;

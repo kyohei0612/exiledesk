@@ -101,6 +101,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if ((m = /^\/api\/posts\/([A-Za-z0-9]{10})\/image\/(\d{1,3})$/.exec(path))) return { image: await R.postImage(src, m[1], m[2]) };
     if (path === "/api/log") return readLog();
     if (path === "/api/queue") return queue.list();
+    if (path === "/api/reply/bg") return W.bgList(); // 返事の裏の合図・確かめの様子 (R-20、止まった行を済みのリストで赤く)
     if (path === "/api/daily-compare") return R.dailyCompare(url.searchParams.get("name")) ?? Promise.reject(fail(404, "その控えが無い"));
     if (path === "/api/usage") return null; // Y-115 が出るまで
     throw fail(404, "その道は無い");
@@ -144,7 +145,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
    * 後継ぎ (launch.mjs --after <自分の pid> --no-open) を切り離して立て、自分は止まる。後継ぎは自分が消えるのを待ってから build と立ち上げ。画面は pid が替わったのを見て読み直す
    */
   async function restartWhenFree() {
-    for (let i = 0; i < 1200 && (writing > 0 || queue.pending()); i++) await new Promise((ok) => setTimeout(ok, 500));
+    for (let i = 0; i < 1200 && (writing > 0 || queue.pending() || W.bgBusy()); i++) await new Promise((ok) => setTimeout(ok, 500));
     say("画面の「再起動」で立て直す (Y-110)");
     const { spawn } = await import("node:child_process");
     const { openSync } = await import("node:fs");
@@ -164,7 +165,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
       const url = new URL(req.url ?? "/", `http://127.0.0.1:${port}`);
       const path = url.pathname;
       // 立ち上げの台本が「もう立っているか・古くないか」を見る・画面の生きている合図。sig = 立った時の台本の指紋、busy = 書きの待ち・書きかけがある (止めない)
-      if (path === "/api/ping") return json(res, 200, { app: "exiledesk-admin", fake, idleMs, pid: process.pid, sig: bootSig, startedAt: bootAt, stale: codeSigCached() !== bootSig, busy: writing > 0 || queue.pending() > 0 || inflight > 1 });
+      if (path === "/api/ping") return json(res, 200, { app: "exiledesk-admin", fake, idleMs, pid: process.pid, sig: bootSig, startedAt: bootAt, stale: codeSigCached() !== bootSig, busy: writing > 0 || queue.pending() > 0 || inflight > 1 || W.bgBusy() });
       if (!path.startsWith("/api/")) return req.method === "GET" || req.method === "HEAD" ? serveStatic(res, path) : json(res, 405, { error: "使えない形" });
       if (req.method === "GET") {
         const out = await get(path, url);
@@ -180,7 +181,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
       if (!tokenOk(req.headers["x-admin-token"])) return json(res, 403, { error: "合言葉が合わない (画面を開き直す)" });
       if (path === "/api/restart") {
         if (!onRestart) return json(res, 501, { error: "この立ち方のサーバーは画面から立て直せません (アイコンから開いた物だけ)" });
-        json(res, 202, { ok: true, pid: process.pid, waiting: writing > 0 || queue.pending() > 0 });
+        json(res, 202, { ok: true, pid: process.pid, waiting: writing > 0 || queue.pending() > 0 || W.bgBusy() });
         if (!restarting) { restarting = true; void restartWhenFree(); }
         return;
       }
@@ -213,7 +214,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
 
   let stopped = false;
   const idleTimer = idleMs > 0 ? setInterval(() => {
-    if (inflight > 0 || queue.pending() || Date.now() - lastSeen < idleMs) return;
+    if (inflight > 0 || queue.pending() || W.bgBusy() || Date.now() - lastSeen < idleMs) return;
     say(`${Math.round(idleMs / 1000)} 秒使われなかったので止める (G-60)`);
     void stop().then(() => onIdle?.());
   }, Math.min(15000, idleMs)) : null;

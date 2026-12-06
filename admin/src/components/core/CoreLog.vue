@@ -7,13 +7,14 @@ import { computed, ref, watch } from "vue";
 import { Bot, Play, RotateCcw, SquareArrowOutUpRight, User } from "lucide-vue-next";
 import Tag from "../Tag.vue";
 import { api } from "../../api/client";
-import type { LogEntry, ReplyResult } from "../../api/types";
-import { canWrite, fmtDay, fmtTime, loadState, refreshAll, res } from "../../stores/app";
+import type { LogEntry } from "../../api/types";
+import { canWrite, fmtDay, fmtTime, refreshAll, res } from "../../stores/app";
 import { ask, lines } from "../../stores/confirm";
 import { con, open, type Kind } from "../../stores/console";
 import { useViewKeys } from "../../stores/keys";
 import { say } from "../../stores/notice";
 import { KIND_LOG_JA, logLabel, quietReply, SLOW_UNDO, targetId } from "../console/logfmt";
+import { resumeBg } from "../../stores/replyBg";
 
 const kind = ref("all");
 const all = computed(() => res.log.data.value ?? []);
@@ -61,11 +62,7 @@ async function resume() {
   const o = origin.value;
   if (!o || !canWrite.value || busy.value) return;
   busy.value = true;
-  try {
-    const r = await api.post<ReplyResult>("/api/reply/resume", { id: o.id, kind: o.k === "box" ? "box" : "feedback" });
-    if (r.ok) say(`続きから置きました · ${r.steps.join(" → ")}`, "ok", o.id); else say(r.error ?? "また止まりました", "err", o.id);
-    void Promise.all([res.log.load(), res.feedback.load(), res.box.load(), loadState()]);
-  } catch (e) { say((e as Error).message, "err", o.id); }
+  try { await resumeBg(o.id, o.k === "box" ? "box" : "feedback"); } // 印まで済めば返り、残りは裏で (R-20)
   finally { busy.value = false; }
 }
 

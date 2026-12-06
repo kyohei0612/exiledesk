@@ -3,7 +3,7 @@
  * 要望・バグのページの左: メールのような一覧 (オーナー 12-06「メールみたいな感じで全選択、完了できるように。要は返信済みと同じ扱い」)。
  *   行のチェック・shift で範囲・全選択 (Ctrl+A)・x で今の行を選ぶ・Esc で選びを外す。選んだ物を「済み」(返事なしで済み = done) にすると
  *   「返事なし」の数から外れる。送るのは 8 秒の待ち列 (POST /api/feedback/done) で、z / 元に戻す が効く。
- *   区切り = 返事なし / 保留 / 済み (返事済み・返事なしで済み、畳み・最初は閉じる)。押すとその 1 件を右に出す。j / k で行を動く。
+ *   区切り = 返事なし / 保留 / 済み (返事済み・返事なしで済み、畳み・最初は閉じる)。返事は印まで済んだら済みへ。裏の確かめが止まった行は済みの上に赤く出て、その行から「続きから」(R-20)。押すとその 1 件を右に出す。j / k で行を動く。
  */
 import { computed, reactive, ref } from "vue";
 import { CheckCheck, ListChecks, X } from "lucide-vue-next";
@@ -14,16 +14,20 @@ import { act8Many, away, con, followTodo, open, qReq, stepIn } from "../../store
 import { arriving, isFresh } from "../../stores/live";
 import { useViewKeys } from "../../stores/keys";
 import { say } from "../../stores/notice";
+import { bgErrs, bgMark, bgOf, resumeBg } from "../../stores/replyBg";
 
 const all = computed(() => res.feedback.data.value ?? []);
 const row = (f: Feedback): Row => ({
   id: f.id, title: f.title, m: fmtShort(f.at), tone: f.kind === "bug" ? "bug" : "info", tag: f.kind === "bug" ? "バグ" : "要望",
   quiet: f.reply?.pop === false, pend: away(`fb:${f.id}`), fresh: isFresh(`fb:${f.id}`), arrive: arriving(`fb:${f.id}`), canCheck: !f.reply,
+  run: bgMark(f.id) === "run", ...(bgMark(f.id) === "err" ? { bad: bgOf(f.id)?.error ?? "止まった" } : {}),
 });
+/** 済みの中は裏の確かめが止まった物を上に */
+const errFirst = (a: Feedback[]) => [...a.filter((f) => bgMark(f.id) === "err"), ...a.filter((f) => bgMark(f.id) !== "err")];
 const groups = computed<Group[]>(() => [
   { key: "open", name: "返事なし", rows: all.value.filter((f) => !f.reply && !f.done && !f.hold).map(row) },
   { key: "hold", name: "保留", rows: all.value.filter((f) => f.hold && !f.reply && !f.done).map(row) },
-  { key: "done", name: "済み (返事済み・返事なしで済み)", rows: all.value.filter((f) => f.reply || f.done).map(row), fold: true, open: con.fold.req },
+  { key: "done", name: "済み (返事済み・返事なしで済み)", rows: errFirst(all.value.filter((f) => f.reply || f.done)).map(row), fold: true, open: con.fold.req, bad: bgErrs("feedback") },
 ]);
 /** 見えている行の並び (畳んだ区切りは入れない) */
 const visible = computed(() => groups.value.flatMap((g) => (g.fold && !g.open ? [] : g.rows)));
@@ -91,6 +95,6 @@ useViewKeys({
   <div class="lscroll">
     <div v-if="!res.feedback.data.value" class="flex flex-col gap-2 p-2"><div class="skel h-5 w-full" /><div class="skel h-5 w-full" /><div class="skel h-5 w-2/3" /></div>
     <RowList v-else :groups="groups" :cur="con.sel.req" checkable :checked="sel"
-      @pick="(id) => open({ k: 'req', id })" @check="check" @fold="con.fold.req = !con.fold.req" />
+      @pick="(id) => open({ k: 'req', id })" @check="check" @fold="con.fold.req = !con.fold.req" @resume="(id) => canWrite && void resumeBg(id, 'feedback')" />
   </div>
 </template>

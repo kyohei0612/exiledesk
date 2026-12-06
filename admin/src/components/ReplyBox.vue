@@ -1,16 +1,18 @@
 <script setup lang="ts">
 /**
  * 返事の欄 (4b・6b): 要望とクラフト箱の投稿に同じ欄から返す。型文 3 つ・日英・版・強制ポップ (最初は入り、外せる。オーナー 12-06)・
- * 確かめの窓 (前 → 後、全文)。置いた後は段 (置いた → 印 → 読めた) を順に灯す。止まった段は赤で「続きから」。
+ * 確かめの窓 (前 → 後、全文)。置いた後は段 (置いた → 印 → 読めた) を順に灯す。印まで済んだら返事済み (済みのリストへ、次へ進む)、
+ * 読めた (合図の出し・確かめ) はサーバーが裏で回す (R-20)。止まった段は赤で「続きから」。止まった返事を開いた時も裏の様子から同じに出す。
  * 返事済みは中身を読むだけで出し、置き直せる。済み・保留などの手は slot の acts で同じ行に並べる。
  */
 import { computed, ref, watch } from "vue";
 import { Check, CircleDashed, Loader2, Minus, X } from "lucide-vue-next";
 import { api } from "../api/client";
 import type { Reply, ReplyResult, ReplyStep } from "../api/types";
-import { canWrite, fmtTime } from "../stores/app";
+import { canWrite, fmtTime, res } from "../stores/app";
 import { ask, lines } from "../stores/confirm";
 import { say } from "../stores/notice";
+import { bgOf, watchBg } from "../stores/replyBg";
 import Tag from "./Tag.vue";
 
 const props = defineProps<{ kind: "feedback" | "box"; id: string; reply: Reply | null; version: string; disabled?: boolean }>();
@@ -28,11 +30,11 @@ const SNIPS = [
   { label: "調べています", ja: () => "ありがとうございます。いま調べています。", en: () => "Thanks! We're looking into it." },
 ];
 
-/** 段: 置いた (put) → 印 (txt・signal) → 読めた (verify)。強制ポップを外すと印の段は無い */
+/** 段: 置いた (put) → 印 (txt) → 読めた (合図の出し signal・確かめ verify、裏で)。強制ポップを外すと印の段は無い */
 const STAGES: { label: string; steps: ReplyStep[] }[] = [
   { label: "置いた", steps: ["put"] },
-  { label: "印を付けた", steps: ["txt", "signal"] },
-  { label: "読めた", steps: ["verify"] },
+  { label: "印を付けた", steps: ["txt"] },
+  { label: "読めた", steps: ["signal", "verify"] },
 ];
 type St = "idle" | "run" | "ok" | "stop" | "skip";
 const stage = ref<St[]>(["idle", "idle", "idle"]);
@@ -54,15 +56,33 @@ const who = computed(() => (props.kind === "box" ? "クラフト箱の投稿" : 
 async function play(r: ReplyResult, quiet: boolean) {
   for (let i = 0; i < STAGES.length; i++) {
     if (quiet && i === 1) { stage.value[i] = "skip"; continue; }
-    const done = STAGES[i].steps.every((s) => r.steps.includes(s));
+    const done = need(i, quiet).every((s) => r.steps.includes(s));
     const stopped = r.stoppedAt && STAGES[i].steps.includes(r.stoppedAt);
     stage.value[i] = "run";
     await wait(170);
     if (done) { stage.value[i] = "ok"; continue; }
-    stage.value[i] = stopped || !r.ok ? "stop" : "idle";
+    stage.value[i] = r.ok && r.bg ? "run" : stopped || !r.ok ? "stop" : "idle"; // 裏で回している段は回ったまま
     break;
   }
 }
+const need = (i: number, quiet: boolean) => STAGES[i].steps.filter((s) => !(quiet && s === "signal"));
+
+/** 裏の様子 (R-20): 自分で置いていない時 (開き直した・止まった行を開いた) は裏の様子から段と訳を出す */
+const bg = computed(() => bgOf(props.id));
+const view = computed<St[]>(() => {
+  if (stage.value.some((s) => s !== "idle") || !bg.value || bg.value.state === "ok") return stage.value;
+  const quiet = props.reply?.pop === false;
+  const b = bg.value;
+  return STAGES.map((g, i): St => {
+    if (quiet && i === 1) return "skip";
+    if (!need(i, quiet).some((s) => b.rest.includes(s))) return "ok";
+    if (b.state === "run") return "run";
+    return b.stoppedAt && g.steps.includes(b.stoppedAt) ? "stop" : "idle";
+  });
+});
+// 裏の分が済んだ・止まったら、手元の段を捨てて裏の様子から出し直す
+watch(() => bg.value?.state, (s, was) => { if (was === "run" && s !== "run" && !running.value) { stage.value = ["idle", "idle", "idle"]; stopMsg.value = ""; } });
+const viewMsg = computed(() => stopMsg.value || (!stage.value.some((s) => s !== "idle") && bg.value?.state === "err" ? bg.value.error ?? "止まりました" : ""));
 
 async function send(path: string, body: Record<string, unknown>, quiet: boolean) {
   running.value = true;
@@ -74,12 +94,14 @@ async function send(path: string, body: Record<string, unknown>, quiet: boolean)
     await play(r, q);
     if (r.ok) {
       flash.value = true; setTimeout(() => (flash.value = false), 600);
-      say(`返事を置きました${q ? " (静か)" : ""} · 置いた → ${q ? "" : "印 → "}読めた`, "ok", props.id);
+      if (r.bg) { await res.rbg.load(); watchBg(); } // 残りの合図・確かめは裏で。止まったら済みのリストの行が赤くなる
+      say(r.bg ? `返事を置きました${q ? " (静か)" : ""} · 済みへ。${q ? "" : "合図と"}確かめは裏で回しています` : `返事を置きました${q ? " (静か)" : ""} · 置いた → ${q ? "" : "印 → "}読めた`, "ok", props.id);
       redo.value = false;
       emit("placed");
     } else {
       stopMsg.value = r.error ?? "途中で止まりました";
       say(`${stopMsg.value} — 「続きから」で止まった段からやり直せます`, "err", props.id);
+      void res.rbg.load(); // KV に置けた後で止まった物は済みのリストで赤く
     }
   } catch (e) {
     stage.value = ["stop", "idle", "idle"];
@@ -170,28 +192,28 @@ defineExpose({ submit, focus: () => (showEditor.value ? jaEl.value?.focus() : st
       </div>
     </template>
 
-    <ol v-if="stage.some((s) => s !== 'idle')" class="mt-3 flex items-center gap-2 text-xs" aria-label="置いた段">
+    <ol v-if="view.some((s) => s !== 'idle')" class="mt-3 flex items-center gap-2 text-xs" aria-label="置いた段">
       <template v-for="(s, i) in STAGES" :key="s.label">
         <li
           class="flex items-center gap-1.5 border px-2 py-0.5 transition-colors"
           :class="{
-            'border-line text-ink-2': stage[i] === 'idle' || stage[i] === 'skip',
-            'border-accent text-accent': stage[i] === 'run',
-            'border-ok/60 text-ok': stage[i] === 'ok',
-            'border-err/60 text-err': stage[i] === 'stop',
+            'border-line text-ink-2': view[i] === 'idle' || view[i] === 'skip',
+            'border-accent text-accent': view[i] === 'run',
+            'border-ok/60 text-ok': view[i] === 'ok',
+            'border-err/60 text-err': view[i] === 'stop',
           }"
         >
-          <Check v-if="stage[i] === 'ok'" :size="12" />
-          <X v-else-if="stage[i] === 'stop'" :size="12" />
-          <Loader2 v-else-if="stage[i] === 'run'" :size="12" class="animate-spin" />
-          <Minus v-else-if="stage[i] === 'skip'" :size="12" />
+          <Check v-if="view[i] === 'ok'" :size="12" />
+          <X v-else-if="view[i] === 'stop'" :size="12" />
+          <Loader2 v-else-if="view[i] === 'run'" :size="12" class="animate-spin" />
+          <Minus v-else-if="view[i] === 'skip'" :size="12" />
           <CircleDashed v-else :size="12" />
-          {{ stage[i] === "skip" ? "印なし (静か)" : s.label }}
+          {{ view[i] === "skip" ? "印なし (静か)" : i === 2 && view[i] === "run" ? "読めた (裏で確かめ中)" : s.label }}
         </li>
         <span v-if="i < STAGES.length - 1" class="text-ink-2" aria-hidden="true">→</span>
       </template>
-      <button v-if="stage.includes('stop')" class="btn sm btn-danger ml-2" :disabled="running || !canWrite" @click="resume">続きから</button>
+      <button v-if="view.includes('stop')" class="btn sm btn-danger ml-2" :disabled="running || !canWrite" @click="resume">続きから</button>
     </ol>
-    <p v-if="stopMsg" class="mt-1.5 text-xs text-err">{{ stopMsg }}</p>
+    <p v-if="viewMsg" class="mt-1.5 text-xs text-err">{{ viewMsg }}</p>
   </div>
 </template>

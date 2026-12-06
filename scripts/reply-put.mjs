@@ -6,13 +6,14 @@
  * 段: ① 前の返事を読み記録に控える (Y-112) → ② KV fbr:<id> を置く → ③ reply.txt に id の頭 (英数 8 字) を足し 7 日を過ぎた頭を消して、その 1 ファイルだけ commit (push しない)
  *     → ④ 合図のサイトを出す (pnpm deploy:signal。出しの印 = 出しの最中は止める R-08b) → ⑤ /feedback/replies?ids= で読めたか確かめる。
  * 落ちたら、どの段で止まったかを出して終わる。--resume で済んだ段を飛ばして続ける (段の控え data-cache/admin/reply-<id>.json)。
+ * 管理画面は replyPut({ until }) で印まで回して返事済みにし、残り (④ ⑤) を裏で replyPut({ resume }) で回す (R-20、admin/reply-bg.mjs)。
  * 本番へ書くのは _d1-shim の wrangler() だけ (Y-96: AI が打つ時は印、管理画面でオーナーが押した時は Y-113 の例外)。
  * EXILEDESK_D1_LOCAL=<置き場> の時は手元の KV に置き、③〜⑤ はしない (試し用)。
  */
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { wrangler } from "./_d1-shim.mjs";
 import { ADMIN_DIR, ROOT, ensureDir, logBefore, logDone } from "./admin/log.mjs";
@@ -66,12 +67,26 @@ function kvGet(key) {
   catch (e) { if (/not found|404|UV_HANDLE_CLOSING/i.test(String(e))) return null; throw e; }
 }
 
+/** 子の台本を待つ (spawnSync と同じ返りの形。黒い窓は出さない) */
+function run(cmd, args) {
+  return new Promise((ok) => {
+    const p = spawn(cmd, args, { cwd: ROOT, windowsHide: true });
+    let stdout = "", stderr = "";
+    p.stdout.on("data", (c) => { stdout += c; });
+    p.stderr.on("data", (c) => { stderr += c; });
+    p.on("error", (e) => ok({ status: 1, stdout, stderr: stderr + e.message }));
+    p.on("close", (status) => ok({ status, stdout, stderr }));
+  });
+}
+
+/** o.until = "put" | "txt" の時はその段まで済んだら返す (管理画面が残りを裏で o.resume で続ける) */
 export async function replyPut(o, say = console.log) {
   let s = o.resume ? readSteps(o.id) : null;
   if (o.resume && !s) throw new Error(`続きの控え ${stepFile(o.id)} が無い`);
   if (!s) s = { kind: o.kind, id: o.id, ja: o.ja.trim(), en: o.en.trim(), version: o.version, pop: o.pop !== false, signal: o.signal, done: [] };
   const done = (k) => s.done.includes(k);
   const mark = (k) => { s.done.push(k); saveSteps(o.id, s); say(`済み: ${k}`); };
+  const reached = () => !!o.until && done(o.until); // 管理画面: 印 (txt、静かな返事は put) まで済んだら返し、残りは裏で --resume (R-20)
 
   if (!done("put")) {
     const key = `fbr:${s.id}`;
@@ -90,6 +105,7 @@ export async function replyPut(o, say = console.log) {
     mark("put");
   }
   if (LOCAL) { say("手元の試し: 合図と確かめはしない"); return s; }
+  if (reached()) return s;
   const signal = s.signal !== false && o.signal !== false;
   if (!signal) say(s.pop === false ? "静かな返事 (--no-pop): 合図は出さない" : "--no-signal: 合図は出さない");
 
@@ -102,9 +118,10 @@ export async function replyPut(o, say = console.log) {
     if (g.status !== 0 && !/nothing to commit|no changes/i.test(g.stdout + g.stderr)) throw new Error(`reply.txt の commit で止まった: ${(g.stderr || g.stdout).trim().slice(0, 300)}`);
     mark("txt");
   }
+  if (reached()) return s;
   if (signal && !done("signal")) {
     if (releasing()) throw new Error("出しの最中 (出しの印がある) なので合図のサイトは出していない。出しの後に --resume で続ける (R-08b)");
-    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "deploy-signal.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+    const r = await run(process.execPath, [join(ROOT, "scripts", "deploy-signal.mjs")]); // 管理画面の裏で回すので画面を止めない形で待つ
     if (r.status !== 0) throw new Error(`合図のサイトを出す所で止まった: ${(r.stderr || r.stdout).trim().split("\n").slice(-3).join(" / ").slice(0, 300)}`);
     mark("signal");
   }

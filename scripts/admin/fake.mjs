@@ -36,6 +36,7 @@ async function sqliteD1(migDir) {
 }
 
 const H = 3600e3, D = 86400e3;
+const fakeSteps = new Map(); // 返事の作り物の段 (id → { done, fail })
 const iso = (ms) => new Date(ms).toISOString();
 const aim = (ja, en) => ({ modId: `fake/${en.replace(/\W+/g, "")}`, tier: 1, ja, en });
 
@@ -182,15 +183,27 @@ export async function fakeSource(now = Date.now()) {
       logs.raw.prepare("UPDATE daily_topics SET box_id = ?, base = ?, base_ja = ?, aims = ? WHERE id = ?").run(want, it.base, it.baseJa ?? null, JSON.stringify(it.aims ?? []), id);
       return `作り物: 投稿 ${want} で組み直した`;
     },
-    async reply(o) {
+    /** 返事の作り物: 印 (o.until) まで済んだ形で返し、続き (resume) は 4 秒待って読めた形。文に「止まる見本」があれば続きの確かめで止まる (1 回目だけ) */
+    async reply(o, say = () => {}) {
       const { logBefore, logDone } = await import("./log.mjs");
-      if (o.resume) return { id: o.id, done: ["put", "txt", "signal", "verify"] };
+      const all = o.pop === false ? ["put", "verify"] : ["put", "txt", "signal", "verify"];
+      if (o.resume) {
+        const st = fakeSteps.get(o.id) ?? { done: ["put"], fail: false };
+        if (o.until) return { id: o.id, done: all.slice(0, all.indexOf(o.until) + 1) };
+        await new Promise((ok) => setTimeout(ok, 4000));
+        if (st.fail) { st.fail = false; for (const x of all) if (x !== "verify" && !st.done.includes(x)) { st.done.push(x); say(`済み: ${x}`); } fakeSteps.set(o.id, st); throw new Error("確かめで止まった: 2 分待っても本番の返事の口から今の文が読めない (作り物)"); }
+        for (const x of all) if (!st.done.includes(x)) { st.done.push(x); say(`済み: ${x}`); }
+        fakeSteps.set(o.id, st);
+        return { id: o.id, done: st.done };
+      }
       const key = `fbr:${o.id}`;
       const body = { text: o.ja.trim(), ...(o.en?.trim() ? { en: o.en.trim() } : {}), ...(o.version ? { version: o.version } : {}), at: new Date().toISOString(), ...(o.kind === "box" ? { kind: "box" } : {}), ...(o.pop === false ? { pop: false } : {}) };
       const logId = logBefore({ by: "fake", kind: "reply", what: `${o.kind === "box" ? "クラフト箱の投稿" : "要望"}への返事`, target: key, before: kv.get(key) ?? null, after: JSON.stringify(body) });
       kv.set(key, JSON.stringify(body));
       logDone(logId, true);
-      return { id: o.id, logId, done: o.pop === false ? ["put", "verify"] : ["put", "txt", "signal", "verify"] };
+      const done = o.until ? all.slice(0, all.indexOf(o.until) + 1) : all;
+      fakeSteps.set(o.id, { done: [...done], fail: /止まる見本/.test(o.ja) });
+      return { id: o.id, logId, done };
     },
   };
 }

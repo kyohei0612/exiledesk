@@ -9,7 +9,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ADMIN_DIR, ensureDir, logBefore, logDone, readLog } from "./log.mjs";
 import { ID_RE, POST_ID_RE, doneFile, holdFile, readDone, readHolds, topicList } from "./read.mjs";
-import { dropCache } from "./wr.mjs";
+import { LOCAL, dropCache } from "./wr.mjs";
+import { bgClear, bgFail, bgRunning, bgStart } from "./reply-bg.mjs";
+export { bgBusy, bgList } from "./reply-bg.mjs";
 
 export class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const bad = (msg) => new HttpError(400, msg);
@@ -79,17 +81,29 @@ export async function reply(ctx, b) {
   if (!ID_RE.test(b.id ?? "")) throw bad("id の形が違う");
   if (!b.resume && !String(b.ja ?? "").trim()) throw bad("返事の文 (日本語) が要る");
   const o = { kind, id: b.id, ja: String(b.ja ?? "").slice(0, 2000), en: String(b.en ?? "").slice(0, 2000), version: String(b.version ?? "").slice(0, 20), resume: !!b.resume, pop: b.pop !== false, signal: b.pop !== false }; // 強制ポップを外すと静かな返事 = 合図なし (U-36・R-20 の --no-pop)
+  if (o.resume) { // 続きは置いた時の強制ポップの有無 (段の控え) に合わせる
+    const f = join(ADMIN_DIR, `reply-${o.id}.json`);
+    if ((existsSync(f) ? parse(readFileSync(f, "utf8"), {}) : null)?.pop === false) o.pop = o.signal = false;
+  }
   const want = o.pop ? STEPS : ["put", "verify"];
+  if (bgRunning(o.id)) throw new HttpError(409, "この返事は裏で合図・確かめを回している最中です (済んでから)");
   const say = [];
   try {
-    const s = await withWrite(ctx, "reply", () => ctx.src.reply(o, (m) => say.push(m)));
+    // 印 (txt、静かな返事は put) まで回して返す。残りは裏の列 (reply-bg.mjs) で続け、止まったら済みのリストの行が赤くなる (R-20)
+    const s = await withWrite(ctx, "reply", () => ctx.src.reply({ ...o, until: o.pop ? "txt" : "put" }, (m) => say.push(m)));
     dropCache("replies");
-    return { ok: true, steps: s?.done ?? [], pop: o.pop, ...(s?.done?.length < want.length ? { stoppedAt: null, note: "手元の D1 では合図と確かめはしない" } : {}) };
+    const done = s?.done ?? [];
+    const rest = want.filter((x) => !done.includes(x));
+    if (!rest.length || LOCAL) { bgClear(o.id); return { ok: true, steps: done, pop: o.pop, ...(rest.length ? { note: "手元の D1 では合図と確かめはしない" } : {}) }; }
+    const bg = bgStart(o.id, kind, rest, (say2) => ctx.src.reply({ ...o, resume: true }, say2), () => dropCache("replies"));
+    return { ok: true, steps: done, pop: o.pop, bg };
   } catch (e) {
     dropCache("replies");
     const f = join(ADMIN_DIR, `reply-${o.id}.json`); // 台本の段の控え (--resume の元)
     const done = (existsSync(f) ? parse(readFileSync(f, "utf8"), {})?.done : null) ?? say.filter((m) => m.startsWith("済み: ")).map((m) => m.slice(4));
-    return { ok: false, steps: done, stoppedAt: want.find((x) => !done.includes(x)) ?? null, error: e.message };
+    const stoppedAt = want.find((x) => !done.includes(x)) ?? null;
+    if (done.includes("put")) bgFail(o.id, kind, want.filter((x) => !done.includes(x)), stoppedAt, e.message); // KV にはある = 済みのリストに入るので、その行を赤くする
+    return { ok: false, steps: done, stoppedAt, error: e.message };
   }
 }
 
