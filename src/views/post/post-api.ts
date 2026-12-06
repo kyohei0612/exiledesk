@@ -98,3 +98,19 @@ export function imageUrl(id: string, n: number): string {
 }
 /** 読むページの URL (写す・開く) */
 export const readUrl = (p: { url: string }): string => `${BLOG_BASE || location.origin}${p.url}`;
+
+/** 出した人の記事の一覧の 1 本 (⑥-1 の GET /post/list.json) */
+export interface PostListItem { id: string; lang: PostLang; tag: string | null; title: string; author: string | null; publishedAt: number; excerpt: string; cover: string | null }
+/**
+ * 出した人の記事 (新しい順、P-09b クラフト台の右の列)。誰でも読める口なので開発でも偽の口でなく本物を読む。読めない時は []。
+ * 絵とリンクの /blog/u/… は blogUrl で exiledesk.com へ (開発の dev サーバーには /blog/u/ が無い)
+ */
+export async function publishedPosts(lang: PostLang, n: number): Promise<PostListItem[]> {
+  try {
+    const r = await fetch(`${WEB_API_BASE}/post/list.json?lang=${lang}&n=${n}`, { credentials: "omit" });
+    const j = r.ok ? ((await r.json()) as { posts?: PostListItem[] }) : null;
+    return (j?.posts ?? []).filter((p) => p && /^[A-Za-z0-9]{1,32}$/.test(String(p.id)) && p.lang === lang);
+  } catch { return []; }
+}
+/** /blog/u/… の道 → 開く場所 (本番は同じ所、開発は exiledesk.com) */
+export const blogUrl = (path: string): string => `${BLOG_BASE}${path}`;
