@@ -63,6 +63,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if (path === "/api/announce/translate") return (await import("./announce.mjs")).announceTranslate(ctx, body); // 英語を作るだけ (本番に触れない)
     if ((m = /^\/api\/box\/([^/]+)$/.exec(path))) return W.serial(() => W.boxAct(ctx, m[1], body));
     if ((m = /^\/api\/posts\/([^/]+)$/.exec(path))) return W.serial(() => W.postAct(ctx, m[1], body));
+    if ((m = /^\/api\/comments\/([^/]+)$/.exec(path))) return W.serial(() => W.commentAct(ctx, m[1], body)); // コメントを隠す・戻す・消す (P-75・Y-113 ③)
     if ((m = /^\/api\/log\/([^/]+)\/undo$/.exec(path))) return W.serial(() => W.undo(ctx, m[1]));
     throw fail(404, "その道は無い");
   }
@@ -100,6 +101,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
     if ((m = /^\/api\/feedback\/image\/([A-Za-z0-9_-]{4,40})$/.exec(path))) return { image: await R.feedbackImage(src, m[1]) };
     if (path === "/api/box") return R.boxList(src, refresh);
     if (path === "/api/posts") return R.postList(src, refresh);
+    if (path === "/api/comments") return (await import("./comments.mjs")).commentList(src, refresh); // 記事のコメントの新しい順 (P-75)
     if ((m = /^\/api\/posts\/([A-Za-z0-9]{10})$/.exec(path))) return (await R.postOne(src, m[1])) ?? Promise.reject(fail(404, "その記事が無い"));
     if ((m = /^\/api\/posts\/([A-Za-z0-9]{10})\/image\/(\d{1,3})$/.exec(path))) return { image: await R.postImage(src, m[1], m[2]) };
     if (path === "/api/log") return readLog();

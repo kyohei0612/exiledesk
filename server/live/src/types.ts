@@ -62,6 +62,10 @@ export interface Env {
   POSTS?: D1Database;
   /** 人の記事の口を開くスイッチ (スイッチ blogPost の server 側)。"1" の時だけ /post/* が動く。本番は wrangler.jsonc の vars に "1" (12-05 開けた。手元は --var BLOG_POST:1) */
   BLOG_POST?: string;
+  /** 人の記事のいいね・コメントの口を開くスイッチ (スイッチ postReact の server 側、P-78)。BLOG_POST と両方 "1" の時だけ /post/like・comments・comment・comment-delete が動く。手元は --var POST_REACT:1 */
+  POST_REACT?: string;
+  /** いいねの IP ごとの回数 (1 分 30 回、P-76。POST_RL と同じ形。無ければ制限なし = 手元・試し)。post/react.ts */
+  REACT_RL?: { limit(o: { key: string }): Promise<{ success: boolean }> };
   /** 人の記事の Discord の送り先 (秘密、P-36。オーナーの OK の後に `wrangler secret put POST_WEBHOOK`)。無ければ DISCORD_WEBHOOK */
   POST_WEBHOOK?: string;
   YOUTUBE_API_KEY?: string;

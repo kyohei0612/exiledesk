@@ -189,16 +189,23 @@ export async function postAct(ctx, id, b, tag = "") {
   return { ok: true, logId, msg: out.msg };
 }
 
+/** コメントを隠す・戻す・消す (P-75・Y-113 ③。中身は comments.mjs) */
+export async function commentAct(ctx, cid, b, tag = "") {
+  return (await import("./comments.mjs")).commentAct(ctx, cid, b, { withWrite, HttpError, by: by(ctx) }, tag);
+}
+
 const EXT = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
 /** P-35b: 本文・出した版・画像を data-cache/admin/posts-backup/<id>/ へ控え、本人の消し (server/live/src/post/api.ts の postDelete) と同じに消す。訳は「運営が消しました」 */
 async function postDelete(ctx, id, r) {
   if (r.status === "deleted") throw new HttpError(409, "もう消してある");
   const [full] = await ctx.src.d1Read("exiledesk-posts", `SELECT id, nick_id, lang, title, md, html, pub_title, pub_md, pub_html, status, re_pending, why, created, updated, submitted_at, published_at, pub_updated FROM blog_posts WHERE id = ${q(id)}`);
   const imgs = await ctx.src.d1Read("exiledesk-posts", `SELECT n, mime, w, h, bytes, created, hex(data) AS hex FROM blog_post_images WHERE post_id = ${q(id)} ORDER BY n`);
+  const C = await import("./comments.mjs");
+  const comments = await C.reactionsOf(ctx.src, id); // null = いいね・コメントの表がまだ無い (0003 の前)
   const dir = join(ADMIN_DIR, "posts-backup", id);
   mkdirSync(dir, { recursive: true }); // 控えに書けなければここで投げて消さない
   for (const im of imgs) writeFileSync(join(dir, `${im.n}.${EXT[im.mime] ?? "bin"}`), Buffer.from(im.hex, "hex"));
-  writeFileSync(join(dir, "post.json"), JSON.stringify({ savedAt: new Date().toISOString(), post: full, images: imgs.map(({ hex, ...x }) => x) }, null, 1));
+  writeFileSync(join(dir, "post.json"), JSON.stringify({ savedAt: new Date().toISOString(), post: full, images: imgs.map(({ hex, ...x }) => x), ...(comments ? { comments } : {}) }, null, 1));
   const why = "運営が消しました";
   const before = { status: r.status, re_pending: r.re_pending, why: r.why, images: imgs.length, backup: `data-cache/admin/posts-backup/${id}/` };
   const logId = logBefore({ by: by(ctx), kind: "post", what: "記事 delete", target: `blog_posts:${id}`, before, after: { act: "delete", status: "deleted", why }, bookmark: null });
@@ -210,12 +217,13 @@ async function postDelete(ctx, id, r) {
         db.prepare("UPDATE blog_posts SET status = 'deleted', md = '', html = '', pub_title = NULL, pub_md = NULL, pub_html = NULL, re_pending = 0, why = ?, updated = ? WHERE id = ?").bind(JSON.stringify([`deleted:${why}`]), now, id),
         db.prepare("DELETE FROM blog_post_images WHERE post_id = ?").bind(id),
         db.prepare("INSERT INTO blog_post_log (post_id, nick_id, act, why, at) VALUES (?, ?, 'delete', ?, ?)").bind(id, r.nick_id, why, now),
+        ...(comments ? C.dropReactions(db, id) : []), // P-75: 記事を消したらいいね・コメントも
       ]);
     });
     const after = await postRow(ctx.src, id);
     const ok = after?.status === "deleted";
     logDone(logId, ok, ok ? "" : "消した後に読んだ状態が deleted でない");
-    dropCache("posts");
+    dropCache("posts", "comments");
     if (!ok) throw new HttpError(409, "消した後の状態が合わない (取り直して見る)");
     return { ok: true, logId, backup: before.backup };
   } catch (e) {
@@ -289,6 +297,14 @@ export async function undo(ctx, logId) {
   if (e.kind === "topic") {
     // お題の差し替えを戻す = 前のお題の品で組み直す (前が箱の投稿ならその投稿、無ければ予定のベース)
     return topicChange(ctx, { mode: e.before?.boxId ? "pick" : "plan", boxId: e.before?.boxId ?? null }, tag);
+  }
+  if (e.kind === "post" && String(e.target ?? "").startsWith("blog_post_comments:")) {
+    // コメントの隠す ↔ 戻す (P-75)。消したコメントは戻さない (控えは data-cache/admin/comments-backup/)
+    const C = await import("./comments.mjs");
+    const act = String(e.after?.act ?? "").replace(/^comment-/, "");
+    if (act === "delete") throw new HttpError(409, "消したコメントは戻せない。控えは data-cache/admin/comments-backup/ に");
+    if (!C.UNDO_COMMENT[act]) throw bad("戻せない記録");
+    return commentAct(ctx, String(e.target).replace(/^blog_post_comments:/, ""), { act: C.UNDO_COMMENT[act] }, tag);
   }
   if (e.kind === "post") {
     const act = e.after?.act;

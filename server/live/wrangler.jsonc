@@ -29,7 +29,8 @@
   // デイリーの書ける口の IP ごとの回数 (1 分 60 回、src/daily/routes.ts・設計図 Y-94)。KV / D1 の書き込みを使わない (本番へはオーナーの OK の後)
   // POST_RL = 人の記事の書く口 /post/* の IP ごとの回数 (1 分 60 回、src/post/routes.ts・設計図 post.md P-40、12-05)
   // 人の記事の口はスイッチ BLOG_POST=1 の時だけ開く (12-05 本番で開けた = vars の BLOG_POST)。Discord の行き先は秘密 POST_WEBHOOK、入れていないので DISCORD_WEBHOOK (#要望管理場所) に流れる (ブラック 264 が決めた)
-  "ratelimits": [{ "name": "DAILY_RL", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }, { "name": "POST_RL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }],
+  // REACT_RL = いいね /post/like の IP ごとの回数 (1 分 30 回、src/post/routes.ts・post.md P-76、12-06)。いいね・コメントの口はスイッチ POST_REACT=1 の時だけ (P-78、出しの時に vars へ)
+  "ratelimits": [{ "name": "DAILY_RL", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }, { "name": "POST_RL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }, { "name": "REACT_RL", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }],
   "vars": {
     // 日報の集計 (GraphQL / SQL API) に使う。秘密ではない
     "CF_ACCOUNT_ID": "b824ebc2247db353f01cabcee65b567f",

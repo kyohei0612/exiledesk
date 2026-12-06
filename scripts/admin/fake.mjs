@@ -101,6 +101,16 @@ async function seedPosts(db, now) {
   await post("pstAAAA003", "nk1", "en", "published", "Chaos spam on rings", "Spam until it hits.", true, null, now - 2 * D);
   await post("pstAAAA004", "nk2", "ja", "hidden", "相場の話", "古い相場のまま", true, JSON.stringify(["hidden:相場が古い"]), now - 4 * D);
   db.prepare("INSERT INTO blog_post_images (post_id, n, nick_id, mime, w, h, bytes, data, created) VALUES (?, 1, 'nk1', 'image/png', 16, 16, ?, ?, ?)").bind("pstAAAA001", PNG.length, PNG, now - 4 * D).run();
+  // コメント (P-73〜P-75): 見えている 3 (1 つは返信)・隠した 1・消した親 1 (返信あり)
+  const cm = (id, post, parent, nick, body, state, at) =>
+    db.prepare("INSERT INTO blog_post_comments (id, post_id, parent, nick_id, body, state, ip_hash, at) VALUES (?, ?, ?, ?, ?, ?, 'fakeip', ?)").bind(id, post, parent, nick, body, state, at).run();
+  await cm("fakecmt00001", "pstAAAA002", null, "nk1", "参考になりました。フラクチャーの後は何を打ちますか?", "ok", now - 2 * D);
+  await cm("fakecmt00002", "pstAAAA002", "fakecmt00001", "nk2", "ありがとうございます。次は完璧なエッセンスです。", "ok", now - 2 * D + H);
+  await cm("fakecmt00003", "pstAAAA002", null, "nk1", "宣伝 https://example.com", "hidden", now - D);
+  await cm("fakecmt00004", "pstAAAA003", null, "nk2", "", "deleted", now - D);
+  await cm("fakecmt00005", "pstAAAA003", "fakecmt00004", "nk1", "Nice guide!", "ok", now - 3 * H);
+  db.prepare("UPDATE blog_posts SET likes = ?, comments = ? WHERE id = ?").bind(4, 2, "pstAAAA002").run();
+  db.prepare("UPDATE blog_posts SET likes = ?, comments = ? WHERE id = ?").bind(1, 1, "pstAAAA003").run();
 }
 
 /** 記録 5 行 (返事 2・箱 2 (1 つは落ちた)・記事 1)。箱の落としは今の中身 (pbox000005 = no) と前後が合うので「戻す」が効く */

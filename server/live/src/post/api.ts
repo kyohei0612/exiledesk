@@ -5,6 +5,7 @@
 import { LIMITS } from "../gates";
 import { ipHash } from "../daily/nick";
 import { checkPost } from "./check";
+import { dropReactions } from "./react";
 import type { Fail, Lang, Post, PostImage, PostRow, PostSummary, PostTag } from "./model";
 import { imageNumsOf, isLang, isTag, newPostId, POST_ID_RE, postOf, renderUgc, summaryOf, unsafeHtml } from "./model";
 
@@ -126,7 +127,8 @@ export async function postSubmit(db: D1Database, body: Record<string, unknown>, 
 }
 
 /** POST /post/delete { id } (P-35): 本文・出した版・画像をすぐ消し、行は札だけ残す */
-export async function postDelete(db: D1Database, body: Record<string, unknown>, nickId: string, now: number): Promise<{ ok: true } | Fail> {
+/** react = いいね・コメントの表がある (POST_REACT=1、0003 を当てた後) 時はそれも消す (P-75) */
+export async function postDelete(db: D1Database, body: Record<string, unknown>, nickId: string, now: number, react = false): Promise<{ ok: true } | Fail> {
   if (typeof body.id !== "string" || !POST_ID_RE.test(body.id)) return { error: "bad" };
   const r = await ownPost(db, body.id, nickId);
   if (!r || r.status === "deleted") return { error: "not-found" };
@@ -134,6 +136,7 @@ export async function postDelete(db: D1Database, body: Record<string, unknown>, 
     db.prepare("UPDATE blog_posts SET status = 'deleted', md = '', html = '', pub_title = NULL, pub_md = NULL, pub_html = NULL, re_pending = 0, why = NULL, updated = ? WHERE id = ?").bind(now, r.id),
     db.prepare("DELETE FROM blog_post_images WHERE post_id = ?").bind(r.id),
     log(db, r.id, nickId, "delete", null, now),
+    ...(react ? dropReactions(db, r.id) : []),
   ]);
   return { ok: true };
 }

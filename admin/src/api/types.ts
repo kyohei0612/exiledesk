@@ -70,6 +70,17 @@ export interface Post {
   images: number;
 }
 export interface PostFull extends Post { md: string; html: string; pub_html: string | null }
+/** 記事のコメント (P-75、scripts/admin/comments.mjs の commentList)。body は利用者の文 (文字だけで出す) */
+export interface PostComment {
+  id: string;
+  postId: string;
+  postTitle: string | null;
+  parent: string | null;
+  nick: string | null;
+  body: string;
+  state: "ok" | "hidden" | "deleted";
+  at: number;
+}
 
 export interface LogEntry {
   id: string;

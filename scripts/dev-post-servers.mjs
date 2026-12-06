@@ -61,7 +61,7 @@ for (const db of ["exiledesk-logs", "exiledesk-posts"]) {
 
 const kids = [];
 const start = (cfg, port, insp) => {
-  const args = ["dev", "--local", "--port", String(port), "--inspector-port", String(insp), "--persist-to", PERSIST, "--var", "BLOG_POST:1", "--var", "REFRESH_KEY:dev-local", "-c", cfg];
+  const args = ["dev", "--local", "--port", String(port), "--inspector-port", String(insp), "--persist-to", PERSIST, "--var", "BLOG_POST:1", "--var", "POST_REACT:1", "--var", "REFRESH_KEY:dev-local", "-c", cfg];
   const k = spawn(WR, args.map((a) => (/[\s\\]/.test(a) ? `"${a}"` : a)), { cwd: ROOT, shell: true, stdio: ["ignore", "pipe", "pipe"] });
   k.stdout.on("data", () => {});
   k.stderr.on("data", (d) => { const s = String(d); if (/error/i.test(s)) process.stderr.write(`[${port}] ${s}`); });

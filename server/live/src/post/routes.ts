@@ -10,18 +10,26 @@ import type { Fail } from "./model";
 import { postDelete, postGet, postList, postMine, postSave, postSubmit } from "./api";
 import { deleteImage, postImage } from "./images";
 import { notifyPost } from "./notify";
+import { deleteComment, getComments, postComment, postLike } from "./react";
+import type { WhyFail } from "./react";
 
 type Json = (body: unknown, status?: number, extra?: Record<string, string>) => Response;
 /** GET /post/list.json の端のキャッシュ (⑥-1、5 分) */
 const LIST_TTL = 300;
 
-const isFail = (x: unknown): x is Fail => !!x && typeof x === "object" && "error" in x;
-/** 失敗は ⑥-1 の番号、数で断る時は Y-43b と同じ retry-after (P-42) */
+/** GET /post/comments の端のキャッシュ (⑥-1、1 分) */
+const COMMENTS_TTL = 60;
+/** いいね・コメントの道 (スイッチ POST_REACT、P-78) */
+const REACT_PATHS = new Set(["/post/like", "/post/comments", "/post/comment", "/post/comment-delete"]);
+
+const isFail = (x: unknown): x is Fail | WhyFail => !!x && typeof x === "object" && "error" in x;
+/** 失敗は ⑥-1 の番号、数で断る時は Y-43b と同じ retry-after (P-42)。コメントの確かめの断り (why) は 422、rate だけ 429 */
 function out(json: Json, x: unknown): Response {
   if (!isFail(x)) return json(x, 200, { "cache-control": "no-store" });
   const extra: Record<string, string> = { "cache-control": "no-store" };
   if (x.retryAfter) extra["retry-after"] = String(x.retryAfter);
-  return json(x, FAIL_STATUS[x.error], extra);
+  const status = x.error === "why" ? (x.why.includes("rate") ? 429 : 422) : FAIL_STATUS[x.error];
+  return json(x, status, extra);
 }
 
 export async function postRoute(req: Request, env: Env, url: URL, ctx: ExecutionContext, json: Json): Promise<Response> {
@@ -30,6 +38,23 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
   const db = env.POSTS, logs = env.LOGS;
   if (!db || !logs) return json({ error: "置き場が無い" }, 500);
   const p = url.pathname, now = Date.now();
+  // いいね・コメント (P-78): POST_REACT=1 の時だけ。閉じている時は無い道と同じ 404
+  const react = REACT_PATHS.has(p);
+  if (react && env.POST_REACT !== "1") return json({ error: "無い道" }, 404);
+
+  if (p === "/post/comments") {
+    if (req.method !== "GET") return json({ error: "無い道" }, 404);
+    const id = url.searchParams.get("id");
+    const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+    const key = new Request(`${url.origin}/post/comments?id=${encodeURIComponent(id ?? "")}`, { method: "GET" });
+    const hit = cache ? await cache.match(key) : undefined;
+    if (hit) return hit;
+    const r = await getComments(db, logs, id);
+    if (isFail(r)) return out(json, r);
+    const res = json(r, 200, { "cache-control": `public, max-age=${COMMENTS_TTL}` });
+    if (cache) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  }
 
   if (p === "/post/list.json") {
     if (req.method !== "GET") return json({ error: "無い道" }, 404);
@@ -61,6 +86,11 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
   } catch {
     return out(json, { error: "bad" } satisfies Fail);
   }
+  // いいねは名前なし (P-71)。1 IP 1 分 30 回 (REACT_RL、P-76)
+  if (p === "/post/like") {
+    if (env.REACT_RL && !(await env.REACT_RL.limit({ key: ip })).success) return out(json, { error: "limit", retryAfter: Math.ceil(60 / LIMITS.likePerMinute.v) } satisfies Fail);
+    return out(json, await postLike(db, body, ip, now));
+  }
   // P-105・P-30 本人の確かめ
   const nick = await authNick(logs, body.nick, body.code);
   if (!nick) return out(json, { error: "auth" } satisfies Fail);
@@ -83,7 +113,11 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
     case "/post/image-delete":
       return out(json, await deleteImage(db, body, nick.id));
     case "/post/delete":
-      return out(json, await postDelete(db, body, nick.id, now));
+      return out(json, await postDelete(db, body, nick.id, now, env.POST_REACT === "1"));
+    case "/post/comment":
+      return out(json, await postComment(db, logs, body, nick.id, ip, now));
+    case "/post/comment-delete":
+      return out(json, await deleteComment(db, body, nick.id));
   }
   return json({ error: "無い道" }, 404);
 }

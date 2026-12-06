@@ -2,6 +2,8 @@
 // 中身は live の Worker (/post/*) が D1 に置いた物。ここは記事の D1 (POSTS、exiledesk-posts、P-95) と名前の D1 (LOGS の daily_nicks) を読んで、置いてある html / pub_html を紙面の型に入れるだけ (md は描かない、P-22)。
 // 紙面の CSS は build-blog-pages.mjs が書き出す /blog/u.css (運営の記事と同じ)。広告のコードは置かない (P-50・P-103)。
 // スイッチ blogPost の server 側 = env.BLOG_POST が "1" の時だけ動く (本番は wrangler.jsonc の vars に "1"、12-05 開けた)。閉じている時は null (静的な置き場の 404 へ)
+import { reactBlock, shareBar } from "./blog-u-react.js";
+
 const SITE = "https://exiledesk.com";
 const ID = "[A-Za-z0-9]{10}";
 const RE_PAGE = new RegExp(`^/blog/u/(${ID})/?$`);
@@ -23,6 +25,9 @@ const L = {
     note: "この記事は読者の投稿です。内容は運営が確かめた物ではありません。", write: "記事を投稿する", rules: "投稿の決まり", rulesHref: "/blog/post-rules/",
     listTitle: "みんなの記事 | ExileDesk", listH1: "みんなの記事", listDesc: "ExileDesk の読者が書いた Path of Exile 2 のクラフト・ビルドの記事。", none: "まだ記事はありません。",
     prev: "← 新しい記事", next: "古い記事 →", gone: "この記事は削除されました。", missing: "記事が見つかりません。", back: "みんなの記事へ",
+    // いいね・コメント・シェア (P-71〜P-77)。帯の字は build-blog-pages.mjs の L と同じ
+    share: "シェア", copyLink: "リンクをコピー", copyDiscord: "Discord 用にコピー", copied: "コピーしました",
+    like: "いいね", comments: "コメント", cgone: "消されたコメント", cnone: "まだコメントはありません。",
   },
   en: {
     app: "/?lang=en", nav: `<a href="/?lang=en">Craft Stage</a><a href="/en/blog/">Blog</a><a href="/blog/u/?lang=en">Reader posts</a>`,
@@ -31,6 +36,8 @@ const L = {
     note: "This article was written by a reader. Its content has not been checked by ExileDesk.", write: "Write an article", rules: "Posting rules", rulesHref: "/en/blog/post-rules/",
     listTitle: "Reader posts | ExileDesk", listH1: "Reader posts", listDesc: "Path of Exile 2 crafting and build articles written by ExileDesk readers.", none: "No posts yet.",
     prev: "← Newer", next: "Older →", gone: "This article has been deleted.", missing: "Article not found.", back: "Back to reader posts",
+    share: "Share", copyLink: "Copy link", copyDiscord: "Copy for Discord", copied: "Copied",
+    like: "Like", comments: "Comments", cgone: "Deleted comment", cnone: "No comments yet.",
   },
 };
 /** 自分の記事の「編集」(P-25): 書く画面のこの記事。出すのは u-mine.js (端末の名前で /post/mine を 1 回呼び、id が合えば hidden を外す、記事編集長) */
@@ -128,17 +135,25 @@ async function postPage(request, env, id) {
     author: { "@type": "Person", name: w?.name ?? "?" }, datePublished: day(first), dateModified: day(last || first), mainEntityOfPage: `${SITE}${path}`,
     ...(cover ? { image: [`${SITE}${path}i/${cover[1]}`] } : {}),
   } : null;
+  // いいね・コメント・シェア (P-70〜P-78): 出した記事だけ、POST_REACT=1 の時だけ。表が無い (0003 の前) 時は付けずに今までのページ
+  const api = env.LIVE_API || LIVE_API;
+  let react = "";
+  if (pub && env.POST_REACT === "1") {
+    try { react = await reactBlock(env, r, l, lang, { title, url: `${SITE}${path}`, api, authorsOf, byline }); } catch { react = ""; }
+  }
   const page = shell(lang, {
     title: `${title} | ExileDesk`, desc, canonical: path, robots: pub ? "" : "noindex, nofollow",
     og: { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` }, ld,
     body: `<article class="ugc">
 ${pub ? "" : `<p class="ugc-pending">${l.pending}</p>\n`}<h1>${esc(title)}</h1>
 <p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}<a data-ugc-edit data-id="${r.id}" hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
-${body}
+${react ? `${shareBar(l, title, `${SITE}${path}`)}\n` : ""}${body}
 <p class="ugc-note">${l.note}</p>
-<p class="ugc-write"><a class="postbtn" href="${writeHref(lang)}">${l.write}</a> · <a href="${l.rulesHref}">${l.rules}</a></p>
+${react ? `${react}\n` : ""}<p class="ugc-write"><a class="postbtn" href="${writeHref(lang)}">${l.write}</a> · <a href="${l.rulesHref}">${l.rules}</a></p>
 </article>
-<script defer src="/blog/u-mine.js" data-api="${esc(env.LIVE_API || LIVE_API)}"></script>`,
+<script defer src="/blog/u-mine.js" data-api="${esc(api)}"></script>${react ? `
+<script defer src="/blog/blog.js" data-slug="u:${r.id}" data-lang="${lang}" data-api="${esc(api)}" data-v="web-worker" data-copied="${esc(l.copied)}"></script>
+<script defer src="/blog/u-react.js" data-api="${esc(api)}"></script>` : ""}`,
   });
   return html(request, page, 200, pub ? { "cache-control": `public, max-age=${TTL}` } : NOINDEX);
 }

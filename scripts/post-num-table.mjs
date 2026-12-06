@@ -35,6 +35,17 @@ const SAY = {
   postImagesPerDay: (v) => [["P-41", `24 時間 ${v} 枚`]],
   postImageMaxBytes: (v) => [["P-41", `${n(v)} バイト`]],
   postImagesTotalBytes: (v) => [["P-41", `${v / 1e6} MB`]],
+  // いいね・コメント (H、12-06)
+  likePerMinute: (v) => [["P-76", `1 IP 1 分 ${v} 回`]],
+  likePerDay: (v) => [["P-76", `1 端末 1 日 ${v} 回`]],
+  commentGapMs: (v) => [["P-76", `1 名前 ${v / 60e3} 分 1 回`]],
+  commentPerDay: (v) => [["P-76", `1 日 ${v} 回`]],
+  commentPerHourIp: (v) => [["P-76", `1 IP 1 時間 ${v} 回`]],
+  commentPerPost: (v) => [["P-76", `1 記事 ${v} 件まで`]],
+  commentMaxChars: (v) => [["P-73", `1〜${v} 字`]],
+  commentMaxBreaks: (v) => [["P-73", `改行は ${v} つまで`]],
+  commentMaxUrls: (v) => [["P-73", `URL は ${v} つまで`]],
+  commentRepeatMs: (v) => [["P-73", `${v / 60e3} 分以内の繰り返し`]],
 };
 
 const read = (rel) => readFileSync(path.join(ROOT, rel), "utf8");

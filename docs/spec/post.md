@@ -295,5 +295,15 @@ CREATE INDEX blog_post_comments_nick ON blog_post_comments (nick_id, at);
 | `postImagesPerDay` | 30 枚 | P-41 | 人の記事の画像: 1 人 24 時間に (消した物も数える) |
 | `postImageMaxBytes` | 1,200,000 バイト | P-41 | 人の記事の画像: 1 枚 |
 | `postImagesTotalBytes` | 300,000,000 バイト | P-41 | 人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95) |
+| `likePerMinute` | 30 回 | P-76 | いいね: 同じ IP から 1 分に (REACT_RL。wrangler.jsonc の ratelimits とそろえる) |
+| `likePerDay` | 200 件 | P-76 | いいね: 1 端末が 24 時間に押して付いている数 |
+| `commentGapMs` | 60,000 ms | P-76 | コメント: 1 名前が続けて書ける間 |
+| `commentPerDay` | 50 件 | P-76 | コメント: 1 名前 24 時間に (消した物も数える) |
+| `commentPerHourIp` | 20 件 | P-76 | コメント: 同じ IP から 1 時間に |
+| `commentPerPost` | 500 件 | P-76 | コメント: 1 記事に (消した物も数える) |
+| `commentMaxChars` | 400 字 | P-73 | コメントの本文 |
+| `commentMaxBreaks` | 5 個 | P-73 | コメントの改行 |
+| `commentMaxUrls` | 1 個 | P-73 | コメントの URL |
+| `commentRepeatMs` | 600,000 ms | P-73 | コメント: 同じ名前の同じ本文を断る間 |
 
 <!-- ここまで 人の記事の数の表 -->
