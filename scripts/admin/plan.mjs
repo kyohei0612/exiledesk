@@ -61,7 +61,9 @@ export async function planSet(ctx, day, b, { withWrite, logBefore, logDone, lott
   if (b.aims.filter((a) => a?.noFrac).length > 1) throw new HttpError(400, "聖別 (フラクチャーできない MOD) は 1 つまで");
   const res = M.planCheck(data, { base: b.base.trim(), ilvl: b.ilvl, aims: b.aims, quality: b.quality ?? null });
   if (!res || res.why || !Array.isArray(res.aims)) throw new HttpError(409, `通らない: ${res?.why ?? "検査が答えない"}`);
-  const after = { base: b.base.trim(), base_ja: typeof M.jaTypeName === "function" ? M.jaTypeName(b.base.trim()) ?? null : row.baseJa, ilvl: b.ilvl, aims: JSON.stringify(res.aims), quality: b.quality ? JSON.stringify(b.quality) : null, pinned: 1 };
+  // 書くのは送った物でなく検査が返した物 (段を D-04 に上げた狙い・整えた ilvl と品質、D-80g)
+  const ilvl = Number.isInteger(res.ilvl) ? res.ilvl : b.ilvl;
+  const after = { base: b.base.trim(), base_ja: typeof M.jaTypeName === "function" ? M.jaTypeName(b.base.trim()) ?? null : row.baseJa, ilvl, aims: JSON.stringify(res.aims), quality: res.quality ? JSON.stringify(res.quality) : null, pinned: 1 };
   return writeRow(ctx, day, row, after, `予定 ${day} を直す${tag ? ` ${tag}` : ""}`, { withWrite, logBefore, logDone, HttpError, by });
 }
 
