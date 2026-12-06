@@ -133,7 +133,7 @@ async function postPage(request, env, id) {
     og: { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` }, ld,
     body: `<article class="ugc">
 ${pub ? "" : `<p class="ugc-pending">${l.pending}</p>\n`}<h1>${esc(title)}</h1>
-<p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}<a data-ugc-edit hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
+<p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}<a data-ugc-edit data-id="${r.id}" hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
 ${body}
 <p class="ugc-note">${l.note}</p>
 <p class="ugc-write"><a class="postbtn" href="${writeHref(lang)}">${l.write}</a> · <a href="${l.rulesHref}">${l.rules}</a></p>
