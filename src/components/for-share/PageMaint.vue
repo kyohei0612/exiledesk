@@ -1,6 +1,6 @@
 <!--
   PageMaint.vue — ページを止めた時のメンテナンス中の画面 (止めるスイッチ Y-116・shared-ui.md U-37b ①・daily.md D-104)。
-  デイリー・シミュ・エミュで同じ物 (工具の絵 + 「<ページ>はただいまメンテナンス中です」+ 「再開まで少しお待ちください」)。
+  デイリー・シミュ・エミュで同じ物 (工具の絵 + 「<ページ>はただいまメンテナンス中です」+ 再開の目安)。目安は maint.txt の「再開 18:00」の行があれば「再開は 18:00 頃の予定です」、無ければ「再開まで少しお待ちください」。
   上の切り替えタブはそのまま出し、ほかのページへ移れるように (タブを押した後の片付けは使う側が @pick で)。止めの判定は web/maint.ts。
   デイリーは DailyMaint.vue がこれを包む。シミュ・エミュは WebApp.vue が中身の代わりに置く。12-06 デザイン部長 (DailyMaint.vue の絵を移した)
 -->
@@ -8,7 +8,7 @@
 import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import ModeTabs from "./ModeTabs.vue";
-import { pageStopped, type MaintPage } from "../../web/maint";
+import { maint, pageStopped, type MaintPage } from "../../web/maint";
 
 const props = defineProps<{ page: MaintPage; active?: "hand" | "sim" | null }>();
 const emit = defineEmits<{ pick: ["hand" | "sim"] }>();
@@ -33,7 +33,7 @@ const openLine = computed(() => {
         </svg>
       </div>
       <h2 class="text-[18px] font-bold text-[var(--exile-color-text-primary)]">{{ tr(`${name}はただいまメンテナンス中です`, `${name} is under maintenance`) }}</h2>
-      <p class="text-[14px] leading-relaxed text-[var(--exile-color-text-secondary)]">{{ tr("再開まで少しお待ちください", "Please check back shortly") }}</p>
+      <p data-maint-resume :data-at="maint.resume ?? undefined" class="text-[14px] leading-relaxed text-[var(--exile-color-text-secondary)]">{{ maint.resume ? tr(`再開は ${maint.resume} 頃の予定です`, `Expected back around ${maint.resume} JST`) : tr("再開まで少しお待ちください", "Please check back shortly") }}</p>
       <p v-if="openLine" class="text-[12px] leading-relaxed text-[var(--exile-color-text-secondary)] opacity-80">{{ openLine }}</p>
     </div>
   </section>
