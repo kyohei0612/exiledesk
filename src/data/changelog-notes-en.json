@@ -1,4 +1,8 @@
 {
+  "0.1.884": [
+    "Added a one-time popup for announcements from ExileDesk",
+    "Daily challenge mods now require tier 3 or higher (skill levels stay at tier 1)"
+  ],
   "0.1.883": [
     "Fixed simulator tree issues where whittling/annulment hands or the ideal path jumped to junk, and where mods changed by a Flux were treated as junk."
   ],

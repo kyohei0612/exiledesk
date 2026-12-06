@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.884",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "運営からのお知らせを、サイトを開いている人に 1 回だけポップで出せるようにしました",
+    "en": "Added a one-time popup for announcements from ExileDesk"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのお題の MOD の段を T3 以上にしました (スキルのレベルは T1 のまま)",
+    "en": "Daily challenge mods now require tier 3 or higher (skill levels stay at tier 1)"
+   }
+  ]
+ },
+ {
   "v": "0.1.883",
   "date": "2026-12-06",
   "items": [
@@ -848,18 +866,6 @@
     "area": "",
     "text": "シミュレーターのツリーの畳んだ枠の札を「×1」から「展開」に変えました (2 つ以上は「展開 ×2」)",
     "en": "Folded-box tags in the tree now read \"Expand\" instead of \"×1\" (2 or more: \"Expand ×2\")"
-   }
-  ]
- },
- {
-  "v": "0.1.844",
-  "date": "2026-11-29",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、結果の箱に同じルーンを置くと箱が勝手に増え続けて木が崩れる不具合を直しました",
-    "en": "Simulator tree: fixed a bug where placing the same rune in a result box made boxes keep multiplying on their own and broke the tree"
    }
   ]
  }
