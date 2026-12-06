@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 158 (印 146・口 6・表 6)。印のある行 152・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 159 (印 147・口 6・表 6)。印のある行 153・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -15,7 +15,7 @@
 | D-02 | 印 | scripts/_daily-roll-entry.ts:SOLVE_RATE・server/live/src/daily/time.ts:SOLVE_RATE・src/views/daily/DailySubmitAsk.vue:<template>・src/views/daily/daily-api.ts:SOLVE_RATE・src/views/daily/daily-rules-table.ts:GateId ほか 1 |
 | D-02b | 印 | scripts/_daily-recount-veil.mjs:score・scripts/_daily-roll-entry.ts:score・server/live/src/daily/api.ts:rankSql・src/views/daily/DailyPage.vue:pw・src/views/daily/DailyRank.vue:score ほか 5 |
 | D-03 | 印 | scripts/_daily-recount-frac.mjs:FROM・src/services/simulator/tree/tree-model.ts:TreeBasePrices・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn・src/services/simulator/tree/tree-sure-frac.ts:(頭)・src/views/daily/DailyFracPick.vue:props ほか 11 |
-| D-03d | 印 | scripts/_daily-roll-entry.ts:TopicRow・scripts/_daily-roll-entry.ts:sampleReadOf・scripts/_daily-roll-entry.ts:quality・scripts/_daily-roll-entry.ts:verify・scripts/_daily-roll-entry.ts:withQ ほか 32 |
+| D-03d | 印 | scripts/_daily-roll-entry.ts:TopicRow・scripts/_daily-roll-entry.ts:sampleReadOf・scripts/_daily-roll-entry.ts:quality・scripts/_daily-roll-entry.ts:verify・scripts/_daily-roll-entry.ts:withQ ほか 33 |
 | D-03f | 印 | scripts/_daily-recount-frac-entry.ts:(頭)・scripts/_daily-recount-frac.mjs:(頭) |
 | D-03g | 表 | NO_FRAC_AIMS (表) |
 | D-04 | 表 | TIER_RULE (表) |
@@ -34,14 +34,14 @@
 | D-12 | 印 | src/state/emulator/post-slot.ts:(頭)・src/views/craft-stage/CraftStage.vue:HELD_KEEP・src/views/craft-stage/StageSettings.vue:TO_DAILY_ON・src/views/craft-stage/use-pin-top.ts:(頭)・src/views/daily/DailyPage.vue:postEmu ほか 5 |
 | D-12b | 印 | src/state/craft-stage.ts:play・src/state/emulator/post-slot.ts:(頭)・src/views/daily/DailyPost.vue:emu・src/views/daily/DailyPost.vue:redoWhy・src/views/daily/daily-aims.ts:PostItem |
 | D-13 | 印 | src/state/emulator/to-daily.ts:emuPostAsk・src/views/daily/daily-aims.ts:(頭) |
-| D-14 | 印 | src/components/for-share/mod-list/mod-source.ts:isGenesisModId・src/views/daily/DailyPost.vue:block・src/views/daily/daily-aims.ts:(頭)・src/views/daily/daily-aims.ts:textOf・src/views/daily/daily-aims.ts:genesisLines ほか 5 |
+| D-14 | 印 | src/components/for-share/mod-list/mod-source.ts:isGenesisModId・src/views/daily/DailyPost.vue:block・src/views/daily/daily-aims.ts:(頭)・src/views/daily/daily-aims.ts:textOf・src/views/daily/daily-aims.ts:genesisLines ほか 6 |
 | D-14b | 印 | src/views/daily/DailyAimCard.vue:props・src/views/daily/DailyPost.vue:fracs・src/views/daily/DailyPost.vue:<template>・src/views/daily/daily-aims.ts:PostBad・src/views/daily/daily-aims.ts:SOFT_SKIP ほか 2 |
 | D-14c | 印 | scripts/daily-box-src.mjs:(頭)・server/live/src/daily/api.ts:srcOf・server/live/src/daily/api.ts:src・src/views/daily/DailyPost.vue:src・src/views/daily/daily-aims.ts:PostItem ほか 4 |
 | D-14e | 印 | scripts/_daily-roll-entry.ts:boxAll・src/views/daily/DailyPost.vue:block・src/views/daily/daily-check.ts:boxModsOk |
-| D-14f | 印 | src/views/daily/DailyFracPick.vue:noFrac・src/views/daily/DailyPost.vue:sentAims・src/views/daily/DailyPost.vue:notFull・src/views/daily/DailySanctPick.vue:<template>・src/views/daily/daily-cost.ts:noFracOf ほか 3 |
+| D-14f | 印 | src/views/daily/DailyFracPick.vue:noFrac・src/views/daily/DailyPost.vue:sentAims・src/views/daily/DailyPost.vue:notFull・src/views/daily/DailySanctPick.vue:<template>・src/views/daily/daily-cost.ts:noFracOf ほか 5 |
 | D-15 | 印 | server/live/src/daily/api.ts:dailyBoxStatus・src/views/daily/DailyPost.vue:<template>・src/views/daily/daily-api.ts:(頭)・src/views/daily/daily-box-api.ts:(頭) |
 | D-15b | 印 | src/state/emulator/to-daily.ts:openDailyPost・src/views/daily/DailyPost.vue:send・src/views/daily/daily-open.ts:goDaily |
-| D-104 | 印 | src/views/daily/DailyMaint.vue:<template>・src/views/daily/DailyPage.vue:maint・src/views/daily/daily-maint.ts:(頭) |
+| D-104 | 印 | scripts/admin/switch.mjs:(頭)・scripts/deploy-signal.mjs:allow・src/views/daily/DailyMaint.vue:<template>・src/views/daily/DailyPage.vue:maint・src/views/daily/daily-maint.ts:(頭) |
 | D-20 | 印 | scripts/_daily-roll-entry.ts:checkedBox・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:dailyBox・server/live/src/daily/nick.ts:BAD・server/live/src/daily/roll.ts:rollPost ほか 9 |
 | D-20b | 印 | server/live/src/daily/box-notify.ts:(頭)・server/live/src/daily/routes.ts:ip・server/live/src/daily/topic-notify.ts:(頭) |
 | D-20c | 印 | server/live/src/daily/api.ts:cardOf・server/live/src/daily/api.ts:src・server/live/src/daily/box-notify.ts:BoxCard・server/live/src/daily/routes.ts:ip・server/live/src/daily/topic-notify.ts:(頭) ほか 7 |
@@ -138,15 +138,16 @@
 | D-58d | 表 | ALIGN_FAMILY (表) |
 | D-58c | 口 | — |
 | D-58e | 印 | src/views/daily/DailyPlay.vue:liveRun・src/views/daily/DailyPlay.vue:runN・src/views/daily/daily-cost.ts:FIFTY_FROM・src/web/release-flags.ts:RELEASED |
-| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 12 |
+| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 17 |
 | D-80 | 印 | server/live/src/daily/api.ts:aims・src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:devSamples・src/views/daily/daily-types.ts:DailyType |
 | D-80b | 印 | scripts/_daily-roll-entry.ts:plan・server/live/src/ninja/fetch.ts:(頭)・server/live/src/ninja/job.ts:(頭)・server/live/src/ninja/job.ts:people・server/live/src/ninja/protobuf.ts:PbValue ほか 3 |
 | D-80c | 印 | scripts/_daily-roll-entry.ts:plain・server/live/src/ninja/job.ts:(頭)・src/views/daily/daily-gen.ts:(頭) |
 | D-80d | 印 | scripts/_daily-roll-entry.ts:text・server/live/src/ninja/character.ts:(頭)・server/live/src/ninja/character.ts:RareItem |
 | D-80e | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:market |
 | D-80f | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:RollInput・scripts/_daily-roll-entry.ts:sampleRowsOf・scripts/_daily-roll-entry.ts:marking ほか 12 |
-| D-82 | 印 | scripts/_daily-roll-entry.ts:PlanDay・scripts/_pre-deploy-daily.ts:(頭)・server/live/src/daily/roll.ts:rollPost・server/live/src/daily/roll.ts:fix・src/views/daily/daily-gen.ts:(頭) ほか 3 |
-| D-83 | 印 | src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:aimsOfSample・src/views/daily/daily-gen.ts:fullAimsOfSample・src/views/daily/daily-gen.ts:pool |
+| D-80g | 印 | scripts/_daily-roll-entry.ts:(頭)・scripts/admin/fake.mjs:PLAN・scripts/admin/plan.mjs:(頭)・scripts/admin/server.mjs:post・scripts/admin/write.mjs:P ほか 3 |
+| D-82 | 印 | scripts/_daily-roll-entry.ts:PlanDay・scripts/_pre-deploy-daily.ts:(頭)・server/live/src/daily/roll.ts:rollPost・server/live/src/daily/roll.ts:fix・src/views/daily/daily-gen.ts:(頭) ほか 4 |
+| D-83 | 印 | src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:aimsOfSample・src/views/daily/daily-gen.ts:fullAimsOfSample・src/views/daily/daily-gen.ts:pool・src/views/daily/daily-plan-check.ts:planCheck |
 | D-84 | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:roll・scripts/admin/write.mjs:lotteryWindow・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:(頭) ほか 9 |
 | D-84b | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:shown・src/web/release-flags.ts:RELEASED |
 | D-85 | 口 | — |
