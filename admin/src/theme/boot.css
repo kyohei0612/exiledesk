@@ -1,0 +1,63 @@
+/*
+ * 開く時の動き (毎回同じ・約 1.5 秒、オーナー 12-06「毎回でいい」)。.console.boot の間だけ効く。
+ *   0〜900ms 真ん中の点 → 輪が 3 重に広がる / 180ms〜 真ん中の枠が輪の中から / 420ms〜 計器が角から
+ *   560ms〜 札の英字が暗号から読める字に (Dec.vue) / 700〜1250ms 数え上がり (CountUp.vue) / 820ms〜 線が桃に光って落ち着く
+ * 縞と光の帯は開く時だけ。prefers-reduced-motion の時は 0.25 秒のふわっとだけ。
+ */
+.floor { position: fixed; left: -40%; right: -40%; top: 62%; height: 70%; z-index: 0; pointer-events: none; transform-origin: 50% 0;
+  transform: perspective(320px) rotateX(66deg); opacity: .5;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%); mask-image: linear-gradient(180deg, transparent, #000 40%); }
+.floor i { position: absolute; inset: 0; background: linear-gradient(rgba(92, 242, 224, .22) 1px, transparent 1px) 0 0/100% 56px,
+  linear-gradient(90deg, rgba(92, 242, 224, .22) 1px, transparent 1px) 50% 0/56px 100%; }
+.boot .floor { animation: floorIn 1.2s var(--ui-ease) both; }
+@keyframes floorIn { from { opacity: 0; transform: perspective(320px) rotateX(66deg) translateY(-30%) scaleY(.2); } }
+
+.scan { position: fixed; inset: 0; pointer-events: none; z-index: 20; background: repeating-linear-gradient(0deg, rgba(92, 242, 224, .03) 0 1px, transparent 1px 3px);
+  animation: scanOut 1.5s ease-in both; }
+@keyframes scanOut { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.scan::after { content: ""; position: absolute; left: 0; right: 0; height: 180px; top: -200px; background: linear-gradient(180deg, transparent, rgba(92, 242, 224, .05), transparent);
+  animation: sweep 1.4s linear both; }
+@keyframes sweep { to { transform: translateY(calc(100vh + 400px)); } }
+
+.burst { position: fixed; z-index: 21; pointer-events: none; width: 0; height: 0; }
+.burst i { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1500px; margin: -750px; border-radius: 50%; border: 1px solid var(--ui-accent);
+  box-shadow: 0 0 8px rgba(92, 242, 224, .35); opacity: 0; animation: ring .85s var(--ui-ease) both; animation-delay: calc(var(--k) * 110ms + 60ms); }
+.burst i:nth-child(2) { border-color: var(--ui-pink); box-shadow: 0 0 8px rgba(255, 46, 136, .4); }
+.burst b { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px var(--ui-accent), 0 0 50px var(--ui-accent);
+  animation: dot .5s ease-out both; }
+@keyframes ring { 0% { transform: scale(0); opacity: 1; } 70% { opacity: .7; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes dot { 0% { transform: scale(0); } 30% { transform: scale(1.6); opacity: 1; } 100% { transform: scale(.2); opacity: 0; } }
+
+.boot .core { animation: iris .7s var(--ui-ease) both; animation-delay: 180ms; }
+@keyframes iris { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+.boot .g { animation: corner .6s var(--ui-ease) both; animation-delay: calc(420ms + var(--d, 0) * 1ms); }
+.g.tl { --o: 0 100% 100% 0; --fx: -60px; --fy: -60px; } .g.tr { --o: 0 0 100% 100%; --fx: 60px; --fy: -60px; }
+.g.bl { --o: 100% 100% 0 0; --fx: -60px; --fy: 60px; } .g.br { --o: 100% 0 0 100%; --fx: 60px; --fy: 60px; }
+@keyframes corner { from { clip-path: inset(var(--o)); opacity: .3; } to { clip-path: inset(-20px); opacity: 1; } }
+.boot .g::before { animation: fly .6s var(--ui-ease) both; animation-delay: inherit; }
+@keyframes fly { from { transform: translate(var(--fx, 0), var(--fy, 0)) scale(1.25); opacity: 0; } }
+.boot .unf { animation: unfold .5s var(--ui-ease) both; animation-delay: calc(var(--d, 0) * 1ms); }
+@keyframes unfold { from { clip-path: inset(50% 0 50% 0); opacity: .2; } to { clip-path: inset(-20px); opacity: 1; } }
+.boot .cin > * { animation: fadeup .4s ease-out both; animation-delay: calc(860ms + var(--i, 0) * 40ms); }
+@keyframes fadeup { from { opacity: 0; transform: translateY(5px); } }
+
+/* 計器と真ん中をつなぐ線。描かれる時だけ桃色に光り、青緑の細線で落ち着く。今の計器の線は明るく */
+svg.wires { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
+.wires path { fill: none; stroke: rgba(255, 46, 136, .45); stroke-width: 1; transition: stroke .3s; }
+.wires path.on { stroke: var(--ui-accent); filter: drop-shadow(0 0 3px rgba(92, 242, 224, .8)); }
+.wires path.pulse { stroke: var(--ui-pink); stroke-width: 2; stroke-dasharray: .14 1; stroke-dashoffset: .14; filter: drop-shadow(0 0 4px var(--ui-pink)); animation: pulse .5s ease-in both; }
+@keyframes pulse { to { stroke-dashoffset: -1; } }
+.wires rect { fill: var(--ui-accent); }
+.boot .wires path { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: draw .5s ease-out both, cool .9s ease-out both; animation-delay: 820ms; }
+.boot .wires rect { animation: fadeup .2s both; animation-delay: 1150ms; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cool { 0%, 50% { stroke: var(--ui-pink); filter: drop-shadow(0 0 4px var(--ui-pink)); stroke-width: 2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .burst, .scan { display: none; }
+  .boot .core, .boot .g, .boot .g::before, .boot .unf, .boot .floor, .boot .cin > *, .boot .wires path, .boot .wires rect {
+    animation: fadeup .25s ease-out both !important; animation-delay: 0s !important; }
+  .boot .wires path { stroke-dashoffset: 0 !important; }
+  .wires path.pulse { animation: none; stroke-dasharray: none; }
+  .deck { transition: none; }
+}

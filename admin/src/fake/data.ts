@@ -12,12 +12,12 @@ export function fakeFeedback(): Feedback[] {
     { id: "d43ac9b0", at: ago(205), kind: "bug", title: "デイリーの順位に自分の名前が出ない", text: "提出したのに順位の表に名前が無く、もう一度出すと「出し済み」と出ます。", version: "v0.1.878", lang: "ja", base: "", summary: "デイリー · 12-06 のお題", images: [], reply: null, hold: true },
     { id: "e5f0a1b2", at: ago(860), kind: "request", title: "スマホで棚が少し見切れます", text: "縦持ちで棚の右端のオーブが半分隠れます。", version: "v0.1.876", lang: "ja", base: "", summary: "エミュ · 幅 390", images: [], reply: null, hold: false },
     { id: "f0aa31c2", at: ago(2900), kind: "bug", title: "お告げの説明が英語のまま", text: "日本語の画面でお告げの説明が英語で出ます。", version: "v0.1.875", lang: "ja", base: "", summary: "エミュ · お告げの棚", images: [], reply: { text: "v0.1.875 で直しました。ありがとうございます！", en: "Fixed in v0.1.875. Thank you!", version: "v0.1.875", at: ago(2800) }, hold: false },
-    { id: "f1bb42d3", at: ago(4300), kind: "bug", title: "クラフト箱に送れない", text: "送るボタンを押しても何も起きません。", version: "v0.1.873", lang: "ja", base: "", summary: "デイリー · 箱", images: [], reply: { text: "v0.1.873 で直しました。", version: "v0.1.873", at: ago(4200) }, hold: false },
+    { id: "f1bb42d3", at: ago(4300), kind: "bug", title: "クラフト箱に送れない", text: "送るボタンを押しても何も起きません。", version: "v0.1.873", lang: "ja", base: "", summary: "デイリー · 箱", images: [], reply: { text: "v0.1.873 で直しました。", version: "v0.1.873", at: ago(4200), pop: false }, hold: false },
   ];
 }
 
 export function fakeBox(): BoxEntry[] {
-  const it = (base: string, baseJa: string, ilvl: number, aims: string) => ({ base, baseJa, ilvl, aims });
+  const it = (base: string, baseJa: string, ilvl: number, aims: string) => ({ base, baseJa, ilvl, aims: aims.split(" · ").map((ja, i) => ({ modId: `fake/${i}`, tier: i === 0 ? 1 : undefined, ja })) });
   return [
     { id: "pmx37b5bace7b", created: ago(40), status: "wait", why: "", note: "強制ポップで 6 MOD を狙います", item: it("Gold Ring", "金の指輪", 82, "移動速度 · 元素耐性 3 つ"), nick: "kia", reply: null },
     { id: "pmx37b5bace7c", created: ago(300), status: "wait", why: "", note: "", item: it("Soaring Spear", "飛翔のスピア", 82, "物理ダメージ増加 T1 · 攻撃速度"), nick: "ごめんね", reply: null },

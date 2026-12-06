@@ -8,9 +8,14 @@ export interface AppState {
   counts: { feedback: number; box: number; post: number };
   usage: null | { live: number; web: number; limit: number };
   links: { d1Dashboard: string };
+  /** 読めなかった物 (要望・箱・記事のどれか)。一覧の上に赤の帯で出す */
+  errors?: string[];
+  /** サーバーの今 (作り物は EXILEDESK_ADMIN_FAKE_NOW)。抽選の前後の止めと輪をサーバーの時計に合わせる */
+  now?: string;
 }
 
-export interface Reply { text: string; en?: string; version?: string; at: string }
+/** pop = false は強制ポップを外して置いた返事 (飛び出さず、次に版が上がった時の「更新しました」の窓に出る) */
+export interface Reply { text: string; en?: string; version?: string; at: string; pop?: boolean }
 
 export interface Feedback {
   id: string;
@@ -30,15 +35,18 @@ export interface Feedback {
 }
 
 export type BoxStatus = "wait" | "ok" | "no" | "used";
-export interface BoxItem { base: string; baseJa: string; ilvl: number; aims: string }
+/** 狙いの 1 つ (D1 daily_box の item.aims の 1 行) */
+export interface Aim { modId: string; tier?: number; ja?: string; en?: string }
+export interface BoxItem { base: string; baseJa: string; ilvl: number | null; aims: Aim[] }
 export interface BoxEntry {
   id: string;
-  created: string;
+  /** ISO か ms (サーバーは D1 の ms のまま返す) */
+  created: string | number;
   status: BoxStatus;
-  why: string;
+  why: string | null;
   note: string;
   item: BoxItem;
-  nick: string;
+  nick: string | null;
   topicDay?: string;
   reply: Reply | null;
 }
@@ -51,8 +59,9 @@ export interface Post {
   lang: string;
   status: PostStatus;
   re_pending: boolean | number;
-  why: string | null;
-  published_at: string | null;
+  /** 訳 (D1 の値によって文字か配列) */
+  why: string | string[] | null;
+  published_at: string | number | null;
   nick: string;
   images: number;
 }
@@ -77,7 +86,7 @@ export interface DailyFile { name: string; kind: string; at: string; what?: stri
 export interface DailyCompare { name: string; what: string; summary: { key: string; before: string; after: string }[]; before: unknown; after: unknown }
 
 export type ReplyStep = "put" | "txt" | "signal" | "verify";
-export interface ReplyResult { ok: boolean; steps: ReplyStep[]; stoppedAt?: ReplyStep; error?: string }
+export interface ReplyResult { ok: boolean; steps: ReplyStep[]; stoppedAt?: ReplyStep; error?: string; pop?: boolean }
 
 /** 8 秒の待ち列に積む中身 = 約束の POST の道と中身 */
 export interface QueueOp { path: string; body: Record<string, unknown> }

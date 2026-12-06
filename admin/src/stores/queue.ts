@@ -3,9 +3,9 @@
  * 画面は 4 秒おきに keep を打つ (画面を閉じたらサーバーは送らず捨てる)。マウスが乗ると時計を止める (keep に pause)。
  */
 import { reactive } from "vue";
-import { toast } from "vue-sonner";
 import { api } from "../api/client";
 import type { QueueOp, QueueRes } from "../api/types";
+import { say } from "./notice";
 
 export const DELAY = 8000;
 
@@ -20,6 +20,8 @@ export interface Pending {
 }
 
 export const pending = reactive<Pending[]>([]);
+/** 戻した時に呼ぶ (操作盤がその 1 件を真ん中へ戻す) */
+export const queueHooks: { undone?: (key: string) => void; sent?: (p: Pending) => void } = {};
 
 let last = performance.now();
 let ticking = false;
@@ -33,7 +35,7 @@ function tick() {
     if (p.left <= 0) {
       pending.splice(pending.indexOf(p), 1);
       // サーバーが送るのを少し待ってから読み直す
-      setTimeout(() => p.after?.(), 700);
+      setTimeout(() => { p.after?.(); queueHooks.sent?.(p); }, 700);
     }
   }
   if (pending.length) requestAnimationFrame(tick);
@@ -47,16 +49,18 @@ setInterval(() => {
 function drop(p: Pending, msg: string) {
   const i = pending.indexOf(p);
   if (i >= 0) pending.splice(i, 1);
-  toast.error(msg);
+  say(msg, "err");
 }
 
-export async function enqueue(label: string, key: string, op: QueueOp, after?: () => void) {
+export async function enqueue(label: string, key: string, op: QueueOp, after?: () => void): Promise<boolean> {
   try {
     const r = await api.post<QueueRes>("/api/queue", { op, delayMs: DELAY });
     pending.push({ qid: r.qid, label, key, left: DELAY, paused: false, after });
     if (!ticking) { ticking = true; last = performance.now(); requestAnimationFrame(tick); }
+    return true;
   } catch (e) {
-    toast.error((e as Error).message);
+    say((e as Error).message, "err");
+    return false;
   }
 }
 
@@ -66,9 +70,10 @@ export async function cancel(qid: string) {
   pending.splice(pending.indexOf(p), 1);
   try {
     await api.post(`/api/queue/${qid}/cancel`);
-    toast(`元に戻しました: ${p.label}`);
+    say(`元に戻しました: ${p.label}`, "info");
+    queueHooks.undone?.(p.key);
   } catch (e) {
-    toast.error(`戻せませんでした (もう送った): ${(e as Error).message}`);
+    say(`戻せませんでした (もう送った): ${(e as Error).message}`, "err");
     p.after?.();
   }
 }

@@ -1,6 +1,7 @@
 /**
  * 作り物のサーバー (画面だけで動かす用)。約束の口を全部メモリの中で答える。書くとメモリの中だけ変わる。
- * URL の切り替え: ?fake&releasing = 出しの最中 / ?fake&lottery = 抽選の前後 / ?fake&fail = 返事の 2 段目で止まる / ?fake&slow = 読みを 1.2 秒遅らせる / ?fake&error = 要望の読みが失敗
+ * URL の切り替え: ?fake&releasing = 出しの最中 / ?fake&lottery = 抽選の前後 (サーバーの今を JST 15:45 に) / ?fake&fail = 返事の 2 段目で止まる /
+ * ?fake&slow = 読みを 1.2 秒遅らせる / ?fake&error = 要望の読みが 1 回失敗 / ?fake&broken = 状態に「読めなかった物」(state.errors) / ?fake&usage = Workers の回数
  */
 import type { Feedback, LogEntry, PostFull, QueueOp, ReplyStep } from "../api/types";
 import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePosts } from "./data";
@@ -13,12 +14,20 @@ let errorOnce = q.has("error");
 let arrived = false;
 
 interface Res { status: number; json: unknown }
-const ok = (json: unknown): Res => ({ status: 200, json });
+// 写しを返す (同じ配列を返すと画面の shallowRef が変わったと気づかない)
+const ok = (json: unknown): Res => ({ status: 200, json: json === undefined ? json : JSON.parse(JSON.stringify(json)) });
 const err = (status: number, error: string): Res => ({ status, json: { error } });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function addLog(kind: string, what: string, target: string, before: unknown, after: unknown, state: LogEntry["state"] = "ok") {
   db.log.unshift({ id: `fk${Date.now().toString(36)}`, at: new Date().toISOString(), state, by: "admin", kind, what, target, before, after, note: "fake" });
+}
+
+/** 今日の JST 15:45 (抽選の前後の止めの中) */
+function lotteryNow(): string {
+  const d = new Date(Date.now() + 9 * 3600e3);
+  d.setUTCHours(15, 45, 0, 0);
+  return new Date(d.getTime() - 9 * 3600e3).toISOString();
 }
 
 const queue = new Map<string, { timer: ReturnType<typeof setTimeout>; op: QueueOp; left: number; startedAt: number }>();
@@ -38,6 +47,8 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
         counts: { feedback: db.feedback.filter((f) => !f.reply && !f.done).length, box: db.box.filter((x) => x.status === "wait").length, post: db.posts.filter((x) => x.status === "pending").length },
         usage: q.has("usage") ? { live: 41230, web: 18800, limit: 100000 } : null,
         links: { d1Dashboard: "https://dash.cloudflare.com/" },
+        errors: q.has("broken") ? ["記事: wrangler が答えません (作り物の失敗)"] : [],
+        now: q.has("lottery") ? lotteryNow() : new Date().toISOString(),
       });
     }
     if (p === "/api/feedback") {
@@ -69,14 +80,15 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   // ---- 書く口 ----
   if (p === "/api/reply" || p === "/api/reply/resume") {
     const id = String(b.id);
-    const steps: ReplyStep[] = ["put", "txt", "signal", "verify"];
+    const pop = b.pop !== false;
+    const steps: ReplyStep[] = pop ? ["put", "txt", "signal", "verify"] : ["put", "verify"];
     if (failOnce && p === "/api/reply") { failOnce = false; return ok({ ok: false, steps: steps.slice(0, 2), stoppedAt: "signal", error: "合図のサイトの出しで止まりました (作り物)" }); }
     const target: { reply: Feedback["reply"] } | undefined = db.feedback.find((f) => f.id === id) ?? db.box.find((x) => x.id === id);
     if (!target) return err(404, "その id はありません");
     const before = target.reply;
-    if (p === "/api/reply") target.reply = { text: String(b.ja), en: b.en ? String(b.en) : undefined, version: b.version ? String(b.version) : undefined, at: new Date().toISOString() };
+    if (p === "/api/reply") target.reply = { text: String(b.ja), en: b.en ? String(b.en) : undefined, version: b.version ? String(b.version) : undefined, at: new Date().toISOString(), ...(pop ? {} : { pop: false }) };
     addLog("reply", `${b.kind === "box" ? "箱" : "要望"} ${id} に返事を置いた`, `KV fbr:${id}`, before, target.reply);
-    return ok({ ok: true, steps });
+    return ok({ ok: true, steps, pop });
   }
   if (p === "/api/hold") {
     const f = db.feedback.find((x) => x.id === b.id); if (!f) return err(404, "その id はありません");
@@ -92,7 +104,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     const act = String(b.act);
     if (x.status === "used") return err(409, "お題に出した投稿は直せません");
     if (act === "note") x.note = String(b.note ?? "");
-    else if (act === "aims") { x.item.aims = String(b.aims ?? ""); x.status = "wait"; }
+    else if (act === "aims") { if (!Array.isArray(b.aims) || !b.aims.length) return err(400, "狙いの配列が要る"); x.item.aims = b.aims as typeof x.item.aims; x.status = "wait"; }
     else if (act === "drop") { x.status = "no"; x.why = String(b.why || "運営が落とした"); }
     else if (act === "restore") { x.status = "wait"; x.why = ""; }
     else if (act === "delete") { x.status = "no"; x.why = `消した: ${String(b.why ?? "")}`; }

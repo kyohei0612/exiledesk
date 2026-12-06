@@ -1,56 +1,60 @@
 /*
- * 管理画面の見た目の変数 (ここ 1 か所)。見た目の案を差し替える時はこの紙と theme/decor.ts だけを替える。
- * いまの値は「仮」の 1 案 = 案の紙 6c の暗い金 (本体の --exile-color-* を借りる。値は vite.admin.config.ts が <head> に差す)。
- * どの案でも変えない決まり: 読ませる字は --ui-ink-2 (#9A8A6A 相当) 以上・最小 12px・入力欄と札の縁は --ui-edge・
- * 塗りの --ui-accent は確かめの窓の [置く] だけ・確かめの窓の出入りは読める速さ (150〜200ms)。
+ * 管理画面の見た目の変数 (ここ 1 か所)。案 ③ 操作盤 (オーナー 12-06「んー、、3かな」) = HUD の青緑 + 差し色の桃。
+ * 見本 docs/org/analytics/notes/admin-layout-3-console.html の色を写した。飾りの部品は theme/decor.ts の口から。
+ * どの案でも変えない決まり: 読ませる字は --ui-ink-2 以上・最小 12px・塗りの --ui-accent は確かめの窓の [置く] だけ・
+ * 消すは赤 (--ui-err)・確かめの窓は 0.3 秒以内に出る。
  */
 :root {
   /* 地と区画 */
-  --ui-bg: var(--exile-color-bg-canvas);
-  --ui-panel: var(--exile-color-bg-surface);
-  --ui-raised: var(--exile-color-bg-elevated);
-  --ui-line: var(--exile-color-border-subtle);
-  --ui-edge: var(--exile-color-text-tertiary);
-  --ui-frame: var(--exile-color-border-brass);
-  --ui-scrim: color-mix(in srgb, var(--exile-color-bg-canvas) 80%, transparent);
+  --ui-bg: #04080B;
+  --ui-panel: rgba(8, 18, 22, 0.93);
+  --ui-raised: #0B171B;
+  --ui-well: #050D10;
+  --ui-line: #1F4B55;
+  --ui-edge: #2C6B78;
+  --ui-frame: #2C6B78;
+  --ui-scrim: rgba(2, 5, 7, 0.84);
 
   /* 字 */
-  --ui-ink: var(--exile-color-text-primary);
-  --ui-ink-2: var(--exile-color-text-secondary);
-  --ui-link: var(--exile-color-text-link);
+  --ui-ink: #D6F3EF;
+  --ui-ink-hi: #E6F7F4;
+  --ui-ink-2: #86B0AC;
+  --ui-link: #5CF2E0;
 
-  /* 金と意味の色 */
-  --ui-accent: var(--exile-color-accent-focus);
-  --ui-accent-hi: var(--exile-color-accent-focus-hover);
-  --ui-on-accent: var(--exile-color-bg-canvas);
-  --ui-ok: var(--exile-color-signal-success);
-  --ui-warn: var(--exile-color-signal-warn);
-  --ui-err: var(--exile-color-signal-error);
-  --ui-info: var(--exile-color-signal-info);
-  --ui-bug: color-mix(in srgb, var(--exile-color-signal-warn) 45%, var(--exile-color-signal-error));
+  /* 青緑と意味の色 */
+  --ui-accent: #5CF2E0;
+  --ui-accent-hi: #8FF7EC;
+  --ui-accent-dim: rgba(92, 242, 224, 0.55);
+  --ui-on-accent: #02100E;
+  --ui-pink: #FF2E88;
+  --ui-ok: #7CF29A;
+  --ui-warn: #FFB347;
+  --ui-err: #FF7B7B;
+  --ui-info: #7FC8FF;
+  --ui-bug: #FFB347;
 
-  /* 角・影・光 (光は仮の案では無し。案の差し替えで入れる) */
-  --ui-radius: 6px;
-  --ui-radius-lg: 10px;
-  --ui-shadow: 0 12px 40px color-mix(in srgb, var(--exile-color-black) 60%, transparent);
-  --ui-glow: none;
-  --ui-glow-accent: none;
-  --ui-ring: var(--ui-accent-hi);
+  /* 角・影・光 */
+  --ui-radius: 0px;
+  --ui-radius-lg: 0px;
+  --ui-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  --ui-glow: 0 0 0 1px rgba(92, 242, 224, 0.06), 0 0 60px rgba(92, 242, 224, 0.07);
+  --ui-glow-accent: 0 0 18px rgba(92, 242, 224, 0.4);
+  --ui-ring: var(--ui-accent);
 
   /* 字体 */
-  --ui-font: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
-  --ui-mono: Consolas, "Yu Gothic UI", monospace;
+  --ui-font: "Yu Gothic UI", "Meiryo", "Segoe UI", sans-serif;
+  --ui-mono: Consolas, "Cascadia Mono", "Courier New", monospace;
 
   /* 動きの長さ (窓は 150〜200ms の読める速さ) */
   --ui-dur-fast: 120ms;
   --ui-dur: 180ms;
   --ui-dur-slow: 320ms;
-  --ui-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* 大きさ (6c) */
-  --ui-top-h: 44px;
-  --ui-nav-w: 200px;
-  --ui-list-w: 400px;
+  /* 大きさ: 計器は細く (1440 で約 260px)、真ん中を広く */
+  --ui-gauge-w: clamp(244px, 18vw, 330px);
+  --ui-rail-w: 58px;
+  --ui-gap: 22px;
 }
 
 @media (prefers-reduced-motion: reduce) {

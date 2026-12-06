@@ -69,6 +69,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
         counts: { feedback: v(fb, (a) => a.filter((f) => !f.reply && !f.hold).length), box: v(box, (a) => a.filter((b) => b.status === "wait").length), post: v(posts, (a) => a.filter((p) => p.status === "pending" || p.re_pending).length) },
         usage: null, links: { d1Dashboard: D1_DASH },
         errors: [fb, box, posts].filter((x) => x.status === "rejected").map((x) => x.reason?.message ?? String(x.reason)),
+        now: new Date(ctx.now()).toISOString(), // 画面の抽選の止めと輪をサーバーの時計 (作り物は EXILEDESK_ADMIN_FAKE_NOW) に合わせる
         ...(fake ? { devToken: nonce } : {}), // 作り物だけ (本番に行かないので合言葉を出してよい。vite の開発サーバーの画面が使う)
       };
     }
