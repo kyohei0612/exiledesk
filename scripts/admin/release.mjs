@@ -4,6 +4,7 @@
  *     最終チェック長の共有メモ <NOTES>/<ブラックの id>/progress/ の
  *       release-<版>.md (一番上の 今・詰まり・更新)・release-<版>-run.log (区切りごとに「HH:MM 中身」の 1 行)・release-<版>-deploy*.txt (deploy:web の出力、一番新しい物が今の回)
  *     出しの印 ~/.claude/exiledesk-release-ok の有無 (server.mjs が渡す)
+ *     run.log・deploy の出力は repo の progress/ に置く出しもある (v0.1.881〜) ので、そこも同じ名前で読む (12-06 オーナー「どの箱にいるのか分からない」)
  *   どの版かは、置き場の下の release-<数>.md のうち一番新しく書かれた物。ブラックの代が替わって置き場の id が変わっても拾える。
  *   段は deploy:web の中の順 (recipe-guards → build:web → pre-deploy-guard → wrangler) に合わせる。
  */
@@ -14,7 +15,11 @@ import { join } from "node:path";
 
 /** 置き場の根 (設定はここ 1 か所)。EXILEDESK_RELEASE_NOTES で替えられる (作り物・確かめ用) */
 export const NOTES_ROOT = process.env.EXILEDESK_RELEASE_NOTES || join(homedir(), "AppData", "Roaming", "Claude", "side-session-notes");
+/** repo の progress/ (出しの run.log・deploy の出力の置き場その 2)。EXILEDESK_RELEASE_REPO で替えられる */
+export const REPO_PROGRESS = process.env.EXILEDESK_RELEASE_REPO || join(process.cwd(), "progress");
 const MD_RE = /^release-(\d[\d.]*)\.md$/;
+const RUN_RE = /^release-(\d[\d.]*)-run\.log$/;
+const DEPLOY_RE = (ver) => new RegExp(`^release-${ver.replace(/\./g, "\\.")}-deploy\\d*\\.(txt|out|log)$`);
 
 export const STAGES = [
   { id: "d1", ja: "D1" },
@@ -49,41 +54,76 @@ export function findRelease(root = NOTES_ROOT) {
       if (!best || t > best.t) best = { dir: pd, ver: m[1], t };
     }
   }
+  // repo の progress/ の run.log (メモより先に書かれる事がある)
+  let rn = [];
+  try { rn = readdirSync(REPO_PROGRESS); } catch { /* 無い */ }
+  for (const n of rn) {
+    const m = RUN_RE.exec(n);
+    if (!m) continue;
+    const t = mtime(join(REPO_PROGRESS, n));
+    if (best?.ver === m[1]) best.t = Math.max(best.t, t);
+    else if (!best || t > best.t) best = { dir: null, ver: m[1], t };
+  }
+  // 版が repo 側で決まった時のメモの置き場 (共有ノートの下に同じ版の .md があればそこ)
+  if (best && !best.dir) {
+    for (const d of dirs) { const pd = join(root, d, "progress"); if (existsSync(join(pd, `release-${best.ver}.md`))) { best.dir = pd; break; } }
+    if (!best.dir) best.dir = REPO_PROGRESS;
+  }
   return best;
 }
 
+/** 同じ名前のファイルのうち、共有ノートと repo の progress/ の新しい方 */
+const newest = (dirs, name) => dirs.map((d) => join(d, name)).filter((p) => existsSync(p)).sort((a, b) => mtime(b) - mtime(a))[0] ?? join(dirs[0], name);
+
 /** 「今: …」「詰まり: …」「更新: …」 */
 function board(md) {
-  const pick = (k) => (new RegExp(`^${k}[:：]\\s*(.*)$`, "m").exec(md)?.[1] ?? "").trim();
+  // 「- 今: …」「* **今**: …」のような箇条の形も読む (v0.1.882 のメモは「- 今:」)
+  const pick = (k) => (new RegExp(`^\\s*(?:[-*・]\\s*)?(?:\\*\\*)?${k}(?:\\*\\*)?[:：]\\s*(.*)$`, "m").exec(md)?.[1] ?? "").trim();
   return { now: pick("今"), stuck: pick("詰まり"), updated: pick("更新") };
 }
 
+/** 止まりの文 → 段 (上から先に当たった物) */
+const STOP_MAP = [
+  [/見た目の見張り|出す前の見張り|pre-deploy|入口の確かめ/, "preguard"],
+  [/レシピ|開き直し|recipe-guards/, "guard"],
+  [/build:web|作り/, "build"],
+  [/上げ|wrangler|upload/i, "upload"],
+  [/版の?確認/, "verify"],
+  [/push/i, "push"],
+  [/型/, "tsc"],
+  [/D1/, "d1"],
+  [/server\/live|Worker/, "worker"],
+];
+
 /** 段ごとの様子を決める。返り = { stages, current, upload, stopped, done } */
-export function judge({ runLines, deploy, md }) {
+export function judge({ runLines, deploy, deployAll = deploy, md }) {
   const L = runLines.map((l) => l.text);
   const any = (re) => L.some((t) => re.test(t));
-  const D = plain(deploy);
+  const D = plain(deploy); // 今の回 (上げの数・止まり)
+  const DA = plain(deployAll); // この版の全部の回 (作り・出す前の見張りは前の回で済んでいる事がある。v0.1.882 は 2 回目が上げだけ)
   const st = Object.fromEntries(STAGES.map((s) => [s.id, "wait"]));
   const lastIdx = (re) => { for (let i = L.length - 1; i >= 0; i--) if (re.test(L[i])) return i; return -1; };
 
   const b = board(md);
-  const allDone = /^全部済み|全部.*済み/.test(b.now) || any(/済み\s*全部|全部済み/);
+  // 済み: 板の「今: 全部済み / 済み (…)」か、run.log の「済み 全部」・最後の行の「済み: … push …」(v0.1.882 の書き方)
+  const allDone = /^(全部)?済み|全部.*済み/.test(b.now) || any(/済み\s*全部|全部済み/) || /^済み[:：].*push/i.test(L.at(-1) ?? "");
   const webStart = lastIdx(/deploy:web.*(開始|やり直し|回し直し)/);
-  const webOk = lastIdx(/deploy:web\s*済み|Web deploy 済み/);
+  const webOk = lastIdx(/deploy:web\s*済み|Web deploy 済み|server\/web deploy\s*(済み|終了\s*コード\s*0|rc=0)/);
   const webDone = webOk > webStart && webOk >= 0;
 
   if (any(/D1/)) st.d1 = any(/D1.*(済み|rc=0)/) ? "done" : "run";
   if (any(/server\/live|Worker/)) st.worker = any(/(server\/live|Worker).*(済み|Version)/) ? "done" : "run";
-  if (any(/型チェック|型の確かめ|tsc/)) st.tsc = any(/(型チェック|型の確かめ|tsc).*(済み|rc=0)/) ? "done" : "run";
+  if (any(/型チェック|型の確かめ|tsc/)) st.tsc = any(/(型チェック|型の確かめ|tsc).*(済み|rc=0|OK)/) ? "done" : "run";
+  if (st.tsc === "wait" && /型(チェック)?\s*(OK|済み)/.test(md)) st.tsc = "done";
 
   let upload = null;
-  if (webStart >= 0 || D) {
+  if (webStart >= 0 || DA) {
     const ups = [...D.matchAll(/Uploaded (\d+) of (\d+) assets/g)];
     if (ups.length) { const u = ups.at(-1); upload = { n: Number(u[1]), m: Number(u[2]) }; }
-    const hasBuild = /^> \S+ build:web\b/m.test(D);
-    const hasPre = /^\d\d:\d\d:\d\d /m.test(D);
-    const preOk = /^\d\d:\d\d:\d\d 済み: 止め 0/m.test(D);
-    const hasUp = /^> wrangler deploy/m.test(D) || /Starting asset upload/.test(D);
+    const hasBuild = /^> \S+ build:web\b/m.test(DA);
+    const hasPre = /^\d\d:\d\d:\d\d /m.test(DA);
+    const preOk = /^\d\d:\d\d:\d\d 済み: 止め 0/m.test(DA);
+    const hasUp = /^> wrangler deploy/m.test(DA) || /Starting asset upload/.test(DA);
     const upOk = /Current Version ID|Deployed \S+ triggers/.test(D);
     if (webDone) for (const k of ["guard", "build", "preguard", "upload"]) st[k] = "done";
     else {
@@ -94,6 +134,7 @@ export function judge({ runLines, deploy, md }) {
     }
   }
   if (any(/版確認|版の確認/)) st.verify = webDone && any(/push/i) ? "done" : "run";
+  else if (allDone && any(/本番\s*v?\d|本番 Version/)) st.verify = "done";
   if (any(/push/i)) st.push = any(/push.*済み|済み.*push/i) || allDone ? "done" : "run";
   if (allDone) for (const s of STAGES) if (st[s.id] === "run") st[s.id] = "done";
 
@@ -112,8 +153,16 @@ export function judge({ runLines, deploy, md }) {
     const why = [...D.matchAll(/^.*(止めました|止め$|落ちた).*$/gm)].at(-1)?.[0];
     stopped = why ? why.trim().slice(0, 240) : "deploy:web が止まった";
   }
-  const current = order.find((id) => st[id] === "run") ?? null;
-  if (stopped && current) st[current] = "fail";
+  let current = order.find((id) => st[id] === "run") ?? null;
+  if (stopped) {
+    // 止まりの文に段の名前があればその段 (「見た目の見張り × 23」= 出す前の見張り)。無ければ今の段
+    const k = STOP_MAP.find(([re]) => re.test(stopped))?.[1] ?? current;
+    if (k) {
+      st[k] = "fail";
+      for (let i = order.indexOf(k) + 1; i < order.length; i++) if (st[order[i]] === "run") st[order[i]] = "wait";
+      current = k;
+    }
+  }
   return { stages: STAGES.map((s) => ({ ...s, state: st[s.id] })), current, upload, stopped, done: allDone, board: b };
 }
 
@@ -125,11 +174,12 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const markAt = marked ? mtime(mark) : null;
   const f = findRelease(root);
   if (!f) return { marked, markAt, found: false, root, sig: createHash("sha1").update(`${marked}|none`).digest("hex").slice(0, 12) };
-  const runP = join(f.dir, `release-${f.ver}-run.log`);
-  const mdP = join(f.dir, `release-${f.ver}.md`);
-  let deploys = [];
-  try { deploys = readdirSync(f.dir).filter((n) => n.startsWith(`release-${f.ver}-deploy`) && n.endsWith(".txt")).map((n) => ({ n, t: mtime(join(f.dir, n)) })).sort((a, b) => b.t - a.t); } catch { /* 無い */ }
-  const depP = deploys[0] ? join(f.dir, deploys[0].n) : null;
+  const dirs = [...new Set([f.dir, REPO_PROGRESS])];
+  const runP = newest(dirs, `release-${f.ver}-run.log`);
+  const mdP = newest(dirs, `release-${f.ver}.md`);
+  const dre = DEPLOY_RE(f.ver);
+  const deploys = dirs.flatMap((d) => { try { return readdirSync(d).filter((n) => dre.test(n)).map((n) => ({ n, p: join(d, n), t: mtime(join(d, n)) })); } catch { return []; } }).sort((a, b) => b.t - a.t);
+  const depP = deploys[0]?.p ?? null;
   const key = [marked, markAt, mtime(runP), mtime(mdP), depP, depP && mtime(depP), depP && statSync(depP).size].join("|");
   if (cache.key === key) return { ...cache.val, now };
   const day = new Date(mtime(runP) || mtime(mdP) || now);
@@ -139,7 +189,8 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   });
   const md = read(mdP);
   const deploy = depP ? read(depP) : "";
-  const j = judge({ runLines, deploy, md });
+  const deployAll = deploys.slice().reverse().map((d) => read(d.p)).join("\n");
+  const j = judge({ runLines, deploy, deployAll, md });
   const startedAt = runLines[0]?.at ?? null;
   const endedAt = j.done ? runLines.at(-1)?.at ?? mtime(mdP) : null;
   const pkg = (() => { try { return JSON.parse(read(join(process.cwd(), "package.json"))).version; } catch { return null; } })();

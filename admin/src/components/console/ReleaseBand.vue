@@ -27,23 +27,27 @@ const justDone = computed(() => {
   const r = rel.value;
   return !marked.value && !!r?.done && !!r.endedAt && now.value.getTime() - r.endedAt < 15 * 60e3 && hidden.value !== r.ver;
 });
+/** 出しは済んだが、出しの印がまだ外れていない間 (後片付けの前) */
+const doneMarked = computed(() => marked.value && !!rel.value?.done);
 const show = computed(() => marked.value || justDone.value);
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
 const elapsed = computed(() => { const r = rel.value; if (!r?.startedAt) return null; return mmss((r.endedAt ?? now.value.getTime()) - r.startedAt); });
 const curJa = computed(() => rel.value?.stages?.find((s) => s.id === rel.value?.current)?.ja ?? null);
 const pct = computed(() => { const u = rel.value?.upload; return u && u.m ? Math.round((u.n / u.m) * 100) : null; });
-const lastLine = computed(() => rel.value?.lines?.at(-1) ?? null);
+const STATE_JA = { wait: "まだ", run: "今ここ", done: "済み", skip: "この出しでは無い段", fail: "止まった" } as const;
+const lastLine =computed(() => rel.value?.lines?.at(-1) ?? null);
 const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done ? Math.round((now.value.getTime() - r.lastAt) / 60e3) : 0; });
 </script>
 
 <template>
-  <div v-if="show" class="relb" :class="{ done: justDone, stop: !!rel?.stopped, warn: marked && !rel?.stopped }" role="status" aria-live="polite">
+  <div v-if="show" class="relb" :class="{ done: justDone || doneMarked, stop: !!rel?.stopped, warn: marked && !rel?.stopped && !doneMarked }" role="status" aria-live="polite">
     <template v-if="fits && rel">
       <div class="relrow">
-        <b class="tag">{{ justDone ? "DEPLOYED" : rel.stopped ? "DEPLOY STOP" : "DEPLOY" }}</b>
+        <b class="tag">{{ justDone || doneMarked ? "DEPLOYED" : rel.stopped ? "DEPLOY STOP" : "DEPLOY" }}</b>
         <span class="ver">v{{ rel.ver }}</span>
         <span v-if="justDone">出し済み · 書くボタンは戻りました</span>
+        <span v-else-if="doneMarked">出し済み · 後片付けで出しの印が外れると書くボタンが戻ります</span>
         <span v-else-if="rel.stopped" class="text-err">止まっています ({{ curJa ?? "—" }}) · 書くボタンは止めたまま</span>
         <span v-else>今: <b class="now">{{ curJa ?? "—" }}</b> · 書くボタンは止めています (読むのはそのまま)</span>
         <span v-if="rel.upload && !justDone && (rel.current === 'upload' || pct !== 100)" class="up" :title="`Uploaded ${rel.upload.n} of ${rel.upload.m} assets`">
@@ -51,19 +55,22 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
         </span>
         <span class="flex-1" />
         <span v-if="quiet >= 10 && !rel.stopped" class="text-warn text-xs">記録が {{ quiet }} 分のびていません</span>
-        <span v-if="elapsed" class="meta">{{ justDone ? "かかった" : "経った" }} <b class="font-mono">{{ elapsed }}</b></span>
+        <span v-if="elapsed" class="meta">{{ rel.done ? "かかった" : "経った" }} <b class="font-mono">{{ elapsed }}</b></span>
         <span v-if="(rel.tries ?? 0) > 1" class="meta">deploy:web {{ rel.tries }} 回目</span>
         <button class="btn sm" :aria-expanded="open" @click="open = !open"><component :is="open ? ChevronUp : ChevronDown" :size="12" />記録</button>
         <button v-if="justDone" class="btn sm" aria-label="閉じる" @click="hidden = rel.ver ?? null"><X :size="12" /></button>
       </div>
-      <ol class="steps">
-        <li v-for="s in rel.stages" :key="s.id" :class="s.state" :title="{ wait: 'まだ', run: '今ここ', done: '済み', skip: 'この出しでは無い', fail: '止まった' }[s.state]">
-          <Check v-if="s.state === 'done'" :size="11" /><Loader2 v-else-if="s.state === 'run'" :size="11" class="spin" /><X v-else-if="s.state === 'fail'" :size="11" /><Minus v-else-if="s.state === 'skip'" :size="11" /><i v-else class="dot" />
-          {{ s.ja }}
-        </li>
-      </ol>
+      <div class="stepsrow">
+        <ol class="steps">
+          <li v-for="s in rel.stages" :key="s.id" :class="s.state" :title="STATE_JA[s.state]" :aria-label="`${s.ja}: ${STATE_JA[s.state]}`" :aria-current="s.state === 'run' ? 'step' : undefined">
+            <Check v-if="s.state === 'done'" :size="12" :stroke-width="3" /><Loader2 v-else-if="s.state === 'run'" :size="12" class="spin" /><X v-else-if="s.state === 'fail'" :size="12" :stroke-width="3" /><Minus v-else-if="s.state === 'skip'" :size="11" /><i v-else class="dot" />
+            {{ s.ja }}<em v-if="s.state === 'run'" class="here">今ここ</em><em v-else-if="s.state === 'fail'" class="here">止まり</em>
+          </li>
+        </ol>
+        <span class="legend" aria-hidden="true"><i class="lg done"><Check :size="10" :stroke-width="3" />済み</i><i class="lg run">● 今</i><i class="lg wait"><i class="dot" />まだ</i><i class="lg fail"><X :size="10" :stroke-width="3" />止まり</i><i class="lg skip">無い段</i></span>
+      </div>
       <div v-if="rel.stopped" class="why"><b>WHY</b>{{ rel.stopped }}</div>
-      <div v-else-if="rel.board?.stuck && rel.board.stuck !== 'なし' && !justDone" class="why soft"><b>詰まり</b>{{ rel.board.stuck }}</div>
+      <div v-else-if="rel.board?.stuck && !/^なし/.test(rel.board.stuck) && !justDone" class="why soft"><b>詰まり</b>{{ rel.board.stuck }}</div>
       <div v-if="!open && lastLine && !justDone" class="last"><span class="font-mono">{{ lastLine.hm }}</span> {{ lastLine.text }}</div>
       <ol v-if="open" class="lines">
         <li v-for="(l, i) in rel.lines" :key="i"><span class="font-mono">{{ l.hm }}</span> {{ l.text }}</li>
@@ -92,16 +99,26 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .up b { font-family: var(--ui-mono); color: var(--ui-ink-hi); }
 .bar { display: inline-block; width: 140px; height: 6px; background: rgba(255, 255, 255, .08); position: relative; overflow: hidden; }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ui-accent); box-shadow: 0 0 8px var(--ui-accent); transition: width .6s var(--ui-ease); }
+/* 段の箱: 済み = 緑で塗る ✓、今 = 橙で塗って太く「今ここ」、まだ = 点線の薄い箱、止まり = 赤で塗る ✕、無い段 = 消し線 (12-06 オーナー「完了は色変えるとかしないとどの状態かわからん」) */
+.stepsrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
 .steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.steps li { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 20px; padding: 0 8px; border: 1px solid var(--ui-line); color: var(--ui-ink-2); position: relative; }
-.steps li + li::before { content: "→"; position: absolute; left: -9px; font-size: 10px; color: var(--ui-ink-2); opacity: .6; }
-.steps li { margin-left: 6px; }
+.steps li { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 22px; padding: 0 8px; border: 1px dashed rgba(255, 255, 255, .18); color: var(--ui-ink-2); opacity: .7; position: relative; margin-left: 10px; }
+.steps li + li::before { content: "→"; position: absolute; left: -12px; font-size: 10px; color: var(--ui-ink-2); opacity: .6; }
 .steps li:first-child { margin-left: 0; }
-.steps li.done { color: var(--ui-ok); border-color: rgba(124, 242, 154, .4); }
-.steps li.run { color: var(--ui-warn); border-color: var(--ui-warn); background: rgba(255, 179, 71, .1); box-shadow: 0 0 10px rgba(255, 179, 71, .25); }
-.steps li.fail { color: var(--ui-err); border-color: var(--ui-err); background: rgba(255, 123, 123, .1); }
-.steps li.skip { opacity: .45; text-decoration: line-through; }
-.dot { width: 5px; height: 5px; border: 1px solid currentColor; display: inline-block; }
+.steps li.done { opacity: 1; color: #0c1a10; font-weight: 600; border: 1px solid var(--ui-ok); background: var(--ui-ok); }
+.steps li.done + li::before, .steps li.done + li.done::before { color: var(--ui-ok); opacity: 1; }
+.steps li.run { opacity: 1; color: #1a1206; font-weight: 700; border: 1px solid var(--ui-warn); background: var(--ui-warn); box-shadow: 0 0 0 2px rgba(255, 179, 71, .25), 0 0 14px rgba(255, 179, 71, .45); animation: here 1.6s ease-in-out infinite; }
+.steps li.fail { opacity: 1; color: #1d0808; font-weight: 700; border: 1px solid var(--ui-err); background: var(--ui-err); box-shadow: 0 0 12px rgba(255, 123, 123, .45); }
+.steps li.skip { opacity: .35; text-decoration: line-through; border-style: solid; border-color: transparent; }
+.here { font-style: normal; font: 600 10px var(--ui-mono); padding: 0 4px; margin-left: 2px; background: rgba(0, 0, 0, .25); color: inherit; line-height: 15px; }
+.dot { width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; display: inline-block; }
+.legend { display: inline-flex; gap: 8px; font-size: 11px; color: var(--ui-ink-2); }
+.lg { font-style: normal; display: inline-flex; align-items: center; gap: 3px; }
+.lg.done { color: var(--ui-ok); }
+.lg.run { color: var(--ui-warn); }
+.lg.fail { color: var(--ui-err); }
+.lg.skip { text-decoration: line-through; opacity: .6; }
+@keyframes here { 50% { box-shadow: 0 0 0 2px rgba(255, 179, 71, .1), 0 0 4px rgba(255, 179, 71, .2); } }
 .why { font-size: 12px; color: var(--ui-err); display: flex; gap: 8px; min-width: 0; }
 .why.soft { color: var(--ui-warn); }
 .why b { font: 500 11px var(--ui-mono); letter-spacing: .14em; flex: none; }
@@ -111,5 +128,6 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-height: 800px) { .last { display: none; } .relb { padding-top: 4px; padding-bottom: 5px; } }
-@media (prefers-reduced-motion: reduce) { .spin { animation: none; } .bar i { transition: none; } }
+@media (max-width: 1400px) { .legend { display: none; } }
+@media (prefers-reduced-motion: reduce) { .spin, .steps li.run { animation: none; } .bar i { transition: none; } }
 </style>
