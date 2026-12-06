@@ -4,7 +4,8 @@
  * provideShelf で見本を棚に渡し、打てるか (当たり所で弾かれるだけの物は打てる扱い、オーナーの方針 2026-10-12) とお告げの付け外しを決める。
  * 持つ / 離すはクラフト台と同じ: 同じ物をもう一度押す・棚の空いている所を押す・どこでも右クリック = 離す (お告げも外す、オーナー 10-22)
  */
-import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
+import { cardStopped, maint } from "../../web/maint";
 import { craftStage as s } from "../../state/craft-stage";
 import { provideShelf, simHidden } from "../../state/for-share/shelf-context";
 import { OMEN_KEY, toggleOmen as toggleHeld, useReason, type StageItem } from "../../services/craft-stage/engine";
@@ -38,9 +39,15 @@ export const treeHidden = (key: string, it?: StageItem | null): boolean => !fore
 /** block = 画面の決まりで打たせない理由 (ツリーの「フラクチャーの印が無い」など。null ならエンジンの useReason) */
 export function useSimShelf(item: Ref<StageItem | null>, held: Ref<string | null> = ref(null), omens: Ref<string[]> = ref([]), block: (key: string) => string | null = () => null, runeFirst?: () => readonly string[]) {
   /** 掛け替えはエンジンのお告げの層 (エミュの棚と同じ toggleOmen = 同じ組の前の方を外す、E-27) */
-  function toggleOmen(id: string): void { omens.value = toggleHeld(omens.value, id); }
+  /** 止めるスイッチで止めた札 (Y-116・U-37b ②)。持てない・掛けられない (外すのはよい)。止まった時に持っていた物・掛けたお告げは離す。木に既にある手はそのまま */
+  const stopped = (k: string): boolean => cardStopped(k, item.value);
+  watch(maint, () => {
+    if (held.value && stopped(held.value)) held.value = null;
+    if (omens.value.some(stopped)) omens.value = omens.value.filter((o) => !stopped(o));
+  });
+  function toggleOmen(id: string): void { if (!omens.value.includes(id) && stopped(id)) return; omens.value = toggleHeld(omens.value, id); }
   function release(): void { held.value = null; omens.value = []; }
-  function onHold(k: string): void { if (held.value === k) release(); else held.value = k; }
+  function onHold(k: string): void { if (held.value === k) release(); else if (!stopped(k)) held.value = k; }
   /**
    * 右クリックはどこでも持った物を離す (窓の中・窓の外の暗い所・題・木の上。持っている間だけ、ブラウザのメニューも出さない)。
    * 前は手の窓の中の欄の右クリックだけで、窓の文「右クリック / Esc で手放す」どおりに効かない所があった (10-28 深夜オーナー「シミュもアイテムもって右クリで持つのキャンセルしてくれ」)

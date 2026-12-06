@@ -49,6 +49,7 @@ import type { CraftStagePlan } from "../services/craft-stage/contract";
 import type { PobBlock } from "../services/craft-stage/stage-pob";
 import { tr, lang } from "../i18n/lang";
 import { stageReplay } from "./stage-replay";
+import { cardStopped, maint, MAINT_WORD } from "../web/maint";
 
 const data = shallowRef<PatchData | null>(null);
 /**
@@ -181,6 +182,8 @@ function priceKeysAll(): string[] {
  * (2026-10-12 オーナーの方針「結果をリークしない、ゲームと同じく自由に」[[feedback-game-rules-as-written]]。
  * 要望 541d2ae1 / 1b901ac5: 軽蔑を外してプレが 3 つのルビーで、カオスと液化した感情が「使用可能」から消えていた)
  */
+/** 止めるスイッチで止めた札か (Y-116・U-37b ②)。チュートリアルのコースの間 (play lesson) は止めない */
+const maintStopped = (key: string | null): boolean => !!key && play.value !== "lesson" && cardStopped(key, item.value);
 function usableWith(key: string, om: readonly string[]): string | null {
   if (!data.value || !item.value) return tr("読み込み中…", "Loading…");
   return useReason(data.value, item.value, key, om);
@@ -343,7 +346,8 @@ export const craftStage = {
   /** 持っている物を 1 回打つ (Craft of Exile と同じ: 持ったままなら何度でも) */
   use(key: string | null = held.value, opts: { quiet?: boolean } = {}): void {
     if (!key || !data.value || !item.value || replay.value) return;
-    const why = craftStage.usable(key);
+    // 止めた札は打たない (棚では消さずに灰色で押せない、U-37b ②。棚の並び・畳みは今のまま = usable には入れない)
+    const why = maintStopped(key) ? tr(...MAINT_WORD) : craftStage.usable(key);
     if (why) {
       miss.value = { n: (miss.value?.n ?? 0) + 1, reason: why };
       return;
@@ -425,6 +429,7 @@ export const craftStage = {
     while (log.value.length) craftStage.undo();
   },
   hold(key: string | null): void {
+    if (maintStopped(key)) return; // 止めた札は持てない (U-37b ②)
     held.value = key;
   },
   /**
@@ -445,6 +450,7 @@ export const craftStage = {
   /** お告げを掛ける / 外す。一緒に掛けられない組 (左と右・勢力 2 枚など) の掛け替えはエンジンの toggleOmen (シミュの棚と同じ物) */
   toggleOmen(id: string): void {
     const was = omens.value.includes(id);
+    if (!was && maintStopped(id)) return; // 止めたお告げは掛けられない (外すのはよい、U-37b ②)
     omens.value = toggledOmens(omens.value, id);
     if (was) return;
     // 掛けた時の音 (ゲームのお告げを使った時の Item_Omen_Use_01。2026-10-16)
@@ -453,3 +459,12 @@ export const craftStage = {
   /** 手順 JSON・結果 JSON・共有・再生 ([[stage-replay.ts]]、R5 で分けた) */
   ...replayApi,
 };
+
+/**
+ * 止めるスイッチ (Y-116・U-37b ②): 札が止まった時、持っていた物と掛けていたお告げを離す (今の置き場だけ。コースの間は止めない)。
+ * 木の中・工程に既にある手はそのまま (止めるのは新しく打つ・置くだけ)
+ */
+watch(maint, () => {
+  if (held.value && maintStopped(held.value)) held.value = null;
+  if (omens.value.some(maintStopped)) omens.value = omens.value.filter((o) => !maintStopped(o));
+});
