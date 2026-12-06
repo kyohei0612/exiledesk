@@ -4,16 +4,16 @@
  *   アイコン → wscript launch.vbs (黒い窓を出さない) → node launch.mjs [--fake]
  *   ① admin の作りが元より古ければ build する (vite を node で直に。黒い窓を出さない)
  *   ② 1470 にサーバーが居なければ、裏で server.mjs --idle を立てる (窓を閉じて 3 分で自分で止まる、G-60)。居れば立てない (2 回押しても 1 つ)
- *   ③ Chrome (無ければ Edge) の --app で 1 枚の窓を開く。置き場は管理画面だけの物 (data-cache/admin/app-profile、いつもの Chrome と混ぜない)
+ *   ③ Chrome (無ければ Edge) の --app で 1 枚の窓を開く (app-window.mjs)。置き場は管理画面だけの物 (data-cache/admin/app-profile、いつもの Chrome と混ぜない)
  * 落ちたら data-cache/admin/launch-error.txt に 1 行書いて 1 で終わる (launch.vbs が窓で知らせる)。サーバーの出力は data-cache/admin/server-out.log。
  * EXILEDESK_ADMIN_DEBUG_PORT = 窓を外から確かめる時だけ (--remote-debugging-port)。
  */
-import { existsSync, mkdirSync, openSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, openSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { ROOT, ADMIN_DIR, ensureDir } from "./log.mjs";
+import { PORT, openAppWindow } from "./app-window.mjs";
 
-const PORT = Number(process.env.EXILEDESK_ADMIN_PORT || 1470);
 const URL_ = `http://127.0.0.1:${PORT}`;
 const ADMIN = join(ROOT, "admin");
 const fake = process.argv.includes("--fake");
@@ -64,32 +64,10 @@ async function ensureServer() {
   throw new Error("サーバーが 30 秒で立ちませんでした (data-cache/admin/server-out.log を見る)");
 }
 
-function browser() {
-  const env = process.env;
-  const list = [
-    join(env.ProgramFiles ?? "C:/Program Files", "Google/Chrome/Application/chrome.exe"),
-    join(env["ProgramFiles(x86)"] ?? "C:/Program Files (x86)", "Google/Chrome/Application/chrome.exe"),
-    join(env.LOCALAPPDATA ?? "", "Google/Chrome/Application/chrome.exe"),
-    join(env["ProgramFiles(x86)"] ?? "C:/Program Files (x86)", "Microsoft/Edge/Application/msedge.exe"),
-    join(env.ProgramFiles ?? "C:/Program Files", "Microsoft/Edge/Application/msedge.exe"),
-  ];
-  const hit = list.find((f) => existsSync(f));
-  if (!hit) throw new Error("Chrome も Edge も見つかりません");
-  return hit;
-}
-
-function openWindow() {
-  const profile = join(ADMIN_DIR, "app-profile");
-  mkdirSync(profile, { recursive: true });
-  const dbg = process.env.EXILEDESK_ADMIN_DEBUG_PORT;
-  const args = [`--app=${URL_}/`, `--user-data-dir=${profile}`, "--window-size=1440,900", "--no-first-run", "--no-default-browser-check", ...(dbg ? [`--remote-debugging-port=${dbg}`] : [])];
-  spawn(browser(), args, { detached: true, windowsHide: false, stdio: "ignore" }).unref();
-}
-
 try {
   buildIfOld();
   await ensureServer();
-  openWindow();
+  openAppWindow();
   process.exit(0);
 } catch (e) {
   try { ensureDir(); writeFileSync(ERR, String(e.message ?? e)); } catch { /* 書けなくても終わる */ }
