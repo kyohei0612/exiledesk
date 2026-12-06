@@ -18,7 +18,7 @@ import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { mateKeys } from "../../../services/simulator/tree/tree-mates";
 import { routeSet } from "../../../services/simulator/tree/tree-ideal-first";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** 同じ外れに数える結果の種類 (当たり・完成への道・塞がった箱は入れない) */
 const KINDS = new Set(["junk", "junkGone", "lost", "any"]);
@@ -112,7 +112,7 @@ export function pickFoldMirrors(data: PatchData, d: TreeDoc, src: string, ids: r
     // (view D11b、スイッチ mirrorSameKeep、要望 dd08c85d「10段目なぜか消える全部」) 同じ手 (sameHand) を持つ畳んだ兄弟は替えが無いので置き直さない。
     // 前は置き直して見えない兄弟の下の木 (手の窓の確かめの窓は今の箱の下しか数えない) が黙って消えた
     const cur = d.boxes[id]!.hand;
-    if (cur && flag("mirrorSameKeep" as Flag) && sameHand(cur, h)) continue;
+    if (cur && flag("mirrorSameKeep") && sameHand(cur, h)) continue;
     holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
   }
 }
