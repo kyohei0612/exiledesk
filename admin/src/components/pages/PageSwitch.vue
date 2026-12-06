@@ -20,10 +20,13 @@ const names = computed(() => new Map((sw.value?.currencies ?? []).map((c) => [c.
 const nameOf = (id: string) => names.value.get(id) ?? id;
 const PAGE_JA: Record<SwPage, string> = { sim: "シミュ", emu: "エミュ" };
 
-const draft = reactive<SwState>({ daily: false, pages: [], cards: [] });
-const copy = (s: SwState) => { draft.daily = s.daily; draft.pages = [...s.pages]; draft.cards = [...s.cards]; };
+const draft = reactive<SwState>({ daily: false, pages: [], cards: [], until: null });
+const copy = (s: SwState) => { draft.daily = s.daily; draft.pages = [...s.pages]; draft.cards = [...s.cards]; draft.until = s.until ?? null; };
 const local = computed(() => sw.value?.local ?? null);
-const key = (s: SwState) => JSON.stringify([s.daily, [...s.pages].sort(), [...s.cards].sort()]);
+const key = (s: SwState) => JSON.stringify([s.daily, [...s.pages].sort(), [...s.cards].sort(), s.until || null]);
+/** 再開の時刻 (input type=time は "" か "HH:MM") */
+const untilText = computed({ get: () => draft.until ?? "", set: (v: string) => { draft.until = v ? v : null; } });
+const untilWord = (u: string | null) => (u ? `再開は ${u} 頃の予定です` : "少しお待ちください");
 const dirty = computed(() => !!local.value && key(local.value) !== key(draft));
 // 最初の 1 回 (前が無い) と、下書きが前の手元のままの時だけ写す (直しの途中は替えない)
 watch(local, (s, prev) => { if (s && (!prev || key(prev) === key(draft))) copy(s); }, { immediate: true });
@@ -60,9 +63,10 @@ const changes = computed<DiffLine[]>(() => {
   for (const p of ["sim", "emu"] as const) if (a.pages.includes(p) !== draft.pages.includes(p)) out.push(line(draft.pages.includes(p), PAGE_JA[p]));
   for (const c of draft.cards) if (!a.cards.includes(c)) out.push(line(true, `${nameOf(c)} (${c})`));
   for (const c of a.cards) if (!draft.cards.includes(c)) out.push(line(false, `${nameOf(c)} (${c})`));
+  if ((a.until ?? null) !== (draft.until ?? null)) out.push({ sign: draft.until ? "+" : "-", text: `再開の時刻: ${a.until ?? "なし"} → ${draft.until ?? "なし"} (画面の文「${untilWord(draft.until)}」)` });
   return out;
 });
-const summary = (s: SwState) => [s.daily ? "デイリー 止め" : "デイリー 開", ...(["sim", "emu"] as const).map((p) => `${PAGE_JA[p]} ${s.pages.includes(p) ? "止め" : "開"}`), `札 ${s.cards.length}`].join(" · ");
+const summary = (s: SwState) => [s.daily ? "デイリー 止め" : "デイリー 開", ...(["sim", "emu"] as const).map((p) => `${PAGE_JA[p]} ${s.pages.includes(p) ? "止め" : "開"}`), `札 ${s.cards.length}`, `再開 ${s.until ?? "—"}`].join(" · ");
 
 const run = reactive({ busy: false, at: 0, error: "" });
 const now = useNow({ interval: 1000 });
@@ -80,7 +84,7 @@ async function send() {
   if (!r.ok) return;
   Object.assign(run, { busy: true, at: Date.now(), error: "" });
   try {
-    const out = await api.post<SwitchSetRes>("/api/switch", { daily: draft.daily, pages: draft.pages, cards: draft.cards });
+    const out = await api.post<SwitchSetRes>("/api/switch", { daily: draft.daily, pages: draft.pages, cards: draft.cards, until: draft.until });
     say(out.live ? "スイッチを出しました · サイトで効いたのを読めました" : "スイッチを置きました · サイトからはまだ読めません (少し待って取り直す)", out.live ? "ok" : "info", out.logId);
     editing.value = null;
   } catch (e) {
@@ -118,6 +122,16 @@ useViewKeys({ submit: () => void send() }, [["Ctrl+Enter", "本番に出す"]]);
           <span class="st">{{ t.stop ? "メンテ中" : "開いている" }}</span>
           <i class="knob" aria-hidden="true"><b /></i>
         </button>
+      </div>
+
+      <div class="swcur">
+        <div class="lab mb-1">UNTIL 再開の時刻 <span class="text-ink-2">· 日本時間の目安。空なら書かない</span></div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input v-model="untilText" type="time" step="600" class="field sm" style="width: 8.5rem" aria-label="再開の時刻" :disabled="run.busy" />
+          <button v-for="t in ['18:00', '21:00']" :key="t" class="chip" :disabled="run.busy" @click="untilText = t">{{ t }}</button>
+          <button class="chip" :disabled="run.busy || !draft.until" @click="untilText = ''">空にする</button>
+          <span class="text-xs text-ink-2">メンテの画面の文: 「{{ untilWord(draft.until) }}」</span>
+        </div>
       </div>
 
       <div class="swcur">

@@ -15,7 +15,7 @@ const db = {
   feedback: fakeFeedback(), box: fakeBox(), posts: fakePosts(), log: fakeLog(),
   topics: { today: topics0.today as Topic | null, next: (q.has("nonext") ? null : topics0.next) as Topic | null },
   plan: fakePlan() as PlanRow[],
-  sw: { daily: false, pages: [], cards: ["omenofwhittling"] } as SwState,
+  sw: { daily: false, pages: [], cards: ["omenofwhittling"], until: null } as SwState,
 };
 let fetchedAt = new Date().toISOString();
 let failOnce = q.has("fail");
@@ -177,9 +177,12 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     return ok({ ok: true, logId, next: db.topics.next, out });
   }
   if (p === "/api/switch") {
-    const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((x) => x === "sim" || x === "emu"))].sort() as SwState["pages"], cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort() };
+    const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((x) => x === "sim" || x === "emu"))].sort() as SwState["pages"], cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort(), until: null };
+    const um = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(b.until ?? "").trim());
+    if (String(b.until ?? "").trim() && !um) return err(400, "再開の時刻は 18:00 の形 (空でもよい)");
+    next.until = um ? `${um[1].padStart(2, "0")}:${um[2]}` : null;
     if (next.cards.some((c) => !FAKE_CURRENCIES.some((x) => x.id === c))) return err(400, "知らないカレンシーの id がある (currency-hover-ja.json の鍵だけ)");
-    if (JSON.stringify(next) === JSON.stringify({ ...db.sw, pages: [...db.sw.pages].sort(), cards: [...db.sw.cards].sort() })) return err(400, "変わる所が無い");
+    if (JSON.stringify(next) === JSON.stringify({ ...db.sw, pages: [...db.sw.pages].sort(), cards: [...db.sw.cards].sort(), until: db.sw.until ?? null })) return err(400, "変わる所が無い");
     await wait(1500);
     const logId = addLog("switch", "止めるスイッチ", "signal:maint.txt", clone(db.sw), next);
     db.sw = next;

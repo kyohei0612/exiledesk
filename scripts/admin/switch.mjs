@@ -3,6 +3,7 @@
  *   置き場 = 合図だけの別サイトの maint.txt (server/signal/public/maint.txt)。行の形:
  *     1 行目 「メンテ 1 / メンテ 0」 = デイリー (前の版の画面もこの行だけ読む)
  *     「止める シミュ,エミュ」 = ページ   「札 <id,…>」 = カレンシー (id は src/i18n/currency-hover-ja.json の鍵)
+ *     「再開 18:00」 = 再開の時刻の目安 (日本時間、無くてよい。サイトは有れば「再開は 18:00 頃の予定です」、無ければ「少しお待ちください」)
  *   押すと maint.txt を書いてその 1 ファイルだけ commit (push しない) → 合図のサイトを置き直す (deploy-signal) → サイトから読み直して効いたかを確かめる。
  *   書く前の形を記録 (log.mjs、kind switch) に残し、記録から戻せる (write.mjs の undo)。D1・KV には書かない。
  */
@@ -27,19 +28,27 @@ export function currencies() {
   return curCache;
 }
 
-/** maint.txt の文 → { daily, pages: ["sim"|"emu"], cards: [id] } (読めない行は飛ばす = 開ける側に倒す) */
+/** 再開の時刻 "18:00" / "9:30" → "HH:MM"。空は null、形が違えば undefined */
+export function normUntil(v) {
+  if (v == null || String(v).trim() === "") return null;
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(v).trim());
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : undefined;
+}
+
+/** maint.txt の文 → { daily, pages: ["sim"|"emu"], cards: [id], until: "HH:MM"|null } (読めない行は飛ばす = 開ける側に倒す) */
 export function parseMaint(text) {
   const lines = String(text ?? "").split(/\r?\n/).map((l) => l.trim());
-  const out = { daily: /^メンテ\s*1$/.test(lines[0] ?? ""), pages: [], cards: [] };
+  const out = { daily: /^メンテ\s*1$/.test(lines[0] ?? ""), pages: [], cards: [], until: null };
   for (const l of lines.slice(1)) {
     let m;
     if ((m = /^止める\s+(.+)$/.exec(l))) out.pages = [...new Set(m[1].split(/[\s,、]+/).map((w) => PAGE_OF[w]).filter(Boolean))];
     else if ((m = /^札\s+(.+)$/.exec(l))) out.cards = [...new Set(m[1].split(/[\s,]+/).filter((x) => ID_RE.test(x)))];
+    else if ((m = /^再開\s+(\S+)$/.exec(l))) out.until = normUntil(m[1]) ?? null;
   }
   return out;
 }
 export function formatMaint(s) {
-  return [`メンテ ${s.daily ? 1 : 0}`, ...(s.pages.length ? [`止める ${s.pages.map((p) => PAGE_JA[p]).join(",")}`] : []), ...(s.cards.length ? [`札 ${s.cards.join(",")}`] : [])].join("\n") + "\n";
+  return [`メンテ ${s.daily ? 1 : 0}`, ...(s.pages.length ? [`止める ${s.pages.map((p) => PAGE_JA[p]).join(",")}`] : []), ...(s.cards.length ? [`札 ${s.cards.join(",")}`] : []), ...(s.until ? [`再開 ${s.until}`] : [])].join("\n") + "\n";
 }
 const same = (a, b) => formatMaint(a) === formatMaint(b);
 
@@ -54,14 +63,16 @@ export async function switchState(src) {
   return { local, live, liveError, inSync: live ? same(local, live) : null, currencies: currencies() };
 }
 
-/** 書いて置き直す。b = { daily, pages, cards } */
+/** 書いて置き直す。b = { daily, pages, cards, until } */
 export async function switchSet(ctx, b, tag = "", by = "admin") {
   const known = new Set(currencies().map((c) => c.id));
   const next = {
     daily: !!b.daily,
     pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((p) => PAGE_JA[p]))].sort(),
     cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].filter((id) => known.has(id)).sort(),
+    until: normUntil(b.until),
   };
+  if (next.until === undefined) throw Object.assign(new Error("再開の時刻は 18:00 の形 (空でもよい)"), { status: 400 });
   if (Array.isArray(b.cards) && next.cards.length !== new Set(b.cards).size) throw Object.assign(new Error("知らないカレンシーの id がある (currency-hover-ja.json の鍵だけ)"), { status: 400 });
   const before = parseMaint(ctx.src.maintLocal());
   if (same(before, next)) throw Object.assign(new Error("変わる所が無い"), { status: 400 });

@@ -16,13 +16,13 @@ if (!want.every((f) => files.includes(f)) || files.some((f) => !allow.includes(f
   process.exit(1);
 }
 if (files.includes("maint.txt")) {
-  // 1 行目「メンテ 0|1」、続けて「止める <シミュ,エミュ>」「札 <英数の id,…>」を 1 行ずつまで (Y-116)
+  // 1 行目「メンテ 0|1」、続けて「止める <シミュ,エミュ>」「札 <英数の id,…>」「再開 <HH:MM>」を 1 行ずつまで (Y-116)
   const m = readFileSync(join(dir, "maint.txt"), "utf8").trim().split(/\r?\n/).map((l) => l.trim());
   const rest = m.slice(1);
-  const ok = /^メンテ\s*[01]$/.test(m[0] ?? "") && rest.length <= 2
-    && rest.every((l) => /^止める\s+(シミュ|エミュ)(,(シミュ|エミュ))?$/.test(l) || /^札\s+[a-z0-9]{2,60}(,[a-z0-9]{2,60})*$/.test(l))
+  const ok = /^メンテ\s*[01]$/.test(m[0] ?? "") && rest.length <= 3
+    && rest.every((l) => /^止める\s+(シミュ|エミュ)(,(シミュ|エミュ))?$/.test(l) || /^札\s+[a-z0-9]{2,60}(,[a-z0-9]{2,60})*$/.test(l) || /^再開\s+([01]\d|2[0-3]):[0-5]\d$/.test(l))
     && new Set(rest.map((l) => l.split(/\s/)[0])).size === rest.length;
-  if (!ok) { console.error("止めました: maint.txt は 1 行目「メンテ 0|1」、続けて「止める シミュ,エミュ」「札 <id,…>」を 1 行ずつまで (Y-116)"); process.exit(1); }
+  if (!ok) { console.error("止めました: maint.txt は 1 行目「メンテ 0|1」、続けて「止める シミュ,エミュ」「札 <id,…>」「再開 18:00」を 1 行ずつまで (Y-116)"); process.exit(1); }
 }
 const lines = readFileSync(join(dir, "reply.txt"), "utf8").trim().split(/\r?\n/).filter(Boolean);
 if (lines.length > 1 || (lines[0] && !/^返事\s+[0-9a-z]{8}(,[0-9a-z]{8})*$/i.test(lines[0].trim()))) {
