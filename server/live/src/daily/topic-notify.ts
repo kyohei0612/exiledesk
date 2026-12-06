@@ -27,7 +27,11 @@ export type TopicNote = {
   card: BoxCard | null;
   /** 初心者の狙い (D-39b) と絵の元。初心者の無いお題は null */
   aimsEasy?: unknown[] | null; cardEasy?: BoxCard | null;
+  /** 直す口の --tune (D-59) で直したお題 = 写しの quiet。一度流したお題は流し直さない (D-85b) */
+  quiet?: boolean;
 };
+/** お題の写しの quiet (--tune で直した印) */
+const quietOf = (snap: string | null | undefined): boolean => { try { return (JSON.parse(snap ?? "null") as { quiet?: unknown } | null)?.quiet === 1; } catch { return false; } };
 
 const s = (v: unknown, max: number): string => (typeof v === "string" ? v : "").slice(0, max);
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
@@ -111,7 +115,7 @@ async function topicsNear(db: D1Database, now: number): Promise<TopicNote[]> {
   for (const r of results) {
     let aims: unknown[] = [];
     try { const a = JSON.parse(r.aims); if (Array.isArray(a)) aims = a; } catch { /* 読めない狙いは 0 個で出す */ }
-    out.push({ id: r.id, day: r.day, base: r.base, baseJa: r.base_ja, ilvl: r.ilvl ?? 82, aims, shownBy: r.shown_by, boxId: r.box_id, boxNick: r.nick, quality: qualityOfSnap(r.type_snap), card: cardOf(r.type_snap, r.box_item), aimsEasy: easyAimsOf(r), cardEasy: cardOf(r.type_snap, null, "cardEasy") });
+    out.push({ id: r.id, day: r.day, base: r.base, baseJa: r.base_ja, ilvl: r.ilvl ?? 82, aims, shownBy: r.shown_by, boxId: r.box_id, boxNick: r.nick, quality: qualityOfSnap(r.type_snap), card: cardOf(r.type_snap, r.box_item), aimsEasy: easyAimsOf(r), cardEasy: cardOf(r.type_snap, null, "cardEasy"), quiet: quietOf(r.type_snap) });
   }
   return out.sort((a, b) => dayNoOfName(a.day) - dayNoOfName(b.day));
 }
@@ -128,6 +132,8 @@ export async function notifyTopics(env: NotifyEnv, now: number, fetchFn: Fetch =
     if (t.day < (env.DAILY_NOTIFY_FROM || NOTIFY_FROM)) continue;
     const fp = fingerprint(t), had = await env.LIVE.get(MARK + t.id);
     if (had === fp) continue;
+    // --tune で直したお題 (D-59): 一度流していれば流し直さず、印だけ今の中身にそろえる (KV の後書きは届くのが遅く、台本からは止められない)
+    if (had !== null && t.quiet) { await env.LIVE.put(MARK + t.id, fp, { expirationTtl: MARK_TTL }); continue; }
     // 先に印を置く (見回りと台本の口が重なっても 2 通になりにくい)。流せなければ前の印に戻して次の見回りでもう 1 回
     await env.LIVE.put(MARK + t.id, fp, { expirationTtl: MARK_TTL });
     const fixed = had !== null, png = t.card ? await cardPng(t.card, env.BOX_CARD_ORIGIN || CARD_ORIGIN, fetchFn) : null;

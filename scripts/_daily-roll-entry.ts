@@ -24,6 +24,8 @@ export { topicCard };
 export { loadPatchSync } from "./_htc-bridge-entry";
 /** 管理画面で予定の 1 行を直す前の検査 (D-80g)。管理画面のサーバーがこの束から呼ぶ */
 export { planCheck } from "../src/views/daily/daily-plan-check";
+/** 段の字を品とアイテムレベルから引く (直す口の --tune、_daily-tune.mjs) */
+export { aimTextsOf } from "../src/views/daily/daily-gen";
 import { planCheck } from "../src/views/daily/daily-plan-check";
 
 const DAY = 86400e3, JST = 9 * 3600e3, H16 = 16 * 3600e3;

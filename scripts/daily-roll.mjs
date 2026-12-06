@@ -22,6 +22,7 @@
  *     予定のタスクは付けない (人が回す時だけ)。--dry = 消す行と組み直したお題を出すだけで書かない
  *     --pick <箱の id|plan> = 箱の候補をその 1 つだけに (plan = 箱を使わず予定のベース)。選んだ物が出なければ戻して止める (12-06、管理画面の「お題を変える」Y-113 ④)
  *     --reject-box "<訳>" = 今のお題の箱の投稿を落ちた (no) にしてから組み直す
+ *     --tune <JSON の字|ファイル> = 次のお題の段・聖別の印 (noFrac)・品質だけを直して組み直す。知らせ (D-85b) は流さない。15:50 まで (12-06、管理画面の「次のお題」。中身は _daily-tune.mjs)
  *   明日から先にお題に使える人のいない日があれば、書いた後に daily-fetch-home.mjs --more で取り直して、もう 1 回だけ回す (D-80f、--no-more で止める)
  */
 import { readFileSync } from "node:fs";
@@ -56,12 +57,23 @@ const db = D1 ? remoteD1() : null;
 // 直す口 (D-59、--redo / --redo-restore <控え>): 置いた次の日のお題を 16:00 より前に消して組み直す。この 2 つを付けた時だけ通る (予定のタスクは付けない)
 const REDO = args.includes("--redo"), restoreAt = args.indexOf("--redo-restore");
 let redo = null;
+const tuneAt = args.indexOf("--tune"), TUNE_ARG = tuneAt >= 0 ? args[tuneAt + 1] ?? "" : null;
+let tune = null;
+if (TUNE_ARG != null && !REDO) { console.error("--tune は --d1 --redo と一緒の時だけ"); process.exit(1); }
 if (REDO || restoreAt >= 0) {
   if (!D1 || WEEK_ONLY || VERIFY) { console.error("--redo / --redo-restore は --d1 と一緒の時だけ (--week-only・--verify とは一緒に使えない)"); process.exit(1); }
   const X = await import("./_daily-redo.mjs");
   if (restoreAt >= 0) { console.log(await X.redoRestore(db, args[restoreAt + 1], now, DRY)); process.exit(0); }
   // --after = 出た後の差し替え (オーナーの言葉がある時だけ、D-59)。--reject-box "<訳>" = そのお題の箱の投稿を落ちた (no) にする (組み直しで同じ投稿が出ない)
   const rb = args.indexOf("--reject-box");
+  // --tune (D-59、12-06): 段・聖別の印・品質だけを直す。中身の形と 15:50 の門は消す前に見る
+  if (TUNE_ARG != null) {
+    const T = await import("./_daily-tune.mjs");
+    const t = T.readTune(TUNE_ARG);
+    const no = t.why ?? (args.includes("--pick") || args.includes("--after") || args.includes("--reject-box") ? "--tune は --pick・--after・--reject-box と一緒に使えない" : T.tuneClosed(now, target) ? `${target} のお題は 15:50 を過ぎたので直さない (D-59・D-20d)` : null);
+    if (no) { console.log(`直す口 (--tune): 何も書かずに終わる — ${no}`); process.exit(1); }
+    tune = { T, t };
+  }
   redo = await X.redoTake(db, now, target, DRY, { after: args.includes("--after"), rejectBox: rb >= 0 ? args[rb + 1] : null });
   if (redo.stop) { console.log(`直す口: 何も書かずに終わる — ${redo.stop}`); process.exit(1); }
   redo.check = () => X.redoCheck(db, redo);
@@ -104,7 +116,14 @@ if (D1 && !WEEK_ONLY && !redo) {
 if (redo && DRY) redo.patch(inp);
 // --pick <箱の id|plan> (D-59、12-06 管理画面の「お題を変える」): 組み直す時の箱の候補をその 1 つだけに (plan = 箱を使わず予定のベース)。
 // ほかの投稿の確かめは書かない (次の 9:00 に回る)。選んだ物が出なかった時は下で控えから戻して止める
-const pickAt = args.indexOf("--pick"), PICK = pickAt >= 0 ? args[pickAt + 1] ?? "" : null;
+// --tune: 消した行の出元 (箱 / 予定) の材料を読み込みの中で直し、その出元を --pick と同じに選ぶ (_daily-tune.mjs)
+if (tune) {
+  const a = tune.T.tuneApply(M, data, inp, redo.row, tune.t, target);
+  if (a.why) { if (!DRY) await redo.restore(`--tune: ${a.why}`); console.log(`直す口 (--tune): ${DRY ? "" : "控えから戻して"}止める — ${a.why}`); process.exit(1); }
+  console.log(`直す口 (--tune): ${a.note}`);
+  tune.apply = a;
+}
+const pickAt = args.indexOf("--pick"), PICK = tune ? tune.apply.pick : pickAt >= 0 ? args[pickAt + 1] ?? "" : null;
 if (PICK != null) {
   if (!redo || !/^(plan|[A-Za-z0-9]{4,20})$/.test(PICK)) { if (redo && !DRY) await redo.restore("--pick の形が違う"); console.error("--pick <箱の id|plan> は --redo と一緒の時だけ"); process.exit(1); }
   inp.box = PICK === "plan" ? [] : inp.box.filter((b) => b.id === PICK);
@@ -121,6 +140,8 @@ if (PICK != null && (PICK === "plan" ? !body.topic || body.topic.boxId : body.to
   console.log(`直す口: ${DRY ? "" : "控えから戻して"}止める — ${why}`);
   process.exit(1);
 }
+// --tune で直したお題は Worker の見回りも流し直さない (D-85b、topic-notify.ts の quiet)
+if (tune && body.topic) body.topic.typeSnap = { ...(body.topic.typeSnap ?? {}), quiet: 1 };
 if (WEEK_ONLY) for (const k of Object.keys(body)) if (k !== "week") delete body[k];
 for (const l of log) console.log(l);
 if (DRY) {
@@ -139,7 +160,13 @@ if (D1) {
   let out;
   try { out = await R.rollPost(big ? big.db : db, body, big ? big.mark : market); } catch (e) { if (redo) await redo.restore(`書き込みが落ちた (${String(e).slice(0, 120)})`); throw e; }
   console.log(`topic (d1): ${JSON.stringify(out)}`);
-  if (redo) { const code = await redo.check(); await pingTopic(); process.exit(code); }
+  if (redo) {
+    const code = await redo.check();
+    // --tune: お題を書けた後に出元 (箱の投稿 / 予定の行) へ直した中身を残す (次の組み直しで元に戻らないように)
+    if (tune && code === 0) { await tune.apply.persist(db); console.log(`直す口 (--tune): 出元へ書いた (${tune.apply.pick === "plan" ? `予定 ${target}` : `箱 ${tune.apply.pick}`})`); }
+    await pingTopic();
+    process.exit(code);
+  }
   await pingTopic();
   moreAndAgain();
   process.exit(0);
@@ -156,6 +183,7 @@ moreAndAgain();
 async function pingTopic() {
   if (!body.topic) return;
   // 置き直しの後の知らせを後で手で出す時は DAILY_NO_PING=1 (知らせの文を決めてから POST /daily/topic-ping を叩く、11-28)
+  if (tune) { console.log("お題の知らせ (D-85b): --tune なので出さない"); return; }
   if (process.env.DAILY_NO_PING === "1") { console.log("お題の知らせ (D-85b): DAILY_NO_PING=1 なので出さない (後で topic-ping を叩く)"); return; }
   try {
     const r = await fetch(`${BASE}/daily/topic-ping`, { method: "POST", signal: AbortSignal.timeout(15000) });
