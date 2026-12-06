@@ -115,7 +115,8 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
 
   if (any(/D1/)) st.d1 = any(/D1.*(済み|rc=0)/) ? "done" : "run";
   if (any(/server\/live|Worker/)) st.worker = any(/(server\/live|Worker).*(済み|Version)/) ? "done" : "run";
-  if (any(/型チェック|型の確かめ|tsc/)) st.tsc = any(/(型チェック|型の確かめ|tsc).*(済み|rc=0|OK)/) ? "done" : "run";
+  // 「済み: 型チェック 終了コード 0」(済みが前) の書き方も済み (v0.1.884)
+  if (any(/型チェック|型の確かめ|tsc/)) st.tsc = any(/(型チェック|型の確かめ|tsc).*(済み|rc=0|OK|終了\s*コード\s*0)|済み[:：]\s*(型チェック|型の確かめ|tsc)/) ? "done" : "run";
   if (st.tsc === "wait" && /型(チェック)?\s*(OK|済み)/.test(md)) st.tsc = "done";
 
   let upload = null;
@@ -144,6 +145,9 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
   const order = STAGES.map((s) => s.id);
   const reached = Math.max(...order.map((id, i) => (st[id] !== "wait" ? i : -1)));
   for (let i = 0; i < reached; i++) if (st[order[i]] === "wait") st[order[i]] = "skip";
+  // 段は順番に進む: 後の段に入っていれば、前の段で「今」のままの物は済み (「今ここ」は 1 つだけ。12-06 オーナー「順番じゃないんだ」)
+  const lastRun = order.reduce((k, id, i) => (st[id] === "run" ? i : k), -1);
+  for (let i = 0; i < lastRun; i++) if (st[order[i]] === "run") st[order[i]] = "done";
   // 今の段の印が無い間 (済んだ段の次へ移る間) は、済んだ段の次を「今」に
   if (!allDone && !order.some((id) => st[id] === "run") && reached >= 0 && reached + 1 < order.length) st[order[reached + 1]] = "run";
 
