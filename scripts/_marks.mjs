@@ -55,9 +55,9 @@ export function d1Routine(argv = process.argv, now = Date.now()) {
   return null;
 }
 
-/** 管理画面でオーナーが押した書き込み (Y-113、12-06 オーナー「お勧め機能とか一旦全部実装しておｋ」)。種類は 4 つだけ (topic は 12-06 オーナー「肝心のこのお題に変更ボタンと今の予定してるクラフトお題を表示した方が良い」)。
+/** 管理画面でオーナーが押した書き込み (Y-113、12-06 オーナー「お勧め機能とか一旦全部実装しておｋ」)。種類は 5 つだけ (plan = 週の予定 D-80g は 12-06 オーナー「あとクラフト箱の設定とかいじれるようにしたい…」、topic は 12-06 オーナー「肝心のこのお題に変更ボタンと今の予定してるクラフトお題を表示した方が良い」)。
  *  合言葉は管理画面のサーバー (scripts/admin/) が立った時に ~/.claude/exiledesk-admin-nonce に置く物と同じ時だけ。AI がこの環境を名乗るのはフック (Y-114) が止める */
-export const ADMIN_KINDS = ["reply", "box", "post", "topic"];
+export const ADMIN_KINDS = ["reply", "box", "post", "topic", "plan"];
 export function adminWrite(env = process.env) {
   const kind = env.EXILEDESK_ADMIN_WRITE, nonce = env.EXILEDESK_ADMIN_NONCE;
   if (!ADMIN_KINDS.includes(kind) || !nonce) return null;
@@ -67,7 +67,7 @@ export function adminWrite(env = process.env) {
 /** 本番の D1・KV に書く前の確かめ (Y-96)。日課でなく印も使えなければ投げる (何も書かずに止まる) */
 export function d1WriteGate(what = "本番の D1・KV への書き込み") {
   if (d1Routine()) return;
-  if (adminWrite()) return; // Y-113 管理画面でオーナーが押した書き込み (返事・箱・記事・次のお題の差し替えの 4 つ)
+  if (adminWrite()) return; // Y-113 管理画面でオーナーが押した書き込み (返事・箱・記事・次のお題の差し替え・週の予定 D-80g の 5 種類。スイッチ Y-113 ⑤ は D1・KV に書かないのでここを通らない)
   const why = markWhy("d1");
   if (why) throw new Error(`${what}を止めた (Y-96): 日課 (予定のタスクの daily-roll --d1 その日の分・daily-fetch-home・post-ai-review の昨日今日) でない回しは、オーナーの言葉の後にブラックが置く印が要る — ${why}`);
 }
