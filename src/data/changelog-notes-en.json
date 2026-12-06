@@ -1,4 +1,7 @@
 {
+  "0.1.882": [
+    "Fixed the tag picker layout on the article editor, and the side column on the craft page now shows community articles."
+  ],
   "0.1.881": [
     "The blog now lists community articles only. Articles can be tagged (Beginner / Advanced / Farming), and you can edit your own articles later.",
     "Articles are now published right after you post them. You can post again after one minute."

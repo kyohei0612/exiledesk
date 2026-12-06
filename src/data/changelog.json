@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.882",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事を書く画面のタグ選びの表示を直し、クラフト台の右の列の新しい記事を皆さんの記事にしました",
+    "en": "Fixed the tag picker layout on the article editor, and the side column on the craft page now shows community articles."
+   }
+  ]
+ },
+ {
   "v": "0.1.881",
   "date": "2026-12-06",
   "items": [
@@ -872,18 +884,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、予測不可になった時の記録を、100 人回しの終わりに同じ人から 1 回だけ自動で送るようにしました。カードから不具合を送る操作は要りません",
     "en": "Simulator tree: when a run turns out unpredictable, a record is now sent automatically once per person at the end of the 100-person run. There is no need to send a report from the card"
-   }
-  ]
- },
- {
-  "v": "0.1.842",
-  "date": "2026-11-29",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、骨の手を「発現させる」と「未発現のまま」で置き分けた時、保存して開き直すと 1 つにまとめられて下に置いた手が消え、未設定になる所を直しました",
-    "en": "Fixed a Simulator tree issue where bone crafts set to \"reveal\" and \"keep unrevealed\" were merged into one after reopening a saved tree, dropping the crafts placed below and leaving boxes unset"
    }
   ]
  }
