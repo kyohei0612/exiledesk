@@ -7,6 +7,7 @@
  */
 import type { TreeDoc } from "./tree-model";
 import { RESTART } from "./tree-shape";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 打ち直した箱 → 戻される元・その人数・打ち直した手の数の合計・その箱の手を打った回数と当たりの箱へ行った回数 (100 人全員) */
 export type SwampRedo = Record<string, { from: string; n: number; hands: number; tries: number; hits: number }>;
@@ -39,6 +40,13 @@ export function backOrigin(doc: TreeDoc, z: string, t: string): string | null {
   return from && from !== t && depthOf(doc, from) > dt ? from : null;
 }
 
+/** (run D5b) ↩ の箱 z が戻り先 t の下にあり、z から t までの一番前の「外れ」「狙いが消えた」の結果の箱の親が t (= t の手の打ち直し) か */
+function selfRetry(doc: TreeDoc, z: string, t: string): boolean {
+  let from: string | null = doc.boxes[z]?.parent ?? null, id: string | null | undefined = from;
+  for (; id && doc.boxes[id] && id !== t; id = doc.boxes[id]!.parent) { const b = doc.boxes[id]!; if ((b.out === "junk" || b.out === "lost") && b.parent) from = b.parent; }
+  return id === t && from === t;
+}
+
 /** まとめの鍵: 手のある箱は 段 + 手 (カレンシーとお告げ)、ほかは箱そのもの */
 const groupOf = (doc: TreeDoc, id: string): string => { const h = doc.boxes[id]?.hand; return h ? `${depthOf(doc, id)}|${h.currency}|${[...(h.omens ?? [])].sort().join()}` : id; };
 /** 手を打った来訪か (手のある箱に着いて、次の来訪がある = 打った。形合わせで通っただけの来訪は数えない) */
@@ -49,6 +57,7 @@ const topOf = (m: Map<string, number>): string | undefined => [...m].sort((a, z)
 /** 上限に届いた人の沼った場所 (loopAt)・打ち直した箱 (redo)・完成率が低い訳 (lowWhy) */
 export function swampOf(doc: TreeDoc, people: readonly Walker[], cap: { div: number; steps: number }): { loopAt: Record<string, number>; redo: SwampRedo; lowWhy: LowWhy | null } {
   const capped = people.filter((p) => p.end === "capped");
+  const self = flag("swampSelf" as Flag); // (run D5b) 同じ箱への打ち直しも数える
   // 段とまとめの鍵は箱ごとに 1 回だけ (来訪は 1 人 2 万を超える)
   const gm = new Map<string, string>(), dm = new Map<string, number>();
   const grp = (id: string): string => gm.get(id) ?? (gm.set(id, groupOf(doc, id)), gm.get(id)!);
@@ -69,6 +78,11 @@ export function swampOf(doc: TreeDoc, people: readonly Walker[], cap: { div: num
       if (!b?.back || v.pass) continue;
       const t = b.back === RESTART ? "start" : doc.boxes[b.back] ? b.back : p.visits[i + 1]!.box;
       const o = backOrigin(doc, v.box, t);
+      // (run D5b、スイッチ swampSelf) 外れて同じ手の箱へ ↩ = その箱の打ち直し 1 手 (前は戻りに数えず、何万回の打ち直しより 1 回の前の段への戻りが勝った)
+      if (!o && self && doc.boxes[t]?.hand && selfRetry(doc, v.box, t)) {
+        const g = grp(t); add(byFrom, g); add(redoBy.get(g) ?? redoBy.set(g, new Map()).get(g)!, g);
+        continue;
+      }
       if (!o) continue;
       const g = grp(o), d = dep(o);
       add(byFrom, g, 0);
