@@ -50,6 +50,10 @@ export function tuneApply(M, data, inp, row, tune, day) {
       Object.assign(o, { tier: t.tier, ja: tx.ja, en: tx.en });
     }
     if (t.noFrac) o.noFrac = 1; else delete o.noFrac;
+    // 上書きの印 (D-04): 既定の段 (floorAims が印なしで揃える段) と違う時だけ tierPin。既定と同じ段に戻したら印を外す (= 触らない時と同じ)
+    delete o.tierPin;
+    const d = M.floorAims(data, row.base, row.ilvl ?? 82, [o])[0];
+    if (d && (d.tier !== o.tier || d.modId !== o.modId)) o.tierPin = 1;
     return o;
   });
   if (row.box_id) {

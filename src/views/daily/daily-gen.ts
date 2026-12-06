@@ -15,7 +15,7 @@ import { fullMods, noNormalBase } from "./daily-check";
 import { easyNewOn } from "./daily-judge-day";
 import { TIER_RULE, WEEK_SLOTS, type SlotId } from "./daily-rows-table";
 
-export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1; /** 箱の投稿の「聖別あり難易度」で選んだフラクチャーできない MOD (D-14f。お題の狙いへそのまま引き継ぎ、D-03g と同じに扱う) */ noFrac?: 1 };
+export type GenAim = { modId: string; tier: number; ja: string; en: string; /** 取り込みで「いずれかの元素耐性」で持った狙い (D-06e、modId は元の元素) */ anyEle?: 1; /** 箱の投稿の「聖別あり難易度」で選んだフラクチャーできない MOD (D-14f。お題の狙いへそのまま引き継ぎ、D-03g と同じに扱う) */ noFrac?: 1; /** 管理画面で段を直した印 (D-04 の上書き、D-59 の --tune。オーナー 12-06「デフォでその設定でおｋだけど上書きできるようにして」)。floorAims はこの段を動かさない */ tierPin?: 1 };
 /** 型の 1 品。mods = 接頭・接尾の行の名前 (エンジンの行の id の / の後ろ) と段。暗黙は持たない (D-06) */
 /** mods の modId = まとめた行で読んだ MOD が行の id と違う時だけ (麻痺のスタッフの雷スペルなど、D-04。無ければ行の id) */
 export type DailySample = { id: string; base: string; mods: Array<{ name: string; tier: number; modId?: string }>; n: number };
@@ -170,6 +170,8 @@ export function floorAims(data: PatchData, base: string, ilvl: number, aims: rea
     const r = rowOfAim(rows, a);
     // エッセンス (D-04b)・冒涜などは段がその物で決まっているので動かさない。ルーンの MOD は段があるので普通の MOD と同じく揃える (11-28 オーナー「そろえて」)
     if (r && r.group !== "normal" && r.group !== "rune") return a;
+    // 管理画面で直した段 (印 tierPin、D-04 の上書き) はそのまま。字だけ品とアイテムレベルから引き直す
+    if (a.tierPin) return { ...a, ...(texts(a.modId, a.tier) ?? {}) };
     const { t } = floorTierOf(r, ilvl, a.tier, a.modId);
     if (!r || !t) return { ...a, tier: tierFloor(a.tier) };
     // 字も揃えた段の物に引き直す (前は段だけ下げて元の段の値の字が残り、T3 のお題に T1 の値が書かれていた、11-11)
