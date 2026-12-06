@@ -124,7 +124,7 @@
 - **P-73 コメントは機械の確かめを通ればすぐ出す**: 〔口〕(作るまで。作った部がコードの印に替える) 本文は 1〜400 字・改行は 5 つまで・URL は 1 つまで (リンクは `rel="ugc nofollow noopener"`、http / https だけ)・HTML は全部逃がす。悪口の表 (D-51・D-20 と同じ表、live の post/check.ts) に当たる物と、同じ名前の同じ本文の 10 分以内の繰り返しは断り、訳を窓に赤字で出す (出さない)。通ればその場で出す (P-34 と同じ形、運営は後から隠す・消す = P-75)。並びは古い順。 — 有効 / 案 ④ ア
 - **P-74 返信は 1 段だけ**: 〔口〕(作るまで。作った部がコードの印に替える) コメントに「返信」を付け、返信は親の下に字下げして並べる。返信への返信は付けない (返信の返信ボタンは親への返信になる)。親を消した時は「消されたコメント」の札だけ残し、返信はそのまま見せる。 — 有効 / 案 ④ ア
 - **P-75 消すは本人と運営、隠すは運営**: 〔口〕(作るまで。作った部がコードの印に替える) 本人は自分のコメントをいつでも消せる (読むページの自分のコメントに「消す」、本人の確かめは P-30 と同じ nick・code)。運営は管理画面の記事のタブ (Y-113 に 1 つ足す) から、新しい順のコメントの一覧で隠す・戻す・消す。記事を消した (P-35・P-35b) 時は、その記事のいいね・コメントも消す。 — 有効 / 案 ④ ア・記事部 README 決まり 9「先に管理」
-- **P-76 数の止め**: 〔口〕(作るまで。作った部がコードの印に替える) いいね = 1 IP 1 分 30 回・1 端末 1 日 200 回。コメント = 1 名前 1 分 1 回・1 日 50 回、1 IP 1 時間 20 回、1 記事 500 件まで。読む口は開いた時の 1 回だけ (Y-100・P-104、操作で取り物を増やさない)。数は E2 の受け口の表に足す (P-91 と同じ扱い)。 — 有効 / 案
+- **P-76 数の止め**: 〔口〕(作るまで。作った部がコードの印に替える) いいね = 1 IP 1 分 30 回・1 端末 1 日 200 回 (その日に押して、今も付いている数で数える。取り消した分は数えない)。コメント = 1 名前 1 分 1 回・1 日 50 回、1 IP 1 時間 20 回、1 記事 500 件まで。読む口は開いた時の 1 回だけ (Y-100・P-104、操作で取り物を増やさない)。数は E2 の受け口の表に足す (P-91 と同じ扱い)。 — 有効 / 案
 - **P-77 シェアは運営の記事と同じ帯**: 読むページの頭 (題と札の下) と本文の下 (いいねの横) に、X・Reddit・リンクのコピー・Discord 用のコピーの帯。字と形は build-blog-pages.mjs の shareBar と同じ (web の Worker が同じ HTML を描く。JS が無い時はコピーのボタンを出さず、X・Reddit はただのリンク)。押した数は /blog/blog.js と同じ `blog_share` (slug は `u:<id>`) で記録。 — 有効 / 案 ⑤ ア
 - **P-78 出すまではスイッチの下**: 〔口〕(作るまで。作った部がコードの印に替える) 画面 (いいね・コメント欄・シェアの帯) はスイッチ `postReact` (U-70)、web の Worker は env `POST_REACT` = "1" の時だけ描き、live の口も同じ値の時だけ受ける (P-31 の `BLOG_POST` と同じ形)。管理 (P-75) がそろうまで開けない。 — 有効 / 記事部 README 決まり 9「付けるなら先に管理」
 - **P-79 閲覧数は人の記事だけ、1 端末 1 日 1 回**: 〔口〕(作るまで。作った部がコードの印に替える) 人の記事の読むページを開いた記録 (screen `blog:u:<id>:<言語>`、運営の記事の `blog:<slug>:<言語>` と同じ送り方 = 端末が 1 時間に 1 回まとめて送る。溜めたまま閉じた分は次にサイトを開いた時に届く) を、live の 1 時間おきの cron (毎時 0 分、UTC 0 時は無い) の `countViews` (`server/live/src/post/views.ts`) が、記録の D1 から受けた日 (日本時間) ごとに 1 端末 1 回で数え、記事の D1 の `blog_post_views` (記事・日・n、`migrations-posts/0004_views.sql`) と合計の `blog_posts.views` に置く (書くのは数が変わった記事だけ)。数はふつう最大 2 時間ほど遅れる。出した人の記事の読むページの題の下の札の行に「閲覧 N」(英 Views N) を出す (web の Worker が描く時に `views` を読むだけ、読む口は増やさない = Y-73)。記録しない端末 (exiledesk.noLog)・開発版・ロボットは数えない。スイッチは P-78 と同じ `POST_REACT` = "1" の時だけ。運営の記事には出さない (P-70 と同じ線。運営の記事の閲覧は今の記録 screen `blog:<slug>:<言語>` を管理画面で読む)。 — 有効 / オーナー 12-06 夜「あと記事には閲覧数カウントもくれ」「ア」(サーバー管理人の案)
@@ -148,7 +148,7 @@
 
 ### ⑥-1 live の Worker `/post/*` (POST は JSON、CORS はデイリーの口と同じ)
 
-共通: 要求に `nick` (名前の id)・`code` (12 字) を入れる。失敗は `{ error: "<コード>", retryAfter? }` と下の状態の番号。`error` のコード: `auth` 401・`not-found` 404・`bad` 400 (形が違う)・`limit` 429・`too-big` 413・`full` 507・`state` 409 (その状態ではできない、例: 消した記事を保存)。
+共通: 要求に `nick` (名前の id)・`code` (12 字) を入れる。失敗は `{ error: "<コード>", retryAfter? }` と下の状態の番号。`error` のコード: `auth` 401・`not-found` 404・`bad` 400 (形が違う)・`limit` 429・`too-big` 413・`full` 507・`state` 409 (その状態ではできない、例: 消した記事を保存)・`why` 422 (コメントを中身で断った、P-73)。
 
 記事の形 `Post` (自分の物を返す時):
 ```ts
@@ -181,7 +181,7 @@ type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCount: nu
 | `POST /post/delete` | `id` | `{ ok: true }` (P-35) | 同上 |
 | `POST /post/like` | (nick・code 無し) `id`・`uid`・`on` (true / false) | `{ likes: number, on: boolean }` (P-71) | P-76 |
 | `GET /post/comments?id=` | (誰でも) | `{ comments: { id, parent, author, title_pick, body, at, state: "ok" \| "gone" }[] }` (古い順、隠した物は出さない、消した親は gone、端のキャッシュ 1 分) | 開いた時 1 回 |
-| `POST /post/comment` | `id`・`parent?`・`body` | `{ comment }` か `{ error: "why", why: string[] }` (P-73 の訳のコード: bad_word・url・long・repeat・rate) | P-76 |
+| `POST /post/comment` | `id`・`parent?`・`body` | `{ comment }` か `{ error: "why", why: string[] }` (P-73 の訳のコード: bad_word・url・long・repeat・rate。状態の番号は 422、`rate` (数の止め) だけ 429 + retryAfter = P-42) | P-76 |
 | `POST /post/comment-delete` | `cid` | `{ ok: true }` (本人だけ、P-75) | 1 分 60 回 |
 | `GET /post/list.json?lang=ja\|en&n=10` | (誰でも、nick・code 無し) | `{ posts: { id, lang, tag, title, author, title_pick, publishedAt, pubUpdated, excerpt, cover }[] }` (出した物だけ、`n` は 30 まで、端のキャッシュ 5 分。一覧の P-09 と右の列の P-09b が読む) | 端のキャッシュ |
 
