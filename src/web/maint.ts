@@ -24,7 +24,8 @@ const PAGE_OF: Record<string, MaintPage> = { シミュ: "sim", エミュ: "emu",
 const ID_RE = /^[a-z0-9]{2,60}$/;
 /** 再開の時刻 (0:00〜23:59)。形が違えば無い扱い (目安を出さない) */
 const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/;
-const SIGNAL_URL = ((import.meta.env.VITE_SIGNAL as string | undefined) ?? "https://signal.exiledesk.com").replace(/\/$/, "");
+// import.meta.env は node の台本 (_daily-roll-entry.ts の束ね) では無いので ?. で読む (v0.1.880 の出す前の比べで落ちた)
+const SIGNAL_URL = ((import.meta.env?.VITE_SIGNAL as string | undefined) ?? "https://signal.exiledesk.com").replace(/\/$/, "");
 const READ_GAP = 60_000;
 
 /** maint.txt の文 → 止める物 (scripts/admin/switch.mjs の parseMaint と同じ読み。読めない行は飛ばす = 開ける側に倒す) */

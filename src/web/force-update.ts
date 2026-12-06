@@ -27,7 +27,7 @@ const REPLY_PUSH = typeof window !== "undefined";
 let replyHook: ((heads: string[]) => void) | null = null;
 export function onReplySignal(fn: (heads: string[]) => void): void { replyHook = fn; }
 /** 返事の合図だけの別サイト (server/signal、U-36)。開発版で手元に向ける時は VITE_SIGNAL */
-const SIGNAL_URL = ((import.meta.env.VITE_SIGNAL as string | undefined) ?? "https://signal.exiledesk.com").replace(/\/$/, "");
+const SIGNAL_URL = ((import.meta.env?.VITE_SIGNAL as string | undefined) ?? "https://signal.exiledesk.com").replace(/\/$/, "");
 
 /** ポップアップを出している */
 export const forceAsk = ref(false);
