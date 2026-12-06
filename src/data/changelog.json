@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.881",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブログを皆さんの記事だけにしました。記事にはタグ (初心者向け・上級者向け・稼ぎ紹介) を付けられ、自分の記事はあとから編集できます",
+    "en": "The blog now lists community articles only. Articles can be tagged (Beginner / Advanced / Farming), and you can edit your own articles later."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事は投稿するとすぐ公開されるようになりました。続けての投稿は 1 分あければできます",
+    "en": "Articles are now published right after you post them. You can post again after one minute."
+   }
+  ]
+ },
+ {
   "v": "0.1.880",
   "date": "2026-12-06",
   "items": [
@@ -866,24 +884,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、骨の手を「発現させる」と「未発現のまま」で置き分けた時、保存して開き直すと 1 つにまとめられて下に置いた手が消え、未設定になる所を直しました",
     "en": "Fixed a Simulator tree issue where bone crafts set to \"reveal\" and \"keep unrevealed\" were merged into one after reopening a saved tree, dropping the crafts placed below and leaving boxes unset"
-   }
-  ]
- },
- {
-  "v": "0.1.841",
-  "date": "2026-11-28",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、途中の段の箱に手の札が置けなくなる事があったのを直しました。同じ狙いが付いた結果でも、外れ (冒涜など) が消えた人と残った人を別の箱に分けます (要望ありがとうございました)",
-    "en": "Simulator tree: fixed boxes partway down the tree where you sometimes could not place a step. Results that hit the same target are now split by whether a junk mod (such as Desecrated) was removed or kept (thanks for the report)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターとデイリーの最終チェックは、未設定の箱が残る間も消えずに押せない形で出て、残りの数を教えてくれるようにしました",
-    "en": "Simulator and Daily: while unset boxes remain, the Final check button stays visible but disabled and shows how many are left"
    }
   ]
  }
