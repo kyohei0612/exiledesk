@@ -108,10 +108,12 @@ ul.posts p{margin:6px 0 0;color:var(--sub);font-size:14px}
 .faq-toc{margin:0 0 2em;padding:16px 20px 16px 2.6em;background:var(--soft);border-radius:8px;font-size:16px;line-height:1.8}.faq-toc a{color:var(--ink);text-decoration:none}.faq-toc a:hover{color:var(--link)}h2[id^=q]{scroll-margin-top:16px}
 footer{border-top:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.7;background:#fafafa}footer .in{max-width:960px;margin:0 auto;padding:16px 20px 24px}footer .fnav{margin:0 0 6px}footer .fnav a{color:var(--sub)}@media (max-width:767px){footer a{display:inline-block;padding:12px 2px}}
 @media (max-width:767px){body{font-size:16px;line-height:1.9}main{padding:28px 22px 48px}h1{font-size:24px}h2{font-size:21px;margin-top:44px}h3{font-size:18px}.say img{flex-basis:44px;width:44px;height:44px}}`;
-/** 人の記事の入口の見た目 (スイッチ blogPost の時だけ足す。本番の出力は変えない): 題の右の「投稿」ボタン (P-01、note の形)・みんなの記事の欄 (P-09) */
+/** 人の記事の入口の見た目 (スイッチ blogPost の時だけ足す): 題の右の「投稿」ボタン (P-01、note の形)・人の記事のカード (P-09: 名前・タグの札、P-25: 自分の記事の「編集」) */
 const POST_CSS = `.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.bhead h1{margin:0 0 14px}
 .postbtn{flex:none;display:inline-block;padding:8px 20px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:14px;line-height:1.6;margin:0 0 14px}.postbtn:hover{background:#000}
-.more.ugc{margin-top:56px}.more.ugc h2{margin-top:0}`;
+.cards li.ugc{position:relative}.cards .um{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--sub);font-size:13px}.cards .ut{padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.cards .ue{position:absolute;top:8px;right:8px;padding:4px 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:700}.cards .ue:hover{background:#000}.cards .ue[hidden],.cards li[hidden]{display:none}
+.ugc-empty{margin:24px 0;color:var(--sub)}`;
 
 const L = {
   ja: {
@@ -120,7 +122,9 @@ const L = {
     foot: `<p class="fnav"><a href="/">クラフトステージ</a> · <a href="/guide">使い方</a> · <a href="/craft-basics">クラフト入門</a> · <a href="/blog/">ブログ</a> · <a href="/about">ExileDesk について</a> · <a href="/privacy">プライバシーポリシー</a> · <a href="/contact">お問い合わせ</a> · <a href="/en/about" hreflang="en">English</a></p>ExileDesk は非公式のファンサイトです。Path of Exile 2 とゲーム内の画像・名称の権利は Grinding Gear Games に帰属します。記事の数字はゲームのデータ・poe2db・Craft of Exile とエンジンの計算を元にした物で、結果を保証するものではありません。`,
     listTitle: "ExileDesk のブログ — PoE2 のクラフトで分かった事", listDesc: "Path of Exile 2 のクラフトを ExileDesk のエンジンで回して分かった事のレポート。確率・重み・手の順番を、出どころと一緒に。",
     listIntro: "Path of Exile 2 のクラフトを、ExileDesk のエンジンで実際に回して分かった事を書いています。数字には台本と出どころ (poe2db・Craft of Exile) を添えています。",
-    tree: "このツリーで試す", craft: "クラフト台で打つ", more: "ほかの記事", updated: "更新", draft: "下書き", none: "まだ記事はありません。", ad: "広告 (開発版だけ)", write: "投稿", ugcTitle: "みんなの記事", ugcMore: "もっと見る",
+    tree: "このツリーで試す", craft: "クラフト台で打つ", more: "ほかの記事", updated: "更新", draft: "下書き", none: "まだ記事はありません。", ad: "広告 (開発版だけ)", write: "投稿", ugcAll: "人の記事の一覧", ugcEmpty: "まだ記事はありません。最初の 1 本を「投稿」から書いてみませんか。", edit: "編集", tags: { beginner: "初心者向け", advanced: "上級者向け", farming: "稼ぎ紹介" },
+    ugcTitle: "ExileDesk のブログ — みんなが書く PoE2 のクラフトの記事", ugcDesc: "Path of Exile 2 のクラフト・稼ぎ方・初心者向けの記事を、読者が書いて投稿しています。初心者向け・上級者向け・稼ぎ紹介のタグで探せます。",
+    ugcIntro: "Path of Exile 2 のクラフトや稼ぎ方の記事を、読者のみんなが書いています。右上の「投稿」から誰でも書けます (名前はデイリーと同じ)。",
     author: "Path of Exile 2 のクラフトをエンジンで回して確かめています", backCraft: "← クラフトに戻る", backSim: "← シミュレーターに戻る", share: "シェア", copyLink: "リンクをコピー", copyDiscord: "Discord 用にコピー", copied: "コピーしました",
   },
   en: {
@@ -129,7 +133,9 @@ const L = {
     foot: `<p class="fnav"><a href="/?lang=en">Craft Stage</a> · <a href="/en/craft-basics">Crafting basics</a> · <a href="/en/blog/">Blog</a> · <a href="/en/about">About</a> · <a href="/en/privacy">Privacy Policy</a> · <a href="/en/contact">Contact</a> · <a href="/blog/" hreflang="ja">日本語</a></p>ExileDesk is an unofficial fan site. Path of Exile 2 and its images and names belong to Grinding Gear Games. Numbers in these posts come from game data, poe2db, Craft of Exile and the ExileDesk engine and are not guaranteed.`,
     listTitle: "ExileDesk blog — what we found crafting in PoE2", listDesc: "Reports on Path of Exile 2 crafting, run through the ExileDesk engine: chances, weights and step order, with sources.",
     listIntro: "Findings from running Path of Exile 2 crafts through the ExileDesk engine. Every number comes with its script and sources (poe2db, Craft of Exile).",
-    tree: "Try it in the tree", craft: "Craft it on the Craft Stage", more: "More posts", updated: "Updated", draft: "Draft", none: "No posts yet.", ad: "Ad (dev only)", write: "Write", ugcTitle: "Posts from readers", ugcMore: "See more",
+    tree: "Try it in the tree", craft: "Craft it on the Craft Stage", more: "More posts", updated: "Updated", draft: "Draft", none: "No posts yet.", ad: "Ad (dev only)", write: "Write", ugcAll: "All reader posts", ugcEmpty: "No posts yet. Why not write the first one with \"Write\"?", edit: "Edit", tags: { beginner: "Beginner", advanced: "Advanced", farming: "Farming" },
+    ugcTitle: "ExileDesk blog — PoE2 crafting posts by players", ugcDesc: "Path of Exile 2 crafting, currency-making and beginner guides written by players. Browse by Beginner, Advanced and Farming tags.",
+    ugcIntro: "Path of Exile 2 crafting and currency-making posts written by players. Anyone can write one with \"Write\" at the top right (same name as the Daily).",
     author: "Testing Path of Exile 2 crafting by running it through the engine", backCraft: "← Back to Craft Stage", backSim: "← Back to Simulator", share: "Share", copyLink: "Copy link", copyDiscord: "Copy for Discord", copied: "Copied",
   },
 };
@@ -246,6 +252,11 @@ function listHead(lang, list) {
   const tags = [...by].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8);
   return `<div class="lhead"><div class="sort"><span>${lang === "ja" ? "新着" : "Latest"}</span></div>${tags.length ? `<nav class="tagf" aria-label="tags"><a href="#" class="on" data-tagf="">${lang === "ja" ? "すべて" : "All"}</a>${tags.map(([t]) => `<a href="#tag-${encodeURIComponent(t)}" data-tagf="${esc(t)}">#${esc(t)}</a>`).join("")}</nav>` : ""}</div>`;
 }
+/** 人の記事の一覧の上の札 (P-09・P-24): 並べ替えは「新着」だけ、右にタグ 3 つの絞り込み (押すと u-list.js がそのタグのカードだけ出す) */
+function ugcHead(lang) {
+  const l = L[lang];
+  return `<div class="lhead"><div class="sort"><span>${lang === "ja" ? "新着" : "Latest"}</span></div><nav class="tagf" aria-label="tags"><a href="#" class="on" data-ugcf="">${lang === "ja" ? "すべて" : "All"}</a>${Object.entries(l.tags).map(([k, v]) => `<a href="#${k}" data-ugcf="${k}">#${esc(v)}</a>`).join("")}</nav></div>`;
+}
 for (const lang of ["ja", "en"]) {
   const l = L[lang];
   const mine = posts.filter((p) => p.meta.lang === lang);
@@ -291,8 +302,11 @@ ${others.length ? `<section class="more"><h2>${l.more}</h2><ul class="posts">${o
   const list = shown.length ? `${listHead(lang, shown)}${cards(lang, shown)}` : `<p>${l.none}</p>`;
   const ld = { "@context": "https://schema.org", "@type": "Blog", name: l.listTitle, url: `${SITE}${l.prefix}/blog/`, inLanguage: lang };
   const head = POST ? `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>` : `<h1>${l.blog}</h1>`;
-  const ugcList = POST ? `<section class="more ugc" data-ugc-list data-lang="${lang}" data-api="${API}" hidden><h2>${l.ugcTitle}</h2><ul class="posts" data-ugc-items></ul><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcMore}</a></p><script defer src="/blog/u-list.js"></script></section>` : "";
-  writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.listTitle, desc: l.listDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body: `${head}\n<p>${l.listIntro}</p>\n${list}${ugcList}${tagSections(lang, shown)}`, wide: true }));
+  // P-09: blogPost の時の一覧は人の記事だけ (運営の記事のページ・サイトマップ・ほかの記事・右の列は残す、オーナー 12-06「ア」)。カードは u-list.js が list.json から描く
+  const body = POST
+    ? `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script><script defer src="/blog/u-list.js"></script>`
+    : `${head}\n<p>${l.listIntro}</p>\n${list}${tagSections(lang, shown)}`;
+  writeFileSync(resolve(dir, "index.html"), page(lang, { title: POST ? l.ugcTitle : l.listTitle, desc: POST ? l.ugcDesc : l.listDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body, wide: true }));
   urls.push(`${l.prefix}/blog/`);
   const newest = shown.filter((x) => !x.meta.draft).map((x) => x.meta.updated || x.meta.date).sort().at(-1);
   if (newest) lastmod.set(`${l.prefix}/blog/`, newest);
@@ -342,10 +356,11 @@ if (POST) {
 // クラフト台の右の列が読む (新しい順、日本語・英語)
 writeFileSync(resolve(OUT, "blog", "index.json"), JSON.stringify(index));
 cpSync(resolve(ROOT, "scripts/_blog-client.js"), resolve(OUT, "blog", "blog.js"));
-// 人の記事 (スイッチ blogPost): 読むページの紙面の CSS (運営の記事と同じ中身、web の Worker が <link> で読む ⑥-2) と一覧の「みんなの記事」の JS
+// 人の記事 (スイッチ blogPost): 読むページの紙面の CSS (運営の記事と同じ中身、web の Worker が <link> で読む ⑥-2)・一覧の JS (P-09)・読むページの「編集」の目印 (P-25)
 if (POST) {
   writeFileSync(resolve(OUT, "blog", "u.css"), CSS);
   cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
+  cpSync(resolve(ROOT, "scripts/_blog-ugc-mine.js"), resolve(OUT, "blog", "u-mine.js"));
 }
 cpSync(resolve(SRC, "chars"), resolve(OUT, "blog", "chars"), { recursive: true });
 if (existsSync(resolve(SRC, "img"))) cpSync(resolve(SRC, "img"), resolve(OUT, "blog", "img"), { recursive: true, filter: (f) => !f.endsWith(".gitkeep") });

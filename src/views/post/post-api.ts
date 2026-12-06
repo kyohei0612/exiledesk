@@ -10,10 +10,15 @@ import { fakeCall, fakeImageUrl } from "./post-fake";
 
 export type PostStatus = "draft" | "pending" | "no" | "published" | "hidden" | "deleted";
 export type PostLang = "ja" | "en";
+/** タグ (P-24): 初心者向け・上級者向け・稼ぎ紹介。12-06 より前の記事は null */
+export type PostTag = "beginner" | "advanced" | "farming";
+export const POST_TAGS: readonly PostTag[] = ["beginner", "advanced", "farming"];
+export const isPostTag = (v: unknown): v is PostTag => typeof v === "string" && (POST_TAGS as readonly string[]).includes(v);
 export interface PostImage { n: number; w: number; h: number; bytes: number }
 export interface Post {
   id: string;
   lang: PostLang;
+  tag: PostTag | null;
   title: string;
   md: string;
   status: PostStatus;
@@ -70,7 +75,7 @@ async function answer<T>(r: Response): Promise<T | PostErr> {
 export const myPosts = (): Promise<{ posts: PostSummary[] } | PostErr> => call("/post/mine", {});
 export const getPost = (id: string): Promise<{ post: Post } | PostErr> => call("/post/get", { id });
 /** 保存 (id が無ければ新規) */
-export const savePost = (p: { id?: string; lang: PostLang; title: string; md: string }): Promise<{ post: PostSummary } | PostErr> => call("/post/save", p);
+export const savePost = (p: { id?: string; lang: PostLang; tag: PostTag | null; title: string; md: string }): Promise<{ post: PostSummary } | PostErr> => call("/post/save", p);
 export const submitPost = (id: string): Promise<SubmitResult | PostErr> => call("/post/submit", { id });
 export const deletePost = (id: string): Promise<{ ok: true } | PostErr> => call("/post/delete", { id });
 export const deleteImage = (id: string, n: number): Promise<{ ok: true } | PostErr> => call("/post/image-delete", { id, n });

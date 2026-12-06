@@ -3,7 +3,12 @@
  * 状態の札の言葉は ④ が正。札の色はデザイン部長 (U-40 台の色の中、サイトの光の色・注意の色・薄い字)
  */
 import { tr } from "../../i18n/lang";
-import type { PostErr, PostStatus } from "./post-api";
+import type { PostErr, PostStatus, PostTag } from "./post-api";
+
+/** タグの言葉 (P-24)。一覧の札 (scripts/_blog-ugc-list.js) と読むページ (server/web/blog-u.js) も同じ言葉 */
+export function tagLabel(t: PostTag): string {
+  return ({ beginner: () => tr("初心者向け", "Beginner"), advanced: () => tr("上級者向け", "Advanced"), farming: () => tr("稼ぎ紹介", "Farming") })[t]();
+}
 
 /** 状態の札 (④)。直し待ち = 出した記事 + rePending */
 export function statusLabel(s: PostStatus, rePending: boolean): string {
@@ -27,6 +32,7 @@ export function statusTone(s: PostStatus, rePending: boolean): string {
 export function whyText(code: string): string {
   if (code.startsWith("hidden:")) return tr(`運営が非公開にした: ${code.slice(7)}`, `Hidden by the admins: ${code.slice(7)}`);
   const t: Record<string, () => string> = {
+    tag: () => tr("タグ (初心者向け・上級者向け・稼ぎ紹介) を 1 つ選ぶ", "Pick a tag (Beginner, Advanced or Farming)"),
     title: () => tr("題は 1 字以上、全角 40 字 (半角 80 字) まで", "The title must be 1–80 characters (40 for Japanese/CJK)"),
     "too-short": () => tr("本文が短い。200 字以上にする", "The text is too short. Write at least 200 characters"),
     "too-long": () => tr("本文が長い。20,000 字までにする", "The text is too long. Keep it within 20,000 characters"),

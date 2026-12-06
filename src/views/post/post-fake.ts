@@ -6,7 +6,7 @@
  */
 import { nickWidth } from "../daily/daily-api";
 import { linkCount, plainChars } from "./post-md";
-import type { Post, PostErr, PostSummary, SubmitResult } from "./post-api";
+import { isPostTag, type Post, type PostErr, type PostSummary, type SubmitResult } from "./post-api";
 
 const KEY = "exiledesk.post.fake.v1";
 type Store = { posts: (Post & { nick: string })[]; submits: number[] };
@@ -33,6 +33,7 @@ const wait = (): Promise<void> => new Promise((r) => setTimeout(r, 250));
 /** P-37 の真似 (悪口の表の外) */
 function check(p: Post): string[] {
   const why: string[] = [];
+  if (!isPostTag(p.tag)) why.push("tag");
   const w = nickWidth(p.title.trim());
   if (!w || w > 80) why.push("title");
   if (plainChars(p.md) < 200) why.push("too-short");
@@ -64,11 +65,11 @@ export async function fakeCall<T>(path: string, b: Record<string, unknown>): Pro
       if (b.id && !p) return { error: "not-found" };
       if (p && now - p.updated < 10_000) return { error: "limit", retryAfter: Math.ceil((10_000 - (now - p.updated)) / 1000) };
       if (!p) {
-        p = { id: rid(), nick, lang: "ja", title: "", md: "", status: "draft", rePending: false, why: [], images: [], created: now, updated: now, submittedAt: null, publishedAt: null, pubUpdated: null, url: "" };
+        p = { id: rid(), nick, lang: "ja", tag: null, title: "", md: "", status: "draft", rePending: false, why: [], images: [], created: now, updated: now, submittedAt: null, publishedAt: null, pubUpdated: null, url: "" };
         p.url = `/blog/u/${p.id}/`;
         s.posts.push(p);
       }
-      Object.assign(p, { lang: b.lang === "en" ? "en" : "ja", title: String(b.title), md: String(b.md), updated: now });
+      Object.assign(p, { lang: b.lang === "en" ? "en" : "ja", tag: isPostTag(b.tag) ? b.tag : (p.tag ?? null), title: String(b.title), md: String(b.md), updated: now });
       return out({ post: summary(p) });
     }
     case "/post/submit": {

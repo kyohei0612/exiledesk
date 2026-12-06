@@ -1,7 +1,7 @@
 <!--
   PostEditor.vue — 記事を書く画面 (post.md P-04、note と同じ感じ)。上に題の欄 (大きな字・1 行)、下に本文の見たままの欄 (Tiptap)。
   字を選ぶとその上に小さな帯 (太字・リンク・見出し 2/3・引用)、空の行の頭に「＋」(画像・区切り線・箇条書き・番号)。書ける物は P-20 の 9 つだけ (post-editor.ts)。
-  上の帯に「下書き保存」「プレビュー」「投稿」。紙面は運営の記事と同じ白い紙面 (post-paper.css)。保存の決まりは post-draft.ts (P-05)
+  上の帯に「下書き保存」「プレビュー」「投稿」。開いた時にタグが無ければ、最初にタグを選ぶ窓 (P-24、選ぶまで題と本文の欄を出さない)。紙面は運営の記事と同じ白い紙面 (post-paper.css)。保存の決まりは post-draft.ts (P-05)
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
@@ -10,12 +10,12 @@ import { BubbleMenu, FloatingMenu } from "@tiptap/vue-3/menus";
 import { NodeSelection } from "@tiptap/pm/state";
 import { tr } from "../../i18n/lang";
 import { nickWidth } from "../daily/daily-api";
-import { addImage, imageUrl, isErr } from "./post-api";
+import { addImage, imageUrl, isErr, POST_TAGS, type PostTag } from "./post-api";
 import { usePostDraft } from "./post-draft";
 import { isHttp, postExtensions } from "./post-editor";
 import { editorHtml, imageCount, linkCount, plainChars, postHtml, toPostMd } from "./post-md";
 import { shrinkImage } from "./post-image";
-import { errText, statusLabel, statusTone, whyText } from "./post-words";
+import { errText, statusLabel, statusTone, tagLabel, whyText } from "./post-words";
 import PostSubmitDialog from "./PostSubmitDialog.vue";
 import "./post-paper.css";
 
@@ -42,11 +42,27 @@ function setBody(md: string): void {
   if (editor.value) { go(editor.value); return; }
   const stop = watch(editor, (ed) => { if (ed) { stop(); go(ed); } });
 }
+/** 開き終わった (タグの窓を、記事を読む前に一瞬出さない) */
+const opened = ref(false);
 onMounted(async () => {
   const r = await d.open(props.id);
   if (r && !isErr(r)) setBody(r.md);
-  if (!props.id) void nextTick(() => titleEl.value?.focus());
+  opened.value = true;
+  if (!props.id && d.tag.value) void nextTick(() => titleEl.value?.focus());
 });
+// ── タグ (P-24): 選ぶまで書けない・投稿できない ──
+const TAG_HINT: Record<PostTag, () => string> = {
+  beginner: () => tr("始めたばかりの人へ: 基本の打ち方・最初の装備・つまずきやすい所", "For new players: basics, first gear, common pitfalls"),
+  advanced: () => tr("慣れた人へ: 狙いの MOD・高い装備のクラフト・確率の話", "For experienced players: targeted mods, high-end crafts, odds"),
+  farming: () => tr("稼ぎ方: 周回・売れる物・お金になるクラフト", "Making currency: farming routes, what sells, profitable crafts"),
+};
+const askTag = computed(() => opened.value && !d.tag.value && !d.fail.value);
+function pickTag(t: PostTag): void {
+  const first = !d.tag.value;
+  d.tag.value = t;
+  d.changed();
+  if (first) void nextTick(() => titleEl.value?.focus());
+}
 function restore(yes: boolean): void {
   const l = d.useLocal(yes);
   if (!l) return;
@@ -62,7 +78,7 @@ const imgs = computed(() => imageCount(d.md.value));
 const need = computed(() => Math.max(0, MIN_CHARS - chars.value));
 const titleW = computed(() => nickWidth(d.title.value.trim()));
 const over = computed(() => titleW.value > TITLE_W || d.md.value.length > MAX_MD || links.value > MAX_LINKS || imgs.value > MAX_IMAGES);
-const canSubmit = computed(() => !!d.title.value.trim() && !need.value && !over.value && !d.saving.value && !d.wait.value);
+const canSubmit = computed(() => !!d.tag.value && !!d.title.value.trim() && !need.value && !over.value && !d.saving.value && !d.wait.value);
 
 // ── 題 ──
 const titleEl = ref<HTMLTextAreaElement | null>(null);
@@ -177,6 +193,9 @@ function onLang(): void { d.changed(); }
           <option value="ja">日本語</option>
           <option value="en">English</option>
         </select>
+        <select v-if="d.tag.value" :value="d.tag.value" data-post-tag-pick class="h-8 rounded-md border border-white/15 bg-black/40 px-1 max-md:h-10" :aria-label="tr('タグ', 'Tag')" @change="pickTag(($event.target as HTMLSelectElement).value as PostTag)">
+          <option v-for="t in POST_TAGS" :key="t" :value="t">{{ tagLabel(t) }}</option>
+        </select>
         <span class="min-w-0 truncate opacity-60" data-post-saved>{{ saveText }}</span>
         <span class="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" data-post-save class="g-btn sm max-md:min-h-10" :disabled="d.saving.value || d.wait.value > 0" @click="d.save()">{{ d.wait.value > 0 ? tr(`下書き保存 (${d.wait.value} 秒)`, `Save draft (${d.wait.value}s)`) : tr("下書き保存", "Save draft") }}</button>
@@ -196,8 +215,20 @@ function onLang(): void { d.changed(); }
         <li v-for="w in d.why.value" :key="w">・{{ whyText(w) }}</li>
       </ul>
 
+      <!-- 最初にタグを選ぶ (P-24)。選ぶまで紙面を出さない -->
+      <div v-if="askTag" data-post-tag-ask class="g-panel flex flex-col gap-3 !p-5">
+        <p class="text-[17px] font-bold">{{ tr("まず、記事のタグを選んでください", "First, pick a tag for your post") }}</p>
+        <p class="text-[13px] opacity-75">{{ tr("ブログの一覧はこのタグで絞り込まれます。後から上の帯で変えられます。", "The blog list is filtered by this tag. You can change it later from the bar above.") }}</p>
+        <div class="grid grid-cols-3 gap-3 max-md:grid-cols-1">
+          <button v-for="t in POST_TAGS" :key="t" type="button" class="g-btn flex !h-auto flex-col items-start gap-1 !px-4 !py-3 text-left" :data-post-tag="t" @click="pickTag(t)">
+            <b class="text-[16px]">{{ tagLabel(t) }}</b>
+            <span class="text-[12px] font-normal opacity-75">{{ TAG_HINT[t]() }}</span>
+          </button>
+        </div>
+      </div>
+
       <!-- 白い紙面 (運営の記事と同じ幅と字) -->
-      <article class="post-paper" :lang="d.postLang.value">
+      <article v-show="!askTag" class="post-paper" :lang="d.postLang.value">
         <div class="post-paper-in">
           <template v-if="!preview">
             <textarea ref="titleEl" v-model="d.title.value" data-post-title rows="1" class="post-title g-plain" maxlength="120" :placeholder="tr('記事の題', 'Title')" :aria-label="tr('記事の題', 'Title')" @input="fitTitle(); d.changed()" @keydown.enter.prevent="titleEnter" />
