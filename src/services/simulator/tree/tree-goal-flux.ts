@@ -154,7 +154,7 @@ export function treeFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
     for (const a of b.out === "hit" && b.aim ? [b.aim, ...(b.anyOf ?? [])] : []) if (!had.has(aimKey(a))) { had.add(aimKey(a)); aims.push(a); }
   }
   const out: Aim[] = [], got = new Set<string>();
-  for (const k of keys) for (const { to } of fluxPairsOf(data, doc, k, aims)) if (!got.has(aimKey(to))) { got.add(aimKey(to)); out.push(to); }
+  for (const k of keys) for (const { to } of fluxPairsOf(data, doc, k, aims)) if (!got.has(aimKey(to))) { got.add(aimKey(to)); out.push({ ...to, tier: 99 }); } // 段は問わない (持ち越した ☑ = 打つ前の段のまま。完成形の段で引くと低い段の外れになった)
   return out;
 }
 /**

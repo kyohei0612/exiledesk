@@ -10,7 +10,7 @@ import { hasFamily } from "../../mods/mod-rules";
 import { missAims, type MissAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { essAims, essenceModsOf, infiniteModsOf, midAims, onceHeld, placedAims, singleEleAims } from "./tree-veil";
-import { goalFluxAims } from "./tree-goal-flux";
+import { goalFluxAims, treeFluxAims } from "./tree-goal-flux";
 import type { Aim, TreeDoc } from "./tree-model";
 
 const FAMS = new WeakMap<TreeDoc, [number, ReadonlyMap<string, Aim>]>(), CHOSEN = new WeakMap<TreeDoc, [number, MissAims]>(), LIST = new WeakMap<TreeDoc, [number, Aim[]]>(), SOURCES = new WeakMap<TreeDoc, [number, NamedSources]>();
@@ -22,7 +22,7 @@ export interface NamedSources { readonly goal: readonly Aim[]; readonly stone: r
  * 系統で名前を出す元 (エッセンスの同系統、その道だけ) は下の chosenFamilies。中身の鍵の札 (tree-judge の contentRaw) と札の判定 (tree-row-verdict) もここから引く
  */
 export const namedSourcesOf = (data: PatchData, doc: TreeDoc): NamedSources => onceHeld(SOURCES, doc, () => ({
-  goal: [...(doc.memoAims ?? []), ...goalFluxAims(data, doc)], stone: placedAims(data, doc), mid: midAims(data, doc), single: singleEleAims(doc),
+  goal: [...(doc.memoAims ?? []), ...goalFluxAims(data, doc), ...treeFluxAims(data, doc)], stone: placedAims(data, doc), mid: midAims(data, doc), single: singleEleAims(doc),
 }));
 /** ネームドの元の札を 1 列に (chosenMiss の targets と同じ番号) */
 const chosenAims = (data: PatchData, doc: TreeDoc): Aim[] => { const s = namedSourcesOf(data, doc); return [...s.goal, ...s.stone, ...s.mid, ...s.single]; };
