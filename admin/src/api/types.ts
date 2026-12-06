@@ -39,7 +39,8 @@ export interface Feedback {
 
 export type BoxStatus = "wait" | "ok" | "no" | "used";
 /** 狙いの 1 つ (D1 daily_box の item.aims の 1 行) */
-export interface Aim { modId: string; tier?: number; ja?: string; en?: string }
+/** noFrac = フラクチャー禁止 (聖別の印、D-80g) */
+export interface Aim { modId: string; tier?: number; ja?: string; en?: string; noFrac?: boolean | number }
 export interface BoxItem { base: string; baseJa: string; ilvl: number | null; aims: Aim[] }
 export interface BoxEntry {
   id: string;
@@ -101,6 +102,8 @@ export interface Topic {
   ilvl: number;
   itemClass: string | null;
   aims: Aim[];
+  /** 品質 (お題の写し type_snap.quality、D-03d) */
+  quality?: { tag: string; value: number } | null;
   tries: number;
   nick: string | null;
   note: string;

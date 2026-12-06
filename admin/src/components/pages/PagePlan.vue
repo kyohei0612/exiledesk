@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /**
- * お題の予定のページ (D-80g): 左に週の表 (日・曜日・品・狙いの数・聖別・品質・手で直した印。お題になった日は灰色で「出た / 出る」)、
+ * お題の予定のページ (D-80g): 頭に次のお題を大きく (NextTopic)、左に週の表 (日・曜日・品・狙いの数・聖別・品質・手で直した印。お題になった日は灰色で「出た / 出る」)、
  * 右に押した日の直す欄 (PlanEdit)。cols = false の間は黄色の帯を出し、書くボタンを止める。
  */
 import { computed, watch } from "vue";
 import Tag from "../Tag.vue";
 import PlanEdit from "./PlanEdit.vue";
+import NextTopic from "./NextTopic.vue";
+import { nextTopic } from "../../stores/topic";
 import type { PlanRow } from "../../api/types";
 import { leaveOk, con } from "../../stores/console";
 import { res } from "../../stores/app";
@@ -27,6 +29,7 @@ useViewKeys({ j: () => move(1), k: () => move(-1) }, [["j", "/ k 日"]], 1);
 
 <template>
   <div class="pgcol">
+    <NextTopic :t="nextTopic" class="mb-3" />
     <div v-if="plan && plan.cols === false" class="band warn mb-3" role="status"><b>D1</b>品質・手で直した印の列は次の出し (migration 0026) の後に使えます — それまで書くボタンは止めています</div>
     <div v-else-if="plan && !plan.checker" class="band warn mb-3" role="status"><b>CHECK</b>書く前の検査 (planCheck) がまだありません — 書くボタンは止めています</div>
     <div class="pg">

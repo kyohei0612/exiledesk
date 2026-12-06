@@ -44,7 +44,10 @@ export function fakeTopics(): { today: Topic; next: Topic } {
   const d = topicDays();
   return {
     today: { id: `d${d.today}`, day: d.today, boxId: "fakebox7f", base: "Stellar Amulet", baseJa: "星のアミュレット", ilvl: 82, itemClass: "Amulet", aims: aimsOf("全能力値 · スキルレベル"), tries: 37, nick: "見本A", note: "", startsAt: startsAt(d.today) },
-    next: { id: `d${d.next}`, day: d.next, boxId: "fakebox80", base: "Emerald Ring", baseJa: "エメラルドリング", ilvl: 82, itemClass: "Ring", aims: aimsOf("雷耐性 · 最大ライフ"), tries: 0, nick: "見本B", note: "次のお題に", startsAt: startsAt(d.next) },
+    next: { id: `d${d.next}`, day: d.next, boxId: "fakebox80", base: "Emerald Ring", baseJa: "エメラルドリング", ilvl: 82, itemClass: "Ring", aims: [
+      ...aimsOf("+(31-35)% の雷耐性 · 最大ライフ +(60-69) · 最大マナ +(55-64)").map((a, i) => ({ ...a, tier: i + 1 })),
+      { modId: "fake/t3", tier: 2, ja: "攻撃速度 (8-10)% 増加", noFrac: 1 }, { modId: "fake/t4", ja: "+(31-35)% の火耐性" }, { modId: "fake/t5", tier: 1, ja: "移動速度 (20-25)% 増加" },
+    ], quality: { tag: "caster", value: 20 }, tries: 0, nick: "見本B", note: "次のお題に", startsAt: startsAt(d.next) },
   };
 }
 
