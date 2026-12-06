@@ -213,7 +213,7 @@
 
 ### F. サーバー
 
-- **D-55 表 (D1、server/live、次の番号 0026)**: — 有効
+- **D-55 表 (D1、server/live、次の番号 0027)**: — 有効
 
 | 表 | 列 |
 |---|---|
@@ -226,7 +226,7 @@
 | `daily_results` (日の結果) | day・topic_id・nick_id・place (解決の順位、未解決 = 完成 0 人か検算で外れた人は null)・cost・rate・used_ms・solved_n (その日の解決者の数)・entered_n (挑んだ人の数)・slot・item_class・base・checked・engine_ver・facts (JSON、`facts_v` つき: recipe から数えた事実)。締め (D-59) で書き、消さない。順位と facts は `daily_tries` から何度でも作り直せる (D-100) |
 | `daily_awards` (称号) | nick_id・title_id・title_ver・first_day・count (満たした回数)・retired (決まりを消した称号、「昔の称号」で残す)。全部の記録から計算し直した写し (D-101) |
 | `daily_samples` (週の型) | week・item_class・base・mods (JSON: MOD の行の名前と段)・n (同じ並びの人数)。キャラ名・アカウント名は持たない (D-80c) |
-| `daily_plan` (週の予定) | week・day・slot・item_class・base・base_ja・sample_id・ilvl・aims・checked (確かめの印、D-80f、migrations/0018)・aims_easy (初心者の狙い、D-39b ⑥、migrations/0022)。週の取得の時に月〜日を書く (D-06)。aims・ilvl は台本が回らなかった日に Worker がそのままお題にする写し (D-59) |
+| `daily_plan` (週の予定) | week・day・slot・item_class・base・base_ja・sample_id・ilvl・aims・checked (確かめの印、D-80f、migrations/0018)・aims_easy (初心者の狙い、D-39b ⑥、migrations/0022)・quality・pinned (管理画面で直した日の品質と印、D-80g、migrations/0026)。週の取得の時に月〜日を書く (D-06)。aims・ilvl は台本が回らなかった日に Worker がそのままお題にする写し (D-59) |
 
 - **D-56 口**: `GET /daily.json` (今週のお題と順位の上位。締めた日は全部見せる、端のキャッシュ 60 秒、デイリーのページを開いた時だけ。スタート前の伏せたお題の MOD は入れない = D-32b) / `POST /daily/nick` (名前を決める、D-52) / `POST /daily/box` (投稿) / `POST /daily/start` (ここで初めて MOD を返す。今日のお題でない・そのコースの始めの締め切り (D-39e) を過ぎた・もう始めた時は断る。`course` (`hard` / `easy`、D-39) を受け、行があればコースは替えずにそのまま返す。初心者の無いお題に easy は `error: "noEasy"`。返りはそのコースの狙いと `course`。列 0022 の無い D1 ではハードだけ) / `POST /daily/submit` / `POST /daily/note` (提出の後の一言、D-35e) / `POST /daily/title` (札の称号を選ぶ、持っている物だけ、D-54) / `POST /daily/mine` (自分の挑戦の行があるか `{ has }` と、ある時はその行の中身 `try` (D-56b)。読むだけで始めない。一覧の今日のお題で端末の控えが終わった挑戦の時だけ開いた時に 1 回聞き、行が無ければ控えを捨てて「始める」に戻す = 置き場でリセットした人 (D-37h4) が始め直せる。古いサーバー (404)・つながらない時は控えのまま)。提出・スタートは合言葉の控え (端末が持つトークン) で本人を見る。誰でも書ける口は Y-94 (IP ごとの数・大きさの上限・bot よけ)。投稿は同じ IP から 1 時間 5 件・item 4KB まで。提出の木 (recipe) は UTF-8 で 1MB まで (D-50h。送る前に画面が数え、超えたら送らずに提出の窓に赤で「木が大きすぎて送れません (n KB / 上限 1MB)」(英語 "This tree is too big to send (n KB / limit 1 MB).") を出し、一般の「届かなかった」は出さない。サーバーが断った時 (`error: "large"`・体の上限の 413) も同じ訳。上限の数は画面とサーバーで共有 = `src/views/daily/daily-recipe-size.ts`。体の上限は `/daily/submit` だけ 2MB、ほかの誰でも書ける口は 64KB。11-27 に 48KB から上げた / オーナー 11-27「1mbは賛成いったん」)。提出はサーバーの時計でコースの受け付けまで (D-39e = ハード 75 分 + 30 秒・初心者 16:00 + 30 秒、端末の報告に頼らない)。作りは `server/live/src/daily/` (表 migrations/0015〜)、形は `daily-api.ts` の関数と同じ JSON (スタートの返りに種・値段・ベースも足す)。投稿は待ち (wait) で受け、悪口だけ受けた時に落とす。自分の投稿の状態は `GET /daily/box.json?ids=`。 — 有効
   - **D-56b 今日のお題の真ん中は端末の控えとサーバーの行でそろえる**: 一覧の今日のお題の真ん中 (始める / 続きから / 挑戦済み) は、開いた時とタブに戻った時に ① 端末の控えを読み直し (挑戦を始める前から開いていた別のタブも) ② それでも控えが無い・終わっていない時は `POST /daily/mine` で自分の行を聞き、行が終わっていれば (提出・諦め) 控えをその行で埋める = 別のタブ・別の端末・別のブラウザで挑戦した日も「挑戦済み」。行が終わっていない (別の端末で挑戦中) 時は押すとサーバーが同じ挑戦を返す。**控えを書く時は保存の側を読んでから書く**: 保存の側にあってこちらに無い挑戦・投稿と、同じ挑戦の終わった印を拾ってから書く (別のタブが書いた物を古い控えで消さない)。わざと捨てた控え (サーバーに行が無い・開発のリセット) は拾い直さない。古いサーバー (`try` を返さない) では ① だけ効く。1 日 1 回の守りはサーバー (`/daily/start` は行があれば同じ行を返す・提出は 1 回) にある。作りは `daily-api.ts` の `save`・`syncTodayTry`・`DailyHero`・サーバー `dailyMine`。 — 有効 / オーナー 11-15「本番同じブラウザで俺の記録表示されてるのに始めるボタンになってるよ」
