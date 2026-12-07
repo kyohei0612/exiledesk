@@ -17,7 +17,7 @@ import { isClashBox } from "./tree-ess-clash"; import { isLowTierNet } from "./t
 const netBox = (b: Parameters<typeof isClashBox>[0]): boolean => isClashBox(b) || isLowTierNet(b);
 import { OUT_END } from "./tree-box-table";
 import { annulBackOn, ownAnnulOut } from "./tree-last-one";
-import { flag, type Flag } from "../../../web/release-flags"; import { markOf } from "./tree-ele-mark";
+import { flag } from "../../../web/release-flags"; import { markOf } from "./tree-ele-mark";
 
 const RESTART = "restart";
 /** 作った順 (箱の id は b<番号>、始まりが先) */
@@ -280,7 +280,7 @@ export function liftToShallow(doc: TreeDoc, judge: () => Judge): boolean {
  * 前は雷の枝の「雷耐性を残す」カオスが冒涜の火耐性の箱 (17 段目 b141) にあり、雷の枝から来た人だけ雷耐性を残す物に数え、結果の鍵がずれて b170 で止まった (要望 e738844b)。外したら true
  */
 function keepToBox(doc: TreeDoc, j: Judge): boolean {
-  if (!flag("liftKeepTo" as Flag)) return false;
+  if (!flag("liftKeepTo")) return false;
   let changed = false;
   for (const b of Object.values(doc.boxes)) {
     const k = b.hand?.keep;

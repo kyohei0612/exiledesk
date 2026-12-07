@@ -11,7 +11,7 @@ import { SLOTS, type GenAim } from "./daily-gen";
 import type { TopicQuality } from "./daily-quality";
 import { awardsOf, shownAward, type Award, type DayResult } from "./daily-titles";
 import { byScore, rankCmp, squaredDay, zeroRanked } from "./daily-score";
-import { DEV_BUILD } from "../../web/release-flags";
+import { DEV_BUILD, flag } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
 import { slimTries } from "./daily-slim";
 import { RECIPE_MAX, recipeBytes, recipeKb, type RecipeLarge } from "./daily-recipe-size";
@@ -76,7 +76,7 @@ function loadLocal(): Local {
 }
 /** わざと捨てた挑戦の控え (サーバーに行が無い = 置き場のリセット等)。save で保存の側から拾い直さない */
 const dropped = new Set<string>();
-let wiped = false;
+let wiped = false, nickDropped = false; // nickDropped = 名前をわざと消した (合言葉が通らない、D-51b)。save で保存の側の名前を拾い直さない
 /**
  * 控えを書く。前は画面の控えを丸ごと書き戻したので、挑戦を始める前から開いていた別のタブが一覧を移る (refreshDaily)・称号を数え直すたびに、
  * ほかのタブが書いた今日の挑戦と投稿を古い控えで消していた (11-15 オーナー「俺の記録表示されてるのに始めるボタンになってるよ」→「別タブだったかも、読み直しても始めるのままだった」、D-56b)。
@@ -98,6 +98,7 @@ export function save(): void {
       else if (cur.startedAt === s.startedAt && s.ended && !cur.ended) raw.tries2![id] = { ...cur, ...s, ...(cur.tree && !s.tree ? { tree: cur.tree } : {}) };
     }
     for (const b of st?.box ?? []) if (!raw.box.some((x) => x.id === b.id)) raw.box.push(b);
+    if (flag("dailyNickKeep") && !raw.nick && st?.nick && !nickDropped) raw.nick = st.nick; // 名前も拾う (D-52、要望 fb-5a910915): 名前を決める前から開いていた古いタブが後で書くと、別のタブで決めた名前を消していた
     // 大きい中身 (相場の写し・木) は続けている挑戦の 1 枠だけ。終わった前の日の挑戦は成績だけの行で書く (D-32c、daily-slim。画面の控えは触らない)
     const text = JSON.stringify({ ...raw, tries: slimTries(raw.tries, todayId(), TIME_LIMIT_MS).tries, ...(raw.tries2 ? { tries2: slimTries(raw.tries2, todayId(), TIME_LIMIT_MS).tries } : {}) });
     try { localStorage.setItem(KEY, text); } catch {
@@ -222,7 +223,7 @@ export async function startTry(id: string): Promise<DailyTry | StartError> {
   const r = await call<(DailyTry & { error?: undefined }) | { error: string }>("/daily/start", { ...a, id, ...(course ? { course } : {}) });
   if (!r) return "net";
   // 合言葉が通らない = サーバーにこの名前が無い (置き場を作り直した等)。端末の名前を消してその場で決め直してもらう (D-51b)。選んだコースは決め直した後の送り直しに残す
-  if (r.error === "nick") { delete daily.local.nick; save(); return "nick"; }
+  if (r.error === "nick") { delete daily.local.nick; nickDropped = true; save(); return "nick"; }
   dropPick();
   if (r.error !== undefined) return r.error === "closed" ? "closed" : "notToday";
   return keepStarted(id, r as DailyTry);
@@ -530,7 +531,7 @@ export async function createNick(name: string): Promise<DailyNick | NickError> {
   const r = await call<DailyNick | { error: NickError }>("/daily/nick", { name });
   if (!r) return "net";
   if ("error" in r) return r.error;
-  daily.local.nick = r;
+  daily.local.nick = r; nickDropped = false;
   save();
   return r;
 }

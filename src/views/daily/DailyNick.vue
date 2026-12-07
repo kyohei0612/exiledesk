@@ -6,6 +6,7 @@
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
+import { flag } from "../../web/release-flags";
 import { createNick, NICK_WIDTH_MAX, nickWidth, type DailyNick, type NickError } from "./daily-api";
 
 
@@ -41,6 +42,7 @@ async function decide(): Promise<void> {
   <ModalShell :open="true" :title="tr('ニックネーム', 'Nickname')" width="w-[440px] max-w-[94vw]" @close="emit('close')">
     <div data-daily-nick class="flex flex-col gap-3 p-4 text-[14px]">
       <p>{{ tr("順位に載る名前を決める。このブラウザでずっと同じ名前で遊べて、同じ名前の人は出ない。", "Choose the name shown on the rankings. It stays yours in this browser and no one else can take it.") }}</p>
+      <p v-if="flag('dailyNickKeep')" data-daily-nick-where class="text-[13px] text-[var(--exile-color-text-secondary)]">{{ tr("名前はブラウザごとに覚えます。ホーム画面に置いたアプリとブラウザ、www の有る無しなど開き方が違うと別になり、前の名前は前に遊んだ開き方の方に残っています。", "Your name is saved per browser. A home-screen app and the browser, or the address with and without www, are kept apart; an earlier name stays where you played before.") }}</p>
       <input v-model="name" data-daily-nick-name type="text" :maxlength="NICK_WIDTH_MAX + 4" spellcheck="false" autocomplete="off" class="daily-input" :aria-label="tr('ニックネーム', 'Nickname')" :placeholder="tr('ニックネーム', 'Nickname')" @input="fail = null" @keydown.enter.prevent="decide" />
       <p v-if="why" data-daily-nick-why class="text-[13px] text-[var(--exile-color-signal-down)]">{{ why }}</p>
       <div class="flex items-center justify-end gap-2">
