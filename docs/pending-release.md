@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュの木の手を置く速さ (後でやる 22、スイッチ splitByKind・outsByCard。オーナー 12-07「直して出して」、デイリーで完成・最終チェック・提出まで通った) | a9d64f64f・044ec7fde・03f940fd2 (表 a412aa9e9・022f6cf03) | シミュレーターのツリーで、偉大なる高貴なお告げなどを置いた時の組み直しを大幅に速くしました (箱と割合は今までと同じ) | Placing currency in the Simulator tree (e.g. with Omen of Greater Exaltation) now rebuilds the tree much faster (boxes and odds are unchanged) |
+| パーフェクトエッセンス・合金の箱分け (後でやる 24、スイッチ swapSide。オーナー 12-07「直して出して」) | 4d465ef39 | シミュレーターのツリーで、パーフェクトエッセンス・合金がプレとサフィのどちらの MOD を消すかで結果が変わる時に、箱を分けるようにしました (最終チェックで止まっていた形を直しました) | In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
