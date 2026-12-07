@@ -17,7 +17,7 @@ import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
-import { aimedOfSample, lightKept, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way";
+import { aimedOfSample, lightKept, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way"; import { swapOnlyKey, swapSideOn, swapSideParts } from "./tree-swap-side";
 import { carryEleNos } from "./tree-miss"; import { kindCards, kindReps } from "./tree-outs-kind";
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
@@ -96,6 +96,7 @@ function stayKeyed(doc: TreeDoc, b: TreeBox, oc: Outcome, k: string | undefined)
  * 付けるのは候補だけ: 洗い出し (possibleOutsOf) は同じ狙いで 2 通り以上の時だけ残し、回す時 (plainOutcomeOf) は同じ鍵の当たりの箱がある時だけ使う
  */
 function hitSideOf<T extends { out: OutKind; hits: readonly Aim[]; junkKey?: string }>(oc: T, before: StageItem, after: StageItem): T {
+  if (oc.out === "hit" && oc.hits.length && swapOnlyKey(oc.junkKey) && swapSideOn()) return { ...oc, junkKey: joinKeys(oc.junkKey, sideKeyOf(before, after)) }; // (スイッチ swapSide、box E7) 入れ替える手の当たり (e:) も側で
   return oc.out === "hit" && oc.hits.length && !oc.junkKey ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
 }
 /** 側の鍵だけの鍵 (S-65 の s:、ほかの鍵が並ばない) */
@@ -455,10 +456,12 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   // 名前の印の MOD が消えた鍵 (n:) は、同じ種類・同じ残りの鍵で消えなかった結果も並ぶ時だけ残す (1 通りなら外して今の箱のまま = 保存した木の決めを崩さない、S-65b2)
   const bare = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutNamed(e).junkKey ?? ""}`;
   // 当たりの側の鍵 (S-65e) は、同じ狙い (MOD と段) で 2 通り以上の時だけ残す (1 通り = 付く側で形が決まる手は今の箱・保存の札のまま)
-  const hitTag = (e: BoxOut): string => `${e.aim?.modId ?? ""}/${e.aim?.tier ?? ""}`;
+  // (スイッチ swapSide) 入れ替わりの鍵 + 側の鍵 (e:…;s:) も、同じ狙い・同じ入れ替わりの鍵で 2 通り以上の時だけ側の鍵を残す
+  const sw = (e: BoxOut): [string, string] | null => (e.out === "hit" ? swapSideParts(noHitWay(e.junkKey)) : null);
+  const hitTag = (e: BoxOut): string => `${e.aim?.modId ?? ""}/${e.aim?.tier ?? ""}${sw(e) ? `/${sw(e)![0]}` : ""}`, sided1 = (e: BoxOut): boolean => e.out === "hit" && (PURE_SIDE.test(noHitWay(e.junkKey) ?? "") || !!sw(e));
   const hitSides = new Map<string, Set<string>>(); pruneHitWays(found); // (S-60e2 ②) 付き方が 1 通りの当たりは付き方の鍵を外す
-  for (const e of found.values()) if (e.out === "hit" && PURE_SIDE.test(noHitWay(e.junkKey) ?? "")) hitSides.set(hitTag(e), (hitSides.get(hitTag(e)) ?? new Set()).add(noHitWay(e.junkKey)!));
-  const list0 = [...found.values()].map((e): BoxOut => { if (e.out !== "hit" || !PURE_SIDE.test(noHitWay(e.junkKey) ?? "") || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e, w = hitWayOf(_k); return w ? { ...rest, junkKey: w } : rest; });
+  for (const e of found.values()) if (sided1(e)) hitSides.set(hitTag(e), (hitSides.get(hitTag(e)) ?? new Set()).add(noHitWay(e.junkKey)!));
+  const list0 = [...found.values()].map((e): BoxOut => { if (!sided1(e) || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e, w = hitWayOf(_k), s = sw(e)?.[0]; const k = joinKeys(s, w); return k ? { ...rest, junkKey: k } : rest; });
   // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えたの鍵 (ek:) も、同じ種類・同じほかの鍵で両方並ぶ時だけ残す (1 通りなら外して今の箱のまま)
   const noEk = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutClashStay(e.junkKey) ?? ""}`;
   const list1a = list0.map((e): BoxOut => { if (!clashStayOf(e.junkKey) || list0.some((x) => x.junkKey !== e.junkKey && noEk(x) === noEk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutClashStay(_k); return k ? { ...rest, junkKey: k } : rest; });

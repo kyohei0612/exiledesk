@@ -26,7 +26,7 @@ import { dropAnyFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { refillWhittleOuts } from "./tree-whittle-refill";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle"; import { baitSavedKey } from "../../../services/simulator/tree/tree-sure-gone";
-import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
+import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join"; import { swapSideBare } from "../../../services/simulator/tree/tree-swap-side";
 import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、recipe E13) */
@@ -376,6 +376,9 @@ function savedKeyOf(at: string, tail: string, onPath: ReadonlySet<string>, exact
   const sibOfNew = (k: string): boolean => exact.has(k) && k !== at + tail && strippedTags(tail, k.slice(at.length)).every((x) => knownTag(onPath, x));
   const hit = tries.find((k, i) => onPath.has(k) && (i < 6 || !exact.has(k) || lvSibs.includes(k)) && !((i === 2 || i === 4) && sibOfNew(k)));
   if (hit) return hit;
+  // (スイッチ swapSide、box E7) 入れ替える手の当たりの側の鍵 (`[e:j;s:0|0]`) の無い前の保存の札 `[e:j]` は、側で分かれた箱の全部へ (側の鍵の無い前の札と同じ読み方)
+  const ssb = swapSideBare(tail);
+  if (ssb && onPath.has(at + ssb) && !exact.has(at + ssb)) return at + ssb;
   // (スイッチ sureGone、hand C2) 餌を消す手の前の「狙いが消えた」の札は、今の当たり (付いた狙い g:) / 外れの箱の決めとして読む
   const bait = baitSavedKey(at, tail, onPath, exact);
   if (bait) return bait;
