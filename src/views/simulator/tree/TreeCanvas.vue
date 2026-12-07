@@ -195,7 +195,7 @@ const HEAD_TAG = 14;
   <!-- 面の外枠 (段の札と描き面。置き場の v-show はこの外の枠に掛ける)。段の札の列は木の面 (点々の地) の左端に重ねる (11-11 オーナー、前は置き場) -->
   <div ref="root" data-tree-surface :data-tree-lod="lod" class="contents">
   <TreeLaneTags v-if="!t.needBase.value" inside :style="{ zoom: 1 / pageZ }" :lanes="lanes" :ty="v.flow.viewport.value.y" :k="v.flow.viewport.value.zoom" />
-  <TreeColTags v-if="!t.needBase.value && flag('treeCols')" :style="{ zoom: 1 / pageZ }" :xs="(shown as Box[]).map((b) => posOf(b).x)" :tx="v.flow.viewport.value.x" :k="v.flow.viewport.value.zoom" :left="laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)" /><!-- 列の札 (横軸の座標、layout H4) -->
+  <TreeColTags v-if="!t.needBase.value && flag('treeCols')" :style="{ zoom: 1 / pageZ }" :boxes="(shown as Box[]).map((b) => ({ ...posOf(b), h: bodyH(b.id) }))" :tx="v.flow.viewport.value.x" :ty="v.flow.viewport.value.y" :h="v.flow.dimensions.value.height" :k="v.flow.viewport.value.zoom" :left="laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)" /><!-- 列の札 (横軸の座標、layout H4) -->
   <component :is="'style'" v-if="spot">{{ spot.css }}</component>
   <!-- (S-28h ③) 引き戸で滑っている間だけ隠す箱・線・手の札 -->
   <component :is="'style'" v-if="slideCss">{{ slideCss }}</component>
