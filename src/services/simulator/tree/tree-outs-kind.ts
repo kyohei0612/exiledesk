@@ -11,10 +11,10 @@
  */
 import { ANY_ELE_FAMILIES, unrevealedOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import type { StepOutcome } from "../sim-engine/outcomes";
-import { flag } from "../../../web/release-flags";
+import { flag, type Flag } from "../../../web/release-flags";
 import { modHits } from "./tree-hit";
 import { missAims } from "./tree-miss";
-import type { Aim, Hand, TreeDoc } from "./tree-model";
+import { boxAims, type Aim, type Hand, type TreeDoc } from "./tree-model";
 import { isWhittleHand, lvPart } from "./tree-whittle";
 import { clashStayKey } from "./tree-ess-clash";
 import { lowTierStayKey } from "./tree-low-tier";
@@ -28,16 +28,54 @@ export const setOutsByKindOff = (off: boolean): void => { forcedOff = off; };
 
 /** まとめてよい木か (削減の手・削減の枠が無い) */
 const noWhittle = (doc: TreeDoc): boolean => Object.values(doc.boxes).every((b) => !isWhittleHand(b.hand) && !lvPart(b.junkKey));
+/**
+ * (スイッチ splitByKind、A9d) まとめてよい箱か: 外れの MOD レベルを見るのは、削減の枠 (鍵 l:) の箱そのものと、子に枠のある箱 (結果を枠へ分ける tree-outcome の lvKeyed) だけ。
+ * 木に削減があっても、ほかの箱はまとめる (前は木に削減が 1 つでもあると全部の箱を 1 本ずつ仕分けた)
+ */
+const noLvBox = (doc: TreeDoc, boxId: string): boolean => { const b = doc.boxes[boxId]; return !!b && !lvPart(b.junkKey) && b.outs.every((id) => !lvPart(doc.boxes[id]?.junkKey)); };
 
 /**
  * 出うる結果 outs のうち、箱の種類を決める物が違う代表だけ (並びは元のまま)。まとめない時は null = 呼ぶ側が全部を仕分ける。
  * aims・extra = 呼ぶ側が当たりに数える札 (木の狙い・手の ☑)
  */
 export function kindReps(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, outs: readonly StepOutcome[], aims: readonly Aim[], extra: readonly Aim[]): StepOutcome[] | null {
-  if (forcedOff || !flag("outsByKind") || outs.length < KIND_MIN) return null;
+  if (forcedOff || !flag("outsByKind")) return null;
+  const key = kindKeyFn(data, doc, boxId, h, it, outs.map((o) => o.item), aims, extra);
+  if (!key) return null;
+  const seen = new Set<string>(), reps: StepOutcome[] = [];
+  for (const o of outs) {
+    const k = key(o.item);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    reps.push(o);
+  }
+  return reps;
+}
+/**
+ * (スイッチ splitByKind、sim-rules-hand A9d・後でやる 22) 配置の枝分け (tree-frame の splitRaw) の行き先を、kindReps と同じ札でまとめる:
+ * 同じ札の行き先は割合を足して 1 本にし、代表は一番重い (同じなら先の) 品。前は偉大なる高貴の 5,808 本を 1 本ずつ箱へ仕分けていた。
+ * 札は箱の種類を決める物なので、行き先の箱と箱ごとの割合は変わらない (変わるのは代表の品 = 箱の見本、オーナー OK)。まとめない時は渡した物のまま
+ */
+export function kindMerged<T extends { p: number; item: StageItem }>(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, rs: readonly T[], aims: readonly Aim[]): readonly T[] {
+  if (forcedOff || !flag("splitByKind" as Flag)) return rs;
+  // 当たりに数える札 = 木の狙い + 子の当たりの箱の札 (結果の分け boxOutcomeOf の当たりの札と同じ所から。多めに入れるほど細かく分かれるだけ)
+  const extra = (doc.boxes[boxId]?.outs ?? []).flatMap((id) => { const c = doc.boxes[id]; return c?.out === "hit" ? boxAims(c) : []; });
+  const key = kindKeyFn(data, doc, boxId, h, it, rs.map((r) => r.item), aims, extra);
+  if (!key) return rs;
+  const by = new Map<string, { rep: T; top: number; p: number }>();
+  for (const r of rs) {
+    const k = key(r.item), g = by.get(k);
+    if (!g) by.set(k, { rep: r, top: r.p, p: r.p });
+    else { g.p += r.p; if (r.p > g.top) { g.rep = r; g.top = r.p; } }
+  }
+  return [...by.values()].map((g) => ({ ...g.rep, p: g.p }));
+}
+/** 打った後の品の札の鍵 (打つ前からある MOD は場所の番号、新しい MOD は側・印・系統・当たり方)。まとめない時 (少ない・未発現・削減・塞ぐ MOD・低ティアの箱) は null */
+function kindKeyFn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, items: readonly StageItem[], aims: readonly Aim[], extra: readonly Aim[]): ((after: StageItem) => string) | null {
+  if (items.length < KIND_MIN) return null;
   const b = doc.boxes[boxId];
-  if (!b || isWhittleHand(h) || !noWhittle(doc)) return null;
-  if (outs.some((o) => unrevealedOf(o.item))) return null;
+  if (!b || isWhittleHand(h) || !(flag("splitByKind" as Flag) ? noLvBox(doc, boxId) : noWhittle(doc))) return null;
+  if (items.some((o) => unrevealedOf(o))) return null;
   if (clashStayKey(data, doc, b, it, it) !== undefined || lowTierStayKey(data, doc, b, it, it) !== undefined) return null;
   const x = missAims(data, [...aims, ...extra, ...(doc.memoAims ?? []), ...(keptAimsOf(data, doc, h) ?? [])]);
   const before = [...it.prefixes, ...it.suffixes];
@@ -59,12 +97,6 @@ export function kindReps(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, 
     memo.set(m, s);
     return s;
   };
-  const seen = new Set<string>(), reps: StepOutcome[] = [];
-  for (const o of outs) {
-    const k = `${[...o.item.prefixes, ...o.item.suffixes].map(tagOf).join(",")}#${o.removed.map(tagOf).join(",")}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    reps.push(o);
-  }
-  return reps;
+  // 消えた MOD は打つ前の番号の抜けで分かる (打つ前からある MOD は番号の札なので、並びに無い番号 = 消えた)
+  return (after) => [...after.prefixes, ...after.suffixes].map(tagOf).join(",");
 }

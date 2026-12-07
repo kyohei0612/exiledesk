@@ -10,7 +10,7 @@ import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, un
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
 import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
-import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsShared } from "./tree-step-memo";
+import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsShared } from "./tree-step-memo"; import { kindMerged } from "./tree-outs-kind";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
 import { engineOmens, isCatalyst } from "./tree-hands";
@@ -137,7 +137,7 @@ function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageIte
   const kidOuts = noMarkFrac(doc, b.hand) ? sureFracOuts(data, doc, fi, b.hand!, fracKidAims(doc, b.id)) : null, sure = kidOuts ? null : sureFracOn(doc, b.hand) ? sureFracture(data, doc, fi, b.hand!) : null;
   // 削減の差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る・回す時と同じ)
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (box G3)
-  const rs = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined);
+  const rs0 = kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined), rs = rs0 === "tooMany" || kidOuts?.length || sure ? rs0 : kindMerged(data, doc, b.id, b.hand!, fi, rs0, aims); // (hand A9d、スイッチ splitByKind) 同じ札の行き先は割合を足して 1 本で仕分ける
   if (rs === "tooMany") return rs; else for (const r of rs) { carryEleNos(data, doc, f.item, r.item); if ((kidOuts?.length || sure) && r.item !== fi) carryFloors(data, fi, r.item, null, b.hand!.currency); } // 確定フラクチャーの枝も下限・上限を持ち回る (S-65b・S-65c ②b) // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
   let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }))); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (run F11 ③)
   let noHit = false;
