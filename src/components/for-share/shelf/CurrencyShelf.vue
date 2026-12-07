@@ -23,6 +23,7 @@ import { useShelf } from "../../../state/for-share/shelf-context";
 import { bonesFor, CRAFT_RUNE_KEYS, essenceShelf, nameOfKey, OMEN_GROUPS, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
 import { TIER } from "../../../state/for-share/tier-word";
+import { flag } from "../../../web/release-flags";
 import { isPhoneShape } from "../../../utils/phone-shape";
 
 const emit = defineEmits<{ hold: [key: string] }>();
@@ -187,6 +188,28 @@ const shelfWhy = computed(() => {
     ...(hasSockets.value ? line(tr("ルーン", "Runes"), runes.value.flatMap((g) => g.keys)) : []),
   ];
 });
+/**
+ * 対象は合うのに打てないエッセンス・合金の種類 (スイッチ shelfFamWhy、U-13)。使用可能から黙って消さず、エッセンスの節の後ろに灰色 + 理由で残す。
+ * 合金は段が 1 つなので、種類ごと消えると理由の出る所が無かった (要望 fb-db323e44)。対象の合わない段 (マジックのパーフェクトなど) だけの種類は出さない。
+ * エッセンスが 1 つも打てない時は出さず、今の 1 行 (shelfWhy) に任せる (コラプトなどで灰色が並ぶだけになる)
+ */
+const essBlocked = computed((): { id: string; k: string; reason: string }[] => {
+  if (!flag("shelfFamWhy")) return [];
+  void craftStage.omens.value;
+  const why = (k: string): string | null => (craftStage.usableBare ?? craftStage.usable)(k);
+  const out: { id: string; k: string; reason: string }[] = [];
+  let anyOk = false;
+  for (const g of essences.value) {
+    const ks = g.keys.filter((k) => !craftStage.hidden?.(k));
+    if (ks.some((k) => !why(k))) { anyOk = true; continue; }
+    const fit = ks.filter(fitsItem);
+    if (!fit.length) continue;
+    const count = new Map<string, number>();
+    for (const k of fit) { const r = why(k)!; count.set(r, (count.get(r) ?? 0) + 1); }
+    out.push({ id: g.kind, k: fit[fit.length - 1]!, reason: [...count].sort((a, b) => b[1] - a[1])[0]![0] });
+  }
+  return anyOk ? out : [];
+});
 /** クラフトに関わらない物の 4 つの節 (ルーン・遺産・ソウルコア・アイドル) */
 const otherSecs = computed(() => {
   const all = otherRunes.value;
@@ -307,6 +330,13 @@ const TABS = computed(() => (!props.full ? [] : [
                 <ShelfButton :k="groupRep(id)" :label="nameOf(groupRep(id))" :corner="tr(`全 ${groupKeys(id).length} ${TIER}`, `${groupKeys(id).length} tiers`)" />
               </span>
               <ShelfButton v-else :k="groupKeys(id)[0] ?? id" @pick="emit('hold', $event)" />
+            </template>
+            <!-- 対象は合うのに打てない種類は灰色 + 理由 (押しても持たない。スイッチ shelfFamWhy、U-13) -->
+            <template v-if="sec.kind === 'essence-families'">
+              <div v-for="b in essBlocked" :key="'x' + b.id" data-shelf-blocked class="flex w-[80px] flex-col items-center vo:w-[calc(25vw-1.6rem)] vo:min-w-[60px]">
+                <ShelfButton :k="b.k" class="cursor-not-allowed" />
+                <span class="mt-0.5 block w-full text-center text-[9.5px] leading-tight text-rose-300/90 vo:text-[10px]">{{ tr("・", "· ") }}{{ b.reason }}</span>
+              </div>
             </template>
           </template>
           <template v-else>
