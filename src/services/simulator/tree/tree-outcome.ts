@@ -22,7 +22,7 @@ import { carryEleNos } from "./tree-miss"; import { kindCards, kindReps } from "
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
-import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashOutcomeOf, clashStayKey, clashStayOf, withoutClashStay } from "./tree-ess-clash";
+import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashHitOf, clashHitOn, clashOutcomeOf, clashStayKey, clashStayOf, clashStayPart, withClashStay, withoutClashStay } from "./tree-ess-clash";
 import { lowTierStayKey, lowTierStayOf, withoutLowTierStay } from "./tree-low-tier"; import { markedWithoutBait, sureGoneBait, withoutBait } from "./tree-sure-gone"; import { itemKeyOf } from "./tree-sample-key"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo";
 
 /**
@@ -76,9 +76,11 @@ function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: Stage
   const [oc0, hw] = splitHitWay(handOutcome(data, doc, b.hand, own, got, before, after, aims0, aimed)); // 当たりの付き方の鍵 (S-60e2 ②) は最後に、同じ鍵の当たりの箱がある時だけ
   // 当たりの側の鍵 (S-65e) も、同じ鍵の当たりの箱がある時だけ (無ければ今どおり狙いの合う当たりの箱へ = 前の木・1 通りの当たりは変わらない)。
   // 箱の鍵は削減の手前の枠 (l:) を外して比べる (側の箱の下に枠ができると鍵が「s:0|1;l:lo」になり、完全一致では見つからず s: を外していた。レビュワー 2 の H-1)
-  const hs = hitSideOf(oc0, before, after), oc = hs !== oc0 && b.outs.some((id) => doc.boxes[id]?.out === "hit" && noHitWay(stripLv(doc.boxes[id]?.junkKey)) === hs.junkKey) ? hs : oc0;
+  const hs = hitSideOf(oc0, before, after), oc = hs !== oc0 && b.outs.some((id) => doc.boxes[id]?.out === "hit" && withoutClashStay(noHitWay(stripLv(doc.boxes[id]?.junkKey))) === hs.junkKey) ? hs : oc0; // ek: (スイッチ clashHit) も外して比べる
   // 名前の印の MOD が消えた鍵 (n:) は、同じ鍵の結果の箱がある時だけ (S-65b2。無い = その形では 1 通りなので鍵を外した箱へ)
-  return clashStayed(data, doc, b, attachHitWay(data, doc, b, namedGoneOf(oc.junkKey) && !b.outs.some((id) => doc.boxes[id]?.junkKey === oc.junkKey) ? withoutNamed(oc) : oc, hw), before, after);
+  const nb = namedGoneOf(oc.junkKey) && !b.outs.some((id) => doc.boxes[id]?.junkKey === oc.junkKey) ? withoutNamed(oc) : oc;
+  // (スイッチ clashHit、G8) 当たりも塞ぐ MOD が残る / 消えたの鍵 (ek:) の箱があればそこへ (付き方の鍵の前)
+  return clashStayed(data, doc, b, clashHitOf(data, doc, b, nb, hw, before, after, (x, w) => attachHitWay(data, doc, b, x, w)) ?? attachHitWay(data, doc, b, nb, hw), before, after);
 }
 /** (S-33e2 ⑧) 「打てない」の道の手の結果に塞ぐ MOD が残る / 消えたの鍵 (ek:、tree-ess-clash の clashStayKey) を、同じ鍵の結果の箱がある時だけ足す (無い = 1 通りなので今の箱) */
 function clashStayed(data: PatchData, doc: TreeDoc, b: TreeBox, oc0: Outcome, before: StageItem, after: StageItem): Outcome {
@@ -434,7 +436,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       // 結果の分けは回す時と同じ handOutcome (当たりの札・付いた狙いの札 = 棚の当たりの候補 extra)
       for (const o of reps ?? outs) {
         const oc0 = sideThenWay(handOutcome(data, doc, h, extra, extra, it, o.item, aims, aimed), (x) => hitSideOf(x, it, o.item)); // 側の鍵 (S-65e) は付き方の鍵 (S-60e2 ②) を外して見る
-        const stay = oc0.out !== "hit" && oc0.out !== "blocked" && doc.boxes[boxId], ek = stay ? joinKeys(clashStayKey(data, doc, doc.boxes[boxId]!, it, o.item), lowTierStayKey(data, doc, doc.boxes[boxId]!, it, o.item)) : undefined, oc = ek ? { ...oc0, junkKey: joinKeys(oc0.junkKey, ek) } : oc0; // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えた・(S-33g ⑨) 低ティア MOD が残る / 消えた
+        const hit = oc0.out === "hit", stay = (!hit || clashHitOn()) && oc0.out !== "blocked" && doc.boxes[boxId], ek = stay ? joinKeys(clashStayKey(data, doc, doc.boxes[boxId]!, it, o.item), hit ? undefined : lowTierStayKey(data, doc, doc.boxes[boxId]!, it, o.item)) : undefined, oc = withClashStay(oc0, ek); // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えた・(S-33g ⑨) 低ティア MOD が残る / 消えた
         // ☑ の狙いが 2 つ以上同時に付く結果も箱にする (「2 つとも付いた」、鍵 a:、hand C8。前は null で手の種類の箱に戻り、2 つとも付いた箱が出なかった)
         const e = boxOutOf(freeSide ? splitHitWay(oc)[0] : oc, freeSide); // 狙い無しの手の当たりは「打った後」= 当たりの付き方の鍵 (S-60e2 ②) は付けない
         // 同じ中身の結果は 1 つの箱 (増強の 2 つの枝の同じ中身も 1 つに、hand-table A2)
@@ -455,13 +457,13 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   // (フラクチャーの手はここへ来ない = 上で当たりだけ返す。外れは箱にせず費用で数える、S-41b・H3)
   // 名前の印の MOD が消えた鍵 (n:) は、同じ種類・同じ残りの鍵で消えなかった結果も並ぶ時だけ残す (1 通りなら外して今の箱のまま = 保存した木の決めを崩さない、S-65b2)
   const bare = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutNamed(e).junkKey ?? ""}`;
-  // 当たりの側の鍵 (S-65e) は、同じ狙い (MOD と段) で 2 通り以上の時だけ残す (1 通り = 付く側で形が決まる手は今の箱・保存の札のまま)
+  // 当たりの側の鍵 (S-65e) は、同じ狙い (MOD と段) で 2 通り以上の時だけ残す (1 通り = 付く側で形が決まる手は今の箱・保存の札のまま)。ek: (スイッチ clashHit) は外して見て、残す時は戻す
   // (スイッチ swapSide) 入れ替わりの鍵 + 側の鍵 (e:…;s:) も、同じ狙い・同じ入れ替わりの鍵で 2 通り以上の時だけ側の鍵を残す
-  const sw = (e: BoxOut): [string, string] | null => (e.out === "hit" ? swapSideParts(noHitWay(e.junkKey)) : null);
-  const hitTag = (e: BoxOut): string => `${e.aim?.modId ?? ""}/${e.aim?.tier ?? ""}${sw(e) ? `/${sw(e)![0]}` : ""}`, sided1 = (e: BoxOut): boolean => e.out === "hit" && (PURE_SIDE.test(noHitWay(e.junkKey) ?? "") || !!sw(e));
+  const nk = (k: string | undefined): string | undefined => withoutClashStay(noHitWay(k)), sw = (e: BoxOut): [string, string] | null => (e.out === "hit" ? swapSideParts(nk(e.junkKey)) : null);
+  const hitTag = (e: BoxOut): string => `${e.aim?.modId ?? ""}/${e.aim?.tier ?? ""}${sw(e) ? `/${sw(e)![0]}` : ""}`, sided1 = (e: BoxOut): boolean => e.out === "hit" && (PURE_SIDE.test(nk(e.junkKey) ?? "") || !!sw(e));
   const hitSides = new Map<string, Set<string>>(); pruneHitWays(found); // (S-60e2 ②) 付き方が 1 通りの当たりは付き方の鍵を外す
-  for (const e of found.values()) if (sided1(e)) hitSides.set(hitTag(e), (hitSides.get(hitTag(e)) ?? new Set()).add(noHitWay(e.junkKey)!));
-  const list0 = [...found.values()].map((e): BoxOut => { if (!sided1(e) || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e, w = hitWayOf(_k), s = sw(e)?.[0]; const k = joinKeys(s, w); return k ? { ...rest, junkKey: k } : rest; });
+  for (const e of found.values()) if (sided1(e)) hitSides.set(hitTag(e), (hitSides.get(hitTag(e)) ?? new Set()).add(nk(e.junkKey)!));
+  const list0 = [...found.values()].map((e): BoxOut => { if (!sided1(e) || (hitSides.get(hitTag(e))?.size ?? 0) > 1) return e; const { junkKey: _k, ...rest } = e, w = hitWayOf(_k), s = sw(e)?.[0]; const k = joinKeys(joinKeys(s, clashStayPart(_k)), w); return k ? { ...rest, junkKey: k } : rest; });
   // (S-33e2 ⑧) 塞ぐ MOD が残る / 消えたの鍵 (ek:) も、同じ種類・同じほかの鍵で両方並ぶ時だけ残す (1 通りなら外して今の箱のまま)
   const noEk = (e: BoxOut): string => `${e.out}:${e.aim?.modId ?? ""}:${withoutClashStay(e.junkKey) ?? ""}`;
   const list1a = list0.map((e): BoxOut => { if (!clashStayOf(e.junkKey) || list0.some((x) => x.junkKey !== e.junkKey && noEk(x) === noEk(e))) return e; const { junkKey: _k, ...rest } = e, k = withoutClashStay(_k); return k ? { ...rest, junkKey: k } : rest; });

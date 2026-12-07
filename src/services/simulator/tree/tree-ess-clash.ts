@@ -6,7 +6,10 @@
  * 箱は手の決まっていない普通の未設定の箱 (予測不可に数えない、オーナー 12-01「未設定だね設定してもらお」)。人が手を置けば普通の箱
  */
 import type { PatchData, StageItem, StageMod } from "../../craft-stage/engine";
-import type { OutKind, TreeBox, TreeDoc } from "./tree-model";
+import { boxAims, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
+import { joinKeys, stripLv } from "./tree-whittle";
+import { wayPart, withoutWay } from "./tree-way-part";
+import { sameAim } from "./tree-hand-core";
 import { essenceHold } from "./tree-hit";
 import { isMissMod, missAims, type MissAims } from "./tree-miss";
 import { aimHeldOn } from "./tree-aim";
@@ -46,6 +49,34 @@ const EK = (p: string): boolean => p === "ek:0" || p === "ek:1";
 export const clashStayOf = (k: string | undefined): boolean => !!k && k.split(";").some(EK);
 /** 鍵から clashStayKey の部品を外す (無くなれば undefined) */
 export const withoutClashStay = (k: string | undefined): string | undefined => (k ? k.split(";").filter((p) => !EK(p)).join(";") || undefined : undefined);
+/** 鍵の clashStayKey の部品 (無ければ undefined) */
+export const clashStayPart = (k: string | undefined): string | undefined => k?.split(";").find(EK);
+/**
+ * (スイッチ clashHit、sim-rules-hand G8) 当たり (付いた狙い・打った後) の結果も ek: で分ける。12-07 猫ごたつさんの要望 (874893fb・c971f01f・cac7bb62): 当たりだけ鍵が無く、
+ * 塞ぐ MOD が残った人と消えた人が 1 箱に混ざり、代表しだいで残った人が本道へ ↩ して後の合金が打てない・消えた人の行き先が無く止まった。
+ * 鍵の並びは狙いの付いた当たりだけ付き方の鍵 (w:、tree-hit-way) の前 = w: はいつも最後。打った後 (札の空の当たり) は外れと同じく後ろへ
+ */
+export const clashHitOn = (): boolean => flag("clashHit" as Flag);
+type HitOc = { out: OutKind; hits: readonly Aim[]; junkKey?: string };
+/** 鍵 k に ek を足す (狙いの付いた当たりは付き方の鍵の前) */
+export function withClashStay<T extends HitOc>(oc: T, ek: string | undefined): T {
+  if (!ek) return oc;
+  const w = oc.out === "hit" && oc.hits.length ? wayPart(oc.junkKey) : undefined;
+  return { ...oc, junkKey: joinKeys(joinKeys(w ? withoutWay(oc.junkKey) : oc.junkKey, ek), w) };
+}
+/**
+ * 回す時 (tree-outcome の plainOutcomeOf): 当たりの人に ek を足し、付き方の鍵を attach で付けた鍵の当たり (打った後は打った後) の箱が同じ狙いである時だけその鍵。
+ * 無ければ null (= 今どおり。洗い出しが 1 通りで ek を外した箱・道の外)
+ */
+export function clashHitOf<T extends HitOc>(data: PatchData, doc: TreeDoc, b: TreeBox, oc: T, w: string | undefined, before: StageItem, after: StageItem, attach: (x: T, w: string | undefined) => T): T | null {
+  if (oc.out !== "hit" || !clashHitOn()) return null;
+  const ek = clashStayKey(data, doc, b, before, after);
+  if (!ek) return null;
+  const r = attach(withClashStay(oc, ek), w), k = stripLv(r.junkKey);
+  return b.outs.some((id) => { const c = doc.boxes[id]; return !!c && stripLv(c.junkKey) === k && (oc.hits.length ? c.out === "hit" && boxAims(c).some((x) => oc.hits.some((a) => sameAim(data, a, x))) : c.out === "any" || c.out === "hit"); }) ? r : null;
+}
+/** 組み直しの札 (tree-rebuild の savedKeyOf): ek の部品を外した札 (この直しより前の保存の当たりの決めを、残る / 消えたで分かれた箱の両方へ) */
+export const clashHitBare = (tail: string): string | null => (/[[;]ek:[01]/.test(tail) ? tail.replace(/;ek:[01]/, "").replace(/\[ek:[01];?/, "[").replace(/\[\]/, "") : null);
 /** エッセンス / 合金の箱 b の下の「打てない」の箱 (無ければ undefined) */
 export const clashNetOf = (doc: TreeDoc, b: TreeBox): string | undefined => (b.hand ? b.outs.find((id) => isClashBox(doc.boxes[id]) && clashEssOf(doc.boxes[id]!.junkKey) === b.hand!.currency) : undefined);
 /**
