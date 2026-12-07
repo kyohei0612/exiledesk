@@ -56,7 +56,7 @@ export const clashStayPart = (k: string | undefined): string | undefined => k?.s
  * 塞ぐ MOD が残った人と消えた人が 1 箱に混ざり、代表しだいで残った人が本道へ ↩ して後の合金が打てない・消えた人の行き先が無く止まった。
  * 鍵の並びは狙いの付いた当たりだけ付き方の鍵 (w:、tree-hit-way) の前 = w: はいつも最後。打った後 (札の空の当たり) は外れと同じく後ろへ
  */
-export const clashHitOn = (): boolean => flag("clashHit" as Flag);
+export const clashHitOn = (): boolean => flag("clashHit");
 type HitOc = { out: OutKind; hits: readonly Aim[]; junkKey?: string };
 /** 鍵 k に ek を足す (狙いの付いた当たりは付き方の鍵の前) */
 export function withClashStay<T extends HitOc>(oc: T, ek: string | undefined): T {

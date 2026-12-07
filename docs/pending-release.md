@@ -8,6 +8,9 @@
 |---|---|---|---|
 | シミュの木の手を置く速さ (後でやる 22、スイッチ splitByKind・outsByCard。オーナー 12-07「直して出して」、デイリーで完成・最終チェック・提出まで通った) | a9d64f64f・044ec7fde・03f940fd2 (表 a412aa9e9・022f6cf03) | シミュレーターのツリーで、偉大なる高貴なお告げなどを置いた時の組み直しを大幅に速くしました (箱と割合は今までと同じ) | Placing currency in the Simulator tree (e.g. with Omen of Greater Exaltation) now rebuilds the tree much faster (boxes and odds are unchanged) |
 | パーフェクトエッセンス・合金の箱分け (後でやる 24、スイッチ swapSide。オーナー 12-07「直して出して」) | 4d465ef39 | シミュレーターのツリーで、パーフェクトエッセンス・合金がプレとサフィのどちらの MOD を消すかで結果が変わる時に、箱を分けるようにしました (最終チェックで止まっていた形を直しました) | In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop) |
+| 22 の崩れの直し (↩ の戻りの札を残す・代表から来ない箱の見本、スイッチ splitByKind の中) と横軸の列の札 (スイッチ無し。オーナー 12-07「横軸ばぐってるから」) | 9e0ab0995・eae30a0ac | シミュレーターのツリーで、横軸の列の記号 (A・B・C…) が列の箱の真上に来るように直しました | In the Simulator tree, the column labels (A, B, C…) now line up directly above their boxes |
+| 猫ごたつさん 2 (打てない道の当たりも塞ぐ MOD の残り / 消えで箱を分ける、スイッチ clashHit。後でやる 25、オーナー 12-07「全修正で出していこうか」。止まり 6→0。件 1 = 874893fb は今の main で出ず原因は見つかっていない) | 948541a6b | シミュレーターのツリーで、エッセンス・合金の後に同じ系統の MOD が残る人と消える人が 1 つの箱に混ざり、100 人回しで止まることがあったのを直しました | In the Simulator tree, fixed a case where items that still had a blocking mod of the same group and items that didn't were mixed into one box, causing stops in the 100-run test |
+| 猫ごたつさん 3 (棚で打てないエッセンス・合金を灰色 + 理由で残す、スイッチ shelfFamWhy。後でやる 26、見た目はオーナー 12-07「おｋ」) | bfaeec146 | カレンシーの棚の「使用可能」で、同じ系統の MOD が付いていて打てないエッセンス・合金を消さずに灰色で残し、打てない理由を出すようにしました | In the currency shelf's "Usable" view, essences and alloys blocked by a mod of the same group now stay visible (greyed out) with the reason shown |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
