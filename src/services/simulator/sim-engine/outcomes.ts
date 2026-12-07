@@ -9,7 +9,7 @@
  * 発現 (候補から選ぶ = 確率ではなく選択)・数値だけ変わる手・品質・ルーンなどは null (revealOffers・applyCurrency を使う)。
  * 付く MOD の数値は段の下限 (S-202 ②。行き先の区別に数値は使わない)。
  */
-import type { PatchData } from "../../../vendor/poe2htc/engine/types";
+import type { Mod, PatchData } from "../../../vendor/poe2htc/engine/types";
 import { makeStageMod, replaced, room, SIDES, fractureCandidates, withMod, without } from "../../craft-stage/stage-core";
 import { infiniteChoices, isInfiniteEssence } from "../../craft-stage/apply-essence";
 import { dropForesight } from "../../craft-stage/apply-extra";
@@ -20,6 +20,7 @@ import { runPart, type PartCtx } from "../../craft-stage/spec/parts";
 import { drawsOtherworldly, specDrawsOtherworldly, unrevealedMod, unrevealedPlan } from "../../craft-stage/spec/parts-unrevealed";
 import { prepareEssence } from "../../craft-stage/spec/essence-specs";
 import type { Action } from "../../craft-stage/spec/types";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /**
  * 行き先 1 つ。p = この行き先になる割合 (全部の和が 1)。item = 打った後のアイテム。
@@ -27,8 +28,9 @@ import type { Action } from "../../craft-stage/spec/types";
  */
 export interface StepOutcome { p: number; item: StageItem; added: StageMod[]; removed: StageMod[]; void?: true }
 
-type Branch = { p: number; item: StageItem; added: StageMod[]; removed: StageMod[] };
-type Step = Array<{ p: number; item: StageItem; added: StageMod[]; removed: StageMod[] } | { p: number; void: true }> | "skip";
+/** top = 札まとめの道 (stepOutcomesByCard) だけ: まとめた中の一番重い 1 本の道の割合 (代表の品を選ぶ) */
+type Branch = { p: number; item: StageItem; added: StageMod[]; removed: StageMod[]; top?: number };
+type Step = Array<Branch | { p: number; void: true }> | "skip";
 type Remove = Extract<Action, { remove: unknown }>["remove"];
 type Add = Extract<Action, { add: unknown }>["add"];
 type AddUnrevealed = Extract<Action, { addUnrevealed: unknown }>["addUnrevealed"];
@@ -82,7 +84,8 @@ function removeStep(ctx: PartCtx, item: StageItem, a: Remove): Step {
 }
 
 /** parts.ts の add と同じ候補 (stage-core の addOne: お告げの側 ∩ 空きのある側、触媒の高貴の重み)。n 個付ける手は 1 つずつ枝分かれ */
-function addStep(ctx: PartCtx, item: StageItem, a: Add, last: boolean, merge?: (b: Branch) => string): Step {
+function addStep(ctx: PartCtx, item: StageItem, a: Add, last: boolean, merge?: (b: Branch) => string, cards?: CardCtx): Step {
+  if (cards) return addStepByCard(ctx, item, a, last, cards);
   if (a.emptyOk && !SIDES.some((s) => room(item, s, ctx.before))) return ok(item);
   const n = ctx.mods.addCount ?? a.n;
   const finish = (b: Branch): Branch => (ctx.mods.catalysing ? { ...b, item: spendCatalysing(b.item) } : b);
@@ -108,6 +111,49 @@ function addStep(ctx: PartCtx, item: StageItem, a: Add, last: boolean, merge?: (
   const all = [...done, ...states];
   const out: Exclude<Step, "skip"> = [];
   for (const b of all) {
+    if (b.added.length) out.push(finish(b));
+    else if (a.optional) out.push(b);
+    else return "skip";
+  }
+  return out;
+}
+
+/**
+ * 札まとめの道 (stepOutcomesByCard、スイッチ outsByCard) の add: 候補 (MOD・側・段・重み) を 1 本ずつ品にせず、重みを足してから品にする。
+ *   最後の部品の最後の 1 つ = 札ごとに重みの和 (代表は札の中の一番重い段)。
+ *   その後も付ける部品だけが続く 1 つ (偉大なる高貴の 1 つ目) = MOD・側・札ごと (次の候補は付いた MOD の系統と側で決まり、段に左右されない = stage-draw の candidates)。
+ *   その後に消す・ほかの部品が続く = 1 本ずつ (段で後の部品が変わりうる。今の手には無い)
+ */
+type CardCtx = { tag: (mod: Mod, side: StageSide, tier: number) => { sm: StageMod; c: string }; groupMods: boolean };
+function addStepByCard(ctx: PartCtx, item: StageItem, a: Add, last: boolean, cc: CardCtx): Step {
+  if (a.emptyOk && !SIDES.some((s) => room(item, s, ctx.before))) return ok(item);
+  const n = ctx.mods.addCount ?? a.n;
+  const finish = (b: Branch): Branch => (ctx.mods.catalysing ? { ...b, item: spendCatalysing(b.item) } : b);
+  let states: Branch[] = [{ p: 1, top: 1, item, added: [], removed: [] }];
+  const done: Branch[] = [];
+  for (let i = 0; i < n; i++) {
+    const final = last && i === n - 1, mods = final || cc.groupMods;
+    const next: Branch[] = [];
+    for (const s of states) {
+      const cs = addCandidatesOf(ctx.data, s.item, a, ctx.mods, ctx.before, item);
+      const total = cs.reduce((x, c) => x + c.w, 0);
+      if (!(total > 0)) { done.push(s); continue; }
+      const g = new Map<string, { w: number; top: number; sm: StageMod }>();
+      for (const c of cs) for (const t of c.tiers) {
+        const { sm, c: k0 } = cc.tag(c.mod, c.side, t.index);
+        const k = final ? k0 : mods ? `${c.mod.id}|${c.side}|${k0}` : `${c.mod.id}|${c.side}|${t.index}`;
+        const x = g.get(k);
+        if (!x) g.set(k, { w: t.w, top: t.w, sm });
+        else { x.w += t.w; if (t.w > x.top) { x.top = t.w; x.sm = sm; } }
+      }
+      // 品は札ごとに 1 つ (MOD の物は枝ごとに別にする = 1 本ずつの道と同じ)
+      for (const x of g.values()) { const sm = { ...x.sm }; next.push({ p: (s.p * x.w) / total, top: (s.top! * x.top) / total, item: withMod(s.item, sm), added: [...s.added, sm], removed: [] }); }
+      capped(next);
+    }
+    states = next;
+  }
+  const out: Exclude<Step, "skip"> = [];
+  for (const b of [...done, ...states]) {
     if (b.added.length) out.push(finish(b));
     else if (a.optional) out.push(b);
     else return "skip";
@@ -202,9 +248,43 @@ export function stepOutcomesOrTooMany(data: PatchData, item: StageItem, key: str
   return out;
 }
 
+/** 札まとめの行き先 1 つ: card = 付いた MOD の札 (並べ替え) # 消えた MOD の札 (並べ替え)。p = その札の行き先の割合の和、item・added・removed = 代表 (一番重い 1 本の道) */
+export interface CardOutcome extends StepOutcome { card: string }
+/** 呼ぶ側の札: MOD 1 つ → 鍵 (gone = 消えた MOD)。付く MOD は数値が段の下限の物 (1 本ずつの道と同じ) */
+export type CardOf = (m: StageMod, gone: boolean) => string;
+/**
+ * stepOutcomesOrTooMany の行き先を、呼ぶ側の札 (card) でまとめた形 (2026-12-07 ジン部長、後でやる 22 の続き・木の 0.1 秒)。
+ * 同じ札の行き先は p を足して 1 つ、代表の品は一番重い 1 本の道 (同じ重さなら先の物)。不成立は void の 1 つ (card は "")。打てない [] / 表せない null / 多すぎ "tooMany" は前と同じ。
+ * スイッチ outsByCard が入っていれば候補の段階で重みを足してから品にする (addStepByCard、偉大なる高貴で品 9,306 → 数百)。切れていれば 1 本ずつ数えてからまとめる (割合は同じ)
+ */
+export function stepOutcomesByCard(data: PatchData, item: StageItem, key: string, omens: readonly string[], o: { card: CardOf; all?: boolean }): CardOutcome[] | null | "tooMany" {
+  const memo = new Map<string, { sm: StageMod; c: string }>();
+  const tag = (mod: Mod, side: StageSide, tier: number): { sm: StageMod; c: string } => {
+    const k = `${mod.id}|${side}|${tier}`;
+    let x = memo.get(k);
+    if (!x) { const sm = makeStageMod(mod, side, tier, LOW); memo.set(k, (x = { sm, c: o.card(sm, false) })); }
+    return x;
+  };
+  const w = walk(data, item, key, omens, { all: o.all, ...(flag("outsByCard" as Flag) ? { cards: tag } : {}) });
+  if (w === null || w === "tooMany" || w === "block") return w === "block" ? [] : w;
+  if (!w.states.length) return [];
+  const cardOf = new Map<StageMod, string>();
+  const c1 = (m: StageMod, gone: boolean): string => { let c = cardOf.get(m); if (c === undefined) cardOf.set(m, (c = o.card(m, gone))); return c; };
+  const by = new Map<string, { s: State; p: number; top: number }>();
+  for (const s of w.states) {
+    const k = `${s.added.map((m) => c1(m, false)).sort().join("+")}#${s.removed.map((m) => c1(m, true)).sort().join("+")}`;
+    const top = s.top ?? s.p, g = by.get(k);
+    if (!g) by.set(k, { s, p: s.p, top });
+    else { g.p += s.p; if (top > g.top) { g.s = s; g.top = top; } }
+  }
+  const out: CardOutcome[] = [...by].map(([card, g]) => ({ p: g.p, item: dropForesight(g.s.item, key), added: g.s.added, removed: g.s.removed, card }));
+  if (w.vp > 0) out.push({ p: w.vp, item, added: [], removed: [], void: true, card: "" });
+  return out;
+}
+
 type State = Branch & { removedSoFar: StageMod[] };
 /** 手の部品を順にたどる */
-function walk(data: PatchData, item: StageItem, key: string, omens: readonly string[], o: { merge?: (r: StepOutcome) => string; essence?: ReturnType<typeof prepareEssence>; all?: boolean }): { states: State[]; vp: number } | null | "tooMany" | "block" {
+function walk(data: PatchData, item: StageItem, key: string, omens: readonly string[], o: { merge?: (r: StepOutcome) => string; essence?: ReturnType<typeof prepareEssence>; all?: boolean; cards?: CardCtx["tag"] }): { states: State[]; vp: number } | null | "tooMany" | "block" {
   const plan: SpecPlan | null = planSpec(data, item, key, omens);
   if (!plan) return null;
   if (!plan.actions.every((a) => SUPPORTED(a) || (!!o.all && (FIXED_PARTS(a) || ROLL_PARTS(a))))) return null;
@@ -223,7 +303,7 @@ function walk(data: PatchData, item: StageItem, key: string, omens: readonly str
       const r = walk(data, item, key, omens, { ...o, essence });
       if (r === "tooMany") return r;
       if (!r || r === "block") continue;
-      for (const s of r.states) states.push({ ...s, p: s.p / n });
+      for (const s of r.states) states.push({ ...s, p: s.p / n, top: (s.top ?? s.p) / n });
       vp += r.vp / n;
     }
     return states.length || vp ? { states, vp } : "block";
@@ -232,17 +312,19 @@ function walk(data: PatchData, item: StageItem, key: string, omens: readonly str
   const essence = o.essence ?? (needsEssence ? prepareEssence(data, item, key, MID) : null);
   if (needsEssence && !essence) return "block";
   const altered = specDrawsOtherworldly(plan.spec);
-  let states: State[] = [{ p: 1, item, added: [], removed: [], removedSoFar: [] }];
+  let states: State[] = [{ p: 1, top: 1, item, added: [], removed: [], removedSoFar: [] }];
   const voids: number[] = [];
   try {
     plan.actions.forEach((a, i) => {
       const last = i === plan.actions.length - 1;
+      // 札まとめの道: この後に付ける部品だけが続くなら、付ける MOD を段ごとに分けない (addStepByCard)
+      const cc: CardCtx | undefined = o.cards ? { tag: o.cards, groupMods: plan.actions.slice(i + 1).every((x) => "add" in x) } : undefined;
       const next: State[] = [];
       for (const s of states) {
         // 消してから付ける時の枠は打つ前の品の上限 (E-30a、エンジンの parts.ts の ctx.before と同じ)
         const ctx: PartCtx = { data, rng: MID, mods: plan.mods, reveal: plan.reveal, removedSoFar: s.removedSoFar, essence, catalystTag: plan.catalystTag, altered, before: item, ...(o.all ? { runeKey: key } : {}) };
         const r: Step = "remove" in a ? removeStep(ctx, s.item, a.remove)
-          : "add" in a ? addStep(ctx, s.item, a.add, last, o.merge ? (b) => o.merge!({ ...b, added: [...s.added, ...b.added], removed: [...s.removed, ...b.removed] }) : undefined)
+          : "add" in a ? addStep(ctx, s.item, a.add, last, o.merge ? (b) => o.merge!({ ...b, added: [...s.added, ...b.added], removed: [...s.removed, ...b.removed] }) : undefined, cc)
           : "fracture" in a ? fractureStep(data, s.item)
           : "addUnrevealed" in a ? unrevealedStep(ctx, s.item, a.addUnrevealed)
           : "addEmotion" in a ? emotionStep(ctx, s.item, key)
@@ -252,7 +334,7 @@ function walk(data: PatchData, item: StageItem, key: string, omens: readonly str
         if (r === "skip") { voids.push(s.p); continue; }
         for (const b of r) {
           if ("void" in b) voids.push(s.p * b.p);
-          else next.push({ p: s.p * b.p, item: b.item, added: [...s.added, ...b.added], removed: [...s.removed, ...b.removed], removedSoFar: [...s.removedSoFar, ...b.removed] });
+          else next.push({ p: s.p * b.p, top: (s.top ?? s.p) * (b.top ?? b.p), item: b.item, added: [...s.added, ...b.added], removed: [...s.removed, ...b.removed], removedSoFar: [...s.removedSoFar, ...b.removed] });
         }
       }
       states = capped(next);
