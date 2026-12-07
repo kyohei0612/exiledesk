@@ -1,4 +1,8 @@
 {
+  "0.1.886": [
+    "Placing currency in the Simulator tree (e.g. with Omen of Greater Exaltation) now rebuilds the tree much faster (boxes and odds are unchanged)",
+    "In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop)"
+  ],
   "0.1.885": [
     "Hovering a currency name in articles now shows its icon, name and effect",
     "User articles now have likes, comments, share buttons and view counts (comments need your daily nickname)",

@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.886",
+  "date": "2026-12-07",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、偉大なる高貴なお告げなどを置いた時の組み直しを大幅に速くしました (箱と割合は今までと同じ)",
+    "en": "Placing currency in the Simulator tree (e.g. with Omen of Greater Exaltation) now rebuilds the tree much faster (boxes and odds are unchanged)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、パーフェクトエッセンス・合金がプレとサフィのどちらの MOD を消すかで結果が変わる時に、箱を分けるようにしました (最終チェックで止まっていた形を直しました)",
+    "en": "In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop)"
+   }
+  ]
+ },
+ {
   "v": "0.1.885",
   "date": "2026-12-07",
   "items": [
@@ -818,36 +836,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、消去の結果に起こらない箱が残り、その先が未設定になることがあったのを直しました",
     "en": "Fixed the simulator tree sometimes keeping an annul result that can't happen, leaving an unset box below it"
-   }
-  ]
- },
- {
-  "v": "0.1.846",
-  "date": "2026-11-30",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、後で使うエッセンス・合金と同じ系統の MOD が先に付いてしまう所に、予測不可の枝 (未設定の箱) を出すようにしました。",
-    "en": "In the simulator tree, steps where a mod from the same group as a later Essence or Alloy could land first now branch into an unpredictable (unset) box."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのスコアの計算を変えました。12/1 のお題から、1 個あたりの費用を完成率の 2 乗で割ります (前の日のお題は今までどおり)。",
-    "en": "Changed the daily challenge score: from the Dec 1 challenge, the cost per item is divided by the completion rate squared (earlier challenges keep the old formula)."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、100 人回している最中や回した後に上の帯のボタンが押されてずれる・2 段に割れるのを直しました。回す前・最中・後でボタンの位置が動きません。",
-    "en": "Fixed the buttons in the simulator tree's top bar getting pushed out of place or wrapping onto two lines while running or after running 100 crafters. They now stay put before, during and after a run."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ツリーで「いずれかの元素耐性」を完成形に入れ、削減のお告げと残したい MOD を使った時に人が止まる・別の箱に混ざる事があったのと、完成形を替えた後も前のツリーの ☑ が残っていたのを直しました。",
-    "en": "Fixed tree items stalling or landing in the wrong box when using an Omen of Whittling with kept mods while \"any elemental resistance\" is in the final item, and checkmarks from a previous tree carrying over after changing the final item."
    }
   ]
  }
