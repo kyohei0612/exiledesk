@@ -10,7 +10,7 @@ import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, un
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
 import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
-import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo"; import { kindMerged } from "./tree-outs-kind"; import { cardsFor } from "./tree-card-outs";
+import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo"; import { altReach, kindMerged } from "./tree-outs-kind"; import { cardsFor } from "./tree-card-outs";
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
 import { engineOmens, isCatalyst } from "./tree-hands";
@@ -414,7 +414,7 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
         // 枝の来ない箱も印はこの箱の手の後 (残したい MOD の ☑ の無い候補は外れ、S-27e)。親の印の写しのままだと、その下の箱で ☑ しなかった MOD が狙いと出た
         // (11-07 カオス + 左側の抹消 b19 と親 b14 の手の窓のカード、a61362897)。品は親の代表のまま (作れない見本 = カードも親の品)
         if (c.seen) { same(o, null); continue; }
-        if (!brs?.length) { const pf = frames.get(b.parent ?? ""), net = (): Frame | null => { const ca = clashNetOf(doc, b) === o ? clashArriveOf(data, doc, id, pf && !pf.note ? pf : undefined, [f.item, ...(f.alts ?? [])]) : isLowTierNet(doc.boxes[o]) ? lowTierNeeds(data, doc, id, (x) => { const g = frames.get(x); return g && !g.note ? g : undefined; }).get(doc.boxes[o]!.junkKey!) ?? null : null; return ca ? bestOf(o, [{ item: ca, p: f.p }], f) : null; }, lf = lvFrameOf(o, kids, s.to, f) ?? net(); frames.set(o, lf ?? { ...f, aimed: nextAimed(data, doc, f.aimed, o, f.item, f.item), note: "nobranch" }); continue; } // 「打てない」の箱 (S-33e2) の見本は着きうる品 (打たないので品のまま)
+        if (!brs?.length) { const pf = frames.get(b.parent ?? ""), net = (): Frame | null => { const ca = clashNetOf(doc, b) === o ? clashArriveOf(data, doc, id, pf && !pf.note ? pf : undefined, [f.item, ...(f.alts ?? [])]) : isLowTierNet(doc.boxes[o]) ? lowTierNeeds(data, doc, id, (x) => { const g = frames.get(x); return g && !g.note ? g : undefined; }).get(doc.boxes[o]!.junkKey!) ?? null : null; return ca ? bestOf(o, [{ item: ca, p: f.p }], f) : null; }, alt = (): Frame | null => { const a = altReach(f.alts, (it) => { const s2 = splitOf(data, doc, b, { item: it, aimed: f.aimed }, aims, part); return s2 === "tooMany" ? undefined : s2.to.get(o); }); return a ? bestOf(o, a.brs, { ...f, item: a.item }) : null; }, lf = lvFrameOf(o, kids, s.to, f) ?? net() ?? alt(); frames.set(o, lf ?? { ...f, aimed: nextAimed(data, doc, f.aimed, o, f.item, f.item), note: "nobranch" }); continue; } // 「打てない」の箱 (S-33e2) の見本は着きうる品 (打たないので品のまま)
         frames.set(o, bestOf(o, brs, f));
       }
     };

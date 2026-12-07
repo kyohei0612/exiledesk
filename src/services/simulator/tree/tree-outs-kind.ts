@@ -118,3 +118,12 @@ function tagger(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: Stage
   };
   return { tagOf, sig: JSON.stringify(x.targets) };
 }
+/**
+ * (スイッチ splitByKind、hand A9d ①) 配置で代表の品から枝の来ない箱は、代表のほかにこの箱の親へ着く品 (alts、重い順) から分けて着く品を代表にする。
+ * 札でまとめると代表が重い品に替わり、見本 (alts) からだけ出る結果の箱が「誰も来ない」になった (12-07 オーナー、fb-4fb9b543 の「混沌ダメージが消えた」)
+ */
+export function altReach<T>(alts: readonly StageItem[] | undefined, to: (item: StageItem) => readonly T[] | undefined): { item: StageItem; brs: T[] } | null {
+  if (forcedOff || !alts?.length || !flag("splitByKind" as Flag)) return null;
+  for (const item of alts) { const brs = to(item); if (brs?.length) return { item, brs: [...brs] }; }
+  return null;
+}
