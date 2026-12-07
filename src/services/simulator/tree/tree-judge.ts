@@ -126,7 +126,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   if (!b || b.seen) return prev;
   // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も消去と同じ (S-27d)
   // パーフェクトエッセンスも例外にせず同じ: ☑ しなかった元の MOD は印なし (S-33n3 ①・S-33n5 ①、⑦ R3)
-  const keep = keepHeld(doc, keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null), before && goalsOn(data, doc, before), before ? { data, prev, before, after: item } : undefined); // (hand C2b、スイッチ keepHeldMark) 打つ前に付いていた札だけ。(C2c、keepSwapMiss) 印の無かった物は消えて付き直したら外れ
+  const keep = keepHeld(doc, keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null), before && goalsOn(data, doc, before)); // (hand C2b、スイッチ keepHeldMark) 打つ前に付いていた札だけ
   // 消去の後も ✦ の印の狙いは残る (消去では消えない。S-28b2: 前は全部消えてよい消去の後に ✦ まで外れに数え、✦ だけの箱がスタートと別の中身になった、木 oWkFcwYX の b8)
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
@@ -356,6 +356,8 @@ export interface Judge {
   playsAt(from: string, to: string): boolean;
   /** 箱どうし: ✦ で固定された狙いの MOD だけが違い、ほかの中身は同じ (スイッチ fracSplit で分けた合流の写し、S-11b) */
   fracOnly(from: string, to: string): boolean;
+  /** 箱の代表の品に付いている名前の印になりうる札 (goalsOn。見本が作れない箱は null)。手を合流先へ移す時の残したい MOD の合わせ (end D4b) */
+  heldAt(id: string): ReadonlySet<string> | null;
 }
 
 /** 中身を作る途中で止めた印 (judgeMemo の fullUntil) */
@@ -488,6 +490,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       return Object.values(doc.boxes).filter((b) => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split && !!setFor(b.id, b.id, m)?.has(keyFor(b.id, k, m)) && lvFits(item, aimed, b.id)).map((b) => b.id).sort(treeOrder(doc));
     },
     aimedOf: (id) => samples(id).map(() => aimedAt(id)),
+    heldAt: (id) => { const f = frameAt(id); return f ? goalsOn(data, doc, f.item) : null; },
     // 当たるかは外れの式 1 本 (☑ の完成形の狙い・☑ の置き石に当たる = 外れでない。同じ文の別 modId も持っている狙い。置き石も消えたら狙いが消えた = sim-rules-hand F13・G-02)
     holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, [...(doc.memoAims ?? []), ...placedAims(data, doc)].filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
     holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every(() => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))); }); }, // 比べるのは完成形の見本の形 (フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ
