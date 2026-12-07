@@ -14,6 +14,8 @@ export type Flag = keyof typeof FLAGS;
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.886 シミュの木の手を置く速さ・組み直しの仕分け (splitByKind、a9d64f64f)・エンジンの数え上げの札まとめ (outsByCard、044ec7fde・03f940fd2)・パーフェクトエッセンス・合金の箱をプレ/サフィで分ける (swapSide、4d465ef39)。オーナー 12-07「直して出して」、ブラック 265
   "splitByKind", "outsByCard", "swapSide",
+  // 0.1.886 (続き) 打てない道の当たり・塞ぐ MOD の残り / 消えで箱を分ける (clashHit、948541a6b)・棚で打てないエッセンス・合金を灰色 + 理由で残す (shelfFamWhy、bfaeec146)。オーナー 12-07「全修正で出していこうか」「だして」、ブラック 265
+  "clashHit", "shelfFamWhy",
   // 0.1.885 記事のカレンシーのホバー P-26 (blogCurHover)・人の記事のいいね・コメント・シェア・閲覧数 P-70〜79 (postReact)・MOD 一覧の検索欄と当たりの色・お告げの覚え U-12r4・r5・e4 (modSearchBack・modSearchHit・modWinOmenKeep)・シミュの手の札まとめ・木の横軸・ツリー内検索・100 人の結果・断熱 (handBulk・treeCols・handFind・runKeep・eleStartFree)・手の窓の重さ (holdNoCount・outsByKind)・☑ の持ち越し・畳んだ兄弟 (keepHeldMark・mirrorSameKeep)・沼った場所の数え (swampSelf)。オーナー 12-06 夜「ア」・12-07「なら出して」「ア」、ブラック 264
   "blogCurHover", "postReact", "modSearchBack", "modSearchHit", "modWinOmenKeep", "handBulk", "treeCols", "handFind", "runKeep", "eleStartFree", "holdNoCount", "outsByKind", "keepHeldMark", "mirrorSameKeep", "swampSelf",
   // 0.1.883シミュの木の理想手の道を 1 本に (idealOne、1075b688b)・削減・抹消・消去で餌を確定で消す手を「狙いが消えた」にしない (sureGone、2d4d1c3da・4d9b33153)・フラックス・ルーンは打つ前の ☑ を持ち越し変わった先へ引き継ぐ (fixedCarry、4d9b33153・0f666789e・957a5fd7b)。オーナー 12-06「一旦ここまで修正したもの出そうか」、ブラック 264

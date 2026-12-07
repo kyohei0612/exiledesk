@@ -1,7 +1,10 @@
 {
   "0.1.886": [
     "Placing currency in the Simulator tree (e.g. with Omen of Greater Exaltation) now rebuilds the tree much faster (boxes and odds are unchanged)",
-    "In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop)"
+    "In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop)",
+    "In the Simulator tree, the column labels (A, B, C…) now line up directly above their boxes",
+    "In the Simulator tree, fixed a case where items that still had a blocking mod of the same group and items that didn't were mixed into one box, causing stops in the 100-run test",
+    "In the currency shelf's \"Usable\" view, essences and alloys blocked by a mod of the same group now stay visible (greyed out) with the reason shown"
   ],
   "0.1.885": [
     "Hovering a currency name in articles now shows its icon, name and effect",
