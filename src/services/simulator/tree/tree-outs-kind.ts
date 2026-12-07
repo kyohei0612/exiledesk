@@ -73,9 +73,25 @@ export function kindMerged<T extends { p: number; item: StageItem }>(data: Patch
 /** 打った後の品の札の鍵 (打つ前からある MOD は場所の番号、新しい MOD は側・印・系統・当たり方)。まとめない時 (少ない・未発現・削減・塞ぐ MOD・低ティアの箱) は null */
 function kindKeyFn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, items: readonly StageItem[], aims: readonly Aim[], extra: readonly Aim[]): ((after: StageItem) => string) | null {
   if (items.length < KIND_MIN) return null;
+  if (items.some((o) => unrevealedOf(o))) return null;
+  const t = tagger(data, doc, boxId, h, it, aims, extra, false);
+  // 消えた MOD は打つ前の番号の抜けで分かる (打つ前からある MOD は番号の札なので、並びに無い番号 = 消えた)
+  return t ? (after) => [...after.prefixes, ...after.suffixes].map(t.tagOf).join(",") : null;
+}
+/**
+ * (スイッチ outsByCard + splitByKind、hand A9e・後でやる 22 の仕上げ) エンジンの札まとめの数え上げ stepOutcomesByCard へ渡す札 = kindKeyFn と同じ札を MOD 1 つずつ。
+ * 付いた MOD は札、消えた MOD は打つ前の場所の番号 (=i)。印だけ替わった MOD (フラクチャー) は元の場所の番号も札に入れる (付いた・消えたの並びでは、どの MOD に印が付いたかが残らない)。
+ * sig = 札を決める狙いの一覧 (呼ぶ側の覚えの鍵)。まとめない箱 (削減・塞ぐ MOD・低ティア) は null = 今の 1 本ずつの道。行き先に未発現が出たら呼ぶ側が 1 本ずつの道へ戻す
+ */
+export function kindCards(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, aims: readonly Aim[], extra: readonly Aim[]): { card: (m: StageMod) => string; sig: string } | null {
+  if (forcedOff || !flag("splitByKind" as Flag) || !flag("outsByCard" as Flag)) return null;
+  const t = tagger(data, doc, boxId, h, it, aims, extra, true);
+  return t ? { card: t.tagOf, sig: t.sig } : null;
+}
+/** 札の作り (品の数に依らない前提: 削減・塞ぐ MOD・低ティアの箱はまとめない)。loose = 印だけ替わった MOD に元の場所の番号を付ける (札まとめの数え上げ用) */
+function tagger(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, aims: readonly Aim[], extra: readonly Aim[], loose: boolean): { tagOf: (m: StageMod) => string; sig: string } | null {
   const b = doc.boxes[boxId];
   if (!b || isWhittleHand(h) || !(flag("splitByKind" as Flag) ? noLvBox(doc, boxId) : noWhittle(doc))) return null;
-  if (items.some((o) => unrevealedOf(o))) return null;
   if (clashStayKey(data, doc, b, it, it) !== undefined || lowTierStayKey(data, doc, b, it, it) !== undefined) return null;
   const x = missAims(data, [...aims, ...extra, ...(doc.memoAims ?? []), ...(keptAimsOf(data, doc, h) ?? [])]);
   const before = [...it.prefixes, ...it.suffixes];
@@ -84,6 +100,8 @@ function kindKeyFn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: St
   const marks = (m: StageMod): string => `${m.crafted ? 1 : 0}${m.desecrated ? 1 : 0}${m.fractured ? 1 : 0}${m.abyssMark ? 1 : 0}${m.rune ?? ""}${m.convertedBy ?? ""}${m.convertedFrom ? 1 : 0}${m.sanctify ? 1 : 0}`;
   const sigOf = (m: StageMod): string => `${m.modId}|${m.tierIndex}|${m.side}|${marks(m)}|${m.values.join("/")}`;
   const at = new Map<string, number>(before.map((m, i) => [sigOf(m), i]));
+  const bare = (m: StageMod): string => `${m.modId}|${m.tierIndex}|${m.side}|${m.values.join("/")}`;
+  const atBare = loose ? new Map<string, number>(before.map((m, i) => [bare(m), i])) : null;
   const memo = new Map<StageMod, string>();
   const tagOf = (m: StageMod): string => {
     let s = memo.get(m);
@@ -92,11 +110,11 @@ function kindKeyFn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: St
     if (i !== undefined) s = `=${i}`;
     else {
       const hits = x.targets.map((t) => (modHits(m, t, x.opts) ? "1" : "0")).join("");
-      s = `${m.side}|${marks(m)}|${fams.has(m.family) ? `${m.family}/${m.modId}` : "*"}|${hits}`;
+      const was = atBare?.get(bare(m));
+      s = `${m.side}|${marks(m)}|${fams.has(m.family) ? `${m.family}/${m.modId}` : "*"}|${hits}${was !== undefined ? `|~${was}` : ""}`;
     }
     memo.set(m, s);
     return s;
   };
-  // 消えた MOD は打つ前の番号の抜けで分かる (打つ前からある MOD は番号の札なので、並びに無い番号 = 消えた)
-  return (after) => [...after.prefixes, ...after.suffixes].map(tagOf).join(",");
+  return { tagOf, sig: JSON.stringify(x.targets) };
 }

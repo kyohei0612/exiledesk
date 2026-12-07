@@ -4,8 +4,8 @@
  * 共有するのはエンジンの数え上げだけ (品・手の鍵・お告げ・エンジンの設定で決まる)。結果の分け (当たりの札・側の鍵・削減の枠 = 箱の札 b.outs を見る所) は今どおり両方で別に分ける
  * = 枝の分け方は変わらない。同じ中身 (itemKeyOf) の行き先は 1 つにまとめた形 (配置の枝分けが前から使っている形)
  */
-import { stageTuning, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
-import { stepOutcomesOrTooMany, type StepOutcome } from "../sim-engine/outcomes";
+import { stageTuning, unrevealedOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { stepOutcomesByCard, stepOutcomesOrTooMany, type StepOutcome } from "../sim-engine/outcomes";
 import { itemKeyOf } from "./tree-sample-key";
 import { putCapped } from "./tree-sample";
 import { floorKeyOf } from "./tree-whittle";
@@ -35,4 +35,17 @@ export function stepOutsShared(data: PatchData, item: StageItem, key: string, om
   const r = stepOutcomesOrTooMany(data, item, key, omens, { merge: flag("splitByKind" as Flag) ? branchKeyOf : (x) => itemKeyOf(x.item) });
   putCapped(m, k, r, MAX);
   return r;
+}
+const CARD_MEMO = new WeakMap<PatchData, Map<string, StepOutcome[] | null | "tooMany">>();
+/**
+ * (スイッチ outsByCard + splitByKind、hand A9e) stepOutsShared の札まとめ版: エンジンの stepOutcomesByCard で、同じ札 (tree-outs-kind の kindCards) の行き先を 1 つに
+ * (p は足す、品は一番重い 1 本の道)。鍵に札を決める狙いの一覧 sig を足す。行き先に未発現が出る手は undefined (呼ぶ側は 1 本ずつの道 stepOutsShared へ)
+ */
+export function stepOutsByCardShared(data: PatchData, item: StageItem, key: string, omens: readonly string[], c: { card: (m: StageMod) => string; sig: string }): StepOutcome[] | null | "tooMany" | undefined {
+  let m = CARD_MEMO.get(data);
+  if (!m) CARD_MEMO.set(data, (m = new Map()));
+  const k = `${key}|${omens.join(",")}|${JSON.stringify(stageTuning())}|${floorKeyOf(item)}|${itemKeyOf(item)}|${c.sig}`;
+  if (!m.has(k)) putCapped(m, k, stepOutcomesByCard(data, item, key, omens, { card: c.card }), MAX);
+  const r = m.get(k)!;
+  return Array.isArray(r) && r.some((o) => !o.void && unrevealedOf(o.item)) ? undefined : r;
 }

@@ -18,12 +18,12 @@ import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, lightKept, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way";
-import { carryEleNos } from "./tree-miss"; import { kindReps } from "./tree-outs-kind";
+import { carryEleNos } from "./tree-miss"; import { kindCards, kindReps } from "./tree-outs-kind";
 import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashOutcomeOf, clashStayKey, clashStayOf, withoutClashStay } from "./tree-ess-clash";
-import { lowTierStayKey, lowTierStayOf, withoutLowTierStay } from "./tree-low-tier"; import { markedWithoutBait, sureGoneBait, withoutBait } from "./tree-sure-gone"; import { itemKeyOf } from "./tree-sample-key"; import { stepOutsShared } from "./tree-step-memo";
+import { lowTierStayKey, lowTierStayOf, withoutLowTierStay } from "./tree-low-tier"; import { markedWithoutBait, sureGoneBait, withoutBait } from "./tree-sure-gone"; import { itemKeyOf } from "./tree-sample-key"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo";
 
 /**
  * 無限のエッセンス (筋力・器用さ・知性のどれかがランダム) は ☑ した能力値だけ当たり、ほかが付いたら外れ MOD (10-27 オーナー「知性を選んだら知性が付いた = 当たり、
@@ -402,12 +402,12 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       const bodyK = `${itemKeyOf(it)}#${[...aimed].sort().join(",")}`;
       if (doneBodies.has(bodyK)) continue;
       // (run F11 ⑦) 数え上げは配置の枝分けと共有 (同じ中身の行き先は 1 つ)。削減の差し替えの品は今どおり
-      const sh = !w ? stepOutsShared(data, it, h.currency, engineOmens(h)) : undefined;
+      const cc = !w ? kindCards(data, doc, boxId, h, it, aims, extra) : null, byCard = cc ? stepOutsByCardShared(data, it, h.currency, engineOmens(h), cc) : undefined, sh = !w ? (byCard ?? stepOutsShared(data, it, h.currency, engineOmens(h))) : undefined; // (A9e、outsByCard) 札でまとめられる手は数える時から札ごと = 下の kindReps は要らない
       const outs = (sh !== undefined ? (sh === "tooMany" ? null : sh) : stepOutcomes(data, it, h.currency, engineOmens(h)))?.filter((o) => !o.void);
       if (outs?.length) doneBodies.add(bodyK);
       // 「いずれか」の番号の印を打った後の品へ写す (配置 tree-frame・回す tree-run と同じ、S-10h2 ⑥)。前は写さず、① の火が消えると残った ② の冷気が ① を取り直した鍵 (ele1R1) の箱を作り、
       // 配置の鍵 (ele1) の人の行き先が無く、誰も来ない箱が親の品のまま出た (12-02 オーナー、r/ecM3wj3E の 15 段目のカオス)
-      const reps = outs && !w ? kindReps(data, doc, boxId, h, it, outs, aims, extra) : null; // (hand A9b、スイッチ outsByKind) 箱の種類を決める物が同じ結果は 1 本だけ仕分ける
+      const reps = outs && !w && !byCard ? kindReps(data, doc, boxId, h, it, outs, aims, extra) : null; // (hand A9b、スイッチ outsByKind) 箱の種類を決める物が同じ結果は 1 本だけ仕分ける
       for (const o of reps ?? outs ?? []) carryEleNos(data, doc, it, o.item);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)
