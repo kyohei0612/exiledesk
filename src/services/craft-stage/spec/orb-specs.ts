@@ -116,7 +116,7 @@ const ORBS: readonly OrbDef[] = [
     build: () => ({
       target: { rarity: ["rare"] },
       actions: [{ fracture: true }],
-      limits: [{ kind: "fracturableClass" }, { kind: "modsAtLeast", n: 4 }, { kind: "noFractured" }],
+      limits: [{ kind: "fracturableClass" }, { kind: "modsAtLeast", n: 4, fracturable: true }, { kind: "noFractured" }],
       source: { client: "currency-hover の説明文、ItemClasses の CanBeFractured", owner: "固定は 1 つ・冒涜の MOD は選ばれない (2026-10-08・10-10 実測)、11-16「フラクチャーは今と同じ1つまで」", coe: "対象から等しく 1 つ (package_poe2.js EmulatorManager.fracture、2026-10-16)" },
     }),
   },

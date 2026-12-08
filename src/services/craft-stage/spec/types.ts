@@ -59,8 +59,9 @@ export type Limit =
    * 一言は手ごとに違う (今の関数の文のまま)。n = 要る空きの数 (偉大なる高貴なお告げは 2、E-31。既定 1)
    */
   | { kind: "openSlot"; n?: number; reason?: Words }
-  /** MOD が n 個以上 (フラクチャー「with at least 4 modifiers」。未発現の枠も数に入る) */
-  | { kind: "modsAtLeast"; n: number }
+  /** MOD が n 個以上 (フラクチャー「with at least 4 modifiers」。未発現の枠も数に入る)。
+   *  fracturable = 1.0.0 (スイッチ patch100a) では「フラクチャーできる MOD」(E-41 の未発現・冒涜を抜いた物) だけを数える (E-42) */
+  | { kind: "modsAtLeast"; n: number; fracturable?: boolean }
   /** 固定 (フラクチャー) した MOD がまだ無い (固定は 1 つ。2026-10-08 オーナー確認、11-16「フラクチャーは今と同じ1つまで」。E-40) */
   | { kind: "noFractured" }
   /** 冒涜の MOD が無い (深淵のエッセンス。計算機と同じ決まり、外の正解は無い) */

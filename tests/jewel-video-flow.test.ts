@@ -6,6 +6,7 @@
 // 回数を見る時は FLOW_STATS=1 で回す (費用の目安を出す)
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
+import { pinPatch100 } from "./helpers/patch100";
 import { freshItem } from "../src/services/craft-stage/run-plan";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { revealOffers } from "../src/services/craft-stage/apply-desecrate";
@@ -135,7 +136,9 @@ function enFlow(seed: number, cap = 5000): Run {
   return r;
 }
 
+// 動画は 1.0 の前の流れ (左の消去で侮蔑を外す)。1.0 (スイッチ patch100a) では侮蔑の MOD がフラクチャー扱いになり外せない = 最後の describe
 describe("参考動画のジュエルクラフトを最後まで", () => {
+  pinPatch100(false);
   it("日本語の動画 (エメラルド): クリ率固定・クリダメ・冒涜のサフィ 3 つ + アタックダメージ + 獰猛", () => {
     for (const seed of [1, 2, 3]) {
       const r = jpFlow(seed);
@@ -166,4 +169,25 @@ describe("参考動画のジュエルクラフトを最後まで", () => {
       console.log(name, "例", one.ok, JSON.stringify(one.uses), "土台", one.bases, "\n" + one.log.filter((l) => !l.startsWith("chaos")).join("\n") + "\n完成:\n" + [...one.item.prefixes, ...one.item.suffixes].map((m) => `${m.side} ${m.textEn}${m.fractured ? " (固定)" : ""}${m.desecrated ? " (冒涜)" : ""}${m.crafted ? " (デリリウム)" : ""}`).join("\n"));
     }
   }, 600000);
+});
+
+describe("1.0 (スイッチ patch100a、E-73): 侮蔑の MOD はフラクチャー扱い", () => {
+  pinPatch100(true);
+  it("侮蔑で付いた「サフィックス +1 個」は固定で、左の消去で外せない", () => {
+    for (let k = 0; k < 2000; k++) {
+      let b = applyCurrency(data, freshItem(data, "Sapphire", 82), "alchemy", mulberry32(k)).item;
+      for (let e = 0; e < 3 && allMods(b).length < 4; e++) b = applyCurrency(data, b, "exalt", mulberry32(k * 13 + e)).item;
+      if (b.prefixes.length !== 2) continue;
+      const c = applyCurrency(data, b, "emotion:Potent Liquid Contempt", mulberry32(k));
+      if (!c.applied || !has(c.item.prefixes, "Emotion_CraftedJewelAdditionalSuffixAllowed")) continue;
+      const m = c.item.prefixes.find((x) => x.modId.endsWith("/Emotion_CraftedJewelAdditionalSuffixAllowed"))!;
+      expect(m.fractured).toBe(true);
+      for (let t = 0; t < 20; t++) {
+        const a = applyCurrency(data, c.item, "annul", mulberry32(t), ["OmenofSinistralAnnulment"]);
+        if (a.applied) expect(has(a.item.prefixes, "Emotion_CraftedJewelAdditionalSuffixAllowed")).toBe(true);
+      }
+      return;
+    }
+    throw new Error("侮蔑がプレに当たるサファイアが作れなかった");
+  });
 });

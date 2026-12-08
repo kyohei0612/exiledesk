@@ -15,6 +15,7 @@
 import rulesRaw from "../../i18n/augment-rules.json";
 import { lang, tr } from "../../i18n/lang";
 import { clientClassOf, handsOf, inAny, inGroup } from "../mods/item-classes";
+import { patch100On } from "./patch100";
 
 interface AugmentRule {
   ja: string;
@@ -49,7 +50,17 @@ export const AUGMENT_RULES = RAW.rules;
 /** 説明文の型が想定外だった物 (決まりを推測で埋めていない) */
 export const AUGMENT_RULES_UNEXPECTED = RAW.unexpected;
 
-export const augmentRule = (en: string): AugmentRule | null => AUGMENT_RULES[en] ?? null;
+/**
+ * 1.0.0 (patch100a) でソケットバウンドになった物 (E-77a): アストリッドの創造性 ("The Astrid's Creativity Rune is now Socket-Bound")・
+ * アルダーの遺産のルーン 全部 ("Aldur's Legacy Runes are now Socket-Bound"、表の limit の group = アルダーの遺産)。表 (11-22 のクライアント) はまだ前の決まり
+ */
+const boundIn100 = (en: string, r: AugmentRule): boolean => en === "Astrid's Creativity" || r.limit?.id === "AldursLegacyLimit1";
+
+export const augmentRule = (en: string): AugmentRule | null => {
+  const r = AUGMENT_RULES[en];
+  if (!r) return null;
+  return !r.bound && patch100On() && boundIn100(en, r) ? { ...r, bound: true, replaceable: false } : r;
+};
 
 /**
  * 説明文の部位の言葉 → 部位の判定 (2026-10-13 総点検: 部位の名前の一覧をやめ、クライアントの表のまとまりで引く。services/mods/item-classes.ts)。

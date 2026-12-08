@@ -4,7 +4,8 @@
  * 一言は今の関数 (apply-desecrate.ts など) と同じ文にしている (手順の再生の突き合わせで同じ結果になるように)
  */
 import { inAny, inGroup } from "../../mods/item-classes";
-import { allMods, catalystRoom, hasAbyssMark, hasFractured, hasCatalystQuality, hasExtraCatalyst, limitOf, room, SIDES, takenFamilies } from "../stage-core";
+import { allMods, catalystRoom, hasAbyssMark, hasFractured, hasCatalystQuality, hasExtraCatalyst, limitOf, room, SIDES, takenFamilies, unfracturable } from "../stage-core";
+import { patch100On } from "../patch100";
 import { craftedLimitOf, essenceTarget, infiniteChoices, isInfiniteEssence } from "../apply-essence";
 import { familyBlocked } from "../../mods/mod-rules";
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";
@@ -98,6 +99,8 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
       return l.reason ? tr(l.reason.ja, l.reason.en) : tr("足す枠が無い", "No open affix slot");
     }
     case "modsAtLeast":
+      // E-42: 1.0.0 (patch100a) のフラクチャーは「フラクチャーできる MOD」だけを数える (冒涜・未発現は数えない、"at least 4 Fracturable Modifiers")
+      if (l.fracturable && patch100On()) return allMods(item).filter((m) => !unfracturable(null, item, m)).length >= l.n ? null : tr(`フラクチャーできる MOD が ${l.n} つ以上要る (冒涜・未発現の MOD は数えない)`, `Needs ${l.n}+ Fracturable mods (Desecrated and Unrevealed mods don't count)`);
       return allMods(item).length >= l.n ? null : tr(`MOD が ${l.n} つ以上要る`, `Needs ${l.n}+ mods`);
     case "noFractured":
       // E-40: 固定は 1 つまで

@@ -18,6 +18,7 @@ import type { CurrencySpec, OmenSpec, Source, Words } from "./types";
 import { tr } from "../../../i18n/lang";
 import deliriumNotables from "../../../data/delirium-notables.json";
 import { parseKey } from "../key";
+import { patch100On } from "../patch100";
 import { isAlloyName } from "../tier-rank";
 
 const UPGRADE_TEXT = {
@@ -115,7 +116,10 @@ export function prepareEssence(data: PatchData, item: StageItem, key: string, rn
   const i = tierIndexOf(t.level, t.mod);
   const tier = t.mod.tiers[i];
   if (!tier) return null;
-  const base: StageMod = { ...makeStageMod(t.mod, t.side, i, rng), ...normalTierOf(data, item, t.mod, tier), crafted: true };
+  // E-70a: 1.0.0 (patch100a) のブリーチのエッセンスは「品質の最大値 +20%」を固定 (フラクチャー) の MOD で付ける ("applies +20% to Maximum Quality as a Fractured Modifier")
+  const pk = parseKey(key);
+  const fractured = patch100On() && pk.type === "essence" && !!pk.breach;
+  const base: StageMod = { ...makeStageMod(t.mod, t.side, i, rng), ...normalTierOf(data, item, t.mod, tier), crafted: true, ...(fractured ? { fractured: true } : {}) };
   const mod = withNotable(base, rng);
   return { mod, side: t.side, clash: (it) => familyBlocked(t.mod, takenFamilies(data, it)) };
 }

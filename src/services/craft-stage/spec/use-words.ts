@@ -11,6 +11,7 @@ import type { Limit } from "./types";
 import { resolveSpec, specOfKey } from "./run-spec";
 import { BONE_SPECS } from "./desecrate-specs";
 import { parseKey } from "../key";
+import { patch100On } from "../patch100";
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";
 
 export interface Words2 { ja: string; en: string }
@@ -64,7 +65,7 @@ export function limitWords(l: Limit): Words2 | null {
     case "itemLevelAtMost": return { ja: `アイテムレベル ${l.level} 以下`, en: `Item Level ${l.level} or lower` };
     case "hasUnrevealed": return { ja: "未発現の冒涜 MOD がある", en: "Has an Unrevealed Desecrated mod" };
     case "openSlot": return { ja: "付ける側に空きがある (お告げの側があればその側)", en: "Needs an open slot (on the Omen's side, if any)" };
-    case "modsAtLeast": return { ja: `MOD が ${l.n} つ以上`, en: `${l.n}+ mods` };
+    case "modsAtLeast": return l.fracturable && patch100On() ? { ja: `フラクチャーできる MOD が ${l.n} つ以上 (冒涜・未発現は数えない)`, en: `${l.n}+ Fracturable mods (not Desecrated / Unrevealed)` } : { ja: `MOD が ${l.n} つ以上`, en: `${l.n}+ mods` };
     case "noFractured": return { ja: "フラクチャーがまだ無い", en: "No Fractured mod yet" };
     case "noAbyssMark": return { ja: "アビサルロードの紋章がまだ無い", en: "No Mark of the Abyssal Lord yet" };
     case "noRevealedDesecrated": return { ja: "発現済みの冒涜 MOD が無い (未発現ならよい)", en: "No revealed Desecrated mod (Unrevealed is fine)" };

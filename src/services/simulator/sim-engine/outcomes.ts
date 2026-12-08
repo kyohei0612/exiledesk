@@ -16,7 +16,7 @@ import { dropForesight } from "../../craft-stage/apply-extra";
 import { addCandidatesOf, boneSlotOf, emotionFitsOf, removalOf, spendCatalysing } from "../../craft-stage/spec/basis";
 import type { StageItem, StageMod, StageSide } from "../../craft-stage/types";
 import { planSpec, type SpecPlan } from "../../craft-stage/spec/run-spec";
-import { runPart, type PartCtx } from "../../craft-stage/spec/parts";
+import { emotionMod, runPart, type PartCtx } from "../../craft-stage/spec/parts";
 import { drawsOtherworldly, specDrawsOtherworldly, unrevealedMod, unrevealedPlan } from "../../craft-stage/spec/parts-unrevealed";
 import { prepareEssence } from "../../craft-stage/spec/essence-specs";
 import type { Action } from "../../craft-stage/spec/types";
@@ -194,7 +194,7 @@ function emotionStep(ctx: PartCtx, item: StageItem, key: string): Step {
   return fits.flatMap((e) => {
     const mod = ctx.data.mods.get(e.modId);
     if (!mod) return [];
-    const added: StageMod = { ...makeStageMod(mod, e.side as StageSide, 0, LOW), crafted: true };
+    const added = emotionMod(mod, e.side as StageSide, LOW);
     return [{ p: 1 / fits.length, item: withMod(item, added), added: [added], removed: [] }];
   });
 }
