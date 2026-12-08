@@ -3,7 +3,7 @@
 動きの正 = currency-hover-ja.json (合金 = ランダムなモッドを 1 個取り除き、レアに確定で新しいモッドを追加。
 左側 / 右側の結晶化のお告げ = 次のパーフェクト・コラプトエッセンスがプレフィックス / サフィックスだけを取り除く)。"""
 
-from anim_kit import P, arrow, big, cap, card, door, ic, mystery, plq, xmark
+from anim_kit import P, arrow, big, cap, card, door, ic, mystery, plq, struck, xmark
 from anim_lib import Slide, at_word
 from slides_0 import stamp
 
@@ -78,12 +78,12 @@ def _swf_parts(w) -> list[str]:
            plq("迅速の合金", 1560, 410, 300, L=0, o=w(0, "迅速の合金", 0.2), fx="down", style="text-align:center")]
     for i, (ics, part, mod, key) in enumerate(_swf_rows):
         y, t = 250 + i * 150, w(0, key, -0.3)
+        last = i == len(_swf_rows) - 1  # ベルトの行は 1 行目の後に字の真ん中へ打ち消し線
         out += [*[ic(k, 110, 110 + j * 110, y, L=0, o=t + j * 0.15, fx="pop") for j, k in enumerate(ics)],
                 txt(part, 350, y + 30, 42, "#ffd36b", L=0, o=t + 0.1, fx="left"),
                 arrow(700, y, L=0, o=t + 0.3),
-                txt(mod, 850, y + 30, 42, L=0, o=t + 0.4, fx="right")]
-    out += [P('<div style="width:1440px;height:8px;background:#e0503a;box-shadow:0 0 14px #e0503a"></div>', 100, 752, L=1, o=w(1, "付かなくなる", -0.4), fx="wipe", se="miss"),
-            txt("付かなくなる", 1560, 690, 46, "#ff7a6a", L=1, o=w(1, "付かなくなる", -0.1), fx="zoom")]
+                txt(struck(mod, L=1, o=w(1, "付かなくなる", -0.4)) if last else mod, 850, y + 30, 42, L=0, o=t + 0.4, fx="right")]
+    out += [txt("付かなくなる", 1560, 690, 46, "#ff7a6a", L=1, o=w(1, "付かなくなる", -0.1), fx="zoom")]
     return out
 
 

@@ -3,7 +3,7 @@
 動きの正 = currency-hover-ja.json (アストリッドの創造性 = 空のオーグメントソケットに配置、一度ソケットすると取り外せない。
 聖別のお告げ = 次にレアに使う神のオーブがそのアイテムを聖別する)。"""
 
-from anim_kit import P, arrow, big, cap, card, door, ic, lock, plq, xmark
+from anim_kit import P, arrow, big, cap, card, door, ic, lock, plq, struck, xmark
 from anim_lib import Slide, at_word
 from slides_0 import stamp
 
@@ -79,8 +79,7 @@ S6_SOCK = S("6-03-socket", "<em>ソケット固定</em>に", _sock, lambda w: [
     P(lock(80), 640, 360, L=0, o=w(0, "ソケット固定", 0.2), fx="down"),
     txt("外す ✕　/　置き換える <span style='color:#ff7a6a'>✕</span>", 230, 500, 46, L=0, o=w(0, "置き換えることも", -0.2), fx="left"),
     ic(ASTRID, 160, 1400, 330, L=0, o=0.3, fx="zoom"),
-    plq("エッセンスのクラフトの小ワザ", 200, 640, 760, L=1, o=w(1, "小ワザ", -0.3), fx="up"),
-    P('<div style="width:780px;height:8px;background:#e0503a;box-shadow:0 0 14px #e0503a"></div>', 190, 672, L=1, o=w(1, "使えなく", -0.2), fx="wipe", se="miss"),
+    plq(struck("エッセンスのクラフトの小ワザ", L=1, o=w(1, "使えなく", -0.2)), 200, 640, 760, L=1, o=w(1, "小ワザ", -0.3), fx="up"),
     stamp("痛い…", 1250, 640, 60, L=2, o=w(2, "痛い", -0.3), fx="zoom", d=0.45)])
 
 

@@ -146,6 +146,7 @@ const FX={
  zoom:[{opacity:0,transform:'scale(2.2)'},{opacity:1,transform:'none'}],
  spin:[{opacity:0,transform:'translate(300px,-420px) scale(.2) rotate(220deg)'},{opacity:1,transform:'none'}],
  wipe:[{opacity:1,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],
+ press:[{transform:'none'},{transform:'scale(.82)',offset:.35},{transform:'scale(1.1)',offset:.7},{transform:'none'}], // ボタンを押す (外の部品の中に入れる)
 };
 const A=(el,kf,t,d,ease,fill='both')=>{const a=el.animate(kf,{delay:t*1000,duration:d*1000,easing:ease,fill});a.pause();return a};
 for(let i=0;i<46;i++){const d=document.createElement('div');d.className='p';const s=2+Math.random()*6;

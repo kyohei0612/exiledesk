@@ -159,6 +159,13 @@ def plq(text: str, x: int, y: int, w: int | None = None, num: str = "", **kw) ->
     return P(f'<div class=plq>{n}{text}</div>', x, y, w, **kw)
 
 
+def struck(text: str, pad: int = 14, **kw) -> str:
+    """字に打ち消し線を引く (札・行の中に入れる。線は字の箱の高さの真ん中、オーナー 12-08「ズレてる」)。"""
+    line = P("", -pad, 0, style=f"top:50%;margin-top:-1px;width:calc(100% + {pad * 2}px);height:8px;"
+             "background:#e0503a;box-shadow:0 0 14px #e0503a", **{"fx": "wipe", "se": "miss", **kw})
+    return f'<span style="position:relative;display:inline-block;line-height:1">{text}{line}</span>'
+
+
 def door(n: str, title: str, sub: str, icons: list[str] | None = None) -> list[str]:
     """章の扉の部品 (head 無しの Slide に入れる)。"""
     parts = [
