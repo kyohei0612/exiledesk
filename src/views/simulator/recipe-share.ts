@@ -13,7 +13,7 @@ import { migrateTreeDoc } from "../../services/simulator/tree/tree-migrate";
 import { recipeOf } from "../../services/simulator/tree/tree-frame";
 import { craftStage } from "../../state/craft-stage";
 import { addTreeRecipe, removeTreeRecipe, sameTree, setCurrentTreeRecipe, treeRecipes } from "../../state/simulator/tree-recipes";
-import { DEV_BUILD } from "../../web/release-flags";
+import { DEV_BUILD, flag } from "../../web/release-flags";
 import { treeLoading } from "./tree/use-tree-open";
 import { recipeCardOf } from "./recipe-card";
 import { DEV_RECIPES } from "./dev-recipes";
@@ -150,7 +150,8 @@ export async function openSharedRecipe(): Promise<void> {
   forgetResume();
   // (run F5、スイッチ sharedOpenWait) 読み終えて木が入るまで「読み込み中」。木の頁を白紙と見てベース選びへ移らない (URL の印を外した後に木の頁が開くと、白紙と見て移っていた)
   treeLoading.value = true;
-  try { history.replaceState(null, "", location.pathname + location.search); } catch { /* 外せなくても開く */ }
+  // (dailyBackSave) 印を外す時に履歴の番号 (history.state の edIdx、page.ts) を消さない。消すと、デイリーの順位から開いた木の戻るの窓で「保存せず進む」の行き先がずれた
+  try { history.replaceState(flag("dailyBackSave") ? history.state : null, "", location.pathname + location.search); } catch { /* 外せなくても開く */ }
   // タップ 1 回で木まで: スマホは「完成形と全体図」の窓を開いて着く (PC は木のページがそのまま木。recipe B6、スイッチ recipeJump)
   const ok = !!m && (await openRecipeCode(m[1]!).catch(() => false));
   if (!ok) treeLoading.value = false; // 読めない時は外す (読めた時は木を組む方 openStepped が組み終えて外す)
