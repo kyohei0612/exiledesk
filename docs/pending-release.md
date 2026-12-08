@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュ: ☑ を外してもネームドのまま (box C1、12-08) | (この行を足した commit) | ツリーで残したい MOD の ☑ を外しても、品に残った名前の MOD は外れ MOD にならず名前のまま。同じ中身の箱がきちんと合流します | In the tree, unchecking a mod to keep no longer turns a named mod into a miss mod while it stays on the item, so boxes with the same contents now merge properly |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

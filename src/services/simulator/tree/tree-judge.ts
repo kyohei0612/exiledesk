@@ -125,11 +125,10 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   // ヒネコラのハズレ (打たない、S-39) の箱は手を使わないので印も前のまま
   if (!b || b.seen) return prev;
   // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も消去と同じ (S-27d)
-  // パーフェクトエッセンスも例外にせず同じ: ☑ しなかった元の MOD は印なし (S-33n3 ①・S-33n5 ①、⑦ R3)
+  // パーフェクトエッセンスも例外にせず同じ (☑ しなかった元の MOD も品に残れば印ありのまま = 下の prev、box C1)
   const keep = keepAtBox(data, doc, keepHeld(doc, keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null), before && goalsOn(data, doc, before)), b.parent, (it) => goalsOn(data, doc, it)); // (hand C2b、スイッチ keepHeldMark) 打つ前に付いていた札だけ。(end D4b、liftKeepTo) 合流した人は手の箱の品に合わせる
   // 消去の後も ✦ の印の狙いは残る (消去では消えない。S-28b2: 前は全部消えてよい消去の後に ✦ まで外れに数え、✦ だけの箱がスタートと別の中身になった、木 oWkFcwYX の b8)
-  // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
-  // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
+  // 残したい MOD を聞く手の後も、打つ前の印は品に残れば印あり (12-08、下の prev)。候補の外 (お告げで触らない側) は outsideAimed で残る
   const ph = b.parent ? doc.boxes[b.parent]?.hand : null, base = new Set(keep ? [...[...keep, ...fractureMarks(doc)].map((a) => markOf(doc, a)), ...outsideAimed(data, doc, ph, prev, before), ...(before && isWhittleHand(ph) && lvPart(doc.boxes[b.parent!]?.junkKey) === "lo" ? whittleAimed(data, doc, ph, prev, before) : [])] : prev); // (S-27e2、revealKeep) 「低い」の枠の削減で消えない狙い (whittleAimed の自動の残し) も残す。枠の無い箱は人ごとの外れの段で ☑ が変わるので候補の外 (outsideAimed) だけ (↩ で戻った人が止まった、11-29)
   if (b.out === "hit" && b.aim) for (const a of [...boxAims(b), ...(b.anyOf ?? [])]) base.add((ph && effectOf(ph.currency) === "fracture" ? undefined : eleFreeId(data, doc, a, base)) ?? markOf(doc, a)); // フラクチャーの当たりは MOD が増えないので ⑩ の空き番号を使わない (要望 c2f5c5fd)
   // 「2 つとも付いた」の当たりの箱 (鍵 a:、hand C8) は付いた組の狙いを全部 ☑ (前は箱の狙い 1 つだけで、もう 1 つがカードで「外れ MOD」と出た、11-10 猿 /r/bI798yYJ b4)。
@@ -146,6 +145,8 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   if (es.length) for (const a of midAims(data, doc)) if (es.some((e) => sameAimMod(data, a, { modId: e, tier: 99 }))) base.add(markOf(doc, a));
   // 耐性のフラックスで狙いの MOD を変えた先も狙い (S-31h)。(スイッチ fixedCarry、hand E0b) 変わった先の候補に木の中身の狙い (冒涜で ☑ した「いずれか」の火・冷気・雷など) も入れる
   if (fluxOn(b.parent ? doc.boxes[b.parent]?.hand?.currency : undefined)) for (const id of fluxAimed(data, doc, prev, before, item, fixedCarryOn() ? contentAims(data, doc) : undefined)) base.add(id);
+  // ☑ を外しても、品に残ったネームドは印ありのまま (box C1・hand D8、12-08 オーナー「チェックを外したからと言ってネームドからネームレスになる…」)。消えて戻った MOD も完全一致なら同じ (r/Wy1d4AyF の同じ中身の箱が合流する)
+  for (const id of prev) base.add(id);
   const on = goalsOn(data, doc, item);
   return new Set([...base].filter((id) => on.has(id)));
 }
