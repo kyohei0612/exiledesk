@@ -197,7 +197,9 @@ def render_slide(sl: Slide, fps: int = FPS) -> None:
 
         n = len(re.sub(r"<[^>]+>", "", sl.head))
         fs = 72 if n <= 22 else (60 if n <= 27 else 50)
-        pos = "left:60px;top:125px;width:960px;text-align:center" if SHORT else "width:1720px"
+        if SHORT:  # 縦: 見出しは幅いっぱいに大きく (オーナー 12-08「動画のフォント優先」)
+            fs = 84 if n <= 11 else (78 if n <= 12 else 66)
+        pos = "left:20px;top:112px;width:1040px;text-align:center;white-space:nowrap" if SHORT else "width:1720px"
         head += f'<div class=h style="font-size:{fs}px;{pos}" data-fx="down" data-t="0.2" data-d="0.8">{sl.head}</div>'
     html = f"<html><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts},SC={sl.scales()};{JS}</script></body></html>"
     n = int(fps * dur)
