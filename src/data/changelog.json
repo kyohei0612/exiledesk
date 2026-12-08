@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.892",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリー: 締めた日のお題を後から見られる「過去のお題」を追加しました。今週のお題の見出しの「過去のお題 →」から、新しい順に 60 日ずつ、部位で絞って開けます",
+    "en": "Daily: added \"Past topics\" so you can look back at the topics of closed days. Open it from \"Past topics →\" next to this week's topic; it lists 60 days at a time, newest first, and can be filtered by slot"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの順位・締めた日・過去のお題から開いたシミュレーターの木で「戻る」を押した時、保存の窓で「保存せず進む」を選んでも元のデイリーの画面に戻るようにしました",
+    "en": "Daily: after opening a Simulator tree from the rankings, a closed day or Past topics, pressing Back now returns to the Daily screen you came from, even if you chose \"Continue without saving\" in the save prompt"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーのホームの「スコアの順位」の欄に「諦めて順位を見る」を追加しました。挑戦を始めていなくても、諦めた扱いにして今日の順位を見られます",
+    "en": "Daily: added \"Give up and view ranking\" to the score ranking section on the Daily home. You can give up today's challenge and see the ranking without starting it first"
+   }
+  ]
+ },
+ {
   "v": "0.1.891",
   "date": "2026-12-08",
   "items": [
@@ -854,24 +878,6 @@
     "area": "",
     "text": "シミュの木で、1 MOD に戻る ↩ の箱の写しの札を押すと戻り先の箱の手を替えられるように。ブリーチのエッセンスの手の箱へは品質が上限を超えているかも見るようにし (品質を上げた後の外れはブリーチへ戻らない)、デイリーの写しの札も「いずれか」の耐性と同じく低い段で止めないようにしました",
     "en": "In the simulator tree, pressing the copy tag of the box that goes back to 1 modifier (↩) now changes the move of the box it returns to. The box for the Bleach Essence move also checks whether quality is over the cap (an unwanted result after raising quality no longer goes back to Bleach), and the Daily's copy tags no longer stop at a low tier, same as the \"any\" resistance"
-   }
-  ]
- },
- {
-  "v": "0.1.852",
-  "date": "2026-12-01",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュ・シミュ・デイリーの MOD 一覧で、冒涜・創生の樹・異界 (変質した鎖骨)・エッセンスなど特殊な出どころの MOD に専用の絵と色が付くように。区切りの見出しも大きくして、枠と余白を整えました",
-    "en": "In the modifier lists of the Emulator, Simulator and Daily, modifiers from special sources (Desecrated, Genesis Tree, Abyss (corrupted collarbone), Essence, etc.) now get their own icon and color. Section headings are larger, with tidier frames and spacing"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、エッセンスが打てなくなる外れ MOD の「打てない」の枝へ送る人を、新しく付いたのが外れ MOD だけの人に絞りました",
-    "en": "In the simulator tree, the \"Can't use\" branch for an unwanted modifier that blocks the Essence is now taken only when the newly added modifier is nothing but unwanted ones"
    }
   ]
  }

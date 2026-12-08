@@ -1,4 +1,9 @@
 {
+  "0.1.892": [
+    "Daily: added \"Past topics\" so you can look back at the topics of closed days. Open it from \"Past topics →\" next to this week's topic; it lists 60 days at a time, newest first, and can be filtered by slot",
+    "Daily: after opening a Simulator tree from the rankings, a closed day or Past topics, pressing Back now returns to the Daily screen you came from, even if you chose \"Continue without saving\" in the save prompt",
+    "Daily: added \"Give up and view ranking\" to the score ranking section on the Daily home. You can give up today's challenge and see the ranking without starting it first"
+  ],
   "0.1.891": [
     "On phones, the tappable area of small buttons is now larger: the window × and ? buttons, and the hand cards, bar buttons and checkbox rows in the Simulator tree. Their look is unchanged",
     "On phones, in Daily, pressing Back on the feedback page could bounce you between pages without returning to the original one; fixed. Opening feedback while locked to landscape no longer unlocks the view",
