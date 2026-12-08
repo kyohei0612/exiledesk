@@ -41,7 +41,7 @@ const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望
     <span v-if="isFake || app.state?.fake" class="pill warn">作り物の中身</span>
     <span v-else-if="app.state?.local" class="pill info">手元の D1</span>
     <span class="flex-1" />
-    <span v-if="app.state?.releasing" class="pill warn" role="status">出しの最中 — 書く手は待ち</span>
+    <span v-if="app.state?.releasing" class="pill warn" role="status">{{ res.release.data.value?.done ? "出し済み・印が残っている (ブラックが消す)" : "出しの最中 — 書く手は待ち" }}</span>
     <span v-else class="pill">出し: なし</span>
     <span v-if="usage" class="pill" :class="{ warn: pct(usage.live + usage.web, usage.limit) >= 50 }">
       Workers {{ pct(usage.live + usage.web, usage.limit) }}%

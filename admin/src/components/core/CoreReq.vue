@@ -7,7 +7,7 @@ import ReplyBox from "../ReplyBox.vue";
 import { assetUrl } from "../../api/client";
 import type { Feedback } from "../../api/types";
 import { canWrite, fmtTime, loadState, res } from "../../stores/app";
-import { act8 } from "../../stores/console";
+import { act8, reqDone } from "../../stores/console";
 import { pendingLabel } from "../../stores/queue";
 import { useViewKeys } from "../../stores/keys";
 
@@ -24,10 +24,12 @@ function hold() {
   const on = !f.value.hold;
   void act8(`${on ? "保留にした" : "保留を外した"}: ${short.value}`, { k: "req", id: f.value.id }, { path: "/api/hold", body: { id: f.value.id, on } }, reload);
 }
+const isDone = computed(() => reqDone(f.value));
+/** 済みにする・外す (返事済みの物も。外すと「返事済み・まだ」へ、Y-120) */
 function done() {
-  if (!canWrite.value || busy.value || f.value.reply) return;
-  const on = !f.value.done;
-  void act8(`${on ? "済みにした (返事なし)" : "済みを外した"}: ${short.value}`, { k: "req", id: f.value.id }, { path: `/api/feedback/${f.value.id}/done`, body: { on } }, reload);
+  if (!canWrite.value || busy.value) return;
+  const on = !isDone.value;
+  void act8(`${on ? (f.value.reply ? "済みにした" : "済みにした (返事なし)") : "済みを外した"}: ${short.value}`, { k: "req", id: f.value.id }, { path: `/api/feedback/${f.value.id}/done`, body: { on } }, reload);
 }
 
 useViewKeys(
@@ -41,7 +43,8 @@ useViewKeys(
   <div class="sub" style="--i: 2">
     <Tag :tone="f.kind === 'bug' ? 'bug' : 'info'" :text="KIND_JA[f.kind] ?? f.kind" />
     <Tag v-if="f.hold" tone="hold" text="保留" />
-    <Tag v-if="f.done" tone="drop" text="済み" />
+    <Tag v-if="isDone" tone="drop" text="済み" />
+    <Tag v-else-if="f.reply" tone="hold" text="返事済み・まだ" />
     <Tag v-if="busy" tone="pend" text="置く待ち" />
     <span class="id">{{ f.id }}</span><span>· {{ fmtTime(f.at) }}</span><span>· {{ f.version }}</span><span>· {{ f.lang }}</span>
     <span v-if="f.base">· {{ f.base }}</span>
@@ -61,7 +64,7 @@ useViewKeys(
   </div>
   <ReplyBox ref="box" kind="feedback" :id="f.id" :reply="f.reply" :version="f.version" :disabled="busy" style="--i: 5" @placed="reload">
     <template #acts>
-      <button v-if="!f.reply" class="btn" :disabled="!canWrite || busy" @click="done"><CheckCheck :size="14" />{{ f.done ? "済みを外す" : "済みにする (返事なし)" }}</button>
+      <button class="btn" :disabled="!canWrite || busy" @click="done"><CheckCheck :size="14" />{{ isDone ? "済みを外す" : f.reply ? "済みにする" : "済みにする (返事なし)" }}</button>
       <button class="btn" :disabled="!canWrite || busy" :title="'保留は手元だけ。追記が来た時か 3 日で外れます'" @click="hold"><Clock :size="14" />{{ f.hold ? "保留を外す" : "保留" }}</button>
     </template>
   </ReplyBox>

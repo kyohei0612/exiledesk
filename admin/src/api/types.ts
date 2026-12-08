@@ -33,8 +33,10 @@ export interface Feedback {
   images: string[];
   reply: Reply | null;
   hold: boolean;
-  /** 画面で足した口 (約束から変えた所): 返事なしで済みにした印 */
+  /** 画面で足した口 (約束から変えた所): 済みにした印 (返事なしで済み・返事を置いて済み) */
   done?: boolean;
+  /** 返事を置いたが済みにしていない (「返事を置く (残す)」、Y-120) */
+  open?: boolean;
 }
 
 export type BoxStatus = "wait" | "ok" | "no" | "used";

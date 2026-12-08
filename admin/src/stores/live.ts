@@ -61,7 +61,7 @@ export async function watchTick() {
       live.reloading++;
       try {
         // 出しの進みが変わったら上の帯 (出しの印 = 書けるか) も読み直す
-        await Promise.all([...changed.map((p) => res[p].load()), ...(logChanged ? [res.log.load()] : []), ...(changed.includes("release") ? [loadState()] : [])]);
+        await Promise.all([...changed.map((p) => res[p].load()), ...(logChanged ? [res.log.load(), res.feedback.load()] : []), ...(changed.includes("release") ? [loadState()] : [])]);
         await nextTick();
       } finally { live.reloading--; }
     }

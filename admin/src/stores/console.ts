@@ -47,6 +47,8 @@ export const con = reactive({
 const gone = reactive(new Set<string>());
 export const away = (key: string) => gone.has(key) || pending.some((p) => p.keys.includes(key));
 
+/** 要望が済みか (Y-120): 済みの印か、返事があって「残す」の印が無い物 (Y-120 の前に置いた返事) */
+export const reqDone = (f: { done?: boolean; open?: boolean; reply: unknown }) => !!f.done || (!!f.reply && !f.open);
 export const qReq = computed(() => (res.feedback.data.value ?? []).filter((f) => !f.reply && !f.done && !f.hold && !away(`fb:${f.id}`)));
 export const qBox = computed(() => (res.box.data.value ?? []).filter((b) => b.status === "wait" && !away(`box:${b.id}`)));
 export const qPost = computed(() => (res.posts.data.value ?? []).filter((p) => p.status !== "deleted" && (p.status === "pending" || !!p.re_pending) && !away(`post:${p.id}`)));

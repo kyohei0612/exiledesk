@@ -75,7 +75,7 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
         <b class="tag">{{ justDone || doneMarked ? "DEPLOYED" : rel.stopped ? "DEPLOY STOP" : "DEPLOY" }}</b>
         <span class="ver">v{{ rel.ver }}</span>
         <span v-if="justDone">出し済み · 書くボタンは戻りました</span>
-        <span v-else-if="doneMarked">出し済み · 後片付けで出しの印が外れると書くボタンが戻ります</span>
+        <span v-else-if="doneMarked">出し済み・印が残っている (ブラックが消す) · 印が消えると書くボタンが戻ります</span>
         <span v-else-if="rel.stopped" class="text-err">止まっています ({{ curJa ?? "—" }}) · 書くボタンは止めたまま</span>
         <span v-else>今: <b class="now">{{ curJa ?? "—" }}</b> · 書くボタンは止めています (読むのはそのまま)</span>
         <span v-if="rel.upload && !justDone && (rel.current === 'upload' || pct !== 100)" class="up" :title="`Uploaded ${rel.upload.n} of ${rel.upload.m} assets`">

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * reply-put.mjs — 要望・クラフト箱の投稿への返事を 1 本で置く (設計図 R-20 の台本・D-20d・Y-111)
- *   node scripts/reply-put.mjs <要望|箱> <id> --ja "<文>" [--en "<文>"] [--version <版>] [--resume] [--no-signal] [--no-pop]
+ *   node scripts/reply-put.mjs <要望|箱> <id> --ja "<文>" [--en "<文>"] [--version <版>] [--resume] [--no-signal] [--no-pop] [--done]
  *   --no-pop = 静かな返事 (中身に pop:false、飛び出さず次の「更新しました」の窓に出る U-36)。合図は出さず、置いて確かめるだけ
  * 段: ① 前の返事を読み記録に控える (Y-112) → ② KV fbr:<id> を置く → ③ reply.txt に id の頭 (英数 8 字) を足し 7 日を過ぎた頭を消して、その 1 ファイルだけ commit (push しない)
  *     → ④ 合図のサイトを出す (pnpm deploy:signal。出しの印 = 出しの最中は止める R-08b) → ⑤ /feedback/replies?ids= で読めたか確かめる。
  * 落ちたら、どの段で止まったかを出して終わる。--resume で済んだ段を飛ばして続ける (段の控え data-cache/admin/reply-<id>.json)。
  * 管理画面は replyPut({ until }) で印まで回して返事済みにし、残り (④ ⑤) を裏で replyPut({ resume }) で回す (R-20、admin/reply-bg.mjs)。
  * 本番へ書くのは _d1-shim の wrangler() だけ (Y-96: AI が打つ時は印、管理画面でオーナーが押した時は Y-113 の例外)。
+ * --done = 要望の返事を置いて済みにする (無ければ「返事済み・まだ」に残す、Y-120。手元の印 data-cache/admin/done.json・open.json)。
  * EXILEDESK_D1_LOCAL=<置き場> の時は手元の KV に置き、③〜⑤ はしない (試し用)。
  */
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,6 +18,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { wrangler } from "./_d1-shim.mjs";
 import { ADMIN_DIR, ROOT, ensureDir, logBefore, logDone } from "./admin/log.mjs";
+import { afterReply } from "./admin/req-state.mjs";
 
 const ID_RE = /^[A-Za-z0-9-]{4,16}$/;
 const KINDS = { 要望: "feedback", 箱: "box", feedback: "feedback", box: "box" };
@@ -37,6 +39,7 @@ export function parseArgs(argv) {
     else if (a === "--en") o.en = rest[++i] ?? "";
     else if (a === "--version") o.version = rest[++i] ?? "";
     else if (a === "--resume") o.resume = true;
+    else if (a === "--done") o.done = true;
     else if (a === "--no-signal") o.signal = false;
     else if (a === "--no-pop") { o.pop = false; o.signal = false; } // 静かな返事 (U-36): 飛び出さないので合図も出さない (R-20)
     else throw new Error(`知らない引数 ${a}`);
@@ -102,6 +105,7 @@ export async function replyPut(o, say = console.log) {
     } catch (e) { logDone(logId, false, e.message); throw e; }
     finally { rmSync(dir, { recursive: true, force: true }); }
     s.logId = logId;
+    if (s.kind === "feedback") afterReply(s.id, !!o.done); // 返事を置いても勝手に済みへ送らない (Y-120)
     mark("put");
   }
   if (LOCAL) { say("手元の試し: 合図と確かめはしない"); return s; }

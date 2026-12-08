@@ -19,8 +19,8 @@ const HOLD_MS = 3 * 86400e3;
 export const holdFile = () => join(ADMIN_DIR, "hold.json");
 export const readHolds = () => (existsSync(holdFile()) ? parse(readFileSync(holdFile(), "utf8"), {}) ?? {} : {});
 /** 返事なしで済み (手元のファイルだけ) = { id: 時刻 } */
-export const doneFile = () => join(ADMIN_DIR, "done.json");
-export const readDone = () => (existsSync(doneFile()) ? parse(readFileSync(doneFile(), "utf8"), {}) ?? {} : {});
+export { doneFile, readDone } from "./req-state.mjs"; // 済み・返事済み・まだ の印は req-state.mjs 1 か所 (Y-120)
+import { readDone, readOpen } from "./req-state.mjs";
 function holdOn(f, all, holds, now = Date.now()) {
   const h = holds[f.id];
   if (!h || now - h.at > HOLD_MS) return false;
@@ -57,11 +57,11 @@ export async function feedbackList(src, refresh, { watch = false } = {}) {
     }, { disk: !src.fake }),
     replies(src, refresh && !watch),
   ]);
-  const holds = readHolds(), dones = readDone();
+  const holds = readHolds(), dones = readDone(), opens = readOpen();
   return raw.data.map((f) => ({
     id: f.id, at: f.at, kind: f.kind, title: [...f.text.replace(/\s+/g, " ")].slice(0, 40).join(""), text: f.text,
     version: f.context?.version ?? null, lang: f.context?.lang ?? null, base: f.context?.base ?? null, summary: summaryOf(f.context),
-    images: f.images, replyTo: f.replyTo, reply: rep.data[f.id] ?? null, hold: holdOn(f, raw.data, holds), done: !!dones[f.id],
+    images: f.images, replyTo: f.replyTo, reply: rep.data[f.id] ?? null, hold: holdOn(f, raw.data, holds), done: !!dones[f.id], open: !!opens[f.id],
   })).sort((a, b) => (a.at < b.at ? 1 : -1));
 }
 

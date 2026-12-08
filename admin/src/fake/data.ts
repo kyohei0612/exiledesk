@@ -11,7 +11,7 @@ export function fakeFeedback(): Feedback[] {
     { id: "c90de1aa", at: ago(160), kind: "bug", title: "The essence tree stops at step 9", text: "When I add an essence on step 9 the tree does not continue. It just shows the same node again.", version: "v0.1.877", lang: "en", base: "Sapphire Ring", summary: "Sim · 9 steps · essence", images: ["img-3"], reply: null, hold: false },
     { id: "d43ac9b0", at: ago(205), kind: "bug", title: "デイリーの順位に自分の名前が出ない", text: "提出したのに順位の表に名前が無く、もう一度出すと「出し済み」と出ます。", version: "v0.1.878", lang: "ja", base: "", summary: "デイリー · 12-06 のお題", images: [], reply: null, hold: true },
     { id: "e5f0a1b2", at: ago(860), kind: "request", title: "スマホで棚が少し見切れます", text: "縦持ちで棚の右端のオーブが半分隠れます。", version: "v0.1.876", lang: "ja", base: "", summary: "エミュ · 幅 390", images: [], reply: null, hold: false },
-    { id: "fake00a1", at: ago(2900), kind: "bug", title: "お告げの説明が英語のまま", text: "日本語の画面でお告げの説明が英語で出ます。", version: "v0.1.875", lang: "ja", base: "", summary: "エミュ · お告げの棚", images: [], reply: { text: "v0.1.875 で直しました。ありがとうございます！", en: "Fixed in v0.1.875. Thank you!", version: "v0.1.875", at: ago(2800) }, hold: false },
+    { id: "fake00a1", at: ago(2900), kind: "bug", title: "お告げの説明が英語のまま", text: "日本語の画面でお告げの説明が英語で出ます。", version: "v0.1.875", lang: "ja", base: "", summary: "エミュ · お告げの棚", images: [], reply: { text: "v0.1.875 で直しました。ありがとうございます！", en: "Fixed in v0.1.875. Thank you!", version: "v0.1.875", at: ago(2800) }, hold: false , open: true },
     { id: "fake00b2", at: ago(4300), kind: "bug", title: "クラフト箱に送れない", text: "送るボタンを押しても何も起きません。", version: "v0.1.873", lang: "ja", base: "", summary: "デイリー · 箱", images: [], reply: { text: "v0.1.873 で直しました。", version: "v0.1.873", at: ago(4200), pop: false }, hold: false },
   ];
 }

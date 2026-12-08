@@ -112,7 +112,7 @@ async function send(path: string, body: Record<string, unknown>, quiet: boolean)
   }
 }
 
-async function submit() {
+async function submit(done = false) {
   if (!showEditor.value) { startRedo(); return; }
   if (!ready.value) { jaEl.value?.focus(); return; }
   const before = props.reply;
@@ -128,13 +128,14 @@ async function submit() {
       ...(en.value.trim() ? lines("+", "英: ", en.value.trim()) : [{ sign: "+" as const, text: "英: (無し = 日本語だけ)" }]),
       ...(props.kind === "feedback" ? [{ sign: "+" as const, text: `版: ${ver.value || "(無し)"}` }] : []),
       { sign: "+", text: `強制ポップ: ${pop.value ? "あり" : "なし"}` },
+      ...(props.kind === "feedback" ? [{ sign: "+" as const, text: done ? "済みにする (受け箱の「済み」へ)" : "済みにしない (「返事済み・まだ」に残す)" }] : []),
     ],
-    okLabel: "置く",
+    okLabel: done ? "置いて済みに" : "置く",
   });
   if (!res.ok) return;
   await send("/api/reply", {
     kind: props.kind, id: props.id, ja: ja.value.trim(), en: en.value.trim() || undefined, version: ver.value || undefined,
-    ...(pop.value ? {} : { pop: false }),
+    ...(pop.value ? {} : { pop: false }), ...(done ? { done: true } : {}),
   }, !pop.value);
 }
 
@@ -184,7 +185,8 @@ defineExpose({ submit, focus: () => (showEditor.value ? jaEl.value?.focus() : st
         <span class="text-xs text-ink-2">{{ pop ? "次に開いた時に飛び出します。" : "飛び出さず、次に版が上がった時の「更新しました」の窓に出ます。" }}次のサイトの出しまでは、外しても飛び出します</span>
       </div>
       <div class="acts">
-        <button class="btn btn-main" :disabled="!ready" @click="submit">返事を置く…</button>
+        <button class="btn btn-main" :disabled="!ready" :title="kind === 'feedback' ? '置いても済みにしない (「返事済み・まだ」に残る、Y-120)' : undefined" @click="submit(false)">{{ kind === "feedback" ? "返事を置く (残す)…" : "返事を置く…" }}</button>
+        <button v-if="kind === 'feedback'" class="btn" :disabled="!ready" title="置いて済みにする (受け箱の「済み」へ)" @click="submit(true)">返事を置いて済みに…</button>
         <slot name="acts" />
         <template v-if="kind === 'feedback'"><span class="lab">版</span><input v-model="ver" class="field sm !w-28" aria-label="版" /></template>
         <button v-if="redo" class="btn" @click="redo = false">やめる</button>

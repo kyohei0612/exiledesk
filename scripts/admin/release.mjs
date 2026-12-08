@@ -91,7 +91,7 @@ const STOP_MAP = [
   [/レシピ|開き直し|recipe-guards/, "guard"],
   [/build:web|作り/, "build"],
   [/上げ|wrangler|upload/i, "upload"],
-  [/版の?確認/, "verify"],
+  [/版の?確認|R-10(?!\d)/, "verify"],
   [/push/i, "push"],
   [/型/, "tsc"],
   [/D1/, "d1"],
@@ -137,7 +137,7 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
       if (hasUp) st.upload = upOk ? "done" : "run";
     }
   }
-  if (any(/版確認|版の確認/)) st.verify = webDone && any(/push/i) ? "done" : "run";
+  if (any(/版確認|版の確認|R-10(?!\d)/)) st.verify = webDone && any(/push/i) ? "done" : "run"; // 「R-10 確認」の書き方も版の確認 (v0.1.891)
   else if (allDone && any(/本番\s*v?\d|本番 Version/)) st.verify = "done";
   if (any(/push/i)) st.push = any(/push.*済み|済み.*push/i) || allDone ? "done" : "run";
   if (allDone) for (const s of STAGES) if (st[s.id] === "run") st[s.id] = "done";
@@ -190,7 +190,7 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const key = [marked, markAt, mtime(runP), mtime(mdP), depP, depP && mtime(depP), depP && statSync(depP).size].join("|");
   if (cache.key === key) return { ...cache.val, now };
   const day = new Date(mtime(runP) || mtime(mdP) || now);
-  const runLines = read(runP).split(/\r?\n/).map((l) => /^(\d{1,2}):(\d{2})\s+(.*)$/.exec(l.trim())).filter(Boolean).map((m) => {
+  const runLines = read(runP).split(/\r?\n/).map((l) => /^(\d{1,2}):(\d{2})(?::\d{2})?\s+(.*)$/.exec(l.trim()) /* 「23:39:11 済み: …」の秒つきも読む (v0.1.891) */).filter(Boolean).map((m) => {
     const d = new Date(day); d.setHours(Number(m[1]), Number(m[2]), 0, 0);
     return { at: d.getTime(), hm: `${m[1].padStart(2, "0")}:${m[2]}`, text: m[3] };
   });

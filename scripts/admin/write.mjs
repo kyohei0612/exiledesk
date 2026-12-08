@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { ADMIN_DIR, ensureDir, logBefore, logDone, readLog } from "./log.mjs";
 import { ID_RE, POST_ID_RE, doneFile, holdFile, readDone, readHolds, topicList } from "./read.mjs";
 import { LOCAL, dropCache } from "./wr.mjs";
+import { setDone } from "./req-state.mjs";
 import { bgClear, bgFail, bgRunning, bgStart } from "./reply-bg.mjs";
 export { bgBusy, bgList } from "./reply-bg.mjs";
 
@@ -50,11 +51,7 @@ export function hold(ctx, b, feedback) {
 /** 返事なしで済み (保留と同じく手元のファイルだけ、本番に書かない) */
 export function done(ctx, id, b) {
   if (!ID_RE.test(id ?? "")) throw bad("id の形が違う");
-  const d = readDone();
-  if (b.on) d[id] = Date.now();
-  else delete d[id];
-  ensureDir();
-  writeFileSync(doneFile(), JSON.stringify(d));
+  setDone([id], !!b.on, by(ctx)); // 返事済みの物も済みにできる・外すと「返事済み・まだ」へ (Y-120)
   return { ok: true, done: !!b.on };
 }
 
@@ -63,13 +60,7 @@ export function doneBulk(ctx, b) {
   const ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))] : [];
   if (!ids.length || ids.length > 200 || !ids.every((id) => ID_RE.test(id))) throw bad("ids は要望の id の配列 (200 件まで)");
   const on = b.on !== false;
-  const d = readDone();
-  const before = Object.fromEntries(ids.map((id) => [id, !!d[id]]));
-  const logId = logBefore({ by: by(ctx), kind: "done", what: `要望 ${ids.length} 件を${on ? "済みに" : "済みから外す"}`, target: "done.json", before, after: Object.fromEntries(ids.map((id) => [id, on])) });
-  for (const id of ids) { if (on) d[id] = d[id] ?? Date.now(); else delete d[id]; }
-  ensureDir();
-  writeFileSync(doneFile(), JSON.stringify(d));
-  logDone(logId, true);
+  const logId = setDone(ids, on, by(ctx));
   return { ok: true, logId, n: ids.length, done: on };
 }
 
@@ -80,7 +71,7 @@ export async function reply(ctx, b) {
   if (!kind) throw bad("kind は feedback か box");
   if (!ID_RE.test(b.id ?? "")) throw bad("id の形が違う");
   if (!b.resume && !String(b.ja ?? "").trim()) throw bad("返事の文 (日本語) が要る");
-  const o = { kind, id: b.id, ja: String(b.ja ?? "").slice(0, 2000), en: String(b.en ?? "").slice(0, 2000), version: String(b.version ?? "").slice(0, 20), resume: !!b.resume, pop: b.pop !== false, signal: b.pop !== false }; // 強制ポップを外すと静かな返事 = 合図なし (U-36・R-20 の --no-pop)
+  const o = { done: kind === "feedback" && !!b.done, kind, id: b.id, ja: String(b.ja ?? "").slice(0, 2000), en: String(b.en ?? "").slice(0, 2000), version: String(b.version ?? "").slice(0, 20), resume: !!b.resume, pop: b.pop !== false, signal: b.pop !== false }; // 強制ポップを外すと静かな返事 = 合図なし (U-36・R-20 の --no-pop)
   if (o.resume) { // 続きは置いた時の強制ポップの有無 (段の控え) に合わせる
     const f = join(ADMIN_DIR, `reply-${o.id}.json`);
     if ((existsSync(f) ? parse(readFileSync(f, "utf8"), {}) : null)?.pop === false) o.pop = o.signal = false;

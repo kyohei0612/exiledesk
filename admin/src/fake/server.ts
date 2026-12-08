@@ -164,7 +164,8 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     if (!target) return err(404, "その id はありません");
     const before = target.reply;
     if (p === "/api/reply") target.reply = { text: String(b.ja), en: b.en ? String(b.en) : undefined, version: b.version ? String(b.version) : undefined, at: new Date().toISOString(), ...(pop ? {} : { pop: false }) };
-    addLog("reply", `${b.kind === "box" ? "箱" : "要望"} ${id} に返事を置いた`, `KV fbr:${id}`, before, target.reply);
+    if (p === "/api/reply" && b.kind !== "box") { const f = db.feedback.find((x) => x.id === id); if (f) { f.done = !!b.done; f.open = !b.done; } } // 返事を置いても勝手に済みにしない (Y-120)
+    addLog("reply", `${b.kind === "box" ? "箱" : "要望"} ${id} に返事を置いた${b.done ? "・済みに" : ""}`, `KV fbr:${id}`, before, target.reply);
     const head = steps.slice(0, pop ? 2 : 1); // 印 (静かは置いた所) まで済んで返り、残りは裏で (R-20)
     return ok({ ok: true, steps: head, pop, bg: bgRun(id, b.kind === "box" ? "box" : "feedback", steps.filter((s) => !head.includes(s))) });
   }
@@ -177,12 +178,12 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     if (!ids.length || ids.length > 200) return err(400, "ids は要望の id の配列 (200 件まで)");
     const on = b.on !== false;
     const before = Object.fromEntries(ids.map((id) => [id, !!db.feedback.find((f) => f.id === id)?.done]));
-    for (const f of db.feedback) if (ids.includes(f.id)) f.done = on;
+    for (const f of db.feedback) if (ids.includes(f.id)) { f.done = on; f.open = !on; }
     const logId = addLog("done", `要望 ${ids.length} 件を${on ? "済みに" : "済みから外す"}`, "done.json", before, Object.fromEntries(ids.map((id) => [id, on])));
     return ok({ ok: true, logId, n: ids.length, done: on });
   }
   const dm = p.match(/^\/api\/feedback\/([^/]+)\/done$/);
-  if (dm) { const f = db.feedback.find((x) => x.id === dm[1]); if (!f) return err(404, "その id はありません"); f.done = !!b.on; return ok({ ok: true }); }
+  if (dm) { const f = db.feedback.find((x) => x.id === dm[1]); if (!f) return err(404, "その id はありません"); f.done = !!b.on; f.open = !b.on; return ok({ ok: true }); }
   if (p === "/api/topic") {
     if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
     const n = db.topics.next;
