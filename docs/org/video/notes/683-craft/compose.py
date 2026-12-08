@@ -75,9 +75,9 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     return a[:, :, :3], a[:, :, 3:4] / 255.0, top
 
 
-# ショートの置き場 (1080x1920): 絵 = y 250〜1440 (slides_short.Z、一番大きく)・字幕 = y 1452〜1692 (右は YouTube の押しボタンを避けて x 940 まで)・
+# ショートの置き場 (1080x1920): 絵 = y 250〜1440 (slides_short.Z、一番大きく)・字幕 = y 1452〜1692 (左右の真ん中にそろえる、x 60〜1020。オーナー 12-08「左寄りさえ直ればな」「字幕の話ね」)・
 # 2 人 = 一番下で顔と肩だけ (上端 y 1704、体は画面の外。字幕の下から顔が覗く)。絵に字幕と 2 人を重ねない。
-SHORT_TELOP = (40, 1452, 940, 1692)
+SHORT_TELOP = (60, 1452, 1020, 1692)
 SHORT_CHAR_H, SHORT_CHAR_TOP = 500, 1704
 
 

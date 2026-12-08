@@ -66,7 +66,7 @@ _mats = [("m", "素材は 3 種類。武器と矢筒はクリムゾンアイア�
 _mat_rows = [("クリムゾンアイアン", "武器・矢筒", [MACE, "Quivers_Basetypes_QuiverBroadhead"], "クリムゾン"),
              ("スカーレットハイド", "防具・ベルト", ["Armours_BodyArmours_Basetypes_BodyStr01", "Belts_Basetypes_Belt01"], "スカーレット"),
              ("ヴァーミリオンゴールド", "アミュレット・指輪", ["Amulets_Basetypes_AmberAmulet", "Rings_Basetypes_GoldRing"], "ヴァーミリオン")]
-_row_box = ('<div style="width:700px;height:220px;border:3px solid #7a6535;background:linear-gradient(#1a1410e6,#0d0a08e6);'
+_row_box = ('<div style="width:680px;height:220px;border:3px solid #7a6535;background:linear-gradient(#1a1410e6,#0d0a08e6);'
             'box-shadow:0 0 0 2px #0b0807,0 0 0 4px #4a3d22,0 0 30px rgba(0,0,0,.9)"></div>')
 
 
@@ -74,12 +74,12 @@ def _mat_parts(w) -> list[str]:
     out = []
     for i, (name, use, bases, key) in enumerate(_mat_rows):
         y, t = 10 + i * 240, w(0, key, -1.2)
-        out += [P(_row_box, 10, y, L=0, o=t, fx="pop"),
-                ic(MATS[i], 150, 25, y + 35, L=0, o=t + 0.2, fx="zoom", pulse=True),
-                P(serif(name, 42, "#ffd36b"), 190, y + 30, L=0, o=t + 0.4, fx="left"),
-                P(serif(use, 36), 190, y + 105, L=0, o=t + 0.7, fx="fade"),
-                *[ic(b, 90, 480 + j * 105, y + 110, L=0, o=t + 0.8 + j * 0.15, fx="pop") for j, b in enumerate(bases)]]
-    out.append(P('<div class=serif style="font-size:22px;color:#b08d45">ゲームのデータ (poe2db) より</div>', 230, 740, L=0, o=0.2, fx="fade"))
+        out += [P(_row_box, 20, y, L=0, o=t, fx="pop"),
+                ic(MATS[i], 150, 35, y + 35, L=0, o=t + 0.2, fx="zoom", pulse=True),
+                P(serif(name, 42, "#ffd36b"), 200, y + 30, L=0, o=t + 0.4, fx="left"),
+                P(serif(use, 36), 200, y + 105, L=0, o=t + 0.7, fx="fade"),
+                *[ic(b, 80, 530 + j * 85, y + 120, L=0, o=t + 0.8 + j * 0.15, fx="pop") for j, b in enumerate(bases)]]
+    out.append(P('<div class=serif style="font-size:22px;color:#b08d45;text-align:center">ゲームのデータ (poe2db) より</div>', 0, 740, 720, L=0, o=0.2, fx="fade"))
     return out
 
 
@@ -96,13 +96,13 @@ SS_USE = ZS("s-04-use", "印を付けて<em>台で作り直す</em>", _use, lamb
     P('<div style="width:652px;height:88px;border:5px solid #ffd36b;box-shadow:0 0 30px #ffd36b"></div>', 34, 212,
       L=1, o=w(1, "選んで"), fx="pop", pulse=True, out_L=2, out_o=w(2, "ランダムな")),
     P(mark(64), 590, 224, L=1, o=w(1, "印を", -0.2), fx="zoom", out_L=2, out_o=w(2, "ランダムな")),
-    P(mark(120), 40, 520, L=1, o=w(1, "フォージマーク", -0.1), fx="zoom", out_L=2, out_o=-0.1),
-    plq("<span style='font-size:52px'>フォージマーク</span>", 190, 535, None, L=1, o=w(1, "フォージマーク", 0.3), fx="right", pulse=True, se="plaque",
+    P(mark(120), 77, 520, L=1, o=w(1, "フォージマーク", -0.1), fx="zoom", out_L=2, out_o=-0.1),
+    plq("<span style='font-size:52px'>フォージマーク</span>", 227, 535, None, L=1, o=w(1, "フォージマーク", 0.3), fx="right", pulse=True, se="plaque",
         out_L=2, out_o=-0.1),
     P('<div class=serif style="font-size:24px;color:#a9c4ea;border:2px solid #4a6a9a;padding:2px 12px;background:rgba(25,40,70,.6)">攻略サイトの事前情報</div>',
-      440, 440, L=2, o=0.1, fx="fade", out_L=3, out_o=-0.1),
-    P(anvil(200), 20, 500, L=2, o=w(2, "フォージマスターズ", -0.2), fx="zoom", out_L=3, out_o=-0.1),
-    plq("<span style='font-size:36px'>フォージマスターズベンチ</span>", 230, 520, None, L=2, o=w(2, "フォージマスターズ", 0.3), fx="right",
+      430, 440, L=2, o=0.1, fx="fade", out_L=3, out_o=-0.1),
+    P(anvil(170), 35, 505, L=2, o=w(2, "フォージマスターズ", -0.2), fx="zoom", out_L=3, out_o=-0.1),
+    plq("<span style='font-size:34px'>フォージマスターズベンチ</span>", 220, 520, None, L=2, o=w(2, "フォージマスターズ", 0.3), fx="right",
         out_L=3, out_o=-0.1),
     P(serif("リフォージ", 48, "#ffb060"), 330, 620, L=2, o=w(2, "リフォージ"), fx="up", out_L=3, out_o=-0.1),
     P('<div class=chain style="position:relative;height:390px"></div>', 8, 30, 14, L=3, o=w(3, "消えずに", -0.3), fx="wipe"),
@@ -119,21 +119,21 @@ _rule = [("m", "印は何個も付けられるけど、一度フラクチャー�
 
 def _thumb() -> str:
     b = (ROOT / "video" / "output" / "683-craft_thumb.jpg").read_bytes()
-    return (f'<img src="data:image/jpeg;base64,{base64.b64encode(b).decode()}" style="width:700px;height:394px;'
+    return (f'<img src="data:image/jpeg;base64,{base64.b64encode(b).decode()}" style="width:680px;height:383px;'
             'border:4px solid #c9a95a;box-shadow:0 0 0 3px #0b0807,0 0 40px rgba(217,164,65,.6)">')
 
 
 SS_RULE = ZS("s-05-rule", "印のきまり (事前情報)", _rule, lambda w: [
-    P(mark(100), 40, 60, L=0, o=w(0, "印は", -0.1), fx="zoom", out_L=1, out_o=-0.1),
-    P(mark(100), 170, 60, L=0, o=w(0, "何個も", -0.2), fx="zoom", out_L=1, out_o=-0.1),
-    P(serif("何個も<br>付けられる", 50, "#5fd068", "center"), 0, 200, 320, L=0, o=w(0, "何個も"), fx="up", out_L=1, out_o=-0.1),
-    card("フラクチャー済み", [("フラクチャー", "g"), ("MOD 2", "m"), ("MOD 3", "m")], 330, 30, 375,
+    P(mark(100), 55, 60, L=0, o=w(0, "印は", -0.1), fx="zoom", out_L=1, out_o=-0.1),
+    P(mark(100), 185, 60, L=0, o=w(0, "何個も", -0.2), fx="zoom", out_L=1, out_o=-0.1),
+    P(serif("何個も<br>付けられる", 50, "#5fd068", "center"), 20, 200, 300, L=0, o=w(0, "何個も"), fx="up", out_L=1, out_o=-0.1),
+    card("フラクチャー済み", [("フラクチャー", "g"), ("MOD 2", "m"), ("MOD 3", "m")], 330, 30, 370,
          L=0, o=w(0, "一度"), fx="right", out_L=1, out_o=-0.1),
     P(mark(60), 610, 140, L=0, o=w(0, "もう", -0.3), fx="down", out_L=1, out_o=-0.1),
     xmark(430, 110, 180, 180, L=0, o=w(0, "付けられない"), out_L=1, out_o=-0.1),
-    P(serif("もう<br>付けられない", 50, "#ff7a6a", "center"), 330, 450, 375, L=0, o=w(0, "付けられない", 0.3), fx="up", out_L=1, out_o=-0.1),
-    stamp("実装されたら試す！", 50, 300, 54, L=1, o=w(1, "実装", -0.2), fx="zoom", d=0.45, out_L=2, out_o=-0.1),
-    P(_thumb(), 10, 60, L=2, o=0.1, fx="zoom", d=0.6, se="title"),
+    P(serif("もう<br>付けられない", 50, "#ff7a6a", "center"), 330, 450, 370, L=0, o=w(0, "付けられない", 0.3), fx="up", out_L=1, out_o=-0.1),
+    stamp("実装されたら試す！", 95, 300, 54, L=1, o=w(1, "実装", -0.2), fx="zoom", d=0.45, out_L=2, out_o=-0.1),
+    P(_thumb(), 20, 60, L=2, o=0.1, fx="zoom", d=0.6, se="title"),
     plq("<span style='font-size:50px'>▶ 本編は関連動画から</span>", 60, 560, 600, L=2, o=w(2, "本編", -0.2), fx="up", pulse=True,
         style="text-align:center")])
 
