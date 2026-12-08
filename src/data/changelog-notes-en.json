@@ -1,4 +1,9 @@
 {
+  "0.1.887": [
+    "In the Simulator tree, crafts that merge into another box now use that box's checked mods, fixing runs that could stall in the 100-player simulation",
+    "Daily: fixed an old tab erasing the name you set in another tab. The name box now notes that names are saved per browser and per way of opening the page",
+    "In the simulator tree, a hand is now copied to sibling boxes only when the same hand would produce the same next boxes. Siblings whose next boxes differ are taken out of the stack and left unset. Placing a hand on large trees is also faster."
+  ],
   "0.1.886": [
     "Placing currency in the Simulator tree (e.g. with Omen of Greater Exaltation) now rebuilds the tree much faster (boxes and odds are unchanged)",
     "In the Simulator tree, Perfect Essences and alloys now split into separate boxes when the result depends on whether a prefix or suffix is removed (fixes a Final Check stop)",

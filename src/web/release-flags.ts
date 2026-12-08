@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.887 シミュの木の合流した人を合流先の箱の ☑ で数える (liftKeepTo、5f4042ee5)・デイリーの名前が古いタブで消えない (dailyNickKeep、a0ea5eb7c)・兄弟の箱の決まりの作り直し (sibNext、20e0a0a4c・ca69c8135・5a3eafb50)。オーナー 12-08「完了はだそうか」「なら出ならして」、ブラック 266
+  "liftKeepTo", "dailyNickKeep", "sibNext",
   // 0.1.886 シミュの木の手を置く速さ・組み直しの仕分け (splitByKind、a9d64f64f)・エンジンの数え上げの札まとめ (outsByCard、044ec7fde・03f940fd2)・パーフェクトエッセンス・合金の箱をプレ/サフィで分ける (swapSide、4d465ef39)。オーナー 12-07「直して出して」、ブラック 265
   "splitByKind", "outsByCard", "swapSide",
   // 0.1.886 (続き) 打てない道の当たり・塞ぐ MOD の残り / 消えで箱を分ける (clashHit、948541a6b)・棚で打てないエッセンス・合金を灰色 + 理由で残す (shelfFamWhy、bfaeec146)。オーナー 12-07「全修正で出していこうか」「だして」、ブラック 265

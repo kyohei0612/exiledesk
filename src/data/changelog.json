@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.887",
+  "date": "2026-12-08",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、別の枝から合流した人が合流先の箱と違うチェックのまま数えられ、100 人回しで止まることがあったのを直しました",
+    "en": "In the Simulator tree, crafts that merge into another box now use that box's checked mods, fixing runs that could stall in the 100-player simulation"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで、古いタブを開いたままにすると別のタブで決めた名前が消えることがあったのを直しました。名前の入力欄に、名前がブラウザ・開き方ごとに保存されることを書きました",
+    "en": "Daily: fixed an old tab erasing the name you set in another tab. The name box now notes that names are saved per browser and per way of opening the page"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、兄弟の箱へ手を写すのは「同じ手を打った時に次にできる箱がそろう時」だけにしました。次にできる箱が違う兄弟は重ねから出て、未設定で残ります。大きな木で手を置いた時の重さも抑えました。",
+    "en": "In the simulator tree, a hand is now copied to sibling boxes only when the same hand would produce the same next boxes. Siblings whose next boxes differ are taken out of the stack and left unset. Placing a hand on large trees is also faster."
+   }
+  ]
+ },
+ {
   "v": "0.1.886",
   "date": "2026-12-07",
   "items": [
@@ -842,18 +866,6 @@
     "area": "",
     "text": "シミュの木で、エクスアルテッドオーブなどのクラフトの下に、付いた MOD の無い前の品を見せる、行き着けない予測不可の箱ができる不具合を直しました。エッセンスと同じ系統の MOD による予測不可の箱は、エッセンスを打つ所にだけ出ます",
     "en": "Fixed the simulator tree creating unreachable unpredictable boxes under crafts like Exalted Orbs, which showed the previous item without the added modifier. Boxes for unpredictable results caused by a modifier from the same family as an Essence now appear only where the Essence is applied"
-   }
-  ]
- },
- {
-  "v": "0.1.847",
-  "date": "2026-11-30",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消去の結果に起こらない箱が残り、その先が未設定になることがあったのを直しました",
-    "en": "Fixed the simulator tree sometimes keeping an annul result that can't happen, leaving an unset box below it"
    }
   ]
  }
