@@ -8,8 +8,8 @@ import { qualityOfSnap } from "../../../../src/views/daily/daily-quality";
 import { byScore, rankCmp, scoreOf, squaredDay } from "../../../../src/views/daily/daily-score";
 import { dayName, dayNoOf, noOfId, SOLVE_RATE } from "./time";
 
-/** 一覧に返す日の数の上限 (1 日 1 個なので 1 年分ほど) */
-const PAST_MAX = 400;
+/** 一覧の 1 ページの日の数 (Worker の上限 Y-84 に響かないよう絞る。続きは before= で次のページ) */
+export const PAST_PAGE = 60;
 
 type Row = { topic_id: string; name: string | null; course?: string | null; started_at: number; submitted_at: number | null; gave_up_at: number | null; cost: number | null; rate: number | null; checked: number | null };
 type Aim = { modId: string; tier: number; ja: string; en: string };
@@ -17,9 +17,12 @@ type Aim = { modId: string; tier: number; ja: string; en: string };
 /** 一覧の 1 行: お題 (ベース・完成形の MOD の名前)・挑戦の数・完成の数・1 位 (ハード) の名前とスコア */
 export type PastRow = { id: string; day: string; base: string; baseJa: string; slot: number; modCount: number; aims: Array<Pick<Aim, "ja" | "en" | "tier">>; easyN?: number; fromBox?: true; quality?: unknown; tried: number; submitted: number; solved: number; top?: { name: string; cost: number; rate: number; score: number | null } };
 
-export async function dailyPastList(db: D1Database, now: number): Promise<{ days: PastRow[] }> {
-  const today = dayNoOf(now);
-  const { results: topics } = await db.prepare("SELECT * FROM daily_topics WHERE day < ? ORDER BY day DESC LIMIT ?").bind(dayName(today), PAST_MAX).all<TopicRow>();
+/** before = この日より前だけ (dYYYY-MM-DD、次のページ)。more = まだ前の日がある */
+export async function dailyPastList(db: D1Database, now: number, before: string | null = null): Promise<{ days: PastRow[]; more?: true } | { error: string }> {
+  const today = dayNoOf(now), b = before == null ? today : noOfId(before);
+  if (b == null) return { error: "before" };
+  const got = (await db.prepare("SELECT * FROM daily_topics WHERE day < ? ORDER BY day DESC LIMIT ?").bind(dayName(Math.min(b, today)), PAST_PAGE + 1).all<TopicRow>()).results;
+  const more = got.length > PAST_PAGE, topics = got.slice(0, PAST_PAGE);
   if (!topics.length) return { days: [] };
   const ids = topics.map((t) => t.id);
   // 列 course の無い D1 (0022 の前) でも読めるように、まず course 付きで読み、落ちたら付けずに読む
@@ -29,6 +32,7 @@ export async function dailyPastList(db: D1Database, now: number): Promise<{ days
   const byTopic = new Map<string, Row[]>();
   for (const r of rows) byTopic.set(r.topic_id, [...(byTopic.get(r.topic_id) ?? []), r]);
   return {
+    ...(more ? { more: true as const } : {}),
     days: topics.map((t) => {
       const rs = byTopic.get(t.id) ?? [];
       // 挑戦 = 始める前の諦め (D-50c) を除いた行。提出 = submitted_at のある行。完成 = 順位に載る行のうち完成率が線を越えた人 (D-50 と同じ条件)

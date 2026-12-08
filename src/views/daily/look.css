@@ -97,3 +97,6 @@ html:root:root[data-flag-sidegrid] body .daily-root[data-daily-page] [data-daily
 }
 /* 過去のお題の入口 (D-50m、スイッチ dailyPast): 今週のお題の見出しの右端 */
 .daily-past-open { margin-left: auto; padding: 4px 2px; font-size: 14px; color: var(--skin-title); text-decoration: underline; white-space: nowrap; }
+/* 過去のお題の一覧は 2 列の卓 (.one の grid) にせず 1 列で流す */
+:root:root .daily-root[data-daily-page] .daily-board.daily-past { display: block; }
+.daily-past .daily-title { margin: 8px 0 12px; }

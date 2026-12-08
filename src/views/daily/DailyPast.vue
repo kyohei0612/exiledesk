@@ -9,7 +9,7 @@ import { jaTypeName } from "../../i18n/item-names-ja";
 import { baseArt } from "../../components/art/base-art";
 import { SLOT_NAMES } from "./daily-api";
 import { goDaily } from "./daily-open";
-import { loadPastList, past, type PastRow } from "./daily-past";
+import { loadPastList, loadPastMore, past, type PastRow } from "./daily-past";
 
 onMounted(() => void loadPastList());
 
@@ -33,7 +33,7 @@ const rateOf = (r: PastRow): string => (r.tried ? `${Math.round((r.solved / r.tr
     <p v-else-if="!past.list.length" class="daily-note">{{ tr("締めた日のお題はまだ無い。", "No closed challenges yet.") }}</p>
     <template v-else>
       <label class="daily-past-filter" data-daily-past-slot>{{ tr("部位:", "Slot:") }}
-        <select v-model="slot" class="g-input sm"><option value="">{{ tr(`全部 (${past.list.length})`, `All (${past.list.length})`) }}</option><option v-for="s in slotsIn" :key="s" :value="s">{{ partOf(s) }}</option></select>
+        <select v-model="slot" class="g-input sm"><option value="">{{ tr(`全部 (${past.list.length}${past.more ? "+" : ""})`, `All (${past.list.length}${past.more ? "+" : ""})`) }}</option><option v-for="s in slotsIn" :key="s" :value="s">{{ partOf(s) }}</option></select>
       </label>
       <ul class="daily-past-list">
         <li v-for="r in rows" :key="r.id">
@@ -52,6 +52,7 @@ const rateOf = (r: PastRow): string => (r.tried ? `${Math.round((r.solved / r.tr
           </button>
         </li>
       </ul>
+      <button v-if="past.more" type="button" class="g-btn sm mt-3" data-daily-past-more :disabled="past.busy" @click="loadPastMore()">{{ past.busy ? tr("読み込み中", "Loading") : tr("もっと前のお題を見る", "Show older challenges") }}</button>
     </template>
   </div>
 </template>
