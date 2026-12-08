@@ -133,3 +133,71 @@ it("決め直しの「はい」でそろわない兄弟は人の手ごと手な�
   writeFileSync(process.env.IDEAL_LOG! + ".mismatch", `前 手=${before.hand} 下=${before.below} / 写した=${JSON.stringify(put)} / 後 手=${!!d.boxes.b123?.hand} 下=${subtreeCount(d, "b123")}\n`);
 });
 const subtreeCount = (d: TreeDoc, id: string): number => { let n = 0; const w = (x: string): void => { n++; for (const c of d.boxes[x]?.outs ?? []) w(c); }; w(id); return n - 1; };
+
+it("写しの打ち方の指紋が今と合うか (本番の fromBuilt と同じ比べ)", async () => {
+  if (!process.env.IDEAL_REC) return;
+  const { toRecipeV1 } = await import("../src/services/simulator/tree/tree-recipe-v1");
+  const code = readFileSync(process.env.IDEAL_TREE!, "utf8").trim();
+  const p = (await unpackJson(code)) as { t?: TreeDoc };
+  const tree = migrateTreeDoc(p.t)!.doc;
+  const stable = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x as object).sort().map((k) => [k, (x as Record<string, unknown>)[k]])) : x));
+  const { examples: _e, built: _b, ...r } = toRecipeV1(tree);
+  const now = stable(r), b = tree.built!;
+  writeFileSync(process.env.IDEAL_LOG! + ".rec", `写しの版 ${b.v} / 指紋が合う ${b.rec === now} / 長さ ${b.rec.length} ${now.length}\n`);
+});
+
+it("兄弟の重ねの比べ (view D9・D10)", async () => {
+  if (!process.env.IDEAL_STACK) return;
+  const { handKeyOf } = await import("../src/services/simulator/tree/tree-fold-frac-chaos");
+  const { mateKeys, nextSig } = await import("../src/services/simulator/tree/tree-mates");
+  const { subtree } = await import("../src/services/simulator/tree/tree-model");
+  const { prepTreeData } = await import("../src/views/simulator/tree/tree-open-core");
+  prepTreeData(data);
+  const code = readFileSync(process.env.IDEAL_TREE!, "utf8").trim();
+  const p = (await unpackJson(code)) as { t?: TreeDoc };
+  const d = JSON.parse(JSON.stringify(p.t!.built!.doc)) as TreeDoc;
+  const keys = mateKeys(data, d), ft = frameOfDoc(data, d);
+  const lvOf = (id: string): string[] => { const lv: string[] = []; for (let row = [id], n = 0; row.length && n < 40; n++) { const hs = [...new Set(row.map((x) => handKeyOf(d, d.boxes[x])).filter((c): c is string => !!c))].sort(); if (!hs.length) break; lv.push(hs.join("+")); row = row.flatMap((x) => d.boxes[x]?.outs ?? []); } return lv; };
+  const und = (x: string): boolean => { const b = d.boxes[x]; return !!b && !b.hand && !b.back && !b.done && !b.split?.length; };
+  const o: string[] = [];
+  for (const ids of process.env.IDEAL_STACK.split(";").map((s) => s.split(","))) {
+    const keep = ids[0]!, kl = lvOf(keep);
+    o.push(`== 組 ${ids.join(",")} 鍵 ${ids.map((i) => (keys.get(i) ?? "null").slice(0, 60)).join(" | ")}`);
+    for (const id of ids) {
+      const lv = lvOf(id);
+      const diff = lv.findIndex((x, i) => i < kl.length && x !== kl[i]);
+      o.push(`${id}: 段の数 ${lv.length} (左 ${kl.length}) 手の流れが違う段 ${diff} 札=${nextSig(data, d, id, false, ft).slice(0, 120)}`);
+      if (diff >= 0) o.push(`   左: ${kl[diff]!.slice(0, 400)}\n   これ: ${lv[diff]!.slice(0, 400)}`);
+      const holes = subtree(d, id).filter(und);
+      o.push(`   未設定の穴 ${holes.join(",")}`);
+    }
+  }
+  writeFileSync(process.env.IDEAL_LOG! + ".stack", o.join("\n").replace(/Gloves_dex\//g, "").replace(/Rune_marksman_/g, "") + "\n");
+});
+
+it("重ねの裏の箱に表の同じ箱があるか (畳みで消える箱の確かめ)", async () => {
+  if (!process.env.IDEAL_HID) return;
+  const { stripHidden, stripFolds } = await import("../src/services/simulator/tree/tree-strip-fold");
+  const { idealHidden } = await import("../src/services/simulator/tree/tree-ideal-hide");
+  const t = readFileSync(process.env.IDEAL_TREE!, "utf8").trim();
+  const code = /#recipe=([A-Za-z0-9_-]+)/.exec(t)?.[1] ?? t;
+  const saved = migrateTreeDoc(((await unpackJson(code)) as { t: unknown }).t)!.doc;
+  const doc = openTree(data, saved, { copies: "none" });
+  const hid = stripHidden(doc), ih = idealHidden(doc), folds = stripFolds(doc);
+  const B = doc.boxes;
+  const tag = (id: string, exact: boolean): string => { const b = B[id]!; return `${b.out}|${b.aim?.modId ?? ""}${exact ? `|${b.junkKey ?? ""}` : ""}`; };
+  const pathOf = (head: string, id: string, exact: boolean): string[] => { const p: string[] = []; for (let x: string | null = id; x && x !== head; x = B[x]?.parent ?? null) p.unshift(tag(x, exact)); return p; };
+  const o: string[] = [`描く箱 ${Object.keys(B).filter((id) => !ih.has(id) && !hid.has(id)).length}`];
+  for (const f of folds.values()) {
+    if (!f.stack || !f.cols?.length || !f.keep) continue;
+    const front = subtreeIds(doc, f.keep);
+    for (const col of f.cols) for (const x of subtreeIds(doc, col)) {
+      if (!hid.has(x)) continue;
+      const pe = pathOf(col, x, true).join(">"), pl = pathOf(col, x, false).join(">");
+      const ex = front.some((y) => pathOf(f.keep!, y, true).join(">") === pe), lo = front.some((y) => pathOf(f.keep!, y, false).join(">") === pl);
+      o.push(`${x} 裏 (列 ${col} → 表 ${f.keep}) 道 ${pe || "(列の頭)"} 表に同じ=${ex ? "鍵まで同じ" : lo ? "側だけ違う" : "無い"}`);
+    }
+  }
+  writeFileSync(process.env.IDEAL_LOG! + ".hid", o.join("\n").replace(/Gloves_dex\//g, "") + "\n");
+});
+const subtreeIds = (d: TreeDoc, id: string): string[] => { const r: string[] = []; const w = (x: string): void => { r.push(x); for (const c of d.boxes[x]?.outs ?? []) w(c); }; w(id); return r; };

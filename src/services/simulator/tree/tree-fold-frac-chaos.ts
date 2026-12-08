@@ -27,7 +27,8 @@ import { flag } from "../../../web/release-flags";
 export function handKeyOf(d: TreeDoc, b: TreeBox | undefined): string | null {
   const h = b?.hand;
   if (!h) return null;
-  const aims = b!.outs.map((o) => d.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => markOf(d, c!.aim!)).sort(); // 単体の元素 (eleOne) は「いずれか」と別の手 (印が ele:<番号> と本物の modId で違う、S-10h2 ⑧)
+  // 同じ狙いの当たりの箱が側の鍵で 2 つ以上に分かれても狙いは 1 つ (12-08 オーナー r/6GHPskBY「3段目から1箱にたたまれるはず」。前は [GemLv, GemLv] と [GemLv] で別の手になり、兄弟が重ならず写しの組も分かれた)
+  const aims = [...new Set(b!.outs.map((o) => d.boxes[o]).filter((c) => c?.out === "hit" && c.aim).map((c) => markOf(d, c!.aim!)))].sort(); // 単体の元素 (eleOne) は「いずれか」と別の手 (印が ele:<番号> と本物の modId で違う、S-10h2 ⑧)
   return JSON.stringify([h.currency, h.omens, (h.targets ?? []).map((t) => `${t.modId}:${t.vi}:${t.value}`).sort(), (h.keep ?? []).map((a) => markOf(d, a)).sort(), h.catalyst, !!h.free, !!h.noUse, aims]);
 }
 /** 箱から下へ 1 段ずつ、置いた手の組 (手の無い段で止める)。full = 手の鍵で比べる (④)、無ければカレンシーの種類だけ (③) */
