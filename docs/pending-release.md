@@ -6,6 +6,9 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 合流した人は合流先の箱の ☑ で数える (スイッチ liftKeepTo、end D4b。要望 e738844b 17 段目 b141→b170 の止まり 5→0、オーナー 12-08「合流箱があったら上書きしちゃったらダメだもんね合流した際に」) | 5f4042ee5 | シミュレーターのツリーで、別の枝から合流した人が合流先の箱と違うチェックのまま数えられ、100 人回しで止まることがあったのを直しました | In the Simulator tree, crafts that merge into another box now use that box's checked mods, fixing runs that could stall in the 100-player simulation |
+| デイリーの名前が消える件 (スイッチ dailyNickKeep、D-52。要望 fb-5a910915 ねむさん、返事は案 2 を出しの時に) | a0ea5eb7c | デイリーで、古いタブを開いたままにすると別のタブで決めた名前が消えることがあったのを直しました。名前の入力欄に、名前がブラウザ・開き方ごとに保存されることを書きました | Daily: fixed an old tab erasing the name you set in another tab. The name box now notes that names are saved per browser and per way of opening the page |
+| シミュの木の兄弟の決まりの作り直し (スイッチ sibNext、run E6・E7・view D9・D11、S-190d。オーナー 12-08「兄弟設定の新ルール」「ただ単にできた箱で兄弟か決めたらええよ」・重さの直し「その関係してる箱だけ計算するんやなかったの？」) | 20e0a0a4c (決まり)・e41939674 (スイッチの表)・ca69c8135 (写しの比べで木を丸ごと写さない)・重ねの札を候補だけ・配置ごとに覚える (この後の commit) | シミュレーターのツリーで、兄弟の箱へ手を写すのは「同じ手を打った時に次にできる箱がそろう時」だけにしました。次にできる箱が違う兄弟は重ねから出て、未設定で残ります。大きな木で手を置いた時の重さも抑えました。 | In the simulator tree, a hand is now copied to sibling boxes only when the same hand would produce the same next boxes. Siblings whose next boxes differ are taken out of the stack and left unset. Placing a hand on large trees is also faster. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
