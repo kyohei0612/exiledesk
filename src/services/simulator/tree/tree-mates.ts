@@ -14,7 +14,6 @@ import { frameOfDoc } from "./tree-frame";
 import { lvPart } from "./tree-whittle";
 import { routeSet } from "./tree-ideal-first";
 import { handKeyOf } from "./tree-fold-frac-chaos";
-import { flag } from "../../../web/release-flags";
 
 /** 重ねる側 (services) へ品のデータを渡す (画面が setMateData で渡す。無ければ鍵を作らない) */
 let dataOf: () => PatchData | null | undefined = () => null;
@@ -39,15 +38,29 @@ export function mateKeys(data: PatchData, d: TreeDoc): Map<string, string | null
   }
   return out;
 }
-type Frame = { aimed: Iterable<string>; item: { rarity: string; prefixes: Array<{ modId: string; fractured?: boolean }>; suffixes: Array<{ modId: string; fractured?: boolean }> } };
+type Item = { rarity: string; prefixes: Array<{ modId: string; fractured?: boolean }>; suffixes: Array<{ modId: string; fractured?: boolean }> };
+type Frame = { aimed: Iterable<string>; p?: number; item: Item; alts?: readonly Item[] };
+const veiled = (it: Item): boolean => [...it.prefixes, ...it.suffixes].some((m) => !!(m as StageMod).unrevealed);
 function keyOf(data: PatchData, d: TreeDoc, id: string, f: Frame | undefined, route: ReadonlySet<string> | null): string | null {
+  const b = d.boxes[id];
+  if (!b) return null;
+  const c = contentOfBox(data, d, id, f);
+  if (!c) return null;
+  const hk = handKeyOf(d, d.boxes[b.parent ?? ""]);
+  if (!hk) return null;
+  const on = route ? (route.has(b.id) ? "R" : "-") : "";
+  return JSON.stringify([hk, ...c, on]);
+}
+/**
+ * 箱の中身の札 = 兄弟の物差し (結果の種類・当たりの狙い・名前の組・残っている MOD の数・2 つとも・消えた本)。親の手と理想手の道は入れない。外れの側は入れない。
+ * 候補の鍵 (keyOf) と次の箱の札 (nextSig、run E6) の両方がこれを使う = 物差しは 1 本。入れない (null) = 始まり・素通り・削減の手前の枠・マジックの箱 (12-01)
+ */
+function contentOfBox(data: PatchData, d: TreeDoc, id: string, f: Frame | undefined, veil = false): unknown[] | null {
   const b = d.boxes[id];
   if (!b || b.out === "pass" || b.out === "start" || lvPart(b.junkKey) || !f) return null;
   // マジックの箱は兄弟にしない = 手を写さない (写す先・写す元とも)・重ねない、人が箱ごとに決める。レアリティは代表の品 (S-200) から。レアは今のまま
   // (S-190d、オーナー 12-01「マジックは全パターン決めさせるか？２ＭＯＤしかないし」。重ねたままだと後ろの枠に手が写り、未設定の ＋ も見えない)
   if (f.item.rarity === "magic") return null;
-  const hk = handKeyOf(d, d.boxes[b.parent ?? ""]);
-  if (!hk) return null;
   const mods = [...f.item.prefixes, ...f.item.suffixes];
   // ✦ はネームドだけ名前で、ネームレスの ✦ は数だけ (外れの ✦ が何の MOD かで兄弟を分けない、S-33n9・S-161。洗いの K4)
   const fr = mods.filter((m) => m.fractured), frNamed = fr.filter((m) => modKindOf(data, d, m as StageMod, f.item as StageItem, id).kind === "named").map((m) => m.modId).sort();
@@ -56,10 +69,22 @@ function keyOf(data: PatchData, d: TreeDoc, id: string, f: Frame | undefined, ro
   const names = JSON.stringify([[...f.aimed].sort(), frNamed, fr.length - frNamed.length, ...(lt.length ? [lt] : [])]);
   const both = bothOf(b.junkKey).sort().join("+");
   const gone = (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "";
-  const on = route ? (route.has(b.id) ? "R" : "-") : "";
-  // 残っている MOD の数は代表の品から (前は箱ごとに見本を作り直した)
-  // (スイッチ sibVeil) 未発現 (冒涜) のある箱は外れの箱と兄弟にしない = 重ねない・手を写さない。冒涜の箱は光、外れの箱はアビス・フラクチャーと手が違う。
-  // 側は入れない (P と S の外れの箱どうしは兄弟のまま)。オーナー 12-08「冒涜➕ネームド、冒涜プラスハズレMODとして兄弟から外そう」、要望 r/d-205a053a9b の 15 段目 E 列
-  const veil = flag("sibVeil") && mods.some((m) => (m as StageMod).unrevealed) ? ["u"] : [];
-  return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names, mods.length, both, gone, on, ...veil]);
+  // 残っている MOD の数は代表の品から (前は箱ごとに見本を作り直した)。未発現の有無は次の箱の札だけに入れる (run E6、候補の鍵には入れない = オーナー 12-08「骨などを置いた瞬間に冒涜の箱には打てない・結果が違う → 未設定で出る」)
+  // 未発現は代表のほかにこの箱へ着く枝の品 (alts) も見る (代表だけだと、消去・カオスで未発現が残る枝が代表に出ず冒涜の箱へ手が写った、12-08 の数え)
+  return [b.out, b.aim ? markOf(d, b.aim) : null, names, mods.length, both, gone, ...(veil && (veiled(f.item) || (f.alts ?? []).some(veiled)) ? ["u"] : [])];
+}
+
+/**
+ * (run E6、スイッチ sibNext) 次の箱の札: 箱 id の手の結果の箱 (子) を物差し (contentOfBox + 未発現の有無) で並べた札の組。割合は比べない
+ * (オーナー 12-08「ただ単にできた箱で兄弟か決めたらええよ」。prob = 子ごとの割合も入れる、既定は切り)。手の無い箱・↩ の箱は ↩ 先の手の箱の子で見る (同じ手の戻り end D3)。子の無い手は "" (比べると手の無い箱と同じ)
+ */
+export function nextSig(data: PatchData, d: TreeDoc, id: string, prob = false): string {
+  let b = d.boxes[id];
+  for (let n = 0; b && !b.hand && b.back && n < 20; n++) b = d.boxes[b.back];
+  if (!b?.hand) return "";
+  const frames = frameOfDoc(data, d).frames;
+  // 同じ札の子は 1 つに数える (側で分かれた「外れが消えた」の 2 箱など。側は見ない = オーナー 12-08)。割合を入れる時は同じ札の割合を足す
+  const by = new Map<string, number>();
+  for (const o of b.outs) { const f = frames.get(o), k = JSON.stringify(contentOfBox(data, d, o, f, true) ?? d.boxes[o]?.out ?? ""); by.set(k, (by.get(k) ?? 0) + (f?.p ?? 0)); }
+  return [...by].map(([k, p]) => (prob ? `${k}@${Math.round(p * 1e6)}` : k)).sort().join("|");
 }

@@ -145,7 +145,7 @@ export interface TreeBox {
   check?: Array<"out" | "aim" | "hand" | "link">; checkRaw?: Record<string, unknown>;
   /** end D3 の同じ手の戻り: 人が選んだ手 (保存の v1 はこれを打ち方として持つ)・fresh = 組み直しで増えた箱 (開いた時だけ、S-107) */ handBack?: Hand; fresh?: true;
   /** ヒネコラで持った手のハズレ (打たない、S-39・tree-foresee の foldMisses。保存しない = 手を決めるたびに付け直す): 人はその手を使わず持つ前のアイテムのままこの箱の手・↩ へ */ seen?: true;
-  /** 消去の続きで自動で足した消去の手 (end D12、tree-annul-chain。保存しない = 開く時に同じ決まりで作り直す。人が手を置き替えると外れる) */ autoAnnul?: true; /** 人が自動の消去の手を消した箱 = 自動の消去を足し直さない (end D12 ⑤ カ、保存しない) */ noAnnul?: true; /** 人が手を消した箱 = 兄弟枠に入れない・写す元にもしない (S-190d、スイッチ junkSameHand。保存しない) */ sameOff?: true; /** (S-190d、スイッチ checkMissOpen) 人が手を替えた時刻 (ms)。この箱の下に後からできた箱へは、それより前に置かれた兄弟枠の手を写さない (保存しない) */ redoAt?: number; /** 最終チェックで止まる手の前に自動で置いたルーンの手 (S-201d の自動、tree-rune-ask の runesBefore。保存しない、人が手を替えると外れる) */ autoRune?: true;
+  /** 消去の続きで自動で足した消去の手 (end D12、tree-annul-chain。保存しない = 開く時に同じ決まりで作り直す。人が手を置き替えると外れる) */ autoAnnul?: true; /** 人が自動の消去の手を消した箱 = 自動の消去を足し直さない (end D12 ⑤ カ、保存しない) */ noAnnul?: true; /** 人が手を消した箱 = 兄弟枠に入れない・写す元にもしない (S-190d、スイッチ junkSameHand。保存しない) */ sameOff?: true; /** (run E6、スイッチ sibNext) 兄弟への写しで入った手 (人の手でない)。次の箱がそろわない時に戻すのはこの手だけ。人が手を置くと外れる (保存しない) */ copied?: true; /** (S-190d、スイッチ checkMissOpen) 人が手を替えた時刻 (ms)。この箱の下に後からできた箱へは、それより前に置かれた兄弟枠の手を写さない (保存しない) */ redoAt?: number; /** 最終チェックで止まる手の前に自動で置いたルーンの手 (S-201d の自動、tree-rune-ask の runesBefore。保存しない、人が手を替えると外れる) */ autoRune?: true;
 }
 /** 分かれ目の条件の範囲 [下, 上] (上は 99 で「以上」) */
 export type SplitRange = [number, number];
@@ -414,7 +414,7 @@ export function clearHand(d: TreeDoc, id: string): void {
   for (const o of b.outs) drop(d, subtree(d, o));
   b.outs = [];
   b.hand = null;
-  delete b.autoAnnul;
+  delete b.autoAnnul; delete b.copied;
 }
 /**
  * 手を替えた・消した箱 id へ同じ手で戻っていた箱 (手の無い箱の自動の ↩ をたどって id に着く、handBack を持つ箱) の控えを直す (S-57)。

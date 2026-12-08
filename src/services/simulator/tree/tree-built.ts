@@ -125,7 +125,7 @@ export function fromBuilt(tree: TreeDoc): TreeDoc | null {
 const sameOld = ref<ReadonlySet<string>>(new Set());
 const oldKey = (b: TreeBuilt): string => { const s = JSON.stringify(b.doc); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `${b.v}\n${b.rec}\n${s.length}:${h}`; };
 /** (S-104g ⑥) 比べで見ない箱の印: 置き場所と、編集の時だけ付く印 (最後に完成を押した印 doneNow・人が手を消した印 sameOff。組み直しでは付かない) */
-const NO_SHAPE = new Set(["x", "y", "doneNow", "sameOff"]);
+const NO_SHAPE = new Set(["x", "y", "doneNow", "sameOff", "copied"]);
 /**
  * (S-104g ⑥) 出す木の形の指紋: 箱の番号をスタートからの道順 (outs の順に幅優先、届かない箱は後ろ) で振り直してから比べる。
  * 組み直しは番号を頭から振るので、編集で付いた番号 (消した箱の抜け・置いた順) と違っても、同じ木なら同じ指紋。番号の数え (seq) も見ない
