@@ -28,7 +28,7 @@ watchEffect(() => document.documentElement.classList.toggle("is-fake", fakeMode.
 const online = computed(() => !!app.state && !app.stateError);
 /** 最後に本番を読んだ時刻 = 取り直し (state.fetchedAt) と見張り (live.at) の新しい方 */
 const lastAt = computed(() => [app.state?.fetchedAt, live.at].filter(Boolean).map((x) => Date.parse(x!)).sort((a, b) => b - a)[0] ?? null);
-const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望は 2 分おき)、裏にある間は止める · 最後に見た ${live.checkedAt ? new Date(live.checkedAt).toLocaleTimeString("ja-JP") : "—"}${live.error ? ` · 失敗: ${live.error}` : ""}`);
+const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望は印だけ 15 秒おき)、裏にある間と 2 分触らない間 (放置) は本番を読まない · 最後に見た ${live.checkedAt ? new Date(live.checkedAt).toLocaleTimeString("ja-JP") : "—"}${live.error ? ` · 失敗: ${live.error}` : ""}`);
 </script>
 
 <template>
@@ -47,8 +47,8 @@ const watchTip = computed(() => `見張り: 前にある間 30 秒おき (要望
       Workers {{ pct(usage.live + usage.web, usage.limit) }}%
     </span>
     <span class="status" :class="{ off: !online && !loading }"><Dec :text="online ? 'ONLINE' : loading ? 'LINKING' : 'OFFLINE'" :at="1250" /></span>
-    <span class="pill watch" :class="{ off: !live.visible, err: !!live.error }" :title="watchTip" role="status">
-      <i :class="{ blink: live.busy }" />{{ !live.on ? "見張り 待ち" : live.visible ? "見張り中" : "見張り 休み (裏)" }}
+    <span class="pill watch" :class="{ off: !live.visible || live.idle, err: !!live.error }" :title="watchTip" role="status" data-watch-pill>
+      <i :class="{ blink: live.busy }" />{{ !live.on ? "見張り 待ち" : !live.visible ? "見張り 休み (裏)" : live.idle ? "放置中 — 触ると再開" : "見張り中" }}
     </span>
     <span class="meta" :title="watchTip">最後に取った {{ fmtTime(lastAt) }}</span>
     <button class="btn sm" :disabled="loading" @click="refreshAll()">

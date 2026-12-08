@@ -1,6 +1,8 @@
 /**
  * 見張り (Y-111): 画面が開いて前にある間 (visibilityState = visible)、GET /api/watch を叩き、sig が変わった部だけ今までの GET で読み直す。
  *   10 秒おきに 1 回叩き、その中で 箱・記事・お題 (D1) は 30 秒おき、要望 (KV の印 fbhead の get だけ、Y-43c) は 15 秒おきに parts に入れる。記録 (手元) は毎回 (log.last が変わったら読み直す)。
+ *   放置: 2 分マウス・キー・スクロール・タッチが無ければ本番の読み (要望の印・箱・記事・お題) を止め、出しの帯 (手元の記録 release・log) だけ見る。
+ *   帯に「放置中 — 触ると再開」。触ったらすぐ 1 回読んで再開 (Y-111、オーナー 12-09「2分さわらなかったら読み込み止まるでおけかな」)。
  *   裏にある間は叩かず、前に戻った時に 1 回すぐ叩く。作り物の時だけ ?watchms=<ms> で全部をその間隔にできる (確かめ用)。
  * 新着: 一覧の読み直し (見張り・取り直しのどちらでも) で増えた物に「新」の印を付ける (開くか 15 分で消える)。入る動きは 4 秒だけ。
  */
@@ -15,6 +17,11 @@ const TICK = 10_000;
 // release = 出しの進み (手元のファイルだけ、Y-117)。本番の取り物にならないので毎回 (10 秒おき) 見る
 // 要望 (KV) はサーバーが印 fbhead だけを get し、変わった時だけ list する (Y-43c、read.mjs の feedbackWatch) ので 15 秒おき。届いたらすぐ出す (オーナー 12-09「要望きたら即管理画面に反映が目的」)
 const EVERY: Record<WatchPart, number> = { box: 30_000, posts: 30_000, topics: 30_000, feedback: 15_000, release: 10_000 };
+/** 放置とみなす間 (触らなかった時間)。作り物の時だけ ?idlems=<ms> で短くできる (確かめ用) */
+const IDLE_MS = (() => { const n = Number(q.get("idlems")); return isFake && n >= 1000 ? n : 2 * 60_000; })();
+/** 本番を読む部 (放置の間は止める)。release は手元の記録だけなので止めない */
+const REMOTE: readonly WatchPart[] = ["box", "posts", "topics", "feedback"];
+let touchedAt = Date.now();
 const fastMs = () => { const n = Number(q.get("watchms")); return (isFake || app.state?.fake) && n >= 1000 ? n : 0; };
 
 export const live = reactive({
@@ -30,6 +37,8 @@ export const live = reactive({
   reloading: 0,
   /** 叩いた回数 (確かめ用) */
   n: 0,
+  /** 放置中 (2 分触っていない) = 本番の読みを止めている */
+  idle: false,
 });
 
 const sigs: Partial<Record<WatchPart, string>> = {};
@@ -40,7 +49,8 @@ export async function watchTick() {
   if (live.busy || document.visibilityState !== "visible") return;
   const now = Date.now();
   const fast = fastMs();
-  const parts = (Object.keys(EVERY) as WatchPart[]).filter((p) => !asked[p] || now - asked[p]! >= (fast || EVERY[p]) - 1000);
+  live.idle = now - touchedAt >= IDLE_MS;
+  const parts = (Object.keys(EVERY) as WatchPart[]).filter((p) => !(live.idle && REMOTE.includes(p)) && (!asked[p] || now - asked[p]! >= (fast || EVERY[p]) - 1000));
   live.busy = true;
   try {
     const r = await api.get<WatchRes>(`/api/watch?parts=${parts.join(",")}`);
@@ -80,6 +90,15 @@ export function startWatch() {
   live.on = true;
   const fast = fastMs();
   setInterval(() => void watchTick(), fast ? Math.min(TICK, fast) : TICK);
+  // 触った印。放置中に触ったら本番の部をすぐ 1 回読み直す
+  const touch = () => {
+    touchedAt = Date.now();
+    if (!live.idle) return;
+    live.idle = false;
+    for (const p of REMOTE) delete asked[p];
+    void watchTick();
+  };
+  for (const ev of ["pointerdown", "pointermove", "keydown", "wheel", "scroll", "touchstart"]) window.addEventListener(ev, touch, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => {
     live.visible = document.visibilityState === "visible";
     if (live.visible) void watchTick();
