@@ -136,6 +136,8 @@ const canTurnByButton = (): boolean =>
   typeof document !== "undefined" && !!document.documentElement.requestFullscreen && typeof (screen.orientation as LockOrientation | undefined)?.lock === "function";
 /** 横に固定した (木を組む画面を離れたら外す) */
 let turnedByButton = false;
+/** 木を離れても、ボタンで固定した向き・全画面を外さない間 (要望のページ。WebApp が書く、スイッチ dailyPhoneFix、U-53d5)。頁を回す形 (iPhone) は今まで通り外す */
+export const keepTurn = ref(false);
 export async function turnByButton(): Promise<boolean> {
   startSettle(); // (run F4) 押した直後も幕と回る輪 (頁の幅を替える前に描く)
   // 向きを固定できない端末 (iPhone) は頁を回す (turn-page、11-24 オーナー「ボタン押したら傾けるか　それにしてくれ」)
@@ -160,7 +162,9 @@ export function releaseTurn(): void {
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
 }
 if (typeof window !== "undefined") {
-  watch(treeShown, (on) => { if (!on) releaseTurn(); });
+  watch(treeShown, (on) => { if (on) return; if (keepTurn.value) { if (turned.value) setTurned(false); } else releaseTurn(); });
+  // 要望のページから木でないページへ移ったら外す (木へ戻った時は外さない。木の印は WebApp の pre の watch が書くので post で見る)
+  watch(keepTurn, (keep) => { if (!keep && !treeShown.value) releaseTurn(); }, { flush: "post" });
   // 頁を回している間に端末を本当に横へ倒したら回すのをやめる (そのまま横持ちの PC の画面になる。回したままだと横の画面で中身が縦になる)
   watch(portrait, (tall) => { if (!tall && turned.value) setTurned(false); });
 }

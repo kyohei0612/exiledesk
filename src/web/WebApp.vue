@@ -57,7 +57,9 @@ const goingFile = Object.values(import.meta.glob<{ default: Component }>("../vie
 const DailyGoingPill = goingFile ? defineAsyncComponent(goingFile) : null;
 const StageRecipesPage = defineAsyncComponent(() => import("../views/simulator/StageRecipesPage.vue")); // シミュレーターのレシピのページ (2026-10-21) // 後から読む (2026-10-19 スマホ強化: 最初に読む JS を縮める。その画面・カードを出す時に初めて読む)
 import { isPhoneWidth, PHONE_MAX } from "../utils/use-phone";
-import { afterPaint, setPcView, settling, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
+import { afterPaint, keepTurn, setPcView, settling, treeShown as pcTreeShown, wantPc } from "../utils/phone-pc-view";
+import { backFromFeedback } from "./page-prev";
+import { flag } from "./release-flags";
 import { preventMenu } from "../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 import TreeLoadingCover from "../views/simulator/tree/TreeLoadingCover.vue";
 import PageMaint from "../components/for-share/PageMaint.vue";
@@ -69,7 +71,10 @@ import { pageStopped } from "./maint";
  * 返事の「画像を送る」(imageAskFor) も同じページで開く。開いたら一番上から、戻ったら前の位置へ
  */
 watch(imageAskFor, (id) => { if (id) feedbackPage.value = true; }, { immediate: true });
-function closeFeedback(): void { feedbackPage.value = false; imageAskFor.value = null; }
+// 開いた時に積んだ履歴なら戻るで閉じる (積まない。dailyPhoneFix、U-53d5)
+function closeFeedback(): void { imageAskFor.value = null; if (!backFromFeedback()) feedbackPage.value = false; }
+// 要望のページの間は、ボタンで横に固定した向きと全画面を外さない (要望から木へ戻ると横のまま。dailyPhoneFix、U-53d5)。木を離れた判定より先に (sync)
+watch(feedbackPage, (on) => { keepTurn.value = on && flag("dailyPhoneFix"); }, { immediate: true, flush: "sync" });
 /** 要望のページの戻るボタン = 開いた元のページの名前 (U-05c) */
 const feedbackBack = computed(() => (treePage.value ? tr("← ツリーへ戻る", "← Back to tree") : recipesPage.value ? tr("← レシピへ戻る", "← Back to recipes")
   : dailyPage.value ? tr("← デイリーへ戻る", "← Back to daily") : skinsPage.value ? tr("← 見た目へ戻る", "← Back to looks") : tr("← クラフトへ戻る", "← Back to craft")));

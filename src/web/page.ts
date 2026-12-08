@@ -24,7 +24,7 @@ import { basePage, baseUnpicked, dailyPage, feedbackPage, openRoutes, recipesPag
 import { SIM_LOCKED } from "../state/craft-stage";
 import { TOPIC_COURSES } from "../services/tutorial/topic-courses";
 import { courseShown } from "../services/tutorial/course-release";
-import { pageTick } from "../utils/ads";
+import { pageTick } from "../utils/ads"; import { notePage, prevIsFeedback } from "./page-prev";
 import { markTabArrive } from "../utils/tab-arrive";
 import { tr } from "../i18n/lang";
 import { track } from "./track";
@@ -129,14 +129,14 @@ export function leaveUnsaved(): boolean {
  */
 export function closeTurned(fallback: () => void, ans: true | "save" | null = null, to?: () => void): void {
   if (to && ans !== null) { leaveAsk.value = to; answerLeave(ans); return; }
-  const back = histOf() > 0;
+  const back = histOf() > 0 && !prevIsFeedback(); // 1 つ前が要望なら戻らず行き先へ (dailyPhoneFix、U-53d5)
   const go = (): void => { if (!back) { fallback(); return; } if (ans !== null) popThrough = true; history.back(); };
   if (ans === null) { go(); return; }
   leaveAsk.value = go;
   answerLeave(ans);
 }
 /** 縦持ちの案内の「戻る」で前の画面へ戻れるか (無ければ fallback の行き先を出す) */
-export const canGoBack = (): boolean => histOf() > 0;
+export const canGoBack = (): boolean => histOf() > 0 && !prevIsFeedback();
 /** 聞いている間の「保存せずに終了」で移る先 (null = 聞いていない)。LeaveConfirm.vue が出す */
 export const leaveAsk = ref<(() => void) | null>(null);
 function mustAsk(to: string): boolean {
@@ -468,16 +468,16 @@ export function startPages(): void {
     // 自分で出たベース選び (初めて・白に戻した後) と、そこから選んで出た時は積まない (戻るで選ぶ前に戻っても選び直しになるだけ)
     try {
       // 自分で出たベース選びへ移る時は、クラフトの画面が替わっただけの時 (白に戻した後など) だけ積まない。ツリーなどから出た時は積む (戻るでそのページへ)
-      if (auto || (nowAuto && old === "")) history.replaceState(history.state, "", urlFor(p));
-      else { placeOf.set(histAt, lastY); history.pushState(stateAt(++histAt), "", urlFor(p)); }
+      if (auto || (nowAuto && old === "")) { history.replaceState(history.state, "", urlFor(p)); notePage(histAt, p); }
+      else { placeOf.set(histAt, lastY); history.pushState(stateAt(++histAt), "", urlFor(p)); notePage(histAt, p); }
     } catch { /* 積めなくても画面はそのまま */ }
   });
-  try { history.replaceState(stateAt(histAt), ""); } catch { /* 番号が無くても戻る / 進むはできる (聞いた時に URL を戻せないだけ) */ }
+  try { history.replaceState(stateAt(histAt), ""); notePage(histAt, page.value); } catch { /* 番号が無くても戻る / 進むはできる (聞いた時に URL を戻せないだけ) */ }
   window.addEventListener("popstate", () => {
     const to = pageOfUrl(), at = histOf();
     if (popBack) { popBack = false; return; } // 聞くために元の位置へ戻った分
     const step = histAt - at;
-    if (popThrough || !mustAsk(to) || !step) { popThrough = false; placeOf.set(histAt, lastY); histAt = at; apply(to); placeAt(placeOf.get(at)); return; }
+    if (popThrough || !mustAsk(to) || !step) { popThrough = false; placeOf.set(histAt, lastY); histAt = at; notePage(at, to); apply(to); placeAt(placeOf.get(at)); return; }
     // 保存していない変更がある: 履歴の元の位置 (ツリー) へ戻してから聞く (積み直さないので、やめた後の戻るもすぐ聞く)。「保存せずに終了」なら行こうとした所へ (その 1 回は聞かない)
     popBack = true;
     history.go(step);
