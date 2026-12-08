@@ -14,7 +14,7 @@ import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsByCardShared, 
 import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
 import { engineOmens, isCatalyst } from "./tree-hands";
-import { applyHand, sameAimMod } from "./tree-hand-core";
+import { applyHand, regains } from "./tree-hand-core";
 import { aimsOf, docHeld, holdDocSig, playHand, putCapped, startItemOf } from "./tree-sample";
 import { aimHeldOn } from "./tree-aim";
 import { aimTargetOf } from "./tree-ele-any";
@@ -87,7 +87,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
     else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens }); rs = r.applied ? [{ p: 1, item: r.item }] : []; }
   }
   // 骨がこの手で消した MOD (数え上げの removed) は発現で取り戻さない (回す時の tree-hand-core の revealFirst と同じ、S-60e2。残りで割合を割り直す)
-  if (veilPick(h)) rs = rs.flatMap((r) => { if (!unrevealedOf(r.item)) return [r]; const gone = (r as { removed?: ReadonlyArray<{ modId: string }> }).removed ?? [], all = revealOutcomes(data, r.item), kept = all.filter((x) => !x.added.some((m) => gone.some((g) => sameAimMod(data, { modId: g.modId, tier: 99 }, { modId: m.modId, tier: 99 })))), use = kept.length ? kept : all, t = use.reduce((n, x) => n + x.p, 0) || 1; return use.map((x) => ({ p: (r.p * x.p) / t, item: x.item })); });
+  if (veilPick(h)) rs = rs.flatMap((r) => { if (!unrevealedOf(r.item)) return [r]; const gone = (r as { removed?: ReadonlyArray<{ modId: string }> }).removed ?? [], all = revealOutcomes(data, r.item), kept = all.filter((x) => !x.added.some((m) => regains(data, gone, m))), use = kept.length ? kept : all, t = use.reduce((n, x) => n + x.p, 0) || 1; return use.map((x) => ({ p: (r.p * x.p) / t, item: x.item })); });
   // ほかの手は残った MOD の下限をそのまま持ち回る (削減の手は上で付けた)
   if (!isWhittleHand(h)) for (const r of rs) if (r.item !== item) carryFloors(data, item, r.item, null, key);
   const tot = rs.reduce((n, r) => n + r.p, 0) || 1;

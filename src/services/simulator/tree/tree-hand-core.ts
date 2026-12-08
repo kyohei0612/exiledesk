@@ -9,6 +9,7 @@ import { ECHO as ABYSSAL_ECHO_OMEN, splitOmens } from "./tree-hands";
 import { tr } from "../../../i18n/lang";
 import { isRevealHand } from "./tree-veil";
 import { aimTargetOf } from "./tree-ele-any";
+import { sharesFamily } from "../../mods/mod-rules";
 
 const targetOf = (data: PatchData, a: TierAim): AimTarget => aimTargetOf(data, a);
 const modsOf = (item: StageItem): StageMod[] => [...item.prefixes, ...item.suffixes];
@@ -50,6 +51,13 @@ const sameEleNo = (x: TierAim, a: TierAim): boolean => (x.anyEle ?? 0) === (a.an
 export const sameAimMod = (data: PatchData, x: TierAim, a: TierAim): boolean => sameEleNo(x, a) && sameAimTarget(data, targetOf(data, x), targetOf(data, a));
 /** 札どうしが同じ狙いか = 同じ MOD で段も同じ (エンジンの sameAimTarget の tier) */
 export const sameAim = (data: PatchData, x: TierAim, a: TierAim): boolean => sameEleNo(x, a) && sameAimTarget(data, targetOf(data, x), targetOf(data, a), { tier: true });
+/**
+ * 発現の MOD m が、骨がこの手で消した MOD (gone) を取り戻すか (取り戻す物は発現で選ばない、box E4・hand F15。回す revealFirst と配置の tree-frame で 1 つ)。
+ * (hand F15、12-08) 同じファミリー (エンジンの系統) も取り戻しに数える: 前は同じ MOD だけを見たので、右の死霊術で消えた完璧なエッセンスの
+ * クリティカル倍率と同じファミリーの普通のクリティカル倍率を外れで選び、次のエッセンスが打てない箱へ流れた (r/Wy1d4AyF 18段D・20段H、オーナー 12-08「冒涜で選ぶ際は同一ファミリーを選ばない」)
+ */
+export const regains = (data: PatchData, gone: ReadonlyArray<{ modId: string }>, m: { modId: string }): boolean => gone.some((g) => sameAimMod(data, { modId: g.modId, tier: 99 }, { modId: m.modId, tier: 99 }) || sameFamily(data, g.modId, m.modId));
+const sameFamily = (data: PatchData, x: string, y: string): boolean => { const a = data.mods.get(x), b = data.mods.get(y); return !!a && !!b && sharesFamily(a, b); };
 
 /**
  * その手 (key + お告げ) がこのアイテムに打てない理由。打てるなら null。
@@ -90,7 +98,7 @@ function revealFirst(data: PatchData, r: StageApply, rng: () => number, echo: bo
   const seed = Math.floor(rng() * 2 ** 31), at = (): (() => number) => mulberry32(seed);
   // 骨がこの手で消した MOD (r.removed) は発現の選びで取り戻さない (候補の 1 つ目がそれなら次。配置の tree-frame の outsOf も同じ)。取り戻すと「狙いが消えた人」が冒涜で付き直して
   // 外れの入れ替えの人と同じ外れの箱に入り、箱の中身が割れた (要望 1a08967b・eca16017・df857f7e、S-60e2。オーナー 12-02「一緒に直して」)
-  const back = (m: StageMod): boolean => r.removed.some((x) => sameAimMod(data, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 })), ok = want ? (m: StageMod): boolean => want(m) && !back(m) : null;
+  const back = (m: StageMod): boolean => regains(data, r.removed, m), ok = want ? (m: StageMod): boolean => want(m) && !back(m) : null;
   let hit = false;
   if (ok || r.removed.length) {
     const off = revealOffers(data, r.item, at());
