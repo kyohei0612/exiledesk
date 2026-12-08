@@ -75,11 +75,12 @@ export async function imageOf(src, db, sql, name) {
 }
 export const feedbackImage = (src, id) => imageOf(src, "exiledesk-logs", `SELECT mime, hex(data) AS hex FROM fb_images WHERE id = ${q(id)}`, `fb-${id}`);
 
-/** 箱 (D-20d)。名前は表示だけ (記録には入れない Y-62) */
-export async function boxList(src, refresh) {
+/** 箱 (D-20d)。名前は表示だけ (記録には入れない Y-62)。
+ *  watch = 見張りの読み直し: 返事 fbr: は読み直さない (KV の list と bulk get を食うため。返事は画面から置いた時に控えを捨てる = write.mjs の dropCache) */
+export async function boxList(src, refresh, { watch = false } = {}) {
   const [rows, rep] = await Promise.all([
     cached("box", refresh, () => src.d1Read("exiledesk-logs", "SELECT b.id, b.created, b.status, b.why, b.note, b.item, n.name AS nick, t.day AS topicDay FROM daily_box b LEFT JOIN daily_nicks n ON n.id = b.nick_id LEFT JOIN daily_topics t ON t.box_id = b.id ORDER BY b.created DESC LIMIT 300"), { disk: !src.fake }),
-    replies(src, refresh),
+    replies(src, refresh && !watch),
   ]);
   return rows.data.map((r) => {
     const it = parse(r.item, {}) ?? {};
@@ -190,7 +191,7 @@ export async function watch(src, parts, now = Date.now()) {
         out[p] = { sig: sigOf(data), n: data.length, at: cachedAt(p), read };
         return;
       }
-      const data = p === "box" ? await boxList(src, stale) : p === "posts" ? await postList(src, stale) : (({ at: _a, ...t }) => t)(await topicList(src, stale, now));
+      const data = p === "box" ? await boxList(src, stale, { watch: true }) : p === "posts" ? await postList(src, stale) : (({ at: _a, ...t }) => t)(await topicList(src, stale, now));
       out[p] = { sig: sigOf(data), n: Array.isArray(data) ? data.length : null, at: cachedAt(p), read: stale };
     } catch (e) { out[p] = { error: e.message ?? String(e) }; }
   }));
