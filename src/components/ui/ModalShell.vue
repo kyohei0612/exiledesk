@@ -150,7 +150,7 @@ onBeforeUnmount(deactivate);
               <b class="g-brush text-[18px] tracking-[0.12em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_0_#000]"><slot name="title">{{ title }}</slot></b>
               <slot name="header" />
             </div>
-            <button v-if="closable" type="button" class="g-plain ml-auto grid size-9 shrink-0 place-items-center rounded text-[var(--exile-color-text-tertiary)] hover:bg-white/10" :title="closeTitle || tr('閉じる', 'Close')" :aria-label="closeTitle || tr('閉じる', 'Close')" @click="close"><Icon name="x" class="size-5" /></button>
+            <button v-if="closable" type="button" class="tap g-plain ml-auto grid size-9 shrink-0 place-items-center rounded text-[var(--exile-color-text-tertiary)] hover:bg-white/10" :title="closeTitle || tr('閉じる', 'Close')" :aria-label="closeTitle || tr('閉じる', 'Close')" @click="close"><Icon name="x" class="size-5" /></button>
           </div>
           <slot name="subheader" />
         </header>

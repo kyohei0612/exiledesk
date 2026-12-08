@@ -1,0 +1,25 @@
+/*
+ * tap44.css — 指の端末で小さいボタンの押せる所を広げる (スイッチ tap44、U-55。後でやる 31: ねむさん fb-ddc080ba・yozakuea さん fb-c1cecdf7、12-08)
+ * 見た目の大きさは変えず、::after を外へはみ出させて押せる所だけ広げる。PC (マウス = pointer: fine) では何も効かない。
+ *   .tap     = 縦横とも --tap まで広げる (まわりが空いた 1 つだけの物: 窓の ×・? など)
+ *   .tap-y   = 縦だけ広げる (横に並んだボタンの帯・木の手の札。隣のボタンの所を取らない)
+ *   .tap-row = ☑ の行 (label) の高さを --tap-row にする (行どうしが接しているので ::after で重ねない)
+ * --tap は スマホの形 (拡大率 1) で 44px。木を組む画面 (data-tree-build) は指の端末では頁の幅 1280 を縮めて出す (U-53d、横持ちで 0.66 倍前後) ので、
+ * 64px (PC の形の拡大率も掛かって画面上 30px 前後。それ以上は帯の上下の段と重なる) にする。☑ の行は 44px (画面上 25px 前後)。::after を既に使っている部品には付けない (forge-add・forge-copy)。
+ */
+:root { --tap: 44px; --tap-row: 44px; }
+:root[data-tree-build] { --tap: 64px; --tap-row: 44px; }
+
+@media (pointer: coarse) {
+  :root[data-flag-tap44] :is(.tap, .tap-y):not(.absolute, .fixed, .sticky) { position: relative; }
+  :root[data-flag-tap44] :is(.tap, .tap-y)::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc((100% - var(--tap)) / 2));
+    bottom: min(0px, calc((100% - var(--tap)) / 2));
+    left: min(0px, calc((100% - var(--tap)) / 2));
+    right: min(0px, calc((100% - var(--tap)) / 2));
+  }
+  :root[data-flag-tap44] .tap-y::after { left: 0; right: 0; }
+  :root[data-flag-tap44] .tap-row { min-height: var(--tap-row); }
+}

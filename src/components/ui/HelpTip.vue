@@ -64,7 +64,7 @@ const style = computed(() => ({ left: `${pos.value.left}px`, top: `${pos.value.t
     <button
       ref="btn"
       type="button"
-      class="helptip-btn grid shrink-0 place-items-center rounded-full leading-none transition"
+      class="tap helptip-btn grid shrink-0 place-items-center rounded-full leading-none transition"
       :class="[size === 'md' ? 'size-5' : 'size-4', open ? 'text-[var(--exile-color-accent-focus)]' : 'text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-text-secondary)]']"
       :aria-label="title || tr('ヘルプ', 'Help')"
       :aria-expanded="open"
