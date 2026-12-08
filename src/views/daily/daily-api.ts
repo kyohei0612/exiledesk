@@ -120,6 +120,8 @@ export function save(): void {
 
 /** 画面が読む控え。remote = 最後に読んだ GET /daily.json、failed = 読めなかった */
 export const daily = reactive<{ remote: Remote | null; failed: boolean; local: Local }>({ remote: null, failed: false, local: loadLocal() });
+/** 過去のお題の 1 日分 (D-50m、GET /daily/past.json?id=。読むのは daily-past.ts)。今週の外の締めた日も、お題・順位・札を今週と同じ読み口で出す */
+export const pastDays = reactive<Record<string, { topic: DailyTopic; ranks: DailyRankRow[]; ranksEasy?: DailyRankRow[]; titles: Record<string, Title> }>>({});
 /** 行き先。開発の時だけ手元の口 (`pnpm dev:daily-api` が立てる wrangler dev、VITE_DAILY_API で替えられる)。本番は WEB_API_BASE */
 const API = import.meta.env.DEV ? ((import.meta.env.VITE_DAILY_API as string | undefined) ?? "http://localhost:8797") : WEB_API_BASE;
 /** サーバーへ 1 回。POST は text/plain で送る (CORS の下見を出さない、no-log.ts と同じ)。つながらない・200 でない時は null */
@@ -208,10 +210,10 @@ const withJa = (t: DailyTopic, baseJa: (en: string) => string): DailyTopic => ({
 export function weekBoard(baseJa: (en: string) => string): WeekDay[] {
   return (daily.remote?.week ?? []).map((d) => ({ ...d, t: d.t ? withJa(d.t, baseJa) : null }));
 }
-/** お題 1 つ。サーバーが返すのは今週と昨日だけ。無ければ null */
+/** お題 1 つ。サーバーが返すのは今週と昨日だけ (過去の日は読んだ pastDays から、D-50m)。無ければ null */
 export function topicOfId(baseJa: (en: string) => string, id: string): DailyTopic | null {
   const r = daily.remote;
-  const t = r?.week.find((d) => d.id === id)?.t ?? (r?.yesterdayTopic?.id === id ? r.yesterdayTopic : null);
+  const t = r?.week.find((d) => d.id === id)?.t ?? (r?.yesterdayTopic?.id === id ? r.yesterdayTopic : null) ?? pastDays[id]?.topic ?? null;
   return t ? withJa(t, baseJa) : null;
 }
 
@@ -453,7 +455,7 @@ export function rankOf(id: string, course: Course = "hard"): DailyRankRow[] {
   // 後から置いた一言 (D-35e) は置いた直後だけ端末の物を重ねる (サーバーの表が追いつくまで)
   const fresh = mine?.noteAt != null && Date.now() - mine.noteAt < NOTE_FRESH_MS;
   const withNote = (r: DailyRankRow): DailyRankRow => { if (!fresh) return r; const { note: _n, ...rest } = r; return mine!.note ? { ...rest, note: mine!.note } : rest; };
-  const rows = ((course === "easy" ? daily.remote?.ranksEasy : daily.remote?.ranks)?.[id] ?? []).map((r) => (r.name === me ? withNote({ ...r, me: true }) : r));
+  const rows = ((course === "easy" ? daily.remote?.ranksEasy : daily.remote?.ranks)?.[id] ?? (course === "easy" ? pastDays[id]?.ranksEasy : pastDays[id]?.ranks) ?? []).map((r) => (r.name === me ? withNote({ ...r, me: true }) : r));
   if (best && me && !rows.some((r) => r.me)) rows.push({ name: me, cost: best.cost, rate: best.rate, ms: best.ms, me: true, ...(mine?.note ? { note: mine.note } : {}), ...(best.band ? { band: best.band } : {}) });
   const score = rankByScore(id);
   return rows.sort((a, b) => rankCmp(a, b, score, squaredDay(id)));
@@ -521,8 +523,9 @@ export async function setTitlePick(id: string | null): Promise<boolean> {
 }
 /** 名前の横の札 (D-54)。自分は計算した称号、ほかの人はサーバーの札 */
 export function titleOfName(name: string): Title | null {
-  if (name === daily.local.nick?.name) return shownAward(myAwards(), myTitlePick()) ?? daily.remote?.titles[name] ?? null;
-  return daily.remote?.titles[name] ?? null;
+  const past = (): Title | null => Object.values(pastDays).find((x) => x.titles[name])?.titles[name] ?? null; // 過去のお題の札 (D-50m)
+  if (name === daily.local.nick?.name) return shownAward(myAwards(), myTitlePick()) ?? daily.remote?.titles[name] ?? past();
+  return daily.remote?.titles[name] ?? past();
 }
 
 // --- ニックネーム (D-51・D-52) ---

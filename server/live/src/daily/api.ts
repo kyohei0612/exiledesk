@@ -26,7 +26,7 @@ const SUBMIT_NOTE_MAX = 40;
 const submitNoteBad = (s: string): boolean => hasBadWord(s) || /https?:|www\.|\.[a-z]{2,}\//i.test(s.normalize("NFKC"));
 
 type Aim = { modId: string; tier: number; ja: string; en: string };
-type TopicRow = { id: string; day: string; week: string; box_id: string | null; sample_id: string | null; slot: number; item_class: string | null; base: string; base_ja: string | null; ilvl: number; aims: string; prices: string | null; seed: number; shown_by: string; /** お題の写し (JSON)。品質 (D-03d) を {quality} で持つ */ type_snap?: string | null; /** 初心者の狙い (D-39b、列 0022) */ aims_easy?: string | null };
+export type TopicRow = { id: string; day: string; week: string; box_id: string | null; sample_id: string | null; slot: number; item_class: string | null; base: string; base_ja: string | null; ilvl: number; aims: string; prices: string | null; seed: number; shown_by: string; /** お題の写し (JSON)。品質 (D-03d) を {quality} で持つ */ type_snap?: string | null; /** 初心者の狙い (D-39b、列 0022) */ aims_easy?: string | null };
 type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted_at: number | null; cost: number | null; rate: number | null; checked: number | null; gave_up_at?: number | null; /** コース (D-39、空 = ハード、列 0022) */ course?: string | null; /** 1 個あたりの運の幅 (D-56c、列 0025、空 = 幅なし) */ band_lo?: number | null; band_hi?: number | null };
 
 /**
@@ -97,12 +97,8 @@ function topicOut(t: TopicRow, tries: number, closed: boolean): Record<string, u
   };
 }
 
-/** GET /daily.json: 今週の棚 (月〜日、来ていない日は t = null)・各日の順位の上位・昨日の上位 3 人・名前の横の札 */
-export async function dailyJson(db: D1Database, now: number, prices: string | null): Promise<unknown> {
-  const today = dayNoOf(now), monday = today - weekdayOf(today);
-  await settleFromPlan(db, today, prices);
-  const from = Math.min(monday, today - 1);
-  const { results: topics } = await db.prepare("SELECT * FROM daily_topics WHERE day >= ? AND day <= ? ORDER BY day").bind(dayName(from), dayName(today)).all<TopicRow>();
+/** お題の行の束 → 各日の形 (out)・順位 (ranks・ranksEasy)・札 (titles)。GET /daily.json と過去のお題の口 (past.ts) で共用 */
+export async function topicsBundle(db: D1Database, topics: TopicRow[], now: number, today: number): Promise<{ out: (no: number) => Record<string, unknown> | null; ranks: Record<string, unknown[]>; ranksEasy: Record<string, unknown[]>; titles: Record<string, { ja: string; en: string; rank: number }>; two: boolean }> {
   // 挑戦の行 (tries = 行の数、シェアの「n 人中」。参加の数と諦めた人の並びは turnout、D-50f・D-50g)
   const turnRows = new Map<string, Array<TurnRow & { course?: string | null; nick_id?: string }>>();
   const easyOn = await easyCols(db), two = easyOn && (await twoCols(db)), bandOn = await bandCols(db);
@@ -116,7 +112,7 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
   const byId = new Map(topics.map((t) => [t.id, t]));
   /** 初心者のあるお題 (D-39)。列 0022 の無い D1 では無し */
   const hasEasy = (t: TopicRow): boolean => easyOn && !!easyAimsOf(t);
-  const out = (no: number) => {
+  const out = (no: number): Record<string, unknown> | null => {
     const t = byId.get(idOf(no));
     if (!t) return null;
     const rows = turnRows.get(t.id) ?? [];
@@ -125,7 +121,6 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
     const hard = turnoutOf(rows.filter((r) => courseOf(r.course) === "hard"), now, endFn), easy = turnoutOf(rows.filter((r) => courseOf(r.course) === "easy"), now, endFn, true);
     return { ...topicOut(t, rows.length, no < today), turnout: hard.counts, out: hard.out, turnoutEasy: easy.counts, outEasy: easy.out };
   };
-  const week = Array.from({ length: 7 }, (_, i) => ({ id: idOf(monday + i), wd: i, md: dayName(monday + i).slice(5).replace("-", "/"), today: monday + i === today, t: monday + i <= today ? out(monday + i) : null }));
   const ranks: Record<string, unknown[]> = {}, ranksEasy: Record<string, unknown[]> = {};
   const rankOf = async (t: TopicRow, course: Course | null): Promise<unknown[]> => {
     // 一言 (D-35e)・運の幅 (D-56c) の無い行は欄を付けない
@@ -145,10 +140,21 @@ export async function dailyJson(db: D1Database, now: number, prices: string | nu
     ranks[t.id] = await rankOf(t, easyOn ? "hard" : null);
     if (hasEasy(t)) ranksEasy[t.id] = await rankOf(t, "easy");
   }
+  const names = [...new Set([...Object.values(ranks), ...Object.values(ranksEasy)].flat().map((r) => (r as { name: string }).name))];
+  return { out, ranks, ranksEasy, titles: await titlesOf(db, names), two };
+}
+
+/** GET /daily.json: 今週の棚 (月〜日、来ていない日は t = null)・各日の順位の上位・昨日の上位 3 人・名前の横の札 */
+export async function dailyJson(db: D1Database, now: number, prices: string | null): Promise<unknown> {
+  const today = dayNoOf(now), monday = today - weekdayOf(today);
+  await settleFromPlan(db, today, prices);
+  const from = Math.min(monday, today - 1);
+  const { results: topics } = await db.prepare("SELECT * FROM daily_topics WHERE day >= ? AND day <= ? ORDER BY day").bind(dayName(from), dayName(today)).all<TopicRow>();
+  const { out, ranks, ranksEasy, titles, two } = await topicsBundle(db, topics, now, today);
+  const week = Array.from({ length: 7 }, (_, i) => ({ id: idOf(monday + i), wd: i, md: dayName(monday + i).slice(5).replace("-", "/"), today: monday + i === today, t: monday + i <= today ? out(monday + i) : null }));
   // 昨日の上位 3 人は完成した人だけ (0% の行 D-35g は入れない)
   const yesterday = (ranks[idOf(today - 1)] ?? []).filter((r) => ((r as { rate: number }).rate ?? 0) >= SOLVE_RATE).slice(0, 3);
-  const names = [...new Set([...Object.values(ranks), ...Object.values(ranksEasy)].flat().map((r) => (r as { name: string }).name))];
-  return { ...(two ? { two: true } : {}), now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, ...(Object.keys(ranksEasy).length ? { ranksEasy } : {}), yesterdayTop: yesterday, titles: await titlesOf(db, names) };
+  return { ...(two ? { two: true } : {}), now, today: idOf(today), yesterday: idOf(today - 1), week, yesterdayTopic: out(today - 1), ranks, ...(Object.keys(ranksEasy).length ? { ranksEasy } : {}), yesterdayTop: yesterday, titles };
 }
 
 /** 名前 → 札の称号 (D-54): 選んだ物を持っていればそれ、無ければ格の一番高い物 */

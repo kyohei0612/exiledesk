@@ -95,3 +95,5 @@ html:root:root[data-flag-sidegrid] body .daily-root[data-daily-page] [data-daily
   pointer-events: none;
   z-index: 40;
 }
+/* 過去のお題の入口 (D-50m、スイッチ dailyPast): 今週のお題の見出しの右端 */
+.daily-past-open { margin-left: auto; padding: 4px 2px; font-size: 14px; color: var(--skin-title); text-decoration: underline; white-space: nowrap; }
