@@ -17,7 +17,10 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 LOW = os.environ.get("V683_LOW") == "1"  # 確認用 = 960x540 で撮る (オーナー 12-08。1080p は全章の OK の後にまとめて)
-OUT = HERE / ("img_low" if LOW else "img")
+SHORT = os.environ.get("V683_SHORT") == "1"  # ショート (縦 1080x1920、slides_short.py)。絵・声・重ねの置き場を分ける
+VW, VH = (1080, 1920) if SHORT else (1920, 1080)
+OUT = HERE / (("img_short" if SHORT else "img") + ("_low" if LOW else ""))
+VOICE = HERE / ("voice_short.json" if SHORT else "voice.json")
 FPS = 30
 GAP = 0.25  # 台詞と台詞の間 (秒)
 HEAD = 0.1  # 絵の頭から最初の台詞まで (秒)。継ぎ目の無音は HEAD + tail + 声の前後の息 (0.4 秒まで、オーナー 12-08)
@@ -26,8 +29,7 @@ HEAD = 0.1  # 絵の頭から最初の台詞まで (秒)。継ぎ目の無音は
 @cache
 def voice() -> dict[str, list[dict[str, object]]]:
     """voice.py が作った {絵の id: [{wav, sec, spoken}...]}。無ければ空。"""
-    p = HERE / "voice.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return json.loads(VOICE.read_text(encoding="utf-8")) if VOICE.exists() else {}
 
 
 def at_word(sid: str, line: int, text: str, word: str, lead: float = 0.0) -> float:
@@ -129,9 +131,17 @@ background-size:auto,600px 600px,1920px 1080px,auto;background-repeat:no-repeat,
 .ic{filter:drop-shadow(0 0 22px rgba(224,178,91,.55))}
 """
 
+if SHORT:  # 縦: 背景と粒の広さを 1080x1920 に、上に「本編は関連動画から」の帯
+    CSS = (CSS.replace("width:1920px;height:1080px", "width:1080px;height:1920px").replace("1920px 1080px", "1080px 1920px")
+           .replace("width='1920' height='1080'", "width='1080' height='1920'"))
+    CSS += (".banner{position:absolute;left:0;top:0;width:1080px;height:96px;background:linear-gradient(#a8261a,#6e170f);"
+            "color:#fff1d6;font-size:46px;font-weight:900;display:flex;align-items:center;justify-content:center;"
+            "border-bottom:4px solid #c9a95a;z-index:5}")
+
 BG = (
     "<div id=stone></div><div id=glow></div><div class=frame></div>"
     + "".join(f'<div class=cn style="{p}">◆</div>' for p in ("left:14px;top:14px", "right:14px;top:14px", "left:14px;bottom:14px", "right:14px;bottom:14px"))
+    + ('<div class=banner>▶ 本編は関連動画から</div>' if SHORT else "")
 )
 
 JS = r"""
@@ -150,9 +160,9 @@ const FX={
 };
 const A=(el,kf,t,d,ease,fill='both')=>{const a=el.animate(kf,{delay:t*1000,duration:d*1000,easing:ease,fill});a.pause();return a};
 for(let i=0;i<46;i++){const d=document.createElement('div');d.className='p';const s=2+Math.random()*6;
- d.style.cssText+=`width:${s}px;height:${s}px;left:${Math.random()*1920}px;top:0;opacity:0`;document.body.appendChild(d);
+ d.style.cssText+=`width:${s}px;height:${s}px;left:${Math.random()*innerWidth}px;top:0;opacity:0`;document.body.appendChild(d);
  const dur=6+Math.random()*6,off=Math.random()*dur;
- d.animate([{transform:'translateY(1100px)',opacity:0},{opacity:.9,offset:.2},{opacity:.7,offset:.8},{transform:'translateY(-60px)',opacity:0}],{duration:dur*1000,delay:-off*1000,iterations:Infinity}).pause();}
+ d.animate([{transform:`translateY(${innerHeight+20}px)`,opacity:0},{opacity:.9,offset:.2},{opacity:.7,offset:.8},{transform:'translateY(-60px)',opacity:0}],{duration:dur*1000,delay:-off*1000,iterations:Infinity}).pause();}
 A(document.getElementById('glow'),[{transform:'scale(1)',opacity:.7},{transform:'scale(1.15)',opacity:1},{transform:'scale(1)',opacity:.7}],0,24,'ease-in-out');
 const T=(e,k)=>e.dataset['t'+k]!==undefined?+e.dataset['t'+k]:(STARTS[+e.dataset['l'+k]]+(+e.dataset['o'+k]||0)*SC[+e.dataset['l'+k]]);
 document.querySelectorAll('[data-fx]').forEach(e=>{
@@ -187,12 +197,13 @@ def render_slide(sl: Slide, fps: int = FPS) -> None:
 
         n = len(re.sub(r"<[^>]+>", "", sl.head))
         fs = 72 if n <= 22 else (60 if n <= 27 else 50)
-        head += f'<div class=h style="font-size:{fs}px;width:1720px" data-fx="down" data-t="0.2" data-d="0.8">{sl.head}</div>'
+        pos = "left:60px;top:150px;width:960px;text-align:center" if SHORT else "width:1720px"
+        head += f'<div class=h style="font-size:{fs}px;{pos}" data-fx="down" data-t="0.2" data-d="0.8">{sl.head}</div>'
     html = f"<html><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts},SC={sl.scales()};{JS}</script></body></html>"
     n = int(fps * dur)
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")
-        pg = br.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=0.5 if LOW else 1)
+        pg = br.new_page(viewport={"width": VW, "height": VH}, device_scale_factor=0.5 if LOW else 1)
         pg.set_content(html)
         pg.wait_for_timeout(300)
         for i in range(n):

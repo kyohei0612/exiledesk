@@ -32,8 +32,14 @@ OUTDIR = ROOT / "video" / "output"
 LOW = os.environ.get("V683_LOW") == "1" or "--low" in sys.argv  # 確認用 = 960x540、出すのは <stem>-check.mp4 の 1 本だけ
 if LOW:
     os.environ["V683_LOW"] = "1"
-WORK = OUTDIR / "work" / ("683-craft-low" if LOW else "683-craft")
-W, H, FPS, SR = (960, 540, 30, 24000) if LOW else (1920, 1080, 30, 24000)
+SHORT = os.environ.get("V683_SHORT") == "1" or "--short" in sys.argv  # ショート (縦 1080x1920、字幕と 2 人は poe2tube の short_frame)
+if SHORT:
+    os.environ["V683_SHORT"] = "1"
+STEM = "683-short" if SHORT else "683-craft"
+WORK = OUTDIR / "work" / (STEM + ("-low" if LOW else ""))
+FULL = (1080, 1920) if SHORT else (1920, 1080)  # 字幕と顔の層を描く大きさ
+W, H = (FULL[0] // 2, FULL[1] // 2) if LOW else FULL
+FPS, SR = 30, 24000
 SPEAKER = {"z": "zundamon", "m": "metan"}
 NOWIN = 0x08000000
 SE_DB = -28.0  # 効果音。大きさをそろえた上で -28 dB (BGM -34 より少し聞こえる位。オーナー 12-08)
@@ -52,9 +58,15 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     from poe2tube.render.frame import _busts, _telop  # noqa: PLC0415
 
     ln = SimpleNamespace(speaker=speaker, text=text, emotion="normal")
-    img = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
-    _telop(img, ln, compact=True)  # type: ignore[arg-type]
-    _busts(img, ln, mouth)  # type: ignore[arg-type]
+    img = Image.new("RGBA", FULL, (0, 0, 0, 0))
+    if SHORT:  # 前のショートと同じ: 下に 2 人 (話す方が大きい) と大きい字幕
+        from poe2tube.render import short_frame  # noqa: PLC0415
+
+        short_frame._characters(img, ln, mouth)  # type: ignore[arg-type]
+        short_frame._telop(img, ln)  # type: ignore[arg-type]
+    else:
+        _telop(img, ln, compact=True)  # type: ignore[arg-type]
+        _busts(img, ln, mouth)  # type: ignore[arg-type]
     if LOW:
         img = img.resize((W, H), Image.LANCZOS)
     a = np.asarray(img, dtype=np.float32)
@@ -63,7 +75,7 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     return a[:, :, :3], a[:, :, 3:4] / 255.0, top
 
 
-LONG = 48  # これより長い台詞は字幕を 2 つに分け、声の進みに合わせて出す (字が小さくなりすぎないように)
+LONG = 40 if SHORT else 48  # これより長い台詞は字幕を 2 つに分け、声の進みに合わせて出す (字が小さくなりすぎないように)
 
 
 def telop_parts(text: str) -> list[str]:
@@ -102,7 +114,9 @@ def work(sid: str) -> str:
     t0 = time.time()
     sl = next(s for s in load() if s.id == sid)
     starts = sl.starts()
-    src = HERE / ("img_low" if LOW else "img") / f"{sid}.mp4"
+    from anim_lib import OUT  # noqa: PLC0415
+
+    src = OUT / f"{sid}.mp4"
     n = int(FPS * sl.dur())
     audio, mouths = slide_audio(sid, starts, n)
     write_wav(WORK / f"{sid}.wav", audio, SR)
@@ -166,7 +180,7 @@ def se_clip(name: str) -> np.ndarray:
     return a * (10 ** (SE_REF_DB / 20) / rms) * 10 ** (SE_DB / 20)
 
 
-def join(ids: list[str], stem: str = "683-craft") -> Path:
+def join(ids: list[str], stem: str = STEM) -> Path:
     from poe2tube.video.timeline import read_wav, write_wav  # noqa: PLC0415
 
     lst = WORK / "list.txt"
@@ -199,7 +213,7 @@ def join(ids: list[str], stem: str = "683-craft") -> Path:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-i", str(WORK / "all.wav"), "-c:v", "copy", "-c:a", "aac", "-b:a", "128k" if LOW else "192k",
                     "-shortest", str(out)], check=True, creationflags=NOWIN)
-    if LOW:
+    if LOW or SHORT:
         return out
     phone = OUTDIR / f"{stem}_phone.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-hwaccel", "cuda", "-i", str(out), "-vf", "scale=-2:480",
@@ -226,7 +240,7 @@ def main() -> None:
                     log(f.result())
                 except Exception as e:  # noqa: BLE001
                     log(f"エラー {futs[f]}: {type(e).__name__} {str(e)[:150]}")
-    stem = "683-craft" if not pre else "683-craft-ch" + "_".join(p.rstrip("-") for p in pre)
+    stem = STEM if not pre else STEM + "-ch" + "_".join(p.rstrip("-") for p in pre)
     out = join(ids, stem)
     log(f"済み: 1 本にした {out}")
 

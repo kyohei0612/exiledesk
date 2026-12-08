@@ -32,6 +32,11 @@ def wav_sec(path: Path) -> float:
 
 
 def main() -> None:
+    import os  # noqa: PLC0415
+
+    if "--short" in sys.argv:  # ショートの台詞 → voice_short.json
+        os.environ["V683_SHORT"] = "1"
+    from anim_lib import VOICE  # noqa: PLC0415
     from build_all import load  # noqa: PLC0415
     from poe2tube.audio.voicevox import VoicevoxClient  # noqa: PLC0415
     from poe2tube.script.model import Line  # noqa: PLC0415
@@ -49,7 +54,7 @@ def main() -> None:
             rows.append({"wav": p.relative_to(HERE.parents[4] / "video").as_posix(), "sec": round(wav_sec(p), 3), "spoken": ln.spoken})
         out[s.id] = rows
         log(f"声 {s.id} 済み ({len(rows)} 行、{sum(float(r['sec']) for r in rows):.1f} 秒)")
-    (HERE / "voice.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    VOICE.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     log("済み: 声を全部作り voice.json に書いた")
 
 

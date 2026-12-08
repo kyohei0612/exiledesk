@@ -20,6 +20,10 @@ WHO = {"z": "ずんだもん", "m": "めたん"}
 
 
 def load():
+    import os  # noqa: PLC0415
+
+    if os.environ.get("V683_SHORT") == "1":  # ショート (縦) は slides_short.py だけ
+        return list(importlib.import_module("slides_short").SLIDES)
     out = []
     for name in [f"slides_{n}" for n in range(8)]:  # 台本 v2 (章ごと)。前の slides_a/b/c は使わない
         if (HERE / f"{name}.py").exists():
@@ -59,16 +63,19 @@ def write_script(slides) -> None:
 
 def main() -> None:
     args = sys.argv[1:]
-    if "--low" in args:  # 確認用 (960x540)。子の process にも env で渡る
-        import os  # noqa: PLC0415
+    import os  # noqa: PLC0415
 
+    if "--low" in args:  # 確認用 (960x540)。子の process にも env で渡る
         os.environ["V683_LOW"] = "1"
+    if "--short" in args:  # ショート (縦 1080x1920)
+        os.environ["V683_SHORT"] = "1"
     jobs = 6
     if "--jobs" in args:
         jobs = int(args[args.index("--jobs") + 1])
         args = [a for a in args if a not in ("--jobs", str(jobs))]
     slides = load()
-    write_script(slides)
+    if os.environ.get("V683_SHORT") != "1":
+        write_script(slides)
     if "--script-only" in args:
         return
     pre = [a for a in args if not a.startswith("--")]
