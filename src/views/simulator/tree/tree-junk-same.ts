@@ -45,7 +45,8 @@ export function redoMatesOf(d: TreeDoc, id: string): string[] {
   const b = d.boxes[id];
   // (11-25 オーナー「理想手で変えたら兄弟リセットはあたりまえよね」「理想手だけそのルールにしたら多分上手くいくはず」)
   // 理想手の道の箱で替えた時 = 手のある兄弟を全部 (個別に替えた兄弟も) 新しい手に置き直し、兄弟の木も消す。道の外の兄弟で替えた時 = その箱だけ (替え直す兄弟なし)
-  if (!b?.hand || b.sameOff || !routeSet(d)?.has(id)) return [];
+  // (run E9、スイッチ mateAsk、オーナー 12-08) 理想手の道の外の箱でも替え直す兄弟を出す (替えるかは画面の窓 tree-mate-ask で聞く)
+  if (!b?.hand || b.sameOff || (!flag("mateAsk") && !routeSet(d)?.has(id))) return [];
   return frameMates(d, id).filter((o) => (!!o.hand || !!o.sameOff) && !o.autoAnnul && !o.back && !o.done).map((o) => o.id);
 }
 /** 替え直す兄弟の下で消える人の手の数 (兄弟の箱そのものは数えない。棚の「替えると下の n 箱が消える」の行・確かめの窓に足す) */
@@ -179,7 +180,8 @@ export function copyToMates(data: PatchData, d: TreeDoc, src: string, ids: reado
       holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
       if (d.boxes[id]) d.boxes[id]!.copied = true;
       put.push(id);
-    } else if (b.hand && b.copied) clearHand(d, id); // 写しの手だけ戻して未設定に (人の手は残す)
+    } else if (how === "reborn" && flag("mateAsk")) fresh(d); // (run E9、スイッチ mateAsk) 決め直しで「はい」の時は、そろわない兄弟も人の手ごと前の手と下の木を消して未設定に (古い狙いの箱を残さない、オーナー 12-08)
+    else if (b.hand && b.copied) clearHand(d, id); // 写しの手だけ戻して未設定に (人の手は残す)
   }
   return put;
 }

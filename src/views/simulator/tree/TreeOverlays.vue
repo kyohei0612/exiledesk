@@ -8,6 +8,7 @@ import TreeGoalPage from "./TreeGoalPage.vue";
 import TreeStartPage from "./TreeStartPage.vue";
 import TreeBoxModList from "./TreeBoxModList.vue";
 import TreeLaneAsk from "./TreeLaneAsk.vue";
+import TreeMateAsk from "./TreeMateAsk.vue";
 import TreeRuneAsk from "./TreeRuneAsk.vue";
 import TreeWhittleQuit from "./TreeWhittleQuit.vue";
 import TreeFracStop from "./TreeFracStop.vue";
@@ -26,6 +27,8 @@ usePasteAnywhere();
   <TreeBoxModList />
   <!-- 削減の手を消す・打ち直す前の一言 (box G13、ほかの枠の手が消える時だけ) -->
   <TreeLaneAsk />
+  <!-- 手を替える時の「ほかの同じ箱も変更しますか」(run E9、兄弟に手がある時だけ) -->
+  <TreeMateAsk />
   <!-- 最終チェックで刺し忘れのルーンが見つかった時の窓 (S-201d) -->
   <TreeRuneAsk />
   <!-- 帯の右の「削減をやめる」の確かめ (box G14) -->

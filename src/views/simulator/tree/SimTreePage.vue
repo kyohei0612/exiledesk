@@ -53,7 +53,7 @@ import TreeRunBar from "./TreeRunBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag, type Flag } from "../../../web/release-flags"; import WebFooter from "../../../web/WebFooter.vue"; import { confirmFocus, confirmOpening } from "./confirm-focus";
 /** (run F11 ㉕) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
 const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
-import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { bulkMatesOf, bulkOn, pickBulk } from "./tree-hand-bulk"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
+import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { bulkMatesOf, bulkOn, pickBulk } from "./tree-hand-bulk"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoGoneOf, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { askMates } from "./tree-mate-ask"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";
 import { backTargetsOf } from "./tree-merge";
@@ -177,7 +177,7 @@ function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = nul
   const same = sameJunkOf(doc.value, id); // 同じ外れのほかの決めていない箱にもいつも同じ手 (S-190d、スイッチ junkSameHand)
   const mirrors = foldMirrors(doc.value, id, stripFolds(doc.value)); // (S-28h ④) 畳んだ兄弟の同じ場所にも替えた手
   const first = !doc.value.boxes[id]?.hand && !doc.value.boxes[id]?.sameOff; // 初めて手を置く箱か。付け直し・替え (手があった・人が消した箱) でできた箱へは兄弟枠の手を写さない (S-190d ③、11-23)
-  const redo = first ? [] : redoMatesOf(doc.value, id); // 決め直し = 替える前と同じ手の兄弟も替え直す (S-190d ④、スイッチ checkMissOpen)
+  const redo0 = first ? [] : redoMatesOf(doc.value, id); // 決め直し = 替える前と同じ手の兄弟も替え直す (S-190d ④、スイッチ checkMissOpen)
   const stamp = Date.now(); // 手を替えた時刻 (この箱と替え直した兄弟の下に後からできた箱へ、前の兄弟の手を写さない)
   const oldHand = doc.value.boxes[id]?.hand ?? null, bulk = flag("handBulk") && bulkOn.value && oldHand ? bulkMatesOf(doc.value, id) : []; // 同じ手の箱もまとめて替える (hand A8)
   simAct("hand", kind);
@@ -186,8 +186,12 @@ function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = nul
   // 組み替えは tree-hand-plan の applyPick
   // 足した直後に重ならないよう整列まで (10-26 夜オーナー「横はそのままずらして、位置の整頓まで」。下の＋も同じ)
   // 視点は holdBox (S-147e)。削減の手を打ち直してほかの枠の手が消える時、手の窓の確かめ「この手以降は削除されます」(下の箱が消える時に出る) で伝えていなければ先に聞く (box G13)
-  askLane(doc.value, id, (d) => { pickQuit(q, d, id, h, kind, aims, pre, only); }, () => { void v.holdBox(id, () => { t.edit((d) => { const before = new Set(Object.keys(d.boxes)); at = holdLinks(() => pickQuit(q, d, id, h, kind, aims, pre, only)); if (same.length && s.data.value) pickSameJunk(s.data.value, d, id, same, h, kind, aims, pre); if (mirrors.length && s.data.value) pickFoldMirrors(s.data.value, d, id, mirrors, h, kind, aims, pre); if (redo.length && s.data.value) putRedo(s.data.value, d, id, redo, h, kind, aims, pre); if (!first) markRedo(d, [id, ...redo], stamp); if (first && s.data.value) fillLaterSame(s.data.value, d, before); if (bulk.length && oldHand && s.data.value) pickBulk(s.data.value, d, bulk, oldHand, h, kind, pre); fillHeldDefaults(d, id); S().tidyOf(d); }); return at; });
-    panel.value = null; }, q || drawnBelow(doc.value, id).length > 0);
+  // (run E9、スイッチ mateAsk、オーナー 12-08) 手のある兄弟がいれば「ほかの同じ箱も変更しますか」: はい = 兄弟も替え直す / いいえ = この箱だけ / × = やめる
+  const go = (redo: string[]): void => {
+    askLane(doc.value, id, (d) => { pickQuit(q, d, id, h, kind, aims, pre, only); }, () => { void v.holdBox(id, () => { t.edit((d) => { const before = new Set(Object.keys(d.boxes)); at = holdLinks(() => pickQuit(q, d, id, h, kind, aims, pre, only)); if (same.length && s.data.value) pickSameJunk(s.data.value, d, id, same, h, kind, aims, pre); if (mirrors.length && s.data.value) pickFoldMirrors(s.data.value, d, id, mirrors, h, kind, aims, pre); if (redo.length && s.data.value) putRedo(s.data.value, d, id, redo, h, kind, aims, pre); if (!first) markRedo(d, [id, ...redo], stamp); if (first && s.data.value) fillLaterSame(s.data.value, d, before); if (bulk.length && oldHand && s.data.value) pickBulk(s.data.value, d, bulk, oldHand, h, kind, pre); fillHeldDefaults(d, id); S().tidyOf(d); }); return at; });
+      panel.value = null; }, q || drawnBelow(doc.value, id).length > 0);
+  };
+  if (flag("mateAsk") && redo0.length) { const r = redoGoneOf(doc.value, id); askMates(r.mates, r.hands, (all) => go(all ? redo0 : [])); } else go(redo0);
 }
 /**
  * Vue Flow の出来事: 空き所を押す = 右の欄を閉じる (よくあるモーダルと同じ。オーナー 10-22。引っ張った時は Vue Flow が画面を動かすだけ)。

@@ -88,3 +88,48 @@ it("置き場の木で広げた見張りの数", async () => {
   }
   writeFileSync(process.env.IDEAL_LOG! + ".many", o.join("\n") + "\n");
 });
+
+it("写しの木で理想手の手の札を決め直す", async () => {
+  if (!process.env.IDEAL_REDO) return;
+  const { routeSet } = await import("../src/services/simulator/tree/tree-ideal-first");
+  const { redoMatesOf, putRedo, frameMates } = await import("../src/views/simulator/tree/tree-junk-same");
+  const { applyPick, onlyOf, holdLinks, kindOf, tidyJunk } = await import("../src/views/simulator/tree/tree-hand-plan");
+  const { prepTreeData } = await import("../src/views/simulator/tree/tree-open-core");
+  prepTreeData(data);
+  const code = readFileSync(process.env.IDEAL_TREE!, "utf8").trim();
+  const p = (await unpackJson(code)) as { t?: TreeDoc };
+  const d = JSON.parse(JSON.stringify(p.t!.built!.doc)) as TreeDoc;
+  const route = routeSet(d)!;
+  const o: string[] = [`理想手の道: ${[...route].join(",")}`];
+  for (const id of ["b7", "b8", "b9"]) o.push(`${id} 道=${route.has(id)} 兄弟=${frameMates(d, id).map((x) => x.id).join(",")} 決め直しの兄弟=${redoMatesOf(d, id).join(",")}`);
+  const R = process.env.IDEAL_REDO;
+  for (const aimId of (process.env.IDEAL_AIM ?? "").split(",")) {
+    const b = d.boxes[R]!;
+    const aims = (d.memoAims ?? []).filter((a) => a.modId.endsWith(aimId)).map((a) => ({ ...a }));
+    const h = { ...b.hand!, keep: [], ...(process.env.IDEAL_SPAM ? { repeat: { until: "hit" as const, max: null } } : {}) };
+    const redo = redoMatesOf(d, R);
+    holdLinks(() => applyPick(d, R, h, kindOf(h), aims, null, onlyOf(data, d, R, h, null, aims)));
+    putRedo(data, d, R, redo, h, kindOf(h), aims, null);
+    tidyJunk(d, true, data);
+    o.push(`${R} の手を ☑ ${aimId} で決め直した (兄弟 ${redo.join(",")})`);
+    o.push(...dump(d).filter((l) => /\[[2-6]段\]/.test(l)));
+  }
+  writeFileSync(process.env.IDEAL_LOG! + ".redo", o.join("\n") + "\n");
+});
+
+it("決め直しの「はい」でそろわない兄弟は人の手ごと手なしに戻る (run E9、スイッチ mateAsk)", async () => {
+  if (!process.env.IDEAL_MISMATCH) return;
+  const { copyToMates } = await import("../src/views/simulator/tree/tree-junk-same");
+  const { kindOf } = await import("../src/views/simulator/tree/tree-hand-plan");
+  const { prepTreeData } = await import("../src/views/simulator/tree/tree-open-core");
+  prepTreeData(data);
+  const code = readFileSync(process.env.IDEAL_TREE!, "utf8").trim();
+  const p = (await unpackJson(code)) as { t?: TreeDoc };
+  const d = JSON.parse(JSON.stringify(p.t!.built!.doc)) as TreeDoc;
+  // b123 (古い「狙いが消えた」の箱、人の手あり) を b7 の兄弟として渡す。次の箱はそろわないので、前は手と下の木が残った
+  const before = { hand: !!d.boxes.b123!.hand, below: subtreeCount(d, "b123") };
+  const h = d.boxes.b7!.hand!, aims = (d.memoAims ?? []).filter((a) => a.modId.endsWith("IncreaseSocketedGemLevel__projectile_skill_gem_level"));
+  const put = copyToMates(data, d, "b7", ["b123"], h, kindOf(h), aims, null, "reborn");
+  writeFileSync(process.env.IDEAL_LOG! + ".mismatch", `前 手=${before.hand} 下=${before.below} / 写した=${JSON.stringify(put)} / 後 手=${!!d.boxes.b123?.hand} 下=${subtreeCount(d, "b123")}\n`);
+});
+const subtreeCount = (d: TreeDoc, id: string): number => { let n = 0; const w = (x: string): void => { n++; for (const c of d.boxes[x]?.outs ?? []) w(c); }; w(id); return n - 1; };
