@@ -22,6 +22,13 @@ function slimTry(t: DailyTry): DailyTry {
   return x as DailyTry;
 }
 
+/** 置き場が一杯の時の書き直し (スイッチ dailyPhoneFix): 全部の行から相場の写しだけ外した写し。写しは挑戦を開くたびにサーバーが返す (元は触らない) */
+export function noPrices(tries: Record<string, DailyTry>): Record<string, DailyTry> {
+  const out: Record<string, DailyTry> = {};
+  for (const [id, t] of Object.entries(tries)) { if ("prices" in t) { const { prices: _, ...rest } = t; out[id] = rest; } else out[id] = t; }
+  return out;
+}
+
 /** 挑戦の表を縮める。縮めた行があれば changed */
 export function slimTries(tries: Record<string, DailyTry>, today: string, limitMs: number, now = Date.now()): { tries: Record<string, DailyTry>; changed: boolean } {
   let changed = false;

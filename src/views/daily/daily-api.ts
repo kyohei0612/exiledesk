@@ -13,7 +13,7 @@ import { awardsOf, shownAward, type Award, type DayResult } from "./daily-titles
 import { byScore, rankCmp, squaredDay, zeroRanked } from "./daily-score";
 import { DEV_BUILD, flag } from "../../web/release-flags";
 import { keepTabTree, tabTreeOf } from "./daily-tree-keep";
-import { slimTries } from "./daily-slim";
+import { noPrices, slimTries } from "./daily-slim";
 import { RECIPE_MAX, recipeBytes, recipeKb, type RecipeLarge } from "./daily-recipe-size";
 import { awayOff, dropPick, pickedCourse, type Course } from "./daily-course";
 import { trackOnce } from "../../utils/track";
@@ -100,8 +100,15 @@ export function save(): void {
     for (const b of st?.box ?? []) if (!raw.box.some((x) => x.id === b.id)) raw.box.push(b);
     if (flag("dailyNickKeep") && !raw.nick && st?.nick && !nickDropped) raw.nick = st.nick; // 名前も拾う (D-52、要望 fb-5a910915): 名前を決める前から開いていた古いタブが後で書くと、別のタブで決めた名前を消していた
     // 大きい中身 (相場の写し・木) は続けている挑戦の 1 枠だけ。終わった前の日の挑戦は成績だけの行で書く (D-32c、daily-slim。画面の控えは触らない)
-    const text = JSON.stringify({ ...raw, tries: slimTries(raw.tries, todayId(), TIME_LIMIT_MS).tries, ...(raw.tries2 ? { tries2: slimTries(raw.tries2, todayId(), TIME_LIMIT_MS).tries } : {}) });
+    const out = { ...raw, tries: slimTries(raw.tries, todayId(), TIME_LIMIT_MS).tries, ...(raw.tries2 ? { tries2: slimTries(raw.tries2, todayId(), TIME_LIMIT_MS).tries } : {}) };
+    let text = JSON.stringify(out);
     try { localStorage.setItem(KEY, text); } catch {
+      // (スイッチ dailyPhoneFix、D-32c・fb-8921f13c) 置き場が一杯: 挑戦の行の相場の写し (prices、1 件 ≒ 56 万字) を外して書き直す。
+      // 写しは挑戦を開くたびにサーバーが返す (startTry → keepStarted が上書き) ので、外しても木と名前の合言葉は残り、開き直しても続きから
+      if (flag("dailyPhoneFix")) {
+        const lite = JSON.stringify({ ...out, tries: noPrices(out.tries), ...(out.tries2 ? { tries2: noPrices(out.tries2) } : {}) });
+        if (lite !== text) { text = lite; try { localStorage.setItem(KEY, text); trackOnce("daily:store-lite"); return; } catch { /* 下の手へ */ } }
+      }
       // 置き場が一杯 (11-18): 前の控えより小さい時だけ、前の控えを消してから書く (空いた分に必ず入る。大きくなる時に消すと名前の合言葉ごと失う)。
       // それでも書けない時も、今日の木はタブの写し (daily-tree-keep) から続きを開ける。黙らずに印と console に残す
       const old = localStorage.getItem(KEY);
