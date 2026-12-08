@@ -158,8 +158,24 @@ export function dailyCompare(name) {
   return { name, what: whatOf(j) ?? name.split("-")[0], summary, before, after };
 }
 
-/* ---- 見張り (Y-111): 画面が前にある間の読み直し。同じ物を D1 は 20 秒・KV は 110 秒より短く読み直さない ---- */
-const WATCH_MIN = { feedback: 110e3, box: 20e3, posts: 20e3, topics: 20e3 };
+/* ---- 見張り (Y-111): 画面が前にある間の読み直し。同じ物を D1 は 20 秒より短く読み直さない ----
+ * 要望 (KV) は印 fbhead (サイトが要望・返信・画像を置くたびに書く、live の feedback.ts) だけを 12 秒おきに get し、変わった時だけ fb: を list する (Y-43c)。
+ * list は無料で 1 日 1,000 回 (前は 110 秒おきに list = 開きっぱなしで 1 日 約 785 回)。fbhead が無い (前のサーバー) 時は前のまま 110 秒おきに list */
+const WATCH_MIN = { feedback: 12e3, box: 20e3, posts: 20e3, topics: 20e3 };
+const FB_LIST_MIN = 110e3;
+let fbHead = null;
+let fbHeadAt = 0;
+/** 要望の見張りの読み: 印が変わった (か印の無いサーバーで 110 秒たった) 時だけ list。印も 12 秒より短く読み直さない */
+async function feedbackWatch(src, now) {
+  if (fbHead && now - fbHeadAt < (src.fake ? 1000 : WATCH_MIN.feedback)) return { data: await feedbackList(src, false, { watch: true }), read: false };
+  fbHeadAt = now;
+  const head = src.kvGet ? await src.kvGet("fbhead") : null;
+  const at = cachedAt("feedback");
+  const list = head ? head !== fbHead || !at : !at || now - Date.parse(at) >= (src.fake ? 3000 : FB_LIST_MIN);
+  const data = await feedbackList(src, list, { watch: true });
+  if (head) fbHead = head;
+  return { data, read: list };
+}
 export const WATCH_PARTS = Object.keys(WATCH_MIN);
 const sigOf = (v) => createHash("sha1").update(JSON.stringify(v)).digest("hex").slice(0, 12);
 /** 返り = { <部>: { sig, n, at, read } }。sig が変わった部だけ画面が読み直す (読み直しは控えから = 本番へ行かない) */
@@ -169,7 +185,12 @@ export async function watch(src, parts, now = Date.now()) {
     const at = cachedAt(p);
     const stale = !at || now - Date.parse(at) >= (src.fake ? 3000 : WATCH_MIN[p]); // 作り物は本番に行かないので短く
     try {
-      const data = p === "feedback" ? await feedbackList(src, stale, { watch: true }) : p === "box" ? await boxList(src, stale) : p === "posts" ? await postList(src, stale) : (({ at: _a, ...t }) => t)(await topicList(src, stale, now));
+      if (p === "feedback") {
+        const { data, read } = await feedbackWatch(src, now);
+        out[p] = { sig: sigOf(data), n: data.length, at: cachedAt(p), read };
+        return;
+      }
+      const data = p === "box" ? await boxList(src, stale) : p === "posts" ? await postList(src, stale) : (({ at: _a, ...t }) => t)(await topicList(src, stale, now));
       out[p] = { sig: sigOf(data), n: Array.isArray(data) ? data.length : null, at: cachedAt(p), read: stale };
     } catch (e) { out[p] = { error: e.message ?? String(e) }; }
   }));

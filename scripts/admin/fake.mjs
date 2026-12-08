@@ -58,6 +58,7 @@ function seedFeedback(kv, now) {
     kv.set(`fb:${String(9_999_999_999_999 - at).padStart(13, "0")}:${f.id}`, JSON.stringify(fb));
   });
   // 返事済み 2 (fbr:)。箱の 1 件にも返事
+  kv.set("fbhead", JSON.stringify({ at: now, id: "fake000H" })); // 要望の印 (Y-43c、live の feedback.ts が要望を置くたびに書く)
   kv.set("fbr:fake000B", JSON.stringify({ text: "木を画像で保存できるようにしました。", version: "0.1.870", at: iso(now - 30 * H) }));
   kv.set("fbr:fake000D", JSON.stringify({ text: "テーマの切り替えを足しました。", en: "Added a theme toggle. Sharing ExileDesk helps a lot!", version: "0.1.871", at: iso(now - 20 * H) }));
   kv.set("fbr:pbox000003", JSON.stringify({ text: "強制ポップで 6 MOD ですけどよろしいですか！？", at: iso(now - 10 * H), kind: "box" }));
@@ -150,6 +151,7 @@ export async function fakeSource(now = Date.now()) {
     const t = Date.now();
     logs.raw.prepare("INSERT INTO daily_box (id, created, ip_hash, nick_id, note, item, status, why) VALUES (?, ?, NULL, 'nk2', ?, ?, 'wait', NULL)").run("pboxnew001", t, "今送った投稿", JSON.stringify({ base: "Topaz Ring", baseJa: "トパーズリング", ilvl: 82, aims: [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance")] }));
     kv.set(`fb:${String(9_999_999_999_999 - t).padStart(13, "0")}:fNew0001`, JSON.stringify({ id: "fakenew1", kind: "bug", text: "今送った要望: 打ち直しで画面が固まる", at: iso(t), context: { version: "0.1.879", lang: "ja" }, images: [] }));
+    kv.set("fbhead", JSON.stringify({ at: t, id: "fakenew1" }));
   }, arrive).unref();
   return {
     fake: true,

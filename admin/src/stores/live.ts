@@ -1,6 +1,6 @@
 /**
  * 見張り (Y-111): 画面が開いて前にある間 (visibilityState = visible)、GET /api/watch を叩き、sig が変わった部だけ今までの GET で読み直す。
- *   10 秒おきに 1 回叩き、その中で 箱・記事・お題 (D1) は 30 秒おき、要望 (KV) は 2 分おきに parts に入れる。記録 (手元) は毎回 (log.last が変わったら読み直す)。
+ *   10 秒おきに 1 回叩き、その中で 箱・記事・お題 (D1) は 30 秒おき、要望 (KV の印 fbhead の get だけ、Y-43c) は 15 秒おきに parts に入れる。記録 (手元) は毎回 (log.last が変わったら読み直す)。
  *   裏にある間は叩かず、前に戻った時に 1 回すぐ叩く。作り物の時だけ ?watchms=<ms> で全部をその間隔にできる (確かめ用)。
  * 新着: 一覧の読み直し (見張り・取り直しのどちらでも) で増えた物に「新」の印を付ける (開くか 15 分で消える)。入る動きは 4 秒だけ。
  */
@@ -13,7 +13,8 @@ import { say } from "./notice";
 const q = new URLSearchParams(location.search);
 const TICK = 10_000;
 // release = 出しの進み (手元のファイルだけ、Y-117)。本番の取り物にならないので毎回 (10 秒おき) 見る
-const EVERY: Record<WatchPart, number> = { box: 30_000, posts: 30_000, topics: 30_000, feedback: 120_000, release: 10_000 };
+// 要望 (KV) はサーバーが印 fbhead だけを get し、変わった時だけ list する (Y-43c、read.mjs の feedbackWatch) ので 15 秒おき。届いたらすぐ出す (オーナー 12-09「要望きたら即管理画面に反映が目的」)
+const EVERY: Record<WatchPart, number> = { box: 30_000, posts: 30_000, topics: 30_000, feedback: 15_000, release: 10_000 };
 const fastMs = () => { const n = Number(q.get("watchms")); return (isFake || app.state?.fake) && n >= 1000 ? n : 0; };
 
 export const live = reactive({

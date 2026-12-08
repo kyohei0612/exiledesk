@@ -121,14 +121,29 @@ export function trailText(context: unknown, max = 14): string {
   }).join(" → ");
 }
 
-export async function saveFeedback(kv: KVNamespace, fb: Feedback): Promise<void> {
+/**
+ * KV の list を使わないための札 (Y-43c、12-09 Cloudflare の KV の 1 日の枠 50% の知らせ。list は無料で 1 日 1,000 回):
+ *   fbid:<id> = 本の鍵 fb:<時刻>:<id> (getFeedback が list せずに引く)。fbhead = 最後に置いた要望 { at, id } (管理画面の見張りはこれだけを get し、変わった時だけ list する)。
+ *   置くのは要望・返事への返事 (replyTo)・画像の追加のたび (= 書きは 1 件につき 3)
+ */
+const ID_KEY = "fbid:";
+export const HEAD_KEY = "fbhead";
+export async function saveFeedback(kv: KVNamespace, fb: Feedback, now = Date.now()): Promise<void> {
   // 新しい順に並ぶよう、キーは (大きな数 − 時刻)
   const rev = String(9_999_999_999_999 - Date.parse(fb.at)).padStart(13, "0");
-  await kv.put(`${PREFIX}${rev}:${fb.id}`, JSON.stringify(fb), { expirationTtl: KEEP_DAYS * 86400 });
+  const key = `${PREFIX}${rev}:${fb.id}`;
+  const ttl = { expirationTtl: KEEP_DAYS * 86400 };
+  await Promise.all([
+    kv.put(key, JSON.stringify(fb), ttl),
+    kv.put(ID_KEY + fb.id, key, ttl),
+    kv.put(HEAD_KEY, JSON.stringify({ at: now, id: fb.id })),
+  ]);
 }
 
-/** 1 件 (id で。キーは fb:<時刻>:<id> なので一覧から引く) */
+/** 1 件 (id で)。札 fbid:<id> から本の鍵を引く。札の無い昔の要望 (12-09 の直しより前) だけ一覧から引く */
 export async function getFeedback(kv: KVNamespace, id: string): Promise<Feedback | null> {
+  const key = await kv.get(ID_KEY + id);
+  if (key) return (await kv.get(key, "json")) as Feedback | null;
   const l = await kv.list({ prefix: PREFIX, limit: 1000 });
   const k = l.keys.find((x) => x.name.endsWith(`:${id}`));
   return k ? ((await kv.get(k.name, "json")) as Feedback | null) : null;
