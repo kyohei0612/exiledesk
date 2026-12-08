@@ -22,6 +22,9 @@ import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type Stag
 import { baseNameOf, tr } from "../../../i18n/lang";
 import { runeChipsOf, runeRoomOf, runeStackOf } from "./rune-on";
 import { flag } from "../../../web/release-flags";
+import ModGoalBox from "./ModGoalBox.vue";
+import { goalHits, rowGoalText, type GoalHit, type ModGoal } from "./mod-goal";
+import { modListFor } from "../../../services/craft-stage/engine";
 
 /**
  * blank = 何も付いていない素の品 (開いた時はいつもこれ。オーナー 11-12「アイテムカードに何もついてない状態で見たいな話し」)。
@@ -29,7 +32,7 @@ import { flag } from "../../../web/release-flags";
  * hidden = 帯に出さない物 (シミュの木の棚と同じ物を渡す)
  * startBox = 開いた時に箱の品から始める (箱の側のボタンから開く時、layout J5。渡さなければ今までどおり素の品から)
  */
-const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、layout J5) */ boxOnOf?: (r: ListRow) => boolean; /** 素の品の時の「付いている」の見方 (渡さなければ表の既定。シミュの完成形の窓 = 見本に入れた MOD、start E17) */ blankOnOf?: (r: ListRow) => boolean; /** 畳む行と、開かせないか (表へそのまま。デイリーの「いずれかの元素耐性」、U-12i2) */ folds?: readonly ModFold[]; foldShut?: boolean }>();
+const props = defineProps<{ open: boolean; blank: StageItem | null; boxItem?: StageItem | null; startBox?: boolean; hidden?: (key: string, item: StageItem | null) => boolean; /** 箱の品の時の「付いている」の見方 (渡さなければ表の既定 = 品に同じ id、layout J5) */ boxOnOf?: (r: ListRow) => boolean; /** 素の品の時の「付いている」の見方 (渡さなければ表の既定。シミュの完成形の窓 = 見本に入れた MOD、start E17) */ blankOnOf?: (r: ListRow) => boolean; /** 畳む行と、開かせないか (表へそのまま。デイリーの「いずれかの元素耐性」、U-12i2) */ folds?: readonly ModFold[]; foldShut?: boolean; /** 今の完成形の狙い (デイリーのお題・シミュの完成形の設定)。渡すと一番上に「完成形の MOD」の枠と行の印 (U-12s、スイッチ modGoalBox)。無い・空なら出さない */ goal?: readonly ModGoal[] }>();
 const emit = defineEmits<{ close: [] }>();
 const onBox = ref(false);
 const base = computed(() => (onBox.value && props.boxItem ? props.boxItem : props.blank));
@@ -111,6 +114,22 @@ const sh = useHeldShares(() => {
   const d = s.data.value, it = item.value, k = on.value;
   return props.open && d && it && k ? { data: d, item: it, key: k, omens: omens.value, name: nameOfKey(k, it) } : null;
 }, () => s.data.value);
+
+/**
+ * 完成形の MOD (U-12s、スイッチ modGoalBox。要望 e97f5b18 猫ごたつさん 12-09「完成品に載っているMODについて…強調表示や別枠で表示されていると、探す手間がより省ける」):
+ * 狙いを表と同じ行 (エンジンの modListFor) に当て、一番上の枠に並べ、表の行・畳む行の頭に色の帯と段の札。枠の行を押すと表のその行へ飛ぶ
+ */
+const goalOn = flag("modGoalBox");
+const table = ref<InstanceType<typeof ModTable> | null>(null);
+const goalRows = computed(() => (goalOn && props.open && props.goal?.length && s.data.value && item.value ? modListFor(s.data.value, item.value) : []));
+const hits = computed((): GoalHit[] => (goalRows.value.length ? goalHits(props.goal ?? [], goalRows.value, props.folds) : []));
+const goalOfRow = (id: string): string | null => rowGoalText(hits.value, id);
+const goalFold = (key: string): boolean => hits.value.some((h) => h.fold?.key === key);
+function jumpGoal(h: GoalHit): void {
+  if (!h.row) return;
+  if (!h.fold) { table.value?.jumpTo(h.row.id, null); return; }
+  document.querySelector(`[data-mod-win] [data-fold-key="${CSS.escape(h.fold.key)}"]`)?.scrollIntoView({ block: "center" });
+}
 </script>
 
 <template>
@@ -142,14 +161,20 @@ const sh = useHeldShares(() => {
       </div>
       <!-- 下: エミュの MOD 一覧と同じ表 (同じ % ・同じ判定。窓の幅いっぱいなのでプレフィックス / サフィックスが横 2 列) -->
       <div data-mod-win-table class="min-h-0 flex-1 px-3 pb-3 pcv:overflow-y-auto">
+        <ModGoalBox v-if="hits.length" :hits="hits" :rows="goalRows" :item="item" :share="sh.shareOf" :tone="sh.heldCands.value ? 'sky' : 'amber'" @jump="jumpGoal" />
         <ModTable
-          overlay :data="s.data.value" :item="item"
+          ref="table" overlay :data="s.data.value" :item="item"
           :share="sh.shareOf" :tier-share="sh.tierShareOf" :row-dim="sh.rowDim" :tier-dim="sh.tierDim" :hide-dim="!!sh.heldCands.value"
           :row-title="sh.rowTitle" :tier-title="sh.tierTitle" :share-title="sh.shareTitle"
           :share-head="sh.shareHead.value" :tone="sh.heldCands.value ? 'sky' : 'amber'" :section-late="sh.sectionLate"
           :on-of="onBox && boxItem ? boxOnOf : blankOnOf" :folds="folds" :fold-shut="foldShut" rune-mix
           :rune-switch="runeSwitch" :rune-toggle="toggleRune"
-        />
+        >
+          <!-- 完成形の MOD の行の印 (U-12s): 頭の色の帯と、名前の後ろの段の札 -->
+          <template v-if="hits.length" #row-lead="{ row }"><span v-if="goalOfRow(row.id)" class="mod-goal-bar" data-mod-goal-row aria-hidden="true" /></template>
+          <template v-if="hits.length" #row-tag="{ row }"><span v-if="goalOfRow(row.id)" class="mod-goal-chip" :title="tr('完成形の MOD', 'Target mod')">{{ tr("完成形", "Target") }} {{ goalOfRow(row.id) }}</span></template>
+          <template v-if="hits.length" #fold-lead="{ fold }"><span v-if="goalFold(fold.key)" class="mod-goal-bar" data-mod-goal-row aria-hidden="true" /></template>
+        </ModTable>
       </div>
     </div>
   </ModalShell>
