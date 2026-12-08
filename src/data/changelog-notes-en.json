@@ -1,4 +1,7 @@
 {
+  "0.1.888": [
+    "In the Simulator tree, revealing a desecrated mod no longer picks a mod from the same family as the one removed, fixing trees that could loop when redoing with essences"
+  ],
   "0.1.887": [
     "In the Simulator tree, crafts that merge into another box now use that box's checked mods, fixing runs that could stall in the 100-player simulation",
     "Daily: fixed an old tab erasing the name you set in another tab. The name box now notes that names are saved per browser and per way of opening the page",

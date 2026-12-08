@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.888",
+  "date": "2026-12-08",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、冒涜の発現が消した MOD と同じファミリーの MOD を選ぶことがあり、エッセンスでやり直す所で木がループすることがあったのを直しました",
+    "en": "In the Simulator tree, revealing a desecrated mod no longer picks a mod from the same family as the one removed, fixing trees that could loop when redoing with essences"
+   }
+  ]
+ },
+ {
   "v": "0.1.887",
   "date": "2026-12-08",
   "items": [
@@ -842,30 +854,6 @@
     "area": "",
     "text": "シミュの木で、狙いの MOD で埋まった品にエッセンスや合金を打って狙いが入れ替わった時、付いた MOD がその後の手で外れ扱いになる不具合を直しました",
     "en": "Fixed a bug in the Simulator tree where, after using an Essence or Alloy on an item full of target mods (swapping one target for another), the newly added mod was treated as an unwanted mod in later steps."
-   }
-  ]
- },
- {
-  "v": "0.1.848",
-  "date": "2026-11-30",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、箱にカーソルを合わせても戻り先が光らず、その箱に出入りする線が光るように。戻り先と点線は、戻る箱の下の緑の写しの札にカーソルを合わせた時だけ出ます (戻り先の次の手)",
-    "en": "In the simulator tree, hovering a box no longer lights up where it returns to; it now highlights the lines going into and out of that box. The return target and its dotted line show only when you hover the green copy card under a returning box (the return target's next move)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、未発現の冒涜のクラフトに「反響のお告げ」を使って確定すると、お告げが落ちて下の手順が消える不具合を直しました。反響を使うと、クラフトが「狙い無し (すぐ発現)」に切り替わり、お告げも残ります",
-    "en": "Fixed the simulator tree dropping the Omen of Abyssal Echoes and wiping the steps below when it was applied to an Unrevealed Desecration craft and confirmed. Applying Echoes now switches the craft to No target (reveal right away) and keeps the omen"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、エクスアルテッドオーブなどのクラフトの下に、付いた MOD の無い前の品を見せる、行き着けない予測不可の箱ができる不具合を直しました。エッセンスと同じ系統の MOD による予測不可の箱は、エッセンスを打つ所にだけ出ます",
-    "en": "Fixed the simulator tree creating unreachable unpredictable boxes under crafts like Exalted Orbs, which showed the previous item without the added modifier. Boxes for unpredictable results caused by a modifier from the same family as an Essence now appear only where the Essence is applied"
    }
   ]
  }
