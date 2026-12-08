@@ -59,11 +59,11 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
 
     ln = SimpleNamespace(speaker=speaker, text=text, emotion="normal")
     img = Image.new("RGBA", FULL, (0, 0, 0, 0))
-    if SHORT:  # 前のショートと同じ: 下に 2 人 (話す方が大きい) と大きい字幕 (オーナー 12-08「字幕は下でいいよ」)
+    if SHORT:  # 絵 (上) → 字幕 (絵の下) → 2 人 (一番下、顔だけ)。オーナー 12-08「優先は動画のほうで…二人はマジでめっちゃ↓に」
         from poe2tube.render import short_frame  # noqa: PLC0415
 
-        short_frame._characters(img, ln, mouth)  # type: ignore[arg-type]
-        short_frame._telop(img, ln)  # type: ignore[arg-type]
+        short_frame._characters(img, ln, mouth, SHORT_CHAR_H, SHORT_CHAR_TOP + SHORT_CHAR_H)  # type: ignore[arg-type]
+        short_telop(img, ln)
     else:
         _telop(img, ln, compact=True)  # type: ignore[arg-type]
         _busts(img, ln, mouth)  # type: ignore[arg-type]
@@ -75,7 +75,31 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     return a[:, :, :3], a[:, :, 3:4] / 255.0, top
 
 
-LONG = 40 if SHORT else 48  # これより長い台詞は字幕を 2 つに分け、声の進みに合わせて出す (字が小さくなりすぎないように)
+# ショートの置き場 (1080x1920): 絵 = y 250〜1440 (slides_short.Z、一番大きく)・字幕 = y 1452〜1692 (右は YouTube の押しボタンを避けて x 940 まで)・
+# 2 人 = 一番下で顔と肩だけ (上端 y 1704、体は画面の外。字幕の下から顔が覗く)。絵に字幕と 2 人を重ねない。
+SHORT_TELOP = (40, 1452, 940, 1692)
+SHORT_CHAR_H, SHORT_CHAR_TOP = 500, 1704
+
+
+def short_telop(img, ln) -> None:  # noqa: ANN001
+    from PIL import ImageDraw  # noqa: PLC0415
+    from poe2tube.render.draw import pill  # noqa: PLC0415
+    from poe2tube.render.overlay_fx import draw_emphasis_text, tight_spaces  # noqa: PLC0415
+    from poe2tube.render.short_frame import wrap_text  # noqa: PLC0415
+
+    x0, y0, x1, y1 = SHORT_TELOP
+    d = ImageDraw.Draw(img)
+    color = (46, 160, 67) if ln.speaker == "zundamon" else (214, 90, 160)
+    d.rounded_rectangle((x0, y0, x1, y1), 32, fill=(255, 255, 255, 255), outline=color, width=6)
+    pill(img, (x0 + 30, y0 - 28), "ずんだもん" if ln.speaker == "zundamon" else "四国めたん", color, size=30)
+    rows = wrap_text(tight_spaces(ln.text), 13)
+    step = 74
+    top = (y0 + y1) // 2 - step * (len(rows) - 1) // 2
+    for i, row in enumerate(rows):
+        draw_emphasis_text(img, row, ((x0 + x1) // 2, top + i * step), x1 - x0 - 70, 52)
+
+
+LONG = 36 if SHORT else 48  # これより長い台詞は字幕を 2 つに分け、声の進みに合わせて出す (字が小さくなりすぎないように)
 
 
 def telop_parts(text: str) -> list[str]:
