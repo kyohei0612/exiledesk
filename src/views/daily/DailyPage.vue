@@ -158,7 +158,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
       <p v-else-if="!daily.remote" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
       <p v-else-if="view === 'list' && !today" data-daily-none class="daily-note">{{ tr("今日のお題を組めなかった。次のお題は 16:00。", "Today's challenge couldn't be built. The next one opens at 16:00 JST.") }}</p>
       <div v-else-if="view === 'list'" ref="board" class="g-panel daily-board" :style="boardH ? { minHeight: `${boardH}px` } : {}">
-        <DailyHero v-if="today" :topic="today" today :now="now" />
+        <DailyHero v-if="today" :topic="today" today home :now="now" />
         <div data-daily-clock class="daily-clock">
           <p><span :title="tr('毎日 16:00 に替わる', 'Changes daily at 16:00 JST')">{{ tr(`次のお題まで ${hm(left.next)}`, `Next challenge in ${hm(left.next)}`) }}</span><span data-daily-close :title="twoOn() ? tr('スタートは毎日 ハード 14:45・初心者 15:00 まで', 'Starts close daily at 14:45 (Hard) / 15:00 (Beginner) JST') : tr('スタートは毎日 14:50 まで', 'Starts close daily at 14:50 JST')">{{ left.close ? tr(`締め切りまで ${hm(left.close)}`, `Start closes in ${hm(left.close)}`) : tr("今日のスタートは締めた", "Today's start is closed") }}</span></p>
           <p><span v-if="nick" data-daily-me>{{ tr("名前:", "Name:") }} <DailyName :name="nick.name" :stamp="stamp" /></span>

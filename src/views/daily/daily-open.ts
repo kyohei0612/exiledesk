@@ -57,16 +57,6 @@ export function goDaily(to: DailyView): void {
   void nextTick(() => { const d = dailyPage.value; if (d && d.view === to.view && (d.q ?? null) === (to.q ?? null)) window.scrollTo(0, 0); });
 }
 
-/**
- * 諦めた後にその日の順位の表へ移る (D-37b2、スイッチ dailyGiveRank、オーナー 12-09「普通にレシピ見たい人いるから諦めてランキング表示ボタン作ってくれ」)。
- * お題のページ (頭から出す D-15b) へ移り、描けたら順位の表の頭まで送る。もうお題のページなら移らずに送るだけ
- */
-export function goRank(id: string): void {
-  const d = dailyPage.value;
-  if (!(d && d.view === "detail" && d.q === id)) goDaily({ view: "detail", q: id });
-  // goDaily の頭へ送る (nextTick) の後で送る。表は描くのに 1 拍かかるので次の描きの後
-  void nextTick(() => requestAnimationFrame(() => document.querySelector("[data-daily-rank]")?.scrollIntoView({ block: "start" })));
-}
 
 /**
  * 挑戦のページを直に開いた時 (別のタブ・ブックマーク・前の挑戦の URL) に、下へ一覧を敷く = ブラウザの戻るで 挑戦 → 一覧 (D-37k)。

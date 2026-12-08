@@ -24,7 +24,8 @@ import { dailyShare, sendDailyShare, type DailyShare } from "./daily-share";
 import { eleTopicOf } from "./daily-ele";
 import { zeroRanked } from "./daily-score";
 
-const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number }>();
+/** home = デイリーのホーム (一覧) の今日のお題。順位の欄の「諦めて順位を見る」はここだけ (D-37b2) */
+const props = defineProps<{ topic: DailyTopic; today?: boolean; now: number; home?: boolean }>();
 /** 挑戦できない画面 (D-70 = 指の端末のスマホの画面で、横持ちの PC の画面でない間。幅では決めない) と、横持ちにしないと組めない端末 (phoneDevice = 縦持ちのタブレットも。D-70c、11-23 スマホのデイリーの導線 2) は、スマホと同じ「PC 版を表示して挑戦」の形 */
 const narrow = useViewOnly();
 const pcOn = phoneDevice();
@@ -189,7 +190,7 @@ watch(() => [t.value?.submitted, t.value?.best?.cost, t.value?.last?.rate, props
         <a v-if="share && !two" data-daily-hero-share :href="share.web" target="_blank" rel="noopener" class="g-btn mt-2 self-start" @click="sendDailyShare($event, share, topic.id)">{{ tr("X でシェア", "Share on X") }}</a>
       </template>
     </div>
-    <DailyRank :topic="topic" @course="rankCourse = $event" />
+    <DailyRank :topic="topic" :home="home" @course="rankCourse = $event" />
     <DailyCourseAsk v-if="choosing" :topic="topic" :open="choosing" :now="now" @close="choosing = false" @pick="picked" />
     <DailyNick v-if="asking" @done="asking = false; go()" @close="asking = false" />
     <DailyGiveUpAsk v-if="going" :id="topic.id" :open="giving" :dev="!!devT" @close="giving = false" @done="giving = false" />
