@@ -14,6 +14,7 @@ import { frameOfDoc } from "./tree-frame";
 import { lvPart } from "./tree-whittle";
 import { routeSet } from "./tree-ideal-first";
 import { handKeyOf } from "./tree-fold-frac-chaos";
+import { flag, type Flag } from "../../../web/release-flags";
 
 /** 重ねる側 (services) へ品のデータを渡す (画面が setMateData で渡す。無ければ鍵を作らない) */
 let dataOf: () => PatchData | null | undefined = () => null;
@@ -57,5 +58,8 @@ function keyOf(data: PatchData, d: TreeDoc, id: string, f: Frame | undefined, ro
   const gone = (b.junkKey ?? "").split(";").find((p) => p.startsWith("d:ele")) ?? "";
   const on = route ? (route.has(b.id) ? "R" : "-") : "";
   // 残っている MOD の数は代表の品から (前は箱ごとに見本を作り直した)
-  return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names, mods.length, both, gone, on]);
+  // (スイッチ sibVeil) 未発現 (冒涜) のある箱は外れの箱と兄弟にしない = 重ねない・手を写さない。冒涜の箱は光、外れの箱はアビス・フラクチャーと手が違う。
+  // 側は入れない (P と S の外れの箱どうしは兄弟のまま)。オーナー 12-08「冒涜➕ネームド、冒涜プラスハズレMODとして兄弟から外そう」、要望 r/d-205a053a9b の 15 段目 E 列
+  const veil = flag("sibVeil" as Flag) && mods.some((m) => (m as StageMod).unrevealed) ? ["u"] : [];
+  return JSON.stringify([hk, b.out, b.aim ? markOf(d, b.aim) : null, names, mods.length, both, gone, on, ...veil]);
 }
