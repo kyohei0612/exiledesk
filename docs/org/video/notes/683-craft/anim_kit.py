@@ -79,6 +79,24 @@ def chest(size: int = 200) -> str:
     )
 
 
+def anvil(size: int = 300) -> str:
+    """鍛冶の台 (金床。リフォージングベンチの代わりの自作 SVG)。"""
+    return (
+        f'<svg width="{size}" height="{size * 0.7:.0f}" viewBox="0 0 200 140" style="filter:drop-shadow(0 0 24px rgba(255,140,60,.5))">'
+        '<defs><linearGradient id="av" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa0a6"/><stop offset=".5" stop-color="#4b5056"/><stop offset="1" stop-color="#25282c"/></linearGradient></defs>'
+        '<path d="M10 20 H150 Q190 22 196 40 Q170 44 150 48 V60 Q120 66 112 84 H88 Q80 66 50 60 V48 Q20 44 10 20 Z" fill="url(#av)" stroke="#111" stroke-width="4"/>'
+        '<rect x="70" y="84" width="60" height="22" fill="url(#av)" stroke="#111" stroke-width="4"/>'
+        '<path d="M40 136 L70 106 H130 L160 136 Z" fill="url(#av)" stroke="#111" stroke-width="4"/>'
+        '<rect x="14" y="18" width="134" height="6" fill="#ffb060" opacity=".8"/></svg>'
+    )
+
+
+def mark(size: int = 56, color: str = "#e0503a", text: str = "印") -> str:
+    """MOD の行に付く印 (フォージマーク・ブラッドマーク)。"""
+    return (f'<div class=serif style="width:{size}px;height:{size}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,{color} 45%,#300 120%);'
+            f'box-shadow:0 0 22px {color};display:flex;align-items:center;justify-content:center;font-size:{int(size * .55)}px;font-weight:900;color:#fff">{text}</div>')
+
+
 def mystery(size: int = 200) -> str:
     """アイコンが無い物の「？」の影絵 (自作)。"""
     return (
@@ -145,10 +163,11 @@ def door(n: str, title: str, sub: str, icons: list[str] | None = None) -> list[s
     """章の扉の部品 (head 無しの Slide に入れる)。"""
     parts = [
         P(f'<div class=door><div class=n>{n}</div><div class=t>{title}</div><div class=s>{sub}</div></div>', 0, 0, 1920,
-          t=0.2, fx="zoom", d=0.9, style="height:1080px", se="chapter")
+          t=0.2, fx="zoom", d=0.9, style="height:860px", se="chapter")
     ]
     for i, k in enumerate(icons or []):
-        parts.append(ic(k, 150, 330 + i * 270 if len(icons or []) > 1 else 880, 800, t=0.9 + i * 0.25, fx="spin"))
+        n = len(icons or [])
+        parts.append(ic(k, 150, 960 - 75 - (n - 1) * 135 + i * 270, 700, t=0.9 + i * 0.25, fx="spin"))  # 字幕に隠れない高さ
     return parts
 
 

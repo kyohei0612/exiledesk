@@ -56,6 +56,21 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     return a[:, :, :3], a[:, :, 3:4] / 255.0, top
 
 
+LONG = 48  # これより長い台詞は字幕を 2 つに分け、声の進みに合わせて出す (字が小さくなりすぎないように)
+
+
+def telop_parts(text: str) -> list[str]:
+    """長い台詞を、真ん中に近い「。」(無ければ「、」) で 2 つに分ける。"""
+    if len(text) <= LONG:
+        return [text]
+    for marks in ("。！？", "、"):
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in marks]
+        if cuts:
+            k = min(cuts, key=lambda i: abs(i - len(text) / 2))
+            return [text[:k].strip(), text[k:].strip()]
+    return [text]
+
+
 def slide_audio(sid: str, starts: list[float], n: int) -> tuple[np.ndarray, list[tuple[int, ...]]]:
     """絵 1 枚ぶんの声 (各行を starts の秒に置く) と、行ごとの口の段。"""
     from anim_lib import voice  # noqa: PLC0415
@@ -86,7 +101,7 @@ def work(sid: str) -> str:
     write_wav(WORK / f"{sid}.wav", audio, SR)
     from sfx import events  # noqa: PLC0415
 
-    se = events("".join(sl.parts), starts, bool(sl.head))
+    se = events("".join(sl.parts), starts, bool(sl.head), sl.scales())
     (WORK / f"{sid}.se.json").write_text(json.dumps(se), encoding="utf-8")
     dec = subprocess.Popen(
         ["ffmpeg", "-loglevel", "error", "-i", str(src), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
@@ -97,7 +112,7 @@ def work(sid: str) -> str:
          str(WORK / f"{sid}.mp4")],
         stdin=subprocess.PIPE, creationflags=NOWIN)
     assert dec.stdout is not None and enc.stdin is not None
-    cache: dict[tuple[int, int], tuple[np.ndarray, np.ndarray, int]] = {}
+    cache: dict[tuple[int, int, int], tuple[np.ndarray, np.ndarray, int]] = {}
     frame_bytes = W * H * 3
     last = None
     for k in range(n):
@@ -110,10 +125,13 @@ def work(sid: str) -> str:
         li = max(0, sum(1 for s in starts[:-1] if s <= t) - 1)
         mk = int(round((t - starts[li]) * FPS))
         mouth = mouths[li][mk] if 0 <= mk < len(mouths[li]) else 0
-        key = (li, mouth)
+        who, text, _ = sl.lines[li]
+        tp = telop_parts(text)
+        prog = (t - starts[li]) / max(0.1, len(mouths[li]) / FPS)  # 声の進み (0〜1)
+        pi = 0 if len(tp) == 1 or prog * len(text) < len(tp[0]) else 1
+        key = (li, pi, mouth)
         if key not in cache:
-            who, text, _ = sl.lines[li]
-            cache[key] = overlay(SPEAKER[who], text, mouth)
+            cache[key] = overlay(SPEAKER[who], tp[pi], mouth)
         rgb, al, top = cache[key]
         fr = np.frombuffer(last, dtype=np.uint8).reshape(H, W, 3).copy()
         part = fr[top:].astype(np.float32)

@@ -69,5 +69,140 @@
    "sec": 4.907,
    "spoken": "大丈夫。言葉の意味から説明するから。7つの章に分けて、順に見ていくわね。"
   }
+ ],
+ "1-01-door": [
+  {
+   "wav": "cache/voice/metan_7ac8fa5f95ed064995cb.wav",
+   "sec": 3.403,
+   "spoken": "1つ目は新しいクラフト。今回いちばん新しい要素よ。"
+  }
+ ],
+ "1-02-castle": [
+  {
+   "wav": "cache/voice/metan_98a9cc8a6859580ae478.wav",
+   "sec": 10.155,
+   "spoken": "いってんぜろでは、エンドゲームで城を攻め落とせるようになるの。城を征服するとほうもつこが見つかって、ゴールドや役立つアイテムと一緒に、新しいクラフト素材がよく見つかるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_14e375e785a2dd98c465.wav",
+   "sec": 1.355,
+   "spoken": "どんな素材なのだ？"
+  }
+ ],
+ "1-03-fracture": [
+  {
+   "wav": "cache/voice/metan_a5f5cea0f1bb013e89ad.wav",
+   "sec": 4.437,
+   "spoken": "装備に付いている要らないモッドを、ランダムなフラクチャーモッドに置き換える素材よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dd5e6e2b7c8d6dfa3f5c.wav",
+   "sec": 2.059,
+   "spoken": "フラクチャーモッドって何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_5b578940762a12fa33cf.wav",
+   "sec": 4.384,
+   "spoken": "固定されたモッドよ。あとで他のクラフトをしても、消えずに装備に残るわ。"
+  }
+ ],
+ "1-04-mats": [
+  {
+   "wav": "cache/voice/metan_58bb7d50f3cdc371803a.wav",
+   "sec": 9.877,
+   "spoken": "ゲームのデータを見ると、素材は3種類。武器とやづつに使うクリムゾンアイアン、防具とベルトに使うスカーレットハイド、アミュレットと指輪に使うヴァーミリオンゴールドよ。"
+  }
+ ],
+ "1-05-mark": [
+  {
+   "wav": "cache/voice/metan_993f8cd3313396dd15d3.wav",
+   "sec": 6.283,
+   "spoken": "しかも、どのモッドを置き換えるかは自分で選べるの。選んだモッドには「フォージマーク」という印が付くわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c0e3b4e4f8852734c12d.wav",
+   "sec": 2.603,
+   "spoken": "消すモッドを選べるのは、うれしいのだ！"
+  }
+ ],
+ "1-06-bench": [
+  {
+   "wav": "cache/voice/metan_15857e0122e17d6cbc85.wav",
+   "sec": 2.4,
+   "spoken": "ここで出てくるのが、リフォージングベンチよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f3e0f9e4ce0de694fc27.wav",
+   "sec": 1.344,
+   "spoken": "何をする台なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_3eaf272932deecd9d7ab.wav",
+   "sec": 8.725,
+   "spoken": "今は、同じベースの未鑑定の装備を3つ入れると、新しい装備が1つ出てくる台。ウェイストーンや触媒を、3つで1つに変えることもできるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_b73aba12ac6c80a2538f.wav",
+   "sec": 3.648,
+   "spoken": "いってんぜろで、この台の名前がフォージマスターズベンチに変わるの。"
+  }
+ ],
+ "1-07-reforge": [
+  {
+   "wav": "cache/voice/metan_4ad0a752df0f1960f04c.wav",
+   "sec": 7.84,
+   "spoken": "攻略サイトの事前情報だと、印を付けた装備をこの台でリフォージすると、印のモッドがランダムなフラクチャーモッドに変わる流れみたい。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f0d6b090a5c687abc8f1.wav",
+   "sec": 2.571,
+   "spoken": "素材で印を付けて、だいで作り直すのだ！"
+  }
+ ],
+ "1-08-rules": [
+  {
+   "wav": "cache/voice/metan_ec889be55c8cd086106d.wav",
+   "sec": 5.984,
+   "spoken": "印は素材を重ねて何個も付けられるけど、一度フラクチャーが付いた装備には、もう付けられないそうよ。"
+  },
+  {
+   "wav": "cache/voice/metan_1def1af18c9c20890042.wav",
+   "sec": 5.653,
+   "spoken": "さらに上の素材で、選んだサフィックスに印を付けて、決まった種類のモッドを付けるものもあるみたい。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fcff146bf9a8f3c0fb59.wav",
+   "sec": 4.235,
+   "spoken": "要らないモッドを、まとめて消えないモッドに変えられるかもしれないのだ！"
+  }
+ ],
+ "1-09-weapon": [
+  {
+   "wav": "cache/voice/metan_53d4bcdfdf688cd671d4.wav",
+   "sec": 4.619,
+   "spoken": "新しいのは素材だけじゃないわ。武器には、サフィックスのモッドが18個増えるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_15500b2ef17f55375c0d.wav",
+   "sec": 1.749,
+   "spoken": "増えると、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_6360309c7389ea723fd2.wav",
+   "sec": 4.139,
+   "spoken": "付く候補が増えるから、狙っているモッドは今より出にくくなるかもしれないわ。"
+  }
+ ],
+ "1-10-belt": [
+  {
+   "wav": "cache/voice/metan_4472d8811951aa2b5109.wav",
+   "sec": 7.413,
+   "spoken": "ベルトにはプレフィックスのモッドが増えるわ。一番強い段で「フラスコは毎秒フラスコチャージプラス0.56から0.62」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3b42ce754690cb99cfd9.wav",
+   "sec": 2.965,
+   "spoken": "待っているだけで、フラスコがたまっていくのだ。"
+  }
  ]
 }

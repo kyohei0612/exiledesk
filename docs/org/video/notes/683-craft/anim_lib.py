@@ -17,7 +17,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 OUT = HERE / "img"
 FPS = 30
-GAP = 0.35  # 台詞と台詞の間 (秒)
+GAP = 0.25  # 台詞と台詞の間 (秒)
+HEAD = 0.1  # 絵の頭から最初の台詞まで (秒)。継ぎ目の無音は HEAD + tail + 声の前後の息 (0.4 秒まで、オーナー 12-08)
 
 
 @cache
@@ -27,6 +28,17 @@ def voice() -> dict[str, list[dict[str, object]]]:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+def at_word(sid: str, line: int, text: str, word: str, lead: float = 0.0) -> float:
+    """台詞 text (行 line) の中で word が読まれる頃の秒 (行の頭から)。声の長さ × 字の位置の割合で見積もる。
+    声がまだ無ければ 6.7 字/秒で見積もる。lead 秒だけ早める・遅らせる。"""
+    v = voice().get(sid)
+    sec = float(v[line]["sec"]) if v and line < len(v) else len(text) / 6.7 + 0.4
+    i = text.find(word)
+    if i < 0:
+        raise ValueError(f"{sid} 行 {line}: 「{word}」が台詞に無い")
+    return round(max(0.0, sec * i / len(text) + lead), 2)
+
+
 @dataclass
 class Slide:
     id: str
@@ -34,20 +46,31 @@ class Slide:
     head: str  # 見出し (HTML 可)。"" なら無し
     lines: list[tuple[str, str, str]]  # (話す人, 台詞, この行で出る物・動き)
     parts: list[str] = field(default_factory=list)
-    tail: float = 1.2  # 最後の台詞の後の余白 (秒)
+    tail: float = 0.1  # 最後の台詞の後の余白 (秒)
     still_at: float | None = None
     still_line: tuple[int, float] | None = None  # 止めた 1 枚 = (行, 秒後)
 
     def starts(self) -> list[float]:
         """行の始まりの秒。voice.json があれば声の長さ + 間、無ければ文字数 ÷ 6.7。
-        どちらでも、その行で出る部品が出切るまでは次の行へ行かない。"""
-        v = voice().get(self.id)
-        t, out = 0.5, []
-        for i, (_, text, _) in enumerate(self.lines):
+        部品の出切りは待たない (声より長い行は scales で部品の動きを速める)。"""
+        t, out = HEAD, []
+        for i in range(len(self.lines)):
             out.append(t)
-            talk = float(v[i]["sec"]) + GAP if v else max(1.8, len(text) / 6.7 + 0.4)
-            t += max(talk, self.parts_end(i))
-        out.append(t)  # 末尾
+            t += self.talk(i)
+        out.append(t)  # 末尾 (最後の間を含む)
+        return out
+
+    def talk(self, i: int) -> float:
+        v = voice().get(self.id)
+        text = self.lines[i][1]
+        return float(v[i]["sec"]) + GAP if v else max(1.8, len(text) / 6.7 + 0.4)
+
+    def scales(self) -> list[float]:
+        """行ごとの部品の時刻の縮め率 (1 = そのまま)。部品が声の間に出切るようにする。"""
+        out = []
+        for i in range(len(self.lines)):
+            end = self.parts_end(i)
+            out.append(round(min(1.0, self.talk(i) / end), 3) if end > 0 else 1.0)
         return out
 
     def parts_end(self, line: int) -> float:
@@ -57,7 +80,7 @@ class Slide:
         return max(ends, default=0.0)
 
     def dur(self) -> float:
-        return self.starts()[-1] + self.tail
+        return self.starts()[-1] - GAP + self.tail
 
 
 CSS = """
@@ -129,9 +152,9 @@ for(let i=0;i<46;i++){const d=document.createElement('div');d.className='p';cons
  const dur=6+Math.random()*6,off=Math.random()*dur;
  d.animate([{transform:'translateY(1100px)',opacity:0},{opacity:.9,offset:.2},{opacity:.7,offset:.8},{transform:'translateY(-60px)',opacity:0}],{duration:dur*1000,delay:-off*1000,iterations:Infinity}).pause();}
 A(document.getElementById('glow'),[{transform:'scale(1)',opacity:.7},{transform:'scale(1.15)',opacity:1},{transform:'scale(1)',opacity:.7}],0,24,'ease-in-out');
-const T=(e,k)=>e.dataset['t'+k]!==undefined?+e.dataset['t'+k]:(STARTS[+e.dataset['l'+k]]+(+e.dataset['o'+k]||0));
+const T=(e,k)=>e.dataset['t'+k]!==undefined?+e.dataset['t'+k]:(STARTS[+e.dataset['l'+k]]+(+e.dataset['o'+k]||0)*SC[+e.dataset['l'+k]]);
 document.querySelectorAll('[data-fx]').forEach(e=>{
- const fx=e.dataset.fx,t=T(e,''),d=+(e.dataset.d||0.7);
+ const fx=e.dataset.fx,t=T(e,''),d=Math.max(0.3,+(e.dataset.d||0.7)*(e.dataset.l!==undefined&&e.dataset.l!=='None'?SC[+e.dataset.l]:1));
  if(fx==='break'){ // 震えて崩れて消える
   A(e,[{transform:'translateX(0)'},{transform:'translateX(-14px)',offset:.15},{transform:'translateX(14px)',offset:.3},{transform:'translateX(-10px)',offset:.45},
    {transform:'translateX(10px)',offset:.6},{transform:'scale(1.05)',opacity:1,offset:.8},{transform:'scale(.2) rotate(25deg)',opacity:0,offset:1}],t,0.9,'linear','forwards');
@@ -145,7 +168,7 @@ document.querySelectorAll('[data-fx]').forEach(e=>{
   A(e,FX[fx],t,d,fx==='fade'||fx==='wipe'?'ease-out':(['pop','down','zoom','spin'].includes(fx)?POP:OUT));
  }
  if(e.dataset.pulse!==undefined)A(e,[{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],t+d,1.4,'ease-in-out','none').effect.updateTiming({iterations:Infinity});
- if(e.dataset.ol!==undefined||e.dataset.to!==undefined){const to=e.dataset.to!==undefined?+e.dataset.to:(STARTS[+e.dataset.ol]+(+e.dataset.oo||0));
+ if(e.dataset.ol!==undefined||e.dataset.to!==undefined){const to=e.dataset.to!==undefined?+e.dataset.to:(STARTS[+e.dataset.ol]+(+e.dataset.oo||0)*SC[+e.dataset.ol]);
   A(e,[{opacity:1},{opacity:0,transform:'translateX(-70px)'}],to,0.4,OUT,'forwards');}
 });
 window.seek=(t)=>document.getAnimations().forEach(a=>{a.currentTime=t*1000});
@@ -167,7 +190,7 @@ def render_slide(sl: Slide, fps: int = FPS) -> None:
         n = len(re.sub(r"<[^>]+>", "", sl.head))
         fs = 72 if n <= 22 else (60 if n <= 27 else 50)
         head += f'<div class=h style="font-size:{fs}px;width:1720px" data-fx="down" data-t="0.2" data-d="0.8">{sl.head}</div>'
-    html = f"<html><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts};{JS}</script></body></html>"
+    html = f"<html><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts},SC={sl.scales()};{JS}</script></body></html>"
     n = int(fps * dur)
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")

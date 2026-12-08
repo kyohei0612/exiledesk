@@ -32,7 +32,7 @@ def _attr(tag: str, name: str) -> str | None:
     return m.group(1) if m else None
 
 
-def events(html: str, starts: list[float], head: bool) -> list[tuple[float, str]]:
+def events(html: str, starts: list[float], head: bool, scales: list[float] | None = None) -> list[tuple[float, str]]:
     """絵 1 枚の部品 (HTML) と見出しの有無から [(秒, 種類)] の候補を時刻順で返す (間引きは thin)。"""
     raw: list[tuple[float, str]] = [(0.2, "head")] if head else []
     for m in _TAG.finditer(html):
@@ -46,7 +46,7 @@ def events(html: str, starts: list[float], head: bool) -> list[tuple[float, str]
             line, off = _attr(tag, "data-l"), _attr(tag, "data-o")
             if line is None or line == "None":
                 continue
-            at = starts[int(line)] + float(off or 0)
+            at = starts[int(line)] + float(off or 0) * (scales[int(line)] if scales else 1.0)
         if _attr(tag, "data-fx") == "break":
             at += 0.6  # 崩れて割れる所で鳴らす
         raw.append((at, kind))

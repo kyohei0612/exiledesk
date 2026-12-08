@@ -59,7 +59,7 @@ S0_TITLE = Slide(
      stamp("クラフト", 300, 560, 64, L=2, o=1.4, fx="zoom", d=0.45),
      cap("気になった所を<br>ピックアップ", 1260, 470, 600, L=2, o=2.4, fx="right", se="plaque"),
      *[ic(k, 110, (130 + i * 150) if i < 4 else (1260 + (i - 4) * 150), 725, L=3, o=0.1 + i * 0.18, fx="spin") for i, k in enumerate(_rain)]],
-    tail=0.6, still_line=(3, 2.4),
+    still_line=(3, 2.4),
 )
 
 # --- 2 枚目: 特に気になった 3 つ (フラックス・フラクチャー・宝物庫) → ほかに合金・ジュエル ------------
@@ -105,7 +105,7 @@ S0_TOP3 = Slide(
        enumerate(["Jewels_RubyJewel", "Jewels_EmeraldJewel", "Jewels_SapphireJewel"])],
      ic("Currency_DistilledEmotions_TimelostDistilledDespair", 96, 1240, 722, L=6, o=1.9, fx="pop"),
      P('<div class=serif style="font-size:42px;font-weight:900;color:#f0e2bd">ジュエルのエモーション</div>', 1350, 745, L=6, o=2.1, fx="fade")],
-    tail=0.6, still_line=(6, 3.0),
+    still_line=(6, 3.0),
 )
 
 # --- 3 枚目: 心配 → 目次の 7 つの札 -------------------------------------------------------------------
@@ -120,7 +120,6 @@ S0_TOC = Slide(
      cap("言葉の意味から 説明します", 110, 90, 1400, L=1, o=0.3, fx="down", se="plaque"),
      *[plq(t, 110 + (i // 4) * 880, 260 + (i % 4) * 150, 800, num="①②③④⑤⑥⑦"[i], L=1, o=1.6 + i * 0.35,
            fx="left" if i < 4 else "right", pulse=True) for i, t in enumerate(_toc)]],
-    tail=1.2,
 )
 
 SLIDES = [S0_TITLE, S0_TOP3, S0_TOC]
