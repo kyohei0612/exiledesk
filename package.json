@@ -1,7 +1,7 @@
 {
   "name": "exiledesk",
   "private": true,
-  "version": "0.1.888",
+  "version": "0.1.889",
   "type": "module",
   "scripts": {
     "subs": "node scripts/yt-subs.mjs",

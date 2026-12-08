@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.889",
+  "date": "2026-12-08",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーで、残したい MOD の ☑ を外しても、品に残った名前の MOD は外れ MOD にならず名前のままになるようにしました。同じ中身の箱がきちんと合流します",
+    "en": "In the Simulator tree, unchecking a mod to keep no longer turns a named mod into a miss mod while it stays on the item, so boxes with the same contents now merge properly"
+   }
+  ]
+ },
+ {
   "v": "0.1.888",
   "date": "2026-12-08",
   "items": [
@@ -842,18 +854,6 @@
     "area": "",
     "text": "シミュの木で、「超越の合金が打てない」など結果が決まらない箱に置いた手とその下の手順が、保存して開き直すと消えて「未設定」になる不具合を直しました",
     "en": "Fixed a bug in the Simulator tree where moves (and everything beneath them) placed in an unpredictable box such as \"Can't use Transcendent Alloy\" disappeared and showed as \"Not set\" after saving and reopening."
-   }
-  ]
- },
- {
-  "v": "0.1.849",
-  "date": "2026-11-30",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、狙いの MOD で埋まった品にエッセンスや合金を打って狙いが入れ替わった時、付いた MOD がその後の手で外れ扱いになる不具合を直しました",
-    "en": "Fixed a bug in the Simulator tree where, after using an Essence or Alloy on an item full of target mods (swapping one target for another), the newly added mod was treated as an unwanted mod in later steps."
    }
   ]
  }

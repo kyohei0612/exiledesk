@@ -1,4 +1,7 @@
 {
+  "0.1.889": [
+    "In the Simulator tree, unchecking a mod to keep no longer turns a named mod into a miss mod while it stays on the item, so boxes with the same contents now merge properly"
+  ],
   "0.1.888": [
     "In the Simulator tree, revealing a desecrated mod no longer picks a mod from the same family as the one removed, fixing trees that could loop when redoing with essences"
   ],
