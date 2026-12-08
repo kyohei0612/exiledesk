@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 冒涜の発現は同じファミリーを選ばない (スイッチ無し、hand F15・F3・box E4。r/Wy1d4AyF のループ 114 → 109 箱、オーナー 12-08「見本関係なく冒涜ＭＯＤは同一ファミリー箱出さなくていいよ」) | 9d14ecd54 | シミュレーターのツリーで、冒涜の発現が消した MOD と同じファミリーの MOD を選ぶことがあり、エッセンスでやり直す所で木がループすることがあったのを直しました | In the Simulator tree, revealing a desecrated mod no longer picks a mod from the same family as the one removed, fixing trees that could loop when redoing with essences |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
