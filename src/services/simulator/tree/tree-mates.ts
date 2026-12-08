@@ -82,7 +82,11 @@ export function nextSig(data: PatchData, d: TreeDoc, id: string, prob = false): 
   let b = d.boxes[id];
   for (let n = 0; b && !b.hand && b.back && n < 20; n++) b = d.boxes[b.back];
   if (!b?.hand) return "";
-  const frames = frameOfDoc(data, d).frames;
+  return kidSigOf(data, d, b.id, frameOfDoc(data, d).frames, prob);
+}
+/** 箱 id の子の札。frames = 子の代表 (兄弟への写しは子だけ作った代表を渡す、tree-mate-next) */
+export function kidSigOf(data: PatchData, d: TreeDoc, id: string, frames: ReadonlyMap<string, Frame>, prob = false): string {
+  const b = d.boxes[id]!;
   // 同じ札の子は 1 つに数える (側で分かれた「外れが消えた」の 2 箱など。側は見ない = オーナー 12-08)。割合を入れる時は同じ札の割合を足す
   const by = new Map<string, number>();
   for (const o of b.outs) { const f = frames.get(o), k = JSON.stringify(contentOfBox(data, d, o, f, true) ?? d.boxes[o]?.out ?? ""); by.set(k, (by.get(k) ?? 0) + (f?.p ?? 0)); }

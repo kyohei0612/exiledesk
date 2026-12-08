@@ -16,7 +16,7 @@ import { applyPick, holdLinks, kindOf, onlyOf } from "./tree-hand-plan";
 import { autoDoneDue } from "./tree-hand-done";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
-import { mateKeys, nextSig } from "../../../services/simulator/tree/tree-mates";
+import { mateKeys, nextSig } from "../../../services/simulator/tree/tree-mates"; import { frameOfDoc } from "../../../services/simulator/tree/tree-frame"; import { mateNextSig } from "./tree-mate-next";
 import { routeSet } from "../../../services/simulator/tree/tree-ideal-first";
 import { flag } from "../../../web/release-flags";
 
@@ -158,7 +158,8 @@ const handAt = (d: TreeDoc, id: string, pre: string | null): string => (pre ? d.
  * how: fresh / later = 手の無い箱へ、mirror = 畳んだ兄弟の同じ場所 (手があっても替える)、reborn = 理想手の道の決め直し (手のある兄弟を作り直す)。写した箱を返す
  */
 export function copyToMates(data: PatchData, d: TreeDoc, src: string, ids: readonly string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null, how: "fresh" | "later" | "mirror" | "reborn"): string[] {
-  const want = nextSig(data, d, handAt(d, src, pre)), put: string[] = [];
+  // 見本は木の代表を頭で 1 回 (兄弟の箱の代表と元の箱の子)。兄弟ごとには子だけ作る (tree-mate-next、オーナー 12-08「また全写してる。5箱くらいやろ見るの」)
+  const base = frameOfDoc(data, d).frames, want = nextSig(data, d, handAt(d, src, pre)), put: string[] = [];
   for (const id of ids) {
     const b = d.boxes[id];
     if (!b || b.done || id === src) continue;
@@ -168,10 +169,10 @@ export function copyToMates(data: PatchData, d: TreeDoc, src: string, ids: reado
     const fresh = (x: TreeDoc): void => { if (how === "reborn") { clearHand(x, id); const c = x.boxes[id]!; delete c.sameOff; delete c.touched; delete c.redoAt; } };
     let same = false;
     if (playable(data, d, id, h, pre) && fitsAt(data, d, src, id, h, aims)) {
-      const t = clone(d);
-      fresh(t);
-      holdLinks(() => applyPick(t, id, h, kind, aims, pre, onlyOf(data, t, id, h, pre, aims)));
-      same = nextSig(data, t, handAt(t, id, pre)) === want;
+      // 兄弟の代表が無い (作れない見本) 時だけ木を写して置いてみる
+      const heavy = (): string => { const t = clone(d); fresh(t); holdLinks(() => applyPick(t, id, h, kind, aims, pre, onlyOf(data, t, id, h, pre, aims))); return nextSig(data, t, handAt(t, id, pre)); };
+      const sig = mateNextSig(data, d, base, id, h, kind, aims, pre);
+      same = (sig ?? heavy()) === want;
     }
     if (same) {
       fresh(d);

@@ -243,10 +243,10 @@ export function recipeOf(data: PatchData | null | undefined, d: TreeDoc, withBui
 const EXAMPLES = new WeakMap<RecipeExample, { start: string; item: StageItem }>();
 
 /** (スイッチ aimsOnce) 配置を作る間は木を書き換えないので、1 回の囲み (holdDocSig、鍵は要る時だけ) の中で作る = 狙いの組・置き石・木の族を箱ごとに作り直さない */
-export function frameTree(data: PatchData, doc: TreeDoc): FrameTree {
-  return holdDocSig(doc, () => frameTreeIn(data, doc), true);
+export function frameTree(data: PatchData, doc: TreeDoc, one?: FrameOne): FrameTree { // one = ids の箱だけを上から 1 段ずつ (ほかは base の代表のまま) 作り、ほかの形の枝は at の箱の分だけ当てる (兄弟への写しの比べ、run E6。木を丸ごと作らない)
+  return holdDocSig(doc, () => frameTreeIn(data, doc, one), true);
 }
-function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
+export type FrameOne = { ids: readonly string[]; at: string; base: ReadonlyMap<string, Frame> }; function frameTreeIn(data: PatchData, doc: TreeDoc, one?: FrameOne): FrameTree {
   return withTreeTune(doc, () => {
     const frames = new Map<string, Frame>(), miss: FrameMiss[] = [], mixed = new Set<string>(), aims = aimsOf(data, doc), part = docPartOf(data, doc);
     const st = startItemOf(data, doc, mulberry32(1)), sa = startAimed(data, doc, st.item);
@@ -462,8 +462,8 @@ function frameTreeIn(data: PatchData, doc: TreeDoc): FrameTree {
         }
       }
     };
-    walk(["start"]);
-    for (const a of Object.values(doc.boxes)) { const fa = frames.get(a.id); if (a.back && a.back !== a.id && fa && !fa.note) extra.push({ at: a.back, f: fa, from: a.id, src: [a.id, fa] }); }
+    if (one) { for (const [k, v] of one.base) frames.set(k, v); for (const x of one.ids) { const xb = doc.boxes[x], xf = frames.get(x); if (xb && xf) step(x, xb, xf, xb.outs.filter((o) => doc.boxes[o])); } extra.splice(0, extra.length, ...extra.filter((e) => e.at === one.at)); } else walk(["start"]);
+    for (const a of Object.values(doc.boxes)) { const fa = frames.get(a.id); if (a.back && a.back !== a.id && (!one || a.back === one.at) && fa && !fa.note) extra.push({ at: a.back, f: fa, from: a.id, src: [a.id, fa] }); }
     // 代表では枝の無い箱はほかの形の枝を代表にし、その下を出し直す (その下にまた ↩・ほかの形があるので、変わらなくなるまで。上限 3 回)
     const done = new Set<string>();
     for (let pass = 0; pass < 3 && extra.length; pass++) {
