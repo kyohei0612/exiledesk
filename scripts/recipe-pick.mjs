@@ -14,8 +14,9 @@ export const MAX_RECIPES = 5;
 export const MAX_BOXES = 250;
 
 export function pickRecipes(cache, only = []) {
-  const pick = (dir, pre) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.(txt|json)$/.test(f)).map((f) => ({ name: `${pre}${f}`, path: join(dir, f) })) : []);
-  const all = [...pick(join(cache, "tree-drift-guard"), ""), ...pick(join(cache, "tree-reopen-guard"), ""), ...pick(join(cache, "tree-open-speed"), "open-"), ...pick(join(cache, "tree-shown-guard"), "shown-")];
+  const pick = (dir, pre, re = /\.(txt|json)$/) => (existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)).map((f) => ({ name: `${pre}${f}`, path: join(dir, f) })) : []);
+  // E20 の置き場 tree-shown-guard は .txt の木だけ (デイリーの json d2026-11-13 は開き直しの見張りで回した事が無く、12-08 の出しで置けた手 27/46・違う箱 28 で止まった)
+  const all = [...pick(join(cache, "tree-drift-guard"), ""), ...pick(join(cache, "tree-reopen-guard"), ""), ...pick(join(cache, "tree-open-speed"), "open-"), ...pick(join(cache, "tree-shown-guard"), "shown-", /\.txt$/)];
   const body = new Map(all.map((t) => [t.path, readFileSync(t.path, "utf8").trim()]));
   const trees = all
     .filter((t) => !only.length || only.some((o) => t.name.includes(o)))
