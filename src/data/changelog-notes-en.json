@@ -1,4 +1,7 @@
 {
+  "0.1.893": [
+    "Posts: when someone else comments on your post, you now get a \"Notice\" popup on the site showing how many new comments each post got"
+  ],
   "0.1.892": [
     "Daily: added \"Past topics\" so you can look back at the topics of closed days. Open it from \"Past topics →\" next to this week's topic; it lists 60 days at a time, newest first, and can be filtered by slot",
     "Daily: after opening a Simulator tree from the rankings, a closed day or Past topics, pressing Back now returns to the Daily screen you came from, even if you chose \"Continue without saving\" in the save prompt",

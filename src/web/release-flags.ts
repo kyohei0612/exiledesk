@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.893 自分の記事にコメントが付いたらサイトの中で「お知らせ」の窓で知らせる (postNotify、c4d8ef79d・a5c10fc19・789e3ccb0、要望 d4676ce8、記事の D1 に 0005・Worker の /post/notice)。オーナー 12-09「出して」、ブラック 266
+  "postNotify",
   // 0.1.892 デイリーの過去のお題 (dailyPast、046d5c11b・c2bdde4c3・5050aba34、要望 fb-6f787b59、Worker の /daily/past.json)・デイリーから開いた木の戻るで「保存せず進む」でも元の画面へ (dailyBackSave、e9041004e・3a6eb05ec)・ホームの順位の欄に「諦めて順位を見る」(dailyGiveRank、6a453b362・0133086ef)。オーナー 12-09「１だして」、ブラック 266
   "dailyPast", "dailyBackSave", "dailyGiveRank",
   // 0.1.891 スマホで小さいボタンの押せる所を広げる (tap44、600a97e6d・7b20136f7)・スマホのデイリーで要望から戻ると行き来になる件・保存の場所が一杯で控えが消える件 (dailyPhoneFix、91e374c96・b2c23411d・888878a87、要望 fb-8921f13c)。オーナー 12-08「おｋ出して」、ブラック 266

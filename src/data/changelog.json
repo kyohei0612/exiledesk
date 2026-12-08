@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.893",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事: 自分の記事にほかの人のコメントが付いた時、サイトの中で「お知らせ」の窓で知らせるようにしました。記事ごとに付いたコメントの数が出ます",
+    "en": "Posts: when someone else comments on your post, you now get a \"Notice\" popup on the site showing how many new comments each post got"
+   }
+  ]
+ },
+ {
   "v": "0.1.892",
   "date": "2026-12-09",
   "items": [
@@ -866,18 +878,6 @@
     "area": "",
     "text": "シミュの木の戻る箱は「↩ n 段目へ戻る」の行をやめ、下の緑の札で戻り先を出すように。札の緑の字を押すと戻り先へ寄り、戻り先にまだ手が無い時は札を出さずふつうの未設定 (＋) になります",
     "en": "In the simulator tree, a box that goes back no longer shows the \"↩ back to step n\" row; the green tag below shows where it returns to. Pressing the green text on the tag moves you to that box, and if the destination has no move yet, no tag is shown and it stays as a normal unset (+)"
-   }
-  ]
- },
- {
-  "v": "0.1.853",
-  "date": "2026-12-01",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、1 MOD に戻る ↩ の箱の写しの札を押すと戻り先の箱の手を替えられるように。ブリーチのエッセンスの手の箱へは品質が上限を超えているかも見るようにし (品質を上げた後の外れはブリーチへ戻らない)、デイリーの写しの札も「いずれか」の耐性と同じく低い段で止めないようにしました",
-    "en": "In the simulator tree, pressing the copy tag of the box that goes back to 1 modifier (↩) now changes the move of the box it returns to. The box for the Bleach Essence move also checks whether quality is over the cap (an unwanted result after raising quality no longer goes back to Bleach), and the Daily's copy tags no longer stop at a low tier, same as the \"any\" resistance"
    }
   ]
  }
