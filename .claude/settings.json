@@ -100,6 +100,16 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": "SendMessage|mcp__ccd_session_mgmt__send_message|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.cjs\" tree-checks-guard",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PostToolUse": [
