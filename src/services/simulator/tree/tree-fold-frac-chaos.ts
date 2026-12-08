@@ -14,6 +14,7 @@ import { idealHidden } from "./tree-ideal-hide";
 import { routeSet } from "./tree-ideal-first";
 import { bandAway, headBands } from "./tree-band";
 import { mateData, mateKeys, nextSig } from "./tree-mates";
+import { frameOfDoc } from "./tree-frame";
 import { flag } from "../../../web/release-flags";
 
 
@@ -69,17 +70,20 @@ function sameFolds(d: TreeDoc, out: Map<string, StripFold>): void {
     const r = `${stepRow(d, b.id)}|${k}`; // 段 = 左の「n 段目」(D13)
     byRow.set(r, [...(byRow.get(r) ?? []), b]);
   }
+  const ft = md && flag("sibNext") ? frameOfDoc(md, d) : null;
   // 浅い段から。上で畳んだ列の中の箱は下の段の組に入れない (畳みが入れ子にならない)
   for (const [, row] of [...byRow].sort((a, b) => parseInt(a[0]) - parseInt(b[0]))) {
-    const groups: Array<{ lv: string[]; ids: string[]; sig: string }> = [];
+    const groups: Array<{ lv: string[]; ids: string[]; sig: () => string }> = [];
     for (const b of row.filter((x) => !inside.has(x.id)).sort((x, y) => cmp(x.id, y.id))) {
       const lv = handLevels(d, b.id, true);
-      // (view D9・run E6、スイッチ sibNext) 手のある箱どうしは次の箱の札 (物差し、割合は見ない) も同じ時だけ重ねる = 同じ手でも次にできる箱が違う兄弟は出す (オーナー 12-08)
-      const sig = md && lv.length && flag("sibNext") ? nextSig(md, d, b.id) : "";
+      // (view D9・run E6、スイッチ sibNext) 手のある箱どうしは次の箱の札 (物差し、割合は見ない) も同じ時だけ重ねる = 同じ手でも次にできる箱が違う兄弟は出す (オーナー 12-08)。
+      // 札はほかの比べ (段・鍵・手の流れ) が通った候補どうしの時だけ作る (1 本だけの組の箱は作らない)。配置は 1 回の重ねで 1 回 (ft)、札は配置ごとに覚える (nextSig)
+      let mine: string | undefined;
+      const sig = (): string => (mine ??= ft && lv.length ? nextSig(md!, d, b.id, false, ft) : "");
       // 手の無い枠どうしは 1 つの組 (どれかに手を置くと兄弟へ写る)。手のある組には入れない = 写した先で打てずに手の無いまま残った枠は重なりから出て開く (今のまま)
       // (S-28h ④) 後ろの枠に左の枠 (組の 1 本目) より深い段の手がある時は組に入れない = 開いて出す。左の枠が完成で止まった段の手もこれに入る
       // (11-25 オーナー「ア」、r/itsZsY1o のカオスの後の兄弟: 左は当たりに完成、後ろは当たりにカタリスト (火) と続きで、×1 を押すまでその枝が出なかった)
-      const g = groups.find((x) => (x.lv.length === 0) === (lv.length === 0) && sameFlow(x.lv, lv) && lv.length <= x.lv.length && x.sig === sig);
+      const g = groups.find((x) => (x.lv.length === 0) === (lv.length === 0) && sameFlow(x.lv, lv) && lv.length <= x.lv.length && x.sig() === sig());
       if (g) g.ids.push(b.id); else groups.push({ lv, ids: [b.id], sig });
     }
     for (const { ids } of groups) {

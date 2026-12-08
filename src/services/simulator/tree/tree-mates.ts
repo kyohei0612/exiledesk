@@ -10,7 +10,7 @@ import { modKindOf } from "./tree-mod-kind";
 import { isLowTierBox, lowTierHeldAim } from "./tree-low-tier";
 import { bothOf, type TreeDoc } from "./tree-model";
 import { markOf } from "./tree-ele-mark";
-import { frameOfDoc } from "./tree-frame";
+import { frameOfDoc, type FrameTree } from "./tree-frame";
 import { lvPart } from "./tree-whittle";
 import { routeSet } from "./tree-ideal-first";
 import { handKeyOf } from "./tree-fold-frac-chaos";
@@ -78,12 +78,19 @@ function contentOfBox(data: PatchData, d: TreeDoc, id: string, f: Frame | undefi
  * (run E6、スイッチ sibNext) 次の箱の札: 箱 id の手の結果の箱 (子) を物差し (contentOfBox + 未発現の有無) で並べた札の組。割合は比べない
  * (オーナー 12-08「ただ単にできた箱で兄弟か決めたらええよ」。prob = 子ごとの割合も入れる、既定は切り)。手の無い箱・↩ の箱は ↩ 先の手の箱の子で見る (同じ手の戻り end D3)。子の無い手は "" (比べると手の無い箱と同じ)
  */
-export function nextSig(data: PatchData, d: TreeDoc, id: string, prob = false): string {
+export function nextSig(data: PatchData, d: TreeDoc, id: string, prob = false, ft: FrameTree = frameOfDoc(data, d)): string {
   let b = d.boxes[id];
   for (let n = 0; b && !b.hand && b.back && n < 20; n++) b = d.boxes[b.back];
   if (!b?.hand) return "";
-  return kidSigOf(data, d, b.id, frameOfDoc(data, d).frames, prob);
+  // 札は配置ごとに覚える (配置は木の形 = 札の材料が同じ間は同じ物、frameOfDoc)。重ね・並べ・未設定の数えで同じ札を作り直さない (オーナー 12-08「その関係してる箱だけ計算するんやなかったの？」)
+  let m = SIGS.get(ft);
+  if (!m) SIGS.set(ft, (m = new Map()));
+  const k = prob ? `p|${b.id}` : b.id;
+  let s = m.get(k);
+  if (s === undefined) m.set(k, (s = kidSigOf(data, d, b.id, ft.frames, prob)));
+  return s;
 }
+const SIGS = new WeakMap<FrameTree, Map<string, string>>();
 /** 箱 id の子の札。frames = 子の代表 (兄弟への写しは子だけ作った代表を渡す、tree-mate-next) */
 export function kidSigOf(data: PatchData, d: TreeDoc, id: string, frames: ReadonlyMap<string, Frame>, prob = false): string {
   const b = d.boxes[id]!;
