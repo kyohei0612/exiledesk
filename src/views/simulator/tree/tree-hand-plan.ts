@@ -357,7 +357,7 @@ export function tidyJunk(d: TreeDoc, auto = false, given?: PatchData): void {
   // ↩ がそろった木で、↩ で着く人の結果の箱を足す (S-21)
   if (addArrivedOuts(data, d).length) link();
   if (dropLowTierBoxes(d, data)) link(); // 人の決めの無い低ティアの箱は消す (S-33g ①、11-28 の自動の箱は 11-29 にやめた)。スイッチ lowTierNet の下は要る手の下に足す (S-33g ⑤)
-  if (dropStaleOuts(data, d)) link(); // 消去の手の誰も来ない古い結果の箱 (今の数えにも無い・下に人の決めが無い) は消す (end D12 ⑧、11-30)
+  if (dropStaleOuts(data, d)) link(); // 消える手の誰も来ない古い結果の箱 (今の数えにも無い・下に人の決めが無い) は消す (end D12 ⑧、11-30)
   if (syncEssClash(data, d)) link(); // エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2)
   dropUnplayable(data, d);
   pinDivineMisses(d);

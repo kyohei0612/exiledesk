@@ -17,7 +17,7 @@ import { premiseOf, toRecipeV1 } from "../../../services/simulator/tree/tree-rec
 import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
 import { rebuildInSteps, rebuildTree } from "./tree-rebuild";
 import { takeRenewed } from "./tree-old-same";
-import { staleAnnulOuts } from "./tree-stale-outs";
+import { staleGoneOuts } from "./tree-stale-outs";
 
 /** 木を組む前のデータをそろえる (画面の use-tree-surface・読み込みと同じ形。同じなら何もしない) */
 export function prepTreeData(data: PatchData): void {
@@ -43,9 +43,9 @@ async function openScreen(data: PatchData, tree0: TreeDoc, { fresh = false, live
   // 同じ組み方の版・同じ打ち方の組み上がった木の写しがあれば組み直さない (recipe C3、開く速さの案 E)。無ければ・違えば今どおり組み直す
   // デイリーの順位から開く木 (提出の数 dailyPast がある木) は提出した時の写し builtZ で、版を比べず組み直さない (D-50h・recipe C1)
   const past = live() ? await fromDailyPast(tree) : null;
-  // 写しに消去の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、end D12 ⑧) があれば写しを使わず組み直す (下の決めは recipe E10 の帯の数で外す)
+  // 写しに消える手の誰も来ない古い結果の箱 (順に組んだ時だけ残った箱、end D12 ⑧) があれば写しを使わず組み直す (下の決めは recipe E10 の帯の数で外す)
   const copy0 = live() && !past ? fromBuilt(tree) : null;
-  const copy = copy0 && !staleAnnulOuts(data, copy0).length ? copy0 : null;
+  const copy = copy0 && !staleGoneOuts(data, copy0).length ? copy0 : null;
   // (スイッチ oldOnce、recipe C9) 古いレシピの組み直しは、開いた時の裏の比べで組んだ (組んでいる) 木を使う。無ければ今どおり組む
   const pre = live() && fresh ? takeRenewed(tree0.oldBuilt) : null;
   let done: TreeDoc | null = null;
