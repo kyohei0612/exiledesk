@@ -100,6 +100,7 @@ export const ROUTES = {
   "/daily/topic": { method: "POST", access: "key", write: false, owner: "デイリー", limit: "本文 1MB", what: "お題・締めを書く" },
   "/daily.json": { method: "GET", access: "open", write: false, owner: "デイリー", limit: "端のキャッシュ", what: "今日のお題" },
   "/daily/recipe.json": { method: "GET", access: "open", write: false, owner: "デイリー", limit: "—", what: "順位のレシピ" },
+  "/daily/past.json": { method: "GET", access: "open", write: false, owner: "デイリー", limit: "—", what: "過去のお題の一覧・1 日分 (D-50m、端で覚える)" },
   "/daily/box.json": { method: "GET", access: "open", write: false, owner: "デイリー", limit: "—", what: "クラフト箱の状態" },
   "/daily/topic-ping": { method: "POST", access: "open", write: false, owner: "デイリー", limit: "体を読まない。お題 1 つに 1 通だけ流す (D-85b)", what: "お題を #日報・報告 へ" },
   "/daily/nick": { method: "POST", access: "open", write: true, owner: "デイリー", limit: "Y-94b (1 IP 1 時間 5 件 + 1 分 60 回)", what: "名前" },

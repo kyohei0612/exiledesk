@@ -8,6 +8,7 @@ import { notifyBox } from "./box-notify";
 import { dailyLive, pruneDailyLive } from "./live";
 import { nickPost } from "./nick";
 import { dailyView } from "./views";
+import { dailyPastDay, dailyPastList } from "./past";
 import { dayNoOf, noOfId } from "./time";
 import { rollJson, rollPost } from "./roll";
 import { notifyTopics } from "./topic-notify";
@@ -45,6 +46,20 @@ export async function dailyRoute(req: Request, env: Env, url: URL, ctx: Executio
     // 締めた日の行は変わらない (称号・検算で外れるのは締めの時だけ) ので 1 日覚えさせる。今日の分は安い提出で替わるので 60 秒、誤りは覚えない
     const closed = (noOfId(url.searchParams.get("id") ?? "") ?? Infinity) < dayNoOf(now);
     return json(out, "error" in out ? 400 : 200, { "cache-control": "error" in out ? "no-store" : `public, max-age=${closed ? 86400 : 60}` });
+  }
+  if (req.method === "GET" && p === "/daily/past.json") {
+    // 過去のお題 (D-50m)。締めた日は変わらないので端で長めに覚える (Worker の上限 Y-84 に響かないよう、同じ URL は 1 回だけ D1 を読む)。
+    // 一覧は 16:00 に 1 日増えるだけなので 1 時間、1 日分は閲覧の数だけ動くので 1 日。誤りは覚えない
+    const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+    const key = new Request(url.toString(), { method: "GET" });
+    const hit = cache ? await cache.match(key) : undefined;
+    if (hit) return hit;
+    const id = url.searchParams.get("id");
+    const out = id ? await dailyPastDay(db, id, now) : await dailyPastList(db, now, url.searchParams.get("before"));
+    const bad = "error" in out;
+    const res = json(out, bad ? 400 : 200, { "cache-control": bad ? "no-store" : `public, max-age=${id ? 86400 : 3600}` });
+    if (cache && !bad) ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
   }
   if (req.method === "GET" && p === "/daily/box.json") return json(await dailyBoxStatus(db, (url.searchParams.get("ids") ?? "").split(",")), 200, { "cache-control": "no-store" });
   if (req.method === "GET" && p === "/daily/roll.json") {
