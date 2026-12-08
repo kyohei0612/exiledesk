@@ -91,9 +91,13 @@ export async function boxList(src, refresh) {
 export const topicStart = (day) => Date.parse(`${day}T16:00:00+09:00`);
 export async function topicList(src, refresh, now = Date.now()) {
   const c = await cached("topics", refresh, () => src.d1Read("exiledesk-logs", "SELECT t.id, t.day, t.box_id, t.base, t.base_ja, t.ilvl, t.aims, t.item_class, json_extract(t.type_snap, '$.quality') AS quality, (SELECT count(*) FROM daily_tries r WHERE r.topic_id = t.id) AS tries, n.name AS nick, b.note AS note FROM daily_topics t LEFT JOIN daily_box b ON b.id = t.box_id LEFT JOIN daily_nicks n ON n.id = b.nick_id ORDER BY t.day DESC LIMIT 3"), { disk: !src.fake });
-  const rows = c.data.map((r) => ({ id: r.id, day: r.day, boxId: r.box_id ?? null, base: r.base, baseJa: r.base_ja ?? null, ilvl: r.ilvl, itemClass: r.item_class ?? null, aims: (parse(r.aims, []) ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ja: a.ja, en: a.en, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: parse(r.quality, null), tries: Number(r.tries ?? 0), nick: r.nick ?? null, note: r.note ?? "", startsAt: new Date(topicStart(r.day)).toISOString() }));
+  const rows = c.data.map((r) => ({ id: r.id, day: r.day, boxId: r.box_id ?? null, base: r.base, baseJa: r.base_ja ?? null, ilvl: r.ilvl, itemClass: r.item_class ?? null, aims: (parse(r.aims, []) ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ja: a.ja, en: a.en, ...(a.noFrac ? { noFrac: 1 } : {}), ...(a.anyEle ? { anyEle: 1 } : {}) })), quality: parse(r.quality, null), tries: Number(r.tries ?? 0), nick: r.nick ?? null, note: r.note ?? "", startsAt: new Date(topicStart(r.day)).toISOString() }));
   const next = rows.find((r) => topicStart(r.day) > now) ?? null;
   const today = rows.find((r) => topicStart(r.day) <= now) ?? null;
+  if (next) { // 細かい設定の段の ▲▼ は、この品・アイテムレベルで選べる段の中だけ (Y-113 ⑥。12-08 14:23 の T3 の無い MOD の止まり)
+    const tv = await (await import("./tiers.mjs")).aimTiers(next.base, next.ilvl, next.aims);
+    next.aims.forEach((a, i) => { if (tv[i]) a.tiers = tv[i]; });
+  }
   // 変えられる = 出る前 (16:00 より前)・挑戦 0 (守りの本体は台本 _daily-redo.mjs の中)
   return { today, next, canChange: !!next && next.tries === 0 && now < topicStart(next.day), at: c.at };
 }

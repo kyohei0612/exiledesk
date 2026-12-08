@@ -31,7 +31,15 @@ watch(dirty, (d) => { editing.value = d ? "次のお題の細かい設定" : edi
 
 const lock = tuneLock;
 const holyN = computed(() => f.aims.filter((a) => a.noFrac).length);
-function tier(i: number, d: 1 | -1) { const a = f.aims[i]; const t = (a.tier ?? 1) + d; if (t >= 1 && t <= 15) a.tier = t; }
+/** 段の次 (▲ = 強く -1・▼ = 緩く +1)。サーバーが引いた選べる段の中だけ (12-08 14:23 に段が 1 つの MOD を T3 にして台本が止めた)。無ければ 1〜15 */
+function stepTo(a: Aim, d: 1 | -1): number | null {
+  const cur = a.tier ?? 1, o = a.tiers?.length ? a.tiers : null;
+  if (!o) { const t = cur + d; return t >= 1 && t <= 15 ? t : null; }
+  return (d > 0 ? o.find((t) => t > cur) : [...o].reverse().find((t) => t < cur)) ?? null;
+}
+const oneTier = (a: Aim) => a.tiers?.length === 1;
+const tierHint = (a: Aim, d: 1 | -1) => (oneTier(a) ? (a.anyEle ? "「いずれかの元素耐性」は段を替えられない" : "この MOD は段が 1 つ (動かせない)") : stepTo(a, d) == null ? (d > 0 ? "これより緩い段はこの品に無い" : "これより強い段はこの品に無い") : d > 0 ? "段を下げる (緩く)" : "段を上げる (強く)");
+function tier(i: number, d: 1 | -1) { const a = f.aims[i]; const t = stepTo(a, d); if (t != null) a.tier = t; }
 function holy(i: number) { const on = !f.aims[i].noFrac; f.aims.forEach((a, j) => { a.noFrac = on && j === i ? 1 : undefined; }); }
 const aimLine = (a: Aim) => `${aimName(a)}${a.noFrac ? " [聖別]" : ""}`;
 const qText = (q: { tag: string; value: number } | null | undefined) => (q ? `${q.tag} ${q.value}%` : "(無し)");
@@ -65,9 +73,9 @@ useViewKeys({ submit: () => void save() }, [["Ctrl+Enter", "直す"]]);
   <div class="paims" style="--i: 3">
     <div v-for="(a, i) in f.aims" :key="a.modId" class="paim">
       <span class="t" :class="{ dirty: aimLine(a) !== aimLine(snap.aims[i]) }" :title="a.en || a.modId">{{ a.ja || a.en || a.modId }}</span>
-      <span class="tier">T{{ a.tier ?? "—" }}</span>
-      <button class="btn sm" title="段を上げる (強く)" :disabled="!!lock || (a.tier ?? 1) <= 1" @click="tier(i, -1)"><ChevronUp :size="12" /></button>
-      <button class="btn sm" title="段を下げる (緩く)" :disabled="!!lock" @click="tier(i, 1)"><ChevronDown :size="12" /></button>
+      <span class="tier" :class="{ 'text-ink-2': oneTier(a) }" :title="a.tiers?.length ? `この品で選べる段: ${a.tiers.map((t) => `T${t}`).join(' ')}` : undefined">T{{ a.tier ?? "—" }}</span>
+      <button class="btn sm" :title="tierHint(a, -1)" :disabled="!!lock || stepTo(a, -1) == null" @click="tier(i, -1)"><ChevronUp :size="12" /></button>
+      <button class="btn sm" :title="tierHint(a, 1)" :disabled="!!lock || stepTo(a, 1) == null" @click="tier(i, 1)"><ChevronDown :size="12" /></button>
       <button class="chip" :class="{ on: !!a.noFrac }" :disabled="!!lock" @click="holy(i)"><ShieldCheck :size="12" class="inline" /> 聖別</button>
     </div>
   </div>

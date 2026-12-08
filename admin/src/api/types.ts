@@ -42,7 +42,9 @@ export interface Feedback {
 export type BoxStatus = "wait" | "ok" | "no" | "used";
 /** 狙いの 1 つ (D1 daily_box の item.aims の 1 行) */
 /** noFrac = フラクチャー禁止 (聖別の印、D-80g) */
-export interface Aim { modId: string; tier?: number; ja?: string; en?: string; noFrac?: boolean | number }
+export interface Aim { modId: string; tier?: number; ja?: string; en?: string; noFrac?: boolean | number; anyEle?: number;
+  /** 次のお題で選べる段 (サーバーが品・アイテムレベルから引いた物、Y-113 ⑥。無ければ 1〜15) */
+  tiers?: number[] }
 export interface BoxItem { base: string; baseJa: string; ilvl: number | null; aims: Aim[] }
 export interface BoxEntry {
   id: string;
