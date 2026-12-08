@@ -1,0 +1,62 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_be0fdcfa12fc9039ab14.wav",
+   "sec": 5.237,
+   "spoken": "いってんぜろで、要らないモッドを「消えないモッド」に変えられるようになるのだ！"
+  }
+ ],
+ "s-02-castle": [
+  {
+   "wav": "cache/voice/metan_aa0843b438a192b1b044.wav",
+   "sec": 4.139,
+   "spoken": "城を攻め落とすと見つかるほうもつこで、新しいクラフト素材が手に入るの。"
+  }
+ ],
+ "s-03-mats": [
+  {
+   "wav": "cache/voice/metan_702b4b5cff81dccea613.wav",
+   "sec": 7.68,
+   "spoken": "素材は3種類。武器とやづつはクリムゾンアイアン、防具とベルトはスカーレットハイド、アミュレットと指輪はヴァーミリオンゴールドよ。"
+  }
+ ],
+ "s-04-use": [
+  {
+   "wav": "cache/voice/zundamon_92adc807aadd6bc14c20.wav",
+   "sec": 1.077,
+   "spoken": "どう使うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_55ff910cb002298264c5.wav",
+   "sec": 4.704,
+   "spoken": "まず、要らないモッドを自分で選んで、「フォージマーク」という印を付けるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_27b80d292092400ba5bf.wav",
+   "sec": 6.059,
+   "spoken": "次に、フォージマスターズベンチでリフォージすると、印のモッドがランダムなフラクチャーモッドに変わる流れみたい。"
+  },
+  {
+   "wav": "cache/voice/zundamon_949df38c91fdacfe05ab.wav",
+   "sec": 4.171,
+   "spoken": "フラクチャーモッドは、あとでクラフトしても消えずに残るモッドなのだ！"
+  }
+ ],
+ "s-05-rule": [
+  {
+   "wav": "cache/voice/metan_9a531f9938ee7d01fccc.wav",
+   "sec": 5.195,
+   "spoken": "印は何個も付けられるけど、一度フラクチャーが付いた装備には、もう付けられないそうよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_151436753cf71d0d9b63.wav",
+   "sec": 2.869,
+   "spoken": "細かい動きは、実装されたら試してみるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_6b2d16421c464bc5d94b.wav",
+   "sec": 3.904,
+   "spoken": "フラックスやフラクチャーの変更は、本編の動画で解説しているわ。"
+  }
+ ]
+}
