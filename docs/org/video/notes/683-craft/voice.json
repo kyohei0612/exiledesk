@@ -1,0 +1,73 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_99fc202644714a5f3557.wav",
+   "sec": 6.4,
+   "spoken": "ポエツーのいってんぜろのパッチノートが出たのだ！さっそく読もうとしたけど、すごい量で読み切れないのだ…。"
+  },
+  {
+   "wav": "cache/voice/metan_2a603707b313a7fc9a56.wav",
+   "sec": 4.16,
+   "spoken": "本当に膨大よね。クラフト以外にも、いろんな所が変わっているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_cb372daceaf5244f0d88.wav",
+   "sec": 4.672,
+   "spoken": "だから今回は、その中からクラフトで気になった所をピックアップして紹介するわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_43b6f3a06feb1a9cedfb.wav",
+   "sec": 2.773,
+   "spoken": "クラフトだけでも、けっこうありそうなのだ。"
+  }
+ ],
+ "0-02-top3": [
+  {
+   "wav": "cache/voice/metan_d93e7a1901cbe63dde58.wav",
+   "sec": 3.819,
+   "spoken": "細かい所まで入れるとね。でも、特に気になったのは3つよ。"
+  },
+  {
+   "wav": "cache/voice/metan_d9fc01b3be9791875b32.wav",
+   "sec": 5.163,
+   "spoken": "1つ目はフラックス。耐性のモッドを変えるカレンシーなんだけど、動きがガラッと変わるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_12354648b939f031c117.wav",
+   "sec": 1.845,
+   "spoken": "いつも使っていたやつなのだ…！"
+  },
+  {
+   "wav": "cache/voice/metan_d24481ec83f6bf06c6b8.wav",
+   "sec": 3.744,
+   "spoken": "2つ目はフラクチャー。モッドを固定する決まりが、いくつも変わるの。"
+  },
+  {
+   "wav": "cache/voice/metan_07ef678ab6f7177e5fa7.wav",
+   "sec": 6.88,
+   "spoken": "3つ目は新しいクラフト素材。城を征服すると見つかるほうもつこで、要らないモッドを作り直せる素材が手に入るわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d6a3085aabef2409b65b.wav",
+   "sec": 3.019,
+   "spoken": "どれも、いつものクラフトに関わりそうなのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_86c55d0b4b95dcf7a5da.wav",
+   "sec": 3.349,
+   "spoken": "ほかにも、ごうきんやジュエルのエモーションなんかも変わっているわ。"
+  }
+ ],
+ "0-03-toc": [
+  {
+   "wav": "cache/voice/zundamon_b1908d16d43b0d4c0d5a.wav",
+   "sec": 2.763,
+   "spoken": "初心者でも、ついていけるか心配なのだ…。"
+  },
+  {
+   "wav": "cache/voice/metan_13b6a0433f2e43ee18f1.wav",
+   "sec": 4.907,
+   "spoken": "大丈夫。言葉の意味から説明するから。7つの章に分けて、順に見ていくわね。"
+  }
+ ]
+}

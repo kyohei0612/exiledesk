@@ -1,0 +1,84 @@
+"""全部の絵を並べて書き出す + 台本 (script-all.md) を作る。
+
+使い方 (video/.venv/Scripts/python.exe -I で):
+  build_all.py [絵の id の頭 (例 1- 3-02)...] [--script-only] [--jobs N]
+進み具合は progress/video-683-build-run.log へ 1 絵ごとに 1 行。
+"""
+
+from __future__ import annotations
+
+import importlib
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+LOG = HERE.parents[4] / "progress" / "video-683-build-run.log"
+WHO = {"z": "ずんだもん", "m": "めたん"}
+
+
+def load():
+    out = []
+    for name in [f"slides_{n}" for n in range(8)]:  # 台本 v2 (章ごと)。前の slides_a/b/c は使わない
+        if (HERE / f"{name}.py").exists():
+            out += importlib.import_module(name).SLIDES
+    return out
+
+
+def log(msg: str) -> None:
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(f"{time.strftime('%H:%M')} {msg}\n")
+
+
+def work(sid: str) -> str:
+    from anim_lib import render_slide  # noqa: PLC0415
+
+    sl = next(s for s in load() if s.id == sid)
+    t0 = time.time()
+    render_slide(sl)
+    return f"{sid} 済み ({time.time() - t0:.0f} 秒、{sl.dur():.1f} 秒の絵)"
+
+
+def write_script(slides) -> None:
+    lines = ["# 台本 全章 — PoE2 1.0.0 パッチノート クラフト編 (23 項目・9 章)", "",
+             "出どころはパッチノートだけ。ずんだもん (質問役) × 四国めたん (解説役)。秒は声 (voice.json) の長さから。",
+             "絵 = `img/<id>.mp4` (止めた 1 枚 = `<id>-still.png`)。「この行で出る物・動き」= 台詞の行ごとに出る部品。", ""]
+    total = 0.0
+    for s in slides:
+        st = s.starts()
+        total += s.dur()
+        lines += [f"## {s.id} ({s.dur():.1f} 秒)", "", "| 行 | 話す人 | 台詞 | この行で出る物・動き |", "|---|---|---|---|"]
+        for i, (w, t, what) in enumerate(s.lines):
+            lines.append(f"| {i + 1} ({st[i]:.1f} 秒〜) | {WHO[w]} | {t} | {what} |")
+        lines.append("")
+    lines.append(f"合計 約 {total / 60:.1f} 分 ({len(slides)} 枚)。")
+    (HERE / "script-all.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    jobs = 6
+    if "--jobs" in args:
+        jobs = int(args[args.index("--jobs") + 1])
+        args = [a for a in args if a not in ("--jobs", str(jobs))]
+    slides = load()
+    write_script(slides)
+    if "--script-only" in args:
+        return
+    pre = [a for a in args if not a.startswith("--")]
+    ids = [s.id for s in slides if not pre or any(s.id.startswith(p) for p in pre)]
+    log(f"回し始め: {len(ids)} 枚 ({jobs} 並列)")
+    with ProcessPoolExecutor(jobs) as ex:
+        futs = {ex.submit(work, i): i for i in ids}
+        for f in as_completed(futs):
+            try:
+                log(f.result())
+            except Exception as e:  # noqa: BLE001
+                log(f"エラー {futs[f]}: {type(e).__name__} {str(e)[:150]}")
+    log(f"済み: {len(ids)} 枚の回しが終わり")
+
+
+if __name__ == "__main__":
+    main()

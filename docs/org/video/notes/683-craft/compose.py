@@ -1,0 +1,208 @@
+"""絵 (img/<id>.mp4) に字幕と話す人の顔を重ね、声と合わせて 1 本にする。
+
+見た目は前の動画の footage の形 (poe2tube.render.frame の _telop(compact) と _busts) をそのまま使う。
+絵は縮めずに 1920x1080 の全面 (オーナー 12-08「1920，1080ででかく表示しておk」)。
+字幕の帯 (y 約 930 より下) と左下の顔 (x 340 まで・y 840 より下) には、絵の側で大事な部品を置かない。
+左下に話す人の顔、下に字幕。口は声の大きさで 3 段 (poe2tube.video.timeline.mouth_levels)。
+音 = 声 + 前の動画と同じ BGM (poe2tube.audio.mix.mix、-34 dB) + 見出しの効果音 (sfx.py。大きさをそろえて -28 dB)。
+
+使い方: video/.venv/Scripts/python.exe -I compose.py [絵の id の頭...] [--jobs N] [--join-only]
+出る物: video/output/683-craft.mp4 と 683-craft_phone.mp4 (480p)。頭を指すと 683-craft-ch<頭>.mp4 (章の確かめ用)。途中の物は video/output/work/683-craft/。
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+ROOT = HERE.parents[4]
+LOG = ROOT / "progress" / "video-683-build-run.log"
+OUTDIR = ROOT / "video" / "output"
+WORK = OUTDIR / "work" / "683-craft"
+W, H, FPS, SR = 1920, 1080, 30, 24000
+SPEAKER = {"z": "zundamon", "m": "metan"}
+NOWIN = 0x08000000
+SE_DB = -28.0  # 効果音。大きさをそろえた上で -28 dB (BGM -34 より少し聞こえる位。オーナー 12-08)
+SE_MAX = 2.5  # 長い SE (オーラ 9 秒など) はここで切る
+SE_REF_DB = -18.0  # そろえる大きさ = 鳴っている所の RMS (元の差 約 10 dB を消す)
+
+
+def log(msg: str) -> None:
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(f"{time.strftime('%H:%M')} {msg}\n")
+
+
+def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray, int]:
+    """字幕 + 顔の層 → (色 float32, 不透明さ float32, 層の上端 y)。下の方だけ切り出して持つ。"""
+    from PIL import Image  # noqa: PLC0415
+    from poe2tube.render.frame import _busts, _telop  # noqa: PLC0415
+
+    ln = SimpleNamespace(speaker=speaker, text=text, emotion="normal")
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    _telop(img, ln, compact=True)  # type: ignore[arg-type]
+    _busts(img, ln, mouth)  # type: ignore[arg-type]
+    a = np.asarray(img, dtype=np.float32)
+    top = int(np.argmax(a[:, :, 3].max(axis=1) > 0))
+    a = a[top:]
+    return a[:, :, :3], a[:, :, 3:4] / 255.0, top
+
+
+def slide_audio(sid: str, starts: list[float], n: int) -> tuple[np.ndarray, list[tuple[int, ...]]]:
+    """絵 1 枚ぶんの声 (各行を starts の秒に置く) と、行ごとの口の段。"""
+    from anim_lib import voice  # noqa: PLC0415
+    from poe2tube.video.timeline import mouth_levels, read_wav  # noqa: PLC0415
+
+    buf = np.zeros(int(round(n / FPS * SR)), dtype=np.float32)
+    mouths = []
+    for i, row in enumerate(voice()[sid]):
+        s, sr = read_wav(ROOT / "video" / str(row["wav"]))
+        assert sr == SR, f"{row['wav']} の sample rate {sr}"
+        at = int(round(starts[i] * SR))
+        seg = s[: max(0, len(buf) - at)]
+        buf[at : at + len(seg)] += seg
+        mouths.append(mouth_levels(s, sr, FPS, 0))
+    return buf, mouths
+
+
+def work(sid: str) -> str:
+    from build_all import load  # noqa: PLC0415
+    from poe2tube.video.timeline import write_wav  # noqa: PLC0415
+
+    t0 = time.time()
+    sl = next(s for s in load() if s.id == sid)
+    starts = sl.starts()
+    src = HERE / "img" / f"{sid}.mp4"
+    n = int(FPS * sl.dur())
+    audio, mouths = slide_audio(sid, starts, n)
+    write_wav(WORK / f"{sid}.wav", audio, SR)
+    from sfx import events  # noqa: PLC0415
+
+    se = events("".join(sl.parts), starts, bool(sl.head))
+    (WORK / f"{sid}.se.json").write_text(json.dumps(se), encoding="utf-8")
+    dec = subprocess.Popen(
+        ["ffmpeg", "-loglevel", "error", "-i", str(src), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        stdout=subprocess.PIPE, creationflags=NOWIN)
+    enc = subprocess.Popen(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+         "-r", str(FPS), "-i", "-", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "19", "-pix_fmt", "yuv420p",
+         str(WORK / f"{sid}.mp4")],
+        stdin=subprocess.PIPE, creationflags=NOWIN)
+    assert dec.stdout is not None and enc.stdin is not None
+    cache: dict[tuple[int, int], tuple[np.ndarray, np.ndarray, int]] = {}
+    frame_bytes = W * H * 3
+    last = None
+    for k in range(n):
+        raw = dec.stdout.read(frame_bytes)
+        if len(raw) == frame_bytes:
+            last = raw
+        if last is None:
+            raise RuntimeError(f"{sid}: 絵が読めない")
+        t = k / FPS
+        li = max(0, sum(1 for s in starts[:-1] if s <= t) - 1)
+        mk = int(round((t - starts[li]) * FPS))
+        mouth = mouths[li][mk] if 0 <= mk < len(mouths[li]) else 0
+        key = (li, mouth)
+        if key not in cache:
+            who, text, _ = sl.lines[li]
+            cache[key] = overlay(SPEAKER[who], text, mouth)
+        rgb, al, top = cache[key]
+        fr = np.frombuffer(last, dtype=np.uint8).reshape(H, W, 3).copy()
+        part = fr[top:].astype(np.float32)
+        fr[top:] = (part * (1 - al) + rgb * al).astype(np.uint8)
+        enc.stdin.write(fr.tobytes())
+    enc.stdin.close()
+    enc.wait()
+    dec.kill()
+    if enc.returncode:
+        raise RuntimeError(f"{sid}: 書き出しが {enc.returncode} で止まった")
+    return f"重ね {sid} 済み ({time.time() - t0:.0f} 秒、{n / FPS:.1f} 秒の絵)"
+
+
+def se_clip(name: str) -> np.ndarray:
+    """効果音 1 つ (video/assets/se/se_<name>.mp3) を、鳴っている所の RMS が SE_REF_DB になるようそろえ、
+    SE_DB をかけた物。長い物は SE_MAX 秒で切り、終わりをフェードアウト。"""
+    from poe2tube.audio.mix import decode  # noqa: PLC0415
+
+    a = decode(ROOT / "video" / "assets" / "se" / f"se_{name}.mp3", SR)[: int(SE_MAX * SR)].copy()
+    fade = min(len(a), int(0.4 * SR))
+    if len(a) >= int(SE_MAX * SR):
+        a[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+    act = a[np.abs(a) > 0.01]
+    rms = float(np.sqrt(np.mean(act**2))) if len(act) else 1.0
+    return a * (10 ** (SE_REF_DB / 20) / rms) * 10 ** (SE_DB / 20)
+
+
+def join(ids: list[str], stem: str = "683-craft") -> Path:
+    from poe2tube.video.timeline import read_wav, write_wav  # noqa: PLC0415
+
+    lst = WORK / "list.txt"
+    lst.write_text("".join(f"file '{(WORK / f'{i}.mp4').as_posix()}'\n" for i in ids), encoding="utf-8")
+    from poe2tube.audio.mix import SoundEvent, mix  # noqa: PLC0415
+    from poe2tube.config.settings import get_settings  # noqa: PLC0415
+
+    voices, evs, t = [], [], 0.0
+    for i in ids:
+        v = read_wav(WORK / f"{i}.wav")[0]
+        evs += [SoundEvent(at=t + at, kind=k) for at, k in json.loads((WORK / f"{i}.se.json").read_text(encoding="utf-8"))]
+        voices.append(v)
+        t += len(v) / SR
+    write_wav(WORK / "voice.wav", np.concatenate(voices), SR)
+    s = get_settings()  # BGM と SE の音量は前の動画と同じ (bgm -34 dB、声の間は下げる)
+    mix(WORK / "voice.wav", WORK / "all.wav", s.bgm, [], s.bgm_gain_db, SE_DB)
+    track = read_wav(WORK / "all.wav")[0].copy()
+    from sfx import pick, thin  # noqa: PLC0415
+
+    kept = pick(thin([(e.at, e.kind) for e in evs]))
+    log(f"SE: 候補 {len(evs)} → {len(kept)} 回 (見出しだけ・3 秒に 1 回): " + " ".join(f"{a:.0f}s {n[4:]}" for a, n in kept))
+    for ev_at, ev_name in kept:
+        clip = se_clip(ev_name)
+        at = int(ev_at * SR)
+        n = max(0, min(len(clip), len(track) - at))
+        track[at : at + n] += clip[:n]
+    track *= min(1.0, 0.98 / max(1e-9, float(np.abs(track).max())))
+    write_wav(WORK / "all.wav", track, SR)
+    out = OUTDIR / f"{stem}.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+                    "-i", str(WORK / "all.wav"), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-shortest", str(out)], check=True, creationflags=NOWIN)
+    phone = OUTDIR / f"{stem}_phone.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-hwaccel", "cuda", "-i", str(out), "-vf", "scale=-2:480",
+                    "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "32", "-c:a", "aac", "-b:a", "64k", str(phone)],
+                   check=True, creationflags=NOWIN)
+    return out
+
+
+def main() -> None:
+    from build_all import load  # noqa: PLC0415
+
+    args = sys.argv[1:]
+    jobs = int(args[args.index("--jobs") + 1]) if "--jobs" in args else 4
+    pre = [a for a in args if not a.startswith("--") and not a.isdigit()]
+    WORK.mkdir(parents=True, exist_ok=True)
+    all_ids = [s.id for s in load()]
+    ids = [i for i in all_ids if not pre or any(i.startswith(p) for p in pre)]
+    if "--join-only" not in args:
+        log(f"重ね始め: {len(ids)} 枚 ({jobs} 並列)")
+        with ProcessPoolExecutor(jobs) as ex:
+            futs = {ex.submit(work, i): i for i in ids}
+            for f in as_completed(futs):
+                try:
+                    log(f.result())
+                except Exception as e:  # noqa: BLE001
+                    log(f"エラー {futs[f]}: {type(e).__name__} {str(e)[:150]}")
+    stem = "683-craft" if not pre else "683-craft-ch" + "_".join(p.rstrip("-") for p in pre)
+    out = join(ids, stem)
+    log(f"済み: 1 本にした {out}")
+
+
+if __name__ == "__main__":
+    main()

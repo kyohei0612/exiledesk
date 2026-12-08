@@ -9,3 +9,5 @@ assets/characters/*.zip
 assets/characters/*/**/*.psd
 *.egg-info/
 .coverage
+# 効果音ラボの SE (再配布禁止なので公開リポに入れない。取り直しは docs/org/video/notes/683-craft/fetch_se.py。オーナー 12-08)
+assets/se/*.mp3
