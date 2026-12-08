@@ -59,6 +59,10 @@ def write_script(slides) -> None:
 
 def main() -> None:
     args = sys.argv[1:]
+    if "--low" in args:  # 確認用 (960x540)。子の process にも env で渡る
+        import os  # noqa: PLC0415
+
+        os.environ["V683_LOW"] = "1"
     jobs = 6
     if "--jobs" in args:
         jobs = int(args[args.index("--jobs") + 1])

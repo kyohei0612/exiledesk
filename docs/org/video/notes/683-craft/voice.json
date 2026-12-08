@@ -204,5 +204,540 @@
    "sec": 2.965,
    "spoken": "待っているだけで、フラスコがたまっていくのだ。"
   }
+ ],
+ "2-01-door": [
+  {
+   "wav": "cache/voice/metan_4c2388d0800169a12692.wav",
+   "sec": 3.189,
+   "spoken": "2つ目はフラックス。今回いちばん大きな変更よ。"
+  }
+ ],
+ "2-02-what": [
+  {
+   "wav": "cache/voice/zundamon_fb893ba2147f3a5ad41f.wav",
+   "sec": 2.741,
+   "spoken": "フラックスって、どんなカレンシーなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fe9b002369bb49d96a50.wav",
+   "sec": 6.731,
+   "spoken": "装備の耐性モッドの属性を変えるカレンシーよ。れいきゃく・かえん・らいげき・きょむの4種類があるわ。"
+  }
+ ],
+ "2-03-resist": [
+  {
+   "wav": "cache/voice/zundamon_37c11d8be43a0d6dd9f7.wav",
+   "sec": 3.84,
+   "spoken": "耐性って、火とか冷気とかのダメージを減らすやつなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f6582ec49ab71e7cf9ac.wav",
+   "sec": 8.341,
+   "spoken": "そう。耐性は火・冷気・雷・混沌の4つ。装備を作っていると、火の耐性は足りているのに冷気が足りない、なんてことがよくあるの。"
+  }
+ ],
+ "2-04-old": [
+  {
+   "wav": "cache/voice/metan_6b26b14bfa2dc44b4ace.wav",
+   "sec": 8.32,
+   "spoken": "そこでフラックス。たとえばれいきゃくフラックスは、前は装備に付いている火と雷の耐性モッドを全部、同じ強さの冷気耐性に変えていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_54a7a60b0b4413f3ea77.wav",
+   "sec": 3.136,
+   "spoken": "1回で、耐性をまとめて冷気にそろえられたのだ！"
+  }
+ ],
+ "2-05-table": [
+  {
+   "wav": "cache/voice/metan_24d8fd9649e258bc1848.wav",
+   "sec": 6.005,
+   "spoken": "かえんなら火に、らいげきなら雷に。きょむは火・冷気・雷を全部、混沌の耐性に変えていたわ。"
+  }
+ ],
+ "2-06-double": [
+  {
+   "wav": "cache/voice/metan_356c85ce82aa10902049.wav",
+   "sec": 6.507,
+   "spoken": "ここがポイント。火と雷の耐性が両方とも冷気になるから、冷気耐性のモッドが2行並ぶ装備が作れたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_364a0cab6dee908e490f.wav",
+   "sec": 2.816,
+   "spoken": "普通は、同じ耐性は1行しか付かないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_05d49b02a6c6f9fdf951.wav",
+   "sec": 4.597,
+   "spoken": "そう。だから2行並べられるのが、前のフラックスの強い使い方だったのよ。"
+  }
+ ],
+ "2-07-now": [
+  {
+   "wav": "cache/voice/metan_93ea38a4e540217cf20a.wav",
+   "sec": 4.629,
+   "spoken": "それがいってんぜろでは、ランダムなモッドを1つだけ、その種類に変えるようになるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_26b1d2f5ba8409f470b9.wav",
+   "sec": 2.464,
+   "spoken": "全部じゃなくて、1つだけなのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_d923074772b1ee4ddbd8.wav",
+   "sec": 4.224,
+   "spoken": "しかも、同じ種類のモッドを何個も作ることはできない、と書かれているわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3ef1bbd54769e8408dd1.wav",
+   "sec": 3.989,
+   "spoken": "じゃあ、冷気耐性を2行並べる作り方は、もうできないのだ…。"
+  },
+  {
+   "wav": "cache/voice/metan_3a0249a2a0ff86aee7e4.wav",
+   "sec": 4.8,
+   "spoken": "そうね。耐性をまとめてそろえる道具から、1つずつ直す道具に変わる感じね。"
+  }
+ ],
+ "2-08-unknown": [
+  {
+   "wav": "cache/voice/zundamon_8a0cb00b18c1e47448c1.wav",
+   "sec": 5.099,
+   "spoken": "冷気耐性がもう付いている装備にれいきゃくフラックスを使ったら、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8cb25793926dbc1e859a.wav",
+   "sec": 4.107,
+   "spoken": "そこはまだ分からないの。実装されたら、色々試してみる予定よ。"
+  }
+ ],
+ "3-01-door": [
+  {
+   "wav": "cache/voice/metan_6c2ce308666ba751abcb.wav",
+   "sec": 2.944,
+   "spoken": "3つ目はフラクチャーまわり。決まりが3つ変わるわ。"
+  }
+ ],
+ "3-02-orb": [
+  {
+   "wav": "cache/voice/zundamon_5d9cc3418fcd8c505885.wav",
+   "sec": 3.531,
+   "spoken": "フラクチャーって、さっきの消えないモッドのことなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_846c95f95940f8c32246.wav",
+   "sec": 6.741,
+   "spoken": "そう。それを作る代表がフラクチャーオーブ。レアの装備に付いているモッドを、ランダムに1つ固定するカレンシーよ。"
+  },
+  {
+   "wav": "cache/voice/metan_04c1f4b05e4463e80e98.wav",
+   "sec": 4.864,
+   "spoken": "狙いのモッドが固定できたら、あとで残りを何度作り直しても、そのモッドは消えないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6d00799f345225ee8a01.wav",
+   "sec": 2.219,
+   "spoken": "当たりが固定されたら最高なのだ！"
+  }
+ ],
+ "3-03-rule": [
+  {
+   "wav": "cache/voice/metan_be938f89c31c892aaf72.wav",
+   "sec": 7.189,
+   "spoken": "前は、モッドが4つ以上付いていれば使えたの。いってんぜろでは「フラクチャーできるモッド」が4つ以上要るようになるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_cef855cf780be2778dc7.wav",
+   "sec": 2.496,
+   "spoken": "フラクチャーできないモッドなんてあるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d6bcfb4eb8dbf29b1af7.wav",
+   "sec": 4.768,
+   "spoken": "ぼうとくモッドよ。ぼうとくモッドには「フラクチャーできない」と書かれるようになったの。"
+  }
+ ],
+ "3-04-count": [
+  {
+   "wav": "cache/voice/metan_fd4753dea5af001cb757.wav",
+   "sec": 7.68,
+   "spoken": "つまり、ぼうとくモッドは4つの数に入らないの。モッドが4つでも、そのうち1つがぼうとくモッドなら、フラクチャーオーブは使えないわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_945e316b861c8daa45fd.wav",
+   "sec": 3.296,
+   "spoken": "ぼうとくとフラクチャーの順番は、気をつけるのだ。"
+  }
+ ],
+ "3-05-breach": [
+  {
+   "wav": "cache/voice/metan_655ca10f06cabf5722c0.wav",
+   "sec": 7.979,
+   "spoken": "最後はブリーチのエッセンス。ほうしょくひんに付く「品質の最大値プラス20%」が、フラクチャーモッドとして付くようになったわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fdaf3d5bdb632bb3d6f1.wav",
+   "sec": 2.421,
+   "spoken": "フラクチャーで付くと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f483bf58411e7a9a05f6.wav",
+   "sec": 3.093,
+   "spoken": "付いたら、他のクラフトをしても消えずに残り続けるわ。"
+  }
+ ],
+ "3-06-unknown": [
+  {
+   "wav": "cache/voice/zundamon_b5b4e2cc63b1b9933d97.wav",
+   "sec": 4.363,
+   "spoken": "フラクチャーモッドがもうある装備に、フラクチャーオーブは使えるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a5322cb8498075090593.wav",
+   "sec": 4.117,
+   "spoken": "そういう細かい組み合わせは、実装されたら色々試してみる予定よ。"
+  }
+ ],
+ "4-01-door": [
+  {
+   "wav": "cache/voice/metan_96b00b56260cf7875402.wav",
+   "sec": 1.152,
+   "spoken": "4つ目はごうきん。"
+  }
+ ],
+ "4-02-what": [
+  {
+   "wav": "cache/voice/zundamon_f0e044234ddbab37d6e3.wav",
+   "sec": 2.603,
+   "spoken": "ごうきんって、どんなカレンシーなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f4aeb28a539c1a86261d.wav",
+   "sec": 9.376,
+   "spoken": "レアの装備からモッドをランダムに1つ取り除いて、代わりに決まったモッドを1つ確実に付けるカレンシーよ。何が付くかは、ごうきんの種類と装備の部位で決まっているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_66e3cc36468c67e69bf5.wav",
+   "sec": 2.72,
+   "spoken": "何が付くか分かっているのは、安心なのだ。"
+  }
+ ],
+ "4-03-celestial": [
+  {
+   "wav": "cache/voice/metan_06e9f678a24d34aba775.wav",
+   "sec": 7.925,
+   "spoken": "1つ目はてんたいのごうきん。スタッフやワンドにはさいだいマナとスペルスキルのレベル、マーシャル武器には命中力とアタックスピードが付いていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_48c446db6b3dba7e448f.wav",
+   "sec": 7.872,
+   "spoken": "いってんぜろでは、マーシャル武器に付くのが、アタックスピード5から8%増加から、クリティカルヒット率5から8%増加に変わるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7359d475e2cf738ed0e8.wav",
+   "sec": 2.443,
+   "spoken": "速さから、クリティカルに変わるのだ！"
+  }
+ ],
+ "4-04-swift": [
+  {
+   "wav": "cache/voice/metan_0874b5460982bd597bad.wav",
+   "sec": 12.267,
+   "spoken": "2つ目はじんそくのごうきん。手袋にはキャストスピード、指輪にはアタックスピード、盾やフォーカスにはトーテムの設置スピード、ベルトには「フラスコは毎秒0.75から1チャージ」が付いていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_838d45e09bfdc5e46f6b.wav",
+   "sec": 2.965,
+   "spoken": "このうち、ベルトのフラスコチャージが付かなくなるわ。"
+  }
+ ],
+ "4-05-belt": [
+  {
+   "wav": "cache/voice/zundamon_9eb4594d580843bf4214.wav",
+   "sec": 3.552,
+   "spoken": "ベルトでフラスコチャージが欲しい時は、どうするのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_33c41936be939b6b0aee.wav",
+   "sec": 7.008,
+   "spoken": "1章で話した、ベルトの新しいプレフィックスがあるわ。ごうきんで付けるものから、普通のモッドで狙うものに移った感じね。"
+  },
+  {
+   "wav": "cache/voice/metan_62b08fcc9fddbbe6ba7b.wav",
+   "sec": 6.197,
+   "spoken": "ベルトにじんそくのごうきんを使ったら何が付くのかはまだ分からないから、実装されたら色々試してみる予定よ。"
+  }
+ ],
+ "4-06-omen": [
+  {
+   "wav": "cache/voice/metan_48e55ead4b5ed8fce25d.wav",
+   "sec": 7.115,
+   "spoken": "最後に、左側とみぎがわの、けっしょうかのおつげ。左はプレフィックスだけ、右はサフィックスだけを取り除くおつげよ。"
+  },
+  {
+   "wav": "cache/voice/metan_c7fca31e1d57dc7d6e88.wav",
+   "sec": 5.291,
+   "spoken": "これに「ごうきんにも効く」と書かれたわ。説明が足されただけで、動きは変わらないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a26916802ae12917f943.wav",
+   "sec": 2.197,
+   "spoken": "ごうきんで、消す側を選べるのだ！"
+  }
+ ],
+ "5-01-door": [
+  {
+   "wav": "cache/voice/metan_757aa81aef7848eddf80.wav",
+   "sec": 2.805,
+   "spoken": "5つ目はジュエルのエモーション。7つ変わるわ。"
+  }
+ ],
+ "5-02-what": [
+  {
+   "wav": "cache/voice/zundamon_1fbf53ae2c4857e1a2ba.wav",
+   "sec": 2.037,
+   "spoken": "エモーションって、何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_220fcbaf5c381fbf3a2f.wav",
+   "sec": 8.085,
+   "spoken": "えきかしたゆううつや絶望みたいな名前のカレンシーよ。ジュエルからモッドをランダムに1つ取り除いて、決まったクラフトモッドを1つ確実に付けるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0aae5d3d2c1eedddf322.wav",
+   "sec": 2.411,
+   "spoken": "ごうきんのジュエル版みたいなものなのだ！"
+  }
+ ],
+ "5-03-melancholy": [
+  {
+   "wav": "cache/voice/metan_7c66b6353e5ed3a15fe1.wav",
+   "sec": 5.12,
+   "spoken": "まずは古代の強力なえきかしたゆううつ。タイムロストジュエルの半径を引き上げるエモーションよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_07e3b9ee64baf0a889ec.wav",
+   "sec": 1.643,
+   "spoken": "タイムロストジュエルって？"
+  },
+  {
+   "wav": "cache/voice/metan_52e0982a3abdd9ac1c7a.wav",
+   "sec": 5.365,
+   "spoken": "パッシブツリーに置くと、周りの範囲のパッシブに効くジュエルよ。その範囲の広さが半径ね。"
+  }
+ ],
+ "5-04-radius": [
+  {
+   "wav": "cache/voice/metan_63a819c0d552f5f9f32d.wav",
+   "sec": 5.333,
+   "spoken": "前は半径を「特大」まで引き上げていたけど、いってんぜろでは「大」までになるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_b085e889975073dd0a2a.wav",
+   "sec": 5.451,
+   "spoken": "しかも、範囲内の小さなパッシブスキルの効果がニジュウゴパーセントへる、という欠点も付くの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bba1fae7a8f5f3dd7fa5.wav",
+   "sec": 2.571,
+   "spoken": "範囲が狭くなって、効果も下がるのだ…。"
+  }
+ ],
+ "5-05-despair": [
+  {
+   "wav": "cache/voice/metan_294d3c91fbfcd2b5f0cc.wav",
+   "sec": 4.192,
+   "spoken": "次は古代のえきかした絶望。付くモッドが、ジュエルの種類で変わるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_40c19b5836f2d3399de0.wav",
+   "sec": 9.739,
+   "spoken": "エメラルドでは、アタックのクリティカルヒット率から、状態異常の大きさの増加に。サファイアでは、スペルのクリティカルヒット率から、スキル効果持続時間の増加になるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fccdcd9a92119cad4ed6.wav",
+   "sec": 2.859,
+   "spoken": "クリティカルが、別の物に入れ替わったのだ！"
+  }
+ ],
+ "5-06-fear": [
+  {
+   "wav": "cache/voice/metan_67c6e8bf1d6cd1623b5c.wav",
+   "sec": 9.056,
+   "spoken": "のうしゅくされたえきかした恐怖と、その古代版も変わるわ。前はジュエルによって、ウォークライスピードやアタック・スペルのクリティカルヒットダメージに分かれていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_476018ebd515b1194e31.wav",
+   "sec": 3.573,
+   "spoken": "いってんぜろでは、どのジュエルでもクリティカルヒットダメージになるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_06ea4239bd2173ac7a0a.wav",
+   "sec": 3.051,
+   "spoken": "どのジュエルでも同じなのは、分かりやすいのだ。"
+  }
+ ],
+ "5-07-contempt": [
+  {
+   "wav": "cache/voice/metan_1b5c59d10ca17be5f417.wav",
+   "sec": 7.765,
+   "spoken": "最後は、古代のえきかしたけいべつたち。「プレフィックスを1つ多く付けられる」「サフィックスを1つ多く付けられる」というモッドを付けるの。"
+  },
+  {
+   "wav": "cache/voice/metan_4e2dd05c53d15dedf22e.wav",
+   "sec": 2.699,
+   "spoken": "このモッドが、フラクチャーモッド扱いになったわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f7ee1d1a485b9950a253.wav",
+   "sec": 2.059,
+   "spoken": "固定されて、消えなくなるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_29603871dd1acab00289.wav",
+   "sec": 4.48,
+   "spoken": "ほかのクラフトとどう組み合わさるかは、実装されたら色々試してみる予定よ。"
+  }
+ ],
+ "6-01-door": [
+  {
+   "wav": "cache/voice/metan_7c00c436989bbf176ac1.wav",
+   "sec": 1.44,
+   "spoken": "6つ目はこネタを3つ。"
+  }
+ ],
+ "6-02-astrid": [
+  {
+   "wav": "cache/voice/metan_fc8b9dca5e034142e53e.wav",
+   "sec": 5.333,
+   "spoken": "まずはアストリッドの創造性のルーン。正直、今回の弱体化でいちばん痛いところよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c38a2c599923254ead9c.wav",
+   "sec": 1.397,
+   "spoken": "どんなルーンなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_09838f5300bc21b291f8.wav",
+   "sec": 7.467,
+   "spoken": "装備のソケットに差すと、クラフトモッドをもう1つ付けられるようになるルーンよ。エッセンスやごうきんで付くモッドを、2つにできるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_da2cedb161fd2dc7709d.wav",
+   "sec": 3.051,
+   "spoken": "強いモッドを2つ付けられるのは、すごいのだ！"
+  }
+ ],
+ "6-03-socket": [
+  {
+   "wav": "cache/voice/metan_6f0ac7c3d2b6b47e2cff.wav",
+   "sec": 12.491,
+   "spoken": "今までは、一度差したら外せないけど、別のルーンで置き換えることはできたの。それがいってんぜろでは「ソケット固定」になるわ。ソケット固定は、一度差したら外すことも、置き換えることもできない、という意味よ。"
+  },
+  {
+   "wav": "cache/voice/metan_880603d13e6452a10473.wav",
+   "sec": 5.92,
+   "spoken": "これを使ったエッセンスのクラフトの小ワザが色々あったんだけど、それが使えなくなってしまうのは悲しいわね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0a7d18334d4d841ffc2b.wav",
+   "sec": 1.205,
+   "spoken": "これは痛いのだ…。"
+  }
+ ],
+ "6-04-sanctify": [
+  {
+   "wav": "cache/voice/metan_67dd83333bae55c1f889.wav",
+   "sec": 6.453,
+   "spoken": "2つ目はせいべつ。せいべつのおつげを持ってかみのオーブを使うと、アイテムがせいべつされて、モッドの値が変わるの。"
+  },
+  {
+   "wav": "cache/voice/metan_4aff920a21619f18a413.wav",
+   "sec": 6.123,
+   "spoken": "その変わる幅が、80から120%になっていたバグが直って、本来の78から122%になるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e26f15d0987e1c993d0.wav",
+   "sec": 2.048,
+   "spoken": "上にも下にも、少し広がるのだ。"
+  }
+ ],
+ "6-05-hooded": [
+  {
+   "wav": "cache/voice/metan_9f067ab6f097e9ce06ce.wav",
+   "sec": 5.707,
+   "spoken": "最後はフードの者。ゴールドと引き換えに、スキルジェムとサポートジェムを作り直してくれるようになるの。"
+  },
+  {
+   "wav": "cache/voice/metan_e9294db56c6b017b543a.wav",
+   "sec": 6.709,
+   "spoken": "同じ種類・レベルの未加工のジェムに戻してくれるわ。ただし、未加工のジェムから作れないジェムは作り直せないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4097bd9d1e477da591b6.wav",
+   "sec": 2.741,
+   "spoken": "間違えて作ったジェムも、やり直せるのだ！"
+  }
+ ],
+ "6-06-story": [
+  {
+   "wav": "cache/voice/metan_87b372fc3d5e4f36b2f0.wav",
+   "sec": 4.544,
+   "spoken": "そう。ストーリーの途中でも、ゴールドさえあれば別のスキルに作り直せるの。"
+  },
+  {
+   "wav": "cache/voice/metan_fe9a486000b697e7c429.wav",
+   "sec": 4.331,
+   "spoken": "スキルを変えたり、気になるスキルを試したりするのが、ぐっと気軽になるわね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e32029e262b72f18059a.wav",
+   "sec": 2.325,
+   "spoken": "いろんなスキルを試してみたくなるのだ！"
+  }
+ ],
+ "7-01-summary": [
+  {
+   "wav": "cache/voice/metan_d8556ef24f26afd704eb.wav",
+   "sec": 2.059,
+   "spoken": "今回紹介するのは、ここまでよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4b9f2f10d3ae2a0faa67.wav",
+   "sec": 2.816,
+   "spoken": "いっぱいあったのだ。おさらいしてほしいのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_21edea565731cbd80aac.wav",
+   "sec": 7.435,
+   "spoken": "大きいのは3つ。1つ目は新しいクラフト素材。城のほうもつこで見つかって、選んだモッドをフラクチャーモッドに置き換えられるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_f2fdf6de94ee6a20f185.wav",
+   "sec": 4.992,
+   "spoken": "2つ目はフラックス。耐性をまとめて変えるのではなく、1つずつ変わるようになるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_724528a0c79362da9a4e.wav",
+   "sec": 5.419,
+   "spoken": "3つ目はフラクチャーまわり。フラクチャーオーブには、フラクチャーできるモッドが4つ要るようになるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c3e1cca5f01e6a99b525.wav",
+   "sec": 3.168,
+   "spoken": "アストリッドの変更も、忘れないようにするのだ。"
+  }
+ ],
+ "7-02-end": [
+  {
+   "wav": "cache/voice/metan_058c5d036e5dd400ac47.wav",
+   "sec": 6.528,
+   "spoken": "細かい動きは、実装されたら色々試してみる予定よ。エグザイルデスクもいってんぜろに合わせて直していくわね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_99ad6a14f93ef75c1805.wav",
+   "sec": 1.728,
+   "spoken": "見てくれてありがとうなのだ！"
+  }
  ]
 }

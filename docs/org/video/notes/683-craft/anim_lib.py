@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -15,7 +16,8 @@ from functools import cache
 from pathlib import Path
 
 HERE = Path(__file__).parent
-OUT = HERE / "img"
+LOW = os.environ.get("V683_LOW") == "1"  # 確認用 = 960x540 で撮る (オーナー 12-08。1080p は全章の OK の後にまとめて)
+OUT = HERE / ("img_low" if LOW else "img")
 FPS = 30
 GAP = 0.25  # 台詞と台詞の間 (秒)
 HEAD = 0.1  # 絵の頭から最初の台詞まで (秒)。継ぎ目の無音は HEAD + tail + 声の前後の息 (0.4 秒まで、オーナー 12-08)
@@ -111,7 +113,6 @@ background-size:auto,600px 600px,1920px 1080px,auto;background-repeat:no-repeat,
 .slot{position:relative;height:88px;margin:0 22px}.slot .mod{margin:0;width:100%}
 .tag{position:absolute;left:24px;top:-30px;font-size:34px;font-weight:900;padding:2px 28px;border:3px solid #0b0807;color:#fff;background:#6e665a}
 .tag.now{background:#c0392b}
-.shard{position:absolute;width:44px;height:26px;background:#e0503a;clip-path:polygon(0 0,100% 30%,40% 100%)}
 .big{font-size:66px;font-weight:900;line-height:1.4;text-shadow:0 3px 0 #000,0 0 24px rgba(0,0,0,.9)}
 .big b{color:#ffd36b}
 .cap{font-size:54px;line-height:1.45;font-weight:900;color:#f0c060;border-left:8px solid #a8261a;padding-left:26px;text-shadow:0 3px 0 #000}
@@ -155,13 +156,9 @@ A(document.getElementById('glow'),[{transform:'scale(1)',opacity:.7},{transform:
 const T=(e,k)=>e.dataset['t'+k]!==undefined?+e.dataset['t'+k]:(STARTS[+e.dataset['l'+k]]+(+e.dataset['o'+k]||0)*SC[+e.dataset['l'+k]]);
 document.querySelectorAll('[data-fx]').forEach(e=>{
  const fx=e.dataset.fx,t=T(e,''),d=Math.max(0.3,+(e.dataset.d||0.7)*(e.dataset.l!==undefined&&e.dataset.l!=='None'?SC[+e.dataset.l]:1));
- if(fx==='break'){ // 震えて崩れて消える
-  A(e,[{transform:'translateX(0)'},{transform:'translateX(-14px)',offset:.15},{transform:'translateX(14px)',offset:.3},{transform:'translateX(-10px)',offset:.45},
-   {transform:'translateX(10px)',offset:.6},{transform:'scale(1.05)',opacity:1,offset:.8},{transform:'scale(.2) rotate(25deg)',opacity:0,offset:1}],t,0.9,'linear','forwards');
-  const r=e.getBoundingClientRect();
-  for(let i=0;i<14;i++){const s=document.createElement('div');s.className='shard';s.style.left=(r.left+Math.random()*r.width)+'px';s.style.top=(r.top+r.height/2)+'px';s.style.opacity=0;document.body.appendChild(s);
-   const dx=(Math.random()-.5)*600,dy=-80-Math.random()*180,rot=Math.random()*720-360;
-   A(s,[{opacity:1,transform:'translate(0,0)'},{opacity:1,transform:`translate(${dx*.6}px,${dy}px) rotate(${rot*.5}deg)`,offset:.4},{opacity:0,transform:`translate(${dx}px,${dy+480}px) rotate(${rot}deg)`}],t+0.65,1.0,'ease-in');}
+ if(fx==='break'){ // 震えて薄く消える (赤い破片は出さない。オーナー 12-08「変な赤矢印」)
+  A(e,[{transform:'translateX(0)',opacity:1},{transform:'translateX(-12px)',offset:.15},{transform:'translateX(12px)',offset:.3},{transform:'translateX(-8px)',offset:.45},
+   {transform:'translateX(8px)',opacity:1,offset:.6},{transform:'translateX(0)',opacity:0,offset:1}],t,0.9,'linear','forwards');
  } else if(fx==='shake'){
   A(e,[{transform:'translateX(0)'},{transform:'translateX(-12px)',offset:.2},{transform:'translateX(12px)',offset:.4},{transform:'translateX(-8px)',offset:.6},{transform:'translateX(0)'}],t,0.5,'linear','none');
  } else {
@@ -194,7 +191,7 @@ def render_slide(sl: Slide, fps: int = FPS) -> None:
     n = int(fps * dur)
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")
-        pg = br.new_page(viewport={"width": 1920, "height": 1080})
+        pg = br.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=0.5 if LOW else 1)
         pg.set_content(html)
         pg.wait_for_timeout(300)
         for i in range(n):

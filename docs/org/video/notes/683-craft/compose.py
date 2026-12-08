@@ -6,13 +6,15 @@
 左下に話す人の顔、下に字幕。口は声の大きさで 3 段 (poe2tube.video.timeline.mouth_levels)。
 音 = 声 + 前の動画と同じ BGM (poe2tube.audio.mix.mix、-34 dB) + 見出しの効果音 (sfx.py。大きさをそろえて -28 dB)。
 
-使い方: video/.venv/Scripts/python.exe -I compose.py [絵の id の頭...] [--jobs N] [--join-only]
+使い方: video/.venv/Scripts/python.exe -I compose.py [絵の id の頭...] [--jobs N] [--join-only] [--low]
+--low = 確認用 (build_all.py --low で撮った img_low/ の 960x540 から <stem>-check.mp4 を 1 本)。
 出る物: video/output/683-craft.mp4 と 683-craft_phone.mp4 (480p)。頭を指すと 683-craft-ch<頭>.mp4 (章の確かめ用)。途中の物は video/output/work/683-craft/。
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -27,8 +29,11 @@ sys.path.insert(0, str(HERE))
 ROOT = HERE.parents[4]
 LOG = ROOT / "progress" / "video-683-build-run.log"
 OUTDIR = ROOT / "video" / "output"
-WORK = OUTDIR / "work" / "683-craft"
-W, H, FPS, SR = 1920, 1080, 30, 24000
+LOW = os.environ.get("V683_LOW") == "1" or "--low" in sys.argv  # 確認用 = 960x540、出すのは <stem>-check.mp4 の 1 本だけ
+if LOW:
+    os.environ["V683_LOW"] = "1"
+WORK = OUTDIR / "work" / ("683-craft-low" if LOW else "683-craft")
+W, H, FPS, SR = (960, 540, 30, 24000) if LOW else (1920, 1080, 30, 24000)
 SPEAKER = {"z": "zundamon", "m": "metan"}
 NOWIN = 0x08000000
 SE_DB = -28.0  # 効果音。大きさをそろえた上で -28 dB (BGM -34 より少し聞こえる位。オーナー 12-08)
@@ -47,9 +52,11 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     from poe2tube.render.frame import _busts, _telop  # noqa: PLC0415
 
     ln = SimpleNamespace(speaker=speaker, text=text, emotion="normal")
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    img = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
     _telop(img, ln, compact=True)  # type: ignore[arg-type]
     _busts(img, ln, mouth)  # type: ignore[arg-type]
+    if LOW:
+        img = img.resize((W, H), Image.LANCZOS)
     a = np.asarray(img, dtype=np.float32)
     top = int(np.argmax(a[:, :, 3].max(axis=1) > 0))
     a = a[top:]
@@ -95,7 +102,7 @@ def work(sid: str) -> str:
     t0 = time.time()
     sl = next(s for s in load() if s.id == sid)
     starts = sl.starts()
-    src = HERE / "img" / f"{sid}.mp4"
+    src = HERE / ("img_low" if LOW else "img") / f"{sid}.mp4"
     n = int(FPS * sl.dur())
     audio, mouths = slide_audio(sid, starts, n)
     write_wav(WORK / f"{sid}.wav", audio, SR)
@@ -188,10 +195,12 @@ def join(ids: list[str], stem: str = "683-craft") -> Path:
         track[at : at + n] += clip[:n]
     track *= min(1.0, 0.98 / max(1e-9, float(np.abs(track).max())))
     write_wav(WORK / "all.wav", track, SR)
-    out = OUTDIR / f"{stem}.mp4"
+    out = OUTDIR / (f"{stem}-check.mp4" if LOW else f"{stem}.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-i", str(WORK / "all.wav"), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-i", str(WORK / "all.wav"), "-c:v", "copy", "-c:a", "aac", "-b:a", "128k" if LOW else "192k",
                     "-shortest", str(out)], check=True, creationflags=NOWIN)
+    if LOW:
+        return out
     phone = OUTDIR / f"{stem}_phone.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-hwaccel", "cuda", "-i", str(out), "-vf", "scale=-2:480",
                     "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "32", "-c:a", "aac", "-b:a", "64k", str(phone)],

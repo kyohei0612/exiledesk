@@ -167,7 +167,7 @@ def door(n: str, title: str, sub: str, icons: list[str] | None = None) -> list[s
     ]
     for i, k in enumerate(icons or []):
         n = len(icons or [])
-        parts.append(ic(k, 150, 960 - 75 - (n - 1) * 135 + i * 270, 700, t=0.9 + i * 0.25, fx="spin"))  # 字幕に隠れない高さ
+        parts.append(ic(k, 150, 960 - 75 - (n - 1) * 135 + i * 270, 700, t=0.35 + i * 0.12, fx="spin", d=0.5))  # 字幕に隠れない高さ。短い台詞 (1 秒ほど) の扉でも出切る
     return parts
 
 
