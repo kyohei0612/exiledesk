@@ -1,5 +1,29 @@
 [
  {
+  "v": "0.1.891",
+  "date": "2026-12-08",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホ (指の端末) で、ウィンドウの ×・? ボタン、シミュレーターの木の手の札・帯のボタン・☑ の行など、小さいボタンの押せる範囲を広げました。見た目の大きさは変わりません",
+    "en": "On phones, the tappable area of small buttons is now larger: the window × and ? buttons, and the hand cards, bar buttons and checkbox rows in the Simulator tree. Their look is unchanged"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホのデイリーで、要望のページの「← 戻る」を押しても行き来が続いて元のページに戻れなくなることがあったのを直しました。横に固定したまま要望を開いても固定が外れません",
+    "en": "On phones, in Daily, pressing Back on the feedback page could bounce you between pages without returning to the original one; fixed. Opening feedback while locked to landscape no longer unlocks the view"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホで保存の場所が一杯の時、デイリーの挑戦の控えが消えることがあったのを直しました。相場の写しを外して書き直し、木と名前を残します",
+    "en": "On phones, when browser storage was full, your Daily challenge draft could be lost; it is now saved again without the cached price data, keeping your tree and name"
+   }
+  ]
+ },
+ {
   "v": "0.1.890",
   "date": "2026-12-08",
   "items": [
@@ -848,24 +872,6 @@
     "area": "",
     "text": "シミュの木で、エッセンスが打てなくなる外れ MOD の「打てない」の枝へ送る人を、新しく付いたのが外れ MOD だけの人に絞りました",
     "en": "In the simulator tree, the \"Can't use\" branch for an unwanted modifier that blocks the Essence is now taken only when the newly added modifier is nothing but unwanted ones"
-   }
-  ]
- },
- {
-  "v": "0.1.851",
-  "date": "2026-12-01",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、エッセンスが打てなくなる外れ MOD が付いた段に「打てない」の枝が出るように (その先は未設定)。カードでは、後のエッセンス / 合金と同じ系統の行に「同じ系統」の札が付きます。完成形の自動のアストリッド・使用ルーンはソケットを増やさず空きに差すように。シミュの木の細かい不具合 (予期せぬ狙い MOD のやり直しが費用・フラクチャーに入る、カオスなどで付け直す手が低ティアで止まる) も直しました",
-    "en": "In the simulator tree, a step with an unwanted modifier that blocks the Essence now shows a \"Can't use\" branch (what follows is left unset). Cards mark rows from the same family as a later Essence or Alloy with a \"Same family\" tag. Auto-placed Astrid and used runes in finished items now go into empty sockets instead of adding sockets. Also fixed two tree bugs: redoing an unexpected target modifier was counted in cost and fractures, and moves that remove and reapply (e.g. Chaos) stopped at a low tier"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュ・シミュ・デイリーの MOD 一覧で、MOD 名にカーソルを合わせると「ファミリー: Strength」のように系統名が出るように",
-    "en": "In the modifier lists of the Emulator, Simulator and Daily, hovering a modifier name now shows its family, e.g. \"Family: Strength\""
    }
   ]
  }

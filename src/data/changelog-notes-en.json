@@ -1,4 +1,9 @@
 {
+  "0.1.891": [
+    "On phones, the tappable area of small buttons is now larger: the window × and ? buttons, and the hand cards, bar buttons and checkbox rows in the Simulator tree. Their look is unchanged",
+    "On phones, in Daily, pressing Back on the feedback page could bounce you between pages without returning to the original one; fixed. Opening feedback while locked to landscape no longer unlocks the view",
+    "On phones, when browser storage was full, your Daily challenge draft could be lost; it is now saved again without the cached price data, keeping your tree and name"
+  ],
   "0.1.890": [
     "In the Simulator tree, changing the craft of a box now asks \"Change the other identical boxes too?\" when it has sibling boxes with a craft. Yes re-applies the change to all of them; No changes only that box",
     "In the Simulator tree, stale result boxes marked \"target gone\" no longer linger below a craft that was removed",
