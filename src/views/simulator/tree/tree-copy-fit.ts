@@ -8,7 +8,7 @@ import { aimHeldOn } from "../../../services/simulator/tree/tree-aim";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
 import type { Aim, Hand, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { hitAimsOf } from "./tree-hand-plan";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** 段を問わない狙い (T の数が大きいほど下の段、aimHeldOn は「この段以上」) */
 const ANY_TIER = 99;
@@ -25,7 +25,7 @@ export function fitsAt(data: PatchData, d: TreeDoc, src: string | null, id: stri
   const it = itemOf(data, d, id);
   if (!it) return false;
   // (run E6、スイッチ sibNext) 残したい MOD・☑ の候補の比べは次の箱の比べ (copyToMates) に含まれるので見ない。神の目標 (②) だけ残す
-  const next = flag("sibNext" as Flag);
+  const next = flag("sibNext");
   if (!next && h.keep?.length && !h.keep.every((a) => aimHeldOn(data, it, a, { sameText: true }))) return false;
   // 神の目標の MOD が付いているか (段は問わない = 一番下の段まで、エンジンの aimHeldOn)
   if (h.targets?.length && !h.targets.every((t) => aimHeldOn(data, it, { modId: t.modId, tier: ANY_TIER }))) return false;

@@ -18,7 +18,7 @@ import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { mateKeys, nextSig } from "../../../services/simulator/tree/tree-mates";
 import { routeSet } from "../../../services/simulator/tree/tree-ideal-first";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 /** 同じ外れに数える結果の種類 (当たり・完成への道・塞がった箱は入れない) */
 const KINDS = new Set(["junk", "junkGone", "lost", "any"]);
@@ -147,7 +147,7 @@ export const putRedo = (data: PatchData, d: TreeDoc, src: string, ids: readonly 
   rebornMates(data, d, src, ids, h, kind, aims, pre);
 
 /** (run E6、スイッチ sibNext) 兄弟の決まりを「次の箱がそろうか」で見る (オーナー 12-08「兄弟設定の新ルール」) */
-export const nextOn = (): boolean => flag("sibNext" as Flag);
+export const nextOn = (): boolean => flag("sibNext");
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 /** 手を置いた箱 (触媒の前のカタリスト pre があれば、その品質の手の結果の箱に本の手が付く = applyPick の at) */
 const handAt = (d: TreeDoc, id: string, pre: string | null): string => (pre ? d.boxes[id]?.outs[0] ?? id : id);
