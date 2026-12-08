@@ -27,6 +27,9 @@ export const FORCE_ON = typeof window !== "undefined";
 const REPLY_PUSH = typeof window !== "undefined";
 let replyHook: ((heads: string[]) => void) | null = null;
 export function onReplySignal(fn: (heads: string[]) => void): void { replyHook = fn; }
+/** 合図の読みと同じ拍 (押した時、前から 1 分以上) で回す物 (記事のコメントの知らせ post.md P-79b = post-notice.ts の pollNotice)。終わってから出し物を見る */
+const signalHooks: Array<() => Promise<void>> = [];
+export function onSignalRead(fn: () => Promise<void>): void { signalHooks.push(fn); }
 /** 返事の合図だけの別サイト (server/signal、U-36)。開発版で手元に向ける時は VITE_SIGNAL */
 const SIGNAL_URL = ((import.meta.env?.VITE_SIGNAL as string | undefined) ?? "https://signal.exiledesk.com").replace(/\/$/, "");
 
@@ -86,6 +89,7 @@ async function readSignal(): Promise<void> {
     if (REPLY_PUSH && heads.length) replyHook?.(heads);
     const [no, to] = first.trim().split(/\s+/);
     if (FORCE_ON && Number(no) > 0 && to && /^\d+(\.\d+)*$/.test(to) && older(pkg.version, to)) forceReady.value = true;
+    await Promise.allSettled(signalHooks.map((fn) => fn()));
   } catch { /* 読めなければ次の押しで */ } finally { reading = false; }
 }
 

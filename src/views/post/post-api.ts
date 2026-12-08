@@ -114,3 +114,9 @@ export async function publishedPosts(lang: PostLang, n: number): Promise<PostLis
 }
 /** /blog/u/… の道 → 開く場所 (本番は同じ所、開発は exiledesk.com) */
 export const blogUrl = (path: string): string => `${BLOG_BASE}${path}`;
+
+/** コメントの知らせ (P-79b、POST /post/notice)。has = 出した記事が 1 本でもあるか・n = 最後に見た後の自分以外のコメントの数・posts = 記事ごと (新しい順) */
+export interface PostNotice { has: boolean; n: number; posts: { id: string; title: string; n: number; last: number }[]; seen: number }
+export const postNotice = (): Promise<PostNotice | PostErr> => call("/post/notice", {});
+/** 知らせを見た (at = 見せた一番新しいコメントの時刻) */
+export const postNoticeSeen = (at: number): Promise<{ ok: true } | PostErr> => call("/post/notice-seen", { at });
