@@ -4,7 +4,7 @@
  * 木ごとに組み直しの道で開き、未設定の箱 (手の無い箱)・100 人回し (25 人 × 種 1〜4) の完成・止まり・打ち止め・失敗を数え (中身は tree-drift-guard.probe.ts)、
  * 前の版の数 (置き場の versions/<版>.json) と比べて大きく動いた木を知らせる。決まりを変えた版では動くのが当たり前なので、知らせだけで出しは止めない
  * (止めたい時は DRIFT_STRICT=1)。落ちた・読めない木は止める。
- * 見る木: data-cache/tree-drift-guard/ (本番の重い木・保存済みの木 r-*.txt) + 開き直しの見張りの置き場 + 速さの見張りの置き場。
+ * 見る木: data-cache/tree-drift-guard/ (本番の重い木・保存済みの木 r-*.txt) + 開き直しの見張りの置き場 + 速さの見張りの置き場から、箱の多い順に 5 本 (R-06e、recipe-pick.mjs)。
  * 1 回ごとの結果は data-cache/tree-drift-guard/history.log に 1 行ずつ足す。
  * node scripts/tree-drift-guard.mjs [木の名前の一部 …] で回す (名前を渡すとその木だけ、版の控えは書かない)
  */
@@ -12,6 +12,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { pickRecipes } from "./recipe-pick.mjs";
 
 const say = (s) => console.log(`[結果の動き] ${s}`);
 const stop = (s) => { console.error(`[結果の動き] 止めました: ${s}。出しを止めてシミュ部長へ (R-06d)`); process.exit(1); };
@@ -22,11 +23,10 @@ const CACHE = join(dirname(resolve(common)), "data-cache");
 const DIR = join(CACHE, "tree-drift-guard");
 if (!existsSync(DIR)) stop(`見る木の置き場が無い (${DIR})`);
 const only = process.argv.slice(2);
-const pick = (dir, pre) => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.(txt|json)$/.test(f)).map((f) => ({ name: `${pre}${f}`, path: join(dir, f) })) : []);
-const trees = [...pick(DIR, ""), ...pick(join(CACHE, "tree-reopen-guard"), ""), ...pick(join(CACHE, "tree-open-speed"), "open-")]
-  .filter((t) => !only.length || only.some((o) => t.name.includes(o)))
-  .filter((t, i, a) => a.findIndex((u) => readFileSync(u.path, "utf8").trim() === readFileSync(t.path, "utf8").trim()) === i); // 中身が同じ木 (置き場どうしの写し) は 1 回だけ
+// 回す木は置き場の箱の多い順に 5 本まで (R-06e。100 人回しは 1 本 1 回 = 5 回まで)
+const trees = pickRecipes(CACHE, only);
 if (!trees.length) stop("見る木が無い");
+say(`回す木 ${trees.map((t) => `${t.name}${t.boxes ? ` (${t.known ? "" : "見当 "}${t.boxes} 箱)` : ""}`).join("・")}`);
 
 // 木を大きさで釣り合う組に分けて同時に回す (R-06c と同じ)
 const GROUPS = Math.max(1, Math.min(14, trees.length, availableParallelism() - 2));

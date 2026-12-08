@@ -33,6 +33,8 @@ const RUNNERS = [
   { rule: "R-06d", script: "scripts/tree-drift-guard.mjs", config: "scripts/tree-drift-guard.config.ts", probe: "scripts/tree-drift-guard.probe.ts" },
 ];
 const SETUP = "scripts/_tree-field-probe.setup.ts";
+/** R-06c・R-06d が回す木を選ぶ台本 (5 本まで、R-06e) */
+const PICK = "scripts/recipe-pick.mjs";
 /** ④ エンジンだけの線引き (表はこれ 1 つ)。entry の取り込みに入るファイルだけが「エンジン」。ただし never に当たる物 (木の画面・組み直し・
  *  木の state・use-tree-*) は取り込みに入ってもエンジンに数えない (12-05 に入口の取り込み 131 本のうち当たる物 0)。
  *  入口の外で木の画面でもない物 (emulator・sim-engine・カレンシーの説明など) も 3 本の側 (迷ったら回す)。skip = その時に飛ばす本 */
@@ -72,7 +74,7 @@ async function inputsOf(entryPoints) {
 }
 /** ② 木のコード: probe と setup の取り込み全部 + 台本と設定 */
 async function treeFiles() {
-  return new Set([...(await inputsOf([...RUNNERS.map((x) => x.probe), SETUP])), ...RUNNERS.flatMap((x) => [x.script, x.config])]);
+  return new Set([...(await inputsOf([...RUNNERS.map((x) => x.probe), SETUP])), ...RUNNERS.flatMap((x) => [x.script, x.config]), PICK]);
 }
 /** ④ エンジン: ENGINE_ONLY.entry の取り込みのうち never に当たらない物 */
 async function engineFiles() {
