@@ -48,7 +48,7 @@ const tags = computed(() => chipTags(sd.doc.value, props.id, props.hand, { lane:
 
 <template>
   <!-- w-max: 札は文の幅で広がる (absolute の幅は left から入れ物の右の端までに縮み、右の方の札が「カオス…」と切れた、10-26。上限は room) -->
-  <button v-if="!hand" type="button" data-tree-split-chip :data-hand-of="id" class="nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border border-teal-400/60 bg-[#0f1a18] px-3 py-0.5 text-[12px] font-semibold text-teal-100 shadow-[0_2px_10px_rgba(0,0,0,0.6)] hover:border-teal-300"
+  <button v-if="!hand" type="button" data-tree-split-chip :data-hand-of="id" class="tap-y nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border border-teal-400/60 bg-[#0f1a18] px-3 py-0.5 text-[12px] font-semibold text-teal-100 shadow-[0_2px_10px_rgba(0,0,0,0.6)] hover:border-teal-300"
     :class="off ? '!pointer-events-none' : ''" :style="{ left: `${x}px`, top: `${y}px`, scale: sc }" :title="tr('打たずに分ける: 上の行から見て、合った行の箱へ進む (押すと行を替える)', 'Split without crafting: go to the first matching row (click to edit rows)')" @click="$emit('open')">
     <span v-if="links || backs" class="pointer-events-none absolute bottom-full left-1/2 mb-1 flex w-max -translate-x-1/2 gap-1 whitespace-nowrap text-[10px] font-semibold leading-4">
       <span v-if="links" data-tree-hand-link-tag class="rounded-sm border border-[#6fd08c]/70 bg-[#0f1a12] px-1.5 text-[#9fe3b4] shadow-[0_0_8px_rgba(111,208,140,0.5)]">{{ tr(links > 1 ? `行き先は${sameBoxJa()}へ (${links})` : `行き先は${sameBoxJa()}へ`,links > 1 ? `Goes to the same box (${links})` : "Goes to the same box") }}</span>
@@ -56,7 +56,7 @@ const tags = computed(() => chipTags(sd.doc.value, props.id, props.hand, { lane:
     </span>
     ◇ {{ tr(`分かれ目 (${split ?? 0} 行)`, `Split (${split ?? 0} rows)`) }}<span v-if="choice" data-tree-hand-choice class="text-amber-200">→ {{ choice }} ▾</span>
   </button>
-  <button v-else type="button" data-tree-hand :data-hand-of="id" class="nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 items-center gap-1.5 py-0.5 pl-1.5 pr-3 -translate-y-1/2 rounded-2xl border border-amber-400/60 bg-[#1a140d] text-[12px] font-semibold text-amber-100 shadow-[0_2px_10px_rgba(0,0,0,0.6)] hover:border-amber-300 hover:bg-[#2a2014]"
+  <button v-else type="button" data-tree-hand :data-hand-of="id" class="tap-y nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 items-center gap-1.5 py-0.5 pl-1.5 pr-3 -translate-y-1/2 rounded-2xl border border-amber-400/60 bg-[#1a140d] text-[12px] font-semibold text-amber-100 shadow-[0_2px_10px_rgba(0,0,0,0.6)] hover:border-amber-300 hover:bg-[#2a2014]"
     :class="off ? '!pointer-events-none' : ''" :style="{ left: `${x}px`, top: `${y}px`, scale: sc, maxWidth: names.length > 1 ? undefined : maxW, ...(laneRgb ? { borderColor: `rgb(${laneRgb})` } : {}) }" :data-hand-lane="lane || undefined" :title="handLabel(hand)" @click="$emit('open')">
     <span v-if="links || backs" class="pointer-events-none absolute bottom-full left-1/2 mb-1 flex w-max -translate-x-1/2 gap-1 whitespace-nowrap text-[10px] font-semibold leading-4">
       <span v-if="links" data-tree-hand-link-tag class="rounded-sm border border-[#6fd08c]/70 bg-[#0f1a12] px-1.5 text-[#9fe3b4] shadow-[0_0_8px_rgba(111,208,140,0.5)]">{{ tr(links > 1 ? `行き先は${sameBoxJa()}へ (${links})` : `行き先は${sameBoxJa()}へ`,links > 1 ? `Goes to the same box (${links})` : "Goes to the same box") }}</span>

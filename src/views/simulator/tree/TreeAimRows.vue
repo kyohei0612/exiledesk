@@ -81,19 +81,19 @@ const head = "mt-1.5 text-[11px] font-bold text-amber-200/80 first:mt-0";
     <span v-if="g.title" data-tree-hand-aim-group :data-group="g.key" :class="head">{{ g.title }}</span>
     <template v-for="a in g.list" :key="aimKey(a)">
     <label data-tree-hand-aim :data-aim="aimKey(a)" :data-group="g.key"
-      :class="[big ? 'flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3' : 'flex min-h-7 min-w-0 items-center gap-2', noMod ? 'cursor-not-allowed opacity-40' : 'cursor-pointer']"
+      :class="[big ? 'flex min-h-11 min-w-0 items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3' : 'tap-row flex min-h-7 min-w-0 items-center gap-2', noMod ? 'cursor-not-allowed opacity-40' : 'cursor-pointer']"
       :title="noMod ? noModTitle : undefined">
       <input type="checkbox" :class="big ? 'size-5 shrink-0' : ''" :disabled="noMod" :checked="rowOn(a, g.key)" @change="($event.target as HTMLInputElement).checked = rowOn(a, g.key); rowToggle(a, g.key)" />
       <span v-if="big" class="min-w-0 break-words">{{ t.aimLabel(a) }}</span>
       <span v-else class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words" :title="t.aimLabel(a)">{{ t.aimLabel(a) }}</span>
     </label>
     <label v-for="x in on(a) ? [] : singles?.[aimKey(a)] ?? []" :key="x.fam" data-tree-hand-aim-single :data-fam="x.fam"
-      :class="[big ? 'ml-6 flex min-h-11 min-w-0 items-center gap-3 px-3' : 'ml-[26px] flex min-h-6 min-w-0 items-center gap-2 text-[12px]', noMod ? 'cursor-not-allowed opacity-40' : on(a) || x.locked ? 'cursor-default opacity-60' : 'cursor-pointer']" :title="x.locked ? tr('2 つ目からは「いずれか」で狙う (単体では選べない)', 'From the 2nd one, aim with any (single elements are locked)') : on(a) ? tr('「いずれか」に含まれる (単体で狙う時は「いずれか」を外す)', 'Included in any (untick any to aim for this one alone)') : undefined">
+      :class="[big ? 'ml-6 flex min-h-11 min-w-0 items-center gap-3 px-3' : 'tap-row ml-[26px] flex min-h-6 min-w-0 items-center gap-2 text-[12px]', noMod ? 'cursor-not-allowed opacity-40' : on(a) || x.locked ? 'cursor-default opacity-60' : 'cursor-pointer']" :title="x.locked ? tr('2 つ目からは「いずれか」で狙う (単体では選べない)', 'From the 2nd one, aim with any (single elements are locked)') : on(a) ? tr('「いずれか」に含まれる (単体で狙う時は「いずれか」を外す)', 'Included in any (untick any to aim for this one alone)') : undefined">
       <input type="checkbox" :class="big ? 'size-5 shrink-0' : ''" :disabled="noMod || on(a) || x.locked" :checked="!!shownOf?.(a, x.fam)" @change="($event.target as HTMLInputElement).checked = !!shownOf?.(a, x.fam); emit('single', a, x.fam)" />
       <span class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words" :title="t.aimLabel(x.aim)">{{ t.aimLabel(x.aim) }}</span>
     </label>
     <label v-if="seconds?.[aimKey(a)]" data-tree-hand-aim-second :data-aim="aimKey(seconds[aimKey(a)]!)"
-      :class="[big ? 'ml-6 flex min-h-11 min-w-0 items-center gap-3 rounded-lg border-l-2 border-amber-400/60 bg-amber-400/[.08] px-3' : 'ml-[26px] flex min-h-7 min-w-0 items-center gap-2 rounded border-l-2 border-amber-400/60 bg-amber-400/[.08] px-2 py-0.5', noMod || !on(a) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer']">
+      :class="[big ? 'ml-6 flex min-h-11 min-w-0 items-center gap-3 rounded-lg border-l-2 border-amber-400/60 bg-amber-400/[.08] px-3' : 'tap-row ml-[26px] flex min-h-7 min-w-0 items-center gap-2 rounded border-l-2 border-amber-400/60 bg-amber-400/[.08] px-2 py-0.5', noMod || !on(a) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer']">
       <input type="checkbox" :class="big ? 'size-5 shrink-0' : ''" :disabled="noMod || !on(a)" :checked="on(a) && on(seconds[aimKey(a)]!)" @change="emit('toggle', seconds[aimKey(a)]!)" />
       <span class="flex min-w-0 flex-col"><span class="break-words">{{ tr("2 個目の MOD も狙う", "Also aim for a 2nd mod") }}</span><span class="break-words text-[11px] opacity-70">{{ tr("いずれかの元素耐性がもう 1 つ付いたら「2 つとも付いた」の箱", "If one more any Elemental Resistance lands: the \"Both landed\" box") }}</span></span>
     </label>

@@ -10,6 +10,6 @@ const emit = defineEmits<{ toggle: [] }>();
 </script>
 
 <template>
-  <button type="button" data-tree-strip-refold :data-box-id="head" class="nodrag nopan pointer-events-auto absolute z-[5] w-max -translate-x-full whitespace-nowrap rounded-md border border-dashed border-sky-400/70 bg-[#101820] px-2 text-[12px] leading-7 text-sky-200 hover:bg-sky-500/20"
+  <button type="button" data-tree-strip-refold :data-box-id="head" class="tap nodrag nopan pointer-events-auto absolute z-[5] w-max -translate-x-full whitespace-nowrap rounded-md border border-dashed border-sky-400/70 bg-[#101820] px-2 text-[12px] leading-7 text-sky-200 hover:bg-sky-500/20"
     :style="{ left: `${fold.right ? fold.x - 6 : fold.x - 10}px`, top: `${fold.right ? fold.y - 26 - 32 * fold.inv : fold.y + 8}px`, scale: String(fold.inv), transformOrigin: 'right top' }" :title="p.kind === 'same' ? tr('同じ流れの列を札へ滑り込ませて畳む', 'Slide the same-flow columns back into one card') : p.kind === 'frac' ? tr('この ✦ の枝を札 1 枚に畳む', 'Fold this ✦ branch into one card') : p.kind === 'chaos' ? tr('カオスの続きを札 1 枚に畳む', 'Fold the repeated chaos into one card') : tr('消去の続きを札 1 枚に畳む', 'Fold the repeated annuls into one card')" @click.stop="emit('toggle')">≈ {{ tr("畳む", "Fold") }}</button>
 </template>

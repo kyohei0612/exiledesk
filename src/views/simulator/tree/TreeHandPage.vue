@@ -45,7 +45,7 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
       <button type="button" class="rounded border px-3 py-1" :class="asHeld ? 'border-violet-400 bg-violet-400/15 text-violet-200' : 'border-white/15 text-white/70'" :aria-pressed="asHeld" @click="asHeld = true">{{ (asHeld ? "● " : "") + tr("持つ (もう 1 つ予見で見る)", "Hold (foresee one more)") }}</button>
       <span v-if="asHeld" class="text-[12px] text-violet-200/80">{{ tr("前の持つ手でどれも出なかった人が、この手の予見を見て、狙いが出たら打つ", "Players with no hit from the earlier held crafts foresee this one and use it on a hit") }}</span>
     </div>
-    <label v-if="mates" class="mb-2 flex w-fit cursor-pointer items-center gap-2 text-[13px]" data-tree-hand-bulk>
+    <label v-if="mates" class="tap-y mb-2 flex w-fit cursor-pointer items-center gap-2 text-[13px]" data-tree-hand-bulk>
       <input v-model="bulkOn" type="checkbox" class="h-4 w-4 accent-amber-400" />
       <span>{{ tr(`同じ手の箱 ${mates} 個もまとめて替える`, `Also change the ${mates} other box${mates > 1 ? "es" : ""} with the same craft`) }}</span>
       <span class="text-[12px] text-[var(--c-muted,#a99)]">{{ tr("(☑ の狙いは箱ごとのまま・打てない箱は替えない)", "(each box keeps its own targets; boxes that can't take it are left as is)") }}</span>

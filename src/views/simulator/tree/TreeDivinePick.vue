@@ -82,7 +82,7 @@ function onSpotWheel(e: WheelEvent): void {
   <div ref="rootEl" data-tree-divine class="flex flex-col gap-2 text-[12px]">
     <!-- 暗幕: 画面全部 (木・ほかの箱・窓のほかの所) を暗くする。光った枠の外 (暗い所) を押す・右クリックで神を手放す (右クリックのメニューは出さない。11-07 オーナー、S-202 ①)。ホイールは窓の中身を送る -->
     <div v-if="spot" data-tree-divine-spot aria-hidden="true" class="fixed inset-0 z-[1] bg-black/75" @pointerdown.prevent.stop="emit('cancel')" @contextmenu.prevent.stop="emit('cancel')" @wheel.passive="onSpotWheel" />
-    <label v-if="item.foreseen" data-tree-divine-reset class="flex min-h-7 items-center gap-2">
+    <label v-if="item.foreseen" data-tree-divine-reset class="tap-row flex min-h-7 items-center gap-2">
       <input type="checkbox" :checked="foreReset" @change="setReset(($event.target as HTMLInputElement).checked)" />
       <span>{{ tr("予見リセット (神 1 回で予見を消す。目標は手前の神で決めた値)", "Reset foresight (1 Divine clears it; targets are the values set by the earlier Divine)") }}</span>
     </label>
