@@ -112,12 +112,13 @@ c.on("Fetch.requestPaused", (p) => {
   const api = /:8797\/|exiledesk-live\./.test(u);
   // 挑戦の始め (/daily/start) は見本の木入りの挑戦、名前の確かめ (/daily/nick) は同じ名前を返す。ほかの口 (送る物) は 404 = どこにも書かない
   // /boot.json (配信の情報 + 相場) は開発 = 今の origin、本番の作り = exiledesk-live の上。どちらも見本で返す (相場が無いと「相場が取れていません」の帯が出て全体が下がる)
-  const body = /\/boot\.json(\?|$)/.test(u) ? BOOT : !api ? null : /\/daily\.json/.test(u) ? DAILY : /\/daily\/start/.test(u) ? TRY : /\/daily\/nick/.test(u) ? JSON.stringify(NICK) : null;
+  // 全体アナウンス (signal の announce.json、Y-118) は空で返す: 本番に出ているお知らせがポップアップで画面を塞ぎ、カレンシーが打てず × 25 で止まった (12-08 v0.1.889 の出し)
+  const body = /\/announce\.json(\?|$)/.test(u) ? "{}" : /\/boot\.json(\?|$)/.test(u) ? BOOT : !api ? null : /\/daily\.json/.test(u) ? DAILY : /\/daily\/start/.test(u) ? TRY : /\/daily\/nick/.test(u) ? JSON.stringify(NICK) : null;
   if (body !== null) return c.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }], body: b64(body) });
   if (api) return c.send("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: 404, responseHeaders: [{ name: "access-control-allow-origin", value: "*" }], body: "" });
   return c.send("Fetch.continueRequest", { requestId: p.requestId });
 });
-await c.send("Fetch.enable", { patterns: [{ urlPattern: "*:8797/*" }, { urlPattern: "*exiledesk-live.*" }, { urlPattern: "*/boot.json*" }] });
+await c.send("Fetch.enable", { patterns: [{ urlPattern: "*:8797/*" }, { urlPattern: "*exiledesk-live.*" }, { urlPattern: "*/boot.json*" }, { urlPattern: "*/announce.json*" }] });
 await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await c.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const R = Date, real = R.now.bind(R), off = ${NOW} - real();
   function D(...a) { if (!new.target) return R(real() + off); return a.length ? new R(...a) : new R(real() + off); }
