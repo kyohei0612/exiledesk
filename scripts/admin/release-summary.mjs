@@ -21,6 +21,19 @@ function pendingRow(ver) {
   return md.split("\n").find((l) => l.startsWith("済み (") && new RegExp(`v${ver.replace(/\./g, "\\.")}(?![\\d.])`).test(l.slice(0, l.indexOf("):") + 1))) ?? null;
 }
 
+/** run.log の止まりの行 (止まり・詰まり・エラー・中止・rc=1〜。「エラー 0」は除く) */
+export const isStopLine = (t) => /^(止まり|詰まり|エラー|中止)|(止まり|詰まり|エラー)[:：]|rc=[1-9]/.test(t) && !/エラー\s*0\b/.test(t);
+/** 止まりの行と、その後で直して通った行 (回し直し・やり直し・再開・だけ・済み・通過) の対。返り = [{ i, fix: 行の番号 | null }] */
+export function stopFixes(runLines) {
+  const out = [];
+  runLines.forEach((l, i) => {
+    if (!isStopLine(l.text)) return;
+    const j = runLines.findIndex((n, k) => k > i && !isStopLine(n.text) && /回し直し|やり直し|再開|だけ|済み|通過/.test(n.text));
+    out.push({ i, fix: j >= 0 ? j : null });
+  });
+  return out;
+}
+
 export function releaseSummary({ ver, runLines = [], stages = [], items = {} }) {
   const out = [];
   const row = ver ? pendingRow(ver) : null;
@@ -32,13 +45,8 @@ export function releaseSummary({ ver, runLines = [], stages = [], items = {} }) 
     out.push({ k: "スイッチ", text: /RELEASED|スイッチ/.test(head) ? head : "pending-release の行に書きが無い" });
   } else out.push({ k: "出した中身", text: `docs/pending-release.md に v${ver} の済みの行がまだ無い` });
 
-  // 止まって回し直した所
-  const stops = [];
-  runLines.forEach((l, i) => {
-    if (!/^(止まり|詰まり)|止まり[:：]|詰まり[:：]/.test(l.text)) return;
-    const next = runLines.slice(i + 1).find((n) => /回し直し|やり直し|だけ/.test(n.text));
-    stops.push(`${l.hm} ${l.text}${next ? ` → ${next.hm} ${next.text}` : ""}`);
-  });
+  // 止まって回し直した所 (エラーの行も。直して通った物は「→ 直して通過」)
+  const stops = stopFixes(runLines).map(({ i, fix }) => `${runLines[i].hm} ${runLines[i].text}${fix != null ? ` → ${runLines[fix].hm} ${runLines[fix].text}` : ""}`);
   for (const s of stops) out.push({ k: "止まって回し直し", text: cut(s, 300) });
   if (!stops.length) out.push({ k: "止まって回し直し", text: "なし" });
 

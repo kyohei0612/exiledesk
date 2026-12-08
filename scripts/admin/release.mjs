@@ -11,9 +11,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { stageItems } from "./release-steps.mjs";
-import { releaseSummary } from "./release-summary.mjs";
+import { releaseSummary, stopFixes } from "./release-summary.mjs";
+import { releaseCopy } from "./release-copy.mjs";
 
 /** 置き場の根 (設定はここ 1 か所)。EXILEDESK_RELEASE_NOTES で替えられる (作り物・確かめ用) */
 export const NOTES_ROOT = process.env.EXILEDESK_RELEASE_NOTES || join(homedir(), "AppData", "Roaming", "Claude", "side-session-notes");
@@ -198,6 +199,12 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const deployAll = deploys.slice().reverse().map((d) => read(d.p)).join("\n");
   const j = judge({ runLines, deploy, deployAll, md });
   // 段の箱のホバーの中身 (段ごとに通る物・確かめる物を 1 行ずつ、出しの台本から機械で、release-steps.mjs)
+  // 記録の行の印: 止まり (まだ直っていない = エラーに数える) と、止まり → 直して通過 (経緯として残し、エラーに数えない。オーナー 12-08)
+  const sf = stopFixes(runLines);
+  const markOf = new Map(sf.map(({ i, fix }) => [i, fix != null ? { mark: "fixed", fix: runLines[fix].hm } : { mark: "stop" }]));
+  const marked10 = runLines.map(({ hm, text }, i) => ({ hm, text, ...(markOf.get(i) ?? {}) })).slice(-10);
+  const errs = sf.filter((x) => x.fix == null).length;
+  const fixed = sf.length - errs;
   const items = stageItems({ runs: deploys.slice().reverse().map((d) => read(d.p)), runLines, stages: j.stages, stopped: j.stopped });
   const startedAt = runLines[0]?.at ?? null;
   const endedAt = j.done ? runLines.at(-1)?.at ?? mtime(mdP) : null;
@@ -208,7 +215,9 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
     ...j, items, startedAt, endedAt,
     // 済みの短いまとめ (出した中身・スイッチ・止まって回し直した所・飛ばした所、release-summary.mjs)
     summary: j.done ? releaseSummary({ ver, runLines, stages: j.stages, items }) : null, lastAt: runLines.at(-1)?.at ?? null,
-    lines: runLines.slice(-10).map(({ hm, text }) => ({ hm, text })),
+    lines: marked10, errs, fixed,
+    // 止まった時の「コピー」の文 (release-copy.mjs、オーナー 12-08)
+    copy: releaseCopy({ ver, stopped: j.stopped, stageJa: j.stages.find((s) => s.id === j.current)?.ja, runLines, runPath: existsSync(runP) ? runP : null, mdPath: existsSync(mdP) ? mdP : null, deployPath: depP, deployText: deploy, board: j.board, tries: deploys.length, dir: f.dir, repoRoot: dirname(REPO_PROGRESS) }),
     deployFile: deploys[0]?.n ?? null, tries: deploys.length,
     sig: createHash("sha1").update(key).digest("hex").slice(0, 12),
   };

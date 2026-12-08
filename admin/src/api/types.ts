@@ -156,7 +156,13 @@ export interface ReleaseRes {
   startedAt?: number | null;
   endedAt?: number | null;
   lastAt?: number | null;
-  lines?: { hm: string; text: string }[];
+  /** 記録の行。mark = stop (止まり、まだ直っていない) / fixed (止まり → fix の時刻に直して通過) */
+  lines?: { hm: string; text: string; mark?: "stop" | "fixed"; fix?: string }[];
+  /** まだ直っていない止まりの数 (直して通った物は fixed に数え、エラーに数えない) */
+  errs?: number;
+  fixed?: number;
+  /** 止まった時に「コピー」で渡す文 (Claude に貼れば直して出しを完了まで進められる) */
+  copy?: string | null;
   tries?: number;
 }
 

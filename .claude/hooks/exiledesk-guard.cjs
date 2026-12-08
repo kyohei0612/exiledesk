@@ -295,6 +295,9 @@ process.stdin.on("end", () => {
     const p = String(plan);
     if (!/progress[\\/]/.test(p) || !/-run\.log/.test(p))
       block("立てる頼みの文に進み具合の決まりが要る (G-45): 「進み具合は <共有メモ>\\progress\\<名前>.md の一番上の 今・詰まり・更新 を段ごとに書き換え、回す時は progress\\<名前>-run.log に区切りごとに 1 行足し、Monitor で見る (grep --line-buffered -E \"済み|中止|エラー|止ま|詰ま\")」を足してもう一度");
+    // Y-117 出しの頼みの記録の名前 (12-08 オーナー「おｋ」。release888-run.log で管理画面の出しの帯が止まって見えた)
+    const rn = require(path.join(__dirname, "release-names.cjs")).releaseNamesBlock(p);
+    if (rn) block(rn);
   }
 
   if (tool === "Bash" || tool === "PowerShell") {

@@ -6,7 +6,7 @@
  */
 import { computed, ref } from "vue";
 import { useEventListener, useNow } from "@vueuse/core";
-import { Check, ChevronDown, ChevronUp, Loader2, Minus, X } from "lucide-vue-next";
+import { Check, ChevronDown, ChevronUp, Copy, Loader2, Minus, X } from "lucide-vue-next";
 import { app, res } from "../../stores/app";
 import ReleaseStageTip from "./ReleaseStageTip.vue";
 
@@ -47,6 +47,24 @@ const tipClose = (id: string) => { if (tip.value && !tip.value.pinned && tip.val
 const tipPin = (id: string, ev: Event) => { tip.value = tip.value?.pinned && tip.value.id === id ? null : { id, anchor: ev.currentTarget as HTMLElement, pinned: true }; };
 useEventListener(window, "keydown", (e: KeyboardEvent) => { if (e.key === "Escape") tip.value = null; });
 useEventListener(window, "pointerdown", (e: PointerEvent) => { const t = e.target as HTMLElement | null; if (tip.value?.pinned && !t?.closest(".steps li, .reltip")) tip.value = null; });
+/** 止まった時の「コピー」(Claude に貼れば原因を直して出しを完了まで進められる文、release-copy.mjs。オーナー 12-08) */
+const copied = ref<"ok" | "ng" | null>(null);
+let copiedT: ReturnType<typeof setTimeout> | undefined;
+async function copyStop() {
+  const t = rel.value?.copy;
+  if (!t) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch {
+    // 窓が前に無い等で clipboard の口が断った時の予備 (選んで写す)
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+  }
+  copied.value = ok ? "ok" : "ng";
+  clearTimeout(copiedT); copiedT = setTimeout(() => { copied.value = null; }, 2500);
+}
 const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done ? Math.round((now.value.getTime() - r.lastAt) / 60e3) : 0; });
 </script>
 
@@ -67,7 +85,10 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
         <span v-if="quiet >= 10 && !rel.stopped" class="text-warn text-xs">記録が {{ quiet }} 分のびていません</span>
         <span v-if="elapsed" class="meta">{{ rel.done ? "かかった" : "経った" }} <b class="font-mono">{{ elapsed }}</b></span>
         <span v-if="(rel.tries ?? 0) > 1" class="meta">deploy:web {{ rel.tries }} 回目</span>
-        <button class="btn sm" :aria-expanded="open" @click="open = !open"><component :is="open ? ChevronUp : ChevronDown" :size="12" />記録</button>
+        <button v-if="rel.stopped && rel.copy" class="btn sm copy" :title="'Claude に貼ると、原因を直して出しを完了まで進める頼みになります (版・止まった段・WHY・run.log・deploy の止まった所・置き場)'" @click="copyStop">
+          <component :is="copied === 'ok' ? Check : Copy" :size="12" />{{ copied === "ok" ? "コピーしました" : copied === "ng" ? "コピーできません" : "コピー" }}
+        </button>
+        <button class="btn sm" :aria-expanded="open" @click="open = !open"><component :is="open ? ChevronUp : ChevronDown" :size="12" />記録<b v-if="rel.errs" class="cnt err">エラー {{ rel.errs }}</b><b v-else-if="rel.fixed" class="cnt passed" :title="'止まったが直して通った回 (エラーには数えない)'">止まり → 通過 {{ rel.fixed }}</b></button>
         <button v-if="justDone" class="btn sm" aria-label="閉じる" @click="hidden = rel.ver ?? null"><X :size="12" /></button>
       </div>
       <div class="stepsrow">
@@ -89,7 +110,12 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
       </dl>
       <div v-if="!open && lastLine && !justDone && !(doneMarked && rel.summary?.length)" class="last"><span class="font-mono">{{ lastLine.hm }}</span> {{ lastLine.text }}</div>
       <ol v-if="open" class="lines">
-        <li v-for="(l, i) in rel.lines" :key="i"><span class="font-mono">{{ l.hm }}</span> {{ l.text }}</li>
+        <li v-for="(l, i) in rel.lines" :key="i" :class="l.mark ? `mk-${l.mark}` : undefined">
+          <span class="font-mono">{{ l.hm }}</span>
+          <template v-if="l.mark === 'fixed'"> <em class="mk">止まり → {{ l.fix }} 直して通過</em> {{ l.text }}</template>
+          <template v-else-if="l.mark === 'stop'"> <em class="mk">止まり</em> {{ l.text }}</template>
+          <template v-else> {{ l.text }}</template>
+        </li>
         <li v-if="rel.board" class="text-ink-2">板: 今「{{ rel.board.now || "—" }}」· 詰まり「{{ rel.board.stuck || "—" }}」· 更新 {{ rel.board.updated || "—" }}</li>
       </ol>
     </template>
@@ -147,6 +173,16 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .sum .hint { grid-column: 2; color: var(--ui-ink-2); font-size: 11px; }
 .lines { margin: 0; padding: 4px 0 0; list-style: none; font-size: 12px; color: var(--ui-ink); max-height: 180px; overflow: auto; border-top: 1px dashed var(--ui-line); }
 .lines li { padding: 1px 0; }
+/* 記録の行: 止まり (まだ直っていない) は赤、止まり → 直して通過 は薄く (エラーに数えない、オーナー 12-08)。class は Tailwind の fixed と被らない名前 */
+.lines li > .font-mono { margin-right: 6px; }
+.lines li.mk-stop { color: var(--ui-err); }
+.lines li.mk-fixed { color: var(--ui-ink-2); }
+.mk { font: normal 600 10px var(--ui-mono); padding: 0 4px; margin-right: 2px; border: 1px solid currentColor; }
+.lines li.mk-fixed .mk { color: var(--ui-ok); }
+.cnt { font: 600 10px var(--ui-mono); padding: 0 4px; margin-left: 4px; }
+.cnt.err { color: #1d0808; background: var(--ui-err); }
+.cnt.passed { color: var(--ui-ok); border: 1px solid rgba(124, 242, 154, .5); font-weight: 500; }
+.btn.copy { border-color: var(--ui-err); color: var(--ui-err); }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-height: 800px) { .sum dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sum .hint { display: none; } .last { display: none; } .relb { padding-top: 4px; padding-bottom: 5px; } }
