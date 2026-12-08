@@ -1,4 +1,9 @@
 {
+  "0.1.890": [
+    "In the Simulator tree, changing the craft of a box now asks \"Change the other identical boxes too?\" when it has sibling boxes with a craft. Yes re-applies the change to all of them; No changes only that box",
+    "In the Simulator tree, stale result boxes marked \"target gone\" no longer linger below a craft that was removed",
+    "In the Simulator tree, hits on the same target from different sides were counted as two boxes, so sibling boxes did not fold into one; fixed"
+  ],
   "0.1.889": [
     "In the Simulator tree, unchecking a mod to keep no longer turns a named mod into a miss mod while it stays on the item, so boxes with the same contents now merge properly"
   ],
