@@ -18,6 +18,7 @@
  *   scheduled (5 分おき、UTC の日・月) … デイリーの週の取得。日曜 16:00〜月曜 16:00 JST の窓の中だけ poe.ninja を数本ずつ (ninja/job.ts)
  *   POST /post/mine・get・save・submit・image・image-delete・delete・GET /post/list.json … 人の記事 (post/、設計図 post.md ⑥-1)。BLOG_POST=1 の時だけ (スイッチ blogPost)
  *   POST /post/like・comment・comment-delete・GET /post/comments … 人の記事のいいね・コメント (post/react.ts、P-70〜P-76)。POST_REACT=1 の時だけ (スイッチ postReact)
+ *   POST /post/notice・notice-seen … 自分の記事に付いたコメントの知らせと既読 (post/notice.ts、P-79b)。POST_REACT=1 の時だけ (画面はスイッチ postNotify)
  *   GET  /health
  *
  * 見る人が何人いても YouTube / Twitch への問い合わせは 8 時間に 1 回なので、無料枠 (Workers 10 万/日、KV 読み 10 万/日・書き 1,000/日、
@@ -150,6 +151,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     case "/post/mine": case "/post/get": case "/post/save": case "/post/submit":
     case "/post/image": case "/post/image-delete": case "/post/delete": case "/post/list.json":
     case "/post/like": case "/post/comments": case "/post/comment": case "/post/comment-delete":
+    case "/post/notice": case "/post/notice-seen":
       return postRoute(req, env, url, ctx, json);
   }
   // AI の評価と見解の全文を #日報 へ (ai-review.ts)。D1 に置いた物を流すだけで中身は受け取らない

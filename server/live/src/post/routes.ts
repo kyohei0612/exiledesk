@@ -12,6 +12,7 @@ import { deleteImage, postImage } from "./images";
 import { notifyPost } from "./notify";
 import { deleteComment, getComments, postComment, postLike } from "./react";
 import type { WhyFail } from "./react";
+import { postNotice, postNoticeSeen } from "./notice";
 
 type Json = (body: unknown, status?: number, extra?: Record<string, string>) => Response;
 /** GET /post/list.json の端のキャッシュ (⑥-1、5 分) */
@@ -19,8 +20,8 @@ const LIST_TTL = 300;
 
 /** GET /post/comments の端のキャッシュ (⑥-1、1 分) */
 const COMMENTS_TTL = 60;
-/** いいね・コメントの道 (スイッチ POST_REACT、P-78) */
-const REACT_PATHS = new Set(["/post/like", "/post/comments", "/post/comment", "/post/comment-delete"]);
+/** いいね・コメントの道 (スイッチ POST_REACT、P-78)。コメントの知らせ (P-79b) もコメントの表を読むので同じ値の下 */
+const REACT_PATHS = new Set(["/post/like", "/post/comments", "/post/comment", "/post/comment-delete", "/post/notice", "/post/notice-seen"]);
 
 const isFail = (x: unknown): x is Fail | WhyFail => !!x && typeof x === "object" && "error" in x;
 /** 失敗は ⑥-1 の番号、数で断る時は Y-43b と同じ retry-after (P-42)。コメントの確かめの断り (why) は 422、rate だけ 429 */
@@ -118,6 +119,10 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
       return out(json, await postComment(db, logs, body, nick.id, ip, now));
     case "/post/comment-delete":
       return out(json, await deleteComment(db, body, nick.id));
+    case "/post/notice":
+      return out(json, await postNotice(db, nick.id));
+    case "/post/notice-seen":
+      return out(json, await postNoticeSeen(db, body, nick.id, now));
   }
   return json({ error: "無い道" }, 404);
 }

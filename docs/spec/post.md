@@ -128,6 +128,7 @@
 - **P-77 シェアは運営の記事と同じ帯**: 読むページの頭 (題と札の下) と本文の下 (いいねの横) に、X・Reddit・リンクのコピー・Discord 用のコピーの帯。字と形は build-blog-pages.mjs の shareBar と同じ (web の Worker が同じ HTML を描く。JS が無い時はコピーのボタンを出さず、X・Reddit はただのリンク)。押した数は /blog/blog.js と同じ `blog_share` (slug は `u:<id>`) で記録。 — 有効 / 案 ⑤ ア
 - **P-78 出すまではスイッチの下**: 〔口〕(作るまで。作った部がコードの印に替える) 画面 (いいね・コメント欄・シェアの帯) はスイッチ `postReact` (U-70)、web の Worker は env `POST_REACT` = "1" の時だけ描き、live の口も同じ値の時だけ受ける (P-31 の `BLOG_POST` と同じ形)。管理 (P-75) がそろうまで開けない。 — 有効 / 記事部 README 決まり 9「付けるなら先に管理」
 - **P-79 閲覧数は人の記事だけ、1 端末 1 日 1 回**: 〔口〕(作るまで。作った部がコードの印に替える) 人の記事の読むページを開いた記録 (screen `blog:u:<id>:<言語>`、運営の記事の `blog:<slug>:<言語>` と同じ送り方 = 端末が 1 時間に 1 回まとめて送る。溜めたまま閉じた分は次にサイトを開いた時に届く) を、live の 1 時間おきの cron (毎時 0 分、UTC 0 時は無い) の `countViews` (`server/live/src/post/views.ts`) が、記録の D1 から受けた日 (日本時間) ごとに 1 端末 1 回で数え、記事の D1 の `blog_post_views` (記事・日・n、`migrations-posts/0004_views.sql`) と合計の `blog_posts.views` に置く (書くのは数が変わった記事だけ)。数はふつう最大 2 時間ほど遅れる。出した人の記事の読むページの題の下の札の行に「閲覧 N」(英 Views N) を出す (web の Worker が描く時に `views` を読むだけ、読む口は増やさない = Y-73)。記録しない端末 (exiledesk.noLog)・開発版・ロボットは数えない。スイッチは P-78 と同じ `POST_REACT` = "1" の時だけ。運営の記事には出さない (P-70 と同じ線。運営の記事の閲覧は今の記録 screen `blog:<slug>:<言語>` を管理画面で読む)。 — 有効 / オーナー 12-06 夜「あと記事には閲覧数カウントもくれ」「ア」(サーバー管理人の案)
+- **P-79b 自分の記事にコメントが付いたらサイトの中で知らせる**: 書いた人 (この端末のデイリーの名前 D-52) がサイト (web.html) を開いた時に 1 回 `POST /post/notice` を聞き、最後に見た後に自分の出した記事へ付いた自分以外の見えているコメント (隠した・消した・自分の返信は数えない) があれば、人が次に押した時のポップ (`addPressAsker`、強制更新が先・同時に 2 つは出さない) で「あなたの記事にコメントが n 件付きました。」(英 “Your posts got n new comments.” / 1 件は “Your post got a new comment.”) と記事ごとの題と件数 (新しい順に 5 本まで)。記事を押すとその記事の読むページのコメント (`/blog/u/<id>/#comments`) へ、閉じる・×・Esc でも見た事にする (`POST /post/notice-seen` = 最後に見た時刻を見せた一番新しいコメントの時刻へ。後から付いた物は次に出る)。新しいコメントが無ければ出さない。聞くのは名前のある端末だけ・前に聞いてから 10 分あける (出した記事の無い名前・口が閉じている時は 24 時間)。押している間は聞かない (Y-100・P-104)。サーバーの読みは名前ごとの見た時刻 1 行 (`blog_post_seen`、migrations-posts/0005) と、自分の出した記事のうちコメントの数が 1 以上の物のコメントを (post_id, at) の索引で見た時刻より後だけ数える (`server/live/src/post/notice.ts`)。行の無い名前は見た時刻 0 = 今までのコメントを 1 回だけ知らせる。Discord・メールの知らせは作らない (ログインを作らない)。口は POST_REACT=1 の時だけ (P-78)、画面はスイッチ `postNotify` (`web/post-notice.ts`・`PostNoticeAsk.vue`)。 — オーナー OK 待ち / 要望 d4676ce8 猫ごたつさん 12-09「何かコメントが付いた際に、筆者に通知が届くような設定はできないでしょうか」・オーナー 12-09「ならサイト内でいいか　大変そうだ」
 
 ## ④ 表示の決まり
 
@@ -183,6 +184,8 @@ type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCount: nu
 | `GET /post/comments?id=` | (誰でも) | `{ comments: { id, parent, author, title_pick, body, at, state: "ok" \| "gone" }[] }` (古い順、隠した物は出さない、消した親は gone、端のキャッシュ 1 分) | 開いた時 1 回 |
 | `POST /post/comment` | `id`・`parent?`・`body` | `{ comment }` か `{ error: "why", why: string[] }` (P-73 の訳のコード: bad_word・url・long・repeat・rate。状態の番号は 422、`rate` (数の止め) だけ 429 + retryAfter = P-42) | P-76 |
 | `POST /post/comment-delete` | `cid` | `{ ok: true }` (本人だけ、P-75) | 1 分 60 回 |
+| `POST /post/notice` | — | `{ has, n, posts: { id, title, n, last }[], seen }` (has = 出した記事があるか・n = 最後に見た後の自分以外のコメントの数・posts は新しい順に 5 本、P-79b) | 開いた時 1 回 (10 分あける) |
+| `POST /post/notice-seen` | `at` (見せた一番新しいコメントの時刻) | `{ ok: true }` (最後に見た時刻を at へ。今より先・前より前には動かさない) | 押した時 |
 | `GET /post/list.json?lang=ja\|en&n=10` | (誰でも、nick・code 無し) | `{ posts: { id, lang, tag, title, author, title_pick, publishedAt, pubUpdated, excerpt, cover }[] }` (出した物だけ、`n` は 30 まで、端のキャッシュ 5 分。一覧の P-09 と右の列の P-09b が読む) | 端のキャッシュ |
 
 ### ⑥-2 web の Worker `/blog/u/*` (GET、HTML・画像)
@@ -246,6 +249,8 @@ CREATE TABLE blog_post_comments (
 );
 CREATE INDEX blog_post_comments_post ON blog_post_comments (post_id, at);
 CREATE INDEX blog_post_comments_nick ON blog_post_comments (nick_id, at);
+-- コメントの知らせ (P-79b、migrations-posts/0005_notice.sql)。名前ごとに知らせを最後に見た時刻だけ
+CREATE TABLE blog_post_seen (nick_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 ```
 
 ### ⑥-4 作りの分け方 (同時に作れる線)

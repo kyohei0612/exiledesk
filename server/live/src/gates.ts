@@ -127,4 +127,7 @@ export const ROUTES = {
   "/post/comments": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ 1 分", what: "人の記事: コメントの並び (P-73)" },
   "/post/comment": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "commentGapMs", "commentPerDay", "commentPerHourIp", "commentPerPost", "commentMaxChars", "commentMaxBreaks", "commentMaxUrls", "commentRepeatMs"], what: "人の記事: コメントを書く (名前が要る、P-72〜P-74)" },
   "/post/comment-delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 自分のコメントを消す (P-75)" },
+  // コメントの知らせ (P-79b、post/notice.ts)。画面は名前がある人だけ開いた時に 1 回 (前の確かめから 10 分、出した記事の無い名前は 24 時間あける)
+  "/post/notice": { method: "POST", access: "open", write: false, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 自分の記事に付いたコメントの数 (P-79b)" },
+  "/post/notice-seen": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: コメントの知らせを見た (P-79b)" },
 } as const satisfies Record<string, Route>;
