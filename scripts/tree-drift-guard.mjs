@@ -12,7 +12,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { pickRecipes } from "./recipe-pick.mjs";
+import { lightest, pickRecipes } from "./recipe-pick.mjs";
 
 const say = (s) => console.log(`[結果の動き] ${s}`);
 const stop = (s) => { console.error(`[結果の動き] 止めました: ${s}。出しを止めてシミュ部長へ (R-06d)`); process.exit(1); };
@@ -79,7 +79,7 @@ for (const x of rows) {
   say(`${x.name} (${x.boxes} 箱・未設定 ${x.unset}・完成 ${x.finished}・止まり ${x.stuck}・打ち止め ${x.capped}・失敗 ${x.failed}・${x.ms} ms)${why.length ? ` ★ ${why.join("・")}` : ""}`);
   if (why.length) moved.push(`${x.name} (${why.join("・")})`);
 }
-if (!only.length && !broken.length) writeFileSync(join(VDIR, `${version}.json`), JSON.stringify(rows.map(({ ms: _m, ...r }) => r)));
+if (!only.length && !lightest() && !broken.length) writeFileSync(join(VDIR, `${version}.json`), JSON.stringify(rows.map(({ ms: _m, ...r }) => r)));
 const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" });
 appendFileSync(join(DIR, "history.log"), `${stamp} v${version} (前 ${prevV ?? "無し"}) ${rows.length} 本・${sec} 秒・動いた ${moved.length}・落ちた ${broken.length}${moved.length ? ` (${moved.join("・")})` : ""}\n`);
 if (broken.length) stop(`回せない木 ${broken.length} (${broken.slice(0, 5).join("・")})`);

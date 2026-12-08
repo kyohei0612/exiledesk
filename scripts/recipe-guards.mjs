@@ -11,7 +11,7 @@
  *   ただし スイッチの表 2 つ (IGNORE_LINES) は、変わった行が全部「スイッチの名前の行・RELEASED の名前の行・注釈」だけなら数えない
  *   (probe は vitest = 開発版の作りで回るのでスイッチは全部入っている。出しの commit が毎回 RELEASED に 1 行足すたびに回さないため)
  *   node scripts/recipe-guards.mjs                   … 決めて回す (deploy:web の頭)
- *   node scripts/recipe-guards.mjs --force-recipes   … 変わりに関わらず回す (手で回す口)
+ *   node scripts/recipe-guards.mjs --force-recipes   … 変わりに関わらず回す (手で回す口 = 済んだ時の確かめ。R-06c・R-06d は 5 本のうち一番軽い 1 本。--five で 5 本)
  *   node scripts/recipe-guards.mjs --list-files      … 木のコードの一覧を出すだけ (G-66 の指紋の対象)
  *   node scripts/recipe-guards.mjs --dry           … 決めるだけ (回さない)。--since <commit> で前の出しを替え、--until <commit> で作業中でなくその commit までを見る (確かめ用)
  * 決めた 1 行は画面と progress/recipe-guards-run.log に出す。3 本のどれかが落ちたら同じ終わりの番号で終わる (deploy:web が止まる)
@@ -98,13 +98,17 @@ const onlyIgnorable = (f) => {
   return lines.every((l) => l.trim() === "" || re.test(l));
 };
 
+/** 手で回す口 (--force-recipes = 済んだ時の確かめ tree-checks も同じ) は R-06c・R-06d を出しの 5 本のうち一番軽い 1 本だけにする
+ *  (G-66・R-06e、オーナー 12-08「チェックに関しては1本一番軽いの選ぼうかその中で5本」)。出し (deploy:web、--force-recipes 無し) は 5 本。手で 5 本は --five */
+const ONE = args.includes("--force-recipes") && !args.includes("--five");
+
 /** 順に回す (同時にしない: 12-05 に R-06b と R-06d を同時に回したら速さの 1 回目が線を越え (ブリーチの指輪 16.2 秒 > 5 秒)、
  *  測り直しで通っただけ・全体 118 秒で順の見込み約 127 秒とほぼ同じだった。速さの見張りは一人で回す) */
 const run = (list = RUNNERS) => {
   const t0 = Date.now();
   for (const x of list) {
     const t = Date.now();
-    const r = spawnSync(process.execPath, [resolve(ROOT, x.script)], { cwd: ROOT, stdio: "inherit", windowsHide: true });
+    const r = spawnSync(process.execPath, [resolve(ROOT, x.script)], { cwd: ROOT, stdio: "inherit", windowsHide: true, env: { ...process.env, ...(ONE ? { RECIPE_PICK: "lightest" } : {}) } });
     if (r.status !== 0) { say(`${x.rule} ${x.script} が落ちた (終わりの番号 ${r.status}) 止め`); process.exit(r.status ?? 1); }
     say(`${x.rule} 通過 ${Math.round((Date.now() - t) / 1000)} 秒`);
   }
@@ -114,7 +118,7 @@ const run = (list = RUNNERS) => {
 // --list-files: ② の木のコードの一覧だけを 1 行 1 つで出す (G-66 の指紋の対象。scripts/tree-checks.mjs と tree-checks-guard.cjs が読む)
 if (args.includes("--list-files")) { console.log([...(await treeFiles())].sort().join("\n")); process.exit(0); }
 const prev = prevRelease();
-if (args.includes("--force-recipes")) { say("手で回す (--force-recipes)"); run(); process.exit(0); }
+if (args.includes("--force-recipes")) { say(`手で回す (--force-recipes${ONE ? "。R-06c・R-06d は 5 本のうち一番軽い 1 本 = G-66" : "・--five で 5 本"})`); run(); process.exit(0); }
 if (!prev) { say("前の出しの commit が見つからない → 回す"); if (!args.includes("--dry")) run(); process.exit(0); }
 const [files, engine] = await Promise.all([treeFiles(), engineFiles()]);
 const until = args.includes("--until") ? args[args.indexOf("--until") + 1] : null; // 確かめ用: 作業中のファイルでなくその commit までを見る
