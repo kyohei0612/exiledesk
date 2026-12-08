@@ -17,7 +17,6 @@ import { isClashBox } from "./tree-ess-clash"; import { isLowTierNet } from "./t
 const netBox = (b: Parameters<typeof isClashBox>[0]): boolean => isClashBox(b) || isLowTierNet(b);
 import { OUT_END } from "./tree-box-table";
 import { annulBackOn, ownAnnulOut } from "./tree-last-one";
-import { flag } from "../../../web/release-flags"; import { markOf } from "./tree-ele-mark";
 
 const RESTART = "restart";
 /** 作った順 (箱の id は b<番号>、始まりが先) */
@@ -267,28 +266,8 @@ export function liftToShallow(doc: TreeDoc, judge: () => Judge): boolean {
   for (let n = 0; n < 64; n++) {
     const j = judge(), cmp = shallow(doc);
     const hit = Object.values(doc.boxes).map((b) => b.id).sort(cmp).map((id) => [id, shallowOpenOf(doc, id, j)] as const).find((x) => !!x[1]);
-    if (!hit) return keepToBox(doc, j) || changed;
+    if (!hit) return changed;
     liftInto(doc, hit[0], hit[1]!);
-    changed = true;
-  }
-  return changed;
-}
-/**
- * (end D4b、スイッチ liftKeepTo) 手の残したい MOD は、その手の箱の代表の品に付いている物だけ = 合流した人は合流先の箱の ☑ で数える。
- * ↩・まとめ・幹へ移す (D4) で入った人の品にだけある MOD を残したい MOD に持つ手 (移した手・保存の食い違い) から、その MOD を外す (箱を人の ☑ で上書きしない)。
- * オーナー 12-08「合流箱があったら上書きしちゃったらダメだもんね合流した際に」「ツリーがそもそもこれ組むのへたくそ前提だから全然設定が食い違ったところとか平気であるからね」。
- * 前は雷の枝の「雷耐性を残す」カオスが冒涜の火耐性の箱 (17 段目 b141) にあり、雷の枝から来た人だけ雷耐性を残す物に数え、結果の鍵がずれて b170 で止まった (要望 e738844b)。外したら true
- */
-function keepToBox(doc: TreeDoc, j: Judge): boolean {
-  if (!flag("liftKeepTo")) return false;
-  let changed = false;
-  for (const b of Object.values(doc.boxes)) {
-    const k = b.hand?.keep;
-    // 狙いが消えたの箱は、どの狙いが消えたかを見ずに人を受ける (fitsLost)。見本に無い狙いを持つ人も正しく入るので、その残したい MOD は外さない
-    if (!k?.length || b.out === "lost") continue;
-    const held = j.heldAt(b.id, k);
-    if (!held || k.every((a) => held.has(markOf(doc, a)))) continue;
-    b.hand = { ...b.hand!, keep: k.filter((a) => held.has(markOf(doc, a))) };
     changed = true;
   }
   return changed;

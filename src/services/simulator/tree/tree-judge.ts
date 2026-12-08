@@ -20,7 +20,7 @@ import { aimOpts, sampleOf, SINGLE_SEEDS, startGoalAims, targetsOf } from "./tre
 import { goalCut, isWhittleHand, lvClassOf, lvPart, whittleAimed } from "./tree-whittle";
 import { frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type TreeDoc } from "./tree-model";
-import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep"; import { keepHeld } from "./tree-keep-held";
+import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep"; import { keepAtBox, keepHeld } from "./tree-keep-held";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld, placedAims } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
 import { fixedCarryOn, fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
@@ -126,7 +126,7 @@ export function nextAimed(data: PatchData, doc: TreeDoc, prev: ReadonlySet<strin
   if (!b || b.seen) return prev;
   // 消える手 (カオス・パーフェクトエッセンス・骨) の残したい MOD も消去と同じ (S-27d)
   // パーフェクトエッセンスも例外にせず同じ: ☑ しなかった元の MOD は印なし (S-33n3 ①・S-33n5 ①、⑦ R3)
-  const keep = keepHeld(doc, keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null), before && goalsOn(data, doc, before)); // (hand C2b、スイッチ keepHeldMark) 打つ前に付いていた札だけ
+  const keep = keepAtBox(data, doc, keepHeld(doc, keepCut(doc, b) ?? keptAimsOf(data, doc, b.parent ? doc.boxes[b.parent]?.hand : null), before && goalsOn(data, doc, before)), b.parent, (it) => goalsOn(data, doc, it)); // (hand C2b、スイッチ keepHeldMark) 打つ前に付いていた札だけ。(end D4b、liftKeepTo) 合流した人は手の箱の品に合わせる
   // 消去の後も ✦ の印の狙いは残る (消去では消えない。S-28b2: 前は全部消えてよい消去の後に ✦ まで外れに数え、✦ だけの箱がスタートと別の中身になった、木 oWkFcwYX の b8)
   // 残したい MOD を聞く手の後は、候補なのに ☑ しなかった MOD は付け方に関わらず外れ (途中の狙い = エッセンスも。S-27e の基本動作 1 本、11-07。
   // 前はカオス・骨の後だけ途中の狙いを残した = midKept)。候補の外 (お告げで触らない側) は outsideAimed で残る
@@ -356,8 +356,6 @@ export interface Judge {
   playsAt(from: string, to: string): boolean;
   /** 箱どうし: ✦ で固定された狙いの MOD だけが違い、ほかの中身は同じ (スイッチ fracSplit で分けた合流の写し、S-11b) */
   fracOnly(from: string, to: string): boolean;
-  /** 札 aims のうち箱の代表の品に付いている物の印 (完成形の狙いの goalsOn か、札そのものが品に付いている。見本が作れない箱は null)。手を合流先へ移す時の残したい MOD の合わせ (end D4b。完成形の狙いでない耐性を残す消去も残す、r/s0hIXAlm 10 段目) */
-  heldAt(id: string, aims: readonly Aim[]): ReadonlySet<string> | null;
 }
 
 /** 中身を作る途中で止めた印 (judgeMemo の fullUntil) */
@@ -490,7 +488,6 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       return Object.values(doc.boxes).filter((b) => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split && !!setFor(b.id, b.id, m)?.has(keyFor(b.id, k, m)) && lvFits(item, aimed, b.id)).map((b) => b.id).sort(treeOrder(doc));
     },
     aimedOf: (id) => samples(id).map(() => aimedAt(id)),
-    heldAt: (id, aims) => { const f = frameAt(id); if (!f) return null; const g = goalsOn(data, doc, f.item); return new Set(aims.filter((a) => g.has(markOf(doc, a)) || aimHeldOn(data, f.item, heldGoal(a, f.item), { sameText: true })).map((a) => markOf(doc, a))); },
     // 当たるかは外れの式 1 本 (☑ の完成形の狙い・☑ の置き石に当たる = 外れでない。同じ文の別 modId も持っている狙い。置き石も消えたら狙いが消えた = sim-rules-hand F13・G-02)
     holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, [...(doc.memoAims ?? []), ...placedAims(data, doc)].filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
     holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every(() => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))); }); }, // 比べるのは完成形の見本の形 (フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ

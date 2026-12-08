@@ -11,8 +11,6 @@ import { addOut } from "../../../services/simulator/tree/tree-model-ops";
 import { setHand, type Aim, type Hand, type HandKind, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import type { PatchData } from "../../../services/craft-stage/engine";
 import { holdsAimOf, onlyOf } from "./tree-hand-plan";
-import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
-import { flag } from "../../../web/release-flags";
 
 /** ids の箱を上から 1 段ずつ作り直した代表と、at の箱の行き先の無い結果 (ほかの箱は base の代表のまま) */
 function kidsOf(data: PatchData, t: TreeDoc, ids: readonly string[], at: string, base: ReadonlyMap<string, Frame>): ReturnType<typeof frameTree> {
@@ -37,9 +35,6 @@ export function mateNextSig(data: PatchData, d: TreeDoc, base: ReadonlyMap<strin
   let at = id;
   if (pre) { setHand(t, id, { currency: pre, omens: [], catalyst: null, quality: 0 }, "quality"); at = t.boxes[id]!.outs[0]!; }
   setHand(t, at, h, kind, aims, onlyOf(data, d, id, h, pre, aims), undefined, holdsAimOf(d, id));
-  // 残したい MOD はこの箱の代表に付いている物だけ (applyPick の最後の foldAround → keepToBox と同じ、end D4b・スイッチ liftKeepTo)
-  const k = t.boxes[at]!.hand?.keep, held = k?.length && flag("liftKeepTo") && t.boxes[at]!.out !== "lost" ? j.heldAt(id, k) : null;
-  if (k && held && !k.every((a) => held.has(markOf(d, a)))) t.boxes[at]!.hand = { ...t.boxes[at]!.hand!, keep: k.filter((a) => held.has(markOf(d, a))) };
   const ids = pre ? [m.parent, id, at] : [m.parent, id];
   // 行き先の無い結果の箱を足す (applyPick の fillMissOuts)。当たりは足さない
   const seen = new Set<string>();

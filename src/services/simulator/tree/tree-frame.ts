@@ -18,7 +18,7 @@ import { applyHand, sameAimMod } from "./tree-hand-core";
 import { aimsOf, docHeld, holdDocSig, playHand, putCapped, startItemOf } from "./tree-sample";
 import { aimHeldOn } from "./tree-aim";
 import { aimTargetOf } from "./tree-ele-any";
-import { aimCount, blockMarkOf, contentAimsKey, contentOf, keyForBox, nextAimed, startAimed, treeFamilies } from "./tree-judge";
+import { aimCount, blockMarkOf, contentAimsKey, contentOf, keyForBox, nextAimed, startAimed, treeFamilies } from "./tree-judge"; import { FRAMING } from "./tree-keep-held";
 import { docPartOf, itemKeyOf, partNo } from "./tree-sample-key";
 import { isRevealHand, veilPick } from "./tree-veil";
 import { carryFloors, floorKeyOf, goalCut, handWhittleSide, isWhittleHand, lvClassOf, lvPart, rankVariants } from "./tree-whittle";
@@ -244,7 +244,7 @@ const EXAMPLES = new WeakMap<RecipeExample, { start: string; item: StageItem }>(
 
 /** (スイッチ aimsOnce) 配置を作る間は木を書き換えないので、1 回の囲み (holdDocSig、鍵は要る時だけ) の中で作る = 狙いの組・置き石・木の族を箱ごとに作り直さない */
 export function frameTree(data: PatchData, doc: TreeDoc, one?: FrameOne): FrameTree { // one = ids の箱だけを上から 1 段ずつ (ほかは base の代表のまま) 作り、ほかの形の枝は at の箱の分だけ当てる (兄弟への写しの比べ、run E6。木を丸ごと作らない)
-  return holdDocSig(doc, () => frameTreeIn(data, doc, one), true);
+  return holdDocSig(doc, () => { FRAMING.n++; try { return frameTreeIn(data, doc, one); } finally { FRAMING.n--; } }, true); // 作る間は合流先の合わせをしない (tree-keep-held の keepAtBox、end D4b)
 }
 export type FrameOne = { ids: readonly string[]; at: string; base: ReadonlyMap<string, Frame> }; function frameTreeIn(data: PatchData, doc: TreeDoc, one?: FrameOne): FrameTree {
   return withTreeTune(doc, () => {
