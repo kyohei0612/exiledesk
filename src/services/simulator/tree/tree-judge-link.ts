@@ -286,7 +286,7 @@ function keepToBox(doc: TreeDoc, j: Judge): boolean {
     const k = b.hand?.keep;
     // 狙いが消えたの箱は、どの狙いが消えたかを見ずに人を受ける (fitsLost)。見本に無い狙いを持つ人も正しく入るので、その残したい MOD は外さない
     if (!k?.length || b.out === "lost") continue;
-    const held = j.heldAt(b.id);
+    const held = j.heldAt(b.id, k);
     if (!held || k.every((a) => held.has(markOf(doc, a)))) continue;
     b.hand = { ...b.hand!, keep: k.filter((a) => held.has(markOf(doc, a))) };
     changed = true;

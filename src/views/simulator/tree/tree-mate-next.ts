@@ -38,7 +38,7 @@ export function mateNextSig(data: PatchData, d: TreeDoc, base: ReadonlyMap<strin
   if (pre) { setHand(t, id, { currency: pre, omens: [], catalyst: null, quality: 0 }, "quality"); at = t.boxes[id]!.outs[0]!; }
   setHand(t, at, h, kind, aims, onlyOf(data, d, id, h, pre, aims), undefined, holdsAimOf(d, id));
   // 残したい MOD はこの箱の代表に付いている物だけ (applyPick の最後の foldAround → keepToBox と同じ、end D4b・スイッチ liftKeepTo)
-  const k = t.boxes[at]!.hand?.keep, held = k?.length && flag("liftKeepTo") && t.boxes[at]!.out !== "lost" ? j.heldAt(id) : null;
+  const k = t.boxes[at]!.hand?.keep, held = k?.length && flag("liftKeepTo") && t.boxes[at]!.out !== "lost" ? j.heldAt(id, k) : null;
   if (k && held && !k.every((a) => held.has(markOf(d, a)))) t.boxes[at]!.hand = { ...t.boxes[at]!.hand!, keep: k.filter((a) => held.has(markOf(d, a))) };
   const ids = pre ? [m.parent, id, at] : [m.parent, id];
   // 行き先の無い結果の箱を足す (applyPick の fillMissOuts)。当たりは足さない
