@@ -48,8 +48,10 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
 
   /** 書く口 (POST) の中身。HTTP と待ち列 (queue.mjs) の両方がここを通る */
   async function post(path, body) {
-    if (releasing()) throw fail(423, "releasing");
     let m;
+    // 止まった記録の行を手で解決済みにする (Y-119): 手元の記録だけで本番に触れないので出しの最中も通す
+    if ((m = /^\/api\/log\/([^/]+)\/resolve$/.exec(path))) return (await import("./log.mjs")).logResolve(m[1], body.on !== false, fake ? "fake" : "admin", body.why);
+    if (releasing()) throw fail(423, "releasing");
     if (path === "/api/reply") return W.serial(() => W.reply(ctx, body));
     if (path === "/api/reply/resume") return W.serial(() => W.reply(ctx, { ...body, resume: true, kind: body.kind ?? "feedback" }));
     if (path === "/api/hold") return W.hold(ctx, body, await R.feedbackList(src, false));

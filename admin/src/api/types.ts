@@ -95,6 +95,8 @@ export interface LogEntry {
   bookmark?: string | null;
   note?: string;
   doneAt?: string;
+  /** 手で解決済みにした印 (Y-119、手元の記録だけ) */
+  resolved?: { by: string; at: string; why?: string };
 }
 
 export interface DailyFile { name: string; kind: string; at: string; what?: string }

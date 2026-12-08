@@ -14,7 +14,7 @@ import { goPage, PAGE_EN, PAGE_JA, PAGES, qPost, qReq } from "../../stores/conso
 import { counts, swStop } from "../../stores/counts";
 import { isFresh } from "../../stores/live";
 import { nextEmpty, nextTopic, todayTopic, topicFrom, topicName, topicWhen } from "../../stores/topic";
-import { logLabel } from "../console/logfmt";
+import { fixedMap, isOpenStop, logLabel } from "../console/logfmt";
 
 const fb = computed(() => res.feedback.data.value ?? []);
 const hold = computed(() => fb.value.filter((f) => f.hold && !f.reply && !f.done).length);
@@ -22,6 +22,7 @@ const done = computed(() => fb.value.filter((f) => f.reply || f.done).length);
 const box = computed(() => res.box.data.value ?? []);
 const nOk = computed(() => box.value.filter((b) => b.status === "ok").length);
 const logs = computed(() => (res.log.data.value ?? []).slice(0, 7));
+const logFixed = computed(() => fixedMap(res.log.data.value ?? [])); // 直して通過・解決済みの止まりは薄く (Y-119)
 const sw = computed(() => res.sw.data.value);
 const names = computed(() => new Map((sw.value?.currencies ?? []).map((c) => [c.id, c.ja])));
 const swPages = computed(() => { const s = sw.value?.local; return s ? [...(s.daily ? ["デイリー"] : []), ...s.pages.map((p) => (p === "sim" ? "シミュ" : "エミュ"))] : []; });
@@ -61,7 +62,7 @@ const swPages = computed(() => { const s = sw.value?.local; return s ? [...(s.da
         <div v-for="x in qPost.slice(0, 7)" :key="x.id" class="cl"><Tag :tone="x.re_pending ? 'bug' : 'info'" :text="x.re_pending ? '直し' : '新'" /><span class="t">{{ x.title }}</span><span class="m">{{ x.nick }}</span></div>
       </div>
       <div v-else-if="p === 'log'" class="cbody2">
-        <div v-for="l in logs" :key="l.id" class="cl"><span :class="l.state === 'ok' ? 'text-ok' : 'text-err'">{{ l.state === "ok" ? "✓" : "×" }}</span><span class="t">{{ logLabel(l) }}</span><span class="m">{{ fmtShort(l.at) }}</span></div>
+        <div v-for="l in logs" :key="l.id" class="cl"><span :class="l.state === 'ok' ? 'text-ok' : isOpenStop(l, logFixed) ? 'text-err' : 'text-ink-2'" :title="l.state !== 'ok' && !isOpenStop(l, logFixed) ? '片付いた止まり (直して通過・解決済み)' : undefined">{{ l.state === "ok" ? "✓" : "×" }}</span><span class="t">{{ logLabel(l) }}</span><span class="m">{{ fmtShort(l.at) }}</span></div>
       </div>
       <div v-else class="cbody2">
         <div class="cmeta">ページ <b>{{ swStop?.pages ?? "—" }}</b> · カレンシー <b>{{ swStop?.cards ?? "—" }}</b>

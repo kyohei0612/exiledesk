@@ -1,13 +1,14 @@
 /** 入口のカードと上のタブで同じ数 (待ちの数・新着の数・止めている数)。見張り (live.ts) で読み直すたびに動く */
 import { computed } from "vue";
 import { res } from "./app";
+import { fixedMap, isOpenStop } from "../components/console/logfmt";
 import { qBox, qPost, qReq, type Page } from "./console";
 import { fresh, freshIn } from "./live";
 import { nextTopic, tuneLock } from "./topic";
 
 export interface Count { n: number | null; fresh: number; warn?: boolean; label: string }
 
-const stopped = computed(() => (res.log.data.value ?? []).filter((l) => l.state !== "ok").length);
+const stopped = computed(() => { const all = res.log.data.value ?? []; const fx = fixedMap(all); return all.filter((l) => isOpenStop(l, fx)).length; }); // 直して通過・解決済みは数えない (Y-119)
 export const swStop = computed(() => {
   const s = res.sw.data.value?.local;
   return s ? { pages: (s.daily ? 1 : 0) + s.pages.length, cards: s.cards.length } : null;

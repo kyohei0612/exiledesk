@@ -82,6 +82,8 @@ export function fakePosts(): PostFull[] {
 export function fakeLog(): LogEntry[] {
   return [
     { id: "lg1", at: ago(30), state: "ok", by: "admin", kind: "reply", what: "要望 fake00a1 に返事を置いた", target: "KV fbr:fake00a1", before: null, after: { text: "v0.1.875 で直しました。", en: "Fixed in v0.1.875." } },
+    { id: "lg5", at: ago(60), state: "ok", by: "admin", kind: "topic", what: "次のお題の細かい設定 (段・聖別・品質)", target: "daily_topics:dfake-next", before: { aims: [{ modId: "fakeMod", tier: 1 }] }, after: { aims: [{ modId: "fakeMod", tier: 2 }] } },
+    { id: "lg6", at: ago(75), state: "fail", by: "admin", kind: "topic", what: "次のお題の細かい設定 (段・聖別・品質)", target: "daily_topics:dfake-next", before: { aims: [{ modId: "fakeMod", tier: 1 }] }, after: { aims: [{ modId: "fakeMod", tier: 3 }] }, note: "お題を変えられなかった: 直す口 (--tune): 控えから戻して止める — fakeMod に T3 が無い (見本の籠手、アイテムレベル 82)" },
     { id: "lg2", at: ago(90), state: "ok", by: "admin", kind: "box", what: "箱 fakebox7e を落とした", target: "D1 daily_box fakebox7e", before: { status: "wait", why: "" }, after: { status: "no", why: "狙いの MOD がこのベースに付かない" }, bookmark: "000001a2-0000" },
     { id: "lg3", at: ago(1600), state: "fail", by: "script", kind: "reply", what: "要望 fake00b2 に返事を置いた", target: "KV fbr:fake00b2", before: null, after: { text: "v0.1.873 で直しました。" }, note: "signal の出しで止まった (wrangler 1)" },
     { id: "lg4", at: ago(1700), state: "ok", by: "admin", kind: "post", what: "記事 p-70d を隠した", target: "D1 blog_posts p-70d", before: { status: "pending" }, after: { status: "hidden", why: "宣伝だけ" } },

@@ -282,6 +282,13 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     addLog("post", `記事 ${x.id} を ${act}`, `D1 blog_posts ${x.id}`, before, { status: x.status, why: x.why });
     return ok({ ok: true });
   }
+  const rm = p.match(/^\/api\/log\/([^/]+)\/resolve$/); // 手で解決済み (Y-119)
+  if (rm) {
+    const x = db.log.find((y) => y.id === rm[1]); if (!x) return err(404, "その記録はありません");
+    if (x.state === "ok") return err(409, "済みの行は解決済みにしない");
+    x.resolved = b.on === false ? undefined : { by: "fake", at: new Date().toISOString(), why: String(b.why ?? "") };
+    return ok({ ok: true, id: x.id, resolved: x.resolved ?? null });
+  }
   const um = p.match(/^\/api\/log\/([^/]+)\/undo$/);
   if (um) {
     const x = db.log.find((y) => y.id === um[1]); if (!x) return err(404, "その記録はありません");
