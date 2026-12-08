@@ -10,6 +10,7 @@ import { dailyPage, type DailyView } from "../../state/web-page";
 import { DAILY_BUILT, rankRecipeOf, viewPost } from "./daily-api";
 import type { Course } from "./daily-course";
 import { fillBothAims } from "./daily-both-aims";
+import { flag } from "../../web/release-flags";
 
 /**
  * デイリーのページに戻った時、URL の #recipe= を外す (D-50b)。上の openRankRecipe は木を開くために一覧の履歴に #recipe= を置くので、
@@ -37,8 +38,12 @@ async function openRankRecipe(id: string, name: string, day: string, course?: Co
   const code = await packJson({ v: 2, n: `${name} (${day})`, t });
   // #recipe= は一覧を閉じる前に置く (閉じると木のページが開き、開き直し resumeTree が #recipe= を見て前のレシピを戻さない。
   // 後に置くと、前に開いた昨日のレシピで今日のレシピが上書きされた、11-14 オーナーのスマホ。URL の書き直し urlFor は # を残す)
-  history.replaceState(null, "", `${location.pathname}${location.search}#recipe=${code}`);
-  closeDailyPage();
+  // (dailyBackSave、オーナー 12-09「修正しようか」) 履歴の番号 (history.state の edIdx) を残し、一覧は先に閉じない。
+  // 前は state を null にし、一覧を閉じて (クラフト台の履歴が 1 つ積まれる) から木を開いたので、木からの戻るの窓で「保存せず進む」を選ぶとクラフト台へ落ちた。
+  // 木を開く openTreePage がデイリーを閉じるのと木を開くのを一度にするので、戻るは 木 → 開いた元のデイリーの画面
+  const back = flag("dailyBackSave");
+  history.replaceState(back ? history.state : null, "", `${location.pathname}${location.search}#recipe=${code}`);
+  if (!back) closeDailyPage();
   openSharedRecipe();
   return true;
 }
@@ -50,6 +55,17 @@ async function openRankRecipe(id: string, name: string, day: string, course?: Co
 export function goDaily(to: DailyView): void {
   openDailyPage(to);
   void nextTick(() => { const d = dailyPage.value; if (d && d.view === to.view && (d.q ?? null) === (to.q ?? null)) window.scrollTo(0, 0); });
+}
+
+/**
+ * 諦めた後にその日の順位の表へ移る (D-37b2、スイッチ dailyGiveRank、オーナー 12-09「普通にレシピ見たい人いるから諦めてランキング表示ボタン作ってくれ」)。
+ * お題のページ (頭から出す D-15b) へ移り、描けたら順位の表の頭まで送る。もうお題のページなら移らずに送るだけ
+ */
+export function goRank(id: string): void {
+  const d = dailyPage.value;
+  if (!(d && d.view === "detail" && d.q === id)) goDaily({ view: "detail", q: id });
+  // goDaily の頭へ送る (nextTick) の後で送る。表は描くのに 1 拍かかるので次の描きの後
+  void nextTick(() => requestAnimationFrame(() => document.querySelector("[data-daily-rank]")?.scrollIntoView({ block: "start" })));
 }
 
 /**
