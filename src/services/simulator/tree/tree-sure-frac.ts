@@ -17,17 +17,15 @@ import { tr } from "../../../i18n/lang";
  * この木のフラクチャーが確定か = ベースから (フラクチャー済みから始めない) で ✦ の印がある木 (✦ の数は問わない。2 つ以上で自動で白ベースからになった木も、✦ のどれか 1 つが固定)。
  * S-43a、オーナー 11-15「フラクチャー固定設定なのに失敗が枠出る」・11-23「フラクチャー失敗はツリーには出さない約束のはず」
  */
-/** 手がフラクチャーのオーブか (手の効き目はエンジンの鍵の読み effectOf) */
-export const fracHand = (h: Hand | null | undefined): boolean => !!h && effectOf(h.currency) === "fracture";
 export const sureFracDoc = (doc: TreeDoc): boolean => !startsFractured(doc) && fractureMarks(doc).length > 0;
 /** この木のこの手が確定フラクチャーか (確定の木のフラクチャーの手) */
 export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
-  fracHand(h) && (sureFracDoc(doc) || noMarkFrac(doc, h));
+  !!h && effectOf(h.currency) === "fracture" && (sureFracDoc(doc) || noMarkFrac(doc, h));
 /**
  * (S-41b、スイッチ startShape) 印の無い木の乱数のフラクチャーも外れの箱を出さず、狙い MOD が固定された結果だけ・使う物は fracturePoolOf 回分 (確定フラクチャーと同じ 1 つの決まり)。
  * 印の木と違い、狙いごとの箱は分けたまま (☑ ありは ☑ の箱、狙い無しは固定されうる完成の狙いごとの箱)
  */
-export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => fracHand(h) && !fractureMarks(doc).length;
+export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => !!h && effectOf(h.currency) === "fracture" && !fractureMarks(doc).length;
 /**
  * 印の無い木のフラクチャーで起こりうる結果が 0 (☑ の MOD が固定されえない・狙い無しで固定されうる MOD も外れも無い) = 手の窓で断る訳 (sim-rules-hand H13、12-03 朝)。
  * only = 起こりうる結果の一覧 (possibleOutsOf。当たり 0 の時は null)。置けると null
