@@ -1,0 +1,60 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_d5eee4cb6792d5c7c396.wav",
+   "sec": 3.957,
+   "spoken": "フラクチャーの「ほねのかべ」、1.0では使えなくなるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_6bcce31cc23ae4342b15.wav",
+   "sec": 2.656,
+   "spoken": "1.0より前のほねのかべから見ていくわね。"
+  }
+ ],
+ "s-02-wall": [
+  {
+   "wav": "cache/voice/metan_135c40a09cbe7f08a3f3.wav",
+   "sec": 8.032,
+   "spoken": "外れの1つの代わりに、骨、つまりがっこつやろっこつみたいなぼうとくのカレンシーで、ぼうとくのモッドを付けておくの。はつげんはさせないでね。"
+  },
+  {
+   "wav": "cache/voice/metan_c82da6026ef4f849692c.wav",
+   "sec": 3.04,
+   "spoken": "でもぼうとくのモッドは、フラクチャーでは固定されないの。"
+  },
+  {
+   "wav": "cache/voice/metan_4a8abed8693fced329af.wav",
+   "sec": 4.789,
+   "spoken": "だから選ばれるのは残りの3つ。狙いが固定される確率は3ぶんの1に上がるわ。"
+  }
+ ],
+ "s-03-v10": [
+  {
+   "wav": "cache/voice/metan_e8615ae273bdf53e420e.wav",
+   "sec": 5.856,
+   "spoken": "ところが1.0では、フラクチャーオーブの条件が「フラクチャーできるモッドが4つ以上」に変わるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_95cf6ed5fd327151eb85.wav",
+   "sec": 2.059,
+   "spoken": "ぼうとくはフラクチャーできないから…。"
+  },
+  {
+   "wav": "cache/voice/metan_858c84c576319c519ae0.wav",
+   "sec": 5.056,
+   "spoken": "数に入らない。この形だと3つしか無いから、フラクチャーオーブそのものが使えないわ。"
+  }
+ ],
+ "s-04-alt": [
+  {
+   "wav": "cache/voice/metan_8380de42fe4c6f5616b7.wav",
+   "sec": 5.728,
+   "spoken": "4つ目はこうきなオーブで普通のモッドを足すの。確率は4ぶんの1に戻るけど、ちゃんと打てるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_70a2d35d8000b68c5ae8.wav",
+   "sec": 3.989,
+   "spoken": "ほかのこネタが1.0で使えるかは、本編で解説しているのだ！"
+  }
+ ]
+}

@@ -1,14 +1,14 @@
 {
  "0-01-title": [
   {
-   "wav": "cache/voice/zundamon_f60aba7ad4a8b914ea73.wav",
-   "sec": 1.899,
-   "spoken": "ついに1.0が始まったのだ！"
+   "wav": "cache/voice/zundamon_05faa8eb4afabd72a290.wav",
+   "sec": 3.307,
+   "spoken": "1.0で、クラフトの決まりがあちこち変わるのだ！"
   },
   {
-   "wav": "cache/voice/zundamon_499e078a970214280733.wav",
-   "sec": 4.139,
-   "spoken": "今使ってるクラフトのこネタ、1.0でもそのまま使えるのだ？"
+   "wav": "cache/voice/zundamon_056aff56a7f329d16f31.wav",
+   "sec": 4.075,
+   "spoken": "これまでのクラフトのこネタ、1.0でもそのまま使えるのだ？"
   },
   {
    "wav": "cache/voice/metan_46e10d37c57cc1a1d3f5.wav",
@@ -74,9 +74,9 @@
    "spoken": "それも含めて、今回は防具やアクセサリーでよく使うこネタを9個、1つずつ「そのまま使える」「癖がある」「使えない」を付けて紹介するわ。"
   },
   {
-   "wav": "cache/voice/zundamon_ca34a3959d49548a32cb.wav",
-   "sec": 3.136,
-   "spoken": "1.0で作る前に、ちゃんと知っておきたいのだ！"
+   "wav": "cache/voice/zundamon_c80750882f809348e37a.wav",
+   "sec": 3.531,
+   "spoken": "1.0で作る時のために、ちゃんと知っておきたいのだ！"
   },
   {
    "wav": "cache/voice/metan_2588d94bc1021984f560.wav",
@@ -260,9 +260,9 @@
    "spoken": "どっちの道が安いかは、その時のそうばで変わる。だから安い方を自分で選べばいいの。"
   },
   {
-   "wav": "cache/voice/metan_bf7166a156ea5bebe930.wav",
-   "sec": 4.224,
-   "spoken": "今のリーグでは、やり直し1回でかみのオーブ10個ほど浮いたこともあったわ。"
+   "wav": "cache/voice/metan_be3a12b2bbe6478e3eca.wav",
+   "sec": 5.045,
+   "spoken": "1.0より前のリーグでは、やり直し1回でかみのオーブ10個ほど浮いたこともあったわ。"
   },
   {
    "wav": "cache/voice/zundamon_08716ee0acb25f8bffcb.wav",
@@ -456,9 +456,9 @@
    "spoken": "その「消えない」が効いてくるのが、次のこネタ。"
   },
   {
-   "wav": "cache/voice/metan_370a390cd042ab86d580.wav",
-   "sec": 5.195,
-   "spoken": "今は、品質を上げた後にブリーチのエッセンスのモッドを消しても、品質はそのまま残るの。"
+   "wav": "cache/voice/metan_ae371567be8d55f0e087.wav",
+   "sec": 6.048,
+   "spoken": "1.0より前は、品質を上げた後にブリーチのエッセンスのモッドを消しても、品質はそのまま残るの。"
   },
   {
    "wav": "cache/voice/zundamon_e93931fee9429bfd6233.wav",
@@ -541,9 +541,9 @@
  ],
  "4-02-now": [
   {
-   "wav": "cache/voice/metan_e6feb069aec9fa6edb9d.wav",
-   "sec": 4.491,
-   "spoken": "今のフラックスは、付いている耐性を全部まとめて、その属性に変えるの。"
+   "wav": "cache/voice/metan_c19c56f8c9d95dfb419b.wav",
+   "sec": 5.301,
+   "spoken": "1.0より前のフラックスは、付いている耐性を全部まとめて、その属性に変えるの。"
   },
   {
    "wav": "cache/voice/zundamon_a7530f67d70aface3bf4.wav",
@@ -568,9 +568,9 @@
    "spoken": "まとめて変えられないし、冷気耐性を2つにもできないのだ…。"
   },
   {
-   "wav": "cache/voice/metan_0df44a681dc70262b379.wav",
-   "sec": 3.552,
-   "spoken": "細かい選ばれ方は、実装されたら色々試してみる予定よ。"
+   "wav": "cache/voice/metan_78d192c2a20d157ef9a0.wav",
+   "sec": 3.115,
+   "spoken": "細かい選ばれ方は、実際に打って確かめてみてね。"
   }
  ],
  "4-04-alt": [

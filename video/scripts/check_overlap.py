@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import importlib
+import os
 import re
 import sys
 from pathlib import Path
@@ -28,6 +29,7 @@ STEP = 0.2  # 止める間隔 (秒)
 MARGIN = 8  # 箱を広げる幅 (px)
 VIS = 0.15  # これより薄い物は数えない
 SUB_Y, FACE_X, FACE_Y = 880, 340, 840  # 字幕の帯と左下の顔 (anim_lib の決まり)
+VW, VH = 1920, 1080  # 画面の大きさ (--short = 縦 1080x1920)
 EDGE = 40  # 画面の枠 (inset 22px + 縁) より内に収める
 EMPTY_S = 2.0  # 見出しだけの画面がこの秒より長いと出す
 EDGE_REST = 3  # 端にかかったまま 3 コマ (0.6 秒) 以上いたら出す
@@ -37,7 +39,7 @@ _JS = r"""
 () => {
  const vis = e => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) {
    const s = getComputedStyle(n); if (s.display === 'none' || s.visibility === 'hidden') return 0; o *= +s.opacity; } return o; };
- const parts = [...document.body.children].filter(e => e.dataset && e.dataset.fx !== undefined);
+ const parts = [...document.querySelectorAll('[data-fx]')].filter(e => !e.parentElement.closest('[data-fx]'));  // ショートは箱 (Z) で包むので body の直下に限らない
  return parts.map((p, i) => {
   const boxes = [];
   const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
@@ -91,7 +93,7 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
         for p in parts:
             for b in p["boxes"]:
                 if b[2] - b[0] < 1600 and (
-                    b[0] < EDGE or b[1] < EDGE or b[2] > 1920 - EDGE
+                    b[0] < EDGE or b[1] < EDGE or b[2] > VW - EDGE
                 ):  # 画面いっぱいの背景は外す
                     found.setdefault((p["name"], "画面の端 (枠)", "端"), []).append(t)
                     break
@@ -154,8 +156,16 @@ def main() -> int:
     args = sys.argv[1:]
     out = None
     if "--out" in args:
-        out = Path(args[args.index("--out") + 1])
-        args = [a for a in args if a not in ("--out", str(out))]
+        i = args.index("--out")
+        out = Path(args[i + 1])
+        args = args[:i] + args[i + 2 :]  # 場所の書き方 (/ と \) が変わっても残らないよう、番号で外す
+    if (
+        "--short" in args
+    ):  # ショート: 絵は y 1440 まで (下は字幕と 2 人、anim_lib / compose.py の置き場)。顔の場所は字幕の下なので帯と同じ
+        global SUB_Y, FACE_X, FACE_Y, VW, VH
+        args = [a for a in args if a != "--short"]
+        os.environ["V683_SHORT"] = "1"
+        SUB_Y, FACE_X, FACE_Y, VW, VH = 1440, 0, 1440, 1080, 1920
     here = Path(args[0]).resolve()
     sys.path.insert(0, str(here))
     pre = args[1:]
@@ -163,15 +173,20 @@ def main() -> int:
     from playwright.sync_api import sync_playwright  # noqa: PLC0415
 
     slides: list[Any] = []
-    for n in range(10):
-        if (here / f"slides_{n}.py").exists():
-            slides += importlib.import_module(f"slides_{n}").SLIDES
+    names = (
+        ["slides_short"]
+        if os.environ.get("V683_SHORT") == "1"
+        else [f"slides_{n}" for n in range(10)]
+    )
+    for name in names:
+        if (here / f"{name}.py").exists():
+            slides += importlib.import_module(name).SLIDES
     rows: list[str] = terms(slides, slide_html)
     slides = [s for s in slides if not pre or any(s.id.startswith(p) for p in pre)]
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")
         for sl in slides:  # 絵ごとに新しいページ (前の絵の動きが残らないよう)
-            page = br.new_page(viewport={"width": 1920, "height": 1080})
+            page = br.new_page(viewport={"width": VW, "height": VH})
             rows += check(sl, slide_html(sl), page)
             page.close()
         br.close()

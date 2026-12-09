@@ -26,7 +26,7 @@ def big(text: str, x: int, y: int, w: int = 760, size: int = 46, **kw) -> str:
 
 S4_DOOR = Slide("4-01-door", "", "", SC[0:1], chdoor("4", "フラックス", "耐性の小ネタ", [COLD, FIRE, LIGHTN, VOID], RED))
 
-S4_NOW = S("4-02-now", "今のフラックスは<em>全部まとめて</em>", 2, 4, lambda w: [
+S4_NOW = S("4-02-now", "1.0 より前のフラックスは<em>全部まとめて</em>", 2, 4, lambda w: [
     kcard("指輪 (レア)", [srow([(F_, "w", None, 0), (C_, "w", 0, w(0, "その属性", 0.0))]),
                         srow([(L_, "w", None, 0), (C_, "w", 0, w(0, "その属性", 0.3))]), mod("MOD A", "m")], Y, icon=RING, L=0, o=0.2, fx="left"),
     ic(COLD, 150, RX + 20, 260, L=0, o=w(0, "全部まとめて", -0.3), fx="pop"),
@@ -49,7 +49,7 @@ S4_V10 = S("4-03-v10", "1.0 では<em>1 つだけ</em>", 5, 7, lambda w: [
     P('<div class=serif style="font-size:120px;font-weight:900;color:#e03a2a;line-height:1">✕</div>', RX + 20, 560,
       L=0, o=w(0, "2 つは作れなく", -0.2), fx="pop", ok="アイコンに打つ ✕", se="miss"),
     big("同じ属性の耐性は<br><b>2 つにできない</b>", RX + 170, 560, 600, size=42, L=0, o=w(0, "2 つは作れなく", 0.0), fx="fade"),
-    tag("1.0 で確かめる", RX + 420, 270, bg="#4a6a9a", fg="#fff", L=2, o=w(2, "実装されたら", -0.2), fx="pop")])
+    tag("1.0 で確かめる", RX + 420, 270, bg="#4a6a9a", fg="#fff", L=2, o=w(2, "実際に打って", -0.2), fx="pop")])
 
 S4_ALT = S("4-04-alt", "1.0 での代わり", 8, 9, lambda w: [
     big("欲しい属性の耐性を<br><b>最初から狙う</b>", 200, 300, 1500, size=60, L=0, o=w(0, "最初から", -0.3), fx="fade"),
