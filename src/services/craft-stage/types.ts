@@ -32,6 +32,8 @@ export interface StageMod {
   /** MOD のタグ (データの mod.tags。カタリストで伸びるか・&tags=1 の札。要望 ㉔、2026-10-02) */
   tags?: string[];
   fractured?: boolean;
+  /** 1.0 の印 (フォージマーク・ブラッドマーク) で固定になった MOD (E-43。fractured も立つ。1 品の数は E-43a の markMaxPerItem) */
+  mark?: "forgemark" | "bloodmark";
   desecrated?: boolean;
   /** 特殊 MOD のルーン (コルの狩りなど) の MOD = そのルーンの id。重みは公開データに無く仮定 (要望 ㉙) */
   rune?: string;
