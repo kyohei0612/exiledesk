@@ -14,12 +14,15 @@ import { forgeHeldKey, forgeKey, forgePending, forgeReforge, forgeShown, forgeWh
 import { craftStage, iconOf, nameOf } from "../../state/craft-stage";
 import { markKey } from "../../services/craft-stage/apply-mark";
 import { markWord } from "./use-forge-rows";
+import vaultArt from "./reforge-vault.webp";
 
 /** 紋章の中の絵: 持っている素材、無ければ待っている印の素材 */
 const emblem = computed((): string | null => {
   const k = forgeHeldKey.value ?? (forgePending.value[0]?.markBy ? markKey(forgePending.value[0].markBy) : null);
   return k ? iconOf(k) || null : null;
 });
+// 作業台は付けた時に初めて出る (M-18c) ので、持った時に地の絵を先に読んでおく (付けた瞬間に絵を読み込んで遅れないように)
+watch(forgeHeldKey, (k) => { if (k) new Image().src = vaultArt; });
 /** 印が増減するたびに光を走らせる (発現の欄と同じ) */
 const wave = ref(0);
 watch(() => forgePending.value.length, () => { wave.value++; });
@@ -46,7 +49,8 @@ const RIVETS = [0, 45, 90, 135, 180, 225, 270, 315];
     </span>
     <span :key="`sweep-${wave}`" class="vault-sweep pointer-events-none absolute inset-0" aria-hidden="true" />
     <p class="vault-title mb-1.5 text-center font-display text-[12px] tracking-wider">{{ tr("リフォージの作業台 — 印の MOD を固定する", "Reforging Bench — fracture the marked modifiers") }}</p>
-    <p v-if="forgeHeldKey" class="vault-sub mb-1.5 text-center text-[11px]">{{ nameOf(forgeHeldKey) }} · {{ forgeKey ? tr("アイテムの MOD を押して印 (もう一度で外す)", "Click a mod on the item to mark it (again to unmark)") : tr("アイテムに付けて MOD を選ぶ", "Apply to the item, then choose a modifier") }}</p>
+    <!-- 付けた状態の時だけの案内 (持っただけでは作業台を出さないので「持っている間」の文は消した、オーナー 12-09) -->
+    <p v-if="forgeKey" class="vault-sub mb-1.5 text-center text-[11px]">{{ nameOf(forgeKey) }} · {{ tr("アイテムの MOD を押して印 (もう一度で外す)", "Click a mod on the item to mark it (again to unmark)") }}</p>
     <div :key="`list-${wave}`" class="space-y-1">
       <p
         v-for="(m, i) in forgePending"
@@ -59,7 +63,7 @@ const RIVETS = [0, 45, 90, 135, 180, 225, 270, 315];
         <span class="vault-text min-w-0 flex-1">{{ modText(m) }}</span>
         <span class="vault-mark shrink-0 px-1.5 text-[9px] tracking-wider">{{ markWord(m) }}</span>
       </p>
-      <p v-if="!forgePending.length" class="vault-empty rounded border px-2 py-2 text-center text-[12px]">{{ tr("素材をアイテムに付けて MOD を選ぶと印が付く", "Apply the material to the item and choose a modifier to mark it") }}</p>
+      <p v-if="!forgePending.length" class="vault-empty rounded border px-2 py-2 text-center text-[12px]">{{ tr("印の付いた MOD はまだ無い", "No marked modifiers yet") }}</p>
     </div>
     <p v-if="forgeWhy && forgePending.length" data-reforge-why class="mt-1.5 text-center text-[11px] font-bold text-[#8a1c14]">{{ forgeWhy }}</p>
     <div class="mt-1.5 flex items-center justify-center">

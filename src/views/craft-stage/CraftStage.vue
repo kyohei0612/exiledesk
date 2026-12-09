@@ -126,6 +126,14 @@ function onForgeEsc(e: KeyboardEvent): void {
   e.preventDefault();
   e.stopPropagation();
 }
+/** M-18b 付けた状態でもう一度カードを押す (MOD の行・ボタン以外) と付けた状態だけやめる (オーナー 12-09「キャンセルももっかい押したらキャンセルしたい」)。
+ * 先に (capture で) 見るので、付けた同じ押しではやめない (付けるのはカードの @use = 泡で後)。やめたらカードへは届けない:
+ * 本物の押しは間に描き直しが入り、カードが「持っている」に戻って @use でまた付けていた (12-09 確かめ) */
+function onWellClick(e: MouseEvent): void {
+  if (!forgeKey.value || (e.target as HTMLElement | null)?.closest("[data-card-mod], [data-fracture-head], button, input, select, a[href]")) return;
+  forgeDisarm();
+  e.stopPropagation();
+}
 onMounted(() => { window.addEventListener("mousemove", onMove); window.addEventListener("keydown", onKey); window.addEventListener("keydown", onForgeEsc, true); });
 onBeforeUnmount(() => { window.removeEventListener("mousemove", onMove); window.removeEventListener("keydown", onKey); window.removeEventListener("keydown", onForgeEsc, true); s.hold(null); });
 /** M-10 押して持つ: 同じ物をもう一度で離す・別の物で持ち替え */
@@ -309,7 +317,7 @@ function pickMode(m: typeof s.mode.value): void {
         <div v-else-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-6 flex w-full max-w-[480px] justify-end empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /></div>
         <!-- 聖別の数値を決める帯 (聖別したアイテムだけ、品質の帯の下。2026-10-20) -->
         <!-- スマホはカードそのものを上に貼る (下へ送っても打っている物が見える。前の文字だけの要約の帯の代わり、オーナー 11-10「今打ってるアイテムカードから固定に」) -->
-        <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls, forgeKey ? 'forge-hold' : '']" :style="fx ? { '--fx': fx.color } : undefined">
+        <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls, forgeKey ? 'forge-hold' : '']" :style="fx ? { '--fx': fx.color } : undefined" @click.capture="onWellClick">
         <!-- M-11 持ったままカードを押すと打つ (@use、打てない時は理由 = M-41)・M-48 シミュの札は出さない -->
         <!-- M-18b 素材を持って選ぶ間: ゲームの「Select the modifier you wish to replace」の 1 行 (城の白い石の札) -->
         <p v-if="forgeKey" data-forge-select class="forge-select">{{ tr('置き換える MOD を選んでください', 'Select the modifier you wish to replace') }}</p>
@@ -418,13 +426,17 @@ function pickMode(m: typeof s.mode.value): void {
 [data-stage-well] :deep([data-row-tag-name][title^="Forgemarked"]), [data-stage-well] :deep([data-row-tag-name][title^="Bloodmarked"]) {
   color: #e8def5; font-variant: small-caps; letter-spacing: 0.06em; text-shadow: 0 0 6px rgba(255, 80, 70, 0.55);
 }
-/* M-18b 素材を持って選ぶ間: カードの枠は城の白い石の淡い光、上に「選んでください」の札 (白い石・銀の縁・斜めの字) */
+/* M-18b 素材を持って選ぶ間: カードの枠は城の白い石の淡い光、上に「選んでください」の札 (白い石・銀の縁・斜めの字)。
+   札はカードの上に浮かせる (absolute)。前は流れの中に置いていて、付けた瞬間・やめた瞬間にカードと下の物が 31〜34px 跳ねた (オーナー 12-09「付けた時めっちゃカクつく」) */
 .forge-hold { border-radius: 6px; box-shadow: 0 0 0 2px rgba(236, 230, 214, 0.75), 0 0 22px rgba(240, 232, 210, 0.35); }
 .forge-select {
-  margin: 0 auto 6px; max-width: 480px; padding: 5px 12px; text-align: center; font-style: italic; font-size: 13px; letter-spacing: 0.02em; color: #2b2a2e;
+  position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 40; transform: translateX(-50%); white-space: nowrap;
+  margin: 0; max-width: 480px; padding: 5px 12px; text-align: center; font-style: italic; font-size: 13px; letter-spacing: 0.02em; color: #2b2a2e;
   border: 1px solid #f3efe4; border-radius: 3px;
   background: linear-gradient(180deg, #f4f1ea 0%, #d9d4c8 55%, #bdb7a9 100%);
   box-shadow: 0 0 0 1px rgba(80, 74, 62, 0.8), 0 0 14px rgba(240, 232, 210, 0.35), inset 0 1px 0 #fff;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
+/* スマホはカードが上に貼り付く (M-72b) ので、上に浮かせると画面の外に出る。カードの題の帯の上に重ねる */
+@media (max-width: 767px) { .forge-select { top: 8px; bottom: auto; } }
 </style>

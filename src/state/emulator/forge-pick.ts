@@ -7,7 +7,7 @@
  * 順 (オーナー 12-09「カレンシー付けたらリフォージを選んでくださいとかの方が動きとしてはいいかな　いま持った瞬間選べみたいなかんじだからな」):
  * 素材を持つ (普通の持つ手) → アイテムのカードを押す = 「付けた状態」(画面だけ、手は打たない) → MOD を押すと印の手 1 手 → 付けた状態は終わる。
  */
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { craftStage as s } from "../craft-stage";
 import { isMark, markBlock, markTargets, pendingMarks, reforgeBlock, REFORGE } from "../../services/craft-stage/apply-mark";
 import type { StageMod } from "../../services/craft-stage/engine";
@@ -21,6 +21,8 @@ export const forgeHeldKey = computed((): string | null => {
 });
 /** 付けた時の素材と品 (画面だけの状態)。持ち替え・品が替わる (印を付けた / 外した・1 手戻す・別の品) と自然に外れる */
 const armed = shallowRef<{ key: string; item: object } | null>(null);
+// 持ち替え・離す・品が替わる (印・1 手戻す・別の品) で付けた状態を捨てる。残すと、離して同じ素材を持ち直した時や 1 手戻して前の品に戻った時に付けた状態が生き返った
+watch([() => s.held.value, () => s.item.value], () => { armed.value = null; });
 /** 素材をアイテムに付けた状態 (= カードの MOD を押して印を付ける状態) の素材の鍵。付けていなければ null */
 export const forgeKey = computed((): string | null => {
   const a = armed.value, k = forgeHeldKey.value;
@@ -33,7 +35,7 @@ export function forgeAttach(): boolean {
   armed.value = { key: k, item: it };
   return true;
 }
-/** 付けた状態をやめる (何も減らない)。やめたら true */
+/** 付けた状態をやめる (何も減らない、素材は持ったまま)。Esc・カードの外・付けた後にもう一度カードを押す (オーナー 12-09「キャンセルももっかい押したらキャンセルしたい」)。やめたら true */
 export function forgeDisarm(): boolean {
   if (!forgeKey.value) return false;
   armed.value = null;
@@ -64,8 +66,8 @@ export function forgeToggle(m: StageMod): string | null {
   return null;
 }
 
-/** 「リフォージ」の欄を出すか (素材を持って使える時・品に印が待っている時) */
-export const forgeShown = computed(() => !!forgeHeldKey.value || forgePending.value.length > 0);
+/** 「リフォージ」の欄を出すか (素材をアイテムに付けた時・品に印が待っている時。持っただけでは出さない = オーナー 12-09「持った瞬間したのリフォージを表示するのではなく付けてから」) */
+export const forgeShown = computed(() => !!forgeKey.value || forgePending.value.length > 0);
 /** 「リフォージ」が押せない理由 (エンジンの reforgeBlock、null = 押せる) */
 export const forgeWhy = computed((): string | null => (s.item.value ? reforgeBlock(s.item.value) : null));
 /** リフォージ: 印の MOD を全部固定にする手 (REFORGE) を普通の打つ手で */
