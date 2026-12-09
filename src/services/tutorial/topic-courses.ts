@@ -217,7 +217,7 @@ export const TOPIC_COURSES: TopicCourse[] = [
       ], ["alchemy"])), base: "Wide Belt" },
       { ...ALWAYS(H("ess:the Breach:perfect", ["特殊: ブリーチ (指輪・アミュレット)", "Special: Breach (rings, amulets)"], [
         ["ブリーチのエッセンスは、黄色 (レア) の指輪・アミュレットにだけ使える。ここでは金の指輪で試す", "Essence of the Breach works on yellow (Rare) rings and amulets only; here we use a Gold Ring"],
-        ["プレフィックスに「品質の最大値 +20%」が必ず付く。カタリストで品質を 40% まで上げられる", "Always adds the prefix “+20% to Maximum Quality”, so catalysts can take quality to 40%"],
+        ["プレフィックスに「品質の最大値 +20%」が必ず付く。1.0 からはフラクチャーの MOD で付くので、後から消えない。カタリストで品質を 40% まで上げられる", "Always adds the prefix “+20% to Maximum Quality”. Since 1.0 it is added as a Fractured mod, so it is never removed. Catalysts can take quality to 40%"],
       ], ["alchemy"])), base: "Gold Ring" },
     ],
   },

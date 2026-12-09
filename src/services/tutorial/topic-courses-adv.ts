@@ -128,7 +128,7 @@ export const ADV_COURSES: TopicCourse[] = [
     // 2026-10-18 オーナー「ブリーチ品質はスペルレベル上げる 34% にしてカオススパム後スペルスキル 4 になる流れ」。品質の丸めは切り捨て (34% が境目 = SPELL_EDGE)
     steps: [
       { ...H("ess:the Breach:perfect", [`品質の上限を ${RAISED_MAX_QUALITY}% に`, `Max quality to ${RAISED_MAX_QUALITY}%`], [
-        [`ブリーチのエッセンスで「品質の最大値 +${RAISED_MAX_QUALITY - BASE_MAX_QUALITY}%」を付ける (MOD を 1 つ消してから付く)`, `Essence of the Breach adds “+${RAISED_MAX_QUALITY - BASE_MAX_QUALITY}% to Maximum Quality” (it removes a mod first)`],
+        [`ブリーチのエッセンスで「品質の最大値 +${RAISED_MAX_QUALITY - BASE_MAX_QUALITY}%」を付ける (MOD を 1 つ消してから、1.0 からはフラクチャーの MOD で付く = 後から消えない)`, `Essence of the Breach adds “+${RAISED_MAX_QUALITY - BASE_MAX_QUALITY}% to Maximum Quality” (it removes a mod first; since 1.0 it is a Fractured mod, so it is never removed)`],
         [`品質の上限が ${BASE_MAX_QUALITY}% から ${RAISED_MAX_QUALITY}% に上がる`, `Max quality goes from ${BASE_MAX_QUALITY}% to ${RAISED_MAX_QUALITY}%`],
       ], "rare"), startMods: [AM("EnergyShield", "T3"), AM("SpellDamage", "T3"), AM("IncreasedCastSpeed", "T3"), AM("ManaRegeneration", "T3")] },
       { ...H("catalyst_caster", [`キャスターの品質を ${SPELL_EDGE}% に`, `Caster quality to ${SPELL_EDGE}%`], [
