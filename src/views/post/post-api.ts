@@ -19,6 +19,8 @@ export interface Post {
   id: string;
   lang: PostLang;
   tag: PostTag | null;
+  /** サムネの型と色 (P-27、"<型>-<色>")。null・無し = おまかせ (id から決まる)。サーバーの列ができるまで無いことがある */
+  thumb?: string | null;
   title: string;
   md: string;
   status: PostStatus;
@@ -75,7 +77,7 @@ async function answer<T>(r: Response): Promise<T | PostErr> {
 export const myPosts = (): Promise<{ posts: PostSummary[] } | PostErr> => call("/post/mine", {});
 export const getPost = (id: string): Promise<{ post: Post } | PostErr> => call("/post/get", { id });
 /** 保存 (id が無ければ新規) */
-export const savePost = (p: { id?: string; lang: PostLang; tag: PostTag | null; title: string; md: string }): Promise<{ post: PostSummary } | PostErr> => call("/post/save", p);
+export const savePost = (p: { id?: string; lang: PostLang; tag: PostTag | null; thumb: string; title: string; md: string }): Promise<{ post: PostSummary } | PostErr> => call("/post/save", p);
 export const submitPost = (id: string): Promise<SubmitResult | PostErr> => call("/post/submit", { id });
 export const deletePost = (id: string): Promise<{ ok: true } | PostErr> => call("/post/delete", { id });
 export const deleteImage = (id: string, n: number): Promise<{ ok: true } | PostErr> => call("/post/image-delete", { id, n });
@@ -100,7 +102,7 @@ export function imageUrl(id: string, n: number): string {
 export const readUrl = (p: { url: string }): string => `${BLOG_BASE || location.origin}${p.url}`;
 
 /** 出した人の記事の一覧の 1 本 (⑥-1 の GET /post/list.json) */
-export interface PostListItem { id: string; lang: PostLang; tag: string | null; title: string; author: string | null; publishedAt: number; excerpt: string; cover: string | null }
+export interface PostListItem { id: string; lang: PostLang; tag: string | null; thumb?: string | null; title: string; author: string | null; publishedAt: number; excerpt: string; cover: string | null }
 /**
  * 出した人の記事 (新しい順、P-09b クラフト台の右の列)。誰でも読める口なので開発でも偽の口でなく本物を読む。読めない時は []。
  * 絵とリンクの /blog/u/… は blogUrl で exiledesk.com へ (開発の dev サーバーには /blog/u/ が無い)

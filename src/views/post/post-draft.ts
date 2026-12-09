@@ -6,9 +6,10 @@
 import { computed, onBeforeUnmount, ref } from "vue";
 import { getPost, isErr, isPostTag, savePost, type Post, type PostErr, type PostImage, type PostLang, type PostStatus, type PostTag } from "./post-api";
 import { lang as uiLang } from "../../i18n/lang";
+import { isThumbChoice } from "./post-thumb";
 
 const LOCAL = "exiledesk.post.local.v1";
-type Local = { title: string; md: string; lang: PostLang; tag?: PostTag | null; at: number };
+type Local = { title: string; md: string; lang: PostLang; tag?: PostTag | null; thumb?: string | null; at: number };
 function readLocal(): Record<string, Local> {
   try { return (JSON.parse(localStorage.getItem(LOCAL) ?? "null") as Record<string, Local> | null) ?? {}; } catch { return {}; }
 }
@@ -24,6 +25,8 @@ export function usePostDraft(onId: (id: string) => void) {
   const postLang = ref<PostLang>(uiLang.value === "en" ? "en" : "ja");
   /** タグ (P-24)。null = まだ選んでいない (書く画面が最初に選ばせる) */
   const tag = ref<PostTag | null>(null);
+  /** サムネの型と色 (P-27)。null = おまかせ */
+  const thumb = ref<string | null>(null);
   const title = ref("");
   const md = ref("");
   const status = ref<PostStatus>("draft");
@@ -32,7 +35,7 @@ export function usePostDraft(onId: (id: string) => void) {
   const url = ref("");
   const images = ref<PostImage[]>([]);
   /** サーバーに置いた中身 (変わったかを見る) */
-  const saved = ref<{ title: string; md: string; lang: PostLang; tag: PostTag | null }>({ title: "", md: "", lang: postLang.value, tag: null });
+  const saved = ref<{ title: string; md: string; lang: PostLang; tag: PostTag | null; thumb: string | null }>({ title: "", md: "", lang: postLang.value, tag: null, thumb: null });
   const savedAt = ref<number | null>(null);
   const saving = ref(false);
   const fail = ref<PostErr | null>(null);
@@ -42,7 +45,7 @@ export function usePostDraft(onId: (id: string) => void) {
   const restorable = ref<Local | null>(null);
   const loading = ref(false);
 
-  const dirty = computed(() => title.value !== saved.value.title || md.value !== saved.value.md || postLang.value !== saved.value.lang || tag.value !== saved.value.tag);
+  const dirty = computed(() => title.value !== saved.value.title || md.value !== saved.value.md || postLang.value !== saved.value.lang || tag.value !== saved.value.tag || thumb.value !== saved.value.thumb);
   const key = (): string => id.value ?? "new";
 
   let tick: ReturnType<typeof setInterval> | undefined;
@@ -61,6 +64,7 @@ export function usePostDraft(onId: (id: string) => void) {
     if (!at) {
       if (local && (local.title || local.md)) restorable.value = local;
       if (local && isPostTag(local.tag)) tag.value = local.tag;
+      if (local && isThumbChoice(local.thumb)) thumb.value = local.thumb;
       return null;
     }
     loading.value = true;
@@ -73,14 +77,14 @@ export function usePostDraft(onId: (id: string) => void) {
   }
   function take(p: Post): void {
     id.value = p.id;
-    postLang.value = p.lang; tag.value = isPostTag(p.tag) ? p.tag : null; title.value = p.title; md.value = p.md;
+    postLang.value = p.lang; tag.value = isPostTag(p.tag) ? p.tag : null; thumb.value = isThumbChoice(p.thumb) ? p.thumb : null; title.value = p.title; md.value = p.md;
     status.value = p.status; rePending.value = p.rePending; why.value = p.why; url.value = p.url; images.value = p.images;
-    saved.value = { title: p.title, md: p.md, lang: p.lang, tag: tag.value };
+    saved.value = { title: p.title, md: p.md, lang: p.lang, tag: tag.value, thumb: thumb.value };
     savedAt.value = p.updated;
   }
   /** 打った (Tiptap の更新・題・言語)。端末にだけ置く */
   function changed(): void {
-    writeLocal(key(), dirty.value ? { title: title.value, md: md.value, lang: postLang.value, tag: tag.value, at: Date.now() } : null);
+    writeLocal(key(), dirty.value ? { title: title.value, md: md.value, lang: postLang.value, tag: tag.value, thumb: thumb.value, at: Date.now() } : null);
   }
   /** 戻すと決めた / 捨てると決めた */
   function useLocal(yes: boolean): Local | null {
@@ -89,6 +93,7 @@ export function usePostDraft(onId: (id: string) => void) {
     if (!yes || !l) { writeLocal(key(), null); return null; }
     title.value = l.title; md.value = l.md; postLang.value = l.lang;
     if (isPostTag(l.tag)) tag.value = l.tag;
+    if (l.thumb !== undefined) thumb.value = isThumbChoice(l.thumb) ? l.thumb : null;
     return l;
   }
 
@@ -97,8 +102,9 @@ export function usePostDraft(onId: (id: string) => void) {
     if (saving.value || wait.value > 0) return false;
     if (!force && id.value && !dirty.value) return true;
     saving.value = true;
-    const body = { title: title.value, md: md.value, lang: postLang.value, tag: tag.value };
-    const r = await savePost({ ...(id.value ? { id: id.value } : {}), ...body });
+    const body = { title: title.value, md: md.value, lang: postLang.value, tag: tag.value, thumb: thumb.value };
+    // thumb は "" = おまかせに戻す (⑥-1。無いとサーバーは前のまま)
+    const r = await savePost({ ...(id.value ? { id: id.value } : {}), ...body, thumb: thumb.value ?? "" });
     saving.value = false;
     if (isErr(r)) {
       fail.value = r;
@@ -121,6 +127,6 @@ export function usePostDraft(onId: (id: string) => void) {
   const auto = setInterval(() => { if (dirty.value && tag.value && (title.value.trim() || md.value.trim())) void save(); }, AUTO_MS);
   onBeforeUnmount(() => { clearInterval(auto); clearInterval(tick); });
 
-  return { id, postLang, tag, title, md, status, rePending, why, url, images, savedAt, saving, fail, wait, restorable, loading, dirty, open, take, changed, useLocal, save };
+  return { id, postLang, tag, thumb, title, md, status, rePending, why, url, images, savedAt, saving, fail, wait, restorable, loading, dirty, open, take, changed, useLocal, save };
 }
 export type PostDraft = ReturnType<typeof usePostDraft>;

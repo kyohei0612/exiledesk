@@ -51,7 +51,7 @@
         // P-27: スイッチ postThumb の時は題から作る自動のサムネ (/blog/u-thumb.js、post-thumb.ts と同じ絵。題の字は thumbSvg が逃がす)
         if (thumb) {
           var th = el("span", "uthumb");
-          th.innerHTML = thumb.svg({ id: id, title: String(p.title || ""), tag: tag || null, lang: lang });
+          th.innerHTML = thumb.svg({ id: id, title: String(p.title || ""), tag: tag || null, lang: lang, pick: typeof p.thumb === "string" ? p.thumb : null });
           a.appendChild(th);
         } else {
           var img = el("img");

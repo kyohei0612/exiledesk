@@ -31,7 +31,7 @@ const tagOf = (p: PostListItem): string => (isPostTag(p.tag) ? `#${tagLabel(p.ta
         <li v-for="p in latest" :key="p.id">
           <a :href="blogUrl(`/blog/u/${p.id}/`)" class="flex gap-2 rounded-lg p-1 hover:bg-black/40" :title="p.title">
             <!-- P-27: スイッチ postThumb の時は題から作る自動のサムネ (本文の最初の画像は使わない) -->
-            <PostThumb v-if="flag('postThumb')" :id="p.id" :title="p.title" :tag="p.tag" :lang="p.lang" small class="w-[88px] shrink-0 self-start rounded" />
+            <PostThumb v-if="flag('postThumb')" :id="p.id" :title="p.title" :tag="p.tag" :lang="p.lang" :pick="p.thumb" small class="w-[88px] shrink-0 self-start rounded" />
             <img v-else :src="cover(p)" alt="" loading="lazy" class="aspect-[1200/630] w-[88px] shrink-0 self-start rounded object-cover" />
             <span class="min-w-0">
               <span class="line-clamp-2 max-md:line-clamp-none font-bold leading-snug text-[var(--exile-color-text-primary)]">{{ p.title }}</span>

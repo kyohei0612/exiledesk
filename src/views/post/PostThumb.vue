@@ -6,8 +6,8 @@
 import { computed } from "vue";
 import { thumbSvg, type ThumbLang } from "./post-thumb";
 
-const props = defineProps<{ id: string; title: string; tag?: string | null; lang?: ThumbLang; small?: boolean }>();
-const svg = computed(() => thumbSvg({ id: props.id, title: props.title, tag: props.tag, lang: props.lang, small: props.small }));
+const props = defineProps<{ id: string; title: string; tag?: string | null; lang?: ThumbLang; small?: boolean; pick?: string | null }>();
+const svg = computed(() => thumbSvg({ id: props.id, title: props.title, tag: props.tag, lang: props.lang, small: props.small, pick: props.pick }));
 </script>
 
 <template>

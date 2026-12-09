@@ -6,6 +6,7 @@
  */
 import { nickWidth } from "../daily/daily-api";
 import { linkCount, plainChars } from "./post-md";
+import { isThumbChoice } from "./post-thumb";
 import { isPostTag, type Post, type PostErr, type PostSummary, type SubmitResult } from "./post-api";
 
 const KEY = "exiledesk.post.fake.v1";
@@ -69,7 +70,7 @@ export async function fakeCall<T>(path: string, b: Record<string, unknown>): Pro
         p.url = `/blog/u/${p.id}/`;
         s.posts.push(p);
       }
-      Object.assign(p, { lang: b.lang === "en" ? "en" : "ja", tag: isPostTag(b.tag) ? b.tag : (p.tag ?? null), title: String(b.title), md: String(b.md), updated: now });
+      Object.assign(p, { lang: b.lang === "en" ? "en" : "ja", tag: isPostTag(b.tag) ? b.tag : (p.tag ?? null), thumb: b.thumb === "" ? null : isThumbChoice(b.thumb) ? b.thumb : (p.thumb ?? null), title: String(b.title), md: String(b.md), updated: now });
       return out({ post: summary(p) });
     }
     case "/post/submit": {

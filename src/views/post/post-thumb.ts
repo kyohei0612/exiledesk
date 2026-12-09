@@ -7,7 +7,7 @@
 
 export type ThumbLang = "ja" | "en";
 /** small = 札が 120px より小さい所 (クラフト台の右の列 88px): 題は 2 行まで・大きい字・下のタグと印は出さない */
-export interface ThumbInput { id: string; title: string; tag?: string | null; lang?: ThumbLang; small?: boolean }
+export interface ThumbInput { id: string; title: string; tag?: string | null; lang?: ThumbLang; small?: boolean; pick?: string | null }
 
 const W = 1200;
 const H = 630;
@@ -33,7 +33,15 @@ function hash(s: string): number {
   return h >>> 0;
 }
 /** id から型と色を決める (同じ id はいつも同じ) */
-export function thumbKind(id: string): { layout: (typeof THUMB_LAYOUTS)[number]; palette: (typeof THUMB_PALETTES)[number] } {
+/** 書いた人が選べる 20 通りの名前 "<型>-<色>" (P-27、記事の列 thumb) */
+export const THUMB_CHOICES: string[] = THUMB_LAYOUTS.flatMap((l) => THUMB_PALETTES.map((c) => `${l}-${c.name}`));
+export const isThumbChoice = (v: unknown): v is string => typeof v === "string" && THUMB_CHOICES.includes(v);
+/** 型と色。pick (書いた人が選んだ物) があればそれ、無ければ id から決める (おまかせ) */
+export function thumbKind(id: string, pick?: string | null): { layout: (typeof THUMB_LAYOUTS)[number]; palette: (typeof THUMB_PALETTES)[number] } {
+  if (isThumbChoice(pick)) {
+    const [l, c] = pick.split("-");
+    return { layout: THUMB_LAYOUTS.find((x) => x === l)!, palette: THUMB_PALETTES.find((x) => x.name === c)! };
+  }
   const h = hash(String(id || "x"));
   return { layout: THUMB_LAYOUTS[h % THUMB_LAYOUTS.length], palette: THUMB_PALETTES[(h >>> 8) % THUMB_PALETTES.length] };
 }
@@ -106,7 +114,7 @@ let uid = 0;
 /** 記事の自動のサムネの SVG (幅・高さは入れ物いっぱい、比は 1200:630) */
 export function thumbSvg(p: ThumbInput): string {
   const lang: ThumbLang = p.lang === "en" ? "en" : "ja";
-  const { layout, palette: c } = thumbKind(p.id);
+  const { layout, palette: c } = thumbKind(p.id, p.pick);
   const k = `pt${hash(p.id).toString(36)}${(uid++).toString(36)}`;
   const r = rng(hash(p.id + "~"));
   const title = String(p.title || "").trim() || (lang === "en" ? "Untitled" : "無題");

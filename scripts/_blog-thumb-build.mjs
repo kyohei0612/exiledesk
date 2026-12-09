@@ -11,5 +11,5 @@ export function thumbJs(root) {
   const src = readFileSync(resolve(root, "src/views/post/post-thumb.ts"), "utf8");
   const js = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2019, module: ts.ModuleKind.ESNext } }).outputText
     .replace(/^export\s+/gm, "");
-  return `/* u-thumb.js — post-thumb.ts から作った (scripts/_blog-thumb-build.mjs、post.md P-27) */\n(function () {\n${js}\nwindow.exiledeskThumb = { svg: thumbSvg, kind: thumbKind };\n})();\n`;
+  return `/* u-thumb.js — post-thumb.ts から作った (scripts/_blog-thumb-build.mjs、post.md P-27) */\n(function () {\n${js}\nwindow.exiledeskThumb = { svg: thumbSvg, kind: thumbKind, choices: THUMB_CHOICES };\n})();\n`;
 }

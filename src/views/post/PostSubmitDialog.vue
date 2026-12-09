@@ -11,6 +11,7 @@ import { isErr, readUrl, submitPost, type PostErr, type SubmitResult } from "./p
 import type { PostDraft } from "./post-draft";
 import { errText, whyText } from "./post-words";
 import PostThumb from "./PostThumb.vue";
+import PostThumbPick from "./PostThumbPick.vue";
 import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ draft: PostDraft }>();
@@ -21,6 +22,9 @@ const busy = ref(false);
 const fail = ref<PostErr | null>(null);
 const done = ref<SubmitResult | null>(null);
 const copied = ref(false);
+/** サムネの背景を選ぶ格子をこの窓の中に開く (P-27) */
+const picking = ref(false);
+function pickThumb(v: string | null): void { d.thumb.value = v; d.changed(); picking.value = false; }
 const RULES = (): string => tr("/blog/post-rules/", "/en/blog/post-rules/");
 
 async function go(): Promise<void> {
@@ -54,8 +58,14 @@ async function copy(): Promise<void> {
         </p>
         <!-- P-27: 一覧の札に出る自動のサムネ (スイッチ postThumb、保存済みの記事 = id がある時) -->
         <div v-if="flag('postThumb') && d.id.value" class="flex items-center gap-3 text-[12px] opacity-90" data-post-submit-thumb>
-          <PostThumb :id="d.id.value" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" class="w-[168px] shrink-0 rounded-md border border-white/10" />
-          <span class="opacity-75">{{ tr("一覧ではこの絵が出ます (題から自動で作ります)。", "This image is shown in the post list (made from your title).") }}</span>
+          <PostThumb :id="d.id.value" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :pick="d.thumb.value" class="w-[168px] shrink-0 rounded-md border border-white/10" />
+          <span class="flex min-w-0 flex-col items-start gap-1.5">
+            <span class="opacity-75">{{ tr("一覧ではこの絵が出ます (題から自動で作ります)。", "This image is shown in the post list (made from your title).") }}</span>
+            <button type="button" class="g-btn sm" data-post-thumb-change @click="picking = !picking">{{ picking ? tr("閉じる", "Close") : tr("背景を変える", "Change background") }}</button>
+          </span>
+        </div>
+        <div v-if="picking && flag('postThumb') && d.id.value" class="max-h-[46vh] overflow-y-auto pr-1">
+          <PostThumbPick :id="d.id.value" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :value="d.thumb.value" @pick="pickThumb" />
         </div>
         <p v-if="d.status.value === 'published'" class="text-[13px] text-amber-200">{{ tr("公開中の記事の直しです。機械の確かめを通れば、すぐ公開版が入れ替わります。", "This edits a published post. If it passes the automatic check, the published version is replaced right away.") }}</p>
         <p v-if="fail" data-post-submit-fail class="text-[13px] text-[var(--exile-color-signal-down)]">{{ errText(fail) }}</p>
