@@ -39,20 +39,20 @@
 @keyframes mod-jump-hint2-glow { 50% { box-shadow: 0 0 22px rgba(255, 214, 120, 0.85), inset 0 1px 0 rgba(255, 236, 190, 0.4); border-color: #fff0c0; } }
 @media (prefers-reduced-motion: reduce) { .mod-jump-hint2 { animation: none; } }
 /* ② 種類のタブの色の付いた外枠の線を外す (選んでいるタブは金の札 .on のまま、出どころの絵と字の色は残す) */
-:root[data-flag-modjumphint2] [data-mod-toc] .g-tab[data-src] { box-shadow: none; }
+:root:root [data-mod-toc] .g-tab[data-src] { box-shadow: none; }
 /* ③ MOD 一覧の行: MOD の文を切らずに折り返し、札 (勢力・タグ・エッセンス名など) は文の後ろに続けて並べる (poe2db と同じ。%・数字の欄は右のまま、オーナー 12-02) */
 [data-mod-list] .mod-row-flow { display: block !important; line-height: 1.55; }
 [data-mod-list] .mod-row-flow > * { display: inline-block; margin-right: 4px; vertical-align: 1px; }
 [data-mod-list] .mod-row-flow > span.text-stage-mod { display: inline; vertical-align: baseline; }
 /* ⑥ 出やすさ・ティア・Lv と「〇系統」の数を色の違う小枠に入れ、行の右端へ詰めて並べる (poe2db の丸い札の考え・色は ExileDesk、オーナー 12-02「色変えて枠作って詰めたい」「右詰めで頼む」)。列の幅は取らず中身の幅だけ (印は ModTable の data-chip) */
-:root[data-flag-modjumphint2] [data-mod-list] [data-chip] { --chip: 255, 255, 255; display: inline-flex; flex: none; align-items: center; justify-content: center; width: auto !important; min-width: 20px; padding: 0 5px; border: 1px solid rgba(var(--chip), 0.4); border-radius: 4px; background: rgba(var(--chip), 0.12); color: rgb(var(--chip)); font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; opacity: 1; }
-:root[data-flag-modjumphint2] [data-mod-list] [data-chip="share"] { --chip: 240, 208, 128; }
-:root[data-flag-modjumphint2] [data-mod-list] [data-chip="share"].text-sky-200 { --chip: 140, 205, 245; }
-:root[data-flag-modjumphint2] [data-mod-list] [data-chip="tier"] { --chip: 130, 205, 150; }
-:root[data-flag-modjumphint2] [data-mod-list] [data-chip="lv"] { --chip: 185, 185, 195; font-weight: 400; }
-:root[data-flag-modjumphint2] [data-mod-list] [data-chip="count"] { --chip: 200, 190, 170; font-weight: 400; }
-:root[data-flag-modjumphint2] [data-mod-list] [data-mod-sec] > h3 > [data-chip="count"] { font-size: 12px; line-height: 20px; opacity: 1; }
-:root[data-flag-modjumphint2] [data-mod-list] :has(> [data-chip="lv"]) { gap: 3px; }
+:root:root [data-mod-list] [data-chip] { --chip: 255, 255, 255; display: inline-flex; flex: none; align-items: center; justify-content: center; width: auto !important; min-width: 20px; padding: 0 5px; border: 1px solid rgba(var(--chip), 0.4); border-radius: 4px; background: rgba(var(--chip), 0.12); color: rgb(var(--chip)); font-size: 11px; font-weight: 700; line-height: 16px; white-space: nowrap; opacity: 1; }
+:root:root [data-mod-list] [data-chip="share"] { --chip: 240, 208, 128; }
+:root:root [data-mod-list] [data-chip="share"].text-sky-200 { --chip: 140, 205, 245; }
+:root:root [data-mod-list] [data-chip="tier"] { --chip: 130, 205, 150; }
+:root:root [data-mod-list] [data-chip="lv"] { --chip: 185, 185, 195; font-weight: 400; }
+:root:root [data-mod-list] [data-chip="count"] { --chip: 200, 190, 170; font-weight: 400; }
+:root:root [data-mod-list] [data-mod-sec] > h3 > [data-chip="count"] { font-size: 12px; line-height: 20px; opacity: 1; }
+:root:root [data-mod-list] :has(> [data-chip="lv"]) { gap: 3px; }
 /* U-12r3 ③ (オーナー 12-02「輝き消しておk ちょっと気が散る」。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 案内の札の光る縁・2 回光る動き・矢印の丸の光を消す。札の形と色はそのまま */
 :root .mod-jump-hint2 { animation: none; box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.25); }
 :root .mod-jump-hint2::before { box-shadow: none; }

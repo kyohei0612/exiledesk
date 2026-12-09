@@ -12,7 +12,6 @@ import { packCard, sendShare, shareOrigin, shortIdOf } from "../craft-stage/use-
 import { rankOf, SOLVE_RATE, topicOfId } from "./daily-api";
 import type { Course } from "./daily-course";
 import { byScore, scoreOf, squaredDay, zeroRanked } from "./daily-score";
-import { flag } from "../../web/release-flags";
 
 /**
  * 検索に引っかかる基本のハッシュタグ Y-32b (11-11 オーナー「シェアに基本ハッシュタグ頼むね色々検索引っかかるように」)。
@@ -44,9 +43,9 @@ export async function dailyShare(id: string, cost: number | null, rate: number, 
   const en = isEn.value;
   const name = en ? t.base : t.baseJa || t.base;
   const { place, entered } = placeOf(id, rate, course);
-  // スコアで出す (スイッチ dailyShareScore、11-28 オーナー「神のオーブでいくらかネタバレしちゃうと実力発揮しないからスコアでおｋ」
+  // スコアで出す (11-28 オーナー「神のオーブでいくらかネタバレしちゃうと実力発揮しないからスコアでおｋ」
   // 「表示するのはスコアね内部処理」= 順位を決めるスコアそのもの。完成率 100% の時だけ費用と同じ数)。スコアで並べる前の日 (SCORE_FROM) は費用のまま
-  const score = flag("dailyShareScore") && byScore(id);
+  const score = byScore(id);
   const scoreNum = cost == null || rate < SOLVE_RATE ? null : scoreOf(cost, rate, squaredDay(id));
   const costText = cost == null || rate < SOLVE_RATE ? "—" : score ? String(scoreNum ?? "—") : `${cost} ${tr("神", "div")}`;
   const code = await packCard([

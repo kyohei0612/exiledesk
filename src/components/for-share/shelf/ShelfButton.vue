@@ -20,7 +20,6 @@ import { toCss } from "../../../utils/zoom";
 import { shelfTag } from "../../../state/for-share/craft-stage-help";
 import { CURRENCY_BARS, TIER_BADGES } from "../../../state/for-share/tier-mark-table";
 import { essenceTarget } from "../../../services/craft-stage/apply-essence";
-import { flag } from "../../../web/release-flags";
 import { useShelf } from "../../../state/for-share/shelf-context";
 import { omenNote } from "../../../services/craft-stage/omens";
 import { omenBlock, omenTag as omenTagOf, parseKey } from "../../../services/craft-stage/engine";
@@ -43,9 +42,9 @@ const nameParts = (s: string): string[] => s.split(/(?<=の)|(?= \()/);
 /** 段の札。強さ・エッセンスの段はエンジンの parseKey で読む (骨の種類は鍵そのもの)。札の字と色は表 tier-mark-table.ts (U-13d) */
 const badge = computed(() => {
   const p = parseKey(props.k);
-  // レアに 1 つ足す物 (パーフェクト・合金・ブリーチ・アビス = 鍵の段が perfect) は段でなく付く MOD の側 (スイッチ shelfSide、U-13d)。
+  // レアに 1 つ足す物 (パーフェクト・合金・ブリーチ・アビス = 鍵の段が perfect) は段でなく付く MOD の側 (U-13d)。
   // 側は棚の品で引く (ブリーチは品で MOD が決まる)、品が無ければ鍵の MOD の種類。どちらも分からない時は前の札のまま
-  if (p.type === "essence" && p.tier === "perfect" && flag("shelfSide")) {
+  if (p.type === "essence" && p.tier === "perfect") {
     const data = shelf.data.value, item = shelf.item.value;
     const side = data ? ((item ? essenceTarget(data, item, props.k)?.side : null) ?? (p.modId ? data.mods.get(p.modId)?.type : null)) : null;
     const s = side === "prefix" || side === "suffix" ? TIER_BADGES[`side:${side}`] : null;
@@ -71,8 +70,6 @@ const shelf = useShelf();
 const nameOf = (k: string): string => nameOfKey(k, shelf.item.value);
 const iconOf = (k: string): string => iconOfKey(k, shelf.item.value);
 const priceOf = (k: string): number => priceOfKey(k, shelf.item.value);
-/** 値段をいつも出す (一言・MOD 名の下にも、相場に無い物は「—」。2026-12-04 オーナー「値段出てないの全部出して」、U-13f) */
-const priceAll = flag("shelfPriceAll");
 /**
  * 止めるスイッチで止めた札 (Y-116・U-37b ②、判定は web/maint.ts)。消さずに灰色で押せない、乗せる (スマホは長押し) と「メンテナンス中」の札。
  * 棚の文脈が止めない間 (エミュのチュートリアルのコース) は止めない
@@ -211,9 +208,8 @@ onBeforeUnmount(holdCancel);
     <span v-else-if="tag" class="mt-px w-full">
       <span v-for="(t, i) in tag" :key="i" class="block line-clamp-2 vo:line-clamp-none text-center text-[9px] vo:text-[10px] font-semibold leading-tight text-emerald-300" :title="t"><!-- PC は 2 行まで (1 行で「・クリティカ…」と切れていた。2026-10-19 テスト走行)、スマホは切らずに全文 (2026-10-26 オーナー「基本スマホは省略したらダメ」) -->{{ tr("・", "· ") }}{{ t }}</span>
     </span>
-    <span v-else-if="!priceAll && priceOf(k)" data-rec-part="shelf-price" class="text-[9px] vo:text-[10px] tabular-nums opacity-60">{{ displayCurrency.money(priceOf(k)) }}</span>
-    <!-- 値段はいつも一番下に (一言・MOD 名があっても。相場に無い・0 は「—」)。下に寄せて隣の札と高さを揃える (スイッチ shelfPriceAll、U-13f) -->
-    <span v-if="priceAll" data-rec-part="shelf-price" :data-no-price="priceOf(k) > 0 ? undefined : ''" class="mt-auto pt-px text-[9px] vo:text-[10px] tabular-nums opacity-60" :title="priceOf(k) > 0 ? undefined : tr('相場に値段が無い', 'No market price')">{{ priceOf(k) > 0 ? displayCurrency.money(priceOf(k)) : "—" }}</span>
+    <!-- 値段はいつも一番下に (一言・MOD 名があっても。相場に無い・0 は「—」)。下に寄せて隣の札と高さを揃える (U-13f、2026-12-04 オーナー「値段出てないの全部出して」) -->
+    <span data-rec-part="shelf-price" :data-no-price="priceOf(k) > 0 ? undefined : ''" class="mt-auto pt-px text-[9px] vo:text-[10px] tabular-nums opacity-60" :title="priceOf(k) > 0 ? undefined : tr('相場に値段が無い', 'No market price')">{{ priceOf(k) > 0 ? displayCurrency.money(priceOf(k)) : "—" }}</span>
     </template>
   </button>
   <!-- still は StageCurrencyCard の外の枠 (GameItemCard) へそのまま届く (Vue の attrs の受け渡し) -->

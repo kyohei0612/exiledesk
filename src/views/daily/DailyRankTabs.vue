@@ -5,7 +5,6 @@
 -->
 <script setup lang="ts">
 import { tr } from "../../i18n/lang";
-import { flag } from "../../web/release-flags";
 import type { DailyTopic } from "./daily-api";
 import type { Course } from "./daily-course";
 
@@ -16,7 +15,7 @@ const tabs = (): Array<{ c: Course; ja: string; en: string; n: number | undefine
   const easy = { c: "easy" as const, ja: "初心者", en: "Beginner", n: props.topic?.turnoutEasy?.tried };
   if (!props.week) return [hard, easy];
   const w = [{ ...hard, n: undefined }, { ...easy, n: undefined }];
-  return flag("dailyWeekHardFirst") ? w : w.reverse(); // 今週の棚も順位と同じハード → 初心者 (D-39i、スイッチ dailyWeekHardFirst。閉じている間は初心者 → ハード)
+  return w; // 今週の棚も順位と同じハード → 初心者 (D-39i)
 };
 </script>
 

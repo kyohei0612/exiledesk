@@ -11,7 +11,6 @@ import { course, topic } from "../tutorial/course-entry";
 import { restoredFromSession } from "../../state/stage-session";
 import { isPhoneWidth } from "../../utils/use-phone";
 import { htcBaseInfo } from "../../services/craft-stage/engine";
-import { flag } from "../../web/release-flags";
 import { arm, pickedHere, restoreKept } from "./use-stage-keep";
 
 /** 入口のベース (maceHome): 頑丈なハンマー (片手メイス、データ extra-bases.json の "Fortified Hammer") */
@@ -36,11 +35,10 @@ function create() {
    * ベースの読み物のページから ?base= で来た時は、選ぶ所を飛ばしてそのベースから
    */
   // スイッチ emuFresh (10-25 オーナー「エミュもリロードしたら基本最初から」): スマホの選んだ事のある人もベース選びから (ベースは覚えていないので、前は既定の金の指輪のクラフトの画面になっていた)
-  // スイッチ maceHome (M-02・M-03、オーナー 12-04「メイス始まりで即打てる画面をホームに」): ベース選びから始めず、すぐ下の watch でクラフト台の白から
-  const MACE = flag("maceHome");
-  const emuNoBase = ref(!MACE && !inApp && !URL_BASE && s.mode.value === "hand" && !s.log.value.length);
+  // M-02・M-03 (オーナー 12-04「メイス始まりで即打てる画面をホームに」): ベース選びから始めず、すぐ下の watch でクラフト台の白から
+  const emuNoBase = ref(false);
   /**
-   * 入口のベース (maceHome): いつも頑丈なハンマー (片手メイス)。前に選んだベースがあっても最初の画面はこれ (オーナー 12-04「１P目は頑丈なハンマーからスタートしてあげるか」)。
+   * 入口のベース (M-02): いつも頑丈なハンマー (片手メイス)。前に選んだベースがあっても最初の画面はこれ (オーナー 12-04「１P目は頑丈なハンマーからスタートしてあげるか」)。
    * 選んだ印 (chosenBase) はベース選びのページの選んだ見た目にだけ使う。データに無い時 (版替わりで消えた等) は今までの既定のまま
    */
   function homeBase(): string {
@@ -48,7 +46,7 @@ function create() {
   }
   // 読み込みが済んだ時、まだ何もしていない白の品 (?base=・録画の始め・戻って来た写し・コース・再生でない) なら、
   // 手元に覚えた作りかけ (use-stage-keep.ts、最後に触ってから 24 時間) から出す。無ければ入口のベースに替える。この後から作りかけを手元に覚える
-  if (MACE && !inApp) {
+  if (!inApp) {
     const stop = watch(() => s.ready.value, (r) => {
       if (!r) return;
       void nextTick(() => stop());
@@ -69,7 +67,7 @@ function create() {
   const handNoBase = computed({ get: () => (s.play.value === "post" ? postNoBase : emuNoBase).value, set: (v) => { (s.play.value === "post" ? postNoBase : emuNoBase).value = v; } });
   /** 人が選んだ印だけ付ける (今のベースを押し直した時はアイテムはそのまま) */
   function markChosen(en: string): void {
-    pickedHere.value = true; // スイッチ maceHome: 選んだだけの白 (工程 0) も作りかけ (タブで戻す・手元に覚える。M-03、オーナー 12-04「ベースから途中判定にしたらいいのかな」)
+    pickedHere.value = true; // 選んだだけの白 (工程 0) も作りかけ (タブで戻す・手元に覚える。M-03、オーナー 12-04「ベースから途中判定にしたらいいのかな」)
     chosenBase.value = en;
     try { localStorage.setItem(CHOSEN_KEY, en); } catch { /* 無くてよい */ }
   }
@@ -82,7 +80,7 @@ function create() {
     // スマホ: 選んだ所 (下の方) から一番上の見出しまで飛ばず、ベースの欄 (次に決めるアイテムレベル・始め方) を画面の上に (2026-10-09)
     if (phone.value) void nextTick(() => scrollToTop(document.querySelector("[data-stage-settings]"), "auto"));
   }
-  return { handNoBase, chosenBase, markChosen, pickSimBase, homeBase, MACE };
+  return { handNoBase, chosenBase, markChosen, pickSimBase, homeBase };
 }
 let one: ReturnType<typeof create> | null = null;
 export function useStageBase(): ReturnType<typeof create> {

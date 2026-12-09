@@ -39,25 +39,22 @@ const base = computed(() => (onBox.value && props.boxItem ? props.boxItem : prop
  */
 const runeOn = ref<string[]>([]);
 const runeChips = computed(() => (props.open ?runeChipsOf(s.data.value, base.value) : []));
-/** スイッチ runeMulti (オーナー 12-04「ア ソケットの数だけ選べるでおｋ」): ON はその品のソケットの数まで、押した順に差す。閉じている間は ON は 1 つ (別の札で替わる) */
-const multi = flag("runeMulti");
+/** U-12n (オーナー 12-04「ア ソケットの数だけ選べるでおｋ」): ON はその品のソケットの数まで、押した順に差す */
 const runeRoom = computed(() => runeRoomOf(base.value));
 const item = computed(() => {
   if (!runeOn.value.length) return base.value;
-  if (multi) return runeStackOf(s.data.value, base.value, runeOn.value) ?? base.value;
-  return runeChips.value.find((c) => c.id === runeOn.value[0])?.item ?? base.value;
+  return runeStackOf(s.data.value, base.value, runeOn.value) ?? base.value;
 });
 function toggleRune(ja: string): void {
   const c = runeChips.value.find((x) => x.ja === ja);
   if (!c || c.why) return;
   if (runeOn.value.includes(c.id)) runeOn.value = runeOn.value.filter((x) => x !== c.id);
-  else if (!multi) runeOn.value = [c.id];
   else if (runeOn.value.length < runeRoom.value) runeOn.value = [...runeOn.value, c.id];
 }
-/** ソケットが埋まっていて足せない時の訳 (runeMulti) */
+/** ソケットが埋まっていて足せない時の訳 (U-12n) */
 const fullWhy = (): string => tr(`ソケットは ${runeRoom.value} つまで (ほかのルーンを OFF にしてから)`, `Only ${runeRoom.value} socket${runeRoom.value === 1 ? "" : "s"} (turn another rune OFF first)`);
 /** 表の目次のルーンの札に付ける ON / OFF (11-29 オーナー「今MODがあるここにもうONOFFつけたらいいのでは」)。差せるルーンだけ */
-const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string | null } | null => { const c = runeChips.value.find((x) => x.ja === ja); if (!c) return null; const on = runeOn.value.includes(c.id); return { on, why: c.why ?? (multi && !on && runeOn.value.length >= runeRoom.value ? fullWhy() : null), icon: (c.key && iconOfKey(c.key, base.value)) || null }; };
+const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string | null } | null => { const c = runeChips.value.find((x) => x.ja === ja); if (!c) return null; const on = runeOn.value.includes(c.id); return { on, why: c.why ?? (!on && runeOn.value.length >= runeRoom.value ? fullWhy() : null), icon: (c.key && iconOfKey(c.key, base.value)) || null }; };
 /** オンの札 (null = オフ = 全部の MOD と出やすさ) と、掛けたお告げ */
 const on = ref<string | null>(null);
 const omens = ref<string[]>([]);

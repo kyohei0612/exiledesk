@@ -5,7 +5,7 @@
  * 呼ばれるのは、タブを押してページの確かめ (U-28: シミュの作りかけ・デイリーの挑戦) を通った後 (ModeTabs → utils/tab-arrive の tabPicked)。
  * 作りかけ (打った手・始めの MOD のある品) が消える時は、離れる時の確かめ (U-28) と同じ窓で先に聞く (シミュのタブと同じ、オーナー 11-29「きく」)。
  * エミュには保存の手が無いので「保存せずに終了 / やめる」。やめたら今の品のまま。
- * スイッチ maceHome (オーナー 12-04): 作っている最中の品 (ベースを選んだ品、工程 0 の白も) があればその品のクラフト台へ戻るだけ (聞かない・白に戻さない)。何も選んでいない時だけ頑丈なハンマーの白から
+ * M-03 (オーナー 12-04): 作っている最中の品 (ベースを選んだ品、工程 0 の白も) があればその品のクラフト台へ戻るだけ (聞かない・白に戻さない)。何も選んでいない時だけ頑丈なハンマーの白から
  */
 import { nextTick, onBeforeUnmount } from "vue";
 import { craftStage as s } from "../../state/craft-stage";
@@ -17,7 +17,6 @@ import { askLeave } from "../../web/page";
 import { useStageBase } from "./use-stage-base";
 import { inMaking } from "./use-stage-keep"; // 作りかけ = 工程・始めの MOD・この間に選んだベース・入口でないベース
 
-const FIRST_BASE = "Gold Ring";
 const FIRST_ILVL = 82;
 
 /** 消えると困る作りかけか (打った手・始めの MOD がある) */
@@ -25,11 +24,11 @@ const dirty = (): boolean => s.log.value.length > 0 || s.startMods.value.length 
 
 /** CraftStage の setup で 1 回呼ぶ。endLesson = チュートリアルのコースを抜ける (タブの pickMode と同じ) */
 export function useTabFresh(endLesson: () => void): void {
-  const { handNoBase, homeBase, MACE } = useStageBase();
+  const { handNoBase, homeBase } = useStageBase();
   const fresh = (): void => {
     s.mode.value = "hand";
-    // スイッチ maceHome: 開いた時と同じく、頑丈なハンマーの白でクラフト台から
-    s.base.value = MACE ? homeBase() : FIRST_BASE;
+    // 開いた時と同じく、頑丈なハンマーの白でクラフト台から
+    s.base.value = homeBase();
     s.itemLevel.value = FIRST_ILVL;
     s.reset();
     aims.value = [];
@@ -37,7 +36,7 @@ export function useTabFresh(endLesson: () => void): void {
     modJump.value = null;
     modOverlay.value = false;
     tradeSkill.value = null;
-    if (!isTauriRuntime()) handNoBase.value = !MACE;
+    if (!isTauriRuntime()) handNoBase.value = false;
   };
   const off = onTabPick((t, go) => {
     if (t !== "hand" || s.replay.value) return;
@@ -46,9 +45,9 @@ export function useTabFresh(endLesson: () => void): void {
     // デイリーの投稿の中のエミュ・コースを閉じた後、置き場がエミュに戻ってから (post-slot・course-entry が watch で戻す)
     void nextTick(() => {
       if (s.play.value !== "emu") { go(); return; }
-      // スイッチ maceHome: 作っている最中の品はそのクラフト台へ戻るだけ (白に戻さない・窓も出さない。オーナー 12-04「今作ってるページに飛ぶようにしようか」)。
+      // 作っている最中の品はそのクラフト台へ戻るだけ (白に戻さない・窓も出さない。オーナー 12-04「今作ってるページに飛ぶようにしようか」)。
       // 作っている最中 = ベースを選んだ品 (工程 0 の白でも。オーナー 12-04「ベースから途中判定にしたらいいのかな？」)。何も選んでいない時だけハンマーの白
-      if (MACE && inMaking(homeBase())) go();
+      if (inMaking(homeBase())) go();
       else if (dirty()) askLeave(() => { fresh(); go(); });
       else { fresh(); go(); }
     });

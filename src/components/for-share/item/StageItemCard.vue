@@ -34,7 +34,6 @@ import { TIER } from "../../../state/for-share/tier-word";
 import { isPhoneShape } from "../../../utils/phone-shape";
 import { shownModText } from "./base-values";
 import { modRangeInline, modRangeTail } from "./mod-range";
-import { flag } from "../../../web/release-flags";
 import { isGenesisModId } from "../mod-list/mod-source";
 
 /**
@@ -202,9 +201,9 @@ const rows = computed(() => {
     const ord = st != null ? (STAT_ORDER as Record<string, number>)[st] ?? 1e9 : 1e9;
     const text = b ? modText(b) : modText(r.m);
     // (U-10d) 行の後ろに薄い字でその MOD 自身の段の幅。木の箱の小さいカード (modsOnly) には出さない
-    // スイッチ modRangeInline: 幅は値のすぐ後ろ「25(25-29)」。入れられた行は後ろの幅を出さない (inl)
+    // U-10e: 幅は値のすぐ後ろ「25(25-29)」。入れられた行は後ろの幅を出さない (inl)
     let range = !props.modsOnly ? modRangeTail(craftStage.data.value, props.item, r.m, text) : null;
-    const inl = range && flag("modRangeInline") ? modRangeInline(craftStage.data.value, props.item, r.m, text, (b ?? r.m).values) : null;
+    const inl = range ? modRangeInline(craftStage.data.value, props.item, r.m, text, (b ?? r.m).values) : null;
     if (inl) range = null;
     return { ...r, text, shown: null as string | null, boosted: !!b, tags, ord, range, inl };
   });

@@ -25,18 +25,6 @@ function rowFamilyKeys(data: PatchData | null | undefined, r: Pick<ListRow, "id"
   return out;
 }
 
-/** 同一ファミリー (オーナー 12-01、スイッチ modSameFamily): 今の一覧で、own (自分の行・畳む行なら仲間の行の id) 以外のうち系統の鍵が重なる行の文 (段の値の幅まで)。無ければ空 */
-export function sameFamilyTexts(data: PatchData | null | undefined, rows: readonly ListRow[], mine: readonly ListRow[]): string[] {
-  const keys = new Set<string>();
-  for (const r of mine) for (const k of rowFamilyKeys(data, r)) keys.add(k);
-  if (!keys.size) return [];
-  // 同じ MOD (別の段・別の出どころの行) は別の MOD に数えない (オーナー 12-01「そのMOD以外のMODで」)。同じ MOD = sameModOf (段の文の形)
-  const own = new Set(mine.map((r) => r.id)), same = sameModOf(mine);
-  return rows
-    .filter((r) => !own.has(r.id) && [...rowFamilyKeys(data, r)].some((k) => keys.has(k)) && !modTiers(r).every(([, ts]) => same(ts)))
-    .map((r) => r.text).filter((t, i, a) => a.indexOf(t) === i);
-}
-
 /** 段の文の形: 数字と値の幅 (「(13-19)」「35」「-10」) を # にした文。段違い・出どころ違いの同じ MOD は同じ形 (「1から(13-19)」も「(1-12)から(202-234)」も「#から#」) */
 const shapeOf = (text: string): string => text.replace(/\([^()]*\d[^()]*\)|[+-]?\d+(?:\.\d+)?/g, "#");
 
@@ -60,7 +48,7 @@ function sameModOf(mine: readonly ListRow[]): (tiers: readonly { text: string }[
 /** 同一ファミリーの 1 行 = MOD 1 つ (段の値の幅まで) と出どころの節 (絵は ModSrcIcon)。ess = エッセンスの段 (文の代わりにエッセンスの名前と絵) */
 export interface SameRow { text: string; g: ModGroup; rune?: string; jewel?: boolean; ess?: { en: string; ja: string }; /** 段の数 (一般の MOD を一般以外の行の札に出す時だけ。文はティア 1、後ろに「(ティア1-N)」、U-12q3) */ tierCount?: number; /** 乗せた行自身の MOD (上の「同一ファミリー」の欄、U-12r3 ④) */ own?: boolean }
 /**
- * スイッチ modJumpHint2 (U-12q2 仮、オーナー 12-02「1 MOD 1 行で」「頭に出どころのアイコン」「3 段にしようか」): sameFamilyTexts の行を、
+ * 同一ファミリー U-12q・U-12q2 (オーナー 12-01、12-02「1 MOD 1 行で」「頭に出どころのアイコン」「3 段にしようか」): 今の一覧で、own (自分の行・畳む行なら仲間の行の id) 以外のうち系統の鍵が重なる行を、
  * 同じ系統をまとめた行 (「A / B」) は MOD ごとに分けて 1 行ずつ、行の出どころの節 (冒涜など) を付ける。
  * エッセンスの行は数字の文でなく、その系統を出すエッセンスの段の名前 (レッサー → 普通 → グレーター → パーフェクト) を 1 段 1 行。
  * 札の MOD 自身の系統を出すエッセンスも並べる (どのエッセンスで付くかを見せる。一般・冒涜などの同じ MOD の別の段は出さない = U-12q)

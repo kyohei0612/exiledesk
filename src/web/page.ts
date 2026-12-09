@@ -29,7 +29,6 @@ import { markTabArrive } from "../utils/tab-arrive";
 import { tr } from "../i18n/lang";
 import { track } from "./track";
 import { arriveKind, backNav, remember } from "./page-memo";
-import { flag } from "./release-flags";
 import { REC } from "../utils/rec-mode";
 import { holdLeave } from "../state/simulator/tree-room";
 import { postOf, postPage, postQuery, postTitle } from "./post-page";
@@ -432,9 +431,9 @@ function apply(p: string): void {
 
 export function startPages(): void {
   // 読み込み (s.ready) を待ってから URL のページへ (コースはデータが要る)
-  // スイッチ baseFresh (M-03、要望 a7fad5eb): ?page=base を新しく開いた時 (ブックマーク・打ち直し・入力の補完・外) は最初の画面 (作りかけかハンマー)。
+  // M-03 (要望 a7fad5eb): ?page=base を新しく開いた時 (ブックマーク・打ち直し・入力の補完・外) は最初の画面 (作りかけかハンマー)。
   // 0.1.868 の前は初めての人の URL を ?page=base に書き換えていたので履歴に残っていた。戻る・リロード・サイトの中のリンク・録画 (?rec=1) はベース選びのまま
-  const first = pageOfUrl() === "page=base" && flag("baseFresh") && !REC && arriveKind() === "fresh" ? "" : pageOfUrl();
+  const first = pageOfUrl() === "page=base" && !REC && arriveKind() === "fresh" ? "" : pageOfUrl();
   const stop = watch(() => s.ready.value, (r) => {
     if (!r) return;
     stop();
