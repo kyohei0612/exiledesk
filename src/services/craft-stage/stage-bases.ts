@@ -10,6 +10,7 @@ import type { ItemBase } from "../../vendor/poe2htc/engine/types";
 import type { StageItem } from "./types";
 // ルーンの要求レベルは表を直接読む (stage-runes → apply-act → stage-bases の輪にしないため)
 import runesRaw from "./stage-runes.json";
+import { patch100On } from "./patch100";
 const RUNES = (runesRaw as unknown as { runes: Record<string, { level?: number }> }).runes;
 import stageBases from "./stage-bases.json";
 import basesPob from "./stage-bases-pob.json";
@@ -40,7 +41,22 @@ const GEMS = (gemsRaw as Array<{ en: string; ja: string; kind: string }>).filter
  */
 interface BaseReq { level?: number; str?: number; dex?: number; int?: number }
 const REQS = (basesPob as unknown as { reqs: Record<string, BaseReq> }).reqs;
-const reqOf = (base: string): BaseReq | null => REQS[base] ?? null;
+/**
+ * 1.0.0 (patch100a) のベースの要求レベル (E-11c の 1.0 の行。パッチノート「次のベースの必要レベルが …」、日本語の名前 → 英語は items-ja.json で引いた。
+ * 前の値はどれも PoB の表と合う)。張り詰めたクロスボウは PoB の表に要求レベルが無い (前は 4)
+ */
+const REQ_LEVEL_100: Record<string, number> = {
+  "Tense Crossbow": 5,
+  "Conqueror Plate": 67, "Corvus Mantle": 67, "Enlightened Robe": 67,
+  ...Object.fromEntries(["Blacksteel Tower Shield", "Death Mask", "Dueling Wand", "Engraved Bracers", "Exquisite Vest", "Giant Maul", "Havoc Raiment", "Heavy Bow",
+    "Helix Spear", "Heroic Armour", "Magus Tiara", "Ornate Gauntlets", "Revered Vestments", "Torment Club", "Utility Wraps", "Wyrm Quarterstaff"].map((b) => [b, 61])),
+  "Sanctified Staff": 58, "Execratus Hammer": 57, "Paralysing Staff": 54, "Stratified Targe": 45, "Voltfang Talisman": 45,
+};
+const reqOf = (base: string): BaseReq | null => {
+  const r = REQS[base] ?? null;
+  const lv = patch100On() ? REQ_LEVEL_100[base] : undefined;
+  return lv == null ? r : { ...(r ?? {}), level: lv };
+};
 /**
  * アイテムの要求レベル = max(ベースの要求レベル、付いている各 MOD の floor(MOD レベル × 0.8)、差したルーン・ソウルコアの要求レベル)。
  * エッセンスでも普通の MOD でも同じ (PoB Classes/Item.lua の 0.8、公式フォーラム 3849633 の 8 → 36 = 46 × 0.8。POE2Tube の答え 2026-10-06、要望 ㉟-2)。

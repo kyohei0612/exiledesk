@@ -10,6 +10,7 @@ import { craftedLimitOf, essenceTarget, infiniteChoices, isInfiniteEssence } fro
 import { familyBlocked } from "../../mods/mod-rules";
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";
 import { socketCapOf } from "../stage-runes";
+import { hasResOf } from "../element-convert";
 import { canFracture } from "../../mods/item-classes";
 import type { Mods } from "./parts";
 import { isFlask, isGem } from "../stage-bases";
@@ -135,6 +136,8 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
       if (n < max) return null;
       return n > max ? tr(`ソケットが規格外 (${n})。熟練工のオーブで足せるのは ${max} まで`, `Sockets over the limit (${n}); Artificer's Orbs add up to ${max}`) : tr(`ソケットが上限 (${max})`, `Sockets are maxed (${max})`);
     }
+    case "noSameRes": // E-73 の 1.0 の行 (オーナー 12-09 の仮)
+      return patch100On() && hasResOf(ess?.data ?? null, item, l.element) ? tr("同じ属性の耐性モッドがもう付いている", "Already has a resistance mod of this element") : null;
     case "fracturableClass":
       return canFracture(item.cls.category) ? null : tr("この部位はフラクチャーできない", "This item class can't be Fractured");
     case "noCrafted":

@@ -56,10 +56,22 @@ export const AUGMENT_RULES_UNEXPECTED = RAW.unexpected;
  */
 const boundIn100 = (en: string, r: AugmentRule): boolean => en === "Astrid's Creativity" || r.limit?.id === "AldursLegacyLimit1";
 
+/**
+ * 1.0.0 (patch100a) の表の直し (E-77 の 1.0 の行): クイポラトルのソウルコアは 1 つまで ("The Soul Core of Quipolatl is now Limited to 1"、
+ * 種類はキポラトルの流れのソウルコアと同じ GenericLimit1)・名前が変わった物 (日本語の名前は stage-runes-100.json と同じ)
+ */
+const IN100: Record<string, Partial<AugmentRule>> = {
+  "Soul Core of Quipolatl": { limit: { id: "GenericLimit1", n: 1, group: null } },
+  "Legacy of A Worthy Foe": { ja: "ルーンファーザーの目の遺産" },
+  "Rune of Acrobatics": { ja: "解放のルーン" },
+};
+
 export const augmentRule = (en: string): AugmentRule | null => {
   const r = AUGMENT_RULES[en];
-  if (!r) return null;
-  return !r.bound && patch100On() && boundIn100(en, r) ? { ...r, bound: true, replaceable: false } : r;
+  if (!r || !patch100On()) return r ?? null;
+  const fix = IN100[en];
+  const r1 = fix ? { ...r, ...fix } : r;
+  return !r1.bound && boundIn100(en, r1) ? { ...r1, bound: true, replaceable: false } : r1;
 };
 
 /**

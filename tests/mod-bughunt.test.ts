@@ -2,6 +2,7 @@
 // 各 it は「正しい振る舞い」を書いてあり、落ちる = バグの再現。仕様かもしれない物は describe を分けてある
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
+import { pinPatch100 } from "./helpers/patch100";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { heldOdds } from "../src/services/craft-stage/held-odds";
 import { freshItem, playPlan } from "../src/services/craft-stage/run-plan";
@@ -16,6 +17,8 @@ import { ESSENCE_KEYS } from "../src/services/htc/essence-key-table";
 import { essenceLevelOf } from "../src/vendor/poe2htc/optimizer/cost";
 
 const data = loadPatch();
+// このファイルは 1.0 の前の決まり (アストリッドは置き換えられる・フラックスは全部を変える)。1.0 は tests/patch100-runes-flux.test.ts・augment-rules.test.ts
+pinPatch100(false);
 const A = (it: StageItem, key: string, seed: number, omens: string[] = [], hint: Parameters<typeof applyCurrency>[5] = {}): StageItem => {
   const r = applyCurrency(data, it, key, mulberry32(seed), omens, hint);
   if (!r.applied) throw new Error(`${key}: ${r.reason}`);

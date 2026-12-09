@@ -75,6 +75,7 @@ export function limitWords(l: Limit): Words2 | null {
     case "hasCatalystQuality": return { ja: "カタリストの品質がある", en: "Has Catalyst quality" };
     case "socketsBelowCap": return { ja: "ソケットが上限より少ない", en: "Sockets below the cap" };
     case "fracturableClass": return { ja: "フラクチャーできる部位", en: "An item class that can be Fractured" };
+    case "noSameRes": return { ja: "同じ属性の耐性モッドがまだ無い (1.0)", en: "No resistance mod of this element yet (1.0)" };
     case "noCrafted": return { ja: "作った MOD がまだ無い", en: "No crafted mod yet" };
   }
 }

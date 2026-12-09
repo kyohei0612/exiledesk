@@ -82,7 +82,9 @@ export type Limit =
   /** クライアントの ItemClasses でフラクチャーできる部位 */
   | { kind: "fracturableClass" }
   /** 作った MOD が 1 つも無い (液化した感情: 前の感情で付いた MOD がある間は使えない。2026-10-12 オーナー) */
-  | { kind: "noCrafted" };
+  | { kind: "noCrafted" }
+  /** 1.0 (patch100a) のフラックス: その属性の耐性の MOD がもう付いていない (E-73 の 1.0 の行、"can no longer create multiple modifiers of the same type"。オーナー 12-09 の仮) */
+  | { kind: "noSameRes"; element: string };
 
 /**
  * 動作の部品 (順に打つ)。カレンシー固有の処理は書かない。

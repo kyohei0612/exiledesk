@@ -1,0 +1,665 @@
+{
+ "generated": "2026-12-09",
+ "source": "パッチノート 1.0.0 (docs/org/research/notes/poe2-683-craft/list-2.md の [1342]〜[1372]・poe2-news-683-ja.html)。スイッチ patch100a の時だけ stage-runes.json・rune-bonded.json に重ねる (stage-runes-data.ts)。鍵は 0.4 の英語名のまま (手順・URL の鍵を変えない)、enNow は 1.0 の英語名",
+ "note": "stats が空の効き目は 1.0 の stat の id が poe2db まで分からない物 (文だけ)。石のルーンの防具は id が前のスタン閾値のまま",
+ "rows": {
+  "Legacy of Kingsguard": {
+   "available": false
+  },
+  "Lesser Vision Rune": {
+   "available": false
+  },
+  "Vision Rune": {
+   "available": false
+  },
+  "Greater Vision Rune": {
+   "available": false
+  },
+  "Perfect Vision Rune": {
+   "available": false
+  },
+  "Soul Core of Vizoma": {
+   "available": true
+  },
+  "Legacy of A Worthy Foe": {
+   "ja": "ルーンファーザーの目の遺産",
+   "enNow": "Legacy of Eyes of the Runefather"
+  },
+  "Rune of Acrobatics": {
+   "ja": "解放のルーン",
+   "enNow": "Rune of Liberation"
+  }
+ },
+ "effects": {
+  "Lesser Body Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_life_leech_from_physical_damage_permyriad",
+      "value": 500
+     }
+    ],
+    "ja": "物理ダメージの5%をライフとしてリーチする",
+    "en": "Leeches 5% of Physical Damage as Life"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "base_maximum_energy_shield",
+      "value": 30
+     }
+    ],
+    "ja": "最大エナジーシールド +30",
+    "en": "+30 to maximum Energy Shield"
+   },
+   "Armour": {
+    "stats": [
+     {
+      "id": "base_maximum_life",
+      "value": 30
+     }
+    ],
+    "ja": "最大ライフ +30",
+    "en": "+30 to maximum Life"
+   }
+  },
+  "Body Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_life_leech_from_physical_damage_permyriad",
+      "value": 600
+     }
+    ],
+    "ja": "物理ダメージの6%をライフとしてリーチする",
+    "en": "Leeches 6% of Physical Damage as Life"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "base_maximum_energy_shield",
+      "value": 45
+     }
+    ],
+    "ja": "最大エナジーシールド +45",
+    "en": "+45 to maximum Energy Shield"
+   },
+   "Armour": {
+    "stats": [
+     {
+      "id": "base_maximum_life",
+      "value": 60
+     }
+    ],
+    "ja": "最大ライフ +60",
+    "en": "+60 to maximum Life"
+   }
+  },
+  "Greater Body Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_life_leech_from_physical_damage_permyriad",
+      "value": 700
+     }
+    ],
+    "ja": "物理ダメージの7%をライフとしてリーチする",
+    "en": "Leeches 7% of Physical Damage as Life"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "base_maximum_energy_shield",
+      "value": 60
+     }
+    ],
+    "ja": "最大エナジーシールド +60",
+    "en": "+60 to maximum Energy Shield"
+   },
+   "Armour": {
+    "stats": [
+     {
+      "id": "base_maximum_life",
+      "value": 75
+     }
+    ],
+    "ja": "最大ライフ +75",
+    "en": "+75 to maximum Life"
+   }
+  },
+  "Perfect Body Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_life_leech_from_physical_damage_permyriad",
+      "value": 800
+     }
+    ],
+    "ja": "物理ダメージの8%をライフとしてリーチする",
+    "en": "Leeches 8% of Physical Damage as Life"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "base_maximum_energy_shield",
+      "value": 75
+     }
+    ],
+    "ja": "最大エナジーシールド +75",
+    "en": "+75 to maximum Energy Shield"
+   },
+   "Armour": {
+    "stats": [
+     {
+      "id": "base_maximum_life",
+      "value": 90
+     }
+    ],
+    "ja": "最大ライフ +90",
+    "en": "+90 to maximum Life"
+   }
+  },
+  "Lesser Desert Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_fire",
+      "value": 12
+     }
+    ],
+    "ja": "ダメージの12%を追加火ダメージとして獲得する",
+    "en": "Gain 12% of Damage as Extra Fire Damage"
+   }
+  },
+  "Desert Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_fire",
+      "value": 14
+     }
+    ],
+    "ja": "ダメージの14%を追加火ダメージとして獲得する",
+    "en": "Gain 14% of Damage as Extra Fire Damage"
+   }
+  },
+  "Greater Desert Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_fire",
+      "value": 16
+     }
+    ],
+    "ja": "ダメージの16%を追加火ダメージとして獲得する",
+    "en": "Gain 16% of Damage as Extra Fire Damage"
+   }
+  },
+  "Perfect Desert Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_fire",
+      "value": 18
+     }
+    ],
+    "ja": "ダメージの18%を追加火ダメージとして獲得する",
+    "en": "Gain 18% of Damage as Extra Fire Damage"
+   }
+  },
+  "Lesser Glacial Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_cold",
+      "value": 12
+     }
+    ],
+    "ja": "ダメージの12%を追加冷気ダメージとして獲得する",
+    "en": "Gain 12% of Damage as Extra Cold Damage"
+   }
+  },
+  "Glacial Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_cold",
+      "value": 14
+     }
+    ],
+    "ja": "ダメージの14%を追加冷気ダメージとして獲得する",
+    "en": "Gain 14% of Damage as Extra Cold Damage"
+   }
+  },
+  "Greater Glacial Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_cold",
+      "value": 16
+     }
+    ],
+    "ja": "ダメージの16%を追加冷気ダメージとして獲得する",
+    "en": "Gain 16% of Damage as Extra Cold Damage"
+   }
+  },
+  "Perfect Glacial Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_cold",
+      "value": 18
+     }
+    ],
+    "ja": "ダメージの18%を追加冷気ダメージとして獲得する",
+    "en": "Gain 18% of Damage as Extra Cold Damage"
+   }
+  },
+  "Lesser Storm Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+      "value": 12
+     }
+    ],
+    "ja": "ダメージの12%を追加雷ダメージとして獲得する",
+    "en": "Gain 12% of Damage as Extra Lightning Damage"
+   }
+  },
+  "Storm Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+      "value": 14
+     }
+    ],
+    "ja": "ダメージの14%を追加雷ダメージとして獲得する",
+    "en": "Gain 14% of Damage as Extra Lightning Damage"
+   }
+  },
+  "Greater Storm Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+      "value": 16
+     }
+    ],
+    "ja": "ダメージの16%を追加雷ダメージとして獲得する",
+    "en": "Gain 16% of Damage as Extra Lightning Damage"
+   }
+  },
+  "Perfect Storm Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_lightning",
+      "value": 18
+     }
+    ],
+    "ja": "ダメージの18%を追加雷ダメージとして獲得する",
+    "en": "Gain 18% of Damage as Extra Lightning Damage"
+   }
+  },
+  "Lesser Iron Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "spell_damage_+%",
+      "value": 25
+     }
+    ],
+    "ja": "スペルダメージが25%増加する",
+    "en": "25% increased Spell Damage"
+   }
+  },
+  "Iron Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "spell_damage_+%",
+      "value": 40
+     }
+    ],
+    "ja": "スペルダメージが40%増加する",
+    "en": "40% increased Spell Damage"
+   }
+  },
+  "Greater Iron Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "spell_damage_+%",
+      "value": 50
+     }
+    ],
+    "ja": "スペルダメージが50%増加する",
+    "en": "50% increased Spell Damage"
+   }
+  },
+  "Perfect Iron Rune": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "spell_damage_+%",
+      "value": 60
+     }
+    ],
+    "ja": "スペルダメージが60%増加する",
+    "en": "60% increased Spell Damage"
+   }
+  },
+  "Lesser Mind Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_mana_leech_from_physical_damage_permyriad",
+      "value": 500
+     }
+    ],
+    "ja": "物理ダメージの5%をマナとしてリーチする",
+    "en": "Leeches 5% of Physical Damage as Mana"
+   }
+  },
+  "Mind Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_mana_leech_from_physical_damage_permyriad",
+      "value": 600
+     }
+    ],
+    "ja": "物理ダメージの6%をマナとしてリーチする",
+    "en": "Leeches 6% of Physical Damage as Mana"
+   }
+  },
+  "Greater Mind Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_mana_leech_from_physical_damage_permyriad",
+      "value": 700
+     }
+    ],
+    "ja": "物理ダメージの7%をマナとしてリーチする",
+    "en": "Leeches 7% of Physical Damage as Mana"
+   }
+  },
+  "Perfect Mind Rune": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "local_mana_leech_from_physical_damage_permyriad",
+      "value": 800
+     }
+    ],
+    "ja": "物理ダメージの8%をマナとしてリーチする",
+    "en": "Leeches 8% of Physical Damage as Mana"
+   }
+  },
+  "Lesser Stone Rune": {
+   "Armour": {
+    "stats": [
+     {
+      "id": "stun_threshold_+",
+      "value": 50
+     }
+    ],
+    "ja": "スタンおよび状態異常閾値 +50",
+    "en": "+50 to Stun and Ailment Threshold"
+   }
+  },
+  "Stone Rune": {
+   "Armour": {
+    "stats": [
+     {
+      "id": "stun_threshold_+",
+      "value": 80
+     }
+    ],
+    "ja": "スタンおよび状態異常閾値 +80",
+    "en": "+80 to Stun and Ailment Threshold"
+   }
+  },
+  "Greater Stone Rune": {
+   "Armour": {
+    "stats": [
+     {
+      "id": "stun_threshold_+",
+      "value": 110
+     }
+    ],
+    "ja": "スタンおよび状態異常閾値 +110",
+    "en": "+110 to Stun and Ailment Threshold"
+   }
+  },
+  "Perfect Stone Rune": {
+   "Armour": {
+    "stats": [
+     {
+      "id": "stun_threshold_+",
+      "value": 140
+     }
+    ],
+    "ja": "スタンおよび状態異常閾値 +140",
+    "en": "+140 to Stun and Ailment Threshold"
+   }
+  },
+  "Saqawal's Rune of the Sky": {
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "non_skill_base_all_damage_%_to_gain_as_cold_fire_lightning",
+      "value": 7
+     }
+    ],
+    "ja": "ダメ―ジの7%を全ての元素属性の追加ダメージとして獲得する",
+    "en": "Gain 7% of Damage as Extra Damage of all Elements"
+   }
+  },
+  "Warding Rune of Equinox": {
+   "Caster Weapon": {
+    "stats": [
+     {
+      "id": "recover_ward_as_well_as_mana_from_mana_regeneration",
+      "value": 1
+     },
+     {
+      "id": "mana_regeneration_rate_+%_final_from_caster_weapon_runic_ward_socketable",
+      "value": -60
+     }
+    ],
+    "ja": "自動回復によるマナ回復はルーンワードにも適用される、マナ自動回復レートが60%低下する",
+    "en": "Mana Recovery from Regeneration is also applied to Runic Ward, 60% less Mana Regeneration Rate"
+   }
+  },
+  "Rune of Acrobatics": {
+   "Martial Or Caster Weapon": {
+    "stats": [
+     {
+      "id": "num_charm_slots",
+      "value": 1
+     }
+    ],
+    "ja": "チャームスロット +1",
+    "en": "+1 Charm Slot"
+   }
+  },
+  "Legacy of Bristleboar": {
+   "Body Armour": {
+    "stats": [
+     {
+      "id": "gain_x_rage_when_hit",
+      "value": 5
+     }
+    ],
+    "ja": "敵によるヒットを受けた時に憤怒を5獲得する、憤怒1につき毎秒ライフ自動回復 1 も与える",
+    "en": "Gain 5 Rage when Hit by an Enemy, Every Rage also grants 1 Life Regeneration per second"
+   }
+  },
+  "Legacy of The Unleashed": {
+   "Body Armour": {
+    "stats": [
+     {
+      "id": "hit_damage_bypass_energy_shield_%_when_below_half_energy_shield",
+      "value": 20
+     }
+    ],
+    "ja": "エナジーシールドが半分以下であればヒットから受けたダメージの20%がエナジーシールドをバイパスする",
+    "en": "20% of Damage taken from Hits bypasses Energy Shield if Energy Shield is below half"
+   }
+  },
+  "Legacy of Wanderlust": {
+   "Boots": {
+    "stats": [
+     {
+      "id": "base_slow_potency_+%",
+      "value": -66
+     }
+    ],
+    "ja": "プレイヤーに対する減速のデバフのポテンシャルが66%減少する",
+    "en": "66% reduced Slowing Potency of Debuffs on You"
+   }
+  },
+  "Legacy of Hoghunt": {
+   "Two Hand Mace": {
+    "stats": [
+     {
+      "id": "local_critical_strike_chance",
+      "value": 300
+     },
+     {
+      "id": "local_always_maim_on_crit",
+      "value": 1
+     }
+    ],
+    "ja": "クリティカルヒット率 +3%、クリティカルヒット時に重傷を付与する",
+    "en": "+3% to Critical Hit Chance, Maim on Critical Hit"
+   }
+  },
+  "Legacy of Runeseeker's Call": {
+   "Wand": {
+    "stats": [
+     {
+      "id": "local_rune_effect_+%",
+      "value": 65
+     }
+    ],
+    "ja": "ソケットされているルーンの効果が65%増加する",
+    "en": "65% increased effect of Socketed Runes"
+   }
+  },
+  "Legacy of The Smiling Knight": {
+   "Helmet": {
+    "stats": [
+     {
+      "id": "aggravate_bleeding_on_attack_crit_chance_%",
+      "value": 50
+     }
+    ],
+    "ja": "クリティカルヒット時に50%の確率で出血を悪化させる",
+    "en": "50% chance to Aggravate Bleeding on Critical Hit"
+   }
+  },
+  "Legacy of Edyrn's Tusks": {
+   "Body Armour": {
+    "stats": [],
+    "ja": "物理の棘ダメージ +120〜160",
+    "en": "+120-160 Physical Thorns Damage"
+   }
+  },
+  "Legacy of The Blood Thorn": {
+   "Quarterstaff": {
+    "stats": [
+     {
+      "id": "local_minimum_added_physical_damage",
+      "value": 10
+     },
+     {
+      "id": "local_maximum_added_physical_damage",
+      "value": 17
+     }
+    ],
+    "ja": "10から17の物理ダメージを追加する",
+    "en": "Adds 10 to 17 Physical Damage"
+   }
+  },
+  "Legacy of Elevore": {
+   "Helmet": {
+    "stats": [],
+    "ja": "ヒットを受け流した時にランダムなチャームを使う",
+    "en": "Use a Random Charm when you Deflect a Hit"
+   }
+  },
+  "Idol of Thruldana": {
+   "Martial Weapon": {
+    "stats": [
+     {
+      "id": "number_of_additional_poison_stacks",
+      "value": 1
+     }
+    ],
+    "ja": "一度に対象に付与できる毒のスタック数 +1、プレイヤーが付与した毒は10%遅くダメージを与える",
+    "en": "Targets can be affected by +1 of your Poisons at the same time, Poisons you inflict deal Damage 10% slower"
+   }
+  },
+  "Idol of Maxarius": {
+   "Sceptre": {
+    "stats": [
+     {
+      "id": "generate_x_charges_for_any_flask_per_minute",
+      "value": 18
+     }
+    ],
+    "ja": "フラスコは毎秒0.3のチャージを獲得する",
+    "en": "Flasks gain 0.3 charges per Second"
+   }
+  }
+ },
+ "bonded": {
+  "Legacy of The Smiling Knight": {
+   "Helmet": {
+    "ja": "クリティカルヒット率が15%増加する",
+    "en": "15% increased Critical Hit Chance"
+   }
+  },
+  "Legacy of The Blood Thorn": {
+   "Quarterstaff": {
+    "ja": "棘のクリティカルヒット率 +5%",
+    "en": "+5% to Thorns Critical Hit Chance"
+   }
+  },
+  "Legacy of Spiteful Floret": {
+   "Talisman": {
+    "ja": "筋力 +10",
+    "en": "+10 to Strength"
+   }
+  },
+  "Lesser Iron Rune": {
+   "Wand or Staff": {
+    "ja": "移動不可蓄積が15%増加する",
+    "en": "15% increased Immobilisation Buildup"
+   }
+  },
+  "Iron Rune": {
+   "Wand or Staff": {
+    "ja": "移動不可蓄積が15%増加する",
+    "en": "15% increased Immobilisation Buildup"
+   }
+  },
+  "Greater Iron Rune": {
+   "Wand or Staff": {
+    "ja": "移動不可蓄積が15%増加する",
+    "en": "15% increased Immobilisation Buildup"
+   }
+  },
+  "Perfect Iron Rune": {
+   "Wand or Staff": {
+    "ja": "移動不可蓄積が15%増加する",
+    "en": "15% increased Immobilisation Buildup"
+   }
+  }
+ }
+}

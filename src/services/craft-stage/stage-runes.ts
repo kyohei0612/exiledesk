@@ -20,8 +20,8 @@
  *     (胴・両手 2 / ほか 1)、規格外のベースは +1、コラプト (ヴァール) で +1 の読み。規格外はこのステージでは扱わない
  */
 import { htcBaseInfo } from "../htc/patch";
-import runesRaw from "./stage-runes.json";
-import bondedRaw from "./rune-bonded.json";
+// 表は 1.0 (patch100a) の差分を重ねて読む 1 か所 (stage-runes-data.ts)
+import { BONDED_RAW, RUNES_RAW } from "./stage-runes-data";
 import basesPob from "./stage-bases-pob.json";
 import { handsOf, inAny, inGroup, soulCoreFits, soulCoreSize } from "../mods/item-classes";
 import type { StageApply, StageItem, StageAugment } from "./types";
@@ -52,7 +52,7 @@ export interface RuneRow {
   dds: string | null;
   effects: RuneEffect[];
 }
-export const RUNES = (runesRaw as unknown as { runes: Record<string, RuneRow> }).runes;
+export const RUNES = RUNES_RAW as unknown as Record<string, RuneRow>;
 const SOCKET_LIMITS = (basesPob as unknown as { socketLimits: Record<string, number> }).socketLimits;
 
 export const RUNE_PREFIX = "rune:";
@@ -143,7 +143,7 @@ export function runeEffectFor(rune: RuneRow, category: string): RuneEffect | nul
  * 表は rune-bonded.json (scripts/build-rune-bonded-poe2db.mjs、poe2db の強化のページ)。部位は runeEffectFor と同じく一番狭い区分。
  * 見せるだけ (アイテムの値・MOD の判定には入れない。効くかはキャラクター次第)
  */
-const BONDED = (bondedRaw as unknown as { bonded: Record<string, Record<string, { ja: string; en: string }>> }).bonded;
+const BONDED = BONDED_RAW;
 export function bondedFor(en: string, item: { base: string; cls: { category: string } }): { ja: string; en: string } | null {
   const rows = BONDED[en], category = runeCategoryOf(item);
   if (!rows) return null;

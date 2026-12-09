@@ -8,8 +8,7 @@
 import { inAny, inGroup } from "../mods/item-classes";
 import type { ItemBase, Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 import { runeIdByName, withRunes } from "../../vendor/poe2htc/engine/runes";
-import RUNES_JSON from "./stage-runes.json";
-const RUNE_STATS = (RUNES_JSON as { runes: unknown }).runes;
+import { RUNES_RAW as RUNE_STATS } from "./stage-runes-data"; // 1.0 (patch100a) の差分を重ねた表 (ルーンシーカーの呼び声の 75 → 65% など)
 import { occupiedKeysOf } from "../mods/mod-rules";
 import { DEFAULT_LIMITS } from "../../vendor/poe2htc/engine/item";
 import { jaOfModAlways, jaOfModLine } from "../htc/mod-text";

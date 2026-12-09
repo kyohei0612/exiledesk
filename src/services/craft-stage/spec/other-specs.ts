@@ -11,6 +11,7 @@
 import { QUALITY_MAX, QUALITY_STEP, QUALITY_STEP_ITEM_ROLLS, QUALITY_TARGET } from "../apply-act";
 import { CATALYSTS } from "../../htc/quality";
 import type { CurrencySpec, Source, Words } from "./types";
+import { FLUX } from "../apply-flux";
 
 const QUALITY_SOURCE: Source = {
   client: "currency-hover の説明文、用語集 Quality (既定の上限 20%)",
@@ -152,7 +153,8 @@ export const FLUX_SPECS: readonly CurrencySpec[] = Object.entries(FLUX_TEXT).map
   text: { en: [t.en], ja: [t.ja] },
   target: {},
   actions: [{ convertElements: { res: true } }],
-  limits: [],
+  // E-73 の 1.0 の行: 同じ属性の耐性がもう付いている品には打てない (スイッチ patch100a の時だけ効く。オーナー 12-09 の仮)
+  limits: [{ kind: "noSameRes", element: FLUX[stageKey]!.element }],
   // フラスコ・ジェムにも打てる (変える物が無いので「変換できる耐性モッドが無い」で弾かれる、今の関数と同じ)
   modless: true,
   source: { client: "currency-hover の説明文・Expedition2ElementalModConversions (element-convert.ts)", owner: "表に無い MOD も普通の MOD と同じに変わる (2026-10-17)" },

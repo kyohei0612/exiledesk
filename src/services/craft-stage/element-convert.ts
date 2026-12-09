@@ -90,6 +90,17 @@ function viaTable(data: PatchData, m: StageMod, md: Mod, element: string, eats: 
 }
 
 /**
+ * その属性の耐性の MOD が付いているか (E-73 の 1.0 の行、オーナー 12-09 の仮「火耐性が付いていたら火炎フラックスは使えない」)。
+ * 系統の名前に属性の言葉を含み Resistance で終わる物 (火耐性・火と混沌の耐性の冒涜など)。最大耐性・ミニオン・ジュエルの範囲の物は数えない。未発現は数えない
+ */
+export function hasResOf(data: PatchData | null, item: StageItem, element: string): boolean {
+  const word = WORD[element as Element];
+  if (!word) return false;
+  const re = new RegExp(`^(?!Minion|Maximum|JewelMaximum|CraftedJewel|JewelRadius)[A-Za-z]*${word}[A-Za-z]*Resistance$`);
+  return allMods(item).some((m) => !m.unrevealed && (data?.mods.get(m.modId)?.families ?? [m.family]).some((f) => re.test(f)));
+}
+
+/**
  * 食う属性 (eats) の MOD を element の物に変える。res = 耐性の行だけ (フラックス) / それ以外の行だけ (アルダーのルーン)。
  * 変えた先で同じ系統の MOD が付いていても止めない (E-73a、E-11a の唯一の例外。オーナー 10-10「被るのはあり」・11-02「フラックスで無理やりはあり」)
  */
