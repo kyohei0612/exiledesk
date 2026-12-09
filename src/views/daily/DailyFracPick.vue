@@ -1,6 +1,6 @@
 <!--
   DailyFracPick.vue — 始め方とフラクチャー予定の MOD を選ぶ画面 (D-37c・D-37j)。
-  1 段目 = どこから始めるか: (a) フラクチャー付きのレアから / (b) ベースから (選んだ MOD は必ず付き、費用は 3 回に 1 回成功として数える、D-03)。
+  1 段目 = どこから始めるか: (a) フラクチャー付きのレアから / (b) ベースから (選んだ MOD は必ず付き、費用は 3 回に 1 回成功 (1.0 はフラクチャーできる MOD の数 n 回に 1 回) として数える、D-03)。
   2 段目 = フラクチャー予定の MOD。どちらの段も左にシミュ / エミュと同じ完成形のカード (StageItemCard、use-tree の goalItem)、右 (狭い幅は下) に選ぶ物 (D-37l)。
   右の MOD に乗せている間だけ、左のカードの同じ行をフラクチャーの色で見せる (下見、スイッチ dailyNoFracNote、11-12。その前は 11-09 オーナー「ハイライトいらんかもな」で強調なし)。始めの値段はどちらも数えない (D-03)
 -->
@@ -9,7 +9,7 @@ import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { useTree } from "../simulator/tree/use-tree";
-import { startFromWords } from "../simulator/tree/tree-names";
+import { startFromWords, sureFracOdds } from "../simulator/tree/tree-names";
 import { craftedKindOf, tierRankLabel } from "../../services/craft-stage/engine";
 import { craftStage as s } from "../../state/craft-stage";
 import STAT_ORDER from "../../data/stat-order.json";
@@ -57,12 +57,14 @@ const cardTags = computed(() => { const d = s.data.value; return d && eleAllOn()
  * 「…それぞれ耐性を選ばせる必要ないよ」)。品に固める MOD はその行のお題の元の元素、木の完成形では「いずれか」の ✦ (daily-ele の eleGoals)
  */
 const rowText = (a: DailyAim): string => { const d = s.data.value; return d && eleAllOn() && eleAim(d, a) ? eleAnyText(aimText(a)) : aimText(a); };
-/** シミュの始め方の窓 (S-13) の (a) / (b) と同じ文 (1 か所 = tree-names の startFromWords、D-37j)。確定フラクチャーの素材は ✦ の数によらず ×3 */
+/** シミュの始め方の窓 (S-13) の (a) / (b) と同じ文 (1 か所 = tree-names の startFromWords、D-37j)。確定フラクチャーの素材は ✦ の数によらず ×3 (1.0 = スイッチ patch100a はフラクチャーできる MOD の数 n で ×n、hand H10a) */
 const FROMS: Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> = startFromWords();
+/** 確定フラクチャーの「何回に 1 回成功」(tree-names の sureFracOdds、D-03f・hand H10a) */
+const ODDS = sureFracOdds();
 /** 1 段目の文 (D-37l、11-09 夜にオーナーの言葉で言い直した)。細かい文 (FROMS の sub) は押す物の説明に */
 const SHORT: Record<StartFrom, { title: [string, string]; sub: [string, string] }> = {
   fractured: { title: ["フラクチャー付きのレアから", "From a fractured rare"], sub: ["1 MOD をフラクチャーした状態から始める", "Start with one mod already fractured"] },
-  four: { title: ["ベースから", "From the base"], sub: ["MOD の無い品から始める。フラクチャーは選んだ MOD が必ず付き、費用はここまでに使った物全部を 3 回に 1 回成功 (33%) として数える", "Start with no mods. Fracturing always fixes the chosen mod; everything spent up to it counts as 1 success in 3 tries (33%)"] },
+  four: { title: ["ベースから", "From the base"], sub: [`MOD の無い品から始める。フラクチャーは選んだ MOD が必ず付き、費用はここまでに使った物全部を ${ODDS[0]} として数える`, `Start with no mods. Fracturing always fixes the chosen mod; everything spent up to it counts as ${ODDS[1]}`] },
 };
 /**
  * 2 段目の MOD の行はカードと同じ並び (D-37l、11-09 夜オーナー「完成と並びが一致しない」)。カード (StageItemCard の rowGroup = null、シミュの完成形と同じ) の並べ方の写し:
@@ -131,7 +133,7 @@ watch(peek, (id) => {
         <!-- 上の説明も下と同じ注意書きの枠で (D-37j、11-12 オーナー「を注意書きで表示させてくれ」。「MOD の無い品から始める」は外した) -->
         <p v-if="fourOnly" class="daily-frac-none-note daily-frac-top-note" data-daily-frac-four-note role="note">
           <span aria-hidden="true">⚠</span>
-          <span>{{ tr("下記で選んだ MOD が、", "The mod you pick below ") }}<b>{{ tr("フラクチャーの時に必ず付与されます。", "is always applied when you fracture.") }}</b>{{ tr("費用は、フラクチャーまでに使った物全部を 3 回に 1 回成功 (33%) として数えます。", " Everything spent up to the fracture counts as 1 success in 3 tries (33%).") }}</span>
+          <span>{{ tr("下記で選んだ MOD が、", "The mod you pick below ") }}<b>{{ tr("フラクチャーの時に必ず付与されます。", "is always applied when you fracture.") }}</b>{{ tr(`費用は、フラクチャーまでに使った物全部を ${ODDS[0]} として数えます。`, ` Everything spent up to the fracture counts as ${ODDS[1]}.`) }}</span>
         </p>
         <p v-else-if="fourOnly" class="mb-3 text-[13px] opacity-70" data-daily-frac-four-note>{{ tr(...SHORT.four.sub) }}</p>
         <!-- お題ごとのフラクチャーできない MOD の注意書き (D-03g)。上の注意書きと同じ枠 -->

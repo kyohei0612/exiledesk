@@ -7,7 +7,7 @@ import { computed } from "vue";
 import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { marketStore } from "../../../state/market-store";
 import { craftStage as s } from "../../../state/craft-stage";
-import { freshItem, type StageMod } from "../../../services/craft-stage/engine";
+import { freshItem, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs"; import { flag } from "../../../web/release-flags";
 import { goneAlloyAt, goneNamedPlainAt } from "../../../services/simulator/tree/tree-box-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
@@ -21,7 +21,7 @@ import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tre
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierMates, lowTierModOf, lowTierGoneOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
-import { fracturePool } from "../../../services/simulator/sim-odds";
+import { fracturePoolOf, fracturePoolText } from "../../../services/simulator/sim-odds"; import { patch100On } from "../../../services/craft-stage/patch100";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { boxKindOf, titleKindOf } from "../../../services/simulator/tree/tree-box-kind";
 import { BOX_LOOK, OUT_RGB, type BoxKind } from "../../../services/simulator/tree/tree-box-table";
@@ -254,12 +254,18 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
   return rk ? tr(`${base} (${rk[0]})`, `${base} (${rk[1]})`) : base;
 }
 /**
- * 確定フラクチャーの素材の倍と当たり (S-43a・E-104): ✦ の数によらず固定されうる MOD の数 (費用と同じ fracturePool) で ×3 = 33%、1.0 (スイッチ patch100a) は ×4 = 25% (hand H10a。オーナー 11-23「フラクチャーを通ったらその3倍にしたら？そもそものルール。グローバルにききそう」)。
+ * 確定フラクチャーの素材の倍と当たり (S-43a・E-104): ✦ の数によらず固定されうる MOD の数 (費用と同じ fracturePool) で ×3 = 33%、1.0 (スイッチ patch100a) は打つ品のフラクチャーできる MOD の数 n で ×n (始め方の窓では品が無いので「×n、4 つなら ×4 = 25%」、hand H10a。オーナー 11-23「フラクチャーを通ったらその3倍にしたら？そもそものルール。グローバルにききそう」)。
  * 文は「×3 = 33%」の形 (日本語・英語で同じ)。前の ✦ の数 k で ×(p ÷ k) にする式 (S-43 の撤回の残り) は消した
  */
-export const sureFracText = (): string => { const n = fracturePool(); return `×${n} = ${Math.round(100 / n)}%`; };
-/** 確定フラクチャーの手の窓の一言 (TreeHandShelf、hand H7・H10a)。倍と回数は sureFracText と同じ fracturePool */
-export const sureFracNote = (): string => { const n = fracturePool(); return tr(`選んだ MOD が必ず固定される。費用はここまでに使った物全部の ${n} 倍 (${n} 回に 1 回成功)`, `The chosen mod is always fractured. Costs ${n}× everything used on this item so far (1 success in ${n})`); };
+export const sureFracText = (): string => { const n = fracturePoolText(); return n == null ? tr(`×n (n = フラクチャーできる MOD の数、4 つなら ×4 = 25%)`, `×n (n = Fracturable mods; 4 → ×4 = 25%)`) : `×${n} = ${Math.round(100 / n)}%`; };
+/** 確定フラクチャーの「何回に 1 回成功」の言い方 [日本語, 英語] (デイリーの始め方 DailyFracPick・D-03f と同じ数、hand H10a) */
+export const sureFracOdds = (): [string, string] => patch100On()
+  ? ["フラクチャーを打つ品のフラクチャーできる MOD の数 n 回に 1 回成功 (4 つなら 25%、冒涜・未発現は数えない)", "1 success in n tries, n = Fracturable mods on the item (25% with 4; Desecrated and Unrevealed don't count)"]
+  : ["3 回に 1 回成功 (33%)", "1 success in 3 tries (33%)"];
+/** 確定フラクチャーの手の窓の一言 (TreeHandShelf、hand H7・H10a)。倍と回数は打つ品の fracturePoolOf (1.0 はフラクチャーできる MOD の数、閉じている間は 3) */
+export const sureFracNote = (data: PatchData | null, item: StageItem | null): string => { const n = data && item ? fracturePoolOf(data, item) : (fracturePoolText() ?? "n"); return patch100On()
+  ? tr(`選んだ MOD が必ず固定される。この品のフラクチャーできる MOD は ${n} つ (冒涜・未発現は数えない) なので、費用はここまでに使った物全部の ${n} 倍 (${n} 回に 1 回成功)`, `The chosen mod is always fractured. This item has ${n} Fracturable mods (Desecrated and Unrevealed don't count), so it costs ${n}× everything used on this item so far (1 success in ${n})`)
+  : tr(`選んだ MOD が必ず固定される。費用はここまでに使った物全部の ${n} 倍 (${n} 回に 1 回成功)`, `The chosen mod is always fractured. Costs ${n}× everything used on this item so far (1 success in ${n})`); };
 /**
  * フラクチャーの始め方 (a) / (b) の見出しと説明 (シミュの始め方の窓 TreeStartAsk、S-13)。文を持つのはここ 1 か所
  * (デイリーの始め方 DailyFracPick も同じ物を使う、D-37j)。白の無いベース (E-18c) は白と言わず「MOD なしのレア」(start F7)

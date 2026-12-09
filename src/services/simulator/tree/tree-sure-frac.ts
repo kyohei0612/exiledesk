@@ -1,14 +1,13 @@
 /**
  * tree-sure-frac.ts — 確定フラクチャー (D-03・S-43a、11-09 オーナー「フラクチャーの際は確定でそのMODが付与され、ハズレは33％とする（3つに1回成功として費用はカウント）」→「おけ両方それでいい」)。
  * ✦ の印 (完成形の「フラクチャー」) があり「ベースから」(フラクチャー済みから始めない) 木は、デイリーもシミュも ✦ の数を問わず、フラクチャーの手は
- * エンジンの起こりうる結果 (stepOutcomes) のうち ✦ の印の MOD が固定された物だけを残す (外れの枝なし)。費用はその手を fracturePool() 回分 (3、1.0 = スイッチ patch100a は 4 = hand H10a)。
+ * エンジンの起こりうる結果 (stepOutcomes) のうち ✦ の印の MOD が固定された物だけを残す (外れの枝なし)。費用はその手を sim-odds の fracturePoolOf 回分 (3、1.0 = スイッチ patch100a は打つ品で固定されうる MOD の数 = エンジンの数え、hand H10a)。
  * エンジンは変えない。✦ の印の無い木は乱数のまま (S-41。確定フラクチャーの費用は 11-05 に撤回、11-05 オーナー「ツリーに勝手に足しやがって2度とすんなまじで」)
  */
 import { aimHits, allMods, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { eleClaimOf, missAims } from "./tree-miss";
 import { aimTargetOf } from "./tree-ele-any";
 import { stepOutcomes } from "../sim-engine";
-import { fracturePool } from "../sim-odds";
 import { newlyFractured } from "./tree-frac-pick";
 import { effectOf, engineOmens } from "./tree-hands";
 import { boxAims, fractureMarks, startsFractured, type Aim, type Hand, type TreeDoc } from "./tree-model";
@@ -23,7 +22,7 @@ export const sureFracDoc = (doc: TreeDoc): boolean => !startsFractured(doc) && f
 export const sureFracOn = (doc: TreeDoc, h: Hand | null | undefined): boolean =>
   !!h && effectOf(h.currency) === "fracture" && (sureFracDoc(doc) || noMarkFrac(doc, h));
 /**
- * (S-41b、スイッチ startShape) 印の無い木の乱数のフラクチャーも外れの箱を出さず、狙い MOD が固定された結果だけ・使う物は fracturePool() 回分 (1.0 は 4、確定フラクチャーと同じ 1 つの決まり)。
+ * (S-41b、スイッチ startShape) 印の無い木の乱数のフラクチャーも外れの箱を出さず、狙い MOD が固定された結果だけ・使う物は fracturePoolOf 回分 (確定フラクチャーと同じ 1 つの決まり)。
  * 印の木と違い、狙いごとの箱は分けたまま (☑ ありは ☑ の箱、狙い無しは固定されうる完成の狙いごとの箱)
  */
 export const noMarkFrac = (doc: TreeDoc, h: Hand | null | undefined): boolean => !!h && effectOf(h.currency) === "fracture" && !fractureMarks(doc).length;
@@ -108,20 +107,18 @@ export function sureFracWhy(data: PatchData, doc: TreeDoc, item: StageItem, h: H
 export const sureFracWhyText = (why: "desecrated" | "none"): string =>
   why === "desecrated" ? tr("冒涜で付いた MOD にはフラクチャーを打てません。", "Desecrated mods can't be fractured.") : tr("フラクチャー予定の MOD がまだ付いていません。", "The mod you chose to fracture isn't on this item yet.");
 
-/** 確定フラクチャーで使う物: カレンシーとお告げを fracturePool() 回分 (3 回に 1 回成功 = 33%、1.0 は 4 回に 1 回 = 25%。文は tree-names の sureFracText と同じ数) */
 /**
- * 確定フラクチャーの使う物 (S-43a)。オーブとお告げは fracturePool() 回分 (3、1.0 は 4)。スイッチ sureFracAll の間は、今の品でフラクチャーまでに使った物全部も同じ回数分にする
+ * 確定フラクチャーの使う物 (S-43a)。オーブとお告げは pool 回分 (3、1.0 = patch100a はフラクチャーを打つ品のフラクチャーできる MOD の数 = sim-odds の fracturePoolOf、hand H10a)。スイッチ sureFracAll の間は、今の品でフラクチャーまでに使った物全部も同じ回数分にする
  * (uses − itemUses = 今の品を始めてから使った物、その (回数 − 1) 回分を足す。始まりの品の値段の (回数 − 1) 回分は呼ぶ側が足す = sureFracRedo)
  */
-export function useSureFrac(h: Hand, use: (key: string, n: number) => void, uses: Readonly<Record<string, number>> = {}, itemUses: Readonly<Record<string, number>> = {}, redoUse: (key: string, n: number) => void = use): void {
-  const pool = fracturePool();
+export function useSureFrac(h: Hand, pool: number, use: (key: string, n: number) => void, uses: Readonly<Record<string, number>> = {}, itemUses: Readonly<Record<string, number>> = {}, redoUse: (key: string, n: number) => void = use): void {
   use(h.currency, pool);
   for (const o of engineOmens(h)) use(o, pool);
   // 作り直しの分 (それまでの使った物の 2 回分) は redoUse へ (まとめの内訳 S-70d。数は同じ)
   for (const [k, n] of Object.entries(uses)) { const d = n - (itemUses[k] ?? 0); if (d > 0) redoUse(k, d * (pool - 1)); }
 }
-/** 確定フラクチャーで足す始まりの品の数 (スイッチ sureFracAll の間は 2 = 3 回分のうち足りない分 (1.0 は 3)、閉じている間は 0) */
-export const sureFracRedo = (): number => (fracturePool() - 1);
+/** 確定フラクチャーで足す始まりの品の数 (pool − 1 = pool 回分のうち足りない分。pool は useSureFrac と同じ) */
+export const sureFracRedo = (pool: number): number => pool - 1;
 /** 箱ごとの確定フラクチャーの作り直し分 (神と、足した始まりの品の数) */
 export type FracRedo = Record<string, { div: number; items: number }>;
 /** 作り直し分を箱 at に足す (まとめの内訳 S-70d、スイッチ runSumWords の間だけ数える。100 人回しの数は変えない) */

@@ -8,7 +8,7 @@
  */
 import type { PatchData, StageSide } from "../craft-stage/engine";
 import { methodOfTarget, type SimTargetIn } from "./quiz-build";
-import { fractureWall, type magicAugOdds } from "./sim-odds";
+import type { magicAugOdds } from "./sim-odds";
 import { essenceKeyForTier, omenFor, sideOfMod } from "../craft-stage/engine";
 
 /** マジックをレアにするエッセンスで付ける狙い (無ければ null) */
@@ -103,6 +103,8 @@ export function greaterRouteCost(o: {
   grade: { tra: string; aug: string };
   odds: ReturnType<typeof magicAugOdds>;
   white: number; runeLines?: GreaterLine[]; price: (k: string) => number; name: (k: string) => string;
+  /** 壁 (冒涜 + ネクロマンシー) を置く道か (sim-odds の fractureWallFor = エンジンの数えから。1.0 は置かず高貴、hand H10b) */
+  wall: boolean;
 }): GreaterRoute | null {
   const ess = magicEssenceTarget(o.data, o.targets);
   if (!ess) return null;
@@ -121,7 +123,7 @@ export function greaterRouteCost(o: {
     { name: o.name(essKey), n: 1, each: o.price(essKey) },
     ...(keep ? [] : [{ name: `${o.name("exalt")} (3 MOD に)`, n: 1, each: o.price("exalt") }]),
     // 4 つ目: 壁 (冒涜 + フラクチャーの側のネクロマンシー、1.0 の前)・1.0 (patch100a) は冒涜を数えないので高貴で本物の 4 つ目 (hand H10b)
-    ...(fractureWall() ? [{ name: `${o.name("desecrate")} (壁)`, n: 1, each: o.price("desecrate") }, { name: o.name(necro), n: 1, each: o.price(necro) }] : [{ name: `${o.name("exalt")} (4 MOD に)`, n: 1, each: o.price("exalt") }]),
+    ...(o.wall ? [{ name: `${o.name("desecrate")} (壁)`, n: 1, each: o.price("desecrate") }, { name: o.name(necro), n: 1, each: o.price(necro) }] : [{ name: `${o.name("exalt")} (4 MOD に)`, n: 1, each: o.price("exalt") }]),
     { name: o.name("fracture"), n: 1, each: o.price("fracture") },
   ];
   const once = lines.reduce((a, l) => a + l.n * l.each, 0);

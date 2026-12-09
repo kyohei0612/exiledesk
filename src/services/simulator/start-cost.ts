@@ -4,7 +4,7 @@
  * ツリーの始まりの箱のベースの値段にも使う)。値段は price (高貴建て)、ベースの値段は引数
  */
 import { runeEnForId } from "./pattern";
-import { blankWith, fractureOdds, fracturePool, fractureWall } from "./sim-odds";
+import { blankWith, fractureOdds, fracturePathPool, fractureWallFor } from "./sim-odds";
 import { greaterRouteCost, type GreaterRoute } from "./sim-greater";
 import { essenceKey, sideOfMod, type PatchData, type RouteGrade, type StageItem } from "../craft-stage/engine";
 import { spamCounts, spamCountsSteps, type SpamCounts } from "../simulator/sim-engine";
@@ -102,7 +102,10 @@ export function startCalc(o: StartCalcIn) {
   const blank = blankWith(d, it, o.itemLevel, "magic", o.allTargets.flatMap((t) => [t, ...(t.alts ?? [])]));
   const gr = addGradeFor(d, blank, o.fracMembers);
   // フラクチャーの当たり (狙い・反対側・王者 / 高貴の 3 MOD + 骨の壁。4 MOD を買う道も壁つき 4 MOD で同じ。1.0 は壁の代わりに高貴の 4 MOD = 1/4、hand H10b)
-  const fracP = fractureOdds(d, blank, o.fracMembers.map((r) => ({ modId: r.modId, minTierIndex: r.minTierIndex })));
+  const fracT = o.fracMembers.map((r) => ({ modId: r.modId, minTierIndex: r.minTierIndex }));
+  const fracP = fractureOdds(d, blank, fracT);
+  // 道の形はエンジンの数えから (sim-odds の fracPath): 壁を置くか・道の品で固定されうる MOD の数 (4 MOD を買う道の × n、hand H10a・H10b)
+  const t0 = fracT[0] ?? { modId: o.fracModId, minTierIndex: 0 }, wall = fractureWallFor(d, blank, t0), fourMul = fracturePathPool(d, blank, t0);
   // 狙いのルーン (ルーンの MOD をフラクチャーで狙う時は、作り直すたびに白へ差す。2026-10-20 見本の靴: ウートレッドの代金が入っていなかった)
   const fracRunes = [...new Set(o.fracMembers.map((r) => d.mods.get(r.modId)?.rune).filter((r): r is string => !!r))].map((id) => runeEnForId(id)).filter((r): r is string => !!r);
   const runeLines = fracRunes.map((en) => ({ name: nameOf(`rune:${en}`), n: 1, each: priceOf(`rune:${en}`) }));
@@ -136,7 +139,7 @@ export function startCalc(o: StartCalcIn) {
     { name: nameOf("regal"), n: 1, each: priceOf("regal") },
     { name: `${nameOf("exalt")} (リロールで 1 つだけの時)`, n: Math.max(0, 1 - pHit), each: priceOf("exalt") },
     // 4 つ目: 骨の壁 (1.0 の前)・1.0 (patch100a) は冒涜を数えないので高貴で本物の 4 つ目 (hand H10b)
-    fractureWall() ? { name: `${nameOf("desecrate")} (壁)`, n: 1, each: priceOf("desecrate") } : { name: `${nameOf("exalt")} (4 MOD に)`, n: 1, each: priceOf("exalt") },
+    wall ? { name: `${nameOf("desecrate")} (壁)`, n: 1, each: priceOf("desecrate") } : { name: `${nameOf("exalt")} (4 MOD に)`, n: 1, each: priceOf("exalt") },
     { name: nameOf("fracture"), n: 1, each: priceOf("fracture") },
   ];
   const once = lines.reduce((a, l) => a + l.n * l.each, 0);
@@ -154,13 +157,13 @@ export function startCalc(o: StartCalcIn) {
   const fourN = o.four;
   const fourB = fourN;
   const buyOnce = fourB != null ? fourB + buyRest : null;
-  /** 4 MOD を買う道の 1 個 (フラクチャー済みになるまで) = (ベース代 + フラクチャー) × fracturePool() (3、1.0 は 4)。確定フラクチャー (E-104・S-43a) と同じ「通ったらそこまでの 3 倍 (1.0 は 4 倍)」(hand H10・H10a) */
-  const fourTotal = buyOnce != null ? buyOnce * fracturePool() : null;
+  /** 4 MOD を買う道の 1 個 (フラクチャー済みになるまで) = (ベース代 + フラクチャー) × fourMul (道の品で固定されうる MOD の数 = エンジンの数え。今は 3、1.0 は 4)。確定フラクチャー (E-104・S-43a) と同じ「通ったらそこまでの 3 倍 (1.0 は 4 倍)」(hand H10・H10a) */
+  const fourTotal = buyOnce != null ? buyOnce * fourMul : null;
   // 適当なレアを消去で 1 MOD → カオスの道は 2026-10-21 に外した (オーナー「誤差やろもはや消してくれ」。白からは増強スパムの道だけ)
-  const g = greaterRouteCost({ data: d, targets: o.targets, fracSide: sideOfMod(d, m.id), p: pHit, grade: gr, odds: gr.odds, white, runeLines, price: priceOf, name: nameOf });
+  const g = greaterRouteCost({ data: d, targets: o.targets, fracSide: sideOfMod(d, m.id), p: pHit, grade: gr, odds: gr.odds, white, runeLines, price: priceOf, name: nameOf, wall });
   if (g) {
     // グレーターエッセンスを巻き込む道: 自前のフラクチャーだけ (買う始め方・適当なレアの道は無し)。固定の後に消さない (残す MOD を持ったまま進む)
-    return { pHit, each, rerolls: g.augment, loop: null as { augment: number; annul: number; share: number } | null, lines: g.lines, buyLines, once: g.once, after: 0, total: fracP > 0 ? g.once / fracP : Infinity, fracP, noAbyss: false, cantRoll: pHit === 0 || g.cantKeep, grade: gr.ja, buyRest, breakEven: 0, buyOnce: null, fourTotal: null as number | null,
+    return { pHit, each, rerolls: g.augment, loop: null as { augment: number; annul: number; share: number } | null, lines: g.lines, buyLines, once: g.once, after: 0, total: fracP > 0 ? g.once / fracP : Infinity, fracP, noAbyss: false, cantRoll: pHit === 0 || g.cantKeep, grade: gr.ja, buyRest, breakEven: 0, buyOnce: null, fourTotal: null as number | null, fourMul,
       greater: g, keep: null as KeepPlan | null, augKey: gr.aug };
   }
   /**
@@ -171,7 +174,7 @@ export function startCalc(o: StartCalcIn) {
   const kc = keepCompare({ data: d, item: it, itemLevel: o.itemLevel, targets: o.targets, price: priceOf }).filter((x) => x.chaos != null && Number.isFinite(x.together));
   const kBest = kc.length ? kc.reduce((a, x) => (x.chaos! - x.together > a.chaos! - a.together ? x : a)) : null;
   const keep = kBest ? { host: kBest.host, together: kBest.together, chaos: kBest.chaos!, chaosKey: kBest.chaosKey, chaosN: kBest.chaosN, use: kBest.together < kBest.chaos! ? "together" as const : "chaos" as const, detail: kBest.detail } : null;
-  return { pHit, each, rerolls, loop: { augment: lc.augment, annul: lc.annul, share: gr.odds.share[fside] }, lines, buyLines, once, after, total: fracP > 0 ? once / fracP + after : Infinity, fracP, noAbyss: !(priceOf(abyss) > 0), cantRoll: pHit === 0, grade: gr.ja, buyRest, breakEven, buyOnce, fourTotal,
+  return { pHit, each, rerolls, loop: { augment: lc.augment, annul: lc.annul, share: gr.odds.share[fside] }, lines, buyLines, once, after, total: fracP > 0 ? once / fracP + after : Infinity, fracP, noAbyss: !(priceOf(abyss) > 0), cantRoll: pHit === 0, grade: gr.ja, buyRest, breakEven, buyOnce, fourTotal, fourMul,
     greater: null as GreaterRoute | null, keep, augKey: gr.aug };
 }
 type StartCalc = NonNullable<ReturnType<typeof startCalc>>;
