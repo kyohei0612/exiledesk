@@ -31,7 +31,7 @@ const GROUP: Record<ItemGroup, Words2> = {
   ringAmulet: { ja: "指輪・アミュレット", en: "Rings and Amulets" }, quiver: { ja: "矢筒", en: "Quivers" }, jewel: { ja: "ジュエル", en: "Jewels" },
   flask: { ja: "フラスコ", en: "Flasks" }, charm: { ja: "チャーム", en: "Charms" }, gem: { ja: "スキルジェム", en: "Skill Gems" },
   bodyArmour: { ja: "胴の防具", en: "Body Armour" }, shieldLike: { ja: "盾・バックラー・フォーカス", en: "Shields, Bucklers and Foci" }, shield: { ja: "盾", en: "Shields" },
-  equipment: { ja: "装備", en: "Equipment" },
+  equipment: { ja: "装備", en: "Equipment" }, belt: { ja: "ベルト", en: "Belts" },
 };
 const joinWords = (ws: readonly Words2[]): Words2 => ({ ja: ws.map((w) => w.ja).join("・"), en: ws.map((w) => w.en).join(", ") });
 /** 部位の条件 (「宝飾品だけ」) */

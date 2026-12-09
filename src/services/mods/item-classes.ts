@@ -32,7 +32,7 @@ export const handsOf = (category: string): number | null => rowOf(category)?.han
 /** 説明文の言葉 → 部位のまとまり (クライアントの CraftingItemClassCategories と種別) */
 export type ItemGroup =
   | "weapon" | "martial" | "caster" | "wandStaff" | "armour" | "jewellery" | "ringAmulet" | "quiver" | "jewel" | "flask" | "charm" | "gem"
-  | "bodyArmour" | "shieldLike" | "shield" | "equipment";
+  | "bodyArmour" | "belt" | "shieldLike" | "shield" | "equipment";
 export function inGroup(category: string, g: ItemGroup): boolean { // E-12 部位のまとまり
   const r = rowOf(category);
   if (!r) return false;
@@ -56,6 +56,8 @@ export function inGroup(category: string, g: ItemGroup): boolean { // E-12 部�
     case "charm": return r.kind === "charm";
     case "gem": return r.kind === "gem";
     case "bodyArmour": return c === "Body Armour";
+    // 「ベルト」(1.0 のフォージマーク・ブラッドマークの「Rare Armour or Belt」、apply-mark.ts)
+    case "belt": return c === "Belt";
     case "shieldLike": return r.crafting.includes("Shield");
     case "shield": return c === "Shield";
     // 装備 (武器・防具・宝飾品・矢筒)
