@@ -337,6 +337,8 @@ process.stdin.on("end", () => {
     // G-59 要望の返事は強制で届ける (隣の reply-check.cjs)
     const rp = require(path.join(__dirname, "reply-check.cjs")).replyBlock(ecmd, REPO);
     if (rp) block(rp);
+    // G-58 動画の章を作る前の読みの確かめ (隣の reading-check.cjs、12-09 戻した)
+    { const rd = require(path.join(__dirname, "reading-check.cjs")).readingBlock(ecmd, REPO); if (rd) block(rd); }
     { const gb = require(path.join(__dirname, "commit-more.cjs")).gateBlock(ecmd, marks.ok("hooks")); if (gb) block(gb); } // G-46 git の pre-commit (12-05)
     { const ab = require(path.join(__dirname, "admin-guard.cjs")).adminBlock(ecmd); if (ab) block(ab); } // Y-114 AI は管理画面の書く口を叩かない (12-06)
     // Y-96 本番の D1・KV の書き換え (d1 execute --remote の SELECT 以外・--file・kv put / delete) は印 d1。日課は台本の中 (scripts/_marks.mjs) で通る
