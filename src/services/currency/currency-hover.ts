@@ -18,6 +18,8 @@ interface CurrencyHover {
   e?: string[];
   /** スタック数 (「1 / 20」) */
   s?: string;
+  /** 札の見出しと値の行 (「最低モッドレベル」「65」。1.0 の素材 6 品、currency-hover-marks.ts) */
+  p?: Array<[string, string]>;
   /** 見出し付きの一覧 (「指輪に付く」→ MOD の行) */
   g?: Array<{ h: string; l: string[] }>;
 }
