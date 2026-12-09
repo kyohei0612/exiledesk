@@ -43,6 +43,30 @@ const summaryOf = (c) => {
   return [c.mode === "sim" ? "シミュレーター" : c.mode === "hand" ? "エミュレーター" : "", c.base, c.itemLevel ? `ilvl ${c.itemLevel}` : "", c.viewport?.w ? (c.viewport.w < 768 ? "スマホ" : "PC") : ""].filter(Boolean).join(" · ");
 };
 
+/**
+ * その時の画面を開く道 (Y-120c)。要望に前から添えてある物だけから作る (サイトに足す物・KV の書きは無い)。
+ * 返すのは本番・開発の頭に付ける後ろ (?… か #…)。先頭が送った画面の物。
+ *   エミュ・スパムシミュ = 打った手の手順 (context.hand.plan、seed 付きなので同じ品と工程になる) を #stage-plan= で。手が無ければ ?base= の白
+ *   シミュ・デイリー = 作りかけの木 (context.treeDraft.code) を #recipe= で (写しなので触っても元は変わらない)。デイリーはお題 (?page=daily&q=) も
+ */
+export function openOf(c) {
+  if (!c || typeof c !== "object") return [];
+  const page = c.scene?.page ?? (c.mode === "sim" ? "sim" : "emu");
+  const out = [];
+  const plan = c.hand?.plan;
+  const emu = plan && typeof plan === "object" && plan.base
+    ? { what: "emu", label: `エミュ (${c.hand.steps ?? plan.steps?.length ?? 0} 手)`, tail: `#stage-plan=${encodeURIComponent(JSON.stringify(plan))}` }
+    : c.base ? { what: "emu", label: "エミュ (ベースだけ)", tail: `?base=${encodeURIComponent(c.base)}` } : null;
+  const code = typeof c.treeDraft?.code === "string" ? c.treeDraft.code : null;
+  const tree = code ? { what: "tree", label: page === "daily" ? "デイリーの木" : "シミュの木", tail: `#recipe=${code}` } : null;
+  const topic = typeof c.scene?.daily?.topicId === "string" ? { what: "daily", label: `お題 ${c.scene.daily.topicId.slice(6)}`, tail: `?page=daily&q=${encodeURIComponent(c.scene.daily.topicId)}` } : null;
+  if (page === "sim") out.push(tree, emu && { ...emu, label: `${emu.label} (前に触った)` });
+  else if (page === "daily") out.push(tree, topic);
+  else if (page === "emu" || page === "routes") out.push(emu, tree && { ...tree, label: "作りかけの木" });
+  else out.push(emu, tree);
+  return out.filter(Boolean);
+}
+
 /** 要望の読み。watch = 見張りの読み直し (新しく増えた鍵だけ bulk get、返事 fbr: は読み直さない = 返事は画面から置いた時に控えを捨てる)。KV の枠 (Y-76) を食わないため */
 export async function feedbackList(src, refresh, { watch = false } = {}) {
   const prev = watch && cachedAt("feedback") ? await cached("feedback", false, async () => []) : null;
@@ -53,14 +77,14 @@ export async function feedbackList(src, refresh, { watch = false } = {}) {
       const need = keys.filter((k) => !have.has(k));
       const vals = need.length ? await src.kvBulk(need) : {};
       // 連絡先・ua・ip・uid は控えにも入れない (Y-62)
-      return keys.map((k) => have.get(k) ?? ((f) => f && { _k: k, id: f.id, at: f.at, kind: f.kind, text: String(f.text ?? ""), context: { version: f.context?.version, lang: f.context?.lang, base: f.context?.base, mode: f.context?.mode, itemLevel: f.context?.itemLevel, summaryJa: f.context?.summaryJa, viewport: f.context?.viewport }, images: Array.isArray(f.images) ? f.images : [], replyTo: f.replyTo ?? null })(parse(vals[k]))).filter(Boolean);
+      return keys.map((k) => have.get(k) ?? ((f) => f && { _k: k, id: f.id, at: f.at, kind: f.kind, text: String(f.text ?? ""), context: { version: f.context?.version, lang: f.context?.lang, base: f.context?.base, mode: f.context?.mode, itemLevel: f.context?.itemLevel, summaryJa: f.context?.summaryJa, viewport: f.context?.viewport }, screens: openOf(f.context), images: Array.isArray(f.images) ? f.images : [], replyTo: f.replyTo ?? null })(parse(vals[k]))).filter(Boolean);
     }, { disk: !src.fake }),
     replies(src, refresh && !watch),
   ]);
   const holds = readHolds(), dones = readDone(), opens = readOpen();
   const flat = raw.data.map((f) => ({
     id: f.id, at: f.at, kind: f.kind, title: [...f.text.replace(/\s+/g, " ")].slice(0, 40).join(""), text: f.text,
-    version: f.context?.version ?? null, lang: f.context?.lang ?? null, base: f.context?.base ?? null, summary: summaryOf(f.context),
+    version: f.context?.version ?? null, lang: f.context?.lang ?? null, base: f.context?.base ?? null, summary: summaryOf(f.context), screens: f.screens ?? [],
     images: f.images, replyTo: f.replyTo, reply: rep.data[f.id] ?? null, hold: holdOn(f, raw.data, holds), done: !!dones[f.id], open: !!opens[f.id],
   }));
   return threads(flat);
@@ -83,7 +107,7 @@ export function threads(flat) {
     const root = by.get(rid), last = list[list.length - 1];
     out.push({
       ...last, kind: root.kind, title: root.title, text: root.text, root: rid,
-      thread: list.map((m) => ({ id: m.id, at: m.at, text: m.text, images: m.images ?? [], version: m.version, summary: m.summary, reply: m.reply })),
+      thread: list.map((m) => ({ id: m.id, at: m.at, text: m.text, images: m.images ?? [], version: m.version, summary: m.summary, screens: m.screens, reply: m.reply })),
     });
   }
   return out.sort((a, b) => (a.at < b.at ? 1 : -1));

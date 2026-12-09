@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 真ん中の要望 1 件: 全文 (文字だけで出す Y-112 ⑥)・画面の状態・画像・返事 (日英・型文・版・強制ポップ)・済み (e)・保留 (h) */
 import { computed, ref } from "vue";
-import { CheckCheck, Clock } from "lucide-vue-next";
+import { CheckCheck, Clock, ExternalLink } from "lucide-vue-next";
 import Tag from "../Tag.vue";
 import ReplyBox from "../ReplyBox.vue";
 import { assetUrl } from "../../api/client";
@@ -19,6 +19,9 @@ const reload = () => Promise.all([res.feedback.load(), loadState(), res.log.load
 const busy = computed(() => !!pendingLabel(`fb:${f.value.id}`));
 /** 会話の形で出すか (返信が 1 つ以上ある時、Y-120b) */
 const talk = computed(() => (f.value.thread?.length ?? 0) > 1);
+// その時の画面を開く (Y-120c): 本番はトップ、開発版は 1440 の web.html。後ろ (?… か #…) は read.mjs の openOf
+const PROD = "https://exiledesk.com/";
+const DEV = "http://localhost:1440/web.html";
 const short = computed(() => (f.value.title.length > 18 ? `${f.value.title.slice(0, 18)}…` : f.value.title));
 
 function hold() {
@@ -56,7 +59,8 @@ useViewKeys(
   <ol v-else class="talk" style="--i: 3" data-req-thread>
     <template v-for="(m, i) in f.thread" :key="m.id">
       <li class="msg them" :data-req-msg="m.id">
-        <div class="who"><b>{{ i === 0 ? "要望" : "その人の返信" }}</b><span class="id">{{ m.id }}</span><span>· {{ fmtTime(m.at) }}</span><span v-if="m.version">· {{ m.version }}</span></div>
+        <div class="who"><b>{{ i === 0 ? "要望" : "その人の返信" }}</b><span class="id">{{ m.id }}</span><span>· {{ fmtTime(m.at) }}</span><span v-if="m.version">· {{ m.version }}</span>
+          <a v-if="m.screens?.length && i < f.thread!.length - 1" class="dev" :href="PROD + m.screens[0].tail" target="_blank" rel="noopener noreferrer" :title="`この時の画面を本番で開く: ${m.screens[0].label}`">· この時の画面</a></div>
         <div class="body">{{ m.text }}</div>
         <div v-if="m.images.length" class="mt-2 flex gap-2">
           <a v-for="(img, k) in m.images" :key="img" :href="assetUrl(`/api/feedback/image/${img}`)" target="_blank" rel="noopener noreferrer" class="block h-[48px] w-[80px] overflow-hidden border border-edge" :title="`画像 ${k + 1}`">
@@ -74,6 +78,15 @@ useViewKeys(
   <div class="flex flex-wrap items-start gap-x-6 gap-y-2" style="--i: 4">
     <dl class="kv min-w-[260px] flex-1">
       <b>{{ talk ? "最後の画面" : "画面の状態" }}</b><dd>{{ f.summary || "—" }}</dd>
+      <template v-if="f.screens?.length">
+        <b>その時の画面</b>
+        <dd class="screens" data-req-screens>
+          <span v-for="sc in f.screens" :key="sc.what" class="scr">
+            <a class="btn sm btn-main" :href="PROD + sc.tail" target="_blank" rel="noopener noreferrer" :title="`本番で開く: ${sc.label}`"><ExternalLink :size="12" />{{ sc.label }} を開く</a>
+            <a class="dev" :href="DEV + sc.tail" target="_blank" rel="noopener noreferrer" title="開発版 (1440) で開く">開発版</a>
+          </span>
+        </dd>
+      </template>
       <template v-if="!talk"><b>画像</b><dd>{{ f.images.length ? `${f.images.length} 枚 (押すと別の窓で大きく)` : "なし" }}</dd></template>
     </dl>
     <div v-if="f.images.length && !talk" class="mb-3 flex gap-2">
@@ -93,6 +106,10 @@ useViewKeys(
 
 <style scoped>
 /* 会話 (Y-120b): その人の発言は左の線、こちらの返事は右寄せで色を替える */
+.screens { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.scr { display: inline-flex; align-items: center; gap: 6px; }
+.dev { font-size: 11px; color: var(--ui-ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.dev:hover { color: var(--ui-accent); }
 .talk { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .msg { padding: 8px 14px; border: 1px solid var(--ui-line); background: rgba(4, 9, 12, .82); max-width: 92%; }
 .msg.them { border-left: 2px solid var(--ui-accent-dim); align-self: flex-start; }

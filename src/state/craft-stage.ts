@@ -229,7 +229,8 @@ export const craftStage = {
       void loadCurrencyHover(); // 棚の詳細カードの公式の説明 (約 330KB、使う時に読む)
       const market = marketStore.ensureMarket();
       const q = new URLSearchParams(location.search);
-      const raw = q.get("stage-plan");
+      // 要望のその時の画面 (Y-120c): 管理画面は長い手順でもサーバーの URL の上限に掛からないようハッシュ (#stage-plan=) で渡す
+      const raw = q.get("stage-plan") ?? (location.hash.startsWith("#stage-plan=") ? decodeURIComponent(location.hash.slice(12)) : null);
       focus.value = q.get("focus");
       showTags.value = q.get("tags") === "1";
       extra.value = extraFromUrl(q);

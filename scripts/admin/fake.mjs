@@ -42,15 +42,19 @@ const aim = (ja, en) => ({ modId: `fake/${en.replace(/\W+/g, "")}`, tier: 1, ja,
 
 function seedFeedback(kv, now) {
   const ctx = (o) => ({ version: "0.1.878", lang: "ja", base: "Sapphire Ring", mode: "hand", ...o });
+  // その時の画面を開く (Y-120c) の見本: エミュは打った手の手順 (hand.plan)、シミュ・デイリーは見本の木 (visual-guard の tree-s0hIXAlm)
+  const plan = { schema: "craft-stage-plan/1", title: null, base: "Sapphire Ring", item_level: 82, start_rarity: "normal", start_paste: null, seed: 4242, steps: ["transmute", "augment", "regal", "chaos", "chaos"].map((c, i) => ({ currency: c, omen: null, times: 1, note: null, seed: 1000 + i })) };
+  const emu = { scene: { page: "emu" }, hand: { plan, steps: plan.steps.length } };
+  let tree = null; try { tree = { code: readFileSync(join(ROOT, "scripts", "visual-guard-samples", "tree-s0hIXAlm.txt"), "utf8").trim(), ageSec: 60 }; } catch { /* 無ければ木の道は出ない */ }
   const list = [
-    { id: "fake000A", kind: "bug", text: "エミュでカオスオーブを打つと MOD が 2 つ消えることがある。再現はまだ 1 回だけです。", context: ctx({ summaryJa: ["エミュレーター · Sapphire Ring · 手 12"] }), images: ["imgFake01"] },
-    { id: "fake000B", kind: "request", text: "シミュレーターの木を画像で保存したいです", context: ctx({ mode: "sim" }) },
+    { id: "fake000A", kind: "bug", text: "エミュでカオスオーブを打つと MOD が 2 つ消えることがある。再現はまだ 1 回だけです。", context: ctx({ summaryJa: ["エミュレーター · Sapphire Ring · 手 5"], ...emu }), images: ["imgFake01"] },
+    { id: "fake000B", kind: "request", text: "シミュレーターの木を画像で保存したいです", context: ctx({ mode: "sim", base: null, scene: { page: "sim" }, treeDraft: tree }) },
     { id: "fake000C", kind: "bug", text: "The daily ranking does not update after I submit.", context: ctx({ lang: "en", base: "Time-Lost Diamond" }) },
     { id: "fake000D", kind: "request", text: "Please add a dark/light theme toggle.", context: ctx({ lang: "en" }) },
-    { id: "fake000E", kind: "request", text: "スパムシミュの音を小さくできるようにしてほしい", context: ctx({}) },
+    { id: "fake000E", kind: "request", text: "スパムシミュの音を小さくできるようにしてほしい", context: ctx({ base: null, scene: { page: "daily", daily: { view: "detail", topicId: "d2026-12-08", state: "playing", minutes: 12 } }, treeDraft: tree }) },
     { id: "fake000F", kind: "bug", text: "スマホでクラフト台が横にはみ出す", context: ctx({ viewport: { w: 390, h: 844 } }) },
     { id: "fake000G", kind: "request", text: "相場の表示を Divine 換算にもしてほしい", context: ctx({}) },
-    { id: "fake000H", kind: "bug", text: "(返事への返事) まだ直っていないようです", context: ctx({}), replyTo: "fake000A", ago: 2 },
+    { id: "fake000H", kind: "bug", text: "(返事への返事) まだ直っていないようです", context: ctx({ ...emu }), replyTo: "fake000A", ago: 2 },
   ];
   list.forEach((f, i) => {
     const at = now - (f.ago ?? (i + 1) * 5) * H; // ago = 何時間前 (会話の見本の返信は元より新しく)

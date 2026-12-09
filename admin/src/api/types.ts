@@ -42,8 +42,11 @@ export interface Feedback {
   replyTo?: string | null;
   /** 古い順の発言 (その人の要望・返信) と、それぞれへのこちらの返事 */
   thread?: ThreadMsg[];
+  /** その時の画面を開く道 (Y-120c、本番・開発の頭に付ける後ろ) */
+  screens?: Screen[];
 }
-export interface ThreadMsg { id: string; at: string; text: string; images: string[]; version: string | null; summary: string; reply: Reply | null }
+export interface ThreadMsg { id: string; at: string; text: string; images: string[]; version: string | null; summary: string; screens?: Screen[]; reply: Reply | null }
+export interface Screen { what: "emu" | "tree" | "daily"; label: string; tail: string }
 
 export type BoxStatus = "wait" | "ok" | "no" | "used";
 /** 狙いの 1 つ (D1 daily_box の item.aims の 1 行) */
