@@ -13,30 +13,57 @@ type Stat = { id: string; value: number };
 type Effect = { cat: string; catJa: string; stats: Stat[]; ja: string; en: string };
 type Row = { ja: string; available: boolean | null; effects: Effect[] } & Record<string, unknown>;
 type Bonded = Record<string, Record<string, { ja: string; en: string }>>;
+/**
+ * 1.0 で増えた物 (元の表に無い鍵。アルダーの遺産の新しい 7 種など、poe2db の 1.0 の取り込みから入れる)。
+ * row は元の表の行と同じ形。決まり (augment-rules.ts) は limitId と同じ種類の元の行を型にして、ja・slots だけ替える (augmentRuleIn100Added)
+ */
+export type AddedRune = { row: Row; rule: { limitId: string | null; slots: string[] | null; text: string } };
 type Patch = {
   rows: Record<string, { ja?: string; available?: boolean; enNow?: string }>;
   effects: Record<string, Record<string, { stats: Stat[]; ja: string; en: string }>>;
   bonded: Bonded;
+  added?: Record<string, AddedRune>;
 };
 
 const BASE = (runesRaw as unknown as { runes: Record<string, Row> }).runes;
 const BASE_BONDED = (bondedRaw as unknown as { bonded: Bonded }).bonded;
 const P = patchRaw as unknown as Patch;
+const ADDED = P.added ?? {};
 
 /** 1.0 の名前 (英語)。鍵は 0.4 の英語名のまま (手順・URL の鍵を変えない) */
 export const enNameIn100 = (en: string): string | null => P.rows[en]?.enNow ?? null;
+/** 1.0 で増えた物の行 (スイッチが切れていれば無い) */
+export const addedIn100 = (en: string): AddedRune | null => (patch100On() ? ADDED[en] ?? null : null);
 
-const RUNES_100: Record<string, Row> = Object.fromEntries(Object.entries(BASE).map(([en, r]) => {
-  const row = P.rows[en], eff = P.effects[en];
-  if (!row && !eff) return [en, r];
-  const { enNow: _enNow, ...rest } = row ?? {};
-  return [en, { ...r, ...rest, effects: r.effects.map((e) => (eff?.[e.cat] ? { ...e, ...eff[e.cat]! } : e)) }];
-}));
-const BONDED_100: Bonded = Object.fromEntries(Object.entries(BASE_BONDED).map(([en, rows]) => [en, P.bonded[en] ? { ...rows, ...P.bonded[en] } : rows]));
+const RUNES_100: Record<string, Row> = {
+  ...Object.fromEntries(Object.entries(BASE).map(([en, r]) => {
+    const row = P.rows[en], eff = P.effects[en];
+    if (!row && !eff) return [en, r];
+    const { enNow: _enNow, ...rest } = row ?? {};
+    return [en, { ...r, ...rest, effects: r.effects.map((e) => (eff?.[e.cat] ? { ...e, ...eff[e.cat]! } : e)) }];
+  })),
+  ...Object.fromEntries(Object.entries(ADDED).filter(([en]) => !BASE[en]).map(([en, a]) => [en, a.row])),
+};
+const BONDED_100: Bonded = {
+  ...Object.fromEntries(Object.entries(BASE_BONDED).map(([en, rows]) => [en, P.bonded[en] ? { ...rows, ...P.bonded[en] } : rows])),
+  ...Object.fromEntries(Object.entries(P.bonded).filter(([en]) => !BASE_BONDED[en])),
+};
 
-/** 元の表と同じ鍵のまま、読む時にスイッチで 0.4 / 1.0 の行を返す */
+/**
+ * 元の表と同じ鍵のまま、読む時にスイッチで 0.4 / 1.0 の行を返す。
+ * 鍵の列挙 (Object.keys / entries・in) も 1.0 の表で答える (1.0 で増えた行が棚・貼り付けの名前引きに出るように)
+ */
 function switched<T extends object>(base: T, next: T): T {
-  return new Proxy(base, { get: (t, k) => Reflect.get(patch100On() ? next : t, k) });
+  const cur = (t: T): T => (patch100On() ? next : t);
+  return new Proxy(base, {
+    get: (t, k) => Reflect.get(cur(t), k),
+    has: (t, k) => Reflect.has(cur(t), k),
+    ownKeys: (t) => Reflect.ownKeys(cur(t)),
+    getOwnPropertyDescriptor: (t, k) => {
+      const d = Reflect.getOwnPropertyDescriptor(cur(t), k);
+      return d ? { ...d, configurable: true } : undefined;
+    },
+  });
 }
 export const RUNES_RAW = switched(BASE, RUNES_100);
 export const BONDED_RAW = switched(BASE_BONDED, BONDED_100);

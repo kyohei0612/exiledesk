@@ -16,6 +16,7 @@ import rulesRaw from "../../i18n/augment-rules.json";
 import { lang, tr } from "../../i18n/lang";
 import { clientClassOf, handsOf, inAny, inGroup } from "../mods/item-classes";
 import { patch100On } from "./patch100";
+import { addedIn100 } from "./stage-runes-data";
 
 interface AugmentRule {
   ja: string;
@@ -66,9 +67,23 @@ const IN100: Record<string, Partial<AugmentRule>> = {
   "Rune of Acrobatics": { ja: "解放のルーン" },
 };
 
+/**
+ * 1.0 で増えた物 (stage-runes-100.json の added) の決まり: 同じ上限の種類 (limitId) の元の行を型にして、名前・部位・文だけ替える。
+ * 型の行が無い (新しい種類) 時は決まりを推測で埋めず null (棚の札は「決まりが分からない」)
+ */
+function augmentRuleIn100Added(en: string): AugmentRule | null {
+  const a = addedIn100(en);
+  if (!a) return null;
+  const model = a.rule.limitId ? Object.values(AUGMENT_RULES).find((r) => r.limit?.id === a.rule.limitId) : undefined;
+  if (!model) return null;
+  const r: AugmentRule = { ...model, ja: a.row.ja, slots: a.rule.slots, slotsKnown: true, text: a.rule.text, textFrom: "stage-runes-100.json (poe2db 1.0)", extra: null };
+  return !r.bound && boundIn100(en, r) ? { ...r, bound: true, replaceable: false } : r;
+}
+
 export const augmentRule = (en: string): AugmentRule | null => {
   const r = AUGMENT_RULES[en];
-  if (!r || !patch100On()) return r ?? null;
+  if (!r) return augmentRuleIn100Added(en);
+  if (!patch100On()) return r;
   const fix = IN100[en];
   const r1 = fix ? { ...r, ...fix } : r;
   return !r1.bound && boundIn100(en, r1) ? { ...r1, bound: true, replaceable: false } : r1;
