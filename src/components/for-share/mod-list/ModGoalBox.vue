@@ -57,5 +57,8 @@ const pctOf = (h: GoalHit): string => fmtPct(h.fold ? props.rows.filter((r) => h
 .mod-goal-chip { font-size: 10px; padding: 1px 4px; line-height: 1; font-weight: 600; }
 .mod-goal-pct { flex-shrink: 0; min-width: 3.5rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* 一覧の行の頭の色の帯 (row-lead・fold-lead の slot) */
+/* 畳む行へ飛んだ時の光り (表の行の row-jump と同じ金) */
+.mod-goal-flash { animation: mod-goal-flash 1.4s ease-out; border-radius: 6px; }
+@keyframes mod-goal-flash { 0% { background: rgba(250, 204, 21, 0); } 15% { background: rgba(250, 204, 21, 0.18); } 100% { background: rgba(250, 204, 21, 0); } }
 .mod-goal-bar { align-self: stretch; flex-shrink: 0; width: 3px; margin-right: 2px; border-radius: 2px; background: var(--mod-goal); }
 </style>

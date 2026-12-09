@@ -8,7 +8,7 @@
   (オーナー 11-12「そのモッド上に横に長い感じでカレンシー打てる奴並べるみたいな感じ」「持つとかじゃなくてオンオフで頼むわ」)
 -->
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import ModalShell from "../../ui/ModalShell.vue";
 import ModTable, { type ModFold } from "./ModTable.vue";
 import ShelfButton from "../shelf/ShelfButton.vue";
@@ -125,10 +125,25 @@ const goalRows = computed(() => (goalOn && props.open && props.goal?.length && s
 const hits = computed((): GoalHit[] => (goalRows.value.length ? goalHits(props.goal ?? [], goalRows.value, props.folds) : []));
 const goalOfRow = (id: string): string | null => rowGoalText(hits.value, id);
 const goalFold = (key: string): boolean => hits.value.some((h) => h.fold?.key === key);
-function jumpGoal(h: GoalHit): void {
+/**
+ * 枠の行を押す = 表のその行へ飛んで光らせる (オーナー 12-09「そのMODクリックでその場所を表示してあげたら親切かもね」)。
+ * 節 (冒涜専用・エッセンスなど) へは表の jumpTo が送り、目次の札も光る・スマホで閉じた節は開く・検索は消す。
+ * 帯の札がオンで付かない行が隠れている (hideDim) 時は、オフにして全部の行に戻してから飛ぶ。畳む行 (いずれかの元素耐性) はその行へ送って光らせる
+ */
+async function jumpGoal(h: GoalHit): Promise<void> {
   if (!h.row) return;
-  if (!h.fold) { table.value?.jumpTo(h.row.id, null); return; }
-  document.querySelector(`[data-mod-win] [data-fold-key="${CSS.escape(h.fold.key)}"]`)?.scrollIntoView({ block: "center" });
+  if (!h.fold && table.value?.jumpTo(h.row.id, null)) return;
+  if (on.value) { off(); await nextTick(); }
+  const hit = table.value?.jumpTo(h.row.id, null) ?? false; // 畳む行も、仲間の行で節を開く (スマホの閉じた節)
+  if (!h.fold || !hit) return;
+  await nextTick();
+  requestAnimationFrame(() => {
+    const el = document.querySelector(`[data-mod-win] [data-fold-key="${CSS.escape(h.fold!.key)}"]`);
+    if (!(el instanceof HTMLElement)) return;
+    el.scrollIntoView({ block: "center" });
+    el.classList.remove("mod-goal-flash"); void el.offsetWidth; el.classList.add("mod-goal-flash");
+    setTimeout(() => el.classList.remove("mod-goal-flash"), 1400);
+  });
 }
 </script>
 
