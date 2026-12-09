@@ -404,7 +404,8 @@ function pickMode(m: typeof s.mode.value): void {
       <img v-if="fx.icon" :key="'d' + fx.n" :src="fx.icon" alt="" class="stage-drop object-contain" :style="{ left: `${fx.x}px`, top: `${fx.y}px` }" />
     </template>
     <!-- カーソルに付いたカレンシー (共有の部品、シミュの棚も同じ物) -->
-    <HeldCursor :src="s.held.value ? iconOf(s.held.value) : null" />
+    <!-- M-18b 印の素材をアイテムに付けて MOD を選ぶ間はマウスに絵を付けない (オーナー 12-09「この選び中マウスにカレンシーあるのダサいな　なくしてくれ」) -->
+    <HeldCursor :src="s.held.value && !forgeKey ? iconOf(s.held.value) : null" />
     <!-- 動画モードと動画用の別の画面 (CourseHost.vue) -->
     <CourseHost part="overlay" />
     <!-- ページの一番下に置く物 (Web の決まり事の footer。2026-10-10 オーナー「固定バーは許されん、一番下に動かさず」) -->

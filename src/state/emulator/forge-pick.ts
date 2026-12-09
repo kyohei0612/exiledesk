@@ -5,7 +5,9 @@
  * 2 手はどちらも普通の打つ手 (工程・費用・1 手戻す): 印 = 素材の鍵 mark:<名前> + hint.remove (選んだ MOD、もう一度で外れる)、リフォージ = 鍵 REFORGE。
  * 印は品の StageMod.mark を見る (画面に持たない)。打てるか・選べる MOD・印の上限はエンジン (apply-mark.ts) の答えだけ (G-06)。
  * 順 (オーナー 12-09「カレンシー付けたらリフォージを選んでくださいとかの方が動きとしてはいいかな　いま持った瞬間選べみたいなかんじだからな」):
- * 素材を持つ (普通の持つ手) → アイテムのカードを押す = 「付けた状態」(画面だけ、手は打たない) → MOD を押すと印の手 1 手 → 付けた状態は終わる。
+ * 素材を持つ (普通の持つ手) → アイテムのカードを押す = 「付けた状態」(画面だけ、手は打たない) → MOD を押すと印の手 1 手 → 付けた状態のまま次の MOD を押せる
+ * (オーナー 12-09「2個目の挙動がなんかキャンセルはいるんか知らんけどかくるんだけど」。前は印ごとに持つ手へ戻り、2 つ目の押しは付け直しに食われて札・マウスの絵・灰色の行が出入りした)。
+ * やめるのはカードの MOD 以外をもう一度押す・Esc・リフォージ・棚の同じ素材 (離す)・帯の「やめる」。
  */
 import { computed, shallowRef, watch } from "vue";
 import { craftStage as s } from "../craft-stage";
@@ -19,10 +21,11 @@ export const forgeHeldKey = computed((): string | null => {
   if (!k || !it || s.replay.value || !isMark(k)) return null;
   return markBlock(it, k) ? null : k;
 });
-/** 付けた時の素材と品 (画面だけの状態)。持ち替え・品が替わる (印を付けた / 外した・1 手戻す・別の品) と自然に外れる */
+/** 付けた時の素材と品 (画面だけの状態)。持ち替え・品が替わる (1 手戻す・別の品) と自然に外れる。印の手 (forgeToggle) だけは新しい品へ付け替えて続ける */
 const armed = shallowRef<{ key: string; item: object } | null>(null);
-// 持ち替え・離す・品が替わる (印・1 手戻す・別の品) で付けた状態を捨てる。残すと、離して同じ素材を持ち直した時や 1 手戻して前の品に戻った時に付けた状態が生き返った
-watch([() => s.held.value, () => s.item.value], () => { armed.value = null; });
+// 持ち替え・離す・品が替わる (1 手戻す・別の品) で付けた状態を捨てる。残すと、離して同じ素材を持ち直した時や 1 手戻して前の品に戻った時に付けた状態が生き返った。
+// 印の手の後は forgeToggle が先に armed を新しい品へ付け替えるので、ここでは一致して残る
+watch([() => s.held.value, () => s.item.value], ([h, it]) => { const a = armed.value; if (a && (a.key !== h || a.item !== it)) armed.value = null; });
 /** 素材をアイテムに付けた状態 (= カードの MOD を押して印を付ける状態) の素材の鍵。付けていなければ null */
 export const forgeKey = computed((): string | null => {
   const a = armed.value, k = forgeHeldKey.value;
@@ -61,8 +64,11 @@ export function forgeToggle(m: StageMod): string | null {
   const k = forgeKey.value;
   if (!k) return null;
   if (!forgeCanPick(m)) return tr("この MOD には印を付けられない", "This modifier can't be marked");
-  const use: UseWithHint = s.use;
+  const use: UseWithHint = s.use, before = s.item.value;
   use(k, { hint: { remove: m.modId } });
+  // 付けた状態のまま次の印へ (M-18b)。打てなかった時 (上限など) は品が替わらず、理由はエンジンの答えが s.use の外れで出る
+  const it = s.item.value;
+  if (it && it !== before && armed.value && s.held.value === k) armed.value = { key: k, item: it };
   return null;
 }
 
@@ -72,5 +78,7 @@ export const forgeShown = computed(() => !!forgeKey.value || forgePending.value.
 export const forgeWhy = computed((): string | null => (s.item.value ? reforgeBlock(s.item.value) : null));
 /** リフォージ: 印の MOD を全部固定にする手 (REFORGE) を普通の打つ手で */
 export function forgeReforge(): void {
-  if (!forgeWhy.value) s.use(REFORGE);
+  if (forgeWhy.value) return;
+  armed.value = null; // リフォージで付けた状態を終える (M-18b)
+  s.use(REFORGE);
 }
