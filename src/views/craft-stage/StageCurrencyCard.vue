@@ -61,9 +61,14 @@ const parts = (line: string): Array<{ t: string; b: boolean }> => line.split("**
         </p>
         <p v-if="adds.tier" class="mt-0.5 text-[11px] text-emerald-100/80">{{ tr("ティア", "Tier") }}: {{ adds.tier }}</p>
       </div>
+      <!-- ゲームの札の見出しと値の行 (スタック数・最低モッドレベル等、1.0 の素材 6 品)。札の形 = 見出しは灰・値は白の太字、真ん中寄せ、下に区切り線と効果の文 -->
+      <template v-if="hover?.p?.length">
+        <div class="g-sep" />
+        <p v-for="(r, i) in hover.p" :key="'p' + i" class="text-center"><span class="g-dim">{{ r[0] }}: </span><span class="g-white font-semibold">{{ r[1] }}</span></p>
+      </template>
       <template v-if="official.length">
         <div class="g-sep" />
-        <p v-for="(l, i) in official" :key="'o' + i" class="g-desc text-center"><RichText :text="l" /></p>
+        <p v-for="(l, i) in official" :key="'o' + i" class="g-desc cur-effect text-center"><RichText :text="l" /></p>
       </template>
       <template v-if="others.length">
         <div class="g-sep" />
@@ -86,3 +91,9 @@ const parts = (line: string): Array<{ t: string; b: boolean }> => line.split("**
     </div>
   </GameItemCard>
 </template>
+
+<style scoped>
+/* 効果の文 (公式の説明) はゲームのカレンシーの札の水色 (オーナー 12-09「ゲーム内説明他のカレンシーもだけど水色にしようか」。
+   色はゲームの札 progress/owner-snaps/forge-1209/owner-card-game.png の字から拾った rgb(136,136,255))。共有の .g-desc は触らずここだけ */
+.g-desc.cur-effect { color: #8888ff; }
+</style>
