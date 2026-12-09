@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-09",
  "source": "poe2db の 1.0 の札 (Conquerors_of_Wraeclast_items、リサーチ長の pnpm poe2db:crawl 12-09 = docs/org/emulator/notes/2026-12-09-poe2db-1.0-new.md の 2)。1.0 の決まりとして読む (apply-mark.ts。rules = E-43a のスイッチ、既定はオーナー 12-09 OK の案)",
- "note": "付く MOD の中身は poe2db に無い (us/Forgemark・us/Bloodmark は 404) ので仮 = リフォージで印の MOD がカオスと同じ選び方のランダムな MOD に変わり固定になる (E-43、オーナー 12-09)。日本語名・textJa は公式 https://pathofexile2.com/jp/fullrelease の札 (12-09)。Crimson Iron だけ公式も英語のままなのでカナ (オーナー 12-09)。開発版だけ (flag mark100)",
+ "note": "bloodMods = 血の小瓶 3 品だけの専用の仮 MOD (オーナー 12-09 予想「ブラッドマークは専用MOD+一般MODから最低MOD以上がランダム」。名前は仮ブラッド MOD n・サフィックス・n 番目の段の MOD レベルは ilvl・重みは一般の MOD と並ぶ値で仮)。公開後に中身を差し替える口 = この配列 (小瓶ごとに分けるなら各品に bloodMods を持たせる)。付く MOD の中身は poe2db に無い (us/Forgemark・us/Bloodmark は 404) ので仮 = リフォージで印の MOD がカオスと同じ選び方のランダムな MOD に変わり固定になる (E-43、オーナー 12-09)。日本語名・textJa は公式 https://pathofexile2.com/jp/fullrelease の札 (12-09)。Crimson Iron だけ公式も英語のままなのでカナ (オーナー 12-09)。開発版だけ (flag mark100)",
  "rules": { "markMaxPerItem": null, "markMaxPerReforge": 3, "markOnFractured": false, "markDesecratedTarget": false, "bloodMinLevelOn": "rolled", "markApplyAt": "bench" },
  "marks": {
   "Crimson Iron": { "ja": "クリムゾン・アイアン", "textJa": "最高アイテムレベル: 64\n選択したレアの武器または矢筒の\n好きなモッド (プレフィックス・サフィックスどちらでも) をフォージマークに置き換える\nこのアイテムを右クリックし、レアアイテムを左クリックして適用する。", "mark": "forgemark", "groups": ["weapon", "quiver"], "maxItemLevel": 64, "minModLevel": null, "suffixOnly": false, "text": "Applies a Forgemark in place of a modifier of your choice on a Rare Weapon or Quiver. Maximum Item Level 64" },
@@ -10,5 +10,17 @@
   "Bloodvial of Komaki": { "ja": "コマキの血の小瓶", "textJa": "最低モッドレベル: 65\n選択したレアの武器または矢筒の\nサフィックスモッドをブラッドマークに置き換える\nこのアイテムを右クリックし、レアアイテムを左クリックして適用する。", "mark": "bloodmark", "groups": ["weapon", "quiver"], "maxItemLevel": null, "minModLevel": 65, "suffixOnly": true, "text": "Applies a Bloodmark in place of a suffix modifier of your choice on a Rare Weapon or Quiver. Minimum Modifier Level 65" },
   "Bloodvial of Eldra": { "ja": "エルドラの血の小瓶", "textJa": "最低モッドレベル: 65\n選択したレアの防具またはベルトの\nサフィックスモッドをブラッドマークに置き換える\nこのアイテムを右クリックし、レアアイテムを左クリックして適用する。", "mark": "bloodmark", "groups": ["armour", "belt"], "maxItemLevel": null, "minModLevel": 65, "suffixOnly": true, "text": "Applies a Bloodmark in place of a suffix modifier of your choice on a Rare Armour or Belt. Minimum Modifier Level 65" },
   "Bloodvial of Rithva": { "ja": "リスヴァの血の小瓶", "textJa": "最低モッドレベル: 65\n選択したレアのアミュレットまたは指輪の\nサフィックスモッドをブラッドマークに置き換える\nこのアイテムを右クリックし、レアアイテムを左クリックして適用する。", "mark": "bloodmark", "groups": ["ringAmulet"], "maxItemLevel": null, "minModLevel": 65, "suffixOnly": true, "text": "Applies a Bloodmark in place of a suffix modifier of your choice on a Rare Amulet or Ring. Minimum Modifier Level 65" }
- }
+ },
+ "bloodMods": [
+  { "n": 1, "w": 1000, "ilvl": 65, "range": [1, 10] },
+  { "n": 2, "w": 1000, "ilvl": 67, "range": [1, 10] },
+  { "n": 3, "w": 1000, "ilvl": 69, "range": [1, 10] },
+  { "n": 4, "w": 1000, "ilvl": 71, "range": [1, 10] },
+  { "n": 5, "w": 1000, "ilvl": 73, "range": [1, 10] },
+  { "n": 6, "w": 1000, "ilvl": 75, "range": [1, 10] },
+  { "n": 7, "w": 1000, "ilvl": 77, "range": [1, 10] },
+  { "n": 8, "w": 1000, "ilvl": 79, "range": [1, 10] },
+  { "n": 9, "w": 1000, "ilvl": 81, "range": [1, 10] },
+  { "n": 10, "w": 1000, "ilvl": 82, "range": [1, 10] }
+ ]
 }

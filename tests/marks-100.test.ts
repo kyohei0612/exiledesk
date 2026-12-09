@@ -8,6 +8,7 @@ import { freshItem } from "../src/services/craft-stage/run-plan";
 import { placeStartMods } from "../src/services/craft-stage/start-place";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { markBlock, markKeys, REFORGE } from "../src/services/craft-stage/apply-mark";
+import { isBloodMod } from "../src/services/craft-stage/blood-mods";
 import { mulberry32 } from "../src/services/htc/rng";
 import type { StageItem } from "../src/services/craft-stage/types";
 
@@ -54,14 +55,26 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
     expect(A(spear(82), "mark:Bloodvial of Komaki", "LocalPhysicalDamagePercent").applied).toBe(false);
     const m = A(spear(82), "mark:Bloodvial of Komaki", "LocalIncreasedAttackSpeed");
     expect(m.applied).toBe(true);
-    for (let seed = 1; seed <= 10; seed++) {
+    let blood = 0;
+    for (let seed = 1; seed <= 80; seed++) {
       const r = A(m.item, REFORGE, undefined, seed);
       if (!r.applied) continue; // 同じ系統しか残らない出目は不成立でよい
-      expect(r.added[0]!.side).toBe("suffix");
-      // 最低モッドレベル 65 (例外: その系統に 65 以上の段が 1 つも無ければ一番上の段は残る = BetterCurrencyMinimumLevel)
-      const mod = data.mods.get(r.added[0]!.modId)!;
-      if (mod.tiers.some((t) => t.ilvl >= 65 && t.ilvl <= 82 && t.weight > 0)) expect(mod.tiers[r.added[0]!.tierIndex]!.ilvl).toBeGreaterThanOrEqual(65);
-      expect(r.added[0]!.fractured).toBe(true);
+      const add = r.added[0]!;
+      expect(add.side).toBe("suffix");
+      expect(add.fractured).toBe(true);
+      expect(add.modLevel >= 65 || !isBloodMod(add.modId)).toBe(true);
+      if (isBloodMod(add.modId)) { blood++; expect(add.textJa).toMatch(/^仮ブラッド MOD \d+: /); expect(add.modLevel).toBeGreaterThanOrEqual(65); continue; }
+      // 一般のサフィックスは最低モッドレベル 65 (例外: その系統に 65 以上の段が無ければ一番上の段は残る = BetterCurrencyMinimumLevel)
+      const mod = data.mods.get(add.modId)!;
+      if (mod.tiers.some((t) => t.ilvl >= 65 && t.ilvl <= 82 && t.weight > 0)) expect(mod.tiers[add.tierIndex]!.ilvl).toBeGreaterThanOrEqual(65);
+    }
+    expect(blood).toBeGreaterThan(0); // 専用のブラッド MOD (仮) も候補に入っている
+  });
+  it("フォージマーク: 一般の MOD だけ (ブラッド MOD は付かない)", () => {
+    const m = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");
+    for (let seed = 1; seed <= 40; seed++) {
+      const r = A(m.item, REFORGE, undefined, seed);
+      if (r.applied) expect(isBloodMod(r.added[0]!.modId)).toBe(false);
     }
   });
   it("部位が違えば打てない (防具・ベルト用を槍に)", () => {

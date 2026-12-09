@@ -18,9 +18,8 @@ const keyOf = (en: string): string => en.toLowerCase().replace(/[^a-z0-9]/g, "")
 /** 公式の札の文から効果の文を取る (1 行目の「最低モッドレベル: 65」と最後の「このアイテムを右クリックし…」は外す。ほかのカレンシーのカードも使い方の行は出していない)。
  *  言葉のリンクの印は辞書にある物だけ (レア = ItemRarity・矢筒 = Quiver) */
 const effectOf = (l: Lang, v: MarkRow): string => {
-  if (l === "en") return v.text.replace(/\. (Maximum Item Level|Minimum Modifier Level) \d+$/, "").replace(/Rare/, "[ItemRarity|Rare]").replace(/Quiver/, "[Quiver|Quiver]");
-  const ls = v.textJa.split("
-").filter((x) => x.trim());
+  if (l === "en") return v.text.replace(/\. (Maximum Item Level|Minimum Modifier Level) \d+$/, "").replace(/\bRare\b/, "[ItemRarity|Rare]").replace(/\bQuiver\b/, "[Quiver|Quiver]");
+  const ls = v.textJa.split("\n").filter((x) => x.trim());
   return ls.slice(1, -1).join("").replace("レア", "[ItemRarity|レア]").replace("矢筒", "[Quiver|矢筒]");
 };
 

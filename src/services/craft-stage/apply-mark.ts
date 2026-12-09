@@ -8,12 +8,13 @@
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
  */
 import marksRaw from "./marks-100.json";
-import { allMods, replaced, SIDES, skip, skipRandom, without } from "./stage-core";
+import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, without } from "./stage-core";
+import { BLOOD_MODS, withBloodMods } from "./blood-mods";
 import { addOne } from "./stage-draw";
 import { inAny, type ItemGroup } from "../mods/item-classes";
 import { tr } from "../../i18n/lang";
 import { flag } from "../../web/release-flags";
-import type { StageApply, StageItem, StageMod } from "./types";
+import type { StageApply, StageItem, StageMod, StageSide } from "./types";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 
 export type MarkKind = "forgemark" | "bloodmark";
@@ -105,13 +106,18 @@ export function markBlock(item: StageItem, key: string): string | null {
 /**
  * 印の MOD を外してカオスオーブと同じ選び方 (stage-draw.ts の addOne = E-11f の置き場・重み・段の決まり・系統の重なり無し) で
  * ランダムな MOD を 1 つ付け、それを固定 (フラクチャー) にした物 (E-43、オーナー 12-09「ランダムなMODにカオスみたいな感じで変わってフラクチャーになる」)。
- * 付く側: フォージマークは枠のある側どちらでも (カオスと同じ)、ブラッドマークはサフィックスから (専用のブラッドライン MOD は中身が未公開なので普通のサフィックスの置き場で仮)。
+ * 付く側: フォージマークは一般の MOD だけ・枠のある側どちらでも (カオスと同じ)。ブラッドマークは一般のサフィックス + 専用のブラッド MOD (blood-mods.ts、中身は未公開なので仮 10 個) を合わせた中から
+ * (オーナー 12-09 予想)。
  * 引けなければ null
  */
 function fixMark(data: PatchData, item: StageItem, old: StageMod, r: MarkRow, rng: () => number): { item: StageItem; added: StageMod } | null {
   // S4: MOD レベル 65 以上が付く MOD を指すなら段の下限に (選んだ MOD を指すなら選ぶ時に見終わっている)
   const floor = levelOnChosen(r) ? 0 : r.minModLevel ?? 0;
-  const got = addOne(data, without(item, old), floor, rng, { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item });
+  const blood = r.mark === "bloodmark";
+  const dat = blood ? withBloodMods(data) : data;
+  const normal = effectiveCls(item).pools.normal;
+  const pools = (side: StageSide): readonly string[] => (side === "prefix" ? normal.prefixes : blood ? [...normal.suffixes, ...BLOOD_MODS.map((m) => m.id)] : normal.suffixes);
+  const got = addOne(dat, without(item, old), floor, rng, { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item, pools });
   if (!got) return null;
   const added: StageMod = { ...got.mod, fractured: true, mark: old.mark, markBy: old.markBy };
   return { item: replaced(got.item, got.mod, added), added };
