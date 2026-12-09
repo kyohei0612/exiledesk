@@ -33,7 +33,7 @@
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
-| M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<style>・src/views/craft-stage/CraftStage.vue:<template> ほか 2 |
+| M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:fractureMod・src/views/craft-stage/CraftStage.vue:<style> ほか 3 |
 | M-18c | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StagePhoneBar.vue:<template> ほか 1 |
 | M-19 | 印 | src/services/craft-stage/apply-currency.ts:forceReason・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/types.ts:StageApply・src/views/craft-stage/ModAddPicker.vue:ways・src/views/simulator/tree/TreeAttachPick.vue:<template> |
 | M-20 | 印 | src/views/craft-stage/StageModList.vue:aimSel |

@@ -46,7 +46,7 @@ import { courseActive as inLesson, courseHidesEmulator, courseHidesShelf, endLes
 import RevealPanel from "./RevealPanel.vue";
 import StageReforgePanel from "./StageReforgePanel.vue"; // 1.0 の印を選んでリフォージ (M-18b・M-18c、開発版 mark100)
 import { useForgeRows } from "./use-forge-rows";
-import { forgeKey } from "../../state/emulator/forge-pick";
+import { forgeKey, isPendingMark } from "../../state/emulator/forge-pick";
 import { useOmenMemory } from "../../state/emulator/omen-memory";
 import { useStageFx } from "../../components/for-share/use-stage-fx";
 import StageModList from "./StageModList.vue";
@@ -200,6 +200,7 @@ watch(() => s.item.value, (it) => { if (!it) s.modOverlay.value = false; });
 /** 「エミュで試す」の訳 (M-06d) はベースを変えたら消す (sync = 入口がベースを入れた後に訳を入れる順のまま) */
 watch(() => s.base.value, () => { simEmuNote.value = null; }, { flush: "sync" });
 function fractureMod(m: StageMod): void {
+  if (isPendingMark(m)) return; // M-18b リフォージ待ちの印の行 (FORGEMARKED) はフラクチャーにしない (外すのは素材を持って押す)
   if (m.fractured) { s.use(forceKey(m.modId, null, "u")); return; } // フラクチャー済みは右クリック (押しても) で外す (2026-10-18 オーナー)
   const d = s.data.value; s.use(forceKey(m.modId, d?.mods.has(m.modId) ? `T${tierRankOf(d, m.modId, m.tierIndex)}` : null, "f"));
 }
@@ -301,17 +302,18 @@ function pickMode(m: typeof s.mode.value): void {
         <div v-else-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-6 flex w-full max-w-[480px] justify-end empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /></div>
         <!-- 聖別の数値を決める帯 (聖別したアイテムだけ、品質の帯の下。2026-10-20) -->
         <!-- スマホはカードそのものを上に貼る (下へ送っても打っている物が見える。前の文字だけの要約の帯の代わり、オーナー 11-10「今打ってるアイテムカードから固定に」) -->
-        <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls, forgeKey ? 'rounded ring-2 ring-[#e0661e]/80' : '']" :style="fx ? { '--fx': fx.color } : undefined">
+        <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls, forgeKey ? 'forge-hold' : '']" :style="fx ? { '--fx': fx.color } : undefined">
         <!-- M-11 持ったままカードを押すと打つ (@use、打てない時は理由 = M-41)・M-48 シミュの札は出さない -->
+        <!-- M-18b 素材を持って選ぶ間: ゲームの「Select the modifier you wish to replace」の 1 行 (城の白い石の札) -->
+        <p v-if="forgeKey" data-forge-select class="forge-select">{{ tr('置き換える MOD を選んでください', 'Select the modifier you wish to replace') }}</p>
         <StageItemCard
           :doomed="doomed" :open="preview?.open"
           :item="sanctifySample ?? s.item.value!"
-          :note="sanctifySample ? tr('見本です。打つと数値は振り直されます', 'Preview only. Values reroll when you craft') : forgeKey ? tr('MOD を押して印 (もう一度で外す) · 下の「リフォージ」で置き換え', 'Click mods to mark (again to unmark) · Reforge below') : undefined"
+          :note="sanctifySample ? tr('見本です。打つと数値は振り直されます', 'Preview only. Values reroll when you craft') : forgeKey ? tr('MOD を押して選ぶ (もう一度で外す) · 下の「リフォージ」で固定', 'Click a modifier to mark it (again to unmark) · Reforge below') : undefined"
           :added="s.last.value?.added ?? []"
           :removed="s.last.value?.removed ?? []"
           :holding="!!s.held.value && !s.replay.value && !forgeKey"
-          :row-tags="forge.rowTags.value" :row-toggles="forge.rowToggles.value"
-          @toggle="forge.pick"
+          :row-tags="forge.rowTags.value"
           :flash-key="flashKey"
           @use="s.use()"
           :removable="!s.replay.value && !courseHidesEmulator && !forgeKey"
@@ -324,8 +326,6 @@ function pickMode(m: typeof s.mode.value): void {
           @implicit="setImplicit"
         />
         <span v-if="fx?.text" :key="fx.n" class="stage-float" :class="fx.kind === 'shake' ? 'stage-float-plate text-sm' : 'text-2xl'">{{ fx.text }}</span>
-        <!-- M-18b 品に印がある時: ゲームの品の下の赤〜橙の帯「FORGEMARKED」(どの MOD の印かは行の橙の ◆) -->
-        <p v-for="b in forge.bands.value" :key="b" data-forge-band class="forge-band" :title="tr('印の付いた MOD は行の ◆', 'The marked modifier has ◆')">{{ b }}</p>
         </div>
         <!-- カオス (普通・上級・完全) を持っている時: カオススパム計算機へ (2026-10-16 オーナー「カオス持った時にアイテムの下にボタン、押したら MOD 選択から」) -->
         <RevealPanel />
@@ -400,7 +400,24 @@ function pickMode(m: typeof s.mode.value): void {
 <style scoped>
 /* 行き来のボタン (MOD 一覧へ / クラフトへ): 小さく平たい (段表の tbtn と同じ見た目) */
 /* 「MOD 一覧」のボタン .tbtn-top の見た目は styles/game-ui.css (11-27 デザインが HeldOmens との写しを寄せた) */
-/* M-18b 印の帯: ゲームの品の下の帯 (docs/org/research/notes/forge-icons/scene-icyveins-reforging-tooltip-crop.jpg) = 暗い赤の地に真ん中が明るい赤、字は薄い白の小さな大文字 */
-.forge-band { margin-top: 1.75rem; padding: 3px 0; text-align: center; font-variant: small-caps; letter-spacing: 0.08em; font-size: 14px; color: #e9e2f2; border-top: 1px solid #7c1b16; border-bottom: 1px solid #7c1b16; background: linear-gradient(90deg, #3a0807 0%, #8e1a14 30%, #b8261b 50%, #8e1a14 70%, #3a0807 100%); text-shadow: 0 0 6px rgba(255, 90, 60, 0.6); }
-.forge-band + .forge-band { margin-top: 2px; }
+/* M-18b 印の行: ゲームの品の中の行 (docs/org/research/notes/forge-icons/scene-icyveins-reforging-tooltip-crop.jpg) = 暗い赤の端から真ん中が明るい赤の帯、字は薄い藤色の小さな大文字。
+   カードは for-share なので、行の札 (rowTags) の title が Forgemarked / Bloodmarked で始まる行を目印にする (use-forge-rows.ts) */
+[data-stage-well] :deep([data-card-mod]:has([data-row-tag-name][title^="Forgemarked"], [data-row-tag-name][title^="Bloodmarked"])) {
+  background: linear-gradient(90deg, #2a0606 0%, #6e1012 22%, #a8161c 50%, #6e1012 78%, #2a0606 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 120, 110, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  border-radius: 0;
+}
+[data-stage-well] :deep([data-card-mod]:has([data-row-tag-name][title^="Forgemarked"], [data-row-tag-name][title^="Bloodmarked"]) > :not(:has([data-row-tag-name]))) { visibility: hidden; }
+[data-stage-well] :deep([data-row-tag-name][title^="Forgemarked"]), [data-stage-well] :deep([data-row-tag-name][title^="Bloodmarked"]) {
+  color: #e8def5; font-variant: small-caps; letter-spacing: 0.06em; text-shadow: 0 0 6px rgba(255, 80, 70, 0.55);
+}
+/* M-18b 素材を持って選ぶ間: カードの枠は城の白い石の淡い光、上に「選んでください」の札 (白い石・銀の縁・斜めの字) */
+.forge-hold { border-radius: 6px; box-shadow: 0 0 0 2px rgba(236, 230, 214, 0.75), 0 0 22px rgba(240, 232, 210, 0.35); }
+.forge-select {
+  margin: 0 auto 6px; max-width: 480px; padding: 5px 12px; text-align: center; font-style: italic; font-size: 13px; letter-spacing: 0.02em; color: #2b2a2e;
+  border: 1px solid #f3efe4; border-radius: 3px;
+  background: linear-gradient(180deg, #f4f1ea 0%, #d9d4c8 55%, #bdb7a9 100%);
+  box-shadow: 0 0 0 1px rgba(80, 74, 62, 0.8), 0 0 14px rgba(240, 232, 210, 0.35), inset 0 1px 0 #fff;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
 </style>
