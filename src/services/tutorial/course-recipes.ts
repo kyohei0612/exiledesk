@@ -95,9 +95,12 @@ export function glovesCourse(): CourseRecipe {
     ...any(["P1", "P2", "P3"], "prefix"), ...any(["S"], "suffix"),
   ], [
     ...EMPTY_MAGIC,
-    [{ when: { r: "m", n: 0 }, do: { use: "regal" } }, ["王者のオーブでレアに (付く MOD は何でも良い。次のエッセンスで消える)", "A Regal Orb makes it rare (any mod; the next essence removes it)"]],
+    // 前は 王者 → ヒステリー → アストリッド。王者でクリティカルダメージ (ヒステリーと同じ系統) が付く回があり、1.0 ではヒステリーが打てなかった (12-09 200 人中 2 人)。
+    // 王者の側を決めるお告げは今のゲームに無い (omens.ts の REMOVED_OMENS) ので、付く MOD が決まっているグレーターエッセンスでレアにする (靴のコースと同じ)。
+    // エッセンスの MOD は 1 つまでなので、アストリッドを先にはめる (後だと肉体の MOD があってヒステリーが打てない)
+    [{ when: { r: "m", n: 0, aug: 0 }, do: { use: "rune:Astrid's Creativity" } }, ["アストリッドの創造性を空いたソケットに。エッセンス・合金の MOD (クラフトモッド) を 2 つ持てる", "Socket Astrid's Creativity: you can now have 2 crafted mods (essences, alloys)"]],
+    [{ when: { r: "m", n: 0, aug: 1 }, do: { use: "essence:greater:" + G + "Essence_IncreasedLife" } }, ["空のマジックに肉体のグレーターエッセンスでレアに (付く最大ライフは何でも良い。次のエッセンスで消える)。王者のオーブだとヒステリーと同じ系統 (クリティカルダメージ) が付いて打てない時がある", "A Greater Essence of the Body makes it rare (the Life mod doesn't matter; the next essence removes it). A Regal Orb could add Critical Damage, the same group as Hysteria, and block it"]],
     [{ when: { r: "r", E: 0, n: 1 }, do: { use: CRIT } }, ["MOD が 1 つだけのレアにヒステリーのエッセンス。消えるのはその 1 つで、クリティカルダメージが必ず付く", "Essence of Hysteria on a rare with only one mod: that mod goes and Critical Damage is added for sure"]],
-    [{ when: { E: 2, aug: 0 }, do: { use: "rune:Astrid's Creativity" } }, ["アストリッドの創造性を空いたソケットに。エッセンス・合金の MOD (クラフトモッド) を 2 つ持てる", "Socket Astrid's Creativity: you can now have 2 crafted mods (essences, alloys)"]],
     [{ when: { E: 2, aug: 1, F: 0, "p.n": 0 }, do: { use: "exalt", omens: ["OmenofSinistralExaltation"] } }, ["左の高貴のお告げで、消される用の外れのプレフィックスを 1 つ足す", "Add one throwaway prefix with Omen of Sinistral Exaltation"]],
     [{ when: { E: 2, aug: 1, F: 0, "p.n": 1 }, do: { use: SPEED, omens: ["OmenofSinistralCrystallisation"] } }, ["適応の合金 + 左の結晶化のお告げ。消えるのはプレフィックスの外れ (それしか無い) で、攻撃速度がサフィックスに必ず付く", "Adaptive Alloy + Omen of Sinistral Crystallisation: the only prefix (the throwaway) goes, and Attack Speed is added as a suffix for sure"]],
     ...FILL({ E: 2, F: 2, n: [2, 3, 4] }, { E: 2, F: 2, n: 5 }),

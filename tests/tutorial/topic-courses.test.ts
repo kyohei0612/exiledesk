@@ -9,7 +9,7 @@ import type { StageItem } from "../../src/services/craft-stage/engine";
 import { mulberry32 } from "../../src/services/htc/rng";
 import { fullSockets } from "../../src/state/for-share/stage-steps";
 import { TOPIC_COURSES, topicKey, type TopicCourse, type TopicStep } from "../../src/services/tutorial/topic-courses";
-import { prepItem } from "../../src/state/tutorial/prep-step";
+import { prepItem, revealSeed } from "../../src/state/tutorial/prep-step";
 import type { PatchData } from "../../src/vendor/poe2htc/engine/types";
 
 let data: PatchData;
@@ -22,10 +22,11 @@ function runCourse(c: TopicCourse, seed: number, fails: Record<string, number>, 
   let prevOk = true;
   const usable = (st: TopicStep, x: StageItem): boolean => { const k = topicKey(st, data, x); return !!k && useReason(data, x, k, st.omens ?? []) === null; };
   const fail = (at: string, st: TopicStep, why: string): void => { const k = `${at}:${st.use} ${why}`; fails[k] = (fails[k] ?? 0) + 1; };
-  /** 1 つの手を打つ。連打の手 (untilMax・untilQuality) は打てる間 / 決めた品質まで続ける */
-  const hit = (at: string, st: TopicStep): boolean => {
+  /** 1 つの手を打つ。連打の手 (untilMax・untilQuality) は打てる間 / 決めた品質まで続ける。発現の候補は画面と同じ revealSeed で決める (top = その手の頭、1 周目) */
+  const hit = (at: string, st: TopicStep, top?: TopicStep): boolean => {
     const key = topicKey(st, data, it);
-    const r = key ? applyCurrency(data, it, key, g, st.omens ?? []) : null;
+    const rs = st.use === "reveal" && top ? revealSeed(data, top, it, 1, g) : null;
+    const r = key ? applyCurrency(data, it, key, rs != null ? mulberry32(rs) : g, st.omens ?? []) : null;
     if (!r?.applied) { fail(at, st, r?.reason ?? "キーが無い"); return false; }
     it = r.item;
     for (let n = 0; n < 40 && (st.untilMax || (st.untilQuality != null && (it.quality ?? 0) < st.untilQuality)) && key && useReason(data, it, key, st.omens ?? []) === null; n++) it = applyCurrency(data, it, key, g, st.omens ?? []).item;
@@ -41,7 +42,7 @@ function runCourse(c: TopicCourse, seed: number, fails: Record<string, number>, 
       // 用意は画面と同じ関数 (prep-step の prepItem = 打てない品ができたら用意し直す、T-05)
       if (st.prep && (st.prepAlways || !usable(st, it))) it = prepItem(data, st, st.base ?? c.base, c.itemLevel, g);
     }
-    prevOk = hit(`${i + 1}`, st) && (st.chain ?? []).every((sub, j) => hit(`${i + 1}-${j + 1}`, sub));
+    prevOk = hit(`${i + 1}`, st) && (st.chain ?? []).every((sub, j) => hit(`${i + 1}-${j + 1}`, sub, st));
     if (prevOk) each?.(i, it);
   });
 }

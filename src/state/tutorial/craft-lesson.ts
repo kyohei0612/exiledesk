@@ -14,9 +14,9 @@ import { course, courseView, endCourse } from "./craft-course";
 import { endTopic, goTopic, keepGoing, loopRound, startTopic, topic, topicAt, topicDone, topicSub, topicUsed } from "./craft-topic";
 import { fullSockets } from "../for-share/stage-steps";
 import { topicKey, type TopicCourse } from "../../services/tutorial/topic-courses";
-import { freshItem, startFrom, applyCurrency, omensFor, mulberry32, catalystBoosts, revealOffers, unrevealedOf, OMEN_KEY, aimDone, aimHits, parseKey } from "../../services/craft-stage/engine";
+import { freshItem, startFrom, applyCurrency, omensFor, mulberry32, catalystBoosts, unrevealedOf, OMEN_KEY, aimDone, aimHits, parseKey } from "../../services/craft-stage/engine";
 import { isRareChance } from "../../utils/format-pct";
-import { prepItem } from "./prep-step";
+import { prepItem, revealSeed } from "./prep-step";
 
 export const inLesson = computed(() => !!topic.value || !!course.value);
 /** チュートリアルの間はお告げを打つと消す (ゲームと同じ)。エミュレーターの既定は掛けっぱなし (2026-10-18 オーナー「デフォではかけっぱなし、チュートリアルでは分離して」) */
@@ -234,18 +234,12 @@ export function rigRare(key: string): void {
  * (2026-10-18 オーナー「2 周目でお目当ての冒涜 MOD が出るみたいな感じに、ここではスピリット 50」)
  */
 // 骨を打った直後に必ず選ぶ (前は「未発現がある」の切り替わりを見ていて、途中でやめて始め直すと見落として 1 周目にスピリットが出た。2026-10-18 オーナー「リセットかかってない」)
+// 発現の後に続きの手がある時は、どの候補を選んでも続きの手が打てる種にする (12-09。決め方は prep-step の revealSeed、テストと同じ)
 watch(() => s.log.value.length, (n, old) => {
-  const e = s.log.value[n - 1], st = topic.value?.steps[topicAt.value], want = st?.wantReveal, it = s.item.value, d = s.data.value;
-  if (n <= (old ?? 0) || !e?.out.applied || parseKey(e.out.currency).type !== "bone" || !want || !it || !d || !unrevealedOf(it)) return;
-  const hit = loopRound.value >= want.from;
-  for (let i = 0; i < 20000; i++) {
-    const roll = Math.floor(Math.random() * 2_147_483_647);
-    const o = revealOffers(d, it, mulberry32(seedOfRoll(roll, "reveal")));
-    const same = { data: d, sameText: true };
-    const any = o.first.some((m) => aimHits(m, { modId: want.mod, minTierIndex: 0 }, same));
-    const got = o.first.some((m) => aimHits(m, { modId: want.mod, minTierIndex: 0 }, same) && (want.value == null || m.values[0] === want.value));
-    if (hit ? got : !any) { s.rollSeed.value = roll; return; }
-  }
+  const e = s.log.value[n - 1], st = topic.value?.steps[topicAt.value], it = s.item.value, d = s.data.value;
+  if (n <= (old ?? 0) || !e?.out.applied || parseKey(e.out.currency).type !== "bone" || !st || !it || !d || !unrevealedOf(it)) return;
+  const roll = revealSeed(d, st, it, loopRound.value, Math.random);
+  if (roll != null) s.rollSeed.value = roll;
 });
 /** もう一度が押せるか: この手で何か打った (打ち終えた・続きの途中・ループの 2 周目以降)。前は打ち終えた時だけで、ループで手の最初に戻ると押せなかった (2026-10-18) */
 // もう一度はいつでも押せる (その手の始めに戻す。2026-10-18 オーナー「もう一度押せない」)

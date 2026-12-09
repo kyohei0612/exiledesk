@@ -4,7 +4,7 @@
  * 打てるかはエンジンの useReason で見て、打てなければ乱数を替えて用意し直す (PREP_TRIES 回まで。だめなら最後の品)。
  * 画面 (craft-lesson の prepareStep) とテスト (tests/tutorial/topic-courses.test.ts) が同じこの関数を呼ぶ
  */
-import { applyCurrency, freshItem, mulberry32, startFrom, useReason, type PatchData, type StageItem } from "../../services/craft-stage/engine";
+import { aimHits, applyCurrency, freshItem, mulberry32, revealKey, revealOffers, startFrom, useReason, type PatchData, type StageItem } from "../../services/craft-stage/engine";
 import { topicKey, type TopicCourse } from "../../services/tutorial/topic-courses";
 import { fullSockets } from "../for-share/stage-steps";
 
@@ -26,4 +26,39 @@ export function prepItem(data: PatchData, st: TopicCourse["steps"][number], base
     if (!key || useReason(data, made, key, st.omens ?? []) === null) break;
   }
   return next!;
+}
+
+/** 発現の候補の種を探す回数の上限 */
+export const REVEAL_TRIES = 20000;
+
+/**
+ * 骨の後の発現の候補を決める種 (発現の乱数 = この種そのまま、craft-stage の seedOfRoll)。決めないでよい手・見つからない時は null。
+ * ① 狙いの発現 (wantReveal): round が from 以上なら狙いの MOD が候補に出る・前の周なら出ない (2026-10-18 オーナー「2 周目でお目当て」)。
+ * ② 発現の後に続きの手がある時: どの候補を選んでも続きの手が打てる (adv-essence-desecrate で防御の系統を発現すると強化のエッセンスが
+ *    「同じ系統の MOD が付いている」で打てなかった。12-09 200 回中 6 回、T-05)。
+ * 画面 (craft-lesson の骨の後) とテスト (tests/tutorial/topic-courses.test.ts) が同じこの関数を呼ぶ
+ */
+export function revealSeed(data: PatchData, st: TopicCourse["steps"][number], it: StageItem, round: number, rand: () => number): number | null {
+  const want = st.wantReveal;
+  const seq = [st, ...(st.chain ?? [])];
+  const at = seq.findIndex((x) => x.use === "reveal");
+  const after = at >= 0 ? seq[at + 1] : undefined;
+  if (!want && !after) return null;
+  const same = { data, sameText: true };
+  const isWant = (m: StageItem["prefixes"][number]): boolean => !!want && aimHits(m, { modId: want.mod, minTierIndex: 0 }, same);
+  for (let n = 0; n < REVEAL_TRIES; n++) {
+    const roll = Math.floor(rand() * 2_147_483_647);
+    const o = revealOffers(data, it, mulberry32(roll));
+    if (want) {
+      const got = o.first.some((m) => isWant(m) && (want.value == null || m.values[0] === want.value));
+      if (round >= want.from ? !got : o.first.some(isWant)) continue;
+    }
+    if (after && !o.first.every((_, i) => {
+      const r = applyCurrency(data, it, revealKey(i + 1), mulberry32(roll), []);
+      const k = r.applied ? topicKey(after, data, r.item) : null;
+      return !!k && useReason(data, r.item, k, after.omens ?? []) === null;
+    })) continue;
+    return roll;
+  }
+  return null;
 }
