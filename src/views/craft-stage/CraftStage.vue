@@ -44,6 +44,9 @@ import { sanctifyK } from "../../state/for-share/stage-tuning";
 import { previewUse, unsocketKey, sanctifySetKey, catalystSetKey, implicitSetKey, qualityCapKey, qualitySetKey } from "../../services/emulator/emu-engine";
 import { courseActive as inLesson, courseHidesEmulator, courseHidesShelf, endLesson, CourseHost } from "../tutorial/course-entry"; // チュートリアルのコースの間 (2026-10-17)。隠す判定は course-host に 1 か所 (R4 手 2)
 import RevealPanel from "./RevealPanel.vue";
+import StageReforgePanel from "./StageReforgePanel.vue"; // 1.0 の印を選んでリフォージ (M-18b・M-18c、開発版 mark100)
+import { useForgeRows } from "./use-forge-rows";
+import { forgeKey } from "../../state/emulator/forge-pick";
 import { useOmenMemory } from "../../state/emulator/omen-memory";
 import { useStageFx } from "../../components/for-share/use-stage-fx";
 import StageModList from "./StageModList.vue";
@@ -127,7 +130,9 @@ const shelfEl = ref<HTMLElement | null>(null);
 // 押せる物 (ボタン・入力・選び箱・リンク・タブ) も外に数えない = 持ったまま押せて、その動きだけする。放すのは何も無い所・右クリック・Esc (M-12b、スイッチ heldKeepOnButtons。
 // オーナー 11-12「持ったまま色々いじれるようにしてくれ。ボタンじゃないところで放しておｋ」)。次の手で狙うの欄 (行・「回す」) は今までどおり外に数える (行は持ち替え、M-12・M-32)
 const HELD_KEEP = ", :is(button, a[href], input, select, textarea, label, summary, [role=button], [role=tab]):not([data-aim-panel] *)";
-useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list]${", [data-rec=undo]"}${HELD_KEEP}` });
+useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list], [data-reforge-panel]${", [data-rec=undo]"}${HELD_KEEP}` });
+/** M-18b 1.0 の印の素材を持って使えるレアの時は、カードの MOD を押して印を選ぶ (カードを押しても打たない。打つのはリフォージ = M-18c) */
+const forge = useForgeRows((reason) => { s.miss.value = { n: (s.miss.value?.n ?? 0) + 1, reason }; });
 /** 持っている物に掛けられるお告げ (欄は HeldOmens.vue。ここは slot を出すかだけ) */
 const heldOmens = computed(() => heldOmensOf(s.held.value));
 /** M-40 持っている物を打つ前に光らせる: 変わる候補の MOD (オレンジの文字) と付く空き (緑の枠)。エンジンの previewUse から (2026-10-17 オーナー、前は削減のカオスだけ) */
@@ -296,22 +301,24 @@ function pickMode(m: typeof s.mode.value): void {
         <div v-else-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-6 flex w-full max-w-[480px] justify-end empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /></div>
         <!-- 聖別の数値を決める帯 (聖別したアイテムだけ、品質の帯の下。2026-10-20) -->
         <!-- スマホはカードそのものを上に貼る (下へ送っても打っている物が見える。前の文字だけの要約の帯の代わり、オーナー 11-10「今打ってるアイテムカードから固定に」) -->
-        <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls]" :style="fx ? { '--fx': fx.color } : undefined">
+        <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls, forgeKey ? 'rounded ring-2 ring-[#e0661e]/80' : '']" :style="fx ? { '--fx': fx.color } : undefined">
         <!-- M-11 持ったままカードを押すと打つ (@use、打てない時は理由 = M-41)・M-48 シミュの札は出さない -->
         <StageItemCard
           :doomed="doomed" :open="preview?.open"
           :item="sanctifySample ?? s.item.value!"
-          :note="sanctifySample ? tr('見本です。打つと数値は振り直されます', 'Preview only. Values reroll when you craft') : undefined"
+          :note="sanctifySample ? tr('見本です。打つと数値は振り直されます', 'Preview only. Values reroll when you craft') : forgeKey ? tr('MOD を押して印 (もう一度で外す) · 下の「リフォージ」で置き換え', 'Click mods to mark (again to unmark) · Reforge below') : undefined"
           :added="s.last.value?.added ?? []"
           :removed="s.last.value?.removed ?? []"
-          :holding="!!s.held.value && !s.replay.value"
+          :holding="!!s.held.value && !s.replay.value && !forgeKey"
+          :row-tags="forge.rowTags.value" :row-toggles="forge.rowToggles.value"
+          @toggle="forge.pick"
           :flash-key="flashKey"
           @use="s.use()"
-          :removable="!s.replay.value && !courseHidesEmulator"
+          :removable="!s.replay.value && !courseHidesEmulator && !forgeKey"
           @remove="(id: string) => s.use(forceKey(id, null, 'x'))"
-          :click-fracture="true"
+          :click-fracture="!forgeKey"
           @fracture="fractureMod"
-          @jump="(id: string) => { s.modOverlay.value = true; s.modJump.value = { modId: id, n: (s.modJump.value?.n ?? 0) + 1 }; }"
+          @jump="(id: string) => { if (forge.pick(id)) return; s.modOverlay.value = true; s.modJump.value = { modId: id, n: (s.modJump.value?.n ?? 0) + 1 }; }"
           @socket="useAtSocket"
           @unsocket="(n: number) => s.use(unsocketKey(n))"
           @implicit="setImplicit"
@@ -320,6 +327,7 @@ function pickMode(m: typeof s.mode.value): void {
         </div>
         <!-- カオス (普通・上級・完全) を持っている時: カオススパム計算機へ (2026-10-16 オーナー「カオス持った時にアイテムの下にボタン、押したら MOD 選択から」) -->
         <RevealPanel />
+        <StageReforgePanel /><!-- 1.0 の印のリフォージ (発現と同じ所、M-18c) -->
         <StageForesight /><!-- ヒネコラの髪束の予見 (StageForesight.vue) -->
         <!-- 工程 (累計と新しい手が上。2026-10-10 オーナー)。上の行との間はカードとの間と同じ mt-2、枠に近く p-1 (10-11)。コースの間は出さない (10-17) -->
         <CourseHost part="under-item" :phone="phone" /><!-- コースの案内はアイテムの下。スマホは今の手もアイテムのすぐ下 (2026-10-17 オーナー) -->
