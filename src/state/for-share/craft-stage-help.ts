@@ -14,6 +14,8 @@ import { ruleLines } from "../../services/craft-stage/augment-rules";
 import { desecrationBoneFor } from "../../vendor/poe2htc/engine/probability";
 import { skillQualityOf } from "../../services/craft-stage/skill-quality";
 import { JEWELLER_TO, QUALITY_MAX, QUALITY_STEP, QUALITY_TARGET, SHARD_TO_ORB, SHARDS_PER_ORB } from "../../services/craft-stage/apply-act";
+import { isMark } from "../../services/craft-stage/apply-mark";
+import { markHelp } from "../../services/craft-stage/mark-help";
 import { lang, tr } from "../../i18n/lang";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
 import { jewelEmotionsOf } from "../../services/htc/patch";
@@ -52,6 +54,7 @@ const ADD = "付く MOD は、その側の普通の MOD の置き場から、付
 const add = (): string => tr(ADD, "New mods are rolled by weight from that side's normal mod pool, excluding groups already on the item and tiers above the Item Level");
 
 export function stageHelp(key: string, data: PatchData | null, item: StageItem | null): string[] {
+  if (isMark(key)) return markHelp(key);
   const sp = specialEssence(key, item);
   return [...(sp?.notes ?? []), ...useLine(key, data, item), ...stageHelpBase(key, data, item)];
 }
