@@ -37,5 +37,5 @@ const boxOnOf = (r: ListRow): boolean => [r.id, ...r.tiers.map((x) => x.modId ??
 </script>
 
 <template>
-  <ModListWin v-if="id" :open="open":blank="blank" :box-item="boxItem" :box-on-of="boxOnOf" start-box :hidden="treeHidden" @close="closeBoxMods" />
+  <ModListWin v-if="id" :open="open":blank="blank" :box-item="boxItem" :box-on-of="boxOnOf" start-box :hidden="treeHidden" :goal="t.goals.value" @close="closeBoxMods" />
 </template>

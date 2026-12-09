@@ -48,7 +48,7 @@ const eleFolds = computed(() => { const d = s.data.value, b = blank.value; retur
     </div>
 
     <!-- スイッチ simModList: シミュの帯と同じ窓 (棚 + 表)。品は今までどおり何も付いていない品 (D-37d)、棚は木の棚と同じ物 -->
-    <ModListWin :open="listOpen" :blank="blank" :box-item="listOpen && tree ? pickedBoxItem : null" :hidden="treeHidden" :folds="eleFolds" fold-shut @close="listOpen = false" />
+    <ModListWin :open="listOpen" :blank="blank" :box-item="listOpen && tree ? pickedBoxItem : null" :hidden="treeHidden" :folds="eleFolds" fold-shut :goal="aims" @close="listOpen = false" />
     <DailyGiveUpAsk :id="id" :open="asking" :dev="dev" @close="asking = false" @done="asking = false; goDaily({ view: 'list' })" />
   </div>
 </template>

@@ -87,7 +87,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocDown, tru
 <template>
   <span v-if="modOnly" class="contents">
     <button v-if="!t.needBase.value" type="button" data-tree-modlist :class="FLAT" :title="tr('このベースに付く MOD とカレンシーの棚 (棚の物を押すと、それで付く MOD だけと確率)', 'Mods for this base with the currency shelf (pick a currency to see only what it can roll)')" @click="modWin = true"><span>{{ tr("MOD 一覧", "Mod list") }}</span></button>
-    <ModListWin :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" @close="modWin = false" />
+    <ModListWin :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" :goal="t.goals.value" @close="modWin = false" />
   </span>
   <span v-else-if="addOnly" class="contents">
     <button type="button" data-tree-tab-add :class="FLAT" :aria-label="tr('新しいツリー', 'New tree')" :title="tr('新しいツリーを白紙から作る (ベース選びから)', 'Start a new tree from scratch (choose a base first)')" @click="add"><Icon name="plus" class="size-4" /><span>{{ tr("新規", "New") }}</span></button>
@@ -124,7 +124,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onDocDown, tru
       <button v-if="!noAdd" type="button" data-tree-tab-copy :class="FLAT" :aria-label="tr('コピー', 'Copy')" :title="tr('今のツリーを丸ごと写して新しいタブで開く (元は変わらない)', 'Copy this whole tree into a new tab (the original stays)')" @click="copy"><Icon name="copy" class="size-4" /><span class="">{{ tr("コピー", "Copy") }}</span></button>
       <button v-if="!noMod && !t.needBase.value" type="button" data-tree-modlist :class="FLAT" :title="tr('このベースに付く MOD とカレンシーの棚 (棚の物を押すと、それで付く MOD だけと確率)', 'Mods for this base with the currency shelf (pick a currency to see only what it can roll)')" @click="modWin = true"><span>{{ tr("MOD 一覧", "Mod list") }}</span></button>
       <!-- 押している箱の品 (tree-picked) は読むたびに見本を作るので、窓が開いている時だけ渡す。箱が無ければ窓は切り替えを出さない -->
-      <ModListWin v-if="!noMod" :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" @close="modWin = false" />
+      <ModListWin v-if="!noMod" :open="modWin" :blank="modItem" :box-item="modWin ? pickedBoxItem : null" :hidden="treeHidden" :goal="t.goals.value" @close="modWin = false" />
     </template>
     <template v-else>
       <button type="button" data-tree-tab-add class="g-btn sm inline-flex shrink-0 items-center gap-1" :aria-label="tr('新しいツリー', 'New tree')" :title="tr('新しいツリーを白紙から作る (ベース選びから)', 'Start a new tree from scratch (choose a base first)')" @click="add"><Icon name="plus" class="size-3.5" /><span class="vo:hidden">{{ tr("新しいツリー", "New tree") }}</span></button>
