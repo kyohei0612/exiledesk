@@ -2,6 +2,7 @@
  * craft-stage-help-text.ts — 棚の詳細カードの説明の表 (お告げ・apply-extra.ts の物)。craft-stage-help.ts から分けた (2026-10-16、500 行の決まり)
  */
 import { ARCHITECT_DESTROY_P, INFUSER_CORRUPT_P } from "../../services/craft-stage/apply-extra";
+import { FLUX } from "../../services/craft-stage/apply-flux";
 
 /** お告げの動き (日英) はエンジンの omenHelp (spec/omen-words.ts、2026-11-07 ジン部長に移した) */
 
@@ -35,10 +36,6 @@ export const EXTRA_HELP: Record<string, string[]> = {
   mirror: ["アイテムの **ミラー化した写し** を作る (クライアントの説明文)", "ミラーしたアイテムにはもう何も使えない"],
   hinekora: ["次に使うカレンシーの **結果を予見** できるようにする (クライアントの説明文)", "アイテムを何かで変えると予見は消える"],
   extraction: ["装備を **壊して**、差してある (ソケットバウンドでない) オーグメントを取り戻す (クライアントの説明文)"],
-  flux_fire: ["アイテム上の全ての **冷気・雷耐性** の MOD を同じ強さの **火耐性** に変える (クライアントの説明文)", "対応はゲームの変換表のとおり (段の中の同じ位置の数値に)。エッセンスで付けた耐性も同じように変わる"],
-  flux_cold: ["アイテム上の全ての **火・雷耐性** の MOD を同じ強さの **冷気耐性** に変える (クライアントの説明文)", "対応はゲームの変換表のとおり (段の中の同じ位置の数値に)。エッセンスで付けた耐性も同じように変わる"],
-  flux_lightning: ["アイテム上の全ての **火・冷気耐性** の MOD を同じ強さの **雷耐性** に変える (クライアントの説明文)", "対応はゲームの変換表のとおり (段の中の同じ位置の数値に)。エッセンスで付けた耐性も同じように変わる"],
-  flux_chaos: ["アイテム上の全ての **火・冷気・雷耐性** の MOD を同じ強さの **混沌耐性** に変える (クライアントの説明文)", "対応はゲームの変換表のとおり (段の中の同じ位置の数値に)。エッセンスで付けた耐性も同じように変わる"],
 };
 /** EXTRA_HELP の英語 (英語の画面) */
 const INFUSER_LINE_EN = (en: string) => [
@@ -49,7 +46,6 @@ const SACRIFICE_LINE_EN = (en: string) => [
   `On **Corrupted Rare** ${en}: **upgrades the Corruption Enchantment** and **removes 1 random mod** (game description)`,
   "The upgrade is the \"CorruptionUpgrade…\" mod in the game's mod table (same group as the original enchantment). Can't be used without an enchantment",
 ];
-const FLUX_TABLE_EN = "Converted by the game's conversion table (same roll position within the tier). Essence-made resistances convert the same way";
 export const EXTRA_HELP_EN: Record<string, string[]> = {
   vaal_infuser_jewellery: INFUSER_LINE_EN("Rings and Amulets"),
   vaal_infuser_armour: INFUSER_LINE_EN("Armour"),
@@ -70,8 +66,33 @@ export const EXTRA_HELP_EN: Record<string, string[]> = {
   mirror: ["Creates a **Mirrored copy** of the item (game description)", "Mirrored items can't be modified"],
   hinekora: ["Lets you **foresee the result** of the next currency you use (game description)", "Changing the item in any way clears the foresight"],
   extraction: ["**Destroys** the equipment and recovers its (non socket-bound) augments (game description)"],
-  flux_fire: ["Turns all **Cold / Lightning Resistance** mods on the item into **Fire Resistance** of the same strength (game description)", FLUX_TABLE_EN],
-  flux_cold: ["Turns all **Fire / Lightning Resistance** mods on the item into **Cold Resistance** of the same strength (game description)", FLUX_TABLE_EN],
-  flux_lightning: ["Turns all **Fire / Cold Resistance** mods on the item into **Lightning Resistance** of the same strength (game description)", FLUX_TABLE_EN],
-  flux_chaos: ["Turns all **Fire / Cold / Lightning Resistance** mods on the item into **Chaos Resistance** of the same strength (game description)", FLUX_TABLE_EN],
 };
+
+/**
+ * 耐性のフラックス 4 つ (火炎・冷却・雷撃・虚無) の動き (U-13g)。食う属性・変える先はエンジンの表 FLUX (apply-flux.ts) から作り、フラックスごとに文を書かない。
+ * 1.0 の動き (E-73 の 1.0 の行、パッチノート 1.0.0「transform a single random modifier … can no longer create multiple modifiers of the same type」):
+ * 変えられる耐性から等しく 1 つだけ変える・変える先の属性の耐性がもう付いている品には打てない (判定はエンジンの noSameRes / hasResOf)。
+ * 上の段 (ゲームの説明文 currency-hover-ja.json) は 1.0 の公式の文が出るまで前の「全ての…」のまま
+ */
+const ELEMENT: Record<string, { ja: string; en: string }> = { fire: { ja: "火", en: "Fire" }, cold: { ja: "冷気", en: "Cold" }, lightning: { ja: "雷", en: "Lightning" }, chaos: { ja: "混沌", en: "Chaos" } };
+const fluxLines = (element: string, eats: readonly string[], en: boolean): string[] => {
+  const to = ELEMENT[element]!;
+  if (en) {
+    const from = eats.map((e) => ELEMENT[e]!.en).join(" / ");
+    return [
+      `Turns **1 random** **${from} Resistance** mod into **${to.en} Resistance** of the same strength (equal chance; 1.0. The game description above is still the old "all" text)`,
+      `**Can't be used if the item already has a ${to.en} Resistance mod** (no two of the same type; mods like the Desecrated ${to.en === "Chaos" ? "Fire and Chaos" : `${to.en} and Chaos`} Resistance count, Maximum Resistance doesn't)`,
+      "Fractured and Unrevealed mods don't change. Converted by the game's conversion table (same roll position within the tier). Essence-made resistances convert the same way",
+    ];
+  }
+  const from = eats.map((e) => ELEMENT[e]!.ja).join("・");
+  return [
+    `**${from}耐性** の MOD から **等しく 1 つだけ** を、同じ強さの **${to.ja}耐性** に変える (1.0 の動き。上のゲームの説明文は前の「全ての」のまま)`,
+    `**${to.ja}耐性の MOD がもう付いている品には打てない** (同じ属性の耐性は 2 つ並ばない。${to.ja === "混沌" ? "火と混沌" : `${to.ja}と混沌`}の耐性の冒涜なども数える。最大耐性は数えない)`,
+    "固定 (フラクチャー)・未発現の MOD は変わらない。対応はゲームの変換表のとおり (段の中の同じ位置の数値に)。エッセンスで付けた耐性も同じように変わる",
+  ];
+};
+for (const [key, f] of Object.entries(FLUX)) {
+  EXTRA_HELP[key] = fluxLines(f.element, f.eats, false);
+  EXTRA_HELP_EN[key] = fluxLines(f.element, f.eats, true);
+}

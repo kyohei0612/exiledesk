@@ -10,6 +10,9 @@ import { lang, tr } from "../../i18n/lang";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
 import { jewelEmotionsOf } from "../../services/htc/patch";
 import { TIER } from "./tier-word";
+import { ESSENCE_KEYS } from "../../services/htc/essence-key-table";
+import { GONE_IN_100 } from "../../services/htc/gone-in-100";
+import { prepareEssence } from "../../services/craft-stage/spec/essence-specs";
 
 /** エッセンスで付く段 (完全は一番上、ほかはエッセンスの等級の段。無ければ一番上)。craft-stage-help.ts も使う */
 export const essenceTierOf = (t: { level: string; mod: Mod }): Mod["tiers"][number] | undefined =>
@@ -238,4 +241,34 @@ export function shelfTag(key: string, data: PatchData | null, item: StageItem | 
     return m ? [`${m[1]}系`] : null;
   }
   return null;
+}
+
+/**
+ * エッセンス・合金の 1.0 の行 (U-13g。エンジンの決まりから言える物だけ。品ごとに文を書かない):
+ * ① 1.0 で部位の置き場から外れた行 (E-51 の 1.0 の行 = エンジンの GONE_IN_100) のある部位。上の段 (ゲームの説明文) にはまだ出ているので「付かない」を書く
+ * ② エンジンが付ける MOD (prepareEssence) が固定 (フラクチャー) か (E-70a の 1.0 の行)。固定なら消えない・品に固定ができる (E-22a・E-40)
+ */
+export function essence100Lines(key: string, data: PatchData | null, item: StageItem | null): string[] {
+  if (parseKey(key).type !== "essence") return [];
+  const out: string[] = [];
+  const en = enOf(key, item);
+  // 鍵の表の並び = essencePartsOf の並び (部位の行の頭ごとに 1 つ)
+  const rows: string[] = [];
+  const goneRows = new Set<string>();
+  const kept = new Set<string>();
+  for (const [k, v] of Object.entries(ESSENCE_KEYS)) {
+    if (v?.en !== en) continue;
+    const id = k.split(":").slice(2).join(":");
+    const row = id.split("/")[0]?.split("_")[0];
+    if (!row) continue;
+    if (!rows.includes(row)) rows.push(row);
+    (GONE_IN_100.has(id) ? goneRows : kept).add(row);
+  }
+  const parts = essencePartsOf(en);
+  const gone = rows.map((r, i) => (goneRows.has(r) && !kept.has(r) ? parts[i] : null)).filter((w): w is NonNullable<typeof w> => !!w);
+  if (gone.length) out.push(tr(`1.0 で **${gone.map((w) => w.ja).join("・")}** には付く MOD が無くなり、打てない (上の「使える装備と付く MOD」はゲームの前の文のまま)`, `In 1.0 it no longer adds a mod on **${gone.map((w) => w.en).join(", ")}** and can't be used there (the "Usable on / mods added" list above is the pre-1.0 game text)`));
+  if (data && item && prepareEssence(data, item, key, () => 0.5)?.mod.fractured) {
+    out.push(tr("付く MOD は **固定 (フラクチャー)** で付く (1.0)。消えない・振り直されない。品に固定ができるので、この後フラクチャーオーブは打てない", "The mod is added as **Fractured** (1.0): it can't be removed or rerolled. The item then has a Fractured mod, so Fracturing Orbs can't be used afterwards"));
+  }
+  return out;
 }

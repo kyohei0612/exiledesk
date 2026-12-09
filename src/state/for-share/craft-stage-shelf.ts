@@ -18,6 +18,7 @@ import { jaOfOmen } from "../../services/htc/game-names";
 import { stepEn, stepJa } from "../../services/craft-stage/run-plan";
 import { isFlask } from "../../services/craft-stage/stage-bases";
 import { runeCategoryOf, runeKeys, runeNameOf } from "../../services/craft-stage/stage-runes";
+import { runeEnNow } from "../../services/craft-stage/stage-runes-data";
 import { runeArt } from "../../components/art/rune-art";
 import { marketStore } from "../market-store";
 import { lang, tr } from "../../i18n/lang";
@@ -141,7 +142,7 @@ export const markShelf = (): ShelfGroup[] => { const keys = markKeys(); return k
 export function enOf(key: string, item: StageItem | null): string {
   if (key.startsWith("essence:") && ESS[key]) return ESS[key].en;
   if (isEmotion(key)) return emotionNameOf(key);
-  if (isRune(key)) return runeNameOf(key);
+  if (isRune(key)) return runeEnNow(runeNameOf(key)); // 1.0 の英語名 (runes100On の間だけ。金曜に名前が替わる 2 つの相場の行と画面の名前をそろえる)
   if (isMark(key)) return key.slice(MARK_PREFIX.length);
   if (BONES.includes(key) && item) {
     const bone = desecrationBoneFor(item.cls.category);
@@ -160,7 +161,7 @@ export function priceOfKey(key: string, item: StageItem | null): number {
   const it = row(key, item);
   const p = it && typeof it.CurrentPrice === "number" ? it.CurrentPrice : 0;
   // 遺産のルーンは相場に値段が無い → アルダーの遺産の値段 (legacy-rune.ts)
-  if (p <= 0 && isRune(key) && isLegacyRune(runeNameOf(key))) return marketStore.items.value.find((x) => x.Text === LEGACY_SOURCE)?.CurrentPrice ?? 0;
+  if (p <= 0 && isRune(key) && isLegacyRune(runeEnNow(runeNameOf(key)))) return marketStore.items.value.find((x) => x.Text === LEGACY_SOURCE)?.CurrentPrice ?? 0;
   return p;
 }
 /** アイコン: 相場の行の絵。ルーンは相場に無い物もあるのでクライアントから書き出した絵 (rune-art) を先に */

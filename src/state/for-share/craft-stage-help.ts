@@ -20,7 +20,7 @@ import { lang, tr } from "../../i18n/lang";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
 import { jewelEmotionsOf } from "../../services/htc/patch";
 import { EXTRA_HELP, EXTRA_HELP_EN } from "./craft-stage-help-text";
-import { essenceTierOf, specialEssence } from "./craft-stage-help-mods";
+import { essence100Lines, essenceTierOf, specialEssence } from "./craft-stage-help-mods";
 export { shelfTag, shortMod, specialEssence, stageAdds } from "./craft-stage-help-mods";
 
 /** 英語の画面か (2026-10-10 英語版) */
@@ -56,7 +56,8 @@ const add = (): string => tr(ADD, "New mods are rolled by weight from that side'
 export function stageHelp(key: string, data: PatchData | null, item: StageItem | null): string[] {
   if (isMark(key)) return markHelp(key);
   const sp = specialEssence(key, item);
-  return [...(sp?.notes ?? []), ...useLine(key, data, item), ...stageHelpBase(key, data, item)];
+  // 1.0 の行 (付かなくなった部位・固定で付く物) は先頭に。エンジンの決まりから作る (craft-stage-help-mods.ts の essence100Lines)
+  return [...(sp?.notes ?? []), ...essence100Lines(key, data, item), ...useLine(key, data, item), ...stageHelpBase(key, data, item)];
 }
 /** 使える時の行 (エンジンの useConditions = spec の対象のレアリティ・部位と上限。骨・エッセンスは品の部位で引くので品とデータを渡す。2026-11-07 オーナー「全て」) */
 function useLine(key: string, data: PatchData | null, item: StageItem | null): string[] {
