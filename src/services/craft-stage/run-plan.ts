@@ -127,6 +127,8 @@ export interface PlayedStep {
   chances?: Record<string, number>;
   /** 使う人が決めた設定で打った手 (触媒の高貴の倍率・聖別の倍率、stage-tuning.ts)。手順 JSON の手の tune に写す */
   tune?: StepTune;
+  /** 選んで打った MOD (hint.remove。1.0 の印の素材・カオスの指名、E-43)。手順 JSON の手の remove に写す (runPlan が読む) */
+  remove?: string;
 }
 
 export const splitOmens = (omen: string | null | undefined): string[] => (omen ? omen.split("+").filter(Boolean) : []);
@@ -244,7 +246,7 @@ export function playStep(
   };
   const ch = [...(r.rolled ?? []), ...(r.picked ?? [])];
   const tune = r.applied ? tuneForStep(used) : null;
-  return { out, before: item, after: r.item, added: r.added, removed: r.removed, ...(ch.length ? { chances: Object.fromEntries(ch.map((x) => [x.modId, x.chance])) } : {}), ...(tune ? { tune } : {}) };
+  return { out, before: item, after: r.item, added: r.added, removed: r.removed, ...(ch.length ? { chances: Object.fromEntries(ch.map((x) => [x.modId, x.chance])) } : {}), ...(tune ? { tune } : {}), ...(o.hint?.remove ? { remove: o.hint.remove } : {}) };
 }
 
 /** 発現の手の候補 (結果 JSON の reveal_offers)。発現の手でなければ空 */
