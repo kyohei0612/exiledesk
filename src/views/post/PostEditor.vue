@@ -17,7 +17,6 @@ import { editorHtml, imageCount, linkCount, plainChars, postHtml, toPostMd } fro
 import { shrinkImage } from "./post-image";
 import { errText, statusLabel, statusTone, tagLabel, whyText } from "./post-words";
 import PostSubmitDialog from "./PostSubmitDialog.vue";
-import PostThumb from "./PostThumb.vue";
 import PostThumbPick from "./PostThumbPick.vue";
 import ModalShell from "../../components/ui/ModalShell.vue";
 import { flag } from "../../web/release-flags";
@@ -205,9 +204,7 @@ function onLang(): void { d.changed(); }
         <select v-if="d.tag.value" :value="d.tag.value" data-post-tag-pick class="h-8 rounded-md border border-white/15 bg-black/40 px-1 max-md:h-10" :aria-label="tr('タグ', 'Tag')" @change="pickTag(($event.target as HTMLSelectElement).value as PostTag)">
           <option v-for="t in POST_TAGS" :key="t" :value="t">{{ tagLabel(t) }}</option>
         </select>
-        <button v-if="flag('postThumb') && d.tag.value" type="button" data-post-thumb-open class="g-btn sm flex items-center gap-1.5 !px-1.5 max-md:min-h-10" :title="tr('一覧の札に出る絵の背景を選ぶ', 'Pick the card image background')" @click="thumbOpen = true">
-          <PostThumb :id="d.id.value ?? 'new'" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :pick="d.thumb.value" small class="w-[46px] rounded-sm" />{{ tr("サムネ", "Thumbnail") }}
-        </button>
+        <button v-if="flag('postThumb') && d.tag.value" type="button" data-post-thumb-open class="g-btn sm max-md:min-h-10" :title="tr('一覧の札に出る絵の背景を選ぶ', 'Pick the card image background')" @click="thumbOpen = true">{{ tr("サムネ背景設定", "Thumbnail background") }}</button>
         <span class="min-w-0 truncate opacity-60" data-post-saved>{{ saveText }}</span>
         <span class="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" data-post-save class="g-btn sm max-md:min-h-10" :disabled="d.saving.value || d.wait.value > 0" @click="d.save()">{{ d.wait.value > 0 ? tr(`下書き保存 (${d.wait.value} 秒)`, `Save draft (${d.wait.value}s)`) : tr("下書き保存", "Save draft") }}</button>
@@ -304,7 +301,7 @@ function onLang(): void { d.changed(); }
     </FloatingMenu>
 
     <PostSubmitDialog v-if="submitOpen" :draft="d" @close="submitOpen = false" />
-    <ModalShell v-if="thumbOpen" :open="true" :title="tr('サムネの背景', 'Thumbnail background')" width="w-[760px] max-w-[96vw]" body-class="p-4" @close="thumbOpen = false">
+    <ModalShell v-if="thumbOpen" :open="true" :title="tr('サムネ背景設定', 'Thumbnail background')" width="w-[760px] max-w-[96vw]" body-class="p-4" @close="thumbOpen = false">
       <PostThumbPick :id="d.id.value ?? 'new'" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :value="d.thumb.value" @pick="pickThumb" />
     </ModalShell>
   </section>

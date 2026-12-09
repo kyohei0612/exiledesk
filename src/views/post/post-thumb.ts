@@ -1,6 +1,6 @@
 /**
  * post-thumb.ts — 人の記事の自動のサムネ (docs/spec/post.md P-27、スイッチ postThumb)。
- * 記事の題から 1200×630 の比の SVG の文字列を作る。型 5 つ × 色 4 つを記事の id から決める (同じ記事はいつも同じ絵)。
+ * 記事の題から 1200×630 の比の SVG の文字列を作る。おまかせは暗い型 5 つ × 色 4 つを記事の id から決める (同じ記事はいつも同じ絵)。書いた人は 66 通り (暗い・明るい・白・無地) から選べる。
  * import を持たない (build-blog-pages.mjs が同じファイルを JS にして /blog/u-thumb.js に書き出し、ブログの一覧 u-list.js も同じ絵を描く)。
  * 題の字は全部逃がす。字の幅は目安 (全角 1・W・M 1.12・英大文字 0.82・数字 0.64・英小文字 0.58・細い字 0.34・空白 0.27 字) で折り返し、4 段の大きさから 3 行に収まる物を選ぶ。
  */
@@ -11,15 +11,30 @@ export interface ThumbInput { id: string; title: string; tag?: string | null; la
 
 const W = 1200;
 const H = 630;
-/** 型の名前 (見本と試しの札) */
+/** 飾りのある型 (おまかせはこの 5 つから) */
 export const THUMB_LAYOUTS = ["frame", "band", "ring", "pillar", "embers"] as const;
-/** 色: 濃い字の色・明るい字の色・地の 2 色 */
-export const THUMB_PALETTES = [
-  { name: "gold", a: "#c8a45a", b: "#f6e3ae", d0: "#0d0a06", d1: "#2b2011" },
-  { name: "ember", a: "#d9733f", b: "#ffd9b5", d0: "#0e0705", d1: "#33150c" },
-  { name: "frost", a: "#6aa8d6", b: "#dcefff", d0: "#05090e", d1: "#10243a" },
-  { name: "amethyst", a: "#a47ad8", b: "#ecdcff", d0: "#09060e", d1: "#261638" },
-] as const;
+/** 型の名前: 飾りの 5 つと無地 (飾り・陰りの無い単色の地) */
+export type ThumbLayout = (typeof THUMB_LAYOUTS)[number] | "plain";
+/** 色: a = 飾りの色・b = 強い飾り (暗い地は字の色も)・d0 / d1 = 地の 2 色・t = 明るい地の字の色。tone = 選ぶ窓の組 */
+export interface ThumbPalette { name: string; tone: "dark" | "light" | "white"; a: string; b: string; d0: string; d1: string; t?: string }
+/** 暗い地の 4 色 (おまかせはこの 4 つから) */
+export const THUMB_PALETTES: ThumbPalette[] = [
+  { name: "gold", tone: "dark", a: "#c8a45a", b: "#f6e3ae", d0: "#0d0a06", d1: "#2b2011" },
+  { name: "ember", tone: "dark", a: "#d9733f", b: "#ffd9b5", d0: "#0e0705", d1: "#33150c" },
+  { name: "frost", tone: "dark", a: "#6aa8d6", b: "#dcefff", d0: "#05090e", d1: "#10243a" },
+  { name: "amethyst", tone: "dark", a: "#a47ad8", b: "#ecdcff", d0: "#09060e", d1: "#261638" },
+];
+/** 明るい地 (水色・桃・若草・山吹) と白系 (白・生成り・薄灰)。字は濃い色 t (P-27、オーナー 12-09) */
+const MORE_PALETTES: ThumbPalette[] = [
+  { name: "sky", tone: "light", a: "#4a9fd4", b: "#1f6d9e", d0: "#eef8fe", d1: "#bfe2f6", t: "#0f2c40" },
+  { name: "sakura", tone: "light", a: "#e07a98", b: "#b4436a", d0: "#fff2f6", d1: "#f9cbd9", t: "#45142a" },
+  { name: "leaf", tone: "light", a: "#79b33f", b: "#467a1c", d0: "#f5fbec", d1: "#d3ebb0", t: "#1d3410" },
+  { name: "yamabuki", tone: "light", a: "#e0a21b", b: "#9c6a05", d0: "#fffaea", d1: "#fbdc86", t: "#3b2904" },
+  { name: "white", tone: "white", a: "#a7adb6", b: "#6b727c", d0: "#ffffff", d1: "#f1f3f6", t: "#1b1e23" },
+  { name: "kinari", tone: "white", a: "#b9a27a", b: "#7d6540", d0: "#fcf9f1", d1: "#efe6d1", t: "#2c2417" },
+  { name: "mist", tone: "white", a: "#8d949d", b: "#5a6069", d0: "#f4f5f7", d1: "#dde0e5", t: "#20242a" },
+];
+const ALL_PALETTES: ThumbPalette[] = [...THUMB_PALETTES, ...MORE_PALETTES];
 const TAGS: Record<string, [string, string]> = { beginner: ["初心者向け", "Beginner"], advanced: ["上級者向け", "Advanced"], farming: ["稼ぎ紹介", "Farming"] };
 const SIZES = [92, 78, 66, 56];
 const MAX_LINES = 3;
@@ -32,20 +47,32 @@ function hash(s: string): number {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h >>> 0;
 }
-/** id から型と色を決める (同じ id はいつも同じ) */
-/** 書いた人が選べる 20 通りの名前 "<型>-<色>" (P-27、記事の列 thumb) */
-export const THUMB_CHOICES: string[] = THUMB_LAYOUTS.flatMap((l) => THUMB_PALETTES.map((c) => `${l}-${c.name}`));
+/** 書いた人が選べる物の組 (P-27): 暗い 20・明るい 20・白 15 (飾りの 5 型 × 色)・無地 11 (無地 × 全部の色) */
+const combos = (tone: ThumbPalette["tone"]): string[] => THUMB_LAYOUTS.flatMap((l) => ALL_PALETTES.filter((c) => c.tone === tone).map((c) => `${l}-${c.name}`));
+export const THUMB_GROUPS: Array<{ key: "dark" | "light" | "white" | "plain"; items: string[] }> = [
+  { key: "dark", items: combos("dark") },
+  { key: "light", items: combos("light") },
+  { key: "white", items: combos("white") },
+  { key: "plain", items: ALL_PALETTES.map((c) => `plain-${c.name}`) },
+];
+/** 書いた人が選べる名前 "<型>-<色>" の全部 (66 通り、記事の列 thumb。server/live も isThumbChoice をここから読む) */
+export const THUMB_CHOICES: string[] = THUMB_GROUPS.flatMap((g) => g.items);
 export const isThumbChoice = (v: unknown): v is string => typeof v === "string" && THUMB_CHOICES.includes(v);
-/** 型と色。pick (書いた人が選んだ物) があればそれ、無ければ id から決める (おまかせ) */
-export function thumbKind(id: string, pick?: string | null): { layout: (typeof THUMB_LAYOUTS)[number]; palette: (typeof THUMB_PALETTES)[number] } {
+/** 型と色。pick (書いた人が選んだ物) があればそれ、無ければ id から決める (おまかせ = 暗い 20 通り、同じ id はいつも同じ) */
+export function thumbKind(id: string, pick?: string | null): { layout: ThumbLayout; palette: ThumbPalette } {
   if (isThumbChoice(pick)) {
     const [l, c] = pick.split("-");
-    return { layout: THUMB_LAYOUTS.find((x) => x === l)!, palette: THUMB_PALETTES.find((x) => x.name === c)! };
+    return { layout: l as ThumbLayout, palette: ALL_PALETTES.find((x) => x.name === c)! };
   }
   const h = hash(String(id || "x"));
   return { layout: THUMB_LAYOUTS[h % THUMB_LAYOUTS.length], palette: THUMB_PALETTES[(h >>> 8) % THUMB_PALETTES.length] };
 }
 
+/** 色 "#rrggbb" の明るさ (0〜1、目の感じ方の重み) */
+function lum(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+}
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 /** 1 字の幅 (字の大きさ 1 に対して) */
 function cw(ch: string): number {
@@ -125,7 +152,12 @@ export function thumbSvg(p: ThumbInput): string {
     ring: { x: 84, w: 720, anchor: "start", cy: 285 },
     pillar: { x: 104, w: 1000, anchor: "start", cy: 250 },
     embers: { x: W / 2, w: 980, anchor: "middle", cy: 270 },
+    plain: { x: W / 2, w: 1000, anchor: "middle", cy: 285 },
   }[layout];
+  // 字の色は地の明るさで自動 (明るい地 = 濃い字 t と白い縁、暗い地 = 明るい字 b と黒い縁)
+  const lightBg = lum(c.d0) > 0.5;
+  const ink = lightBg ? (c.t ?? "#1b1e23") : c.b;
+  const halo = lightBg ? `stroke="${c.d0}" stroke-opacity=".7"` : `stroke="#000" stroke-opacity=".55"`;
   const small = !!p.small;
   if (small) { box.w = layout === "ring" ? 760 : 960; box.cy = 315; if (box.anchor === "start") box.x = layout === "pillar" ? 96 : 80; }
   const { size, lines } = fitTitle(title, box.w, small);
@@ -160,7 +192,7 @@ export function thumbSvg(p: ThumbInput): string {
     deco.push(`<path d="M104 ${box.cy + (lines.length * lh) / 2 + 18}H${W - 90}" stroke="${c.a}" stroke-width="1.5" opacity=".55"/>`);
     deco.push(`<path d="M${W - 90} ${box.cy + (lines.length * lh) / 2 + 10}l8 8-8 8-8-8z" fill="${c.b}"/>`);
     deco.push(`<path d="M${W} 0L${W - 260} 0L${W} 260Z" fill="${c.a}" opacity=".08"/>`);
-  } else {
+  } else if (layout === "embers") {
     deco.push(`<ellipse cx="${W / 2}" cy="${H + 60}" rx="760" ry="300" fill="url(#${k}g)" opacity=".85"/>`);
     for (let i = 0; i < 46; i++) {
       const x = r() * W, y = H * (0.25 + r() * 0.75), rad = 1.5 + r() * 4.5;
@@ -174,8 +206,8 @@ export function thumbSvg(p: ThumbInput): string {
   const footX = layout === "frame" ? 96 : layout === "pillar" ? 104 : 84;
   const tagW = tag ? widthOf(tag) * 34 + 52 : 0;
   const foot = small ? "" : [
-    tag ? `<rect x="${footX}" y="${footY - 34}" width="${tagW.toFixed(0)}" height="52" rx="26" fill="${c.d0}" fill-opacity=".6" stroke="${c.a}" stroke-width="2"/><text x="${(footX + tagW / 2).toFixed(0)}" y="${footY + 3}" text-anchor="middle" font-size="31" font-weight="700" fill="${c.b}" font-family="${font}">#${esc(tag)}</text>` : "",
-    `<text x="${W - footX}" y="${footY + 2}" text-anchor="end" font-size="30" letter-spacing="6" fill="${c.a}" font-family="'Cinzel','Trajan Pro',Georgia,serif" font-weight="700">EXILEDESK</text>`,
+    tag ? `<rect x="${footX}" y="${footY - 34}" width="${tagW.toFixed(0)}" height="52" rx="26" fill="${c.d0}" fill-opacity=".6" stroke="${c.a}" stroke-width="2"/><text x="${(footX + tagW / 2).toFixed(0)}" y="${footY + 3}" text-anchor="middle" font-size="31" font-weight="700" fill="${ink}" font-family="${font}">#${esc(tag)}</text>` : "",
+    `<text x="${W - footX}" y="${footY + 2}" text-anchor="end" font-size="30" letter-spacing="6" fill="${lightBg ? c.b : c.a}" font-family="'Cinzel','Trajan Pro',Georgia,serif" font-weight="700">EXILEDESK</text>`,
   ].join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-thumb="${layout}-${c.name}">`
@@ -184,6 +216,8 @@ export function thumbSvg(p: ThumbInput): string {
     + `<radialGradient id="${k}n" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>`
     + `<linearGradient id="${k}a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c.a}" stop-opacity="0"/><stop offset=".5" stop-color="${c.a}"/><stop offset="1" stop-color="${c.a}" stop-opacity="0"/></linearGradient>`
     + `<linearGradient id="${k}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.b}"/><stop offset=".5" stop-color="${c.a}"/><stop offset="1" stop-color="${c.d1}"/></linearGradient></defs>`
-    + `<rect width="${W}" height="${H}" fill="url(#${k}b)"/>${deco.join("")}<rect width="${W}" height="${H}" fill="url(#${k}n)"/>`
-    + `<g font-family="${font}" font-weight="800" fill="${c.b}" stroke="#000" stroke-opacity=".55" stroke-width="${(size * 0.07).toFixed(1)}" paint-order="stroke" stroke-linejoin="round">${text}</g>${foot}</svg>`;
+    + (layout === "plain"
+      ? `<rect width="${W}" height="${H}" fill="${c.tone === "white" ? c.d0 : c.d1}"/>`
+      : `<rect width="${W}" height="${H}" fill="url(#${k}b)"/>${deco.join("")}<rect width="${W}" height="${H}" fill="url(#${k}n)"${lightBg ? ` opacity=".18"` : ""}/>`)
+    + `<g font-family="${font}" font-weight="800" fill="${ink}" ${halo} stroke-width="${(size * (lightBg ? 0.05 : 0.07)).toFixed(1)}" paint-order="stroke" stroke-linejoin="round">${text}</g>${foot}</svg>`;
 }
