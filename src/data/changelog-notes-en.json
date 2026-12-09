@@ -1,6 +1,7 @@
 {
   "0.1.898": [
-    "Reworked the new 1.0 materials (Forgemarks and Bloodvials). Reforge now turns each marked modifier into a random modifier and fractures it. Bloodvials work on items of item level 65 or higher and grant modifiers of level 65 or higher (their exclusive modifiers are placeholders until launch). You now attach the material to the item before choosing modifiers, and the cards show the in-game description plus how it works here. Currency card effect text is now light blue."
+    "Reworked the new 1.0 materials (Forgemarks and Bloodvials). Reforge now turns each marked modifier into a random modifier and fractures it. Bloodvials work on items of item level 65 or higher and grant modifiers of level 65 or higher (their exclusive modifiers are placeholders until launch). You now attach the material to the item before choosing modifiers, and the cards show the in-game description plus how it works here. Currency card effect text is now light blue.",
+    "Updated the Astrid's Ingenuity description to 1.0 socket-bound wording and the Fracturing Orb description to the 1.0 counting rule (Desecrated mods don't count toward the 4)."
   ],
   "0.1.897": [
     "Added the six new 1.0 crafting materials (Crimson Iron, Scarlet Hide, Vermilion Gold, three Bloodvials) to the emulator. Forgemark the modifiers you choose and Reforge to fracture them. Note: the actual resulting modifiers are not public yet, so for now the chosen modifier itself becomes fractured (placeholder). We will update this after launch."
