@@ -20,8 +20,8 @@ export function markHelp(key: string): string[] {
   const rules = markRules();
   const per = rules.markMaxPerReforge;
   const blood = r.mark === "bloodmark";
-  const use = [`レアの${t.ja}`, r.maxItemLevel != null ? `アイテムレベル ${r.maxItemLevel} 以下` : "", rules.markOnFractured ? "" : "固定 (フラクチャー) の MOD が無い品"].filter(Boolean);
-  const useEn = [`Rare ${t.en}`, r.maxItemLevel != null ? `Item Level ${r.maxItemLevel} or lower` : "", rules.markOnFractured ? "" : "no Fractured mod yet"].filter(Boolean);
+  const use = [`レアの${t.ja}`, r.maxItemLevel != null ? `アイテムレベル ${r.maxItemLevel} 以下` : "", r.minModLevel != null ? `アイテムレベル ${r.minModLevel} 以上` : "", rules.markOnFractured ? "" : "固定 (フラクチャー) の MOD が無い品"].filter(Boolean);
+  const useEn = [`Rare ${t.en}`, r.maxItemLevel != null ? `Item Level ${r.maxItemLevel} or lower` : "", r.minModLevel != null ? `Item Level ${r.minModLevel}+` : "", rules.markOnFractured ? "" : "no Fractured mod yet"].filter(Boolean);
   return [
     tr(`使える時: ${use.join("・")}`, `Usable: ${useEn.join(" / ")}`),
     blood

@@ -92,6 +92,8 @@ export function markBlock(item: StageItem, key: string): string | null {
   if (item.rarity !== "rare") return tr("レアにだけ使える", "Can only be used on a Rare item");
   if (!inAny(item.cls.category, r.groups)) return tr("この部位には使えない", "Can't be used on this item class");
   if (r.maxItemLevel != null && item.itemLevel > r.maxItemLevel) return tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`);
+  // 小瓶は付く MOD が MOD レベル 65 以上の保証 = アイテムレベル 65 未満の品には付く MOD が無い (オーナー 12-09、公開日にゲームで確かめる)
+  if (r.minModLevel != null && item.itemLevel < r.minModLevel) return tr(`アイテムレベル ${r.minModLevel} 以上の品にだけ使える`, `Requires Item Level ${r.minModLevel}+`);
   const rules = markRules();
   const mods = allMods(item);
   if (!rules.markOnFractured && mods.some((m) => m.fractured)) return tr("固定の MOD がある品には使えない", "Can't be used on an item with a Fractured modifier");
