@@ -324,6 +324,8 @@ function pickMode(m: typeof s.mode.value): void {
           @implicit="setImplicit"
         />
         <span v-if="fx?.text" :key="fx.n" class="stage-float" :class="fx.kind === 'shake' ? 'stage-float-plate text-sm' : 'text-2xl'">{{ fx.text }}</span>
+        <!-- M-18b 品に印がある時: ゲームの品の下の赤〜橙の帯「FORGEMARKED」(どの MOD の印かは行の橙の ◆) -->
+        <p v-for="b in forge.bands.value" :key="b" data-forge-band class="forge-band" :title="tr('印の付いた MOD は行の ◆', 'The marked modifier has ◆')">{{ b }}</p>
         </div>
         <!-- カオス (普通・上級・完全) を持っている時: カオススパム計算機へ (2026-10-16 オーナー「カオス持った時にアイテムの下にボタン、押したら MOD 選択から」) -->
         <RevealPanel />
@@ -398,4 +400,7 @@ function pickMode(m: typeof s.mode.value): void {
 <style scoped>
 /* 行き来のボタン (MOD 一覧へ / クラフトへ): 小さく平たい (段表の tbtn と同じ見た目) */
 /* 「MOD 一覧」のボタン .tbtn-top の見た目は styles/game-ui.css (11-27 デザインが HeldOmens との写しを寄せた) */
+/* M-18b 印の帯: ゲームの品の下の帯 (docs/org/research/notes/forge-icons/scene-icyveins-reforging-tooltip-crop.jpg) = 暗い赤の地に真ん中が明るい赤、字は薄い白の小さな大文字 */
+.forge-band { margin-top: 1.75rem; padding: 3px 0; text-align: center; font-variant: small-caps; letter-spacing: 0.08em; font-size: 14px; color: #e9e2f2; border-top: 1px solid #7c1b16; border-bottom: 1px solid #7c1b16; background: linear-gradient(90deg, #3a0807 0%, #8e1a14 30%, #b8261b 50%, #8e1a14 70%, #3a0807 100%); text-shadow: 0 0 6px rgba(255, 90, 60, 0.6); }
+.forge-band + .forge-band { margin-top: 2px; }
 </style>

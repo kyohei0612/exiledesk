@@ -5,16 +5,16 @@
 
 ## 数え
 
-- 紙の行 67 (印 61・口 6・表 0)。印のある行 61・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 69 (印 63・口 6・表 0)。印のある行 63・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
 | M-01 | 口 | — |
-| M-02 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/StageBasePage.vue:<template> |
+| M-02 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:<template>・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase ほか 2 |
 | M-21b | 印 | src/views/craft-stage/StageRuneforgedBases.vue:<template> |
-| M-03 | 印 | src/views/craft-stage/CraftStage.vue:pickMode・src/views/craft-stage/use-tab-fresh.ts:(頭)・src/web/LeaveConfirm.vue:<template>・src/web/release-flags.ts:RELEASED |
+| M-03 | 印 | src/views/craft-stage/CraftStage.vue:pickMode・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase・src/views/craft-stage/use-stage-base.ts:markChosen・src/views/craft-stage/use-stage-keep.ts:(頭) ほか 4 |
 | M-04 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/StageBasePage.vue:<template>・src/views/craft-stage/StageRoutesPage.vue:<template> |
 | M-05 | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/services/craft-stage/trade-search.ts:searchModGroups・src/state/emulator/trade-skill.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageSettings.vue:rarity ほか 1 |
 | M-06 | 印 | src/views/craft-stage/StageSettings.vue:TO_SIM_ON・src/views/simulator/tree/tree-paste.ts:(頭)・src/views/simulator/tree/tree-paste.ts:requestEmuItem・src/views/simulator/tree/tree-paste.ts:aimsOfReading |
@@ -33,6 +33,8 @@
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
+| M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<style>・src/views/craft-stage/CraftStage.vue:<template> ほか 2 |
+| M-18c | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StagePhoneBar.vue:<template> ほか 1 |
 | M-19 | 印 | src/services/craft-stage/apply-currency.ts:forceReason・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/types.ts:StageApply・src/views/craft-stage/ModAddPicker.vue:ways・src/views/simulator/tree/TreeAttachPick.vue:<template> |
 | M-20 | 印 | src/views/craft-stage/StageModList.vue:aimSel |
 | M-21 | 印 | src/state/for-share/stage-tuning.ts:(頭)・src/views/craft-stage/StageWeightEdit.vue:<template> |
@@ -45,12 +47,12 @@
 | M-33 | 印 | src/state/emulator/emu-rule-table.ts:AIM_ROLLS・src/views/craft-stage/StageAimPanel.vue:ROLLS |
 | M-34 | 印 | src/state/emulator/emu-rule-table.ts:AIM_ODDS・src/views/craft-stage/StageAimPanel.vue:recompute |
 | M-40 | 印 | src/views/craft-stage/CraftStage.vue:preview |
-| M-41 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
+| M-41 | 印 | src/state/emulator/forge-pick.ts:forgeKey・src/views/craft-stage/CraftStage.vue:<template> |
 | M-42 | 印 | src/views/craft-stage/CraftStage.vue:fx・src/views/craft-stage/StagePhoneBar.vue:<template> |
-| M-43 | 印 | src/views/craft-stage/StageModList.vue:canStart |
-| M-43a | 印 | src/components/for-share/mod-list/level-rows.ts:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/components/for-share/mod-list/use-held-shares.ts:tierFreeShare・src/services/craft-stage/mod-list.ts:ListTier・src/services/craft-stage/mod-list.ts:ListRow ほか 2 |
-| M-43b | 印 | src/views/craft-stage/StageModList.vue:canStart |
-| M-43c | 印 | src/views/craft-stage/StageModList.vue:canStart |
+| M-43 | 印 | scripts/_emu-case-entry.ts:(頭)・scripts/_emu-case-entry.ts:heldCases・scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:codeGaps・src/state/emulator/emu-case-table.ts:HELD_STATES ほか 3 |
+| M-43a | 印 | scripts/emu-case-table.mjs:(頭)・src/components/for-share/mod-list/level-rows.ts:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/components/for-share/mod-list/use-held-shares.ts:tierFreeShare・src/services/craft-stage/mod-list.ts:ListTier ほか 3 |
+| M-43b | 印 | scripts/_emu-case-entry.ts:UNSEEN・scripts/_emu-case-entry.ts:boneHeld・src/views/craft-stage/StageModList.vue:canStart |
+| M-43c | 印 | scripts/_emu-case-entry.ts:boneHeld・src/views/craft-stage/StageModList.vue:canStart |
 | M-44 | 印 | src/views/craft-stage/StageAimPanel.vue:pct |
 | M-45 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
 | M-46 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
@@ -58,7 +60,7 @@
 | M-48 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
 | M-49 | 印 | src/state/for-share/tier-word.ts:TIER |
 | M-50 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
-| M-51 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
+| M-51 | 印 | scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:qualityHoldOf・scripts/emu-case-table.mjs:q・src/state/emulator/emu-case-table.ts:HELD_STATES・src/state/emulator/emu-case-table.ts:QUALITY_HOLD ほか 2 |
 | M-52 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
 | M-53 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
 | M-54 | 印 | src/views/craft-stage/CraftStage.vue:setQuality・src/views/craft-stage/CraftStage.vue:<template> |
@@ -67,7 +69,7 @@
 | M-60a | 印 | src/state/emulator/aim-state.ts:aimPicker・src/views/craft-stage/StageAimPicker.vue:listItem・src/views/craft-stage/StageRoutesPage.vue:pickItem |
 | M-61 | 印 | src/state/emulator/emu-rule-table.ts:SPAM_PEOPLE・src/views/craft-stage/StageRouteLuck.vue:byPlace・src/views/craft-stage/StageRoutesPage.vue:RUNS・src/views/craft-stage/StageRoutesPage.vue:shownRuns |
 | M-62 | 印 | src/views/craft-stage/StageRoutesPage.vue:<template> |
-| M-63 | 印 | src/services/craft-stage/route-race.ts:routeFromBlockKey・src/services/emulator/emu-engine/route-runes.ts:wearAimRunes・src/views/craft-stage/StageRoutesPage.vue:canFrom・src/views/craft-stage/StageRoutesPage.vue:fromWorn・src/views/craft-stage/StageRoutesPage.vue:fromBlocked |
+| M-63 | 印 | scripts/_emu-case-entry.ts:(頭)・scripts/_emu-case-entry.ts:routeFromCases・scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:codeGaps・src/services/craft-stage/route-race.ts:routeFromBlockKey ほか 7 |
 | M-64 | 印 | src/services/craft-stage/apply-spam.ts:(頭)・src/services/emulator/emu-engine/route-runes.ts:wearAimRunes・src/views/craft-stage/StageRouteLuck.vue:noPlace・src/views/craft-stage/route-place.ts:runesFit・src/views/craft-stage/route-place.ts:placeOnStage |
 | M-65 | 印 | src/views/daily/daily-share.ts:(頭) |
 | M-70 | 印 | src/views/craft-stage/StagePhoneBar.vue:<template> |
