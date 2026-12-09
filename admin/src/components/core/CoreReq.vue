@@ -73,7 +73,7 @@ useViewKeys(
   </ol>
   <div class="flex flex-wrap items-start gap-x-6 gap-y-2" style="--i: 4">
     <dl class="kv min-w-[260px] flex-1">
-      <b>{{ talk ? "画面の状態 (最後)" : "画面の状態" }}</b><dd>{{ f.summary || "—" }}</dd>
+      <b>{{ talk ? "最後の画面" : "画面の状態" }}</b><dd>{{ f.summary || "—" }}</dd>
       <template v-if="!talk"><b>画像</b><dd>{{ f.images.length ? `${f.images.length} 枚 (押すと別の窓で大きく)` : "なし" }}</dd></template>
     </dl>
     <div v-if="f.images.length && !talk" class="mb-3 flex gap-2">
