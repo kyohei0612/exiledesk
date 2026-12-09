@@ -4,7 +4,7 @@
  * 完成形の札は狙いの耐性をそのフラックスで変えた形 (変え方はエンジンの applyCurrency = E-73・E-73a、段は表どおり)。MOD 一覧・手の窓の狙いは変える前のまま (memoAims は替えない)。
  * 完成の判定はフラックスを打った後: 箱の品に、狙いの MOD でまだそのフラックスで変わる物があれば完成にしない (打てるかの見方は S-31h の fluxBlock と同じ = 狙いの MOD だけの品にエンジンで打てるか)
  */
-import { aimHits, anyEleIds, applyCurrency, mulberry32, without, withMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, anyEleIds, applyCurrency, mulberry32, useReason, without, withMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
 import { flag } from "../../../web/release-flags";
@@ -40,6 +40,7 @@ export function fluxMarked(doc: TreeDoc): Aim[] | null {
  * ほかの耐性の行は変える前のまま (フラックスを選んだ後に「ふつう」で付けた冷気耐性が混沌耐性に変わっていた、オーナー 11-28)
  */
 export function fluxedGoal(data: PatchData, doc: TreeDoc, item: StageItem, key: string): { item: StageItem; pairs: Array<{ from: StageMod; to: StageMod }> } | null {
+  if (goalFluxStop(data, doc, key)) return null; // 1.0: 作れない完成形 (同じ属性の耐性が 2 つ) は見せない
   const marked = fluxMarked(doc);
   if (!marked) return fluxed(data, item, key);
   // 印の無い狙いの行は外して打ち、打った後に戻す (同じ MOD かはエンジンの aimHits)
@@ -68,6 +69,26 @@ export function dropFluxIfNone(d: TreeDoc, hadMark: boolean): void {
 export function fluxed(data: PatchData, item: StageItem, key: string): { item: StageItem; pairs: Array<{ from: StageMod; to: StageMod }> } | null {
   const r = applyCurrency(data, item, key, mulberry32(1));
   return r.applied && r.converted?.mods.length ? { item: r.item, pairs: r.converted.mods } : null;
+}
+
+const stopMemo = new Map<string, string | null>();
+/**
+ * (hand E23b、E-73 の 1.0 の行) 完成形の狙いを全部付けた品にエンジンでそのフラックスを打てない訳 (打てれば null)。
+ * パッチノート「同じ種類のモッドを複数作れなくなりました」= 変える先の属性の耐性がほかの狙いにあると打てない (エンジンの useReason、木は自前で見ない G-40)。
+ * 「いずれか」の本は借りた元素 (仮の火) で付くので品に入れない (いずれか + フラックスは S-31k ⑦ でまだ作っていない)。add = これから足す狙い
+ */
+export function goalFluxStop(data: PatchData, doc: TreeDoc, key: string, add?: { modId: string; tier: number }): string | null {
+  const aims = [...(doc.memoAims ?? []).filter((a) => !a.anyEle).map((a) => ({ modId: a.modId, tier: a.tier })), ...(add ? [add] : [])];
+  const memo = `${doc.base}|${doc.itemLevel}|${key}|${aims.map((a) => `${a.modId}#${a.tier}`).join(",")}`;
+  if (stopMemo.has(memo)) return stopMemo.get(memo)!;
+  let out: string | null = null;
+  try {
+    const it = placeMods(data, doc.base, doc.itemLevel, aims, mulberry32(1)).item;
+    out = useReason(data, it, key);
+  } catch { /* 付けられない狙いの組は見ない */ }
+  if (stopMemo.size > 500) stopMemo.clear();
+  stopMemo.set(memo, out);
+  return out;
 }
 
 const keysMemo = new Map<string, string[]>();
@@ -105,7 +126,7 @@ const pairMemo = new Map<string, Array<{ from: Aim; to: Aim }>>();
  */
 export function goalFluxPairs(data: PatchData, doc: TreeDoc): Array<{ from: Aim; to: Aim }> {
   const key = goalFluxOf(doc);
-  if (!key) return [];
+  if (!key || goalFluxStop(data, doc, key)) return []; // (hand E23b) 打てない完成形は変えた形を狙わない
   return fluxPairsOf(data, doc, key, fluxMarked(doc) ?? doc.memoAims ?? []); // (S-31k ⑥) 印のある狙いだけ
 }
 /** 狙い aims をフラックス key で変えた狙いの組 (完成形のフラックス hand E23 と、木に置いたフラックスの持ち越し hand E0b で同じ作り) */

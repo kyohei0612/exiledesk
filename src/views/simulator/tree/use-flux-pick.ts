@@ -9,7 +9,7 @@ import { tr } from "../../../i18n/lang";
 import { aimKey, type Aim } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
-import { fluxKeysOf, fluxKeysOfAny, goalFluxOf, markFlux } from "../../../services/simulator/tree/tree-goal-flux";
+import { fluxKeysOf, goalFluxOf, goalFluxStop, markFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { attachIn, wayOfAim } from "./tree-attach";
 import { useTree } from "./use-tree";
 import type { useEleFold } from "./use-ele-fold";
@@ -36,7 +36,10 @@ export function useFluxPick(src: FluxPickSrc): {
     const d = s.data.value, doc = t.doc.value, id = src.modId();
     if (!d || !id || t.goalRarity.value !== "rare") return [];
     if (src.ef) return []; // (S-31k ⑦) 「いずれかの元素耐性」の行にはフラックスを出さない (いずれか + フラックスの木の道はまだ作っていない)
-    return (src.ef ? fluxKeysOfAny : fluxKeysOf)(d, doc.base, doc.itemLevel, id, src.tier()); // 「いずれか」は火・冷気・雷のどれでも (仮の火で引かない)
+    // (hand E23b、1.0) 変える先の属性の耐性がほかの狙いにあるフラックスは出さない (完成形が作れない。打てるかはエンジン = goalFluxStop)
+    // この段を足した品で聞く (もう狙いにあれば同じ系統の 2 つ目はエンジンが付けないので答えは同じ)
+    const mine = { modId: id, tier: src.tier() };
+    return fluxKeysOf(d, doc.base, doc.itemLevel, id, src.tier()).filter((k) => !goalFluxStop(d, doc, k, mine));
   });
   const chosen = computed(() => goalFluxOf(t.doc.value));
   const aimed = computed(() => src.aim()?.tier === src.tier());
