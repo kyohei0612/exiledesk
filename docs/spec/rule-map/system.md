@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 89 (印 69・口 20・表 0)。印のある行 76・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 95 (印 75・口 20・表 0)。印のある行 82・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -45,6 +45,7 @@
 | Y-42 | 印 | server/live/src/index.ts:scheduled |
 | Y-43 | 印 | server/live/src/feedback-images.ts:MAX_IMAGES・server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:MAX_CONTEXT・server/live/src/feedback.ts:REPLY_DAYS・server/live/src/gates.ts:Num |
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
+| Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
 | Y-44 | 印 | server/live/src/gates.ts:Num・server/live/src/monitor.ts:ALERT_TTL |
 | Y-45 | 印 | scripts/daily-roll.mjs:(頭)・server/live/src/ai-review.ts:(頭) |
 | Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT |
@@ -58,7 +59,7 @@
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
 | Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
-| Y-62 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev・scripts/admin/read.mjs:boxList・src/views/simulator/tree/act-log.ts:(頭) ほか 4 |
+| Y-62 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev・scripts/admin/read.mjs:boxList ほか 5 |
 | Y-63 | 印 | server/live/src/forget.ts:MAX・server/live/src/gates.ts:Num・src/views/daily/daily-api.ts:livePost・src/views/daily/daily-api.ts:viewPost・src/views/daily/paste-log.ts:logPaste ほか 1 |
 | Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 2 |
 | Y-65 | 印 | src/state/tutorial/craft-lesson.ts:retryStep・src/state/tutorial/craft-topic.ts:topicNext・src/web/ui-tally.ts:(頭) |
@@ -69,7 +70,7 @@
 | Y-70c | 印 | scripts/rule-map.mjs:codeFiles・vite.web.config.ts:OUT |
 | Y-71 | 印 | scripts/daily-roll.mjs:(頭)・scripts/dev-daily-api.mjs:(頭)・scripts/dev-daily-api.mjs:todayFromProd・scripts/dev-post-servers.mjs:(頭)・scripts/preview-prod.mjs:(頭) |
 | Y-72 | 印 | src/utils/ads.ts:AD_FRAMES |
-| Y-73 | 口 | scripts/_blog-ugc-mine.js:(頭)・src/views/post/post-draft.ts:(頭) |
+| Y-73 | 口 | scripts/_blog-ugc-mine.js:(頭)・server/live/src/post/views.ts:(頭)・src/views/post/post-draft.ts:(頭) |
 | Y-74 | 口 | — |
 | Y-75 | 口 | — |
 | Y-76 | 口 | scripts/admin/read.mjs:feedbackList・server/live/src/ninja/job.ts:(頭)・server/web/recipe-share.js:FULL_MAX |
@@ -77,7 +78,7 @@
 | Y-81 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-82 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-83 | 印 | scripts/build-seo-pages.mjs:(頭) |
-| Y-84 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/build-seo-pages.mjs:MAKE_BASES・scripts/build-seo-pages.mjs:REMOVED_SITEMAP・server/web/gone.js:BASES |
+| Y-84 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/build-seo-pages.mjs:MAKE_BASES・scripts/build-seo-pages.mjs:REMOVED_SITEMAP・server/live/src/daily/past.ts:PAST_PAGE・server/live/src/daily/routes.ts:cache ほか 1 |
 | Y-90 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-reset-one.mjs:(頭) |
 | Y-91 | 口 | scripts/blog-post-review.mjs:(頭) |
 | Y-92 | 口 | — |
@@ -86,16 +87,21 @@
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
 | Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 6 |
-| Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/fingerprint.mjs:(頭)・scripts/admin/launch.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:restartWhenFree |
-| Y-111 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:WATCH_MIN・scripts/admin/server.mjs:(頭) ほか 8 |
-| Y-112 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:postOne ほか 5 |
-| Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/plan.mjs:(頭)・scripts/admin/read.mjs:topicStart ほか 13 |
+| Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/fingerprint.mjs:(頭)・scripts/admin/launch.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:restartWhenFree ほか 1 |
+| Y-111 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:WATCH_MIN・scripts/admin/reply-bg.mjs:(頭) ほか 9 |
+| Y-112 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:UNDO_COMMENT・scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭) ほか 7 |
+| Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/comments.mjs:(頭)・scripts/admin/plan.mjs:(頭) ほか 17 |
 | Y-114 | 口 | scripts/_marks.mjs:ADMIN_KINDS・scripts/admin/server.mjs:(頭) |
 | Y-115 | 印 | scripts/admin/server.mjs:get |
 | Y-116 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/switch.mjs:(頭)・scripts/admin/write.mjs:tag ほか 16 |
-| Y-117 | 印 | scripts/admin/release.mjs:(頭)・scripts/admin/server.mjs:get |
-| Y-100 | 印 | server/live/src/daily/live.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭)・src/web/force-update.ts:(頭) ほか 1 |
-| Y-101 | 印 | server/web/move-gate.js:(頭)・src/web/maint.ts:(頭) |
+| Y-117 | 印 | scripts/admin/release-copy.mjs:(頭)・scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-summary.mjs:(頭)・scripts/admin/release.mjs:(頭)・scripts/admin/server.mjs:get |
+| Y-118 | 印 | scripts/admin/announce.mjs:(頭)・scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/write.mjs:tag ほか 8 |
+| Y-119 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/log.mjs:logResolve・scripts/admin/log.mjs:byId・scripts/admin/server.mjs:post |
+| Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-state.mjs:(頭)・scripts/admin/write.mjs:done・scripts/reply-put.mjs:(頭)・scripts/reply-put.mjs:reached ほか 1 |
+| Y-120b | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:threads |
+| Y-120c | 印 | scripts/admin/fake.mjs:plan・scripts/admin/read.mjs:openOf・src/state/craft-stage.ts:raw |
+| Y-100 | 印 | scripts/_blog-ugc-react.js:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/post/views.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost ほか 5 |
+| Y-101 | 印 | scripts/admin/release-copy.mjs:(頭)・server/web/move-gate.js:(頭)・src/web/maint.ts:(頭) |
 | Y-102 | 印 | scripts/preview-prod.mjs:(頭)・server/live/src/index.ts:handle |
 | Y-103 | 印 | scripts/build-market-fallback.mjs:(頭) |
 | Y-104 | 印 | scripts/keep-prev-assets.mjs:(頭) |

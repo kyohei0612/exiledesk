@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 159 (印 147・口 6・表 6)。印のある行 153・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 161 (印 149・口 6・表 6)。印のある行 155・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -13,10 +13,10 @@
 |---|---|---|
 | D-01 | 印 | scripts/_daily-roll-entry.ts:builtMarks・scripts/_daily-roll-entry.ts:kindFit・server/live/src/daily/time.ts:(頭)・src/views/daily/DailyHero.vue:<template>・src/views/daily/daily-gen.ts:inCls ほか 3 |
 | D-02 | 印 | scripts/_daily-roll-entry.ts:SOLVE_RATE・server/live/src/daily/time.ts:SOLVE_RATE・src/views/daily/DailySubmitAsk.vue:<template>・src/views/daily/daily-api.ts:SOLVE_RATE・src/views/daily/daily-rules-table.ts:GateId ほか 1 |
-| D-02b | 印 | scripts/_daily-recount-veil.mjs:score・scripts/_daily-roll-entry.ts:score・server/live/src/daily/api.ts:rankSql・src/views/daily/DailyPage.vue:pw・src/views/daily/DailyRank.vue:score ほか 5 |
+| D-02b | 印 | scripts/_daily-recount-veil.mjs:score・scripts/_daily-roll-entry.ts:score・server/live/src/daily/api.ts:rankSql・server/live/src/daily/past.ts:sq・src/views/daily/DailyPage.vue:pw ほか 6 |
 | D-03 | 印 | scripts/_daily-recount-frac.mjs:FROM・src/services/simulator/tree/tree-model.ts:TreeBasePrices・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn・src/services/simulator/tree/tree-sure-frac.ts:(頭)・src/views/daily/DailyFracPick.vue:props ほか 11 |
 | D-03d | 印 | scripts/_daily-roll-entry.ts:TopicRow・scripts/_daily-roll-entry.ts:sampleReadOf・scripts/_daily-roll-entry.ts:quality・scripts/_daily-roll-entry.ts:verify・scripts/_daily-roll-entry.ts:withQ ほか 34 |
-| D-03f | 印 | scripts/_daily-recount-frac-entry.ts:(頭)・scripts/_daily-recount-frac.mjs:(頭) |
+| D-03f | 印 | scripts/_daily-recount-frac-entry.ts:(頭)・scripts/_daily-recount-frac.mjs:(頭)・src/views/daily/DailyFracPick.vue:ODDS・src/views/simulator/tree/tree-names.ts:sureFracOdds |
 | D-03g | 表 | NO_FRAC_AIMS (表) |
 | D-04 | 表 | TIER_RULE (表) |
 | D-04b | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:fl・scripts/_pre-deploy-daily.ts:(頭)・src/views/daily/daily-gen.ts:isJewelCls・src/views/daily/daily-gen.ts:essenceFill ほか 4 |
@@ -50,8 +50,8 @@
 | D-30 | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/look.css:<style> |
 | D-31 | 印 | src/views/daily/DailyPlay.vue:<template> |
 | D-32 | 印 | scripts/vite-tree-reload.mjs:STATE・server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/time.ts:(頭)・src/components/for-share/TurnSideways.vue:<template> ほか 11 |
-| D-32b | 印 | server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:aims・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:rankCourse・src/views/daily/DailyHero.vue:cardAims ほか 3 |
-| D-32c | 印 | src/views/daily/daily-api.ts:text・src/views/daily/daily-api.ts:nextCourse・src/views/daily/daily-slim.ts:(頭) |
+| D-32b | 印 | server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:aims・server/live/src/daily/past.ts:dailyPastDay・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:rankCourse ほか 5 |
+| D-32c | 印 | src/views/daily/daily-api.ts:out・src/views/daily/daily-api.ts:text・src/views/daily/daily-api.ts:nextCourse・src/views/daily/daily-slim.ts:(頭) |
 | D-32d | 印 | src/views/daily/DailyPlay.vue:noPaste |
 | D-33 | 印 | server/live/src/daily/api.ts:dailyGiveup・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPlay.vue:<template>・src/views/daily/daily-api.ts:getTry・src/views/daily/daily-api.ts:giveUpTry |
 | D-33b | 印 | src/views/daily/DailyPlay.vue:openTree・src/views/daily/DailyPlay.vue:restart・src/views/daily/DailyPlay.vue:inTabs・src/views/daily/DailyPlay.vue:saveFn・src/views/daily/DailyPlay.vue:flushSave ほか 26 |
@@ -71,6 +71,7 @@
 | D-36f | 印 | src/views/daily/DailyPlay.vue:openTree |
 | D-37 | 印 | src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-play.css:<style>・src/views/daily/daily-skin.css:<style> |
 | D-37b | 印 | server/live/src/daily/api.ts:dailyGiveup・src/views/daily/DailyGiveUpAsk.vue:<template>・src/views/daily/DailyPlay.vue:over・src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-api.ts:DailyTry ほか 1 |
+| D-37b2 | 印 | src/views/daily/DailyHero.vue:props・src/views/daily/DailyPeekAsk.vue:props・src/views/daily/DailyRank.vue:props・src/views/daily/DailyRank.vue:rankOn |
 | D-37c | 印 | src/views/daily/DailyFracPick.vue:<template>・src/views/daily/DailyPlay.vue:genesisAim・src/views/daily/daily-skin.css:<style> |
 | D-37d | 印 | src/views/daily/DailyPlayBar.vue:blank・src/views/daily/DailyPlayBar.vue:<template> |
 | D-37e | 印 | src/views/daily/DailyAimCard.vue:<template>・src/views/daily/DailyHero.vue:rankCourse・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPost.vue:<template>・src/views/daily/daily-skin.css:<style> ほか 2 |
@@ -109,10 +110,10 @@
 | D-40b | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | D-40c | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/daily/DailyPlay.vue:more・src/views/daily/DailyPlayBar.vue:emit ほか 15 |
 | D-41 | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/daily-aims.ts:(頭)・src/views/daily/daily-skin.css:<style>・src/views/simulator/tree/use-tree-run.ts:TreeRunRig |
-| D-50 | 印 | scripts/_daily-roll-entry.ts:Verify・server/live/src/daily/api.ts:rankSql・src/views/daily/DailyRank.vue:courseOpen・src/views/daily/DailyRank.vue:<template>・src/views/daily/DailyTurnout.vue:props ほか 3 |
+| D-50 | 印 | scripts/_daily-roll-entry.ts:Verify・server/live/src/daily/api.ts:rankSql・server/live/src/daily/past.ts:tried・src/views/daily/DailyRank.vue:courseOpen・src/views/daily/DailyRank.vue:<template> ほか 4 |
 | D-50b | 印 | scripts/dev-daily-api.mjs:yt・server/live/src/daily/api.ts:dailyRecipe・src/views/daily/DailyPage.vue:maint・src/views/daily/DailyPage.vue:yTopic・src/views/daily/DailyPage.vue:<template> ほか 8 |
 | D-50b2 | 印 | src/views/simulator/recipe-share.ts:tr2 |
-| D-50c | 印 | server/live/src/daily/api.ts:dailyGiveup・server/live/src/daily/api.ts:dailyRecipe・server/live/src/daily/turnout.ts:(頭)・server/live/src/daily/two.ts:preGiveUp・src/views/daily/DailyBandTip.vue:<template> ほか 10 |
+| D-50c | 印 | server/live/src/daily/api.ts:dailyGiveup・server/live/src/daily/api.ts:dailyRecipe・server/live/src/daily/past.ts:tried・server/live/src/daily/turnout.ts:(頭)・server/live/src/daily/two.ts:preGiveUp ほか 12 |
 | D-50c2 | 印 | src/views/daily/daily-api.ts:act・src/web/release-flags.ts:RELEASED |
 | D-50e | 印 | scripts/daily-views.mjs:(頭)・server/live/src/daily/api.ts:views・server/live/src/daily/routes.ts:ip・server/live/src/daily/views.ts:(頭)・src/views/daily/daily-api.ts:DailyRankRow ほか 3 |
 | D-50f | 印 | server/live/src/daily/api.ts:turnRows・server/live/src/daily/turnout.ts:(頭)・src/views/daily/DailyTurnout.vue:<template>・src/views/daily/daily-api.ts:DailyTopic・src/views/daily/daily-skin.css:<style> |
@@ -121,12 +122,13 @@
 | D-50i | 印 | src/views/daily/daily-skin.css:<style> |
 | D-50j | 印 | src/views/daily/DailyHero.vue:sp・src/views/daily/DailyPage.vue:pageZ・src/views/daily/daily-skin.css:<style>・src/web/visual-scene-table.ts:VG_SCENES |
 | D-50g2 | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/turnout.ts:Turnout・server/live/src/daily/turnout.ts:AWAY_MS・server/live/src/daily/turnout.ts:turnoutOf・src/views/daily/daily-api.ts:DailyTopic ほか 2 |
-| D-50k | 印 | server/live/src/daily/api.ts:courseSql・server/live/src/daily/api.ts:aims・server/live/src/daily/api.ts:hard・server/live/src/daily/api.ts:dailyJson・src/views/daily/DailyHero.vue:period ほか 8 |
+| D-50k | 印 | server/live/src/daily/api.ts:courseSql・server/live/src/daily/api.ts:aims・server/live/src/daily/api.ts:hard・server/live/src/daily/api.ts:topicsBundle・src/views/daily/DailyHero.vue:period ほか 8 |
 | D-50l | 印 | src/views/daily/DailyBandTip.vue:<template>・src/views/daily/DailyRank.vue:tipOf・src/views/daily/daily-api.ts:DailyRankRow・src/views/daily/daily-band.ts:BAND_RATE_MIN |
-| D-51 | 印 | server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:BAD・src/views/daily/DailyHero.vue:choosing・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyNick.vue:<template> ほか 6 |
-| D-51b | 印 | src/views/daily/DailyPlay.vue:askNick・src/views/daily/daily-api.ts:startTry |
-| D-51a | 印 | server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:nameError・server/live/src/post/check.ts:(頭)・src/views/daily/DailyNick.vue:decide・src/views/daily/daily-api.ts:NICK_WIDTH_MAX ほか 1 |
-| D-52 | 印 | scripts/_daily-roll-entry.ts:all・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・src/views/daily/DailyNick.vue:<template>・src/views/daily/daily-api.ts:(頭)・src/views/daily/daily-api.ts:myNick ほか 3 |
+| D-50m | 印 | server/live/src/daily/past.ts:(頭)・server/live/src/daily/routes.ts:cache・src/views/daily/DailyPage.vue:pastOn・src/views/daily/DailyPage.vue:topic・src/views/daily/DailyPast.vue:<template> ほか 5 |
+| D-51 | 印 | scripts/_blog-ugc-react.js:WIDTH・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:BAD・src/views/daily/DailyHero.vue:choosing・src/views/daily/DailyHero.vue:<template> ほか 7 |
+| D-51b | 印 | src/views/daily/DailyPlay.vue:askNick・src/views/daily/daily-api.ts:wiped・src/views/daily/daily-api.ts:startTry |
+| D-51a | 印 | scripts/_blog-ugc-react.js:WIDTH・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:nameError・server/live/src/post/check.ts:(頭)・src/views/daily/DailyNick.vue:decide ほか 2 |
+| D-52 | 印 | scripts/_daily-roll-entry.ts:all・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・src/views/daily/DailyNick.vue:<template>・src/views/daily/daily-api.ts:(頭)・src/views/daily/daily-api.ts:out ほか 5 |
 | D-54 | 印 | server/live/src/daily/api.ts:titlesOf・server/live/src/daily/api.ts:dailyTitle・server/live/src/post/api.ts:TitleTag・server/web/blog-u.js:authorsOf・src/views/daily/DailyName.vue:<template> ほか 6 |
 | D-55 | 印 | src/views/daily/daily-api.ts:submitTry |
 | D-56 | 印 | server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:BOX_PER_HOUR・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/routes.ts:(頭) ほか 13 |
@@ -138,7 +140,7 @@
 | D-58d | 表 | ALIGN_FAMILY (表) |
 | D-58c | 口 | — |
 | D-58e | 印 | src/views/daily/DailyPlay.vue:liveRun・src/views/daily/DailyPlay.vue:runN・src/views/daily/daily-cost.ts:FIFTY_FROM・src/web/release-flags.ts:RELEASED |
-| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 22 |
+| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 24 |
 | D-80 | 印 | server/live/src/daily/api.ts:aims・src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:devSamples・src/views/daily/daily-types.ts:DailyType |
 | D-80b | 印 | scripts/_daily-roll-entry.ts:qOf・server/live/src/ninja/fetch.ts:(頭)・server/live/src/ninja/job.ts:(頭)・server/live/src/ninja/job.ts:people・server/live/src/ninja/protobuf.ts:PbValue ほか 3 |
 | D-80c | 印 | scripts/_daily-roll-entry.ts:plain・server/live/src/ninja/job.ts:(頭)・src/views/daily/daily-gen.ts:(頭) |
