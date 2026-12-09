@@ -150,7 +150,7 @@ process.stdin.on("end", () => {
 const USAGE_RE = /"usage":\{"input_tokens":(\d+),"cache_creation_input_tokens":(\d+),"cache_read_input_tokens":(\d+)/g;
 const usageSum = (m) => Number(m[1]) + Number(m[2]) + Number(m[3]);
 // 始めの分 = 記録の最初の usage の読み込み。まだ無ければ 0 (G-54 ⑧ の目安は 3.8 万)
-const HEAD_MAX = 38000;
+const HEAD_MAX = 50000;
 function headTokens(p) {
   const first = readHead(p, 400000).matchAll(USAGE_RE).next().value;
   return first ? usageSum(first) : 0;
