@@ -1,4 +1,8 @@
 {
+  "0.1.895": [
+    "Posts: article cards in the list and the \"New posts\" column next to the crafting desk now show a thumbnail generated from the title",
+    "Posts: when writing, you can pick the thumbnail background from 20 styles (or leave it on automatic)"
+  ],
   "0.1.894": [
     "Updated the crafting rules for PoE2 1.0 (Flux behavior is provisional)",
     "- Fracturing: of the 4 mods, only fracturable ones are eligible, and the chance is 1/n. Breach and Liquefied Disdain mods are locked in place",

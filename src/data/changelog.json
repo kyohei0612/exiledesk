@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.895",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事: 人の記事の一覧の札とクラフト台の右の列「新しい記事」に、題から自動で作るサムネが出るようになりました",
+    "en": "Posts: article cards in the list and the \"New posts\" column next to the crafting desk now show a thumbnail generated from the title"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事: 書く画面で、サムネの背景を 20 通りから選べるようになりました (選ばない時はおまかせ)",
+    "en": "Posts: when writing, you can pick the thumbnail background from 20 styles (or leave it on automatic)"
+   }
+  ]
+ },
+ {
   "v": "0.1.894",
   "date": "2026-12-09",
   "items": [
@@ -866,54 +884,6 @@
     "area": "",
     "text": "スマートフォンのシミュレーターの木の画面でも、ページ全体をピンチで拡大できるようにしました",
     "en": "Page pinch-zoom now also works on the simulator tree screen on phones"
-   }
-  ]
- },
- {
-  "v": "0.1.855",
-  "date": "2026-12-02",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の検索欄をなくし、タブの下に案内を出しました",
-    "en": "Removed the search box from the mod list and added a hint under the tabs"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 名にマウスを乗せると、同じファミリーで一緒に付かない別の MOD を出すようにしました",
-    "en": "Hovering a mod name now shows the other mods in the same family that can't roll together"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "アイテムのカードで、値の幅を各値のすぐ後ろに出すようにしました",
-    "en": "Item cards now show each value's range right after the value"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木を縮めた時、スタートの箱が大きく崩れないようにしました",
-    "en": "The start box in the simulator tree no longer looks broken when zoomed out"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの順位のレシピを開いただけでは、自分のレシピに保存されないようにしました",
-    "en": "Opening a recipe from the daily ranking no longer saves it to your recipes unless you press Save"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの順位と今週のお題を、前回見ていたコース (初心者 / ハード) で開くようにしました",
-    "en": "The daily ranking and weekly list now open on the course (Beginner / Hard) you viewed last"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、「打てない」の箱に手を置くと理想手のエッセンスの箱が消えてしまうのを直しました",
-    "en": "Fixed the simulator tree: placing a step in an \"unable to apply\" box no longer makes the ideal essence box disappear"
    }
   ]
  }

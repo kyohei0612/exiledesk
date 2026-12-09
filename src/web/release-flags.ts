@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.895 人の記事の一覧の札・右の列「新しい記事」に題から作るサムネ・書く画面で背景を 20 通りから選べる (postThumb、94c2bb51c・f08b2c4c5・d470998b9、記事の D1 に 0006_thumb)。オーナー 12-09「出しておｋ」、ブラック 266
+  "postThumb",
   // 0.1.894 MOD 一覧の窓の一番上に「完成形の MOD」の枠 (modGoalBox、634fe0df2・47a57c026・8792f7f20、要望 e97f5b18)・幕の上の窓は後ろを押して閉じない (popupNoBackdropClose、b896c24b8、U-15a)。1.0 のクラフトの決まりはスイッチ無し。オーナー 12-09「出せないものチュートリアルと記事以外出そうか」、ブラック 266
   "modGoalBox", "popupNoBackdropClose",
   // 0.1.893 自分の記事にコメントが付いたらサイトの中で「お知らせ」の窓で知らせる (postNotify、c4d8ef79d・a5c10fc19・789e3ccb0、要望 d4676ce8、記事の D1 に 0005・Worker の /post/notice)。オーナー 12-09「出して」、ブラック 266
