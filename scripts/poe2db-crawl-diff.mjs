@@ -20,7 +20,7 @@ import { ITEM_CLASS, fileOf } from "./poe2db-crawl.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DC = resolve(ROOT, "data-cache");
-const DATE = argOf("date", new Date().toISOString().slice(0, 10));
+const DATE = argOf("date", new Date().toLocaleDateString("sv-SE")) // 手元 (日本) の日付;
 const PREV = argOf("prev", "");
 const crawlDir = resolve(DC, `poe2db-crawl-${DATE}`);
 const manifest = JSON.parse(readFileSync(resolve(crawlDir, "manifest.json"), "utf8"));

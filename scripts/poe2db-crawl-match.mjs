@@ -21,7 +21,7 @@ import { readItemPage, keyOfName, normText } from "./_poe2db-card.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DC = resolve(ROOT, "data-cache");
-const DATE = argOf("date", new Date().toISOString().slice(0, 10));
+const DATE = argOf("date", new Date().toLocaleDateString("sv-SE")) // 手元 (日本) の日付;
 const crawlDir = resolve(DC, `poe2db-crawl-${DATE}`);
 const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
 const manifest = JSON.parse(readFileSync(resolve(crawlDir, "manifest.json"), "utf8"));

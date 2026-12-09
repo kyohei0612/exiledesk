@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { argOf } from "./_poe2db-common.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DATE = argOf("date", new Date().toISOString().slice(0, 10));
+const DATE = argOf("date", new Date().toLocaleDateString("sv-SE")) // 手元 (日本) の日付;
 const PREV = argOf("prev", "");
 const WAIT = argOf("wait", "1200");
 const REFRESH = process.argv.includes("--refresh");

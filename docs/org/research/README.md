@@ -29,3 +29,11 @@
 - 突き合わせ (`poe2db-crawl-match.mjs`、読むだけ): 品の名前が `currency-hover-en.json` に無い・説明文 (英 / 日) が違う・ルーンの部位ごとの効き目 (`stage-runes.json`)・絆 (`rune-bonded.json`)・bound / limit (`augment-rules.json`) が違う・置き場とベース (audit-poe2db の結果)・E: 辿ったベースの札がエミュのベース (`stage-bases.json`・`stage-bases-pob.json`) に無い (部位の頁に載らないベースもここで拾う)。
 - poe2db に頁の無い言葉 (`[Forgemark]`・`[Bloodmark]` は us/Forgemark が 404、Keywords・Modifiers にも無い 12-09) は品の頁 (Crimson_Iron 等) の札の文で拾う。MOD の表が出たら SEEDS に足す。
 - 紙 (notes) はこの出力から作り、手で頁を読んで拾った物には「手」と印を付ける。
+
+### 12-11 の 1.0 の後の回し直し
+12-09 の時点で poe2db は既存の品・MOD の表を 1.0 前のまま (差 0)。1.0 の後に poe2db が直すのを毎日の回しで機械で拾う。
+1. 1.0 の公開の後、1 日 1 回 `pnpm poe2db:crawl` を run_in_background で回す (日付は手元の日付、前は自動で一番新しい前の写し = 12-09)。同じ日に回し直すなら `-- --refresh`。区切りは `progress/poe2db-crawl-run.log` を `node scripts/watch-run-log.mjs` で見る。
+2. `data-cache/poe2db-crawl-<日付>/diff.md` を見る: 「部位の頁 MOD 増・消・重み」「ベース 増・消」「一覧の札 増・消」「品の頁 変化 / 増」。全部 0 なら poe2db はまだ直していない (紙は書かない、ブラックへ 1 行だけ)。
+3. 差が出たら `match.md` の A (エミュに無い)・C (ルーン系の効き目・bound / limit)・D (置き場)・E (ベース) と合わせて、紙 `docs/org/emulator/notes/<日付>-poe2db-1.0-diff.md` を出力から作る。計画の紙 `2026-12-09-patch100-plan.md` の poe2db 待ちの行 (#2・#15〜17・#22・#33・#36・#42・#45・#46) が動いたかを並べる。
+4. 一覧の頁が増えた (poe2db の索引 Modifiers・Version_1.0.x に新しい頁、Forgemark / Bloodmark の MOD の表など) は台本の SEEDS に足してから回し直す。manifest.coverage でカレンシー系の種類に「ベースの札」が出たら辿りの漏れ。
+5. ブラックへ返す (ジン部長に渡すかはブラックが決める)。
