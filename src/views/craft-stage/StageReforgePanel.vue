@@ -1,5 +1,5 @@
 <!--
-  StageReforgePanel.vue — 1.0 のフォージマーク・ブラッドマークの「リフォージの作業台」(M-18c、開発版 flag mark100)。
+  StageReforgePanel.vue — 1.0 のフォージマーク・ブラッドマークの「フォージマスターベンチ」(M-18c、開発版 flag mark100)。
   冒涜の発現 (RevealPanel.vue) と同じ所・同じ格: 太い装飾の枠・上の真ん中の紋章・出るたびに走る光・枠付きの濃い札。下の「リフォージ」(鍵 REFORGE) で打つ。
   見た目はオーナー 12-09 の選んだ案 2c (見本 progress/owner-snaps/emu-forge-2/pick.html):
   - 枠の形 (太さ・四隅の飾り) は冒涜の窓の枠の絵 (ui-art/abyss-panel.webp) を銀に抜いて使い、暗い地だけを自作の黒い石積み (下の CSS の SVG) に替える
@@ -48,7 +48,7 @@ const RIVETS = [0, 45, 90, 135, 180, 225, 270, 315];
       <img v-if="emblem" :src="emblem" alt="" class="absolute left-1/2 top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_4px_rgba(255,240,210,0.9)]" />
     </span>
     <span :key="`sweep-${wave}`" class="vault-sweep pointer-events-none absolute inset-0" aria-hidden="true" />
-    <p class="vault-title mb-1.5 text-center font-display text-[12px] tracking-wider">{{ tr("リフォージの作業台 — 印の MOD を固定する", "Reforging Bench — fracture the marked modifiers") }}</p>
+    <p class="vault-title mb-1.5 text-center font-display text-[12px] tracking-wider">{{ tr("フォージマスターベンチ — 印の MOD を固定する", "Reforging Bench — fracture the marked modifiers") }}</p>
     <!-- 付けた状態の時だけの案内 (持っただけでは作業台を出さないので「持っている間」の文は消した、オーナー 12-09) -->
     <p v-if="forgeKey" class="vault-sub mb-1.5 text-center text-[11px]">{{ nameOf(forgeKey) }} · {{ tr("アイテムの MOD を押して印 (もう一度で外す)", "Click a mod on the item to mark it (again to unmark)") }}</p>
     <div :key="`list-${wave}`" class="space-y-1">
