@@ -20,12 +20,14 @@ export function cleanQuality(v: unknown): TopicQuality | null {
 }
 
 /**
- * お題にする品質の上限 = ブリーチのエッセンスで上げた上限 40% (E-70a の RAISED_MAX_QUALITY)。上限を超える品質 (インフューザーの 41〜50%) は棚に無い手でしか届かない (E-29a) ので、
- * お題では 40% にそろえる。40% は木で ブリーチのエッセンス → カタリスト → その MOD を消す で届く (MOD を消しても品質は残る)
+ * お題にする品質の上限 = その品の元の上限 (ブリーチのエッセンス無しでカタリストが届く上限。E-70a の既定 = htc/quality.ts の BASE_MAX_QUALITY 20%)。
+ * 1.0 でブリーチのエッセンスの MOD が消えなくなり、「ブリーチ → カタリスト → その MOD を消す」で 20% を超えた品がプレフィックスを 1 つ塞いだままになるので、
+ * 20% 超えのお題は完成できない (オーナー 12-09「今ついてる指輪の元の上限で行こう」)。ベースの元の上限が違う品 (ブリーチリング) は
+ * 呼ぶ側がエンジンの maxQualityForBase を max に渡す (ここはサーバーも読むのでエンジンを import しない。渡さない所は既定の 20%)
  */
-export const TOPIC_QUALITY_MAX = 40;
-/** 品の品質 → お題の品質 (上限でそろえる) */
-export const topicQuality = (q: TopicQuality | null | undefined): TopicQuality | null => (q ? { tag: q.tag, value: Math.min(q.value, TOPIC_QUALITY_MAX) } : null);
+export const TOPIC_QUALITY_MAX = 20;
+/** 品の品質 → お題の品質 (上限でそろえる)。max = その品の元の上限 (無ければ既定) */
+export const topicQuality = (q: TopicQuality | null | undefined, max: number = TOPIC_QUALITY_MAX): TopicQuality | null => (q ? { tag: q.tag, value: Math.min(q.value, max) } : null);
 
 /** お題の写し (daily_topics.type_snap の JSON) から品質を読む */
 export function qualityOfSnap(snap: unknown): TopicQuality | null {

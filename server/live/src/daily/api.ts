@@ -35,7 +35,7 @@ type TryRow = { topic_id: string; nick_id: string; started_at: number; submitted
  * 台本はフル MOD・段 D-04 を確かめた予定にだけ印を付ける。11-10 に古い予定の MOD 5 の弓がそのまま出た)。前の日のお題も無ければ予定のまま。
  * 列の無い D1 (印の列を足す前) は今までどおり予定のまま
  */
-/** 管理画面で直した日の品質 (D-80g)。形と上限 40% を整える。読めなければ品質なし */
+/** 管理画面で直した日の品質 (D-80g)。形と上限 (既定の元の上限 20%、TOPIC_QUALITY_MAX。品の元の上限は管理画面の検査 planCheck が先に見る) を整える。読めなければ品質なし */
 const pinnedQuality = (s: string | null | undefined): TopicQuality | null => { try { return s ? topicQuality(cleanQuality(JSON.parse(s))) : null; } catch { return null; } };
 export async function settleFromPlan(db: D1Database, upTo: number, prices: string | null): Promise<void> {
   const from = upTo - weekdayOf(upTo);

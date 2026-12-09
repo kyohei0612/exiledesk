@@ -4,7 +4,7 @@
  * roll() は純粋な関数: GET /daily/roll.json の中身を受け、POST /daily/topic に送る物を返す。読み書きは daily-roll.mjs
  */
 import type { PatchData } from "../src/services/craft-stage/engine";
-import { freshItem } from "../src/services/craft-stage/engine";
+import { freshItem, maxQualityOf } from "../src/services/craft-stage/engine";
 import { modListFor } from "../src/services/craft-stage/mod-list";
 import { parseItemText } from "../src/services/simulator/paste/item-text";
 import { htcBaseInfo } from "../src/services/htc/patch";
@@ -358,7 +358,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   if (!inp.topics.some((t) => t.day === inp.target)) {
     // お題の品質 (D-03d): 箱は投稿の品質、予定は今週取った忍者の品の型の品質。日の門 (QUALITY_FROM) より前の日は入れない
     const withQ = qualityOn(inp.target, (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DAILY_QUALITY_ALL === "1");
-    const snap = (raw: TopicQuality | null | undefined): { typeSnap?: { quality: TopicQuality } } => { const q = topicQuality(raw); return withQ && q ? { typeSnap: { quality: q } } : {}; }; // 上限超えは 40% にそろえる (TOPIC_QUALITY_MAX)
+    const snap = (raw: TopicQuality | null | undefined, base: string, ilvl: number): { typeSnap?: { quality: TopicQuality } } => { const q = raw && withQ ? topicQuality(raw, maxQualityOf(freshItem(data, base, ilvl))) : null; return withQ && q ? { typeSnap: { quality: q } } : {}; }; // 上限超えはその品の元の上限 (白の品の maxQualityOf、既定 20%) にそろえる (1.0 でブリーチの MOD が消えない、オーナー 12-09)
     const planned = plan.find((p) => p.day === inp.target);
     const block = blockedKinds(inp.target, shown); // 前 6 日に出た種類 (D-05b、宝飾品は数えない)
     const day = planned ? fitDay(planned, block) : null;
@@ -373,11 +373,11 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
       const it = JSON.parse(pick.b.item) as { base: string; ilvl: number; quality?: unknown };
       const cls = classOfBase(it.base);
       const q = cleanQuality(it.quality);
-      body.topic = { day: inp.target, boxId: pick.b.id, slot: (cls && slotOfClass(cls)) ?? weekdayOf(no), itemClass: cls, base: it.base, baseJa: jaTypeName(it.base), ilvl: it.ilvl, aims: eleAnyAims(data, pick.aims), ...snap(q), engineVer, rulesVer: RULES_VER };
+      body.topic = { day: inp.target, boxId: pick.b.id, slot: (cls && slotOfClass(cls)) ?? weekdayOf(no), itemClass: cls, base: it.base, baseJa: jaTypeName(it.base), ilvl: it.ilvl, aims: eleAnyAims(data, pick.aims), ...snap(q, it.base, it.ilvl), engineVer, rulesVer: RULES_VER };
       log.push(`お題 ${inp.target}: 投稿 ${pick.b.id} (${it.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else if (day?.aims) {
       const q = day.pinned ? day.quality ?? null : day.sampleId ? samplesOf(data, inp.items).quality.get(day.sampleId) : null; // 管理画面で直した日は行の品質 (D-80g)
-      body.topic = { day: inp.target, sampleId: day.sampleId, slot: day.slot, itemClass: classOfBase(day.base), base: day.base, baseJa: jaTypeName(day.base), ilvl: day.ilvl, aims: day.aims && eleAnyAims(data, day.aims), ...snap(q), engineVer, rulesVer: RULES_VER };
+      body.topic = { day: inp.target, sampleId: day.sampleId, slot: day.slot, itemClass: classOfBase(day.base), base: day.base, baseJa: jaTypeName(day.base), ilvl: day.ilvl, aims: day.aims && eleAnyAims(data, day.aims), ...snap(q, day.base, day.ilvl), engineVer, rulesVer: RULES_VER };
       log.push(`お題 ${inp.target}: 予定 (${day.base}${withQ && q ? `・品質 ${q.tag} ${q.value}%` : ""})`);
     } else log.push(`お題 ${inp.target}: 出せる物が無い${planned?.pinned ? " (管理画面で直した予定が検査に落ちた、D-80g)" : ""}`);
     // お題の知らせ (D-85b) に付ける品の絵の元を、お題の写しに一緒に残す (Worker はエンジンを持たないので MOD の側をここで引く)
