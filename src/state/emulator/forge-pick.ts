@@ -14,6 +14,10 @@ import { craftStage as s } from "../craft-stage";
 import { isMark, markBlock, markTargets, pendingMarks, reforgeBlock, REFORGE } from "../../services/craft-stage/apply-mark";
 import type { StageMod } from "../../services/craft-stage/engine";
 import { tr } from "../../i18n/lang";
+import { playSfx } from "../../utils/sfx";
+
+/** 付けた音 (オーナー 12-09「1発目カレンシーつけたら音鳴らんとわかりずらいよねついてるのかどうか」): 打つ音 (印・リフォージは orb) と聞き分けられるよう、品にはめるルーンの音を小さめに。切る設定・重ねないは playSfx のまま */
+const playAttachSfx = (): void => playSfx("rune", 0.6);
 
 /** 印の素材を持っていて、今の品に使える (持っているだけ。カードは普通の持つ手)。使えない時は null = 普通の持つ手 (カードを押すと理由、M-41) */
 export const forgeHeldKey = computed((): string | null => {
@@ -31,10 +35,12 @@ export const forgeKey = computed((): string | null => {
   const a = armed.value, k = forgeHeldKey.value;
   return a && k && a.key === k && a.item === s.item.value ? k : null;
 });
-/** カードを押した: 印の素材を持っていれば打たずに付けた状態へ (true = 受けた)。付けた状態ならそのまま受ける */
+/** カードを押した: 印の素材を持っていれば打たずに付けた状態へ (true = 受けた、付けた音を鳴らす)。付けた状態ならそのまま受ける */
 export function forgeAttach(): boolean {
   const k = forgeHeldKey.value, it = s.item.value;
   if (!k || !it) return false;
+  // 付けた音は付けていない所から付けた時だけ (付けた状態で受け直す時は鳴らさない。M-18b)
+  if (!forgeKey.value) playAttachSfx();
   armed.value = { key: k, item: it };
   return true;
 }
