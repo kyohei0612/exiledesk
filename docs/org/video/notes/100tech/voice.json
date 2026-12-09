@@ -1,4 +1,89 @@
 {
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_f60aba7ad4a8b914ea73.wav",
+   "sec": 1.899,
+   "spoken": "ついに1.0が始まったのだ！"
+  },
+  {
+   "wav": "cache/voice/zundamon_499e078a970214280733.wav",
+   "sec": 4.139,
+   "spoken": "今使ってるクラフトのこネタ、1.0でもそのまま使えるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_46e10d37c57cc1a1d3f5.wav",
+   "sec": 3.008,
+   "spoken": "実はね、使える物と、使えなくなる物があるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_19f63c6ea3c25f2a9ff2.wav",
+   "sec": 2.293,
+   "spoken": "えっ、使えなくなるのもあるのだ？"
+  }
+ ],
+ "0-02-kabe": [
+  {
+   "wav": "cache/voice/metan_988873a801ce6fc44469.wav",
+   "sec": 4.747,
+   "spoken": "例えば「ほねのかべ」。フラクチャーする前に、ぼうとくを1つ置いておくやつよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_947620d009519a94eb95.wav",
+   "sec": 4.096,
+   "spoken": "知ってるのだ！ぼうとくは固定されないから、確率が上がるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_4d3feda157977f824544.wav",
+   "sec": 5.077,
+   "spoken": "そう。4ぶんの1が3ぶんの1になる。でも1.0では、これが使えなくなるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d1001f218c7073869205.wav",
+   "sec": 2.069,
+   "spoken": "ええっ！あれ便利だったのに…！"
+  }
+ ],
+ "0-03-fuzai": [
+  {
+   "wav": "cache/voice/metan_f58c492a104783a9cf08.wav",
+   "sec": 5.717,
+   "spoken": "逆に、ひかりのおつげを使わずにぼうとくをやり直すこネタ。こっちは1.0でもそのまま使えるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b20dd258b343ae48398f.wav",
+   "sec": 3.061,
+   "spoken": "よかったのだ…。全部ダメになるわけじゃないのだ。"
+  }
+ ],
+ "0-04-tri": [
+  {
+   "wav": "cache/voice/metan_11fd6b3242e0c888fd02.wav",
+   "sec": 2.859,
+   "spoken": "ほかにも、使えるけどちょっと癖が出る物もあるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a94d27fdfc8888369971.wav",
+   "sec": 2.016,
+   "spoken": "癖って、どういうことなのだ？"
+  }
+ ],
+ "0-05-index": [
+  {
+   "wav": "cache/voice/metan_a862f968fe3c1fc4ac0d.wav",
+   "sec": 9.056,
+   "spoken": "それも含めて、今回は防具やアクセサリーでよく使うこネタを9個、1つずつ「そのまま使える」「癖がある」「使えない」を付けて紹介するわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ca34a3959d49548a32cb.wav",
+   "sec": 3.136,
+   "spoken": "1.0で作る前に、ちゃんと知っておきたいのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_2588d94bc1021984f560.wav",
+   "sec": 5.12,
+   "spoken": "使えなくなる物には、代わりのやり方も添えるわね。それじゃ、順に見ていきましょう。"
+  }
+ ],
  "1-01-door": [
   {
    "wav": "cache/voice/metan_d73ace0683d7a3d05f7c.wav",
@@ -95,6 +180,222 @@
    "wav": "cache/voice/zundamon_804a27d79d57d9958ad0.wav",
    "sec": 4.651,
    "spoken": "ほねのかべはばつ、代わりはこうきなオーブで4つ目なのだ。覚えたのだ！"
+  }
+ ],
+ "2-01-door": [
+  {
+   "wav": "cache/voice/metan_e6ba0ef549e1e60221c2.wav",
+   "sec": 3.36,
+   "spoken": "次はぼうとくのこネタよ。こっちは嬉しい話が多いわ。"
+  }
+ ],
+ "2-02-oki": [
+  {
+   "wav": "cache/voice/metan_9ad5f4ed3feb413a39e2.wav",
+   "sec": 3.541,
+   "spoken": "1つ目は「おきいし」。エッセンスを付けたい時のこネタよ。"
+  },
+  {
+   "wav": "cache/voice/metan_b48e4029fdc616ef27c7.wav",
+   "sec": 5.397,
+   "spoken": "同じ系統のモッドは、1つのアイテムに1つまで。だから先にこうきなオーブで枠を埋めると…"
+  },
+  {
+   "wav": "cache/voice/zundamon_828b65102d655c79222b.wav",
+   "sec": 4.213,
+   "spoken": "エッセンスと同じ系統を引いたら、エッセンスが付けられないのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_4c28cc4b4eda91063137.wav",
+   "sec": 6.368,
+   "spoken": "そこで、こうきなオーブの代わりに骨でぼうとくを置いておくの。はつげんさせなければ、中身はまだ決まっていないわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b535661646221afd0f44.wav",
+   "sec": 2.731,
+   "spoken": "中身が無いから、系統がぶつからないのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_cca26d0bca8a864e30f3.wav",
+   "sec": 2.197,
+   "spoken": "これは1.0でもそのまま使えるわ。"
+  }
+ ],
+ "2-03-michi": [
+  {
+   "wav": "cache/voice/metan_280847d1f234682b6da4.wav",
+   "sec": 2.869,
+   "spoken": "2つ目は、やり直しの道を自分で選ぶこネタ。"
+  },
+  {
+   "wav": "cache/voice/metan_59f9bcb900567c96462d.wav",
+   "sec": 4.245,
+   "spoken": "例えばサフィックスの3つが当たりで、プレフィックスに外れが1つある時。"
+  },
+  {
+   "wav": "cache/voice/zundamon_de176a4d4f5f21647652.wav",
+   "sec": 4.704,
+   "spoken": "ひだりがわの、しょうきょのおつげで、プレフィックスの外れを消せばいいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_99fd0242938b0c1484ac.wav",
+   "sec": 5.973,
+   "spoken": "それも1つの道ね。もう1つは、アビスのエッセンスで外れをしるしに替えて、骨でぼうとくにする道よ。"
+  },
+  {
+   "wav": "cache/voice/metan_87bea07996880c989a86.wav",
+   "sec": 4.011,
+   "spoken": "外れたら、ひかりのおつげでぼうとくだけを消して、骨からやり直せるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_02b274e5137c45d237c1.wav",
+   "sec": 2.667,
+   "spoken": "当たりのサフィックスには、触らないのだ。"
+  }
+ ],
+ "2-04-tenbin": [
+  {
+   "wav": "cache/voice/metan_2bb94691866bdee04f0c.wav",
+   "sec": 5.195,
+   "spoken": "どっちの道が安いかは、その時のそうばで変わる。だから安い方を自分で選べばいいの。"
+  },
+  {
+   "wav": "cache/voice/metan_bf7166a156ea5bebe930.wav",
+   "sec": 4.224,
+   "spoken": "今のリーグでは、やり直し1回でかみのオーブ10個ほど浮いたこともあったわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_08716ee0acb25f8bffcb.wav",
+   "sec": 2.72,
+   "spoken": "道を知っているだけで、そんなに違うのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_daa317520026cf82721d.wav",
+   "sec": 5.579,
+   "spoken": "ぼうとく・ひかりのおつげ・アビスのエッセンスは1.0でも変わらないから、これもそのまま使えるわ。"
+  }
+ ],
+ "2-05-fuzai": [
+  {
+   "wav": "cache/voice/metan_b747c07213f8441df5b7.wav",
+   "sec": 5.013,
+   "spoken": "3つ目は、ひかりのおつげを使わずにぼうとくをやり直すこネタ。最初に見せたやつよ。"
+  },
+  {
+   "wav": "cache/voice/metan_2ed520eb136e9b853f88.wav",
+   "sec": 8.491,
+   "spoken": "例えばサフィックスに、固定のモッドとエッセンスのモッドだけがある時。みぎてのネクロマンシーのおつげで骨を使うと、エッセンスがぼうとくに置き換わるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4daed7289d5654e9f2d0.wav",
+   "sec": 2.592,
+   "spoken": "外れたら、ひかりのおつげで消すのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_66caafe1a477c12959e2.wav",
+   "sec": 5.515,
+   "spoken": "要らないの。サフィックスに付くエッセンスを打てば、消えるのは固定じゃない方、つまりぼうとくだけ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_13d5ae00119695369e7c.wav",
+   "sec": 3.563,
+   "spoken": "元の形に戻ったのだ！これなら何回でもやり直せるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_dc5da70b4b7ee1ce7180.wav",
+   "sec": 5.536,
+   "spoken": "固定は消えないから、その側で固定じゃないモッドが1つだけなら、エッセンスは必ずそれを消すの。"
+  },
+  {
+   "wav": "cache/voice/metan_47b76687a84e0630a58d.wav",
+   "sec": 6.347,
+   "spoken": "これも1.0でそのまま使える。ただ、最初のフラクチャーは、さっきの章のとおり4ぶんの1になるわね。"
+  }
+ ],
+ "2-06-astrid1": [
+  {
+   "wav": "cache/voice/metan_eb8736293886235ec1ac.wav",
+   "sec": 4.619,
+   "spoken": "最後はアストリッドの創造性を使うこネタ。ぼうとくが外れた時のやり直しよ。"
+  },
+  {
+   "wav": "cache/voice/metan_a2123576ff5bdd85f880.wav",
+   "sec": 9.472,
+   "spoken": "仕上げの形はこう。サフィックスに、固定のモッド・狙いのエッセンスのモッド・ぼうとくで付ける狙いのモッドの3つ。プレフィックスの3つはもう付いているとするわ。"
+  },
+  {
+   "wav": "cache/voice/metan_8521a1aaa7979ffd034d.wav",
+   "sec": 7.691,
+   "spoken": "まず、さっきのおきいしの手順でサフィックスにみはつげんのぼうとくを置いて、みぎがわの、けっしょうかのおつげと狙いのエッセンスで置き換えるの。"
+  },
+  {
+   "wav": "cache/voice/metan_ff93de8a1410c1225230.wav",
+   "sec": 4.363,
+   "spoken": "最後に骨で狙いのモッドを狙う。ここで外れた時が、今回のこネタよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9ae114c6fb5633738db4.wav",
+   "sec": 3.584,
+   "spoken": "ひかりのおつげで、外れのぼうとくを消すんじゃないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f0671fb3b1663eb86c25.wav",
+   "sec": 7.36,
+   "spoken": "ひかりのおつげの代わりに、サフィックスに付く安いエッセンスを使うの。そのために、先にアストリッドの創造性を差しておくわ。"
+  }
+ ],
+ "2-07-astrid2": [
+  {
+   "wav": "cache/voice/metan_01ee17acea2937366aa3.wav",
+   "sec": 6.848,
+   "spoken": "安いエッセンスを打つと、消えるのは固定じゃない2つのどっちか。狙うのは外れのぼうとくの方で、確率は半分よ。"
+  },
+  {
+   "wav": "cache/voice/metan_73a6c42e0e44c9b3c538.wav",
+   "sec": 9.035,
+   "spoken": "外れのぼうとくが消えたら、次は骨。ぼうとくが安いエッセンスの方と置き換われば、狙いのエッセンスとみはつげんのぼうとくの形に戻るわ。これも半分ね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8ff4779b9442a3e9c26a.wav",
+   "sec": 2.997,
+   "spoken": "戻ったら、また骨で狙いのモッドを狙えるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_c15735bc5e599b504b49.wav",
+   "sec": 9.259,
+   "spoken": "狙いのエッセンスの方が消えたり、骨が狙いのエッセンスに当たったりした時は、狙いのエッセンスをもう一回打つの。あとは結果に合わせて、同じことを繰り返すだけ。"
+  },
+  {
+   "wav": "cache/voice/metan_38c5c3dadd8c75164453.wav",
+   "sec": 5.675,
+   "spoken": "最後に「狙いのエッセンス+みはつげんのぼうとく」の形になれば、また狙いのモッドを狙えるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3245b6678e0a909a471a.wav",
+   "sec": 3.883,
+   "spoken": "半分の賭けを重ねて、ひかりのおつげ無しで戻ってくるのだ！"
+  }
+ ],
+ "2-08-v10": [
+  {
+   "wav": "cache/voice/metan_daa4f699f864852c1e58.wav",
+   "sec": 4.875,
+   "spoken": "でも1.0では、アストリッドの創造性がソケットに固定されて、外せなくなるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_1429331cc3f984e6d778.wav",
+   "sec": 1.877,
+   "spoken": "外せないと、何が困るのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_70cd1f2a95d0d8fea8e1.wav",
+   "sec": 5.931,
+   "spoken": "作り終わった後に、別のルーンへ差し替えられない。そのソケットはずっとアストリッドの創造性のままよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dfbda518d131e9208d97.wav",
+   "sec": 5.227,
+   "spoken": "こネタ自体は使えるけど、ソケットを1つ使い続けるのだ。だからさんかくなのだ。"
   }
  ]
 }

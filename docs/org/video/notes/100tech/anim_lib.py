@@ -89,7 +89,7 @@ class Slide:
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1920px;height:1080px;overflow:hidden;position:relative;color:#e8dcc0;font-family:"Noto Sans JP","Yu Gothic UI",sans-serif;background:#0b0807}
+body{word-break:auto-phrase;width:1920px;height:1080px;overflow:hidden;position:relative;color:#e8dcc0;font-family:"Noto Sans JP","Yu Gothic UI",sans-serif;background:#0b0807}
 .serif,.h,.ch,.nm,.tag,.big,.cap,.unk,.door .t,.plq{font-family:"Noto Serif JP","Yu Mincho",serif}
 #stone{position:absolute;inset:0;
 background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 100%),
@@ -145,6 +145,32 @@ BG = (
 )
 
 JS = r"""
+// 改行の整え (オーナー 12-09「改行足りなかったら文字小さくしたりね」)。動きを作る前の素の配置で測る。
+// 文字の塊 (字を持つ一番近いブロック) ごとに、折り返しが <br> の数 + 1 行を超えるか、1〜2 字だけの行 (泣き別れ) があれば、
+// 字を 2px ずつ小さくする (下限 = 元の 70%・22px)。折る所は body の word-break:auto-phrase (言葉の切れ目) に任せる。
+const FIT_MIN=0.7;
+const _blk=n=>{let b=n.parentElement;while(b&&getComputedStyle(b).display==='inline')b=b.parentElement;return b};
+const _lines=b=>{const out=[];let bot=null,cur='';
+ const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){if(_blk(n)!==b)continue;const t=n.textContent;
+  for(let i=0;i<t.length;i++){if(!t[i].trim())continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getBoundingClientRect();
+   if(!q.width&&!q.height)continue;
+   const mid=(q.top+q.bottom)/2; // 字の真ん中が今の行の下より下なら次の行 (半角の括弧は箱が低いので上端では比べない)
+   if(bot===null||mid>bot){if(bot!==null)out.push(cur);cur='';bot=q.bottom}else bot=Math.max(bot,q.bottom);
+   cur+=t[i]}}
+ if(cur)out.push(cur);return out};
+const _bad=(b,ls)=>{const br=b.querySelectorAll('br').length;
+ if(ls.length>br+1)return '意図しない折り返し';
+ if(ls.length>1&&ls.some(l=>l.length<=2))return '1〜2 字だけの行';return ''};
+const _blocks=()=>{const s=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){if(!n.textContent.trim()||n.parentElement.tagName==='SCRIPT')continue;const b=_blk(n);if(b&&b!==document.body)s.add(b)}return [...s]};
+const _flat=f=>{const tf=[];document.querySelectorAll('[style*="transform"]').forEach(e=>{tf.push([e,e.style.transform]);e.style.transform='none'});
+ const r=f();tf.forEach(([e,t])=>e.style.transform=t);return r};
+_flat(()=>{for(const b of _blocks()){let fs=parseFloat(getComputedStyle(b).fontSize);const min=Math.max(22,fs*FIT_MIN);let ls=_lines(b);
+ while(_bad(b,ls)&&fs-2>=min){fs-=2;b.style.fontSize=fs+'px';ls=_lines(b)}}});
+// 見張り (check_overlap.py) が読む: 直し切れなかった塊
+window.__fitReport=()=>_flat(()=>_blocks().map(b=>{const ls=_lines(b);const why=_bad(b,ls);if(!why)return null;
+ const p=b.closest('[data-fx]');return {why,lines:ls,L:p&&p.dataset.l!==undefined?p.dataset.l:(p&&p.dataset.t!==undefined?'t'+p.dataset.t:'')}}).filter(Boolean));
 const POP='cubic-bezier(.34,1.56,.64,1)',OUT='cubic-bezier(.16,1,.3,1)';
 const FX={
  pop:[{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'none'}],
@@ -197,7 +223,7 @@ def slide_html(sl: Slide) -> str:
             fs = 84 if n <= 11 else (78 if n <= 12 else 66)
         pos = "left:20px;top:112px;width:1040px;text-align:center;white-space:nowrap" if SHORT else "width:1720px"
         head += f'<div class=h style="font-size:{fs}px;{pos}" data-fx="down" data-t="0.2" data-d="0.8">{sl.head}</div>'
-    return f"<html><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts},SC={sl.scales()};{JS}</script></body></html>"
+    return f"<html lang=ja><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts},SC={sl.scales()};{JS}</script></body></html>"
 
 
 def render_slide(sl: Slide, fps: int = FPS) -> None:

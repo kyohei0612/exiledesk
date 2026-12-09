@@ -6,6 +6,7 @@
 - 字幕の帯 (y 880 より下) と左下の顔 (x 340 まで・y 840 より下) に入る部品も出す。
 - わざと重ねる部品は P(..., ok="訳") の印 (data-ok) で外す (光る枠・薄める幕・打ち消し線・アイコンに打つ ✕ など)。
 - 箱は MARGIN px 広げて比べる (枠の光や影でくっついて見える物も拾う)。
+- 改行: 字の塊ごとに、<br> の無い所での折り返しと 1〜2 字だけの行 (泣き別れ) を出す (絵の側で字を小さくしても直らなかった物)。
 
 使い方 (video/.venv/Scripts/python.exe -I で):
   check_overlap.py <slides_*.py のある所> [絵の id の頭...] [--out 一覧.md]
@@ -70,6 +71,12 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
     page.set_content(html)
     page.wait_for_timeout(200)
     found: dict[tuple[str, str, str], list[float]] = {}
+    # 改行 (オーナー 12-09「機械チェックにこれも足して」): 絵の側 (anim_lib の __fitReport) が字を小さくしても直らなかった塊
+    wraps = page.evaluate("() => window.__fitReport ? window.__fitReport() : []")
+    out = [
+        f"| {sl.id} | 行 {w['L']} | 改行: {w['why']} | {' / '.join(w['lines'])[:60]} | |"
+        for w in wraps
+    ]
     t = 0.0
     while t <= sl.dur():
         page.evaluate(f"seek({t})")
@@ -90,7 +97,7 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
                 if pair:
                     found.setdefault((a["name"], b["name"], _kind(*pair)), []).append(round(t, 1))
         t = round(t + STEP, 2)
-    return [
+    return out + [
         f"| {sl.id} | {ts[0]:.1f}〜{ts[-1]:.1f} 秒 | {k} | {a} | {b} |"
         for (a, b, k), ts in sorted(found.items(), key=lambda kv: kv[1][0])
     ]
