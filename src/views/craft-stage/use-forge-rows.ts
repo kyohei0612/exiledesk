@@ -3,7 +3,7 @@
  * カードは for-share の StageItemCard の rowTags をそのまま使う (カードは触らない)。ゲームと同じ形 (オーナー 12-09「選んだMODが…フォージマークドの表示もそっくりまねて」):
  * 印の付いた MOD の行は、その行そのものが赤い帯の「FORGEMARKED」(ブラッドは BLOODMARKED、日本語でも英語のまま) に替わり、元の文は品から消える
  * (帯の色と字は CraftStage.vue の CSS。行の札の title が Forgemarked / Bloodmarked で始まるのを目印にする)。固定になった後は普通の固定の行。
- * 素材をアイテムに付けて選んでいる間 (forgeKey)、選べない行だけ文を灰色に (ゲームは選べる行に色を付けないので、選べる行はそのまま)。
+ * 素材をアイテムに付けて選んでいる間 (forgeKey)、選べる行 (置き換える候補) の文をオレンジ、選べない行の文を灰色に (オーナー 12-09「置き換えるMODオレンジで表示してあげようか」)。
  * 品に付いたブラッド MOD (血の小瓶の専用 MOD、modId が BloodVial/ 始まり = isBloodMod) は、文の後ろに赤い札「ブラッド」(英語 Blood) を置く (選んでいる間の灰色の行では文の後ろの赤い字)
  * (ゲームの色は未公開なので色を替えず札にする。固定の行の色はそのまま残し、帯の行とも重ならない。ブラックの頼み 12-09)。
  */
@@ -17,6 +17,8 @@ import { isBloodMod } from "../../services/craft-stage/blood-mods";
 
 /** 選べない行の文の灰色 (r,g,b) */
 const OFF_RGB = "120,118,112";
+/** 選べる行 (置き換える候補) の文のオレンジ (r,g,b) */
+const PICK_RGB = "255,150,60";
 /** ブラッド MOD の札の色 (r,g,b、帯の赤より明るい血の赤) */
 const BLOOD_RGB = "226,72,72";
 /** 帯の字 (ゲームの英語のまま、日本語でも替えない。小さな大文字で出す = ゲームの FORGEMARKED の字の形) */
@@ -38,6 +40,8 @@ export function useForgeRows(onMiss: (reason: string) => void) {
       const blood = isBloodMod(x.modId) ? { text: tr("ブラッド", "Blood"), rgb: BLOOD_RGB, title: tr("ブラッド MOD (血の小瓶の専用 MOD、中身は仮)", "Blood modifier (Bloodvial only, provisional)") } : undefined;
       if (forgeKey.value && !forgeCanPick(x)) {
         out.set(x.modId, { text: modText(x), replace: true, tone: "info", rgb: OFF_RGB, title: tr("この MOD には印を付けられない", "This modifier can't be marked"), after: blood });
+      } else if (forgeKey.value) {
+        out.set(x.modId, { text: modText(x), replace: true, tone: "warn", rgb: PICK_RGB, title: tr("押すと印を付ける", "Click to mark"), after: blood });
       } else if (blood) {
         out.set(x.modId, { text: blood.text, tone: "bad", title: blood.title });
       }
