@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """チャンネルのバナーを PoE2 の雰囲気で作り直す案 (オーナー 12-09「もうちょっとおしゃれにしようかPOE2っぽく雰囲気含め」).
 
 地・金の枠・字は 100tech の動画のスライド (docs/org/video/notes/100tech/anim_lib.py) と同じ作り。
@@ -25,7 +26,11 @@ W, H = 2560, 1440
 SAFE = (W // 2 - 773, H // 2 - 212, W // 2 + 773, H // 2 + 211)  # 全端末で見える所
 PC = (0, SAFE[1], W, SAFE[3])  # PC の見える所 (横いっぱい)
 ICONS = ROOT / "assets" / "icons"
-TITLE, SUB, TAG = "チョコバナナ", "PoE2 初心者向け 解説チャンネル", "ずんだもん × 四国めたん で、初心者向けにやさしく解説"
+TITLE, SUB, TAG = (
+    "チョコバナナ",
+    "PoE2 初心者向け 解説チャンネル",
+    "ずんだもん × 四国めたん で、初心者向けにやさしく解説",
+)
 
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
@@ -71,17 +76,25 @@ def _embers(seed: int, n: int, box: tuple[int, int, int, int]) -> str:
         x = (x * 1103515245 + 12345) % 2**31
         py = box[1] + x % (box[3] - box[1])
         s = 3 + x % 6
-        out.append(f'<div class=p style="left:{px}px;top:{py}px;width:{s}px;height:{s}px;opacity:{0.35 + (x % 60) / 100:.2f}"></div>')
+        out.append(
+            f'<div class=p style="left:{px}px;top:{py}px;width:{s}px;height:{s}px;opacity:{0.35 + (x % 60) / 100:.2f}"></div>'
+        )
     return "".join(out)
 
 
 def _icons(items: list[tuple[str, int, int, int]]) -> str:
-    return "".join(f'<img class=ico src="{_img(ICONS / f)}" style="left:{x}px;top:{y}px;width:{s}px">' for f, x, y, s in items)
+    return "".join(
+        f'<img class=ico src="{_img(ICONS / f)}" style="left:{x}px;top:{y}px;width:{s}px">'
+        for f, x, y, s in items
+    )
 
 
 def _corners(box: tuple[int, int, int, int]) -> str:
-    l, t, r, b = box
-    return "".join(f'<div class=cn style="left:{x - 28}px;top:{y - 28}px">◆</div>' for x, y in ((l, t), (r, t), (l, b), (r, b)))
+    x0, t, r, b = box
+    return "".join(
+        f'<div class=cn style="left:{x - 28}px;top:{y - 28}px">◆</div>'
+        for x, y in ((x0, t), (r, t), (x0, b), (r, b))
+    )
 
 
 def _bg(glow: str) -> str:
@@ -90,7 +103,9 @@ def _bg(glow: str) -> str:
 
 def _ch(path: Path, x: int, top: int, h: int, cut: int | None = None) -> str:
     """立ち絵 (高さ h)。cut = この y より下を切る (帯の下の縁など)。"""
-    clip = f";clip-path:inset(-80px -80px {max(0, top + h - cut)}px -80px)" if cut else ""  # 影は切らない
+    clip = (
+        f";clip-path:inset(-80px -80px {max(0, top + h - cut)}px -80px)" if cut else ""
+    )  # 影は切らない
     return f'<img class=ch src="{_img(path)}" style="left:{x}px;top:{top}px;height:{h}px{clip}">'
 
 
@@ -98,59 +113,96 @@ def opt_a(z: Path, m: Path) -> str:
     """案 A 石板の帯: 真ん中に金の縁の帯、2 人は帯の左右の端から胸まで、名前は真ん中。"""
     by0, by1 = SAFE[1] - 30, SAFE[3] + 30
     glow = '<div class=glow style="left:780px;top:220px;width:1000px;height:1000px;background:radial-gradient(circle,rgba(190,110,40,.22),rgba(190,110,40,0) 62%)"></div>'
-    deco = _icons([("chaos.png", 180, 160, 200), ("divine.png", 2150, 170, 210), ("exalt.png", 360, 1110, 190),
-                   ("essence_breach.png", 2010, 1080, 230), ("OmenofDextralExaltation.png", 1180, 1120, 190),
-                   ("OmenofSinistralExaltation.png", 1220, 110, 180)])
-    return (_bg(glow) + _embers(7, 70, (0, 0, W, H)) + deco
-            + f'<div class=band style="top:{by0}px;height:{by1 - by0}px"></div>' + _corners((60, by0, W - 60, by1))
-            + _ch(z, SAFE[0] - 40, SAFE[1] + 40, 760, by1 - 4) + _ch(m, SAFE[2] - 380, SAFE[1] + 34, 760, by1 - 4)
-            + f'<div class=abs style="left:{SAFE[0] + 330}px;top:{SAFE[1] + 34}px;width:{SAFE[2] - SAFE[0] - 660}px;text-align:center">'
-            + '<div class=sub style="font-size:38px;letter-spacing:8px;color:#b08d45">― Path of Exile 2 ―</div>'
-            + f'<div class=title style="font-size:136px;margin-top:14px;letter-spacing:6px">{TITLE}</div>'
-            + '<div class=rule style="margin:24px 40px 20px"></div>'
-            + f'<div class=sub style="font-size:46px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
-            + f'<div class=tag style="font-size:28px;margin-top:12px">{TAG}</div></div>')
+    deco = _icons(
+        [
+            ("chaos.png", 180, 160, 200),
+            ("divine.png", 2150, 170, 210),
+            ("exalt.png", 360, 1110, 190),
+            ("essence_breach.png", 2010, 1080, 230),
+            ("OmenofDextralExaltation.png", 1180, 1120, 190),
+            ("OmenofSinistralExaltation.png", 1220, 110, 180),
+        ]
+    )
+    return (
+        _bg(glow)
+        + _embers(7, 70, (0, 0, W, H))
+        + deco
+        + f'<div class=band style="top:{by0}px;height:{by1 - by0}px"></div>'
+        + _corners((60, by0, W - 60, by1))
+        + _ch(z, SAFE[0] - 40, SAFE[1] + 40, 760, by1 - 4)
+        + _ch(m, SAFE[2] - 380, SAFE[1] + 34, 760, by1 - 4)
+        + f'<div class=abs style="left:{SAFE[0] + 330}px;top:{SAFE[1] + 34}px;width:{SAFE[2] - SAFE[0] - 660}px;text-align:center">'
+        + '<div class=sub style="font-size:38px;letter-spacing:8px;color:#b08d45">― Path of Exile 2 ―</div>'
+        + f'<div class=title style="font-size:136px;margin-top:14px;letter-spacing:6px">{TITLE}</div>'
+        + '<div class=rule style="margin:24px 40px 20px"></div>'
+        + '<div class=sub style="font-size:46px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
+        + f'<div class=tag style="font-size:28px;margin-top:12px">{TAG}</div></div>'
+    )
 
 
 def opt_b(z: Path, m: Path, icon: Path) -> str:
     """案 B 紋章: 左に金の輪のチョコバナナの紋、真ん中に名前、右に 2 人並び (テレビでは全身が見える)。"""
     glow = '<div class=glow style="left:300px;top:200px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(190,110,40,.25),rgba(190,110,40,0) 60%)"></div>'
-    deco = _icons([("chaos.png", 120, 1120, 170), ("exalt_greater.png", 2280, 120, 180), ("divine.png", 160, 110, 170),
-                   ("OmenofCatalysingExaltation.png", 1500, 1150, 170)])
+    deco = _icons(
+        [
+            ("chaos.png", 120, 1120, 170),
+            ("exalt_greater.png", 2280, 120, 180),
+            ("divine.png", 160, 110, 170),
+            ("OmenofCatalysingExaltation.png", 1500, 1150, 170),
+        ]
+    )
     ring = 260
     tx = SAFE[0] + 30 + ring + 50
-    return (_bg(glow) + _embers(23, 80, (0, 0, W, H)) + deco
-            + '<div class=abs style="left:70px;top:70px;right:70px;bottom:70px;border:3px solid #8a7340;box-shadow:inset 0 0 0 9px #0b0807,inset 0 0 0 11px #5e4e2b"></div>'
-            + _corners((70, 70, W - 70, H - 70))
-            + f'<div class=ring style="left:{SAFE[0] + 30}px;top:{SAFE[1] + 80}px;width:{ring}px;height:{ring}px">'
-            + f'<img src="{_img(icon)}" style="width:100%;height:100%;object-fit:cover;filter:sepia(.5) saturate(.8) brightness(.85) contrast(1.05)"></div>'
-            + f'<div class=abs style="left:{tx}px;top:{SAFE[1] + 96}px">'
-            + f'<div class=title style="font-size:104px;letter-spacing:6px">{TITLE}</div>'
-            + '<div class=rule style="margin:24px 0 18px;background:linear-gradient(90deg,#c9a95a,#c9a95a 70%,rgba(201,169,90,0))"></div>'
-            + '<div class=sub style="font-size:40px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
-            + f'<div class=tag style="font-size:25px;margin-top:12px">{TAG}</div></div>'
-            + _ch(z, SAFE[2] - 640, SAFE[1] + 40, 840, H - 74) + _ch(m, SAFE[2] - 440, SAFE[1] + 24, 860, H - 74))
+    return (
+        _bg(glow)
+        + _embers(23, 80, (0, 0, W, H))
+        + deco
+        + '<div class=abs style="left:70px;top:70px;right:70px;bottom:70px;border:3px solid #8a7340;box-shadow:inset 0 0 0 9px #0b0807,inset 0 0 0 11px #5e4e2b"></div>'
+        + _corners((70, 70, W - 70, H - 70))
+        + f'<div class=ring style="left:{SAFE[0] + 30}px;top:{SAFE[1] + 80}px;width:{ring}px;height:{ring}px">'
+        + f'<img src="{_img(icon)}" style="width:100%;height:100%;object-fit:cover;filter:sepia(.5) saturate(.8) brightness(.85) contrast(1.05)"></div>'
+        + f'<div class=abs style="left:{tx}px;top:{SAFE[1] + 96}px">'
+        + f'<div class=title style="font-size:104px;letter-spacing:6px">{TITLE}</div>'
+        + '<div class=rule style="margin:24px 0 18px;background:linear-gradient(90deg,#c9a95a,#c9a95a 70%,rgba(201,169,90,0))"></div>'
+        + '<div class=sub style="font-size:40px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
+        + f'<div class=tag style="font-size:25px;margin-top:12px">{TAG}</div></div>'
+        + _ch(z, SAFE[2] - 640, SAFE[1] + 40, 840, H - 74)
+        + _ch(m, SAFE[2] - 440, SAFE[1] + 24, 860, H - 74)
+    )
 
 
 def opt_c(z: Path, m: Path) -> str:
     """案 C 炎の門: 赤い火の照り、名前は大きく真ん中、2 人は左右の下の縁から顔を出す (動画の顔の出方と同じ)。"""
-    glow = ('<div class=glow style="left:680px;top:120px;width:1200px;height:1200px;background:radial-gradient(circle,rgba(200,60,30,.30),rgba(200,60,30,0) 60%)"></div>'
-            '<div class=glow style="left:-300px;top:700px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(190,110,40,.18),rgba(190,110,40,0) 60%)"></div>'
-            '<div class=glow style="left:1800px;top:-300px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(190,110,40,.18),rgba(190,110,40,0) 60%)"></div>')
+    glow = (
+        '<div class=glow style="left:680px;top:120px;width:1200px;height:1200px;background:radial-gradient(circle,rgba(200,60,30,.30),rgba(200,60,30,0) 60%)"></div>'
+        '<div class=glow style="left:-300px;top:700px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(190,110,40,.18),rgba(190,110,40,0) 60%)"></div>'
+        '<div class=glow style="left:1800px;top:-300px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(190,110,40,.18),rgba(190,110,40,0) 60%)"></div>'
+    )
     chain = "background:repeating-linear-gradient(90deg,#b8964a 0 34px,#4a3a1c 34px 44px);height:16px;border-radius:8px;box-shadow:0 0 10px #000"
-    deco = _icons([("essence_breach.png", 260, 180, 220), ("OmenofGreaterExaltation.png", 2100, 160, 220),
-                   ("chaos.png", 300, 1080, 200), ("exalt_perfect.png", 2080, 1060, 210)])
+    deco = _icons(
+        [
+            ("essence_breach.png", 260, 180, 220),
+            ("OmenofGreaterExaltation.png", 2100, 160, 220),
+            ("chaos.png", 300, 1080, 200),
+            ("exalt_perfect.png", 2080, 1060, 210),
+        ]
+    )
     cut = SAFE[3] + 6
-    return (_bg(glow) + _embers(41, 110, (0, 0, W, H)) + deco
-            + f'<div class=abs style="left:60px;top:{SAFE[1] - 60}px;width:{W - 120}px;{chain}"></div>'
-            + f'<div class=abs style="left:60px;top:{cut}px;width:{W - 120}px;{chain}"></div>'
-            + _ch(z, SAFE[0] - 30, SAFE[1] + 120, 700, cut) + _ch(m, SAFE[2] - 340, SAFE[1] + 116, 700, cut)
-            + f'<div class=abs style="left:{SAFE[0]}px;top:{SAFE[1] + 26}px;width:{SAFE[2] - SAFE[0]}px;text-align:center">'
-            + '<div class=sub style="font-size:42px;letter-spacing:6px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
-            + f'<div class=title style="font-size:150px;margin-top:20px;letter-spacing:8px">{TITLE}</div></div>'
-            + f'<div class=abs style="left:{SAFE[0] + 330}px;top:{SAFE[3] - 100}px;width:{SAFE[2] - SAFE[0] - 660}px;height:70px;'
-            + 'background:linear-gradient(#2a2114,#14100b);border:3px solid #8a7340;box-shadow:0 0 0 3px #0b0807,0 0 24px #000;'
-            + f'display:flex;align-items:center;justify-content:center"><div class=tag style="font-size:28px;color:#f0e2bd">{TAG}</div></div>')
+    return (
+        _bg(glow)
+        + _embers(41, 110, (0, 0, W, H))
+        + deco
+        + f'<div class=abs style="left:60px;top:{SAFE[1] - 60}px;width:{W - 120}px;{chain}"></div>'
+        + f'<div class=abs style="left:60px;top:{cut}px;width:{W - 120}px;{chain}"></div>'
+        + _ch(z, SAFE[0] - 30, SAFE[1] + 120, 700, cut)
+        + _ch(m, SAFE[2] - 340, SAFE[1] + 116, 700, cut)
+        + f'<div class=abs style="left:{SAFE[0]}px;top:{SAFE[1] + 26}px;width:{SAFE[2] - SAFE[0]}px;text-align:center">'
+        + '<div class=sub style="font-size:42px;letter-spacing:6px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
+        + f'<div class=title style="font-size:150px;margin-top:20px;letter-spacing:8px">{TITLE}</div></div>'
+        + f'<div class=abs style="left:{SAFE[0] + 330}px;top:{SAFE[3] - 100}px;width:{SAFE[2] - SAFE[0] - 660}px;height:70px;'
+        + "background:linear-gradient(#2a2114,#14100b);border:3px solid #8a7340;box-shadow:0 0 0 3px #0b0807,0 0 24px #000;"
+        + f'display:flex;align-items:center;justify-content:center"><div class=tag style="font-size:28px;color:#f0e2bd">{TAG}</div></div>'
+    )
 
 
 def devices(src: Path, dst: Path, label: str) -> None:
@@ -165,14 +217,26 @@ def devices(src: Path, dst: Path, label: str) -> None:
     y = 20
     d.text((40, y), f"{label}", fill="#ffd777", font=font)
     y += 60
-    for name, pic in (("テレビ (全部見える)", tv), ("PC (横いっぱい・高さ 423)", pc), ("スマホ (真ん中 1546x423)", sp)):
+    for name, pic in (
+        ("テレビ (全部見える)", tv),
+        ("PC (横いっぱい・高さ 423)", pc),
+        ("スマホ (真ん中 1546x423)", sp),
+    ):
         d.text((40, y), name, fill="#e8dcc0", font=font)
         y += 48
         sheet.paste(pic, (40, y))
         if pic is tv:  # テレビの絵に PC とスマホの見える所の線
             k = 1280 / W
-            d.rectangle([40 + PC[0] * k, y + PC[1] * k, 40 + PC[2] * k - 1, y + PC[3] * k], outline="#5fd068", width=3)
-            d.rectangle([40 + SAFE[0] * k, y + SAFE[1] * k, 40 + SAFE[2] * k, y + SAFE[3] * k], outline="#ff5a3a", width=3)
+            d.rectangle(
+                [40 + PC[0] * k, y + PC[1] * k, 40 + PC[2] * k - 1, y + PC[3] * k],
+                outline="#5fd068",
+                width=3,
+            )
+            d.rectangle(
+                [40 + SAFE[0] * k, y + SAFE[1] * k, 40 + SAFE[2] * k, y + SAFE[3] * k],
+                outline="#ff5a3a",
+                width=3,
+            )
         y += pic.height + 22
     sheet.crop((0, 0, 1360, y)).save(dst)
 
@@ -195,7 +259,10 @@ def main() -> None:
         pg = br.new_page(viewport={"width": W, "height": H})
         for name, body in pages.items():
             html = tmp / f"{name}.html"
-            html.write_text(f"<html lang=ja><meta charset=utf-8><style>{CSS}</style><body>{body}</body></html>", encoding="utf-8")
+            html.write_text(
+                f"<html lang=ja><meta charset=utf-8><style>{CSS}</style><body>{body}</body></html>",
+                encoding="utf-8",
+            )
             pg.goto(html.resolve().as_uri())
             pg.wait_for_timeout(400)
             png = out / f"banner-{name}.png"
