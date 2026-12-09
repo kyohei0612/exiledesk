@@ -57,7 +57,7 @@ const cardTags = computed(() => { const d = s.data.value; return d && eleAllOn()
  * 「…それぞれ耐性を選ばせる必要ないよ」)。品に固める MOD はその行のお題の元の元素、木の完成形では「いずれか」の ✦ (daily-ele の eleGoals)
  */
 const rowText = (a: DailyAim): string => { const d = s.data.value; return d && eleAllOn() && eleAim(d, a) ? eleAnyText(aimText(a)) : aimText(a); };
-/** シミュの始め方の窓 (S-13) の (a) / (b) と同じ文 (1 か所 = tree-names の startFromWords、D-37j)。確定フラクチャーの素材は ✦ の数によらず ×3 (1.0 = スイッチ patch100a はフラクチャーできる MOD の数 n で ×n、hand H10a) */
+/** シミュの始め方の窓 (S-13) の (a) / (b) と同じ文 (1 か所 = tree-names の startFromWords、D-37j)。確定フラクチャーの素材は ✦ の数によらず、1.0 はフラクチャーできる MOD の数 n で ×n (hand H10a) */
 const FROMS: Array<{ k: StartFrom; title: [string, string]; sub: [string, string] }> = startFromWords();
 /** 確定フラクチャーの「何回に 1 回成功」(tree-names の sureFracOdds、D-03f・hand H10a) */
 const ODDS = sureFracOdds();

@@ -85,7 +85,7 @@ interface StartCalcIn {
  * 「完全やね消去 2 つ使うのは」)。
  *   1 回分 = 白 + 完全の変成 + (完全の増強 + 消去 × 2) × リロールの回数 + 王者 (無印) + 高貴 × (1 − p) + 骨 (壁) + フラクチャー
  *   リロールの回数 = 1 ÷ (完全の増強 1 回で狙いが付く確率)。確率はその側の普通の置き場の重み (下限 = 完全の増強の段の下限)
- *   1 個 = 1 回分 ÷ フラクチャーの当たり (骨の壁つき 3 MOD で 1/3。1.0 = patch100a は壁の代わりに高貴で 4 MOD の 1/4、hand H10b) + 固定できた後の消去 × 2 (2026-10-05 オーナー「消去 2 は必ずいるよ、完成後」)
+ *   1 個 = 1 回分 ÷ フラクチャーの当たり (1.0 は壁を置かず高貴で 4 MOD の 1/4、hand H10b) + 固定できた後の消去 × 2 (2026-10-05 オーナー「消去 2 は必ずいるよ、完成後」)
  * 1 手の確率 (増強の当たり・側の割合・フラクチャーの当たり) はエンジンの入口から (sim-odds.ts、2026-10-20 手 4。前は modTierWeight・CURRENCY_FLOOR を自分で組んでいた)
  * お告げの側は、壁を置く側 = 狙いの反対側
  */
@@ -138,7 +138,7 @@ export function startCalc(o: StartCalcIn) {
     // マジック → レアにする王者 (等級は問わないので無印。2026-10-05 オーナー「適当な王者がいるのか、レア化に。チャレンジ品作る時だから 3 個か」)
     { name: nameOf("regal"), n: 1, each: priceOf("regal") },
     { name: `${nameOf("exalt")} (リロールで 1 つだけの時)`, n: Math.max(0, 1 - pHit), each: priceOf("exalt") },
-    // 4 つ目: 骨の壁 (1.0 の前)・1.0 (patch100a) は冒涜を数えないので高貴で本物の 4 つ目 (hand H10b)
+    // 4 つ目: 1.0 は冒涜を数えないので高貴で本物の 4 つ目 (hand H10b。骨の壁は fractureWallFor が置かない)
     wall ? { name: `${nameOf("desecrate")} (壁)`, n: 1, each: priceOf("desecrate") } : { name: `${nameOf("exalt")} (4 MOD に)`, n: 1, each: priceOf("exalt") },
     { name: nameOf("fracture"), n: 1, each: priceOf("fracture") },
   ];

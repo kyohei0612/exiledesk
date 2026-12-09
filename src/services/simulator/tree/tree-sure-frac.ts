@@ -1,7 +1,7 @@
 /**
  * tree-sure-frac.ts — 確定フラクチャー (D-03・S-43a、11-09 オーナー「フラクチャーの際は確定でそのMODが付与され、ハズレは33％とする（3つに1回成功として費用はカウント）」→「おけ両方それでいい」)。
  * ✦ の印 (完成形の「フラクチャー」) があり「ベースから」(フラクチャー済みから始めない) 木は、デイリーもシミュも ✦ の数を問わず、フラクチャーの手は
- * エンジンの起こりうる結果 (stepOutcomes) のうち ✦ の印の MOD が固定された物だけを残す (外れの枝なし)。費用はその手を sim-odds の fracturePoolOf 回分 (3、1.0 = スイッチ patch100a は打つ品で固定されうる MOD の数 = エンジンの数え、hand H10a)。
+ * エンジンの起こりうる結果 (stepOutcomes) のうち ✦ の印の MOD が固定された物だけを残す (外れの枝なし)。費用はその手を sim-odds の fracturePoolOf 回分 (1.0 は打つ品で固定されうる MOD の数 = エンジンの数え、hand H10a)。
  * エンジンは変えない。✦ の印の無い木は乱数のまま (S-41。確定フラクチャーの費用は 11-05 に撤回、11-05 オーナー「ツリーに勝手に足しやがって2度とすんなまじで」)
  */
 import { aimHits, allMods, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
@@ -108,7 +108,7 @@ export const sureFracWhyText = (why: "desecrated" | "none"): string =>
   why === "desecrated" ? tr("冒涜で付いた MOD にはフラクチャーを打てません。", "Desecrated mods can't be fractured.") : tr("フラクチャー予定の MOD がまだ付いていません。", "The mod you chose to fracture isn't on this item yet.");
 
 /**
- * 確定フラクチャーの使う物 (S-43a)。オーブとお告げは pool 回分 (3、1.0 = patch100a はフラクチャーを打つ品のフラクチャーできる MOD の数 = sim-odds の fracturePoolOf、hand H10a)。スイッチ sureFracAll の間は、今の品でフラクチャーまでに使った物全部も同じ回数分にする
+ * 確定フラクチャーの使う物 (S-43a)。オーブとお告げは pool 回分 (1.0 はフラクチャーを打つ品のフラクチャーできる MOD の数 = sim-odds の fracturePoolOf、hand H10a)。スイッチ sureFracAll の間は、今の品でフラクチャーまでに使った物全部も同じ回数分にする
  * (uses − itemUses = 今の品を始めてから使った物、その (回数 − 1) 回分を足す。始まりの品の値段の (回数 − 1) 回分は呼ぶ側が足す = sureFracRedo)
  */
 export function useSureFrac(h: Hand, pool: number, use: (key: string, n: number) => void, uses: Readonly<Record<string, number>> = {}, itemUses: Readonly<Record<string, number>> = {}, redoUse: (key: string, n: number) => void = use): void {
