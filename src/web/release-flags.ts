@@ -33,31 +33,31 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.877 人が書く記事 ?page=post・ブログの一覧の「投稿」ボタン・みんなの記事の欄・/blog/u/*・/blog/post-rules/ (post.md、blogPost、dc0200ab7〜68d233a07)。オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」、ブラック 264
   "blogPost",
   // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263
-  "baseFresh", "whittleShown", "renewCover",
+  // (baseFresh・whittleShown・renewCover は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.872 MOD 一覧の窓のルーンの ON をソケットの数まで (カトラの陰鬱 + コルの狩り) U-12n (runeMulti、f90a9937b)。オーナー 12-04「ア」、ブラック 263
-  "runeMulti",
+  // (runeMulti は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.872 削減のお告げの比べる札を一番低い MOD レベルの残したい MOD 全部に (3 つ以上は「1/n で消える」) box G16b (whittleTieAll、1dfbadca9・5f0e00b6a・94b00ce6d)。オーナー 12-04「おｋ アで」、ブラック 263
-  "whittleTieAll",
+  // (whittleTieAll は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.869 棚の札のパーフェクト系を付く側 プレ / サフィ に U-13d (shelfSide)・ルーンフォージ版のベースの絵 U-19b (runeArt、947e8e77b)・シミュの完成の MOD に「MOD 一覧」start E17 (goalModList、ca1f000b0・b11c10d55)・デイリーの木の下の段をシミュと同じ並びに・目安の吹き出しを木の前に sim-rules-view B9・B10 (barShare、e054830bb)・棚の札の値段をいつも出す U-13f (shelfPriceAll、d9fb78cc8)。オーナー 12-04「おｋ」「ルーンおｋ」「完了で」「見た目おけ」「他準備です出」、ブラック 263
-  "shelfSide", "runeArt", "goalModList", "barShare", "shelfPriceAll",
+  // (shelfSide・runeArt・goalModList・barShare・shelfPriceAll は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.868 MOD 一覧の合金とアビスのエッセンスの札・吹き出しの名前をパーフェクトエッセンスと同じ金の縁に U-12r3 ⑤ (alloyGold)。オーナー 12-02「合金系は金枠でおｋ」、12-04「ア」、ブラック 263
-  "alloyGold",
+  // (alloyGold は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.868 エミュの入口を頑丈なハンマーのクラフト台に・上の細い帯・タブで作りかけへ戻る M-02・M-03 (maceHome、c47c096db)。オーナー 12-04「おｋ」「ア　たてて」、ブラック 263
-  "maceHome",
+  // (maceHome は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.865 シミュの大きな木で手を置く・消すたびの重さ (tidyQuick・chipOnce・lineAstar・lineWorker・flowInPlace・oldOnce、5934a742b・a79569358)。オーナー 12-04 朝「ア」、ブラック 262
-  "tidyQuick", "chipOnce", "lineAstar", "lineWorker", "flowInPlace", "oldOnce",
+  // (この行のスイッチは 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.864 シミュの木の打てない枝の題「エッセンスと同一ファミリーがついた」(simLeftSmall)・✦ の木の狙い無しのフラクチャーの題 (fracMarkTitle)・完成形の窓の OR の見本 (orAimSample)・「同じ箱」(sameBoxWord)・帯の目安の札を (i) に (runSumTight)・戻り先の手の札の高さ (copyRowAlign)・完成形の耐性フラックス (fluxOnly・eleNoFlux)。オーナー 12-04 未明「一旦出し切っておk」、ブラック 262
-  "simLeftSmall", "fracMarkTitle", "orAimSample", "sameBoxWord", "runSumTight", "copyRowAlign", "fluxOnly", "eleNoFlux",
+  // (この行のスイッチは 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.863 シミュの木の低ティアの箱 S-33g ⑤ (lowTierNet、要望 8ae7e05d)・エッセンス + フラックスの混沌耐性を完成形に S-31h ⑦ (essChaosHit)。オーナー 12-03 夜「だそうか？」、ブラック 262
-  "lowTierNet", "essChaosHit",
+  // (lowTierNet・essChaosHit は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.862 シミュの木の低い倍率 (20% より下) で箱を簡単な四角に描いてドラッグを軽く sim-rules-layout I21 (treeLod、61eed7144)。オーナー 12-03 夜「A」、ブラック
-  "treeLod",
+  // (treeLod は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.857 MOD 一覧のまとめた行のエッセンスの札を MOD ごとに・パーフェクトの金の縁・「確率」表記 U-12r3 (essFamilyRows)。オーナー 12-02「見た目 OK」「出しておｋ」、ブラック 247
   // (essFamilyRows は 12-05 に道を片付けて名前を消した)
   // 0.1.856 MOD 一覧の見た目 U-12r2・U-12q2 (modJumpHint2)・シミュの木の外れでも名前のままオレンジ S-33e3 (simFamily、12-03 に片付けてスイッチを外した)・「打てない」の箱をハズレを付けた手の横に S-33e2 ① (clashAtCause)。オーナー 12-02「見た目おｋ全部」「出して」、ブラック 245
-  "modJumpHint2", "clashAtCause",
+  // (modJumpHint2・clashAtCause は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.855 MOD 一覧の検索欄を外して案内 U-12r (modJumpHint)・MOD 名の札を同一ファミリーに U-12q (modSameFamily)・アイテムの札の値の幅を値の直後に U-10e (modRangeInline)・シミュの木を縮めた時のスタートの箱 run F10 (startFarFit)・デイリーの順位のレシピを開いただけでは保存しない D-50b (dailyRecipePeek)・デイリーのコースを前回の方で開く D-39k (dailyCourseMemo)。オーナー 12-02「出して」、ブラック 242
-  "modJumpHint", "modSameFamily", "modRangeInline", "dailyCourseMemo", // (startFarFit・dailyRecipePeek は道が無く 12-03 に名前を消した)
+  // (startFarFit・dailyRecipePeek は道が無く 12-03 に名前を消した。modJumpHint・modSameFamily・modRangeInline・dailyCourseMemo は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.852 MOD 一覧の特殊な出どころに絵と色・区切りの見出しを大きく U-12p (modSource)。オーナー 12-01「おｋ」「これだしていいｙ」
   // (modSource は 12-04 に道を片付けて名前を消した)
   // 0.1.849 シミュの木で、狙いで埋まった品にエッセンス / 合金を打って狙いが入れ替わった時、付いた MOD を狙いとして数える S-29 (essenceGot、要望 68b12174・0a4d8bf7)。オーナー 11-30「しゅうせいごだして」
@@ -72,7 +72,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.839 シミュの帯の 2 行目を最終チェック〜白紙の 1 列の組に S-94k3 (barOne)・上のタブでエミュ・シミュを最初から U-27・U-28・M-03 (tabFresh)・デイリーのお題の完成形のカードの下に刺すルーンの 1 行 D-37e4 (dailyRuneLine)。オーナー 11-28「修正やから終わったら出して」、ブラック 198
   // (tabFresh・dailyRuneLine は 12-04 に道を片付けて名前を消した。barOne は道が無く 12-03 に名前を消した)
   // 0.1.837 シミュの 2 周目の要確認を 1 つに・「2 周目はここから」の札 S-201g ⑥⑦ (lapTwo)・狙いが低いティアで付いた時の行き先の箱 S-33g ①④ (lowTierBranch)・予測不可のカードから不具合を送る S-72h (oddSend)・デイリーの X シェアを順位のスコアで D-38 (dailyShareScore)・消去の自動の戻りと戻る枝を分けて描く S-28n・S-201g ⑧ (annulBack)・同じ中身の完成の箱を前へまとめる end C5 (hitJoin)・1 人目無しのヨーイドン run C5 (readyGo)。オーナー 11-29「だして」、ブラック 196
-  "lapTwo", "dailyShareScore", "annulBack", "hitJoin", // (lowTierBranch・readyGo は道が無く 12-03 に名前を消した)
+  // (lowTierBranch・readyGo は道が無く 12-03 に名前を消した。lapTwo・dailyShareScore・annulBack・hitJoin は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.836 シミュの削減周り = 木を開き直しても削減の結果の箱を作り直す box G19 (whittleRefill)・発現させた置き石をほかの狙いと同じに S-27e2・hand F13 (revealKeep、要望 497b2edc)・削減の手前の枠の比べる相手に行き先の札 box G16 (whittleGone)・倍率の道具をミニマップの枠の下に・最初は閉じる view A3 (mapBelow)。オーナー 11-28 深夜「札おｋ」「出せる奴だしておｋ」、ブラック 195
   // (whittleRefill・revealKeep・whittleGone・mapBelow は 12-04 に道を片付けて名前を消した)
   // 0.1.835 貼り付けで積み上げた元素耐性の行を読み、完成の判定を狙いと MOD の 1 対 1 に start D6・E-73a (eleStack)・デイリーの 2 コースの日の順位の窓と諦めをコースごとに D-50c2 (peekCourse、要望 7691bc31)。オーナー 11-28「1おｋ」「おｋ」「出して」、ブラック 194
@@ -86,7 +86,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.830 デイリーの初心者で 1 時間何もしていない人を挑戦中に数えない D-50g2 (dailyIdle)・シミュの 100 人回しの止まりのカードを見出しと直し方だけに S-72h (stopShort)・木の拡大縮小を軽く run F11 ㉕ (treeNoHas、tree-side-has.css を消し CSS の印を :root に戻した)。オーナー 11-28「軽くする奴は見た目のやつやないから終わり次第だして」、ブラック 190
   // (この行のスイッチ dailyIdle は 12-04 に、stopShort・treeNoHas は 12-01 に分かれ道ごと片付けた)
   // 0.1.829 シミュの木の残したい MOD の「消えてもいい」の札 S-27h (goneTag)・MOD 1 つの手も S-27i (goneMiss)・消去の後の最後の 1 つで戻さない S-28m (lastOneHand)・開いた時に同じ箱を 1 つに S-51d (foldLate)・最終チェックの照らしを輪の入口 1 つに end A11 ④ (confirmOne)・触媒の後の 2 周目の止まりを要確認に S-60f (catBackQ)・見本の品の MOD を「外れ MOD」に S-82・S-22 (seedMiss)・止まる所を全部要確認に S-201g (stopConfirm)・デイリーの初心者は完成形と同じ MOD だけで完成 D-39j (dailyEasyExact)・クラフトボックスのお題を抽選で D-84b (dailyBoxDraw)・今週のお題のタブをハード → 初心者に D-39i (dailyWeekHardFirst)。オーナー 11-28「出して」、ブラック 188 (dailyBoxDraw は 11-30 に分かれ道ごと片付けた)
-  "goneMiss", "foldLate", "dailyEasyExact", "dailyWeekHardFirst", // (goneTag・confirmOne・catBackQ・seedMiss・stopConfirm は道が無く 12-03 に名前を消した)
+  // (goneTag・confirmOne・catBackQ・seedMiss・stopConfirm は道が無く 12-03 に名前を消した。goneMiss・foldLate・dailyEasyExact・dailyWeekHardFirst は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.828 シミュの木で同じ MOD 2 つの残したい MOD を ①② で hand D14・S-60 (dualMod)・MOD の 1 行の後ろに段の幅を全部の画面で U-10d (modLine)・次に打つ手の窓に「完成」 end B4 (handDone)。オーナー 11-27「だして」「一緒に」、ブラック 186 (dualMod・modLine・handDone は 11-30 に分かれ道ごと片付けた)
   // 0.1.827 シミュの最終チェックの要確認と結果のまとめの訳を沼るカードの形に end A11 ④・S-72g (checkCard)・(付け方を選んだら段の表を閉じるを全部の画面で U-12m の pickClose は 11-29 に分かれ道ごと片付けた)。オーナー 11-27「出しておｋ」、ブラック 186
   // (この行のスイッチ checkCard は道が無く 12-03 に名前を消した)
