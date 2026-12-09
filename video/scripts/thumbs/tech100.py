@@ -4,8 +4,8 @@
 解説系の型 (docs/org/video/README.md の 6 = end_craft_materials_2_panels.py の列 + 真ん中に大きなキャラ)。
 列 = 小ネタ 6 つ (帯の色 = 1.0 での判定: 赤 ×・黄 △・緑 ○。✕ は太字のフォントに無いので ×)。言葉は台本 script-ch1〜5.md のまま。下の大きな題はオーナーが入れるので空ける。
 
-    python -I scripts/thumbs/tech100.py
-→ output/100tech_thumb_base_<案>.jpg (m = めたん指差し・z = ずんだもん驚き)
+    python -I scripts/thumbs/tech100.py <置き場>
+→ 素材の揃え: thumb_base(_plain).jpg・bg(_plain).jpg・chars/ (立ち絵の透過 PNG)・icons/
 """
 
 from __future__ import annotations
@@ -70,20 +70,62 @@ def _icon(key: str, size: int, rot: float = 0.0) -> Image.Image:
 P.icon = _icon  # 列の絵は 100tech の動画と同じアイコンの置き場から
 
 
-def with_char(canvas: Image.Image, im: Image.Image, max_w: int, max_h: int) -> Image.Image:
+def with_char(
+    canvas: Image.Image, im: Image.Image, max_w: int, max_h: int, dy: int = 30
+) -> Image.Image:
     c = glow(fit(im, max_w, max_h), (255, 255, 255), 7)  # 白い縁で背景から浮かせる
-    canvas.alpha_composite(c, ((W - c.width) // 2, H - c.height + 30))
+    canvas.alpha_composite(c, ((W - c.width) // 2, H - c.height + dy))
     return canvas
 
 
+# 素材の揃え (オーナー 12-09「サムネ作るから素材頂戴。前のでおｋ」= 683 の時と同じ: 列の土台 (帯の字あり / なし)
+# + めたんを小さめ・低め (上下の枠に字が入る)。加えて、組み替え用に背景だけ・立ち絵の透過 PNG・アイコン)
+KIT_ICONS = [
+    "fracture",
+    "jawbone",
+    "rib",
+    "exalt",
+    "essence__greater__Amulets_Essence_IncreasedLife",
+    "OmenofLight",
+    "rune__Astrid's Creativity",
+    "essence_breach",
+    "OmenofCatalysingExaltation",
+    "flux_lightning",
+    "flux_cold",
+]
+KIT_CHARS = [
+    ("zundamon", "happy", 1),
+    ("zundamon", "surprised", 2),
+    ("zundamon", "normal", 0),
+    ("metan", "normal", 0),
+    ("metan", "proud", 1),
+    ("metan", "surprised", 2),
+]
+
+
 def main() -> None:
-    out = ROOT / "output"
-    z = render_tachie("zundamon", "surprised", 2, 1000)  # type: ignore[arg-type]
-    for k, art in (("m", bust(metan_point(), 0.6)), ("z", bust(z, 0.62))):
-        im = with_char(P.panels(random.Random(20261209), W), art, 760, 760)
-        path = out / f"100tech_thumb_base_{k}.jpg"
-        im.filter(ImageFilter.SHARPEN).convert("RGB").save(path, quality=92)
-        print("ok", path)
+    kit = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "output" / "100tech-thumb-kit"
+    for d in ("chars", "icons"):
+        (kit / d).mkdir(parents=True, exist_ok=True)
+    for labels, tail in ((True, ""), (False, "_plain")):
+        P.LABELS = labels
+        bg = P.panels(random.Random(20261209), W)
+        bg.filter(ImageFilter.SHARPEN).convert("RGB").save(kit / f"bg{tail}.jpg", quality=92)
+        th = with_char(bg.copy(), bust(metan_point(), 0.6), 640, 560, 40)  # 683 と同じ置き方
+        th.filter(ImageFilter.SHARPEN).convert("RGB").save(
+            kit / f"thumb_base{tail}.jpg", quality=92
+        )
+    metan_point().save(kit / "chars" / "metan_point.png")
+    for who, emo, mouth in KIT_CHARS:
+        render_tachie(who, emo, mouth, 1400).save(kit / "chars" / f"{who}_{emo}.png")  # type: ignore[arg-type]
+    for k in KIT_ICONS:
+        for pat in SEARCH:
+            p = Path(str(pat).format(k=k))
+            if p.exists():
+                name = k.replace("'", "")
+                (kit / "icons" / f"{name}{p.suffix}").write_bytes(p.read_bytes())
+                break
+    print("ok", kit)
 
 
 if __name__ == "__main__":
