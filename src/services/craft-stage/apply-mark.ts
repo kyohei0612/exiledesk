@@ -65,7 +65,7 @@ export const isMark = (key: string): boolean => !!markOf(key);
 export const markKeys = (): string[] => (flag("mark100") ? Object.keys(MARKS).map(markKey) : []);
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);
-/** 素材の名前 (ja は currency-hover-ja.json に出たら marks-100.json に差す。今は英語の仮) */
+/** 素材の名前 (ja は marks-100.json。12-09 オーナーの許しでカナ、公式名が出たら差し替え) */
 export const markNameOf = (key: string): string => { const r = markOf(key); return r ? ((r.ja && tr(r.ja, "")) || key.slice(MARK_PREFIX.length)) : key; };
 /** 印が付いてまだ固定になっていない MOD (リフォージを待つ物) */
 export const pendingMarks = (item: StageItem): StageMod[] => allMods(item).filter((m) => m.mark && !m.fractured);
