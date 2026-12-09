@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.898",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "1.0 の新しい素材 (フォージマーク・血の小瓶) の動きを直しました。リフォージで印の MOD がランダムな MOD に変わって固定 (フラクチャー) になります。血の小瓶はアイテムレベル 65 以上の品に使え、モッドレベル 65 以上の MOD が付きます (専用の MOD は公開まで仮)。素材はアイテムに付けてから MOD を選ぶ流れにし、カードにゲームと同じ説明と「このステージでの動き」を出しました。カレンシーのカードの効果の文を水色にしました。",
+    "en": "Reworked the new 1.0 materials (Forgemarks and Bloodvials). Reforge now turns each marked modifier into a random modifier and fractures it. Bloodvials work on items of item level 65 or higher and grant modifiers of level 65 or higher (their exclusive modifiers are placeholders until launch). You now attach the material to the item before choosing modifiers, and the cards show the in-game description plus how it works here. Currency card effect text is now light blue."
+   }
+  ]
+ },
+ {
   "v": "0.1.897",
   "date": "2026-12-09",
   "items": [
@@ -812,42 +824,6 @@
     "area": "",
     "text": "シミュレーターの画面の言葉をそろえました (段 → ティア・ハズレ → 外れ・枠 → 箱)",
     "en": "Simulator: unified on-screen wording (tier, Miss, box)"
-   }
-  ]
- },
- {
-  "v": "0.1.858",
-  "date": "2026-12-02",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、骨 (冒涜) の手は ☑ を付けるか付けないかの 2 択になりました。☑ なしは未発現のまま次の手へ進み、そこに使う反響のお告げは「今は意味なし」と手の窓に出ます。発現させた時に骨が消した MOD が戻ってしまう所も直しました",
-    "en": "Simulator tree: a Desecrated step is now just checked or unchecked. Unchecked keeps the mod Unrevealed and moves on to the next step, and an Omen of Abyssal Echoes used there is marked \"no effect for now\" in the step window. Revealing no longer brings back mods the Desecration removed"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、☑ なしの骨の下で手を置けない箱に止まった時、決まりが変わった事とやり直しを止まりの札に出し、押すと要望の窓が開くようにしました",
-    "en": "Simulator tree: when a run stops at a box with no step below an unchecked Desecrated step, the stop tag now explains that the rules changed and how to redo it, and clicking it opens the feedback window"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、完成はクラフトの種類を問わず完成形を満たす箱で押せるようにし、完成を押した後は同じく完成形を満たす箱も自動で完成にします",
-    "en": "Simulator tree: Complete can now be pressed on any box whose item meets the goal, whatever the craft type, and after you press it, other boxes that meet the goal are completed automatically"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、手を置いた時の描き直しを軽くしました",
-    "en": "Simulator tree: redrawing after placing a step is lighter"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーで、最終チェックが通れば提出を押せるようにしました",
-    "en": "Daily: you can now submit as soon as Final Check passes"
    }
   ]
  }
