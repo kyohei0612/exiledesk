@@ -10,6 +10,7 @@
  */
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";
 import { familyBlocked, hasFamily } from "../../mods/mod-rules";
+import { BREACH_FAMILY } from "../../htc/omens";
 import { ESSENCE_KEYS } from "../../htc/essence-key-table";
 import { ABYSS_FAMILY, essenceTarget, essenceTierIndex as tierIndexOf, isInfiniteEssence, normalTierOf, pickInfinite } from "../apply-essence";
 import { makeStageMod, takenFamilies } from "../stage-core";
@@ -116,8 +117,8 @@ export function prepareEssence(data: PatchData, item: StageItem, key: string, rn
   const tier = t.mod.tiers[i];
   if (!tier) return null;
   // E-70a: 1.0.0 のブリーチのエッセンスは「品質の最大値 +20%」を固定 (フラクチャー) の MOD で付ける ("applies +20% to Maximum Quality as a Fractured Modifier")
-  const pk = parseKey(key);
-  const fractured = pk.type === "essence" && !!pk.breach;
+  // 鍵の形 (essence:breach・essence:perfect:<部位>/PerfectEssence_LocalMaximumQuality) によらず、付く MOD がブリーチの系統 (品質の最大値) なら固定
+  const fractured = hasFamily(t.mod, BREACH_FAMILY);
   const base: StageMod = { ...makeStageMod(t.mod, t.side, i, rng), ...normalTierOf(data, item, t.mod, tier), crafted: true, ...(fractured ? { fractured: true } : {}) };
   const mod = withNotable(base, rng);
   return { mod, side: t.side, clash: (it) => familyBlocked(t.mod, takenFamilies(data, it)) };

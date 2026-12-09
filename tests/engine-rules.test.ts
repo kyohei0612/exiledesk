@@ -61,7 +61,7 @@ describe("エンジンの決まり (設計図の番号)", () => {
     expect(checked).toBeGreaterThan(2000);
   });
 
-  it("E-31: 大いなる高貴のお告げは 2 つ付ける。空きが 1 つなら 1 つだけ、空きが無ければ打てない", () => {
+  it("E-31: 大いなる高貴のお告げは 2 つ付ける。2 つ付く空きが無い時 (空き 1 つ・0) は打てない (オーナー 12-06)", () => {
     const open = (it: StageItem): number => 6 - allMods(it).length;
     const two = rareRing((x) => open(x) === 2);
     let one = two;
@@ -73,10 +73,8 @@ describe("エンジンの決まり (設計図の番号)", () => {
       const r2 = A(two, "exalt", s, [OMEN_KEY.greater]);
       expect(r2.applied).toBe(true);
       expect(r2.added).toHaveLength(2);
-      const r1 = A(one, "exalt", s, [OMEN_KEY.greater]);
-      expect(r1.applied).toBe(true);
-      expect(r1.added).toHaveLength(1);
     }
+    expect(A(one, "exalt", 1, [OMEN_KEY.greater]).applied).toBe(false);
     expect(A(none, "exalt", 1, [OMEN_KEY.greater]).applied).toBe(false);
   });
 

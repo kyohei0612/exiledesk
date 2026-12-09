@@ -10,7 +10,8 @@ import type { StageItem } from "../src/services/craft-stage/types";
 
 const data = loadPatch();
 const A = (it: StageItem, k: string, s = 1): StageItem => { const r = applyCurrency(data, it, k, mulberry32(s), []); if (!r.applied) throw new Error(`${k}: ${r.reason}`); return r.item; };
-const rare = (base: string): StageItem => A(A(A(freshItem(data, base, 82), "transmute", 2), "regal", 3), "exalt", 4);
+// ジュエルにノーマル (白) は無い = 新品はマジック (MOD なし) から (E-18b)。変成でなく増強で 1 つ目
+const rare = (base: string): StageItem => A(A(A(freshItem(data, base, 82), "augment", 2), "regal", 3), "exalt", 4);
 
 describe("液化した感情", () => {
   it("ジュエルごとに使える物が違う", () => {
@@ -30,7 +31,7 @@ describe("液化した感情", () => {
     const again = applyCurrency(data, a.item, "emotion:Liquid Envy", mulberry32(6), []);
     expect(again.applied).toBe(false);
     expect(again.random).toBeFalsy();
-    expect(applyCurrency(data, A(freshItem(data, "Ruby", 82), "transmute", 1), "emotion:Liquid Envy", mulberry32(1), []).applied).toBe(false);
+    expect(applyCurrency(data, A(freshItem(data, "Ruby", 82), "augment", 1), "emotion:Liquid Envy", mulberry32(1), []).applied).toBe(false);
     expect(applyCurrency(data, r, "emotion:Ancient Liquid Envy", mulberry32(1), []).applied).toBe(false);
     expect(applyCurrency(data, rare("Time-Lost Ruby"), "emotion:Ancient Liquid Envy", mulberry32(1), []).applied).toBe(true);
   });
@@ -45,7 +46,7 @@ describe("液化した感情", () => {
     }
   });
   it("参考動画の流れ (サファイア 2/2 → 侮蔑 → 頭蓋骨 → 左の消去で侮蔑を外す → 高貴 → カオスはプレだけ → 獰猛はプレに当たってサフィの効果)", () => {
-    let base = A(A(freshItem(data, "Sapphire", 82), "transmute", 2), "regal", 3);
+    let base = A(A(freshItem(data, "Sapphire", 82), "augment", 2), "regal", 3);
     for (let i = 0; i < 6 && allMods(base).length < 4; i++) base = A(base, "exalt", 30 + i);
     expect([base.prefixes.length, base.suffixes.length]).toEqual([2, 2]);
     // 侮蔑の版は付けられる側から等しく (説明文に決め方が無いのでランダム、2026-10-16)。2/2 の満杯なら空くのは消えた側だけなので、その側の版で半々

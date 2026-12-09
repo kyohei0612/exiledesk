@@ -220,7 +220,8 @@ function addEssence(ctx: PartCtx, item: StageItem, a: AddEssence): StageApply {
     if (omen && !gone && !room(item, omen)) return skip(item, tr("お告げの側に外せる MOD も空きも無い", "No removable mod or open slot on the Omen's side"));
     const open = SIDES.filter((x) => room(item, x));
     const side: StageSide | undefined = !gone && omen ? omen : open[Math.min(open.length - 1, Math.floor(ctx.rng() * open.length))];
-    if (!side) return skip(item, tr("外せる MOD も空きも無い", "No removable mod or open slot"));
+    // 消した後に空きが無い = 上限を超えた側の MOD が消えた時 (E-25)。どれが消えたかで決まるので当たり所 (数え上げは不成立の枝)
+    if (!side) return (gone ? skipRandom : skip)(item, tr("外せる MOD も空きも無い", "No removable mod or open slot"));
     // 消した元の MOD の段のレベルを覚える (E-65。未発現の冒涜は 1 = 下限は実質なし、オーナー 11-06)
     const mark: StageMod = { ...e.mod, side, abyssMark: true, ...(gone ? { markFrom: gone.modLevel } : {}) };
     return { applied: true, item: withMod(item, mark), added: [mark], removed: [] };
