@@ -144,7 +144,8 @@ export function applyMark(data: PatchData, item: StageItem, key: string, rng: ()
     const plain: StageMod = { ...old };
     delete plain.mark;
     delete plain.markBy;
-    return { applied: true, item: replaced(item, old, plain), added: [], removed: [] };
+    // 印を外すのは費用 0 (オーナー 12-09「1 個で一旦選び放題」。素材の費用は次のリフォージまでに 1 回だけ)
+    return { applied: true, item: replaced(item, old, plain), added: [], removed: [], count: 0 };
   }
   const marked: StageMod = { ...old, mark: r.mark, markBy: key.slice(MARK_PREFIX.length) };
   if (rules.markApplyAt === "use") {
@@ -152,7 +153,9 @@ export function applyMark(data: PatchData, item: StageItem, key: string, rng: ()
     return f ? { applied: true, item: f.item, added: [f.added], removed: [old] } : skip(item, tr("この品に付く印の MOD が無い", "No mark modifier can roll on this item"));
   }
   if (pendingMarks(item).length >= rules.markMaxPerReforge) return skip(item, tr(`印は 1 回のリフォージの前に ${rules.markMaxPerReforge} つまで`, `Up to ${rules.markMaxPerReforge} marks before reforging`));
-  return { applied: true, item: replaced(item, old, marked), added: [], removed: [] };
+  // 同じ素材の印がもう待っているなら費用 0 (1 個目の時だけ素材 1 個。上限 3 つのまま。オーナー 12-09)
+  const paid = pendingMarks(item).some((m) => m.markBy === marked.markBy);
+  return { applied: true, item: replaced(item, old, marked), added: [], removed: [], ...(paid ? { count: 0 } : {}) };
 }
 
 /** リフォージの手が打てない理由 (null = 打てる) */
