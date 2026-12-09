@@ -21,7 +21,7 @@ const nameOf = (v: string): string => v.split("-").map((k) => tr(...(NAMES[k] ??
 <template>
   <div data-post-thumb-pick class="flex flex-col gap-2 text-[12px]">
     <p class="opacity-75">{{ tr("一覧の札に出る絵の背景を選べます。題はそのまま絵に入ります。後から直しても選び直せます。", "Pick the background of the card image in the post list. Your title is drawn on it. You can change it any time.") }}</p>
-    <div class="grid grid-cols-4 gap-2 max-md:grid-cols-2">
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">
       <button type="button" data-thumb-choice="auto" class="g-plain flex flex-col gap-1 rounded-md p-1 text-left hover:bg-white/5" :class="value === null ? 'ring-2 ring-amber-300' : 'ring-1 ring-white/10'" :aria-pressed="value === null" @click="emit('pick', null)">
         <PostThumb :id="id" :title="title" :tag="tag" :lang="lang" class="w-full rounded" />
         <span class="font-bold" :class="value === null ? 'text-amber-200' : ''">{{ tr("おまかせ", "Auto") }}</span>
