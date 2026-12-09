@@ -33,20 +33,27 @@ const ABSENT: Force[] = [AM("IncreasedMana", "T1", { fractured: true }), AM("Glo
 
 export const ADV_COURSES: TopicCourse[] = [
   {
-    id: "adv-fracture", level: 4, title: ["フラクチャーを 33% に", "Fracture at 33%"], base: "Vaal Greaves", itemLevel: 82, icon: "fracture",
-    learn: ["アビスのエッセンス → 骨で冒涜を足して、フラクチャーの候補を 4 つから 3 つに減らす", "Add a Desecration (Abyss essence → bone) so Fracture picks from 3 mods instead of 4"],
-    // 2026-10-18 オーナー「狙いたい MOD 1 に対して他 3 MOD 適当で、片方深淵エッセンスで冒涜で狙いが 33% へ」
+    id: "adv-fracture", level: 4, title: ["冒涜はフラクチャーに数えない", "Desecrated mods don't count for Fracture"], base: "Vaal Greaves", itemLevel: 82, icon: "fracture",
+    learn: ["フラクチャーは本物の MOD 4 つから。冒涜を足しても打てないので、高貴で 4 つ目を足して 1/4 で打つ", "Fracture needs 4 real mods. A Desecration doesn't count, so add a 4th with an Exalted Orb and Fracture at 1/4"],
+    // 1.0 で作り直し (E-42 の 1.0 の行: 数えるのはフラクチャーできる MOD だけ、当たりは 1/n)。0.4 の「冒涜で候補を 3 つに減らして 33%」は 1.0 では打てない。
+    // 2026-12-09 オーナー「チュートリアルは新バージョンに変えたらよろし」(案イ)。元は 2026-10-18 オーナー「狙いたい MOD 1 に対して他 3 MOD 適当で…」
     steps: [
-      { ...ALWAYS(H("ess:the Abyss:perfect", ["冒涜の MOD は固定されない", "Desecrated mods can't be Fractured"], [
-        ["本命は移動スピード。ほかの 3 つ (最大ライフ・火耐性・レアリティ) は何でも良い MOD", "The one you want is Movement Speed. The other 3 (Life, Fire Resistance, Rarity) don't matter"],
-        ["フラクチャーは 4 つのうちどれか 1 つを固定する。このままだと本命が固定されるのは 1/4 (25%)", "Fracture locks 1 of the 4 mods. As is, Movement Speed has a 1/4 (25%) chance"],
-        ["右側の結晶化のお告げを掛けたアビスのエッセンスで、サフィックスの 1 つを紋章に置き換える (本命のプレフィックスは消えない)", "Abyss essence with Omen of Dextral Crystallisation turns a suffix into the Mark (your prefix is safe)"],
-        ["骨で紋章を冒涜の MOD にする (発現はしなくて良い)。冒涜の MOD は未発現でも固定されないので、フラクチャーの候補は 3 つになる", "A bone turns the Mark into a Desecrated mod (no need to reveal). Desecrated mods can't be Fractured even unrevealed, so Fracture picks from 3"],
-        ["本命が固定される確率は 1/3 (33%) に上がる。このコースでは当たった例 (移動スピードが固定) を見せる", "Movement Speed now has a 1/3 (33%) chance. This course shows a hit (Movement Speed gets Fractured)"],
-      ], [])), omens: ["OmenofDextralCrystallisation"], startMods: [BT("MovementVelocity", "T2"), BT("IncreasedLife", "T4"), BT("FireResistance", "T3"), BT("ItemFoundRarityIncrease", "T2")],
+      { ...ALWAYS(H("desecrate", ["冒涜を足しても打てない", "A Desecration doesn't count"], [
+        ["本命は移動スピード。ほかの 2 つ (最大ライフ・火耐性) は何でも良い MOD", "The one you want is Movement Speed. The other 2 (Life, Fire Resistance) don't matter"],
+        ["骨で冒涜の MOD を足して、MOD を 4 つにする (発現はしなくて良い)", "Add a Desecrated mod with a bone, for 4 mods (no need to reveal)"],
+        ["フラクチャーは「フラクチャーできる MOD」が 4 つ以上いる。冒涜の MOD は未発現でも発現しても固定されないので、数に入らない", "Fracture needs at least 4 Fracturable mods. Desecrated mods can't be Fractured (revealed or not), so they don't count"],
+        ["打った後、棚のフラクチャーオーブが押せない (灰色) のを見てみる。普通 3 + 冒涜 1 では打てない", "Then look at the Fracturing Orb on the shelf: it's greyed out. 3 normal + 1 Desecrated isn't enough"],
+      ], [])), startMods: [BT("MovementVelocity", "T2"), BT("IncreasedLife", "T4"), BT("FireResistance", "T3")] },
+      // 次へで来たら手 1 のアイテムのまま (cont)。一覧から選んだ時だけ、同じ 3 つに骨を打って用意する
+      { ...H("exalt", ["高貴で 4 つ目 → フラクチャー (1/4)", "4th mod by Exalt → Fracture (1/4)"], [
+        ["高貴なオーブで本物の MOD を 1 つ足す。これでフラクチャーできる MOD が 4 つ (冒涜はそのまま残る)", "Add a real mod with an Exalted Orb. Now there are 4 Fracturable mods (the Desecration stays)"],
+        ["フラクチャーは、フラクチャーできる MOD から等しく 1 つを固定する。本命が固定されるのは 1/4 (25%)", "Fracture locks 1 of the Fracturable mods, all equally likely. Movement Speed: 1/4 (25%)"],
+        ["本物の MOD が増えるほど下がる (5 つなら 1/5)。冒涜の MOD はいくつあっても下げない", "More real mods lower it (5 → 1/5). Desecrated mods never lower it"],
+        ["このコースでは当たった例 (移動スピードが固定) を見せる", "This course shows a hit (Movement Speed gets Fractured)"],
+      ], ["desecrate"]), startMods: [BT("MovementVelocity", "T2"), BT("IncreasedLife", "T4"), BT("FireResistance", "T3")], cont: true,
       target: "Boots_str/MovementVelocity",
       // 発現はしないでフラクチャー (よくやるのは未発現のまま。2026-10-18 オーナー「発現は別にしなくてもいい、飛ばしてフラクチャー」)
-      chain: [S("desecrate", ["骨で冒涜", "Desecrate with a Bone"]), S("fracture", ["フラクチャー (1/3)", "Fracture (1/3)"])] },
+      chain: [S("fracture", ["フラクチャー (1/4)", "Fracture (1/4)"])] },
     ],
   },
   {

@@ -37,7 +37,7 @@
 
 <!-- 公開の表 から作る (node scripts/tut-rule-table.mjs)。手で書き換えない。正は src/services/tutorial/course-release.ts -->
 
-コース 12 本 (本番に出す 12 本・OK 待ち 0 本)。手元の dev (1440) は全部出す。
+コース 12 本 (本番に出す 11 本・OK 待ち 1 本)。手元の dev (1440) は全部出す。
 
 | コース (id) | 題 | 段 | 本番・1460・1461 | 1461 だけ (REVIEW) |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@
 | omens | お告げを学ぶ | 2 | 出す | — |
 | catalyst | カタリストと品質を学ぶ | 3 | 出す | — |
 | emotion | 液化した感情を学ぶ | 3 | 出す | — |
-| adv-fracture | フラクチャーを 33% に | 4 | 出す | — |
+| adv-fracture | 冒涜はフラクチャーに数えない | 4 | 出さない | 出す |
 | adv-essence-desecrate | 冒涜をエッセンスでやり直す | 4 | 出す | — |
 | adv-two-essences | サフィックスでエッセンス 2 つ | 4 | 出す | — |
 | adv-jewel-five | ジュエルの 5 MOD | 4 | 出す | — |
