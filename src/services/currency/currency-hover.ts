@@ -9,6 +9,7 @@
  */
 import { shallowRef } from "vue";
 import { lang, type Lang } from "../../i18n/lang";
+import { markHoverEntries } from "./currency-hover-marks";
 
 interface CurrencyHover {
   /** 日本語名 */
@@ -27,7 +28,8 @@ const loading: Partial<Record<Lang, Promise<void>>> = {};
 /** 今の言語の辞書を読み込む (英語の画面では currency-hover-en.json、2026-10-10 英語版) */
 export function loadCurrencyHover(l: Lang = lang.value): Promise<void> {
   loading[l] ??= (l === "en" ? import("../../i18n/currency-hover-en.json") : import("../../i18n/currency-hover-ja.json")).then((m) => {
-    dict[l].value = (m.default ?? m) as unknown as Record<string, CurrencyHover>;
+    // 1.0 の素材 6 品は表を作り直しても消えないよう別に組んで足す (currency-hover-marks.ts)
+    dict[l].value = { ...(m.default ?? m) as unknown as Record<string, CurrencyHover>, ...markHoverEntries(l) };
   });
   return loading[l]!;
 }
