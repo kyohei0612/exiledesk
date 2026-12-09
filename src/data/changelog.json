@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.896",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事: 書く画面の帯の「サムネ背景設定」から、サムネの背景を 66 通り (暗い 20・明るい 20・白 15・無地 11) の中から選べるようになりました",
+    "en": "Posts: the \"Thumbnail background\" button in the writing screen's header lets you pick from 66 backgrounds (20 dark, 20 light, 15 white, 11 plain)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "チュートリアル: クラフトのコースを PoE2 1.0 に合わせて直しました (グローブのコースを外し、ワンド・スピア・アミュレット・ブーツのコースは空のマジックから始まるように。エッセンス・お告げのコースの止まりも直しました)",
+    "en": "Tutorial: updated the crafting courses for PoE2 1.0 (removed the gloves course; the wand, spear, amulet and boots courses now start from an empty magic item; fixed the essence / omen course getting stuck)"
+   }
+  ]
+ },
+ {
   "v": "0.1.895",
   "date": "2026-12-09",
   "items": [
@@ -854,36 +872,6 @@
     "area": "",
     "text": "シミュレーターのレシピは、保存を押した時だけ保存されるようにしました。共有された URL のレシピを開いただけでは、自分のレシピの一覧に入りません。レシピに足した手を保存せずに離れると、次に開いた時は保存した時のレシピに戻ります",
     "en": "Simulator recipes are now saved only when you press Save. Opening a shared recipe URL no longer adds it to your recipe list. If you leave without saving, changes to a recipe are discarded and it reopens as last saved"
-   }
-  ]
- },
- {
-  "v": "0.1.856",
-  "date": "2026-12-02",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の見た目を整えました (案内の札・同じファミリーの MOD を 1 行ずつ・MOD の文の出し方・出やすさやティアの色枠)",
-    "en": "Polished the mod list: hint badge, one line per same-family mod, mod text laid out like poe2db, and colored badges for weight/tier"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、外れの MOD も名前のまま (オレンジ) 出し、同じ系統の MOD も「残したい」に選べるようにしました",
-    "en": "In the simulator tree, off-target mods keep their names (in orange), and mods of the same family can now be chosen as \"keep\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、「打てない」の箱を、ハズレの MOD を付けた手の箱の横に出すようにしました",
-    "en": "In the simulator tree, the \"can't apply\" box now sits beside the step that added the unwanted mod"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "スマートフォンのシミュレーターの木の画面でも、ページ全体をピンチで拡大できるようにしました",
-    "en": "Page pinch-zoom now also works on the simulator tree screen on phones"
    }
   ]
  }

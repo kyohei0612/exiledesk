@@ -1,4 +1,8 @@
 {
+  "0.1.896": [
+    "Posts: the \"Thumbnail background\" button in the writing screen's header lets you pick from 66 backgrounds (20 dark, 20 light, 15 white, 11 plain)",
+    "Tutorial: updated the crafting courses for PoE2 1.0 (removed the gloves course; the wand, spear, amulet and boots courses now start from an empty magic item; fixed the essence / omen course getting stuck)"
+  ],
   "0.1.895": [
     "Posts: article cards in the list and the \"New posts\" column next to the crafting desk now show a thumbnail generated from the title",
     "Posts: when writing, you can pick the thumbnail background from 20 styles (or leave it on automatic)"
