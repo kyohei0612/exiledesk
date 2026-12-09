@@ -3,10 +3,10 @@
  * 打たずに配置の木 (tree-frame の代表の品と枝) を 1 回辿って、精査の人が通らなかった所も箱ごとに出す: 行き先の無い結果・代表の品で打てない手・完成の箱の代表が完成の条件に届かない。
  * 輪・完成に着かない道は精査の 2) (矢印を逆に辿る) がもう見ている。11-11 から最終チェックは人を回さずこれと精査の形の見方だけ (end A11 ②)。前の 30 人を残していた間の書き置き: 精査で確かめられない物 (行き先の無い結果・完成の条件) は合格を止めない知らせ (frameMiss・frameDone) だった。12-03 から frameMiss も未設定に数え合格を止める (sim-rules-end A8 ⚠3 決)
  */
-import { mulberry32, type PatchData } from "../../craft-stage/engine";
+import { allMods, mulberry32, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { frameOfDoc } from "./tree-frame"; import { runeSkip } from "./tree-rune-held";
 import { handProblem, playHand } from "./tree-sample";
-import { sureFracWhy, sureFracWhyText } from "./tree-sure-frac";
+import { fracHand, sureFracWhy, sureFracWhyText } from "./tree-sure-frac";
 import type { TreeDoc } from "./tree-model";
 import { tr } from "../../../i18n/lang";
 import { outWords } from "./tree-out-words";
@@ -23,12 +23,17 @@ export function cantHandOf(data: PatchData, doc: TreeDoc, id: string): string | 
   const b = doc.boxes[id], f = b?.hand ? frameOfDoc(data, doc).frames.get(id) : undefined;
   if (!b?.hand || !f || f.note || runeSkip(data, f.item, b.hand.currency)) return null; // もう刺さったルーンの手は素通り (box D7、tree-rune-held)
   const why = handProblem(data, f.item, b.hand);
-  if (why && !playHand(data, f.item, { ...b.hand, repeat: null }, mulberry32(1)).applied) return why;
+  if (why && !playHand(data, f.item, { ...b.hand, repeat: null }, mulberry32(1)).applied) return fracHand(b.hand) && wallLeft(f.item) ? `${why} ${WALL_100()}` : why;
   // デイリーの確定フラクチャーが置けない品 (選んだ MOD が無い・冒涜で付いた) に残っている手 = 直す前に置いた木を開いた時 (S-43a)
   const sf = sureFracWhy(data, doc, f.item, b.hand);
   return sf ? sureFracWhyText(sf) : null;
 }
 
+
+/** (hand H10c) 冒涜・未発現の MOD (骨の壁) を持つ品 = 0.4 の骨の壁のフラクチャーの形。1.0 は壁を 4 つに数えない (E-42) */
+const wallLeft = (it: StageItem): boolean => allMods(it).some((m) => !!m.desecrated || !!m.unrevealed);
+/** 骨の壁の木のフラクチャーで止まる箱の直し方 (1.0、木は書き換えない。オーナー 12-09「決まってる奴は変えておkパッチに合わせようか」) */
+const WALL_100 = (): string => tr("→ 1.0 では骨の壁 (冒涜・未発現の MOD) は 4 つに数えない。壁の骨の手を高貴のオーブに替えて組み直すと打てる", "→ In 1.0, Desecrated and Unrevealed mods (bone walls) don't count toward the 4. Replace the bone with an Exalted Orb and rebuild");
 
 export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
   const fr = frameOfDoc(data, doc), out: FrameIssue[] = [];

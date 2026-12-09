@@ -210,7 +210,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-59 | 前の版の骨の手を開いた時 | → sim-rules-box H7 |
 | S-205 | 完成形は指標・品質は % で分けない | → sim-rules-box D5・sim-rules-box H9 |
 | S-60 | 箱の中身 = 箱に描いている物 | → sim-rules-box A0・sim-rules-box C1・sim-rules-box D1・sim-rules-box D4 |
-| S-60b | ソケットは枠に入れる、ルーンはルーンの手の箱だけ (S-60g3)、品質はブリー | → sim-rules-box D5・sim-rules-box D6・sim-rules-box D8 |
+| S-60b | ソケットは枠に入れる、ルーンはルーンの手の箱だけ (S-60g3)、品質は見ない (1.0 でブリーチの例外をやめた) | → sim-rules-box D5・sim-rules-box D8 |
 | S-60d | 「1 品 1 つ」の手の箱へは、その種類の外れの数も合わせる | → sim-rules-box D9・sim-rules-box D10 |
 | S-60e | 中身の比べ = 狙いの組 + 側ごとの外れの数 + 未発現の数 | → sim-rules-box C9・sim-rules-box D1・sim-rules-box D2・sim-rules-box D7 ほか |
 | S-60e2 | 枝も外れの付き方で分ける | → sim-rules-box E3・sim-rules-box E4 |

@@ -23,7 +23,7 @@ import { bothOf, boxAims, fractureMarks, keepCut, type Aim, type Hand, type Tree
 import { goneOf, gotOf, isLightAnnul, keptAimsOf } from "./tree-keep"; import { keepAtBox, keepHeld } from "./tree-keep-held";
 import { ODD_OUTS, oddAimsOf } from "./tree-odd";
 import { essenceModsOf, midAims, onceHeld, placedAims } from "./tree-veil"; import { namedSourcesOf } from "./tree-family-mark"; // ネームドの元の札の 1 本 (S-33n9)
-import { fixedCarryOn, fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux"; import { breachQualityFits } from "./tree-breach-q";
+import { fixedCarryOn, fluxAimed, fluxOn } from "./tree-flux"; import { goalFluxAims, judgeGoals } from "./tree-goal-flux";
 import { frameKeyOf, frameOfDoc, type Frame } from "./tree-frame";
 import { treeOrder } from "./tree-order";
 import { holdsLowTier, isLowTierBox, lowTierAimOf } from "./tree-low-tier";
@@ -368,7 +368,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
   const fr = frameOfDoc(data, doc);
   /** 人の中身の鍵 (品質の % を抜く) */
   const own = frameKeyOf;
-  const frameAt = (id: string): Frame | null => { const f = fr.frames.get(id); return f && !f.note ? f : null; }, bq = (it: StageItem | undefined, to: string): boolean => breachQualityFits(doc, to, it, frameAt(to)?.item);
+  const frameAt = (id: string): Frame | null => { const f = fr.frames.get(id); return f && !f.note ? f : null; };
   /** 代表の品の ☑ */
   const aimedAt = (id: string): ReadonlySet<string> => frameAt(id)?.aimed ?? new Set();
   /**
@@ -444,7 +444,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       // 中身の鍵は低い段の A を外れ 1 つと数えるので同じに見えるが、低ティアの人は以後 A が付かない。人の行き先 (fitsItem) は変えない (11-16 オーナー「両方Ａで」)
       // (S-33e2 ⑧) 「<エッセンス> が打てない」の箱 (S-33e2、鍵 ec:) も同じ: 中身の鍵は同じ系統の外れ 1 つを外れ 1 つと数えるので、人が手を置いたその箱 (消去など) が普通の箱と同じ枠に見え、エッセンスの手の箱 (理想手) が ↩ に畳まれて下ごと消えた (要望 12-01 14:34Z)
       if (ecOf(from) !== ecOf(to)) return false;
-      if (ltOf(from) !== ltOf(to) || !bq(frameAt(from)?.item, to)) return false; // ブリーチの手の箱へは品質が上限を超えているかも見る (S-60b のブリーチの例外)
+      if (ltOf(from) !== ltOf(to)) return false;
       const lf = lvOf(from), lt = lvOf(to);
       if (lf !== lt) {
         // 削減の手前の枠 (l:) を持たない箱 (削減を打った後など) は中身 (名前の印は ☑ どおり) が同じなら枠へ戻る (S-65c ⑩、11-10 オーナー「おｋ」。前は札で比べ、中身が全部同じでも枠に戻れず
@@ -471,18 +471,18 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     },
     fitsItem(item, aimed, to) {
       const m = craftRoom(item), b = setFor(to, to, m);
-      return (!b || b.has(keyFor(to, own(contentOf(data, doc, item, aimed)), m))) && lvFits(item, aimed, to) && bq(item, to) && ecFits(item, to);
+      return (!b || b.has(keyFor(to, own(contentOf(data, doc, item, aimed)), m))) && lvFits(item, aimed, to) && ecFits(item, to);
     },
     fitsLost(item, aimed, to) {
       const m = craftRoom(item), b = setFor(to, to, m);
-      if (!lvFits(item, aimed, to) || !bq(item, to)) return false;
+      if (!lvFits(item, aimed, to)) return false;
       if (!b) return true;
       const k = aimCount(keyFor(to, own(contentOf(data, doc, item, aimed)), m));
       return [...b].some((x) => aimCount(x) === k);
     },
     boxesOf(item, aimed, ok) {
       const k = own(contentOf(data, doc, item, aimed)), m = craftRoom(item);
-      return targets().filter((id) => !!setFor(id, id, m)?.has(keyFor(id, k, m)) && lvFits(item, aimed, id) && bq(item, id) && ecFits(item, id) && (!ok || ok(id)));
+      return targets().filter((id) => !!setFor(id, id, m)?.has(keyFor(id, k, m)) && lvFits(item, aimed, id) && ecFits(item, id) && (!ok || ok(id)));
     },
     openOf(item, aimed) {
       const k = own(contentOf(data, doc, item, aimed)), m = craftRoom(item);
