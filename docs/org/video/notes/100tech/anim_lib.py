@@ -160,8 +160,8 @@ const _lines=b=>{const out=[];let bot=null,cur='';
    cur+=t[i]}}
  if(cur)out.push(cur);return out};
 const _bad=(b,ls)=>{const br=b.querySelectorAll('br').length;
- if(ls.length>br+1)return '意図しない折り返し';
- if(ls.length>1&&ls.some(l=>l.length<=2))return '1〜2 字だけの行';return ''};
+ if(ls.length<=br+1)return ''; // <br> どおりの行は、短くてもわざと (「道 1」など)
+ return ls.some(l=>l.length<=2)?'1〜2 字だけの行':'意図しない折り返し'};
 const _blocks=()=>{const s=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){if(!n.textContent.trim()||n.parentElement.tagName==='SCRIPT')continue;const b=_blk(n);if(b&&b!==document.body)s.add(b)}return [...s]};
 const _flat=f=>{const tf=[];document.querySelectorAll('[style*="transform"]').forEach(e=>{tf.push([e,e.style.transform]);e.style.transform='none'});
@@ -197,14 +197,15 @@ document.querySelectorAll('[data-fx]').forEach(e=>{
  if(fx==='break'){ // 震えて薄く消える (赤い破片は出さない。オーナー 12-08「変な赤矢印」)
   A(e,[{transform:'translateX(0)',opacity:1},{transform:'translateX(-12px)',offset:.15},{transform:'translateX(12px)',offset:.3},{transform:'translateX(-8px)',offset:.45},
    {transform:'translateX(8px)',opacity:1,offset:.6},{transform:'translateX(0)',opacity:0,offset:1}],t,0.9,'linear','forwards');
- } else if(fx==='shake'){
+ } else if(fx==='shake'){ // 揺れて出る (揺れだけだと出る前から見えてしまう → 先に薄く出す)
+  A(e,[{opacity:0},{opacity:1}],t,0.2,'ease-out');
   A(e,[{transform:'translateX(0)'},{transform:'translateX(-12px)',offset:.2},{transform:'translateX(12px)',offset:.4},{transform:'translateX(-8px)',offset:.6},{transform:'translateX(0)'}],t,0.5,'linear','none');
  } else {
   A(e,FX[fx],t,d,fx==='fade'||fx==='wipe'?'ease-out':(['pop','down','zoom','spin'].includes(fx)?POP:OUT));
  }
  if(e.dataset.pulse!==undefined)A(e,[{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],t+d,1.4,'ease-in-out','none').effect.updateTiming({iterations:Infinity});
  if(e.dataset.ol!==undefined||e.dataset.to!==undefined){const to=e.dataset.to!==undefined?+e.dataset.to:(STARTS[+e.dataset.ol]+(+e.dataset.oo||0)*SC[+e.dataset.ol]);
-  A(e,[{opacity:1},{opacity:0,transform:'translateX(-70px)'}],to,0.4,OUT,'forwards');}
+  A(e,e.closest('.slot')?[{opacity:1},{opacity:0}]:[{opacity:1},{opacity:0,transform:'translateX(-70px)'}],to,0.4,OUT,'forwards');} // 行の入れ替え (.slot) は横に滑らせない (カードの外に字の影が出る)
 });
 window.seek=(t)=>document.getAnimations().forEach(a=>{a.currentTime=t*1000});
 """

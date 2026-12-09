@@ -141,7 +141,7 @@ S1_ALT = S("1-04-alt", "1.0 での代わり = <em>高貴なオーブ</em>で 4 �
     plq("代わり", 1560, 330, L=1, o=w(1, "ちゃんと打てる", 0.1), fx="right", out_L=2),
     bar("今", 3, 520, "#5fd068", L=2, o=w(2, "3 回", -0.3), out_L=3, out_o=w(3, "覚えた", -0.6)),
     bar("1.0", 4, 640, "#e0503a", L=2, o=w(2, "4 回", -0.3), out_L=3, out_o=w(3, "覚えた", -0.6)),
-    P('<div class=plq style="font-size:60px;line-height:1.6;text-align:center;padding:30px 50px">骨の壁 <b style="font-size:1.2em">✕</b><br>'
+    P('<div class=plq style="font-size:60px;line-height:1.6;text-align:center;padding:30px 50px"><span data-term="P5">骨の壁</span> <b style="font-size:1.2em">✕</b><br>'
       '代わり: 高貴なオーブで 4 つ目 <span style="color:#ffd36b">(1/4)</span></div>', 360, 330, 1200,
       L=3, o=w(3, "覚えた", 0.1), fx="zoom", se="plaque")])
 

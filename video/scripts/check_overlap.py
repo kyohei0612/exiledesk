@@ -3,9 +3,10 @@
 絵を撮るのと同じ HTML (anim_lib.slide_html) を Chrome で開き、0.2 秒ごとに止めて、
 見えている部品ごとの「中身の箱」(字の行・アイコン・背景や枠のある箱) を取り、別の部品の箱と重なったら一覧に出す。
 動きの途中も見る (出てくる途中・消える途中も、不透明度 0.15 を超えていれば数える)。
-- 字幕の帯 (y 880 より下) と左下の顔 (x 340 まで・y 840 より下) に入る部品も出す。
+- 画面の枠 (端から 40px) にかかる部品、字幕の帯 (y 880 より下) と左下の顔 (x 340 まで・y 840 より下) に入る部品も出す。
 - わざと重ねる部品は P(..., ok="訳") の印 (data-ok) で外す (光る枠・薄める幕・打ち消し線・アイコンに打つ ✕ など)。
 - 箱は MARGIN px 広げて比べる (枠の光や影でくっついて見える物も拾う)。
+- 名前のずれ: data-term="鍵" の付いた名前 (小ネタの名前など) が、全部の章で鍵ごとに同じ字か。
 - 改行: 字の塊ごとに、<br> の無い所での折り返しと 1〜2 字だけの行 (泣き別れ) を出す (絵の側で字を小さくしても直らなかった物)。
 
 使い方 (video/.venv/Scripts/python.exe -I で):
@@ -17,6 +18,7 @@
 from __future__ import annotations
 
 import importlib
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,8 @@ STEP = 0.2  # 止める間隔 (秒)
 MARGIN = 8  # 箱を広げる幅 (px)
 VIS = 0.15  # これより薄い物は数えない
 SUB_Y, FACE_X, FACE_Y = 880, 340, 840  # 字幕の帯と左下の顔 (anim_lib の決まり)
+EDGE = 40  # 画面の枠 (inset 22px + 縁) より内に収める
+EDGE_REST = 3  # 端にかかったまま 3 コマ (0.6 秒) 以上いたら出す
 
 # 部品ごとの中身の箱: [x1, y1, x2, y2, 種類 (t 字 / i アイコン / b 箱)]
 _JS = r"""
@@ -83,6 +87,11 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
         parts = page.evaluate(_JS)
         for p in parts:
             for b in p["boxes"]:
+                if b[2] - b[0] < 1600 and (
+                    b[0] < EDGE or b[1] < EDGE or b[2] > 1920 - EDGE
+                ):  # 画面いっぱいの背景は外す
+                    found.setdefault((p["name"], "画面の端 (枠)", "端"), []).append(t)
+                    break
                 if b[3] > SUB_Y or (b[0] < FACE_X and b[3] > FACE_Y):
                     found.setdefault((p["name"], "字幕・顔の場所", "帯"), []).append(t)
                     break
@@ -100,6 +109,24 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
     return out + [
         f"| {sl.id} | {ts[0]:.1f}〜{ts[-1]:.1f} 秒 | {k} | {a} | {b} |"
         for (a, b, k), ts in sorted(found.items(), key=lambda kv: kv[1][0])
+        if k != "端" or len(ts) >= EDGE_REST  # 出入りの動きの途中 (1〜2 コマ) は数えない
+    ]
+
+
+_TERM = re.compile(r'data-term="([^"]+)">([^<]*)<')
+
+
+def terms(slides: list[Any], html: Any) -> list[str]:
+    """名前のずれ (ブラック 12-09「章をまたいで小ネタの名前が同じか」): 全部の絵の data-term="鍵" の字が鍵ごとに 1 つか。
+    頭で絞っても全部の章を見る (ずれは章をまたいで起きる)。"""
+    seen: dict[str, dict[str, list[str]]] = {}
+    for sl in slides:
+        for key, text in _TERM.findall(html(sl)):
+            seen.setdefault(key, {}).setdefault(text, []).append(sl.id)
+    return [
+        f"| {'・'.join(sorted({i for ids in v.values() for i in ids}))[:60]} | - | 名前のずれ {k} | {' ⇄ '.join(v)} | |"
+        for k, v in seen.items()
+        if len(v) > 1
     ]
 
 
@@ -119,8 +146,8 @@ def main() -> int:
     for n in range(10):
         if (here / f"slides_{n}.py").exists():
             slides += importlib.import_module(f"slides_{n}").SLIDES
+    rows: list[str] = terms(slides, slide_html)
     slides = [s for s in slides if not pre or any(s.id.startswith(p) for p in pre)]
-    rows: list[str] = []
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")
         for sl in slides:  # 絵ごとに新しいページ (前の絵の動きが残らないよう)

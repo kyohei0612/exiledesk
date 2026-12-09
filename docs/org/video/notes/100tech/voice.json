@@ -397,5 +397,236 @@
    "sec": 5.227,
    "spoken": "こネタ自体は使えるけど、ソケットを1つ使い続けるのだ。だからさんかくなのだ。"
   }
+ ],
+ "3-01-door": [
+  {
+   "wav": "cache/voice/metan_224e9fbf49dc4e4a7865.wav",
+   "sec": 3.883,
+   "spoken": "次はブリーチのエッセンス。ここから1.0で変わる所が増えるわ。"
+  }
+ ],
+ "3-02-q40": [
+  {
+   "wav": "cache/voice/metan_a23ba9131c6a1cfbbb81.wav",
+   "sec": 5.803,
+   "spoken": "ブリーチのエッセンスを指輪やアミュレットに使うと、「ひんしつのさいだいちプラス20%」が付くの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_679a849cd3f89325f649.wav",
+   "sec": 2.187,
+   "spoken": "品質を40%まで上げられるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_67b7ee5ff8ca164f480e.wav",
+   "sec": 7.776,
+   "spoken": "これがしょくばいの、こうきのおつげと相性がいいの。このおつげは、カタリストの品質を全部使って、対応するモッドを出やすくするわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_74d40a8902a18108467b.wav",
+   "sec": 2.347,
+   "spoken": "品質が多いほど、当たりやすいのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_3209e0ac175951d142bd.wav",
+   "sec": 6.261,
+   "spoken": "だから品質の上限が20%の指輪にブリーチのエッセンスを使って、40%にしてから狙っていたの。"
+  }
+ ],
+ "3-03-v10a": [
+  {
+   "wav": "cache/voice/metan_93526368f0a6869b0df6.wav",
+   "sec": 6.656,
+   "spoken": "でも1.0では、ブリーチのエッセンスで付くモッドが、フラクチャーのモッド、つまり固定のモッドとして付くようになるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fc7ef5ecddf790a705ac.wav",
+   "sec": 2.304,
+   "spoken": "固定なら、消えなくて安心なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_9f1d916fe2d5dac74e02.wav",
+   "sec": 7.893,
+   "spoken": "消えないのはいいところ。でも枠を1つずっと使うし、固定はアイテムに1つまでだから、その指輪にはもうフラクチャーオーブが使えないわ。"
+  }
+ ],
+ "3-04-keep": [
+  {
+   "wav": "cache/voice/metan_4a6a27dda0c4f5cbb8fb.wav",
+   "sec": 3.157,
+   "spoken": "その「消えない」が効いてくるのが、次のこネタ。"
+  },
+  {
+   "wav": "cache/voice/metan_370a390cd042ab86d580.wav",
+   "sec": 5.195,
+   "spoken": "今は、品質を上げた後にブリーチのエッセンスのモッドを消しても、品質はそのまま残るの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e93931fee9429bfd6233.wav",
+   "sec": 3.296,
+   "spoken": "上限が下がっても、もう入った品質は減らないのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_ba376685664cbe8f7e94.wav",
+   "sec": 3.541,
+   "spoken": "だから空いた枠を、最後のモッドまで別の狙いに使えたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7fc591af4d8288fce746.wav",
+   "sec": 2.336,
+   "spoken": "品質もモッドも、両方おいしいのだ。"
+  }
+ ],
+ "3-05-v10b": [
+  {
+   "wav": "cache/voice/metan_fbcfd73b07a9f33b8640.wav",
+   "sec": 6.059,
+   "spoken": "でも1.0では、ブリーチのエッセンスのモッドは固定。さくげんのおつげでも、カオスオーブでも消せないわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_954075a7aae61cc63e86.wav",
+   "sec": 2.848,
+   "spoken": "枠があかないのだ…。このこネタはばつなのだ。"
+  }
+ ],
+ "3-06-zen": [
+  {
+   "wav": "cache/voice/metan_a78f7b6ea3031f7f5e4b.wav",
+   "sec": 6.251,
+   "spoken": "最後は、さっきのおきいしとしょくばいの、こうきのおつげを組み合わせるこネタよ。アミュレットと指輪で使えるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_9d11fa7a590ef9e6ac50.wav",
+   "sec": 3.776,
+   "spoken": "狙いは全元素耐性。まずぼうとくで火の耐性を置いておくの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24f26e0645d958136494.wav",
+   "sec": 2.411,
+   "spoken": "火の耐性が欲しいわけじゃないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_43f8cad45b4312538445.wav",
+   "sec": 8.875,
+   "spoken": "おきいしよ。同じ系統は1つまでだから、もう火の耐性は付かない。そこでゾフのカタリストで火の品質を上げて、しょくばいの、こうきのおつげを使うと…"
+  },
+  {
+   "wav": "cache/voice/metan_65dc06b3117469e8dc81.wav",
+   "sec": 4.352,
+   "spoken": "火のモッドの中から火の耐性が抜けるから、全元素耐性が出やすくなるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d84efe0431f0ebca4b25.wav",
+   "sec": 2.613,
+   "spoken": "おきいしで、外れを先に塞いでおくのだ！"
+  }
+ ],
+ "3-07-v10c": [
+  {
+   "wav": "cache/voice/metan_b79040f4ee41ee321874.wav",
+   "sec": 7.541,
+   "spoken": "ぼうとくとカタリストは1.0でも同じ。ただ、品質を上げるのにブリーチのエッセンスを使っていると、さっきと同じ癖が出るわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_00cde1a20c9802eb000e.wav",
+   "sec": 6.976,
+   "spoken": "ブリーチのエッセンスは、品質を上げるのには使えるけど、消して枠を空けるのはもう無理なのだ。覚えたのだ！"
+  }
+ ],
+ "4-01-door": [
+  {
+   "wav": "cache/voice/metan_31bb34fe93e0eb1ef196.wav",
+   "sec": 3.936,
+   "spoken": "次はフラックス。耐性のモッドを別の属性に変えるカレンシーよ。"
+  }
+ ],
+ "4-02-now": [
+  {
+   "wav": "cache/voice/metan_e6feb069aec9fa6edb9d.wav",
+   "sec": 4.491,
+   "spoken": "今のフラックスは、付いている耐性を全部まとめて、その属性に変えるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a7530f67d70aface3bf4.wav",
+   "sec": 4.533,
+   "spoken": "だから耐性が欲しい時は、火でも冷気でも雷でも当たりにしていたのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_0f24f719911791a0b6a7.wav",
+   "sec": 6.933,
+   "spoken": "そう。最後にフラックスで、欲しい属性にまとめればよかったのよ。同じ属性の耐性が2つ並んでもよかったの。"
+  }
+ ],
+ "4-03-v10": [
+  {
+   "wav": "cache/voice/metan_f5972ffda69b87b8ecb8.wav",
+   "sec": 6.613,
+   "spoken": "でも1.0では、フラックスが変えるのはランダムなモッド1つだけ。しかも同じ種類のモッドを2つは作れなくなるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_cf1007fda0c10ab4382a.wav",
+   "sec": 3.979,
+   "spoken": "まとめて変えられないし、冷気耐性を2つにもできないのだ…。"
+  },
+  {
+   "wav": "cache/voice/metan_0df44a681dc70262b379.wav",
+   "sec": 3.552,
+   "spoken": "細かい選ばれ方は、実装されたら色々試してみる予定よ。"
+  }
+ ],
+ "4-04-alt": [
+  {
+   "wav": "cache/voice/metan_ac73525ece56e89e843e.wav",
+   "sec": 6.837,
+   "spoken": "1.0では、欲しい属性の耐性を最初から狙うのが基本になりそうね。向け直せるのは1つだけと思っておいて。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dafd9dd30ca01f59b724.wav",
+   "sec": 2.187,
+   "spoken": "どれでも当たり作戦はばつなのだ。"
+  }
+ ],
+ "5-01-table": [
+  {
+   "wav": "cache/voice/metan_c405763f3a4b3d29ba89.wav",
+   "sec": 1.28,
+   "spoken": "最後にまとめるわね。"
+  },
+  {
+   "wav": "cache/voice/metan_c6e9d008a6571e1b4a12.wav",
+   "sec": 8.075,
+   "spoken": "そのまま使えるのは、おきいし、やり直しの道を選ぶ、ふざいのアミュレットの3つ。ぼうとくとエッセンスのこネタは1.0でも強いわ。"
+  },
+  {
+   "wav": "cache/voice/metan_4c8c4686a2eebb28ade2.wav",
+   "sec": 12.523,
+   "spoken": "癖が出るのは、アストリッドの創造性、ブリーチのエッセンスで品質を上げる、おきいしとしょくばいの、こうきのおつげで全耐性。アストリッドの創造性は外せなくなって、ブリーチのエッセンスのモッドは消えなくなるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_76afc6e382b91dfafa23.wav",
+   "sec": 6.251,
+   "spoken": "使えなくなるのは、ほねのかべ、ブリーチのエッセンスのモッドを消して枠を空ける、フラックスでまとめるの3つ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b25fa8f5f45a6d04e081.wav",
+   "sec": 6.464,
+   "spoken": "ほねのかべはこうきなオーブで4つ目、フラックスは欲しい属性を直接。代わりもちゃんと覚えたのだ！"
+  }
+ ],
+ "5-02-end": [
+  {
+   "wav": "cache/voice/metan_b8d5686b671fbd1c9c58.wav",
+   "sec": 5.163,
+   "spoken": "1.0でもこネタの考え方は使えるから、新しい決まりに合わせて工夫していきましょう。"
+  },
+  {
+   "wav": "cache/voice/metan_e9c5f0a468ed8e0c96ad.wav",
+   "sec": 4.245,
+   "spoken": "この動画が役に立ったら、高評価とチャンネル登録をしてくれると嬉しいわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0defbe58992590928179.wav",
+   "sec": 1.056,
+   "spoken": "よろしくなのだ！"
+  }
  ]
 }

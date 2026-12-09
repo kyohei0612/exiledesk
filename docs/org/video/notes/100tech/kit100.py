@@ -18,6 +18,15 @@ WHO = {"ず": "z", "め": "m"}
 _ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*(ず|め)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|\s*$")
 
 
+# 小ネタの名前 (章をまたいで同じ名前。T() で書くと data-term が付き、check_overlap.py が名前のずれを見張る)
+TECH = {"P4": "置き石", "P1": "やり直しの道を選ぶ", "P3": "不在のアミュレット", "P2": "アストリッドの創造性", "P7": "ブリーチで品質を上げる",
+        "P9": "置き石と触媒で全耐性", "P5": "骨の壁", "P6": "ブリーチを消して枠を空ける", "P8": "フラックスでまとめる"}
+
+
+def T(key: str) -> str:
+    return f'<span data-term="{key}">{TECH[key]}</span>'
+
+
 def script(name: str) -> dict[int, tuple[str, str, str]]:
     """script-ch*.md の表 → {行の番号: (話す人 z/m, 台詞, 絵の指示)}。"""
     out = {}
@@ -25,6 +34,16 @@ def script(name: str) -> dict[int, tuple[str, str, str]]:
         m = _ROW.match(ln)
         if m:
             out[int(m.group(1))] = (WHO[m.group(2)], m.group(3), m.group(4))
+    return out
+
+
+def script_rows(name: str) -> list[tuple[str, str, str]]:
+    """表の行を上から順に (章 4・5 のように 1 つの紙に表が 2 つあって番号が重なる時)。"""
+    out = []
+    for ln in (HERE / name).read_text(encoding="utf-8").splitlines():
+        m = _ROW.match(ln)
+        if m:
+            out.append((WHO[m.group(2)], m.group(3), m.group(4)))
     return out
 
 
@@ -84,8 +103,8 @@ def stamp(text: str, x: int, y: int, size: int = 50, **kw) -> str:
 
 
 def v10(x: int, y: int, **kw) -> str:
-    """「1.0」の札 (上から降りる)。"""
-    kw.setdefault("fx", "down")
+    """「1.0」の札。"""
+    kw.setdefault("fx", "pop")  # 上から降ろすと途中で周りの字を横切る (重なりの見張り)
     return P('<div class=serif style="font-size:56px;font-weight:900;color:#fff;background:#c0392b;padding:0 30px;border:4px solid #ffd777;'
              'box-shadow:0 0 30px #e0503a">1.0</div>', x, y, **kw)
 

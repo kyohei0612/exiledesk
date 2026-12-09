@@ -5,7 +5,7 @@
 
 from anim_kit import lock
 from anim_lib import Slide, at_word
-from kit100 import CW, CX, RX, P, chdoor, glow, ic, kcard, mod, row_y, script, slash, srow, stamp, tag, v10, blink
+from kit100 import CW, CX, RX, P, T, chdoor, glow, ic, kcard, mod, row_y, script, slash, srow, stamp, tag, v10, blink
 
 CH = "② 冒涜のやり直し"
 GREEN = "#2e8b57"
@@ -60,9 +60,9 @@ S2_OKI = S("2-02-oki", "置き石 = 骨で枠を先に埋める", 2, 7, lambda w
     ic(JAW, 150, RX + 420, 260, L=3, o=w(3, "骨で", -0.3), fx="pop"),
     tag("系統なし", CX + CW + 30, row_y(Y1, 3) + 14, bg="#c77dff", L=3, o=w(3, "決まっていない", -0.2), fx="pop"),
     big("中身が無いから<br><b>系統がぶつからない</b>", RX, 470, size=48, L=4, o=w(4, "系統", -0.4), fx="fade"),
-    stamp("○", RX + 600, 640, 60, L=4, o=w(4, "ぶつからない", 0.0)),
+    stamp("○", RX + 600, 640, 60, L=4, o=w(4, "ぶつからない", 0.0), out_L=5),
     v10(RX, 700, L=5, o=w(5, "1.0", -0.2)),
-    plq("置き石 <b style='color:#5fd068'>○</b> そのまま", RX + 200, 700, L=5, o=w(5, "そのまま", -0.2), fx="right", se="plaque")])
+    plq(T("P4") + " <b style='color:#5fd068'>○</b> そのまま", RX + 200, 700, L=5, o=w(5, "そのまま", -0.2), fx="right", se="plaque")])
 
 # --- 8〜13 行: 道を選ぶ (P1) ---
 Y2 = 250
@@ -80,10 +80,10 @@ S2_MICHI = S("2-03-michi", "やり直しの道を<em>自分で選ぶ</em>", 8, 1
     plq("道 1: 左側の消去のお告げ + 消去のオーブ", RX, 430, 760, size=34, L=2, o=w(2, "消せばいい", -0.2), fx="fade", out_L=3),
     ic(ESS, 140, RX + 20, 250, L=3, o=w(3, "アビスのエッセンス", -0.3), fx="pop", out_L=4),
     ic(JAW, 140, RX + 200, 250, L=3, o=w(3, "骨で", -0.3), fx="pop", out_L=4),
-    plq("道 2: アビスのエッセンス → 印 → 骨で冒涜 → 発現", RX, 430, 760, size=34, L=3, o=w(3, "もう 1 つ", -0.2), fx="fade"),
+    plq("道 2: アビスのエッセンス → 印 → 骨 → 発現", RX, 430, 820, size=34, L=3, o=w(3, "もう 1 つ", -0.2), fx="fade", out_L=5),
     ic(LIGHT, 150, RX + 380, 250, L=4, o=w(4, "光のお告げ", -0.3), fx="pop"),
     ic(ANNUL, 150, RX + 560, 250, L=4, o=w(4, "光のお告げ", 0.1), fx="pop"),
-    big("外れたら <b>冒涜だけ</b> 消して<br>骨からやり直す", RX, 560, size=46, L=4, o=w(4, "冒涜だけ", -0.3), fx="fade"),
+    big("外れたら <b>冒涜だけ</b> 消して<br>骨からやり直す", RX, 580, size=46, L=4, o=w(4, "冒涜だけ", -0.3), fx="fade", out_L=5),
     *[glow(Y2, i, "#5fd068", L=5, o=w(5, "触らない", -0.4)) for i in (1, 2, 3)],
     tag("触らない", CX + CW + 30, row_y(Y2, 2) + 14, bg="#5fd068", L=5, o=w(5, "触らない", -0.3), fx="pop")])
 
@@ -100,11 +100,11 @@ S2_TENBIN = S("2-04-tenbin", "どっちの道が安い？", 14, 17, lambda w: [
     pan("道 1<br>左側の消去のお告げ<br>+ 消去のオーブ", 300, 420, L=0, o=w(0, "どっちの道", -0.2), fx="up"),
     pan("道 2<br>アビスのエッセンス<br>+ 骨 + 光のお告げ", 1060, 420, L=0, o=w(0, "どっちの道", 0.2), fx="up"),
     tag("相場で変わる", 820, 230, L=0, o=w(0, "相場", -0.2), fx="pop"),
-    stamp("安い方を選ぶ", 760, 640, 50, L=0, o=w(0, "安い方", -0.2)),
+    stamp("安い方を選ぶ", 760, 660, 50, L=0, o=w(0, "安い方", -0.2), out_L=1),
     ic(DIV, 130, 1090, 660, L=1, o=w(1, "神のオーブ", -0.3), fx="pop"),
     tag("神のオーブ ×10 浮く", 1240, 700, bg="#ffd36b", size=44, L=1, o=w(1, "浮いた", -0.3), fx="pop", se="plaque"),
     v10(330, 700, L=3, o=w(3, "1.0", -0.2)),
-    plq("道を選ぶ <b style='color:#5fd068'>○</b>", 520, 700, L=3, o=w(3, "そのまま", -0.3), fx="right")])
+    plq(T("P1") + " <b style='color:#5fd068'>○</b>", 520, 700, L=3, o=w(3, "そのまま", -0.3), fx="fade")])
 
 # --- 18〜24 行: 光のお告げ無しで冒涜をやり直す (P3、不在のアミュレット) ---
 Y3 = 260
@@ -119,7 +119,7 @@ S2_FUZAI = S("2-05-fuzai", "光のお告げ<em>無し</em>で冒涜をやり直�
     ic(JAW, 150, RX + 200, 470, L=1, o=w(1, "骨を", -0.3), fx="pop", out_L=2),
     ic(LIGHT, 150, RX + 20, 470, L=2, o=w(2, "光のお告げ", -0.3), fx="pop"),
     slash(RX + 20, 470, 150, L=3, o=w(3, "要らない", -0.2)),
-    ic(ESS, 150, RX + 200, 470, L=3, o=w(3, "エッセンスを打てば", -0.3), fx="pop", out_L=4),
+    ic(ESS, 150, RX + 260, 470, L=3, o=w(3, "エッセンスを打てば", -0.3), fx="pop", out_L=4),
     big("消えるのは<br><b>固定じゃない方 = 冒涜だけ</b>", RX, 660, size=44, L=3, o=w(3, "冒涜だけ", -0.2), fx="fade", out_L=4),
     plq("骨 → 発現 → エッセンス → 骨 … <b style='color:#5fd068'>↻</b>", RX, 660, 760, size=36, L=4, o=w(4, "何回でも", -0.4), fx="fade", out_L=5),
     big("固定じゃない MOD が 1 つ<br>→ <b>必ずそれが消える</b>", RX, 660, size=44, L=5, o=w(5, "必ず", -0.4), fx="fade", out_L=6),
@@ -168,7 +168,7 @@ S2_AST2 = S("2-07-astrid2", "外れたら <em>50%</em> を重ねて戻る", 31, 
     stamp("戻った", RX + 400, 280, 50, L=1, o=w(1, "戻る", -0.2), out_L=2),
     *[plq(f"候補 {i + 1}", RX + i * 230, 260, size=36, L=2, o=w(2, "狙える", -0.6) + i * 0.15, fx="pop", out_L=3) for i in range(3)],
     big("外れた時は<br><b>狙いのエッセンスをもう一回</b>", RX, 440, size=46, L=3, o=w(3, "もう一回", -0.4), fx="fade", out_L=4),
-    ic(PERF, 140, RX + 20, 250, L=3, o=w(3, "狙いのエッセンス", -0.3), fx="pop", out_L=4),
+    ic(PERF, 140, RX + 20, 640, L=3, o=w(3, "狙いのエッセンス", -0.3), fx="pop", out_L=4),
     plq("どの道も ↓ (50% の賭けを重ねる)", RX, 260, 760, size=36, L=4, o=w(4, "最後に", -0.2), fx="fade"),
     plq("ゴール: 固定 + 狙いのエッセンス<br>+ 未発現の冒涜", RX, 380, 760, size=40, L=4, o=w(4, "形になれば", -0.4), fx="fade", pulse=True),
     ic(LIGHT, 130, RX + 20, 600, L=5, o=w(5, "光のお告げ", -0.3), fx="pop"),
@@ -184,14 +184,14 @@ def socket(**kw) -> str:
 S2_V10 = S("2-08-v10", "1.0 ではソケットに<em>固定</em>", 37, 40, lambda w: [
     socket(L=0, o=0.1, fx="fade"),
     ic(ASTRID, 200, 330, 330, L=0, o=0.3, fx="pop", ok="ソケットの中のルーン"),
-    v10(RX, 250, L=0, o=w(0, "1.0", -0.2)),
+    v10(RX, 250, L=0, o=w(0, "1.0", -0.2), out_L=3),
     P(lock(90), 500, 290, L=0, o=w(0, "固定されて", -0.2), fx="pop", ok="ソケットに付ける鍵"),
     big("ソケットに固定<br><b>外せなくなる</b>", RX, 380, size=50, L=0, o=w(0, "外せなく", -0.4), fx="fade", out_L=2),
     ic(RUNE, 150, 700, 330, L=2, o=w(2, "別のルーン", -0.3), fx="shake", out_L=2, out_o=w(2, "差し替えられない", 0.3)),
     big("別のルーンに<br><b>差し替えられない</b>", RX, 380, size=50, L=2, o=w(2, "差し替えられない", -0.4), fx="fade", out_L=3),
     stamp("△", RX + 560, 600, 70, L=2, o=w(2, "ままよ", -0.2), out_L=3),
-    P('<div class=plq style="font-size:46px;line-height:1.7;padding:24px 44px">置き石 <b style="color:#5fd068">○</b><br>道を選ぶ <b style="color:#5fd068">○</b><br>'
-      '不在のアミュレット <b style="color:#5fd068">○</b><br>アストリッドの創造性 <b style="color:#ffd36b">△</b></div>', RX, 250, 760,
-      L=3, o=w(3, "△", -0.6), fx="zoom", se="plaque")])
+    P('<div class=plq style="font-size:46px;line-height:1.7;padding:24px 44px">' + T("P4") + ' <b style="color:#5fd068">○</b><br>' + T("P1") + ' <b style="color:#5fd068">○</b><br>'
+      + T("P3") + ' <b style="color:#5fd068">○</b><br>' + T("P2") + ' <b style="color:#ffd36b">△</b></div>', RX, 250, 760,
+      L=3, o=w(3, "△", -0.6), fx="fade", se="plaque")])
 
 SLIDES = [S2_DOOR, S2_OKI, S2_MICHI, S2_TENBIN, S2_FUZAI, S2_AST1, S2_AST2, S2_V10]

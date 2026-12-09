@@ -2,7 +2,7 @@
 目次の分け = techniques-04.md のまとめ (○ P1・P3・P4 / △ P2・P7・P9 / ✕ P5・P6・P8)。"""
 
 from anim_lib import Slide, at_word
-from kit100 import CX, RX, P, glow, ic, kcard, mod, row_y, script, slash, stamp, tag, v10
+from kit100 import CX, RX, P, T, glow, ic, kcard, mod, row_y, script, slash, stamp, tag, v10
 
 CH = ""
 SC = script("script-ch0.md")
@@ -92,9 +92,9 @@ def col(x: int, sym: str, title: str, color: str, items: list[tuple[str, str]], 
 from anim_kit import ic_uri  # noqa: E402
 
 S0_INDEX = S("0-05-index", "今回の小ネタ 9 個", 13, 15, lambda w: [
-    *col(110, "○", "そのまま使える", GREEN, [(JAW, "置き石"), (ESS, "やり直しの道を選ぶ"), (ABSENT, "不在のアミュレット")], 0, w(0, "そのまま使える", -0.2)),
-    *col(700, "△", "癖がある", YEL, [(ASTRID, "アストリッドの創造性"), (BREACH, "ブリーチで品質を上げる"), (CATA, "置き石と触媒の高貴")], 0, w(0, "癖がある", -0.2)),
-    *col(1290, "✕", "使えない", RED, [(FR, "骨の壁"), (BREACH, "ブリーチの枠を回す"), (FLUX, "耐性をフラックスで")], 0, w(0, "使えない", -0.2)),
+    *col(110, "○", "そのまま使える", GREEN, [(JAW, T("P4")), (ESS, T("P1")), (ABSENT, T("P3"))], 0, w(0, "そのまま使える", -0.2)),
+    *col(700, "△", "癖がある", YEL, [(ASTRID, T("P2")), (BREACH, T("P7")), (CATA, T("P9"))], 0, w(0, "癖がある", -0.2)),
+    *col(1290, "✕", "使えない", RED, [(FR, T("P5")), (BREACH, T("P6")), (FLUX, T("P8"))], 0, w(0, "使えない", -0.2)),
     tag("代わりのやり方つき", 1370, 760, bg=RED, fg="#fff", L=2, o=w(2, "代わりのやり方", -0.2), fx="pop")])
 
 SLIDES = [S0_TITLE, S0_KABE, S0_FUZAI, S0_TRI, S0_INDEX]
