@@ -1,4 +1,7 @@
 {
+  "0.1.897": [
+    "Added the six new 1.0 crafting materials (Crimson Iron, Scarlet Hide, Vermilion Gold, three Bloodvials) to the emulator. Forgemark the modifiers you choose and Reforge to fracture them. Note: the actual resulting modifiers are not public yet, so for now the chosen modifier itself becomes fractured (placeholder). We will update this after launch."
+  ],
   "0.1.896": [
     "Posts: the \"Thumbnail background\" button in the writing screen's header lets you pick from 66 backgrounds (20 dark, 20 light, 15 white, 11 plain)",
     "Tutorial: updated the crafting courses for PoE2 1.0 (removed the gloves course; the wand, spear, amulet and boots courses now start from an empty magic item; fixed the essence / omen course getting stuck)"

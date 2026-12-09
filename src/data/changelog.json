@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.897",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "1.0 の新しいクラフトの素材 6 種 (クリムゾン・アイアン・深紅の皮・朱色の金・血の小瓶 3 種) をエミュに追加。選んだ MOD にフォージマークを付け、リフォージで固定 (フラクチャー) にできます。※付く MOD の中身は未公開のため、今は選んだ MOD がそのまま固定になる仮の動きです。公開後に差し替えます。",
+    "en": "Added the six new 1.0 crafting materials (Crimson Iron, Scarlet Hide, Vermilion Gold, three Bloodvials) to the emulator. Forgemark the modifiers you choose and Reforge to fracture them. Note: the actual resulting modifiers are not public yet, so for now the chosen modifier itself becomes fractured (placeholder). We will update this after launch."
+   }
+  ]
+ },
+ {
   "v": "0.1.896",
   "date": "2026-12-09",
   "items": [
@@ -836,42 +848,6 @@
     "area": "",
     "text": "デイリーで、最終チェックが通れば提出を押せるようにしました",
     "en": "Daily: you can now submit as soon as Final Check passes"
-   }
-  ]
- },
- {
-  "v": "0.1.857",
-  "date": "2026-12-02",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧で、複数の MOD をまとめた行のエッセンスの札 (擦傷・火炎・氷・電気のパーフェクトエッセンスなど) が最後の 1 つしか出ず、タグも最後の行にまとめて出ていたのを、MOD ごとに出すようにしました。レッサー・グレーターなど複数のエッセンスがある行は「精神のエッセンス他」のように表示します。パーフェクトエッセンスの札は金の縁で見分けられるようにし、エッセンスの札と同一ファミリーの欄の文字を明るくしました。「出やすさ」の表示を「確率」に変え、MOD 名の吹き出しも 1 MOD 1 行で見やすくし、タブの下の案内の光る演出をなくしました",
-    "en": "In the Mod List, rows that group several mods now show each mod's own essence (such as the Perfect Essences of Abrasion, Flames, Ice and Electricity) and its own tags, instead of putting them all on the last line. Rows covered by several essences (Lesser, Greater and so on) now read like \"Essence of the Mind +\". Perfect Essence tags now have a gold border, and essence tags and the same-family lists in the tooltip are brighter. \"Weight\" is now labeled \"Chance\", the mod name tooltip lists one mod per line, and the hint under the tabs no longer glows"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、元素耐性を 2 つ残したいカオスなどを置いた時、片方の耐性が消えた枝が何も消えていない品で出て、正しい枝が無かったのを直しました",
-    "en": "Simulator tree: with Chaos (and similar) set to keep two \"any elemental resistance\" mods, the branch where the first resistance is removed showed an unchanged item and the real branch was missing. Fixed"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの木で、後のエッセンスと同じ系統の MOD が付いた枝に手を置くと、その MOD が付いたまま外れの枝にまとめられ、消す手を続けて組めなかったのを直しました",
-    "en": "Simulator tree: after a modifier that blocks a later essence was added, placing a currency on that branch merged it into the plain junk branch even though the modifier was still there, so you could not continue with a removal step. Fixed"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター・デイリーの木で、サフィックスが埋まったマジックアイテムに増強のオーブを打つ時、付かない「いずれかの元素耐性」を狙う MOD に選べた不具合を直しました",
-    "en": "Fixed the Simulator and Daily trees letting you pick \"any elemental resistance\" as a target for an Orb of Augmentation on a magic item whose suffix slot was already full"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのレシピは、保存を押した時だけ保存されるようにしました。共有された URL のレシピを開いただけでは、自分のレシピの一覧に入りません。レシピに足した手を保存せずに離れると、次に開いた時は保存した時のレシピに戻ります",
-    "en": "Simulator recipes are now saved only when you press Save. Opening a shared recipe URL no longer adds it to your recipe list. If you leave without saving, changes to a recipe are discarded and it reopens as last saved"
    }
   ]
  }
