@@ -70,4 +70,4 @@ reddit は取得ができなかったので、題は検索の形でしか出せ�
 | https://www.reddit.com/r/PathOfExile2/search/?q=Forgemaster%27s+Bench&restrict_sr=1&sort=new | 印を付けるのがベンチか素材の右クリックかの食い違い |
 | https://www.reddit.com/r/PathOfExile2/search/?q=fractured+reforging&restrict_sr=1&sort=new | 複数付くか・固定済みに付くかの話 |
 
-- 12-09 夜 オーナーが上の検索を開いて「URLないわ」= reddit にも当たる投稿は無し。中身は 1.0 公開後の poe2db 待ち
+- 12-09 夜 オーナー「そのURL開いてもないってでる」= 上の検索の URL はページが開けない。old.reddit・Google の site: 検索の形で渡し直した
