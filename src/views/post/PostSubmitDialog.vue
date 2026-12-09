@@ -10,6 +10,8 @@ import ModalShell from "../../components/ui/ModalShell.vue";
 import { isErr, readUrl, submitPost, type PostErr, type SubmitResult } from "./post-api";
 import type { PostDraft } from "./post-draft";
 import { errText, whyText } from "./post-words";
+import PostThumb from "./PostThumb.vue";
+import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ draft: PostDraft }>();
 const emit = defineEmits<{ close: [] }>();
@@ -50,6 +52,11 @@ async function copy(): Promise<void> {
           <a :href="RULES()" target="_blank" rel="noopener" class="underline text-[var(--exile-color-accent-focus)]" data-post-rules>{{ tr("投稿の決まり", "Posting rules") }}</a>
           {{ tr("を読んでから投稿してください。", "— please read them before posting.") }}
         </p>
+        <!-- P-27: 一覧の札に出る自動のサムネ (スイッチ postThumb、保存済みの記事 = id がある時) -->
+        <div v-if="flag('postThumb') && d.id.value" class="flex items-center gap-3 text-[12px] opacity-90" data-post-submit-thumb>
+          <PostThumb :id="d.id.value" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" class="w-[168px] shrink-0 rounded-md border border-white/10" />
+          <span class="opacity-75">{{ tr("一覧ではこの絵が出ます (題から自動で作ります)。", "This image is shown in the post list (made from your title).") }}</span>
+        </div>
         <p v-if="d.status.value === 'published'" class="text-[13px] text-amber-200">{{ tr("公開中の記事の直しです。機械の確かめを通れば、すぐ公開版が入れ替わります。", "This edits a published post. If it passes the automatic check, the published version is replaced right away.") }}</p>
         <p v-if="fail" data-post-submit-fail class="text-[13px] text-[var(--exile-color-signal-down)]">{{ errText(fail) }}</p>
         <div class="flex items-center justify-end gap-2">

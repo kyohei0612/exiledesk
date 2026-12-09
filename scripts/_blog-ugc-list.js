@@ -1,6 +1,6 @@
 /**
  * u-list.js — ブログの一覧 (/blog/・/en/blog/) を人の記事のカードで描く (docs/spec/post.md P-09・P-23・P-24・P-25)。build-blog-pages.mjs が /blog/u-list.js に写す (スイッチ blogPost)。
- * live の GET /post/list.json?lang=<言語>&n=30 (⑥-1) を読み、新しい順にカード (最初の画像・題・タグの札・名前・出した日) を並べる。
+ * live の GET /post/list.json?lang=<言語>&n=30 (⑥-1) を読み、新しい順にカード (最初の画像 / スイッチ postThumb の時は題から作る自動のサムネ P-27・題・タグの札・名前・出した日) を並べる。
  * 上の札 [data-ugcf] でタグ (beginner・advanced・farming) の絞り込み、タグの無い古い記事は「すべて」にだけ出る。
  * 自分の記事の「編集」は u-mine.js (P-25) に任せる。字は全部 textContent (HTML として入れない)。0 本・読めない時は「まだ記事はありません」
  */
@@ -11,6 +11,7 @@
   var api = box.getAttribute("data-api") || "";
   var app = box.getAttribute("data-app") || "/";
   var editText = box.getAttribute("data-edit") || "Edit";
+  var thumb = box.hasAttribute("data-thumb") && window.exiledeskThumb ? window.exiledeskThumb : null;
   var tags = {};
   try { tags = JSON.parse(box.getAttribute("data-tags") || "{}") || {}; } catch (e) { /* 札の字が無いだけ */ }
   var ul = box.querySelector("[data-ugc-items]");
@@ -47,10 +48,17 @@
         if (tag) li.setAttribute("data-tag", tag);
         var a = el("a");
         a.href = "/blog/u/" + id + "/";
-        var img = el("img");
-        img.src = typeof p.cover === "string" && /^\/blog\/u\/[A-Za-z0-9]+\/i\/\d+$/.test(p.cover) ? p.cover : "/web/og.png";
-        img.alt = ""; img.width = 1200; img.height = 630; img.loading = "lazy"; img.decoding = "async";
-        a.appendChild(img);
+        // P-27: スイッチ postThumb の時は題から作る自動のサムネ (/blog/u-thumb.js、post-thumb.ts と同じ絵。題の字は thumbSvg が逃がす)
+        if (thumb) {
+          var th = el("span", "uthumb");
+          th.innerHTML = thumb.svg({ id: id, title: String(p.title || ""), tag: tag || null, lang: lang });
+          a.appendChild(th);
+        } else {
+          var img = el("img");
+          img.src = typeof p.cover === "string" && /^\/blog\/u\/[A-Za-z0-9]+\/i\/\d+$/.test(p.cover) ? p.cover : "/web/og.png";
+          img.alt = ""; img.width = 1200; img.height = 630; img.loading = "lazy"; img.decoding = "async";
+          a.appendChild(img);
+        }
         a.appendChild(el("span", "ct", String(p.title || "")));
         var meta = el("span", "um");
         if (tag) meta.appendChild(el("span", "ut", "#" + tags[tag]));

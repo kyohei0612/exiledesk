@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { titleCard } from "./_blog-og.mjs";
 import { curData, curIcons } from "./_blog-cur-data.mjs";
+import { thumbJs } from "./_blog-thumb-build.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -44,6 +45,8 @@ const POST = DEV || RELEASED.has("blogPost");
 const CUR = DEV || RELEASED.has("blogCurHover");
 // 人の記事のいいね・コメント欄 (post.md H、スイッチ postReact): /blog/u-react.js と、u.css の後ろに足す見た目 (web の Worker が POST_REACT の時に描く HTML に付く)
 const REACT = DEV || RELEASED.has("postReact");
+// 人の記事の自動のサムネ (P-27、スイッチ postThumb): 一覧の札の絵を題から描く /blog/u-thumb.js (src/views/post/post-thumb.ts から作る)
+const THUMB = POST && (DEV || RELEASED.has("postThumb"));
 // P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
 if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
@@ -110,6 +113,7 @@ ul.posts a.t{font-size:17px;font-weight:700;text-decoration:none;color:var(--ink
 .tagf{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}.tagf a{padding:3px 12px;border-radius:999px;border:1px solid var(--line);color:var(--sub);font-size:13px;text-decoration:none}.tagf a.on,.tagf a:hover{border-color:var(--ink);color:var(--ink)}
 .cards{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px 28px}.cards li{margin:0;line-height:1.6}
 .cards a{display:block;text-decoration:none;color:var(--ink)}.cards img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:contain;image-rendering:auto;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.cards .uthumb{display:block;width:100%;aspect-ratio:1200/630;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#0d0a06}.cards .uthumb svg{display:block}
 .cards .ct{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:14px 0 8px;font-size:18px;font-weight:700;line-height:1.55}.cards a:hover .ct{color:var(--link)}.cards time{color:var(--sub);font-size:13px}
 @media (max-width:1023px){.cards{grid-template-columns:repeat(2,1fr);gap:32px 20px}}@media (max-width:767px){.cards{grid-template-columns:1fr;gap:32px}.cards .ct{font-size:17px}.tagf{margin-left:0}}
 ul.posts p{margin:6px 0 0;color:var(--sub);font-size:14px}
@@ -313,7 +317,7 @@ ${others.length ? `<section class="more"><h2>${l.more}</h2><ul class="posts">${o
   const head = POST ? `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>` : `<h1>${l.blog}</h1>`;
   // P-09: blogPost の時の一覧は人の記事だけ (運営の記事のページ・サイトマップ・ほかの記事・右の列は残す、オーナー 12-06「ア」)。カードは u-list.js が list.json から描く
   const body = POST
-    ? `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script><script defer src="/blog/u-list.js"></script>`
+    ? `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"${THUMB ? " data-thumb" : ""}><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script>${THUMB ? `<script defer src="/blog/u-thumb.js"></script>` : ""}<script defer src="/blog/u-list.js"></script>`
     : `${head}\n<p>${l.listIntro}</p>\n${list}${tagSections(lang, shown)}`;
   writeFileSync(resolve(dir, "index.html"), page(lang, { title: POST ? l.ugcTitle : l.listTitle, desc: POST ? l.ugcDesc : l.listDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body, wide: true }));
   urls.push(`${l.prefix}/blog/`);
@@ -371,6 +375,7 @@ if (POST) {
   cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
   cpSync(resolve(ROOT, "scripts/_blog-ugc-mine.js"), resolve(OUT, "blog", "u-mine.js"));
   if (REACT) cpSync(resolve(ROOT, "scripts/_blog-ugc-react.js"), resolve(OUT, "blog", "u-react.js"));
+  if (THUMB) writeFileSync(resolve(OUT, "blog", "u-thumb.js"), thumbJs(ROOT));
 }
 if (CUR) {
   cpSync(resolve(ROOT, "scripts/_blog-cur.js"), resolve(OUT, "blog", "cur.js"));
