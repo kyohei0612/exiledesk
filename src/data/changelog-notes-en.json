@@ -1,4 +1,7 @@
 {
+  "0.1.899": [
+    "Updated to the 1.0 rules: only the Ancient Liquid Contempt fractures, Swift Alloy can no longer be used on belts, and Breach Essence modifiers are always fractured. In the simulator, final-form Flux only offers buildable results, and blocked Fracture steps show the rule as is. Card \"how it works here\" texts now follow 1.0."
+  ],
   "0.1.898": [
     "Reworked the new 1.0 materials (Forgemarks and Bloodvials). Reforge now turns each marked modifier into a random modifier and fractures it. Bloodvials work on items of item level 65 or higher and grant modifiers of level 65 or higher (their exclusive modifiers are placeholders until launch). You now attach the material to the item before choosing modifiers, and the cards show the in-game description plus how it works here. Currency card effect text is now light blue.",
     "Updated the Astrid's Ingenuity description to 1.0 socket-bound wording and the Fracturing Orb description to the 1.0 counting rule (Desecrated mods don't count toward the 4)."

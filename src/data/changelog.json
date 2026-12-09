@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.899",
+  "date": "2026-12-10",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "1.0 の決まりに合わせて直しました。液化した軽蔑の固定は古代の物だけに、迅速の合金はベルトに使えないように、ブリーチのエッセンスの MOD はどこから打っても固定になります。シミュレーターの完成形のフラックスは作れる形だけを選ぶように、フラクチャーで止まる時は理由をそのまま出すようにしました。カードの「このステージでの動き」を 1.0 の動きに直しました。",
+    "en": "Updated to the 1.0 rules: only the Ancient Liquid Contempt fractures, Swift Alloy can no longer be used on belts, and Breach Essence modifiers are always fractured. In the simulator, final-form Flux only offers buildable results, and blocked Fracture steps show the rule as is. Card \"how it works here\" texts now follow 1.0."
+   }
+  ]
+ },
+ {
   "v": "0.1.898",
   "date": "2026-12-09",
   "items": [
@@ -776,60 +788,6 @@
     "area": "",
     "text": "シミュレーターで、大きなツリーを開く時の重さを直しました (v0.1.859 で重くなっていた分)",
     "en": "Simulator: large trees open quickly again (fixes the slowdown introduced in v0.1.859)"
-   }
-  ]
- },
- {
-  "v": "0.1.859",
-  "date": "2026-12-03",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、未設定の数え方を 1 つにそろえ、赤い ! の出ている箱も未設定として数えるようにしました。未設定の一覧が木の裏に隠れて押せなかった崩れも直しました",
-    "en": "Simulator tree: unset boxes are now counted one way everywhere, and boxes showing a red ! count as unset too. Fixed the unset list hiding behind the tree where it could not be clicked"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、↩ の線を青にし、完成・失敗の箱へ戻る箱は畳まずに「→ 完成」「→ 失敗」で描くようにしました。手の下に狙いの MOD が外れとして見えていた件 (4 段目の発現の当たりなど) もこれで直りました",
-    "en": "Simulator tree: ↩ lines are now blue, and boxes that lead back to a Complete or Fail box are drawn as \"→ Complete\" / \"→ Fail\" instead of being folded away. This also fixes target mods appearing as Miss under a step (such as a reveal hit on step 4)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、神のオーブの目標以上は当たりの箱 1 つにしました。狙いの MOD が無い所ではフラクチャーの外れの箱を描かず、「狙いの MOD が無いため、ツリーを組み直してください」と出します",
-    "en": "Simulator tree: a Divine Orb at or above the goal is now a single Hit box. Where no target mod exists, Fracturing no longer draws Miss boxes and instead shows \"No target mod to fracture. Rebuild the tree.\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、カタリストはいつも品質の上限まで打つ形にし (品質の欄をなくしました)、触媒のお告げの前にカタリストを勝手に足さないようにしました",
-    "en": "Simulator tree: Catalysts are now always applied up to the Quality cap (the Quality field is gone), and a Catalyst is no longer added automatically before an Omen of Catalysing Exaltation"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、下の ＋ の長押しで ↩ を付ける動きをなくしました。貼り付けた品のフラクチャーには ✦ を自動で付けず、エミュレーターから来た時だけ付けます",
-    "en": "Simulator tree: holding the lower ＋ no longer attaches a ↩. Fractured mods on a pasted item no longer get ✦ automatically; only items sent from the Emulator do"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、骨 (冒涜) の発現の候補と「いずれかの元素耐性」の余りに、付いている MOD と同じ系統を出さないようにしました",
-    "en": "Simulator tree: Desecrated reveal choices and leftover \"any elemental resistance\" mods no longer offer mods of the same family as ones already on the item"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、↩ の先が完成に着かない時、先に未設定の箱があれば「この先の n 段目に未設定の箱がある」と出すようにしました。人が組んだのに途中で止まって見える偽の止まりも直しました",
-    "en": "Simulator tree: when a ↩ never reaches Complete and there is an unset box ahead, it now says \"An unset box lies ahead at step n\". Also fixed runs looking stuck partway through a tree that was fully built"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの画面の言葉をそろえました (段 → ティア・ハズレ → 外れ・枠 → 箱)",
-    "en": "Simulator: unified on-screen wording (tier, Miss, box)"
    }
   ]
  }
