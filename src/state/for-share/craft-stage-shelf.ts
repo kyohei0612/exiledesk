@@ -8,6 +8,7 @@
  */
 import { isEmotion, ESSENCE_KEYS, ESSENCE_TABLE, OMEN_FOR, PRICE_KEYS, isGem, parseKey, isRune, runeEffectFor, runeOf, type PatchData, type StageItem } from "../../services/craft-stage/engine";
 import { isSpam, parseSpam } from "../../services/craft-stage/apply-spam";
+import { isMark, markKeys, markNameOf, MARK_PREFIX } from "../../services/craft-stage/apply-mark";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
 import { baseArt } from "../../components/art/base-art";
 import { CRAFT_RUNES_EN } from "../../services/htc/sockets";
@@ -129,11 +130,19 @@ export function essenceShelf(data: PatchData | null, item: StageItem | null): Sh
   return out;
 }
 
+/**
+ * フォージマーク 3・ブラッドヴァイアル 3 (E-43・E-43a、開発版の flag mark100 の時だけ。閉じている間は markKeys() が空 = 節ごと出ない)。
+ * 名前は英語の仮 (currency-hover-ja.json に無い。日本語は出たら marks-100.json の ja に差す)。
+ * 鍵は `mark:<英語名>` (apply-mark.ts の markKey)。置き換える MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で渡す
+ * (選ぶ操作はエミュの画面)。絵は base-art (Crimson Iron など 6 つ、public/base-art/Currency_Forge_*.webp)
+ */
+export const markShelf = (): ShelfGroup[] => { const keys = markKeys(); return keys.length ? [{ kind: "marks", get label() { return tr("フォージマーク・ブラッドヴァイアル", "Forgemarks & Bloodvials"); }, keys }] : []; };
 /** キーの英語名 (相場の行を引く鍵)。骨は装備で種類が決まる */
 export function enOf(key: string, item: StageItem | null): string {
   if (key.startsWith("essence:") && ESS[key]) return ESS[key].en;
   if (isEmotion(key)) return emotionNameOf(key);
   if (isRune(key)) return runeNameOf(key);
+  if (isMark(key)) return key.slice(MARK_PREFIX.length);
   if (BONES.includes(key) && item) {
     const bone = desecrationBoneFor(item.cls.category);
     const suffix = /^desecrate_(ancient|altered|gnawed)$/.exec(key)?.[1];
@@ -165,6 +174,8 @@ const spamIconKey = (key: string): string => { const sp = parseSpam(key); return
 export function nameOfKey(key: string, item: StageItem | null): string {
   // 発現は棚に無い手 (チュートリアルの選択肢のカードの見出し。2026-10-16)
   if (key === "reveal") return tr("発現", "Reveal");
+  // 印の素材は日本語が出るまで英語の仮 (marks-100.json の ja)
+  if (isMark(key)) return markNameOf(key);
   // 英語の画面ではゲームの英語名 (無い物 = 発現などは日本語のまま。2026-10-10 英語版)
   if (lang.value === "en") { const st = stepEn(key); if (st) return st; const en = enOf(key, item); if (en !== key) return en; }
   if (KEYS.omens[key]) return jaOfOmen(key) ?? key;
