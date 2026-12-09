@@ -7,7 +7,7 @@ import { ANY_ELE_FAMILIES, applyCurrency, mulberry32, unrevealedOf, type PatchDa
 import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./tree-hands";
-import { fluxOn } from "./tree-flux";
+import { fluxJunk, fluxOn, fluxOuts } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
@@ -163,6 +163,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined,
     return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => x.modId === a.modId)) ? { ...fo, out: "junk", hits: [] } : fo;
   }
   // 側で分ける (sided): hand-table A1 変成・hand-table A3 王者・hand-table A5 高貴・hand-table A6 カオス・hand-table A15 アビスのエッセンス
+  if (fluxOn(key) && raw.out === "junk") return raw; // (hand E6a) フラックスの外れは側の鍵で分けない (手を置く時の fluxOuts と同じ 1 箱)
   const oc = withGot(data, nextKeyed(data, doc, h, sided(raw, before, after), before, after, am, eleLostKey(data, doc, h, before, after)), before, after, effectOf(key) === "essence" ? [...got, ...raw.hits] : got); // エッセンス / 合金の MOD (自動 ☑) は当たりの箱が無くても付いたら g: (S-29、要望 68b12174・0a4d8bf7)
   // 数え上げられない手は当たりの人も形で分ける (S-21。組む間は鍵の合う箱が無いので今の 1 箱へ、整理で足す、hand-table A4 錬金)
   const sc = oc.out === "hit" && h && mainSideOf(data, before, h) ? { ...oc, junkKey: sideKeyOf(before, after) } : oc;
@@ -286,8 +287,8 @@ function boxOutcomeRaw(data: PatchData, doc: TreeDoc, h: Hand | null | undefined
   const key = h?.currency;
   // ルーンの手は確定の手: はめた人は全員「打った後」の 1 箱へ (当たり / 外れに分けない、S-31e、hand-table A19)
   if (key && isRuneHand(key)) return { out: "any", hits: [] };
-  // 耐性のフラックスは確定の手: カタリストを手として打った時と同じ「打った後」の 1 箱へ (S-31h・S-31b)
-  if (fluxOn(key)) return { out: "any", hits: [] };
+  // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は外れの耐性が変わりネームドが残った人だけ外れ (hand E6a、オーナー 12-09 の仮)
+  if (fluxOn(key)) return fluxJunk(data, doc, aims, before, after, key!) ? { out: "junk", hits: [] } : { out: "any", hits: [] };
   if (key && infiniteAim(key)) return infiniteHit(data, outcomeOf(data, before, after, aims, key), own, before, after, key);
   // 印の無い木の狙い無しのフラクチャー: 固定された MOD の箱 (スイッチ fracPick)
   if (fracFree(doc, h)) {
@@ -357,8 +358,8 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   if (h.repeat || isCatalyst(h.currency)) return null;
   // ルーンの手は確定の手: はめた後のアイテムの「打った後」1 箱 (カタリストと同じ、S-31e。前は当たり (付く MOD 無し) と外れに分かれて輪になった)
   if (isRuneHand(h.currency)) return [{ out: "any", aim: null }];
-  // 耐性のフラックスは確定の手: カタリストの手と同じ「打った後」の 1 箱・枝なし (S-31h・S-31b、スイッチ treeFlux)
-  if (fluxOn(h.currency)) return [{ out: "any", aim: null }];
+  // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は見本でネームドと外れの両方が変わりうる時だけ外れの箱も (hand E6a)
+  if (fluxOn(h.currency)) return fluxOuts(data, doc, aimsOf(data, doc), Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1)).filter((x) => x.note !== "none" && !x.note?.startsWith("cant:")).map((x) => x.item), h.currency);
   // ヒネコラの髪束は MOD を変えない手: 直下に予見した「打った後」の 1 箱だけ (S-39 ①、11-11 オーナー「1枠ヒネコラ打ったらその直下に枠出来るだけじゃないのそもそも」。
   // 前はエンジンの枝が取れず手の種類の既定 = 当たり + 外れ の 2 箱になり、合流をやめた後に直下が 2 つに見えた)
   if (h.currency === "hinekora") return [{ out: "any", aim: null }];

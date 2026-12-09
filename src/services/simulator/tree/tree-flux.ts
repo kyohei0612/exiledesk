@@ -4,15 +4,51 @@
  * 結果はカタリストの手と同じ「打った後」の 1 箱 (11-13 オーナー「カタリストは枠出るやろ下に」、tree-outcome)。変え方はエンジン (useReason) のまま、ここは狙いだけの品で打てるかを見るだけ
  */
 import { flag } from "../../../web/release-flags";
-import { aimHits, anyEleIds, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { aimHits, anyEleIds, applyCurrency, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { isFluxHand } from "./tree-hands";
-import type { Aim, TreeDoc } from "./tree-model";
+import type { Aim, OutKind, TreeDoc } from "./tree-model";
 import { aimsOf } from "./tree-sample";
 import { isEleMark, markModId, markOf } from "./tree-ele-mark";
 import { goalFluxAims } from "./tree-goal-flux";
 
 export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key);
+
+/**
+ * (sim-rules-hand E6a、1.0 のフラックス = E-73 の 1.0 の行、オーナー 12-09 の仮) エンジンは変えられる耐性から等しく 1 つだけ変える。
+ * 木は「ネームドの耐性が変わった」= 今までの打った後の箱、「外れの耐性が変わりネームドは残った」= 外れの箱。どれが変わりうるかはエンジンに乱数を替えて打って集める (自前で数えない)
+ */
+const FLUX_RNG = 12;
+/** 打った前後で無くなった MOD (フラックスで変わった元)。エンジンは変えない MOD をそのまま持ち越すので、同じ物 (参照) が残っているかで見る */
+const goneOf = (before: StageItem, after: StageItem): StageMod[] => {
+  const left = new Set<StageMod>([...after.prefixes, ...after.suffixes]);
+  return [...before.prefixes, ...before.suffixes].filter((m) => !left.has(m));
+};
+/** ネームドの耐性 = 持ち越した狙い (aims、☑ と木の狙い) + 完成形の狙い (フラックスの変える前も memoAims にある) */
+const namedHit = (data: PatchData, doc: TreeDoc, aims: readonly Aim[], m: StageMod): boolean =>
+  [...aims, ...(doc.memoAims ?? [])].some((a) => (a.anyEle ? anyEleIds(data, a.modId) : [a.modId]).some((modId) => aimHits(m, { modId, minTierIndex: 0 }, { data, sameText: true })));
+/** この品にフラックスを打って変わりうる元の MOD (エンジンの applyCurrency を乱数を替えて打つ。打てなければ空) */
+export function fluxFromsOf(data: PatchData, item: StageItem, key: string): StageMod[] {
+  const out: StageMod[] = [];
+  for (let j = 0; j < FLUX_RNG; j++) {
+    const v = (j + 0.5) / FLUX_RNG;
+    const r = applyCurrency(data, item, key, () => v);
+    const from = r.applied ? r.converted?.mods[0]?.from : undefined;
+    if (from && !out.includes(from)) out.push(from);
+  }
+  return out;
+}
+/** 1 人の結果: 外れの耐性が変わり、変えられたネームドの耐性が残った時だけ外れ。ほか (ネームドが変わった・ネームドが無かった) は打った後 */
+export function fluxJunk(data: PatchData, doc: TreeDoc, aims: readonly Aim[], before: StageItem, after: StageItem, key: string): boolean {
+  const gone = goneOf(before, after);
+  if (!gone.length || gone.some((m) => namedHit(data, doc, aims, m))) return false;
+  return fluxFromsOf(data, before, key).some((m) => namedHit(data, doc, aims, m));
+}
+/** 手を置く時の結果の箱: 見本のどれかでネームドと外れの両方が変わりうれば 打った後 + 外れ、ほかは打った後 1 つ */
+export function fluxOuts(data: PatchData, doc: TreeDoc, aims: readonly Aim[], items: readonly StageItem[], key: string): Array<{ out: OutKind; aim: null }> {
+  const both = items.some((it) => { const f = fluxFromsOf(data, it, key); return f.some((m) => namedHit(data, doc, aims, m)) && f.some((m) => !namedHit(data, doc, aims, m)); });
+  return both ? [{ out: "any", aim: null }, { out: "junk", aim: null }] : [{ out: "any", aim: null }];
+}
 /**
  * スイッチ fixedCarry (sim-rules-hand E0b、オーナー 12-06 r/d-943bbbac0d「変換とか付けるとかの時は狙い無しとかっていう概念はないでしょ…そのままついてるMODを次の箱へ写す」):
  * 結果が打つ前に決まる手 (フラックス・ルーン = isFixedHand) は打つ前の ☑ をそのまま写し、変わった MOD は変わった先へ ☑ を引き継ぐ。手の札に「狙い無し」を出さない

@@ -104,7 +104,7 @@ const style = computed(() => ({ left: `${pos.value.left}px`, top: `${pos.value.t
             :class="fx.blockNow.value ? 'cursor-not-allowed text-white/30' : fx.chosen.value === k ? 'text-violet-200' : 'text-[var(--exile-color-text-primary)] hover:bg-violet-500/15 hover:text-violet-100'"
             :aria-disabled="!!fx.blockNow.value" :title="fx.blockNow.value ?? undefined" @click.stop="pickFlux(k)">{{ fx.chosen.value === k ? "✓ " : "" }}{{ fx.nameOf(k) }}</button>
           <button v-if="fx.chosen.value" type="button" role="menuitem" data-flux-off class="flex w-full items-center border-t border-white/10 px-3 py-1.5 text-left text-[13px] text-rose-200 hover:bg-rose-500/15 vo:py-2.5" @click.stop="fx.off(); close()">{{ tr("フラックスを外す", "Remove the Flux") }}</button>
-          <p class="mx-3 mb-0.5 mt-1 break-words text-[10px] leading-snug text-[var(--exile-color-text-tertiary)]">{{ tr("完成形はフラックスを打った後の形 (ほかの耐性も変わる)。狙う MOD は変える前のまま", "The final item is shown after the Flux (other resistances change too). Targets stay as before it") }}</p>
+          <p class="mx-3 mb-0.5 mt-1 break-words text-[10px] leading-snug text-[var(--exile-color-text-tertiary)]">{{ tr("完成形はフラックスを打った後の形 (変わるのはこの耐性 1 つだけ)。狙う MOD は変える前のまま", "The final item is shown after the Flux (only this resistance changes). Targets stay as before it") }}</p>
           <p v-if="why" data-attach-why class="mx-2 mb-1 mt-1 break-words rounded bg-rose-500/10 px-2 py-1 text-[11px] text-rose-100">{{ why }}</p>
         </template>
         <template v-else>

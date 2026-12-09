@@ -54,8 +54,11 @@ export function fluxedGoal(data: PatchData, doc: TreeDoc, item: StageItem, key: 
  */
 export function markFlux(d: TreeDoc, key: string, pick: (a: Aim) => boolean): void {
   const list = d.memoAims ?? [];
-  if (d.goalFlux !== key) for (const a of list) delete a.flux;
-  for (const a of list) if (pick(a)) a.flux = true;
+  // (hand E23a、オーナー 12-09 の仮) 1.0 のフラックスは 1 回で 1 つだけ変え、変えた先の属性が付くと 2 回目は打てない (E-73) ので印も 1 つ: 選び直すと前の印は外れる
+  void key;
+  for (const a of list) delete a.flux;
+  const a = list.find(pick);
+  if (a) a.flux = true;
 }
 /** 狙いを外した後: 印のある狙いが無くなったら完成形のフラックスも外す (印の無い前の木はそのまま) */
 export function dropFluxIfNone(d: TreeDoc, hadMark: boolean): void {
