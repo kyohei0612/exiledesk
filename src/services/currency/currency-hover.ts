@@ -10,6 +10,7 @@
 import { shallowRef } from "vue";
 import { lang, type Lang } from "../../i18n/lang";
 import { markHoverEntries } from "./currency-hover-marks";
+import { BOUND_IN_100_EN } from "../craft-stage/augment-bound-100";
 
 interface CurrencyHover {
   /** 日本語名 */
@@ -31,9 +32,27 @@ const loading: Partial<Record<Lang, Promise<void>>> = {};
 export function loadCurrencyHover(l: Lang = lang.value): Promise<void> {
   loading[l] ??= (l === "en" ? import("../../i18n/currency-hover-en.json") : import("../../i18n/currency-hover-ja.json")).then((m) => {
     // 1.0 の素材 6 品は表を作り直しても消えないよう別に組んで足す (currency-hover-marks.ts)
-    dict[l].value = { ...(m.default ?? m) as unknown as Record<string, CurrencyHover>, ...markHoverEntries(l) };
+    const d = { ...(m.default ?? m) as unknown as Record<string, CurrencyHover>, ...markHoverEntries(l) };
+    boundIn100Text(d, l, BOUND_IN_100_EN);
+    dict[l].value = d;
   });
   return loading[l]!;
+}
+
+/**
+ * 1.0 で名指しでソケットバウンドになったオーグメント (augment-bound-100.ts の一覧 = アストリッドの創造性、E-77a) の説明文を、
+ * 置き換えられる文から、同じ辞書のセールの凱旋 (前からソケットバウンド) の文に差し替える。辞書はクライアント 0.4 の文のまま
+ * (オーナー 12-09「アストリッドはソケットバウンドって説明にセールの凱旋と同じ説明あってもいいよね」)
+ */
+function boundIn100Text(d: Record<string, CurrencyHover>, l: Lang, names: readonly string[]): void {
+  const rx = l === "en" ? /Once socketed[^.]*\./ : /(一度)?ソケットすると[^。]*。/;
+  const bound = d.serlestriumph?.e?.map((x) => x.match(rx)?.[0]).find(Boolean);
+  if (!bound) return;
+  for (const en of names) {
+    const k = en.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const h = d[k];
+    if (h?.e) d[k] = { ...h, e: h.e.map((x) => x.replace(rx, bound)) };
+  }
 }
 
 /** 英語名から引く (views/currency/format.ts の normName と同じ潰し方)。読み込み前・無い物は null */
