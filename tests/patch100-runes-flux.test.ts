@@ -71,14 +71,14 @@ describe("ルーン系 (金曜のデータで入れるまで 0.4、オーナー 
       expect(eff("Warding Rune of Equinox", "Caster Weapon").ja).toContain("60%低下");
       expect(eff("Idol of Maxarius", "Sceptre").ja).toBe("フラスコは毎秒0.3のチャージを獲得する");
       expect(RUNES["Rune of Acrobatics"]!.ja).toBe("解放のルーン");
-      expect(RUNES["Legacy of A Worthy Foe"]!.ja).toBe("ルーンファーザーの目の遺産");
+      expect(RUNES["Legacy of A Worthy Foe"]!.ja).toBe("ルーンファザーの眼の遺産");
       const keys = runeKeys(undefined, "rune");
       expect(keys).not.toContain("rune:Vision Rune");
       expect(keys).not.toContain("rune:Legacy of Kingsguard");
       expect(runeKeys(undefined, "soulcore")).toContain("rune:Soul Core of Vizoma");
       expect(bondedFor("Legacy of Spiteful Floret", { base: "x", cls: { category: "Talisman" } })?.ja ?? "筋力 +10").toBe("筋力 +10");
     });
-    it("クイポラトルのソウルコアは 1 つまで", () => {
+    it("キポラトルのソウルコアは 1 つまで", () => {
       expect(augmentRule("Soul Core of Quipolatl")!.limit?.n).toBe(1);
       expect(limitBlock("Soul Core of Quipolatl", ["Soul Core of Quipolatl"])).toContain("1 個まで");
     });
