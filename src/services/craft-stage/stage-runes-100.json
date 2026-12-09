@@ -662,5 +662,14 @@
    }
   }
  },
- "added": {}
+ "added": {},
+ "soulMods": [
+  {
+   "ref": "パッチノート 1.0.0 [1497] The Soul Modifiers available on Body Armours with Medved's Tending socketed now grant 1–15% increased Life, Mana or Spirit",
+   "rune": "medveds-tending",
+   "stats": ["maximum_life_+%", "maximum_mana_+%", "spirit_+%"],
+   "from": [1, 20],
+   "to": [1, 15]
+  }
+ ]
 }

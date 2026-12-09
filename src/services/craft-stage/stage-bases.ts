@@ -14,6 +14,7 @@ import type { StageItem } from "./types";
 import { RUNES_RAW } from "./stage-runes-data";
 const RUNES = RUNES_RAW as unknown as Record<string, { level?: number }>;
 import stageBases from "./stage-bases.json";
+import stageBases100 from "./stage-bases-100.json";
 import basesPob from "./stage-bases-pob.json";
 import gemsRaw from "../../i18n/gems-client.json";
 import vaal from "../../i18n/vaal-enchants.json";
@@ -74,8 +75,16 @@ export function reqOfItem(item: StageItem): BaseReq | null { // E-11c 品の要�
   return { ...(r ?? {}), level: need } as BaseReq;
 }
 
+/**
+ * 1.0.0 のマーシャル武器のアタック / 秒・クリティカルヒット率 (E-15 の 1.0 の行。stage-bases-100.json、パッチノートの数の書いてある行。
+ * 前の値はどれも stage-bases.json と合う)。基礎ダメージ・リロードは入れない
+ */
+const STATS_100 = (stageBases100 as unknown as { bases: Record<string, Pick<BaseStats, "aps" | "crit">> }).bases;
 /** ベースの数値 (無ければ null) */
-export const baseStatsOf = (base: string): BaseStats | null => BASES[base] ?? null;
+export const baseStatsOf = (base: string): BaseStats | null => {
+  const b = BASES[base], s = STATS_100[base];
+  return b ? (s ? { ...b, ...s } : b) : null;
+};
 
 /** 仮のベースの種類 (計算機の category の代わり) */
 type ExtraCategory = "LifeFlask" | "ManaFlask" | "SkillGem";

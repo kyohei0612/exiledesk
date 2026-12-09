@@ -22,11 +22,14 @@ import { applyPoe2dbTagFixes } from "./poe2db-tag-fixes";
 import { applyAbyssSuffix } from "./poe2db-abyss-fix";
 import { dropGoneIn100 } from "./gone-in-100";
 import { jewels100, swapLines100, swapStats100 } from "./changed-in-100";
+import { pools100, swapStatsPools100 } from "./pools-100";
 import { applySpellTags } from "./spell-tags";
 import { applyEssenceFamilies } from "./essence-families";
 import { withBloodMods } from "../craft-stage/blood-mods";
 import { applyPoe2dbValueFixes } from "./poe2db-value-fixes";
 import { applyPoe2dbImplicitFixes, implicitStatOrder } from "./poe2db-implicit-fixes";
+import { applyImplicits100, implicitStats100 } from "./implicits-100";
+import { applySoulMods100 } from "./soul-mods-100";
 import runeWeights from "./rune-weights.json"; // E-03 公開値の無い重みは CoE (ルーンの特殊 MOD)
 import runeWeightsHand from "./rune-weights-hand.json"; // E-03b オーナーの決めた重み (コルの狩り 11-14)。CoE の後に重ねる
 import modStats from "./mod-stats.json";
@@ -166,7 +169,7 @@ const MOD_STATS = modStats as unknown as Record<string, ModStatFill>;
 export function filledStatsOf(modId: string, tierIndex: number): { stats: string[]; fixed: Array<[string, number]> } | null {
   const f = MOD_STATS[modId];
   const stats = f?.stats[tierIndex];
-  return stats?.length ? { stats: swapStats100(modId, stats), fixed: f!.fixed?.[tierIndex] ?? [] } : null; // 1.0 で替わった行 (changed-in-100.ts)
+  return stats?.length ? { stats: swapStatsPools100(modId, swapStats100(modId, stats)), fixed: f!.fixed?.[tierIndex] ?? [] } : null; // 1.0 で替わった行 (changed-in-100.ts)
 }
 
 /**
@@ -175,6 +178,8 @@ export function filledStatsOf(modId: string, tierIndex: number): { stats: string
  */
 type ImplicitStat = { stats: Array<[string, number, number]>; tags: string[] };
 export const implicitStatsOf = (base: string): ImplicitStat[] => {
+  const s100 = implicitStats100(base); // 1.0.0 で暗黙が替わったベース (implicits-100.ts、E-15 の 1.0 の行)
+  if (s100) return s100;
   const raw = (implicitStats as unknown as Record<string, ImplicitStat[]>)[base] ?? [];
   // poe2db に合わせて暗黙の並びを変えたベースは、元の並びから引き直す (引き継げない行は stat 無し。poe2db-implicit-fixes.ts)
   const order = implicitStatOrder(base);
@@ -259,7 +264,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   familyStats = extra.familyStats ?? {};
   baseLimits = extra.baseLimits ?? {};
   // 暗黙は poe2db に合わせる (ベルトのチャームスロット・同じ名前の別物など、poe2db-implicit-fixes.ts、2026-10-20 J5a)
-  baseInfo = applyPoe2dbImplicitFixes({ ...(extra.baseInfo ?? {}), ...(jewels?.baseInfo ?? {}) });
+  // その後に 1.0.0 の暗黙 (クロスボウ・メイス・矢筒・ベルト、implicits-100.ts、E-15 の 1.0 の行)
+  baseInfo = applyImplicits100(applyPoe2dbImplicitFixes({ ...(extra.baseInfo ?? {}), ...(jewels?.baseInfo ?? {}) }));
   jewelEmotions = jewels?.emotions ?? {};
   jewelEmotionNames = jewels?.emotionNames ?? {};
   extras = {
@@ -300,7 +306,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // 血の小瓶の専用 MOD (仮ブラッド MOD、E-43a、オーナー 12-09「エンジンにいれちゃってよさそう」) は MOD の表にだけ足す。部位の置き場 (pools) には入れないので
   // カオス・高貴などの一般の抽選には出ず、血の小瓶のリフォージ (apply-mark.ts の fixMark) だけが付ける。× で外す・MOD 一覧などは id でここから引く。中身の差し替えは blood-mods.ts の 1 か所
   // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)。付く物が変わった合金の行は差し替える (changed-in-100.ts)
-  return swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))))))));
+  // 1.0.0 で置き場から無くなった MOD・段と、段が 1 つだけの MOD の値は表で当てる (E-10 の 1.0 の行、pools-100.ts)
+  return pools100(swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data))))))))));
 }
 
 type Poe2dbFixes = {
@@ -322,6 +329,7 @@ function applyPoe2dbFixes(data: PatchData): PatchData {
   const fx: Poe2dbFixes = { weights: { ...(gen.weights ?? {}), ...(hand.weights ?? {}) }, mods: [...(gen.mods ?? []), ...(hand.mods ?? [])], pools: gen.pools ?? {} };
   const mods = new Map(data.mods);
   for (const m of fx.mods ?? []) mods.set(m.id, m);
+  applySoulMods100(mods); // 1.0.0 の魂の MOD の値 (メドヴェッドの世話、ルーン系の 1.0 の間だけ。soul-mods-100.ts)
   // ルーン (ソウルコア) の特殊 MOD の重みは Craft of Exile (beta) の Krakenbul の実測 (scripts/build-rune-weights-coe.mjs、2026-10-09)
   // 冒涜専用 MOD どうしの重みは公開されていないので全部等しい (2026-10-16 オーナー「不明につき MOD は全て均一」。指輪の Reddit の実測は使わない)
   const weightTables: Array<[string, Record<string, Record<string, number>>]> = [["poe2db-weights", fx.weights ?? {}], ["rune-weights", (runeWeights as { weights: Record<string, Record<string, number>> }).weights], ["rune-weights-hand", (runeWeightsHand as { weights: Record<string, Record<string, number>> }).weights]];

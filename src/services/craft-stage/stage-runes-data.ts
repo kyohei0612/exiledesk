@@ -27,7 +27,13 @@ type Patch = {
   effects: Record<string, Record<string, { stats: Stat[]; ja: string; en: string }>>;
   bonded: Bonded;
   added?: Record<string, AddedRune>;
+  soulMods?: SoulMod100[];
 };
+/**
+ * 1.0 で値の変わった魂の MOD (ルーンを差すと置き場に入る MOD、E-10a の rune の置き場)。rune = 置き場の鍵、stats = 段の stat、
+ * from → to = 段の値の幅 (段が 1 つで幅が from の物だけ差し替える)。当てるのは htc/soul-mods-100.ts
+ */
+export type SoulMod100 = { ref: string; rune: string; stats: string[]; from: [number, number]; to: [number, number] };
 
 const BASE = (runesRaw as unknown as { runes: Record<string, Row> }).runes;
 const BASE_BONDED = (bondedRaw as unknown as { bonded: Bonded }).bonded;
@@ -42,6 +48,8 @@ const ADDED = P.added ?? {};
 export const runeEnNow = (en: string): string => (runes100On() ? P.rows[en]?.enNow ?? en : en);
 /** 1.0 で増えた物の行 (ルーン系の 1.0 を入れるまで無い) */
 export const addedIn100 = (en: string): AddedRune | null => (runes100On() ? ADDED[en] ?? null : null);
+/** 1.0 で値の変わった魂の MOD (ルーン系の 1.0 を入れるまで空) */
+export const soulMods100 = (): SoulMod100[] => (runes100On() ? P.soulMods ?? [] : []);
 
 const RUNES_100: Record<string, Row> = {
   ...Object.fromEntries(Object.entries(BASE).map(([en, r]) => {
