@@ -28,9 +28,10 @@ function placeStart(c: CraftCourse): void {
     const it = buyStart(d, c.recipe, mulberry32(s.seed.value));
     mods = [...it.prefixes, ...it.suffixes].map((m) => ({ mod: m.modId, ...(m.tierName ? { tier: m.tierName } : {}), ...(m.fractured ? { fractured: true } : {}) }));
   }
-  if (!mods.length && !Object.keys(extra).length) return;
-  s.startMods.value = mods;
   const rarity = st.kind === "bought" && st.rarity ? { rarity: st.rarity } : {};
+  // 空のマジックから始めるコース (MOD 0・レア度だけ) も置く (12-09 に「変成 → 消去」を消した分)
+  if (!mods.length && !Object.keys(extra).length && !Object.keys(rarity).length) return;
+  s.startMods.value = mods;
   s.item.value = { ...fullSockets(startFrom(d, c.recipe.base, c.recipe.itemLevel, { mods, ...extra, ...rarity }, s.seed.value - 1)), rollSeed: s.seed.value - 1 };
 }
 

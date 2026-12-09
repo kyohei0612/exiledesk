@@ -11,7 +11,7 @@
  * レシピはどれも 200 人で完成 100% を確かめてある (tests/tutorial/craft-courses.test.ts)
  */
 import type { JaEn } from "./quiz-tutorials";
-import { amuletCourse, bootsCourse, glovesCourse, spearCourse, wandCourse, type CourseRecipe } from "./course-recipes";
+import { amuletCourse, bootsCourse, spearCourse, wandCourse, type CourseRecipe } from "./course-recipes";
 import { assignSlots, quizHit, routeOf, ruleFor, situationOf, type QuizAction, type QuizRecipe, type QuizSlot } from "../simulator/quiz-recipe";
 import { type PatchData, type StageItem } from "../craft-stage/engine";
 
@@ -43,8 +43,7 @@ export const CRAFT_COURSES: CraftCourse[] = [
     ["擦傷のエッセンス・ブラックブラッドのお告げで冒涜・偉大なる高貴のお告げ", "Abrasion essence, Blackblooded desecration, Greater Exaltation"], spearCourse()),
   fromCourse("amulet", 3, ["アミュレット", "Amulet"], { id: null, title: ["見本 (金のアミュレット)", "Example (Gold Amulet)"] },
     ["MOD 1 つのレアをパーフェクトエッセンスで置き換える・クルガルの冒涜", "Replace the only mod with a Perfect Essence, Kurgal desecration"], amuletCourse()),
-  fromCourse("gloves", 3, ["防具", "Armour"], { id: "T7R90v2JvFI", title: ["SaVeQ の手袋", "SaVeQ's gloves"] },
-    ["アストリッドでエッセンス 2 つ・左の結晶化で外れだけを消す", "Two essences with Astrid, Sinistral Crystallisation to remove only the throwaway"], glovesCourse()),
+  // gloves (SaVeQ の手袋) は 12-09 に消した: 1.0 で王者 → ヒステリーが系統のぶつかりで打てない回があり、避ける手はチュートリアルらしくない。小技は boots と同じ (オーナー 12-09「使えなくなった奴は全部一旦消しておk」)
   fromCourse("boots", 3, ["防具", "Armour"], { id: "S-7YHuq3-P4", title: ["時間術の靴", "Chronomancy boots"] },
     ["絢爛のエッセンスでレアに・アストリッド・神秘の合金と結晶化でスピリット", "Opulence essence to rare, Astrid, Spirit with crystallisation"], bootsCourse()),
 ];
