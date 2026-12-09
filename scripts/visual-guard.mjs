@@ -21,6 +21,7 @@ import { bundleEntry } from "./_bundle-ts.mjs";
 import { markWhy } from "./_marks.mjs";
 import { atPrep, judge, measureExpr } from "./visual-guard-measure.mjs";
 import { EMU_PREPS, SIM_WIN_PREPS, prepEmu2, prepSimWin } from "./visual-guard-emu.mjs";
+import { maintSkip } from "./visual-guard-maint.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -54,8 +55,12 @@ const since = opt("--since");
 const changed = since ? execFileSync("git", ["-C", ROOT, "diff", "--name-only", since, "HEAD"], { encoding: "utf8", windowsHide: true }).split(/\r?\n/).filter(Boolean) : null;
 const quiet = (id) => !!changed && !!VG_SCENES[id].watch && !changed.some((f) => VG_SCENES[id].watch.some((w) => f.startsWith(w)));
 const scenes0 = [...new Set(rules.flatMap(([, r]) => r.scenes))].filter((s) => !only || only.includes(s));
-const scenes = scenes0.filter((s) => !quiet(s));
+// 止めるスイッチ (Y-116) で止めているページの場面は開かない (○ でも × でもなく数えない。本番の作りだけ、読めない時は全部測る。visual-guard-maint.mjs、オーナー 12-09「それスキップのはず」)
+const { skip: maintOff, note: maintNote } = await maintSkip(VG_SCENES, { prod: args.includes("--prod") });
+if (!units) log(maintNote);
+const scenes = scenes0.filter((s) => !quiet(s) && !maintOff.has(s));
 for (const s of scenes0.filter(quiet)) log(`飛ばした: 変わりなし (${s}、${since} から ${VG_SCENES[s].watch.join("・")} に変更なし)`);
+for (const s of scenes0.filter((x) => maintOff.has(x) && !quiet(x))) log(`飛ばした: メンテ (${s}、${maintOff.get(s)}を止めている)`);
 if (!rules.length) { log("中止: 回す決まりが無い (--owner / --only を見直す)"); process.exit(1); }
 
 // --- 見本 ---
@@ -287,6 +292,7 @@ for (const [w, h, mobile] of ALL_W) {
     let ok, val;
     const on = r.scenes.filter((x) => here.includes(x));
     if (!on.length) continue; // この幅で開かない場面だけの決まり (例: スマホの場面の ⑧ は PC の幅で見ない)
+    if (r.type === 1 && r.scenes.some((x) => maintOff.has(x))) { log(`${w} ${rid} 飛ばした: 比べる相手がメンテ (${r.scenes.filter((x) => maintOff.has(x)).join(",")})`); continue; } // 2 場面を比べる型 ① は片方が止めていれば比べない
     if (r.type === 7 || atPrep(r, r.scenes.length)) {
       // 新しい型 (2 段目): 場面ごとに judge、全部 ○ で ○
       const per = on.map((x) => [x, judge(r, got[x]?.err && !got[x]?.m?.[rid] ? { err: got[x].err } : got[x]?.m?.[rid])]);

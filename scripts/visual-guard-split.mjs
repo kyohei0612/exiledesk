@@ -16,6 +16,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { atPrep } from "./visual-guard-measure.mjs";
+import { maintSkip } from "./visual-guard-maint.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -36,7 +37,11 @@ const up = Object.fromEntries(Object.keys(VG_SCENES).map((s) => [s, s]));
 const root = (s) => (up[s] === s ? s : (up[s] = root(up[s])));
 for (const r of Object.values(VG_RULES)) if (r.scenes.length > 1 && !perScene(r)) for (const s of r.scenes.slice(1)) up[root(s)] = root(r.scenes[0]);
 const sceneIds = [...new Set(Object.values(VG_RULES).flatMap((r) => r.scenes))];
-const groups = Object.values(Object.groupBy(sceneIds, root));
+// 止めるスイッチ (Y-116) で止めているページの場面は開かない (U-87、オーナー 12-09「それスキップのはず」。○ でも × でもなく数えない)
+const { skip: maintOff, note: maintNote } = await maintSkip(VG_SCENES, { prod: args.includes("--prod") });
+log(maintNote);
+for (const [s, p] of maintOff) if (sceneIds.includes(s)) log(`飛ばした: メンテ (${s}、${p}を止めている)`);
+const groups = Object.values(Object.groupBy(sceneIds.filter((s) => !maintOff.has(s)), root));
 const units = groups.flatMap((g) => [...new Set(g.flatMap(widthsOf))].map((w) => g.filter((s) => widthsOf(s).includes(w)).map((s) => `${s}@${w}`)));
 
 // ② 重さ (秒)。--since で飛ぶ重い場面 (watch) は 0 として数える (開かないので)
@@ -86,5 +91,6 @@ writeFileSync(resolve(ROOT, "progress/.visual-guard-out.json"), JSON.stringify({
 // 次の回しの重さ = 今回測った秒 (落ちた窓・飛ばした場面の分は前の秒のまま)
 writeFileSync(TIMES, `${JSON.stringify({ ...past, ...took }, null, 1)}\n`);
 const bad = res.filter((x) => !x.ok).length + broke.length;
-log(`済み: × ${bad} / 決まり ${res.length} (JS エラー ${errs})`);
+const offN = sceneIds.filter((s) => maintOff.has(s)).length;
+log(`済み: × ${bad} / 決まり ${res.length} (JS エラー ${errs})${offN ? ` 飛ばした (メンテ) ${offN} 場面 ${sceneIds.filter((s) => maintOff.has(s)).join(",")}` : ""}`);
 process.exit(bad ? 1 : 0);
