@@ -31,6 +31,7 @@ VIS = 0.15  # これより薄い物は数えない
 SUB_Y, FACE_X, FACE_Y = 880, 340, 840  # 字幕の帯と左下の顔 (anim_lib の決まり)
 VW, VH = 1920, 1080  # 画面の大きさ (--short = 縦 1080x1920)
 EDGE = 40  # 画面の枠 (inset 22px + 縁) より内に収める
+EDGES = (EDGE, EDGE, EDGE)  # 左・上・右の端 (ショートは short_layout.SHORT_SAFE の置かない枠、決まり 8)
 EMPTY_S = 2.0  # 見出しだけの画面がこの秒より長いと出す
 EDGE_REST = 3  # 端にかかったまま 3 コマ (0.6 秒) 以上いたら出す
 
@@ -93,7 +94,7 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
         for p in parts:
             for b in p["boxes"]:
                 if b[2] - b[0] < 1600 and (
-                    b[0] < EDGE or b[1] < EDGE or b[2] > VW - EDGE
+                    b[0] < EDGES[0] or b[1] < EDGES[1] or b[2] > VW - EDGES[2]
                 ):  # 画面いっぱいの背景は外す
                     found.setdefault((p["name"], "画面の端 (枠)", "端"), []).append(t)
                     break
@@ -168,6 +169,12 @@ def main() -> int:
         SUB_Y, FACE_X, FACE_Y, VW, VH = 1440, 0, 1440, 1080, 1920
     here = Path(args[0]).resolve()
     sys.path.insert(0, str(here))
+    if os.environ.get("V683_SHORT") == "1" and (here / "short_layout.py").exists():
+        # 12-09 から: スマホの YouTube の字・ボタンに被らない置かない枠の内 (左・上・右) と、字幕の名前の札より上に絵を収める
+        global EDGES
+        lay = importlib.import_module("short_layout")
+        EDGES = (lay.X0, lay.Y0, lay.VW - lay.X1)
+        SUB_Y = FACE_Y = lay.TELOP[1] - lay.NAME_H
     pre = args[1:]
     from anim_lib import slide_html  # type: ignore[import-not-found]  # noqa: PLC0415
     from playwright.sync_api import sync_playwright  # noqa: PLC0415

@@ -131,12 +131,15 @@ background-size:auto,600px 600px,1920px 1080px,auto;background-repeat:no-repeat,
 .ic{filter:drop-shadow(0 0 22px rgba(224,178,91,.55))}
 """
 
-if SHORT:  # 縦: 背景と粒の広さを 1080x1920 に、上に「本編は関連動画から」の帯
+if SHORT:  # 縦: 背景と粒の広さを 1080x1920 に、置かない枠 (short_layout、決まり 8) の内の上に「本編は関連動画から」の帯
+    from short_layout import BANNER, CX  # noqa: PLC0415
+
     CSS = (CSS.replace("width:1920px;height:1080px", "width:1080px;height:1920px").replace("1920px 1080px", "1080px 1920px")
            .replace("width='1920' height='1080'", "width='1080' height='1920'"))
-    CSS += (".banner{position:absolute;left:0;top:0;width:1080px;height:96px;background:linear-gradient(#a8261a,#6e170f);"
-            "color:#fff1d6;font-size:46px;font-weight:900;display:flex;align-items:center;justify-content:center;"
-            "border-bottom:4px solid #c9a95a;z-index:5}")
+    CSS += (f".banner{{position:absolute;left:{CX}px;top:{BANNER[1]}px;transform:translateX(-50%);height:{BANNER[3] - BANNER[1]}px;"
+            "padding:0 36px;border-radius:26px;background:linear-gradient(#a8261a,#6e170f);white-space:nowrap;"
+            "color:#fff1d6;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;"
+            "border:3px solid #c9a95a;z-index:5}")
 
 BG = (
     "<div id=stone></div><div id=glow></div><div class=frame></div>"
@@ -220,9 +223,12 @@ def slide_html(sl: Slide) -> str:
 
         n = len(re.sub(r"<[^>]+>", "", sl.head))
         fs = 72 if n <= 22 else (60 if n <= 27 else 50)
-        if SHORT:  # 縦: 見出しは幅いっぱいに大きく (オーナー 12-08「動画のフォント優先」)
-            fs = 84 if n <= 11 else (78 if n <= 12 else 66)
-        pos = "left:20px;top:112px;width:1040px;text-align:center;white-space:nowrap" if SHORT else "width:1720px"
+        pos = "width:1720px"
+        if SHORT:  # 縦: 見出しは置かない枠の内の幅いっぱいに大きく (オーナー 12-08「動画のフォント優先」・12-09 の枠)
+            from short_layout import HEAD_TOP, SW, X0  # noqa: PLC0415
+
+            fs = 70 if n <= 11 else (64 if n <= 12 else 54)
+            pos = f"left:{X0}px;top:{HEAD_TOP}px;width:{SW}px;text-align:center;white-space:nowrap"
         head += f'<div class=h style="font-size:{fs}px;{pos}" data-fx="down" data-t="0.2" data-d="0.8">{sl.head}</div>'
     return f"<html lang=ja><meta charset=utf-8><style>{CSS}</style><body>{BG}{head}{''.join(sl.parts)}<script>const STARTS={starts},SC={sl.scales()};{JS}</script></body></html>"
 

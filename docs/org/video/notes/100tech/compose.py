@@ -32,7 +32,7 @@ OUTDIR = ROOT / "video" / "output"
 LOW = os.environ.get("V683_LOW") == "1" or "--low" in sys.argv  # 確認用 = 960x540、出すのは <stem>-check.mp4 の 1 本だけ
 if LOW:
     os.environ["V683_LOW"] = "1"
-SHORT = os.environ.get("V683_SHORT") == "1" or "--short" in sys.argv  # ショート (縦 1080x1920、字幕と 2 人は poe2tube の short_frame)
+SHORT = os.environ.get("V683_SHORT") == "1" or "--short" in sys.argv  # ショート (縦 1080x1920、置き場は short_layout.py)
 if SHORT:
     os.environ["V683_SHORT"] = "1"
 STEM = "100tech-short" if SHORT else "100tech"
@@ -60,9 +60,7 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     ln = SimpleNamespace(speaker=speaker, text=text, emotion="normal")
     img = Image.new("RGBA", FULL, (0, 0, 0, 0))
     if SHORT:  # 絵 (上) → 字幕 (絵の下) → 2 人 (一番下、顔だけ)。オーナー 12-08「優先は動画のほうで…二人はマジでめっちゃ↓に」
-        from poe2tube.render import short_frame  # noqa: PLC0415
-
-        short_frame._characters(img, ln, mouth, SHORT_CHAR_H, SHORT_CHAR_TOP + SHORT_CHAR_H)  # type: ignore[arg-type]
+        short_characters(img, ln, mouth)
         short_telop(img, ln)
     else:
         _telop(img, ln, compact=True)  # type: ignore[arg-type]
@@ -75,10 +73,23 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
     return a[:, :, :3], a[:, :, 3:4] / 255.0, top
 
 
-# ショートの置き場 (1080x1920): 絵 = y 250〜1440 (slides_short.Z、一番大きく)・字幕 = y 1452〜1692 (左右の真ん中にそろえる、x 60〜1020。オーナー 12-08「左寄りさえ直ればな」「字幕の話ね」)・
-# 2 人 = 一番下で顔と肩だけ (上端 y 1704、体は画面の外。字幕の下から顔が覗く)。絵に字幕と 2 人を重ねない。
-SHORT_TELOP = (60, 1452, 1020, 1692)
-SHORT_CHAR_H, SHORT_CHAR_TOP = 500, 1704
+# ショートの置き場 = short_layout.py (決まり 8。12-09 の置かない枠 SHORT_SAFE から出す): 字幕 = TELOP (左右は置いてよい所の真ん中にそろえる。
+# オーナー 12-08「左寄りさえ直ればな」「字幕の話ね」)・2 人 = 字幕の下で顔と肩だけ (体は下の枠、YouTube の字の後ろ)。絵に字幕と 2 人を重ねない。
+
+
+def short_characters(img, ln, mouth: int) -> None:  # noqa: ANN001
+    """めたん (左) とずんだもん (右) を字幕の下に。右の列 (いいね・共有など) にかけないよう CHAR_X の内に置く。"""
+    from poe2tube.render.tachie import render_tachie  # noqa: PLC0415
+    from short_layout import CHAR_H, CHAR_TOP, CHAR_X  # noqa: PLC0415
+
+    for speaker in ("metan", "zundamon"):
+        speaking = speaker == ln.speaker
+        im = render_tachie(speaker, ln.emotion if speaking else "normal", mouth if speaking else 0, CHAR_H if speaking else int(CHAR_H * 0.9))
+        if not speaking:
+            im = im.copy()
+            im.putalpha(im.getchannel("A").point(lambda a: int(a * 0.75)))
+        x = CHAR_X[0] if speaker == "metan" else CHAR_X[1] - im.width
+        img.alpha_composite(im, (x, CHAR_TOP))  # 上 (顔) をそろえる。足は画面の下の枠
 
 
 def short_telop(img, ln) -> None:  # noqa: ANN001
@@ -87,7 +98,9 @@ def short_telop(img, ln) -> None:  # noqa: ANN001
     from poe2tube.render.overlay_fx import draw_emphasis_text, tight_spaces  # noqa: PLC0415
     from poe2tube.render.short_frame import wrap_text  # noqa: PLC0415
 
-    x0, y0, x1, y1 = SHORT_TELOP
+    from short_layout import TELOP  # noqa: PLC0415
+
+    x0, y0, x1, y1 = TELOP
     d = ImageDraw.Draw(img)
     color = (46, 160, 67) if ln.speaker == "zundamon" else (214, 90, 160)
     d.rounded_rectangle((x0, y0, x1, y1), 32, fill=(255, 255, 255, 255), outline=color, width=6)

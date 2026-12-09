@@ -1,7 +1,7 @@
 """ショート: 骨の壁は 1.0 で使えない (縦 1080x1920、short-script.md の 10 行、オーナー 12-09「ショートおｋそれで」)。
 章 1 (slides_1.py) の部品を縦に組み直す。台詞 z = ずんだもん、m = めたん。台詞は台本のまま (読みは reading-check-short.md)。
-置き場は前のショート (683-craft/slides_short.py) と同じ: 上の帯 y 0〜96・見出し y 112〜・絵は Z() の箱 (720x793 で組み 1.5 倍して
-x 0〜1080・y 250〜1440)・字幕 y 1452〜1692 (compose.py の SHORT_TELOP)・2 人は一番下で顔だけ。
+置き場は short_layout.py (決まり 8。12-09 にスマホの YouTube の字・ボタンに被らない「置かない枠」を入れた): 帯・見出し・
+絵は Z() の箱 (720x793 で組み ZK 倍して short_layout.PIC)・字幕 (compose.py)・2 人は字幕の下で顔だけ。
 作り: V683_SHORT=1 (build_all.py --short・voice.py --short・compose.py --short)。"""
 
 import base64
@@ -10,11 +10,12 @@ from pathlib import Path
 from anim_kit import P, card, ic, plq, xmark
 from anim_lib import Slide, at_word
 from kit100 import stamp, tag, v10
+from short_layout import PIC, ZH, ZK, ZW
 
 ROOT = Path(__file__).resolve().parents[5]
 FR, JAW, RIB, EX = "fracture", "jawbone", "rib", "exalt"
 DSC = '<span style="color:#c77dff">未発現の冒涜 ？</span>'
-CX, CW = 40, 640  # カードの左と幅 (箱 720 の中。1.5 倍で x 60〜1020 = 画面の枠 40 より内)
+CX, CW = 40, 640  # カードの左と幅 (箱 720 の中)
 
 
 def mk(lines, sid):
@@ -26,12 +27,9 @@ def serif(text: str, size: int, color: str = "#f0e2bd", align: str = "center") -
             f'line-height:1.3;text-shadow:0 3px 0 #000">{text}</div>')
 
 
-ZW, ZH, ZTOP, ZK = 720, 793, 250, 1.5
-
-
 def Z(parts: list[str]) -> list[str]:
-    """部品を 720x793 の箱に入れ、箱ごと 1.5 倍して縦の画面の幅いっぱい (y 250〜1440) に出す (字も 1.5 倍)。"""
-    return [f'<div style="position:absolute;left:0;top:{ZTOP}px;width:{ZW}px;height:{ZH}px;transform:scale({ZK});transform-origin:0 0">'
+    """部品を 720x793 の箱に入れ、箱ごと ZK 倍して見出しと字幕の間 (short_layout.PIC) に出す (字も ZK 倍)。"""
+    return [f'<div style="position:absolute;left:{PIC[0]}px;top:{PIC[1]}px;width:{ZW}px;height:{ZH}px;transform:scale({ZK});transform-origin:0 0">'
             + "".join(parts) + "</div>"]
 
 
