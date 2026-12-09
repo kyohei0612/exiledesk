@@ -9,6 +9,7 @@ import { cardStopped, maint } from "../../web/maint";
 import { craftStage as s } from "../../state/craft-stage";
 import { provideShelf, simHidden } from "../../state/for-share/shelf-context";
 import { OMEN_KEY, toggleOmen as toggleHeld, useReason, type StageItem } from "../../services/craft-stage/engine";
+import { isMark } from "../../services/craft-stage/apply-mark";
 import { tr } from "../../i18n/lang";
 
 /**
@@ -33,8 +34,10 @@ const foreseeShown = (key: string, it: StageItem | null | undefined): boolean =>
 const putrefyHidden = (key: string): boolean => key === OMEN_KEY.putrefaction;
 /** 錬金のオーブは木の棚に出さない = 新しく置けない (S-20d、スイッチ treeNoAlchemy、11-12 オーナー「錬金消してもいいけどなシミュ」。もう置いてある錬金の手は棚を通らずに開くので残る) */
 const alchemyHidden = (key: string): boolean => key === "alchemy";
+/** 1.0 の新しい素材 6 品 (フォージマーク・血の小瓶) は木の棚に出さない (hand A1、オーナー 12-09「ランダム要素ある確定事項のツリーなんてつくれん」。エミュの棚には残す) */
+const markHidden = (key: string): boolean => isMark(key);
 /** it = 棚に渡したアイテム (無ければ予見の例外は神のオーブに効かない)。品質のカレンシー (砥石・端材など) は simHidden で出さない (hand-table A18) */
-export const treeHidden = (key: string, it?: StageItem | null): boolean => !foreseeShown(key, it) && (simHidden(key) || TREE_HIDDEN.has(key) || fluxHidden(key) || putrefyHidden(key) || alchemyHidden(key));
+export const treeHidden = (key: string, it?: StageItem | null): boolean => !foreseeShown(key, it) && (simHidden(key) || TREE_HIDDEN.has(key) || fluxHidden(key) || putrefyHidden(key) || alchemyHidden(key) || markHidden(key));
 
 /**
  * block = 画面の決まりで打たせない理由 (ツリーの「フラクチャーの印が無い」など。null ならエンジンの useReason)。
