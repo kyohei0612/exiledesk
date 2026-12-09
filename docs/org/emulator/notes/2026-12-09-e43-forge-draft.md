@@ -92,3 +92,4 @@ engine.md の変え方: **E-43 を差し替え** (「pool 空 = 打てない」�
   - Bloodvial of Komaki: 訳あり「コマキの血の小瓶」
   - Bloodvial of Eldra: 訳あり「エルドラの血の小瓶」
   - Bloodvial of Rithva: 訳あり「リスヴァの血の小瓶」
+- 公式 JP の訳のズレ 2 か所は英語から訳した (オーナー 12-09): Vermilion Gold の名前「朱色の皮」→「朱色の金」、フォージマーク 3 品の効果「サフィックスモッド」→「好きなモッド (プレフィックス・サフィックスどちらでも)」(poe2db の英語は a modifier)。出どころ = 公式 https://pathofexile2.com/jp/fullrelease と poe2db の札。エンジンは変えていない (suffixOnly なし)。
