@@ -9,7 +9,7 @@ import { tr } from "../../../i18n/lang";
 import { aimKey, type Aim } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
-import { eleNoFluxOn, fluxKeysOf, fluxKeysOfAny, fluxOnlyOn, goalFluxOf, markFlux } from "../../../services/simulator/tree/tree-goal-flux";
+import { fluxKeysOf, fluxKeysOfAny, goalFluxOf, markFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { attachIn, wayOfAim } from "./tree-attach";
 import { useTree } from "./use-tree";
 import type { useEleFold } from "./use-ele-fold";
@@ -35,14 +35,14 @@ export function useFluxPick(src: FluxPickSrc): {
   const keys = computed((): string[] => {
     const d = s.data.value, doc = t.doc.value, id = src.modId();
     if (!d || !id || t.goalRarity.value !== "rare") return [];
-    if (src.ef && eleNoFluxOn()) return []; // (S-31k ⑦、スイッチ eleNoFlux) 「いずれかの元素耐性」の行にはフラックスを出さない (いずれか + フラックスの木の道はまだ作っていない)
+    if (src.ef) return []; // (S-31k ⑦) 「いずれかの元素耐性」の行にはフラックスを出さない (いずれか + フラックスの木の道はまだ作っていない)
     return (src.ef ? fluxKeysOfAny : fluxKeysOf)(d, doc.base, doc.itemLevel, id, src.tier()); // 「いずれか」は火・冷気・雷のどれでも (仮の火で引かない)
   });
   const chosen = computed(() => goalFluxOf(t.doc.value));
   const aimed = computed(() => src.aim()?.tier === src.tier());
   /** この段が狙いで、完成形のフラックスがこの MOD を変える時のそのフラックス (ボタンの字に足す) */
-  // (S-31k ⑥、スイッチ fluxOnly) フラックスを選んだ狙い (印 flux) だけ。印の無い前の木は今までどおり
-  const here = computed(() => (aimed.value && chosen.value && keys.value.includes(chosen.value) && (!fluxOnlyOn() || !(t.doc.value.memoAims ?? []).some((a) => a.flux) || !!src.aim()?.flux) ? chosen.value : null));
+  // (S-31k ⑥) フラックスを選んだ狙い (印 flux) だけ。印の無い前の木は今までどおり
+  const here = computed(() => (aimed.value && chosen.value && keys.value.includes(chosen.value) && (!(t.doc.value.memoAims ?? []).some((a) => a.flux) || !!src.aim()?.flux) ? chosen.value : null));
   /** 選べない訳: フラクチャーした MOD は変わらない (E-22a)・狙いに足せない */
   const blockNow = computed((): string | null => {
     if (aimed.value && src.aim()?.fractured) return tr("フラクチャーした MOD はフラックスで変わらない", "Fractured mods aren't changed by a Flux");
@@ -62,11 +62,10 @@ export function useFluxPick(src: FluxPickSrc): {
     }
     return null;
   }
-  /** 外す: (スイッチ fluxOnly) この狙いの印だけ外し、印が無くなればフラックスも外す。スイッチの外は完成形のフラックスを外す */
+  /** 外す: この狙いの印だけ外し、印が無くなればフラックスも外す */
   function off(): void {
     simOp("remove-goal-flux");
     t.edit((d) => {
-      if (!fluxOnlyOn()) { delete d.goalFlux; return; }
       const mine = src.aim(), list = d.memoAims ?? [];
       for (const a of list) if (a.flux && (src.ef ? a.anyEle : !!mine && !a.anyEle && aimKey(a) === aimKey(mine))) delete a.flux;
       if (!list.some((a) => a.flux)) delete d.goalFlux;

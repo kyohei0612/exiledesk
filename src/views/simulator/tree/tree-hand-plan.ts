@@ -24,9 +24,8 @@ import { aimedList, type MissAims } from "../../../services/simulator/tree/tree-
 import { goalCut } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { frameOfDoc } from "../../../services/simulator/tree/tree-frame";
-import { depthOf, shallow, foldAround, graftDecided, linkByContent, pruneByContent, sameHandByContent, sameHitsByContent } from "../../../services/simulator/tree/tree-judge-link";
-import { joinSameHit } from "../../../services/simulator/tree/tree-shape";
-import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
+import { depthOf, shallow, foldAround, graftDecided, linkByContent, pruneByContent, sameHandByContent } from "../../../services/simulator/tree/tree-judge-link";
+import { joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { clearHand, fractureMarks, resetBackers, kindOfHand, setBack, setHand, skipOf, subtree, type Aim, type DivineTarget, type Hand, type HandKind, type OutKind, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { joinSameShape } from "./tree-merge";
@@ -312,13 +311,8 @@ function relinkByContent(data: PatchData, d: TreeDoc, had: ReadonlySet<string>):
   // 同じ枠なら手を決めたその場で自動の ↩ とまとめ (組む間も止めない、11-06 オーナー「同じ枠があったらその枠に打つカレンシーって決まってる」。前は整理を押すまで待った = S-193)
   linkByContent(d, loose, j);
   mergeOpenSame(d, loose, j);
-  // (end C5、スイッチ hitJoin) 新しい箱だけでなく手の無い当たりの箱全部を、木の並びで後ろ → 前へまとめる (できる順で付く / 付かないが変わらない)
-  if (hitJoinOn()) joinHitsByOrder(d, j);
-  else for (const b of Object.values(d.boxes)) {
-    if (had.has(b.id) || b.out !== "hit" || b.hand || b.noAutoBack) continue;
-    const to = sameHitsByContent(d, b.id, j)[0];
-    if (to) joinSameHit(d, to, [b.id], true);
-  }
+  // (end C5) 新しい箱だけでなく手の無い当たりの箱全部を、木の並びで後ろ → 前へまとめる (できる順で付く / 付かないが変わらない)
+  joinHitsByOrder(d, j);
   pruneByContent(d, j);
 }
 /**

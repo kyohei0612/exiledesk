@@ -16,25 +16,22 @@ export const GOAL_FLUX_KEYS = ["flux_fire", "flux_cold", "flux_lightning", "flux
 /** 完成形に置いた耐性フラックス (置いていない木は null) */
 export const goalFluxOf = (doc: TreeDoc): string | null => (doc.goalFlux && (GOAL_FLUX_KEYS as readonly string[]).includes(doc.goalFlux) ? doc.goalFlux : null);
 
-/** (S-31k ⑥、スイッチ fluxOnly) フラックスはそれを選んだ狙い (印 flux) だけに掛ける。印の無い前の木は今までどおり変わる狙い全部 */
-export const fluxOnlyOn = (): boolean => flag("fluxOnly");
-/** (S-31k ⑦) 「いずれかの元素耐性」にはフラックスを付けない・打たない (オーナー 11-28 深夜「いずれか耐性にはフラックスでつけれんくしておｋ」「色々実装不足だから」) */
-export const eleNoFluxOn = (): boolean => flag("eleNoFlux");
+/* フラックスはそれを選んだ狙い (印 flux) だけに掛ける (S-31k ⑥)。印の無い前の木は今までどおり変わる狙い全部。
+ * 「いずれかの元素耐性」にはフラックスを付けない・打たない (オーナー 11-28 深夜「いずれか耐性にはフラックスでつけれんくしておｋ」「色々実装不足だから」) */
 /**
  * (S-31k ⑦) 開いた木の「いずれか」の本に付いたフラックスを外す: 印のある木は「いずれか」の本の印だけ外し、印が無くなれば完成形のフラックスも外す。
- * 印の無い前の木 (変わる狙い全部に掛けていた形) は、「いずれか」でない狙いのうちそのフラックスで変わる物に印を付け直す (無ければフラックスを外す)。スイッチ fluxOnly が閉じている間は何もしない
+ * 印の無い前の木 (変わる狙い全部に掛けていた形) は、「いずれか」でない狙いのうちそのフラックスで変わる物に印を付け直す (無ければフラックスを外す)は何もしない
  */
 export function dropAnyFlux(data: PatchData, d: TreeDoc): void {
-  if (!eleNoFluxOn() || !fluxOnlyOn() || !d.goalFlux) return;
+  if (!d.goalFlux) return;
   const list = d.memoAims ?? [];
   if (!list.some((a) => a.anyEle)) return;
   if (list.some((a) => a.flux)) for (const a of list) { if (a.anyEle) delete a.flux; }
   else for (const a of list) if (!a.anyEle && !a.fractured && fluxKeysOf(data, d.base, d.itemLevel, a.modId, a.tier).includes(d.goalFlux)) a.flux = true;
   if (!list.some((a) => a.flux)) delete d.goalFlux;
 }
-/** フラックスを掛ける狙い (印のある狙い。スイッチが閉じている・印の無い前の木は null = 変わる狙い全部) */
+/** フラックスを掛ける狙い (印のある狙い。印の無い前の木は null = 変わる狙い全部) */
 export function fluxMarked(doc: TreeDoc): Aim[] | null {
-  if (!fluxOnlyOn()) return null;
   const m = (doc.memoAims ?? []).filter((a) => a.flux);
   return m.length ? m : null;
 }
@@ -53,17 +50,16 @@ export function fluxedGoal(data: PatchData, doc: TreeDoc, item: StageItem, key: 
   return r ? { item: keep.reduce((it, m) => withMod(it, m), r.item), pairs: r.pairs } : null;
 }
 /**
- * フラックスを選んだ狙いに印を付ける (スイッチ fluxOnly。閉じている間は何もしない)。完成形のフラックスは 1 つなので、違うフラックスに選び直した時はほかの狙いの印を外す
+ * フラックスを選んだ狙いに印を付ける。完成形のフラックスは 1 つなので、違うフラックスに選び直した時はほかの狙いの印を外す
  */
 export function markFlux(d: TreeDoc, key: string, pick: (a: Aim) => boolean): void {
-  if (!fluxOnlyOn()) return;
   const list = d.memoAims ?? [];
   if (d.goalFlux !== key) for (const a of list) delete a.flux;
   for (const a of list) if (pick(a)) a.flux = true;
 }
 /** 狙いを外した後: 印のある狙いが無くなったら完成形のフラックスも外す (印の無い前の木はそのまま) */
 export function dropFluxIfNone(d: TreeDoc, hadMark: boolean): void {
-  if (fluxOnlyOn() && hadMark && !(d.memoAims ?? []).some((a) => a.flux)) delete d.goalFlux;
+  if (hadMark && !(d.memoAims ?? []).some((a) => a.flux)) delete d.goalFlux;
 }
 /** 品にフラックスを打った形 (エンジンの applyCurrency)。打てなければ null。pairs = 変わった MOD の前と後 */
 export function fluxed(data: PatchData, item: StageItem, key: string): { item: StageItem; pairs: Array<{ from: StageMod; to: StageMod }> } | null {

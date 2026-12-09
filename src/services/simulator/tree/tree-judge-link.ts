@@ -16,7 +16,7 @@ import { isClashBox } from "./tree-ess-clash"; import { isLowTierNet } from "./t
 /** 人が手を置く未設定の箱 (「打てない」の枝 S-33e2・低ティアの箱 S-33g ⑤): 自動の ↩ を付けず、振り分けた人だけが着く */
 const netBox = (b: Parameters<typeof isClashBox>[0]): boolean => isClashBox(b) || isLowTierNet(b);
 import { OUT_END } from "./tree-box-table";
-import { annulBackOn, ownAnnulOut } from "./tree-last-one";
+import { ownAnnulOut } from "./tree-last-one";
 
 const RESTART = "restart";
 /** 作った順 (箱の id は b<番号>、始まりが先) */
@@ -155,8 +155,8 @@ export function trunkOf(doc: TreeDoc, id: string, j: Judge): string | null {
   // (スイッチ wayJoin、S-51d) 次に打つ手で分けるのは同じ親の箱だけ。別の道 (親が違う) から来た同じ中身は、次の手が違っても前の箱 (幹) へまとめ、幹の手を使う
   // (オーナー 11-25「全く同じ付き方の箱はたとえそのルートが違う付き方でも箱はまとめるべき」。r/d-aa2aed0aab 10 段目の上級の高貴 / 完全の高貴)
   // (スイッチ veilSame) 発現のさせ方だけが違う骨の手は別の道でも重ねない = 下の形が違い、下の人の決めを幹へ移せず落ちた (要望 3f7043fc: 開き直すとアビスの骨の 2 箱が 1 つになり下の手 2 つが落ちた)
-  // (スイッチ annulBack、sim-rules-end D4) 一番下の段に限らず (前の lastOneHand「最後の 1 つの箱だけ」は撤回)、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
-  const own = annulBackOn() && ownAnnulOut(doc, id);
+  // (sim-rules-end D4) 一番下の段に限らず (前の lastOneHand「最後の 1 つの箱だけ」は撤回)、消去の結果の箱に人が置いた手は別の道でも手の違う幹へ畳まない (オーナー 11-28「C 戻るなら2箱やな」)
+  const own = ownAnnulOut(doc, id);
   const handOk = (t: TreeBox): boolean => sameHand(t.hand, b.hand!) || (t.parent !== b.parent && !own &&!(sameKind(t.hand, b.hand!) && veilDiff(t.hand!, b.hand!)));
   return Object.values(doc.boxes).filter((t) => t.id !== id && !!t.hand && !t.split && !t.seen && handOk(t) && !below.has(t.id) && earlier(t.id) && !straightUp(doc, id, t.id) && !qualityBetween(doc, id, t.id) && j.fitsBox(id, t.id) && j.playsAt(id, t.id) && !idleLoop(doc, id, t.id, j)).map((t) => t.id).sort((x, y) => (ip ? Number(onPath(y)) - Number(onPath(x)) : 0) || cmp(x, y))[0] ?? null;
 }

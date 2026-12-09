@@ -26,8 +26,7 @@ import { dropAnyFlux } from "../../../services/simulator/tree/tree-goal-flux";
 import { refillWhittleOuts } from "./tree-whittle-refill";
 import { fillHeldHi } from "./tree-held-use";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle"; import { baitSavedKey } from "../../../services/simulator/tree/tree-sure-gone";
-import { hitJoinOn, joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join"; import { swapSideBare } from "../../../services/simulator/tree/tree-swap-side"; import { clashHitBare, clashHitOn } from "../../../services/simulator/tree/tree-ess-clash";
-import { flag, type Flag } from "../../../web/release-flags"; // foldLate の FLAGS の行はデザインの持ち場なので足すまで as Flag
+import { joinHitsByOrder } from "../../../services/simulator/tree/tree-hit-join"; import { swapSideBare } from "../../../services/simulator/tree/tree-swap-side"; import { clashHitBare, clashHitOn } from "../../../services/simulator/tree/tree-ess-clash";
 
 /** 要確認の決めが完成 / 失敗の印だけ (手・↩ なし) で、札の箱にもう同じ印が付いている (前の版の分け方の余りが重なった物、recipe E13) */
 function sameMarkLeft(d: TreeDoc, keyOf: ReadonlyMap<string, string>, o: RecipeOrphan): boolean {
@@ -224,9 +223,9 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc): Generator<TreeDoc | void
   // 保存の決めを置き終えたら、☑ の無い消去 (全部消えてよい) の残りの枝を止まる所まで続ける (スイッチ treeNoAnnulAuto。閉じている時は上でもう続いている)
   holdAnnul(d, false);
   if (extendAnnul(data, d)) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
-  // (S-51d の見る時、スイッチ foldLate) 消去の続きで足した箱の同じ中身・同じ手の組も幹へまとめる (前は消去の続きの前にだけ見て、ツリー② の 8 段目の品質のエッセンス b42・b43 が 2 箱で残った)。
+  // (S-51d の見る時) 消去の続きで足した箱の同じ中身・同じ手の組も幹へまとめる (前は消去の続きの前にだけ見て、ツリー② の 8 段目の品質のエッセンス b42・b43 が 2 箱で残った)。
   // 浅い段への移しは下の liftToShallow の見直しで (holdLift の間は foldToTrunks の中で移さない)
-  if (flag("foldLate" as Flag) && foldToTrunks(d, () => judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
+  if (foldToTrunks(d, () => judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 幹はいつも浅い段 (end D4、スイッチ trunkShallow): 保存の手を全部置き直した後に 1 回 (途中で移すと下の保存の手が行き先を失う)
   // (スイッチ liftReplay、end D4 ⑥) 浅い段へ移した手の下の箱は札が変わる (移し先の道の札)。その札に保存の決めがあれば置き直す。保存した時は幹が浅い段にあったのに、
   // 組み直しの途中は自動の ↩ で深い兄弟に手が付き、浅い箱の下の決めの置き場が無かった (11-21 オーナー r2・r3: 2 回目の消去の後のカオス・完全な高貴が「前の版の決め」で外れた)
@@ -273,7 +272,7 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc): Generator<TreeDoc | void
   }
   fillHeldHi(d); // ヒネコラで持つ削減の「高い」の枠は既定で打たない (S-39 ②b、11-11)
   // (end C5、スイッチ hitJoin) 全部そろった木で、別の道の同じ中身の当たりの箱 (完成の箱も) を木の並びで前へまとめ、空いた ↩ の候補を付け直す (手を決めた時と同じ)
-  if (hitJoinOn() && joinHitsByOrder(d, judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
+  if (joinHitsByOrder(d, judgeMemo(data, d))) { linkLeftovers(data, d); mergeIntoBacked(data, d); }
   // 決めを打ち直した箱が後の見直しで消えた (同じ手なら戻るで下を畳んだ) 札も要確認
   // 順位の鍵の札は 1 つの箱へまとまったので、使わなかった札は要確認に出さない (S-65b)
   // 決めの無い枠の印 (open) は札の箱が今の木に無くても知らせない (データで付きえなくなった組の枠、S-65c ⑪)

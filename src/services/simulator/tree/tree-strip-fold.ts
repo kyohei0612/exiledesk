@@ -18,15 +18,14 @@ import { fracChaosFolds } from "./tree-fold-frac-chaos";
 import { routeSet } from "./tree-ideal-first";
 import { lineHomes } from "./tree-ideal-line";
 import { pointsOnly } from "./tree-same";
-import { annulBackOn } from "./tree-last-one";
 
 /**
- * (S-28n ③、スイッチ annulBack) 人が置いた消去の結果で、前の段へ ↩ するだけの箱 (戻る枝)。手の札の「↩ n 段目へ」に畳まず、先に進む枝 (外れが消えた) の隣に箱で描く
+ * (S-28n ③) 人が置いた消去の結果で、前の段へ ↩ するだけの箱 (戻る枝)。手の札の「↩ n 段目へ」に畳まず、先に進む枝 (外れが消えた) の隣に箱で描く
  * = 押して ↩ の行き先・手を替えられる (オーナー 11-28「消去も分岐せずに13段目へって途中で戻ってる…その戻り先だけ修正したくてもできんね」→「消去の枝がわかれないよね」)
  */
 export function annulBackBox(d: TreeDoc, id: string): boolean {
   const c = d.boxes[id], p = d.boxes[c?.parent ?? ""];
-  if (!annulBackOn() || !pointsOnly(c) || !p || ahead(d, id)) return false;
+  if (!pointsOnly(c) || !p || ahead(d, id)) return false;
   // (end A2 の書き替え) どの手でも、↩ と手の札は枝の一番最後: 兄弟に続きの箱 (指すだけでない箱) がある手の札に ↩ を載せない
   // (オーナー 11-28「戻る時とか何する時もそうなんだけど枠と手の札が一番最後であるべき、じゃ無いと変えれないからね戻る時の先が間違ってる時とか」)
   // (S-28n ④、0.1.845 で本番入り) 消去に限らず、人が置いた手 (自動の消去でない) の結果の ↩ だけの箱も畳まず箱で描く (兄弟が全部 ↩ か → 同じ枠へ でも。横の上限なし)
@@ -114,11 +113,10 @@ function annulHeadFolds(d: TreeDoc, out: Map<string, StripFold>): void {
   // (S-142t 案、スイッチ idealRule) 理想手の道の箱 (理想手で狙った消去の「外れが消えた」と続き) は間の箱にせず、止まった箱と同じに描く
   const route = routeSet(d);
   // (S-28j 案、スイッチ annulHandFold、開発版だけ) 外れの道で人が 1 手ずつ置いた消去の続きも、一番上の人の消去の札 ×n に畳む (r4 の 22 手。前は自動の消去だけ畳んだ)
-  // (スイッチ annulBack) 人が置いた消去で、結果に前の段への ↩ がある箱 (戻る枝) は間の箱にせず、箱と手の札を描く = 先に進む枝の隣に戻る枝が見え、
+  // 人が置いた消去で、結果に前の段への ↩ がある箱 (戻る枝) は間の箱にせず、箱と手の札を描く = 先に進む枝の隣に戻る枝が見え、
   // 要確認で光らせる「最後に戻った枝の最初の札と箱」になる (オーナー 11-28「戻る枝プラス手の札に消去で戻して欲しい」→ 案「要確認おけ」。d-c89742ab5f の 19 段目)
-  const back = annulBackOn();
   const returns = (b: TreeBox): boolean => b.outs.some((o) => { const c = d.boxes[o]; return !!c && backOnly(c) && !ahead(d, o); });
-  const midOf = (b: TreeBox): boolean => (inner(b) || (isAnnul(b) && !b.done && !(back && returns(b)))) && !route?.has(b.id);
+  const midOf = (b: TreeBox): boolean => (inner(b) || (isAnnul(b) && !b.done && !returns(b))) && !route?.has(b.id);
   for (const h of Object.values(d.boxes)) {
     if (!isAnnul(h) || h.autoAnnul) continue;
     if (!route?.has(h.id) && isAnnul(d.boxes[h.parent ?? ""])) continue; // 上の消去の畳みの中

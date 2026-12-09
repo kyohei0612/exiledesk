@@ -25,7 +25,7 @@ import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./Tr
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
 import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
-import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { flag, type Flag } from "../../../web/release-flags"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
+import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { flag } from "../../../web/release-flags"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
 import { useSimShelf } from "../use-sim-shelf";
@@ -248,7 +248,7 @@ const keepAsk = k.ask;
  * 窓でネームドを全部 ☑ したのと同じ残したい MOD を持たせる = 印ありのネームド (見本・エッセンス / 合金・置き石みな同じ) が消えたら「狙いが消えた」、外れ MOD は「外れが消えた」。
  * オーナー 12-02「狙いが消えた かな」(前の 11-28「消えてもいいMODに選ばれたらそれはハズレMODとして扱う」は窓の出ない手では撤回)
  */
-const loneGone = computed(() => flag("goneMiss" as Flag) && !keepAsk.value && k.choices.value.length === 1);
+const loneGone = computed(() => !keepAsk.value && k.choices.value.length === 1);
 const loneKeep = computed((): Aim[] => [...k.aims.value, ...k.picks.value.map((c) => c.aim).filter((a) => !k.aims.value.some((x) => aimKey(x) === aimKey(a)))]);
 /** 残したい MOD の欄を出すか = 聞く手で選べる狙いが 1 つ以上ある時 (外れしか消えない時は出さない、S-27b) と、候補 1 つの消える手で消えない狙いを ☑ 固定で見せる時 (hand D7。打ち方の keep は聞く時だけ) */
 const keepShow = computed(() => k.show.value || k.fixedOnly.value);

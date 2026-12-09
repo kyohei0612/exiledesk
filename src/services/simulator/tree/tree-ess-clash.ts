@@ -15,14 +15,9 @@ import { isMissMod, missAims, type MissAims } from "./tree-miss";
 import { aimHeldOn } from "./tree-aim";
 import { midAims } from "./tree-veil";
 import { aimsOf } from "./tree-sample";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 
 const EC = "ec:";
-/**
- * (S-33e2 ①⑦、12-02 オーナー「高貴が打った枝から伸びないとその打てない箱」) スイッチ clashAtCause: すぐ前の手でハズレ MOD が付いて打てなくなる時も、
- * エッセンス / 合金の箱の下でなく、そのハズレ MOD が付いた手の箱の横に「打てない」の箱を出す。表 release-flags-list.ts はデザイン部の持ち場なので名前だけ渡す
- */
-export const clashAtCauseOn = (): boolean => flag("clashAtCause" as Flag);
 /** 箱の鍵 (エッセンスの鍵の "/" を道の札の区切りと混ぜない) */
 export const clashKey = (ess: string): string => EC + encodeURIComponent(ess);
 /** 鍵のエッセンス / 合金の鍵 (この箱でなければ null) */

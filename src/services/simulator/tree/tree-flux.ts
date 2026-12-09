@@ -55,7 +55,7 @@ export function fluxBlock(data: PatchData, doc: TreeDoc, item: StageItem | null 
   if (!fluxOn(key) || !item) return null;
   // 木だけの見張りを置かない = 打てるかはほかのカレンシーと同じくエンジン (handProblem の useReason) だけで、品そのもの (外れ MOD の耐性も) に打つ。
   // 11-26 オーナー「フラックス関係一旦前作ったルール的なやつ削除した方がいいよ…ツリーではフラックス打てるようになったら打てるでしょ」(S-31h ⑥)
-  // (S-31k ⑦、スイッチ eleNoFlux) 「いずれかの元素耐性」を狙う木では、火・冷気・雷の耐性の付いた品に打たない (いずれか + フラックスの木の道はまだ作っていない)
-  if (flag("eleNoFlux") && anyEleOn(data, doc, item)) return tr("「いずれかの元素耐性」にはフラックスを打てない (まだ作っていない)", "Fluxes can't be used on \"any elemental resistance\" yet");
+  // (S-31k ⑦) 「いずれかの元素耐性」を狙う木では、火・冷気・雷の耐性の付いた品に打たない (いずれか + フラックスの木の道はまだ作っていない)
+  if (anyEleOn(data, doc, item)) return tr("「いずれかの元素耐性」にはフラックスを打てない (まだ作っていない)", "Fluxes can't be used on \"any elemental resistance\" yet");
   return null;
 }

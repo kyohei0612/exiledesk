@@ -11,7 +11,6 @@ import { isMissMod, missAims } from "./tree-miss";
 import { aimFams } from "./tree-junk-frame";
 import { effectOf } from "./tree-hands";
 import { eleCopyOf } from "./tree-ele-mark";
-import { flag } from "../../../web/release-flags";
 
 /** 低ティアの箱の鍵の頭 (後ろは狙いの modId。前に作った箱だけ) */
 export const LOW_TIER = "lt:";
@@ -31,23 +30,22 @@ export function holdsLowTier(data: PatchData, item: StageItem, a: Aim): boolean 
 }
 
 /**
- * (S-33g ⑤、スイッチ lowTierNet、12-03 オーナー「…ハズレMODの状態で狙いMODを決めると低ティアが出現します。本来その場合の箱も出現するべき」要望 8ae7e05d)
+ * (S-33g ⑤、12-03 オーナー「…ハズレMODの状態で狙いMODを決めると低ティアが出現します。本来その場合の箱も出現するべき」要望 8ae7e05d)
  * 前の手で低い段で付いた狙いを持ったまま、その狙いを ☑ した付け足す手に着いて止まる人 (lowTierStopOf) の行き先に、その手の下の「<狙い> 低ティア MOD」の未設定の箱 (鍵 lt:<modId>)。
- * 箱を出す決めは tree-low-tier-net、そろえるのは views の tree-low-tier-sync。表 release-flags-list.ts はデザイン部の持ち場なので名前だけ渡す
+ * 箱を出す決めは tree-low-tier-net、そろえるのは views の tree-low-tier-sync
  */
-export const lowTierNetOn = (): boolean => flag("lowTierNet");
-/** 人が手を置く低ティアの箱 (スイッチ lowTierNet の下。自動の ↩ を付けない・中身の比べで外れの箱へ移さない = 「打てない」の箱 S-33e2 と同じ扱い) */
-export const isLowTierNet = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => lowTierNetOn() && isLowTierBox(b);
+/** 人が手を置く低ティアの箱 (自動の ↩ を付けない・中身の比べで外れの箱へ移さない = 「打てない」の箱 S-33e2 と同じ扱い) */
+export const isLowTierNet = (b: Pick<TreeBox, "out" | "junkKey"> | undefined): boolean => isLowTierBox(b);
 /** 箱 b の手の下の、狙い mod の低ティアの箱 (無ければ undefined) */
 export const lowTierNetOf = (doc: TreeDoc, b: TreeBox, mod: string): string | undefined => b.outs.find((o) => isLowTierBox(doc.boxes[o]) && doc.boxes[o]!.junkKey === lowTierKey({ modId: mod }));
 
 /**
- * (スイッチ lowTierNet、S-33g hand G12c) 同じ手の下で 1 枚に重なる低ティアの箱 (自分を含む、親の結果の並び順)。手の無い物どうし・同じ手の物どうし。
- * 表の 1 枚の名前に着きうる狙いを全部並べる (12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」、案 A)。スイッチを切った時は自分だけ
+ * (S-33g hand G12c) 同じ手の下で 1 枚に重なる低ティアの箱 (自分を含む、親の結果の並び順)。手の無い物どうし・同じ手の物どうし。
+ * 表の 1 枚の名前に着きうる狙いを全部並べる (12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」、案 A)
  */
 export function lowTierMates(doc: TreeDoc, b: TreeBox): TreeBox[] {
   const p = b.parent ? doc.boxes[b.parent] : undefined;
-  if (!lowTierNetOn() || !p || !isLowTierBox(b)) return [b];
+  if (!p || !isLowTierBox(b)) return [b];
   const same = (c: TreeBox): boolean => (!c.hand && !b.hand) || (!!c.hand && !!b.hand && sameHand(c.hand, b.hand));
   return p.outs.map((o) => doc.boxes[o]).filter((c): c is TreeBox => !!c && isLowTierBox(c) && same(c));
 }
@@ -57,9 +55,9 @@ function lowTierAimFor(data: PatchData, doc: TreeDoc, lt: TreeBox, m: StageMod, 
   if (m.unrevealed) return undefined;
   return lowTierMates(doc, lt).map((x) => lowTierAimOf(doc, x, true)).find((x): x is Aim => !!x && !isMissMod(m, missAims(data, [{ ...x, tier: 99 }]), item) && isMissMod(m, missAims(data, [x]), item));
 }
-/** 箱 id から上へ辿って最初の低ティアの箱 (自分を含む。スイッチ lowTierNet の下だけ) */
+/** 箱 id から上へ辿って最初の低ティアの箱 (自分を含む) */
 function lowTierNetAbove(doc: TreeDoc, id: string | undefined): TreeBox | undefined {
-  if (!id || !lowTierNetOn()) return undefined;
+  if (!id) return undefined;
   for (let b = doc.boxes[id], n = 0; b && n < 200; b = doc.boxes[b.parent ?? ""], n++) if (isLowTierBox(b)) return b;
   return undefined;
 }

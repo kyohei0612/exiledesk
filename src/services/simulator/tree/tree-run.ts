@@ -25,7 +25,7 @@ import { fracKidAims, fracRedoAdd, noMarkFrac, sureFracOn, sureFracRedo, sureFra
 import { defaultCapDiv } from "./run-price";
 import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-stop";
 import { clashNetOf, isClashBox } from "./tree-ess-clash";
-import { isLowTierNet, lowTierNetOf, lowTierNetOn, lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
+import { isLowTierNet, lowTierNetOf, lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
 import { boxStreams, firstTryRun, mergeRetry, perBoxMode, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
 import { outWords } from "./tree-out-words";
 import { stepRow } from "./tree-step-rows";
@@ -285,7 +285,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // ☑ した狙いが低いティアで付いた人は、結果の箱へ行かずにここで止まる = 予期せぬ狙い MOD (S-33g、スイッチ lowTierBox。使った物は数える)
     const lt = oc ? lowTierStopOf(data, doc, b, oc, r.item, before, okLow) : null;
     // (S-33g ⑤、スイッチ lowTierNet) その手の下に「<狙い> 低ティア MOD」の箱があれば止めずにそこへ (未設定の箱 = 人が手を置く。予測不可に数えない)
-    const ltNet = lt && lowTierNetOn() ? lowTierNetOf(doc, b, lt.mod) : undefined;
+    const ltNet = lt ? lowTierNetOf(doc, b, lt.mod) : undefined;
     if (ltNet) { for (const [k, n, rd] of spent) { use(k, n); if (rd) fracRedoAdd(fracRedo, at, o.price(k) * n, 0); } item = r.item; arrive(ltNet, item, before); at = ltNet; continue; }
     if (lt) { for (const [k, n, rd] of spent) { use(k, n); if (rd) fracRedoAdd(fracRedo, at, o.price(k) * n, 0); } return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ltAt: at, oddWhat: { mod: lt.mod }, why: { reason: lt.why, short: lt.why, item: r.item } }); }
     okLow = lowTierOk(data, doc, b, before, r.item, okLow);

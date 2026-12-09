@@ -5,15 +5,12 @@
  * ブリーチの指輪 (オーナーの木 11-23) では別の道から来た同じ中身の完成の箱が 2 つ残り、開き直すと火ダメージの箱の ↩ が外れた。
  * オーナー (ブラック 196 経由)「２つできるのがおかしいのではと思うが」→ 案 end C5 に「ア」。
  */
-import { flag, type Flag } from "../../../web/release-flags";
 import { sameHitsByContent, shallow } from "./tree-judge-link";
 import type { Judge } from "./tree-judge";
 import type { TreeDoc } from "./tree-model";
 import { joinSameHit } from "./tree-shape";
 import { divineHitBox } from "./tree-divine";
 
-/** (スイッチ hitJoin。表 FLAGS の行はデザインの持ち場なので足すまで as Flag で読む) */
-export const hitJoinOn = (): boolean => flag("hitJoin" as Flag);
 
 /**
  * 手の無い当たりの箱を、中身の同じ当たりの箱のうち木の並びで前の物へ ↩ でまとめる (後ろ → 前だけ = 輪にならない)。

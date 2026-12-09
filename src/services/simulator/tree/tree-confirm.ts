@@ -8,7 +8,6 @@ import { tr } from "../../../i18n/lang";
 import { blocksRun, type CheckIssue } from "./tree-check";
 import type { TreeDoc } from "./tree-model";
 import { MATCH, RESTART } from "./tree-shape";
-import { flag, type Flag } from "../../../web/release-flags";
 import { idealHidden } from "./tree-ideal-hide";
 
 /** 要確認に数える知らせの種類 (輪・完成に着かない・狙い無しのカオス・品質の無い 2 周目が触媒のお告げで止まる ↩ = catBack、S-60f 11-28) */
@@ -86,9 +85,9 @@ export function confirmGroups(doc: TreeDoc, issues: readonly CheckIssue[] | null
     const stop = x.stopAt!, stopStep = depthOf(doc, stop) + 1;
     return {
       key: `cat:${x.boxId}:${stop}`, head: x.boxId, boxes: [x.boxId, stop], stopAt: stop, kind: x.kind,
-      // (スイッチ annulBack) 直す所 = この ↩ の箱そのもの (品質の無い品が入って ↩ で戻る箱。↩ をやめて手を置けばここで止まりが消える)。
+      // 直す所 = この ↩ の箱そのもの (品質の無い品が入って ↩ で戻る箱。↩ をやめて手を置けばここで止まりが消える)。
       // 前はこの ↩ を結果に持つ手の箱 (親) を指していた (オーナー 11-29「直す枠の親を指してしまってる…1フラクチャー1ハズレのとこやね」r/d-ff66fc2cf6)
-      ...(flag("annulBack" as Flag) ? { branch: x.boxId } : {}),
+      branch: x.boxId,
       title: tr(`${at} 段目の ↩ で戻った人が ${stopStep} 段目の${nameIn(doc, stop, nameOf)}で止まります`, `Runs returning (↩) from step ${at} stop at the ${nameIn(doc, stop, nameOf)} on step ${stopStep}`),
       why: x.text,
     };

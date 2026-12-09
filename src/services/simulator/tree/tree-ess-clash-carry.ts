@@ -6,7 +6,7 @@
  * 新しく付いた MOD に名前の付いた物 (冒涜・未発現・クラフト・✦・木の手のエッセンスの MOD) が無く「ハズレ MOD」があって、そのエッセンスが打てなくなる枝を、
  * 道の手を 1 つずつエンジンで当てて (その MOD が消えずに残る枝) エッセンスの箱まで運び、着いても打てなければ、その手の箱に枝を出す。
  * 消して付け直す手 (カオスなど) の箱より上へは遡らない (その手で当たりが付いた次から)。すぐ前の手 (1 段前) は tree-ess-clash-arrive (エッセンスの箱の下の枝) のまま
- * (スイッチ clashAtCause の下は 1 段前の手もここで見て、その手の箱の横に出す。12-02)。
+ * (1 段前の手もここで見て、その手の箱の横に出す。12-02)。
  * 打てないかは tree-ess-clash の clashOn (E-56) だけ。品は全部エンジンの枝 (自前で MOD を足さない)
  */
 import { mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
@@ -16,7 +16,7 @@ import { outBoxOf } from "./tree-shape";
 import { stepOutsShared } from "./tree-step-memo";
 import { effectOf, engineOmens } from "./tree-hands";
 import { aimsOf } from "./tree-sample";
-import { clashAtCauseOn, clashKey, clashOn, isClashBox, missOnlyAdded } from "./tree-ess-clash";
+import { clashKey, clashOn, isClashBox, missOnlyAdded } from "./tree-ess-clash";
 import { carryEleNos, isMissMod, missAims } from "./tree-miss";
 import { aimHeldOn } from "./tree-aim";
 import { isRevealHand } from "./tree-veil";
@@ -60,8 +60,8 @@ export function clashAttachOf(data: PatchData, doc: TreeDoc, id: string, frameOf
   const path: string[] = [];
   for (let b: TreeBox | undefined = doc.boxes[id]; b; b = b.parent ? doc.boxes[b.parent] : undefined) path.push(b.id);
   const x = missAims(data, aimsOf(data, doc)), key = clashKey(ess), out: string[] = [];
-  // (S-33e2 ⑦、スイッチ clashAtCause) すぐ前の手 (1 段前) も同じ見方で、その手の箱の横に出す (オーナー 12-02「高貴が打った枝から伸びないとその打てない箱」)。切ると 2 段前から
-  for (let k = clashAtCauseOn() ? 1 : 2; k < path.length; k++) {
+  // (S-33e2 ⑦) すぐ前の手 (1 段前) も同じ見方で、その手の箱の横に出す (オーナー 12-02「高貴が打った枝から伸びないとその打てない箱」)。切ると 2 段前から
+  for (let k = 1; k < path.length; k++) {
     const a = doc.boxes[path[k]!]!, fa = frameOf(a.id);
     if (!a.hand) continue;
     // 消して付け直す手 (カオスなど) より上は見ない (オーナー 12-01「カオスより前についたハズレは無視でしょ」)

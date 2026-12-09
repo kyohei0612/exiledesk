@@ -9,7 +9,6 @@ import { isDivineAim } from "./tree-divine";
 import { effectOf, isCatalyst } from "./tree-hands";
 import { bothPartOf } from "./tree-ideal-first";
 import { fractureMarks } from "./tree-model-start";
-import { flag } from "../../../web/release-flags";
 import type { Hand, TreeBox, TreeDoc } from "./tree-model";
 
 /** 型の写し (表は import しない) が TreeBox["out"] と同じか */
@@ -22,12 +21,12 @@ export const fixedHand = (ph: Hand | null | undefined): boolean => ph?.pick === 
 
 /**
  * 題の種類 (打たない箱・帯の頭の前まで)。ph = 親の箱の手 (headOf は今のタブの木から引く)、half = 2 つ狙いの片方だけ当たりか (描いている木で見る)。
- * marked = 木に ✦ の印がある。スイッチ fracMarkTitle の下では ✦ の木の狙い無しのフラクチャーも「〜が固定された」(hand H6、fracFree と同じ見方。オーナー 12-03 夜「おすすめでおｋ」)
+ * marked = 木に ✦ の印がある。✦ の木の狙い無しのフラクチャーも「〜が固定された」(hand H6、fracFree と同じ見方。オーナー 12-03 夜「おすすめでおｋ」)
  */
 export function titleKindOf(b: BoxLike, ph: Hand | null | undefined, half: () => boolean, marked = false): BoxKind {
   if (b.out === "blocked") return clashEssOf(b.junkKey) ? "clash" : lowTierModOf(b.junkKey) ? "lowTier" : "stop";
   if (isDivineAim(ph) && (b.out === "hit" || b.out === "junk")) return b.out === "hit" ? "divineHit" : "divineMiss";
-  const fixed = fixedHand(ph), free = fixed && !!ph?.free && !(marked && flag("fracMarkTitle"));
+  const fixed = fixedHand(ph), free = fixed && !!ph?.free && !marked;
   if (b.out === "hit") {
     if (!b.aim) return "hitBare";
     if (free) return "fracIfHit";

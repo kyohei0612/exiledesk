@@ -61,8 +61,8 @@ export function handAims(doc: TreeDoc, id: string, aims: readonly Aim[]): readon
  * (10-24 不在のアミュ B: 右側の結晶化 + 無限のエッセンスで冒涜の外れを消す。% 能力値を狙いに数えると、次の冒涜で置き換わった時に「狙いが消えた」になった)
  */
 export function aimsOf(data: PatchData, doc: TreeDoc): Aim[] {
-  // (スイッチ tidyQuick) 木が変わらない間 (holdDocSig の中) は 1 回だけ作る。呼ぶたびに木の全部の箱を見て、整理の 2 割・組み直しの 5% だった (r/s0hIXAlm 555 箱、12-04)
-  const no = flag("tidyQuick") ? docHeld(doc) : 0;
+  // 木が変わらない間 (holdDocSig の中) は 1 回だけ作る。呼ぶたびに木の全部の箱を見て、整理の 2 割・組み直しの 5% だった (r/s0hIXAlm 555 箱、12-04)
+  const no = docHeld(doc);
   if (no && no === aimsMemo.no && data === aimsMemo.data) return [...aimsMemo.out];
   const out = aimsRaw(data, doc);
   if (no) Object.assign(aimsMemo, { no, data, out: [...out] });
