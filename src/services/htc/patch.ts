@@ -22,6 +22,7 @@ import { applyPoe2dbTagFixes } from "./poe2db-tag-fixes";
 import { applyAbyssSuffix } from "./poe2db-abyss-fix";
 import { applySpellTags } from "./spell-tags";
 import { applyEssenceFamilies } from "./essence-families";
+import { withBloodMods } from "../craft-stage/blood-mods";
 import { applyPoe2dbValueFixes } from "./poe2db-value-fixes";
 import { applyPoe2dbImplicitFixes, implicitStatOrder } from "./poe2db-implicit-fixes";
 import runeWeights from "./rune-weights.json"; // E-03 公開値の無い重みは CoE (ルーンの特殊 MOD)
@@ -292,7 +293,9 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // アビスの紋章のサフィックスは本番で隠す OK 待ち (スイッチ abyssSuffix)
   const abyss = applyAbyssSuffix;
   // MOD が品に足すタグで付かなくなる組 (E-11i、spell-tags.ts)。エッセンス・合金の系統をクライアントに揃える (E-11a、essence-families.ts)
-  return applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data))))));
+  // 血の小瓶の専用 MOD (仮ブラッド MOD、E-43a、オーナー 12-09「エンジンにいれちゃってよさそう」) は MOD の表にだけ足す。部位の置き場 (pools) には入れないので
+  // カオス・高貴などの一般の抽選には出ず、血の小瓶のリフォージ (apply-mark.ts の fixMark) だけが付ける。× で外す・MOD 一覧などは id でここから引く。中身の差し替えは blood-mods.ts の 1 か所
+  return withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))))));
 }
 
 type Poe2dbFixes = {

@@ -95,3 +95,5 @@ engine.md の変え方: **E-43 を差し替え** (「pool 空 = 打てない」�
 - 公式 JP の訳のズレ 2 か所は英語から訳した (オーナー 12-09): Vermilion Gold の名前「朱色の皮」→「朱色の金」、フォージマーク 3 品の効果「サフィックスモッド」→「好きなモッド (プレフィックス・サフィックスどちらでも)」(poe2db の英語は a modifier)。出どころ = 公式 https://pathofexile2.com/jp/fullrelease と poe2db の札。エンジンは変えていない (suffixOnly なし)。
 
 - 血の小瓶 (Komaki / Eldra / Rithva) はアイテムレベル 65 以上の品にだけ使える (オーナー 12-09 の決め、ブラックの案ア。理由: 付く MOD が MOD レベル 65 以上の保証なので 65 未満の品には付く MOD が無い)。出どころ オーナー 12-09「モッドレベルの制約上アイテムレベルイコールだろうね」(付く MOD のモッドレベル 65 以上の保証から、使えるのはアイテムレベル 65 以上と同じ)、公開日にゲームで確かめる。エンジン = apply-mark.ts の markBlock、カードの「使える時」= mark-help.ts。
+
+- 仮ブラッド MOD 10 個をエンジンの MOD の表に入れた (オーナー 12-09 のバグ兼決め「バツボタンでなんか表示される…エンジンにいれちゃってよさそう」、× で「BloodVial/Tmp03 という MOD が無い」だった)。`htc/patch.ts` の `applyExtras` の最後で `withBloodMods`、置き場 (pools) には入れない = 一般の抽選に出ない。差し替えは今までどおり `blood-mods.ts`・`marks-100.json` の `bloodMods` の 1 か所 (E-43a)。
