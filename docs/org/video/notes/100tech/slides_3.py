@@ -147,6 +147,6 @@ S3_V10C = S("3-07-v10c", "1.0 では", 23, 24, lambda w: [
     stamp("△", RX + 300, 250, 60, L=0, o=w(0, "同じ癖", 0.0), out_L=1),
     P('<div class=plq style="font-size:46px;line-height:1.7;padding:24px 44px">' + T("P7") + ' <b style="color:#ffd36b">△</b><br>'
       + T("P6") + ' <b style="color:#e0503a">✕</b><br>' + T("P9") + ' <b style="color:#ffd36b">△</b></div>', 420, 280, 1080,
-      L=1, o=w(1, "覚えた", -0.6), fx="fade", se="plaque")])
+      L=1, o=w(1, "ブリーチ", 0.2), fx="fade", se="plaque")])
 
 SLIDES = [S3_DOOR, S3_Q40, S3_V10A, S3_KEEP, S3_V10B, S3_ZEN, S3_V10C]

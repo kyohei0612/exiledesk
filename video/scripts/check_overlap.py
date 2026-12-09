@@ -7,6 +7,7 @@
 - わざと重ねる部品は P(..., ok="訳") の印 (data-ok) で外す (光る枠・薄める幕・打ち消し線・アイコンに打つ ✕ など)。
 - 箱は MARGIN px 広げて比べる (枠の光や影でくっついて見える物も拾う)。
 - 名前のずれ: data-term="鍵" の付いた名前 (小ネタの名前など) が、全部の章で鍵ごとに同じ字か。
+- 空の画面: 見出し以外に何も出ていない時間が 2 秒続く所。
 - 改行: 字の塊ごとに、<br> の無い所での折り返しと 1〜2 字だけの行 (泣き別れ) を出す (絵の側で字を小さくしても直らなかった物)。
 
 使い方 (video/.venv/Scripts/python.exe -I で):
@@ -28,6 +29,7 @@ MARGIN = 8  # 箱を広げる幅 (px)
 VIS = 0.15  # これより薄い物は数えない
 SUB_Y, FACE_X, FACE_Y = 880, 340, 840  # 字幕の帯と左下の顔 (anim_lib の決まり)
 EDGE = 40  # 画面の枠 (inset 22px + 縁) より内に収める
+EMPTY_S = 2.0  # 見出しだけの画面がこの秒より長いと出す
 EDGE_REST = 3  # 端にかかったまま 3 コマ (0.6 秒) 以上いたら出す
 
 # 部品ごとの中身の箱: [x1, y1, x2, y2, 種類 (t 字 / i アイコン / b 箱)]
@@ -82,6 +84,7 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
         for w in wraps
     ]
     t = 0.0
+    empty: list[float] = []  # 見出し以外に何も出ていない時刻
     while t <= sl.dur():
         page.evaluate(f"seek({t})")
         parts = page.evaluate(_JS)
@@ -96,6 +99,8 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
                     found.setdefault((p["name"], "字幕・顔の場所", "帯"), []).append(t)
                     break
         live = [p for p in parts if p["boxes"] and not p["ok"]]
+        if not any(p["boxes"] and not p["head"] for p in parts):
+            empty.append(round(t, 1))
         for i, a in enumerate(live):
             for b in live[i + 1 :]:
                 if a["head"] and b["head"]:  # 章の名前と見出しは決まった並び (上下に接するだけ)
@@ -106,11 +111,26 @@ def check(sl: Any, html: str, page: Any) -> list[str]:
                 if pair:
                     found.setdefault((a["name"], b["name"], _kind(*pair)), []).append(round(t, 1))
         t = round(t + STEP, 2)
+    out += _gaps(sl.id, empty)
     return out + [
         f"| {sl.id} | {ts[0]:.1f}〜{ts[-1]:.1f} 秒 | {k} | {a} | {b} |"
         for (a, b, k), ts in sorted(found.items(), key=lambda kv: kv[1][0])
         if k != "端" or len(ts) >= EDGE_REST  # 出入りの動きの途中 (1〜2 コマ) は数えない
     ]
+
+
+def _gaps(sid: str, ts: list[float]) -> list[str]:
+    """空の画面 (12-09 章 3 の終わりで見出しだけが 6 秒): 見出し以外が何も無い時間が EMPTY_S 秒続いたら出す。"""
+    rows: list[str] = []
+    run: list[float] = []
+    for t in ts + [-1.0]:
+        if run and abs(t - run[-1] - STEP) < 1e-6:
+            run.append(t)
+            continue
+        if run and run[-1] - run[0] >= EMPTY_S:
+            rows.append(f"| {sid} | {run[0]:.1f}〜{run[-1]:.1f} 秒 | 空の画面 | 見出しだけ | |")
+        run = [t]
+    return rows
 
 
 _TERM = re.compile(r'data-term="([^"]+)">([^<]*)<')
