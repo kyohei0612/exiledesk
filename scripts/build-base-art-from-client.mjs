@@ -92,6 +92,12 @@ for (const [name, file] of [...dds.entries()].sort()) {
   map[name] = done.get(file);
 }
 rmSync(tmp, { recursive: true, force: true });
+// 手で足した絵 (クライアントに無い・別の出どころの物)。public/base-art/ に置いた webp を作り直しで消さないよう、ここで表に戻す
+// フォージマーク・ブラッドヴァイアル 6 品 (E-43、docs/org/research/notes/forge-icons/ の 47x47)
+Object.assign(map, {
+  "Crimson Iron": "Currency_Forge_CrimsonIron", "Scarlet Hide": "Currency_Forge_ScarletHide", "Vermilion Gold": "Currency_Forge_VermilionGold",
+  "Bloodvial of Komaki": "Currency_Forge_BloodvialKomaki", "Bloodvial of Eldra": "Currency_Forge_BloodvialEldra", "Bloodvial of Rithva": "Currency_Forge_BloodvialRithva",
+});
 writeFileSync(resolve(ROOT, "src/components/art/base-art.json"), JSON.stringify(map, null, 1) + "\n");
 const missing = [...want].filter((n) => !map[n]);
 console.log(`DDS の形式: ${[...formats].map(([k, v]) => `${k || "旧形式"}=${v}`).join(" ")}`);

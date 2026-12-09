@@ -20,7 +20,7 @@ import ShelfButton from "./ShelfButton.vue";
 import StageOmenTune from "./StageOmenTune.vue";
 import Disclosure from "../../ui/Disclosure.vue";
 import { useShelf } from "../../../state/for-share/shelf-context";
-import { bonesFor, CRAFT_RUNE_KEYS, essenceShelf, nameOfKey, OMEN_GROUPS, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
+import { bonesFor, CRAFT_RUNE_KEYS, essenceShelf, markShelf, nameOfKey, OMEN_GROUPS, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
 import { TIER } from "../../../state/for-share/tier-word";
 import { flag } from "../../../web/release-flags";
@@ -105,7 +105,7 @@ const orbSplit = computed(() => {
   void craftStage.omens.value;
   const shown = (k: string): boolean => !craftStage.hidden?.(k);
   // 棚に出さない物 (シミュレーションに要らない物) は写しから外す (ORBS は共通の一覧なので書き換えない)
-  const groups = [...ORBS, { kind: "bones", label: tr("骨", "Bones"), keys: bonesFor(it) }].map((g) => ({ ...g, keys: g.keys.filter(shown) }));
+  const groups = [...ORBS, { kind: "bones", label: tr("骨", "Bones"), keys: bonesFor(it) }, ...markShelf()].map((g) => ({ ...g, keys: g.keys.filter(shown) }));
   // お告げを抜きにして打てる物は全部 (掛けたままのお告げのせいで打てない物も残し、ボタンに理由を出す。2026-10-10「錬金の後に高貴が打てない」)
   const ok = (k: string): boolean => !(craftStage.usableBare ?? craftStage.usable)(k);
   return {
@@ -149,7 +149,7 @@ const usableAll = computed(() => {
   const ok = (k: string): boolean => !(craftStage.usableBare ?? craftStage.usable)(k);
   const sec = (label: string, keys: string[], kind?: string): { label: string; keys: string[]; kind?: string; fold?: boolean } => ({ label, keys: keys.filter((k) => ok(k) && !craftStage.hidden?.(k)), kind });
   return [
-    sec(tr("オーブ・骨", "Orbs & Abyssal Bones"), [...ORBS.flatMap((g) => g.keys), ...bonesFor(it)]),
+    sec(tr("オーブ・骨", "Orbs & Abyssal Bones"), [...ORBS.flatMap((g) => g.keys), ...bonesFor(it), ...markShelf().flatMap((g) => g.keys)]),
     // エッセンスは種類ごとに 1 つ (押すと段を出す)。どれかの段が使えれば出す (2026-10-10 オーナー「レッサー・グレーター・パーフェクトは 1 つに集約」)
     { label: tr("エッセンス", "Essences"), keys: essences.value.filter((g) => g.keys.some((k) => ok(k) && !craftStage.hidden?.(k))).map((g) => g.kind), kind: "essence-families" } as { label: string; keys: string[]; kind?: string; fold?: boolean },
     // 液化した感情 (デリリウム、ジュエル。2026-10-11): そのジュエルで使える物だけ (古代の版は時を失ったジュエル)

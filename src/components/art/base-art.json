@@ -927,5 +927,11 @@
  "Zealot Crown": "Armours_Helmets_Basetypes_HelmetIntStr03",
  "Zealot Gauntlets": "Armours_Gloves_Basetypes_GlovesStrDex03",
  "Zealot Greathammer": "Weapons_TwoHandWeapons_TwoHandMaces_Basetypes_2HMace05",
- "Zenith Vestments": "Armours_BodyArmours_Basetypes_BodyIntStr13"
+ "Zenith Vestments": "Armours_BodyArmours_Basetypes_BodyIntStr13",
+ "Crimson Iron": "Currency_Forge_CrimsonIron",
+ "Scarlet Hide": "Currency_Forge_ScarletHide",
+ "Vermilion Gold": "Currency_Forge_VermilionGold",
+ "Bloodvial of Komaki": "Currency_Forge_BloodvialKomaki",
+ "Bloodvial of Eldra": "Currency_Forge_BloodvialEldra",
+ "Bloodvial of Rithva": "Currency_Forge_BloodvialRithva"
 }
