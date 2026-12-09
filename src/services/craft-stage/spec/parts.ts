@@ -20,17 +20,16 @@ import type { Action } from "./types";
 import { addUnrevealed, reveal } from "./parts-unrevealed";
 import { tr } from "../../../i18n/lang";
 import { familiesOf } from "../../../vendor/poe2htc/engine/pool";
-import { patch100On } from "../patch100";
 
 /** 液化した軽蔑の「+1 プレフィックス / サフィックスの MOD を付けられる」の系統 (jewel-bases.json の emotions の families) */
 const CONTEMPT_FAMILY = "MaxPrefixMaxSuffix";
 /**
  * 液化した感情で付く作った MOD (シミュの数え上げ sim-engine/outcomes.ts の emotionStep もこれを使う)。
- * E-73: 1.0.0 (patch100a) の液化した軽蔑の「+1 プレフィックス / サフィックスの MOD を付けられる」(系統 MaxPrefixMaxSuffix) は固定 (フラクチャー) の MOD
+ * E-73: 1.0.0 の液化した軽蔑の「+1 プレフィックス / サフィックスの MOD を付けられる」(系統 MaxPrefixMaxSuffix) は固定 (フラクチャー) の MOD
  * ("…granted by the Ancient Potent Liquid Contempt and Ancient Liquid Contempt are now considered Fractured Modifiers")
  */
 export function emotionMod(mod: Parameters<typeof makeStageMod>[0], side: StageSide, rng: () => number): StageMod {
-  const fractured = patch100On() && familiesOf(mod).includes(CONTEMPT_FAMILY);
+  const fractured = familiesOf(mod).includes(CONTEMPT_FAMILY);
   return { ...makeStageMod(mod, side, 0, rng), crafted: true, ...(fractured ? { fractured: true } : {}) };
 }
 // チュートリアル (StageTopicGuide.vue) はここから読む
@@ -272,12 +271,9 @@ function convertElements(ctx: PartCtx, item: StageItem, res: boolean): StageAppl
   if (!f) return skip(item, tr("フラックスの種類が分からない", "Unknown Flux"));
   const c = convertByTable(ctx.data, item, f.element, f.eats, res, "flux");
   if (!c.mods.length) return skip(item, tr("変換できる耐性モッドが無い", "No resistance mod to convert"));
-  // E-73 の 1.0 の行 (patch100a、オーナー 12-09 の仮): 変えられる MOD のうち等しく 1 つだけ変える ("transform a single random modifier")
-  if (patch100On()) {
-    const one = c.mods[Math.floor(ctx.rng() * c.mods.length)]!;
-    return { applied: true, item: replaced(item, one.from, one.to), added: [one.to], removed: [one.from], converted: { element: f.element, mods: [one] } };
-  }
-  return { applied: true, item: c.item, added: c.mods.map((x) => x.to), removed: c.mods.map((x) => x.from), converted: { element: f.element, mods: c.mods } };
+  // E-73 の 1.0 の行 (オーナー 12-09 の仮): 変えられる MOD のうち等しく 1 つだけ変える ("transform a single random modifier")
+  const one = c.mods[Math.floor(ctx.rng() * c.mods.length)]!;
+  return { applied: true, item: replaced(item, one.from, one.to), added: [one.to], removed: [one.from], converted: { element: f.element, mods: [one] } };
 }
 
 /** 部品を 1 つ打つ */

@@ -20,7 +20,7 @@
  *     (胴・両手 2 / ほか 1)、規格外のベースは +1、コラプト (ヴァール) で +1 の読み。規格外はこのステージでは扱わない
  */
 import { htcBaseInfo } from "../htc/patch";
-// 表は 1.0 (patch100a) の差分を重ねて読む 1 か所 (stage-runes-data.ts)
+// 表は 1.0 の差分を重ねて読む 1 か所 (ルーン系の 1.0 を入れるまで 0.4) (stage-runes-data.ts)
 import { BONDED_RAW, RUNES_RAW } from "./stage-runes-data";
 import basesPob from "./stage-bases-pob.json";
 import { handsOf, inAny, inGroup, soulCoreFits, soulCoreSize } from "../mods/item-classes";

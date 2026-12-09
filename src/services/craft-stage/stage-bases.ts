@@ -10,7 +10,6 @@ import type { ItemBase } from "../../vendor/poe2htc/engine/types";
 import type { StageItem } from "./types";
 // ルーンの要求レベルは表を直接読む (stage-runes → apply-act → stage-bases の輪にしないため)
 import runesRaw from "./stage-runes.json";
-import { patch100On } from "./patch100";
 const RUNES = (runesRaw as unknown as { runes: Record<string, { level?: number }> }).runes;
 import stageBases from "./stage-bases.json";
 import basesPob from "./stage-bases-pob.json";
@@ -42,7 +41,7 @@ const GEMS = (gemsRaw as Array<{ en: string; ja: string; kind: string }>).filter
 interface BaseReq { level?: number; str?: number; dex?: number; int?: number }
 const REQS = (basesPob as unknown as { reqs: Record<string, BaseReq> }).reqs;
 /**
- * 1.0.0 (patch100a) のベースの要求レベル (E-11c の 1.0 の行。パッチノート「次のベースの必要レベルが …」、日本語の名前 → 英語は items-ja.json で引いた。
+ * 1.0.0 のベースの要求レベル (E-11c の 1.0 の行。パッチノート「次のベースの必要レベルが …」、日本語の名前 → 英語は items-ja.json で引いた。
  * 前の値はどれも PoB の表と合う)。張り詰めたクロスボウは PoB の表に要求レベルが無い (前は 4)
  */
 const REQ_LEVEL_100: Record<string, number> = {
@@ -54,7 +53,7 @@ const REQ_LEVEL_100: Record<string, number> = {
 };
 const reqOf = (base: string): BaseReq | null => {
   const r = REQS[base] ?? null;
-  const lv = patch100On() ? REQ_LEVEL_100[base] : undefined;
+  const lv = REQ_LEVEL_100[base];
   return lv == null ? r : { ...(r ?? {}), level: lv };
 };
 /**

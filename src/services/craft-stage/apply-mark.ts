@@ -1,11 +1,10 @@
 /**
- * apply-mark.ts — 1.0 (スイッチ patch100a) のフォージマーク・ブラッドマーク (E-43、ジン部長 12-09)。
+ * apply-mark.ts — 1.0 のフォージマーク・ブラッドマーク (E-43、ジン部長 12-09)。
  * 「選んだ MOD 1 つを、印の MOD (フラクチャー = 固定) に置き換える」手。素材 6 種は marks-100.json (poe2db の札の文)。
  * 置き換わって付く MOD (pool) は poe2db に無い (12-09) ので空 = 打てない・棚に出さない。12-11 以降の取り込みで pool を入れると動く。
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
  */
 import marksRaw from "./marks-100.json";
-import { patch100On } from "./patch100";
 import { allMods, makeStageMod, skip, without, withMod } from "./stage-core";
 import { inAny, type ItemGroup } from "../mods/item-classes";
 import { tr } from "../../i18n/lang";
@@ -32,10 +31,10 @@ const MARKS = (marksRaw as unknown as { marks: Record<string, MarkRow> }).marks;
 export const MARK_PREFIX = "mark:";
 export const markKey = (en: string): string => `${MARK_PREFIX}${en}`;
 const markOf = (key: string): MarkRow | null => (key.startsWith(MARK_PREFIX) ? MARKS[key.slice(MARK_PREFIX.length)] ?? null : null);
-/** 印の手か (スイッチが切れていれば無い手) */
-export const isMark = (key: string): boolean => patch100On() && !!markOf(key);
-/** 棚に並べる印の手 (スイッチの時だけ、付く MOD が分かっている物だけ) */
-export const markKeys = (): string[] => (patch100On() ? Object.entries(MARKS).filter(([, r]) => r.pool.length).map(([en]) => markKey(en)) : []);
+/** 印の手か */
+export const isMark = (key: string): boolean => !!markOf(key);
+/** 棚に並べる印の手 (付く MOD が分かっている物だけ) */
+export const markKeys = (): string[] => Object.entries(MARKS).filter(([, r]) => r.pool.length).map(([en]) => markKey(en));
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);
 
@@ -52,7 +51,7 @@ export const markTargets = (item: StageItem, key: string): StageMod[] => {
  */
 export function markBlock(item: StageItem, key: string): string | null {
   const r = markOf(key);
-  if (!r || !patch100On()) return tr("この手は無い", "Unknown currency");
+  if (!r) return tr("この手は無い", "Unknown currency");
   if (item.rarity !== "rare") return tr("レアにだけ使える", "Can only be used on a Rare item");
   if (!inAny(item.cls.category, r.groups)) return tr("この部位には使えない", "Can't be used on this item class");
   if (r.maxItemLevel != null && item.itemLevel > r.maxItemLevel) return tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`);

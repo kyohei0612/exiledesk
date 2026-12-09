@@ -1,13 +1,17 @@
 /**
- * stage-runes-data.ts — ルーン・ソウルコア・アイドルの表 (stage-runes.json) と絆 (rune-bonded.json) を、スイッチ patch100a の前後で読み分ける 1 か所
+ * stage-runes-data.ts — ルーン・ソウルコア・アイドルの表 (stage-runes.json) と絆 (rune-bonded.json) に 1.0 の差分を重ねる 1 か所
  * (ジン部長 12-09、E-75・E-77 の 1.0 の行。紙 docs/org/emulator/notes/2026-12-09-patch100-plan.md の #23〜#35)。
- * 1.0 の差分は stage-runes-100.json (パッチノート 1.0.0 の数と文)。元の表は書き換えない (スイッチを切ると 0.4 のまま)。
- * RUNES・BONDED は元の表と同じ鍵の入れ物で、読む時ごとに patch100On() を見る (テストの pinPatch100 で前後を切り替えられるように)
+ * 1.0 の差分は stage-runes-100.json (パッチノート 1.0.0 の数と文)。元の表は書き換えない。
+ * ルーン系の 1.0 はまだ入れない (オーナー 12-09「ルーン関係ソウルコアは実装まだでいいや」、金曜 12-11 の poe2db のデータで入れる)。
+ * 重ねと入口は残し、runes100On() が偽の間は 0.4 の表で答える。テストだけ環境変数 RUNES100=1 で 1.0 の重ねを見る (tests/helpers/runes100.ts)。
+ * RUNES・BONDED は元の表と同じ鍵の入れ物で、読む時ごとに runes100On() を見る
  */
 import runesRaw from "./stage-runes.json";
 import bondedRaw from "./rune-bonded.json";
 import patchRaw from "./stage-runes-100.json";
-import { patch100On } from "./patch100";
+
+/** 1.0 のルーン系の表を読むか (金曜のデータで入れるまで偽。テストだけ RUNES100=1) */
+export const runes100On = (): boolean => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.RUNES100 === "1";
 
 type Stat = { id: string; value: number };
 type Effect = { cat: string; catJa: string; stats: Stat[]; ja: string; en: string };
@@ -32,8 +36,8 @@ const ADDED = P.added ?? {};
 
 /** 1.0 の名前 (英語)。鍵は 0.4 の英語名のまま (手順・URL の鍵を変えない) */
 export const enNameIn100 = (en: string): string | null => P.rows[en]?.enNow ?? null;
-/** 1.0 で増えた物の行 (スイッチが切れていれば無い) */
-export const addedIn100 = (en: string): AddedRune | null => (patch100On() ? ADDED[en] ?? null : null);
+/** 1.0 で増えた物の行 (ルーン系の 1.0 を入れるまで無い) */
+export const addedIn100 = (en: string): AddedRune | null => (runes100On() ? ADDED[en] ?? null : null);
 
 const RUNES_100: Record<string, Row> = {
   ...Object.fromEntries(Object.entries(BASE).map(([en, r]) => {
@@ -50,11 +54,11 @@ const BONDED_100: Bonded = {
 };
 
 /**
- * 元の表と同じ鍵のまま、読む時にスイッチで 0.4 / 1.0 の行を返す。
+ * 元の表と同じ鍵のまま、読む時に runes100On() で 0.4 / 1.0 の行を返す。
  * 鍵の列挙 (Object.keys / entries・in) も 1.0 の表で答える (1.0 で増えた行が棚・貼り付けの名前引きに出るように)
  */
 function switched<T extends object>(base: T, next: T): T {
-  const cur = (t: T): T => (patch100On() ? next : t);
+  const cur = (t: T): T => (runes100On() ? next : t);
   return new Proxy(base, {
     get: (t, k) => Reflect.get(cur(t), k),
     has: (t, k) => Reflect.has(cur(t), k),

@@ -2,7 +2,6 @@
 // 各 it は「正しい振る舞い」を書いてあり、落ちる = バグの再現。仕様かもしれない物は describe を分けてある
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
-import { pinPatch100 } from "./helpers/patch100";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { heldOdds } from "../src/services/craft-stage/held-odds";
 import { freshItem, playPlan } from "../src/services/craft-stage/run-plan";
@@ -17,8 +16,6 @@ import { ESSENCE_KEYS } from "../src/services/htc/essence-key-table";
 import { essenceLevelOf } from "../src/vendor/poe2htc/optimizer/cost";
 
 const data = loadPatch();
-// このファイルは 1.0 の前の決まり (アストリッドは置き換えられる・フラックスは全部を変える)。1.0 は tests/patch100-runes-flux.test.ts・augment-rules.test.ts
-pinPatch100(false);
 const A = (it: StageItem, key: string, seed: number, omens: string[] = [], hint: Parameters<typeof applyCurrency>[5] = {}): StageItem => {
   const r = applyCurrency(data, it, key, mulberry32(seed), omens, hint);
   if (!r.applied) throw new Error(`${key}: ${r.reason}`);
@@ -165,20 +162,6 @@ describe("バグ: 追加分 (乱数の打ち回し・データの点検で見つ
   });
 
   // 2026-10-12 オーナーの方針「書いてある通りに、こっちで決めない」: 置き換えは止めない。付いているクラフト MOD はそのまま (上限を超えた状態) で、次のエッセンスが付かないだけ
-  it("アストリッドの創造性を置き換えても、付いているエッセンスの MOD はそのまま (上限を超えた状態)・次のエッセンスは付かない", () => {
-    let body = { ...freshItem(data, "Garment", 82), sockets: 1 };
-    body = A(body, "rune:Astrid's Creativity", 1);
-    body = A(body, "force:Body_Armours_str_dex_int/Essence_IncreasedLife||e", 2);
-    body = A(body, "force:Body_Armours_str_dex_int/Essence_ColdResistance||e", 3);
-    expect(allMods(body).filter((m) => m.crafted).length).toBe(2);
-    const r = applyCurrency(data, body, "rune:Lesser Desert Rune@1", mulberry32(4), []);
-    expect(r.applied).toBe(true);
-    expect(allMods(r.item).filter((m) => m.crafted).length).toBe(2);
-    const e = applyCurrency(data, r.item, "essence:normal:Body_Armours_str_dex_int/Essence_ChaosResistance", mulberry32(5), []);
-    expect(e.applied).toBe(false);
-    // 普通のエッセンスはマジックにだけ (ADR-004 は対象を先に見る)
-    expect(e.reason).toMatch(/クラフト MOD|エッセンスの MOD|マジックのアイテムにだけ/);
-  });
 });
 
 // E-11a (11-02): 同じ系統の MOD は 1 品に 1 つ、エッセンスにも例外なし (要望 ff4eb935、オーナー「ファミリーで被るはないな」「打てない」。10-10・10-11 の「普通の後のエッセンスは付く」はやめた) / フラクチャーは未発現の冒涜以外なんでも固定できる / フラックスで系統が被るのはあり (E-73a)
@@ -229,16 +212,6 @@ describe("決まり (オーナー確認済み)", () => {
     expect({ orb: orb.applied, manual: manual.applied }).toEqual({ orb: false, manual: true });
   });
 
-  it("耐性のフラックスで、同じ系統の MOD が 2 つになってよい (火耐性 + 冷気耐性 → 火炎フラックス → 火耐性 2 つ)", () => {
-    let ring = force(freshItem(data, "Gold Ring", 82), "Rings/FireResistance");
-    ring = force(ring, "Rings/IncreasedLife");
-    ring = A(ring, "regal", 1, [], { pick: [{ mod: "Rings/ColdResistance" }] });
-    expect(allMods(ring).map((m) => m.family)).toEqual(expect.arrayContaining(["FireResistance", "ColdResistance"]));
-    const r = applyCurrency(data, ring, "flux_fire", mulberry32(1), []);
-    expect(r.applied, r.reason).toBe(true);
-    const keys = allMods(r.item).flatMap((m) => { const md = data.mods.get(m.modId); return md ? familyKeysOf(md) : [m.family]; });
-    expect(keys.filter((k) => k === "FireResistance").length, `系統: ${keys.join(",")}`).toBe(2);
-  });
 
   it("パーフェクトエッセンス: 同じ系統の MOD を乱数の消去で消せた時だけ打てる (打てるかどうかが乱数で決まる)", () => {
     // 普通のマナ再生? → 同じ系統のパーフェクトエッセンス (ManaRegeneration)

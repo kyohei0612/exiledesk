@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-09",
- "source": "パッチノート 1.0.0 (docs/org/research/notes/poe2-683-craft/list-2.md の [1342]〜[1372]・poe2-news-683-ja.html)。スイッチ patch100a の時だけ stage-runes.json・rune-bonded.json に重ねる (stage-runes-data.ts)。鍵は 0.4 の英語名のまま (手順・URL の鍵を変えない)、enNow は 1.0 の英語名",
+ "source": "パッチノート 1.0.0 (docs/org/research/notes/poe2-683-craft/list-2.md の [1342]〜[1372]・poe2-news-683-ja.html)。ルーン系の 1.0 を入れる時 (stage-runes-data.ts の runes100On、金曜 12-11 の poe2db のデータで) だけ stage-runes.json・rune-bonded.json に重ねる。今は読まない。鍵は 0.4 の英語名のまま (手順・URL の鍵を変えない)、enNow は 1.0 の英語名",
  "note": "stats が空の効き目は 1.0 の stat の id が poe2db まで分からない物 (文だけ)。石のルーンの防具は id が前のスタン閾値のまま。added = 1.0 で増えた物 (元の表に無い鍵、行は stage-runes.json と同じ形 + 決まりの型 rule.limitId・部位 rule.slots)。poe2db の 1.0 の取り込みから入れる",
  "rows": {
   "Legacy of Kingsguard": {

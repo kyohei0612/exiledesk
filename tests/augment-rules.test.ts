@@ -4,8 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
-import { pinPatch100 } from "./helpers/patch100";
-import { patch100On } from "../src/services/craft-stage/patch100";
+import { pinRunes100 } from "./helpers/runes100";
 import { AUGMENT_RULES, AUGMENT_RULES_UNEXPECTED, augmentRule, limitBlock, SLOT_FITS, slotOk } from "../src/services/craft-stage/augment-rules";
 import { inAny } from "../src/services/mods/item-classes";
 /** 武器・防具の部位 (クライアントの表から。手で並べない) */
@@ -23,10 +22,7 @@ import type { StageItem } from "../src/services/craft-stage/types";
 import type { CraftStagePlan } from "../src/services/craft-stage/contract";
 
 const data = loadPatch();
-/** 計算機のソケットの表は読み込んだ時の決まりで作る (vitest では 1.0 のスイッチが入っている) */
-const BOUND_AT_LOAD = patch100On();
-// このファイルは 1.0 の前の決まり (スイッチ patch100a を切る)。1.0 の決まりは最後の describe
-pinPatch100(false);
+// 1.0 のソケットバウンド (アストリッド・アルダーの遺産、E-77a) は最後の describe
 const A = (item: StageItem, key: string) => applyCurrency(data, item, key, mulberry32(1), [], {});
 /** ソケットを n 個付けた白のアイテム */
 const socketed = (base: string, n: number, lvl = 82): StageItem => ({ ...freshItem(data, base, lvl), sockets: n });
@@ -36,8 +32,8 @@ describe("説明文から作った表", () => {
     const want = Object.entries(kinds as Record<string, string>).filter(([, k]) => k !== "gem").map(([n]) => n);
     expect(want.filter((n) => !AUGMENT_RULES[n])).toEqual([]);
   });
-  it("アストリッドの創造性 = 取り外し不可・置き換え可 (ソケットバウンドではない)", () => {
-    expect(augmentRule("Astrid's Creativity")).toMatchObject({ removable: false, replaceable: true, bound: false, slots: null, replacedGoes: "destroyed" });
+  it("アストリッドの創造性 = 取り外し不可・1.0 でソケットバウンド (置き換え不可、E-77a)", () => {
+    expect(augmentRule("Astrid's Creativity")).toMatchObject({ removable: false, replaceable: false, bound: true, slots: null });
   });
   it("ソケットバウンドの代表 (セールの凱旋・アトジリのソウルコア) = 取り外しも置き換えも不可、部位の制限も読む", () => {
     expect(augmentRule("Serle's Triumph")).toMatchObject({ removable: false, replaceable: false, bound: true });
@@ -91,7 +87,7 @@ describe("説明文から作った表", () => {
     expect(limitBlock("Astrid's Creativity", ["Astrid's Creativity"])).toBe("アストリッドの創造性は 1 つのアイテムに 1 個まで");
   });
   it("クラフト計算機のソケット (アストリッド / セール) も表から", () => {
-    expect(SOCKET_RUNES.find((r) => r.key === "astrid")).toMatchObject({ bound: BOUND_AT_LOAD, corruptOk: false });
+    expect(SOCKET_RUNES.find((r) => r.key === "astrid")).toMatchObject({ bound: true, corruptOk: false });
     expect(SOCKET_RUNES.find((r) => r.key === "serle")).toMatchObject({ bound: true, corruptOk: false });
   });
 });
@@ -120,14 +116,6 @@ describe("クラフトステージで はめる・置き換える", () => {
     expect(s.applied).toBe(true);
     expect(A(s.item, "rune:Lesser Desert Rune")).toMatchObject({ applied: false, reason: "セールの凱旋はソケットバウンドなので置き換えられない" });
   });
-  it("アストリッドは上書きできる (セールの凱旋で置き換え)", () => {
-    const a = A(socketed("Chain Mail", 1), "rune:Astrid's Creativity");
-    expect(a.applied).toBe(true);
-    const s = A(a.item, "rune:Serle's Triumph");
-    expect(s.applied).toBe(true);
-    expect(s.item.augments?.map((x) => x.en)).toEqual(["Serle's Triumph"]);
-    expect(s.augment?.replaced?.en).toBe("Astrid's Creativity");
-  });
   it("空きが無い時は左から最初の置き換えられる物 (ソケットバウンドは飛ばす)", () => {
     let it = A(socketed("Chain Mail", 2), "rune:Serle's Triumph").item;
     it = A(it, "rune:Lesser Desert Rune").item;
@@ -151,18 +139,30 @@ describe("クラフトステージで はめる・置き換える", () => {
   });
 });
 
-describe("1.0 (スイッチ patch100a、E-77a): アストリッドとアルダーの遺産はソケットバウンド", () => {
-  pinPatch100(true);
-  it("表の上でも bound・置き換え不可", () => {
+describe("1.0 (E-77a): アストリッドはソケットバウンド", () => {
+  it("表の上でも bound・置き換え不可、普通のルーンは置き換え可", () => {
     expect(augmentRule("Astrid's Creativity")).toMatchObject({ bound: true, replaceable: false });
-    const legacy = Object.keys(AUGMENT_RULES).filter((en) => AUGMENT_RULES[en]!.limit?.id === "AldursLegacyLimit1");
-    expect(legacy.length).toBeGreaterThan(60);
-    for (const en of legacy) expect(augmentRule(en)).toMatchObject({ bound: true, replaceable: false });
     expect(augmentRule("Iron Rune")?.bound).toBe(false);
   });
   it("アストリッドは上書きできない (セールの凱旋で置き換えようとしても断る)", () => {
     const a = A(socketed("Chain Mail", 1), "rune:Astrid's Creativity");
     expect(a.applied).toBe(true);
     expect(A(a.item, "rune:Serle's Triumph")).toMatchObject({ applied: false });
+  });
+});
+
+describe("アルダーの遺産のソケットバウンドはルーン系の 1.0 (金曜のデータで入れる、runes100On) の時だけ", () => {
+  it("今は置き換えられる", () => {
+    const legacy = Object.keys(AUGMENT_RULES).filter((en) => AUGMENT_RULES[en]!.limit?.id === "AldursLegacyLimit1");
+    for (const en of legacy) expect(augmentRule(en)?.bound).toBe(false);
+  });
+  describe("1.0 の重ね", () => {
+    pinRunes100(true);
+    it("63 種とも bound・置き換え不可", () => {
+      const legacy = Object.keys(AUGMENT_RULES).filter((en) => AUGMENT_RULES[en]!.limit?.id === "AldursLegacyLimit1");
+      expect(legacy.length).toBeGreaterThan(60);
+      for (const en of legacy) expect(augmentRule(en)).toMatchObject({ bound: true, replaceable: false });
+      expect(augmentRule("Iron Rune")?.bound).toBe(false);
+    });
   });
 });

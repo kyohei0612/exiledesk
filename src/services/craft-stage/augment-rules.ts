@@ -15,8 +15,7 @@
 import rulesRaw from "../../i18n/augment-rules.json";
 import { lang, tr } from "../../i18n/lang";
 import { clientClassOf, handsOf, inAny, inGroup } from "../mods/item-classes";
-import { patch100On } from "./patch100";
-import { addedIn100 } from "./stage-runes-data";
+import { addedIn100, runes100On } from "./stage-runes-data";
 
 interface AugmentRule {
   ja: string;
@@ -52,13 +51,13 @@ export const AUGMENT_RULES = RAW.rules;
 export const AUGMENT_RULES_UNEXPECTED = RAW.unexpected;
 
 /**
- * 1.0.0 (patch100a) でソケットバウンドになった物 (E-77a): アストリッドの創造性 ("The Astrid's Creativity Rune is now Socket-Bound")・
- * アルダーの遺産のルーン 全部 ("Aldur's Legacy Runes are now Socket-Bound"、表の limit の group = アルダーの遺産)。表 (11-22 のクライアント) はまだ前の決まり
+ * 1.0.0 でソケットバウンドになった物 (E-77a): アストリッドの創造性 ("The Astrid's Creativity Rune is now Socket-Bound"、オーナー 12-09「ソケットバウンドはアストリッドは実装やな」)・
+ * アルダーの遺産のルーン 全部 ("Aldur's Legacy Runes are now Socket-Bound"、表の limit の group = アルダーの遺産。ルーン系の 1.0 = runes100On() を入れるまで 0.4)。表 (11-22 のクライアント) はまだ前の決まり
  */
-const boundIn100 = (en: string, r: AugmentRule): boolean => en === "Astrid's Creativity" || r.limit?.id === "AldursLegacyLimit1";
+const boundIn100 = (en: string, r: AugmentRule): boolean => en === "Astrid's Creativity" || (r.limit?.id === "AldursLegacyLimit1" && runes100On());
 
 /**
- * 1.0.0 (patch100a) の表の直し (E-77 の 1.0 の行): クイポラトルのソウルコアは 1 つまで ("The Soul Core of Quipolatl is now Limited to 1"、
+ * 1.0.0 の表の直し (E-77 の 1.0 の行、ルーン系の 1.0 = runes100On() を入れるまで読まない): クイポラトルのソウルコアは 1 つまで ("The Soul Core of Quipolatl is now Limited to 1"、
  * 種類はキポラトルの流れのソウルコアと同じ GenericLimit1)・名前が変わった物 (日本語の名前は stage-runes-100.json と同じ)
  */
 const IN100: Record<string, Partial<AugmentRule>> = {
@@ -83,8 +82,7 @@ function augmentRuleIn100Added(en: string): AugmentRule | null {
 export const augmentRule = (en: string): AugmentRule | null => {
   const r = AUGMENT_RULES[en];
   if (!r) return augmentRuleIn100Added(en);
-  if (!patch100On()) return r;
-  const fix = IN100[en];
+  const fix = runes100On() ? IN100[en] : undefined;
   const r1 = fix ? { ...r, ...fix } : r;
   return !r1.bound && boundIn100(en, r1) ? { ...r1, bound: true, replaceable: false } : r1;
 };

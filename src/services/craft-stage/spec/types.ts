@@ -60,7 +60,7 @@ export type Limit =
    */
   | { kind: "openSlot"; n?: number; reason?: Words }
   /** MOD が n 個以上 (フラクチャー「with at least 4 modifiers」。未発現の枠も数に入る)。
-   *  fracturable = 1.0.0 (スイッチ patch100a) では「フラクチャーできる MOD」(E-41 の未発現・冒涜を抜いた物) だけを数える (E-42) */
+   *  fracturable = 1.0.0 では「フラクチャーできる MOD」(E-41 の未発現・冒涜を抜いた物) だけを数える (E-42) */
   | { kind: "modsAtLeast"; n: number; fracturable?: boolean }
   /** 固定 (フラクチャー) した MOD がまだ無い (固定は 1 つ。2026-10-08 オーナー確認、11-16「フラクチャーは今と同じ1つまで」。E-40) */
   | { kind: "noFractured" }
@@ -83,7 +83,7 @@ export type Limit =
   | { kind: "fracturableClass" }
   /** 作った MOD が 1 つも無い (液化した感情: 前の感情で付いた MOD がある間は使えない。2026-10-12 オーナー) */
   | { kind: "noCrafted" }
-  /** 1.0 (patch100a) のフラックス: その属性の耐性の MOD がもう付いていない (E-73 の 1.0 の行、"can no longer create multiple modifiers of the same type"。オーナー 12-09 の仮) */
+  /** 1.0 のフラックス: その属性の耐性の MOD がもう付いていない (E-73 の 1.0 の行、"can no longer create multiple modifiers of the same type"。オーナー 12-09 の仮) */
   | { kind: "noSameRes"; element: string };
 
 /**

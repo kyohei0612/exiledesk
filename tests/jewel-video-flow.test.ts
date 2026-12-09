@@ -6,7 +6,6 @@
 // 回数を見る時は FLOW_STATS=1 で回す (費用の目安を出す)
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
-import { pinPatch100 } from "./helpers/patch100";
 import { freshItem } from "../src/services/craft-stage/run-plan";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { revealOffers } from "../src/services/craft-stage/apply-desecrate";
@@ -136,43 +135,8 @@ function enFlow(seed: number, cap = 5000): Run {
   return r;
 }
 
-// 動画は 1.0 の前の流れ (左の消去で侮蔑を外す)。1.0 (スイッチ patch100a) では侮蔑の MOD がフラクチャー扱いになり外せない = 最後の describe
-describe("参考動画のジュエルクラフトを最後まで", () => {
-  pinPatch100(false);
-  it("日本語の動画 (エメラルド): クリ率固定・クリダメ・冒涜のサフィ 3 つ + アタックダメージ + 獰猛", () => {
-    for (const seed of [1, 2, 3]) {
-      const r = jpFlow(seed);
-      expect(r.ok).toBe(true);
-      expect(r.item.suffixes.map((m) => m.modId.split("/")[1])).toEqual(expect.arrayContaining(["JewelAttackCriticalChance", "JewelAttackCriticalDamage"]));
-      expect(r.item.suffixes).toHaveLength(3);
-    }
-  });
-  it("英語の動画 (サファイア): クリ率・クリダメ・冒涜のサフィ 3 つ + 最大 ES + 獰猛", () => {
-    for (const seed of [1, 2, 3]) {
-      const r = enFlow(seed);
-      expect(r.ok).toBe(true);
-      expect(r.item.suffixes).toHaveLength(3);
-    }
-  });
-  it.runIf(process.env.FLOW_STATS)("回数の目安", () => {
-    for (const [name, f] of [["jp", jpFlow], ["en", enFlow]] as const) {
-      const N = 200, sum: Record<string, number[]> = {};
-      let fail = 0;
-      for (let i = 0; i < N; i++) {
-        const r = f(1000 + i);
-        if (!r.ok) { if (!fail++) console.log(name, "失敗の例", JSON.stringify(r.uses), "\n" + r.log.slice(-25).join("\n")); continue; }
-        for (const [k, v] of Object.entries({ ...r.uses, bases: r.bases })) (sum[k] ??= []).push(v);
-      }
-      const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-      console.log(name, "fail", fail, Object.entries(sum).map(([k, a]) => `${k}: 平均 ${(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1)} 中央 ${med(a)}`).join("\n"));
-      const one = f(7);
-      console.log(name, "例", one.ok, JSON.stringify(one.uses), "土台", one.bases, "\n" + one.log.filter((l) => !l.startsWith("chaos")).join("\n") + "\n完成:\n" + [...one.item.prefixes, ...one.item.suffixes].map((m) => `${m.side} ${m.textEn}${m.fractured ? " (固定)" : ""}${m.desecrated ? " (冒涜)" : ""}${m.crafted ? " (デリリウム)" : ""}`).join("\n"));
-    }
-  }, 600000);
-});
-
-describe("1.0 (スイッチ patch100a、E-73): 侮蔑の MOD はフラクチャー扱い", () => {
-  pinPatch100(true);
+// 参考動画の流れ (左の消去で侮蔑を外す) は 1.0 の前の決まり。1.0 は侮蔑の MOD がフラクチャー扱いで外せないので、動画の最後までの再現は 12-09 に消した (E-73 の 1.0 の行)
+describe("1.0 (E-73): 侮蔑の MOD はフラクチャー扱い", () => {
   it("侮蔑で付いた「サフィックス +1 個」は固定で、左の消去で外せない", () => {
     for (let k = 0; k < 2000; k++) {
       let b = applyCurrency(data, freshItem(data, "Sapphire", 82), "alchemy", mulberry32(k)).item;

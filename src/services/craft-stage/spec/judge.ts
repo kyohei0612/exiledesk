@@ -5,7 +5,6 @@
  */
 import { inAny, inGroup } from "../../mods/item-classes";
 import { allMods, catalystRoom, hasAbyssMark, hasFractured, hasCatalystQuality, hasExtraCatalyst, limitOf, room, SIDES, takenFamilies, unfracturable } from "../stage-core";
-import { patch100On } from "../patch100";
 import { craftedLimitOf, essenceTarget, infiniteChoices, isInfiniteEssence } from "../apply-essence";
 import { familyBlocked } from "../../mods/mod-rules";
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";
@@ -100,8 +99,8 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
       return l.reason ? tr(l.reason.ja, l.reason.en) : tr("足す枠が無い", "No open affix slot");
     }
     case "modsAtLeast":
-      // E-42: 1.0.0 (patch100a) のフラクチャーは「フラクチャーできる MOD」だけを数える (冒涜・未発現は数えない、"at least 4 Fracturable Modifiers")
-      if (l.fracturable && patch100On()) return allMods(item).filter((m) => !unfracturable(null, item, m)).length >= l.n ? null : tr(`フラクチャーできる MOD が ${l.n} つ以上要る (冒涜・未発現の MOD は数えない)`, `Needs ${l.n}+ Fracturable mods (Desecrated and Unrevealed mods don't count)`);
+      // E-42: 1.0.0 のフラクチャーは「フラクチャーできる MOD」だけを数える (冒涜・未発現は数えない、"at least 4 Fracturable Modifiers")
+      if (l.fracturable) return allMods(item).filter((m) => !unfracturable(null, item, m)).length >= l.n ? null : tr(`フラクチャーできる MOD が ${l.n} つ以上要る (冒涜・未発現の MOD は数えない)`, `Needs ${l.n}+ Fracturable mods (Desecrated and Unrevealed mods don't count)`);
       return allMods(item).length >= l.n ? null : tr(`MOD が ${l.n} つ以上要る`, `Needs ${l.n}+ mods`);
     case "noFractured":
       // E-40: 固定は 1 つまで
@@ -137,7 +136,7 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
       return n > max ? tr(`ソケットが規格外 (${n})。熟練工のオーブで足せるのは ${max} まで`, `Sockets over the limit (${n}); Artificer's Orbs add up to ${max}`) : tr(`ソケットが上限 (${max})`, `Sockets are maxed (${max})`);
     }
     case "noSameRes": // E-73 の 1.0 の行 (オーナー 12-09 の仮)
-      return patch100On() && hasResOf(ess?.data ?? null, item, l.element) ? tr("同じ属性の耐性モッドがもう付いている", "Already has a resistance mod of this element") : null;
+      return hasResOf(ess?.data ?? null, item, l.element) ? tr("同じ属性の耐性モッドがもう付いている", "Already has a resistance mod of this element") : null;
     case "fracturableClass":
       return canFracture(item.cls.category) ? null : tr("この部位はフラクチャーできない", "This item class can't be Fractured");
     case "noCrafted":

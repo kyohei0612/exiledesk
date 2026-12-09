@@ -3,7 +3,6 @@
  * 付く MOD (pool) は poe2db 待ちで本物の表は空 (= markKeys は空、棚に出ない) なので、表の 2 品に pool を入れたふりで、選んだ MOD を固定の印の MOD に置き換えるかを見る
  */
 import { describe, expect, it, vi } from "vitest";
-import { pinPatch100 } from "./helpers/patch100";
 import { loadPatch } from "./helpers/patch";
 import { freshItem } from "../src/services/craft-stage/run-plan";
 import { placeStartMods } from "../src/services/craft-stage/start-place";
@@ -31,16 +30,7 @@ const spear = (lvl: number): StageItem => ({
 });
 const A = (item: StageItem, key: string, remove?: string) => applyCurrency(data, item, key, mulberry32(3), [], remove ? { remove } : {});
 
-describe("切った時 (0.4)", () => {
-  pinPatch100(false);
-  it("手が無い (棚にも出ない)", () => {
-    expect(markKeys()).toEqual([]);
-    expect(A(spear(60), "mark:Crimson Iron", "LocalPhysicalDamagePercent").applied).toBe(false);
-  });
-});
-
-describe("入れた時 (1.0)", () => {
-  pinPatch100(true);
+describe("1.0 のフォージマーク・ブラッドマーク", () => {
   it("棚には付く MOD の分かる物だけ", () => {
     expect(markKeys().sort()).toEqual(["mark:Bloodvial of Komaki", "mark:Crimson Iron"]);
   });

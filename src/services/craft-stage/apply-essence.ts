@@ -17,20 +17,18 @@ import { isCraftedSource } from "./tier-rank";
 import { boostedPlus } from "../../vendor/poe2htc/engine/runes";
 import { familyBlocked, hasFamily, sharesFamily } from "../mods/mod-rules";
 import { ESSENCE_KEYS } from "../htc/essence-key-table";
-import { patch100On } from "./patch100";
 import { essenceKey, parseKey, type EssenceTier } from "./key";
 import type { StageItem, StageSide } from "./types";
 
 /** そのクラスのエッセンスの MOD (側つき) */
 /**
- * 1.0.0 (patch100a) で無くなったエッセンス・合金の行 (E-51 の 1.0 の行): 迅速の合金のベルトの「フラスコは毎秒 0.75〜1 チャージを得る」
+ * 1.0.0 で無くなったエッセンス・合金の行 (E-51 の 1.0 の行): 迅速の合金のベルトの「フラスコは毎秒 0.75〜1 チャージを得る」
  * ("Swift Alloy no longer grants Flasks gain 0.75-1 charges per second when used on Belts")。ベルトに付く物が無くなるので打てない (別の MOD に替わるかは poe2db 待ち)
  */
 const GONE_IN_100 = new Set(["Belts/PerfectEssence_FlaskChargeGeneration"]);
 function essenceMods(data: PatchData, item: StageItem): Array<{ mod: Mod; side: StageSide }> {
-  const gone = patch100On();
   return SIDES.flatMap((side) => item.cls.pools.essence[side === "prefix" ? "prefixes" : "suffixes"].flatMap((id) => {
-    if (gone && GONE_IN_100.has(id)) return [];
+    if (GONE_IN_100.has(id)) return [];
     const mod = data.mods.get(id);
     return mod ? [{ mod, side }] : [];
   }));

@@ -97,16 +97,16 @@ describe("ソケット: 特別な MOD のルーン", () => {
     expect(sp.find((r) => r.key === "kolr")!.categories).toEqual(["Gloves"]);
     expect(sp.find((r) => r.key === "kolr")!.effect).toContain("マークスマン");
   });
-  it("2 ソケットに コル + カトラ + セール は穴が足りない / コル + アストリッドは組める", () => {
+  it("2 ソケットに コル + カトラ + セール は穴が足りない / コル + アストリッドは 2 つ使う", () => {
     const kk = pick({ kolr: true, katla: true });
     expect(socketsNeeded(kk)).toBe(2);
     expect(socketBlock("Gloves", false, kk, "serle")).toContain("穴が足りない");
     expect(socketBlock("Gloves", false, pick({ kolr: true, serle: true }), "katla")).toContain("穴が足りない");
-    // アストリッドは置き換えられる (先にアストリッドでクラフト → コルで置き換え) ので、穴は 1 つで足りる
+    // 1.0 でアストリッドはソケットバウンド (E-77a、置き換えられない) なので、コルと別の穴が要る
     const ka = pick({ kolr: true, astrid: true });
-    expect(socketsNeeded(ka)).toBe(1);
+    expect(socketsNeeded(ka)).toBe(2);
     expect(socketBlock("Gloves", false, pick({ kolr: true }), "astrid")).toBeNull();
-    expect(socketBlock("Gloves", false, pick({ kolr: true, astrid: true }), "serle")).toBeNull();
+    expect(socketBlock("Gloves", false, pick({ kolr: true, astrid: true }), "serle")).toContain("穴が足りない");
   });
   it("盾・指輪には差せず、コルは兜にも差せない。画面には差せる部位ごとのルーンが出る (2026-10-04 に手袋から全部位へ)", () => {
     expect(socketBlock("Shields", false, NO_SOCKET, "kolr")).toContain("差せない");

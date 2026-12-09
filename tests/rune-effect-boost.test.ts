@@ -2,7 +2,6 @@
 // ルーンシーカーの呼び声の遺産 (ワンド 75%) + 合金の「ソケットのオーグメントの効果 20〜30%」。2026-10-10 Benton の動画、データで数値を確認
 import { expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
-import { pinPatch100 } from "./helpers/patch100";
 import { startFrom } from "../src/services/craft-stage/run-plan";
 import { allMods, limitOf, runeEffectPct } from "../src/services/craft-stage/stage-core";
 import { craftedLimitOf } from "../src/services/craft-stage/apply-essence";
@@ -10,7 +9,6 @@ import type { StageItem } from "../src/services/craft-stage/types";
 
 const data = loadPatch();
 // このファイルは 1.0 の前の値 (ルーンシーカーの呼び声 75%)。1.0 (65%) は tests/patch100-runes-flux.test.ts
-pinPatch100(false);
 const wandBase = "Acrid Wand";
 const wand = (pct: number, runes: string[]): StageItem => {
   // ワンドの熟練工の上限は 1 なので、規格外 (2 ソケット) の物として直に作る

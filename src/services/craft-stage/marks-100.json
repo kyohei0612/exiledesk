@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-09",
- "source": "poe2db の 1.0 の札 (Conquerors_of_Wraeclast_items、リサーチ長の pnpm poe2db:crawl 12-09 = docs/org/emulator/notes/2026-12-09-poe2db-1.0-new.md の 2)。スイッチ patch100a の時だけ読む (apply-mark.ts)",
+ "source": "poe2db の 1.0 の札 (Conquerors_of_Wraeclast_items、リサーチ長の pnpm poe2db:crawl 12-09 = docs/org/emulator/notes/2026-12-09-poe2db-1.0-new.md の 2)。1.0 の決まりとして読む (apply-mark.ts、12-09 からスイッチ無し)",
  "note": "pool = 置き換わって付く MOD (modId・重み w)。poe2db に無い (us/Forgemark・us/Bloodmark は 404) ので空 = 打てない・棚に出さない。日本語名は poe2db の jp も未訳なので null",
  "marks": {
   "Crimson Iron": { "ja": null, "mark": "forgemark", "groups": ["weapon", "quiver"], "maxItemLevel": 64, "minModLevel": null, "suffixOnly": false, "text": "Applies a Forgemark in place of a modifier of your choice on a Rare Weapon or Quiver. Maximum Item Level 64", "pool": [] },

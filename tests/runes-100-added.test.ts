@@ -3,7 +3,7 @@
  * 本物の 7 種は poe2db の 1.0 の取り込み待ちなので、表に 1 行入れたふりで、棚・名前引き・決まり・絆が 1.0 の時だけ増えるかを見る
  */
 import { describe, expect, it, vi } from "vitest";
-import { pinPatch100 } from "./helpers/patch100";
+import { pinRunes100 } from "./helpers/runes100";
 // vi.mock は import より先に効く (vitest が上へ持ち上げる)
 import { RUNES, runeKeys, bondedFor } from "../src/services/craft-stage/stage-runes";
 import { augmentRule, limitBlock } from "../src/services/craft-stage/augment-rules";
@@ -20,9 +20,9 @@ vi.mock("../src/services/craft-stage/stage-runes-100.json", async (orig) => {
 });
 
 
-describe("1.0 で増えた行は スイッチ patch100a の時だけ出る", () => {
+describe("1.0 で増えた行はルーン系の 1.0 (runes100On) の時だけ出る", () => {
   describe("切った時 (0.4)", () => {
-    pinPatch100(false);
+    pinRunes100(false);
     it("表・棚・決まりに無い", () => {
       expect(Object.keys(RUNES)).not.toContain("Legacy of Testing");
       expect("Legacy of Testing" in RUNES).toBe(false);
@@ -31,7 +31,7 @@ describe("1.0 で増えた行は スイッチ patch100a の時だけ出る", () 
     });
   });
   describe("入れた時 (1.0)", () => {
-    pinPatch100(true);
+    pinRunes100(true);
     it("表の鍵の列挙・棚に出る", () => {
       expect(Object.keys(RUNES)).toContain("Legacy of Testing");
       expect(Object.entries(RUNES).find(([en]) => en === "Legacy of Testing")?.[1].ja).toBe("ためしの遺産");
