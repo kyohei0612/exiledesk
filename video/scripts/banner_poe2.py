@@ -140,8 +140,26 @@ def opt_a(z: Path, m: Path) -> str:
     )
 
 
-def opt_b(z: Path, m: Path, icon: Path) -> str:
-    """案 B 紋章: 左に金の輪のチョコバナナの紋、真ん中に名前、右に 2 人並び (テレビでは全身が見える)。"""
+CREST = (
+    # 金の線のチョコバナナの紋 (12-09 の気づき「元の絵は暗い地で浮く」→ 線の紋の案)
+    "<svg viewBox='0 0 200 200' width='100%' height='100%' xmlns='http://www.w3.org/2000/svg'>"
+    "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff0c0'/>"
+    "<stop offset='.5' stop-color='#e0b65a'/><stop offset='1' stop-color='#9a6a22'/></linearGradient>"
+    "<clipPath id='band'><path d='M34,166 C38,94 92,40 166,28 C178,26 182,42 172,48 C132,74 102,118 92,170 C88,186 36,186 34,166 Z'/></clipPath><clipPath id='tip'><path d='M30,0 L200,0 L200,170 Z'/></clipPath></defs>"
+    "<path d='M34,166 C38,94 92,40 166,28 C178,26 182,42 172,48 C132,74 102,118 92,170 C88,186 36,186 34,166 Z' fill='rgba(240,200,90,.28)' stroke='url(#g)' stroke-width='7' stroke-linejoin='round'/>"
+    "<g clip-path='url(#tip)'><path d='M34,166 C38,94 92,40 166,28 C178,26 182,42 172,48 C132,74 102,118 92,170 C88,186 36,186 34,166 Z' fill='#4a2a12' stroke='url(#g)' stroke-width='7' stroke-linejoin='round'/>"
+    "<g stroke='#ffd777' stroke-width='4' stroke-linecap='round'><line x1='96' y1='70' x2='104' y2='64'/><line x1='118' y1='54' x2='122' y2='62'/>"
+    "<line x1='140' y1='42' x2='148' y2='40'/><line x1='112' y1='76' x2='120' y2='78'/><line x1='132' y1='62' x2='138' y2='56'/><line x1='156' y1='38' x2='160' y2='45'/></g></g>"
+    "<path d='M62,40 C80,66 100,86 128,104' fill='none' stroke='url(#g)' stroke-width='5' stroke-linecap='round' clip-path='url(#band)'/>"
+    "<path d='M38,170 L28,190' stroke='url(#g)' stroke-width='9' stroke-linecap='round'/>"
+    "<path d='M56,150 C60,128 68,112 78,100' fill='none' stroke='#fff0c0' stroke-width='3' opacity='.55' stroke-linecap='round'/>"
+    "</svg>"
+)
+
+
+def opt_b(z: Path, m: Path, icon: Path, line: bool = False) -> str:
+    """案 B 紋章: 左に金の輪のチョコバナナの紋 (line = 金の線の紋)、真ん中に名前、右に 2 人並び (テレビでは全身が見える)。
+    2 人は顔がどちらも全部見えるよう横に並べ、めたんを少し手前に (オーナー 12-09「変にならんようにして」)。"""
     glow = '<div class=glow style="left:300px;top:200px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(190,110,40,.25),rgba(190,110,40,0) 60%)"></div>'
     deco = _icons(
         [
@@ -160,14 +178,18 @@ def opt_b(z: Path, m: Path, icon: Path) -> str:
         + '<div class=abs style="left:70px;top:70px;right:70px;bottom:70px;border:3px solid #8a7340;box-shadow:inset 0 0 0 9px #0b0807,inset 0 0 0 11px #5e4e2b"></div>'
         + _corners((70, 70, W - 70, H - 70))
         + f'<div class=ring style="left:{SAFE[0] + 30}px;top:{SAFE[1] + 80}px;width:{ring}px;height:{ring}px">'
-        + f'<img src="{_img(icon)}" style="width:100%;height:100%;object-fit:cover;filter:sepia(.5) saturate(.8) brightness(.85) contrast(1.05)"></div>'
+        + (
+            f'<div style="padding:22px;width:100%;height:100%">{CREST}</div></div>'
+            if line
+            else f'<img src="{_img(icon)}" style="width:100%;height:100%;object-fit:cover;filter:sepia(.5) saturate(.8) brightness(.85) contrast(1.05)"></div>'
+        )
         + f'<div class=abs style="left:{tx}px;top:{SAFE[1] + 96}px">'
-        + f'<div class=title style="font-size:104px;letter-spacing:6px">{TITLE}</div>'
+        + f'<div class=title style="font-size:98px;letter-spacing:6px">{TITLE}</div>'
         + '<div class=rule style="margin:24px 0 18px;background:linear-gradient(90deg,#c9a95a,#c9a95a 70%,rgba(201,169,90,0))"></div>'
-        + '<div class=sub style="font-size:40px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
-        + f'<div class=tag style="font-size:25px;margin-top:12px">{TAG}</div></div>'
-        + _ch(z, SAFE[2] - 640, SAFE[1] + 40, 840, H - 74)
-        + _ch(m, SAFE[2] - 440, SAFE[1] + 24, 860, H - 74)
+        + '<div class=sub style="font-size:38px"><span class=red>PoE2</span> 初心者向け 解説チャンネル</div>'
+        + f'<div class=tag style="font-size:23px;margin-top:12px">{TAG}</div></div>'
+        + _ch(z, SAFE[2] - 680, SAFE[1] + 48, 820, H - 74)
+        + _ch(m, SAFE[2] - 420, SAFE[1] + 30, 840, H - 74)
     )
 
 
@@ -253,7 +275,12 @@ def main() -> None:
         chars[who] = p
     z, m = chars["zundamon"], chars["metan"]
     icon = ROOT / "assets" / "brand" / "chocobanana_icon_flat_bg.png"
-    pages = {"A-band": opt_a(z, m), "B-crest": opt_b(z, m, icon), "C-gate": opt_c(z, m)}
+    pages = {
+        "A-band": opt_a(z, m),
+        "B-crest": opt_b(z, m, icon),
+        "B-crest-line": opt_b(z, m, icon, line=True),
+        "C-gate": opt_c(z, m),
+    }
     with sync_playwright() as pw:
         br = pw.chromium.launch(channel="chrome")
         pg = br.new_page(viewport={"width": W, "height": H})
