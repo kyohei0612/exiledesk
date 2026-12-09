@@ -38,6 +38,7 @@ const GEM_START_SOCKETS = 2;
 import type { CraftStagePlan, CraftStageResult, StageItem as OutItem, StageMod as OutMod, StageStep as OutStep } from "./contract";
 import type { StageAugment, StageItem, StageMod, StageSide } from "./types";
 import { liftRarity } from "./spec/judge";
+import { isMark, markRow, MARK_PREFIX, REFORGE } from "./apply-mark";
 
 /** 白 (か手順の開始のレアリティ) の新品 */
 export function freshItem(data: PatchData, base: string, itemLevel: number, rarity: StageItem["rarity"] = "normal"): StageItem {
@@ -140,6 +141,8 @@ export function stepJa(currency: string, item: StageItem): string { // E-90
   // 鍵の読みは key.ts の parseKey 1 か所
   const pk = parseKey(currency);
   if (pk.type === "reveal" && pk.index != null) return `発現 (${pk.reroll ? "引き直して " : ""}${pk.index} 番目)`;
+  if (currency === REFORGE) return "リフォージ";
+  if (isMark(currency)) return markRow(currency)?.ja ?? currency.slice(MARK_PREFIX.length);
   if (DISPOSE_JA[currency]) return DISPOSE_JA[currency]!;
   if (isUnsocket(currency)) return `ルーンを外す (${currency.slice(UNSOCKET_PREFIX.length)} 番目のソケット)`;
   if (pk.type === "set") {
@@ -173,6 +176,8 @@ export function stepEn(currency: string): string | null {
   if (fc) return `Force (${fc.rank ?? "T1"}${fc.flag === "e" ? ", Essence" : fc.flag === "d" ? ", Desecrated" : fc.flag === "f" ? ", Fractured" : ""})`;
   const pk = parseKey(currency);
   if (pk.type === "reveal" && pk.index != null) return `Reveal (${pk.reroll ? "reroll, " : ""}#${pk.index})`;
+  if (currency === REFORGE) return "Reforge";
+  if (isMark(currency)) return currency.slice(MARK_PREFIX.length);
   if (currency === "disenchant") return "Disenchant";
   if (currency === "salvage") return "Salvage";
   if (isUnsocket(currency)) return `Remove rune (socket ${currency.slice(UNSOCKET_PREFIX.length)})`;

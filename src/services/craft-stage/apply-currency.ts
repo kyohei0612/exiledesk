@@ -66,7 +66,7 @@ import { mulberry32 } from "../htc/rng";
 export { GNAWED_MAX_ILVL } from "./stage-core";
 import { applyBySpec } from "./spec/run-spec";
 import { applySanctifySet, isSanctifySet } from "./apply-vaal";
-import { applyMark, isMark } from "./apply-mark";
+import { applyMark, applyReforge, isMark, REFORGE } from "./apply-mark";
 
 /** その手の種類 (お告げの対応を引く鍵)。鍵の読みは key.ts の parseKey 1 か所 */
 export const kindOf = (currency: string): string => parseKey(currency).kind;
@@ -231,6 +231,8 @@ function applyInner(data: PatchData, item: StageItem, currency: string, rng: () 
   if (isForce(currency)) return applyForce(data, item, currency, rng);
   // 1.0 のフォージマーク・ブラッドマーク (E-43): 選んだ MOD (hint.remove) を印の MOD に置き換える
   if (isMark(currency)) return applyMark(data, item, currency, rng, hint.remove);
+  // 1.0 のリフォージ (E-43): 印の付いた MOD を固定に (冒涜の発現と同じく鍵で打つ手)
+  if (currency === REFORGE) return applyReforge(data, item, rng);
   // アクト中に落ちる物 (要望 ⑧、apply-act.ts)
   if (currency === "wisdom") return applyWisdom(item);
   if (currency === "jeweller_lesser" || currency === "jeweller_greater" || currency === "jeweller_perfect") return applyJeweller(item, currency);
