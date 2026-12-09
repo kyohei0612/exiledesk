@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.900",
+  "date": "2026-12-10",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "1.0 のパッチノートに合わせて、無くなった MOD を外し、ベースの暗黙 MOD・アタック毎秒・クリティカル率、天体の合金・液化した感情の付く物を直しました。名前を公式の日本語 (フォージマスターベンチ・キポラトル・ルーンファザーの眼の遺産) に揃えました。※1.0 で足される MOD は公開後のデータで入れます。",
+    "en": "Updated to the 1.0 patch notes: removed modifiers that no longer roll, and updated base implicits, attacks per second and critical hit chance, Celestial Alloy and Liquid Emotions. New 1.0 modifiers will be added once launch data is available."
+   }
+  ]
+ },
+ {
   "v": "0.1.899",
   "date": "2026-12-10",
   "items": [
@@ -776,18 +788,6 @@
     "area": "",
     "text": "シミュレーターで、大きなツリーを開く時と拡大縮小の時の重さをさらに軽くしました",
     "en": "Simulator: large trees now open and zoom even faster"
-   }
-  ]
- },
- {
-  "v": "0.1.860",
-  "date": "2026-12-03",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、大きなツリーを開く時の重さを直しました (v0.1.859 で重くなっていた分)",
-    "en": "Simulator: large trees open quickly again (fixes the slowdown introduced in v0.1.859)"
    }
   ]
  }

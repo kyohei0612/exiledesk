@@ -1,4 +1,7 @@
 {
+  "0.1.900": [
+    "Updated to the 1.0 patch notes: removed modifiers that no longer roll, and updated base implicits, attacks per second and critical hit chance, Celestial Alloy and Liquid Emotions. New 1.0 modifiers will be added once launch data is available."
+  ],
   "0.1.899": [
     "Updated to the 1.0 rules: only the Ancient Liquid Contempt fractures, Swift Alloy can no longer be used on belts, and Breach Essence modifiers are always fractured. In the simulator, final-form Flux only offers buildable results, and blocked Fracture steps show the rule as is. Card \"how it works here\" texts now follow 1.0."
   ],
