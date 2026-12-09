@@ -1,4 +1,15 @@
 {
+  "0.1.894": [
+    "Updated the crafting rules for PoE2 1.0 (Flux behavior is provisional)",
+    "- Fracturing: of the 4 mods, only fracturable ones are eligible, and the chance is 1/n. Breach and Liquefied Disdain mods are locked in place",
+    "- Flux (provisional): changes one resistance into another. It can't be used if the item already has that element's resistance",
+    "- Rapid Alloys can't be used on belts",
+    "- Base item required levels are now supported",
+    "- Astrid's Creativity: sockets are now socket-bound",
+    "Rebuilt the tutorial \"Desecration doesn't count as a fracture\" for the 1.0 rules",
+    "Added a \"Target mods\" box at the top of the mod list. Click it to jump to that mod's row",
+    "Windows shown over a backdrop no longer close when you click outside them (use the X, the buttons inside, or Esc)"
+  ],
   "0.1.893": [
     "Posts: when someone else comments on your post, you now get a \"Notice\" popup on the site showing how many new comments each post got"
   ],

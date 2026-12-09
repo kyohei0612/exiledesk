@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 0.1.894 MOD 一覧の窓の一番上に「完成形の MOD」の枠 (modGoalBox、634fe0df2・47a57c026・8792f7f20、要望 e97f5b18)・幕の上の窓は後ろを押して閉じない (popupNoBackdropClose、b896c24b8、U-15a)。1.0 のクラフトの決まりはスイッチ無し。オーナー 12-09「出せないものチュートリアルと記事以外出そうか」、ブラック 266
+  "modGoalBox", "popupNoBackdropClose",
   // 0.1.893 自分の記事にコメントが付いたらサイトの中で「お知らせ」の窓で知らせる (postNotify、c4d8ef79d・a5c10fc19・789e3ccb0、要望 d4676ce8、記事の D1 に 0005・Worker の /post/notice)。オーナー 12-09「出して」、ブラック 266
   "postNotify",
   // 0.1.892 デイリーの過去のお題 (dailyPast、046d5c11b・c2bdde4c3・5050aba34、要望 fb-6f787b59、Worker の /daily/past.json)・デイリーから開いた木の戻るで「保存せず進む」でも元の画面へ (dailyBackSave、e9041004e・3a6eb05ec)・ホームの順位の欄に「諦めて順位を見る」(dailyGiveRank、6a453b362・0133086ef)。オーナー 12-09「１だして」、ブラック 266

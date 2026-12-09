@@ -1,5 +1,65 @@
 [
  {
+  "v": "0.1.894",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "PoE2 1.0 のクラフトの決まりに合わせました (フラックスは仮の動き)",
+    "en": "Updated the crafting rules for PoE2 1.0 (Flux behavior is provisional)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "・フラクチャー: 4 つの MOD のうち、フラクチャーできる MOD だけが対象に。当たる確率は 1/n です。ブリーチ・液化した軽蔑の MOD は固定されます",
+    "en": "- Fracturing: of the 4 mods, only fracturable ones are eligible, and the chance is 1/n. Breach and Liquefied Disdain mods are locked in place"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "・フラックス (仮): 耐性を 1 つ別のものに変えます。同じ属性の耐性が付いていると打てません",
+    "en": "- Flux (provisional): changes one resistance into another. It can't be used if the item already has that element's resistance"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "・迅速の合金はベルトに使えません",
+    "en": "- Rapid Alloys can't be used on belts"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "・ベースごとの要求レベルに対応しました",
+    "en": "- Base item required levels are now supported"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "・アストリッドの創造性: ソケットは固定されます (ソケットバウンド)",
+    "en": "- Astrid's Creativity: sockets are now socket-bound"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "チュートリアル「冒涜はフラクチャーに数えない」を 1.0 の決まりに合わせて作り直しました",
+    "en": "Rebuilt the tutorial \"Desecration doesn't count as a fracture\" for the 1.0 rules"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧の一番上に「完成形の MOD」の枠を追加しました。押すとその MOD の行へ飛びます",
+    "en": "Added a \"Target mods\" box at the top of the mod list. Click it to jump to that mod's row"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "幕の上に出る窓は、外側を押しても閉じなくなりました (×・中のボタン・Esc で閉じます)",
+    "en": "Windows shown over a backdrop no longer close when you click outside them (use the X, the buttons inside, or Esc)"
+   }
+  ]
+ },
+ {
   "v": "0.1.893",
   "date": "2026-12-09",
   "items": [
@@ -854,30 +914,6 @@
     "area": "",
     "text": "シミュレーターの木で、「打てない」の箱に手を置くと理想手のエッセンスの箱が消えてしまうのを直しました",
     "en": "Fixed the simulator tree: placing a step in an \"unable to apply\" box no longer makes the ideal essence box disappear"
-   }
-  ]
- },
- {
-  "v": "0.1.854",
-  "date": "2026-12-01",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "スマホで木を組む画面を、頁ごとピンチで拡大されないように (木の中の拡大はそのまま)",
-    "en": "On phones, the tree-building screen no longer zooms the whole page when you pinch (zooming inside the tree works as before)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木で、マジックの箱は手を写さず重ねず、箱ごとに手を決められるように",
-    "en": "In the simulator tree, Magic boxes no longer copy or overlap moves — you decide the move for each box"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木の戻る箱は「↩ n 段目へ戻る」の行をやめ、下の緑の札で戻り先を出すように。札の緑の字を押すと戻り先へ寄り、戻り先にまだ手が無い時は札を出さずふつうの未設定 (＋) になります",
-    "en": "In the simulator tree, a box that goes back no longer shows the \"↩ back to step n\" row; the green tag below shows where it returns to. Pressing the green text on the tag moves you to that box, and if the destination has no move yet, no tag is shown and it stays as a normal unset (+)"
    }
   ]
  }
