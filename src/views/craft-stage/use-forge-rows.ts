@@ -3,7 +3,7 @@
  * カードは for-share の StageItemCard の rowTags をそのまま使う (カードは触らない)。ゲームと同じ形 (オーナー 12-09「選んだMODが…フォージマークドの表示もそっくりまねて」):
  * 印の付いた MOD の行は、その行そのものが赤い帯の「FORGEMARKED」(ブラッドは BLOODMARKED、日本語でも英語のまま) に替わり、元の文は品から消える
  * (帯の色と字は CraftStage.vue の CSS。行の札の title が Forgemarked / Bloodmarked で始まるのを目印にする)。固定になった後は普通の固定の行。
- * 素材を持って選んでいる間、選べない行だけ文を灰色に (ゲームは選べる行に色を付けないので、選べる行はそのまま)。
+ * 素材をアイテムに付けて選んでいる間 (forgeKey)、選べない行だけ文を灰色に (ゲームは選べる行に色を付けないので、選べる行はそのまま)。
  */
 import { computed } from "vue";
 import { craftStage as s } from "../../state/craft-stage";
@@ -34,7 +34,7 @@ export function useForgeRows(onMiss: (reason: string) => void) {
     }
     return out.size ? out : null;
   });
-  /** カードの MOD の行を押した (素材を使える時だけ受ける。true = 印の手で受けた) */
+  /** カードの MOD の行を押した (素材を付けた状態の時だけ受ける。true = 印の手で受けた) */
   function pick(modId: string): boolean {
     if (!forgeKey.value) return false;
     const x = byId.value.get(modId);

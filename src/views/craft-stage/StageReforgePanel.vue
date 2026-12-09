@@ -5,19 +5,19 @@
   - 枠の形 (太さ・四隅の飾り) は冒涜の窓の枠の絵 (ui-art/abyss-panel.webp) を銀に抜いて使い、暗い地だけを自作の黒い石積み (下の CSS の SVG) に替える
   - 中の地は 1.0 の宝物庫の絵を白く霞ませた物 (reforge-vault.webp = 公式の 1.0 の告知の絵の左の宝の部屋を切り出し、docs/org/research/notes/forge-icons/scene-official-fr-reforge-section.jpg)
   - 紋章は自作の銀の縁と鋲の黒い石のメダル (真ん中に素材の絵)。ボタンはゲームの作業台の REFORGE と同じ赤
-  印を付けるのはアイテムのカードの MOD (CraftStage.vue)、状態は state/emulator/forge-pick.ts。
+  印を付けるのは素材をアイテムに付けた後のカードの MOD (CraftStage.vue)、状態は state/emulator/forge-pick.ts。
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { modText, tr } from "../../i18n/lang";
-import { forgeKey, forgePending, forgeReforge, forgeShown, forgeWhy } from "../../state/emulator/forge-pick";
+import { forgeHeldKey, forgeKey, forgePending, forgeReforge, forgeShown, forgeWhy } from "../../state/emulator/forge-pick";
 import { craftStage, iconOf, nameOf } from "../../state/craft-stage";
 import { markKey } from "../../services/craft-stage/apply-mark";
 import { markWord } from "./use-forge-rows";
 
 /** 紋章の中の絵: 持っている素材、無ければ待っている印の素材 */
 const emblem = computed((): string | null => {
-  const k = forgeKey.value ?? (forgePending.value[0]?.markBy ? markKey(forgePending.value[0].markBy) : null);
+  const k = forgeHeldKey.value ?? (forgePending.value[0]?.markBy ? markKey(forgePending.value[0].markBy) : null);
   return k ? iconOf(k) || null : null;
 });
 /** 印が増減するたびに光を走らせる (発現の欄と同じ) */
@@ -46,7 +46,7 @@ const RIVETS = [0, 45, 90, 135, 180, 225, 270, 315];
     </span>
     <span :key="`sweep-${wave}`" class="vault-sweep pointer-events-none absolute inset-0" aria-hidden="true" />
     <p class="vault-title mb-1.5 text-center font-display text-[12px] tracking-wider">{{ tr("リフォージの作業台 — 印の MOD を固定する", "Reforging Bench — fracture the marked modifiers") }}</p>
-    <p v-if="forgeKey" class="vault-sub mb-1.5 text-center text-[11px]">{{ nameOf(forgeKey) }} · {{ tr("アイテムの MOD を押して印 (もう一度で外す)", "Click a mod on the item to mark it (again to unmark)") }}</p>
+    <p v-if="forgeHeldKey" class="vault-sub mb-1.5 text-center text-[11px]">{{ nameOf(forgeHeldKey) }} · {{ forgeKey ? tr("アイテムの MOD を押して印 (もう一度で外す)", "Click a mod on the item to mark it (again to unmark)") : tr("アイテムに付けて MOD を選ぶ", "Apply to the item, then choose a modifier") }}</p>
     <div :key="`list-${wave}`" class="space-y-1">
       <p
         v-for="(m, i) in forgePending"
@@ -59,7 +59,7 @@ const RIVETS = [0, 45, 90, 135, 180, 225, 270, 315];
         <span class="vault-text min-w-0 flex-1">{{ modText(m) }}</span>
         <span class="vault-mark shrink-0 px-1.5 text-[9px] tracking-wider">{{ markWord(m) }}</span>
       </p>
-      <p v-if="!forgePending.length" class="vault-empty rounded border px-2 py-2 text-center text-[12px]">{{ tr("アイテムの MOD を押して印を付ける", "Click a modifier on the item to mark it") }}</p>
+      <p v-if="!forgePending.length" class="vault-empty rounded border px-2 py-2 text-center text-[12px]">{{ tr("素材をアイテムに付けて MOD を選ぶと印が付く", "Apply the material to the item and choose a modifier to mark it") }}</p>
     </div>
     <p v-if="forgeWhy && forgePending.length" data-reforge-why class="mt-1.5 text-center text-[11px] font-bold text-[#8a1c14]">{{ forgeWhy }}</p>
     <div class="mt-1.5 flex items-center justify-center">

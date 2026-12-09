@@ -4,19 +4,41 @@
  * 「リフォージマークはオレンジ色のゲーム仕様で」「2手まで選べるでいい」「3つまでいけんのかね」。
  * 2 手はどちらも普通の打つ手 (工程・費用・1 手戻す): 印 = 素材の鍵 mark:<名前> + hint.remove (選んだ MOD、もう一度で外れる)、リフォージ = 鍵 REFORGE。
  * 印は品の StageMod.mark を見る (画面に持たない)。打てるか・選べる MOD・印の上限はエンジン (apply-mark.ts) の答えだけ (G-06)。
+ * 順 (オーナー 12-09「カレンシー付けたらリフォージを選んでくださいとかの方が動きとしてはいいかな　いま持った瞬間選べみたいなかんじだからな」):
+ * 素材を持つ (普通の持つ手) → アイテムのカードを押す = 「付けた状態」(画面だけ、手は打たない) → MOD を押すと印の手 1 手 → 付けた状態は終わる。
  */
-import { computed } from "vue";
+import { computed, shallowRef } from "vue";
 import { craftStage as s } from "../craft-stage";
 import { isMark, markBlock, markTargets, pendingMarks, reforgeBlock, REFORGE } from "../../services/craft-stage/apply-mark";
 import type { StageMod } from "../../services/craft-stage/engine";
 import { tr } from "../../i18n/lang";
 
-/** 印の素材を持っていて、今の品に使える (= カードの MOD を押して印を付ける状態)。使えない時は普通の持つ手 (カードを押すと理由、M-41) */
-export const forgeKey = computed((): string | null => {
+/** 印の素材を持っていて、今の品に使える (持っているだけ。カードは普通の持つ手)。使えない時は null = 普通の持つ手 (カードを押すと理由、M-41) */
+export const forgeHeldKey = computed((): string | null => {
   const k = s.held.value, it = s.item.value;
   if (!k || !it || s.replay.value || !isMark(k)) return null;
   return markBlock(it, k) ? null : k;
 });
+/** 付けた時の素材と品 (画面だけの状態)。持ち替え・品が替わる (印を付けた / 外した・1 手戻す・別の品) と自然に外れる */
+const armed = shallowRef<{ key: string; item: object } | null>(null);
+/** 素材をアイテムに付けた状態 (= カードの MOD を押して印を付ける状態) の素材の鍵。付けていなければ null */
+export const forgeKey = computed((): string | null => {
+  const a = armed.value, k = forgeHeldKey.value;
+  return a && k && a.key === k && a.item === s.item.value ? k : null;
+});
+/** カードを押した: 印の素材を持っていれば打たずに付けた状態へ (true = 受けた)。付けた状態ならそのまま受ける */
+export function forgeAttach(): boolean {
+  const k = forgeHeldKey.value, it = s.item.value;
+  if (!k || !it) return false;
+  armed.value = { key: k, item: it };
+  return true;
+}
+/** 付けた状態をやめる (何も減らない)。やめたら true */
+export function forgeDisarm(): boolean {
+  if (!forgeKey.value) return false;
+  armed.value = null;
+  return true;
+}
 
 /** 印を付けられる MOD (エンジンの markTargets。印の付いた MOD も入る = もう一度で外せる) */
 const targets = computed((): readonly StageMod[] => {
@@ -42,8 +64,8 @@ export function forgeToggle(m: StageMod): string | null {
   return null;
 }
 
-/** 「リフォージ」の欄を出すか (素材を使える時・品に印が待っている時) */
-export const forgeShown = computed(() => !!forgeKey.value || forgePending.value.length > 0);
+/** 「リフォージ」の欄を出すか (素材を持って使える時・品に印が待っている時) */
+export const forgeShown = computed(() => !!forgeHeldKey.value || forgePending.value.length > 0);
 /** 「リフォージ」が押せない理由 (エンジンの reforgeBlock、null = 押せる) */
 export const forgeWhy = computed((): string | null => (s.item.value ? reforgeBlock(s.item.value) : null));
 /** リフォージ: 印の MOD を全部固定にする手 (REFORGE) を普通の打つ手で */

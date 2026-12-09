@@ -46,7 +46,7 @@ import { courseActive as inLesson, courseHidesEmulator, courseHidesShelf, endLes
 import RevealPanel from "./RevealPanel.vue";
 import StageReforgePanel from "./StageReforgePanel.vue"; // 1.0 の印を選んでリフォージ (M-18b・M-18c、開発版 mark100)
 import { useForgeRows } from "./use-forge-rows";
-import { forgeKey, isPendingMark } from "../../state/emulator/forge-pick";
+import { forgeAttach, forgeDisarm, forgeKey, isPendingMark } from "../../state/emulator/forge-pick";
 import { useOmenMemory } from "../../state/emulator/omen-memory";
 import { useStageFx } from "../../components/for-share/use-stage-fx";
 import StageModList from "./StageModList.vue";
@@ -69,7 +69,7 @@ useOmenMemory(() => !!inLesson.value);
 function useAtSocket(n: number): void {
   const k = s.held.value;
   if (k && isRune(k)) s.use(`${RUNE_PREFIX}${runeNameOf(k)}@${n}`);
-  else s.use();
+  else if (!forgeAttach()) s.use(); // 印の素材はカードと同じく付けるだけ (M-18b)
 }
 onMounted(() => void s.init());
 /** スマホで上に貼るカードは、この画面のすぐ前に貼り付く帯があればその下に貼る (M-72b、use-pin-top.ts) */
@@ -119,8 +119,15 @@ function onKey(e: KeyboardEvent): void {
   const undoKey = !redoKey && ((!mod && !e.altKey && k === "r") || (mod && k === "z"));
   if ((undoKey || redoKey) && !e.repeat && !typing && !dialog && (s.mode.value === "hand" || s.replay.value)) { e.preventDefault(); if (!inLesson.value) (redoKey ? s.redo() : s.undo()); } // コースの間は戻さない (もう一度で)
 }
-onMounted(() => { window.addEventListener("mousemove", onMove); window.addEventListener("keydown", onKey); });
-onBeforeUnmount(() => { window.removeEventListener("mousemove", onMove); window.removeEventListener("keydown", onKey); s.hold(null); });
+/** M-18b 付けた状態の Esc は付けた状態だけやめる (素材は持ったまま、何も減らない)。外の Esc (持ち物を離す) より先に受ける */
+function onForgeEsc(e: KeyboardEvent): void {
+  if (e.key !== "Escape" || !forgeKey.value || !shown() || document.querySelector("[role=dialog], [aria-modal=true]")) return;
+  forgeDisarm();
+  e.preventDefault();
+  e.stopPropagation();
+}
+onMounted(() => { window.addEventListener("mousemove", onMove); window.addEventListener("keydown", onKey); window.addEventListener("keydown", onForgeEsc, true); });
+onBeforeUnmount(() => { window.removeEventListener("mousemove", onMove); window.removeEventListener("keydown", onKey); window.removeEventListener("keydown", onForgeEsc, true); s.hold(null); });
 /** M-10 押して持つ: 同じ物をもう一度で離す・別の物で持ち替え */
 function hold(k: string): void { s.hold(s.held.value === k ? null : k); }
 /** カレンシーの枠 (棚)。持っている間に、棚・アイテムのカード・スマホの下の帯・窓・小窓の外を押したら離す (2026-10-22 オーナー「キャンセルは枠の外をクリックで」。押した物には届ける) */
@@ -130,8 +137,8 @@ const shelfEl = ref<HTMLElement | null>(null);
 // 押せる物 (ボタン・入力・選び箱・リンク・タブ) も外に数えない = 持ったまま押せて、その動きだけする。放すのは何も無い所・右クリック・Esc (M-12b、スイッチ heldKeepOnButtons。
 // オーナー 11-12「持ったまま色々いじれるようにしてくれ。ボタンじゃないところで放しておｋ」)。次の手で狙うの欄 (行・「回す」) は今までどおり外に数える (行は持ち替え、M-12・M-32)
 const HELD_KEEP = ", :is(button, a[href], input, select, textarea, label, summary, [role=button], [role=tab]):not([data-aim-panel] *)";
-useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list], [data-reforge-panel]${", [data-rec=undo]"}${HELD_KEEP}` });
-/** M-18b 1.0 の印の素材を持って使えるレアの時は、カードの MOD を押して印を選ぶ (カードを押しても打たない。打つのはリフォージ = M-18c) */
+useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value], () => { if (shown() && !forgeDisarm()) s.hold(null); }, { swallow: false, keep: `[data-bottom-bar], [role=dialog], [aria-modal=true], [data-mod-add-menu], [data-helptip-pop], [data-mod-list], [data-reforge-panel]${", [data-rec=undo]"}${HELD_KEEP}` });
+/** M-18b 1.0 の印の素材を持ってカードを押すと付けた状態 (打たない)、そこで MOD を押して印を選ぶ。外を押す・Esc は付けた状態だけやめる (固定はリフォージ = M-18c) */
 const forge = useForgeRows((reason) => { s.miss.value = { n: (s.miss.value?.n ?? 0) + 1, reason }; });
 /** 持っている物に掛けられるお告げ (欄は HeldOmens.vue。ここは slot を出すかだけ) */
 const heldOmens = computed(() => heldOmensOf(s.held.value));
@@ -315,7 +322,7 @@ function pickMode(m: typeof s.mode.value): void {
           :holding="!!s.held.value && !s.replay.value && !forgeKey"
           :row-tags="forge.rowTags.value"
           :flash-key="flashKey"
-          @use="s.use()"
+          @use="() => { if (!forgeAttach()) s.use(); }"
           :removable="!s.replay.value && !courseHidesEmulator && !forgeKey"
           @remove="(id: string) => s.use(forceKey(id, null, 'x'))"
           :click-fracture="!forgeKey"

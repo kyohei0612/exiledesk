@@ -8,7 +8,7 @@ import { computed, ref, watch } from "vue";
 import { craftStage as s, iconOf, nameOf } from "../../state/craft-stage";
 import { stageAdds, stageHelp } from "../../state/for-share/craft-stage-help";
 import { tr } from "../../i18n/lang";
-import { forgeKey, forgePending, forgeReforge, forgeWhy } from "../../state/emulator/forge-pick";
+import { forgeAttach, forgeDisarm, forgeHeldKey, forgeKey, forgePending, forgeReforge, forgeWhy } from "../../state/emulator/forge-pick";
 
 const emit = defineEmits<{ scrollToReveal: [] }>();
 
@@ -29,7 +29,7 @@ const heldHelp = computed((): string[] => {
 const heldWhy = computed(() => (s.held.value ? s.usable(s.held.value) : null));
 function useFromBar(): void {
   if (heldWhy.value) return;
-  s.use();
+  if (!forgeAttach()) s.use(); // 1.0 の印の素材は「使う」= アイテムに付ける (M-18b、打つのは MOD を選んだ時)
 }
 const helpOpen = ref(false);
 watch(() => s.held.value, () => { helpOpen.value = false; });
@@ -45,8 +45,10 @@ watch(() => s.held.value, () => { helpOpen.value = false; });
     <template v-else>
       <!-- 次が打てない理由は出す (「使う」が灰色の訳が見えなかった。2026-10-08 使い倒しテスト) -->
       <p v-if="heldWhy" class="mb-1 text-[12px] text-rose-300">{{ heldWhy }}</p>
-      <!-- M-18b・M-18c 1.0 の印: アイテムの MOD をタップして印 → 「リフォージ」(開発版 mark100) -->
+      <!-- M-18b・M-18c 1.0 の印: 「使う」かカードのタップで付けた後、アイテムの MOD をタップして印 (開発版 mark100) -->
       <p v-else-if="forgeKey" data-bar-forge class="mb-1 text-[12px] text-[#ffb27a]">{{ tr("アイテムの MOD をタップして印 (もう一度で外す)", "Tap mods on the item to mark (again to unmark)") }}<span v-if="forgePending.length" class="ml-1 tabular-nums">· {{ tr(`印 ${forgePending.length}`, `${forgePending.length} marked`) }}</span></p>
+      <!-- 付ける前で印が待っている時: 印の数と「リフォージ」(下の段は「使う」= 付ける のまま。赤いボタンは 1 つ = 「使う」、ここは普通のボタン) -->
+      <div v-else-if="forgeHeldKey && forgePending.length" data-bar-forge class="mb-1 flex items-center gap-2 text-[12px] text-[#ffb27a]"><span class="min-w-0 flex-1">{{ tr(`印 ${forgePending.length} · 次の印は「使う」かアイテムをタップ`, `${forgePending.length} marked · “Use” or tap the item for the next`) }}</span><button type="button" data-bar-reforge class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" :disabled="!!forgeWhy" :title="forgeWhy ?? undefined" @click="forgeReforge">{{ tr("リフォージ", "Reforge") }}</button></div>
       <!-- 持っている物の説明 (箇条書き、全部の行を折り返して出す。画面の 4 割を超える時だけ中で送る) -->
       <button v-else-if="heldHelp.length && !helpOpen" type="button" data-held-help-toggle class="mb-1 min-h-9 text-[12px] text-[#c9b48a] underline decoration-white/20" :aria-expanded="false" @click="helpOpen = true">{{ tr("説明 ▾", "Details ▾") }}</button>
       <div v-else-if="heldHelp.length" data-held-help class="mb-1 max-h-[40vh] overflow-y-auto">
@@ -60,8 +62,9 @@ watch(() => s.held.value, () => { helpOpen.value = false; });
         <span class="min-w-0 flex-1 text-[12px] leading-tight"><b class="text-amber-100">{{ nameOf(s.held.value!) }}</b><span v-if="s.omens.value.length" class="ml-1 text-orange-200">+ {{ s.omens.value.map((o) => nameOf(o)).join(tr("・", ", ")) }}</span></span>
         <!-- !min-h-11: game-ui.css の .g-btn.sm (min-height 28px) が min-h-11 を上書きしていた (12-04 見た目の見張り U-87 ⑧、× と同じ 44px に) -->
         <button v-if="s.log.value.length" type="button" class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" :title="tr('直前の 1 手を取り消す', 'Undo the last step')" @click="s.undo()">{{ tr("戻す", "Undo") }}</button>
-        <button v-if="forgeKey" type="button" data-bar-reforge class="g-btn-red min-h-11 shrink-0 whitespace-nowrap px-2 text-[14px]" :disabled="!!forgeWhy" @click="forgeReforge">{{ tr("リフォージ", "Reforge") }}</button>
-        <button v-else type="button" class="g-btn-red min-h-11 shrink-0 whitespace-nowrap px-2 text-[14px]" :disabled="!!heldWhy" @click="useFromBar">{{ tr("使う", "Use") }}</button>
+        <!-- M-18c 付けた後は「使う」が「やめる」(MOD を選ぶかやめる)。付ける前は「使う」= 付ける (リフォージは上の段) -->
+        <button v-if="forgeKey" type="button" data-bar-forge-cancel class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" @click="forgeDisarm">{{ tr("やめる", "Cancel") }}</button>
+        <button v-if="!forgeKey" type="button" class="g-btn-red min-h-11 shrink-0 whitespace-nowrap px-2 text-[14px]" :disabled="!!heldWhy" @click="useFromBar">{{ tr("使う", "Use") }}</button>
         <!-- 離す = 大きめの × (2026-10-08 オーナー「バツボタン割とデカく」)。g-plain = game-ui.css の枠線のボタンの決まり (min-height 28px) を外して 44px を効かせる (12-04 見た目の見張り U-87 ⑧ で 28px と分かった) -->
         <button type="button" class="g-plain grid min-h-11 min-w-11 place-items-center rounded-lg border border-white/25 text-[22px] leading-none opacity-80" :title="tr('離す', 'Drop')" @click="s.hold(null)">×</button>
       </div>
