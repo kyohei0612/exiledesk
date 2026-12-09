@@ -21,6 +21,7 @@ import handFixes from "./poe2db-pool-fixes-hand.json";
 import { applyPoe2dbTagFixes } from "./poe2db-tag-fixes";
 import { applyAbyssSuffix } from "./poe2db-abyss-fix";
 import { dropGoneIn100 } from "./gone-in-100";
+import { jewels100, swapLines100, swapStats100 } from "./changed-in-100";
 import { applySpellTags } from "./spell-tags";
 import { applyEssenceFamilies } from "./essence-families";
 import { withBloodMods } from "../craft-stage/blood-mods";
@@ -165,7 +166,7 @@ const MOD_STATS = modStats as unknown as Record<string, ModStatFill>;
 export function filledStatsOf(modId: string, tierIndex: number): { stats: string[]; fixed: Array<[string, number]> } | null {
   const f = MOD_STATS[modId];
   const stats = f?.stats[tierIndex];
-  return stats?.length ? { stats, fixed: f!.fixed?.[tierIndex] ?? [] } : null;
+  return stats?.length ? { stats: swapStats100(modId, stats), fixed: f!.fixed?.[tierIndex] ?? [] } : null; // 1.0 で替わった行 (changed-in-100.ts)
 }
 
 /**
@@ -195,6 +196,8 @@ function extraModText(m: Mod): Mod["text"] {
   return text.replace(/\d+(?:\.\d+)?/g, (d) => (k++ < n ? "#" : d));
 }
 export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBases): PatchData {
+  // 1.0.0 で付く物が変わった液化した感情 (E-73 の 1.0 の行、changed-in-100.ts)
+  if (jewels) jewels = jewels100(jewels);
   resetFixMisses(); // 当たらずに飛ばした直しの控え (E-06、fix-misses.ts)
   const mods = new Map(data.mods);
   const bases = new Map(data.bases);
@@ -296,8 +299,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // MOD が品に足すタグで付かなくなる組 (E-11i、spell-tags.ts)。エッセンス・合金の系統をクライアントに揃える (E-11a、essence-families.ts)
   // 血の小瓶の専用 MOD (仮ブラッド MOD、E-43a、オーナー 12-09「エンジンにいれちゃってよさそう」) は MOD の表にだけ足す。部位の置き場 (pools) には入れないので
   // カオス・高貴などの一般の抽選には出ず、血の小瓶のリフォージ (apply-mark.ts の fixMark) だけが付ける。× で外す・MOD 一覧などは id でここから引く。中身の差し替えは blood-mods.ts の 1 か所
-  // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)
-  return dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data))))))));
+  // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)。付く物が変わった合金の行は差し替える (changed-in-100.ts)
+  return swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))))))));
 }
 
 type Poe2dbFixes = {
