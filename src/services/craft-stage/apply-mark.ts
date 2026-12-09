@@ -18,6 +18,8 @@ import type { PatchData } from "../../vendor/poe2htc/engine/types";
 export type MarkKind = "forgemark" | "bloodmark";
 export interface MarkRow {
   ja: string | null;
+  /** 公式の日本語の札の文 (最高アイテムレベル / 最低モッドレベル・効果・使い方、改行入り) */
+  textJa: string;
   mark: MarkKind;
   /** 対象の部位のまとまり (item-classes.ts の ItemGroup) */
   groups: ItemGroup[];
@@ -65,7 +67,7 @@ export const isMark = (key: string): boolean => !!markOf(key);
 export const markKeys = (): string[] => (flag("mark100") ? Object.keys(MARKS).map(markKey) : []);
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);
-/** 素材の名前 (ja は marks-100.json。12-09 オーナーの許しでカナ、公式名が出たら差し替え) */
+/** 素材の名前 (ja は marks-100.json = 公式の日本語名。Crimson Iron だけ公式も英語なのでカナ) */
 export const markNameOf = (key: string): string => { const r = markOf(key); return r ? ((r.ja && tr(r.ja, "")) || key.slice(MARK_PREFIX.length)) : key; };
 /** 印が付いてまだ固定になっていない MOD (リフォージを待つ物) */
 export const pendingMarks = (item: StageItem): StageMod[] => allMods(item).filter((m) => m.mark && !m.fractured);
