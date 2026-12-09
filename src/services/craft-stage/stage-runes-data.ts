@@ -34,8 +34,12 @@ const BASE_BONDED = (bondedRaw as unknown as { bonded: Bonded }).bonded;
 const P = patchRaw as unknown as Patch;
 const ADDED = P.added ?? {};
 
-/** 1.0 の名前 (英語)。鍵は 0.4 の英語名のまま (手順・URL の鍵を変えない) */
-export const enNameIn100 = (en: string): string | null => P.rows[en]?.enNow ?? null;
+/**
+ * 画面・手順の文・値段の鍵に出す今の英語名。鍵 (en) は 0.4 の英語名のまま (手順・URL の鍵を変えない)。
+ * runes100On() の間だけ 1.0 の名前 (解放のルーン = Rune of Liberation・ルーンファーザーの目の遺産 = Legacy of Eyes of the Runefather、パッチノート 1.0.0)、
+ * 偽の間と名前の変わらない物は en のまま。呼ぶ所: run-plan.ts の手の英語の文・棚 (craft-stage-shelf.ts の enOf・priceOfKey)・シミュ (TreeGoalRunes.vue)
+ */
+export const runeEnNow = (en: string): string => (runes100On() ? P.rows[en]?.enNow ?? en : en);
 /** 1.0 で増えた物の行 (ルーン系の 1.0 を入れるまで無い) */
 export const addedIn100 = (en: string): AddedRune | null => (runes100On() ? ADDED[en] ?? null : null);
 

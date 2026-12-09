@@ -29,6 +29,7 @@ import { parseForce } from "./apply-force";
 import { parseKey } from "./key";
 import { parseSpam, spamName } from "./apply-spam";
 import { applyRune, isRune, parseRuneKey, runeOf } from "./stage-runes";
+import { runeEnNow } from "./stage-runes-data";
 import { propRows } from "./stage-props";
 import { tuneForStep, withStepTune, type StepTune } from "./stage-tuning";
 import { placedOf, placeStartMods, type PlacedMod } from "./start-place";
@@ -194,7 +195,7 @@ export function stepEn(currency: string): string | null {
     return k === "max" ? "Set Sanctified values to max" : k === "min" ? "Set Sanctified values to min" : `Set Sanctified multiplier to ×${Number(k) / 100}`;
   }
   const rk = isRune(currency) ? parseRuneKey(currency) : null;
-  if (rk) return rk.socket ? `${rk.en} (socket ${rk.socket})` : rk.en;
+  if (rk) return rk.socket ? `${runeEnNow(rk.en)} (socket ${rk.socket})` : runeEnNow(rk.en); // ルーン系の 1.0 の名前 (runes100On の間だけ)
   return null;
 }
 

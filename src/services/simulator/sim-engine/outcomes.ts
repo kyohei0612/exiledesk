@@ -194,7 +194,7 @@ function emotionStep(ctx: PartCtx, item: StageItem, key: string): Step {
   return fits.flatMap((e) => {
     const mod = ctx.data.mods.get(e.modId);
     if (!mod) return [];
-    const added = emotionMod(mod, e.side as StageSide, LOW);
+    const added = emotionMod(mod, e.side as StageSide, LOW, e.item);
     return [{ p: 1 / fits.length, item: withMod(item, added), added: [added], removed: [] }];
   });
 }

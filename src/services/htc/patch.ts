@@ -20,6 +20,7 @@ import poolFixes from "./poe2db-pool-fixes.json";
 import handFixes from "./poe2db-pool-fixes-hand.json";
 import { applyPoe2dbTagFixes } from "./poe2db-tag-fixes";
 import { applyAbyssSuffix } from "./poe2db-abyss-fix";
+import { dropGoneIn100 } from "./gone-in-100";
 import { applySpellTags } from "./spell-tags";
 import { applyEssenceFamilies } from "./essence-families";
 import { withBloodMods } from "../craft-stage/blood-mods";
@@ -295,7 +296,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // MOD が品に足すタグで付かなくなる組 (E-11i、spell-tags.ts)。エッセンス・合金の系統をクライアントに揃える (E-11a、essence-families.ts)
   // 血の小瓶の専用 MOD (仮ブラッド MOD、E-43a、オーナー 12-09「エンジンにいれちゃってよさそう」) は MOD の表にだけ足す。部位の置き場 (pools) には入れないので
   // カオス・高貴などの一般の抽選には出ず、血の小瓶のリフォージ (apply-mark.ts の fixMark) だけが付ける。× で外す・MOD 一覧などは id でここから引く。中身の差し替えは blood-mods.ts の 1 か所
-  return withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))))));
+  // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)
+  return dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data))))))));
 }
 
 type Poe2dbFixes = {

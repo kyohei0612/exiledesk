@@ -141,7 +141,10 @@ export const EMOTION_SPEC: CurrencySpec = { // E-73
   source: { client: "currency-hover の説明文", poe2db: "感情ごとに付く MOD (jewel-bases.json)", owner: "作った MOD がある間は使えない (2026-10-12)・2 つの版は等しく (2026-10-16)・上限を超えた側に当たると不成立 (2026-10-14)" },
 };
 
-/** 耐性のフラックス (2026-10-17 ADR-004 の残り)。説明文「アイテム上の全ての◯◯耐性モッドを同等な◯◯耐性モッドに変換する」。変え方はクライアントの変換表 */
+/**
+ * 耐性のフラックス (2026-10-17 ADR-004 の残り)。説明文「アイテム上の全ての◯◯耐性モッドを同等な◯◯耐性モッドに変換する」。変え方はクライアントの変換表。
+ * この文はクライアント原本 (0.4) の写しのまま。1.0 の動き (1 つだけ変える・同じ属性があれば打てない) は E-73 の 1.0 の行で、文は 1.0 のクライアントの文が取れたら差し替える (12-09)
+ */
 const FLUX_TEXT: Record<string, { hover: string; en: string; ja: string }> = {
   flux_fire: { hover: "blazingflux", en: "Transforms all [Cold] and [Lightning] Resistance modifiers on an item to equivalent [Fire] Resistance modifiers", ja: "アイテム上の全ての[Cold|冷気]および[Lightning|雷]耐性モッドを同等な[Fire|火]耐性モッドに変換する" },
   flux_cold: { hover: "chillingflux", en: "Transforms all [Fire] and [Lightning] Resistance modifiers on an item to equivalent [Cold] Resistance modifiers", ja: "アイテム上の全ての[Fire|火]および[Lightning|雷]耐性モッドを同等な[Cold|冷気]耐性モッドに変換する" },

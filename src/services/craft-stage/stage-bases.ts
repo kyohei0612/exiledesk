@@ -8,9 +8,11 @@
  */
 import type { ItemBase } from "../../vendor/poe2htc/engine/types";
 import type { StageItem } from "./types";
-// ルーンの要求レベルは表を直接読む (stage-runes → apply-act → stage-bases の輪にしないため)
-import runesRaw from "./stage-runes.json";
-const RUNES = (runesRaw as unknown as { runes: Record<string, { level?: number }> }).runes;
+// ルーンの要求レベルは表を直接読む (stage-runes → apply-act → stage-bases の輪にしないため)。
+// 表は 1.0 の重ね (stage-runes-data.ts、json だけを読むので輪にならない) から読み、runes100On() の間は 1.0 で増えた行の level も引く。
+// 1.0 で増えるルーンの要求レベルはパッチノートに無い (poe2db の 1.0 の取り込みで stage-runes-100.json の added の row に入る。無ければ 0 = 今と同じ)
+import { RUNES_RAW } from "./stage-runes-data";
+const RUNES = RUNES_RAW as unknown as Record<string, { level?: number }>;
 import stageBases from "./stage-bases.json";
 import basesPob from "./stage-bases-pob.json";
 import gemsRaw from "../../i18n/gems-client.json";
