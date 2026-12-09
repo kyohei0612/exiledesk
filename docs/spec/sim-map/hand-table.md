@@ -6,12 +6,12 @@
 | 行 | コード | 直の印 | 古い印の候補 |
 |---|---|---|---|
 | A0 | 口 | — | — |
-| A1 | ○ | src/services/simulator/tree/tree-outcome.ts:oc | — |
-| A2 | ○ | src/services/simulator/tree/tree-outcome.ts:outs | — |
-| A3 | ○ | src/services/simulator/tree/tree-outcome.ts:oc | — |
+| A1 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
+| A2 | ○ | src/services/simulator/tree/tree-outcome.ts:reps | — |
+| A3 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
 | A4 | ○ | src/services/simulator/tree/tree-outcome.ts:sc | — |
-| A5 | ○ | src/services/simulator/tree/tree-outcome.ts:oc | — |
-| A6 | ○ | src/services/simulator/tree/tree-outcome.ts:oc | — |
+| A5 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
+| A6 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome・src/services/simulator/tree/tree-recipe-v1.ts:gotAimsOf | — |
 | A7 | ○ | src/services/simulator/tree/tree-outcome.ts:w | — |
 | A8 | ○ | src/services/simulator/tree/tree-sample.ts:cap | — |
 | A9 | ○ | src/services/simulator/tree/tree-outcome.ts:keep | — |
@@ -20,7 +20,7 @@
 | A12 | ○ | src/services/simulator/tree/tree-outcome.ts:keep | — |
 | A13 | ○ | src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw | — |
 | A14 | ○ | src/services/simulator/tree/tree-outcome.ts:sw | — |
-| A15 | ○ | src/services/simulator/tree/tree-outcome.ts:oc | — |
+| A15 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
 | A16 | ○ | src/views/simulator/tree/tree-hand-result.ts:RESULT | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
 | A17 | ○ | — | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
 | A18 | ○ | src/views/simulator/use-sim-shelf.ts:treeHidden | — |
