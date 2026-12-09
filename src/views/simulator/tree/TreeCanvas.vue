@@ -16,7 +16,7 @@ import TreeRunLayer from "./TreeRunLayer.vue";
 import TreeLaneTags from "./TreeLaneTags.vue"; import TreeColTags from "./TreeColTags.vue"; import { handFind, handFindLit } from "./tree-hand-find";
 import TreeZoomHold from "./TreeZoomHold.vue";
 import { usePaneSizes } from "./use-pane-sizes";
-import { DEV_BUILD, flag, type Flag } from "../../../web/release-flags";
+import { DEV_BUILD, flag } from "../../../web/release-flags";
 import { LINE } from "./use-tree-edges";
 import { laneBandW } from "./tree-lane-band";
 import { BOX_H, BOX_W, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -37,7 +37,6 @@ type Lane = { text: string };
 type ChipEdge = { chip?: unknown };
 const props = defineProps<{ tabKey: number; page: PageCtx }>();
 /** (S-201g ⑥、スイッチ lapTwo。表 FLAGS の行はブラックが足すまで as Flag) 要確認の照らしの札を描く箱へ寄せる */
-const LAP_TWO = flag("lapTwo" as Flag);
 const root = ref<HTMLElement | null>(null);
 /** (start A5) 倍率と移動が掛かる層 (Vue Flow の .vue-flow__transformationpane)。面の中身を Teleport でここへ出す (出来るまで待つ) */
 const paneEl = ref<HTMLElement | null>(null);
@@ -55,7 +54,7 @@ const { flowId, pageZ, grid, lanes, v, sf, doc, backLabel, viewOnly, zoom, zoomR
  * 案 1 = 10% より下 (12-03 は 20% より下、オーナー 12-04「10％からでいい」)、案 2 (開発版の ?lod=2) = 33% 以下で題の札は残す。止まった倍率 zoomRest で切り替える (縮めている途中は切り替えない)
  */
 const LOD_PLAN = DEV_BUILD && typeof location !== "undefined" && new URLSearchParams(location.search).get("lod") === "2" ? 2 : 1;
-const lod = computed(() => (!flag("treeLod") ? undefined : LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.1 ? "1" : undefined));
+const lod = computed(() => (LOD_PLAN === 2 ? (zoomRest.value <= 0.33 ? "2" : undefined) : zoomRest.value < 0.1 ? "1" : undefined));
 /** (layout I19) 指の端末で ＋ の押せる所の幅 (倍率・箱の数が変わったら測り直す) */
 const plusHit = usePlusHit(root, () => [zoom.value, viewOnly.value, Object.keys(doc.value.boxes).length]);
 /** (S-28h ④) 開いた兄弟の「≈ 畳む」は一番右の枠の右上の角 (枠の上、右端に揃える) (11-20 オーナー「畳むは右枠に出して」)。ほかの畳みは今のまま開いた枝の左 */
@@ -74,12 +73,12 @@ const hoverCopy = ref<string | null>(null);
 /** (layout D4) 描いている箱の上の辺 → その段で一番下の箱の下の端 */
 const rowLow = computed(() => { const m = new Map<number, number>(); for (const b of shown.value as Box[]) { const p = posOf(b), y = p.y + bodyH(b.id); if (y > (m.get(p.y) ?? -Infinity)) m.set(p.y, y); } return m; });
 /** (end A2 の但し書き ②、スイッチ annulBack) 枝の端の ↩ の箱の下に写す戻り先の次の手の札 (戻り先に手がまだ無い時は出さない = 戻る箱も未設定のまま、S-28n ④) */
-const backCopies = computed(() => (flag("annulBack" as Flag) && rv.done.value ? shown.value : []).flatMap((b: Box) => {
+const backCopies = computed(() => (rv.done.value ? shown.value : []).flatMap((b: Box) => {
   const to = annulBackBox(doc.value, b.id) ? drawnBackOf(doc.value, b.id) : null, tb = to ? doc.value.boxes[to] : undefined;
   if (!tb?.hand) return [];
   // ☑ の狙いの MOD は写さない (MOD の名前で札が横に伸びた。オーナー 11-28「MOD名のせいだからMODなしにしようかここ」)
   // (layout D4、スイッチ copyRowAlign) 写しの上は同じ描く段 (上の辺が同じ) で一番背の高い箱の下に揃える (中身の高さで写しがばらつかない。オーナー 12-04「ア」)
-  const p = posOf(b), low = flag("copyRowAlign") ? rowLow.value.get(p.y) ?? p.y + bodyH(b.id) : p.y + bodyH(b.id);
+  const p = posOf(b), low = rowLow.value.get(p.y) ?? p.y + bodyH(b.id);
   return [{ id: b.id, to: tb.id, hand: tb.hand, step: stepOf(doc.value, tb.id), x: p.x + BOX_W / 2, y: low + COPY_GAP, top: p.y }];
 }).map((c, _i, all) => {
   // (end A2 ② の幅) 戻り先の手の札の幅の上限 (ツリーの座標): 同じ段の隣の戻り先の手の札の真ん中まで − 12・同じ段の隣の箱の縁まで − 12。はみ出す名前は … で切る
@@ -135,14 +134,14 @@ const drawnIds = computed(() => new Set(shown.value.map((b: Box) => b.id)));
  * (S-201g ⑥、スイッチ lapTwo) 要確認を開いたら、札を付ける箱 (↩ の箱・↩ の先・止まる箱) を隠している重ね・消去の畳みを開く
  * (札を描く箱へ寄せない。前は重ねの左の枠 = 本線の箱に「2 周目はここから」が付いた = d-ff66)。開いた物は閉じない
  */
-if (LAP_TWO) watch(() => confirmFocus.value?.key, (k) => { confirmOpening.p = openTagged(k); });
+watch(() => confirmFocus.value?.key, (k) => { confirmOpening.p = openTagged(k); });
 /** 開き終わるまで (寄った後の札を枠に収める送り = goIssue の tagsInView はこれを待つ。前は開く前に測り、開いた後の右端の札が枠で切れた) */
 async function openTagged(k: string | undefined): Promise<void> {
   const f = confirmFocus.value;
   if (!k || !f?.look) return;
   for (const id of Object.keys(f.look)) {
     // (S-201g ⑧、スイッチ annulBack) 札の無い道の箱 (↩ の先の 11 段目のカオスなど、橙) も重ねを開く = 照らしと ↩ の弧が重ねの裏に隠れない (d-c89742ab5f)
-    if (!f.look[id]?.role && !(flag("annulBack" as Flag) && f.look[id]?.tone === "lap2")) continue;
+    if (!f.look[id]?.role && !(f.look[id]?.tone === "lap2")) continue;
     if (!sf.hidden.value.has(id)) continue;
     // 兄弟の重ね (S-28h ④) の後ろの枠: 閉じている重ね (頭が隠れている) だけ頭を開く (×n を押したのと同じ。開いている重ねを押し直すと閉じる)
     const sts = [...sf.folds.value.values()].filter((x) => x.stack && sf.hidden.value.has(x.head));
@@ -158,7 +157,7 @@ const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   if (!f) return null;
   const pos = (id: string): { x: number; y: number } | null => (drawnIds.value.has(id) && doc.value.boxes[id] ? posOf(doc.value.boxes[id]!) : null);
   // (スイッチ lapTwo) 描かない箱 (重ねた先の枠など) の照らしと札は描く箱へ寄せる (↩ 先の 11 段目のカオスの「2 周目はここから」、S-201g ⑥)
-  const g = LAP_TWO ? drawnLook(f.boxes, f.look, (id) => !!pos(id), (id) => sf.shownUp(id)) : { boxes: [...f.boxes], look: f.look };
+  const g = drawnLook(f.boxes, f.look, (id) => !!pos(id), (id) => sf.shownUp(id));
   return confirmSpot(doc.value, g.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value), ...(g.look ? { look: g.look } : {}) });
 };
 /** ツリー内の検索 (view B11、スイッチ handFind): 押したカレンシーの手の札と打つ前・打った後の箱を照らす */

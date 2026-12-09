@@ -28,11 +28,11 @@ import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
 import { eleAnyText, eleShown, eleDailyOn, eleDailyText, eleIdsOf, isEleMod } from "../../../services/simulator/tree/tree-ele-any";
 import { aimOpts, aimsOf, targetsOf } from "../../../services/simulator/tree/tree-sample";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
-import { modText, tr } from "../../../i18n/lang"; import { flag } from "../../../web/release-flags";
+import { modText, tr } from "../../../i18n/lang"; 
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { chosenFamilies, chosenFamilyOf } from "../../../services/simulator/tree/tree-family-mark";
-import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind"; import { essChaosHitOn } from "../../../services/simulator/tree/tree-hit";
+import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind"; 
 import { cellOf, namedModIdsOf, rowVerdictOf, type RowCell, type RowClass, type RowVerdict, type Scene } from "../../../services/simulator/tree/tree-row-verdict"; // 行の札は表 1 枚 (S-33n9)
 
 /**
@@ -268,7 +268,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     // 7 × の印 (前の試し打ち) の行は「× 要らない」
     if (isAimMod(m, bad, o)) return cell(m, "unwanted");
     // 8 (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は元のエッセンスの MOD と同じ色
-    if (m.convertedBy === "flux" && !!craftedKindOf(d, m) && essChaosHitOn()) return cell(m, "fluxed");
+    if (m.convertedBy === "flux" && !!craftedKindOf(d, m)) return cell(m, "fluxed");
     // 9 外れの式に当たる行 (view C7: 乱数でたまたま完成形の狙いを満たす MOD も ☑ が無ければ外れ): 上 6 つの種類を rowVerdictOf が見分ける (表の列「ふつうの箱」)
     if (isMissMod(m, miss, it)) return missTag(d, doc, m, missWhy(), { it, at, marks: pam });
     // 10 ほか = その箱の当たりに数える行 (札なし)
@@ -290,9 +290,8 @@ export const familyTag = (d: PatchData, doc: TreeDoc, m: StageMod, it?: StageIte
 /** 「打てない」の枝のカードで、後のエッセンス / 合金 ess と同じ系統の行の札 (S-33e2、MOD の名前の後ろの小さい札) */
 export const clashTag = (ess: string, it: StageItem, own: boolean, m?: StageMod): RowTag => {
   const n = nameOfKey(ess, it); // own = この箱を作った手そのものがエッセンス / 合金 (「後の」を付けない)
-  // (box B17、スイッチ simLeftSmall) 行の名前ごと「同一ファミリー MOD」・段なし (見本の段は人ごとに違う。オーナー 12-02 夜「表示だけ変えてくれ内部計算はそのままでおｋ」)
-  if (flag("simLeftSmall")) return smallTag("clashFamily", { pre: own ? "" : "後の ", preEn: own ? "" : "the later ", ess: n, mod: m ? modText(m) : "—" });
-  return { text: tr("同じ系統", "Same group"), tone: "warn", title: tr(`${own ? "" : "後の "}${n} と同じ系統の MOD (この MOD があると ${n} が打てない)`, `A mod of the same group as ${own ? "" : "the later "}${n} (${n} can't be used while it's on)`) };
+  // (box B17) 行の名前ごと「同一ファミリー MOD」・段なし (見本の段は人ごとに違う。オーナー 12-02 夜「表示だけ変えてくれ内部計算はそのままでおｋ」)
+  return smallTag("clashFamily", { pre: own ? "" : "後の ", preEn: own ? "" : "the later ", ess: n, mod: m ? modText(m) : "—" });
 };
 /**
  * 「打てない」の枝 (S-33e2、鍵 ec:) の箱 id の品で、その鍵のエッセンス / 合金を塞ぐ系統 (エンジンの E-56) (オーナー 12-01「ネームドの同一ファミリーMODが表示されてる？」)

@@ -12,7 +12,6 @@ import { checkOldSame } from "./tree-old-same";
 
 /** 開いている間の印は tree-loading (頁の外枠からも読む軽い物、run F6) */
 import { treeLoading, treeRenewing, treeWaitTurn } from "./tree-loading";
-import { flag } from "../../../web/release-flags";
 import { watch } from "vue";
 import { guideOn, settling } from "../../../utils/phone-pc-view";
 export { treeLoading };
@@ -48,7 +47,7 @@ export async function openStepped(data: PatchData, tree0: TreeDoc, doc: ShallowR
   const no = ++openNo;
   quitWait?.(); // 前の木が縦の案内の間で待っていたら捨てる
   openFrom ??= doc.value;
-  treeLoading.value = true; treeRenewing.value = fresh && flag("renewCover"); start();
+  treeLoading.value = true; treeRenewing.value = fresh; start();
   let done: TreeDoc | null = null;
   try {
     await frames2();

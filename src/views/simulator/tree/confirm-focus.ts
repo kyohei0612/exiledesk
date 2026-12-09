@@ -13,7 +13,6 @@ import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { handLabel, headOf, outName } from "./tree-names";
 import { CATALYSING } from "../../../services/simulator/tree/tree-hands";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
-import { flag, type Flag } from "../../../web/release-flags";
 
 /** 今カードを開いている要確認の輪の箱 (null = 照らさない)。look = 箱ごとの色と役の札 (スイッチ stopConfirm の道の照らし) */
 export const confirmFocus = ref<{ key: string; boxes: readonly string[]; look?: Readonly<Record<string, SpotLook>> } | null>(null);
@@ -34,9 +33,9 @@ const upTo = (doc: TreeDoc, id: string): string[] => { const out: string[] = [];
 export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; look: Record<string, SpotLook> } {
   const look: Record<string, SpotLook> = {};
   for (const id of upTo(doc, g.head)) look[id] = { tone: "lap1", role: tr("1 周目", "Lap 1") };
-  // (S-201g ⑧、スイッチ annulBack) 止まる箱をお尻に、↩ の先まで道を照らし、直す箱 (branch = 品質の無い品が入る ↩ の箱、11-29) を黄色で「ここを直す」。
+  // (S-201g ⑧) 止まる箱をお尻に、↩ の先まで道を照らし、直す箱 (branch = 品質の無い品が入る ↩ の箱、11-29) を黄色で「ここを直す」。
   // ↩ の先の「ここへ戻る」は出さない (オーナー 11-28「前までそこの道光らしてたけどツリーが続いてたからそこを変えてもまたツリーが伸びて直らんかった」)
-  if (g.stopAt && g.branch && flag("annulBack" as Flag)) {
+  if (g.stopAt && g.branch) {
     const lk: Record<string, SpotLook> = {}, stop = g.stopAt, down = upTo(doc, stop);
     // ↩ の先が止まる箱の上の道に無い時 (別の列の同じ中身の箱へ戻り、まとめの線で止まる箱へ着く = d-c89742ab5f の 11 段目のカオス) も ↩ の先を照らす
     for (const to of backOf(doc, g.head)) { const i = down.indexOf(to); for (const id of i >= 0 ? down.slice(i) : [to, stop]) lk[id] = { tone: "lap2", role: "" }; }
@@ -47,8 +46,8 @@ export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; l
     lk[stop] = { tone: "stop", role: tr("品質が無くて止まる", "Stops: no quality") };
     return { boxes: Object.keys(lk), look: lk };
   }
-  // (S-201g ⑥、スイッチ lapTwo) 止まる ↩ をまとめたカード: ↩ の箱ごとの 1 周目と、↩ の先 (2 周目の始まり) に「2 周目はここから」
-  if (g.stopAt && flag("lapTwo" as Flag)) {
+  // (S-201g ⑥) 止まる ↩ をまとめたカード: ↩ の箱ごとの 1 周目と、↩ の先 (2 周目の始まり) に「2 周目はここから」
+  if (g.stopAt) {
     // 札は 3 種類だけ: 止まる箱・↩ の箱「↩ n 段目へ戻る (品質 0)」・↩ の先「ここへ戻る」。1 周目は照らさない (オーナー 11-28「1週目とかいらんし」)
     const lk: Record<string, SpotLook> = {};
     const backs = g.backs ?? [g.head], stop = g.stopAt;
@@ -60,8 +59,8 @@ export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; l
     lk[stop] = { tone: "stop", role: tr("品質が無くて止まる", "Stops: no quality") };
     return { boxes: Object.keys(lk), look: lk };
   }
-  // (S-201g ⑦、スイッチ lapTwo) 輪の原因を形だけで: 輪の中で結果が全部輪の中へ行く手と、輪を閉じる ↩ (↩ の先が輪の中) に札
-  if (!g.stopAt && !g.kind && !g.aimBox && flag("lapTwo" as Flag)) {
+  // (S-201g ⑦) 輪の原因を形だけで: 輪の中で結果が全部輪の中へ行く手と、輪を閉じる ↩ (↩ の先が輪の中) に札
+  if (!g.kind && !g.aimBox) {
     const cause = loopCause(doc, g.boxes);
     if (cause.hands.length || cause.backs.length) {
       for (const id of g.boxes) look[id] = { tone: "lap2", role: tr("輪の中", "In the loop") };
@@ -70,14 +69,7 @@ export function confirmPath(doc: TreeDoc, g: ConfirmGroup): { boxes: string[]; l
       return { boxes: Object.keys(look), look };
     }
   }
-  if (g.stopAt) {
-    const to = backOf(doc, g.head)[0], down = upTo(doc, g.stopAt), i = to ? down.indexOf(to) : -1;
-    look[g.head] = { tone: "back", role: tr("↩ ここから戻る", "↩ Returns from here") };
-    for (const id of i >= 0 ? down.slice(i) : [to, g.stopAt].filter((x): x is string => !!x)) look[id] = { tone: "lap2", role: tr("2 周目", "Lap 2") };
-    look[g.stopAt] = { tone: "stop", role: tr("2 周目はここで止まる", "Lap 2 stops here") };
-  } else {
-    for (const id of g.boxes) look[id] = { tone: "stop", role: g.kind ? tr("ここで止まる", "Stops here") : tr("輪の中", "In the loop") };
-  }
+  for (const id of g.boxes) look[id] = { tone: "stop", role: g.kind ? tr("ここで止まる", "Stops here") : tr("輪の中", "In the loop") };
   return { boxes: Object.keys(look), look };
 }
 
@@ -92,7 +84,7 @@ export function loopCause(doc: TreeDoc, boxes: readonly string[]): { hands: stri
   return { hands, backs };
 }
 /**
- * (スイッチ lapTwo) 照らしの箱と札を描いた箱へ寄せる: 描かない箱 (左の枠へ重ねて描く同じ流れの箱など) は描く箱 (up) へ。
+ * 照らしの箱と札を描いた箱へ寄せる: 描かない箱 (左の枠へ重ねて描く同じ流れの箱など) は描く箱 (up) へ。
  * 寄せた先にもう札があれば、1 周目の札だけ上書きする (↩ 先の 11 段目のカオスが重ねた先の枠に「2 周目はここから」を出す)
  */
 export function drawnLook(boxes: readonly string[], look: Readonly<Record<string, SpotLook>> | undefined, drawn: (id: string) => boolean, up: (id: string) => string): { boxes: string[]; look?: Record<string, SpotLook> } {
@@ -148,8 +140,8 @@ export function shownGroup(doc: TreeDoc, g: ConfirmGroup, drawn: (id: string) =>
 }
 
 /** 寄る箱 (照らす箱)。止まる ↩ (stopAt) の ↩ の箱が重ねた後ろで描かれていなければ、止まる手の箱へ */
-// (S-201g ⑧、スイッチ annulBack) 止まる ↩ は「ここを直す」の箱 (品質の無い品が入る ↩ の箱) へ寄る (止まる箱へ寄ると、深い段の直す箱が画面の外 = d-c89742ab5f の 2 枚目)
-export const goOf = (g: ConfirmGroup, drawn: (id: string) => boolean): string => (g.stopAt && g.branch && flag("annulBack" as Flag) ? g.branch : g.stopAt && !drawn(g.head) ? g.stopAt : g.head);
+// (S-201g ⑧) 止まる ↩ は「ここを直す」の箱 (品質の無い品が入る ↩ の箱) へ寄る (止まる箱へ寄ると、深い段の直す箱が画面の外 = d-c89742ab5f の 2 枚目)
+export const goOf = (g: ConfirmGroup, drawn: (id: string) => boolean): string => (g.stopAt && g.branch ? g.branch : g.stopAt && !drawn(g.head) ? g.stopAt : g.head);
 
 /** 要確認 1 つの言葉。drawn = 木に描かれている箱か (描かれていない戻り先は「重ねた後ろの箱」と書き添える) */
 export function confirmWords(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable<TreeDoc["boxes"][string]["aim"]>) => string, drawn: (id: string) => boolean = () => true): ConfirmWords {
@@ -164,10 +156,10 @@ function confirmWordsOf(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable
     + (drawn(id) ? "" : tr(" (重ねた後ろの箱)", " (the box stacked behind)"));
   // 止まる ↩ (S-60f、11-28 オーナー「止まる枝があるなら要確認」): 品質を使い切った品が ↩ で戻り、下の触媒のお告げで止まる。見出しは止まる手
   if (g.stopAt) {
-    const stop = box(g.stopAt), to = backOf(doc, g.head)[0], cat = nameOfKey(CATALYSING, null);
+    const stop = box(g.stopAt), cat = nameOfKey(CATALYSING, null);
     const stopHand = stop?.hand ? handLabel(stop.hand) : tr("箱", "box");
-    // (スイッチ lapTwo) まとめたカード: ↩ の箱は「ほか n か所」、↩ の先は 2 周目の始まり
-    if (flag("lapTwo" as Flag)) {
+    // まとめたカード: ↩ の箱は「ほか n か所」、↩ の先は 2 周目の始まり
+    {
       const more = (g.backs?.length ?? 1) - 1, tos = [...new Set((g.backs ?? [g.head]).flatMap((h) => backOf(doc, h)))];
       const toW = tos[0] ? at(tos[0]) + (tos.length > 1 ? tr(` ほか ${tos.length - 1} 箱`, ` and ${tos.length - 1} more`) : "") : "";
       return {
@@ -178,19 +170,9 @@ function confirmWordsOf(doc: TreeDoc, g: ConfirmGroup, aimShort: (a: NonNullable
           tr(`③ ${at(g.stopAt)} の ${stopHand} が品質が無くて打てず、そこで止まる`, `③ ${stopHand} at ${at(g.stopAt)} needs quality, so the run stops there`),
         ],
         why: tr(`初めて来た人は品質があるので通れるが、↩ で戻った人は品質が無く、${cat}が打てない`, `Runs arriving the first time have quality and pass, but runs that come back (↩) have none, so ${cat} can't be used`),
-        fix: "",
+        fix: "", // 直し方は出さない (オーナー 11-28「2週目って事は大多数最後の消去の所の戻り方間違ってるから手前にカタリスト置くアドバイスは違う。理由だけでおｋ」)
       };
     }
-    return {
-      step: stepOf(doc, g.stopAt), hand: stopHand, tail: tr(" で止まる人がいる (↩ で戻った 2 周目)", ": runs that came back (↩) stop here"),
-      path: [
-        tr(`① 前の${cat}で品質を使った品が ${at(g.head)} に入る`, `① An item whose quality was used by the earlier ${cat} lands in ${at(g.head)}`),
-        to ? tr(`② ↩ ${at(to)} へ戻る (品質は 0 のまま)`, `② ↩ Back to ${at(to)} (quality still 0)`) : tr("② ↩ で戻る (品質は 0 のまま)", "② ↩ Back (quality still 0)"),
-        tr(`③ ${at(g.stopAt)} の ${stopHand} が品質が無くて打てず、そこで止まる`, `③ ${stopHand} at ${at(g.stopAt)} needs quality, so the run stops there`),
-      ],
-      why: tr(`1 周目は品質があるので通れるが、↩ で戻った 2 周目の人は品質が無く、${cat}が打てない`, `The first lap has quality and passes, but runs that come back (↩) have none, so ${cat} can't be used`),
-      fix: "", // 直し方は出さない (オーナー 11-28「2週目って事は大多数最後の消去の所の戻り方間違ってるから手前にカタリスト置くアドバイスは違う。理由だけでおｋ」)
-    };
   }
   // 最終チェックで分かる止まり 1 つ (戻り先の手が打てない・ルーンの刺し忘れ・中身の違う形が着く)。文は知らせの文 (理由と直し方を分ける)
   if (g.kind) {

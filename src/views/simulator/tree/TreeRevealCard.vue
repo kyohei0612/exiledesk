@@ -6,11 +6,9 @@
 import { handIcon as iconOf } from "./tree-names";
 import { ECHO } from "../../../services/simulator/tree/tree-hands";
 import { tr } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 defineProps<{ on: boolean }>();
 /** 名前の下に「—」= 棚の札 (ShelfButton) の相場に無い時と同じ見た目 (hand F6b・U-13f、スイッチは棚の札と同じ shelfPriceAll) */
-const noPrice = flag("shelfPriceAll");
 const emit = defineEmits<{ hold: [] }>();
 </script>
 
@@ -19,6 +17,6 @@ const emit = defineEmits<{ hold: [] }>();
     :title="tr('発現 (魂の井戸): 未発現の冒涜 MOD を 3 つの候補から選んで付ける', 'Reveal (the Well of Souls): pick one of 3 options for the unrevealed desecrated mod')" @click="emit('hold')">
     <span class="g-slot grid size-[52px] place-items-center ring-1 ring-violet-400/50 pcv:size-[56px]" :class="on ? 'on' : ''"><img v-if="iconOf(ECHO)" :src="iconOf(ECHO)" alt="" class="h-9 w-9 object-contain pcv:h-[42px] pcv:w-[42px]" draggable="false" /></span>
     <span class="mt-0.5 min-h-[2.5em] text-center leading-tight">{{ tr("発現", "Reveal") }}</span>
-    <span v-if="noPrice" data-rec-part="shelf-price" data-no-price="" class="mt-auto pt-px text-[9px] vo:text-[10px] tabular-nums opacity-60" :title="tr('相場に値段が無い', 'No market price')">—</span>
+    <span data-rec-part="shelf-price" data-no-price="" class="mt-auto pt-px text-[9px] vo:text-[10px] tabular-nums opacity-60" :title="tr('相場に値段が無い', 'No market price')">—</span>
   </button>
 </template>

@@ -6,10 +6,9 @@ import { onScopeDispose, ReactiveEffect, ref, shallowRef, watch, type Ref } from
 import { BOX_H, BOX_W, type TreeBox, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { CHIP_HALF, mirrorPath, mirrorPos, mirrorSeg, roundPath, routeBacks, type BackReq, type Seg } from "./tree-lines";
 import { sideRoute } from "./tree-lines-grid";
-import { joinPath, mergeReqs } from "./tree-merge";
+import { mergeReqs } from "./tree-merge";
 import { mergedAway } from "../../../services/simulator/tree/tree-merge-open";
 import { stripHidden } from "../../../services/simulator/tree/tree-strip-fold";
-import { flag } from "../../../web/release-flags";
 import type { JoinJob } from "./tree-join-worker";
 
 /** 引いた線 (線の一覧と線の id → 道) */
@@ -117,7 +116,7 @@ export function useTreeMerge(o: {
     const allX = ids.map(pos);
     const X0 = Math.min(...allX.map((b) => b.x)), X1 = Math.max(...allX.map((b) => b.x + b.w));
     const joins = lines.filter((l) => l.kind === "join"), nth = new Map<string, number>();
-    const useWorker = flag("lineWorker"), jobs: JoinJob[] = [];
+    const jobs: JoinJob[] = [];
     for (const l of joins) {
       const was = keepOf(l.id, l.from, l.to);
       if (was) { nth.set(l.to, (nth.get(l.to) ?? 0) + 1); joinPaths.set(l.id, was); l.mark = before!.marks.get(l.id); continue; }
@@ -134,15 +133,10 @@ export function useTreeMerge(o: {
           continue;
         }
       }
-      if (useWorker) {
-        // 裏で引く。それまでは前の道 (同じ線の前の形)
-        jobs.push({ id: l.id, from: pos(l.from), to: pos(l.to), others, segs: treeSegs, lanes: o.lanes?.() ?? [] });
-        const p0 = before?.paths.get(l.id);
-        if (p0) { joinPaths.set(l.id, p0); l.mark = before!.marks.get(l.id); }
-        continue;
-      }
-      const j = joinPath(pos(l.from), pos(l.to), others, treeSegs, o.lanes?.() ?? []);
-      joinPaths.set(l.id, j.d); l.mark = j.mark;
+      // 裏で引く。それまでは前の道 (同じ線の前の形)
+      jobs.push({ id: l.id, from: pos(l.from), to: pos(l.to), others, segs: treeSegs, lanes: o.lanes?.() ?? [] });
+      const p0 = before?.paths.get(l.id);
+      if (p0) { joinPaths.set(l.id, p0); l.mark = before!.marks.get(l.id); }
     }
     // 行き先の箱の左の辺へ入る線はそのまま、右の辺へ入る線 (flip) は左右を裏返して同じ道の探し方で引き、描く時に戻す
     const bx = ids.map(pos), sg = o.segs();

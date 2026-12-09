@@ -8,7 +8,7 @@ import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf
 import { marketStore } from "../../../state/market-store";
 import { craftStage as s } from "../../../state/craft-stage";
 import { freshItem, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
-import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs"; import { flag } from "../../../web/release-flags";
+import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs";
 import { goneAlloyAt, goneNamedPlainAt } from "../../../services/simulator/tree/tree-box-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { CATALYSING, effectOf, isCatalyst } from "../../../services/simulator/tree/tree-hands";
@@ -141,12 +141,9 @@ export const halfHitBox = (b: object, doc: TreeDoc = useTree().doc.value): boole
  * エッセンス / 合金の箱の下の「打てない」の枝 (S-33e2) の題。外れ MOD が付く手の箱の下 (own = false、S-33e2 ⑦) は「同じ系統の MOD が付いた」。
  * % は出さない (オーナー 11-30「％はださんでいいわな」、S-200 ⑥)。予測不可でなく未設定の箱 (オーナー 12-01「未設定だね設定してもらお」)
  */
-function clashHead(ess: string, own: boolean): string {
-  // (hand G5・G7、スイッチ simLeftSmall) 手の上でも下でも「エッセンスと同一ファミリーがついた」(合金は「合金と…」)。オーナー 12-02 夜「上の枠の名前にエッセンスと同一ファミリーがついた　にしよう」、表示だけ
-  if (flag("simLeftSmall")) return isAlloyKey(ess) ? tr("合金と同一ファミリーがついた", "A mod of the same family as the Alloy was added") : tr("エッセンスと同一ファミリーがついた", "A mod of the same family as the Essence was added");
-  const n = nameOfKey(ess, baseItem.value);
-  return own ? tr(`${n} が打てない (同じ系統の MOD が付いている)`, `${n} can't be used (a mod of the same group is on)`)
-    : tr(`後の ${n} と同じ系統の MOD が付いた`, `A mod of the same group as the later ${n} was added`);
+function clashHead(ess: string): string {
+  // (hand G5・G7) 手の上でも下でも「エッセンスと同一ファミリーがついた」(合金は「合金と…」)。オーナー 12-02 夜「上の枠の名前にエッセンスと同一ファミリーがついた　にしよう」、表示だけ
+  return isAlloyKey(ess) ? tr("合金と同一ファミリーがついた", "A mod of the same family as the Alloy was added") : tr("エッセンスと同一ファミリーがついた", "A mod of the same family as the Essence was added");
 }
 /**
  * 低ティアの箱の題。1 つだけは「<狙い> 低ティア MOD」。スイッチ lowTierNet の下で同じ手の下に 1 枚に重なる低ティアの箱 (lowTierMates) が 2 つ以上なら、
@@ -179,7 +176,7 @@ export function headByKind(kind: BoxKind, b: HeadBox, ph: Hand | null | undefine
   const title = BOX_LOOK[kind].title;
   switch (title) {
     // 打てない枝 (鍵 ec:、view H7): 外れ MOD が付く手の箱の下 (own = false) は「同じ系統の MOD が付いた」
-    case "clash": { const ess = clashEssOf(b.junkKey) ?? ""; return clashHead(ess, ph?.currency === ess); }
+    case "clash": { const ess = clashEssOf(b.junkKey) ?? ""; return clashHead(ess); }
     // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
     case "lowTier": return lowTierHead(b, aimShort);
     case "stop": { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
@@ -332,4 +329,4 @@ export function startName(d: TreeDoc): string {
   return f ? tr(`✦ ${t.startModLabel(f, true)} スタート`, `✦ ${t.startModLabel(f, true)} start`) : tr(`${rarityName(startRarity(d, s.data.value))} スタート`, `${rarityName(startRarity(d, s.data.value))} start`);
 }
 /** 画面の字「同じ箱」(辞書 sim-dict の「同じ箱」、スイッチ sameBoxWord。オーナー 12-04「枠を箱にするか辞書ごと」)。切った時は前の字「同じ枠」 */
-export const sameBoxJa = (): string => (flag("sameBoxWord") ? "同じ箱" : "同じ枠");
+export const sameBoxJa = (): string => "同じ箱";

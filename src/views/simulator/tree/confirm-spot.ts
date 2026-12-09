@@ -6,7 +6,6 @@
 import { tr } from "../../../i18n/lang";
 import { BOX_W, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
-import { flag } from "../../../web/release-flags";
 
 type Edge = { id: string; jx: number; jy: number; backLines?: Array<{ id: string }> };
 /** 道の色: 1 周目 水色・2 周目 橙・止まる / 戻る箱 黄色 */
@@ -47,18 +46,18 @@ export function confirmSpot(doc: TreeDoc, boxes: readonly string[], edges: reado
   const key = "confirm", root = `[data-tree-canvas][data-spot="${key}"]`, k = at.k, lk = at.lk ?? k;
   const role = (id: string): string => {
     if (at.look?.[id]) return at.look[id]!.role;
-    if (at.look && flag("lapTwo" as never)) return ""; // (スイッチ lapTwo) 道の照らしの間は札を 3 種類だけ (戻り先の線の先の箱に既定の「↩ ここへ戻る」を足さない)
+    if (at.look) return ""; // 道の照らしの間は札を 3 種類だけ (戻り先の線の先の箱に既定の「↩ ここへ戻る」を足さない)
     const hand = ids.has(id) && !!doc.boxes[id]?.hand, back = backTo.has(id);
     return hand && back ? tr("ここで打つ → ↩ ここへ戻る", "Craft here → ↩ back here") : hand ? tr("ここで打つ", "Craft here") : back ? tr("↩ ここへ戻る", "↩ Back here") : tr("輪の中", "In the loop");
   };
-  // (スイッチ lapTwo) 照らす箱は左の箱ほど前に (右の外の札が右隣の照らす箱の下に潜って「ここへ戻」で切れた = d-ff66 の 11 段目の兄弟)
-  const lapZ = flag("lapTwo" as never) ? [...lit].sort((a, b) => at.posOf(b.id)!.x - at.posOf(a.id)!.x).reduce((m, b, i) => m.set(b.id, 1000 + i), new Map<string, number>()) : null;
+  // 照らす箱は左の箱ほど前に (右の外の札が右隣の照らす箱の下に潜って「ここへ戻」で切れた = d-ff66 の 11 段目の兄弟)
+  const lapZ = [...lit].sort((a, b) => at.posOf(b.id)!.x - at.posOf(a.id)!.x).reduce((m, b, i) => m.set(b.id, 1000 + i), new Map<string, number>());
   const rgbOf = (id: string): string => (at.look ? TONE[at.look[id]?.tone ?? "stop"]! : "248,113,113"); // 道の照らしでない時 (スイッチ stopConfirm の外) は今の赤
   const css = [
     spotCss(key, lit, chips, k),
     // 縁を赤に (要確認のカードと同じ色)。手の札も赤く光らせる
     // 輪の箱は前に出す (左の役の札が隣の薄い箱の下に潜らない)
-    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"] { z-index: ${lapZ?.get(b.id) ?? 1000} !important; outline-color: rgb(${rgbOf(b.id)}); filter: drop-shadow(0 0 10px rgba(${rgbOf(b.id)},0.9)) brightness(1.12); }`),
+    ...lit.map((b) => `${root} .vue-flow__node[data-id="${b.id}"] { z-index: ${lapZ.get(b.id) ?? 1000} !important; outline-color: rgb(${rgbOf(b.id)}); filter: drop-shadow(0 0 10px rgba(${rgbOf(b.id)},0.9)) brightness(1.12); }`),
     ...chips.map((c) => `${root} [data-hand-of="${c.id}"] { filter: drop-shadow(0 0 8px rgba(${rgbOf(c.id)},0.95)); }`),
     // 役の札 (画面で 12px の字)。どの箱でも札を箱の枠の右の外に (札の左端を箱の右の線の 8px 外、左端の列の箱でも段の列の下に入らない。CSS だけ、測りなし)
     // (スイッチ lapTwo) 札の無い道の箱 (役が空) は札を描かない

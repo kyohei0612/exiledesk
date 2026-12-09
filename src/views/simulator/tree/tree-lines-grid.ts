@@ -4,7 +4,6 @@
  * 全部の箱の左端〜右端の中だけで、折れる回数の少ない道を探す (前は木の左右の外の列を回り、木を囲む四角になった、10-28 深夜オーナー「再挑戦の線だこれ」)
  */
 import { BOX_H, BOX_W } from "../../../services/simulator/tree/tree-model";
-import { flag } from "../../../web/release-flags";
 
 interface P { x: number; y: number; w?: number; h?: number }
 /** 線と箱の間 (横・縦) */
@@ -58,8 +57,7 @@ export function gridRoute(s: P, e: P, boxes: readonly P[], x0: number, x1: numbe
   const heap = nearHeap(), firstNo = new Map<number, number>([[open[0]!, 0]]);
   // (スイッチ lineAstar) 山の重さに行き先までの縦横の距離を足す (A*)。区間の重さは縦横の長さ + 折れなので、見つかる道の重さは前と同じ一番短い物
   // (同じ重さの道が 2 つある時にどちらを選ぶかだけ変わりうる)。前は全方向へ広げ、r/s0hIXAlm で手を置くたびに木の ↩ の線だけで 1.5 秒 (12-04)
-  const astar = flag("lineAstar");
-  const hOf = (k: number): number => { if (!astar) return 0; const q = (k - (k % 3)) / 3; return Math.abs(X[Math.floor(q / Y.length)]! - e.x) + Math.abs(Y[q % Y.length]! - e.y); };
+  const hOf = (k: number): number => { const q = (k - (k % 3)) / 3; return Math.abs(X[Math.floor(q / Y.length)]! - e.x) + Math.abs(Y[q % Y.length]! - e.y); };
   heap.push(hOf(open[0]!), 0, open[0]!);
   for (;;) {
     const t = heap.pop();

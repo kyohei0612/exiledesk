@@ -11,7 +11,6 @@ import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sampl
 import { aimsOf } from "../../../services/simulator/tree/tree-sample";
 import { goalCut, handWhittleSide, isWhittleHand, rankVariants } from "../../../services/simulator/tree/tree-whittle";
 import { bandSideOf } from "../../../services/simulator/tree/tree-whittle-scene";
-import { flag } from "../../../web/release-flags";
 
 /** 差し替えで入った MOD → 親の見本の元の MOD (エンジンの口 E-113) */
 type Pair = ModSwap;
@@ -42,9 +41,9 @@ function pairsOf(data: PatchData, doc: TreeDoc, id: string): Pair[] {
   return out;
 }
 
-/** 箱 boxId のカードに出す品: 道の上の削減の差し替えを上から順に親の見本の MOD へ戻す。スイッチが切れていれば品のまま */
+/** 箱 boxId のカードに出す品: 道の上の削減の差し替えを上から順に親の見本の MOD へ戻す (box G20) */
 export function whittleShown(data: PatchData, doc: TreeDoc, item: StageItem, boxId?: string): StageItem {
-  if (!boxId || !flag("whittleShown")) return item;
+  if (!boxId) return item;
   const path: string[] = [];
   for (let id: string | null | undefined = boxId, n = 0; id && n < 400; id = doc.boxes[id]?.parent, n++) path.unshift(id);
   let it = item;

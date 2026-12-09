@@ -354,7 +354,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
-  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-bar="!simForgeHere && flag('barShare' as Flag) ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2">
+  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-bar="!simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2">
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = run F6) -->
@@ -378,7 +378,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <TreeFlowSteps v-if="!simForgeHere" :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" />
         <!-- 箱の割合・100 人回しの費用はゲームが公表していない重みの目安 (U-46 の青の札、11-09 オーナー「全て洗って注意喚起」。箱ごとには付けず帯に 1 つ) -->
         <!-- (run D16、スイッチ runSumTight) 回した後は (i) の印だけ (1280 幅で結果の文が「…完」で切れた)。乗せると札の文を頭に説明 -->
-        <DataNote v-if="!t.needBase.value && flag('runSumTight') && tr100.result.value && !tr100.running.value" mark :hint="[tr('割合・費用は目安', 'Odds & costs are estimates'), ...ODDS_NOTE()]" />
+        <DataNote v-if="!t.needBase.value && tr100.result.value && !tr100.running.value" mark :hint="[tr('割合・費用は目安', 'Odds & costs are estimates'), ...ODDS_NOTE()]" />
         <DataNote v-else-if="!t.needBase.value" small :text="tr('割合・費用は目安', 'Odds & costs are estimates')" :hint="ODDS_NOTE()" />
         <!-- (S-94k3) 「回している n/100」は割合の札の右 (オーナー 11-29「右に」) -->
         <BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />

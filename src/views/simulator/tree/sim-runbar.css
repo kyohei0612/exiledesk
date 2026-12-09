@@ -58,6 +58,6 @@ html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forg
    列は見えるままにし、長い文は結果の文 (data-tree-run-sum) の … で縮める (列の幅は左の組の残り)。
    頭の箱は木の面と、木の上の「100 人回した結果」の窓 (data-tree-run-report の z-40) より前に (前は sim-forge.css の 30 で、吹き出しの右が結果の窓の裏に入った)。
    右の列は頭の箱より前のまま (sim-forge.css と同じ順)。デイリーの中の木も同じ */
-html:root:root:root[data-flag-barshare] body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(1) { overflow: visible; }
-html:root:root[data-flag-barshare] body [data-tree-page]:is([data-sim-forge], [data-tree-bar])[data-tree-page] > .g-panel [data-tree-head] { z-index: 41; }
-html:root:root[data-flag-barshare] body [data-tree-page]:is([data-sim-forge], [data-tree-bar])[data-tree-page] > .g-panel [data-tree-side] { z-index: 42; }
+html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(1) { overflow: visible; }
+html:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar])[data-tree-page] > .g-panel [data-tree-head] { z-index: 41; }
+html:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar])[data-tree-page] > .g-panel [data-tree-side] { z-index: 42; }
