@@ -23,7 +23,8 @@ export const runeHeld = (item: StageItem, currency: string): boolean => {
 export const onceRune = (en: string): boolean => limitBlock(en, [en]) != null;
 
 /** 素通りにする = もう刺さっていて、エンジンでもう 1 つは刺せない (アストリッドの「1 つのアイテムに 1 個まで」など)。刺せるルーンの手はふつうに打つ。
- *  1 つまでのルーン (onceRune) は刺さっていれば打ってみずに素通り: エンジンは同じルーンを同じ穴へ置き換えて刺せる (E-77a) ので「打てない」では見分けられず、
+ *  1 つまでのルーン (onceRune) は刺さっていれば打ってみずに素通り: 置き換えられるルーンはエンジンが同じルーンを同じ穴へ置き換えて刺せる (E-77a) ので「打てない」では見分けられない
+ *  (アストリッドの創造性は 1.0 からソケットバウンド = エンジンが置き換えを断る。素通りは同じ)。
  *  前は ↩ で戻るたびに刺さったアストリッドへ新しいアストリッドを置き換えて 1 個ずつ数えた (r/VeImcb7b で 1 人 1971 個、オーナー 11-25「アストリッド刺しまくってない？」) */
 export const runeSkip = (data: PatchData, item: StageItem, currency: string): boolean => {
   if (!runeHeld(item, currency)) return false;
