@@ -50,15 +50,17 @@ function seedFeedback(kv, now) {
     { id: "fake000E", kind: "request", text: "スパムシミュの音を小さくできるようにしてほしい", context: ctx({}) },
     { id: "fake000F", kind: "bug", text: "スマホでクラフト台が横にはみ出す", context: ctx({ viewport: { w: 390, h: 844 } }) },
     { id: "fake000G", kind: "request", text: "相場の表示を Divine 換算にもしてほしい", context: ctx({}) },
-    { id: "fake000H", kind: "bug", text: "(返事への返事) まだ直っていないようです", context: ctx({}), replyTo: "fake000A" },
+    { id: "fake000H", kind: "bug", text: "(返事への返事) まだ直っていないようです", context: ctx({}), replyTo: "fake000A", ago: 2 },
   ];
   list.forEach((f, i) => {
-    const at = now - (i + 1) * 5 * H;
+    const at = now - (f.ago ?? (i + 1) * 5) * H; // ago = 何時間前 (会話の見本の返信は元より新しく)
     const fb = { ...f, at: iso(at), contact: "", ua: "fake", ip: "0.0.0.0" };
     kv.set(`fb:${String(9_999_999_999_999 - at).padStart(13, "0")}:${f.id}`, JSON.stringify(fb));
   });
   // 返事済み 2 (fbr:)。箱の 1 件にも返事
   kv.set("fbhead", JSON.stringify({ at: now, id: "fake000H" })); // 要望の印 (Y-43c、live の feedback.ts が要望を置くたびに書く)
+  // 会話の見本 (Y-120b): A に返事 → その人が H で返信 (返事なし)
+  kv.set("fbr:fake000A", JSON.stringify({ text: "直しました。次の版 (0.1.879) で確かめてみてください。", version: "0.1.879", at: iso(now - 4 * H) }));
   kv.set("fbr:fake000B", JSON.stringify({ text: "木を画像で保存できるようにしました。", version: "0.1.870", at: iso(now - 30 * H) }));
   kv.set("fbr:fake000D", JSON.stringify({ text: "テーマの切り替えを足しました。", en: "Added a theme toggle. Sharing ExileDesk helps a lot!", version: "0.1.871", at: iso(now - 20 * H) }));
   kv.set("fbr:pbox000003", JSON.stringify({ text: "強制ポップで 6 MOD ですけどよろしいですか！？", at: iso(now - 10 * H), kind: "box" }));

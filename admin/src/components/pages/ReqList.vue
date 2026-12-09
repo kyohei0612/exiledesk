@@ -18,7 +18,8 @@ import { bgErrs, bgMark, bgOf, resumeBg } from "../../stores/replyBg";
 
 const all = computed(() => res.feedback.data.value ?? []);
 const row = (f: Feedback): Row => ({
-  id: f.id, title: f.title, m: fmtShort(f.at), tone: f.kind === "bug" ? "bug" : "info", tag: f.kind === "bug" ? "バグ" : "要望",
+  // 会話 (Y-120b) は 1 要望 1 行。返信のある物は頭に「↩ 返信の数」
+  id: f.id, title: (f.thread?.length ?? 0) > 1 ? `↩${f.thread!.length - 1} ${f.title}` : f.title, m: fmtShort(f.at), tone: f.kind === "bug" ? "bug" : "info", tag: f.kind === "bug" ? "バグ" : "要望",
   quiet: f.reply?.pop === false, pend: away(`fb:${f.id}`), fresh: isFresh(`fb:${f.id}`), arrive: arriving(`fb:${f.id}`), canCheck: true,
   run: bgMark(f.id) === "run", ...(bgMark(f.id) === "err" ? { bad: bgOf(f.id)?.error ?? "止まった" } : {}),
 });

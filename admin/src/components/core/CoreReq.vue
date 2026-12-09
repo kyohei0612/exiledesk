@@ -17,6 +17,8 @@ const f = computed(() => props.item);
 const KIND_JA: Record<string, string> = { bug: "バグ", request: "要望" };
 const reload = () => Promise.all([res.feedback.load(), loadState(), res.log.load()]);
 const busy = computed(() => !!pendingLabel(`fb:${f.value.id}`));
+/** 会話の形で出すか (返信が 1 つ以上ある時、Y-120b) */
+const talk = computed(() => (f.value.thread?.length ?? 0) > 1);
 const short = computed(() => (f.value.title.length > 18 ? `${f.value.title.slice(0, 18)}…` : f.value.title));
 
 function hold() {
@@ -49,13 +51,32 @@ useViewKeys(
     <span class="id">{{ f.id }}</span><span>· {{ fmtTime(f.at) }}</span><span>· {{ f.version }}</span><span>· {{ f.lang }}</span>
     <span v-if="f.base">· {{ f.base }}</span>
   </div>
-  <div class="txt" style="--i: 3">{{ f.text }}</div>
+  <div v-if="!talk" class="txt" style="--i: 3">{{ f.text }}</div>
+  <!-- 会話 (Y-120b): 最初の要望 → こちらの返事 → その人の返信 → … の順。最後の発言への返事は下の返事の欄 -->
+  <ol v-else class="talk" style="--i: 3" data-req-thread>
+    <template v-for="(m, i) in f.thread" :key="m.id">
+      <li class="msg them" :data-req-msg="m.id">
+        <div class="who"><b>{{ i === 0 ? "要望" : "その人の返信" }}</b><span class="id">{{ m.id }}</span><span>· {{ fmtTime(m.at) }}</span><span v-if="m.version">· {{ m.version }}</span></div>
+        <div class="body">{{ m.text }}</div>
+        <div v-if="m.images.length" class="mt-2 flex gap-2">
+          <a v-for="(img, k) in m.images" :key="img" :href="assetUrl(`/api/feedback/image/${img}`)" target="_blank" rel="noopener noreferrer" class="block h-[48px] w-[80px] overflow-hidden border border-edge" :title="`画像 ${k + 1}`">
+            <img :src="assetUrl(`/api/feedback/image/${img}`)" :alt="`画像 ${k + 1}`" class="size-full object-cover" loading="lazy" />
+          </a>
+        </div>
+      </li>
+      <li v-if="m.reply && i < f.thread!.length - 1" class="msg us">
+        <div class="who"><b>こちらの返事</b><span>· {{ fmtTime(m.reply.at) }}</span><span v-if="m.reply.version">· {{ m.reply.version }}</span></div>
+        <div class="body">{{ m.reply.text }}</div>
+        <div v-if="m.reply.en" class="body en">{{ m.reply.en }}</div>
+      </li>
+    </template>
+  </ol>
   <div class="flex flex-wrap items-start gap-x-6 gap-y-2" style="--i: 4">
     <dl class="kv min-w-[260px] flex-1">
-      <b>画面の状態</b><dd>{{ f.summary || "—" }}</dd>
-      <b>画像</b><dd>{{ f.images.length ? `${f.images.length} 枚 (押すと別の窓で大きく)` : "なし" }}</dd>
+      <b>{{ talk ? "画面の状態 (最後)" : "画面の状態" }}</b><dd>{{ f.summary || "—" }}</dd>
+      <template v-if="!talk"><b>画像</b><dd>{{ f.images.length ? `${f.images.length} 枚 (押すと別の窓で大きく)` : "なし" }}</dd></template>
     </dl>
-    <div v-if="f.images.length" class="mb-3 flex gap-2">
+    <div v-if="f.images.length && !talk" class="mb-3 flex gap-2">
       <a v-for="(img, i) in f.images" :key="img" :href="assetUrl(`/api/feedback/image/${img}`)" target="_blank" rel="noopener noreferrer"
         class="group relative block h-[60px] w-[100px] overflow-hidden border border-edge" :title="`画像 ${i + 1}`">
         <img :src="assetUrl(`/api/feedback/image/${img}`)" :alt="`画像 ${i + 1}`" class="size-full object-cover transition-transform group-hover:scale-105" loading="lazy" />
@@ -69,3 +90,16 @@ useViewKeys(
     </template>
   </ReplyBox>
 </template>
+
+<style scoped>
+/* 会話 (Y-120b): その人の発言は左の線、こちらの返事は右寄せで色を替える */
+.talk { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.msg { padding: 8px 14px; border: 1px solid var(--ui-line); background: rgba(4, 9, 12, .82); max-width: 92%; }
+.msg.them { border-left: 2px solid var(--ui-accent-dim); align-self: flex-start; }
+.msg.us { border-right: 2px solid var(--ui-info); align-self: flex-end; background: rgba(10, 30, 40, .7); }
+.who { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 12px; color: var(--ui-ink-2); margin-bottom: 4px; }
+.who b { color: var(--ui-ink); font-weight: 600; }
+.who .id { font-family: var(--ui-mono); color: var(--ui-accent); }
+.body { font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ui-ink-hi); }
+.body.en { margin-top: 4px; font-size: 13px; color: var(--ui-ink-2); }
+</style>

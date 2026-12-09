@@ -58,11 +58,35 @@ export async function feedbackList(src, refresh, { watch = false } = {}) {
     replies(src, refresh && !watch),
   ]);
   const holds = readHolds(), dones = readDone(), opens = readOpen();
-  return raw.data.map((f) => ({
+  const flat = raw.data.map((f) => ({
     id: f.id, at: f.at, kind: f.kind, title: [...f.text.replace(/\s+/g, " ")].slice(0, 40).join(""), text: f.text,
     version: f.context?.version ?? null, lang: f.context?.lang ?? null, base: f.context?.base ?? null, summary: summaryOf(f.context),
     images: f.images, replyTo: f.replyTo, reply: rep.data[f.id] ?? null, hold: holdOn(f, raw.data, holds), done: !!dones[f.id], open: !!opens[f.id],
-  })).sort((a, b) => (a.at < b.at ? 1 : -1));
+  }));
+  return threads(flat);
+}
+
+/**
+ * 要望を 1 本の会話にまとめる (Y-120b、オーナー 12-09「その要望に対しての返信がレスみたいに返信に返信できるように」)。
+ * 返事への返事 (replyTo) をたどって一番上の要望 (根) ごとに 1 行。並び = 根 → こちらの返事 → その人の返信 → … (古い順 thread)。
+ * 行の id・返事・済み・保留は「最後の発言」の物 = 返事を置くと最後の発言の人に届き (U-36)、返信が来たら新しい発言には返事も済みも無いので「返事なし」へ戻る。
+ * 題・本文・種類は根の物、時刻 (並び) は最後の発言。根が期限で消えた返信は、その返信が根になる
+ */
+export function threads(flat) {
+  const by = new Map(flat.map((f) => [f.id, f]));
+  const rootOf = (f) => { const seen = new Set(); let x = f; while (x.replyTo && by.has(x.replyTo) && !seen.has(x.id)) { seen.add(x.id); x = by.get(x.replyTo); } return x; };
+  const groups = new Map();
+  for (const f of flat) { const r = rootOf(f); if (!groups.has(r.id)) groups.set(r.id, []); groups.get(r.id).push(f); }
+  const out = [];
+  for (const [rid, list] of groups) {
+    list.sort((a, b) => (a.at < b.at ? -1 : 1));
+    const root = by.get(rid), last = list[list.length - 1];
+    out.push({
+      ...last, kind: root.kind, title: root.title, text: root.text, root: rid,
+      thread: list.map((m) => ({ id: m.id, at: m.at, text: m.text, images: m.images ?? [], version: m.version, summary: m.summary, reply: m.reply })),
+    });
+  }
+  return out.sort((a, b) => (a.at < b.at ? 1 : -1));
 }
 
 /** 画像 1 枚 (D1 の hex で読み、控える)。返り = { mime, bytes } | null */

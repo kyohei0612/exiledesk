@@ -37,7 +37,13 @@ export interface Feedback {
   done?: boolean;
   /** 返事を置いたが済みにしていない (「返事を置く (残す)」、Y-120) */
   open?: boolean;
+  /** 会話 (Y-120b): 1 行 = 一番上の要望 (根) ごと。id・返事・済み・保留は最後の発言の物、題・本文・種類は根の物 */
+  root?: string;
+  replyTo?: string | null;
+  /** 古い順の発言 (その人の要望・返信) と、それぞれへのこちらの返事 */
+  thread?: ThreadMsg[];
 }
+export interface ThreadMsg { id: string; at: string; text: string; images: string[]; version: string | null; summary: string; reply: Reply | null }
 
 export type BoxStatus = "wait" | "ok" | "no" | "used";
 /** 狙いの 1 つ (D1 daily_box の item.aims の 1 行) */
