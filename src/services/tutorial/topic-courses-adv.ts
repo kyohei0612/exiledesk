@@ -42,7 +42,7 @@ export const ADV_COURSES: TopicCourse[] = [
         ["本命は移動スピード。ほかの 2 つ (最大ライフ・火耐性) は何でも良い MOD", "The one you want is Movement Speed. The other 2 (Life, Fire Resistance) don't matter"],
         ["骨で冒涜の MOD を足して、MOD を 4 つにする (発現はしなくて良い)", "Add a Desecrated mod with a bone, for 4 mods (no need to reveal)"],
         ["フラクチャーは「フラクチャーできる MOD」が 4 つ以上いる。冒涜の MOD は未発現でも発現しても固定されないので、数に入らない", "Fracture needs at least 4 Fracturable mods. Desecrated mods can't be Fractured (revealed or not), so they don't count"],
-        ["打った後、棚のフラクチャーオーブが押せない (灰色) のを見てみる。普通 3 + 冒涜 1 では打てない", "Then look at the Fracturing Orb on the shelf: it's greyed out. 3 normal + 1 Desecrated isn't enough"],
+        ["だから普通 3 + 冒涜 1 では、MOD が 4 つあってもフラクチャーオーブは打てない (本物の MOD が 1 つ足りない)", "So with 3 normal + 1 Desecrated, Fracture can't be used even with 4 mods (1 real mod short)"],
       ], [])), startMods: [BT("MovementVelocity", "T2"), BT("IncreasedLife", "T4"), BT("FireResistance", "T3")] },
       // 次へで来たら手 1 のアイテムのまま (cont)。一覧から選んだ時だけ、同じ 3 つに骨を打って用意する
       { ...H("exalt", ["高貴で 4 つ目 → フラクチャー (1/4)", "4th mod by Exalt → Fracture (1/4)"], [
