@@ -84,3 +84,11 @@ engine.md の変え方: **E-43 を差し替え** (「pool 空 = 打てない」�
 - 印は 1 回のリフォージの前に 3 つまで (仮、S6)。S5 の既定はリフォージの手に。engine.md の E-43・E-43a はこの形で直した (ジン部長の手伝い)。
 
 - 公式の日本語の札 (オーナー 12-09 が見つけた): https://pathofexile2.com/jp/fullrelease の 6 品の札 (アイテムを重ねる・フォーカスで出る。名前・最高アイテムレベル/最低モッドレベル・効果の文)。marks-100.json の ja・textJa に入れた。公式の癖: Crimson Iron は日本語ページでも英語のまま (カナ = オーナー許し)、Vermilion Gold が「朱色の皮」(Scarlet Hide は「深紅の皮」)、フォージマークの 3 品も効果が「サフィックスモッド」と書いてある (英語の poe2db は「a modifier」。エンジンの suffixOnly は変えていない = 要確認)。絵は同じページの 47x47 で今のと同じ。
+
+- 名前の決め方 (オーナー 12-09): 公式の日本語ページで訳されている品はその訳をそのまま、英語のままの品はカナ。出どころ = https://pathofexile2.com/jp/fullrelease (12-09 に札を読んだ)。
+  - Crimson Iron: 英語のまま → カナ「クリムゾン・アイアン」
+  - Scarlet Hide: 訳あり「深紅の皮」
+  - Vermilion Gold: 訳あり「朱色の皮」
+  - Bloodvial of Komaki: 訳あり「コマキの血の小瓶」
+  - Bloodvial of Eldra: 訳あり「エルドラの血の小瓶」
+  - Bloodvial of Rithva: 訳あり「リスヴァの血の小瓶」
