@@ -269,7 +269,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 使った物は結果の箱を見てから数える (ヒネコラのハズレの箱 = 手を使わない、S-39)
     const spent: Array<[string, number, 1?]> = [];
     // 打たないエッセンス / 合金 (飛ばす / 塞がる、S-33e): 手を使わず品のまま、boxOutcomeOf が当たり / 塞がったの箱へ分ける。前は「打てません」で止まった
-    // 確定フラクチャー (S-43a): ✦ の MOD のどれかが固定された品 (どれかは回すたびに乱数)、使う物は 3 回分
+    // 確定フラクチャー (S-43a): ✦ の MOD のどれかが固定された品 (どれかは回すたびに乱数)、使う物は fracturePool() 回分 (3、1.0 は 4 = hand H10a)
     const sure = sureFracOn(doc, b.hand) ? sureFracture(data, doc, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, noMarkFrac(doc, b.hand) ? fracKidAims(doc, at) : undefined) : null; // 印の無い木は子の当たりの箱の札だけ (S-41b)
     if (sure) { useSureFrac(b.hand, (k, n) => { spent.push([k, n]); }, uses, itemUses, (k, n) => { spent.push([k, n, 1]); }); const x = sureFracRedo(); cost += x * o.startCost; redo += x; fracRedoAdd(fracRedo, at, x * o.startCost, x); }
     // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は「打てない」の枝 (S-33e2、未設定の箱) へ、枝の無い時だけ止まり (S-33e ⑧)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」。スイッチ fluxBtn の間は飛ばさず、ほかの手と同じくエンジンで打てなければ止まり = S-31h ⑥)

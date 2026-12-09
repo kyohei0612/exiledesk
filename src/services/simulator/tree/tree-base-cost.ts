@@ -13,7 +13,7 @@ import { tierIndexOf } from "../../craft-stage/engine";
 import { methodsFor, type SimStartKind } from "../sim-methods";
 import type { SimTargetIn } from "../quiz-build";
 import { startCalc, startCostOf } from "../start-cost";
-import { FRACTURE_POOL } from "../sim-odds";
+import { fracturePool } from "../sim-odds";
 import { fractureMarks, startOf, type TreeBasePrices, type TreeDoc } from "./tree-model";
 import { tr } from "../../../i18n/lang";
 
@@ -51,7 +51,7 @@ export function treeBaseCost(data: PatchData, doc: TreeDoc, prices: TreeBasePric
   const costed = c.greater ? 1 + (c.greater.keep ? 1 : 0) : c.keep ? 1 : 0;
   const uncosted = Math.max(0, others.length - costed);
   const label = (k: TreeStartKind): string => k === "fractured" ? tr("フラクチャー済みを買う", "Buy fractured")
-    : k === "four" ? tr(`4 MOD を買ってフラクチャー (費用 ×${FRACTURE_POOL})`, `Buy a 4-mod rare and fracture (cost ×${FRACTURE_POOL})`)
+    : k === "four" ? tr(`4 MOD を買ってフラクチャー (費用 ×${fracturePool()})`, `Buy a 4-mod rare and fracture (cost ×${fracturePool()})`)
     : c.greater ? tr("白から自作・グレーターの道", "Craft from white (Greater Essence route)") : tr(`白から自作・${name("augment")}の道`, `Craft from white (${name("augment")} route)`);
   const base = (k: TreeStartKind): number | null => ex(k === "white" ? prices.white : k === "four" ? prices.four : prices.fractured);
   // グレーターの道はフラクチャーを自前でするだけ (買う始め方は無し、③ と同じ 10-20)

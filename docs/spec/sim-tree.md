@@ -180,8 +180,8 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-41b | フラクチャーの外れは木に出さず失敗・費用は 3 倍 | → sim-rules-hand H3・sim-rules-hand H4・sim-rules-hand H9 |
 | S-41c | フラクチャーの手の ☑ は既定で狙いに付ける | → sim-rules-hand H2 |
 | S-42 | ✦ の木のフラクチャー | → sim-rules-hand H6 |
-| S-43a | ✦ の印のある木の確定フラクチャー | → sim-rules-hand H7・sim-rules-hand H8・sim-rules-hand H9 |
-| S-44 | 4 MOD を買う道の費用 | → sim-rules-hand H10 |
+| S-43a | ✦ の印のある木の確定フラクチャー | → sim-rules-hand H7・sim-rules-hand H8・sim-rules-hand H9・1.0 の数は sim-rules-hand H10a |
+| S-44 | 4 MOD を買う道の費用 | → sim-rules-hand H10・sim-rules-hand H10a・sim-rules-hand H10b |
 | S-44b | 始まりの箱のベースの値段の自動の比べ | → sim-rules-hand H11 |
 | S-45 | 外れが固定された枝 | → sim-rules-hand H12 |
 | S-50 | 同じ中身の箱へ自動でつなぐ | → sim-rules-end A9・sim-rules-end D1・sim-rules-end D8 |

@@ -3,12 +3,12 @@
  *
  * マジックをレアにするエッセンス (レッサー・無印・グレーター、出どころ essence) で付ける狙いがあると、フラクチャー済み・4 MOD のレアは買えない
  * (「モッドの付け方を決める段階で、グレーター系で付ける奴はフラクチャー済み買いはできない」)。フラクチャーは自前だけで、
- * マジックのループでフラクチャーの候補と反対側の 1 つ (残す MOD) を揃える → そのエッセンスでレア → 冒涜の壁 → フラクチャー (固定できるのは 3 つに 1 つ)。
+ * マジックのループでフラクチャーの候補と反対側の 1 つ (残す MOD) を揃える → そのエッセンスでレア → 冒涜の壁 → フラクチャー (固定できるのは 3 つに 1 つ。1.0 = patch100a は壁の代わりに高貴の 4 MOD で 4 つに 1 つ、hand H10b)。
  * ⑤ は、残す MOD とエッセンスの MOD と壁が付いたまま固定されたレアから (見本の靴 S-7YHuq3-P4: 移動スピード + 耐性 T1 → 絢爛 → 壁 → フラクチャー)
  */
 import type { PatchData, StageSide } from "../craft-stage/engine";
 import { methodOfTarget, type SimTargetIn } from "./quiz-build";
-import type { magicAugOdds } from "./sim-odds";
+import { fractureWall, type magicAugOdds } from "./sim-odds";
 import { essenceKeyForTier, omenFor, sideOfMod } from "../craft-stage/engine";
 
 /** マジックをレアにするエッセンスで付ける狙い (無ければ null) */
@@ -94,7 +94,7 @@ export interface GreaterRoute {
 }
 
 /**
- * 道の費用 (1 回分)。白 + 変成 + (増強 + 消去) × ループの平均 + エッセンス + (残す MOD が無ければ高貴) + 壁 (冒涜 + フラクチャーの側のネクロマンシー) + フラクチャー。
+ * 道の費用 (1 回分)。白 + 変成 + (増強 + 消去) × ループの平均 + エッセンス + (残す MOD が無ければ高貴) + 壁 (冒涜 + フラクチャーの側のネクロマンシー) + フラクチャー。 1.0 (patch100a) は壁の代わりに高貴 (4 MOD に)、当たりは 1/4 (hand H10b)。
  * 1 個 = 1 回分 ÷ フラクチャーの当たり。固定の後の消去は無い (残す MOD を持ったまま進む)。
  * 反対側の当たり q・両側が空の時の側の割合は、その等級の増強の 1 手の確率 (odds = sim-odds の magicAugOdds、エンジンの入口) から
  */
@@ -120,8 +120,8 @@ export function greaterRouteCost(o: {
     { name: `${o.name("annul")} (ループ)`, n: annul, each: o.price("annul") },
     { name: o.name(essKey), n: 1, each: o.price(essKey) },
     ...(keep ? [] : [{ name: `${o.name("exalt")} (3 MOD に)`, n: 1, each: o.price("exalt") }]),
-    { name: `${o.name("desecrate")} (壁)`, n: 1, each: o.price("desecrate") },
-    { name: o.name(necro), n: 1, each: o.price(necro) },
+    // 4 つ目: 壁 (冒涜 + フラクチャーの側のネクロマンシー、1.0 の前)・1.0 (patch100a) は冒涜を数えないので高貴で本物の 4 つ目 (hand H10b)
+    ...(fractureWall() ? [{ name: `${o.name("desecrate")} (壁)`, n: 1, each: o.price("desecrate") }, { name: o.name(necro), n: 1, each: o.price(necro) }] : [{ name: `${o.name("exalt")} (4 MOD に)`, n: 1, each: o.price("exalt") }]),
     { name: o.name("fracture"), n: 1, each: o.price("fracture") },
   ];
   const once = lines.reduce((a, l) => a + l.n * l.each, 0);

@@ -4,7 +4,7 @@
  * ツリーの始まりの箱のベースの値段にも使う)。値段は price (高貴建て)、ベースの値段は引数
  */
 import { runeEnForId } from "./pattern";
-import { blankWith, FRACTURE_POOL, fractureOdds } from "./sim-odds";
+import { blankWith, fractureOdds, fracturePool, fractureWall } from "./sim-odds";
 import { greaterRouteCost, type GreaterRoute } from "./sim-greater";
 import { essenceKey, sideOfMod, type PatchData, type RouteGrade, type StageItem } from "../craft-stage/engine";
 import { spamCounts, spamCountsSteps, type SpamCounts } from "../simulator/sim-engine";
@@ -85,7 +85,7 @@ interface StartCalcIn {
  * 「完全やね消去 2 つ使うのは」)。
  *   1 回分 = 白 + 完全の変成 + (完全の増強 + 消去 × 2) × リロールの回数 + 王者 (無印) + 高貴 × (1 − p) + 骨 (壁) + フラクチャー
  *   リロールの回数 = 1 ÷ (完全の増強 1 回で狙いが付く確率)。確率はその側の普通の置き場の重み (下限 = 完全の増強の段の下限)
- *   1 個 = 1 回分 ÷ フラクチャーの当たり (骨の壁つき 3 MOD で 1/3) + 固定できた後の消去 × 2 (2026-10-05 オーナー「消去 2 は必ずいるよ、完成後」)
+ *   1 個 = 1 回分 ÷ フラクチャーの当たり (骨の壁つき 3 MOD で 1/3。1.0 = patch100a は壁の代わりに高貴で 4 MOD の 1/4、hand H10b) + 固定できた後の消去 × 2 (2026-10-05 オーナー「消去 2 は必ずいるよ、完成後」)
  * 1 手の確率 (増強の当たり・側の割合・フラクチャーの当たり) はエンジンの入口から (sim-odds.ts、2026-10-20 手 4。前は modTierWeight・CURRENCY_FLOOR を自分で組んでいた)
  * お告げの側は、壁を置く側 = 狙いの反対側
  */
@@ -101,7 +101,7 @@ export function startCalc(o: StartCalcIn) {
   // 靴の移動スピードが増強 1 回で 75% と出ていた。2026-10-20 見本の靴。2 の付きやすさ shareOf と同じ)。アイテムレベルは ③ の入力
   const blank = blankWith(d, it, o.itemLevel, "magic", o.allTargets.flatMap((t) => [t, ...(t.alts ?? [])]));
   const gr = addGradeFor(d, blank, o.fracMembers);
-  // フラクチャーの当たり (狙い・反対側・王者 / 高貴の 3 MOD + 骨の壁。4 MOD を買う道も壁つき 4 MOD で同じ)
+  // フラクチャーの当たり (狙い・反対側・王者 / 高貴の 3 MOD + 骨の壁。4 MOD を買う道も壁つき 4 MOD で同じ。1.0 は壁の代わりに高貴の 4 MOD = 1/4、hand H10b)
   const fracP = fractureOdds(d, blank, o.fracMembers.map((r) => ({ modId: r.modId, minTierIndex: r.minTierIndex })));
   // 狙いのルーン (ルーンの MOD をフラクチャーで狙う時は、作り直すたびに白へ差す。2026-10-20 見本の靴: ウートレッドの代金が入っていなかった)
   const fracRunes = [...new Set(o.fracMembers.map((r) => d.mods.get(r.modId)?.rune).filter((r): r is string => !!r))].map((id) => runeEnForId(id)).filter((r): r is string => !!r);
@@ -135,11 +135,12 @@ export function startCalc(o: StartCalcIn) {
     // マジック → レアにする王者 (等級は問わないので無印。2026-10-05 オーナー「適当な王者がいるのか、レア化に。チャレンジ品作る時だから 3 個か」)
     { name: nameOf("regal"), n: 1, each: priceOf("regal") },
     { name: `${nameOf("exalt")} (リロールで 1 つだけの時)`, n: Math.max(0, 1 - pHit), each: priceOf("exalt") },
-    { name: `${nameOf("desecrate")} (壁)`, n: 1, each: priceOf("desecrate") },
+    // 4 つ目: 骨の壁 (1.0 の前)・1.0 (patch100a) は冒涜を数えないので高貴で本物の 4 つ目 (hand H10b)
+    fractureWall() ? { name: `${nameOf("desecrate")} (壁)`, n: 1, each: priceOf("desecrate") } : { name: `${nameOf("exalt")} (4 MOD に)`, n: 1, each: priceOf("exalt") },
     { name: nameOf("fracture"), n: 1, each: priceOf("fracture") },
   ];
   const once = lines.reduce((a, l) => a + l.n * l.each, 0);
-  /** 固定できた後に 1 度だけ: 消去 × 2 (固定した物と骨の壁のほかの外れ 2 つ) */
+  /** 固定できた後に 1 度だけ: 消去 × 2 (固定した物と骨の壁のほかの外れ 2 つ。1.0 は固定した物のほかの外れ 3 つのうち 2 つ = どちらも「固定 + 外れ 1 つ」の品になる、hand H10b) */
   const after = 2 * priceOf("annul");
   /**
    * 4 MOD・当たり 1 のベースを買う時の 1 回分 = ベース代 + フラクチャー。× 3 (2026-10-21 オーナー「4MOD の方はフラクチャー 3 とベース代 3 で計算」。
@@ -153,8 +154,8 @@ export function startCalc(o: StartCalcIn) {
   const fourN = o.four;
   const fourB = fourN;
   const buyOnce = fourB != null ? fourB + buyRest : null;
-  /** 4 MOD を買う道の 1 個 (フラクチャー済みになるまで) = (ベース代 + フラクチャー) × 3。確定フラクチャー (E-104・S-43a) と同じ「通ったらそこまでの 3 倍」(hand H10) */
-  const fourTotal = buyOnce != null ? buyOnce * FRACTURE_POOL : null;
+  /** 4 MOD を買う道の 1 個 (フラクチャー済みになるまで) = (ベース代 + フラクチャー) × fracturePool() (3、1.0 は 4)。確定フラクチャー (E-104・S-43a) と同じ「通ったらそこまでの 3 倍 (1.0 は 4 倍)」(hand H10・H10a) */
+  const fourTotal = buyOnce != null ? buyOnce * fracturePool() : null;
   // 適当なレアを消去で 1 MOD → カオスの道は 2026-10-21 に外した (オーナー「誤差やろもはや消してくれ」。白からは増強スパムの道だけ)
   const g = greaterRouteCost({ data: d, targets: o.targets, fracSide: sideOfMod(d, m.id), p: pHit, grade: gr, odds: gr.odds, white, runeLines, price: priceOf, name: nameOf });
   if (g) {

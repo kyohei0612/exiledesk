@@ -21,7 +21,7 @@ import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tre
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierMates, lowTierModOf, lowTierGoneOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
 import { essenceModsOf, infiniteModsOf } from "../../../services/simulator/tree/tree-veil";
-import { FRACTURE_POOL } from "../../../services/simulator/sim-odds";
+import { fracturePool } from "../../../services/simulator/sim-odds";
 import { clashEssOf } from "../../../services/simulator/tree/tree-ess-clash";
 import { boxKindOf, titleKindOf } from "../../../services/simulator/tree/tree-box-kind";
 import { BOX_LOOK, OUT_RGB, type BoxKind } from "../../../services/simulator/tree/tree-box-table";
@@ -254,10 +254,12 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
   return rk ? tr(`${base} (${rk[0]})`, `${base} (${rk[1]})`) : base;
 }
 /**
- * 確定フラクチャーの素材の倍と当たり (S-43a・E-104): ✦ の数によらず固定されうる MOD の数 (費用と同じ FRACTURE_POOL) で ×3 = 33% (オーナー 11-23「フラクチャーを通ったらその3倍にしたら？そもそものルール。グローバルにききそう」)。
+ * 確定フラクチャーの素材の倍と当たり (S-43a・E-104): ✦ の数によらず固定されうる MOD の数 (費用と同じ fracturePool) で ×3 = 33%、1.0 (スイッチ patch100a) は ×4 = 25% (hand H10a。オーナー 11-23「フラクチャーを通ったらその3倍にしたら？そもそものルール。グローバルにききそう」)。
  * 文は「×3 = 33%」の形 (日本語・英語で同じ)。前の ✦ の数 k で ×(p ÷ k) にする式 (S-43 の撤回の残り) は消した
  */
-export const sureFracText = (): string => `×${FRACTURE_POOL} = ${Math.round(100 / FRACTURE_POOL)}%`;
+export const sureFracText = (): string => { const n = fracturePool(); return `×${n} = ${Math.round(100 / n)}%`; };
+/** 確定フラクチャーの手の窓の一言 (TreeHandShelf、hand H7・H10a)。倍と回数は sureFracText と同じ fracturePool */
+export const sureFracNote = (): string => { const n = fracturePool(); return tr(`選んだ MOD が必ず固定される。費用はここまでに使った物全部の ${n} 倍 (${n} 回に 1 回成功)`, `The chosen mod is always fractured. Costs ${n}× everything used on this item so far (1 success in ${n})`); };
 /**
  * フラクチャーの始め方 (a) / (b) の見出しと説明 (シミュの始め方の窓 TreeStartAsk、S-13)。文を持つのはここ 1 か所
  * (デイリーの始め方 DailyFracPick も同じ物を使う、D-37j)。白の無いベース (E-18c) は白と言わず「MOD なしのレア」(start F7)
