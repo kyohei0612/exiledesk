@@ -35,7 +35,7 @@ import { fullSockets, planStepOf, type PlanStep } from "./for-share/stage-steps"
 /** ?base=<英語名> (ベースの読み物のページから来た時)。録画モードの base= とは別 */
 export const URL_BASE: string | null = (() => { try { return new URLSearchParams(location.search).get("base"); } catch { return null; } })();
 import { loadCurrencyHover } from "../services/currency/currency-hover";
-import { omensFor, useReason } from "../services/craft-stage/apply-currency";
+import { omensFor, useReason, type ApplyHint } from "../services/craft-stage/apply-currency";
 import { revealOffers, unrevealedOf } from "../services/craft-stage/apply-desecrate";
 import { freshItem, playStep, startFrom, type PlayedStep, type StartSpec } from "../services/craft-stage/run-plan";
 import type { Force } from "../services/craft-stage/stage-core";
@@ -344,8 +344,8 @@ export const craftStage = {
   usableBare(key: string): string | null {
     return usableWith(key, []);
   },
-  /** 持っている物を 1 回打つ (Craft of Exile と同じ: 持ったままなら何度でも) */
-  use(key: string | null = held.value, opts: { quiet?: boolean } = {}): void {
+  /** 持っている物を 1 回打つ (Craft of Exile と同じ: 持ったままなら何度でも)。hint = 手の追加の指定 (1.0 の印の素材で選んだ MOD = hint.remove、E-43) */
+  use(key: string | null = held.value, opts: { quiet?: boolean; hint?: ApplyHint } = {}): void {
     if (!key || !data.value || !item.value || replay.value) return;
     // 止めた札は打たない (棚では消さずに灰色で押せない、U-37b ②。棚の並び・畳みは今のまま = usable には入れない)
     const why = maintStopped(key) ? tr(...MAINT_WORD) : craftStage.usable(key);
@@ -357,7 +357,7 @@ export const craftStage = {
     const index = (log.value[log.value.length - 1]?.out.index ?? 0) + 1;
     const want = omensFor(key, omens.value);
     const p = playStep(data.value, item.value, key, {
-      index, seed: stepSeedFor(key), price: priceOf, cumulative: craftStage.total.value, omen: want.length ? want.join("+") : null,
+      index, seed: stepSeedFor(key), price: priceOf, cumulative: craftStage.total.value, omen: want.length ? want.join("+") : null, hint: opts.hint,
     });
     rollSeed.value = freshSeed();
     // Web 版は工程を 50 手まで覚え、それより前は消す (データが長くなりすぎる。2026-10-08 オーナー「50 手まで保存でそれ以降は消そうか」)。
