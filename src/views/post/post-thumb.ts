@@ -2,11 +2,12 @@
  * post-thumb.ts — 人の記事の自動のサムネ (docs/spec/post.md P-27、スイッチ postThumb)。
  * 記事の題から 1200×630 の比の SVG の文字列を作る。型 5 つ × 色 4 つを記事の id から決める (同じ記事はいつも同じ絵)。
  * import を持たない (build-blog-pages.mjs が同じファイルを JS にして /blog/u-thumb.js に書き出し、ブログの一覧 u-list.js も同じ絵を描く)。
- * 題の字は全部逃がす。字の幅は目安 (全角 1・英大文字と数字 0.64・英小文字 0.5・細い字 0.3・空白 0.27 字) で折り返し、4 段の大きさから 3 行に収まる物を選ぶ。
+ * 題の字は全部逃がす。字の幅は目安 (全角 1・W・M 1.12・英大文字 0.82・数字 0.64・英小文字 0.58・細い字 0.34・空白 0.27 字) で折り返し、4 段の大きさから 3 行に収まる物を選ぶ。
  */
 
 export type ThumbLang = "ja" | "en";
-export interface ThumbInput { id: string; title: string; tag?: string | null; lang?: ThumbLang }
+/** small = 札が 120px より小さい所 (クラフト台の右の列 88px): 題は 2 行まで・大きい字・下のタグと印は出さない */
+export interface ThumbInput { id: string; title: string; tag?: string | null; lang?: ThumbLang; small?: boolean }
 
 const W = 1200;
 const H = 630;
@@ -22,6 +23,8 @@ export const THUMB_PALETTES = [
 const TAGS: Record<string, [string, string]> = { beginner: ["初心者向け", "Beginner"], advanced: ["上級者向け", "Advanced"], farming: ["稼ぎ紹介", "Farming"] };
 const SIZES = [92, 78, 66, 56];
 const MAX_LINES = 3;
+const SMALL_SIZES = [150, 128, 112];
+const SMALL_LINES = 2;
 
 /** FNV-1a (記事の id → 32 bit) */
 function hash(s: string): number {
@@ -40,7 +43,7 @@ const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;"
 function cw(ch: string): number {
   const c = ch.codePointAt(0) ?? 0;
   if (c === 0x20) return 0.27;
-  if (c < 0x80) return /[A-Z0-9#%&@mw]/.test(ch) ? 0.64 : /[iljft.,:;'!|()-]/.test(ch) ? 0.3 : 0.5;
+  if (c < 0x80) return /[WM@]/.test(ch) ? 1.12 : /[A-Z%&mw]/.test(ch) ? 0.82 : /[0-9#]/.test(ch) ? 0.64 : /[iljft.,:;'!|()-]/.test(ch) ? 0.34 : 0.58;
   if (c >= 0xff61 && c <= 0xff9f) return 0.5; // 半角カナ
   return 1;
 }
@@ -77,18 +80,19 @@ function wrap(text: string, max: number): string[] {
 }
 
 /** 字の大きさと行: 大きい方から 3 行に収まる物。収まらなければ一番小さい大きさで 3 行目を「…」で切る */
-export function fitTitle(title: string, areaW: number): { size: number; lines: string[] } {
+export function fitTitle(title: string, areaW: number, small = false): { size: number; lines: string[] } {
   const t = title.replace(/\s+/g, " ").trim();
-  for (const size of SIZES) {
+  const sizes = small ? SMALL_SIZES : SIZES, n = small ? SMALL_LINES : MAX_LINES;
+  for (const size of sizes) {
     const lines = wrap(t, areaW / size);
-    if (lines.length <= MAX_LINES) return { size, lines };
+    if (lines.length <= n) return { size, lines };
   }
-  const size = SIZES[SIZES.length - 1];
+  const size = sizes[sizes.length - 1];
   const max = areaW / size;
-  const lines = wrap(t, max).slice(0, MAX_LINES);
-  let last = lines[MAX_LINES - 1];
+  const lines = wrap(t, max).slice(0, n);
+  let last = lines[n - 1];
   while (last && widthOf(last + "…") > max) last = [...last].slice(0, -1).join("");
-  lines[MAX_LINES - 1] = last.trimEnd() + "…";
+  lines[n - 1] = last.trimEnd() + "…";
   return { size, lines };
 }
 
@@ -114,7 +118,9 @@ export function thumbSvg(p: ThumbInput): string {
     pillar: { x: 104, w: 1000, anchor: "start", cy: 250 },
     embers: { x: W / 2, w: 980, anchor: "middle", cy: 270 },
   }[layout];
-  const { size, lines } = fitTitle(title, box.w);
+  const small = !!p.small;
+  if (small) { box.w = layout === "ring" ? 760 : 960; box.cy = 315; if (box.anchor === "start") box.x = layout === "pillar" ? 96 : 80; }
+  const { size, lines } = fitTitle(title, box.w, small);
   const lh = size * 1.28;
   const top = box.cy - (lines.length * lh) / 2 + size * 0.88;
   const font = lang === "en" ? "'Cinzel','Trajan Pro',Georgia,'Noto Serif JP',serif" : "'Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic UI','Meiryo',sans-serif";
@@ -125,7 +131,7 @@ export function thumbSvg(p: ThumbInput): string {
     deco.push(`<rect x="34" y="34" width="${W - 68}" height="${H - 68}" fill="none" stroke="${c.a}" stroke-width="3" opacity=".85"/>`);
     deco.push(`<rect x="50" y="50" width="${W - 100}" height="${H - 100}" fill="none" stroke="${c.a}" stroke-width="1.2" opacity=".5"/>`);
     for (const [x, y] of [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]]) deco.push(`<path d="M${x} ${y - 16}L${x + 16} ${y}L${x} ${y + 16}L${x - 16} ${y}Z" fill="${c.a}"/>`);
-    if (lines.length <= 2) deco.push(`<path d="M${W / 2 - 150} 118H${W / 2 - 14}M${W / 2 + 14} 118H${W / 2 + 150}" stroke="${c.a}" stroke-width="2" opacity=".7"/><path d="M${W / 2} 110L${W / 2 + 8} 118L${W / 2} 126L${W / 2 - 8} 118Z" fill="${c.b}"/>`);
+    if (lines.length <= 2 && !small) deco.push(`<path d="M${W / 2 - 150} 118H${W / 2 - 14}M${W / 2 + 14} 118H${W / 2 + 150}" stroke="${c.a}" stroke-width="2" opacity=".7"/><path d="M${W / 2} 110L${W / 2 + 8} 118L${W / 2} 126L${W / 2 - 8} 118Z" fill="${c.b}"/>`);
   } else if (layout === "band") {
     deco.push(`<path d="M${W * 0.52} 0H${W * 0.78}L${W * 0.48} ${H}H${W * 0.22}Z" fill="url(#${k}a)" opacity=".22"/>`);
     deco.push(`<path d="M${W * 0.8} 0H${W * 0.83}L${W * 0.53} ${H}H${W * 0.5}Z" fill="${c.a}" opacity=".35"/>`);
@@ -159,7 +165,7 @@ export function thumbSvg(p: ThumbInput): string {
   const footY = layout === "frame" ? H - 96 : H - 78;
   const footX = layout === "frame" ? 96 : layout === "pillar" ? 104 : 84;
   const tagW = tag ? widthOf(tag) * 34 + 52 : 0;
-  const foot = [
+  const foot = small ? "" : [
     tag ? `<rect x="${footX}" y="${footY - 34}" width="${tagW.toFixed(0)}" height="52" rx="26" fill="${c.d0}" fill-opacity=".6" stroke="${c.a}" stroke-width="2"/><text x="${(footX + tagW / 2).toFixed(0)}" y="${footY + 3}" text-anchor="middle" font-size="31" font-weight="700" fill="${c.b}" font-family="${font}">#${esc(tag)}</text>` : "",
     `<text x="${W - footX}" y="${footY + 2}" text-anchor="end" font-size="30" letter-spacing="6" fill="${c.a}" font-family="'Cinzel','Trajan Pro',Georgia,serif" font-weight="700">EXILEDESK</text>`,
   ].join("");
