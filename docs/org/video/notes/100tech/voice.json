@@ -1,0 +1,100 @@
+{
+ "1-01-door": [
+  {
+   "wav": "cache/voice/metan_d73ace0683d7a3d05f7c.wav",
+   "sec": 2.517,
+   "spoken": "まずはフラクチャーのこネタ、ほねのかべからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0a04a4cc9f93660609fe.wav",
+   "sec": 1.365,
+   "spoken": "さっきのやつなのだ！"
+  }
+ ],
+ "1-02-wall": [
+  {
+   "wav": "cache/voice/metan_000d00ab35222e4cbc35.wav",
+   "sec": 6.219,
+   "spoken": "おさらいね。フラクチャーオーブは、モッドが4つ以上あるレアに使えて、ランダムに1つを固定するオーブよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_95eb2aab5981999c7331.wav",
+   "sec": 3.307,
+   "spoken": "狙いのモッドが固定される確率は4ぶんの1なのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_8681cc160230d4d6d531.wav",
+   "sec": 9.131,
+   "spoken": "そこでほねのかべ。外れの1つの代わりに、骨、つまりがっこつやろっこつみたいなぼうとくのカレンシーで、ぼうとくのモッドを付けておくの。はつげんはさせないでね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8f61594bd066c0288cd8.wav",
+   "sec": 3.413,
+   "spoken": "ぼうとくもモッドの数に入るから、これで4つなのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_1b606ebd9e2b601c9f09.wav",
+   "sec": 3.712,
+   "spoken": "そう。でもぼうとくのモッドは、フラクチャーでは固定されないの。"
+  },
+  {
+   "wav": "cache/voice/metan_4a8abed8693fced329af.wav",
+   "sec": 4.789,
+   "spoken": "だから選ばれるのは残りの3つ。狙いが固定される確率は3ぶんの1に上がるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_971cc563d3904784f9c9.wav",
+   "sec": 2.72,
+   "spoken": "外れモッドを1つ減らしたのと同じなのだ！"
+  }
+ ],
+ "1-03-v10": [
+  {
+   "wav": "cache/voice/metan_e8615ae273bdf53e420e.wav",
+   "sec": 5.856,
+   "spoken": "ところが1.0では、フラクチャーオーブの条件が「フラクチャーできるモッドが4つ以上」に変わるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_95cf6ed5fd327151eb85.wav",
+   "sec": 2.059,
+   "spoken": "ぼうとくはフラクチャーできないから…。"
+  },
+  {
+   "wav": "cache/voice/metan_858c84c576319c519ae0.wav",
+   "sec": 5.056,
+   "spoken": "数に入らない。この形だと3つしか無いから、フラクチャーオーブそのものが使えないわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_28b4ffe5bfd4df8bc5d1.wav",
+   "sec": 3.04,
+   "spoken": "確率が下がるんじゃなくて、打てなくなるのだ…！"
+  },
+  {
+   "wav": "cache/voice/metan_ca0fc5920c4d810d8c7c.wav",
+   "sec": 5.003,
+   "spoken": "1.0ではぼうとくのモッドに「フラクチャーできない」とはっきり書かれるようにもなるわ。"
+  }
+ ],
+ "1-04-alt": [
+  {
+   "wav": "cache/voice/zundamon_53b85ee8a2be632f2bf4.wav",
+   "sec": 2.709,
+   "spoken": "じゃあ、1.0ではどうすればいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8380de42fe4c6f5616b7.wav",
+   "sec": 5.728,
+   "spoken": "4つ目はこうきなオーブで普通のモッドを足すの。確率は4ぶんの1に戻るけど、ちゃんと打てるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_9436fc19ca6a306f3667.wav",
+   "sec": 4.171,
+   "spoken": "平均で3回で済んでいた所が4回になる、と思っておくといいわね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_804a27d79d57d9958ad0.wav",
+   "sec": 4.651,
+   "spoken": "ほねのかべはばつ、代わりはこうきなオーブで4つ目なのだ。覚えたのだ！"
+  }
+ ]
+}
