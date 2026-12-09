@@ -48,7 +48,8 @@ function hash(s: string): number {
   return h >>> 0;
 }
 /** 書いた人が選べる物の組 (P-27): 暗い 20・明るい 20・白 15 (飾りの 5 型 × 色)・無地 11 (無地 × 全部の色) */
-const combos = (tone: ThumbPalette["tone"]): string[] => THUMB_LAYOUTS.flatMap((l) => ALL_PALETTES.filter((c) => c.tone === tone).map((c) => `${l}-${c.name}`));
+/** 1 色ずつ 5 つの型 (選ぶ窓は 1 行 = 1 色) */
+const combos = (tone: ThumbPalette["tone"]): string[] => ALL_PALETTES.filter((c) => c.tone === tone).flatMap((c) => THUMB_LAYOUTS.map((l) => `${l}-${c.name}`));
 export const THUMB_GROUPS: Array<{ key: "dark" | "light" | "white" | "plain"; items: string[] }> = [
   { key: "dark", items: combos("dark") },
   { key: "light", items: combos("light") },
