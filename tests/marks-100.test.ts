@@ -1,22 +1,15 @@
 /**
  * 1.0 のフォージマーク・ブラッドマーク (E-43、apply-mark.ts、ジン部長 12-09)。
- * 付く MOD (pool) は poe2db 待ちで本物の表は空 (= markKeys は空、棚に出ない) なので、表の 2 品に pool を入れたふりで、選んだ MOD を固定の印の MOD に置き換えるかを見る
+ * 2 手: 素材の手で選んだ MOD に印 → リフォージの手 (`reforge`) で印の MOD が外れ、カオスと同じ選び方のランダムな MOD が付いて固定になる (オーナー 12-09)
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
 import { freshItem } from "../src/services/craft-stage/run-plan";
 import { placeStartMods } from "../src/services/craft-stage/start-place";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
-import { markBlock, markKeys } from "../src/services/craft-stage/apply-mark";
+import { markBlock, markKeys, REFORGE } from "../src/services/craft-stage/apply-mark";
 import { mulberry32 } from "../src/services/htc/rng";
 import type { StageItem } from "../src/services/craft-stage/types";
-
-vi.mock("../src/services/craft-stage/marks-100.json", async (orig) => {
-  const real = (await orig()) as { default: { marks: Record<string, Record<string, unknown>> } };
-  const pool = [{ modId: "Spears/LocalIncreasedAttackSpeed", w: 1 }];
-  const marks = { ...real.default.marks, "Crimson Iron": { ...real.default.marks["Crimson Iron"], pool }, "Bloodvial of Komaki": { ...real.default.marks["Bloodvial of Komaki"], pool } };
-  return { default: { ...real.default, marks } };
-});
 
 const data = loadPatch();
 /** レアの槍: プレ 2 (物理 %・冷気) + サフィ 1 (攻撃速度) */
@@ -28,29 +21,48 @@ const spear = (lvl: number): StageItem => ({
   ], mulberry32(1)),
   rarity: "rare",
 });
-const A = (item: StageItem, key: string, remove?: string) => applyCurrency(data, item, key, mulberry32(3), [], remove ? { remove } : {});
+const A = (item: StageItem, key: string, remove?: string, seed = 3) => applyCurrency(data, item, key, mulberry32(seed), [], remove ? { remove } : {});
+const mods = (i: StageItem) => [...i.prefixes, ...i.suffixes];
 
 describe("1.0 のフォージマーク・ブラッドマーク", () => {
-  it("棚には付く MOD の分かる物だけ", () => {
-    expect(markKeys().sort()).toEqual(["mark:Bloodvial of Komaki", "mark:Crimson Iron"]);
+  it("棚に 6 品", () => {
+    expect(markKeys()).toHaveLength(6);
   });
-  it("フォージマーク: 選んだ MOD が消え、印の MOD が固定で付く", () => {
-    const r = A(spear(60), "mark:Crimson Iron", "LocalIncreasedAttackSpeed");
-    expect(r.applied).toBe(true);
-    expect(r.removed.map((m) => m.modId)).toEqual(["Spears/LocalIncreasedAttackSpeed"]);
-    expect(r.added[0]).toMatchObject({ modId: "Spears/LocalIncreasedAttackSpeed", fractured: true });
+  it("素材の手は印を付けるだけ・リフォージで印の MOD が外れ、別の MOD が固定で付く", () => {
+    const m = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");
+    expect(m.applied).toBe(true);
+    expect(mods(m.item).find((x) => x.modId === "Spears/LocalColdDamage")?.mark).toBe("forgemark");
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = A(m.item, REFORGE, undefined, seed);
+      expect(r.applied).toBe(true);
+      expect(r.removed.map((x) => x.modId)).toEqual(["Spears/LocalColdDamage"]);
+      expect(r.added).toHaveLength(1);
+      expect(r.added[0]!.fractured).toBe(true);
+      expect(mods(r.item)).toHaveLength(3);
+      // 残りの MOD は触らない・同じ系統は重ならない
+      const fams = mods(r.item).map((x) => x.family);
+      expect(new Set(fams).size).toBe(fams.length);
+      expect(mods(r.item).filter((x) => x.fractured)).toHaveLength(1);
+    }
   });
   it("選ばないと打てない・アイテムレベル 65 の品には打てない・レアでないと打てない", () => {
     expect(A(spear(60), "mark:Crimson Iron").applied).toBe(false);
     expect(markBlock(spear(65), "mark:Crimson Iron")).toMatch(/64/);
     expect(markBlock({ ...spear(60), rarity: "magic" }, "mark:Crimson Iron")).not.toBeNull();
   });
-  it("ブラッドマーク: サフィックスだけ選べる・付く段は MOD レベル 65 以上", () => {
+  it("ブラッドマーク: サフィックスだけ選べる (レベルは問わない)・リフォージで付くのは MOD レベル 65 以上のサフィックス", () => {
     expect(A(spear(82), "mark:Bloodvial of Komaki", "LocalPhysicalDamagePercent").applied).toBe(false);
-    const r = A(spear(82), "mark:Bloodvial of Komaki", "LocalIncreasedAttackSpeed");
-    expect(r.applied).toBe(true);
-    const tier = data.mods.get(r.added[0]!.modId)!.tiers[r.added[0]!.tierIndex]!;
-    expect(tier.ilvl).toBeGreaterThanOrEqual(65);
+    const m = A(spear(82), "mark:Bloodvial of Komaki", "LocalIncreasedAttackSpeed");
+    expect(m.applied).toBe(true);
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = A(m.item, REFORGE, undefined, seed);
+      if (!r.applied) continue; // 同じ系統しか残らない出目は不成立でよい
+      expect(r.added[0]!.side).toBe("suffix");
+      // 最低モッドレベル 65 (例外: その系統に 65 以上の段が 1 つも無ければ一番上の段は残る = BetterCurrencyMinimumLevel)
+      const mod = data.mods.get(r.added[0]!.modId)!;
+      if (mod.tiers.some((t) => t.ilvl >= 65 && t.ilvl <= 82 && t.weight > 0)) expect(mod.tiers[r.added[0]!.tierIndex]!.ilvl).toBeGreaterThanOrEqual(65);
+      expect(r.added[0]!.fractured).toBe(true);
+    }
   });
   it("部位が違えば打てない (防具・ベルト用を槍に)", () => {
     expect(markBlock(spear(60), "mark:Scarlet Hide")).not.toBeNull();

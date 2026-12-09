@@ -3,12 +3,13 @@
  * 2 手 (オーナー 12-09): 素材の手 `mark:<英語名>` で選んだ MOD に印だけ付ける (結果は変わらない、StageMod.mark・markBy)、
  * リフォージの手 `reforge` (鍵 REFORGE) で印の付いた MOD を固定 (フラクチャー) に置き換える。冒涜の発現 (`reveal`) と同じく鍵で打つ手。
  * 素材 6 種は marks-100.json (poe2db の札の文)。開発版だけ (release-flags の mark100。本番は棚に出さず打てない)。
- * 付く MOD (pool) は poe2db に無い (12-09) ので、pool が空の品は仮 = 印の MOD がそのまま固定 (同じ段・同じ値、オーナー 12-09 案 ア)。
- * pool を入れた品はそこから引く (差し込み口 = marks-100.json の各品の pool)。分からない決まりは marks-100.json の rules (E-43a のスイッチ)。
+ * 付く MOD の中身は未公開 (poe2db に無い) ので、リフォージで印の MOD を外してカオスオーブと同じ選び方でランダムな MOD を付け固定にする仮 (オーナー 12-09)。
+ * 分からない決まりは marks-100.json の rules (E-43a のスイッチ)。
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
  */
 import marksRaw from "./marks-100.json";
-import { allMods, makeStageMod, replaced, skip, skipRandom, without, withMod } from "./stage-core";
+import { allMods, replaced, SIDES, skip, skipRandom, without } from "./stage-core";
+import { addOne } from "./stage-draw";
 import { inAny, type ItemGroup } from "../mods/item-classes";
 import { tr } from "../../i18n/lang";
 import { flag } from "../../web/release-flags";
@@ -30,8 +31,6 @@ export interface MarkRow {
   /** 選べるのはサフィックスだけ (ブラッドマーク) */
   suffixOnly: boolean;
   text: string;
-  /** 付く MOD の候補 (modId・重み)。空 = 仮 (印の MOD がそのまま固定)。poe2db の取り込みで入れる */
-  pool: Array<{ modId: string; w: number }>;
 }
 /** E-43a のスイッチ (分からない決まり。既定は marks-100.json の rules、オーナーが 12-11 にゲームで確かめて決め直す) */
 export interface MarkRules {
@@ -72,8 +71,8 @@ export const markNameOf = (key: string): string => { const r = markOf(key); retu
 /** 印が付いてまだ固定になっていない MOD (リフォージを待つ物) */
 export const pendingMarks = (item: StageItem): StageMod[] => allMods(item).filter((m) => m.mark && !m.fractured);
 
-/** 選んだ MOD の側で MOD レベルを見るか (S4。pool が空の仮は結果 = 選んだ MOD なのでいつも選んだ側で見る) */
-const levelOnChosen = (r: MarkRow): boolean => r.minModLevel != null && (!r.pool.length || markRules().bloodMinLevelOn === "chosen");
+/** 選んだ MOD の側で MOD レベルを見るか (S4) */
+const levelOnChosen = (r: MarkRow): boolean => r.minModLevel != null && markRules().bloodMinLevelOn === "chosen";
 
 /** 印を付けられる MOD (B8: 固定・未発現でない。S3: 冒涜。ブラッドマークはサフィックスだけ・S4 の MOD レベル)。印の付いた MOD も入る (もう一度選ぶと外れる) */
 export const markTargets = (item: StageItem, key: string): StageMod[] => {
@@ -103,30 +102,19 @@ export function markBlock(item: StageItem, key: string): string | null {
   return null;
 }
 
-/** 印の MOD を固定にした物 (pool が空なら同じ MOD・同じ段・同じ値のまま。pool があれば引く。引けなければ null) */
+/**
+ * 印の MOD を外してカオスオーブと同じ選び方 (stage-draw.ts の addOne = E-11f の置き場・重み・段の決まり・系統の重なり無し) で
+ * ランダムな MOD を 1 つ付け、それを固定 (フラクチャー) にした物 (E-43、オーナー 12-09「ランダムなMODにカオスみたいな感じで変わってフラクチャーになる」)。
+ * 付く側: フォージマークは枠のある側どちらでも (カオスと同じ)、ブラッドマークはサフィックスから (専用のブラッドライン MOD は中身が未公開なので普通のサフィックスの置き場で仮)。
+ * 引けなければ null
+ */
 function fixMark(data: PatchData, item: StageItem, old: StageMod, r: MarkRow, rng: () => number): { item: StageItem; added: StageMod } | null {
-  if (!r.pool.length) {
-    const added: StageMod = { ...old, fractured: true };
-    return { item: replaced(item, old, added), added };
-  }
-  const rest = without(item, old);
-  const minRolled = levelOnChosen(r) ? null : r.minModLevel;
-  const cands = r.pool.flatMap((p) => {
-    const mod = data.mods.get(p.modId);
-    if (!mod) return [];
-    const tiers = mod.tiers.map((t, i) => ({ t, i })).filter(({ t }) => minRolled == null || t.ilvl >= minRolled);
-    const side = mod.type === "suffix" ? "suffix" : "prefix";
-    // B15: 印の MOD は選んだ MOD と同じ側に付く。同じ系統が残る品には付けない (E-11a)、段は条件に合う段から等しく (E-22)
-    if (side !== old.side || !tiers.length || allMods(rest).some((m) => m.family === mod.family)) return [];
-    return [{ mod, side, tiers, w: p.w }] as const;
-  });
-  const total = cands.reduce((s, c) => s + c.w, 0);
-  if (!cands.length || total <= 0) return null;
-  let x = rng() * total;
-  const c = cands.find((k) => (x -= k.w) < 0) ?? cands[cands.length - 1]!;
-  const t = c.tiers[Math.floor(rng() * c.tiers.length)]!;
-  const added: StageMod = { ...makeStageMod(c.mod, c.side, t.i, rng), fractured: true, mark: old.mark, markBy: old.markBy };
-  return { item: withMod(rest, added), added };
+  // S4: MOD レベル 65 以上が付く MOD を指すなら段の下限に (選んだ MOD を指すなら選ぶ時に見終わっている)
+  const floor = levelOnChosen(r) ? 0 : r.minModLevel ?? 0;
+  const got = addOne(data, without(item, old), floor, rng, { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item });
+  if (!got) return null;
+  const added: StageMod = { ...got.mod, fractured: true, mark: old.mark, markBy: old.markBy };
+  return { item: replaced(got.item, got.mod, added), added };
 }
 
 /**
@@ -168,7 +156,7 @@ export function reforgeBlock(item: StageItem): string | null {
   return null;
 }
 
-/** リフォージの手: 印の付いた MOD を全部固定 (フラクチャー) にする。付く MOD は印を付けた素材ごと (fixMark) */
+/** リフォージの手: 印の付いた MOD を全部固定 (フラクチャー) にする。付く MOD は印ごとにカオスと同じ選び方 (fixMark) */
 export function applyReforge(data: PatchData, item: StageItem, rng: () => number): StageApply {
   const blocked = reforgeBlock(item);
   if (blocked) return skip(item, blocked);
