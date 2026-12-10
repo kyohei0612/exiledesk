@@ -48,6 +48,8 @@ export function startCardMotion(): void {
   const check = (): void => {
     pending = false;
     const live = on();
+    // ④ 木の箱が 60 を超える時は箱と線の動きを切る (U-49e、重い)
+    document.documentElement.toggleAttribute("data-tree-many", document.querySelectorAll("[data-tree-box]").length > 60);
     for (const card of document.querySelectorAll("[data-stage-card]")) {
       const rows = [...card.querySelectorAll("[data-card-mod]")];
       const now = rows.map(textOf), old = memo.get(card);

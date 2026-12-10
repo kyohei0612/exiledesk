@@ -11,8 +11,8 @@ import { siteSkin, skinOfChoice } from "../state/site-skin";
 import { enterPage, startCardMotion } from "./card-motion";
 import "../styles/motion.css";
 
-/** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び */
-const FORGE_PAGES = new Set<string>(["", "page=base", "page=sim-base"]);
+/** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
+const FORGE_PAGES = new Set<string>(["", "page=base", "page=sim-base", "page=sim-mods", "page=sim-tree"]);
 /** 明朝の見出しと本文の字 (印の画面が出た時に 1 回だけ読む。全部の画面が済んだら web.html の <link> へ移す) */
 const FONT_URL = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@600;700&display=swap";
 
