@@ -8,6 +8,7 @@
 import { computed } from "vue";
 import DataNote from "../../ui/DataNote.vue";
 import { tr } from "../../../i18n/lang";
+import { fmtPct } from "../../../utils/format-pct";
 import { useShelf } from "../../../state/for-share/shelf-context";
 import { catalystOf, OMEN_KEY, SANCTIFY_MAX, SANCTIFY_MIN } from "../../../services/craft-stage/engine";
 import { CATALYSING_OVER_RATIO, CATALYSING_PER_PCT, sanctifyChanceAtLeast, tunedCatalysingMultiplier } from "../../../services/craft-stage/engine";
@@ -29,7 +30,7 @@ function onRate(e: Event): void {
 }
 // 聖別の帯と同じ選び (sanctify-steps.ts)
 const steps = SANCTIFY_STEPS, label = sanctifyLabel, sel = SANCTIFY_SELECT;
-const chance = computed(() => (sanctifyK.value != null ? `${(sanctifyChanceAtLeast(sanctifyK.value / 100) * 100).toFixed(1)}%` : ""));
+const chance = computed(() => (sanctifyK.value != null ? fmtPct(sanctifyChanceAtLeast(sanctifyK.value / 100)) : ""));
 </script>
 
 <template>

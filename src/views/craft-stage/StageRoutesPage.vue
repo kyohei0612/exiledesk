@@ -25,6 +25,7 @@ import { raceOne, unpackRace, type RaceRow, routeRunesFor, wearAimRunes } from "
 import { displayCurrency } from "../../state/display-currency";
 import { tr } from "../../i18n/lang";
 import { track } from "../../utils/track";
+import { fmtPct } from "../../utils/format-pct";
 import { logRecord } from "../../utils/log-record";
 import HelpTip from "../../components/ui/HelpTip.vue";
 import BusyTag from "../../components/ui/BusyTag.vue";
@@ -127,7 +128,7 @@ function removeAim(i: number): void {
 const hitsOf = (r: RaceRow): Array<{ label: string; n: number; pct: string }> => {
   if (aims.value.length < 2 || r.hitsBy.length !== aims.value.length) return [];
   const sum = r.hitsBy.reduce((a, b) => a + b, 0);
-  return sum ? aims.value.map((a, i) => ({ label: a.text, n: r.hitsBy[i]!, pct: `${Math.round((r.hitsBy[i]! / sum) * 100)}%` })) : [];
+  return sum ? aims.value.map((a, i) => ({ label: a.text, n: r.hitsBy[i]!, pct: fmtPct(r.hitsBy[i]! / sum) })) : [];
 };
 const ilvl = computed(() => s.item.value?.itemLevel ?? s.itemLevel.value);
 const rows = ref<RaceRow[]>([]);
@@ -418,7 +419,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
                   <!-- 増強で当たりがプレとサフィの両方にある時: 両方揃うまで (プレ 1 + サフィ 1、マジックで) -->
                   <p v-if="rowOf(r.route, g)!.both" data-route-both class="mt-1 flex flex-wrap items-baseline gap-x-2 rounded bg-white/[0.04] px-1.5 py-0.5 text-[11px] tabular-nums" :title="tr('どれか 1 つではなく、プレとサフィの両方の当たりが揃うまで増強スパムした時の平均 (マジックで)', 'Average when Augment-spamming until both a prefix and a suffix target are on the magic item')">
                     <span class="text-[var(--exile-color-text-secondary)]">{{ tr("両方揃うまで", "Until both") }}</span>
-                    <template v-if="rowOf(r.route, g)!.both!.hitRate > 0"><b class="text-[var(--exile-color-text-primary)]">{{ money(rowOf(r.route, g)!.both!.avgCost) }}</b><span class="text-[var(--exile-color-text-tertiary)]">{{ tr(`${fmtN(rowOf(r.route, g)!.both!.avgSteps)} 手`, `${fmtN(rowOf(r.route, g)!.both!.avgSteps)} uses`) }}<template v-if="rowOf(r.route, g)!.both!.hitRate < 1"> · {{ tr(`着いた人 ${Math.round(rowOf(r.route, g)!.both!.hitRate * 100)}%`, `${Math.round(rowOf(r.route, g)!.both!.hitRate * 100)}% reached`) }}</template></span></template>
+                    <template v-if="rowOf(r.route, g)!.both!.hitRate > 0"><b class="text-[var(--exile-color-text-primary)]">{{ money(rowOf(r.route, g)!.both!.avgCost) }}</b><span class="text-[var(--exile-color-text-tertiary)]">{{ tr(`${fmtN(rowOf(r.route, g)!.both!.avgSteps)} 手`, `${fmtN(rowOf(r.route, g)!.both!.avgSteps)} uses`) }}<template v-if="rowOf(r.route, g)!.both!.hitRate < 1"> · {{ tr(`着いた人 ${fmtPct(rowOf(r.route, g)!.both!.hitRate)}`, `${fmtPct(rowOf(r.route, g)!.both!.hitRate)} reached`) }}</template></span></template>
                     <span v-else class="text-[var(--exile-color-text-tertiary)]">{{ tr("上限の手数までに揃わなかった", "Not reached within the use cap") }}</span>
                   </p>
                   <!-- どの当たりで止まったか (当たりが 2 つ以上の時) -->
