@@ -8,7 +8,7 @@
 |---|---|
 | プレ / プレフィックス | Prefix (狭い所は "Pre") |
 | サフィ / サフィックス | Suffix (狭い所は "Suf") |
-| 段 / T6 | Tier / T6 |
+| ティア / T6 (画面の日本語は「ティア」、shared-ui U-62。設計図・コメントの「段」は中の言葉) | Tier / T6 |
 | お告げ | Omen (KeywordPopups / ItemClasses) |
 | 冒涜 / 冒涜された / 冒涜化 | Desecrated / Desecration (CurrencyItems) |
 | 未発現 (の冒涜モッド) | Unrevealed (Desecrated Modifier) (KeywordPopups) |

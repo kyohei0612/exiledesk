@@ -9,6 +9,17 @@
 - ~~**スイッチ modLine の片付け (R-03 ②・G-56、11-30 ブラック 228)**~~ 済み 11-30: カード・注釈・U-10d (ea086d801)、シミュの use-tree-labels はシミュ部長 (c06d5d905)、表から modLine・dailyBoxDraw・dailyFifty を消した (下の commit)。check-flag-age に出ない・vue-tsc 通った
 - ~~**重ね窓の共通の印 1 つ (U-15・shared-ui.md ⑦6)**~~ 済み 11-10: シミュの重ね窓 5 か所に data-overlay (e28d9f0a4、シミュ部長 3)・ToTop の OVERLAY を `[data-overlay]` 1 つに (ブラック 72)。role=dialog の窓 4 つはどれも data-overlay 付き
 
+## 12-10 C 紙の掃除で見つけたコードの側の候補 (直していない。紙 shared-ui.md は今のコードに合わせた、ブラック 268)
+- U-21: 積みの外で Esc を受け defaultPrevented を見ない所 — `CraftStage.vue:105` (段の表が開いていても Esc 1 回で持ちも離す = 2 つ閉じる、エミュ)・`ModAddPicker.vue:77`・`StageBasePage.vue:39`・`StageRoutesPage.vue:291`・`DailyTreeTabs.vue:34`。SimTreePage.vue:316 と同じく defaultPrevented を見るか、持ち主 (エミュ・デイリー) と決める
+- U-23: `SimTreePage.vue:162` の `useDismiss(() => clearArm.is(), …)` が use-armed の中の useDismiss と二重で、こちらは外の押下を飲む (swallow の既定)。消せば紙どおり (シミュ部長の持ち物)
+- U-53・U-53g: 1280 の 1 本の外の幅 — `CraftStage.vue:442` 767px (エミュ)・`DailyPast.vue:75` 640px (デイリー)・`PostEditor.vue:117` innerWidth < 768 と `post-paper.css` 767px × 4 (記事、オーナーに聞く)・`PageMaint.vue:29` の `max-md:` (共有の部品、vo: へ)
+- U-62: 画面の日本語の「木」14 か所 (tr の日本語) — デイリー DailyBandTip・DailyPlayBar・DailySubmitAsk、シミュ TreeEleAnyPick・TreeGoalPage・TreeHandFind・TreeHandShelf・TreeLoadingCover・TreeOldRecipe・TreeRunReport・tree-stop-words.ts。「ツリー」へ (各部長)
+- U-72: `release-flags-list.ts` の FLAGS に道の無い `whittleFrameBound`・`tradeRarity` が残る (RELEASED からは 11-29 に消した)。2 行消す (デザイン、check-flag-age は RELEASED しか見ない)
+- U-12o: ModNameTip の「ファミリー:」の枝・rowFamilyNames・family-names.json (56 件) は same をいつも渡すので画面に出ない死んだ道。消すか残すか決める
+- U-26: 「ページを替えた直後の押しは捨てる」の作りが見つからない (窓を閉じた直後は ModalShell の guardClicks 350ms)。在りかを探して印を置くか紙を直す
+- 古い注釈 (スイッチの名前が残る): ModTable.vue:104・371・397、mod-source.css:35、tier-mark-table.ts:38-40、ModListWin.vue:40、rune-on.ts:30、level-rows.ts:2 (ilvlTop)、feedback-scene.ts:2 (actLog)、feedback-tree.ts:9 (96 KB → 192 KB)、page.ts:99・LeaveConfirm.vue:3、tier-word.ts:3、page-memo.ts:6 (1 分 → 90 秒)、SimTreePage.vue:234 の消えた `[data-tree-memo-float]`
+- U-87: 形の控え `scripts/visual-guard.shape.json` は 1 度も書いていない (書くのは G-48 の印、オーナーに聞く)。commit のフック commit-more.cjs:53 の --check を回すファイルの形が表に追い付かない (G-65・G-48)
+
 ## AdSense の審査の間だけコスメの入口を隠す (10-27、スイッチ adReview) — 戻す段取り
 - 隠したのは上の切り替えタブの「コスメティック」だけ (ModeTabs.vue の SKINS_TAB_HIDDEN)。静的なページ (build-seo・build-blog・public) にコスメへのリンクは元から無く、コスメのページは noindex・sitemap 外。?page=skins と /cosmetics/ は直に開ける。
 - 審査が通ったら: ModeTabs.vue の `const SKINS_TAB_HIDDEN = flag("adReview");` を `false` に (説明の 2〜3 行はそのまま残す)。オーナーの OK の後で。
@@ -33,3 +44,6 @@
 - ModTable の見立て (シミュ = % 無しの問い) — 閉じた (ブラック 8 代目 10-23、ModTable は今のまま)
 - MOD の表の列の見出し (出やすさ・段・Lv) に差し込み口が無い (要望待ち) — 古い
 - 共通の部品がエンジンの入口 engine.ts を通さず核の中 (apply-*・stage-runes ほか 20 本ほど) を直に読む所 — 古い (11-07「全ての画面・機能はエンジンを参照する」作り直し、v0.1.679 で本番)
+
+## 12-02 ベース選び 2 回押し・デイリーの木のエラー (ブラック 251) — 引き継ぎ
+- デザインでは直さず (commit 無し)。エミュは dev 1440 の控えの割れ → サーバー長が立て直し (.vite を消す)、16:41 にエミュ・シミュ・デイリー (投稿) のベース選びが 1 回で進み割れ 0・エラー 0 を画面で確かめた。デイリーは DailyPlay.vue の Teleport の空振り → デイリー部長へ。記録は共有メモ local_370243e6…/design-base-click-2026-12-02.md
