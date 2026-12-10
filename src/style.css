@@ -224,6 +224,50 @@
     --exile-motion-slow: 300ms; /* クラフト相談初回遷移のみ */
     --exile-ease-out:    cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+
+  /* ---------- 夜の鍛冶場 (U-48。印 <html data-look="forge"> の画面だけ、U-49。印は web/look-mark.ts) ---------- */
+  :root[data-look="forge"] {
+    --exile-color-bg-canvas:   #0b0908;
+    --exile-color-bg-surface:  rgba(24, 20, 18, 0.78);
+    --exile-color-bg-elevated: rgba(36, 30, 26, 0.78);
+    --exile-color-bg-raise:    rgba(54, 44, 38, 0.8);
+    --exile-color-bg-solid:    #181412; /* 面を不透明で塗る所 (すりガラスを掛けない面、U-48 の 1) */
+    --exile-color-border-subtle: rgba(255, 214, 170, 0.10);
+    --exile-color-border-brass:  rgba(255, 214, 170, 0.18);
+    --exile-color-text-primary:   #f3ece4;
+    --exile-color-text-secondary: #b9ab9c;
+    --exile-color-text-tertiary:  #7c6f62;
+    --exile-color-text-title:     #f3ece4;
+    --exile-color-accent-focus:       #ff8a3d;
+    --exile-color-accent-focus-hover: #ff9d5c;
+    --exile-color-accent-soft:        rgba(255, 138, 61, 0.16);
+    --exile-color-tab-on-ink:         #1d0c02;
+    --exile-forge-glow-top:  rgba(255, 138, 61, 0.10); /* 地の上の橙のにじみ */
+    --exile-forge-glow-low:  rgba(120, 90, 255, 0.06); /* 地の右下の薄い紫 */
+    --exile-forge-sheen:     rgba(255, 190, 140, 0.045); /* 面の上の温かい光 */
+    --exile-forge-shade:     rgba(0, 0, 0, 0.5);
+    --exile-forge-blur:      blur(14px) saturate(130%);
+    --exile-font-family-sans:    'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+    --exile-font-family-brush:   'Shippori Mincho B1', 'Noto Serif JP', 'Yu Mincho', serif;
+    --exile-font-family-antique: 'Shippori Mincho B1', 'Noto Serif JP', 'Yu Mincho', serif;
+    --exile-font-family-display: 'Shippori Mincho B1', 'Noto Serif JP', 'Yu Mincho', serif;
+    --exile-head-tracking: 0.06em;
+    --exile-radius-base: 10px;
+    --exile-radius-lg:   14px;
+    --exile-motion-fast: 110ms;
+    --exile-motion-base: 220ms;
+    --exile-motion-slow: 420ms;
+    --exile-ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+    /* 鍛冶場の色 (木・デイリー、--forge-*) の既定は B の橙 */
+    --forge-h: 22; --forge-a: 24; --forge-f: 18; --forge-s: 0.6;
+  }
+  /* U-49b: 皮は差し色の色相だけ (site-skin.ts が --skin-hue = 見出しの色相 a を書く)。明るさ 68% で字 #1d0c02 との比は 12 色とも 4.5 以上 (一番低い水無月 232 で 4.78、12-10) */
+  :root[data-look="forge"][data-skin-hue] {
+    --exile-color-accent-focus:       hsl(var(--skin-hue) 100% 68%);
+    --exile-color-accent-focus-hover: hsl(var(--skin-hue) 100% 74%);
+    --exile-color-accent-soft:        hsl(var(--skin-hue) 100% 68% / 0.16);
+    --exile-forge-glow-top:           hsl(var(--skin-hue) 100% 62% / 0.10);
+  }
 }
 
 /* ============================================================

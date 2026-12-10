@@ -109,9 +109,9 @@
 | U-45 | 印 | src/components/decor/RichText.vue:<template>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> |
 | U-46 | 印 | src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/views/daily/look.css:<style>・src/views/simulator/tree/SimTreePage.vue:<template> |
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
-| U-48 | 口 | src/styles/site-look.css:<style> |
-| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/styles/site-look.css:<style>・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:picked・src/views/simulator/tree/SimTreePage.vue:<template> ほか 1 |
-| U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 5 |
+| U-48 | 口 | src/style.css:<style>・src/styles/site-look.css:<style> |
+| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:picked ほか 2 |
+| U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 6 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
