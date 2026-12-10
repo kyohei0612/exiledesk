@@ -1,6 +1,6 @@
 /**
  * admin/plan.mjs — 週の予定を管理画面で直す (設計図 daily.md D-80g・system.md Y-113、オーナー 12-06「お題とかお題設定とか聖別やらティアやらの変更とかお題に対してのルールも簡単に変更可能にしてくれ」)。
- *   直せるのは、まだお題になっていない日 (daily_topics に無い・その日の 16:00 より前) の daily_plan の 1 行だけ。15:30〜16:10 は止める。
+ *   直せるのは、まだお題になっていない日 (daily_topics に無い・その日の 16:00 より前) の daily_plan の 1 行だけ。15:50〜16:10 は止める。
  *   直せる物: base・ilvl・aims (MOD と段。聖別あり難易度は aims[].noFrac = 1 の印、1 つまで)・quality ({tag, value})。直した日は pinned = 1。
  *   書く前に、9:00 の組みと同じ検査 planCheck (src/views/daily/daily-check.ts、デイリー部長) を通し、通った狙い (段を上げた物) だけを書く。落ちたら訳を返して書かない。
  *   書く前の行を記録 (kind plan) に残し、記録から戻せる (write.mjs の undo)。
@@ -49,7 +49,7 @@ export async function planList(src, now = Date.now()) {
 export async function planSet(ctx, day, b, { withWrite, logBefore, logDone, lotteryWindow, HttpError, by, tag = "" }) {
   const now = ctx.now();
   if (!DAY_RE.test(day ?? "")) throw new HttpError(400, "日の形が違う");
-  if (lotteryWindow(now)) throw new HttpError(409, "抽選の前後なので止めています");
+  if (lotteryWindow(now)) throw new HttpError(409, "切り替えの前後なので止めています");
   const { rows, cols } = await planList(ctx.src, now);
   const row = rows.find((r) => r.day === day);
   if (!row) throw new HttpError(404, "その日の予定が無い (週の予定は日曜 16:05 に組む)");

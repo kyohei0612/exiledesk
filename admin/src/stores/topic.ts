@@ -1,6 +1,6 @@
 /**
  * 次のお題の差し替え (Y-113 ④・D-59 の直す口)。POST /api/topic は台本 daily-roll を回すので本番では数十秒〜数分かかる:
- * 押した後は進みを出し、ボタンを止める。409 は文をそのまま出す。15:30〜16:10 と canChange = false の時は押せない。
+ * 押した後は進みを出し、ボタンを止める。409 は文をそのまま出す。15:50〜16:10 と canChange = false の時は押せない。
  */
 import { computed, reactive } from "vue";
 import { useNow } from "@vueuse/core";
@@ -30,7 +30,7 @@ export const todayTopic = computed(() => topics.value?.today ?? null);
 export const topicLock = computed(() => {
   if (topicRun.busy) return "組み直しの最中です";
   if (!canWrite.value) return "出しの最中です — 書く手は出しの後に";
-  if (lotteryHold.value) return "15:30〜16:10 は抽選の前後なので止めています";
+  if (lotteryHold.value) return "15:50〜16:10 は切り替えの前後なので止めています";
   if (!topics.value) return "お題を読んでいます";
   if (!nextTopic.value) return "次のお題はまだありません (毎朝 9:00 に置かれます)";
   if (!topics.value.canChange) return "次のお題はもう変えられません (16:00 を過ぎたか、挑戦があります)";

@@ -1,6 +1,6 @@
 /**
  * 作り物のサーバー (画面だけで動かす用)。約束の口を全部メモリの中で答える。書くとメモリの中だけ変わる。
- * URL の切り替え: ?fake&releasing = 出しの最中 / ?fake&lottery = 抽選の前後 (サーバーの今を JST 15:45 に) / ?fake&fail = 返事の 2 段目で止まる /
+ * URL の切り替え: ?fake&releasing = 出しの最中 / ?fake&lottery = 切り替えの前後 (サーバーの今を JST 15:55 に) / ?fake&fail = 返事の 2 段目で止まる /
  * ?fake&slow = 読みを 1.2 秒遅らせる / ?fake&error = 要望の読みが 1 回失敗 / ?fake&broken = 状態に「読めなかった物」(state.errors) / ?fake&usage = Workers の回数 /
  * ?fake&arrive=<ms> = 開いてから届く箱の投稿と要望 (見張りの見本。既定 40 秒、0 で届かない) / ?fake&nonext = 次のお題がまだ無い (16:00〜翌 9:00) /
  * ?fake&nocols = 予定の表に品質の列がまだ無い / ?fake&livebad = スイッチのサイトが読めない / ?fake&watchms=<ms> = 見張りの間隔 (live.ts) /
@@ -50,10 +50,10 @@ function addLog(kind: string, what: string, target: string, before: unknown, aft
   return id;
 }
 
-/** 今日の JST 15:45 (抽選の前後の止めの中) */
+/** 今日の JST 15:55 (切り替えの前後の止めの中) */
 function lotteryNow(): string {
   const d = new Date(Date.now() + 9 * 3600e3);
-  d.setUTCHours(15, 45, 0, 0);
+  d.setUTCHours(15, 55, 0, 0);
   return new Date(d.getTime() - 9 * 3600e3).toISOString();
 }
 
@@ -185,7 +185,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   const dm = p.match(/^\/api\/feedback\/([^/]+)\/done$/);
   if (dm) { const f = db.feedback.find((x) => x.id === dm[1]); if (!f) return err(404, "その id はありません"); f.done = !!b.on; f.open = !b.on; return ok({ ok: true }); }
   if (p === "/api/topic") {
-    if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
+    if (q.has("lottery")) return err(409, "切り替えの前後なので止めています");
     const n = db.topics.next;
     if (!n) return err(409, "次のお題がまだ無い (毎朝 9:00 に置く)");
     if (!canChange()) return err(409, "次のお題はもう変えられない (16:00 を過ぎたか、挑戦がある)");
@@ -244,7 +244,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   }
   const plm = p.match(/^\/api\/plan\/(\d{4}-\d{2}-\d{2})$/);
   if (plm) {
-    if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
+    if (q.has("lottery")) return err(409, "切り替えの前後なので止めています");
     if (q.has("nocols")) return err(409, "予定の表に品質・pinned の列がまだ無い (migration 0026 の出しの後に使える)");
     const r = db.plan.find((x) => x.day === plm[1]); if (!r) return err(404, "その日の予定が無い");
     if (!r.editable) return err(409, "その日はもうお題になっている (変えるのは「お題を変える」の側)");
@@ -258,7 +258,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   }
   const bm = p.match(/^\/api\/box\/([^/]+)$/);
   if (bm) {
-    if (q.has("lottery")) return err(409, "抽選の前後なので止めています");
+    if (q.has("lottery")) return err(409, "切り替えの前後なので止めています");
     const x = db.box.find((y) => y.id === bm[1]); if (!x) return err(404, "その投稿はありません");
     const before = { status: x.status, why: x.why, note: x.note, aims: x.item.aims };
     const act = String(b.act);

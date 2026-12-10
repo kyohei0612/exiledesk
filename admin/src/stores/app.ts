@@ -1,4 +1,4 @@
-/** 画面全体の状態: 上の帯の中身・各一覧の読み・書けるか (出しの最中・抽選の前後)・時刻の書き方 */
+/** 画面全体の状態: 上の帯の中身・各一覧の読み・書けるか (出しの最中・切り替えの前後)・時刻の書き方 */
 import { computed, reactive, ref, shallowRef, type Ref } from "vue";
 import { useNow } from "@vueuse/core";
 import { api } from "../api/client";
@@ -79,9 +79,9 @@ export const jstMin = computed(() => {
   const j = new Date(now.value.getTime() + app.skew + 9 * 3600e3);
   return j.getUTCHours() * 60 + j.getUTCMinutes() + j.getUTCSeconds() / 60;
 });
-export const LOT_FROM = 15 * 60 + 30;
+export const LOT_FROM = 15 * 60 + 50;
 export const LOT_TO = 16 * 60 + 10;
-/** 抽選の前後 (JST 15:30〜16:10) は箱の手を止める (D-20d) */
+/** 切り替えの前後 (JST 15:50〜16:10) は箱の手を止める (D-20d) */
 export const lotteryHold = computed(() => jstMin.value >= LOT_FROM && jstMin.value < LOT_TO);
 
 /** 直している欄がある間の守り (離れる時に確かめる)。値 = 何を直しているか */

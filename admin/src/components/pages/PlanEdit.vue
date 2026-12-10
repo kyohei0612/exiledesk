@@ -2,7 +2,7 @@
 /**
  * お題の予定の 1 日を直す欄 (D-80g): 品 (base の文字と ilvl)・狙い (段を上下・外す・聖別の印 1 つまで。新しく足すのは今は無し)・品質 (tag と value)。
  * 確かめの窓 (前 → 後) を通して POST /api/plan/:day (待ちの列には置けない)。サーバーが 9:00 の組みと同じ検査を通し、段を上げた狙いを書く。
- * 409 の文 (「通らない: <訳>」など) はそのまま出す。15:30〜16:10 とお題になった日は押せない。戻すのは記録のタブから。
+ * 409 の文 (「通らない: <訳>」など) はそのまま出す。15:50〜16:10 とお題になった日は押せない。戻すのは記録のタブから。
  */
 import { computed, reactive, ref, watch } from "vue";
 import { ChevronDown, ChevronUp, Save, ShieldCheck, Undo2, X } from "lucide-vue-next";
@@ -38,7 +38,7 @@ const lock = computed(() => {
   if (props.cols === false) return "品質・手で直した印の列は次の出し (migration 0026) の後に使えます";
   if (!props.checker) return "書く前の検査 (planCheck) がまだありません";
   if (!canWrite.value) return "出しの最中です — 書く手は出しの後に";
-  if (lotteryHold.value) return "15:30〜16:10 は抽選の前後なので止めています";
+  if (lotteryHold.value) return "15:50〜16:10 は切り替えの前後なので止めています";
   return "";
 });
 const busy = ref(false);

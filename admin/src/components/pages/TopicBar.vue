@@ -14,7 +14,7 @@ import { aimText } from "../../views/labels";
 
 <template>
   <div class="tbar">
-    <div class="tring"><LotRing :size="84" /><small :class="lotteryHold ? 'text-warn' : 'text-ink-2'">{{ lotteryHold ? "抽選の前後 — 手は止まる" : "黄の弧 15:30〜16:10" }}</small></div>
+    <div class="tring"><LotRing :size="84" /><small :class="lotteryHold ? 'text-warn' : 'text-ink-2'">{{ lotteryHold ? "切り替えの前後 — 手は止まる" : "黄の弧 15:50〜16:10" }}</small></div>
     <div class="tcard" :class="{ fresh: isFresh('topic') }">
       <div class="tl"><span class="lab">NEXT 次のお題</span><span v-if="isFresh('topic')" class="newtag">新</span>
         <span v-if="nextTopic" class="when">{{ nextTopic.day }} · {{ topicWhen(nextTopic) }} に出る</span></div>

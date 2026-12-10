@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 抽選までの輪 (1 周 = 16:10 から次の 16:10 までの 1 日。青緑 = 過ぎた分、黄の弧 = 手が止まる 15:30〜16:10)。
+ * 抽選までの輪 (1 周 = 16:10 から次の 16:10 までの 1 日。青緑 = 過ぎた分、黄の弧 = 手が止まる 15:50〜16:10)。
  * 止まっている間は黄の弧が光り、輪の字は「止め中 あと m:ss」。開く時は輪が伸びる (boot)。
  */
 import { computed } from "vue";
@@ -21,7 +21,7 @@ const left = computed(() => (lotteryHold.value ? mmss(LOT_TO - jstMin.value) : m
 </script>
 
 <template>
-  <svg class="lotsvg" :width="size" :height="size" viewBox="0 0 104 104" role="img" :aria-label="lotteryHold ? `抽選の前後で止め中、あと ${left}` : `手が止まるまで ${left}`">
+  <svg class="lotsvg" :width="size" :height="size" viewBox="0 0 104 104" role="img" :aria-label="lotteryHold ? `切り替えの前後で止め中、あと ${left}` : `手が止まるまで ${left}`">
     <circle class="tk" cx="52" cy="52" r="47" />
     <circle class="zone" :class="{ now: lotteryHold }" cx="52" cy="52" :r="R" :style="zone" />
     <circle class="arc" cx="52" cy="52" :r="R" :style="{ strokeDasharray: arc }" />

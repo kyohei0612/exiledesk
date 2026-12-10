@@ -101,16 +101,16 @@ export async function reply(ctx, b) {
 /* ---- 箱 (D-20d) ---- */
 /** 状態ごとに許す手 (D-20d の表)。ok の「狙いを直す」は wait に戻す。used は見るだけ */
 export const BOX_ACTS = { wait: ["note", "aims", "drop", "delete"], ok: ["note", "aims", "drop", "delete"], no: ["restore"], used: [] };
-/** 15:30〜16:10 JST (抽選 D-84 と切り替えの前後) は手を止める */
+/** 15:50〜16:10 JST (次のお題が出る 10 分前から切り替えの後まで、D-20d) は手を止める */
 export function lotteryWindow(now = Date.now()) {
   const m = Math.floor(now / 60000 + 540) % 1440;
-  return m >= 930 && m < 970;
+  return m >= 950 && m < 970;
 }
 const boxRow = async (src, id) => (await src.d1Read("exiledesk-logs", `SELECT id, status, why, note, item FROM daily_box WHERE id = ${q(id)}`))[0] ?? null;
 
 /** 箱の 1 行を before → after へ (after の欄だけ書く)。WHERE に今の状態を入れて、間に変わっていたら書かない */
 async function boxWrite(ctx, id, before, after, what, now) {
-  if (lotteryWindow(now)) throw new HttpError(409, "抽選の前後なので止めています");
+  if (lotteryWindow(now)) throw new HttpError(409, "切り替えの前後なので止めています");
   const sets = Object.keys(after).filter((k) => k !== "status" || after.status !== before.status);
   if (!sets.length) throw bad("変わる所が無い");
   const mark = await ctx.src.bookmark("exiledesk-logs");
@@ -135,7 +135,7 @@ async function boxWrite(ctx, id, before, after, what, now) {
 
 export async function boxAct(ctx, id, b, now = ctx.now()) {
   if (!/^[A-Za-z0-9]{4,20}$/.test(id)) throw bad("id の形が違う");
-  if (lotteryWindow(now)) throw new HttpError(409, "抽選の前後なので止めています");
+  if (lotteryWindow(now)) throw new HttpError(409, "切り替えの前後なので止めています");
   const r = await boxRow(ctx.src, id);
   if (!r) throw new HttpError(404, "その投稿が無い");
   const act = b.act;
@@ -311,7 +311,7 @@ export async function undo(ctx, logId) {
 /* ---- 次のお題の差し替え (Y-113 ④・D-59 の直す口。守りの本体は台本 _daily-redo.mjs の中) ---- */
 export async function topicChange(ctx, b, tag = "") {
   const now = ctx.now();
-  if (lotteryWindow(now)) throw new HttpError(409, "抽選の前後なので止めています");
+  if (lotteryWindow(now)) throw new HttpError(409, "切り替えの前後なので止めています");
   const { next, canChange } = await topicList(ctx.src, true, now);
   if (!next) throw new HttpError(409, "次のお題がまだ無い (毎朝 9:00 に置く)");
   if (!canChange) throw new HttpError(409, "次のお題はもう変えられない (16:00 を過ぎたか、挑戦がある)");

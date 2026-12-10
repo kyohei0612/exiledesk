@@ -10,7 +10,7 @@ export interface AppState {
   links: { d1Dashboard: string };
   /** 読めなかった物 (要望・箱・記事のどれか)。一覧の上に赤の帯で出す */
   errors?: string[];
-  /** サーバーの今 (作り物は EXILEDESK_ADMIN_FAKE_NOW)。抽選の前後の止めと輪をサーバーの時計に合わせる */
+  /** サーバーの今 (作り物は EXILEDESK_ADMIN_FAKE_NOW)。切り替えの前後の止めと輪をサーバーの時計に合わせる */
   now?: string;
   /** サーバー自身 (Y-110)。stale = 台本が変わった後も立っている古いサーバー (アイコンで開き直すと立て直す) */
   server?: ServerInfo;

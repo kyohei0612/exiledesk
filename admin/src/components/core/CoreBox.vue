@@ -3,7 +3,7 @@
  * 箱のページの右の 1 件 (D-20d の手だけ): wait = メモ・狙いを直す・落とす / ok = メモ・落とす (狙いを直すと wait に戻る) /
  * no = 戻す (wait へ) / used = 見るだけ。消す = no + 訳の頭「消した」。落とす・消すは訳を書かなくてよく (空なら「運営が落としました」/「消した」)、
  * 確かめの窓は出さず 8 秒の「元に戻す」だけ (オーナー 12-06「一々コメントしなくても消したい」)。
- * 狙いを直す = 付いている狙いから外す物を選ぶ (足すのはエミュの画面から。1 つは残す)。抽選の前後 (15:30〜16:10) は書く手を止める。直している欄は黄の枠、離れる時は確かめる。投稿者への返事は要望と同じ欄。
+ * 狙いを直す = 付いている狙いから外す物を選ぶ (足すのはエミュの画面から。1 つは残す)。切り替えの前後 (15:50〜16:10) は書く手を止める。直している欄は黄の枠、離れる時は確かめる。投稿者への返事は要望と同じ欄。
  */
 import { computed, ref, watch } from "vue";
 import { ArchiveX, NotebookPen, RotateCcw, Save, Target, Trash2 } from "lucide-vue-next";
@@ -114,8 +114,8 @@ useViewKeys(
     <template v-if="b.topicDay"><b>お題に出た日</b><dd>{{ b.topicDay }} (直してもお題は変わりません。出る前の次のお題は上の「お題を変える」から)</dd></template>
   </dl>
   <div class="lot" :class="{ on: lotteryHold }" style="--i: 4">
-    <template v-if="lotteryHold"><b>15:30〜16:10</b> 抽選の前後なので、書く手を止めています (あと {{ lotLeft }})</template>
-    <template v-else><b>15:30〜16:10</b> は抽選の前後で止まります — 今は書けます (止めまで {{ untilHold }})</template>
+    <template v-if="lotteryHold"><b>15:50〜16:10</b> 切り替えの前後なので、書く手を止めています (あと {{ lotLeft }})</template>
+    <template v-else><b>15:50〜16:10</b> は切り替えの前後で止まります — 今は書けます (止めまで {{ untilHold }})</template>
   </div>
 
   <div v-if="edit || noteDirty || aimsDirty" class="mb-3 flex flex-col gap-2" style="--i: 5">
