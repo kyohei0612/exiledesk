@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>一新の案 — トップ</title>
+<script src="kit.js"></script><link rel="stylesheet" href="kit.css">
+<style>
+  .page { max-width: 1680px; margin: 0 auto; padding: 0 40px 40px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 56px 0 40px; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ac); font-weight: 700; letter-spacing: .12em; }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 10px var(--ac); }
+  .hero h1 { font-size: 54px; line-height: 1.15; margin: 16px 0 14px; }
+  .hero h1 em { font-style: normal; color: var(--ac); }
+  .hero p { font-size: 16px; color: var(--tx-2); max-width: 600px; margin: 0 0 26px; }
+  .hero .btn { height: 42px; padding: 0 20px; font-size: 14px; }
+  .stats { display: flex; gap: 34px; margin-top: 34px; }
+  .stats b { display: block; font: 700 24px var(--f-num); } .stats span { font-size: 12px; color: var(--tx-3); }
+  /* 右: 浮かぶアイテム */
+  .show { position: relative; height: 430px; }
+  .card { position: absolute; left: 70px; top: 10px; width: 400px; padding: 0 0 14px; }
+  .card .nm { text-align: center; padding: 12px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--rare) 14%, transparent), transparent); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .card .nm b { display: block; color: var(--rare); font: 700 17px var(--f-head); letter-spacing: var(--head-ls); } .card .nm small { color: var(--tx-2); }
+  .card .mods { padding: 10px 12px 0; }
+  .art { position: absolute; right: 10px; top: 40px; width: 300px; height: 300px; object-fit: contain; filter: drop-shadow(0 20px 40px rgba(0,0,0,.7)) drop-shadow(0 0 40px var(--ac-soft)); animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(-2deg); } }
+  .halo { position: absolute; right: -20px; top: 10px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, var(--ac-soft), transparent 65%); }
+  .pill { position: absolute; left: 10px; bottom: 28px; display: flex; gap: 10px; align-items: center; padding: 10px 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+  .entry { padding: 22px; position: relative; overflow: hidden; cursor: pointer; transition: transform var(--t) var(--ease), border-color var(--t); }
+  .entry:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--ac) 45%, var(--line)); }
+  .entry h2 { font-size: 21px; margin: 12px 0 6px; } .entry p { margin: 0; color: var(--tx-2); font-size: 13.5px; }
+  .entry .go { position: absolute; right: 20px; top: 22px; color: var(--tx-3); font-size: 20px; }
+  .entry .ic { min-width: 44px; padding: 0 8px; height: 44px; border-radius: var(--r); display: inline-grid; place-items: center; background: var(--s2); border: 1px solid var(--line-2); }
+  .mini { margin-top: 18px; height: 74px; border-radius: var(--r); background: var(--bg); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .low { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: var(--gap); margin-top: var(--gap); }
+  .art-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .art-row:last-child { border: 0; }
+  .thumb { height: 68px; border-radius: var(--r); background: linear-gradient(135deg, #2a2f3d, #12151c); }
+  .art-row b { display: block; font-size: 14px; } .art-row small { color: var(--tx-3); }
+  .log li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .log { list-style: none; margin: 0; padding: 0; }
+  .timer { font: 700 30px var(--f-num); letter-spacing: .04em; }
+</style></head>
+<body>
+<header class="top"><div class="logo"><i></i>EXILEDESK</div>
+  <nav class="tabs"><div class="tab on">ホーム</div><div class="tab">エミュレーター</div><div class="tab">シミュレーター</div><div class="tab">デイリー</div><div class="tab">記事</div><span class="tab-ink"></span></nav>
+  <div class="sp"></div><span class="dim" style="font-size:12px">本日の訪問者 <b class="num" style="color:var(--tx)">94</b></span>
+  <span class="field" style="width:240px"><span class="dim">ベース・MOD を探す</span><span style="flex:1"></span><span class="kbd">Ctrl K</span></span>
+  <div class="seg"><b class="on">日本語</b><b>EN</b></div><button class="btn sm">要望・バグ</button></header>
+<div class="page">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">PoE2 1.0 対応 · 無料</span>
+      <h1>打つ前に、<em>確率</em>で<br>クラフトを決める。</h1>
+      <p>本物と同じ重みでカレンシーを打てるエミュレーターと、スタートから完成までの道を木で組んで 100 人回すシミュレーター。</p>
+      <div style="display:flex;gap:10px"><button class="btn pri">エミュレーターを開く →</button><button class="btn">シミュレーターで道を組む</button></div>
+      <div class="stats"><div><b>1.0</b><span>今のパッチ</span></div><div><b>100 人</b><span>シミュの試し</span></div><div><b>0.1.901</b><span>今の版 (見本の数)</span></div></div>
+    </div>
+    <div class="show">
+      <div class="halo"></div>
+      <img class="art" src="../../../../../public/base-art/Weapons_OneHandWeapons_OneHandMaces_Basetypes_1HMace08.webp" alt="">
+      <div class="panel card">
+        <div class="nm"><b>災いの打撃 頑丈なハンマー</b><small>片手メイス · アイテムレベル 82</small></div>
+        <div class="mods">
+          <div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージが 164% 増加する</span><span class="t">T1</span><span class="w">4.2%</span></div>
+          <div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージ 18〜32 を追加する</span><span class="t">T2</span><span class="w">6.8%</span></div>
+          <div class="mod"><span class="pfx">S</span><span class="txt">攻撃速度が 21% 増加する</span><span class="t">T1</span><span class="w">3.1%</span></div>
+          <div class="mod fr"><span class="pfx">S</span><span class="txt">クリティカルヒット率 +3.2%</span><span class="t">T2</span><span class="w">固定</span></div>
+        </div>
+      </div>
+      <div class="panel pill"><div class="orb" style="--h:46;width:28px;height:28px"></div><div><b style="font-size:13px">高貴なオーブ</b><div class="dim" style="font-size:12px">次の 1 手で T1 が付く <b class="num" style="color:var(--good)">12.4%</b></div></div></div>
+    </div>
+  </section>
+
+  <section class="grid3">
+    <div class="panel entry"><span class="go">→</span><div class="ic"><div class="orb" style="--h:210;width:24px;height:24px"></div></div>
+      <h2>エミュレーター</h2><p>ベースを選び、棚からカレンシーを打つ。1 手戻す・スパム・取引所で探す。</p>
+      <div class="mini"><div class="sk" style="position:absolute;inset:16px 60% 40px 16px"></div><div class="sk" style="position:absolute;inset:42px 30% 18px 16px"></div></div></div>
+    <div class="panel entry"><span class="go">→</span><div class="ic"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--ac)"><circle cx="11" cy="4" r="2.5"/><circle cx="4" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M11 6.5v4M11 10.5 4 15.5M11 10.5l7 5"/></svg></div>
+      <h2>シミュレーター <span class="chip ac" style="vertical-align:middle">β</span></h2><p>完成形を決め、スタートから道を木で組む。100 人回して完成の割合と費用を出す。</p>
+      <div class="mini"><svg width="100%" height="74"><g stroke="var(--line-2)" fill="none"><path d="M60 20 C 110 20 110 50 160 50"/><path d="M60 20 C 110 20 110 20 160 20"/><path d="M160 50 C 210 50 210 30 260 30"/></g><g fill="var(--s3)" stroke="var(--ac)"><rect x="30" y="12" width="30" height="16" rx="3"/><rect x="160" y="12" width="30" height="16" rx="3"/><rect x="160" y="42" width="30" height="16" rx="3"/><rect x="260" y="22" width="30" height="16" rx="3"/></g></svg></div></div>
+    <div class="panel entry"><span class="go">→</span><div class="ic" style="font:700 15px var(--f-num);color:var(--ac)">12/10</div>
+      <h2>デイリー クラフトチャレンジ</h2><p>毎日 1 つのお題。同じ手持ちで誰が一番いい物を作れるか。</p>
+      <div class="mini" style="display:flex;align-items:center;justify-content:space-between;padding:0 16px"><span class="dim" style="font-size:12px">今日のお題の締めまで</span><span class="timer">07:42:18</span></div></div>
+  </section>
+
+  <section class="low">
+    <div class="panel"><div class="panel-h"><h2>新しい記事</h2><span style="flex:1"></span><button class="btn ghost sm">すべて見る</button></div><div class="panel-b" style="padding-top:4px;padding-bottom:4px">
+      <div class="art-row"><div class="thumb"></div><div><b>特化耐性の装備を作ってみよう</b><small>#初心者向け · 2026-12-06</small></div></div>
+      <div class="art-row"><div class="thumb" style="background:linear-gradient(135deg,#3b2a1a,#151008)"></div><div><b>4 色耐性の宝飾品を作ってみよう</b><small>#初心者向け · 2026-12-06</small></div></div>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h2>更新</h2><span style="flex:1"></span><span class="chip">v0.1.901</span></div><div class="panel-b"><ul class="log">
+      <li><span class="chip good">新</span>シミュレーターの木に「当たるまで」の手</li><li><span class="chip">直</span>エッセンスの打てない枝の箱</li><li><span class="chip">直</span>英語の画面の用語をそろえた</li></ul></div></div>
+    <div class="panel"><div class="panel-h"><h2>チャンネル</h2></div><div class="panel-b"><div class="thumb" style="height:118px;background:linear-gradient(135deg,#3a1d4a,#0f0a14)"></div><b style="display:block;margin-top:10px;font-size:13.5px">【PoE2】今の小ネタは 1.0 でも使える!?</b><small class="dim">チョコバナナ ch · 1 日前</small></div></div>
+  </section>
+</div>
+</body></html>

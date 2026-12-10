@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>一新の案 — クラフトステージ</title>
+<script src="kit.js"></script><link rel="stylesheet" href="kit.css">
+<style>
+  .bar2 { display: flex; align-items: center; gap: 14px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+  .base { display: flex; align-items: center; gap: 12px; padding-right: 16px; border-right: 1px solid var(--line); }
+  .base img { width: 40px; height: 40px; object-fit: contain; }
+  .base b { display: block; font-size: 15px; } .base small { color: var(--tx-3); }
+  .stage { display: grid; grid-template-columns: 440px 1fr 380px; gap: var(--gap); padding: var(--gap) 24px; }
+  .col { display: flex; flex-direction: column; gap: var(--gap); }
+  /* アイテム */
+  .item { overflow: hidden; }
+  .item .nm { text-align: center; padding: 16px 14px 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--rare) 16%, transparent), transparent); border-bottom: 1px solid var(--line); }
+  .item .nm b { display: block; color: var(--rare); font: 700 19px var(--f-head); letter-spacing: var(--head-ls); }
+  .item .nm b + b { font-size: 15px; } .item .nm small { color: var(--tx-2); }
+  .props { padding: 10px 18px; font-size: 13px; color: var(--tx-2); display: grid; grid-template-columns: 1fr auto; row-gap: 3px; border-bottom: 1px solid var(--line); }
+  .props span:nth-child(even) { color: var(--tx); text-align: right; font-family: var(--f-num); }
+  .item .art { display: grid; place-items: center; height: 150px; border-bottom: 1px solid var(--line); background: radial-gradient(circle at 50% 55%, var(--ac-soft), transparent 60%); }
+  .item .art img { height: 136px; filter: drop-shadow(0 12px 20px rgba(0,0,0,.7)); }
+  .grp { padding: 8px 8px 4px; } .grp + .grp { border-top: 1px dashed var(--line); }
+  .grp-h { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .1em; color: var(--tx-3); padding: 2px 10px 4px; font-weight: 700; }
+  .mod:hover { background: var(--s2); }
+  .mod .x { color: var(--tx-3); font-size: 12px; }
+  .open { color: var(--tx-3); font-style: italic; }
+  /* 棚 */
+  .shelf-h { display: flex; align-items: center; gap: 12px; }
+  .shelf { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .sec { font-size: 11px; letter-spacing: .1em; color: var(--tx-3); font-weight: 700; margin: 14px 2px 6px; display: flex; gap: 8px; align-items: center; }
+  .sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .cur .cnt { position: absolute; top: 6px; right: 8px; font: 700 10px var(--f-num); color: var(--tx-3); }
+  .omen .orb { border-radius: 8px; transform: rotate(45deg) scale(.8); }
+  /* 浮かぶ説明 */
+  .tip { position: absolute; width: 300px; z-index: 3; padding: 0; box-shadow: 0 18px 50px rgba(0,0,0,.7), 0 0 0 1px var(--line-2); }
+  .tip .h { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+  .tip .b { padding: 10px 14px; font-size: 13px; color: var(--tx-2); }
+  .tip .b p { margin: 0 0 8px; }
+  .odds { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 12.5px; }
+  .odds b { font-family: var(--f-num); color: var(--good); text-align: right; }
+  /* 工程 */
+  .step { display: grid; grid-template-columns: 26px 22px 1fr auto; gap: 8px; align-items: center; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .step .i { font: 11px var(--f-num); color: var(--tx-3); }
+  .step .orb { width: 20px; height: 20px; }
+  .step .d { color: var(--tx-3); font-size: 12px; }
+  .step.now { background: var(--ac-soft); }
+  .sum { display: flex; justify-content: space-between; padding: 10px 14px; font-size: 13px; }
+  .sum b { font-family: var(--f-num); }
+  .prob { padding: 12px 14px; } .prob .row2 { display: grid; grid-template-columns: 1fr 60px 90px; gap: 10px; align-items: center; font-size: 12.5px; padding: 4px 0; }
+  .prob .row2 b { font-family: var(--f-num); text-align: right; }
+</style></head>
+<body>
+<header class="top"><div class="logo"><i></i>EXILEDESK</div>
+  <nav class="tabs"><div class="tab">ホーム</div><div class="tab on">エミュレーター</div><div class="tab">シミュレーター</div><div class="tab">デイリー</div><div class="tab">記事</div><span class="tab-ink"></span></nav>
+  <div class="sp"></div><span class="field" style="width:240px"><span class="dim">ベース・MOD を探す</span><span style="flex:1"></span><span class="kbd">Ctrl K</span></span>
+  <div class="seg"><b class="on">日本語</b><b>EN</b></div><button class="btn sm">要望・バグ</button></header>
+<div class="bar2">
+  <div class="base"><img src="../../../../../public/base-art/Weapons_OneHandWeapons_OneHandMaces_Basetypes_1HMace08.webp" alt=""><div><b>頑丈なハンマー</b><small>片手メイス</small></div><button class="btn sm ghost">変える ▾</button></div>
+  <span class="dim" style="font-size:12px">アイテムレベル</span><div class="seg"><b>45</b><b>75</b><b class="on">82</b></div>
+  <span class="dim" style="font-size:12px">品質</span><div class="seg"><b>0%</b><b class="on">20%</b></div>
+  <span style="flex:1"></span>
+  <button class="btn">↶ 1 手戻す <span class="kbd">R</span></button><button class="btn ghost">白に戻す</button>
+  <button class="btn">取引所で探す ↗</button><button class="btn pri">シミュレーターへ →</button>
+</div>
+<main class="stage">
+  <div class="col">
+    <section class="panel item">
+      <div class="nm"><b>災いの打撃</b><b>頑丈なハンマー</b><small>レア · 片手メイス</small></div>
+      <div class="art"><img src="../../../../../public/base-art/Weapons_OneHandWeapons_OneHandMaces_Basetypes_1HMace08.webp" alt=""></div>
+      <div class="props"><span>物理ダメージ</span><span>148〜182</span><span>クリティカルヒット率</span><span>5.00%</span><span>アタック/秒</span><span>1.30</span></div>
+      <div class="grp"><div class="grp-h"><span>プレフィックス 2 / 3</span><span>ティア · 重み</span></div>
+        <div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージが 164% 増加する</span><span class="t">T1</span><span class="w">100</span></div>
+        <div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージ 18〜32 を追加する</span><span class="t">T2</span><span class="w">250</span></div>
+        <div class="mod open"><span class="pfx">P</span><span>空き</span><span></span><span></span></div></div>
+      <div class="grp"><div class="grp-h"><span>サフィックス 2 / 3</span><span></span></div>
+        <div class="mod"><span class="pfx">S</span><span class="txt">攻撃速度が 21% 増加する</span><span class="t">T1</span><span class="w">100</span></div>
+        <div class="mod fr"><span class="pfx">S</span><span class="txt">クリティカルヒット率 +3.2%</span><span class="t">T2</span><span class="w">固定</span></div>
+        <div class="mod open"><span class="pfx">S</span><span>空き</span><span></span><span></span></div></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel"><div class="panel-h"><h2>カレンシー</h2><span class="dim" style="text-transform:none;letter-spacing:0;font-weight:500">押して持つ → アイテムを押す</span><span style="flex:1"></span><div class="seg"><b class="on">すべて</b><b>オーブ</b><b>エッセンス</b><b>お告げ</b><b>ルーン</b></div><button class="btn sm">スパム</button></div>
+      <div class="panel-b" style="position:relative">
+        <div class="sec">オーブ</div>
+        <div class="shelf">
+          <div class="cur"><span class="cnt">∞</span><div class="orb" style="--h:205"></div><span>変成のオーブ</span><small>0.05 高貴</small></div>
+          <div class="cur"><div class="orb" style="--h:190"></div><span>増強のオーブ</span><small>0.10 高貴</small></div>
+          <div class="cur"><div class="orb" style="--h:40"></div><span>王者のオーブ</span><small>0.60 高貴</small></div>
+          <div class="cur"><div class="orb" style="--h:28"></div><span>錬金術のオーブ</span><small>0.30 高貴</small></div>
+          <div class="cur held"><div class="orb" style="--h:48"></div><span>高貴なオーブ</span><small>1.00 高貴</small></div>
+          <div class="cur"><div class="orb" style="--h:350"></div><span>カオスオーブ</span><small>0.9 高貴</small></div>
+          <div class="cur"><div class="orb" style="--h:265"></div><span>消去のオーブ</span><small>3.2 高貴</small></div>
+          <div class="cur"><div class="orb" style="--h:55"></div><span>神のオーブ</span><small>0.8 神</small></div>
+          <div class="cur"><div class="orb" style="--h:290"></div><span>フラクチャーオーブ</span><small>2.1 神</small></div>
+          <div class="cur"><div class="orb" style="--h:220"></div><span>洗浄のオーブ</span><small>0.2 高貴</small></div>
+        </div>
+        <div class="sec">お告げ</div>
+        <div class="shelf">
+          <div class="cur omen"><div class="orb" style="--h:15"></div><span>左側の高貴なお告げ</span><small>4.0 神</small></div>
+          <div class="cur omen"><div class="orb" style="--h:180"></div><span>右側の高貴なお告げ</span><small>3.6 神</small></div>
+          <div class="cur omen"><div class="orb" style="--h:110"></div><span>削減のお告げ</span><small>1.2 神</small></div>
+        </div>
+        <div class="sec">エッセンス</div>
+        <div class="shelf"><div class="cur"><div class="orb" style="--h:0;border-radius:40% 40% 50% 50%"></div><span>肉体のエッセンス</span><small>0.4 高貴</small></div></div>
+        <div class="panel tip" style="left:calc(57% + 4px);top:178px"><div class="h"><div class="orb" style="--h:48;width:28px;height:28px"></div><div><b>高貴なオーブ</b><div class="dim" style="font-size:11.5px">持っている · アイテムを押すと打つ</div></div></div>
+          <div class="b"><p>レアアイテムを 1 個の新しいランダムなモッドで強化する。</p>
+            <div class="odds"><span>T1 物理ダメージ % (狙い)</span><b>4.2%</b><span>プレフィックスのどれか</span><b>48.0%</b><span>サフィックスのどれか</span><b>52.0%</b></div></div></div>
+      </div></section>
+    <section class="panel"><div class="panel-h"><h2>次の 1 手で付く物</h2><span style="flex:1"></span><span class="chip ac">高貴なオーブ</span></div><div class="prob">
+      <div class="row2"><span>物理ダメージが #% 増加する (T1)</span><b>4.2%</b><div class="bar"><i style="width:42%"></i></div></div>
+      <div class="row2"><span>火ダメージ # を追加する</span><b>7.9%</b><div class="bar"><i style="width:79%"></i></div></div>
+      <div class="row2"><span>命中力 +#</span><b>9.7%</b><div class="bar"><i style="width:97%"></i></div></div>
+    </div></section>
+  </div>
+
+  <div class="col">
+    <section class="panel"><div class="panel-h"><h2>工程</h2><span style="flex:1"></span><span class="dim" style="text-transform:none;letter-spacing:0;font-weight:500">最近 50 手</span></div>
+      <div class="step"><span class="i">1</span><div class="orb" style="--h:205"></div><span>変成のオーブ</span><span class="d">+ 攻撃速度</span></div>
+      <div class="step"><span class="i">2</span><div class="orb" style="--h:190"></div><span>増強のオーブ</span><span class="d">+ 物理 %</span></div>
+      <div class="step"><span class="i">3</span><div class="orb" style="--h:40"></div><span>王者のオーブ</span><span class="d">+ クリティカル</span></div>
+      <div class="step"><span class="i">4</span><div class="orb" style="--h:290"></div><span>フラクチャーオーブ</span><span class="d">固定</span></div>
+      <div class="step now"><span class="i">5</span><div class="orb" style="--h:48"></div><span>高貴なオーブ</span><span class="d" style="color:var(--good)">+ 物理 追加</span></div>
+      <div class="sum"><span class="muted">累計</span><b>4.95 高貴 · 5 手</b></div>
+    </section>
+    <section class="panel"><div class="panel-h"><h2>この道をシミュで回す</h2></div><div class="panel-b">
+      <p class="muted" style="margin:0 0 12px;font-size:13px">今の 5 手を木にして 100 人回すと、完成の割合と費用が出ます。</p>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="dim" style="font-size:12px">似た道の完成</span><b class="num" style="font-size:26px;color:var(--ac)">18%</b></div>
+      <div class="bar" style="margin:8px 0 14px"><i style="width:18%"></i></div><button class="btn pri" style="width:100%;justify-content:center">木を開く →</button></div></section>
+  </div>
+</main>
+</body></html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>一新の案 — シミュレーターのツリー</title>
+<script src="kit.js"></script><link rel="stylesheet" href="kit.css">
+<style>
+  body { overflow: hidden; }
+  .steps { display: flex; align-items: center; gap: 6px; padding: 10px 24px; border-bottom: 1px solid var(--line); }
+  .stp { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; font-size: 12.5px; color: var(--tx-3); font-weight: 600; }
+  .stp i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--f-num); font-style: normal; border: 1px solid var(--line-2); }
+  .stp.done { color: var(--tx-2); } .stp.done i { background: var(--s3); color: var(--good); }
+  .stp.on { color: var(--tx); background: var(--ac-soft); } .stp.on i { background: var(--ac); color: var(--ac-ink); border-color: transparent; }
+  .arrow { color: var(--tx-3); }
+  .wrap { display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - 48px - 49px); }
+  .canvas { position: relative; overflow: hidden; background-image: radial-gradient(circle, var(--line-2) 1px, transparent 1.2px); background-size: 22px 22px; background-position: 11px 11px; }
+  .canvas::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, transparent 50%, var(--bg) 100%); }
+  .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 86px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 70%, transparent); z-index: 2; }
+  .rail span { position: absolute; left: 14px; font: 600 11px var(--f-num); color: var(--tx-3); letter-spacing: .06em; }
+  svg.edges { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bx { position: absolute; width: 210px; padding: 9px 12px; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line-2); box-shadow: var(--sh); backdrop-filter: var(--glass); z-index: 1; }
+  .bx .k { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--tx-3); }
+  .bx .k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--tx-3)); box-shadow: 0 0 8px var(--c, transparent); }
+  .bx b { display: block; font-size: 13.5px; margin: 3px 0 4px; }
+  .bx .n { display: flex; justify-content: space-between; font: 12px var(--f-num); color: var(--tx-2); }
+  .bx .meter { height: 3px; margin-top: 6px; border-radius: 3px; background: var(--s3); overflow: hidden; } .bx .meter i { display: block; height: 100%; background: var(--c, var(--ac)); }
+  .bx.hit { --c: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--line-2)); }
+  .bx.junk { --c: var(--bad); }
+  .bx.any { --c: var(--magic); }
+  .bx.start { --c: var(--ac); }
+  .bx.end { box-shadow: var(--sh), 0 0 0 1px var(--good), 0 0 24px color-mix(in srgb, var(--good) 30%, transparent); }
+  .bx.sel { box-shadow: var(--sh), 0 0 0 2px var(--ac), 0 0 30px var(--ac-soft); }
+  .hand { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 5px; border-radius: 999px; background: var(--s2); border: 1px solid var(--line-2); font-size: 12px; font-weight: 600; z-index: 1; white-space: nowrap; }
+  .hand .orb { width: 18px; height: 18px; }
+  .hand em { font-style: normal; color: var(--tx-3); font-weight: 500; }
+  .under { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--tx-3); padding: 2px 8px; border: 1px dashed var(--line-2); border-radius: 999px; z-index: 1; }
+  .tools { position: absolute; left: 104px; bottom: 16px; display: flex; gap: 6px; z-index: 2; }
+  .mm { position: absolute; right: 16px; bottom: 16px; width: 170px; height: 110px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line-2); z-index: 2; overflow: hidden; }
+  .mm i { position: absolute; width: 18px; height: 6px; border-radius: 2px; background: var(--tx-3); }
+  .mm .vp { position: absolute; left: 22px; top: 8px; width: 120px; height: 86px; border: 1px solid var(--ac); border-radius: 3px; background: var(--ac-soft); }
+  .side { border-left: 1px solid var(--line); background: var(--s1); backdrop-filter: var(--glass); display: flex; flex-direction: column; }
+  .side .tabs { padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .side .tab { padding: 12px 12px; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; }
+  .kpi { padding: 12px; border-radius: var(--r); background: var(--s2); border: 1px solid var(--line); }
+  .kpi span { font-size: 11.5px; color: var(--tx-3); } .kpi b { display: block; font: 700 26px var(--f-num); margin-top: 2px; }
+  .dist { padding: 0 16px 8px; }
+  .dist .r { display: grid; grid-template-columns: 110px 1fr 44px; gap: 10px; align-items: center; font-size: 12px; padding: 4px 0; color: var(--tx-2); }
+  .dist .r b { font-family: var(--f-num); text-align: right; color: var(--tx); }
+  .sec2 { font-size: 11px; letter-spacing: .1em; color: var(--tx-3); font-weight: 700; padding: 14px 16px 6px; }
+</style></head>
+<body>
+<header class="top"><div class="logo"><i></i>EXILEDESK</div>
+  <nav class="tabs"><div class="tab">ホーム</div><div class="tab">エミュレーター</div><div class="tab on">シミュレーター</div><div class="tab">デイリー</div><div class="tab">記事</div><span class="tab-ink"></span></nav>
+  <div class="sp"></div><span class="field" style="width:240px"><span class="dim">ベース・MOD を探す</span><span style="flex:1"></span><span class="kbd">Ctrl K</span></span>
+  <div class="seg"><b class="on">日本語</b><b>EN</b></div><button class="btn sm">要望・バグ</button></header>
+<div class="steps">
+  <div class="stp done"><i>✓</i>ベース <span class="dim">頑丈なハンマー</span></div><span class="arrow">›</span>
+  <div class="stp done"><i>✓</i>完成の MOD <span class="chip">3</span></div><span class="arrow">›</span>
+  <div class="stp on"><i>3</i>ツリー</div><span class="arrow">›</span>
+  <div class="stp"><i>4</i>結果</div>
+  <span style="flex:1"></span><button class="btn sm ghost">レシピ ▾</button><button class="btn sm">外れ整理</button><button class="btn sm pri">100 人回す ▶</button>
+</div>
+<div class="wrap">
+  <div class="canvas" id="cv">
+    <div class="rail" id="rail"></div>
+    <svg class="edges" id="ed"></svg>
+    <div class="tools"><button class="btn sm">−</button><button class="btn sm num">100%</button><button class="btn sm">+</button><button class="btn sm">全体を見る</button></div>
+    <div class="mm"><i style="left:76px;top:12px"></i><i style="left:76px;top:34px"></i><i style="left:46px;top:56px"></i><i style="left:106px;top:56px"></i><i style="left:46px;top:78px"></i><i style="left:30px;top:98px"></i><i style="left:62px;top:98px"></i><div class="vp"></div></div>
+  </div>
+  <aside class="side">
+    <nav class="tabs"><div class="tab on">結果</div><div class="tab">選んだ箱</div><div class="tab">費用</div><span class="tab-ink"></span></nav>
+    <div class="big">
+      <div class="kpi"><span>完成</span><b style="color:var(--good)">41<small style="font-size:14px;color:var(--tx-3)"> / 100 人</small></b></div>
+      <div class="kpi"><span>1 個あたりの費用</span><b style="color:var(--ac)">12.4<small style="font-size:14px;color:var(--tx-3)"> 神</small></b></div>
+      <div class="kpi"><span>平均の手数</span><b>23.6</b></div>
+      <div class="kpi"><span>止まり</span><b style="color:var(--bad)">7<small style="font-size:14px;color:var(--tx-3)"> 人</small></b></div>
+    </div>
+    <div class="sec2">人の行き先</div>
+    <div class="dist">
+      <div class="r"><span>完成</span><div class="bar"><i style="width:41%;background:var(--good)"></i></div><b>41</b></div>
+      <div class="r"><span>↩ 戻って再挑戦</span><div class="bar"><i style="width:52%;background:var(--magic)"></i></div><b>52</b></div>
+      <div class="r"><span>止まり</span><div class="bar"><i style="width:7%;background:var(--bad)"></i></div><b>7</b></div>
+    </div>
+    <div class="sec2">費用の内訳</div>
+    <table class="tbl" style="margin:0 6px;width:calc(100% - 12px)"><tbody>
+      <tr><td>高貴なオーブ</td><td class="r num">58 個</td><td class="r num">5.8 神</td></tr>
+      <tr><td>右側の高貴なお告げ</td><td class="r num">1.4 個</td><td class="r num">5.6 神</td></tr>
+      <tr><td>消去のオーブ</td><td class="r num">2.1 個</td><td class="r num">0.7 神</td></tr>
+      <tr><td>そのほか</td><td class="r num"></td><td class="r num">0.3 神</td></tr></tbody></table>
+    <div style="flex:1"></div>
+    <div style="padding:16px;border-top:1px solid var(--line);display:flex;gap:8px"><button class="btn" style="flex:1;justify-content:center">短い URL で共有</button><button class="btn pri" style="flex:1;justify-content:center">レシピに保存</button></div>
+  </aside>
+</div>
+<script>
+  // 見本の木 (数はすべて見本)
+  const B = [
+    { id: "s", s: 1, x: 470, cls: "start", k: "スタート", t: "頑丈なハンマー (ノーマル)", n: 100 },
+    { id: "a", s: 2, x: 470, cls: "hit", k: "当たりの箱", t: "物理ダメージ % T1", n: 100, p: "s" },
+    { id: "b", s: 3, x: 250, cls: "hit", k: "当たりの箱", t: "+ 物理ダメージ 追加", n: 38, p: "a" },
+    { id: "c", s: 3, x: 690, cls: "junk", k: "外れの箱", t: "狙いでない MOD", n: 62, p: "a" },
+    { id: "d", s: 4, x: 250, cls: "any", k: "打った後の箱", t: "レア (MOD 3)", n: 38, p: "b", sel: 1 },
+    { id: "e", s: 5, x: 100, cls: "hit end", k: "当たりの箱 · 完成", t: "攻撃速度 T1", n: 41, p: "d" },
+    { id: "f", s: 5, x: 400, cls: "junk", k: "外れの箱", t: "サフィックスの外れ", n: 21, p: "d" },
+  ];
+  const H = { s: ["変成のオーブ", 205, "当たるまで"], a: ["増強のオーブ", 190], b: ["王者のオーブ", 40], d: ["高貴なオーブ", 48, "+ 右側の高貴なお告げ"] };
+  const U = { c: "↩ 1 段目へ (洗浄)", f: "消去のオーブ → ↩ 4 段目へ" };
+  const cv = document.getElementById("cv"), ed = document.getElementById("ed"), rail = document.getElementById("rail");
+  const X0 = 300, Y = (s) => 34 + (s - 1) * 166, pos = {};
+  for (let s = 1; s <= 5; s++) rail.insertAdjacentHTML("beforeend", `<span style="top:${Y(s) + 26}px">${s} 段目</span>`);
+  for (const b of B) {
+    const x = X0 + b.x, y = Y(b.s); pos[b.id] = { x, y, cx: x + 105 };
+    cv.insertAdjacentHTML("beforeend", `<div class="bx ${b.cls}${b.sel ? " sel" : ""}" style="left:${x}px;top:${y}px"><div class="k">${b.k}</div><b>${b.t}</b><div class="n"><span>${b.n} 人</span><span>${b.n}%</span></div><div class="meter"><i style="width:${b.n}%"></i></div></div>`);
+    if (H[b.id]) { const [nm, h, em] = H[b.id]; cv.insertAdjacentHTML("beforeend", `<div class="hand" style="left:${x + 105}px;top:${y + 92}px"><div class="orb" style="--h:${h}"></div>${nm}${em ? ` <em>${em}</em>` : ""}</div>`); }
+    if (U[b.id]) cv.insertAdjacentHTML("beforeend", `<div class="under" style="left:${x + 105}px;top:${y + 94}px">${U[b.id]}</div>`);
+  }
+  let svg = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:.25"/></linearGradient></defs>`;
+  for (const b of B) if (b.p) {
+    const p = pos[b.p], c = pos[b.id], y1 = p.y + 120, y2 = c.y, m = (y1 + y2) / 2;
+    svg += `<path class="edge" d="M${p.cx} ${p.y + 84} L${p.cx} ${y1 - 6} C${p.cx} ${m} ${c.cx} ${m} ${c.cx} ${y2}" fill="none" style="stroke:var(--ac);stroke-opacity:.5" stroke-width="${1 + b.n / 18}" stroke-linecap="round"/>`;
+  }
+  ed.innerHTML = svg;
+</script>
+</body></html>

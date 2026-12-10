@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>一新の案 — 動き</title>
+<script src="kit.js"></script><link rel="stylesheet" href="kit.css">
+<style>
+  /* 1 つの見本 = 1280×720。?d=page|hit|mod|tree|hover|load、?loop=秒 で繰り返し */
+  body { overflow: hidden; }
+  .demo { display: none; position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  .demo.on { display: block; }
+  .cap { position: absolute; left: 24px; bottom: 18px; font-size: 13px; color: var(--tx-3); z-index: 9; }
+  .cap b { color: var(--tx-2); margin-right: 8px; }
+  .cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 20; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .cursor::before { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(0 0, 0 78%, 22% 60%, 40% 100%, 54% 94%, 37% 56%, 66% 56%); }
+  .A { animation-fill-mode: both; animation-timing-function: var(--ease); }
+
+  /* ---- 1 画面の移り ---- */
+  #page .top { position: absolute; left: 0; right: 0; }
+  #page .tab-ink { animation: ink 260ms var(--ease) 900ms both; }
+  @keyframes ink { from { left: 79px; width: 98px; } to { left: 200px; width: 98px; } }
+  #page .tab.e { animation: tabOff 1ms 900ms both; } #page .tab.s { animation: tabOn 1ms 900ms both; }
+  @keyframes tabOff { to { color: var(--tx-2); } } @keyframes tabOn { to { color: var(--tx); } }
+  .scr { position: absolute; inset: 72px 24px 50px; display: grid; gap: 14px; }
+  .scr.old { grid-template-columns: 360px 1fr 300px; animation: out 180ms var(--ease-in) 950ms both; }
+  @keyframes out { to { opacity: 0; transform: translateY(-6px) scale(.995); filter: blur(2px); } }
+  .scr.new { grid-template-columns: 1fr 320px; }
+  .scr.new > * { animation: rise 420ms var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .ph { border-radius: var(--r-lg); }
+  #page .cursor { animation: curPage 3600ms var(--ease) both; }
+  @keyframes curPage { 0% { transform: translate(700px, 300px); } 22% { transform: translate(405px, 14px); } 24% { transform: translate(405px, 14px) scale(.85); } 27% { transform: translate(405px, 14px); } 100% { transform: translate(430px, 60px); } }
+
+  /* ---- 2 打った時の手ごたえ ---- */
+  .stage2 { position: absolute; inset: 40px 60px 60px; display: grid; grid-template-columns: 460px 1fr; gap: 40px; align-items: start; }
+  .icard { overflow: hidden; }
+  .icard .nm { text-align: center; padding: 14px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--rare) 16%, transparent), transparent); }
+  .icard .nm b { color: var(--rare); font: 700 18px var(--f-head); letter-spacing: var(--head-ls); }
+  .icard .mods { padding: 8px; }
+  .ring { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--ac); opacity: 0; pointer-events: none; z-index: 4; }
+  @keyframes ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(5); } }
+  @keyframes squash { 0% { transform: none; } 30% { transform: scale(.985); } 70% { transform: scale(1.006); } 100% { transform: none; } }
+  @keyframes flash { 0% { box-shadow: var(--sh), 0 0 0 0 var(--ac); } 20% { box-shadow: var(--sh), 0 0 0 2px var(--ac), 0 0 40px var(--ac-soft); } 100% { box-shadow: var(--sh), 0 0 0 0 transparent; } }
+  .held-orb { position: absolute; left: 0; top: 0; z-index: 19; width: 34px; height: 34px; }
+  #hit .cursor, #hit .held-orb { animation: curHit 4000ms var(--ease) both; }
+  #hit .held-orb { margin: 14px 0 0 14px; }
+  @keyframes curHit { 0% { transform: translate(840px, 160px); } 18% { transform: translate(250px, 230px); } 21% { transform: translate(250px, 230px) scale(.88); } 25% { transform: translate(250px, 230px); } 55% { transform: translate(260px, 236px); } 58% { transform: translate(260px, 236px) scale(.88); } 62% { transform: translate(260px, 236px); } 100% { transform: translate(300px, 260px); } }
+  #hit .icard { animation: squash 260ms 780ms both, flash 600ms 780ms both; }
+  #hit .icard.again { animation: squash 260ms 2260ms both, flash 600ms 2260ms both; }
+  .pop { position: absolute; z-index: 6; font: 700 15px var(--f-num); color: var(--good); opacity: 0; }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(6px) scale(.9); } 15% { opacity: 1; transform: translateY(0) scale(1.05); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+  .side2 h3 { font-size: 15px; margin-bottom: 10px; }
+  .side2 p { color: var(--tx-2); font-size: 13.5px; margin: 0 0 6px; }
+
+  /* MOD の行 (付く・消える) — 2 と 3 で一緒 */
+  .mrow { display: grid; grid-template-rows: 1fr; }
+  .mrow .txt { justify-self: start; }
+  .mrow > div { overflow: hidden; min-height: 0; }
+  .mrow.add { animation: grow 300ms var(--ease) var(--dl) both; }
+  .mrow.add .mod { animation: sweep 900ms var(--ease) var(--dl) both; }
+  .mrow.add .txt { animation: reveal 420ms var(--ease) var(--dl) both; }
+  @keyframes grow { from { grid-template-rows: 0fr; opacity: 0; } }
+  @keyframes sweep { 0% { background: color-mix(in srgb, var(--good) 22%, transparent); } 100% { background: transparent; } }
+  @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .mrow.del { animation: shrink 260ms var(--ease-in) calc(var(--dl) + 420ms) both; }
+  .mrow.del .txt { background: linear-gradient(var(--bad), var(--bad)) 0 55% / 0 1.5px no-repeat; animation: strike 240ms var(--ease) var(--dl) both, fade 200ms calc(var(--dl) + 160ms) both; }
+  @keyframes strike { to { background-size: 100% 1.5px; } }
+  @keyframes fade { to { opacity: .35; color: var(--bad); } }
+  @keyframes shrink { to { grid-template-rows: 0fr; opacity: 0; } }
+
+  /* ---- 3 MOD の行 ---- */
+  #mod .icard { position: absolute; left: 370px; top: 70px; width: 540px; }
+  #mod .tag { position: absolute; right: 14px; font-size: 11.5px; }
+
+  /* ---- 4 ツリー ---- */
+  #tree { background-image: radial-gradient(circle, var(--line-2) 1px, transparent 1.2px); background-size: 22px 22px; }
+  .tb { position: absolute; width: 200px; padding: 9px 12px; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line-2); box-shadow: var(--sh); font-size: 13px; }
+  .tb .k { font-size: 11px; font-weight: 700; color: var(--tx-3); } .tb b { display: block; margin-top: 2px; }
+  .tb.hit { border-color: color-mix(in srgb, var(--good) 45%, var(--line-2)); } .tb.junk .k { color: var(--bad); } .tb.hit .k { color: var(--good); }
+  .tb.grow { animation: boxIn 420ms var(--ease) both; }
+  @keyframes boxIn { from { opacity: 0; transform: translateY(-16px) scale(.96); } }
+  .hchip { position: absolute; transform: translateX(-50%); display: flex; gap: 7px; align-items: center; padding: 4px 10px 4px 5px; border-radius: 999px; background: var(--s2); border: 1px solid var(--line-2); font-size: 12px; font-weight: 600; white-space: nowrap; animation: chipIn 360ms var(--ease) both; }
+  .hchip .orb { width: 18px; height: 18px; }
+  @keyframes chipIn { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 70% { transform: translateX(-50%) scale(1.06); } 100% { opacity: 1; transform: translateX(-50%); } }
+  #tree svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tree path.e { fill: none; stroke: var(--ac); stroke-opacity: .55; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 520ms var(--ease) both; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px var(--ac); offset-rotate: 0deg; animation: flow 1100ms linear infinite both; }
+  @keyframes flow { from { offset-distance: 0%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+  #tree .sum { position: absolute; right: 30px; top: 30px; width: 250px; animation: rise 400ms var(--ease) 2600ms both; }
+
+  /* ---- 5 乗せた・押した ---- */
+  #hover .cursor { animation: curHov 4200ms var(--ease) both; }
+  @keyframes curHov { 0% { transform: translate(640px, 620px); } 14% { transform: translate(185px, 150px); } 26% { transform: translate(185px, 150px); } 29% { transform: translate(185px, 150px) scale(.85); } 32% { transform: translate(185px, 150px); } 50% { transform: translate(560px, 330px); } 72% { transform: translate(560px, 330px); } 82% { transform: translate(980px, 420px); } 100% { transform: translate(980px, 420px); } }
+  .hv { position: absolute; }
+  #hover .b1 { left: 120px; top: 128px; animation: hovOn 1ms 600ms both, press 180ms 1220ms both, hovOff 1ms 1350ms both; }
+  @keyframes hovOn { to { --b: var(--ac); filter: brightness(1.08); box-shadow: 0 0 0 4px var(--ac-soft), 0 6px 20px var(--ac-soft); } }
+  @keyframes press { 50% { transform: scale(.96) translateY(1px); } }
+  @keyframes hovOff { to { box-shadow: none; filter: none; } }
+  .rip { position: absolute; left: 65px; top: 16px; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: rgba(255,255,255,.5); opacity: 0; animation: rip 500ms var(--ease) 1220ms both; }
+  @keyframes rip { from { opacity: .6; transform: scale(1); } to { opacity: 0; transform: scale(14); } }
+  #hover .b1 { overflow: hidden; position: absolute; }
+  #hover .c1 { left: 440px; top: 230px; width: 260px; padding: 18px; animation: lift 240ms var(--ease) 1900ms both, unlift 240ms var(--ease) 3050ms forwards; }
+  @keyframes lift { to { transform: translateY(-4px); border-color: color-mix(in srgb, var(--ac) 50%, var(--line)); box-shadow: var(--sh), 0 16px 40px rgba(0,0,0,.5); } }
+  @keyframes unlift { from { transform: translateY(-4px); } to { transform: none; } }
+  #hover .cur1 { left: 920px; top: 360px; width: 110px; animation: curOn 1ms 3400ms both; }
+  @keyframes curOn { to { background: var(--s2); border-color: var(--line-2); } }
+  #hover .cur1 .orb { animation: orbUp 260ms var(--ease) 3400ms both; }
+  @keyframes orbUp { to { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 26px hsl(48 80% 50% / .5); } }
+  #hover .tip1 { left: 1040px; top: 330px; width: 210px; padding: 10px 12px; font-size: 12.5px; animation: tipIn 160ms var(--ease) 3560ms both; }
+  @keyframes tipIn { from { opacity: 0; transform: translateY(4px) scale(.97); } }
+
+  /* ---- 6 読み込み中 ---- */
+  .prog { position: absolute; left: 0; top: 0; height: 2px; background: var(--ac); box-shadow: 0 0 10px var(--ac); animation: prog 1600ms cubic-bezier(.1,.6,.3,1) both, progOut 300ms 1700ms both; z-index: 9; }
+  @keyframes prog { from { width: 0; } to { width: 100%; } } @keyframes progOut { to { opacity: 0; } }
+  .lay { position: absolute; inset: 70px 24px 50px; display: grid; grid-template-columns: 360px 1fr 300px; gap: 14px; }
+  .lay.sk-l { animation: out 260ms var(--ease) 1750ms both; }
+  .lay.real > * { animation: rise 420ms var(--ease) both; }
+</style></head>
+<body>
+<!-- 1 画面の移り -->
+<section class="demo" id="page">
+  <header class="top"><div class="logo"><i></i>EXILEDESK</div><nav class="tabs"><div class="tab">ホーム</div><div class="tab on e">エミュレーター</div><div class="tab s">シミュレーター</div><div class="tab">デイリー</div><span class="tab-ink"></span></nav></header>
+  <div class="scr old"><div class="panel ph"></div><div class="panel ph"><div class="panel-h"><h2>カレンシー</h2></div></div><div class="panel ph"><div class="panel-h"><h2>工程</h2></div></div></div>
+  <div class="scr new"><div class="panel ph" style="animation-delay:1080ms;background-image:radial-gradient(circle,var(--line-2) 1px,transparent 1.2px);background-size:22px 22px"><div class="panel-h"><h2>ツリー</h2></div><div class="tb" style="left:340px;top:80px;width:180px"><div class="k">スタート</div><b>頑丈なハンマー</b></div><div class="tb" style="left:180px;top:220px;width:180px"><div class="k" style="color:var(--good)">当たりの箱</div><b>物理ダメージ %</b></div><div class="tb" style="left:500px;top:220px;width:180px"><div class="k" style="color:var(--bad)">外れの箱</div><b>狙いでない MOD</b></div></div>
+    <div style="display:grid;gap:14px;grid-template-rows:auto auto 1fr;animation:none"><div class="panel ph" style="height:110px;animation:rise 420ms var(--ease) 1140ms both"></div><div class="panel ph" style="height:150px;animation:rise 420ms var(--ease) 1200ms both"></div><div class="panel ph" style="animation:rise 420ms var(--ease) 1260ms both"></div></div></div>
+  <div class="cursor"></div>
+  <div class="cap"><b>画面の移り</b>下線が滑る → 前の画面は 180ms で上へ消え → 新しいパネルが 60ms ずつ遅れて下から出る。白く光らない・全部を読み直さない</div>
+</section>
+
+<!-- 2 打った時の手ごたえ -->
+<section class="demo" id="hit">
+  <div class="stage2">
+    <div class="panel icard"><div class="nm"><b>災いの打撃 頑丈なハンマー</b></div><div class="mods">
+      <div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージが 164% 増加する</span><span class="t">T1</span><span class="w"></span></div>
+      <div class="mrow del" style="--dl:2300ms"><div><div class="mod"><span class="pfx">S</span><span class="txt">命中力 +88</span><span class="t">T4</span><span class="w"></span></div></div></div>
+      <div class="mod"><span class="pfx">S</span><span class="txt">攻撃速度が 21% 増加する</span><span class="t">T1</span><span class="w"></span></div>
+      <div class="mrow add" style="--dl:820ms"><div><div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージ 18〜32 を追加する</span><span class="t">T2</span><span class="w"></span></div></div></div>
+      <div class="mrow add" style="--dl:2560ms"><div><div class="mod"><span class="pfx">S</span><span class="txt">クリティカルヒット率 +3.2%</span><span class="t">T2</span><span class="w"></span></div></div></div>
+    </div></div>
+    <div class="side2"><h3>カレンシーを打った時</h3><p>① 押した所から輪が広がる (260ms)</p><p>② カードが一瞬沈んで戻る (押した重さ)</p><p>③ 付いた行は緑が走って消える / 消えた行は線を引いて畳む</p><p>④ 当たりは数字が浮いて消える</p><p class="dim">音 (今の sfx) と同じ瞬間に合わせる</p></div>
+  </div>
+  <div class="ring" style="left:265px;top:245px;animation:ring 520ms var(--ease) 780ms both"></div>
+  <div class="ring" style="left:275px;top:251px;animation:ring 520ms var(--ease) 2260ms both"></div>
+  <div class="pop" style="left:540px;top:250px;animation:pop 1100ms var(--ease) 900ms both">T2 当たり</div>
+  <div class="orb held-orb" style="--h:48"></div><div class="cursor"></div>
+  <div class="cap"><b>打った時の手ごたえ</b>高貴なオーブ → カオスオーブ。動きは 0.3 秒以内で、連打しても次の手を待たせない</div>
+</section>
+
+<!-- 3 MOD の行 -->
+<section class="demo" id="mod">
+  <div class="panel icard"><div class="nm"><b>MOD の行が付く・消える</b></div><div class="mods">
+    <div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージが 164% 増加する</span><span class="t">T1</span><span class="w">100</span></div>
+    <div class="mrow add" style="--dl:500ms"><div><div class="mod"><span class="pfx">P</span><span class="txt">物理ダメージ 18〜32 を追加する</span><span class="t">T2</span><span class="w">250</span></div></div></div>
+    <div class="mrow del" style="--dl:1700ms"><div><div class="mod"><span class="pfx">S</span><span class="txt">命中力 +88</span><span class="t">T4</span><span class="w">1000</span></div></div></div>
+    <div class="mod"><span class="pfx">S</span><span class="txt">攻撃速度が 21% 増加する</span><span class="t">T1</span><span class="w">100</span></div>
+    <div class="mrow add" style="--dl:2300ms"><div><div class="mod"><span class="pfx">S</span><span class="txt">火耐性 +42%</span><span class="t">T1</span><span class="w">400</span></div></div></div>
+  </div></div>
+  <div class="cap"><b>MOD の行</b>付く = 高さが開き、字が左から出て、緑が 0.9 秒で引く。消える = 赤い線を引き、薄くして畳む。ほかの行はガタッと飛ばずに滑って詰める</div>
+</section>
+
+<!-- 4 ツリー -->
+<section class="demo" id="tree">
+  <svg><path class="e" id="p1" d="M600 97 L600 154" style="stroke-width:6;animation-delay:500ms"/><path class="e" id="p2" d="M600 186 C600 230 380 230 380 270" style="stroke-width:3;animation-delay:900ms"/><path class="e" id="p3" d="M600 186 C600 230 820 230 820 270" style="stroke-width:4.5;animation-delay:900ms"/><path class="e" d="M380 388 L380 430" style="stroke-width:3;animation-delay:1700ms"/></svg>
+  <div class="tb" style="left:500px;top:40px"><div class="k">スタート</div><b>頑丈なハンマー</b></div>
+  <div class="hchip" style="left:600px;top:156px;animation-delay:300ms"><div class="orb" style="--h:48"></div>高貴なオーブ</div>
+  <div class="tb hit grow" style="left:280px;top:272px;animation-delay:1150ms"><div class="k">当たりの箱 · 38 人</div><b>+ 物理ダメージ 追加</b></div>
+  <div class="tb junk grow" style="left:720px;top:272px;animation-delay:1230ms"><div class="k">外れの箱 · 62 人</div><b>狙いでない MOD</b></div>
+  <div class="hchip" style="left:380px;top:396px;animation-delay:1500ms;top:360px"><div class="orb" style="--h:40"></div>王者のオーブ</div>
+  <div class="tb grow" style="left:280px;top:432px;animation-delay:1950ms"><div class="k">打った後の箱</div><b>レア (MOD 3)</b></div>
+  <div class="dot" style="offset-path:path('M600 186 C600 230 380 230 380 270');animation-delay:2300ms"></div>
+  <div class="dot" style="offset-path:path('M600 186 C600 230 820 230 820 270');animation-delay:2400ms"></div>
+  <div class="dot" style="offset-path:path('M600 186 C600 230 820 230 820 270');animation-delay:2900ms"></div>
+  <div class="dot" style="offset-path:path('M380 388 L380 430');animation-delay:2700ms"></div>
+  <div class="panel sum"><div class="panel-h"><h2>100 人回した</h2></div><div class="panel-b"><b class="num" style="font-size:26px;color:var(--good)">41%</b> <span class="dim">完成</span></div></div>
+  <div class="cap"><b>ツリーの枝</b>手の札が弾んで出る → 線が親から子へ描かれる (太さ = 人の数) → 箱が上から降りて止まる → 回すと光の粒が人の流れを見せる</div>
+</section>
+
+<!-- 5 乗せた・押した -->
+<section class="demo" id="hover">
+  <button class="btn pri hv b1" style="height:40px;padding:0 20px">100 人回す ▶<span class="rip"></span></button>
+  <div class="panel hv c1"><h3 style="font-size:16px">シミュレーター</h3><p class="muted" style="margin:6px 0 0;font-size:13px">乗せるとカードが 4px 浮き、縁が差し色に</p></div>
+  <div class="cur hv cur1"><div class="orb" style="--h:48"></div><span>高貴なオーブ</span><small>1.00 高貴</small></div>
+  <div class="panel hv tip1"><b>高貴なオーブ</b><div class="muted">レアアイテムを 1 個の新しいランダムなモッドで強化する。</div></div>
+  <div class="cursor"></div>
+  <div class="cap"><b>乗せた・押した</b>押すと 0.96 に沈み、押した所から波。説明は 160ms で下から。カーソルを置いただけで画面が跳ねない</div>
+</section>
+
+<!-- 6 読み込み中 -->
+<section class="demo" id="load">
+  <div class="prog"></div>
+  <div class="lay sk-l"><div style="display:grid;gap:10px;align-content:start"><div class="sk" style="height:180px"></div><div class="sk" style="height:18px;width:80%"></div><div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:18px;width:70%"></div></div>
+    <div class="sk" style="border-radius:var(--r-lg)"></div><div style="display:grid;gap:10px;align-content:start"><div class="sk" style="height:28px"></div><div class="sk" style="height:28px"></div><div class="sk" style="height:28px"></div></div></div>
+  <div class="lay real"><div class="panel" style="animation-delay:1900ms"><div class="panel-h"><h2>アイテム</h2></div></div><div class="panel" style="animation-delay:1960ms"><div class="panel-h"><h2>カレンシー</h2></div></div><div class="panel" style="animation-delay:2020ms"><div class="panel-h"><h2>工程</h2></div></div></div>
+  <div class="cap"><b>読み込み中</b>上の細い線 + 形だけの骨組みが光る → 中身は骨組みと同じ場所に出る (ずれない)。くるくる回る輪は使わない</div>
+</section>
+<script>
+  const d = new URLSearchParams(location.search).get("d") || "hit";
+  document.getElementById(d).classList.add("on");
+  document.querySelectorAll(".demo:not(.on)").forEach((e) => e.remove());
+</script>
+</body></html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>一新の案 — 土台と部品</title>
+<script src="kit.js"></script><link rel="stylesheet" href="kit.css">
+<style>
+  .wrap { padding: 26px 34px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .ttl { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 16px; }
+  .ttl h1 { font-size: 30px; } .ttl p { margin: 0; color: var(--tx-2); }
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sw div { height: 62px; border-radius: var(--r); border: 1px solid var(--line-2); padding: 6px 8px; font: 10.5px var(--f-num); color: var(--tx-2); display: flex; flex-direction: column; justify-content: flex-end; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .lab { font-size: 11px; letter-spacing: .1em; color: var(--tx-3); margin: 14px 0 8px; font-weight: 700; }
+  .type p { margin: 4px 0; }
+</style></head>
+<body>
+<header class="top"><div class="logo"><i></i>EXILEDESK</div>
+  <nav class="tabs"><div class="tab on">エミュレーター</div><div class="tab">シミュレーター</div><div class="tab">デイリー</div><div class="tab">記事</div><span class="tab-ink"></span></nav>
+  <div class="sp"></div><span class="field" style="width:240px"><span class="dim">検索</span><span class="sp" style="flex:1"></span><span class="kbd">Ctrl K</span></span>
+  <div class="seg"><b class="on">日本語</b><b>EN</b></div><button class="btn sm">要望・バグ</button></header>
+<main class="wrap">
+  <div class="ttl"><h1 id="nm">A 案 黒曜</h1><p id="ds"></p></div>
+
+  <section class="panel"><div class="panel-h">色</div><div class="panel-b">
+    <div class="sw">
+      <div style="background:var(--bg)">bg</div><div style="background:var(--s1)">s1 パネル</div><div style="background:var(--s2)">s2 段</div><div style="background:var(--s3)">s3 乗せる</div>
+      <div style="background:var(--ac);color:var(--ac-ink)">差し色</div><div style="background:var(--ac-soft)">差し色 弱</div><div style="background:var(--s1);color:var(--tx)">字 tx</div><div style="background:var(--s1);color:var(--tx-2)">弱い字</div>
+      <div style="background:var(--s1);color:var(--magic)">マジック</div><div style="background:var(--s1);color:var(--rare)">レア</div><div style="background:var(--s1);color:var(--good)">当たり</div><div style="background:var(--s1);color:var(--bad)">外れ</div>
+    </div></div></section>
+
+  <section class="panel type"><div class="panel-h">字</div><div class="panel-b">
+    <h1 style="font-size:28px">見出し 28 クラフト</h1>
+    <h2 style="font-size:18px;margin-top:6px">小見出し 18 カレンシー</h2>
+    <p>本文 14 — 狙いの MOD が付くまで高貴なオーブを打つ。</p>
+    <p class="muted">弱い字 13 — 確率は 1 手ごとに出す。</p>
+    <p class="num" style="font-size:22px;color:var(--ac)">12.48% <span class="dim" style="font-size:13px">× 3,214 手</span></p>
+    <div class="lab">余白 4 の倍 / 角 <span id="rr"></span></div>
+    <div class="row"><span class="chip">4</span><span class="chip">8</span><span class="chip">12</span><span class="chip">16</span><span class="chip">24</span><span class="chip">32</span></div>
+  </div></section>
+
+  <section class="panel"><div class="panel-h">ボタン・札</div><div class="panel-b">
+    <div class="row"><button class="btn pri">シミュレーターへ</button><button class="btn">1 手戻す</button><button class="btn ghost">白に戻す</button></div>
+    <div class="row"><button class="btn sm">最小</button><button class="btn sm">最大</button><div class="seg"><b>ノーマル</b><b>マジック</b><b class="on">レア</b></div></div>
+    <div class="row"><span class="chip ac">T1</span><span class="chip good">当たり 12.4%</span><span class="chip bad">外れ</span><span class="chip">プレフィックス</span><span class="chip">β</span></div>
+    <div class="lab">進み</div><div class="bar"><i style="width:62%"></i></div>
+  </div></section>
+
+  <section class="panel" style="grid-column: span 2"><div class="panel-h"><h2>表</h2><span class="sp" style="flex:1"></span><div class="seg"><b class="on">プレフィックス</b><b>サフィックス</b></div></div>
+    <table class="tbl"><thead><tr><th>MOD</th><th>ティア</th><th class="r">重み</th><th class="r">確率</th><th style="width:160px"></th></tr></thead><tbody>
+      <tr><td>物理ダメージが #% 増加する</td><td><span class="chip ac">T1</span></td><td class="r num">100</td><td class="r num">4.21%</td><td><div class="bar"><i style="width:42%"></i></div></td></tr>
+      <tr><td>攻撃速度が #% 増加する</td><td><span class="chip">T2</span></td><td class="r num">250</td><td class="r num">10.53%</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
+      <tr><td>命中力 +#</td><td><span class="chip">T3</span></td><td class="r num">1000</td><td class="r num">8.02%</td><td><div class="bar"><i style="width:76%"></i></div></td></tr>
+    </tbody></table></section>
+
+  <section class="panel"><div class="panel-h">読み込み中</div><div class="panel-b">
+    <div class="sk" style="height:14px;width:70%;margin-bottom:10px"></div>
+    <div class="sk" style="height:14px;width:90%;margin-bottom:10px"></div>
+    <div class="sk" style="height:14px;width:55%;margin-bottom:18px"></div>
+    <div class="row"><div class="sk" style="width:40px;height:40px;border-radius:50%"></div><div class="sk" style="width:40px;height:40px;border-radius:50%"></div><div class="sk" style="width:40px;height:40px;border-radius:50%"></div></div>
+  </div></section>
+</main>
+<script>
+  const b = document.documentElement.dataset.theme === "b";
+  nm.textContent = b ? "B 案 夜の鍛冶場" : "A 案 黒曜";
+  ds.textContent = b ? "温かい黒・すりガラス・丸い角 10px・明朝の見出し・光る縁。ゲームの起動画面の顔" : "冷たい黒・細い線・角 4px・Inter の見出し・影は控えめ。道具の顔 (密に並べる)";
+  rr.textContent = b ? "10 / 14" : "4 / 6";
+</script>
+</body></html>
