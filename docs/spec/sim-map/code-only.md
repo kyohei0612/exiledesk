@@ -149,7 +149,7 @@
 - S-70c → run C8・run C9 (6 か所)
 - S-02 → start B1・start B2・start B3・start B4・start B5・start B6 (6 か所)
 - S-94k3 → view B1・view B2・view B3・view B4・view B5・view B9・view B10 (6 か所)
-- S-94n → view B6・view B8 (6 か所)
+- S-94n → view B5・view B6・view B8 (6 か所)
 - S-105 → recipe C2・recipe E1・recipe E2・recipe E3・recipe E19 (6 か所)
 - S-35 → hand F3・hand F5・hand F6・hand F6b (5 か所)
 - S-23 → hand C4・hand C5 (5 か所)
