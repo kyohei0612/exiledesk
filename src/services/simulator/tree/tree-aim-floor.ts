@@ -8,7 +8,7 @@
  * (スイッチ aimFloorVeil、11-19 オーナー「狙いMODのティア下限で出すルールを冒涜に適応」) 冒涜で付いた狙いもそろえ、置き石 (hand F14) は道の上の置き石の札の段で出す (削減があっても)。
  * 見本の見た目と下の手の数え上げの元だけで、100 人回し (本当の乱数) は frames を読まない
  */
-import { familiesOf, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { familiesOf, isAnyLevelMod, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTarget, isInfiniteEssence } from "../../craft-stage/apply-essence";
 import { subtree, type Aim, type TreeDoc } from "./tree-model";
 import { aimTargetOf } from "./tree-ele-any";
@@ -63,8 +63,9 @@ export function aimFloorItem(data: PatchData, doc: TreeDoc, o: string, from: Sta
     const g = st ?? goals.find((a) => a.modId === m.modId);
     if (!md || !g || isCraftedSource(md.source) || (!st && familiesOf(md).some((f) => sens.fams.has(f)))) return m;
     const lo = aimTargetOf(data, g).minTierIndex;
-    let at = -1;
-    for (let i = Math.max(0, lo); i < m.tierIndex; i++) if ((md.tiers[i]?.ilvl ?? Infinity) <= item.itemLevel) { at = i; break; }
+    // 冒涜専用 MOD はアイテムレベルを見ない (E-11b の例外。噛み切られた骨は Lv 64 以下にだけ打て冒涜専用の段は全部 65 なので、品にある冒涜専用は見ない側)
+    let at = -1; const anyLv = isAnyLevelMod(md, item.cls);
+    for (let i = Math.max(0, lo); i < m.tierIndex; i++) if (anyLv || (md.tiers[i]?.ilvl ?? Infinity) <= item.itemLevel) { at = i; break; }
     if (at < 0) return m;
     changed = true;
     const nm = makeStageMod(md, m.side, at, () => 0);

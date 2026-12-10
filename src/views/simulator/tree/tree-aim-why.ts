@@ -3,7 +3,7 @@
  * ホバーしたら付けれない理由を箇条書きで」、AR0Mgff7)。付けられるかの答えは画面と同じ hitChoicesOf (呼ぶ側)。ここは付けられない物の訳だけを、
  * エンジンの答え (modListFor の付け方・同じ系統 / タグ・ルーン、limitOf の枠、MOD の段のレベル、heldOdds のお告げ無しの答え) と箱の見本から並べる。決まりは自前で持たない
  */
-import { limitOf, modListFor, tierIndexOf, groupLabelOf, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { isAnyLevelMod, limitOf, modListFor, tierIndexOf, groupLabelOf, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { aimHeldOn, reachableAims } from "../../../services/simulator/tree/tree-aim";
 import { aimKey, type Aim, type Hand } from "../../../services/simulator/tree/tree-model";
 import { engineOmens } from "../../../services/simulator/tree/tree-hands";
@@ -34,9 +34,9 @@ export function aimWhyNot(data: PatchData, item: StageItem, a: Aim, hand: { key:
     const n = (row.side === "prefix" ? item.prefixes : item.suffixes).length, max = limitOf(item, row.side);
     if (n >= max) out.push(row.side === "prefix" ? tr(`プレフィックスの枠が埋まっている (${n}/${max})`, `Prefix slots are full (${n}/${max})`) : tr(`サフィックスの枠が埋まっている (${n}/${max})`, `Suffix slots are full (${n}/${max})`));
   }
-  // 狙いの段以上で一番低い MOD レベル (段の添字は大きいほど上の段)
+  // 狙いの段以上で一番低い MOD レベル (段の添字は大きいほど上の段)。冒涜専用 MOD はアイテムレベルを見ない (E-11b の例外)、噛み切られた骨の手だけは見る
   const mod = data.mods.get(a.modId), lo = tierIndexOf(data, a.modId, a.tier);
-  const need = mod ? Math.min(...mod.tiers.filter((_, i) => i >= lo).map((x) => x.ilvl)) : 0;
+  const need = mod && (hand.key === "desecrate_gnawed" || !isAnyLevelMod(mod, item.cls)) ? Math.min(...mod.tiers.filter((_, i) => i >= lo).map((x) => x.ilvl)) : 0;
   if (Number.isFinite(need) && need > item.itemLevel) out.push(tr(`アイテムレベルが足りない (T${a.tier} 以上は Lv ${need} から、今は ${item.itemLevel})`, `Item level too low (T${a.tier}+ needs ${need}, now ${item.itemLevel})`));
   // お告げを外せば付く = お告げで側が決まっていて、この MOD の側には付かない
   if (!out.length && hand.omens.length && reachableAims(data, [item], hand.key, [], [a], { sameText: true })?.length) out.push(tr("掛けたお告げで、この MOD の側には付かない", "The chosen omen keeps this mod's side from rolling"));

@@ -428,8 +428,8 @@ function fitLevelOf(d: TreeDoc): number | null {
   const data = s.data.value;
   if (!data) return null;
   const aims: Aim[] = [...Object.values(d.boxes).flatMap((b) => (b.out === "hit" && b.aim ? [b.aim] : [])), ...startOf(d).mods, ...(d.memoAims ?? [])];
-  // (S-01d ①) 選んだ段でなく MOD ごとの一番上の段 (T1) で数える = T3 以上の狙いでも T2・T1 が付くレベル
-  return minIlvlFor(data, aims.map((a) => ({ modId: a.modId, tier: 1 })));
+  // (S-01d ①) 選んだ段でなく MOD ごとの一番上の段 (T1) で数える = T3 以上の狙いでも T2・T1 が付くレベル。冒涜専用 MOD は数えない (E-11b の例外、部位の cls で見分ける)
+  return minIlvlFor(data, aims.map((a) => ({ modId: a.modId, tier: 1 })), freshItem(data, d.base, d.itemLevel, "rare").cls);
 }
 const fitIlvl = computed<number | null>(() => fitLevelOf(doc.value));
 /** 組み替えの中で適正のレベルを合わせる (S-01c。edit が整理の前に呼ぶ)。合わせた知らせは下の watch と同じ */

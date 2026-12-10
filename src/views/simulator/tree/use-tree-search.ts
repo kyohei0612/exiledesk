@@ -7,7 +7,7 @@
  */
 import { computed, ref } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
-import { minIlvlFor, tierIndexOf } from "../../../services/craft-stage/engine";
+import { freshItem, minIlvlFor, tierIndexOf } from "../../../services/craft-stage/engine";
 import { noWhiteBase } from "./tree-names";
 import { tradeFiltersFor } from "../../../services/htc/buy-or-craft";
 import { buildSpecQuery } from "../../../services/trade2/query/spec";
@@ -30,7 +30,7 @@ export function useTreeSearch() {
   const frac = computed(() => {
     const d = s.data.value;
     const marks = d ? fractureMarks(t.doc.value).filter((m) => d.mods.get(m.modId)) : [];
-    return d && marks.length ? { d, mods: marks.map((m) => ({ modId: m.modId, minTierIndex: tierIndexOf(d, m.modId, m.tier) })), ilvl: minIlvlFor(d, marks) ?? 0 } : null;
+    return d && marks.length ? { d, mods: marks.map((m) => ({ modId: m.modId, minTierIndex: tierIndexOf(d, m.modId, m.tier) })), ilvl: minIlvlFor(d, marks, freshItem(d, t.doc.value.base, t.doc.value.itemLevel, "rare").cls) ?? 0 } : null;
   });
   const ilvlMin = computed(() => Math.min(Math.max(1, frac.value?.ilvl ?? 0), t.doc.value.itemLevel));
   /** ✦ の MOD ごとの条件 (kind: 普通 explicit / 固定済み fractured)。条件にできない ✦ が 1 つでもあれば null (抜けた検索を開かない) */
