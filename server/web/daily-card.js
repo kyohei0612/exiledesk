@@ -2,7 +2,7 @@
 // 置き場・短い id・キャッシュは og-card.js の運試しのカードと同じ (/s/<id>・/og/<id>.png・POST /s/new)。中身の並び PACK の kd = "daily" の時だけここで作る。
 // 見た目はオーナー 11-11 の選び (「３で真ん中かな」「見た目おｋ」): 決まりは設計図 D-38、見本の並びと経緯は history/daily.md の D-38
 // 中身: l=ja|en, b=ベースの英語名, bn=ベースの表示名, a=ベースの絵のファイル名, c=完成 1 個あたりの費用 (完成 0 は —。sc=1 の時は順位のスコアで神を付けない数),
-//       dy=お題の id (d2026-11-11), rt=完成率, pl=その時の順位 (完成 0 は無し), pe=挑戦した人数, sk=シェアした人の皮 (D-60 の id), sc=1 なら c はスコア (2026-11-28)。木 (レシピ) は入れない
+//       dy=お題の id (d2026-11-11), rt=完成率, pl=その時の順位 (完成 0 は無し), pe=挑戦した人数, sk=シェアした人の皮 (D-60 の id), sc=1 なら c はスコア (2026-11-28), cs=e なら初心者コース (札を出す、D-38)。木 (レシピ) は入れない
 import { ImageResponse } from "workers-og";
 import { dataUrl, esc, font, pngSize } from "./og-card.js";
 // 皮の数字 (src/views/daily/skin/skin.ts の SKINS の写し。scripts/build-og-skin-art.py がカードの飾りの絵と一緒に書く)
@@ -32,6 +32,7 @@ export function readDaily(get) {
     entered: num(get("pe"), 100000) ?? 0,
     skin: Object.hasOwn(SKINS, get("sk") ?? "") ? get("sk") : null,
     score: get("sc") === "1",
+    easy: get("cs") === "e",
   };
 }
 
@@ -90,6 +91,8 @@ export async function dailyCardImage(url, env, c) {
   ]);
   const day = dayText(c);
   const head = T(c, "デイリークラフトチャレンジ", "Daily Craft Challenge");
+  // 初心者コースの札 (D-38 の cs = e、画面の札 D-39d と同じ言葉。ハードは出さない)
+  const easyTag = c.easy ? T(c, "初心者コース", "Beginner") : "";
   const plate = T(c, `${day} のお題`, `Challenge ${day}`);
   const placeBig = c.place ? T(c, String(c.place), `#${c.place}`) : T(c, "順位なし", "Unranked");
   const placeUnit = c.place ? T(c, "位", "") : "";
@@ -97,7 +100,7 @@ export async function dailyCardImage(url, env, c) {
   const placeTail = c.place ? T(c, `/ ${c.entered} 人`, `of ${c.entered}`) : c.rate === 0 ? T(c, "(完成 0)", "(nothing finished)") : "";
   const costLabel = c.score ? T(c, "スコア", "Score") : T(c, "完成 1 個あたり", "Cost per item"), rateLabel = T(c, "完成率", "Finished");
   const antiqueText = [c.baseName, placeBig, placeUnit, plate, c.cost, `${c.rate}%`, "0123456789#/%.—"].join("");
-  const plainText = ["ExileDesk", head, placeTail, costLabel, rateLabel, "exiledesk.com0123456789/"].join("");
+  const plainText = ["ExileDesk", head, easyTag, placeTail, costLabel, rateLabel, "exiledesk.com0123456789/"].join("");
   const [antique, bold, regular] = await Promise.all([font(antiqueText, 0, "Zen+Antique"), font(plainText, 800), font(plainText, 500)]);
   const cinzel = await font("EXILEDESK", 600, "Cinzel").catch(() => null);
   const top = c.place === 1;
@@ -140,7 +143,10 @@ export async function dailyCardImage(url, env, c) {
       <span style="font-family:${cinzel ? "Cinzel" : "Noto Sans JP"};font-size:24px;font-weight:600;letter-spacing:3px;${gold}">EXILEDESK</span>
     </div>
     <span style="font-family:'Zen Antique';font-size:${namePx}px;white-space:nowrap;color:#f3e3b5;line-height:1.25;margin-top:4px">${esc(c.baseName)}</span>
-    <span style="font-size:19px;font-weight:500;color:#a99d86">${esc(head)}</span>
+    <div style="display:flex;align-items:center">
+      <span style="font-size:19px;font-weight:500;color:#a99d86">${esc(head)}</span>
+      ${easyTag ? `<span style="display:flex;margin-left:10px;padding:2px 10px;border:1px solid #8a6a3a;background:rgba(20,14,8,0.7);font-size:16px;font-weight:800;color:#e8c886">${esc(easyTag)}</span>` : ""}
+    </div>
   </div>
   ${plaque ? `<img src="${plaque}" width="520" height="129" style="position:absolute;left:636px;top:34px" />` : ""}
   <div style="display:flex;position:absolute;left:776px;top:108px;width:240px;height:38px;align-items:center;justify-content:center;font-family:'Zen Antique';font-size:24px;color:#2b1a06">${esc(plate)}</div>

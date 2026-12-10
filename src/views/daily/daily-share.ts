@@ -3,6 +3,7 @@
  * 仕組みはエミュの運試しのシェア (M-65、use-spam-share.ts) と同じ: 中身を縮めて短い id にし、押した時に POST /s/new で置いて /s/<id> の X のカード。
  * 中身の並びは server/web/og-card.js の PACK と同じ (先頭 15 個は運試しの物で空け、16 番目から kd = "daily"・dy = お題の id・rt = 完成率・pl = 順位・pe = 「/ N 人」の N (placeOf、順位の表に載った人数。スイッチ dailyShareRanked が閉じている間は挑戦した人数)・21 番目 sk = その時の皮の id、無ければ null = 元の真鍮の色・
  * 23 番目 sc = 1 なら 10 番目 c は順位のスコア (D-02b の scoreOf、神を付けない数) でカードの札は「スコア」。sc の無いシェアは c = 完成 1 個あたりの費用 (「○ 神」)。スイッチ dailyShareScore、D-38)。
+ * 24 番目 cs = "e" なら初心者コースの挑戦 (カードに「初心者コース」の札。順位と N はそのコースの表 = placeOf の course)。ハードは null。
  * カードの絵は server/web/daily-card.js、カードを押した先はその日のお題のページ。木 (レシピ) は入れない
  */
 import { tr, isEn } from "../../i18n/lang";
@@ -51,6 +52,8 @@ export async function dailyShare(id: string, cost: number | null, rate: number, 
   const code = await packCard([
     en ? "en" : "ja", t.base, name, null, null, baseArtFile(t.base), null, null, null, costText, null, null, null, null, null,
     "daily", id, rate, place, entered, skin, null, score ? 1 : null,
+    // 24 番目 cs = コース (初心者の時だけ "e"、カードに「初心者コース」の札 = D-38。22 番目は箱の bx で使っている)
+    course === "easy" ? "e" : null,
   ]);
   const url = `${shareOrigin()}/s/${await shortIdOf(code)}`;
   const day = id.replace(/^d\d{4}-/, "").replace("-", "/");

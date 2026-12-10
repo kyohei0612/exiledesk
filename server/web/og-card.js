@@ -28,7 +28,8 @@ const cut = (s, n) => { const t = String(s ?? "").slice(0, n); return t; };
 // 16〜21 番目 (kd = "daily"・dy = お題の id・rt = 完成率・pl = 順位・pe = 挑戦した人数・sk = シェアした人の皮) はデイリーの提出の後のシェア (D-38、2026-11-11)。カードは daily-card.js
 // 22 番目 (bx) は kd = "box" の時の中身 = デイリーのクラフト箱の投稿の品の絵 (daily.md D-20c、2026-11-12)。受け口が Discord の知らせに付ける絵で、シェアのページ (/s/) は無い。カードは box-card.js
 // 23 番目 (sc) はデイリーのシェアで 1 なら c が順位のスコア (神を付けない数)、カードの札は「スコア」(daily.md D-38、2026-11-28 オーナー「神のオーブでいくらかネタバレしちゃうと実力発揮しないからスコアでおｋ」)。無ければ c は完成 1 個あたりの費用
-const PACK = ["l", "b", "bn", "m", "n", "a", "r", "md", "u", "c", null, "h", "o", "p", "q", "kd", "dy", "rt", "pl", "pe", "sk", "bx", "sc"];
+// 24 番目 (cs) はデイリーのシェアのコース。"e" = 初心者コース、カードに「初心者コース」の札 (daily.md D-38)。無ければハード
+const PACK = ["l", "b", "bn", "m", "n", "a", "r", "md", "u", "c", null, "h", "o", "p", "q", "kd", "dy", "rt", "pl", "pe", "sk", "bx", "sc", "cs"];
 export async function unpack(code) {
   const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
   const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));

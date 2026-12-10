@@ -94,11 +94,11 @@
 | D-37m2 | 印 | src/styles/goal-card-full.css:<style>・src/views/daily/daily-play.css:<style> |
 | D-37m3 | 印 | src/views/daily/daily-play.css:<style> |
 | D-37n | 印 | src/views/daily/daily-skin.css:<style>・src/web/visual-scene-table.ts:VG_SCENES |
-| D-38 | 印 | server/web/daily-card.js:(頭)・server/web/og-card.js:PACK・src/views/daily/DailyHero.vue:share・src/views/daily/DailyPage.vue:skin・src/views/daily/daily-share.ts:(頭) ほか 3 |
+| D-38 | 印 | server/web/daily-card.js:(頭)・server/web/daily-card.js:easyTag・server/web/og-card.js:PACK・src/views/daily/DailyHero.vue:share・src/views/daily/DailyPage.vue:skin ほか 5 |
 | D-39 | 印 | scripts/_daily-roll-entry.ts:TryRow・scripts/_daily-roll-entry.ts:RollInput・server/live/src/daily/api.ts:TryRow・server/live/src/daily/api.ts:hasEasy・server/live/src/daily/api.ts:tryOut ほか 8 |
 | D-39b | 印 | scripts/_daily-roll-entry.ts:withEasy・scripts/_daily-roll-entry.ts:easyCard・server/live/src/daily/api.ts:TopicRow・server/live/src/daily/api.ts:easyTo・server/live/src/daily/roll.ts:rollPost ほか 9 |
 | D-39c | 印 | src/views/daily/DailyCourseAsk.vue:last・src/views/daily/DailyCourseAsk.vue:notes・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:start ほか 4 |
-| D-39d | 印 | src/views/daily/DailyHero.vue:easyTry・src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:(頭)・src/views/daily/daily-course.ts:lastCourse・src/views/daily/daily-skin.css:<style> |
+| D-39d | 印 | server/web/daily-card.js:easyTag・src/views/daily/DailyHero.vue:easyTry・src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:(頭)・src/views/daily/daily-course.ts:lastCourse ほか 1 |
 | D-39e | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/easy.ts:twoCols・server/live/src/daily/time.ts:HARD_LIMIT_MS ほか 18 |
 | D-39f | 印 | scripts/daily-reset-one.mjs:(頭)・server/live/src/daily/api.ts:twoOn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailyMine・server/live/src/daily/api.ts:dailyGiveup ほか 27 |
 | D-39g | 表 | COURSE_MARKS (表) |
