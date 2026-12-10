@@ -17,7 +17,7 @@
 | R-04 | 口 | — |
 | R-05 | 口 | — |
 | R-06 | 印 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:tscCmd・scripts/admin/release-steps.mjs:own・scripts/bump-version.mjs:(頭)・scripts/pre-deploy-guard.mjs:(頭) |
-| R-06b | 印 | scripts/admin/release-steps.mjs:stageItems・scripts/admin/release-steps.mjs:own・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:run・scripts/tree-checks.mjs:(頭) ほか 7 |
+| R-06b | 印 | scripts/admin/release-steps.mjs:stageItems・scripts/admin/release-steps.mjs:own・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:run・scripts/tree-checks.mjs:(頭) ほか 8 |
 | R-06c | 印 | scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:PICK・scripts/recipe-guards.mjs:ONE・scripts/recipe-pick.mjs:(頭)・scripts/tree-checks.mjs:(頭) ほか 12 |
 | R-06d | 印 | scripts/pre-deploy-guard.mjs:common・scripts/pre-deploy-table.mjs:COMPARES・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:PICK・scripts/recipe-guards.mjs:ONE ほか 8 |
 | R-06e | 印 | scripts/admin/release-steps.mjs:stageItems・scripts/pre-deploy-scope.mjs:(頭)・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:PICK・scripts/recipe-guards.mjs:ONE ほか 6 |

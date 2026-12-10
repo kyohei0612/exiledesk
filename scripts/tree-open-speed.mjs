@@ -68,6 +68,15 @@ function report(x, note = "") {
 
 const rows = measure(TREES.map(([f]) => f));
 for (const x of rows) report(x);
+/**
+ * 木の元の箱の数 (置いた時に組めた数)。今の版で 8 割を切った木は線が軽い木を測っている (12-10 監査 A5: 1.0 の決まりで古い手が通らず、ブリーチの指輪 73 箱・アビス 3 箱)。
+ * 今は知らせだけ (止めない。オーナー 12-10 おけ、ブラック 268)。1.0 の poe2db の値が出た後に重い見本の木を作り直し、止める形に切り替える (R-06b)
+ */
+const BOXES_WANT = new Map([["breach-ring.txt", 181], ["abyss-532.txt", 532], ["veil-named.txt", 122], ["mask-540.txt", 540], ["heavy-s0h.txt", 555], ["small-c1fcd7c5.txt", 33]]);
+for (const x of rows) {
+  const want = BOXES_WANT.get(x.name);
+  if (want && x.boxes < want * 0.8) say(`知らせ (止めない): ${label.get(x.name)}が ${x.boxes} 箱しか組めない (元は ${want} 箱、8 割を切った)。線は軽い木を測っている。重い見本の木の作り直し待ち (R-06b)`);
+}
 const bad = rows.filter((x) => x.copySame === false).map((x) => `${label.get(x.name)}: 写しで開いた木の箱・配置・例が組み直しと違う`);
 let head = rows.find((x) => x.name === HEAD_FILE);
 if (!head) stop(`${HEAD_NAME}の数が無い`);
