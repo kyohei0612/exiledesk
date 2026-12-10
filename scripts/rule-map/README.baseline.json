@@ -16,7 +16,13 @@
     "tests/step-outcomes-all/sweep.ts": 1
   },
   "paperOnly": [
+    "G-02",
+    "G-03",
+    "G-04",
+    "G-05",
+    "G-07",
     "G-07b",
+    "G-08",
     "G-21",
     "G-22b",
     "G-22c",

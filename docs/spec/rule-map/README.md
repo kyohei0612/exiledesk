@@ -5,21 +5,21 @@
 
 ## 数え
 
-- 紙の行 63 (印 63・口 0・表 0)。印のある行 48・**紙だけ (印なのにコードの印が無い) 15**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
+- 紙の行 63 (印 63・口 0・表 0)。印のある行 42・**紙だけ (印なのにコードの印が無い) 21**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
 
 ## 行
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| G-01 | 印 | scripts/rule-paper-touch.mjs:CODE・scripts/rule-paper-touch.mjs:simG・scripts/sim-dict-count.mjs:placed・src/services/simulator/tree/tree-box-table.ts:HAND_OUTS・src/services/simulator/tree/tree-check.ts:BLOCKS ほか 7 |
-| G-02 | 印 | src/services/simulator/tree/tree-judge.ts:lvFits・src/services/simulator/tree/tree-recipe-v1.ts:withoutAutoRunes・src/services/simulator/tree/tree-veil.ts:stoneAims |
-| G-03 | 印 | src/services/simulator/tree/tree-outcome.ts:eles |
-| G-04 | 印 | src/services/simulator/tree/tree-family-mark.ts:(頭)・src/services/simulator/tree/tree-no-sample.ts:(頭) |
-| G-05 | 印 | src/services/simulator/tree/tree-model.ts:hold |
+| G-01 | 印 | scripts/rule-paper-touch.mjs:CODE・scripts/rule-paper-touch.mjs:simG・scripts/sim-dict-count.mjs:placed |
+| G-02 | 印 | — |
+| G-03 | 印 | — |
+| G-04 | 印 | — |
+| G-05 | 印 | — |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
-| G-07 | 印 | src/services/simulator/tree/tree-judge-keys.ts:FAIL_OUTS |
+| G-07 | 印 | — |
 | G-07b | 印 | — |
-| G-08 | 印 | src/services/simulator/tree/tree-frame-check.ts:w・src/services/simulator/tree/tree-out-words.ts:blockedWords・src/services/simulator/tree/tree-run.ts:w・src/views/simulator/tree/tree-names.ts:OUT_LOOK・src/views/simulator/tree/tree-names.ts:title ほか 1 |
+| G-08 | 印 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |
 | G-21 | 印 | — |
 | G-22 | 印 | scripts/sim-watch/branch/sweep.ts:(頭)・tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
@@ -77,7 +77,7 @@
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-G-07b・G-21・G-22b・G-22c・G-23・G-23b・G-24・G-25・G-26e・G-28・G-39・G-43・G-47・G-49・G-50
+G-02・G-03・G-04・G-05・G-07・G-07b・G-08・G-21・G-22b・G-22c・G-23・G-23b・G-24・G-25・G-26e・G-28・G-39・G-43・G-47・G-49・G-50
 
 ## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 25
 
