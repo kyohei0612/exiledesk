@@ -5,3 +5,4 @@
 - 落ちない訳: 今のテスト本体は「1.0 (E-73): 古代の軽蔑の MOD だけフラクチャー扱い」の 2 本だけ。錬金 + 高貴でプレ 2 個のサファイア / 時を失ったサファイアを作り、軽蔑を打つだけで、クリ率・毒の MOD を使わない。
 - 残っている物: 動画の流れを回す `jpFlow` (JewelAttackCriticalChance・JewelAttackCriticalDamage を使う) と `enFlow` (JewelCriticalChance・JewelCriticalDamage を使う) は 12-09 に流れのテストを消した後、どこからも呼ばれない関数として残っている。1.0 ではこの MOD が置き場に無いので、呼べば土台が作れず回り続ける。今は害が無いので触っていない (消すかはエミュ部長の次の片付けで)。
 - 確かめた物: テストを回しただけ (見張り・外の正解・画面は無し)。
+- 追記 (同日、ブラックの頼み・G-55): 呼び元が定義の 2 行だけなのを grep で確かめ、`jpFlow`・`enFlow` と、それだけが使っていた `runner`・`Run`・`revealOffers`・`overLimit` の import を消した (166 → 42 行)。テスト 2 本通る・型 0 件。
