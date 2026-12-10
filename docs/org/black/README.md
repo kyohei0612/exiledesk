@@ -24,11 +24,12 @@
 | 解析君 | 確率・期待値・重み・動的計画法、打ち方の比べ (N 人回す)、計算とエンジンの突き合わせ | scripts/analysis/・build-poe2db-*・audit-poe2db*・build-*-weights*・build-corruption-mods・craft-stage-run・check-htc-odds-vs-coe、tests/golden・held-odds-parity (auto/ は 11-12 に消えた) | 「〜を回して」「どの打ち方が安い?」「何神かかる?」「確率は合ってる?」 | 常駐しない (使う時だけ立てる、11-01) | math/README.md |
 | サーバー管理人 (分析も兼任、旧 分析君) | サーバー (server/・出しの台本・ビルドの設定 vite.web.config・robots.txt・検索向けのページの台本・preview-prod (10-25 ジンから)・Cloudflare の使用量の見張り)、Discord・要望・バグの受けと再現・日報・分析の記録、要望の返事 | server/ (sim.ts・daily/ 以外)、tests/live-worker*・log-sender*、scripts/pull-logs・analyze-logs | 「要望が来た」「バグ」「記録・訪問者」「返事を置いて」「サーバー・Discord・相場の取得」 | 常駐しない (使う時だけ立てる、11-01) | analytics/README.md |
 | 動画編集長 | YouTube「チョコバナナ」の台本・撮影・合成・投稿の準備 | video/ | 「動画」「台本」「撮影」「サムネ」 | 常駐しない (使う時だけ立てる、11-01) | video/README.md |
-| 記事編集長 | ブログの記事の仕上げ: 流れ・見出し・まとめ / 注意 / ヒントの箱・SVG の図・スクリーンショット・OGP の絵・キャラの吹き出し、日英、SEO の手引きの守り (数字と出どころは解析君、入れ物はジン部長) | docs/org/blog/、記事の元 src/data/blog/*.md・img/ (README.md はジン部長) | 「記事」「ブログ」「読み物」 | 常駐しない (使う時だけ立てる、11-01) | blog/README.md |
+| 記事編集長 | ブログの記事の仕上げ: 流れ・見出し・まとめ / 注意 / ヒントの箱・SVG の図・スクリーンショット・OGP の絵・キャラの吹き出し、日英、SEO の手引きの守り (数字と出どころは解析君、入れ物は blog-md.ts が記事・ページを作る台本と src/data/blog/README.md がジン部長) | docs/org/blog/、記事の元 src/data/blog/*.md・img/ (README.md はジン部長) | 「記事」「ブログ」「読み物」 | 常駐しない (使う時だけ立てる、11-01) | blog/README.md |
 | リサーチ長 | 外の調べもの (YouTube の字幕・クラフト動画の要点・poe2db/CoE の大きな調べ・似たサイト・AI の進め方)、コードは触らない | docs/org/research/ | 「poe2db で確かめて」「この動画の要点」「よそはどうしてる?」 | 常駐しない (使う時だけ立てる、11-01) | research/README.md |
 | デイリー部長 | デイリークラフトチャレンジ (毎日のお題をシミュレーターで組んで平均の費用で競う別ページ) の画面とサーバー | src/views/daily/・docs/org/daily/・server/live/src/daily/・server/live/migrations/*_daily_*.sql | 「デイリー」「クラフトチャレンジ」「お題」 | 常駐しない (使う時だけ立てる、11-01) | daily/README.md |
 | スキン部長 | PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins)・データ (アプリの mtx を移す・poe2db で裏取り)・絵。アクセス回数を増やさない | docs/org/skins/・src/views/skins/ ほか (owners.txt) | 「スキン」「MTX」「コスメ」 | 常駐しない (使う時だけ立てる、11-01) | skins/README.md |
 | 最終チェック長 | 本番に上げる時の最後 (R-03 の ① 型チェック・版上げ・更新内容の日英・deploy:web・push・② 設計図の後片付け) | scripts/bump-version・build-changelog、src/data/changelog*.json、docs/pending-release.md、docs/org/dev/ (全部の部の決まり) | オーナーの「本番に出して」「リリース」 | 呼ぶ時だけ (上げ終わったら閉じる) | dev/README.md |
+| 監査部長 | 決まり (設計図) ⇄ コード ⇄ 見張りの機械管理と、決まった項目の監査 (docs/spec/audit.md)。監査の中では直さず、直しの案を返す | docs/org/audit/・docs/spec/audit.md・docs/spec/rule-map/・scripts/audit-*・rule-map・check-all (owners.txt) | 「監査」「決まりとコードがずれていないか」 | 常駐しない (使う時だけ立てる) | audit/README.md |
 
 迷いやすい境目:
 - 共有と各画面 (オーナー 10-23): どの画面でも同じ物 (ページの枠・決まった挙動・同じゲームの物の部品) → デザイン部長、その作業の流れにしか無い物 → エミュ / シミュ。迷ったら画面で作らせ、2 つ目の画面で要った時に共有へ。
