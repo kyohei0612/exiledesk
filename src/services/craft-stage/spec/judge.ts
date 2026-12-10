@@ -74,7 +74,7 @@ export const liftRarity = (base: string, category: string, rarity: StageRarity):
   return rarity in RANK && RANK[rarity] < RANK[s] ? s : rarity;
 };export const noIlvl = (item: StageItem): boolean => inGroup(item.cls.category, "jewel"); // E-11b の例外 (ジュエルはアイテムレベルを見ない)
 
-/** mods = その手に掛かるお告げの効き目 (空きの判定はお告げの側で見る)。tag = 触媒の品質の種類。ess = エッセンスの手の鍵 (essenceFamilyFree) */
+/** mods = その手に掛かるお告げの効き目 (空きの判定はお告げの側で見る)。tag = カタリストの品質の種類。ess = エッセンスの手の鍵 (essenceFamilyFree) */
 export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string | null, ess?: { data: PatchData; key: string }): string | null { // E-21 打てるかは乱数に関係ない条件だけ
   switch (l.kind) {
     case "oneDesecratedMod": // E-60

@@ -315,7 +315,7 @@ export function catalystRoom(item: StageItem, tag: string): { now: number; max: 
 export function catalystBoosts(item: StageItem, m: { modId: string; tags?: readonly string[] }, tag: string, data?: PatchData): boolean {
   const modCls = m.modId.split("/")[0] ?? "";
   const extra = hasExtraCatalyst(item.base);
-  // 触媒の品質が乗るのは指輪・アミュレット (普通の触媒) とジュエル (精製された触媒) の MOD。MOD の id の頭が部位 (2026-10-13 総点検)
+  // カタリストの品質が乗るのは指輪・アミュレット (普通のカタリスト) とジュエル (精製されたカタリスト) の MOD。MOD の id の頭が部位 (2026-10-13 総点検)
   if (!extra && !inAny(modCls, ["ringAmulet", "jewel"])) return false;
   // ジュエルの MOD の tags は出る場所の札 (strjewel など) なので、中身のタグ (displayTags = implicit_tags と poe2db の Crafting Tag) で見る (2026-10-12)
   const tags = extra || inGroup(modCls, "jewel") ? data?.mods.get(m.modId)?.displayTags ?? [] : m.tags ?? data?.mods.get(m.modId)?.tags ?? [];

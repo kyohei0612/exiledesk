@@ -31,8 +31,8 @@ export function catalysingBoost(data: PatchData, item: StageItem, mods: Mods): {
 }
 
 /**
- * その状態で 1 つ付ける時の候補 (E-11f: 空きのある側 ∩ お告げの側、触媒の重み)。before = 枠の上限を見る打つ前の品 (E-30a)。
- * boostFrom = 触媒の重みを見る品 (1 つの手で幾つも付ける時は付ける前の品のまま)。
+ * その状態で 1 つ付ける時の候補 (E-11f: 空きのある側 ∩ お告げの側、カタリストの重み)。before = 枠の上限を見る打つ前の品 (E-30a)。
+ * boostFrom = カタリストの重みを見る品 (1 つの手で幾つも付ける時は付ける前の品のまま)。
  * 打つ処理の addOne (stage-draw.ts) も同じ側・同じ重みで candidates を引く
  */
 /** 液化した感情 (鍵) の作った MOD の版のうち、付ける側に空きのある物 (この中から等しく 1 つ、E-73)。打つ処理 (parts の addEmotion) と数え上げ (outcomes) が同じ物 */

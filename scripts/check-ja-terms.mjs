@@ -43,10 +43,15 @@ const BANNED = [
   { bad: "接尾辞", good: "サフィックス", why: "ゲームのお告げ文面が「サフィックスモッド」" },
   {
     bad: "触媒", good: "カタリスト", why: "アイテムは「肉体のカタリスト」等",
-    // 「触媒の高貴のお告げ」は公式名。オーナーの発言の引用は書き換えない (言った通りを残す)
-    allow: ["触媒の高貴のお告げ", "触媒の品質、生贄の高貴", "品質上げた際の触媒成功率"],
+    // 「触媒の高貴のお告げ」は公式名 (略して「触媒の高貴」「触媒のお告げ」も同じお告げ)。オーナーの発言の引用は書き換えない (言った通りを残す)
+    // 行をまたぐ引用 (「オーナー」と「「…」」が別の行) は下の OWNER_QUOTE で拾えないので、言った通りの文をここに置く
+    allow: ["触媒の高貴", "触媒のお告げ", "触媒の品質、生贄の高貴", "品質上げた際の触媒成功率", "宝飾品で触媒を使える時", "ここ (ツリー) でも、触媒などの設定"],
   },
 ];
+/** オーナーの言葉の引用 (オーナー 12-10「…」の形)。言った通りを残すので禁止語を見ない */
+const OWNER_QUOTE = /オーナー[^「」]{0,16}「[^」]*」/g;
+/** 許す語と引用を抜いた残り (前は許す語が 1 つでもある行を丸ごと見逃していた。12-10) */
+const rest = (line, allow) => (allow ?? []).reduce((s, a) => s.split(a).join(""), line.replace(OWNER_QUOTE, ""));
 
 /** 走査するディレクトリ (画面に出る物だけ。i18n の辞書そのものは対象外) */
 const DIRS = ["src/services", "src/views", "src/components", "src/state"];
@@ -70,7 +75,7 @@ for (const b of BANNED) {
   for (const f of files) {
     readFileSync(f, "utf8").split("\n").forEach((line, i) => {
       if (!line.includes(b.bad)) return;
-      if ((b.allow ?? []).some((a) => line.includes(a))) return;
+      if (!rest(line, b.allow).includes(b.bad)) return;
       hits.push(`${rel(f)}:${i + 1}`);
     });
   }

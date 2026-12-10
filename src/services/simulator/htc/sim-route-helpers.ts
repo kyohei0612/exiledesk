@@ -363,7 +363,7 @@ function makeHelpers(ctx: SimCtx, nodes: readonly SimNode[]) {
       }
       case "exalt": {
         // 触媒の高貴のお告げ: 品質を上限まで入れ直してから打ち、打った後は品質 0 (全部使う。2026-09-24 まで使っても残る扱いで、
-        // 2 回目以降の触媒が只になっていた)
+        // 2 回目以降のカタリストが只になっていた)
         const q = a.catalyst ? Math.max(quality(s), catalystQuality(s, a.catalyst)) : 0;
         const one = (st: SimState): SimState => {
           const sides = a.side ? [a.side] : SIDES.filter((x) => room(st, x));

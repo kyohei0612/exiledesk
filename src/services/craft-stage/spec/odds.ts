@@ -4,7 +4,7 @@
  * 前は apply-currency.ts の addCandidates が、変成・増強・王者・錬金・高貴・カオスごとに候補の決まりを switch で手書きしていた (打つ処理の写し)。
  * ここでは打つ処理と同じ planSpec (対象・制約・お告げの効き目) と動作の部品 (actions) を順にたどる:
  *   setRarity → レアリティを変える、remove → 消える MOD ごとに枝分かれ (等しい確率。削りのお告げ・抹消の側・上限を超えた側は打つ処理と同じ)、
- *   add → 最後の状態の空いている側から candidates (stage-core、打つ処理の addOne と同じ候補・重み・触媒の重み)。
+ *   add → 最後の状態の空いている側から candidates (stage-core、打つ処理の addOne と同じ候補・重み・カタリストの重み)。
  * 枝分かれした時は、枝ごとに付く割合 (重み ÷ 枝の重みの和) を枝の確率で足し合わせる。付けられない枝は数えない (付かなかった分は表に出ない)
  */
 import type { PatchData } from "../../../vendor/poe2htc/engine/types";

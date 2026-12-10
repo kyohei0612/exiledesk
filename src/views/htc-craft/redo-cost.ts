@@ -92,15 +92,15 @@ export function planByRedoCost(inp: AutoTreeInput, cls: ItemBase, itemLevel: num
   /** 高貴で取る (k = その側に先に置いた固定でない狙いの数、redoPrior = それらの作り直し費用の平均) */
   /**
    * 高貴で取る (k = その側に先に置いた固定でない狙いの数、redoPrior = それらの作り直し費用の平均)。
-   * オーブ (完全 / 上級 / 普通) と触媒 (無し / 効くカタリストの一番安い物) を全部見積もって安い物 (2026-09-25 実測:
-   * 合格の下限がレベル 50 以上なら完全、それ未満なら上級が安い。触媒はカタリストが安ければ 3〜5 倍安く、アタックのように
-   * 高い物でも触媒無しよりは安いが、同じ MOD に安い物が効くならそちら)
+   * オーブ (完全 / 上級 / 普通) とカタリスト (無し / 効くカタリストの一番安い物) を全部見積もって安い物 (2026-09-25 実測:
+   * 合格の下限がレベル 50 以上なら完全、それ未満なら上級が安い。触媒の高貴はカタリストが安ければ 3〜5 倍安く、アタックのように
+   * 高い物でもカタリスト無しよりは安いが、同じ MOD に安い物が効くならそちら)
    */
   function exaltEst(t: TierTarget, k: number, redoPrior: number, kOther = 0, redoOther = 0): MethodEstimate {
     const s = sideOf(t.modId), m = mod(t.modId);
-    // 貼り付けに品質の種類があるなら、その種類が効く狙いだけ触媒を使う (種類を替えると品質が 0 からになり、側が埋まった後は
+    // 貼り付けに品質の種類があるなら、その種類が効く狙いだけカタリストを使う (種類を替えると品質が 0 からになり、側が埋まった後は
     // 元の種類に戻せない)。品質の種類が無ければ効くカタリストの一番安い物。
-    // ブリーチの MOD を先に外す組み方 (両側 2 枠以下) では入れ直しが 20% までしか戻らないので触媒は使わない
+    // ブリーチの MOD を先に外す組み方 (両側 2 枠以下) では入れ直しが 20% までしか戻らないのでカタリストは使わない
     const narrow = limits.prefix <= 2 && limits.suffix <= 2;
     const cats = (breach && narrow) || catalystOff ? [] : catalystsFor(m).map((c) => c.tag).sort((a, b) => cur(catalystPriceKey(a)) - cur(catalystPriceKey(b)));
     const tag = inp.qualityTag ? (cats.includes(inp.qualityTag) ? inp.qualityTag : null) : cats[0] ?? null;
@@ -254,7 +254,7 @@ export function planByRedoCost(inp: AutoTreeInput, cls: ItemBase, itemLevel: num
   let best: RedoPlan | null = null;
   for (const dc of desecCands) for (const cc of chaosCands) {
     if (dc && cc && dc.modId === cc.modId) continue;
-    // 自動で組む時と同じ入力で、触媒を使う組み方かを見る (pickAutoTree が渡す物と同じ)
+    // 自動で組む時と同じ入力で、カタリストを使う組み方かを見る (pickAutoTree が渡す物と同じ)
     catalystOff = autoTreeMeta({ ...inp, chaosPick: cc?.modId ?? null, desecratePick: dc && mod(dc.modId).source === "normal" ? dc.modId : null,
       ...(cc ? {} : { chaosOk: false, chaosSide: null }) }).catalystOff;
     chaosOn = cc ? sideOf(cc.modId) : null;

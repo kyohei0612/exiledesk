@@ -67,9 +67,9 @@ export interface PartCtx {
   reveal: { index: number; reroll: boolean } | { invalid: string } | null;
   /** エッセンスの MOD (打つ前に作る。値は今の関数と同じく消す前に振る) */
   essence?: { mod: StageMod; side: StageSide; clash: (it: StageItem) => boolean } | null;
-  /** 触媒の品質の種類 (タグ) */
+  /** カタリストの品質の種類 (タグ) */
   catalystTag?: string | null;
-  /** 手順の再生: 触媒は 1 手 = 1 個 +1% (手で打つ画面は 1 個 +1〜2%) */
+  /** 手順の再生: カタリストは 1 手 = 1 個 +1% (手で打つ画面は 1 個 +1〜2%) */
   oneCatalyst?: boolean;
   /** 手の鍵そのもの (ルーン rune:<英語名>@n・感情 emotion:<英語名>・フラックス flux_<属性>) */
   runeKey?: string;
@@ -240,7 +240,7 @@ function quality(ctx: PartCtx, item: StageItem, a: Quality): StageApply {
 }
 
 /**
- * 触媒の品質: 種類を変えると 0 から (「Replaces other quality types」)。手で打つ画面は 1 個ずつ +1% か +2% (等分。
+ * カタリストの品質: 種類を変えると 0 から (「Replaces other quality types」)。手で打つ画面は 1 個ずつ +1% か +2% (等分。
  * 2026-10-17 オーナー「1% から 2% の完全ランダムで手動で」。前は 1 手で上限まで)。
  * 手順の再生は 1 手 = 1 個 +1% (手順の times は上げた分の数で書く)。上限はベースの最大品質 + 「品質の最大値 +N%」の MOD
  */
@@ -254,7 +254,7 @@ function catalyst(ctx: PartCtx, item: StageItem): StageApply {
   return { applied: true, item: put(Math.min(max, base + step)), added: [], removed: [] };
 }
 
-/** 手で打つ触媒 1 個で上がる品質 (等分) */
+/** 手で打つカタリスト 1 個で上がる品質 (等分) */
 export const CATALYST_ROLLS = [1, 2] as const; // E-71a
 
 /** 液化した感情の作った MOD を付ける (消すのは前の部品)。2 つの版がある物は、空きのある側の版から等しく 1 つ */

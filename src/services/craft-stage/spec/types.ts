@@ -3,7 +3,7 @@
  *
  * カレンシーごとの関数に「この部位なら」「このお告げなら」を書き足す代わりに、説明文をそのままデータにする。
  * 動かすのは [[run-spec.ts]]、対象と制約の判定は [[judge.ts]]、動作の部品は [[parts.ts]]。
- * 冒涜まわり (骨・発現・お告げ)・消去 (2026-10-16 の 1 回目) と、オーブ類・エッセンス・品質・触媒・ルーン (同日の 2 回目)。
+ * 冒涜まわり (骨・発現・お告げ)・消去 (2026-10-16 の 1 回目) と、オーブ類・エッセンス・品質・カタリスト・ルーン (同日の 2 回目)。
  * 画面はまだ今の関数 (applyCurrency) のまま。
  */
 import type { ItemGroup } from "../../mods/item-classes";
@@ -75,7 +75,7 @@ export type Limit =
   | { kind: "essenceFamilyFree" }
   /** 品質が上限より下 (用語集 Quality「up to a default maximum of 20%」= max。catalyst = ベースの最大品質、種類が変わる時は 0 から) */
   | { kind: "qualityBelow"; max: number | "catalyst" }
-  /** 触媒の品質がある (触媒の高貴のお告げ「consume all Catalyst Quality」) */
+  /** カタリストの品質がある (触媒の高貴のお告げ「consume all Catalyst Quality」) */
   | { kind: "hasCatalystQuality" }
   /** ソケットが熟練工の上限より少ない (上限はベースごと、PoB の socketLimit − 2) */
   | { kind: "socketsBelowCap" }
@@ -127,7 +127,7 @@ export type Action =
   | { addEssence: { side: "ofMod" | "removedSide" } }
   /** 品質を上げる (品質のカレンシー)。step: 1 回で上がる量の候補 (等分で引く) */
   | { quality: { steps: number[]; max: number } }
-  /** 触媒の品質 (「Adds quality that enhances … Replaces other quality types」) */
+  /** カタリストの品質 (「Adds quality that enhances … Replaces other quality types」) */
   | { catalyst: true }
   /** ソケットを 1 つ足す (アーティフィサー「Adds an Augment Socket」) */
   | { addSocket: true }

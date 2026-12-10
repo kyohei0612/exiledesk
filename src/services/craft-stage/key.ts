@@ -19,7 +19,7 @@ export type ParsedKey =
   | { type: "reveal"; kind: "reveal"; index: number | null; reroll: boolean }
   /** 骨 (desecrate / desecrate_ancient / desecrate_altered / desecrate_gnawed)。骨の種類は部位で決まる */
   | { type: "bone"; kind: "desecrate" }
-  /** 触媒 (catalyst_<種類> / ジュエルの jcatalyst_<種類>)。tag = 品質の種類 */
+  /** カタリスト (catalyst_<種類> / ジュエルの jcatalyst_<種類>)。tag = 品質の種類 */
   | { type: "catalyst"; kind: "catalyst"; tag: string; jewel: boolean }
   /** 液化した感情 (emotion:<英語名>) */
   | { type: "emotion"; kind: "emotion"; name: string }

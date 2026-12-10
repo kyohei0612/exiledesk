@@ -94,7 +94,7 @@ function addStep(ctx: PartCtx, item: StageItem, a: Add, last: boolean, merge?: (
   for (let i = 0; i < n; i++) {
     const next: Branch[] = [];
     for (const s of states) {
-      // 触媒の重みは打つ前の品の品質で (打つ処理の parts.ts の add と同じ。付けた後の品の品質は変わらない)
+      // カタリストの重みは打つ前の品の品質で (打つ処理の parts.ts の add と同じ。付けた後の品の品質は変わらない)
       const cs = addCandidatesOf(ctx.data, s.item, a, ctx.mods, ctx.before, item);
       const total = cs.reduce((x, c) => x + c.w, 0);
       // 付けられなければここで止まる (打つ処理の addOne が null で break)

@@ -4,7 +4,7 @@
  * StageModList.vue から切り出した。表に出す数と打った結果が同じ決まりで出るかを tests/held-odds-parity.test.ts で全部突き合わせる
  * (オーナー「お告げ系全部、異界も 0%、コルとか特殊モッド含め全部確認せえ」)。
  * どの式で数えるかは、打つ処理と同じ説明文の分解 (spec/run-spec.ts の planSpec: 動作の部品・お告げの効き目) から決める (2026-10-16、ADR-004):
- *   - add で 1 つ付ける手 (変成・増強・王者・高貴・カオス): spec/odds.ts の addOddsBySpec (打つ処理と同じ候補・重み・お告げ・触媒・ルーン)
+ *   - add で 1 つ付ける手 (変成・増強・王者・高貴・カオス): spec/odds.ts の addOddsBySpec (打つ処理と同じ候補・重み・お告げ・カタリスト・ルーン)
  *   - add で 2 つ (大いなる高貴): 1 つ目の後の候補で 2 つ目 (twoAdds)。3 つ以上 (錬金)・エッセンス: 打つ処理を決まった種で回して数える
  *   - 骨 (addUnrevealed): 次の発現で候補 3 つに出る確率。側は打つ処理と同じ unrevealedPlan、確率はエンジンの desecrationOfferProbability /
  *     desecrationBossOfferProbability (計算機と同じ)
@@ -131,7 +131,7 @@ function sampled(data: PatchData, item: StageItem, key: string, omens: readonly 
 
 /**
  * 大いなる高貴 (2 つ足す): MOD ごとに「2 つのどちらかで付く確率」= 1 つ目で付く + 1 つ目が別の MOD だった時に 2 つ目で付く。
- * 2 つ目は 1 つ目が付いた後の候補 (側の空き・同じ系統・触媒の重みも同じ) で引く (2026-10-10 オーナー「偉大の高貴のお告げで確率が上がらない」:
+ * 2 つ目は 1 つ目が付いた後の候補 (側の空き・同じ系統・カタリストの重みも同じ) で引く (2026-10-10 オーナー「偉大の高貴のお告げで確率が上がらない」:
  * 前は 1 つ足す時の割合のままで、お告げのオン / オフで表が変わらなかった)。total = 1 (確率そのもの)
  */
 function twoAdds(data: PatchData, item: StageItem, plan: SpecPlan, first: readonly Candidate[]): HeldOdds | null {

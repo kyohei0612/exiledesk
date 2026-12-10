@@ -48,7 +48,7 @@ export function inGroup(category: string, g: ItemGroup): boolean { // E-12 部�
     case "armour": return r.kind === "armour";
     // 「アミュレット・指輪・ベルト」(鎖骨・カマサの生贄・勢力のお告げの Jewellery)
     case "jewellery": return r.kind === "jewellery";
-    // 「指輪かアミュレット」(触媒・触媒のインフューザー)
+    // 「指輪かアミュレット」(カタリスト・カタリストのインフューザー)
     case "ringAmulet": return c === "Ring" || c === "Amulet";
     case "quiver": return r.kind === "quiver";
     case "jewel": return r.kind === "jewel";

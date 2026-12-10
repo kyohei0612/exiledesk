@@ -63,7 +63,7 @@ export function specOfKey(key: string): CurrencySpec | null {
   if (k.type === "essence") return !k.tier ? null : k.tier !== "perfect" ? ESSENCE_SPEC : isAlloyKey(key) ? ALLOY_SPEC : PERFECT_ESSENCE_SPEC;
   if (k.type === "emotion") return EMOTION_SPEC;
   if (k.type === "bone") return BONE_SPECS.find((s) => s.stageKey === key) ?? null;
-  // 残りの鍵 (オーブ・消去・品質・触媒・熟練工・ルーン・フラックス・発現) は resolveSpec の中で品を見ない
+  // 残りの鍵 (オーブ・消去・品質・カタリスト・熟練工・ルーン・フラックス・発現) は resolveSpec の中で品を見ない
   return resolveSpec(key, {} as StageItem)?.spec ?? null;
 }
 
@@ -153,7 +153,7 @@ export function planSpec(data: PatchData, item: StageItem, key: string, omens: r
 }
 
 /**
- * 1 手打つ (applyCurrency と同じ形)。移していない手は null。oneCatalyst: 手順の再生 (触媒は 1 手 = 1 個。applyCurrency の hint.oneCatalyst と同じ)。
+ * 1 手打つ (applyCurrency と同じ形)。移していない手は null。oneCatalyst: 手順の再生 (カタリストは 1 手 = 1 個。applyCurrency の hint.oneCatalyst と同じ)。
  * pick / remove: 付く MOD・消える MOD の指名 (手順の再生、要望 ⑱-1。applyCurrency の hint と同じ)
  */
 export function applyBySpec(data: PatchData, item: StageItem, key: string, rng: () => number, omens: readonly string[] = [], opts: { oneCatalyst?: boolean; pick?: readonly Force[]; remove?: string } = {}): StageApply | null {
