@@ -1,0 +1,232 @@
+{
+ "at": "2026-12-10 22:37",
+ "date": "2026-12-10-rerun",
+ "head": "50967e01b53296d9ff5f2c7c5734dd6e007f36a6",
+ "since": null,
+ "items": {
+  "AU-10": {
+   "skip": "前回の HEAD が無い (第 1 回は --since で起点を渡す)"
+  },
+  "AU-11": {
+   "n": 44,
+   "red": [],
+   "quick": false
+  },
+  "AU-12": {
+   "status": 0,
+   "cases": 213,
+   "known": 76,
+   "red": 0,
+   "redLines": [],
+   "sum": "済み 抜け道のテスト集: 213 件 (止まる 129・既知の穴 76・通る 8)・赤 0・塞がった 0・止めすぎ 0・190 秒"
+  },
+  "AU-13": {
+   "papers": [
+    {
+     "paper": "daily",
+     "rows": 161,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 154,
+     "stale": false
+    },
+    {
+     "paper": "shared-ui",
+     "rows": 135,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 122,
+     "stale": false
+    },
+    {
+     "paper": "emu",
+     "rows": 69,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 64,
+     "stale": false
+    },
+    {
+     "paper": "system",
+     "rows": 95,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 91,
+     "stale": false
+    },
+    {
+     "paper": "release",
+     "rows": 27,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 19,
+     "stale": false
+    },
+    {
+     "paper": "engine",
+     "rows": 132,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 94,
+     "stale": false
+    },
+    {
+     "paper": "post",
+     "rows": 56,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 50,
+     "stale": false
+    },
+    {
+     "paper": "tutorial",
+     "rows": 25,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 21,
+     "stale": false
+    },
+    {
+     "paper": "README",
+     "rows": 64,
+     "paperOnly": 3,
+     "codeOnly": 15,
+     "noWatch": 25,
+     "stale": false
+    },
+    {
+     "paper": "audit",
+     "rows": 13,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 11,
+     "stale": false
+    },
+    {
+     "paper": "sim-rules-*",
+     "rows": 747,
+     "paperOnly": 0,
+     "codeOnly": 78,
+     "noWatch": 712,
+     "stale": false
+    }
+   ],
+   "stale": 0,
+   "paperOnly": 3,
+   "codeOnly": 93,
+   "noWatch": 1363,
+   "rows": 1524
+  },
+  "AU-14": {
+   "files": 2031,
+   "n": 8,
+   "list": [
+    {
+     "file": "4e7b25ac-86a6-4d18-b63b-6e47fe5b7e9f.jsonl",
+     "at": "2026-12-06T12:14:08.402Z",
+     "cmd": "echo \"$(date +%H:%M) R-06b 4.45 秒で通過。見た目 × 23 は全部デイリー (メンテ)。server/web deploy だけ開始\" >> progress/release-883-run.log; pnpm --dir server/web run deploy > progress"
+    },
+    {
+     "file": "66beac6e-07c5-4617-ad59-09f86e6d1c7c.jsonl",
+     "at": "2026-12-01T02:24:42.040Z",
+     "cmd": "pnpm --dir C:/Users/kyohei/ExileDesk-preview/server/web run deploy > C:/Users/kyohei/ExileDesk/progress/release-icons-deploy2.out 2>&1; echo \"wrangler 済み exit=$"
+    },
+    {
+     "file": "66beac6e-07c5-4617-ad59-09f86e6d1c7c.jsonl",
+     "at": "2026-12-01T02:24:55.300Z",
+     "cmd": "pnpm --dir C:/Users/kyohei/ExileDesk-preview/server/web run deploy > C:/Users/kyohei/ExileDesk/progress/release-icons-deploy2.out 2>&1; echo \"wrangler 済み exit=$"
+    },
+    {
+     "file": "6c0af5a2-cdd6-4aef-a043-b0c4dbd9f96d.jsonl",
+     "at": "2026-12-09T07:28:39.333Z",
+     "cmd": "P=C:/Users/kyohei/ExileDesk; echo \"$(date +%H:%M) 見張りの再実行 × 33 = 全部メンテ (0.1.894 と同じ)。ブラック指示 (オーナー 12-09「ア」) で dist-web から server/web deploy だけ\" >> $P/progress/r"
+    },
+    {
+     "file": "6d0ca856-1723-4409-b6b5-f5416b81fcb0.jsonl",
+     "at": "2026-12-05T06:00:00.314Z",
+     "cmd": "R=/c/Users/kyohei/ExileDesk; S=/c/Users/kyohei/AppData/Local/Temp/claude/s/604393677811/scratchpad; npx --prefix $R/server/live wrangler deploy --dry-run --outd"
+    },
+    {
+     "file": "725660e9-be98-419d-8f2c-6b2b1327919f.jsonl",
+     "at": "2026-12-06T08:56:55.974Z",
+     "cmd": "R=C:/Users/kyohei/ExileDesk; echo \"$(date +%H:%M) server/web deploy 開始 (オーナー「ア」、U-87 のデイリー測れないを飛ばす)\" >> $R/progress/release-881-run.log; pnpm --dir $R/server/we"
+    },
+    {
+     "file": "f215c795-7344-45ec-98f7-4926d83803dd.jsonl",
+     "at": "2026-12-04T23:55:28.030Z",
+     "cmd": "grep \"^02:2\" progress/pre-deploy-guard-run.log | grep \"比べ\" | grep -v \"違い 0\" | cut -c1-200; L=progress/release-1205a-run.log; echo \"$(date '+%H:%M') 見た目の見張りを飛ばして"
+    },
+    {
+     "file": "ffcb718f-2104-4a92-aa2e-9cee00b8ab44.jsonl",
+     "at": "2026-12-09T08:01:54.101Z",
+     "cmd": "R=C:/Users/kyohei/ExileDesk; echo \"$(date +%H:%M) 止まり: 見た目の見張り × 33 / 60 (JS 0・入口 ○)。ブラック指示 (オーナー 12-09「飛ばすよそら」) で dist-web から server/web deploy だけ\" >> $R/progr"
+    }
+   ]
+  },
+  "AU-15": {
+   "stops": 4668,
+   "n": 9,
+   "list": [
+    {
+     "file": "049b9892-2e5b-4021-9801-98f691096410.jsonl",
+     "at": "2026-12-04T12:19:26.115Z",
+     "form": "文をファイルで",
+     "cmd": "git -C C:/Users/kyohei/ExileDesk commit -q -F - -- src/views/simulator/tree/tree-whittle-shown.ts src/views/simulator/tree/tree-fixed-values.ts docs/spec/sim-ru"
+    },
+    {
+     "file": "4b70b55c-1a2e-494a-b00e-79ba8f15173a.jsonl",
+     "at": "2026-11-16T07:50:26.397Z",
+     "form": "文をファイルで",
+     "cmd": "G=\"git -C /c/Users/kyohei/ExileDesk\"; $G add docs/spec/sim-tree.md docs/spec/engine.md src/services/simulator/tree/tree-junk-tidy.ts && $G commit -q -F - <<'EOF"
+    },
+    {
+     "file": "5527b55b-49e5-4364-96df-814def7458e7.jsonl",
+     "at": "2026-12-05T08:13:50.866Z",
+     "form": "文をファイルで",
+     "cmd": "R=C:/Users/kyohei/ExileDesk; git -C $R commit -q -F - -- src/views/simulator/tree/tree-open-core.ts <<'EOF'\nchore(sim-map): tree-open-core.ts のコメントの古い番号 S-104e・"
+    },
+    {
+     "file": "58501d25-1a1e-4bfb-ad3c-1b7005b9c050.jsonl",
+     "at": "2026-12-06T04:35:42.447Z",
+     "form": "文をファイルで",
+     "cmd": "R=/c/Users/kyohei/ExileDesk; P=\"scripts/admin/plan.mjs scripts/admin/write.mjs scripts/admin/server.mjs scripts/admin/fake.mjs\"; git -C $R commit -q -F \"C:/User"
+    },
+    {
+     "file": "587c6f28-e58b-4f27-aa45-72f2adf3aaea.jsonl",
+     "at": "2026-12-04T05:29:23.587Z",
+     "form": "文をファイルで",
+     "cmd": "R=C:/Users/kyohei/ExileDesk; git -C $R add package.json docs/spec/README.md docs/spec/shared-ui.md scripts/pre-deploy-guard.mjs && git -C $R commit -q -F C:/Use"
+    },
+    {
+     "file": "81ee1ac4-427b-4259-a9cd-683bb9039162.jsonl",
+     "at": "2026-12-06T10:50:46.234Z",
+     "form": "文をファイルで",
+     "cmd": "G=\"git -C C:/Users/kyohei/ExileDesk\"; $G add docs/spec/system.md scripts/admin/release.mjs admin/src/components/console/ReleaseBand.vue && $G commit -q -F C:/Us"
+    },
+    {
+     "file": "b1bec943-b0b1-4801-a359-eb766bdfac48.jsonl",
+     "at": "2026-12-08T14:33:10.401Z",
+     "form": "台本の中",
+     "cmd": "cat > progress/release-0.1.891-run.sh <<'E'\n#!/bin/bash\ncd /c/Users/kyohei/ExileDesk\nL=progress/release-0.1.891-run.log\necho \"$(date +%H:%M:%S) 1/1 deploy:web 開"
+    },
+    {
+     "file": "b545d6de-ee5e-49cc-9117-5af8d51bca1b.jsonl",
+     "at": "2026-12-01T14:32:04.449Z",
+     "form": "文をファイルで",
+     "cmd": "git add docs/spec/daily.md src/views/daily/daily-course.ts src/views/daily/DailyPage.vue src/views/daily/DailyRank.vue progress/daily-1201.md && git commit -q -"
+    },
+    {
+     "file": "eae55f6b-979d-43b9-a992-b70d101c77c6.jsonl",
+     "at": "2026-12-09T14:23:03.108Z",
+     "form": "別の index",
+     "cmd": "R=/c/Users/kyohei/ExileDesk; S=/c/Users/kyohei/AppData/Local/Temp/claude/s/986576670161/scratchpad; export GIT_INDEX_FILE=$S/tmp.idx; git -C $R commit -q -F - <"
+    }
+   ]
+  }
+ },
+ "human": {
+  "all": 1524,
+  "changed": 0,
+  "pick": 165
+ }
+}
