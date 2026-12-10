@@ -36,7 +36,7 @@ export const DAY_GATES = {
   notify: { name: "NOTIFY_FROM", from: "2026-11-17", rule: "D-85b", before: "お題の知らせを送らない", after: "お題が決まったら #日報・報告 に 1 通", at: "topic-notify.ts (server/live)" },
   zeroRank: { name: "ZERO_RANK_FROM", from: "2026-11-24", rule: "D-35g", before: "順位に載るのは解決 (完成率 1% 以上) だけ", after: "完成 0% の提出も載せる (解決した人の下、0% どうしは先に出した人)", at: "zeroRanked (daily-score.ts)" },
   fifty: { name: "FIFTY_FROM", from: "2026-11-27", until: { name: "FIFTY_UNTIL", day: "2026-11-29" }, rule: "D-58e", before: "100 人で回す", after: "この期間のお題だけ 50 人で回す (後の日は 100 人)", at: "runNOf (daily-cost.ts)" },
-  easyExact: { name: "EASY_EXACT_FROM", from: "2026-11-27", rule: "D-39j・D-39b", before: "初心者は外れ MOD があっても完成・段は T4 以上", after: "初心者の完成は完成形との完全一致・段は T3 以上 (スイッチ dailyEasyExact)", at: "easyNewOn (daily-judge-day.ts)" },
+  easyExact: { name: "EASY_EXACT_FROM", from: "2026-11-27", rule: "D-39j・D-39b", before: "初心者は外れ MOD があっても完成・段は T4 以上", after: "初心者の完成は完成形との完全一致・段は T3 以上", at: "easyNewOn (daily-judge-day.ts)" },
   // 値の正はシミュの tree-run-field.ts の ALIGN_FROM (シミュの持ち物)。ここは写しで、同じかを台本 daily-rows-table.mjs が見る (D-58d)
   align: { name: "ALIGN_FROM", from: "2026-11-30", rule: "D-58d", before: "運は打つ前の品の場 × 打つ手 (fieldKeyOf)", after: "運は何人目 × 手の系統 × その系統の何回目 (alignKeyOf)", at: "luckOfDay (tree-run-field.ts) を perBoxOn (daily-cost.ts) が呼ぶ" },
   square: { name: "SQUARE_FROM", from: "2026-12-01", rule: "D-02b", before: "スコア = 費用 ÷ 完成率", after: "スコア = 費用 ÷ 完成率² (100% は費用のまま)", at: "squaredDay (daily-score.ts)" },
