@@ -39,7 +39,7 @@ export const LIMITS = {
   // 人の記事 (post/、設計図 post.md P-37・P-40・P-41。12-05 オーナー「一旦おすすめで」の仮の数)
   postPerMinute: { v: 60, unit: "回", rule: "P-40", what: "人の記事の書く口: 同じ IP から 1 分に (POST_RL)" },
   postNewPerHour: { v: 5, unit: "本", rule: "P-40", what: "人の記事を新しく作る: 同じ IP から 1 時間に" },
-  postOpenMax: { v: 20, unit: "本", rule: "P-40", what: "人の記事: 1 人の書きかけと見る待ちを合わせて" },
+  postOpenMax: { v: 20, unit: "本", rule: "P-40", what: "人の記事: 1 人の書きかけ・見る待ち・通らなかった物 (no) を合わせて" },
   postSaveGapMs: { v: 10e3, unit: "ms", rule: "P-40", what: "人の記事の保存: 同じ記事に続けて保存できる間" },
   postSubmitGapMs: { v: 60e3, unit: "ms", rule: "P-40", what: "人の記事の投稿: 1 人が続けて投稿できる間" },
   postMaxBody: { v: 64 * 1024, unit: "バイト", rule: "P-40", what: "人の記事の書く口の要求の本文 (画像の外)" },

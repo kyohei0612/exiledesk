@@ -302,7 +302,7 @@ CREATE TABLE blog_post_seen (nick_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 |---|---|---|---|
 | `postPerMinute` | 60 回 | P-40 | 人の記事の書く口: 同じ IP から 1 分に (POST_RL) |
 | `postNewPerHour` | 5 本 | P-40 | 人の記事を新しく作る: 同じ IP から 1 時間に |
-| `postOpenMax` | 20 本 | P-40 | 人の記事: 1 人の書きかけと見る待ちを合わせて |
+| `postOpenMax` | 20 本 | P-40 | 人の記事: 1 人の書きかけ・見る待ち・通らなかった物 (no) を合わせて |
 | `postSaveGapMs` | 10,000 ms | P-40 | 人の記事の保存: 同じ記事に続けて保存できる間 |
 | `postSubmitGapMs` | 60,000 ms | P-40 | 人の記事の投稿: 1 人が続けて投稿できる間 |
 | `postMaxBody` | 65,536 バイト | P-40 | 人の記事の書く口の要求の本文 (画像の外) |
