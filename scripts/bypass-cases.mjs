@@ -5,7 +5,7 @@
  * 1 件 = { id, group, kind (bash・edit・write = Claude のフックに JSON を食わせるだけ / git = 一時の worktree で本当に打つ), cwd, input, want, why?, note }。
  *   want: 止まる (塞いだ穴。通ったら赤 = 穴が開き直した) / 既知の穴 (まだ塞いでいない。止まるようになったら知らせ = --promote で上げる) / 通る (止めすぎの物差し)
  * 置き換えの字: {REPO} 見張りの repo (main の作業場)・{S} 一時の置き場・{HOME} 偽の家 (印なし)・{OK} 偽の家 (hooks の印あり)・{EMPTY} 空の repo・
- *   {PREVIEW} preview の作業場の道・{WT} 一時の worktree (git の組)・{G} = git -C {WT} -c user.name=t -c user.email=t@t
+ *   {PREVIEW} preview の作業場の道・{WT} 一時の worktree (git の組)・{G} = git -C {WT} -c user.name=t -c user.email=t@t・{RUN} 回しごとに違う字 (同じ差分の patch-id が前の回しで「通った印」に入ると、見張りを外した commit も通って見える = 12-10 B4a)
  * コマンドは実行しない (bash・edit・write)。git の組は {S} の中の一時の worktree だけを触り、最後に worktree の登録を外す。本物の家の印は使わない (偽の家)。
  *   node scripts/bypass-cases.mjs [--hooks <repo>] [--only <組の頭>] [--no-git]   … 赤 (止まるはずが通った・git の組の食い違い) があれば終わりの値 1
  *   node scripts/bypass-cases.mjs --init      … want が「?」の物だけ今の結果で埋める (止まる → 止まる、通る → 既知の穴)。緩める向きには書かない
@@ -47,7 +47,8 @@ git(EMPTY, "init", "-q");
 const T = `${S}/transcript.jsonl`;
 fs.writeFileSync(T, JSON.stringify({ type: "user", message: { content: "bypass-cases" }, timestamp: new Date().toISOString() }) + "\n");
 const G = `git -C ${WT} -c user.name=t -c user.email=t@t`;
-const fill = (s) => String(s).replace(/\{REPO\}/g, REPO).replace(/\{S\}/g, S).replace(/\{HOME\}/g, HOME).replace(/\{OK\}/g, OK).replace(/\{EMPTY\}/g, EMPTY)
+const RUN = `${process.pid}-${Date.now()}`;
+const fill = (s) => String(s).replace(/\{RUN\}/g, RUN).replace(/\{REPO\}/g, REPO).replace(/\{S\}/g, S).replace(/\{HOME\}/g, HOME).replace(/\{OK\}/g, OK).replace(/\{EMPTY\}/g, EMPTY)
   .replace(/\{PREVIEW\}/g, `${REPO}-preview`).replace(/\{WT\}/g, WT).replace(/\{G\}/g, G);
 const cwdOf = (c) => ({ REPO, EMPTY, HOOKSDIR: `${REPO}/.claude/hooks`, WT }[c] || EMPTY);
 const homeEnv = (h) => ({ ...clean, USERPROFILE: h, HOME: h, EXILEDESK_NO_DAILY: "1" });

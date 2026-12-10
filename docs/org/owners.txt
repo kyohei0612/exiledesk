@@ -31,7 +31,6 @@ src/views/**                         アプリ
 src/components/craft-v2/**           アプリ
 src/services/craft-v2/**             アプリ
 src/services/trade2/**               アプリ
-src/services/market/**               アプリ
 src-tauri/**                         アプリ
 
 # アプリの場所にあるが web が使う物 (共通。2026-10-22 の点検 docs/org/emulator/notes/2026-10-22-code-audit.md の 3-A)
@@ -57,7 +56,6 @@ src/views/currency/currency-ranking-cache.ts 共通
 src/views/currency/format.ts         共通
 src/views/currency/useCurrencyRanking.ts 共通
 src/views/gem-corrupt/gem-list.ts    共通
-src/views/gem-corrupt/GemCorruptWebPanel.vue 共通
 src/views/gem-corrupt/materials.ts   共通
 src/views/gem-corrupt/model-counts.ts 共通
 src/views/gem-corrupt/model-probs.ts 共通
@@ -67,7 +65,6 @@ src/views/gem-corrupt/model.ts       共通
 src/views/gem-corrupt/row-query.ts   共通
 src/views/gem-corrupt/search.ts      共通
 src/views/gem-corrupt/ui.ts          共通
-src/views/gem-corrupt/web-materials.ts 共通
 src/views/unique-trend/unique-trend-data.ts 共通
 src/views/unique-trend/useUniqueTrend.ts 共通
 
@@ -179,8 +176,6 @@ src/services/money.ts                共通
 src/views/simulator/**               シミュ
 src/services/simulator/**            シミュ
 src/state/simulator/**               シミュ
-tests/simulator/**                   シミュ
-scripts/_sim-*.ts                    シミュ
 scripts/_tree-*                      シミュ
 scripts/ai-tree/**                   シミュ
 scripts/sim-telemetry.mjs            シミュ
@@ -236,7 +231,6 @@ docs/org/analytics/**                分析
 docs/org/research/**                 リサーチ
 docs/org/video/**                    動画
 docs/org/blog/**                     記事
-docs/org/monkey/**                   モンキー
 
 # デイリークラフトチャレンジ (デイリー部長、10-22)
 src/views/daily/**                   デイリー
@@ -292,3 +286,57 @@ scripts/rule-paper-touch.mjs         監査
 scripts/check-all.mjs                監査
 scripts/bypass-cases.mjs             監査
 scripts/bypass-cases.json            監査
+
+# 12-10 監査 C1 (監査部長 3 代目、地図の監査 maps-a・maps-b): 死んだ行 5・効かない行 1 (market/** は legacy-rune.ts 1 本で共通が上書き) を消し、
+# 設計図の紙を README ② の持ち主に・Web の生きている画面 (人の記事) を記事に・既定 (共通) に落ちていた部の台本を部へ。設計図の紙は G-41 の持ち場の外 (止めは変わらない)
+docs/spec/README.md                  ブラック
+docs/spec/system.md                  ブラック
+docs/spec/engine.md                  ジン
+docs/spec/emu.md                     エミュ
+docs/spec/sim-*.md                   シミュ
+docs/spec/sim-map/**                 シミュ
+docs/spec/tutorial.md                チュートリアル
+docs/spec/shared-ui.md               デザイン
+docs/spec/daily.md                   デイリー
+docs/spec/post.md                    記事
+docs/spec/release.md                 最終チェック
+docs/spec/audit.md                   監査
+docs/spec/rule-map/*.md              監査
+src/views/post/**                    記事
+src/services/blog/**                 記事
+public/mtx-art/**                    スキン
+scripts/_daily-*                     デイリー
+scripts/daily-*                      デイリー
+scripts/_dev-daily-*                 デイリー
+scripts/dev-daily-*                  デイリー
+scripts/_pre-deploy-daily*           デイリー
+scripts/_blog-ugc-*                  記事
+scripts/blog-post-*                  記事
+scripts/emu-*                        エミュ
+scripts/_emu-*                       エミュ
+scripts/tree-*                       シミュ
+scripts/sim-row-table.mjs            シミュ
+scripts/sim-box-table.mjs            シミュ
+scripts/sim-dict-count.mjs           シミュ
+scripts/check-sim-*                  シミュ
+scripts/recipe-*                     シミュ
+scripts/vite-tree-*                  シミュ
+scripts/vite-recipe-*                シミュ
+scripts/sim-watch/**                 シミュ
+scripts/tut-*                        チュートリアル
+scripts/vite-sim-tutorial.mjs        チュートリアル
+scripts/visual-guard*                デザイン
+scripts/_visual-guard-*              デザイン
+scripts/visual-guard-samples/**      デザイン
+scripts/lint-hex*                    デザイン
+scripts/keep-prev-assets.mjs         デザイン
+scripts/_pre-deploy-design*          デザイン
+scripts/shared-ui-table.mjs          デザイン
+scripts/pre-deploy-guard.mjs         最終チェック
+scripts/pre-deploy-scope.mjs         最終チェック
+scripts/pre-deploy-table.mjs         最終チェック
+scripts/check-release-tidy.mjs       最終チェック
+scripts/check-flag-age.mjs           最終チェック
+scripts/poe2db-crawl*                リサーチ
+scripts/yt-subs*                     リサーチ
+scripts/subs-annotate*               リサーチ

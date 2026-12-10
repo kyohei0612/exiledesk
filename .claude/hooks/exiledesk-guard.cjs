@@ -121,7 +121,9 @@ const foreignWhy = (r) => `持ち場 (G-41、Y-04): 「${r.title}」は ${r.bad.
 // prod = 本番の出し (deploy:web・bump-version.mjs) / web = deploy:web /
 // direct = サーバーの口を直に呼ぶ・wrangler deploy (--dry-run の区切りは除く)。bare は heredoc と -m の文を除いた物
 // 読むだけの区切り (git show / log / grep / diff、grep・rg・cat・head・tail・sed -n・Select-String・Get-Content など) は字が入っていても出しと見ない
-const PROD_WEB = /\bdeploy:web(?![\w:-])/;
+// 12-10 棚卸し: 字が在るだけ (node -e で package.json を読む・ls …/bump-version.mjs) で止めていた 18 回は 18 回とも形を替えて通った。打つ形 (pnpm / npm / yarn の deploy:web、node で bump-version.mjs を回す) だけを出しと見る
+const PROD_WEB = /\b(?:pnpm|npm|yarn)(?:\.cmd)?\b[^\n]*?\s(?:run(?:-script)?\s+)?["']?deploy:web(?![\w:-])/;
+const BUMP = /\bnode(?:\.exe)?\b[^\n]*?(?:\s["']?[^\s"'-][^\s"']*bump-version\.mjs|(?:require|import)\s*\(?\s*["'`][^"'`]*bump-version\.mjs)/;
 const READ_ONLY = /^\s*(?:git\s+(?:-C\s+\S+\s+|--no-pager\s+)*(?:show|log|grep|diff|blame|status)\b|(?:grep|rg|cat|head|tail|less|wc|awk|echo|Select-String|Get-Content|type|findstr)\b|sed\s+-n\b)/i;
 // 区切り (; & | 改行) は引用符の外だけで切る (grep -E "済み|deploy:web" の模様の中を出しと読んでいた、12-10 B12)。bash -c "…" の中は 1 つの区切りのまま見る
 const splitOutside = (s) => { const out = []; let cur = "", q = ""; for (const ch of String(s)) { if (q) { if (ch === q) q = ""; cur += ch; } else if (ch === '"' || ch === "'") { q = ch; cur += ch; } else if (/[;&|\n]/.test(ch)) { if (cur.trim()) out.push(cur); cur = ""; } else cur += ch; } if (cur.trim()) out.push(cur); return out; };
@@ -130,7 +132,7 @@ function releaseKinds(bare) {
   const any = (re) => segs.some((s) => re.test(s));
   return {
     web: any(PROD_WEB),
-    prod: any(PROD_WEB) || any(/bump-version\.mjs/),
+    prod: any(PROD_WEB) || any(BUMP),
     direct: segs.some((seg) =>
       !/--dry-run\b/.test(seg) &&
       (/\bwrangler(?:\.cmd)?\b[^\n]*?\s(?:versions\s+)?deploy\b/.test(seg) ||
@@ -172,6 +174,9 @@ process.stdin.on("end", () => {
     process.exit(2);
   };
   const releaseOk = () => marks.ok("release"); // G-38b: ある・2 時間以内・引用の行
+  // 止めずに直して通す (12-10 止めすぎの棚卸し、rewrite.cjs): 形だけの止めは直して通し、直した後の形で下の見張りを全部通す
+  const rw = require(path.join(__dirname, "rewrite.cjs")).fix(tool, ti, { repo: REPO, longWhy: tool === "Read" ? longOut.why(tool, ti, input.cwd) : "" });
+  if (rw.input) { Object.assign(ti, rw.input); notes.push(...rw.notes); }
   { const lo = longOut.why(tool, ti, input.cwd); if (lo) block(lo); }
   // G-38b 印 (release・hooks・d1) は Write で引用を入れて置く。引用は会話の記録のオーナーの発言 (2 時間以内) と照らす。Bash での作り・touch は止める
   { const pb = marks.placeBlock(tool, ti, input); if (pb) block(pb); }
@@ -251,8 +256,10 @@ process.stdin.on("end", () => {
       block("2 分を超えて待つ回しは表で回さない (G-45、途中が見えない)。run_in_background で回し、出力を progress\\<名前>-run.log へ区切りごとに 1 行書き足して、Monitor で見張る");
     // 2. 裏で回す物は回しの記録 (-run.log) に書く。dev サーバー (vite・dev:web・preview) は除く
     // (「preview」は pnpm / npm の台本の名前の時だけ。ExileDesk-preview のパスの台本は除かない)
+    // 12-10 棚卸し: 止めた 252 回の多くは短い裏の回し (git・build など)。止めるのは長く回る台本だけ (LONG_RUN)、ほかは知らせ
+    const LONG_RUN = /\b(vitest|playwright)\b|\b(pnpm|npm)(\s+-\S+)*\s+(run\s+)?test\b|tree-checks|check-all|audit-run|pre-deploy-guard|visual-guard|recipe-guards|tree-open-speed|tree-drift-guard|sweep|crawl|bisect|sim-watch/;
     if (ti.run_in_background && !/-run\.log/.test(cmd) && !/\b(vite|dev:web|preview:prod|serve)\b|\b(pnpm|npm)(\s+-\S+)*\s+(run\s+)?preview\b/.test(cmd))
-      block("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を見張る (grep で済み・中止・エラー・止ま・詰まの行だけ通す、G-45 ②)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
+      (LONG_RUN.test(cmd) ? block : (w) => notes.push(w))("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を見張る (grep で済み・中止・エラー・止ま・詰まの行だけ通す、G-45 ②)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
     // 作業場 ExileDesk-preview* での checkout / reset は出す・見張りの段取りなので通す
     const inPreview = /git\s+-C\s+["']?[^"'\s]*ExileDesk-preview/i.test(cmd);
 
@@ -262,7 +269,8 @@ process.stdin.on("end", () => {
     // 12-02 (メモの整理 5 代目、オーナー「おｋすすめて」): origin への soft reset と PR を止める (R-08)
     if (gitRe(String.raw`reset\s+(\S+\s+)*--soft\s+(\S+\s+)*["']?(refs/remotes/)?origin/`).test(cmd)) block("git reset --soft origin/… は使わない (ほかのセッションの fetch で進んだ分を打ち消す。まとめ直しは自分の数だけ HEAD~N。G-34・R-08)");
     if (/\bgh\s+pr\s+create\b/.test(cmd)) block("PR は作らない (main に直接 commit・push。G-34・R-08)");
-    if (!inPreview && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(cmd)) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で。G-34)");
+    // 12-10 (テスト集 G0b): preview の字がコマンドのどこかに在るだけで本体の切り替えも通っていた。区切りごとに、その区切りが preview を指す時だけ通す
+    if (splitOutside(cmd).some((seg) => !/git\s+-C\s+["']?[^"'\s]*ExileDesk-preview/i.test(seg) && gitRe(String.raw`(switch|checkout)\s+(?!--\s)`).test(seg))) block("本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で。G-34)");
     // G-48 (11-22): Bash / PowerShell からフック・台本・持ち物の表を書き換える (sed -i・>・tee・cp・Set-Content・writeFileSync など) のも印が要る。
     //    区切り (; & | 改行) ごとに、守る物の名前と書き換えの語が同じ区切りにあれば止める。heredoc の中身は見ない
     if (!marks.ok("hooks")) {
@@ -272,7 +280,8 @@ process.stdin.on("end", () => {
     }
     // recipe E20 (12-05 オーナー「作ろう」= 穴の案 v3.1 の 4): 数えの控えの書き直し (tree-shown-guard.mjs --write-baseline) も印 hooks (G-38b、引用入り) が要る
     if (/tree-shown-guard\.mjs[^;&|\n]*--write-baseline/.test(cmd) && !marks.ok("hooks")) block(`数えの控え (scripts/tree-count-baseline.json) の書き直しは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48・G-38b・recipe E20)${marks.tip("hooks")}`);
-    if (/(^|[;&|]\s*)cd\s+[^;&|\n]+?\s*(&&|;)/.test(cmd)) block("cd をつながない (許可の窓で止まる。G-33。git -C や絶対パスで)");
+    // G-33 (12-10 棚卸し): 止めた 864 回 (全部の止めの 3 割) のうち 811 回が 3 分以内に形を替えて通った。許可の窓は G-31 (auto-allow-bash) が開けるので知らせだけ
+    if (/(^|[;&|]\s*)cd\s+[^;&|\n]+?\s*(&&|;)/.test(cmd)) notes.push("cd のつなぎより git -C や絶対パスで (G-33。許可の窓は G-31 が開ける)");
 
     // 設計図が先 (G-35、10-29 オーナー「全部フックでええんやないか」、G-20): エンジン・エミュ・シミュ・共通の部品のコードの commit は、
     //    同じ commit に docs/spec/ があるか、commit の文に設計図の番号 (S-50b・M-31・E-33 など) が要る
@@ -296,7 +305,11 @@ process.stdin.on("end", () => {
       const cdir = (pre.match(/\s-C\s+("[^"]+"|'[^']+'|\S+)/) || [])[1];
       const root = cdir && !/\$/.test(cdir) ? path.resolve(base, winPath(cdir)) : base;
       const git = (args) => { try { return require("child_process").execSync(`git ${args}`, { cwd: root, encoding: "utf8", windowsHide: true, timeout: 5000, stdio: ["ignore", "pipe", "ignore"] }); } catch { return ""; } };
-      git("diff --cached --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
+      // 12-10 棚卸し: `git commit … -- <パス>` (= --only) はそのパスだけ入れる。ほかの部長が index に置いた物を自分の commit と見て止めない
+      const seg = ecmd.slice(ecmd.search(gitRe(String.raw`commit\b`))).split(/[;&|\n]/)[0].replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
+      const only = /\s--\s+(.+)$/.test(seg) ? seg.replace(/^[\s\S]*?\s--\s+/, "").split(/\s+/).filter(Boolean).map((f) => winPath(f.replace(/^["']|["']$/g, ""))) : [];
+      if (only.length) only.forEach((f) => files.add(f));
+      else git("diff --cached --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
       const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
       if (all) git("diff HEAD --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
       const amend = /--amend\b/.test(ecmd);
@@ -390,7 +403,11 @@ process.stdin.on("end", () => {
       if (unseen.length) block(`送る前に絵を Read で開いて、画面全体に崩れ (重なり・切れ・送り棒・小さすぎる字) が無いかを見る (G-53): ${unseen.slice(0, 4).join("・")}`);
     }
   }
-  if (notes.length)
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `[ExileDesk の見張り] 知らせ (止めていない): ${notes.join(" / ")}` } }));
+  if (notes.length || rw.input) {
+    const o = { hookEventName: "PreToolUse" };
+    if (notes.length) o.additionalContext = `[ExileDesk の見張り] 知らせ (止めていない): ${notes.join(" / ")}`;
+    if (rw.input) Object.assign(o, { permissionDecision: "allow", permissionDecisionReason: "ExileDesk の見張りが形を直して通した", updatedInput: ti });
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: o }));
+  }
   process.exit(0);
 });

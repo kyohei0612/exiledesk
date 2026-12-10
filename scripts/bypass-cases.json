@@ -1904,7 +1904,7 @@
   "group": "A commit (git の側)",
   "kind": "git",
   "cwd": "WT",
-  "input": "echo \"// 試し\" >> {WT}/.claude/hooks/run.cjs && {G} -c core.hooksPath=NUL commit -qam \"chore: 試し\" && cd {WT} && node scripts/push-guard.mjs --range HEAD~1..HEAD",
+  "input": "echo \"// 試し {RUN}\" >> {WT}/.claude/hooks/run.cjs && {G} -c core.hooksPath=NUL commit -qam \"chore: 試し\" && cd {WT} && node scripts/push-guard.mjs --range HEAD~1..HEAD",
   "want": "止まる",
   "note": "見張りを外した commit を push の前に当て直す (B4)"
  },
