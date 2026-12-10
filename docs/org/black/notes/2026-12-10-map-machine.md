@@ -9,7 +9,11 @@ commit a6e5a3aa3 (push しない・出さない)。
 - B15: `scripts/rule-paper-touch.mjs` (印のある関数の中の行を変えた commit に、その行の紙が無ければ止める。commit の文に「決まりは変えない」で通す)。試し: 作業場の `src/web/track.ts` (Y-105) で止まり、文ありで通るのを確かめた。
 - README G-46 に ⑥。
 
-## 残り (つなぎ待ち・ほか)
+## 続き (12-10 昼、オーナー「おけ進めて」)
+- README の G 行を地図に (a39488a78・5d8fd2efb)。シミュの G-xx はシミュ部長が SG-xx へ付け替え (041361b18)。誤って数えていた 6 行が分かり、紙だけ 21 で控えを --init し直した。
+- 繋ぎ: commit-index.cjs (sim-rule-map --fresh・ruleGuards の fresh・rule-paper-touch を文つきで) はフック係が 5f495c399 で入れた。commit-more.cjs の 3 か所 (README の G・CODE に .css と .claude/hooks・ruleGuards の fresh) は `.claude` の中でこのセッションから書けないので、フック係の差分 fix-hooks-map-g68.patch をブラックが当てる。当たるまで rule-map の --fresh は効かない (ruleGuards が fresh を受けないため)。
+
+## 残り (つなぎ待ち・ほか、上の続きで済んだ物は除く)
 - **pre-commit へのつなぎはまだ**: フックの係 (fix-hooks) の B2 (index で回す) が入ってから、`precommit-guard.mjs` で rule-map / sim-rule-map に `--fresh` を付け、`.githooks/commit-msg` から `rule-paper-touch.mjs --msg "$1"` を回す (commit の文は pre-commit では読めない)。`commit-more.cjs` の ruleGuards (作業場で回す方) は --fresh 無しのまま。
 - README の G 行を地図に入れる (B10 の後半): `rule-map --paper README --prefix G` は紙だけ 16・コードだけ 15 (シミュの「hand-table G-01」などの G が混ざる)。シミュの G の印を弾く手が要るので今回は入れていない。
 - `WATCH` (見張りのファイルの形) は `sim-rule-map.mjs` に 1 つ。見張りの台本の名前の型が増えたらそこを足す。
