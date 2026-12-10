@@ -1,0 +1,236 @@
+/* 木の画面の上の帯を自前で作る 4 案 (モック、12-11・デザイン部長)。絵 (ui-art) は使わない。CSS と線の印 (svg) だけ。
+   本物の帯は data-xb-hidden で見えなくする (高さ 0、押せない)。探すの一覧だけ見せる (bar.js がこちらのボタンの下へ置き直す) */
+html:root:root body [data-tree-page] [data-tree-head][data-xb-hidden][data-xb-hidden] {
+  visibility: hidden !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; overflow: visible !important; box-shadow: none !important;
+}
+html:root:root body [data-tree-head][data-xb-hidden] [data-tree-hand-find-list] { visibility: visible !important; z-index: 80 !important; }
+
+/* ---------- みな同じ下地 ---------- */
+.xb {
+  --i0: #0f0d0c; --i1: #191513; --i2: #231e1a; --i3: #2f2822; --edge: rgba(255, 222, 176, .10); --edge2: rgba(255, 222, 176, .2);
+  --gold: #dcb76c; --gold2: #f4dfa6; --goldd: #8d7243; --ember: #ff7a2c; --ember2: #ffb04a; --tx: #ece2d2; --dim: #9e917d; --dim2: #6f6455;
+  position: relative; z-index: 31; display: flex; flex-direction: column; gap: 0; color: var(--tx);
+  font-family: "Zen Kaku Gothic New", system-ui, sans-serif; font-size: 13px; line-height: 1.2; user-select: none;
+}
+.xb button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.xb button:disabled { cursor: default; opacity: .42; }
+.xb button:focus-visible, .xb .xb-note:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+.xb .xb-i { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xb-row { display: flex; align-items: center; min-width: 0; }
+.xb-tabs, .xb-steps, .xb-acts, .xb-result, .xb-tools, .xb-tool-g { display: flex; align-items: center; min-width: 0; }
+.xb-tab { position: relative; display: inline-flex; align-items: center; }
+.xb-tab-t { display: inline-flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.xb-tab-name { font-size: 11px; color: var(--dim); letter-spacing: .08em; }
+.xb-tab-sub { font-size: 14px; font-weight: 700; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.xb-tab-n, .xb-step-n { font-family: "Zen Antique", serif; font-weight: 400; }
+.xb-tab-x { opacity: 0; width: 18px; height: 18px; justify-content: center; border-radius: 4px; color: var(--dim); }
+.xb-tab:hover .xb-tab-x, .xb-tab.on .xb-tab-x { opacity: .7; }
+.xb-tab-x .xb-i { width: 11px; height: 11px; }
+.xb-step-sub { font-size: 11px; color: var(--dim); font-weight: 400; margin-left: 4px; }
+.xb-step-c { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; background: rgba(0, 0, 0, .35); margin-left: 4px; }
+.xb-why { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.xb-result { flex: 1 1 0; gap: 8px; justify-content: flex-start; overflow: hidden; }
+.xb-pass { display: inline-flex; align-items: center; gap: 4px; color: #9fe0a0; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.xb-hold { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--gold2); font-variant-numeric: tabular-nums; }
+.xb-note { position: relative; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); cursor: help; white-space: nowrap; }
+.xb-note .xb-i { color: #8fc6ef; }
+.xb-note-tip { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 90; width: 320px; padding: 10px 12px; border-radius: 8px; background: #141110; border: 1px solid var(--edge2); box-shadow: 0 12px 30px rgba(0, 0, 0, .6); flex-direction: column; gap: 6px; white-space: normal; color: var(--tx); line-height: 1.5; }
+.xb-note:hover .xb-note-tip, .xb-note:focus .xb-note-tip { display: flex; }
+.xb-note-tip span::before { content: "・"; color: #8fc6ef; }
+
+/* 案を切り替える札 (モックだけ) */
+.xb-pick { position: fixed; left: 14px; bottom: 14px; z-index: 9999; display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; border-radius: 999px; background: rgba(12, 10, 9, .92); border: 1px solid rgba(255, 180, 90, .45); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); font: 13px "Zen Kaku Gothic New", sans-serif; color: #cbbca4; }
+.xb-pick a { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 8px; border-radius: 999px; color: #e9dcc6; text-decoration: none; font-weight: 700; border: 1px solid rgba(255, 220, 170, .15); }
+.xb-pick a.on { background: linear-gradient(#ffb04a, #e7651e); color: #1d0e04; border-color: transparent; }
+.xb-pick b { margin: 0 6px 0 4px; color: #f4dfa6; }
+
+/* ================= 案 A 鍛えた鉄の一本帯 =================
+   帯は 1 枚の鉄。区切りは鋲の打たれた細い溝だけ。ボタンは帯から浮かせず、彫り込み。明るいのは「100 人回す」(溶けた鉄) だけ */
+[data-bar="a"] .xb {
+  margin: 0 0 8px; border-radius: 10px; overflow: visible;
+  background:
+    radial-gradient(120% 140% at 50% -40%, rgba(255, 170, 90, .07), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 5px),
+    linear-gradient(#2a231e, #1a1613 55%, #141110);
+  box-shadow: inset 0 1px 0 rgba(255, 226, 180, .16), inset 0 -1px 0 rgba(0, 0, 0, .7), 0 6px 16px rgba(0, 0, 0, .45), 0 0 0 1px #0a0807;
+}
+[data-bar="a"] .xb-row1 { height: 50px; padding: 0 10px 0 6px; border-bottom: 1px solid rgba(0, 0, 0, .65); box-shadow: 0 1px 0 rgba(255, 226, 180, .06); }
+[data-bar="a"] .xb-row2 { height: 46px; padding: 0 10px; gap: 14px; }
+[data-bar="a"] .xb-tabs { gap: 2px; flex: none; }
+[data-bar="a"] .xb-tab-b { height: 50px; padding: 0 12px 0 8px; gap: 9px; position: relative; color: var(--dim); }
+[data-bar="a"] .xb-tab-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 5px; font-size: 16px; color: var(--dim); background: linear-gradient(#1a1613, #0f0d0c); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 226, 180, .08); }
+[data-bar="a"] .xb-tab.on .xb-tab-b { color: var(--tx); }
+[data-bar="a"] .xb-tab.on .xb-tab-n { color: #2a1405; background: radial-gradient(circle at 50% 30%, #ffe2a0, #f3a443 55%, #b85a1a); box-shadow: 0 0 12px rgba(255, 150, 60, .45), inset 0 -2px 3px rgba(120, 40, 0, .5); }
+[data-bar="a"] .xb-tab.on .xb-tab-b::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--ember2), transparent); }
+[data-bar="a"] .xb-tab-b:hover { color: var(--tx); }
+[data-bar="a"] .xb-ico { height: 32px; padding: 0 9px; border-radius: 6px; color: var(--dim); }
+[data-bar="a"] .xb-ico:hover:not(:disabled) { color: var(--gold2); background: rgba(255, 226, 180, .06); }
+[data-bar="a"] .xb-copy span { font-size: 12px; }
+[data-bar="a"] .xb-steps { margin-left: auto; gap: 0; padding: 0 4px; }
+[data-bar="a"] .xb-step { height: 50px; padding: 0 10px; gap: 8px; color: var(--dim); position: relative; }
+[data-bar="a"] .xb-step-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; border: 1.5px solid var(--dim2); }
+[data-bar="a"] .xb-step.done { color: var(--gold); }
+[data-bar="a"] .xb-step.done .xb-step-n { border-color: var(--goldd); background: rgba(220, 183, 108, .14); }
+[data-bar="a"] .xb-step.on { color: var(--tx); font-weight: 700; }
+[data-bar="a"] .xb-step.on .xb-step-n { border: 0; color: #2a1405; background: radial-gradient(circle at 50% 30%, #ffe2a0, #f3a443 55%, #b85a1a); box-shadow: 0 0 14px rgba(255, 150, 60, .5); }
+[data-bar="a"] .xb-step.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--ember2); box-shadow: 0 0 8px var(--ember); }
+[data-bar="a"] .xb-step:hover:not(:disabled):not(.on) { color: var(--gold2); }
+[data-bar="a"] .xb-step-j { width: 22px; height: 1.5px; background: linear-gradient(90deg, var(--dim2), var(--goldd)); opacity: .6; }
+[data-bar="a"] .xb-acts { gap: 6px; flex: none; }
+[data-bar="a"] .xb-btn { height: 32px; padding: 0 13px; border-radius: 6px; font-weight: 700; color: var(--tx); background: linear-gradient(#1b1714, #131010); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 226, 180, .07); }
+[data-bar="a"] .xb-btn:hover:not(:disabled) { color: var(--gold2); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 226, 180, .07), 0 0 0 1px rgba(220, 183, 108, .35); }
+[data-bar="a"] .xb-run { padding: 0 18px; color: #2a1104; background: linear-gradient(#ffc066, #f2832e 55%, #c4511a); box-shadow: 0 0 0 1px #6b2608, 0 0 16px rgba(255, 120, 40, .35), inset 0 1px 0 rgba(255, 240, 200, .7); }
+[data-bar="a"] .xb-run:disabled { opacity: 1; color: #8a7a66; background: linear-gradient(#2a241f, #1d1915); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 150, 60, .18); }
+[data-bar="a"] .xb-run:hover:not(:disabled) { color: #2a1104; filter: brightness(1.08); }
+[data-bar="a"] .xb-few:disabled, [data-bar="a"] .xb-test:disabled { opacity: .45; }
+[data-bar="a"] .xb-result { padding-left: 14px; border-left: 1px solid rgba(0, 0, 0, .6); box-shadow: -1px 0 0 rgba(255, 226, 180, .05); }
+[data-bar="a"] .xb-tools { gap: 4px; flex: none; }
+[data-bar="a"] .xb-tool-g { gap: 0; padding: 0 4px; margin: 0 6px; border-left: 1px solid rgba(0, 0, 0, .6); border-right: 1px solid rgba(0, 0, 0, .6); }
+[data-bar="a"] .xb-tool-g .xb-ico span { font-size: 12px; }
+[data-bar="a"] .xb-mod { background: none; box-shadow: none; color: var(--dim); font-weight: 400; }
+
+/* ================= 案 B 炉の計器盤 =================
+   上は木のタブ (盤の縁に差したつまみ) と段の札 (丸い計器を線でつなぐ)。下は彫り込んだ盤の中に操作と結果の読み出し窓 */
+[data-bar="b"] .xb { margin: 0 0 8px; gap: 0; }
+[data-bar="b"] .xb-row1 { height: 52px; align-items: flex-end; padding: 0 6px; }
+[data-bar="b"] .xb-tabs { gap: 4px; align-self: flex-end; }
+[data-bar="b"] .xb-tab-b { height: 44px; padding: 0 16px 0 10px; gap: 9px; border-radius: 10px 10px 0 0; color: var(--dim); background: linear-gradient(#1e1a16, #15120f); box-shadow: inset 0 1px 0 var(--edge), inset 1px 0 0 rgba(255, 226, 180, .04), inset -1px 0 0 rgba(0, 0, 0, .5); }
+[data-bar="b"] .xb-tab.on .xb-tab-b { height: 48px; color: var(--tx); background: linear-gradient(#3a2f25, #2a231d); box-shadow: inset 0 2px 0 var(--ember2), inset 0 1px 12px rgba(255, 150, 60, .12), inset 1px 0 0 rgba(255, 226, 180, .08); }
+[data-bar="b"] .xb-tab-n { font-size: 22px; color: var(--goldd); }
+[data-bar="b"] .xb-tab.on .xb-tab-n { color: var(--ember2); text-shadow: 0 0 10px rgba(255, 140, 50, .6); }
+[data-bar="b"] .xb-tab-x { position: absolute; right: 2px; top: 4px; }
+[data-bar="b"] .xb-ico { height: 34px; padding: 0 10px; border-radius: 8px; color: var(--dim); }
+[data-bar="b"] .xb-tabs > .xb-ico { align-self: center; margin-top: 6px; }
+[data-bar="b"] .xb-ico:hover:not(:disabled) { color: var(--gold2); background: rgba(255, 226, 180, .06); }
+[data-bar="b"] .xb-steps { margin-left: auto; align-self: center; gap: 0; padding-top: 4px; }
+[data-bar="b"] .xb-step { flex-direction: column; gap: 3px; color: var(--dim); min-width: 74px; }
+[data-bar="b"] .xb-step-t { font-size: 11px; }
+[data-bar="b"] .xb-step-sub { display: none; }
+[data-bar="b"] .xb-step-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; color: var(--dim); background: radial-gradient(circle at 50% 35%, #2b241e, #120f0d); box-shadow: 0 0 0 1.5px #3b3129, inset 0 2px 3px rgba(0, 0, 0, .7); }
+[data-bar="b"] .xb-step.done { color: var(--gold); }
+[data-bar="b"] .xb-step.done .xb-step-n { color: #241a0c; background: radial-gradient(circle at 50% 35%, #f3dca0, #b88f48); box-shadow: 0 0 0 1.5px #6b5428; }
+[data-bar="b"] .xb-step.on { color: var(--tx); font-weight: 700; }
+[data-bar="b"] .xb-step.on .xb-step-n { color: #2a1104; background: radial-gradient(circle at 50% 35%, #fff0c0, #ff9f3e 60%, #c4511a); box-shadow: 0 0 0 2px #ffd18a, 0 0 18px rgba(255, 130, 40, .7); }
+[data-bar="b"] .xb-step-j { width: 26px; height: 2px; margin: 0 -18px; transform: translateY(-9px); background: #3b3129; }
+[data-bar="b"] .xb-row2 { height: 54px; gap: 14px; padding: 0 12px; border-radius: 0 10px 10px 10px; background: linear-gradient(#2a231e, #1c1815); box-shadow: inset 0 1px 0 rgba(255, 226, 180, .14), 0 0 0 1px #0a0807, 0 6px 16px rgba(0, 0, 0, .45); }
+[data-bar="b"] .xb-acts { gap: 8px; flex: none; }
+[data-bar="b"] .xb-btn { height: 34px; padding: 0 14px; border-radius: 8px; font-weight: 700; color: var(--tx); background: linear-gradient(#3a3129, #241e19); box-shadow: inset 0 1px 0 rgba(255, 226, 180, .18), 0 2px 0 #0b0908, 0 3px 6px rgba(0, 0, 0, .4); }
+[data-bar="b"] .xb-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 226, 180, .1), 0 1px 0 #0b0908; }
+[data-bar="b"] .xb-btn:hover:not(:disabled) { color: var(--gold2); }
+[data-bar="b"] .xb-run { height: 38px; padding: 0 22px; border-radius: 19px; font-size: 14px; color: #2a1104; background: linear-gradient(#ffc76e, #f2832e 55%, #c4511a); box-shadow: inset 0 1px 0 rgba(255, 245, 210, .8), 0 2px 0 #6b2608, 0 0 22px rgba(255, 120, 40, .4); }
+[data-bar="b"] .xb-run:disabled { opacity: 1; color: #8a7a66; background: linear-gradient(#2e2721, #201b17); box-shadow: inset 0 1px 0 rgba(255, 226, 180, .08), 0 2px 0 #0b0908; }
+[data-bar="b"] .xb-run:hover:not(:disabled) { color: #2a1104; filter: brightness(1.08); }
+[data-bar="b"] .xb-result { height: 36px; padding: 0 14px; border-radius: 6px; background: #0b0908; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08); }
+[data-bar="b"] .xb-result:empty::before { content: "結果はここに出る"; color: var(--dim2); font-size: 12px; letter-spacing: .1em; }
+[data-bar="b"] .xb-hold { font-family: ui-monospace, "Cascadia Mono", monospace; color: #ffb04a; text-shadow: 0 0 8px rgba(255, 140, 50, .5); font-size: 14px; }
+[data-bar="b"] .xb-why { max-width: 220px; }
+[data-bar="b"] .xb-tools { gap: 6px; flex: none; }
+[data-bar="b"] .xb-tool-g { gap: 4px; }
+[data-bar="b"] .xb-tool-g .xb-ico { width: 36px; height: 34px; padding: 0; justify-content: center; border-radius: 8px; background: linear-gradient(#332b24, #221d18); box-shadow: inset 0 1px 0 rgba(255, 226, 180, .14), 0 2px 0 #0b0908; color: var(--tx); }
+[data-bar="b"] .xb-tool-g .xb-ico span { display: none; }
+
+/* ================= 案 C 静かな刻印 =================
+   箱も縁も無し。字と細い線だけ。今いる所だけ金の字と炎の下線。押せる物は字のボタン、色が付くのは「100 人回す」だけ */
+[data-bar="c"] .xb { margin: 0 4px 6px; }
+[data-bar="c"] .xb-row1 { height: 46px; padding: 0 4px; border-bottom: 1px solid rgba(255, 226, 180, .09); }
+[data-bar="c"] .xb-row2 { height: 44px; padding: 0 4px; gap: 18px; }
+[data-bar="c"] .xb-tabs { gap: 14px; }
+[data-bar="c"] .xb-tab-b { height: 46px; gap: 8px; color: var(--dim); position: relative; }
+[data-bar="c"] .xb-tab-n { font-size: 24px; color: var(--dim2); }
+[data-bar="c"] .xb-tab.on .xb-tab-b { color: var(--tx); }
+[data-bar="c"] .xb-tab.on .xb-tab-n { color: var(--gold); }
+[data-bar="c"] .xb-tab.on .xb-tab-b::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--ember), var(--ember2) 60%, transparent); }
+[data-bar="c"] .xb-ico { height: 30px; padding: 0 6px; color: var(--dim); }
+[data-bar="c"] .xb-ico:hover:not(:disabled), [data-bar="c"] .xb-btn:hover:not(:disabled) { color: var(--gold2); }
+[data-bar="c"] .xb-steps { margin-left: auto; gap: 0; font-size: 13px; }
+[data-bar="c"] .xb-step { height: 46px; gap: 6px; color: var(--dim); position: relative; padding: 0 4px; }
+[data-bar="c"] .xb-step-n { font-size: 15px; color: var(--dim2); }
+[data-bar="c"] .xb-step.done { color: #bfae8e; }
+[data-bar="c"] .xb-step.on { color: var(--gold2); font-weight: 700; }
+[data-bar="c"] .xb-step.on .xb-step-n { color: var(--ember2); }
+[data-bar="c"] .xb-step.on::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: -1px; height: 2px; background: var(--ember2); box-shadow: 0 -2px 10px rgba(255, 140, 50, .6); }
+[data-bar="c"] .xb-step-j { width: 18px; height: 10px; margin: 0 4px; opacity: .45; background: linear-gradient(45deg, transparent 45%, var(--dim) 45% 55%, transparent 55%) top / 100% 50% no-repeat, linear-gradient(-45deg, transparent 45%, var(--dim) 45% 55%, transparent 55%) bottom / 100% 50% no-repeat; width: 6px; }
+[data-bar="c"] .xb-step-c { background: none; box-shadow: inset 0 0 0 1px var(--dim2); }
+[data-bar="c"] .xb-acts { gap: 16px; flex: none; }
+[data-bar="c"] .xb-btn { height: 30px; gap: 6px; color: #d8ccb8; font-weight: 500; }
+[data-bar="c"] .xb-run { padding: 0 16px; border-radius: 4px; color: #1f0c03; font-weight: 700; background: linear-gradient(90deg, #f07a2c, #ffae4a); box-shadow: 0 0 18px rgba(255, 120, 40, .28); }
+[data-bar="c"] .xb-run:disabled { opacity: 1; color: #7c6f5e; background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 160, 80, .22); }
+[data-bar="c"] .xb-run:hover:not(:disabled) { color: #1f0c03; filter: brightness(1.08); }
+[data-bar="c"] .xb-tools { gap: 14px; flex: none; }
+[data-bar="c"] .xb-tool-g { gap: 10px; padding-left: 14px; border-left: 1px solid rgba(255, 226, 180, .09); }
+[data-bar="c"] .xb-mod .xb-i { color: var(--gold); }
+[data-bar="c"] .xb-result { border-left: 1px solid rgba(255, 226, 180, .09); padding-left: 16px; }
+[data-bar="c"] .xb-hold { color: var(--tx); }
+
+/* ================= 案 D 道のりが主役 =================
+   作る順 (1 ベース → 4 結果) を幅いっぱいの矢羽の道にする。木のタブは左の小さな札にまとめる。操作と道具は下の 1 列 */
+[data-bar="d"] .xb { margin: 0 0 8px; gap: 6px; }
+[data-bar="d"] .xb-row1 { height: 50px; gap: 8px; }
+[data-bar="d"] .xb-tabs { gap: 2px; flex: none; height: 50px; padding: 0 6px; border-radius: 10px; background: linear-gradient(#221d19, #171310); box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px #0a0807; }
+[data-bar="d"] .xb-tab-b { height: 38px; padding: 0 10px 0 6px; gap: 8px; border-radius: 7px; color: var(--dim); }
+[data-bar="d"] .xb-tab-n { font-size: 20px; }
+[data-bar="d"] .xb-tab.on .xb-tab-b { color: var(--tx); background: rgba(255, 226, 180, .07); box-shadow: inset 0 0 0 1px rgba(220, 183, 108, .35); }
+[data-bar="d"] .xb-tab.on .xb-tab-n { color: var(--gold); }
+[data-bar="d"] .xb-tab:not(.on) .xb-tab-t { display: none; }
+[data-bar="d"] .xb-ico { height: 32px; padding: 0 8px; border-radius: 7px; color: var(--dim); }
+[data-bar="d"] .xb-ico:hover:not(:disabled) { color: var(--gold2); background: rgba(255, 226, 180, .06); }
+[data-bar="d"] .xb-copy span { display: none; }
+[data-bar="d"] .xb-steps { flex: 1 1 0; gap: 0; height: 50px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+[data-bar="d"] .xb-step-j { display: none; }
+[data-bar="d"] .xb-step { flex: 1 1 0; min-width: 0; height: 50px; padding: 0 26px 0 30px; gap: 10px; justify-content: flex-start; color: var(--dim); background: linear-gradient(#26201b, #191512); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%); margin-left: -12px; }
+[data-bar="d"] .xb-step:first-child { margin-left: 0; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); border-radius: 10px 0 0 10px; padding-left: 16px; }
+[data-bar="d"] .xb-step-n { font-size: 26px; color: var(--dim2); line-height: 1; }
+[data-bar="d"] .xb-step-t { display: inline-flex; flex-direction: column; align-items: flex-start; font-weight: 700; font-size: 13px; min-width: 0; overflow: hidden; }
+[data-bar="d"] .xb-step-sub { margin: 2px 0 0; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+[data-bar="d"] .xb-step-c { margin: 2px 0 0; }
+[data-bar="d"] .xb-step.done { color: #2a1d0b; background: linear-gradient(#e6c987, #b48a45); }
+[data-bar="d"] .xb-step.done .xb-step-n { color: rgba(42, 29, 11, .55); }
+[data-bar="d"] .xb-step.done .xb-step-sub { color: rgba(42, 29, 11, .7); }
+[data-bar="d"] .xb-step.done .xb-step-c { background: rgba(42, 29, 11, .2); }
+[data-bar="d"] .xb-step.on { color: #2a1104; background: linear-gradient(#ffcf7d, #f28a33 60%, #d1601f); }
+[data-bar="d"] .xb-step.on .xb-step-n { color: rgba(60, 20, 0, .6); }
+[data-bar="d"] .xb-step:hover:not(:disabled):not(.on):not(.done) { color: var(--tx); background: linear-gradient(#302820, #1f1a16); }
+[data-bar="d"] .xb-row2 { height: 44px; gap: 12px; padding: 0 8px; border-radius: 10px; background: linear-gradient(#1d1916, #141110); box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px #0a0807; }
+[data-bar="d"] .xb-acts { gap: 6px; flex: none; }
+[data-bar="d"] .xb-btn { height: 32px; padding: 0 12px; border-radius: 7px; font-weight: 700; color: var(--tx); box-shadow: inset 0 0 0 1px rgba(255, 226, 180, .14); }
+[data-bar="d"] .xb-btn:hover:not(:disabled) { color: var(--gold2); box-shadow: inset 0 0 0 1px rgba(220, 183, 108, .5); }
+[data-bar="d"] .xb-run { color: #2a1104; background: linear-gradient(#ffc066, #f2832e); box-shadow: 0 0 14px rgba(255, 120, 40, .3); }
+[data-bar="d"] .xb-run:disabled { opacity: 1; color: #8a7a66; background: none; box-shadow: inset 0 0 0 1px rgba(255, 150, 60, .25); }
+[data-bar="d"] .xb-run:hover:not(:disabled) { color: #2a1104; }
+[data-bar="d"] .xb-tools { gap: 4px; flex: none; }
+[data-bar="d"] .xb-tool-g { gap: 0; margin: 0 4px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255, 226, 180, .14); }
+[data-bar="d"] .xb-tool-g .xb-ico { border-radius: 0; height: 32px; }
+[data-bar="d"] .xb-tool-g .xb-ico + .xb-ico { box-shadow: -1px 0 0 rgba(255, 226, 180, .12); }
+
+/* ---------- スマホ横・狭い幅: 1 列ずつ横に流す。字を減らして印だけに ---------- */
+@media (max-width: 1000px) {
+  .xb .xb-row { overflow-x: auto; scrollbar-width: none; }
+  .xb .xb-row::-webkit-scrollbar { display: none; }
+  .xb .xb-tab:not(.on) .xb-tab-t, .xb .xb-copy span, .xb .xb-step-sub, .xb .xb-tool-g .xb-ico span, .xb .xb-note > span:not(.xb-note-tip), .xb .xb-why, .xb .xb-mod span { display: none; }
+  .xb .xb-step:not(.on) .xb-step-t { display: none; }
+  [data-bar] .xb-row1 { height: 40px; } [data-bar] .xb-row2 { height: 40px; }
+  [data-bar] .xb-tab-b, [data-bar] .xb-step { height: 40px; }
+  [data-bar="b"] .xb-step { min-width: 34px; } [data-bar="b"] .xb-step.on .xb-step-t { display: none; } [data-bar="b"] .xb-step-j { margin: 0; width: 10px; transform: none; }
+  [data-bar="d"] .xb-steps { height: 40px; } [data-bar="d"] .xb-step:not(.on) { flex: 0 0 64px; } [data-bar="d"] .xb-step.on { flex: 1 1 auto; }
+  [data-bar="d"] .xb-tabs { height: 40px; }
+  .xb-pick { bottom: 6px; padding: 3px 6px; font-size: 11px; } .xb-pick b { display: none; } .xb-pick a { height: 24px; min-width: 26px; }
+}
+
+/* 案 A の足し: 鉄の板が見えるように (四隅の鋲・縁の面取り・段は彫り込みの溝に収める) */
+[data-bar="a"] .xb {
+  border: 1px solid #4a3c30;
+  background:
+    radial-gradient(circle at 9px 9px, #8a7458 0 2px, #2a211b 2.5px 3.5px, transparent 4px),
+    radial-gradient(circle at calc(100% - 9px) 9px, #8a7458 0 2px, #2a211b 2.5px 3.5px, transparent 4px),
+    radial-gradient(circle at 9px calc(100% - 9px), #8a7458 0 2px, #2a211b 2.5px 3.5px, transparent 4px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #8a7458 0 2px, #2a211b 2.5px 3.5px, transparent 4px),
+    radial-gradient(120% 140% at 50% -40%, rgba(255, 170, 90, .08), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .014) 0 2px, transparent 2px 5px),
+    linear-gradient(#3a3028, #261f1a 50%, #1b1613);
+  box-shadow: inset 0 1px 0 rgba(255, 226, 180, .22), inset 0 -2px 0 rgba(0, 0, 0, .5), 0 8px 18px rgba(0, 0, 0, .5), 0 0 0 1px #0a0807;
+}
+[data-bar="a"] .xb-row1 { padding-left: 18px; padding-right: 18px; }
+[data-bar="a"] .xb-row2 { padding-left: 18px; padding-right: 18px; }
+[data-bar="a"] .xb-steps { height: 36px; padding: 0 6px; border-radius: 18px; background: #0f0c0a; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .1); }
+[data-bar="a"] .xb-step { height: 36px; }
+[data-bar="a"] .xb-step.on::after { bottom: 3px; }

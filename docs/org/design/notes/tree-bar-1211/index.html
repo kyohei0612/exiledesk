@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- シミュの木の画面の「上の帯」を自前で作る案のモック (12-11・デザイン部長)。開発版 1440 だけで開く単独のページ。
+     中身は本物の Web 版 (src/web/main.ts) をそのまま起こし、本番の木 r/s5UpXCCA を開く。
+     上の帯だけ bar.js が自前の部品 (絵を使わない、CSS だけ) で作り直し、押すと本物のボタンを押す。木の中は今のまま。本線のコードは触らない。
+     ?bar=a|b|c|d で案を選ぶ (無ければ前に選んだ案)。?bar=now = 今の本物のまま -->
+<html lang="ja" class="web-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>モック: 木の画面の上の帯 (自前で作る 4 案) — r/s5UpXCCA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    const q = new URLSearchParams(location.search);
+    const bar = q.get("bar") ?? localStorage.getItem("tree-bar-pick") ?? "a";
+    localStorage.setItem("tree-bar-pick", bar);
+    if (!/#recipe=/.test(location.hash)) {
+      const code = (await (await fetch(new URL("recipe-s5UpXCCA.txt", import.meta.url))).text()).trim();
+      history.replaceState(null, "", `${location.pathname}?page=sim-tree&bar=${bar}#recipe=${code}`);
+    }
+    await import("/src/web/main.ts");
+    // (Vite が new URL(`…`) の ?v= を固定にするので字は変数で作る)
+    const base = import.meta.url.replace(/index\.html.*$/, "");
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "bar.css?v=" + Date.now(); document.head.appendChild(css);
+    await import(/* @vite-ignore */ base + "bar.js?v=" + Date.now());
+  </script>
+</body>
+</html>
