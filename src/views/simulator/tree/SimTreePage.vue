@@ -233,7 +233,12 @@ watch(() => panel.value?.kind, (k) => { if (k === "hand") simOp("hand-open"); })
  */
 useDismiss(() => !!panel.value, [], closeHand, { swallow: false, keep: "[data-tree-canvas], [data-tree-mode-pill], [data-tree-memo-float], [role=dialog], [data-helptip-pop], [data-mod-list], [data-mod-add-menu]" });
 /** (box H1・view C15) 手の窓の「この手を消す」= その手と結果の箱・その下を消す (箱の × は 0.1.845 から出さない、view C15) */
-function clearHandOf(): void { const id = panel.value!.id; askLane(doc.value, id, (d) => clearHandAt(d, id), () => { t.edit((d) => clearHandAt(d, id)); panel.value = null; }); }
+// (view D11) 畳んだ兄弟の同じ場所の手も一緒に消す (1 つ戻すで一緒に戻る。前は箱の × removeHandOf が消していて、× を消した 5df5c947d で写しが落ちた)
+function clearHandOf(): void {
+  const id = panel.value!.id, ms = foldMirrors(doc.value, id, stripFolds(doc.value));
+  const clear = (d: typeof doc.value): void => { clearHandAt(d, id); for (const m of ms) if (d.boxes[m]?.hand) clearHandAt(d, m); };
+  askLane(doc.value, id, clear, () => { t.edit(clear); panel.value = null; });
+}
 function pickAim(a: Aim): void {
   const p = panel.value!;
   panel.value = null;
