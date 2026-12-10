@@ -99,7 +99,7 @@ export type { ModListOpts } from "./mod-list";
 export type { AimChainMode } from "./aim-odds";
 export { stepCost, aimChainMode } from "./aim-odds";
 // 段の換算 (段の番号 ↔ 段の名前の T・狙いが全部付く一番低いアイテムレベル・段の札の文字)
-export { tierIndexOf, tierRankOf, minIlvlFor, tierRankLabel, cardTierName, craftedKindOf, isCraftedSource, isDesecratedSource, isEmotionMod, isAlloyName } from "./tier-rank";
+export { tierIndexOf, tierRankOf, minIlvlFor, tierRankLabel, cardTierName, craftedKindOf, isCraftedSource, isDesecratedSource, isAnyLevelMod, isEmotionMod, isAlloyName, type OtherworldlyCls } from "./tier-rank";
 export { DESECRATION_EXCLUSIVE_COUNT } from "../../vendor/poe2htc/engine/probability";
 
 // 名簿

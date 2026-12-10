@@ -17,14 +17,31 @@ export const tierIndexOf = (data: PatchData, modId: string, rank: number): numbe
 export const tierRankOf = (data: PatchData, modId: string, index: number): number => (data.mods.get(modId)?.tiers.length ?? index) - index;
 /** 付いている MOD の段の名前の T (名前に数字が無ければ 99 = 一番下より下) */
 export const tierNoOf = (m: Pick<StageMod, "tierName">): number => Number(/\d+/.exec(m.tierName)?.[0] ?? 99);
+/** 異界の置き場を持つ部位 (item.cls・data の部位の束がそのまま入る形) */
+export type OtherworldlyCls = { pools: { otherworldly?: { prefixes: readonly string[]; suffixes: readonly string[] } } };
+const otherworldlyIds = new WeakMap<object, ReadonlySet<string>>();
+/**
+ * アイテムレベルを見ない冒涜専用の MOD か (E-11b の例外・E-62・E-63): 出どころ desecrated か、cls を渡せばその部位の異界の置き場 (pools.otherworldly) に在る物。
+ * 判定はここ 1 か所 (発現の候補 parts-unrevealed の exclusiveTest・シミュの適正のアイテムレベル minIlvlFor が同じ物を見る。オーナー 12-10「ゲームに合わせてくれ」)
+ */
+export function isAnyLevelMod(mod: { id: string; source?: string }, cls?: OtherworldlyCls): boolean {
+  if (isDesecratedSource(mod.source)) return true;
+  const ow = cls?.pools.otherworldly;
+  if (!ow) return false;
+  let ids = otherworldlyIds.get(ow);
+  if (!ids) otherworldlyIds.set(ow, (ids = new Set([...ow.prefixes, ...ow.suffixes])));
+  return ids.has(mod.id);
+}
 /**
  * 狙い (modId と段の T) が全部付く一番低いアイテムレベル = その段の MOD レベルの一番高い物。分かる狙いが無ければ null。
  * エッセンスの MOD は数えない (アイテムレベルの制限は無い、essence-specs の owner。段の T も普通の MOD の段で数えた名前で、エッセンスの 3 段では読めない。10-24 シミュ部長)
+ * 冒涜専用 MOD (isAnyLevelMod、cls を渡すと異界の MOD も) も数えない (E-11b の例外、段は全部 65 でもアイテムレベルを見ない。オーナー 12-10「ゲームに合わせてくれ」)。
+ * 噛み切られた骨で付けた物はアイテムレベルを見るが、噛み切られた骨はアイテムレベル 64 以下にしか打てず段 65 の冒涜専用 MOD は付かない (E-63) ので、骨の別はここに入れない
  */
-export function minIlvlFor(data: PatchData, aims: ReadonlyArray<{ modId: string; tier: number }>): number | null {
+export function minIlvlFor(data: PatchData, aims: ReadonlyArray<{ modId: string; tier: number }>, cls?: OtherworldlyCls): number | null {
   const lv = aims.map((a) => {
     const m = data.mods.get(a.modId);
-    if (!m || isCraftedSource(m.source)) return 0;
+    if (!m || isCraftedSource(m.source) || isAnyLevelMod(m, cls)) return 0;
     return m.tiers[m.tiers.length - a.tier]?.ilvl ?? 0;
   }).filter((x) => x > 0);
   return lv.length ? Math.max(...lv) : null;

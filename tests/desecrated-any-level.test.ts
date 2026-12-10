@@ -6,6 +6,8 @@ import { startFrom } from "../src/services/craft-stage/run-plan";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { revealOffers } from "../src/services/craft-stage/apply-desecrate";
 import { mulberry32 } from "../src/services/htc/rng";
+import { minIlvlFor, isAnyLevelMod } from "../src/services/craft-stage/tier-rank";
+import { GNAWED_MAX_ILVL } from "../src/services/craft-stage/stage-core";
 
 const data = loadPatch();
 const item = startFrom(data, "Champion Cuirass", 45, { rarity: "rare", mods: [{ mod: "Body_Armours_str/StunThreshold" }, { mod: "Body_Armours_str/LightningResistance" }] } as never, 1);
@@ -23,4 +25,28 @@ it("保存された骨: アイテムレベル 45 でも冒涜専用の MOD が�
 });
 it("噛み切られた骨: アイテムレベル 45 では冒涜専用の MOD は出ない", () => {
   expect(exclusiveSeen("desecrate_gnawed")).toBe(false);
+});
+
+// D47 #1 (オーナー 12-10「ゲームに合わせてくれ」、E-11b の例外・E-63): シミュの適正のアイテムレベル (minIlvlFor) も冒涜専用 MOD を数えない
+const owBase = [...data.bases.values()].find((b) => (b.pools.otherworldly?.prefixes.length ?? 0) > 0)!;
+const owId = owBase.pools.otherworldly!.prefixes[0];
+const desecratedId = [...data.mods.values()].find((m) => m.source === "desecrated" && m.tiers.some((t) => t.ilvl > GNAWED_MAX_ILVL))!.id;
+const normalId = "Body_Armours_str/LightningResistance";
+const topIlvl = (id: string) => data.mods.get(id)!.tiers.at(-1)!.ilvl;
+
+it("噛み切られた骨の別を入れない根拠: 冒涜専用 MOD の段はアイテムレベル 64 を超えるか 1 (ジュエルの深淵の MOD) だけ", () => {
+  const exclusive = [...data.mods.values()].filter((m) => isAnyLevelMod(m) || [...data.bases.values()].some((b) => isAnyLevelMod(m, b)));
+  expect(exclusive.length).toBeGreaterThan(0);
+  for (const m of exclusive) for (const t of m.tiers) expect(t.ilvl === 1 || t.ilvl > GNAWED_MAX_ILVL, `${m.id} ${t.ilvl}`).toBe(true);
+});
+it("minIlvlFor: 冒涜専用 MOD は数えない (一般 MOD だけの値、冒涜専用だけなら null)", () => {
+  expect(minIlvlFor(data, [{ modId: desecratedId, tier: 1 }])).toBeNull();
+  expect(minIlvlFor(data, [{ modId: desecratedId, tier: 1 }, { modId: normalId, tier: 1 }])).toBe(topIlvl(normalId));
+  expect(minIlvlFor(data, [{ modId: owId, tier: 1 }], owBase)).toBeNull();
+});
+it("isAnyLevelMod: 異界の置き場の MOD は部位 (cls) を渡せば出どころが無くても当たる", () => {
+  expect(data.mods.get(owId)?.source).toBe("desecrated");
+  expect(isAnyLevelMod({ id: owId })).toBe(false);
+  expect(isAnyLevelMod({ id: owId }, owBase)).toBe(true);
+  expect(isAnyLevelMod({ id: normalId }, owBase)).toBe(false);
 });

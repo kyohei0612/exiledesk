@@ -10,7 +10,7 @@ import type { StageApply, StageItem, StageMod, StageSide } from "../types";
 import type { Action, ModPool } from "./types";
 import type { Mods, PartCtx } from "./parts";
 import { markFloorOf } from "./desecrate-specs";
-import { isDesecratedSource } from "../tier-rank";
+import { isAnyLevelMod } from "../tier-rank";
 import { jaOfOmen } from "../../htc/game-names";
 import { tr } from "../../../i18n/lang";
 import { OMEN_KEY } from "./omen-keys";
@@ -28,15 +28,12 @@ function poolIds(item: StageItem, pools: readonly ModPool[], side: StageSide): s
   }
   return [...new Set(ids)];
 }
-/** 冒涜専用の MOD (冒涜の置き場の物と異界の MOD) */
-const exclusiveTest = (item: StageItem, side: StageSide) => {
-  const other = new Set(item.cls.pools.otherworldly?.[side === "prefix" ? "prefixes" : "suffixes"] ?? []);
-  return (mod: { id: string; source?: string }): boolean => isDesecratedSource(mod.source) || other.has(mod.id);
-};
+/** 冒涜専用の MOD (冒涜の置き場の物と異界の MOD)。判定は tier-rank の isAnyLevelMod 1 か所 (シミュの minIlvlFor と同じ、12-10)。候補は側で絞ってあるので両側の異界の id で見てよい */
+const exclusiveTest = (item: StageItem) => (mod: { id: string; source?: string }): boolean => isAnyLevelMod(mod, item.cls);
 interface PoolArgs { pools: readonly ModPool[]; floor: number; exclusiveAnyLevel: boolean; tag: string | null; except?: StageMod } // E-11b の例外 (冒涜専用はアイテムレベルを見ない = exclusiveAnyLevel、噛み切られた骨は見る)
 /** 発現の候補の置き場。tag (勢力の保証) があれば、そのタグの MOD だけを MOD ごとに等しく (2026-10-10 オーナー「等しい確率」) */
 function pool(data: PatchData, item: StageItem, side: StageSide, a: PoolArgs): Candidate[] {
-  const c = candidates(data, item, [side], a.floor, { pools: () => poolIds(item, a.pools, side), except: a.except, ...(a.exclusiveAnyLevel ? { anyLevel: exclusiveTest(item, side) } : {}) });
+  const c = candidates(data, item, [side], a.floor, { pools: () => poolIds(item, a.pools, side), except: a.except, ...(a.exclusiveAnyLevel ? { anyLevel: exclusiveTest(item) } : {}) });
   if (!a.tag) return c;
   return c.filter((x) => x.mod.tags.includes(a.tag!)).map((x) => ({ ...x, w: 1 }));
 }
@@ -218,7 +215,7 @@ export function drawOffers(data: PatchData, item: StageItem, hidden: StageMod, r
     if (u.faction) return drawTag();
     if (u.plain) return drawOne();
     const all = P(null, false);
-    const exclusive = exclusiveTest(item, hidden.side);
+    const exclusive = exclusiveTest(item);
     const isEx = (c: Candidate) => exclusive(c.mod);
     let ex = all.filter(isEx);
     let normal = all.filter((c) => !isEx(c));
