@@ -26,7 +26,11 @@ function runCourse(c: TopicCourse, seed: number, fails: Record<string, number>, 
   const hit = (at: string, st: TopicStep, top?: TopicStep): boolean => {
     const key = topicKey(st, data, it);
     const rs = st.use === "reveal" && top ? revealSeed(data, top, it, 1, g) : null;
-    const r = key ? applyCurrency(data, it, key, rs != null ? mulberry32(rs) : g, st.omens ?? []) : null;
+    let r = key ? applyCurrency(data, it, key, rs != null ? mulberry32(rs) : g, st.omens ?? []) : null;
+    // 決めた MOD が付く例を見せる手 (want) は、画面 (craft-lesson の want) と同じく付く種を選ぶ。選ばないと画面に出ない外れの道
+    // (adv-jewel-five の軽蔑の外れ = プレフィックス +1 個) を回し、後の発現の種探しが上限まで回って 120 秒を越えた (12-10)
+    const want = st.want;
+    for (let n = 0; want && key && n < 3000 && !r?.added?.some((m) => m.modId === want.mod && (!want.tier || m.tierName === want.tier)); n++) r = applyCurrency(data, it, key, g, st.omens ?? []);
     if (!r?.applied) { fail(at, st, r?.reason ?? "キーが無い"); return false; }
     it = r.item;
     for (let n = 0; n < 40 && (st.untilMax || (st.untilQuality != null && (it.quality ?? 0) < st.untilQuality)) && key && useReason(data, it, key, st.omens ?? []) === null; n++) it = applyCurrency(data, it, key, g, st.omens ?? []).item;
