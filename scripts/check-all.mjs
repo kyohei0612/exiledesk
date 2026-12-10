@@ -128,9 +128,15 @@ for (const c of heavy) await one(c);
 const notices = [];
 for (const c of NOTICE) if (fs.existsSync(c[1][0])) { const before = results.length; await one(c); notices.push(...results.splice(before)); }
 
-// 4. まとめ
-const red = results.filter((r) => !r.ok).map((r) => r.name);
+// 4. まとめ。既知の赤の札 (docs/org/audit/known-red.json、AU-11) が期限内の物は赤から外し「既知の赤」に分ける。期限を過ぎた札は効かない (赤に戻る)
+const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+let tags = [];
+try { tags = JSON.parse(fs.readFileSync(path.join(REPO, "docs", "org", "audit", "known-red.json"), "utf8")); } catch {}
+const tagOf = (name) => tags.find((t) => t.name === name);
+const known = results.filter((r) => !r.ok && tagOf(r.name) && today <= tagOf(r.name).until).map((r) => `${r.name} (札 ${tagOf(r.name).until} まで)`);
+for (const t of tags) if (today > t.until && results.some((r) => r.name === t.name && !r.ok)) log(`[知らせ] 既知の赤の札が期限切れ (${t.until}): ${t.name}。赤に戻した`);
+const red = results.filter((r) => !r.ok && !(tagOf(r.name) && today <= tagOf(r.name).until)).map((r) => r.name);
 fs.mkdirSync(path.dirname(LAST), { recursive: true });
-fs.writeFileSync(LAST, JSON.stringify({ at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), head, quick: has("--quick"), red, notices: notices.filter((r) => !r.ok).map((r) => r.name), results }, null, 1));
-log(`${red.length ? "止まり" : "済み"} check-all: ${results.length} 本・赤 ${red.length}${red.length ? ` (${red.join("・")})` : ""}・${Math.round((Date.now() - t0) / 1000)} 秒`);
+fs.writeFileSync(LAST, JSON.stringify({ at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), head, quick: has("--quick"), red, known, notices: notices.filter((r) => !r.ok).map((r) => r.name), results }, null, 1));
+log(`${red.length ? "止まり" : "済み"} check-all: ${results.length} 本・赤 ${red.length}${red.length ? ` (${red.join("・")})` : ""}${known.length ? `・既知の赤 ${known.length} (${known.join("・")})` : ""}・${Math.round((Date.now() - t0) / 1000)} 秒`);
 process.exit(red.length ? 1 : 0);

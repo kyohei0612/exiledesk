@@ -13,6 +13,7 @@
 
 ## 地図
 - 項目: docs/spec/audit.md。回す台本: scripts/audit-run.mjs (会話の記録を読む所は scripts/audit-log-scan.mjs)。
+- 既知の赤の札: known-red.json (check-all が期限まで赤から外す。足す・延ばすは G-48 の印、AU-11)。
 - 報告と数の控え: notes/audit-<日付>.md・.json (前回の数の起点。第 1 回 = notes/audit-2026-12-10.md)。
 - 見張りの台本 (監査の持ち物): 地図 scripts/rule-map.mjs (控え scripts/rule-map/)・scripts/sim-rule-map.mjs・scripts/rule-paper-touch.mjs、main 全体 scripts/check-all.mjs、抜け道のテスト集 scripts/bypass-cases.mjs (.json は G-48)。git の commit-msg の部品 scripts/precommit-guard.mjs・commit-index.cjs・index-mirror.cjs はフック係・ブラックと一緒に持つ。
 - 荒れの数え scripts/org-lint.mjs (ホワイトの残り) は 11-24 の台本の片付け (1e0c17ef7) で消えている。要るなら AU の項目として作り直す (todo.md)。
