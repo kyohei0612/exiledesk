@@ -8,6 +8,13 @@
 - 確かめの台本のこつ: アイテムに打つのは [data-stage-card] の click、棚の札は aria-label / title に名前。ベースのページは部位のボタン (aria-expanded) を開いてからベースのボタン。
 
 ## やる事
+- (12-10 監査 C で見つけたコードの側の候補。紙は今のコードに合わせ済み、直すのはブラックの OK の後)
+  - MOD 一覧の窓の × の説明 `CraftStage.vue` の close-title「閉じる (Esc / Tab / 枠の外を押す)」と上のコメントが古い (U-15a で枠の外では閉じない)。文を「Esc / Tab」に。
+  - `use-tab-fresh.ts` の `else if (dirty()) askLeave(…)` は届かない枝 (dirty なら inMaking が必ず真)。頭のコメントも「ベース選びの空から・金の指輪」のまま。枝とコメントを片付ける。
+  - `StageHomeBar.vue` がデイリーの画面のコード `views/daily/daily-time` の todayId を import (M-06b「デイリーの画面のコードを import しない」に反する)。todayId を共通の置き場へ移すのはデイリー部長と。
+  - 品質の上限の title「= ベース + 品質の最大値の MOD + インフューザー」(`for-share/item/StageQualityBar.vue:88`・コメント :22) は計算 (E-70a、超えの分を足さない) と違う → デザイン部長へ。
+  - 傑作のルーンで上げた札「1 段上に!」(`for-share/use-stage-fx.ts:54`) が M-49・U-62 (「段」と書かない) に反する。`state/for-share/tier-word.ts:3` のコメント (スイッチ tierWord) も古い → デザイン部長へ。
+  - 片付けたスイッチ・「開発版だけ」のコメントの残り (mark100 の 7 か所・StageRoutesPage.vue「始めの状態 (開発版だけ)」・StageWeightEdit.vue:2・trade-skill.ts:2 の tradeSkill)。M-32 の pick (StageAimPanel.vue) に印が無い。
 
 ## OK 待ち (エミュの画面の物。行は docs/pending-release.md、出し方もそこ)
 本番の作りでは src/web/release-flags.ts のスイッチで隠し、OK が出たら RELEASED に名前を 1 行 (revert・v-show で抜く旧手順はやめた、10-24)。

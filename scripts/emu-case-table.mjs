@@ -44,7 +44,7 @@ export function blockOf(t) {
   out.push("M-43 MOD 一覧の 1 行の出し方 (持っていない / 持っている × 行の状態):", "");
   out.push("| 行の状態 | 持っていない | 持っている |", "|---|---|---|");
   for (const s of t.HELD_STATES) out.push(`| ${t.HELD_STATE_WORDS[s]} | ${t.SHOW_WORDS[t.HELD_SHOW.free[s]].text} | ${t.SHOW_WORDS[t.HELD_SHOW.held[s]].text} |`);
-  out.push("", `- M-63 今のアイテムから始められない理由 (上から順に確かめ、当たった物の札): ${t.ROUTE_FROM_CHECKS.map((c, i) => `${i + 1} ${c.when} (${c.key})`).join(" → ")}。どれにも当たらなければ選べる。`);
+  out.push("", `- M-63 今のアイテムから始められない理由 (上から順に確かめる。どれかに当たれば「始めの状態」の選びごと出さない): ${t.ROUTE_FROM_CHECKS.map((c, i) => `${i + 1} ${c.when} (${c.key})`).join(" → ")}。どれにも当たらなければ選べる。`);
   out.push(`- M-51 品質の − / +: ${t.QUALITY_HOLD.step}% ずつ、長押しは押した時に 1 つ、${sec(t.QUALITY_HOLD.firstMs)} 秒後から ${sec(t.QUALITY_HOLD.everyMs)} 秒ごと。`);
   out.push("", END);
   return out.join("\n");
