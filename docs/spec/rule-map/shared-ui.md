@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 133 (印 115・口 18・表 0)。印のある行 120・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 134 (印 116・口 18・表 0)。印のある行 121・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -44,6 +44,7 @@
 | U-12j2 | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-12j3 | 印 | src/components/for-share/mod-list/ModTable.vue:PHRASE |
 | U-12l | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:rows・src/components/for-share/mod-list/level-rows.ts:(頭) |
+| U-12t | 印 | scripts/shared-ui-table.mjs:MOD_TABLE・src/components/for-share/mod-list/ModTable.vue:props |
 | U-12k | 印 | src/components/for-share/mod-list/ModTable.vue:factionsOf・src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-12m | 印 | src/components/for-share/mod-list/ModTable.vue:onPicked・src/components/for-share/mod-list/pick-close.ts:PICK_CLOSE・src/web/release-flags.ts:RELEASED |
 | U-12n | 印 | src/components/for-share/mod-list/ModListWin.vue:runeOn・src/components/for-share/mod-list/ModListWin.vue:runeRoom・src/components/for-share/mod-list/ModListWin.vue:fullWhy・src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:mixed ほか 5 |

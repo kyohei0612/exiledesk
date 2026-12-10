@@ -84,8 +84,8 @@ const props = withDefaults(defineProps<{
   /** ルーンの節の札 (コルの狩り 11 など) に付ける ON / OFF (U-12n)。ja = ルーンの名前。null = 付けない。ON の札は混ぜた後も残し、押すと一般の節へ */
   runeSwitch?: (ja: string) => { on: boolean; why: string | null; icon?: string | null } | null;
   runeToggle?: (ja: string) => void;
+  /** % の列と後ろの棒を出さない (U-12t、シミュの後から打つ発現の窓)。ティア・Lv の列はそのまま */ noShare?: boolean;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"] });
-
 const rows = computed(() => {
   const all = props.data && props.item ? modListFor(props.data, props.item) : [];
   // アイテムレベルで一般の節を絞り、文・Lv・出やすさも残った段で (U-12l)
@@ -392,7 +392,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
             <slot name="col-lead" :col="col" />
             <b class="whitespace-nowrap text-[var(--exile-color-text-primary)]">{{ col.title }}</b>
             <span data-chip="count" class="whitespace-nowrap text-[var(--exile-color-text-tertiary)]">{{ foldedLen(col.items) }} {{ tr("系統", "groups") }}</span>
-            <span class="ml-auto flex gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]"><span data-chip="share" class="w-14 whitespace-nowrap" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']">{{ props.shareHead ?? tr("確率", "Chance") }}</span><span data-chip="tier" class="whitespace-nowrap" :class="[COL, tierW]">{{ tr(TIER, "T") }}</span><span data-chip="lv" class="w-7" :class="COL">Lv</span></span>
+            <span class="ml-auto flex gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]"><span v-if="!noShare" data-chip="share" class="w-14 whitespace-nowrap" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']">{{ props.shareHead ?? tr("確率", "Chance") }}</span><span data-chip="tier" class="whitespace-nowrap" :class="[COL, tierW]">{{ tr(TIER, "T") }}</span><span data-chip="lv" class="w-7" :class="COL">Lv</span></span>
           </p>
           <!-- hideDim で片側の行が全部消えた時は、枠 (見出しと列) はそのまま・中は空 (U-12d、オーナー 11-12「プレサフィだけは非表示でもそのまま枠は残しておいてくれただ何もないけど」) -->
           <p v-if="!col.items.length && !props.hideDim" class="py-2 opacity-40">{{ tr("無し", "None") }}</p>
@@ -400,7 +400,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           <!-- 畳む行 (U-12i): ▸ で仲間の行を下に開く。ティアの列は差し込み (段のプルダウン)、Lv は「‐」。棒は行の後ろに敷く -->
           <div v-if="f" class="mb-1" :data-fold-key="f.key">
             <div class="relative flex items-center gap-0 overflow-hidden rounded-md" :class="props.foldOn?.(f) ? 'bg-[rgba(163,52,42,0.30)] ring-1 ring-[var(--exile-color-border-brass)]' : ''" @pointerenter="nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointermove="!nameTip.tip.value && nameTip.enter($event, f.text, () => foldFams(f, col.items), () => same(col.items.filter((x) => f.members.includes(x.id))))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()">
-              <span class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(foldShare(f, col.items) / barTop(col.items)) * 100}%` }" />
+              <span v-if="!noShare" class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(foldShare(f, col.items) / barTop(col.items)) * 100}%` }" />
               <slot name="fold-lead" :fold="f" />
               <button type="button" :data-rec="`fold:${f.key}`" :aria-expanded="foldShut ? undefined : foldOpen.has(f.key)" :disabled="foldShut" class="relative min-w-0 flex-1 rounded-md px-2 py-1 text-left transition" :class="foldShut ? 'cursor-default' : 'hover:bg-white/[0.05]'" @click="toggleFold(f.key, $event)">
                 <span class="flex min-w-0 items-center gap-x-1 gap-y-0.5 leading-tight" :class="wrapCls">
@@ -410,7 +410,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 </span>
               </button>
               <span class="relative flex shrink-0 items-center gap-1 pr-2 tabular-nums">
-                <span data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']">{{ pct(foldShare(f, col.items)) }}</span>
+                <span v-if="!noShare" data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']">{{ pct(foldShare(f, col.items)) }}</span>
                 <!-- U-12j: Lv の「‐」は出さず、差し込み (段の選び・付ける) を行の右端へ詰める (オーナー 11-15「いずれかはレベルのとこ無視で右詰め」) -->
                 <span class="flex min-w-6 whitespace-nowrap text-[12px]" :class="'justify-end'"><slot name="fold-tier" :fold="f" /></span>
               </span>
@@ -428,7 +428,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
               :title="props.rowTitle ? props.rowTitle(r) : r.blocked ? blockedTitle(r) : undefined"
               @click="toggleRow(`${sec.sid}:${r.id}`, $event)" @pointerenter="nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointermove="!nameTip.tip.value && nameTip.enter($event, r.text, () => rowFams(r), () => same([r]))" @pointerleave="nameTip.leave()" @pointerdown="nameTip.leave()"
             >
-              <span class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(shareOf(r) / barTop(col.items)) * 100}%` }" />
+              <span v-if="!noShare" class="pointer-events-none absolute inset-y-0 left-0" :class="toneOf(sec).bar" :style="{ width: `${(shareOf(r) / barTop(col.items)) * 100}%` }" />
               <!-- タグは MOD 名の横に細く、右は poe2db と同じく % ・ 段の数 (緑) ・ 一番上の段のレベル (灰) を数字だけ (2026-10-04 オーナー) -->
               <span class="relative flex items-center gap-2">
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
@@ -444,7 +444,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 </span>
                 <span class="flex shrink-0 items-center gap-1 tabular-nums">
                   <slot name="row-badge" :row="r" />
-                  <span data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']" :title="props.shareTitle ? props.shareTitle(r) : (r.group === 'desecrated' || r.group === 'otherworldly') ? tr('骨を使わないと付かない', 'Only rolls via a Bone') : tr('確率 (同じ側の重みの割合)','Chance (share of weight on the same side)')">{{ pct(shareOf(r)) }}</span>
+                  <span v-if="!noShare" data-chip="share" class="w-14 text-[13px] font-bold" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : 'text-amber-100']" :title="props.shareTitle ? props.shareTitle(r) : (r.group === 'desecrated' || r.group === 'otherworldly') ? tr('骨を使わないと付かない', 'Only rolls via a Bone') : tr('確率 (同じ側の重みの割合)','Chance (share of weight on the same side)')">{{ pct(shareOf(r)) }}</span>
                   <span data-chip="tier" class="text-[12px] text-[var(--exile-color-text-secondary)]" :class="[COL, tierW]" :title="tr(`${TIER}の数 ${tiersOf(r).length}`, `Tiers: ${tiersOf(r).length}`)">{{ tiersOf(r).length }}</span>
                   <span data-chip="lv" class="w-7 text-[12px] text-[var(--exile-color-text-tertiary)]" :class="COL" :title="tr(`T1 の MOD レベル ${r.topLevel}`, `T1 mod level: ${r.topLevel}`)">{{ r.topLevel }}</span>
                 </span>
@@ -465,7 +465,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                     <!-- U-12j2 (tierNumFit): 横並び (スマホ・狭い列) の時は w-px を外して中身の幅に (前は 1px の欄から数が左の文へはみ出して重なった) -->
                     <td data-tier-end class="w-px whitespace-nowrap py-0.5 pr-2 vo:ml-auto vo:shrink-0" :class="['@max-lg/tcol:ml-auto @max-lg/tcol:shrink-0', 'vo:w-auto @max-lg/tcol:w-auto']">
                       <span class="flex items-center justify-end gap-1 tabular-nums">
-                        <span data-chip="share" class="w-14 opacity-80" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']" :title="t.weight ? tr(`重み ${t.weight}`, `Weight ${t.weight}`) : undefined">{{ tierShareText(r, t) }}</span>
+                        <span v-if="!noShare" data-chip="share" class="w-14 opacity-80" :class="[COL, props.tone === 'sky' ? 'text-sky-200' : '']" :title="t.weight ? tr(`重み ${t.weight}`, `Weight ${t.weight}`) : undefined">{{ tierShareText(r, t) }}</span>
                         <span data-chip="tier" class="font-bold text-amber-200" :class="[COL, tierW]">{{ t.rank }}</span>
                         <span data-chip="lv" class="w-7 opacity-70" :class="COL">{{ t.ilvl }}</span>
                       </span>

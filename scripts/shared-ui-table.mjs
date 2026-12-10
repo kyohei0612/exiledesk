@@ -195,10 +195,26 @@ function rangeOf(lines, b) {
   return a < 0 || e < a ? null : [a, e];
 }
 
-/** コードの字の照らし (verify のある表だけ)。返り = 合わない物の文 */
+/** 表の無い口の照らし。U-12t: ModTable の % の札 (data-chip="share") と行・畳む行の棒は、みな口 noShare で消える */
+const MOD_TABLE = "src/components/for-share/mod-list/ModTable.vue";
+function noShareProblems(root) {
+  const s = read(root, MOD_TABLE);
+  if (s == null) return [`U-12t: ${MOD_TABLE} が無い`];
+  const out = [];
+  if (!/noShare\?: boolean/.test(s)) out.push("U-12t: ModTable に口 noShare が無い");
+  const tags = s.match(/<span[^>]*data-chip="share"[^>]*>/g) ?? [];
+  const bars = s.match(/<span[^>]*:class="toneOf\(sec\)\.bar"[^>]*>/g) ?? [];
+  const miss = [...tags, ...bars].filter((t) => !t.includes('v-if="!noShare"')).length;
+  if (miss) out.push(`U-12t: ModTable の % の札・棒 ${miss} 個が noShare で消えない`);
+  if (tags.length < 4) out.push(`U-12t: ModTable の % の札が ${tags.length} 個しか見つからない (見出し・畳む行・行・段の 4 つ)`);
+  return out;
+}
+
+/** コードの字の照らし (verify のある表と、表の無い口)。返り = 合わない物の文 */
 export async function verifyAll(root = ROOT) {
   const out = [];
   for (const b of BLOCKS) if (b.verify) out.push(...b.verify(await load(root, b.src), root));
+  out.push(...noShareProblems(root));
   return out;
 }
 
