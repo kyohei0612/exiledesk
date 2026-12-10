@@ -1,0 +1,4 @@
+#!/bin/sh
+# commit の見張り (G-46 ⑤、12-10 監査の直し B2): git が本当に入れる中身 (index) と文で、地図・表・G-35・40・42・46・48・55・67 を回す。
+# 中身は scripts/precommit-guard.mjs (この置き場の隣 = main の作業場の物。core.hooksPath は main の .githooks を指す)
+exec node "$(dirname "$0")/../scripts/precommit-guard.mjs" "$1"
