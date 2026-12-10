@@ -48,7 +48,7 @@ import "./daily-top-b.css";
 import "../../styles/forge-tabs.css";
 import "../../styles/forge-tools.css";
 import "../../styles/forge-more.css";
-import { pcViewOn } from "../../utils/phone-pc-view";
+import { pcViewOn, turnByButton } from "../../utils/phone-pc-view";
 import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
 import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices, type RunNums } from "./daily-trees";
@@ -391,8 +391,9 @@ const REFUSED: Record<StartError, () => string> = {
 <template>
   <div v-if="phone" data-daily-play data-daily-pc-only class="daily-note">
     <p>{{ tr("挑戦は幅の広い画面 (PC) で。始めた挑戦の時間は止まらない。", "Open on a wider screen (PC) to take the challenge. A started challenge keeps its clock running.") }}</p>
-    <!-- スマホの端末は「PC 版を表示して挑戦」で、このページのまま PC の画面にして始める (D-70c、スイッチ dailyPcView) -->
-    <div class="mt-2"><PcPlayButton /></div>
+    <!-- スマホの端末は「PC 版を表示して挑戦」で、このページのまま PC の画面にして始める (D-70c、スイッチ dailyPcView)。
+         押した時は案内の「横に向ける」と同じ = 横に固定 (出来ない端末は頁を回す) → PC の画面 (前は go を受けておらず押しても何も起きなかった) -->
+    <div class="mt-2"><PcPlayButton @go="turnByButton()" /></div>
     <button type="button" class="g-btn sm mt-2" data-daily-leave @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
   </div>
   <!-- data-daily-bar-tools (D-40b、スイッチ dailyBarTools): 木の帯の新規・コピーを daily-skin.css で隠す印 -->
