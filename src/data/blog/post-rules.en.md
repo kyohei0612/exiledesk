@@ -1,7 +1,8 @@
 ---
 title: Article posting rules
-description: Rules for posting reader articles on ExileDesk: what you can write, what not to post, images, review before publishing, hiding, deleting, rights and responsibility.
+description: Rules for posting reader articles on ExileDesk: what you can write, what not to post, images, how publishing works, hiding and removal by us, deleting, rights and responsibility.
 date: 2026-12-05
+updated: 2026-12-10
 page: post-rules
 ---
 Anyone can write and post articles about Path of Exile 2 crafting and builds on ExileDesk. Please follow these rules so everyone can read with confidence.
@@ -29,12 +30,12 @@ Anyone can write and post articles about Path of Exile 2 crafting and builds on 
 ## From posting to publishing
 
 1. When you press Post, an automatic check looks at length, number of links and wording. If something is missing, we show the reason — fix it and post again.
-2. Articles that pass are read by us before they appear in the article list and search. Until then, only people with the URL can read them.
-3. If you edit a published article, the previous version stays visible until we read it again.
+2. Articles that pass are published right away and appear in the article list (it may take a few minutes to show up). There is no waiting for us to read them first.
+3. If you edit a published article, the published version is replaced right away when the edit passes the check. If it doesn't pass, the previous version stays visible.
 
-## When we hide an article
+## When we hide or remove an article
 
-Articles that break these rules, or that we learn have problems, may be removed from the list or hidden without notice. The reason is shown in your own article list.
+Articles that break these rules, or that we learn have problems, may be hidden or removed without notice, even after they are published. If we hide an article, the reason is shown in your own article list. If we remove one, your article list shows “Removed by the admins”.
 
 ## Editing and deleting
 
