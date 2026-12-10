@@ -33,7 +33,7 @@ const fromCourse = (id: string, level: CraftCourse["level"], part: JaEn, video: 
   ({ id, level, part, video, learn, recipe: r.recipe, why: r.why, assumed: r.assumed });
 
 /**
- * 入門〜中級は必ず付く手だけ (course-recipes.ts)。上級 (外れの道あり。フラクチャー・触媒・液化した感情など) は
+ * 入門〜中級は必ず付く手だけ (course-recipes.ts)。上級 (外れの道あり。フラクチャー・カタリスト・液化した感情など) は
  * 2026-10-17 オーナー「入門・中級をやってから上級に取り掛かる」で後から (元のレシピは quiz-tutorials.ts に残してある)
  */
 export const CRAFT_COURSES: CraftCourse[] = [

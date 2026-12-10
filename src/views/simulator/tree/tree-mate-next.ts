@@ -1,7 +1,7 @@
 /**
  * tree-mate-next.ts — 兄弟への写し (copyToMates、sim-rules-run E6) の比べに使う「次の箱の札」を、木を丸ごと写さずに作る。
  * 兄弟の箱の代表 (frame) から、その手の結果の箱 (子) だけを作って札にする (オーナー 12-08「また全写してる。5箱くらいやろ見るの」)。
- * 子の作りは applyPick と同じ (同じ手の箱へ戻る判定・触媒・setHand・行き先の無い結果の足し)。木は書き換えない
+ * 子の作りは applyPick と同じ (同じ手の箱へ戻る判定・カタリスト・setHand・行き先の無い結果の足し)。木は書き換えない
  */
 import { frameTree, type Frame } from "../../../services/simulator/tree/tree-frame";
 import { judgeMemo } from "../../../services/simulator/tree/tree-judge";

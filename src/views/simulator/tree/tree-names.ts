@@ -300,7 +300,7 @@ export function handLines(h: Hand): string[] {
     : null;
   return [...(cat ? [cat] : []), handName(h.currency) + handTail(h), ...h.omens.map(handName)];
 }
-/** 矢印に出す 1 行 (触媒の時は先にカタリスト → カレンシー・お告げ、繰り返しは「当たるまで」。10-22 オーナー「カタリストを打つルートが無い」で先に出す)。つなぎは「・」(S-142m) */
+/** 矢印に出す 1 行 (触媒の高貴の時は先にカタリスト → カレンシー・お告げ、繰り返しは「当たるまで」。10-22 オーナー「カタリストを打つルートが無い」で先に出す)。つなぎは「・」(S-142m) */
 export function handLabel(h: Hand): string {
   if (h.noUse) return tr(`打たない (${handLabel({ ...h, noUse: undefined })})`, `Skip (${handLabel({ ...h, noUse: undefined })})`); // ヒネコラで持つ削減を打たない箱 (S-39 ②b)
   const ls = handLines(h), cat = h.catalyst && h.omens.includes(CATALYSING) ? ls.shift() : null;

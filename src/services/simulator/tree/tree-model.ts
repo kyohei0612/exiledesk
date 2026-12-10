@@ -51,7 +51,7 @@ export const boxAims = (b: { aim: Aim | null; anyOf?: Aim[] }): Aim[] => (b.anyO
 export const boxOuts = (b: { out: TreeBox["out"]; mergedOuts?: OutKind[] }): Array<TreeBox["out"]> => [b.out, ...(b.mergedOuts ?? [])];
 /** 札の鍵 (同じ MOD + 同じ段以上 = 同じ札) */
 export const aimKey = (a: Aim): string => `${a.modId}|${a.tier}${a.skip?.length ? `|x${skipOf(a).join(".")}` : ""}${a.stone ? "|s" : ""}${a.eleOne ? "|1" : ""}${a.nth ? `|n${a.nth}` : ""}`; // (hand D14) 同じ MOD の 2 つ目の札は別の鍵。単体で選んだ元素 (eleOne) は「いずれか」の借りた元素と別の鍵 (S-10h2 ②・根 3)
-/** 打つ手: カレンシー + お告げ + (触媒の時) カタリストで品質を上げてから。repeat があれば当たるまで繰り返す */
+/** 打つ手: カレンシー + お告げ + (触媒の高貴の時) カタリストで品質を上げてから。repeat があれば当たるまで繰り返す */
 export interface Hand {
   currency: string; omens: string[];
   /** 触媒の高貴の前に入れるカタリスト。品質はいつも今の最大まで (1 押しで)。quality = その箱の見本で入った品質、catalystCount = その時の個数 (費用の目安) */
@@ -201,7 +201,7 @@ export interface TreeDoc {
   start?: TreeStart;
   /** 始めの形で start の MOD のほかに付いている乱数の MOD の数 (レアは素の高貴、マジックは増強をこの回数打って作る。見本の金の指輪 = 1、無ければ 0。カオスは外せる MOD が要る) */
   startRandom?: number;
-  /** エンジンの設定 (触媒の倍率・聖別の倍率・MOD の重み。無い物は既定、tree-tune.ts)。レシピ・共有の URL にも一緒に乗る */
+  /** エンジンの設定 (触媒の高貴の倍率・聖別の倍率・MOD の重み。無い物は既定、tree-tune.ts)。レシピ・共有の URL にも一緒に乗る */
   tune?: TreeTune;
   /** タブの番号 (ツリー①…、空いている一番小さい番号) と人が付けた名前 (タブのダブルクリック、10-24 夜オーナー)。use-tree の tabLabel */ tabNo?: number; tabName?: string;
   boxes: Record<string, TreeBox>;

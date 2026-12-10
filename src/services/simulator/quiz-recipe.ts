@@ -190,7 +190,7 @@ export function situationOf(item: StageItem, goal: readonly QuizSlot[], order?: 
   sit.fx = [...item.prefixes, ...item.suffixes].filter((m) => m.fractured).length;
   // 冒涜の MOD の数 (未発現込み、札の物も込み)。冒涜はアイテムに 1 つまでなので、札に普通の MOD が冒涜で付いた時に骨が打てない (2026-10-16 指輪のチュートリアル)
   sit.des = [...item.prefixes, ...item.suffixes].filter((m) => m.desecrated || m.unrevealed).length;
-  // 触媒の品質が上限まで溜まっていればその種類 (fire・cold …)、溜まっていなければ "-" (2026-10-16 指輪のチュートリアル: 触媒の高貴を打つ前に品質を溜める)
+  // カタリストの品質が上限まで溜まっていればその種類 (fire・cold …)、溜まっていなければ "-" (2026-10-16 指輪のチュートリアル: 触媒の高貴を打つ前に品質を溜める)
   const tag = catalystOf(item).tag;
   sit.cat = tag && catalystRoom(item, tag).full ? tag : "-";
   return sit;

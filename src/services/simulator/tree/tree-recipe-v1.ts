@@ -10,7 +10,7 @@ import type { StageItem } from "../../craft-stage/types";
 import { fromEleSlots } from "./tree-ele-slot";
 
 export const RECIPE_V1 = "exiledesk-recipe/1";
-/** 箱 1 つの人の決め。at = 道の札、hand = 打つ手 (☑ は aims、触媒の前のカタリストは pre)、ほかは箱の印 */
+/** 箱 1 つの人の決め。at = 道の札、hand = 打つ手 (☑ は aims、触媒の高貴の前のカタリストは pre)、ほかは箱の印 */
 /** back = 前の版で人が選んだ ↩ の行き先 (道の札、または形の合う箱へ match・作り直し restart。S-52b の「読めてそのまま回る」、組み直しで付け直す) */
 /** open = 決めの無い削減の手前の枠 (S-65c ⑪、鍵 l:)。保存した時にその枠があった印 (開く時に兄弟の枠の決めを写さない = 写すのは枠の無かった古いレシピだけ) */
 export interface RecipePick { at: string; hand?: Hand; aims?: Aim[]; pre?: string; done?: "main" | "fail"; note?: string; unwanted?: string[]; noAutoBack?: true; /** (S-28n ④) ↩ の箱に人が置き替えた手の印 */ ownBack?: true; back?: string; open?: true; /** 人が最後に手を置いた時刻 (newerHome) */ touched?: number; /** 手を替えた時刻の印 (S-190d、スイッチ sibOne。下に後からできた箱へ替える前の兄弟の手を写さない) */ redoAt?: number }
@@ -99,12 +99,12 @@ export function gotAimsOf(h: Hand, keys: readonly string[], goals: readonly Aim[
   return [...ids].sort().flatMap((id) => { const g = byId.get(id); return g ? [clone(g)] : []; });
 }
 const kind = (h: Hand) => kindOfHand(h, effectOf(h.currency));
-/** 触媒の前に足したカタリスト (品質 0 の通り抜け) の箱なら、その通り抜けの箱 (手は 1 つの決めにまとめる = applyPick の pre) */
+/** 触媒の高貴の前に足したカタリスト (品質 0 の通り抜け) の箱なら、その通り抜けの箱 (手は 1 つの決めにまとめる = applyPick の pre) */
 function preChildOf(d: TreeDoc, b: TreeBox): TreeBox | null {
   const c = b.outs.length === 1 ? d.boxes[b.outs[0]!] : null;
   return b.hand && kind(b.hand) === "quality" && !b.hand.quality && c?.out === "pass" && c.hand?.omens.includes(CATALYSING) ? c : null;
 }
-/** 箱に置いてある手を置き直せる形 (手・触媒の前のカタリスト・☑ の狙い)。触媒の前の通り抜けの箱は 1 つの決めにまとめる。手が無ければ null */
+/** 箱に置いてある手を置き直せる形 (手・触媒の高貴の前のカタリスト・☑ の狙い)。触媒の高貴の前の通り抜けの箱は 1 つの決めにまとめる。手が無ければ null */
 export function handPickOf(d: TreeDoc, b: TreeBox): { hand: Hand; pre: string | null; aims: Aim[] } | null {
   if (!b.hand) return null;
   const pass = preChildOf(d, b);

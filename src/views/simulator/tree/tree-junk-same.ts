@@ -38,7 +38,7 @@ export function frameMates(d: TreeDoc, id: string): TreeBox[] {
 
 /**
  * 替え直す兄弟 (S-190d ④。11-25 オーナー「途中で手を替えたら下の木・兄弟の写し・同じ枠の関係は全部リセット」→ 案の「おｋ」):
- * 元の箱 id で手を決め直す (☑ の付け直しも) 前に呼ぶ。兄弟枠で、替える前の元の箱と同じ手 (触媒の前の手・☑ の狙いまで) を持つ箱は、人が置いた物も含めて全部
+ * 元の箱 id で手を決め直す (☑ の付け直しも) 前に呼ぶ。兄弟枠で、替える前の元の箱と同じ手 (触媒の高貴の前の手・☑ の狙いまで) を持つ箱は、人が置いた物も含めて全部
  * (手を消した印・自動の消去・↩・完成 / 失敗は除く)。違う手を人が選んだ兄弟はそのまま。替え直すと兄弟の下の手も消える (数は redoGoneOf)
  */
 export function redoMatesOf(d: TreeDoc, id: string): string[] {
@@ -69,7 +69,7 @@ export function sameJunkOf(d: TreeDoc, id: string): string[] {
 /** その箱でこの手を打てるか = 手の窓・棚の灰色・箱の印と同じ 1 本の判定 (tree-copy-block の handBlockAt。見本が作れない箱は写さない)。打てない手は写さない (S-190d ①・③) */
 const playable = (data: PatchData, d: TreeDoc, id: string, h: Hand, pre: string | null): boolean => !handBlockAt(data, d, id, h, pre);
 
-/** 写す手を比べる鍵 (手・触媒の前・☑ の狙い) */
+/** 写す手を比べる鍵 (手・触媒の高貴の前・☑ の狙い) */
 const pickKey = (p: { hand: Hand; pre: string | null; aims: Aim[] }): string => `${p.pre ?? ""}|${p.aims.map((a) => `${a.modId}/${a.tier}`).sort().join(",")}`;
 
 /**
@@ -150,7 +150,7 @@ export const putRedo = (data: PatchData, d: TreeDoc, src: string, ids: readonly 
 /** (run E6、スイッチ sibNext) 兄弟の決まりを「次の箱がそろうか」で見る (オーナー 12-08「兄弟設定の新ルール」) */
 export const nextOn = (): boolean => flag("sibNext");
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
-/** 手を置いた箱 (触媒の前のカタリスト pre があれば、その品質の手の結果の箱に本の手が付く = applyPick の at) */
+/** 手を置いた箱 (触媒の高貴の前のカタリスト pre があれば、その品質の手の結果の箱に本の手が付く = applyPick の at) */
 const handAt = (d: TreeDoc, id: string, pre: string | null): string => (pre ? d.boxes[id]?.outs[0] ?? id : id);
 /**
  * (run E6、スイッチ sibNext) 兄弟へ手を写す 1 本の口 (前の 4 つ = 初めて置いた E6・後からできた箱 E12・生まれ直し E9・畳んだ兄弟の同じ場所 view D11 は、みなここを呼ぶ)。

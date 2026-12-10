@@ -181,7 +181,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
   const items = [1, 2, 3, 4].map((seed) => (seed === 1 ? item : sampleOf(data, doc, boxId, seed).item));
   let reach = reachableAims(data, items, h.currency, engineOmens(h), open, { sameText: true }, reuse);
   // 触媒の高貴のお告げは品質の無い見本では打てず、表が無い (null) になって狙いが全部並び、左側の高貴なお告げでも付かないサフィが出た
-  // (10-27 夜モンキー 2 回目 4)。重みしか変えないお告げ (触媒) を抜いて聞き直す。どれが重みだけかはエンジンの reachOmens (スイッチ omenReach)
+  // (10-27 夜モンキー 2 回目 4)。重みしか変えないお告げ (触媒の高貴) を抜いて聞き直す。どれが重みだけかはエンジンの reachOmens (スイッチ omenReach)
   const reachOm = reachOmens(engineOmens(h));
   if (!reach && reachOm.length < engineOmens(h).length) reach = reachableAims(data, items, h.currency, reachOm, open, { sameText: true }, reuse);
   if (reach) return reach;
@@ -216,7 +216,7 @@ export function pickedHits(choices: readonly Aim[], checked: readonly string[], 
   if (aims.length) return { aims, free: false };
   return { aims: [], free: !spam };
 }
-/** 起こりうる結果の一覧 (この箱の見本 8 つにエンジンで打った行き先を全部たどる。触媒の手は前のカタリストを入れた後で。フラクチャーも同じ) */
+/** 起こりうる結果の一覧 (この箱の見本 8 つにエンジンで打った行き先を全部たどる。触媒の高貴の手は前のカタリストを入れた後で。フラクチャーも同じ) */
 export function onlyOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, preCat: string | null, hitAims: Aim[]): OnlyOut {
   const l = holdDocSig(doc, () => possibleOutsOf(data, doc, boxId, h, preCat, hitAims), true); // 数える間は木が変わらないので鍵は 1 回だけ (run F11 ①)
   if (!l || !hitAims.length) return l;
@@ -254,7 +254,7 @@ export function applyPick(d: TreeDoc, id: string, h0: Hand, kind: HandKind, aims
   // ✦ の印の無い木のフラクチャーは乱数で固定する手 (スイッチ fracRandom)
   const h: Hand = effectOf(h0.currency) === "fracture" && !fractureMarks(d).length ? { ...h0, pick: "random" } : h0; if (d.boxes[id]) { d.boxes[id]!.touched = Date.now(); delete d.boxes[id]!.copied; } // 人が手を置いた時刻 (newerHome。組み直しは保存の時刻で上書きする)
   // 外れで、打つ前の箱・同じ形の箱と同じ手 = 新しい段を作らずその箱へ戻る (シミュのルール、PC・スマホ共通。tree-shape の sameHandReturn)。外れに手がもう付いていれば下を消してから (前に同じ手で段を足して伸びた木)。戻ったかは呼ぶ側が箱の back で見る
-  // 触媒 (pre) 付きの手も同じ判定 (PC・スマホで 1 つ、10-27 夕ブラックの決め B4。前は PC が pre のある時は見ず、スマホは pre を見ずに戻っていた)
+  // カタリスト (pre) 付きの手も同じ判定 (PC・スマホで 1 つ、10-27 夕ブラックの決め B4。前は PC が pre のある時は見ず、スマホは pre を見ずに戻っていた)
   const data = craftStage.data.value;
   // 比べは判定の「箱どうし」だけ (box A0)。同じ手の戻り (end D3) も自動の ↩ (中身で決めた物なので、手を決めるたびに pruneByContent が見直す)。選んだ手は handBack に残す (保存の v1 はこれを打ち方として持ち、開いた時にまた同じ手で戻る、S-105)
   const j0 = data ? judgeMemo(data, d) : null;

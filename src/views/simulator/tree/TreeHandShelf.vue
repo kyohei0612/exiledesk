@@ -364,7 +364,7 @@ function ok(): void {
         <p v-if="delirHidden" data-tree-hand-delirium-off class="text-[12px] text-rose-200/90">{{ handName(DELIRIUM) }}: {{ tr("シミュでは使えない (付くノータブルがランダム)", "not usable in the simulator (the notable is random)") }}</p>
         <div v-if="current" class="flex flex-wrap items-center gap-2 self-start"><button type="button" class="g-btn sm self-start" @click="emit('clear')">{{ tr("この手を消す (下も消える)", "Remove this craft (and below)") }}</button><TreeBackClear :box-id="boxId" /></div><!-- 戻りを外す (S-142s3、箱の × の代わり) -->
 
-    <!-- 持っている物と、残した入力 (触媒のカタリストの品質・カオススパム) -->
+    <!-- 持っている物と、残した入力 (触媒の高貴のカタリストの品質・カオススパム) -->
     <div v-if="held" class="flex flex-col gap-1.5 rounded-md bg-white/[0.04] p-2">
       <div class="flex min-w-0 items-center gap-1.5">
         <span class="flex shrink-0 items-center -space-x-1"><img v-for="ic in [held, ...used].filter((x) => !!iconOf(x))" :key="ic" :src="iconOf(ic)" alt="" class="size-6 object-contain" /></span>

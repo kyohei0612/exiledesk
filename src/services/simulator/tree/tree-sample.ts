@@ -248,7 +248,7 @@ function withJunk(data: PatchData, doc: TreeDoc, s: Sample, rng: () => number): 
 
 /**
  * その手がこのアイテムに打てない理由 (打てるなら null。オーナー 10-22「進行不能」: 消せる物が無い側のお告げ・効かないお告げが掛かった手を確定させない)。
- * 判定はエンジンの入口の canUse (お告げ → 触媒の前のカタリスト → 手そのもの、繰り返しは 1 回分、乱数で決まる物は打てる扱い。B11 10-22)
+ * 判定はエンジンの入口の canUse (お告げ → 触媒の高貴の前のカタリスト → 手そのもの、繰り返しは 1 回分、乱数で決まる物は打てる扱い。B11 10-22)
  */
 export function handProblem(data: PatchData, item: StageItem, h: Hand): string | null {
   const why = fracOnceBlock(item, h.currency) ?? canUse(data, item, h.currency, h.omens);

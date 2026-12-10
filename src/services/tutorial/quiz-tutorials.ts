@@ -3,12 +3,12 @@
  *
  * オーナー 2026-10-14「クラフトチュートリアルにする。全部クイズ形式 (次はどれを打つ? を選ばせて案内)。無難でどの装備でも使える物を 4 本」
  * (メモ recipe-showcase): 武器 = 決闘のワンド、防具 = 手袋 (コルの狩り + アストリッド)、指輪 = 洗練されたブリーチリング
- * (全耐性フラクチャー + 触媒で耐性 2)、アミュレット = 不在のアミュレット (全部入りのコース)。
+ * (全耐性フラクチャー + カタリストで耐性 2)、アミュレット = 不在のアミュレット (全部入りのコース)。
  * 2026-10-16 オーナー:
  *   - 「100% 完成させたらいい、最安値は気にしなくていいけど出来るだけ安いルート」
  *   - 「命令通りに ○○ をするには? と質問を投げかけて 3 択に。明確に ○× できる」→ 答えごとに ask (問い) と decoys (外れ 2 つと理由)
  *   - 「どのクラフトでも小テク付き」: ワンド = エッセンスでレア化と勢力のお告げ、手袋 = 4 MOD のフラクチャーベースとアストリッド、
- *     指輪 = 触媒 (品質を溜めて触媒の高貴、種類を替えると 0 から)、アミュレット = 3 MOD + 未発現でフラクチャー 3 分の 1・冒涜・エッセンスのリロール・カオススパム
+ *     指輪 = カタリスト (品質を溜めて触媒の高貴、種類を替えると 0 から)、アミュレット = 3 MOD + 未発現でフラクチャー 3 分の 1・冒涜・エッセンスのリロール・カオススパム
  *
  * 1 本 = クイズのレシピ (quiz-recipe.ts の型そのまま) + 答えごとの問い・理由・外れ。打ち方はシミュレーターと同じ applyQuizAction。
  * 資料で決まらない所は assumed (画面に「仮」) に書く。値段は使わない (費用は出さず、打った数だけ出す)。
@@ -219,7 +219,7 @@ function gloves(): QuizTutorial {
 
 /**
  * 指輪: 洗練されたブリーチリング。全耐性をフラクチャー + 耐性 2 (オーナー 2026-10-14「全耐性 1 つフラクチャー + 耐性 2」)。
- * 耐性 2 つは触媒で (2026-10-16 オーナー「指輪は触媒関連、特にクラフトで使うような仕組みでクイズ進行」):
+ * 耐性 2 つはカタリストで (2026-10-16 オーナー「指輪は触媒関連、特にクラフトで使うような仕組みでクイズ進行」):
  * ゾフのカタリストで火の品質 → 触媒の高貴 + 右の高貴のお告げで火耐性 → トゥルのカタリスト (種類を替えると品質は 0 から) で冷気耐性
  */
 function ring(): QuizTutorial {
@@ -227,8 +227,8 @@ function ring(): QuizTutorial {
   const CAT_DEXTRAL = use("exalt", OMEN_KEY.catalysing, "OmenofDextralExaltation");
   return {
     id: "ring", level: 2, part: ["指輪", "Ring"],
-    learn: ["フラクチャー・触媒で品質を溜めて触媒の高貴・種類を替えると品質は 0 から", "Fracture, build catalyst quality for Catalysing Exaltation, switching catalyst types resets quality"],
-    source: "メモ recipe-showcase (オーナーの指定)、触媒の倍率は Craft of Exile の式",
+    learn: ["フラクチャー・カタリストで品質を溜めて触媒の高貴・種類を替えると品質は 0 から", "Fracture, build catalyst quality for Catalysing Exaltation, switching catalyst types resets quality"],
+    source: "メモ recipe-showcase (オーナーの指定)、触媒の高貴の倍率は Craft of Exile の式",
     seed: 1,
     assumed: [
       ["2 つの耐性は火と冷気 (オーナーの指定は「耐性 2」だけ)", "The 2 resistances are Fire and Cold (the owner only said “2 resistances”)"],

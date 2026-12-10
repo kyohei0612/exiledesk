@@ -70,7 +70,7 @@ const PHONE_GOAL = phoneGoalSteps();
 const viewPhone = computed(() => viewWidth.value && !(PHONE_GOAL && treeStep.value !== "tree"));
 /** (U-53d2 ①) スマホの縦の案内の間は木の頁を何も描かない (案内の下に隠れる。前は案内の裏で見るだけの画面を描き、向きを替えるたびに木ごと作り直していた) */
 const noTreeUnderGuide = computed(() => guideOn());
-// エンジンの設定 (触媒・聖別の倍率・MOD の重み) は開いている間この木の値 (use-tree-tune.ts)
+// エンジンの設定 (触媒の高貴・聖別の倍率・MOD の重み) は開いている間この木の値 (use-tree-tune.ts)
 useTreeTune(doc, t.edit);
 /** 右の欄 (箱を選んだ時だけ) */
 const panel = ref<Panel | null>(null); guardOldRecipe(panel); // 古いレシピは窓を開く前に今の決まりで組み直す (S-104e)

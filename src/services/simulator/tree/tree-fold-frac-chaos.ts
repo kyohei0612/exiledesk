@@ -23,7 +23,7 @@ import { flag } from "../../../web/release-flags";
  * カオスの続きを札 1 枚 (head = c) にする。段の数 n は h を入れて数える
  */
 
-/** (④) 手の鍵 = カレンシー・お告げ・目標・残したい MOD・触媒・狙い無し、と結果の当たりの ☑ の狙い */
+/** (④) 手の鍵 = カレンシー・お告げ・目標・残したい MOD・カタリスト・狙い無し、と結果の当たりの ☑ の狙い */
 export function handKeyOf(d: TreeDoc, b: TreeBox | undefined): string | null {
   const h = b?.hand;
   if (!h) return null;

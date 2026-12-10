@@ -129,7 +129,7 @@ export function sameHandByContent(doc: TreeDoc, id: string, h: Hand, j: Judge): 
   const b = doc.boxes[id];
   if (!b || b.out === "start" || b.split) return null;
   // 結果が 1 通りの手だけで上へ続く箱 (straightUp) へは戻さない = 打っても変わらない手の輪 (自動の ↩・まとめと同じ守り)。品質を枠に入れないので (S-60b、11-08)、
-  // カタリストで品質を満たした後の箱に置いた同じカタリスト (触媒の前に足す pre) がすぐ上のカタリストの箱へ戻り、下の手が全部消えて素通りと ↩ の輪になった (FmNY7Wwv、300 人が打ち止め)
+  // カタリストで品質を満たした後の箱に置いた同じカタリスト (触媒の高貴の前に足す pre) がすぐ上のカタリストの箱へ戻り、下の手が全部消えて素通りと ↩ の輪になった (FmNY7Wwv、300 人が打ち止め)
   const ok = (t: string): boolean => !straightUp(doc, id, t);
   if (b.back && b.back !== MATCH_BACK && b.back !== RESTART && sameHand(doc.boxes[b.back]?.hand, h) && j.fitsBox(id, b.back) && ok(b.back)) return b.back;
   const p = b.parent;

@@ -11,7 +11,7 @@ import type { Hand, TreeDoc } from "./tree-model";
 
 /**
  * 箱 id に手 h を決めた後 (to = 人が行く箱。同じ手なら戻る end D3 で id が ↩ になった時はその行き先)。
- * pre (触媒の前のカタリスト) 付きの手は保存の手と打ち方が揃わないので探さない
+ * pre (触媒の高貴の前のカタリスト) 付きの手は保存の手と打ち方が揃わないので探さない
  */
 export function afterHandSet(data: PatchData | null, d: TreeDoc, id: string, to: string, h: Hand, pre: string | null): void {
   if (data && !pre) linkSameFrame(data, d, id, to, h);
