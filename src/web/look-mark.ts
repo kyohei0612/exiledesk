@@ -13,6 +13,9 @@ import "../styles/motion.css";
 
 /** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
 const FORGE_PAGES = new Set<string>(["", "page=base", "page=sim-base", "page=sim-mods", "page=sim-tree"]);
+/** 前方一致で印を付ける画面: デイリー (page=daily・page=daily-start、お題の q 付きも。開発版だけで、見た目はオーナーの OK 待ち) */
+const FORGE_PREFIX = ["page=daily"];
+const isForge = (p: string): boolean => FORGE_PAGES.has(p) || FORGE_PREFIX.some((x) => p.startsWith(x));
 /** 明朝の見出しと本文の字 (印の画面が出た時に 1 回だけ読む。全部の画面が済んだら web.html の <link> へ移す) */
 const FONT_URL = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@600;700&display=swap";
 
@@ -45,7 +48,7 @@ function apply(on: boolean, choice: string): void {
 /** 入口 (main.ts) で 1 回。スイッチの閉じた本番では何もしない */
 export function startLookMark(): void {
   if (!flag("forgeLook")) return;
-  watch(() => [FORGE_PAGES.has(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
+  watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
   startCardMotion();
   // ① 画面の移り (U-49e): 移った後の描き終わりで出し直す (印の無い画面では enterPage が何もしない)
   watch(page, () => requestAnimationFrame(enterPage), { flush: "post" });
