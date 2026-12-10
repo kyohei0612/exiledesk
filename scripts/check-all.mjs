@@ -87,7 +87,10 @@ const CHECKS = [
   ["抜け道のテスト集 (B13)", [run("scripts/bypass-cases.mjs"), "--hooks", REPO], 600],
   ["golden (G-42)", [run("scripts/check-golden.mjs")], 300, true],
   ["型 vue-tsc", [run("node_modules/vue-tsc/bin/vue-tsc.js"), "--noEmit", "-p", "tsconfig.json"], 600, true],
-  ["vitest 全部", [run("node_modules/vitest/vitest.mjs"), "run", "--reporter=dot"], 2400, true],
+  // vitest は 2 回に分ける (12-10 監査部長): 長い held-odds-all (ジン、1 ファイル 130〜187 秒) を一緒に並べると、全部通っても vitest の裏の通信
+  // (onTaskUpdate) が時間切れで終わりの値 1 になった。分けても落ちたテスト・通信の時間切れは今までどおり赤 (黙って緑にしない)
+  ["vitest 全部 (held-odds-all の外)", [run("node_modules/vitest/vitest.mjs"), "run", "--reporter=dot", "--exclude", "tests/held-odds-all/**"], 2400, true],
+  ["vitest held-odds-all", [run("node_modules/vitest/vitest.mjs"), "run", "--reporter=dot", "tests/held-odds-all"], 2400, true],
 ];
 // 知らせだけ (赤に数えない): 古いスイッチ (G-56)
 const NOTICE = [["check-flag-age --gate (G-56、知らせ)", [run("scripts/check-flag-age.mjs"), "--gate"], 120]];
