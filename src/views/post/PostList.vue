@@ -1,6 +1,7 @@
 <!--
   PostList.vue — 自分の記事の一覧 (post.md P-07、?page=post)。この名前の記事を新しい順に: 題・状態の札・最後に直した日・字数・画像の数。
-  落ちた・隠したは訳を 1 行。押すと書く画面、出した・見る待ちは「読む」も。消すはここから (2 回押し、use-armed = U-23 の形)
+  落ちた・隠した・運営が消した (P-35b) は訳を 1 行。押すと書く画面、出した・見る待ちは「読む」も。消すはここから (2 回押し、use-armed = U-23 の形)。
+  運営が消した記事は札と訳だけ (中身が無いので書く・消すは出さない)
 -->
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
@@ -51,16 +52,16 @@ const readable = (p: PostSummary): boolean => p.status === "published" || p.stat
         <p v-else-if="!posts.length" class="py-6 text-center opacity-70" data-post-empty>{{ tr("まだ記事がありません。「＋ 新しく書く」から書けます。", "No posts yet. Start with “+ Write a post”.") }}</p>
         <ul v-else class="flex flex-col">
           <li v-for="p in posts" :key="p.id" data-post-row class="g-section flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 py-2.5 first:border-t-0">
-            <button type="button" class="g-plain min-w-0 flex-1 basis-60 text-left" @click="emit('open', p.id)">
+            <button type="button" class="g-plain min-w-0 flex-1 basis-60 text-left" :disabled="p.status === 'deleted'" @click="emit('open', p.id)">
               <span class="flex flex-wrap items-center gap-2">
                 <span class="post-tag" :class="statusTone(p.status, p.rePending)">{{ statusLabel(p.status, p.rePending) }}</span>
                 <span class="min-w-0 truncate text-[15px] font-bold text-[var(--exile-color-text-title)]">{{ p.title || tr("(題なし)", "(No title)") }}</span>
                 <span class="text-[11px] opacity-50">{{ p.lang === "en" ? "EN" : "JA" }}</span>
               </span>
               <span class="mt-0.5 block text-[12px] opacity-60">{{ tr(`${dayText(p.updated)} に直した · ${p.chars.toLocaleString()} 字 · 画像 ${p.imageCount} 枚`, `Edited ${dayText(p.updated)} · ${p.chars.toLocaleString()} chars · ${p.imageCount} images`) }}</span>
-              <span v-if="(p.status === 'no' || p.status === 'hidden') && p.why.length" class="mt-0.5 block text-[12px] text-red-300" data-post-row-why>{{ p.why.map(whyText).join(" / ") }}</span>
+              <span v-if="(p.status === 'no' || p.status === 'hidden' || p.status === 'deleted') && p.why.length" class="mt-0.5 block text-[12px] text-red-300" data-post-row-why>{{ p.why.map(whyText).join(" / ") }}</span>
             </button>
-            <span class="flex shrink-0 items-center gap-2">
+            <span v-if="p.status !== 'deleted'" class="flex shrink-0 items-center gap-2">
               <button type="button" class="g-btn sm max-md:min-h-10" @click="emit('open', p.id)">{{ tr("書く", "Edit") }}</button>
               <a v-if="readable(p)" :href="readUrl(p)" target="_blank" rel="noopener" class="g-btn sm max-md:min-h-10">{{ tr("読む", "Read") }}</a>
               <button type="button" data-post-delete class="max-md:min-h-10" :class="del.is(p.id) ? ARMED_CLASS : 'g-btn sm'" @click="remove(p)">{{ del.is(p.id) ? tr("もう一度押すと消す", "Press again to delete") : tr("消す", "Delete") }}</button>

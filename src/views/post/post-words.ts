@@ -25,12 +25,13 @@ export function statusLabel(s: PostStatus, rePending: boolean): string {
 /** 札の色 (字と地。ゲームの卓の色の中で: 公開中 = 光の色・確認待ち = 金・落ちた / 非公開 = 注意・書きかけ = 薄い字) */
 export function statusTone(s: PostStatus, rePending: boolean): string {
   if (s === "published") return rePending ? "post-tag-wait" : "post-tag-ok";
-  return s === "pending" ? "post-tag-wait" : s === "no" || s === "hidden" ? "post-tag-ng" : "post-tag-draft";
+  return s === "pending" ? "post-tag-wait" : s === "no" || s === "hidden" || s === "deleted" ? "post-tag-ng" : "post-tag-draft";
 }
 
-/** 落ちた訳 (P-37 のコード) と、隠した訳 ("hidden:<文>") の 1 行 */
+/** 落ちた訳 (P-37 のコード) と、隠した訳 ("hidden:<文>")・運営が消した訳 ("deleted:<文>"、P-35b) の 1 行 */
 export function whyText(code: string): string {
   if (code.startsWith("hidden:")) return tr(`運営が非公開にした: ${code.slice(7)}`, `Hidden by the admins: ${code.slice(7)}`);
+  if (code.startsWith("deleted:")) return tr("運営が消しました", "Removed by the admins");
   const t: Record<string, () => string> = {
     tag: () => tr("タグ (初心者向け・上級者向け・稼ぎ紹介) を 1 つ選ぶ", "Pick a tag (Beginner, Advanced or Farming)"),
     title: () => tr("題は 1 字以上、全角 40 字 (半角 80 字) まで", "The title must be 1–80 characters (40 for Japanese/CJK)"),

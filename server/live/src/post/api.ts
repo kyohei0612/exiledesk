@@ -22,9 +22,9 @@ const imagesOf = async (db: D1Database, id: string): Promise<PostImage[]> =>
 const log = (db: D1Database, postId: string, nickId: string, act: string, why: string | null, at: number) =>
   db.prepare("INSERT INTO blog_post_log (post_id, nick_id, act, why, at) VALUES (?, ?, ?, ?, ?)").bind(postId, nickId, act, why, at);
 
-/** POST /post/mine */
+/** POST /post/mine。本人が消した物 (why = NULL) は出さない。運営が消した物 (why = ["deleted:…"]、P-35b) は訳を本人に見せるため出す */
 export async function postMine(db: D1Database, nickId: string): Promise<{ posts: PostSummary[] }> {
-  const rows = (await db.prepare(`SELECT ${COLS} FROM blog_posts WHERE nick_id = ? AND status != 'deleted' ORDER BY updated DESC LIMIT 200`).bind(nickId).all<PostRow>()).results;
+  const rows = (await db.prepare(`SELECT ${COLS} FROM blog_posts WHERE nick_id = ? AND (status != 'deleted' OR why IS NOT NULL) ORDER BY updated DESC LIMIT 200`).bind(nickId).all<PostRow>()).results;
   const counts = new Map<string, number>();
   if (rows.length) {
     const c = await db.prepare("SELECT post_id, count(*) AS n FROM blog_post_images WHERE nick_id = ? GROUP BY post_id").bind(nickId).all<{ post_id: string; n: number }>();

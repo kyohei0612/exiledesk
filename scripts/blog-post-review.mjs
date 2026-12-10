@@ -4,7 +4,7 @@
  *   node scripts/blog-post-review.mjs <id> show                … 状態を見るだけ (読み)
  *   node scripts/blog-post-review.mjs <id> publish             … 出す: 出した版 (pub_*) ← 最新 (title / md / html)・published・直し待ちを解く・使っていない画像を消す
  *   node scripts/blog-post-review.mjs <id> hide "訳"           … 隠す: hidden・訳を why に "hidden:<訳>" (本人の画面に出る)。本文は残す (P-35)
- *   node scripts/blog-post-review.mjs <id> unhide              … 戻す: 出した版があれば published、無ければ見る待ち
+ *   node scripts/blog-post-review.mjs <id> unhide              … 戻す: 出した版があれば published、無ければ書きかけ (draft、本人が投稿し直す。見る待ちには戻さない P-34)
  * 行き先は本番の記事の D1 exiledesk-posts (P-95 で記録の D1 と分けた。オーナーの wrangler の login、下の postsD1 = _d1-shim.mjs の wrangler() を通す)。本番へ書くのはオーナーかブラックで、印が要る (_marks.mjs の d1WriteGate)。
  * EXILEDESK_D1_LOCAL=<置き場> と EXILEDESK_POSTS_CONFIG=<POSTS を足した設定> の時は手元の D1 に読み書きする (scripts/dev-post-servers.mjs が出す)。読むページの端のキャッシュ (5 分) は待てば替わる
  */
@@ -54,7 +54,7 @@ export async function review(db, id, act, why = "", now = Date.now()) {
   }
   // unhide
   if (r.status !== "hidden") return { ok: false, msg: `今 ${state}。戻すのは隠した物だけ` };
-  const to = r.pub_md != null ? "published" : "pending";
+  const to = r.pub_md != null ? "published" : "draft"; // 運営の見る待ち (pending) は 12-06 に終わった (P-34)。出した版が無ければ本人の書きかけへ
   await db.batch([
     db.prepare("UPDATE blog_posts SET status = ?, why = NULL WHERE id = ?").bind(to, id),
     log("unhide", null),
