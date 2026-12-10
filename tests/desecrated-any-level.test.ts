@@ -8,6 +8,7 @@ import { revealOffers } from "../src/services/craft-stage/apply-desecrate";
 import { mulberry32 } from "../src/services/htc/rng";
 import { minIlvlFor, isAnyLevelMod } from "../src/services/craft-stage/tier-rank";
 import { GNAWED_MAX_ILVL } from "../src/services/craft-stage/stage-core";
+import { forceKey } from "../src/services/craft-stage/apply-force";
 
 const data = loadPatch();
 const item = startFrom(data, "Champion Cuirass", 45, { rarity: "rare", mods: [{ mod: "Body_Armours_str/StunThreshold" }, { mod: "Body_Armours_str/LightningResistance" }] } as never, 1);
@@ -49,4 +50,11 @@ it("isAnyLevelMod: 異界の置き場の MOD は部位 (cls) を渡せば出ど�
   expect(isAnyLevelMod({ id: owId })).toBe(false);
   expect(isAnyLevelMod({ id: owId }, owBase)).toBe(true);
   expect(isAnyLevelMod({ id: normalId }, owBase)).toBe(false);
+});
+it("指名 (force: の印 d、シミュの完成の MOD・デイリーの goalBlock の道): 冒涜専用 MOD はアイテムレベル 45 でも T1 が付き、一般 MOD はアイテムレベルを見る", () => {
+  const ex = [...data.mods.values()].find((m) => m.id.startsWith("Body_Armours_str/") && m.source === "desecrated" && m.tiers.at(-1)!.ilvl > 45)!;
+  const r = applyCurrency(data, item, forceKey(ex.id, "T1", "d"), mulberry32(1));
+  expect(r.applied, r.reason).toBe(true);
+  const hi = [...data.mods.values()].find((m) => m.id.startsWith("Body_Armours_str/") && m.source === "normal" && m.tiers.at(-1)!.ilvl > 45 && !m.id.endsWith("LightningResistance") && !m.id.endsWith("StunThreshold"))!;
+  expect(applyCurrency(data, item, forceKey(hi.id, "T1", "d"), mulberry32(1)).applied).toBe(false);
 });

@@ -25,7 +25,7 @@ import { craftedLimitOf, normalTierOf } from "./apply-essence";
 import { allMods, hasFractured, makeStageMod, room, skip, stageRuneIds, takenFamilies, unfracturable, withMod } from "./stage-core";
 import type { StageApply, StageItem, StageMod, StageSide } from "./types";
 import { tr } from "../../i18n/lang";
-import { isCraftedSource, isDesecratedSource } from "./tier-rank";
+import { isAnyLevelMod, isCraftedSource, isDesecratedSource } from "./tier-rank";
 import { limitBlock } from "./spec/judge";
 
 export type ForceFlag = "n" | "e" | "d" | "f" | "x" | "u";
@@ -137,7 +137,9 @@ export function applyForce(data: PatchData, item: StageItem, key: string, rng: (
   const tierIndex = mod.tiers.length - n;
   const tier = mod.tiers[tierIndex];
   if (!tier) return skip(item, tr(`${p.rank ?? "T1"} という段が無い`, `No tier ${p.rank ?? "T1"}`));
-  if (!asCrafted && tier.ilvl > it.itemLevel) return skip(item, tr(`${p.rank ?? "T1"} はアイテムレベル ${tier.ilvl} から (今は ${it.itemLevel})`, `${p.rank ?? "T1"} needs Item Level ${tier.ilvl} (now ${it.itemLevel})`));
+  // 冒涜で付ける冒涜専用 MOD (異界も) はアイテムレベルを見ない (E-11b の例外・E-63。噛み切られた骨はこの道を通らない。D47 #1 オーナー 12-10「ゲームに合わせてくれ」)
+  const anyLevel = asDesecrated && isAnyLevelMod(mod, it.cls);
+  if (!asCrafted && !anyLevel && tier.ilvl > it.itemLevel) return skip(item, tr(`${p.rank ?? "T1"} はアイテムレベル ${tier.ilvl} から (今は ${it.itemLevel})`, `${p.rank ?? "T1"} needs Item Level ${tier.ilvl} (now ${it.itemLevel})`));
   const sm = {
     ...makeStageMod(mod, side, tierIndex, rng),
     ...(asCrafted ? { ...normalTierOf(data, it, mod, tier), crafted: true } : {}),
