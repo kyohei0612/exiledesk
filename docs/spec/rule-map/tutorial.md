@@ -15,7 +15,7 @@
 | T-02 | 印 | src/views/tutorial/StageTopicGuide.vue:order |
 | T-03 | 口 | — |
 | T-04 | 口 | — |
-| T-05 | 印 | src/state/tutorial/craft-lesson.ts:prepareStep・src/state/tutorial/prep-step.ts:(頭)・tests/tutorial/topic-courses.test.ts:it |
+| T-05 | 印 | src/state/tutorial/craft-lesson.ts:prepareStep・src/state/tutorial/prep-step.ts:(頭)・src/state/tutorial/prep-step.ts:revealSeed・tests/tutorial/topic-courses.test.ts:keep |
 | T-06 | 印 | src/services/tutorial/topic-courses-adv.ts:ADV_COURSES・src/services/tutorial/topic-courses.ts:ALWAYS |
 | T-07 | 印 | scripts/tut-rule-table.mjs:(頭)・src/services/tutorial/course-release.ts:RELEASED |
 | T-08 | 印 | src/state/tutorial/craft-topic.ts:(頭) |
@@ -40,6 +40,10 @@
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
 無し
+
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 21
+
+T-01・T-02・T-03・T-04・T-06・T-08・T-09・T-10・T-11・T-12・T-20・T-21d・T-22・T-23・T-24・T-25・T-30・T-35・T-35b・T-36・T-40
 
 ## コードだけ (紙に無い行の名前)
 

@@ -1,0 +1,86 @@
+// 印のコードを変えたら紙の行も一緒に (12-10 監査 B15、ブラック 268・オーナー 12-10)。
+// commit に入るコードの変わった行が、決まりの印 (紙の行の名前) の付いた関数の中なら、その行の紙 (docs/spec/<紙>.md) も同じ commit に入っているかを見る。
+// 入っていなければ止める。決まりを変えない直し (名前の付け替え・型・片付け) は commit の文に「決まりは変えない」を書けば通す。
+//   node scripts/rule-paper-touch.mjs [--root <repo>] [--msg <commit の文のファイル>] [--files a,b]
+//   --files が無ければ git の index (git diff --cached) を見る。--msg が無ければ文の抜けは見ない (止める物だけ出す)
+//   止める行は「[紙と一緒に]」で始まる (exit 1)。無ければ「紙と一緒に 落ち 0」
+// つなぎ: commit の文は pre-commit では読めないので、git の commit-msg (.githooks/commit-msg) から --msg "$1" で回す (フックの係の B2 の後)
+import { execFileSync } from "node:child_process";
+import { readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { codeMarks as ruleMarks, funcAt } from "./rule-map.mjs";
+import { codeMarks as simMarks, paperRows as simRows } from "./sim-rule-map.mjs";
+
+/** 地図の紙と行の名前の頭 (.claude/hooks/commit-more.cjs の MAP_PAPERS と同じ) */
+export const PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"]];
+export const CODE = /^(src|server|scripts|tests)\/.*\.(ts|tsx|js|mjs|cjs|vue|css)$/;
+export const OK_WORDS = "決まりは変えない";
+
+/** 変わった行 (新しい側の行の番号、1 から)。消しただけの所はその前の行 */
+function changedLines(root, file, staged) {
+  const args = ["-C", root, "diff", ...(staged ? ["--cached"] : []), "-U0", "--", file];
+  const out = execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 });
+  const at = [];
+  for (const m of out.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const s = Number(m[1]), n = m[2] === undefined ? 1 : Number(m[2]);
+    if (n === 0) at.push(Math.max(1, s)); else for (let i = 0; i < n; i++) at.push(s + i);
+  }
+  return at;
+}
+
+/** 行の名前 → 紙のファイル (root からの道) */
+const paperOfRule = (id) => { const p = PAPERS.find(([, x]) => id.startsWith(`${x}-`)); return p ? `docs/spec/${p[0]}.md` : null; };
+const paperOfSim = (name) => `docs/spec/sim-rules-${name.split(" ")[0]}.md`;
+
+/** 止める文の list。files = commit に入るファイル (root からの / 区切り)、msg = commit の文 (null なら見ない) */
+export function touchCheck(root, files, msg = null, staged = true) {
+  if (msg !== null && msg.includes(OK_WORDS)) return { stop: [], notes: [`[知らせ 紙と一緒に] 文に「${OK_WORDS}」があるので見ない`] };
+  const code = files.filter((f) => CODE.test(f) && existsSync(path.join(root, f)));
+  const prefixes = PAPERS.map(([, x]) => x), simPapers = new Set(simRows(root).map((r) => r.paper));
+  const need = new Map(); // 紙 → Set(行の名前 @ ファイル:関数)
+  for (const f of code) {
+    const lines0 = changedLines(root, f, staged);
+    if (!lines0.length) continue;
+    const marks = [...ruleMarks(root, prefixes, [f]).map((x) => ({ func: x.func, id: x.id, paper: paperOfRule(x.id) })),
+      ...simMarks(root, [f], simPapers).filter((x) => x.kind === "new").map((x) => ({ func: x.func, id: x.name, paper: paperOfSim(x.name) }))];
+    if (!marks.length) continue;
+    const text = readFileSync(path.join(root, f), "utf8"), lines = text.split("\n"), starts = [];
+    let p = 0; for (const ln of lines) { starts.push(p); p += ln.length + 1; }
+    // .vue は <script> の中だけ関数で分ける。ほかの所 (template・style) は印の where と同じ <template> などで合わせる
+    const whereAt = (pos) => (f.endsWith(".vue") ? vueWhere(text, pos) : "script");
+    const funcs = new Set(lines0.filter((n) => n <= lines.length).map((n) => { const a = starts[n - 1]; return funcAt(lines, starts, a, a + Math.max(1, lines[n - 1].length), whereAt(a)); }));
+    for (const x of marks) {
+      if (!x.paper || !funcs.has(x.func) || /^<module>$/.test(x.func)) continue;
+      if (!need.has(x.paper)) need.set(x.paper, new Set());
+      need.get(x.paper).add(`${x.id} @ ${f}:${x.func}`);
+    }
+  }
+  const stop = [];
+  for (const [paper, at] of need) {
+    if (files.includes(paper)) continue;
+    stop.push(`[紙と一緒に] 決まりの印のあるコードを変えたのに紙 ${paper} が commit に無い: ${[...at].slice(0, 4).join("・")}${at.size > 4 ? ` ほか ${at.size - 4}` : ""}。紙のその行を直して一緒に入れる。決まりを変えない直しなら commit の文に「${OK_WORDS}」`);
+  }
+  return { stop, notes: [] };
+}
+
+/** .vue の pos がどの塊か (<script> の外) */
+function vueWhere(text, pos) {
+  const before = text.slice(0, pos), lastOpen = Math.max(before.lastIndexOf("<template"), before.lastIndexOf("<style"), before.lastIndexOf("<script"));
+  if (lastOpen < 0) return "template";
+  return before.startsWith("<style", lastOpen) ? "style" : before.startsWith("<script", lastOpen) ? "script" : "template";
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const arg = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
+  const root = path.resolve(arg("--root") || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
+  const staged = arg("--files") === null;
+  const files = staged
+    ? execFileSync("git", ["-C", root, "diff", "--cached", "--name-only", "--diff-filter=ACMR"], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean)
+    : arg("--files").split(",").map((x) => x.trim().replace(/\\/g, "/")).filter(Boolean);
+  const msg = arg("--msg") ? readFileSync(arg("--msg"), "utf8") : null;
+  const { stop, notes } = touchCheck(root, files, msg, staged);
+  for (const l of [...notes, ...stop]) console.log(l);
+  if (!stop.length) console.log("紙と一緒に 落ち 0");
+  process.exit(stop.length ? 1 : 0);
+}

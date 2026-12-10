@@ -100,7 +100,7 @@
 | D-39c | 印 | src/views/daily/DailyCourseAsk.vue:last・src/views/daily/DailyCourseAsk.vue:notes・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:start ほか 4 |
 | D-39d | 印 | src/views/daily/DailyHero.vue:easyTry・src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:(頭)・src/views/daily/daily-course.ts:lastCourse・src/views/daily/daily-skin.css:<style> |
 | D-39e | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/easy.ts:twoCols・server/live/src/daily/time.ts:HARD_LIMIT_MS ほか 18 |
-| D-39f | 印 | server/live/src/daily/api.ts:twoOn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailyMine・server/live/src/daily/api.ts:dailyGiveup・server/live/src/daily/easy.ts:twoCols ほか 26 |
+| D-39f | 印 | scripts/daily-reset-one.mjs:(頭)・server/live/src/daily/api.ts:twoOn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailyMine・server/live/src/daily/api.ts:dailyGiveup ほか 27 |
 | D-39g | 表 | COURSE_MARKS (表) |
 | D-39h | 印 | src/views/daily/DailyHero.vue:words・src/views/daily/DailyHero.vue:<template>・src/views/daily/daily-skin.css:<style>・src/web/release-flags.ts:RELEASED |
 | D-39i | 印 | src/views/daily/DailyPage.vue:weekTabs・src/views/daily/DailyRankTabs.vue:tabs・src/views/daily/DailyRankTabs.vue:<template>・src/web/release-flags.ts:RELEASED |
@@ -135,7 +135,7 @@
 | D-56b | 印 | server/live/src/daily/api.ts:topic・src/views/daily/DailyHero.vue:sync・src/views/daily/daily-api.ts:save・src/views/daily/daily-api.ts:syncTodayTry |
 | D-56c | 印 | server/live/src/daily/api.ts:TryRow・server/live/src/daily/api.ts:Raw・server/live/src/daily/api.ts:band・server/live/src/daily/band.ts:(頭)・src/views/daily/DailyBandTip.vue:<template> ほか 8 |
 | D-57 | 印 | server/live/src/daily/live.ts:(頭)・src/views/daily/daily-api.ts:viewPost・src/views/daily/daily-live.ts:(頭) |
-| D-57b | 印 | scripts/daily-live.mjs:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/daily/live.ts:TREE_MAX・server/live/src/daily/routes.ts:out・server/live/src/daily/turnout.ts:TurnRow ほか 10 |
+| D-57b | 印 | scripts/daily-live.mjs:(頭)・scripts/daily-roll.mjs:pickAt・server/live/src/daily/live.ts:(頭)・server/live/src/daily/live.ts:TREE_MAX・server/live/src/daily/routes.ts:out ほか 11 |
 | D-58 | 印 | scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:VERIFY_TOP・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:VERIFY・src/services/simulator/tree/tree-luck-band.ts:seedOf ほか 4 |
 | D-58d | 表 | ALIGN_FAMILY (表) |
 | D-58c | 口 | — |
@@ -176,6 +176,10 @@
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
 無し
+
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 154
+
+D-01・D-02・D-02b・D-03・D-03d・D-03f・D-04b・D-05b・D-06・D-06c・D-06d・D-06e・D-07・D-10・D-10b・D-10c・D-11・D-12・D-12b・D-13・D-14・D-14b・D-14c・D-14e・D-14f・D-15・D-15b・D-104・D-20・D-20b・D-20c・D-20d・D-21・D-30・D-31・D-32・D-32b・D-32c・D-32d・D-33・D-33b・D-34・D-35・D-35b・D-35c・D-35d・D-35e・D-35e2・D-35f・D-35g・D-36・D-36b・D-36d・D-36e・D-36f・D-37・D-37b・D-37b2・D-37c・D-37d・D-37e・D-37e2・D-37e3・D-37e4・D-37e5・D-37e6・D-37f・D-37g・D-37h・D-37h2・D-37h3・D-37h4・D-37i・D-37j・D-37k・D-37l・D-37m・D-37m2・D-37m3・D-37n・D-38・D-39・D-39b・D-39c・D-39d・D-39e・D-39f・D-39h・D-39i・D-39j・D-39k・D-40・D-40b・D-40c・D-41・D-50・D-50b・D-50b2・D-50c・D-50c2・D-50e・D-50f・D-50g・D-50h・D-50i・D-50j・D-50g2・D-50k・D-50l・D-50m・D-51・D-51b・D-51a・D-52・D-54・D-55・D-56・D-56b・D-56c・D-57・D-58・D-58c・D-58e・D-59・D-80・D-80b・D-80c・D-80d・D-80e・D-80f・D-80g・D-82・D-83・D-84・D-84b・D-85・D-85b・D-100・D-102・D-103・D-70・D-70c・D-90・D-60・D-60a・D-60b・D-60c・D-60d・D-60d2・D-60e・D-60e2・D-61・D-62・D-63
 
 ## コードだけ (紙に無い行の名前)
 

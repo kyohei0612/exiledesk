@@ -19,7 +19,7 @@
 | A11 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
 | A12 | ○ | src/services/simulator/tree/tree-outcome.ts:keep | — |
 | A13 | ○ | src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw | — |
-| A14 | ○ | src/services/simulator/tree/tree-outcome.ts:sw | — |
+| A14 | ○ | src/services/simulator/tree/tree-outcome.ts:sw・src/services/simulator/tree/tree-swap-side.ts:(頭) | — |
 | A15 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
 | A16 | ○ | src/views/simulator/tree/tree-hand-result.ts:RESULT | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
 | A17 | ○ | — | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
@@ -38,7 +38,7 @@
 | B1 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
 | B2 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
 | B3 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
-| B4 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
+| B4 | ○ | src/services/simulator/tree/tree-judge.ts:junkOne | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
 | B5 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
 | B6 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |
 | B7 | ○ | — | src/services/simulator/tree/tree-mates.ts:(頭) (S-161 ほか 11 行)・src/services/simulator/tree/tree-mates.ts:fr (S-161 ほか 11 行)・src/services/simulator/tree/tree-row-verdict.ts:(頭) (S-161 ほか 11 行) |

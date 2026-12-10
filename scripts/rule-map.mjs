@@ -5,14 +5,17 @@
 //   見張り (--check):
 //     ① コメントに紙に無い行の名前 (古い・消えた番号) を新しく書いた (ファイルごとの数が控えより増えた) → 止める
 //     ② 紙に新しく足した行 (種類が 印) にコードの印が 1 つも無い (紙だけが控えより増えた) → 止める。言葉だけの決まりは行に 〔口〕
+//     ③ 地図の紙が古い (作り直すと変わる) → --fresh の時だけ止める (12-10 B14。地図は台本が作る物で手で持たない)
+//     ④ 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) の数が控えより増えた → 止める。減るのは通す (12-10 B16)
 //   控え scripts/rule-map/<紙>.baseline.json は減った時だけ台本が書き直す (上げる道は作らない。初めは --init)
 // 使い方: node scripts/rule-map.mjs --paper <紙> --prefix <D[,E]> [--root <dir>] [--dirs src,server] [--write] [--init] [--list] [--check [--files <a,b>]]
+//   --check --fresh = 地図の紙が古い (作り直すと変わる) 時も止める (12-10 B14。丸ごとの見張りと index で回す pre-commit が付ける)
 //   --write = 地図 docs/spec/rule-map/<紙>.md を作る / --list = 行ごとの印を出す / --check = 止める行は「[地図 <紙>]」、知らせは「[知らせ 地図 <紙>]」(止める行があれば exit 1)
 //   何も付けなければ数えだけ (JSON 1 行)
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { commentsOf as scriptOrVue, CODE_DIRS } from "./sim-rule-map.mjs";
+import { commentsOf as scriptOrVue, CODE_DIRS, WATCH } from "./sim-rule-map.mjs";
 
 const EXT = /\.(ts|vue|mjs|cjs|js|css)$/;
 const SKIP_DIR = /^(node_modules|dist|\.git|\.claude|\.wrangler|progress|public)$/;
@@ -82,7 +85,7 @@ const nameOfLine = (ln) => { const d = DECL.exec(ln); if (d) return d.slice(1).f
 const indent = (ln) => /^\s*/.exec(ln)[0].length;
 
 /** 印の付いた関数の名前: 行の右のコメントはその行、コメントのすぐ下の宣言、無ければ外側の (字下げの浅い) 宣言 (sim-rule-map と同じ考え) */
-function funcAt(lines, lineStarts, a, b, where) {
+export function funcAt(lines, lineStarts, a, b, where) {
   if (where !== "script") return `<${where}>`;
   const lineOf = (pos) => { let lo = 0, hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo; };
   const s = lineOf(a), e = lineOf(b - 1), ind = indent(lines[s]);
@@ -137,8 +140,11 @@ export function mapOf(root, paper, prefixes, dirs = CODE_DIRS) {
     else { codeOnly.push(x); bad[x.file] = (bad[x.file] || 0) + 1; }
   }
   const paperOnly = rows.filter((r) => r.kind === "印" && !byId.has(r.id)).map((r) => r.id);
-  return { paper, prefixes, rows, dup, marks, byId, codeOnly, bad, paperOnly };
+  // 見張りの無い行 (12-10 B16): 種類が 口・印なのに見張り (テスト・見張りの台本・フック) に行の名前が無い。表は表の台本が見るので数えない
+  const noWatch = rows.filter((r) => r.kind === "口" || (r.kind === "印" && !(byId.get(r.id) || []).some((x) => WATCH.test(x.file)))).map((r) => r.id);
+  return { paper, prefixes, rows, dup, marks, byId, codeOnly, bad, paperOnly, noWatch };
 }
+export { WATCH };
 
 export function countsOf(m) {
   const k = (x) => m.rows.filter((r) => r.kind === x).length;
@@ -148,6 +154,7 @@ export function countsOf(m) {
     paperOnly: m.paperOnly.length, codeOnly: m.codeOnly.length,
     codeOnlyKinds: new Set(m.codeOnly.map((x) => x.id)).size,
     marks: m.marks.length, files: new Set(m.marks.map((x) => x.file)).size, dup: m.dup.length,
+    noWatch: m.noWatch.length,
   };
 }
 
@@ -158,9 +165,8 @@ export const mapPath = (root, paper) => path.join(root, "docs/spec/rule-map", `$
 export const basePath = (root, paper) => path.join(root, "scripts/rule-map", `${paper}.baseline.json`);
 const countLine = (c) => `- 紙の行 ${c.rows} (印 ${c.mark}・口 ${c.words}・表 ${c.table})。印のある行 ${c.withMark}・**紙だけ (印なのにコードの印が無い) ${c.paperOnly}**・**コードだけ (紙に無い行の名前) ${c.codeOnly} か所 ${c.codeOnlyKinds} 種類**`;
 
-/** 地図の紙を作る */
-export function writeMap(root, m) {
-  mkdirSync(path.dirname(mapPath(root, m.paper)), { recursive: true });
+/** 地図の紙の字 (書くのは writeMap、古いかを見るのは mapCheck の fresh、12-10 B14) */
+export function mapText(m) {
   const c = countsOf(m);
   const out = [
     `<!-- node scripts/rule-map.mjs --paper ${m.paper} --prefix ${m.prefixes.join(",")} --write で作る。手で書き換えない。正は紙 (${m.paper}.md) とコードのコメントの印 -->`,
@@ -170,14 +176,20 @@ export function writeMap(root, m) {
     "## 行", "", "| 行 | 種類 | 印の場所 |", "|---|---|---|",
     ...m.rows.map((r) => `| ${r.id} | ${r.kind} | ${esc(r.table ? `${r.table} (表)` : cap(uniq((m.byId.get(r.id) || []).map((x) => `${x.file}:${x.func}`)), 5)) || "—"} |`), "",
     "## 紙だけの行 (種類が 印 でコードに印が無い)", "", m.paperOnly.length ? cap(m.paperOnly, 400) : "無し", "",
+    `## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) ${m.noWatch.length}`, "", m.noWatch.length ? cap(m.noWatch, 400) : "無し", "",
     "## コードだけ (紙に無い行の名前)", "",
     ...(m.codeOnly.length ? m.codeOnly.map((x) => `- ${x.id} — ${x.file}:${x.line} (${x.func})`) : ["- 無し"]), "",
   ];
-  writeFileSync(mapPath(root, m.paper), out.join("\n"));
+  return out.join("\n");
+}
+/** 地図の紙を作る */
+export function writeMap(root, m) {
+  mkdirSync(path.dirname(mapPath(root, m.paper)), { recursive: true });
+  writeFileSync(mapPath(root, m.paper), mapText(m));
 }
 
 /** 見張り ①・②。only = commit に入るファイル (root からの / 区切り)。あれば ① はそのファイルだけ、② は紙が入る時だけ */
-export function mapCheck(root, m, only = null) {
+export function mapCheck(root, m, only = null, fresh = false) {
   const stop = [], notes = [], c = countsOf(m), tag = `地図 ${m.paper}`;
   notes.push(`[知らせ ${tag}] 紙だけ ${c.paperOnly} 行・コードだけ ${c.codeOnly} か所 (${c.codeOnlyKinds} 種類)・印 ${c.marks} か所`);
   const bp = basePath(root, m.paper);
@@ -197,12 +209,22 @@ export function mapCheck(root, m, only = null) {
   const paperIn = !only || only.includes(`docs/spec/${m.paper}.md`);
   if (paperIn && newOnly.length) stop.push(`[${tag}] ② 紙の行にコードの印が無い (紙だけ): ${cap(newOnly, 8)}。その決まりを動かすコードのコメントに行の名前を書く。言葉だけの決まりは行に 〔口〕`);
   if (paperIn && m.paperOnly.length < wasOnly.size && !newOnly.length) { next.paperOnly = m.paperOnly; down = true; }
+  // ④ 見張りの無い行 (口・見張りに行の名前の無い印) の数は増やさない、減るのは通す (12-10 B16)。紙か見張りのファイルが入る時だけ見る
+  const watchIn = paperIn || only.some((f) => WATCH.test(f));
+  if (typeof base.noWatch !== "number") { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }
+  else if (watchIn) {
+    const wasRows = new Set(base.noWatchRows || []);
+    if (m.noWatch.length > base.noWatch) stop.push(`[${tag}] ④ 見張りの無い行が ${base.noWatch} → ${m.noWatch.length} に増えた (${cap(m.noWatch.filter((k) => !wasRows.has(k)), 8) || "入れ替わり"})。その行の名前をテスト・見張りの台本に書く (見張りを 1 つ足せば別の行を足してよい)`);
+    else if (m.noWatch.length < base.noWatch) { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }
+  }
   if (down && !stop.length) {
     writeFileSync(bp, JSON.stringify(next, null, 2) + "\n");
     notes.push(`[知らせ ${tag}] 紙に無い名前・紙だけが減ったので控えを書き直した (一緒に commit する)`);
   }
   const mp = mapPath(root, m.paper);
-  if (existsSync(mp) && !readFileSync(mp, "utf8").includes(countLine(c))) notes.push(`[知らせ ${tag}] 地図の紙が今の数えと違う (node scripts/rule-map.mjs --paper ${m.paper} --prefix ${m.prefixes.join(",")} --write)`);
+  // 地図は台本が作る物 (手で持たない)。作り直すと変わるなら fresh (丸ごとの見張り・index で回す pre-commit が --fresh を付ける) は止める、無ければ知らせだけ (作業場はほかのセッションの書きかけが混じる、12-10 B14)
+  const norm = (s) => s.replace(/\r\n/g, "\n");
+  if (!existsSync(mp) || norm(readFileSync(mp, "utf8")) !== norm(mapText(m))) (fresh ? stop : notes).push(`${fresh ? `[${tag}]` : `[知らせ ${tag}]`} ③ 地図の紙 docs/spec/rule-map/${m.paper}.md が古い (作り直すと変わる)。node scripts/rule-map.mjs --paper ${m.paper} --prefix ${m.prefixes.join(",")} --write で作り直して一緒に commit する`);
   return { stop, notes, c };
 }
 
@@ -218,7 +240,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (has("--write")) writeMap(root, m);
   if (has("--init")) {
     mkdirSync(path.dirname(basePath(root, paper)), { recursive: true });
-    writeFileSync(basePath(root, paper), JSON.stringify({ bad: m.bad, paperOnly: m.paperOnly }, null, 2) + "\n");
+    writeFileSync(basePath(root, paper), JSON.stringify({ bad: m.bad, paperOnly: m.paperOnly, noWatch: m.noWatch.length, noWatchRows: m.noWatch }, null, 2) + "\n");
     console.log("控えを作った");
   }
   if (has("--list")) for (const r of m.rows) console.log(`${r.id}\t${r.kind}\t${r.table ? r.table : uniq((m.byId.get(r.id) || []).map((x) => `${x.file}:${x.func}`)).join(" ") || "—"}\t${r.title}`);
@@ -226,7 +248,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const r0 = root.replace(/\\/g, "/").toLowerCase() + "/";
     const rel = (f) => { let x = f.replace(/\\/g, "/").replace(/^\/([a-z])\//i, "$1:/"); if (x.toLowerCase().startsWith(r0)) x = x.slice(r0.length); return x.replace(/^\.\//, ""); };
     const only = arg("--files") !== null ? list(arg("--files")).map(rel) : null;
-    const { stop, notes } = mapCheck(root, m, only);
+    const { stop, notes } = mapCheck(root, m, only, has("--fresh"));
     for (const l of [...notes, ...stop]) console.log(l);
     if (!stop.length) console.log(`地図 ${paper} 落ち 0`);
     process.exit(stop.length ? 1 : 0);

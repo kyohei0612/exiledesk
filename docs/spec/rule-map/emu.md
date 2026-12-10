@@ -33,8 +33,8 @@
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
-| M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:fractureMod・src/views/craft-stage/CraftStage.vue:<style> ほか 3 |
-| M-18c | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StagePhoneBar.vue:<template> ほか 1 |
+| M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/state/emulator/forge-pick.ts:forgeAttach・src/state/emulator/forge-pick.ts:it・src/state/emulator/forge-pick.ts:forgeReforge・src/views/craft-stage/CraftStage.vue:(頭) ほか 10 |
+| M-18c | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StagePhoneBar.vue:<template> ほか 2 |
 | M-19 | 印 | src/services/craft-stage/apply-currency.ts:forceReason・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/types.ts:StageApply・src/views/craft-stage/ModAddPicker.vue:ways・src/views/simulator/tree/TreeAttachPick.vue:<template> |
 | M-20 | 印 | src/views/craft-stage/StageModList.vue:aimSel |
 | M-21 | 印 | src/state/for-share/stage-tuning.ts:(頭)・src/views/craft-stage/StageWeightEdit.vue:<template> |
@@ -47,7 +47,7 @@
 | M-33 | 印 | src/state/emulator/emu-rule-table.ts:AIM_ROLLS・src/views/craft-stage/StageAimPanel.vue:ROLLS |
 | M-34 | 印 | src/state/emulator/emu-rule-table.ts:AIM_ODDS・src/views/craft-stage/StageAimPanel.vue:recompute |
 | M-40 | 印 | src/views/craft-stage/CraftStage.vue:preview |
-| M-41 | 印 | src/state/emulator/forge-pick.ts:forgeKey・src/views/craft-stage/CraftStage.vue:<template> |
+| M-41 | 印 | src/state/emulator/forge-pick.ts:forgeHeldKey・src/views/craft-stage/CraftStage.vue:<template> |
 | M-42 | 印 | src/views/craft-stage/CraftStage.vue:fx・src/views/craft-stage/StagePhoneBar.vue:<template> |
 | M-43 | 印 | scripts/_emu-case-entry.ts:(頭)・scripts/_emu-case-entry.ts:heldCases・scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:codeGaps・src/state/emulator/emu-case-table.ts:HELD_STATES ほか 3 |
 | M-43a | 印 | scripts/emu-case-table.mjs:(頭)・src/components/for-share/mod-list/level-rows.ts:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/components/for-share/mod-list/use-held-shares.ts:tierFreeShare・src/services/craft-stage/mod-list.ts:ListTier ほか 3 |
@@ -74,7 +74,7 @@
 | M-65 | 印 | src/views/daily/daily-share.ts:(頭) |
 | M-70 | 印 | src/views/craft-stage/StagePhoneBar.vue:<template> |
 | M-72 | 印 | src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/use-pin-top.ts:(頭) |
-| M-72b | 印 | src/views/craft-stage/CraftStage.vue:rootEl・src/views/craft-stage/use-pin-top.ts:(頭) |
+| M-72b | 印 | src/views/craft-stage/CraftStage.vue:rootEl・src/views/craft-stage/CraftStage.vue:<style>・src/views/craft-stage/use-pin-top.ts:(頭) |
 | M-90 | 口 | — |
 | M-91 | 口 | — |
 | M-92 | 口 | — |
@@ -84,6 +84,10 @@
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
 無し
+
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 64
+
+M-01・M-02・M-21b・M-03・M-04・M-05・M-06・M-06b・M-06c・M-06d・M-07・M-10・M-11・M-12・M-12b・M-13・M-14・M-15・M-16・M-16b・M-17・M-18・M-18b・M-18c・M-19・M-20・M-21・M-21a・M-22・M-30・M-31b・M-32・M-33・M-34・M-40・M-41・M-42・M-43b・M-43c・M-44・M-45・M-46・M-47・M-48・M-49・M-50・M-52・M-53・M-54・M-55・M-60・M-60a・M-61・M-62・M-64・M-65・M-70・M-72・M-72b・M-90・M-91・M-92・M-93・M-94
 
 ## コードだけ (紙に無い行の名前)
 
