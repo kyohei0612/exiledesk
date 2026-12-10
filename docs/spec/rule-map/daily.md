@@ -42,7 +42,7 @@
 | D-15 | 印 | server/live/src/daily/api.ts:dailyBoxStatus・src/views/daily/DailyPost.vue:<template>・src/views/daily/daily-api.ts:(頭)・src/views/daily/daily-box-api.ts:(頭) |
 | D-15b | 印 | src/state/emulator/to-daily.ts:openDailyPost・src/views/daily/DailyPost.vue:send・src/views/daily/daily-open.ts:goDaily |
 | D-104 | 印 | scripts/admin/switch.mjs:(頭)・scripts/deploy-signal.mjs:allow・src/components/for-share/PageMaint.vue:<template>・src/views/daily/DailyMaint.vue:<template>・src/views/daily/DailyPage.vue:maint ほか 4 |
-| D-20 | 印 | scripts/_daily-roll-entry.ts:checkedBox・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:dailyBox・server/live/src/daily/nick.ts:BAD・server/live/src/daily/roll.ts:rollPost ほか 9 |
+| D-20 | 印 | scripts/_daily-roll-entry.ts:checkedBox・scripts/_daily-roll-entry.ts:newly・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:dailyBox・server/live/src/daily/nick.ts:BAD ほか 10 |
 | D-20b | 印 | server/live/src/daily/box-notify.ts:(頭)・server/live/src/daily/routes.ts:ip・server/live/src/daily/topic-notify.ts:(頭) |
 | D-20c | 印 | server/live/src/daily/api.ts:cardOf・server/live/src/daily/api.ts:src・server/live/src/daily/box-notify.ts:BoxCard・server/live/src/daily/routes.ts:ip・server/live/src/daily/topic-notify.ts:(頭) ほか 7 |
 | D-20d | 印 | scripts/_daily-tune.mjs:tuneClosed・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:boxList・scripts/admin/server.mjs:(頭)・scripts/admin/write.mjs:(頭) ほか 12 |

@@ -301,6 +301,8 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   if (newly.length) {
     body.box = newly.map((x) => ({ id: x.b.id, status: x.status, why: x.why ?? null, aims: x.aims }));
     log.push(`投稿の確かめ: ${newly.length} 件 (通った ${newly.filter((x) => x.status === "ok").length})`);
+    // 落とした投稿は 1 件ずつ訳も日報に (D-20「落とした物は … 日報に「落とした」と訳を載せる」。訳は daily_box.why と同じ字 = boxCheck の返り)
+    for (const x of newly) if (x.status === "no") log.push(`落とした: ${x.b.id} ${(JSON.parse(x.b.item) as { base: string }).base} — 訳 ${x.why}`);
   }
 
   // ③ 前の日を締める (D-59 ①)
