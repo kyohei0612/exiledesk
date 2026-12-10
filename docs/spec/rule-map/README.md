@@ -44,7 +44,7 @@
 | G-35 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:ecmd・.claude/hooks/exiledesk-guard.cjs:plan・scripts/commit-index.cjs:fs・scripts/commit-index.cjs:srcRel ほか 3 |
 | G-36 | 印 | .claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:projs |
 | G-37 | 印 | .claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:LONG・.claude/hooks/exiledesk-habits.cjs:ownInfo・.claude/hooks/exiledesk-habits.cjs:tail・.claude/hooks/exiledesk-habits.cjs:ends ほか 2 |
-| G-38 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:PROD_WEB・.claude/hooks/exiledesk-guard.cjs:bare・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-flag-age.mjs:(頭) |
+| G-38 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:PROD_WEB・.claude/hooks/exiledesk-guard.cjs:bare・.claude/hooks/exiledesk-guard.cjs:plan・scripts/audit-log-scan.mjs:GUARDED_DEPLOY ほか 1 |
 | G-38b | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:marks・.claude/hooks/exiledesk-guard.cjs:releaseOk・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-guard.cjs:plan ほか 3 |
 | G-39 | 印 | — |
 | G-40 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・scripts/check-engine-entry.mjs:(頭)・scripts/check-engine-entry.mjs:files・scripts/check-engine-entry.mjs:grew・scripts/commit-index.cjs:fs ほか 11 |

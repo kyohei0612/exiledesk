@@ -277,3 +277,18 @@ scripts/build-craft-stage-contract.mjs   ジン
 scripts/build-fam-glow.py                デザイン
 scripts/build-fam-uniques.py             デザイン
 scripts/check-htc-odds-vs-coe.mjs        解析
+
+# 監査部長 (12-10 ブラック 268、オーナー「ホワイトを消してかわりにかんさ部長にしようか」。決まり ⇄ コード ⇄ 見張りの機械管理と、決まった項目の監査 docs/spec/audit.md)
+# git の commit-msg の部品 (precommit-guard・commit-index・index-mirror) は共通のまま (フック係・ブラックと一緒に持つ)
+docs/org/audit/**                    監査
+docs/spec/audit.md                   監査
+# 地図の紙と控え (scripts/rule-map/*.baseline.json・sim-rule-map.baseline.json) は各部の commit が作り直す・書き直すので共通のまま (G-41 で止めない)。シミュの地図は設計図 README ② のとおりシミュ部長
+docs/spec/rule-map/*.md              監査
+scripts/audit-run.mjs                監査
+scripts/audit-log-scan.mjs           監査
+scripts/rule-map.mjs                 監査
+scripts/sim-rule-map.mjs             監査
+scripts/rule-paper-touch.mjs         監査
+scripts/check-all.mjs                監査
+scripts/bypass-cases.mjs             監査
+scripts/bypass-cases.json            監査
