@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 木の見せ方 3 案を混ぜたモック (12-11・デザイン部長)。開発版 1440 だけで開く単独のページ (本番の作りの入口は web.html だけなので入らない)。
+     中身は本物の Web 版 (src/web/main.ts) をそのまま起こし、本番の木 r/s5UpXCCA のレシピを開く。動きだけ tree-mix.js が外から足す (本線のコードは触らない) -->
+<html lang="ja" class="web-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>モック: 木の見せ方 (3 案を混ぜた形) — r/s5UpXCCA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    // 本番の木 r/s5UpXCCA の中身 (#recipe=) を開いてから本物の画面を起こす。?page=sim-tree で木の画面へ
+    // 読み直しても毎回この木を開く (モックなので、触って変えた木は残さない)
+    // ?tree=breach で大きい木 (ブリーチの指輪、置き場 data-cache/tree-open-speed/breach-ring.txt の写し) を開く = 重さの試し
+    // ?tree=jacket で回せる木 (艶のあるジャケット、置き場 data-cache/tree-drift-guard/r-bTnrLsat.txt の写し。未設定 0 なので本物の 100 人回しが出来る)
+    const FILES = { breach: "recipe-breach-ring.txt", jacket: "recipe-jacket-bTnrLsat.txt" };
+    const tree = FILES[new URLSearchParams(location.search).get("tree")] ? new URLSearchParams(location.search).get("tree") : "";
+    if (!/#recipe=/.test(location.hash)) {
+      const code = (await (await fetch(new URL(FILES[tree] ?? "recipe-s5UpXCCA.txt", import.meta.url))).text()).trim();
+      history.replaceState(null, "", `${location.pathname}?page=sim-tree${tree ? `&tree=${tree}` : ""}#recipe=${code}`);
+    }
+    await import("/src/web/main.ts");
+    // ?plain=1 = 今の本物のまま (見比べ用に動きの層を足さない)
+    // (Vite は new URL(`…`) を書き換えて ?v= を固定の字にしてしまうので、字は先に変数で作る = 毎回新しい tree-mix.js を読む)
+    const mixUrl = import.meta.url.replace(/index\.html.*$/, "") + "tree-mix.js?v=" + Date.now();
+    if (!new URLSearchParams(location.search).has("plain")) {
+      // 画面まるごとの見た目の案 (mix-skin.css、html.mix-skin の時だけ当たる)
+      const skin = document.createElement("link"); skin.rel = "stylesheet"; skin.href = mixUrl.replace(/tree-mix\.js/, "mix-skin.css"); document.head.appendChild(skin);
+      document.documentElement.classList.add("mix-skin");
+      await import(/* @vite-ignore */ mixUrl);
+    }
+  </script>
+</body>
+</html>

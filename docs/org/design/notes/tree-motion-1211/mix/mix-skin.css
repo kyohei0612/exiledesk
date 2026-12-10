@@ -1,0 +1,62 @@
+/* 木の画面まるごとの見た目の案 (12-11・デザイン部長、モックだけ)。オーナー 12-11「こことか上の奴も合わせて雰囲気やりやすいようにしていいよ」「全体の改修だからねUI」
+   html.mix-skin の時だけ当たる (?plain=1 では当たらない)。カードの中 ([data-stage-card] の中身・木の箱の中) は触らない。字の大きさ・明るさは下げない */
+
+/* ---- 共通の部品: 鍛冶場の金具 ---- */
+html.mix-skin {
+  --mx-metal: linear-gradient(180deg, color-mix(in srgb, var(--exile-color-bg-raise) 92%, var(--exile-color-accent-focus) 8%), var(--exile-color-bg-solid));
+  --mx-molten: linear-gradient(180deg, var(--exile-color-accent-focus-hover), var(--exile-color-accent-focus) 55%, var(--exile-color-accent-hot));
+  --mx-rim: color-mix(in srgb, var(--exile-color-border-brass) 70%, transparent);
+  --mx-rim-soft: color-mix(in srgb, var(--exile-color-border-brass) 35%, transparent);
+  --mx-glow: 0 0 0 1px color-mix(in srgb, var(--exile-color-accent-focus) 60%, transparent), 0 0 18px color-mix(in srgb, var(--exile-color-accent-focus) 35%, transparent);
+  --mx-inset: inset 0 1px 0 color-mix(in srgb, var(--exile-color-text-primary) 10%, transparent), inset 0 -2px 6px rgba(0, 0, 0, .45);
+}
+
+/* ---- 1. 木のタブと段の札 (上の段) ---- */
+html.mix-skin [data-tree-tabs] { padding: 6px 10px; border-radius: 14px; background: var(--mx-metal); border: 1px solid var(--mx-rim-soft); box-shadow: var(--mx-inset), 0 8px 24px rgba(0, 0, 0, .35); }
+html.mix-skin [data-tree-tab] { border-radius: 10px !important; }
+html.mix-skin [data-tree-tab][aria-selected="true"] { box-shadow: var(--mx-glow) !important; }
+html.mix-skin [data-tree-tab-add], html.mix-skin [data-tree-tab-copy] { border-radius: 10px !important; border: 1px solid var(--mx-rim-soft) !important; background: transparent !important; }
+/* 段の札 1→2→3→4 = 鎖でつないだ札。今の段は溶けた金、先の段は沈める */
+html.mix-skin [data-tree-flow] { gap: 0 !important; padding: 3px; border-radius: 12px; border: 1px solid var(--mx-rim-soft); background: color-mix(in srgb, var(--exile-color-bg-canvas) 70%, transparent); }
+:root.mix-skin.mix-skin [data-tree-flow] [data-tree-flow-step] { border-radius: 9px !important; border: 0 !important; background: transparent !important; font-family: var(--exile-font-family-display) !important; letter-spacing: var(--exile-head-tracking); color: var(--exile-color-text-secondary) !important; }
+:root.mix-skin.mix-skin.mix-skin [data-tree-flow] [data-tree-flow-step][aria-current] { background: var(--mx-molten) !important; background-image: var(--mx-molten) !important; border-color: transparent !important; color: var(--exile-color-bg-solid) !important; box-shadow: var(--mx-glow); font-weight: 700; }
+html.mix-skin [data-tree-flow-step]:disabled { opacity: .45; }
+
+/* ---- 2. 道具の列 = 1 枚の金床の板。主役 (100 人回す) だけ溶けた金、結果は札にして数を大きく ---- */
+html.mix-skin [data-tree-head] { padding: 8px 10px !important; border-radius: 14px; background: var(--mx-metal); border: 1px solid var(--mx-rim-soft); box-shadow: var(--mx-inset), 0 10px 26px rgba(0, 0, 0, .35); }
+html.mix-skin [data-tree-bar-two] :is(.g-btn, .g-plain, button) { border-radius: 9px !important; }
+html.mix-skin [data-tree-bar-two] .g-btn:not([data-tree-run]) { background: color-mix(in srgb, var(--exile-color-bg-canvas) 65%, transparent) !important; border: 1px solid var(--mx-rim-soft) !important; box-shadow: var(--mx-inset) !important; }
+html.mix-skin [data-tree-run] { background: var(--mx-molten) !important; color: var(--exile-color-bg-solid) !important; border: 0 !important; font-weight: 800 !important; padding-inline: 18px !important; box-shadow: var(--mx-glow), var(--mx-inset) !important; }
+html.mix-skin [data-tree-run]:disabled { background: color-mix(in srgb, var(--exile-color-accent-focus) 18%, var(--exile-color-bg-canvas)) !important; color: var(--exile-color-text-tertiary) !important; box-shadow: none !important; }
+html.mix-skin [data-tree-test] { border-color: var(--mx-rim) !important; }
+/* 群の区切り = 細い真鍮の縦線 */
+html.mix-skin [data-tree-bar-tools-at] > *, html.mix-skin [data-tree-top-tools] { position: relative; }
+html.mix-skin [data-tree-bar-tools] { padding-left: 10px; margin-left: 4px; border-left: 1px solid var(--mx-rim-soft); }
+html.mix-skin [data-tree-top-tools] { padding: 2px; border-radius: 11px; border: 1px solid var(--mx-rim-soft); background: color-mix(in srgb, var(--exile-color-bg-canvas) 55%, transparent); }
+html.mix-skin [data-tree-top-tools] button { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+/* 結果の札: 「100 人: 1 個 1803 神 · 完成 100%」を札に、合格は緑の封蝋 */
+html.mix-skin [data-tree-bar-right] { padding-left: 10px; border-left: 1px solid var(--mx-rim-soft); }
+html.mix-skin [data-tree-bar-pass] > * { border-radius: 999px !important; }
+html.mix-skin [data-tree-run-hold] { font-size: 15px !important; font-weight: 700; color: var(--exile-color-text-title) !important; font-family: var(--exile-font-family-display); letter-spacing: .02em; }
+
+/* ---- 3. 木の地 = 鍛冶場の床。縁に真鍮、四隅を暗く ---- */
+html.mix-skin .vue-flow { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--mx-rim-soft), inset 0 0 120px rgba(0, 0, 0, .55); }
+
+/* ---- 4. 右の欄 ---- */
+html.mix-skin [data-tree-side] { gap: 10px; }
+html.mix-skin [data-tree-side-toggle] { border-radius: 999px !important; border: 1px solid var(--mx-rim-soft) !important; background: var(--mx-metal) !important; }
+html.mix-skin [data-tree-goal] { border-radius: 16px !important; border: 1px solid var(--mx-rim) !important; background: var(--mx-metal) !important; box-shadow: var(--mx-inset), 0 14px 34px rgba(0, 0, 0, .5), 0 0 40px color-mix(in srgb, var(--exile-color-accent-focus) 10%, transparent) !important; padding: 10px !important; }
+html.mix-skin [data-tree-goal-fold] { padding: 2px 4px 8px !important; margin-bottom: 8px; border-bottom: 1px solid var(--mx-rim-soft) !important; border-radius: 0 !important; }
+html.mix-skin [data-tree-goal-fold] span { font-family: var(--exile-font-family-display) !important; font-size: 15px !important; letter-spacing: var(--exile-head-tracking); color: var(--exile-color-text-title) !important; }
+html.mix-skin [data-tree-goal-tier] { border-radius: 999px !important; border: 1px solid var(--mx-rim) !important; background: color-mix(in srgb, var(--exile-color-bg-canvas) 60%, transparent) !important; }
+html.mix-skin [data-tree-goal] [data-stage-card] { border-radius: 10px; box-shadow: 0 0 0 1px var(--mx-rim-soft), 0 8px 20px rgba(0, 0, 0, .5); }
+html.mix-skin [data-tree-goal-emu] { margin-top: 10px !important; min-height: 40px; border-radius: 10px !important; border: 0 !important; background: var(--mx-molten) !important; color: var(--exile-color-bg-solid) !important; font-weight: 800 !important; font-family: var(--exile-font-family-display) !important; letter-spacing: var(--exile-head-tracking); box-shadow: var(--mx-glow), var(--mx-inset) !important; }
+/* 保存・レシピ・シェア = 1 つの金具の帯に */
+html.mix-skin [data-tree-side-recipe] { padding: 6px; border-radius: 14px; border: 1px solid var(--mx-rim-soft); background: var(--mx-metal); box-shadow: var(--mx-inset); }
+html.mix-skin [data-tree-recipe-bar] { gap: 4px !important; }
+html.mix-skin :is([data-tree-recipe-save], [data-tree-recipe-menu], [data-tree-recipe-share]) { height: 32px !important; border-radius: 9px !important; border: 1px solid var(--mx-rim-soft) !important; background: color-mix(in srgb, var(--exile-color-bg-canvas) 60%, transparent) !important; padding-inline: 12px !important; }
+html.mix-skin [data-tree-recipe-save] { border-color: var(--mx-rim) !important; color: var(--exile-color-accent-focus) !important; font-weight: 700; }
+/* 寄せ引きと全体図 = 丸い金具 */
+html.mix-skin [data-tree-tools] > div { padding: 4px; border-radius: 999px; border: 1px solid var(--mx-rim); background: var(--mx-metal); box-shadow: var(--mx-inset), 0 8px 22px rgba(0, 0, 0, .5); }
+html.mix-skin [data-tree-tools] button { border-radius: 999px !important; min-width: 34px; min-height: 34px; }
+html.mix-skin [data-tree-zoom-reset] { font-family: var(--exile-font-family-display); font-weight: 700; color: var(--exile-color-accent-focus) !important; }
