@@ -95,7 +95,7 @@ export const ADV_COURSES: TopicCourse[] = [
     learn: ["軽蔑で枠を増やして埋めてから「+1 個」を消しても、付いた MOD は残る", "Add a slot with Contempt, fill it, then remove the “+1” mod: the extra mod stays"],
     // ジュエルの動画 (h4dw1U9Od0Y)。2026-10-18 オーナー「1 度付けたら外してもその MOD の効果は残ることの証明」
     // 1 つのジュエルを続けて作る: 2 手目からは次へで前の手のアイテムを引き継ぐ (cont)。prep は一覧から途中の手を選んだ時だけ
-    // 運で話がずれる所は成功例 (軽蔑は当たり・冒涜の候補にクリティカルヒット率・左の消去で「+1 個」が消える)。2026-10-18 オーナー「次へで MOD 変わってんの意味わからん」
+    // 運で話がずれる所は成功例 (軽蔑は当たり・冒涜の候補にキャストスピード (1.0 でクリティカルヒット率はジュエルに付かなくなった、pools-100 の 1471)・左の消去で「+1 個」が消える)。2026-10-18 オーナー「次へで MOD 変わってんの意味わからん」
     steps: [
       { ...H("emotion:Potent Liquid Contempt", ["軽蔑で枠を増やす", "Add a slot with Contempt"], [
         ["欲しいのはサフィックスの「ライフより先にマナで受ける」と「クリティカルダメージボーナス」。プレフィックスの 2 つは何でも良い", "You want the suffixes “damage taken from Mana before Life” and “Critical Damage Bonus”. The 2 prefixes don't matter"],
@@ -106,20 +106,20 @@ export const ADV_COURSES: TopicCourse[] = [
       { ...ALWAYS(H("desecrate", ["3 つ目のサフィックスを冒涜で", "A 3rd suffix by Desecration"], [
         ["サフィックスが 3 つまで入るようになった", "Suffixes can now hold 3"],
         ["骨で 3 つ目のサフィックスを足す (ジュエルの骨は頭蓋骨)。プレフィックスは満杯なので、お告げ無しでもサフィックスに付く", "A bone adds the 3rd suffix (jewels use Craniums). Prefixes are full, so it lands on a suffix without an omen"],
-        ["発現でクリティカルヒット率を選ぶ", "Reveal and pick Critical Hit Chance"],
+        ["発現でキャストスピードを選ぶ", "Reveal and pick Cast Speed"],
         // 右側のネクロマンシーのお告げは掛けない: プレ満杯で「今は意味なし」になり、骨を持った時に外れて手が終わらなかった (11-04 の人が 2 手目で止まった。T-06)
       ], [CONTEMPT])), startMods: JEWEL_HIT, cont: true, chain: [S("reveal", ["発現", "Reveal"])],
-      target: "Jewels_int/JewelCriticalChance", wantReveal: { mod: "Jewels_int/JewelCriticalChance", from: 1, label: ["クリティカルヒット率", "Critical Hit Chance"] } },
+      target: "Jewels_int/JewelCastSpeed", wantReveal: { mod: "Jewels_int/JewelCastSpeed", from: 1, label: ["キャストスピード", "Cast Speed"] } },
       { ...ALWAYS(H("annul", ["「+1 個」を消しても残る", "Remove the “+1”: the mod stays"], [
         ["プレフィックスは「何でも良い MOD」と「サフィックスモッド +1 個」の 2 つ。左側の消去のお告げで、プレフィックスから 1 つ消す", "Prefixes: a don't-care mod and “+1 Suffix Modifier allowed”. Omen of Sinistral Annulment removes one prefix"],
         ["このコースでは「サフィックスモッド +1 個」が消える例を見せる", "This course shows “+1 Suffix Modifier allowed” being removed"],
         ["消してもサフィックスの 3 つ目は消えない。一度付いた MOD は、枠が戻っても残る", "The 3rd suffix stays. A mod that's already there remains even after the slot goes away"],
-      ], [CONTEMPT, "force:Jewels_int/JewelCriticalChance|T1|d"])), omens: ["OmenofSinistralAnnulment"], startMods: JEWEL_HIT, cont: true,
+      ], [CONTEMPT, "force:Jewels_int/JewelCastSpeed|T1|d"])), omens: ["OmenofSinistralAnnulment"], startMods: JEWEL_HIT, cont: true,
       wantRemoved: "Jewels_int/Emotion_CraftedJewelAdditionalSuffixAllowed" },
       { ...H("exalt", ["5 MOD のジュエル", "A 5-mod jewel"], [
         ["高貴なオーブで、空いたプレフィックスに 1 つ足す", "An Exalted Orb adds a prefix in the open slot"],
         ["サフィックス 3 つ + プレフィックス 2 つで、5 MOD のジュエルの完成", "3 suffixes + 2 prefixes: a 5-mod jewel"],
-      ], [CONTEMPT, "force:Jewels_int/JewelCriticalChance|T1|d", "force:Jewels_int/Emotion_CraftedJewelAdditionalSuffixAllowed|T1|x"]), startMods: JEWEL_HIT, cont: true },
+      ], [CONTEMPT, "force:Jewels_int/JewelCastSpeed|T1|d", "force:Jewels_int/Emotion_CraftedJewelAdditionalSuffixAllowed|T1|x"]), startMods: JEWEL_HIT, cont: true },
     ],
   },
   {

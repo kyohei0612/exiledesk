@@ -68,8 +68,8 @@ const TWO: Force[] = [{ mod: "Rings/IncreasedLife", tier: "T6" }, { mod: "Rings/
 const FIRE20 = Array<string>(20).fill("catalyst_fire");
 /** エメラルドの MOD (段は 1 つだけ) */
 const J = (mod: string): Force => ({ mod: `Jewels_dex/${mod}`, tier: "T1" });
-/** MOD 4 つで満杯のエメラルド (軽蔑・獰猛は消えた側の版が付く) */
-const FULL_JEWEL = [J("JewelAccuracy"), J("JewelProjectileDamage"), J("JewelAilmentChance"), J("JewelPoisonChance")];
+/** MOD 4 つで満杯のエメラルド (軽蔑・獰猛は消えた側の版が付く)。1.0 で毒を付与する確率はジュエルに付かなくなった (pools-100 の 1456) のでアタックスピード */
+const FULL_JEWEL = [J("JewelAccuracy"), J("JewelProjectileDamage"), J("JewelAilmentChance"), J("JewelAttackSpeed")];
 
 export const TOPIC_COURSES: TopicCourse[] = [
   {
@@ -407,9 +407,9 @@ export const TOPIC_COURSES: TopicCourse[] = [
         ["希釈された液化した怒りは、プレフィックスに「回避力が (10-20)% 増加する」", "Diluted Liquid Ire adds the prefix “(10-20)% increased Evasion Rating”"],
         ["付く MOD はジュエルで違う (エメラルドなら回避力、ルビーならアーマー)", "The mod depends on the jewel (Emerald: Evasion, Ruby: Armour)"],
         ["このジュエルはプレフィックスに空きがあるので、必ず付く", "This jewel has an open prefix, so it always works"],
-      ], "rare"), startMods: [J("JewelAccuracy"), J("JewelAilmentChance"), J("JewelPoisonChance")] },
+      ], "rare"), startMods: [J("JewelAccuracy"), J("JewelAilmentChance"), J("JewelAttackSpeed")] },
       { ...H("emotion:Concentrated Liquid Fear", ["濃縮された感情", "A Concentrated emotion"], [
-        ["濃縮された液化した恐怖は、サフィックスに「アタックダメージのクリティカルダメージボーナスが (10-20)% 増加する」", "Concentrated Liquid Fear adds the suffix “(10-20)% increased Critical Damage Bonus for Attack Damage”"],
+        ["濃縮された液化した恐怖は、サフィックスに「クリティカルダメージボーナスが (10-20)% 増加する」(1.0 からはどの色のジュエルでも同じ)", "Concentrated Liquid Fear adds the suffix “(10-20)% increased Critical Damage Bonus” (the same on every jewel colour since 1.0)"],
         ["サフィックスに空きがあるので、必ず付く", "There's an open suffix, so it always works"],
       ], "rare"), startMods: [J("JewelAccuracy"), J("JewelProjectileDamage"), J("JewelAilmentChance")] },
       { ...H("emotion:Potent Liquid Contempt", ["枠を 1 つ増やす", "+1 mod slot"], [
