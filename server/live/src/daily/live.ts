@@ -16,7 +16,7 @@ const ACTS_BATCH_N = 200;
 export const ACTS_LINE_MAX = 4096;
 export const ACTS_TOTAL_MAX = 512 * 1024;
 const SENDS_MAX = 600;
-/** 動作の列を残す日数 (過ぎたら毎朝の cron が空にする。木は残す) */
+/** 動作の列を残す日数 (過ぎたら毎日の台本のついでに空にする = POST /daily/topic と daily-roll.mjs --d1。木は残す) */
 const ACTS_KEEP_DAYS = 30;
 
 type Body = Record<string, unknown>;
@@ -61,7 +61,7 @@ export async function dailyLive(db: D1Database, b: Body, now: number): Promise<u
   return { ok: !!w.meta.changes };
 }
 
-/** 毎朝の片付け: 30 日より前の動作の列を空にする (木は残す、D-100) */
+/** 毎日の台本のついでの片付け: 30 日より前の動作の列を空にする (木は残す、D-100)。呼ぶのは routes.ts の /daily/topic と daily-roll.mjs --d1 */
 export async function pruneDailyLive(db: D1Database, now = Date.now()): Promise<void> {
   await db.prepare("UPDATE daily_live SET acts = '' WHERE at < ? AND acts != ''").bind(now - ACTS_KEEP_DAYS * 86400e3).run();
 }
