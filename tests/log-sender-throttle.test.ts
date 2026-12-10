@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("log-sender: 1 時間に 1 回まで", () => {
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.resetModules(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.resetModules(); });
 
   it("初めは離れた時にすぐ送り、1 時間以内は溜め、1 時間たったら溜めた分と一緒に送る", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -10,6 +10,10 @@ describe("log-sender: 1 時間に 1 回まで", () => {
     const store = new Map<string, string>();
     const sent: string[] = [];
     const listeners: Record<string, Array<() => void>> = {};
+    // no-log.ts は手元の dev (import.meta.env.DEV)・手元の住所では送らない (10-23・10-25)。本番の Web の形にして読ませる
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_DEV_PREVIEW", "");
+    vi.stubGlobal("location", { hostname: "exiledesk.com", search: "" });
     vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
     vi.stubGlobal("navigator", { userAgent: "x", sendBeacon: (_u: string, b: Blob) => { void b.text().then((t) => sent.push(t)); return true; } });
     vi.stubGlobal("document", { visibilityState: "hidden", createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), head: { appendChild() {} }, body: { appendChild() {} }, addEventListener: (n: string, f: () => void) => { (listeners[n] ??= []).push(f); } });

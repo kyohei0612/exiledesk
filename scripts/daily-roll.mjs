@@ -148,6 +148,12 @@ if (DRY) {
   console.log(JSON.stringify(body, null, 1).slice(0, 4000));
   process.exit(0);
 }
+// --d1 は Worker の POST /daily/topic を通らないので、そこでついでに回る「30 日より前の動作の列を空にする」(D-57b) をここで同じ関数で回す。
+// 12-10 まで予定のタスクは全部 --d1 で、片付けが 1 度も走っていなかった。落ちてもお題の書き込みは止めない
+if (D1 && !WEEK_ONLY && !redo) {
+  try { await (await bundleEntry("server/live/src/daily/live.ts")).pruneDailyLive(db, now); console.log("動作の列の片付け (30 日、D-57b): 済み"); }
+  catch (e) { console.log(`動作の列の片付け (D-57b): 落ちた (${String(e).slice(0, 120)})`); }
+}
 if (!Object.keys(body).length) {
   console.log("書く物は無い");
   process.exit(0);

@@ -6,7 +6,7 @@
  *   alerts:   サーバーの異常 (KV alertlog:<時刻>:<種類>、相場が取れない・サーバーのエラー等。配信の見張りは除く) [{ at, kind, text }]
  *   feedback: 要望・バグ (KV fb:、その日の 0 時から今まで) [{ id, at, kind, text, version, lang, base, summary }]。連絡先・uid・IP は持ち出さない
  *   discord:  Discord の書き込み (D1 の discord_daily の次の日の行 = その朝 9:03 に Bot が取った分、src/discord.ts) か null
- *   d1:       D1 の今の大きさ { bytes, limit } (wrangler d1 info。3 GB を超えると毎朝の cron が古い日の記録から消す = Y-66、server/live/src/logs-prune.ts) か null
+ *   d1:       D1 の今の大きさ { bytes, limit } (wrangler d1 info。limit は server/live/src/gates.ts の logsLimitBytes = 400 MB、超えると毎朝の cron が古い日の記録から消す = Y-66、server/live/src/logs-prune.ts) か null
  *   errors:   読めなかった物の訳
  * }
  * 前は数字の日報 (daily-summary.mjs、10-26 に消した) の md にだけ載っていた
@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { bundleEntry } from "./_bundle-ts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LIVE = resolve(ROOT, "server/live");
@@ -23,6 +24,8 @@ const wr = (args) => execFileSync(process.execPath, [WRANGLER, ...args], { windo
 const jstDay = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 const days = process.argv.slice(2).filter((a) => /^\d{4}-\d{2}-\d{2}$/.test(a));
 if (!days.length) days.push(jstDay(Date.now() - 86400e3));
+// D1 の上限は Worker の整理 (logs-prune.ts) と同じ 1 か所から読む (Y-66)。12-05 に 3 GB → 400 MB に直した時、ここが 3e9 のまま残り日報の % が違っていた (12-10)
+const { LIMITS } = await bundleEntry("server/live/src/gates.ts");
 const out = resolve(ROOT, "data-cache/logs");
 mkdirSync(out, { recursive: true });
 
@@ -49,7 +52,7 @@ for (const day of days) {
     note.discord = row ? JSON.parse(row.body) : null;
   } catch (e) { note.errors.push(`Discord: ${String(e).slice(0, 200)}`); }
   try {
-    note.d1 = { bytes: JSON.parse(wr(["d1", "info", "exiledesk-logs", "--json"])).database_size, limit: 3e9 };
+    note.d1 = { bytes: JSON.parse(wr(["d1", "info", "exiledesk-logs", "--json"])).database_size, limit: LIMITS.logsLimitBytes.v };
   } catch (e) { note.errors.push(`D1 の大きさ: ${String(e).slice(0, 200)}`); }
   writeFileSync(resolve(out, `${day}-server.json`), JSON.stringify(note, null, 1));
   console.log(`${day}: 異常 ${note.alerts.length}・要望 ${note.feedback.length}・Discord ${note.discord ? note.discord.channels.reduce((a, c) => a + c.messages.length, 0) + " 件" : "無し"}・D1 ${note.d1 ? (note.d1.bytes / 1e6).toFixed(0) + " MB" : "?"}${note.errors.length ? `・読めなかった ${note.errors.length}` : ""} → data-cache/logs/${day}-server.json`);
