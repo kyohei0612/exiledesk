@@ -43,7 +43,10 @@ export function touchCheck(root, files, msg = null, staged = true) {
   for (const f of code) {
     const lines0 = changedLines(root, f, staged);
     if (!lines0.length) continue;
-    const marks = [...ruleMarks(root, prefixes, [f]).map((x) => ({ func: x.func, id: x.id, paper: paperOfRule(x.id) })),
+    const src = readFileSync(path.join(root, f), "utf8").split("\n");
+    // 「hand-table G-01」のようなシミュの紙の G は README の G ではない (シミュ部長が SG-xx へ付け替えるまで)
+    const simG = (x) => x.id.startsWith("G-") && [...simPapers].some((p) => (src[x.line - 1] || "").includes(`${p} ${x.id}`));
+    const marks = [...ruleMarks(root, prefixes, [f]).filter((x) => !simG(x)).map((x) => ({ func: x.func, id: x.id, paper: paperOfRule(x.id) })),
       ...simMarks(root, [f], simPapers).filter((x) => x.kind === "new").map((x) => ({ func: x.func, id: x.name, paper: paperOfSim(x.name) }))];
     if (!marks.length) continue;
     const text = readFileSync(path.join(root, f), "utf8"), lines = text.split("\n"), starts = [];
@@ -79,7 +82,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const files = staged
     ? execFileSync("git", ["-C", root, "diff", "--cached", "--name-only", "--diff-filter=ACMR"], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean)
     : arg("--files").split(",").map((x) => x.trim().replace(/\\/g, "/")).filter(Boolean);
-  const msg = arg("--msg") ? readFileSync(arg("--msg"), "utf8") : null;
+  // 文は --msg のファイルか、env の RULE_TOUCH_MSG (commit-index.cjs の checkIndex が渡す)
+  const msg = arg("--msg") ? readFileSync(arg("--msg"), "utf8") : process.env.RULE_TOUCH_MSG ?? null;
   const { stop, notes } = touchCheck(root, files, msg, staged);
   for (const l of [...notes, ...stop]) console.log(l);
   if (!stop.length) console.log("紙と一緒に 落ち 0");
