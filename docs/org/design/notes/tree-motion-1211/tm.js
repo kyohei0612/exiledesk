@@ -32,5 +32,19 @@ window.drawTree = (world, { width = (n) => 1 + n / 22 } = {}) => {
   return { pos, path };
 };
 
+/** 火花: (x, y) から n 個が飛び散って落ちる (t ms から)。color は CSS の色 */
+window.sparks = (world, x, y, t, { n = 12, color = "var(--ac)", spread = 90, up = 70, size = 3, seed = 1 } = {}) => {
+  for (let i = 0; i < n; i++) {
+    const r = ((i * 97 + seed * 31) % 100) / 100, a = (i / n) * Math.PI + Math.PI + (r - .5) * .6, sp = spread * (.5 + r);
+    const dx = Math.cos(a) * sp, dy = Math.sin(a) * up * (.6 + r), s = document.createElement("i");
+    Object.assign(s.style, { position: "absolute", left: x + "px", top: y + "px", width: size + "px", height: size + "px", borderRadius: "50%", background: color, boxShadow: `0 0 6px ${color}`, zIndex: 5, pointerEvents: "none" });
+    world.appendChild(s);
+    s.animate([{ transform: "translate(0,0) scale(1.4)", opacity: 0 }, { transform: "translate(0,0) scale(1.4)", opacity: 1, offset: .02 }, { transform: `translate(${dx * .7}px, ${dy}px) scale(1)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px, ${dy + 60}px) scale(.4)`, opacity: 0 }],
+      { delay: t, duration: 700 + r * 400, easing: "cubic-bezier(.2,.7,.4,1)", fill: "both" });
+  }
+};
+/** 揺れ: el を t ms から短く揺らす (重さ) */
+window.shake = (el, t, px = 4) => el.animate([{ transform: "none" }, { transform: `translate(${px}px, ${px / 2}px)` }, { transform: `translate(${-px * .7}px, ${-px / 3}px)` }, { transform: `translate(${px * .4}px, 0)` }, { transform: "none" }], { delay: t, duration: 220, fill: "none" });
+
 /** 根から id までの道 (id の並び) */
 window.chain = (id) => { const by = Object.fromEntries(TREE.map((b) => [b.id, b])), out = []; for (let x = by[id]; x; x = by[x.p]) out.unshift(x.id); return out; };

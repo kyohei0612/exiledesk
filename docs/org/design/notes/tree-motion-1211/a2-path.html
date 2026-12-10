@@ -1,102 +1,114 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><title>木の見せ方 案 2 — 道筋を灯す (今どこを見ているか)</title>
+<html lang="ja"><head><meta charset="utf-8"><title>木の見せ方 案 2 — 道をたどる (寄せ引きと奥行き)</title>
 <script src="../renewal-1210/kit.js"></script><link rel="stylesheet" href="../renewal-1210/kit.css"><link rel="stylesheet" href="tm.css"><script src="tm.js"></script>
 <style>
+  .body { grid-template-columns: 1fr; }
   .crumbs { position: relative; flex: 1; height: 30px; }
   .crumb { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: 30px; }
   .crumb span { padding: 3px 9px; border-radius: 999px; background: var(--s2); border: 1px solid var(--line-2); font-size: 12px; color: var(--tx); white-space: nowrap; }
   .crumb span.goal { border-color: color-mix(in srgb, var(--good) 50%, var(--line-2)); color: var(--good); }
   .crumb span.bad { border-color: color-mix(in srgb, var(--bad) 50%, var(--line-2)); color: var(--bad); }
   .crumb em { font-style: normal; color: var(--tx-3); }
-  .lit { fill: none; stroke-linecap: round; stroke-dasharray: .035 .05; opacity: 0; }
-  .lit.ok { stroke: var(--ac); } .lit.ng { stroke: var(--bad); }
-  .back { fill: none; stroke: var(--bad); stroke-width: 2; stroke-linecap: round; opacity: 0; }
-  .tier { position: absolute; left: 0; width: 6px; height: 76px; border-radius: 0 4px 4px 0; background: var(--ac); opacity: 0; z-index: 4; }
-  .mm { position: absolute; right: 14px; bottom: 14px; width: 168px; height: 112px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line-2); z-index: 6; overflow: hidden; }
-  .mm i { position: absolute; width: 30px; height: 12px; border-radius: 2px; background: var(--tx-3); opacity: .6; }
-  .mm .vp { position: absolute; border: 1px solid var(--ac); border-radius: 3px; background: var(--ac-soft); }
-  .rowinfo { padding: 0 14px; display: grid; gap: 6px; font-size: 12.5px; color: var(--tx-2); }
-  .rowinfo div { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: var(--r); background: var(--s2); border: 1px solid var(--line); }
-  .rowinfo b { font-family: var(--f-num); color: var(--tx); }
-  .sidepane { position: relative; height: 170px; }
-  .sidepane > div { position: absolute; inset: 0; opacity: 0; }
+  .stars { position: absolute; inset: -200px; z-index: 0; background-image: radial-gradient(circle, color-mix(in srgb, var(--ac) 50%, transparent) 1.2px, transparent 2px), radial-gradient(circle, color-mix(in srgb, var(--rare) 30%, transparent) 1px, transparent 1.6px); background-size: 140px 120px, 90px 70px; background-position: 0 0, 40px 30px; opacity: .5; }
+  .lit { fill: none; stroke-linecap: round; filter: drop-shadow(0 0 5px currentColor); opacity: 0; }
+  .lit.ok { stroke: var(--ac); color: var(--ac); } .lit.ng { stroke: var(--bad); color: var(--bad); }
+  .comet { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; offset-rotate: 0deg; z-index: 4; opacity: 0; }
+  .comet.ok { background: var(--rare); box-shadow: 0 0 14px 5px var(--ac); } .comet.ng { background: var(--bad); box-shadow: 0 0 14px 5px var(--bad); }
+  .back { fill: none; stroke: var(--bad); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 5px var(--bad)); opacity: 0; }
+  .card { position: absolute; width: 214px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line-2); box-shadow: var(--sh), 0 0 40px var(--ac-soft); backdrop-filter: var(--glass); z-index: 6; opacity: 0; font-size: 12px; color: var(--tx-2); }
+  .card h5 { margin: 0 0 8px; font: 700 14px var(--f-head); letter-spacing: var(--head-ls); color: var(--tx); }
+  .card div { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--line); }
+  .card b { font-family: var(--f-num); color: var(--tx); }
+  .mm { position: absolute; right: 14px; bottom: 14px; width: 168px; height: 112px; border-radius: var(--r); background: var(--s1); border: 1px solid var(--line-2); z-index: 7; overflow: hidden; }
+  .mm i { position: absolute; width: 30px; height: 12px; border-radius: 2px; background: var(--tx-3); opacity: .7; }
+  .mm .vp { position: absolute; left: 8px; top: 4px; width: 150px; height: 100px; transform-origin: 0 0; border: 1px solid var(--ac); border-radius: 3px; background: var(--ac-soft); }
 </style></head>
 <body>
 <div class="frame">
-  <div class="tbar"><span class="ttl">案 2 道筋を灯す</span><div class="crumbs" id="cr"></div></div>
+  <div class="tbar"><span class="ttl">案 2 道をたどる</span><div class="crumbs" id="cr"></div><span class="sub">触れた箱へカメラが寄り、道だけが灯る</span></div>
   <div class="body">
-    <div class="canvas" id="cv"><div class="world" id="w"></div>
+    <div class="canvas" id="cv"><div class="stars" id="stars"></div><div class="world" id="w"></div>
       <div class="mm" id="mm"><div class="vp" id="vp"></div></div>
-      <div class="cap" style="--d:200ms;--len:3800ms">箱に触れると、根からその箱までの道が灯り、他は沈む。上に手の並び</div>
-      <div class="cap" style="--d:4300ms;--len:2800ms">外れの箱では道が赤くなり、戻り先 (↩ 4 段目) への線を光が戻る</div>
-      <div class="cap" style="--d:7300ms;--len:1800ms">離れると全体に戻る。右下の全体図は今見ている所を追う</div>
+      <div class="cap" style="--d:200ms;--len:3900ms">箱に触れると、カメラが道へ寄り、根から箱へ順に灯る。道の外はぼけて奥へ下がる</div>
+      <div class="cap" style="--d:4400ms;--len:2700ms">外れの箱へ移ると、カメラが滑って道が赤く灯り直し、戻り先へ光が戻る</div>
+      <div class="cap" style="--d:7300ms;--len:1700ms">離れると全体へ引く。上の手の並びと右下の全体図が今の場所</div>
       <div class="cursor" id="cur"></div>
     </div>
-    <aside class="side"><h4>触れている箱</h4>
-      <div class="sidepane" id="sp">
-        <div><div class="rowinfo"><div>箱 <b>攻撃速度 T1 · 完成</b></div><div>ここまで来る人 <b>41 / 100</b></div><div>ここまでの費用 <b>12.4 神</b></div><div>手数 <b>4 手</b></div></div></div>
-        <div><div class="rowinfo"><div>箱 <b>サフィックスの外れ</b></div><div>ここに落ちる人 <b>21 / 100</b></div><div>戻り先 <b>4 段目 (消去)</b></div><div>戻った後の完成 <b>66%</b></div></div></div>
-      </div>
-      <div class="note"><b>ねらい</b>: 大きい木で「この箱はどの手の先か」「今どこを見ているか」が迷子になる。触れた箱の道だけを灯し、上に手の並び・右に要点・右下の全体図で今の場所を出す。箱の中身は変えない。</div>
-    </aside>
   </div>
 </div>
 <script>
   const w = document.getElementById("w"), { pos, path } = drawTree(w), svg = w.querySelector("svg");
-  const ease = "cubic-bezier(.16,1,.3,1)", FADE = 260, END = 9000;
-  /** 段ごとの値 [[ms, 値]...] を、切り替わりに FADE ms 掛けるキーフレームにして付ける */
-  const track = (el, prop, steps) => {
+  const ease = "cubic-bezier(.16,1,.3,1)", FADE = 320, END = 9000, PH = [0, 900, 4300, 7200];
+  /** 段ごとの値 [[ms, 値]...] を、切り替わりに fade ms 掛けるキーフレームにして付ける */
+  const track = (el, prop, steps, fade = FADE) => {
     if (!el) return; const kf = [];
-    steps.forEach(([ms, v], i) => { if (i > 0) kf.push({ [prop]: steps[i - 1][1], offset: ms / END }); kf.push({ [prop]: v, offset: Math.min(1, (i ? ms + FADE : 0) / END) }); });
+    steps.forEach(([ms, v], i) => { if (i > 0) kf.push({ [prop]: steps[i - 1][1], offset: ms / END, easing: ease }); kf.push({ [prop]: v, offset: Math.min(1, (i ? ms + fade : 0) / END) }); });
     kf.push({ [prop]: steps.at(-1)[1], offset: 1 });
-    el.animate(kf, { duration: END, fill: "both", easing: "linear" });
+    el.animate(kf, { duration: END, fill: "both" });
   };
-  // 段: 0 = 普段、1 = 完成の箱 e に触れる、2 = 外れの箱 f に触れる、3 = 離れる
-  const PH = [0, 900, 4300, 7200], onE = chain("e"), onF = chain("f");
-  const st = (inE, inF, a, b, c) => [[PH[0], c], [PH[1], inE ? a : b], [PH[2], inF ? a : b], [PH[3], c]];
+  const onE = chain("e"), onF = chain("f");
+  const st = (id, a, b, c) => [[PH[0], c], [PH[1], onE.includes(id) ? a : b], [PH[2], onF.includes(id) ? a : b], [PH[3], c]];
+  // カメラ (寄せ引き) と、遅れて動く星 (奥行き)
+  const CW = 1280, CH = 676, C = { full: { cx: 440, cy: 330, k: 1 }, e: { cx: 250, cy: 380, k: 1.32 }, f: { cx: 420, cy: 420, k: 1.32 } };
+  const tf = (c) => `translate(${CW / 2 - c.cx * c.k}px, ${CH / 2 - c.cy * c.k}px) scale(${c.k})`;
+  const camAt = [[PH[0], C.full], [PH[1], C.e], [PH[2], C.f], [PH[3], C.full]];
+  track(w, "transform", camAt.map(([ms, c]) => [ms, tf(c)]), 900);
+  track(document.getElementById("stars"), "transform", camAt.map(([ms, c]) => [ms, `translate(${(440 - c.cx) * .25}px, ${(330 - c.cy) * .25}px) scale(${1 + (c.k - 1) * .3})`]), 900);
+  // 箱: 道の外はぼけて沈む。道の箱は根から順に (ドミノのように) 持ち上がって灯る
+  const LIFT = (col) => [{ transform: "translateY(-6px) scale(1.06)", boxShadow: `var(--sh), 0 0 0 1px ${col}, 0 16px 30px rgba(0,0,0,.6), 0 0 34px ${col}`, offset: .35 }, { transform: "translateY(-2px) scale(1.02)", boxShadow: `var(--sh), 0 0 0 1px ${col}, 0 0 18px ${col}` }];
   for (const b of TREE) {
-    const el = w.querySelector(`.bx[data-id="${b.id}"]`), inE = onE.includes(b.id), inF = onF.includes(b.id);
-    track(el, "opacity", st(inE, inF, 1, .32, 1));
-    track(el, "filter", st(inE, inF, "saturate(1)", "saturate(.25)", "saturate(1)"));
-    track(el, "boxShadow", [[0, "var(--sh)"], [PH[1], b.id === "e" ? "var(--sh), 0 0 0 2px var(--good), 0 0 26px var(--ac-soft)" : "var(--sh)"], [PH[2], b.id === "f" ? "var(--sh), 0 0 0 2px var(--bad), 0 0 26px var(--ac-soft)" : "var(--sh)"], [PH[3], "var(--sh)"]]);
-    for (const s of [`[data-hand="${b.id}"]`, `[data-under="${b.id}"]`]) { const h = w.querySelector(s); if (h) track(h, "opacity", st(onE.includes(b.id) && b.id !== "e", onF.includes(b.id) && b.id !== "f", 1, .3, 1)); }
+    const el = w.querySelector(`.bx[data-id="${b.id}"]`);
+    track(el, "opacity", st(b.id, 1, .3, 1));
+    track(el, "filter", st(b.id, "blur(0px) saturate(1)", "blur(1.6px) saturate(.2)", "blur(0px) saturate(1)"));
+    for (const [at, list, col] of [[PH[1], onE, "var(--ac)"], [PH[2], onF, "var(--bad)"], [PH[3], [], ""]]) {
+      const k = list.indexOf(b.id);
+      el.animate(k >= 0 ? LIFT(col) : [{ transform: "none", boxShadow: "var(--sh)" }], { delay: at + (k >= 0 ? 350 + k * 110 : 0), duration: k >= 0 ? 600 : 300, easing: ease, fill: "forwards" });
+    }
+    for (const s of [`[data-hand="${b.id}"]`, `[data-under="${b.id}"]`]) { const h = w.querySelector(s); if (h) track(h, "opacity", st(b.id, 1, .25, 1)); }
     if (b.p) {
-      track(w.querySelector(`[data-edge="${b.id}"]`), "strokeOpacity", st(inE, inF, .2, .12, .45));
-      for (const [cls, on] of [["ok", inE], ["ng", inF]]) {
-        if (!on) continue; const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        p.setAttribute("d", path[b.id]); p.setAttribute("pathLength", "1"); p.setAttribute("class", `lit ${cls}`); p.setAttribute("stroke-width", 3); svg.appendChild(p);
-        track(p, "opacity", cls === "ok" ? [[0, 0], [PH[1], 1], [PH[2], 0]] : [[0, 0], [PH[2], 1], [PH[3], 0]]);
-        p.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -0.17 }], { duration: 900, iterations: Infinity });
+      track(w.querySelector(`[data-edge="${b.id}"]`), "strokeOpacity", st(b.id, .1, .08, .45));
+      for (const [cls, k, a, z] of [["ok", onE.indexOf(b.id), PH[1], PH[2]], ["ng", onF.indexOf(b.id), PH[2], PH[3]]]) {
+        if (k < 0) continue; const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", path[b.id]); p.setAttribute("pathLength", "1"); p.setAttribute("class", `lit ${cls}`); p.setAttribute("stroke-width", 4); svg.appendChild(p);
+        p.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { delay: a + 300 + k * 110, duration: 260, fill: "both" });
+        track(p, "opacity", [[0, 0], [a, 1], [z, 0]], 200);
       }
     }
   }
-  // 外れ f → 4 段目 d へ戻る線と、戻る光
+  // 根から箱へ走る光 (道を何度も流れる)
+  const route = (id) => chain(id).slice(1).map((x) => path[x]).join(" ");
+  for (const [id, cls, a] of [["e", "ok", PH[1]], ["f", "ng", PH[2]]]) for (let r = 0; r < 3; r++) {
+    const c = document.createElement("div"); c.className = `comet ${cls}`; c.style.offsetPath = `path("${route(id)}")`; w.appendChild(c);
+    c.animate([{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .9 }, { offsetDistance: "100%", opacity: 0 }], { delay: a + 900 + r * 900, duration: 1100, easing: "ease-in-out", fill: "none" });
+  }
+  // 外れ f → 4 段目 d へ戻る線と光
   const f = pos.f, d = pos.d, bk = `M${f.x + 186} ${f.y + 38} C${f.x + 290} ${f.y + 30} ${d.x + 330} ${d.y + 40} ${d.x + 186} ${d.y + 38}`;
   svg.insertAdjacentHTML("beforeend", `<path class="back" id="bk" pathLength="1" d="${bk}"/>`);
-  const bkEl = document.getElementById("bk");
-  track(bkEl, "opacity", [[0, 0], [PH[2], 1], [PH[3], 0]]);
-  bkEl.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { delay: PH[2] + 200, duration: 600, fill: "both", easing: ease });
-  const dot = document.createElement("div"); Object.assign(dot.style, { position: "absolute", left: 0, top: 0, width: "9px", height: "9px", marginLeft: "-4.5px", marginTop: "-4.5px", borderRadius: "50%", background: "var(--bad)", boxShadow: "0 0 10px var(--bad)", offsetPath: `path("${bk}")`, offsetRotate: "0deg", zIndex: 4 }); w.appendChild(dot);
-  dot.animate([{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { offsetDistance: "100%", opacity: 0 }], { delay: PH[2] + 700, duration: 1000, iterations: 2, fill: "both", easing: "ease-in-out" });
-  // 左の段の印
-  for (const s of [1, 2, 3, 4, 5]) { const t = document.createElement("div"); t.className = "tier"; t.style.top = Y(s) + "px"; w.appendChild(t); track(t, "opacity", st(s <= 5, s <= 5, s === 5 ? 1 : .35, 0, 0)); }
-  // 上の手の並び (e 用と f 用)
+  const bkEl = document.getElementById("bk"); track(bkEl, "opacity", [[0, 0], [PH[2], 1], [PH[3], 0]]);
+  bkEl.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { delay: PH[2] + 900, duration: 600, fill: "both", easing: ease });
+  for (let r = 0; r < 2; r++) { const c = document.createElement("div"); c.className = "comet ng"; c.style.offsetPath = `path("${bk}")`; w.appendChild(c);
+    c.animate([{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { offsetDistance: "100%", opacity: 0 }], { delay: PH[2] + 1500 + r * 1100, duration: 900, easing: "ease-in-out", fill: "none" }); }
+  // 箱の横に開く札
+  const card = (x, y, html, a, z) => { const c = document.createElement("div"); c.className = "card"; c.innerHTML = html; Object.assign(c.style, { left: x + "px", top: y + "px" }); w.appendChild(c);
+    c.animate([{ opacity: 0, clipPath: "inset(0 100% 0 0 round 14px)", transform: "translateX(-10px)" }, { opacity: 1, clipPath: "inset(0 0% 0 0 round 14px)", transform: "none" }], { delay: a + 900, duration: 500, easing: ease, fill: "both" });
+    c.animate([{ opacity: 1 }, { opacity: 0 }], { delay: z, duration: 200, fill: "forwards" }); };
+  card(pos.e.x + 200, pos.e.y - 20, `<h5>攻撃速度 T1 · 完成</h5><div>ここまで来る人<b>41 / 100</b></div><div>ここまでの費用<b>12.4 神</b></div><div>手数<b>4 手</b></div>`, PH[1], PH[2]);
+  card(pos.f.x + 200, pos.f.y - 120, `<h5>サフィックスの外れ</h5><div>ここに落ちる人<b>21 / 100</b></div><div>戻り先<b>4 段目 (消去)</b></div><div>戻った後の完成<b>66%</b></div>`, PH[2], PH[3]);
+  // 上の手の並び
   const cr = document.getElementById("cr"), crumb = (items) => { const c = document.createElement("div"); c.className = "crumb"; c.innerHTML = items; cr.appendChild(c); return c; };
   const base = `<span>変成</span><em>›</em><span>増強</span><em>›</em><span>王者</span><em>›</em><span>高貴 + お告げ</span><em>›</em>`;
   [[crumb(base + `<span class="goal">攻撃速度 T1 · 完成 41%</span>`), PH[1], PH[2]], [crumb(base + `<span class="bad">外れ 21% → ↩ 4 段目</span>`), PH[2], PH[3]]].forEach(([c, a, b]) => {
-    track(c, "opacity", [[0, 0], [a, 1], [b, 0]]);
-    [...c.children].forEach((x, i) => x.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { delay: a + i * 45, duration: 260, fill: "both", easing: ease }));
+    track(c, "opacity", [[0, 0], [a, 1], [b, 0]], 200);
+    [...c.children].forEach((x, i) => x.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { delay: a + 300 + i * 70, duration: 300, fill: "both", easing: ease }));
   });
-  // 右の要点
-  const sp = document.getElementById("sp").children; track(sp[0], "opacity", [[0, 0], [PH[1], 1], [PH[2], 0]]); track(sp[1], "opacity", [[0, 0], [PH[2], 1], [PH[3], 0]]);
-  // 全体図: 小さい箱 + 今見ている枠 (触れた箱へ寄る)
+  // 全体図: 小さい箱 + 今見ている枠
   const mm = document.getElementById("mm"), K = .16;
   for (const b of TREE) { const i = document.createElement("i"); Object.assign(i.style, { left: 6 + b.x * K + "px", top: 4 + Y(b.s) * K + "px" }); mm.appendChild(i);
-    track(i, "background", st(onE.includes(b.id), onF.includes(b.id), b.id === "f" ? "var(--bad)" : "var(--ac)", "var(--tx-3)", "var(--tx-3)")); }
-  const vp = document.getElementById("vp"), V = (x, y, wd, h) => ({ left: x + "px", top: y + "px", width: wd + "px", height: h + "px" });
-  vp.animate([{ ...V(8, 4, 150, 100), offset: 0 }, { ...V(8, 4, 150, 100), offset: PH[1] / END }, { ...V(6, 30, 80, 70), offset: (PH[1] + 400) / END }, { ...V(6, 30, 80, 70), offset: PH[2] / END }, { ...V(40, 46, 80, 62), offset: (PH[2] + 400) / END }, { ...V(40, 46, 80, 62), offset: PH[3] / END }, { ...V(8, 4, 150, 100), offset: (PH[3] + 400) / END }, { ...V(8, 4, 150, 100), offset: 1 }].map((k) => ({ ...k, easing: ease })), { duration: END, fill: "both" });
-  // 指
-  const C = (id) => `translate(${pos[id].x + 120}px, ${pos[id].y + 40}px)`;
-  document.getElementById("cur").animate([{ transform: "translate(760px, 560px)", offset: 0 }, { transform: C("e"), offset: (PH[1] - 50) / END }, { transform: C("e"), offset: (PH[2] - 400) / END }, { transform: C("f"), offset: (PH[2] - 50) / END }, { transform: C("f"), offset: (PH[3] - 400) / END }, { transform: "translate(820px, 600px)", offset: PH[3] / END }, { transform: "translate(820px, 600px)", offset: 1 }].map((k) => ({ ...k, easing: ease })), { duration: END, fill: "both" });
+    track(i, "background", st(b.id, b.id === "f" ? "var(--bad)" : "var(--ac)", "var(--tx-3)", "var(--tx-3)")); }
+  const V = (c) => c.k === 1 ? "none" : `translate(${6 + c.cx * K - 75 / c.k - 8}px, ${4 + c.cy * K - 50 / c.k - 4}px) scale(${1 / c.k})`;
+  track(document.getElementById("vp"), "transform", camAt.map(([ms, c]) => [ms, V(c)]), 900);
+  // 指 (画面の座標 = カメラを通した箱の位置)
+  const scr = (id, c) => `translate(${CW / 2 + (pos[id].x + 120 - c.cx) * c.k}px, ${CH / 2 + (pos[id].y + 40 - c.cy) * c.k}px)`;
+  document.getElementById("cur").animate([{ transform: "translate(760px, 560px)", offset: 0, easing: ease }, { transform: scr("e", C.full), offset: (PH[1] - 60) / END }, { transform: scr("e", C.e), offset: (PH[1] + 900) / END }, { transform: scr("e", C.e), offset: (PH[2] - 400) / END, easing: ease }, { transform: scr("f", C.e), offset: (PH[2] - 20) / END }, { transform: scr("f", C.f), offset: (PH[2] + 900) / END }, { transform: scr("f", C.f), offset: (PH[3] - 300) / END, easing: ease }, { transform: "translate(820px, 600px)", offset: PH[3] / END }, { transform: "translate(820px, 600px)", offset: 1 }], { duration: END, fill: "both" });
 </script>
 </body></html>

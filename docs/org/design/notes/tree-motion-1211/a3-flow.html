@@ -16,6 +16,10 @@
   .dist .r b { font-family: var(--f-num); text-align: right; color: var(--tx); }
   .dist .track { height: 6px; border-radius: 6px; background: var(--s3); overflow: hidden; } .dist .track i { display: block; height: 100%; width: 0; }
   .cost { opacity: 0; }
+  .bx { overflow: hidden; } .bx > :not(.fill) { position: relative; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 34%, transparent), color-mix(in srgb, var(--fc) 12%, transparent)); border-top: 2px solid color-mix(in srgb, var(--fc) 70%, transparent); box-shadow: 0 -6px 14px color-mix(in srgb, var(--fc) 30%, transparent); pointer-events: none; }
+  .badge { font-size: 14px; padding: 5px 12px; }
+  .cap { left: auto; right: 16px; top: 12px; bottom: auto; }
   .kpi b .cnt { font-size: inherit; color: inherit; }
 </style></head>
 <body>
@@ -52,7 +56,12 @@
     const st = b.id === "s" ? GO : GO + (b.s - 1) * 450;
     for (const c of el.querySelectorAll(".cnt")) A(c, [{ "--cnt": 0 }, { "--cnt": b.n }], st, FLOW - (b.s - 1) * 450, { easing: "cubic-bezier(.3,0,.2,1)" });
     A(el.querySelector(".meter i"), [{ width: "0%" }, { width: b.n + "%" }], st, FLOW - (b.s - 1) * 450, { easing: "cubic-bezier(.3,0,.2,1)" });
-    if (b.p) A(w.querySelector(`[data-edge="${b.id}"]`), [{ strokeWidth: 1, strokeOpacity: .25 }, { strokeWidth: 1.5 + b.n / 9, strokeOpacity: .55 }], GO + (b.s - 2) * 450, FLOW);
+    if (b.p) A(w.querySelector(`[data-edge="${b.id}"]`), [{ strokeWidth: 1, strokeOpacity: .25 }, { strokeWidth: 1.5 + b.n / 7, strokeOpacity: .7 }], GO + (b.s - 2) * 450, FLOW);
+    // 器: 箱の中に人の割合だけ水位が上がる (色 = 行き先)
+    const fl = document.createElement("div"); fl.className = "fill"; fl.style.setProperty("--fc", b.cls.includes("junk") ? "var(--bad)" : b.cls.includes("end") ? "var(--good)" : "var(--ac)"); el.prepend(fl);
+    A(fl, [{ height: "0%" }, { height: b.n + "%" }], st, FLOW - (b.s - 1) * 450, { easing: "cubic-bezier(.3,0,.2,1)" });
+    // 人が着くたびに箱が脈打つ
+    if (b.p) el.animate([{ transform: "none" }, { transform: "scale(1.035)" }], { delay: st + 300, duration: 260, iterations: 10, direction: "alternate", easing: "ease-in-out" });
   }
   // 戻りの線 (外れ → 戻り先)
   const arc = (from, to, dx) => { const f = pos[from], t = pos[to]; return `M${f.x + 186} ${f.y + 38} C${f.x + 186 + dx} ${f.y + 38} ${t.x + 186 + dx} ${t.y + 38} ${t.x + 186} ${t.y + 38}`; };
@@ -60,11 +69,13 @@
   for (const k in BK) { svg.insertAdjacentHTML("beforeend", `<path class="back" d="${BK[k]}"/>`); }
   // 人の点: 根から行き先まで (線をつないだ道)。完成 e・外れ f・外れ c。外れはその後に戻りの線を通る
   const route = (id) => chain(id).slice(1).map((x) => path[x]).join(" ");
-  const groups = [["e", 14, "ok"], ["f", 7, "ng"], ["c", 15, "ng"]];
+  const groups = [["e", 26, "ok"], ["f", 13, "ng"], ["c", 27, "ng"]];
   let k = 0;
   for (const [to, n, cls] of groups) for (let i = 0; i < n; i++, k++) {
     const d = document.createElement("div"); d.className = `dot ${cls === "ok" ? "ok" : "go"}`; d.style.offsetPath = `path("${route(to)}")`; w.appendChild(d);
-    const delay = GO + ((k * 137) % 36) * 95, dur = 900 + chain(to).length * 260;
+    const delay = GO + ((k * 137) % 66) * 52, dur = 900 + chain(to).length * 260;
+    // 外れに落ちた所で小さく赤い火花 (3 人に 1 回)
+    if (cls === "ng" && i % 3 === 0) sparks(w, pos[to].cx + ((i * 37) % 60) - 30, pos[to].y + 4, delay + dur - 60, { n: 6, color: "var(--bad)", spread: 30, up: 30, size: 2.5, seed: k });
     A(d, [{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .9 }, { offsetDistance: "100%", opacity: 0 }], delay, dur, { easing: "cubic-bezier(.45,.05,.55,.95)", fill: "none" });
     if (cls === "ng") { const r = document.createElement("div"); r.className = "dot ng"; r.style.offsetPath = `path("${BK[to]}")`; w.appendChild(r);
       A(r, [{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { offsetDistance: "100%", opacity: 0 }], delay + dur - 80, 900, { easing: "ease-in-out", fill: "none" }); }
@@ -72,9 +83,13 @@
   // 完成の箱は人が着くたびに光る → 止まったら行き先の札
   const e = w.querySelector('.bx[data-id="e"]');
   A(e, [{ boxShadow: "var(--sh)" }, { boxShadow: "var(--sh), 0 0 0 2px var(--good), 0 0 30px color-mix(in srgb, var(--good) 35%, transparent)" }], GO + 1900, 500, { iterations: 6, direction: "alternate", fill: "none" });
-  const badge = (id, txt, cls, dy = 82) => { const b = document.createElement("div"); b.className = `badge ${cls}`; b.textContent = txt; Object.assign(b.style, { left: pos[id].cx + "px", top: pos[id].y + dy + "px" }); w.appendChild(b); return b; };
-  [[badge("e", "完成 41%", "ok"), 0], [badge("f", "21% → ↩ 4 段目", "ng", 108), 1], [badge("c", "62% → ↩ 1 段目", "ng", 108), 2]].forEach(([b, i]) =>
+  const badge = (id, txt, cls, dy = 82, dx = 0) => { const b = document.createElement("div"); b.className = `badge ${cls}`; b.textContent = txt; Object.assign(b.style, { left: pos[id].cx + dx + "px", top: pos[id].y + dy + "px" }); w.appendChild(b); return b; };
+  [[badge("e", "完成 41%", "ok"), 0], [badge("f", "21% → ↩ 4 段目", "ng", -34, 0), 1], [badge("c", "62% → ↩ 1 段目", "ng", 108), 2]].forEach(([b, i]) =>
     A(b, [{ opacity: 0, transform: "translateX(-50%) translateY(6px) scale(.9)" }, { opacity: 1, transform: "translateX(-50%) scale(1.06)", offset: .6 }, { opacity: 1, transform: "translateX(-50%)" }], GO + FLOW + 300 + i * 120, 420));
+  // 止まった時: 完成の箱から大きな火花 + 札が弾む
+  const pe = pos.e; sparks(w, pe.cx, pe.y + 30, GO + FLOW + 250, { n: 30, color: "var(--good)", spread: 160, up: 130, size: 4, seed: 5 });
+  sparks(w, pe.cx, pe.y + 30, GO + FLOW + 330, { n: 18, color: "var(--rare)", spread: 120, up: 150, size: 3, seed: 11 });
+  shake(document.getElementById("cv"), GO + FLOW + 250, 5);
   for (const s of ['[data-under="c"]', '[data-under="f"]']) A(w.querySelector(s), [{ opacity: 1 }, { opacity: 0 }], GO + FLOW + 200, 200);
   // 右の帯
   const R = [["k1", 41], ["c1", 41], ["c2", 52], ["c3", 7]];
