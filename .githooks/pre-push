@@ -1,0 +1,4 @@
+#!/bin/sh
+# push の前の見張り (12-10 監査の直し B4): commit の見張りを通った印の無い commit (cherry-pick・am・見張りを外した commit) を当て直す。
+# 中身は scripts/push-guard.mjs (この置き場の隣 = main の作業場の物)
+exec node "$(dirname "$0")/../scripts/push-guard.mjs" "$@"

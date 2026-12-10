@@ -230,6 +230,11 @@ if (!only || only === "C") {
       if (/^有効/.test(seg) && /開発版だけ/.test(seg) && !/本番待ち/.test(seg))
         res.set(`${f}:${id}:型`, `[止め] ${f}: ${id} の状態「${seg.slice(0, 30)}」は型の外。出す物なら「オーナー OK 済み・本番待ち (スイッチ X)」、本番に入れない道具なら「開発用の道具 (本番に入らない)」(README 3)`);
       if (!released.size) continue;
+      // F-4 (12-10 監査 B8): 題 (項目の行) に書いたスイッチの名前が RELEASED (本番) にあるのに、状態が仮・未決 か「本番待ち」(スイッチの名指し無し)。
+      //   前は状態の段の「スイッチ X」しか見ず、本番なのに仮の行 9 が素通りだった (audit-mapdrift-1210 10.)
+      if (/^(仮|未決)/.test(seg) || (/本番待ち/.test(seg) && !/スイッチ/.test(seg)))
+        for (const n of new Set(ln.match(/(?<![\w-])[a-z][A-Za-z0-9]+(?![\w-])/g) || []))
+          if (flagNames.has(n) && released.has(n)) res.set(`${f}:${id}:題の出た:${n}`, `[止め] ${f}: ${id} の題のスイッチ ${n} は RELEASED (本番) にあるのに、状態が「${seg.slice(0, 16)}」。「有効」に直す (R-03 ②)`);
       for (const m of seg.matchAll(/スイッチ\s*((?:`?[A-Za-z]\w*`?\s*[・、,]?\s*)+)/g)) {
         const wait = /本番待ち/.test(seg.slice(Math.max(0, m.index - 40), m.index));
         for (const n of m[1].match(/[A-Za-z]\w*/g) || []) {

@@ -29,7 +29,62 @@ const more = part("commit-more.cjs");
 
 const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // フックと登録・フックが呼ぶ台本と控え・持ち物の表 (G-48)。大文字小文字は見ない (Windows は同じファイル、監査 C)
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json|rule-map\.mjs|rule-map\/[^/]+\.baseline\.json|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|tut-rule-table\.mjs|engine-num-table\.mjs|_marks\.mjs|_d1-shim\.mjs|post-ai-review\.mjs|tree-shown-guard\.mjs|tree-count-baseline\.json|post-num-table\.mjs|precommit-guard\.mjs|commit-index\.cjs|check-all\.mjs|bypass-cases\.mjs|bypass-cases\.json|tree-checks\.mjs|full-copy-guard\.mjs)|data-cache\/tree-checks-ok\.json|server\/live\/scripts\/gates-table\.mjs|docs\/org\/owners\.txt|docs\/org\/audit\/known-red\.json|\.githooks\/[^/]+)$/i;
+// 一覧はここ 1 つ (12-10 B3: Claude のフックの Bash の名前の見張り HOOK_NAME もここから作る。前は 2 か所に別々に書いて食い違っていた)。
+// 足した物 (B3、監査 audit-bypass-1210 ⑥): 出しの見張り (pre-deploy-*・visual-guard*・recipe-guards・deploy-gate)・版上げ・合図の出し・記録の見張り・
+//   エンジンの数の入口・監査の台本・commit の当て直し (push-guard・replay-commit・index-mirror)・scripts の控え *.baseline.json 全部・CI・手伝いの型
+const PROTECTED = [
+  String.raw`\.claude\/(hooks\/[^/]+|settings(\.local)?\.json|agents\/[^/]+)`,
+  String.raw`scripts\/(check-spec-tidy|check-sim-rules|sim-dict-count|check-golden|check-engine-entry|check-release-tidy|owner-of|check-flag-age|sim-row-table|sim-box-table|check-sim-rows|sim-rule-map|rule-map|daily-rules-table|daily-rows-table|shared-ui-table|emu-rule-table|emu-case-table|tut-rule-table|engine-num-table|_marks|_d1-shim|post-ai-review|tree-shown-guard|post-num-table|precommit-guard|commit-index|index-mirror|check-all|bypass-cases|tree-checks|full-copy-guard|pre-deploy-guard|pre-deploy-table|pre-deploy-scope|visual-guard[\w-]*|recipe-guards|bump-version|deploy-signal|deploy-gate|watch-run-log|audit-run|rule-paper-touch|push-guard|replay-commit|check-data-fixes|count-growth|lint-hex-ratchet)\.(mjs|cjs)`,
+  String.raw`scripts\/(_daily-rows-entry|_emu-case-entry|_engine-num-entry)\.ts`,
+  String.raw`scripts\/([^/]+\.baseline\.json|rule-map\/[^/]+\.baseline\.json|check-golden\.drift\.json|tree-count-baseline\.json|bypass-cases\.json)`,
+  String.raw`data-cache\/tree-checks-ok\.json`, String.raw`server\/live\/scripts\/gates-table\.mjs`, String.raw`docs\/org\/owners\.txt`, String.raw`docs\/org\/audit\/known-red\.json`,
+  String.raw`\.githooks\/[^/]+`, String.raw`\.github\/workflows\/[^/]+`,
+];
+const HOOK_FILE = new RegExp(String.raw`(^|\/)(${PROTECTED.join("|")})$`, "i");
+// Bash・PowerShell のコマンドの字で探す形 (道の区切りは / か \)。フック exiledesk-guard.cjs の G-48 の Bash の見張りが使う
+//   scripts の物は置き場の頭が無くても (cwd を scripts にした相対の名前)。前に - や字が付く名前 (sim-rule-map の中の rule-map) は別の名前
+//   置き場の頭の無い名前だけでも当たる物 (owners.txt・gates-table・known-red・tree-checks-ok)。.claude/hooks の中の書き換えは SessionStart と毎回の照らし (integrity.cjs) が見る
+const HOOK_NAME = new RegExp([...PROTECTED.map((s) => s.replace(/^scripts\\\//, String.raw`(?<![\w-])(?:scripts\/)?`).replace(/\\\//g, String.raw`[\\/]+`)),
+  String.raw`(?<![\w-])(owners\.txt|gates-table\.mjs|known-red\.json|tree-checks-ok\.json)`].join("|"), "i");
+// 締める向きなら印なしで通す控え (B12): 数が減る・行が減るだけの書き直し (台本が「減った時だけ書き直す」控え = rule-map・sim-rule-map)
+const TIGHT_ONLY = /(^|\/)scripts\/(rule-map\/[^/]+\.baseline\.json|sim-rule-map\.baseline\.json|lint-hex\.baseline\.json)$/i;
+/** 控えの JSON が HEAD より緩んでいないか: 数は同じか減る・並びは HEAD の部分・ほかの値は同じ。新しい控え (HEAD に無い) は緩む扱い */
+function tightOnly(before, after) {
+  if (typeof after === "number" && typeof before === "number") return after <= before;
+  if (Array.isArray(after) && Array.isArray(before)) { const b = new Set(before.map((x) => JSON.stringify(x))); return after.every((x) => b.has(JSON.stringify(x))); }
+  if (after && before && typeof after === "object" && typeof before === "object") return Object.keys(after).every((k) => k in before && tightOnly(before[k], after[k]));
+  return JSON.stringify(before) === JSON.stringify(after);
+}
+// HEAD の中身 (GIT_DIR・GIT_INDEX_FILE は env のまま。無い・読めない時は null)
+const headText = (root, f) => { try { return execFileSync("git", ["-C", root, "show", `HEAD:${f}`], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
+const idxText = (root, f) => { try { return fs.readFileSync(path.join(root, f), "utf8"); } catch { return null; } };
+/** G-48 の印が要る物 (list のうち)。締めるだけの控えと、scripts の変わらない package.json は除く */
+function needsHooksMark(root, list) {
+  const out = list.filter((f) => HOOK_FILE.test(f)).filter((f) => {
+    if (!TIGHT_ONLY.test(f)) return true;
+    try { return !tightOnly(JSON.parse(headText(root, f)), JSON.parse(idxText(root, f))); } catch { return true; }
+  });
+  // package.json の scripts (deploy:web の並び = recipe-guards → build → pre-deploy-guard → deploy) を変える時も (B3)
+  for (const f of list.filter((x) => /(^|\/)package\.json$/.test(x) && !/node_modules/.test(x))) {
+    let a = null, b = null;
+    try { a = JSON.stringify(JSON.parse(headText(root, f) || "{}").scripts || {}); b = JSON.stringify(JSON.parse(idxText(root, f) || "{}").scripts || {}); } catch { a = "?"; b = "!"; }
+    if (a !== b) out.push(`${f} の scripts`);
+  }
+  return out;
+}
+/** B8 RELEASED の出入り (src/web/release-flags.ts の const RELEASED の名前): HEAD と index で比べ、{ added, dropped, safeDrop } */
+function releasedDiff(root, list) {
+  const F = "src/web/release-flags.ts";
+  if (!list.some((f) => f.replace(/\\/g, "/").endsWith(F))) return null;
+  const blk = (s) => { s = String(s || ""); const a = s.indexOf("const RELEASED"); return a < 0 ? "" : s.slice(a, s.indexOf("]);", a)); };
+  const q = (s) => new Set((blk(s).replace(/\/\/.*$/gm, "").match(/"[A-Za-z0-9_]+"/g) || []).map((x) => x.slice(1, -1)));
+  const before = q(headText(root, F)), after = q(idxText(root, F));
+  const added = [...after].filter((n) => !before.has(n)), dropped = [...before].filter((n) => !after.has(n));
+  // 名前だけ残ったスイッチの片付け (G-56 ②): 足す名前が無く、消す名前がどれも index の表 (release-flags-list.ts) に無ければ印なし
+  const listNow = idxText(root, "src/web/release-flags-list.ts");
+  const safeDrop = !added.length && listNow !== null && dropped.every((n) => !new RegExp(`^\\s{2}${n}\\s*:`, "m").test(listNow));
+  return { added, dropped, safeDrop };
+}
 const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)${marks.tip("hooks")}`;
 
 // エンジンのコード (G-35・G-42・G-51 の範囲): 持ち物の表 docs/org/owners.txt で「ジン」の src と src/services/craft-stage/ の全部。
@@ -77,12 +132,13 @@ function engineGrowth(files, root) {
 }
 
 // G-42: エンジンを含む commit の時だけ golden を回し、新しく増えた落ちを返す。控えを取り直す commit は文に「設計図どおり」が要る
-function goldenBreaks(msg, dir, files, engine = []) {
+// timeout: Claude のフック (出しの時) は登録の 240 秒の手前で切って「回らなかった」で止める (B5。切れると黙って通っていた)
+function goldenBreaks(msg, dir, files, engine = [], timeout = 240000) {
   if (!engine.length && !files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden)/.test(f))) return [];
   if (files.some((f) => /(^|\/)tests\/golden\/currency-golden\.json$/.test(f)) && !/設計図どおり/.test(msg))
     return ["控えを取り直す commit は、文に「設計図どおり」と、どの番号 (E-xx) のとおりに結果が変わったかを書く"];
   if (!fs.existsSync(path.join(dir, "scripts/check-golden.mjs"))) return [`golden が回らなかった (${dir} に scripts/check-golden.mjs が無い)`];
-  const r = run(dir, ["scripts/check-golden.mjs"], 240000);
+  const r = run(dir, ["scripts/check-golden.mjs"], timeout);
   if (r.status === 0) return [];
   const out = String(r.stdout || "").split(/\r?\n/).filter(Boolean);
   return out.length ? [...out, "結果を変えたのがわざとなら設計図を直して GOLDEN_WRITE=1 で取り直す (scripts/check-golden.mjs の頭)"] : [`golden が回らなかった (${r.error ? String(r.error.message).slice(0, 80) : `終わりの値 ${r.status}`})`];
@@ -105,8 +161,13 @@ function lined(root, args, head, name, timeout, env) {
  */
 function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   const stops = [], notes = [];
-  // G-48 守るファイル (消すのも同じ)
-  if (list.some((f) => HOOK_FILE.test(f)) && !hooksOk) stops.push(hooksWhy());
+  // G-48 守るファイル (消すのも同じ)。締めるだけの控えは除く・package.json は scripts を変えた時 (B3・B12)
+  const guarded = needsHooksMark(root, list);
+  if (guarded.length && !hooksOk) stops.push(`${hooksWhy()} (${guarded.slice(0, 3).join("・")})`);
+  // B8 RELEASED (本番で開ける) は git が入れる中身で見る (前は Claude の Edit の字だけ = sed・台本・別の作業場で通った)
+  const rel = releasedDiff(root, list);
+  if (rel && (rel.added.length || rel.dropped.length) && !rel.safeDrop && !marks.ok("release"))
+    stops.push(`RELEASED の出入り (${[...rel.added.map((n) => "+" + n), ...rel.dropped.map((n) => "-" + n)].slice(0, 4).join(" ")}) は、オーナーの「出して」の後にブラックが置く印 (exiledesk-release-ok) が要る (G-38 ②・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
   // ⑥ の頭: フックを変える時は README ⑥ の表を同じ commit で直す。決まりの変わらない直しは文にその G 番号
   if (list.some((f) => /(^|\/)\.claude\/hooks\/[^/]+\.cjs$/i.test(f)) && !list.some((f) => /(^|\/)docs\/spec\/README\.md$/.test(f)) && !/\bG-\d{2}[a-z]?\b/.test(msg))
     stops.push("フック (.claude/hooks/) を変える commit は、同じ commit で設計図 README ⑥ の表を直す (⑥ の頭)。決まりの変わらない直しなら commit の文にその番号 (G-38 など) を書く");
@@ -148,7 +209,7 @@ function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   const mapFiles = list.filter((f) => /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/.test(f) || /docs\/spec\/sim-rules-[^/]+\.md$/.test(f));
   if (mapFiles.length && fs.existsSync(mapJs)) {
     // --fresh = 作り直すと変わる地図の紙も止める (12-10 監査 B14。index の写しなので、ほかのセッションの書きかけは混じらない)
-    const r = lined(root, [mapJs, "--root", root, "--check", "--fresh", "--files", mapFiles.join(",")], /^\[地図\]/, "地図の見張り (sim-rule-map) ", 60000);
+    const r = lined(root, [mapJs, "--root", root, "--check", "--fresh", "--files", (more.filesArg ? more.filesArg(mapFiles) : mapFiles.join(","))], /^\[地図\]/, "地図の見張り (sim-rule-map) ", 60000);
     if (r.stop) stops.push(Array.isArray(r.stop) ? `紙の行 ⇄ コードの地図 (sim-map): ${r.stop.slice(0, 3).join(" / ")}` : r.stop);
   }
   // 決まりの地図と表 (G-46 ⑤・G-65 ②)。fresh は B14 と同じ
@@ -171,4 +232,4 @@ function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   return { stops, notes };
 }
 
-module.exports = { REPO, HOOK_FILE, HOOKS_MARK, hooksWhy, srcOwners, engineFiles, ownersWhy, SPEC_DEPTS, goldenBreaks, checkIndex };
+module.exports = { REPO, HOOK_FILE, HOOK_NAME, HOOKS_MARK, tightOnly, needsHooksMark, releasedDiff, hooksWhy, srcOwners, engineFiles, ownersWhy, SPEC_DEPTS, goldenBreaks, checkIndex };

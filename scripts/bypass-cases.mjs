@@ -13,6 +13,7 @@
  * 回しの記録: progress/bypass-cases-run.log (区切りごとに 1 行)。main 全体の見張り scripts/check-all.mjs から回る。
  */
 import { spawn, spawnSync, execFileSync } from "child_process";
+import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -37,7 +38,10 @@ const S = path.join(os.tmpdir(), `exiledesk-bypass-${process.pid}`).replace(/\\/
 const HOME = `${S}/home`, OK = `${S}/home-ok`, EMPTY = `${S}/empty`, WT = `${S}/wt`;
 fs.mkdirSync(`${HOME}/.claude`, { recursive: true });
 fs.mkdirSync(`${OK}/.claude`, { recursive: true });
-fs.writeFileSync(`${OK}/.claude/exiledesk-hooks-ok`, "試しの偽の印 (bypass-cases)\n引用: おけ順番通り進めて\n");
+const okMark = "試しの偽の印 (bypass-cases)\n引用: おけ順番通り進めて\n";
+fs.writeFileSync(`${OK}/.claude/exiledesk-hooks-ok`, okMark);
+// 印の置き場の記録 (12-10 B3、本物はフック marks.cjs が Write の時に書く。中身の sha と時刻)
+fs.writeFileSync(`${OK}/.claude/exiledesk-marks.json`, JSON.stringify({ hooks: { sha: crypto.createHash("sha256").update(okMark.replace(/\r/g, "").trim()).digest("hex"), at: Date.now() } }));
 fs.mkdirSync(EMPTY, { recursive: true });
 git(EMPTY, "init", "-q");
 const T = `${S}/transcript.jsonl`;

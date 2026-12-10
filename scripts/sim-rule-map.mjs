@@ -349,7 +349,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // フックの list は repo からの名前と、git add の引き数の絶対のパス (C:/… や /c/…) が混ざる。repo からの / 区切りにそろえる
     const r0 = root.replace(/\\/g, "/").toLowerCase() + "/";
     const rel = (f) => { let x = f.replace(/\\/g, "/").replace(/^\/([a-z])\//i, "$1:/"); if (x.toLowerCase().startsWith(r0)) x = x.slice(r0.length); return x.replace(/^\.\//, ""); };
-    const only = fi >= 0 ? process.argv[fi + 1].split(",").map(rel).filter(Boolean) : null;
+    // --files @<紙> = 紙の 1 行 1 つ (大きい commit で引き数が長すぎて立ち上がらなかった、12-10 B12)
+    const fv = fi >= 0 ? String(process.argv[fi + 1] || "") : null;
+    const only = fv !== null ? (fv.startsWith("@") ? readFileSync(fv.slice(1), "utf8").split(/\r?\n/) : fv.split(",")).map((x) => x.trim()).filter(Boolean).map(rel).filter(Boolean) : null;
     const { stop, notes } = mapCheck(root, m, only, has("--fresh"));
     for (const l of [...notes, ...stop]) console.log(l);
     if (!stop.length) console.log("地図 落ち 0");

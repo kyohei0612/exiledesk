@@ -15,7 +15,7 @@
 | AU-02 | 印 | scripts/audit-run.mjs:(頭) |
 | AU-03 | 印 | scripts/audit-run.mjs:humanRows |
 | AU-04 | 印 | scripts/audit-run.mjs:(頭) |
-| AU-10 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:au10 |
+| AU-10 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:au10・scripts/push-guard.mjs:(頭)・scripts/replay-commit.cjs:fs |
 | AU-11 | 印 | scripts/audit-run.mjs:au11・scripts/check-all.mjs:today |
 | AU-12 | 印 | scripts/audit-run.mjs:au12 |
 | AU-13 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:au13 |
@@ -29,9 +29,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 12
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 11
 
-AU-01・AU-02・AU-03・AU-04・AU-10・AU-12・AU-13・AU-14・AU-15・AU-20・AU-21・AU-22
+AU-01・AU-02・AU-03・AU-04・AU-12・AU-13・AU-14・AU-15・AU-20・AU-21・AU-22
 
 ## コードだけ (紙に無い行の名前)
 

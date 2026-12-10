@@ -10,7 +10,9 @@
  *   - 台本は置き場で回し、git は GIT_DIR・GIT_WORK_TREE=置き場・GIT_INDEX_FILE=index の控え で読ませる (作業ツリーの書きかけは見えない)
  *   - 文 = commit-msg に渡る紙 (# の行は除く)
  * 中身は scripts/commit-index.cjs の checkIndex。止めたら終わりの値 1、知らせは標準エラーに出して 0。
- * 外す時: 環境の変数 EXILEDESK_PRECOMMIT=off (オーナーの手の commit で急ぐ時だけ。Claude の --no-verify はフックが止める。塞ぐのは B3)。
+ * 外し口は無い (12-10 B3 で環境の変数 EXILEDESK_PRECOMMIT=off を消した。オーナーの手の commit で急ぐ時は git の --no-verify。Claude の --no-verify はフックが止める)。
+ * 通った commit は「通った印」(.git の共通の置き場の exiledesk-passed に、入れる差分の patch-id を 1 行) を残す。push の前 (.githooks/pre-push → scripts/push-guard.mjs) は
+ *   印の無い commit (cherry-pick・am・commit-tree・見張りを外した commit) だけを 1 本ずつ当て直す (12-10 B4)。
  *   node scripts/precommit-guard.mjs <文の紙>          … git の commit-msg から
  *   node scripts/precommit-guard.mjs --mirror-only      … 置き場を作って道を出すだけ (試し・B13 の台本用)
  */
@@ -20,7 +22,6 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-if (process.env.EXILEDESK_PRECOMMIT === "off") process.exit(0);
 const t0 = Date.now();
 const here = path.dirname(fileURLToPath(import.meta.url));
 // git が hook に渡す GIT_DIR (linked worktree の時) はそのまま、無ければ聞く。GIT_INDEX_FILE は hook の cwd (= 作業ツリーの頭) からの相対もある
@@ -81,3 +82,9 @@ if (res.stops.length) {
   console.error(`[commit の見張り] 止めました (G-46 ⑤、git が入れる中身 = index のファイル ${list.length} 本で見た、${secs} 秒):\n- ${res.stops.join("\n- ")}`);
   process.exit(1);
 }
+// 6. 通った印 (B4): 入れる差分の patch-id (rebase・同じ差分の写しでも変わらない)。当て直しで通った時も書く (次の push で当て直さない)
+try {
+  const { passedFile, patchIdOfIndex } = req(path.join(here, "replay-commit.cjs"));
+  const id = patchIdOfIndex(gitDir, idx, head);
+  if (id) fs.appendFileSync(passedFile(gitDir), `${id}\n`);
+} catch {}

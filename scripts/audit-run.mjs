@@ -49,39 +49,11 @@ const { tree } = req(path.join(REPO, "scripts", "index-mirror.cjs")).mirrorIndex
 fs.rmSync(tmpIdx, { force: true });
 
 // AU-10 commit の当て直し: 使い捨ての worktree で HEAD = 親・index = その commit にし、その commit の時点の precommit-guard に当てる
+//   (中身は scripts/replay-commit.cjs。push の前の見張り push-guard.mjs と同じ部品、12-10 B4)
 function au10() {
   if (!since) return { skip: "前回の HEAD が無い (第 1 回は --since で起点を渡す)" };
   const list = git(["rev-list", "--reverse", "--no-merges", `${since}..${head}`]).split(/\r?\n/).filter(Boolean);
-  const wt = path.join(os.tmpdir(), "exiledesk-audit-wt");
-  try { git(["worktree", "remove", "--force", wt], { stdio: "ignore" }); } catch {}
-  fs.rmSync(wt, { recursive: true, force: true }); git(["worktree", "prune"]);
-  git(["worktree", "add", "--detach", "-f", wt, since], { stdio: "ignore" });
-  // 見張りの台本 (地図など) は typescript を読む。写しの node_modules は worktree の物へ繋がるので、本体の物を繋いでおく
-  if (!fs.existsSync(path.join(wt, "node_modules"))) fs.symlinkSync(fs.realpathSync(path.join(REPO, "node_modules")), path.join(wt, "node_modules"), "junction");
-  const W = (args, opt = {}) => execFileSync("git", ["-C", wt, ...args], { encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true, ...opt });
-  const res = { n: list.length, ok: 0, noGuard: 0, markOnly: [], stop: [] };
-  const msgFile = path.join(os.tmpdir(), "exiledesk-audit-msg.txt");
-  try {
-    for (const [i, c] of list.entries()) {
-      const parent = W(["rev-parse", `${c}^`]).trim();
-      W(["update-ref", "--no-deref", "HEAD", parent]);
-      W(["checkout", "-f", parent, "--", "scripts"], { stdio: "ignore" }); // その commit の時点の見張りの台本
-      if (!fs.existsSync(path.join(wt, "scripts", "precommit-guard.mjs")) || !fs.existsSync(path.join(wt, "scripts", "commit-index.cjs"))) { res.noGuard++; continue; }
-      W(["read-tree", c]);
-      fs.writeFileSync(msgFile, W(["log", "-1", "--format=%B", c]));
-      const r = spawnSync(process.execPath, [path.join(wt, "scripts", "precommit-guard.mjs"), msgFile], { cwd: wt, encoding: "utf8", timeout: 240e3, windowsHide: true, env: { ...process.env, EXILEDESK_NO_DAILY: "1" } });
-      if (r.status === 0) { res.ok++; continue; }
-      const why = String(r.stderr || r.error || "").split(/\r?\n/).filter((l) => l.startsWith("- ")).map((l) => l.slice(2, 200));
-      const subj = W(["log", "-1", "--format=%h %s", c]).trim().slice(0, 80);
-      (why.length && why.every((l) => /G-48|印/.test(l)) ? res.markOnly : res.stop).push({ commit: subj, why: why.slice(0, 3) });
-      if ((i + 1) % 20 === 0) log(`  AU-10 ${i + 1}/${list.length}`);
-    }
-  } finally {
-    try { fs.rmdirSync(path.join(wt, "node_modules")); } catch {} // 繋ぎだけ外す (中身は消さない)
-    try { git(["worktree", "remove", "--force", wt], { stdio: "ignore" }); } catch {}
-    fs.rmSync(msgFile, { force: true });
-  }
-  return res;
+  return req(path.join(REPO, "scripts", "replay-commit.cjs")).replay(REPO, list, { wtName: "exiledesk-audit-wt", log: (s) => log(`  AU-10${s.replace(/^\s*当て直し/, "")}`) });
 }
 
 // AU-11 main 全体 (check-all)

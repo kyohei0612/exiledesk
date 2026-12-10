@@ -45,7 +45,7 @@
 | G-36 | 印 | .claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:projs |
 | G-37 | 印 | .claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:LONG・.claude/hooks/exiledesk-habits.cjs:ownInfo・.claude/hooks/exiledesk-habits.cjs:tail・.claude/hooks/exiledesk-habits.cjs:ends ほか 2 |
 | G-38 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:PROD_WEB・.claude/hooks/exiledesk-guard.cjs:bare・.claude/hooks/exiledesk-guard.cjs:plan・scripts/audit-log-scan.mjs:GUARDED_DEPLOY ほか 1 |
-| G-38b | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:marks・.claude/hooks/exiledesk-guard.cjs:releaseOk・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-guard.cjs:plan ほか 3 |
+| G-38b | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:marks・.claude/hooks/exiledesk-guard.cjs:releaseOk・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-guard.cjs:plan ほか 4 |
 | G-39 | 印 | — |
 | G-40 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・scripts/check-engine-entry.mjs:(頭)・scripts/check-engine-entry.mjs:files・scripts/check-engine-entry.mjs:grew・scripts/commit-index.cjs:fs ほか 11 |
 | G-41 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:foreignFiles・.claude/hooks/exiledesk-guard.cjs:plan・scripts/sim-rule-map.mjs:replaceSingles・scripts/sim-rule-map.mjs:oi |
@@ -55,7 +55,7 @@
 | G-45 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:mc・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:raw ほか 2 |
 | G-46 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:gateBlock・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-sim-rules.mjs:(頭)・scripts/check-spec-tidy.mjs:(頭) ほか 6 |
 | G-47 | 印 | — |
-| G-48 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs ほか 11 |
+| G-48 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs ほか 15 |
 | G-49 | 印 | — |
 | G-50 | 印 | — |
 | G-51 | 印 | .claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:notes・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:engine・scripts/commit-index.cjs:srcRel |
@@ -63,8 +63,8 @@
 | G-53 | 印 | .claude/hooks/exiledesk-guard.cjs:ownerSend・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:ui・.claude/hooks/owner-send.cjs:fs ほか 1 |
 | G-54 | 印 | .claude/hooks/exiledesk-guard.cjs:longOut・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:tp・.claude/hooks/exiledesk-habits.cjs:HEAD_MAX・.claude/hooks/long-output.cjs:fs ほか 1 |
 | G-55 | 印 | scripts/commit-index.cjs:fs・scripts/commit-index.cjs:checkIndex・scripts/commit-index.cjs:tidy |
-| G-56 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:addedFlags・.claude/hooks/exiledesk-guard.cjs:more・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:fa ほか 13 |
-| G-57 | 印 | .claude/hooks/pull-after-push.cjs:(頭) |
+| G-56 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:addedFlags・.claude/hooks/exiledesk-guard.cjs:more・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:fa ほか 14 |
+| G-57 | 印 | .claude/hooks/pull-after-push.cjs:(頭)・scripts/push-guard.mjs:(頭) |
 | G-58 | 印 | .claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/reading-check.cjs:fs |
 | G-59 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:rp・.claude/hooks/reply-check.cjs:fs・scripts/deploy-signal.mjs:(頭) |
 | G-60 | 印 | .claude/hooks/exiledesk-guard.cjs:SERVER_MARK・.claude/hooks/exiledesk-guard.cjs:sessionLocal・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:heavy・.claude/hooks/marks.cjs:fs ほか 2 |

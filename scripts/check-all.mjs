@@ -50,7 +50,7 @@ const req = createRequire(import.meta.url);
 const { tree, env } = req(path.join(REPO, "scripts", "index-mirror.cjs")).mirrorIndex(gitDir, tmpIdx, { tag: "head", repo: REPO });
 const run = (s) => path.join(tree, s);
 // git の外の入力 (取ってきた写し) は main の作業場の物へ繋ぐ (読むだけ)
-for (const d of ["data-cache/poe2db-pages", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
+for (const d of ["data-cache/poe2db-pages", "data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
   const to = path.join(tree, d), from = path.join(REPO, d);
   if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(fs.realpathSync(from), to, "junction"); }
 }
@@ -61,7 +61,7 @@ if (has("--daily")) { fs.mkdirSync(path.join(REPO, "data-cache"), { recursive: t
 const prevRelease = (() => { try { return git0(["log", "-1", "--format=%H", "-E", "--grep=^(release|chore\\(release\\)): v", head], { env: clean }).trim(); } catch { return ""; } })();
 
 // 2. 見張りの一覧 [名前, 引数 (node に渡す), 待ち (秒), 重い]
-const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]];
+const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"], ["audit", "AU"]]; // audit は commit の見張り (commit-more の MAP_PAPERS) と揃えた (12-10 B11)
 const TABLES = ["scripts/daily-rules-table.mjs", "scripts/daily-rows-table.mjs", "scripts/shared-ui-table.mjs", "scripts/emu-rule-table.mjs", "scripts/emu-case-table.mjs", "server/live/scripts/gates-table.mjs", "scripts/tut-rule-table.mjs", "scripts/engine-num-table.mjs", "scripts/post-num-table.mjs"];
 const CHECKS = [
   ...MAP_PAPERS.map(([p, x]) => [`地図 ${p}`, [run("scripts/rule-map.mjs"), "--root", tree, "--paper", p, "--prefix", x, "--check"], 120]),
@@ -84,6 +84,9 @@ const CHECKS = [
   ["check-base-shelves", [run("scripts/check-base-shelves.mjs")], 120],
   ["check-mod-values", [run("scripts/check-mod-values.mjs")], 120],
   ["check-flow", [run("scripts/check-flow.mjs")], 120],
+  // 12-10 B11 (呼ばれない見張りをつなぐ): 開き方の一致 (sim-rules-recipe E19、10 秒ほど)・生の色の数 (shared-ui の lint:hex、控えより増えたら赤)
+  ["tree-step-same (E19)", [run("scripts/tree-step-same.mjs")], 300],
+  ["lint:hex の数 (控え)", [run("scripts/lint-hex-ratchet.mjs"), "--root", tree], 120],
   ["抜け道のテスト集 (B13)", [run("scripts/bypass-cases.mjs"), "--hooks", REPO], 600],
   ["golden (G-42)", [run("scripts/check-golden.mjs")], 300, true],
   ["型 vue-tsc", [run("node_modules/vue-tsc/bin/vue-tsc.js"), "--noEmit", "-p", "tsconfig.json"], 600, true],

@@ -235,7 +235,8 @@ export function mapCheck(root, m, only = null, fresh = false) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
   const has = (k) => process.argv.includes(k);
-  const list = (s) => (s || "").split(",").map((x) => x.trim()).filter(Boolean);
+  // --files @<紙> = 紙の 1 行 1 つ (大きい commit で引き数が長すぎて立ち上がらなかった、12-10 B12)
+  const list = (s) => (String(s || "").startsWith("@") ? readFileSync(String(s).slice(1), "utf8").split(/\r?\n/) : (s || "").split(",")).map((x) => x.trim()).filter(Boolean);
   const paper = arg("--paper"), prefixes = list(arg("--prefix"));
   if (!paper || !prefixes.length) { console.error("使い方: node scripts/rule-map.mjs --paper <紙> --prefix <D[,E]> [--dirs src,server] [--write] [--init] [--list] [--check [--files a,b]]"); process.exit(2); }
   const root = path.resolve(arg("--root") || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));

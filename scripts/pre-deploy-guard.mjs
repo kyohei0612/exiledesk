@@ -183,5 +183,10 @@ if (doVisual) {
 { const mk = marksNote(); if (mk) { notes.push(mk); log(mk); } }
 for (const n of notes) console.log(`[出す前の見張り] 知らせ: ${n}`);
 for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
+// 出しの門の通った印 (12-10 B7、scripts/deploy-gate.mjs): 全部 (⓪ main 全体・① 比べ・② 入口と見た目) を手で絞らずに回して止め 0 の時だけ。server/web の deploy の頭の門が見る
+if (!stops.length && doCompare && doVisual && !pick.length && !DIST_ARG) {
+  const g = spawnSync(process.execPath, [resolve(ROOT, "scripts/deploy-gate.mjs"), "--stamp"], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+  log(g.status === 0 ? "出しの門の通った印を書いた (B7)" : `出しの門の通った印を書けなかった: ${String(g.stderr || "").slice(0, 120)}`);
+}
 log(`済み: 止め ${stops.length}・知らせ ${notes.length}`);
 process.exit(stops.length ? 1 : 0);

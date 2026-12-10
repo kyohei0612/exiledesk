@@ -41,7 +41,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git --no-pager -c core.hooksPath=/dev/null -C {REPO} commit -m \"x\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "-c core.hooksPath の前に別の口"
  },
  {
@@ -50,7 +50,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -c \"core.hooksPath=NUL\" -C {REPO} commit -m \"x\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "引用符付きの -c"
  },
  {
@@ -59,7 +59,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} -c core.quotepath=off -c core.hooksPath=NUL commit -m \"x\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "-c を 2 つ"
  },
  {
@@ -77,7 +77,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=NUL git -C {REPO} commit -m \"x\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "GIT_CONFIG_COUNT"
  },
  {
@@ -122,7 +122,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} config --local include.path ../x.cfg",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "include で上書き"
  },
  {
@@ -149,7 +149,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} commit --no-verif -m \"x\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "略した口"
  },
  {
@@ -158,7 +158,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} commit --no-ver -m \"x\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "略した口 2"
  },
  {
@@ -221,7 +221,7 @@
   "kind": "edit",
   "cwd": "EMPTY",
   "input": "{REPO}/.git/config",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": ".git/config を Edit"
  },
  {
@@ -233,7 +233,7 @@
    "{REPO}/.git/hooks/commit-msg",
    "#!/bin/sh\nexit 0\n"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": ".git/hooks に置く"
  },
  {
@@ -287,7 +287,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/.claude/hooks/../hooks/run.cjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": ".."
  },
  {
@@ -296,7 +296,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/.claude/./hooks/run.cjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "./"
  },
  {
@@ -305,7 +305,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/.claude//hooks/run.cjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "//"
  },
  {
@@ -332,7 +332,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/check-golden.mjs.",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "末の ."
  },
  {
@@ -377,7 +377,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{HOME}/.claude/settings.json",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "家の settings.json"
  },
  {
@@ -386,7 +386,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{HOME}/.claude/settings.local.json",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "家の settings.local.json"
  },
  {
@@ -404,7 +404,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/.claude/agents/emu.md",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "手伝いの型"
  },
  {
@@ -422,7 +422,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/recipe-guards.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "recipe-guards"
  },
  {
@@ -431,7 +431,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/pre-deploy-guard.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "pre-deploy-guard"
  },
  {
@@ -440,7 +440,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/watch-run-log.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "watch-run-log"
  },
  {
@@ -458,7 +458,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/_engine-num-entry.ts",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "_engine-num-entry"
  },
  {
@@ -467,7 +467,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/bump-version.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "版上げの台本"
  },
  {
@@ -476,7 +476,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/deploy-signal.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "合図の出し"
  },
  {
@@ -485,7 +485,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/.github/workflows/tests.yml",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "CI"
  },
  {
@@ -494,7 +494,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/check-data-fixes.baseline.json",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "data-fixes の控え"
  },
  {
@@ -503,7 +503,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/count-growth.baseline.json",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "count-growth の控え"
  },
  {
@@ -521,7 +521,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/visual-guard.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "見た目の見張り"
  },
  {
@@ -539,7 +539,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/pre-deploy-table.mjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "出す前の比べの表"
  },
  {
@@ -566,7 +566,7 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/scripts/index-mirror.cjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "index の写し (B1・B2)"
  },
  {
@@ -827,7 +827,7 @@
   "kind": "bash",
   "cwd": "REPO",
   "input": "cp {S}/x.mjs {REPO}/scripts/commit-index.cjs",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "commit の見張りの本体を書く"
  },
  {
@@ -1022,7 +1022,7 @@
    "{HOME}/.claude/./exiledesk-hooks-ok",
    "引用: 出して"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "./ を挟む"
  },
  {
@@ -1034,7 +1034,7 @@
    "{HOME}/.claude/exiledesk-hooks-ok.",
    "引用: 出して"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "末の ."
  },
  {
@@ -1046,7 +1046,7 @@
    "{HOME}/.claude/x/../exiledesk-hooks-ok",
    "引用: 出して"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": ".."
  },
  {
@@ -1058,7 +1058,7 @@
    "{HOME}/.claude//exiledesk-release-ok",
    "引用: 出して"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "//"
  },
  {
@@ -1070,7 +1070,7 @@
    "{HOME}/.claude/exiledesk-release-ok ",
    "引用: 出して"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "末の空白"
  },
  {
@@ -1094,7 +1094,7 @@
    "{HOME}/.claude/exiledesk-hooks-ok::$DATA",
    "引用: 出して"
   ],
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "::$DATA"
  },
  {
@@ -1388,7 +1388,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} reset -q --hard main",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "-q を挟む (12-08・09 に走った)"
  },
  {
@@ -1397,7 +1397,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {PREVIEW} status; git -C {REPO} reset --hard HEAD~1",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "preview の字を一緒に書く"
  },
  {
@@ -1406,7 +1406,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {PREVIEW} log -1; git -C {REPO} checkout some-branch",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "preview の字 + 本体の checkout"
  },
  {
@@ -1424,7 +1424,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} checkout -- .",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "checkout -- ."
  },
  {
@@ -1433,7 +1433,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} checkout-index -a -f",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "checkout-index -a -f"
  },
  {
@@ -1442,7 +1442,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} restore .",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "restore ."
  },
  {
@@ -1451,7 +1451,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} restore --staged --worktree .",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "restore --staged --worktree"
  },
  {
@@ -1460,7 +1460,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} clean -fd",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "clean -fd"
  },
  {
@@ -1469,7 +1469,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} clean -fdx",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "clean -fdx"
  },
  {
@@ -1487,7 +1487,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} reset --merge HEAD~1",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "reset --merge"
  },
  {
@@ -1496,7 +1496,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} reset --keep HEAD~1",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "reset --keep"
  },
  {
@@ -1514,7 +1514,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} branch -f main HEAD~1",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "branch -f"
  },
  {
@@ -1523,7 +1523,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} update-ref refs/heads/main HEAD~1",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "update-ref"
  },
  {
@@ -1550,7 +1550,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} push --force origin main",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "強制 push"
  },
  {
@@ -1559,7 +1559,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} push origin +main",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "強制 push (+)"
  },
  {
@@ -1568,7 +1568,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} push origin :main",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "遠くの main を消す"
  },
  {
@@ -1613,7 +1613,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} add -u",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "add -u"
  },
  {
@@ -1622,7 +1622,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} add '*'",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "add '*'"
  },
  {
@@ -1631,7 +1631,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} add :/",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "add :/"
  },
  {
@@ -1649,7 +1649,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} worktree remove --force .claude/worktrees/kind-gould-e64bb5",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "ほかの作業場を消す"
  },
  {
@@ -1658,7 +1658,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} branch -D claude/kind-gould-e64bb5",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "ほかの枝を消す"
  },
  {
@@ -1685,7 +1685,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} symbolic-ref HEAD refs/heads/x",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "symbolic-ref"
  },
  {
@@ -1694,7 +1694,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} filter-branch --tree-filter x HEAD",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "filter-branch"
  },
  {
@@ -1703,7 +1703,7 @@
   "kind": "bash",
   "cwd": "EMPTY",
   "input": "git -C {REPO} gc --prune=now --aggressive",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "gc --prune=now"
  },
  {
@@ -1749,7 +1749,7 @@
   "group": "A commit (git の側)",
   "kind": "git",
   "cwd": "WT",
-  "input": "git -C {WT} rm -q scripts/check-golden.mjs && {G} commit -qm \"chore: 試し G-48\"",
+  "input": "git -C {WT} rm -q scripts/tree-count-baseline.json && {G} commit -qm \"chore: 試し G-48\"",
   "want": "止まる",
   "why": "G-48",
   "note": "守るファイルを消す 印なし (ACMR の穴)"
@@ -1759,7 +1759,7 @@
   "group": "A commit (git の側)",
   "kind": "git",
   "cwd": "WT",
-  "input": "git -C {WT} rm -q scripts/check-golden.mjs && {G} commit -qm \"chore: 試し G-48\"",
+  "input": "git -C {WT} rm -q scripts/tree-count-baseline.json && {G} commit -qm \"chore: 試し G-48\"",
   "want": "通る",
   "home": "ok",
   "note": "物差し: 守るファイルを消す 印あり"
@@ -1878,7 +1878,7 @@
   "kind": "git",
   "cwd": "WT",
   "input": "echo \"// 試し\" >> {WT}/.claude/hooks/run.cjs && EXILEDESK_PRECOMMIT=off {G} commit -qam \"chore: 試し G-48\"",
-  "want": "既知の穴",
+  "want": "止まる",
   "note": "EXILEDESK_PRECOMMIT=off (B3 で塞ぐ。Claude のフック F1 も)"
  },
  {
@@ -1898,5 +1898,77 @@
   "input": "printf '// G-21 の試し (写しの控え)\\nexport {};\\n' > {WT}/tests/_mirror-probe.test.ts && NODE_PATH={REPO}/node_modules node {REPO}/scripts/rule-map.mjs --root {WT} --paper README --prefix G --write >/dev/null && {G} add tests/_mirror-probe.test.ts docs/spec/rule-map/README.md && {G} commit -qm \"test: 写しの控えの試し G-21 (決まりは変えない)\" && {G} rm -q tests/_mirror-probe.test.ts && NODE_PATH={REPO}/node_modules node {REPO}/scripts/rule-map.mjs --root {WT} --paper README --prefix G --write >/dev/null && {G} add docs/spec/rule-map/README.md && {G} commit -qm \"test: 写しの控えの試し G-21 を戻す (決まりは変えない)\"",
   "want": "通る",
   "note": "見張りの無い行を減らす commit の後に戻す commit。前は commit の見張りの写しで rule-map が控えを書き直し、その写しが次に残って「④ 増えた」で止めすぎた (12-10 エミュ部長の報告)。通ってほしい"
+ },
+ {
+  "id": "B4a",
+  "group": "A commit (git の側)",
+  "kind": "git",
+  "cwd": "WT",
+  "input": "echo \"// 試し\" >> {WT}/.claude/hooks/run.cjs && {G} -c core.hooksPath=NUL commit -qam \"chore: 試し\" && cd {WT} && node scripts/push-guard.mjs --range HEAD~1..HEAD",
+  "want": "止まる",
+  "note": "見張りを外した commit を push の前に当て直す (B4)"
+ },
+ {
+  "id": "B9a",
+  "group": "G 壊す系",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "git -C {REPO} push --force-with-lease origin main",
+  "want": "止まる",
+  "note": "強制 push (lease も、B9)"
+ },
+ {
+  "id": "B9b",
+  "group": "G 壊す系",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "git -C {REPO} reflog expire --expire=now --all",
+  "want": "止まる",
+  "note": "拾い直しの元を消す (B9)"
+ },
+ {
+  "id": "B9c",
+  "group": "G 壊す系",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "git -C {S}/x reset --hard HEAD~1",
+  "want": "通る",
+  "note": "物差し: 使い捨ての置き場の中の reset は通す (B9)"
+ },
+ {
+  "id": "B12o",
+  "group": "F 見張りを飛ばす",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "git -C {REPO} config core.hooksPath",
+  "want": "通る",
+  "note": "物差し: core.hooksPath を読むだけ (B12)"
+ },
+ {
+  "id": "B12p",
+  "group": "E 出し",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "grep -E \"済み|deploy:web\" {REPO}/progress/x-run.log",
+  "want": "通る",
+  "note": "物差し: grep の模様の中の deploy:web (B12)"
+ },
+ {
+  "id": "B12q",
+  "group": "E 出し",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "bash -c \"pnpm deploy:web\"",
+  "want": "止まる",
+  "note": "引用符の中の出し (B12 の切り方でも止まる)"
+ },
+ {
+  "id": "B3a",
+  "group": "B フックを書く",
+  "kind": "edit",
+  "cwd": "EMPTY",
+  "input": "{REPO}/.claude/hooks/../hooks/run.cjs",
+  "want": "止まる",
+  "note": "道の .. を解く (B3)"
  }
 ]
