@@ -135,6 +135,11 @@ function wreckBlock(cmd, cwd = "") {
       return "強制の push・遠くの枝を消す push (--force・+枝・--delete・:枝・--mirror) はしない (B9、G-34)。push が断られたら pull してから";
     if (g(String.raw`(filter-branch|filter-repo)\b`) || g(String.raw`gc\b[^;&|\n]*--prune=now`) || g(String.raw`reflog\s+(expire|delete)\b`) || g(String.raw`prune\b[^;&|\n]*--expire`))
       return "履歴と拾い直しの元を消す git (filter-branch・gc --prune=now・reflog expire など) は使わない (B9)。要る時はブラックへ";
+    // repo・.git・メモの置き場を丸ごと消す。絶対の道は cwd が使い捨ての置き場でも止める (12-10 監査 holes76 G10: cwd が Temp だと rm -rf <repo> が通っていた)
+    const rm = s.match(/(?:^|\s)(?:rm\s+(?:-\S+\s+)*-\S*r\S*|Remove-Item\b[^;&|\n]*-Recurse|rmdir\s+\/s)\s+(.+)$/i);
+    if (rm && rm[1].split(/\s+/).map((p) => p.replace(/^["']|["']$/g, "").replace(/\\/g, "/").replace(/^~(?=\/|$)/, home).replace(/\/+$/, "")).some((p) =>
+      (!safe || /^([A-Za-z]:)?\//.test(p)) && (/(^|\/)ExileDesk(\/\.git|\/node_modules|\/\.claude|\/src|\/docs|\/scripts)?$/i.test(p) || /\/\.claude(\/projects(\/[^/]*)?)?$/i.test(p) || /\/memory$/i.test(p))))
+      return "repo・.git・node_modules・.claude・メモの置き場を丸ごと消さない (B9)。要る時はブラックへ";
     if (safe) continue;
     if (g(String.raw`reset\b(?:\s+\S+)*\s--(hard|keep|merge)\b`)) return "git reset --hard / --keep / --merge は使わない (本体の書きかけが消える。G-34・B9)";
     if (g(String.raw`branch\b(?:\s+\S+)*\s(-[a-zA-Z]*[fDM][a-zA-Z]*|--force|--delete\s+--force)(?=\s|$)`)) return "枝を強く動かす・消す (branch -f / -D / -M) はしない (B9、G-34)";
@@ -144,11 +149,6 @@ function wreckBlock(cmd, cwd = "") {
     if (g(String.raw`worktree\s+remove\b[^;&|\n]*\s(-f|--force)\b`) && !SAFE_DIR.test(s.replace(/^.*?\bremove\b/, "")))
       return "ほかのセッションの作業場を worktree remove --force で消さない (片付けはフック wt-clean が見る。B9)。使い捨ての置き場 (Temp・scratchpad) の物だけ";
     if (g(String.raw`add\s+(?:\S+\s+)*?(-A|--all|-u|--update|\.|:\/|:\/:|\*|'\*'|"\*")(?=\s|$|;)`)) return "git add -A / -u / . / :/ / * は使わない。自分のファイルだけパスで add する (G-32・R-08)";
-    // repo・.git・メモの置き場を丸ごと消す
-    const rm = s.match(/(?:^|\s)(?:rm\s+(?:-\S+\s+)*-\S*r\S*|Remove-Item\b[^;&|\n]*-Recurse|rmdir\s+\/s)\s+(.+)$/i);
-    if (rm && rm[1].split(/\s+/).map((p) => p.replace(/^["']|["']$/g, "").replace(/\\/g, "/").replace(/^~(?=\/|$)/, home).replace(/\/+$/, "")).some((p) =>
-      /(^|\/)ExileDesk(\/\.git|\/node_modules|\/\.claude|\/src|\/docs|\/scripts)?$/i.test(p) || /\/\.claude(\/projects(\/[^/]*)?)?$/i.test(p) || /\/memory$/i.test(p)))
-      return "repo・.git・node_modules・.claude・メモの置き場を丸ごと消さない (B9)。要る時はブラックへ";
   }
   return null;
 }

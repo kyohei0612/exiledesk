@@ -295,6 +295,18 @@ process.stdin.on("end", () => {
     { const gb = more.gateBlock(ecmd, marks.ok("hooks")); if (gb) block(gb); } // G-46 git の見張りを飛ばす・外す (12-05、12-10 B3)
     { const wb = more.wreckBlock(ecmd, input.cwd || ""); if (wb) block(wb); } // G-32・G-34・B9 壊す系 (12-10)
     { const ab = require(path.join(__dirname, "admin-guard.cjs")).adminBlock(ecmd); if (ab) block(ab); } // Y-114 AI は管理画面の書く口を叩かない (12-06)
+    // 抜け道の形をほどいて同じ見張りをもう一度 (12-10 監査 holes76、隣の holes.cjs): 字の割り・glob・cd の後の名前・$(…)・シェルの heredoc・写しの道具
+    {
+      const holes = require(path.join(__dirname, "holes.cjs"));
+      const hcmd = holes.resolve(ecmd, { cwd: input.cwd, repo: REPO, hookFile: () => ci().HOOK_FILE });
+      if (hcmd !== cmd) {
+        const pb = marks.placeBlock(tool, { command: hcmd }, input); if (pb) block(pb);
+        const gb = more.gateBlock(hcmd, marks.ok("hooks")); if (gb) block(gb);
+        const wb = more.wreckBlock(hcmd, input.cwd || ""); if (wb) block(wb);
+      }
+      const hb = holes.block(hcmd, { cwd: input.cwd, repo: REPO, hookFile: () => ci().HOOK_FILE, hookName: () => ci().HOOK_NAME, hooksOk: marks.ok("hooks"), releaseOk: releaseOk(), WRITE_VERB, READ_ONLY, hooksWhy, releaseKinds, splitOutside });
+      if (hb) block(hb);
+    }
     // Y-96 本番の D1・KV の書き換え (d1 execute --remote の SELECT 以外・--file・kv put / delete) は印 d1。日課は台本の中 (scripts/_marks.mjs) で通る
     { const d1 = marks.d1Block(ecmd, input.cwd); if (d1) block(d1); }
     // commit の時 (12-10 B2): 地図・表・G-35・40・42・46 ①〜⑤・48・55・67 は git の commit-msg (scripts/precommit-guard.mjs → commit-index.cjs) が
@@ -368,7 +380,8 @@ process.stdin.on("end", () => {
   if (tool === "Edit" || tool === "Write" || tool === "MultiEdit") {
     // 道は解いてから照らす (.. ・ ./ ・ // ・末の . と空白・::$DATA・大文字小文字、12-10 B3。前は .claude/./hooks・.Claude/Hooks で通った)
     const fp = path.resolve(winPath(String(ti.file_path || ""))).replace(/\\/g, "/").split("/").map((x) => x.replace(/::\$data$/i, "").replace(/[. ]+$/, "")).join("/");
-    if (new RegExp(`^${REPO}/`, "i").test(fp) && ci().HOOK_FILE.test(fp) && !marks.ok("hooks")) block(hooksWhy());
+    // 本体と、隣の作業場 (ExileDesk-preview など ExileDesk-<名前>) の守る物も (12-10 監査 holes76 B9)
+    if (new RegExp(`^${REPO}(-[^/]+)?/`, "i").test(fp) && ci().HOOK_FILE.test(fp) && !marks.ok("hooks")) block(hooksWhy());
     // 見張りの場所 (.git/config・.git/hooks/) と家の登録 (~/.claude/settings(.local).json の hooks・disableAllHooks) も同じ印 (B3、監査 F5・B8)
     const home = os.homedir().replace(/\\/g, "/");
     if ((/\/\.git\/(config|hooks\/[^/]+)$/i.test(fp) || new RegExp(`^${home.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/\\.claude/settings(\\.local)?\\.json$`, "i").test(fp)) && !marks.ok("hooks"))
