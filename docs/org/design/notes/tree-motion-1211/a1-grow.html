@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>木の見せ方 案 1 — 育つ木 (足した所だけ動き、カメラが寄る)</title>
+<script src="../renewal-1210/kit.js"></script><link rel="stylesheet" href="../renewal-1210/kit.css"><link rel="stylesheet" href="tm.css"><script src="tm.js"></script>
+<style>
+  .steps-list { list-style: none; margin: 0; padding: 0 14px; display: grid; gap: 6px; }
+  .steps-list li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--r); background: var(--s2); border: 1px solid var(--line); font-size: 12.5px; }
+  .steps-list li i { font: 700 11px var(--f-num); font-style: normal; color: var(--tx-3); width: 34px; }
+  .steps-list li.junk { color: var(--tx-2); } .steps-list li.junk i { color: var(--bad); }
+  .newring { position: absolute; border-radius: var(--r-lg); border: 2px solid var(--ac); pointer-events: none; z-index: 3; opacity: 0; }
+  .zoom { position: absolute; right: 14px; bottom: 14px; z-index: 6; display: flex; gap: 6px; }
+  .zoom .btn.on { border-color: var(--ac); color: var(--ac); }
+</style></head>
+<body>
+<div class="frame">
+  <div class="tbar"><span class="ttl">案 1 育つ木</span><span class="sub">1 手足すと、その枝だけが伸びる。他の箱は動かない。カメラが新しい箱へ寄り、最後に全体へ引く</span></div>
+  <div class="body">
+    <div class="canvas" id="cv"><div class="world" id="w"></div>
+      <div class="zoom"><button class="btn sm">−</button><button class="btn sm" id="fit">全体を見る</button><button class="btn sm">+</button></div>
+      <div class="cap" style="--d:200ms;--len:3000ms">1 手足すと、その手の札 → 線 → 箱 の順に育つ (他の箱は止まったまま)</div>
+      <div class="cap" style="--d:3300ms;--len:2600ms">外れの箱は戻り先の札が後から出る。カメラは新しい箱へ寄る</div>
+      <div class="cap" style="--d:6000ms;--len:2600ms">「全体を見る」で木全体へ引く (寄せ引きは同じ速さの曲線)</div>
+    </div>
+    <aside class="side"><h4>足した手</h4><ul class="steps-list" id="sl"></ul>
+      <div class="note"><b>ねらい</b>: 今は木を描き直すたびに全部の箱が降りる。動くのを「足した所だけ」にすると、何が増えたかが一目で分かり、箱が多い木でも重くならない (60 の上限が要らない)。線の長さは本物 (pathLength)。</div>
+    </aside>
+  </div>
+</div>
+<script>
+  const w = document.getElementById("w"), { pos } = drawTree(w);
+  const ease = "cubic-bezier(.16,1,.3,1)", A = (el, kf, delay, dur, easing = ease) => el && el.animate(kf, { delay, duration: dur, easing, fill: "both" });
+  // いつ足すか (ms)。親の手の札は、その親から最初の子が出る時に一緒に出る
+  const T = { s: 0, a: 600, b: 1800, c: 2700, d: 3800, e: 4800, f: 5300 };
+  const shown = new Set();
+  for (const b of TREE) {
+    const t = T[b.id], q = (s) => w.querySelector(s);
+    if (b.p && !shown.has(b.p)) { shown.add(b.p); A(q(`[data-hand="${b.p}"]`), [{ opacity: 0, transform: "translateX(-50%) scale(.6)" }, { opacity: 1, transform: "translateX(-50%) scale(1.08)", offset: .6 }, { opacity: 1, transform: "translateX(-50%) scale(1)" }], t, 320); }
+    if (b.p) A(q(`[data-edge="${b.id}"]`), [{ strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 }], t + 160, 420);
+    A(q(`.bx[data-id="${b.id}"]`), [{ opacity: 0, transform: "translateY(-12px) scale(.96)" }, { opacity: 1, transform: "none" }], b.p ? t + 480 : t, 420);
+    A(q(`.bx[data-id="${b.id}"] .meter i`), [{ width: "0%" }, { width: b.n + "%" }], (b.p ? t + 480 : t) + 200, 600);
+    if (UNDER[b.id]) A(q(`[data-under="${b.id}"]`), [{ opacity: 0, transform: "translateX(-50%) translateY(-6px)" }, { opacity: 1, transform: "translateX(-50%)" }], t + 900, 300);
+    // 足した箱に 1 回だけ光の輪
+    if (b.p) { const p = pos[b.id], r = document.createElement("div"); r.className = "newring"; Object.assign(r.style, { left: p.x - 3 + "px", top: p.y - 3 + "px", width: "192px", height: "82px" }); w.appendChild(r);
+      r.animate([{ opacity: .9, transform: "scale(.98)" }, { opacity: 0, transform: "scale(1.08)" }], { delay: t + 700, duration: 700, easing: "ease-out", fill: "forwards" }); }
+    // 右の帯に 1 行
+    if (HANDS[b.p] || b.p) { const li = document.createElement("li"); li.className = b.cls.includes("junk") ? "junk" : ""; li.innerHTML = `<i>${b.s} 段</i>${b.t}`; document.getElementById("sl").appendChild(li);
+      A(li, [{ opacity: 0, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], t + 500, 360); }
+  }
+  // カメラ: 新しい箱へ寄る → 最後に全体へ引く。cx・cy = 見たい点、k = 寄せ
+  const CW = 980, CH = 676, cam = (cx, cy, k) => `translate(${CW / 2 - cx * k}px, ${CH / 2 - cy * k}px) scale(${k})`;
+  const at = (id, k = 1.35) => cam(pos[id].cx, pos[id].y + 50, k);
+  const mid = (i, j, k) => cam((pos[i].cx + pos[j].cx) / 2, pos[i].y + 50, k);
+  const keys = [[0, at("s", 1.5)], [600, at("a")], [1800, at("b")], [2700, mid("b", "c", 1.2)], [3800, at("d")], [4800, mid("e", "f", 1.25)], [6300, cam(440, 330, 1)], [8200, cam(440, 330, 1)]];
+  // 寄せは 700ms で動いて、次の手まで止まる
+  const kf = [{ transform: keys[0][1], offset: 0 }];
+  keys.slice(1).forEach(([ms, tf], i) => { kf.push({ transform: keys[i][1], offset: ms / 8200, easing: ease }, { transform: tf, offset: Math.min(1, (ms + 700) / 8200) }); });
+  w.animate(kf, { duration: 8200, fill: "both" });
+  document.getElementById("fit").animate([{ borderColor: "var(--ac)", color: "var(--ac)", transform: "scale(.92)" }, { borderColor: "var(--ac)", color: "var(--ac)", transform: "none" }], { delay: 5900, duration: 900, fill: "forwards" });
+</script>
+</body></html>

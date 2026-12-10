@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>木の見せ方 案 3 — 人が流れる (結果を木の上で見せる)</title>
+<script src="../renewal-1210/kit.js"></script><link rel="stylesheet" href="../renewal-1210/kit.css"><link rel="stylesheet" href="tm.css"><script src="tm.js"></script>
+<style>
+  @property --cnt { syntax: "<integer>"; initial-value: 0; inherits: false; }
+  .cnt { counter-reset: c var(--cnt); } .cnt::after { content: counter(c); }
+  .dot { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; offset-rotate: 0deg; z-index: 1; opacity: 0; }
+  .dot.ok { background: var(--good); box-shadow: 0 0 8px var(--good); } .dot.ng { background: var(--bad); box-shadow: 0 0 8px var(--bad); } .dot.go { background: var(--ac); box-shadow: 0 0 8px var(--ac); }
+  .back { fill: none; stroke: var(--bad); stroke-opacity: .55; stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .badge { position: absolute; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; font: 700 12px var(--f-num); z-index: 4; white-space: nowrap; opacity: 0; }
+  .badge.ok { background: color-mix(in srgb, var(--good) 18%, var(--s2)); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, transparent); }
+  .badge.ng { background: color-mix(in srgb, var(--bad) 14%, var(--s2)); color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent); }
+  .run { margin-left: auto; }
+  .dist { padding: 4px 14px; display: grid; gap: 8px; }
+  .dist .r { display: grid; grid-template-columns: 96px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; color: var(--tx-2); }
+  .dist .r b { font-family: var(--f-num); text-align: right; color: var(--tx); }
+  .dist .track { height: 6px; border-radius: 6px; background: var(--s3); overflow: hidden; } .dist .track i { display: block; height: 100%; width: 0; }
+  .cost { opacity: 0; }
+  .kpi b .cnt { font-size: inherit; color: inherit; }
+</style></head>
+<body>
+<div class="frame">
+  <div class="tbar"><span class="ttl">案 3 人が流れる</span><span class="sub">回すと 100 人が木を流れ、太さ・数・行き先が木の上に溜まる</span><button class="btn sm pri run" id="run">100 人回す ▶</button></div>
+  <div class="body">
+    <div class="canvas" id="cv"><div class="world" id="w"></div>
+      <div class="cap" style="--d:300ms;--len:2600ms">回すと、人 (点) が根から流れ出す。線は通った人の数だけ太る</div>
+      <div class="cap" style="--d:3100ms;--len:2900ms">外れに落ちた人は、戻り先 (↩) の線を通って上へ戻る。箱の数は数え上がる</div>
+      <div class="cap" style="--d:6200ms;--len:2800ms">止まると、行き先ごとの割合が札で残る (右の帯と同じ数)</div>
+
+    </div>
+    <aside class="side"><h4>人の行き先</h4>
+      <div class="kpis"><div class="kpi"><span>完成</span><b style="color:var(--good)"><span class="cnt" id="k1"></span><small style="font-size:13px;color:var(--tx-3)"> / 100</small></b></div>
+        <div class="kpi"><span>1 個あたり</span><b class="cost" id="cost" style="color:var(--ac)">12.4<small style="font-size:13px;color:var(--tx-3)"> 神</small></b></div></div>
+      <div class="dist" style="margin-top:10px">
+        <div class="r"><span>完成</span><div class="track"><i id="d1" style="background:var(--good)"></i></div><b class="cnt" id="c1"></b></div>
+        <div class="r"><span>↩ 戻って再挑戦</span><div class="track"><i id="d2" style="background:var(--magic)"></i></div><b class="cnt" id="c2"></b></div>
+        <div class="r"><span>止まり</span><div class="track"><i id="d3" style="background:var(--bad)"></i></div><b class="cnt" id="c3"></b></div>
+      </div>
+      <div class="note"><b>ねらい</b>: 今は結果が右の表にだけ出て、木のどこで人が落ちるかが見えない。回した結果を木の上で流して見せ、線の太さ・箱の数・行き先の札で「どこが細るか」を一目にする。動きを減らす設定では止まった後の絵だけ出す。</div>
+    </aside>
+  </div>
+  <div class="cursor" id="cur"></div>
+</div>
+<script>
+  const w = document.getElementById("w"), { pos, path } = drawTree(w, { width: () => 1 }), svg = w.querySelector("svg");
+  const ease = "cubic-bezier(.16,1,.3,1)", GO = 900, FLOW = 4400;
+  const A = (el, kf, delay, dur, o = {}) => el.animate(kf, { delay, duration: dur, easing: ease, fill: "both", ...o });
+  // 箱の数は 0 から数え上がる
+  for (const b of TREE) {
+    const el = w.querySelector(`.bx[data-id="${b.id}"]`), sp = el.querySelectorAll(".n span");
+    sp[0].innerHTML = `<span class="cnt"></span> 人`; sp[1].innerHTML = `<span class="cnt"></span>%`;
+    const st = b.id === "s" ? GO : GO + (b.s - 1) * 450;
+    for (const c of el.querySelectorAll(".cnt")) A(c, [{ "--cnt": 0 }, { "--cnt": b.n }], st, FLOW - (b.s - 1) * 450, { easing: "cubic-bezier(.3,0,.2,1)" });
+    A(el.querySelector(".meter i"), [{ width: "0%" }, { width: b.n + "%" }], st, FLOW - (b.s - 1) * 450, { easing: "cubic-bezier(.3,0,.2,1)" });
+    if (b.p) A(w.querySelector(`[data-edge="${b.id}"]`), [{ strokeWidth: 1, strokeOpacity: .25 }, { strokeWidth: 1.5 + b.n / 9, strokeOpacity: .55 }], GO + (b.s - 2) * 450, FLOW);
+  }
+  // 戻りの線 (外れ → 戻り先)
+  const arc = (from, to, dx) => { const f = pos[from], t = pos[to]; return `M${f.x + 186} ${f.y + 38} C${f.x + 186 + dx} ${f.y + 38} ${t.x + 186 + dx} ${t.y + 38} ${t.x + 186} ${t.y + 38}`; };
+  const BK = { c: arc("c", "s", 140), f: arc("f", "d", 110) };
+  for (const k in BK) { svg.insertAdjacentHTML("beforeend", `<path class="back" d="${BK[k]}"/>`); }
+  // 人の点: 根から行き先まで (線をつないだ道)。完成 e・外れ f・外れ c。外れはその後に戻りの線を通る
+  const route = (id) => chain(id).slice(1).map((x) => path[x]).join(" ");
+  const groups = [["e", 14, "ok"], ["f", 7, "ng"], ["c", 15, "ng"]];
+  let k = 0;
+  for (const [to, n, cls] of groups) for (let i = 0; i < n; i++, k++) {
+    const d = document.createElement("div"); d.className = `dot ${cls === "ok" ? "ok" : "go"}`; d.style.offsetPath = `path("${route(to)}")`; w.appendChild(d);
+    const delay = GO + ((k * 137) % 36) * 95, dur = 900 + chain(to).length * 260;
+    A(d, [{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .9 }, { offsetDistance: "100%", opacity: 0 }], delay, dur, { easing: "cubic-bezier(.45,.05,.55,.95)", fill: "none" });
+    if (cls === "ng") { const r = document.createElement("div"); r.className = "dot ng"; r.style.offsetPath = `path("${BK[to]}")`; w.appendChild(r);
+      A(r, [{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { offsetDistance: "100%", opacity: 0 }], delay + dur - 80, 900, { easing: "ease-in-out", fill: "none" }); }
+  }
+  // 完成の箱は人が着くたびに光る → 止まったら行き先の札
+  const e = w.querySelector('.bx[data-id="e"]');
+  A(e, [{ boxShadow: "var(--sh)" }, { boxShadow: "var(--sh), 0 0 0 2px var(--good), 0 0 30px color-mix(in srgb, var(--good) 35%, transparent)" }], GO + 1900, 500, { iterations: 6, direction: "alternate", fill: "none" });
+  const badge = (id, txt, cls, dy = 82) => { const b = document.createElement("div"); b.className = `badge ${cls}`; b.textContent = txt; Object.assign(b.style, { left: pos[id].cx + "px", top: pos[id].y + dy + "px" }); w.appendChild(b); return b; };
+  [[badge("e", "完成 41%", "ok"), 0], [badge("f", "21% → ↩ 4 段目", "ng", 108), 1], [badge("c", "62% → ↩ 1 段目", "ng", 108), 2]].forEach(([b, i]) =>
+    A(b, [{ opacity: 0, transform: "translateX(-50%) translateY(6px) scale(.9)" }, { opacity: 1, transform: "translateX(-50%) scale(1.06)", offset: .6 }, { opacity: 1, transform: "translateX(-50%)" }], GO + FLOW + 300 + i * 120, 420));
+  for (const s of ['[data-under="c"]', '[data-under="f"]']) A(w.querySelector(s), [{ opacity: 1 }, { opacity: 0 }], GO + FLOW + 200, 200);
+  // 右の帯
+  const R = [["k1", 41], ["c1", 41], ["c2", 52], ["c3", 7]];
+  for (const [id, n] of R) A(document.getElementById(id), [{ "--cnt": 0 }, { "--cnt": n }], GO, FLOW, { easing: "cubic-bezier(.3,0,.2,1)" });
+  [["d1", 41], ["d2", 52], ["d3", 7]].forEach(([id, n]) => A(document.getElementById(id), [{ width: "0%" }, { width: n + "%" }], GO, FLOW, { easing: "cubic-bezier(.3,0,.2,1)" }));
+  A(document.getElementById("cost"), [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], GO + FLOW + 200, 400);
+  // 押す指とボタン
+  A(document.getElementById("run"), [{ transform: "none" }, { transform: "scale(.94)", offset: .4 }, { transform: "none" }], 650, 260, { fill: "none" });
+  document.getElementById("cur").animate([{ transform: "translate(600px, 460px)" }, { transform: "translate(1215px, 16px)", offset: .08 }, { transform: "translate(1215px, 16px)", offset: .12 }, { transform: "translate(900px, 340px)", offset: .2 }, { transform: "translate(900px, 340px)" }].map((k) => ({ ...k, easing: ease })), { duration: 9000, fill: "both" });
+</script>
+</body></html>
