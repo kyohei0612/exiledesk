@@ -27,7 +27,7 @@ const { build } = await import(pathToFileURL(findEsbuild()).href);
 const dir = mkdtempSync(join(tmpdir(), "gemmath-"));
 const bundle = async (entry, name) => {
   const out = join(dir, name);
-  await build({ entryPoints: [entry], outfile: out, bundle: true, format: "esm", platform: "neutral", logLevel: "error", define: { "import.meta.env.DEV": "false" } });
+  await build({ entryPoints: [entry], outfile: out, bundle: true, format: "esm", platform: "neutral", logLevel: "error", define: { "import.meta.env.DEV": "false", "import.meta.env": "{}" } }); // 読む先が VITE_WEB_API などを見る (無い時は undefined)
   return import(pathToFileURL(out).href);
 };
 
@@ -103,7 +103,8 @@ try {
   check("誤差 59.99999 → 60 (切り下げでも落ちない) / 10.00001 → 10 (切り上げでも上がらない)", dn(59.99999).value === 60 && up(10.00001).value === 10 && dn(59.9).value === 59 && up(10.1).value === 11,
     `${dn(59.99999).value} / ${up(10.00001).value} / ${dn(59.9).value} / ${up(10.1).value}`);
   check("一番下の通貨で 1 未満は丸めない (0.02 → 0.02)", up(0.02).rounded === false && Math.abs(up(0.02).value - 0.02) < 1e-9, JSON.stringify(up(0.02)));
-  check("money() の書式: 費用 3.7 → '4 高貴' / 収入 12.5 → '12 高貴'", dc.displayCurrency.money(3.7, { round: "up" }) === "4 高貴" && dc.displayCurrency.money(12.5, { round: "down" }) === "12 高貴",
+  // 既定の表示通貨は「適正」= 神から段を下げる (2026-09-26)。相場が無いと 1 神 = 1 高貴なので神で出る
+  check("money() の書式: 費用 3.7 → '4 神' / 収入 12.5 → '12 神' (既定の適正)", dc.displayCurrency.money(3.7, { round: "up" }) === "4 神" && dc.displayCurrency.money(12.5, { round: "down" }) === "12 神",
     `${dc.displayCurrency.money(3.7, { round: "up" })} / ${dc.displayCurrency.money(12.5, { round: "down" })}`);
 } catch (e) {
   check("丸めの検算 (読み込み)", false, String(e).slice(0, 200));
