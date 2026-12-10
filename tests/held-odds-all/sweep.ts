@@ -13,8 +13,17 @@ import type { StageItem } from "../../src/services/craft-stage/types";
 
 const data = loadPatch();
 const N = 600;
-/** 突き合わせの数が多いので 5 σ と 2.5 ポイントの大きい方 */
-const tol = (p: number) => Math.max(0.025, 5 * Math.sqrt((p * (1 - p)) / N));
+/** 表が打って数えた物 (錬金・エッセンスなど) の回数 = held-odds.ts の SAMPLES */
+const TABLE_SAMPLES = 1500;
+/**
+ * 突き合わせの数が多いので 5 σ と 2.5 ポイントの大きい方。σ は 2 つの確率の大きい方で見る。
+ * 表も打って数えた物 (single でない) は表の側の揺れも足す (12-10: Diamond の錬金の冷気ダメージは 2 万回で 0.03 前後なのに、
+ * 表 1500 回が 0.019・ここの 600 回が 0.053 と両側に外れて落ちた。1.0 で置き場が変わり固定の種の出方が動いた所。エンジンの誤りではない)
+ */
+const tol = (p: number, q: number, tableSampled: boolean) => {
+  const v = Math.max(p, q);
+  return Math.max(0.025, 5 * Math.sqrt(v * (1 - v) * (1 / N + (tableSampled ? 1 / TABLE_SAMPLES : 0))));
+};
 
 /** 種は散らす (続き番号の種だと、同じ重みの 2 つの MOD の出方が偏った。2026-10-10) */
 const seed = (s: number, k: number) => (Math.imul(s, 2654435761) ^ Math.imul(k, 0x5bd1e995)) >>> 0;
@@ -99,7 +108,7 @@ function check(item: StageItem, key: string, omens: string[], bad: string[]): vo
   for (const [id, x] of h.byMod) {
     const p = x.w / h.total;
     const q = (seen.get(id) ?? 0) / N;
-    if (Math.abs(p - q) >= tol(p)) bad.push(`${label}: ${id} 表 ${p.toFixed(3)} / 実際 ${q.toFixed(3)}`);
+    if (Math.abs(p - q) >= tol(p, q, !h.single && !h.bone)) bad.push(`${label}: ${id} 表 ${p.toFixed(3)} / 実際 ${q.toFixed(3)}`);
   }
 }
 
