@@ -37,16 +37,12 @@ const VERSION = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")).
 const M = await bundleEntry(resolve(ROOT, "src/services/blog/blog-md.ts"));
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-// 人が書く記事 (docs/spec/post.md): スイッチ blogPost = 開発版の作り (--drafts)、または src/web/release-flags.ts の RELEASED に blogPost がある時 (本番、読み方は pre-deploy-guard.mjs と同じ)。
-// 一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)・投稿の決まりのページ (P-60)
+// 人が書く記事 (docs/spec/post.md) はいつも作る: 一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)・投稿の決まりのページ (P-60)・
+// 記事の中のカレンシー名の札 (P-26)・人の記事のいいね・コメント欄 (post.md H)。スイッチ blogPost・blogCurHover・postReact は 12-10 に片付けた (G-56)。
+// まだスイッチの下の物は src/web/release-flags.ts の RELEASED を読む (読み方は pre-deploy-guard.mjs と同じ)
 const RELEASED = new Set([...(/const RELEASED[^=]*=\s*new Set<Flag>\(\[([\s\S]*?)\]\)/.exec(readFileSync(process.env.RELEASE_FLAGS_SRC ? resolve(process.env.RELEASE_FLAGS_SRC) : resolve(ROOT, "src/web/release-flags.ts"), "utf8"))?.[1] ?? "").replace(/\/\/.*$/gm, "").matchAll(/"(\w+)"/g)].map((m) => m[1]));
-const POST = DEV || RELEASED.has("blogPost");
-// 記事の中のカレンシー名に名前と動きの札 (P-26、スイッチ blogCurHover): /blog/cur.js・/blog/cur-{ja,en}.json。運営の記事は頭の <script>、人の記事は u-mine.js が読み込む
-const CUR = DEV || RELEASED.has("blogCurHover");
-// 人の記事のいいね・コメント欄 (post.md H、スイッチ postReact): /blog/u-react.js と、u.css の後ろに足す見た目 (web の Worker が POST_REACT の時に描く HTML に付く)
-const REACT = DEV || RELEASED.has("postReact");
 // 人の記事の自動のサムネ (P-27、スイッチ postThumb): 一覧の札の絵を題から描く /blog/u-thumb.js (src/views/post/post-thumb.ts から作る)
-const THUMB = POST && (DEV || RELEASED.has("postThumb"));
+const THUMB = DEV || RELEASED.has("postThumb");
 // P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
 if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
@@ -133,8 +129,7 @@ const L = {
     prefix: "", app: "/", blog: "ブログ",
     nav: `<a href="/">クラフトステージ</a><a href="/blog/">ブログ</a><a href="/craft-basics">クラフト入門</a><a href="/about">ExileDesk について</a>`,
     foot: `<p class="fnav"><a href="/">クラフトステージ</a> · <a href="/guide">使い方</a> · <a href="/craft-basics">クラフト入門</a> · <a href="/blog/">ブログ</a> · <a href="/about">ExileDesk について</a> · <a href="/privacy">プライバシーポリシー</a> · <a href="/contact">お問い合わせ</a> · <a href="/en/about" hreflang="en">English</a></p>ExileDesk は非公式のファンサイトです。Path of Exile 2 とゲーム内の画像・名称の権利は Grinding Gear Games に帰属します。記事の数字はゲームのデータ・poe2db・Craft of Exile とエンジンの計算を元にした物で、結果を保証するものではありません。`,
-    listTitle: "ExileDesk のブログ — PoE2 のクラフトで分かった事", listDesc: "Path of Exile 2 のクラフトを ExileDesk のエンジンで回して分かった事のレポート。確率・重み・手の順番を、出どころと一緒に。",
-    listIntro: "Path of Exile 2 のクラフトを、ExileDesk のエンジンで実際に回して分かった事を書いています。数字には台本と出どころ (poe2db・Craft of Exile) を添えています。",
+    listTitle: "ExileDesk のブログ — PoE2 のクラフトで分かった事",
     tree: "このツリーで試す", craft: "クラフト台で打つ", more: "ほかの記事", updated: "更新", draft: "下書き", none: "まだ記事はありません。", ad: "広告 (開発版だけ)", write: "投稿", ugcAll: "人の記事の一覧", ugcEmpty: "まだ記事はありません。最初の 1 本を「投稿」から書いてみませんか。", edit: "編集", tags: { beginner: "初心者向け", advanced: "上級者向け", farming: "稼ぎ紹介" },
     ugcTitle: "ExileDesk のブログ — みんなが書く PoE2 のクラフトの記事", ugcDesc: "Path of Exile 2 のクラフト・稼ぎ方・初心者向けの記事を、読者が書いて投稿しています。初心者向け・上級者向け・稼ぎ紹介のタグで探せます。",
     ugcIntro: "Path of Exile 2 のクラフトや稼ぎ方の記事を、読者のみんなが書いています。右上の「投稿」から誰でも書けます (名前はデイリーと同じ)。",
@@ -144,8 +139,7 @@ const L = {
     prefix: "/en", app: "/?lang=en", blog: "Blog",
     nav: `<a href="/?lang=en">Craft Stage</a><a href="/en/blog/">Blog</a><a href="/en/craft-basics">Crafting basics</a>`,
     foot: `<p class="fnav"><a href="/?lang=en">Craft Stage</a> · <a href="/en/craft-basics">Crafting basics</a> · <a href="/en/blog/">Blog</a> · <a href="/en/about">About</a> · <a href="/en/privacy">Privacy Policy</a> · <a href="/en/contact">Contact</a> · <a href="/blog/" hreflang="ja">日本語</a></p>ExileDesk is an unofficial fan site. Path of Exile 2 and its images and names belong to Grinding Gear Games. Numbers in these posts come from game data, poe2db, Craft of Exile and the ExileDesk engine and are not guaranteed.`,
-    listTitle: "ExileDesk blog — what we found crafting in PoE2", listDesc: "Reports on Path of Exile 2 crafting, run through the ExileDesk engine: chances, weights and step order, with sources.",
-    listIntro: "Findings from running Path of Exile 2 crafts through the ExileDesk engine. Every number comes with its script and sources (poe2db, Craft of Exile).",
+    listTitle: "ExileDesk blog — what we found crafting in PoE2",
     tree: "Try it in the tree", craft: "Craft it on the Craft Stage", more: "More posts", updated: "Updated", draft: "Draft", none: "No posts yet.", ad: "Ad (dev only)", write: "Write", ugcAll: "All reader posts", ugcEmpty: "No posts yet. Why not write the first one with \"Write\"?", edit: "Edit", tags: { beginner: "Beginner", advanced: "Advanced", farming: "Farming" },
     ugcTitle: "ExileDesk blog — PoE2 crafting posts by players", ugcDesc: "Path of Exile 2 crafting, currency-making and beginner guides written by players. Browse by Beginner, Advanced and Farming tags.",
     ugcIntro: "Path of Exile 2 crafting and currency-making posts written by players. Anyone can write one with \"Write\" at the top right (same name as the Daily).",
@@ -198,7 +192,7 @@ function ogImageOf(p) {
   return titleCard({ title: m.title, date: m.date, lang: m.lang, out: resolve(OUT, "blog", "og", name) }) ? `${SITE}/blog/og/${name}` : `${SITE}/web/og.png`;
 }
 /** 数える・コピーの JS (scripts/_blog-client.js)。slug が空 = 一覧 */
-const clientTag = (lang, slug) => `<script defer src="/blog/blog.js" data-slug="${esc(slug)}" data-lang="${lang}" data-api="${API}" data-v="${VERSION}" data-copied="${esc(L[lang].copied)}"${DEV ? ' data-dev="1"' : ""}></script>${CUR && slug ? '<script defer src="/blog/cur.js"></script>' : ""}`;
+const clientTag = (lang, slug) => `<script defer src="/blog/blog.js" data-slug="${esc(slug)}" data-lang="${lang}" data-api="${API}" data-v="${VERSION}" data-copied="${esc(L[lang].copied)}"${DEV ? ' data-dev="1"' : ""}></script>${slug ? '<script defer src="/blog/cur.js"></script>' : ""}`;
 
 /** 広告のコードは記事 (og.type が article) だけ。一覧には置かない (system.md Y-26、オーナー 11-14「記事オンリーやな」) */
 function page(lang, { title, desc, path, alt, og, ld, body, slug = "", wide = false, noindex = false }) {
@@ -222,7 +216,7 @@ ${alt ? `<link rel="alternate" hreflang="${other}" href="${SITE}${L[other].prefi
 <meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${og.published ? `<meta property="article:published_time" content="${og.published}" />\n<meta property="article:modified_time" content="${og.modified}" />\n` : ""}<link rel="icon" href="/favicon.ico" sizes="any" />
-<style>${CSS}${POST && wide ? POST_CSS : ""}</style>
+<style>${CSS}${wide ? POST_CSS : ""}</style>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}${clientTag(lang, slug)}
 ${og.type === "article" ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1993030721214430" crossorigin="anonymous"></script>\n` : ""}</head>
 <body>
@@ -237,34 +231,10 @@ ${body}
 `;
 }
 
-/** 一覧の下のタグごとの節 (カテゴリ。2 本以上の記事が付いたタグだけ) */
-function tagSections(lang, list) {
-  const l = L[lang];
-  const by = new Map();
-  for (const p of list) for (const t of p.meta.tags) by.set(t, [...(by.get(t) ?? []), p]);
-  const tags = [...by].filter(([, ps]) => ps.length >= 2).sort((a, b) => b[1].length - a[1].length);
-  if (!tags.length) return "";
-  return `<h2>${lang === "ja" ? "タグごと" : "By tag"}</h2>` + tags.map(([t, ps]) => `<h3 id="tag-${encodeURIComponent(t)}">#${esc(t)} (${ps.length})</h3><ul>${ps.map((x) => `<li><a href="${l.prefix}/blog/${x.meta.slug}/">${esc(x.meta.title)}</a></li>`).join("")}</ul>`).join("");
-}
-
 const urls = [];
 /** サイトマップの lastmod (URL → 日付。記事は更新日、一覧はその言語の一番新しい更新日。2026-10-26 Search Console の「クロール済み - インデックス未登録」の手当て) */
 const lastmod = new Map();
 const index = { ja: [], en: [] };
-/** 記事ごとのサムネ (OGP の絵のパス)。一覧のカードが使う */
-const thumbs = new Map();
-/** 一覧のカード (16:9 のサムネ・題 3 行・公開日)。data-tags は blog.js のタグの絞り込み用 (JS 無しでは全部出る) */
-function cards(lang, list) {
-  const l = L[lang];
-  return `<ul class="cards">${list.map((x) => `<li data-tags="${esc(x.meta.tags.join("|"))}"><a href="${l.prefix}/blog/${x.meta.slug}/"><img src="${esc(thumbs.get(`${lang}:${x.meta.slug}`) ?? "/web/og.png")}" alt="" width="1200" height="630" loading="lazy" decoding="async" /><span class="ct">${esc(x.meta.title)}</span><time datetime="${x.meta.date}">${x.meta.date}</time>${x.meta.draft ? ` <span class="draft">${l.draft}</span>` : ""}</a></li>`).join("")}</ul>`;
-}
-/** 一覧の上の札: 並べ替えは「新着」だけ (人気・急上昇は数字が無い)、右にタグで絞る札 (3 本以上の記事が付いたタグ、多い順に 8 つ。JS 無しでは下のタグごとの節へ飛ぶ) */
-function listHead(lang, list) {
-  const by = new Map();
-  for (const p of list) for (const t of p.meta.tags) by.set(t, (by.get(t) ?? 0) + 1);
-  const tags = [...by].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  return `<div class="lhead"><div class="sort"><span>${lang === "ja" ? "新着" : "Latest"}</span></div>${tags.length ? `<nav class="tagf" aria-label="tags"><a href="#" class="on" data-tagf="">${lang === "ja" ? "すべて" : "All"}</a>${tags.map(([t]) => `<a href="#tag-${encodeURIComponent(t)}" data-tagf="${esc(t)}">#${esc(t)}</a>`).join("")}</nav>` : ""}</div>`;
-}
 /** 人の記事の一覧の上の札 (P-09・P-24): 並べ替えは「新着」だけ、右にタグ 3 つの絞り込み (押すと u-list.js がそのタグのカードだけ出す) */
 function ugcHead(lang) {
   const l = L[lang];
@@ -279,7 +249,6 @@ for (const lang of ["ja", "en"]) {
     const m = p.meta;
     const path = `/blog/${m.slug}/`;
     const image = ogImageOf(p);
-    thumbs.set(`${lang}:${m.slug}`, image.replace(SITE, ""));
     const url = `${SITE}${l.prefix}${path}`;
     const cta = m.tree || m.craft ? `<p class="cta">${m.tree ? `<a href="${esc(m.tree)}">${l.tree}</a>` : ""}${m.craft ? `<a href="${esc(m.craft)}">${l.craft}</a>` : ""}</p>` : "";
     const others = mine.filter((x) => x.meta.slug !== m.slug && listed(x)).slice(0, 5);
@@ -312,14 +281,11 @@ ${others.length ? `<section class="more"><h2>${l.more}</h2><ul class="posts">${o
     index[lang].push({ slug: m.slug, title: m.title, date: m.date, href: `${l.prefix}${path}`, draft: m.draft, description: m.description, tags: m.tags, image: image.replace(SITE, "") });
   }
   const shown = mine.filter(listed);
-  const list = shown.length ? `${listHead(lang, shown)}${cards(lang, shown)}` : `<p>${l.none}</p>`;
   const ld = { "@context": "https://schema.org", "@type": "Blog", name: l.listTitle, url: `${SITE}${l.prefix}/blog/`, inLanguage: lang };
-  const head = POST ? `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>` : `<h1>${l.blog}</h1>`;
-  // P-09: blogPost の時の一覧は人の記事だけ (運営の記事のページ・サイトマップ・ほかの記事・右の列は残す、オーナー 12-06「ア」)。カードは u-list.js が list.json から描く
-  const body = POST
-    ? `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"${THUMB ? " data-thumb" : ""}><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script>${THUMB ? `<script defer src="/blog/u-thumb.js"></script>` : ""}<script defer src="/blog/u-list.js"></script>`
-    : `${head}\n<p>${l.listIntro}</p>\n${list}${tagSections(lang, shown)}`;
-  writeFileSync(resolve(dir, "index.html"), page(lang, { title: POST ? l.ugcTitle : l.listTitle, desc: POST ? l.ugcDesc : l.listDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body, wide: true }));
+  const head = `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>`;
+  // P-09: 一覧は人の記事だけ (運営の記事のページ・サイトマップ・ほかの記事・右の列は残す、オーナー 12-06「ア」)。カードは u-list.js が list.json から描く
+  const body = `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"${THUMB ? " data-thumb" : ""}><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script>${THUMB ? `<script defer src="/blog/u-thumb.js"></script>` : ""}<script defer src="/blog/u-list.js"></script>`;
+  writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.ugcTitle, desc: l.ugcDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body, wide: true }));
   urls.push(`${l.prefix}/blog/`);
   const newest = shown.filter((x) => !x.meta.draft).map((x) => x.meta.updated || x.meta.date).sort().at(-1);
   if (newest) lastmod.set(`${l.prefix}/blog/`, newest);
@@ -346,10 +312,10 @@ for (const p of faqs) {
   console.log(`${lang}: よくある質問 ${qs.length} 問 → ${l.prefix}/faq`);
 }
 // 投稿の決まりのページ (post.md P-60、元は src/data/blog/post-rules.<ja|en>.md・記事編集長): /blog/post-rules/。FAQ と同じ形の固定ページ、広告なし (P-50)、
-// 一覧・タグ・ほかの記事・サイトマップに出さない・今は noindex。スイッチ blogPost (開発版の作り) の時だけ作る
+// 一覧・タグ・ほかの記事・サイトマップに出さない・今は noindex
 const RULES = "post-rules";
 if (posts.some((p) => p.meta.slug === RULES)) throw new Error(`slug ${RULES} は記事にしない (投稿の決まりの固定ページ、post.md P-60)。頭の ready を外す`);
-if (POST) {
+{
   const rules = ["ja", "en"].map((lang) => { const f = resolve(SRC, `${RULES}.${lang}.md`); return existsSync(f) ? M.parseBlogFile(`${RULES}.${lang}.md`, readFileSync(f, "utf8")) : null; }).filter(Boolean);
   for (const p of rules) {
     const lang = p.meta.lang;
@@ -369,20 +335,21 @@ if (POST) {
 // クラフト台の右の列が読む (新しい順、日本語・英語)
 writeFileSync(resolve(OUT, "blog", "index.json"), JSON.stringify(index));
 cpSync(resolve(ROOT, "scripts/_blog-client.js"), resolve(OUT, "blog", "blog.js"));
-// 人の記事 (スイッチ blogPost): 読むページの紙面の CSS (運営の記事と同じ中身、web の Worker が <link> で読む ⑥-2)・一覧の JS (P-09)・読むページの「編集」の目印 (P-25)
-if (POST) {
-  writeFileSync(resolve(OUT, "blog", "u.css"), REACT ? `${CSS}\n${readFileSync(resolve(ROOT, "scripts/_blog-ugc-react.css"), "utf8")}` : CSS);
+// 人の記事: 読むページの紙面の CSS (運営の記事と同じ中身、web の Worker が <link> で読む ⑥-2)・一覧の JS (P-09)・読むページの「編集」の目印 (P-25)
+{
+  writeFileSync(resolve(OUT, "blog", "u.css"), `${CSS}\n${readFileSync(resolve(ROOT, "scripts/_blog-ugc-react.css"), "utf8")}`);
   cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
   cpSync(resolve(ROOT, "scripts/_blog-ugc-mine.js"), resolve(OUT, "blog", "u-mine.js"));
-  if (REACT) cpSync(resolve(ROOT, "scripts/_blog-ugc-react.js"), resolve(OUT, "blog", "u-react.js"));
+  cpSync(resolve(ROOT, "scripts/_blog-ugc-react.js"), resolve(OUT, "blog", "u-react.js"));
   if (THUMB) writeFileSync(resolve(OUT, "blog", "u-thumb.js"), thumbJs(ROOT));
 }
-if (CUR) {
+// 記事の中のカレンシー名に名前と動きの札 (P-26): /blog/cur.js・/blog/cur-{ja,en}.json。運営の記事は頭の <script>、人の記事は u-mine.js が読み込む
+{
   cpSync(resolve(ROOT, "scripts/_blog-cur.js"), resolve(OUT, "blog", "cur.js"));
   const cur = curData(ROOT, await curIcons(ROOT));
   for (const l of ["ja", "en"]) writeFileSync(resolve(OUT, "blog", `cur-${l}.json`), JSON.stringify(cur[l]));
   // 人の記事の読むページ (web の Worker が描く) には u-mine.js の後ろから読み込む (Worker を変えずに済む)
-  if (POST) writeFileSync(resolve(OUT, "blog", "u-mine.js"), `${readFileSync(resolve(OUT, "blog", "u-mine.js"), "utf8")}\n(function () { var s = document.createElement("script"); s.src = "/blog/cur.js"; s.defer = true; document.head.appendChild(s); })();\n`);
+  writeFileSync(resolve(OUT, "blog", "u-mine.js"), `${readFileSync(resolve(OUT, "blog", "u-mine.js"), "utf8")}\n(function () { var s = document.createElement("script"); s.src = "/blog/cur.js"; s.defer = true; document.head.appendChild(s); })();\n`);
 }
 cpSync(resolve(SRC, "chars"), resolve(OUT, "blog", "chars"), { recursive: true });
 if (existsSync(resolve(SRC, "img"))) cpSync(resolve(SRC, "img"), resolve(OUT, "blog", "img"), { recursive: true, filter: (f) => !f.endsWith(".gitkeep") });

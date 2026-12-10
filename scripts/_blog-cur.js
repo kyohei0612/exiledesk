@@ -1,5 +1,5 @@
 /*
- * cur.js — 記事の本文のカレンシー名に名前と動きの札を付ける (記事編集長、2026-12-06、post.md P-26・スイッチ blogCurHover)。
+ * cur.js — 記事の本文のカレンシー名に名前と動きの札を付ける (記事編集長、2026-12-06、post.md P-26)。
  * scripts/build-blog-pages.mjs が /blog/cur.js に写す。運営の記事 (<article>) と人の記事 (<article class="ugc">、/blog/u-mine.js が読み込む) の両方。
  * 中身 /blog/cur-<言語>.json は scripts/_blog-cur-data.mjs (ジンのデータ currency-hover-{ja,en}.json の名前と説明だけ)。
  * 名前は点線の下線と前に小さな絵 (相場の絵、オーナー 12-06 夜「アイコンも付けてくれ分かりづらい」)。マウスを乗せる・押す (スマホ)・Tab で札、外を押す・Esc で閉じる。本文は JS 無しでもそのまま読める。

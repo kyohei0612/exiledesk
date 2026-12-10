@@ -1,5 +1,5 @@
 <!--
-  PostPage.vue — 人が書く記事のページ ?page=post (post.md P-02、スイッチ blogPost)。一覧 (P-07) か書く画面 (P-04) を出す。
+  PostPage.vue — 人が書く記事のページ ?page=post (post.md P-02)。一覧 (P-07) か書く画面 (P-04) を出す。
   この端末にデイリーの名前が無ければ先に名前の窓 (P-03、PostNick。名前と控えはデイリーの物をそのまま)。窓を閉じたらブログの一覧へ戻す。
   Tiptap はこのページの塊にだけ入る (WebApp が開いた時に読む)
 -->

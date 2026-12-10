@@ -63,7 +63,7 @@
 | G-53 | 印 | .claude/hooks/exiledesk-guard.cjs:ownerSend・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:ui・.claude/hooks/owner-send.cjs:fs ほか 2 |
 | G-54 | 印 | .claude/hooks/exiledesk-guard.cjs:longOut・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:tp・.claude/hooks/exiledesk-habits.cjs:HEAD_MAX・.claude/hooks/long-output.cjs:fs ほか 2 |
 | G-55 | 印 | scripts/commit-index.cjs:fs・scripts/commit-index.cjs:checkIndex・scripts/commit-index.cjs:tidy |
-| G-56 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:addedFlags・.claude/hooks/exiledesk-guard.cjs:more・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:fa ほか 14 |
+| G-56 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:addedFlags・.claude/hooks/exiledesk-guard.cjs:more・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:fa ほか 15 |
 | G-57 | 印 | .claude/hooks/pull-after-push.cjs:(頭)・scripts/push-guard.mjs:(頭) |
 | G-58 | 印 | .claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/reading-check.cjs:fs |
 | G-59 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:rp・.claude/hooks/reply-check.cjs:fs・scripts/deploy-signal.mjs:(頭) |

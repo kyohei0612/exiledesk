@@ -1,4 +1,4 @@
-/* 人の記事のいいね・コメント欄の見た目 (post.md H、P-71〜P-75。デザイン部長)。build-blog-pages.mjs が /blog/u.css の後ろに足す (スイッチ postReact)。
+/* 人の記事のいいね・コメント欄の見た目 (post.md H、P-71〜P-75。デザイン部長)。build-blog-pages.mjs が /blog/u.css の後ろに足す。
    色は記事の白い紙面の決め (build-blog-pages.mjs の CSS の頭) の中: 線 --line・補足 --sub・地 --soft・いいねの色は図の系列の #c2507e・赤は注意の箱の #b8322d */
 .ugc-react [hidden],.ugc-comments [hidden]{display:none!important}
 .ugc-react{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:8px 0 0;padding:20px 0 0;border-top:1px solid var(--line);line-height:1.6}

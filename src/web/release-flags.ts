@@ -33,11 +33,11 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.886 (続き) 打てない道の当たり・塞ぐ MOD の残り / 消えで箱を分ける (clashHit、948541a6b)・棚で打てないエッセンス・合金を灰色 + 理由で残す (shelfFamWhy、bfaeec146)。オーナー 12-07「全修正で出していこうか」「だして」、ブラック 265
   "clashHit", "shelfFamWhy",
   // 0.1.885 記事のカレンシーのホバー P-26 (blogCurHover)・人の記事のいいね・コメント・シェア・閲覧数 P-70〜79 (postReact)・MOD 一覧の検索欄と当たりの色・お告げの覚え U-12r4・r5・e4 (modSearchBack・modSearchHit・modWinOmenKeep)・シミュの手の札まとめ・木の横軸・ツリー内検索・100 人の結果・断熱 (handBulk・treeCols・handFind・runKeep・eleStartFree)・手の窓の重さ (holdNoCount・outsByKind)・☑ の持ち越し・畳んだ兄弟 (keepHeldMark・mirrorSameKeep)・沼った場所の数え (swampSelf)。オーナー 12-06 夜「ア」・12-07「なら出して」「ア」、ブラック 264
-  "blogCurHover", "postReact", "modSearchBack", "modSearchHit", "modWinOmenKeep", "handBulk", "treeCols", "handFind", "runKeep", "eleStartFree", "holdNoCount", "outsByKind", "keepHeldMark", "mirrorSameKeep", "swampSelf",
+  "modSearchBack", "modSearchHit", "modWinOmenKeep", "handBulk", "treeCols", "handFind", "runKeep", "eleStartFree", "holdNoCount", "outsByKind", "keepHeldMark", "mirrorSameKeep", "swampSelf",
   // 0.1.883シミュの木の理想手の道を 1 本に (idealOne、1075b688b)・削減・抹消・消去で餌を確定で消す手を「狙いが消えた」にしない (sureGone、2d4d1c3da・4d9b33153)・フラックス・ルーンは打つ前の ☑ を持ち越し変わった先へ引き継ぐ (fixedCarry、4d9b33153・0f666789e・957a5fd7b)。オーナー 12-06「一旦ここまで修正したもの出そうか」、ブラック 264
   "idealOne", "sureGone", "fixedCarry",
   // 0.1.877 人が書く記事 ?page=post・ブログの一覧の「投稿」ボタン・みんなの記事の欄・/blog/u/*・/blog/post-rules/ (post.md、blogPost、dc0200ab7〜68d233a07)。オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」、ブラック 264
-  "blogPost",
+  // (blogPost・blogCurHover・postReact は 12-10 に道を片付けて名前を消した、G-56)
   // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263
   // (baseFresh・whittleShown・renewCover は 12-09 に道を片付けて名前を消した、G-56)
   // 0.1.872 MOD 一覧の窓のルーンの ON をソケットの数まで (カトラの陰鬱 + コルの狩り) U-12n (runeMulti、f90a9937b)。オーナー 12-04「ア」、ブラック 263

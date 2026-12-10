@@ -41,7 +41,7 @@ import { BLOG_ON, dailyPage, feedbackPage, recipesPage, routesOpen, treePage } f
 import { prefetchWhenIdle } from "./prefetch";
 import { initSiteSkin } from "../state/site-skin";
 const SideReads = defineAsyncComponent(() => import("./SideReads.vue")); // 右の列の読み物 (新しい記事 = 人の記事、/post/list.json、P-09b)
-const PostPage = defineAsyncComponent(() => import("../views/post/PostPage.vue")); // 人が書く記事のページ ?page=post (post.md、スイッチ blogPost。Tiptap はこの塊だけ)
+const PostPage = defineAsyncComponent(() => import("../views/post/PostPage.vue")); // 人が書く記事のページ ?page=post (post.md。Tiptap はこの塊だけ)
 const SkinsPage = defineAsyncComponent(() => import("../views/skins/SkinsPage.vue")); // コスメティック = PoE2 で使える PoE1 のスキンの一覧 (2026-10-25、開発版だけ。中身はスキン部長)
 const StageRoutesPage = defineAsyncComponent(() => import("../views/craft-stage/StageRoutesPage.vue"));
 const loadTree = () => import("../views/simulator/tree/SimTreePage.vue");

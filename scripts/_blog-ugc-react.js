@@ -1,5 +1,5 @@
 /**
- * u-react.js — 人の記事の読むページのいいねとコメント欄 (docs/spec/post.md H、P-71〜P-75)。build-blog-pages.mjs が /blog/u-react.js に写す (スイッチ postReact)。
+ * u-react.js — 人の記事の読むページのいいねとコメント欄 (docs/spec/post.md H、P-71〜P-75)。build-blog-pages.mjs が /blog/u-react.js に写す。
  * 読むページの HTML は web の Worker (server/web/blog-u.js) が描く。形はサーバー管理人の取り決め (共有ノート progress/react-api.md):
  *   [data-react] (data-id・data-api・data-lang) の中の [data-like] (hidden) と [data-likes] (JS 無しの数)、
  *   #comments の h2・ol.cmts > li.cmt[data-cid][data-author] (.cmeta・.cbody・ol.cmts.replies)・li.cmt.gone・.cnone・[data-comment-form]。

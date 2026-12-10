@@ -63,7 +63,7 @@ export const VG_SCENES = {
   Q: { owner: "simulator", ja: "シミュの木の手の窓 (A の木で最初の手の札を押す)", url: "/web.html#recipe={tree}", prep: "simHand", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeHandPage.vue", has: 'rec="tree-hand"' } },
   R: { owner: "simulator", ja: "完成形の設定 2 完成の MOD (A の木で上の流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: 'rec="tree-goal"' } },
   S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
-  // 人が書く記事のページ (post.md P-02・P-91、12-05 デザイン部長、スイッチ blogPost): 操作の画面なので広告の枠を置かない。名前が無い端末では名前の窓、ある端末では自分の記事の一覧
+  // 人が書く記事のページ (post.md P-02・P-91、12-05 デザイン部長): 操作の画面なので広告の枠を置かない。名前が無い端末では名前の窓、ある端末では自分の記事の一覧
   T: { owner: "design", ja: "人が書く記事のページ ?page=post (名前の窓か自分の記事の一覧)", url: "/web.html?page=post", prep: "plain", wait: "[data-post-nick], [data-post-list]", at: { file: "src/views/post/PostList.vue", has: "data-post-list" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;

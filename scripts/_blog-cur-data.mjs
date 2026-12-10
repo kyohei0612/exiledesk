@@ -1,5 +1,5 @@
 /**
- * _blog-cur-data.mjs — 記事の中のカレンシー名のホバーの中身 (記事編集長、2026-12-06、post.md P-26・スイッチ blogCurHover)。
+ * _blog-cur-data.mjs — 記事の中のカレンシー名のホバーの中身 (記事編集長、2026-12-06、post.md P-26)。
  * build-blog-pages.mjs が /blog/cur-ja.json・/blog/cur-en.json に書き出し、/blog/cur.js (scripts/_blog-cur.js) が記事の本文の名前を札にする。
  * 中身はジンのデータ src/i18n/currency-hover-{ja,en}.json (クライアント原本) の名前 n と説明 e だけ (頭で書かない。オーナー 12-01)。
  * 載せるのはクラフトの物 = 相場の表 src/services/htc/price-keys.json の currency・bones・omens と、エッセンス (辞書の鍵に essence)。

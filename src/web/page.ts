@@ -334,7 +334,7 @@ export const page = computed((): string => {
   if (treePage.value) return `page=sim-${treeStep.value}`;
   if (dailyPage.value) return dailyQuery(dailyPage.value);
   if (skinsPage.value) return "page=skins";
-  if (postPage.value) return postQuery(postPage.value); // 人が書く記事 (post-page.ts、スイッチ blogPost)
+  if (postPage.value) return postQuery(postPage.value); // 人が書く記事 (post-page.ts)
   if (routesOpen.value) return "page=routes";
   const id = topic.value?.id ?? course.value?.id;
   if (id) return `course=${id}`;

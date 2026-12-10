@@ -1,5 +1,5 @@
 /**
- * u-mine.js — 自分の記事に「編集」を出す (docs/spec/post.md P-25)。build-blog-pages.mjs が /blog/u-mine.js に写す (スイッチ blogPost)。
+ * u-mine.js — 自分の記事に「編集」を出す (docs/spec/post.md P-25)。build-blog-pages.mjs が /blog/u-mine.js に写す。
  * 一覧 (/blog/) のカードと読むページ (/blog/u/<id>/、server/web/blog-u.js) の [data-ugc-edit] (id は data-id か href の id=) の hidden を、自分の記事の時だけ外す。
  * 自分の物かは、この端末のデイリーの名前とコード (localStorage exiledesk.daily.v4 の nick) で live の POST /post/mine を 1 回呼び、返った id と合わせる。
  * 名前の無い端末は呼ばない。答えは 5 分だけ sessionStorage に置く (一覧と記事を行き来しても口を何度も呼ばない、Y-73)。ボタンは目印だけで、直せるかはサーバーが見る (P-30)
