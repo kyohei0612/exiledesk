@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 134 (印 116・口 18・表 0)。印のある行 121・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 135 (印 117・口 18・表 0)。印のある行 122・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -113,6 +113,7 @@
 | U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/styles/site-look.css:<style>・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:picked・src/views/simulator/tree/SimTreePage.vue:<template> ほか 1 |
 | U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 5 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
+| U-49d | 印 | scripts/check-og-card.mjs:(頭) |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |

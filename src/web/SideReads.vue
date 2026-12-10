@@ -18,7 +18,7 @@ onMounted(load);
 watch(lang, load);
 const listHref = computed(() => (lang.value === "en" ? "/en/blog/" : "/blog/"));
 
-const cover = (p: PostListItem): string => (typeof p.cover === "string" && /^\/blog\/u\/[A-Za-z0-9]+\/i\/\d+$/.test(p.cover) ? blogUrl(p.cover) : "/web/og.png");
+const cover = (p: PostListItem): string => (typeof p.cover === "string" && /^\/blog\/u\/[A-Za-z0-9]+\/i\/\d+$/.test(p.cover) ? blogUrl(p.cover) : "/web/og.png?v=2");
 const day = (ms: number): string => { const d = new Date(ms); return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10); };
 const tagOf = (p: PostListItem): string => (isPostTag(p.tag) ? `#${tagLabel(p.tag)}` : "");
 </script>

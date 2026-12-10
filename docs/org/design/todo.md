@@ -3,6 +3,7 @@
 済んだ節・引き継ぎは git の履歴 (10-29 の md の整理で消した): 2026-10-23-todo-archive.md・2026-10-24-todo-archive.md と notes/2026-10-26-design7-handover.md (決め: スマホは省略しない・タップで別のページへ飛ばさない、U-51)。10-23〜28 の記録は 11-10 の棚卸しで下の「閉じた物」に 1 行ずつ (全文は git の履歴)。
 
 ## やる事
+- **URL のカード (OGP) を案 C「光の柱」に — 本番待ち** (12-10、オーナー「C案」): public/web/og.png を差し替え (真ん中の正方形に印と EXILEDESK、左右は棚のカレンシー・お告げの絵、減色すると紫・青が灰に落ちるので減色なし 555KB)・web.html の og:description と twitter:description を短く・og:image と SideReads.vue の予備の絵を `?v=2`。og.png を指すブログの台本 (記事部)・server/web (分析) は同じ置き場なので絵はそのまま替わる (URL の ?v= は持ち主に任せる)。出した後に X・Discord に貼って確かめる。案と見本の作り = side-session-notes の design-og/ (make.mjs)、良い所の紙 notes/2026-12-10-solvedexile-look.md
 - **MOD の特殊な出どころに絵と色 (U-12p、スイッチ modSource) — 本番待ち** (12-01、オーナー「おｋ」): 済み = 目次の札と区切りの見出しのアイコン (冒涜・創生の樹など・異界・エッセンス / デリリウム・ルーン 6 つ、`public/ui-art/mod-src/`、冒涜・創生の樹・エッセンス・異界はオーナーの絵 `orig/`)・見出しを大きく・枠と余白・エッセンス `#38b4f2`・創生の樹 `#e09cff`・札と行の色を同じ変数から (5eb463c92・95f93b5b6)。pending-release.md に行あり、「出して」の後に RELEASED へ。足さなかった物 (オーナーの答え): PC の区切りの開け閉めの丸・行の中の「⚗ エッセンス名」の札の色・シミュの狙いの窓 (TreeModPick) の「エッセンス」札の色。見出しの上が目次に隠れる件は直さない。一覧の紙 docs/org/design/notes/2026-12-01-mod-source-icons.md
 - **poe2db の系統名の表をジンへ移す (見張りで置けなかった)** (12-01 ブラック): 今は src/components/for-share/mod-list/family-names.json (ec75ef121)。ジン部長へ回す時は family-names.ts の読み込み 1 行を付け替える。記録 notes/2026-12-01-mod-family-hover.md
 - ~~**MOD 系統のホバーのスナップ (U-12o)**~~ 済み 12-01: エミュ・シミュは画面で title を読んだ (f76ec749c)。ホバーの文はブラウザの物でスナップに写らない。デイリーは読み込み中で開かずコードだけ
