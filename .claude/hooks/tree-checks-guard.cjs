@@ -74,7 +74,8 @@ function fullCopyWhy(cmd, input) {
 }
 
 function why(tool, ti, input, deps = {}) {
-  if (tool === "Bash" || tool === "PowerShell") return fullCopyWhy(String(ti.command || ""), input);
+  // G-67 (全写し) は 12-10 B2 から git の commit-msg (scripts/commit-index.cjs) が index で見る。Bash の commit の字では見ない
+  if (tool === "Bash" || tool === "PowerShell") return "";
   const send = tool === "SendMessage" ? { to: String(ti.to || ""), msg: String(ti.message || "") }
     : tool === "mcp__ccd_session_mgmt__send_message" ? { to: String(ti.session_id || ""), msg: String(ti.message || "") } : null;
   if (!send || !/済/.test(send.msg)) return "";

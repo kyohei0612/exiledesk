@@ -24,8 +24,9 @@ const REPO = path.resolve(__dirname, "../..").replace(/\\/g, "/");
 const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 // 係がサーバーを立ててよい印 (G-60、ブラックが 1 行 1 つ題の中の名前を書き、済んだら消す)
 const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
-// 11-22 (再レビュー 2): フックが呼ぶ台本と控え・持ち物の表・作業場ごとの登録 (settings.local.json) も同じ印で守る
-const HOOK_FILE = /(^|\/)(\.claude\/(hooks\/[^/]+|settings(\.local)?\.json)|scripts\/(check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.mjs|check-golden\.drift\.json|check-engine-entry\.mjs|check-engine-entry\.baseline\.json|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.mjs|check-sim-rows\.baseline\.json|sim-rule-map\.mjs|sim-rule-map\.baseline\.json|rule-map\.mjs|rule-map\/[^/]+\.baseline\.json|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|tut-rule-table\.mjs|engine-num-table\.mjs|_marks\.mjs|_d1-shim\.mjs|post-ai-review\.mjs|tree-shown-guard\.mjs|tree-count-baseline\.json|post-num-table\.mjs|precommit-guard\.mjs|tree-checks\.mjs|full-copy-guard\.mjs)|data-cache\/tree-checks-ok\.json|server\/live\/scripts\/gates-table\.mjs|docs\/org\/owners\.txt|\.githooks\/[^/]+)$/;
+// commit の見張りの本体 (12-10 B2): git の commit-msg が index で回す scripts/commit-index.cjs。ここは守るファイルの式 (G-48)・golden (出しの時)・エンジンの範囲 (G-51) を借りる
+//   (読むのは使う時だけ = 毎回の起動を重くしない)
+const ci = () => require(path.join(REPO, "scripts", "commit-index.cjs"));
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
 const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|(?<![\w-])rule-map(\.mjs|[\\/]+[^\\/\s]+\.baseline\.json)|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|gates-table\.mjs|tut-rule-table\.mjs|engine-num-table\.mjs|_marks\.mjs|_d1-shim\.mjs|post-ai-review\.mjs|tree-shown-guard\.mjs|tree-count-baseline\.json|owners\.txt|post-num-table\.mjs|precommit-guard\.mjs|tree-checks(\.mjs|-ok\.json|-guard)|full-copy-guard\.mjs|\.githooks[\\/]/i;
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
@@ -110,73 +111,6 @@ function foreignFiles(input, files) {
   } catch { return null; }
 }
 const foreignWhy = (r) => `持ち場 (G-41、Y-04): 「${r.title}」は ${r.bad.slice(0, 3).map(([o, f]) => `${f} (${o})`).join("・")} を触らない。持ち主の部へ頼むか、ブラックへ`;
-
-// エンジンの見張り (G-40): commit するファイルに控えからの増えがあれば返す (ほかの部の書きかけの増えは見ない)
-// root = commit する作業ツリー (git -C の先。worktree の commit はその worktree の台本と控えで数える、11-07 ブラック 57)
-function engineGrowth(files, root = REPO) {
-  try {
-    const dir = fs.existsSync(path.join(root, "scripts/check-engine-entry.mjs")) ? root : REPO;
-    let out = "";
-    try {
-      out = require("child_process").execFileSync("node", ["scripts/check-engine-entry.mjs"], { cwd: dir, encoding: "utf8", windowsHide: true, timeout: 15000 });
-    } catch (e) { out = String(e.stdout || ""); }
-    const pre = dir.replace(/\\/g, "/").replace(/[.*+?^${}()|[\]]/g, "\\$&");
-    const rel = files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), ""));
-    return out.split(/\r?\n/).filter((l) => /^増えた:/.test(l) && rel.some((f) => l.includes(f)));
-  } catch { return []; }
-}
-
-// エンジンの控え (G-42、オーナー 11-03「フックしといてくれ」): エンジンを含む commit の時だけ golden を回し (約 25 秒)、新しく増えた落ちを返す。
-// 控え (tests/golden/currency-golden.json) を取り直す commit は、文に「設計図どおり」(何の決まりどおりに変わったか) が要る
-// dir = commit する作業ツリー (git -C の先か cwd)。台本が無ければ「回らなかった」で止める (黙って通さない)
-// エンジンのコード (G-35・G-42・G-51 の範囲): 持ち物の表 docs/org/owners.txt で「ジン」の src (craft-stage・htc・mods・items・vendor/poe2htc・sim-engine・emu-engine)
-// と src/services/craft-stage/ の全部 (境目の共通の物も)。表は root の scripts/owner-of.mjs で引き、引けない時は止める (ownersWhy)
-// srcOwners = src のファイルの持ち主の組 [[部, ファイル]…]。引けない時は null
-const srcRel = (files, root) => {
-  const pre = String(root).replace(/\\/g, "/").replace(/[.*+?^${}()|[\]]/g, "\\$&");
-  return [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^src\//.test(f));
-};
-const ownerCache = new Map();
-function srcOwners(files, root = REPO) {
-  const rel = srcRel(files, root);
-  if (!rel.length) return [];
-  const key = root + "\n" + rel.join("\n");
-  if (ownerCache.has(key)) return ownerCache.get(key);
-  const dir = fs.existsSync(path.join(root, "scripts/owner-of.mjs")) ? root : REPO;
-  let res = null;
-  try {
-    const out = require("child_process").execFileSync("node", ["scripts/owner-of.mjs", ...rel], { cwd: dir, encoding: "utf8", windowsHide: true, timeout: 8000 });
-    res = out.split(/\r?\n/).map((l) => l.split("\t")).filter(([o, f]) => o && f);
-  } catch { res = null; }
-  ownerCache.set(key, res);
-  return res;
-}
-// 持ち物の表が引けない時は、src の入った commit を止める (11-22、再レビュー 2 = 黙って craft-stage だけに戻っていた)
-const ownersWhy = "持ち物の表 (docs/org/owners.txt) を scripts/owner-of.mjs で引けなかった (8 秒を超えた・台本が落ちた)。エンジンの範囲 (G-42) と設計図が先 (G-35) を見られないので止めた。もう一度か、ブラックへ";
-function engineFiles(files, root = REPO) {
-  const rel = srcRel(files, root);
-  const stage = rel.filter((f) => /^src\/services\/craft-stage\//.test(f));
-  if (!rel.length) return [];
-  const own = srcOwners(files, root);
-  if (!own) return null;
-  return [...new Set([...stage, ...own.filter(([o]) => o === "ジン").map(([, f]) => f)])];
-}
-// 設計図が先 (G-35) の範囲: 設計図の紙のある部の src (owners.txt のジン・エミュ・シミュ・チュートリアル・デイリー・デザイン、11-22 に daily・tutorial・web・state も入れた)
-const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン"]);
-
-function goldenBreaks(cmd, dir, files, engine = []) {
-  if (!engine.length && !files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden)/.test(f))) return [];
-  if (files.some((f) => /(^|\/)tests\/golden\/currency-golden\.json$/.test(f)) && !/設計図どおり/.test(cmd))
-    return ["控えを取り直す commit は、文に「設計図どおり」と、どの番号 (E-xx) のとおりに結果が変わったかを書く"];
-  if (!fs.existsSync(path.join(dir, "scripts/check-golden.mjs"))) return [`golden が回らなかった (${dir} に scripts/check-golden.mjs が無い)`];
-  try {
-    require("child_process").execFileSync("node", ["scripts/check-golden.mjs"], { cwd: dir, encoding: "utf8", windowsHide: true, timeout: 170000 });
-    return [];
-  } catch (e) {
-    const out = String(e.stdout || "").split(/\r?\n/).filter(Boolean);
-    return out.length ? [...out, "結果を変えたのがわざとなら設計図を直して GOLDEN_WRITE=1 で取り直す (scripts/check-golden.mjs の頭)"] : [`golden が回らなかった (${String(e.message).slice(0, 80)})`];
-  }
-}
 
 // 出しの見張り (G-38・G-44・G-42) の判定。コマンドを区切り (; & | 改行) ごとに見て、1 つでも当たれば出し:
 // prod = 本番の出し (deploy:web・bump-version.mjs) / web = deploy:web /
@@ -343,128 +277,35 @@ process.stdin.on("end", () => {
     { const ab = require(path.join(__dirname, "admin-guard.cjs")).adminBlock(ecmd); if (ab) block(ab); } // Y-114 AI は管理画面の書く口を叩かない (12-06)
     // Y-96 本番の D1・KV の書き換え (d1 execute --remote の SELECT 以外・--file・kv put / delete) は印 d1。日課は台本の中 (scripts/_marks.mjs) で通る
     { const d1 = marks.d1Block(ecmd, input.cwd); if (d1) block(d1); }
-    // --amend も同じに見る (11-07 オーナー OK = S3)。amend は元の commit (HEAD) のファイルと文も合わせて見る
+    // commit の時 (12-10 B2): 地図・表・G-35・40・42・46 ①〜⑤・48・55・67 は git の commit-msg (scripts/precommit-guard.mjs → commit-index.cjs) が
+    //    git が本当に入れる中身 (index) と文で見る。ここ (コマンドの字) に残すのは、セッションの題が要る G-41 と、止めない知らせ G-56・G-51 だけ
     if (gitRe(String.raw`commit\b`).test(ecmd)) {
       const files = new Set();
       const base = input.cwd || process.cwd();
       const pre = (ecmd.match(gitRe(String.raw`commit\b`)) || [""])[0];
       const cdir = (pre.match(/\s-C\s+("[^"]+"|'[^']+'|\S+)/) || [])[1];
-      const root = cdir ? path.resolve(base, winPath(cdir)) : base;
-      // 場所を読めない commit (中身の分からない変数・$(…)) は、見張りが全部素通りになるので止める
-      if (cdir && (/\$/.test(cdir) || !fs.existsSync(root)))
-        block(`commit の場所を見張りが読めない (${cdir})。git -C には絶対パスか、同じコマンドの中で決めた変数 (R=…; git -C $R) を使う (G-35・G-40〜42 が効かなくなる)`);
-      // git の外 (台本の置き場など) では git の文句を止めの理由に混ぜない
+      const root = cdir && !/\$/.test(cdir) ? path.resolve(base, winPath(cdir)) : base;
       const git = (args) => { try { return require("child_process").execSync(`git ${args}`, { cwd: root, encoding: "utf8", windowsHide: true, timeout: 5000, stdio: ["ignore", "pipe", "ignore"] }); } catch { return ""; } };
       git("diff --cached --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
-      // commit -a / --all は作業中の追われているファイルが全部入る (設計図の見張り・案 B も同じ物を見る)
       const all = /\bcommit\b[^;&|\n]*\s(?:-[b-zA-Z]*a[a-zA-Z]*|--all)\b/.test(ecmd.replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, ""));
       if (all) git("diff HEAD --name-only").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
       const amend = /--amend\b/.test(ecmd);
-      let msg = ecmd;
-      if (amend) {
-        git("diff-tree --no-commit-id --name-only -r HEAD").split(/\r?\n/).filter(Boolean).forEach((f) => files.add(f));
-        msg += "\n" + git("log -1 --format=%B");
-      }
-      // 同じコマンドの git add / commit -- で入れるファイル (まだ index に無いので、設計図の見張りはその紙だけ作業中の物を読む)
       const pending = [];
       for (const m of ecmd.matchAll(gitRe(String.raw`add\s+([^;&|\n]+)`, "g")))
         m[1].split(/\s+/).filter((a) => a && !a.startsWith("-")).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
-      // commit の後の最後の「 -- 」からパス (後ろに ; echo などが続いても、文に ; があっても拾う)
-      const after = ecmd.slice(ecmd.search(gitRe(String.raw`commit\b`)));
-      const dd = after.lastIndexOf(" -- ");
-      if (dd >= 0) after.slice(dd + 4).split(/[;&|\n]/)[0].split(/\s+/).filter(Boolean).forEach((f) => { files.add(winPath(f)); pending.push(winPath(f)); });
       const list = [...files].map((f) => f.replace(/\\/g, "/"));
-      if (list.some((f) => HOOK_FILE.test(f)) && !marks.ok("hooks")) block(hooksWhy());
-      // フックを変える時は README ⑥ の表を同じ時に直す (⑥ の頭、11-22 から見張る)。決まりの変わらない直しは文にその G 番号を書けば通す
-      if (list.some((f) => /(^|\/)\.claude\/hooks\/[^/]+\.cjs$/.test(f)) && !list.some((f) => /(^|\/)docs\/spec\/README\.md$/.test(f)) && !/\bG-\d{2}[a-z]?\b/.test(msg))
-        block("フック (.claude/hooks/) を変える commit は、同じ commit で設計図 README ⑥ の表を直す (⑥ の頭)。決まりの変わらない直しなら commit の文にその番号 (G-38 など) を書く");
       const foreign = foreignFiles(input, list);
       if (foreign) block(foreignWhy(foreign));
-      const growth = engineGrowth(list, root);
-      if (growth.length) block(`エンジンの見張り (G-40): ${growth.slice(0, 3).join(" / ")}。エミュ⇄シミュは直に繋がず、エンジンの中身は関数を呼ぶ`);
-      const engine = engineFiles(list, root);
-      if (engine === null) block(ownersWhy);
-      const golden = goldenBreaks(msg, root, list, engine);
-      if (golden.length) block(`エンジンの控え golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
-      // 古いスイッチ (G-56、オーナー 11-23「これは必要だよね開発に」)。今ある古い道の片付けが済むまでは止めず知らせるだけ (オーナー 11-23「おすすめでおk」)
+      // 古いスイッチ (G-56)。止めず知らせるだけ
       const fa = more.flagAgeBreaks(root, list, { all, amend, pending });
       if (fa.length) notes.push(`古いスイッチ (G-56): ${fa.slice(0, 3).join(" / ")}`);
-      const owned = (srcOwners(list, root) || []).filter(([o]) => SPEC_DEPTS.has(o)).map(([, f]) => f);
-      const code = [...new Set([...engine, ...owned])];
-      // 経緯の紙 (docs/spec/history/) だけでは設計図を直した事にしない (11-22、再レビュー 2)
-      const spec = list.some((f) => /docs\/spec\/(?!history\/)/.test(f));
-      const num = fixonly.numRe().test(msg);
-      if (code.length && !spec && !num)
-        block(`設計図が先 (G-20): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る。設計図に無い事なら先に設計図に書く`);
-      // 足すのでなく直す (案 B、G-29 ③ と同じねらい・オーナー 11-23): 直し (fix) の commit で新しい部品・スイッチを足すだけで古い道を消していなければ、一言を求める
-      //    文が読めない (-F - に流したなど) 時は、fix の字がコマンドにあって足すだけなら、読める書き方を求める
-      const ct = fixonly.commitText(ecmd, root);
-      const text = ct.text || (amend && !ct.unreadable ? git("log -1 --format=%B") : "");
-      if ((fixonly.isFix(text) && !fixonly.FIX_WORD.test(text)) || (ct.unreadable && /\b(?:hot)?fix\b/i.test(ecmd))) {
-        const added = fixonly.fixGaps(root, { pending, all, amend });
-        if (added.length) block(ct.unreadable ? fixonly.unreadWhy : fixonly.fixWhy(added));
-      }
-      // 枝の突き合わせを回す知らせ (G-51、オーナー 11-12「新しい挙動や追加の際だろうなそれやる時。」「ア」): エンジンの挙動か木の分け方の commit で、
-      //    このセッションに scripts/sim-watch/branch を回した跡が無ければ 1 行知らせる (止めない)
+      // 枝の突き合わせを回す知らせ (G-51): エンジンの挙動か木の分け方の commit で、このセッションに sim-watch/branch を回した跡が無ければ 1 行
+      const engine = ci().engineFiles(list, root) || [];
       if (engine.length || list.some((f) => /src\/services\/simulator\/tree\/tree-(outcome|model|shape|hands)\.ts$/.test(f))) {
         let ran = false;
         try { ran = fs.readFileSync(String(input.transcript_path || ""), "utf8").includes("sim-watch/branch/vitest.config"); } catch { ran = false; }
         if (!ran) notes.push("エンジンの挙動か木の分け方を変えた: 枝の突き合わせを変えた手で回す (S-210、KEY=<変えた手> … scripts/sim-watch/branch/README.md)。回さないなら訳を報告に 1 行");
       }
-      // 設計図の散らばり (G-46 ① 番号と状態の食い違い・② 経緯の書き足し、オーナー 11-11「散らばらないようにフックしっかり効かせてくれ」):
-      //    設計図の入った commit は、その作業場の scripts/check-spec-tidy.mjs を回し、増えた分に落ちがあれば止める (台本の無い古い作業場は見ない)
-      const tidy = path.join(root, "scripts", "check-spec-tidy.mjs");
-      const maps = list.some((f) => /(^|\/)(CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
-      if ((list.some((f) => /docs\/spec\//.test(f)) || maps) && fs.existsSync(tidy)) {
-        // commit する中身 (index) を見る。commit -a / --all は作業中のファイルを見る。
-        //    commit の文も渡す (案 A = 台本の N: 新しい番号の「置き換え: / 新規:」、直しで足すだけ)
-        const wtSpec = pending.map((f) => f.replace(/\\/g, "/")).filter((f) => /(^|\/)(docs\/spec\/[^/]+\.md|CLAUDE\.md|docs\/ARCHITECTURE\.md|\.claude\/hooks\/[^/]+\.cjs)$/.test(f));
-        // --amend は作り直す commit 全体を見る (比べ元を HEAD~1 に。案 B の fixGaps と同じ)
-        const targs = [tidy, "--root", root, ...(amend ? ["--base", "HEAD~1"] : []), ...(all ? [] : ["--index", ...(wtSpec.length ? ["--worktree", wtSpec.join(",")] : [])])];
-        const r = require("child_process").spawnSync(process.execPath, targs, { encoding: "utf8", windowsHide: true, timeout: 20000, env: { ...process.env, SPEC_TIDY_MSG: text || msg } });
-        // 止める行と、止めない知らせ (G-46 ④ の後半) を分ける
-        const all2 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
-        const lines = all2.filter((l) => !/^\[知らせ/.test(l));
-        // 台本が落ちた・時間切れ・立ち上がらない (0 と 1 以外) は黙って通さず止める (11-22、再レビュー 2)
-        //    (落ちた時の node も 1 を返すので、1 なのに理由の行が無い時も落ちと見る)
-        if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !lines.length))
-          block(`設計図の見張り (G-46) が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`);
-        if (r.status === 1 && lines.length)
-          block(`設計図の散らばり (G-29・G-46): ${lines.slice(0, 4).join(" / ")}`);
-        // 写しの知らせ (G-46 ④ の後半、止めない) を届ける
-        const tips = all2.filter((l) => /^\[知らせ/.test(l));
-        if (tips.length) notes.push(`設計図の知らせ ${tips.length} 件 (G-46 ④、止めない): ${tips.slice(0, 2).join(" / ")}`);
-      }
-      // 札の表の見張り (段 1、12-03 夜オーナー「機械的に管理しようルールを全て」): 表・札のファイル・紙 box・スイッチの表の入った commit で scripts/check-sim-rows.mjs を回す
-      //    (SR-8 紙 B 節 = 表から作った物・SR-9 札を直に作る所の増え・ask のマスのスイッチを本番に入れた、で止める。表の外の印の数・SR-12 は知らせ)
-      const rowsJs = path.join(root, "scripts", "check-sim-rows.mjs");
-      if (list.some((f) => /(src\/services\/simulator\/tree\/(tree-row-table|tree-box-table|tree-box-kind|tree-model|tree-done-rule|tree-judge-link)\.ts|src\/views\/simulator\/tree\/(tree-row-tags|tree-gone-tags|tree-gone-named|box-card|tree-whittle-marks|tree-way-mods|use-goal-shown|tree-names)\.ts|src\/views\/simulator\/tree\/TreeBox\.vue|docs\/spec\/sim-rules-(box|view|end|hand-table)\.md|src\/web\/release-flags\.ts|scripts\/sim-(row|box)-table\.mjs)$/.test(f)) && fs.existsSync(rowsJs)) {
-        const r = require("child_process").spawnSync(process.execPath, [rowsJs, "--root", root], { encoding: "utf8", windowsHide: true, timeout: 20000 });
-        const all3 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
-        const stops = all3.filter((l) => /^\[札の表\]/.test(l));
-        if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !stops.length)) block(`札の表の見張り (check-sim-rows) が回らなかった (終わりの値 ${r.status}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})`);
-        if (r.status === 1 && stops.length) block(`札・箱の表 (sim-rules-box B / view H・tree-row-table / tree-box-table): ${stops.slice(0, 3).join(" / ")}`);
-        const tips = all3.filter((l) => /^\[知らせ/.test(l));
-        if (tips.length) notes.push(`札の表の知らせ (止めない): ${tips.join(" / ")}`);
-      }
-      // 紙の行 ⇄ コードの地図の見張り (段 2、12-03 夜オーナー「機械的に管理しようルールを全て」・「任せる」): コードか話の紙の入った commit で scripts/sim-rule-map.mjs --check を回す
-      //    (SR-10 コメントに古い S-xx・紙に無い行の名前を足した = commit に入るファイルだけ、SR-11 紙に足した行にコードの印が無い、で止める。紙だけ・コードだけの数は知らせ)
-      const mapJs = path.join(root, "scripts", "sim-rule-map.mjs");
-      const mapFiles = list.filter((f) => /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/.test(f) || /docs\/spec\/sim-rules-[^/]+\.md$/.test(f));
-      if (mapFiles.length && fs.existsSync(mapJs)) {
-        const r = require("child_process").spawnSync(process.execPath, [mapJs, "--root", root, "--check", "--files", mapFiles.join(",")], { encoding: "utf8", windowsHide: true, timeout: 20000 });
-        const all4 = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean);
-        const stops = all4.filter((l) => /^\[地図\]/.test(l));
-        if ((r.status !== 0 && r.status !== 1) || (r.status === 1 && !stops.length)) block(`地図の見張り (sim-rule-map) が回らなかった (終わりの値 ${r.status}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})`);
-        if (r.status === 1 && stops.length) block(`紙の行 ⇄ コードの地図 (sim-map): ${stops.slice(0, 3).join(" / ")}`);
-        const tips = all4.filter((l) => /^\[知らせ/.test(l));
-        if (tips.length) notes.push(`地図の知らせ (止めない): ${tips.join(" / ")}`);
-      }
-      // 決まりの機械管理 (段 2〜4、12-04 オーナー「一気通貫で」): 6 紙の地図 (scripts/rule-map.mjs --check、コードか紙の入った commit) と
-      //    表の台本 6 本 (表か紙の入った commit) を回す。止めの行の頭で拾い、回らなかった時も止める。中身は部品 commit-more.cjs の ruleGuards
-      const rg = more.ruleGuards(root, list);
-      if (rg.stops.length) block(`決まりの地図と表 (G-46): ${rg.stops.slice(0, 4).join(" / ")}`);
-      notes.push(...rg.notes);
     }
 
     // 出しの見張り (G-38・44・42) は、heredoc の中身と -m の文を除いたコマンドで見る (commit の文に「deploy:web」と書いただけで止めない、11-07)
@@ -489,14 +330,14 @@ process.stdin.on("end", () => {
     // cherry-pick・merge で入ったエンジンの直しは commit の見張りを通らないので、ここで捕まえる
     if (rel.web) {
       const ddir = winPath((bare.match(/(?:--dir|-C)\s+("[^"]+"|'[^']+'|\S+)/) || [])[1] || "") || input.cwd || process.cwd();
-      const golden = goldenBreaks("", path.resolve(ddir), ["src/services/craft-stage/"]);
+      const golden = ci().goldenBreaks("", path.resolve(ddir), ["src/services/craft-stage/"]);
       if (golden.length) block(`出す前の golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
     }
   }
 
   if (tool === "Edit" || tool === "Write" || tool === "MultiEdit") {
     const fp = String(ti.file_path || "").replace(/\\/g, "/");
-    if (new RegExp(`^${REPO}/`, "i").test(fp) && HOOK_FILE.test(fp) && !marks.ok("hooks")) block(hooksWhy());
+    if (new RegExp(`^${REPO}/`, "i").test(fp) && ci().HOOK_FILE.test(fp) && !marks.ok("hooks")) block(hooksWhy());
     const foreign = new RegExp(`^${REPO}/`, "i").test(fp) ? foreignFiles(input, [fp]) : null;
     if (foreign) block(foreignWhy(foreign));
     if (/src\/web\/release-flags\.ts$/.test(fp)) {
