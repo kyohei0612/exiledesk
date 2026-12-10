@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 監査 D47 の直し (12-12 の出しで一緒に)。裏方: server/web と server/live を出す。**live を出した後に本番 D1 `ninja_ctl` の `stop` を '0' に (12-10 は stop=1・home_stop の行は無い)。日曜 12-13 16:05 より前** (Y-53・#33) | 33df526f4〜4271b6f2d | スマホの「PC 版を表示して挑戦」が効くようになりました。初心者コースのシェアのカードに札を付けました。運営が消した記事が自分の一覧に訳つきで出ます。記事の投稿の決まりを今の動きに直しました。 | The phone button to play in PC view now works. Beginner share cards show a label. Articles removed by us now appear in your list with the reason. Article posting rules were updated. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
