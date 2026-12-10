@@ -34,7 +34,7 @@ function flagAgeBreaks(root, list, opts) {
 //   どれも止めの行の頭で拾い、終わりの値が 0・1 以外か、1 なのに止めの行が無い時 (台本が落ちた) も止める。[知らせ で始まる行は止めない
 const CODE = /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js|css)$|^(vite|vitest)(\.[\w-]+)?\.config\.(ts|mjs|js)$|^\.claude\/hooks\/[^/]+\.cjs$/;
 // [紙, 行の名前の頭] (当て紙 rules-spread-*-guard.md、12-04 の各部長)
-const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]]; // tutorial は 12-05 ブラック 264 (地図はあるのに commit で回っていなかった、オーナー「ならあで」)
+const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"], ["audit", "AU"]]; // tutorial は 12-05 ブラック 264 (地図はあるのに commit で回っていなかった、オーナー「ならあで」)
 // [台本, 止めの行の頭, 名前, 回す時 = commit に入るファイル (台本そのものも入れる)]
 const TABLES = [
   ["scripts/daily-rules-table.mjs", "[表 daily]", "デイリーの表", /(^|\/)(docs\/spec\/daily\.md|src\/views\/daily\/daily-rules-table\.ts|scripts\/daily-rules-table\.mjs)$/],
