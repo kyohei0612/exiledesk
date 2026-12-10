@@ -1,0 +1,95 @@
+/* ============================================================
+ * 夜の鍛冶場のページの形 (U-49、12-10 デザイン部長)。site-look.css (一番上の帯・題の銘板・卓・カードの台・入口の箱・小見出し) を、
+ * 印 <html data-look="forge"> の画面だけ面と線へ。並びの決め (題を出す所・戻るの置き場) は site-look.css のまま。
+ * ============================================================ */
+
+/* ---- 地: 黒茶 + 上の橙のにじみ・右下の薄い紫 (U-48 の 1) ---- */
+:root:root[data-look="forge"] body {
+  background:
+    radial-gradient(1000px 520px at 50% -12%, var(--exile-forge-glow-top), transparent 62%),
+    radial-gradient(800px 600px at 100% 100%, var(--exile-forge-glow-low), transparent 60%),
+    var(--exile-color-bg-canvas);
+  background-attachment: fixed;
+  color: var(--exile-color-text-primary);
+}
+
+/* ---- 一番上の帯: 地の透けとすりガラス・下に線 1 本 (石の帯の絵は外す) ---- */
+:root:root[data-look="forge"] header[data-rec-part="header"] {
+  background: color-mix(in srgb, var(--exile-color-bg-canvas) 82%, transparent);
+  backdrop-filter: var(--exile-forge-blur);
+  border-bottom: 1px solid var(--exile-color-border-subtle);
+}
+:root:root[data-look="forge"] header[data-rec-part="header"]::before { display: none; }
+
+/* ---- 題: 銘板の絵を外し、明朝の字だけの見出し ---- */
+:root:root[data-look="forge"] h1.g-tabbar.g-brush { min-height: 48px !important; margin-top: 8px; }
+:root:root[data-look="forge"] h1.g-tabbar.g-brush > .g-plate {
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  color: var(--exile-color-text-primary);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: var(--exile-head-tracking);
+  text-shadow: none;
+}
+:root:root[data-look="forge"] :is(.g-plate, .g-plate-long) { background: none; filter: none; -webkit-text-stroke: 0; }
+
+/* ---- 卓: 面 1 段の 1 枚の卓 (線 1 本・丸み 14px)。中の .g-panel は枠と地を外し並びは動かさない ---- */
+:root:root[data-look="forge"] [data-stage-table] {
+  padding: 12px;
+  border: 1px solid var(--exile-color-border-subtle);
+  border-image: none;
+  border-radius: var(--exile-radius-lg);
+  background: linear-gradient(180deg, var(--exile-forge-sheen), transparent 30%), var(--exile-color-bg-solid);
+  box-shadow: 0 1px 0 rgba(255, 240, 220, 0.06) inset, 0 18px 40px var(--exile-forge-shade);
+}
+:root:root[data-look="forge"] [data-stage-table] .g-panel:not([role="dialog"], [role="dialog"] .g-panel, [data-craft-top]) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+/* 工程と下の MOD 一覧の上の区切りは線 1 本 (仕切りの絵の代わり) */
+:root:root[data-look="forge"] [data-stage-table] :is([data-rec-part="history"], section[data-mod-list]).g-panel {
+  background: none;
+  border-top-color: var(--exile-color-border-subtle);
+  border-radius: 0;
+}
+/* ベースの行は自分の面を持つ */
+:root:root[data-look="forge"] [data-stage-table] .g-panel[data-craft-top] { background: var(--exile-color-bg-elevated); box-shadow: none; }
+@media (max-width: 1279px) {
+  :root:root[data-look="forge"] [data-stage-table] { padding: 6px; }
+  /* スマホの形はすりガラスを全部切る (U-48 の 1、重い) */
+  :root:root[data-look="forge"] header[data-rec-part="header"] { backdrop-filter: none; background: var(--exile-color-bg-canvas); }
+}
+
+/* ---- カードの台: 一段濃い地のくぼみ ---- */
+:root:root[data-look="forge"] [data-stage-well] {
+  border-radius: var(--exile-radius-lg);
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 0 0 1px var(--exile-color-border-subtle), inset 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- 入口の説明の箱・小見出し ---- */
+:root:root[data-look="forge"] [data-base-intro] {
+  border: 1px solid var(--exile-color-border-subtle);
+  border-radius: var(--exile-radius-base);
+  background: var(--exile-color-bg-elevated);
+  box-shadow: none;
+}
+:root:root[data-look="forge"] [data-base-group-head] {
+  font-weight: 700;
+  letter-spacing: var(--exile-head-tracking);
+  color: var(--exile-color-text-primary);
+}
+
+/* ---- 選んだ切り替えタブは光らせず、下の橙の線だけ (U-48 の 3・5) ---- */
+:root:root[data-look="forge"] [data-mode-tabs] .g-tab.on { filter: none; }
+
+/* ---- 皮 (U-49b): 印の画面では前の皮 (site-skin.ts の data-site-skin = 面の塗り・絵の ::before の染め) を効かせない。色は差し色だけ (look-mark.ts の data-skin-hue) ---- */
+:root:root[data-look="forge"][data-site-skin] :is(.g-panel, [data-stage-table], .g-tabbar, h1.g-tabbar.g-brush > .g-plate, [data-rec-part="history"], section[data-mod-list])::before { display: none; }
+:root:root[data-look="forge"][data-site-skin] header[data-rec-part="header"] { background: color-mix(in srgb, var(--exile-color-bg-canvas) 82%, transparent); }

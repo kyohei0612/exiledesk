@@ -1,0 +1,48 @@
+/* ============================================================
+ * 夜の鍛冶場の動き (U-49e、12-10 デザイン部長。写しの renewal-motion.css から)。印 <html data-look="forge"> の画面だけ。
+ * 動かすのは transform・opacity・clip-path・box-shadow (と地の色) だけ。合図 (.fx-enter・.fx-hit・.fx-new・輪・線) は web/card-motion.ts が出す。
+ * 重なりの段: 輪と読み込みの線は 900 (チュートリアルの 1000 より下、U-15)。動きを減らす設定では全部 1ms・輪と線は出さない (一番下)。
+ * ツリーの箱と線 (U-49e の ④) は木の画面に印を付ける時に足す (箱が 60 を超える時は切る)。
+ * ============================================================ */
+
+/* ① 画面の移り: 中の面が下から 60ms ずつ遅れて出る */
+:root[data-look="forge"] main.fx-enter .g-panel,
+:root[data-look="forge"] main.fx-enter [data-stage-table] { animation: fx-rise var(--exile-motion-slow) var(--exile-ease-out) both; }
+:root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(2) { animation-delay: 60ms; }
+:root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(3) { animation-delay: 120ms; }
+:root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(n+4) { animation-delay: 180ms; }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* ② 打った手ごたえ: カードが一瞬沈んで戻り、縁が光る・押した所の輪 */
+:root[data-look="forge"] .fx-hit { animation: fx-squash 260ms var(--exile-ease-out), fx-flash 600ms var(--exile-ease-out); }
+@keyframes fx-squash { 30% { transform: scale(0.985); } 70% { transform: scale(1.006); } }
+@keyframes fx-flash { 20% { box-shadow: 0 0 0 2px var(--exile-color-accent-focus), 0 0 40px var(--exile-color-accent-soft); } }
+.fx-ring { position: fixed; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid var(--exile-color-accent-focus); pointer-events: none; z-index: 900; animation: fx-ring 520ms var(--exile-ease-out) forwards; }
+@keyframes fx-ring { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(5); } }
+
+/* ③ MOD の行が付く: 字が左から出て、緑が走って引く。消える: 写しの行に赤い線を引いて畳む */
+:root[data-look="forge"] [data-card-mod].fx-new { animation: fx-sweep 900ms var(--exile-ease-out); }
+:root[data-look="forge"] [data-card-mod].fx-new > * { animation: fx-reveal 420ms var(--exile-ease-out) both; }
+@keyframes fx-sweep { from { background-color: rgba(87, 214, 141, 0.22); } to { background-color: transparent; } }
+@keyframes fx-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.fx-gone { position: fixed; z-index: 50; height: 22px; overflow: hidden; pointer-events: none; animation: fx-shrink 260ms var(--exile-ease-out) 300ms both; }
+.fx-gone > span { display: block; padding: 2px 8px; font-size: 12px; color: var(--exile-color-signal-down); background: linear-gradient(var(--exile-color-signal-down), var(--exile-color-signal-down)) 0 55% / 0 1.5px no-repeat; animation: fx-strike 240ms var(--exile-ease-out) both, fx-fade 200ms 120ms both; }
+@keyframes fx-strike { to { background-size: 100% 1.5px; } }
+@keyframes fx-fade { to { opacity: 0.35; } }
+@keyframes fx-shrink { to { height: 0; opacity: 0; } }
+
+/* ⑤ 窓と浮かぶ説明: 下から */
+:root[data-look="forge"] :is([role="dialog"], [role="tooltip"], [data-hover-card]) { animation: fx-pop var(--exile-motion-base) var(--exile-ease-out) both; }
+@keyframes fx-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+
+/* ⑥ 読み込み: 上の細い線 */
+.fx-prog { position: fixed; left: 0; top: 0; height: 2px; z-index: 900; pointer-events: none; background: var(--exile-color-accent-focus); box-shadow: 0 0 10px var(--exile-color-accent-focus); animation: fx-prog 700ms cubic-bezier(0.1, 0.6, 0.3, 1) forwards, fx-out 200ms 700ms forwards; }
+@keyframes fx-prog { from { width: 0; } to { width: 100%; } }
+@keyframes fx-out { to { opacity: 0; } }
+
+/* ⑦ ボタン・札・棚の枠の乗せ / 押しは forge-ui.css の transition */
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look="forge"] *, :root[data-look="forge"] *::before, :root[data-look="forge"] *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  .fx-ring, .fx-prog, .fx-gone { display: none; }
+}

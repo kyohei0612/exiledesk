@@ -1,0 +1,98 @@
+/* ============================================================
+ * 夜の鍛冶場の部品 (U-41・U-48、12-10 デザイン部長)。印 <html data-look="forge"> の画面だけ効く (U-49、印は web/look-mark.ts)。
+ * game-ui.css の絵の部品 (彫りの枠・3 枚絵のボタン・札・棚の枠・仕切り・入力) を、温かい半透明の面と 1px の線へ。
+ * ゲームの物 (アイテムのカードの額 .g-item・カレンシーの絵・MOD の色・冒涜の窓 .g-abyss) は触らない。
+ * 値はみな style.css の --exile-* (U-46)。全部の画面が移ったら game-ui.css の絵の部品と入れ替えて、この印を外す。
+ * ============================================================ */
+
+/* ---- 1 枠 (U-40) = 温かい半透明の面。すりガラスは掛けない (U-48 の 1、重いので面を濃く) ---- */
+:root:root[data-look="forge"] .g-panel {
+  border: 1px solid var(--exile-color-border-subtle);
+  border-image: none;
+  border-radius: var(--exile-radius-lg);
+  background: linear-gradient(180deg, var(--exile-forge-sheen), transparent 38%), var(--exile-color-bg-solid);
+  box-shadow: 0 1px 0 rgba(255, 240, 220, 0.06) inset, 0 18px 40px var(--exile-forge-shade);
+  padding: 14px;
+}
+/* 枠の中の角の丸い面・カードは面 2 段目 (前は枠の中では絵の区切りだけ) */
+:root:root[data-look="forge"] .g-panel :is(div, section, aside, article, details, form):is([class*="rounded-xl"], [class*="rounded-2xl"]):is([class*="border-white/"], [class*="border-[var(--exile-color-border-"]):not(.g-plain, .g-panel, .g-item),
+:root:root[data-look="forge"] .g-panel :is(div, section, article):is([class~="card"]):not(.g-plain),
+:root:root[data-look="forge"] :is(div, section, aside, article, details, form):is([class*="rounded-xl"], [class*="rounded-2xl"]):is([class*="border-white/"], [class*="border-[var(--exile-color-border-"]):not(.g-plain, .g-panel, .g-item),
+:root:root[data-look="forge"] :is(div, section, article):is([class~="card"]):not(.g-plain) {
+  border: 1px solid var(--exile-color-border-subtle);
+  border-image: none;
+  border-radius: var(--exile-radius-base);
+  background: var(--exile-color-bg-elevated);
+}
+:root:root[data-look="forge"] .g-panel :is(div, section, aside, article, details, form)::before { background-image: none; }
+:root:root[data-look="forge"] .g-divider { background: var(--exile-color-border-subtle); height: 1px; opacity: 1; }
+:root:root[data-look="forge"] .g-section::before { background: var(--exile-color-border-subtle); height: 1px; }
+
+/* ---- 見出し = 明朝の字だけ (U-48 の 6) ---- */
+:root:root[data-look="forge"] .g-tabbar { background: none; filter: none; min-height: 40px; padding-left: 0; letter-spacing: var(--exile-head-tracking); color: var(--exile-color-text-primary); font-weight: 700; }
+:root:root[data-look="forge"] .g-sec-title { font-weight: 700; letter-spacing: var(--exile-head-tracking); text-shadow: none; font-size: 17px; }
+:root:root[data-look="forge"] :is(.g-brush, .g-antique, .card-title) { font-weight: 700; letter-spacing: var(--exile-head-tracking); }
+:root:root[data-look="forge"] .g-brand-word { background: none; color: var(--exile-color-text-primary); filter: none; letter-spacing: 0.14em; font-weight: 700; }
+:root:root[data-look="forge"] :is([class*="tracking-[0.1"], [class*="tracking-[0.2"], [class*="tracking-[0.3"], .tracking-widest, .tracking-wider) { letter-spacing: var(--exile-head-tracking); }
+
+/* ---- ボタン = 平ら、主の 1 つだけ橙 (U-48 の 4) ---- */
+:root:root[data-look="forge"] :is(.g-btn, .g-btn-red, .btn.btn-primary:not(.g-plain), .btn.btn-outline:not(.g-plain), button[class*="bg-[var(--exile-color-accent-focus)]"]:not(.g-plain)),
+:root:root[data-look="forge"] button:is([class*="border-white/1"], [class*="border-white/2"], [class*="border-white/3"], [class*="border-amber-"], [class*="border-sky-"], [class*="border-[var(--exile-color-border-"]):is([class~="border"], [class*=" border-"]):not(.g-plain, [class*="rounded-xl"], [class*="rounded-2xl"], .text-left) {
+  border: 1px solid var(--exile-color-border-brass);
+  border-image: none;
+  border-radius: var(--exile-radius-base);
+  background: var(--exile-color-bg-elevated);
+  color: var(--exile-color-text-primary);
+  text-shadow: none;
+  filter: none;
+  padding: 0 12px;
+  letter-spacing: 0.02em;
+  transition: background var(--exile-motion-fast), border-color var(--exile-motion-fast), transform var(--exile-motion-fast) var(--exile-ease-out), box-shadow var(--exile-motion-base) var(--exile-ease-out);
+}
+:root:root[data-look="forge"] :is(.g-btn, .g-btn-red, .btn, button[class*="border-"]):hover:not(:disabled) { border-image: none; background: var(--exile-color-bg-raise); border-color: color-mix(in srgb, var(--exile-color-accent-focus) 45%, var(--exile-color-border-brass)); }
+:root:root[data-look="forge"] :is(.g-btn, .g-btn-red, .btn, button):active:not(:disabled) { transform: translateY(1px) scale(0.97); }
+:root:root[data-look="forge"] :is(.g-btn-red, .btn.btn-primary:not(.g-plain), button[class*="bg-[var(--exile-color-accent-focus)]"]:not(.g-plain)) { background: var(--exile-color-accent-focus); color: var(--exile-color-tab-on-ink); border-color: transparent; font-weight: 700; }
+:root:root[data-look="forge"] :is(.g-btn-red, .btn.btn-primary:not(.g-plain), button[class*="bg-[var(--exile-color-accent-focus)]"]:not(.g-plain)):hover:not(:disabled) { background: var(--exile-color-accent-focus); box-shadow: 0 0 0 4px var(--exile-color-accent-soft), 0 6px 20px var(--exile-color-accent-soft); filter: brightness(1.06); }
+:root:root[data-look="forge"] :is(.g-btn, .g-btn-red, .btn):disabled { filter: none; opacity: 0.4; }
+
+/* ---- 札 = 字だけ、選んだ物だけ一段明るい面と下の橙の線 (U-48 の 5) ---- */
+:root:root[data-look="forge"] .g-tab { background: transparent; border: 1px solid transparent; border-radius: var(--exile-radius-base); color: var(--exile-color-text-secondary); text-shadow: none; font-family: var(--exile-font-family-sans); transition: color var(--exile-motion-fast), background var(--exile-motion-fast); }
+:root:root[data-look="forge"] .g-tab:hover { background: var(--exile-color-bg-elevated); color: var(--exile-color-text-primary); }
+:root:root[data-look="forge"] .g-tab.on { background: var(--exile-color-bg-raise); color: var(--exile-color-text-primary); border-color: var(--exile-color-border-brass); box-shadow: inset 0 -2px 0 var(--exile-color-accent-focus); text-shadow: none; -webkit-text-stroke: 0; filter: none; }
+:root:root[data-look="forge"] :is(.g-tab, .g-tab.on):disabled { background-image: none; filter: none; opacity: 0.5; }
+:root:root[data-look="forge"] .g-tabbar .g-tab { font-weight: 600; letter-spacing: 0.02em; }
+:root:root[data-look="forge"] .g-tabbar .g-tab.on { font-weight: 700; color: var(--exile-color-text-primary); -webkit-text-stroke: 0; }
+
+/* ---- 棚の枠 = 入れ物だけ替える (カレンシーの絵は残す) ---- */
+:root:root[data-look="forge"] .g-slot { background: var(--exile-color-bg-elevated); border: 1px solid var(--exile-color-border-subtle); border-radius: var(--exile-radius-base); transition: transform var(--exile-motion-base) var(--exile-ease-out), background var(--exile-motion-fast), border-color var(--exile-motion-fast), box-shadow var(--exile-motion-base); }
+:root:root[data-look="forge"] .g-slot:hover { background: var(--exile-color-bg-raise); border-color: var(--exile-color-border-brass); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
+:root:root[data-look="forge"] .g-slot.on { background: var(--exile-color-accent-soft); border-color: color-mix(in srgb, var(--exile-color-accent-focus) 60%, transparent); box-shadow: 0 0 0 1px var(--exile-color-accent-focus), 0 0 18px var(--exile-color-accent-soft); }
+:root:root[data-look="forge"] :is(.g-sel::before, .g-sel::after) { display: none; }
+:root:root[data-look="forge"] .g-sel { box-shadow: 0 0 0 1px var(--exile-color-accent-focus); border-radius: var(--exile-radius-base); }
+
+/* ---- 左の帯 ---- */
+:root:root[data-look="forge"] .g-sidebar { background: var(--exile-color-bg-surface); border-right: 1px solid var(--exile-color-border-subtle); }
+:root:root[data-look="forge"] .g-sidebar::after { display: none; }
+:root:root[data-look="forge"] .g-side-on { border-image: none; background: var(--exile-color-accent-soft); border-radius: var(--exile-radius-base); color: var(--exile-color-text-primary); text-shadow: none; }
+:root:root[data-look="forge"] .g-nav-on { background: var(--exile-color-accent-soft); text-shadow: none; }
+
+/* ---- 入力 ---- */
+:root:root[data-look="forge"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):not(.g-plain) {
+  /* game-ui.css の入力が !important なので合わせる */
+  border-radius: var(--exile-radius-base) !important; border: 1px solid var(--exile-color-border-brass) !important; border-image: none; background-color: var(--exile-color-bg-canvas) !important; box-shadow: none;
+}
+:root:root[data-look="forge"] :is(input, select, textarea):not(.g-plain):focus { border-color: var(--exile-color-accent-focus) !important; box-shadow: 0 0 0 3px var(--exile-color-accent-soft); }
+
+/* ---- 大きい選ぶカード・押すベースの札 (button.g-item はサイトの UI、U-41) ---- */
+:root:root[data-look="forge"] :is(button, a):is([class*="rounded-xl"], [class*="rounded-2xl"]):is([class*="border-white/"], [class*="border-[var(--exile-color-border-"]):not(.g-plain),
+:root:root[data-look="forge"] button.g-item {
+  border: 1px solid var(--exile-color-border-subtle); border-image: none; border-radius: var(--exile-radius-lg); background: var(--exile-color-bg-surface);
+  transition: transform var(--exile-motion-base) var(--exile-ease-out), border-color var(--exile-motion-base), box-shadow var(--exile-motion-base), background var(--exile-motion-fast);
+}
+:root:root[data-look="forge"] button.g-item { border-radius: var(--exile-radius-base); background: var(--exile-color-bg-elevated); }
+:root:root[data-look="forge"] :is(button, a):is([class*="rounded-xl"], [class*="rounded-2xl"]):is([class*="border-white/"], [class*="border-[var(--exile-color-border-"]):not(.g-plain):hover,
+:root:root[data-look="forge"] button.g-item:hover {
+  filter: none; transform: translateY(-2px); border-color: color-mix(in srgb, var(--exile-color-accent-focus) 45%, var(--exile-color-border-subtle)); box-shadow: 0 16px 40px var(--exile-forge-shade);
+}
+:root:root[data-look="forge"] :is(.tbtn, .tbtn-top) { border-radius: var(--exile-radius-base); border-color: var(--exile-color-border-brass); background: var(--exile-color-bg-elevated); }
+:root:root[data-look="forge"] :is(.tbtn:hover:not(:disabled), .tbtn-top:hover) { background: var(--exile-color-bg-raise); border-color: color-mix(in srgb, var(--exile-color-accent-focus) 45%, var(--exile-color-border-brass)); }

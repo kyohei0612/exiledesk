@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 135 (印 117・口 18・表 0)。印のある行 122・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 136 (印 118・口 18・表 0)。印のある行 123・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -69,10 +69,10 @@
 | U-13f | 印 | src/components/for-share/shelf/ShelfButton.vue:<template>・src/views/simulator/tree/TreeRevealCard.vue:emit・src/web/release-flags.ts:RELEASED |
 | U-13g | 印 | src/state/for-share/craft-stage-help-mods.ts:essence100Lines・src/state/for-share/craft-stage-help-text.ts:ELEMENT |
 | U-14 | 印 | src/components/for-share/item/StageQualityBar.vue:<template> |
-| U-15 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/web/ToTop.vue:<template> |
+| U-15 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/styles/motion.css:<style>・src/web/ToTop.vue:<template> |
 | U-15a | 印 | src/components/ui/ModalShell.vue:NO_BACKDROP・src/components/ui/ModalShell.vue:backdropCloses・src/components/ui/ModalShell.vue:<template>・src/views/simulator/tree/TreeFracStop.vue:NO_BACKDROP・src/views/simulator/tree/TreeFracStop.vue:<template> ほか 2 |
 | U-16 | 印 | src/components/items/BaseCardGrid.vue:props・src/components/items/BaseCatalog.vue:props・src/components/items/BaseCatalog.vue:famLock・src/web/release-flags.ts:RELEASED |
-| U-17 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/decor/HoverStack.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer ほか 4 |
+| U-17 | 印 | scripts/check-forge-motion.mjs:(頭)・scripts/shared-ui-table.mjs:(頭)・src/components/decor/HoverStack.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/ui/ModalShell.vue:<template> ほか 5 |
 | U-18 | 印 | src/components/for-share/item/RuneforgedRows.vue:WARD_NOTE・src/components/for-share/item/RuneforgedRows.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf・src/components/for-share/mod-list/stage-mod-list-look.ts:weightNote・src/components/for-share/mod-list/stage-mod-list-look.ts:sectionNote ほか 4 |
 | U-19 | 印 | src/components/for-share/item/RuneforgedRows.vue:<template> |
 | U-19b | 印 | scripts/_pre-deploy-design.ts:(頭)・src/components/art/base-art.ts:runeBase・src/web/release-flags.ts:RELEASED |
@@ -100,20 +100,21 @@
 | U-71 | 印 | src/web/release-flags.ts:(頭) |
 | U-72 | 口 | — |
 | U-73 | 口 | — |
-| U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> ほか 1 |
+| U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/forge-ui.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> ほか 2 |
 | U-40b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
-| U-41 | 口 | src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
+| U-41 | 口 | src/styles/forge-ui.css:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
 | U-42 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/fit-text.ts:(頭)・src/utils/fit-text.ts:live |
 | U-43 | 印 | src/styles/game-ui.css:<style>・src/utils/overflow-guard.ts:MARK |
 | U-44 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-45 | 印 | src/components/decor/RichText.vue:<template>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> |
-| U-46 | 印 | src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/views/daily/look.css:<style>・src/views/simulator/tree/SimTreePage.vue:<template> |
+| U-46 | 印 | src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/styles/forge-ui.css:<style>・src/views/daily/look.css:<style> ほか 1 |
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
-| U-48 | 口 | src/style.css:<style>・src/styles/site-look.css:<style> |
-| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:picked ほか 2 |
-| U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 6 |
+| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> |
+| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 6 |
+| U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 8 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
+| U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/web/card-motion.ts:on・src/web/look-mark.ts:startLookMark |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |

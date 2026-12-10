@@ -15,6 +15,7 @@ import { startNoContextMenu } from "../utils/no-context-menu";
 markFlags();
 import { loadBoot } from "./boot";
 import { page, pageTitle, startPages } from "./page";
+import { startLookMark } from "./look-mark";
 import { startForceUpdate } from "./force-update";
 import { startMaint } from "./maint";
 import { startDevLog } from "./dev-log";
@@ -43,6 +44,7 @@ createApp(WebApp).mount("#app");
 // ページ (使い方・コツ・コース) ごとに題を変える (web/page.ts)
 watchEffect(() => { document.title = pageTitle.value; });
 startPages();
+startLookMark(); // 一新 B の印を画面ごとに (U-49、スイッチ forgeLook)
 startForceUpdate(); // 強制更新の合図を押した時に読む (U-35、スイッチ forceUpdate)
 startMaint(); // 止めるスイッチ (Y-116) を開いた時・画面に戻った時に読む。押した時は上の押しの見張りから
 // 分析用の記録 (開発中は送らない)
