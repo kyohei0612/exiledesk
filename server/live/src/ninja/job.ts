@@ -1,5 +1,5 @@
 /**
- * デイリーの週の取得 (設計図 D-80b・D-80c・Y-53)。5 分おきの cron (wrangler.jsonc、UTC の日曜・月曜だけ) から呼ばれ、日曜 16:00〜月曜 16:00 JST の窓の中だけ動く。
+ * デイリーの週の取得 (設計図 D-80b・D-80c・Y-53)。家の PC の scripts/daily-fetch-home.mjs が手元の空の SQLite で回す (server/live の cron からは 12-10 に外した)。日曜 16:00〜月曜 16:00 JST の窓の中だけ動く。
  * 1 回の起動で数本だけ取り (Workers の無料の枠 = 外への取得 50 本・CPU 10ms、Y-76)、途中の段は D1 (ninja_job・ninja_memo)。
  * 全部済む (or 窓が閉じる・止めのスイッチ・本数の上限) と、型の材料を daily_fetch_items に書き、名前の入った控えを消す。
  * 足りない週は取れた分 (partial) で、前の週の分と合わせて回すのは 16:00 の生成の側 (D-80b ④)。
@@ -84,7 +84,7 @@ function nextOf(job: JobRow, memo: Memo | null): { url: string; need: Need | "in
   return { url: n.kind === "search" ? urls.search(job.version, job.snapshot, n.asc, n.skills) : urls.character(job.version, job.snapshot, n.ref), need: n };
 }
 
-/** 5 分おきの cron から。窓の外・止め・待ちの間は何もしない */
+/** 家の PC の台本から (前は 5 分おきの cron)。窓の外・止め・待ちの間は何もしない。止め (stop) の本番の値は台本が先に読む */
 export async function ninjaTick(env: Env, now = new Date(), fetchFn: typeof fetch = fetch): Promise<void> {
   const db = env.LOGS;
   if (!db) return;

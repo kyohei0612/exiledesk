@@ -278,13 +278,13 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
   - 有効。出どころ: 09-16 (メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。
 - **Y-42b 公式トレードはオーナーが見る**: 〔口〕 AI は公式トレードを数えない・API を叩かない。検索の URL (`?q=`) を作って渡すだけ。
   - 有効。出どころ: オーナー 11-05「次から俺が調べるよ URL渡して貰ったら調べるよ」。確かめ: 渡した URL をオーナーが開く。
-- **Y-53 Y-52 の例外 = デイリーの週の取得 (poe.ninja)**: 週 1 回、家の PC の予定のタスク (`scripts/daily-fetch-home.mjs`) だけが poe.ninja の上位プレイヤーの装備を取る (D-80b)。Workers からは Cloudflare の確認ページで弾かれるので、server/live の cron の取得は止めのスイッチ (`ninja_ctl` の stop = 1) で止めたまま。Claude・部長が手で叩くのは今までどおり Y-52 (試しは先に断って 1 回だけ)。
+- **Y-53 Y-52 の例外 = デイリーの週の取得 (poe.ninja)**: 週 1 回、家の PC の予定のタスク (`scripts/daily-fetch-home.mjs`) だけが poe.ninja の上位プレイヤーの装備を取る (D-80b)。Workers からは Cloudflare の確認ページで弾かれるので、server/live の cron の取得は外した (12-10。本番への出しは 12-12)。Claude・部長が手で叩くのは今までどおり Y-52 (試しは先に断って 1 回だけ)。
   - 取る時間・窓・PC が点いていなかった週は D-80e (予定のタスクは次に開いた時に回る)。
   - 回し方: Worker と同じコード (`server/live/src/ninja/` の `ninjaTick`) を、D1 の代わりに手元の空の SQLite (migrations を当てた物、`node:sqlite`) で最後まで回し、続けて同じ PC で週の予定まで組んで (D-80e)、締めた後の `ninja_job` の行・`daily_fetch_items`・週の型と予定 (`daily_samples`・`daily_plan`) を 1 つのファイルで `wrangler d1 execute --remote --file` (オーナーの wrangler のログイン) で本番の D1 に写す。組む所はエンジンを使うので Workers の無料の枠 (Y-76、CPU 10ms・3MB) に入らず、サーバーでは組まない。名前の入った控え (`ninja_memo`) は手元のメモリの中だけで、写さない (D-80c)。鍵は使わない (Y-90)。
   - 確認ページ (HTTP 403・`cf-mitigated: challenge`・HTML の返り) が 1 本でも出たら、そこで以降の問い合わせを 0 にして止める。名乗り (User-Agent) を変える・別の口を使う・確認を解くはしない。その週は品 0 の `ninja_job` (state = stopped・errors に訳) だけを写し、前の週の品のまま (D-80e)。
   - 口・選び方・間隔・エラーの時はアプリ (`src-tauri/src/poe_ninja_client/`) のまま: 間隔 2.5 秒から、429 で倍 (上限 10 秒) + Retry-After (無ければ 3 秒から倍、最大 120 秒) だけ全部止めて 8 回まで、5xx は 3 回まで、ほかの 4xx・形の違いは即その取得を失敗に。違うのはビルドの人数 10 → 3 (下限も 3、取り直しの時は下の D-80f の人数) と、待ちを起動の間 (D1 の時刻) で持つ事だけ。1 アセ 10 分の打ち切りは、ゆっくり取る形なので持たない。
   - 本数 (頁の数) の上限: 1 週 1 回の起動で 400 本まで (index-state 1・build-index-state 1・search と character の残り。7 アセ × ビルド 3 × 3 人の選び方で見込み 100〜250 本)。超えたらその週は取れた分で締める。取り直しは daily.md D-80f の時だけ (お題に使える人が足りない週、毎日の台本 daily-roll.mjs が `daily-fetch-home.mjs --more` で呼ぶ。1 ビルド 1 回目 6 人・2 回目 10 人、週 2 回まで、数は `ninja_ctl` の `more:<週>`)。上限 400 本は 1 回の起動ごと (週に最大 3 回)。
-  - 止め: 家の PC の取得 (取り直しも) は本番の D1 `ninja_ctl` の `home_stop` = '1' で取らない (`wrangler d1 execute exiledesk-logs --remote --command "INSERT OR REPLACE INTO ninja_ctl VALUES ('home_stop','1')"`)。`stop` = 1 は server/live の cron の取得 (`ninja/job.ts`) の止めで、家の PC の回し (手元の空の SQLite) には効かない。ninja から連絡・ブロックがあれば止めてオーナーへ。止まっても前の週の分でデイリーは回る。
+  - 止め: 鍵は 1 つ。家の PC の取得 (取り直しも) は本番の D1 `ninja_ctl` の `stop` = '1' で取らない (`wrangler d1 execute exiledesk-logs --remote --command "INSERT OR REPLACE INTO ninja_ctl VALUES ('stop','1')"`)。ninja から連絡・ブロックがあれば止めてオーナーへ。止まっても前の週の分でデイリーは回る。
   - 残す物は D-80c・D-80b (アカウント名・キャラ名は取得の途中だけ)。ここで持つのは `daily_fetch_items` (部位・ベース・MOD の文・アカウントのハッシュ) と、結果の異常の控え (`alert`) 1 行 → 日報 (家の PC の回しでは本番の KV に入らず、1 回ごとに `docs/org/daily/notes/fetch-home.log` へ 1 行、git の外)。
   - 有効。出どころ: オーナー 11-05「週 1 回だけ自動で取る」(経緯は記録の紙)。確かめ: `server/live/src/ninja/`。
 

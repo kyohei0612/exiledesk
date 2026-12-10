@@ -15,7 +15,6 @@
  *   GET  /daily.json・POST /daily/nick・/daily/start・/daily/submit・/daily/title・/daily/giveup・/daily/box・GET /daily/box.json?ids= … GET /daily/recipe.json?id=&name= (締めた日の順位の行のレシピ)・デイリー (daily/、設計図 D-56)
  *   GET  /daily/roll.json・POST /daily/topic (ヘッダー x-exiledesk-key) … 16:00 の切り替えの台本 (scripts/daily-roll.mjs) が読む・書く (D-59)
  *   GET  /daily/fetch.json?week=(ヘッダー x-exiledesk-key) … デイリーの週の取得の結果と型の材料 (ninja/job.ts、Y-53)。16:00 の生成の側が読む
- *   scheduled (5 分おき、UTC の日・月) … デイリーの週の取得。日曜 16:00〜月曜 16:00 JST の窓の中だけ poe.ninja を数本ずつ (ninja/job.ts)
  *   POST /post/mine・get・save・submit・image・image-delete・delete・GET /post/list.json … 人の記事 (post/、設計図 post.md ⑥-1)。BLOG_POST=1 の時だけ (スイッチ blogPost)
  *   POST /post/like・comment・comment-delete・GET /post/comments … 人の記事のいいね・コメント (post/react.ts、P-70〜P-76)。POST_REACT=1 の時だけ (スイッチ postReact)
  *   POST /post/notice・notice-seen … 自分の記事に付いたコメントの知らせと既読 (post/notice.ts、P-79b)。POST_REACT=1 の時だけ (画面はスイッチ postNotify)
@@ -39,7 +38,7 @@ import { pullDiscord } from "./discord";
 import { flushAiReview } from "./ai-review";
 import { MARKET_KEY, refreshMarket } from "./market";
 import { compare, exportSessions } from "./sim";
-import { fetchItemsJson, ninjaTick } from "./ninja/job";
+import { fetchItemsJson } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
 import { postRoute } from "./post/routes";
 import { countViews } from "./post/views";
@@ -369,11 +368,7 @@ export default {
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // 1 時間おきに相場、8 時間おきに配信の見張り (最新動画。2026-10-10 オーナー「5 分監視、8 時間に 1 回でええな」「相場も 1 時間に 1 回」)、毎朝 9 時 (JST = 0:00 UTC) は画像の掃除
     // 毎朝 9:03 (JST = 0:03 UTC): Discord を読むだけの Bot が前回より後の書き込みを D1 に置く (discord.ts、毎朝 9 時の AI の評価と見解が読む)
-    // デイリーの週の取得 (5 分おき、UTC の日・月。窓の中だけ動く、ninja/job.ts・設計図 Y-53)
-    if (controller.cron === "*/5 * * * SUN,MON") {
-      ctx.waitUntil(ninjaTick(env, new Date(controller.scheduledTime)).catch((e) => alert(env, "デイリーの週の取得", `止まった: ${String(e).slice(0, 200)}`)));
-      return;
-    }
+    // デイリーの週の取得の cron は 12-10 に外した (家の PC の scripts/daily-fetch-home.mjs だけが取る、設計図 Y-53)
     if (controller.cron === "3 0 * * *") {
       ctx.waitUntil(pullDiscord(env).then(() => undefined).catch((e) => console.warn("discord:", String(e).slice(0, 200))));
       return;
