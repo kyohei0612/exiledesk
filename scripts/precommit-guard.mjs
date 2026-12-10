@@ -16,9 +16,7 @@
  */
 import { execFileSync } from "child_process";
 import { createRequire } from "module";
-import crypto from "crypto";
 import fs from "fs";
-import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -31,40 +29,12 @@ const top = git0(["rev-parse", "--show-toplevel"]).trim();
 const gitDir = git0(["rev-parse", "--absolute-git-dir"]).trim();
 const idx = path.resolve(process.cwd(), process.env.GIT_INDEX_FILE || path.join(gitDir, "index"));
 
-// 1. 写しの置き場
-const key = crypto.createHash("sha1").update(gitDir.toLowerCase().replace(/\\/g, "/")).digest("hex").slice(0, 12);
-const base = path.join(os.tmpdir(), "exiledesk-index", key);
-const tree = path.join(base, "t");
-const copy = path.join(base, "index");
-const manFile = path.join(base, "manifest.json");
-fs.mkdirSync(base, { recursive: true });
-fs.copyFileSync(idx, copy);
-const env = { ...process.env, GIT_DIR: gitDir, GIT_WORK_TREE: tree, GIT_INDEX_FILE: copy, GIT_OPTIONAL_LOCKS: "0" };
-const git = (args, opt = {}) => git0(args, { env, cwd: base, ...opt });
-
-let old = null;
-try { if (fs.existsSync(tree)) old = JSON.parse(fs.readFileSync(manFile, "utf8")); } catch { old = null; }
-if (!old) { fs.rmSync(tree, { recursive: true, force: true }); old = {}; }
-fs.mkdirSync(tree, { recursive: true });
-const now = {};
-for (const e of git(["ls-files", "-s", "-z"]).split("\0")) {
-  if (!e) continue;
-  const tab = e.indexOf("\t");
-  const [mode, sha, stage] = e.slice(0, tab).split(" ");
-  if (mode === "160000" || stage !== "0") continue;
-  now[e.slice(tab + 1)] = `${mode} ${sha}`;
-}
-for (const p of Object.keys(old)) if (!(p in now)) fs.rmSync(path.join(tree, p), { force: true });
-const changed = Object.keys(now).filter((p) => old[p] !== now[p]);
-if (changed.length) git(["checkout-index", "-f", "-z", "--stdin", `--prefix=${tree.replace(/\\/g, "/")}/`], { input: changed.join("\0") });
-fs.writeFileSync(manFile, JSON.stringify(now));
-// node_modules は作業ツリーの物へ繋ぐ (worktree の junction もその先へ)
-const nm = path.join(tree, "node_modules");
-if (!fs.existsSync(nm)) {
-  const src = [path.join(top, "node_modules"), path.join(createRequire(import.meta.url)(path.join(here, "commit-index.cjs")).REPO, "node_modules")].find((p) => fs.existsSync(p));
-  if (src) fs.symlinkSync(fs.realpathSync(src), nm, "junction");
-}
-if (process.argv.includes("--mirror-only")) { console.log(`${tree}\t${changed.length}\t${Date.now() - t0}ms`); process.exit(0); }
+// 1. 写しの置き場 (scripts/index-mirror.cjs。前回との差だけ書く)
+const req = createRequire(import.meta.url);
+const ci = req(path.join(here, "commit-index.cjs"));
+const { tree, env, changed, git } = req(path.join(here, "index-mirror.cjs")).mirrorIndex(gitDir, idx, { top, repo: ci.REPO });
+const copy = env.GIT_INDEX_FILE;
+if (process.argv.includes("--mirror-only")) { console.log(`${tree}\t${changed}\t${Date.now() - t0}ms`); process.exit(0); }
 
 // 2. 入るファイル (消した・名前を変えた物も。比べ元は HEAD、HEAD が無ければ空の木)
 let head = "HEAD";
@@ -80,11 +50,32 @@ msg = msg.split(/^# -+ >8 -+$/m)[0].split(/\r?\n/).filter((l) => !l.startsWith("
 
 // 4. 見張り (台本は置き場で回す。子の git も index を読む)
 Object.assign(process.env, { GIT_DIR: gitDir, GIT_WORK_TREE: tree, GIT_INDEX_FILE: copy, GIT_OPTIONAL_LOCKS: "0" });
-const { checkIndex } = createRequire(import.meta.url)(path.join(here, "commit-index.cjs"));
+const { checkIndex } = ci;
 let res;
 try { res = checkIndex(tree, list, msg); }
 catch (e) { res = { stops: [`commit の見張り (scripts/commit-index.cjs) が落ちた: ${String(e && e.message).slice(0, 120)}。ブラックへ`], notes: [] }; }
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
+// 5. main 全体の見張り (B1、check-all.mjs) を日に 1 回: その日 (JST) 最初の commit で裏に立てる (待たない)。前回が赤なら毎回知らせる
+try {
+  const last = path.join(ci.REPO, "data-cache", "check-all-last.json");
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let j = null;
+  try { j = JSON.parse(fs.readFileSync(last, "utf8")); } catch {}
+  if (j && j.red && j.red.length) res.notes.push(`main 全体の見張り (B1、${String(j.at || "").slice(0, 16)}) が赤 ${j.red.length} 本: ${j.red.slice(0, 4).join("・")}。node scripts/check-all.mjs で中身`);
+  const lock = path.join(ci.REPO, "data-cache", "check-all-day.txt");
+  let ran = "";
+  try { ran = fs.readFileSync(lock, "utf8").trim(); } catch {}
+  // 回している最中 (os.tmpdir()/exiledesk-index/check-all.lock が 45 分以内) なら立てない。「今日は済み」は check-all --daily が始められた時に書く
+  let busy = false;
+  try { busy = Date.now() - fs.statSync(path.join(path.dirname(path.dirname(tree)), "check-all.lock")).mtimeMs < 45 * 60e3; } catch {}
+  if (ran !== day && !busy && process.env.EXILEDESK_NO_DAILY !== "1" && fs.existsSync(path.join(ci.REPO, "scripts", "check-all.mjs"))) {
+    const cleanEnv = { ...process.env };
+    for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OPTIONAL_LOCKS"]) delete cleanEnv[k];
+    const { spawn } = await import("child_process");
+    spawn(process.execPath, [path.join(ci.REPO, "scripts", "check-all.mjs"), "--daily"], { cwd: ci.REPO, env: cleanEnv, detached: true, stdio: "ignore", windowsHide: true }).unref();
+    res.notes.push(`main 全体の見張り (B1) を今日の分として裏で立てた (結果は data-cache/check-all-last.json と progress/check-all-run.log)`);
+  }
+} catch {}
 if (res.notes.length) console.error(`[commit の見張り] 知らせ (止めない):\n- ${res.notes.join("\n- ")}`);
 if (res.stops.length) {
   console.error(`[commit の見張り] 止めました (G-46 ⑤、git が入れる中身 = index のファイル ${list.length} 本で見た、${secs} 秒):\n- ${res.stops.join("\n- ")}`);

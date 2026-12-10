@@ -103,6 +103,16 @@ const distAt = args.indexOf("--dist");
 const DIST_ARG = distAt >= 0 ? args[distAt + 1] : null;
 const pick = args.filter((a, i) => !a.startsWith("--") && (distAt < 0 || i !== distAt + 1));
 
+// --- ⓪ main 全体の見張り (12-10 監査の直し B1、G-65 ④): HEAD を丸ごと回し (scripts/check-all.mjs = 地図・表・G-40・spec-tidy・poe2db・golden・型・vitest 全部)、
+//     赤が 1 本でもあれば出しを止める。--compare-only・--visual-only (手で一部を回す口) の時は回さない ---
+if (doCompare && doVisual && existsSync(resolve(ROOT, "scripts/check-all.mjs"))) {
+  log("main 全体の見張り (check-all) 始め");
+  const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 50 * 60e3, maxBuffer: 1 << 26 });
+  const last = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean).pop() || "";
+  if (r.status !== 0) stops.push(`main 全体の見張り (check-all、B1) が赤か回らなかった (終わりの値 ${r.status}): ${last.slice(0, 200)}。中身は progress/check-all-run.log`);
+  log(`main 全体の見張り (check-all) ${r.status === 0 ? "○" : "×"}: ${last.slice(0, 160)}`);
+}
+
 // --- ① 前後の比べ ---
 if (doCompare) {
   // 作業場で回しても本体の置き場 (git の共通の .git の上の data-cache) を見る (R-06d と同じ)

@@ -147,13 +147,20 @@ function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   const mapJs = path.join(root, "scripts", "sim-rule-map.mjs");
   const mapFiles = list.filter((f) => /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$/.test(f) || /docs\/spec\/sim-rules-[^/]+\.md$/.test(f));
   if (mapFiles.length && fs.existsSync(mapJs)) {
-    const r = lined(root, [mapJs, "--root", root, "--check", "--files", mapFiles.join(",")], /^\[地図\]/, "地図の見張り (sim-rule-map) ", 60000);
+    // --fresh = 作り直すと変わる地図の紙も止める (12-10 監査 B14。index の写しなので、ほかのセッションの書きかけは混じらない)
+    const r = lined(root, [mapJs, "--root", root, "--check", "--fresh", "--files", mapFiles.join(",")], /^\[地図\]/, "地図の見張り (sim-rule-map) ", 60000);
     if (r.stop) stops.push(Array.isArray(r.stop) ? `紙の行 ⇄ コードの地図 (sim-map): ${r.stop.slice(0, 3).join(" / ")}` : r.stop);
   }
-  // 決まりの地図と表 (G-46 ⑤・G-65 ②)
-  const rg = more.ruleGuards(root, list);
+  // 決まりの地図と表 (G-46 ⑤・G-65 ②)。fresh は B14 と同じ
+  const rg = more.ruleGuards(root, list, { fresh: true });
   if (rg.stops.length) stops.push(`決まりの地図と表 (G-46): ${rg.stops.slice(0, 4).join(" / ")}`);
   notes.push(...rg.notes);
+  // 印のあるコードを変えたら紙の行も一緒に (12-10 監査 B15。文に「決まりは変えない」で通す。git は env の GIT_DIR・GIT_INDEX_FILE で index を読む)
+  const touchJs = path.join(root, "scripts", "rule-paper-touch.mjs");
+  if (fs.existsSync(touchJs) && list.some((f) => /(^|\/)(src|tests|scripts|server)\/.+\.(ts|tsx|js|mjs|cjs|vue|css)$/.test(f))) {
+    const r = lined(root, [touchJs, "--root", root], /^\[紙と一緒に\]/, "紙と一緒にの見張り (rule-paper-touch) ", 60000, { RULE_TOUCH_MSG: msg });
+    if (r.stop) stops.push(Array.isArray(r.stop) ? r.stop.slice(0, 3).join(" / ") : r.stop);
+  }
   // G-67 木の全写し (文に「全写しの訳: …」で通す)
   const fc = path.join(root, "scripts", "full-copy-guard.mjs");
   if (list.some((f) => /^src\/(services|views)\/simulator\//.test(f)) && fs.existsSync(fc)) {
