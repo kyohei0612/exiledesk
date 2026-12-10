@@ -15,10 +15,10 @@ it("プレ 1 / サフィ 3 (サフィ満杯)", () => {
   expect(omenNote("OmenofDextralAnnulment", it)).toBeNull();
   expect(omenNote("OmenofCatalysingExaltation", it)).toBe("品質が要る");
 });
-it("サフィだけ 1 つ空き (冒涜の右のネクロマンシーは意味なし)", () => {
+it("サフィだけ 1 つ空き (冒涜の右のネクロマンシーは意味なし・偉大なる高貴は打てない)", () => {
   const it = ring(["Rings/FireDamage", "Rings/IncreasedLife", "Rings/IncreasedMana", "Rings/Intelligence", "Rings/ChaosResistance"]);
   expect(omenNote("OmenofDextralNecromancy", it)).toBe("今は意味なし");
-  expect(omenNote("OmenofGreaterExaltation", it)).toBe("1 つしか付かない");
+  expect(omenNote("OmenofGreaterExaltation", it)).toBe("空きが 2 つ要る"); // E-31 (12-06): 2 つ付く空きが無い時は使えない
 });
 it("プレ 0 の時の左の消去は消せる物が無い、右の消去は意味なし", () => {
   const it = ring(["Rings/Intelligence", "Rings/ChaosResistance"]);
