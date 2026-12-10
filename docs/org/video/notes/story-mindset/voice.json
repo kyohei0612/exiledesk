@@ -1,0 +1,478 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_cd8fd4299689bd40121c.wav",
+   "sec": 3.467,
+   "spoken": "1.0始まるのだ！今度こそストーリーを越えるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_68f7fd96004db3686010.wav",
+   "sec": 2.048,
+   "spoken": "今度こそ、ってことは、前は？"
+  },
+  {
+   "wav": "cache/voice/zundamon_f00f919a921104783bae.wav",
+   "sec": 3.477,
+   "spoken": "……途中のボスで心が折れて、そのままやめちゃったのだ。"
+  }
+ ],
+ "0-02-who": [
+  {
+   "wav": "cache/voice/metan_fe6a113523dd1d6c941d.wav",
+   "sec": 6.997,
+   "spoken": "大丈夫。そういう人、実はすごく多いの。今日はそんな人や、復帰する人、これから初めて遊ぶ人に向けた回よ。"
+  },
+  {
+   "wav": "cache/voice/metan_1671ba0fa08bef41dfd5.wav",
+   "sec": 5.355,
+   "spoken": "細かい攻略の技じゃなくて、始める前に持っておいてほしい「心構え」の話をするわ。"
+  },
+  {
+   "wav": "cache/voice/metan_51d61d7fc47868817b5b.wav",
+   "sec": 6.208,
+   "spoken": "今日はお話の回だから、画面を見なくても分かるように話すわ。作業しながら、ラジオ感覚で聞いてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d2c29a3e6c46c8eeabcd.wav",
+   "sec": 2.475,
+   "spoken": "ながら聞きでいいのだ？助かるのだ！"
+  }
+ ],
+ "0-03-core": [
+  {
+   "wav": "cache/voice/zundamon_3f113d96586e48a49525.wav",
+   "sec": 3.253,
+   "spoken": "でも心構えって、根性で乗り切れってことなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_0d839f283ae9a3f9d6c1.wav",
+   "sec": 3.552,
+   "spoken": "ううん、根性じゃなくて準備の話。先に一言で言うとね。"
+  },
+  {
+   "wav": "cache/voice/metan_70dd611d96939f7541c1.wav",
+   "sec": 4.576,
+   "spoken": "ストーリーで燃え尽きないで。参考にする人を見つけて、エンドゲームまで行こう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f8f23840fc14cf6aeca5.wav",
+   "sec": 3.381,
+   "spoken": "短いのだ！でも、なんでそう言えるのか気になるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_4b080154214768fe5d9d.wav",
+   "sec": 4.096,
+   "spoken": "じゃあ、まずはこのゲームのストーリーがどう作られているかから話すわね。"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/metan_eec8d45f053355de5631.wav",
+   "sec": 4.651,
+   "spoken": "まず知っておいてほしいのは、このゲームのストーリーは、手ごわく作られているってこと。"
+  }
+ ],
+ "1-01-quote": [
+  {
+   "wav": "cache/voice/zundamon_9bba0c017c17082ebdcb.wav",
+   "sec": 3.552,
+   "spoken": "え、ストーリーってお話を楽しむところじゃないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_e92d3d0dd550843b5f82.wav",
+   "sec": 4.213,
+   "spoken": "もちろんお話も楽しめるわ。でも戦いは、しっかり歯ごたえがあるの。"
+  },
+  {
+   "wav": "cache/voice/metan_1933486d44d6bfafe579.wav",
+   "sec": 8.928,
+   "spoken": "ゲームディレクターも1.0の前のインタビューで、「ストーリーの段階からボタン1つで全部楽に進めるのは、目指している形とは違う」って話しているわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_64eccd6c1719a66a099f.wav",
+   "sec": 2.741,
+   "spoken": "作った人が言ってるなら、本当なのだ……。"
+  }
+ ],
+ "1-02-level": [
+  {
+   "wav": "cache/voice/metan_7bc8d1cd807468761aef.wav",
+   "sec": 6.048,
+   "spoken": "手ごわく感じる訳は、大きく2つ。1つ目は、レベルが上がっても、ボスはあまり楽にならないこと。"
+  },
+  {
+   "wav": "cache/voice/zundamon_84a125aa0a3104cf581e.wav",
+   "sec": 3.125,
+   "spoken": "え！レベルを上げて殴ればいいんじゃないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d1c52728344c8873137a.wav",
+   "sec": 8.704,
+   "spoken": "このゲームのボスは、装備・スキル・サポートジェムがちゃんと揃っている前提の強さなの。レベルだけ上げても、そこが揃っていないと押し返されちゃう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_16856ba338c4ed8a2e9c.wav",
+   "sec": 3.093,
+   "spoken": "前にボスで心が折れたのは、それだったのだ……。"
+  }
+ ],
+ "1-03-guide": [
+  {
+   "wav": "cache/voice/metan_96a53326172a9fe06b34.wav",
+   "sec": 9.909,
+   "spoken": "2つ目は、案内が少ないこと。チュートリアルは短めで、次にどこへ行けばいいか迷うこともあるわ。個人的には、ソウルシリーズかってくらい説明が控えめだと思う。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2a0fc6198dc286844345.wav",
+   "sec": 2.859,
+   "spoken": "「こっちで合ってるのだ？」ってなるやつなのだ。"
+  }
+ ],
+ "1-04-joy": [
+  {
+   "wav": "cache/voice/metan_e34ad29ee45601465e26.wav",
+   "sec": 8.48,
+   "spoken": "そう。でもね、悪いことばかりじゃないの。開発の人も前に、「一発で倒せてしまうと、同じ嬉しさは感じられない」って話していたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_4720a890d1f6eed95101.wav",
+   "sec": 4.896,
+   "spoken": "何度か負けて、準備して、やっと倒せた時の嬉しさは、このゲームならではよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2b455b2da8b1ad269561.wav",
+   "sec": 4.0,
+   "spoken": "それは分かるのだ！でも、毎回それだと疲れちゃいそうなのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_96af33206995241ab65e.wav",
+   "sec": 5.749,
+   "spoken": "そこが今日の大事なところ。次は、なぜストーリーで疲れきってほしくないのか、の話をするわね。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/metan_20f09feb9d833d0ef5ea.wav",
+   "sec": 5.888,
+   "spoken": "ここで大事なことを言うわね。このゲームの本番は、ストーリーの後にある「エンドゲーム」なの。"
+  }
+ ],
+ "2-01-road": [
+  {
+   "wav": "cache/voice/zundamon_13b285678b4bd0ded5fb.wav",
+   "sec": 2.976,
+   "spoken": "エンドゲーム？ゲームが終わった後なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7edbccc27a57856a38f6.wav",
+   "sec": 7.307,
+   "spoken": "そう、ストーリーを越えた先の遊び。このシリーズが長く人気なのは、ここがあるからよ。ストーリーは、いわば前座ね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_127be9bb85a49586e71c.wav",
+   "sec": 2.432,
+   "spoken": "前座！あんなに長いのに前座なのだ？"
+  }
+ ],
+ "2-02-v10": [
+  {
+   "wav": "cache/voice/metan_83f95ecef8e430502ed4.wav",
+   "sec": 7.648,
+   "spoken": "ちなみに1.0では、ストーリーは第6章までになって、インタールードは無くなったわ。前に遊んだ人は、ここが変わったところね。"
+  }
+ ],
+ "2-03-season": [
+  {
+   "wav": "cache/voice/metan_b77c6124fe64d83efc3a.wav",
+   "sec": 6.453,
+   "spoken": "それにこのゲームはシーズン制。新しいシーズンが来るたびに新しいキャラを作って、ストーリーをもう一度通るの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_85775fb05eda6a2ba72e.wav",
+   "sec": 1.419,
+   "spoken": "え、毎回なのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_c751787ec980f73ebb46.wav",
+   "sec": 5.461,
+   "spoken": "そう。だから最初の1回で燃え尽きちゃうと、次のシーズンに戻ってくる元気が残らないの。"
+  },
+  {
+   "wav": "cache/voice/metan_86b59d13aa708fe229d2.wav",
+   "sec": 7.093,
+   "spoken": "でも安心して。2回目からは道も敵も分かっているから、ぐっと速くなるわ。一番大変なのは、最初の1回だけ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ddb8e75067ae4337a528.wav",
+   "sec": 3.125,
+   "spoken": "じゃあ、最初の1回をどう越えるかが大事なのだ。"
+  }
+ ],
+ "2-04-goal": [
+  {
+   "wav": "cache/voice/metan_038f253be39d6d052fb4.wav",
+   "sec": 7.381,
+   "spoken": "その通り。ストーリーを何とかクリアさえすれば、あとは自由に遊んでいいの。だから最初の目標は、「エンドゲームに着くこと」。"
+  },
+  {
+   "wav": "cache/voice/metan_05b82446e5b32d81f073.wav",
+   "sec": 5.333,
+   "spoken": "個人的には、ストーリーをじっくり楽しみたい人にも、途中で止まってほしくないなって思ってる。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bb06a1598c3f8b7cc5dd.wav",
+   "sec": 2.4,
+   "spoken": "でも、どうやってこえればいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d6fc1db2b9810516c490.wav",
+   "sec": 4.715,
+   "spoken": "そこで出てくるのが、今日いちばん伝えたいこと。「参考にする人」の話よ。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/metan_9e02746b2b9991dd1fdf.wav",
+   "sec": 5.472,
+   "spoken": "さあ、今日いちばん伝えたいこと。始める前に、参考にする人を1人見つけてほしいの。"
+  }
+ ],
+ "3-01-pick": [
+  {
+   "wav": "cache/voice/zundamon_342200789edaf50cb561.wav",
+   "sec": 2.773,
+   "spoken": "参考にする人？先生みたいなものなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_0ef05b38749818afaa03.wav",
+   "sec": 8.523,
+   "spoken": "そんな感じ。おすすめは、ビルドを紹介している動画やサイトね。見て「これカッコいい！」って思えたものを軸に、最初のキャラを決めるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_06004a90de29ab6b95c8.wav",
+   "sec": 3.168,
+   "spoken": "強さじゃなくて、カッコよさで選んでいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7daba1236a4bcf22457c.wav",
+   "sec": 6.667,
+   "spoken": "いいの。好きなキャラの方が、長く続くもの。それと、候補は2、3キャラに絞って探すのがおすすめよ。"
+  }
+ ],
+ "3-02-why": [
+  {
+   "wav": "cache/voice/zundamon_d8892a26bcb0fed32159.wav",
+   "sec": 1.216,
+   "spoken": "なんで絞るのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7c336aebc74645b04dde.wav",
+   "sec": 15.083,
+   "spoken": "正直、どのアセンダンシーも、探せばビルドは出てくるわ。でも紹介が少ないものは、個人的には、ストーリーが進めにくかったり、エンドゲームで装備を揃えるのが大変だったりすることが多いと思うの。最初は、紹介が多いものから選ぶと安心よ。"
+  }
+ ],
+ "3-03-copy": [
+  {
+   "wav": "cache/voice/zundamon_41f8014a6a067e5cadc0.wav",
+   "sec": 3.691,
+   "spoken": "なるほどなのだ。で、決めたら何を真似すればいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fe2ec99467fcb01aab09.wav",
+   "sec": 7.584,
+   "spoken": "ストーリーの進め方まで載っていると一番いいわ。どのスキルをどの順で取るか、どのサポートジェムを付けるか。そこを真似しながら進むの。"
+  }
+ ],
+ "3-04-tool": [
+  {
+   "wav": "cache/voice/zundamon_e1ec1e85694ff4621f18.wav",
+   "sec": 2.763,
+   "spoken": "ツールも、いっぱい入れた方がいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_2d6957276bf2c329285e.wav",
+   "sec": 8.512,
+   "spoken": "最初はビルドの動画だけで、用意は十分。いきなり色々入れると、頭がパンクしちゃうわ。2回目からなら、色々使ってみてもいいわね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fda8f6847af173b56737.wav",
+   "sec": 2.315,
+   "spoken": "動画1本でいいなら、気が楽なのだ！"
+  }
+ ],
+ "3-05-oni": [
+  {
+   "wav": "cache/voice/metan_abd1db70b16b13179003.wav",
+   "sec": 2.624,
+   "spoken": "……でもね、ここだけは、鬼バナナで言わせて。"
+  },
+  {
+   "wav": "cache/voice/metan_25c23e0c04403f79f1a9.wav",
+   "sec": 7.2,
+   "spoken": "何も見ずに突っ込んで、出鼻をくじかれてやめちゃうくらいなら、参考を1つ持って始めて。これだけは、本当にお願い。"
+  },
+  {
+   "wav": "cache/voice/zundamon_5379635914d982a0f347.wav",
+   "sec": 3.957,
+   "spoken": "ひっ……！わ、分かったのだ！前のぼくに聞かせたいのだ……。"
+  }
+ ],
+ "3-06-free": [
+  {
+   "wav": "cache/voice/metan_20b47366f17df6458e32.wav",
+   "sec": 7.648,
+   "spoken": "もちろん、何も見ずに自分の力で進むのが楽しい、っていう人もたくさんいるわ。その遊び方も素敵だし、全然否定しない。"
+  },
+  {
+   "wav": "cache/voice/metan_e0205156d22b716b3238.wav",
+   "sec": 8.16,
+   "spoken": "ただ、初めてハクスラを触る人や、無料だからちょっと触ってみようって人には、個人的には、参考があった方がずっと楽しめると思うの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3df599326bf1cf5611a3.wav",
+   "sec": 2.069,
+   "spoken": "自分に合う方を選べばいいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_fab4d7e250b44daa5bee.wav",
+   "sec": 5.899,
+   "spoken": "そういうこと。でも、参考があっても、詰まる時は詰まるわ。次は、そんな時の考え方の話ね。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/metan_e834958cc884f7f03292.wav",
+   "sec": 3.2,
+   "spoken": "参考を持っていても、ボスに何回も負けることはあるわ。"
+  }
+ ],
+ "4-01-notyou": [
+  {
+   "wav": "cache/voice/zundamon_baf7167d0bdf9dc53494.wav",
+   "sec": 3.573,
+   "spoken": "前のぼくなのだ。あの時は、すごく落ち込んだのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_354277766164a67f1d35.wav",
+   "sec": 8.395,
+   "spoken": "このゲーム、詰まった時の心のダメージが大きいの。だから先に言っておくわね。それは腕のせいじゃなくて、まだ揃っていないだけのことが多いの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_37432353d03612e86ada.wav",
+   "sec": 2.475,
+   "spoken": "装備・スキル・サポートジェムなのだ！"
+  }
+ ],
+ "4-02-prep": [
+  {
+   "wav": "cache/voice/metan_ee43acc304775ae0f552.wav",
+   "sec": 4.629,
+   "spoken": "そう。だから詰まったら、一度ボスから離れて、準備の時間にしましょう。"
+  },
+  {
+   "wav": "cache/voice/metan_239b0a23187ab0b9242a.wav",
+   "sec": 5.408,
+   "spoken": "1つ目。道中の雑魚を狩って、ジェムを集めたり、装備を買うためのゴールドを貯めたりする。"
+  },
+  {
+   "wav": "cache/voice/metan_7617ce24151ae43c6f20.wav",
+   "sec": 6.517,
+   "spoken": "2つ目。参考にしている動画やサイトを見直す。スキルの取り順やサポートジェムが、どこかずれていることもあるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e5c08a30141cc605807e.wav",
+   "sec": 3.211,
+   "spoken": "ストーリーのネタバレが見えちゃったら、どうするのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_bc78c0e78eb7c279d64f.wav",
+   "sec": 6.016,
+   "spoken": "そこはお好みで大丈夫。気にする人は戦い方だけ見ればいいし、気にしない人はまるごと見てもいいの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_5b2227ae2fc26fcdb7bb.wav",
+   "sec": 1.931,
+   "spoken": "準備すれば、また挑めるのだ。"
+  }
+ ],
+ "4-03-easy": [
+  {
+   "wav": "cache/voice/metan_386275af4a9f027e98a2.wav",
+   "sec": 10.688,
+   "spoken": "そういうこと。右も左も分からないまま無理をすると、ストーリーだけで燃え尽きちゃう。参考を真似して、気軽に遊べるくらいの手ごたえにして、この世界の雰囲気を楽しんでほしいの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7f49ec1bebc8feb85e49.wav",
+   "sec": 2.987,
+   "spoken": "気軽に、なのだ。それなら続けられそうなのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_4f46c1cc34e297c7833c.wav",
+   "sec": 4.16,
+   "spoken": "じゃあ最後に、今日のまとめと、私の気持ちを少しだけ話させてね。"
+  }
+ ],
+ "5-01-sum": [
+  {
+   "wav": "cache/voice/metan_38ffd202e10f87fbd91d.wav",
+   "sec": 4.597,
+   "spoken": "今日のまとめ。ストーリーは手ごわく作られていて、本番はその先のエンドゲーム。"
+  },
+  {
+   "wav": "cache/voice/metan_23d3d2dee1f3484307e4.wav",
+   "sec": 4.437,
+   "spoken": "だから、参考にする人を1人見つけて、燃え尽きずにエンドゲームまで行こう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_75e4cb81ace06f8ded9a.wav",
+   "sec": 2.464,
+   "spoken": "今度こそ、エンドゲームまで行くのだ！"
+  }
+ ],
+ "5-02-heart": [
+  {
+   "wav": "cache/voice/metan_efddb6314a15d261d059.wav",
+   "sec": 10.048,
+   "spoken": "ここからは私の気持ちなんだけど……このゲーム、遊ぶ人が多いほど、もっと楽しくなるの。だから、この動画を見てくれた人には、できるだけ長く遊んでほしいなって思ってる。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a7634e913f98d6ab1006.wav",
+   "sec": 1.792,
+   "spoken": "ぼくも、長く遊びたいのだ！"
+  }
+ ],
+ "5-03-ad": [
+  {
+   "wav": "cache/voice/metan_8251bf39c310b8c4ddb8.wav",
+   "sec": 13.653,
+   "spoken": "それと、宣伝を少しだけ。エンドゲームに着くと、装備を自分で作るクラフトが楽しくなってくるわ。そんな時は、私たちが作っている無料のクラフトシミュレーター、「エグザイルデスク」で、本番の前に試し打ちしてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6400376f494918af7cfe.wav",
+   "sec": 2.059,
+   "spoken": "概要欄のリンクから行けるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_1cb44787631535d14f3a.wav",
+   "sec": 3.68,
+   "spoken": "それから、初心者さん向けの記事も、いま準備しているところよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_48612848b9a69d499090.wav",
+   "sec": 0.981,
+   "spoken": "楽しみなのだ！"
+  }
+ ],
+ "5-04-bye": [
+  {
+   "wav": "cache/voice/metan_fef4997c61d36ba68b9f.wav",
+   "sec": 3.136,
+   "spoken": "それじゃあ、1.0の世界で、また会いましょう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_02e84327bec776f86b9c.wav",
+   "sec": 0.832,
+   "spoken": "またなのだ！"
+  }
+ ]
+}

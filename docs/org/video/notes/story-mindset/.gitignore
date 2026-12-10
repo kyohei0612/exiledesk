@@ -1,0 +1,5 @@
+img/
+__pycache__/
+img_low/
+img_short/
+img_short_low/
