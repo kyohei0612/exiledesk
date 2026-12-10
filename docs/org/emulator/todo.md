@@ -27,3 +27,11 @@
 - engine.md ⑦ の残り (タリスマン・段 0・ジュエル・英語の reduced・パペットマスター・⑦12 3 属性 = E-98)・⑦13 golden の控えが 10-21 のまま — 片付いた (10-28 に ⑦ で片付け、⑦13 は 11-10 棚卸しで落とした。頼まれたら洗って取り直す)
 - 貼り付けのジュエルの枠 2/2 を poe2db で確かめていない — 古い (10-28 に E-24 で片付いた)
 - 本番待ちのスイッチ triAttr (E-98) と英語の reduced / less を正の数で出す直し 0967dfa33 (E-92) — v0.1.637 で本番 (fc7f1578b)
+
+## 12-10 C の紙の掃除で見つけたコードの不具合の候補 (直していない、jin-c)
+- `apply-currency.ts` の `ilvl:` の欄・`apply-force.ts:140` の指名・`tier-rank.ts` の `minIlvlFor` が冒涜専用 MOD (段 65) をアイテムレベルで弾く = E-11b の例外 (冒涜専用はアイテムレベルを見ない) と食い違う疑い。3 か所まとめて確かめる。
+- `scripts/data-all.mjs` の STEPS に `build-essence-families-from-client.mjs` が無い (E-06「台本を足したらこの表に 1 行」)。
+- データ: `poe2db-pool-fixes.json` の `Body_Armours_str_dex_int/Desecrated_Strength` 2427・`Desecrated_Dexterity` 3846 (E-62「冒涜専用どうしの重みは全部同じ」= 2500 でない)。異界の指輪 800 / 1200 はオーナーに聞く。`patch.ts:334` のコメントも同じ。
+- `apply-extra.ts:73` のインフューザーの `+ 10` 直書き・`apply-currency.ts:25 INFUSER_OVER` は使う所が無い・既定の上限 `apply-act.ts` の `QUALITY_MAX` と `htc/quality.ts` の `BASE_MAX_QUALITY` の 2 つ持ち (engine.md ⑧ の数の表が見ない)。
+- `stage-draw.ts` の `removeOne` はどこからも呼ばれない (stage-core の再輸出だけ)。`stage-core.ts:218` のコメントが無い「⑦8」を指す。
+- 画面の文の「普通の MOD」(E-95 違反、omen-words.ts はジン・ほかはデザイン・エミュ・チュートリアル・シミュ) と、本番の mark100 を「開発版だけ」と書く説明 (`release-flags*.ts`・`craft-stage-shelf.ts`、デザイン)。ブラックへ報告済み。

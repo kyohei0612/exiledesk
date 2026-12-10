@@ -2,7 +2,7 @@
  * apply-mark.ts — 1.0 のフォージマーク・ブラッドマーク (E-43・E-43a、ジン部長 12-09)。
  * 2 手 (オーナー 12-09): 素材の手 `mark:<英語名>` で選んだ MOD に印だけ付ける (結果は変わらない、StageMod.mark・markBy)、
  * リフォージの手 `reforge` (鍵 REFORGE) で印の付いた MOD を固定 (フラクチャー) に置き換える。冒涜の発現 (`reveal`) と同じく鍵で打つ手。
- * 素材 6 種は marks-100.json (poe2db の札の文)。開発版だけ (release-flags の mark100。本番は棚に出さず打てない)。
+ * 素材 6 種は marks-100.json (poe2db の札の文)。本番で有効 (release-flags の mark100 は RELEASED)。
  * 付く MOD の中身は未公開 (poe2db に無い) ので、リフォージで印の MOD を外してカオスオーブと同じ選び方でランダムな MOD を付け固定にする仮 (オーナー 12-09)。
  * 分からない決まりは marks-100.json の rules (E-43a のスイッチ)。
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
@@ -63,7 +63,7 @@ export const markKey = (en: string): string => `${MARK_PREFIX}${en}`;
 const markOf = (key: string): MarkRow | null => (key.startsWith(MARK_PREFIX) ? MARKS[key.slice(MARK_PREFIX.length)] ?? null : null);
 /** 印の手か */
 export const isMark = (key: string): boolean => !!markOf(key);
-/** 棚に並べる印の手 (開発版 = flag mark100 の時だけ 6 品。本番は空) */
+/** 棚に並べる印の手 (flag mark100 の時 6 品。mark100 は RELEASED = 本番でも 6 品) */
 export const markKeys = (): string[] => (flag("mark100") ? Object.keys(MARKS).map(markKey) : []);
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);
