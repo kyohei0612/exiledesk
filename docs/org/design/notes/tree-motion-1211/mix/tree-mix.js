@@ -37,6 +37,16 @@ css.textContent = `
   border-color: color-mix(in srgb, var(--exile-color-accent-focus) 70%, transparent) !important; color: var(--exile-color-accent-focus) !important;
   background: color-mix(in srgb, var(--exile-color-bg-canvas) 92%, transparent) !important; box-shadow: 0 4px 14px rgba(0,0,0,.55) !important; }
 :root[data-look] [data-tree-run-veil] { background: color-mix(in srgb, var(--exile-color-bg-canvas) 45%, transparent) !important; }
+[data-mix-lit] { padding: 3px 12px !important; border-radius: 999px; border: 1px solid var(--exile-color-accent-focus); color: var(--exile-color-text-title) !important;
+  background: color-mix(in srgb, var(--exile-color-accent-focus) 14%, transparent); box-shadow: 0 0 0 1px var(--exile-color-accent-focus), 0 0 16px color-mix(in srgb, var(--exile-color-accent-focus) 40%, transparent); }
+.mix-water { position: absolute; border-radius: 2px 2px 10px 10px; overflow: hidden; pointer-events: none; mix-blend-mode: screen; z-index: 2;
+  transition: top .45s cubic-bezier(.2,.8,.3,1), height .45s cubic-bezier(.2,.8,.3,1);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--exile-color-accent-cold) 34%, transparent), color-mix(in srgb, var(--exile-color-accent-cold) 18%, transparent)); }
+.mix-water::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: color-mix(in srgb, var(--exile-color-accent-cold) 85%, transparent); box-shadow: 0 0 10px var(--exile-color-accent-cold); }
+.mix-water::after { content: ""; position: absolute; left: -50%; top: -5px; width: 200%; height: 10px; opacity: .55;
+  background: radial-gradient(ellipse 18px 5px at 50% 100%, color-mix(in srgb, var(--exile-color-accent-cold) 70%, transparent) 60%, transparent 62%) 0 0 / 36px 10px repeat-x; animation: mix-wave 2.4s linear infinite; }
+.mix-water[data-calm]::after { animation: none; }
+@keyframes mix-wave { to { transform: translateX(36px); } }
 .mix-reach { position: absolute; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--exile-color-text-tertiary) 30%, transparent); overflow: hidden; }
 .mix-reach i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--exile-color-accent-focus); box-shadow: 0 0 8px var(--exile-color-accent-focus); }
 .mix-seg button[data-on] { background: var(--exile-color-accent-focus); color: var(--exile-color-tab-on-ink, #1d0c02); }
@@ -185,18 +195,40 @@ function flow(t) {
   const run = $("[data-tree-run]"); run?.animate([{ boxShadow: "0 0 0 0 var(--exile-color-accent-focus)" }, { boxShadow: "0 0 0 10px transparent" }], { duration: 700, iterations: 3 });
 }
 
-// ---- 回した後 (案): 箱の下の外に「来た人の割合」の細い帯。カードの中は触らない ----
+// ---- 案 3 の水位 (オーナー 12-11「カード内に水みたいに溜まっていく案３をこのアイテムカードでやる」): 来た人の割合だけカードの中に下から水が溜まる。
+//      回している間は人数が増えるたびに水位が上がり、回した後も残る。字が読めるよう薄い青を screen で重ねる (暗い地だけ明るくなり、字の明るさは落ちない) ----
 function drawReach(t) {
   const l = layer(t), want = new Map();
   for (const r of $$("[data-tree-run-reach]", t.pane)) { const n = Number(r.textContent.replace(/[^\d]/g, "")); if (t.box[r.dataset.boxId] && n >= 0) want.set(r.dataset.boxId, n); }
-  for (const el of $$(".mix-reach", l)) if (!want.has(el.dataset.id)) el.remove();
+  const goal = Number((document.body.innerText.match(/回している\s*\d+\s*\/\s*(\d+)/) || [])[1] || 0);
+  const all = Math.max(1, goal, ...want.values()); // 回している間は目標の人数 (100)、回した後は根に来た人数で割る
+  for (const el of $$(".mix-water", l)) if (!want.has(el.dataset.id)) el.remove();
   for (const [id, n] of want) {
-    const b = t.box[id]; let el = $(`.mix-reach[data-id="${id}"]`, l);
-    if (!el) { el = document.createElement("div"); el.className = "mix-reach"; el.dataset.id = id; el.innerHTML = "<i></i>"; l.appendChild(el); }
-    Object.assign(el.style, { left: `${b.x + 8}px`, top: `${b.y + b.h + 6}px`, width: `${b.w - 16}px` });
-    $("i", el).style.width = `${Math.min(100, n)}%`;
+    const b = t.box[id], h = Math.round((b.h - 6) * Math.min(1, n / all)); let el = $(`.mix-water[data-id="${id}"]`, l);
+    if (!el) { el = document.createElement("div"); el.className = "mix-water"; el.dataset.id = id; Object.assign(el.style, { left: `${b.x + 3}px`, width: `${b.w - 6}px`, top: `${b.y + b.h - 3}px`, height: "0px" }); l.appendChild(el); el.getBoundingClientRect(); }
+    Object.assign(el.style, { left: `${b.x + 3}px`, width: `${b.w - 6}px`, top: `${b.y + b.h - 3 - h}px`, height: `${h}px` });
+    el.toggleAttribute("data-calm", level === "off");
   }
 }
+
+// ---- 回し終えた時 (オーナー 12-11「札を光らせるだけ」): 「100 人回した結果」の窓は開かず (開いたらすぐ木に戻す)、道具の列の結果の札を光らせる。
+//      窓は「結果のまとめ」・段の札 4 から開く (そちらは今のまま)。動きの強さが切でも札の印は付ける (光の脈だけ止める)
+let runAt = 0, resultLit = false;
+document.addEventListener("click", (e) => { if (e.target.closest?.("[data-tree-run], [data-tree-run-few]")) { runAt = Date.now(); resultLit = false; } }, true);
+new MutationObserver(() => {
+  // 札は描き直されるので、光らせた後は毎回印を付け直す
+  if (resultLit) { const el = document.querySelector("[data-tree-run-sum]") ?? document.querySelector("[data-tree-run-hold]"); if (el && !el.hasAttribute("data-mix-lit")) el.setAttribute("data-mix-lit", ""); }
+  if (!runAt) return;
+  if (Date.now() - runAt > 180000) { runAt = 0; return; }
+  const back = $$("button").find((b) => /ツリーに戻る|Back to tree/.test(b.textContent));
+  if (!back) return;
+  runAt = 0; back.click();
+  setTimeout(() => {
+    const el = $("[data-tree-run-sum]") ?? $("[data-tree-run-hold]"); if (!el) return;
+    resultLit = true; el.setAttribute("data-mix-lit", "");
+    if (level !== "off") el.animate([{ boxShadow: "0 0 0 0 var(--exile-color-accent-focus)" }, { boxShadow: "0 0 0 8px transparent, 0 0 28px var(--exile-color-accent-focus)" }, { boxShadow: "0 0 0 1px var(--exile-color-accent-focus)" }], { duration: 900, iterations: 3, easing: "ease-out" });
+  }, 120);
+}).observe(document.body, { childList: true, subtree: true });
 
 // ---- つなぐ ----
 window.__mix = { readTree, grow, doFocus, unfocus, flow, seen };
@@ -204,7 +236,9 @@ if (!reduce) {
   let t = null, timer = 0, hoverTimer = 0;
   const refresh = () => { t = readTree(); return t; };
   // 木が出揃ったら育てる (初回は全部、後から増えた箱はその箱だけ)
-  new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => {
+  // 回している間は木がずっと描き直されるので、水位だけは 250ms ごとに描く (待ち続けて描かれないのを防ぐ)
+  let lastReach = 0;
+  new MutationObserver(() => { if (Date.now() - lastReach > 250 && refresh()) { lastReach = Date.now(); drawReach(t); } clearTimeout(timer); timer = setTimeout(() => {
     if (!refresh()) return;
     drawReach(t);
     const ids = Object.keys(t.box).filter((x) => !seen.has(x)); ids.forEach((x) => seen.add(x));
