@@ -342,7 +342,7 @@ const keepKey = (h: Hand): string => (h.keep ? `k:${h.keep.map((a) => a.modId).s
  */
 export const sameHand = (a: Hand, b: Hand, veil = true): boolean => a.currency === b.currency && [...a.omens].sort().join() === [...b.omens].sort().join() && keepKey(a) === keepKey(b) && targetsKey(a) === targetsKey(b) && (!veil || (a.veil ?? "") === (b.veil ?? ""));
 export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims: readonly Aim[] = [], only: ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null = null, groupOf?: (a: Aim) => string, holds?: boolean): void {
-  // holds = この箱の見本に消せる ☑ の狙いがあるか (判定 holdsAim、tree-hand-plan の holdsAimOf)。決め方はこれ 1 つ (sim-rules-hand B17・G-05、12-03 朝。前の道の形の数え mayHoldAim は消した)。
+  // holds = この箱の見本に消せる ☑ の狙いがあるか (判定 holdsAim、tree-hand-plan の holdsAimOf)。決め方はこれ 1 つ (sim-rules-hand B17・SG-05、12-03 朝。前の道の形の数え mayHoldAim は消した)。
   // 判定の無い時 (データを読む前) は持って着きうるとして作る (誰も来ない箱は精査で見える。無い箱は回すと止まる)
   const hold = (): boolean => holds ?? true;
   const b = d.boxes[id];

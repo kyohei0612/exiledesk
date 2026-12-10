@@ -14,7 +14,7 @@ export const looseKey = (k: string): string => k.replace(/#d\d+\.\d+#c\d+\.\d+#a
 /**
  * (S-60e) 失敗の箱 (外れ・狙いが消えた) へ入る比べでは刺さったルーンの組を見ない (ソケットの数は見る)。
  * ルーンは失敗で外れないので、失敗の道でルーン付きと無しの同じ形を別の箱にすると、ルーンの手をもう 1 回置かせることになる。当たり・打った後・完成の判定は今どおり見る。
- * 外れが消えたは狙い無しの手の結果と同じ扱いで外れの道に入れない (S-28f・sim-rules-hand D16・G-07。前は入れていた)
+ * 外れが消えたは狙い無しの手の結果と同じ扱いで外れの道に入れない (S-28f・sim-rules-hand D16・SG-07。前は入れていた)
  */
 export const FAIL_OUTS: ReadonlySet<string> = new Set(["junk", "lost"]);
 /** 失敗の箱か (box D12 の見本 = box-card の runeFirst は失敗の箱だけ) */

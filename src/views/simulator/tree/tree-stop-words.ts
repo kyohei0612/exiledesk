@@ -17,7 +17,7 @@ type Why = TreeRunResult["stuckWhy"][string];
 export type StopWords = { step: number; hand: string; head: string; cause: string; fix: string; bug: boolean };
 
 /** 結果の箱の名前 (「外れが消えた」など) */
-const outWord = (doc: TreeDoc, id: string): string => { const b = doc.boxes[id], w = b ? outWords(b.out, b.junkKey) : undefined; return w ? tr(w[0], w[1]) : ""; }; // blocked は鍵で 3 つ (G-08)
+const outWord = (doc: TreeDoc, id: string): string => { const b = doc.boxes[id], w = b ? outWords(b.out, b.junkKey) : undefined; return w ? tr(w[0], w[1]) : ""; }; // blocked は鍵で 3 つ (hand SG-08)
 /** 手のある箱 (止まりの付け先が結果の箱の時はその親) */
 function handBoxOf(doc: TreeDoc, at: string, w: Why | undefined): string {
   if (w?.from && doc.boxes[w.from]) return w.from;

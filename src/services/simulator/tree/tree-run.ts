@@ -323,7 +323,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
 /** 箱の呼び名「n 段目の外れ」(止まりの文の来た道、S-141。段は左の「n 段目」と同じ数え = tree-step-rows、辞書 F-03) */
 export function boxWord(doc: TreeDoc, id: string): string {
   const n = stepRow(doc, id);
-  const w = outWords(doc.boxes[id]?.out ?? "start", doc.boxes[id]?.junkKey) ?? ["箱", "box"]; // 名前の表は tree-out-words (整理 ③-6。blocked は鍵で 3 つ、G-08)
+  const w = outWords(doc.boxes[id]?.out ?? "start", doc.boxes[id]?.junkKey) ?? ["箱", "box"]; // 名前の表は tree-out-words (整理 ③-6。blocked は鍵で 3 つ、hand SG-08)
   return tr(`${n + 1} 段目の「${w[0]}」`, `step ${n + 1} "${w[1]}"`);
 }
 /**

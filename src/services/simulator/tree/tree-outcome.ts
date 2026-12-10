@@ -213,7 +213,7 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
   // 「いずれかの元素耐性」の札 (S-10h ③): 印の modId は札の名前で、付いた元素とは限らない (冷気で付いた見本の印も火の modId)。
   // 札の分は元素を見ず、一般の火・冷気・雷耐性の数が減ったかで 1 つの鍵 `ele` にする (前は冷気・雷で付いた見本だけ鍵が付かず、空の「狙いが消えた」の枠が出た)
   const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)
-  // 数えは「いずれか」の札が取った本の数 (tree-keep の eleClaimedOf = tree-miss の eleClaimOf。冒涜も後回しで取り、エッセンスのクラフト MOD の元素耐性も数える。余った耐性は数えない = sim-rules-box A3・G-03、12-03 朝)
+  // 数えは「いずれか」の札が取った本の数 (tree-keep の eleClaimedOf = tree-miss の eleClaimOf。冒涜も後回しで取り、エッセンスのクラフト MOD の元素耐性も数える。余った耐性は数えない = sim-rules-box A3・SG-03、12-03 朝)
   const eles = (it: StageItem): number => (data && doc ? eleClaimedOf(data, doc, it).size : [...it.prefixes, ...it.suffixes].filter((m) => !m.desecrated && !m.crafted && ANY_ELE_FAMILIES.includes(m.family)).length);
   const gone = [...kept].filter((id) => !ele.has(id) && has(before, id) && (!has(after, id) || dual.includes(id))).sort(); // (hand D14) ☑ した数より減った同じ MOD も消えた MOD
   if (eg !== undefined) { if (eg) gone.push(eg); } else if ([...kept].some((id) => ele.has(id)) && eles(after) < eles(before)) gone.push("ele"); // 2 本以上 ☑ は消えた本の番号で (eleLostKey、S-10h2 ⑦)
@@ -264,7 +264,7 @@ function countedAims(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, 
 }
 /**
  * ☑ の無い完成形の MOD (印なし) = この人では外れ (S-22)。ただし消える手の残したい MOD に ☑ した物は、その手の結果では印あり (消えたら狙いが消えた。
- * sim-rules-box C3・G-01 のオーナー 12-03 決、12-03 朝「その消去の後だけ」= 呼ぶ側 countedAims が残したい MOD の印を落とさない。前は残したい MOD に選んであっても外れが消えた)
+ * sim-rules-box C3・SG-01 のオーナー 12-03 決、12-03 朝「その消去の後だけ」= 呼ぶ側 countedAims が残したい MOD の印を落とさない。前は残したい MOD に選んであっても外れが消えた)
  */
 function unaimedOn(data: PatchData, doc: TreeDoc, before: StageItem, aimed: ReadonlySet<string> | null | undefined, mark: string): boolean {
   if (!aimed || aimed.has(mark)) return false;
@@ -344,7 +344,7 @@ export function holdBefore<T>(fn: () => T): T {
 function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pre: string | null, extra: readonly Aim[]): BoxOut[] | null {
   // 確定フラクチャー (D-03・S-43a): 箱は「✦ の MOD が固定された」1 つ (外れの枝なし)。狙いは品で固定される ✦ の印 (✦ が 2 つ以上なら付いている物。前は 1 つ目の印に決め打ちで、冷気の道でも火の狙いになり外れの箱に落ちた)
   // (S-41b、スイッチ startShape) 印の無い木のフラクチャー: 外れの箱を作らず、☑ (狙い無しは固定されうる完成の狙い = 「〇〇がフラクチャーされた場合」) ごとの当たりの箱だけ
-  // フラクチャーの手は当たりだけ (H3・hand-table A25・hand-table A26、オーナー 12-03 決 G-01): 当たりが 0 (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた) でも
+  // フラクチャーの手は当たりだけ (H3・hand-table A25・hand-table A26、オーナー 12-03 決 hand SG-01): 当たりが 0 (選んだ MOD が固定されえない品 = まだ付いていない・未発現だけ・冒涜で付いた) でも
   // 下のいつもの数え上げ (外れの箱が出る) に落とさず null。当たり 0 の時に手の窓で断るかは今のまま。
   // H4: 狙い無しで固定されうる完成の狙いが 1 つも無い品も null (外れの枝は描かず、手の窓でポップ = tree-frac-pick の fracNoAim。オーナー 12-03 夕)
   if (noMarkFrac(doc, h)) { const its = Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1).item); const l = (h.free ? fracFreeOuts(data, doc, its) : extra.filter((a) => its.some((it) => sureFracOuts(data, doc, it, h, [a]).length))).map((aim) => ({ out: "hit" as OutKind, aim })); return l.length ? l : null; }

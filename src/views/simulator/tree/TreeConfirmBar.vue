@@ -1,7 +1,7 @@
 <!--
   TreeConfirmBar.vue — 木の枠の下の帯の黄色い「? 要確認 n ▸ 次へ」とカード (end A11 ③、案 B、スイッチ stopWin。オーナー 11-25「b」)。
   数えは輪・道ごと (tree-confirm)。「次へ」で 1 つずつその箱へ寄り、帯の上にその輪のカード (見出し・原因) を出し、通る道を照らす (S-201g)。
-  「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・G-01。ボタンと「✓ 見た」は 12-03 に消した)
+  「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・SG-01。ボタンと「✓ 見た」は 12-03 に消した)
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";

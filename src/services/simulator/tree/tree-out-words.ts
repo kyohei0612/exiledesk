@@ -18,7 +18,7 @@ export const OUT_WORDS: Record<TreeBox["out"], readonly [ja: string, en: string]
   blocked: ["打てない枝", "Can't-use branch"],
 };
 /**
- * (sim-rules-hand G10・G-08、sim-dict) 種類 blocked の名前を鍵で 3 つに: ec: = 打てない枝の箱 (S-33e2)、lt: = 低ティアの枝の箱 (古い木、S-33g)、
+ * (sim-rules-hand G10・SG-08、sim-dict) 種類 blocked の名前を鍵で 3 つに: ec: = 打てない枝の箱 (S-33e2)、lt: = 低ティアの枝の箱 (古い木、S-33g)、
  * 鍵無し = 打てず止まり (前の版の「エッセンスと同じ MOD」の箱。今は作らない、S-33e ⑧)。保存の形は変えない
  */
 export const blockedWords = (junkKey: string | undefined): readonly [ja: string, en: string] =>

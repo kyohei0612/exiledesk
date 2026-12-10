@@ -489,7 +489,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
       return Object.values(doc.boxes).filter((b) => b.id !== "start" && !b.hand && !b.back && !b.done && !b.split && !!setFor(b.id, b.id, m)?.has(keyFor(b.id, k, m)) && lvFits(item, aimed, b.id)).map((b) => b.id).sort(treeOrder(doc));
     },
     aimedOf: (id) => samples(id).map(() => aimedAt(id)),
-    // 当たるかは外れの式 1 本 (☑ の完成形の狙い・☑ の置き石に当たる = 外れでない。同じ文の別 modId も持っている狙い。置き石も消えたら狙いが消えた = sim-rules-hand F13・G-02)
+    // 当たるかは外れの式 1 本 (☑ の完成形の狙い・☑ の置き石に当たる = 外れでない。同じ文の別 modId も持っている狙い。置き石も消えたら狙いが消えた = sim-rules-hand F13・SG-02)
     holdsAim: (id) => { const am = aimedAt(id), miss = missAims(data, [...(doc.memoAims ?? []), ...placedAims(data, doc)].filter((g) => am.has(markOf(doc, g)))); return samples(id).some((s) => [...s.item.prefixes, ...s.item.suffixes].some((m) => !m.fractured && !isMissMod(m, miss, s.item))); },
     holdsAll(id) { const goals = judgeGoals(data, doc), ss = samples(id); return goals.length > 0 && ss.length > 0 && ss.every(() => { const am = aimedAt(id); return goals.every((g) => am.has(markOf(doc, g))); }); }, // 比べるのは完成形の見本の形 (フラックスで変えた後の狙い、S-31k ③)。スイッチの外は打った後だけ
     fillsGoal: (id) => samples(id).some((s) => goalFilled(data, doc, s.item)),

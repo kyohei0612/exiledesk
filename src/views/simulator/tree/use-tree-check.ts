@@ -86,7 +86,7 @@ export function useTreeCheck(doc: Ref<TreeDoc>, on: () => boolean, priced?: () =
   const routeKey = computed(() => routeKeyOf(doc.value));
   /** 未設定の無かった道の形 (今の形と同じ間だけ合格) */
   const passedKey = ref<string | null>(null);
-  /** 要確認 (輪・道ごと、end A11 ③、スイッチ stopWin)。「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・G-01) */
+  /** 要確認 (輪・道ごと、end A11 ③、スイッチ stopWin)。「このままでいい」は無い (全部直すまで回せない、sim-rules-run 原則 1・SG-01) */
   const confirms = computed(() => (checkedKey.value === routeKey.value ? confirmGroups(doc.value, issues.value, nameOf) : []));
   const confirmLeft = computed(() => confirms.value.length);
   /** 合格 = 未設定が無い + 要確認が 0 (要確認の間は「100 人回す」が灰色) */

@@ -1,5 +1,5 @@
 /**
- * tree-no-sample.ts — 見本が無い時 (箱に着いた人がいない・数え上げられない) の手ごとの結果の箱の形 1 つ (sim-rules-hand B9・G-04、sim-rules-hand-table A28、⚠5 決。印: hand B9・hand-table A28)。
+ * tree-no-sample.ts — 見本が無い時 (箱に着いた人がいない・数え上げられない) の手ごとの結果の箱の形 1 つ (sim-rules-hand B9・SG-04、sim-rules-hand-table A28、⚠5 決。印: hand B9・hand-table A28)。
  * ルーン・フラックス・ヒネコラの髪束・骨の ☑ なし (未発現のまま) = 打った後 1 つ、神 (目標の数値を決めた物) = 目標以上 (当たりの箱) / 目標未満 (外れの箱) の 2 枝。
  * ほかの手 (発現など) は null = 呼ぶ側の今の形のまま。起こりうる結果の数え (tree-outcome の possibleOutsIn) の出口と、手の窓の「結果の箱」の文 (TreeHandShelf の resultText) が呼ぶ
  */

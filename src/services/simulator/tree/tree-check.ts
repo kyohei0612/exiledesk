@@ -32,7 +32,7 @@ type CheckKind = "open" | "noAim" | "cantUse" | "noDone" | "loop" | "noCatalyst"
 /**
  * 合格を止める = 未設定に数える種類 (sim-rules-end 原則 2・A8 ⚠3 決、run B1・recipe E11・E15): 決めていない箱 (open)・刺し忘れのルーン (S-201d)・frameMix と、
  * 知らせ 7 種類 (打てない cantUse・付く MOD を選んでいない当たり noAim・カタリスト無し noCatalyst・戻り先と中身が違う shape・固定の外れで枠が足りない fixedFull・
- * 行き先の無い結果 frameMiss・組み直しで置けなかった決め orphan)。前は 7 種類は赤い ! だけで回せた (end G-01)。
+ * 行き先の無い結果 frameMiss・組み直しで置けなかった決め orphan)。前は 7 種類は赤い ! だけで回せた (end SG-01)。
  * 要確認 (tree-confirm の isConfirm) に入る物は未設定に数えない (end A11)
  */
 const BLOCKS: ReadonlySet<CheckKind> = new Set<CheckKind>(["open", "runeMiss", "frameMix", "noAim", "cantUse", "noCatalyst", "shape", "fixedFull", "frameMiss", "orphan"]);
@@ -54,7 +54,7 @@ const noDoneText = (): string => tr("完成の箱がまだありません。狙�
 /** 末端の無い木 (どの箱にも手か ↩ がある) の印の文。完成のボタンは手・↩ の無い箱にだけ出る (S-54) ので、外してから押す (F6、12-02) */
 const noDoneTipText = (): string => tr("完成の箱がまだありません。どの箱にも次の手か戻り先があるので、狙いがそろった箱の手か戻りを外して『完成』を押してください", "No finished box yet. Every box has a next step or a return, so remove the craft or return from a box with all targets and press Finish");
 /**
- * 「完成の箱が無い」の印 (end A8・end G-01・end A6): 末端の箱 (手・戻り・完成の無い箱、スタートは除く) の当たり → ほかの末端に「完成の箱が無い」。
+ * 「完成の箱が無い」の印 (end A8・end SG-01・end A6): 末端の箱 (手・戻り・完成の無い箱、スタートは除く) の当たり → ほかの末端に「完成の箱が無い」。
  * 末端が無い木 (どの箱にも手か ↩ が付いた組み終わった木) は一番深い段の当たりの箱 (当たりが無ければ一番深い段の箱) に未設定 (open)「未設定: 完成にする箱が無い」
  * (前は末端が無いとスタートに落ちた、11-03 オーナー「フルでツリー作った後スタートが未設定ですなんて馬鹿な話ないだろ」・11-05「完成の箱がないなら末端に未設定を出すべきでは」)。
  * スタートしか無い木だけスタート
@@ -253,7 +253,7 @@ function checkRest(data: PatchData, doc: TreeDoc, dead: ReadonlySet<string>, out
   // 完成の箱が 1 つも無い時の印 (前の「完成にしていない完成の箱 (unfinished) があれば止めない」は unfinished を作らなくなったので無い。12-03 死蔵の片付け)
   if (!done.length) {
     // スイッチ unsetMark: 印は原因の末端の箱に (手・戻り・完成の無い当たり → 無ければほかの末端の箱)。スタートには付けない、スタートしか無い時だけスタート
-    // (end A8・end G-01、10-28 深夜オーナー「末端の枠のせいだからスタートに出したら行かんでしょそもそも」「スタートの枠しかない時は勿論枠はあると思うが」)
+    // (end A8・end SG-01、10-28 深夜オーナー「末端の枠のせいだからスタートに出したら行かんでしょそもそも」「スタートの枠しかない時は勿論枠はあると思うが」)
     for (const x of noDoneMarks(doc)) add(x.boxId, x.kind, x.text);
   }
   const reach = new Set(boxes.filter((b) => b.done).map((b) => b.id));

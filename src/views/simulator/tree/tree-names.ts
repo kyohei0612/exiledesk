@@ -46,7 +46,7 @@ export const OUT_LOOK: Record<TreeBox["out"], { ja: string; en: string; c: strin
   pass: { ja: OUT_WORDS.pass[0], en: OUT_WORDS.pass[1], c: OUT_RGB.pass, icon: "plus" },
   // 分かれ目の行の箱 (打たずに分けた先。副題は行の条件、splitWhenText)
   branch: { ja: OUT_WORDS.branch[0], en: OUT_WORDS.branch[1], c: OUT_RGB.branch, icon: "arrow-right" },
-  // 次のエッセンス / 合金が打てない (S-33e2)。鍵を見ない所の名前は打てない枝、題は headOf が鍵で 3 つに分ける (G-08。前は「エッセンスと同じ MOD」1 つ)
+  // 次のエッセンス / 合金が打てない (S-33e2)。鍵を見ない所の名前は打てない枝、題は headOf が鍵で 3 つに分ける (hand SG-08。前は「エッセンスと同じ MOD」1 つ)
   blocked: { ja: OUT_WORDS.blocked[0], en: OUT_WORDS.blocked[1], c: OUT_RGB.blocked, icon: "x" },
 };
 
@@ -179,7 +179,7 @@ export function headByKind(kind: BoxKind, b: HeadBox, ph: Hand | null | undefine
     case "clash": { const ess = clashEssOf(b.junkKey) ?? ""; return clashHead(ess); }
     // 低ティアの箱 (鍵 lt:、S-33g) は「<狙い> 低ティア MOD」。狙いの名前は親の手の当たりの箱・完成形の狙いから
     case "lowTier": return lowTierHead(b, aimShort);
-    case "stop": { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、G-08)
+    case "stop": { const w = blockedWords(b.junkKey); return tr(w[0], w[1]); } // 鍵無し = 打てず止まり (前の版の箱、hand SG-08)
     case "divine": return outNameOf(ph, b.out); // 神の目標 (S-202)
     case "hitName": return hitHead(kind, b, aimShort);
     // 側 (「(プレフィックス)」など) は付けない (S-41、11-11 オーナー「おけ」。S-65 の題と同じ)

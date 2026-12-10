@@ -48,7 +48,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-33n5 | ネームドの消える手と 100 人回し | → sim-rules-box C3・sim-rules-box C4・sim-rules-box C5・sim-rules-box C6 ほか |
 | S-33n6 | ネームドの決め済みの例外 (この 2 つだけ) | → sim-rules-box A3・sim-rules-box A6・sim-rules-box B12 |
 | S-27h | 印なしのネームドは「外れ MOD」と書かず名前 + 「消えてもいい」 (→ ネー | 要らない: 指すだけ。中身は S-33n2 (ネームドの見せ方)・S-33n7 (外れ MOD) に畳んだ |
-| S-33e3 | 人が選んだ狙いと同じ系統の MOD・ネームド (→ ネームドルール) | 要らない: 指すだけ。中身は S-33n・S-33n2〜n4・S-33n6・S-33n8 に畳んだ (⑥ の simFamily は本番に出し済み = G-04) |
+| S-33e3 | 人が選んだ狙いと同じ系統の MOD・ネームド (→ ネームドルール) | 要らない: 指すだけ。中身は S-33n・S-33n2〜n4・S-33n6・S-33n8 に畳んだ (⑥ の simFamily は本番に出し済み = box SG-04) |
 | S-33n9 | ネームド / ネームレスの札の表 (表 1 枚) | → sim-rules-box B1・sim-rules-box B2・sim-rules-box B3・sim-rules-box B4 ほか |
 | S-33n7 | ネームレスの見せ方 | → sim-rules-box A5・sim-rules-box B4・sim-rules-box B5 |
 | S-33n8 | ネームレスの数え・☑・箱・消える手・回し | → sim-rules-box A2・sim-rules-box C7・sim-rules-box C8・sim-rules-box D2 |
@@ -249,7 +249,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-71b3 | 縮めたらスタートの箱のボタンを出さない | → sim-rules-run F10 |
 | S-71e | 手を変える時に木全部を組み直さない | → sim-rules-run F11 |
 | S-71g | 同じ枠が効かない箱を減らす | → sim-rules-run E5 |
-| S-71h | 「付かない」は着く品の幅で決める | 要らない: オーナー 12-03: 「付かない」の知らせは今のコードが作らない。設計図から外す (sim-rules-end G-03) |
+| S-71h | 「付かない」は着く品の幅で決める | 要らない: オーナー 12-03: 「付かない」の知らせは今のコードが作らない。設計図から外す (sim-rules-end SG-03) |
 | S-71i | 普段の 100 人回し・試走を手分けして回す | → sim-rules-run C10・sim-rules-run C11 |
 | S-72 | 止まり・失敗・沼った場所を分けて出す | → sim-rules-run D5・sim-rules-run D6・sim-rules-run D7・sim-rules-run D8 |
 | S-72c | 1 人目の挑戦 | → sim-rules-end E2 |
@@ -263,7 +263,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-75 | 値段は手入力 + 取引所で探すボタン | → sim-rules-run D17 |
 | S-75c | 取引所で探すはスタートの品のレアリティで | → sim-rules-run D18 |
 | S-75b | 割合・費用は目安の札 (U-18) | → sim-rules-run D16 |
-| S-77 | 足りない所 (未定) の数え方 | 要らない: オーナー 12-03: 「完成にしていない」の知らせは今のコードが作らない。設計図から外す (sim-rules-end G-03) |
+| S-77 | 足りない所 (未定) の数え方 | 要らない: オーナー 12-03: 「完成にしていない」の知らせは今のコードが作らない。設計図から外す (sim-rules-end SG-03) |
 | S-201 | 整理はいつも自動・最終チェックに木のチェック | → sim-rules-end A11 |
 | S-201b | 印の付いた終わりの箱には「中身の違う形の人が着く」を出さない | → sim-rules-run B2 |
 | S-201c | 「中身の違う形の人が着く」は箱をつなぐ時と同じ比べで見る | → sim-rules-run B3 |

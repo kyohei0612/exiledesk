@@ -115,7 +115,7 @@ const NOT_KEPT = new Set(["schema", "boxes", "seq", "picks", "orphans", "startRa
 
 /**
  * 自動のルーン (止まる 1 つ前に挟んだルーンの手、印 autoRune、views の tree-rune-ask の insertAt) を挟む前の形に戻した写し (無ければ d のまま)。
- * 保存しない = 人の手は元の箱・下の決めの付け先も元の道の札のまま書く。開いた後は最終チェックがまた挟む (sim-rules-recipe G-02 のオーナー 12-03 決「人の決めは書き換えない。自動で置く手は保存しない印付きだけ」、12-03 朝)
+ * 保存しない = 人の手は元の箱・下の決めの付け先も元の道の札のまま書く。開いた後は最終チェックがまた挟む (sim-rules-recipe SG-02 のオーナー 12-03 決「人の決めは書き換えない。自動で置く手は保存しない印付きだけ」、12-03 朝)
  */
 function withoutAutoRunes(d: TreeDoc): TreeDoc {
   if (!Object.values(d.boxes).some((b) => b.autoRune)) return d;

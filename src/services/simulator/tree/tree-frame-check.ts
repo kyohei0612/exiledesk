@@ -40,7 +40,7 @@ export function frameIssues(data: PatchData, doc: TreeDoc): FrameIssue[] {
     // エッセンス / 合金の手の「エッセンスと同じ MOD」は箱を作らない。打てない人は「打てない」の枝 (S-33e2 ④) が受け、枝の無い形は予測不可で止めて作り直す (S-33e ⑧) ので未設定に数えない
     // (11-16 オーナー「なんで未設定なのあそこ」、r/VeImcb7b のヒステリーの箱: 前の狙い無しの高貴で普通のクリティカルが付いた人)
     if (m.oc.out === "blocked" && effectOf(doc.boxes[m.box]!.hand?.currency ?? "") === "essence") continue;
-    const w = outWords(m.oc.out, m.oc.junkKey), ja = w?.[0] ?? m.oc.out, en = w?.[1] ?? m.oc.out; // 名前の表は tree-out-words (整理 ③-6。blocked は鍵で 3 つ、G-08)
+    const w = outWords(m.oc.out, m.oc.junkKey), ja = w?.[0] ?? m.oc.out, en = w?.[1] ?? m.oc.out; // 名前の表は tree-out-words (整理 ③-6。blocked は鍵で 3 つ、hand SG-08)
     // from がその箱自身 = ↩ でなく、この箱に入る形の違う枝 (狙い無しの結果を 1 箱にした any など)
     add({ boxId: m.box, kind: "frameMiss", text: m.from && m.from !== m.box
       ? tr(`↩ で着く人がこの手で「${ja}」になると行く箱が無い (回すとここで止まる)`, `Runs arriving by ↩ can end up "${en}" here with no box to go to (they stop here)`)
