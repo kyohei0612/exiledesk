@@ -17,6 +17,8 @@ export const PAPER = /^sim-rules-(.+)\.md$/;
 export const CODE_DIRS = ["src", "scripts", "tests", "server"];
 /** 置き換えてよい所 (フックが守る台本の入る scripts/ は置き換えない) */
 export const REPLACE_DIRS = ["src", "tests"];
+/** index の写しの置き場 (scripts/index-mirror.cjs)。ここでは控えを書かない */
+export const MIRROR = /[\\/]exiledesk-index[\\/]/i;
 /** 見張りのファイル (行の名前がここに在れば「見張りの在る行」、12-10 B16。rule-map も使う) */
 export const WATCH = /^(tests\/|.*\.test\.[cm]?[jt]s$|scripts\/(check-|sim-watch\/|_[\w-]*-probe|[\w-]*-guard|[\w-]*-table\.mjs)|server\/live\/scripts\/|\.claude\/hooks\/)/;
 const EXT = /\.(ts|vue|mjs|cjs|js)$/;
@@ -311,7 +313,9 @@ export function mapCheck(root, m = mapOf(root), only = null, fresh = false) {
     if (m.noWatch.length > base.noWatch) stop.push(`[地図] 見張りの無い行が ${base.noWatch} → ${m.noWatch.length} に増えた (${cap(m.noWatch.filter((k) => !wasRows.has(k)), 8) || "入れ替わり"})。その行の名前をテスト・見張りの台本に書く (見張りを 1 つ足せば別の行を足してよい)`);
     else if (m.noWatch.length < base.noWatch) { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }
   }
-  if (down && !stop.length) {
+  // index の写し (exiledesk-index) では控えを書かない: 書くと写しが index と食い違い、次の commit が止まる (12-10)
+  if (down && !stop.length && MIRROR.test(root)) notes.push("[知らせ 地図] 古い番号・紙だけ・見張りの無い行が減った (控えは作業場で node scripts/sim-rule-map.mjs --check で書き直して一緒に commit する)");
+  else if (down && !stop.length) {
     writeFileSync(bp, JSON.stringify(next, null, 2) + "\n");
     notes.push("[知らせ 地図] 古い番号・紙だけが減ったので控えを書き直した (一緒に commit する)");
   }

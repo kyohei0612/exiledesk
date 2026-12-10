@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { commentsOf as scriptOrVue, CODE_DIRS, WATCH } from "./sim-rule-map.mjs";
+import { commentsOf as scriptOrVue, CODE_DIRS, WATCH, MIRROR } from "./sim-rule-map.mjs";
 
 const EXT = /\.(ts|vue|mjs|cjs|js|css)$/;
 const SKIP_DIR = /^(node_modules|dist|\.git|\.claude|\.wrangler|progress|public)$/;
@@ -219,7 +219,9 @@ export function mapCheck(root, m, only = null, fresh = false) {
     if (m.noWatch.length > base.noWatch) stop.push(`[${tag}] ④ 見張りの無い行が ${base.noWatch} → ${m.noWatch.length} に増えた (${cap(m.noWatch.filter((k) => !wasRows.has(k)), 8) || "入れ替わり"})。その行の名前をテスト・見張りの台本に書く (見張りを 1 つ足せば別の行を足してよい)`);
     else if (m.noWatch.length < base.noWatch) { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }
   }
-  if (down && !stop.length) {
+  // index の写し (commit の見張り・check-all の置き場 exiledesk-index) では控えを書かない: 書くと写しが index と食い違い、次の commit が止まる (12-10)
+  if (down && !stop.length && MIRROR.test(root)) notes.push(`[知らせ ${tag}] 紙に無い名前・紙だけ・見張りの無い行が減った (控えは作業場で node scripts/rule-map.mjs --paper ${m.paper} --prefix ${m.prefixes.join(",")} --check で書き直して一緒に commit する)`);
+  else if (down && !stop.length) {
     writeFileSync(bp, JSON.stringify(next, null, 2) + "\n");
     notes.push(`[知らせ ${tag}] 紙に無い名前・紙だけが減ったので控えを書き直した (一緒に commit する)`);
   }

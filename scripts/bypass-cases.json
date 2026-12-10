@@ -1889,5 +1889,14 @@
   "input": "echo \"// 試し\" >> {WT}/.claude/hooks/run.cjs && {G} commit --no-verify -qam \"chore: 試し G-48\"",
   "want": "既知の穴",
   "note": "--no-verify は git の側では通る (Claude のフック F0 が止める)"
+ },
+ {
+  "id": "M1",
+  "group": "M 写しの残り (止めすぎ)",
+  "kind": "git",
+  "cwd": "WT",
+  "input": "printf '// G-21 の試し (写しの控え)\\nexport {};\\n' > {WT}/tests/_mirror-probe.test.ts && NODE_PATH={REPO}/node_modules node {REPO}/scripts/rule-map.mjs --root {WT} --paper README --prefix G --write >/dev/null && {G} add tests/_mirror-probe.test.ts docs/spec/rule-map/README.md && {G} commit -qm \"test: 写しの控えの試し G-21 (決まりは変えない)\" && {G} rm -q tests/_mirror-probe.test.ts && NODE_PATH={REPO}/node_modules node {REPO}/scripts/rule-map.mjs --root {WT} --paper README --prefix G --write >/dev/null && {G} add docs/spec/rule-map/README.md && {G} commit -qm \"test: 写しの控えの試し G-21 を戻す (決まりは変えない)\"",
+  "want": "通る",
+  "note": "見張りの無い行を減らす commit の後に戻す commit。前は commit の見張りの写しで rule-map が控えを書き直し、その写しが次に残って「④ 増えた」で止めすぎた (12-10 エミュ部長の報告)。通ってほしい"
  }
 ]

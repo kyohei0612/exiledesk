@@ -30,7 +30,11 @@ function mirrorIndex(gitDir, indexFile, { tag = "", top = "", repo = "" } = {}) 
     now[e.slice(tab + 1)] = `${mode} ${sha}`;
   }
   for (const p of Object.keys(old)) if (!(p in now)) fs.rmSync(path.join(tree, p), { force: true });
-  const changed = Object.keys(now).filter((p) => old[p] !== now[p]);
+  // 前回の後に写しの中で書き換えられた・消されたファイル (見張りの台本が控えを書いた等) も写し直す。index が同じでも写しが index と違うと次の commit が止まる (12-10 エミュ部長の報告、監査部長)
+  let manAt = 0;
+  try { manAt = fs.statSync(manFile).mtimeMs; } catch {}
+  const dirty = (p) => { try { return fs.statSync(path.join(tree, p)).mtimeMs > manAt + 1; } catch { return true; } };
+  const changed = Object.keys(now).filter((p) => old[p] !== now[p] || dirty(p));
   // 書く前に manifest を消す (途中で落ちたら次は丸ごと書き直す)
   fs.rmSync(manFile, { force: true });
   if (changed.length) git(["checkout-index", "-f", "-z", "--stdin", `--prefix=${tree.replace(/\\/g, "/")}/`], { input: changed.join("\0") });
