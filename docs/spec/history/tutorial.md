@@ -252,3 +252,14 @@ docs/spec/tutorial.md の ⑦ と T-21b から 11-10 の整理で外した文を
 - **T-33 (撤回) 題材 = 新しい完成形 (不在のアミュレット)**: → T-09・T-21。 — 撤回 (11-10)
 - **T-34 (撤回) 置き換えの順**: → T-09・T-21。 — 撤回 (11-10)
 - **T-31 (撤回) 画面の側が守る約束**: → shared-ui.md の U-17 の 1〜8。 — 撤回 (11-21)
+
+## 12-10 紙の掃除 (12-10 の監査 c-findings tutorial-1・code-screens-a を今のコードに合わせた時に移した文)
+
+- 紙の頭: 前の置き場の書き方は「`src/services/craft-stage/topic-courses*.ts`」。今は `src/services/tutorial/` に在る。
+- ② 手順: 前の種類の書き方は「hand / done / auto / run / end / note」。auto は無くなり、pick・goal・start・fail・unset・test が足されていた。
+- T-09: 前の入口の書き方は「入口はベース選び (`?page=sim-base`) の「チュートリアル」ボタン (T-23)」。11-28 に入口のボタンを消した (T-40)。
+- T-12: 前の文は「案内が木を変える時 (自動で付ける物) は画面と同じ planPick → applyPick を呼ぶだけ」。自動で付ける物は 10-31 朝 (Q1 A) に消え、案内は木を変えない。
+- T-13: 案内のコードが使わなくなった目印 `[data-tree-hand-keep]` (単体)・`[data-tree-fit]`・完成形のカードの行 `[data-card-mod]` (共通の StageItemCard に目印だけ) を一覧から外した。
+- T-30: 「もう選んだ物」の一覧の「品質は狙わない」を外した (品質の欄は S-31i で無い)。
+- T-40: 前の括弧は「0.1.789 で本番。スイッチ `tutHide` は 11-28 に分かれ道ごと片付け、入口のボタンは画面から消した」。表の隠し方の前の書き方は「ボタンを出さない (TreeGoalPage.vue の TUT_ON)」(TUT_ON は 11-28 の片付け e99b16e6c で消えた)。
+- ⑦ R2: 前の文は「コードの入口 (`TreeGoalPage.vue` の TUT_ON) は端末がスマホか (`phoneGoalSteps`) で決める」。11-29 夜もオーナー「流石にまだ」で保留のまま。
