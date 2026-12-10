@@ -85,6 +85,8 @@ export function track(name: string, extra?: string): void {
   if (name === "page:daily") screen("daily"); // デイリークラフトチャレンジのページ (2026-10-22、開発版だけ)
   if (name === "page:recipes") screen("recipes"); // シミュレーターのレシピのページ (2026-10-21)
   if (name === "page:skins") screen("skins"); // PoE2 で使える PoE1 のスキンの一覧 (2026-10-25、開発版だけ)
+  // 人の記事のページ (post:list / new / edit、page.ts の postOf)。page.ts は track を呼んでいたがここに道が無く screen が出ていなかった (Y-105、12-10)
+  if (name === "page:post") screen(`post:${extra ?? ""}`);
   if (name === "page:craft") screen("craft");
   if (name === "page:sim") screen(`sim:${extra ?? ""}`); // シミュレーターの工程のページ (2026-10-19、sim:mods / start / order / play / result)
   // 今のシミュのページ (ツリー・ベース・完成の MOD。2026-10-26 夜、前は Analytics Engine だけで D1 に来ていなかった)
