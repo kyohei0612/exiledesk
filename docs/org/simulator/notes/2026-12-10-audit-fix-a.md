@@ -13,7 +13,12 @@
 - **tests/tutorial/topic-courses の 2 つ** 6eef4529e: 元は 1.0 のジュエルの置き場 (f63666882 の pools-100、1456 毒を付与する確率・1471 クリティカルヒット率がジュエルに付かない)。感情のコースは始めの MOD の毒 → アタックスピード (エメラルドが作れず 7ms で落ちていた)、濃縮された液化した恐怖の文を 1.0 のクリティカルダメージボーナスに。ジュエルの 5 MOD のコースは発現で選ぶクリティカルヒット率 → キャストスピード (種が見つからず時間切れだった)。13 本通る (adv-jewel-five は 91 秒で、線 120 秒に近い。型と同時に回した混みの分もある)。
   気付いた事 (持ち主はエミュ): tests/jewel-video-flow.test.ts も JewelCriticalChance を狙っていて、1.0 では同じ理由で通らない筈 (回していない)。
 
-## 直していない物 (食い違いが無い・持ち主が違う・決めが要る)
+## ブラックの決め (オーナー 12-10「おけ」) の後
+- **A1**: withoutBait はエンジンの決まりの自前ではないとして、check-engine-entry の控えを `--head --write` で取り直した (8496be610)。
+- **A5**: tree-open-speed.mjs に、置いた時の箱の数 (181・532・122・540・555・33) の 8 割を切った木を知らせる (止めない) 形を足した。1.0 の poe2db の値が出た後に重い見本の木を作り直し、止める形に切り替える。紙 R-06b の状態にも書いた。
+- **F12**: デザイン部長が ModTable に `noShare` (U-12t、0c794d142) を足したので、TreeVeilCheck の後から打つ発現の窓に渡す。
+
+## 直していない物 (決め待ちだった時の読み) (食い違いが無い・持ち主が違う・決めが要る)
 - **A7 end F2**: 結果の箱ができた時の自動の ↩ (tree-judge-link の linkByContent) は 12-03 (9063a995b) から表 OUT_END の backFrom を読み、打てない・低ティアの枝 (netBox) も外している。ほかの autoBack の道は同じ手の合流 (end D1・D3)・付け直しで F2 の外。食い違いは見つからなかった。
 - **A7 hand F12**: 後から打つ発現の窓 (TreeVeilCheck) は、骨を持たないので useHeldShares の入力が null になり、ふつうの出やすさの % (r.share・tierFreeShare) が出る。監査どおり。% の列を隠す口が一覧の部品 ModTable (デザイン部長) に無いので、デザインへ口を頼む (dec4f6518 で窓を作った時から % を隠す形は無かった)。
 - **A1 check-engine-entry の F (tree-sure-gone.ts 0→1)**: 当たったのは `withoutBait` の `bait.has(a.modId)`。エンジンの previewUse が返した「確定で消える MOD の id」を数える札から外すだけで、当たりの見方 (aimHits) の自前ではない。エンジンの sameAimTarget に寄せると同じ文の別の MOD まで外れて挙動が変わり、markedWithoutBait (id の組) と食い違う。直すか控えを取り直すかはブラックへ。

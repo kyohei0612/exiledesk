@@ -121,8 +121,8 @@ function pick(a: Aim): void {
       <ModTable
         overlay :data="s.data.value" :item="item"
         :share="shares.shareOf" :tier-share="shares.tierShareOf" :row-dim="dimRow" :tier-dim="dimTier" :hide-dim="true" :row-title="shares.rowTitle" :tier-title="shares.tierTitle" :share-title="shares.shareTitle"
-        :share-head="shares.shareHead.value" :tone="shares.heldCands.value ? 'sky' : 'amber'" :section-late="shares.sectionLate"
-      >
+        :share-head="shares.shareHead.value" :tone="shares.heldCands.value ? 'sky' : 'amber'" :section-late="shares.sectionLate" :no-share="pool != null"
+      ><!-- (hand F12) 後から打つ発現 (骨を持たない = pool) は % を出さない (前はふつうの出やすさの % が出ていた) -->
         <template #tier-actions="{ row: r, tier: tt }">
           <td class="py-0.5 pl-2 text-right">
             <button v-if="pickable(r, tt)" type="button" data-mod-pick data-tree-hand-veil-tier class="tbtn" :class="isChosen(tt.modId ?? r.id, tt.tier) ? 'on' : ''" :aria-pressed="isChosen(tt.modId ?? r.id, tt.tier)" :title="isChosen(tt.modId ?? r.id, tt.tier) ? tr('押すと外す', 'Click to remove') : (plain ? tr(`${tt.rank} 以上が付いたら当たり`, `A hit if ${tt.rank}+ lands`) : tr(`${tt.rank} 以上が発現で選べたら当たり`, `A hit if ${tt.rank}+ is revealed`))" @click.stop="pick({ modId: tt.modId ?? r.id, tier: tt.tier })">{{ isChosen(tt.modId ?? r.id, tt.tier) ? tr("☑ 選んだ", "☑ Picked") : plain ? tr("狙う", "Target") : tr("発現で選ぶ", "Pick") }}</button>
