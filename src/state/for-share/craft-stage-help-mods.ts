@@ -160,7 +160,7 @@ const SPECIAL_ESSENCE: Record<string, SpecialEssence> = {
   },
   "Essence of the Breach": {
     parts: true,
-    notes: ["プレフィックスに「品質の最大値 +20%」。カタリストで品質を 40% まで盛れる (触媒の MOD がその分強くなる)"],
+    notes: ["プレフィックスに「品質の最大値 +20%」。カタリストで品質を 40% まで盛れる (カタリストの MOD がその分強くなる)"],
   },
   "Essence of the Abyss": {
     short: "アビサルロードの紋章",
