@@ -105,7 +105,7 @@
 | Y-102 | 印 | scripts/preview-prod.mjs:(頭)・server/live/src/index.ts:handle |
 | Y-103 | 印 | scripts/build-market-fallback.mjs:(頭) |
 | Y-104 | 印 | scripts/keep-prev-assets.mjs:(頭) |
-| Y-105 | 印 | src/web/page.ts:stop |
+| Y-105 | 印 | src/web/page.ts:stop・src/web/track.ts:track |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 

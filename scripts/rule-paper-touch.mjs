@@ -13,7 +13,8 @@ import { codeMarks as ruleMarks, funcAt } from "./rule-map.mjs";
 import { codeMarks as simMarks, paperRows as simRows } from "./sim-rule-map.mjs";
 
 /** 地図の紙と行の名前の頭 (.claude/hooks/commit-more.cjs の MAP_PAPERS と同じ) */
-export const PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"]];
+export const PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]];
+// README の G は 12-10 に地図へ足した (シミュの「hand-table G-01」などはシミュ部長が SG-xx へ付け替えるまで README の G に見える)
 export const CODE = /^(src|server|scripts|tests)\/.*\.(ts|tsx|js|mjs|cjs|vue|css)$/;
 export const OK_WORDS = "決まりは変えない";
 

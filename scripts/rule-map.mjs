@@ -131,7 +131,9 @@ export function codeMarks(root, prefixes, files) {
 }
 
 /** 地図: 行ごとの印・紙だけ・コードだけ */
-export function mapOf(root, paper, prefixes, dirs = CODE_DIRS) {
+/** 紙ごとのコードの置き場 (無ければ CODE_DIRS)。README の G 行はフック (.claude/hooks) が動かすので足す (12-10 B10 の後半) */
+export const PAPER_DIRS = { README: [...CODE_DIRS, ".claude/hooks"] };
+export function mapOf(root, paper, prefixes, dirs = PAPER_DIRS[paper] || CODE_DIRS) {
   const { rows, dup } = paperRows(root, paper, prefixes), ids = new Set(rows.map((r) => r.id));
   const marks = codeMarks(root, prefixes, codeFiles(root, dirs));
   const byId = new Map(), codeOnly = [], bad = {};
@@ -235,7 +237,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const paper = arg("--paper"), prefixes = list(arg("--prefix"));
   if (!paper || !prefixes.length) { console.error("使い方: node scripts/rule-map.mjs --paper <紙> --prefix <D[,E]> [--dirs src,server] [--write] [--init] [--list] [--check [--files a,b]]"); process.exit(2); }
   const root = path.resolve(arg("--root") || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
-  const dirs = arg("--dirs") ? list(arg("--dirs")) : CODE_DIRS;
+  const dirs = arg("--dirs") ? list(arg("--dirs")) : PAPER_DIRS[paper] || CODE_DIRS;
   const m = mapOf(root, paper, prefixes, dirs);
   if (has("--write")) writeMap(root, m);
   if (has("--init")) {
