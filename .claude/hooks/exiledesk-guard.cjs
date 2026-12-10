@@ -191,6 +191,8 @@ process.stdin.on("end", () => {
       block("回しの記録の見張りは scripts/watch-run-log.mjs を通す (G-45 ②⑤)。node scripts/watch-run-log.mjs progress/<名前>-run.log で、済み・中止・エラー・止ま・詰ま の行だけと、10 分伸びない時の「止まり」が出る。止まりが出たら回しを TaskStop で止めてブラックへ 1 行");
   }
 
+  // G-68 (オーナー 12-10「たててがないかぎりたてるなよ」): ブラックは一番新しいオーナーの発言に「たてて」が無い番で立てない (隣の start-guard.cjs)
+  if (tool === "mcp__ccd_session__start_session") { const sb = require(path.join(__dirname, "start-guard.cjs")).startBlock(tool, ti, input, sessionTitle(input.session_id)); if (sb) block(sb); }
   // G-54 ③ (オーナー 11-18「フックでお勧め」「フェーブルは週間上限も使うよ」): 係を立てる時はモデルを書く。サーバー係は Sonnet
   if (tool === "mcp__ccd_session__start_session" && !ti.proposal_id && ti.initiation !== "offer" && ti.context !== "fork" && !ti.target) {
     const m = String(ti.model || "");

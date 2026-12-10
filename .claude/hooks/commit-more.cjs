@@ -32,9 +32,9 @@ function flagAgeBreaks(root, list, opts) {
 
 // 決まりの機械管理 (段 2〜4、12-04 オーナー「一気通貫で」): 6 枚の紙の地図 scripts/rule-map.mjs --check と、表から紙の節を作る台本 6 本の --check。
 //   どれも止めの行の頭で拾い、終わりの値が 0・1 以外か、1 なのに止めの行が無い時 (台本が落ちた) も止める。[知らせ で始まる行は止めない
-const CODE = /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js)$|^(vite|vitest)(\.[\w-]+)?\.config\.(ts|mjs|js)$/;
+const CODE = /(^|\/)(src|tests|scripts|server)\/.+\.(ts|vue|mjs|cjs|js|css)$|^(vite|vitest)(\.[\w-]+)?\.config\.(ts|mjs|js)$|^\.claude\/hooks\/[^/]+\.cjs$/;
 // [紙, 行の名前の頭] (当て紙 rules-spread-*-guard.md、12-04 の各部長)
-const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"]]; // tutorial は 12-05 ブラック 264 (地図はあるのに commit で回っていなかった、オーナー「ならあで」)
+const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]]; // tutorial は 12-05 ブラック 264 (地図はあるのに commit で回っていなかった、オーナー「ならあで」)
 // [台本, 止めの行の頭, 名前, 回す時 = commit に入るファイル (台本そのものも入れる)]
 const TABLES = [
   ["scripts/daily-rules-table.mjs", "[表 daily]", "デイリーの表", /(^|\/)(docs\/spec\/daily\.md|src\/views\/daily\/daily-rules-table\.ts|scripts\/daily-rules-table\.mjs)$/],
@@ -68,13 +68,13 @@ function runOne(root, rel, args, head, name, timeout = 30000) {
   return { stop: halt ? `${name}: ${stops.slice(0, 3).join(" / ")}${lax}` : null, tips };
 }
 /** commit に入るファイル list で回す。{ stops: 止める文, notes: 知らせ } */
-function ruleGuards(root, list) {
+function ruleGuards(root, list, { fresh = false } = {}) {
   const stops = [], tips = [];
   const code = list.filter((f) => CODE.test(f));
   for (const [paper, prefix] of MAP_PAPERS) {
     const files = [...code, ...list.filter((f) => f.endsWith(`docs/spec/${paper}.md`))];
     if (!files.length) continue;
-    const r = runOne(root, "scripts/rule-map.mjs", ["--root", root, "--paper", paper, "--prefix", prefix, "--check", "--files", files.join(",")], `[地図 ${paper}]`, `紙 ${paper}.md ⇄ コードの地図`);
+    const r = runOne(root, "scripts/rule-map.mjs", ["--root", root, "--paper", paper, "--prefix", prefix, "--check", ...(fresh ? ["--fresh"] : []), "--files", files.join(",")], `[地図 ${paper}]`, `紙 ${paper}.md ⇄ コードの地図`);
     if (r.stop) stops.push(r.stop);
     tips.push(...r.tips.filter((l) => !/紙だけ \d+ 行・コードだけ/.test(l))); // 毎回の数えは出さない (控えを書き直した・地図の紙が古い、だけ)
   }
