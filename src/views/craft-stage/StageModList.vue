@@ -178,3 +178,29 @@ watch(() => s.modJump.value, (j) => {
     </div>
   </section>
 </template>
+
+<!-- 一新 B (印 data-look="forge"、U-49) の時だけ: for-share の MOD 表のうち、エミュの画面で B の中で浮く 2 つを面と線へ (U-48 の 2・5・6)。印の無い画面は変えない (12-11 エミュ部長) -->
+<style>
+/* 「上の枠を押すと…」の金の札 (styles/mod-source.css の .mod-jump-hint2) → 面 2 段目と線・薄い字、矢印の丸は面 3 段目 */
+:root:root[data-look="forge"] [data-mod-list] .mod-jump-hint2 {
+  border: 1px solid var(--exile-color-border-subtle);
+  border-radius: var(--exile-radius-base);
+  background: var(--exile-color-bg-elevated);
+  box-shadow: none;
+  color: var(--exile-color-text-secondary);
+  font-weight: 500;
+  text-shadow: none;
+}
+:root:root[data-look="forge"] [data-mod-list] .mod-jump-hint2::before {
+  border-radius: calc(var(--exile-radius-base) - 4px);
+  background: var(--exile-color-bg-raise);
+  color: var(--exile-color-text-primary);
+}
+/* 節の見出しの「一般」の札 (stage-mod-list-look.ts の TONE.normal の紫) → 面 2 段目と線・本文の字。ほかの節の色 (ルーン・エッセンス・冒涜) は MOD の種の色なので残す (U-41) */
+:root:root[data-look="forge"] [data-mod-list] [data-mod-sec] > h3 > span:first-child[class*="ring-rarity-magic"] {
+  background: var(--exile-color-bg-elevated);
+  border-radius: var(--exile-radius-base);
+  box-shadow: inset 0 0 0 1px var(--exile-color-border-brass);
+  color: var(--exile-color-text-primary);
+}
+</style>

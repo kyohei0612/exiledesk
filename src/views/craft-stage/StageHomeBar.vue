@@ -33,3 +33,18 @@ function toSim(): void {
     </span>
   </div>
 </template>
+
+<!-- 一新 B (印 data-look="forge"、U-49) の時だけ: 紹介文は 13px なので明朝の見出しの字間 (.g-antique → U-48 の 6) を外し本文の字へ (明朝は 16px 以上だけ、U-41)。帯は面 2 段目と線。印の無い画面は変えない (12-11 エミュ部長) -->
+<style>
+:root:root[data-look="forge"] [data-home-bar] {
+  border-color: var(--exile-color-border-subtle);
+  border-radius: var(--exile-radius-base);
+  background: var(--exile-color-bg-elevated);
+}
+:root:root[data-look="forge"] [data-home-bar] > p.g-antique {
+  font-family: var(--exile-font-family-sans);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--exile-color-text-secondary);
+}
+</style>

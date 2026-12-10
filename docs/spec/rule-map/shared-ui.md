@@ -102,15 +102,15 @@
 | U-73 | 口 | — |
 | U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/forge-ui.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> ほか 2 |
 | U-40b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
-| U-41 | 口 | src/styles/forge-ui.css:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
+| U-41 | 口 | src/styles/forge-ui.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/StageModList.vue:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
 | U-42 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/fit-text.ts:(頭)・src/utils/fit-text.ts:live |
 | U-43 | 印 | src/styles/game-ui.css:<style>・src/utils/overflow-guard.ts:MARK |
 | U-44 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-45 | 印 | src/components/decor/RichText.vue:<template>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> |
 | U-46 | 印 | src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/styles/forge-ui.css:<style>・src/views/daily/look.css:<style> ほか 1 |
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
-| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> |
-| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 6 |
+| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template> ほか 1 |
+| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 8 |
 | U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 8 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
