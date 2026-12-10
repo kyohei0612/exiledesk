@@ -1,5 +1,23 @@
 [
  {
+  "v": "0.1.901",
+  "date": "2026-12-10",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーター: 完成の MOD でエッセンス・合金の MOD を足す時に、上限と同じ系統の断りが効くように直しました。後から打つ発現の MOD の窓には出やすさの % を出さず、手の窓の「この手を消す」は畳んだ兄弟の同じ手も一緒に消すようにしました。",
+    "en": "Simulator: adding an Essence or Alloy modifier to the finished item now correctly blocks picks over the limit or from the same modifier family. The window for a later desecration modifier no longer shows roll percentages, and \"remove this step\" also removes the same step from collapsed sibling boxes."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "チュートリアルの感情・ジュエルの 5 MOD のコースを 1.0 のジュエルに付く MOD に合わせて直し、「触媒」の表記を「カタリスト」に揃えました。",
+    "en": "Fixed the tutorial courses for Liquid Emotions and the 5-modifier jewel to use modifiers jewels can roll in 1.0."
+   }
+  ]
+ },
+ {
   "v": "0.1.900",
   "date": "2026-12-10",
   "items": [
@@ -776,18 +794,6 @@
     "area": "",
     "text": "シミュレーターで、大きなツリーを小さく縮めて全体を見ている時は箱を簡単な四角で描き、掴んで動かすのを軽くしました",
     "en": "Simulator: when a large tree is zoomed far out, boxes are drawn as simple squares so dragging is smoother"
-   }
-  ]
- },
- {
-  "v": "0.1.861",
-  "date": "2026-12-03",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、大きなツリーを開く時と拡大縮小の時の重さをさらに軽くしました",
-    "en": "Simulator: large trees now open and zoom even faster"
    }
   ]
  }

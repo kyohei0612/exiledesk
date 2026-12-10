@@ -1,4 +1,8 @@
 {
+  "0.1.901": [
+    "Simulator: adding an Essence or Alloy modifier to the finished item now correctly blocks picks over the limit or from the same modifier family. The window for a later desecration modifier no longer shows roll percentages, and \"remove this step\" also removes the same step from collapsed sibling boxes.",
+    "Fixed the tutorial courses for Liquid Emotions and the 5-modifier jewel to use modifiers jewels can roll in 1.0."
+  ],
   "0.1.900": [
     "Updated to the 1.0 patch notes: removed modifiers that no longer roll, and updated base implicits, attacks per second and critical hit chance, Celestial Alloy and Liquid Emotions. New 1.0 modifiers will be added once launch data is available."
   ],
