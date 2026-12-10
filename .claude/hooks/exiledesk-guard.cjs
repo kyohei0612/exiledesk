@@ -176,7 +176,8 @@ process.stdin.on("end", () => {
   const releaseOk = () => marks.ok("release"); // G-38b: ある・2 時間以内・引用の行
   // 止めずに直して通す (12-10 止めすぎの棚卸し、rewrite.cjs): 形だけの止めは直して通し、直した後の形で下の見張りを全部通す
   const rw = require(path.join(__dirname, "rewrite.cjs")).fix(tool, ti, { repo: REPO, longWhy: tool === "Read" ? longOut.why(tool, ti, input.cwd) : "" });
-  if (rw.input) { Object.assign(ti, rw.input); notes.push(...rw.notes); }
+  // 12-10 当てて試した: Claude Code が updatedInput を使わず元の形のまま通した (Read に limit が付かなかった) ので、直して通すのはやめて、直した形を教えて止める (ブラック 268)
+  if (rw.input) block(`形を直して打ち直す: ${rw.notes.join(" / ")}。直した形 = ${JSON.stringify(rw.input).slice(0, 300)}`);
   { const lo = longOut.why(tool, ti, input.cwd); if (lo) block(lo); }
   // G-38b 印 (release・hooks・d1) は Write で引用を入れて置く。引用は会話の記録のオーナーの発言 (2 時間以内) と照らす。Bash での作り・touch は止める
   { const pb = marks.placeBlock(tool, ti, input); if (pb) block(pb); }
