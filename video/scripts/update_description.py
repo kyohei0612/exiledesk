@@ -43,6 +43,8 @@ def main() -> int:
             "description": meta["description"],
             "tags": sn.get("tags", []),
             "defaultLanguage": sn.get("defaultLanguage", "ja"),
+            # 送らないと音声の言語が空になり、自動判定で英語に外れる (12-11)
+            "defaultAudioLanguage": sn.get("defaultAudioLanguage", "ja"),
         },
     }
     service.videos().update(part="snippet", body=body).execute()
