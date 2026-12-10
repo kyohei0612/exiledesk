@@ -86,6 +86,15 @@
   letter-spacing: var(--exile-head-tracking);
   color: var(--exile-color-text-primary);
 }
+/* 人気のベースの見出し (BaseCatalog): 金の字をやめ、見出しの明朝 + 本文の字の色 */
+:root:root[data-look="forge"] [data-popular-head] {
+  font-family: var(--exile-font-family-display);
+  font-weight: 700;
+  letter-spacing: var(--exile-head-tracking);
+  color: var(--exile-color-text-primary);
+}
+/* 大きい枠 (ModalShell の data-overlay) は開くと窓に focus を移すだけなので、窓の輪は出さない (中のボタン・欄の輪はそのまま) */
+:root:root[data-look="forge"] [data-overlay]:focus { outline: none; }
 
 /* ---- 選んだ切り替えタブは光らせず、下の橙の線だけ (U-48 の 3・5) ---- */
 :root:root[data-look="forge"] [data-mode-tabs] .g-tab.on { filter: none; }
