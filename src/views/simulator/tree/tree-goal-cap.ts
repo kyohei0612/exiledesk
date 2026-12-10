@@ -1,7 +1,7 @@
 /**
  * tree-goal-cap.ts — 完成形の候補を枠に縛らず 10 まで (start E1、10-28 オーナー「上限10と設定して８こMOD設定→好きな位置でツリーは完成できる」、スイッチ goalTen)。
  * 断りの中身はエンジンの入口 goalBlock のまま。枠 (プレ・サフィの数) で断られないように、狙いの組を 1 つずつ add と組にして聞く
- * (同じ系統・タグで止め合う組・冒涜 1 つ・クラフト MOD の上限は 2 つの組でも出る。アイテムレベル・ベースに無いは組無しで出る)
+ * (同じ系統・タグで止め合う組は 2 つの組でも出る。冒涜どうし・クラフト MOD どうしは上限では断らず束にする = hand E25。アイテムレベル・ベースに無いは組無しで出る)
  */
 import { goalBlock, tagClash, TAG_CLASH } from "../../../services/simulator/sim-engine";
 import { craftedKindOf, familiesOf as familiesOfMod, isDesecratedSource, type PatchData } from "../../../services/craft-stage/engine";
@@ -20,12 +20,14 @@ export function goalBlockLoose(data: PatchData, base: string, itemLevel: number,
   if (alone) return alone;
   for (const a of aims) {
     // 冒涜の MOD は何個でも候補にできる (S-10b、10-31 オーナー「冒涜もいくつか候補…上限とかなくていいんじゃない」)。同じ系統・タグで止め合う組 (E-11i) だけは断る
-    if (isDesecrated(data, a) && isDesecrated(data, add)) { if (familiesOf(data, a).some((f) => familiesOf(data, add).includes(f))) return SAME_FAMILY(); if (tagClash(data, a, add)) return TAG_CLASH(); continue; }
+    // クラフト MOD (エッセンス・合金) どうしも上限では断らない (超えた分は束「どれか n つ残る」、hand E25)。同じ系統・止め合う組だけ断る
+    if ((isDesecrated(data, a) && isDesecrated(data, add)) || (isCraft(data, a) && isCraft(data, add))) { if (familiesOf(data, a).some((f) => familiesOf(data, add).includes(f))) return SAME_FAMILY(); if (tagClash(data, a, add)) return TAG_CLASH(); continue; }
     const w = goalBlock(data, base, itemLevel, [a], add); if (w) return w;
   }
   return null;
 }
 const isDesecrated = (data: PatchData, m: TierMod): boolean => isDesecratedSource(data.mods.get(m.modId)?.source);
+const isCraft = (data: PatchData, m: TierMod): boolean => !!craftedKindOf(data, m);
 /** 付け方の分け (MOD の出どころで見る: エッセンス・合金 = クラフト MOD、冒涜専用 MOD = 冒涜、ほか = ふつう) */
 type Kind = "normal" | "craft" | "desecrated";
 const kindOf = (data: PatchData, m: TierMod): Kind => (craftedKindOf(data, m) ? "craft" : isDesecrated(data, m) ? "desecrated" : "normal");

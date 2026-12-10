@@ -35,7 +35,6 @@ import { orphanHits } from "./tree-fail";
 import { openTreePage, treeStep } from "../../../web/page";
 import { useTapFracture } from "../phone/use-tap-fracture";
 import { useGoalShown } from "./use-goal-shown";
-import { isCraftAim } from "./tree-way-mods";
 import { useEditReset } from "./use-edit-reset";
 import { useDismiss } from "../../../utils/use-dismiss";
 import TreeAttachPick from "./TreeAttachPick.vue";
@@ -178,10 +177,10 @@ let blockMemo = new Map<string, string | null>(), blockFor = "";
 function blockOf(modId: string, tier: number): string | null {
   const d = s.data.value, doc = t.doc.value;
   if (!d) return null;
-  // クラフト MOD は 2 つ目以降も足せる (上限を超えた分は束「どれか n つ残る」で自動でまとめる、hand E25)。ほかのクラフト MOD を除いた組で聞く
-  const craft = isCraftAim(d, { modId });
-  const lv = doc.ilvlFit ? FIT_ILVL : doc.itemLevel, aims = t.goals.value.filter((a) => a.modId !== modId && !(craft && isCraftAim(d, a))).map((a) => ({ modId: a.modId, tier: a.tier }));
-  const key = `${doc.base}|${lv}|${craft ? 1 : 0}|${JSON.stringify(aims)}`;
+  // クラフト MOD は 2 つ目以降も足せる (上限を超えた分は束「どれか n つ残る」、hand E25)。クラフトどうしの上限は goalBlockLoose が見ないので、組は全部渡す
+  // (前はほかのクラフト MOD を組から除いていて、エッセンス・合金の 10 (start E1) と同じ系統の断りが効かなかった。12-10 監査 A4)
+  const lv = doc.ilvlFit ? FIT_ILVL : doc.itemLevel, aims = t.goals.value.filter((a) => a.modId !== modId).map((a) => ({ modId: a.modId, tier: a.tier }));
+  const key = `${doc.base}|${lv}|${JSON.stringify(aims)}`;
   if (key !== blockFor) { blockFor = key; blockMemo = new Map(); }
   const k = `${modId}|${tier}`;
   // 候補は枠に縛らず 10 まで (start E1、スイッチ goalTen): 枠以外の断りだけ
