@@ -17,6 +17,6 @@ export { CATALYSING_PER_PCT, OVER_PER_PCT, CATALYSING_FULL_PCT } from "../src/se
 export { SANCTIFY_MIN, SANCTIFY_MAX } from "../src/services/craft-stage/stage-tuning";
 export { MARK_FLOOR_RATIO } from "../src/services/craft-stage/spec/desecrate-specs";
 export { QUALITY_STEP_ITEM_ROLLS } from "../src/services/craft-stage/apply-act";
-export { BASE_MAX_QUALITY, RAISED_MAX_QUALITY, INFUSER_OVER_QUALITY } from "../src/services/htc/quality";
+export { BASE_MAX_QUALITY, RAISED_MAX_QUALITY, INFUSER_OVER_QUALITY, ABSOLUTE_MAX_QUALITY } from "../src/services/htc/quality";
 export { CATALYST_ROLLS } from "../src/services/craft-stage/spec/parts";
 export { QUALITY_PER_CATALYST } from "../src/services/htc/catalysing-setup";

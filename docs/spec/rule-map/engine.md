@@ -96,7 +96,7 @@
 | E-69 | 印 | src/services/craft-stage/aim-odds.ts:same・src/services/craft-stage/apply-desecrate.ts:offeredMods・src/services/craft-stage/spec/desecrate-specs.ts:REVEAL_SPEC・src/services/craft-stage/spec/desecrate-specs.ts:faction・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY |
 | E-69a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:PUTREFY |
 | E-70 | 印 | scripts/analysis/pariah-mask-ev.mjs:scraps・scripts/analysis/sacred-focus-ev.mjs:scraps・src/services/craft-stage/apply-act.ts:QUALITY_STEP_ITEM_ROLLS |
-| E-70a | 印 | src/services/craft-stage/apply-currency.ts:INFUSER_OVER・src/services/craft-stage/spec/essence-specs.ts:fractured・src/state/for-share/craft-stage-help-mods.ts:essence100Lines・src/views/daily/daily-aims.ts:setGoalQuality・src/views/daily/daily-quality.ts:TOPIC_QUALITY_MAX |
+| E-70a | 印 | src/services/craft-stage/apply-currency.ts:INFUSER_OVER・src/services/craft-stage/spec/essence-specs.ts:fractured・src/services/htc/quality.ts:ABSOLUTE_MAX_QUALITY・src/state/for-share/craft-stage-help-mods.ts:essence100Lines・src/views/daily/daily-aims.ts:setGoalQuality ほか 1 |
 | E-71 | 印 | src/services/craft-stage/apply-essence.ts:isQualityCapMod・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/other-specs.ts:CATALYST_SPECS・src/services/craft-stage/stage-core.ts:catalystQualityApplies・src/services/tutorial/quiz-tutorials.ts:rule ほか 2 |
 | E-71a | 印 | src/services/craft-stage/spec/parts.ts:CATALYST_ROLLS |
 | E-72 | 印 | src/services/htc/quality.ts:displayedValue・src/services/tutorial/topic-courses-adv.ts:SPELL_RAW・src/services/tutorial/topic-courses-guide.ts:RAW・tests/engine-rules.test.ts:(頭) |

@@ -79,8 +79,8 @@ export const RAISED_MAX_QUALITY = 40;
  * **もうクラフトできなくなります**。
  */
 export const INFUSER_OVER_QUALITY = 10;
-/** 実際に見かけうる最大品質 (%)。40 + インフューザーの超過 10 */
-export const ABSOLUTE_MAX_QUALITY = RAISED_MAX_QUALITY + INFUSER_OVER_QUALITY;
+/** 倍率の頭打ちに使う最大品質 (%)。精製されたブリーチリングの 45 (素 20 + 25) + インフューザーの超過 10 (E-70a) */
+export const ABSOLUTE_MAX_QUALITY = BASE_MAX_QUALITY + 25 + INFUSER_OVER_QUALITY;
 
 /**
  * カタリストが存在するクラス。ゲームの文面が「指輪またはアミュレットに追加する」なので、
