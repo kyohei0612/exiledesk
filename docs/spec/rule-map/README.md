@@ -5,35 +5,35 @@
 
 ## 数え
 
-- 紙の行 64 (印 64・口 0・表 0)。印のある行 43・**紙だけ (印なのにコードの印が無い) 21**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
+- 紙の行 64 (印 46・口 18・表 0)。印のある行 43・**紙だけ (印なのにコードの印が無い) 3**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
 
 ## 行
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
 | G-01 | 印 | scripts/rule-paper-touch.mjs:CODE・scripts/rule-paper-touch.mjs:simG・scripts/sim-dict-count.mjs:placed |
-| G-02 | 印 | — |
-| G-03 | 印 | — |
-| G-04 | 印 | — |
+| G-02 | 口 | — |
+| G-03 | 口 | — |
+| G-04 | 口 | — |
 | G-05 | 印 | — |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
-| G-07 | 印 | — |
-| G-07b | 印 | — |
+| G-07 | 口 | — |
+| G-07b | 口 | — |
 | G-08 | 印 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |
-| G-21 | 印 | — |
+| G-21 | 口 | — |
 | G-22 | 印 | scripts/sim-watch/branch/sweep.ts:(頭)・tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
-| G-22b | 印 | — |
-| G-22c | 印 | — |
-| G-23 | 印 | — |
-| G-23b | 印 | — |
-| G-24 | 印 | — |
-| G-25 | 印 | — |
+| G-22b | 口 | — |
+| G-22c | 口 | — |
+| G-23 | 口 | — |
+| G-23b | 口 | — |
+| G-24 | 口 | — |
+| G-25 | 口 | — |
 | G-26 | 印 | .claude/hooks/exiledesk-habits.cjs:spawned |
 | G-26b | 印 | .claude/hooks/exiledesk-habits.cjs:idle・.claude/hooks/owner-send.cjs:sendChecks |
 | G-26d | 印 | src/web/release-flags-list.ts:FLAGS |
 | G-26e | 印 | — |
-| G-28 | 印 | — |
+| G-28 | 口 | — |
 | G-29 | 印 | .claude/hooks/fixonly.cjs:fs・scripts/check-spec-tidy.mjs:(頭)・scripts/check-spec-tidy.mjs:msg |
 | G-29b | 印 | scripts/check-flag-age.mjs:(頭)・scripts/count-growth.mjs:(頭)・tests/engine-rules.test.ts:(頭) |
 | G-30 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:tp・.claude/hooks/exiledesk-habits.cjs:RULES |
@@ -46,18 +46,18 @@
 | G-37 | 印 | .claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:LONG・.claude/hooks/exiledesk-habits.cjs:ownInfo・.claude/hooks/exiledesk-habits.cjs:tail・.claude/hooks/exiledesk-habits.cjs:ends ほか 2 |
 | G-38 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:PROD_WEB・.claude/hooks/exiledesk-guard.cjs:bare・.claude/hooks/exiledesk-guard.cjs:plan・scripts/audit-log-scan.mjs:GUARDED_DEPLOY ほか 1 |
 | G-38b | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:marks・.claude/hooks/exiledesk-guard.cjs:releaseOk・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-guard.cjs:plan ほか 4 |
-| G-39 | 印 | — |
+| G-39 | 口 | — |
 | G-40 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・scripts/check-engine-entry.mjs:(頭)・scripts/check-engine-entry.mjs:files・scripts/check-engine-entry.mjs:grew・scripts/commit-index.cjs:fs ほか 11 |
 | G-41 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:foreignFiles・.claude/hooks/exiledesk-guard.cjs:plan・scripts/sim-rule-map.mjs:replaceSingles・scripts/sim-rule-map.mjs:oi |
 | G-42 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:PROD_WEB・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-golden.mjs:(頭)・scripts/commit-index.cjs:fs ほか 3 |
-| G-43 | 印 | — |
+| G-43 | 口 | — |
 | G-44 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:PROD_WEB・.claude/hooks/exiledesk-guard.cjs:changelogMissing・.claude/hooks/exiledesk-guard.cjs:plan |
 | G-45 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:mc・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:raw ほか 2 |
 | G-46 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:segsOf・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-sim-rules.mjs:(頭)・scripts/check-spec-tidy.mjs:(頭) ほか 6 |
-| G-47 | 印 | — |
+| G-47 | 口 | — |
 | G-48 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs ほか 17 |
-| G-49 | 印 | — |
-| G-50 | 印 | — |
+| G-49 | 口 | — |
+| G-50 | 口 | — |
 | G-51 | 印 | .claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:notes・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:engine・scripts/commit-index.cjs:srcRel |
 | G-52 | 印 | .claude/hooks/exiledesk-guard.cjs:raw |
 | G-53 | 印 | .claude/hooks/exiledesk-guard.cjs:ownerSend・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:ui・.claude/hooks/owner-send.cjs:fs ほか 1 |
@@ -78,7 +78,7 @@
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-G-02・G-03・G-04・G-05・G-07・G-07b・G-08・G-21・G-22b・G-22c・G-23・G-23b・G-24・G-25・G-26e・G-28・G-39・G-43・G-47・G-49・G-50
+G-05・G-08・G-26e
 
 ## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 25
 
