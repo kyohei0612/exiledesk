@@ -12,6 +12,7 @@ import { parseKey, SET_PREFIX } from "./key";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { allMods, hasExtraCatalyst, maxQualityOf, skip, type Force } from "./stage-core";
 import { applyForce, isForce } from "./apply-force";
+import { isAnyLevelMod } from "./tier-rank";
 import { applySpam, isSpam } from "./apply-spam";
 /** 品質を手で決める手 (`qset:15` = 品質 15%、`qset:34:caster` = 宝飾品の品質の種類も) */
 const QUALITY_SET = SET_PREFIX.quality;
@@ -187,8 +188,11 @@ export function applyCurrency(data: PatchData, item: StageItem, currency: string
   if (currency.startsWith(ITEM_LEVEL_SET)) {
     const lv = Math.max(1, Math.min(100, Number(currency.slice(ITEM_LEVEL_SET.length)) || 0));
     // そのアイテムレベルでは付かない段の MOD だけ消す (2026-10-18 オーナー「アイテムレベル変えたら全部やり直しになるのもおかしい、そのレベルで付かない MOD だけ消してあげるのが筋」)。
-    // エッセンス (クラフト) の MOD はレベルの制限が無いので残す。未発現の枠も残す (発現する時に今のアイテムレベルで引く)
-    const over = (m: StageMod): boolean => !m.crafted && !m.unrevealed && (data.mods.get(m.modId)?.tiers[m.tierIndex]?.ilvl ?? 0) > lv;
+    // エッセンス (クラフト) と冒涜専用 (異界も、E-11b の例外) の MOD はレベルの制限が無いので残す。未発現の枠も残す (発現する時に今のアイテムレベルで引く)
+    const over = (m: StageMod): boolean => {
+      const mod = data.mods.get(m.modId);
+      return !m.crafted && !m.unrevealed && !(mod && isAnyLevelMod(mod, item.cls)) && (mod?.tiers[m.tierIndex]?.ilvl ?? 0) > lv;
+    };
     const removed = [...item.prefixes, ...item.suffixes].filter(over);
     return { applied: true, item: { ...item, itemLevel: lv, prefixes: item.prefixes.filter((m) => !over(m)), suffixes: item.suffixes.filter((m) => !over(m)) }, added: [], removed };
   }

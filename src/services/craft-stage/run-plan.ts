@@ -21,6 +21,7 @@ import { applyCurrency, type ApplyHint } from "./apply-currency";
 import { revealOffers } from "./apply-desecrate";
 import { addForced, boostedMod, effectiveCls, limitOf, replaced, unfracturable, type Force } from "./stage-core";
 import { baseSocketsOf, isUnsocket, UNSOCKET_PREFIX } from "./stage-runes";
+import { isAnyLevelMod } from "./tier-rank";
 import { qualityLabelOf } from "../htc/quality";
 import { isShard } from "./apply-act";
 import { extraBaseFor, reqOfItem } from "./stage-bases";
@@ -360,7 +361,8 @@ export function addStartMods(data: PatchData, from: StageItem, mods: readonly Fo
     const cur = item;
     // 冒涜は冒涜の置き場と普通の置き場から (骨の発現には普通の MOD も出る。2026-10-06 オーナー「普通の MOD も冒涜で付いたように」)
     const k = (sd: StageSide) => (sd === "prefix" ? "prefixes" : "suffixes") as "prefixes" | "suffixes";
-    const r = addForced(data, item, 0, rng, f, f.desecrated ? { pools: (sd) => [...(cur.cls.pools.desecrated?.[k(sd)] ?? []), ...effectiveCls(cur).pools.normal[k(sd)]] } : {});
+    // 冒涜専用 MOD (異界も) はアイテムレベルを見ない (E-11b の例外・E-63、指名の force と同じ判定)
+    const r = addForced(data, item, 0, rng, f, f.desecrated ? { pools: (sd) => [...(cur.cls.pools.desecrated?.[k(sd)] ?? []), ...effectiveCls(cur).pools.normal[k(sd)]], anyLevel: (m) => isAnyLevelMod(m, cur.cls) } : {});
     if ("error" in r) throw new Error(`始めの状態の MOD ${i + 1} つ目: ${r.error}`);
     // 冒涜の MOD は固定されない (stage-core の unfracturable、2026-10-10 ゲームで実測)
     const marked = { ...r.mod, ...(f.fractured ? { fractured: true } : {}), ...(f.desecrated ? { desecrated: true } : {}) };

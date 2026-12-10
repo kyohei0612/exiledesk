@@ -6,12 +6,12 @@
  * 乱数も打ち直しも無い。行き先の箱が無い枝 = 起こりうるのに枝が無い結果 (miss)。
  * 段階 2: まだ組む所は使わない (今の見本の作りと並べて違いを数えるだけ)
  */
-import { aimHits, mulberry32, occupiedFamiliesOf, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
+import { aimHits, mulberry32, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
 import { revealOutcomes } from "../sim-engine/reveal-outcomes";
 import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
 import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo"; import { altReach, kindMerged } from "./tree-outs-kind"; import { cardsFor } from "./tree-card-outs";
-import { goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
+import { famOf, goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
 import { engineOmens, isCatalyst } from "./tree-hands";
 import { applyHand, regains } from "./tree-hand-core";
@@ -150,15 +150,6 @@ function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageIte
     (to.get(o) ?? to.set(o, []).get(o)!).push(off ? { ...r, off } : r);
   }
   return noHit ? { to, lost, noHit } : { to, lost };
-}
-/** MOD の系統 (E-11a) の覚え */
-const FAM = new WeakMap<PatchData, Map<string, readonly string[]>>();
-function famOf(data: PatchData, modId: string): readonly string[] {
-  let m = FAM.get(data);
-  if (!m) FAM.set(data, (m = new Map()));
-  let f = m.get(modId);
-  if (!f) { const md = data.mods.get(modId); f = md ? occupiedFamiliesOf(md) : []; m.set(modId, f); }
-  return f;
 }
 const lostP = (s: Split | "tooMany"): number => (s === "tooMany" ? 0 : [...s.lost.values()].reduce((n, x) => n + x.p, 0));
 

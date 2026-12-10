@@ -3,6 +3,7 @@ import { CURRENCY_FLOOR } from './types.ts';
 import { CRAFTED_SOURCES, excluded, familiesOf, familyAvailable, floorKeepIndex, itemFamilies, modTierWeight, occupiedFamiliesOf, poolTotalWeight, resolveMod } from './pool.ts';
 import { limitsOf, prefixCount, prefixesFull, suffixCount, suffixesFull, whiteItem } from './item.ts';
 import { inAny, kindOf } from '../../../services/mods/item-classes';
+import { isAnyLevelMod } from '../../../services/craft-stage/tier-rank';
 
 export interface AddAffixOptions {
   /** Currency-strength floor ilvl. Default 0 (base). */
@@ -833,8 +834,8 @@ export function desecrationOfferProbability(
   const isExclusive = exclusiveIds(mod.type === 'prefix' ? 'prefixes' : 'suffixes').includes(desiredModId);
   // Exclusive mods ignore item level (all carry ilvl 65, yet an Act 2 item rolled their T1 — ExileDesk 2026-10-10, request + reddit
   // video, like essences). A Gnawed bone (items ilvl <= 64 only) keeps the item-level rule (owner, 2026-10-10)
-  const exSet = new Set([...exclusiveIds('prefixes'), ...exclusiveIds('suffixes')]);
-  const lvOf = (m: Mod): number => (exSet.has(m.id) && !opts.gnawed ? Infinity : item.level);
+  // Which mods are exclusive is decided in one place, isAnyLevelMod (ExileDesk 2026-12-10, E-11b)
+  const lvOf = (m: Mod): number => (!opts.gnawed && isAnyLevelMod(m, item.base) ? Infinity : item.level);
   if (mod.source !== 'normal' && !isExclusive) return 0;
   if (!familyAvailable(data, item, mod)) return 0;
   const floor = opts.floor ?? 0;

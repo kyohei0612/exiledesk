@@ -49,6 +49,8 @@ AGPL-3.0 のコードを取り込んだので、**ExileDesk 全体が AGPL-3.0 �
    `optimizer/slots.ts` の `hasAlternatives`・`expansionCount`、`optimizer/combinatorics.ts` の `orderedSelections`、
    `engine/runes.ts` の `usesAssumedPool`。ほかに、定義のファイルの中だけで使う名前の `export` を外しました。
    4 の `buildSteps` もこれで無くなりました。markov* の 4 本は検算の台本 (`scripts/_htc-bridge-entry.ts`) が使うので残します。
+8. **`engine/probability.ts` の `desecrationOfferProbability` の「アイテムレベルを見ない冒涜専用 MOD か」を
+   ExileDesk の `services/craft-stage/tier-rank.ts` の `isAnyLevelMod` に替えました** (2026-12-10、E-11b の例外)。
 
 `tsconfig.json` の `lib` を ES2020 → ES2022 に上げています (`Array.prototype.at` を使うため)。
 

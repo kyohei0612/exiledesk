@@ -9,6 +9,9 @@ import { mulberry32 } from "../src/services/htc/rng";
 import { minIlvlFor, isAnyLevelMod } from "../src/services/craft-stage/tier-rank";
 import { GNAWED_MAX_ILVL } from "../src/services/craft-stage/stage-core";
 import { forceKey } from "../src/services/craft-stage/apply-force";
+import { itemLevelKey } from "../src/services/craft-stage/apply-currency";
+import { desecrationOfferProbability } from "../src/vendor/poe2htc/engine/probability";
+import { itemBaseFor } from "../src/services/htc/bridge";
 
 const data = loadPatch();
 const item = startFrom(data, "Champion Cuirass", 45, { rarity: "rare", mods: [{ mod: "Body_Armours_str/StunThreshold" }, { mod: "Body_Armours_str/LightningResistance" }] } as never, 1);
@@ -57,4 +60,28 @@ it("指名 (force: の印 d、シミュの完成の MOD・デイリーの goalBl
   expect(r.applied, r.reason).toBe(true);
   const hi = [...data.mods.values()].find((m) => m.id.startsWith("Body_Armours_str/") && m.source === "normal" && m.tiers.at(-1)!.ilvl > 45 && !m.id.endsWith("LightningResistance") && !m.id.endsWith("StunThreshold"))!;
   expect(applyCurrency(data, item, forceKey(hi.id, "T1", "d"), mulberry32(1)).applied).toBe(false);
+});
+
+// 監査の回し直し 12-10 の × 2・3 と残り (E-11b「判定は isAnyLevelMod の 1 か所」): 始めの状態の指名・アイテムレベルを下げた時の消し・確率の表も同じ判定
+const bodyEx = [...data.mods.values()].find((m) => m.id.startsWith("Body_Armours_str/") && m.source === "desecrated" && m.tiers.at(-1)!.ilvl > 45)!;
+const exStart = () => startFrom(data, "Champion Cuirass", 45, { rarity: "rare", mods: [{ mod: bodyEx.id, rank: "T1", desecrated: true }] } as never, 1);
+it("始めの状態の指名 (startFrom): 冒涜専用 MOD はアイテムレベル 45 でも T1 が付く", () => {
+  expect([...exStart().prefixes, ...exStart().suffixes].map((m) => m.modId)).toContain(bodyEx.id);
+});
+it("アイテムレベルを下げても冒涜専用 MOD は消えない", () => {
+  const r = applyCurrency(data, exStart(), itemLevelKey(10), mulberry32(1));
+  expect(r.applied, r.reason).toBe(true);
+  expect([...r.item.prefixes, ...r.item.suffixes].map((m) => m.modId)).toContain(bodyEx.id);
+});
+it("確率の表: 部位の冒涜の置き場・異界の置き場の MOD は全部 isAnyLevelMod に当たる (判定を 1 か所にしても数は変わらない)", () => {
+  for (const b of data.bases.values()) {
+    for (const id of [...b.pools.desecrated.prefixes, ...b.pools.desecrated.suffixes, ...(b.pools.otherworldly?.prefixes ?? []), ...(b.pools.otherworldly?.suffixes ?? [])]) {
+      const m = data.mods.get(id);
+      if (m) expect(isAnyLevelMod(m, b), `${b.id} ${id}`).toBe(true);
+    }
+  }
+  const base = itemBaseFor(data, "Champion Cuirass")!;
+  const p = (level: number, gnawed = false) => desecrationOfferProbability(data, { base, level, rarity: "rare", prefixes: [], suffixes: [] } as never, bodyEx.id, { gnawed });
+  expect(p(45)).toBeGreaterThan(0);
+  expect(p(45, true)).toBe(0);
 });

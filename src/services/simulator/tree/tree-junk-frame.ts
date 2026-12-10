@@ -72,3 +72,13 @@ export function swapJunk(data: PatchData, before: StageItem, item: StageItem, ba
   }
   return { ...item, prefixes: pre, suffixes: suf };
 }
+
+/** MOD の系統 (E-11a) の覚え */
+const FAM = new WeakMap<PatchData, Map<string, readonly string[]>>();
+export function famOf(data: PatchData, modId: string): readonly string[] {
+  let m = FAM.get(data);
+  if (!m) FAM.set(data, (m = new Map()));
+  let f = m.get(modId);
+  if (!f) { const md = data.mods.get(modId); f = md ? occupiedFamiliesOf(md) : []; m.set(modId, f); }
+  return f;
+}
