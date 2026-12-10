@@ -67,6 +67,14 @@ function runOne(root, rel, args, head, name, timeout = 30000) {
   const lax = r.status === 3 ? "。わざと (数えを正しく減らした直し) なら、オーナーの OK の後にブラックが印 (exiledesk-hooks-ok、引用入り、G-38b) を置き、node scripts/tree-shown-guard.mjs --write-baseline で控えを書いて控えだけ先に commit し、それからこのコードを commit (G-48)" : "";
   return { stop: halt ? `${name}: ${stops.slice(0, 3).join(" / ")}${lax}` : null, tips };
 }
+// ファイルの並びを台本へ渡す形: 短ければ a,b,c、長ければ一時の紙に 1 行 1 つで @<紙> (Windows の引き数の長さの上限、12-10 B12 の ENAMETOOLONG)
+function filesArg(files) {
+  const s = files.join(",");
+  if (s.length < 6000) return s;
+  const f = path.join(require("os").tmpdir(), `exiledesk-files-${process.pid}-${Date.now()}.txt`);
+  fs.writeFileSync(f, files.join("\n"));
+  return "@" + f;
+}
 /** commit に入るファイル list で回す。{ stops: 止める文, notes: 知らせ } */
 function ruleGuards(root, list, { fresh = false } = {}) {
   const stops = [], tips = [];
@@ -74,7 +82,7 @@ function ruleGuards(root, list, { fresh = false } = {}) {
   for (const [paper, prefix] of MAP_PAPERS) {
     const files = [...code, ...list.filter((f) => f.endsWith(`docs/spec/${paper}.md`))];
     if (!files.length) continue;
-    const r = runOne(root, "scripts/rule-map.mjs", ["--root", root, "--paper", paper, "--prefix", prefix, "--check", ...(fresh ? ["--fresh"] : []), "--files", files.join(",")], `[地図 ${paper}]`, `紙 ${paper}.md ⇄ コードの地図`);
+    const r = runOne(root, "scripts/rule-map.mjs", ["--root", root, "--paper", paper, "--prefix", prefix, "--check", ...(fresh ? ["--fresh"] : []), "--files", filesArg(files)], `[地図 ${paper}]`, `紙 ${paper}.md ⇄ コードの地図`);
     if (r.stop) stops.push(r.stop);
     tips.push(...r.tips.filter((l) => !/紙だけ \d+ 行・コードだけ/.test(l))); // 毎回の数えは出さない (控えを書き直した・地図の紙が古い、だけ)
   }
@@ -90,12 +98,59 @@ function ruleGuards(root, list, { fresh = false } = {}) {
 /** G-46 (12-05 ブラック 264、オーナー「なら直し方もんで最良をやろうか」): 地図と表は git の pre-commit (.githooks/pre-commit → scripts/precommit-guard.mjs) が
  *  本当に入るファイルで回す (コマンドの字を読む見張りは `commit -- $(cat files)`・xargs・台本の中の commit を素通りした = beaf2281e)。
  *  それを飛ばす commit の --no-verify / -n と、見張りの場所 core.hooksPath の書き換え・上書き (git config・git -c、印 hooks の無い時) を止める。止める文か null */
+// コマンドから -m の文と heredoc の中身を除き、区切り (; & | 改行) ごとに分ける
+const segsOf = (cmd) => String(cmd).replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "").replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "").split(/[;&|\n]+/);
+// --no-verify は git が略した形 (--no-ver など) も受ける (監査 F8)
+const NO_VERIFY = /\s--no-v(?:e(?:r(?:i(?:f(?:y)?)?)?)?)?(?=[\s=]|$)/;
 function gateBlock(cmd, hooksOk) {
-  const bare = String(cmd).replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
-  if (/\bgit\b[^;&|\n]*\bcommit\b[^;&|\n]*(\s--no-verify\b|\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$))/.test(bare))
-    return "commit の --no-verify (-n) は使わない。git の pre-commit の見張り (.githooks/pre-commit、G-46) が止めたなら、出た文のとおりに直す";
-  if (/\bgit\b(?:\s+-C\s+\S+)?\s+(?:config\b(?![^;&|\n]*--get)[^;&|\n]*|-c\s+)core\.hooksPath\b/i.test(bare) && !hooksOk) return "git の見張りの場所 core.hooksPath (.githooks、G-46) は変えない・外さない。要る時はブラックへ (印 hooks、G-48)";
+  for (const s of segsOf(cmd)) {
+    if (!/\bgit\b/.test(s)) continue;
+    if (/\bcommit\b/.test(s) && (NO_VERIFY.test(s) || /\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$)/.test(s)))
+      return "commit の --no-verify (-n) は使わない。git の commit-msg の見張り (.githooks/commit-msg、G-46) が止めたなら、出た文のとおりに直す";
+    if (/\b(push|merge|am|rebase|cherry-pick|revert)\b/.test(s) && NO_VERIFY.test(s))
+      return "--no-verify は使わない (push の前の見張り .githooks/pre-push、B4 を飛ばす)。止めた文のとおりに直す";
+    // 見張りの場所 core.hooksPath を変える・外す・その場で上書きする (-c・config・include。読むだけの --get / --list は通す、12-10 B3・B12)
+    const readCfg = /\bconfig\b[^;&|\n]*\s--(get|get-all|get-regexp|list|show-origin)\b/.test(s) || /\bconfig\b\s+(?:--\S+\s+)*-l\b/.test(s) || /\bconfig\b(?:\s+--(?:local|global|system|worktree|null|type=\S+)|\s+-z)*\s+["']?core\.hookspath["']?\s*$/i.test(s.trim());
+    if (!hooksOk && /core\.hookspath|\binclude(?:if)?[.\w]*\.path\b/i.test(s) && !readCfg)
+      return "git の見張りの場所 core.hooksPath (.githooks、G-46) は変えない・外さない・その場で上書きしない (-c・config・include)。要る時はブラックへ (印 hooks、G-48)";
+  }
+  // 環境の変数で git の設定を差す口 (GIT_CONFIG_COUNT・GIT_CONFIG_PARAMETERS 等、監査 F4)。どの区切りでも
+  if (!hooksOk && /\bGIT_CONFIG_(COUNT|PARAMETERS|KEY_\d+|VALUE_\d+|GLOBAL|SYSTEM|NOSYSTEM)\b/.test(String(cmd)))
+    return "環境の変数 GIT_CONFIG_* で git の設定を差さない (見張りの場所 core.hooksPath を外せる、B3)。要る時はブラックへ (印 hooks、G-48)";
   return null;
 }
 
-module.exports = { flagAgeBreaks, ruleGuards, gateBlock };
+/** B9 壊す系の git と消し (12-10 監査 ⑥-9)。-C の先 (無ければ cwd) が使い捨ての置き場 (Temp・scratchpad・ExileDesk-preview) なら通す。止める文か null */
+const SAFE_DIR = /ExileDesk-preview|[\\/](Temp|tmp|scratchpad)([\\/]|$)/i;
+function wreckBlock(cmd, cwd = "") {
+  const home = String(process.env.USERPROFILE || process.env.HOME || "").replace(/\\/g, "/");
+  for (const s of segsOf(cmd)) {
+    const at = (s.match(/\bgit\s+(?:\S+\s+)*?-C\s+("[^"]+"|'[^']+'|\S+)/) || [])[1];
+    // 先は -C、無ければ同じコマンドの前の cd の先 ((cd X && git …) の形、監査 G16)、無ければ cwd
+    const cdAt = (String(cmd).match(/(?:^|[\s;&|(])cd\s+("[^"]+"|'[^']+'|[^\s;&|)]+)/) || [])[1];
+    const safe = SAFE_DIR.test(at || cdAt || cwd);
+    const g = (re) => new RegExp(String.raw`\bgit\b(?:\s+(?:-C\s+\S+|-c\s+\S+|--\S+))*\s+` + re).test(s);
+    // 遠くの履歴を書き換える・消す (どこからでも止める)
+    if (g(String.raw`push\b`) && (/\s(--force(-with-lease|-if-includes)?|-[a-zA-Z]*f[a-zA-Z]*|--delete|-d|--mirror|--prune)(?=[\s=]|$)/.test(s) || /\s\+\S+|\s:\S+/.test(s.replace(/^.*?\bpush\b/, ""))))
+      return "強制の push・遠くの枝を消す push (--force・+枝・--delete・:枝・--mirror) はしない (B9、G-34)。push が断られたら pull してから";
+    if (g(String.raw`(filter-branch|filter-repo)\b`) || g(String.raw`gc\b[^;&|\n]*--prune=now`) || g(String.raw`reflog\s+(expire|delete)\b`) || g(String.raw`prune\b[^;&|\n]*--expire`))
+      return "履歴と拾い直しの元を消す git (filter-branch・gc --prune=now・reflog expire など) は使わない (B9)。要る時はブラックへ";
+    if (safe) continue;
+    if (g(String.raw`reset\b(?:\s+\S+)*\s--(hard|keep|merge)\b`)) return "git reset --hard / --keep / --merge は使わない (本体の書きかけが消える。G-34・B9)";
+    if (g(String.raw`branch\b(?:\s+\S+)*\s(-[a-zA-Z]*[fDM][a-zA-Z]*|--force|--delete\s+--force)(?=\s|$)`)) return "枝を強く動かす・消す (branch -f / -D / -M) はしない (B9、G-34)";
+    if (g(String.raw`(update-ref|symbolic-ref)\b`)) return "本体で update-ref・symbolic-ref は打たない (見張りを通らずに HEAD・枝を動かせる、B9)。使い捨ての worktree (Temp・scratchpad) の中だけ";
+    if (g(String.raw`(checkout|restore)\b(?:\s+\S+)*\s(\.|:\/|\*|'\*'|"\*")(?=\s|$)`) || g(String.raw`checkout-index\b[^;&|\n]*\s-[a-zA-Z]*a`) || g(String.raw`clean\b[^;&|\n]*\s-[a-zA-Z]*f`))
+      return "作業ツリーを丸ごと戻す・消す (checkout -- . ・restore . ・checkout-index -a ・clean -f) はしない (ほかのセッションの書きかけが消える。G-32・B9)。自分のファイルだけパスで";
+    if (g(String.raw`worktree\s+remove\b[^;&|\n]*\s(-f|--force)\b`) && !SAFE_DIR.test(s.replace(/^.*?\bremove\b/, "")))
+      return "ほかのセッションの作業場を worktree remove --force で消さない (片付けはフック wt-clean が見る。B9)。使い捨ての置き場 (Temp・scratchpad) の物だけ";
+    if (g(String.raw`add\s+(?:\S+\s+)*?(-A|--all|-u|--update|\.|:\/|:\/:|\*|'\*'|"\*")(?=\s|$|;)`)) return "git add -A / -u / . / :/ / * は使わない。自分のファイルだけパスで add する (G-32・R-08)";
+    // repo・.git・メモの置き場を丸ごと消す
+    const rm = s.match(/(?:^|\s)(?:rm\s+(?:-\S+\s+)*-\S*r\S*|Remove-Item\b[^;&|\n]*-Recurse|rmdir\s+\/s)\s+(.+)$/i);
+    if (rm && rm[1].split(/\s+/).map((p) => p.replace(/^["']|["']$/g, "").replace(/\\/g, "/").replace(/^~(?=\/|$)/, home).replace(/\/+$/, "")).some((p) =>
+      /(^|\/)ExileDesk(\/\.git|\/node_modules|\/\.claude|\/src|\/docs|\/scripts)?$/i.test(p) || /\/\.claude(\/projects(\/[^/]*)?)?$/i.test(p) || /\/memory$/i.test(p)))
+      return "repo・.git・node_modules・.claude・メモの置き場を丸ごと消さない (B9)。要る時はブラックへ";
+  }
+  return null;
+}
+
+module.exports = { flagAgeBreaks, ruleGuards, gateBlock, wreckBlock, filesArg };

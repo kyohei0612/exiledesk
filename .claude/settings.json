@@ -79,7 +79,29 @@
         ]
       }
     ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:.claude/hooks/integrity.cjs 2>/dev/null)\" integrity",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"$(git -C \"$CLAUDE_PROJECT_DIR\" show HEAD:.claude/hooks/integrity.cjs 2>/dev/null)\" integrity",
+            "statusMessage": "見張りの置き場の照らし",
+            "timeout": 30
+          }
+        ]
+      },
       {
         "matcher": "Bash|PowerShell|Read|Grep|Edit|Write|MultiEdit|Monitor|SendUserFile|AskUserQuestion|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|mcp__Claude_Browser__preview_start",
         "hooks": [
@@ -102,7 +124,7 @@
         ]
       },
       {
-        "matcher": "SendMessage|mcp__ccd_session_mgmt__send_message|Bash|PowerShell",
+        "matcher": "SendMessage|mcp__ccd_session_mgmt__send_message",
         "hooks": [
           {
             "type": "command",

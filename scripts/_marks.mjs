@@ -7,6 +7,7 @@
  * 日課 = ① daily-roll.mjs --d1 のその日の分 (--day を付けないか、付けても既定の日。--redo・--redo-restore・--after・--reject-box・--verify は除く)
  *        ② daily-fetch-home.mjs (引数なし = 日曜の週の取得、--more = daily-roll の取り直し)  ③ post-ai-review.mjs の昨日か今日の分
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
@@ -22,7 +23,13 @@ export function markWhy(name, now = Date.now()) {
   if (!existsSync(p)) return `印 ${p} が無い`;
   const age = now - statSync(p).mtimeMs;
   if (age > MARK_TTL_MS) return `印 ${p} は ${Math.round(age / 60e3)} 分前に置いた物 (期限 2 時間)。オーナーの言葉を引いて置き直す`;
-  if (!quoteOf(readFileSync(p, "utf8"))) return `印 ${p} に「引用: <オーナーの言葉>」の行が無い (touch の空の印は使えない、G-38b)`;
+  const t = readFileSync(p, "utf8");
+  if (!quoteOf(t)) return `印 ${p} に「引用: <オーナーの言葉>」の行が無い (touch の空の印は使えない、G-38b)`;
+  // 置き場の記録 (12-10 B3、フック .claude/hooks/marks.cjs が Write の時だけ書く): 中身が同じで、記録の時刻から 2 時間以内
+  let e = null;
+  try { e = JSON.parse(readFileSync(join(homedir(), ".claude", "exiledesk-marks.json"), "utf8"))[name]; } catch {}
+  if (!e || e.sha !== createHash("sha256").update(t.replace(/\r/g, "").trim()).digest("hex")) return `印 ${p} が置き場の記録と合わない (Write で置き直す。Bash・写し・touch の印は使えない、G-38b)`;
+  if (now - e.at > MARK_TTL_MS) return `印 ${p} は ${Math.round((now - e.at) / 60e3)} 分前に置いた物 (期限 2 時間)。オーナーの言葉を引いて置き直す`;
   return null;
 }
 

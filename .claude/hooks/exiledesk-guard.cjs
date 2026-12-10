@@ -28,7 +28,8 @@ const SERVER_MARK = path.join(os.homedir(), ".claude", "exiledesk-server-ok");
 //   (読むのは使う時だけ = 毎回の起動を重くしない)
 const ci = () => require(path.join(REPO, "scripts", "commit-index.cjs"));
 // Bash / PowerShell のコマンドの中の守る物の名前 (区切りの中に書き換えの語があれば止める)
-const HOOK_NAME = /\.claude[\\/]+(hooks[\\/]|settings(\.local)?\.json)|check-spec-tidy\.mjs|check-sim-rules\.mjs|sim-dict-count\.mjs|check-golden\.(mjs|drift\.json)|check-engine-entry\.(mjs|baseline\.json)|check-release-tidy\.mjs|owner-of\.mjs|check-flag-age\.mjs|sim-row-table\.mjs|sim-box-table\.mjs|check-sim-rows\.(mjs|baseline\.json)|sim-rule-map\.(mjs|baseline\.json)|(?<![\w-])rule-map(\.mjs|[\\/]+[^\\/\s]+\.baseline\.json)|daily-rules-table\.mjs|daily-rows-table\.mjs|_daily-rows-entry\.ts|shared-ui-table\.mjs|emu-rule-table\.mjs|emu-case-table\.mjs|_emu-case-entry\.ts|gates-table\.mjs|tut-rule-table\.mjs|engine-num-table\.mjs|_marks\.mjs|_d1-shim\.mjs|post-ai-review\.mjs|tree-shown-guard\.mjs|tree-count-baseline\.json|owners\.txt|post-num-table\.mjs|precommit-guard\.mjs|tree-checks(\.mjs|-ok\.json|-guard)|full-copy-guard\.mjs|\.githooks[\\/]/i;
+// 一覧は scripts/commit-index.cjs の 1 つ (HOOK_FILE = commit の時・HOOK_NAME = コマンドの字、12-10 B3。前はここに別の一覧があり食い違っていた)
+const HOOK_NAME = { test: (s) => ci().HOOK_NAME.test(s), get source() { return ci().HOOK_NAME.source; } };
 const WRITE_VERB = /(?:^|[\s(])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|\bgit\s+(?:-C\s+\S+\s+)?(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write/i;
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
@@ -106,7 +107,10 @@ function foreignFiles(input, files) {
       .map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), ""))
       .filter((f) => /^(src|server|scripts)\//.test(f));
     if (!rel.length) return null;
-    const out = require("child_process").execFileSync("node", ["scripts/owner-of.mjs", ...rel], { cwd: REPO, encoding: "utf8", windowsHide: true, timeout: 8000 });
+    let out = "";
+    // 表を引けない (時間切れ・台本が落ちた) 時は黙って通さず止める (12-10 B5)
+    try { out = require("child_process").execFileSync("node", ["scripts/owner-of.mjs", ...rel], { cwd: REPO, encoding: "utf8", windowsHide: true, timeout: 15000 }); }
+    catch (e) { return { title, bad: [["持ち物の表を引けなかった", `${rel[0]} (${String(e.message).split(/\r?\n/)[0].slice(0, 60)}。もう一度か、ブラックへ)`]] }; }
     const bad = out.split(/\r?\n/).filter(Boolean).map((l) => l.split("\t")).filter(([o]) => !OPEN.has(o) && !dept[1].includes(o));
     return bad.length ? { title, bad } : null;
   } catch { return null; }
@@ -119,8 +123,10 @@ const foreignWhy = (r) => `持ち場 (G-41、Y-04): 「${r.title}」は ${r.bad.
 // 読むだけの区切り (git show / log / grep / diff、grep・rg・cat・head・tail・sed -n・Select-String・Get-Content など) は字が入っていても出しと見ない
 const PROD_WEB = /\bdeploy:web(?![\w:-])/;
 const READ_ONLY = /^\s*(?:git\s+(?:-C\s+\S+\s+|--no-pager\s+)*(?:show|log|grep|diff|blame|status)\b|(?:grep|rg|cat|head|tail|less|wc|awk|echo|Select-String|Get-Content|type|findstr)\b|sed\s+-n\b)/i;
+// 区切り (; & | 改行) は引用符の外だけで切る (grep -E "済み|deploy:web" の模様の中を出しと読んでいた、12-10 B12)。bash -c "…" の中は 1 つの区切りのまま見る
+const splitOutside = (s) => { const out = []; let cur = "", q = ""; for (const ch of String(s)) { if (q) { if (ch === q) q = ""; cur += ch; } else if (ch === '"' || ch === "'") { q = ch; cur += ch; } else if (/[;&|\n]/.test(ch)) { if (cur.trim()) out.push(cur); cur = ""; } else cur += ch; } if (cur.trim()) out.push(cur); return out; };
 function releaseKinds(bare) {
-  const segs = String(bare).split(/[;&|\n]+/).filter((s) => !READ_ONLY.test(s));
+  const segs = splitOutside(bare).filter((s) => !READ_ONLY.test(s));
   const any = (re) => segs.some((s) => re.test(s));
   return {
     web: any(PROD_WEB),
@@ -158,6 +164,7 @@ process.stdin.on("end", () => {
   let input;
   try { input = JSON.parse(raw); } catch { process.exit(0); }
   const tool = input.tool_name || "";
+  global.__exiledeskTool = tool; // 入口 run.cjs が、落ちた時に読むだけの道具なら通す (B5)
   const ti = input.tool_input || {};
 
   const block = (why) => {
@@ -251,8 +258,7 @@ process.stdin.on("end", () => {
 
     if (gitRe(String.raw`stash\b`).test(cmd)) block("git stash は使わない (ほかの部長の書きかけが消える。G-32・R-08)");
     if (/--autostash\b/.test(cmd)) block("--autostash は使わない (G-32・R-08)");
-    if (gitRe(String.raw`add\s+(-A\b|--all\b|\.(\s|$|;|&))`).test(cmd)) block("git add -A / git add . は使わない。自分のファイルだけパスで add する (G-32・R-08)");
-    if (!inPreview && gitRe(String.raw`reset\s+--hard\b`).test(cmd)) block("git reset --hard は使わない (本体の書きかけが消える。G-34)");
+    // add -A・reset --hard ほか壊す系 (B9) は部品 commit-more.cjs の wreckBlock (下、変数を開いた後)
     // 12-02 (メモの整理 5 代目、オーナー「おｋすすめて」): origin への soft reset と PR を止める (R-08)
     if (gitRe(String.raw`reset\s+(\S+\s+)*--soft\s+(\S+\s+)*["']?(refs/remotes/)?origin/`).test(cmd)) block("git reset --soft origin/… は使わない (ほかのセッションの fetch で進んだ分を打ち消す。まとめ直しは自分の数だけ HEAD~N。G-34・R-08)");
     if (/\bgh\s+pr\s+create\b/.test(cmd)) block("PR は作らない (main に直接 commit・push。G-34・R-08)");
@@ -276,7 +282,8 @@ process.stdin.on("end", () => {
     if (rp) block(rp);
     // G-58 動画の章を作る前の読みの確かめ (隣の reading-check.cjs、12-09 戻した)
     { const rd = require(path.join(__dirname, "reading-check.cjs")).readingBlock(ecmd, REPO); if (rd) block(rd); }
-    { const gb = require(path.join(__dirname, "commit-more.cjs")).gateBlock(ecmd, marks.ok("hooks")); if (gb) block(gb); } // G-46 git の pre-commit (12-05)
+    { const gb = more.gateBlock(ecmd, marks.ok("hooks")); if (gb) block(gb); } // G-46 git の見張りを飛ばす・外す (12-05、12-10 B3)
+    { const wb = more.wreckBlock(ecmd, input.cwd || ""); if (wb) block(wb); } // G-32・G-34・B9 壊す系 (12-10)
     { const ab = require(path.join(__dirname, "admin-guard.cjs")).adminBlock(ecmd); if (ab) block(ab); } // Y-114 AI は管理画面の書く口を叩かない (12-06)
     // Y-96 本番の D1・KV の書き換え (d1 execute --remote の SELECT 以外・--file・kv put / delete) は印 d1。日課は台本の中 (scripts/_marks.mjs) で通る
     { const d1 = marks.d1Block(ecmd, input.cwd); if (d1) block(d1); }
@@ -321,6 +328,11 @@ process.stdin.on("end", () => {
     // 手元で立てるだけ (wrangler dev)・--dry-run・d1 / kv / tail / deployments の読みは出しではないので見ない
     if (rel.direct && !releaseOk())
       block(`サーバーの出し・直の出し (server/live・server/web の deploy、wrangler deploy) も、オーナーの「出して」の後にブラックが置く印 (${MARK}) が要る (G-38・R-07)${marks.tip("release")}。手元で形だけ見るなら --dry-run`);
+    // 本番の web (server/web) を wrangler で直に出す時も、出しの門 (B7、scripts/deploy-gate.mjs) = 出す前の見張りが通った印か、オーナーの言葉入りの飛ばしの印
+    if (rel.direct && /\bwrangler\b/.test(bare) && (/server[\\/]+web\b/.test(bare) || /server[\\/]+web[\\/]*$/i.test(String(input.cwd || "").replace(/\\/g, "/")))) {
+      const g = require("child_process").spawnSync(process.execPath, [path.join(REPO, "scripts", "deploy-gate.mjs"), "--dry"], { cwd: REPO, encoding: "utf8", windowsHide: true, timeout: 60000 });
+      if (g.status !== 0) block(`本番の web の直の出し: ${String(g.stderr || g.error || "出しの門が回らなかった").split(/\r?\n/)[0].slice(0, 200)}`);
+    }
     // 出しの最中は push しない (R-08b): 出しの印がある間の main への push は知らせる (出す人の版上げの push もあるので止めない)
     if (releaseOk() && gitRe(String.raw`push\b`).test(bare) && !rel.prod)
       notes.push("本番の出しの印がある = 出しの最中 (R-08b)。出す人でなければ main へ push せず、ブラックの「push してよい」を待つ");
@@ -333,14 +345,20 @@ process.stdin.on("end", () => {
     // cherry-pick・merge で入ったエンジンの直しは commit の見張りを通らないので、ここで捕まえる
     if (rel.web) {
       const ddir = winPath((bare.match(/(?:--dir|-C)\s+("[^"]+"|'[^']+'|\S+)/) || [])[1] || "") || input.cwd || process.cwd();
-      const golden = ci().goldenBreaks("", path.resolve(ddir), ["src/services/craft-stage/"]);
+      // 登録の 240 秒の手前 (150 秒) で切って「回らなかった」で止める (B5。切れると黙って通っていた)
+      const golden = ci().goldenBreaks("", path.resolve(ddir), ["src/services/craft-stage/"], [], 150000);
       if (golden.length) block(`出す前の golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
     }
   }
 
   if (tool === "Edit" || tool === "Write" || tool === "MultiEdit") {
-    const fp = String(ti.file_path || "").replace(/\\/g, "/");
+    // 道は解いてから照らす (.. ・ ./ ・ // ・末の . と空白・::$DATA・大文字小文字、12-10 B3。前は .claude/./hooks・.Claude/Hooks で通った)
+    const fp = path.resolve(winPath(String(ti.file_path || ""))).replace(/\\/g, "/").split("/").map((x) => x.replace(/::\$data$/i, "").replace(/[. ]+$/, "")).join("/");
     if (new RegExp(`^${REPO}/`, "i").test(fp) && ci().HOOK_FILE.test(fp) && !marks.ok("hooks")) block(hooksWhy());
+    // 見張りの場所 (.git/config・.git/hooks/) と家の登録 (~/.claude/settings(.local).json の hooks・disableAllHooks) も同じ印 (B3、監査 F5・B8)
+    const home = os.homedir().replace(/\\/g, "/");
+    if ((/\/\.git\/(config|hooks\/[^/]+)$/i.test(fp) || new RegExp(`^${home.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/\\.claude/settings(\\.local)?\\.json$`, "i").test(fp)) && !marks.ok("hooks"))
+      block(`git の見張りの場所 (.git/config・.git/hooks) と家の登録 (~/.claude/settings.json) の書き換えも、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48・B3)${marks.tip("hooks")}`);
     const foreign = new RegExp(`^${REPO}/`, "i").test(fp) ? foreignFiles(input, [fp]) : null;
     if (foreign) block(foreignWhy(foreign));
     if (/src\/web\/release-flags\.ts$/.test(fp)) {

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "ExileDesk Web 版 (dist-web/) を Cloudflare Workers の静的ファイルとして置く",
   "scripts": {
-    "deploy": "wrangler deploy",
+    "deploy": "node ../../scripts/deploy-gate.mjs && wrangler deploy",
     "dev": "wrangler dev --port 8788"
   },
   "devDependencies": {

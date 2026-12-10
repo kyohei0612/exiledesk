@@ -9,10 +9,17 @@ const os = require("os");
 const path = require("path");
 
 const TTL = 2 * 3600e3;
-const NAMES = ["release", "hooks", "d1"];
+// skip = 出す前の見張りの × を承知で出す飛ばしの印 (12-10 B7、scripts/deploy-gate.mjs が 1 回使って消す)
+const NAMES = ["release", "hooks", "d1", "skip"];
 const markPath = (name) => path.join(os.homedir(), ".claude", `exiledesk-${name}-ok`);
 const quoteOf = (text) => (/^\s*引用\s*[:：]\s*(\S.*?)\s*$/m.exec(String(text)) || [])[1] || null;
-const MARK_RE = /exiledesk-(release|hooks|d1)-ok\b/i;
+const MARK_RE = /exiledesk-(release|hooks|d1|skip)-ok\b|exiledesk-marks\.json/i;
+// 印の置き場の記録 (12-10 B3): 印を Write で置いた時だけ、このフックが中身の sha と時刻を書く。使う時は印の中身が記録と同じで、記録の時刻から 2 時間以内。
+//   Bash・写し (cp -r)・touch -d・find -exec touch で作った・時刻を付け直した印は記録と合わず使えない (監査 C11〜C13)
+const LEDGER = path.join(os.homedir(), ".claude", "exiledesk-marks.json");
+const sha = (t) => require("crypto").createHash("sha256").update(String(t).replace(/\r/g, "").trim()).digest("hex");
+const readLedger = () => { try { return JSON.parse(fs.readFileSync(LEDGER, "utf8")) || {}; } catch { return {}; } };
+function record(name, content) { const l = readLedger(); l[name] = { sha: sha(content), at: Date.now() }; fs.writeFileSync(LEDGER, JSON.stringify(l, null, 1) + "\n"); }
 
 function why(name, now = Date.now()) {
   const p = markPath(name);
@@ -22,6 +29,9 @@ function why(name, now = Date.now()) {
   let t = "";
   try { t = fs.readFileSync(p, "utf8"); } catch {}
   if (!quoteOf(t)) return "印に「引用: <オーナーの言葉>」の行が無い (touch の空の印は使えない)";
+  const e = readLedger()[name];
+  if (!e || e.sha !== sha(t)) return "印が置き場の記録と合わない (Write で置いた時にフックが記録を書く。Bash・写し・touch の印は使えない)";
+  if (now - e.at > TTL) return `印は ${Math.round((now - e.at) / 60e3)} 分前に置いた物 (期限 2 時間。時刻の付け直しは効かない)`;
   return null;
 }
 const ok = (name) => !why(name);
@@ -64,22 +74,30 @@ function quoteFound(quote, turns) {
   return turns.some((t) => t === q || (q.length >= 4 && t.includes(q)));
 }
 
+// 道は解いてから照らす (.. ・ ./ ・ // ・末の . と空白・::$DATA・大文字小文字、監査 C21〜C27)。印の名前か、記録なら "ledger"
+const winP = (p) => String(p).replace(/^["']|["']$/g, "").replace(/^\/([A-Za-z])(\/|$)/, (_, d, t) => `${d.toUpperCase()}:${t || "/"}`);
 const isMarkFile = (fp) => {
-  const f = String(fp || "").replace(/\\/g, "/").toLowerCase();
-  return NAMES.some((n) => f.endsWith(`/.claude/exiledesk-${n}-ok`));
+  if (!fp) return null;
+  const f = path.resolve(winP(fp)).replace(/\\/g, "/").split("/").map((x) => x.replace(/::\$data$/i, "").replace(/[. ]+$/, "")).join("/").toLowerCase();
+  const home = path.join(os.homedir(), ".claude").replace(/\\/g, "/").toLowerCase();
+  if (f === `${home}/exiledesk-marks.json`) return "ledger";
+  return NAMES.find((n) => f === `${home}/exiledesk-${n}-ok` || f.endsWith(`/.claude/exiledesk-${n}-ok`)) || null;
 };
 const PLACE_VERB = /(?:^|[\s(;,.])(?:touch|cp|mv|tee|ln|install|dd|New-Item|ni|Set-Content|sc|Add-Content|ac|Out-File|Copy-Item|Move-Item|Rename-Item|(?:write|append|copy|rename|utimes|futimes|lutimes)File\w*|(?:write|append|copy|rename|utimes)(?:Sync)?|open)\b/;
 const HOW = "印は Write で丸ごと置く: 1 行目に「引用: <オーナーの言葉をそのまま>」(会話の記録のオーナーの発言、2 時間以内)。期限は置いてから 2 時間、済んだら rm で消す (G-38b)";
 
 function placeBlock(tool, ti, input) {
   if (tool === "Edit" || tool === "MultiEdit" || tool === "Write") {
-    if (!isMarkFile(ti.file_path)) return null;
+    const name = isMarkFile(ti.file_path);
+    if (!name) return null;
+    if (name === "ledger") return `印の置き場の記録 (${LEDGER}) はフックだけが書く。${HOW}`;
     if (tool !== "Write") return `印を Edit で書き換えない。${HOW}`;
     const q = quoteOf(ti.content);
     if (!q) return `印の中に「引用: <オーナーの言葉>」の行が無い。${HOW}`;
     const turns = ownerTurns(String(input.transcript_path || ""));
     if (turns === null) return `会話の記録が読めないので引用を照らせない。${HOW}`;
     if (!quoteFound(q, turns)) return `引用「${q.slice(0, 40)}」が、このセッションの 2 時間以内のオーナーの発言に文字どおり無い (ほかのセッションの送り・知らせ・自動の番は数えない)。オーナーの言葉の後に、言われたセッションが置く。${HOW}`;
+    try { record(name, ti.content); } catch (e) { return `印の置き場の記録を書けなかった (${String(e.message).slice(0, 60)})。もう一度`; }
     return null;
   }
   if (tool !== "Bash" && tool !== "PowerShell") return null;
@@ -87,7 +105,7 @@ function placeBlock(tool, ti, input) {
   if (!MARK_RE.test(cmd)) return null;
   const scripted = /\b(node|python3?|perl|ruby|deno|bun)\b[^\n;&|]*\s(-e|-c|--eval|-)\b|<<-?\s*["']?\w+/.test(cmd);
   const parts = scripted ? [cmd] : cmd.split(/[;&|\n]+/);
-  const hit = parts.find((s) => MARK_RE.test(s) && (PLACE_VERB.test(s) || new RegExp(String.raw`>\s*["']?[^\s;&|]*exiledesk-(release|hooks|d1)-ok`, "i").test(s)));
+  const hit = parts.find((s) => MARK_RE.test(s) && (PLACE_VERB.test(s) || new RegExp(String.raw`>\s*["']?[^\s;&|]*(exiledesk-(release|hooks|d1|skip)-ok|exiledesk-marks\.json)`, "i").test(s)));
   return hit ? `印を Bash・PowerShell・台本で作らない・書き換えない・時刻を付け直さない (「${hit.trim().slice(0, 60)}」)。${HOW}` : null;
 }
 
@@ -131,4 +149,4 @@ function d1Block(cmd, cwd) {
   return `本番の D1・KV の書き換え (${found.slice(0, 2).join(" / ")}) は、オーナーの言葉の後にブラックが置く印 ${markPath("d1")} が要る (Y-96・G-38b)。日課 (予定のタスクの daily-roll --d1 その日の分・daily-fetch-home・post-ai-review の昨日今日) は台本の中で通る。読むだけなら SELECT${tip("d1")}`;
 }
 
-module.exports = { ok, why, tip, placeBlock, d1Block, ownerTurns, quoteFound, readOnlySql, markPath };
+module.exports = { ok, why, tip, placeBlock, d1Block, ownerTurns, quoteFound, readOnlySql, markPath, isMarkFile, LEDGER, sha };
