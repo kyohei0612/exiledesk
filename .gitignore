@@ -51,3 +51,6 @@ shots/
 
 # ホワイトの記録 (git に入れない、docs/org/white/README.md の決まり 1)
 docs/org/white/notes/
+
+# 回しの記録と確かめの絵の置き場 (片付けは scripts/tidy-local.mjs)。残したい物だけ git add -f
+progress/

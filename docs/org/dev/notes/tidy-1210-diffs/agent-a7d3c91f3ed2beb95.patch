@@ -1,0 +1,88 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index d9d6bd775..e5e394cc2 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -31,9 +31,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
+ | サーバー (server/live・server/web)・分析の記録 | system.md (Y-xx)、server/live/README.md、メモ analytics-logs |
+ | 広告・ドメイン・SEO のページ | Y-10〜25、メモ web-ads-domain-plan、scripts/build-seo-pages.mjs |
+ | テストを足す・直す | G-22・R-19・G-26d、メモ pref-truth |
+-| 動画・撮影・POE2Tube (video/) | video/ (CLAUDE.md)、メモ pref-video・video-channel、受け渡しの正は video/contracts/ |
+ | YouTube の字幕・外の調べもの | docs/org/research/、メモ youtube-subtitles |
+-| アプリ・PoB・取引所・ヴァールの天秤 (当分触らない) | `memory-archive-1029/INDEX.md`、docs/archive/README-app-2026-10.md |
+ 
+ ## 動かし方
+ - 開発: `pnpm dev:web` は preview_start の "web" (port 1440)。Web 版は http://localhost:1440/web.html (`/` はアプリの入口)。
+diff --git a/docs/org/video/README.md b/docs/org/video/README.md
+index 0d8681681..ec2c4afc3 100644
+--- a/docs/org/video/README.md
++++ b/docs/org/video/README.md
+@@ -1,10 +1,10 @@
+ # 動画編集長 (YouTube チャンネル「チョコバナナ」、10-21 に動画部長から改名。部の名前・フォルダーは「動画」・video/ のまま)
+ 
+-YouTube「チョコバナナ」の解説動画を半自動で作る `video/` (旧 POE2Tube、Python。10-20 に統合) の持ち主。手順・場所の表は notes/guide.md、続きは video/docs/handoff.md、メモ video-*。
++YouTube「チョコバナナ」の解説動画を半自動で作る `video/` (旧 POE2Tube、Python。10-20 に統合) の持ち主。手順・場所の表は notes/guide.md、続きは video/docs/handoff.md、メモ video-*・pref-video。
+ 
+ ## 決まり (docs/org/dev/README.md の決まりが先。常駐・報告・同じファイルは順には dev の決まり 1・2・8)
+ 1. Python は video/ の中で閉じる (.venv・output・cache は git に入れない)。直したら ruff・mypy strict・pytest (cov 70%)。1 ファイル 300 行、print 禁止。
+ 2. 受け渡し (撮影 URL・`?rec=1`・`data-rec`・JSON の形 video/contracts/) を変える時はブラックを通し、ExileDesk 側と同じ commit で。画面の直しはブラックに頼む。
+ 3. 撮るのはリリースで固定した ~/ExileDesk-stage (Vite 1430、ADR 006)。開発版は要望の確かめだけ。版を進めるのは update_exiledesk.py + CAPTURE_VER。赤い枠で指す時は、寄り終えて止まった絵で部品の実寸を測ってから出し、操作の直後に消す (動いている間は出さない、オーナー 11-24)。
+-4. 台本は既定の質問 → 調べる → 1 章ずつ OK (全編を一気に書かない)。数字・MOD 名は結果 JSON が正、仕様の言い切りは _facts.md の物だけ、名前は公式日本語 (NameBook)。
++4. 台本は既定の質問 → 調べる → 1 章ずつ OK (全編を一気に書かない)。数字・MOD 名は結果 JSON が正、仕様の言い切りは _facts.md の物だけ、名前は公式日本語 (NameBook)。章を作る (`scripts/build_chapter.py`) 前に、台詞を VOICEVOX に読ませた読みの確かめ表 (読みが違う物 → 直す案・辞書に無い漢字の言葉と記号 → 今の読み) をブラックへ出し、オーナーの OK の後に作る。ゲーム内の言葉の読みは辞書 `src/poe2tube/script/reading.py` に残す (オーナー 11-24「動画前に読み方チェック」)。
+ 5. YouTube への書き込み・投稿・公開はオーナーの OK の後 (既定 dry-run、`--execute` は言われた時だけ)。報告は 3〜5 行、動画を作ったら置き場のパス。記録は notes/。
+diff --git a/docs/spec/README.md b/docs/spec/README.md
+index 118e56312..69aaa0eb9 100644
+--- a/docs/spec/README.md
++++ b/docs/spec/README.md
+@@ -19,7 +19,7 @@
+ 
+ | 紙 | 番号 | 持ち主 | 中身 |
+ |---|---|---|---|
+-| `README.md` (この紙) | G-xx | ブラック | 大本 G-01〜08・紙の一覧・書き方の型・進め方 G-20〜26e・片付け G-27〜29b・フック済みの決まり G-30〜59 |
++| `README.md` (この紙) | G-xx | ブラック | 大本 G-01〜08・紙の一覧・書き方の型・進め方 G-20〜26e・片付け G-28〜29b・フック済みの決まり G-30〜62 |
+ | `system.md` | Y-xx | ブラック | 全体のシステム: 全体の形 Y-01〜04・ページ Y-10〜17・広告の枠 Y-20〜26・配信と短いリンク・レシピのカード絵 Y-30〜35・受け口 (/boot.json・要望・日報・Discord) Y-40〜47・データと相場 Y-50〜53・記録と分析 Y-60〜67・環境とスイッチの境目・1 日の枠 Y-70〜76・英語と SEO Y-80〜84・セキュリティ Y-90〜95・不変条件 Y-100〜105 |
+ | `engine.md` | E-xx | ジン部長 | 出どころ E-01〜06・MOD の置き場・重み・段 E-10〜19・カレンシー E-20〜39・フラクチャー E-40〜42・エッセンス E-50〜56・骨と冒涜 E-60〜69・品質・その他 E-70〜79・確率と乱数 E-80〜88・名前 E-90〜93・エンジンが返す形 E-95〜99・遊びごとの上書きの一覧 E-100〜112 (細かい表は spec/ と rule-checklist を指す) |
+ | `emu.md` | M-xx | エミュ部長 | エミュの画面: 流れ M-01〜08・操作 M-10〜22・次の手で狙う M-30〜35・表示 M-40〜49・品質の帯 M-50〜55・スパムシミュ M-60〜65・スマホ M-70〜72・不変条件 M-90〜94 |
+@@ -66,7 +66,6 @@
+ 
+ ## 5. 片付け
+ 
+-- **G-27 片付け**: 設計図ができた部から、古い情報を片付ける: docs/org/<部>/README.md の決まりは番号を指す形にする、notes/ の決めは設計図へ写して notes は記録として残す、メモは番号を指す 1 行にする、置き換えた ADR は状態を「置き換え済み」にする、コードの古い説明は番号を指す形に直す。
+ - **G-28 役目は 1 つずつ** (10-29 の整理、オーナー「新しい体制に準じて不要なmdこの機会に消そうか」): 役目は 1 つずつ = 決まりの正はこの設計図、守らせる仕組みはフック (下の ⑥)、メモは設計図に無い経緯・オーナーの好み・外の置き場だけ、CLAUDE.md は地図だけ。消したメモは `~/.claude/projects/C--Users-kyohei-ExileDesk/memory-archive-1029/` (一覧と行き先は INDEX.md)、消した docs は git の履歴。
+ - **G-29 触った項目はその場で整える**: 設計図の項目を直す・足す時は、同じ commit でその項目を次の形にする。① 項目に書くのは今の決まりだけ = 一文の決まり・状態・出どころ 1 つ (オーナーの言葉 1 つと日付)・確かめ方。② 前の形・撤回した本文・不具合の話 (どの木で何人止まった)・2 つ目からのオーナーの言葉・測った数は、設計図の隣の記録の紙 (`docs/spec/history/<紙>.md`) へ移し、項目には「経緯は記録の紙」とだけ書く。③ 同じ話題の決まりがほかの番号にあれば、正の 1 つを決めてほかは番号で指す (文を写さない・打ち消しの句を貼って回らない)。撤回した番号の中に今の決まりを残さない。同じ番号を 2 度使わない。④ 1 項目 1,500 字を超えたら枝番に割る (親は一文 + 枝番の一覧、番号は付け替えない)。⑤ 状態は 3 の型の 1 つだけ。版とスイッチ名は「本番待ち」の間だけ書き、出たら「有効」だけにする (出した後に「v0.1.xxx で本番」を書き足さない、版は更新内容と git が持つ)。見るのは台本 `scripts/check-spec-tidy.mjs` (同じ番号 2 行・無い番号を指す・⑦ の仮と本文の有効・経緯の書き足しを、増えた分だけ。今ある長い項目を直す・短くする・移すでは止まらない。1,500 字は台本では見ない)。状態 `有効` (フックは ⑥ の G-46・G-47)。出どころ オーナー 11-11「散らばらないようにフックしっかり効かせてくれ」。
+ - **G-29b 増えた分を数えて、消す見直しをする**: 週に 1 回と、出した後の後片付けの時 (R-03) に、`pnpm count:growth` (`scripts/count-growth.mjs`) で設計図の字・決まり・フックの行・台本・テスト・口・スイッチ・部の紙・作業場の数と前回との差を出す。増えた物は、同じ番でブラックが台本の「消せる候補」(名前だけ残ったスイッチと古い道の残るスイッチ (G-56)・名前がどこにも出ない台本・撤回が半分を超えた章・中身の残っていない古い作業場) から消す物を 1 束決めて持ち主に振る。足す時は、代わりに消す物を 1 つ探してから足す。見直した後に `--save` で控えを取り直す。決まりと見張りのつながりは `pnpm check:spec-guards` (`scripts/check-spec-guards.mjs`) の表で見る (テストの名前の頭に設計図の番号を書く形にそろえていく)。どちらの台本も止めない。状態 `有効`。出どころ オーナー 11-12「３やる」(外のレビューの 3 = 足す一方で消す習慣が無い)。確かめ方 見張り (台本の前回との差)。
+@@ -106,9 +105,7 @@
+ | G-55 | 足すのでなく直す (間違った決まり・コードは消してから書き直す): **A 設計図** (`docs/spec/*.md`、経緯の紙は除く) の commit は、① どの紙にも前に無かった番号の項目 (`- **X-nn` の行・表の `\| X-nn \|` の行、⑦ の表は除く) を足したら、commit の文に「置き換え: <古い番号>」(その番号を同じ commit で消す・撤回の印・中身を直す。空白・句読点だけの差は直しに数えない) か「新規: 似た決まりは無い (探した言葉: …)」が無ければ止める ② 直し (文の 1 行目が fix / hotfix) で設計図に足すだけ (行を足す・行の中に書き足すだけで、同じ所を言い直さず、行を丸ごと消してもいない。ほかの所の言い換えでは通さない) は、「書き足し: <番号> (前の文はそのまま正しい: <訳>)」(その番号の項目をこの commit で触った時だけ) か「新規: …」が無ければ止める。**B コード** 直しの commit で `src`・`server` の .ts / .vue / .js (テストは除く) に新しいファイル・一番外の関数・スイッチ (`release-flags-list.ts` の鍵・一番外の `const X_Y = true / false`) を足し、消したファイル・関数・スイッチが 1 つも無ければ、文に「消した古い道: <何を> (番号)」か「古い道は無い: <訳> (番号)」(同じ行に設計図の番号) が要る。文は -m (`-am` も)・heredoc・PowerShell の here-string・-F の紙から commit より後ろだけ読み、読めない fix は書き方を出して止める。`--amend` は作り直す commit 全体 (HEAD~1 から)、`commit -a` は作業中のファイルも見る。見ない物: Edit / Write の時点・scripts と .claude/hooks のコード・`fixup!`。止めた時は通す一言の形を出す | `exiledesk-guard.cjs` (PreToolUse、`git commit` の時。A は `scripts/check-spec-tidy.mjs` の N に commit の文を渡す、B と番号の式は `.claude/hooks/fixonly.cjs`) | G-29 ③・オーナー 11-23「間違ったコードやルールは削除してから修正したルールで書き直す」 |
+ | G-56 | 本番入りから何版も経ったスイッチの古い道を知らせる: スイッチの表 (`src/web/release-flags-list.ts` の FLAGS) に新しい名前を足す commit は、本番入り (`RELEASED` の行を git blame で引き、その後に版が上がった回数) から 20 版以上経ったスイッチに ① 道 (src の `flag("名前")`・`unless: "名前"`・CSS の `data-flag-名前`) ② 名前だけ (FLAGS と RELEASED の名前) のどちらかが残っていれば知らせる (`scripts/check-flag-age.mjs --gate`。今ある古い道の片付けが済むまでは止めない)。① は本番の側だけ残して分かれ道と切った方を消す、② は FLAGS と RELEASED の両方から名前を消す (G-39 の印は要らない) | 同上 | G-08・オーナー 11-23「これは必要だよね開発に」 |
+ | G-57 | main へ push したら本線の手元を最新にする: どのセッション (最終チェック長の出しも) でも、`git push` の行に main があれば、本線の手元 (main の作業場) を origin/main へ早送りする (開発版 1440 は読み直される)。本線の手元が main でない・追跡しているファイルに書きかけ・分かれている時は触らず一言。vite の口 (`vite*.config.*`・`scripts/vite-*`) が変わったら 1440 の立て直しを知らせる | `pull-after-push.cjs` (PostToolUse、Bash / PowerShell) | オーナー 11-23「pullしてってなんかいいえばいいのこれ」→ 案ア「アで」、「これは最終チェックが動いて完了後自動でやるようにフックしといって」 |
+-| G-58 | 動画の章を作る前の読みの確かめ: 動画編集長は章を作る (`video/scripts/build_chapter.py`) 前に、その章の台詞を VOICEVOX に読ませた「読みの確かめ表」(① 読みが違う物 → 直す案 ② 辞書に無い漢字の言葉・記号 → 今の読み) をブラックへ出し、オーナーの OK を待つ。OK の後にブラックが印 `~/.claude/exiledesk-reading-ok/<台本の名前>.json` の `sections` に章の番号 (0 始まり) を足す。印に無い章を作るコマンド (`--only` の番号、無ければ台本の全部の章) は止める。ゲーム内の言葉の読みは辞書 (`video/src/poe2tube/script/reading.py`) にずっと残す | `exiledesk-guard.cjs` → `reading-check.cjs` (PreToolUse、Bash / PowerShell) | オーナー 11-24「コレ一回読み方チェック入れた方が良いな動画作る前に 提出時俺に相談する形でもいいしゲーム内用語はそのまま辞書で保存がまるいか？」「動画前に読み方チェック編集長のフックに追加しといてめっちゃ大事」 |
+ | G-59 | 要望の返事は強制で届ける (R-20・U-36): 返事を置く `wrangler kv key put "fbr:<id>"` は、合図にその id (頭 8 字) が無ければ止める。合図 = 本線の `server/signal/public/reply.txt` (返事だけの道: id を足して commit → 返事を置く → `pnpm deploy:signal` で合図のサイトだけ置く。本番の置き直し・出しの印は要らない。中身が reply.txt と _headers の 2 本・1 行の形でなければ scripts/deploy-signal.mjs が止める)。ただ置くだけ (次に開いた時に出る) の道は無し | `exiledesk-guard.cjs` → `reply-check.cjs` (PreToolUse、Bash / PowerShell) | オーナー 11-24「フックで置いても抜けた？なんで返信抜けたんだいま」→ 案ア「アで　あと返事をただ置くだけルートは削除しておk　返事は強制で固定にしよう。」、返事だけは「置いて」で置き直しまで = 11-25「直して」、返事だけの道は 11-25「返事だけの道おｋ」 |
+ | G-60 | 係は自分でサーバーを立てない: ブラック・サーバー係・最終チェック長 (R-09 の 1460 を 1 回) でないセッションが dev サーバー・preview (`vite`・`pnpm dev` / `dev:*`・`preview` / `preview:*`・`serve`・`start`・`wrangler dev`・`http-server`・`python -m http.server`) を立てる Bash / PowerShell と、名前で立てる `preview_start` (url で開くだけは通す) は止める。今ある開発版 1440 (サーバー係) で足りればそれを使う。要る時は係がブラックに「質問: サーバーを立てたい = 何を・port・訳」と 1 行送り、ブラックが印 `~/.claude/exiledesk-server-ok` (1 行 1 つ、セッションの id `local_…` か頭の 8 字) に足すと通る。済んだらブラックがその行を消す | `exiledesk-guard.cjs` (PreToolUse、Bash / PowerShell・`mcp__Claude_Browser__preview_start`) | オーナー 11-29「たまにセッションでなんか独自のサーバー立てる時あるけどブラックに出して許可を　セッションでされると気づかないからこれフックね立てる許可はブラックで許可を出す　そやで結構止まるんよな」 |
+ | G-61 | コードを直す前に、そのファイルを指す設計図の決まりを見せる: `src/`・`server/`・`scripts/` のコードを Edit / Write する前に、設計図 (docs/spec/*.md) の決まりの行のうち `…` の中にそのファイルの名前 (拡張子なし) を含む物の番号と見出しを差し込む (止めない。同じセッションの同じファイルは 1 回、12 本まで、撤回は出さない)。直す時は出た決まりを読み、ぶつかる決まりはその行を直す (横に足さない)。新規: 似た決まりは無い (探した言葉: 指し・作り・決まりを見せる・spec)。オーナー 11-29「せっけいとこーどせいりやな　がさがしづらかったらかいちゃうから」「やろうか」 | フック spec-pointer |
+-| G-62 | 片付けたセッションの作業場の写し (`.claude/worktrees/<名前>/`) を消す (アプリはアーカイブで写しを消さず使い回しに回すので溜まる): ① `archive_session` の後に同じ番で ② 話しかけの番に 1 時間に 1 回裏で (サイドバーからの片付けを拾い、次の番に知らせる)。消すのは、アプリのセッションの記録 (`%APPDATA%\Claude\claude-code-sessions` の `worktreePath`・`cwd`・足した置き場) で使う物が全部片付け済み・貸し出し (`git-worktrees.json` の `leasedBy`) が空か片付け済み・git で追う物の書き換え 0・中で動くプロセス 0・未追跡は作業の残り (`progress/`・`*.out`・`*.log` など) だけの写しと、git の登録が外れて置き場だけ残った物。消し方は写しの中のリンク (junction) を `cmd /c rmdir` で全部外し、本体の `node_modules/.bin` が減っていないのを見てから `git worktree remove` (`--force` なし)、残りは消して `git worktree prune`。枝は消さない。消せない時は消さずに 1 行知らせる (同じ写しの同じ理由は 1 回、本体の `.bin` が減ったら止めて pnpm install を言う)。手で回す口 `node .claude/hooks/wt-clean.cjs --dry` (洗い出すだけ)・`--only <名前>`。新規: 似た決まりは無い (探した言葉: worktree・写し・作業場・片付け)。オーナー 11-29「いいねそれ　フックで」 | `wt-clean.cjs` (PostToolUse の archive_session・UserPromptSubmit) | G-27・G-36 |
+-| G-63 | GitHub を通さない間 (印 `~/.claude/exiledesk-github-stop` がある間): GitHub へ行く `git push` (行き先が手元のパス・「.」の物は通す)・`git fetch`・`git pull`・`git remote update`・`gh` (`gh auth status` は通す) を止める。最新版の置き場は本線の手元の main で、部長は作業場で commit → 本線に書きかけが無いのを見て `git -C <本線> merge --ff-only <枝>` で入れる (R-08 の main へ入れるも同じ)。新しい作業は本線の main から。合図 (印を消す) はオーナーの言葉の後にブラックが出し、たまった分をまとめて 1 回だけ送る。本番の出し (`pnpm deploy:web`) は GitHub を通らないのでそのまま。新規: 似た決まりは無い (探した言葉: GitHub を通さ・origin へ送らない)。オーナー 11-29「ちょっと合図があるまでギットハブ経由しないようにしないといけない」「その形で進めて」 | `github-stop.cjs` (`exiledesk-guard.cjs` から、PreToolUse) | G-57・R-08 |
++| G-62 | 片付けたセッションの作業場の写し (`.claude/worktrees/<名前>/`) を消す (アプリはアーカイブで写しを消さず使い回しに回すので溜まる): ① `archive_session` の後に同じ番で ② 話しかけの番に 1 時間に 1 回裏で (サイドバーからの片付けを拾い、次の番に知らせる)。消すのは、アプリのセッションの記録 (`%APPDATA%\Claude\claude-code-sessions` の `worktreePath`・`cwd`・足した置き場) で使う物が全部片付け済み・貸し出し (`git-worktrees.json` の `leasedBy`) が空か片付け済み・git で追う物の書き換え 0・中で動くプロセス 0・未追跡は作業の残り (`progress/`・`*.out`・`*.log` など) だけの写しと、git の登録が外れて置き場だけ残った物。消し方は写しの中のリンク (junction) を `cmd /c rmdir` で全部外し、本体の `node_modules/.bin` が減っていないのを見てから `git worktree remove` (`--force` なし)、残りは消して `git worktree prune`。枝は消さない。消せない時は消さずに 1 行知らせる (同じ写しの同じ理由は 1 回、本体の `.bin` が減ったら止めて pnpm install を言う)。手で回す口 `node .claude/hooks/wt-clean.cjs --dry` (洗い出すだけ)・`--only <名前>`。新規: 似た決まりは無い (探した言葉: worktree・写し・作業場・片付け)。オーナー 11-29「いいねそれ　フックで」 | `wt-clean.cjs` (PostToolUse の archive_session・UserPromptSubmit) | G-29b・G-36 |
+diff --git a/docs/spec/history/readme.md b/docs/spec/history/readme.md
+index a5efbdca8..3f1e9d41e 100644
+--- a/docs/spec/history/readme.md
++++ b/docs/spec/history/readme.md
+@@ -47,3 +47,11 @@ docs/spec/README.md の項目から外した前の形・撤回の本文・2 つ
+ 
+ ## 11-29 の大掃除で本文から移した撤回
+ - **G-26c 寝る時** → 特別扱いは無く G-37 のとおり。経緯は記録の紙。 — 撤回 (11-16)
++
++## 11-29 の消す回で本文から外した物 (オーナー 11-29「消す方から差を作って見せて。使ってない決まりとかもあると思うし」)
++- **G-27 片付け** → 10-29 の整理の一度きりの手順で、状態・出どころが無かった。中身は G-28 (役目は 1 つずつ) と 3 章 (ほかの紙・メモ・コードのコメントは番号で指すだけ) にある。G-62 の元の決まりの指しは G-29b へ。 — 撤回 (11-29)
++  - 前の本文: 設計図ができた部から古い情報を片付ける (部の README は番号を指す形・notes の決めは設計図へ写して notes は記録・メモは番号を指す 1 行・置き換えた ADR は「置き換え済み」・コードの古い説明は番号を指す形)。
++- **G-58 動画の章を作る前の読みの確かめ** → 動画編集長の紙 (docs/org/video/README.md の 4) へ移した。動画の席は眠り。フック `reading-check.cjs` と印 `~/.claude/exiledesk-reading-ok/` も外す。 — 撤回 (11-29)
++  - 前の本文: 章を作る (`video/scripts/build_chapter.py`) 前に台詞を VOICEVOX に読ませた「読みの確かめ表」をブラックへ出してオーナーの OK を待ち、OK の後にブラックが印の `sections` に章の番号を足す。印に無い章を作るコマンドは止める。出どころ オーナー 11-24「動画前に読み方チェック編集長のフックに追加しといてめっちゃ大事」。
++- **G-63 GitHub を通さない間** → 合図が出て (印 `~/.claude/exiledesk-github-stop` が無く、origin/main が本線に追いついた) 一時の決まりが終わった。フック `github-stop.cjs` も外す。 — 撤回 (11-29)
++  - 前の本文: 印がある間は GitHub へ行く push・fetch・pull・remote update・gh を止め、最新版は本線の手元の main、作業場からは `merge --ff-only` で入れる。出どころ オーナー 11-29「ちょっと合図があるまでギットハブ経由しないようにしないといけない」。
+diff --git a/video/CLAUDE.md b/video/CLAUDE.md
+index e30c75cb4..7201a32ff 100644
+--- a/video/CLAUDE.md
++++ b/video/CLAUDE.md
+@@ -1,3 +1,3 @@
+ # video/ (旧 POE2Tube、解説動画の半自動生成)
+ 
+-2026-10-20 に ExileDesk へ統合した。決まりは ../docs/org/video/README.md、手順と場所の表は ../docs/org/video/notes/guide.md、続きは docs/handoff.md、メモは ExileDesk のメモの video-*。
++2026-10-20 に ExileDesk へ統合した。決まりは ../docs/org/video/README.md、手順と場所の表は ../docs/org/video/notes/guide.md、続きは docs/handoff.md、メモは ExileDesk のメモの video-* と pref-video (好みの束)。受け渡しの正は contracts/。

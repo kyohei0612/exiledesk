@@ -1,0 +1,225 @@
+diff --git a/scripts/_lowtier-code.test.ts b/scripts/_lowtier-code.test.ts
+new file mode 100644
+index 000000000..e642470e3
+--- /dev/null
++++ b/scripts/_lowtier-code.test.ts
+@@ -0,0 +1,12 @@
++// 一時の調べ (sim-stop2、commit しない): 木の共有の字を作る
++import { readFileSync, writeFileSync } from "node:fs";
++import { it } from "vitest";
++import { loadPatch } from "../tests/helpers/patch";
++import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
++import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++import { treeCodeOf } from "../src/views/simulator/recipe-share";
++const data = loadPatch();
++it("code", async () => {
++  const doc = rebuildTree(data, healRecipeV1(JSON.parse(readFileSync(process.env.REC!, "utf8"))));
++  writeFileSync(process.env.OUT!, await treeCodeOf({ name: "やふやふさんの木", tree: doc }, 10_000_000));
++}, 900_000);
+diff --git a/scripts/_lowtier-dbg.test.ts b/scripts/_lowtier-dbg.test.ts
+new file mode 100644
+index 000000000..b610cfb75
+--- /dev/null
++++ b/scripts/_lowtier-dbg.test.ts
+@@ -0,0 +1,26 @@
++// 一時の調べ (sim-stop2、commit しない)
++import { readFileSync, writeFileSync } from "node:fs";
++import { it } from "vitest";
++import { loadPatch } from "../tests/helpers/patch";
++import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
++import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++import { tidyJunk } from "../src/views/simulator/tree/tree-hand-plan";
++import { sampleOf } from "../src/services/simulator/tree/tree-sample";
++import { stepOutcomes } from "../src/services/simulator/sim-engine";
++import { engineOmens, effectOf } from "../src/services/simulator/tree/tree-hands";
++import { holdsLowTier } from "../src/services/simulator/tree/tree-low-tier";
++import { boxAims } from "../src/services/simulator/tree/tree-model";
++const data = loadPatch();
++it("dbg", () => {
++  const doc = rebuildTree(data, healRecipeV1(JSON.parse(readFileSync(process.env.REC!, "utf8"))));
++  tidyJunk(doc, true, data);
++  const B = process.env.BOX ?? "b73", b = doc.boxes[B]!;
++  const kids = b.outs.map((id) => { const c = doc.boxes[id]!; return { id, out: c.out, key: c.junkKey, aims: boxAims(c), hand: c.hand?.currency, back: c.back }; });
++  const s = sampleOf(data, doc, B, 1);
++  const a = kids.find((k) => k.out === "hit")?.aims[0];
++  const outs = stepOutcomes(data, s.item, b.hand!.currency, engineOmens(b.hand!)) ?? [];
++  const mods = (it: typeof s.item) => [...it.prefixes, ...it.suffixes].map((m) => `${m.modId}#${(m as never as { tierIndex?: number }).tierIndex}`);
++  const lows = a ? outs.filter((o) => !o.void && holdsLowTier(data, o.item, a)).length : -1;
++  const physOuts = outs.filter((o) => mods(o.item).some((x) => x.includes("Physical"))).map((o) => mods(o.item)).slice(0, 8);
++  writeFileSync(process.env.OUT!, JSON.stringify({ hand: b.hand, eff: effectOf(b.hand!.currency), kids, note: s.note, sample: mods(s.item), heldLow: a ? holdsLowTier(data, s.item, a) : null, nOuts: outs.length, lows, physOuts }, null, 1));
++}, 900_000);
+diff --git a/scripts/_lowtier-dbg2.test.ts b/scripts/_lowtier-dbg2.test.ts
+new file mode 100644
+index 000000000..41ed22df1
+--- /dev/null
++++ b/scripts/_lowtier-dbg2.test.ts
+@@ -0,0 +1,34 @@
++// 一時の調べ (sim-stop2、commit しない): 外れの道の手ごとに、低い段の A を消せるか
++import { readFileSync, writeFileSync } from "node:fs";
++import { it } from "vitest";
++import { loadPatch } from "../tests/helpers/patch";
++import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
++import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++import { tidyJunk } from "../src/views/simulator/tree/tree-hand-plan";
++import { sampleOf } from "../src/services/simulator/tree/tree-sample";
++import { stepOutcomes } from "../src/services/simulator/sim-engine";
++import { engineOmens, effectOf } from "../src/services/simulator/tree/tree-hands";
++import { holdsLowTier } from "../src/services/simulator/tree/tree-low-tier";
++import { boxAims } from "../src/services/simulator/tree/tree-model";
++const data = loadPatch();
++it("dbg2", () => {
++  const doc = rebuildTree(data, healRecipeV1(JSON.parse(readFileSync(process.env.REC!, "utf8"))));
++  tidyJunk(doc, true, data);
++  const B = process.env.BOX ?? "b73", b = doc.boxes[B]!;
++  const a = boxAims(doc.boxes[b.outs.find((id) => doc.boxes[id]!.out === "hit")!]!)[0]!;
++  const s = sampleOf(data, doc, B, 1);
++  const low = (stepOutcomes(data, s.item, b.hand!.currency, engineOmens(b.hand!)) ?? []).find((o) => !o.void && holdsLowTier(data, o.item, a))!.item;
++  const rows: unknown[] = []; const seen = new Set<string>();
++  const todo = b.outs.filter((id) => { const o = doc.boxes[id]?.out; return o !== "hit" && o !== "lost" && o !== "blocked"; });
++  while (todo.length && seen.size < 400) {
++    const id = todo.pop()!; if (seen.has(id)) continue; seen.add(id);
++    const x = doc.boxes[id]!; if (!x.hand) { rows.push({ id, back: x.back ?? null, out: x.out }); if (x.back) todo.push(x.back); continue; }
++    const os = stepOutcomes(data, low, x.hand.currency, engineOmens(x.hand));
++    const rm = (os ?? []).filter((o) => !o.void && !holdsLowTier(data, o.item, a)).length;
++    const picks = x.outs.flatMap((o) => doc.boxes[o]?.out === "hit" ? boxAims(doc.boxes[o]!) : []).map((p) => `${p.modId}/T${p.tier}`);
++    if (rm) rows.push({ low: [...low.prefixes, ...low.suffixes].map((m) => `${m.modId}#${(m as never as {tierIndex?: number}).tierIndex}${m.unrevealed ? "u" : ""}`), outs: (os ?? []).map((o) => ({ void: o.void, w: (o as never as {weight?: number; p?: number}).p ?? (o as never as {weight?: number}).weight, keys: Object.keys(o), mods: [...o.item.prefixes, ...o.item.suffixes].map((m) => `${m.modId}#${(m as never as {tierIndex?: number}).tierIndex}${m.unrevealed ? "u" : ""}`) })) });
++    rows.push({ id, hand: [x.hand.currency, ...x.hand.omens].join("+"), eff: effectOf(x.hand.currency), nOuts: os?.length ?? null, removes: rm, picks, outs: x.outs });
++    if (rm) continue; todo.push(...x.outs);
++  }
++  writeFileSync(process.env.OUT!, JSON.stringify(rows, null, 0).replace(/\},\{/g, "},\n{"));
++}, 900_000);
+diff --git a/scripts/_lowtier-dbg3.test.ts b/scripts/_lowtier-dbg3.test.ts
+new file mode 100644
+index 000000000..7da6b9a36
+--- /dev/null
++++ b/scripts/_lowtier-dbg3.test.ts
+@@ -0,0 +1,32 @@
++// 一時の調べ (sim-stop2、commit しない): b73 の結果の振り分けと、輪の人の物理がどこで付いたか
++import { readFileSync, writeFileSync } from "node:fs";
++import { it } from "vitest";
++import { loadPatch } from "../tests/helpers/patch";
++import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
++import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++import { tidyJunk } from "../src/views/simulator/tree/tree-hand-plan";
++import { sampleOf } from "../src/services/simulator/tree/tree-sample";
++import { stepOutcomes } from "../src/services/simulator/sim-engine";
++import { engineOmens } from "../src/services/simulator/tree/tree-hands";
++import { holdsLowTier } from "../src/services/simulator/tree/tree-low-tier";
++import { boxOutcomeOf } from "../src/services/simulator/tree/tree-outcome"; import { outBoxOf } from "../src/services/simulator/tree/tree-shape";
++import { boxAims } from "../src/services/simulator/tree/tree-model";
++import { runTree } from "../src/services/simulator/tree/tree-run";
++import type { StageItem } from "../src/services/craft-stage/types";
++const data = loadPatch();
++it("dbg3", () => {
++  const doc = rebuildTree(data, healRecipeV1(JSON.parse(readFileSync(process.env.REC!, "utf8"))));
++  tidyJunk(doc, true, data);
++  const b = doc.boxes.b73!, a = boxAims(doc.boxes.b74!)[0]!;
++  const s = sampleOf(data, doc, "b73", 1);
++  const low = (stepOutcomes(data, s.item, b.hand!.currency, engineOmens(b.hand!)) ?? []).find((o) => !o.void && holdsLowTier(data, o.item, a))!.item;
++  const aims = doc.memoAims ?? [];
++  const oc = boxOutcomeOf(data, doc, b, s.item, low, aims);
++  const to = outBoxOf(data, doc, b, oc as never, low);
++  const mods = (it: StageItem) => [...it.prefixes, ...it.suffixes].map((m) => `${m.modId}#${(m as never as { tierIndex?: number }).tierIndex}${m.unrevealed ? "u" : ""}`);
++  const at73: unknown[] = []; let prev: { box: string; item: StageItem } | null = null; let visits: Record<string, number> = {}; const heavy: unknown[] = []; let path: string[] = [];
++  runTree(data, doc, { n: 100, seed: 20261126, price: () => 1, startCost: 0,
++    onHand: (box: string, item: StageItem) => { if (prev?.box === "b73" && at73.length < 400) at73.push({ before: mods(prev.item), after: mods(item), next: box, lowBefore: holdsLowTier(data, prev.item, a), lowAfter: holdsLowTier(data, item, a) }); prev = { box, item }; visits[box] = (visits[box] ?? 0) + 1; path.push(box); },
++    onPerson: () => { const n = (visits.b98 ?? 0) + (visits.b99 ?? 0); if (n > 50) heavy.push({ n, head: path.slice(0, 30) }); visits = {}; path = []; prev = null; } } as never);
++  writeFileSync(process.env.OUT!, JSON.stringify({ oc, to, kids: b.outs.map((id) => [id, doc.boxes[id]!.out, doc.boxes[id]!.junkKey]), at73low: at73.filter((x) => (x as { lowAfter: boolean }).lowAfter), at73n: at73.length, heavy }, null, 1));
++}, 900_000);
+diff --git a/scripts/_lowtier-dd.test.ts b/scripts/_lowtier-dd.test.ts
+new file mode 100644
+index 000000000..a4deabc79
+--- /dev/null
++++ b/scripts/_lowtier-dd.test.ts
+@@ -0,0 +1,26 @@
++// 一時の調べ (sim-stop2、commit しない): d-ff66fc2cf6 の最終チェックの要確認と、段 11 のカオスの箱・理想手の道
++import { readFileSync, writeFileSync } from "node:fs";
++import { it } from "vitest";
++import { loadPatch } from "../tests/helpers/patch";
++import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
++import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++import { tidyJunk, planPick, applyPick } from "../src/views/simulator/tree/tree-hand-plan";
++import { sampleOf } from "../src/services/simulator/tree/tree-sample";
++import { checkTree } from "../src/services/simulator/tree/tree-check";
++import { isConfirm } from "../src/services/simulator/tree/tree-confirm";
++import { stepOf } from "../src/services/simulator/tree/tree-goal-stop";
++import { idealRoute } from "../src/services/simulator/tree/tree-ideal-first";
++const data = loadPatch();
++it("dd", () => {
++  const raw = JSON.parse(readFileSync(process.env.REC!, "utf8"));
++  const doc = rebuildTree(data, migrateTreeDoc(raw.t)!.doc);
++  tidyJunk(doc, true, data);
++  let swapped: unknown = null;
++  if (process.env.SWAP) { const id = process.env.SWAP; const it0 = sampleOf(data, doc, id, 1).item; const plan = planPick(data, doc, id, it0, process.env.KEY ?? "essence:breach", [], {}, doc.memoAims ?? []); swapped = plan.problem ?? applyPick(doc, id, plan.hand, plan.kind, plan.aims, plan.preCat, plan.only); tidyJunk(doc, true, data); }
++  const h = (id: string) => { const b = doc.boxes[id]; return b ? `${id}@${stepOf(doc, id)}:${b.out}${b.junkKey ? "[" + b.junkKey + "]" : ""}:${[b.hand?.currency, ...(b.hand?.omens ?? [])].filter(Boolean).join("+")}${b.back ? "↩" + b.back : ""}${b.done ? "=" + b.done : ""}` : id; };
++  const iss = checkTree(data, doc);
++  const conf = iss.filter(isConfirm).map((x) => ({ box: h(x.boxId), kind: x.kind, text: x.text, detail: x.detail, stopAt: x.stopAt ? h(x.stopAt) : null }));
++  const route = [...idealRoute(doc).path].map(h);
++  const s11 = Object.values(doc.boxes).filter((b) => b.hand && stepOf(doc, b.id) >= 10 && stepOf(doc, b.id) <= 12).map((b) => ({ box: h(b.id), parent: b.parent ? h(b.parent) : null, outs: b.outs.map(h) }));
++  writeFileSync(process.env.OUT!, JSON.stringify({ swapped, swapKids: process.env.SWAP ? (doc.boxes[process.env.SWAP]?.outs ?? []).map((o) => h(o)) : null, doneInRoute: [...idealRoute(doc).path].filter((x) => doc.boxes[x]?.done).map(h), boxes: Object.keys(doc.boxes).length, other: iss.filter((x) => !isConfirm(x)).map((x) => `${h(x.boxId)} ${x.kind} ${x.text}`), conf, route, s11 }, null, 1));
++}, 900_000);
+diff --git a/scripts/_lowtier-probe.config.ts b/scripts/_lowtier-probe.config.ts
+new file mode 100644
+index 000000000..dabb0fb24
+--- /dev/null
++++ b/scripts/_lowtier-probe.config.ts
+@@ -0,0 +1,2 @@
++import { defineConfig } from "vitest/config";
++export default defineConfig({ test: { include: [process.env.T ?? "scripts/_lowtier-probe.test.ts"], setupFiles: ["scripts/_lowtier-probe.setup.ts"], environment: "node", testTimeout: 900_000 } });
+diff --git a/scripts/_lowtier-probe.setup.ts b/scripts/_lowtier-probe.setup.ts
+new file mode 100644
+index 000000000..cfd99e6c3
+--- /dev/null
++++ b/scripts/_lowtier-probe.setup.ts
+@@ -0,0 +1,8 @@
++// 一時の調べ (sim-stop2、commit しない): _tree-field-probe.setup と同じ仮の画面。OFF=名前 で ?off= を置く
++const g = globalThis as unknown as Record<string, unknown>;
++g.location ??= { hostname: "", href: "", search: process.env.OFF ? `?off=${process.env.OFF}` : "", hash: "", pathname: "/" };
++g.history ??= { state: null, replaceState() {}, pushState() {}, back() {} };
++if (!g.localStorage) {
++  const m = new Map<string, string>();
++  g.localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)), removeItem: (k: string) => void m.delete(k), clear: () => m.clear(), key: (i: number) => [...m.keys()][i] ?? null, get length() { return m.size; } };
++}
+diff --git a/scripts/_lowtier-probe.test.ts b/scripts/_lowtier-probe.test.ts
+new file mode 100644
+index 000000000..5fdc07e92
+--- /dev/null
++++ b/scripts/_lowtier-probe.test.ts
+@@ -0,0 +1,37 @@
++/**
++ * 一時の調べ (sim-stop2、commit しない): 木を組み直して整理を 1 回、「<狙い> が低い段で付いた」の箱 (S-33g ①) を数え、100 人回しの輪・止まりを出す。
++ * REC=<rec.json> OUT=<out.json> [OFF=lowTierBranch] [N=100] node node_modules/vitest/vitest.mjs run -c scripts/_lowtier-probe.config.ts
++ */
++import { readFileSync, writeFileSync } from "node:fs";
++import { it } from "vitest";
++import { loadPatch } from "../tests/helpers/patch";
++import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
++import { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
++import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++import { tidyJunk, planPick, applyPick } from "../src/views/simulator/tree/tree-hand-plan";
++import { sampleOf } from "../src/services/simulator/tree/tree-sample";
++import { runTree } from "../src/services/simulator/tree/tree-run";
++import { isLowTierBox } from "../src/services/simulator/tree/tree-low-tier";
++import { stepOf } from "../src/services/simulator/tree/tree-goal-stop";
++import { flag } from "../src/web/release-flags";
++
++const data = loadPatch();
++it("probe", () => {
++  const raw = JSON.parse(readFileSync(process.env.REC!, "utf8"));
++  const doc = rebuildTree(data, raw.t ? migrateTreeDoc(raw.t)!.doc : healRecipeV1(raw));
++  const t0 = performance.now();
++  tidyJunk(doc, true, data);
++  const t1 = performance.now();
++  tidyJunk(doc, true, data);
++  const t2 = performance.now();
++  const anc: string[] = []; for (let p = doc.boxes.b73?.parent; p; p = doc.boxes[p]?.parent ?? null) anc.push(`${p}:${[doc.boxes[p]!.hand?.currency, ...(doc.boxes[p]!.hand?.omens ?? [])].join("+")}`);
++  let placed: unknown = null;
++  if (process.env.HAND) for (const b of Object.values(doc.boxes)) if (isLowTierBox(b) && !b.hand) { const it = sampleOf(data, doc, b.id, 1).item; const plan = planPick(data, doc, b.id, it, process.env.HAND, [], {}, doc.memoAims ?? []); placed = plan.problem ?? applyPick(doc, b.id, plan.hand, plan.kind, plan.aims, plan.preCat, plan.only); tidyJunk(doc, true, data); }
++  if (process.env.BACK) for (const b of Object.values(doc.boxes)) if (isLowTierBox(b) && !b.hand) b.back = process.env.BACK;
++  const lt = Object.values(doc.boxes).filter((b) => isLowTierBox(b)).map((b) => ({ id: b.id, parent: b.parent, step: stepOf(doc, b.id), key: b.junkKey, hand: !!b.hand, back: b.back ?? null, parentHand: b.parent ? doc.boxes[b.parent]?.hand?.currency : null }));
++  const unset = Object.values(doc.boxes).filter((b) => !b.hand && !b.back && !b.done && !b.split && b.out !== "pass").map((b) => b.id);
++  const N = Number(process.env.N ?? 100);
++  const r = runTree(data, doc, { n: N, seed: Number(process.env.SEED ?? 20261126), price: () => 1, startCost: 0 } as never);
++  const ltStuck = Object.fromEntries(lt.map((x) => [x.id, r.stuckAt[x.id] ?? 0]));
++  writeFileSync(process.env.OUT!, JSON.stringify({ placed, anc, flag: flag("lowTierBranch"), tidyMs: [Math.round(t1 - t0), Math.round(t2 - t1)], boxes: Object.keys(doc.boxes).length, lt, unset, n: r.n, finished: r.finished, capped: r.capped, stuck: r.stuck, stuckAt: r.stuckAt, ltStuck, loopAt: r.loopAt, goalStop: r.goalStop, lowStop: r.lowStop, stuckOdd: r.stuckOdd }, null, 1));
++}, 900_000);

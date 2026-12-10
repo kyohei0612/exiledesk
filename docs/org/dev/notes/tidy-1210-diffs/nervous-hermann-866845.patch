@@ -1,0 +1,396 @@
+diff --git a/docs/spec/sim-tree.md b/docs/spec/sim-tree.md
+index 114c423d8..4e84aef47 100644
+--- a/docs/spec/sim-tree.md
++++ b/docs/spec/sim-tree.md
+@@ -96,13 +96,18 @@ simTutorial (ツリーのチュートリアル、`tutorial.md` の持ち物) と
+ - **S-11 ✦ は何個でも**: 付けてもほかの印は外れない。フラクチャーの手は、どの ✦ が固定されても当たり、✦ の無い MOD が固定されたら外れ。木の品の固定 (フラクチャー) は 1 つまで (S-22e の「木ではフラクチャーは 1 回だけ」、作り tree-hand-core。エンジンも 1 つまで = E-40)。 — 有効 / オーナー 10-28 / 画面
+ - **S-11b 固定された MOD が違えば別の箱**: ✦ の印の無い木 (乱数のフラクチャー、S-41) で、フラクチャーで固定された狙いの MOD が違う人は同じ箱にまとめない (同じ形の自動の ↩・同じ枠のまとめ・回す時の行き先の全部)。箱の中身の ✦ は、側ごとの狙いの ✦ の数でなく、どの狙いが固定されているか (MOD の組) で見る。外れの ✦ は数のまま。分けたことで決めの無くなった箱には、開いた時に合流先の決め (手・完成 / 失敗・↩) を下ごと写して組む。写した後は普通の箱で、片方の手を変えてももう片方は変わらない。例: r/G9O1UdeA の b50 (✦ 冷気) は b20 (✦ 雷) と別の箱になり、b20 の下の手を写して続く。✦ の印を置いた確定フラクチャーの木 (S-43a) は分けない: 狙いの ✦ は数だけで見て、どの ✦ が固まっても中身が同じなら同じ箱 (その後の箱も ✦ の違いで分けない。例 ブリーチリングの 9 段目の「火が固定 + 冷気」と「冷気が固定 + 火」は 1 つ)。作り `tree-box-shape` の bodyOf (確定の木は `tree-sure-frac` の sureFracDoc を聞く)・`tree-judge` の fracOnly・`tree-rebuild` の carryFrac。 — 有効 / オーナー 11-23 / 台本 (r/G9O1UdeA・r/sLthBU5T・ブリーチリング)
+ - **S-11c 複数フラクチャーの完成形のカード**: ✦ が 2 つ以上の時、完成形のカード (木の右の列・完成形の設定・スマホ) の「フラクチャー MOD ×n」の 1 行を枠ごとの行に開く。✦ の行 1 つ「P✦ フラクチャー: 雷 / 冷気 / 火 のどれか 1 つ」(フラクチャーの色) だけを出し、「残りのどれか」の行は出さない。名前は MOD の文から数を抜き、全部に共通の頭と尻を落とした物 (落とすと空や重なりが出る時は数を抜いた文のまま)。行にホバー (スマホは押す) で小窓 (下の行に被せず P✦ の下に開いて押し下げ、見出しは「この中のどれか 1 つが固定され、残りはフラクチャー無しの普通の MOD」)。設定は 1 回 (✦ を付けるだけ) で、カードの見え方だけ。カードの品 (`use-tree` の goalItem) は ✦ の印の MOD を数によらず ✦ で付ける (「エミュで試す」S-211c も同じ品)。作り `StageItemCard` の fracSplit・`frac-split.ts`。 — 有効 / オーナー 11-13 / 画面
+-- **S-12 スタートの形は印で決まる**: ✦ がちょうど 1 つで「フラクチャー済みから」を選んだ時 = その ✦ の MOD が固定されたレア (外れは木で付ける、START_JUNK 0。✦ が 2 つ以上は白ベースだけ = S-13)。✦ なし・白から始める時 = 白 (ノーマル。＋MOD を付けた時の格は S-12c)。スタートの箱も結果の箱と同じアイテムカード (レアリティの色の名前の帯・MOD の行、✦ の MOD はフラクチャー) で出す。Lv・✎ の行は上、カードの下に「ベース」・始め方とベースの値段の 1 行・＋MOD、カードを押すと始まりの形の窓 (スマホは 1 段目でカード)。「ベース」・＋MOD は縮めても大きさを戻すが、戻した分だけ場所を取り間の字に被らない。字は切らず、入らない幅だけ折り返す。読むだけ (スマホの全体図・道、縮めて見ている時) は「ベース」・＋MOD を出さず字の 1 行だけ。始まりの形の窓の ＋ でルーンの池の MOD (コルの狩りのマークスマン MOD など) を足すと、そのルーンを「ルーン」の欄の行 (× 付き) にも入れる。MOD を × で外してもルーンは残り、ルーンの行の × で抜ける (作り TreeStartPick)。 — 有効 / オーナー 10-28 / 画面
++- **S-12 スタートの形は印で決まる**: ✦ がちょうど 1 つで「フラクチャー済みから」を選んだ時 = その ✦ の MOD が固定されたレア (外れは木で付ける、START_JUNK 0。✦ が 2 つ以上は白ベースだけ = S-13)。✦ なし・白から始める時 = 白 (ノーマル。＋MOD を付けた時の格は S-12c)。スタートの箱も結果の箱と同じアイテムカード (レアリティの色の名前の帯・MOD の行、✦ の MOD はフラクチャー) で出す。Lv・✎ の行は上、カードの下に「ベース」・始め方とベースの値段の 1 行・＋MOD、カードを押すと始まりの形の窓 (スマホは 1 段目でカード)。「ベース」・＋MOD は縮めても大きさを戻すが、戻した分だけ場所を取り間の字に被らない。字は切らず、入らない幅だけ折り返す。読むだけ (スマホの全体図・道、縮めて見ている時) は「ベース」・＋MOD を出さず字の 1 行だけ (PC で縮めて見ている時はスイッチ startFar の間 S-12g)。始まりの形の窓の ＋ でルーンの池の MOD (コルの狩りのマークスマン MOD など) を足すと、そのルーンを「ルーン」の欄の行 (× 付き) にも入れる。MOD を × で外してもルーンは残り、ルーンの行の × で抜ける (作り TreeStartPick)。 — 有効 / オーナー 10-28 / 画面
+   - **S-12b ジュエルは白から始めない** — 撤回 → S-12f (経緯は記録の紙)
+   - **S-12f シミュではジュエルを選べない・前のジュエルの木は開かない**: シミュのベース選びで、ジュエル (エンジンの始まりのレアリティの表 = E-18b のマジックから始まる 9 種) を灰色にして押しても選ばない。PC はホバー、スマホはカードの下に「MOD の重みが全て非公表の為」(英 Mod weights are not public。共有のベースの並びの口 lock、U-16)。前に作ったジュエルの木・レシピ・共有 URL は消さず、開こうとした時に開かず、上のタブの下に「ジュエル (<ベース>) のツリーは開けません: MOD の重みが全て非公表の為。レシピは消さずに残しています。」を出す (× で消す。作り TreeJewelNote・tree-jewel-lock の jewelLockOf)。エミュはそのまま (ジュエルを打てる、E-18b)。 — 有効 / オーナー 11-25 / 画面
+   - **S-12c スタートの ＋MOD の格は数と側で決める**: フラクチャー済みから始めない木 (✦ の印の有無を問わず) で、始まりの品の格は付けた MOD で決める: 0 個 = 白 (ノーマル)・プレ 1 つまでとサフィ 1 つまで = マジック・同じ側に 2 つ以上 = レア。✦ の印のある白ベースからの木も ＋MOD を付けたまま始める。格を作るのはエンジン (白に付けたらマジック、マジックの枠を超えたらレア = apply-force)。白の無いベース (E-18c) は今のまま。作り `tree-model-start` の startRarity・`tree-sample` の startItemOf。 — 有効 / オーナー 11-25 / 画面
+   - **S-12d マジックになる形はマジック / レアを選べる**: S-12c でマジックになる形の時だけ、スタートの窓の「始まりに付いている MOD」の一覧の下にマジックで始める・レアで始める の選び (既定 マジック) を出す。0 個とレアだけの形では出さない (選びは木に残し (asRare)、マジックに入る形に戻れば前に選んだ方)。 — 有効 / オーナー 11-25 / 画面
+   - **S-12e スタートに外れ MOD も付けられる**: フラクチャー済みから始めない木で、スタートの窓の ＋ の候補に完成の狙いと並べて「＋ 外れ MOD (プレ)」と「＋ 外れ MOD (サフィ)」を出す (その側の空きまで、＋の MOD と合わせて枠の数まで)。行は「P 外れ MOD」と「S 外れ MOD」、× で外す。中身は木の外れと同じく何の MOD かは見ず側ごとの数だけ (S-60e)。始まりの品は、＋の MOD を付けた品にエンジンの外れの口 addJunk で側ごとの数だけ付けた 1 例 (完成の狙いと ＋の MOD は付けない。白は変成・マジックは増強・レアは高貴の素の手で、その側に付くまで引き直す)。見本・精査・100 人回しが同じ入口。格の数え (S-12c・S-12d) にも入れる。フラクチャー済みから始める木では出さない (外れは木の中で付ける、S-12)。作り `tree-sample` の startItemOf・TreeStartPick。 — 有効 / オーナー 11-25 / 画面
++  - **S-12g スタートの箱は縮めても「ベース」「＋MOD」を出す** (スイッチ startFar): PC の木を見るだけの倍率 (75% 未満、S-147a) に縮めた時も、スタートの箱の下の「ベース」と「＋MOD」を出して押せる。大きさは箱の下の ＋ と同じく縮めた分を戻し、戻すのは 3 倍まで (S-147c の PLUS_FAR_MAX)。押した時の動きは等倍と同じ (ベース = ベースとアイテムレベルの窓、＋MOD = スタートの窓)。＋MOD に乗せると「スタートに付いている MOD を任意で選べる (狙いの MOD・外れ MOD・ルーン。付けた数と側でマジック・レアから始まる)」(✦ のレアから始める木は「外れを狙いの MOD に差し替えられる」)。スマホの全体図・道 (読むだけ) と手を選んでいる間・灰色の箱は今のまま出さない。作り TreeBox の startFar。 — 有効 (開発版) / オーナー 11-26 夜「倍率 50% でも MOD+ とベースが見えるように」/ 画面
+ - **S-13 始め方の窓 (決めた → ツリーへ)**: (a) フラクチャー済みから / (b) 白から確定フラクチャー / 白ベースから (フラクチャー無し)。(a)(b) の題と一言はデイリー (D-37j) と 1 か所 (`tree-names` の startFromWords。(a)「選んだ MOD が ✦ で付いたレアから始める」、(b)「白 (ノーマル) のベースから始め、選んだ MOD を木の中でフラクチャー」)。違うのは始めの値段だけ。フラクチャーから始められるのは ✦ がちょうど 1 つの時だけ: ✦ が 2 つ以上なら始まりは白ベースだけ (✦ の印は残し、木の中のフラクチャーの手は S-42・S-43a のまま)。窓は ✦ の一覧と「✦ が 2 つ以上なので白ベースから。フラクチャー済みから始めるなら ✦ を 1 つに」の一言、選ぶ物は無し、スタートの箱の始め方の切り替えも出さない。✦ 2 つ以上で「フラクチャー済みから」の木は、開いた時に白ベースから (`start.from` four) に読み替える (自動で替えた印 `TreeStart.autoWhite`、✦ を 1 つに戻すとフラクチャー済みからへ戻る)。**白の無いベース (E-18c) では白と言わない**: 木のベースが白・マジックの無いベース (E-18c の 21 個、例 バイタリックリング・ブリーチリング) の時、始め方の窓 (S-13・S-14b) は「白」の選びと字を出さず、中身どおり MOD なしのレアから始める字にする: (b)「(b) MOD なしのレアから確定フラクチャー」(一言「MOD なしのレアから始め、選んだ MOD をツリーの中でフラクチャー…」)、一番下「MOD なしのレアから (フラクチャー無し)」、注意書きの「白 (ノーマル) のベースから」も「MOD なしのレアから」。選べる物の数と中身 (始まりの品・費用) は変えない (新品は E-18c でレア)。白の無いベースかの判定は取引所の白の札を消すのと 1 か所 (`tree-names` の noWhiteBase = `startRarityOf` が rare、`use-tree-search` もここを聞く)。字は `tree-names` の startFromWords・startBaseWords の 1 か所で替え、デイリーの始め方 (D-37j、DailyFracPick) も同じ startFromWords を読むので一緒に替わる (別の字を持たない)。 — 有効 / オーナー 10-28・11-24 / 画面 (ニーモニックリングで前後、1920・1440・1280x720)
++- **S-13d 「白ベースから」を「ベースの始め方を選ぶ」に** (スイッチ startBaseWay): 始め方の窓の一番下の枠 (S-13・S-14 の「白ベースから (フラクチャー無し)」) の題を「ベースの始め方を選ぶ (フラクチャー無し)」にし、中に 2 択を置く: 「ノーマルから (MOD 無し)」と「MOD を追加したマジック・レアから (複数可)」。白の無いベース (E-18c) は「MOD なしのレアから」と「MOD を追加したレアから (複数可)」。どちらかを選ぶと ✦ の ☑ は全部外れ、☑ を付けるとこの選びは外れる (今と同じ 1 つの選び)。✦ が 2 つ以上の時は今のまま出さない。
++  - 「MOD を追加した…」を選ぶ (選んである時は下の「変える」を押す) と、スタートの窓 (S-12 の 2 枚目、TreeStartPage) を始め方の窓の上に開く。中身は ✦ 無しの白から始める形 (＋ の狙いの MOD・外れ MOD・ルーン・始まりの格 = S-12c・S-12d・S-12e)。窓の下は「決めた」と「キャンセル」で、どちらも始め方の窓へ戻る (キャンセル = 開く前の形に戻す。木を消す確かめ S-67 は出さず、始め方の窓の「これで始める」の後の出口に任せる)。戻った後は選びの下に付けた物の 1 行 (例「P 外れ MOD · S 最大ライフ · マジック」) と「変える」。
++  - 決まるのは「これで始める」: ノーマルから = スタートの ＋MOD・外れ MOD・格の選び (asRare) を空にする (ルーンは残す)。MOD を追加した… = スタートの窓で決めた物のまま (付けた物が 0 ならノーマルと同じ)。「やめる」・× は始め方の窓を開く前の形に戻す。既定は、スタートに ＋MOD か外れ MOD があれば「MOD を追加した…」、無ければ「ノーマルから」。
++  - スタートの窓の右の見本 (始まりのアイテム) は、外れ MOD の行を MOD の文でなく「外れ MOD」(木の箱と同じオレンジの札、S-82b) で出す (どこから開いても)。見出しの「(外れの MOD・✦ の候補は 1 例)」は「(✦ の候補は 1 例)」に。作り TreeStartAsk の baseWay・TreeStartPage の askMode・tree-start-choice の clearStartMods。 — 有効 (開発版) / オーナー 11-26 夜「白ベースから (フラクチャー無し)の所をベースの始め方を選ぶに」/ 画面
+ - **S-13b フラクチャー無しの木はフラクチャーのオーブを打たせない**: 木のスタートに印 `TreeStart.noFracOrb` がある時は、手の棚でフラクチャーのオーブを持てず「フラクチャー無しで始めた木では使えない」と出す (デリリウムのエッセンス・予見と同じ棚の断り、`TreeHandShelf.vue` の noFracBlock)。印はデイリーの「フラクチャー無しで始める」(D-03・D-37j) がお題の木を作る時に付ける (`daily-aims` の fillTopicDoc)。印の無いシミュの木は何も変えない。 — 有効 / オーナー 11-11
+ - **S-14 ✦ を付けて始めるのを勧める**: 窓は「フラクチャーから」が上、白ベースは選べるまま一番下に「ふつうは高くつく」の一言。「(おすすめ)」は完成形の設定で ✦ を付けていない時だけ。窓の ✦ は ☑ で選ぶ (いくつでも): ☑ 1 つ = (a) / (b)、☑ 2 つ以上 = その場で「白ベースから」だけの一言 (S-13)、☑ 0 = 白ベースから。既定は印があれば印の MOD 全部 + (a)。印が無ければ ✦ を勝手に付けない = ☑ は全部空で開き、「✦ を 1 つ選ぶとフラクチャーから始められる (2 つ以上は白ベースから)」の一言。 — 有効 / オーナー 10-28 / 画面
+ - **S-14b 見出し「フラクチャー設定」と注意書き 1 か所**: 窓の上の見出しは「フラクチャー設定」(英 Fracture settings。おすすめの付け方は S-14)。説明は 1 か所の注意書き (⚠、琥珀の枠) にまとめる: ✦ 1 つまで =「✦ が 1 つならフラクチャー済みからも始められる。2 つ以上なら白から木の中で打つ (どの ✦ が固定されても当たり)」、✦ 2 つ以上 = S-13 の一言 (白から・✦ を 1 つにするなら済みから)。☑ の上は「フラクチャー (✦) にする MOD を選ぶ」だけ。注意書きの置き場は見出しの下。 — 有効 / オーナー 11-16 / 画面
+@@ -288,6 +293,7 @@ simTutorial (ツリーのチュートリアル、`tutorial.md` の持ち物) と
+ - **S-72g 完成率が低い訳**: 100 人回し・試走の結果のまとめで、完成率の行のすぐ下に「完成率が低い訳」(英語 Why the finish rate is low) の小さい欄を出す。出すのは完成しなかった人がいて、上限 (S-71) に届いた人がいる時だけ。① 何の上限で止まったか: 手の数の上限なら「完成しなかった n 人は、みな 1 人 50,000 手 (上限 S-71 の数) まで打っても完成しなかった (お金は 1 人の使える額の約 x 割しか使っていない)」(止まり・失敗の人やお金の上限の人もいる時は「完成しなかった n 人のうち m 人は、…」)、お金の上限なら「m 人は、1 人の使える額 (X 神) を使い切っても完成しなかった」。手かお金かは回しの本体と同じ判定 (お金が上限を超えた人はお金、ほかは手)。② 上限に届いた人の打った手の一番多い所 (同じ段・同じ手の箱はまとめる、S-72): 「打った手の約 x 割は <段> 段目の<手>で、当たりになるのは約 k 回に 1 回」(k は S-72 の数え方、当たりの子の無い手は後ろを出さない)。押すとその箱へ寄る。③ ほかの止まり・失敗の人は「ほかの n 人は止まり・失敗 (下の欄)」と数だけ。割合は 9.5 割以上は「ほぼ全部」、1 割以上は「約 n 割」、それより下は「約 n%」。打ち止めの言葉や上限の内部名は出さない。作り `tree-run-swamp` の lowWhy (回しの結果 `lowWhy`)・`TreeRunReport`。 — 有効 (オーナー 11-23) / 画面
+ - **S-73 精査 (穴チェック、S-70)**: 決めていない芽・MOD を選んでいない当たり・戻り先と中身が違う (箱どうし、つなぐ時と同じ規則)・完成の箱が無い (完成だけで見る)・固定の外れで枠が足りない (S-45)・触媒の品質が当たりに効かない など。失敗の箱は道の終わり。精査は人を回さない (S-201 ②)。 — 有効 / 見張り
+ - **S-75 値段は手入力 + 取引所で探すボタン**: 取引所の自動取得は無し (カレンシーの相場は使ってよい)。ベースの値段は回し直さずに足す (withStartCost)。 — 有効 (オーナー 10-25) / 画面
++  - **S-75b 取引所で探すはスタートの品のレアリティで** (スイッチ tradeRarity): 結果のまとめの「取引所で探す」は、✦ の無い始め方で ＋MOD・外れ MOD を付けた木 (マジック・レアから始まる、S-12c) でも押せ、スタートの品のレアリティ (マジック / レア) とベース・アイテムレベルの下限、＋ の狙いの MOD (段の下限つき。外れ MOD は何の MOD でもよいので入れない) で探す (前は押せず、探す口はユニーク以外で、マジックの品を探してもレアが出た)。ノーマル・フラクチャー済み・4 MOD は今のまま。エミュの「今の MOD を取引所で検索」も今の品のレアリティで探す形はエミュ部へ頼む (探す口 trade-search の rarity は用意済み、M-05 はエミュ部が直す)。作り use-tree-search の "plus"・trade-search の rarity。 — 有効 (開発版) / オーナー 11-26 夜「取引所でレアリティを見ていない」/ 画面
+ - **S-75b 割合・費用は目安の札 (U-18)**: 100 人回しの割合・費用はゲームが公表していない重みから出るので、青の情報の札 (U-18) を 1 か所ずつ付ける。箱ごとには付けない。① 木の上の流れの 4 段の右に「割合・費用は目安」(ベースを選ぶまでは出さない) ② 100 人回した結果のまとめの見出しの右に「目安」(英語 Estimate、スマホも同じ部品)。ホバーはどちらも「割合・費用はゲームが公表していない重みの目安から」。ほかに貼り付けの知らせ (TreePasteNote) の「仮の読み」のボタンと「ティアは目安」の行の頭、スマホの結果の行で文が data-note.ts の言い回し (等しく など) に当たる時は頭に i の丸 (mark)。 — 有効 (オーナー 11-09) / 画面
+ - **S-76 割合 % は木の画面に一切出さない** — 撤回 → S-70 (経緯は記録の紙)
+ - **S-77 足りない所 (未定) の数え方**: 完成の狙いが全部そろう箱でも、手・戻り・完成が無ければ「行き先を決めていない」に数え、知らせは「完成にしていない (完成の狙いが全部そろっている。「完成」を押す)」の文。完成の箱が無ければ、そろう箱があっても「完成の箱が無い」を出す。赤枠 + 未設定の印 (S-89b)。帯の「足りない所」は一覧を開く。印は原因の末端の箱に付ける (S-89b)。 — 有効 (オーナー 10-28) / 見張り
+diff --git a/src/services/craft-stage/trade-search.ts b/src/services/craft-stage/trade-search.ts
+index b9395fbac..1bf299302 100644
+--- a/src/services/craft-stage/trade-search.ts
++++ b/src/services/craft-stage/trade-search.ts
+@@ -42,7 +42,7 @@ function statGroupsOfMod(data: PatchData, t: ModPick, withMin = false): Array<Ar
+  */
+ export async function searchModGroups(
+   data: PatchData,
+-  opts: { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null },
++  opts: { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (S-75b・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" },
+ ): Promise<void> {
+   const stats: Array<{ id: string; min?: number }> = [];
+   const anyOf: Array<{ filters: Array<{ id: string; min?: number }>; count?: number }> = [];
+@@ -63,5 +63,5 @@ export async function searchModGroups(
+     else if (fs.length) anyOf.push({ filters: fs, ...(count > 1 ? { count } : {}) });
+   }
+   const ex = opts.exact;
+-  await openTradeQuery(buildSpecQuery({ rarity: "nonunique", stats, anyOf, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) }));
++  await openTradeQuery(buildSpecQuery({ rarity: opts.rarity ?? "nonunique", stats, anyOf, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) }));
+ }
+diff --git a/src/views/simulator/tree/TreeBox.vue b/src/views/simulator/tree/TreeBox.vue
+index 173d74653..b93ae8cb4 100644
+--- a/src/views/simulator/tree/TreeBox.vue
++++ b/src/views/simulator/tree/TreeBox.vue
+@@ -17,7 +17,7 @@ import { previewUse } from "../../../services/craft-stage/engine";
+ import { CHIP_HALF } from "./tree-lines";
+ import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model-ops";
+ import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
+-import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag";
++import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag"; import { flag, type Flag } from "../../../web/release-flags";
+ import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surface";
+ import { setSameHiOwn } from "./tree-same-mod-sync";
+ import { SAME_HI } from "../../../services/simulator/tree/tree-outcome";
+@@ -213,6 +213,15 @@ const startTitle = computed(() => [
+ const keep = (origin: string): Record<string, string> => (k.value > 1 ? { scale: String(k.value), transformOrigin: origin } : {});
+ /** 横に字が並ぶボタンは zoom で戻す (scale は場所を取らず、スタートの「ベース」が右の「フラクチャー済みから」に被った。11-07 オーナー「UI崩れてなかったっけスタートフラクチャー枠のとこ」) */
+ const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: String(k.value) } : {}));
++/** (S-12g、スイッチ startFar) PC で縮めて見るだけの時もスタートの「ベース」「＋MOD」を出して押せる。大きさは下の ＋ と同じく戻す (3 倍まで) */
++const startFar = computed(() => flag("startFar" as Flag) && props.box.out === "start" && props.plusFar != null);
++const startBtns = computed(() => !quiet.value || startFar.value);
++const startBtnZoom = computed((): Record<string, string> => (startFar.value ? { zoom: String(plusK.value) } : keepFlow.value));
++/** ＋MOD に乗せた時の説明 (S-12g。スイッチが閉じている間は今の本番の字) */
++const plusModTitle = computed(() => (!flag("startFar" as Flag)
++  ? (marks.value.length ? tr("＋ MOD を足す (外れを差し替える)", "+ Add a mod (replaces a miss mod)") : tr("＋ 始まりに付いている MOD を足す", "+ Add a starting mod"))
++  : marks.value.length ? tr("スタートの MOD を任意で選べる (外れを狙いの MOD に差し替えられる)", "Choose the starting mods freely (replace miss mods with targets)")
++    : tr("スタートに付いている MOD を任意で選べる (狙いの MOD・外れ MOD・ルーン。付けた数と側でマジック・レアから始まる)", "Choose the starting mods freely (targets, miss mods, runes). The count and sides make it start as Magic or Rare")));
+ 
+ </script>
+ 
+@@ -274,11 +283,11 @@ const keepFlow = computed((): Record<string, string> => (k.value > 1 ? { zoom: S
+     </div>
+     <!-- スタートのカードの下: 始め方・ベースの値段の 1 行と ＋MOD (スイッチ startCard。カードを押すと始まりの形の窓、ベースは名前の帯の下の文字から) -->
+     <!-- 読むだけ (スマホの全体図・道、縮めて見ている時) はボタンを出さない (11-07 ux-review 19) -->
+-    <div v-if="box.out === 'start'" data-tree-start-under class="mt-1 flex min-w-0 items-center gap-1.5" :style="{ minHeight: `${24 * k}px` }">
+-      <button v-if="!quiet" type="button" data-tree-base class="nodrag shrink-0 rounded border border-white/15 px-1 text-[11px] leading-6 hover:bg-white/10" :style="keepFlow" :title="tr('ベースとアイテムレベルを選ぶ', 'Choose the base and item level')" @click.stop="emit('base')">{{ tr("ベース", "Base") }}</button>
+-      <p v-if="startRest" data-tree-start-rest class="min-w-0 flex-1 break-words text-balance text-[11px] leading-4 tracking-tight opacity-70" :title="t.baseCost.value?.best ? `${tr('一番安い始め方', 'Cheapest start')}: ${t.baseCost.value.best.label} · ${startRest}` : startRest">{{ startRest }}</p>
++    <div v-if="box.out === 'start'" data-tree-start-under class="mt-1 flex min-w-0 items-center gap-1.5" :class="startFar ? 'flex-wrap justify-between' : ''" :style="{ minHeight: `${24 * k}px` }">
++      <button v-if="startBtns" type="button" data-tree-base class="nodrag shrink-0 rounded border border-white/15 px-1 text-[11px] leading-6 hover:bg-white/10" :style="startBtnZoom" :title="tr('ベースとアイテムレベルを選ぶ', 'Choose the base and item level')" @click.stop="emit('base')">{{ tr("ベース", "Base") }}</button>
++      <p v-if="startRest" data-tree-start-rest class="min-w-0 flex-1 break-words text-balance text-[11px] leading-4 tracking-tight opacity-70" :class="startFar ? 'order-first basis-full' : ''" :title="t.baseCost.value?.best ? `${tr('一番安い始め方', 'Cheapest start')}: ${t.baseCost.value.best.label} · ${startRest}` : startRest">{{ startRest }}</p>
+       <span v-else class="flex-1" />
+-      <button v-if="!quiet" type="button" data-tree-start-plus-btn class="nodrag flex h-6 shrink-0 items-center justify-center whitespace-nowrap rounded border border-white/15 px-1 text-[11px] leading-none hover:bg-white/10" :style="keepFlow" :title="marks.length ? tr('＋ MOD を足す (外れを差し替える)', '+ Add a mod (replaces a miss mod)') : tr('＋ 始まりに付いている MOD を足す', '+ Add a starting mod')" @click.stop="emit('aim')">{{ tr("＋MOD", "+Mod") }}</button>
++      <button v-if="startBtns" type="button" data-tree-start-plus-btn class="nodrag flex h-6 shrink-0 items-center justify-center whitespace-nowrap rounded border border-white/15 px-1 text-[11px] leading-none hover:bg-white/10" :style="startBtnZoom" :title="plusModTitle" @click.stop="emit('aim')">{{ tr("＋MOD", "+Mod") }}</button>
+     </div>
+ 
+ 
+diff --git a/src/views/simulator/tree/TreeRunReport.vue b/src/views/simulator/tree/TreeRunReport.vue
+index a79cf3391..f3efb8476 100644
+--- a/src/views/simulator/tree/TreeRunReport.vue
++++ b/src/views/simulator/tree/TreeRunReport.vue
+@@ -22,7 +22,7 @@ import { simOp } from "../../../web/track";
+ import TreeGoalStop from "./TreeGoalStop.vue";
+ import TreeSwampCards from "./TreeSwampCards.vue";
+ import TreeStopCards from "./TreeStopCards.vue";
+-import { flag } from "../../../web/release-flags";
++import { flag, type Flag } from "../../../web/release-flags";
+ 
+ /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
+ /** note = 見出しの下の 1 行 (スマホの 10 人の「振れます」、S-94e。11-07〜11-10 は 100 人で渡していなかった) */
+@@ -99,7 +99,8 @@ const shortOf = (id: string): string => props.result.stuckWhy[id]?.short ?? whyO
+ /** 取引所で探す (開くだけ、値段は手で入れる。ノーマル = 白、フラクチャー済み = ✦ の MOD がフラクチャー、ほかは ✦ が無いので探せない) */
+ const ts = useTreeSearch();
+ simOp("report-open");
+-const searchKind = computed((): TreeSearchKind | null => (startsFractured(t.doc.value) ? "fractured" : startRarity(t.doc.value) === "normal" ? "white" : null));
++// (S-75b、スイッチ tradeRarity) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)
++const searchKind = computed((): TreeSearchKind | null => (startsFractured(t.doc.value) ? "fractured" : startRarity(t.doc.value) === "normal" ? "white" : flag("tradeRarity" as Flag) ? "plus" : null));
+ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
+ </script>
+ 
+diff --git a/src/views/simulator/tree/TreeStartAsk.vue b/src/views/simulator/tree/TreeStartAsk.vue
+index c041dd0cd..2306d55fe 100644
+--- a/src/views/simulator/tree/TreeStartAsk.vue
++++ b/src/views/simulator/tree/TreeStartAsk.vue
+@@ -8,10 +8,12 @@
+ import { computed, ref } from "vue";
+ import ModalShell from "../../../components/ui/ModalShell.vue";
+ import { tr } from "../../../i18n/lang";
+-import { aimKey, type StartFrom } from "../../../services/simulator/tree/tree-model";
+-import { applyStartChoice } from "./tree-start-choice";
++import { aimKey, startOf, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
++import { applyStartChoice, clearStartMods, hasStartMods } from "./tree-start-choice";
++import { flag, type Flag } from "../../../web/release-flags";
++import TreeStartPage from "./TreeStartPage.vue";
+ import { useTree } from "./use-tree";
+-import { noWhiteBase, startBaseWords, startFromWords } from "./tree-names";
++import { noWhiteBase, rarityName, startBaseWords, startFromWords } from "./tree-names";
+ import { simOp } from "../../../web/track";
+ 
+ const emit = defineEmits<{ done: []; close: [] }>();
+@@ -49,16 +51,46 @@ const whiteTitle = computed(() => (noWhiteBase.value ? tr("MOD なしのレア
+  * (無ければ完成の MOD 全部 = ✦ 付きで始めるのを勧める)。☑ を全部外すと白ベースから (フラクチャー無し、一番下)
+  */
+ const pickedGoal = computed(() => (onePicks.value.length === 1 ? goals.value.find((a) => aimKey(a) === onePicks.value[0]) ?? null : null));
++/**
++ * (S-13d、スイッチ startBaseWay) 「白ベースから」を「ベースの始め方を選ぶ」に: ノーマルから (MOD 無し) / MOD を追加したマジック・レアから (複数可)。
++ * 後者はスタートの窓 (TreeStartPage) をこの窓の上に開き、「決めた」「キャンセル」でここへ戻る (11-26 夜オーナー)
++ */
++const baseWay = flag("startBaseWay" as Flag);
++const way = ref<"normal" | "plus">(hasStartMods(t.doc.value) ? "plus" : "normal");
++const plusOpen = ref(false);
++const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
++const restore = (old: TreeDoc): void => t.edit((d) => { for (const k of Object.keys(d)) delete (d as unknown as Record<string, unknown>)[k]; Object.assign(d, clone(old)); });
++/** この窓を開いた時の木 (スタートの窓で書き換えた後に「やめる」なら戻す) と、スタートの窓を開いた時の木 (キャンセルで戻す) */
++let atOpen: TreeDoc | null = null, atPlus: TreeDoc | null = null;
++function pickWay(w: "normal" | "plus"): void { onePicks.value = []; way.value = w; if (w === "plus") openPlus(); }
++function openPlus(): void {
++  atPlus = clone(t.doc.value);
++  atOpen ??= atPlus;
++  // スタートの窓は ✦ 無しの白から始める形で見せる (印を外すのは「これで始める」と同じ口)
++  t.edit((d) => applyStartChoice(d, null, from.value));
++  plusOpen.value = true;
++}
++function plusCancel(): void { if (atPlus) restore(atPlus); atPlus = null; plusOpen.value = false; if (!hasStartMods(t.doc.value)) way.value = "normal"; }
++function plusDone(): void { atPlus = null; plusOpen.value = false; if (!hasStartMods(t.doc.value)) way.value = "normal"; }
++/** 付けた物の 1 行 (例「P 外れ MOD · S 最大ライフ · マジック」) */
++const plusLine = computed(() => {
++  const st = startOf(t.doc.value), j = st.junk ?? {};
++  const parts = [...st.mods.map((m) => t.startModLabel(m)), ...Array.from({ length: j.prefix ?? 0 }, () => tr("P 外れ MOD", "P Miss mod")), ...Array.from({ length: j.suffix ?? 0 }, () => tr("S 外れ MOD", "S Miss mod"))];
++  return parts.length ? [...parts, rarityName(st.rarity)].join(" · ") : "";
++});
++const normalTitle = computed(() => (noWhiteBase.value ? tr("MOD なしのレアから", "From a blank rare") : tr("ノーマルから (MOD 無し)", "From Normal (no mods)")));
++const plusTitle = computed(() => (noWhiteBase.value ? tr("MOD を追加したレアから (複数可)", "From a Rare with added mods (several OK)") : tr("MOD を追加したマジック・レアから (複数可)", "From a Magic / Rare with added mods (several OK)")));
++function cancelAll(): void { if (atOpen) restore(atOpen); emit("close"); }
+ function decide(): void {
+   const k = (onePicks.value.length > 1 ? onePicks.value : onePicks.value[0] ?? null), f = multiWhite.value ? "four" : from.value;
+-  simOp("start-go", k == null || !k.length ? "white" : Array.isArray(k) && k.length > 1 ? "multi" : f);
+-  t.edit((d) => { applyStartChoice(d, k, f); d.fracAsked = true; });
++  simOp("start-go", k == null || !k.length ? (baseWay ? `white-${way.value}` : "white") : Array.isArray(k) && k.length > 1 ? "multi" : f);
++  t.edit((d) => { applyStartChoice(d, k, f); if (baseWay && !onePicks.value.length && way.value === "normal") clearStartMods(d); d.fracAsked = true; });
+   emit("done");
+ }
+ </script>
+ 
+ <template>
+-  <ModalShell :open="true" layer="confirm" rec="tree-start-ask" :title="tr('どこから始める?', 'Where to start?')" width="w-full max-w-xl" full-on-phone body-class="px-4 py-3" @close="emit('close')">
++  <ModalShell :open="true" layer="confirm" rec="tree-start-ask" :title="tr('どこから始める?', 'Where to start?')" width="w-full max-w-xl" full-on-phone body-class="px-4 py-3" @close="cancelAll">
+     <div data-tree-start-ask :data-pattern="multiWhite ? 'multi-white' : 1" class="flex flex-col gap-3 text-[13px]">
+       <!-- ✦ にする MOD を ☑ で。☑ が 2 つ以上なら白ベースからだけ、「(おすすめ)」は ✦ を付けていない時だけ -->
+       <section data-tree-start-ask-one class="g-item flex flex-col gap-2 bg-black/50 px-3 py-2.5">
+@@ -77,8 +109,28 @@ function decide(): void {
+           <span class="flex min-w-0 flex-col gap-0.5"><b class="text-[var(--exile-color-text-title)]">{{ tr(...o.title) }}</b><span class="break-words text-[12px] opacity-75">{{ tr(...o.sub) }}</span></span>
+         </label>
+       </div>
++      <!-- (S-13d) ベースの始め方を選ぶ: ノーマルから / MOD を追加したマジック・レアから (スタートの窓を開く) -->
++      <section v-if="baseWay && !multiWhite" data-tree-start-base-way class="g-item flex flex-col gap-1.5 bg-black/50 px-3 py-2.5" :class="!onePicks.length ? 'ring-1 ring-[rgba(163,52,42,0.8)]' : ''">
++        <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ tr("ベースの始め方を選ぶ (フラクチャー無し)", "Choose how the base starts (no fracture)") }}</b>
++        <span class="text-[12px] opacity-70">{{ tr("✦ を付けない。狙いが全部ランダムで付くまで回すので、ふつうは高くつく", "No ✦. Every target has to roll at random, so it usually costs more") }}</span>
++        <label data-tree-start-base-normal class="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="!onePicks.length && way === 'normal' ? 'bg-[rgba(163,52,42,0.35)]' : ''">
++          <input type="radio" name="tree-start-base-way" :checked="!onePicks.length && way === 'normal'" class="mt-1 shrink-0" @change="pickWay('normal')" />
++          <b class="text-[var(--exile-color-text-title)]">{{ normalTitle }}</b>
++        </label>
++        <label data-tree-start-base-plus class="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="!onePicks.length && way === 'plus' ? 'bg-[rgba(163,52,42,0.35)]' : ''">
++          <input type="radio" name="tree-start-base-way" :checked="!onePicks.length && way === 'plus'" class="mt-1 shrink-0" @change="pickWay('plus')" />
++          <span class="flex min-w-0 flex-col gap-0.5">
++            <b class="text-[var(--exile-color-text-title)]">{{ plusTitle }}</b>
++            <span class="text-[12px] opacity-75">{{ tr("選ぶとスタートの窓が開き、狙いの MOD・外れ MOD を付けて始められる", "Opens the start window to add target or miss mods") }}</span>
++          </span>
++        </label>
++        <div v-if="!onePicks.length && way === 'plus'" data-tree-start-base-plus-line class="flex min-w-0 items-center gap-2 pl-7 text-[12px]">
++          <span class="min-w-0 flex-1 break-words text-sim-crafted">{{ plusLine || tr("まだ何も付けていない (このままならノーマルから)", "Nothing added yet (starts from Normal as is)") }}</span>
++          <button type="button" data-tree-start-base-plus-edit class="g-btn sm shrink-0" @click="openPlus">{{ tr("変える", "Change") }}</button>
++        </div>
++      </section>
+       <!-- パターン 1: 白ベースから (フラクチャー無し、オーナー「普通にフラクチャー無しで行く人もいる」) -->
+-      <label v-if="!multiWhite" data-tree-start-ask-white class="g-item flex cursor-pointer items-start gap-2 bg-black/50 px-3 py-2.5 hover:bg-white/[0.06]" :class="!onePicks.length ? 'bg-[rgba(163,52,42,0.35)]' : ''">
++      <label v-if="!baseWay && !multiWhite" data-tree-start-ask-white class="g-item flex cursor-pointer items-start gap-2 bg-black/50 px-3 py-2.5 hover:bg-white/[0.06]" :class="!onePicks.length ? 'bg-[rgba(163,52,42,0.35)]' : ''">
+         <input type="radio" :checked="!onePicks.length" class="mt-1.5 shrink-0" @change="onePicks = []" />
+         <span class="flex min-w-0 flex-col gap-1">
+           <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ whiteTitle }}</b>
+@@ -86,9 +138,10 @@ function decide(): void {
+         </span>
+       </label>
+       <div class="flex justify-end gap-2">
+-        <button type="button" class="g-btn sm" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
++        <button type="button" class="g-btn sm" @click="cancelAll">{{ tr("やめる", "Cancel") }}</button>
+         <button type="button" data-tree-start-ask-go class="g-btn-red min-h-10 px-4" @click="decide">{{ tr("これで始める (ツリーへ)", "Start (to the tree)") }}</button>
+       </div>
+     </div>
++    <TreeStartPage v-if="plusOpen" ask-mode @done="plusDone" @cancel="plusCancel" />
+   </ModalShell>
+ </template>
+diff --git a/src/views/simulator/tree/TreeStartPage.vue b/src/views/simulator/tree/TreeStartPage.vue
+index 8a3cbc9ed..06db1ab50 100644
+--- a/src/views/simulator/tree/TreeStartPage.vue
++++ b/src/views/simulator/tree/TreeStartPage.vue
+@@ -1,31 +1,46 @@
+ <!--
+   TreeStartPage.vue — スタートの箱の重ね窓 (2026-10-22 オーナー「ツリー特化」、前は右の欄の「始まりの形」)。
+   0 完成形の設定のベースから始める: 印から決まる形・＋の MOD・ルーンは TreeStartPick (10-23)、右にその始まりのアイテムのカード。開いている印は use-tree の startPage
++  askMode (S-13d、スイッチ startBaseWay) = 始め方の窓の「MOD を追加したマジック・レアから」から開いた時: 下は「キャンセル」「決めた」で、どちらも始め方の窓へ戻る
++  (キャンセル = 開く前の形に戻すのは呼ぶ側。木を消す確かめ S-67 は出さない)
+ -->
+ <script setup lang="ts">
+ import { boxesEn } from "./tree-names";
+ import { computed, onBeforeUnmount } from "vue";
+ import ModalShell from "../../../components/ui/ModalShell.vue";
+ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue";
++import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
+ import { craftStage as s } from "../../../state/craft-stage";
+ import { mulberry32 } from "../../../services/craft-stage/engine";
+ import { startItemOf } from "../../../services/simulator/tree/tree-sample";
+-import { tr } from "../../../i18n/lang";
++import { startOf } from "../../../services/simulator/tree/tree-model";
++import { modText, tr } from "../../../i18n/lang";
++import { flag, type Flag } from "../../../web/release-flags";
+ import TreeStartPick from "./TreeStartPick.vue";
+ import { useTree } from "./use-tree";
+ import { useEditReset } from "./use-edit-reset";
+ 
++const props = defineProps<{ askMode?: boolean }>();
++const emit = defineEmits<{ done: []; cancel: [] }>();
+ const t = useTree();
+-/** 始め方・始まりの MOD を変えたら木はスタートだけに (出る時に保存を聞く。S-67) */
++/** 始め方・始まりの MOD を変えたら木はスタートだけに (出る時に保存を聞く。S-67)。始め方の窓から開いた時は聞かない (その窓の出口に任せる) */
+ const edits = useEditReset(t);
+-edits.remember();
+-onBeforeUnmount(edits.forgetIfClosed);
+-const close = (): void => edits.leave(() => { t.startPage.value = false; });
++if (!props.askMode) { edits.remember(); onBeforeUnmount(edits.forgetIfClosed); }
++const close = (): void => (props.askMode ? emit("cancel") : edits.leave(() => { t.startPage.value = false; }));
+ const item = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.value, mulberry32(1)).item : null));
++/** (S-13d、スイッチ startBaseWay) 見本の外れ MOD の行は MOD の文でなく「外れ MOD」(木の箱と同じオレンジの札、S-82b) */
++const baseWay = flag("startBaseWay" as Flag);
++const missTags = computed((): Map<string, RowTag> | null => {
++  const it = item.value;
++  if (!baseWay || !it) return null;
++  const plus = new Set(startOf(t.doc.value).mods.map((m) => m.modId)), out = new Map<string, RowTag>();
++  for (const m of [...it.prefixes, ...it.suffixes]) if (!m.fractured && !plus.has(m.modId)) out.set(m.modId, { text: tr("外れ MOD", "Miss mod"), tone: "bad", replace: true, noTier: true, title: modText(m) });
++  return out;
++});
+ </script>
+ 
+ <template>
+-  <ModalShell :open="true" rec="tree-start" :title="tr('スタート', 'Start')" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-full max-w-[72rem]" full-on-phone body-class="px-3 pb-3" @close="close">
++  <ModalShell :open="true" :layer="askMode ? 'confirm' : 'modal'" rec="tree-start" :title="tr('スタート', 'Start')" :close-title="askMode ? tr('キャンセル (始め方の窓へ戻る)', 'Cancel (back to the start options)') : tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-full max-w-[72rem]" full-on-phone body-class="px-3 pb-3" @close="close">
+     <div v-if="edits.ask.value" data-tree-edit-reset-dim aria-hidden="true" class="fixed inset-0 z-[59] bg-black/70" @pointerdown.prevent.stop @click.prevent.stop />
+     <div v-if="edits.ask.value" data-tree-edit-reset-ask class="sticky top-0 mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/60 bg-[#2a1416] px-3 py-2 text-[13px]" :class="'z-[60] shadow-[0_0_0_2px_rgba(251,113,133,0.5),0_8px_30px_rgba(0,0,0,0.8)]'">
+       <p class="min-w-0 flex-1 break-words">{{ tr(`この変更で今のツリー (スタートの下の箱 ${edits.ask.value.boxes} 個) は消え、スタートからやり直します。保存しますか?`, `This change clears the current tree (${boxesEn(edits.ask.value.boxes)} below the start) and starts over from the start. Save it first?`) }}</p>
+@@ -33,16 +48,20 @@ const item = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.valu
+       <button type="button" data-tree-edit-reset-ok class="g-btn sm" @click="edits.answer('drop')">{{ tr("保存せず変える", "Change without saving") }}</button>
+       <button type="button" data-tree-edit-reset-cancel class="g-btn sm" @click="edits.answer('cancel')">{{ tr("やめる (変更を戻す)", "Cancel (undo the change)") }}</button>
+     </div>
+-    <div data-tree-start-page class="flex min-w-0 items-start gap-4 vo:flex-col vo:items-stretch">
+-      <div class="min-w-0 flex-1"><TreeStartPick /></div>
++    <div data-tree-start-page :data-ask-mode="askMode ? 1 : undefined" class="flex min-w-0 items-start gap-4 vo:flex-col vo:items-stretch">
++      <div class="min-w-0 flex-1"><TreeStartPick :in-ask="askMode" /></div>
+       <!-- カードはエミュと同じ既定の幅 (480、スマホは全幅。10-24 オーナー「アイテム絵はシミュと同じ」) -->
+       <div class="flex shrink-0 flex-col gap-1 pcv:w-[480px]">
+-        <p class="text-[12px] opacity-70">{{ tr("始まりのアイテム (外れの MOD・✦ の候補は 1 例)", "Starting item (miss mods and the ✦ pick are one example)") }}</p>
+-        <StageItemCard :row-group="null" v-if="item" :item="item" :added="[]" :removed="[]" :holding="false" :flash-key="0" />
++        <p class="text-[12px] opacity-70">{{ baseWay ? tr("始まりのアイテム (✦ の候補は 1 例)", "Starting item (the ✦ pick is one example)") : tr("始まりのアイテム (外れの MOD・✦ の候補は 1 例)", "Starting item (miss mods and the ✦ pick are one example)") }}</p>
++        <StageItemCard :row-group="null" v-if="item" :item="item" :added="[]" :removed="[]" :holding="false" :flash-key="0" :row-tags="missTags" />
+       </div>
+     </div>
+     <template #footer>
+-      <div class="flex justify-end"><button type="button" data-tree-start-done class="g-btn sm" @click="close">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
++      <div v-if="askMode" class="flex justify-end gap-2">
++        <button type="button" data-tree-start-cancel class="g-btn sm" @click="emit('cancel')">{{ tr("キャンセル", "Cancel") }}</button>
++        <button type="button" data-tree-start-done class="g-btn-red min-h-9 px-4" @click="emit('done')">{{ tr("決めた", "Done") }}</button>
++      </div>
++      <div v-else class="flex justify-end"><button type="button" data-tree-start-done class="g-btn sm" @click="close">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
+     </template>
+   </ModalShell>
+ </template>
+diff --git a/src/views/simulator/tree/TreeStartPick.vue b/src/views/simulator/tree/TreeStartPick.vue
+index adb8dbbbd..b04b1e286 100644
+--- a/src/views/simulator/tree/TreeStartPick.vue
++++ b/src/views/simulator/tree/TreeStartPick.vue
+@@ -16,6 +16,8 @@ import { nameOf, tr } from "../../../i18n/lang";
+ import { useTree } from "./use-tree";
+ import { sureFracText } from "./tree-names";
+ 
++/** 始め方の窓から開いた (S-13d): 印を変える道と白の一言は出さない (✦ はその窓の ☑ で選ぶ) */
++const props = defineProps<{ inAsk?: boolean }>();
+ const t = useTree();
+ const st = computed(() => startOf(t.doc.value));
+ const marks = computed(() => fractureMarks(t.doc.value));
+@@ -101,8 +103,8 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
+         <button type="button" data-tree-start-from-k="four" class="g-tab !min-h-[26px] !px-2 !text-[12px]" :class="st.from === 'four' ? 'on' : ''" :title="tr(`4 MOD のレアにフラクチャー。必ず成功として、素材とオーブは ${sureFracText()}`, `Fracture a 4-mod rare. Counted as a sure success, with materials and orbs ${sureFracText()}`)" @click="t.setStartFrom('four')">{{ tr(`フラクチャー前から ${sureFracText().split(" ")[0]}`, `Pre-fracture ${sureFracText().split(" ")[0]}`) }}</button>
+       </div>
+     </div>
+-    <p v-else data-tree-start-shape="white" class="rounded-md bg-white/[0.04] px-2 py-1.5 text-[13px]">{{ tr("白 (ノーマル) から始める。✦ から始めるなら 0 完成形の設定で MOD にフラクチャーの印を付ける", "Start from a white (normal) base. To start from ✦, mark mods as fractured in 0 Final item") }}</p>
+-    <button type="button" data-tree-start-to-goal class="g-btn sm self-start" @click="t.startPage.value = false; t.goalPage.value = 2">{{ tr("0 完成形の設定で印を変える →", "Change the marks in 0 Final item →") }}</button>
++    <p v-else-if="!props.inAsk" data-tree-start-shape="white" class="rounded-md bg-white/[0.04] px-2 py-1.5 text-[13px]">{{ tr("白 (ノーマル) から始める。✦ から始めるなら 0 完成形の設定で MOD にフラクチャーの印を付ける", "Start from a white (normal) base. To start from ✦, mark mods as fractured in 0 Final item") }}</p>
++    <button v-if="!props.inAsk" type="button" data-tree-start-to-goal class="g-btn sm self-start" @click="t.startPage.value = false; t.goalPage.value = 2">{{ tr("0 完成形の設定で印を変える →", "Change the marks in 0 Final item →") }}</button>
+ 
+     <!-- ＋ = 狙いの MOD を付けて始める (印ありは外れを差し替える) -->
+     <!-- フラクチャー前からは白から始まるので＋の MOD は無し -->
+diff --git a/src/views/simulator/tree/tree-start-choice.ts b/src/views/simulator/tree/tree-start-choice.ts
+index a8598e8f3..775bb59e5 100644
+--- a/src/views/simulator/tree/tree-start-choice.ts
++++ b/src/views/simulator/tree/tree-start-choice.ts
+@@ -19,3 +19,13 @@ export function applyStartChoice(d: TreeDoc, key: string | readonly string[] | n
+   d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && a.modId === m.modId));
+   d.start!.rarity = startRarity(d);
+ }
++/** (S-13d、スイッチ startBaseWay) 「ノーマルから (MOD 無し)」: スタートの ＋MOD・外れ MOD・格の選びを空にする (ルーンは残す) */
++export function clearStartMods(d: TreeDoc): void {
++  migrateStart(d);
++  d.start!.mods = [];
++  delete d.start!.junk;
++  delete d.start!.asRare;
++  d.start!.rarity = startRarity(d);
++}
++/** スタートに付けた物があるか (＋MOD か外れ MOD) */
++export const hasStartMods = (d: TreeDoc): boolean => !!d.start && (d.start.mods.length > 0 || !!d.start.junk?.prefix || !!d.start.junk?.suffix);
+diff --git a/src/views/simulator/tree/use-tree-search.ts b/src/views/simulator/tree/use-tree-search.ts
+index ab6603d4b..465dde096 100644
+--- a/src/views/simulator/tree/use-tree-search.ts
++++ b/src/views/simulator/tree/use-tree-search.ts
+@@ -12,12 +12,13 @@ import { noWhiteBase } from "./tree-names";
+ import { tradeFiltersFor } from "../../../services/htc/buy-or-craft";
+ import { buildSpecQuery } from "../../../services/trade2/query/spec";
+ import { openTradeQuery } from "../../../services/pob-check/trade-links";
+-import { fractureMarks } from "../../../services/simulator/tree/tree-model";
++import { fractureMarks, startOf, startRarity } from "../../../services/simulator/tree/tree-model";
+ import { useTree } from "./use-tree";
+ 
+ /** 取引所の「MOD の数」の疑似 stat (4 以下 = 空きのあるレア、③ と同じ) */
+ const AFFIX_COUNT = "pseudo.pseudo_number_of_affix_mods";
+-export type TreeSearchKind = "white" | "four" | "fractured";
++/** plus = ✦ の無い始め方で ＋MOD・外れ MOD を付けたスタートの品 (マジック / レア、S-75b・スイッチ tradeRarity) */
++export type TreeSearchKind = "white" | "four" | "fractured" | "plus";
+ type Filter = { id: string; min?: number };
+ 
+ /** 取引所の検索の付与スキル (英語の名前、U-12f・スイッチ tradeSkill。null = どれでも)。選びは「0 完成形の設定」の上 (TreeGoalCard)、効くのは結果の窓の「取引所で探す」 */
+@@ -40,11 +41,17 @@ export function useTreeSearch() {
+     return per.every((fs) => fs.length) ? per : null;
+   }
+   /** 探せるか (4 MOD・フラクチャー済みは ✦ が要る)。白の無いベース (E-18c) は取引所に「白」が無いので白の札を出さない (判定は始め方の窓と 1 か所 = tree-names の noWhiteBase) */
+-  const can = (k: TreeSearchKind): boolean => (k === "white" ? !noWhiteBase.value :!!fracStats(k === "four" ? "explicit" : "fractured"));
++  const can = (k: TreeSearchKind): boolean => (k === "plus" ? true : k === "white" ? !noWhiteBase.value : !!fracStats(k === "four" ? "explicit" : "fractured"));
+   /** skill = 付与スキル (英語の名前、U-12f・スイッチ tradeSkill。null = どれでも) */
+   async function search(k: TreeSearchKind, skill: string | null = grantedSkill.value): Promise<void> {
+     const base = t.doc.value.base;
+     const gs = skill ? { grantedSkill: skill } : {};
++    // (S-75b) スタートの品のレアリティ (マジック / レア) と ＋ の狙いの MOD (段の下限つき)。外れ MOD は何でもよいので入れない
++    if (k === "plus") {
++      const d = s.data.value, r = startRarity(t.doc.value);
++      const stats = d ? startOf(t.doc.value).mods.filter((m) => d.mods.get(m.modId)).flatMap((m) => tradeFiltersFor(d, [{ modId: m.modId, minTierIndex: tierIndexOf(d, m.modId, m.tier) }]).filters.map((x): Filter => ({ id: x.id, ...(x.min != null ? { min: x.min } : {}) }))) : [];
++      return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: r === "normal" ? "normal" : r, ilvlMin: ilvlMin.value, stats, noSanctified: true }));
++    }
+     if (k === "white") return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: "normal", ilvlMin: ilvlMin.value, stats: [], noSanctified: true }));
+     const per = fracStats(k === "four" ? "explicit" : "fractured");
+     if (!per) return;

@@ -1,0 +1,147 @@
+diff --git a/docs/org/black/notes/.gitkeep b/docs/org/black/notes/.gitkeep
+deleted file mode 100644
+index e69de29bb..000000000
+diff --git a/docs/org/design/notes/.gitkeep b/docs/org/design/notes/.gitkeep
+deleted file mode 100644
+index e69de29bb..000000000
+diff --git a/docs/org/emu/notes/.gitkeep b/docs/org/emu/notes/.gitkeep
+deleted file mode 100644
+index e69de29bb..000000000
+diff --git a/docs/org/emulator/notes/.gitkeep b/docs/org/emulator/notes/.gitkeep
+deleted file mode 100644
+index e69de29bb..000000000
+diff --git a/docs/org/research/notes/.gitkeep b/docs/org/research/notes/.gitkeep
+deleted file mode 100644
+index e69de29bb..000000000
+diff --git a/src/data/blog/img/.gitkeep b/src/data/blog/img/.gitkeep
+deleted file mode 100644
+index e69de29bb..000000000
+diff --git a/scripts/_sim8-reopen-entry.ts b/scripts/_sim8-reopen-entry.ts
+new file mode 100644
+index 000000000..fd341ce7e
+--- /dev/null
++++ b/scripts/_sim8-reopen-entry.ts
+@@ -0,0 +1,15 @@
++// シミュ部長 8 の一時の入口 (11-11、commit しない): 提出の木を締めと同じ形で回し直す
++export { loadPatchSync } from "./_htc-bridge-entry";
++export { topicPrice, runCost } from "../src/views/daily/daily-cost";
++export { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
++export { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
++export { pathKeysOf } from "../src/services/simulator/tree/tree-recipe-v1";
++export { fillTopicDoc } from "../src/views/daily/daily-aims";
++export { markMet, RUN_N } from "../src/views/daily/daily-cost";
++export { runTree } from "../src/services/simulator/tree/tree-run";
++export { runPrice } from "../src/services/simulator/tree/run-price";
++export { judgeMemo } from "../src/services/simulator/tree/tree-judge";
++export { frameOfDoc } from "../src/services/simulator/tree/tree-frame";
++export { autoTarget } from "../src/services/simulator/tree/tree-judge-link";
++export { unpackJson } from "../src/services/craft-stage/share";
++export { migrateTreeDoc } from "../src/services/simulator/tree/tree-migrate";
+diff --git a/scripts/_sim8-reopen.mjs b/scripts/_sim8-reopen.mjs
+new file mode 100644
+index 000000000..6632a6962
+--- /dev/null
++++ b/scripts/_sim8-reopen.mjs
+@@ -0,0 +1,72 @@
++// シミュ部長 8 の一時の台本 (11-11、commit しない)。node scripts/_sim8-reopen.mjs <tries.json> <topic.json> [名前の一部]
++import fs from "node:fs";
++import { bundleEntry } from "./_bundle-ts.mjs";
++
++globalThis.location ??= new URL("http://localhost:1440/web.html");
++const mem = new Map();
++globalThis.localStorage ??= { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k), clear: () => mem.clear(), key: () => null, length: 0 };
++globalThis.window ??= globalThis;
++globalThis.addEventListener ??= () => {};
++globalThis.removeEventListener ??= () => {};
++globalThis.sessionStorage ??= globalThis.localStorage;
++globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
++globalThis.document ??= { addEventListener() {}, removeEventListener() {}, visibilityState: "visible", documentElement: { lang: "ja", style: {} }, createElement: () => ({ style: {} }), querySelector: () => null, body: null, cookie: "" };
++try { globalThis.navigator ??= { language: "ja", userAgent: "node" }; } catch { /* 読むだけの時 */ }
++globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
++const M = await bundleEntry("scripts/_sim8-reopen-entry.ts");
++const rows = (f) => { const j = JSON.parse(fs.readFileSync(f, "utf8")); return (Array.isArray(j) ? j[0] : j).results; };
++const tries = rows(process.argv[2]);
++const topic0 = rows(process.argv[3])[0];
++const only = process.argv[4];
++const data = M.loadPatchSync();
++const topic = { ...topic0, aims: JSON.parse(topic0.aims) };
++const price = M.topicPrice(data, topic);
++for (const t of tries) {
++  if (only && !String(t.name).includes(only)) continue;
++  const t0 = Date.now();
++  const r = M.runCost(data, topic, t.recipe, price);
++  console.log(`${t.name}\t${r ? `${r.cost.toFixed(1)} 神 ${(r.rate * 100).toFixed(0)}%` : "null"}\t${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
++}
++if (process.env.DETAIL) {
++  const t = tries.find((x) => String(x.name).includes(process.env.DETAIL));
++  const raw = JSON.parse(t.recipe);
++  globalThis.__TRACE = (m) => console.log("  記録", m);
++  const doc = M.rebuildTree(data, M.healRecipeV1(raw));
++  const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
++  doc.itemLevel = topic.ilvl;
++  M.fillTopicDoc(doc, topic.aims, frac, doc.start?.from === "four" ? "four" : "fractured");
++  M.markMet(data, doc, topic.aims);
++  const r = M.runTree(data, doc, { n: M.RUN_N, seed: topic.seed, price: M.runPrice(price), startCost: 0 });
++  const keys = M.pathKeysOf(doc);
++  console.log("stuck", r.stuck, JSON.stringify(r.stuckAt), "fail", r.failed, JSON.stringify(r.failAt), "loop", JSON.stringify(r.loopAt));
++  const box = (id) => { const b = doc.boxes[id]; return b ? `${id} out=${b.out} hand=${b.hand?.currency ?? "-"}${b.autoAnnul ? "(自動の消去)" : ""} back=${b.back ?? "-"}${b.autoBack ? "(自動)" : ""} done=${b.done ?? "-"} parent=${b.parent} key=${keys.get(id)}` : id; };
++  for (const id of Object.keys(r.stuckAt)) { console.log("止まり", box(id)); const p = doc.boxes[id]?.parent; if (p) console.log("  親", box(p)); }
++  const picks = raw.picks ?? [];
++  console.log("保存の決め", picks.length);
++  for (const id of Object.keys(r.stuckAt)) { const k = keys.get(id); const near = picks.filter((p) => k && (p.at.startsWith(k.slice(0, k.lastIndexOf("/"))))); for (const p of near) console.log("  保存", JSON.stringify(p).slice(0, 300)); }
++  fs.writeFileSync(process.env.OUTDOC ?? "doc.json", JSON.stringify(doc));
++}
++if (process.env.LOOK) {
++  const doc = JSON.parse(fs.readFileSync(process.env.OUTDOC, "utf8"));
++  const j = M.judgeMemo(data, doc), fr = M.frameOfDoc(data, doc).frames;
++  const show = (id) => { const f = fr.get(id); const it = f?.item; return it ? `[${[...it.prefixes, ...it.suffixes].map((m) => `${m.modId ?? m.id}${m.fractured ? "✦" : ""}`).join(", ")}]${f.note ? " note=" + f.note : ""}` : "(枠なし)"; };
++  for (const id of process.env.LOOK.split(",")) {
++    const b = doc.boxes[id];
++    console.log("見る", id, b.out, "hand", b.hand?.currency ?? "-", show(id), "autoTarget", M.autoTarget(doc, id, j));
++    for (const x of Object.values(doc.boxes)) if (x.id !== id && j.fitsBox(id, x.id)) console.log("  同じ中身", x.id, x.out, "hand", x.hand?.currency ?? "-", x.autoAnnul ? "自動" : "", "back", x.back ?? "-", show(x.id));
++  }
++}
++if (process.env.ORIG) {
++  const t = tries.find((x) => String(x.name).includes(process.env.ORIG));
++  const raw = JSON.parse(t.recipe);
++  const doc = JSON.parse(JSON.stringify(raw)); delete doc.picks;
++  console.log("組んだ時の箱", Object.keys(doc.boxes ?? {}).length);
++  const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
++  doc.itemLevel = topic.ilvl;
++  M.fillTopicDoc(doc, topic.aims, frac, doc.start?.from === "four" ? "four" : "fractured");
++  M.markMet(data, doc, topic.aims);
++  const r = M.runTree(data, doc, { n: M.RUN_N, seed: topic.seed, price: M.runPrice(price), startCost: 0 });
++  console.log("組んだ木のまま", r.perItem?.toFixed?.(1), "完成", r.finished, "止まり", r.stuck, JSON.stringify(r.stuckAt));
++  const keys = M.pathKeysOf(doc);
++  for (const b of Object.values(doc.boxes)) { const k = (keys.get(b.id) ?? "").replace(/Foci\//g, "").replace("s/any[s:1|0]/hit:SpellCriticalStrikeChance#3/any[s:1|0]/hit:PerfectEssence_ManaCostEfficiency#1", "…"); if (k.includes("hit:LocalEnergyShield#3") && !k.includes("[a:")) console.log(" ", b.id, k, "hand", b.hand?.currency ?? "-", b.autoAnnul ? "自動" : "", "back", b.back ?? "-", b.autoBack ? "(自動)" : "", "done", b.done ?? "-"); }
++}
+diff --git a/scripts/_sim8-share.mjs b/scripts/_sim8-share.mjs
+new file mode 100644
+index 000000000..b08f49ec7
+--- /dev/null
++++ b/scripts/_sim8-share.mjs
+@@ -0,0 +1,24 @@
++// シミュ部長 8 の一時の台本 (11-11、commit しない): 共有の木 (#recipe= の中身) を開いて回し、止まりの箱を出す。node scripts/_sim8-share.mjs <code のファイル>
++import fs from "node:fs";
++import { bundleEntry } from "./_bundle-ts.mjs";
++globalThis.location ??= new URL("http://localhost:1440/web.html");
++const mem = new Map();
++globalThis.localStorage ??= { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k), clear: () => mem.clear(), key: () => null, length: 0 };
++globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.removeEventListener ??= () => {}; globalThis.sessionStorage ??= globalThis.localStorage;
++globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
++globalThis.document ??= { addEventListener() {}, removeEventListener() {}, visibilityState: "visible", documentElement: { lang: "ja", style: {} }, createElement: () => ({ style: {} }), querySelector: () => null, body: null, cookie: "" };
++globalThis.requestAnimationFrame ??= (f) => setTimeout(f, 0);
++const M = await bundleEntry("scripts/_sim8-reopen-entry.ts");
++const data = M.loadPatchSync();
++const p = await M.unpackJson(fs.readFileSync(process.argv[2], "utf8").trim());
++const t = M.migrateTreeDoc(p.t).doc;
++console.log("名前", p.n, "base", t.base, "picks", t.picks?.length);
++const doc = M.rebuildTree(data, t);
++const r = M.runTree(data, doc, { n: 100, seed: 1, price: () => 1, startCost: 0 });
++console.log("完成", r.finished, "止まり", r.stuck, JSON.stringify(r.stuckAt), "打ち止め", r.capped, "失敗", r.failed);
++const keys = M.pathKeysOf(doc);
++const box = (id) => { const b = doc.boxes[id]; return b ? `${id} out=${b.out} junkKey=${b.junkKey ?? "-"} hand=${b.hand?.currency ?? "-"}${b.autoAnnul ? "(自動の消去)" : ""}${b.hand?.noUse ? "(打たない)" : ""} back=${b.back ?? "-"}${b.autoBack ? "(自動)" : ""} done=${b.done ?? "-"} seen=${!!b.seen} parent=${b.parent} key=${(keys.get(id) ?? "").slice(-160)}` : id; };
++for (const id of Object.keys(r.stuckAt)) { console.log("止まり", box(id)); let x = doc.boxes[id]?.parent; for (let k = 0; x && k < 3; k++, x = doc.boxes[x]?.parent) console.log("  上", box(x)); }
++const picks = t.picks ?? [];
++for (const id of Object.keys(r.stuckAt)) { const k = keys.get(id) ?? ""; const near = picks.filter((q) => q.at === k || q.at.startsWith(k.slice(0, k.lastIndexOf("/")) + "/")); console.log("  近くの保存", near.length); for (const q of near.slice(0, 6)) console.log("   ", q.at.slice(-120), JSON.stringify({ ...q, at: undefined }).slice(0, 200)); }
++if (r.stuckWhy) console.log("理由", JSON.stringify(r.stuckWhy).slice(0, 600));

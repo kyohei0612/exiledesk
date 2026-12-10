@@ -1,0 +1,50 @@
+diff --git a/scripts/check-sim-rows.baseline.json b/scripts/check-sim-rows.baseline.json
+index 4dd37be4b..418e22316 100644
+--- a/scripts/check-sim-rows.baseline.json
++++ b/scripts/check-sim-rows.baseline.json
+@@ -1,9 +1,12 @@
+ {
+   "note": "check-sim-rows SR-9 の控え (札を直に作る所 tone: の数)。減った時だけ台本が書き直す。手で上げない",
+   "tags": {
+-    "src/views/simulator/tree/tree-row-tags.ts": 9,
++    "src/views/simulator/tree/tree-row-tags.ts": 8,
+     "src/views/simulator/tree/tree-gone-tags.ts": 0,
+     "src/views/simulator/tree/tree-gone-named.ts": 0,
+-    "src/views/simulator/tree/box-card.ts": 0
++    "src/views/simulator/tree/box-card.ts": 0,
++    "src/views/simulator/tree/tree-whittle-marks.ts": 0,
++    "src/views/simulator/tree/tree-way-mods.ts": 0,
++    "src/views/simulator/tree/use-goal-shown.ts": 0
+   }
+ }
+diff --git a/scripts/sim-rule-map.baseline.json b/scripts/sim-rule-map.baseline.json
+index 5d853c451..81c3330cf 100644
+--- a/scripts/sim-rule-map.baseline.json
++++ b/scripts/sim-rule-map.baseline.json
+@@ -70,7 +70,7 @@
+     "src/services/simulator/tree/tree-ele-slot.ts": 1,
+     "src/services/simulator/tree/tree-ess-clash-arrive.ts": 2,
+     "src/services/simulator/tree/tree-ess-clash-carry.ts": 3,
+-    "src/services/simulator/tree/tree-ess-clash.ts": 7,
++    "src/services/simulator/tree/tree-ess-clash.ts": 6,
+     "src/services/simulator/tree/tree-family-mark.ts": 13,
+     "src/services/simulator/tree/tree-flux.ts": 6,
+     "src/services/simulator/tree/tree-fold-frac-chaos.ts": 12,
+@@ -81,7 +81,7 @@
+     "src/services/simulator/tree/tree-frame.ts": 39,
+     "src/services/simulator/tree/tree-front-path.ts": 3,
+     "src/services/simulator/tree/tree-genesis.ts": 2,
+-    "src/services/simulator/tree/tree-goal-flux.ts": 10,
++    "src/services/simulator/tree/tree-goal-flux.ts": 9,
+     "src/services/simulator/tree/tree-goal-stop.ts": 9,
+     "src/services/simulator/tree/tree-grade-keep.ts": 7,
+     "src/services/simulator/tree/tree-hand-block.ts": 2,
+@@ -252,7 +252,7 @@
+     "src/views/simulator/tree/tree-names.ts": 36,
+     "src/views/simulator/tree/tree-odd-log.ts": 2,
+     "src/views/simulator/tree/tree-old-recipe.ts": 2,
+-    "src/views/simulator/tree/tree-old-same.ts": 4,
++    "src/views/simulator/tree/tree-old-same.ts": 3,
+     "src/views/simulator/tree/tree-one-mod-copy.ts": 2,
+     "src/views/simulator/tree/tree-open-first.ts": 3,
+     "src/views/simulator/tree/tree-paste.ts": 2,

@@ -276,11 +276,13 @@ for (const [p, size, , links] of removable) {
   // リンク (junction) を先に外す。外し切れない写しは触らない
   for (const l of links) { try { fs.rmdirSync(l); } catch { try { fs.unlinkSync(l); } catch { /* 下で見る */ } } }
   if (links.some((l) => stat(l))) { failed++; continue; }
-  try {
-    git(ROOT, ["worktree", "remove", "--force", p]);
-    gone++;
-    goneBytes += size;
-  } catch { failed++; }
+  try { git(ROOT, ["worktree", "remove", "--force", p]); } catch { /* 深い道でフォルダーが残る事がある (下で見る) */ }
+  // git の登録が外れてフォルダーだけ残った時は、残りをここで消す (リンクは上で外し済み)
+  const listed = git(ROOT, ["worktree", "list", "--porcelain"]).split(/\r?\n/)
+    .some((l) => l.startsWith("worktree ") && norm(l.slice(9)) === norm(p));
+  if (!listed && stat(p)) { try { fs.rmSync(p, { recursive: true, force: true, maxRetries: 3 }); } catch { /* 下で数える */ } }
+  if (listed || stat(p)) failed++;
+  else { gone++; goneBytes += size; }
   if (binCount() < bin0) {
     console.log("中止: 本体の node_modules/.bin が減った。pnpm install --frozen-lockfile --prefer-offline を回す");
     process.exit(1);

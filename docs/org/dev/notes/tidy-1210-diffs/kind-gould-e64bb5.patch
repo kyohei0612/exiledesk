@@ -1,0 +1,13 @@
+diff --git a/scripts/sim-rule-map.baseline.json b/scripts/sim-rule-map.baseline.json
+index 5d853c451..6a4af5f75 100644
+--- a/scripts/sim-rule-map.baseline.json
++++ b/scripts/sim-rule-map.baseline.json
+@@ -81,7 +81,7 @@
+     "src/services/simulator/tree/tree-frame.ts": 39,
+     "src/services/simulator/tree/tree-front-path.ts": 3,
+     "src/services/simulator/tree/tree-genesis.ts": 2,
+-    "src/services/simulator/tree/tree-goal-flux.ts": 10,
++    "src/services/simulator/tree/tree-goal-flux.ts": 9,
+     "src/services/simulator/tree/tree-goal-stop.ts": 9,
+     "src/services/simulator/tree/tree-grade-keep.ts": 7,
+     "src/services/simulator/tree/tree-hand-block.ts": 2,

@@ -1,0 +1,232 @@
+diff --git a/.claude/launch.json b/.claude/launch.json
+index 504ce5bd3..47a76283d 100644
+--- a/.claude/launch.json
++++ b/.claude/launch.json
+@@ -16,6 +16,14 @@
+         "dev:web"
+       ],
+       "port": 1440
++    },
++    {
++      "name": "web-stop6",
++      "runtimeExecutable": "pnpm",
++      "runtimeArgs": [
++        "exec", "vite", "--config", "vite.web.config.ts", "--port", "1481", "--strictPort"
++      ],
++      "port": 1481
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/docs/spec/sim-tree.md b/docs/spec/sim-tree.md
+index d500dfba0..3d483b4d3 100644
+--- a/docs/spec/sim-tree.md
++++ b/docs/spec/sim-tree.md
+@@ -197,7 +197,7 @@ simTutorial (ツリーのチュートリアル、`tutorial.md` の持ち物) と
+ - **S-33c 完成形に無いエッセンスの MOD は名前の印、残したい MOD で選ばれなければ外れ**: 木の手のエッセンス / 合金で付けた完成形に無い MOD は付いた時に名前の印が付き (ブリーチのエッセンスも同じ。鍵 essence:breach に MOD の id が無いので品質の最大値の MOD で引く = `tree-veil` の essenceModsOf、スイッチ essKeep)、カードは名前のまま・枠でも名前で数える (カードと枠は同じ印を見るので食い違わない、作り `tree-judge` の nextAimed・contentAims)。その手の結果の箱の題の外れの付き方 (S-60e2「外れ (エッセンス・合金) が付いた」) にも、その手が付けた 1 つは数えない (枝の鍵 w: は打つ前の印で数えたまま変えない、言葉だけ引く = `tree-way-key` の wayLabelOf、スイッチ essKeep は 0.1.816 で本番。11-26 オーナー「ブリーチエッセンスがハズレMOD表記なんで？」)。外れ MOD (枠。カードは S-27h の名前 + 「消えてもいい」) になるのは (候補 1 つの手でも = S-27i)、後の残したい MOD の窓が出る手 (この品でエンジンが消しうる MOD が 2 つ以上 = 消去・左右の消去・左右の消滅のカオス・削減など) で ☑ に選ばれなかった時だけ (☑ で選ばれた物は名前のまま)。持った時の手の窓のカードも同じで、☑ を変えるとすぐ変わる (作り TreeHandShelf の removeTags)。消えうるのが 1 つに決まる手 (削減の 1 つ・光のお告げなど) は窓を出さず、印をそのまま持つ (名前のまま)。☑ したエッセンスの MOD は、その手から後は完成形に狙いを 1 つ足したのと同じで、枝・見せ方は狙いの MOD を ☑ した時と同じ (エッセンスだけの特別な扱いは作らない。消える 1 つはエンジンが選び、「☑ した物が消えた = 狙いが消えた」と「ほかが消えた = 外れが消えた」に分かれ、割合はエンジンどおり)。消える手で消えた時は「外れが消えた」(側ごと S-65)。確定で消える手 (候補が 1 つ、S-27b) で消えても、消えた枝が下に 1 つ伸びるだけで「狙いが消えた」も MOD 名の題も作らない。完成形に入れたエッセンスの MOD (S-30b) は狙い。ブロックのために選んで付ける MOD は発現の置き石 (S-33) だけで、エッセンスにブロックに使う ☑ は無い。保存した古い手の印 `block` は読めて捨てる (当たりの箱は作らない = 打った後の箱。付いた MOD はほかの木の手のエッセンスと同じ)。 — 有効 / オーナー 11-08 / 画面
+ - **S-33d 無限のエッセンスは付けたい能力値を選べる**: 付く MOD が 1 つに決まらないエッセンス (無限のレッサー / 無印 / グレーター / パーフェクト = 筋力・器用さ・知性のうち付いていない系統から等しく 1 つ、E-50) の手の窓には、付きうる能力値 (エンジンの `infiniteChoices`) をいつも ☑ で並べ、「狙い無し」も置く。完成形に無い能力値も選べる。既定は狙い無し = 何が付いても「外れ」の 1 箱 (付いた MOD は外れ MOD、分けない)。☑ あり = ☑ の能力値ごとに「〜が付いた」の当たりの箱 + ☑ の無い能力値が付いた人の外れの箱。☑ して付いた能力値は発現の置き石 (S-33) と同じ扱い = 完成形に無くても名前の印を持つ。当たりかは付いた MOD が ☑ の札の MOD と同じかで見る (完成形の狙いでは見ない)。エンジンは変えない。作り `tree-hand-plan.ts` の hitAimsOf・`tree-outcome.ts` の infiniteHit・`tree-veil.ts` の placedAims。 — 有効 / オーナー 11-12 / 画面
+ - **S-33e エッセンス / 合金と同じ系統の MOD が前の手で付いた人は止まる (予期せぬ狙い MOD と同じ扱い)**: 系統が被るかはエンジンの E-56 (`essenceTierVerdict`)。①〜⑦ → ⑧ (経緯は記録の紙)。**⑧**: 「エッセンスと同じ MOD」「(同格以上)」の箱は作らない (手を置く・外すたびのそろえで、手・↩・完成 / 失敗の無い箱は消える。決めのある箱は誰も来ない箱で残る = S-33g ④ と同じ形)。前の手でエッセンス / 合金と同じ系統の普通の MOD が付いた人は、塞がる・同格以上を問わずエッセンス / 合金の箱に着いて打たずに止まる (同格以上も当たりの箱へ飛ばさず、エッセンスの印 (passSameHi) も立てない)。止まりの人数・止まった箱はそのまま数え、予期せぬ狙い MOD (S-33g ②) に足す。結果のまとめの止まりの欄には、沼った場所 (S-72) と同じ形のカード (作り `TreeRunCard`、色と下の小さい字は ⑨) を並べる: その MOD が付いた手の箱 × 打てなかったエッセンス / 合金ごとに 1 枚、左に大きく「○」とそのすぐ右に小さく「回」、下に小さい字、主役「<段> 段目 <エッセンス / 合金の名前> が打てない」(段は打てなかったエッセンス / 合金の箱)、小さく「先に付いた: <MOD> ×n・… (<段> 段目の<手>で)」(邪魔した MOD を多い順 3 つまで)、黄色で「↻ そのたび最初から作り直す (1 人 10 回まで)」(100 人回しが打てなかった手と邪魔した MOD を数える = `tree-run-retry` の stopWin)。手の長い一覧は出さない。多い順に 3 枚まで、残りは「ほか ○ 回」。押すとエッセンス / 合金の箱へ寄る。始まりから付いていた等で手が分からない人は止まりにだけ数える。同じ欄の S-33g の 2 つも同じ形で、主役は「<段> 段目 <手> で狙いの MOD が先に付いた」「<段> 段目 <手> で狙いの MOD が低いティアで付いた」、小さく「付いた: <MOD> ×n・…」。カードの数えを持たない古い回しの結果は、見出し「予期せぬ狙い MOD ○回 …」・「詳細」・文の一覧 (S-72e)。止まりの文は「エッセンス / 合金と同じ系統の MOD が前の手で付いていて打てない (予期せぬ狙い MOD)」。手を置く時の結果の洗い出しは、打てない見本を飛ばす (その人の箱は作らない)。最終チェックの木のチェック (S-201 ②) も、エッセンス / 合金の手の「エッセンスと同じ MOD」は行き先の無い結果 (未設定・箱の「!」) に数えない (`tree-frame-check` の frameIssues)。行き先の無い結果の元がその箱に入る形の違う枝 (↩ でない) の時は「この箱に来る形の一部がこの手で「…」になると行く箱が無い」と書く。作り `tree-goal-stop` の essStopOf (どの手で付いたかの印 src・邪魔した MOD)・`tree-run-retry` の stopCounts (stopWin)・`tree-run` の essStop・`tree-outcome` の handOutcome・possibleOutsOf・`TreeGoalStop`。**⑨ 呼び名は「予測不可」・茶色・3 つ目**: ⑧ のカード (S-33g の 2 つも同じ) は止まり (止まりで終わった人) と別物なので、カードの下の小さい字は「予測不可」(英語 unpredictable)、色は目に優しい茶色 (沼の紫・木の不具合の赤と並べて見分ける)。結果のまとめの止まりの欄の頭の行は「止まり n 人 · 沼った場所 n 人 · 予測不可 n 回」(英語 `n stuck · n swamped · n unpredictable`) と 3 つ目に回数を出す (予測不可が 0 回の時は出さない)。欄の外枠と頭の行は他の欄と同じ落ち着いた地 (赤は木の不具合の行 (S-72e (b)) の字だけ。0 人なのに赤い欄で止まりに見えないように)。欄の中の並びは 止まり (木の不具合) → 沼った場所 → 予測不可 の順。数え・押した時の寄り先は ⑧ のまま。作り `TreeRunCard` の tone odd・`TreeGoalStop`・`TreeRunReport`。 — 有効 / オーナー 11-25 / 画面
+-- **S-33g 狙いが前の手で低いティアで付いていた人は予期せぬ狙い MOD で止まる**: 木に「<狙い> 低ティア MOD」の箱は作らない。① 100 人回しで、狙い A を ☑ した手を打った後の品が A の系統を段の足りない形で持つ人のうち、狙い無しの手で低い段の A が先に付いていた人 (同じ系統は 1 つなので以後 A は付かない) は、結果の箱へ行かずにその手の箱で止まる。☑ したその手で A の系統が低い段で初めて付いた人は止めず、外れ MOD と同じ扱いで結果の箱 (外れの箱) へ進む。**A を ☑ した手で付いた低い段は、後の手で前から持っていても止めない** (人ごとに「☑ した手で付いた低い段の狙い」を覚え、その段を持たなくなったら忘れる。作り `tree-low-tier` の lowTierOk)。**低い段の 3 本目の箱** (スイッチ lowTierBranch、オーナー 11-28「要確認てか未設定でだすでしょそれは最終チェックで判明した奴なんだから。理想は予測不可が100人回しででないことだね」): A を ☑ した付け足す / 入れ替える手 (エッセンス / 合金は S-33e ⑧ が受けるので除く) の外れの道 (当たり・狙いが消えた・塞がった以外の結果の箱から下、↩ も辿る) から、A の系統を消せる手を通らずに A を ☑ した付け足す手 (高貴・冒涜・エッセンス、段は問わない。その手自身へ ↩ で戻るのも含む) へ着く時だけ、その手の結果に当たり・外れと並べて低い段の箱を **未設定** で出す。題は箱の見本の品で言い分ける (オーナー 11-28「題も直して…低いティアってわかりづらいから狙い以下でまずそこ表示」): A と同じ MOD の低い段なら「<A> が T<A の段 + 1> 以下で付いた」(英語 <A> added at T<n> or lower)、同じ系統の別の MOD (段は足りていて A を塞ぐ。例: 投射物スキルのレベルを狙うスピアに近接スキルのレベル) なら「<A> と同じ系統の別の MOD が付いた」(英語 Another mod of the <A> group was added)。見分けは外れの式と、段を問わない A の当たりの式 (作り `tree-low-kind` の lowKindOf・`tree-names` の lowHead) (行き先は人が決める。最終チェックの要確認 S-201g でなく未設定の数に入り、決めるまで合格しない)。**この箱は理想手のレーンを組み終える前でもすぐ出す** (S-142p ② の隠す間の例外、同じスイッチ。完成を押した後にレーンに未設定が残っていても隠さず、未設定の数にも入る。作り `tree-ideal-hide` の hiddenRaw、オーナー 11-28「アで開発で確認するわ」)。その手の後に低い段の A を持つ人 (その手で付いた人も、↩ で戻って来て前から持っている人も) は外れの箱でなくこの箱へ行く (回す・見本・精査・配置で同じ。この箱のある手では上の「前の手で付いていた人の止まり」も起きない)。中身だけ見ると外れの人と同じなので、着いた人は中身の比べ (S-64) で外れの箱へ移さずこの箱に留める (未設定ならここで止まる)。消せるかはエンジンで、その手で低い段の A が付いた代表の品 (配置の見本) に道の手を当て、A の系統が消える結果があるか (お告げ込み。光のお告げの消去は冒涜の MOD しか消さないので消せない側)。カオスの輪で消える木には出さない。例: やふやふさんの木 b73 の高貴 (☑ 物理 T4) で物理 T5 が付いた人は外れの箱 b75 へ進み、b86・b98 の冒涜 (☑ 物理 T4) と光のお告げの消去 b94 の輪を打ち止めまで回っていた (自作の 100 人回しで 957 回) → b73 の下に「物理 低い段」の箱が出る。整理 (S-201 ①) のたびに要る箱を足し、要らなくなった箱は人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す。題以外の扱い (鍵 `lt:<modId>`・同じ枠にしない ⑧・スマホの「低ティア」) は ④ の前の低ティアの箱と同じ。作り `tree-low-tier-branch` の lowTierBranchAims・`tree-low-tier` の lowTierBranchOf・`tree-judge-link` の routeOf (留める)・`tree-low-tier-sync` の syncLowTierBranch。止まる人の文は「前の手 (この狙いを ☑ していない手) で狙いの MOD が低いティアで付いていた (以後この狙いは付かない。予期せぬ狙い MOD)」(英語 The target mod was already added at a low tier by an earlier craft that didn't check it …)。当たり・狙いが消えた・塞がったの人、エッセンス / 合金の手 (S-33e ⑧ が受ける)、「いずれかの元素耐性」(S-10h) の狙いは見ない。段の比べは外れの式 (S-22 の isMissMod = エンジンの aimHits、段の番号) と系統 (E-11a) だけ。使った物はその手の分まで数える。② **予期せぬ狙い MOD**: この止まりと、狙い無しの手 (当たりの箱の無い手) で完成形の狙いを段以上で満たす MOD が新しく付き後でその狙いを ☑ した手を通ってから止まった人、前の手でエッセンス / 合金と同じ系統が付いて打てずに止まった人 (S-33e ⑧) をまとめて「予期せぬ狙い MOD」と呼ぶ。止まりの人数・止まった箱の数にはそのまま入れ、結果のまとめの止まりの欄で S-72e の (a) に並べる。③ **やり直し**: 予期せぬ狙い MOD で止まった人は、そこで終わらず最初から挑戦し直す (失敗の箱の作り直しと同じく始まりの品から。乱数は同じ列の続き = 同じ木なら同じ数)。やり直す前に使った費用・使った物はその人に足し、止まった所は (a) の数えに残す。やり直しは 1 人 10 回まで (進むまでやり直す、作り `tree-run-retry` の goalRetryMax)、上限の次の止まりはそのまま止まりで終わる。止まりの人数 (欄の外の数) は最後に止まりで終わった人だけ。④ 古い木の低ティアの箱 (鍵 `lt:<modId>`) は、手を決める・外すたびに人の決め (手・人が付けた ↩・完成 / 失敗) の無い物を消す。決めのある物は誰も来ない箱で残し、題は「<狙い> 低ティア MOD」のまま。カードの A の系統で A に当たらない行は、スイッチ lowTierBranch の間はどの箱でも (低い段の箱も) 次の形 (オーナー 11-28「低いティアはネームドで出さんといけなくね」→「狙いがT3ならT4以下ってまず左は表示して、そのT4のMODを表示。で右側に低ティアMODって白色で」): A と同じ MOD の低い段 = 左に「P<A の段 + 1> 以下」、その段の A の文、右に「低ティア MOD」を全部 1 色の薄い紫 (205,182,245。オーナー 11-28「紫で」、白・灰・金・緑・紫・桃の 6 案から)、乗せると「完成形は <A>。付いたのは <MOD の文>」。同じ系統の別の MOD = MOD の文と段のまま外れのオレンジ、乗せると「同じ系統の別の MOD (完成形の <A> を塞ぐ): <MOD の文>」。切ると「外れ MOD (低ティア)」(英語 Miss (low tier))。作り `tree-row-tags` の lowRow。作り `tree-low-tier` の lowTierStopOf・`tree-low-tier-sync` (古い箱の片付け)・`tree-goal-stop`・`tree-run` の ltAt・`tree-run-retry` の retryable・stopCounts・`TreeGoalStop`。経緯 (低ティアの箱の作り方 ①〜⑨) は記録の紙の「S-33g」。 — 有効 / オーナー 11-16 / 画面
++- **S-33g 狙いが前の手で低いティアで付いていた人は予期せぬ狙い MOD で止まる**: 木に「<狙い> 低ティア MOD」の箱は作らない。① 100 人回しで、狙い A を ☑ した手を打った後の品が A の系統を段の足りない形で持つ人のうち、狙い無しの手で低い段の A が先に付いていた人 (同じ系統は 1 つなので以後 A は付かない) は、結果の箱へ行かずにその手の箱で止まる。☑ したその手で A の系統が低い段で初めて付いた人は止めず、外れ MOD と同じ扱いで結果の箱 (外れの箱) へ進む。**A を ☑ した手で付いた低い段は、後の手で前から持っていても止めない** (人ごとに「☑ した手で付いた低い段の狙い」を覚え、その段を持たなくなったら忘れる。作り `tree-low-tier` の lowTierOk)。**低い段の 3 本目の箱** (スイッチ lowTierBranch、オーナー 11-28「要確認てか未設定でだすでしょそれは最終チェックで判明した奴なんだから。理想は予測不可が100人回しででないことだね」): A を ☑ した付け足す / 入れ替える手 (エッセンス / 合金は S-33e ⑧ が受けるので除く) の外れの道 (当たり・狙いが消えた・塞がった以外の結果の箱から下、↩ も辿る) から、A の系統を消せる手を通らずに A を ☑ した付け足す手 (高貴・冒涜・エッセンス、段は問わない。その手自身へ ↩ で戻るのも含む) へ着く時だけ、その手の結果に当たり・外れと並べる低い段の箱が要る。**この箱は整理で自動に作らない** (未設定を増やさない。オーナー 11-28「んまぁそうなるよね予測不可のままでええかな」「むしろ予測不可は枝を設定するボタンで設定枝が出るとかでええと思うけどな　100人回して1枠くらいやろ」。前は整理のたびに未設定で足し、要望 c607952d の木で未設定が 31 増えて 100 人回しが押せなくなった): 箱が要るのにまだ無い手で A が低い段で初めて付いた人は、外れの箱へ進まずその手で予期せぬ狙い MOD (原因 low、②③ = 予測不可のカードに数え最初からやり直す) で止まる (文「☑ した狙いの MOD が低いティアで付いた (この先は輪になる。予測不可の「枝を設定」で行き先を決められる)」、作り `tree-low-tier-branch` の lowTierUnsetStop)。結果のまとめの低いティアの予測不可のカード (S-33e ⑨) に「枝を設定」(英語 Set branch) を置き、押した時だけその手に低い段の箱を **未設定** で出してその手の箱へ寄る (作り `TreeGoalStop` の setBranch・`tree-low-tier-sync` の addLowTierBranch)。今ある木は前と同じく未設定が増えず回せる。開いた時は保存の決め (鍵 lt:) のある箱だけ戻す (要る箱をいったん足して打ち直し、決めの無かった物は外す、`tree-rebuild`)。題は箱の見本の品で言い分ける (オーナー 11-28「題も直して…低いティアってわかりづらいから狙い以下でまずそこ表示」): A と同じ MOD の低い段なら「<A> が T<A の段 + 1> 以下で付いた」(英語 <A> added at T<n> or lower)、同じ系統の別の MOD (段は足りていて A を塞ぐ。例: 投射物スキルのレベルを狙うスピアに近接スキルのレベル) なら「<A> と同じ系統の別の MOD が付いた」(英語 Another mod of the <A> group was added)。見分けは外れの式と、段を問わない A の当たりの式 (作り `tree-low-kind` の lowKindOf・`tree-names` の lowHead) (行き先は人が決める。最終チェックの要確認 S-201g でなく未設定の数に入り、決めるまで合格しない)。**この箱は理想手のレーンを組み終える前でもすぐ出す** (S-142p ② の隠す間の例外、同じスイッチ。完成を押した後にレーンに未設定が残っていても隠さず、未設定の数にも入る。作り `tree-ideal-hide` の hiddenRaw、オーナー 11-28「アで開発で確認するわ」)。その手の後に低い段の A を持つ人 (その手で付いた人も、↩ で戻って来て前から持っている人も) は外れの箱でなくこの箱へ行く (回す・見本・精査・配置で同じ。この箱のある手では上の「前の手で付いていた人の止まり」も起きない)。中身だけ見ると外れの人と同じなので、着いた人は中身の比べ (S-64) で外れの箱へ移さずこの箱に留める (未設定ならここで止まる)。消せるかはエンジンで、その手で低い段の A が付いた代表の品 (配置の見本) に道の手を当て、A の系統が消える結果があるか (お告げ込み。光のお告げの消去は冒涜の MOD しか消さないので消せない側)。カオスの輪で消える木には出さない。例: やふやふさんの木 b73 の高貴 (☑ 物理 T4) で物理 T5 が付いた人は外れの箱 b75 へ進み、b86・b98 の冒涜 (☑ 物理 T4) と光のお告げの消去 b94 の輪を打ち止めまで回っていた (自作の 100 人回しで 957 回) → b73 で物理 T5 が付いた人は予測不可で止まり、カードの「枝を設定」で b73 の下に「物理 低い段」の箱が出る。整理 (S-201 ①) のたびに要らなくなった箱は人の決め (手・人が付けた ↩・完成 / 失敗) が無ければ消す。題以外の扱い (鍵 `lt:<modId>`・同じ枠にしない ⑧・スマホの「低ティア」) は ④ の前の低ティアの箱と同じ。作り `tree-low-tier-branch` の lowTierBranchAims・`tree-low-tier` の lowTierBranchOf・`tree-judge-link` の routeOf (留める)・`tree-low-tier-sync` の syncLowTierBranch。止まる人の文は「前の手 (この狙いを ☑ していない手) で狙いの MOD が低いティアで付いていた (以後この狙いは付かない。予期せぬ狙い MOD)」(英語 The target mod was already added at a low tier by an earlier craft that didn't check it …)。当たり・狙いが消えた・塞がったの人、エッセンス / 合金の手 (S-33e ⑧ が受ける)、「いずれかの元素耐性」(S-10h) の狙いは見ない。段の比べは外れの式 (S-22 の isMissMod = エンジンの aimHits、段の番号) と系統 (E-11a) だけ。使った物はその手の分まで数える。② **予期せぬ狙い MOD**: この止まりと、狙い無しの手 (当たりの箱の無い手) で完成形の狙いを段以上で満たす MOD が新しく付き後でその狙いを ☑ した手を通ってから止まった人、前の手でエッセンス / 合金と同じ系統が付いて打てずに止まった人 (S-33e ⑧) をまとめて「予期せぬ狙い MOD」と呼ぶ。止まりの人数・止まった箱の数にはそのまま入れ、結果のまとめの止まりの欄で S-72e の (a) に並べる。③ **やり直し**: 予期せぬ狙い MOD で止まった人は、そこで終わらず最初から挑戦し直す (失敗の箱の作り直しと同じく始まりの品から。乱数は同じ列の続き = 同じ木なら同じ数)。やり直す前に使った費用・使った物はその人に足し、止まった所は (a) の数えに残す。やり直しは 1 人 10 回まで (進むまでやり直す、作り `tree-run-retry` の goalRetryMax)、上限の次の止まりはそのまま止まりで終わる。止まりの人数 (欄の外の数) は最後に止まりで終わった人だけ。④ 古い木の低ティアの箱 (鍵 `lt:<modId>`) は、手を決める・外すたびに人の決め (手・人が付けた ↩・完成 / 失敗) の無い物を消す。決めのある物は誰も来ない箱で残し、題は「<狙い> 低ティア MOD」のまま。カードの A の系統で A に当たらない行は、スイッチ lowTierBranch の間はどの箱でも (低い段の箱も) 次の形 (オーナー 11-28「低いティアはネームドで出さんといけなくね」→「狙いがT3ならT4以下ってまず左は表示して、そのT4のMODを表示。で右側に低ティアMODって白色で」): A と同じ MOD の低い段 = 左に「P<A の段 + 1> 以下」、その段の A の文、右に「低ティア MOD」を全部 1 色の薄い紫 (205,182,245。オーナー 11-28「紫で」、白・灰・金・緑・紫・桃の 6 案から)、乗せると「完成形は <A>。付いたのは <MOD の文>」。同じ系統の別の MOD = MOD の文と段のまま外れのオレンジ、乗せると「同じ系統の別の MOD (完成形の <A> を塞ぐ): <MOD の文>」。切ると「外れ MOD (低ティア)」(英語 Miss (low tier))。作り `tree-row-tags` の lowRow。作り `tree-low-tier` の lowTierStopOf・`tree-low-tier-sync` (古い箱の片付け)・`tree-goal-stop`・`tree-run` の ltAt・`tree-run-retry` の retryable・stopCounts・`TreeGoalStop`。経緯 (低ティアの箱の作り方 ①〜⑨) は記録の紙の「S-33g」。 — 有効 / オーナー 11-16 / 画面
+ - **S-33h 冒涜・発現の窓で選んだ MOD は完成形に同じ MOD があっても置き石**: 骨の手の「冒涜で発現 MOD を追加」・後から打つ発現の手の「発現で選ぶ MOD を選ぶ」で選んだ MOD は、完成形に同じ MOD があっても選んだ段のまま別の狙い (置き石の印) として手の窓の ☑ とタグに並ぶ (完成形の狙いの ☑ は上の行のまま、別に付け外しできる)。当たりの箱の札も選んだ段。付いた後、冒涜で付いたその MOD は完成形の狙いに数えない (完成の数え S-05・「狙いが消えた」S-36 に入らない。光のお告げの消去で消えても外れが消えたのまま。② の下では題を替える) で、カードの札は外れ MOD にせず MOD の名前。付いている間は箱の中身もほかの冒涜の外れと別の枠 (S-33 の置き石と同じく畳まない)。完成形に無い MOD の置き石は S-33。普通の手で足す狙い (S-33f) は別 (完成形の MOD を選ぶと完成形の ☑)。② 付いている間は当たりに数える札 (外れにしない): 箱の中身の外れの数に入れず (完成形の狙いとは別の札のまま = 名前の印に入れず #s で分ける)、残したい MOD の窓で選べる。光のお告げの消去などで消えた結果の箱の題と手の窓の「結果の箱」の文は「置き石が消えた」(結果の種類・人の行き先は外れが消えたのまま、題だけ)。作り `tree-veil` の stonesOn・stoneGoneAt・stoneOnlyGoneBy。 — 有効 / オーナー 11-18 / 画面
+ 
+ ### E. フラクチャー
+@@ -296,7 +296,7 @@ simTutorial (ツリーのチュートリアル、`tutorial.md` の持ち物) と
+ - **S-72c 1 人目の挑戦**: 100 人回す時、別にもう 1 人 (1 人目の挑戦) を回す。この人は失敗 (ここで終わり) の箱に着いてもスタートから作り直し、完成するまで続ける。予期せぬ狙い MOD (S-33g ②・S-33e ⑧・低いティア S-33g) で止まった時も同じく最初から作り直す (100 人のやり直しの上限 S-33g ③ は無く、打ち止めまで。作り直しの回数に数える)。木の不具合 (S-72e (b)) で止まった時は「途中で止まった」のまま。打ち切りは 1 人の打ち止め (S-71 の神・手の上限) と同じ。作り直しは作り直しの手と同じ数え (ベースの値段をもう 1 回払う)。100 人の数 (完成の割合・費用・止まり・箱の人数) には入れない。結果のまとめの完成の割合の下に 1 行: 頭はいつも「1 人目の挑戦 (<回した人数> 人とは別、失敗しても最初から作り直す): 」(英語 First run (separate from the <回した人数>, restarts from scratch on failure): )、続けて完成した時は「n 回作り直して完成 · X 神」、打ち止めは「上限まで挑戦したが完成せず (n 回作り直し)」、止まった時は「途中で止まった」。どれも後ろに「1 人の例 (運でぶれる)」(英語 One example run (luck varies))。作り `tree-run` の firstTry (`tree-run-retry` の firstTryRun)・`TreeRunReport`。 — 有効 (オーナー 11-13) / 画面
+ - **S-72d 1 人目の歩きは最初から一番速く**: 100 人回しの 1 人目の再生は、最初から 1 箱 約 2.6ms で進み、長い道は 1 人目の歩き全体を 5 秒までに収めるよう 1 箱の間を縮める (道は最後まで光らせる)。だんだん速くならず、輪の早送り・帯の「▶▶ 早送り」の札は無い。「飛ばす」(1 人目を見ずに残りを回す) はある。画面の描き直しが 1 箱の間に追いつかない時は、時間どおりの所まで箱を飛ばして進む (飛ばした箱も通った足跡に残す)。経緯は記録の紙。作り `use-tree-run` の walk の ms (WALK_FAST_MS・WALK_FAST_TOTAL)・`TreeRunSum`。 — 有効 (オーナー 11-15) / 画面
+ - **S-72e 止まりの欄は「どの箱 → 原因 → 予期せぬか木の不具合か」**: 結果のまとめ (100 人回し) の止まりの欄を 2 つに分ける。(a) **予期せぬ狙い MOD** (S-33g ②。その回は最初から作り直す、S-33g ③) = 止めた手の箱ごとに S-33e ⑧ のカード (予測不可、S-33e ⑨)。原因は「狙い無しの手で狙いの MOD が先に付き、☑ した手で当たりにならず止まった」・「後のエッセンス / 合金と同じ系統の MOD が先に付き、打てずに止まった」・「☑ した狙いの MOD が低いティアで付き、以後この狙いが付かないので止まった」の 3 つ。(b) **ツリーの不具合 (直すと先へ進む)** = 止まりで終わった人のうち (a) で止まった人を除いた数を、止まった箱ごとに S-72h のカード (止まりの短い理由 = 未設定・打てない手・形の合う箱が無い など、S-72 の理由)。理由はその箱で止まった (b) の人を先に見る。押すとその箱へ寄る。沼った場所は S-72。作り `TreeRunReport` (bugStuck)・`TreeGoalStop`・`tree-run-retry` の stopCounts (stuckOdd)。 — 有効 (オーナー 11-16) / 画面
+-- **S-72h 止まり (ツリーの不具合) もカードに・押すとその箱へ・不具合はカードから要望へ**: 結果のまとめの止まりの欄の「ツリーの不具合 (直すと先へ進む)」(S-72e (b)) は、沼った場所 (S-72)・予測不可 (S-33e ⑨) と同じ形の赤いカード (`TreeRunCard` の stop)。止まった箱ごとに 1 枚・多い順に 3 枚まで (残りは「ほか n 人」)。左に大きく「n」とすぐ右に小さく「人」、下に「止まり」。主役「<段> 段目 <手> の後、行く箱が無く止まる」(段と手は止まった人が最後に打った手の箱。中身の違いで止まった時は結果の箱の親)。小さく何が起きたか = 中身の違い (判定と同じ部品 `contentDiff`) を遊びの言葉で「打った後の品が <プレフィックスのエッセンス / 合金で付いた外れが 1 個 (行き先の箱は 0 個)> の形になる人がいる。行き先の <段> 段目「<結果>」の箱はこの形ではなく、同じ形の箱も木に無い」。黄色で直し方 (サイトの不具合 = 「木の作り方では直せないサイトの不具合。『不具合を送る』で送ってください」、未設定 = 「この箱の次の手か ↩ を決めると先へ進む」、ほか = 「この手を替えると先へ進む」)。サイトの不具合 (印 bug、S-72f ②) のカードの下に「不具合を送る」(英語 Send bug): 押した瞬間に窓も文も出さずにその場で送り、ボタンは「送っています…」→「送りました」(押せない) に替わる。中身は何が起きたか (人数・段・手・原因・止まり方の要約) と、要望の窓と同じ部品の画面の状態 (版・URL・端末の番号・画面のまとめ・直前の流れ・JS エラー・作りかけの木・置いた順の記録)。印は kind `bug` + context.from `treeStop` (サーバーはこの印だけ別に数える = Y-43b)。同じ木・同じ箱・同じ止まり方はこのブラウザでは 1 回だけ (送った鍵を端末に覚える。100 人回し直して止まり方が変われば別の鍵で押せる = 許容)。続けて送れるのは 3 回まで、4 回目からは前に送ってから 1 分あける: 待つ間はボタンが「あと n 秒」で数え下げ、押せない (画面でも先に数え、サーバーに断られた時は返ってきた秒 retryAfter を出す)。送れなかった時は「送れなかった・もう一度送る」。カードを押すとその箱へ寄る。寄る先が描かない箱 (↩ だけの箱・札の下に並ぶ止まった所) で開ける畳みにも入っていない時は、描く一番近い親の箱、左の枠へ重ねて描く同じ流れの箱 (S-28h ④) は重ねた先の枠 (＋・札はそこに出る。未設定・要確認の「次へ」も同じ) (開いている畳みは閉じない)。**カードは見出しと直し方の 2 つだけ**: カードは主役「<段> 段目 <手> の後、行く箱が無く止まる」と黄色の「→ 直し方」の 2 つだけにし、間の何が起きたかの文 (中身の違い) は出さない (不具合を送る中身には今どおり入れる。オーナー 11-28「止まる理由も長いし…上のタイトルと→から最後までの2項目でおｋここは」)。スイッチの間だけ、閉じている間は今の本番 (3 つ)。**予測不可のカードにも「不具合を送る」 (スイッチ oddSend)**: 結果のまとめの予測不可のカード (S-33e ⑨、止めた手 × 原因ごと) の下にも、止まりのカードと同じ「不具合を送る」を置く。押した時だけ送り、送る中身はカードの見出し・付いた MOD・回数・原因の種類 (goal / ess / low)、印は止まりと同じ (kind bug・from treeStop、stop.odd に原因の種類)。数え (3 件続けてまで・4 件目から 1 分あける)・同じ木の同じ物は 1 回だけ・札の字は止まりと同じ (オーナー 11-28「Bやな、止まりも不具合報告100人で出るやつと同じ」)。作り `TreeStopCards`・`tree-stop-words`・`tree-bug-send`・`use-bug-send`・`TreeGoalStop`・`use-strip-fold` の shownUp・`tree-run` の why.from / to / diff。 — 有効 (オーナー 11-25) / 画面
++- **S-72h 止まり (ツリーの不具合) もカードに・押すとその箱へ・不具合はカードから要望へ**: 結果のまとめの止まりの欄の「ツリーの不具合 (直すと先へ進む)」(S-72e (b)) は、沼った場所 (S-72)・予測不可 (S-33e ⑨) と同じ形の赤いカード (`TreeRunCard` の stop)。止まった箱ごとに 1 枚・多い順に 3 枚まで (残りは「ほか n 人」)。左に大きく「n」とすぐ右に小さく「人」、下に「止まり」。主役「<段> 段目 <手> の後、行く箱が無く止まる」(段と手は止まった人が最後に打った手の箱。中身の違いで止まった時は結果の箱の親)。小さく何が起きたか = 中身の違い (判定と同じ部品 `contentDiff`) を遊びの言葉で「打った後の品が <プレフィックスのエッセンス / 合金で付いた外れが 1 個 (行き先の箱は 0 個)> の形になる人がいる。行き先の <段> 段目「<結果>」の箱はこの形ではなく、同じ形の箱も木に無い」。黄色で直し方 (サイトの不具合 = 「木の作り方では直せないサイトの不具合。『不具合を送る』で送ってください」、未設定 = 「この箱の次の手か ↩ を決めると先へ進む」、ほか = 「この手を替えると先へ進む」)。サイトの不具合 (印 bug、S-72f ②) のカードの下に「不具合を送る」(英語 Send bug): 押した瞬間に窓も文も出さずにその場で送り、ボタンは「送っています…」→「送りました」(押せない) に替わる。中身は何が起きたか (人数・段・手・原因・止まり方の要約) と、要望の窓と同じ部品の画面の状態 (版・URL・端末の番号・画面のまとめ・直前の流れ・JS エラー・作りかけの木・置いた順の記録)。印は kind `bug` + context.from `treeStop` (サーバーはこの印だけ別に数える = Y-43b)。同じ木・同じ箱・同じ止まり方はこのブラウザでは 1 回だけ (送った鍵を端末に覚える。100 人回し直して止まり方が変われば別の鍵で押せる = 許容)。続けて送れるのは 3 回まで、4 回目からは前に送ってから 1 分あける: 待つ間はボタンが「あと n 秒」で数え下げ、押せない (画面でも先に数え、サーバーに断られた時は返ってきた秒 retryAfter を出す)。送れなかった時は「送れなかった・もう一度送る」。カードを押すとその箱へ寄る。寄る先が描かない箱 (↩ だけの箱・札の下に並ぶ止まった所) で開ける畳みにも入っていない時は、描く一番近い親の箱、左の枠へ重ねて描く同じ流れの箱 (S-28h ④) は重ねた先の枠 (＋・札はそこに出る。未設定・要確認の「次へ」も同じ) (開いている畳みは閉じない)。**カードは見出しと直し方の 2 つだけ**: カードは主役「<段> 段目 <手> の後、行く箱が無く止まる」と黄色の「→ 直し方」の 2 つだけにし、間の何が起きたかの文 (中身の違い) は出さない (不具合を送る中身には今どおり入れる。オーナー 11-28「止まる理由も長いし…上のタイトルと→から最後までの2項目でおｋここは」)。スイッチの間だけ、閉じている間は今の本番 (3 つ)。**予測不可のカードにも「不具合を送る」 (スイッチ oddSend)**: 結果のまとめの予測不可のカード (S-33e ⑨、止めた手 × 原因ごと) の下にも、止まりのカードと同じ「不具合を送る」を置く。押した時だけ送り、送る中身はカードの見出し・付いた MOD・回数・原因の種類 (goal / ess / low)、印は止まりと同じ (kind bug・from treeStop、stop.odd に原因の種類)。数え (3 件続けてまで・4 件目から 1 分あける)・同じ木の同じ物は 1 回だけ・札の字は止まりと同じ (オーナー 11-28「Bやな、止まりも不具合報告100人で出るやつと同じ」)。原因が低いティア (low) のカードで、その手に低い段の箱が要るのにまだ無い時は、「不具合を送る」の左に「枝を設定」を並べる (S-33g ①、スイッチ lowTierBranch)。作り `TreeStopCards`・`tree-stop-words`・`tree-bug-send`・`use-bug-send`・`TreeGoalStop`・`use-strip-fold` の shownUp・`tree-run` の why.from / to / diff。 — 有効 (オーナー 11-25) / 画面
+ - **S-72f 止まりの札の小窓は 1 行**: 箱の下の「止まり n 人」の札に乗せた時・押した時の小窓は 1 行だけにする (長い説明・この人の MOD・来た道は出さない。木は要望と一緒に届くので、訳はそこから読む)。① 人の手で解ける止まり (次の手が決まっていない・打てない・n 回打っても当たらない・戻りがぐるぐる・予期せぬ狙い MOD などの手の側の止まり) = 止まりの 1 行の要約 (STOP) をそのまま。② 人が組んだ木の途中で行き先が無い止まり (この結果の箱が無い・行き先と中身が違い同じ形の箱も無い・戻り先と中身が違う・戻れる箱が無い・分かれ目のどの行にも合わない・行き先の箱が無い) = サイトの不具合として 1 行「n 段目「<結果の名前>」の後の行き先がありません (サイトの不具合)。押すと要望・バグを送れます」。② の札を押すと、その箱へ寄り、ツリーを付けた要望の窓 (`TreeBugReport`) が開く。窓の欄には何が起きたかを先に入れておく (「<回した人数> 人回すと <n> 人が止まった: n 段目「…」の後の行き先がありません (サイトの不具合)。止まり方: <止まりの要約>」)。遊び手は何も書かずにそのまま送れる (書き足しもできる)。作り `tree-run` の stuckWhy の印 bug・`TreeRunLayer`・`TreeBugReport` の reportTreeBug(doc, text)。 — 有効 (オーナー 11-18) / 画面
+ - **S-72g 完成率が低い訳**: 100 人回し・試走の結果のまとめで、完成率の行のすぐ下に「完成率が低い訳」(英語 Why the finish rate is low) の小さい欄を出す。出すのは完成しなかった人がいて、上限 (S-71) に届いた人がいる時だけ。① 何の上限で止まったか: 手の数の上限なら「完成しなかった n 人は、みな 1 人 50,000 手 (上限 S-71 の数) まで打っても完成しなかった (お金は 1 人の使える額の約 x 割しか使っていない)」(止まり・失敗の人やお金の上限の人もいる時は「完成しなかった n 人のうち m 人は、…」)、お金の上限なら「m 人は、1 人の使える額 (X 神) を使い切っても完成しなかった」。手かお金かは回しの本体と同じ判定 (お金が上限を超えた人はお金、ほかは手)。② 上限に届いた人の打った手の一番多い所 (同じ段・同じ手の箱はまとめる、S-72): 「打った手の約 x 割は <段> 段目の<手>で、当たりになるのは約 k 回に 1 回」(k は S-72 の数え方、当たりの子の無い手は後ろを出さない)。押すとその箱へ寄る。③ ほかの止まり・失敗の人は「ほかの n 人は止まり・失敗 (下の欄)」と数だけ。割合は 9.5 割以上は「ほぼ全部」、1 割以上は「約 n 割」、それより下は「約 n%」。打ち止めの言葉や上限の内部名は出さない。作り `tree-run-swamp` の lowWhy (回しの結果 `lowWhy`)・`TreeRunReport`。**完成しなかった訳のカードを完成率の下に (スイッチ checkCard、0.1.827 で本番)**: 完成率の行のすぐ下に、沼るカードと同じ形で 完成率が低い訳 (赤、上限ごとに 1 枚: 左に「n 人 / 完成せず」、主役「1 人 50,000 手まで打っても完成しない」か「1 人の使える額 (X 神) を使い切っても完成しない」、小さくお金の割合、下の行に手の一番多い所と当たりの割合。押すとその箱へ) → 止まり (赤、S-72h) → 沼る (紫、S-72) → 予測不可 (茶、S-33e ⑨) の順に並べ、失敗の箱で終わった人は「ほかの n 人は失敗の箱で終わった」と数だけ。結果のまとめの一番下の止まりの欄 (頭の行「止まり n 人 · 沼った場所 n 人 · 予測不可 n 回」とカード) は出さない。数えと言葉の元は今のまま。作り `TreeRunWhy`。経緯は記録の紙 (history/sim-tree.md の「S-201 ④・S-72g のカードの経緯」)。 — 有効 (オーナー 11-23) / 画面
+ - **S-73 精査 (穴チェック、S-70)**: 決めていない芽・MOD を選んでいない当たり・戻り先と中身が違う (箱どうし、つなぐ時と同じ規則)・完成の箱が無い (完成だけで見る)・固定の外れで枠が足りない (S-45)・触媒の品質が当たりに効かない など。失敗の箱は道の終わり。精査は人を回さない (S-201 ②)。 — 有効 / 見張り
+diff --git a/src/services/simulator/tree/tree-low-tier-branch.ts b/src/services/simulator/tree/tree-low-tier-branch.ts
+index a6047cafe..29006da21 100644
+--- a/src/services/simulator/tree/tree-low-tier-branch.ts
++++ b/src/services/simulator/tree/tree-low-tier-branch.ts
+@@ -8,10 +8,12 @@
+  */
+ import type { PatchData, StageItem } from "../../craft-stage/engine";
+ import { stepOutcomes } from "../../simulator/sim-engine";
+-import { boxAims, type Aim, type TreeBox, type TreeDoc } from "./tree-model";
++import { boxAims, type Aim, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
+ import { sameAim, sameAimMod } from "./tree-hand-core";
+ import { effectOf, engineOmens, PICK_EFFECTS } from "./tree-hands";
+-import { holdsLowTier } from "./tree-low-tier";
++import { holdsLowTier, isLowTierBox, lowTierKey } from "./tree-low-tier";
++import { flag } from "../../../web/release-flags";
++import { tr } from "../../../i18n/lang";
+ import { sampleOf } from "./tree-sample";
+ 
+ /** 箱 b の手の当たりの箱の狙い (☑)。「いずれかの元素耐性」(S-10h) は 1 元素の低い段でほかの元素が塞がらないので見ない */
+@@ -62,3 +64,26 @@ export function lowTierBranchAims(data: PatchData, doc: TreeDoc, bId: string): A
+   }
+   return out;
+ }
++/** lowTierBranchAims を木ごと・箱ごとに覚える (回す間は木が変わらない。画面の木は変えるたびに別の物になる) */
++const NEED = new WeakMap<TreeDoc, Map<string, Aim[]>>();
++export function lowTierNeedOf(data: PatchData, doc: TreeDoc, bId: string): Aim[] {
++  let m = NEED.get(doc);
++  if (!m) NEED.set(doc, (m = new Map()));
++  let v = m.get(bId);
++  if (!v) m.set(bId, (v = lowTierBranchAims(data, doc, bId)));
++  return v;
++}
++/** 箱 b の手の結果に「<A> が低い段で付いた」の箱があるか */
++export const hasLowTierBox = (doc: TreeDoc, b: TreeBox, a: Pick<Aim, "modId">): boolean => b.outs.some((id) => { const c = doc.boxes[id]; return isLowTierBox(c) && c!.junkKey === lowTierKey(a); });
++/**
++ * (スイッチ lowTierBranch、S-33g ①) 3 本目の箱が要る手 (lowTierBranchAims) でその箱がまだ無い時、この手で A が低い段で初めて付いた人は予期せぬ狙い MOD (low) で止める
++ * (外れの道の輪に入らない)。箱は自動で作らず、予測不可のカードの「枝を設定」で出す (11-28 オーナー「予測不可のままでええかな」「むしろ予測不可は枝を設定するボタンで設定枝が出るとかでええと思うけどな　100人回して1枠くらいやろ」)。
++ * 止める時は付いた A の modId と文、無ければ null
++ */
++export function lowTierUnsetStop(data: PatchData, doc: TreeDoc, b: TreeBox, oc: { out: OutKind }, before: StageItem, after: StageItem): { mod: string; why: string } | null {
++  if (!flag("lowTierBranch") || !b.hand || oc.out === "hit" || oc.out === "lost" || oc.out === "blocked") return null;
++  const got = pickedOf(doc, b).filter((a) => holdsLowTier(data, after, a) && !holdsLowTier(data, before, a) && !hasLowTierBox(doc, b, a));
++  if (!got.length) return null;
++  const need = lowTierNeedOf(data, doc, b.id), a = got.find((x) => need.some((y) => lowTierKey(y) === lowTierKey(x)));
++  return a ? { mod: a.modId, why: tr("☑ した狙いの MOD が低いティアで付いた (この先は輪になる。予測不可の「枝を設定」で行き先を決められる)", "The checked target mod was added at a low tier (the path ahead loops; use \"Set branch\" on the unpredictable card to choose where it goes)") } : null;
++}
+diff --git a/src/services/simulator/tree/tree-run.ts b/src/services/simulator/tree/tree-run.ts
+index 28c7be2cf..a3b9b0360 100644
+--- a/src/services/simulator/tree/tree-run.ts
++++ b/src/services/simulator/tree/tree-run.ts
+@@ -23,7 +23,7 @@ import { seenTo } from "./tree-foresee";
+ import { fracKidAims, fracRedoAdd, noMarkFrac, sureFracOn, sureFracRedo, sureFracture, useSureFrac, type FracRedo } from "./tree-sure-frac";
+ import { defaultCapDiv } from "./run-price";
+ import { essStopOf, goalMarks, goalStopMark, type GoalMark } from "./tree-goal-stop";
+-import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { carryEleNos } from "./tree-miss";
++import { lowTierOk, lowTierStopOf } from "./tree-low-tier"; import { lowTierUnsetStop } from "./tree-low-tier-branch"; import { carryEleNos } from "./tree-miss";
+ import { boxStreams, firstTryRun, mergeRetry, retryable, stopCounts, type OddWhat, type RetryPart, type StopWinRow } from "./tree-run-retry";
+ import { OUT_WORDS } from "./tree-out-words";
+ 
+@@ -278,8 +278,9 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge,
+     }
+     marks = goalMarks(data, doc, at, before, r.item, marks); carryEleNos(data, doc, before, r.item); // 「いずれか」の番号は打つ前の品から (S-10h2 ⑥・決め 4)
+     const oc = sb.next ? null : boxOutcomeOf(data, doc, b, before, r.item, aims, aimed);
+-    // ☑ した狙いが低いティアで付いた人は、結果の箱へ行かずにここで止まる = 予期せぬ狙い MOD (S-33g、スイッチ lowTierBox。使った物は数える)
+-    const lt = oc ? lowTierStopOf(data, doc, b, oc, r.item, before, okLow) : null;
++    // ☑ した狙いが低いティアで付いた人は、結果の箱へ行かずにここで止まる = 予期せぬ狙い MOD (S-33g、スイッチ lowTierBox。使った物は数える)。
++    // 3 本目の箱が要るのにまだ無い手で初めて付いた人も同じ止まり (予測不可、スイッチ lowTierBranch = lowTierUnsetStop)
++    const lt = oc ? lowTierStopOf(data, doc, b, oc, r.item, before, okLow) ?? lowTierUnsetStop(data, doc, b, oc, before, r.item) : null;
+     if (lt) { for (const [k, n, rd] of spent) { use(k, n); if (rd) fracRedoAdd(fracRedo, at, o.price(k) * n, 0); } return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ltAt: at, oddWhat: { mod: lt.mod }, why: { reason: lt.why, short: lt.why, item: r.item } }); }
+     okLow = lowTierOk(data, doc, b, before, r.item, okLow);
+     const next = oc ? outBoxOf(data, doc, b, oc, r.item) : null;
+diff --git a/src/views/simulator/tree/TreeGoalStop.vue b/src/views/simulator/tree/TreeGoalStop.vue
+index 69295ca35..ce8ac55c3 100644
+--- a/src/views/simulator/tree/TreeGoalStop.vue
++++ b/src/views/simulator/tree/TreeGoalStop.vue
+@@ -22,6 +22,9 @@ import TreeRunCard from "./TreeRunCard.vue";
+ import { bugKey } from "./tree-bug-send";
+ import { useBugSend } from "./use-bug-send";
+ import { flag } from "../../../web/release-flags";
++import { craftStage as cs } from "../../../state/craft-stage";
++import { hasLowTierBox, lowTierNeedOf } from "../../../services/simulator/tree/tree-low-tier-branch";
++import { addLowTierBranch } from "./tree-low-tier-sync";
+ 
+ const props = defineProps<{ goalStop?: Record<string, number>; essStop?: Record<string, number>; lowStop?: Record<string, number>; /** 止まりの窓 (スイッチ stopWin。古い結果には無い) */ win?: Record<string, StopWinRow> }>();
+ const emit = defineEmits<{ go: [id: string] }>();
+@@ -77,6 +80,22 @@ function oddReport(r: StopWinRow): string {
+   return tr(`予測不可 ${r.n} 回: ${h.step} 段目「${h.name}」${h.text.trimStart()}。${sub ? `${sub}。` : ""}原因の種類: ${r.kind}`, `Unpredictable ×${r.n}: step ${h.step} "${h.name}"${h.text}. ${sub ? `${sub}. ` : ""}Kind: ${r.kind}`);
+ }
+ const sendOdd = (r: StopWinRow): Promise<void> => bs.send(keyOf(r), r.at, () => oddReport(r), r.kind);
++/**
++ * (S-33g ①、スイッチ lowTierBranch) 低いティアの予測不可のカードに「枝を設定」: 押した時だけ、その手に「<A> が T<n> 以下で付いた」の箱 (未設定) を出して寄る。
++ * 箱は整理で自動に作らない (11-28 オーナー「予測不可は枝を設定するボタンで設定枝が出るとかでええと思うけどな」)。要る (lowTierBranchAims) のにまだ無い時だけ出す
++ */
++const LOW_BRANCH = flag("lowTierBranch");
++const lowMods = (r: StopWinRow): string[] => {
++  const data = cs.data.value, d = t.doc.value, b = d.boxes[r.at];
++  if (!LOW_BRANCH || r.kind !== "low" || !data || !b?.hand) return [];
++  return lowTierNeedOf(data, d, r.at).filter((a) => !!r.mods[a.modId] && !hasLowTierBox(d, b, a)).map((a) => a.modId);
++};
++function setBranch(r: StopWinRow): void {
++  const data = cs.data.value, mods = lowMods(r);
++  if (!data || !mods.length) return;
++  t.edit((d) => { addLowTierBranch(data, d, r.at, mods); });
++  emit("go", r.at);
++}
+ </script>
+ 
+ <template>
+@@ -88,8 +107,9 @@ const sendOdd = (r: StopWinRow): Promise<void> => bs.send(keyOf(r), r.at, () =>
+           <template v-if="subOf(r)" #sub>{{ subOf(r) }}</template>
+           <template #more>↻ {{ tr(`そのたび最初から作り直す (1 人 ${goalRetryMax()} 回まで)`, `Each time the run restarts from the start (up to ${goalRetryMax()} per run)`) }}</template>
+         </TreeRunCard>
+-        <div v-if="ODD_SEND" class="mt-0.5 flex justify-end">
+-          <button type="button" data-tree-odd-send :data-sent="sentKeys.has(keyOf(r)) || undefined" class="g-btn sm" :disabled="bs.disabled(keyOf(r))" :title="bs.title(keyOf(r))" @click="sendOdd(r)">{{ bs.label(keyOf(r)) }}</button>
++        <div v-if="ODD_SEND || lowMods(r).length" class="mt-0.5 flex justify-end gap-1">
++          <button v-if="lowMods(r).length" type="button" data-tree-low-branch class="g-btn sm" @click="setBranch(r)">{{ tr("枝を設定", "Set branch") }}</button>
++          <button v-if="ODD_SEND" type="button" data-tree-odd-send :data-sent="sentKeys.has(keyOf(r)) || undefined" class="g-btn sm" :disabled="bs.disabled(keyOf(r))" :title="bs.title(keyOf(r))" @click="sendOdd(r)">{{ bs.label(keyOf(r)) }}</button>
+         </div>
+       </div>
+       <p v-if="restN" class="mt-0.5 text-[10px] text-[#d8bf9c]/75">{{ tr(`ほか ${restN} 回`, `${restN} more`) }}</p>
+diff --git a/src/views/simulator/tree/tree-low-tier-sync.ts b/src/views/simulator/tree/tree-low-tier-sync.ts
+index 917e84a6b..15a5bc822 100644
+--- a/src/views/simulator/tree/tree-low-tier-sync.ts
++++ b/src/views/simulator/tree/tree-low-tier-sync.ts
+@@ -30,15 +30,36 @@ export function syncLowTier(_data: PatchData, d: TreeDoc, at: string | null): vo
+   for (const id of subtree(d, at)) if (d.boxes[id]?.hand) syncOne(d, id);
+ }
+ 
+-/** (スイッチ lowTierBranch) 手のある箱ごとに「<狙い> が低い段で付いた」の箱を要る物は未設定で足し、要らない物は人の決めが無ければ消す。木を変えたら true */
++/**
++ * (スイッチ lowTierBranch) 「<狙い> が低い段で付いた」の箱のうち、要らなくなった物 (lowTierBranchAims に無い) を人の決めが無ければ消す。木を変えたら true。
++ * 箱は整理で自動に足さない (未設定を増やさない)。着いた人は予測不可で止まり、カードの「枝を設定」(addLowTierBranch) で出す (11-28 オーナー「予測不可のままでええかな」)
++ */
+ export function syncLowTierBranch(data: PatchData, d: TreeDoc): boolean {
+   if (!flag("lowTierBranch")) return false;
+   let changed = false;
+   for (const b of Object.values(d.boxes)) {
+-    if (!b.hand) continue;
+-    const keys = new Set(lowTierBranchAims(data, d, b.id).map(lowTierKey));
+-    if (syncOne(d, b.id, keys)) changed = true;
+-    for (const k of keys) if (!b.outs.some((o) => d.boxes[o]?.junkKey === k && isLowTierBox(d.boxes[o]))) { addOut(d, b.id, "blocked", k); changed = true; }
++    if (!b.hand || !b.outs.some((o) => isLowTierBox(d.boxes[o]))) continue;
++    if (syncOne(d, b.id, new Set(lowTierBranchAims(data, d, b.id).map(lowTierKey)))) changed = true;
+   }
+   return changed;
+ }
++/** (スイッチ lowTierBranch) 予測不可のカードの「枝を設定」: 箱 id の手に、要る (lowTierBranchAims) のにまだ無い「<A> が低い段で付いた」の箱を未設定で足す (A = mods、無ければ要る物全部)。足した箱の id */
++export function addLowTierBranch(data: PatchData, d: TreeDoc, id: string, mods?: readonly string[]): string[] {
++  const b = d.boxes[id], added: string[] = [];
++  if (!b?.hand) return added;
++  for (const a of lowTierBranchAims(data, d, id)) if ((!mods || mods.includes(a.modId)) && !b.outs.some((o) => d.boxes[o]?.junkKey === lowTierKey(a) && isLowTierBox(d.boxes[o]))) added.push(addOut(d, id, "blocked", lowTierKey(a)));
++  return added;
++}
++/** (開いた時の組み直し) 保存の決めを打ち直すために要る箱を全部いったん足す (足した id)。打ち直した後は dropUndecidedLowTier で決めの無かった物を外す */
++export function addAllLowTierBranch(data: PatchData, d: TreeDoc): string[] {
++  if (!flag("lowTierBranch")) return [];
++  return Object.values(d.boxes).filter((b) => !!b.hand).flatMap((b) => addLowTierBranch(data, d, b.id));
++}
++/** 足した低い段の箱 ids のうち、人の決め (手・人が付けた ↩・完成 / 失敗) の無い物を消す */
++export function dropUndecidedLowTier(d: TreeDoc, ids: readonly string[]): void {
++  for (const id of ids) {
++    const c = d.boxes[id], p = c?.parent ? d.boxes[c.parent] : undefined;
++    if (!c || c.hand || (c.back && !c.autoBack) || c.done) continue;
++    drop(d, [id]); if (p) p.outs = p.outs.filter((x) => x !== id);
++  }
++}
+diff --git a/src/views/simulator/tree/tree-rebuild.ts b/src/views/simulator/tree/tree-rebuild.ts
+index 78c6092e3..dc50fa84d 100644
+--- a/src/views/simulator/tree/tree-rebuild.ts
++++ b/src/views/simulator/tree/tree-rebuild.ts
+@@ -14,7 +14,7 @@ import { autoTarget, foldToTrunks, graftDecided, holdLift, liftToShallow, offByP
+ import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
+ import { childKeysOf, isRecipeV1, pathKeysOf, premiseOf, toRecipeV1, type RecipeOrphan } from "../../../services/simulator/tree/tree-recipe-v1";
+ import { alignEssenceAims, applyPick, arrivedSteps, kindOf, onlyOf } from "./tree-hand-plan"; import { linkAllSameHi } from "./tree-same-mod-sync";
+-import { syncLowTierBranch } from "./tree-low-tier-sync";
++import { addAllLowTierBranch, dropUndecidedLowTier } from "./tree-low-tier-sync";
+ import { extendAnnul, holdAnnul, trimAnnul } from "./tree-annul-chain";
+ import { junkPath } from "../../../services/simulator/tree/tree-junk-tidy";
+ import { judgeMemo } from "../../../services/simulator/tree/tree-judge";
+@@ -199,8 +199,8 @@ function* rebuildSteps(data: PatchData, src0: TreeDoc, stepped = false): Generat
+   yield* replay(added);
+   if (added.length) { relinkSameHand(data, d); foldToTrunks(d, () => judgeMemo(data, d)); linkLeftovers(data, d); mergeIntoBacked(data, d); }
+   if (added.length) for (const id of Object.keys(d.boxes)) foldMisses(d, id); // ↩ で着く人の結果の箱もハズレへ (S-39)
+-  // 「<狙い> が低い段で付いた」の未設定の箱 (S-33g ①、スイッチ lowTierBranch) も開いた時に足す。保存の決め (鍵 lt:) があれば打ち直す
+-  const ltWas = new Set(Object.keys(d.boxes)); if (syncLowTierBranch(data, d)) yield* replay(Object.keys(d.boxes).filter((id) => !ltWas.has(id)));
++  // 「<狙い> が低い段で付いた」の箱 (S-33g ①、スイッチ lowTierBranch) は保存の決め (鍵 lt:) がある物だけ戻す: 要る箱をいったん足して打ち直し、決めの無かった物は外す (未設定を増やさない)
++  const ltNew = addAllLowTierBranch(data, d); if (ltNew.length) { yield* replay(ltNew); dropUndecidedLowTier(d, ltNew); }
+   // 消去の続き (S-28g): つなぎのそろった木で、同じ枠ができた自動の消去を畳み、空いた消去の結果を続ける (手を決める時と同じ)
+   // 続けた消去で足した箱に保存の決めがあれば打ち直し、打ち直した人の手と同じ枠になった自動の消去はまた畳む (S-28g ②「保存の決めがある箱は自動の手を外してから置く」・
+   // 「後から木に同じ枠の手のある箱ができたら…畳む」)。前は打ち直しの途中は ↩ で止まっていた箱が終わりの見直しで ↩ が外れて消去が続き、足した箱の保存の決めを読まず、
