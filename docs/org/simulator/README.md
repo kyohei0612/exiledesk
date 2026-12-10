@@ -20,9 +20,9 @@
 - 仕組み src/services/simulator/
   - tree/ = 木の形と辿り方 (tree-model.ts = 箱と枝・整列、tree-sample.ts = 箱の見本、tree-run.ts = 100 人回し、tree-check.ts = ルート精査、tree-hands.ts = 打つ手と名前)。
   - sim-engine.ts・sim-engine/ = シミュだけが使う計算。持ち主はジン (owners.txt)、ここは呼ぶだけ。
-  - auto/ = 順番だけ自動 (計算は解析、呼ぶ側 auto-order*.ts はシミュ)。paste/ = 貼り付けの読み。
+  - paste/ = 貼り付けの読み (順番だけ自動の auto/・auto-order*.ts は 11-12 に消えた)。
   - htc/ と src/views/htc-craft/ = アプリの旧計算機専用・凍結。Web から import しない、決まりの直しは Web 側だけ (G-07)。
 - 状態 src/state/simulator/ (木のレシピ tree-recipes)。サーバー server/live/src/sim.ts。
 - チュートリアル・コース: 画面 src/views/tutorial/ (差し込み口 CourseHost.vue)・仕組み src/services/tutorial/・状態 src/state/tutorial/ (判定は course-host.ts 1 か所)・テスト tests/tutorial/。設計図 tutorial.md。
-- 台本: scripts/_tree-*-probe・_sim-formula-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`)、scripts/sim-telemetry.mjs。AI 自動ツリー (設計図の本体には無い、記録は scripts/ai-tree/README.md)。
+- 台本: scripts/_tree-*-probe (回し方は各 .config.ts を `pnpm exec vitest run -c`。_sim-formula-probe は 11-23 に消えた)、scripts/sim-telemetry.mjs。見張りの台本 (持ち主は owner-of で引く。sim-rule-map は監査、ほかは 12-10 の owners.txt の案でシミュへ): scripts/tree-*-guard (drift・reopen・shown)・tree-checks・sim-rule-map・sim-row-table・sim-box-table・check-sim-rows・check-sim-rules・recipe-guards・scripts/sim-watch/。AI 自動ツリー (設計図の本体には無い、記録は scripts/ai-tree/README.md)。
 - 設計の記録 (notes/): 2026-10-22-manual-sim-design.md (ツリーの元の設計)・2026-10-22-tree-memo-window.md・2026-10-22-tree-look-remake.md・2026-10-23-tree-vueflow.md (Vue Flow の見え方)・2026-10-22-sim-own-logic.md (エンジンへ寄せた物の一覧)。いつ何を消したかは git の履歴。
