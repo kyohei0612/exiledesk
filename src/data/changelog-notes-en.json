@@ -1,4 +1,12 @@
 {
+  "0.1.902": [
+    "The site has a new look (Night Forge). The Crafting Stage, base picker, Simulator and Daily replace the image frames with flat panels and lines, with new motion for screen changes and crafting. The Crafting Stage entry now has Articles and Tutorial tiles, and the color switcher changes only the accent color.",
+    "Refreshed the top bar and frame on the Simulator tree screen. The right-hand panel now sits beside the tree instead of overlapping it, and folds behind \"< Final item\" on narrow windows. Toolbar buttons are grouped (the side panel and buttons also apply to Daily challenge trees).",
+    "Simulator: on narrower PC screens, the Final item mods page now places the notes and buttons beside the item card, so the mod list is visible right away.",
+    "Daily: a Beginner tag now shows during Beginner challenges and on their share cards. The challenge bar drops New/Copy and the second mod list button, and the back button reads \"Back to home\". The phone button to play in PC view now works, and the time left no longer overlaps the header buttons.",
+    "Articles: posts can be up to 40,000 characters with up to 20 images, can link to other posts, and new posts show a NEW mark. Articles removed by us appear in your list with the reason. Text such as \"<svg\" in the middle of a sentence no longer blocks posting. Posting rules were updated.",
+    "Desecration-only modifiers are no longer filtered by item level in the Simulator's starting item, the odds table, or when you lower item level. Genesis Tree modifiers are listed only for rings, amulets and belts. Quality can now reach 55% on a Refined Breach Ring."
+  ],
   "0.1.901": [
     "Simulator: adding an Essence or Alloy modifier to the finished item now correctly blocks picks over the limit or from the same modifier family. The window for a later desecration modifier no longer shows roll percentages, and \"remove this step\" also removes the same step from collapsed sibling boxes.",
     "Fixed the tutorial courses for Liquid Emotions and the 5-modifier jewel to use modifiers jewels can roll in 1.0."
