@@ -19,7 +19,7 @@ const emit = defineEmits<{ quality: [n: number, tag?: string]; cap: [n: number];
 
 /** 品質の上限 (手で決めた値 or 足し算)。品質の − / + / 最大はここまで */
 const maxQ = computed(() => qualityCapOf(props.item));
-/** 足し算の上限 (ベース + 品質の最大値の MOD + インフューザー)。プルダウンの「今付けられる最大」 */
+/** 足し算の上限 (ベース + 品質の最大値の MOD、M-52。インフューザーは棚に無い間は足さない)。プルダウンの「今付けられる最大」 */
 const natural = computed(() => qualityFieldMax(props.item));
 // 種類を選んだら、その時点の上限 (MOD・品質の種類で変わる) まで上げる。そこから − / + で手で変えられる (2026-10-13 オーナー)
 /** ベースの品質とは別にカタリストの品質を持つベース (グラスピングメイル)。種類と % を別の欄で */
@@ -85,7 +85,7 @@ const typeW = "w-[7rem] pcv:w-[5.75rem]";
     <button type="button" :class="btn" :disabled="locked || item.quality >= maxQ" :title="tr(`品質 +1% (上限 ${maxQ}%、長押しで続けて)`, `Quality +1% (max ${maxQ}%, hold to repeat)`)" @pointerdown.prevent="hold(1)" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @keydown.enter.prevent="step(1)">+</button>
     <button type="button" :class="wbtnQ" :disabled="locked || item.quality >= maxQ" :title="tr(`品質を上限の ${maxQ}% に`, `Set quality to the max (${maxQ}%)`)" @click="emit('quality', maxQ)">{{ tr("最大", "Max") }}</button>
     <!-- 「上限」は選ぶ欄の中の字に (別の字にすると 1 行に入らず、種類の欄が 2 段目に落ちていた。2026-10-18) -->
-    <select :disabled="locked" :class="[sel, 'tabular-nums']" :value="maxQ" :title="tr(`品質の上限 (今付けられる最大 ${natural}% = ベース + 品質の最大値の MOD + インフューザー。エッセンスを打たずに広げて試すならここで)`, `Max quality (currently ${natural}% = base + max-quality mods + infuser; raise it here to skip the essence)`)" @change="emit('cap', Number(($event.target as HTMLSelectElement).value))">
+    <select :disabled="locked" :class="[sel, 'tabular-nums']" :value="maxQ" :title="tr(`品質の上限 (今付けられる最大 ${natural}% = ベース + 品質の最大値の MOD。エッセンスを打たずに広げて試すならここで)`, `Max quality (currently ${natural}% = base + max-quality mods; raise it here to skip the essence)`)" @change="emit('cap', Number(($event.target as HTMLSelectElement).value))">
       <option v-for="q in caps" :key="q" :value="q">{{ tr(`上限 ${q}%`, `Cap ${q}%`) }}</option>
     </select>
     <span v-if="extraCat" class="ml-1 inline-flex items-center gap-1 whitespace-nowrap">{{ tr("カタリスト", "Catalyst") }}

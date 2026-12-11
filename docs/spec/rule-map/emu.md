@@ -61,7 +61,7 @@
 | M-49 | 印 | src/state/for-share/tier-word.ts:TIER |
 | M-50 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
 | M-51 | 印 | scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:qualityHoldOf・scripts/emu-case-table.mjs:q・src/state/emulator/emu-case-table.ts:HELD_STATES・src/state/emulator/emu-case-table.ts:QUALITY_HOLD ほか 2 |
-| M-52 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
+| M-52 | 印 | src/components/for-share/item/StageQualityBar.vue:natural・src/views/craft-stage/CraftStage.vue:<template> |
 | M-53 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
 | M-54 | 印 | src/views/craft-stage/CraftStage.vue:setQuality・src/views/craft-stage/CraftStage.vue:<template> |
 | M-55 | 印 | src/components/for-share/item/StageItemCard.vue:props・src/views/craft-stage/CraftStage.vue:sanctifySample |

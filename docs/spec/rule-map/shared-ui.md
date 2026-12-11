@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 137 (印 119・口 18・表 0)。印のある行 124・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 137 (印 119・口 18・表 0)。印のある行 125・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -98,7 +98,7 @@
 | U-39 | 印 | scripts/shared-ui-table.mjs:(頭)・src/views/daily/DailyPage.vue:<template>・src/views/simulator/StageRecipesPage.vue:<template>・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/footer-pages-table.ts:FooterAt |
 | U-70 | 印 | src/web/release-flags-list.ts:FLAGS |
 | U-71 | 印 | src/web/release-flags.ts:(頭) |
-| U-72 | 口 | — |
+| U-72 | 口 | src/web/release-flags-list.ts:FLAGS |
 | U-73 | 口 | — |
 | U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/forge-ui.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> ほか 2 |
 | U-40b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
