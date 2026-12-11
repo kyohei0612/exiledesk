@@ -1,0 +1,95 @@
+/* ============================================================
+ * エミュの面の枠と仕切り — 4 つの型の見本 (12-12 デザイン部長、まだ本番に入れない)
+ * オーナー 12-12「いったんシンプルスタイルのままで、枠だけ前のに戻そうか。仕切りが欲しいらしい…1.0のお城みたいなダークな感じの枠がイイ」
+ *   「配置は今と変わらずのシンプル設計に合わせて…単純に枠を付けたい」「枠は1.0でついかされたゲーム内の枠の画像っぽいものつかってほしい」
+ *   「雰囲気ダークな感じ」「後ろ茶色じゃなくて青っぽいグレーでもおｋ　暗い青とか？」
+ * 絵 = ゲームの 1.0 のクライアントの UI の絵 (Art/UIImages1.txt の切り出し、art/ と README.md)。
+ * 並び・大きさ・余白は今のまま: 面の padding・margin・gap・border の太さは変えない。
+ *   枠の絵は面の ::after (はみ出す絵・押さない) に、仕切りは列の間の溝 (gap 12px) の中の ::before に描く。
+ * 使い方: 今の開発版のエミュにこの CSS を差し (url(art/…) は shoot.mjs が data: に替える)、<html data-emu-frame="a|b|c|d">。
+ * 選ばれた型だけを styles/ と public/ へ移し、スイッチの下で入れる。
+ * ============================================================ */
+
+/* 枠を掛ける面 (どの型も同じ) = 上の段・工程・カレンシーの棚 (.g-panel) と MOD 一覧の区画 */
+:root:root:root:root:root:root[data-emu-frame] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  position: relative;
+}
+:root:root:root:root:root:root[data-emu-frame] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  background: none;
+}
+/* プレフィックス | サフィックスの 2 列の間の縦の仕切り (溝 12px の中に置く) */
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div { position: relative; }
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  pointer-events: none;
+}
+
+/* ---------- a: 城の額縁 (InventoryPanel/InventoryAreaFrame — 隅にガーゴイル、黒鉄に金の筋) + 暗い青 ---------- */
+:root:root:root:root:root:root[data-emu-frame="a"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: transparent;
+  background: linear-gradient(180deg, #111a26, #0b111a);
+}
+:root:root:root:root:root:root[data-emu-frame="a"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -15px -4px -3px -4px;
+  border-style: solid;
+  border-width: 23px 28px 7px 28px;
+  border-image: url(art/castle.webp) 46 56 14 56 / 23px 28px 7px 28px stretch;
+}
+/* 仕切り = 同じ額の柱 (12x5_InventoryBorderLeft) */
+:root:root:root:root:root:root[data-emu-frame="a"] main [data-mod-sec] .grid > div + div::before { left: -10px; width: 8px; background: url(art/bar-v.webp) center / 100% 100%; }
+
+/* ---------- b: 鋼の帯 (CraftingWindow/WindowTitlebarThin — 青灰の鋼) + 青灰の面 ---------- */
+:root:root:root:root:root:root[data-emu-frame="b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: #33404d;
+  background: linear-gradient(180deg, #18212b, #10161d);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+/* 上の縁に鋼の帯をかぶせる (帯の高さ 11px、面の上の線の上に乗る) */
+:root:root:root:root:root:root[data-emu-frame="b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -5px -2px auto -2px;
+  height: 11px;
+  background: url(art/steelbar.webp) center / 100% 100%;
+}
+/* 列の見出し (プレフィックス・サフィックス) の下地 = CraftingWindow/ModTypeBG (黒の帯に両端の飾り) */
+:root:root:root:root:root:root[data-emu-frame="b"] main [data-mod-sec] [data-mod-col-head] { background: url(art/modtype.webp) center / 100% 100%; border-color: transparent !important; }
+/* 仕切り = 鋼の細い柱 */
+:root:root:root:root:root:root[data-emu-frame="b"] main [data-mod-sec] .grid > div + div::before { left: -8px; width: 4px; background: linear-gradient(90deg, #0a0e12, #5d6e7d 40%, #2a3540 60%, #0a0e12); }
+
+/* ---------- c: 石の板 (Common/PopUpFrame — 石の面に細い縁、ゲームのそのままの色) ---------- */
+:root:root:root:root:root:root[data-emu-frame="c"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: transparent;
+  background: #12110f;
+  isolation: isolate;
+}
+:root:root:root:root:root:root[data-emu-frame="c"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -2px;
+  z-index: -1;
+  border-style: solid;
+  border-width: 9px;
+  border-image: url(art/stone.webp) 18 fill / 9px stretch;
+}
+/* 仕切り = 区切りの飾り (InGame/Separator を縦に) */
+:root:root:root:root:root:root[data-emu-frame="c"] main [data-mod-sec] .grid > div + div::before { left: -12px; width: 12px; background: url(art/sep-v.webp) center / 100% 100%; }
+
+/* ---------- d: 隅飾りの額 (Common/LoadingScreenBorder の隅 — 青銅の渦の飾り) + 暗い青 ---------- */
+:root:root:root:root:root:root[data-emu-frame="d"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: transparent;
+  background: linear-gradient(180deg, #0f1828, #0a101b);
+}
+:root:root:root:root:root:root[data-emu-frame="d"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -3px;
+  border-style: solid;
+  border-width: 30px;
+  border-image: url(art/corners.webp) 60 / 30px stretch;
+}
+/* 仕切り = 区切りの飾り (InGame/Separator を縦に) */
+:root:root:root:root:root:root[data-emu-frame="d"] main [data-mod-sec] .grid > div + div::before { left: -12px; width: 12px; background: url(art/sep-v.webp) center / 100% 100%; }
