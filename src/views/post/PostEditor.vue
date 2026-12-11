@@ -21,6 +21,7 @@ import PostThumbPick from "./PostThumbPick.vue";
 import PostLinkPick from "./PostLinkPick.vue";
 import ModalShell from "../../components/ui/ModalShell.vue";
 import { flag } from "../../web/release-flags";
+import { PAPER_NARROW } from "../../utils/use-phone";
 import "./post-paper.css";
 
 const props = defineProps<{ id: string | null }>();
@@ -116,7 +117,7 @@ function applyLink(): void {
  */
 function unzoomed(mark: string): { placement: "top" | "left-start" | "top-start"; onUpdate: () => void } {
   return {
-    placement: mark !== "data-post-plus" ? "top" : window.innerWidth < 768 ? "top-start" : "left-start", // スマホは紙面の左に余白が無いので＋は行の上の頭 (P-04)
+    placement: mark !== "data-post-plus" ? "top" : window.innerWidth < PAPER_NARROW ? "top-start" : "left-start", // スマホは紙面の左に余白が無いので＋は行の上の頭 (P-04)
     onUpdate: () => {
       const el = document.querySelector(`[${mark}]`)?.parentElement;
       const z = parseFloat(getComputedStyle(document.documentElement).zoom || "1") || 1;

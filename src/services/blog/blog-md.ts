@@ -134,6 +134,13 @@ function chartSvg(kind: string, title: string, body: string[]): string {
 
 /** 人の記事の読むページの URL (P-28 の記事へのリンク)。サイトの中なので nofollow・別のタブにしない */
 export const UGC_POST_LINK = /^https:\/\/exiledesk\.com\/blog\/u\/[A-Za-z0-9]{1,32}\/$/;
+/**
+ * 人の md に残ってはいけない運営の部品の書き方 (P-37 の markup)。運営の描き方 (blogHtml の ugc でない形) が部品として読む所だけ:
+ * 行の頭の `:::`・行の頭の `<svg`・引用の頭の `[!…]` (日英どちらの名前も)。文の途中の「<svg」は字のまま通す。
+ * 偽の口 (post-fake.ts) が読む。サーバー (server/live/src/post/check.ts) にも同じ形の写しがある (1 か所にするのはサーバー管理人の持ち物の直し)。
+ * 書く画面の書き出し (post-md.ts の safeHead・引用の行) はこれに当たる頭を逃がす
+ */
+export const UGC_MARKUP_LEFT = /^\s*(?::::|<svg[\s>]|>\s*\[![^\]\n]+\])/im;
 /** 人の記事 (ugc) の 1 行: 太字と http / https のリンクだけ (post.md P-20・P-21)。ほかの書き方・HTML の字は全部字のまま */
 function ugcInline(s: string): string {
   // 太字が先 (リンクの先の ** に <strong> が入ったら下の形に合わず字だけになる)

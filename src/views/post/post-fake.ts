@@ -2,8 +2,9 @@
  * post-fake.ts — 偽の口 (post.md ⑥-1 の形、開発の dev サーバーだけ。post-api.ts の POST_FAKE)。
  * 本物の口 (サーバー管理人) ができるまで、書く画面・一覧・確かめの窓をこの端末の中で動かすための固定の応答。
  * 記事は localStorage、画像はこの読み込みの間だけ (blob の URL)。機械の確かめ (P-37) は数の所だけ真似る (悪口の表はサーバーだけ)。
- * 本物と違う所: 数の制限 (P-40・P-41) は保存の 10 秒と 1 日 3 回だけ真似る。本番の作りには入らない (import.meta.env.DEV の外で呼ばれない)
+ * 本物と違う所: 数の制限 (P-40・P-41) は保存の 10 秒と投稿の前の投稿から 60 秒だけ真似る。本番の作りには入らない (import.meta.env.DEV の外で呼ばれない)
  */
+import { UGC_MARKUP_LEFT } from "../../services/blog/blog-md";
 import { nickWidth } from "../daily/daily-api";
 import { linkCount, plainChars } from "./post-md";
 import { isThumbChoice } from "./post-thumb";
@@ -42,7 +43,7 @@ function check(p: Post): string[] {
   if (linkCount(p.md) > 5 || /\]\((?!https?:\/\/|i\/\d)/.test(p.md)) why.push("links");
   const imgs = [...p.md.matchAll(/!\[[^\]]*\]\(i\/(\d+)\)/g)].map((m) => Number(m[1]));
   if (imgs.length > 20 || imgs.some((n) => !p.images.some((i) => i.n === n))) why.push("images");
-  if (/^:::|<svg/im.test(p.md)) why.push("markup");
+  if (UGC_MARKUP_LEFT.test(p.md)) why.push("markup");
   return why;
 }
 
@@ -76,10 +77,10 @@ export async function fakeCall<T>(path: string, b: Record<string, unknown>): Pro
     case "/post/submit": {
       const p = mine(b.id);
       if (!p) return { error: "not-found" };
-      const day = Date.now() - 86_400_000;
-      s.submits = s.submits.filter((t) => t > day);
-      if (s.submits.length >= 3) return { error: "limit", retryAfter: Math.ceil((s.submits[0]! - day) / 1000) };
-      s.submits.push(Date.now());
+      // P-40: 1 人 前の投稿から 60 秒 (submits は最後の 1 つだけ持つ)
+      const last = s.submits[s.submits.length - 1] ?? 0, gap = Date.now() - last;
+      if (gap < 60_000) return { error: "limit", retryAfter: Math.ceil((60_000 - gap) / 1000) };
+      s.submits = [Date.now()];
       const why = check(p);
       p.submittedAt = Date.now();
       // P-34: 通ったらその場で出す (出した記事の直しが落ちた時は出した版のまま)

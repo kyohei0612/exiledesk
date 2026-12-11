@@ -127,7 +127,7 @@
 | U-53d3 | 印 | src/utils/page-size.ts:wNow・src/views/simulator/tree/TreeGoalCard.vue:bh・src/views/simulator/tree/TreeGoalCard.vue:later・src/web/release-flags.ts:RELEASED |
 | U-53d4 | 印 | src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW・src/utils/phone-pc-view.ts:setPcView・src/utils/phone-pc-view.ts:inTree |
 | U-53d5 | 印 | src/utils/phone-pc-view.ts:keepTurn・src/web/WebApp.vue:closeFeedback・src/web/page-prev.ts:(頭)・src/web/page.ts:back |
-| U-53e | 印 | src/components/ui/ModalShell.vue:props・src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/phone-shape.ts:(頭)・src/utils/use-phone.ts:(頭) ほか 4 |
+| U-53e | 印 | src/components/ui/ModalShell.vue:props・src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/phone-shape.ts:(頭)・src/utils/use-phone.ts:(頭) ほか 5 |
 | U-53g | 印 | src/style.css:<style>・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyPast.vue:<style>・src/views/simulator/phone/use-tap-fracture.ts:(頭)・src/views/simulator/tree/TreeEleAnyPick.vue:<template> ほか 1 |
 | U-54 | 印 | src/styles/forge-tabs.css:<style>・src/utils/reuse-template.ts:(頭)・src/views/daily/look.css:<style>・src/views/simulator/tree/SimTreePage.vue:mapOn・src/views/simulator/tree/SimTreePage.vue:<template> |
 | U-54b | 口 | — |

@@ -51,8 +51,10 @@ function inline(nodes: JSONContent[] | undefined): string {
   endSafe(out);
   return out.join("");
 }
-/** 1 行の頭に来ると md の形に読まれる字を逃がす (段落の字が見出し・箇条書き・引用・区切り線に化けない) */
-const safeHead = (s: string): string => s.split("\n").map((l) => l.replace(/^(\s*)(#{1,6}\s|[-*+]\s|\d+\.\s|>|---+\s*$|:::|!\[)/, (_m, sp: string, h: string) => `${sp}${h.replace(/^[#\-*+>:!]/, (c) => ({ "#": "＃", "-": "－", "*": "＊", "+": "＋", ">": "＞", ":": "：", "!": "！" })[c]!).replace(/^(\d+)\./, "$1．")}`)).join("\n");
+/** 1 行の頭に来ると md の形に読まれる字を逃がす (段落の字が見出し・箇条書き・引用・区切り線に化けない。行の頭の `<svg` は P-37 の markup に当たるので逃がす) */
+const safeHead = (s: string): string => s.split("\n").map((l) => l.replace(/^(\s*)(#{1,6}\s|[-*+]\s|\d+\.\s|>|---+\s*$|:::|!\[|<svg)/i, (_m, sp: string, h: string) => `${sp}${h.replace(/^[#\-*+>:!<]/, (c) => ({ "#": "＃", "-": "－", "*": "＊", "+": "＋", ">": "＞", ":": "：", "!": "！", "<": "＜" })[c]!).replace(/^(\d+)\./, "$1．")}`)).join("\n");
+/** 引用の行の頭の `[!` を逃がす (運営の描き方の箱 `> [!…]` に読まれ P-37 の markup に当たるので。`!` を全角にしてリンクの形は残す) */
+const safeQuote = (l: string): string => l.replace(/^(\s*)\[!/, "$1[！");
 
 function listItems(n: JSONContent, mark: (i: number) => string): string {
   const start = Number(n.attrs?.start ?? 1) || 1;
@@ -74,7 +76,7 @@ export function toPostMd(doc: JSONContent): string {
       case "orderedList": blocks.push(listItems(n, (i) => `${i}. `)); break;
       case "blockquote": {
         const ps = (n.content ?? []).filter((c) => c.type === "paragraph").map((c) => inline(c.content)).filter((t) => t.trim());
-        if (ps.length) blocks.push(ps.map((t) => t.split("\n").map((l) => `> ${l}`).join("\n")).join("\n>\n"));
+        if (ps.length) blocks.push(ps.map((t) => t.split("\n").map((l) => `> ${safeQuote(l)}`).join("\n")).join("\n>\n"));
         break;
       }
       case "image": {
