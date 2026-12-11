@@ -1,4 +1,7 @@
 {
+  "0.1.904": [
+    "Fixed the Simulator base picker showing only its title, with the tabs and base list pushed off-screen."
+  ],
   "0.1.903": [
     "Fixed the page shifting down slightly (cutting off the logo) when opening an old recipe in the Simulator.",
     "In the Simulator, clicking the tree name now opens your recipes, with a new Rename button below it. Boxes no longer slide under the A/B/C column headers when moving the tree.",

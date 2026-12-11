@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.1.904",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのベース選びの画面で、タブとベースの一覧が表示されなくなっていたのを直しました。",
+    "en": "Fixed the Simulator base picker showing only its title, with the tabs and base list pushed off-screen."
+   }
+  ]
+ },
+ {
   "v": "0.1.903",
   "date": "2026-12-11",
   "items": [
@@ -830,30 +842,6 @@
     "area": "",
     "text": "デイリーのお題の「段以上で完成」を「そのティア以上で完成」にしました",
     "en": "Daily: the Japanese wording of the elemental resistance challenge now matches the English \"at this tier or better\""
-   }
-  ]
- },
- {
-  "v": "0.1.864",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、エッセンス (合金) が打てない枝の箱の題を「エッセンスと同一ファミリーがついた」に、画面の「同じ枠」を「同じ箱」にしました。戻り先の手の札の高さをそろえ、完成形の窓に「どれか 1 つ付けば当たり」をレシピで組む見本を足しました",
-    "en": "Simulator tree: the title of a branch where an essence (or alloy) can't be used now reads \"A mod of the same family as the Essence was added\", \"same frame\" is now \"same box\", return-hand tags line up at the same height, and the goal window links an example of building an any-one-of-several-mods hit in a recipe"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形で、フラックスは選んだ狙いの耐性だけを変え、後から足した耐性は変えないようにしました。「いずれかの元素耐性」にはフラックスを使えないようにしました",
-    "en": "Simulator goal item: a flux now changes only the resistance target you picked it for, not resistances added later, and fluxes can no longer be used on \"any elemental resistance\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのクラフトボックスに、箱の中身に関係なく投稿できるようにしました",
-    "en": "Daily: you can now post to the craft box regardless of what is already in the box"
    }
   ]
  }
