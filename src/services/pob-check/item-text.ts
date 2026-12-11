@@ -32,7 +32,7 @@
  *   - MOD の行: ゲームの stat_descriptions の日本語と英語の組 (src/i18n/mod-lines-ja-en.json、scripts/build-mod-lines-ja-en.mjs)
  *   - ベース名: items-ja-client.json (逆引き) のうち **PoB の itemBases にある物だけ** (src/data/pob-item-bases.json、
  *     scripts/build-pob-item-bases.mjs。通貨・ジェム・マップが混ざると「ゴールドアミュレット」の中の「ゴールド」= 通貨を拾う)。
- *     日本語が同じベース (神秘の装束 = Arcane Raiment / Mystic Raiment) は アイテムクラス・要求レベル・防御値で絞り、絞れなければ `ambiguous` に候補を出す
+ *     日本語が同じベース (神秘の装束 = Arcane Raiment / Mystic Raiment) は アイテムクラス・要求レベル・防御値で絞り、絞れなければ `ambiguous` に候補を英名の順で出す (先頭で計算)
  *   - ユニーク名: unique-names-ja.json (逆引き)
  *   - 要求 (「必要：レベル 65, 114 知性」/ 装備要求の「レベル: 73」「知性: 100」) は `Requires: Level 65, 114 Int` で渡す
  *     (Item.lua は `^Requires:? Level (%d+)` で要求レベルだけ読む)。ベースの絞り込みにも使う
@@ -242,7 +242,8 @@ const DEFENCE_KEY: Record<string, keyof BaseHints["defence"]> = { アーマー: 
  * 手がかりごとに「残る候補が 1 つ以上なら絞り込む、0 になるなら その手がかりは使わない」(手がかりの読み違いで全滅させない)
  */
 function narrowBases(cands: string[], h: BaseHints): string[] {
-  let cur = cands;
+  // 英名の順に並べる (辞書の並びが変わっても 候補の順と 先頭 = 計算に使うベースが揺れない)
+  let cur = [...cands].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const apply = (keep: (b: PobBase) => boolean): void => {
     const next = cur.filter((n) => keep(POB_BASES[n]!));
     if (next.length) cur = next;
