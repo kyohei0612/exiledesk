@@ -3,7 +3,8 @@
  *
  * 表は client-100-bases.json (scripts/build-client-100-bases.mjs)。今のエミュのベースとの差だけを持つ。
  *   bases[英語名] = 変わった所 (row = 新しいベースの置き場の行・cls・ja・lvl・implicits・implicitStats・grants・limits・stats・req・art・was = 前の英語名)
- *   gone = 1.0 に無い名前 (置き場の行と baseInfo から外す)。noRow = 置き場の行の無いベース (剣・短剣・斧・爪・フレイル。重みと置き場は poe2db の 1.0 を待つ)
+ *   gone = 1.0 に無い名前 (置き場の行と baseInfo から外す)。noRow = 置き場の行の無いベース (斧・爪・フレイル = poe2db が部位を disabled)。
+ *   片手剣・両手剣・ダガー・トラップの行は db-100.json の rows (client-100.ts が足す)
  * 1.0 は英語名が入れ替わる (Falchion → Slaughter Blade など) ので、同じベースはクライアントの Id で見て名前を付け替えてある。
  * 元のデータ (extra-bases.json・stage-bases.json・stage-bases-pob.json・base-art.json) は書き換えない。スイッチが切れていれば何もしない
  */
@@ -67,3 +68,8 @@ export const baseArt100 = (en: string): string | null => on(en)?.art ?? (client1
 export const baseJa100 = (en: string): string | null => on(en)?.ja ?? null;
 /** 1.0 で新しく置き場に入る名前 (新しいベース・名前の替わったベース)。取引所の一覧から外したベース (removed-bases.json) の札を当てない */
 export const isFresh100 = (en: string): boolean => !!on(en)?.row;
+/**
+ * 1.0 で出た部位の新しい行 (片手剣・両手剣・ダガー・トラップ。db-100.json の rows) のベースの名前。client-100.ts が行を足す時に使う。
+ * 斧・爪・フレイルは poe2db が部位を disabled にしているので行が無い (noRow)
+ */
+export const basesOfRow100 = (row: string): string[] => Object.entries(T.bases).filter(([, e]) => e.row === row).map(([en]) => en).sort();

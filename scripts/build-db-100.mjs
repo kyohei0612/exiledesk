@@ -20,6 +20,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { argOf, famKey, modsView, pageOf } from "./_poe2db-common.mjs";
+import { injectNewRows, NEW_ROWS, pruneEssence } from "./_db-100-new-rows.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CACHE = resolve(ROOT, argOf("cache", "data-cache/poe2db-pages-us-2026-12-11"));
@@ -30,6 +31,8 @@ const J = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 const { loadPatchSync } = await bundleEntry("scripts/_audit-poe2db-entry.ts");
 const data = loadPatchSync();
+// 1.0 で出た部位で行の無い物 (片手剣・両手剣・ダガー・トラップ) を、似た部位の行を写して足す (_db-100-new-rows.mjs)
+const NEW = injectNewRows(data);
 
 // クライアント 1.0 の行 (日本語の文と stat): 段の名前・レベル・側・系統で引く
 const CM = J(`${DM}/tables/English/Mods.json`), CS = J(`${DM}/tables/English/Stats.json`), CF = J(`${DM}/tables/English/ModFamily.json`);
@@ -40,7 +43,20 @@ for (const r of CM) {
   if (!r.Id || (r.GenerationType !== 1 && r.GenerationType !== 2)) continue;
   const fams = (r.Families ?? []).map((f) => CF[f]?.Id).filter(Boolean);
   const k = clientKey(r.Name, r.Level, r.GenerationType === 1 ? "prefix" : "suffix", fams);
-  if (!client.has(k)) client.set(k, r);
+  if (!client.has(k)) client.set(k, []);
+  client.get(k).push(r);
+}
+/**
+ * 同じ鍵 (段の名前・レベル・側・系統) の行が複数ある時 (冒涜の of Kurgal・Amanamu's は部位ごとに別の行) は、英語の文の形が poe2db と同じ行、
+ * その中でも値の幅が同じ行を選ぶ (前は鍵の最初の行で、別の部位の文の日本語・stat を拾っていた)
+ */
+function clientOf(name, lvl, side, fams, str) {
+  const cs = client.get(clientKey(name, lvl, side, fams));
+  if (!cs?.length) return undefined;
+  if (cs.length === 1) return cs[0];
+  const tpl = shape(templateOf(str)), vals = JSON.stringify(valuesOf(str));
+  const same = cs.filter((r) => MEN[r.Id]?.text && shape(MEN[r.Id].text) === tpl);
+  return same.find((r) => JSON.stringify((MEN[r.Id].stats ?? []).map((x) => [x.min, x.max])) === vals) ?? same[0] ?? cs[0];
 }
 const statIds = (r) => [1, 2, 3, 4, 5, 6].map((i) => (r[`Stat${i}`] != null ? CS[r[`Stat${i}`]]?.Id : null)).filter(Boolean);
 
@@ -183,7 +199,7 @@ function run(cacheDir) {
           const hashes = (tpl.match(/#/g) ?? []).length;
           // poe2db に説明の無い stat (「minion area of effect +% [3,6]」) と、# の数が段の値の数と合わない文は当てない
           if (m.text && normLines(tpl) !== normLines(m.text) && !mods.get(o.id)?.textSet && !/\[[\d.,-]+\]/.test(tpl) && hashes === t.ranges.length && !ambiguous(e)) {
-            const c = client.get(clientKey(e.Name, Number(e.Level), o.side, e.ModFamilyList));
+            const c = clientOf(e.Name, Number(e.Level), o.side, e.ModFamilyList, e.str);
             const ja = c && MJA[c.Id]?.text && MJA[c.Id].text !== MEN[c.Id]?.text ? jaTemplate(MJA[c.Id].text, valuesOf(e.str)) : null;
             setMod({ ...m, text: tpl, ...(ja ? { textJa: ja } : {}), textSet: true });
             counts.text++;
@@ -204,7 +220,7 @@ function run(cacheDir) {
         for (const e of db) {
           if (done.has(e)) continue;
           const side = sideOf(e.ModGenerationTypeID);
-          const c = client.get(clientKey(e.Name, Number(e.Level), side, e.ModFamilyList));
+          const c = clientOf(e.Name, Number(e.Level), side, e.ModFamilyList, e.str);
           const dw = Number(e.DropChance);
           // 重みが隠し (1) の段は、同じ名前・側・系統でエミュにあって外れる段の重みを引き継ぐ (名前だけ同じ別の MOD からは取らない)
           const carry = Number.isFinite(dw) && dw > 1 ? null : ours.find((x) => !used.has(x) && x.side === side && x.t.name === e.Name && famKey(x.fams) === famKey(e.ModFamilyList) && x.t.weight > 0);
@@ -263,7 +279,8 @@ function run(cacheDir) {
           setMod(next);
         }
       }
-      essencePass(cls, b, mv);
+      const hit = essencePass(cls, b, mv);
+      if (NEW.rows[cls]) counts.newRowEssDrop = (counts.newRowEssDrop ?? 0) + pruneEssence(b, hit, new Set([...(mv.essence ?? []), ...(mv.perfect_essence ?? [])].map((e) => (/href="([^"]+)"/.exec(e.Name)?.[1] ?? String(e.Name)).replace(/_/g, " "))), modOf, setMod);
     }
   }
   /**
@@ -303,7 +320,9 @@ function run(cacheDir) {
         notes.essSide.push(`${hit.id} ${nm}: ${m.type} → ${side}`);
       }
       // 値の無い文 (+3 → +2 のように数が文の中) も文の替わりとして扱う
-      if (normLines(tpl) === normLines(m.text) && !mods.get(hit.id)?.textSet && !(t.ranges.length === 0 && plain(dash(e.str)).replace(/\s+/g, " ") !== m.text.replace(/\s+/g, " "))) {
+      // 新しい部位の行 (種から写した MOD) で値の数が poe2db と違う段 (スピアの「Adds 1 to #」→ 両手剣の「Adds (1—2) to (17—25)」) も文の替わりとして扱う
+      const countDiff = NEW.ids.has(hit.id) && valuesOf(e.str).length !== t.ranges.length;
+      if (!countDiff && normLines(tpl) === normLines(m.text) && !mods.get(hit.id)?.textSet && !(t.ranges.length === 0 && plain(dash(e.str)).replace(/\s+/g, " ") !== m.text.replace(/\s+/g, " "))) {
         const mv2 = mapValues(m.text, t.ranges, e.str);
         if (mv2 && !mv2.same) { nt = { ...t, ranges: mv2.ranges }; counts.essValue = (counts.essValue ?? 0) + 1; }
       } else {
@@ -330,6 +349,7 @@ function run(cacheDir) {
       if (nt !== t || nm2 !== m) setMod({ ...nm2, tiers: nm2.tiers.map((x, i) => (i === hit.i ? nt : x)) });
     }
     for (const id of ids) { const m = modOf(id); for (const t of m?.tiers ?? []) if (/Essence|Alloy/.test(t.name) && !hitNames.has(`${id}|${t.name}`) && (mv.essence ?? []).length) notes.essOnlyEmu.push(`${id} ${t.name}`); }
+    return hitNames;
   }
   for (const gs of Object.values(pools)) for (const [g, x] of Object.entries(gs)) if (!x.add.prefixes.length && !x.add.suffixes.length && !x.remove.length) delete gs[g];
   for (const [cls, gs] of Object.entries(pools)) if (!Object.keys(gs).length) delete pools[cls];
@@ -370,10 +390,43 @@ if (PREV) {
   counts = { ...counts, after: { mods: mods.size, newMods: [...mods.values()].filter((m) => m.db100).length, poolAdd: all.reduce((a, x) => a + x.add.prefixes.length + x.add.suffixes.length, 0), poolRemove: all.reduce((a, x) => a + x.remove.length, 0), droppedTiers: notes.dropped.length } };
 }
 // 重みが未公開 (1) の段はここでは 1 のまま。仮の重みは別の重ね表 weights-100.json (scripts/build-weights-100.mjs) が持つ (オーナー 12-11、更新を小さな差にする)
+/**
+ * 新しい部位の行 (片手剣・両手剣・ダガー・トラップ): 置き場の足し・外しを行に畳んで rows に出す (client-100.ts が行ごと足す)。
+ * 行の置き場にある MOD は直していない物 (種から写したまま) も表に入れる (0.4 のデータには無い MOD なので)
+ */
+const rows = {};
+for (const [cls, row] of Object.entries(NEW.rows)) {
+  const pools2 = { ...row.pools };
+  for (const [g, x] of Object.entries(pools[cls] ?? {})) {
+    const drop = new Set(x.remove), cur2 = pools2[g] ?? { prefixes: [], suffixes: [] };
+    pools2[g] = { prefixes: [...new Set([...cur2.prefixes.filter((id) => !drop.has(id)), ...x.add.prefixes])], suffixes: [...new Set([...cur2.suffixes.filter((id) => !drop.has(id)), ...x.add.suffixes])] };
+  }
+  delete pools[cls];
+  const all = [...Object.entries(pools2).filter(([g]) => g !== "rune").flatMap(([, p]) => [...p.prefixes, ...p.suffixes]), ...Object.values(pools2.rune ?? {}).flatMap((p) => [...p.prefixes, ...p.suffixes])];
+  for (const id of all) if (!mods.has(id)) mods.set(id, data.mods.get(id));
+  rows[cls] = { ...row, pools: pools2 };
+}
+// 新しい行のエッセンスの鍵 (essence:<段>:<id> → エッセンスの名前)。種の鍵を写し、段 (名前) が行の MOD に残っている物だけ (essence-key-table.ts が読む)
+const essenceKeys = {};
+{
+  const src = { ...J(resolve(ROOT, "src/services/htc/essence-keys.json")).keys, ...(J(resolve(ROOT, "src/services/htc/poe2db-pool-fixes.json")).essenceKeys ?? {}), ...(J(resolve(ROOT, "src/services/htc/poe2db-pool-fixes-hand.json")).essenceKeys ?? {}) };
+  for (const [cls, r] of Object.entries(rows)) {
+    const seed = NEW_ROWS[cls].seed;
+    for (const id of [...r.pools.essence.prefixes, ...r.pools.essence.suffixes]) {
+      const m = mods.get(id), sid = `${seed}/${id.slice(cls.length + 1)}`;
+      for (const [k, v] of Object.entries(src)) {
+        const mm = /^essence:([a-z]+):(.+)$/.exec(k);
+        if (mm && mm[2] === sid && (m.tiers.some((t) => t.name === v.en) || m.family === "EssenceAbyss")) essenceKeys[`essence:${mm[1]}:${id}`] = v;
+      }
+    }
+  }
+  counts.newRowEssenceKeys = Object.keys(essenceKeys).length;
+}
+counts.newRows = Object.fromEntries(Object.entries(rows).map(([cls, r]) => [cls, Object.fromEntries(Object.entries(r.pools).filter(([g]) => g !== "rune").map(([g, p]) => [g, p.prefixes.length + p.suffixes.length]))]));
 const outMods = [...mods.values()].map(({ textSet, ...m }) => m);
 writeFileSync(OUT, JSON.stringify({
   source: `poe2db の部位の頁 (${CACHE.replace(/^.*[\\/]data-cache[\\/]/, "data-cache/")})。日本語の文と新しい MOD の stat はクライアント 1.0.0.1。scripts/build-db-100.mjs が作る (手で書かない)`,
-  generated: new Date().toISOString().slice(0, 10), counts, weightSrc, noPage: [...noPage, ...[...data.bases.keys()].filter((c) => /_cannon$/.test(c))], mods: outMods, pools,
+  generated: new Date().toISOString().slice(0, 10), counts, weightSrc, noPage: [...noPage, ...[...data.bases.keys()].filter((c) => /_cannon$/.test(c))], mods: outMods, pools, rows, essenceKeys,
 }) + "\n");
 // 控え (外した段・日本語の無い文・エッセンスの合わない段) は画面の束に入れず紙の側に
 writeFileSync(resolve(ROOT, "docs/org/emulator/notes/2026-12-11-db-100-notes.json"), JSON.stringify({ source: "scripts/build-db-100.mjs の控え (db-100.json と同じ回し)", counts, weightSrc, notes }, null, 1) + "\n");

@@ -6,11 +6,17 @@
  * 新しい武器 (爪・短剣・フレイルなど) がデータに入れば、ここは書き足さずに「武器」になる
  */
 import data from "./item-classes.json";
+import { client100On } from "../htc/client-100-on";
 
 type ItemKind = "weapon" | "armour" | "jewellery" | "quiver" | "jewel" | "flask" | "charm" | "gem";
 interface ClassRow { kind: ItemKind; hands?: number; crafting: string[]; essence: string[]; soulCore: string[]; chanceable: boolean; fracture: boolean; corrupt: boolean; rarity: boolean }
 const CLASSES = (data as unknown as { classes: Record<string, ClassRow> }).classes;
-const ENGINE = (data as unknown as { engine: Record<string, string> }).engine;
+/**
+ * 1.0 で出た部位 (スイッチ client100 の時だけ。置き場の行は db-100.json の rows、E-10)。表 item-classes.json には入れない:
+ * 入れると本番でもデイリーの山・武器の一覧 (ルーン) に入り、置き場の無い部位が出る。読み込み時に決まるスイッチなので、ここで足す
+ */
+const ENGINE_100: Record<string, string> = { OneHand_Swords: "One Hand Sword", TwoHand_Swords: "Two Hand Sword", Daggers: "Dagger", Traps: "TrapTool" };
+const ENGINE: Record<string, string> = { ...(data as unknown as { engine: Record<string, string> }).engine, ...(client100On() ? ENGINE_100 : {}) };
 
 /** エンジンの部位の一覧 (クライアントの部位に結び付いた物) と、まとまりに入る部位 */
 export const ENGINE_CATEGORIES: readonly string[] = Object.keys(ENGINE);

@@ -18,7 +18,7 @@
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
 | E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭)・scripts/data-status.mjs:(頭) ほか 9 |
-| E-10 | 印 | scripts/_weights-guess-100.mjs:NUM・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 13 |
+| E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 14 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
 | E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 17 |

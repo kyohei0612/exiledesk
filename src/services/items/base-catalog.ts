@@ -25,8 +25,8 @@ const EL = (k: string, ja: string): Array<[string, string]> => [[k, ja], ...([["
 export const CATALOG_ROWS: Array<{ ja: string; cls: Array<[string, string]> }> = [
   // 段の中の並びは取引所 (trade2 の「アイテムの種類」) と同じ: 近接 → 遠隔 → 魔法、兜 → 鎧 → 手袋 → 靴、アミュレット → ベルト → 指輪 (2026-10-10 オーナー「順番もあわせるか、基準あんの」)
   // 段の並び: 片手 → 両手 → 防具 → オフハンド → 宝飾品 (2026-10-10 オーナー「両手武器の後は防具、オフハンド、最後宝飾品。防具とオフハンドは同じ列、宝飾品は最後の行」)
-  { ja: "片手武器", cls: [["OneHand_Maces", "片手メイス"], ["Spears", "スピア"], ...EL("Wands", "ワンド"), ["Sceptres", "セプター"]] },
-  { ja: "両手武器", cls: [["TwoHand_Maces", "両手メイス"], ["Quarterstaves", "クォータースタッフ"], ["Talismans", "タリスマン"], ["Bows", "弓"], ["Crossbows", "クロスボウ"], ...EL("Staves", "スタッフ")] },
+  { ja: "片手武器", cls: [["Daggers", "短剣"], ["OneHand_Swords", "片手剣"], ["OneHand_Maces", "片手メイス"], ["Spears", "スピア"], ...EL("Wands", "ワンド"), ["Sceptres", "セプター"]] },
+  { ja: "両手武器", cls: [["TwoHand_Swords", "両手剣"], ["TwoHand_Maces", "両手メイス"], ["Quarterstaves", "クォータースタッフ"], ["Talismans", "タリスマン"], ["Bows", "弓"], ["Crossbows", "クロスボウ"], ["Traps", "トラップ"], ...EL("Staves", "スタッフ")] },
   { ja: "兜", cls: A("Helmets", "兜") },
   { ja: "鎧", cls: A("Body_Armours", "鎧") },
   { ja: "手袋", cls: A("Gloves", "手袋") },
@@ -51,7 +51,8 @@ export const CATALOG_ROW_EN: Record<string, string> = {
   オフハンド: "Off Hand", 宝飾品: "Jewellery", "宝飾品・その他": "Jewellery · Jewels", ジュエル: "Jewels", フラスコ: "Flasks", ジェム: "Skill Gems", 防具: "Armour",
 };
 const CLS_EN: Record<string, string> = {
-  OneHand_Maces: "One Hand Maces", Spears: "Spears", Wands: "Wands", Sceptres: "Sceptres",
+  Daggers: "Daggers", OneHand_Swords: "One Hand Swords", OneHand_Maces: "One Hand Maces", Spears: "Spears", Wands: "Wands", Sceptres: "Sceptres",
+  TwoHand_Swords: "Two Hand Swords", Traps: "Traps",
   TwoHand_Maces: "Two Hand Maces", Quarterstaves: "Quarterstaves", Talismans: "Talismans", Bows: "Bows", Crossbows: "Crossbows", Staves: "Staves",
   Helmets: "Helmets", Body_Armours: "Body Armours", Gloves: "Gloves", Boots: "Boots",
   Quivers: "Quivers", Shields: "Shields", Foci: "Foci", Bucklers: "Bucklers",

@@ -11,6 +11,8 @@
  *   6. スイッチを切った時も 1 の決まりが通る (1.0 の表を足しても 0.4 の形が崩れない)
  *   7. 印の素材 17 品 (marks-db-100.json) の日本語名・部位・種類・絵
  *   8. 重みの重ね表 (weights-100.json) の鍵が db-100.json の未公開の段を引く・ジュエルが入っていない
+ *   9. 1.0 で出た部位の新しい行 (db-100.json の rows = 片手剣・両手剣・ダガー・トラップ) が、スイッチの時だけあり、ベース・ベース選びの札・部位の名前・
+ *      エッセンスの鍵・一般の置き場の全部の段の仮の重み (重ね表) を持つ
  *   node scripts/check-client-100.mjs
  */
 import { execFileSync } from "node:child_process";
@@ -23,6 +25,7 @@ const probe = `
 import { bundleEntry } from ${JSON.stringify("file:///" + resolve(ROOT, "scripts/_bundle-ts.mjs").replace(/\\/g, "/"))};
 process.chdir(${JSON.stringify(ROOT.replace(/\\/g, "/"))});
 const { loadPatchSync, baseCatalog } = await bundleEntry("scripts/_audit-poe2db-entry.ts");
+const { kindOf } = await bundleEntry("src/services/mods/item-classes.ts");
 const d = loadPatchSync();
 const bad = [];
 for (const b of d.bases.values()) for (const g of ["normal", "desecrated", "essence"]) {
@@ -35,7 +38,9 @@ for (const b of d.bases.values()) for (const g of ["normal", "desecrated", "esse
   }
 }
 const rows = {}; for (const b of d.bases.values()) for (const n of b.bases ?? []) rows[n] = b.id;
-console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).length, rows, bad }));
+const catCls = {}; for (const c of baseCatalog(d, false)) catCls[c.cls] = (catCls[c.cls] ?? 0) + 1;
+const kind = {}; for (const c of ["OneHand_Swords", "TwoHand_Swords", "Daggers", "Traps"]) kind[c] = kindOf(c);
+console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).length, rows, bad, catCls, kind }));
 `;
 const run = (on) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: ROOT, env: { ...process.env, CLIENT100: on ? "1" : "" }, encoding: "utf8", windowsHide: true, maxBuffer: 64 << 20 }).trim().split("\n").pop());
 const on = run(true), off = run(false);
@@ -69,6 +74,29 @@ for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 �
     if (!(r.w > 0) || !r.src) fail.push(`重みの重ね表の行に重みか出どころが無い ${k}`);
   }
   if (stale) console.log(`知らせ: 重ね表の ${stale} 段は poe2db が重みを出した (表は使われない。build-weights-100 で作り直すと仮は消える)`);
+}
+// 9. 1.0 で出た部位の新しい行
+{
+  const W = J("src/services/htc/weights-100.json").rows, ENG = J("src/services/mods/item-classes.json").engine;
+  // 部位の名前は item-classes.ts がスイッチの時だけ足す (表 item-classes.json に入ると本番のデイリー・ルーンに出る)
+  const catalog = readFileSync(resolve(ROOT, "src/services/items/base-catalog.ts"), "utf8");
+  const dbMods = new Map(db.mods.map((m) => [m.id, m]));
+  for (const [cls, r] of Object.entries(db.rows ?? {})) {
+    const names = Object.entries(B).filter(([, e]) => e.row === cls).map(([n]) => n);
+    if (!names.length) fail.push(`新しい行にベースが無い ${cls}`);
+    for (const n of names) { if (on.rows[n] !== cls) fail.push(`新しい行のベースが行に入っていない ${n} (${cls})`); if (off.rows[n]) fail.push(`(切った時) 新しい行のベースが出ている ${n}`); }
+    if (!on.catCls[cls]) fail.push(`新しい行のベースがベース選びの札に無い ${cls}`);
+    if (off.catCls[cls]) fail.push(`(切った時) 新しい行がベース選びに出ている ${cls}`);
+    if (on.kind[cls] !== "weapon") fail.push(`新しい行の部位が武器にならない ${cls} (item-classes.ts の ENGINE_100)`);
+    if (off.kind[cls] || ENG[cls]) fail.push(`(切った時) 新しい行の部位が engine にある ${cls} (表 item-classes.json に入れない)`);
+    if (!catalog.includes(`["${cls}", `)) fail.push(`新しい行がベース選びの段 (base-catalog.ts の CATALOG_ROWS) に無い ${cls}`);
+    if (!Object.keys(db.essenceKeys ?? {}).some((k) => k.includes(`:${cls}/`))) fail.push(`新しい行のエッセンスの鍵が無い ${cls}`);
+    for (const id of [...r.pools.normal.prefixes, ...r.pools.normal.suffixes]) {
+      const m = dbMods.get(id);
+      if (!m) { fail.push(`新しい行の MOD が db-100.json に無い ${id}`); continue; }
+      if (!m.rune) for (const t of m.tiers) if (t.weight === 1 && !W[`${id}|${t.ilvl}|${t.name}`]) fail.push(`新しい行の段に仮の重みが無い ${id} ${t.name}`);
+    }
+  }
 }
 // 7. 印の素材 (marks-db-100.json) は日本語名・絵 (前からの base-art か 1.0 の鍵)・部位・印の種類がある
 const BASE_ART = J("src/components/art/base-art.json");

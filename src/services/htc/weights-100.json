@@ -5,8 +5,9 @@
   "A": 0,
   "B": 137,
   "C": 3,
-  "X": 392,
-  "D": 164
+  "S": 498,
+  "X": 436,
+  "D": 192
  },
  "rows": {
   "Amulets/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
@@ -765,6 +766,782 @@
    "w": 500,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
   },
+  "Daggers/DB100_AdditionalShadeLimit_suffix|55|of Nightfall": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_AilmentEffect_suffix|55|of Slow Demise": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_AilmentEffect_suffix|70|of Degeneration": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_MaximumDarkness_suffix|50|of Dusk": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_MaximumDarkness_suffix|75|of the Eclipse": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|1|of the Mongoose": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|11|of the Lynx": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|22|of the Fox": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|33|of the Falcon": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|44|of the Panther": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|55|of the Leopard": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|66|of the Jaguar": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Dexterity|74|of the Phantom": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/GlobalIncreaseMeleeSkillGemLevelWeapon|18|of Dueling": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/GlobalIncreaseMeleeSkillGemLevelWeapon|36|of Conflict": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/GlobalIncreaseMeleeSkillGemLevelWeapon|55|of Battle": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/GlobalIncreaseMeleeSkillGemLevelWeapon|81|of War": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/IncreasedWeaponElementalDamagePercent|16|Infusing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/IncreasedWeaponElementalDamagePercent|33|Empowering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/IncreasedWeaponElementalDamagePercent|4|Catalysing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/IncreasedWeaponElementalDamagePercent|46|Unleashed": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/IncreasedWeaponElementalDamagePercent|60|Overpowering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/IncreasedWeaponElementalDamagePercent|81|Devastating": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/Intelligence|1|of the Pupil": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|11|of the Student": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|22|of the Prodigy": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|33|of the Augur": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|44|of the Philosopher": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|55|of the Sage": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|66|of the Savant": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/Intelligence|74|of the Virtuoso": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|1|of Success": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|11|of Victory": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|22|of Triumph": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|33|of Conquest": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|44|of Vanquishing": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|55|of Valour": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|66|of Glory": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainedFromEnemyDeath|77|of Legend": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainPerTargetLocal|20|of Restoration": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainPerTargetLocal|30|of Regrowth": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainPerTargetLocal|40|of Nourishment": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeGainPerTargetLocal|8|of Rejuvenation": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeLeechLocalPermyriad|21|of the Locust": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeLeechLocalPermyriad|38|of the Remora": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeLeechLocalPermyriad|54|of the Lamprey": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LifeLeechLocalPermyriad|65|of the Vampire": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|13|Reliable": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|18|Focused": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|26|Deliberate": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|36|Consistent": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|48|Steady": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|58|Hunter's": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|67|Ranger's": {
+   "w": 300,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|76|Amazon's": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAccuracyRating|8|Precise": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAttributeRequirements|24|of the Worthy": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAttributeRequirements|32|of the Apt": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAttributeRequirements|40|of the Talented": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAttributeRequirements|52|of the Skilled": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalAttributeRequirements|60|of the Proficient": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalBaseCriticalStrikeChance|1|of Menace": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Daggers/LocalBaseCriticalStrikeChance|20|of Havoc": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Daggers/LocalBaseCriticalStrikeChance|30|of Disaster": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Daggers/LocalBaseCriticalStrikeChance|44|of Calamity": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Daggers/LocalBaseCriticalStrikeChance|59|of Ruin": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Daggers/LocalBaseCriticalStrikeChance|73|of Unmaking": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|1|Frosted": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|16|Icy": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|33|Frigid": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|46|Freezing": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|54|Frozen": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|60|Glaciated": {
+   "w": 480,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|65|Polar": {
+   "w": 320,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|75|Entombing": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|8|Chilled": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalColdDamage|81|Crystalising": {
+   "w": 80,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalCriticalStrikeMultiplier|21|of Anger": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalCriticalStrikeMultiplier|30|of Rage": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalCriticalStrikeMultiplier|44|of Fury": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalCriticalStrikeMultiplier|59|of Ferocity": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalCriticalStrikeMultiplier|73|of Destruction": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalCriticalStrikeMultiplier|8|of Ire": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalFireDamage|1|Heated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|16|Smoking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|33|Burning": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|46|Flaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|54|Scorching": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|60|Incinerating": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|65|Blasting": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|75|Cremating": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|8|Smouldering": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalFireDamage|81|Carbonising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|1|of Skill": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|11|of Ease": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|22|of Mastery": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|30|of Renown": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|37|of Acclaim": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|45|of Fame": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|60|of Infamy": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedAttackSpeed|77|of Celebration": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|14|Journeyman's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|23|Reaver's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|38|Mercenary's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|54|Champion's": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|65|Conqueror's": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|70|Emperor's": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|8|Squire's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|81|Dictator's": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalLightningDamage|1|Humming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|16|Snapping": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|33|Crackling": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|46|Sparking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|54|Arcing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|60|Shocking": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|65|Discharging": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|75|Electrocuting": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|8|Buzzing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightningDamage|81|Vapourising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Daggers/LocalLightRadiusAndAccuracy|15|of Light": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalLightRadiusAndAccuracy|30|of Radiance": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalLightRadiusAndAccuracy|8|of Shining": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|1|Glinting": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|16|Polished": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|33|Honed": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|46|Gleaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|54|Annealed": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|60|Razor-sharp": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|65|Tempered": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|75|Flaring": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamage|8|Burnished": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|1|Heavy": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|16|Wicked": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|33|Vicious": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|46|Bloodthirsty": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|60|Cruel": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|75|Tyrannical": {
+   "w": 50,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|8|Serrated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalPhysicalDamagePercent|82|Merciless": {
+   "w": 25,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalStunDamageIncrease|20|of the Brawler": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalStunDamageIncrease|30|of the Boxer": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalStunDamageIncrease|44|of the Combatant": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalStunDamageIncrease|5|of the Pugilist": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalStunDamageIncrease|58|of the Gladiator": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/LocalStunDamageIncrease|74|of the Champion": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|1|of Absorption": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|12|of Osmosis": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|23|of Infusion": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|34|of Enveloping": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|45|of Consumption": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|56|of Siphoning": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|67|of Devouring": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaGainedFromEnemyDeath|78|of Assimilation": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaLeechLocalPermyriad|21|of the Parched": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaLeechLocalPermyriad|38|of the Arid": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaLeechLocalPermyriad|54|of the Drought": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Daggers/ManaLeechLocalPermyriad|65|of the Desperate": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Spears・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
   "Foci/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
    "w": 1000,
    "src": "仮:X",
@@ -1476,6 +2253,798 @@
   "OneHand_Maces/DB100_WarcriesExertAnAdditionalAttack_suffix|45|of Roaring": {
    "w": 400,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_AdditionalChargeChance_suffix|50|of Frenzy": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_AilmentEffect_suffix|55|of Slow Demise": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_AilmentEffect_suffix|70|of Degeneration": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_ArmourBreak_suffix|55|of Cracking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_ArmourBreak_suffix|70|of Shattering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_GloryGeneration_suffix|45|of the Arena": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_GloryGeneration_suffix|75|of the Champion": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_MaximumRage_suffix|55|of Raging": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_MaximumRage_suffix|75|of Berserking": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|1|of the Mongoose": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|11|of the Lynx": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|22|of the Fox": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|33|of the Falcon": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|44|of the Panther": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|55|of the Leopard": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|66|of the Jaguar": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Dexterity|74|of the Phantom": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/GlobalIncreaseMeleeSkillGemLevel|18|of Dueling": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/GlobalIncreaseMeleeSkillGemLevel|36|of Conflict": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/GlobalIncreaseMeleeSkillGemLevel|55|of Battle": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/GlobalIncreaseMeleeSkillGemLevel|81|of War": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/IncreasedWeaponElementalDamagePercent|16|Infusing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/IncreasedWeaponElementalDamagePercent|33|Empowering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/IncreasedWeaponElementalDamagePercent|4|Catalysing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/IncreasedWeaponElementalDamagePercent|46|Unleashed": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/IncreasedWeaponElementalDamagePercent|60|Overpowering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/IncreasedWeaponElementalDamagePercent|81|Devastating": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|1|of Success": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|11|of Victory": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|22|of Triumph": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|33|of Conquest": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|44|of Vanquishing": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|55|of Valour": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|66|of Glory": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainedFromEnemyDeath|77|of Legend": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainPerTargetLocal|20|of Restoration": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainPerTargetLocal|30|of Regrowth": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainPerTargetLocal|40|of Nourishment": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeGainPerTargetLocal|8|of Rejuvenation": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeLeechLocalPermyriad|21|of the Locust": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeLeechLocalPermyriad|38|of the Remora": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeLeechLocalPermyriad|54|of the Lamprey": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LifeLeechLocalPermyriad|65|of the Vampire": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|13|Reliable": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|18|Focused": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|26|Deliberate": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|36|Consistent": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|48|Steady": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|58|Hunter's": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|67|Ranger's": {
+   "w": 300,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|76|Amazon's": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAccuracyRating|8|Precise": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAttributeRequirements|24|of the Worthy": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAttributeRequirements|32|of the Apt": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAttributeRequirements|40|of the Talented": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAttributeRequirements|52|of the Skilled": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalAttributeRequirements|60|of the Proficient": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalBaseCriticalStrikeChance|1|of Menace": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalBaseCriticalStrikeChance|20|of Havoc": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalBaseCriticalStrikeChance|30|of Disaster": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalBaseCriticalStrikeChance|44|of Calamity": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalBaseCriticalStrikeChance|59|of Ruin": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalBaseCriticalStrikeChance|73|of Unmaking": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|1|Frosted": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|16|Icy": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|33|Frigid": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|46|Freezing": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|54|Frozen": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|60|Glaciated": {
+   "w": 480,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|65|Polar": {
+   "w": 320,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|75|Entombing": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|8|Chilled": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalColdDamage|81|Crystalising": {
+   "w": 80,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalCriticalStrikeMultiplier|21|of Anger": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalCriticalStrikeMultiplier|30|of Rage": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalCriticalStrikeMultiplier|44|of Fury": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalCriticalStrikeMultiplier|59|of Ferocity": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalCriticalStrikeMultiplier|73|of Destruction": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalCriticalStrikeMultiplier|8|of Ire": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalFireDamage|1|Heated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|16|Smoking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|33|Burning": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|46|Flaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|54|Scorching": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|60|Incinerating": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|65|Blasting": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|75|Cremating": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|8|Smouldering": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalFireDamage|81|Carbonising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|1|of Skill": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|11|of Ease": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|22|of Mastery": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|30|of Renown": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|37|of Acclaim": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|45|of Fame": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|60|of Infamy": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedAttackSpeed|77|of Celebration": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|14|Journeyman's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|23|Reaver's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|38|Mercenary's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|54|Champion's": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|65|Conqueror's": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|70|Emperor's": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|8|Squire's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|81|Dictator's": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalLightningDamage|1|Humming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|16|Snapping": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|33|Crackling": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|46|Sparking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|54|Arcing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|60|Shocking": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|65|Discharging": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|75|Electrocuting": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|8|Buzzing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightningDamage|81|Vapourising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/LocalLightRadiusAndAccuracy|15|of Light": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalLightRadiusAndAccuracy|30|of Radiance": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalLightRadiusAndAccuracy|8|of Shining": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|1|Glinting": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|16|Polished": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|33|Honed": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|46|Gleaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|54|Annealed": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|60|Razor-sharp": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|65|Tempered": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|75|Flaring": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamage|8|Burnished": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|1|Heavy": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|16|Wicked": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|33|Vicious": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|46|Bloodthirsty": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|60|Cruel": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|75|Tyrannical": {
+   "w": 50,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|8|Serrated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalPhysicalDamagePercent|82|Merciless": {
+   "w": 25,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalStunDamageIncrease|20|of the Brawler": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalStunDamageIncrease|30|of the Boxer": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalStunDamageIncrease|44|of the Combatant": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalStunDamageIncrease|5|of the Pugilist": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalStunDamageIncrease|58|of the Gladiator": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/LocalStunDamageIncrease|74|of the Champion": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|1|of Absorption": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|12|of Osmosis": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|23|of Infusion": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|34|of Enveloping": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|45|of Consumption": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|56|of Siphoning": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|67|of Devouring": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaGainedFromEnemyDeath|78|of Assimilation": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaLeechLocalPermyriad|21|of the Parched": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaLeechLocalPermyriad|38|of the Arid": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaLeechLocalPermyriad|54|of the Drought": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/ManaLeechLocalPermyriad|65|of the Desperate": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (OneHand_Maces・Spears) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "OneHand_Swords/Strength|1|of the Brute": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|11|of the Wrestler": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|22|of the Bear": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|33|of the Lion": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|44|of the Gorilla": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|55|of the Goliath": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|66|of the Leviathan": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Swords/Strength|74|of the Titan": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
   },
   "Quarterstaves/DB100_AdditionalChargeChance_suffix|50|of Power": {
    "w": 400,
@@ -2381,6 +3950,294 @@
    "w": 400,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
   },
+  "Traps/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_TrapCooldownRecoveryWeapon_suffix|42|of Tinkering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_TrapCooldownRecoveryWeapon_suffix|66|of Recycling": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_TrapCooldownRecoveryWeapon_suffix|80|of Improvisation": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_TrapGlobalLimit_suffix|50|of Preparation": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/DB100_TrapGlobalLimit_suffix|70|of Scheming": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Dexterity|1|of the Mongoose": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|11|of the Lynx": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|22|of the Fox": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|33|of the Falcon": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|44|of the Panther": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|55|of the Leopard": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|66|of the Jaguar": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/Dexterity|74|of the Phantom": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/GlobalIncreaseMeleeSkillGemLevelWeapon|18|of Dueling": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Traps/GlobalIncreaseMeleeSkillGemLevelWeapon|36|of Conflict": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Traps/GlobalIncreaseMeleeSkillGemLevelWeapon|55|of Battle": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Traps/GlobalIncreaseMeleeSkillGemLevelWeapon|81|of War": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "Traps/Intelligence|1|of the Pupil": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|11|of the Student": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|22|of the Prodigy": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|33|of the Augur": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|44|of the Philosopher": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|55|of the Sage": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|66|of the Savant": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/Intelligence|74|of the Virtuoso": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalColdDamage|1|Frosted": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|16|Icy": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|33|Frigid": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|46|Freezing": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|54|Frozen": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|60|Glaciated": {
+   "w": 480,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|65|Polar": {
+   "w": 320,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|75|Entombing": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|8|Chilled": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalColdDamage|81|Crystalising": {
+   "w": 80,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalFireDamage|1|Heated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|16|Smoking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|33|Burning": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|46|Flaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|54|Scorching": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|60|Incinerating": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|65|Blasting": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|75|Cremating": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|8|Smouldering": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalFireDamage|81|Carbonising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalLightningDamage|1|Humming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|16|Snapping": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|33|Crackling": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|46|Sparking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|54|Arcing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|60|Shocking": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|65|Discharging": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|75|Electrocuting": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|8|Buzzing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightningDamage|81|Vapourising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
   "TwoHand_Maces/DB100_AdditionalChargeChance_suffix|50|of Endurance": {
    "w": 400,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
@@ -2460,6 +4317,802 @@
   "TwoHand_Maces/DB100_WarcriesExertAnAdditionalAttack_suffix|45|of Roaring": {
    "w": 400,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_AdditionalChargeChance_suffix|50|of Frenzy": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_AilmentEffect_suffix|55|of Slow Demise": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_AilmentEffect_suffix|70|of Degeneration": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_ArmourBreak_suffix|55|of Cracking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_ArmourBreak_suffix|70|of Shattering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_GloryGeneration_suffix|45|of the Arena": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_GloryGeneration_suffix|75|of the Champion": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_MaximumRage_suffix|55|of Raging": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_MaximumRage_suffix|75|of Berserking": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|1|of the Mongoose": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|11|of the Lynx": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|22|of the Fox": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|33|of the Falcon": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|44|of the Panther": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|55|of the Leopard": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|66|of the Jaguar": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Dexterity|74|of the Phantom": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/GlobalIncreaseMeleeSkillGemLevel|18|of Dueling": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/GlobalIncreaseMeleeSkillGemLevel|36|of Conflict": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/GlobalIncreaseMeleeSkillGemLevel|55|of Battle": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/GlobalIncreaseMeleeSkillGemLevel|81|of War": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/IncreasedWeaponElementalDamagePercent|16|Infusing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/IncreasedWeaponElementalDamagePercent|33|Empowering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/IncreasedWeaponElementalDamagePercent|4|Catalysing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/IncreasedWeaponElementalDamagePercent|46|Unleashed": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/IncreasedWeaponElementalDamagePercent|60|Overpowering": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/IncreasedWeaponElementalDamagePercent|81|Devastating": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|1|of Success": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|11|of Victory": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|22|of Triumph": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|33|of Conquest": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|44|of Vanquishing": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|55|of Valour": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|66|of Glory": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainedFromEnemyDeath|77|of Legend": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainPerTargetLocal|20|of Restoration": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainPerTargetLocal|30|of Regrowth": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainPerTargetLocal|40|of Nourishment": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeGainPerTargetLocal|8|of Rejuvenation": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeLeechLocalPermyriad|21|of the Locust": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeLeechLocalPermyriad|38|of the Remora": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeLeechLocalPermyriad|54|of the Lamprey": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LifeLeechLocalPermyriad|65|of the Vampire": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|13|Reliable": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|18|Focused": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|26|Deliberate": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|36|Consistent": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|48|Steady": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|58|Hunter's": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|67|Ranger's": {
+   "w": 300,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|76|Amazon's": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAccuracyRating|8|Precise": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAttributeRequirements|24|of the Worthy": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAttributeRequirements|32|of the Apt": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAttributeRequirements|40|of the Talented": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAttributeRequirements|52|of the Skilled": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalAttributeRequirements|60|of the Proficient": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalBaseCriticalStrikeChance|1|of Menace": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalBaseCriticalStrikeChance|20|of Havoc": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalBaseCriticalStrikeChance|30|of Disaster": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalBaseCriticalStrikeChance|44|of Calamity": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalBaseCriticalStrikeChance|59|of Ruin": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalBaseCriticalStrikeChance|73|of Unmaking": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ系統 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|1|Frosted": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|16|Icy": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|33|Frigid": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|46|Freezing": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|54|Frozen": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|60|Glaciated": {
+   "w": 480,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|65|Polar": {
+   "w": 320,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|75|Entombing": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|8|Chilled": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalColdDamage|81|Crystalising": {
+   "w": 80,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalCriticalStrikeMultiplier|21|of Anger": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalCriticalStrikeMultiplier|30|of Rage": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalCriticalStrikeMultiplier|44|of Fury": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalCriticalStrikeMultiplier|59|of Ferocity": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalCriticalStrikeMultiplier|73|of Destruction": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalCriticalStrikeMultiplier|8|of Ire": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalFireDamage|1|Heated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|16|Smoking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|33|Burning": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|46|Flaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|54|Scorching": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|60|Incinerating": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|65|Blasting": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|75|Cremating": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|8|Smouldering": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalFireDamage|81|Carbonising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|1|of Skill": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|11|of Ease": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|22|of Mastery": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|30|of Renown": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|37|of Acclaim": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|45|of Fame": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|60|of Infamy": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedAttackSpeed|77|of Celebration": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|14|Journeyman's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|23|Reaver's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|38|Mercenary's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|54|Champion's": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|65|Conqueror's": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|70|Emperor's": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|8|Squire's": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|81|Dictator's": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalLightningDamage|1|Humming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|16|Snapping": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|33|Crackling": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|46|Sparking": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|54|Arcing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|60|Shocking": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|65|Discharging": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|75|Electrocuting": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|8|Buzzing": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightningDamage|81|Vapourising": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/LocalLightRadiusAndAccuracy|15|of Light": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalLightRadiusAndAccuracy|30|of Radiance": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalLightRadiusAndAccuracy|8|of Shining": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|1|Glinting": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|16|Polished": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|33|Honed": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|46|Gleaming": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|54|Annealed": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|60|Razor-sharp": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|65|Tempered": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|75|Flaring": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamage|8|Burnished": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|1|Heavy": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|16|Wicked": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|33|Vicious": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|46|Bloodthirsty": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|60|Cruel": {
+   "w": 100,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|75|Tyrannical": {
+   "w": 50,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|8|Serrated": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalPhysicalDamagePercent|82|Merciless": {
+   "w": 25,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalStunDamageIncrease|20|of the Brawler": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalStunDamageIncrease|30|of the Boxer": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalStunDamageIncrease|44|of the Combatant": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalStunDamageIncrease|5|of the Pugilist": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalStunDamageIncrease|58|of the Gladiator": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/LocalStunDamageIncrease|74|of the Champion": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|1|of Absorption": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|12|of Osmosis": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|23|of Infusion": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|34|of Enveloping": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|45|of Consumption": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|56|of Siphoning": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|67|of Devouring": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaGainedFromEnemyDeath|78|of Assimilation": {
+   "w": 750,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaLeechLocalPermyriad|21|of the Parched": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaLeechLocalPermyriad|38|of the Arid": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaLeechLocalPermyriad|54|of the Drought": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/ManaLeechLocalPermyriad|65|of the Desperate": {
+   "w": 1000,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (TwoHand_Maces・Quarterstaves) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "TwoHand_Swords/Strength|1|of the Brute": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|11|of the Wrestler": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|22|of the Bear": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|33|of the Lion": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|44|of the Gorilla": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|55|of the Goliath": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|66|of the Leviathan": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Swords/Strength|74|of the Titan": {
+   "w": 600,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
   },
   "Wands_chaos/DB100_CurseEffectiveness_suffix|45|of Affliction": {
    "w": 500,

@@ -9,8 +9,9 @@
  * 合わない段 (前の 1.0 の直し pools-100.ts と重なる段など) は飛ばす。patch.ts の applyExtras の最後で当てる。
  * スイッチ client100 (release-flags) が入っている時だけ。テストは環境変数 CLIENT100=1 の時だけ (golden を 0.4 の値のままにする)
  */
-import type { Mod, PatchData } from "../../vendor/poe2htc/engine/types";
+import type { ItemBase, Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 import { client100On } from "./client-100-on";
+import { basesOfRow100 } from "./client-100-bases";
 import table from "./client-100.json";
 import dbJson from "./db-100.json";
 import weightsJson from "./weights-100.json";
@@ -27,7 +28,7 @@ export const client100Stats = { hit: 0, miss: 0 };
 
 /** poe2db の 1.0 の表 (db-100.json、scripts/build-db-100.mjs)。値・段・置き場・重み・文の正 (オーナー 12-11「dbに全て形合わせてくれ」) */
 type Pool = { prefixes: readonly string[]; suffixes: readonly string[] };
-const DB = dbJson as unknown as { noPage?: string[]; mods: Mod[]; pools: Record<string, Record<string, { add: { prefixes: string[]; suffixes: string[] }; remove: string[] }>> };
+const DB = dbJson as unknown as { noPage?: string[]; rows?: Record<string, ItemBase>; mods: Mod[]; pools: Record<string, Record<string, { add: { prefixes: string[]; suffixes: string[] }; remove: string[] }>> };
 
 /**
  * 重みが未公開 (poe2db の 1) の段に、重ね表 weights-100.json の重み (0.4 から推した仮・後で測った数) を当てる (E-10 の client100 の行)。
@@ -51,6 +52,8 @@ export function applyClient100(data: PatchData): PatchData {
   const noPage = new Set(DB.noPage ?? []);
   for (const [id, m] of clientValues100({ ...data, mods })) if (noPage.has(id.split("/")[0])) mods.set(id, m);
   const bases = new Map(data.bases);
+  // 1.0 で出た部位で行の無い物 (片手剣・両手剣・ダガー・トラップ、db-100.json の rows)。ベースの名前は client-100-bases.json の row
+  for (const [cls, r] of Object.entries(DB.rows ?? {})) if (!bases.has(cls)) bases.set(cls, { ...r, bases: basesOfRow100(cls) });
   const edit = (p: Pool | undefined, x: { add: { prefixes: string[]; suffixes: string[] }; remove: string[] }): Pool => {
     const drop = new Set(x.remove);
     const cur = p ?? { prefixes: [], suffixes: [] };

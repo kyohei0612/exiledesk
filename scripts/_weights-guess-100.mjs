@@ -8,10 +8,14 @@
  *   A 同じ MOD の公開の段 (同じ 1.0 の MOD の中で、重みが 1 でない段)
  *   B 0.4 の同じ文の MOD (同じ部位の 0.4 の一般の置き場。側は問わない = スペルスキルのレベルのようにサフィックスからプレフィックスに移った物も前の MOD)
  *   C 0.4 の同じ系統の MOD (同じ部位・同じ側。文の言い回しが替わった物 = 着火の確率 → Flammability など)
+ *   S 似た部位の 0.4 の同じ文 / 同じ系統の MOD (1.0 で出た部位 = 片手剣・両手剣・ダガー・トラップだけ。似た部位は _db-100-new-rows.mjs の like。取り方は X と同じ)
  *   X ほかの部位の 0.4 の同じ文 / 同じ系統の MOD (側が同じ物。MOD ごとに一番近い段の重みを取り、その中央値)
- *   D 部位の並み (1.0 の同じ部位・同じ側の公開の段のうち、MOD レベルが ±10 以内の段の重みの中央値。無ければ部位・側の全部の中央値)
+ *   D 部位の並み (1.0 の同じ部位・同じ側の公開の段のうち、MOD レベルが ±10 以内の段の重みの中央値。無ければ部位・側の全部の中央値。
+ *     1.0 で出た部位は公開の段が無いので似た部位の段で)
  * 1 つの MOD の中で段の重みが段を上がるほど増えないように (公開の重みの形 = 上の段ほど少ない) は見ない。推した値そのままを使い、2 人目の読みで隣と比べる
  */
+import { NEW_ROWS } from "./_db-100-new-rows.mjs";
+
 const NUM = /[+-]?\(?\d+(?:\.\d+)?(?:[—–-]\d+(?:\.\d+)?)?\)?/g;
 const shape = (t) => String(t ?? "").replace(NUM, "#").replace(/\s+/g, " ").trim();
 const famKeyOf = (m) => [...(m.families ?? [m.family])].filter(Boolean).sort().join("+");
@@ -27,7 +31,7 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.lengt
  * 返す: { count, byMethod: { A, B, C, X, D }, families: [{ cls, side, fam, text, method, from, n }] }
  */
 export function guessWeights(mods, data) {
-  const out = { count: 0, byMethod: { A: 0, B: 0, C: 0, X: 0, D: 0 }, families: [] };
+  const out = { count: 0, byMethod: { A: 0, B: 0, C: 0, S: 0, X: 0, D: 0 }, families: [] };
   const modOf = (id) => mods.get(id) ?? data.mods.get(id);
   // 0.4 の部位ごとの一般の置き場の MOD
   const old = new Map();
@@ -69,6 +73,8 @@ export function guessWeights(mods, data) {
     const oldMods = (old.get(cls) ?? old.get(cls.replace(/_(fire|cold|lightning|chaos|physical)$/, "")) ?? []).filter((x) => x.m.id !== id);
     const sameText = oldMods.filter((x) => shape(x.m.text) === shape(m.text));
     const sameFam = oldMods.filter((x) => x.side === side && famKeyOf(x.m) === fam);
+    const like = NEW_ROWS[cls]?.like ?? [];
+    const likeMods = like.flatMap((c) => old.get(c) ?? []);
     let method = null, from = "";
     const tiers = m.tiers.map((t) => {
       if (t.weight !== 1) return t;
@@ -89,6 +95,12 @@ export function guessWeights(mods, data) {
         }
       }
       if (w == null) { const c = nearest(sameFam.flatMap((x) => x.m.tiers), t.ilvl); if (c) { w = c.weight; how = "C"; from = `0.4 の ${sameFam[0].m.id}`; } }
+      if (w == null && likeMods.length) {
+        const lt = likeMods.filter((x) => x.side === side && shape(x.m.text) === shape(m.text)), lf = likeMods.filter((x) => x.side === side && famKeyOf(x.m) === fam);
+        const pick = lt.length ? lt : lf;
+        const x = pick.length ? across(pick.map((y) => y.m), t.ilvl) : null;
+        if (x != null) { w = x; how = "S"; from = `似た部位 (${like.join("・")}) の 0.4 の${lt.length ? "同じ文" : "同じ系統"} ${pick.length} MOD の中央値`; }
+      }
       if (w == null) {
         const xs = [...(byText.get(`${side}|${shape(m.text)}`)?.values() ?? [])], xf = [...(byFam.get(`${side}|${fam}`)?.values() ?? [])];
         const x = xs.length ? across(xs, t.ilvl) : xf.length ? across(xf, t.ilvl) : null;
@@ -96,7 +108,8 @@ export function guessWeights(mods, data) {
       }
       if (w == null) {
         // 並みは属性の変種 (Wands_fire など) を外した元の部位で取る (変種の間で同じ値に、2 人目の読み)
-        const all = pubOf(base, side);
+        let all = pubOf(base, side);
+        if (!all.length && like.length) all = like.flatMap((c) => pubOf(c, side));
         const near10 = all.filter((x) => Math.abs(x.ilvl - t.ilvl) <= 10).map((x) => x.weight);
         w = median(near10.length ? near10 : all.map((x) => x.weight));
         how = "D"; from = `${base} の${side === "prefix" ? "プレフィックス" : "サフィックス"}の並み`;

@@ -39,7 +39,7 @@ for (const [n, v] of Object.entries(J(resolve(ROOT, "src/services/craft-stage/st
 const reqs = J(resolve(ROOT, "src/services/craft-stage/stage-bases-pob.json")).reqs;
 const artMap = J(resolve(ROOT, "src/components/art/base-art.json"));
 
-const EQUIP = /^(Ring|Amulet|Belt|Helmet|Gloves|Boots|Body Armour|Shield|TowerShield|Targe|CrestShield|Buckler|Focus|Quiver|Claw|Dagger|Wand|One Hand Sword|One Hand Axe|One Hand Mace|Sceptre|Spear|Flail|Bow|Staff|Two Hand Sword|Two Hand Axe|Two Hand Mace|Warstaff|Crossbow|Talisman)$/;
+const EQUIP = /^(Ring|Amulet|Belt|Helmet|Gloves|Boots|Body Armour|Shield|TowerShield|Targe|CrestShield|Buckler|Focus|Quiver|Claw|Dagger|Wand|One Hand Sword|One Hand Axe|One Hand Mace|Sceptre|Spear|Flail|Bow|Staff|Two Hand Sword|Two Hand Axe|Two Hand Mace|Warstaff|Crossbow|Talisman|TrapTool)$/;
 /** stage-bases の cls (前のクライアントの ItemClasses の Id)。1.0 で盾が 3 つに分かれた (エミュの置き場の行は前から能力値で分かれている = 塔 str・タージ str_dex・紋章 str_int) */
 const STAGE_CLS = { TowerShield: "Shield", Targe: "Shield", CrestShield: "Shield" };
 const RUNE = /^(Runeforged|Runemastered|Runefather's) /;
@@ -104,6 +104,8 @@ const pick = new Map(), skipped = [];
 const clsWithRow = new Set(nb.filter((b) => rowOf.has(oById.get(b.Id))).map(clsOf)); // 置き場の行のある部位 (剣・短剣などは無い = noRow へ)
 nb.forEach((b, i) => {
   if (!b.Name || !EQUIP.test(clsOf(b) ?? "") || /\[DNT|\[UNUSED/i.test(b.Name) || RUNE.test(b.Name)) return;
+  // 開発用の剣 (Keyblade = TwoHandSwordDev) とスキルで呼び出す剣 (Energy Blade = StormBlade、ドロップしない・クラフトしない) は入れない
+  if (/\/(TwoHandSwordDev|StormBlade(One|Two)Hand)$/.test(b.Id)) return;
   const was = oById.get(b.Id);
   if (was && was === b.Name && !rowOf.has(was) && clsWithRow.has(clsOf(b))) { skipped.push(b.Name); return; }
   const cur = pick.get(b.Name);
@@ -129,6 +131,12 @@ const sibRow = (b, i) => {
   return all.size ? top(all) : null;
 };
 const sibCls = (row) => Object.entries(info).find(([n]) => rowOf.get(n) === row)?.[1].cls;
+/**
+ * 1.0 で出た部位で、エミュに置き場の行がまだ無い物 (片手剣・両手剣・ダガー・トラップ、パッチノート 1.0 の [36][37][70][71]・poe2db 1.0 に部位の頁)。
+ * 行は db-100.json の rows (scripts/build-db-100.mjs が poe2db の頁から作る) で、スイッチ client100 の時だけ出る。
+ * 斧・爪・フレイルは poe2db が部位を disabled (ゲームに無い) にしているので入れない (noRow のまま)
+ */
+const NEW_ROWS_100 = { "One Hand Sword": "OneHand_Swords", "Two Hand Sword": "TwoHand_Swords", Dagger: "Daggers", TrapTool: "Traps" };
 
 const out = {}, noRow = [], counts = { all: rows.length, fresh: 0, renamed: 0, ja: 0, lvl: 0, implicits: 0, grants: 0, stats: 0, req: 0, art: 0 };
 for (const { b, i } of rows) {
@@ -137,7 +145,7 @@ for (const { b, i } of rows) {
   const oldRow = was ? rowOf.get(was) : null;
   // 杖・スタッフは 1.0 のタグ (<属性>_implicit_skill) の属性の行に (Searing Wand = 火・Druidic Staff = 物理。名前では分けない)
   const el = (b.Tags ?? []).map((t) => TAGS[t]?.Id ?? t).map((t) => /^(fire|cold|lightning|chaos|physical)_implicit_skill$/.exec(t)?.[1]).find(Boolean);
-  const row0 = oldRow ?? sibRow(b, i);
+  const row0 = oldRow ?? sibRow(b, i) ?? NEW_ROWS_100[clsOf(b)] ?? null;
   const row = row0 && el && /^(Wands|Staves)$/.test(row0) && data.bases.has(`${row0}_${el}`) ? `${row0}_${el}` : row0;
   const ja = nbj[i]?.Name ?? b.Name;
   if (!row) { noRow.push({ en: b.Name, ja, cls: clsOf(b) }); continue; }
@@ -146,7 +154,7 @@ for (const { b, i } of rows) {
   const prev = fresh ? null : old; // 名前で引いた今のエミュの行 (同じ Id・同じ名前の時だけ比べる)
   const { lines, st } = implicitsOf(b);
   const e = {};
-  if (fresh) { e.row = row; e.cls = old?.cls ?? sibCls(row); if (was && was !== b.Name) { e.was = was; counts.renamed++; } else counts.fresh++; }
+  if (fresh) { e.row = row; e.cls = old?.cls ?? sibCls(row) ?? (Object.values(NEW_ROWS_100).includes(row) ? row : undefined); if (was && was !== b.Name) { e.was = was; counts.renamed++; } else counts.fresh++; }
   if (!prev || prev.ja !== ja) { e.ja = ja; if (prev) counts.ja++; }
   if (!prev || prev.lvl !== b.DropLevel) { e.lvl = b.DropLevel; if (prev) counts.lvl++; }
   const oldLines = (prev?.implicits ?? []).map((l) => ({ en: l.en, ja: l.ja }));
