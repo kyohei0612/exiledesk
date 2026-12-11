@@ -50,8 +50,8 @@
 
 | 曜日 | 部位 | 今ベースのある部位 |
 |---|---|---|
-| 月 | 片手武器 | Wand・One Hand Mace・Spear・Sceptre (Claw・Dagger・Flail・One Hand Sword・One Hand Axe はエンジンの部位の表 `item-classes.json` の engine に無いので今は山に入らない。入れば自動で入る。作る時に `modListFor` で確かめる) |
-| 火 | 両手武器 | Two Hand Mace・Bow・Warstaff・Crossbow・Talisman・Staff |
+| 月 | 片手武器 | Wand・One Hand Mace・Spear・Sceptre・One Hand Sword・Dagger (Claw・Flail・One Hand Axe はエンジンの部位の表 `item-classes.json` の engine に無いので今は山に入らない。入れば自動で入る。作る時に `modListFor` で確かめる) |
+| 火 | 両手武器 | Two Hand Mace・Bow・Warstaff・Crossbow・Talisman・Staff・Two Hand Sword・TrapTool |
 | 水 | オフハンド | Buckler・Shield・Focus・Quiver (ジュエルは出さない = ノーマルの無いベース) |
 | 木 | 兜・手袋 | Gloves・Helmet |
 | 金 | 鎧 | Body Armour |

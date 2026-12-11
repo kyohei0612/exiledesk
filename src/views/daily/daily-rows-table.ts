@@ -27,7 +27,7 @@ export type WeekSlot = {
 };
 /** 曜日の部位 (D-05、0 = 月)。並びが曜日 */
 export const WEEK_SLOTS = [
-  { id: "oneHand", day: "月", ja: "片手武器", en: "One-handed weapons", notYet: ["Claw", "Dagger", "Flail", "One Hand Sword", "One Hand Axe"] },
+  { id: "oneHand", day: "月", ja: "片手武器", en: "One-handed weapons", notYet: ["Claw", "Flail", "One Hand Axe"] },
   { id: "twoHand", day: "火", ja: "両手武器", en: "Two-handed weapons" },
   { id: "offHand", day: "水", ja: "オフハンド", en: "Off-hands", note: "ジュエルは出さない = ノーマルの無いベース" },
   { id: "headHands", day: "木", ja: "兜・手袋", en: "Helmets & gloves" },

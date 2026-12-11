@@ -46,6 +46,9 @@ console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).lengt
 `;
 const run = (on) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: ROOT, env: { ...process.env, CLIENT100: on ? "1" : "" }, encoding: "utf8", windowsHide: true, maxBuffer: 64 << 20 }).trim().split("\n").pop());
 const on = run(true), off = run(false);
+// client100 が RELEASED に入った後は flag("client100") がいつも真で切る口が無いので、「切った時」の確かめは飛ばす (off も 1.0 の形になる。1.0.0 の出し)
+const CUT = !/const RELEASED\b[\s\S]*?^\s*"client100",[\s\S]*?^\]\);/m.test(readFileSync(resolve(ROOT, "src/web/release-flags.ts"), "utf8"));
+if (!CUT) console.log("飛ばした: 「切った時」の確かめ (client100 は RELEASED、切る口が無い)");
 const fail = [...on.bad];
 
 const db = J("src/services/htc/db-100.json");
@@ -86,11 +89,11 @@ for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 �
   for (const [cls, r] of Object.entries(db.rows ?? {})) {
     const names = Object.entries(B).filter(([, e]) => e.row === cls).map(([n]) => n);
     if (!names.length) fail.push(`新しい行にベースが無い ${cls}`);
-    for (const n of names) { if (on.rows[n] !== cls) fail.push(`新しい行のベースが行に入っていない ${n} (${cls})`); if (off.rows[n]) fail.push(`(切った時) 新しい行のベースが出ている ${n}`); }
+    for (const n of names) { if (on.rows[n] !== cls) fail.push(`新しい行のベースが行に入っていない ${n} (${cls})`); if (CUT && off.rows[n]) fail.push(`(切った時) 新しい行のベースが出ている ${n}`); }
     if (!on.catCls[cls]) fail.push(`新しい行のベースがベース選びの札に無い ${cls}`);
-    if (off.catCls[cls]) fail.push(`(切った時) 新しい行がベース選びに出ている ${cls}`);
+    if (CUT && off.catCls[cls]) fail.push(`(切った時) 新しい行がベース選びに出ている ${cls}`);
     if (on.kind[cls] !== "weapon") fail.push(`新しい行の部位が武器にならない ${cls} (item-classes.ts の ENGINE_100)`);
-    if (off.kind[cls] || ENG[cls]) fail.push(`(切った時) 新しい行の部位が engine にある ${cls} (表 item-classes.json に入れない)`);
+    if ((CUT && off.kind[cls]) || ENG[cls]) fail.push(`(切った時) 新しい行の部位が engine にある ${cls} (表 item-classes.json に入れない)`);
     if (!catalog.includes(`["${cls}", `)) fail.push(`新しい行がベース選びの段 (base-catalog.ts の CATALOG_ROWS) に無い ${cls}`);
     if (!Object.keys(db.essenceKeys ?? {}).some((k) => k.includes(`:${cls}/`))) fail.push(`新しい行のエッセンスの鍵が無い ${cls}`);
     for (const id of [...r.pools.normal.prefixes, ...r.pools.normal.suffixes]) {
@@ -105,7 +108,7 @@ for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 �
   const want = ["盾/盾/Shields", "タワーシールド/タワーシールド/Tower Shields", "タージ/タージ/Targes", "クレストシールド/クレストシールド/Crest Shields"];
   const wantOff = ["盾/盾/Shields", "盾/盾 (筋力)/Shields", "盾/盾 (筋力・器用)/Shields", "盾/盾 (筋力・知性)/Shields"];
   if (JSON.stringify(on.shields) !== JSON.stringify(want)) fail.push(`盾の部位の名前が 1.0 と違う ${on.shields.join(" | ")}`);
-  if (JSON.stringify(off.shields) !== JSON.stringify(wantOff)) fail.push(`(切った時) 盾の部位の名前が前と違う ${off.shields.join(" | ")}`);
+  if (CUT && JSON.stringify(off.shields) !== JSON.stringify(wantOff)) fail.push(`(切った時) 盾の部位の名前が前と違う ${off.shields.join(" | ")}`);
 }
 // 7. 印の素材 (marks-db-100.json) は日本語名・絵 (前からの base-art か 1.0 の鍵)・部位・印の種類がある
 const BASE_ART = J("src/components/art/base-art.json");
@@ -123,7 +126,7 @@ for (const k of new Set([...Object.keys(hen), ...Object.keys(hja)])) {
   if (!hen[k]?.n || !hja[k]?.n) fail.push(`1.0 で増えた品が英日で揃わない ${k}`);
 }
 
-if (off.bad.length) fail.push(...off.bad.map((x) => `(切った時) ${x}`));
+if (CUT && off.bad.length) fail.push(...off.bad.map((x) => `(切った時) ${x}`));
 
 console.log(`client100: MOD ${off.mods} → ${on.mods}・ベースの札 ${off.cat} → ${on.cat}・新しいベース ${Object.values(B).filter((e) => e.row && !e.was).length}・カレンシーの絵 ${Object.keys(CUR_ART).length}・重ね表 ${Object.keys(hen).length} 品`);
 if (fail.length) { console.log(`落ち ${fail.length}`); for (const f of fail.slice(0, 40)) console.log("  " + f); process.exit(1); }
