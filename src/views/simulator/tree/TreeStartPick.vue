@@ -6,7 +6,7 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf } from "../../../services/craft-stage/engine";
+import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf, sameModId } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, multiFracWhite, START_JUNK, startOf, startRarity, type Aim, type TreeStart } from "../../../services/simulator/tree/tree-model";
 import { startFitsMagic } from "../../../services/simulator/tree/tree-model-start";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
@@ -37,7 +37,7 @@ const plusMax = computed(() => {
   return limitOf(it, "prefix") + limitOf(it, "suffix") - (marks.value.length && !fromWhite.value ? 1 : 0);
 });
 /** ＋で足せる狙い (完成の狙いのうち、印でも＋済みでもない物) */
-const addable = computed(() => t.goals.value.filter((a) => !a.fractured && !st.value.mods.some((m) => m.modId === a.modId)));
+const addable = computed(() => t.goals.value.filter((a) => !a.fractured && !st.value.mods.some((m) => sameModId(m.modId, a.modId))));
 /** ルーンの池の MOD (コルの狩りのマークスマン MOD など) が連れてくるルーンの英語名 (無ければ null) */
 const runeEnOfMod = (modId: string): string | null => { const id = s.data.value?.mods.get(modId)?.rune; return id ? Object.keys(RUNES).find((en) => runeIdByName(en) === id) ?? null : null; };
 // (start H8) ＋ で足すと連れてきたルーンもルーンの欄の行に入れる。MOD を × で外してもルーンは残り、ルーンの行の × で抜ける

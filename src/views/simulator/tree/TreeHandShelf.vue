@@ -13,7 +13,7 @@ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue"
 import CurrencyShelf from "../../../components/for-share/shelf/CurrencyShelf.vue"; // 節の全部が打てない時の訳 1 行は共通の棚のまま (hand A5)
 import HeldOmens from "../../../components/for-share/shelf/HeldOmens.vue";
 import HeldCursor from "../../../components/for-share/shelf/HeldCursor.vue";
-import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
 import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
@@ -158,10 +158,10 @@ function setBoneMode(m: "reveal" | "keep"): void {
   touched = true;
   if (m === "keep") setVeil(false);
 }
-const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => g.modId === x.aim!.modId)) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
+const extraAims = ref<Aim[]>(!props.current ? [] : (t.doc.value.boxes[props.boxId]?.outs ?? []).flatMap((o) => { const x = t.doc.value.boxes[o]; return x?.out === "hit" && x.aim && (x.aim.stone || !(t.doc.value.memoAims ?? []).some((g) => sameModId(g.modId, x.aim!.modId))) ? [x.aim] : []; })); // 発現で選ぶ置き石 (TreeVeilCheck の「ほかの MOD を選ぶ」)
 const extraOf = (a: Aim): boolean => extraAims.value.some((x) => (x.stone || a.stone ? aimKey(x) === aimKey(a) : !!s.data.value && sameAimMod(s.data.value, x, a))); // (hand F14、スイッチ veilStone) 冒涜・発現の窓で選んだ MOD は置き石の印 = 完成形に同じ MOD があっても選んだ段のまま別の狙い (前は完成形の段の ☑ に替わった)。普通の手で足す狙い (hand C14) は今のまま
 // 窓で選んだ一般の火・冷気・雷耐性は元素を決めた狙い (eleOne)。完成形の「いずれか」は同じ元素の名前を借りるので、印が無いと「いずれか」に揃えられた (S-10h ⑩、11-23 オーナー「冒涜で火耐性を選ぶとなぜかいずれか耐性と表示される」)
-function addPicked(a0: Aim): void { const d = s.data.value, a: Aim = d && isEleMod(d, a0.modId) ? { ...a0, eleOne: true } : a0, st = !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => x.modId === a.modId && !x.anyEle); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
+function addPicked(a0: Aim): void { const d = s.data.value, a: Aim = d && isEleMod(d, a0.modId) ? { ...a0, eleOne: true } : a0, st = !addsRandomMod(held.value), g = st ? null : aimChoices.value.find((x) => sameModId(x.modId, a.modId) && !x.anyEle); if (g) { if (!checked.value.includes(aimKey(g))) toggleAim(g); return; } const x: Aim = st ? { ...a, stone: true } : a; if (!extraOf(x)) extraAims.value.push(x); if (!checked.value.includes(aimKey(x))) toggleAim(x); }
 const tiers = useTierSkips({ doc: () => t.doc.value, boxId: props.boxId, current: !!props.current && !props.current.free, data: () => s.data.value, extraAims, checked, checkedAims: () => checkedAims.value, touch: () => { touched = true; }, add: (a) => addPicked(a) }); // 狙いの段を 1 つずつ外す (hand C15、スイッチ tierSkip)
 function dropPicked(a: Aim): void { const d = s.data.value, g = d ? (checkedAims.value.find((x) => x.stone && sameAimMod(d, x, a)) ?? checkedAims.value.find((x) => sameAimMod(d, x, a))) : null; if (g) toggleAim(g); }
 const revealable = computed(() => !!item.value && !!unrevealedOf(item.value)); // 未発現の冒涜が付いた箱は棚に「発現」の札 (TreeRevealCard)
@@ -213,7 +213,7 @@ const divOn = computed(() => !!held.value && rerollsValues(held.value));
 const divTargets = ref<DivineTarget[]>(props.current?.targets ? props.current.targets.map((x) => ({ ...x })) : []);
 const divReset = ref(!!props.current?.foreReset);
 /** 決める値の数 (☑ の狙いの MOD で神が振り直す物の値の数) */
-const divNeed = computed(() => (item.value ? [...item.value.prefixes, ...item.value.suffixes].filter((m) => !m.fractured && !m.unrevealed && m.ranges.length && t.goals.value.some((a) => a.modId === m.modId)).reduce((n, m) => n + m.values.length, 0) : 0));
+const divNeed = computed(() => (item.value ? [...item.value.prefixes, ...item.value.suffixes].filter((m) => !m.fractured && !m.unrevealed && m.ranges.length && t.goals.value.some((a) => sameModId(a.modId, m.modId))).reduce((n, m) => n + m.values.length, 0) : 0));
 const noModTitle = (): string => tr("この手は MOD を付けない・消さない・入れ替えない (狙い無しだけ)", "This craft adds, removes and swaps no mods (no target only)");
 /** チェックの一覧を出す (MOD が付く・入れ替わる手) */
 /** 「狙い無し」の ☑ を出すか (PC・スマホ共通) */

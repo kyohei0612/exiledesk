@@ -5,7 +5,7 @@
  * (エンジンの makeStageMod に 0.5 を返す乱数)。見本の乱数の値は回す・割合・照らしにはそのまま使い、出す時だけ写して直す (TreeBox)
  * 11-06 から既定は段の下限 (S-202 ②、オーナー「他が全部下限値でおｋ」)。箱 boxId を渡すと、道の手前の神で決めた目標 (以上の枝を通った時) はその値 (tree-divine の divineStart)
  */
-import { makeStageMod, tierIndexOf, tierRankOf, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { makeStageMod, tierIndexOf, tierRankOf, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { retext } from "../../../services/simulator/sim-engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { copyOfSample } from "../../../services/simulator/tree/tree-judge";
@@ -30,9 +30,9 @@ export function fixedValues(data: PatchData, doc: TreeDoc, sample: StageItem, bo
     if (dv && dv.some((x, i) => x !== lowAt[i])) return { ...m, values: dv, ...retext({ ...m, values: dv }, dv, data) };
     // 神の目標未満の箱の目標の MOD は下限 (未満の代表、S-202 ③)
     const bx = boxId ? doc.boxes[boxId] : undefined, ph = bx?.parent ? doc.boxes[bx.parent]?.hand : null;
-    if (bx?.junkKey === DIVINE_LT && ph?.targets?.some((t) => t.modId === m.modId)) return { ...m, values: lowAt, ...retext({ ...m, values: lowAt }, lowAt, data) };
+    if (bx?.junkKey === DIVINE_LT && ph?.targets?.some((t) => sameModId(t.modId, m.modId))) return { ...m, values: lowAt, ...retext({ ...m, values: lowAt }, lowAt, data) };
     // 貼った値 (同じ MOD・同じ段・数の向きが合う時だけ、goalItem の pasted と同じ確かめ)
-    const v = goals.find((a) => a.modId === m.modId && a.values?.length === m.values.length && tierIndexOf(data, a.modId, a.tier) === m.tierIndex)?.values;
+    const v = goals.find((a) => sameModId(a.modId, m.modId) && a.values?.length === m.values.length && tierIndexOf(data, a.modId, a.tier) === m.tierIndex)?.values;
     if (v && v.every((x, i) => Math.sign(x) === Math.sign(m.values[i]!) || x === 0)) return { ...m, values: [...v], ...retext(m, v, data) };
     const low = makeStageMod(def, m.side, m.tierIndex, LOW_ROLL);
     return { ...m, values: low.values, textJa: low.textJa, textEn: low.textEn };

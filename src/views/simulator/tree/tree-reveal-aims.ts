@@ -4,7 +4,7 @@
  * (自前の置き場は作らない)。段は出うる中で一番低い段 = 「その段以上」で全部の段が当たり。
  * 窓の % と灰色 (S-38) はここで引かず、エミュと同じ for-share の useHeldShares (エンジンの heldOdds) と revealPool (TreeVeilCheck)
  */
-import { anyEleMod, familyBlocked, occupiedKeysOf, revealPool, tierRankOf, unrevealedOf, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { anyEleMod, familyBlocked, occupiedKeysOf, revealPool, tierRankOf, unrevealedOf, type PatchData, type StageItem, sameModId } from "../../../services/craft-stage/engine";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
 import { aimHeldOn } from "../../../services/simulator/tree/tree-aim";
 import { nextEleOnly } from "../../../services/simulator/tree/tree-ele-any";
@@ -31,8 +31,8 @@ export function revealAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item:
   for (const id of [...worst.keys()]) { const md = data.mods.get(id); if (md && familyBlocked(md, taken)) worst.delete(id); }
   // 完成の狙いを先に (完成形の設定の順)、ほかは見つかった順
   // 完成の狙いの MOD は完成形の段 (T1 など)、置き石は出うる一番低い段まで (どの段が出ても当たり)
-  const out = [...worst].map(([modId, tier]) => ({ modId, tier: goals.find((g) => g.modId === modId)?.tier ?? tier }));
-  const at = (a: Aim): number => { const i = goals.findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
+  const out = [...worst].map(([modId, tier]) => ({ modId, tier: goals.find((g) => sameModId(g.modId, modId))?.tier ?? tier }));
+  const at = (a: Aim): number => { const i = goals.findIndex((g) => sameModId(g.modId, a.modId)); return i < 0 ? 999 : i; };
   return out.sort((a, z) => at(a) - at(z));
 }
 

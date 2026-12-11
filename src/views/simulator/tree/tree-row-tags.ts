@@ -4,7 +4,7 @@
  * × の印 (前の試し打ちで付けた物) の行は「× 要らない」が先、フラクチャーは付けない。
  * box = その見本の箱。同じ側の「どれか」の当たりの箱 (anyOf) なら、一覧に当たる MOD の行を「A か B」で出す (10-26 オーナー「アイテム枠の中には狙いモッド2種を１MODの中においてどっちかみたいな話でいいんじゃない前みたく」)
  */
-import { craftedKindOf, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { craftedKindOf, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { essenceTierVerdict } from "../../../services/craft-stage/apply-essence";
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { aimedList, aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
@@ -218,7 +218,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
   const held: Aim[] = am ? [...(doc.memoAims ?? []), ...singleEleAims(doc)].filter((g) => am.has(markOf(doc, g))).map((g) => ({ modId: g.modId, tier: g.tier, ...(g.eleOne ? { eleOne: true as const } : {}), ...(g.anyEle ? { anyEle: g.anyEle, ...(g.eleSkip ? { eleSkip: g.eleSkip } : {}), ...(g.eleTiers ? { eleTiers: g.eleTiers } : {}) } : {}) })) : missBox ? heldOfSets(d, heldSets(doc, box!.id!)) : [];
   // 始まりから付いている完成の狙いも狙い (道の当たりの札には無い。外れが固定された箱で始まりの ES が「外れ MOD」と出た、10-28。スイッチ boxShape)
   // 段は完成の狙いの段 (どの段でも狙いにすると、狙いの段に届かない低い段まで札が付かなかった、10-28 見張り bone3 b4)
-  if (missBox && !am) for (const m of doc.start?.mods ?? []) { const g = (doc.memoAims ?? []).find((x) => x.modId === m.modId); if (g && !held.some((h) => h.modId === m.modId)) held.push({ modId: g.modId, tier: g.tier }); }
+  if (missBox && !am) for (const m of doc.start?.mods ?? []) { const g = (doc.memoAims ?? []).find((x) => sameModId(x.modId, m.modId)); if (g && !held.some((h) => sameModId(h.modId, m.modId))) held.push({ modId: g.modId, tier: g.tier }); }
   // 当たりの箱の札の MOD は、その箱では狙い (発現で選んだ置き石も。以降の箱では外れ MOD)
   const ownAim = box?.id && box.out === "hit" ? doc.boxes[box.id]?.aim : null;
   // 当たりの箱も見本の ☑ で付いた狙いだけを狙い (S-22・S-60)。前は完成形の狙い全部を数え、☑ していない投射物ダメージがフラクチャーの当たりの箱で狙いの名前になった (11-05 動画の木 b11)

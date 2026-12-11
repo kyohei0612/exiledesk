@@ -12,7 +12,7 @@ import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
 import { jaTypeName } from "../../../i18n/item-names-ja";
 import { craftStage as s } from "../../../state/craft-stage";
-import { freshItem, modListFor, type ModGroup } from "../../../services/craft-stage/engine";
+import { freshItem, modListFor, type ModGroup, sameModId } from "../../../services/craft-stage/engine";
 import { tierRankLabel } from "../../../services/craft-stage/engine";
 import { aimHeldOn } from "../../../services/simulator/tree/tree-aim";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
@@ -66,7 +66,7 @@ const sections = computed(() => {
  * (前は並びの何番目を段にしていて、投射物の T2 を押すと呪印が付いた、10-22)
  */
 const aimOf = (r: ModRow, tt: ModRow["tiers"][number]): Aim => ({ modId: tt.modId ?? r.id, tier: tt.tier });
-const isCurrent = (r: ModRow, tt: ModRow["tiers"][number]): boolean => { const a = aimOf(r, tt); return props.current?.modId === a.modId && props.current.tier === a.tier; };
+const isCurrent = (r: ModRow, tt: ModRow["tiers"][number]): boolean => { const a = aimOf(r, tt); return !!props.current && sameModId(props.current.modId, a.modId) && props.current.tier === a.tier; };
 /** 完成の狙いから選ぶ (当たりで、狙いがある時) */
 const fromGoals = computed(() => props.mode === "hit" && !props.allow && t.goals.value.length > 0);
 /** この箱の前 (親の箱) で付いている狙い */

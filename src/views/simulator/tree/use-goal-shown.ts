@@ -4,7 +4,7 @@
  * 品質が欲しい人は自分で木にブリーチを打つ。前は上限を 11% 以上超える時に「途中で消える」の行を自動で足していた)
  */
 import { computed } from "vue";
-import { aimHits, limitOf, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { aimHits, limitOf, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { useTree } from "./use-tree";
@@ -65,7 +65,7 @@ export function useGoalShown() {
     const it2 = ids.size ? { ...it, prefixes: mark(it.prefixes), suffixes: mark(it.suffixes) } : it;
     // 「いずれか」の見本の数 (S-10h ⑪): ふつうで 1 本だけ置いた時、カードに同じ行を足す (サフィの空きがある時だけ)。見せるだけ
     const one = eleAll.value.length === 1 ? eleAll.value[0]! : null;
-    const twin = flag("eleSample" as Flag) && one?.show && !one.fractured && !one.via ? it2.suffixes.find((m) => m.modId === one.modId) : undefined;
+    const twin = flag("eleSample" as Flag) && one?.show && !one.fractured && !one.via ? it2.suffixes.find((m) => sameModId(m.modId, one.modId)) : undefined;
     const more = twin ? Math.min(one!.show! - 1, limitOf(it2, "suffix") - it2.suffixes.length) : 0; // 見本の数 − 1 行を足す (サフィの空きまで)
     return twin && more > 0 ? { ...it2, suffixes: [...it2.suffixes, ...Array.from({ length: more }, () => ({ ...twin }))] } : it2;
   });

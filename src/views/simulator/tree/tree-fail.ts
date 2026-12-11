@@ -14,6 +14,7 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { addsRandomMod } from "../../../services/simulator/tree/tree-hands";
 import { veilPick } from "../../../services/simulator/tree/tree-veil";
 import { hitSide, pointsOnly } from "../../../services/simulator/tree/tree-same";
+import { sameModId } from "../../../services/craft-stage/engine";
 
 /** 箱の段 (始まり = 1 段目、画面の段の並び。戻り方の文は全部「n 段目へ戻る」、10-26 オーナー「始めに戻るはなんかややこしい話だから普通にどこに戻るかいつも通り書く」「1段目へ戻るとかにするか？全て、矢印は違うから段が同じもどり方でも」) */
 export function stepOf(doc: TreeDoc, id: string): number {
@@ -127,6 +128,6 @@ export function orphanHits(doc: TreeDoc, stones = true): string[] {
   const stoneBox = (b: TreeBox): boolean => { const h = b.parent ? doc.boxes[b.parent]?.hand : null; return !!h && (addsRandomMod(h.currency) || veilPick(h)); };
   // 「いずれかの元素耐性」の使い回しの番号 (S-10h ⑧) は札の modId が完成形と違う元素を借りるが、完成形に「いずれか」があれば狙いのうち (11-16 の直し)。単体で ☑ した元素 (eleOne、S-10h ⑩) も同じ (前は冷気・雷だけ札が付いた)
   const anyGoal = goals.some((g) => g.anyEle);
-  return Object.values(doc.boxes).filter((b) => b.out === "hit" && b.aim && (stones || !stoneBox(b)) && boxAims(b).every((x) => !(anyGoal && (x.anyEle || x.eleOne)) &&!goals.some((g) => g.modId === x.modId))).map((b) => b.id);
+  return Object.values(doc.boxes).filter((b) => b.out === "hit" && b.aim && (stones || !stoneBox(b)) && boxAims(b).every((x) => !(anyGoal && (x.anyEle || x.eleOne)) &&!goals.some((g) => sameModId(g.modId, x.modId)))).map((b) => b.id);
 }
 

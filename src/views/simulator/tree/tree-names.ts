@@ -7,7 +7,7 @@ import { computed } from "vue";
 import { iconOfKey, nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { marketStore } from "../../../state/market-store";
 import { craftStage as s } from "../../../state/craft-stage";
-import { freshItem, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { freshItem, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs";
 import { goneAlloyAt, goneNamedPlainAt } from "../../../services/simulator/tree/tree-box-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
@@ -199,7 +199,7 @@ export function headByKind(kind: BoxKind, b: HeadBox, ph: Hand | null | undefine
 /** ☑ の無いパーフェクトエッセンスの枝 (S-29): どの MOD がエッセンスに入れ替わったか (当たりの題・尻尾の両方が添える) */
 function swapLabel(b: HeadBox, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): [string, string] | null {
   const sw = swapGoneOf(b.junkKey), doc0 = useTree().doc.value;
-  const swName = (id: string): string => { if (id === "j") return tr("外れ MOD", "a miss mod"); if (id === "u") return tr("未発現の MOD", "an unrevealed mod"); const a = (doc0.memoAims ?? []).find((g) => g.modId === id); return a ? modShort(aimShort(a)) : id; };
+  const swName = (id: string): string => { if (id === "j") return tr("外れ MOD", "a miss mod"); if (id === "u") return tr("未発現の MOD", "an unrevealed mod"); const a = (doc0.memoAims ?? []).find((g) => sameModId(g.modId, id)); return a ? modShort(aimShort(a)) : id; };
   return sw.length ? [`${sw.map(swName).join("・")} と入れ替わり`, `replaced ${sw.map(swName).join(", ")}`] : null;
 }
 /** 当たりの題 (表の hitName: hit・anyOf・halfHit・fracIfHit・fracHit)。添える順は入れ替わり > 削減の組 > 片方だけ当たり > 付き方 */

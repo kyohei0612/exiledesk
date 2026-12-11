@@ -26,6 +26,7 @@ import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
+import { sameModId } from "../../../services/craft-stage/engine";
  import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
@@ -101,13 +102,13 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     if (!d || !it || !h || !(ask.value || lone.value)) return [];
     const am = aimedNow(d, it), stay = new Set(outsideAimed(d, t.doc.value, { currency: h, omens: o.omens.value, catalyst: null, quality: 0 }, am, it));
     // 印は札の印 (markOf、S-10h2 ⑧)。☑ の単体の火・冷気・雷もほかの MOD と同じく固定の行に
-    const goals = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value)].filter((g) => stay.has(markOf(t.doc.value, g)) && !fractureMarks(t.doc.value).some((f) => f.modId === g.modId));
+    const goals = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value)].filter((g) => stay.has(markOf(t.doc.value, g)) && !fractureMarks(t.doc.value).some((f) => sameModId(f.modId, g.modId)));
     // (S-27e2、スイッチ revealKeep) 「低い」の枠の削減で消えない狙い・置き石 (safe) も固定の行に (候補の外の印 stay に入っていなくても)
-    const named = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value), ...stoneAims(d, t.doc.value)].filter((g) => !fractureMarks(t.doc.value).some((f) => f.modId === g.modId));
+    const named = [...(t.doc.value.memoAims ?? []), ...singleEleAims(t.doc.value), ...stoneAims(d, t.doc.value)].filter((g) => !fractureMarks(t.doc.value).some((f) => sameModId(f.modId, g.modId)));
     // (S-33n9、洗いの K6) 印ありのネームドはみな同じ: この手で消えない印ありのネームド (完成形に無いエッセンス / 合金の MOD・☑ して残した同じ系統・足した狙い) も固定の行に
     const marked = aimedGoalsOf(d, t.doc.value, am), named1 = (m: StageMod): boolean => rowVerdictOf({ data: d, doc: t.doc.value, it, at: o.boxId, marks: null, scene: "box" }, m).kind === "named";
     const markedStay = (m: StageMod): boolean => named1(m) && marked.some((a) => (stay.has(markOf(t.doc.value, a)) || safe.value(m)) && aimOn(d, m, a));
-    return [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !choices.value.some((c) => c.mod.modId === m.modId) && (goals.some((g) => aimOn(d, m, g)) || (safe.value(m) && named.some((g) => aimOn(d, m, g))) || markedStay(m)));
+    return [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !choices.value.some((c) => sameModId(c.mod.modId, m.modId)) && (goals.some((g) => aimOn(d, m, g)) || (safe.value(m) && named.some((g) => aimOn(d, m, g))) || markedStay(m)));
   });
   const checked = ref<string[]>((o.current?.keep ?? []).map(aimKey));
   /** 自分で触ったか (持ち替えると既定に戻る)。前の手で残したい MOD を決めていればそれ */
@@ -130,7 +131,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   });
   /** 人が ☑ した候補だけ (「全部消えてよい」の欄はこれが空か) */
   const chosen = computed((): Aim[] => picks.value.filter((c) => checked.value.includes(aimKey(c.aim))).map((c) => c.aim));
-  const aims = computed((): Aim[] => [...chosen.value, ...fixedAims.value.filter((a) => !chosen.value.some((x) => x.modId === a.modId))]);
+  const aims = computed((): Aim[] => [...chosen.value, ...fixedAims.value.filter((a) => !chosen.value.some((x) => sameModId(x.modId, a.modId)))]);
   function toggle(a: Aim): void {
     const k = aimKey(a), was = [...checked.value]; touched = true;
     // 消去は全部の候補を残せないので、最後の 1 つを押したら前に ☑ した物から移す (S-27b)
@@ -138,7 +139,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     checked.value = was.includes(k) ? was.filter((x) => x !== k) : [...(full ? was.slice(1) : was), k];
   }
   function none(e: Event): void { touched = true; checked.value = []; (e.target as HTMLInputElement).checked = true; }
-  const text = (m: StageMod): string => { const it = o.item.value ? o.cardOf(o.item.value) : null; return modText((it ? [...it.prefixes, ...it.suffixes].find((x) => x.modId === m.modId) : null) ?? m); }; // 値はカードと同じ (cardOf、10-28 モンキー見た目 1: 欄 94% / カード 96%)
+  const text = (m: StageMod): string => { const it = o.item.value ? o.cardOf(o.item.value) : null; return modText((it ? [...it.prefixes, ...it.suffixes].find((x) => sameModId(x.modId, m.modId)) : null) ?? m); }; // 値はカードと同じ (cardOf、10-28 モンキー見た目 1: 欄 94% / カード 96%)
   /** 選べるのは狙いだけなので一覧の字はいつも MOD の名前 (前は乱数の外れを「外れ MOD」の字で並べた、S-83) */
   // 「いずれか」の候補は箱のカードと同じ「いずれかの元素耐性 (段の幅)」(元素と値は出さない、S-10h2 ④・D-06e ⑤)
   // 「いずれか」2 本以上の木は完成形の並びの番号 ①② を頭に (どこでも同じ番号、S-10h2 ⑥)

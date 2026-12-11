@@ -6,7 +6,7 @@ import { treeOrder } from "../../../services/simulator/tree/tree-order"; import 
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { afterHandSet } from "../../../services/simulator/tree/tree-same-frame";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
-import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { craftStage } from "../../../state/craft-stage"; import { emotionKeysFor } from "../../../services/craft-stage/apply-emotion"; // 棚 (CurrencyShelf) と同じ口
 import { bonesFor, essenceShelf, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { treeHidden } from "../use-sim-shelf";
@@ -116,7 +116,7 @@ export function essenceAimsOf(data: PatchData, item: StageItem, h: Hand): Aim[] 
   const got = (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => !o.void).flatMap((o) => [...o.item.prefixes, ...o.item.suffixes].filter((m) => !before.has(m.modId)));
   const out: Aim[] = [];
   // 段はエッセンス自身の段 (T1 = グレーター、完成形の設定の表・poe2db と同じ。10-24 オーナー「エッセンスの MOD と一般 MOD は別物」)
-  for (const m of got) if (!out.some((a) => a.modId === m.modId)) out.push({ modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex) });
+  for (const m of got) if (!out.some((a) => sameModId(a.modId, m.modId))) out.push({ modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex) });
   return out;
 }
 /**
@@ -126,7 +126,7 @@ export function essenceAimsOf(data: PatchData, item: StageItem, h: Hand): Aim[] 
  */
 export function alignEssenceAims(data: PatchData, doc: TreeDoc, aims: readonly Aim[]): Aim[] {
   const tree = aimsOf(data, doc);
-  return aims.map((a) => (craftedKindOf(data, a) ? tree.find((x) => x.modId === a.modId) ?? a : a));
+  return aims.map((a) => (craftedKindOf(data, a) ? tree.find((x) => sameModId(x.modId, a.modId)) ?? a : a));
 }
 export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem, h: Hand, goals: readonly Aim[], reuse = false): Aim[] { // reuse = 手の窓の候補だけ「いずれか」の次の番号を足す (S-10h ⑧。組み直しの既定には足さない = 前の木の箱が増えない)
   // 骨を未発現のまま = 当たりは無し (結果は未発現の冒涜が付いた 1 つ)。発現で選ぶ手 = 発現で出うる MOD 全部 (置き石も)
@@ -170,7 +170,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
   // 手の窓 (reuse) の重なりは modId と「いずれか」の番号で見て、「いずれか」がある時の単体の元素 (eleOne) の札は候補に入れない (単体は「いずれか」の下の行で選ぶ = S-10h ⑩、use-ele-aims)。
   // 前は modId だけで重なりを消し、木に単体の火耐性の札があると、同じ火耐性の modId を借りる完成形の「いずれか」が候補から落ち、窓で灰色
   // 「掛けたお告げで、この MOD の側には付かない」になった (r/hwLnBDna の 14 段目、偉大なる高貴 + 右側の高貴)。組み直しの既定 (reuse でない) は前のまま
-  const sameInPool = (x: Aim, a: Aim): boolean => x.modId === a.modId && (!reuse || (x.anyEle ?? 0) === (a.anyEle ?? 0));
+  const sameInPool = (x: Aim, a: Aim): boolean => sameModId(x.modId, a.modId) && (!reuse || (x.anyEle ?? 0) === (a.anyEle ?? 0));
   const pool0 = [...aimsOf(data, doc), ...(goals.length ? goals : doc.memoAims ?? [])].filter((a, i, l) => l.findIndex((x) => sameInPool(x, a)) === i);
   const anyOn = reuse && pool0.some((a) => a.anyEle && !a.eleOne);
   const pool = pool0.filter((a) => !(anyOn && a.eleOne && ELE_FAMILIES.includes(data.mods.get(a.modId)?.family ?? ""))).map((a) => phaseAim(a, (doc.memoAims ?? []).find((g) => sameAimMod(data, g, a)), item)); // ✦ の 2 つ持ちは固定の後 = 普通側の段 (start E14)
@@ -225,7 +225,7 @@ export function onlyOf(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, pr
   return out.filter((e, i) => out.findIndex((x) => x.out === e.out && (x.aim && e.aim ? sameTier(x.aim, e.aim) : x.aim === e.aim) && x.junkKey === e.junkKey) === i);
 }
 /** 同じ MOD・同じ段・同じ外した段 (hand C15) */
-const sameTier = (a: Aim, b: Aim): boolean => a.modId === b.modId && a.tier === b.tier && skipOf(a).join() === skipOf(b).join();
+const sameTier = (a: Aim, b: Aim): boolean => sameModId(a.modId, b.modId) && a.tier === b.tier && skipOf(a).join() === skipOf(b).join();
 /** この箱の見本に打てない手は確定させない (お告げが効かない・消せる物が無い等。オーナー 10-22「進行不能」、tree-sample の handProblem) */
 export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Aim[]): string | null {
   // 当たるまで繰り返すのに狙いが 1 つも無い時は決めさせない (MOD を選んでいない・まだ付いていない狙いが無い・このカレンシーでは付かない)
@@ -429,7 +429,7 @@ export function planPick(data: PatchData, doc: TreeDoc, id: string, it: StageIte
   // 発現させる手は置き石 (完成形に無い MOD、hand F13) も ☑ の候補 = 棚の窓の「ほかの MOD を選ぶ」(TreeHandShelf の extraAims) と同じ。前は完成の狙いだけで、置き石の ☑ が落ちて狙い無しになった (bone2b)
   const choices = hitChoicesOf(data, doc, id, it, { held: key, omens, echo: opt.echo, veil: opt.veil }, goals);
   const veilH = handOf({ held: key, omens, echo: opt.echo, veil: opt.veil });
-  const stones = opt.hitAims?.length && veilPick(veilH) ? revealAimsOf(data, doc, id, it, veilH).filter((a) => !choices.some((c) => c.modId === a.modId)) : [];
+  const stones = opt.hitAims?.length && veilPick(veilH) ? revealAimsOf(data, doc, id, it, veilH).filter((a) => !choices.some((c) => sameModId(c.modId, a.modId))) : [];
   const pick = opt.hitAims ? pickedHits([...choices, ...stones], opt.hitAims, key, !!opt.spam) : null;
   // 消える候補が 1 つ以下の消去は残したい MOD を聞かない (確定で消える、S-27b。棚と同じ)。消える手 (S-27d) も同じ口 (渡さなければ既定 = 持っている狙い)
   // 残したい MOD に選べるのは外れ MOD 以外 (☑ の印 + まだ外れでない付けたエッセンス、S-27b、棚の窓 use-hand-keep の picks と同じ)

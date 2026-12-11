@@ -3,7 +3,7 @@
  * ツリーの帯の「レシピ ▾」の小窓 (TreeRecipeBar) とレシピの一覧のページ (StageRecipesPage) で同じ物を出す:
  * ベースの絵 (エミュのベース選びと同じ baseArt)・ベースの名前・完成の狙いの数と主な狙い 1 つ (印があれば印の物)・フラクチャーの印の数・空の木か
  */
-import { freshItem, modListFor, tierRankLabel } from "../../../services/craft-stage/engine";
+import { freshItem, modListFor, rowOfModId, tierRankLabel, sameModId } from "../../../services/craft-stage/engine";
 import { baseArt } from "../../../components/art/base-art";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -45,9 +45,9 @@ export function recipeSummary(tree: TreeDoc): RecipeSummary {
   const a = aims.find((x) => x.fractured) ?? aims[0];
   let first = "";
   if (a) {
-    const r = rowsFor(tree.base, tree.itemLevel).find((x) => x.id === a.modId || x.tiers.some((t) => t.modId === a.modId));
+    const r = rowOfModId(rowsFor(tree.base, tree.itemLevel), a.modId);
     // その段の数値の入った文 (use-tree の startModLabel と同じ引き方。行の template は「回避力 #」の形で数値が無い)
-    const t = r?.tiers.filter((x) => (x.modId ?? r.id) === a.modId)[a.tier - 1];
+    const t = r?.tiers.filter((x) => sameModId((x.modId ?? r.id), a.modId))[a.tier - 1];
     const text = t?.text ?? r?.text;
     // 「いずれか」の狙いは借りた元素の文でなく「いずれかの元素耐性」(S-10h ③)
     first = `${a.fractured ? "✦ " : ""}${tierRankLabel(a.tier)} ${text ? (a.anyEle ? eleAnyText(text, a.anyEle, aims.filter((x) => x.anyEle).length) : text) : tr("(このベースに無い MOD)", "(mod not on this base)")}`;

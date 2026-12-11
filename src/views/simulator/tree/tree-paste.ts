@@ -21,7 +21,7 @@ import { askLeave, openTreePage } from "../../../web/page";
 import { track } from "../../../utils/track";
 import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
-import { freshItem, maxQualityOf, tierRankOf } from "../../../services/craft-stage/engine";
+import { freshItem, maxQualityOf, tierRankOf, sameModId } from "../../../services/craft-stage/engine";
 import { GENESIS_MAX, genesisBase, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
 import { markPristine, quickSave, unsaved } from "./tree-save";
 import { logPaste } from "../../daily/paste-log";
@@ -136,7 +136,7 @@ function aimsOfReading(rd: ItemTextReading, mark: boolean): { aims: Aim[]; bad: 
     if (!m.modId || !m.tier) { bad.push({ line: m.text, why: m.unrevealed ? tr("未発現 (発現するまで MOD が決まらない)", "Unrevealed (the mod isn't known yet)") : tr("MOD が分からない", "Unknown mod") }); continue; }
     const tier = Number(m.tier.label.replace(/^T/, ""));
     if (!known.has(`${m.modId}|${tier}`)) { bad.push({ line: m.text, why: tr("完成の MOD の表に無い", "Not in the final-mod table") }); continue; }
-    if (aims.some((a) => a.modId === m.modId)) continue;
+    if (aims.some((a) => sameModId(a.modId, m.modId!))) continue;
     // 枠 (プレ・サフィの数) で削らず、付いている MOD はシミュで作れないので断らず全部 (start D2、11-05 オーナー「シミュに入れたら減らされるんだよな」「ついてるMODそのまま付与しないと」)
     // 冒涜の MOD はフラクチャーできない (完成形の窓と同じ)。印は付けず狙いだけ
     // 貼った素の値も持つ (完成形のカードにそのまま出す、use-tree の goalItem)
@@ -149,7 +149,7 @@ function setAims(aims: Aim[]): void {
   useTree().edit((d) => {
     if (aims.length) d.memoAims = aims; else delete d.memoAims;
     migrateStart(d);
-    d.start!.mods = d.start!.mods.filter((m) => !aims.some((a) => a.fractured && a.modId === m.modId));
+    d.start!.mods = d.start!.mods.filter((m) => !aims.some((a) => a.fractured && sameModId(a.modId, m.modId)));
     // (S-08j2、スイッチ genesisStart) 創生の樹の行は「始まりに付ける」と同じ: スタートの ＋MOD にも同じ段で入れる (品はレアから。木から出ない部位は狙いだけ)
     const data = s.data.value;
     if (data && genesisOn() && genesisBase(d.base, freshItem(data, d.base, d.itemLevel, "rare").cls.category))

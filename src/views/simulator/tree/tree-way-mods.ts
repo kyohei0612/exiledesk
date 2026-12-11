@@ -4,7 +4,7 @@
  * 「どれか n つ残る」の束で自動でまとめる。前の行ごとの「途中で消える / 残る」(S-30、TreeDoc.wayMods) は 11-07 に撤回
  * (オーナー「エッセンスは途中で消えるとかべつにいらんかな」。前の保存の印の MOD は開く時に tree-migrate が完成形から外す)
  */
-import { craftedKindOf, isDesecratedSource, mulberry32, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { craftedKindOf, isDesecratedSource, mulberry32, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { craftedLimitOf } from "../../../services/craft-stage/apply-essence";
 import { placeMods } from "../../../services/simulator/sim-engine";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -41,6 +41,6 @@ export const bundleTag = (lim: number): RowTag => smallTag("wayBundle", { lim })
 /** 完成形のカードに足す狙いの行 (束・枠の外の狙い。エンジンでその MOD だけ付けた形から取る) */
 export function aimRows(data: PatchData, doc: TreeDoc, aims: readonly Aim[]): StageMod[] {
   return aims.flatMap((a) => {
-    try { const it = placeMods(data, doc.base, doc.itemLevel, [{ modId: a.modId, tier: a.tier }], mulberry32(1)).item; const m = [...it.prefixes, ...it.suffixes].find((x) => x.modId === a.modId); return m ? [m] : []; } catch { return []; }
+    try { const it = placeMods(data, doc.base, doc.itemLevel, [{ modId: a.modId, tier: a.tier }], mulberry32(1)).item; const m = [...it.prefixes, ...it.suffixes].find((x) => sameModId(x.modId, a.modId)); return m ? [m] : []; } catch { return []; }
   });
 }

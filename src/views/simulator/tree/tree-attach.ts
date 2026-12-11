@@ -9,6 +9,7 @@ import { migrateStart, startRarity, type Aim, type TreeDoc } from "../../../serv
 import type { PatchData } from "../../../services/craft-stage/engine";
 import { dropStartMod, genesisOn, isGenesisMod, putStartMod } from "../../../services/simulator/tree/tree-genesis";
 import { dropFluxIfNone } from "../../../services/simulator/tree/tree-goal-flux";
+import { sameModId } from "../../../services/craft-stage/engine";
 
 /** start = 創生の樹の MOD の「ふつう」(S-08j2、スイッチ genesisStart): 狙い (ふつうと同じ) にしてスタートの ＋MOD にも入れる */
 export type AttachWay = "normal" | "fracture" | "desecrated" | "start";
@@ -47,7 +48,7 @@ export function wayBlock(group: string | undefined, w: AttachWay, g?: { genesis:
 /** その段以上をその付け方の狙いにする (段が違えば替える。✦ はフラクチャーの時だけ、via は冒涜の時だけ) */
 export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay, data?: PatchData | null): void {
   const list = d.memoAims ?? [];
-  let g = list.find((a) => a.modId === modId && !a.anyEle); // 「いずれかの元素耐性」(S-10h) は元素を決めた狙いと別
+  let g = list.find((a) => sameModId(a.modId, modId) && !a.anyEle); // 「いずれかの元素耐性」(S-10h) は元素を決めた狙いと別
   if (!g) { g = { modId, tier }; list.push(g); }
   else if (g.tier !== tier) { g.tier = tier; delete g.values; }
   if (w === "fracture") g.fractured = true; else delete g.fractured;
@@ -55,7 +56,7 @@ export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay, 
   d.memoAims = list;
   migrateStart(d);
   // ✦ の MOD はスタートの＋の MOD から外す (use-tree の toggleFracture と同じ)
-  d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && a.modId === m.modId));
+  d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && sameModId(a.modId, m.modId)));
   // (S-08j2) 始まりに付ける = スタートの ＋MOD にも同じ段で (品はレアから = startRarity の startHasGenesis)
   if (w === "start") d.start!.mods = putStartMod(d.start!.mods, modId, tier);
   d.start!.rarity = startRarity(d, data);
@@ -63,7 +64,7 @@ export function attachIn(d: TreeDoc, modId: string, tier: number, w: AttachWay, 
 
 /** 狙いから外す */
 export function detachIn(d: TreeDoc, modId: string, data?: PatchData | null): void {
-  const all = d.memoAims ?? [], hit = all.find((a) => a.modId === modId && !a.anyEle) ?? all.find((a) => a.modId === modId), next = all.filter((a) => a !== hit); // 元素を決めた狙いを先に (S-10h)
+  const all = d.memoAims ?? [], hit = all.find((a) => sameModId(a.modId, modId) && !a.anyEle) ?? all.find((a) => sameModId(a.modId, modId)), next = all.filter((a) => a !== hit); // 元素を決めた狙いを先に (S-10h)
   if (next.length) d.memoAims = next; else delete d.memoAims;
   dropFluxIfNone(d, !!hit?.flux); // (S-31k ⑥) フラックスを掛けた狙いを外したらフラックスも
   migrateStart(d);

@@ -4,6 +4,7 @@
  * 白ベースから = 印を全部外す (フラクチャー無し)。1 回の編集 (1 つ戻すで戻せる)
  */
 import { aimKey, migrateStart, multiFracWhite, startRarity, type Aim, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { sameModId } from "../../../services/craft-stage/engine";
 
 
 /** 決める: key = ✦ にする狙い (aimKey。複数可 = null・空 = 白ベースから)、from = (a) / (b) */
@@ -14,7 +15,7 @@ export function applyStartChoice(d: TreeDoc, key: string | readonly string[] | n
   migrateStart(d);
   // ✦ が 2 つ以上の窓は選んでいない (白ベースからだけ) ので、自動の印は残す (✦ が 1 つに戻ったらフラクチャー済みからへ)
   if (keys.length && !multiFracWhite(d)) { d.start!.from = from; delete d.start!.autoWhite; }
-  d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && a.modId === m.modId));
+  d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && sameModId(a.modId, m.modId)));
   d.start!.rarity = startRarity(d);
 }
 /** (S-13d) 「ノーマルから (MOD 無し)」: スタートの ＋MOD・外れ MOD・格の選びを空にする (ルーンは残す) */

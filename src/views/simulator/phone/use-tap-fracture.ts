@@ -11,6 +11,7 @@ import { tr } from "../../../i18n/lang";
 import type { StageMod } from "../../../services/craft-stage/engine";
 import { useTree } from "../tree/use-tree";
 import { useEleFold } from "../tree/use-ele-fold";
+import { sameModId } from "../../../services/craft-stage/engine";
 
 export function useTapFracture() {
   const t = useTree();
@@ -28,7 +29,7 @@ export function useTapFracture() {
   });
   /** カードの MOD を押した (狙いでない MOD・冒涜の MOD は付けない。付いている印を外すのはよい) */
   function tap(modId: string, m?: StageMod): void {
-    const g = t.goals.value.find((a) => a.modId === modId);
+    const g = t.goals.value.find((a) => sameModId(a.modId, modId));
     if (!g || (m?.desecrated && !g.fractured)) return;
     // 「いずれか」の行は「いずれか」の 1 本そのものに ✦ (PC の TreeGoalPage の onCardFracture と同じ、11-23 オーナー)
     if (g.anyEle) { ef.toggleFracture(g.tier); return; }

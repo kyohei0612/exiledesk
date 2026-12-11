@@ -9,7 +9,7 @@
  * ヒネコラで予見したアイテムの神だけ、一番上に「予見リセット」の ☑ (S-202 ⑤、☑ で全部の MOD を手前の神の目標で完了にする)
  */
 import { computed, nextTick, ref, watch } from "vue";
-import { rerollableMods, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { rerollableMods, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import { retext } from "../../../services/simulator/sim-engine";
 import { divineRange } from "../../../services/simulator/tree/tree-divine";
 import type { Aim, DivineTarget } from "../../../services/simulator/tree/tree-model";
@@ -22,19 +22,19 @@ const emit = defineEmits<{ targets: [DivineTarget[]]; foreReset: [boolean]; deci
 
 /** 神で数値が振り直される MOD (✦・未発現・数値の無い物は振り直されない = エンジンの rerollableMods) */
 const rolled = computed((): StageMod[] => rerollableMods(props.item));
-const isAim = (m: StageMod): boolean => props.aims.some((a) => a.modId === m.modId);
+const isAim = (m: StageMod): boolean => props.aims.some((a) => sameModId(a.modId, m.modId));
 const lit = computed(() => rolled.value.filter(isAim));
 const gray = computed(() => rolled.value.filter((m) => !isAim(m)));
-const isDone = (m: StageMod): boolean => m.values.every((_, vi) => props.targets.some((t) => t.modId === m.modId && t.vi === vi));
+const isDone = (m: StageMod): boolean => m.values.every((_, vi) => props.targets.some((t) => sameModId(t.modId, m.modId) && t.vi === vi));
 /** 今決める MOD = 再設定で選んだ物、無ければ上から最初の完了していない物。全部完了なら null (「決定」が光る) */
 const editing = ref<string | null>(null);
-const current = computed((): StageMod | null => lit.value.find((m) => m.modId === editing.value && !isDone(m)) ?? lit.value.find((m) => !isDone(m)) ?? null);
-const isNow = (m: StageMod): boolean => current.value?.modId === m.modId;
+const current = computed((): StageMod | null => lit.value.find((m) => !!editing.value && sameModId(m.modId, editing.value) && !isDone(m)) ?? lit.value.find((m) => !isDone(m)) ?? null);
+const isNow = (m: StageMod): boolean => !!current.value && sameModId(current.value.modId, m.modId);
 /** 今決める MOD の値 (完了までの下書き)。始まりは前に完了した値 (再設定) か divineStart */
 const draft = ref<number[]>([]);
 /** 前に完了した値 (再設定で外しても覚えておく) */
 const last: Record<string, number> = {};
-const firstOf = (m: StageMod, vi: number): number => props.targets.find((t) => t.modId === m.modId && t.vi === vi)?.value ?? last[`${m.modId}|${vi}`] ?? props.start(m.modId, vi) ?? m.values[vi]!;
+const firstOf = (m: StageMod, vi: number): number => props.targets.find((t) => sameModId(t.modId, m.modId) && t.vi === vi)?.value ?? last[`${m.modId}|${vi}`] ?? props.start(m.modId, vi) ?? m.values[vi]!;
 watch(() => current.value?.modId, () => { const m = current.value; draft.value = m ? m.values.map((_, vi) => firstOf(m, vi)) : []; }, { immediate: true });
 /** ↑↓ の刻み = 段の数値の小数の桁 (整数なら 1) */
 const stepOf = (m: StageMod, vi: number): number => { const r = m.ranges[vi] ?? []; const d = Math.max(0, ...r.map((x) => (String(x).split(".")[1] ?? "").length)); return 10 ** -d; };
@@ -48,11 +48,11 @@ const atEnd = (m: StageMod, vi: number, dir: 1 | -1): boolean => { const r = div
 function done(m: StageMod): void {
   editing.value = null;
   m.values.forEach((_, vi) => { last[`${m.modId}|${vi}`] = draft.value[vi] ?? firstOf(m, vi); });
-  emit("targets", [...props.targets.filter((t) => t.modId !== m.modId), ...m.values.map((_, vi) => ({ modId: m.modId, vi, value: draft.value[vi] ?? firstOf(m, vi) }))]);
+  emit("targets", [...props.targets.filter((t) => !sameModId(t.modId, m.modId)), ...m.values.map((_, vi) => ({ modId: m.modId, vi, value: draft.value[vi] ?? firstOf(m, vi) }))]);
 }
 function redo(m: StageMod): void {
   editing.value = m.modId;
-  emit("targets", props.targets.filter((t) => t.modId !== m.modId));
+  emit("targets", props.targets.filter((t) => !sameModId(t.modId, m.modId)));
 }
 /** 予見リセット ☑: 目標は道の手前の神で決めた値 (今出ている数値ではない) なので、☑ で全部の MOD をその値で完了にする */
 function setReset(v: boolean): void {
@@ -61,7 +61,7 @@ function setReset(v: boolean): void {
 }
 /** 行の文は今の値 (下書き・完了した目標) で作り直す (見本の乱数の値だと ↑↓ の値と食い違う)。狙いでない MOD は見本のまま */
 const textOf = (m: StageMod): string => { if (!isAim(m)) return tr(m.textJa, m.textEn); const t = retext(m, m.values.map((_, vi) => valueText(m, vi))); return tr(t.textJa, t.textEn); };
-const valueText = (m: StageMod, vi: number): number => (isNow(m) ? draft.value[vi] : props.targets.find((t) => t.modId === m.modId && t.vi === vi)?.value) ?? firstOf(m, vi);
+const valueText = (m: StageMod, vi: number): number => (isNow(m) ? draft.value[vi] : props.targets.find((t) => sameModId(t.modId, m.modId) && t.vi === vi)?.value) ?? firstOf(m, vi);
 const rangeText = (m: StageMod, vi: number): string => { const r = divineRange(props.item, { modId: m.modId, vi }); return r ? `${r[0]}〜${r[1]}` : ""; };
 /** スポットライト: 光らせる所 (今の MOD の行・完了した行の「再設定」・全部完了なら「決定」) だけ暗幕の上に出す */
 const spot = computed(() => lit.value.length > 0);

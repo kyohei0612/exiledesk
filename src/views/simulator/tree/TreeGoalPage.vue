@@ -15,7 +15,7 @@ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue"
 import { craftStage as s } from "../../../state/craft-stage";
 import { jaTypeName } from "../../../i18n/item-names-ja";
 import { tr } from "../../../i18n/lang";
-import { tierRankLabel, type StageMod } from "../../../services/craft-stage/engine";
+import { tierRankLabel, type StageMod, sameModId } from "../../../services/craft-stage/engine";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { goalBlockLoose } from "./tree-goal-cap";
 import { rowBlockLines } from "../../../services/simulator/sim-engine";
@@ -179,12 +179,12 @@ function blockOf(modId: string, tier: number): string | null {
   if (!d) return null;
   // クラフト MOD は 2 つ目以降も足せる (上限を超えた分は束「どれか n つ残る」、hand E25)。クラフトどうしの上限は goalBlockLoose が見ないので、組は全部渡す
   // (前はほかのクラフト MOD を組から除いていて、エッセンス・合金の 10 (start E1) と同じ系統の断りが効かなかった。12-10 監査 A4)
-  const lv = doc.ilvlFit ? FIT_ILVL : doc.itemLevel, aims = t.goals.value.filter((a) => a.modId !== modId).map((a) => ({ modId: a.modId, tier: a.tier }));
+  const lv = doc.ilvlFit ? FIT_ILVL : doc.itemLevel, aims = t.goals.value.filter((a) => !sameModId(a.modId, modId)).map((a) => ({ modId: a.modId, tier: a.tier }));
   const key = `${doc.base}|${lv}|${JSON.stringify(aims)}`;
   if (key !== blockFor) { blockFor = key; blockMemo = new Map(); }
   const k = `${modId}|${tier}`;
   // 候補は枠に縛らず 10 まで (start E1、スイッチ goalTen): 枠以外の断りだけ
-  if (!blockMemo.has(k)) blockMemo.set(k, goalBlockLoose(d, doc.base, lv, aims, { modId, tier }, t.goals.value.some((a) => a.modId === modId)));
+  if (!blockMemo.has(k)) blockMemo.set(k, goalBlockLoose(d, doc.base, lv, aims, { modId, tier }, t.goals.value.some((a) => sameModId(a.modId, modId))));
   return blockMemo.get(k) ?? null;
 }
 /** 開いた行の頭に出す押せない理由 (理由ごとに段をまとめる。全部の段が押せる・もう狙いの行は無し。10-26 モンキー 7 の 6「灰色のボタンが並ぶだけで理由が見えない、スマホは乗せる事もできない」) */
@@ -192,12 +192,12 @@ function rowBlocks(r: Parameters<typeof rowBlockLines>[0]): Array<{ why: string;
   return rowGoal(r) ? [] : rowBlockLines(r, blockOf);
 }
 /** その行 (系統) の狙い (段ごとに modId が違うまとめ行もあるので、行の段のどれかの modId で引く) */
-const rowGoal = (r: { id: string; tiers: Array<{ modId?: string }> }): Aim | undefined => t.goals.value.find((a) => !a.anyEle && (a.modId === r.id || r.tiers.some((x) => x.modId === a.modId)));
+const rowGoal = (r: { id: string; tiers: Array<{ modId?: string }> }): Aim | undefined => t.goals.value.find((a) => !a.anyEle && (sameModId(a.modId, r.id) || r.tiers.some((x) => !!x.modId && sameModId(x.modId, a.modId))));
 /**
  * その段の行が狙いの中のどこか (10-24 オーナー「T2 を選んだら T2 以上」、狙いは MOD 1 つ): "pick" = 選んだ段 (✓ 狙い)、"in" = 選んだ段より上で含まれる (控えめな「含む」)、null = 狙いの外
  */
 function goalAt(modId: string, tier: number): "pick" | "in" | null {
-  const g = t.goals.value.find((a) => a.modId === modId && !a.anyEle);
+  const g = t.goals.value.find((a) => sameModId(a.modId, modId) && !a.anyEle);
   return !g ? null : g.tier === tier ? "pick" : tier < g.tier ? "in" : null;
 }
 const marks = computed(() => t.goals.value.filter((a) => a.fractured).map((a) => a.modId));
@@ -225,7 +225,7 @@ function toTree(after?: () => void): void {
 }
 /** カードの行の × = 一覧で外したのと同じ (狙いから外す、印も一緒に外れる。10-24 夜オーナー「アイテムにつく UI からもバツで消したい」) */
 function onCardRemove(modId: string): void {
-  const g = t.goals.value.find((a) => a.modId === modId);
+  const g = t.goals.value.find((a) => sameModId(a.modId, modId));
   // 「いずれかの元素耐性」の 1 本は 1 回で丸ごと外す (一覧の × と同じ。前は借りた元素の MOD を普通の狙いとして外し、火・冷気・雷が 1 つずつ消えた、11-16 オーナー「UI上はそもそも1発で消えて欲しい」)
   // カードは本の数だけ行があるが、どの行の × でも組ごと外す (S-10h ①、11-16・11-20)
   if (g?.anyEle) { ef.setCount(0, g.tier); return; }
@@ -233,7 +233,7 @@ function onCardRemove(modId: string): void {
 }
 /** カードの行の右クリック = その狙いの段で印を付け外し (狙いでない MOD は来ない) */
 function onCardFracture(m: StageMod): void {
-  const g = t.goals.value.find((a) => a.modId === m.modId);
+  const g = t.goals.value.find((a) => sameModId(a.modId, m.modId));
   // 冒涜の MOD は印を付けられない (付いている印を外すのはよい)
   if (m.desecrated && !g?.fractured) return;
   // 「いずれか」の行は「いずれか」の 1 本そのものに ✦ (借りた元素の MOD を普通の狙いとして ✦ にしない、11-23 オーナー)
@@ -241,7 +241,7 @@ function onCardFracture(m: StageMod): void {
   if (g) markFracture(g.modId, g.tier);
 }
 /** 段の行の MOD の今の狙い (元素を決めた狙い。「付ける」と「フラックス」で同じ物を渡す) */
-const aimOfRow = (id: string): Aim | undefined => t.goals.value.find((a) => a.modId === id && !a.anyEle);
+const aimOfRow = (id: string): Aim | undefined => t.goals.value.find((a) => sameModId(a.modId, id) && !a.anyEle);
 /** 完成の MOD の段の説明 (日本語・英語の組、1 つの事 = 1 行。3 つ目が true の行は PC だけ = スマホに右クリックは無い、10-26 猿の 9) */
 const HELP: Array<[string, string, boolean?]> = [
   [`狙いにする: その${TIER}以上が付けば当たり (狙いは MOD 1 つ、上の${TIER}は「含む」)`, "Target: a hit if that tier or better rolls (one target per mod; higher tiers are included)"],

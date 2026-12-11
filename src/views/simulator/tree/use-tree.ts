@@ -6,7 +6,7 @@ import { computed, ref, shallowRef, watch } from "vue";
 import { craftStage as s } from "../../../state/craft-stage"; import { autoDone, clearAutoDone } from "./tree-hand-done"; import { jewelBlocked, jewelLockOf } from "./tree-jewel-lock";
 import { priceOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { makeBaseCost } from "./use-tree-cost"; import { makeAimLabels } from "./use-tree-labels";
-import { freshItem, modListFor } from "../../../services/craft-stage/engine";
+import { freshItem, modListFor, rowOfModId, sameModId } from "../../../services/craft-stage/engine";
 import { minIlvlFor } from "../../../services/craft-stage/engine";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
 import { carryAims, retext } from "../../../services/simulator/sim-engine";
@@ -331,12 +331,12 @@ const reportOpen = ref(false);
 const startPage = ref(false);
 /** 完成の狙い (0 の箱で決める。前の「欲しい MOD のメモ」memoAims を使い回す。後の箱の当たりはこの一覧から選ぶ、オーナー 10-22) */
 const goals = computed((): Aim[] => doc.value.memoAims ?? []);
-const hasGoal = (modId: string, tier: number): boolean => goals.value.some((a) => a.modId === modId && a.tier === tier && !a.anyEle); // いずれかの元素耐性 (S-10h) は今の行の印にしない
+const hasGoal = (modId: string, tier: number): boolean => goals.value.some((a) => sameModId(a.modId, modId) && a.tier === tier && !a.anyEle); // いずれかの元素耐性 (S-10h) は今の行の印にしない
 /** 狙いにする / 外す (同じ MOD は段だけ替える。1 つ戻すで戻せる) */
 function toggleGoal(modId: string, tier: number): void {
   simOp("pick-goal-mod");
   edit((d) => {
-    const list = d.memoAims ?? [], same = list.find((a) => a.modId === modId && !a.anyEle), mine = (a: Aim): boolean => a.modId === modId && !a.anyEle;
+    const list = d.memoAims ?? [], same = list.find((a) => sameModId(a.modId, modId) && !a.anyEle), mine = (a: Aim): boolean => sameModId(a.modId, modId) && !a.anyEle;
     // 段を替えたら貼り付けの値は外す (その段の幅に入らない)
     const next = same?.tier === tier ? list.filter((a) => !mine(a)) : same ? list.map((a) => (mine(a) ? { modId, tier, ...(a.fractured ? { fractured: true as const } : {}) } : a)) : [...list, { modId, tier }];
     if (next.length) d.memoAims = next; else delete d.memoAims;
@@ -350,7 +350,7 @@ function toggleGoal(modId: string, tier: number): void {
  */
 function toggleFracture(modId: string, tier: number): void {
   edit((d) => {
-    const list = d.memoAims ?? [], g = list.find((a) => a.modId === modId && !a.anyEle);
+    const list = d.memoAims ?? [], g = list.find((a) => sameModId(a.modId, modId) && !a.anyEle);
     // 印は 1 つだけ: 付けるとほかの印は外れる (10-26 夜オーナー「PC もスマホも 1 つだけ」。始め方はツリーへ行く時の窓 TreeStartAsk)
     // 複数付けられるので外さない (10-28 オーナー「✦ を複数設定してよい」)
     if (!g) list.push({ modId, tier, fractured: true });
@@ -358,7 +358,7 @@ function toggleFracture(modId: string, tier: number): void {
     else { if (g.tier !== tier) delete g.values; g.tier = tier; g.fractured = true; }
     d.memoAims = list;
     migrateStart(d);
-    d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && a.modId === m.modId));
+    d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && sameModId(a.modId, m.modId)));
     d.start!.rarity = startRarity(d);
   });
 }
@@ -381,14 +381,14 @@ const goalItem = computed((): { item: StageItem; note: string | null; left: Arra
   // 文 (textJa / textEn) も値から作り直す (エンジンの retext。値だけ替えると文は段の中央のままだった)
   // 貼り付けの読みは「減少」を負の値で返し、エンジンの MOD の値は正の向きの物がある。符号が合わない時は差し替えない (文が崩れた、t1 の要求能力値)
   const pasted = (m: StageItem["prefixes"][number]): typeof m => {
-    const v = goals.value.find((a) => a.modId === m.modId && a.values?.length === m.values.length)?.values;
+    const v = goals.value.find((a) => sameModId(a.modId, m.modId) && a.values?.length === m.values.length)?.values;
     return v && v.every((x, i) => Math.sign(x) === Math.sign(m.values[i]!) || x === 0) ? { ...m, values: [...v], ...retext(m, v, data) } : m;
   };
   const item0 = goals.value.some((a) => a.values) ? { ...r.item, prefixes: r.item.prefixes.map(pasted), suffixes: r.item.suffixes.map(pasted) } : r.item;
   // エミュから来た木は暗黙もエミュの値のまま (振りの種を写す、10-26 夜オーナー)
   const gi = d.goalImplicit?.base === d.base ? d.goalImplicit : null;
   const item = gi ? { ...item0, rollSeed: gi.rollSeed, implicitRoll: gi.implicitRoll, implicitFixed: gi.implicitFixed } : item0;
-  return { item, note: null, left: r.left.map((x) => ({ modId: x.modId, tier: x.tier, ...(marks.some((a) => a.modId === x.modId) ? { fractured: true as const } : {}), reason: x.reason })) };
+  return { item, note: null, left: r.left.map((x) => ({ modId: x.modId, tier: x.tier, ...(marks.some((a) => sameModId(a.modId, x.modId)) ? { fractured: true as const } : {}), reason: x.reason })) };
 });
 /** 完成形のレアリティ (0 の箱、TreeDoc.goal。無ければレア。1 つ戻すで戻せる) */
 const goalRarity = computed((): TreeRarity => doc.value.goal?.rarity ?? "rare");
@@ -462,10 +462,10 @@ const rows = computed((): ModRow[] => {
   if (!data) return [];
   return modListFor(data, freshItem(data, doc.value.base, doc.value.itemLevel, "rare"));
 });
-const rowOfMod = (modId: string): ModRow | undefined => rows.value.find((r) => r.id === modId || r.tiers.some((t) => t.modId === modId));
+const rowOfMod = (modId: string): ModRow | undefined => rowOfModId(rows.value, modId);
 
 // 当たりの札・始まりの MOD の文は use-tree-labels.ts (1 ファイル 500 行まで、11-16 整理 ③)
-const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => r.tiers.filter((x) => (x.modId ?? r.id) === modId); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
+const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => r.tiers.filter((x) => sameModId((x.modId ?? r.id), modId)); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
 const { aimLabel, aimShort, boxAimLabel, startModLabel } = makeAimLabels(rowOfMod, tiersOf, (id, x) => (s.data.value ? eleDailyText(s.data.value, doc.value, id, x) : x), () => doc.value.memoAims ?? [], (g, m) => !!s.data.value && sameAim(s.data.value, { modId: g.modId, tier: g.tier }, m)); // 「いずれか」2 本以上は ①② (S-10h2 ⑥)・始まりの MOD も「いずれか」の札 (S-10h2 ④)
 
 /** ツリーのベースのアイテム (値段の鍵を引く。骨は部位で顎骨・肋骨・鎖骨が変わる) */
