@@ -1,0 +1,113 @@
+/* ============================================================
+ * エミュの面の枠 — c の作り (細い枠・地は今の茶) のまま、枠の線と飾りだけをゲームの 1.0 の UI の絵に替えた 3 通り (12-12 デザイン部長、見本)
+ * オーナー 12-12「確かに色は茶色の方が良いんだろうな…枠だけゲーム内絵はどうだろうか今の感じの枠だけ違うものに」
+ * 並び・大きさ・余白は変えない: 枠は面の ::after (押さない)、仕切りは列の間の溝 (12px) の ::before。
+ * <html data-emu-frame="g1|g2|g3">。絵は art/ (README.md の出どころ)。
+ * ============================================================ */
+
+:root:root:root:root:root:root[data-emu-frame^="g"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  position: relative;
+  border-color: transparent;
+  border-radius: 0;
+  background: linear-gradient(180deg, #181614, #100f0d);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame^="g"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  content: ""; display: block !important; position: absolute; pointer-events: none; z-index: 3; background: none; border-style: solid;
+}
+:root:root:root:root:root:root[data-emu-frame^="g"] main [data-mod-sec] .grid > div + div { position: relative; }
+:root:root:root:root:root:root[data-emu-frame^="g"] main [data-mod-sec] .grid > div + div::before {
+  content: ""; display: block; position: absolute; top: 2px; bottom: 2px; pointer-events: none;
+}
+
+/* ---------- g1: 持ち物の枠の鉄の縁 (Common/12x5_InventoryBorder の上下左右) — c にいちばん近い、暗い鉄の細い枠 ---------- */
+:root:root:root:root:root:root[data-emu-frame="g1"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -2px; border-width: 6px; border-image: url(art/invframe.webp) 17 / 6px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g1"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #4a4540, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g1"] main [data-mod-sec] .grid > div + div::before { left: -9px; width: 6px; background: url(art/bar-v.webp) center / 100% 100%; }
+
+/* ---------- g2: 青銅の隅飾り (Common/LoadingScreenBorder の隅) — 細い青銅の枠と四隅の渦 ---------- */
+:root:root:root:root:root:root[data-emu-frame="g2"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -3px; border-width: 22px; border-image: url(art/corners.webp) 60 / 22px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g2"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a48, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g2"] main [data-mod-sec] .grid > div + div::before { left: -12px; width: 12px; background: url(art/sep-v.webp) center / 100% 100%; }
+
+/* ---------- g3: 城の額縁を細く (InventoryPanel/InventoryAreaFrame を 0.35 倍) — 金の筋の黒鉄、上の隅に小さなガーゴイル ---------- */
+:root:root:root:root:root:root[data-emu-frame="g3"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: -11px -3px -2px -3px; border-width: 16px 20px 5px 20px; border-image: url(art/castle.webp) 46 56 14 56 / 16px 20px 5px 20px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g3"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a3a, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g3"] main [data-mod-sec] .grid > div + div::before { left: -9px; width: 6px; background: url(art/bar-v.webp) center / 100% 100%; }
+
+/* ---------- g2b: g2 を面の内側に収めた形 (12-12 オーナー「g2で　縁ぎりぎりすぎて置いてる感じするから何とかならんかサイズ内」) ----------
+   枠を面の外へはみ出さず内側 (inset 0) に描き、太さ 22px → 14px (渦の飾り 約 7px。面の内側の空き 10〜17px なので字まで 3px 以上空く)。
+   枠の内側に薄い影を入れ、載せた枠でなく面に彫り込んだ縁に見せる */
+:root:root:root:root:root:root[data-emu-frame="g2b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame="g2b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: 0; border-width: 14px; border-image: url(art/corners.webp) 60 / 14px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g2b"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a48, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g2b"] main [data-mod-sec] .grid > div + div::before { left: -12px; width: 12px; background: url(art/sep-v.webp) center / 100% 100%; }
+
+/* ---------- g3b: g3 を g2b と同じ条件で面の内側に収めた形 (12-12 オーナー「ｇ３も同じように条件　どっちか選ぶわ」) ----------
+   額の絵は上の棒が下寄り (絵の 46px の中の 30〜46px) なので、上 10px・左右 12px・下 3px (0.22 倍)。棒は面の上から 6.5〜10px で、字 (いちばん近くて 10px) に掛からない */
+:root:root:root:root:root:root[data-emu-frame="g3b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.35), inset 0 0 16px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame="g3b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  inset: 0; border-width: 10px 12px 3px 12px; border-image: url(art/castle.webp) 46 56 14 56 / 10px 12px 3px 12px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g3b"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a3a, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g3b"] main [data-mod-sec] .grid > div + div::before { left: -9px; width: 6px; background: url(art/bar-v.webp) center / 100% 100%; }
+
+/* ---------- g2c・g3c: 枠をもっと見せる (12-12 オーナー「もっと枠ひょうじしていいよ　被りすぎどっちも」) ----------
+   g2b・g3b の内側の影 (枠が埋もれて見えた) をやめ、面の縁の線も消して枠の絵だけにする。太さを上げる: g2 14 → 20px、g3 上 10・左右 12・下 3 → 14・16・4px。
+   面の内側に収めるのは同じ。MOD の区画は字が縁から 約 10px と近いので、そこだけ g2b・g3b の細さのまま */
+:root:root:root:root:root:root:is([data-emu-frame="g2c"], [data-emu-frame="g3c"]) main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame="g2c"] main [data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel)::after {
+  inset: 0; border-width: 20px; border-image: url(art/corners.webp) 60 / 20px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g2c"] main [data-mod-sec]::after { inset: 0; border-width: 14px; border-image: url(art/corners.webp) 60 / 14px stretch; }
+:root:root:root:root:root:root[data-emu-frame="g2c"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a48, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g2c"] main [data-mod-sec] .grid > div + div::before { left: -12px; width: 12px; background: url(art/sep-v.webp) center / 100% 100%; }
+:root:root:root:root:root:root[data-emu-frame="g3c"] main [data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel)::after {
+  inset: 0; border-width: 14px 16px 4px 16px; border-image: url(art/castle.webp) 46 56 14 56 / 14px 16px 4px 16px stretch;
+}
+:root:root:root:root:root:root[data-emu-frame="g3c"] main [data-mod-sec]::after { inset: 0; border-width: 10px 12px 3px 12px; border-image: url(art/castle.webp) 46 56 14 56 / 10px 12px 3px 12px stretch; }
+:root:root:root:root:root:root[data-emu-frame="g3c"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a3a, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g3c"] main [data-mod-sec] .grid > div + div::before { left: -9px; width: 6px; background: url(art/bar-v.webp) center / 100% 100%; }
+
+/* ---------- g2d・g3d: 枠を前・面の地を後ろ (12-12 オーナー「枠を前に出して枠からはみ出た分を消せばいいのか枠にリンクさせたらズレないよな　枠前で内背景は後ろのままで調整しようか」) ----------
+   枠 = 面の ::after を面の箱に合わせて (inset 0、面にひも付くのでずれない) 字より前 (z-index 3)。
+   面の地 = 面の ::before に移し、枠の棒の真ん中より内側だけに敷く (棒の外の飾りの所に地がはみ出ない)。面そのものの地と縁の線は消す。
+   太さ: g2 22px (棒は 1.5〜5.5px、地は 3px 内から)、g3 上 14・左右 18・下 5px (上の棒は 9〜14px、地は 11px 内から)。MOD の区画は字が近いので g2 16px・g3 上 10px */
+:root:root:root:root:root:root:is([data-emu-frame="g2d"], [data-emu-frame="g3d"]) main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+:root:root:root:root:root:root:is([data-emu-frame="g2d"], [data-emu-frame="g3d"]) main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::before {
+  content: ""; display: block !important; position: absolute; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #181614, #100f0d);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame="g2d"] main [data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel)::after { inset: 0; border-width: 22px; border-image: url(art/corners.webp) 60 / 22px stretch; }
+:root:root:root:root:root:root[data-emu-frame="g2d"] main [data-mod-sec]::after { inset: 0; border-width: 16px; border-image: url(art/corners.webp) 60 / 16px stretch; }
+:root:root:root:root:root:root[data-emu-frame="g2d"] main [data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel)::before { inset: 3px; }
+:root:root:root:root:root:root[data-emu-frame="g2d"] main [data-mod-sec]::before { inset: 2px; }
+:root:root:root:root:root:root[data-emu-frame="g2d"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a48, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g2d"] main [data-mod-sec] .grid > div + div::before { left: -12px; width: 12px; background: url(art/sep-v.webp) center / 100% 100%; }
+:root:root:root:root:root:root[data-emu-frame="g3d"] main [data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel)::after { inset: 0; border-width: 14px 18px 5px 18px; border-image: url(art/castle.webp) 46 56 14 56 / 14px 18px 5px 18px stretch; }
+:root:root:root:root:root:root[data-emu-frame="g3d"] main [data-mod-sec]::after { inset: 0; border-width: 10px 13px 4px 13px; border-image: url(art/castle.webp) 46 56 14 56 / 10px 13px 4px 13px stretch; }
+:root:root:root:root:root:root[data-emu-frame="g3d"] main [data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel)::before { inset: 11px 3px 2px 3px; }
+:root:root:root:root:root:root[data-emu-frame="g3d"] main [data-mod-sec]::before { inset: 8px 2px 2px 2px; }
+:root:root:root:root:root:root[data-emu-frame="g3d"] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px #6b5a3a, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="g3d"] main [data-mod-sec] .grid > div + div::before { left: -9px; width: 6px; background: url(art/bar-v.webp) center / 100% 100%; }

@@ -1,0 +1,50 @@
+/* ============================================================
+ * エミュの全体の雰囲気 3 通り — c「黒鋼の枠と角の金具」+ ページ・卓・面・横の欄の地の色 (12-12 デザイン部長、見本)
+ * オーナー 12-12「枠以外の背景今茶色だけどそこも含めて全体雰囲気の絵も欲しい　リリースからずっと茶色だし」「後ろ茶色じゃなくて青っぽいグレーでもおｋ　暗い青とか？」
+ * 並び・大きさ・余白は変えない (色と影だけ)。<html data-emu-frame="m-navy|m-slate|m-steel">。
+ * 今の茶 = ページ rgb(11,9,8) + 上の橙の光・卓 rgb(24,20,18)・面と横の欄 rgba(36,30,26,.78)。
+ * ============================================================ */
+
+:root[data-emu-frame="m-navy"] {
+  --m-page: #070b12; --m-glow: rgba(90, 140, 255, 0.09); --m-table: #0d1420; --m-panel: rgba(20, 30, 46, 0.82); --m-head: rgba(7, 11, 18, 0.85);
+  --m-in1: #152030; --m-in2: #0c1320; --m-line: #1c2738; --m-line2: #34445a; --m-metal: #7d8ea3; --m-card: #2c3a4e;
+}
+:root[data-emu-frame="m-slate"] {
+  --m-page: #0b0d10; --m-glow: rgba(150, 175, 205, 0.07); --m-table: #14181d; --m-panel: rgba(30, 36, 44, 0.82); --m-head: rgba(11, 13, 16, 0.85);
+  --m-in1: #1b2027; --m-in2: #12161b; --m-line: #22282f; --m-line2: #3a434d; --m-metal: #8a96a3; --m-card: #3a434d;
+}
+:root[data-emu-frame="m-steel"] {
+  --m-page: #09090a; --m-glow: rgba(200, 200, 210, 0.05); --m-table: #131314; --m-panel: rgba(30, 30, 32, 0.82); --m-head: rgba(9, 9, 10, 0.85);
+  --m-in1: #1a1a1c; --m-in2: #111112; --m-line: #232325; --m-line2: #3a3a3d; --m-metal: #7a7a80; --m-card: #3a3a3d;
+}
+
+/* ---- 地の色 (ページ・上の帯・卓・面・横の欄) ---- */
+:root:root:root:root:root:root[data-emu-frame^="m-"] body {
+  background: radial-gradient(1000px 520px at 50% -12%, var(--m-glow), transparent 62%), var(--m-page) !important;
+}
+:root:root:root:root:root:root[data-emu-frame^="m-"] header[data-rec-part] { background-color: var(--m-head) !important; border-color: var(--m-line) !important; }
+:root:root:root:root:root:root[data-emu-frame^="m-"] main [data-stage-table] { background: linear-gradient(rgba(255, 255, 255, 0.03), transparent 30%), var(--m-table) !important; border-color: var(--m-line) !important; }
+:root:root:root:root:root:root[data-emu-frame^="m-"] :is([data-home-bar], .bg-panel-side) { background-color: var(--m-panel) !important; border-color: var(--m-line2) !important; }
+
+/* ---- c の枠 (色を雰囲気に合わせる。形と太さは emu-frames-c.css と同じ) ---- */
+:root:root:root:root:root:root[data-emu-frame^="m-"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: var(--m-line);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--m-metal), var(--m-metal)) top left / 18px 3px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) top left / 3px 18px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) top right / 18px 3px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) top right / 3px 18px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) bottom left / 18px 3px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) bottom left / 3px 18px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) bottom right / 18px 3px no-repeat,
+    linear-gradient(var(--m-metal), var(--m-metal)) bottom right / 3px 18px no-repeat,
+    linear-gradient(180deg, var(--m-in1), var(--m-in2));
+  box-shadow: inset 0 0 0 1px var(--m-line2), 0 0 0 1px var(--m-line), 0 0 0 2px #050608, 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame^="m-"] main [data-stage-card] { box-shadow: 0 0 0 2px var(--m-line), 0 0 0 3px var(--m-card), 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame^="m-"] main [data-mod-sec] .grid > div + div { position: relative; }
+:root:root:root:root:root:root[data-emu-frame^="m-"] main [data-mod-sec] .grid > div + div::before {
+  content: ""; position: absolute; top: 2px; bottom: 2px; left: -8px; width: 3px; pointer-events: none;
+  background: linear-gradient(90deg, var(--m-line) 0 2px, var(--m-line2) 2px 3px);
+}

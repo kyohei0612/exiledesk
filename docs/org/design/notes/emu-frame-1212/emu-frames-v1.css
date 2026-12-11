@@ -1,0 +1,80 @@
+/* ============================================================
+ * エミュの面の枠と仕切り — 1 版目 (CSS の線だけ、絵を使わない) の 4 つの型。12-12 オーナー「今のシンプルを生かした枠づくり…最初の案…もっかい提示」で撮り直し
+ * 注: この版は面の padding・間 (row-gap)・列の左の空きを少し広げる (並びが少し変わる)。2 版目 (emu-frames.css) は並びを変えない。
+ * 使い方: CSS=emu-frames-v1.css OUT=…/emu-frame-patterns-v1 node shoot.mjs
+ * ============================================================ */
+
+/* 枠を掛ける面 (どの型も同じ) */
+:root:root:root:root:root:root[data-emu-frame] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  position: relative;
+  border-radius: 3px;
+  padding: 14px;
+}
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] { margin-top: 10px; }
+/* 面と面の間を少し空けて仕切りを見せる */
+:root:root:root:root:root:root[data-emu-frame] main [data-stage-table] { row-gap: 14px; }
+/* プレフィックス | サフィックスの 2 列: 右の列の左に縦の仕切り */
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div { padding-left: 14px; }
+
+/* ---------- a: 黒鉄の二重線と鋲 ---------- */
+:root:root:root:root:root:root[data-emu-frame="a"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border: 1px solid #4a4540;
+  background:
+    radial-gradient(circle at 7px 7px, #8d877e 0 1.5px, #3b3732 2.2px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 7px) 7px, #8d877e 0 1.5px, #3b3732 2.2px, transparent 3.4px),
+    radial-gradient(circle at 7px calc(100% - 7px), #8d877e 0 1.5px, #3b3732 2.2px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #8d877e 0 1.5px, #3b3732 2.2px, transparent 3.4px),
+    #14120f;
+  box-shadow: inset 0 0 0 3px #0b0a08, inset 0 0 0 4px #2e2a26, 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+:root:root:root:root:root:root[data-emu-frame="a"] main [data-stage-card] { box-shadow: 0 0 0 3px #0b0a08, 0 0 0 4px #4a4540, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="a"] main [data-mod-sec] .grid > div + div { box-shadow: inset 1px 0 0 #0b0a08, inset 2px 0 0 #3b3732; }
+
+/* ---------- b: 石の面取りと彫りの仕切り ---------- */
+:root:root:root:root:root:root[data-emu-frame="b"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border: 1px solid #0a0908;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 235, 0.035), transparent 30%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 7px),
+    #1a1815;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 245, 230, 0.09),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.7),
+    inset 0 0 28px rgba(0, 0, 0, 0.55),
+    0 3px 0 #070605,
+    0 6px 16px rgba(0, 0, 0, 0.5);
+}
+:root:root:root:root:root:root[data-emu-frame="b"] main [data-stage-card] { box-shadow: 0 0 0 1px #0a0908, 0 0 0 4px #24211d, 0 0 0 5px #0a0908, 0 0 30px rgba(0, 0, 0, 0.6); }
+/* 彫りの仕切り = 暗い線 + 明るい線の 2 本 */
+:root:root:root:root:root:root[data-emu-frame="b"] main [data-mod-sec] .grid > div + div { box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.8), inset 2px 0 0 rgba(255, 245, 230, 0.07); }
+:root:root:root:root:root:root[data-emu-frame="b"] main [data-mod-col-head] { border-bottom-color: rgba(0, 0, 0, 0.8) !important; box-shadow: 0 1px 0 rgba(255, 245, 230, 0.07); }
+
+/* ---------- c: 黒鋼の枠とゴシックの角飾り ---------- */
+:root:root:root:root:root:root[data-emu-frame="c"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border: 2px solid #23201d;
+  border-radius: 0;
+  background:
+    linear-gradient(#77716a, #77716a) top left / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) top left / 3px 18px no-repeat,
+    linear-gradient(#77716a, #77716a) top right / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) top right / 3px 18px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom left / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom left / 3px 18px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom right / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom right / 3px 18px no-repeat,
+    linear-gradient(180deg, #181614, #100f0d);
+  box-shadow: inset 0 0 0 1px #3a3631, 0 0 0 1px #070605, 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame="c"] main [data-stage-card] { box-shadow: 0 0 0 2px #23201d, 0 0 0 3px #5a554e, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="c"] main [data-mod-sec] .grid > div + div { box-shadow: inset 2px 0 0 #23201d, inset 3px 0 0 #3a3631; }
+
+/* ---------- d: 割り石の継ぎ目 (面の間を暗い溝にして、面を一段持ち上げる) ---------- */
+:root:root:root:root:root:root[data-emu-frame="d"] main [data-stage-table] { background: #090807; border-radius: 4px; padding: 10px; }
+:root:root:root:root:root:root[data-emu-frame="d"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border: 1px solid #2c2925;
+  border-top-color: #4a453e;
+  background: linear-gradient(180deg, #1d1a17, #141210);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.06), 0 0 0 3px #090807, 0 3px 0 3px #050404;
+}
+:root:root:root:root:root:root[data-emu-frame="d"] main [data-stage-card] { box-shadow: 0 0 0 1px #4a453e, 0 0 0 4px #090807, 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame="d"] main [data-mod-sec] .grid > div + div { box-shadow: inset 6px 0 0 #090807, inset 7px 0 0 #2c2925; padding-left: 18px; }

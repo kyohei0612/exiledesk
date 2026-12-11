@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 137 (印 119・口 18・表 0)。印のある行 126・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 138 (印 120・口 18・表 0)。印のある行 127・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -115,6 +115,7 @@
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
 | U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/utils/tab-arrive.ts:justArrivedByTab・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on ほか 2 |
+| U-49f | 印 | scripts/check-emu-frame.mjs:(頭)・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |

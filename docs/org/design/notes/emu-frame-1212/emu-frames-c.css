@@ -1,0 +1,38 @@
+/* ============================================================
+ * エミュの面の枠と仕切り — 選ばれた型 c「黒鋼の枠と角の金具」(1 版目の c を、並びを変えない形に直した物)
+ * オーナー 12-12「黒鉄いいね。ｃで」(1 版目の見本から)。
+ * 並び・大きさ・余白は今のまま: padding・margin・gap・border の太さ (1px) を変えない。
+ *   枠の太さは box-shadow (内と外) で出し、角の L 字の金具は背景に、列の仕切りは列の間の溝 (12px) の中の ::before に描く。
+ * 使い方: CSS=emu-frames-c.css OUT=… node shoot.mjs (data-emu-frame="c" で撮れる)。本番では styles/ へ移しスイッチの下へ。
+ * ============================================================ */
+
+:root:root:root:root:root:root[data-emu-frame="c"] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  border-color: #23201d;
+  border-radius: 0;
+  background:
+    /* 角の L 字の金具 (4 隅、太さ 3px・長さ 18px) */
+    linear-gradient(#77716a, #77716a) top left / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) top left / 3px 18px no-repeat,
+    linear-gradient(#77716a, #77716a) top right / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) top right / 3px 18px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom left / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom left / 3px 18px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom right / 18px 3px no-repeat,
+    linear-gradient(#77716a, #77716a) bottom right / 3px 18px no-repeat,
+    linear-gradient(180deg, #181614, #100f0d);
+  /* 外へ 1px の黒鋼 + 1px の黒で太い縁に見せ、内に細い明るい線 (並びは押さない) */
+  box-shadow: inset 0 0 0 1px #3a3631, 0 0 0 1px #23201d, 0 0 0 2px #070605, 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame="c"] main [data-stage-card] { box-shadow: 0 0 0 2px #23201d, 0 0 0 3px #5a554e, 0 0 30px rgba(0, 0, 0, 0.6); }
+/* プレフィックス | サフィックスの間の仕切り = 鋼の線 (溝 12px の真ん中、暗い 2px + 明るい 1px) */
+:root:root:root:root:root:root[data-emu-frame="c"] main [data-mod-sec] .grid > div + div { position: relative; }
+:root:root:root:root:root:root[data-emu-frame="c"] main [data-mod-sec] .grid > div + div::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -8px;
+  width: 3px;
+  background: linear-gradient(90deg, #23201d 0 2px, #3a3631 2px 3px);
+  pointer-events: none;
+}

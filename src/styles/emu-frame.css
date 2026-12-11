@@ -1,0 +1,82 @@
+/* ============================================================
+ * emu-frame.css — エミュ (クラフトステージ) の面の枠と仕切り (shared-ui U-49f、スイッチ emuFrame、デザイン部長 12-12)
+ * 今の型 = g2「青銅の隅飾り」(オーナー 12-12「g2で」、見本 docs/org/design/notes/emu-frame-1212/ の g2d)。
+ *   「枠を前に出して枠からはみ出た分を消せば…枠にリンクさせたらズレない」「飛び出ないように」「枠だけ即反映できるようにねまた変える時」。
+ * 枠を替える時: 下の「型」の節に変数の組を 1 つ足し (絵は public/ui-art/emu-frame/)、web/look-mark.ts の EMU_FRAME を その名前に替えるだけ。
+ *   形 (枠は前・地は後ろ・並びは押さない) は「形」の節で、型には触れない。
+ * 絵 = ゲームの 1.0 のクライアントの UI の絵。corners = Common/LoadingScreenBorderTopLeft を鏡で 4 隅に組んだ 132 四方、sep-v = InGame/Separator を縦に。
+ * 並び・大きさ・余白は今のまま: 面の padding・margin・gap・border の太さは変えない。
+ * 掛ける面 = 上の段・工程・カレンシーの棚 (クラフトステージの卓の中の .g-panel、MOD 一覧の外枠と窓は除く) と MOD 一覧の区画 (data-mod-sec)。
+ * ============================================================ */
+
+/* ---------- 型 (変数の組 1 つ = 枠 1 つ) ----------
+   --ef-img 枠の絵 / --ef-slice 絵の切り方 (border-image-slice) / --ef-w 太さ / --ef-w-sec MOD の区画の太さ (字が縁から 約 10px と近い)
+   --ef-bg-in 面の地を敷く内側の幅 (枠の棒の真ん中) / --ef-bg-in-sec 区画の分 / --ef-bg 面の地 / --ef-card アイテムのカードの縁の色
+   --ef-sep 列の間の仕切りの絵 / --ef-sep-w その幅 (溝 12px の中) */
+:root[data-emu-frame="g2"] {
+  --ef-img: url("/ui-art/emu-frame/corners.webp");
+  --ef-slice: 60;
+  --ef-w: 22px;
+  --ef-w-sec: 16px;
+  --ef-bg-in: 3px;
+  --ef-bg-in-sec: 2px;
+  --ef-bg: linear-gradient(180deg, #181614, #100f0d);
+  --ef-card: #6b5a48;
+  --ef-sep: url("/ui-art/emu-frame/sep-v.webp");
+  --ef-sep-w: 12px;
+}
+
+/* ---------- 形 (どの型も同じ。型を替える時は触らない) ---------- */
+/* 面: 地・縁の線・影を ::before へ移す */
+:root:root:root:root:root:root[data-emu-frame] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec]) {
+  position: relative;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+/* 面の地 (枠の棒の真ん中より内側だけ = 枠の外へ出さない) */
+:root:root:root:root:root:root[data-emu-frame] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: var(--ef-bg-in);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ef-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec]::before { inset: var(--ef-bg-in-sec); }
+/* 枠 (面の箱に合わせて字より前 = 面と一緒に動きずれない) */
+:root:root:root:root:root:root[data-emu-frame] main :is([data-stage-table] .g-panel:not([data-mod-list], [role="dialog"], [role="dialog"] .g-panel), [data-mod-sec])::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: none;
+  border-style: solid;
+  border-width: var(--ef-w);
+  border-image-source: var(--ef-img);
+  border-image-slice: var(--ef-slice);
+  border-image-width: var(--ef-w);
+  border-image-repeat: stretch;
+}
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec]::after { border-width: var(--ef-w-sec); border-image-width: var(--ef-w-sec); }
+/* アイテムのカード: 型の色の細い縁 */
+:root:root:root:root:root:root[data-emu-frame] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px var(--ef-card), 0 0 30px rgba(0, 0, 0, 0.6); }
+/* プレフィックス | サフィックスの間の仕切り (溝 12px の中、右の列の左の外) */
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div { position: relative; }
+:root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(-6px - var(--ef-sep-w) / 2);
+  width: var(--ef-sep-w);
+  pointer-events: none;
+  background: var(--ef-sep) center / 100% 100%;
+}
