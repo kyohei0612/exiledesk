@@ -7,13 +7,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { lang, tr } from "../i18n/lang";
-import { blogUrl, isPostTag, publishedPosts, type PostListItem } from "../views/post/post-api";
+import { blogUrl, isPostTag, type PostListItem } from "../views/post/post-api";
 import { tagLabel } from "../views/post/post-words";
 import PostThumb from "../views/post/PostThumb.vue";
+import PostNewMark from "../views/post/PostNewMark.vue";
+import { latestPosts } from "../views/post/post-new";
 import { flag } from "./release-flags";
 
 const latest = ref<PostListItem[]>([]);
-async function load(): Promise<void> { latest.value = await publishedPosts(lang.value === "en" ? "en" : "ja", 3); }
+/** P-29: この端末で前に見た時より後に出た記事 (開いた時に 1 回だけ光る)。読みはクラフト台の入口の帯 (StageHomeBar の hasNewPosts) と 1 回を分け合う */
+const fresh = ref<Set<string>>(new Set());
+async function load(): Promise<void> { const r = await latestPosts(lang.value === "en" ? "en" : "ja"); latest.value = r.posts; fresh.value = r.fresh; }
 onMounted(load);
 watch(lang, load);
 const listHref = computed(() => (lang.value === "en" ? "/en/blog/" : "/blog/"));
@@ -26,15 +30,15 @@ const tagOf = (p: PostListItem): string => (isPostTag(p.tag) ? `#${tagLabel(p.ta
 <template>
   <div data-side-reads class="flex flex-col gap-3 text-[12px]">
     <section v-if="latest.length" data-blog-latest class="rounded-xl border border-white/10 bg-panel-side p-2.5">
-      <p class="mb-2 flex items-center text-[11px] font-bold text-amber-200">{{ tr("新しい記事", "Latest posts") }}<a :href="listHref" class="ml-auto font-normal text-[var(--exile-color-text-tertiary)] hover:text-amber-200">{{ tr("すべて見る", "All posts") }}</a></p>
+      <p class="mb-2 flex items-center text-[11px] font-bold text-amber-200">{{ tr("新しい記事", "Latest posts") }}<PostNewMark v-if="fresh.size" class="ml-1.5" /><a :href="listHref" class="ml-auto font-normal text-[var(--exile-color-text-tertiary)] hover:text-amber-200">{{ tr("すべて見る", "All posts") }}</a></p>
       <ul class="flex flex-col gap-2">
         <li v-for="p in latest" :key="p.id">
-          <a :href="blogUrl(`/blog/u/${p.id}/`)" class="flex gap-2 rounded-lg p-1 hover:bg-black/40" :title="p.title">
+          <a :href="blogUrl(`/blog/u/${p.id}/`)" class="flex gap-2 rounded-lg p-1 hover:bg-black/40" :class="fresh.has(p.id) ? 'post-new-glow' : ''" :title="p.title">
             <!-- P-27: スイッチ postThumb の時は題から作る自動のサムネ (本文の最初の画像は使わない) -->
             <PostThumb v-if="flag('postThumb')" :id="p.id" :title="p.title" :tag="p.tag" :lang="p.lang" :pick="p.thumb" small class="w-[88px] shrink-0 self-start rounded" />
             <img v-else :src="cover(p)" alt="" loading="lazy" class="aspect-[1200/630] w-[88px] shrink-0 self-start rounded object-cover" />
             <span class="min-w-0">
-              <span class="line-clamp-2 max-md:line-clamp-none font-bold leading-snug text-[var(--exile-color-text-primary)]">{{ p.title }}</span>
+              <span class="line-clamp-2 max-md:line-clamp-none font-bold leading-snug text-[var(--exile-color-text-primary)]"><PostNewMark v-if="fresh.has(p.id)" small class="mr-1 align-[1px]" />{{ p.title }}</span>
               <span v-if="p.excerpt" class="mt-0.5 line-clamp-2 max-md:line-clamp-none leading-snug opacity-60">{{ p.excerpt }}</span>
               <span class="flex flex-wrap items-center gap-x-1.5 text-[10px]">
                 <span v-if="tagOf(p)" class="rounded-full border border-white/15 px-1.5 text-amber-200/80">{{ tagOf(p) }}</span>
