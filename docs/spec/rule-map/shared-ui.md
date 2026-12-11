@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 136 (印 118・口 18・表 0)。印のある行 123・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 137 (印 119・口 18・表 0)。印のある行 124・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -145,6 +145,7 @@
 | U-84 | 印 | src/views/craft-stage/StageBasePicker.vue:<template> |
 | U-85 | 口 | — |
 | U-86 | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/simulator/tree/sim-forge.css:<style>・src/views/simulator/tree/sim-forge.ts:(頭) ほか 1 |
+| U-86b | 印 | scripts/check-tree-forge-b.mjs:(頭)・src/styles/tree-forge-b.css:<style> |
 | U-87 | 口 | scripts/_visual-guard-tree-entry.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/visual-guard-emu.mjs:VIS・scripts/visual-guard-maint.mjs:(頭) ほか 10 |
 | U-88 | 口 | scripts/_pre-deploy-daily.ts:(頭)・scripts/_pre-deploy-design.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/pre-deploy-table.mjs:COMPARES ほか 1 |
 
