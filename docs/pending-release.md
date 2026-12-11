@@ -10,8 +10,10 @@
 | 記事の外へのリンク 20 本 (P-37、スイッチ無し。live の gates.ts と書く画面。オーナー 12-12「ツール紹介で使うみたいリンク」「たてて」) | 474a7dd48・1f1656eb8・0a5a0cef2 | 記事の外へのリンクを 1 記事 5 本から 20 本まで使えるようにしました (ツールの紹介などに) | Posts can now include up to 20 outside links (was 5), handy for tool introductions |
 | 記事のカードの絵を記事のサムネに (P-98、スイッチ無し。オーナー 12-12「きじにかんしてはこの記事サムネでノート見たくだしてもいいけどね」「記事だけは記事サムネのカードにしてあげようかシンプルに」)。出す時: 本番 D1 に 0007_og.sql → deploy:live → deploy:web → 台本 post-og-fill.mjs で出した記事に絵を置く (オーナーの「出して」の後) | 7e535f959・47a8910af | X や Discord に記事の URL を貼った時のカードが、その記事のサムネ (題の入った絵) になりました | When you share a post on X or Discord, the card now shows that post's own thumbnail |
 | 投稿の後に「X にポスト」(P-77b、RELEASED に postShareX。見た目 OK = オーナー 12-12「おｋ」) | d86230bbf・cc8b3b254 | 記事を投稿して公開された直後の窓から、そのまま X にポストできるようにしました | Right after publishing a post, you can share it on X from the same window |
-| トップのカードの絵の覚え直し (U-49d の続き、オーナー 12-12「おｋ確認」「出しの準備で」): twitter:image を足し og.png を ?v=3 に (デザイン部長、作り中) | (まだ) | — (更新内容に書かない) | — |
-| エミュの枠 g2d → サイト全体の縁に g2 (オーナー 12-12「g2で」「これは全前縁があって使われてる所に採用ね」、デザイン部長、作り中・見た目 OK 待ち。シミュの木は別に聞く) と小さな直し 2 つ (段の丸の数字・チュートリアルのアイコン) | (まだ) | (OK の後に書く) | (OK の後に書く) |
+| トップのカードの絵の覚え直し (U-49d の続き、オーナー 12-12「おｋ確認」「出しの準備で」): twitter:image を足し og.png を ?v=3 に | 0f3491418 (web.html)・341a2cc0c (人の記事のページ)・cd4e0a29a (運営の記事の台本) | — (更新内容に書かない) | — |
+| 面の枠「青銅の隅飾り」g2 をサイト全体の縁に (U-49f、RELEASED に emuFrame。オーナー 12-12「g2で」「これは全前縁があって使われてる所に採用ね」、見た目 OK = エミュ「おｋ」・デイリー「OK」・シミュ「ｂ」・木の画面「おけ」)。出す時に最終チェック長が progress/frame-g2-blog-pages.patch (運営の記事のカードの絵の枠、--drafts の時だけ効く形 → 本番でも効くように) を当てる | 0f3491418・f54e3087f・aa7f7c321・1744108ec・459529ef8 | 画面の枠を PoE2 1.0 の UI に合わせた青銅の隅飾りに揃えました (エミュ・シミュ・デイリー・窓・右の列) | Panels across the site now share a bronze corner frame inspired by the PoE2 1.0 UI (Emulator, Simulator, Daily, dialogs and the side column) |
+| シミュのタブの β を外す (オーナー 12-12「あともうβじゃないからとっておｋシミュ」、スイッチ無し) | f2efd8865 | シミュレーターのタブから「β」を外しました | Removed the “β” mark from the Simulator tab |
+| チュートリアルの再生のアイコンを輪の真ん中に (スイッチ無し) | eb3471525 | チュートリアルの入口のアイコンのずれを直しました | Fixed the off-center icon on the Tutorial button |
 | 全体アナウンスの差し替え d4d5bdfd4 (シミュはメンテ明け、12-12 に置き済み。push だけ残り) | d4d5bdfd4 | — | — |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
