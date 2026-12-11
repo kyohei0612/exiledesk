@@ -5,6 +5,8 @@
 let at = -Infinity;
 export const markTabArrive = (): void => { at = performance.now(); };
 export const cameByTab = (): boolean => performance.now() - at < 2000;
+/** 今の画面の移りが上のタブ (topOfPage) で起きたか。移りの見張り (look-mark.ts) が移った直後に読むので短く 0.5 秒 (その後の段の移りは数えない、U-49e ①⑥) */
+export const justArrivedByTab = (): boolean => performance.now() - at < 500;
 
 /** ベースを押した直後か (1.5 秒)。ベース選びの部品 (BaseCatalog) はどの置き場の物もこの間は一覧へ送らない (オーナー 10-28「ベースを選んで、最初の挙動でスクロールがMODから始まる」) */
 let picked = -Infinity;

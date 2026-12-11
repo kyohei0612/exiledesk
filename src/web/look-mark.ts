@@ -9,6 +9,7 @@ import { flag } from "./release-flags";
 import { page } from "./page";
 import { siteSkin, skinOfChoice } from "../state/site-skin";
 import { enterPage, startCardMotion } from "./card-motion";
+import { justArrivedByTab } from "../utils/tab-arrive";
 import "../styles/motion.css";
 
 /** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
@@ -51,6 +52,7 @@ export function startLookMark(): void {
   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
   startCardMotion();
   // ① 画面の移り (U-49e): 移った画面を描いた直後・絵になる前 (同じコマ) に出し直す (印の無い画面では enterPage が何もしない)。
-  // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)
-  watch(page, () => enterPage(), { flush: "post" });
+  // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)。
+  // 上のタブ (エミュ・シミュ・デイリー) で移った時は ① の上がりも ⑥ の線も出さず入れ替えるだけ (12-11 夜 オーナー「シームレスじゃなくなってる…タブで開きなおすから単純にちらつく」→ 案 1)
+  watch(page, () => { if (!justArrivedByTab()) enterPage(); }, { flush: "post" });
 }
