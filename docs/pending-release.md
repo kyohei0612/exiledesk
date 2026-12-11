@@ -8,6 +8,7 @@
 |---|---|---|---|
 | シミュ: 古いレシピを開くとページが少し下へ送られる (スイッチ無し、見た目は変えない直し。シミュ係、ブラック 269) | 215427dbe | シミュレーターで古いレシピを開いた時に、ページが少し下へずれてロゴが切れることがあったのを直しました。 | Fixed the page shifting down slightly (cutting off the logo) when opening an old recipe in the Simulator. |
 | シミュ: 保存の帯の名前を押すとレシピの小窓・「名前を変える」・木の上の列の帯 (A・B…) の下に箱を行かせない (スイッチ無し。シミュ係、ブラック 269) | bd66087f7 | シミュレーターで、ツリーの名前を押すとレシピの一覧が開くようにし、その下に「名前を変える」を足しました。木を動かしても上の A・B… の列の見出しの下に箱が隠れないようにしました。 | In the Simulator, clicking the tree name now opens your recipes, with a new Rename button below it. Boxes no longer slide under the A/B/C column headers when moving the tree. |
+| 画面: シミュの右の列 (保存の帯の 2 行・右の壁・列を 1 つの送り)・作る順の計器の上下・木の新しい箱だけ薄く出す・縮めた時の箱の窓は箱の所から大きくなる (スイッチ無し。bd66087f7 の帯と組で出す。デザイン部長、ブラック 269) | 9003e31d1 | シミュレーターの右の列で、長いツリーの名前でもボタンが切れないようにし、列全体を 1 つのスクロールにしました。ツリーの箱は新しく足した物だけがふわっと出るようにし、タブを替えた時などに今ある箱が一度消えて出直さないようにしました。縮めて見ている時に箱を押すと、その場で大きくなるようにしました。 | In the Simulator, buttons in the right column no longer get cut off by long tree names, and the whole column now scrolls as one. Only newly added tree boxes fade in, so existing boxes no longer vanish and reappear (e.g. when switching tabs). Clicking a box while zoomed out now enlarges it in place. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
