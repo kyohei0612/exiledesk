@@ -122,9 +122,11 @@ onMounted(async () => {
 [data-home-bar] .hb-mark-play i {
   position: absolute; inset: 5px; border-radius: 50%; border: 1.5px solid var(--exile-color-accent-focus);
 }
+/* 三角は丸の真ん中に置く (前は left 5.5px・top 3.5px の固定で、丸の内側 約 9px より大きい 7×9px が右下へはみ出していた。12-12 オーナー「アイコンがズレて生成されてる」)。
+   横は三角の重心 (幅の 1/3) を丸の真ん中に合わせるので -35% */
 [data-home-bar] .hb-mark-play i::after {
-  content: ""; position: absolute; left: 5.5px; top: 3.5px;
-  border-style: solid; border-width: 4.5px 0 4.5px 7px;
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-35%, -50%);
+  border-style: solid; border-width: 3px 0 3px 5px;
   border-color: transparent transparent transparent var(--exile-color-accent-focus);
 }
 
