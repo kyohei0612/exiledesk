@@ -26,6 +26,7 @@ import { bundleEntry } from ${JSON.stringify("file:///" + resolve(ROOT, "scripts
 process.chdir(${JSON.stringify(ROOT.replace(/\\/g, "/"))});
 const { loadPatchSync, baseCatalog } = await bundleEntry("scripts/_audit-poe2db-entry.ts");
 const { kindOf } = await bundleEntry("src/services/mods/item-classes.ts");
+const { classJa, classEn } = await bundleEntry("src/services/items/base-catalog.ts");
 const d = loadPatchSync();
 const bad = [];
 for (const b of d.bases.values()) for (const g of ["normal", "desecrated", "essence"]) {
@@ -40,7 +41,8 @@ for (const b of d.bases.values()) for (const g of ["normal", "desecrated", "esse
 const rows = {}; for (const b of d.bases.values()) for (const n of b.bases ?? []) rows[n] = b.id;
 const catCls = {}; for (const c of baseCatalog(d, false)) catCls[c.cls] = (catCls[c.cls] ?? 0) + 1;
 const kind = {}; for (const c of ["OneHand_Swords", "TwoHand_Swords", "Daggers", "Traps"]) kind[c] = kindOf(c);
-console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).length, rows, bad, catCls, kind }));
+const shields = ["Shields", "Shields_str", "Shields_str_dex", "Shields_str_int"].map((c) => classJa(c, false) + "/" + classJa(c) + "/" + classEn(c, false));
+console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).length, rows, bad, catCls, kind, shields }));
 `;
 const run = (on) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: ROOT, env: { ...process.env, CLIENT100: on ? "1" : "" }, encoding: "utf8", windowsHide: true, maxBuffer: 64 << 20 }).trim().split("\n").pop());
 const on = run(true), off = run(false);
@@ -97,6 +99,13 @@ for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 �
       if (!m.rune) for (const t of m.tiers) if (t.weight === 1 && !W[`${id}|${t.ilvl}|${t.name}`]) fail.push(`新しい行の段に仮の重みが無い ${id} ${t.name}`);
     }
   }
+}
+// 10. 盾の部位の名前: 1.0 は 3 部位 (クライアントの ItemClasses TowerShield・Targe・CrestShield と日本語)、切った時は前の「盾 (筋力)」など
+{
+  const want = ["盾/盾/Shields", "タワーシールド/タワーシールド/Tower Shields", "タージ/タージ/Targes", "クレストシールド/クレストシールド/Crest Shields"];
+  const wantOff = ["盾/盾/Shields", "盾/盾 (筋力)/Shields", "盾/盾 (筋力・器用)/Shields", "盾/盾 (筋力・知性)/Shields"];
+  if (JSON.stringify(on.shields) !== JSON.stringify(want)) fail.push(`盾の部位の名前が 1.0 と違う ${on.shields.join(" | ")}`);
+  if (JSON.stringify(off.shields) !== JSON.stringify(wantOff)) fail.push(`(切った時) 盾の部位の名前が前と違う ${off.shields.join(" | ")}`);
 }
 // 7. 印の素材 (marks-db-100.json) は日本語名・絵 (前からの base-art か 1.0 の鍵)・部位・印の種類がある
 const BASE_ART = J("src/components/art/base-art.json");
