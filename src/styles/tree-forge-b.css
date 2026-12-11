@@ -217,3 +217,24 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 html:root:root body [data-tree-page][data-tree-look-b] [data-tree-pop] { display: flex; flex-direction: column; padding: 24px 14px 12px !important; }
 html:root:root body [data-tree-page][data-tree-look-b] [data-tree-pop]:has([data-tree-box] .head-a > :nth-child(2)) { padding-top: 46px !important; }
 html:root:root body [data-tree-page][data-tree-look-b] [data-tree-pop] > :last-child { position: static !important; align-self: flex-end; margin-top: 10px; }
+
+/* ================= 木の板を広く (スイッチ treeRoom、開発版だけ。オーナー 12-11 OK) =================
+   12-11 オーナー「ツリーを大きく見せたい個々の説明もどっかにやりたい。ようはツリーを作る枠が狭いんだよな」。
+   ① 縦の余白を小さくそろえる: ページの上下 16 → 8・モードのタブの下 12 → 6・帯の 2 段目 50 → 42・帯と板の間 8 → 6・板の下 (盤の下 14 → 8)。
+      板の高さは SimTreePage が段を縦の flex で窓の下まで埋める (treeRoom の中は measureRow を測らない)。
+   ② 1 回だけの説明の 1 行 (デイリーの順位・古いレシピ・ジュエル・外した決め) は板の右上の札 1 つ (TreeInfoChips.vue、見た目も部品の中) */
+html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] { padding-top: 8px !important; padding-bottom: 8px !important; }
+html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > div:first-child { margin-bottom: 6px !important; }
+html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel { padding-bottom: 8px !important; }
+@media (min-height: 481px) {
+  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head][data-tree-head] { grid-template-rows: 50px 42px !important; height: 92px !important; }
+  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head] > div:nth-child(1), html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head] > div:nth-child(2) { min-height: 42px !important; height: 42px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+}
+html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-main] { row-gap: 6px !important; }
+/* 板の高さは窓の下まで流して埋める (measureRow の ROW_BOTTOM 24 と、一度はみ出すと戻らない trim の残りで 15px ほど余っていた)。ページ・盤・左の区画を縦の flex にし、段 (data-tree-row) を残りいっぱいに */
+@media (min-height: 481px) {
+  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] { display: flex !important; flex-direction: column; min-height: 0; }
+  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel:not([hidden]) { flex: 1 1 0; min-height: 0; margin-bottom: 0 !important; }
+  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-main] { min-height: 0; }
+  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-row] { flex: 1 1 0 !important; height: auto !important; min-height: 200px; }
+}
