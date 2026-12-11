@@ -134,6 +134,7 @@
 | ワードルーン (レッサー / グレーター / パーフェクト)、補強の / 保護の / 分解のワードルーン | Ward Rune、Warding Rune of … (currency-hover-ja) |
 | ルーンの合金 / 適応の合金 / 保護の合金 / 王権の合金 | Runic / Adaptive / Protective / Sovereign Alloy (currency-hover-ja) |
 | ルーンフォージの … / ルーンマスターの … (ベースの頭) | Runeforged … / Runemastered … (BaseItemTypes) |
+| 朱色の皮 / 緋色の皮 / 深紅の皮 | Vermilion Gold / Scarlet Hide / Crimson Leather (CurrencyItems。12-09 の公式の札の「朱色の金」「深紅の皮 = Scarlet Hide」は使わない、オーナー 12-11「クライアントでおｋ合わせて」) |
 
 名前の変わった言葉 (前 → 1.0):
 
