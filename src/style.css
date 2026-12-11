@@ -43,6 +43,11 @@
   @media (width >= 80rem) { &:where(:root *) { @slot; } }
   &:where(:root[data-tree-build] *) { @slot; }
 }
+/* 記事の紙面の狭い窓の詰め (U-53e の例外 記事の画面、形に数えない)。値はここと use-phone.ts の PAPER_NARROW だけ。
+   部品の <style> からは `@reference "<相対>/style.css";` を書いて、規則の中に入れ子で `@variant paper-narrow { … }` (max-md・vo も同じ引き方。規則の外に置くと & が :scope になり効かない) */
+@custom-variant paper-narrow {
+  @media (width < 48rem) { @slot; }
+}
 
 /* ============================================================
  * ExileDesk Design Tokens (visual-concept.md §4 / §9.1 準拠)

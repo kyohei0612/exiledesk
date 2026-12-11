@@ -5,6 +5,8 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 
 /** スマホの形の幅の上限 (これ未満がスマホ)。スイッチ twoShapes で 1280 の 1 本 (U-53、CSS の境は style.css の @custom-variant) */
 export const PHONE_MAX = 1280;
+/** 記事の紙面の狭い窓の上限 (これ未満で詰める。U-53e の例外 記事の画面、形に数えない。CSS は style.css の paper-narrow) */
+export const PAPER_NARROW = 768;
 /** 今の窓がスマホの形の幅か (追わない 1 回の読み) */
 export const isPhoneWidth = (): boolean => typeof window !== "undefined" && window.innerWidth < PHONE_MAX;
 
