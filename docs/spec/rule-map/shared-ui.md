@@ -131,7 +131,7 @@
 | U-53g | 印 | src/style.css:<style>・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyPast.vue:<style>・src/views/simulator/phone/use-tap-fracture.ts:(頭)・src/views/simulator/tree/TreeEleAnyPick.vue:<template> ほか 1 |
 | U-54 | 印 | src/styles/forge-tabs.css:<style>・src/styles/side-top.css:<style>・src/utils/reuse-template.ts:(頭)・src/views/daily/look.css:<style>・src/views/simulator/tree/SimTreePage.vue:mapOn ほか 1 |
 | U-54b | 口 | — |
-| U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:panel |
+| U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:measure・src/views/simulator/tree/use-side-narrow.ts:mo |
 | U-54d | 口 | — |
 | U-54e | 口 | — |
 | U-55 | 印 | src/styles/tap44.css:<style> |
