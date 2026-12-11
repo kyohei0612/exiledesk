@@ -11,14 +11,14 @@
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| E-01 | 印 | scripts/audit-poe2db-mods.mjs:OUT・scripts/build-runeforged.mjs:(頭)・src/services/htc/patch.ts:loadHtcPatch・tests/step-outcomes-all/sweep.ts:(頭) |
+| E-01 | 印 | scripts/audit-poe2db-mods.mjs:OUT・scripts/build-runeforged.mjs:(頭)・scripts/check-poe2db-100.mjs:(頭)・src/services/htc/patch.ts:loadHtcPatch・tests/step-outcomes-all/sweep.ts:(頭) |
 | E-02 | 印 | src/services/htc/patch.ts:loadHtcPatch |
 | E-03 | 印 | scripts/data-backup.mjs:(頭)・src/services/htc/patch.ts:(頭)・src/services/htc/weight-overrides.ts:(頭)・src/services/htc/weight-overrides.ts:OVERRIDES |
 | E-03b | 印 | src/services/htc/patch.ts:(頭) |
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
 | E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭)・scripts/data-status.mjs:(頭) ほか 9 |
-| E-10 | 印 | scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/check-client-100.mjs:(頭)・scripts/data-all.mjs:STEPS ほか 9 |
+| E-10 | 印 | scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/check-client-100.mjs:(頭)・scripts/check-poe2db-100.mjs:(頭) ほか 10 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
 | E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 17 |
