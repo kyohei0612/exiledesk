@@ -27,6 +27,9 @@ import { thumbJs } from "./_blog-thumb-build.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const DEV = args.includes("--drafts");
+// 面の枠 g2「青銅の隅飾り」(shared-ui U-49f、オーナー 12-12「これは全前縁があって使われてる所に採用ね」)。記事は白い地の読み物なので、縁のある記事のカードの絵だけに付ける。
+// アプリのスイッチ emuFrame と一緒に本番へ出した (1.0.1) ので、本番の作りでも付く。絵は public/ui-art/emu-frame/ (アプリと同じ物)
+const FRAME_CSS = `.cards img,.cards .uthumb{box-sizing:border-box;border:12px solid transparent;border-radius:0;border-image:url(/ui-art/emu-frame/corners.webp) 60 / 12px stretch;background-clip:padding-box}`;
 const AS_PUBLISHED = args.includes("--as-published");
 const OUT = resolve(ROOT, args.find((a) => !a.startsWith("--")) ?? "dist-web");
 // 記事の元 (確かめの時だけ BLOG_SRC で写しを読める)
@@ -216,7 +219,7 @@ ${alt ? `<link rel="alternate" hreflang="${other}" href="${SITE}${L[other].prefi
 <meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${og.published ? `<meta property="article:published_time" content="${og.published}" />\n<meta property="article:modified_time" content="${og.modified}" />\n` : ""}<link rel="icon" href="/favicon.ico" sizes="any" />
-<style>${CSS}${wide ? POST_CSS : ""}</style>
+<style>${CSS}${wide ? POST_CSS : ""}${FRAME_CSS}</style>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}${clientTag(lang, slug)}
 ${og.type === "article" ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1993030721214430" crossorigin="anonymous"></script>\n` : ""}</head>
 <body>
