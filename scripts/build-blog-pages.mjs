@@ -189,7 +189,7 @@ function ogImageOf(p) {
   if (pick) return `${SITE}${imgUrl(pick)}`;
   mkdirSync(resolve(OUT, "blog", "og"), { recursive: true });
   const name = `${m.lang}-${m.slug}.png`;
-  return titleCard({ title: m.title, date: m.date, lang: m.lang, out: resolve(OUT, "blog", "og", name) }) ? `${SITE}/blog/og/${name}` : `${SITE}/web/og.png`;
+  return titleCard({ title: m.title, date: m.date, lang: m.lang, out: resolve(OUT, "blog", "og", name) }) ? `${SITE}/blog/og/${name}` : `${SITE}/web/og.png?v=3`;
 }
 /** 数える・コピーの JS (scripts/_blog-client.js)。slug が空 = 一覧 */
 const clientTag = (lang, slug) => `<script defer src="/blog/blog.js" data-slug="${esc(slug)}" data-lang="${lang}" data-api="${API}" data-v="${VERSION}" data-copied="${esc(L[lang].copied)}"${DEV ? ' data-dev="1"' : ""}></script>${slug ? '<script defer src="/blog/cur.js"></script>' : ""}`;
@@ -285,7 +285,7 @@ ${others.length ? `<section class="more"><h2>${l.more}</h2><ul class="posts">${o
   const head = `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>`;
   // P-09: 一覧は人の記事だけ (運営の記事のページ・サイトマップ・ほかの記事・右の列は残す、オーナー 12-06「ア」)。カードは u-list.js が list.json から描く
   const body = `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"${THUMB ? " data-thumb" : ""}><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script>${THUMB ? `<script defer src="/blog/u-thumb.js"></script>` : ""}<script defer src="/blog/u-list.js"></script>`;
-  writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.ugcTitle, desc: l.ugcDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png` }, ld, body, wide: true }));
+  writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.ugcTitle, desc: l.ugcDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png?v=3` }, ld, body, wide: true }));
   urls.push(`${l.prefix}/blog/`);
   const newest = shown.filter((x) => !x.meta.draft).map((x) => x.meta.updated || x.meta.date).sort().at(-1);
   if (newest) lastmod.set(`${l.prefix}/blog/`, newest);
@@ -304,7 +304,7 @@ for (const p of faqs) {
   const body = `<h1>${esc(p.meta.title)}</h1>\n${p.meta.description ? `<p>${esc(p.meta.description)}</p>\n` : ""}${toc}\n${html}\n${adBanner(lang)}`;
   const dir = resolve(OUT, l.prefix.slice(1));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(resolve(dir, "faq.html"), page(lang, { title: `${p.meta.title} | ExileDesk`, desc: p.meta.description, path: "/faq", alt: hasFaq(lang === "ja" ? "en" : "ja"), og: { type: "website", image: `${SITE}/web/og.png` }, ld, body, slug: "faq" }));
+  writeFileSync(resolve(dir, "faq.html"), page(lang, { title: `${p.meta.title} | ExileDesk`, desc: p.meta.description, path: "/faq", alt: hasFaq(lang === "ja" ? "en" : "ja"), og: { type: "website", image: `${SITE}/web/og.png?v=3` }, ld, body, slug: "faq" }));
   if (p.meta.ready && !p.meta.draft) { urls.push(`${l.prefix}/faq`); if (p.meta.updated || p.meta.date) lastmod.set(`${l.prefix}/faq`, p.meta.updated || p.meta.date); }
   // About (public/ の手書き) のフッターにもリンク。今の版 (<span data-ver>) は package.json から入れる (手で書かない、10-31 AdSense の洗い直し)
   const about = resolve(dir, "about.html");
@@ -327,7 +327,7 @@ if (posts.some((p) => p.meta.slug === RULES)) throw new Error(`slug ${RULES} は
     const body = `<p class="crumb"><a href="${l.prefix}/blog/">${l.blog}</a></p>\n<h1>${esc(p.meta.title)}</h1>\n${toc}\n${html}`;
     const dir = resolve(OUT, `${l.prefix.slice(1)}${l.prefix ? "/" : ""}blog`, RULES);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(resolve(dir, "index.html"), page(lang, { title: `${p.meta.title} | ExileDesk`, desc: p.meta.description, path: `/blog/${RULES}/`, alt: rules.some((x) => x.meta.lang !== lang), og: { type: "website", image: `${SITE}/web/og.png` }, body, slug: RULES, noindex: true }));
+    writeFileSync(resolve(dir, "index.html"), page(lang, { title: `${p.meta.title} | ExileDesk`, desc: p.meta.description, path: `/blog/${RULES}/`, alt: rules.some((x) => x.meta.lang !== lang), og: { type: "website", image: `${SITE}/web/og.png?v=3` }, body, slug: RULES, noindex: true }));
     console.log(`${lang}: 投稿の決まり → ${l.prefix}/blog/${RULES}/`);
   }
 }
