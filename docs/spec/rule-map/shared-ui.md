@@ -118,7 +118,7 @@
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |
-| U-53 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW_WIDTH ほか 16 |
+| U-53 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW_WIDTH ほか 17 |
 | U-53b | 口 | src/views/daily/DailyPast.vue:<style> |
 | U-53c | 印 | src/components/for-share/mod-list/ModTable.vue:<style>・src/views/daily/daily-play.css:<style>・src/views/daily/daily-skin.css:<style> |
 | U-53d | 印 | src/components/for-share/TurnSideways.vue:(頭)・src/styles/tap44.css:<style>・src/utils/page-size.ts:Getter・src/utils/phone-pc-view.ts:(頭)・src/utils/turn-page.ts:(頭) ほか 8 |

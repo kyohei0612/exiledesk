@@ -414,6 +414,7 @@ function pickMode(m: typeof s.mode.value): void {
 </template>
 
 <style scoped>
+@reference "../../style.css";
 /* 行き来のボタン (MOD 一覧へ / クラフトへ): 小さく平たい (段表の tbtn と同じ見た目) */
 /* 「MOD 一覧」のボタン .tbtn-top の見た目は styles/game-ui.css (11-27 デザインが HeldOmens との写しを寄せた) */
 /* M-18b 印の行: ゲームの品の中の行 (docs/org/research/notes/forge-icons/scene-icyveins-reforging-tooltip-crop.jpg) = 暗い赤の端から真ん中が明るい赤の帯、字は薄い藤色の小さな大文字。
@@ -438,6 +439,6 @@ function pickMode(m: typeof s.mode.value): void {
   box-shadow: 0 0 0 1px rgba(80, 74, 62, 0.8), 0 0 14px rgba(240, 232, 210, 0.35), inset 0 1px 0 #fff;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
-/* スマホはカードが上に貼り付く (M-72b) ので、上に浮かせると画面の外に出る。カードの題の帯の上に重ねる */
-@media (max-width: 767px) { .forge-select { top: 8px; bottom: auto; } }
+/* スマホの形 (1280 未満、U-53) はカードが上に貼り付く (M-72b) ので、上に浮かせると画面の外に出る。カードの題の帯の上に重ねる */
+.forge-select { @variant max-md { top: 8px; bottom: auto; } }
 </style>
