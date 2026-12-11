@@ -4,7 +4,9 @@
  * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない。R-06 版上げの手順の deploy:web の中の 1 段)。
  *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs。行ごとに読むファイルが前の出しから変わった時だけ = pre-deploy-scope.mjs、--force-compare で全部) ② dist-web を 1462 で立てて a 入口の確かめ (毎回。開く・JS 0・点くスイッチ = RELEASED)
  *                                                        b 見た目の見張り U-87 (前の出しから画面のファイルが変わった時だけ = visual-guard-scope.mjs、4 本の窓で並べて = visual-guard-split.mjs)。× で止める
+ *   ⓪ main 全体 (check-all) は、前の結果が赤 0・12 時間以内・その HEAD から版上げのファイルしか変わっていない時は回さず使う (12-11 ④ A)
  *   --force-visual   … ②b を変わりに関わらず回す (手で回す口)
+ *   --force-check-all … ⓪ を前の結果に関わらず回す
  *   node scripts/pre-deploy-guard.mjs --check         … commit ごと (フック commit-more.cjs、G-65): 見た目の見張りの表の印 (visual-guard --check)・許しの px を変えていないか (変えるのは G-48 の印の下)・比べの表の入口が揃っているかだけ (Chrome なし、数秒)
  *   node scripts/pre-deploy-guard.mjs --compare-only [id …] … ① だけ (行を足した時に控えを作る)
  *   node scripts/pre-deploy-guard.mjs --visual-only   … ② だけ
@@ -105,8 +107,40 @@ const pick = args.filter((a, i) => !a.startsWith("--") && (distAt < 0 || i !== d
 
 // --- ⓪ main 全体の見張り (12-10 監査の直し B1、G-65 ④): HEAD を丸ごと回し (scripts/check-all.mjs = 地図・表・G-40・spec-tidy・poe2db・golden・型・vitest 全部)、
 //     赤が 1 本でもあれば出しを止める。--compare-only・--visual-only (手で一部を回す口) の時は回さない ---
-if (doCompare && doVisual && existsSync(resolve(ROOT, "scripts/check-all.mjs"))) {
-  log("main 全体の見張り (check-all) 始め");
+//     前の結果が使える時は回さない (12-11 テストの片付け ④ A、オーナー 12-11「あてて」= 最終チェック長は通った見張りを回し直さない):
+//     check-all-last.json (本体と作業場の data-cache の新しい方) が (a) 赤 0・--quick / --only でない・既知の赤は今日も札が効く
+//     (b) その HEAD が今の HEAD の祖先で、間の差が版上げのファイルだけ (RELEASE_ONLY。package.json は version の行だけ) (c) 12 時間以内
+const RELEASE_ONLY = /^(src\/data\/changelog(-notes(-en)?|-popup)?\.json|src\/web\/release-flags\.ts|docs\/pending-release\.md|src-tauri\/(Cargo\.toml|tauri\.conf\.json)|package\.json)$/;
+function reuseCheckAll() {
+  const git = (a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+  const common = dirname(resolve(git(["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim()));
+  const lasts = [resolve(common, "data-cache/check-all-last.json"), resolve(ROOT, "data-cache/check-all-last.json")].filter(existsSync).map((f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } }).filter(Boolean).sort((a, b) => (a.at < b.at ? 1 : -1));
+  const last = lasts[0];
+  if (!last) return { no: "前の結果が無い" };
+  if (last.red?.length || last.quick || last.only) return { no: `前の結果が使えない形 (赤 ${last.red?.length ?? "?"}${last.quick ? "・quick" : ""}${last.only ? "・only" : ""})` };
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let tags = []; try { tags = JSON.parse(readFileSync(resolve(ROOT, "docs/org/audit/known-red.json"), "utf8")); } catch { /* 札なし */ }
+  const lapsed = (last.results || []).filter((r) => !r.ok && !(last.notices || []).includes(r.name) && !tags.some((t) => t.name === r.name && today <= t.until)).map((r) => r.name);
+  if (lapsed.length) return { no: `既知の赤の札が今日は効かない (${lapsed.join("・")})` };
+  const ageH = (Date.now() - Date.parse(`${last.at.replace(" ", "T")}:00+09:00`)) / 3600e3;
+  if (!(ageH <= 12)) return { no: `前の結果が 12 時間より古い (${last.at})` };
+  const head = git(["rev-parse", "HEAD"]).trim();
+  if (last.head !== head) {
+    try { git(["merge-base", "--is-ancestor", last.head, head]); } catch { return { no: `前の結果の HEAD ${last.head.slice(0, 9)} が今の HEAD の祖先でない` }; }
+    const files = git(["diff", "--name-only", last.head, head]).split(/\r?\n/).filter(Boolean);
+    const other = files.filter((f) => !RELEASE_ONLY.test(f));
+    if (other.length) return { no: `前の結果の HEAD ${last.head.slice(0, 9)} から版上げの外のファイルが変わった (${other.slice(0, 3).join("・")}${other.length > 3 ? " …" : ""})` };
+    if (files.includes("package.json")) {
+      const lines = git(["diff", "-U0", last.head, head, "--", "package.json"]).split(/\r?\n/).filter((l) => /^[+-](?![+-])/.test(l));
+      if (lines.some((l) => !/^[+-]\s*"version":/.test(l))) return { no: "package.json の version の外の行が変わった" };
+    }
+  }
+  return { yes: `reused check-all from ${last.head.slice(0, 9)} = 前の結果を使った (HEAD ${last.head.slice(0, 9)}・${last.at}・赤 0${last.known?.length ? `・既知の赤 ${last.known.length}` : ""}。間は版上げのファイルだけ)` };
+}
+const reuse = doCompare && doVisual && !args.includes("--force-check-all") ? reuseCheckAll() : { no: "--force-check-all か一部だけ回す口" };
+if (reuse.yes) log(`main 全体の見張り (check-all) ○: ${reuse.yes}`);
+else if (doCompare && doVisual && existsSync(resolve(ROOT, "scripts/check-all.mjs"))) {
+  log(`main 全体の見張り (check-all) 始め (前の結果を使わない訳: ${reuse.no})`);
   const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 50 * 60e3, maxBuffer: 1 << 26 });
   const last = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean).pop() || "";
   if (r.status !== 0) stops.push(`main 全体の見張り (check-all、B1) が赤か回らなかった (終わりの値 ${r.status}): ${last.slice(0, 200)}。中身は progress/check-all-run.log`);

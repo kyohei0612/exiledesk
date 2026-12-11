@@ -71,7 +71,7 @@
 | G-61 | 印 | .claude/hooks/spec-pointer.cjs:fs |
 | G-62 | 印 | .claude/hooks/wt-clean.cjs:fs |
 | G-64 | 印 | .claude/hooks/exiledesk-guard.cjs:ownerSend・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:raw・.claude/hooks/owner-send.cjs:fs・.claude/hooks/owner-send.cjs:sendChecks ほか 1 |
-| G-65 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・scripts/commit-index.cjs:rg・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-guard.mjs:pick |
+| G-65 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・scripts/commit-index.cjs:rg・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-guard.mjs:RELEASE_ONLY |
 | G-66 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:ONE・scripts/recipe-guards.mjs:run・scripts/recipe-pick.mjs:(頭) ほか 2 |
 | G-67 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/commit-index.cjs:fs・scripts/commit-index.cjs:fc |
 | G-68 | 印 | .claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/start-guard.cjs:path |
