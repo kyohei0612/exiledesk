@@ -21,7 +21,7 @@
 | P-08 | 印 | server/live/src/post/api.ts:TitleTag・server/web/blog-u.js:(頭)・server/web/blog-u.js:authorsOf・server/web/blog-u.js:postPage |
 | P-09 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:ugcHead・scripts/build-blog-pages.mjs:body ほか 2 |
 | P-09b | 印 | src/views/post/post-api.ts:publishedPosts・src/web/SideReads.vue:<template>・src/web/WebApp.vue:SideReads |
-| P-28 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:check・server/live/src/post/check.ts:linkTargetsOf・server/live/src/post/check.ts:splitLinks ほか 9 |
+| P-28 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:check・server/live/src/post/check.ts:linkTargetsOf・server/live/src/post/check.ts:splitLinks ほか 10 |
 | P-29 | 印 | scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:store・src/views/craft-stage/StageHomeBar.vue:freshPost・src/views/post/PostNewMark.vue:<template>・src/views/post/post-new.ts:(頭) ほか 2 |
 | P-24 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/blog-post-tag-fill.mjs:(頭)・scripts/build-blog-pages.mjs:ugcHead・server/live/src/post/api.ts:tag・server/live/src/post/model.ts:PostTag ほか 5 |
 | P-25 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-mine.js:(頭)・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:editHref |
@@ -39,9 +39,9 @@
 | P-35 | 印 | scripts/blog-post-review.mjs:(頭)・server/live/src/post/api.ts:postDelete・server/live/src/post/react.ts:dropReactions |
 | P-35b | 印 | scripts/admin/comments.mjs:reactionsOf・scripts/admin/read.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/write.mjs:(頭)・scripts/admin/write.mjs:postRow ほか 4 |
 | P-36 | 印 | server/live/src/post/notify.ts:(頭)・server/live/src/post/routes.ts:nick・server/live/src/types.ts:Env |
-| P-37 | 印 | scripts/post-num-table.mjs:(頭)・scripts/post-num-table.mjs:rowText・server/live/src/gates.ts:LIMITS・server/live/src/post/api.ts:(頭)・server/live/src/post/api.ts:postSubmit ほか 16 |
+| P-37 | 印 | scripts/post-num-table.mjs:(頭)・scripts/post-num-table.mjs:rowText・server/live/src/gates.ts:LIMITS・server/live/src/post/api.ts:(頭)・server/live/src/post/api.ts:postSubmit ほか 17 |
 | P-40 | 印 | scripts/post-num-table.mjs:(頭)・server/live/src/gates.ts:LIMITS・server/live/src/post/api.ts:(頭)・server/live/src/post/api.ts:postSubmit・server/live/src/post/routes.ts:(頭) ほか 4 |
-| P-41 | 印 | scripts/post-num-table.mjs:(頭)・server/live/src/gates.ts:LIMITS・server/live/src/post/check.ts:(頭)・server/live/src/post/images.ts:(頭)・server/live/src/post/og.ts:(頭) ほか 2 |
+| P-41 | 印 | scripts/post-num-table.mjs:(頭)・server/live/src/gates.ts:LIMITS・server/live/src/post/check.ts:(頭)・server/live/src/post/images.ts:(頭)・server/live/src/post/og.ts:(頭) ほか 3 |
 | P-42 | 印 | server/live/src/post/routes.ts:(頭)・server/live/src/post/routes.ts:out・src/views/post/post-api.ts:answer・src/views/post/post-draft.ts:wait |
 | P-50 | 印 | scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:(頭) |
 | P-51 | 印 | server/web/blog-u.js:NOINDEX |
