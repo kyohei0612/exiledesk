@@ -16,7 +16,7 @@ import { modText, tr } from "../../i18n/lang";
 import Icon from "../../components/ui/Icon.vue";
 import type { JaEn } from "../../services/tutorial/quiz-tutorials";
 import { topicKey, type TopicStep } from "../../services/tutorial/topic-courses";
-import { OMEN_KEY, parseKey, sideOfMod, modListFor, candidates, allMods, boostedMod, catalystOf, qualityLabelOf, freshItem, type StageMod } from "../../services/craft-stage/engine";
+import { OMEN_KEY, parseKey, sideOfMod, modListFor, candidates, allMods, boostedMod, catalystOf, qualityLabelOf, freshItem, aimHits, type StageMod } from "../../services/craft-stage/engine";
 import { aimNameBare, courseLevel } from "./guide-words";
 
 /** now = 今の手の枠 (棚の上) / course = コースの枠 (アイテムの下、既定) */
@@ -37,11 +37,11 @@ function stepName(st: TopicStep): string {
   const main = st.use === "reset" ? tr("白に戻す", "Reset to white") : st.use === "reveal" ? tr("MOD を選んで発現", "Pick a mod and Reveal") : st.use.startsWith("ess:") ? (essKey(st) ? nameOf(essKey(st)!) : st.use.split(":")[1]!) : nameOf(st.use);
   return [main, ...(st.omens ?? []).map(nameOf)].join(" + ");
 }
-/** 手の一覧の名前: 続きの手 (chain) で掛けるお告げも入れる (2026-10-17 オーナー「6 手目もタイトルからそうだけど骨 + 反響のお告げだよね」) */
+/** 手の一覧の名前: 続きの手 (chain) で掛けるお告げも入れる (2026-10-17 オーナー「6 手目もタイトルからそうだけど骨 + アビスの反響のお告げだよね」) */
 // 同じお告げは 1 回だけ (エッセンスやり直しは 2 周目にも同じお告げを掛けるので 2 回並んでいた。2026-10-18)
 const listName = (st: TopicStep): string => [...new Set([stepName(st), ...(st.chain ?? []).flatMap((c) => c.omens ?? []).map(nameOf)])].join(" + ");
 /**
- * 続きのある手のボタン: 発現に掛けるお告げは発現と分けて 1 つのボタンにする (骨 → 反響のお告げ → 発現)。
+ * 続きのある手のボタン: 発現に掛けるお告げは発現と分けて 1 つのボタンにする (骨 → アビスの反響のお告げ → 発現)。
  * 2026-10-17 オーナー「お告げが分かりづらいから反響と一緒にしないで分けてあげた方が分かりやすい」
  */
 /** need = 前に掛けるお告げのある手 (掛け終わるまでカレンシー・発現のボタンは押せない)。全部の手で お告げ → カレンシー の順 (2026-10-18 お告げのコースから) */
@@ -126,6 +126,8 @@ const example = computed(() => {
  * カタリストの手: 品質で数字が変わった MOD を 素の値 → 今の値 で並べる (変わらない MOD も薄く)。
  * ゲームの表示は品質を掛けた後の数字だけで、どこが上がったか分かりづらい (2026-10-18 オーナー「どこが変化したか分かりやすく」)
  */
+/** その MOD か (同じ modId・段は問わない。未発現は modId が "unrevealed" なので当たらない) はエンジンの aimHits で見る (12-11 tut-jimae、前は modId を === で比べていた) */
+const isMod = (m: StageMod, modId: string): boolean => aimHits(m, { modId, minTierIndex: 0 });
 /** 狙いの MOD (手の target): 今のアイテムの行と、固定されたか (フラクチャーの当たり / 外れ) */
 const targetRow = computed(() => {
   const st = topicStep.value?.step, id = st?.target, it = s.item.value, d = s.data.value;
@@ -134,14 +136,14 @@ const targetRow = computed(() => {
   // 冒涜で狙う手 (wantReveal): 付いたら当たり。まだの間は狙いの文 (label) を出す (2026-10-18 オーナー「スピリット 50」)
   const want = st.wantReveal;
   if (want) {
-    const m = allMods(it).find((x) => x.modId === id && (want.value == null || x.values[0] === want.value)) ?? null;
+    const m = allMods(it).find((x) => isMod(x, id) && (want.value == null || x.values[0] === want.value)) ?? null;
     return { text: m ? modText(m) : want.label ? t2(want.label) : "", side, state: m ? "got" : "none", head: tr("狙いの冒涜", "Target desecration") } as const;
   }
   // フラクチャーで狙う手: 固定された MOD で当たり / 外れ
-  const m = allMods(it).find((x) => x.modId === id) ?? null;
+  const m = allMods(it).find((x) => isMod(x, id)) ?? null;
   if (!m) return null;
   const fr = allMods(it).find((x) => x.fractured) ?? null;
-  return { text: modText(m), side, state: !fr ? "none" : fr.modId === id ? "hit" : "miss", head: tr("狙いの MOD", "Target mod") } as const;
+  return { text: modText(m), side, state: !fr ? "none" : isMod(fr, id) ? "hit" : "miss", head: tr("狙いの MOD", "Target mod") } as const;
 });
 const qualityRows = computed(() => {
   const it = s.item.value, d = s.data.value, st = topicStep.value?.step;
@@ -177,7 +179,7 @@ const lastRows = computed(() => {
   if (!l) return null;
   // 手の種類は鍵の文字でなくエンジンの鍵の読み (parseKey)
   const divine = parseKey(l.out.currency).kind === "divine";
-  const same = (a: StageMod, b: StageMod): boolean => a.modId === b.modId && a.side === b.side && (divine || (!!a.fractured && !b.fractured));
+  const same = (a: StageMod, b: StageMod): boolean => isMod(a, b.modId) && a.side === b.side && (divine || (!!a.fractured && !b.fractured));
   // フラクチャーの手は固定した MOD が「付いた」だけで記録される (消えた側は空)
   const fracOnly = (a: StageMod): boolean => parseKey(l.out.currency).kind === "fracture" && !!a.fractured && !l.removed.some((r) => same(r, a));
   const changed = [
@@ -273,7 +275,7 @@ const order = computed(() => [...Array(topic.value?.steps.length ?? 0).keys()]);
       <div v-if="faction" data-topic-faction class="mt-1.5 rounded-lg border border-violet-400/40 bg-violet-500/10 px-2.5 py-1.5">
         <p class="text-[11px] font-bold text-violet-200">{{ tr(`このアイテムに付く${faction.name}の MOD (${faction.mods.length} 種。発現の候補はこの中から)`, `${faction.name} mods this item can get (${faction.mods.length}; reveal options come from these)`) }}</p>
         <p v-for="(m, i) in faction.mods" :key="i" class="flex gap-1.5 text-[12px] text-violet-100"><span class="w-4 shrink-0 font-bold" :class="m.side === 'prefix' ? 'text-[#e0846a]' : 'text-[#6aa8e8]'">{{ m.side === "prefix" ? "P" : "S" }}</span><span>{{ m.text }}</span></p>
-        <p v-if="!faction.mods.length" class="text-[12px] text-violet-100/70">{{ tr("このアイテムにはこの勢力の MOD が無い (発現は普通の MOD になる)", "No mods of this faction for this item (reveals use normal mods)") }}</p>
+        <p v-if="!faction.mods.length" class="text-[12px] text-violet-100/70">{{ tr("このアイテムにはこの勢力の MOD が無い (発現は一般 MOD になる)", "No mods of this faction for this item (reveals use normal mods)") }}</p>
       </div>
       <div v-for="h in help" :key="h.k" data-topic-how class="mt-1.5 rounded-lg bg-black/25 px-2.5 py-1.5">
         <p class="text-[11px] font-bold text-[var(--exile-color-text-tertiary)]">{{ h.k === "reveal" ? tr("発現", "Reveal") : nameOf(h.k) }}</p>

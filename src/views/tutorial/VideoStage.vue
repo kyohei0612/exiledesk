@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { modText } from "../../i18n/lang";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { parseKey, splitOmens, type PlayedStep } from "../../services/craft-stage/engine";
+import { jaOfOmen, parseKey, splitOmens, type PlayedStep } from "../../services/craft-stage/engine";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import VideoTray from "./VideoTray.vue";
 import VideoPob from "./VideoPob.vue";
@@ -95,12 +95,14 @@ const fxCls = computed(() => (fx.value ? { hit: "stage-hit", up: "stage-up", sha
  * 手順 JSON の tray (追加キー、POE2Tube 要望 ⑧「棚に並べる物を手順 JSON で決められるように (使う物だけ、使う順)」) があればその順。
  * 無ければ工程で使う順。お告げは下の段 (id が Omenof…)
  */
+/** お告げか (名前の頭の文字でなく、エンジンのお告げの名前の表 price-keys にあるか = jaOfOmen が引ける。12-11 tut-jimae) */
+const isOmen = (k: string): boolean => jaOfOmen(k) !== null;
 const planTray = (s.replay.value?.plan as { tray?: string[] } | undefined)?.tray;
 const trayKeys = planTray
-  ? planTray.filter((k) => !k.startsWith("Omenof"))
+  ? planTray.filter((k) => !isOmen(k))
   : [...new Set(tape.map((st) => st.out.currency).filter((c) => parseKey(c).type !== "reveal"))];
 const trayOmens = planTray
-  ? planTray.filter((k) => k.startsWith("Omenof"))
+  ? planTray.filter(isOmen)
   : [...new Set(tape.flatMap((st) => splitOmens(st.out.omen)))];
 const frameEl = ref<HTMLElement | null>(null);
 const hand = useVideoHand(frameEl, speed);

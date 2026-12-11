@@ -6,6 +6,7 @@
 import { BASE_MAX_QUALITY, RAISED_MAX_QUALITY, displayedValue, type Force } from "../craft-stage/engine";
 import type { TopicCourse } from "./topic-courses";
 import { S, H, ALWAYS } from "./topic-steps";
+import { TUT_OMEN } from "./tut-omens";
 
 const BT = (mod: string, tier: string, x: Partial<Force> = {}): Force => ({ mod: `Boots_str/${mod}`, tier, ...x });
 const JI = (mod: string): Force => ({ mod: `Jewels_int/${mod}`, tier: "T1" });
@@ -67,7 +68,7 @@ export const ADV_COURSES: TopicCourse[] = [
         ["発現して、狙い (スピリットなど) が無ければほかを選ぶ", "Reveal; if your target (Spirit etc.) isn't there, pick another"],
         ["強化のエッセンス: 付ける側 (プレフィックス) が満杯なので、プレフィックスから消す。固定した MOD は消えないので、消えるのは必ず冒涜。結晶化のお告げはいらない", "Enhancement essence: its side (prefix) is full, so it removes a prefix. The Fractured one stays, so it's always the Desecration. No crystallisation omen needed"],
         ["これで最初と同じ形に戻る。ボタンも骨に戻るので、そのままもう 1 周。光のお告げを使わずに、狙い (スピリット +50) が出るまで何回でも回せる", "You're back to the start. The buttons go back to the bone, so loop again: repeat until your target (+50 Spirit) shows up, without Omen of Light"],
-      ], [ENHANCE])), omens: ["OmenofSinistralNecromancy"], startMods: ABSENT, loop: true, wantReveal: { mod: "Amulets/BaseSpirit", value: 50, from: 2, label: ["スピリット +50", "+50 to Spirit"] }, target: "Amulets/BaseSpirit",
+      ], [ENHANCE])), omens: [TUT_OMEN.sinNecro], startMods: ABSENT, loop: true, wantReveal: { mod: "Amulets/BaseSpirit", value: 50, from: 2, label: ["スピリット +50", "+50 to Spirit"] }, target: "Amulets/BaseSpirit",
       // エッセンスまで打ったら手の最初に戻って次の周 (loop)。2 周目の発現でスピリット +50 が候補に出て、それを発現したら完了 (wantReveal)
       chain: [S("reveal", ["発現", "Reveal"]), S("ess:Enhancement:perfect", ["強化で冒涜を消す", "Enhancement removes the Desecration"])] },
     ],
@@ -114,7 +115,7 @@ export const ADV_COURSES: TopicCourse[] = [
         ["プレフィックスは「何でも良い MOD」と「サフィックスモッド +1 個」の 2 つ。左側の消去のお告げで、プレフィックスから 1 つ消す", "Prefixes: a don't-care mod and “+1 Suffix Modifier allowed”. Omen of Sinistral Annulment removes one prefix"],
         ["このコースでは「サフィックスモッド +1 個」が消える例を見せる", "This course shows “+1 Suffix Modifier allowed” being removed"],
         ["消してもサフィックスの 3 つ目は消えない。一度付いた MOD は、枠が戻っても残る", "The 3rd suffix stays. A mod that's already there remains even after the slot goes away"],
-      ], [CONTEMPT, "force:Jewels_int/JewelCastSpeed|T1|d"])), omens: ["OmenofSinistralAnnulment"], startMods: JEWEL_HIT, cont: true,
+      ], [CONTEMPT, "force:Jewels_int/JewelCastSpeed|T1|d"])), omens: [TUT_OMEN.sinAnnul], startMods: JEWEL_HIT, cont: true,
       wantRemoved: "Jewels_int/Emotion_CraftedJewelAdditionalSuffixAllowed" },
       { ...H("exalt", ["5 MOD のジュエル", "A 5-mod jewel"], [
         ["高貴なオーブで、空いたプレフィックスに 1 つ足す", "An Exalted Orb adds a prefix in the open slot"],
@@ -140,7 +141,7 @@ export const ADV_COURSES: TopicCourse[] = [
         ["右側の抹消のお告げを掛けたカオスで、サフィックスだけを入れ替える (プレフィックスのブリーチは消えない)", "Chaos with Omen of Dextral Erasure swaps only suffixes (the Breach prefix stays)"],
         [`このコースでは「全てのスペルスキルのレベル +${SPELL_RAW}」(T1) が付いた例を見せる。品質 ${SPELL_EDGE}% が掛かって +${displayedValue(SPELL_RAW, SPELL_EDGE)} になる`, `This course shows a hit: “+${SPELL_RAW} to Level of all Spell Skills” (T1), which becomes +${displayedValue(SPELL_RAW, SPELL_EDGE)} at ${SPELL_EDGE}% quality`],
         ["先に品質を上げておけば、当たった MOD がそのまま伸びた数字で出る", "With quality raised first, a hit shows up already boosted"],
-      ], [BREACH, `qset:${SPELL_EDGE}:caster`])), omens: ["OmenofDextralErasure"], want: { mod: "Amulets/GlobalIncreaseSpellSkillGemLevel", tier: "T1" }, cont: true,
+      ], [BREACH, `qset:${SPELL_EDGE}:caster`])), omens: [TUT_OMEN.dexErase], want: { mod: "Amulets/GlobalIncreaseSpellSkillGemLevel", tier: "T1" }, cont: true,
       startMods: [AM("EnergyShield", "T3"), AM("SpellDamage", "T3"), AM("IncreasedCastSpeed", "T3"), AM("ManaRegeneration", "T3"), AM("Intelligence", "T4")] },
     ],
   },

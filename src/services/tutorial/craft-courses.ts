@@ -40,7 +40,7 @@ export const CRAFT_COURSES: CraftCourse[] = [
   fromCourse("wand", 1, ["武器", "Weapon"], { id: "qdyfBnzqBLo", title: ["SaVeQ のワンド", "SaVeQ's wand"] },
     ["エッセンスで確実に付けてレアに・勢力のお告げで冒涜を狙う", "Essence for a sure mod and rare, faction omen for the desecration"], wandCourse()),
   fromCourse("spear", 2, ["武器", "Weapon"], { id: "7V0WBMOGbPg", title: ["出血の槍", "Bleed spear"] },
-    ["擦傷のエッセンス・ブラックブラッドのお告げで冒涜・偉大なる高貴のお告げ", "Abrasion essence, Blackblooded desecration, Greater Exaltation"], spearCourse()),
+    ["擦傷のエッセンス・ブラックブラッドのお告げで冒涜・偉大なる高貴なお告げ", "Abrasion essence, Blackblooded desecration, Greater Exaltation"], spearCourse()),
   fromCourse("amulet", 3, ["アミュレット", "Amulet"], { id: null, title: ["見本 (金のアミュレット)", "Example (Gold Amulet)"] },
     ["MOD 1 つのレアをパーフェクトエッセンスで置き換える・クルガルの冒涜", "Replace the only mod with a Perfect Essence, Kurgal desecration"], amuletCourse()),
   // gloves (SaVeQ の手袋) は 12-09 に消した: 1.0 で王者 → ヒステリーが系統のぶつかりで打てない回があり、避ける手はチュートリアルらしくない。小技は boots と同じ (オーナー 12-09「使えなくなった奴は全部一旦消しておk」)

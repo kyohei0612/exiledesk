@@ -37,11 +37,13 @@ const TYPES = [
   { key: "chaos", label: "混沌", color: "#c77dff" },
 ] as const;
 const types = computed(() => TYPES.map((t) => ({ ...t, v: s.value?.breakdown?.[t.key] ?? 0 })).filter((x) => x.v > 0.05));
+/** 棒の区切りが順に伸びる時間の幅 (動きの割合。ゲームの数字ではない) */
+const BAR_SPAN = 0.4;
 /** 棒の i 番目の区切りの伸び (順に伸びる) */
 function part(i: number, n: number, row: number): number {
   if (!anim.play) return 1;
-  const a = row * 0.45 + (i / n) * 0.4;
-  return easeOut(seg(anim.t.value, a, a + 0.4 / n + 0.05));
+  const a = row * 0.45 + (i / n) * BAR_SPAN;
+  return easeOut(seg(anim.t.value, a, a + BAR_SPAN / n + 0.05));
 }
 const icon = computed(() => skillIcon(props.pob.character.skill));
 </script>

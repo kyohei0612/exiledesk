@@ -7,6 +7,7 @@
 import { OMEN_KEY, SANCTIFY_MIN, SANCTIFY_MAX, BASE_MAX_QUALITY, RAISED_MAX_QUALITY, displayedValue, sanctifiedValue, sanctifyChanceAtLeast, type Force } from "../craft-stage/engine";
 import type { TopicCourse } from "./topic-courses";
 import { H } from "./topic-steps";
+import { TUT_OMEN } from "./tut-omens";
 
 const AM = (mod: string, tier: string): Force => ({ mod: `Amulets/${mod}`, tier });
 const SPELL = "Amulets/GlobalIncreaseSpellSkillGemLevel";
@@ -43,7 +44,7 @@ export const GUIDE_COURSES: TopicCourse[] = [
         [`+${RAW} (T1) を当てる所は上級の「品質を上げてからカオス」で。ここは持っている所から`, `Hitting +${RAW} (T1) is in the Advanced course “Quality first, then Chaos”. Here you already have it`],
         ["左側の結晶化のお告げを掛けたブリーチのエッセンス。消えるのはプレフィックスで、プレフィックスは外れ 1 つしか無いので、消えるのは必ずそれ", "Essence of the Breach with Omen of Sinistral Crystallisation removes a prefix. There is only the don't-care one, so that is always the one removed"],
         [`「品質の最大値 +${CAP - BASE_MAX_QUALITY}%」が付いて、品質の上限が ${BASE_MAX_QUALITY}% から ${CAP}% になる`, `It adds “+${CAP - BASE_MAX_QUALITY}% to Maximum Quality”: max quality goes from ${BASE_MAX_QUALITY}% to ${CAP}%`],
-      ], "rare"), omens: ["OmenofSinistralCrystallisation"], startMods: ABSENT_SPELL },
+      ], "rare"), omens: [TUT_OMEN.sinCrystal], startMods: ABSENT_SPELL },
       { ...H("catalyst_caster", [`キャスターの品質を ${CAP}% に (運なし)`, `Caster quality to ${CAP}% (no luck)`], [
         [`歯擦音のカタリストを連打して、キャスターの品質を上限の ${CAP}% まで上げる`, `Keep clicking Sibilant Catalysts to raise Caster quality to the ${CAP}% cap`],
         ["スペルスキルのレベルはキャスターの MOD。品質の分だけ数字が伸びる (端数は切り捨て)", "Spell Skill levels are Caster mods. Quality raises the number (rounded down)"],

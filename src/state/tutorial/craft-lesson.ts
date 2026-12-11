@@ -14,7 +14,7 @@ import { course, courseView, endCourse } from "./craft-course";
 import { endTopic, goTopic, keepGoing, loopRound, startTopic, topic, topicAt, topicDone, topicSub, topicUsed } from "./craft-topic";
 import { fullSockets } from "../for-share/stage-steps";
 import { topicKey, type TopicCourse } from "../../services/tutorial/topic-courses";
-import { freshItem, startFrom, applyCurrency, omensFor, mulberry32, catalystBoosts, unrevealedOf, OMEN_KEY, aimDone, aimHits, parseKey } from "../../services/craft-stage/engine";
+import { freshItem, startFrom, applyCurrency, omensFor, mulberry32, catalystBoosts, unrevealedOf, OMEN_KEY, aimDone, aimHits, parseKey, randomSeed, type StageMod } from "../../services/craft-stage/engine";
 import { isRareChance } from "../../utils/format-pct";
 import { prepItem, revealSeed } from "./prep-step";
 
@@ -100,7 +100,7 @@ export function prepareStep(o: { viaNext?: boolean } = {}): void {
   // 付ける手はいつも MOD 0 個のそのレア度から (もうそうなっていれば今のまま)
   if (st.start && !st.prep) {
     if (!otherBase && !st.startMods && it.rarity === st.start && !it.prefixes.length && !it.suffixes.length) return;
-    const fresh = st.startMods ? startFrom(d, base, c.itemLevel, { rarity: st.start, mods: st.startMods }, Math.floor(Math.random() * 1e9)) : freshItem(d, base, c.itemLevel, st.start);
+    const fresh = st.startMods ? startFrom(d, base, c.itemLevel, { rarity: st.start, mods: st.startMods }, randomSeed()) : freshItem(d, base, c.itemLevel, st.start);
     s.item.value = { ...fullSockets(fresh), rollSeed: it.rollSeed };
     prepared.value = true;
     return;
@@ -109,7 +109,7 @@ export function prepareStep(o: { viaNext?: boolean } = {}): void {
   const key = topicKey(st, d, it);
   if (!otherBase && key && !s.usable(key) && !st.prepAlways) return;
   // 用意の手を打って今の手を打てる品を作る (打てない品ができたら用意し直す、T-05・prep-step)
-  s.item.value = prepItem(d, st, base, c.itemLevel, Math.random, it.rollSeed);
+  s.item.value = prepItem(d, st, base, c.itemLevel, mulberry32(randomSeed()), it.rollSeed);
   prepared.value = true;
 }
 
@@ -137,6 +137,8 @@ function restore(x: Snap): void {
 const RIG = new Set(["regal_perfect", "exalt_perfect", "chaos_perfect"]);
 /** 成功例の乱数を先に選ぶ (T-36)。触媒の高貴のお告げを掛けた高貴は、足した MOD が全部品質の種類の物 (火の品質なら火の MOD) になる乱数を選ぶ (2026-10-18 オーナー「触媒を使った成功例見せたい」) */
 const CATALYSING = OMEN_KEY.catalysing;
+/** その MOD か (同じ modId・段は問わない) はエンジンの aimHits で見る (12-11 tut-jimae、前は modId を === で比べていた) */
+const isMod = (m: StageMod, modId: string): boolean => aimHits(m, { modId, minTierIndex: 0 });
 export function rigRare(key: string): void {
   const it = s.item.value, d = s.data.value;
   if (!topic.value || !it || !d || s.usable(key)) return;
@@ -146,9 +148,9 @@ export function rigRare(key: string): void {
   const target = topic.value.steps[topicAt.value]?.target;
   if (target && key === "fracture") {
     for (let i = 0; i < 3000; i++) {
-      const roll = Math.floor(Math.random() * 2_147_483_647);
+      const roll = randomSeed();
       const r = applyCurrency(d, it, key, mulberry32(seedOfRoll(roll, key)), omensFor(key, s.omens.value));
-      if (r.applied && [...r.item.prefixes, ...r.item.suffixes].some((m) => m.fractured && m.modId === target)) { s.rollSeed.value = roll; return; }
+      if (r.applied && [...r.item.prefixes, ...r.item.suffixes].some((m) => m.fractured && isMod(m, target))) { s.rollSeed.value = roll; return; }
     }
     return;
   }
@@ -157,7 +159,7 @@ export function rigRare(key: string): void {
   if (lu) {
     const omens = omensFor(key, s.omens.value);
     for (let i = 0; i < 3000; i++) {
-      const roll = Math.floor(Math.random() * 2_147_483_647);
+      const roll = randomSeed();
       const r = applyCurrency(d, it, key, mulberry32(seedOfRoll(roll, key)), omens);
       if (!r.applied) continue;
       // 狙いが全部付いたか・狙いが消えたかはエンジンの aimDone / aimHits (段は問わない。同じ文の別の MOD も当たり = sameText)
@@ -173,9 +175,9 @@ export function rigRare(key: string): void {
   if (wr) {
     const omens = omensFor(key, s.omens.value);
     for (let i = 0; i < 3000; i++) {
-      const roll = Math.floor(Math.random() * 2_147_483_647);
+      const roll = randomSeed();
       const r = applyCurrency(d, it, key, mulberry32(seedOfRoll(roll, key)), omens);
-      if (r.applied && r.removed.some((m) => m.modId === wr)) { s.rollSeed.value = roll; return; }
+      if (r.applied && r.removed.some((m) => isMod(m, wr))) { s.rollSeed.value = roll; return; }
     }
     return;
   }
@@ -185,9 +187,9 @@ export function rigRare(key: string): void {
   if (wv) {
     const omens = omensFor(key, s.omens.value);
     for (let i = 0; i < 3000; i++) {
-      const roll = Math.floor(Math.random() * 2_147_483_647);
+      const roll = randomSeed();
       const r = applyCurrency(d, it, key, mulberry32(seedOfRoll(roll, key)), omens);
-      if (!r.applied || ![...r.item.prefixes, ...r.item.suffixes].some((m) => m.modId === wv.mod && m.values[0] === wv.value)) continue;
+      if (!r.applied || ![...r.item.prefixes, ...r.item.suffixes].some((m) => isMod(m, wv.mod) && m.values[0] === wv.value)) continue;
       s.rollSeed.value = roll;
       return;
     }
@@ -197,9 +199,9 @@ export function rigRare(key: string): void {
   if (want) {
     const omens = omensFor(key, s.omens.value);
     for (let i = 0; i < 30000; i++) {
-      const roll = Math.floor(Math.random() * 2_147_483_647);
+      const roll = randomSeed();
       const r = applyCurrency(d, it, key, mulberry32(seedOfRoll(roll, key)), omens);
-      if (r.applied && r.added.some((m) => m.modId === want.mod && (!want.tier || m.tierName === want.tier))) { s.rollSeed.value = roll; return; }
+      if (r.applied && r.added.some((m) => isMod(m, want.mod) && (!want.tier || m.tierName === want.tier))) { s.rollSeed.value = roll; return; }
     }
     return;
   }
@@ -207,7 +209,7 @@ export function rigRare(key: string): void {
     // エンジンを直接呼んで探す (本物の 1 手は確率の計算まで回るので、1,500 回で画面が止まった。2026-10-18)
     const omens = omensFor(key, s.omens.value);
     for (let i = 0; i < 3000; i++) {
-      const roll = Math.floor(Math.random() * 2_147_483_647);
+      const roll = randomSeed();
       const r = applyCurrency(d, it, key, mulberry32(seedOfRoll(roll, key)), omens);
       if (r.applied && r.added.length > 0 && r.added.every((m) => catalystBoosts(it, m, tag, d))) { s.rollSeed.value = roll; return; }
     }
@@ -238,7 +240,7 @@ export function rigRare(key: string): void {
 watch(() => s.log.value.length, (n, old) => {
   const e = s.log.value[n - 1], st = topic.value?.steps[topicAt.value], it = s.item.value, d = s.data.value;
   if (n <= (old ?? 0) || !e?.out.applied || parseKey(e.out.currency).type !== "bone" || !st || !it || !d || !unrevealedOf(it)) return;
-  const roll = revealSeed(d, st, it, loopRound.value, Math.random);
+  const roll = revealSeed(d, st, it, loopRound.value, mulberry32(randomSeed()));
   if (roll != null) s.rollSeed.value = roll;
 });
 /** もう一度が押せるか: この手で何か打った (打ち終えた・続きの途中・ループの 2 周目以降)。前は打ち終えた時だけで、ループで手の最初に戻ると押せなかった (2026-10-18) */
