@@ -1,0 +1,38 @@
+commit e5b988723b266de74f107ca37c799af597c47bbf
+Author: kyohei0612 <nekodori0612@gmail.com>
+Date:   Fri Dec 11 18:56:33 2026 +0900
+
+    fix(シミュ): 案 3 の「人の行き先」(sim-rules-view G9) を寄せ引きの道具の下へ (スイッチ treeFx、開発版だけ) — 1440x900 で回した後に道具が窓の下へ押し出されたのを直す。決まりは変えない
+    
+    完成形の札は全部見せて右の列ごと送る形のままにし、人の行き先は道具の下 (入らない時は列を送ると見える)。
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/docs/spec/sim-map/view.md b/docs/spec/sim-map/view.md
+index 3b0f0e3e5..e6e6a73e6 100644
+--- a/docs/spec/sim-map/view.md
++++ b/docs/spec/sim-map/view.md
+@@ -88,7 +88,7 @@
+ | G6 | ○ | src/services/simulator/tree/tree-ele-any.ts:dropAnyEleForEmu・src/state/for-share/sim-links.ts:openEmuWithGoals・src/views/simulator/tree/TreeGoalCard.vue:emuOk | src/state/craft-stage.ts:it (S-211 ほか 1 行)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:emuOk (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:<template> (S-211 ほか 1 行) |
+ | G7 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/TreeCanvas.vue:chipOf・src/views/simulator/tree/use-tree-fx.ts:(頭)・src/views/simulator/tree/use-tree-fx.ts:onUp | — |
+ | G8 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/TreeCanvasTools.vue:<template>・src/views/simulator/tree/use-tree.ts:grown | — |
+-| G9 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/SimTreePage.vue:(頭)・src/views/simulator/tree/TreeA3Side.vue:<template>・src/views/simulator/tree/TreeBox.vue:a3・src/views/simulator/tree/TreeCanvas.vue:a3Backs・src/views/simulator/tree/TreeHandChip.vue:a3 ほか 2 | — |
++| G9 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/SimTreePage.vue:(頭)・src/views/simulator/tree/SimTreePage.vue:<template>・src/views/simulator/tree/TreeA3Side.vue:<template>・src/views/simulator/tree/TreeBox.vue:a3・src/views/simulator/tree/TreeCanvas.vue:a3Backs ほか 3 | — |
+ | H1 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/services/simulator/tree/tree-box-shape.ts:all (S-22 ほか 4 行)・src/services/simulator/tree/tree-frame.ts:outsOf (S-60e2 ほか 2 行)・src/services/simulator/tree/tree-hand-core.ts:back (S-60e2 ほか 2 行)・src/services/simulator/tree/tree-hit-way.ts:(頭) (S-60e2 ほか 2 行) ほか 27 |
+ | H2 | ○ | src/services/simulator/tree/tree-box-kind.ts:kindRgbOf・src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/views/simulator/tree/TreeBox.vue:kind (S-22d2 ほか 2 行)・src/views/simulator/tree/tree-names.ts:eleGoneNos (S-22d2 ほか 2 行) |
+ | H3 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/components/for-share/item/mod-range.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:LOW (S-202 ほか 7 行)・src/services/simulator/tree/tree-divine.ts:(頭) (S-202 ほか 7 行) ほか 29 |
+diff --git a/src/views/simulator/tree/SimTreePage.vue b/src/views/simulator/tree/SimTreePage.vue
+index cf2f10489..741f5185e 100644
+--- a/src/views/simulator/tree/SimTreePage.vue
++++ b/src/views/simulator/tree/SimTreePage.vue
+@@ -461,8 +461,9 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
+             <div data-tree-side-recipe data-tree-own class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 text-[13px]">
+               <TreeRecipeBar @opened="v.openView()" />
+             </div>
+-            <TreeA3Side v-if="a3 && tr100.result.value" :result="tr100.result.value" />
+             <TreeCanvasTools v-if="cur" :boxes="cur.rv.visible.value" :view="v.view.value" :zoom="zoom" @center="v.centerOn" @fit="v.fit" @zoom-in="v.zoomIn" @zoom-out="v.zoomOut" @reset="v.resetZoom" @map="mapOn = $event" />
++            <!-- (view G9) 人の行き先は寄せ引きの道具の下 (道具を窓の下へ押し出さない。入らない時は右の列ごと送る = 完成形の札を全部見せる形と同じ) -->
++            <TreeA3Side v-if="a3 && tr100.result.value" class="shrink-0" :result="tr100.result.value" />
+           </div>
+         </aside></Side.Define><Side.Use v-if="!sideGrid" /></div></Wrap><!-- (U-54 ①) 右の区画。中身の高さで板を伸ばさない (contain: size)。狭い窓の引き出しの間 (S-94hx2) は列を木の段へ移して木の枠の中に浮かべる --><div v-if="sideGrid && !t.needBase.value" v-show="!sideOff && !sideNarrow" data-tree-side-col class="flex min-h-0 w-[var(--side-like-w,298px)] shrink-0 [contain:size]"><Teleport defer :to="`[data-tree-row='${rowId}']`" :disabled="!sideNarrow"><Side.Use /></Teleport></div>
+     </div>

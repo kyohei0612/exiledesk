@@ -4,7 +4,6 @@
 -->
 <script setup lang="ts">
 import ModalShell from "../../../components/ui/ModalShell.vue";
-import { a3On } from "./tree-a3"; const a3 = a3On(); // (view G9、スイッチ treeFx) 案 3 の窓の板
 import type { Aim, Hand, HandKind } from "../../../services/simulator/tree/tree-model";
 import type { OnlyOut } from "./tree-hand-plan";
 import { tr } from "../../../i18n/lang";
@@ -39,7 +38,7 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
 </script>
 
 <template>
-  <ModalShell :open="true" rec="tree-hand" :title="title" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-[94%] max-w-[1500px] vo:w-full pcv:h-[88%]" full-on-phone body-class="px-3 pb-3" :panel-class="a3 ? 'g-panel a3-panel' : 'g-panel'" @close="emit('close')">
+  <ModalShell :open="true" rec="tree-hand" :title="title" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-[94%] max-w-[1500px] vo:w-full pcv:h-[88%]" full-on-phone body-class="px-3 pb-3" @close="emit('close')">
     <div v-if="more" class="mb-2 flex flex-wrap items-center gap-2 text-[13px]" data-tree-held-more>
       <span class="text-[var(--c-muted,#a99)]">{{ tr("どれも出なかった時:", "When none hit:") }}</span>
       <button type="button" class="rounded border px-3 py-1" :class="!asHeld ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 text-white/70'" :aria-pressed="!asHeld" @click="asHeld = false">{{ (!asHeld ? "● " : "") + tr("打つ (リセットなど)", "Use (reset etc.)") }}</button>

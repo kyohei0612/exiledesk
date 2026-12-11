@@ -1,0 +1,610 @@
+commit 4e29fa2a1e1515e0de84a5ec4d16dfc3c1074063
+Author: kyohei0612 <nekodori0612@gmail.com>
+Date:   Fri Dec 11 18:42:12 2026 +0900
+
+    feat(シミュ): 木の中から木の動きと案 3 の見た目を呼ぶ (スイッチ treeFx、開発版だけ。デイリーの中の木は今のまま)
+    
+    - 道をたどる (view G7): 箱に 350ms 乗せる / 指は 400ms 押したままで根からの道を灯す。カメラは動かさない。指の長押しは箱を大きく見せる窓を出さない
+    - 育つ・流れる (view G8): use-tree の edit で足した箱 (8 以下) だけ育つ。開く・戻す・やり直し・畳みを開くでは動かない。回すと線を点が流れる
+    - 案 3 の見た目 (view G9): 平らな箱・中の 1 行目に種類と印・題・平らなカード (欄は全部そのまま)・丸い手の札・人数で太さの変わる線・↩ の赤い点線の弧・右の列「人の行き先」・窓の板
+    - 回し終えた時 (run C13): 結果の窓を開かず結果の札を脈打たせて金の縁。回した後 (run C14): 箱に水と「n 人 p%」の帯
+    - 見張り scripts/tree-fx-guard.mjs (新): 全部スイッチ treeFx の下・デイリーの外・部品は動的 import だけ
+    - shared-ui・sim-rules-start・sim-rules-recipe の行の決まりは変えない (スイッチの下だけの見た目と動き。閉じた形は今のまま)
+    - 確かめ: 型 0・tree-checks 通過・窓なし Chrome で 1920 / 1440 / 1280x720 / 844x390 の指
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/docs/spec/rule-map/README.md b/docs/spec/rule-map/README.md
+index 394814944..a6124dbf8 100644
+--- a/docs/spec/rule-map/README.md
++++ b/docs/spec/rule-map/README.md
+@@ -16,7 +16,7 @@
+ | G-03 | 口 | — |
+ | G-04 | 口 | — |
+ | G-05 | 印 | — |
+-| G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
++| G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭)・src/views/simulator/tree/TreeA3Side.vue:<template> |
+ | G-07 | 口 | — |
+ | G-07b | 口 | — |
+ | G-08 | 印 | — |
+diff --git a/docs/spec/sim-map.md b/docs/spec/sim-map.md
+index eb89f6d49..b37b4c7ad 100644
+--- a/docs/spec/sim-map.md
++++ b/docs/spec/sim-map.md
+@@ -6,7 +6,7 @@
+ 
+ ## 数え
+ 
+-- 紙の行 750 (うち「コード」○ 733)。直の印のある行 392・古い印の候補だけの行 345・**紙だけ (○ なのに印が無い) 0**
++- 紙の行 755 (うち「コード」○ 738)。直の印のある行 397・古い印の候補だけの行 345・**紙だけ (○ なのに印が無い) 0**
+ - **コードだけ**: 紙に無い行の名前 0 か所・どの紙の「元」にも無い古い番号 41 種類 78 か所
+ - 古い番号の印 2038 か所 203 種類 (どの行か決まらない 157 種類 1954 か所)
+ - **見張りの無い行** (「コード」○・口 で、テストや見張りの台本に直の印が無い) 715。控えより増えたら --check が止める (12-10 B16)。地図の紙が古い (作り直すと変わる) 時は --check --fresh が止める (B14)
+diff --git a/docs/spec/sim-map/run.md b/docs/spec/sim-map/run.md
+index c16afb96b..3a4b868fe 100644
+--- a/docs/spec/sim-map/run.md
++++ b/docs/spec/sim-map/run.md
+@@ -41,6 +41,8 @@
+ | C10 | ○ | — | src/services/simulator/tree/tree-run-cost.ts:(頭) (S-71i ほか 1 行)・src/services/simulator/tree/tree-run-worker.ts:(頭) (S-71i ほか 1 行)・src/services/simulator/tree/tree-run-worker.ts:c (S-71i ほか 1 行)・src/services/simulator/tree/tree-run.ts:stopAimedOf (S-71i ほか 1 行) ほか 11 |
+ | C11 | ○ | — | src/services/simulator/tree/tree-run-cost.ts:(頭) (S-71i ほか 1 行)・src/services/simulator/tree/tree-run-worker.ts:(頭) (S-71i ほか 1 行)・src/services/simulator/tree/tree-run-worker.ts:c (S-71i ほか 1 行)・src/services/simulator/tree/tree-run.ts:stopAimedOf (S-71i ほか 1 行) ほか 11 |
+ | C12 | ○ | src/views/simulator/tree/use-tree-run.ts:Kept・src/views/simulator/tree/use-tree-run.ts:restore | — |
++| C13 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/TreeRunBar.vue:report・src/views/simulator/tree/use-tree-fx.ts:(頭) | — |
++| C14 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/TreeA3Side.vue:<template>・src/views/simulator/tree/TreeBox.vue:props・src/views/simulator/tree/TreeBox.vue:<template>・src/views/simulator/tree/TreeCanvas.vue:fxOn・src/views/simulator/tree/TreeRunLayer.vue:fx ほか 1 | — |
+ | D1 | ○ | — | src/services/simulator/tree/tree-run-retry.ts:RetryPart (S-70d ほか 2 行)・src/services/simulator/tree/tree-run.ts:BoxStat (S-70d ほか 2 行)・src/services/simulator/tree/tree-run.ts:Person (S-70d ほか 2 行)・src/services/simulator/tree/tree-sure-frac.ts:useSureFrac (S-70d ほか 2 行) ほか 2 |
+ | D2 | ○ | — | src/services/simulator/tree/tree-run-retry.ts:RetryPart (S-70d ほか 2 行)・src/services/simulator/tree/tree-run.ts:BoxStat (S-70d ほか 2 行)・src/services/simulator/tree/tree-run.ts:Person (S-70d ほか 2 行)・src/services/simulator/tree/tree-sure-frac.ts:useSureFrac (S-70d ほか 2 行) ほか 2 |
+ | D3 | ○ | — | src/services/simulator/tree/tree-run-swamp.ts:(頭) (S-72g ほか 1 行)・src/services/simulator/tree/tree-run-swamp.ts:LowWhy (S-72g ほか 1 行)・src/services/simulator/tree/tree-run.ts:TreeRunResult (S-72g ほか 1 行)・src/services/simulator/tree/tree-run.ts:unexpected (S-72g ほか 1 行) ほか 5 |
+diff --git a/docs/spec/sim-map/view.md b/docs/spec/sim-map/view.md
+index 8d9f7eb67..3b0f0e3e5 100644
+--- a/docs/spec/sim-map/view.md
++++ b/docs/spec/sim-map/view.md
+@@ -86,6 +86,9 @@
+ | G4 | ○ | src/views/simulator/tree/TreeGoalCard.vue:<template> | — |
+ | G5 | ○ | src/services/craft-stage/start-place.ts:(頭)・src/state/craft-stage.ts:startPlaced・src/state/craft-stage.ts:startWithSpec・src/state/craft-stage.ts:undo・src/state/for-share/sim-links.ts:openEmuWithGoals・src/state/for-share/sim-links.ts:td ほか 2 | — |
+ | G6 | ○ | src/services/simulator/tree/tree-ele-any.ts:dropAnyEleForEmu・src/state/for-share/sim-links.ts:openEmuWithGoals・src/views/simulator/tree/TreeGoalCard.vue:emuOk | src/state/craft-stage.ts:it (S-211 ほか 1 行)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:emuOk (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:<template> (S-211 ほか 1 行) |
++| G7 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/TreeCanvas.vue:chipOf・src/views/simulator/tree/use-tree-fx.ts:(頭)・src/views/simulator/tree/use-tree-fx.ts:onUp | — |
++| G8 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/TreeCanvasTools.vue:<template>・src/views/simulator/tree/use-tree.ts:grown | — |
++| G9 | ○ | scripts/tree-fx-guard.mjs:(頭)・src/views/simulator/tree/SimTreePage.vue:(頭)・src/views/simulator/tree/TreeA3Side.vue:<template>・src/views/simulator/tree/TreeBox.vue:a3・src/views/simulator/tree/TreeCanvas.vue:a3Backs・src/views/simulator/tree/TreeHandChip.vue:a3 ほか 2 | — |
+ | H1 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/services/simulator/tree/tree-box-shape.ts:all (S-22 ほか 4 行)・src/services/simulator/tree/tree-frame.ts:outsOf (S-60e2 ほか 2 行)・src/services/simulator/tree/tree-hand-core.ts:back (S-60e2 ほか 2 行)・src/services/simulator/tree/tree-hit-way.ts:(頭) (S-60e2 ほか 2 行) ほか 27 |
+ | H2 | ○ | src/services/simulator/tree/tree-box-kind.ts:kindRgbOf・src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/views/simulator/tree/TreeBox.vue:kind (S-22d2 ほか 2 行)・src/views/simulator/tree/tree-names.ts:eleGoneNos (S-22d2 ほか 2 行) |
+ | H3 | ○ | src/services/simulator/tree/tree-box-table.ts:BOX_NOTES | src/components/for-share/item/mod-range.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:LOW (S-202 ほか 7 行)・src/services/simulator/tree/tree-divine.ts:(頭) (S-202 ほか 7 行) ほか 29 |
+diff --git a/docs/spec/sim-rules-run.md b/docs/spec/sim-rules-run.md
+index 962cca4f4..28a7f9ab5 100644
+--- a/docs/spec/sim-rules-run.md
++++ b/docs/spec/sim-rules-run.md
+@@ -59,6 +59,8 @@
+ | C10 | 普段の 100 人回し・試走 | — | 画面の裏の作業員 (2〜4) に 1 人ずつ配る。運の列は人ごとに独り立ちなので、分け方によらず同じ種なら同じ数。作業員が使えない時は画面の側の 1 本で回し直す (数は同じ)。最終チェック・検算は分けない | S-71i | ○ |
+ | C11 | デイリーの挑戦の回し | — | 運の列が人ごとのお題なら同じく分ける。完成の物差しは画面の側が受けた順にかけ、足りない人は失敗に直す | S-71i | ○ |
+ | C12 | 100 人回し・試走の後にほかのページ・タブへ移って戻る (オーナー 12-06 夜、経緯は history) | — | 道の形が回した時と同じなら、結果 (帯の文・木の層・結果のまとめ・中止の人数) をそのまま出す。まとめの窓は、ほかのページから木を開き直した時は閉じた形 (帯の「結果のまとめ」で開ける)。完成形の設定 (段の 1・2) へ行って戻る時は開いたまま。覚えるのは開いている間の画面だけ (読み直すと消える)・道の形ごとに新しい 6 つまで。デイリーの挑戦の回しは覚えない。木を変えると今までどおり消え、1 つ戻すで同じ中身に戻れば出る | — | ○ |
++| C13 | 100 人回し・試走・最終チェックの走行を回し終えた (スイッチ treeFx、開発版だけ。オーナー 12-11「札を光らせるだけ」) | — | 「100 人回した結果」の窓は開かない。結果の札 (「100 人: 1 個 n 神・完成 n%」) を 3 回脈打たせ、その後は金の縁 (結果が替わる・消えると外す。動きを減らす設定では縁だけ)。窓は「結果のまとめ」と段の札 4 から (C12 も今のまま)。回し始めは線を点が流れる (view G8)。デイリーの中の木は今のまま | オーナー 12-11 | ○ |
++| C14 | 回している間・回した後の箱 (スイッチ treeFx、開発版だけ。オーナー 12-11「カード内に水みたいに溜まっていく案３をこのアイテムカードでやる」) | 箱 | 来た人の割合 (来た人 ÷ 回した人、1 で止める) だけ、カードの中に下から薄い青の水が溜まり、カードの下に「n 人 p%」と細い帯 (右上の「n 人」の札の代わり。着くまで・ここからの平均の費用は乗せた時)。回している間も上がり、結果が消えると消える。水は screen で重ね字の明るさを落とさない。来ない箱は幕 55% でなく 25%。動きを減らす設定では波だけ止める | オーナー 12-11 | ○ |
+ 
+ ### D. 結果のまとめ・費用
+ | # | 場面 | 箱 | どうなる | 元 | コード |
+diff --git a/docs/spec/sim-rules-view.md b/docs/spec/sim-rules-view.md
+index 8a5bdcab8..0522cc19f 100644
+--- a/docs/spec/sim-rules-view.md
++++ b/docs/spec/sim-rules-view.md
+@@ -120,6 +120,9 @@
+ | G4 | 品にルーンが刺さっている | 完成形の札 | ソケットの数と刺さったルーンも載せ、ルーンを差してから MOD を付ける | S-211b | ○ |
+ | G5 | 札に出る物 | 完成形の札 | 付きうるかを問わず札のとおり (エッセンス・合金・ルーン・冒涜の MOD、フラクチャーの印、規格外のソケット、品質・暗黙の値)。枠より多い狙いは入った分だけ載せ、上に「枠に入らない狙い n 個は載せていません: <名前>」 | S-211c | ○ |
+ | G6 | 「いずれかの元素耐性」 | 完成形の札 | エミュへ渡さず、その枠は空ける。G5 の一言にも数えない。それだけの完成形ではボタンを出さない | S-211d・S-211 | ○ |
++| G7 | 道をたどる (スイッチ treeFx・開発版だけ、デイリーの中の木は今のまま。オーナー 12-11「3 案を混ぜる」の案 2) | 箱・線 | 箱に 350ms 乗せると根からその箱までの道 (親の並び。戻り・つなぎの線は入れない) が順に灯り、道の外の箱と手の札は暗くするだけ (ぼかさない)。木の上に道の手の並び (本物のカレンシーの絵)。外れると 200ms で戻す。指の端末 (横も) は 400ms 押したまま (10px 動けば出さない。箱を大きく見せる窓は出さず、さっと押すと出す)、離しても残し木の地を押すと消す。カメラは動かさない。動きを減らす設定では出さない | オーナー 12-11 | ○ |
++| G8 | 育つ・流れる (スイッチ treeFx・開発版だけ、デイリーの中の木は今のまま。shared-ui U-49e ④ の言い直しの案) | 箱・線 | (a) 育つ = 手で足した箱だけ (一度に 8 以下)、親からの線が伸びて箱が出る。開く・タブを戻す・戻す / やり直し・レシピを読む・畳みを開く時は動かさず、今ある箱は消えない・出直さない (c) 流れる = 100 人回すを押すと線を点が流れる (線 40 本超えは点 1 つ、箱 250 超えは無し)。押す・ホイール・キーですぐ終わる。字の大きさ・明るさは下げない。強さは 強 / 弱 / 切 (寄せ引きの列) | オーナー 12-11 | ○ |
++| G9 | 案 3「人が流れる」の見た目 (スイッチ treeFx・開発版だけ、デイリーの中の木は今のまま。オーナー 12-11「これはツリー作成からこの形ね」) | 箱・手の札・線 | 作る時からずっと: 箱は平らな暗い板で、中の 1 行目に種類 (当たりの箱など) と印、2 行目に題、カードは平ら (欄は今のまま全部)。手は丸い札。線は回した後に人数で太さが変わる。↩ の箱から戻り先へいつも赤い点線の弧。右の列に回した後「人の行き先」(完成 / 回した人・1 個あたり・完成 / ↩ 戻り続けて打ち止め / 止まり・失敗)。窓の板も同じ見た目 | オーナー 12-11 | ○ |
+ 
+ ### H. 箱の種類 × 見せ方・小札。表 1 枚 (`tree-box-table` の BOX_LOOK・SMALL_TAGS) が正で、箱の題 (tree-names の headOf)・枠の色 (TreeBox)・行の札の外れの側・小札 (削減の印・道の MOD・完成形の札) は表を読むだけ。下の印の間は表から台本で作る
+ <!-- BOX_LOOK から作る (node scripts/sim-box-table.mjs)。手で書き換えない。正は src/services/simulator/tree/tree-box-table.ts -->
+diff --git a/scripts/tree-fx-guard.mjs b/scripts/tree-fx-guard.mjs
+new file mode 100644
+index 000000000..5f5763751
+--- /dev/null
++++ b/scripts/tree-fx-guard.mjs
+@@ -0,0 +1,39 @@
++#!/usr/bin/env node
++/**
++ * tree-fx-guard.mjs — 木の動きと案 3 の見た目 (view G7・view G8・view G9・run C13・run C14) がスイッチ treeFx の下だけにあるかの見張り (読むだけ)。
++ * オーナー 12-11「ダメだったら戻せるように」= 本番の作り (スイッチが閉じた形) の見た目・動きを変えない。
++ *   ① 入口 tree/use-tree-fx.ts の treeFx() が flag("treeFx") とデイリーの外 (!dailyPage) の両方を見ている
++ *   ② 部品 web/tree-fx.ts は動的 import だけ (静的に import すると本番の作りに入る)
++ *   ③ tree/ で案 3 の印 (a3-box・a3-hand・a3-lines・a3-panel・:flat) を書くファイルは、tree-a3.ts の a3On か use-tree-fx の treeFx を読んでいる
++ *   ④ 回し終えて窓を開かない所 (TreeRunBar) は treeFx() の時だけ return している
++ * 使い方: node scripts/tree-fx-guard.mjs  (落ちがあれば exit 1)
++ */
++import { readFileSync, readdirSync } from "node:fs";
++import { dirname, join, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
++const TREE = join(ROOT, "src/views/simulator/tree");
++const read = (p) => readFileSync(p, "utf8");
++const bad = [];
++
++// ①
++const entry = read(join(TREE, "use-tree-fx.ts"));
++if (!/flag\("treeFx"\)\s*&&\s*!dailyPage\.value/.test(entry)) bad.push("① use-tree-fx.ts の treeFx() が flag(\"treeFx\") && !dailyPage.value の形でない");
++// ②
++const staticFx = /^import\s[^;]*from\s+["'][./]*(?:web\/)?tree-fx["']/m;
++for (const dir of [TREE, join(ROOT, "src/web"), join(ROOT, "src/components")]) {
++  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.(ts|vue)$/.test(e.name) ? [join(d, e.name)] : []));
++  for (const f of walk(dir)) if (staticFx.test(read(f)) && !/import type/.test(read(f).match(staticFx)?.[0] ?? "")) bad.push(`② ${f.slice(ROOT.length + 1)} が web/tree-fx を静的に import している (動的 import だけ)`);
++}
++// ③
++for (const name of readdirSync(TREE).filter((n) => /\.(vue|ts)$/.test(n) && n !== "tree-a3.ts")) {
++  const s = read(join(TREE, name));
++  if (/["' ]a3-(box|hand|lines|panel)\b|:flat="a3"/.test(s) && !/a3On\(\)|treeFx\(\)/.test(s)) bad.push(`③ ${name} が案 3 の印を書くのにスイッチ (a3On / treeFx) を読んでいない`);
++}
++// ④
++const bar = read(join(TREE, "TreeRunBar.vue"));
++if (!/if \(treeFx\(\)\) \{[^}]*runFx\([^}]*return;\s*\}/.test(bar.replace(/\r/g, ""))) bad.push("④ TreeRunBar.vue の回し終えた所が treeFx() の時だけ窓を開かない形でない (run C13)");
++
++if (bad.length) { for (const b of bad) console.log(`[木の動きの見張り] ${b}`); process.exit(1); }
++console.log("[木の動きの見張り] 落ち 0 (view G7・G8・G9・run C13・C14 はスイッチ treeFx の下だけ)");
+diff --git a/src/views/simulator/tree/SimTreePage.vue b/src/views/simulator/tree/SimTreePage.vue
+index 1bf251657..cf2f10489 100644
+--- a/src/views/simulator/tree/SimTreePage.vue
++++ b/src/views/simulator/tree/SimTreePage.vue
+@@ -34,7 +34,7 @@ import { handName, outName } from "./tree-names";
+ import { tr } from "../../../i18n/lang";
+ import { pageZoom } from "../../../utils/zoom";
+ import { fillHeldDefaults } from "./tree-held-use";
+-import TreeRecipeBar from "./TreeRecipeBar.vue";
++import TreeRecipeBar from "./TreeRecipeBar.vue"; import TreeA3Side from "./TreeA3Side.vue"; import { a3On } from "./tree-a3"; const a3 = a3On(); // (view G9、スイッチ treeFx) 案 3 の右の列「人の行き先」
+ import { setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { quickSave, rememberResume, resumeTree, unsaved } from "./tree-save"; import { useSimTabFresh } from "./use-sim-tab-fresh";
+ import { openTreePage, setLeaveGuard, treeStep } from "../../../web/page";
+ import { feedbackPage, recipesPage } from "../../../state/web-page";
+@@ -440,7 +440,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
+           {{ tr("手: 見るだけ (選択に戻すと組める)", "Hand: view only (switch to Select to edit)") }}
+         </p>
+         <!-- 縮めて見ている時の箱の編集 (等倍。枠の外・Esc で閉じる) -->
+-        <div v-if="pop && doc.boxes[pop]" ref="popEl" data-tree-pop class="absolute z-30 w-max rounded-2xl border border-white/10 bg-[#0c0a08]/95 p-3 pb-12 pr-7 shadow-[0_10px_30px_rgba(0,0,0,0.7)]" :style="popStyle">
++        <div v-if="pop && doc.boxes[pop]" ref="popEl" data-tree-pop :class="a3 ? 'a3-panel' : ''" class="absolute z-30 w-max rounded-2xl border border-white/10 bg-[#0c0a08]/95 p-3 pb-12 pr-7 shadow-[0_10px_30px_rgba(0,0,0,0.7)]" :style="popStyle">
+           <div class="relative" :style="{ width: `${BOX_W}px`, height: `${popBoxH}px` }">
+             <TreeBox :box="doc.boxes[pop]!" :x="0" :y="0" :selected="true" :back-label="backLabel(doc.boxes[pop]!)" :issue="issueOf(doc.boxes[pop]!)" :bands="S().bd.bandsFor(pop)" @quit="popDo((x) => S().bd.onQuit(x))"
+               @drag="() => {}" @band="(id) => popDo(() => (panel = { kind: 'hand', id }))" @aim="popDo((_, b) => onAim(b))" @plus="() => popDo((_, b) => startLink(b))"
+@@ -461,6 +461,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
+             <div data-tree-side-recipe data-tree-own class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 text-[13px]">
+               <TreeRecipeBar @opened="v.openView()" />
+             </div>
++            <TreeA3Side v-if="a3 && tr100.result.value" :result="tr100.result.value" />
+             <TreeCanvasTools v-if="cur" :boxes="cur.rv.visible.value" :view="v.view.value" :zoom="zoom" @center="v.centerOn" @fit="v.fit" @zoom-in="v.zoomIn" @zoom-out="v.zoomOut" @reset="v.resetZoom" @map="mapOn = $event" />
+           </div>
+         </aside></Side.Define><Side.Use v-if="!sideGrid" /></div></Wrap><!-- (U-54 ①) 右の区画。中身の高さで板を伸ばさない (contain: size)。狭い窓の引き出しの間 (S-94hx2) は列を木の段へ移して木の枠の中に浮かべる --><div v-if="sideGrid && !t.needBase.value" v-show="!sideOff && !sideNarrow" data-tree-side-col class="flex min-h-0 w-[var(--side-like-w,298px)] shrink-0 [contain:size]"><Teleport defer :to="`[data-tree-row='${rowId}']`" :disabled="!sideNarrow"><Side.Use /></Teleport></div>
+diff --git a/src/views/simulator/tree/TreeA3Side.vue b/src/views/simulator/tree/TreeA3Side.vue
+new file mode 100644
+index 000000000..585993051
+--- /dev/null
++++ b/src/views/simulator/tree/TreeA3Side.vue
+@@ -0,0 +1,32 @@
++<!--
++  TreeA3Side.vue — 案 3 の右の列「人の行き先」(スイッチ treeFx、view G9・run C14。見た目はデザインの tree-a3.css の .a3-side)。
++  回した後 (回している間も) だけ出す: 完成 n / 回した人・1 個あたり、行き先の帯 = 完成 / ↩ 戻り続けて打ち止め / 止まり・失敗 (足すと回した人)。
++  数は結果 (tree-run) をそのまま出すだけ (自前で計算しない、G-06)。
++-->
++<script setup lang="ts">
++import { computed } from "vue";
++import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
++import { tr } from "../../../i18n/lang";
++
++const props = defineProps<{ result: TreeRunResult }>();
++const n = computed(() => Math.max(1, props.result.n));
++const per = computed(() => { const x = props.result.perItem; return Number.isFinite(x) ? (x >= 100 ? x.toFixed(0) : x.toFixed(1)) : "—"; });
++const rows = computed(() => [
++  { k: "done", label: tr("完成", "Done"), v: props.result.finished, c: "var(--exile-color-signal-up)", title: tr("完成した人", "Runs that finished") },
++  { k: "cap", label: tr("↩ 戻り続けて打ち止め", "↩ Kept retrying (capped)"), v: props.result.capped, c: "var(--exile-color-accent-cold)", title: tr("戻って打ち直し続け、神か手の上限で打ち止めになった人", "Runs that kept going back and hit the currency / craft cap") },
++  { k: "stop", label: tr("止まり・失敗", "Stuck / failed"), v: props.result.stuck + props.result.failed, c: "var(--exile-color-signal-down)", title: tr("組んでいない芽・打てない手で止まった人と、失敗の箱で止めた人", "Runs stuck on an unbuilt or unusable step, plus runs stopped at a fail box") },
++]);
++</script>
++
++<template>
++  <section data-tree-a3-side class="a3-side">
++    <h4>{{ tr("人の行き先", "Where the runs went") }}</h4>
++    <div class="a3-kpis">
++      <div class="a3-kpi"><span>{{ tr("完成", "Done") }}</span><b>{{ result.finished }}<small> / {{ result.n }}</small></b></div>
++      <div class="a3-kpi"><span>{{ tr("1 個あたり", "Per item") }}</span><b>{{ per }}<small> {{ tr("神", "div") }}</small></b></div>
++    </div>
++    <div class="a3-dist">
++      <div v-for="r in rows" :key="r.k" class="a3-r" :data-a3-dist="r.k" :title="r.title"><span>{{ r.label }}</span><div class="a3-track" :style="{ '--p': String(Math.min(1, r.v / n)) }"><i :style="{ background: r.c }" /></div><b>{{ r.v }}</b></div>
++    </div>
++  </section>
++</template>
+diff --git a/src/views/simulator/tree/TreeBox.vue b/src/views/simulator/tree/TreeBox.vue
+index f800e9829..8752adba4 100644
+--- a/src/views/simulator/tree/TreeBox.vue
++++ b/src/views/simulator/tree/TreeBox.vue
+@@ -31,9 +31,10 @@ import { pointsOnly } from "../../../services/simulator/tree/tree-same";
+ import { annulBackBox, drawnBackOf, unsetBox } from "../../../services/simulator/tree/tree-strip-fold";
+ import { divineHitBox } from "../../../services/simulator/tree/tree-divine"; // 神の目標以上の当たりは付く MOD を選ばない (A27)
+ import { doneOffered } from "./tree-hand-done";
++import { a3Kind, a3On, a3Type } from "./tree-a3";
+ import { doneShownOf, parentCantOf } from "../../../services/simulator/tree/tree-done-rule";
+ 
+-const props = defineProps<{ box: TreeBox; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (end A3・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
++const props = defineProps<{ box: TreeBox; /** (run C14、スイッチ treeFx) 回した後の来た人 (n 人・割合 p)。回す前は無し */ people?: { n: number; p: number; title?: string } | null; /** 引いて見るだけの時の ＋ の倍率 (1 / 木の倍率。無ければ見るだけの間は ＋ を出さない、S-147c) */ plusFar?: number; /** 沼った場所の青枠の倍率 (1 / 木の倍率、0 = 枠無し、S-72) */ swamp?: number; /** 自分で置く時の位置 (Vue Flow の箱の中では無し = Vue Flow が置く) */ x?: number; y?: number; selected: boolean; backLabel: string; /** 縮めて見ている時: 押せる物を出さず、押すとそこへ寄る */ viewOnly?: boolean; /** ハズレ整理の前のグレー (end A3・S-198) */ gray?: boolean; /** 次に押す箱 (S-198) */ guide?: boolean; /** 片付いたハズレ (S-198) */ settled?: boolean; /** 上の札の一覧で選んだ札を使っている */ glow?: boolean; /** ルート精査で見つかった穴 (文) */ issue?: string | null;
+   /** 縮めた時の倍率の逆数 (押せる物だけこれで大きさを戻し、画面の上で 24px 以上を保つ。オーナー 10-22「縮めても押せる物は小さくならない」) */ inv?: number;
+   /** (layout I19) 指の端末で下の ＋ の押せる所の幅 (＋ の中の px、0 = 広げない。木の面が plus-tap で測る) */ plusHit?: number;
+   /** スマホの道の画面: エッセンスの行は MOD の名前で出す (box B22、tree-row-tags の routeRowTags) */ routeNames?: boolean;
+@@ -163,6 +164,8 @@ const quiet = computed(() => !!props.viewOnly);
+ /** 帯の右の「削減をやめる」(box G14): 枠が 2 つ以上で、押せる箱の時だけ */
+ const quitOn = computed(() => !quiet.value && (props.bands?.length ?? 0) > 1);
+ const k = computed(() => Math.max(1, props.inv ?? 1));
++/** (view G9、スイッチ treeFx) 案 3 の見た目: 平らな暗い箱・中の 1 行目に種類と印・2 行目に題 (欄は今のまま全部) */
++const a3 = a3On(); const a3T = computed(() => a3Type(props.box, halfHitBox(props.box, sd.doc.value))); const a3K = computed(() => a3Kind(props.box, kind.value));
+ /** 箱の下の端 → ＋ の真ん中 = 手の札の真ん中と同じ (use-tree-edges の rowJy) */
+ /** 引いて見る時の ＋ の倍率の上限 (S-147c)。上限が無いと 0.2 倍で 5〜6.5 倍になり、＋ が段の間 (GAP_Y) に浮いて次の段に掛かった */
+ const PLUS_FAR_MAX = 3;
+@@ -230,26 +233,27 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
+        引っ張りは pointerdown の既定の動きを止めるので Vue Flow の画面の送りは始まらない。nopan は付けない (付けると箱の上のホイールで拡大縮小されなかった)、中のボタンは nodrag -->
+   <!-- 包み = 置き場だけ。中に枠 (data-tree-box) と、その下の枠の外に削減の帯 (S-65c ⑫、11-11 オーナー追い 8「線出すならこいつら枠の下がいいんじゃね」)。Vue Flow の箱の高さは帯まで -->
+   <div data-tree-box-wrap :class="x === undefined ? 'relative' : 'absolute'" :style="{ ...(x === undefined ? {} : { left: `${x}px`, top: `${y}px` }), width: `${BOX_W}px` }">
+-  <div ref="rootEl" data-tree-box :data-box-id="box.id" :data-tree-swamp="swamp ? '' : undefined" :data-sample-note="sampled?.note || undefined" class="relative select-none rounded-xl border-[1.5px] bg-gradient-to-b from-[#1d1812] to-[#110e0a] px-2 py-1 text-[12px] transition-shadow"
+-    :class="['flex flex-col pb-4', viewOnly ? 'cursor-pointer' : 'cursor-default', gray ? 'opacity-45 grayscale' : '', guide ? 'ring-2 ring-amber-300 !border-amber-200 !shadow-[0_0_24px_rgba(252,211,77,0.8)]' : '', settled ? 'ring-1 ring-amber-200/35' : '', glow ? 'ring-2 ring-amber-200/70' : '', issue && !hold && !seenOut ? '!border-rose-500 !shadow-[0_0_16px_rgba(244,63,94,0.55)]' : '']"
+-    :style="{ width: `${BOX_W}px`, minHeight: ptrOnly ? undefined : `${Math.max(BOX_H, fitH)}px`, ...neon, ...(swamp ? { outline: `${3 * swamp}px solid #38bdf8` } : {}) }" @pointerenter="emit('hover', true)" @pointerleave="emit('hover', false)">
++  <div ref="rootEl" data-tree-box :data-box-id="box.id" :data-tree-people="people ? people.n : undefined" :data-tree-swamp="swamp ? '' : undefined" :data-sample-note="sampled?.note || undefined" :data-a3="a3 ? a3T : undefined" :data-a3-end="a3 ? (box.done === 'fail' ? 'fail' : doneShown ? 'main' : undefined) : undefined" :data-a3-issue="a3 && issue && !hold && !seenOut ? '' : undefined" :data-a3-sel="a3 && (guide || glow) ? '' : undefined" :data-a3-gray="a3 && gray ? '' : undefined"
++    :class="[a3 ? 'a3-box relative select-none px-2 py-1 text-[12px]' : 'relative select-none rounded-xl border-[1.5px] bg-gradient-to-b from-[#1d1812] to-[#110e0a] px-2 py-1 text-[12px] transition-shadow', 'flex flex-col pb-4', viewOnly ? 'cursor-pointer' : 'cursor-default', a3 ? '' : [gray ? 'opacity-45 grayscale' : '', guide ? 'ring-2 ring-amber-300 !border-amber-200 !shadow-[0_0_24px_rgba(252,211,77,0.8)]' : '', settled ? 'ring-1 ring-amber-200/35' : '', glow ? 'ring-2 ring-amber-200/70' : '', issue && !hold && !seenOut ? '!border-rose-500 !shadow-[0_0_16px_rgba(244,63,94,0.55)]' : '']]"
++    :style="{ ...(people ? { '--p': String(people.p) } : {}), width: `${BOX_W}px`, minHeight: ptrOnly ? undefined : `${Math.max(BOX_H, fitH)}px`, ...(a3 ? {} : neon), ...(swamp ? { outline: `${3 * swamp}px solid #38bdf8` } : {}) }" @pointerenter="emit('hover', true)" @pointerleave="emit('hover', false)">
+     <!-- 縮めている時 (k > 1) は押せる物の行を倍率分高くし、まだ「—」だけの数字の行は隠す (箱が小さくても押せる物どうしが重ならない) -->
+     <!-- 題は枠の上の線に乗る札 (よくある枠の形。枠の中は割合・中身・戻り方だけ。10-26 オーナー「枠の上のところに●がついた みたいな形でよくある枠の形にしたら枠中ごちゃんなくていいよな」) -->
+     <!-- 札は枠の上辺の横の真ん中 (10-26 夜オーナー「この ◎ が付いたとか外れとかは真ん中が良いな、枠の」。左上だと未定の ! と重なった)。割合 % は出さない (hand B12) -->
+     <!-- 札の横に箱の印 (未定の !・完成・狙いに無い・要らない・要確認)。前は枠の中の 1 行目にあり、その行が枠を下げていた (10-26 夜オーナー「上枠もっと広げれるじゃろ」) -->
+     <button v-if="unset" type="button" data-tree-unset data-tree-issue class="nodrag absolute -right-2.5 -top-2.5 z-10 flex size-5 items-center justify-center rounded-full bg-rose-600 text-[12px] font-bold text-white shadow-[0_0_8px_rgba(244,63,94,0.7)] hover:bg-rose-500" :title="tr(`${issue} (押すと未設定の一覧)`, `${issue} (click for the list of unset boxes)`)" @click.stop="emit('issue')">!</button>
+-    <div class="absolute left-1/2 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 whitespace-nowrap" :class="'head-a bottom-[calc(100%-13px)] w-[calc(100%-16px)]'">
+-    <span v-if="shapeTag" data-tree-shape-tag class="shrink-0 rounded-full border border-amber-200 bg-amber-400 px-2 text-[11px] font-bold leading-[18px] text-[#1a1206] shadow-[0_0_10px_rgba(251,191,36,0.55)]" :title="tr('消去の結果は、完成・最終チェックを押した時の並べ直しで合流や並びが変わる', 'Annul results may merge or move when the tree is tidied (Done / Final check)')">{{ tr("ツリーの形が変わる見込み", "Tree shape may change") }}</span>
+-    <component v-else :is="box.out === 'hit' && box.aim && !quiet ? 'button' : 'span'" :type="box.out === 'hit' && box.aim && !quiet ? 'button' : undefined" data-tree-legend class="nodrag flex min-w-0 items-center gap-1 whitespace-nowrap rounded-md border px-1.5 text-[11px] font-bold leading-[18px]" :style="{ color: '#111', borderColor: `rgb(${rgb})`, background: `rgb(${rgb})`, boxShadow: `0 0 10px rgba(${rgb},0.6)` }" :class="box.out === 'hit' && box.aim && !quiet ? 'hover:brightness-125' : 'pointer-events-none'" :title="legendTitle" @click.stop="box.out === 'hit' && box.aim && !quiet && emit('aim')"><Icon :name="kind.icon" class="size-3 shrink-0" /><span class="min-w-0 truncate">{{ head }}</span></component>
++    <div class="absolute left-1/2 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 whitespace-nowrap" :class="a3 ? 'a3-k !static !max-w-none !translate-x-0 flex-wrap !whitespace-normal' : 'head-a bottom-[calc(100%-13px)] w-[calc(100%-16px)]'">
++    <span v-if="a3" class="a3-kind">{{ a3K }}</span>
++    <span v-if="shapeTag" data-tree-shape-tag :class="a3 ? 'a3-tag' : 'shrink-0 rounded-full border border-amber-200 bg-amber-400 px-2 text-[11px] font-bold leading-[18px] text-[#1a1206] shadow-[0_0_10px_rgba(251,191,36,0.55)]'" :data-a3-tone="a3 ? 'ac' : undefined" :title="tr('消去の結果は、完成・最終チェックを押した時の並べ直しで合流や並びが変わる', 'Annul results may merge or move when the tree is tidied (Done / Final check)')">{{ tr("ツリーの形が変わる見込み", "Tree shape may change") }}</span>
++    <component v-else-if="!(a3 && box.out === 'start')" :is="box.out === 'hit' && box.aim && !quiet ? 'button' : 'span'" :type="box.out === 'hit' && box.aim && !quiet ? 'button' : undefined" data-tree-legend :style="a3 ? undefined : { color: '#111', borderColor: `rgb(${rgb})`, background: `rgb(${rgb})`, boxShadow: `0 0 10px rgba(${rgb},0.6)` }" :class="[a3 ? 'a3-t nodrag order-last min-w-0 basis-full' : 'nodrag flex min-w-0 items-center gap-1 whitespace-nowrap rounded-md border px-1.5 text-[11px] font-bold leading-[18px]', box.out === 'hit' && box.aim && !quiet ? (a3 ? '' : 'hover:brightness-125') : 'pointer-events-none']" :title="legendTitle" @click.stop="box.out === 'hit' && box.aim && !quiet && emit('aim')"><Icon v-if="!a3" :name="kind.icon" class="size-3 shrink-0" /><span class="min-w-0" :class="a3 ? 'break-words' : 'truncate'">{{ head }}</span></component>
+     <!-- 開いた時の組み直しで増えた箱 (前の形の木に無かった札、S-107・⑦19 案 A。保存しない) -->
+-    <span v-if="box.fresh" data-tree-fresh class="shrink-0 rounded-md border border-sky-400/60 bg-sim-panel px-1.5 text-[11px] font-bold leading-[18px] text-sky-300" :title="tr('今の決まりで組み直した時に、前の保存には無かった結果の箱。行き先を確かめて決める', 'A result box that was not in the saved recipe and appeared when rebuilt with the current rules. Check where it goes')">{{ tr("組み直しで増えた", "New after rebuild") }}</span>
+-    <span v-if="hold || seenOut" data-tree-foresee-frame class="shrink-0 rounded-md border border-violet-300/60 bg-[#15110c] px-1.5 text-[11px] font-bold leading-[18px] text-violet-200" :title="hold ? tr('ヒネコラで予見したアイテム: 次の手の結果が使う前に見える', 'Foreseen with Hinekora: the next craft’s result is visible before use') : tr('予見で見えた結果 (ヒネコラで持った手の結果)', 'A foreseen result (of the craft held after Hinekora)')">{{ hold ? tr("予見", "Foresight") : tr("予見の結果", "Foreseen") }}</span>
+-    <span v-for="lv in fromBands" :key="`from-${lv}`" data-tree-from-band :data-band-lv="lv" class="shrink-0 rounded-md px-1.5 text-[11px] font-bold leading-[18px] text-black" :style="{ background: `rgb(${lvLook(lv).rgb})` }" :title="tr(`${BAND_TXT[lv]![0]} の帯から来た結果`, `Result from the ${BAND_TXT[lv]![1]} band`)">{{ tr(BAND_TXT[lv]![0], BAND_TXT[lv]![1]) }}</span>
++    <span v-if="box.fresh" data-tree-fresh :class="a3 ? 'a3-tag' : 'shrink-0 rounded-md border border-sky-400/60 bg-sim-panel px-1.5 text-[11px] font-bold leading-[18px] text-sky-300'" :data-a3-tone="a3 ? 'sky' : undefined" :title="tr('今の決まりで組み直した時に、前の保存には無かった結果の箱。行き先を確かめて決める', 'A result box that was not in the saved recipe and appeared when rebuilt with the current rules. Check where it goes')">{{ tr("組み直しで増えた", "New after rebuild") }}</span>
++    <span v-if="hold || seenOut" data-tree-foresee-frame :class="a3 ? 'a3-tag' : 'shrink-0 rounded-md border border-violet-300/60 bg-[#15110c] px-1.5 text-[11px] font-bold leading-[18px] text-violet-200'" :data-a3-tone="a3 ? 'violet' : undefined" :title="hold ? tr('ヒネコラで予見したアイテム: 次の手の結果が使う前に見える', 'Foreseen with Hinekora: the next craft’s result is visible before use') : tr('予見で見えた結果 (ヒネコラで持った手の結果)', 'A foreseen result (of the craft held after Hinekora)')">{{ hold ? tr("予見", "Foresight") : tr("予見の結果", "Foreseen") }}</span>
++    <span v-for="lv in fromBands" :key="`from-${lv}`" data-tree-from-band :data-band-lv="lv" :class="a3 ? 'a3-tag !text-black' : 'shrink-0 rounded-md px-1.5 text-[11px] font-bold leading-[18px] text-black'" :style="{ background: `rgb(${lvLook(lv).rgb})` }" :title="tr(`${BAND_TXT[lv]![0]} の帯から来た結果`, `Result from the ${BAND_TXT[lv]![1]} band`)">{{ tr(BAND_TXT[lv]![0], BAND_TXT[lv]![1]) }}</span>
+     <template v-if="box.out !== 'start'">
+-      <span v-if="orphan" data-tree-orphan class="shrink-0 rounded-sm bg-[#3a1418] px-1 text-[10px] font-bold leading-[18px] text-rose-200" :title="tr('この当たりの MOD は完成の狙いから外した (ツリーからは消えていない。× で消すか、完成の MOD で狙いに戻す)', 'This hit mod was removed from the final targets (the box stays; remove it with × or add the target back)')">{{ tr("狙いに無い", "Not a target") }}</span>
+-      <span v-if="doneShown" class="shrink-0 rounded-full px-1.5 text-[10px] font-bold leading-[18px]" :class="box.done === 'fail' ? 'bg-rose-900/70 text-rose-100' : 'bg-[#3a2e14] text-amber-100'">{{ doneText }}</span>
+-      <span v-if="box.unwanted?.length" data-tree-unwanted class="shrink-0 rounded-sm bg-[#3a1418] px-1.5 text-[11px] font-bold leading-[18px] text-rose-200" :title="tr(`× (要らない) の印 ${box.unwanted.length} 個 (前の試し打ちで付けた物)`, `${box.unwanted.length} mod(s) marked × (unwanted, set in the old try-out)`)">× {{ box.unwanted.length }}</span>
+-      <button v-if="box.check?.length" type="button" data-tree-check class="nodrag shrink-0 rounded-sm bg-amber-500 px-1.5 text-[11px] font-bold leading-[18px] text-black hover:bg-amber-400" :class="quiet ? 'pointer-events-none' : ''" :title="tr(`読めなかった所: ${checkTitle} (直したら押して印を消す)`, `Couldn’t read: ${checkTitle} (fix it, then click to clear)`)" @click.stop="!quiet && emit('checked')">{{ tr("要確認", "Check") }}</button>
++      <span v-if="orphan" data-tree-orphan :class="a3 ? 'a3-tag' : 'shrink-0 rounded-sm bg-[#3a1418] px-1 text-[10px] font-bold leading-[18px] text-rose-200'" :data-a3-tone="a3 ? 'bad' : undefined" :title="tr('この当たりの MOD は完成の狙いから外した (ツリーからは消えていない。× で消すか、完成の MOD で狙いに戻す)', 'This hit mod was removed from the final targets (the box stays; remove it with × or add the target back)')">{{ tr("狙いに無い", "Not a target") }}</span>
++      <span v-if="doneShown" :class="a3 ? 'a3-tag' : ['shrink-0 rounded-full px-1.5 text-[10px] font-bold leading-[18px]', box.done === 'fail' ? 'bg-rose-900/70 text-rose-100' : 'bg-[#3a2e14] text-amber-100']" :data-a3-tone="a3 ? (box.done === 'fail' ? 'bad' : 'good') : undefined">{{ doneText }}</span>
++      <span v-if="box.unwanted?.length" data-tree-unwanted :class="a3 ? 'a3-tag' : 'shrink-0 rounded-sm bg-[#3a1418] px-1.5 text-[11px] font-bold leading-[18px] text-rose-200'" :data-a3-tone="a3 ? 'bad' : undefined" :title="tr(`× (要らない) の印 ${box.unwanted.length} 個 (前の試し打ちで付けた物)`, `${box.unwanted.length} mod(s) marked × (unwanted, set in the old try-out)`)">× {{ box.unwanted.length }}</span>
++      <button v-if="box.check?.length" type="button" data-tree-check :class="[a3 ? 'a3-tag nodrag' : 'nodrag shrink-0 rounded-sm bg-amber-500 px-1.5 text-[11px] font-bold leading-[18px] text-black hover:bg-amber-400', quiet ? 'pointer-events-none' : '']" :data-a3-tone="a3 ? 'ac' : undefined" :title="tr(`読めなかった所: ${checkTitle} (直したら押して印を消す)`, `Couldn’t read: ${checkTitle} (fix it, then click to clear)`)" @click.stop="!quiet && emit('checked')">{{ tr("要確認", "Check") }}</button>
+     </template>
+     </div>
+     <!-- (start H2) 1 行目 (始まりの箱だけ: Lv・✎)。ほかの箱は 1 行目を無くし、✎ ✕ は下の行の右 (10-26 夜オーナー「今のバツの所にメモマークあれば上枠もっと広げれるじゃろ」) -->
+@@ -273,8 +277,13 @@ const plusModTitle = computed(() => (marks.value.length ? tr("スタートの MO
+     </div>
+     <!-- 今のアイテムの枠 (乗せた時のカードと同じ StageItemCard の MOD の行だけを箱の幅いっぱいに (縮めない)。10-26 オーナー「アイテム枠は個人的に好きやからそのままがいいなさっきの」「枠内はアイテムの形とその下に次どうするかくらいか？まとめるとかも別にアイテム枠の下とかに出したらええんちゃう」) -->
+     <!-- 箱の流れの中に置き、MOD が多ければ箱が伸びる (切らない) -->
+-    <div v-if="cardItem && !ptrOnly" data-tree-box-card :class="[box.out === 'start' ? 'mt-0.5' : 'mt-3', box.out === 'start' && !quiet ? 'nodrag cursor-pointer rounded-md hover:brightness-110' : 'pointer-events-none']" :title="box.out === 'start' ? startTitle : undefined" @click.stop="box.out === 'start' && !quiet && emit('aim')">
+-      <div :style="{ width: `${CARD_W}px` }"><StageItemCard :row-group="null" :item="cardItem" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="CARD_W" compact mods-only with-title quality-row :row-tags="cardTags" :doomed="cardDoomed" :socket-row="!!runeNames" /></div>
++    <div v-if="cardItem && !ptrOnly" data-tree-box-card :class="[box.out === 'start' || a3 ? (a3 && box.out !== 'start' ? 'mt-1' : 'mt-0.5') : 'mt-3', box.out === 'start' && !quiet ? 'nodrag cursor-pointer rounded-md hover:brightness-110' : 'pointer-events-none']" :title="box.out === 'start' ? startTitle : undefined" @click.stop="box.out === 'start' && !quiet && emit('aim')">
++      <div :style="{ width: `${CARD_W}px` }"><StageItemCard :row-group="null" :item="cardItem" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="CARD_W" compact mods-only with-title quality-row :row-tags="cardTags" :doomed="cardDoomed" :socket-row="!!runeNames" :flat="a3" /></div>
++    </div>
++    <!-- (run C14、案 3) 回した後だけ: 来た人 n 人・割合と細い帯 (右上の「n 人」の札の代わり。費用の文は乗せた時) -->
++    <div v-if="a3 && people" class="contents">
++      <div class="a3-n" data-tree-a3-people :title="people.title"><span><b>{{ people.n }}</b> {{ tr("人", "runs") }}</span><span>{{ Math.round(people.p * 100) }}%</span></div>
++      <div class="a3-meter" :style="{ '--p': String(people.p) }"><i /></div>
+     </div>
+     <!-- スタートのカードの下: 始め方・ベースの値段の 1 行と ＋MOD (スイッチ startCard。カードを押すと始まりの形の窓、ベースは名前の帯の下の文字から) -->
+     <!-- 読むだけ (スマホの全体図・道、縮めて見ている時) はボタンを出さない (11-07 ux-review 19) -->
+diff --git a/src/views/simulator/tree/TreeCanvas.vue b/src/views/simulator/tree/TreeCanvas.vue
+index 037856096..56082e786 100644
+--- a/src/views/simulator/tree/TreeCanvas.vue
++++ b/src/views/simulator/tree/TreeCanvas.vue
+@@ -25,13 +25,14 @@ import { useTreeSurface, type PageCtx } from "./use-tree-surface";
+ import { usePlusHit } from "./plus-tap";
+ import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
+ import { COPY_GAP } from "../../../services/simulator/tree/tree-row-tops";
+-import { annulBackBox, backSpotOf, downStack, drawnBackOf, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
++import { annulBackBox, backSpotOf, downStack, drawnBackOf, hiddenCount, linkCounts, stripFolds } from "../../../services/simulator/tree/tree-strip-fold";
+ import TreeBackCopy from "./TreeBackCopy.vue";
+ import { copyPickOf } from "./tree-one-mod-copy";
+ import { craftStage as cs } from "../../../state/craft-stage";
+ import { stepOf } from "./tree-fail";
+ import { confirmFocus, confirmOpening, drawnLook } from "./confirm-focus";
+ import { confirmSpot } from "./confirm-spot";
++import { treeFx, useTreeFx } from "./use-tree-fx";
+ 
+ type Lane = { text: string };
+ type ChipEdge = { chip?: unknown };
+@@ -113,6 +114,15 @@ const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: nu
+   return { x: e.jx, y: e.jy, w: (c ? c.w : el?.offsetWidth) || 150, h: (c ? c.h : el?.offsetHeight) || 28, k: chipInv.value };
+ };
+ /** (start A5) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない) */
++/** (view G7・G8、スイッチ treeFx) 育つ・道をたどる (部品は web/tree-fx.ts) */
++useTreeFx(root, paneEl, hoverBox, doc);
++/** (run C14、スイッチ treeFx) 回した後の来た人の割合 (来た人 ÷ 回した人、1 で止める)。線の太さ・箱の帯の元 (見た目はデザインの CSS)。回す前は null */
++const fxOn = !!treeFx();
++const dv = (x: number): string => (x >= 100 ? x.toFixed(0) : x.toFixed(1));
++const people = (id: string): { n: number; p: number; title: string } | null => { const r = fxOn ? tr100.result.value : null, st = r?.boxes[id], n = st?.reach; return r && st && n !== undefined ? { n, p: Math.min(1, n / Math.max(1, r.n)), title: tr(`来た人 ${n} 人 · 着くまで平均 ${dv(st.costIn)} 神 · ここから完成まで平均 ${dv(st.remain)} 神`, `${n} runs reached · avg ${dv(st.costIn)} div to get here · avg ${dv(st.remain)} div from here to done`) } : null; };
++/** (view G9、案 3) ↩ の箱から戻り先への赤い点線の弧 (今の木は ↩ の線を手の札に乗せた時だけ出す。案 3 ではいつも)。見た目は tree-a3.css の path.a3-back */
++const a3Backs = computed(() => { if (!fxOn || !rv.done.value) return []; const d = doc.value, f = stripFolds(d); return (shown.value as Box[]).filter((b) => b.back).flatMap((b) => { const to = backSpotOf(d, b.id, f); if (!to || to === b.id || !d.boxes[to]) return []; const p = posOf(b), q = posOf(d.boxes[to]!), up = q.y < p.y; return [{ id: b.id, to, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }]; }); });
++const pVar = (id: string): Record<string, string> | undefined => { const q = people(id); return q ? { '--p': String(q.p) } : undefined; };
+ const sizes = usePaneSizes(root, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
+ const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
+ /**
+@@ -205,7 +215,7 @@ const HEAD_TAG = 14;
+       :delete-key-code="null" :selection-key-code="null" :multi-selection-key-code="null" :auto-pan-on-node-drag="true"
+       @pane-click="onPaneClick" @node-click="onNodeClick">
+       <template #node-box="{ id }">
+-        <TreeBox v-if="doc.boxes[id]" :box="doc.boxes[id]!"                 :selected="panel?.id === id" :back-label="backLabel(doc.boxes[id]!)" :view-only="viewOnly || hand || jt.dimOf(doc.boxes[id]!)" :gray="jt.dimOf(doc.boxes[id]!)" :guide="jt.targetOf(doc.boxes[id]!)" :settled="jt.settledOf(doc.boxes[id]!)" :glow="glowOf(doc.boxes[id]!)" :plus-far="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!) ? 1 / zoomRest : undefined" :swamp="tr100.result.value?.loopAt?.[id] ? Math.max(1, 1 / zoomRest) : 0" :issue="issueOf(doc.boxes[id]!)" :inv="inv" :plus-hit="plusHit" :bands="bd.bandsFor(id)" @quit="bd.onQuit(id)" :band-on="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!)" @band="(x, e) => (viewOnly ? (panel = { kind: 'hand', id: x }) : bd.onBand(x, e))"                @drag="startDrag(doc.boxes[id]!, $event)" @aim="onAim(doc.boxes[id]!)" @plus="(e) => onPlus(doc.boxes[id]!, 'next', e)"
++        <TreeBox v-if="doc.boxes[id]" :box="doc.boxes[id]!" :people="people(id)"                 :selected="panel?.id === id" :back-label="backLabel(doc.boxes[id]!)" :view-only="viewOnly || hand || jt.dimOf(doc.boxes[id]!)" :gray="jt.dimOf(doc.boxes[id]!)" :guide="jt.targetOf(doc.boxes[id]!)" :settled="jt.settledOf(doc.boxes[id]!)" :glow="glowOf(doc.boxes[id]!)" :plus-far="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!) ? 1 / zoomRest : undefined" :swamp="tr100.result.value?.loopAt?.[id] ? Math.max(1, 1 / zoomRest) : 0" :issue="issueOf(doc.boxes[id]!)" :inv="inv" :plus-hit="plusHit" :bands="bd.bandsFor(id)" @quit="bd.onQuit(id)" :band-on="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!)" @band="(x, e) => (viewOnly ? (panel = { kind: 'hand', id: x }) : bd.onBand(x, e))"                @drag="startDrag(doc.boxes[id]!, $event)" @aim="onAim(doc.boxes[id]!)" @plus="(e) => onPlus(doc.boxes[id]!, 'next', e)"
+           @done="onDone(doc.boxes[id]!)" @fail="onFail(doc.boxes[id]!)"
+           @note="panel = { kind: 'note', id }" @base="t.goalPage.value = 1" @issue="openIssues" @back-go="goBack(doc.boxes[id]!)" @checked="t.edit((d: TreeDoc) => { delete d.boxes[id]!.check; })" @hover="(on) => (hoverBox = on ? id : hoverBox === id ? null : hoverBox)" />
+       </template>
+@@ -216,12 +226,13 @@ const HEAD_TAG = 14;
+            この面の描き方の中に置いて Teleport で層へ出す。中身は包みの部品の中で描き、使う値が替わった時だけ描き直す -->
+       <Teleport v-if="paneEl" :to="paneEl">
+         <TreeZoomHold>
+-        <svg data-tree-lines class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" style="z-index: -1">
++        <svg data-tree-lines class="pointer-events-none absolute left-0 top-0 overflow-visible" :class="fxOn ? 'a3-lines' : ''" width="1" height="1" style="z-index: -1">
+           <!-- 札 → 下の箱は矢印なしで箱の上の縁までまっすぐ (箱 → 札の線と同じ形、10-25 オーナー「ここと同じにしようか」) -->
+-          <g v-for="e in shownEdges" :key="e.id" data-tree-edge :data-edge-id="e.id" :data-hot="edgeHot(e) || undefined" :opacity="hoverBox && !edgeHot(e) ? 0.3 : 1" :filter="edgeHot(e) ? 'drop-shadow(0 0 4px rgba(243,194,107,0.9))' : undefined">
++          <g v-for="e in shownEdges" :key="e.id" data-tree-edge :data-edge-id="e.id" :style="pVar(e.id)" :data-hot="edgeHot(e) || undefined" :opacity="hoverBox && !edgeHot(e) ? 0.3 : 1" :filter="edgeHot(e) ? 'drop-shadow(0 0 4px rgba(243,194,107,0.9))' : undefined">
+             <path :d="e.stem" :stroke="e.stemColor" :stroke-width="edgeHot(e) ? 3.5 : 2" fill="none" />
+-            <path v-for="o in e.to.filter((x: LinkTo) => !hideLink(x))" :key="o.id" :data-tree-link-line="o.link || undefined" :d="o.d" :stroke="o.color" :stroke-width="edgeHot(e) && (edgeHot(e) === 'parent' || o.id === hoverBox) ? 3.5 : o.w ?? 2" stroke-linejoin="round" fill="none" />
++            <path v-for="o in e.to.filter((x: LinkTo) => !hideLink(x))" :key="o.id" :data-tree-link-line="o.link || undefined" :data-edge-to="o.id" :style="pVar(o.id)" :d="o.d" :stroke="o.color" :stroke-width="edgeHot(e) && (edgeHot(e) === 'parent' || o.id === hoverBox) ? 3.5 : o.w ?? 2" stroke-linejoin="round" fill="none" />
+           </g>
++          <path v-for="a in a3Backs" :key="`a3-back-${a.id}`" class="a3-back" data-tree-a3-back :data-back-from="a.id" :data-back-to="a.to" :d="a.d" fill="none" />
+           <!-- ↩ の畳みの戻り先への青い線は、手の札に乗せた時だけ (S-146b、11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」) -->
+         </svg>
+         <!-- (スイッチ linkChipHover) 乗せた手の札から行き先の箱への弧の矢印 (流れる点線。札の後ろ・箱の前) -->
+diff --git a/src/views/simulator/tree/TreeCanvasTools.vue b/src/views/simulator/tree/TreeCanvasTools.vue
+index a67457ff4..8947cc5bf 100644
+--- a/src/views/simulator/tree/TreeCanvasTools.vue
++++ b/src/views/simulator/tree/TreeCanvasTools.vue
+@@ -9,6 +9,8 @@ import { BOX_H, BOX_W, type TreeBox } from "../../../services/simulator/tree/tre
+ import { tr } from "../../../i18n/lang";
+ import { toCss } from "../../../utils/zoom";
+ import { gesture } from "./use-gesture";
++import FxLevelSwitch from "../../../components/ui/FxLevelSwitch.vue";
++import { treeFx } from "./use-tree-fx";
+ 
+ /** view = 今見ている所 (ツリーの座標。Vue Flow の viewport から use-tree-flow.ts で出す) */
+ const props = defineProps<{ boxes: TreeBox[]; view: { x: number; y: number; w: number; h: number }; zoom: number }>();
+@@ -69,6 +71,8 @@ const btn = "tap-y flex h-8 min-w-7 items-center justify-center rounded-md px-1
+ <template>
+   <!-- 木の枠の外の右の列の下: ミニマップ (開いた時だけ、残りの高さいっぱい) と、一番下に倍率の道具 (10-26 夜オーナー「A でいい」「ここ使うなら」: 木の上に浮かせると寄った・引っ張った後に箱を隠した、モンキー 8 の 4) -->
+   <div class="mt-auto flex min-h-0 min-w-0 flex-col items-end gap-2" :class="showMap ? 'flex-1' : ''" data-tree-tools>
++    <!-- (view G8、スイッチ treeFx) 木の動きの強さ 強 / 弱 / 切 (部品はデザイン) -->
++    <FxLevelSwitch v-if="treeFx()" class="pointer-events-auto" />
+     <div v-if="showMap" ref="mapBox" class="min-h-[96px] w-full flex-1 overflow-hidden rounded-lg border border-white/10 bg-[#0d0b08]">
+     <svg data-tree-minimap class="pointer-events-auto block cursor-pointer" :width="MAP_W" :height="MAP_H" :aria-label="tr('ミニマップ (押すとそこへ)', 'Minimap (click to jump)')" @pointerdown="go">
+       <rect v-for="b in boxes" :key="b.id" :x="mx(b.x)" :y="my(b.y)" :width="Math.max(3, BOX_W * box.k)" :height="Math.max(2, BOX_H * box.k)" rx="2" :fill="fill(b)" fill-opacity="0.75" />
+diff --git a/src/views/simulator/tree/TreeHandChip.vue b/src/views/simulator/tree/TreeHandChip.vue
+index a7fd7341b..7af72d130 100644
+--- a/src/views/simulator/tree/TreeHandChip.vue
++++ b/src/views/simulator/tree/TreeHandChip.vue
+@@ -13,6 +13,9 @@ import { type LvClass } from "../../../services/simulator/tree/tree-whittle";
+ import { chipTags } from "./tree-chip-tags";
+ import { lvLook } from "./tree-whittle-marks";
+ import { CHIP_K } from "../../../services/simulator/tree/tree-row-tops";
++import { a3On } from "./tree-a3";
++/** (view G9、スイッチ treeFx) 案 3 の丸い手の札 (見た目は tree-a3.css。欄は今のまま) */
++const a3 = a3On();
+ 
+ /** hand が無い = 分かれ目の札 (split = 行の数。打たずに分ける、10-22) */
+ /** room = 札の幅の上限 (ツリーの座標、use-tree-edges の chipRoom) */
+@@ -56,8 +59,8 @@ const tags = computed(() => chipTags(sd.doc.value, props.id, props.hand, { lane:
+     </span>
+     ◇ {{ tr(`分かれ目 (${split ?? 0} 行)`, `Split (${split ?? 0} rows)`) }}<span v-if="choice" data-tree-hand-choice class="text-amber-200">→ {{ choice }} ▾</span>
+   </button>
+-  <button v-else type="button" data-tree-hand :data-hand-of="id" class="tap-y nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 items-center gap-1.5 py-0.5 pl-1.5 pr-3 -translate-y-1/2 rounded-2xl border border-amber-400/60 bg-[#1a140d] text-[12px] font-semibold text-amber-100 shadow-[0_2px_10px_rgba(0,0,0,0.6)] hover:border-amber-300 hover:bg-[#2a2014]"
+-    :class="off ? '!pointer-events-none' : ''" :style="{ left: `${x}px`, top: `${y}px`, scale: sc, maxWidth: names.length > 1 ? undefined : maxW, ...(laneRgb ? { borderColor: `rgb(${laneRgb})` } : {}) }" :data-hand-lane="lane || undefined" :title="handLabel(hand)" @click="$emit('open')">
++  <button v-else type="button" data-tree-hand :data-hand-of="id" class="tap-y nodrag nopan pointer-events-auto absolute z-[5] flex w-max -translate-x-1/2 items-center gap-1.5 -translate-y-1/2"
++    :class="[a3 ? 'a3-hand' : 'py-0.5 pl-1.5 pr-3 rounded-2xl border border-amber-400/60 bg-[#1a140d] text-[12px] font-semibold text-amber-100 shadow-[0_2px_10px_rgba(0,0,0,0.6)] hover:border-amber-300 hover:bg-[#2a2014]', off ? '!pointer-events-none' : '']" :style="{ left: `${x}px`, top: `${y}px`, scale: sc, maxWidth: names.length > 1 ? undefined : maxW, ...(laneRgb ? { borderColor: `rgb(${laneRgb})` } : {}) }" :data-hand-lane="lane || undefined" :title="handLabel(hand)" @click="$emit('open')">
+     <span v-if="links || backs" class="pointer-events-none absolute bottom-full left-1/2 mb-1 flex w-max -translate-x-1/2 gap-1 whitespace-nowrap text-[10px] font-semibold leading-4">
+       <span v-if="links" data-tree-hand-link-tag class="rounded-sm border border-[#6fd08c]/70 bg-[#0f1a12] px-1.5 text-[#9fe3b4] shadow-[0_0_8px_rgba(111,208,140,0.5)]">{{ tr(links > 1 ? `行き先は${sameBoxJa()}へ (${links})` : `行き先は${sameBoxJa()}へ`,links > 1 ? `Goes to the same box (${links})` : "Goes to the same box") }}</span>
+       <span v-if="backs" data-tree-hand-back-tag class="rounded-sm border border-[#5fd0e0]/70 bg-[#0d181a] px-1.5 text-[#a3e6ef] shadow-[0_0_8px_rgba(95,208,224,0.5)]">{{ tr(backs > 1 ? `↩ 前の段へ戻る (${backs})` : "↩ 前の段へ戻る", backs > 1 ? `↩ Back to an earlier step (${backs})` : "↩ Back to an earlier step") }}</span>
+diff --git a/src/views/simulator/tree/TreeHandPage.vue b/src/views/simulator/tree/TreeHandPage.vue
+index 50825f0da..c12c0bb33 100644
+--- a/src/views/simulator/tree/TreeHandPage.vue
++++ b/src/views/simulator/tree/TreeHandPage.vue
+@@ -4,6 +4,7 @@
+ -->
+ <script setup lang="ts">
+ import ModalShell from "../../../components/ui/ModalShell.vue";
++import { a3On } from "./tree-a3"; const a3 = a3On(); // (view G9、スイッチ treeFx) 案 3 の窓の板
+ import type { Aim, Hand, HandKind } from "../../../services/simulator/tree/tree-model";
+ import type { OnlyOut } from "./tree-hand-plan";
+ import { tr } from "../../../i18n/lang";
+@@ -38,7 +39,7 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
+ </script>
+ 
+ <template>
+-  <ModalShell :open="true" rec="tree-hand" :title="title" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-[94%] max-w-[1500px] vo:w-full pcv:h-[88%]" full-on-phone body-class="px-3 pb-3" @close="emit('close')">
++  <ModalShell :open="true" rec="tree-hand" :title="title" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-[94%] max-w-[1500px] vo:w-full pcv:h-[88%]" full-on-phone body-class="px-3 pb-3" :panel-class="a3 ? 'g-panel a3-panel' : 'g-panel'" @close="emit('close')">
+     <div v-if="more" class="mb-2 flex flex-wrap items-center gap-2 text-[13px]" data-tree-held-more>
+       <span class="text-[var(--c-muted,#a99)]">{{ tr("どれも出なかった時:", "When none hit:") }}</span>
+       <button type="button" class="rounded border px-3 py-1" :class="!asHeld ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 text-white/70'" :aria-pressed="!asHeld" @click="asHeld = false">{{ (!asHeld ? "● " : "") + tr("打つ (リセットなど)", "Use (reset etc.)") }}</button>
+diff --git a/src/views/simulator/tree/TreeRunBar.vue b/src/views/simulator/tree/TreeRunBar.vue
+index c9284dc01..17467e5c7 100644
+--- a/src/views/simulator/tree/TreeRunBar.vue
++++ b/src/views/simulator/tree/TreeRunBar.vue
+@@ -4,6 +4,7 @@
+   帯の幅が狭い時は字を短く (帯の @container、オーナー 10-26 夜「1 行で表示させてくれ」。切らない・… にしない)
+ -->
+ <script setup lang="ts">
++import { runFx, treeFx, unlitFx } from "./use-tree-fx";
+ import { computed, ref, watch } from "vue";
+ import TreeRunReport from "./TreeRunReport.vue";
+ import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
+@@ -59,9 +60,13 @@ const unsetLock = computed(() => props.tidy?.step === "unset");
+ const lockWhy = computed(() => (props.running || !locked.value ? null : old.value ? tr("古いレシピのため 100 人で回せません (手を触る・組み直すと今の決まりで組み直します)", "Old recipe: can't run 100 (touching a craft or rebuilding rebuilds it with current rules)") : props.test.confirm ? runLockedWhy(props.test.busy, props.test.holes, props.test.confirm) : finalLockedWhy()));
+ /** 回し終えた後の結果のまとめ (TreeRunReport)。回し終えたら開き、止まって止めた時は開かない。TreeRunSum の「結果のまとめ」・流れの帯の 4 でまた開く (開閉は置き場が持つ) */
+ const report = defineModel<boolean>("report", { required: true });
++// (run C13) 回していない間に結果が替わった (タブを替えた・木を変えた) ら結果の札の金の縁を外す
++watch(() => props.result, (r, was) => { if (was && r !== was && !props.running) void unlitFx(); });
+ watch(() => props.running, (on, was) => {
+   if (was && !on && props.result) simOp("run-result", `${Math.round((props.result.finished / (props.result.n || 1)) * 100)}%`); // シミュの操作の流れ (web/sim-trail)
+   // 止まる人が残る最終チェックは結果の窓を開かず、光る箱で見せる (run A0)
++  // (run C13、スイッチ treeFx) 回し終えても窓は開かず、結果の札を脈打たせて金の縁に (窓は「結果のまとめ」・段の札 4 から)。回し始めは線を点が流れる
++  if (treeFx()) { if (on) void runFx(true); else if (was && props.result && !props.halted) void runFx(false); return; }
+   if (was && !on && props.result && !props.halted && !(props.tidy && props.drive && props.test.holes)) report.value = true; // 穴チェックの走行も回し終えたら開く (止まった箱・ループの一覧) if (on) report.value = false;
+ });
+ </script>
+diff --git a/src/views/simulator/tree/TreeRunLayer.vue b/src/views/simulator/tree/TreeRunLayer.vue
+index 0ae8364a9..ff80191d5 100644
+--- a/src/views/simulator/tree/TreeRunLayer.vue
++++ b/src/views/simulator/tree/TreeRunLayer.vue
+@@ -14,6 +14,7 @@ import type { MergeLine } from "./tree-merge";
+ import { tr } from "../../../i18n/lang";
+ import { reportTreeBug } from "./TreeBugReport.vue";
+ import { veilKeep } from "../../../services/simulator/tree/tree-veil";
++import { treeFx } from "./use-tree-fx";
+ const sd = useSurfaceDoc(); // この描き面の木 (start A5。面の外では今のタブの木)
+ /** 止まりの札に乗せた時、その人の MOD と来た道 (S-72) */
+ /** 止まりの札の小窓は 1 行 (S-72f、スイッチ stuckOneLine。11-18 オーナー「止まりの説明絶対誰も理解できんし俺もできない。1行で」)。
+@@ -87,14 +88,19 @@ const marks = computed(() => !props.result ? [] : props.boxes.map((b) => {
+   return { b, x: p.x, y: p.y, h: Math.max(BOX_H, props.heightOf?.(b.id) || 0), reach: int(`b:${b.id}`), inN: inKey ? int(inKey) : 0, outBack, stuck: int(`s:${b.id}`), moved: props.result!.moved[b.id] ?? 0, costIn: st?.costIn ?? 0, remain: st?.remain ?? 0, redo: redoLine(sd.doc.value, props.result!.swampRedo, b.id) };
+ }));
+ const div = (x: number): string => (x >= 100 ? x.toFixed(0) : x.toFixed(1));
++/** (run C14、スイッチ treeFx) 来た人の割合だけカードの中に下から水 (数え上げの値なので回している間は上がる)。見た目は web/tree-fx の .tfx-water (部品を読むと入る) */
++const fx = !!treeFx();
++const water = (m: { x: number; y: number; h: number; reach: number }): Record<string, string> => { const h = Math.round((m.h - 6) * Math.min(1, m.reach / Math.max(1, props.result?.n ?? 1))); return { left: `${m.x + 3}px`, width: `${BOX_W - 6}px`, top: `${m.y + m.h - 3 - h}px`, height: `${h}px` }; };
+ </script>
+ 
+ <template>
+   <!-- 通った線 (箱の後ろ、組む画面の線の上に重ねる)。今は通った道の線・戻りの弧・回数の札は描かない (view C18) -->
+   <template v-for="m in marks" :key="m.b.id">
+     <!-- 誰も来ない箱は暗く -->
+-    <div v-if="!m.reach" data-tree-run-veil class="pointer-events-none absolute z-[8] rounded-xl bg-black/55" :style="{ left: `${m.x}px`, top: `${m.y}px`, width: `${BOX_W}px`, height: `${bh}px` }" />
+-    <span v-if="m.reach" data-tree-run-reach :data-box-id="m.b.id" class="pointer-events-auto absolute z-20 translate-x-[-100%] whitespace-nowrap rounded-full border border-amber-300/50 bg-[#1d160c]/95 px-2 text-[11px] tabular-nums text-amber-100 shadow-[0_2px_8px_rgba(0,0,0,0.6)] -translate-y-full"
++    <div v-if="!m.reach" data-tree-run-veil class="pointer-events-none absolute z-[8] rounded-xl" :class="fx ? 'bg-black/25' : 'bg-black/55'" :style="{ left: `${m.x}px`, top: `${m.y}px`, width: `${BOX_W}px`, height: `${bh}px` }" />
++    <!-- (run C14) 水: 箱の上に screen で重ねる (字の明るさを落とさない)、押す所は取らない -->
++    <div v-if="fx && m.reach" data-tree-water class="tfx-water z-[7]" :style="water(m)" />
++    <span v-if="m.reach && !fx" data-tree-run-reach :data-box-id="m.b.id" class="pointer-events-auto absolute z-20 translate-x-[-100%] whitespace-nowrap rounded-full border border-amber-300/50 bg-[#1d160c]/95 px-2 text-[11px] tabular-nums text-amber-100 shadow-[0_2px_8px_rgba(0,0,0,0.6)] -translate-y-full"
+       :style="{ left: `${m.x + BOX_W - 6}px`, top: `${m.y - 2}px` }"
+       :title="tr(`来た人 ${m.reach} 人 · 着くまで平均 ${div(m.costIn)} 神 · ここから完成まで平均 ${div(m.remain)} 神`, `${m.reach} runs reached · avg ${div(m.costIn)} div to get here · avg ${div(m.remain)} div from here to done`)">{{ tr(`${m.reach} 人`, `${m.reach} runs`) }}</span>
+     <!-- (view C17) 札は箱の題・中の字に被せない (モンキー 11-01): 回数は箱の上の外、箱の下の札は本当の高さ m.h の下 -->
+diff --git a/src/views/simulator/tree/tree-a3.ts b/src/views/simulator/tree/tree-a3.ts
+new file mode 100644
+index 000000000..56e8c47d3
+--- /dev/null
++++ b/src/views/simulator/tree/tree-a3.ts
+@@ -0,0 +1,22 @@
++/**
++ * tree-a3.ts — 案 3「人が流れる」の見た目 (スイッチ treeFx、view G9。オーナー 12-11「これはツリー作成からこの形ね」) の木の中の印。
++ * 見た目は src/styles/tree-a3.css (デザイン、部品 .a3-*。web/tree-fx.ts が読む)。ここは箱の種類・札の色の名前を決めるだけ。中身の欄は今のまま全部出す (オーナーの厳守)。
++ * デイリーの中の木は今のまま (treeFx() がデイリーで null)。
++ */
++import { tr } from "../../../i18n/lang";
++import type { TreeBox } from "../../../services/simulator/tree/tree-model";
++import { treeFx } from "./use-tree-fx";
++
++/** 案 3 の見た目か (描き面を作る時に 1 回読む。開発版のスイッチの時だけ) */
++export const a3On = (): boolean => !!treeFx();
++/** 箱の種類 (data-a3)。2 つ狙いの片方だけ当たりは外れ (題の札と同じ) */
++export function a3Type(b: TreeBox, half: boolean): "start" | "hit" | "junk" | "any" | "branch" {
++  if (b.out === "start") return "start";
++  if (half) return "junk";
++  if (b.out === "hit" || b.out === "junkGone" || b.out === "pass") return "hit";
++  if (b.out === "any") return "any";
++  if (b.out === "branch") return "branch";
++  return "junk";
++}
++/** 箱の中の 1 行目の種類の名前 (当たりの箱・外れの箱・打った後の箱・スタート・分かれ目の先…) */
++export const a3Kind = (b: TreeBox, look: { ja: string; en: string }): string => tr(b.out === "start" || b.out === "branch" ? look.ja : `${look.ja}の箱`, look.en);
+diff --git a/src/views/simulator/tree/use-tree-fx.ts b/src/views/simulator/tree/use-tree-fx.ts
+new file mode 100644
+index 000000000..8f05096ee
+--- /dev/null
++++ b/src/views/simulator/tree/use-tree-fx.ts
+@@ -0,0 +1,74 @@
++/**
++ * use-tree-fx.ts — 木の中から木の動き (web/tree-fx.ts = デザイン部長の部品) を呼ぶ所 (スイッチ treeFx、sim-rules-view G7・G8・sim-rules-run C13・C14)。
++ * オーナー 12-11「しっかりツリーとして使える形で、アニメーションフル活用で作り込んでくれ」「ダメだったら戻せるように」= 全部スイッチの下。
++ * - 育つ: use-tree の grown (手の組み替えで足した箱、8 以下) だけ。開く・タブを戻す・1 つ戻す / やり直し・畳みを開くは通らない = 今ある箱は消えない・出直さない
++ * - 道をたどる: 箱に 350ms 乗せる (指の端末は 400ms 押したまま、動かさない) と根からの道が灯る。外れる (指は木の地を押す) と消す。カメラは動かさない
++ * - 流れる: 100 人回すを押した時。結果の札の脈 = 回し終えた時 (結果の窓は開かない)
++ * 部品は動的に読む (本番の作りではスイッチが閉じているので読まない)。タブごとの描き面 (tabKeep) は隠れた面を動かさない
++ */
++import { nextTick, onBeforeUnmount, watch, type Ref } from "vue";
++import { flag } from "../../../web/release-flags";
++import { dailyPage } from "../../../state/web-page";
++import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
++import { grown } from "./use-tree";
++
++type Fx = typeof import("../../../web/tree-fx");
++let fxP: Promise<Fx> | null = null;
++/** 部品 (スイッチ treeFx の時だけ読む。閉じていれば null)。デイリーの中の木は今のまま (treeLookB と同じ線) */
++export const treeFx = (): Promise<Fx> | null => (flag("treeFx") && !dailyPage.value ? (fxP ??= import("../../../web/tree-fx")) : null);
++/** 見えている木の描き面 (タブごとの面のうち隠れていない物) */
++const shownPane = (): HTMLElement | null => [...document.querySelectorAll<HTMLElement>("[data-tree-page] .vue-flow__transformationpane")].find((p) => p.offsetParent !== null) ?? null;
++/** 一度に育てる箱の上限 (これより多く増えた時は木ごと替わったと見て動かさない、card-motion の MANY_NEW と同じ) */
++const GROW_MAX = 8;
++
++/** 100 人回す: 始めた時に線を点が流れ、回し終えた時に結果の札が脈打つ (C13。窓を開かない形はスイッチの有無を呼ぶ側が見る) */
++export async function runFx(on: boolean): Promise<void> {
++  const fx = treeFx(); if (!fx) return;
++  const m = await fx;
++  if (on) { m.unlitChip(); const p = shownPane(); if (p) m.flow(m.readShape(p)); return; }
++  await nextTick();
++  m.pulseChip([...document.querySelectorAll<HTMLElement>("[data-tree-run-sum]")].find((e) => e.offsetParent !== null) ?? null);
++}
++
++/** 結果の札の金の縁を外す (木を変えた・結果が替わった時、C13) */
++export async function unlitFx(): Promise<void> { const fx = treeFx(); if (fx) (await fx).unlitChip(); }
++/** 木の描き面ごとに 1 回 (TreeCanvas) */
++export function useTreeFx(root: Ref<HTMLElement | null>, pane: Ref<HTMLElement | null>, hoverBox: Ref<string | null>, doc: Ref<TreeDoc>): void {
++  const fx = treeFx(); if (!fx) return;
++  const shown = (): HTMLElement | null => (pane.value && pane.value.offsetParent !== null ? pane.value : null);
++  // 育つ: 足した箱が描かれてから (Vue Flow が置くまで数コマ待つ。箱がまだ無ければ次のコマ)
++  watch(grown, async (g) => {
++    if (!g || g.doc !== doc.value || g.ids.length > GROW_MAX) return;
++    const m = await fx; await nextTick();
++    for (let i = 0; i < 4; i++) {
++      const p = shown(); if (!p) return;
++      const s = m.readShape(p);
++      if (s && g.ids.some((id) => s.box[id])) { m.grow(g.ids.filter((id) => s.box[id]), s); return; }
++      await new Promise((r) => requestAnimationFrame(r));
++    }
++  });
++  // 道をたどる
++  const coarse = (): boolean => matchMedia("(pointer: coarse)").matches;
++  let timer = 0, lit = false, down: { x: number; y: number; t: number } | null = null, moved = false;
++  const off = async (): Promise<void> => { if (!lit) return; lit = false; (await fx).untrace(); };
++  watch(hoverBox, (id) => {
++    clearTimeout(timer);
++    if (id) {
++      moved = false;
++      timer = window.setTimeout(async () => {
++        const p = shown(); if (!p || hoverBox.value !== id || (coarse() && moved)) return;
++        const m = await fx; m.trace(id, m.readShape(p)); lit = true;
++      }, coarse() ? 400 : 350);
++    } else if (!coarse()) timer = window.setTimeout(() => void off(), 200); // 指は離しても残す (木の地を押すと消す)
++  });
++  watch(doc, () => { clearTimeout(timer); void off(); void unlitFx(); }); // 木が変わったら道の形が古い・結果の札の縁も外す
++  const onDown = (e: PointerEvent): void => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; if (!(e.target as Element | null)?.closest?.("[data-tree-box]")) void off(); };
++  const onMove = (e: PointerEvent): void => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) moved = true; };
++  // (view G7、ブラック 12-11 の決め) 指の長押しは道をたどるだけ: 400ms 以上押して動かさなかった後の押しは止める (箱の大写しを出さない。さっと押すと今のまま大写し)
++  const onUp = (e: PointerEvent): void => { const long = !!down && e.pointerType !== "mouse" && !moved && performance.now() - down.t >= 400 && !!(e.target as Element | null)?.closest?.("[data-tree-box]"); down = null; if (!long) return; const el = root.value, eat = (c: Event): void => { c.stopPropagation(); c.preventDefault(); }; el?.addEventListener("click", eat, { capture: true, once: true }); window.setTimeout(() => el?.removeEventListener("click", eat, true), 500); };
++  watch(root, (el, was) => {
++    was?.removeEventListener("pointerdown", onDown, true); was?.removeEventListener("pointermove", onMove, true); was?.removeEventListener("pointerup", onUp, true);
++    el?.addEventListener("pointerdown", onDown, true); el?.addEventListener("pointermove", onMove, true); el?.addEventListener("pointerup", onUp, true);
++  }, { immediate: true });
++  onBeforeUnmount(() => { clearTimeout(timer); void off(); const el = root.value; el?.removeEventListener("pointerdown", onDown, true); el?.removeEventListener("pointermove", onMove, true); el?.removeEventListener("pointerup", onUp, true); });
++}
+diff --git a/src/views/simulator/tree/use-tree.ts b/src/views/simulator/tree/use-tree.ts
+index b82f943b2..7fde8c4ee 100644
+--- a/src/views/simulator/tree/use-tree.ts
++++ b/src/views/simulator/tree/use-tree.ts
+@@ -185,6 +185,8 @@ const canUndo = shallowRef(false);
+ /** やり直し (1 つ戻した物を戻す。新しく組み替えると消える、10-23 モンキー 1「戻した物がやり直しで戻らない」) */
+ const redoStack: string[] = [];
+ const canRedo = shallowRef(false);
++/** (view G8 育つ、スイッチ treeFx) 手の組み替えで足した箱 (edit の時だけ。開く・1 つ戻す・やり直し・畳みを開くは入れない = 今ある箱は動かさない)。木の描き面 use-tree-fx が読む */
++export const grown = shallowRef<{ ids: string[]; doc: TreeDoc } | null>(null);
+ /** レシピを開いた控えだけ = 開く前のレシピの id (無ければ空) + RS + 木の JSON。戻すと今のレシピ (名前・保存先) も開く前に戻る (run F8)。ほかの控えは木の JSON だけ (保存した後に戻してもつながりは外さない) */
+ const RS = "";
+ const withRec = (json: string, rec: string | null): string => `${rec ?? ""}${RS}${json}`;
+@@ -213,6 +215,7 @@ function edit(fn: (d: TreeDoc) => void, open = false): void {
+   canUndo.value = true;
+   redoStack.length = 0;
+   canRedo.value = false; if (import.meta.env.DEV) { if (open) logTreeOpen(d); else logTreeEdit(JSON.parse(before) as TreeDoc, d); }
++  if (!open) { const was = doc.value.boxes, ids = Object.keys(d.boxes).filter((k) => !was[k]); if (ids.length) grown.value = { ids, doc: d }; }
+   doc.value = d;
+   save(d);
+ }

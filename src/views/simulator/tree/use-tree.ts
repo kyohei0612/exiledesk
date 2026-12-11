@@ -185,8 +185,6 @@ const canUndo = shallowRef(false);
 /** やり直し (1 つ戻した物を戻す。新しく組み替えると消える、10-23 モンキー 1「戻した物がやり直しで戻らない」) */
 const redoStack: string[] = [];
 const canRedo = shallowRef(false);
-/** (view G8 育つ、スイッチ treeFx) 手の組み替えで足した箱 (edit の時だけ。開く・1 つ戻す・やり直し・畳みを開くは入れない = 今ある箱は動かさない)。木の描き面 use-tree-fx が読む */
-export const grown = shallowRef<{ ids: string[]; doc: TreeDoc } | null>(null);
 /** レシピを開いた控えだけ = 開く前のレシピの id (無ければ空) + RS + 木の JSON。戻すと今のレシピ (名前・保存先) も開く前に戻る (run F8)。ほかの控えは木の JSON だけ (保存した後に戻してもつながりは外さない) */
 const RS = "";
 const withRec = (json: string, rec: string | null): string => `${rec ?? ""}${RS}${json}`;
@@ -215,7 +213,6 @@ function edit(fn: (d: TreeDoc) => void, open = false): void {
   canUndo.value = true;
   redoStack.length = 0;
   canRedo.value = false; if (import.meta.env.DEV) { if (open) logTreeOpen(d); else logTreeEdit(JSON.parse(before) as TreeDoc, d); }
-  if (!open) { const was = doc.value.boxes, ids = Object.keys(d.boxes).filter((k) => !was[k]); if (ids.length) grown.value = { ids, doc: d }; }
   doc.value = d;
   save(d);
 }

@@ -4,7 +4,6 @@
   帯の幅が狭い時は字を短く (帯の @container、オーナー 10-26 夜「1 行で表示させてくれ」。切らない・… にしない)
 -->
 <script setup lang="ts">
-import { runFx, treeFx, unlitFx } from "./use-tree-fx";
 import { computed, ref, watch } from "vue";
 import TreeRunReport from "./TreeRunReport.vue";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
@@ -60,13 +59,9 @@ const unsetLock = computed(() => props.tidy?.step === "unset");
 const lockWhy = computed(() => (props.running || !locked.value ? null : old.value ? tr("古いレシピのため 100 人で回せません (手を触る・組み直すと今の決まりで組み直します)", "Old recipe: can't run 100 (touching a craft or rebuilding rebuilds it with current rules)") : props.test.confirm ? runLockedWhy(props.test.busy, props.test.holes, props.test.confirm) : finalLockedWhy()));
 /** 回し終えた後の結果のまとめ (TreeRunReport)。回し終えたら開き、止まって止めた時は開かない。TreeRunSum の「結果のまとめ」・流れの帯の 4 でまた開く (開閉は置き場が持つ) */
 const report = defineModel<boolean>("report", { required: true });
-// (run C13) 回していない間に結果が替わった (タブを替えた・木を変えた) ら結果の札の金の縁を外す
-watch(() => props.result, (r, was) => { if (was && r !== was && !props.running) void unlitFx(); });
 watch(() => props.running, (on, was) => {
   if (was && !on && props.result) simOp("run-result", `${Math.round((props.result.finished / (props.result.n || 1)) * 100)}%`); // シミュの操作の流れ (web/sim-trail)
   // 止まる人が残る最終チェックは結果の窓を開かず、光る箱で見せる (run A0)
-  // (run C13、スイッチ treeFx) 回し終えても窓は開かず、結果の札を脈打たせて金の縁に (窓は「結果のまとめ」・段の札 4 から)。回し始めは線を点が流れる
-  if (treeFx()) { if (on) void runFx(true); else if (was && props.result && !props.halted) void runFx(false); return; }
   if (was && !on && props.result && !props.halted && !(props.tidy && props.drive && props.test.holes)) report.value = true; // 穴チェックの走行も回し終えたら開く (止まった箱・ループの一覧) if (on) report.value = false;
 });
 </script>

@@ -16,7 +16,7 @@
 | G-03 | 口 | — |
 | G-04 | 口 | — |
 | G-05 | 印 | — |
-| G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭)・src/views/simulator/tree/TreeA3Side.vue:<template> |
+| G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
 | G-07 | 口 | — |
 | G-07b | 口 | — |
 | G-08 | 印 | — |

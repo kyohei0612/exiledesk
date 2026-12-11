@@ -9,8 +9,6 @@ import { BOX_H, BOX_W, type TreeBox } from "../../../services/simulator/tree/tre
 import { tr } from "../../../i18n/lang";
 import { toCss } from "../../../utils/zoom";
 import { gesture } from "./use-gesture";
-import FxLevelSwitch from "../../../components/ui/FxLevelSwitch.vue";
-import { treeFx } from "./use-tree-fx";
 
 /** view = 今見ている所 (ツリーの座標。Vue Flow の viewport から use-tree-flow.ts で出す) */
 const props = defineProps<{ boxes: TreeBox[]; view: { x: number; y: number; w: number; h: number }; zoom: number }>();
@@ -71,8 +69,6 @@ const btn = "tap-y flex h-8 min-w-7 items-center justify-center rounded-md px-1 
 <template>
   <!-- 木の枠の外の右の列の下: ミニマップ (開いた時だけ、残りの高さいっぱい) と、一番下に倍率の道具 (10-26 夜オーナー「A でいい」「ここ使うなら」: 木の上に浮かせると寄った・引っ張った後に箱を隠した、モンキー 8 の 4) -->
   <div class="mt-auto flex min-h-0 min-w-0 flex-col items-end gap-2" :class="showMap ? 'flex-1' : ''" data-tree-tools>
-    <!-- (view G8、スイッチ treeFx) 木の動きの強さ 強 / 弱 / 切 (部品はデザイン) -->
-    <FxLevelSwitch v-if="treeFx()" class="pointer-events-auto" />
     <div v-if="showMap" ref="mapBox" class="min-h-[96px] w-full flex-1 overflow-hidden rounded-lg border border-white/10 bg-[#0d0b08]">
     <svg data-tree-minimap class="pointer-events-auto block cursor-pointer" :width="MAP_W" :height="MAP_H" :aria-label="tr('ミニマップ (押すとそこへ)', 'Minimap (click to jump)')" @pointerdown="go">
       <rect v-for="b in boxes" :key="b.id" :x="mx(b.x)" :y="my(b.y)" :width="Math.max(3, BOX_W * box.k)" :height="Math.max(2, BOX_H * box.k)" rx="2" :fill="fill(b)" fill-opacity="0.75" />
