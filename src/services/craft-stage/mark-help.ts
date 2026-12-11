@@ -38,7 +38,7 @@ export function markHelp(key: string): string[] {
 
 /**
  * client100 の間 (poe2db 1.0 の表、E-43 の client100 の行): 印の数の上限無し・グレーターは MOD レベル 35 以上・パーフェクトは 50 以上・
- * アップグレードは段を 1 つ上げる。対象はクライアントの説明の 1 行目 (「武器または矢筒の」)
+ * アップグレードは段を 1 つ上げて固定にする。対象はクライアントの説明の 1 行目 (「武器または矢筒の」)
  */
 function markHelp100(r: MarkRow): string[] {
   const rules = markRules();
@@ -50,8 +50,7 @@ function markHelp100(r: MarkRow): string[] {
   const use = tr(`使える時: レアの${where}${rules.markOnFractured ? "" : "・固定 (フラクチャー) の MOD が無い品"}${r.mark === "bloodmark" && r.minModLevel != null ? `・アイテムレベル ${r.minModLevel} 以上` : ""}`,
     `Usable: Rare ${whereEn}${rules.markOnFractured ? "" : " / no Fractured mod yet"}${r.mark === "bloodmark" && r.minModLevel != null ? ` / Item Level ${r.minModLevel}+` : ""}`);
   if (r.mark === "upgrade") return [use, tr(`MOD を選び印を付ける (エッセンス・クラフトで付いた MOD は除く)。${lim}`, `Pick a modifier to mark (not essence / crafted ones). ${lim}`),
-    tr("リフォージベンチで印の MOD の**段が 1 つ上がる** (アイテムレベルまで。固定にはならない)", "At the Reforging Bench the marked mod's **tier goes up by one** (up to the item level; not Fractured)"),
-    tr("※固定になるかは poe2db・クライアントの文に無いので、今は固定にしない", "* Whether it becomes Fractured is not stated, so it is not Fractured for now")];
+    tr("リフォージベンチで印の MOD の**段が 1 つ上がり、固定 (フラクチャー) になる** (アイテムレベルまで)", "At the Reforging Bench the marked mod's **tier goes up by one and it becomes Fractured** (up to the item level)")];
   const floor = r.minModLevel != null ? tr(`**MOD レベル ${r.minModLevel} 以上**の段から`, `from tiers of **Modifier Level ${r.minModLevel}+**`) : "";
   return [use,
     r.mark === "bloodmark" ? tr(`サフィックスを選び印を付ける。${lim}`, `Pick a suffix to mark. ${lim}`) : tr(`MOD を選び印を付ける (プレフィックス・サフィックスどちらでも)。${lim}`, `Pick a modifier to mark (prefix or suffix). ${lim}`),

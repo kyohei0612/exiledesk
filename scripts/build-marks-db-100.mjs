@@ -20,7 +20,7 @@ const DIR = resolve(ROOT, argOf("dir", "data-cache/poe2db-currency-2026-12-11/us
 const FM = resolve(ROOT, argOf("forgemarks", "data-cache/poe2db-marks-2026-12-11/Forgemarks.html"));
 const OUT = resolve(ROOT, "src/services/craft-stage/marks-db-100.json");
 const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
-const NAMES = ["Crimson Iron", "Sanguine Iron", "Sovereign Iron", "Crimson Copper", "Scarlet Hide", "Incurable Hide", "Undying Hide", "Vermilion Gold", "Auric Gold", "Eternal Gold", "Crimson Silver", "Raw Bloodstone", "Bloodvial of Komaki", "Bloodvial of Eldra", "Bloodvial of Rithva", "Bloodvial of Sevira"];
+const NAMES = ["Crimson Iron", "Sanguine Iron", "Sovereign Iron", "Crimson Copper", "Crimson Leather", "Scarlet Hide", "Incurable Hide", "Undying Hide", "Vermilion Gold", "Auric Gold", "Eternal Gold", "Crimson Silver", "Raw Bloodstone", "Bloodvial of Komaki", "Bloodvial of Eldra", "Bloodvial of Rithva", "Bloodvial of Sevira"];
 const text = (h) => h.replace(/<br[^>]*>/g, "\n").replace(/<\/div>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;?/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ");
 
 // Forgemarks の頁の MOD レベルの下限
@@ -70,7 +70,7 @@ for (const en of NAMES) {
 }
 notes.push("最高アイテムレベル 64 (12-09 の公式の札) は poe2db の品の頁・Forgemarks の頁・クライアントの説明のどれにも無いので入れない");
 notes.push("ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付く MOD も poe2db に無い (Bloodmark の頁は 404) = 仮のブラッド MOD (blood-mods.ts) のまま");
-notes.push("アップグレードフォージマーク (クリムゾンカッパー・深紅の銀) は「リフォージ台で MOD の段を上げる」(品の頁の文) だけ。固定になるかは書かれていない = 段を 1 つ上げ、固定にはしない");
+notes.push("アップグレードフォージマーク (クリムゾンカッパー・深紅の皮・深紅の銀) は「リフォージ台で MOD の段を上げる」(品の頁の文)。フォージマークの 1 つなので Forgemarks の頁どおり固定になる (オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。MOD レベル・アイテムレベルの条件は品の頁・Forgemarks の頁・クライアントの文のどれにも無い (35 はグレーターの MOD レベルの下限)");
 writeFileSync(OUT, JSON.stringify({
   source: "poe2db の 1.0 の品の頁 (data-cache/poe2db-currency-2026-12-11/us) と Forgemarks の頁 (12-11)。日本語はクライアント 1.0.0.1 の説明 (currency-hover-100-ja.json)。scripts/build-marks-db-100.mjs が作る (手で書かない)",
   rules: { markMaxPerItem: null, markMaxPerReforge: noLimit ? null : 3, markOnFractured: !noFractured, markDesecratedTarget: false, bloodMinLevelOn: "rolled", markApplyAt: "bench" },

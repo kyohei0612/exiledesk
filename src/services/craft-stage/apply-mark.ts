@@ -20,7 +20,7 @@ import { flag } from "../../web/release-flags";
 import type { StageApply, StageItem, StageMod, StageSide } from "./types";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 
-/** upgrade = アップグレードフォージマーク (1.0、client100 の間だけ。リフォージで印の MOD の段を 1 つ上げる) */
+/** upgrade = アップグレードフォージマーク (1.0、client100 の間だけ。リフォージで印の MOD の段を 1 つ上げて固定にする) */
 export type MarkKind = "forgemark" | "bloodmark" | "upgrade";
 export interface MarkRow {
   ja: string | null;
@@ -169,7 +169,7 @@ export function applyMark(data: PatchData, item: StageItem, key: string, rng: ()
 
 /**
  * アップグレードフォージマーク (client100 の間): 印の MOD の段を 1 つ上げる (同じ MOD の、今より MOD レベルの高い段のうち一番低い物。品のアイテムレベルまで)。
- * 品の頁の文は「リフォージ台で MOD の段を上げる」だけで固定になるとは書いていないので固定にはしない (差の紙の 0 節)。上の段が無ければ null
+ * 上げた MOD は固定 (フラクチャー) になる (フォージマークの 1 つ = Forgemarks の頁「リフォージで固定の MOD になる」、オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。上の段が無ければ null
  */
 function upgradeMark(data: PatchData, item: StageItem, old: StageMod, rng: () => number): { item: StageItem; added: StageMod } | null {
   const mod = data.mods.get(old.modId);
@@ -180,7 +180,7 @@ function upgradeMark(data: PatchData, item: StageItem, old: StageMod, rng: () =>
   for (const { index: i } of modTierWeights(mod, 0, item.itemLevel)) { const t = mod.tiers[i]!; if (t.ilvl > cur && (j < 0 || t.ilvl < mod.tiers[j]!.ilvl)) j = i; }
   if (j < 0) return null;
   const up = withValues({ ...old, tierIndex: j, modLevel: mod.tiers[j]!.ilvl, tierName: `T${mod.tiers.length - j}`, affix: String(mod.tiers[j]!.name ?? "") }, mod, rng);
-  const added: StageMod = { ...up };
+  const added: StageMod = { ...up, fractured: true };
   delete added.mark;
   delete added.markBy;
   return { item: replaced(item, old, added), added };
