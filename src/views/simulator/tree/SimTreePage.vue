@@ -461,8 +461,9 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
             <div data-tree-side-recipe data-tree-own class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 text-[13px]">
               <TreeRecipeBar @opened="v.openView()" />
             </div>
-            <TreeA3Side v-if="a3 && tr100.result.value" :result="tr100.result.value" />
             <TreeCanvasTools v-if="cur" :boxes="cur.rv.visible.value" :view="v.view.value" :zoom="zoom" @center="v.centerOn" @fit="v.fit" @zoom-in="v.zoomIn" @zoom-out="v.zoomOut" @reset="v.resetZoom" @map="mapOn = $event" />
+            <!-- (view G9) 人の行き先は寄せ引きの道具の下 (道具を窓の下へ押し出さない。入らない時は右の列ごと送る = 完成形の札を全部見せる形と同じ) -->
+            <TreeA3Side v-if="a3 && tr100.result.value" class="shrink-0" :result="tr100.result.value" />
           </div>
         </aside></Side.Define><Side.Use v-if="!sideGrid" /></div></Wrap><!-- (U-54 ①) 右の区画。中身の高さで板を伸ばさない (contain: size)。狭い窓の引き出しの間 (S-94hx2) は列を木の段へ移して木の枠の中に浮かべる --><div v-if="sideGrid && !t.needBase.value" v-show="!sideOff && !sideNarrow" data-tree-side-col class="flex min-h-0 w-[var(--side-like-w,298px)] shrink-0 [contain:size]"><Teleport defer :to="`[data-tree-row='${rowId}']`" :disabled="!sideNarrow"><Side.Use /></Teleport></div>
     </div>
