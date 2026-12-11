@@ -9,6 +9,7 @@
  *   4. 1.0 のカレンシーの絵の鍵 (client-100-art.json) の webp が全部ある
  *   5. カレンシーの重ね表 (currency-hover-100-ja/en.json) の品に名前 (n) があり、1.0 で増えた品は英日とも載る
  *   6. スイッチを切った時も 1 の決まりが通る (1.0 の表を足しても 0.4 の形が崩れない)
+ *   7. 印の素材 16 品 (marks-db-100.json) の日本語名・部位・種類・絵
  *   node scripts/check-client-100.mjs
  */
 import { execFileSync } from "node:child_process";
@@ -55,6 +56,14 @@ for (const [n, e] of Object.entries(B)) {
 const CUR_ART = J("src/services/htc/client-100-art.json").currency;
 for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 のカレンシーの絵が無い ${n} (${key})`);
 
+// 7. 印の素材 (marks-db-100.json) は日本語名・絵 (前からの base-art か 1.0 の鍵)・部位・印の種類がある
+const BASE_ART = J("src/components/art/base-art.json");
+for (const [n, r] of Object.entries(J("src/services/craft-stage/marks-db-100.json").marks)) {
+  if (!r.ja) fail.push(`印の素材に日本語名が無い ${n}`);
+  if (!r.groups?.length || !["forgemark", "bloodmark", "upgrade"].includes(r.mark)) fail.push(`印の素材の部位か種類が無い ${n}`);
+  const key = CUR_ART[n] ?? BASE_ART[n];
+  if (!key || !art(key)) fail.push(`印の素材の絵が無い ${n}`);
+}
 const hen = J("src/i18n/currency-hover-100-en.json"), hja = J("src/i18n/currency-hover-100-ja.json");
 // 前からある品は英日それぞれ違う所だけ載る (片方だけで良い)。1.0 で増えた品 (今の辞書に無い) は英日とも名前が要る
 const baseEn = J("src/i18n/currency-hover-en.json");

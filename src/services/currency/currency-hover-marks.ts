@@ -8,6 +8,7 @@
  */
 import marksRaw from "../craft-stage/marks-100.json";
 import type { Lang } from "../../i18n/lang";
+import { client100On } from "../htc/client-100-on";
 
 interface MarkRow { ja: string; textJa: string; text: string; mark: string; maxItemLevel: number | null; minModLevel: number | null }
 interface Hover { n: string; e: string[]; s: string; p?: Array<[string, string]> }
@@ -26,6 +27,8 @@ const effectOf = (l: Lang, v: MarkRow): string => {
 /** 6 品の辞書の行 (読み込んだ辞書の言語に合わせる)。p = ゲームの札の見出しと値の行 (スタック数・最低モッドレベル / 最大アイテムレベル) */
 export function markHoverEntries(l: Lang): Record<string, Hover> {
   const out: Record<string, Hover> = {};
+  // client100 の間は 16 品ともクライアント 1.0 の説明 (重ね表 currency-hover-100-*.json、poe2db と照らし済み) を使う = 12-09 の公式の札では上書きしない (E-43 の client100 の行)
+  if (client100On()) return out;
   const en = l === "en";
   for (const [name, v] of Object.entries((marksRaw as unknown as { marks: Record<string, MarkRow> }).marks)) {
     const p: Array<[string, string]> = [[en ? "Stack Size" : "スタック数", "20/20"]];

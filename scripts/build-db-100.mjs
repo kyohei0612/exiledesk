@@ -208,7 +208,8 @@ function run(cacheDir) {
           const dw = Number(e.DropChance);
           // 重みが隠し (1) の段は、同じ名前・側・系統でエミュにあって外れる段の重みを引き継ぐ (名前だけ同じ別の MOD からは取らない)
           const carry = Number.isFinite(dw) && dw > 1 ? null : ours.find((x) => !used.has(x) && x.side === side && x.t.name === e.Name && famKey(x.fams) === famKey(e.ModFamilyList) && x.t.weight > 0);
-          const weight = g === "desecrated" ? desW : Number.isFinite(dw) && dw > 1 ? dw : carry ? carry.t.weight : 0;
+          // poe2db の DropChance が 1 = 1.0 の重みはまだ公開されていない (オーナー 12-11「重みはまだ公開されてないからdbも１じゃないかな」)。引き継ぐ物が無ければ poe2db の 1 のまま (仮。差の紙の「未公開」)
+          const weight = g === "desecrated" ? desW : Number.isFinite(dw) && dw > 1 ? dw : carry ? carry.t.weight : Number.isFinite(dw) ? dw : 0;
           const tier = { name: e.Name, ilvl: Number(e.Level), weight, ranges: valuesOf(e.str), ...(c ? { stats: statIds(c) } : {}) };
           // 属性違いをまとめた頁: 属性の部位 (Wands_fire など) には、文がほかの属性を名指しする段を入れない
           const el = /_(fire|cold|lightning|chaos|physical)$/.exec(cls)?.[1];
@@ -217,7 +218,7 @@ function run(cacheDir) {
           // poe2db の spawn_no = 重み 0 になるタグ。no_<属性>_spell_mods は「その属性でない」杖・スタッフに付くタグ (火の杖は no_cold / no_lightning / no_chaos / no_physical を持つ)
           // = 属性の部位には、ほかの属性の no_ を spawn_no に持つ段を入れない (of Power・ウィザー・ディケイなど名指しの無い物も)
           if (MERGED.has(pg) && el && (e.spawn_no ?? []).some((x) => { const m = /^no_(fire|cold|lightning|chaos|physical)_spell_mods$/.exec(x); return m && m[1] !== el; })) continue;
-          if (g === "normal") weightSrc[Number.isFinite(dw) && dw > 1 ? "db100" : carry ? "carry" : "none"]++;
+          if (g === "normal") { const k = Number.isFinite(dw) && dw > 1 ? "db100" : carry ? "carry" : `none_db${Number.isFinite(dw) ? dw : "空"}`; weightSrc[k] = (weightSrc[k] ?? 0) + 1; if (k.startsWith("none") && (weightSrc.ex ??= []).length < 4) weightSrc.ex.push(`${pg} ${e.Name} Lv${e.Level} DropChance=${e.DropChance}`); }
           const sib = ours.find((x) => famOk(e, x) && normLines(modOf(x.id).text) === normLines(templateOf(e.str)));
           if (sib) { const ts = tiersFor(sib.id); ts.push(tier); counts.addTier++; continue; }
           // 同じ系統でも文の違う物 (火 / 冷気 / … のスペルスキルのレベル) は別の MOD。属性を名指しする文は id に属性を入れる (部位で中身が替わらないように)、ほかは _2, _3 …

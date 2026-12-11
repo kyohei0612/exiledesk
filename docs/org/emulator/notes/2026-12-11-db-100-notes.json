@@ -53,7 +53,14 @@
   "db100": 7013,
   "keep": 1483,
   "carry": 0,
-  "none": 774
+  "none": 0,
+  "none_db1": 774,
+  "ex": [
+   "Amulets of Explosives Lv5 DropChance=1",
+   "Amulets of Shrapnel Lv41 DropChance=1",
+   "Amulets of Sabotage Lv75 DropChance=1",
+   "Amulets of Ignition Lv15 DropChance=1"
+  ]
  },
  "notes": {
   "noJa": [

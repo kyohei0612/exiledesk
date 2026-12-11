@@ -8,16 +8,20 @@
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
  */
 import marksRaw from "./marks-100.json";
-import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, without } from "./stage-core";
+import marksDbRaw from "./marks-db-100.json";
+import { client100On } from "../htc/client-100-on";
+import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, withValues, without } from "./stage-core";
 import { BLOOD_MODS, withBloodMods } from "./blood-mods";
 import { addOne } from "./stage-draw";
+import { modTierWeights } from "../../vendor/poe2htc/engine/pool";
 import { inAny, type ItemGroup } from "../mods/item-classes";
 import { tr } from "../../i18n/lang";
 import { flag } from "../../web/release-flags";
 import type { StageApply, StageItem, StageMod, StageSide } from "./types";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 
-export type MarkKind = "forgemark" | "bloodmark";
+/** upgrade = アップグレードフォージマーク (1.0、client100 の間だけ。リフォージで印の MOD の段を 1 つ上げる) */
+export type MarkKind = "forgemark" | "bloodmark" | "upgrade";
 export interface MarkRow {
   ja: string | null;
   /** 公式の日本語の札の文 (最高アイテムレベル / 最低モッドレベル・効果・使い方、改行入り) */
@@ -32,13 +36,15 @@ export interface MarkRow {
   /** 選べるのはサフィックスだけ (ブラッドマーク) */
   suffixOnly: boolean;
   text: string;
+  /** グレーター / パーフェクトのフォージマーク (client100 の間の poe2db の表) */
+  tier?: "greater" | "perfect" | null;
 }
 /** E-43a のスイッチ (分からない決まり。既定は marks-100.json の rules、オーナーが 12-11 にゲームで確かめて決め直す) */
 export interface MarkRules {
   /** S1 印で固定になった MOD の 1 品の上限 (null = 制限なし。S2 が付かないなら 1 回リフォージした品には元々付かない) */
   markMaxPerItem: number | null;
-  /** S6 1 回のリフォージの前に付けられる印の数 (bench の時) */
-  markMaxPerReforge: number;
+  /** S6 1 回のリフォージの前に付けられる印の数 (bench の時。null = 上限無し = poe2db の Forgemarks の頁、client100 の間) */
+  markMaxPerReforge: number | null;
   /** S2 固定 (フラクチャー) がもうある品にも付けられるか */
   markOnFractured: boolean;
   /** S3 冒涜で付いた MOD を選べるか */
@@ -49,10 +55,13 @@ export interface MarkRules {
   markApplyAt: "use" | "bench";
 }
 const RAW = marksRaw as unknown as { rules: MarkRules; marks: Record<string, MarkRow> };
-const MARKS = RAW.marks;
+/** client100 の間は poe2db の 1.0 で作り直した表 (素材 16 品・印の数の上限無し。scripts/build-marks-db-100.mjs、E-43 の client100 の行) */
+const DB = marksDbRaw as unknown as { rules: MarkRules; marks: Record<string, MarkRow> };
+const src = (): typeof RAW => (client100On() ? DB : RAW);
+const MARKS_OF = (): Record<string, MarkRow> => src().marks;
 let override: Partial<MarkRules> | null = null;
 /** 今のスイッチ (E-43a) */
-export const markRules = (): MarkRules => ({ ...RAW.rules, ...(override ?? {}) });
+export const markRules = (): MarkRules => ({ ...src().rules, ...(override ?? {}) });
 /** スイッチを差し替える (開発版で読みを試す時・確かめ用。null で既定に戻す) */
 export const setMarkRules = (p: Partial<MarkRules> | null): void => { override = p; };
 
@@ -60,11 +69,11 @@ export const MARK_PREFIX = "mark:";
 /** リフォージの手の鍵 (印の付いた MOD を固定にする。作業台 Reforging Bench) */
 export const REFORGE = "reforge";
 export const markKey = (en: string): string => `${MARK_PREFIX}${en}`;
-const markOf = (key: string): MarkRow | null => (key.startsWith(MARK_PREFIX) ? MARKS[key.slice(MARK_PREFIX.length)] ?? null : null);
+const markOf = (key: string): MarkRow | null => (key.startsWith(MARK_PREFIX) ? MARKS_OF()[key.slice(MARK_PREFIX.length)] ?? null : null);
 /** 印の手か */
 export const isMark = (key: string): boolean => !!markOf(key);
 /** 棚に並べる印の手 (flag mark100 の時 6 品。mark100 は RELEASED = 本番でも 6 品) */
-export const markKeys = (): string[] => (flag("mark100") ? Object.keys(MARKS).map(markKey) : []);
+export const markKeys = (): string[] => (flag("mark100") ? Object.keys(MARKS_OF()).map(markKey) : []);
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);
 /** 素材の名前 (ja は marks-100.json = 公式の日本語名。Crimson Iron だけ公式も英語なのでカナ) */
@@ -81,7 +90,9 @@ export const markTargets = (item: StageItem, key: string): StageMod[] => {
   if (!r) return [];
   const rules = markRules();
   return allMods(item).filter((m) => !m.fractured && !m.unrevealed && (rules.markDesecratedTarget || !m.desecrated)
-    && (!r.suffixOnly || m.side === "suffix") && (!levelOnChosen(r) || m.modLevel >= r.minModLevel!));
+    && (!r.suffixOnly || m.side === "suffix") && (!levelOnChosen(r) || m.modLevel >= r.minModLevel!)
+    // アップグレードはふつうの MOD の段を上げる物なので、エッセンス・クラフトで付いた MOD には付けない (段の数え方が違う、差の紙の 0 節)
+    && (r.mark !== "upgrade" || !m.crafted));
 };
 
 /** 品で打てない理由 (選ぶ前に分かる物、E-21)。null = 打てる。選んだ MOD の可否・印の数は applyMark で見る */
@@ -93,7 +104,7 @@ export function markBlock(item: StageItem, key: string): string | null {
   if (!inAny(item.cls.category, r.groups)) return tr("この部位には使えない", "Can't be used on this item class");
   if (r.maxItemLevel != null && item.itemLevel > r.maxItemLevel) return tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`);
   // 小瓶は付く MOD が MOD レベル 65 以上の保証 = アイテムレベル 65 未満の品には付く MOD が無い (オーナー 12-09、公開日にゲームで確かめる)
-  if (r.minModLevel != null && item.itemLevel < r.minModLevel) return tr(`アイテムレベル ${r.minModLevel} 以上の品にだけ使える`, `Requires Item Level ${r.minModLevel}+`);
+  if (r.mark === "bloodmark" && r.minModLevel != null && item.itemLevel < r.minModLevel) return tr(`アイテムレベル ${r.minModLevel} 以上の品にだけ使える`, `Requires Item Level ${r.minModLevel}+`);
   const rules = markRules();
   const mods = allMods(item);
   if (!rules.markOnFractured && mods.some((m) => m.fractured)) return tr("固定の MOD がある品には使えない", "Can't be used on an item with a Fractured modifier");
@@ -147,13 +158,32 @@ export function applyMark(data: PatchData, item: StageItem, key: string, rng: ()
   }
   const marked: StageMod = { ...old, mark: r.mark, markBy: key.slice(MARK_PREFIX.length) };
   if (rules.markApplyAt === "use") {
-    const f = fixMark(data, replaced(item, old, marked), marked, r, rng);
+    const f = r.mark === "upgrade" ? upgradeMark(data, replaced(item, old, marked), marked, rng) : fixMark(data, replaced(item, old, marked), marked, r, rng);
     return f ? { applied: true, item: f.item, added: [f.added], removed: [old] } : skip(item, tr("この品に付く印の MOD が無い", "No mark modifier can roll on this item"));
   }
-  if (pendingMarks(item).length >= rules.markMaxPerReforge) return skip(item, tr(`印は 1 回のリフォージの前に ${rules.markMaxPerReforge} つまで`, `Up to ${rules.markMaxPerReforge} marks before reforging`));
+  if (rules.markMaxPerReforge != null && pendingMarks(item).length >= rules.markMaxPerReforge) return skip(item, tr(`印は 1 回のリフォージの前に ${rules.markMaxPerReforge} つまで`, `Up to ${rules.markMaxPerReforge} marks before reforging`));
   // 同じ素材の印がもう待っているなら費用 0 (1 個目の時だけ素材 1 個。上限 3 つのまま。オーナー 12-09)
   const paid = pendingMarks(item).some((m) => m.markBy === marked.markBy);
   return { applied: true, item: replaced(item, old, marked), added: [], removed: [], ...(paid ? { count: 0 } : {}) };
+}
+
+/**
+ * アップグレードフォージマーク (client100 の間): 印の MOD の段を 1 つ上げる (同じ MOD の、今より MOD レベルの高い段のうち一番低い物。品のアイテムレベルまで)。
+ * 品の頁の文は「リフォージ台で MOD の段を上げる」だけで固定になるとは書いていないので固定にはしない (差の紙の 0 節)。上の段が無ければ null
+ */
+function upgradeMark(data: PatchData, item: StageItem, old: StageMod, rng: () => number): { item: StageItem; added: StageMod } | null {
+  const mod = data.mods.get(old.modId);
+  if (!mod) return null;
+  const cur = mod.tiers[old.tierIndex]?.ilvl ?? old.modLevel;
+  let j = -1;
+  // 付く段 (重み 0 の段は外す = ほかの道の modTierWeights と同じ) のうち、今より MOD レベルの高い一番低い段
+  for (const { index: i } of modTierWeights(mod, 0, item.itemLevel)) { const t = mod.tiers[i]!; if (t.ilvl > cur && (j < 0 || t.ilvl < mod.tiers[j]!.ilvl)) j = i; }
+  if (j < 0) return null;
+  const up = withValues({ ...old, tierIndex: j, modLevel: mod.tiers[j]!.ilvl, tierName: `T${mod.tiers.length - j}`, affix: String(mod.tiers[j]!.name ?? "") }, mod, rng);
+  const added: StageMod = { ...up };
+  delete added.mark;
+  delete added.markBy;
+  return { item: replaced(item, old, added), added };
 }
 
 /** リフォージの手が打てない理由 (null = 打てる) */
@@ -171,11 +201,11 @@ export function applyReforge(data: PatchData, item: StageItem, rng: () => number
   let cur = item;
   const added: StageMod[] = [], removed: StageMod[] = [];
   for (const old of pendingMarks(item)) {
-    const r = MARKS[old.markBy ?? ""];
+    const r = MARKS_OF()[old.markBy ?? ""];
     const now = allMods(cur).find((m) => m === old);
     if (!r || !now) continue;
-    const f = fixMark(data, cur, now, r, rng);
-    if (!f) return skip(item, tr("この品に付く印の MOD が無い", "No mark modifier can roll on this item"));
+    const f = r.mark === "upgrade" ? upgradeMark(data, cur, now, rng) : fixMark(data, cur, now, r, rng);
+    if (!f) return skip(item, r.mark === "upgrade" ? tr(`印の MOD (${now.textJa}) にこの品で上げられる段が無い`, `The marked mod (${now.textEn}) has no higher tier on this item`) : tr("この品に付く印の MOD が無い", "No mark modifier can roll on this item"));
     cur = f.item;
     added.push(f.added);
     removed.push(old);

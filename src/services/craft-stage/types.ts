@@ -33,7 +33,7 @@ export interface StageMod {
   tags?: string[];
   fractured?: boolean;
   /** 1.0 の印 (フォージマーク・ブラッドマーク、E-43)。fractured が無い間はリフォージ待ちの印、立てば印で固定になった MOD (数は E-43a) */
-  mark?: "forgemark" | "bloodmark";
+  mark?: "forgemark" | "bloodmark" | "upgrade";
   /** 印を付けた素材の英語名 (marks-100.json の鍵。リフォージで付く MOD の pool を引く) */
   markBy?: string;
   desecrated?: boolean;

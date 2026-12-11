@@ -1,0 +1,257 @@
+{
+ "source": "poe2db の 1.0 の品の頁 (data-cache/poe2db-currency-2026-12-11/us) と Forgemarks の頁 (12-11)。日本語はクライアント 1.0.0.1 の説明 (currency-hover-100-ja.json)。scripts/build-marks-db-100.mjs が作る (手で書かない)",
+ "rules": {
+  "markMaxPerItem": null,
+  "markMaxPerReforge": null,
+  "markOnFractured": false,
+  "markDesecratedTarget": false,
+  "bloodMinLevelOn": "rolled",
+  "markApplyAt": "bench"
+ },
+ "marks": {
+  "Crimson Iron": {
+   "ja": "クリムゾンアイアン",
+   "mark": "forgemark",
+   "tier": null,
+   "groups": [
+    "weapon",
+    "quiver"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": null,
+   "suffixOnly": false,
+   "text": "Applies a Forgemark in place of a modifier of your choice on a Weapon or Quiver\nRight click this item then left click a weapon or quiver to apply it.",
+   "textJa": "武器または矢筒の\n選択したモッドにフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeWeaponLow"
+  },
+  "Sanguine Iron": {
+   "ja": "サングインアイアン",
+   "mark": "forgemark",
+   "tier": "greater",
+   "groups": [
+    "weapon",
+    "quiver"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 35,
+   "suffixOnly": false,
+   "text": "Applies a Greater Forgemark in place of a modifier of your choice on a Weapon or Quiver\nRight click this item then left click a weapon or quiver to apply it.",
+   "textJa": "武器または矢筒の\n選択したモッドにグレーターフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeWeapon"
+  },
+  "Sovereign Iron": {
+   "ja": "ソヴリンアイアン",
+   "mark": "forgemark",
+   "tier": "perfect",
+   "groups": [
+    "weapon",
+    "quiver"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 50,
+   "suffixOnly": false,
+   "text": "Applies a Perfect Forgemark in place of a modifier of your choice on a Weapon or Quiver\nRight click this item then left click a weapon or quiver to apply it.",
+   "textJa": "レアの武器または矢筒の\n選択したモッドにパーフェクトフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeWeaponHigh"
+  },
+  "Crimson Copper": {
+   "ja": "クリムゾンカッパー",
+   "mark": "upgrade",
+   "tier": null,
+   "groups": [
+    "weapon",
+    "quiver"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": null,
+   "suffixOnly": false,
+   "text": "Apply an Upgrading Forgemark to a modifier of your choice on a Weapon or Quiver, allowing you to upgrade the tier of the modifier at the Reforging Bench\nRight click this item then left click a weapon or quiver to apply it.",
+   "textJa": "武器または矢筒の選択したモッドにアップグレードフォージマークを適用し、リフォージベンチでそのモッドのティアをアップグレードできるようにする。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeWeaponModTier"
+  },
+  "Scarlet Hide": {
+   "ja": "緋色の皮",
+   "mark": "forgemark",
+   "tier": null,
+   "groups": [
+    "armour",
+    "belt"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": null,
+   "suffixOnly": false,
+   "text": "Applies a Forgemark in place of a modifier of your choice on an Armour or Belt\nRight click this item then left click an armour or belt to apply it.",
+   "textJa": "防具またはベルトの\n選択したモッドにフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeArmourLow"
+  },
+  "Incurable Hide": {
+   "ja": "不治の皮",
+   "mark": "forgemark",
+   "tier": "greater",
+   "groups": [
+    "armour",
+    "belt"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 35,
+   "suffixOnly": false,
+   "text": "Applies a Greater Forgemark in place of a modifier of your choice on an Armour or Belt\nRight click this item then left click an armour or belt to apply it.",
+   "textJa": "防具またはベルトの\n選択したモッドにグレーターフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeArmour"
+  },
+  "Undying Hide": {
+   "ja": "不死の皮",
+   "mark": "forgemark",
+   "tier": "perfect",
+   "groups": [
+    "armour",
+    "belt"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 50,
+   "suffixOnly": false,
+   "text": "Applies a Perfect Forgemark in place of a modifier of your choice on an Armour or Belt\nRight click this item then left click an armour or belt to apply it.",
+   "textJa": "防具またはベルトの\n選択したモッドにパーフェクトフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeArmourHigh"
+  },
+  "Vermilion Gold": {
+   "ja": "朱色の皮",
+   "mark": "forgemark",
+   "tier": null,
+   "groups": [
+    "ringAmulet"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": null,
+   "suffixOnly": false,
+   "text": "Applies a Forgemark in place of a modifier of your choice on an Amulet or Ring\nRight click this item then left click an amulet or ring to apply it.",
+   "textJa": "アミュレットまたは指輪の\n選択したモッドにフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeJewelleryLow"
+  },
+  "Auric Gold": {
+   "ja": "黄金の金",
+   "mark": "forgemark",
+   "tier": "greater",
+   "groups": [
+    "ringAmulet"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 35,
+   "suffixOnly": false,
+   "text": "Applies a Greater Forgemark in place of a modifier of your choice on an Amulet or Ring\nRight click this item then left click an amulet or ring to apply it.",
+   "textJa": "アミュレットまたは指輪の\n選択したモッドにグレーターフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeJewellery"
+  },
+  "Eternal Gold": {
+   "ja": "永遠の金",
+   "mark": "forgemark",
+   "tier": "perfect",
+   "groups": [
+    "ringAmulet"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 50,
+   "suffixOnly": false,
+   "text": "Applies a Perfect Forgemark in place of a modifier of your choice on an Amulet or Ring\nRight click this item then left click an amulet or ring to apply it.",
+   "textJa": "アミュレットまたは指輪の\n選択したモッドにパーフェクトフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh"
+  },
+  "Crimson Silver": {
+   "ja": "深紅の銀",
+   "mark": "upgrade",
+   "tier": null,
+   "groups": [
+    "ringAmulet"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": null,
+   "suffixOnly": false,
+   "text": "Apply an Upgrading Forgemark to a modifier of your choice on an Amulet or Ring, allowing you to upgrade the tier of the modifier at the Reforging Bench\nRight click this item then left click an amulet or ring to apply it.",
+   "textJa": "アミュレットまたは指輪の選択したモッドにアップグレードフォージマークを適用し、リフォージベンチでそのモッドのティアをアップグレードできるようにする。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier"
+  },
+  "Raw Bloodstone": {
+   "ja": "血石の原石",
+   "mark": "forgemark",
+   "tier": null,
+   "groups": [
+    "jewel"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": null,
+   "suffixOnly": false,
+   "text": "Applies a Forgemark in place of a modifier of your choice on a Jewel\nRight click this item then left click a rare jewel to apply it.",
+   "textJa": "レアのジュエルの\n選択したモッドにフォージマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeJewel"
+  },
+  "Bloodvial of Komaki": {
+   "ja": "コマキの血の小瓶",
+   "mark": "bloodmark",
+   "tier": null,
+   "groups": [
+    "weapon",
+    "quiver"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 65,
+   "suffixOnly": true,
+   "text": "Applies a Bloodmark in place of a suffix modifier of your choice on a Weapon\nRight click this item then left click a weapon or quiver to apply it.",
+   "textJa": "武器または矢筒の\n選択したサフィックスモッドにブラッドマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeKarui"
+  },
+  "Bloodvial of Eldra": {
+   "ja": "エルドラの血の小瓶",
+   "mark": "bloodmark",
+   "tier": null,
+   "groups": [
+    "armour",
+    "belt"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 65,
+   "suffixOnly": true,
+   "text": "Applies a Bloodmark in place of a suffix modifier of your choice on an Armour Item\nRight click this item then left click an armour or belt to apply it.",
+   "textJa": "防具またはベルトの\n選択したサフィックスモッドにブラッドマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeEzomyte"
+  },
+  "Bloodvial of Rithva": {
+   "ja": "リスヴァの血の小瓶",
+   "mark": "bloodmark",
+   "tier": null,
+   "groups": [
+    "ringAmulet"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 65,
+   "suffixOnly": true,
+   "text": "Applies a Bloodmark in place of a suffix modifier of your choice on an Amulet or Ring\nRight click this item then left click an amulet or ring to apply it.",
+   "textJa": "アミュレットまたは指輪の\n選択したサフィックスモッドにブラッドマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeMaraketh"
+  },
+  "Bloodvial of Sevira": {
+   "ja": "セヴィラの血の小瓶",
+   "mark": "bloodmark",
+   "tier": null,
+   "groups": [
+    "ringAmulet"
+   ],
+   "maxItemLevel": null,
+   "minModLevel": 65,
+   "suffixOnly": true,
+   "text": "Applies a Bloodmark in place of a suffix modifier of your choice on an Amulet or Belt\nRight click this item then left click an amulet or ring to apply it.",
+   "textJa": "アミュレットまたは指輪の\n選択したサフィックスモッドにブラッドマークを適用する。",
+   "type": "Metadata/Items/Currency/ConquerorsReforgeVampireJewellery"
+  }
+ },
+ "notes": [
+  "Crimson Iron: 日本語名がクライアント「クリムゾンアイアン」・12-09 の公式の札「クリムゾン・アイアン」で違う → クライアント",
+  "Scarlet Hide: 日本語名がクライアント「緋色の皮」・12-09 の公式の札「深紅の皮」で違う → クライアント",
+  "Vermilion Gold: 日本語名がクライアント「朱色の皮」・12-09 の公式の札「朱色の金」で違う → クライアント",
+  "Bloodvial of Komaki: 説明「on Weapon」と右クリックの文「weapon or quiver」が食い違う → 右クリックの文の部位 (weapon・quiver)",
+  "Bloodvial of Eldra: 説明「on Armour Item」と右クリックの文「armour or belt」が食い違う → 右クリックの文の部位 (armour・belt)",
+  "Bloodvial of Sevira: 説明「on Amulet or Belt」と右クリックの文「amulet or ring」が食い違う → 右クリックの文の部位 (ringAmulet)",
+  "最高アイテムレベル 64 (12-09 の公式の札) は poe2db の品の頁・Forgemarks の頁・クライアントの説明のどれにも無いので入れない",
+  "ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付く MOD も poe2db に無い (Bloodmark の頁は 404) = 仮のブラッド MOD (blood-mods.ts) のまま",
+  "アップグレードフォージマーク (クリムゾンカッパー・深紅の銀) は「リフォージ台で MOD の段を上げる」(品の頁の文) だけ。固定になるかは書かれていない = 段を 1 つ上げ、固定にはしない"
+ ]
+}
