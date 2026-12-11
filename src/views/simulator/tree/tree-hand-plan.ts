@@ -6,7 +6,7 @@ import { treeOrder } from "../../../services/simulator/tree/tree-order"; import 
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { afterHandSet } from "../../../services/simulator/tree/tree-same-frame";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
-import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod, sameModId, modIdSet } from "../../../services/craft-stage/engine";
+import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod, sameModId, modIdSet, withModList } from "../../../services/craft-stage/engine";
 import { craftStage } from "../../../state/craft-stage"; import { emotionKeysFor } from "../../../services/craft-stage/apply-emotion"; // 棚 (CurrencyShelf) と同じ口
 import { bonesFor, essenceShelf, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { treeHidden } from "../use-sim-shelf";
@@ -157,7 +157,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
     if (!fractureMarks(doc).length) {
       // 見本を幾つか見て、どれかに付いている完成の狙いは全部札に (見本 1 つだと、そこで冒涜で付いていた冷気耐性が札に入らず、ほかの人で固定された冷気耐性が外れの箱に入った、10-27 夜)
       const items = [item, ...[2, 3, 4].map((seed) => sampleOf(data, doc, boxId, seed).item)];
-      const fixable = (it: StageItem): StageItem => { const ms = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !unfracturable(data, it, m)); return { ...it, prefixes: ms.filter((m) => m.side === "prefix"), suffixes: ms.filter((m) => m.side === "suffix") }; };
+      const fixable = (it: StageItem): StageItem => withModList(it, [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !unfracturable(data, it, m)));
       return alignEssenceAims(data, doc, (doc.memoAims ?? []).filter((a) => items.some((it) => aimHeldOn(data, fixable(it), a, { sameText: true }))).map((a) => ({ modId: a.modId, tier: a.tier, ...eleMarkOf(a) })));
     }
     return fractureMarks(doc).filter((a) => aimHeldOn(data, item, a, { sameText: true }));

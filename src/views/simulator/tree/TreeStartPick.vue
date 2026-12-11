@@ -6,7 +6,7 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf, sameModId } from "../../../services/craft-stage/engine";
+import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf, sameModId, withSockets } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, multiFracWhite, START_JUNK, startOf, startRarity, type Aim, type TreeStart } from "../../../services/simulator/tree/tree-model";
 import { startFitsMagic } from "../../../services/simulator/tree/tree-model-start";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
@@ -70,7 +70,7 @@ const runeChoices = computed(() => {
   const d = s.data.value, it = fresh.value;
   if (!d || !it || !socketCapOf(it.base, it.cls.category)) return [];
   // 差せるかはエンジンの applyCurrency (ソケット 1 つの形で聞く)、効果は runeEffectFor
-  return Object.entries(RUNES).filter(([en, r]) => r.kind === "rune" && r.available !== false && applyCurrency(d, { ...it, sockets: 1 }, `rune:${en}`, mulberry32(1)).applied)
+  return Object.entries(RUNES).filter(([en, r]) => r.kind === "rune" && r.available !== false && applyCurrency(d, withSockets(it, 1), `rune:${en}`, mulberry32(1)).applied)
     .map(([en, rune]) => { const e = runeEffectFor(rune, it.cls.category); return { en, name: nameOf({ en, ja: rune.ja }), effect: e ? tr(e.ja, e.en) : "" }; });
 });
 const runeName = (en: string): string => runeChoices.value.find((r) => r.en === en)?.name ?? en;
