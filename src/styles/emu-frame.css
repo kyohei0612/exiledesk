@@ -117,8 +117,11 @@
   border-image-width: var(--ef-w-sec);
   border-image-repeat: stretch;
 }
-:root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel::after { border-width: var(--ef-w); border-image-width: var(--ef-w); }
-:root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel { border-image: none !important; border-color: transparent !important; }
+:root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel::after { border-width: var(--ef-w); border-image-width: var(--ef-w); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
+/* 窓は縁が太い (古い縁の絵の幅 17px ほど) ので、枠 (::after、padding の箱に付く) の外に窓の地と影がはみ出し、
+   一新 B の印の無い画面 (?page=post・?page=feedback) で古い外枠の内側に枠があるように二重に見えた (12-12 v1.0.1 の本番、ブラック 269)。
+   地は padding の箱で切り、影は枠の方に付ける = 枠の外に何も出さない */
+:root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel { border-image: none !important; border-color: transparent !important; background-clip: padding-box !important; box-shadow: none !important; }
 
 /* ---------- デイリーの板 (12-12、ブラックの順の 4 つ目) ----------
    板 .daily-board の地はエミュと同じ茶にして、枠の棒の内側の後ろへ移す。枠は前 (エミュと同じ形)。
