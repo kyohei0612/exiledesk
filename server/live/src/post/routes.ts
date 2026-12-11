@@ -10,6 +10,7 @@ import type { Fail } from "./model";
 import { postDelete, postGet, postList, postMine, postSave, postSubmit } from "./api";
 import { deleteImage, postImage } from "./images";
 import { notifyPost } from "./notify";
+import { postOg } from "./og";
 import { deleteComment, getComments, postComment, postLike } from "./react";
 import type { WhyFail } from "./react";
 import { postNotice, postNoticeSeen } from "./notice";
@@ -76,6 +77,8 @@ export async function postRoute(req: Request, env: Env, url: URL, ctx: Execution
 
   // 画像は multipart (本人の確かめは images.ts の中)
   if (p === "/post/image") return out(json, await postImage(env, db, logs, req, now));
+  // OGP の絵 (P-98) も multipart (本人の確かめは og.ts の中)
+  if (p === "/post/og") return out(json, await postOg(db, logs, req, now));
 
   if (Number(req.headers.get("content-length") ?? 0) > LIMITS.postMaxBody.v) return out(json, { error: "too-big" } satisfies Fail);
   let body: Record<string, unknown>;

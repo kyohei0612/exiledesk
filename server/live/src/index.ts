@@ -148,7 +148,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
   // 人の記事の口 (post/routes.ts、設計図 post.md ⑥-1)。道の名前はここに並べる (受け口の表 gates.ts の G2 が index.ts を読む)
   switch (url.pathname) {
     case "/post/mine": case "/post/get": case "/post/save": case "/post/submit":
-    case "/post/image": case "/post/image-delete": case "/post/delete": case "/post/list.json":
+    case "/post/image": case "/post/image-delete": case "/post/og": case "/post/delete": case "/post/list.json":
     case "/post/like": case "/post/comments": case "/post/comment": case "/post/comment-delete":
     case "/post/notice": case "/post/notice-seen":
       return postRoute(req, env, url, ctx, json);

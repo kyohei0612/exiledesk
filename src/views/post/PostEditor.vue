@@ -22,14 +22,13 @@ import PostLinkPick from "./PostLinkPick.vue";
 import ModalShell from "../../components/ui/ModalShell.vue";
 import { flag } from "../../web/release-flags";
 import { PAPER_NARROW } from "../../utils/use-phone";
-import { POST_LIMITS } from "./post-limits";
 import "./post-paper.css";
 
 const props = defineProps<{ id: string | null }>();
 const emit = defineEmits<{ list: []; adopt: [id: string] }>();
 const d = usePostDraft((id) => emit("adopt", id));
 
-const { minChars: MIN_CHARS, maxChars: MAX_MD, maxLinks: MAX_LINKS, postLinks: MAX_POST_LINKS, images: MAX_IMAGES, titleWidth: TITLE_W } = POST_LIMITS;
+const MIN_CHARS = 200, MAX_MD = 40_000, MAX_LINKS = 5, MAX_POST_LINKS = 20, MAX_IMAGES = 20, TITLE_W = 80;
 
 const editor = useEditor({
   extensions: postExtensions(() => tr("本文を書く (字を選ぶと太字・リンク・見出し、空の行の頭の＋で画像・区切り線・箇条書き)", "Write here (select text for bold, links and headings; use + on an empty line for images, dividers and lists)")),
@@ -281,9 +280,9 @@ function onLang(): void { d.changed(); }
       <p data-post-count class="flex flex-wrap gap-x-4 gap-y-1 px-1 text-[12px] opacity-80">
         <span :class="d.md.value.length > MAX_MD ? 'text-red-300' : ''">{{ tr(`本文 ${chars.toLocaleString()} 字 / 40,000`, `${chars.toLocaleString()} / 40,000 characters`) }}</span>
         <span v-if="need" class="text-amber-200" data-post-min>{{ minText }}</span>
-        <span :class="links > MAX_LINKS ? 'text-red-300' : ''">{{ tr(`リンク ${links} / ${MAX_LINKS}`, `Links ${links} / ${MAX_LINKS}`) }}</span>
-        <span v-if="postLinks" :class="postLinks > MAX_POST_LINKS ? 'text-red-300' : ''">{{ tr(`記事へのリンク ${postLinks} / ${MAX_POST_LINKS}`, `Post links ${postLinks} / ${MAX_POST_LINKS}`) }}</span>
-        <span :class="imgs > MAX_IMAGES ? 'text-red-300' : ''">{{ tr(`画像 ${imgs} / ${MAX_IMAGES}`, `Images ${imgs} / ${MAX_IMAGES}`) }}</span>
+        <span :class="links > MAX_LINKS ? 'text-red-300' : ''">{{ tr(`リンク ${links} / 5`, `Links ${links} / 5`) }}</span>
+        <span v-if="postLinks" :class="postLinks > MAX_POST_LINKS ? 'text-red-300' : ''">{{ tr(`記事へのリンク ${postLinks} / 20`, `Post links ${postLinks} / 20`) }}</span>
+        <span :class="imgs > MAX_IMAGES ? 'text-red-300' : ''">{{ tr(`画像 ${imgs} / 20`, `Images ${imgs} / 20`) }}</span>
         <span v-if="busyImg" class="text-amber-200">{{ tr("画像を縮めて送っています…", "Shrinking and uploading…") }}</span>
         <span v-if="imgFail" class="text-red-300" data-post-img-fail>{{ imgFail }}</span>
       </p>

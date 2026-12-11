@@ -35,6 +35,7 @@ const SAY = {
   postImagesPerPost: (v) => [["P-41", `1 記事 ${v} 枚`], ["P-37", `画像が ${v} 枚まで`]],
   postImagesPerDay: (v) => [["P-41", `24 時間 ${v} 枚`]],
   postImageMaxBytes: (v) => [["P-41", `${n(v)} バイト`]],
+  postOgMaxBytes: (v) => [["P-98", `${n(v)} バイト`]],
   postImagesTotalBytes: (v) => [["P-41", `${v / 1e6} MB`]],
   // いいね・コメント (H、12-06)
   likePerMinute: (v) => [["P-76", `1 IP 1 分 ${v} 回`]],

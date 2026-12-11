@@ -182,6 +182,7 @@ type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCount: nu
 | `POST /post/save` | `id?` (無ければ新規)・`lang`・`tag?` (P-24、3 つの外は無視)・`thumb?` (P-27、66 通りの名前は置く・"" はおまかせに戻す・無い / ほかの値は前のまま)・`title`・`md` | `{ post: PostSummary }`。新規は 1 IP 1 時間 5 本・1 人 20 本。出した記事を直した時は `status` は published のまま (出した版は変わらない) | 10 秒に 1 回・本文 192KB |
 | `POST /post/submit` | `id` | `{ status: "no" \| "published", rePending: false, why: string[] }`。保存済みの中身を P-37 で見る。通ればその場で出す (P-34)。出した記事の直しが落ちた時は `status: "published"` (出した版のまま) と訳。隠した・消した記事は `state` | 1 人 前の投稿から 60 秒 |
 | `POST /post/image` | multipart: `nick`・`code`・`id`・`file` (WebP / PNG / JPEG)・`w`・`h` | `{ n, src: "i/<n>", w, h, bytes }` | P-41 |
+| `POST /post/og` | multipart: `nick`・`code`・`id`・`file` (1200×630 の PNG) | `{ ok: true, at, bytes }` (出した記事だけ、ほかは `state`。PNG でない・大きさが違うは `bad`。置き直すと替わる、P-98) | 1 枚 1,900,000 バイト |
 | `POST /post/image-delete` | `id`・`n` | `{ ok: true }` (出した版が使っている番号は消さず `state`) | 1 分 60 回 |
 | `POST /post/delete` | `id` | `{ ok: true }` (P-35) | 同上 |
 | `POST /post/like` | (nick・code 無し) `id`・`uid`・`on` (true / false) | `{ likes: number, on: boolean }` (P-71) | P-76 |
@@ -199,11 +200,12 @@ type PostSummary = Omit<Post, "md" | "images"> & { chars: number; imageCount: nu
 | `/blog/u/` (`?p=`・`?lang=`) | 人の記事の一覧のページ (P-33)。index |
 | `/blog/u/<id>/` | 読むページ (P-08)。出した = `pub_html` で index・見る待ち = `html` で noindex・直し待ち = `pub_html`・書きかけ / 落ちた / 隠した = 404 (noindex)・消した = 410。端のキャッシュ 5 分 (出した物だけ) |
 | `/blog/u/<id>/i/<n>` | 画像 (P-32)。消した記事・隠した記事・無い番号は 404 |
+| `/blog/u/<id>/og.png` | OGP の絵 (P-98)。出した記事で絵がある時だけ、ほかは 404 |
 | `/blog/u/sitemap.xml` | 出した記事のサイトマップ (P-52) |
 
 紙面の型: 運営の記事と同じ CSS を build-blog-pages.mjs が `/blog/u.css` にも書き出し (中身は記事の `CSS` と同じ。後ろに `scripts/_blog-ugc-react.css` を足す)、web の Worker はそれを `<link>` で読む。紙面の頭と終わり (P-08) の字は web の Worker が持つ (日英)。`/blog/u` と末尾の `/` の無い記事の道は 301 で `/` 付きへ、GET・HEAD の外は 405。
 
-### ⑥-3 D1 の表 (記事の D1 `exiledesk-posts`、`server/live/migrations-posts/0001〜0006`)
+### ⑥-3 D1 の表 (記事の D1 `exiledesk-posts`、`server/live/migrations-posts/0001〜0007`)
 
 名前の表 (daily_nicks) は記録の D1 にあるので JOIN しない。blog_post_log の act に image (画像を足した、why = 番号) を足した。
 
@@ -225,6 +227,7 @@ CREATE TABLE blog_posts (
   submitted_at INTEGER, published_at INTEGER, pub_updated INTEGER,
   ip_hash TEXT                    -- 作る数の制限だけ (D-55 の daily_nicks と同じ形)
 );
+-- OGP の絵 (P-98、migrations-posts/0007_og.sql): blog_posts に og_png BLOB (1200×630 の PNG)・og_at INTEGER (置いた時刻、URL の ?v=) を足す。NULL = まだ無い
 CREATE INDEX blog_posts_nick ON blog_posts (nick_id, updated);
 CREATE INDEX blog_posts_pub ON blog_posts (status, published_at);
 CREATE TABLE blog_post_images (
@@ -292,7 +295,7 @@ CREATE TABLE blog_post_seen (nick_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 - **P-90** 〔口〕 文字の色・引用の色・背景の色は 2 段目 (オーナー 12-05)。今回は作らない。
 - **P-91** 持ち場の外の紙の直し: README ② の表に `post.md` の行・system.md の Y-26 (人の記事は「ブログの記事」に入れない、P-50)・Y-30 (web の Worker の道に `/blog/u/*`、P-31)・Y-94 (人が書ける口に `/post/*`、P-30・P-40・P-41)・E2 の表 (P-40・P-41 の数と ⑥-1 の道)・Y-100 の例外 (書く画面の保存、P-05・P-104)・shared-ui の noAd (U-87) に `?page=post`。 — 済み (b362bae50・d72ff79ed・U-87)
-- **P-98** 〔口〕 OGP (X・Discord に貼った時の絵) に P-27 の自動のサムネを使う案 (オーナーの OK 待ち、作りはサーバー管理人): X・Discord は SVG を読まないので PNG が要る。web の Worker で PNG を描くのは重い (CPU の枠・字の形の読み込み) ので、投稿の時に書く画面が同じ `thumbSvg` を端末で 1200×630 の PNG にして送り、記事の行に置く (画像の枠 P-41 とは別の 1 枚、`og:image` はそれ → 無ければ今の P-52)。前からある記事は台本で一度だけ作る。P-27 を出した後に決める。
+- **P-98 人の記事の OGP の絵は自動のサムネの PNG**: 人の記事の読むページ `/blog/u/<id>/` を X・Discord に貼った時の絵 (`og:image`・`twitter:image`) は、P-27 の自動のサムネ (一覧の札と同じ `thumbSvg`・同じ型と色・出した版の題) をそのまま 1200×630 の PNG にした物 (飾りを足さない。ほかのページのカードは今のまま)。X・Discord は SVG を読まず、web の Worker で描くのは重い (CPU の枠・字の形) ので、投稿が通って公開した時 (直しが通った時も) に書く画面が端末で PNG にして live の `/post/og` へ送り (`src/views/post/post-og.ts`、待たない・送れなくても投稿は済み)、記事の行 (`og_png`・`og_at`) に 1 枚置く (画像の枠 P-41 には数えない。1 枚 1,900,000 バイトまで = D1 の 1 行 2 MB の内、canvas の PNG は大きい型で 100 万バイト前後)。web の Worker は出した記事にこの絵があれば `og:image` を `/blog/u/<id>/og.png?v=<og_at>` (幅・高さの札も) にし、無ければ今の形 (P-52 の最初の画像 → サイトの既定の絵)。前からある記事は台本 `scripts/post-og-fill.mjs --write` で一度だけ作って置く。字は端末の字 (Web の字は使えない)。 — 有効 (開発版、本番は「出して」の後) / オーナー 12-12「きじにかんしてはこの記事サムネでノート見たくだしてもいいけどね」(一覧の札の自動のサムネを見せて)・「記事だけは記事サムネのカードにしてあげようかシンプルに」
 - **P-94** 機械の確かめの数 (200 字・20,000 字・リンク 5 本・題 40 字。リンクは 12-12 に 20 本へ) と数の制限 (P-40・P-41) は仮の数のまま作る (オーナー 12-05「一旦おすすめで作ってからだね」)。使ってみて直す。
 - **P-95** 済み (12-05 オーナー「ええな」= 案ア): 無料は 1 つの D1 が 500 MB なので、人の記事は別の D1 `exiledesk-posts` に置き、画像の合計は 300 MB まで (P-41)。記録の D1 の整理 (Y-66) は 3 GB → 400 MB に直した (system.md)。本番の D1 は 12-05 に作った (`server/live/wrangler.jsonc`・`server/web/wrangler.jsonc` の POSTS)。
 
@@ -316,6 +319,7 @@ CREATE TABLE blog_post_seen (nick_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 | `postImagesPerPost` | 20 枚 | P-41 | 人の記事の画像: 1 記事に |
 | `postImagesPerDay` | 30 枚 | P-41 | 人の記事の画像: 1 人 24 時間に (消した物も数える) |
 | `postImageMaxBytes` | 1,200,000 バイト | P-41 | 人の記事の画像: 1 枚 |
+| `postOgMaxBytes` | 1,900,000 バイト | P-98 | 人の記事の OGP の絵: 1 枚 (D1 の 1 行 2 MB の内) |
 | `postImagesTotalBytes` | 300,000,000 バイト | P-41 | 人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95) |
 | `likePerMinute` | 30 回 | P-76 | いいね: 同じ IP から 1 分に (REACT_RL。wrangler.jsonc の ratelimits とそろえる) |
 | `likePerDay` | 200 件 | P-76 | いいね: 1 端末が 24 時間に押して付いている数 |

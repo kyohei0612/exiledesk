@@ -51,6 +51,7 @@ export const LIMITS = {
   postImagesPerPost: { v: 20, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 記事に" }, // 12-11 オーナー決め ア で 10 から
   postImagesPerDay: { v: 30, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 人 24 時間に (消した物も数える)" },
   postImageMaxBytes: { v: 1_200_000, unit: "バイト", rule: "P-41", what: "人の記事の画像: 1 枚" },
+  postOgMaxBytes: { v: 1_900_000, unit: "バイト", rule: "P-98", what: "人の記事の OGP の絵: 1 枚 (D1 の 1 行 2 MB の内)" },
   postImagesTotalBytes: { v: 3e8, unit: "バイト", rule: "P-41", what: "人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95)" },
   // 人の記事のいいね・コメント (post/react.ts、P-71〜P-76。12-06 案のまま)
   likePerMinute: { v: 30, unit: "回", rule: "P-76", what: "いいね: 同じ IP から 1 分に (REACT_RL。wrangler.jsonc の ratelimits とそろえる)" },
@@ -121,6 +122,7 @@ export const ROUTES = {
   "/post/submit": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postSubmitGapMs", "postTitleWidth", "postMinChars", "postMaxChars", "postMaxLinks", "postLinks", "postImagesPerPost"], what: "人の記事: 投稿 (機械の確かめ P-37 → Discord)" },
   "/post/image": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postImageMaxBytes", "postImagesPerPost", "postImagesPerDay", "postImagesTotalBytes"], what: "人の記事: 画像を足す (multipart)" },
   "/post/image-delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 画像を消す" },
+  "/post/og": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postOgMaxBytes"], what: "人の記事: OGP の絵 (1200×630 の PNG、出した記事に 1 枚、P-98)" },
   "/post/delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 消す (P-35)" },
   "/post/list.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ 5 分", what: "人の記事: 出した記事の新しい順 (みんなの記事 P-09)" },
   // いいね・コメント (P-70〜P-76)。BLOG_POST=1 と POST_REACT=1 の両方の時だけ開く (P-78)

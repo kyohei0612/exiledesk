@@ -8,6 +8,8 @@ const SITE = "https://exiledesk.com";
 const ID = "[A-Za-z0-9]{10}";
 const RE_PAGE = new RegExp(`^/blog/u/(${ID})/?$`);
 const RE_IMG = new RegExp(`^/blog/u/(${ID})/i/(\\d{1,4})$`);
+/** OGP の絵 (P-98、書く画面が投稿の後に送った 1200×630 の PNG) */
+const RE_OG = new RegExp(`^/blog/u/(${ID})/og\\.png$`);
 /** 出した物の端のキャッシュ (⑥-2、5 分) */
 const TTL = 300;
 const PER_PAGE = 30;
@@ -61,8 +63,9 @@ ${robots ? `<meta name="robots" content="${robots}" />\n` : ""}${canonical ? `<l
 <meta property="og:description" content="${esc(desc)}" />
 <meta property="og:url" content="${SITE}${canonical}" />
 <meta property="og:image" content="${esc(og.image)}" />
-<meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}" />
+${og.w ? `<meta property="og:image:width" content="${og.w}" />\n<meta property="og:image:height" content="${og.h}" />\n` : ""}<meta property="og:locale" content="${lang === "ja" ? "ja_JP" : "en_US"}" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="${esc(og.image)}" />
 ` : ""}<link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="stylesheet" href="/blog/u.css" />
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}</head>
@@ -129,6 +132,10 @@ async function postPage(request, env, id) {
   const last = pub ? r.pub_updated : r.updated;
   const cover = /!\[[^\]]*\]\(i\/(\d+)\)/.exec(pub ? r.pub_md ?? "" : "");
   const path = `/blog/u/${r.id}/`;
+  // P-98 OGP の絵 = 投稿の時に送った自動のサムネの PNG (出した記事だけ)。無ければ今の形 (最初の画像 → サイトの既定の絵、P-52)。列が無い (0007 の前) 時も今の形
+  let ogAt = null;
+  if (pub) { try { ogAt = (await env.POSTS.prepare("SELECT og_at FROM blog_posts WHERE id = ? AND og_png IS NOT NULL").bind(r.id).first())?.og_at ?? null; } catch { ogAt = null; } }
+  const og = ogAt ? { type: "article", image: `${SITE}${path}og.png?v=${ogAt}`, w: 1200, h: 630 } : { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` };
   const desc = excerpt(body);
   const ld = pub ? {
     "@context": "https://schema.org", "@type": "Article", headline: title, description: desc, inLanguage: lang,
@@ -143,7 +150,7 @@ async function postPage(request, env, id) {
   }
   const page = shell(lang, {
     title: `${title} | ExileDesk`, desc, canonical: path, robots: pub ? "" : "noindex, nofollow",
-    og: { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` }, ld,
+    og, ld,
     body: `<article class="ugc">
 ${pub ? "" : `<p class="ugc-pending">${l.pending}</p>\n`}<h1>${esc(title)}</h1>
 <p class="meta">${byline(w, lang)}<time datetime="${day(first)}">${day(first)}</time>${last && day(last) !== day(first) ? `<span>${l.updated} <time datetime="${day(last)}">${day(last)}</time></span>` : ""}<span class="tag ugc">${l.tag}</span>${l.tags[r.tag] ? `<span class="tag ugc-tag t-${r.tag}">${l.tags[r.tag]}</span>` : ""}${views}<a data-ugc-edit data-id="${r.id}" hidden href="${editHref(lang, r.id)}">${l.edit}</a></p>
@@ -164,6 +171,15 @@ async function postImage(request, env, id, n) {
   if (!r) return new Response("not found", { status: 404, headers: { "cache-control": "no-store", "x-robots-tag": "noindex" } });
   const data = Array.isArray(r.data) ? new Uint8Array(r.data) : r.data;
   return new Response(request.method === "HEAD" ? null : data, { headers: { "content-type": r.mime, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
+}
+
+/** OGP の絵 (P-98)。出した記事の PNG だけ (無い・出していない記事は 404)。URL に ?v=<置いた時刻> を付けて呼ぶので、置き直すと別の URL になる */
+async function postOg(request, env, id) {
+  let r = null;
+  try { r = await env.POSTS.prepare("SELECT og_png FROM blog_posts WHERE id = ? AND status = 'published' AND og_png IS NOT NULL").bind(id).first(); } catch { r = null; }
+  if (!r) return new Response("not found", { status: 404, headers: { "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  const data = Array.isArray(r.og_png) ? new Uint8Array(r.og_png) : r.og_png;
+  return new Response(request.method === "HEAD" ? null : data, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
 }
 
 /** 人の記事の一覧のページ (P-33)。出した物だけ (P-100)、新しい順に 30 本ずつ */
@@ -214,6 +230,8 @@ export async function blogU(request, env, ctx) {
   if (path === "/blog/u/sitemap.xml") return cached(request, ctx, () => sitemap(request, env));
   const img = path.match(RE_IMG);
   if (img) return postImage(request, env, img[1], img[2]);
+  const ogm = path.match(RE_OG);
+  if (ogm) return postOg(request, env, ogm[1]);
   const m = path.match(RE_PAGE);
   if (m && !path.endsWith("/")) return Response.redirect(`${url.origin}${path}/`, 301);
   if (m) return cached(request, ctx, () => postPage(request, env, m[1]));
