@@ -3,7 +3,7 @@
  * 行き先は秘密 POST_WEBHOOK、無ければ DISCORD_WEBHOOK。IP は送らない。訳の言葉は P-37 のコードから作る (④)
  */
 import type { Fetch } from "../types";
-import { linkTargetsOf } from "./check";
+import { splitLinks } from "./check";
 import { plainChars } from "./model";
 import type { PostRow } from "./model";
 
@@ -12,8 +12,8 @@ export const POST_ORIGIN = "https://exiledesk.com";
 
 /** P-37 の訳のコード → Discord の文 (画面の文は i18n、デザイン部長) */
 const WHY_JA: Record<string, string> = {
-  tag: "タグ (初心者向け・上級者向け・稼ぎ紹介のどれか)", title: "題 (1〜全角 40 字)", "too-short": "本文が短い (200 字未満)", "too-long": "本文が長い (20,000 字超)", "bad-word": "悪口の表の言葉",
-  links: "リンク (5 本まで・http / https だけ)", images: "画像 (10 枚まで・この記事の画像だけ)", markup: "使えない書き方 (:::・<svg)",
+  tag: "タグ (初心者向け・上級者向け・稼ぎ紹介のどれか)", title: "題 (1〜全角 40 字)", "too-short": "本文が短い (200 字未満)", "too-long": "本文が長い (40,000 字超)", "bad-word": "悪口の表の言葉",
+  links: "リンク (外へは 5 本・記事へは 20 本まで・http / https だけ)", images: "画像 (20 枚まで・この記事の画像だけ)", markup: "使えない書き方 (:::・<svg)",
 };
 
 export type PostNote = { row: PostRow; author: string; status: "pending" | "no" | "published"; rePending: boolean; why: string[]; first: boolean; wasPub?: boolean; imageCount: number };
@@ -29,7 +29,7 @@ export function postContent(p: PostNote, origin = POST_ORIGIN): string {
   return [
     `**📝 人の記事** 👤 **${p.author.slice(0, 40)}** · ${jst} JST · ${kind}`,
     `**${r.title.slice(0, 120) || "(題なし)"}**`,
-    `言語 ${r.lang} · 本文 ${plainChars(r.md)} 字 · 画像 ${p.imageCount} 枚 · 外へのリンク ${linkTargetsOf(r.md).length} 本`,
+    `言語 ${r.lang} · 本文 ${plainChars(r.md)} 字 · 画像 ${p.imageCount} 枚 · 外へのリンク ${splitLinks(r.md).outside.length} 本 · 記事へのリンク ${splitLinks(r.md).posts.length} 本`,
     state,
     `${origin}/blog/u/${r.id}/`,
   ].join("\n").slice(0, 1900) + `\n-# 記事の id ${r.id}`;

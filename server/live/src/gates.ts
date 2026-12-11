@@ -42,12 +42,13 @@ export const LIMITS = {
   postOpenMax: { v: 20, unit: "本", rule: "P-40", what: "人の記事: 1 人の書きかけ・見る待ち・通らなかった物 (no) を合わせて" },
   postSaveGapMs: { v: 10e3, unit: "ms", rule: "P-40", what: "人の記事の保存: 同じ記事に続けて保存できる間" },
   postSubmitGapMs: { v: 60e3, unit: "ms", rule: "P-40", what: "人の記事の投稿: 1 人が続けて投稿できる間" },
-  postMaxBody: { v: 64 * 1024, unit: "バイト", rule: "P-40", what: "人の記事の書く口の要求の本文 (画像の外)" },
+  postMaxBody: { v: 192 * 1024, unit: "バイト", rule: "P-40", what: "人の記事の書く口の要求の本文 (画像の外)" }, // 12-11 に 64KB から (日本語 40,000 字 ≈ 120KB + 逃がし)
   postTitleWidth: { v: 80, unit: "幅", rule: "P-37", what: "人の記事の題 (全角 40 字 = 半角 80)" },
   postMinChars: { v: 200, unit: "字", rule: "P-37", what: "人の記事の本文 (記号を除いた字) の下限" },
-  postMaxChars: { v: 20_000, unit: "字", rule: "P-37", what: "人の記事の本文の md" },
-  postMaxLinks: { v: 5, unit: "本", rule: "P-37", what: "人の記事の外へのリンク" },
-  postImagesPerPost: { v: 10, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 記事に" },
+  postMaxChars: { v: 40_000, unit: "字", rule: "P-37", what: "人の記事の本文の md" }, // 12-11 に 20,000 から倍に
+  postMaxLinks: { v: 5, unit: "本", rule: "P-37", what: "人の記事の外へのリンク (人の記事へのリンクは数えない)" },
+  postLinks: { v: 20, unit: "本", rule: "P-28", what: "人の記事へのリンク (exiledesk.com/blog/u/<id>/)" },
+  postImagesPerPost: { v: 20, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 記事に" }, // 12-11 オーナー決め ア で 10 から
   postImagesPerDay: { v: 30, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 人 24 時間に (消した物も数える)" },
   postImageMaxBytes: { v: 1_200_000, unit: "バイト", rule: "P-41", what: "人の記事の画像: 1 枚" },
   postImagesTotalBytes: { v: 3e8, unit: "バイト", rule: "P-41", what: "人の記事の画像の合計 (記事の D1 exiledesk-posts の 500 MB の内。超えたら新しい画像を断る、P-95)" },
@@ -117,7 +118,7 @@ export const ROUTES = {
   "/post/mine": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 自分の記事の一覧" },
   "/post/get": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 自分の記事 1 本" },
   "/post/save": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody", "postNewPerHour", "postOpenMax", "postSaveGapMs"], what: "人の記事: 保存 (新規・直し)" },
-  "/post/submit": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postSubmitGapMs", "postTitleWidth", "postMinChars", "postMaxChars", "postMaxLinks", "postImagesPerPost"], what: "人の記事: 投稿 (機械の確かめ P-37 → Discord)" },
+  "/post/submit": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postSubmitGapMs", "postTitleWidth", "postMinChars", "postMaxChars", "postMaxLinks", "postLinks", "postImagesPerPost"], what: "人の記事: 投稿 (機械の確かめ P-37 → Discord)" },
   "/post/image": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postImageMaxBytes", "postImagesPerPost", "postImagesPerDay", "postImagesTotalBytes"], what: "人の記事: 画像を足す (multipart)" },
   "/post/image-delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 画像を消す" },
   "/post/delete": { method: "POST", access: "open", write: true, owner: "分析", limit: ["postPerMinute", "postMaxBody"], what: "人の記事: 消す (P-35)" },

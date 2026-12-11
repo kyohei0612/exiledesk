@@ -5,11 +5,18 @@
 import { LIMITS } from "../gates";
 import { hasBadWord, nickWidth } from "../daily/nick";
 import { imageNumsOf, isTag, plainChars } from "./model";
+import { UGC_POST_LINK } from "../../../../src/services/blog/blog-md";
 
 export type WhyCode = "tag" | "title" | "too-short" | "too-long" | "bad-word" | "links" | "images" | "markup";
 
-/** 外へのリンク (`[字](先)`、画像の `![..](..)` は除く) の先 */
+/** リンク (`[字](先)`、画像の `![..](..)` は除く) の先。人の記事へのリンク (P-28) も入る */
 export const linkTargetsOf = (md: string): string[] => [...md.matchAll(/(?<!!)\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
+
+/** リンクを外へのリンク (P-37 `links` の 5 本) と人の記事へのリンク (P-28、別に 20 本) に分ける。見分けは読むページの描き方と同じ UGC_POST_LINK */
+export function splitLinks(md: string): { outside: string[]; posts: string[] } {
+  const all = linkTargetsOf(md);
+  return { outside: all.filter((h) => !UGC_POST_LINK.test(h)), posts: all.filter((h) => UGC_POST_LINK.test(h)) };
+}
 
 /** タグ・title・md・この記事にある画像の番号 → 外れた訳 (P-37 の表の順。タグ無し・3 つの外は "tag" で一番上) */
 export function checkPost(title: string, md: string, have: ReadonlySet<number>, tag: unknown = null): WhyCode[] {
@@ -20,8 +27,8 @@ export function checkPost(title: string, md: string, have: ReadonlySet<number>, 
   if (plainChars(md) < LIMITS.postMinChars.v) why.push("too-short");
   if ([...md].length > LIMITS.postMaxChars.v) why.push("too-long");
   if (hasBadWord(t) || hasBadWord(md)) why.push("bad-word");
-  const links = linkTargetsOf(md);
-  if (links.length > LIMITS.postMaxLinks.v || links.some((h) => !/^https?:\/\/[^\s"'<>]+$/i.test(h))) why.push("links");
+  const { outside, posts } = splitLinks(md);
+  if (outside.length > LIMITS.postMaxLinks.v || posts.length > LIMITS.postLinks.v || outside.some((h) => !/^https?:\/\/[^\s"'<>]+$/i.test(h))) why.push("links");
   const imgs = [...md.matchAll(/!\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
   const nums = imageNumsOf(md);
   if (imgs.length > LIMITS.postImagesPerPost.v || nums.length !== imgs.length || nums.some((n) => !have.has(n))) why.push("images");
