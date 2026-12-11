@@ -38,3 +38,24 @@
   min-height: 0 !important;
   flex: 1 0 auto !important;
 }
+/* 右の列の右の壁 (12-11 オーナー「右側に境界線引いてないだろ壁判定にしてないからあまりもん右にきえるんじゃね」)。
+   列の子と孫は列の幅を超えない (縮める側にする)。入りきらない物はそれぞれの部品の中で切る・折り返す・送る (保存の帯の名前は tree-forge-b.css で「…」) */
+:root:root [data-tree-side] > *,
+:root:root [data-tree-side] > * > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* 右の列が引き出し (data-side-narrow、狭い窓で高さ 200px ほど) の時、保存の帯の窓 (レシピ・名前を付けて保存・シェア) は引き出しの送りの箱で切れ、画面の外へも出た
+   (マウスの 844x390、12-11 シミュの係)。引き出しの間だけ窓を画面に固定し、画面の右に上下 8px 空けて出す (中は窓の中で送る) */
+:root:root [data-tree-side][data-side-narrow] :is([data-tree-recipe-pop], [data-tree-recipe-save-pop], [data-tree-recipe-share-pop]) {
+  position: fixed !important;
+  top: 8px !important;
+  bottom: auto !important;
+  right: 8px !important;
+  left: auto !important;
+  width: min(340px, calc(100vw - 16px)) !important;
+  max-height: calc(100vh - 16px) !important;
+  margin: 0 !important;
+  z-index: 80 !important;
+}

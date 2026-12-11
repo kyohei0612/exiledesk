@@ -34,6 +34,41 @@ export function enterPage(): void {
   progressLine();
 }
 
+/** ④ 木の新しい箱だけ薄く出す (motion.css の ④、12-11 オーナー「a」)。木のタブごとに、もう見た箱の番号を覚える。
+ * 初めて描かれた木 (タブを開いた・レシピを読んだ) は覚えるだけで動かさない。戻ってきた箱・付け直された箱は番号が同じなので動かさない (今ある箱は消えない)。
+ * 縮めて見ている時の箱の窓 (data-tree-pop) の中の箱は数えない (窓は箱の所から大きくなる、motion.css) */
+const seenBoxes = new Map<string, Set<string>>();
+/** 一度にこれより多く増えた時は、木ごと入れ替わったと見て動かさない */
+const MANY_NEW = 8;
+function markNewTree(): void {
+  const byTab = new Map<string, { e: HTMLElement; id: string }[]>();
+  for (const e of document.querySelectorAll<HTMLElement>("[data-tree-box][data-box-id]")) {
+    const id = e.dataset.boxId;
+    if (!id || e.closest("[data-tree-pop]")) continue;
+    const tab = e.closest<HTMLElement>("[data-tree-tab-key]")?.dataset.treeTabKey ?? "-";
+    (byTab.get(tab) ?? byTab.set(tab, []).get(tab)!).push({ e, id });
+  }
+  for (const [tab, list] of byTab) {
+    const known = seenBoxes.get(tab);
+    const fresh = known ? list.filter((x) => !known.has(x.id)) : [];
+    const set = known ?? new Set<string>();
+    list.forEach((x) => set.add(x.id));
+    seenBoxes.set(tab, set);
+    if (!known || fresh.length > MANY_NEW) continue;
+    for (const x of fresh) restart(x.e, "fx-box-new", 400);
+  }
+}
+
+/** 箱の窓 (data-tree-pop) を、押した箱の見えている大きさから等倍へ大きくする。押す前 (pointerdown) に今の倍率を --tree-pop-k に置く (窓が出る最初のコマに間に合わせる) */
+function notePopScale(e: PointerEvent): void {
+  const box = (e.target as Element | null)?.closest?.("[data-tree-box]");
+  if (!box || box.closest("[data-tree-pop]")) return;
+  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const k = box.getBoundingClientRect().width / ((box as HTMLElement).offsetWidth * z);
+  if (k > 0 && k < 1) document.documentElement.style.setProperty("--tree-pop-k", k.toFixed(3));
+  else document.documentElement.style.removeProperty("--tree-pop-k");
+}
+
 let started = false;
 /** ②③ カードの見張りを始める (1 回だけ) */
 export function startCardMotion(): void {
@@ -42,6 +77,7 @@ export function startCardMotion(): void {
   let down = { x: 0, y: 0, t: -Infinity };
   addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
 
+  addEventListener("pointerdown", notePopScale, true);
   const memo = new WeakMap<Element, string[]>();
   const textOf = (r: Element): string => (r.textContent ?? "").replace(/\s+/g, " ").trim();
   let pending = false;
@@ -50,6 +86,7 @@ export function startCardMotion(): void {
     const live = on();
     // ④ 木の箱が 60 を超える時は箱と線の動きを切る (U-49e、重い)
     document.documentElement.toggleAttribute("data-tree-many", document.querySelectorAll("[data-tree-box]").length > 60);
+    if (live) markNewTree();
     for (const card of document.querySelectorAll("[data-stage-card]")) {
       const rows = [...card.querySelectorAll("[data-card-mod]")];
       const now = rows.map(textOf), old = memo.get(card);

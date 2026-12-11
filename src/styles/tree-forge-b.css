@@ -68,6 +68,15 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step].on [data-flow-n] { color: var(--exile-color-forgeb-2a1104); background: var(--b-gauge-on); box-shadow: 0 0 0 2px var(--exile-color-forgeb-ffd18a), 0 0 18px rgba(255, 130, 40, .7); }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:disabled { opacity: .55 !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:hover:not(:disabled):not(.on) { color: var(--b-gold2) !important; }
+/* 計器の上下の空きをそろえる。木のタブの段は 44px で計器 (丸 24px + 段の名前) がぎりぎり入り、段の名前の下が道具の盤の上の縁に付いていた
+   (12-11 オーナー「上に対して下全く隙間ないの変かな気持ち悪い」、1920 で上 5.6px・下 2.9px)。段を 50px にし、タブは上に 6px 空けて盤の縁に付けたまま、計器は段の真ん中へ。
+   背の低い窓 (下の max-height: 480px、計器は番号だけ) は前のまま */
+@media (min-height: 481px) {
+  html:root:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head][data-tree-head] { grid-template-rows: 50px minmax(50px, auto); }
+  html:root:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head][data-tree-head]::before { top: 50px !important; }
+  html:root:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head] > .forge-tabs { align-self: end; height: 44px; }
+  html:root:root:root[data-flag-sidegrid] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head] > .forge-tabs > [data-sim-forge-flow] { transform: translateY(-4px); }
+}
 
 /* 道具の段のボタン = 鍵。「100 人回す」だけ溶けた鉄 */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] > div:not(.forge-tabs) button:not([data-tree-run]):not([data-site-note]) {
@@ -149,12 +158,21 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 /* 保存の帯 = 盤に鍵を 1 列 */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] { flex-wrap: nowrap !important; padding: 6px 8px !important; gap: 8px !important; border-radius: 12px !important; background: var(--b-plate) !important; box-shadow: var(--b-plate-sh) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] [data-tree-recipe-bar] { flex-wrap: nowrap !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] button {
+/* 鍵の形は帯の上のボタン (名前・保存・レシピ・名前を変える・シェア) だけ。窓 (レシピ・名前を付けて保存・シェア) の中の行と × には当てない (12-11 オーナー、窓の行が鍵になり × に名前が重なった) */
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] button:is([data-tree-recipe-name], [data-tree-recipe-save], [data-tree-recipe-menu], [data-tree-recipe-rename], [data-tree-recipe-share]) {
   padding: 0 10px !important; border: 0 !important; border-image: none !important; border-radius: 8px !important; color: var(--b-tx) !important; font-weight: 700 !important; background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important;
 }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] button:hover { color: var(--b-gold2) !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] button:is([data-tree-recipe-name], [data-tree-recipe-save], [data-tree-recipe-menu], [data-tree-recipe-rename], [data-tree-recipe-share]):hover { color: var(--b-gold2) !important; }
+/* 帯の「折らない」(上の > *) は窓の中に継がせない (窓の名前・要約が折り返さず行の × に重なった) */
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] :is([data-tree-recipe-pop], [data-tree-recipe-save-pop], [data-tree-recipe-share-pop], [data-tree-recipe-newer], [data-tree-recipe-full], [data-tree-recipe-dropped], [data-tree-recipe-note]) { white-space: normal !important; }
 /* 保存の帯の「(未保存)」は折らない (鍵の幅で 2 行に割れた) */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] > * { white-space: nowrap !important; flex-shrink: 0 !important; }
+/* 保存の帯は 2 行: 1 行目に木の名前 (真ん中寄せ、2 行まで・超える分は「…」)、2 行目に保存・レシピ・シェア (真ん中寄せ)。
+   12-11 オーナー「あんB で真ん中中央寄せでよさそう」(長い名前でシェアが列の右で切れた。文字数で切る形 A は列 277px で 3〜4 文字しか出なかった) */
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] > [data-tree-recipe-bar] { flex-wrap: wrap !important; justify-content: center; row-gap: 6px; flex: 1 1 100% !important; min-width: 0 !important; max-width: 100%; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] [data-tree-recipe-name] { flex: 1 1 100%; min-width: 0 !important; max-width: 100%; justify-content: center; text-align: center; height: auto !important; min-height: 32px; padding: 4px 10px !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] [data-tree-recipe-name] > b { min-width: 0; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] [data-tree-recipe-bar] > span:has(> [data-tree-recipe-save], > [data-tree-recipe-share]) { flex: 1 1 100%; justify-content: center; }
 
 /* ================= 狭い時の帯 (U-86b ②) =================
    左の区画 (sim-runbar の @container treehead = data-tree-main) が狭い時: 作る順の計器は番号だけ (段の名前は計器の背で切る。Tailwind の !text-[13px] は層の中の !important で、層の外の !important の font-size より強いので字の大きさでは消せない)・木のタブは縮めない・コピーは絵だけ・道具の段の横送りは forge-tabs.css (デイリーと共通)、盤 (::before) は折れた段の背まで伸ばす。
@@ -182,3 +200,10 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 @media (prefers-reduced-motion: reduce) {
   html:root:root body [data-tree-page][data-tree-look-b] button:active { transform: none !important; }
 }
+
+/* 縮めて見ている時に箱を押すと出る等倍の箱の窓 (SimTreePage の data-tree-pop)。前は余白が右 28px・下 48px と片寄り (「MOD 一覧」を右下の角に浮かせる分)、
+   箱の上の札 (外れ・失敗) は窓の上の縁からはみ出して、窓の枠と中の箱の枠がずれて大きすぎて見えた (12-11 オーナー「ツリーの箱の表示もアニメーション変」の絵、失敗の箱)。
+   余白を上下左右そろえ、上は箱の上の札の分だけ空け (札が 2 段に積まれる時は 2 段分)、「MOD 一覧」は箱の下の右に並べる */
+html:root:root body [data-tree-page][data-tree-look-b] [data-tree-pop] { display: flex; flex-direction: column; padding: 24px 14px 12px !important; }
+html:root:root body [data-tree-page][data-tree-look-b] [data-tree-pop]:has([data-tree-box] .head-a > :nth-child(2)) { padding-top: 46px !important; }
+html:root:root body [data-tree-page][data-tree-look-b] [data-tree-pop] > :last-child { position: static !important; align-self: flex-end; margin-top: 10px; }

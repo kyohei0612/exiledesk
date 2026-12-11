@@ -31,11 +31,18 @@
 @keyframes fx-fade { to { opacity: 0.35; } }
 @keyframes fx-shrink { to { height: 0; opacity: 0; } }
 
-/* ④ ツリー: 新しい箱は上から降りて止まる・線は親から子へ描かれる。箱が 60 を超える木は切る (card-motion.ts が data-tree-many) */
-:root[data-look="forge"]:not([data-tree-many]) [data-tree-box] { animation: fx-box var(--exile-motion-slow) var(--exile-ease-out) both; }
-@keyframes fx-box { from { opacity: 0; transform: translateY(-14px) scale(0.96); } }
-:root[data-look="forge"]:not([data-tree-many]) [data-tree-lines] path { stroke-dasharray: 2000; animation: fx-draw 600ms var(--exile-ease-out) both; }
-@keyframes fx-draw { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
+/* ④ ツリー: 新しく足された箱だけ 120ms で薄く出る。線は動かさない (12-11 オーナー「a」)。
+   前は全部の箱が上から降り (fx-box)、線が親から描かれた (fx-draw) が、CSS の animation は「新しい箱」と「戻ってきた箱」を見分けられず、
+   タブを替えた時 (display: none から戻る) や描き直しで、今ある箱が一度消えてふわっと出直した (12-11 オーナー「一回消えて出現するのキモすぎる」)。
+   新しい箱は card-motion.ts が木のタブごとの箱の番号で見分けて .fx-box-new を付ける (今ある箱は付かないので消えない)。箱が 60 を超える木は切る (data-tree-many) */
+:root[data-look="forge"]:not([data-tree-many]) [data-tree-box].fx-box-new { animation: fx-box-in 120ms var(--exile-ease-out) both; }
+@keyframes fx-box-in { from { opacity: 0; transform: scale(0.97); } }
+/* 縮めて見ている時に押した箱の窓 (data-tree-pop) は、押した箱の見えている大きさ (card-motion.ts が押す前に置く --tree-pop-k) から等倍へ、箱の所でそのまま大きくなる。
+   消えたり薄くなったりはしない。前は窓の中の箱に出る動き (fx-box) が掛かり、窓の枠だけ先に出て箱が一度消えてから出た (12-11 オーナー「一回消えてひょうじしたからそのまま大きくするだけでいい」)。
+   大きくなる中心は窓の中の箱の真ん中 (窓の余白 14px と、上の札の分 24px・札が 2 段の時 46px は tree-forge-b.css。箱は 316×110) */
+:root[data-look="forge"] [data-tree-pop] { transform-origin: 172px 79px; animation: fx-tree-pop-grow 160ms var(--exile-ease-out) both; }
+:root[data-look="forge"] [data-tree-pop]:has([data-tree-box] .head-a > :nth-child(2)) { transform-origin: 172px 101px; }
+@keyframes fx-tree-pop-grow { from { transform: scale(var(--tree-pop-k, 0.6)); } }
 
 /* ⑤ 窓と浮かぶ説明: 下から */
 :root[data-look="forge"] :is([role="dialog"], [role="tooltip"], [data-hover-card]) { animation: fx-pop var(--exile-motion-base) var(--exile-ease-out) both; }

@@ -52,15 +52,14 @@
   z-index: 2;
   padding: 2px;
 }
-/* (U-54 ①、スイッチ sideGrid) 右の区画は中身の高さで板を伸ばさず列の中を送るので、背の低い窓 (デイリーの挑戦 1280×720) では一番下の倍率の道具が送らないと見えなかった。
-   道具の段 (TreeCanvasTools の外の箱) を列の下に貼り付ける (sticky)。中身が収まる時は今と同じ所。
-   貼り付けは列が引き出しでない時だけ (TreeSidePanel の data-side-narrow が無い時。木の画面はスマホでも PC の形 (data-tree-build) なので幅の印では分けられない。スマホの引き出し 390×844・844×390 では背が足りず、貼り付いた段が完成形の札の半分を隠した。12-11 ブラックの撮り)。
-   貼り付いた時に上の札 (エミュレーターで試す) が透けて重なって見えないよう、列の地の色で塗り、上に影の縁を付ける (同 1280×720) */
+/* (U-54 ①、スイッチ sideGrid) 右の列は完成形の札・保存の帯・ミニマップ・倍率の道具をみな 1 つの送りで送る (列 [data-tree-side] の縦の送り、goal-card-full.css)。
+   前は道具の段 (TreeCanvasTools の外の箱、保存の帯も入る) を列の下に貼り付け (sticky) ていたが、札の下が帯に隠れて札だけ別に送られて見えた。
+   12-11 オーナー「別に固定しなくていいそこの未保存のレシピ名以下は全体スクロールでいいよこの中では」で、どの高さでも貼り付けない。
+   position: relative と z-index は、この箱の中の保存の帯から上へ開くレシピの窓を、完成形の札の右上のティア調整 (goal-tier-top.css の z-index 11) より上にするため (12-11) */
 html[data-flag-sidegrid] [data-tree-side-col] [data-tree-side]:not([data-side-narrow]) > div:has(> [data-tree-tools]) {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  background: rgb(22 18 15);
-  box-shadow: 0 -8px 8px -6px rgb(0 0 0 / 0.7);
+  position: relative;
+  z-index: 12;
   padding-top: 6px;
+  /* 一番下の倍率の道具の板が列の下の端に付き、板の下の角が列の枠で平らに欠けた (1280x720、12-11 シミュの係) */
+  padding-bottom: 6px;
 }
