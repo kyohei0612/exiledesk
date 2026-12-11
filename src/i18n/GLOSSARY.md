@@ -1,6 +1,6 @@
 # 英語版の用語 (2026-10-10)
 
-画面の言葉は `tr("日本語", "English")` (src/i18n/lang.ts) で並べて書く。ゲームの言葉 (アイテム・カレンシー・お告げ・状態・仕組みの名前) は **推測しない**。必ず poe2db (https://poe2db.tw/jp/ と /us/ の同じページ = 同じ物) で日本語と英語を引いて、そのまま使う (2026-10-17 からクライアントの表は参照しない。オーナー「全て db に合わせて」)。略語 (Pre/Suf・T6・iLvl・ex/c/div) と画面の操作の言葉 (Close・Undo など) だけは界隈の呼び方で短く。
+画面の言葉は `tr("日本語", "English")` (src/i18n/lang.ts) で並べて書く。ゲームの言葉 (アイテム・カレンシー・お告げ・状態・仕組みの名前) は **推測しない**。必ず poe2db (https://poe2db.tw/jp/ と /us/ の同じページ = 同じ物) で日本語と英語を引いて、そのまま使う (2026-10-17 からクライアントの表は参照しない。オーナー「全て db に合わせて」。1.0 (12-11) からは日本語だけクライアント、形と数は poe2db = オーナー「ゲームクライアントは日本語に使うくらいでいいな」、下の「クライアント 1.0.0.1 の言葉」)。略語 (Pre/Suf・T6・iLvl・ex/c/div) と画面の操作の言葉 (Close・Undo など) だけは界隈の呼び方で短く。
 
 右の列の (出どころ) は確かめた表。
 
@@ -120,3 +120,30 @@
 | ティア / 段 | Tier (ClientStrings) |
 | 古びた / 変質 (骨) | Ancient / Altered (BaseItemTypes) |
 | レッサー / グレーター / パーフェクト (エッセンス) | Lesser / Greater / Perfect (BaseItemTypes) |
+
+## クライアント 1.0.0.1 の言葉 (2026-12-11。日本語の正はクライアント = オーナー 12-11「ゲームクライアントは日本語に使うくらいでいいな」。1.0 の書き出し ExileDesk-outside-keep/datamine-2026-12-11 の表と currency-hover-ja.json で照らした物)
+
+新しい言葉:
+
+| 日本語 | English (出どころ) |
+|---|---|
+| フォージマーク / フォージマーク付与 / フォージマークモッド | Forgemark / Forgemarking / Forgemark modifier (ClientStrings) |
+| ヴェリシウム (希少な / 変異した / コラプト化した / 創設者の / リキッド) | Verisium (Exceptional / Mutated / Corrupted / Founders / Liquid) (BaseItemTypes・CurrencyExchangeCategories、currency-hover-ja) |
+| ヴェリシウムの金床 / ヴェリシウム・ジオード / 不安定なヴェリシウム | Verisium Anvil / Verisium Geode (ClientStrings) / Unstable Verisium (ClientStrings2) |
+| ルーンワード | Runic Ward (ClientStrings「[Ward\|ルーンワード]」) |
+| ワードルーン (レッサー / グレーター / パーフェクト)、補強の / 保護の / 分解のワードルーン | Ward Rune、Warding Rune of … (currency-hover-ja) |
+| ルーンの合金 / 適応の合金 / 保護の合金 / 王権の合金 | Runic / Adaptive / Protective / Sovereign Alloy (currency-hover-ja) |
+| ルーンフォージの … / ルーンマスターの … (ベースの頭) | Runeforged … / Runemastered … (BaseItemTypes) |
+
+名前の変わった言葉 (前 → 1.0):
+
+| 前 | 1.0 の日本語 | English (出どころ) |
+|---|---|---|
+| 翡翠の (アミュレット・棍棒・ティアラ) | ヒスイの | Jade (BaseItemTypes。Jade Kiwi Feather だけは「ジェイドキーウィの羽根」) |
+| キポラトル | クイポラトル (ソウルコア) | Quipolatl (BaseItemTypes「Soul Core of Quipolatl」= クイポラトルのソウルコア。ただし 1.0 でも「Quipolatl's Soul Core of Flow」= キポラトルの流れのソウルコア、「Quipolatl's Thesis」= キポラトルの命題 はキポラトルのまま。クライアントの中で揃っていない) |
+| … 弾 (アーマーピアシング弾など) | … ラウンド | … Rounds (BaseItemTypes) |
+| 大弓 | グレートボウ | Greatbow (BaseItemTypes) |
+| チャユラの門弟 | チャユラの信奉者 | Acolyte of Chayula (Ascendancy) |
+| 神秘の装束 / 覚者のローブ / 精巧なサバトン / 大いなる脛当て | アーケインの装束 / 悟りのローブ / 精巧なサンダル / 大いなる腿当て | Arcane Raiment / Enlightened Robe / Elaborate Sandals / Grand Cuisses (BaseItemTypes) |
+
+日本語無し (1.0 のクライアントに日本語の名前が無い。訳さずに英語のまま): Toxic Pustules / Moonbeams (アクティブスキルジェム。BaseItemTypes・ActiveSkills のどちらにも日本語が無い)。ジェムの品の名前 (BaseItemTypes) だけ日本語が無く、スキルの名前 (ActiveSkills) にはある物: Lightless Stalker = ライトレスストーカー / Blood Nova = ブラッドノヴァ / Flesh Chunks = フレッシュチャンク / Impaling Blade = 串刺しの刃 / Buried Blade = 埋もれた刃 / Skittering Stone = スキッタリングストーン。フレーバーの日本語は 246 行が「WIP」(辞書には入れない)。
