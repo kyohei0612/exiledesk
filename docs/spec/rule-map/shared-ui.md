@@ -137,7 +137,7 @@
 | U-55 | 印 | src/styles/tap44.css:<style> |
 | U-60 | 口 | — |
 | U-61 | 口 | — |
-| U-62 | 印 | src/state/for-share/tier-word.ts:TIER |
+| U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |
 | U-80 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-81 | 印 | src/utils/use-dismiss.ts:(頭) |
 | U-82 | 印 | src/utils/swallow-click.ts:swallowNextClick |
@@ -153,9 +153,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 122
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 121
 
-U-01・U-02・U-03・U-04・U-05・U-05b・U-05c・U-05d・U-05f・U-05g・U-10・U-10b・U-10d・U-10c・U-11・U-12・U-12b・U-12c・U-12d・U-12e4・U-12s・U-12f・U-12g・U-12h・U-12h2・U-12i・U-12i2・U-12j・U-12j2・U-12j3・U-12l・U-12k・U-12m・U-12n・U-12o・U-12r・U-12r4・U-12r5・U-12q・U-12q2・U-12q3・U-12r3・U-10e・U-34・U-13・U-13a・U-13b・U-13c・U-13e・U-13f・U-13g・U-14・U-15a・U-16・U-18・U-19・U-19b・U-20・U-21・U-22・U-23・U-24・U-25・U-26・U-28・U-29・U-30・U-32・U-33・U-36・U-37・U-37b・U-37c・U-38・U-70・U-71・U-72・U-73・U-40・U-40b・U-41・U-42・U-43・U-44・U-45・U-46・U-47・U-48・U-49・U-49c・U-50・U-51・U-52・U-53・U-53b・U-53c・U-53d・U-53d2・U-53d2b・U-53d3・U-53d4・U-53d5・U-53e・U-53g・U-54・U-54b・U-54c・U-54d・U-54e・U-55・U-60・U-61・U-62・U-80・U-81・U-82・U-83・U-84・U-85・U-86・U-87・U-88
+U-01・U-02・U-03・U-04・U-05・U-05b・U-05c・U-05d・U-05f・U-05g・U-10・U-10b・U-10d・U-10c・U-11・U-12・U-12b・U-12c・U-12d・U-12e4・U-12s・U-12f・U-12g・U-12h・U-12h2・U-12i・U-12i2・U-12j・U-12j2・U-12j3・U-12l・U-12k・U-12m・U-12n・U-12o・U-12r・U-12r4・U-12r5・U-12q・U-12q2・U-12q3・U-12r3・U-10e・U-34・U-13・U-13a・U-13b・U-13c・U-13e・U-13f・U-13g・U-14・U-15a・U-16・U-18・U-19・U-19b・U-20・U-21・U-22・U-23・U-24・U-25・U-26・U-28・U-29・U-30・U-32・U-33・U-36・U-37・U-37b・U-37c・U-38・U-70・U-71・U-72・U-73・U-40・U-40b・U-41・U-42・U-43・U-44・U-45・U-46・U-47・U-48・U-49・U-49c・U-50・U-51・U-52・U-53・U-53b・U-53c・U-53d・U-53d2・U-53d2b・U-53d3・U-53d4・U-53d5・U-53e・U-53g・U-54・U-54b・U-54c・U-54d・U-54e・U-55・U-60・U-61・U-80・U-81・U-82・U-83・U-84・U-85・U-86・U-87・U-88
 
 ## コードだけ (紙に無い行の名前)
 

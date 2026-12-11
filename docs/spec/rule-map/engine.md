@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 132 (印 120・口 12・表 0)。印のある行 121・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 132 (印 120・口 12・表 0)。印のある行 122・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -121,8 +121,8 @@
 | E-87 | 印 | src/services/craft-stage/held-odds.ts:heldAnyOf |
 | E-88 | 口 | — |
 | E-88a | 印 | src/components/for-share/mod-list/use-held-shares.ts:UNSEEN_SHARE・src/services/craft-stage/held-odds.ts:HeldOdds・src/services/craft-stage/held-odds.ts:withUnseen・tests/held-odds-all/sweep.ts:check |
-| E-90 | 印 | scripts/check-ja-terms.mjs:pk・src/services/craft-stage/run-plan.ts:stepJa・src/services/htc/essence-key-table.ts:ESSENCE_KEYS・src/services/htc/game-names.ts:jaOfPriceKey |
-| E-91 | 口 | — |
+| E-90 | 印 | scripts/check-ja-terms.mjs:OMEN_NAMES・scripts/check-ja-terms.mjs:pk・src/services/craft-stage/run-plan.ts:stepJa・src/services/htc/essence-key-table.ts:ESSENCE_KEYS・src/services/htc/game-names.ts:jaOfPriceKey |
+| E-91 | 口 | scripts/check-ja-terms.mjs:OMEN_NAMES |
 | E-92 | 印 | src/services/craft-stage/stage-core.ts:makeStageMod・src/services/simulator/sim-engine/goal-row-blocks.ts:(頭) |
 | E-93 | 印 | src/services/htc/game-names.ts:jaOfPriceKey |
 | E-100 | 印 | scripts/check-engine-entry.mjs:(頭)・scripts/check-spec-tidy.mjs:(頭)・scripts/check-spec-tidy.mjs:add・scripts/sim-watch/branch/sweep.ts:(頭)・scripts/sim-watch/branch/sweep.ts:allowedRows ほか 1 |
@@ -137,7 +137,7 @@
 | E-111 | 口 | — |
 | E-112 | 印 | src/views/simulator/tree/use-goal-shown.ts:it2・src/views/simulator/tree/use-goal-shown.ts:b |
 | E-113 | 口 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/mod-swap.ts:(頭)・src/views/simulator/tree/tree-whittle-shown.ts:Pair・src/web/release-flags.ts:RELEASED |
-| E-95 | 印 | src/services/craft-stage/mod-list.ts:GROUP_JA・src/views/simulator/tree/tree-attach.ts:(頭) |
+| E-95 | 印 | scripts/check-ja-terms.mjs:PENDING・src/services/craft-stage/mod-list.ts:GROUP_JA・src/views/simulator/tree/tree-attach.ts:(頭) |
 | E-96 | 印 | src/services/htc/quality.ts:rawValue・src/services/simulator/paste/item-text.ts:spread |
 | E-96b | 印 | src/components/for-share/item/base-values.ts:shownModText |
 | E-97 | 印 | src/services/craft-stage/stage-core.ts:skip |
@@ -148,9 +148,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 92
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 91
 
-E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-16・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-40・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-105・E-107・E-109・E-110・E-111・E-112・E-113・E-95・E-96・E-96b・E-97・E-98a
+E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-16・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-40・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-105・E-107・E-109・E-110・E-111・E-112・E-113・E-96・E-96b・E-97・E-98a
 
 ## コードだけ (紙に無い行の名前)
 

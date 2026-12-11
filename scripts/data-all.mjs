@@ -61,6 +61,7 @@ const STEPS = [
   { g: "poe2db", name: "ルーンフォージ版 (stage-runeforged.json、E-78)", cmd: n("build-runeforged.mjs"), needs: ["poe2db-runeforged-"], net: true },
   { g: "fixes", name: "置き場・段の食い違いを見る (書かない)", cmd: n("audit-poe2db-mods.mjs"), needs: ["poe2db-pages"], soft: true },
   { g: "fixes", name: "置き場と重みの直し (poe2db-pool-fixes.json = 台本の出力。手の足しは poe2db-pool-fixes-hand.json で別)", cmd: n("build-poe2db-fixes.mjs"), needs: ["poe2db-pages"] },
+  { g: "fixes", name: "エッセンスの MOD の系統 (essence-families.json、E-11a。置き場の直しを読むので上の段の後)", cmd: n("build-essence-families-from-client.mjs"), needs: ["client-export-mods", "client-export"] },
   { g: "fixes", name: "タグの直し (poe2db-tag-fixes.json、E-16)", cmd: n("audit-poe2db-tags.mjs", "--write"), needs: ["poe2db-pages"] },
   { g: "fixes", name: "暗黙の直し (poe2db-implicit-fixes.json)", cmd: n("audit-poe2db-implicits.mjs", "--write"), needs: ["poe2db-pages"] },
   { g: "fixes", name: "ルーンの食い違いを見る (書かない)", cmd: n("audit-poe2db-runes.mjs"), needs: ["poe2db-extra"], net: true, soft: true },

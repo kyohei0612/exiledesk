@@ -1,14 +1,13 @@
 {
   "bad": {},
   "paperOnly": [],
-  "noWatch": 21,
+  "noWatch": 20,
   "noWatchRows": [
     "T-01",
     "T-02",
     "T-03",
     "T-04",
     "T-06",
-    "T-08",
     "T-09",
     "T-10",
     "T-11",

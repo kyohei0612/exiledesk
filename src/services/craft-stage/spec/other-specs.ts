@@ -160,5 +160,5 @@ export const FLUX_SPECS: readonly CurrencySpec[] = Object.entries(FLUX_TEXT).map
   limits: [{ kind: "noSameRes", element: FLUX[stageKey]!.element }],
   // フラスコ・ジェムにも打てる (変える物が無いので「変換できる耐性モッドが無い」で弾かれる、今の関数と同じ)
   modless: true,
-  source: { client: "currency-hover の説明文・Expedition2ElementalModConversions (element-convert.ts)", owner: "表に無い MOD も普通の MOD と同じに変わる (2026-10-17)" },
+  source: { client: "currency-hover の説明文・Expedition2ElementalModConversions (element-convert.ts)", owner: "表に無い MOD も一般 MOD と同じに変わる (2026-10-17)" },
 }));

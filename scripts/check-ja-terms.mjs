@@ -83,6 +83,91 @@ for (const b of BANNED) {
   for (const h of hits) fail(`${h} に「${b.bad}」(「${b.good}」のはず)`);
 }
 
+// ---- 1b. 画面の文の言い方 (文字列の中だけ。コメントは見ない、12-11 ジン) ----
+// 上の禁止語はコメントも見るが、ここの語はコメント (経緯・オーナーの言葉) に多く残るので、コメントを抜いた文字列の中だけを見る。
+// アプリだけの画面 (src/views/htc-craft/) は見ない (アプリは廃止予定で直さない)。1.0 のデータの入れ替えで名前がずれないよう、名前はデータの表から引く (E-90・E-91)
+const OMEN_NAMES = Object.values(JSON.parse(readFileSync(join(ROOT, "src/i18n/currency-hover-ja.json"), "utf8")))
+  .map((v) => v.n).filter((n) => typeof n === "string" && n.endsWith("お告げ"));
+const TEXT_RULES = [
+  { row: "E-95", re: /普通の ?MOD/g, good: "一般 MOD" },
+  { row: "U-62", re: /木/g, good: "ツリー", trOnly: true }, // tr() の日本語の文だけ (「木」はコード・ほかの文の語に混ざる)
+  { row: "T-08", re: /古びた骨/g, good: "古代の骨 (データは 古代の顎骨 / 肋骨 / 鎖骨。名前は jaOfPriceKey)" },
+  // お告げの名前を指す形 (左・右・偉大・大いなる で始まる物と、アビスの無い「反響のお告げ」) がデータ (currency-hover-ja.json) の名前と同じか。
+  // 「結晶化のお告げ」「勢力のお告げ」のような種類の呼び方は見ない。名前を出す所は engine の jaOfOmen で引く
+  { row: "T-08", re: /(?:左側?|右側?|左手|右手|偉大なる?|大いなる)の?[^\s「」『』()（）、。・:：,，!！?？*[\]{}"'`$/]*?のお告げ|(?<!アビスの)反響のお告げ/g,
+    // 通す: データの名前・「左右の…」(両方の側の呼び方)・「左のお告げ」(側だけ)・「A と B のお告げ」(2 つの名前をまとめた形。どちらもデータの名前なら)
+    good: "データのお告げの名前 (jaOfOmen)", ok: (w) => OMEN_NAMES.includes(w) || /^左右の|^(左|右)(側|手)?のお告げ$/.test(w)
+      || (w.includes("と") && w.slice(0, -"のお告げ".length).split("と").every((p) => OMEN_NAMES.includes(`${p}のお告げ`))) },
+];
+/**
+ * 控え: 持ち主が直すまでの、今ある所 (行・ファイルごとの数。12-11 の数)。数が増えたら落ちる。直って減ったら数を下げる・0 なら行を消す
+ * (控えの数より少ないのも落とす = 消し忘れを残さない)。持ち主は `node scripts/owner-of.mjs <path>`
+ */
+const PENDING = {
+  // E-95「普通の MOD」→「一般 MOD」
+  "E-95 src/components/for-share/item/StageItemCard.vue": 1, // デザイン
+  "E-95 src/state/for-share/craft-stage-help-mods.ts": 2, // デザイン
+  "E-95 src/state/for-share/craft-stage-help.ts": 2, // デザイン
+  "E-95 src/views/craft-stage/StageModList.vue": 1, // エミュ
+  "E-95 src/views/daily/daily-rows-table.ts": 2, // デイリー
+  "E-95 src/services/tutorial/course-recipes.ts": 1, // チュートリアル
+  "E-95 src/services/tutorial/quiz-tutorials.ts": 2, // チュートリアル
+  "E-95 src/services/tutorial/topic-courses.ts": 1, // チュートリアル
+  "E-95 src/views/tutorial/StageTopicGuide.vue": 1, // チュートリアル
+  "E-95 src/views/simulator/tutorial/tut-route.ts": 1, // シミュ
+  // T-08 お告げ・骨の名前をデータの名前に (jaOfOmen・jaOfPriceKey)
+  "T-08 src/services/tutorial/course-recipes.ts": 2, // チュートリアル
+  "T-08 src/services/tutorial/craft-courses.ts": 1, // チュートリアル
+  "T-08 src/services/tutorial/quiz-tutorials.ts": 10, // チュートリアル
+  "T-08 src/services/tutorial/topic-courses.ts": 4, // チュートリアル
+  "T-08 src/state/for-share/craft-stage-help.ts": 2, // デザイン
+  "T-08 src/views/craft-stage/RevealPanel.vue": 1, // エミュ
+  "T-08 src/views/craft-stage/StageRoutesPage.vue": 1, // エミュ
+  // U-62 tr の日本語の「木」→「ツリー」
+  "U-62 src/views/daily/DailyBandTip.vue": 1, // デイリー
+  "U-62 src/views/daily/DailyPlayBar.vue": 1, // デイリー
+  "U-62 src/views/daily/DailySubmitAsk.vue": 1, // デイリー
+  "U-62 src/views/simulator/tree/TreeEleAnyPick.vue": 1, // シミュ
+  "U-62 src/views/simulator/tree/TreeGoalPage.vue": 1, // シミュ
+  "U-62 src/views/simulator/tree/TreeHandFind.vue": 2, // シミュ
+  "U-62 src/views/simulator/tree/TreeHandShelf.vue": 1, // シミュ
+  "U-62 src/views/simulator/tree/TreeLoadingCover.vue": 2, // シミュ
+  "U-62 src/views/simulator/tree/TreeOldRecipe.vue": 1, // シミュ
+  "U-62 src/views/simulator/tree/TreeRunReport.vue": 1, // シミュ
+  "U-62 src/views/simulator/tree/tree-stop-words.ts": 3, // シミュ
+};
+const blankComments = (s) => s.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+const STR = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g;
+const TR = /\btr\(\s*(["'`])((?:(?!\1)[^\\]|\\.)*)\1/g;
+const textHits = new Map(); // "行 ファイル" → 場所の一覧
+for (const f of files) {
+  const r = rel(f);
+  if (r.startsWith("src/views/htc-craft/")) continue;
+  blankComments(readFileSync(f, "utf8")).split("\n").forEach((line, i) => {
+    const strs = [...line.matchAll(STR)].map((m) => m[0]);
+    const trs = [...line.matchAll(TR)].map((m) => m[2]);
+    for (const t of TEXT_RULES) {
+      for (const s of t.trOnly ? trs : strs) for (const m of s.replace(OWNER_QUOTE, "").matchAll(t.re)) {
+        if (t.ok?.(m[0])) continue;
+        const k = `${t.row} ${r}`;
+        textHits.set(k, [...(textHits.get(k) ?? []), `${r}:${i + 1}「${m[0]}」(${t.good})`]);
+      }
+    }
+  });
+}
+console.log("\n画面の文の言い方 (文字列の中だけ):");
+for (const t of new Set(TEXT_RULES.map((x) => x.row))) {
+  const keys = [...new Set([...textHits.keys(), ...Object.keys(PENDING)])].filter((k) => k.startsWith(`${t} `));
+  let left = 0;
+  for (const k of keys) {
+    const at = textHits.get(k) ?? [], allow = PENDING[k] ?? 0;
+    left += Math.min(at.length, allow);
+    if (at.length > allow) for (const a of at) fail(`${t}: ${a} 控え ${allow}`);
+    else if (at.length < allow) fail(`${t}: ${k.slice(t.length + 1)} は控え ${allow} → 今 ${at.length}。scripts/check-ja-terms.mjs の PENDING を ${at.length || "消す"} に`);
+  }
+  console.log(`  ${keys.some((k) => (textHits.get(k)?.length ?? 0) > (PENDING[k] ?? 0)) ? "×" : "○"} ${t}  (控えの残り ${left} か所。持ち主が直す)`);
+}
+
 // ---- 2. 生成物がクライアント辞書と合っているか ----
 const cl = JSON.parse(readFileSync(join(ROOT, "src/i18n/items-ja-client.json"), "utf8"));
 const ja2 = JSON.parse(readFileSync(join(ROOT, "src/i18n/items-ja.json"), "utf8"));
