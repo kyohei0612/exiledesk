@@ -70,7 +70,7 @@
 | U-13g | 印 | src/state/for-share/craft-stage-help-mods.ts:essence100Lines・src/state/for-share/craft-stage-help-text.ts:ELEMENT |
 | U-14 | 印 | src/components/for-share/item/StageQualityBar.vue:<template> |
 | U-15 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/styles/motion.css:<style>・src/web/ToTop.vue:<template> |
-| U-15a | 印 | src/components/ui/ModalShell.vue:NO_BACKDROP・src/components/ui/ModalShell.vue:backdropCloses・src/components/ui/ModalShell.vue:<template>・src/views/simulator/tree/TreeFracStop.vue:NO_BACKDROP・src/views/simulator/tree/TreeFracStop.vue:<template> ほか 2 |
+| U-15a | 印 | src/components/ui/ModalShell.vue:NO_BACKDROP・src/components/ui/ModalShell.vue:backdropCloses・src/components/ui/ModalShell.vue:<template>・src/views/craft-stage/CraftStage.vue:<template>・src/views/simulator/tree/TreeFracStop.vue:NO_BACKDROP ほか 3 |
 | U-16 | 印 | src/components/items/BaseCardGrid.vue:props・src/components/items/BaseCatalog.vue:props・src/components/items/BaseCatalog.vue:famLock・src/web/release-flags.ts:RELEASED |
 | U-17 | 印 | scripts/check-forge-motion.mjs:(頭)・scripts/shared-ui-table.mjs:(頭)・src/components/decor/HoverStack.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/ui/ModalShell.vue:<template> ほか 5 |
 | U-18 | 印 | src/components/for-share/item/RuneforgedRows.vue:WARD_NOTE・src/components/for-share/item/RuneforgedRows.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf・src/components/for-share/mod-list/stage-mod-list-look.ts:weightNote・src/components/for-share/mod-list/stage-mod-list-look.ts:sectionNote ほか 4 |

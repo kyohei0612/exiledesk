@@ -31,7 +31,7 @@
 | Y-24 | 印 | scripts/build-blog-pages.mjs:withMidAd |
 | Y-25 | 口 | — |
 | Y-26 | 印 | scripts/build-blog-pages.mjs:page・src/utils/ads.ts:ADS_LIVE |
-| Y-27 | 印 | src/components/for-share/ModeTabs.vue:EXTRA・src/web/WebApp.vue:textPage |
+| Y-27 | 印 | scripts/build-cosmetics-pages.mjs:ROOT・src/components/for-share/ModeTabs.vue:EXTRA・src/web/WebApp.vue:textPage |
 | Y-30 | 印 | server/web/move-gate.js:(頭) |
 | Y-31 | 印 | scripts/check-www-redirect.mjs:(頭) |
 | Y-32 | 印 | server/web/limits.js:WEB_LIMITS・server/web/og-card.js:SPAM_CODE・server/web/og-card.js:now・server/web/recipe-share.js:ID |

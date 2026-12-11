@@ -31,7 +31,7 @@
 | M-15 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
 | M-16 | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
-| M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog |
+| M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog・src/views/craft-stage/CraftStage.vue:<template> |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
 | M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/state/emulator/forge-pick.ts:forgeAttach・src/state/emulator/forge-pick.ts:it・src/state/emulator/forge-pick.ts:forgeReforge・src/views/craft-stage/CraftStage.vue:(頭) ほか 10 |
 | M-18c | 印 | src/state/emulator/forge-pick.ts:(頭)・src/views/craft-stage/CraftStage.vue:(頭)・src/views/craft-stage/CraftStage.vue:forge・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StagePhoneBar.vue:<template> ほか 2 |
