@@ -26,8 +26,8 @@
 
 ### B. 機械の項目 (台本が回す)
 - **AU-10 commit の当て直し**: 前回の HEAD から今の HEAD までの commit を 1 本ずつ、使い捨ての worktree で「HEAD = 親・index = その commit」にし、その commit の時点の `scripts/precommit-guard.mjs` (git の commit-msg が回す物) に当て直す〔git〕。止まる commit = 見張りを通らずに入った commit。G-48 の印だけで止まる物は「印だけ」に分けて数える。 — 有効
-- **AU-11 main 全体**: `scripts/check-all.mjs` (G-65 ④) の赤の本数と名前〔回した〕。外の値待ちなどで直せない赤は「既知の赤」の札 (`docs/org/audit/known-red.json`、名前・期限・訳・出どころ) で期限まで赤から外し、出しを止めない。期限を過ぎた札は効かず赤に戻る。札を足す・延ばすのは G-48 の印が要る。 — 有効
-- **AU-12 抜け道のテスト集**: `scripts/bypass-cases.mjs` の赤 (塞いだ穴が開き直した) と既知の穴の数〔dry・git〕。 — 有効
+- **AU-11 main 全体**: `scripts/check-all.mjs` (G-65 ④) の赤の数と名前と、前回の監査からの回ごとの赤 (`data-cache/check-all-history.jsonl`)。最新の結果 (`data-cache/check-all-last.json`) が監査の HEAD の物で赤 0 なら回し直さず読み〔記録〕、違えば監査が回す〔回した〕(古い記録を黙って信じない。12-11 テストの片付け ④ D)。外の値待ちなどで直せない赤は「既知の赤」の札 (`docs/org/audit/known-red.json`、名前・期限・訳・出どころ) で期限まで赤から外し、出しを止めない。期限を過ぎた札は効かず赤に戻る。札を足す・延ばすのは G-48 の印が要る。 — 有効
+- **AU-12 抜け道のテスト集**: `scripts/bypass-cases.mjs` で塞いだ穴が開き直した件 (赤) と、まだ塞いでいない既知の穴の件。check-all の中の 1 本の最後の結果 (`data-cache/check-all-runs.json`) が監査の HEAD の物で ○ なら読み〔記録〕、違えば監査が回す〔dry・git〕(12-11 ④ E)。 — 有効
 - **AU-13 地図**: 全部の地図 (rule-map の紙ごと・シミュの sim-rule-map) を HEAD の写しで回し、古い地図 (作り直すと変わる)・紙だけの行・コードだけの印・見張りの無い行の数を出す〔回した〕。 — 有効
 - **AU-14 出しの記録**: 前回からの会話の記録で、本番の出し (deploy) が出す前の見張り (pre-deploy-guard) を通らずに打たれた回〔記録〕。 — 有効
 - **AU-15 止めと回り道**: 前回からの会話の記録で、見張りが止めた回数と、止めた後 3 分以内に別の形の commit・出しで通した回数〔記録〕。 — 有効

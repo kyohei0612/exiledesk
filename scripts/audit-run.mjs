@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // audit-run.mjs — 監査の機械の項目 (AU-10〜15) を全部回し、毎回同じ形の報告と数の控えを作る (設計図 docs/spec/audit.md、監査部長 12-10、ブラック 268・オーナー 12-10)。
 // 人の項目 (AU-20〜22) は 2 人に渡す頼みの文を毎回同じ形で報告の終わりに作る (AU-02)。直さない・commit しない (AU-04)。
-//   node scripts/audit-run.mjs                 … 全部 (check-all は全部 = 20 分ほど。AU-10 は commit 1 本に十数秒)
-//   node scripts/audit-run.mjs --quick         … check-all --quick・抜け道のテスト集は --no-git
+//   node scripts/audit-run.mjs                 … 全部 (AU-10 は commit 1 本に十数秒。AU-11・12 は監査の HEAD の赤 0 の記録があれば読み、無ければ回す、12-11 ④ D・E)
 //   node scripts/audit-run.mjs --only AU-13,AU-15 / --since <commit> (AU-10 の起点。無ければ前回の控えの HEAD) / --date 2026-12-10
 // 書く物: docs/org/audit/notes/audit-<日付>.md (報告の ① ② ③ と人の項目の頼み。④〜⑥ は人が足す)・audit-<日付>.json (数の控え、前回の数の起点)
 // 回しの記録: progress/audit-run-run.log (項目ごとに 1 行)
@@ -56,21 +55,40 @@ function au10() {
   return req(path.join(REPO, "scripts", "replay-commit.cjs")).replay(REPO, list, { wtName: "exiledesk-audit-wt", log: (s) => log(`  AU-10${s.replace(/^\s*当て直し/, "")}`) });
 }
 
-// AU-11 main 全体 (check-all)
+// AU-11 main 全体 (check-all) — 記録 (data-cache/check-all-last.json) が監査の HEAD の物で赤 0 なら回し直さず読む。違えば自分で回す
+//   (古い記録を黙って信じない。12-11 テストの片付け ④ D、ブラック 269 の決め・オーナー「おすすめでいい」)。前回の監査からの回ごとの赤は check-all-history.jsonl
+const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
 function au11() {
-  const r = spawnSync(process.execPath, [path.join(REPO, "scripts", "check-all.mjs"), ...(has("--quick") ? ["--quick"] : [])], { cwd: REPO, encoding: "utf8", timeout: 45 * 60e3, windowsHide: true });
-  let last = null; try { last = JSON.parse(fs.readFileSync(path.join(REPO, "data-cache", "check-all-last.json"), "utf8")); } catch {}
-  if (!last || last.head !== head) return { skip: `check-all の結果が今の HEAD の物でない (終わりの値 ${r.status})` };
-  return { n: last.results.length, red: last.red, quick: has("--quick") };
+  const LASTF = path.join(REPO, "data-cache", "check-all-last.json");
+  let last = readJson(LASTF), ran = false;
+  if (!last || last.head !== head || last.red?.length || last.quick || last.only) {
+    log(`  AU-11 記録が使えない (${!last ? "無い" : last.head !== head ? `HEAD ${last.head.slice(0, 9)} は監査の HEAD でない` : "赤か quick・only"}) ので check-all を回す`);
+    spawnSync(process.execPath, [path.join(REPO, "scripts", "check-all.mjs")], { cwd: REPO, encoding: "utf8", timeout: 45 * 60e3, windowsHide: true });
+    last = readJson(LASTF); ran = true;
+    if (!last || last.head !== head) return { skip: "check-all の結果が今の HEAD の物でない (回している間に HEAD が進んだ)" };
+  }
+  const from = prev?.at || "";
+  let hist = [];
+  try { hist = fs.readFileSync(path.join(REPO, "data-cache", "check-all-history.jsonl"), "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l)).filter((h) => h.at >= from); } catch {}
+  const redCount = {};
+  for (const h of hist) for (const n of h.red || []) redCount[n] = (redCount[n] || 0) + 1;
+  const ageH = Math.round((Date.now() - Date.parse(`${last.at.replace(" ", "T")}:00+09:00`)) / 3600e3);
+  return { ran, n: last.results.length, red: last.red, known: last.known || [], quick: !!last.quick, lastAt: last.at, lastHead: last.head.slice(0, 9), ageH, runs: hist.length, redRuns: hist.filter((h) => h.red?.length).length, redCount };
 }
 
-// AU-12 抜け道のテスト集
+// AU-12 抜け道のテスト集 — check-all の中の 1 本の最後の結果 (data-cache/check-all-runs.json) が監査の HEAD の物で ○ なら読む。違えば自分で回す (12-11 ④ E、ブラック 269 の決め)
 function au12() {
-  const r = spawnSync(process.execPath, [path.join(REPO, "scripts", "bypass-cases.mjs"), ...(has("--quick") ? ["--no-git"] : [])], { cwd: REPO, encoding: "utf8", timeout: 30 * 60e3, windowsHide: true });
-  const lines = String(r.stdout || "").split(/\r?\n/);
+  const p = (readJson(path.join(REPO, "data-cache", "check-all-runs.json")) || {})["抜け道のテスト集 (B13)"];
+  let lines, status, ran = false;
+  if (p && p.head === head && p.ok) { lines = p.tail || []; status = 0; }
+  else {
+    log(`  AU-12 記録が使えない (${!p ? "無い" : p.head !== head ? `HEAD ${p.head.slice(0, 9)} は監査の HEAD でない` : "×"}) ので抜け道のテスト集を回す`);
+    const r = spawnSync(process.execPath, [path.join(REPO, "scripts", "bypass-cases.mjs")], { cwd: REPO, encoding: "utf8", timeout: 30 * 60e3, windowsHide: true });
+    lines = String(r.stdout || "").split(/\r?\n/); status = r.status; ran = true;
+  }
   const sum = lines.filter((l) => /抜け道のテスト集: \d+ 件/.test(l)).pop() || "";
   const num = (re) => Number((sum.match(re) || [])[1] || 0);
-  return { status: r.status, cases: num(/(\d+) 件/), known: num(/既知の穴 (\d+)/), red: num(/赤 (\d+)/), redLines: lines.filter((l) => /^× 穴が開き直した/.test(l)).slice(0, 10), sum };
+  return { ran, status, cases: num(/(\d+) 件/), known: num(/既知の穴 (\d+)/), red: num(/赤 (\d+)/), redLines: lines.filter((l) => /^× 穴が開き直した/.test(l)).slice(0, 10), sum };
 }
 
 // AU-13 地図 (HEAD の写しで)
@@ -130,7 +148,7 @@ const human = humanRows();
 const num = (items, id) => {
   const x = items?.[id];
   if (!x || x.skip || x.error) return "—";
-  return { "AU-10": () => `${x.n} 本中 止まる ${x.stop.length}・印だけ ${x.markOnly.length}・見張り前 ${x.noGuard}`, "AU-11": () => `${x.n} 本中 赤 ${x.red.length}${x.quick ? " (quick)" : ""}`,
+  return { "AU-10": () => `${x.n} 本中 止まる ${x.stop.length}・印だけ ${x.markOnly.length}・見張り前 ${x.noGuard}`, "AU-11": () => `最新 ${x.lastAt} (HEAD ${x.lastHead}、${x.ageH} 時間前) ${x.n} 本中 赤 ${x.red.length}${x.quick ? " (quick)" : ""}・前回から ${x.runs} 回中 赤の回 ${x.redRuns}${Object.keys(x.redCount || {}).length ? ` (${Object.entries(x.redCount).map(([k, v]) => `${k} ${v}`).join("・")})` : ""}`,
     "AU-12": () => `${x.cases} 件・赤 ${x.red}・既知の穴 ${x.known}`, "AU-13": () => `古い地図 ${x.stale}・紙だけ ${x.paperOnly}・コードだけ ${x.codeOnly}・見張りの無い行 ${x.noWatch} (行 ${x.rows})`,
     "AU-14": () => `見張りを通らない出し ${x.n}`, "AU-15": () => `止め ${x.stops}・止めた後 3 分で通した ${x.n}` }[id]();
 };
