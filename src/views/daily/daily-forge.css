@@ -1,0 +1,39 @@
+/* ============================================================
+ * デイリーのページの一新 B「夜の鍛冶場」(U-41・U-48・U-49、D-60 をデイリー部長が B にそろえる)。
+ * 印 <html data-look="forge"> の時だけ効く (印は web/look-mark.ts の FORGE_PREFIX "page=daily"、開発版だけ)。印の無い時は今までの絵のまま。
+ * サイトの UI の絵 (外の枠 frame・題の銘板 title-c・札 tab・自分の行の side-on) を外して面と線へ。
+ * ゲームの物の絵 (お題の額 ihead-rare = .daily-plate・品の額 item-frame・木の中) は残す (U-41)。挑戦の木の帯 (U-86) は触らない。
+ * 全部の画面が済んだら印ごとこの紙を本線の CSS へ畳む (U-49)。
+ * ============================================================ */
+
+/* ---- 枠: 卓の外の彫りの枠の絵 (look.css の .g-panel::before) を外し、面 1 枚・線 1 本・丸み (クラフトステージの卓と同じ) ----
+   外の絵は 18px 外へはみ出していたので、狭い幅で上の遊び方の行に重なった (390) */
+:root:root[data-look="forge"] .daily-root[data-daily-page][data-skinned] .g-panel:not([data-daily-play] .g-panel)::before { content: none; }
+:root:root[data-look="forge"] .daily-root[data-daily-page][data-skinned] .daily-board.g-panel {
+  border: 1px solid var(--exile-color-border-subtle);
+  border-image: none;
+  border-radius: var(--exile-radius-lg);
+  background: linear-gradient(180deg, var(--exile-forge-sheen), transparent 30%), var(--exile-color-bg-solid);
+  box-shadow: 0 1px 0 rgba(255, 240, 220, 0.06) inset, 0 18px 40px var(--exile-forge-shade);
+}
+
+/* ---- 題「今日のお題」: 金の銘板の絵を外し、明朝の字だけの見出し (forge-site.css の題と同じ) ---- */
+:root:root[data-look="forge"] .daily-root[data-daily-page] .daily-title { min-height: 48px; align-items: center; color: var(--exile-color-text-primary); text-shadow: none; }
+:root:root[data-look="forge"] .daily-root[data-daily-page] .daily-title-plate { margin: 8px 0; height: auto; max-width: 100%; min-width: 0; padding: 0; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 24px; letter-spacing: var(--exile-head-tracking); }
+:root:root[data-look="forge"] .daily-root[data-daily-page] .daily-title-plate::before { content: none; }
+
+/* ---- 札: 札の絵 (tab.webp) を外し、線 1 本の小さな札。自分の順位の行は絵の帯でなく左の差し色の線 ---- */
+:root:root[data-look="forge"] .daily-root .daily-tag:not(.top) {
+  background: none;
+  border: 1px solid var(--exile-color-border-subtle);
+  border-radius: var(--exile-radius-base);
+  line-height: 18px;
+  color: var(--exile-color-text-primary);
+}
+:root:root[data-look="forge"] .daily-root .daily-rank-row.me {
+  border: 0;
+  border-image: none;
+  border-left: 2px solid var(--exile-color-accent-focus);
+  padding-inline: 12px 0;
+  background: color-mix(in srgb, var(--exile-color-accent-focus) 10%, transparent);
+}

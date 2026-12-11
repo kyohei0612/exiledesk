@@ -43,7 +43,7 @@ const eleFolds = computed(() => { const d = s.data.value, b = blank.value; retur
       <!-- 木を開いた後の「諦める」は完成形のカードの下 (DailyPlay、D-37m 11-10)。帯に残すのはフラクチャーを選ぶ画面だけ (右の欄が無い) -->
       <button v-if="!ended && !tree" type="button" class="g-btn sm" data-daily-giveup @click="asking = true">{{ tr("諦める", "Give up") }}</button>
       <!-- (D-40c ④) スタートに戻す: 木を開いた後・挑戦中だけ。動きは木のスタートの下の「スタートからやり直す」と同じ (オーナー 11-28「1手目のスタートに戻るボタンと一緒の挙動」) -->
-      <button v-if="tree && !ended" type="button" class="g-btn sm" data-daily-restart-top :title="tr('今の木を消し、始め方とフラクチャーする MOD を選び直す (時間は止まらない)', 'Clear this tree and pick the start again (the clock keeps running)')" @click="emit('restart')">{{ tr("スタートに戻す", "Back to start") }}</button>
+      <button v-if="tree && !ended" type="button" class="g-btn sm" data-daily-restart-top :title="tr('今のツリーを消し、始め方とフラクチャーする MOD を選び直す (時間は止まらない)', 'Clear this tree and pick the start again (the clock keeps running)')" @click="emit('restart')">{{ tr("スタートに戻す", "Back to start") }}</button>
       <button type="button" class="g-btn sm" data-daily-leave :title="tr('時間は止まらない', 'The clock keeps running')" @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
     </div>
 

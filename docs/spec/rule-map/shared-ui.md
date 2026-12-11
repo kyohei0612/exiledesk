@@ -102,15 +102,15 @@
 | U-73 | 口 | — |
 | U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/forge-ui.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> ほか 2 |
 | U-40b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
-| U-41 | 口 | src/styles/forge-ui.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/StageModList.vue:<style>・src/views/daily/daily-skin.css:<style>・src/views/daily/look.css:<style> |
+| U-41 | 口 | src/styles/forge-ui.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/StageModList.vue:<style>・src/views/daily/daily-forge.css:<style>・src/views/daily/daily-skin.css:<style> ほか 1 |
 | U-42 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/fit-text.ts:(頭)・src/utils/fit-text.ts:live |
 | U-43 | 印 | src/styles/game-ui.css:<style>・src/utils/overflow-guard.ts:MARK |
 | U-44 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-45 | 印 | src/components/decor/RichText.vue:<template>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> |
 | U-46 | 印 | src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/styles/forge-ui.css:<style>・src/views/daily/look.css:<style> ほか 1 |
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
-| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template> ほか 1 |
-| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 8 |
+| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template> ほか 2 |
+| U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 9 |
 | U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 8 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
@@ -118,7 +118,7 @@
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |
-| U-53 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW_WIDTH ほか 15 |
+| U-53 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW_WIDTH ほか 16 |
 | U-53b | 口 | src/views/daily/DailyPast.vue:<style> |
 | U-53c | 印 | src/components/for-share/mod-list/ModTable.vue:<style>・src/views/daily/daily-play.css:<style>・src/views/daily/daily-skin.css:<style> |
 | U-53d | 印 | src/components/for-share/TurnSideways.vue:(頭)・src/styles/tap44.css:<style>・src/utils/page-size.ts:Getter・src/utils/phone-pc-view.ts:(頭)・src/utils/turn-page.ts:(頭) ほか 8 |
@@ -128,7 +128,7 @@
 | U-53d4 | 印 | src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW・src/utils/phone-pc-view.ts:setPcView・src/utils/phone-pc-view.ts:inTree |
 | U-53d5 | 印 | src/utils/phone-pc-view.ts:keepTurn・src/web/WebApp.vue:closeFeedback・src/web/page-prev.ts:(頭)・src/web/page.ts:back |
 | U-53e | 印 | src/components/ui/ModalShell.vue:props・src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/phone-shape.ts:(頭)・src/utils/use-phone.ts:(頭) ほか 4 |
-| U-53g | 印 | src/style.css:<style>・src/views/daily/DailyCourseAsk.vue:<style>・src/views/simulator/phone/use-tap-fracture.ts:(頭)・src/views/simulator/tree/TreeEleAnyPick.vue:<template>・src/web/WebApp.vue:fitZoom |
+| U-53g | 印 | src/style.css:<style>・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyPast.vue:<style>・src/views/simulator/phone/use-tap-fracture.ts:(頭)・src/views/simulator/tree/TreeEleAnyPick.vue:<template> ほか 1 |
 | U-54 | 印 | src/styles/forge-tabs.css:<style>・src/utils/reuse-template.ts:(頭)・src/views/daily/look.css:<style>・src/views/simulator/tree/SimTreePage.vue:mapOn・src/views/simulator/tree/SimTreePage.vue:<template> |
 | U-54b | 口 | — |
 | U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:panel |
@@ -144,7 +144,7 @@
 | U-83 | 印 | src/views/simulator/recipe-share.ts:DEV_NAME |
 | U-84 | 印 | src/views/craft-stage/StageBasePicker.vue:<template> |
 | U-85 | 口 | — |
-| U-86 | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/simulator/tree/sim-forge.css:<style>・src/views/simulator/tree/sim-forge.ts:(頭) ほか 1 |
+| U-86 | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/daily/daily-forge.css:<style>・src/views/simulator/tree/sim-forge.css:<style> ほか 2 |
 | U-86b | 印 | scripts/check-tree-forge-b.mjs:(頭)・src/styles/tree-forge-b.css:<style> |
 | U-87 | 口 | scripts/_visual-guard-tree-entry.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/visual-guard-emu.mjs:VIS・scripts/visual-guard-maint.mjs:(頭) ほか 10 |
 | U-88 | 口 | scripts/_pre-deploy-daily.ts:(頭)・scripts/_pre-deploy-design.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/pre-deploy-table.mjs:COMPARES ほか 1 |

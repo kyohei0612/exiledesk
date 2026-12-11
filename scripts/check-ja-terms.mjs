@@ -105,11 +105,7 @@ const TEXT_RULES = [
  */
 const PENDING = {
   // E-95「普通の MOD」→「一般 MOD」
-  "E-95 src/components/for-share/item/StageItemCard.vue": 1, // デザイン
-  "E-95 src/state/for-share/craft-stage-help-mods.ts": 2, // デザイン
-  "E-95 src/state/for-share/craft-stage-help.ts": 2, // デザイン
   "E-95 src/views/craft-stage/StageModList.vue": 1, // エミュ
-  "E-95 src/views/daily/daily-rows-table.ts": 2, // デイリー
   "E-95 src/services/tutorial/course-recipes.ts": 1, // チュートリアル
   "E-95 src/services/tutorial/quiz-tutorials.ts": 2, // チュートリアル
   "E-95 src/services/tutorial/topic-courses.ts": 1, // チュートリアル
@@ -120,13 +116,9 @@ const PENDING = {
   "T-08 src/services/tutorial/craft-courses.ts": 1, // チュートリアル
   "T-08 src/services/tutorial/quiz-tutorials.ts": 10, // チュートリアル
   "T-08 src/services/tutorial/topic-courses.ts": 4, // チュートリアル
-  "T-08 src/state/for-share/craft-stage-help.ts": 2, // デザイン
   "T-08 src/views/craft-stage/RevealPanel.vue": 1, // エミュ
   "T-08 src/views/craft-stage/StageRoutesPage.vue": 1, // エミュ
   // U-62 tr の日本語の「木」→「ツリー」
-  "U-62 src/views/daily/DailyBandTip.vue": 1, // デイリー
-  "U-62 src/views/daily/DailyPlayBar.vue": 1, // デイリー
-  "U-62 src/views/daily/DailySubmitAsk.vue": 1, // デイリー
   "U-62 src/views/simulator/tree/TreeEleAnyPick.vue": 1, // シミュ
   "U-62 src/views/simulator/tree/TreeGoalPage.vue": 1, // シミュ
   "U-62 src/views/simulator/tree/TreeHandFind.vue": 2, // シミュ

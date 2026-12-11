@@ -40,7 +40,7 @@ const style = computed(() => ({ left: `${pos.value.left}px`, top: `${pos.value.t
       <template v-else>
         <p class="text-[12px] font-bold text-[var(--exile-color-accent-focus)]">{{ tr("1 個あたりの運の幅", "Luck range (cost per item)") }}</p>
         <p class="daily-band-range">{{ tr(`${band[0]}〜${band[1]} 神`, `${band[0]}–${band[1]} div`) }}</p>
-        <p class="opacity-80">{{ tr("この木の本当の 1 個あたりは、たいていこの中。別の運で回せば、この幅くらいずれる。幅が重なっても同じ強さとは限らない。", "This tree's true cost per item is most likely in this range. With different luck, a run could land anywhere around here. Overlapping ranges don't mean equal strength.") }}</p>
+        <p class="opacity-80">{{ tr("このツリーの本当の 1 個あたりは、たいていこの中。別の運で回せば、この幅くらいずれる。幅が重なっても同じ強さとは限らない。", "This tree's true cost per item is most likely in this range. With different luck, a run could land anywhere around here. Overlapping ranges don't mean equal strength.") }}</p>
       </template>
     </div>
   </Teleport>

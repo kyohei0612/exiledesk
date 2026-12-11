@@ -7,6 +7,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import "./daily-skin.css";
 import "./look.css";
+import "./daily-forge.css";
 import { tr } from "../../i18n/lang";
 import { dailyPage } from "../../state/web-page";
 import { jaTypeName } from "../../i18n/item-names-ja";
@@ -15,7 +16,7 @@ import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { pageZoom } from "../../utils/zoom";
 import { isPhoneWidth } from "../../utils/use-phone";
 import { squaredDay } from "./daily-score";
-import { daily, dayNoOf, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, tryOfCourse, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
+import { daily, dayNoOf, HARD_MIN, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, tryOfCourse, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
 import { myBox } from "./daily-box-api";
 import { CLOSE_OF } from "./daily-time";
 import { flag, type Flag } from "../../web/release-flags";
@@ -146,7 +147,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
     <template v-else>
       <ModeTabs class="mb-3" :active="null" @pick="closeDailyPage" />
       <!-- 遊び方の 1 行 (D-10c)。告知なしで来た人にも何の所か分かるように、一覧の頭だけ -->
-      <p v-if="view === 'list' && daily.remote" data-daily-how class="daily-how">{{ twoOn() ? tr("毎日 16:00 に替わるお題を、シミュレーターのツリーに組む (ハード 75 分・初心者は時間無制限)。スコア (費用 ÷ 完成率" + pw + ") が小さいほど上位", "A new challenge every day at 16:00 JST: build its tree in the Simulator (Hard 75 min, Beginner no time limit). The lower the score (cost ÷ finish rate" + pw + "), the higher you rank") : tr("毎日 16:00 に替わるお題を、1 時間でシミュレーターのツリーに組む。スコア (費用 ÷ 完成率" + pw + ") が小さいほど上位", "A new challenge every day at 16:00 JST: build its tree in the Simulator within an hour. The lower the score (cost ÷ finish rate" + pw + "), the higher you rank") }}</p>
+      <p v-if="view === 'list' && daily.remote" data-daily-how class="daily-how">{{ twoOn() ? tr(`毎日 16:00 に替わるお題を、シミュレーターのツリーに組む (ハード ${HARD_MIN} 分・初心者は時間無制限)。スコア (費用 ÷ 完成率${pw}) が小さいほど上位`, `A new challenge every day at 16:00 JST: build its tree in the Simulator (Hard ${HARD_MIN} min, Beginner no time limit). The lower the score (cost ÷ finish rate${pw}), the higher you rank`) : tr("毎日 16:00 に替わるお題を、1 時間でシミュレーターのツリーに組む。スコア (費用 ÷ 完成率" + pw + ") が小さいほど上位", "A new challenge every day at 16:00 JST: build its tree in the Simulator within an hour. The lower the score (cost ÷ finish rate" + pw + "), the higher you rank") }}</p>
       <DailyPost v-if="post" :in-emu="q === 'post-emu'" />
       <template v-else-if="skins">
         <p class="daily-clock">{{ tr(`今の皮: ${skin.ja}。押すと替わる。`, `Current skin: ${skin.en}. Click to switch.`) }} <button type="button" class="underline inline-block py-1 -my-1" data-daily-skin-auto @click="picked = null">{{ tr("日替わりに戻す", "Back to daily rotation") }}</button></p>

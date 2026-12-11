@@ -161,7 +161,7 @@
 | D-70 | 印 | src/utils/view-only.ts:(頭)・src/views/daily/DailyHero.vue:narrow・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPlay.vue:phone・src/views/daily/daily-play.css:<style> ほか 1 |
 | D-70c | 印 | src/components/for-share/PcPlayButton.vue:(頭)・src/utils/phone-pc-view.ts:(頭)・src/views/daily/DailyHero.vue:narrow・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPlay.vue:<template> ほか 2 |
 | D-90 | 印 | src/views/daily/DailyPage.vue:<template>・src/views/daily/DailyPlay.vue:<template> |
-| D-60 | 印 | server/web/daily-card.js:(頭)・server/web/daily-card.js:dye・src/state/site-skin.ts:(頭)・src/views/daily/DailyPage.vue:<template>・src/views/daily/daily-skin.css:<style> ほか 1 |
+| D-60 | 印 | server/web/daily-card.js:(頭)・server/web/daily-card.js:dye・src/state/site-skin.ts:(頭)・src/views/daily/DailyPage.vue:<template>・src/views/daily/daily-forge.css:<style> ほか 2 |
 | D-60a | 印 | src/views/daily/DailyPage.vue:SKIN_KEY・src/views/daily/DailySkins.vue:<template>・src/views/daily/skin/skin.ts:skinContrast |
 | D-60b | 印 | src/views/daily/DailyFracPick.vue:<template>・src/views/daily/DailyPlay.vue:fuse・src/views/daily/daily-skin.css:<style> |
 | D-60c | 印 | src/views/daily/skin/skin.ts:(頭) |

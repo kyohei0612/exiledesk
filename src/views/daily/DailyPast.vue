@@ -58,6 +58,7 @@ const rateOf = (r: PastRow): string => (r.tried ? `${Math.round((r.solved / r.tr
 </template>
 
 <style scoped>
+@reference "../../style.css";
 .daily-past-filter { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: 14px; color: var(--skin-dim); }
 .daily-past-list { display: flex; flex-direction: column; gap: 2px; }
 .daily-past-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--skin-line); }
@@ -71,10 +72,8 @@ const rateOf = (r: PastRow): string => (r.tried ? `${Math.round((r.solved / r.tr
 .daily-past-aims { font-size: 13px; color: var(--skin-text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .daily-past-nums { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 13px; color: var(--skin-dim); white-space: nowrap; }
 .daily-past-top { color: var(--skin-title); }
-/* スマホ (U-53b): 数の欄を下の段へ */
-@media (max-width: 640px) {
-  .daily-past-row { flex-wrap: wrap; gap: 8px; }
-  .daily-past-nums { flex-direction: row; flex-wrap: wrap; width: 100%; justify-content: flex-start; gap: 4px 12px; padding-left: 60px; white-space: normal; }
-  .daily-past-nums > span { white-space: nowrap; }
-}
+/* スマホの形 (1280 未満 = max-md、U-53b・U-53g ③): 数の欄を下の段へ。幅の境は style.css の 1 か所から引く (U-53) */
+.daily-past-row { @variant max-md { flex-wrap: wrap; gap: 8px; } }
+.daily-past-nums { @variant max-md { flex-direction: row; flex-wrap: wrap; width: 100%; justify-content: flex-start; gap: 4px 12px; padding-left: 60px; white-space: normal; } }
+.daily-past-nums > span { @variant max-md { white-space: nowrap; } }
 </style>

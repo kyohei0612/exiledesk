@@ -89,7 +89,7 @@ function close(): void {
         <small>{{ noteLen }} / {{ SUBMIT_NOTE_MAX }}</small>
       </label>
       <p v-if="badNote" data-daily-submit-note-bad class="text-[var(--exile-color-signal-down)]">{{ tr("ひとことに使えない言葉か URL が入っている。書き直すか、消して提出してください。", "Your note has a word or URL that isn't allowed. Change it or clear it to submit.") }}</p>
-      <p v-if="large" data-daily-submit-large class="text-[var(--exile-color-signal-down)]">{{ tr(`木が大きすぎて送れません (${large.kb} KB / 上限 ${maxText(large.maxKb)})。`, `This tree is too big to send (${large.kb} KB / limit ${maxText(large.maxKb, " ")}).`) }}</p>
+      <p v-if="large" data-daily-submit-large class="text-[var(--exile-color-signal-down)]">{{ tr(`ツリーが大きすぎて送れません (${large.kb} KB / 上限 ${maxText(large.maxKb)})。`, `This tree is too big to send (${large.kb} KB / limit ${maxText(large.maxKb, " ")}).`) }}</p>
       <p v-if="failed" class="text-[var(--exile-color-signal-down)]">{{ tr("提出が届かなかった (つながらない・時間切れ・もう出した)。", "The submission didn't go through (connection, time is up, or already submitted).") }}</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="g-btn" data-daily-submit-cancel :disabled="step === 'sending'" @click="close">{{ tr("やめる", "Cancel") }}</button>
