@@ -95,6 +95,9 @@ export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
   return ts.filter((t) => !ts.some((u) => u !== t && straightUp(doc, t, u))).sort((x, y) => rank(x) - rank(y) || cmp(x, y));
 }
 
+/** 自動の ↩ を付けてよい箱か (end F2): 種類は表 OUT_END の backFrom (スタート・分かれ目の先は付けない)、打てない・低ティアの枝 (S-33e2) は人が手を置く未設定の箱。手・決め・分かれ目・人が外した箱も付けない。組み直しの linkLeftovers もこれを呼ぶ */
+export const autoBackFrom = (c: TreeBox): boolean => !c.noAutoBack && !c.hand && !c.done && !c.split && OUT_END[c.out].backFrom && !netBox(c);
+
 /**
  * 自動のつなぎ (S-50): 新しくできた結果の箱 (当たりも、手も戻りも無い・人が × で外していない) は、中身が同じ手のある箱 (スタートも) があれば
  * 先に作った箱 (浅い段から) へ自動の ↩。自分と自分の下は除く (当たりは打つ前の箱と中身が違うので再挑戦にはならない)。手の無い当たりの箱どうしは sameHitsByContent
@@ -102,7 +105,7 @@ export function autoTargets(doc: TreeDoc, id: string, j: Judge): string[] {
 export function linkByContent(doc: TreeDoc, ids: readonly string[], j: Judge): void {
   for (const id of ids) {
     const c = doc.boxes[id];
-    if (!c || c.noAutoBack || c.hand || c.done || c.split || !OUT_END[c.out].backFrom || netBox(c)) continue; // 付けてよい種類は表 OUT_END (end F2)。「打てない」の枝 (S-33e2) は人が手を置く未設定の箱
+    if (!c || !autoBackFrom(c)) continue;
     // 外れの道も同じ枠なら自動でつなぐ (11-06 オーナー「同じ枠があったらその枠に打つカレンシーって決まってる」。前は人が手を決めた時の同じ枠探しだけ = end D1)
     // 人が付けた戻り・setHand の既定の戻り (外れが消えた → 外れの前の箱、自動の印つき) は pruneByContent が見直す
     if (c.back && c.back !== MATCH_BACK) continue;

@@ -2,7 +2,7 @@
  * tut-route.ts — シミュのチュートリアル「不在のアミュレット (フラクチャー済み) から作る」の道 (2026-10-26 夜オーナー「案内に従ってやってもらって完成まで導く」)。
  * 道はオーナーが 1451 で組んだ木 (11-08 夜オーナー「これだな。キャスピは冒涜で付ける形でMOD一覧からやり直しで」「おけ　それで進めて」)。設計図 tutorial.md T-21 (PC、本番は 17 段):
  *   1〜4 完成形の MOD 一覧から 4 つを「付ける」(✦ スペル +3 = フラクチャー・スピリット = ふつう・キャスト = 冒涜・ルーンの合金 = ふつう)
- *   5 品質は狙わない → 決めた   6 始め方 (フラクチャー済みから)
+ *   5 完成形を確かめて決めた   6 始め方 (フラクチャー済みから)
  *   7 スタート: 高貴 (狙い無し) → p (打った後 プレ) / q (打った後 サフィ)
  *   8 p・9 q: カオス ☑ スピリット → sp (スピリット、q の当たりは sp に統合) / 外れは自動の ↩
  *     兄弟枠 (S-190d) で p に置くと q にも同じカオスが入るので 9 は並びに無い (17 段)
@@ -39,7 +39,7 @@ export const DEX_KEY = "essence:perfect:Amulets/PerfectEssence_PercentageDexteri
 /** 右手のネクロマンシー・アビスの反響のお告げ (名前はエンジンのお告げの層、E-27) */
 export const DEX_NECRO = omenFor("desecrate", "suffix")!, ECHO_OMEN = OMEN_KEY.echoes;
 
-/** チュートリアルの木の始め: ベースだけ。完成形の MOD・品質の決め・始め方は空 (手順 1〜6 で人が決める) */
+/** チュートリアルの木の始め: ベースだけ。完成形の MOD・始め方は空 (手順 1〜6 で人が決める) */
 export function tutorialDoc(): TreeDoc {
   return { ...newTree(TUT_BASE, TUT_ILVL), baseChosen: true };
 }
@@ -82,10 +82,10 @@ type Why = (n: TutNames) => [string, string];
  */
 export const DRAFT_WHY: Record<string, Why> = {
   "pick-spell": (n) => [`完成形の MOD を一覧から 1 つずつ選ぶ。${n.mod(SPELL)}はフラクチャー済みのベースを買う前提なので、付け方は「フラクチャー」(✦)`, `Pick the final mods from the list one at a time. ${n.mod(SPELL)} comes on a fractured base, so add it as "Fracture" (✦)`],
-  "pick-spirit": (n) => [`${n.mod(SPIRIT)}はカオスで狙う普通の MOD なので「ふつう」`, `${n.mod(SPIRIT)} is a normal mod you aim for with Chaos, so "Normal"`],
+  "pick-spirit": (n) => [`${n.mod(SPIRIT)}はカオスで狙う一般 MOD なので「ふつう」`, `${n.mod(SPIRIT)} is a normal mod you aim for with Chaos, so "Normal"`],
   "pick-cast": (n) => [`${n.mod(CAST)}は骨 (冒涜) で発現させて付けるので「冒涜」。冒涜は付け方の覚えで、当たりの数え方は変わらない`, `${n.mod(CAST)} is added by revealing a Bone (desecrate), so "Desecrate". It's only a note of how; hits count the same`],
   "pick-ward": (n) => [`${n.mod(WARD)}は合金で最後に付ける。エッセンス・合金の MOD は「ふつう」で付ける`, `${n.mod(WARD)} comes last from the alloy. Essence and alloy mods are added as "Normal"`],
-  goal: () => ["アミュレットの品質はカタリストの品質。今回は狙わないので「品質は狙わない」にして決める", "Amulet quality is catalyst quality. We don't aim for it here, so pick \"No quality\" and confirm"],
+  goal: () => ["完成形の 4 つを確かめて「決めた」を押す (品質の欄は無い)", "Check the 4 final mods and press \"Done\" (there is no quality field)"],
   start: () => ["✦ が 1 つなので「フラクチャー済みから」始められる。スタートは ✦ の MOD だけのレアになる", "With one ✦ you can start from a fractured item. The start is a rare with only the ✦ mod"],
   "start-exalt": () => ["✦ だけのレアにはカオスが打てない (消せる MOD が要る) ので、先に狙い無しで 1 つ足す。付いた側ごとに「打った後」の箱が 2 つできる", "Chaos can't hit a rare with only the ✦ mod (it needs a mod to remove), so add one with no target first. You get one \"after\" box per side"],
   "p-chaos": (n) => {

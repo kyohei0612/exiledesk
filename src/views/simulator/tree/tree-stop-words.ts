@@ -48,12 +48,12 @@ export function stopWords(doc: TreeDoc, at: string, w: Why | undefined): StopWor
   if (w?.diff?.length && to) {
     const what = w.diff.map(plainDiff).join(tr("・", ", ")), dest = tr(`${stepOf(doc, to)} 段目「${outWord(doc, to)}」`, `step ${stepOf(doc, to)} "${outWord(doc, to)}"`);
     return { step, hand, bug, head: tr(" の後、行く箱が無く止まる", ": runs stop with no box to go to"),
-      cause: tr(`打った後の品が ${what} の形になる人がいる。行き先の ${dest}の箱はこの形ではなく、同じ形の箱も木に無い`, `Some runs end up with ${what}. The next box at ${dest} has a different shape, and no box in the tree matches`),
-      fix: tr("木の作り方では直せないサイトの不具合。「不具合を送る」で送ってください", "A site bug you can't fix by editing the tree. Use \"Send bug\"") };
+      cause: tr(`打った後の品が ${what} の形になる人がいる。行き先の ${dest}の箱はこの形ではなく、同じ形の箱もツリーに無い`, `Some runs end up with ${what}. The next box at ${dest} has a different shape, and no box in the tree matches`),
+      fix: tr("ツリーの作り方では直せないサイトの不具合。「不具合を送る」で送ってください", "A site bug you can't fix by editing the tree. Use \"Send bug\"") };
   }
   const short = w?.short ?? w?.reason ?? "";
   return { step, hand, bug, head: tr(" の後で止まる", ": runs stop after this"), cause: short,
-    fix: bug ? tr("木の作り方では直せないサイトの不具合。「不具合を送る」で送ってください", "A site bug you can't fix by editing the tree. Use \"Send bug\"") : w?.open ? tr("この箱の次の手か ↩ を決めると先へ進む", "Set the next craft or a ↩ for this box to continue") : tr("この手を替えると先へ進む", "Change this craft to continue") };
+    fix: bug ? tr("ツリーの作り方では直せないサイトの不具合。「不具合を送る」で送ってください", "A site bug you can't fix by editing the tree. Use \"Send bug\"") : w?.open ? tr("この箱の次の手か ↩ を決めると先へ進む", "Set the next craft or a ↩ for this box to continue") : tr("この手を替えると先へ進む", "Change this craft to continue") };
 }
 /** 要望の窓へ入れる文 (何が起きたか・どこで・木の URL は要望に付く) */
 export function stopReport(doc: TreeDoc, at: string, w: Why | undefined, n: number, all: number): string {

@@ -22,7 +22,7 @@
 | B1 | ○ | src/views/simulator/recipe-share.ts:treeShortUrl | — |
 | B2 | ○ | — | src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行)・src/state/simulator/tree-recipe-z.ts:(頭) (S-101b ほか 4 行)・src/state/simulator/tree-room.ts:(頭) (S-101b ほか 4 行) ほか 16 |
 | B3 | ○ | — | scripts/_tree-nosave-probe.test.ts:(頭) (S-100c ほか 5 行)・scripts/_tree-nosave-probe.test.ts:open (S-100c ほか 5 行)・src/components/for-share/TurnSideways.vue:treeBase (S-101b ほか 4 行)・src/components/for-share/TurnSideways.vue:RoomModal (S-101b ほか 4 行) ほか 26 |
-| B4 | ○ | src/views/simulator/StageRecipesPage.vue:copyUrl・src/views/simulator/recipe-share.ts:LONG_URL_OK・src/views/simulator/recipe-share.ts:copyRecipeUrl・src/views/simulator/recipe-share.ts:longUrlTooLong・src/views/simulator/recipe-share.ts:LONG_COPIED・src/views/simulator/tree/TreeRecipeBar.vue:copyUrl ほか 1 | — |
+| B4 | ○ | src/views/simulator/StageRecipesPage.vue:copyUrl・src/views/simulator/recipe-share.ts:LONG_URL_OK・src/views/simulator/recipe-share.ts:copyRecipeUrl・src/views/simulator/recipe-share.ts:longUrlTooLong・src/views/simulator/recipe-share.ts:LONG_SAY_MS・src/views/simulator/tree/TreeRecipeBar.vue:copyUrl ほか 1 | — |
 | B5 | ○ | src/views/simulator/recipe-card.ts:(頭) | — |
 | B6 | ○ | src/views/simulator/recipe-share.ts:ok | — |
 | B7 | ○ | — | src/views/simulator/recipe-share.ts:SHORT_HOST (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:treeShortUrl (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:newerHands (S-103b ほか 1 行)・src/views/simulator/recipe-share.ts:sharedNewer (S-103b ほか 1 行) ほか 1 |

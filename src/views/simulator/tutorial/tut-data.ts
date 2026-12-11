@@ -29,7 +29,7 @@ export type TutStepDef = { unless?: Flag } & (
   | { id: string; kind: "pick"; mod: string; tier: number; way: "normal" | "fracture" | "desecrated" }
   /** done = 箱の「完成にする」、fail = 光った箱の「失敗」(S-53) */
   | { id: string; kind: "done" | "fail"; box: Role }
-  /** goal = 完成形の設定 (品質の決めと「決めた」)、start = 始め方の窓、unset = 帯「! 未設定 ▸ 次へ」、test = 最終チェックの ✓、run = 100 人 → 結果 → 終わる */
+  /** goal = 完成形の設定 (「決めた」。品質の欄は無い)、start = 始め方の窓、unset = 帯「! 未設定 ▸ 次へ」、test = 最終チェックの ✓、run = 100 人 → 結果 → 終わる */
   | { id: string; kind: "goal" | "start" | "unset" | "test" | "run" | "end" | "note" });
 export type TutData = { v: 1; course: string; steps: TutStepDef[]; texts: Record<string, TutText>; targets: Record<string, string> };
 

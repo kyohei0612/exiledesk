@@ -372,7 +372,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
           <summary class="cursor-pointer text-[12px] opacity-70">{{ tr("狙い・フラクチャーの使い方", "How targets and fracture work") }}</summary>
           <ul data-tree-goal-help class="flex list-disc flex-col gap-0.5 pl-4 text-[12px] opacity-70">
             <li data-tree-goal-attach-help>{{ tr("付ける: 付け方 (ふつう・フラクチャー・冒涜) を選ぶ。その付け方で出ない物は灰色で、押すと訳。冒涜は付け方の覚えだけ (何個でも)。エッセンスの MOD は「ふつう」で付ける", "Add: pick how it is added (Normal / Fracture / Desecrate). Greyed ways can't give that mod; click for why. Desecrate is only a note (any number). Essence mods use Normal") }}</li>
-            <li data-tree-goal-flux-help>{{ tr("フラックス: 耐性のティアの「付ける」の中の「◇ フラックス」から選ぶ。選ぶとそのティアを狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ。木の中でいつ打ってもよく、品がその形に合えば完成)", "Flux: under Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux; use it anywhere in the tree, finished once the item matches)") }}</li>
+            <li data-tree-goal-flux-help>{{ tr("フラックス: 耐性のティアの「付ける」の中の「◇ フラックス」から選ぶ。選ぶとそのティアを狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ。ツリーの中でいつ打ってもよく、品がその形に合えば完成)", "Flux: under Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux; use it anywhere in the tree, finished once the item matches)") }}</li>
             <li v-for="(line, k) in HELP" :key="k" :class="line[2] ? 'vo:hidden' : ''">{{ tr(line[0], line[1]) }}</li>
           </ul>
         </details>

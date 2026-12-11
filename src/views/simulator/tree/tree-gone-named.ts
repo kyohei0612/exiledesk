@@ -97,12 +97,12 @@ export function goneNamedTags(d: PatchData, doc: TreeDoc, boxId: string, it: Sta
   const out = new Map(tags), mods = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !m.unrevealed), used = new Set<StageMod>();
   for (const { x, px, scene } of carried) {
     const here = scene === "afterUncheck" ? mods.find((m) => sameAimMod(d, { modId: x.modId, tier: 99 }, { modId: m.modId, tier: 99 })) : undefined;
-    // 札は表 (S-33n9) の列「☑ を外した手の次の箱」(印なしのネームド = 名前 + 「消えてもいい」)。☑ を外した MOD は候補 = ネームドなので名前で出る
-    if (here) { used.add(here); const ht = missTag(d, doc, here, "", { it, at: boxId, scene: "afterUncheck", nameTitle: tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${namedText(d, doc, here, it)}`, `Unchecked in the keep list (may go; counts as a miss): ${namedText(d, doc, here, it)}`) }); if (ht) out.set(here.modId, ht); continue; }
+    // 札は表 (S-33n9) の列「☑ を外した手の次の箱」(名前 + 「消えてもいい」)。印ありにも付ける札だけで、数えは印ありのまま (box B10) なので題に「数えは外れ MOD」と書かない。☑ を外した MOD は候補 = ネームドなので名前で出る
+    if (here) { used.add(here); const ht = missTag(d, doc, here, "", { it, at: boxId, scene: "afterUncheck", nameTitle: tr(`残したい MOD の ☑ を外した MOD (消えてもいい): ${namedText(d, doc, here, it)}`, `Unchecked in the keep list (may go): ${namedText(d, doc, here, it)}`) }); if (ht) out.set(here.modId, ht); continue; }
     // 見本では消えている: 同じ側の乱数の外れの行 1 つを ☑ を外した MOD の名前で (段もその MOD の段)
     const r = mods.find((m) => m.side === x.side && !used.has(m) && plainMiss(out.get(m.modId)));
     // 名前は親の見本で引く (「いずれか」の元素耐性は「いずれかの元素耐性 (幅)」、元素と値を出さない = namedText)
-    const mt = namedText(d, doc, x, px), g = tagOfCell(d, doc, x, "unmarked", scene, "", { it: px, nameTitle: scene === "afterUncheck" ? tr(`残したい MOD の ☑ を外した MOD (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked in the keep list (may go; counts as a miss): ${mt}`)
+    const mt = namedText(d, doc, x, px), g = tagOfCell(d, doc, x, "unmarked", scene, "", { it: px, nameTitle: scene === "afterUncheck" ? tr(`残したい MOD の ☑ を外した MOD (消えてもいい): ${mt}`, `Unchecked in the keep list (may go): ${mt}`)
       : tr(`↩・まとめで来た人が持つ ☑ の無いネームド (消えてもいい。数えは外れ MOD): ${mt}`, `Unchecked named mod carried in by a return / merge (may go; counts as a miss): ${mt}`) });
     if (!r || !g?.replace) continue;
     used.add(r);

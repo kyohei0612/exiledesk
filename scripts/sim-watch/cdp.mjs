@@ -3,19 +3,33 @@
  * 外のパッケージは使わない (Node 22+ の fetch・WebSocket と Chrome の DevTools の口だけ)。
  */
 import { spawn, execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** profile を消す。Chrome を止めた直後はファイルを掴んだままの事があるので、待って何度か試す (前は 1 回で諦め、Temp に sim-watch-* が 6,000 余り残った。12-11) */
+const rmProf = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); return true; } catch { return false; } };
+/** 前の回の消し残し (1 時間より前に作った sim-watch-*) を消す。動いている Chrome が掴んでいる物は消えないので残る */
+export function sweepProfiles(maxAgeMs = 3_600_000) {
+  let n = 0;
+  for (const name of readdirSync(tmpdir())) {
+    if (!name.startsWith("sim-watch-")) continue;
+    const dir = join(tmpdir(), name);
+    try { if (Date.now() - statSync(dir).mtimeMs < maxAgeMs) continue; } catch { continue; }
+    try { rmSync(dir, { recursive: true, force: true }); n++; } catch { /* 使っている */ }
+  }
+  return n;
+}
 
 export async function openChrome(port = 9371) {
+  sweepProfiles();
   const prof = mkdtempSync(join(tmpdir(), "sim-watch-"));
   const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "--no-first-run", "--hide-scrollbars", "--mute-audio", "about:blank"], { stdio: "ignore", windowsHide: true });
   const close = () => {
     try { execFileSync("taskkill", ["/PID", String(chrome.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }); } catch { try { chrome.kill("SIGKILL"); } catch { /* もう無い */ } }
-    try { rmSync(prof, { recursive: true, force: true }); } catch { /* 後で消える */ }
+    rmProf(prof); // 消えなければ次に立てる時の sweepProfiles が消す
   };
   let list;
   for (let i = 0; i < 80 && !list; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(250); } }

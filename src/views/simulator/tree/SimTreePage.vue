@@ -156,10 +156,8 @@ onMounted(() => { window.addEventListener("resize", onResizeH); onResizeH(); con
 onBeforeUnmount(() => { window.removeEventListener("resize", onResizeH); headRo?.disconnect(); });
 /** 手 (見るだけ): どこを引いても画面が動き、箱は押せない (ComfyUI の手、見本の 6) */
 const hand = ref(false);
-/** 白紙に戻す = 2 回押し (本番の「白に戻す」と同じ use-armed、3 秒で戻る)。枠の外・Esc でも戻す (オーナー 10-22「白紙に戻すもあれやな、2 回だな」) */
+/** 白紙に戻す = 2 回押し (本番の「白に戻す」と同じ use-armed。戻すのはボタンの外の押下・Esc で、外の押下は下の物にも届く。use-armed が受け持つので使う側は足さない = U-23。オーナー 10-22「白紙に戻すもあれやな、2 回だな」) */
 const clearArm = useArmed();
-const clearBtn = ref<HTMLElement | null>(null);
-useDismiss(() => clearArm.is(), [clearBtn], clearArm.clear);
 // 白紙に戻した後は開いた時と同じ寄せ (75%・スタートを横の真ん中の一番上) へカメラも戻す (10-26 夜オーナー「ツリーのどこにあるか分からんからな」)
 function onClear(): void { const go = (): void => { simOp("clear"); t.reset(); setCurrentTreeRecipe(null); void nextTick(() => v.openView()); }; if (clearArm.arm()) go(); } // 2 回押し (1 つ戻すで戻せるので保存は聞かない、start B7)
 /** 戻り先へ寄る (編集のポップアップの札を押した時) */
@@ -391,7 +389,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
         <Teleport defer to="[data-tree-bar-tools-at]">
         <span data-tree-bar-tools class="flex shrink-0 items-center gap-1.5 text-[12px] [&_button]:!h-[26px] [&_button]:!min-h-[26px] [&_button]:!py-0.5 [&_button]:!text-[12px] [&_[data-tree-top-tools]]:!p-0"><!-- 背は 2 行目と同じ 26px -->
           <TreeTabs v-if="!simForgeHere && (!t.needBase.value || t.tabDocs.value.length > 1)" add-only @switched="onSwitched" /><TreeTabs mod-only />
-          <span ref="clearBtn" class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
+          <span class="shrink-0"><TreeTopTools :lines-all="cur?.linesAll.value ?? false" :memo-open="memoOpen" :full="full" :note="!!doc.note" :armed="clearArm.is()" @lines="setLines(!cur?.linesAll.value)" @memo="memoOpen = !memoOpen" @full="toggleFull" @clear="onClear" /></span>
         </span></Teleport>
         <!-- (S-94k3) 回している間・押した後に出る物は 1 行目の割合の札のすぐ右から左詰め (右端に寄せない = 「回している n/100」と同じ所、最終チェック5 #1)。合格の札の置き場 data-tree-bar-pass は TreeRunBar より先に描く (Teleport で移すと TreeRunBar が置き場を見つけられず更新が止まった) -->
         <span v-if="!t.needBase.value" data-tree-bar-right class="flex min-w-0 flex-[1_1_0%] items-center justify-start gap-1.5 text-[12px] [&_button]:!h-[24px] [&_button]:!min-h-[24px] [&_button]:!py-0 [&_button]:!text-[12px]"><span data-tree-bar-pass class="flex shrink-0 items-center gap-1.5 empty:hidden" /><TreeRunSum fit hold class="min-w-0" v-model:report="t.reportOpen.value" :stopped="tr100.stopped.value" :result="tr100.result.value" :running="tr100.running.value" :stuck="tr100.stuckBoxes.value" :halted="tr100.halted.value" :test="tr100.test.value" @go="goIssue" @stop="tr100.stop" /></span>

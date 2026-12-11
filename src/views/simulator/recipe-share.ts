@@ -105,7 +105,8 @@ export async function copyRecipeUrl(r: { name: string; tree: TreeDoc }): Promise
 function shortUrl(u: string): boolean { return u.startsWith(`${SHORT_HOST}/r/`) || (import.meta.env.DEV && u.startsWith(`${location.origin}/r/`)); }
 /** 短い URL を作れず、長い URL が Discord などに貼れない長さ (recipe B4。小さい木で回線が悪かっただけの時は今どおり黙って長い URL) */
 export function longUrlTooLong(u: string): boolean { return !shortUrl(u) && u.length > LONG_URL_OK; }
-/** recipe B4 の 1 行 (コピー・X) */
+/** recipe B4 の 1 行 (コピー・X)。出す長さ LONG_SAY_MS = 8 秒 (木の帯・レシピの一覧のページで同じ) */
+export const LONG_SAY_MS = 8_000;
 export const LONG_COPIED = (): string => tr("短い URL を作れなかったので、長い URL をコピーしました (Discord などには貼れない事があります)", "Couldn't make a short URL, so the long URL was copied (it may not paste into Discord and similar apps)");
 export const LONG_NO_X = (): string => tr("短い URL を作れなかったので、X に出せませんでした", "Couldn't make a short URL, so this can't be posted to X");
 

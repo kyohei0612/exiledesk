@@ -17,7 +17,7 @@ import { useSimTabFresh } from "./tree/use-sim-tab-fresh";
 import { currentTreeRecipe, currentTreeRecipeId, duplicateTreeRecipe, exportTreeRecipes, importTreeRecipes, overwriteTreeRecipe, removeTreeRecipe, renameTreeRecipe, restoreTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe, touchedAtTree, treeRecipes, type TreeRecipe } from "../../state/simulator/tree-recipes";
 import { askLeave, openTreePage, setLeaveGuard } from "../../web/page";
 import { treePage } from "../../state/web-page";
-import { LONG_COPIED, copyRecipeUrl, fmtDate, seedDevRecipes, useRecipeUrl } from "./recipe-share";
+import { LONG_COPIED, LONG_SAY_MS, copyRecipeUrl, fmtDate, seedDevRecipes, useRecipeUrl } from "./recipe-share";
 import { noteOpenFrom, useTree } from "./tree/use-tree";
 import { recipeSummary } from "./tree/recipe-summary";
 import { useArmed, ARMED_CLASS } from "../../utils/use-armed";
@@ -60,7 +60,7 @@ const shown = computed(() => {
 
 const note = ref<{ text: string; undo?: () => void } | null>(null);
 let noteT = 0;
-function say(text: string, undo?: () => void): void { note.value = { text, undo }; clearTimeout(noteT); noteT = window.setTimeout(() => { note.value = null; }, undo ? 10_000 : 3_000); }
+function say(text: string, undo?: () => void, ms = undo ? 10_000 : 3_000): void { note.value = { text, undo }; clearTimeout(noteT); noteT = window.setTimeout(() => { note.value = null; }, ms); }
 const arm = useArmed();
 
 /** レシピを開く。今の木が作りかけなら 3 択 (保存して進む = 今の木を保存してから開く、10-26 オーナー) */
@@ -111,7 +111,7 @@ async function copyUrl(r: TreeRecipe): Promise<void> {
   track("tree-recipe:url");
   // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (recipe B4)
   if (!ok) say(tr("コピーできませんでした", "Couldn't copy"));
-  else if (tooLong) say(LONG_COPIED());
+  else if (tooLong) say(LONG_COPIED(), undefined, LONG_SAY_MS);
 }
 
 // URL を貼って開く

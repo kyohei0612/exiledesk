@@ -48,7 +48,7 @@ export function handMatches(d: TreeDoc, id: string, st: HandStep): boolean {
 }
 /** 完成形の MOD がその手順の付け方で入っている */
 const pickOk = (d: TreeDoc, st: Extract<TutStepDef, { kind: "pick" }>): boolean => goalMatches((d.memoAims ?? []).find((a) => a.modId === st.mod), { modId: st.mod, tier: st.tier, way: st.way });
-/** 完成形 = 4 つが付け方どおり、ほかは無し、品質は狙わない */
+/** 完成形 = 4 つが付け方どおり、ほかは無し (品質の欄は無い) */
 const goalOk = (d: TreeDoc): boolean => {
   const aims = d.memoAims ?? [];
   return aims.length === TUT_GOALS.length && TUT_GOALS.every((g) => goalMatches(aims.find((a) => a.modId === g.modId), g));

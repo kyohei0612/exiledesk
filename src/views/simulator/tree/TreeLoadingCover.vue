@@ -62,7 +62,7 @@ onBeforeUnmount(() => { off(); cover.drop(); });
     >
       <div class="g-panel flex items-center gap-3 px-6 py-4 text-[15px] tracking-[0.08em] text-[var(--exile-color-text-title)]">
         <span class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" aria-hidden="true" />
-        <span v-if="treeRenewing" data-tree-renewing class="flex flex-col gap-1">{{ tr("新しい版で組み直し中…", "Rebuilding with the current rules…") }}<span class="text-[12px] tracking-normal text-[var(--exile-color-text-secondary)]">{{ tr("前の版で保存した木を今の決まりで組み直しています。大きな木は 30 秒ほどかかります", "This tree was saved with older rules. Large trees take about 30 seconds") }}</span></span>
+        <span v-if="treeRenewing" data-tree-renewing class="flex flex-col gap-1">{{ tr("新しい版で組み直し中…", "Rebuilding with the current rules…") }}<span class="text-[12px] tracking-normal text-[var(--exile-color-text-secondary)]">{{ tr("前の版で保存したツリーを今の決まりで組み直しています。大きなツリーは 30 秒ほどかかります", "This tree was saved with older rules. Large trees take about 30 seconds") }}</span></span>
         <template v-else>{{ tr("レシピ読み込み中…", "Loading recipe…") }}</template>
       </div>
     </div>

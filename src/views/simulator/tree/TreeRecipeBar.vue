@@ -12,7 +12,7 @@ import Icon from "../../../components/ui/Icon.vue";
 import { canOverwrite, currentTreeRecipe, recipeWriteFailed, removeTreeRecipe, renameTreeRecipe, saveTreeRecipe, setCurrentTreeRecipe, touchedAtTree, treeRecipes, type TreeRecipe } from "../../../state/simulator/tree-recipes";
 import { feedbackPage } from "../../../state/web-page";
 import { askLeave, openRecipesPage } from "../../../web/page";
-import { LONG_COPIED, LONG_NO_X, longUrlTooLong, copyRecipeUrl, fmtDate, seedDevRecipes, closeNewer, sharedNewer, treeShortUrl, useRecipeUrl } from "../recipe-share";
+import { LONG_COPIED, LONG_NO_X, LONG_SAY_MS, longUrlTooLong, copyRecipeUrl, fmtDate, seedDevRecipes, closeNewer, sharedNewer, treeShortUrl, useRecipeUrl } from "../recipe-share";
 import { xIntentUrl } from "../../../services/craft-stage/share";
 import { noteOpenFrom, useTree } from "./use-tree";
 import { autoName, quickSave, unsaved } from "./tree-save";
@@ -160,7 +160,7 @@ async function copyUrl(): Promise<void> {
   pop.value = false; share.value = false;
   // 出来た事の知らせは出さない (11-07 オーナー「こういう通知いらない」)。できなかった時と、貼れない長さの長い URL になった時だけ (recipe B4)
   if (!ok) say(tr("コピーできませんでした", "Couldn't copy"));
-  else if (tooLong) say(LONG_COPIED(), 8_000);
+  else if (tooLong) say(LONG_COPIED(), LONG_SAY_MS);
 }
 /** レシピの行の × を押した行 (その行の中で「消しますか?」、別の画面へ行かない) */
 const askDel = ref<string | null>(null);
@@ -179,7 +179,7 @@ async function shareX(): Promise<void> {
   track("tree-recipe:x");
   share.value = false;
   // 短い URL を作れず長い URL が X に乗らない長さの時は X を開かず 1 行 (recipe B4)
-  if (longUrlTooLong(url)) { w?.close(); say(LONG_NO_X(), 8_000); return; }
+  if (longUrlTooLong(url)) { w?.close(); say(LONG_NO_X(), LONG_SAY_MS); return; }
   const to = xIntentUrl(url, tr(`ExileDesk のシミュレーターで組んだクラフトの道「${name}」\n#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`, `My craft route on ExileDesk Simulator: "${name}"\n#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`));
   if (w) w.location.href = to; else window.open(to, "_blank");
 }

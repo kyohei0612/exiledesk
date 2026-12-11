@@ -30,13 +30,16 @@ html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forg
   color: hsl(calc(var(--forge-a, 40) + 1.4) min(100%, calc(var(--forge-s, 1) * 46.8%)) 78%) !important; box-shadow: none !important; }
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(1) :is([data-tree-run-stop], [data-tree-run-skip], [data-tree-run-report-open])::before,
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(1) :is([data-tree-run-stop], [data-tree-run-skip], [data-tree-run-report-open])::after { content: none !important; }
-/* ② ボタンの組は 1 行で折らない。押せない訳は乗せた時だけ帯の下に浮かせる (組の幅を変えない) */
+/* ② ボタンの組は 1 行で折らない。押せない訳は乗せた時だけ帯の下に浮かせる (組の幅を変えない)。
+   浮かせるのは乗せられる機械だけ (@media (hover: hover)、TreeRunBar と同じ分かれ道)。指だけの機械は帯の中にいつも出す (view B4) */
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(2) { flex-wrap: nowrap !important; grid-row: 2; }
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(2) [data-tree-bar-scroll] { flex-wrap: nowrap !important; }
+@media (hover: hover) {
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] :is([data-tree-run-why], [data-tree-test-why]) {
   position: absolute !important; top: 100%; left: 12px; z-index: 40; margin: 2px 0 0 !important; padding: 1px 8px !important; background: rgb(21 17 12 / 0.95) !important; pointer-events: none; opacity: 0 !important; transition: opacity 120ms; }
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(2):has([data-tree-run]:hover, [data-tree-run-few]:hover) [data-tree-run-why],
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(2):has([data-tree-test]:hover) [data-tree-test-why] { opacity: 1 !important; }
+}
 /* B: ボタンの組が左 (幅は中身どおり)・知らせが右 (残りの幅を全部)。案内の間の「組むに戻る」は組の右の端へ (出ても左の組が動かない) */
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] { grid-template-columns: auto minmax(0, 1fr); }
 html:root:root:root:root body [data-tree-page]:is([data-sim-forge][data-sim-forge][data-sim-forge], [data-tree-bar][data-tree-bar][data-tree-bar]) > .g-panel [data-tree-head] > div:nth-child(2) { grid-column: 1; }

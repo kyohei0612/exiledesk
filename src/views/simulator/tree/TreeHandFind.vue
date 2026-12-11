@@ -26,7 +26,7 @@ onBeforeUnmount(() => { handFind.value = null; });
 <template>
   <div ref="root" class="relative" data-tree-hand-find>
     <span class="flex items-center">
-      <button type="button" data-tree-hand-find-btn :class="BTN" :aria-pressed="open || !!cur" :aria-expanded="open" :title="(cur ? `${handName(cur)}: ` : '') + tr('手の札で探す: 木で使っているカレンシーを押すと、その手の札と打つ前・打った後の箱を光らせる', 'Find by craft: pick a currency used in this tree to light up its crafts and the boxes before and after them')" @click="open = !open">
+      <button type="button" data-tree-hand-find-btn :class="BTN" :aria-pressed="open || !!cur" :aria-expanded="open" :title="(cur ? `${handName(cur)}: ` : '') + tr('手の札で探す: ツリーで使っているカレンシーを押すと、その手の札と打つ前・打った後の箱を光らせる', 'Find by craft: pick a currency used in this tree to light up its crafts and the boxes before and after them')" @click="open = !open">
         <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         <img v-if="cur && handIcon(cur)" :src="handIcon(cur)" alt="" class="size-5 object-contain" />
         <span v-if="!cur">{{ tr("探す", "Find") }}</span><span v-else class="sr-only">{{ handName(cur) }}</span><!-- 選んだ時は絵だけ (名前を出すと帯が伸び、1280 の英語で右の札が切れた) -->
@@ -34,7 +34,7 @@ onBeforeUnmount(() => { handFind.value = null; });
       <button v-if="cur" type="button" data-tree-hand-find-off :class="BTN" :title="tr('光らせを消す', 'Clear the highlight')" :aria-label="tr('光らせを消す', 'Clear the highlight')" @click="handFind = null">×</button>
     </span>
     <div v-if="open" data-tree-hand-find-list class="absolute right-0 top-full z-[60] mt-1 max-h-[60vh] w-max min-w-[220px] max-w-[320px] overflow-y-auto rounded-lg border border-white/10 bg-[#15110c] p-1 shadow-[0_6px_20px_rgba(0,0,0,0.6)]">
-      <p class="px-2 py-1 text-[12px] text-[var(--c-muted,#a99)]">{{ tr("この木の手の札のカレンシー", "Currencies used in this tree's crafts") }}</p>
+      <p class="px-2 py-1 text-[12px] text-[var(--c-muted,#a99)]">{{ tr("このツリーの手の札のカレンシー", "Currencies used in this tree's crafts") }}</p>
       <p v-if="!list.length" class="px-2 py-1 text-[13px] text-sim-body">{{ tr("まだ手の札がありません", "No crafts yet") }}</p>
       <button v-for="x in list" :key="x.key" type="button" data-tree-hand-find-item :data-key="x.key" :aria-pressed="cur === x.key"
         class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13px] text-sim-body hover:bg-white/10 aria-pressed:bg-amber-400/20 aria-pressed:text-amber-100" @click="pick(x.key)">

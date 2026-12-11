@@ -79,7 +79,7 @@
 | U-20 | 印 | src/web/ForceUpdateAsk.vue:<template> |
 | U-21 | 印 | src/views/simulator/StageRecipesPage.vue:back・src/views/simulator/tree/SimTreePage.vue:escOff・src/views/simulator/tree/TreeAttachPick.vue:close・src/views/simulator/tree/TreeGoalPage.vue:askEl・src/views/simulator/tree/TreeRecipeBar.vue:closeAll ほか 2 |
 | U-22 | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
-| U-23 | 印 | src/utils/use-armed.ts:(頭)・src/views/post/PostList.vue:<template> |
+| U-23 | 印 | src/utils/use-armed.ts:(頭)・src/views/post/PostList.vue:<template>・src/views/simulator/tree/SimTreePage.vue:clearArm |
 | U-24 | 印 | src/components/for-share/mod-list/ModTable.vue:toggleMore |
 | U-25 | 印 | src/state/craft-stage.ts:redo・src/views/craft-stage/CraftStage.vue:mod |
 | U-26 | 印 | src/utils/pointer-moved.ts:lastX |

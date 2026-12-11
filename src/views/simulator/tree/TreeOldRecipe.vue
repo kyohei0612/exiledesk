@@ -17,7 +17,7 @@ const frozen = computed(() => true);
 
 <template>
   <p v-if="on" data-tree-old-recipe class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 border-l-2 border-[var(--exile-color-border-brass)] pl-2 text-[12px] leading-snug text-[var(--exile-color-text-secondary)]">
-    <span v-if="frozen" class="text-[var(--exile-color-text-title)]">{{ tr("古いレシピ: 前の版の決まりで組んだ木を、保存した時のまま出しています。", "Old recipe: shown as saved, built under earlier rules.") }}</span>
+    <span v-if="frozen" class="text-[var(--exile-color-text-title)]">{{ tr("古いレシピ: 前の版の決まりで組んだツリーを、保存した時のまま出しています。", "Old recipe: shown as saved, built under earlier rules.") }}</span>
     <span v-else class="text-[var(--exile-color-text-title)]">{{ tr("古いレシピ: 前の決まりで組んだツリーをそのまま出しています。100 人回す・最終チェックはできません。", "Old recipe: this tree is shown as it was built under earlier rules. Running 100 and the final check are off.") }}</span>
     <button type="button" data-tree-old-rebuild class="g-btn sm shrink-0 whitespace-nowrap" :disabled="t.loading.value" @click="t.renewOld()">{{ frozen ? tr("新しい版で組み直す", "Rebuild with current rules") : tr("今の決まりで組み直す", "Rebuild with current rules") }}</button>
   </p>

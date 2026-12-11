@@ -54,7 +54,7 @@ const stuck = computed(() => Object.entries(props.result.stuckAt).sort((a, z) =>
 /** 止まりのうち木の不具合 (予期せぬ狙い MOD で止まった人を除く。直すと先へ進む、S-72g。11-16 オーナー「箱が止まった時→原因→予期せぬかマジバグか」) */
 /** 予期せぬ狙い MOD の止まり (やり直して完成・失敗で終わった人も含む回数)。止まりで終わった人が 0 でも欄を出す */
 const oddN = computed(() => [props.result.goalStop, props.result.essStop, props.result.lowStop].reduce((a, m) => a + Object.values(m ?? {}).reduce((x, n) => x + n, 0), 0));
-const bugStuck = computed(() => stuck.value.map(([id, n]) => [id, n - (props.result.stuckOdd?.[id] ?? 0)] as const).filter(([, n]) => n > 0));
+const bugStuck = computed(() => stuck.value.map(([id, n]) => [id, n - (props.result.stuckOdd?.[id] ?? 0)] as const).filter(([, n]) => n > 0).sort((a, z) => z[1] - a[1])); // 予期せぬ分を引いた後の人数の多い順 (run D10 の「多い順に 3 枚」)
 /** 沼った場所 (上限に届いた人が一番回っていた箱、多い順。青枠の箱と同じ) */
 const loops = computed(() => Object.entries(props.result.loopAt ?? {}).sort((a, z) => z[1] - a[1]));
 /** 沼った場所 (戻される元) ごとの、戻された先で打ち直した箱と 1 人あたりの手の数・約何回に 1 回当たるか (S-72) */
@@ -124,7 +124,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
       <!-- (run D16b) 1 個あたりの運の幅 (tree-luck-band の luckBandOf。下の「完成した人の費用」= 1 人ずつの費用の幅とは別物) -->
       <p v-if="band" data-tree-run-luck :data-kind="band.kind" class="-mt-2 break-true text-[12px] leading-snug text-[#cfc3a8]">
         <template v-if="band.kind === 'band'">{{ tr("1 個あたりの運の幅", "Luck range (cost per item)") }} <b class="tabular-nums text-[13px] text-amber-100">{{ tr(`${div(band.lo)}〜${div(band.hi)} 神`, `${div(band.lo)}–${div(band.hi)} div`) }}</b>
-          <span class="text-[#a99d86]">{{ tr("(この木の本当の 1 個あたりは、たいていこの中。別の運で回せば、この幅くらいずれる。幅が重なっても同じ強さとは限らない。)", "(This tree's true cost per item is most likely in this range. With different luck, a run could land anywhere around here. Overlapping ranges don't mean equal strength.)") }}</span></template>
+          <span class="text-[#a99d86]">{{ tr("(このツリーの本当の 1 個あたりは、たいていこの中。別の運で回せば、この幅くらいずれる。幅が重なっても同じ強さとは限らない。)", "(This tree's true cost per item is most likely in this range. With different luck, a run could land anywhere around here. Overlapping ranges don't mean equal strength.)") }}</span></template>
         <span v-else class="text-[#a99d86]">{{ tr("完成が低いので幅は出しません", "Completion rate too low to show a luck range.") }}</span>
       </p>
       <!-- (S-72g・S-72h) 完成率のすぐ下に 完成率が低い訳・止まり・沼る・予測不可 のカード (オーナー 11-27) -->

@@ -10,7 +10,7 @@ import { clearHand, migrateStart, setBack, subtree, TREE_SCHEMA_N, type Aim, typ
 import { readEleAny } from "../../../services/simulator/tree/tree-ele-any";
 import { aimsOf } from "../../../services/simulator/tree/tree-sample";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { autoTarget, foldToTrunks, graftDecided, holdLift, liftToShallow, offByParent, sameHandByContent } from "../../../services/simulator/tree/tree-judge-link";
+import { autoBackFrom, autoTarget, foldToTrunks, graftDecided, holdLift, liftToShallow, offByParent, sameHandByContent } from "../../../services/simulator/tree/tree-judge-link";
 import { fromEleSlots } from "../../../services/simulator/tree/tree-ele-slot";
 import { childKeysOf, gotAimsOf, isRecipeV1, pathKeysOf, premiseOf, toRecipeV1, type RecipeOrphan } from "../../../services/simulator/tree/tree-recipe-v1";
 import { alignEssenceAims, applyPick, arrivedSteps, kindOf, onlyOf } from "./tree-hand-plan";
@@ -455,7 +455,7 @@ function mergeIntoBacked(data: PatchData, d: TreeDoc): void {
 function linkLeftovers(data: PatchData, d: TreeDoc): void {
   const j = judgeMemo(data, d);
   for (const b of Object.values(d.boxes)) {
-    if (b.out === "start" || b.hand || b.back || b.done || b.split || b.noAutoBack || offByParent(d, b.id, j)) continue; // 外れの道も (11-06、tree-judge-link の linkByContent と同じ)
+    if (b.back || !autoBackFrom(b) || offByParent(d, b.id, j)) continue; // 付けてよい箱は linkByContent と同じ autoBackFrom (end F2、外れの道も 11-06)
     const same = autoTarget(d, b.id, j);
     if (same) { b.back = same; b.autoBack = true; }
   }
