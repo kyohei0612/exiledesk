@@ -6,6 +6,18 @@
 import type { StageItem, StageMod } from "./types";
 
 /** after で入った MOD (to) と、それに替わって消えた before の MOD (from) の組 */
+/** 同じ MOD の id か (今は同じ文字。1.0 で id の付け替え・別名が出たらここと modIdSet だけ直す。系統違いの段まで同じと見るのは sameAimTarget) */
+export const sameModId = (a: string, b: string): boolean => a === b;
+/** modId の組 (sameModId と同じ見方の .has。たくさん回す所向けに Set で引く) */
+export function modIdSet(ids: Iterable<string>): { holds(modId: string): boolean; ids(): string[] } {
+  const s = new Set(ids);
+  return { holds: (modId) => s.has(modId), ids: () => [...s] };
+}
+/** of の MOD のうち、from に同じ modId (sameModId。段・側・値・印は見ない、未発現どうしも同じ) が無い物 (並びは of のまま) */
+export function modsMissing(of: readonly StageMod[], from: readonly StageMod[]): StageMod[] {
+  const have = modIdSet(from.map((m) => m.modId));
+  return of.filter((m) => !have.holds(m.modId));
+}
 export type ModSwap = { to: StageMod; from: StageMod };
 
 /** 同じ MOD か (側・modId・段が同じ。値は比べない) */

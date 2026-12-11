@@ -80,7 +80,7 @@ interface ItemTextResult {
 - 読む: parseItemText (上)
 - 作る・打つ: freshItem・startFrom・startItem・playStep・playPlan・runPlan・applyCurrency・kindOf (カレンシーの種類)・omensFor・revealOffers・unrevealedOf
 - 今を読む: allMods・listOf・room・limitOf・effectiveCls・maxQualityOf・catalystOf・SIDES・unfracturable・socketCapOf・dpsText・DEF
-- 置き場・重み・段: loadHtcPatch・htcBaseInfo・htcBaseLimits・classOfBase・candidates・modTierWeight・floorKeepIndex・CURRENCY_FLOOR・CRAFTED_SOURCES・familiesOf・familyBlocked・occupiedKeysOf・modListFor・rowOfModId・sideShareOf・sameModId・modKnown・aimRangeText・tierDisplayRanges・inGroup・isRemovedBase・classLabel
+- 置き場・重み・段: loadHtcPatch・htcBaseInfo・htcBaseLimits・classOfBase・candidates・modTierWeight・floorKeepIndex・CURRENCY_FLOOR・CRAFTED_SOURCES・familiesOf・familyBlocked・occupiedKeysOf・modListFor・rowOfModId・sideShareOf・sameModId・modIdSet・modsMissing・modKnown・aimRangeText・tierDisplayRanges・inGroup・isRemovedBase・classLabel
 - 確率の表: heldOdds・heldAnyOf・aimTierKey・aimCombos・aimOdds・aimChain・aimDone・DESECRATION_EXCLUSIVE_COUNT・bossOmenAllowed・desecrationOmenForMod
 - 名簿: OMEN_FOR・RUNES (stage-runes の物)・runeOf・isRune・runeEffectFor・withRunes・runeIdByName・ESSENCE_KEYS・essenceLevelOf・CATALYSTS・isEmotion・isShard・isGem
 - 文: fillModText・jaUniqueText・tagLabel / 乱数: mulberry32・randomSeed

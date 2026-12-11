@@ -24,6 +24,7 @@ import { jewelEmotionsOf } from "../htc/patch";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import { tierRankLabel } from "./tier-rank";
 import { anyEleMod } from "./any-ele";
+import { sameModId } from "./mod-swap";
 
 /** エッセンスはパーフェクト (合金も) とそれ以外を分ける (使い道が違う、[[essence-kind.ts]]) */
 export type ModGroup = "normal" | "rune" | "essence" | "perfect_essence" | "desecrated" | "otherworldly" | "special";
@@ -137,8 +138,6 @@ export function tierIdOf(data: PatchData | null | undefined, r: ListRow, t: List
 /** 行の段のうち、その MOD (modId) の段だけ (同じ系統をまとめた行は段ごとに MOD が違う。麻痺のスタッフの「全てのスペル」と「全ての雷スペル」など)。
  * 行のまとめ方は変えない。11-20 デイリーの段そろえ (daily-gen.ts の floorTierOf) の頼み */
 export const tiersOfMod = (r: ListRow, modId: string): ListTier[] => r.tiers.filter((t) => (t.modId ?? r.id) === modId);
-/** 同じ MOD の id か (今は同じ文字。1.0 で id の付け替え・別名が出たらここだけ直す。系統違いの段まで同じと見るのは sameAimTarget) */
-export const sameModId = (a: string, b: string): boolean => a === b;
 /** データにその MOD があるか */
 export const modKnown = (data: PatchData, modId: string): boolean => data.mods.has(modId);
 /** その MOD の行 (束ねた行は段ごとに modId が違うので、行の id か段の modId で引く) */

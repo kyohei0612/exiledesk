@@ -63,7 +63,7 @@ export type { ListRow, ListTier, ModGroup } from "./mod-list";
 export { isEssenceGroup } from "./mod-list";
 export { modListFor } from "./mod-list";
 // 行の引き (行の id か段の modId)・白の品に自然に付く割合・同じ MOD の id か・データにあるか・「その段以上」の値の幅の文 (12-11 デイリー・エミュの頼み)
-export { rowOfModId, sideShareOf, sameModId, modKnown, aimRangeText } from "./mod-list";
+export { rowOfModId, sideShareOf, modKnown, aimRangeText } from "./mod-list";
 export { previewUse } from "./use-preview";
 export { tierDisplayRanges } from "../mods/stat-scale";
 export { inGroup } from "../mods/item-classes";
@@ -180,3 +180,5 @@ export { SHARDS_PER_ORB } from "./apply-act";
 // 2 つの品の MOD の入れ替わりを読んで元へ戻す (E-113、木の削減の箱の見本の戻し = シミュの box G20、12-04)
 export type { ModSwap } from "./mod-swap";
 export { sameStageMod, modSwapsOf, undoModSwaps } from "./mod-swap";
+// 同じ MOD の id か・modId の組の引き・of にあって from に無い MOD (同じ modId の見方、12-11 デイリー・シミュの頼み)
+export { sameModId, modIdSet, modsMissing } from "./mod-swap";
