@@ -5,9 +5,9 @@
  *   窓の外に出ない: 横は窓の内に寄せ、下に入らなければ上に出す。高さが足りない時は中で巻く。
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { RelItem, RelStage } from "../../api/types";
+import type { RelItem, RelPct, RelStage } from "../../api/types";
 
-const props = defineProps<{ stage: RelStage; items: RelItem[]; anchor: HTMLElement; pinned: boolean }>();
+const props = defineProps<{ stage: RelStage; items: RelItem[]; pct?: RelPct | null; anchor: HTMLElement; pinned: boolean }>();
 const el = ref<HTMLElement | null>(null);
 const pos = ref({ left: 0, top: 0, ready: false });
 
@@ -33,7 +33,7 @@ watch(() => [props.stage.id, props.items], () => nextTick(place), { deep: true }
 <template>
   <Teleport to="body">
     <div :id="`relb-tip-${stage.id}`" ref="el" class="reltip" role="tooltip" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, visibility: pos.ready ? 'visible' : 'hidden' }">
-      <div class="th"><b>{{ stage.ja }}</b><span :class="`s-${stage.state}`">{{ STAGE_JA[stage.state] }}</span><span class="n">{{ items.length }} 行</span></div>
+      <div class="th"><b>{{ stage.ja }}</b><span :class="`s-${stage.state}`">{{ STAGE_JA[stage.state] }}</span><span v-if="pct?.m && stage.state !== 'skip'" class="n">{{ pct.n }} / {{ pct.m }} {{ pct.by }}<b v-if="pct.pct != null" class="pc"> · {{ pct.pct }}%</b></span><span v-else class="n">{{ items.length }} 行{{ stage.state === "run" || stage.state === "fail" ? " · % は数えられない段" : "" }}</span></div>
       <ul v-if="items.length">
         <li v-for="(it, i) in items" :key="i" :class="`s-${it.state}`">
           <i class="mk" :title="STATE_JA[it.state]" :aria-label="STATE_JA[it.state]">{{ MARK[it.state] }}</i>
@@ -50,6 +50,7 @@ watch(() => [props.stage.id, props.items], () => nextTick(place), { deep: true }
 .reltip { position: fixed; z-index: 60; width: max-content; max-width: min(640px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 8px 10px 6px; background: #14161b; border: 1px solid rgba(255, 179, 71, .55); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); color: var(--ui-ink); font-size: 12px; line-height: 1.45; }
 .th { display: flex; align-items: baseline; gap: 8px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px dashed var(--ui-line, rgba(255, 255, 255, .15)); }
 .th b { color: var(--ui-ink-hi); font-size: 13px; }
+.th .pc { color: var(--ui-ink-hi); }
 .th .n { margin-left: auto; color: var(--ui-ink-2); font: 11px var(--ui-mono); }
 ul { margin: 0; padding: 0; list-style: none; }
 li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 4px; padding: 2px 0; }

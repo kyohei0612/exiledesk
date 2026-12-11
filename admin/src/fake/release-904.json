@@ -1,0 +1,1242 @@
+{
+ "note": "本物の v0.1.904 の出しの記録 (repo の progress/release-0.1.904-*) を check-all の最中 (pre) と済み (done) で切って release.mjs・release-steps.mjs で読んだ物 (12-11、作り物の見本 ?fake&relreal=pre|vis|up|done904)",
+ "pre": {
+  "marked": false,
+  "markAt": null,
+  "found": true,
+  "ver": "0.1.904",
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "skip"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "run"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   }
+  ],
+  "current": "preguard",
+  "upload": null,
+  "stopped": null,
+  "done": false,
+  "board": {
+   "now": "deploy:web (出す前の見張り)",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 19.06s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "run",
+     "note": "始め (前の結果を使わない訳: 前の結果の HEAD f7adf558e から版上げの外のファイルが変わった (src/styles/tree-forge-b.css・src/views/simulator/tree/SimTreePage.vue))"
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1796973480000,
+  "endedAt": null,
+  "progress": {
+   "stages": {
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 100,
+     "n": 3,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 100,
+     "n": 8,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 0,
+     "n": 0,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "verify": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 33,
+    "done": 2,
+    "total": 6
+   }
+  },
+  "summary": null,
+  "lastAt": 1796973540000,
+  "lines": [
+   {
+    "hm": "16:18",
+    "text": "deploy:web 開始 (0.1.904 の至急の出し直し)"
+   },
+   {
+    "hm": "16:19",
+    "text": "出し直し 0.1.904 を回している"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": "release-0.1.904-deploy.txt",
+  "tries": 1,
+  "sig": "876d71dc39e7"
+ },
+ "vis": {
+  "marked": false,
+  "markAt": null,
+  "found": true,
+  "ver": "0.1.904",
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "skip"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "run"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   }
+  ],
+  "current": "preguard",
+  "upload": null,
+  "stopped": null,
+  "done": false,
+  "board": {
+   "now": "deploy:web (出す前の見張り)",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 19.06s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "done",
+     "note": "16:27:08 済み check-all: 37 本・赤 0・前の結果を使った 2・449 秒"
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e から読むファイル 168 の変わり 0"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e から読むファイル 463 の変わり 0"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 40 / RELEASED 40"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "run",
+     "note": "本番の作り http://localhost:1462/ で並べて回す (前の版の release の commit f7adf558e)"
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1796973480000,
+  "endedAt": null,
+  "progress": {
+   "stages": {
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 100,
+     "n": 3,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 100,
+     "n": 8,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 80,
+     "n": 4,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "verify": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 46,
+    "done": 2,
+    "total": 6
+   }
+  },
+  "summary": null,
+  "lastAt": 1796973540000,
+  "lines": [
+   {
+    "hm": "16:18",
+    "text": "deploy:web 開始 (0.1.904 の至急の出し直し)"
+   },
+   {
+    "hm": "16:19",
+    "text": "出し直し 0.1.904 を回している"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": "release-0.1.904-deploy.txt",
+  "tries": 1,
+  "sig": "3c933f728828"
+ },
+ "up": {
+  "marked": false,
+  "markAt": null,
+  "found": true,
+  "ver": "0.1.904",
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "skip"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "done"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "run"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   }
+  ],
+  "current": "upload",
+  "upload": {
+   "n": 37,
+   "m": 111
+  },
+  "stopped": null,
+  "done": false,
+  "board": {
+   "now": "deploy:web (出す前の見張り)",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 19.06s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "done",
+     "note": "16:27:08 済み check-all: 37 本・赤 0・前の結果を使った 2・449 秒"
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e から読むファイル 168 の変わり 0"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e から読むファイル 463 の変わり 0"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 40 / RELEASED 40"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "done",
+     "note": "16:27:57 [並べ] 済み: × 0 / 決まり 39 (JS エラー 0) 飛ばした (メンテ) 4 場面 B,H,I,J (40 秒)"
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "run",
+     "note": "上げ 37 / 111"
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1796973480000,
+  "endedAt": null,
+  "progress": {
+   "stages": {
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 100,
+     "n": 3,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 100,
+     "n": 8,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 100,
+     "n": 5,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": 33,
+     "n": 37,
+     "m": 111,
+     "by": "ファイル"
+    },
+    "verify": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 55,
+    "done": 3,
+    "total": 6
+   }
+  },
+  "summary": null,
+  "lastAt": 1796973540000,
+  "lines": [
+   {
+    "hm": "16:18",
+    "text": "deploy:web 開始 (0.1.904 の至急の出し直し)"
+   },
+   {
+    "hm": "16:19",
+    "text": "出し直し 0.1.904 を回している"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": "release-0.1.904-deploy.txt",
+  "tries": 1,
+  "sig": "69ef0cb55203"
+ },
+ "done904": {
+  "marked": false,
+  "markAt": null,
+  "found": true,
+  "ver": "0.1.904",
+  "stages": [
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "skip"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "done"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "done"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "done"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "done"
+   }
+  ],
+  "current": null,
+  "upload": {
+   "n": 111,
+   "m": 111
+  },
+  "stopped": null,
+  "done": true,
+  "board": {
+   "now": "済み (0.1.904 を本番に出して push。版の番号・ベース選び・ツリーを確認)",
+   "stuck": "",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 19.06s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "done",
+     "note": "16:27:08 済み check-all: 37 本・赤 0・前の結果を使った 2・449 秒"
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e から読むファイル 168 の変わり 0"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "skip",
+     "note": "飛ばした: 前の出し f7adf558e から読むファイル 463 の変わり 0"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 40 / RELEASED 40"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "done",
+     "note": "16:27:57 [並べ] 済み: × 0 / 決まり 39 (JS エラー 0) 飛ばした (メンテ) 4 場面 B,H,I,J (40 秒)"
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "done",
+     "note": "上げ 111 / 111 · Version 55e5639e"
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "done",
+     "note": "16:32 済み: 版確認・push (70498af6d、Web 55e5639e)"
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "done",
+     "note": "16:32 済み: 版確認・push (70498af6d、Web 55e5639e)"
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1796973480000,
+  "endedAt": 1796974320000,
+  "progress": {
+   "stages": {
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 100,
+     "n": 3,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 100,
+     "n": 8,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 100,
+     "n": 5,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": 100,
+     "n": 111,
+     "m": 111,
+     "by": "ファイル"
+    },
+    "verify": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 100,
+    "done": 6,
+    "total": 6
+   }
+  },
+  "summary": [
+   {
+    "k": "出した中身",
+    "text": "0.1.903 の treeRoom でシミュのベース選びのタブと一覧が画面の右の外へ出たのを直す (ecc459231)"
+   },
+   {
+    "k": "スイッチ",
+    "text": "スイッチ無し"
+   },
+   {
+    "k": "止まって回し直し",
+    "text": "なし"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "この出しで無い段: D1・Worker・型"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "見張り: 木を開く速さ (R-06b) — 飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "見張り: 開き直し (R-06c) — 飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "見張り: 結果の動き (R-06d) — 飛ばした: 前の出し f7adf558e からツリーのコードの変わり 0 (見たファイル 383)"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "出す前の見張り: 前後の比べ ベースの絵の引き当て [design-art] (U-88 ①) — 飛ばした: 前の出し f7adf558e から読むファイル 168 の変わり 0"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "出す前の見張り: 前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic] (U-88 ①) — 飛ばした: 前の出し f7adf558e から読むファイル 463 の変わり 0"
+   }
+  ],
+  "lastAt": 1796974320000,
+  "lines": [
+   {
+    "hm": "16:18",
+    "text": "deploy:web 開始 (0.1.904 の至急の出し直し)"
+   },
+   {
+    "hm": "16:19",
+    "text": "出し直し 0.1.904 を回している"
+   },
+   {
+    "hm": "16:28",
+    "text": "deploy:web 済み rc=0"
+   },
+   {
+    "hm": "16:28",
+    "text": "版確認: 本番の入口 web-BHWunFE9.js に 0.1.904・push 中"
+   },
+   {
+    "hm": "16:32",
+    "text": "済み: 版確認・push (70498af6d、Web 55e5639e)"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": "release-0.1.904-deploy.txt",
+  "tries": 1,
+  "sig": "4242461d4980"
+ }
+}

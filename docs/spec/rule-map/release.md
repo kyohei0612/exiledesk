@@ -24,7 +24,7 @@
 | R-07 | 印 | scripts/check-release-tidy.mjs:missing |
 | R-08 | 口 | scripts/admin/release-steps.mjs:(頭) |
 | R-08b | 口 | scripts/reply-put.mjs:(頭) |
-| R-09 | 口 | scripts/pre-deploy-guard.mjs:entryCheck・scripts/pre-deploy-guard.mjs:ent |
+| R-09 | 口 | scripts/admin/release-log.mjs:(頭)・scripts/pre-deploy-guard.mjs:entryCheck・scripts/pre-deploy-guard.mjs:ent |
 | R-10 | 口 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:paperRow・scripts/admin/release.mjs:judge |
 | R-11 | 印 | scripts/build-changelog.mjs:out |
 | R-12 | 印 | scripts/build-changelog.mjs:POPUP |

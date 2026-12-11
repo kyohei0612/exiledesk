@@ -6,6 +6,7 @@
  */
 import type { ReleaseRes, RelItem, RelStage, RelStageState } from "../api/types";
 import real from "./release-883.json";
+import real904 from "./release-904.json";
 
 type Snap = Omit<ReleaseRes, "marked" | "markAt" | "found" | "sig">;
 /** 段の様子に合わせて中身の行の様子を塗り替える (済みの段は本物の行のまま) */
@@ -28,6 +29,13 @@ export function fakeRelease(q: URLSearchParams): ReleaseRes {
   if (pick && real[pick]) {
     const r = real[pick] as Snap;
     return { ...r, marked: pick !== "done", markAt: T0, found: true, sig: `real-${pick}`, ver: "0.1.883", startedAt: T0, endedAt: pick === "done" ? Date.now() - 60e3 : null, lastAt: Date.now() - 30e3 };
+  }
+  // &relreal=pre|vis|up|done904 = 本物の v0.1.904 の記録を check-all の最中・見た目の見張りの最中・上げの途中・済みで切って読んだ物
+  // (release-904.json、12-11 出す前の見張りの並びと ↻・完了の %)
+  const p904 = pick as unknown as "pre" | "vis" | "up" | "done904" | null;
+  if (p904 && p904 in real904) {
+    const r = real904[p904] as unknown as Snap;
+    return { ...r, marked: p904 !== "done904", markAt: T0, found: true, sig: `real-${p904}`, ver: "0.1.904", startedAt: T0, endedAt: p904 === "done904" ? Date.now() - 60e3 : null, lastAt: Date.now() - 30e3 };
   }
   const marked = q.has("releasing");
   if (!marked && !q.has("reldone")) return { marked: false, markAt: null, found: true, sig: "none", ver: "0.1.879", done: true, stages: STAGES.map(([id, ja]) => ({ id, ja, state: "done" })), startedAt: T0 - 86400e3, endedAt: T0 - 86000e3, lines: [] };

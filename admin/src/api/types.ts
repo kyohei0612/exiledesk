@@ -179,7 +179,10 @@ export interface ReleaseRes {
   /** 止まった時に「コピー」で渡す文 (Claude に貼れば直して出しを完了まで進められる) */
   copy?: string | null;
   tries?: number;
+  /** 完了の % (scripts/admin/release-pct.mjs、実際の数だけ)。pct = null は数えられる中身の無い段 (様子だけ出す) */
+  progress?: { stages: Record<string, RelPct>; all: { pct: number | null; done: number; total: number } };
 }
+export interface RelPct { pct: number | null; n: number | null; m: number | null; by: "行" | "ファイル" | null }
 
 /** 週の予定 (GET /api/plan、D-80g)。今日の前の日から 14 日分。cols = false の間は書けない */
 export interface PlanAim extends Aim { noFrac?: boolean | number }

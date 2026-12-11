@@ -36,6 +36,9 @@ const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); con
 const elapsed = computed(() => { const r = rel.value; if (!r?.startedAt) return null; return mmss((r.endedAt ?? now.value.getTime()) - r.startedAt); });
 const curJa = computed(() => rel.value?.stages?.find((s) => s.id === rel.value?.current)?.ja ?? null);
 const pct = computed(() => { const u = rel.value?.upload; return u && u.m ? Math.round((u.n / u.m) * 100) : null; });
+/** 段ごと・全体の完了の % (実際の数だけ、scripts/admin/release-pct.mjs。オーナー 12-11「項目ごとに％で完了までの表示も欲しい」) */
+const prog = computed(() => rel.value?.progress ?? null);
+const stPct = (id: string) => prog.value?.stages[id]?.pct ?? null;
 const STATE_JA = { wait: "まだ", run: "今ここ", done: "済み", skip: "この出しでは無い段", fail: "止まった" } as const;
 const lastLine =computed(() => rel.value?.lines?.at(-1) ?? null);
 
@@ -78,6 +81,9 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
         <span v-else-if="doneMarked">出し済み・印が残っている (最終チェック長が消す) · 印が消えると書くボタンが戻ります</span>
         <span v-else-if="rel.stopped" class="text-err">止まっています ({{ curJa ?? "—" }}) · 書くボタンは止めたまま</span>
         <span v-else>今: <b class="now">{{ curJa ?? "—" }}</b> · 書くボタンは止めています (読むのはそのまま)</span>
+        <span v-if="prog && prog.all.pct != null" class="up all" :title="'全体 = この出しにある段のうち済み 1・今と止まりはその段の %・まだ 0 として足した割合 (時間の当て推量ではない)'">
+          全体 <b>{{ prog.all.pct }}%</b><i class="bar"><i :style="{ width: `${prog.all.pct}%` }" /></i><small>段 {{ prog.all.done }} / {{ prog.all.total }}</small>
+        </span>
         <span v-if="rel.upload && !justDone && (rel.current === 'upload' || pct !== 100)" class="up" :title="`Uploaded ${rel.upload.n} of ${rel.upload.m} assets`">
           上げ <b>{{ rel.upload.n }}</b> / {{ rel.upload.m }}<i class="bar"><i :style="{ width: `${pct}%` }" /></i>
         </span>
@@ -93,13 +99,13 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
       </div>
       <div class="stepsrow">
         <ol class="steps">
-          <li v-for="s in rel.stages" :key="s.id" :class="[s.state, { tipped: tip?.id === s.id }]" tabindex="0" :aria-label="`${s.ja}: ${STATE_JA[s.state]}`" :aria-describedby="tip?.id === s.id ? `relb-tip-${s.id}` : undefined" :aria-current="s.state === 'run' ? 'step' : undefined"
+          <li v-for="s in rel.stages" :key="s.id" :class="[s.state, { tipped: tip?.id === s.id }]" tabindex="0" :aria-label="`${s.ja}: ${STATE_JA[s.state]}${stPct(s.id) != null && s.state !== 'skip' ? ` ${stPct(s.id)}%` : ''}`" :aria-describedby="tip?.id === s.id ? `relb-tip-${s.id}` : undefined" :aria-current="s.state === 'run' ? 'step' : undefined"
             @mouseenter="tipOpen(s.id, $event)" @mouseleave="tipClose(s.id)" @focus="tipOpen(s.id, $event)" @blur="tipClose(s.id)" @click="tipPin(s.id, $event)" @keydown.enter.prevent="tipPin(s.id, $event)">
             <Check v-if="s.state === 'done'" :size="12" :stroke-width="3" /><Loader2 v-else-if="s.state === 'run'" :size="12" class="spin" /><X v-else-if="s.state === 'fail'" :size="12" :stroke-width="3" /><Minus v-else-if="s.state === 'skip'" :size="11" /><i v-else class="dot" />
-            {{ s.ja }}<em v-if="s.state === 'run'" class="here">今ここ</em><em v-else-if="s.state === 'fail'" class="here">止まり</em>
+            {{ s.ja }}<b v-if="(s.state === 'run' || s.state === 'fail') && stPct(s.id) != null" class="pc">{{ stPct(s.id) }}%</b><em v-if="s.state === 'run'" class="here">今ここ</em><em v-else-if="s.state === 'fail'" class="here">止まり</em>
           </li>
         </ol>
-        <ReleaseStageTip v-if="tip && tipStage" :stage="tipStage" :items="rel.items?.[tip.id] ?? []" :anchor="tip.anchor" :pinned="tip.pinned" />
+        <ReleaseStageTip v-if="tip && tipStage" :stage="tipStage" :items="rel.items?.[tip.id] ?? []" :pct="prog?.stages[tip.id] ?? null" :anchor="tip.anchor" :pinned="tip.pinned" />
         <span class="legend" aria-hidden="true"><i class="lg done"><Check :size="10" :stroke-width="3" />済み</i><i class="lg run">● 今</i><i class="lg wait"><i class="dot" />まだ</i><i class="lg fail"><X :size="10" :stroke-width="3" />止まり</i><i class="lg skip">無い段</i></span>
       </div>
       <div v-if="rel.stopped" class="why"><b>WHY</b>{{ rel.stopped }}</div>
@@ -139,6 +145,8 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .now { color: var(--ui-warn); }
 .up { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 .up b { font-family: var(--ui-mono); color: var(--ui-ink-hi); }
+.up.all small { color: var(--ui-ink-2); font-size: 11px; }
+.pc { font: 700 11px var(--ui-mono); }
 .bar { display: inline-block; width: 140px; height: 6px; background: rgba(255, 255, 255, .08); position: relative; overflow: hidden; }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ui-accent); box-shadow: 0 0 8px var(--ui-accent); transition: width .6s var(--ui-ease); }
 /* 段の箱: 済み = 緑で塗る ✓、今 = 橙で塗って太く「今ここ」、まだ = 点線の薄い箱、止まり = 赤で塗る ✕、無い段 = 消し線 (12-06 オーナー「完了は色変えるとかしないとどの状態かわからん」) */

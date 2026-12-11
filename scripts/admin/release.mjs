@@ -15,6 +15,8 @@ import { dirname, join } from "node:path";
 import { stageItems } from "./release-steps.mjs";
 import { releaseSummary, stopFixes } from "./release-summary.mjs";
 import { releaseCopy } from "./release-copy.mjs";
+import { releasePct } from "./release-pct.mjs";
+import { DEPLOY_NAME_RE, DONE_RE, PUSH_DONE_RE, PUSH_RUN_RE, WEB_OK_RE, WEB_START_RE, splitRunLog } from "./release-format.mjs";
 
 /** 置き場の根 (設定はここ 1 か所)。EXILEDESK_RELEASE_NOTES で替えられる (作り物・確かめ用) */
 export const NOTES_ROOT = process.env.EXILEDESK_RELEASE_NOTES || join(homedir(), "AppData", "Roaming", "Claude", "side-session-notes");
@@ -22,7 +24,7 @@ export const NOTES_ROOT = process.env.EXILEDESK_RELEASE_NOTES || join(homedir(),
 export const REPO_PROGRESS = process.env.EXILEDESK_RELEASE_REPO || join(process.cwd(), "progress");
 const MD_RE = /^release-(\d[\d.]*)\.md$/;
 const RUN_RE = /^release-(\d[\d.]*)-run\.log$/;
-const DEPLOY_RE = (ver) => new RegExp(`^release-${ver.replace(/\./g, "\\.")}-deploy\\d*\\.(txt|out|log)$`);
+const DEPLOY_RE = DEPLOY_NAME_RE; // 形は release-format.mjs 1 か所 (書く口 release-log.mjs と同じ)
 
 export const STAGES = [
   { id: "d1", ja: "D1" },
@@ -109,13 +111,13 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
 
   const b = board(md);
   // 済み: 板の「今: 全部済み / 済み (…)」か、run.log の「済み 全部」・最後の行の「済み: … push …」(v0.1.882 の書き方)
-  const allDone = /^(全部)?済み|全部.*済み/.test(b.now) || any(/済み\s*全部|全部済み/) || /^済み[:：].*push/i.test(L.at(-1) ?? "");
-  const webStart = lastIdx(/deploy:web.*(開始|やり直し|回し直し)/);
-  const webOk = lastIdx(/deploy:web\s*済み|Web deploy 済み|server\/web deploy\s*(済み|終了\s*コード\s*0|rc=0)/);
+  const allDone = /^(全部)?済み|全部.*済み/.test(b.now) || any(/済み\s*全部|全部済み/) || DONE_RE.test(L.at(-1) ?? "");
+  const webStart = lastIdx(WEB_START_RE);
+  const webOk = lastIdx(WEB_OK_RE);
   const webDone = webOk > webStart && webOk >= 0;
 
   if (any(/D1/)) st.d1 = any(/D1.*(済み|rc=0)/) ? "done" : "run";
-  if (any(/server\/live|Worker/)) st.worker = any(/(server\/live|Worker).*(済み|Version)/) ? "done" : "run";
+  if (any(/server\/live|Worker/)) st.worker = any(/(server\/live|Worker).*(済み|Version|rc=0)/) ? "done" : "run";
   // 「済み: 型チェック 終了コード 0」(済みが前) の書き方も済み (v0.1.884)
   if (any(/型チェック|型の確かめ|tsc/)) st.tsc = any(/(型チェック|型の確かめ|tsc).*(済み|rc=0|OK|終了\s*コード\s*0)|済み[:：]\s*(型チェック|型の確かめ|tsc)/) ? "done" : "run";
   if (st.tsc === "wait" && /型(チェック)?\s*(OK|済み)/.test(md)) st.tsc = "done";
@@ -137,9 +139,11 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
       if (hasUp) st.upload = upOk ? "done" : "run";
     }
   }
-  if (any(/版確認|版の確認|R-10(?!\d)/)) st.verify = webDone && any(/push/i) ? "done" : "run"; // 「R-10 確認」の書き方も版の確認 (v0.1.891)
+  if (any(/版確認|版の確認|R-10(?!\d)/)) st.verify = webDone && (any(PUSH_DONE_RE) || any(PUSH_RUN_RE)) ? "done" : "run"; // 「R-10 確認」の書き方も版の確認 (v0.1.891)
   else if (allDone && any(/本番\s*v?\d|本番 Version/)) st.verify = "done";
-  if (any(/push/i)) st.push = any(/push.*済み|済み.*push/i) || allDone ? "done" : "run";
+  // 「commit 済み。… push 待ち」は push に入っていない (0.1.902 で push が先に済みに見えた)
+  if (any(PUSH_DONE_RE)) st.push = "done";
+  else if (any(PUSH_RUN_RE)) st.push = allDone ? "done" : "run";
   if (allDone) for (const s of STAGES) if (st[s.id] === "run") st[s.id] = "done";
 
   // 後の段に進んでいるのに印の無い前の段 = この出しでは無い段
@@ -155,7 +159,7 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
   // 止まり: run.log の最後が 詰まり・止まり・エラー・中止 か、今の回の deploy が ELIFECYCLE で終わって後の行が無い
   let stopped = null;
   const last = L.at(-1) ?? "";
-  if (!allDone && /詰まり|止まり|エラー|中止/.test(last)) stopped = last.replace(/^(詰まり|止まり)[:：]\s*/, "");
+  if (!allDone && /詰まり|止まり|エラー|中止(?!では)/.test(last)) stopped = last.replace(/^(詰まり|止まり)[:：]\s*/, "");
   else if (!allDone && !webDone && /ELIFECYCLE/.test(D)) {
     const why = [...D.matchAll(/^.*(止めました|止め$|落ちた).*$/gm)].at(-1)?.[0];
     stopped = why ? why.trim().slice(0, 240) : "deploy:web が止まった";
@@ -190,13 +194,18 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const key = [marked, markAt, mtime(runP), mtime(mdP), depP, depP && mtime(depP), depP && statSync(depP).size].join("|");
   if (cache.key === key) return { ...cache.val, now };
   const day = new Date(mtime(runP) || mtime(mdP) || now);
-  const runLines = read(runP).split(/\r?\n/).map((l) => /^(\d{1,2}):(\d{2})(?::\d{2})?\s+(.*)$/.exec(l.trim()) /* 「23:39:11 済み: …」の秒つきも読む (v0.1.891) */).filter(Boolean).map((m) => {
+  // 行の形は release-format.mjs (秒つき・前の出しの頭の日付も読む・混ざった deploy の出力を分ける)。書く口は release-log.mjs
+  const split = splitRunLog(read(runP));
+  const runLines = split.lines.map((m) => {
     const d = new Date(day); d.setHours(Number(m[1]), Number(m[2]), 0, 0);
     return { at: d.getTime(), hm: `${m[1].padStart(2, "0")}:${m[2]}`, text: m[3] };
   });
   const md = read(mdP);
-  const deploy = depP ? read(depP) : "";
-  const deployAll = deploys.slice().reverse().map((d) => read(d.p)).join("\n");
+  // deploy の出力のファイルが無く run.log に混ぜてある時 (0.1.902) は、run.log の時刻の無い行を deploy の出力として読む
+  const mixed = deploys.length ? "" : split.mixed;
+  const deploy = depP ? read(depP) : mixed;
+  const runs = deploys.length ? deploys.slice().reverse().map((d) => read(d.p)) : mixed ? [mixed] : [];
+  const deployAll = runs.join("\n");
   const j = judge({ runLines, deploy, deployAll, md });
   // 段の箱のホバーの中身 (段ごとに通る物・確かめる物を 1 行ずつ、出しの台本から機械で、release-steps.mjs)
   // 記録の行の印: 止まり (まだ直っていない = エラーに数える) と、止まり → 直して通過 (経緯として残し、エラーに数えない。オーナー 12-08)
@@ -205,7 +214,7 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const marked10 = runLines.map(({ hm, text }, i) => ({ hm, text, ...(markOf.get(i) ?? {}) })).slice(-10);
   const errs = sf.filter((x) => x.fix == null).length;
   const fixed = sf.length - errs;
-  const items = stageItems({ runs: deploys.slice().reverse().map((d) => read(d.p)), runLines, stages: j.stages, stopped: j.stopped });
+  const items = stageItems({ runs, runLines, stages: j.stages, stopped: j.stopped });
   const startedAt = runLines[0]?.at ?? null;
   const endedAt = j.done ? runLines.at(-1)?.at ?? mtime(mdP) : null;
   const pkg = (() => { try { return JSON.parse(read(join(process.cwd(), "package.json"))).version; } catch { return null; } })();
@@ -213,6 +222,8 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const val = {
     marked, markAt, found: true, ver, dir: f.dir,
     ...j, items, startedAt, endedAt,
+    // 段ごと・全体の完了の % (実際の数だけ、release-pct.mjs。オーナー 12-11)
+    progress: releasePct({ stages: j.stages, items, upload: j.upload }),
     // 済みの短いまとめ (出した中身・スイッチ・止まって回し直した所・飛ばした所、release-summary.mjs)
     summary: j.done ? releaseSummary({ ver, runLines, stages: j.stages, items }) : null, lastAt: runLines.at(-1)?.at ?? null,
     lines: marked10, errs, fixed,

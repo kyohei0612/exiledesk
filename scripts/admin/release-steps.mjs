@@ -120,40 +120,66 @@ export function stageItems({ runs = [], runLines = [], stages = [], stopped = nu
     out.build = fill(items, st).map(({ cmd, ...x }) => x);
   }
 
-  // --- 出す前の見張り (前後の比べ・入口の確かめ・見た目の見張り) ---
+  // --- 出す前の見張り (⓪ main 全体 → ① 前後の比べ → ②a 入口の確かめ → ②b 見た目の見張り) ---
+  // 並びは pre-deploy-guard.mjs の log() の出てくる順から機械で取る (12-11 オーナーの絵: check-all の最中に「前後の比べ」へ ↻ が付いた)。
+  // 「回している」は出力に行が出て、まだ済みの行が無い物だけ。出力に行の無い物は「まだ」のまま (一番上を今と見なさない)
   {
-    const P = runWith(/^\d\d:\d\d:\d\d (比べ|入口の確かめ|見た目の見張り|済み: 止め)/m);
     const src = read("scripts/pre-deploy-guard.mjs");
     const head = src.split("\n").slice(0, 15);
     const fileRule = /U-\d+/.exec(head.join("\n"))?.[0] ?? "U-88";
+    // log(`<札>: …`)・log(`<札> ○: …`)・log(`<札> 始め (…`) の <札>。「比べ ${c.id}」は COMPARES の行に広げる。札の後に「:」か ○・×・始め が無い log (門の印・知らせ) は段の行にしない
+    const order = [];
+    for (const [, body] of src.matchAll(/(?<![.\w])log\(`([^`]*)`/g)) {
+      if (/^比べ \$\{/.test(body)) { if (!order.includes("比べ")) order.push("比べ"); continue; }
+      const m = /^([^:$]+?)(?:\s+(?:○|×|始め)(?=[\s:])|\s+\$\{[^}]*"○"|:)/.exec(body);
+      const label = m?.[1].replace(/\s+(○|×|始め).*$/, "").trim();
+      if (label && label !== "済み" && !order.includes(label)) order.push(label);
+    }
+    const TIME = "^\\d\\d:\\d\\d:\\d\\d ";
+    const P = runWith(new RegExp(`${TIME}(${[...order.map((l) => esc(l === "比べ" ? "比べ " : l)), "済み: 止め"].join("|")})`, "m"));
+    const finished = new RegExp(`${TIME}済み: 止め`, "m").test(P);
     const stopOf = (label) => lineOf(P, new RegExp(`止めました: ${esc(label)}[:：]?\\s*(.*)$`))?.[1];
     const items = [];
-    const cmpRule = preRule(head, fileRule, "前後の比べ");
-    for (const [, id, , ja, rest] of read("scripts/pre-deploy-table.mjs").matchAll(/\{\s*id: "([^"]+)", owner: "([^"]+)", ja: "([^"]+)"(.*)$/gm)) {
-      const strict = /strict:\s*true/.test(rest);
-      const l = lineOf(P, new RegExp(`^\\d\\d:\\d\\d:\\d\\d 比べ ${esc(id)}\\b[^:]*: (.*?)(?: \\(\\d+ 秒\\))?$`));
-      const fell = lineOf(P, new RegExp(`止めました: (${esc(id)} .*)$`));
-      const it = { label: `前後の比べ ${ja.replace(/\s*\(.*$/, "")} [${id}]`, rule: cmpRule, state: null, note: "" };
-      if (fell) Object.assign(it, { state: "fail", note: cut(fell[1]) });
-      else if (l) {
-        const n = Number(/違い (\d+)/.exec(l[1])?.[1] ?? 0);
-        Object.assign(it, { state: /^飛ばした/.test(l[1]) ? "skip" : n > 0 && strict ? "fail" : "done", note: cut(`${l[1]}${n > 0 && !strict ? " (知らせだけ)" : ""}`) });
+    for (const label of order) {
+      if (label === "比べ") {
+        const cmpRule = preRule(head, fileRule, "前後の比べ");
+        for (const [, id, , ja, rest] of read("scripts/pre-deploy-table.mjs").matchAll(/\{\s*id: "([^"]+)", owner: "([^"]+)", ja: "([^"]+)"(.*)$/gm)) {
+          const strict = /strict:\s*true/.test(rest);
+          const l = lineOf(P, new RegExp(`${TIME}比べ ${esc(id)}\\b[^:]*: (.*?)(?: \\(\\d+ 秒\\))?$`));
+          const fell = lineOf(P, new RegExp(`止めました: (${esc(id)} .*)$`)) ?? lineOf(P, new RegExp(`${TIME}(比べ ${esc(id)} 落ちた.*)$`));
+          const it = { label: `前後の比べ ${ja.replace(/\s*\(.*$/, "")} [${id}]`, rule: cmpRule, state: null, note: "" };
+          if (fell) Object.assign(it, { state: "fail", note: cut(fell[1]) });
+          else if (l) {
+            const n = Number(/違い (\d+)/.exec(l[1])?.[1] ?? 0);
+            Object.assign(it, { state: /^飛ばした/.test(l[1]) ? "skip" : n > 0 && strict ? "fail" : "done", note: cut(`${l[1]}${n > 0 && !strict ? " (知らせだけ)" : ""}`) });
+          }
+          items.push(it);
+        }
+        continue;
       }
-      items.push(it);
-    }
-    for (const label of [...new Set([...src.matchAll(/(?<![.\w])log\(`([^`$:]+):/g)].map((m) => m[1]))].filter((x) => x !== "済み")) {
-      const lines = P.split("\n").map((l) => new RegExp(`^\\d\\d:\\d\\d:\\d\\d ${esc(label)}: (.*?)(?: \\(\\d+ 秒\\))?$`).exec(l)?.[1]).filter(Boolean);
+      // 「<札>: 中身」「<札> ○: 中身」「<札> 始め (…)」の中身 (後の「(n 秒)」は落とす)
+      const lines = P.split("\n").map((l) => new RegExp(`${TIME}${esc(label)}(:| ○| ×| 始め)\\s*(.*?)(?: \\(\\d+ 秒\\))?$`).exec(l)).filter(Boolean).map((m) => ({ mark: m[1].trim(), text: m[2].replace(/^:\s*/, "") }));
       const stop = stopOf(label);
-      const it = { label, rule: preRule(head, fileRule, label), state: null, note: "" };
+      const short = label.replace(/の見張り/, "");
+      const it = { label, rule: preRule(head, fileRule, head.some((h) => h.includes(label)) ? label : short), state: null, note: "" };
+      const last = lines.at(-1);
       if (stop) Object.assign(it, { state: "fail", note: cut(stop.replace(/^\d\d:\d\d:\d\d\s*/, "").replace(/^\[[^\]]+\]\s*(済み[:：]\s*)?/, "").replace(/\s*\(\d+ 秒\)/, "")) });
-      else if (lines.length) {
-        const last = lines.at(-1);
-        const going = /^回す|並べて回す/.test(last) && !/^\d\d:\d\d:\d\d 済み: 止め/m.test(P);
-        Object.assign(it, { state: /^飛ばした/.test(last) ? "skip" : going ? "run" : "done", note: cut(last) });
+      else if (last?.mark === "×") Object.assign(it, { state: "fail", note: cut(last.text) });
+      else if (last?.mark === "○") Object.assign(it, { state: "done", note: cut(last.text) });
+      else if (last?.mark === "始め") Object.assign(it, { state: finished ? "done" : "run", note: cut(`始め ${last.text}`) });
+      else if (last) {
+        const going = /^回す|並べて回す/.test(last.text) && !finished;
+        Object.assign(it, { state: /^飛ばした/.test(last.text) ? "skip" : going ? "run" : "done", note: cut(last.text) });
       }
       items.push(it);
     }
-    out.preguard = fill(items, stOf.preguard);
+    // 後の行が出ていれば前の「回している」は済み (順に回るので)。段が済みならみな済み
+    const st = stOf.preguard;
+    const lastOut = items.findLastIndex((x) => x.state);
+    items.forEach((x, i) => { if (x.state === "run" && (i < lastOut || st === "done")) x.state = "done"; });
+    // 段が済み・飛ばし → 残りも同じ。今・止まり → 行の出ていない物は「まだ」
+    for (const it of items) if (!it.state) it.state = st === "run" || st === "fail" ? "wait" : st;
+    out.preguard = items;
   }
 
   // --- 上げ (server/web の deploy) ---
@@ -183,7 +209,7 @@ export function stageItems({ runs = [], runLines = [], stages = [], stopped = nu
     const key = it.label.split(/の|\s|\(|\[/)[0];
     const head = it.rule.split(" ")[0];
     const own = new RegExp(`${esc(head)}(?![\\w-])`); // R-06 が R-06b に当たらない
-    const hit = (t) => (!it.rule.includes(" ") && own.test(t)) || (key.length >= 2 && key !== "前後" && t.includes(key.slice(0, 3)));
+    const hit = (t) => (!it.rule.includes(" ") && own.test(t)) || (key.length >= 2 && !["前後", "main"].includes(key) && t.includes(key.slice(0, 3)));
     it.history = runLines.filter((l) => DECIDE.test(l.text) && hit(l.text)).map((l) => cut(`${l.hm} ${l.text}`, 200));
     const tag = it.label;
     const T = runWith(new RegExp(`^\\[${esc(tag)}\\]`, "m"));
