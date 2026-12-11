@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
 import { tierIdOf } from "../../services/emulator/emu-engine";
-import { type ListRow, type ListTier, type ModGroup, aimLabel, aimRangeText, sameModId, tierRankLabel, tierRankOf } from "../../services/craft-stage/engine";
+import { type ListRow, type ListTier, type ModGroup, aimLabel, aimRangeText, rowHasModId, rowModIds, rowTierAtIlvl, sameModId, tierRankLabel, tierRankOf } from "../../services/craft-stage/engine";
 import { fmtPct } from "../../utils/format-pct";
 import { computed, onMounted, ref } from "vue";
 import { AIM_MAX, craftStage as s, type AimPick } from "../../state/craft-stage";
@@ -40,7 +40,7 @@ else if (seed) draft.value = draft.value.map((a) => (sameModId(a.modId, seed.mod
 const GROUPS: ModGroup[] = forRoutes ? ["normal", "rune", "essence", "desecrated", "otherworldly"] : ["normal", "essence", "desecrated", "otherworldly"];
 
 const idOf = (r: ListRow, t: ListTier): { modId: string; idx: number } => tierIdOf(s.data.value, r, t);
-const pickedOf = (r: ListRow): AimPick | undefined => draft.value.find((a) => r.tiers.some((t) => sameModId(t.modId ?? r.id, a.modId)));
+const pickedOf = (r: ListRow): AimPick | undefined => draft.value.find((a) => rowHasModId(r, a.modId));
 const pickOf = (r: ListRow, t: ListTier): AimPick | null => {
   const { modId, idx } = idOf(r, t);
   return idx < 0 ? null : { modId, minTierIndex: idx, label: `${t.text} (${tierRankLabel(t.tier)})`, at: `${modId}:${t.rank}` };
@@ -60,8 +60,8 @@ function toggle(r: ListRow, e?: Event): void {
   if (whyNot(r)) return;
   // 同じ系統をまとめた行 (スペル / ミニオン / 近接 / 投射物のスキルのレベルなど) は、どれを狙うか段の表で選んでもらう
   // (2026-10-16 アミュレットのスペルスキル +3 の確かめ: 前は並びの最後の投射物 +1 が狙いになっていた)
-  if (new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1) { table.value?.openRow(r.id); if (e?.target instanceof HTMLInputElement) { e.target.checked = false; } return; }
-  const t = [...r.tiers].reverse().find((x) => x.ilvl <= s.itemLevel.value) ?? r.tiers[r.tiers.length - 1];
+  if (rowModIds(r).length > 1) { table.value?.openRow(r.id); if (e?.target instanceof HTMLInputElement) { e.target.checked = false; } return; }
+  const t = rowTierAtIlvl(r, s.itemLevel.value);
   const p = t ? pickOf(r, t) : null;
   if (p) draft.value = [...draft.value, p];
 }

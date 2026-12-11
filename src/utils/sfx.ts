@@ -10,6 +10,7 @@
 import { ref } from "vue";
 import { parseKey } from "../services/craft-stage/key";
 import { parseRuneKey } from "../services/craft-stage/stage-runes";
+import { isVaalInfuser } from "../services/craft-stage/engine";
 
 /** 小さめ (ゲームの音は 0 dB まで出ているので、そのままだと大きい) */
 const VOLUME = 0.12;
@@ -47,7 +48,7 @@ function sfxOf(key: string): string {
   if (p.type === "reveal") return p.index !== null ? "reveal" : "orb";
   if (p.type !== "currency") return "orb";
   if (key === "jeweller_greater") return "jeweller-greater";
-  if (key.startsWith("vaal_infuser")) return "vaal-infuser";
+  if (isVaalInfuser(key)) return "vaal-infuser";
   if (parseRuneKey(key)) return /Soul Core/i.test(key) ? "soulcore" : "rune";
   return SFX_OF_KIND[p.kind] ?? "orb";
 }

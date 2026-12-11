@@ -2,7 +2,7 @@
  * stage-mod-list-look.ts — StageModList.vue の見た目の表と名前の小物 (2026-10-22 StageModList が 500 行に届いたので分けた。中身は前のまま)。
  * 節の色 (TONE)・重みの出どころの文 (weightNote)・エッセンスの名前 (essName・tierName)
  */
-import { DESECRATION_EXCLUSIVE_COUNT, ESSENCE_KEYS, essenceKey, isAlloyName, isEssenceGroup, type ListRow, type ModGroup, type StageItem } from "../../../services/craft-stage/engine";
+import { DESECRATION_EXCLUSIVE_COUNT, ESSENCE_KEYS, essenceKey, isAlloyName, isEssenceGroup, rowTopTier, type ListRow, type ModGroup, type StageItem } from "../../../services/craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { jewelEmotionJa } from "../../../services/htc/patch";
@@ -17,12 +17,12 @@ const ESS_JA = new Map(Object.values(ESSENCE_KEYS).map((k) => [k.en, k.ja]));
 export function essName(r: ListRow, item: StageItem | null): string | null {
   if (!isEssenceGroup(r.group)) return null;
   // 完全エッセンスはエンジンの名前 (ListTier.essence)。棚の名前では深淵の完全エッセンスが日本語の画面でも英語のままだった (2026-10-24、スイッチ essTier)
-  const perfect = r.group === "perfect_essence" ? r.tiers[0]?.essence : undefined;
+  const perfect = r.group === "perfect_essence" ? rowTopTier(r)?.essence : undefined;
   if (perfect) return tr(perfect.ja, perfect.en);
   const key = essenceKey(r.group === "perfect_essence" ? "perfect" : "normal", r.id);
   const n = nameOfKey(key, item);
   if (n && n !== key) return n;
-  const top = r.tiers[0]?.name;
+  const top = rowTopTier(r)?.name;
   return top ? tr(ESS_JA.get(top) ?? jewelEmotionJa(top) ?? top, top) : null;
 }
 /** 金の縁のエッセンスの札か (英語名で見る): パーフェクトエッセンスと、同じ付き方 (レアから 1 個取り除き確定で 1 個足す) の合金とアビスのエッセンス (U-12r3 ⑤、オーナー 12-02) */

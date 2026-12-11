@@ -7,7 +7,7 @@
  * poe2db の ModFamilyList から取った正式名 (family-names.json、scripts/build-family-names.mjs) に引き直す。鍵は変えない (塞ぐ決まりはエンジンのまま)。
  */
 import namesFile from "./family-names.json";
-import { familiesOf, type ListRow, type ModGroup, type PatchData } from "../../../services/craft-stage/engine";
+import { familiesOf, rowModIds, rowTiersByMod, type ListRow, type ModGroup, type PatchData } from "../../../services/craft-stage/engine";
 import { isEssenceGroup } from "../../../services/craft-stage/mod-list";
 
 const NAMES = (namesFile as { names: Record<string, string[]> }).names;
@@ -16,9 +16,9 @@ const NAMES = (namesFile as { names: Record<string, string[]> }).names;
 const namesOfKey = (key: string): string[] => NAMES[key] ?? [key];
 
 /** 行の系統の鍵 (エンジンの familiesOf、E-11。まとめた行は段ごとの MOD を全部) */
-function rowFamilyKeys(data: PatchData | null | undefined, r: Pick<ListRow, "id" | "tiers">): Set<string> {
+function rowFamilyKeys(data: PatchData | null | undefined, r: ListRow): Set<string> {
   const out = new Set<string>();
-  for (const id of new Set([r.id, ...r.tiers.map((t) => t.modId ?? r.id)])) {
+  for (const id of new Set([r.id, ...rowModIds(r)])) {
     const m = data?.mods.get(id);
     if (m) for (const k of familiesOf(m)) out.add(k);
   }
@@ -29,10 +29,8 @@ function rowFamilyKeys(data: PatchData | null | undefined, r: Pick<ListRow, "id"
 const shapeOf = (text: string): string => text.replace(/\([^()]*\d[^()]*\)|[+-]?\d+(?:\.\d+)?/g, "#");
 
 /** 行の段を MOD ごとに (まとめた行は段ごとの MOD の id) */
-function modTiers(r: Pick<ListRow, "id" | "tiers">): Array<[string, ListRow["tiers"]]> {
-  const by = new Map<string, ListRow["tiers"][number][]>();
-  for (const t of r.tiers) { const id = t.modId ?? r.id; by.set(id, [...(by.get(id) ?? []), t]); }
-  return [...by.entries()];
+function modTiers(r: ListRow): Array<[string, ListRow["tiers"]]> {
+  return [...rowTiersByMod(r).entries()];
 }
 
 /**
@@ -81,8 +79,8 @@ export function sameFamilyRows(data: PatchData | null | undefined, rows: readonl
 }
 
 /** MOD 一覧の 1 行 (同じ系統をまとめた行は段ごとの MOD を全部) の系統の正式名。重なりは 1 つ */
-export function rowFamilyNames(data: PatchData | null | undefined, r: Pick<ListRow, "id" | "tiers">): string[] {
-  const ids = new Set([r.id, ...r.tiers.map((t) => t.modId ?? r.id)]);
+export function rowFamilyNames(data: PatchData | null | undefined, r: ListRow): string[] {
+  const ids = new Set([r.id, ...rowModIds(r)]);
   const out = new Set<string>();
   for (const id of ids) {
     const m = data?.mods.get(id);

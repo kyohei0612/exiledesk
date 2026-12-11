@@ -1,9 +1,9 @@
 /**
  * craft-stage-help-mods.ts — 棚のカードの「付く MOD」・短い名前・特別なエッセンス。craft-stage-help.ts から分けた (2026-10-16、500 行の決まり)
  */
-import { fillModText, tierDisplayRanges, essenceLevelOf, isRune, runeEffectFor, runeOf, parseKey, essencePartsOf, type Mod, type PatchData, CATALYSTS as HTC_CATALYSTS, type StageItem, isEmotion } from "../../services/craft-stage/engine";
+import { fillModText, tierDisplayRanges, essenceTierOf, essenceTierSpan, isRune, runeEffectFor, runeOf, parseKey, essencePartsOf, type Mod, type PatchData, CATALYSTS as HTC_CATALYSTS, type StageItem, isEmotion } from "../../services/craft-stage/engine";
 import { ABYSS_FAMILY, essenceTarget, infiniteChoices, isInfiniteEssence } from "../../services/craft-stage/apply-essence";
-import { hasRawFamily, sharesRawFamily } from "../../services/mods/mod-rules";
+import { hasRawFamily } from "../../services/mods/mod-rules";
 import { oneOfMod } from "../../services/craft-stage/stage-core";
 import { enOf } from "./craft-stage-shelf";
 import { lang, tr } from "../../i18n/lang";
@@ -14,9 +14,8 @@ import { ESSENCE_KEYS } from "../../services/htc/essence-key-table";
 import { GONE_IN_100 } from "../../services/htc/gone-in-100";
 import { prepareEssence } from "../../services/craft-stage/spec/essence-specs";
 
-/** エッセンスで付く段 (完全は一番上、ほかはエッセンスの等級の段。無ければ一番上)。craft-stage-help.ts も使う */
-export const essenceTierOf = (t: { level: string; mod: Mod }): Mod["tiers"][number] | undefined =>
-  t.level === "perfect" ? t.mod.tiers[0] : t.mod.tiers.find((x) => essenceLevelOf(String(x.name ?? "")) === t.level) ?? t.mod.tiers[0];
+/** エッセンスで付く段 (完全は一番上、ほかはエッセンスの等級の段。無ければ一番上)。式はエンジン (12-11 ジン)。craft-stage-help.ts もここから読む */
+export { essenceTierOf };
 
 /** 英語の画面か (2026-10-10 英語版) */
 const isEn = (): boolean => lang.value === "en";
@@ -29,30 +28,14 @@ const isEn = (): boolean => lang.value === "en";
  * エッセンスの値が一般 MOD (同じ系統・同じ側) のどのティアに当たるか (2026-10-05 オーナー「エッセンスはティアも一応欲しいな、
  * ここからここまでのティアみたいな、もしティア間で被るなら」)。1 つ目の値の範囲が重なるティアを全部。T1 が一番上
  */
-function essenceTierSpan(data: PatchData, item: StageItem, mod: Mod, range: readonly number[] | undefined): string | null {
-  if (!range || range.length < 2) return null;
-  const lo = Math.min(range[0]!, range[1]!), hi = Math.max(range[0]!, range[1]!);
-  const pool = item.cls.pools.normal;
-  const ids = mod.type === "prefix" ? pool.prefixes : pool.suffixes;
-  for (const id of ids) {
-    const m = data.mods.get(id);
-    if (!m || !sharesRawFamily(m, mod) || !m.tiers.length) continue;
-    const n = m.tiers.length;
-    const hit: number[] = [];
-    m.tiers.forEach((t, i) => {
-      const r = t.ranges[0];
-      if (!r || r.length < 2) return;
-      const a = Math.min(r[0]!, r[1]!), b = Math.max(r[0]!, r[1]!);
-      if (a <= hi && lo <= b) hit.push(n - i);
-    });
-    if (!hit.length) {
-      const top = m.tiers[n - 1]!.ranges[0];
-      return top && lo > Math.max(top[0]!, top[1]!) ? tr(`一般 MOD の T1 (全 ${n} ${TIER}) より上`, `Above normal T1 (of ${n} tiers)`) : null;
-    }
-    const best = Math.min(...hit), worst = Math.max(...hit);
-    return tr(`一般 MOD の ${best === worst ? `T${best}` : `T${worst}〜T${best}`} 相当 (全 ${n} ${TIER})`, `≈ normal ${best === worst ? `T${best}` : `T${worst}-T${best}`} (of ${n} tiers)`);
-  }
-  return null;
+function essenceTierSpanText(data: PatchData, item: StageItem, mod: Mod, range: readonly number[] | undefined): string | null {
+  // 段の数えはエンジンの essenceTierSpan (12-11 ジン)。ここは文だけ
+  const sp = essenceTierSpan(data, item, mod, range);
+  if (!sp) return null;
+  const n = sp.of;
+  if ("above" in sp) return tr(`一般 MOD の T1 (全 ${n} ${TIER}) より上`, `Above normal T1 (of ${n} tiers)`);
+  const { best, worst } = sp;
+  return tr(`一般 MOD の ${best === worst ? `T${best}` : `T${worst}〜T${best}`} 相当 (全 ${n} ${TIER})`, `≈ normal ${best === worst ? `T${best}` : `T${worst}-T${best}`} (of ${n} tiers)`);
 }
 
 export function stageAdds(key: string, data: PatchData | null, item: StageItem | null): { head: string; lines: string[]; tier?: string | null } | null {
@@ -85,7 +68,7 @@ export function stageAdds(key: string, data: PatchData | null, item: StageItem |
       const nums = [...(t.mod.text ?? "").matchAll(/\d+(?:\.\d+)?/g)].map((x) => x[0]);
       text = text.replace(/#/g, () => nums.shift() ?? "#");
     }
-    return { head: tr(`付く MOD (${t.side === "prefix" ? "プレフィックス" : "サフィックス"})`, `Adds (${t.side === "prefix" ? "Prefix" : "Suffix"})`), lines: text.split("\n").filter(Boolean), tier: tier ? essenceTierSpan(data, item, t.mod, tier.ranges[0]) : null };
+    return { head: tr(`付く MOD (${t.side === "prefix" ? "プレフィックス" : "サフィックス"})`, `Adds (${t.side === "prefix" ? "Prefix" : "Suffix"})`), lines: text.split("\n").filter(Boolean), tier: tier ? essenceTierSpanText(data, item, t.mod, tier.ranges[0]) : null };
   }
   return null;
 }

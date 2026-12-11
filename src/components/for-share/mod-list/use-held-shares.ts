@@ -4,7 +4,7 @@
  * 計算はエンジンの heldOdds (打つ処理・計算機と同じ決まり。tests/held-odds-parity.test.ts)。held が null = 持っていない (出やすさ = 同じ側の重みの割合)
  */
 import { computed, type ComputedRef } from "vue";
-import { heldOdds, type ListRow, type ListTier, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { heldOdds, rowModIds, tierIdOf, type ListRow, type ListTier, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { TIER } from "../../../state/for-share/tier-word";
 import { fmtPct } from "../../../utils/format-pct";
 import { tr } from "../../../i18n/lang";
@@ -57,18 +57,17 @@ export function useHeldShares(held: () => HeldAt | null, data: () => PatchData |
   function heldShare(r: ListRow): number {
     const h = heldCands.value;
     if (!h || !(h.total > 0)) return 0;
-    const ids = new Set(r.tiers.map((t) => t.modId ?? r.id));
+    const ids = new Set(rowModIds(r));
     let w = 0;
     for (const id of ids) w += h.byMod.get(id)?.w ?? 0;
     if (!(w > 0) && [...ids].some((id) => h.unseen?.has(id))) return UNSEEN_SHARE;
     return w / h.total;
   }
   /** その段が持っている物で付く確率 (下限より下・アイテムレベルが届かない段は 0) */
-  function heldTierShare(r: ListRow, t: { name: string; ilvl: number; modId?: string }): number {
+  function heldTierShare(r: ListRow, t: ListTier): number {
     const h = heldCands.value;
     if (!h || !(h.total > 0)) return 0;
-    const id = t.modId ?? r.id;
-    const idx = tierIndexOf(id, t);
+    const { modId: id, idx } = tierIdOf(data(), r, t);
     const w = h.byMod.get(id)?.tiers.find((x) => x.index === idx)?.w ?? 0;
     if (!(w > 0) && h.unseen?.get(id)?.includes(idx)) return UNSEEN_SHARE;
     return w / h.total;

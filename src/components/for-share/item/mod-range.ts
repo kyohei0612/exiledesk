@@ -5,7 +5,7 @@
  * ｔ３ならＴ３の幅で完成形に表示させる感じで。ティア見たら分かるしね」)。品質で伸びる MOD は伸びた後の幅 (カードの数と同じ boostedMod)。
  * 幅の数はエンジンの段 (tierDisplayRanges) から引くだけで、部品の中で作らない (U-02)。もとはシミュの goal-range.ts (sim-amu-tier2、未 push) を吸った物。
  */
-import { boostedMod, tierDisplayRanges, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
+import { boostedMod, stageTierOf, tierDisplayRanges, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";
 
 /** 減少の文 (データの値は負、文は正の数で出す) */
 const DOWN = /減少|低下|少なく|短く|遅く|reduced|less|slower|shorter/i;
@@ -29,7 +29,7 @@ export function modRangeTail(data: PatchData | null | undefined, item: StageItem
 /** 値ごとの幅「47-50」(値の数と同じ長さ。出さない条件は modRangeTail と同じ = null) */
 function modRangeParts(data: PatchData | null | undefined, item: StageItem, m: StageMod, text: string): string[] | null {
   if (!data || !m.values.length || m.unrevealed) return null;
-  const tier = data.mods.get(m.modId)?.tiers[m.tierIndex];
+  const tier = stageTierOf(data, m);
   if (!tier) return null;
   const rs = tierDisplayRanges(tier);
   if (rs.length !== m.values.length) return null;

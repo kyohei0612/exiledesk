@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { flag } from "../../../web/release-flags";
-import { isEssenceGroup, modListFor, sameModId, tagLabel, type ListRow, type ListTier, type ModGroup, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { isEssenceGroup, modListFor, rowHasModId, rowModIds, rowTopTier, sameModId, tagLabel, type ListRow, type ListTier, type ModGroup, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { FACTION_TAGS, factionOf, groupLabelOf, runeEnOf, shownTags, TAG_STYLE } from "../../../services/craft-stage/mod-list";
 import { fmtPct } from "../../../utils/format-pct";
 import { tr } from "../../../i18n/lang";
@@ -148,7 +148,7 @@ const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.valu
 const query = ref(""); useSearchHit(() => listEl.value, query, flag("modSearchHit")); // 当たった字に色 (U-12r5、要望 72ff8a12)
 const findBack = flag("modSearchBack"); // 検索欄を外して案内を出す (U-12r、オーナー 12-01)。findBack = 検索欄だけ戻す (U-12r4、オーナー 12-06 夜「検索機能はツリーとMOD一覧内でもやっぱり復活させて」)。案内は文字の幅の目立つ札 (U-12r2、12-02、styles/mod-source.css)
 /** U-12r3 (オーナー 12-02。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
-const multi = (r: ListRow): boolean => new Set(r.tiers.map((t) => t.modId ?? r.id)).size > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
+const multi = (r: ListRow): boolean => rowModIds(r).length > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -312,7 +312,7 @@ const tierTags = (r: ListRow, t: ListTier): string[] => { if (!t.modId || sameMo
  */
 function jumpTo(modId: string, rank: string | null): boolean {
   query.value = "";
-  const hit = sections.value.flatMap((sec) => sec.columns.flatMap((c) => c.items.map((r) => ({ sec, r })))).find(({ r }) => sameModId(r.id, modId) || r.tiers.some((t) => sameModId(t.modId ?? r.id, modId)));
+  const hit = sections.value.flatMap((sec) => sec.columns.flatMap((c) => c.items.map((r) => ({ sec, r })))).find(({ r }) => sameModId(r.id, modId) || rowHasModId(r, modId));
   if (!hit) return false;
   const key = `${hit.sec.sid}:${hit.r.id}`;
   if (phone && secClosed.value.has(hit.sec.sid)) toggleSec(hit.sec.sid);
@@ -438,7 +438,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in multi(r) ? [] : shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>
-                  <span v-if="essName(r, props.item) && !essEach(r)" data-ess-tag :data-ess-perfect="r.group === 'perfect_essence' && isGoldEss(r.tiers[0]?.essence?.en) || undefined" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}{{ essMore(r) }}</span>
+                  <span v-if="essName(r, props.item) && !essEach(r)" data-ess-tag :data-ess-perfect="r.group === 'perfect_essence' && isGoldEss(rowTopTier(r)?.essence?.en) || undefined" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}{{ essMore(r) }}</span>
                   <span v-if="props.onOf ? props.onOf(r) : r.on" class="shrink-0 whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span>
                   <slot name="row-tag" :row="r" />
                 </span>
