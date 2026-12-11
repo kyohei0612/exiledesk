@@ -9,7 +9,7 @@
   線・打つ手の札・引っ張る線・合流の線は Vue Flow の zoom-pane (倍率と移動が掛かる層) に描く。100 人回す計算はまだ繋がない
 -->
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, useId, watch } from "vue";
 import type { NodeMouseEvent } from "@vue-flow/core";
 import "@vue-flow/core/dist/style.css";
 import Icon from "../../../components/ui/Icon.vue";
@@ -52,7 +52,7 @@ import { ODDS_NOTE, runPrice, useTreeRun } from "./use-tree-run";
 import TreeRunBar from "./TreeRunBar.vue";
 import TreeFlowSteps from "./TreeFlowSteps.vue"; import DataNote from "../../../components/ui/DataNote.vue"; import { flag, type Flag } from "../../../web/release-flags"; import WebFooter from "../../../web/WebFooter.vue"; import { confirmFocus, confirmOpening } from "./confirm-focus";
 /** (run F11 ㉕) 板とミニマップの欄に印を付け、side-top.css・side-like-daily.css の :has を印で見る (縮める 1 歩ごとに画面のほぼ全部の様式を計算し直していた)。mapOn = 右の列にミニマップが出ているか (TreeCanvasTools から) */
-const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = Math.random().toString(36).slice(2, 9); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
+const mapOn = ref(false); const sideGrid = flag("sideGrid"); const Side = reuseTemplate(); const rowId = useId(); // (U-54 ①、スイッチ sideGrid) 板を「頭・帯・木」の列と右の列の 2 区画に並べる。右の列は 1 つの塊を前の置き場 (木の段) か区画のどちらかに描く
 import { drawnBelow, holdLinks, type OnlyOut } from "./tree-hand-plan"; import { bulkMatesOf, bulkOn, pickBulk } from "./tree-hand-bulk"; import { useJunkTidy } from "./use-junk-tidy"; import { clearHandAt } from "./tree-clear-hand"; import { chaosSkip } from "./tree-chaos-skip"; import { askRunes, putRunes, runesBefore } from "./tree-rune-ask"; import { runeMisses } from "../../../services/simulator/tree/tree-rune-miss"; import { fillLaterSame, markRedo, pickFoldMirrors, pickSameJunk, putRedo, redoGoneOf, redoMatesOf, sameJunkOf } from "./tree-junk-same"; import { askMates } from "./tree-mate-ask"; import { foldMirrors } from "../../../services/simulator/tree/tree-fold-frac-chaos"; import { stackFoldOf, stripFolds } from "../../../services/simulator/tree/tree-strip-fold"; import { askLane } from "./tree-lane-ask"; import { pickQuit, takeQuitAll } from "./tree-whittle-quit";
 import TreeTabs from "./TreeTabs.vue";
 import TreeCanvas from "./TreeCanvas.vue"; import type { PageCtx, Panel, Surface } from "./use-tree-surface"; import { tabKeyAt } from "./tree-tab-keys";

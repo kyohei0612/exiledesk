@@ -19,6 +19,7 @@ import { track } from "../../../utils/track";
 import { capDivOf, runPrice } from "../../../services/simulator/tree/run-price";
 import { tr } from "../../../i18n/lang";
 import { flag } from "../../../web/release-flags";
+import { randomSeed } from "../../../services/craft-stage/engine";
 
 /** 回す人数 (帯の「100 人回した時」と同じ) */
 export const RUN_N = 100;
@@ -27,7 +28,7 @@ export const FEW_N = 10;
 /** 普段の 100 人回しの種 (S-70c): 押すたびに新しい数。開発版だけ URL の seed=<数> で決められる (前後を比べる台本用) */
 function freshSeed(): number {
   const fixed = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("seed")) : 0;
-  return fixed > 0 ? fixed : 1 + Math.floor(Math.random() * 0x7fffffff);
+  return fixed > 0 ? fixed : randomSeed();
 }
 /**
  * 穴チェックの走行の人数 (10-27 オーナー「テストで回す」: 足りない所があっても断らず回し、どの箱で何人止まったか・どこでループしたかを出す。
