@@ -50,6 +50,8 @@ const INFUSER: Record<string, { groups: ItemGroup[]; ja: string; en: string }> =
   vaal_infuser_martial: { groups: ["martial"], ja: "マーシャル武器", en: "Martial Weapons" },
   vaal_infuser_caster: { groups: ["caster"], ja: "ワンド・スタッフ・セプター", en: "Wands, Staves and Sceptres" },
 };
+/** ヴァールの注入の鍵か (INFUSER の 4 つ。12-11 デザインの頼み、sfx の音の振り分け) */
+export const isVaalInfuser = (key: string): boolean => Object.prototype.hasOwnProperty.call(INFUSER, key);
 /** 上限を超えた時にコラプトする確率。公式の値は無く、コミュニティの報告の約 25% (2026-10-12 オーナー「25% と言われてる、説明でコミュニティの確率参照で」) */
 export const INFUSER_CORRUPT_P = 0.25; // E-74
 /** アーキテクトオーブで壊れる確率。説明文・poe2wiki の「50%」(有力、要望 ㉞-3) */

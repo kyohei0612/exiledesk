@@ -121,6 +121,11 @@ export function baseSocketsOf(base: string, category: string): number {
   const cap = socketCapOf(base, category);
   return cap > 0 ? cap + 1 : 0;
 }
+/** 品のソケットを白の時からある数 (baseSocketsOf) まで増やす (多ければそのまま)。12-11 デザインの頼みで state/for-share/stage-steps.ts の fullSockets から移した */
+export const withBaseSockets = (it: StageItem): StageItem => {
+  const want = baseSocketsOf(it.base, it.cls.category);
+  return want > (it.sockets ?? 0) ? { ...it, sockets: want } : it;
+};
 
 /**
  * 熟練工のオーブで付けられるソケットの数 (0 = 付けられない部位)。PoB の socketLimit − 2 (胴・両手 2 / ほか 1)。

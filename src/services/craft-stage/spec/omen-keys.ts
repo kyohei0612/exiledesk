@@ -21,3 +21,6 @@ export const OMEN_KEY = {
   /** 祝福 (暗黙だけ振り直す、E-39) */
   blessed: "OmenoftheBlessed",
 } as const;
+
+/** お告げの鍵か (price-keys.json の omens キーはどれも "Omen" で始まる。12-11 シミュの頼み、予見済みの品で隠す手。parseKey はお告げを currency と読む) */
+export const isOmenKey = (key: string): boolean => key.startsWith("Omen");

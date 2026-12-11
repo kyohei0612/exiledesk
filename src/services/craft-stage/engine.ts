@@ -43,7 +43,7 @@ export { makeStageMod, withMod, without, catalystBoosts } from "./stage-core";
 // 2 行の MOD (エッセンス・合金) の値の無い固定の行 (「+1 to Level of all Spell Skills」) を 1 点の段の幅に足した写しと、写しから元へ戻す口 (E-57。シミュの貼り付けの解き方の池)
 export { fixedLinesOf, withFixedLines, realOfFixed, type FixedLine } from "./fixed-lines";
 // ソケットの上限・白の時からあるソケットの数 (規格外。エミュの新品とツリーのスタートが同じ数で始める)
-export { socketCapOf, baseSocketsOf } from "./stage-runes";
+export { socketCapOf, baseSocketsOf, withBaseSockets } from "./stage-runes";
 export { dpsText } from "./stage-pob";
 export { DEF } from "./defence";
 
@@ -64,6 +64,9 @@ export { isEssenceGroup } from "./mod-list";
 export { modListFor } from "./mod-list";
 // 行の引き (行の id か段の modId)・白の品に自然に付く割合・同じ MOD の id か・データにあるか・「その段以上」の値の幅の文 (12-11 デイリー・エミュの頼み)
 export { rowOfModId, sideShareOf, modKnown, aimRangeText } from "./mod-list";
+// 行のうちその MOD の段・行の段 → MOD と段の番号・行の MOD の id の組・行にその MOD があるか・一番上の段・アイテムレベルで付く一番上の段・MOD ごとの段・品の MOD の今の段・エッセンスで付く段と一般 MOD のティアの当たり (12-11 シミュ・デザインの頼み)
+export { tiersOfMod, tierIdOf } from "./mod-list";
+export { rowModIds, rowHasModId, rowTopTier, rowTierAtIlvl, rowTiersByMod, stageTierOf, essenceTierOf, essenceTierSpan, type EssenceTierSpan } from "./mod-list-rows";
 export { previewUse } from "./use-preview";
 export { tierDisplayRanges } from "../mods/stat-scale";
 export { inGroup } from "../mods/item-classes";
@@ -112,7 +115,7 @@ export { OMEN_FOR } from "./omens";
 export { parseKey, revealKey, essenceKey, type ParsedKey, type EssenceTier } from "./key";
 export { actionClass, actionClassOf, actionClassOfKey, type ActionClass, type ActionName } from "./spec/action-class";
 export { FACTION_TAG, OMEN_EXCLUSIVE, omenFor, omenRivals, omenSideOf, omensOfKind, toggleOmen } from "./spec/omen-layer";
-export { OMEN_KEY } from "./spec/omen-keys";
+export { OMEN_KEY, isOmenKey } from "./spec/omen-keys";
 export { addCandidatesOf, addSidesOf, boneSlotOf, removalOf, removeSideOf, type BoneSlot, type Removal } from "./spec/basis";
 export { RUNES, runeOf, isRune, runeEffectFor, bondedFor } from "./stage-runes";
 export { withRunes, runeIdByName } from "../../vendor/poe2htc/engine/runes";
@@ -182,3 +185,6 @@ export type { ModSwap } from "./mod-swap";
 export { sameStageMod, modSwapsOf, undoModSwaps } from "./mod-swap";
 // 同じ MOD の id か・modId の組の引き・of にあって from に無い MOD (同じ modId の見方、12-11 デイリー・シミュの頼み)
 export { sameModId, modIdSet, modsMissing } from "./mod-swap";
+// 打たずに品の形を作る (印・MOD の並び・ソケット・品質。完成形の品を組む・見せる所、12-11 シミュの頼み)・ヴァールの注入の鍵か (12-11 デザインの頼み)
+export { markMods, markModsIn, mapMods, withoutMods, withModsAdded, withModList, withSockets, withQuality, type ModMark } from "./item-shape";
+export { isVaalInfuser } from "./apply-extra";
