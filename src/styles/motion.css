@@ -10,7 +10,7 @@
    (12-11 オーナー 本番 0.1.902「エミュからしみゅへってなった時一回チラつくんよな画面」。開発版でコマを数えた: シミュ → エミュで 1 コマ目 不透明度 1・2 コマ目 0)。
    今は印を描く前 (同じコマ) に付け、動きは位置だけ */
 :root[data-look="forge"] main.fx-enter .g-panel,
-:root[data-look="forge"] main.fx-enter [data-stage-table] { animation: fx-rise var(--exile-motion-slow) var(--exile-ease-out) both; }
+:root[data-look="forge"] main.fx-enter [data-stage-table] { animation: fx-rise var(--exile-motion-slow) var(--exile-ease-out) backwards; }
 :root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(2) { animation-delay: 60ms; }
 :root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(3) { animation-delay: 120ms; }
 :root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(n+4) { animation-delay: 180ms; }
@@ -38,18 +38,20 @@
    前は全部の箱が上から降り (fx-box)、線が親から描かれた (fx-draw) が、CSS の animation は「新しい箱」と「戻ってきた箱」を見分けられず、
    タブを替えた時 (display: none から戻る) や描き直しで、今ある箱が一度消えてふわっと出直した (12-11 オーナー「一回消えて出現するのキモすぎる」)。
    新しい箱は card-motion.ts が木のタブごとの箱の番号で見分けて .fx-box-new を付ける (今ある箱は付かないので消えない)。箱が 60 を超える木は切る (data-tree-many) */
-:root[data-look="forge"]:not([data-tree-many]) [data-tree-box].fx-box-new { animation: fx-box-in 120ms var(--exile-ease-out) both; }
+:root[data-look="forge"]:not([data-tree-many]) [data-tree-box].fx-box-new { animation: fx-box-in 120ms var(--exile-ease-out) backwards; }
 @keyframes fx-box-in { from { opacity: 0; transform: scale(0.97); } }
 /* 縮めて見ている時に押した箱の窓 (data-tree-pop) は、押した箱の見えている大きさ (card-motion.ts が押す前に置く --tree-pop-k) から等倍へ、箱の所でそのまま大きくなる。
    消えたり薄くなったりはしない。前は窓の中の箱に出る動き (fx-box) が掛かり、窓の枠だけ先に出て箱が一度消えてから出た (12-11 オーナー「一回消えてひょうじしたからそのまま大きくするだけでいい」)。
    大きくなる中心は窓の中の箱の真ん中 (窓の余白 14px と、上の札の分 24px・札が 2 段の時 46px は tree-forge-b.css。箱は 316×110) */
-:root[data-look="forge"] [data-tree-pop] { transform-origin: 172px 79px; animation: fx-tree-pop-grow 160ms var(--exile-ease-out) both; }
+:root[data-look="forge"] [data-tree-pop] { transform-origin: 172px 79px; animation: fx-tree-pop-grow 160ms var(--exile-ease-out) backwards; }
 :root[data-look="forge"] [data-tree-pop]:has([data-tree-box] .head-a > :nth-child(2)) { transform-origin: 172px 101px; }
 @keyframes fx-tree-pop-grow { from { transform: scale(var(--tree-pop-k, 0.6)); } }
 
-/* ⑤ 窓と浮かぶ説明: 下から */
+/* ⑤ 窓と浮かぶ説明: 下から。
+   from だけの動き (fx-rise・fx-box-in・fx-tree-pop-grow・fx-pop) は fill を backwards にする (both にしない)。both は終わった後も transform の動きが残り、
+   Chrome がその面を中の position: fixed の基準にするので、シミュの手の窓で持ったカレンシーの絵が窓の左上の分 (1920 で約 100px) マウスからずれた (12-11 夜、シミュの係が測った) */
 /* 画面いっぱいの面 (シミュの完成形の設定をページの中に出す時の role="dialog" の g-panel) は窓ではないので出さない (画面の移りで一度消えて見えた、12-11) */
-:root[data-look="forge"] :is([role="dialog"], [role="tooltip"], [data-hover-card]):not(.g-panel.w-full) { animation: fx-pop var(--exile-motion-base) var(--exile-ease-out) both; }
+:root[data-look="forge"] :is([role="dialog"], [role="tooltip"], [data-hover-card]):not(.g-panel.w-full) { animation: fx-pop var(--exile-motion-base) var(--exile-ease-out) backwards; }
 @keyframes fx-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 
 /* ⑥ 読み込み: 上の細い線 */
