@@ -49,7 +49,7 @@ import "../../styles/forge-tabs.css";
 import "../../styles/forge-tools.css";
 import "../../styles/forge-more.css";
 import { pcViewOn, turnByButton } from "../../utils/phone-pc-view";
-import { getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
+import { closedText, getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, twoOn, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
 import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices, type RunNums } from "./daily-trees";
 import DailyTreeTabs from "./DailyTreeTabs.vue";
@@ -88,7 +88,7 @@ const heat = computed(() => (left.value < 60_000 ? "last" : left.value < 600_000
 /** 完成を押した時の精査 (doneGate、D-35b ③) の控え。見本の木は下の begin の中ですぐ開くので、木を開く所より前に置く */
 const doneNote = ref<string | null>(null);
 let doneSeen = new Set<string>(), justOpened = false, keepNote = false;
-/** スタートを押してここへ来た時に挑戦が始まる (POST /daily/start)。データが来るまで待つ。今日でない・14:50 を過ぎた時はサーバーが断る。始めていれば同じ挑戦が返る */
+/** スタートを押してここへ来た時に挑戦が始まる (POST /daily/start)。データが来るまで待つ。今日でない・始めの締め切り (D-39e) を過ぎた時はサーバーが断る。始めていれば同じ挑戦が返る */
 const refused = ref<StartError | null>(null);
 /** 名前がサーバーに無いと分かった (置き場の作り直し等)。その場で名前の窓を出し、決めたらそのまま始める (D-51b)。閉じたら一覧へ戻る案内 */
 const askNick = ref(false);
@@ -381,7 +381,8 @@ function submittedNote(): string {
   return r.rate >= SOLVE_RATE ? tr(`提出した: 完成 1 個あたり ${r.cost} 神 (完成率 ${r.rate}%)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: ${r.cost} div per finished item (${r.rate}% finished). Today's challenge is over; the tree is view-only.`) : zeroRanked(props.topic.id) ? tr(`提出した: 完成 0 の記録 (順位は完成した人の下に載る)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished (ranked below those who finished). Today's challenge is over; the tree is view-only.`) : tr(`提出した: 完成 0 で順位に載らない記録。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished, so not ranked. Today's challenge is over; the tree is view-only.`);
 }
 const REFUSED: Record<StartError, () => string> = {
-  closed: () => tr("今日のスタートは 14:50 で締めた。次のお題は 16:00。", "Today's start closed at 14:50. The next challenge opens at 16:00."),
+  // 締めの字は表 COURSE_CLOCK から作る (D-39e)
+  closed: () => { const c = closedText(twoOn()); return tr(c.ja, c.en); },
   notToday: () => tr("このお題は今日の物ではないので挑戦できない。", "This isn't today's challenge, so it can't be taken."),
   nick: () => tr("ニックネームを決めてから一覧のスタートを押す。", "Choose a nickname, then press Start on the list."),
   net: () => tr("サーバーにつながらない。少し待って開き直す。", "Couldn't reach the server. Try again in a moment."),
@@ -403,7 +404,7 @@ const REFUSED: Record<StartError, () => string> = {
     <header class="daily-band">
       <div class="daily-band-topic">
         <img v-if="art" :src="art" alt="" />
-        <div class="daily-band-title"><small class="daily-band-what">{{ tryOf?.ended ? tr("今日のお題 (挑戦は終わり)", "Today's challenge (over)") : tr("今日のお題に挑戦中", "Today's challenge") }}</small><p class="daily-band-name" :title="tr(topic.baseJa, topic.base)">{{ tr(topic.baseJa, topic.base) }}</p></div>
+        <div class="daily-band-title"><small class="daily-band-what">{{ tryOf?.ended ? tr("今日のお題 (挑戦は終わり)", "Today's challenge (over)") : tr("今日のお題に挑戦中", "Today's challenge") }}</small><p class="daily-band-name" :title="tr(topic.baseJa, topic.base)">{{ tr(topic.baseJa, topic.base) }}<!-- 初心者コースの挑戦は名前の横に小さく札 (D-39d、ハードは出さない) --><span v-if="tryOf?.course === 'easy'" class="daily-tag" data-daily-band-course>{{ tr("初心者", "Beginner") }}</span></p></div>
         <!-- ボタン 4 つはお題の名前の右 (D-37i を 11-09 に替えた。右の欄を閉じても消えない、オーナー「諦めるもない」「MOD一覧が見切れてる」) -->
         <DailyPlayBar v-if="tryOf" :dev-give-up="dev === 'giveup'" :dev="!!dev" :tree="treeOn" :topic="topic" :id="topic.id" :base="topic.base" :ilvl="topic.ilvl" :aims="tryOf.aims" :fractured="tryOf.fractured" :ended="over" @restart="restarting = true" />
         <!-- サーバーの返りの前・断られた時も戻る口は残す (11-05 オーナー「一度続きからにはいったら戻るすべが１つもない」) -->

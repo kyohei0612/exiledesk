@@ -21,12 +21,19 @@ export function untilRefresh(now: number, closeAt = START_CLOSE): { next: number
 }
 export const todayId = (now = Date.now()): string => idOf(dayNoOf(now));
 
-/** ハードの時間 (D-39e) */
-export const HARD_LIMIT_MS = COURSE_CLOCK.hard.limitMin * 60_000;
+/** ハードの時間 (D-39e)。HARD_MIN は画面の字に使う分の数 */
+export const HARD_MIN = COURSE_CLOCK.hard.limitMin;
+export const HARD_LIMIT_MS = HARD_MIN * 60_000;
 /** コースごとの始めの締め切り = 16:00 からの ms (ハード 14:45・初心者 15:00) */
 export const CLOSE_OF = { hard: closeMsOf(COURSE_CLOCK.hard.closeAt), easy: closeMsOf(COURSE_CLOCK.easy.closeAt) } as const;
-/** 締め切りの字 (D-39e) */
-export const CLOSE_TEXT = { hard: COURSE_CLOCK.hard.closeAt, easy: COURSE_CLOCK.easy.closeAt } as const;
+/** 締め切りの字 (D-39e)。one = 1 コースの日 */
+export const CLOSE_TEXT = { one: COURSE_CLOCK.one.closeAt, hard: COURSE_CLOCK.hard.closeAt, easy: COURSE_CLOCK.easy.closeAt } as const;
+/** 両方 (1 コースの日はその 1 つ) を締めた後の字 (D-39e)。数は COURSE_CLOCK の 1 か所から作る */
+export function closedText(two: boolean): { ja: string; en: string } {
+  return two
+    ? { ja: `今日のスタートは締めた (ハード ${CLOSE_TEXT.hard}・初心者 ${CLOSE_TEXT.easy})。次のお題は 16:00。`, en: `Today's start has closed (Hard ${CLOSE_TEXT.hard}, Beginner ${CLOSE_TEXT.easy}). The next challenge opens at 16:00.` }
+    : { ja: `今日のスタートは ${CLOSE_TEXT.one} で締めた。次のお題は 16:00。`, en: `Today's start closed at ${CLOSE_TEXT.one}. The next challenge opens at 16:00.` };
+}
 /** そのコースを今始められるか (two = 2 コース。でなければ今までの 14:50) */
 export const startOk = (now: number, course: "hard" | "easy", two: boolean): boolean => (two ? (now + JST - H16) % DAY < CLOSE_OF[course] : canStartAt(now));
 /** 挑戦の時間の終わり: サーバーの endsAt、無ければ 2 コースの式 (初心者は次の 16:00・ハードは 75 分)、それも無ければ 1 時間 */

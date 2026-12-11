@@ -63,7 +63,7 @@
 | D-35e | 印 | server/live/src/daily/api.ts:SUBMIT_NOTE_MAX・server/live/src/daily/api.ts:Raw・server/live/src/daily/api.ts:note・server/live/src/daily/api.ts:noteOf・server/live/src/daily/api.ts:dailyNote ほか 11 |
 | D-35e2 | 印 | src/views/daily/DailyRank.vue:<template>・src/views/daily/daily-skin.css:<style>・src/web/visual-scene-table.ts:VG_SCENES |
 | D-35f | 口 | — |
-| D-35g | 印 | server/live/src/daily/api.ts:rankSql・server/live/src/daily/api.ts:yesterday・server/live/src/daily/api.ts:dailyRecipe・src/views/daily/DailyHero.vue:zeroOn・src/views/daily/DailySubmitAsk.vue:zeroOn ほか 8 |
+| D-35g | 印 | server/live/src/daily/api.ts:rankSql・server/live/src/daily/api.ts:yesterday・server/live/src/daily/api.ts:dailyRecipe・src/views/daily/DailyHero.vue:zeroOn・src/views/daily/DailySubmitAsk.vue:zeroOn ほか 9 |
 | D-36 | 印 | src/views/daily/DailyPlay.vue:noPaste・src/views/daily/DailyPlay.vue:<template> |
 | D-36b | 印 | src/views/daily/DailyPlayBar.vue:props・src/views/daily/DailySaveRecipe.vue:<template>・src/views/daily/daily-save.ts:(頭)・src/views/daily/daily-shape.ts:DailyTry |
 | D-36d | 印 | src/views/daily/daily-save.ts:saveDailyCopy |
@@ -83,7 +83,7 @@
 | D-37f | 印 | src/views/daily/DailyGiveUpAsk.vue:<template>・src/views/daily/DailyHero.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | D-37g | 印 | src/components/for-share/ModeTabs.vue:goingFile・src/components/for-share/ModeTabs.vue:<style>・src/components/for-share/ModeTabs.vue:<template>・src/views/daily/DailyGoingPill.vue:<template>・src/views/daily/DailyPlay.vue:onTab ほか 6 |
 | D-37h | 印 | scripts/dev-daily-api.mjs:sql・src/views/daily/daily-api.ts:devChecked・src/views/daily/daily-dev-states.ts:(頭) |
-| D-37h2 | 印 | src/views/daily/DailyHero.vue:devBack・src/views/daily/DailyPlay.vue:rigKey・src/views/daily/daily-dev-states.ts:DEV_SEED・src/views/daily/daily-dev-states.ts:DEV_BACK_STATES |
+| D-37h2 | 印 | src/views/daily/DailyHero.vue:devBack・src/views/daily/DailyPlay.vue:rigKey・src/views/daily/daily-dev-states.ts:DEV_SEED・src/views/daily/daily-dev-states.ts:frac・src/views/daily/daily-dev-states.ts:DEV_BACK_STATES |
 | D-37h3 | 印 | src/views/daily/daily-dev-states.ts:DEV_BACK_STATES |
 | D-37h4 | 印 | scripts/daily-reset-one.mjs:(頭)・src/web/feedback-send.ts:emu |
 | D-37i | 印 | src/views/daily/DailyPlay.vue:<template>・src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-play.css:<style> |
@@ -98,8 +98,8 @@
 | D-39 | 印 | scripts/_daily-roll-entry.ts:TryRow・scripts/_daily-roll-entry.ts:RollInput・server/live/src/daily/api.ts:TryRow・server/live/src/daily/api.ts:hasEasy・server/live/src/daily/api.ts:tryOut ほか 8 |
 | D-39b | 印 | scripts/_daily-roll-entry.ts:withEasy・scripts/_daily-roll-entry.ts:easyCard・server/live/src/daily/api.ts:TopicRow・server/live/src/daily/api.ts:easyTo・server/live/src/daily/roll.ts:rollPost ほか 9 |
 | D-39c | 印 | src/views/daily/DailyCourseAsk.vue:last・src/views/daily/DailyCourseAsk.vue:notes・src/views/daily/DailyCourseAsk.vue:<style>・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:start ほか 4 |
-| D-39d | 印 | server/web/daily-card.js:easyTag・src/views/daily/DailyHero.vue:easyTry・src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:(頭)・src/views/daily/daily-course.ts:lastCourse ほか 1 |
-| D-39e | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/easy.ts:twoCols・server/live/src/daily/time.ts:HARD_LIMIT_MS ほか 18 |
+| D-39d | 印 | server/web/daily-card.js:easyTag・src/views/daily/DailyHero.vue:easyTry・src/views/daily/DailyPlay.vue:<template>・src/views/daily/DailyRank.vue:course0・src/views/daily/daily-course.ts:(頭) ほか 2 |
+| D-39e | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/easy.ts:twoCols・server/live/src/daily/time.ts:HARD_LIMIT_MS ほか 22 |
 | D-39f | 印 | scripts/daily-reset-one.mjs:(頭)・server/live/src/daily/api.ts:twoOn・server/live/src/daily/api.ts:dailyStart・server/live/src/daily/api.ts:dailyMine・server/live/src/daily/api.ts:dailyGiveup ほか 27 |
 | D-39g | 表 | COURSE_MARKS (表) |
 | D-39h | 印 | src/views/daily/DailyHero.vue:words・src/views/daily/DailyHero.vue:<template>・src/views/daily/daily-skin.css:<style>・src/web/release-flags.ts:RELEASED |

@@ -3,7 +3,7 @@
  * `?page=daily-start&q=<お題の id>&dev=<状態>`。サーバーに聞かず (POST /daily/start を呼ばない)、端末の控えにも書かない見本の挑戦を作るので、本物の 1 日 1 回・時間・記録は減らない。
  * 狙いはお題の物 (締めた日 = 昨日のお題なら見える) か、この端末の同じお題の控え。本番では devState は常に null
  */
-import { TIME_LIMIT_MS, getTry, type DailyTopic, type DailyTry } from "./daily-api";
+import { HARD_LIMIT_MS, TIME_LIMIT_MS, getTry, type DailyTopic, type DailyTry } from "./daily-api";
 import { marketStore } from "../../state/market-store";
 
 /** submit0 / done0 = 完成 0% の提出の確かめ・結果の窓 (D-35d、11-10) */
@@ -39,7 +39,8 @@ export function devTry(topic: DailyTopic, st: DevState, now = Date.now()): Daily
   const frac = st === "from" || st === "frac" ? undefined : aims[aims.length - 1]!.modId;
   return {
     topicId: topic.id,
-    startedAt: st === "timeout" ? now - TIME_LIMIT_MS - 60_000 : now - 5 * 60_000,
+    // timeout は一番長い時間 (2 コースの日のハード 75 分) を 1 分過ぎた形 = 1 コースの日も 2 コースの日も切れる (D-37h2)
+    startedAt: st === "timeout" ? now - Math.max(TIME_LIMIT_MS, HARD_LIMIT_MS) - 60_000 : now - 5 * 60_000,
     aims: aims.map((a) => ({ ...a })),
     ...(frac ? { fractured: frac, from: "fractured" as const } : {}),
     // 本物の挑戦と同じ回し (人数・物差し・値段) にする見本の種 (本物の種はサーバーの物。値段は devPrices)

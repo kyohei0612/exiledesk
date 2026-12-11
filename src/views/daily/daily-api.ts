@@ -18,8 +18,8 @@ import { trackOnce } from "../../utils/track";
 import { swapSlot, type DailyTopic, type DailyRecord, type DailyTry, type DailyRankRow, type DailyNick, type DailyBoxItem, type Title, type WeekDay, type Remote, type Local } from "./daily-shape";
 export { SLOT_KEYS, TREE_N, TREE_MAX, treeCount, slotsOf, SUBMIT_NOTE_MAX, swapSlot, addSlot, copySlot } from "./daily-shape";
 export type { DailyAim, DailyTopic, DailyRecord, DailyTry, TreeRun, DailySlot, DailyRankRow, DailyNick, DailyBoxItem } from "./daily-shape";
-import { canStartAt, DAY, dayNoOf, endOf, H16, HARD_LIMIT_MS, JST, startOk, TIME_LIMIT_MS, todayId, untilRefresh, CLOSE_TEXT } from "./daily-time";
-export { canStartAt, CLOSE_TEXT, DAY, dayNoOf, H16, HARD_LIMIT_MS, JST, TIME_LIMIT_MS, todayId, untilRefresh };
+import { canStartAt, DAY, dayNoOf, endOf, H16, HARD_LIMIT_MS, HARD_MIN, JST, startOk, TIME_LIMIT_MS, todayId, untilRefresh, CLOSE_TEXT, closedText } from "./daily-time";
+export { canStartAt, CLOSE_TEXT, closedText, DAY, dayNoOf, H16, HARD_LIMIT_MS, HARD_MIN, JST, TIME_LIMIT_MS, todayId, untilRefresh };
 
 /** 順位に載る完成率の下限 (%、D-02)。11-09 から 1 人でも完成すれば載る (100 人回しなので 1%、前は 90) */
 export const SOLVE_RATE = 1;
@@ -423,14 +423,15 @@ export function viewPost(id: string, name: string, course?: Course): void {
   if (optedOut() || name === daily.local.nick?.name) return;
   void call("/daily/view", { ...(auth() ?? {}), id, name, ...(course && twoOn() ? { course } : {}) });
 }
-/** 卓の右 = 昨日の上位 3 人 (D-60d) */
-export const yesterdayTop = (): DailyRankRow[] => (daily.remote ? rankOf(daily.remote.yesterday).slice(0, 3) : []);
+/** 卓の右 = 昨日の上位 3 人 (D-60d)。解決 (完成率 1% 以上) の人だけ = 0% の行は入れない (D-35g) */
+export const yesterdayTop = (): DailyRankRow[] => (daily.remote ? rankOf(daily.remote.yesterday).filter((r) => r.rate >= SOLVE_RATE).slice(0, 3) : []);
 
-/** 日の結果 (daily_results の形)。サーバーに自分の称号を返す口がまだ無いので、締めた日の自分の挑戦からこの端末で数える (TITLES は空、D-103) */
+/** 日の結果 (daily_results の形)。サーバーに自分の称号を返す口がまだ無いので、締めた日の自分の挑戦からこの端末で数える (TITLES は空、D-103)。数えるのはハードの挑戦だけ (D-101) */
 function myResults(): DayResult[] {
   const nick = daily.local.nick, today = daily.remote?.today;
   if (!nick || !today) return [];
-  return Object.values(daily.local.tries).flatMap((t) => {
+  const ids = new Set([...Object.keys(daily.local.tries), ...Object.keys(daily.local.tries2 ?? {})]);
+  return [...ids].flatMap((id) => tryOfCourse(id, "hard") ?? []).flatMap((t) => {
     const top = topicOfId((x) => x, t.topicId);
     if (!top || t.topicId >= today) return [];
     const rows = rankOf(t.topicId), place = t.best ? rows.findIndex((r) => r.me) + 1 : 0;

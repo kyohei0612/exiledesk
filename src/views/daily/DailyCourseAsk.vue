@@ -5,14 +5,14 @@
 <script setup lang="ts">
 import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
-import { canStartCourse, CLOSE_TEXT, twoOn, type DailyTopic } from "./daily-api";
+import { canStartCourse, CLOSE_TEXT, HARD_MIN, twoOn, type DailyTopic } from "./daily-api";
 import { pickedBefore, type Course } from "./daily-course";
 
 const props = defineProps<{ topic: DailyTopic; open: boolean; now?: number }>();
 /** 2 コース (D-39e): カードに時間と締め切り、締め切りを過ぎたコースのボタンは灰色 */
 const two = twoOn();
 const closedOf = (c: Course): boolean => two && !canStartCourse(props.now ?? Date.now(), c);
-const timeOf = (c: Course): string => (c === "hard" ? tr(`75 分・${CLOSE_TEXT.hard} まで`, `75 min, start by ${CLOSE_TEXT.hard}`) : tr(`時間無制限・${CLOSE_TEXT.easy} まで`, `No time limit, start by ${CLOSE_TEXT.easy}`));
+const timeOf = (c: Course): string => (c === "hard" ? tr(`${HARD_MIN} 分・${CLOSE_TEXT.hard} まで`, `${HARD_MIN} min, start by ${CLOSE_TEXT.hard}`) : tr(`時間無制限・${CLOSE_TEXT.easy} まで`, `No time limit, start by ${CLOSE_TEXT.easy}`));
 const emit = defineEmits<{ close: []; pick: [c: Course] }>();
 const last = pickedBefore(); // 一度も選んでいない端末は「前回」を出さない (D-39c)
 const name = (): string => tr(props.topic.baseJa, props.topic.base);

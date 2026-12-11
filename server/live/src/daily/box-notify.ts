@@ -20,7 +20,7 @@ export function boxContent(p: BoxPost, nickName: string | null): string {
     const name = str(x.ja, 120) || str(x.en, 120) || str(x.modId, 80) || "?";
     return `- ${name}${Number.isFinite(Number(x.tier)) ? ` (T${Number(x.tier)})` : ""}`;
   });
-  const state = p.status === "no" ? `✕ 落ちた (${p.why === "bad-word" ? "悪口" : p.why ?? "?"})` : "受けた (16:00 の機械の確かめ待ち)";
+  const state = p.status === "no" ? `✕ 落ちた (${p.why === "bad-word" ? "悪口" : p.why ?? "?"})` : "受けた (毎朝 9:00 の機械の確かめ待ち)";
   return [
     `**📦 クラフト箱** 👤 **${nickName ? nickName.slice(0, 40) : "名前なし"}** · ${jst} JST`,
     `**${base}**${en && en !== base ? ` (${en})` : ""} · アイテムレベル ${Number.isFinite(Number(p.ilvl)) ? Number(p.ilvl) : "?"}`,
