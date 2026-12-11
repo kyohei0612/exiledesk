@@ -7,7 +7,7 @@
  *   狙いの MOD が品に 1 つも無い時は置かせずポップ (H4、fracNoAim)。junkKeyOf (外れの枝の鍵) は回す時の分け・保存の古い木の外れの箱の見本の引き当てに残す
  */
 import { tr } from "../../../i18n/lang";
-import { aimHits, unfracturable, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, modsMissing, unfracturable, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf } from "./tree-hands";
@@ -18,8 +18,8 @@ import { fractureMarks, type Aim, type Hand, type TreeDoc } from "./tree-model";
 export const fracFree = (doc: TreeDoc, h: Pick<Hand, "currency" | "free"> | null | undefined): boolean => !!h && effectOf(h.currency) === "fracture" && !!h.free && !fractureMarks(doc).length;
 /** 打った前後で新しく ✦ になった MOD (無ければ null) */
 export function newlyFractured(before: StageItem, after: StageItem): StageMod | null {
-  const had = new Set([...before.prefixes, ...before.suffixes].filter((m) => m.fractured).map((m) => m.modId));
-  return [...after.prefixes, ...after.suffixes].find((m) => m.fractured && !had.has(m.modId)) ?? null;
+  const star = (it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes].filter((m) => m.fractured);
+  return modsMissing(star(after), star(before))[0] ?? null;
 }
 /** 固定されうる MOD (✦ と、エンジンの unfracturable = 未発現・冒涜で付いた物は固定されない) */
 const fixable = (data: PatchData, it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && !unfracturable(data, it, m));

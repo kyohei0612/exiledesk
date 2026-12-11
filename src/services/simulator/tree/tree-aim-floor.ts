@@ -8,7 +8,7 @@
  * (スイッチ aimFloorVeil、11-19 オーナー「狙いMODのティア下限で出すルールを冒涜に適応」) 冒涜で付いた狙いもそろえ、置き石 (hand F14) は道の上の置き石の札の段で出す (削減があっても)。
  * 見本の見た目と下の手の数え上げの元だけで、100 人回し (本当の乱数) は frames を読まない
  */
-import { familiesOf, isAnyLevelMod, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, familiesOf, isAnyLevelMod, isCraftedSource, makeStageMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTarget, isInfiniteEssence } from "../../craft-stage/apply-essence";
 import { subtree, type Aim, type TreeDoc } from "./tree-model";
 import { aimTargetOf } from "./tree-ele-any";
@@ -60,7 +60,7 @@ export function aimFloorItem(data: PatchData, doc: TreeDoc, o: string, from: Sta
     if (m.crafted || m.unrevealed || (m.desecrated && !veil) || had.has(`${m.modId}|${m.tierIndex}`)) return m;
     // 冒涜で付いた狙いもそろえる (スイッチ aimFloorVeil)。置き石はその札の段で
     const md = data.mods.get(m.modId), st = m.desecrated ? stones.find((a) => sameAimMod(data, a, { modId: m.modId, tier: a.tier })) : undefined;
-    const g = st ?? goals.find((a) => a.modId === m.modId);
+    const g = st ?? goals.find((a) => aimHits(m, { modId: a.modId, minTierIndex: 0 }));
     if (!md || !g || isCraftedSource(md.source) || (!st && familiesOf(md).some((f) => sens.fams.has(f)))) return m;
     const lo = aimTargetOf(data, g).minTierIndex;
     // 冒涜専用 MOD はアイテムレベルを見ない (E-11b の例外。噛み切られた骨は Lv 64 以下にだけ打て冒涜専用の段は全部 65 なので、品にある冒涜専用は見ない側)

@@ -3,7 +3,7 @@
  * ☑ の無い MOD は外れ MOD (メモ feedback-unchecked-is-junk)、消去の残したい MOD (Hand.keep) もここ。打った前後の比べはエンジンの入口 (outcomeOf の aimDiff)。
  * 分け方は handOutcome の 1 本 (hand B0、11-07): 箱の結果は boxOutcomeOf、手を置く時に起こりうる結果の箱 (possibleOutsOf) は列挙した枝を handOutcome に通して集めるだけ
  */
-import { ANY_ELE_FAMILIES, applyCurrency, mulberry32, unrevealedOf, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { aimHits, ANY_ELE_FAMILIES, applyCurrency, sameModId, mulberry32, unrevealedOf, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./tree-hands";
@@ -72,7 +72,7 @@ export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: 
 function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {
   const own = ownOf(doc, b);
   // 当たりの箱が無い手 (残したい MOD が全部で当たりが起きない手) も、g: の箱を作った時の ☑ で付いた狙いを見る (S-27d)
-  const got = [...own, ...b.outs.flatMap((id) => gotOf(doc.boxes[id]?.junkKey).map((m) => (doc.memoAims ?? []).find((g) => g.modId === m) ?? { modId: m, tier: 99 }))];
+  const got = [...own, ...b.outs.flatMap((id) => gotOf(doc.boxes[id]?.junkKey).map((m) => (doc.memoAims ?? []).find((g) => sameModId(g.modId, m)) ?? { modId: m, tier: 99 }))];
   const [oc0, hw] = splitHitWay(handOutcome(data, doc, b.hand, own, got, before, after, aims0, aimed)); // 当たりの付き方の鍵 (S-60e2 ②) は最後に、同じ鍵の当たりの箱がある時だけ
   // 当たりの側の鍵 (S-65e) も、同じ鍵の当たりの箱がある時だけ (無ければ今どおり狙いの合う当たりの箱へ = 前の木・1 通りの当たりは変わらない)。
   // 箱の鍵は削減の手前の枠 (l:) を外して比べる (側の箱の下に枠ができると鍵が「s:0|1;l:lo」になり、完全一致では見つからず s: を外していた。レビュワー 2 の H-1)
@@ -160,7 +160,7 @@ function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined,
     // 確定フラクチャー (S-43a、start F3): ✦ のどれが固まっても同じ 1 つの箱へ (どれが固まるかは回すたびに乱数、オーナー 11-23「そらいずれかの耐性でヒットしたら進むって話だから別に乱数で回したときすすめない？」)
     if (fo.out === "hit" && own.length && sureFracOn(doc, h) && !noMarkFrac(doc, h)) return { ...fo, hits: [...own] };
     // ☑ に無い狙いが固定された結果は外れ (当たりの箱は ☑ の札だけ = 手を置く時の onlyOf と同じ、S-22。前は当たりのまま行き先が無かった = 枝の外れ探しの rowFracStar b9、11-06)
-    return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => x.modId === a.modId)) ? { ...fo, out: "junk", hits: [] } : fo;
+    return key && fo.out === "hit" && own.length && !fo.hits.some((a) => own.some((x) => sameModId(x.modId, a.modId))) ? { ...fo, out: "junk", hits: [] } : fo;
   }
   // 側で分ける (sided): hand-table A1 変成・hand-table A3 王者・hand-table A5 高貴・hand-table A6 カオス・hand-table A15 アビスのエッセンス
   if (fluxOn(key) && raw.out === "junk") return raw; // (hand E6a) フラックスの外れは側の鍵で分けない (手を置く時の fluxOuts と同じ 1 箱)
@@ -209,7 +209,7 @@ function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData
  */
 function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, doc?: TreeDoc, eg?: string, data?: PatchData, dual: readonly string[] = []): string | undefined {
   if (!kept?.size) return undefined; // 完成形の段より下に付き直した狙いも消えた数に (S-27d (ア)。前は modId だけ見て「消えた」の箱と形の同じ別の箱になった)
-  const g = (id: string): Aim | undefined => (data && doc ? (doc.memoAims ?? []).find((a) => markOf(doc, a) === id) : undefined), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id) && (it === before || !g(id) || !aimHeldOn(data!, before, g(id)!, { sameText: true }) || aimHeldOn(data!, it, g(id)!, { sameText: true }));
+  const g = (id: string): Aim | undefined => (data && doc ? (doc.memoAims ?? []).find((a) => markOf(doc, a) === id) : undefined), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => aimHits(m, { modId: id, minTierIndex: 0 })) && (it === before || !g(id) || !aimHeldOn(data!, before, g(id)!, { sameText: true }) || aimHeldOn(data!, it, g(id)!, { sameText: true }));
   // 「いずれかの元素耐性」の札 (S-10h ③): 印の modId は札の名前で、付いた元素とは限らない (冷気で付いた見本の印も火の modId)。
   // 札の分は元素を見ず、一般の火・冷気・雷耐性の数が減ったかで 1 つの鍵 `ele` にする (前は冷気・雷で付いた見本だけ鍵が付かず、空の「狙いが消えた」の枠が出た)
   const ele = doc ? eleKeptIds(doc, before, kept) : new Set<string>(); // 使い回しの番号の札 (S-10h ⑧) も元素で比べない (S-10h2、根 2)
@@ -225,7 +225,7 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
  */
 function namedGoneKey(doc: TreeDoc, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): string | undefined {
   if (!kept?.size) return undefined;
-  const goal = new Set([...(doc.memoAims ?? []).map((a) => markOf(doc, a)), ...eleKeptIds(doc, before, kept)]), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => m.modId === id);
+  const goal = new Set([...(doc.memoAims ?? []).map((a) => markOf(doc, a)), ...eleKeptIds(doc, before, kept)]), has = (it: StageItem, id: string): boolean => [...it.prefixes, ...it.suffixes].some((m) => aimHits(m, { modId: id, minTierIndex: 0 }));
   const n = [...kept].filter((id) => !goal.has(id) && has(before, id) && !has(after, id)).length;
   return n ? `n:${n}` : undefined;
 }/**
@@ -373,7 +373,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   }
   // 消去もほかの手と同じ狙いの並び (残したい MOD は keptAimedOf の印で見る、S-27d。11-04 に消去だけの見方は撤回)
   // 手の ☑ に段を外した同じ狙い (hand C15) があれば完成の狙いの代わりにそれで数える (外した段が完成の狙いで当たりにならないように)
-  const tree = aimsOf(data, doc).map((x) => extra.find((a) => a.skip?.length && a.modId === x.modId && a.tier === x.tier && (a.anyEle ?? 0) === (x.anyEle ?? 0)) ?? x), aims = [...tree, ...extra.filter((a) => !tree.some((x) => sameAim(data, x, a)))];
+  const tree = aimsOf(data, doc).map((x) => extra.find((a) => a.skip?.length && sameModId(a.modId, x.modId) && a.tier === x.tier && (a.anyEle ?? 0) === (x.anyEle ?? 0)) ?? x), aims = [...tree, ...extra.filter((a) => !tree.some((x) => sameAim(data, x, a)))];
   const found = new Map<string, BoxOut>();
   // 見本の中身だけで見る (持って着きうる狙いを足した形は作らない、狙いが消えうるのは見本に付いている狙い。大本 1)
   /** 未発現が付く手 (冒涜の骨): 当たり / 外れは発現で選ぶ候補で分かれるので見ない。消える側 (狙いが消えた) だけ発現の前の形で見る */

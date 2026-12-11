@@ -5,7 +5,7 @@
  * 予見リセット (ヒネコラの後の神、S-202 ⑤) も神 1 回の同じ 2 枝 (予見はエンジンの神で消える)。目標は道の手前の神で決めた値 (divineStart)。
  * 未満の箱は神の箱と同じ枠 (数値は枠に入れない) なので、ふつうの同じ枠の自動 ↩ で神の箱へ戻る (特別な線は作らない)
  */
-import { allMods, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, allMods, sameModId, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { replaced, withValues } from "../../craft-stage/stage-core";
 import { divineChance } from "../sim-engine";
 import type { Hand, DivineTarget, TreeDoc } from "./tree-model";
@@ -22,7 +22,7 @@ export const divineHitBox = (b: { out: string; junkKey?: string } | null | undef
 
 /** 目標の数値を決めた神の手か (神の手 = 値を振り直す手、エンジンの手の部品 reroll) */
 export const isDivineAim = (h: Hand | null | undefined): boolean => !!h && rerollsValues(h.currency) && !!h.targets?.length;
-const modOf = (item: StageItem, modId: string): StageMod | undefined => allMods(item).find((m) => m.modId === modId && !m.fractured);
+const modOf = (item: StageItem, modId: string): StageMod | undefined => allMods(item).find((m) => aimHits(m, { modId, minTierIndex: 0 }) && !m.fractured);
 /** 目標に全部届いたか (目標の MOD が無い目標は届かない) */
 export function divineMet(item: StageItem, targets: readonly DivineTarget[]): boolean {
   return targets.every((t) => { const m = modOf(item, t.modId); return !!m && (m.values[t.vi] ?? -Infinity) >= t.value; });
@@ -33,7 +33,7 @@ function withTargets(data: PatchData, item: StageItem, targets: readonly DivineT
   for (const id of new Set(targets.map((t) => t.modId))) {
     const m = modOf(cur, id), mod = data.mods.get(id);
     if (!m || !mod) continue;
-    const fixed = m.values.map((_, i) => { const t = targets.find((x) => x.modId === id && x.vi === i); return at === "target" && t ? t.value : m.ranges[i]?.[0] ?? m.values[i]!; });
+    const fixed = m.values.map((_, i) => { const t = targets.find((x) => sameModId(x.modId, id) && x.vi === i); return at === "target" && t ? t.value : m.ranges[i]?.[0] ?? m.values[i]!; });
     cur = replaced(cur, m, withValues(m, mod, () => 0, fixed));
   }
   return cur;
@@ -68,7 +68,7 @@ export function divineOutcome(after: StageItem, h: Hand): { out: "hit" | "junk";
  */
 export function divineStart(doc: TreeDoc, boxId: string, item: StageItem, t: Pick<DivineTarget, "modId" | "vi">): number | null {
   for (let cur = doc.boxes[boxId]; cur?.parent; cur = doc.boxes[cur.parent]) {
-    const p = doc.boxes[cur.parent], hit = cur.junkKey === DIVINE_GE && isDivineAim(p?.hand) ? p!.hand!.targets!.find((x) => x.modId === t.modId && x.vi === t.vi) : undefined;
+    const p = doc.boxes[cur.parent], hit = cur.junkKey === DIVINE_GE && isDivineAim(p?.hand) ? p!.hand!.targets!.find((x) => sameModId(x.modId, t.modId) && x.vi === t.vi) : undefined;
     if (hit) { const r = divineRange(item, t); return r ? Math.min(r[1], Math.max(r[0], hit.value)) : hit.value; }
   }
   return divineRange(item, t)?.[0] ?? null;

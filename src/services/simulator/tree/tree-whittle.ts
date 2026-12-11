@@ -9,7 +9,7 @@
  * 結果の箱は、打つ前からあって残った外れの順位 (欲しい MOD に対して) を鍵に持つ (④、TreeBox.junkKey の `w:` の部分、側の鍵 `s:` とは `;` で並べる)。
  * 次の削減は鍵の順位に合う外れを差し替えない (見本の MOD レベルがその順位の代わり)
  */
-import { candidates, makeStageMod, OMEN_KEY, omenSideOf, orbFloor, parseKey, planSpec, sideOfMod, whittleLevel, type PatchData, type StageItem, type StageMod, type StageSide } from "../../craft-stage/engine";
+import { candidates, makeStageMod, OMEN_KEY, omenSideOf, orbFloor, parseKey, planSpec, sameModId, sameStageMod, sideOfMod, whittleLevel, type PatchData, type StageItem, type StageMod, type StageSide } from "../../craft-stage/engine";
 import { effectiveCls, without } from "../../craft-stage/stage-core";
 import { engineOmens } from "./tree-hands";
 import { isMissMod, missAims, modMarkOf, type MissAims } from "./tree-miss";
@@ -86,7 +86,7 @@ const lv = whittleLevel;
 /** 削減で消えうる MOD (✦ 以外)。side = お告げで消える側が決まる時はその側だけ (11-10、左側の抹消でサフィの残したい MOD と比べて枠が割れなかった) */
 const loose = (it: StageItem, side?: StageSide | null): StageMod[] => [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured && (!side || m.side === side));
 /** 差し替えの途中の品で同じ MOD を探す (当たりの判定ではない) */
-const sameMod = (a: StageMod, b: StageMod): boolean => a.modId === b.modId && a.tierIndex === b.tierIndex && a.side === b.side;
+const sameMod = sameStageMod; // 同じ側・modId・段 = エンジンの sameStageMod (E-113)
 type AimLike = Pick<Aim, "modId" | "tier">;
 /**
  * 差し替え (rankVariants) で見る欲しい MOD = 見本の ☑ の印 (打つ前の aimed、tree-judge の sampleAimed) の付いた狙いだけ (S-65b)。
@@ -245,7 +245,7 @@ function aimVariants(data: PatchData, item: StageItem, miss: MissAims, side?: St
       let total = 0;
       // 狙いを付けた手の段の下限 (oKey) もエンジンの candidates に渡す (box G6。上級高貴で付いた狙いに Lv33 の段を混ぜない、レビュワー 1 の ④)
       for (const c of candidates(data, base, [a.side], fl0?.get(oKey(cur)) ?? 0)) {
-        if (c.mod.id !== a.modId) continue;
+        if (!sameModId(c.mod.id, a.modId)) continue;
         for (const t of c.tiers) {
           if (!(t.w > 0)) continue;
           const sm = makeStageMod(c.mod, c.side, t.index, () => 0.5);

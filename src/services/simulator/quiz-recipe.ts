@@ -10,7 +10,7 @@
  *   - 工程は入口の札 (entry) が付いたら切り替わる。どの入口も付いていなければ 1 つ目の工程
  * 打ち方はエミュレーターと同じ applyCurrency。当たり所で弾かれた手 (random) は数えずにもう一度 (書いてある効果どおり)。
  */
-import { type PatchData, type StageItem, type StageMod, type StageSide, type AimHitOpts, aimHits, applyCurrency, omenFor, OMEN_KEY, revealOffers, revealKey, catalystOf, catalystRoom, limitOf, listOf, SIDES, type Force, freshItem, startFrom, mulberry32 } from "../craft-stage/engine";
+import { type PatchData, type StageItem, type StageMod, type StageSide, type AimHitOpts, aimHits, applyCurrency, parseKey, omenFor, OMEN_KEY, revealOffers, revealKey, catalystOf, catalystRoom, limitOf, listOf, SIDES, type Force, freshItem, startFrom, mulberry32 } from "../craft-stage/engine";
 
 export type SlotKind = "normal" | "desecrated" | "fractured" | "essence" | "crafted";
 /** 完成の札 1 つ。mods のどれか 1 つ (段は minTierIndex 以上) で埋まる。mods が空ならその側のどの MOD でも */
@@ -62,9 +62,9 @@ export type QuizStart =
   /** 付いた状態を買う。fill = 側ごとに MOD の数まで残りを乱数で埋める (相場で買うベースの代わり) */
   | { kind: "bought"; mods: Force[]; fill?: Partial<Record<StageSide, number>>; price: number; rarity?: "magic" | "rare"; sockets?: number; runes?: string[];
     /** 買うたびに 1 つを重みで選ぶ (フラクチャーの候補のどれが固定されたか。2026-10-20)。選んだ物の mods・runes を使う */
-    pick?: Array<{ mods: Force[]; runes?: string[]; w: number; fracture?: string }>;
-    /** 作った後に打つ物 (グレーターエッセンス → 壁など。2026-10-20) と、最後に固定する MOD (自前のフラクチャーで当たった物) */
-    steps?: Array<{ use: string; omens?: string[] }>; fracture?: string }
+    pick?: Array<{ mods: Force[]; runes?: string[]; w: number }>;
+    /** 作った後に打つ物 (グレーターエッセンス → 壁など。2026-10-20)。最後に固定する MOD (fracture) は使うレシピが無く 12-11 に消した (自前で ✦ を立てていた) */
+    steps?: Array<{ use: string; omens?: string[] }> }
   /** エミュレーターの今のアイテムから */
   | { kind: "item"; item: StageItem; price: number };
 export interface QuizRecipe {
@@ -264,12 +264,12 @@ function buildStart(data: PatchData, recipe: QuizRecipe, rng: () => number): Sta
   if (st.kind === "item") return st.item;
   if (st.kind === "white") return st.sockets != null || st.runes?.length ? startFrom(data, recipe.base, recipe.itemLevel, { ...(st.sockets != null ? { sockets: st.sockets } : {}), runes: st.runes ?? [] }, Math.floor(rng() * 2 ** 31)) : freshItem(data, recipe.base, recipe.itemLevel);
   // 候補から 1 つ (フラクチャーの候補のどれが固定されたか、重みは付きやすさ)
-  let mods = st.mods, runes = st.runes, fracture = st.fracture;
+  let mods = st.mods, runes = st.runes;
   if (st.pick?.length) {
     const total = st.pick.reduce((a, x) => a + Math.max(0, x.w), 0);
     let r = rng() * total;
     const hit = st.pick.find((x) => (r -= Math.max(0, x.w)) < 0) ?? st.pick[st.pick.length - 1]!;
-    mods = hit.mods; runes = hit.runes ?? runes; fracture = hit.fracture ?? fracture;
+    mods = hit.mods; runes = hit.runes ?? runes;
   }
   const seed = Math.floor(rng() * 2 ** 31);
   let it = startFrom(data, recipe.base, recipe.itemLevel, { mods, ...(st.rarity ? { rarity: st.rarity } : st.fill ? { rarity: "rare" as const } : {}), ...(st.sockets ? { sockets: st.sockets } : {}), ...(runes?.length ? { runes } : {}) }, seed);
@@ -279,12 +279,8 @@ function buildStart(data: PatchData, recipe: QuizRecipe, rng: () => number): Sta
     const omen = omenFor("exalt", side)!;
     for (let k = 0; listOf(it, side).length < want && k < 20; k++) it = applyCurrency(data, it, "exalt", rng, [omen]).item;
   }
-  // 作った後に打つ物 (エッセンス → 壁) と、自前のフラクチャーで当たった MOD の固定
+  // 作った後に打つ物 (エッセンス → 壁)
   for (const x of st.steps ?? []) it = applyCurrency(data, it, x.use, rng, x.omens ?? []).item;
-  if (fracture) {
-    const fx = (ms: StageMod[]): StageMod[] => ms.map((m) => (m.modId === fracture ? { ...m, fractured: true } : m));
-    it = { ...it, prefixes: fx(it.prefixes), suffixes: fx(it.suffixes) };
-  }
   return it;
 }
 
@@ -326,7 +322,7 @@ export function applyQuizAction(data: PatchData, route: QuizRoute, it: StageItem
   const x = applyCurrency(data, it, key, "reveal" in a ? mulberry32(rs) : g, omens);
   if (!x.applied) return x.random ? { kind: "random" } : { kind: "blocked", reason: x.reason };
   // 数えるのは打った物とお告げ (発現は数えない)
-  const spent = [...(key.startsWith("reveal") ? [] : [key]), ...(x.omensUsed ?? omens)];
+  const spent = [...(parseKey(key).type === "reveal" ? [] : [key]), ...(x.omensUsed ?? omens)];
   return { kind: "used", key, omens, spent, item: x.item, added: x.added, removed: x.removed };
 }
 

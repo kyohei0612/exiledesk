@@ -8,7 +8,7 @@
  * 完成形の MOD は外れ = S-22・S-60。全部消えてよい消去の後は全部外れ、残したい MOD の消去の後はその MOD だけ)。カードの「外れ MOD」の札 (tree-row-tags) と同じ見方。
  * 呼ぶ側は自前の比べを持たない。1 回の組み替え・回し・精査の中で judgeMemo を 1 つ作って使う (木を替えたら作り直す)
  */
-import { allMods, craftedLimitOf, kindOf, catalystOf, catalystRoom, craftedKindOf, occupiedFamiliesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, allMods, craftedLimitOf, modIdSet, parseKey, sameModId, catalystOf, catalystRoom, craftedKindOf, occupiedFamiliesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { effectOf } from "./tree-hands";
 import { aimHeldOn, isAimMod } from "./tree-aim";
 import { sameAimMod } from "./tree-hand-core";
@@ -51,7 +51,7 @@ const contentRaw = (data: PatchData, doc: TreeDoc): Aim[] => {
   const out = [...(doc.memoAims ?? []), ...s.stone, ...keptOfTree(data, doc), ...s.mid], seen = new Set(out.map((a) => markOf(doc, a)));
   // 印 (modId) が完成形のほかの狙いと同じでも段が違えば足す (虚無で火耐性 T2 → 混沌耐性 T2 と完成形の混沌耐性 T1 など。印はどちらかが付いていれば付く = goalsOn)
   for (const a of flux) if (!out.some((x) => markOf(doc, x) === markOf(doc, a) && x.tier === a.tier)) { seen.add(markOf(doc, a)); out.push(a); }
-  for (const a of s.single) if (!seen.has(a.modId)) { seen.add(a.modId); out.push(a); }
+  for (const a of s.single) if (![...seen].some((x) => sameModId(x, a.modId))) { seen.add(a.modId); out.push(a); }
   return out;
 };
 /** ☑ の印 (aimed) の付いた中身の狙いの札 */
@@ -96,8 +96,8 @@ export function outsideAimed(data: PatchData, doc: TreeDoc, h: Hand | null | und
   // 消えうるかは窓の候補と同じ数え (削減は外れを付きうる段に差し替えた結果も、S-27d の頭の 1 本)
   const gone = goneOf(data, before, h.currency, h.omens, aimedList(data, doc, prev), goalCut(data, doc));
   if (!gone) return [];
-  const mods = [...before.prefixes, ...before.suffixes].filter((m) => gone.has(m.modId)), o = aimOpts(data);
-  return [...prev].filter((id) => { const g = contentAims(data, doc).find((a) => markOf(doc, a) === id), ts = g ? targetsOf(data, [g]) : null; return !mods.some((m) => m.modId === id || (ts && isAimMod(m, ts, o))); });
+  const goneIds = modIdSet(gone), mods = [...before.prefixes, ...before.suffixes].filter((m) => goneIds.holds(m.modId)), o = aimOpts(data);
+  return [...prev].filter((id) => { const g = contentAims(data, doc).find((a) => markOf(doc, a) === id), ts = g ? targetsOf(data, [g]) : null; return !mods.some((m) => aimHits(m, { modId: id, minTierIndex: 0 }) || (ts && isAimMod(m, ts, o))); });
 }
 /**
  * (S-27d・S-33n5 ①、オーナー 12-02 夜「２そろえるで」) 光のお告げの消去 (tree-keep の isLightAnnul) は残したい MOD の決まりを当てない: この手で消えうる冒涜 MOD の印を
@@ -285,7 +285,7 @@ const craftRoom = (it: StageItem): boolean => allMods(it).filter((m) => m.crafte
 export { looseKey, failRuneFreeAt, runeFreeAt, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
 import { runeCutAt, runesAt, keyAt, looseKey, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
 /** クラフト MOD を付ける手 (エッセンス・液化した感情) の箱か (クラフト MOD は 1 品 1 つ E-11h。クラフト MOD の外れを持つ人は打てないので、その数も合わせる、S-60d) */
-export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || kindOf(h.currency) === "emotion"); };
+export const needsCrafted = (doc: TreeDoc, id: string): boolean => { const h = doc.boxes[id]?.hand; return !!h && (effectOf(h.currency) === "essence" || parseKey(h.currency).kind === "emotion"); };
 /** 箱 to の手で比べる中身の鍵 (judgeMemo の keyFor と同じ。最終チェックの「中身の違う形の人が着く」も同じ比べ、run B3) */
 export const keyForBox = (doc: TreeDoc, to: string, k: string): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to), needsBoneFree(doc, to)));
 

@@ -4,7 +4,7 @@
  * 箱の比べ (行き先・つなぎ・まとめ) は tree-judge の judgeMemo 1 本 (box A0)。前の世代の形の鍵の判定 (shapesOf・matchBox・settle・matchItem・matchTargets・linkSameShape と、
  * その下の形の鍵・体の比べ) は、台本 2 本 (_tree-patterns-ui・_tree-autolink-probe) を今の判定 (applyPick・runTree) へ移したので 11-07 に消した
  */
-import { parseKey, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { parseKey, sameModId, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { missAims } from "./tree-miss";
 import { sameAim } from "./tree-hand-core";
 import { aimHeldOn, junkOf } from "./tree-aim";
@@ -95,7 +95,7 @@ export function heldSets(doc: TreeDoc, id: string | null): string[][] {
       // 強化のエッセンスを打つとスピリットが消えてグローバル防御が付くのに、狙い 0 の形に見えて始まりへ戻り、エッセンスを持ったまま回って止まった)
       const essKey = p?.hand && effectOf(p.hand.currency) === "essence" ? essenceModIdOf(p.hand.currency) : null;
       const ess = p?.hand && effectOf(p.hand.currency) === "essence"
-        ? p.outs.map((o) => doc.boxes[o]).find((x) => x?.out === "hit" && x.aim)?.aim ?? (doc.memoAims ?? []).find((g) => g.modId === essKey)
+        ? p.outs.map((o) => doc.boxes[o]).find((x) => x?.out === "hit" && x.aim)?.aim ?? (doc.memoAims ?? []).find((g) => essKey != null && sameModId(g.modId, essKey))
         : undefined;
       if (ess && (!(doc.memoAims ?? []).length || (doc.memoAims ?? []).some((g) => aimKey(g) === aimKey(ess)))) { const k = aimKey(ess); sets = sets.map((h) => (h.includes(k) ? h : [...h, k])); }
     }

@@ -4,7 +4,7 @@
  * keep の無い手 (前に保存した手・候補が 1 つ以下で聞かなかった手) は既定 = 持っている狙い (☑ の印) 全部 = 今までの数え。
  * 狙いが消えた人に付ける狙い (☑・エッセンスの MOD) が付いたら、狙いが消えた箱を別にして (鍵 `g:`)「狙いが消えた・狙いが付いた」、付いた狙いは ☑ の印に数える
  */
-import { ANY_ELE_FAMILIES, aimHits, omensFor, parseKey, planSpec, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, aimHits, modIdSet, modsMissing, omensFor, parseKey, planSpec, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { stepOutcomes } from "../sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf, engineOmens } from "./tree-hands";
@@ -138,12 +138,12 @@ export function goneOf(data: PatchData, item: StageItem, currency: string, omens
   // 混沌耐性が冒涜だった品の答えを雷耐性が冒涜の品に使い、残る混沌耐性の ☑ が外れになって止まった = r/s0hIXAlm の 13 段目、hand D4)
   const key = [currency, ...omens, item.rarity, ...[...item.prefixes, ...item.suffixes].map((x) => `${x.modId}.${x.tierIndex}${x.fractured ? "f" : ""}${x.unrevealed ? "u" : ""}${x.desecrated ? "d" : ""}`), ...(whittle ? wanted.map((a) => `w:${a.modId}.${a.tier}`) : []), ...(whittle && goal ? ["g:" + goal.targets.map((t) => JSON.stringify(t)).join(",")] : []), ...(whittle && goal?.stones ? ["st:" + goal.stones.targets.map((t) => JSON.stringify(t)).join(",")] : [])].join("|");
   if (m.has(key)) return m.get(key)!;
-  const mods = [...item.prefixes, ...item.suffixes], ids = new Set(mods.map((x) => x.modId)), miss = missAims(data, wanted);
+  const mods = [...item.prefixes, ...item.suffixes], ids = modIdSet(mods.map((x) => x.modId)), miss = missAims(data, wanted);
   // 外れか = 外れの式 (tree-miss の isMissMod、当たり方はエンジンの aimHits の sameText)
   const junkOn = (side: string): string[] => mods.filter((x) => x.side === side && !x.fractured && isMissMod(x, miss, item)).map((x) => x.modId);
   // お告げは品を渡して効かない状態の物を落とす (omensFor の第 3 引数)
   const outs = (whittle ? rankVariants(data, item, wanted, undefined, undefined, handWhittleSide({ omens }), undefined, goal).map((v) => v.item) : [item]).flatMap((it) => stepOutcomes(data, it, currency, engineOmens({ omens: omensFor(currency, [...omens], it) }))?.filter((o) => !o.void) ?? []);
-  const out = outs.length ? new Set(outs.flatMap((o) => o.removed.flatMap((x) => (ids.has(x.modId) ? [x.modId] : junkOn(x.side))))) : null;
+  const out = outs.length ? new Set(outs.flatMap((o) => o.removed.flatMap((x) => (ids.holds(x.modId) ? [x.modId] : junkOn(x.side))))) : null;
   if (m.size > 20000) m.clear();
   m.set(key, out);
   return out;
@@ -163,14 +163,13 @@ const SWAP = "e:";
  */
 export function swapKeyOf(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, before: StageItem, after: StageItem): string | undefined {
   if (!isSwapEssence(h) || !h?.keep || h.keep.length) return undefined;
-  const left = new Set([...after.prefixes, ...after.suffixes].map((m) => m.modId));
-  const gone = [...before.prefixes, ...before.suffixes].filter((m) => !m.fractured && !left.has(m.modId));
+  const gone = modsMissing([...before.prefixes, ...before.suffixes], [...after.prefixes, ...after.suffixes]).filter((m) => !m.fractured);
   if (!gone.length) return undefined;
   // 「いずれか」は打つ前の品でその本が取った元素耐性だけ狙い (鍵は取った本の札の modId)。取られなかった元素耐性は借りた元素と同じでも外れ (S-10h2 ①、根 2)
   const goals = doc.memoAims ?? [], claimed = eleClaimedOf(data, doc, before), byMod = new Map([...claimed].map(([n, m]) => [m, goals.find((a) => a.anyEle === n)?.modId] as const));
-  const aim = new Set(goals.filter((a) => !claimed.size || !a.anyEle).map((a) => a.modId));
+  const aim = modIdSet(goals.filter((a) => !claimed.size || !a.anyEle).map((a) => a.modId));
   // 未発現の MOD は外れと枠が違うので別の鍵 "u" (S-27d (ア))
-  return `${SWAP}${[...new Set(gone.map((m) => (m.unrevealed ? "u" : byMod.get(m) ?? (aim.has(m.modId) ? m.modId : "j"))))].sort().join(",")}`;
+  return `${SWAP}${[...new Set(gone.map((m) => (m.unrevealed ? "u" : byMod.get(m) ?? (aim.holds(m.modId) ? m.modId : "j"))))].sort().join(",")}`;
 }
 /**
  * ☑ のある (既定も) 入れ替える手 (パーフェクトエッセンス・カオス) の当たりで、未発現の MOD が入れ替わって消えた人の鍵 `e:u` (無ければ undefined)。

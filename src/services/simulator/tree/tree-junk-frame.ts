@@ -5,7 +5,7 @@
  * 同じ手のほかの枝に出る族を取らない外れと差し替える。代表の外れが低い段の狙いの族 (筋力 T9 など) を取ると、その箱から先の窓で狙いが付けられず、
  * 次の手の当たりの枝も出なかった (要望 be6a50d0)。外れの族が後の狙いと重なる分は 100 人回し (1 人ずつ本物の品) だけに出る。箱の分け方・枝の数・回す人は変えない
  */
-import { ANY_ELE_FAMILIES, familiesOf, isCraftedSource, occupiedFamiliesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, familiesOf, isCraftedSource, modsMissing, occupiedFamiliesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { boxAims, type Aim, type TreeBox, type TreeDoc } from "./tree-model";
 import { isMissMod, missAims, type MissAims } from "./tree-miss";
 
@@ -30,8 +30,7 @@ export function goalFamilies(data: PatchData, doc: TreeDoc, aims: readonly Aim[]
 const famsOf = (data: PatchData, m: StageMod): readonly string[] => { const md = data.mods.get(m.modId); return md ? familiesOf(md) : []; };
 /** その手で新しく付いた普通の MOD (前の品に無い・クラフト / エッセンスで付いた物と未発現を除く) */
 function freshOf(data: PatchData, before: StageItem, after: StageItem): StageMod[] {
-  const had = new Set([...before.prefixes, ...before.suffixes].map((m) => m.modId));
-  return [...after.prefixes, ...after.suffixes].filter((m) => { const md = data.mods.get(m.modId); return !had.has(m.modId) && !m.unrevealed && !m.crafted && !!md && !isCraftedSource(md.source); });
+  return modsMissing([...after.prefixes, ...after.suffixes], [...before.prefixes, ...before.suffixes]).filter((m) => { const md = data.mods.get(m.modId); return !m.unrevealed && !m.crafted && !!md && !isCraftedSource(md.source); });
 }
 /**
  * 箱 box の代表 after の外れのうち、木の狙いの族を取った物。当たりの箱はその箱の札の狙いの族は外れでないので許す。

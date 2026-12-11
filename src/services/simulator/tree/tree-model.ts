@@ -13,6 +13,7 @@ import type { TreeTune } from "./tree-tune";
 import type { RecipeExample, RecipeOrphan, RecipePick } from "./tree-recipe-v1";
 import type { DailyPast, TreeBuilt } from "./tree-built";
 import type { StageItem } from "../../craft-stage/engine";
+import { modIdSet, sameModId } from "../../craft-stage/engine";
 import { effectOf } from "./tree-hands";
 import { HAND_OUTS, type HandKindT } from "./tree-box-table";
 import { gradeOnly, graftOuts, takeOuts } from "./tree-grade-keep"; import { hitSplitKey, plainToo } from "./tree-way-part";
@@ -263,7 +264,7 @@ export function migrateStart(d: TreeDoc): void {
   const fr = st.mods.filter((m) => m.fractured);
   if (fr.length) {
     const list = d.memoAims ?? [];
-    for (const m of fr) { const g = list.find((a) => a.modId === m.modId); if (g) { g.tier = m.tier; g.fractured = true; } else list.push({ modId: m.modId, tier: m.tier, fractured: true }); }
+    for (const m of fr) { const g = list.find((a) => sameModId(a.modId, m.modId)); if (g) { g.tier = m.tier; g.fractured = true; } else list.push({ modId: m.modId, tier: m.tier, fractured: true }); }
     d.memoAims = list;
   }
   d.start = { ...st, mods: st.mods.filter((m) => !m.fractured) };
@@ -359,7 +360,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = view G1 の枝の突き合わせ、11-22)。狙いの無い鍵付きの当たり (神の目標以上 dv:ge、hand-table A27) は狙いの箱を作らず下の鍵の箱 1 つ
   if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length || only.some((o) => o.out === "hit" && !o.aim && !!o.junkKey)) aims = hs; }
   // 当たりの箱は完成の狙いの順に並べる (手ごとに順が違った、10-26 モンキー 7 の 17)。完成の狙いに無い物は後ろ
-  const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => g.modId === a.modId); return i < 0 ? 999 : i; };
+  const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => sameModId(g.modId, a.modId)); return i < 0 ? 999 : i; };
   aims = [...aims].sort((x, y) => order(x) - order(y));
   // 起こりうる結果の一覧に「狙いが消えた」が無いのが、まだ誰も狙いを持って着かないからなら印を残す (後で戻りの矢印が付いても足し直さない。人は中身の同じ箱にしか入らない、judgeOne・大本 1)。
   // 持って着く人がいて無いなら、その手では消えない (右側の結晶化で外れだけ消える等) ので足さない
@@ -379,7 +380,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 前に「動きをまとめる」の箱 (anyOf) を通った道では、どれが付いているかが人ごとに違う (見本 1 人の付いていない狙いだけだと、別の物で着いた人の当たりに箱が無い)。
   // その一覧の狙いも当たりの箱に足す (もう付いている物は回す時に当たりに数えない = aimDiff は新しく付いた物だけ)。groupOf を渡した時だけ同じ側を 1 箱に
   const all = [...aims];
-  if (all.length && GROUPED.includes(kind)) for (let x: string | null = id; x; x = d.boxes[x]?.parent ?? null) for (const a of d.boxes[x]?.anyOf ?? []) if (!all.some((y) => y.modId === a.modId)) all.push({ ...a });
+  if (all.length && GROUPED.includes(kind)) for (let x: string | null = id; x; x = d.boxes[x]?.parent ?? null) for (const a of d.boxes[x]?.anyOf ?? []) if (!all.some((y) => sameModId(y.modId, a.modId))) all.push({ ...a });
   all.sort((x, y) => order(x) - order(y));
   const groups: Aim[][] = [];
   for (const a of all) { const g = groupOf && GROUPED.includes(kind) ? groups.find((x) => groupOf(x[0]!) === groupOf(a)) : undefined; if (g) g.push(a); else groups.push([a]); }
@@ -388,7 +389,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   // 当たりの側の鍵 (S-65e、tree-outcome の hitSideOf): 一覧に同じ狙いの側の鍵だけの当たりがあれば (2 通り以上の時だけ残る)、側の鍵ごとに 1 箱。まとめた狙い (anyOf) は今のまま 1 箱
   const sideKeysOf = (a: Aim): string[] => [...new Set((only ?? []).flatMap((o) => (o.out === "hit" && o.aim && aimKey(o.aim) === aimKey(a) && hitSplitKey(o.junkKey) ? [o.junkKey!] : [])))]; // 側 (s:) と、スイッチ hitWay の間は付き方 (w:、S-60e2 ②) の鍵
   const hitBoxesOf = (g: Aim[]): string[] => { const ks = g.length === 1 ? plainToo(sideKeysOf(g[0]!), only, g[0]!, aimKey) : []; return (ks.length ? ks : [undefined]).map((k) => { const h = mk(d, "hit", id); h.aim = { ...g[0]! }; if (g.length > 1) h.anyOf = g.map((a) => ({ ...a })); if (k) h.junkKey = k; return h.id; }); };
-  const hasSwapKey = (k: string | undefined): boolean => !!k?.split(";").some((x) => x.startsWith("e:")), swapHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && hasSwapKey(o.junkKey) && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey && x.aim?.modId === o.aim?.modId) === i), plainHits = (): string[] => groups.filter((g, i, l) => l.findIndex((x) => aimKey(x[0]!) === aimKey(g[0]!)) === i && (only ?? []).some((o) => o.out === "hit" && !hasSwapKey(o.junkKey) && !bothOf(o.junkKey).length && !!o.aim && g.some((a) => aimKey(a) === aimKey(o.aim!)))).flatMap(hitBoxesOf);
+  const hasSwapKey = (k: string | undefined): boolean => !!k?.split(";").some((x) => x.startsWith("e:")), swapHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && hasSwapKey(o.junkKey) && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey && !!x.aim && sameModId(x.aim.modId, o.aim!.modId)) === i), plainHits = (): string[] => groups.filter((g, i, l) => l.findIndex((x) => aimKey(x[0]!) === aimKey(g[0]!)) === i && (only ?? []).some((o) => o.out === "hit" && !hasSwapKey(o.junkKey) && !bothOf(o.junkKey).length && !!o.aim && g.some((a) => aimKey(a) === aimKey(o.aim!)))).flatMap(hitBoxesOf);
   // 「2 つとも付いた」の当たりは付いた組ごとに 1 箱 (鍵 a: を持つ、hand C8)。狙い 1 つの当たりの箱の後に並べる
   const bothHits = (only ?? []).filter((o, i, l) => o.out === "hit" && o.aim && bothOf(o.junkKey).length > 0 && l.findIndex((x) => x.out === "hit" && x.junkKey === o.junkKey) === i);
   const bothBoxes = (): string[] => bothHits.map((o) => { const h = mk(d, "hit", id); h.aim = { ...o.aim! }; h.junkKey = o.junkKey; return h.id; });
@@ -400,8 +401,8 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
 
 /** 箱の無い狙いの当たりの箱を後ろに足す (setHand の同じ手を選び直した時) */
 function addHits(d: TreeDoc, b: TreeBox, aims: readonly Aim[], order: (a: Aim) => number): void {
-  const has = new Set(b.outs.flatMap((o) => boxAims(d.boxes[o]!).map((a) => a.modId)));
-  const add = aims.filter((a) => !has.has(a.modId)).sort((x, y) => order(x) - order(y));
+  const has = modIdSet(b.outs.flatMap((o) => boxAims(d.boxes[o]!).map((a) => a.modId)));
+  const add = aims.filter((a) => !has.holds(a.modId)).sort((x, y) => order(x) - order(y));
   if (!add.length) return;
   const at = b.outs.reduce((n, o, i) => (d.boxes[o]!.out === "hit" ? i + 1 : n), 0);
   b.outs.splice(at, 0, ...add.map((a) => { const h = mk(d, "hit", b.id); h.aim = { ...a }; return h.id; }));

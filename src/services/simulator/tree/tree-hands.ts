@@ -2,12 +2,12 @@
  * tree-hands.ts — ツリーの打つ手の名前と種類 (2026-10-22)。手はクラフト台の棚から選ぶ (TreeHandShelf.vue、オーナー「下の＋も同じ感じにしてええよ」)。
  * 名前は画面の側 (views/simulator/tree/tree-names.ts、クラフト台の棚と同じ nameOfKey)。手の効果はエンジン (applyCurrency)、ここは種類と並びだけ
  */
-import { actionClassOfKey, CATALYSTS, kindOf, OMEN_FOR, OMEN_KEY, parseKey, parseRuneKey } from "../../craft-stage/engine";
+import { actionClassOfKey, CATALYSTS, OMEN_FOR, OMEN_KEY, parseKey, parseRuneKey } from "../../craft-stage/engine";
 
-/** カタリスト = 品質だけ上げる手 (エンジンの kindOf。catalyst_<タグ>・jcatalyst_<タグ>) */
-export const isCatalyst = (key: string): boolean => kindOf(key) === "catalyst";
+/** カタリスト = 品質だけ上げる手 (エンジンの parseKey の kind。catalyst_<タグ>・jcatalyst_<タグ>) */
+export const isCatalyst = (key: string): boolean => parseKey(key).kind === "catalyst";
 /** カオススパムにできる手 (今はカオスだけ出す。同じ形で高貴・消去にも広げられる) */
-export const canSpam = (key: string): boolean => kindOf(key) === "chaos";
+export const canSpam = (key: string): boolean => parseKey(key).kind === "chaos";
 /** ルーンをはめる手 (確定の手 = 結果は打った後の 1 箱、S-31e) */
 export const isRuneHand = (key: string): boolean => !!parseRuneKey(key); // 鍵の読みはエンジンの parseRuneKey
 /** 耐性のフラックス = 元素を変えるだけの乱数の無い手 (S-31h、スイッチ treeFlux。説明文の部品 convertElements で見る。ルーンは上の isRuneHand) */
@@ -17,7 +17,7 @@ export const isFixedHand = (key: string): boolean => isRuneHand(key) || isFluxHa
 
 /** 乱数で MOD が 1 つ付く普通の手 (変成・増強・王者・高貴・カオス、上級・完全も)。手の窓の「狙いの MOD を足す」を出す手 (hand C14、スイッチ handAddAim) */
 const RANDOM_ADD: ReadonlySet<string> = new Set(["transmute", "augment", "regal", "exalt", "chaos"]);
-export const addsRandomMod = (key: string | null | undefined): boolean => !!key && RANDOM_ADD.has(kindOf(key));
+export const addsRandomMod = (key: string | null | undefined): boolean => !!key && RANDOM_ADD.has(parseKey(key).kind);
 
 /** 触媒の高貴のお告げ (名前はエンジンの OMEN_KEY、E-27) */
 export const CATALYSING = OMEN_KEY.catalysing;
@@ -27,13 +27,13 @@ export const CATALYSING = OMEN_KEY.catalysing;
  */
 export const ECHO = OMEN_KEY.echoes;
 /** 骨 (冒涜) の手か */
-export const isBone = (key: string): boolean => kindOf(key) === "desecrate";
+export const isBone = (key: string): boolean => parseKey(key).kind === "desecrate";
 /**
  * 手に付けたお告げを、その手に掛かる物 (now) と続けて打つ発現に掛かる物 (reveal = エンジンの OMEN_FOR.reveal、アビスの反響) に分ける (分ける式はこの 1 本。
  * 前は tree-hand-core の handOmens と engineOmens の 2 つ)。骨 (冒涜) の手に付けた反響は骨には掛からず (渡すとエンジンが弾く)、その後の発現で使う。発現の手そのものなら now
  */
 export function splitOmens(key: string | null, omens: readonly string[]): { now: string[]; reveal: string[] } {
-  if (key && kindOf(key) === "reveal") return { now: [...omens], reveal: [] };
+  if (key && parseKey(key).kind === "reveal") return { now: [...omens], reveal: [] };
   const rv = OMEN_FOR.reveal ?? [];
   return { now: omens.filter((o) => !rv.includes(o)), reveal: omens.filter((o) => rv.includes(o)) };
 }

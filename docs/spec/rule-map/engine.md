@@ -136,7 +136,7 @@
 | E-110 | 口 | — |
 | E-111 | 口 | — |
 | E-112 | 印 | src/views/simulator/tree/use-goal-shown.ts:it2・src/views/simulator/tree/use-goal-shown.ts:b |
-| E-113 | 口 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/mod-swap.ts:(頭)・src/views/simulator/tree/tree-whittle-shown.ts:Pair・src/web/release-flags.ts:RELEASED |
+| E-113 | 口 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/mod-swap.ts:(頭)・src/services/simulator/tree/tree-whittle.ts:sameMod・src/views/simulator/tree/tree-whittle-shown.ts:Pair・src/web/release-flags.ts:RELEASED |
 | E-95 | 印 | scripts/check-ja-terms.mjs:PENDING・src/services/craft-stage/mod-list.ts:GROUP_JA・src/views/simulator/tree/tree-attach.ts:(頭) |
 | E-96 | 印 | src/services/htc/quality.ts:rawValue・src/services/simulator/paste/item-text.ts:spread |
 | E-96b | 印 | src/components/for-share/item/base-values.ts:shownModText |

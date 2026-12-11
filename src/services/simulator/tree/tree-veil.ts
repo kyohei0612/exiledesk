@@ -5,7 +5,7 @@
  * ☑ の MOD が完成の狙いに無い物 (置き石。例: 全耐性の前に冷気耐性で系統を埋める) は、その手の時だけ当たりで、以降は冒涜の外れ MOD (aimsOf で数えない)。
  * 付いている間その MOD として箱の中身に持つ (hand F13、placedAims。完成の狙いには入らないので aimsOf では今のまま数えない)
  */
-import { aimHits, ESSENCE_KEYS, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, ESSENCE_KEYS, modsMissing, parseKey, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { aimTargetOf } from "./tree-ele-any";
 import { isInfiniteEssence, isQualityCapMod } from "../../craft-stage/apply-essence";
 import { addsRandomMod, isBone } from "./tree-hands";
@@ -134,8 +134,8 @@ function essAimsRaw(data: PatchData, doc: TreeDoc): Aim[] {
 
 /** 打った前後で、発現して付いた MOD (前に無く、後で未発現でない冒涜の MOD)。発現していなければ null */
 export function revealedOf(before: StageItem, after: StageItem): StageMod | null {
-  const had = new Set([...before.prefixes, ...before.suffixes].filter((m) => !m.unrevealed).map((m) => m.modId));
-  return [...after.prefixes, ...after.suffixes].find((m) => m.desecrated && !m.unrevealed && !had.has(m.modId)) ?? null;
+  const shown = (it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed);
+  return modsMissing(shown(after).filter((m) => m.desecrated), shown(before))[0] ?? null;
 }
 /** 発現した MOD が当たる ☑ の札 (段は「その段以上」、同じ文の別の modId も当たり = 木の当たりの判定と同じ) */
 export function revealHitOf(data: PatchData, m: StageMod | null, own: readonly Aim[]): Aim | null {

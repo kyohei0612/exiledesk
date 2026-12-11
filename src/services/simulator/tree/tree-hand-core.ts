@@ -9,6 +9,7 @@ import { ECHO as ABYSSAL_ECHO_OMEN, splitOmens } from "./tree-hands";
 import { tr } from "../../../i18n/lang";
 import { isRevealHand } from "./tree-veil";
 import { aimTargetOf } from "./tree-ele-any";
+import { newlyFractured } from "./tree-frac-pick";
 import { sharesFamily } from "../../mods/mod-rules";
 
 const targetOf = (data: PatchData, a: TierAim): AimTarget => aimTargetOf(data, a);
@@ -34,8 +35,7 @@ export function aimDiff<A extends TierAim>(data: PatchData, before: StageItem, a
   // 外れは外れの式 1 本 (tree-miss、いつも同じ文の別 modId も当たり)
   const miss = missAims(data, aims);
   const junk = (it: StageItem): number => { const j = junkOf(it, miss); return j.prefix.length + j.suffix.length; };
-  const was = new Set(bm.filter((m) => m.fractured).map((m) => m.modId));
-  const fractured = am.find((m) => m.fractured && !was.has(m.modId)) ?? null;
+  const fractured = newlyFractured(before, after);
   return {
     hits: has.filter((a) => !had.includes(a)),
     lost: had.filter((a) => !has.includes(a)),

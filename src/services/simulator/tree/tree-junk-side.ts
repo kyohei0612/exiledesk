@@ -4,7 +4,8 @@
  * どの手も側で分け (変成もプレ / サフィに分かれる)、分けた後に形がまったく同じ箱は自動でまとめる (tree-merge-open、10-28 夜オーナー「あくまでも結果が同じなら統合」)
  * 鍵は `s:<プレの増減>|<サフィの増減>`。印の無い木の乱数のフラクチャーの鍵 (tree-frac-pick の junkKeyOf、`prefix|normal`) とは別の形
  */
-import type { StageItem, StageMod } from "../../craft-stage/engine";
+import { modIdSet, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { newlyFractured } from "./tree-frac-pick";
 
 /** 打つ前 → 後の側の鍵 */
 export function sideKeyOf(before: StageItem, after: StageItem): string | undefined {
@@ -17,11 +18,10 @@ export function sideKeyOf(before: StageItem, after: StageItem): string | undefin
  */
 /** aimOf = 増えた ✦ が狙いか (渡すと kept の modId の代わり。「いずれか」の木は取った本で見る = tree-outcome の starAimOf、S-10h2 ①) */
 export function nextKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, noVeil = false, aimOf?: (m: StageMod) => boolean): string | undefined {
-  const all = (it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes];
   const veil = (l: StageMod[]): number => l.filter((m) => m.unrevealed).length;
   const up = veil(after.prefixes) - veil(before.prefixes), us = veil(after.suffixes) - veil(before.suffixes);
-  const star = all(after).find((m) => m.fractured && !all(before).some((x) => x.fractured && x.modId === m.modId));
-  const parts = [...((up || us) && !noVeil ? [`u:${up}|${us}`] : []), ...(star ? [`f:${star.side === "prefix" ? "p" : "s"}${(aimOf ? aimOf(star) : kept?.has(star.modId)) ? "a" : "j"}`] : [])];
+  const star = newlyFractured(before, after);
+  const parts = [...((up || us) && !noVeil ? [`u:${up}|${us}`] : []), ...(star ? [`f:${star.side === "prefix" ? "p" : "s"}${(aimOf ? aimOf(star) : !!kept && modIdSet(kept).holds(star.modId)) ? "a" : "j"}`] : [])];
   return parts.join(";") || undefined;
 }
 /** 名前の印の付いた完成形に無い MOD (エッセンス / 合金) が消えた鍵 `n:` を持つか (tree-outcome の namedGoneKey、箱の題の付け足し) */

@@ -5,7 +5,7 @@
  * 止まりのまま (人数・止まった箱は変えない) 狙い無しの手の箱ごとに数える。判定は外れの式 1 本 (tree-miss の isMissMod = エンジンの aimHits)。
  * エッセンス / 合金と同じ系統の MOD が前の手で付いて打てずに止まった人 (「打てない」の枝 S-33e2 の無い形だけ) も同じ欄の詳細へ (S-33e ⑧。オーナー 11-16「エッセンスと同じ扱いとかなしにして予期せぬ枠でだしたら？」)
  */
-import { familiesOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { familiesOf, sameModId, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { essenceTierVerdict } from "../../craft-stage/apply-essence";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
@@ -18,7 +18,7 @@ export interface GoalMark { box: string; modId: string; aimed: boolean; src?: tr
 
 const modsOf = (it: StageItem): StageMod[] => [...it.prefixes, ...it.suffixes];
 /** 印の MOD がまだ品に付いているか (同じ MOD を手の前後で追うだけ。当たりの判定は isMissMod) */
-const held = (it: StageItem, id: string): StageMod | undefined => modsOf(it).find((m) => m.modId === id);
+const held = (it: StageItem, id: string): StageMod | undefined => modsOf(it).find((m) => sameModId(m.modId, id));
 /** 箱の手の ☑ (当たりの箱の札) */
 const hitAimsOf = (doc: TreeDoc, id: string): Aim[] => (doc.boxes[id]?.outs ?? []).flatMap((o) => { const c = doc.boxes[o]; return c?.out === "hit" && c.aim ? [c.aim] : []; });
 

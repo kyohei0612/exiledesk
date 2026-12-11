@@ -5,7 +5,7 @@
  * bodyFixed・backBody・heldOfKey は 11-07 に、猿の口だけが使った別の作りの形 (boxShape・sameShape と boxBody・bodyMemo・sameBody・bodyKinds・heldOn・heldMiss) は
  * 11-22 に消した (猿の口は画面の判定 judgeOf の contents・fitsBox だけを通す = R-30)
  */
-import { aimHits, craftedKindOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { aimHits, craftedKindOf, modsMissing, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { sampleOf } from "./tree-sample";
 import { aimedMiss, isMissMod, type MissAims } from "./tree-miss";
 import type { TreeDoc } from "./tree-model";
@@ -57,8 +57,8 @@ export function goneAlloyAt(data: PatchData, d: TreeDoc, id: string): boolean {
 export function goneNamedPlainAt(data: PatchData, d: TreeDoc, id: string): StageMod[] {
   const p = d.boxes[id]?.parent;
   if (!p || !d.boxes[p]) return [];
-  const before = sampleOf(data, d, p, 1).item, after = sampleOf(data, d, id, 1).item, has = new Set([...after.prefixes, ...after.suffixes].map((m) => m.modId));
-  const gone = [...before.prefixes, ...before.suffixes].filter((m) => !m.fractured && !m.unrevealed && !has.has(m.modId));
+  const before = sampleOf(data, d, p, 1).item, after = sampleOf(data, d, id, 1).item;
+  const gone = modsMissing([...before.prefixes, ...before.suffixes], [...after.prefixes, ...after.suffixes]).filter((m) => !m.fractured && !m.unrevealed);
   if (gone.some((m) => craftedKindOf(data, m))) return [];
   return gone.filter((m) => modKindOf(data, d, m, before, p).kind === "named");
 }

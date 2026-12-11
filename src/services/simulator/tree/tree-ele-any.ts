@@ -7,7 +7,7 @@
  * 札の modId は火・冷気・雷の modId を 1 つずつ使う (札を分ける。置けるのは元素を決めた物と合わせて 3 つまで)。名前の印 (S-60) は借りた modId でなく
  * 「いずれか」の自分の印 ele:<番号> (tree-ele-mark の markOf、S-10h2 ⑧)。
  */
-import { ANY_ELE_FAMILIES, aimHits, anyEleIds, anyEleMod, tierIndexOf, without, type AimTarget, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { ANY_ELE_FAMILIES, aimHits, anyEleIds, anyEleMod, modIdSet, sameModId, tierIndexOf, without, type AimTarget, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { shallowRef } from "vue";
 import { tr } from "../../../i18n/lang";
 import type { Aim, TreeDoc } from "./tree-model";
@@ -94,7 +94,7 @@ export function tidyGoals(data: PatchData, goals: readonly Aim[]): Aim[] {
   const plain = goals.filter((a) => !a.anyEle && a.via !== "desecrated" && isEleMod(data, a.modId));
   const skip = [...new Set(plain.map((a) => data.mods.get(a.modId)!.family))];
   const used = new Set(plain.map((a) => a.modId)), idOf = new Map<Aim, string>();
-  for (const a of any) if (isEleMod(data, a.modId) && !used.has(a.modId)) { idOf.set(a, a.modId); used.add(a.modId); }
+  for (const a of any) if (isEleMod(data, a.modId) && ![...used].some((u) => sameModId(u, a.modId))) { idOf.set(a, a.modId); used.add(a.modId); }
   for (const a of any) if (!idOf.has(a)) { const free = eleIdsOf(data, a.modId).find((id) => !used.has(id)); if (free) { idOf.set(a, free); used.add(free); } }
   const famIx = (a: Aim): number => ELE_FAMILIES.indexOf(data.mods.get(idOf.get(a)!)?.family ?? "");
   const order = [...idOf.keys()].sort((x, y) => x.tier - y.tier || famIx(x) - famIx(y));
@@ -156,9 +156,9 @@ export function readEleAny<D extends TreeDoc>(data: PatchData, src: D): D {
   }
   const d = JSON.parse(JSON.stringify(src)) as D;
   d.eleAny = 1;
-  const conv = new Set((d.memoAims ?? []).filter((a) => isEleMod(data, a.modId)).map((a) => a.modId));
-  if (!conv.size) return d;
-  eachAim(d, (a) => { if (conv.has(a.modId)) a.anyEle = 1; });
+  const conv = modIdSet((d.memoAims ?? []).filter((a) => isEleMod(data, a.modId)).map((a) => a.modId));
+  if (!conv.ids().length) return d;
+  eachAim(d, (a) => { if (conv.holds(a.modId)) a.anyEle = 1; });
   d.memoAims = tidyGoals(data, d.memoAims ?? []);
   syncAims(data, d);
   return d;

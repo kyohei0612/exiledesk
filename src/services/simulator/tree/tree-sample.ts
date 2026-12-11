@@ -379,7 +379,7 @@ function sampleRaw(data: PatchData, doc: TreeDoc, boxId: string, seed: number): 
       const goals = doc.memoAims ?? [];
       for (let k = 0; k < FRAC_TRIES; k++) {
         const alt = k ? sampleIn(data, doc, p.id, seed + 7919 * k) : base, altSeed = seed + 7919 * k;
-        const ok = (m: StageMod): boolean => !m.fractured && !m.desecrated && !m.unrevealed && (b.aim ? m.modId === b.aim.modId : junkKeyOf(data, m) === b.junkKey && !goals.some((g) => g.modId === m.modId));
+        const ok = (m: StageMod): boolean => !m.fractured && !m.desecrated && !m.unrevealed && (b.aim ? aimHits(m, { modId: b.aim.modId, minTierIndex: 0 }) : junkKeyOf(data, m) === b.junkKey && !goals.some((g) => aimHits(m, { modId: g.modId, minTierIndex: 0 })));
         if ([...alt.item.prefixes, ...alt.item.suffixes].some(ok)) return sampleFrom(data, doc, b, p, alt, seed, boxId, aims, altSeed);
       }
     } finally { altDeep = false; }
