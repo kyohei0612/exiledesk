@@ -65,7 +65,8 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim
   content: ""; position: absolute; top: 11px; height: 2px; left: calc(-50% + 18px); right: calc(50% + 18px); background: var(--exile-color-forgeb-3b3129); pointer-events: none;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] [data-flow-n] {
-  grid-column: 1 / -1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 400 14px "Zen Antique", serif;
+  /* text-shadow: none = タブ (.g-tab) の黒い影 (下 1px) が金の丸の上で 2 つ目の数字に見え、字が重なって下へずれて見えた (12-12 オーナー「ここなんか重なってる」) */
+  grid-column: 1 / -1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 400 14px/1 "Zen Antique", serif; text-shadow: none;
   color: var(--b-dim); background: var(--b-gauge); box-shadow: 0 0 0 1.5px var(--exile-color-forgeb-3b3129), inset 0 2px 3px rgba(0, 0, 0, .7);
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step="1"] > span { display: none; }
