@@ -105,25 +105,8 @@ const TEXT_RULES = [
  */
 const PENDING = {
   // E-95「普通の MOD」→「一般 MOD」
-  "E-95 src/services/tutorial/course-recipes.ts": 1, // チュートリアル
-  "E-95 src/services/tutorial/quiz-tutorials.ts": 2, // チュートリアル
-  "E-95 src/services/tutorial/topic-courses.ts": 1, // チュートリアル
-  "E-95 src/views/tutorial/StageTopicGuide.vue": 1, // チュートリアル
-  "E-95 src/views/simulator/tutorial/tut-route.ts": 1, // シミュ
   // T-08 お告げ・骨の名前をデータの名前に (jaOfOmen・jaOfPriceKey)
-  "T-08 src/services/tutorial/course-recipes.ts": 2, // チュートリアル
-  "T-08 src/services/tutorial/craft-courses.ts": 1, // チュートリアル
-  "T-08 src/services/tutorial/quiz-tutorials.ts": 10, // チュートリアル
-  "T-08 src/services/tutorial/topic-courses.ts": 4, // チュートリアル
   // U-62 tr の日本語の「木」→「ツリー」
-  "U-62 src/views/simulator/tree/TreeEleAnyPick.vue": 1, // シミュ
-  "U-62 src/views/simulator/tree/TreeGoalPage.vue": 1, // シミュ
-  "U-62 src/views/simulator/tree/TreeHandFind.vue": 2, // シミュ
-  "U-62 src/views/simulator/tree/TreeHandShelf.vue": 1, // シミュ
-  "U-62 src/views/simulator/tree/TreeLoadingCover.vue": 2, // シミュ
-  "U-62 src/views/simulator/tree/TreeOldRecipe.vue": 1, // シミュ
-  "U-62 src/views/simulator/tree/TreeRunReport.vue": 1, // シミュ
-  "U-62 src/views/simulator/tree/tree-stop-words.ts": 3, // シミュ
 };
 const blankComments = (s) => s.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 const STR = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g;
