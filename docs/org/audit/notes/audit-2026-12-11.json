@@ -1,0 +1,300 @@
+{
+ "at": "2026-12-11 11:46",
+ "date": "2026-12-11",
+ "head": "ffa36d7750a880f0eb9c51a8d3c40c044906e130",
+ "since": "0c794d1426d90065a5fbf9d2f1b3190d673aa8ab",
+ "items": {
+  "AU-10": {
+   "n": 181,
+   "ok": 160,
+   "noGuard": 0,
+   "markOnly": [
+    {
+     "commit": "8496be610 chore(sim): check-engine-entry の控えを取り直す (--head --write、12-10 監査 A1。G-",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "f66644c83 feat(hooks): 持ち場の見張りが監査部長を部「監査」と読む・監査の紙 (AU) を commit の地図の見張りに・監査の手伝いの",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "889843e42 feat(audit): check-all に期限付きの「既知の赤」の札 (docs/org/audit/known-red.json、A",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "f2569df88 fix(audit): commit の見張りの写しで台本が書いた控えが次の commit に残り、正しい commit を「④ 増えた」で",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "21d519ef1 fix(audit): check-all の vitest を held-odds-all とそれ以外の 2 回に分ける (全部通っても裏",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "b03672573 fix(audit): 機械管理の穴の残り B を塞ぐ台本と設計図 README ⑥ (B3〜B12、G-32・G-34・G-38b・G-4",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "7a72e82e6 fix(hooks): 機械管理の穴の残り B のフック (落ちたら止める・見張りの置き場の照らし integrity.cjs・壊す系の g",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "6b4594f45 fix(hooks): 止めすぎの棚卸し (形だけの止め 9 つを直して通す・知らせに = 新 rewrite.cjs、止めは 10 日 2",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "4daf474e3 fix(hooks): 直して通す (rewrite.cjs) を、直した形を教えて止める形に戻す。当てて試したら Claude Code ",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "f7ce10b0d fix(engine): 品質の頭打ち ABSOLUTE_MAX_QUALITY を 55 に = 精製されたブリーチリング 45 + イン",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "f3cb7d758 fix(監査): 既知の穴 76 のうち 62 をフックで塞ぐ (G-48・G-38・G-38b・G-65 の見張りの足し、決まりは変えない",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "f48913fec docs(ブラック): 監査の × の紙 4 つを実物に合わせる (G-45 ② は watch-run-log の形だけ・G-56 のフッ",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "425e4a393 chore(見張り): 自前の控え check-engine-entry.baseline.json を取り直す (E 98・F 12・H ",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "e250fab03 chore(フック): G-68 の立ての見張り start-guard.cjs が、題に「最終チェック長」を含むセッションは「出して」でも",
+     "why": [
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    }
+   ],
+   "stop": [
+    {
+     "commit": "fcff9448a feat(audit): 監査部長を立てる — 項目表 docs/spec/audit.md (AU-01〜22)・回す台本 scripts",
+     "why": [
+      "設計図の知らせ 1 件 (G-46 ④、止めない): [知らせ・止めない] audit.md: 番号の無い行 に足した文にゲームの数らしき物 (10%) があり、E 番号が無い。エンジンの決まりの写しなら番号で指す",
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "fc0b1cc43 docs(spec): emu.md の紙を今のコードに合わせる (監査 C の emu-1・emu-2、M-02・M-03・M-04・M-",
+     "why": [
+      "設計図の知らせ 1 件 (G-46 ④、止めない): [知らせ・止めない] emu.md: M-64 に足した文にゲームの数らしき物 (10%) があり、E 番号が無い。エンジンの決まりの写しなら番号で指す",
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "c11825f73 docs(デザイン): 一新 B 夜の鍛冶場の見た目の行 — U-41 (ゲームの物はゲームの絵・サイトの UI は夜の鍛冶場、字は明朝 1",
+     "why": [
+      "設計図の知らせ 2 件 (G-46 ④、止めない): [知らせ・止めない] shared-ui.md: U-41 に足した文にゲームの数らしき物 (600/700) があり、E 番号が無い。エンジンの決まりの写しなら番号で指す / [知らせ・止めない] shared-ui.md: 番号の無い行 に足した文にゲームの数らしき物 (82%) があり、E 番号が無い。エンジンの決まりの写しなら番号で",
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "d3d06a31a chore(サーバー): post-num-table の SAY に postLinks (記事へのリンクは別に 20 本、P-28・P-",
+     "why": [
+      "決まりの地図と表の知らせ (止めない): [知らせ 地図 engine] 紙に無い名前・紙だけ・見張りの無い行が減った (控えは作業場で node scripts/rule-map.mjs --paper engine --prefix E --check で書き直して一緒に commit する)",
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "c515b5a06 fix(hooks): 監査の × のブラックの分 3 つ — G-36 絵の後片付けの見張りが今の置き場 (Temp/claude/s/<",
+     "why": [
+      "決まりの地図と表の知らせ (止めない): [知らせ 地図 engine] 紙に無い名前・紙だけ・見張りの無い行が減った (控えは作業場で node scripts/rule-map.mjs --paper engine --prefix E --check で書き直して一緒に commit する)",
+      "フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (C:\\Users\\kyohei\\.claude\\exiledesk-hook"
+     ]
+    },
+    {
+     "commit": "76dbed242 chore(木の確かめ): G-66 の木の確かめから枝の突き合わせ view G1 (35 分) を外し、レシピ回し R-06b〜d (1",
+     "why": [
+      "設計図の知らせ 1 件 (G-46 ④、止めない): [知らせ 紙の形] SR-12 例外の表の 1 行が 300 字を超える: sim-rules-view.md B11 359 字 (止めない。原則か別の行へ分ける)",
+      "札の表の知らせ (止めない): [知らせ 札の表] 表の外の印 0 か所 / [知らせ 紙の形] SR-12 例外の表の 1 行が 300 字を超える 3 行: sim-rules-hand.md E23b 321 字・sim-rules-start.md H9b 349 字・sim-rules-view.md B11 359 字 (止めない。原則か別の行へ分ける)",
+      "決まりの地図と表の知らせ (止めない): [知らせ] 知らせが指す箱の見張り ○ (5 本・8 秒・未設定 93・要確認 5)"
+     ]
+    },
+    {
+     "commit": "cbefd5474 chore(木の確かめ): 枝の突き合わせ (S-210・view G1) の台本を消し、G-51 の知らせをフックから外す。オーナー 12",
+     "why": [
+      "設計図の知らせ 1 件 (G-46 ④、止めない): [知らせ 紙の形] SR-12 例外の表の 1 行が 300 字を超える: sim-rules-view.md B11 359 字 (止めない。原則か別の行へ分ける)",
+      "札の表の知らせ (止めない): [知らせ 札の表] 表の外の印 0 か所 / [知らせ 紙の形] SR-12 例外の表の 1 行が 300 字を超える 3 行: sim-rules-hand.md E23b 321 字・sim-rules-start.md H9b 349 字・sim-rules-view.md B11 359 字 (止めない。原則か別の行へ分ける)",
+      "決まりの地図と表の知らせ (止めない): [知らせ] 知らせが指す箱の見張り ○ (5 本・8 秒・未設定 93・要確認 5)"
+     ]
+    }
+   ]
+  },
+  "AU-11": {
+   "skip": "check-all の結果が今の HEAD の物でない (終わりの値 1)"
+  },
+  "AU-12": {
+   "status": 0,
+   "cases": 213,
+   "known": 14,
+   "red": 0,
+   "redLines": [],
+   "sum": "済み 抜け道のテスト集: 213 件 (止まる 191・既知の穴 14・通る 8)・赤 0・塞がった 0・止めすぎ 0・192 秒"
+  },
+  "AU-13": {
+   "papers": [
+    {
+     "paper": "daily",
+     "rows": 161,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 154,
+     "stale": false
+    },
+    {
+     "paper": "shared-ui",
+     "rows": 137,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 121,
+     "stale": false
+    },
+    {
+     "paper": "emu",
+     "rows": 69,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 64,
+     "stale": false
+    },
+    {
+     "paper": "system",
+     "rows": 95,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 91,
+     "stale": false
+    },
+    {
+     "paper": "release",
+     "rows": 27,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 19,
+     "stale": false
+    },
+    {
+     "paper": "engine",
+     "rows": 132,
+     "paperOnly": 1,
+     "codeOnly": 0,
+     "noWatch": 94,
+     "stale": false
+    },
+    {
+     "paper": "post",
+     "rows": 58,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 50,
+     "stale": false
+    },
+    {
+     "paper": "tutorial",
+     "rows": 25,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 20,
+     "stale": false
+    },
+    {
+     "paper": "README",
+     "rows": 64,
+     "paperOnly": 3,
+     "codeOnly": 15,
+     "noWatch": 25,
+     "stale": false
+    },
+    {
+     "paper": "audit",
+     "rows": 13,
+     "paperOnly": 0,
+     "codeOnly": 0,
+     "noWatch": 11,
+     "stale": false
+    },
+    {
+     "paper": "sim-rules-*",
+     "rows": 747,
+     "paperOnly": 0,
+     "codeOnly": 78,
+     "noWatch": 714,
+     "stale": false
+    }
+   ],
+   "stale": 0,
+   "paperOnly": 4,
+   "codeOnly": 93,
+   "noWatch": 1363,
+   "rows": 1528
+  },
+  "AU-14": {
+   "files": 136,
+   "n": 0,
+   "list": []
+  },
+  "AU-15": {
+   "stops": 311,
+   "n": 4,
+   "list": [
+    {
+     "file": "870f1f57-7faf-487f-abff-54c230e36086.jsonl",
+     "at": "2026-12-11T01:08:45.789Z",
+     "form": "文をファイルで",
+     "cmd": "cd C:/Users/kyohei/ExileDesk; node scripts/rule-map.mjs --paper shared-ui --prefix U --write >/dev/null 2>&1; git diff --stat docs/spec/rule-map/shared-ui.md | "
+    },
+    {
+     "file": "8f05c265-244c-4df1-b3af-bca2ba4fb559.jsonl",
+     "at": "2026-12-11T01:10:42.099Z",
+     "form": "文をファイルで",
+     "cmd": "cd C:/Users/kyohei/ExileDesk; S=C:/Users/kyohei/AppData/Local/Temp/claude/s/096592844469/scratchpad; git commit -q -F $S/msg-genesis.txt -- src/services/simulat"
+    },
+    {
+     "file": "c26a89f5-900c-4ad6-9f76-57aeb60cf5dd.jsonl",
+     "at": "2026-12-11T00:18:20.588Z",
+     "form": "文をファイルで",
+     "cmd": "sed -i 's/src\\/views\\/post\\/post-new.ts:(頭) ほか 2 |/src\\/views\\/post\\/post-new.ts:(頭) ほか 1 |/' docs/spec/rule-map/post.md && git add docs/spec/rule-map/post.md &"
+    },
+    {
+     "file": "f274fdf6-df19-47ff-a894-dbe8559d4869.jsonl",
+     "at": "2026-12-11T02:34:02.428Z",
+     "form": "文をファイルで",
+     "cmd": "cd /c/Users/kyohei/ExileDesk; cat > /c/Users/kyohei/AppData/Local/Temp/claude/s/390272595413/scratchpad/msg.txt <<'EOF'\nfeat(エンジン): 画面の自前を減らす受け口を足す (E-10) — シミュ"
+    }
+   ]
+  }
+ },
+ "human": {
+  "all": 1528,
+  "changed": 170,
+  "pick": 132
+ }
+}
