@@ -88,6 +88,10 @@
   "Body_Armours_str_dex_int soul values": 3,
   "Body_Armours_ring_str_dex_int normal weight": 351,
   "Body_Armours_ring_str_dex_int soul weight": 21,
-  "Body_Armours_ring_str_dex_int soul values": 3
+  "Body_Armours_ring_str_dex_int soul values": 3,
+  "One_Hand_Swords destruction weight": 9,
+  "Two_Hand_Swords destruction weight": 9,
+  "Daggers destruction weight": 9,
+  "Traps destruction weight": 9
  }
 }
