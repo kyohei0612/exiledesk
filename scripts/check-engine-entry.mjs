@@ -76,8 +76,9 @@ const GAME_SCREEN = new Set(["エミュ", "シミュ", "チュートリアル", 
 /** カレンシー・お告げの鍵の頭 (price-keys.json の鍵・手順の鍵 key.ts の SET_PREFIX ほか) */
 const KEY_HEAD = "essence:|reveal|desecrate|catalyst_|jcatalyst_|emotion:|rune:|spam|qset:|cqset:|qcap:|ilvl:|iset:|sset:|transmute|augment|regal|alchemy|exalt|chaos|annul|divine|fracture|artificer|hinekora|jeweller|vaal|flux_|Omen|_greater|_perfect";
 const GAME_RULE = [
-  ["① MOD の当たりを自前で比べる (aimHits を通さない modId の一致)", /\bmodId\s*[!=]==?|[!=]==?\s*[\w$.?![\]]*\bmodId\b|\.(?:includes|has|indexOf)\(\s*[\w$.?!]*\bmodId\s*\)/g],
-  ["② 鍵の文字を読む (parseKey / actionClassOfKey を通さない)", new RegExp(String.raw`\.(?:startsWith|endsWith|includes)\(\s*["'` + "`" + String.raw`](?:${KEY_HEAD})|\bkindOf\([^)]*\)\s*[!=]==?\s*["'` + "`" + String.raw`]|[!=]==?\s*kindOf\(`, "g")],
+  // 12-11 誤検知外し (ジン部長の案 1〜4): typeof の型の見分け・parts の部品の名前・木の手の種類の kindOf・箱の幅の半分 (.w / 2) は数えない
+  ["① MOD の当たりを自前で比べる (aimHits を通さない modId の一致)", /(?<!typeof\s+[\w$.?!]*)\bmodId\s*[!=]==?|[!=]==?\s*[\w$.?![\]]*\bmodId\b|\.(?:includes|has|indexOf)\(\s*[\w$.?!]*\bmodId\s*\)/g],
+  ["② 鍵の文字を読む (parseKey / actionClassOfKey を通さない)", new RegExp(String.raw`(?<!\bparts)\.(?:startsWith|endsWith|includes)\(\s*["'` + "`" + String.raw`](?:${KEY_HEAD})|\bkindOf\([^)]*\b(?:key|currency)\b[^)]*\)\s*[!=]==?\s*["'` + "`" + String.raw`]|[!=]==?\s*kindOf\([^)]*\b(?:key|currency)\b`, "g")],
   ["③ お告げの名前を文字で書く (OMEN_KEY・omenFor を通さない)", /["'`]Omen[oO]f\w+/g],
   ["④ ゲームの数字を書く (段の下限・冒涜専用の割合・聖別の幅・紋章の 0.4)", /(?:MOD ?レベル|mod level|[Ff][Ll][Oo][Oo][Rr]\w*|greater|perfect)\D{0,6}\b(?:33|35|40|44|50|70)\b|\b(?:85|14) ?%|\b0\.78\b|\b1\.22\b|(?:×|\*)\s*0\.4\b/g],
 ];
@@ -86,9 +87,18 @@ const REWRITE = [
   ["H1 品の MOD・品に印を立てる", /\b(?:crafted|fractured|desecrated|unrevealed|corrupted|sanctified|foreseen)\s*:\s*(?:true|false)\b/g],
   ["H2 品の MOD の並び・ソケット・レアリティ・品質を作り直す", /\{\s*\.\.\.\w+\s*,\s*(?:prefixes|suffixes|sockets|rarity|quality|catalystQuality)\s*:/g],
   ["H3 数え上げの確率に掛ける・割る", /\bp\s*:\s*[\w.]+\s*[*/]\s*[\w.(]|\b\w+\.p\s*\*\s*\w+\.p\b/g],
-  ["H4 段の値・重みを直に比べる・割る", /\.ranges\b[^;\n]{0,60}(?:>=|<=|>|<)|\.(?:weight|w)\s*\/\s*\w+/g],
+  ["H4 段の値・重みを直に比べる・割る", /\.ranges\b[^;\n]{0,60}(?:>=|<=|>|<)|\.(?:weight|w)\s*\/\s*(?!\d)\w+/g],
   ["H5 打たずに「打てた」結果を作る", /applied\s*:\s*true\s*,\s*item\b/g],
 ];
+/** 12-11 誤検知外し (ジン部長の案 5・6): H1 の当たりが品の書き換えでない時 = エンジンの口 markMods* に渡す札 (同じ行か 1 つ前の行)・木の狙い (Aim) の ✦ の印 ({ modId, tier, … } で prefixes / tierIndex が無い) */
+function h1NotItem(code, at) {
+  const s = code.lastIndexOf("\n", at - 1) + 1;
+  const e = code.indexOf("\n", at);
+  const line = code.slice(s, e < 0 ? code.length : e);
+  const prev = code.slice(code.lastIndexOf("\n", s - 2) + 1, s);
+  if (/\bmarkMods\w*\(/.test(line) || /\bmarkMods\w*\([^)]*$/.test(prev)) return true;
+  return /\bmodId\b/.test(line) && /\btier\b/.test(line) && !/\b(?:prefixes|suffixes|tierIndex)\b/.test(line);
+}
 /** コメントを消す (F・H はコメントの説明を数えない)。文字列の中の // (URL など、: や引用符の直後) は残す */
 const stripComments = (t) => t.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 const CS = "src/services/craft-stage/";
@@ -132,7 +142,10 @@ for (const f of files) {
   if (GAME_SCREEN.has(who)) {
     const code = stripComments(text);
     for (const [what, re] of GAME_RULE) for (const m of code.matchAll(re)) hits.push({ rule: "F", file: f, target: `${what}: ${m[0].trim()}` });
-    for (const [what, re] of REWRITE) for (const m of code.matchAll(re)) hits.push({ rule: "H", file: f, target: `${what}: ${m[0].trim()}` });
+    for (const [what, re] of REWRITE) for (const m of code.matchAll(re)) {
+      if (what.startsWith("H1") && h1NotItem(code, m.index)) continue;
+      hits.push({ rule: "H", file: f, target: `${what}: ${m[0].trim()}` });
+    }
   }
 }
 
