@@ -35,7 +35,7 @@
 | T-35 | 印 | src/views/simulator/tutorial/SimTutorialGuide.vue:place・src/views/simulator/tutorial/SimTutorialGuide.vue:<template> |
 | T-35b | 印 | src/views/simulator/tutorial/SimTutorialGuide.vue:startFrames |
 | T-36 | 印 | src/state/tutorial/craft-lesson.ts:CATALYSING |
-| T-40 | 印 | src/web/release-flags.ts:RELEASED |
+| T-40 | 印 | src/views/craft-stage/StageHomeBar.vue:toGuide・src/web/release-flags.ts:RELEASED |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
