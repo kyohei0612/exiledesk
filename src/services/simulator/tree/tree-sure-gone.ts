@@ -5,7 +5,7 @@
  * 前は餌が前の手の ☑ のまま狙いに数えられ、子が全部「狙いが消えた」になって外れまで理想手の道に入り、手の札は「狙い無し」と出た。
  * 消える候補はエンジンの previewUse (打つ処理と同じ planSpec・removalOf。お告げの側・削減・光のお告げもエンジンが決める。箱のカード view C1 と同じ口) を読むだけ
  */
-import { previewUse, type PatchData, type StageItem } from "../../craft-stage/engine";
+import { previewUse, sameAimTarget, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { flag } from "../../../web/release-flags";
 import { effectOf, engineOmens } from "./tree-hands";
 import type { Aim, Hand, TreeDoc } from "./tree-model";
@@ -55,7 +55,8 @@ export function baitSavedKey(at: string, tail: string, onPath: ReadonlySet<strin
   return bare.length === 1 ? bare[0] : undefined;
 }
 
-/** 数える札から確定で消える餌を外す (餌が無ければ同じ物) */
-export const withoutBait = <T extends Pick<Aim, "modId">>(aims: readonly T[], bait: ReadonlySet<string>): readonly T[] => (bait.size ? aims.filter((a) => !bait.has(a.modId)) : aims);
+/** 数える札から確定で消える餌を外す (餌が無ければ同じ物)。札が餌と同じ MOD かはエンジンの sameAimTarget (段は見ない) が決める */
+export const withoutBait = <T extends Pick<Aim, "modId">>(data: PatchData, aims: readonly T[], bait: ReadonlySet<string>): readonly T[] =>
+  bait.size ? aims.filter((a) => ![...bait].some((id) => sameAimTarget(data, { modId: a.modId, minTierIndex: 0 }, { modId: id, minTierIndex: 0 }))) : aims;
 /** ☑ の印の組から餌を外す (印は modId か「いずれか」の札。餌が無ければ同じ物) */
 export const markedWithoutBait = <T extends ReadonlySet<string> | null | undefined>(am: T, bait: ReadonlySet<string>): T | Set<string> => (am && bait.size ? new Set([...am].filter((id) => !bait.has(id))) : am);
