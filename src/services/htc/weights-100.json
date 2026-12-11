@@ -1,0 +1,2997 @@
+{
+ "source": "1.0 の重みが未公開 (poe2db の DropChance 1) の段の重み。src「仮:A〜D・X」= 0.4 から推した仮 (scripts/build-weights-100.mjs)、ほか = 測った数 (scripts/update-weights-100.mjs で入れた物、出どころ付き)。鍵 = MOD の id|段の MOD レベル|段の名前",
+ "generated": "2026-12-11",
+ "byMethod": {
+  "A": 0,
+  "B": 137,
+  "C": 3,
+  "X": 392,
+  "D": 164
+ },
+ "rows": {
+  "Amulets/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_IncreaseSocketedGemLevel_suffix|41|of Shrapnel": {
+   "w": 250,
+   "src": "仮:C",
+   "from": "0.4 の Amulets/GlobalIncreaseSpellSkillGemLevel"
+  },
+  "Amulets/DB100_IncreaseSocketedGemLevel_suffix|5|of Explosives": {
+   "w": 500,
+   "src": "仮:C",
+   "from": "0.4 の Amulets/GlobalIncreaseSpellSkillGemLevel"
+  },
+  "Amulets/DB100_IncreaseSocketedGemLevel_suffix|75|of Sabotage": {
+   "w": 100,
+   "src": "仮:C",
+   "from": "0.4 の Amulets/GlobalIncreaseSpellSkillGemLevel"
+  },
+  "Amulets/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Amulets/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FlaskChargeGeneration_prefix|1|Lush": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FlaskChargeGeneration_prefix|16|Flourishing": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FlaskChargeGeneration_prefix|32|Fecund": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FlaskChargeGeneration_prefix|55|Verdant": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FlaskChargeGeneration_prefix|75|Sylvan": {
+   "w": 800,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Belts/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_ring_str_dex_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Body_Armours_str/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Boots_str/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_AdditionalChargeChance_suffix|50|of Frenzy": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_AilmentEffect_suffix|55|of Slow Demise": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_AilmentEffect_suffix|70|of Degeneration": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_MovementVelocityPenalty_suffix|55|of Unencumbrance": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bows/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Bucklers/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_AilmentEffect_suffix|55|of Slow Demise": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_AilmentEffect_suffix|70|of Degeneration": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_GrenadeCooldownUse_suffix|65|of Stockpiling": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "ほかの部位の 0.4 の同じ系統 1 MOD の中央値"
+  },
+  "Crossbows/DB100_GrenadeCooldownUse_suffix|72|of Ordnance": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_MovementVelocityPenalty_suffix|55|of Unencumbrance": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Crossbows/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Foci/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_IncreaseSocketedGemLevel_prefix|33|Mage's": {
+   "w": 225,
+   "src": "仮:B",
+   "from": "0.4 の Foci/GlobalIncreaseSpellSkillGemLevel (サフィックスから移った分、置き場の割合を保つ × 0.91)"
+  },
+  "Foci/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Foci/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Gloves_dex_int/DB100_CriticalStrikeChanceIncrease_suffix|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex_int/DB100_CriticalStrikeChanceIncrease_suffix|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex_int/DB100_CriticalStrikeChanceIncrease_suffix|44|of Calamity": {
+   "w": 500,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex_int/DB100_CriticalStrikeChanceIncrease_suffix|5|of Menace": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex_int/DB100_CriticalStrikeChanceIncrease_suffix|58|of Ruin": {
+   "w": 250,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_CriticalStrikeChanceIncrease_suffix|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex/DB100_CriticalStrikeChanceIncrease_suffix|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex/DB100_CriticalStrikeChanceIncrease_suffix|44|of Calamity": {
+   "w": 500,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex/DB100_CriticalStrikeChanceIncrease_suffix|5|of Menace": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex/DB100_CriticalStrikeChanceIncrease_suffix|58|of Ruin": {
+   "w": 250,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_CriticalStrikeChanceIncrease_suffix|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_int/DB100_CriticalStrikeChanceIncrease_suffix|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_int/DB100_CriticalStrikeChanceIncrease_suffix|44|of Calamity": {
+   "w": 500,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_int/DB100_CriticalStrikeChanceIncrease_suffix|5|of Menace": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_int/DB100_CriticalStrikeChanceIncrease_suffix|58|of Ruin": {
+   "w": 250,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_CriticalStrikeChanceIncrease_suffix|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_dex/DB100_CriticalStrikeChanceIncrease_suffix|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_dex/DB100_CriticalStrikeChanceIncrease_suffix|44|of Calamity": {
+   "w": 500,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_dex/DB100_CriticalStrikeChanceIncrease_suffix|5|of Menace": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_dex/DB100_CriticalStrikeChanceIncrease_suffix|58|of Ruin": {
+   "w": 250,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_CriticalStrikeChanceIncrease_suffix|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_int/DB100_CriticalStrikeChanceIncrease_suffix|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_int/DB100_CriticalStrikeChanceIncrease_suffix|44|of Calamity": {
+   "w": 500,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_int/DB100_CriticalStrikeChanceIncrease_suffix|5|of Menace": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_int/DB100_CriticalStrikeChanceIncrease_suffix|58|of Ruin": {
+   "w": 250,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_CriticalStrikeChanceIncrease_suffix|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str/DB100_CriticalStrikeChanceIncrease_suffix|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str/DB100_CriticalStrikeChanceIncrease_suffix|44|of Calamity": {
+   "w": 500,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str/DB100_CriticalStrikeChanceIncrease_suffix|5|of Menace": {
+   "w": 1000,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str/DB100_CriticalStrikeChanceIncrease_suffix|58|of Ruin": {
+   "w": 250,
+   "src": "仮:X",
+   "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
+  },
+  "Gloves_str/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Gloves_str/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_dex/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str_int/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Helmets_str/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_AdditionalChargeChance_suffix|50|of Endurance": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_AftershockChance_suffix|50|of Tremors": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_AftershockChance_suffix|70|of the Earthquake": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_ArmourBreak_suffix|55|of Cracking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_ArmourBreak_suffix|70|of Shattering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_FissureChance_suffix|55|of Earthshattering": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_GloryGeneration_suffix|45|of the Arena": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_GloryGeneration_suffix|75|of the Champion": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_MaximumRage_suffix|55|of Raging": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_MaximumRage_suffix|75|of Berserking": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "OneHand_Maces/DB100_WarcriesExertAnAdditionalAttack_suffix|45|of Roaring": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_AdditionalChargeChance_suffix|50|of Power": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quarterstaves/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Quivers/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Rings/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_IncreaseSocketedGemLevel_prefix|2|Taskmaster's": {
+   "w": 475,
+   "src": "仮:B",
+   "from": "0.4 の Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.64)"
+  },
+  "Sceptres/DB100_IncreaseSocketedGemLevel_prefix|25|Despot's": {
+   "w": 325,
+   "src": "仮:B",
+   "from": "0.4 の Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.64)"
+  },
+  "Sceptres/DB100_IncreaseSocketedGemLevel_prefix|55|Overseer's": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.64)"
+  },
+  "Sceptres/DB100_IncreaseSocketedGemLevel_prefix|78|Slavedriver's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.64)"
+  },
+  "Sceptres/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Sceptres/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_AdditionalChargeChance_suffix|50|of Frenzy": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_AilmentEffect_suffix|55|of Slow Demise": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_AilmentEffect_suffix|70|of Degeneration": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_MovementVelocityPenalty_suffix|55|of Unencumbrance": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Spears/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_chaos/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_IncreasedDecay_suffix|45|of Rot": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_chaos/DB100_IncreasedDecay_suffix|75|of Putrefaction": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|18|Ruinous": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|2|Chaotic": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|36|Cataclysmic": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|55|Annihilating": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|78|Apocalyptic": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix|33|Enchanter's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix|55|Evoker's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix|78|Sorceror's": {
+   "w": 25,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_chaos/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_WitheredEffect_suffix|50|of Turmoil": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_chaos/DB100_WitheredEffect_suffix|78|of Entropy": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_cold/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_cold/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_cold/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_cold/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_cold/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_cold/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|18|Snowing": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|2|Icy": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|36|Frostbitten": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|55|Glacial": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|78|Winter's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix|33|Enchanter's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix|55|Evoker's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix|78|Sorceror's": {
+   "w": 25,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_cold/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_cold/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_fire/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|18|Searing": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|2|Scorching": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|36|Blazing": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|55|Immolating": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|78|Infernal": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix|33|Enchanter's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix|55|Evoker's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix|78|Sorceror's": {
+   "w": 25,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_fire/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_fire/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_lightning/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|18|Static": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|2|Sparking": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|36|Electric": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|55|Storming": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|78|Thunderous": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix|33|Enchanter's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix|55|Evoker's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix|78|Sorceror's": {
+   "w": 25,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_lightning/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_lightning/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_AdditionalChargeChance_suffix|50|of Power": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves_physical/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|18|Torturous": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|2|Agonising": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|36|Tormenting": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|55|Desolating": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|78|Ravaging": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix|33|Enchanter's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix|55|Evoker's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix|78|Sorceror's": {
+   "w": 25,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves_physical/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves_physical/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_AdditionalChargeChance_suffix|50|of Power": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_IncreasedDecay_suffix|45|of Rot": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Staves/DB100_IncreasedDecay_suffix|75|of Putrefaction": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_chaos|18|Ruinous": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_chaos|2|Chaotic": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_chaos|36|Cataclysmic": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_chaos|55|Annihilating": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_chaos|78|Apocalyptic": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_cold|18|Snowing": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_cold|2|Icy": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_cold|36|Frostbitten": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_cold|55|Glacial": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_cold|78|Winter's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_fire|18|Searing": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_fire|2|Scorching": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_fire|36|Blazing": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_fire|55|Immolating": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_fire|78|Infernal": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_lightning|18|Static": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_lightning|2|Sparking": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_lightning|36|Electric": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_lightning|55|Storming": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_lightning|78|Thunderous": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_physical|18|Torturous": {
+   "w": 425,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_physical|2|Agonising": {
+   "w": 575,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_physical|36|Tormenting": {
+   "w": 275,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_physical|55|Desolating": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_physical|78|Ravaging": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix|33|Enchanter's": {
+   "w": 75,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix|55|Evoker's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix|78|Sorceror's": {
+   "w": 25,
+   "src": "仮:B",
+   "from": "0.4 の Staves/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.57)"
+  },
+  "Staves/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_WitheredEffect_suffix|50|of Turmoil": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Staves/DB100_WitheredEffect_suffix|78|of Entropy": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Staves のサフィックスの並み"
+  },
+  "Talismans/DB100_AdditionalChargeChance_suffix_2|50|of Power": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_AdditionalChargeChance_suffix|50|of Endurance": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_DruidShapeshiftEffect_suffix|55|of the Pelt": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_DruidShapeshiftEffect_suffix|75|of Ezomyr": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_GloryGeneration_suffix|45|of the Arena": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_GloryGeneration_suffix|75|of the Champion": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_MaximumRage_suffix|55|of Raging": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_MaximumRage_suffix|75|of Berserking": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Talismans/DB100_WarcriesExertAnAdditionalAttack_suffix|45|of Roaring": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_AdditionalChargeChance_suffix|50|of Endurance": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_AftershockChance_suffix|50|of Tremors": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_AftershockChance_suffix|70|of the Earthquake": {
+   "w": 200,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_ArmourBreak_suffix|55|of Cracking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_ArmourBreak_suffix|70|of Shattering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_FissureChance_suffix|55|of Earthshattering": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_FreezeDamageIncrease_suffix|15|of Freezing": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_FreezeDamageIncrease_suffix|30|of Bleakness": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_FreezeDamageIncrease_suffix|45|of the Glacier": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_GloryGeneration_suffix|45|of the Arena": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_GloryGeneration_suffix|75|of the Champion": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_IgniteChanceIncrease_suffix|15|of Ignition": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_IgniteChanceIncrease_suffix|30|of Scorching": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_IgniteChanceIncrease_suffix|45|of Incineration": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_MaximumRage_suffix|55|of Raging": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_MaximumRage_suffix|75|of Berserking": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_ShockChanceIncrease_suffix|15|of Shocking": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_ShockChanceIncrease_suffix|30|of Zapping": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_ShockChanceIncrease_suffix|45|of Electrocution": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "TwoHand_Maces/DB100_WarcriesExertAnAdditionalAttack_suffix|45|of Roaring": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_chaos/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_IncreasedDecay_suffix|45|of Rot": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_chaos/DB100_IncreasedDecay_suffix|75|of Putrefaction": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|2|Chaotic": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|24|Ruinous": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|48|Cataclysmic": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos|75|Annihilating": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix|35|Enchanter's": {
+   "w": 100,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix|60|Sorceror's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_chaos/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_WitheredEffect_suffix|50|of Turmoil": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_chaos/DB100_WitheredEffect_suffix|78|of Entropy": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_cold/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_cold/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_cold/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_cold/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_cold/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_cold/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|2|Icy": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|24|Snowing": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|48|Frostbitten": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix_cold|75|Glacial": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix|35|Enchanter's": {
+   "w": 100,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix|60|Sorceror's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_cold/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_cold/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_fire/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|2|Scorching": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|24|Searing": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|48|Blazing": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix_fire|75|Immolating": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix|35|Enchanter's": {
+   "w": 100,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix|60|Sorceror's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_fire/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_fire/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_lightning/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|2|Sparking": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|24|Static": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|48|Electric": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning|75|Storming": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix|35|Enchanter's": {
+   "w": 100,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix|60|Sorceror's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_lightning/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_lightning/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_AdditionalChargeChance_suffix|50|of Power": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands_physical/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|2|Agonising": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|24|Torturous": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|48|Tormenting": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix_physical|75|Desolating": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix|35|Enchanter's": {
+   "w": 100,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix|60|Sorceror's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands_physical/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands_physical/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_AdditionalChargeChance_suffix|50|of Power": {
+   "w": 400,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_CurseEffectiveness_suffix|45|of Affliction": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands/DB100_CurseEffectiveness_suffix|75|of Torment": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_ElementalInfusion_suffix|65|of Collection": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_ElementalInfusion_suffix|79|of Hording": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_ExposureEffect_suffix|40|of Decline": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_ExposureEffect_suffix|70|of the Storms": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_IncreasedDecay_suffix|45|of Rot": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  },
+  "Wands/DB100_IncreasedDecay_suffix|75|of Putrefaction": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_chaos|2|Chaotic": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_chaos|24|Ruinous": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_chaos|48|Cataclysmic": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_chaos|75|Annihilating": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_cold|2|Icy": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_cold|24|Snowing": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_cold|48|Frostbitten": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_cold|75|Glacial": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_fire|2|Scorching": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_fire|24|Searing": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_fire|48|Blazing": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_fire|75|Immolating": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_lightning|2|Sparking": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_lightning|24|Static": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_lightning|48|Electric": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_lightning|75|Storming": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_physical|2|Agonising": {
+   "w": 600,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_physical|24|Torturous": {
+   "w": 450,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_physical|48|Tormenting": {
+   "w": 150,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_physical|75|Desolating": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix|35|Enchanter's": {
+   "w": 100,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix|5|Mage's": {
+   "w": 125,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix|60|Sorceror's": {
+   "w": 50,
+   "src": "仮:B",
+   "from": "0.4 の Wands/GlobalIncreaseSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.60)"
+  },
+  "Wands/DB100_SpellsFire2AdditionalProjectileChance_suffix|45|of Splintering": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_SpellsFire2AdditionalProjectileChance_suffix|78|of Abundance": {
+   "w": 125,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_WitheredEffect_suffix|50|of Turmoil": {
+   "w": 500,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
+  },
+  "Wands/DB100_WitheredEffect_suffix|78|of Entropy": {
+   "w": 250,
+   "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
+   "from": "Wands のサフィックスの並み"
+  }
+ }
+}

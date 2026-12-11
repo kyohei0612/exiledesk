@@ -13,6 +13,7 @@ import type { Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 import { client100On } from "./client-100-on";
 import table from "./client-100.json";
 import dbJson from "./db-100.json";
+import weightsJson from "./weights-100.json";
 
 type Row = [name: string, ilvl: number, from: number[][], to: number[][], toIlvl: number, text: 0 | 1];
 const MODS = (table as unknown as { mods: Record<string, Row[]> }).mods;
@@ -28,13 +29,24 @@ export const client100Stats = { hit: 0, miss: 0 };
 type Pool = { prefixes: readonly string[]; suffixes: readonly string[] };
 const DB = dbJson as unknown as { noPage?: string[]; mods: Mod[]; pools: Record<string, Record<string, { add: { prefixes: string[]; suffixes: string[] }; remove: string[] }>> };
 
+/**
+ * 重みが未公開 (poe2db の 1) の段に、重ね表 weights-100.json の重み (0.4 から推した仮・後で測った数) を当てる (E-10 の client100 の行)。
+ * 鍵 = MOD の id|段の MOD レベル|段の名前。poe2db が重みを出した段 (1 でない) は poe2db のまま。ジュエルは表に無いので 1 のまま
+ */
+const W100 = (weightsJson as unknown as { rows: Record<string, { w: number }> }).rows;
+function withWeights100(m: Mod): Mod {
+  let hit = false;
+  const tiers = m.tiers.map((t) => { const r = t.weight === 1 ? W100[`${m.id}|${t.ilvl}|${t.name}`] : undefined; if (!r) return t; hit = true; return { ...t, weight: r.w }; });
+  return hit ? { ...m, tiers } : m;
+}
+
 /** MOD の表に 1.0 を重ねる (スイッチが切れていれば data のまま) */
 export function applyClient100(data: PatchData): PatchData {
   if (!client100On()) return data;
   client100Stats.hit = 0;
   client100Stats.miss = 0;
   const mods = new Map(data.mods);
-  for (const m of DB.mods) { if (mods.has(m.id)) client100Stats.hit++; mods.set(m.id, m); }
+  for (const m of DB.mods) { if (mods.has(m.id)) client100Stats.hit++; mods.set(m.id, withWeights100(m)); }
   // poe2db に頁の無い部位 (キャノン・3 属性の兜 / 手袋 / 靴) は、1.0 の値をクライアントの表で (db-100.json の noPage)
   const noPage = new Set(DB.noPage ?? []);
   for (const [id, m] of clientValues100({ ...data, mods })) if (noPage.has(id.split("/")[0])) mods.set(id, m);

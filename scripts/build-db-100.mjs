@@ -369,6 +369,7 @@ if (PREV) {
   const all = Object.values(pools).flatMap((gs) => Object.values(gs));
   counts = { ...counts, after: { mods: mods.size, newMods: [...mods.values()].filter((m) => m.db100).length, poolAdd: all.reduce((a, x) => a + x.add.prefixes.length + x.add.suffixes.length, 0), poolRemove: all.reduce((a, x) => a + x.remove.length, 0), droppedTiers: notes.dropped.length } };
 }
+// 重みが未公開 (1) の段はここでは 1 のまま。仮の重みは別の重ね表 weights-100.json (scripts/build-weights-100.mjs) が持つ (オーナー 12-11、更新を小さな差にする)
 const outMods = [...mods.values()].map(({ textSet, ...m }) => m);
 writeFileSync(OUT, JSON.stringify({
   source: `poe2db の部位の頁 (${CACHE.replace(/^.*[\\/]data-cache[\\/]/, "data-cache/")})。日本語の文と新しい MOD の stat はクライアント 1.0.0.1。scripts/build-db-100.mjs が作る (手で書かない)`,

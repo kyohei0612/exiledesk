@@ -74,6 +74,7 @@ const STEPS = [
   { g: "client100", name: "1.0 の MOD・エッセンス・重み (poe2db、db-100.json)", cmd: n("build-db-100.mjs", "--cache", "data-cache/poe2db-pages-us-2026-12-11", "--prev", "data-cache/poe2db-pages-us-2026-12-09"), needs: [] },
   { g: "client100", name: "1.0 のベースを poe2db に合わせる (client-100-bases.json の dbCheck)", cmd: n("build-db-100-bases.mjs"), needs: [] },
   { g: "client100", name: "1.0 のカレンシーの説明を poe2db に合わせる (currency-hover-100-ja/en.json)", cmd: n("check-currency-db-100.mjs", "--fix"), needs: [] },
+  { g: "client100", name: "1.0 の未公開の重みの仮 (0.4 から推す、weights-100.json。測った数は残す)", cmd: n("build-weights-100.mjs"), needs: [] },
   { g: "client100", name: "1.0 のフォージマーク・ブラッドマークの素材 16 品 (poe2db、marks-db-100.json)", cmd: n("build-marks-db-100.mjs"), needs: [] },
   { g: "trade", name: "トレードに並ぶベース (tradeable-bases.json、照らすだけ = E-01)", cmd: n("build-tradeable-bases.mjs"), needs: ["trade2-items.json"], net: true },
   { g: "trade", name: "トレードの stat の対応 (取りに行く)", cmd: n("build-trade2-stat-mapping.mjs"), needs: [], net: true },

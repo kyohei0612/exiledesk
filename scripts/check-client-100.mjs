@@ -9,7 +9,8 @@
  *   4. 1.0 のカレンシーの絵の鍵 (client-100-art.json) の webp が全部ある
  *   5. カレンシーの重ね表 (currency-hover-100-ja/en.json) の品に名前 (n) があり、1.0 で増えた品は英日とも載る
  *   6. スイッチを切った時も 1 の決まりが通る (1.0 の表を足しても 0.4 の形が崩れない)
- *   7. 印の素材 16 品 (marks-db-100.json) の日本語名・部位・種類・絵
+ *   7. 印の素材 17 品 (marks-db-100.json) の日本語名・部位・種類・絵
+ *   8. 重みの重ね表 (weights-100.json) の鍵が db-100.json の未公開の段を引く・ジュエルが入っていない
  *   node scripts/check-client-100.mjs
  */
 import { execFileSync } from "node:child_process";
@@ -56,6 +57,19 @@ for (const [n, e] of Object.entries(B)) {
 const CUR_ART = J("src/services/htc/client-100-art.json").currency;
 for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 のカレンシーの絵が無い ${n} (${key})`);
 
+// 8. 重みの重ね表 (weights-100.json) の鍵が全部 db-100.json の段を引き、その段が poe2db で未公開 (1) のまま。ジュエルは表に入れない
+{
+  const tiers = new Map(J("src/services/htc/db-100.json").mods.flatMap((m) => m.tiers.map((t) => [`${m.id}|${t.ilvl}|${t.name}`, t])));
+  let stale = 0;
+  for (const [k, r] of Object.entries(J("src/services/htc/weights-100.json").rows)) {
+    const t = tiers.get(k);
+    if (!t) fail.push(`重みの重ね表の鍵が db-100.json の段を引けない ${k}`);
+    else if (t.weight !== 1) stale++;
+    if (/^Jewels/.test(k)) fail.push(`重みの重ね表にジュエル (1 のまま) ${k}`);
+    if (!(r.w > 0) || !r.src) fail.push(`重みの重ね表の行に重みか出どころが無い ${k}`);
+  }
+  if (stale) console.log(`知らせ: 重ね表の ${stale} 段は poe2db が重みを出した (表は使われない。build-weights-100 で作り直すと仮は消える)`);
+}
 // 7. 印の素材 (marks-db-100.json) は日本語名・絵 (前からの base-art か 1.0 の鍵)・部位・印の種類がある
 const BASE_ART = J("src/components/art/base-art.json");
 for (const [n, r] of Object.entries(J("src/services/craft-stage/marks-db-100.json").marks)) {

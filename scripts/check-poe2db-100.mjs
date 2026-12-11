@@ -7,7 +7,8 @@
  * 1.0 の写し (data-cache/poe2db-pages-us-2026-12-11、db-100.json を作った写し) と比べるのがここ。台本は同じ audit-poe2db-mods.mjs を
  * 別の写し・別の出口 (--out) で回し、数は自分の控え (scripts/check-poe2db-100.baseline.json) と比べる (0.4 の控えは触らない)。
  *   - 控えより増えた所 (部位・置き場・種類ごとの数) があれば落ちる (exit 1)
- *   - 重みの差 (poe2db が 1 = 未公開でこちらは 0.4 の重みのまま) は控えに入れて数だけ見る (決め: 未公開は前の重みを据え置き、新しい段は 1)
+ *   - 重みの差 (poe2db が 1 = 未公開でこちらは 0.4 の重みのまま) は控えに入れて数だけ見る (決め: 0.4 から続く段は前の重みを据え置き)。
+ *     新しい段の仮の重み (重ね表 weights-100.json) の差は、こちらの重みが表の重みと同じ時だけ数えない
  *   node scripts/check-poe2db-100.mjs [--cache data-cache/poe2db-pages-us-2026-12-11] [--save]
  * 2 分ほどかかるので run_in_background で回す (G-45)
  */
@@ -25,8 +26,19 @@ if (!existsSync(resolve(ROOT, CACHE))) { console.log(`写しが無い (${CACHE})
 
 execFileSync(process.execPath, [resolve(ROOT, "scripts/audit-poe2db-mods.mjs"), "--cache", CACHE, "--out", OUT], { cwd: ROOT, env: { ...process.env, CLIENT100: "1" }, stdio: ["ignore", "ignore", "inherit"], maxBuffer: 1 << 28 });
 const audit = JSON.parse(readFileSync(resolve(ROOT, OUT), "utf8"));
+// 重ね表 weights-100.json の段 (poe2db が 1 = 未公開の段に入れた仮・測った重み) の重みの差は数えない (こちらが 1 でないのは決めどおり)
+const GUESS = new Map(Object.entries(JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/weights-100.json"), "utf8")).rows).map(([k, r]) => [k.split("|").slice(0, 2).join("|"), r.w]));
+// 表の重みと同じ時だけ (表の当て損ない・別の MOD に取り違えた時は数える、2 人目の読み)
+const guessed = (k, line) => k === "weight" && /db 1 \//.test(line) && (() => { const id = /\(([^()]+)\)\s*$/.exec(line)?.[1]; const lv = / Lv(\d+) /.exec(line)?.[1]; const ours = Number(/こちら (\d+)/.exec(line)?.[1]); return id && lv && GUESS.get(`${id}|${lv}`) === ours; })();
 const counts = {};
-for (const [pg, groups] of Object.entries(audit.pages)) for (const [g, kinds] of Object.entries(groups ?? {})) for (const [k, list] of Object.entries(kinds ?? {})) if (Array.isArray(list) && list.length) counts[`${pg} ${g} ${k}`] = list.length;
+let skipped = 0;
+for (const [pg, groups] of Object.entries(audit.pages)) for (const [g, kinds] of Object.entries(groups ?? {})) for (const [k, list] of Object.entries(kinds ?? {})) {
+  if (!Array.isArray(list)) continue;
+  const kept = list.filter((l) => !guessed(k, l));
+  skipped += list.length - kept.length;
+  if (kept.length) counts[`${pg} ${g} ${k}`] = kept.length;
+}
+console.log(`仮の重みの差 ${skipped} は数えない`);
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
 if (SAVE || !existsSync(BASE)) {
   writeFileSync(BASE, JSON.stringify({ saved: new Date().toISOString().slice(0, 10), cache: CACHE, note: "CLIENT100=1 の MOD と poe2db 1.0 の写しの差の数 (部位 置き場 種類)。増えたら check-poe2db-100.mjs が落ちる。減ったら --save で取り直す", counts }, null, 1) + "\n");
