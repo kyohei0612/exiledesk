@@ -84,6 +84,17 @@
   :root:root .daily-root[data-daily-page] [data-daily-play] .daily-time b { font-size: 34px; }
   :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-score { grid-column: 1 / -1; justify-content: flex-end; padding: 0; }
 }
+/* スマホ (390 など、PC の画面で挑戦 D-70c) の幅: 1 段目の名前の列が残り時間に押されてボタン (保存・スタートに戻す・ホームへ戻る) が入らず、時間に重なった (12-11 ブラック 269)。
+   3 段にする: 1 段目 = お題の名前 | 残り時間、2 段目 = ボタン (帯の幅いっぱい、入らなければ折り返す)、3 段目 = 費用・完成率・提出 (右寄せ)。
+   お題の欄を display: contents にして名前とボタンを帯の格子に直に置く (欄の container は 1280 以上の物で、ここでは使わない) */
+@media (max-width: 639px) {
+  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-topic { display: contents; }
+  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-title { grid-row: 1; grid-column: 1; align-self: center; }
+  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-time { grid-row: 1; grid-column: 2; }
+  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-topic > [data-daily-band2] { grid-row: 2; grid-column: 1 / -1; }
+  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-topic .daily-band2-btns { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; margin-left: 0; }
+  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-score { grid-row: 3; }
+}
 /* スマホの横持ちの PC の画面 (U-53d・D-70c) の間だけ、上を低く (11-23 スマホのデイリーの導線 8): 切り替えタブを外す (ヘッダーと帯の「一覧へ戻る」で出られる)・帯の下の空きを詰める。帯の高さは飾りが潰れるので触らない */
 .daily-root[data-daily-page] [data-daily-play][data-daily-phone-pc] .daily-play-tabs { display: none; }
 .daily-root[data-daily-page] [data-daily-play][data-daily-phone-pc] .daily-band { margin-bottom: 4px; }
