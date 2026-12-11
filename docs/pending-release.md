@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シミュ: 古いレシピを開くとページが少し下へ送られる (スイッチ無し、見た目は変えない直し。シミュ係、ブラック 269) | 215427dbe | シミュレーターで古いレシピを開いた時に、ページが少し下へずれてロゴが切れることがあったのを直しました。 | Fixed the page shifting down slightly (cutting off the logo) when opening an old recipe in the Simulator. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
