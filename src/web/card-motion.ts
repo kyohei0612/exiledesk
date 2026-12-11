@@ -40,6 +40,9 @@ export function enterPage(): void {
 const seenBoxes = new Map<string, Set<string>>();
 /** 一度にこれより多く増えた時は、木ごと入れ替わったと見て動かさない */
 const MANY_NEW = 8;
+/** 新しい箱を渡す先 (スイッチ treeFx の時は何もしない物が入る = 育つは木の中の use-tree-fx が web/tree-fx.ts の grow を呼ぶ)。無ければ .fx-box-new (120ms で薄く出る) */
+let newBoxHook: ((ids: string[]) => void) | null = null;
+export const setNewBoxHook = (f: (ids: string[]) => void): void => { newBoxHook = f; };
 function markNewTree(): void {
   const byTab = new Map<string, { e: HTMLElement; id: string }[]>();
   for (const e of document.querySelectorAll<HTMLElement>("[data-tree-box][data-box-id]")) {
@@ -55,6 +58,7 @@ function markNewTree(): void {
     list.forEach((x) => set.add(x.id));
     seenBoxes.set(tab, set);
     if (!known || fresh.length > MANY_NEW) continue;
+    if (newBoxHook) { if (fresh.length) newBoxHook(fresh.map((x) => x.id)); continue; }
     for (const x of fresh) restart(x.e, "fx-box-new", 400);
   }
 }

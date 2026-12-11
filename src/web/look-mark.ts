@@ -8,7 +8,7 @@ import { watch } from "vue";
 import { flag } from "./release-flags";
 import { page } from "./page";
 import { siteSkin, skinOfChoice } from "../state/site-skin";
-import { enterPage, startCardMotion } from "./card-motion";
+import { enterPage, setNewBoxHook, startCardMotion } from "./card-motion";
 import "../styles/motion.css";
 
 /** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
@@ -50,6 +50,8 @@ export function startLookMark(): void {
   if (!flag("forgeLook")) return;
   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
   startCardMotion();
+  // シミュの木の動き (スイッチ treeFx、開発版だけ。web/tree-fx.ts)。育つは木の中 (use-tree-fx の grown) が呼ぶので、card-motion の 120ms の出る動きは止める (2 重に動かさない)
+  if (flag("treeFx")) { setNewBoxHook(() => {}); void import("./tree-fx").then((m) => m.startTreeFx()); }
   // ① 画面の移り (U-49e): 移った画面を描いた直後・絵になる前 (同じコマ) に出し直す (印の無い画面では enterPage が何もしない)。
   // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)
   watch(page, () => enterPage(), { flush: "post" });

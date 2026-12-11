@@ -1,0 +1,54 @@
+/* ============================================================
+ * tree-fx.css — シミュの木の動きの見た目 (web/tree-fx.ts、スイッチ treeFx・開発版だけ。12-11 デザイン部長)。
+ * 層 (.tfx-layer) は木の座標のまま Vue Flow の pane に入り、みな pointer-events: none (押す所を取らない)。
+ * 強さは <html data-tree-fx="strong|soft|off">。切と動きを減らす設定では、水位と札の金の縁だけ出す (波・脈・点・火花は出さない)。
+ * ============================================================ */
+.tfx-layer { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.tfx-layer svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.tfx-back { z-index: -1; }
+.tfx-front { z-index: 6; }
+
+/* 育つ: 親からの溶けた線 */
+.tfx-molten { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1; filter: drop-shadow(0 0 5px var(--c)); }
+:root[data-tree-fx="strong"] .tfx-molten { stroke-width: 6; filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 14px var(--c)); }
+.tfx-spark { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+:root[data-tree-fx="strong"] .tfx-spark { width: 5px; height: 5px; }
+
+/* 道をたどる: 道の線を根から灯す (今の線の上に細い光の線)。上に手の並び */
+.tfx-lit { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1; filter: drop-shadow(0 0 6px var(--c)); }
+.tfx-crumbs { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 24px); overflow: hidden;
+  padding: 4px 8px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  background: color-mix(in srgb, var(--exile-color-bg-canvas) 88%, transparent); border: 1px solid color-mix(in srgb, var(--exile-color-accent-focus) 45%, transparent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5); animation: tfx-down 160ms cubic-bezier(.16, 1, .3, 1) both; }
+.tfx-step { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border-radius: 999px; font-size: 12px; color: var(--exile-color-text-primary);
+  border: 1px solid var(--exile-color-border-subtle); animation: tfx-in 180ms cubic-bezier(.16, 1, .3, 1) both; }
+.tfx-step + .tfx-step::before { content: "›"; margin: 0 6px 0 -2px; color: var(--exile-color-accent-focus); }
+.tfx-step img { width: 20px; height: 20px; object-fit: contain; }
+.tfx-step b { font-weight: 600; }
+@keyframes tfx-down { from { opacity: 0; transform: translate(-50%, -6px); } }
+@keyframes tfx-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* 流れる: 線を流れる点 */
+.tfx-dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); offset-rotate: 0deg; opacity: 0; }
+:root[data-tree-fx="strong"] .tfx-dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 14px 4px var(--c); }
+
+/* 水: 来た人の割合だけカードの下から。screen で重ねるので字の明るさは落ちない。水面の波は切・動きを減らす設定で止める */
+.tfx-water { position: absolute; border-radius: 2px 2px 9px 9px; overflow: hidden; mix-blend-mode: screen;
+  transition: top 450ms cubic-bezier(.2, .8, .3, 1), height 450ms cubic-bezier(.2, .8, .3, 1);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--exile-color-accent-cold) 32%, transparent), color-mix(in srgb, var(--exile-color-accent-cold) 16%, transparent)); }
+.tfx-water::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: color-mix(in srgb, var(--exile-color-accent-cold) 85%, transparent); box-shadow: 0 0 8px var(--exile-color-accent-cold); }
+.tfx-water::after { content: ""; position: absolute; left: -50%; top: -5px; width: 200%; height: 10px; opacity: .5;
+  background: radial-gradient(ellipse 18px 5px at 50% 100%, color-mix(in srgb, var(--exile-color-accent-cold) 70%, transparent) 60%, transparent 62%) 0 0 / 36px 10px repeat-x;
+  animation: tfx-wave 2.4s linear infinite; }
+:root[data-tree-fx="off"] .tfx-water::after { animation: none; }
+:root[data-tree-fx="off"] .tfx-water { transition: none; }
+@keyframes tfx-wave { to { transform: translateX(36px); } }
+
+/* 結果の札: 脈の後は金の縁のまま */
+[data-tfx-lit] { border-radius: 999px; box-shadow: 0 0 0 1px var(--exile-color-accent-focus); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tfx-water::after { animation: none; }
+  .tfx-water { transition: none; }
+  .tfx-crumbs, .tfx-step { animation: none; }
+}

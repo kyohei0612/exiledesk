@@ -238,3 +238,12 @@ html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][da
   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-main] { min-height: 0; }
   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-row] { flex: 1 1 0 !important; height: auto !important; min-height: 200px; }
 }
+
+/* ---- 木の改修 (スイッチ treeFx の時だけ = <html data-tree-fx>、12-11 デザイン部長。plan-mix.md の決め 1 の A) ----
+   上書きの強さは足さない (U-54e): 窓の影は変数を言い直し、結果の数は字の大きさが今まで当たっていない所に置く */
+:root[data-tree-fx] [data-tree-page][data-tree-look-b] {
+  /* 木の窓の縁に真鍮の細線・四隅を少し暗く (奥行き)。真ん中の明るさは変えない */
+  --b-well-sh: inset 0 0 0 1px color-mix(in srgb, var(--exile-color-border-brass) 45%, transparent), inset 0 2px 8px rgba(0, 0, 0, .9), inset 0 0 90px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 226, 180, .08);
+}
+/* 結果の札の数を大きく (12px → 15px の明朝)。回し終えた時に光らせる札 (web/tree-fx.ts の pulseChip) */
+:root[data-tree-fx] [data-tree-page][data-tree-look-b] [data-tree-run-sum] { font-size: 15px; font-family: var(--exile-font-family-display); letter-spacing: .02em; }

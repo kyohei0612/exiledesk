@@ -25,7 +25,10 @@
     // ?plain=1 = 今の本物のまま (見比べ用に動きの層を足さない)
     // (Vite は new URL(`…`) を書き換えて ?v= を固定の字にしてしまうので、字は先に変数で作る = 毎回新しい tree-mix.js を読む)
     const mixUrl = import.meta.url.replace(/index\.html.*$/, "") + "tree-mix.js?v=" + Date.now();
-    if (!new URLSearchParams(location.search).has("plain")) {
+    // 12-11 夜から: 動きは本物の部品 (src/web/tree-fx.ts、スイッチ treeFx) が main.ts から入る。札は mix-fx.js。前のモックの層と皮は ?old=1 で
+    const qs = new URLSearchParams(location.search);
+    if (!qs.has("plain") && !qs.has("old")) await import(/* @vite-ignore */ mixUrl.replace(/tree-mix\.js/, "mix-fx.js"));
+    if (!qs.has("plain") && qs.has("old")) {
       // 画面まるごとの見た目の案 (mix-skin.css、html.mix-skin の時だけ当たる)
       const skin = document.createElement("link"); skin.rel = "stylesheet"; skin.href = mixUrl.replace(/tree-mix\.js/, "mix-skin.css"); document.head.appendChild(skin);
       document.documentElement.classList.add("mix-skin");
