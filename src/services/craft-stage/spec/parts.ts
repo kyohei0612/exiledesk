@@ -19,6 +19,7 @@ import type { StageApply, StageItem, StageMod, StageSide } from "../types";
 import type { Action } from "./types";
 import { addUnrevealed, reveal } from "./parts-unrevealed";
 import { tr } from "../../../i18n/lang";
+import { client100On } from "../../htc/client-100-on";
 import { familiesOf } from "../../../vendor/poe2htc/engine/pool";
 
 /** 液化した軽蔑の「+1 プレフィックス / サフィックスの MOD を付けられる」の系統 (jewel-bases.json の emotions の families) */
@@ -28,9 +29,11 @@ const CONTEMPT_FAMILY = "MaxPrefixMaxSuffix";
  * E-73: 1.0.0 の古代の液化した軽蔑 (時を失ったジュエル用) の「+1 プレフィックス / サフィックスの MOD を付けられる」(系統 MaxPrefixMaxSuffix) は固定 (フラクチャー) の MOD。
  * 古代でない強力な液化した軽蔑 (基本ジュエル) は固定にしない ("…granted by the Ancient Potent Liquid Contempt and Ancient Liquid Contempt are now considered Fractured Modifiers"、オーナー 12-09)
  * emotion = 感情の英語名 (jewel-bases.json の emotions の item、例 "Ancient Potent Liquid Contempt")
+ * anyContempt = 古代でない軽蔑も固定にする (クライアント 1.0.0.1 の説明文「保証されたクラフトのフラクチャーモッド」、オーナー 12-11「固定にする感じだね」。
+ * スイッチ client100 の間のエミュの打つ処理 addEmotion だけが渡す。シミュの emotionStep は渡さない = エミュで確かめてから)
  */
-export function emotionMod(mod: Parameters<typeof makeStageMod>[0], side: StageSide, rng: () => number, emotion: string): StageMod {
-  const fractured = emotion.startsWith("Ancient ") && familiesOf(mod).includes(CONTEMPT_FAMILY);
+export function emotionMod(mod: Parameters<typeof makeStageMod>[0], side: StageSide, rng: () => number, emotion: string, anyContempt = false): StageMod {
+  const fractured = (anyContempt || emotion.startsWith("Ancient ")) && familiesOf(mod).includes(CONTEMPT_FAMILY);
   return { ...makeStageMod(mod, side, 0, rng), crafted: true, ...(fractured ? { fractured: true } : {}) };
 }
 // チュートリアル (StageTopicGuide.vue) はここから読む
@@ -264,7 +267,7 @@ function addEmotion(ctx: PartCtx, item: StageItem): StageApply {
   const e = fits.length === 1 ? fits[0]! : fits[Math.floor(ctx.rng() * fits.length)]!;
   const mod = ctx.data.mods.get(e.modId);
   if (!mod) return skip(item, tr("感情の MOD のデータが無い", "No data for this emotion's mod"));
-  const added = emotionMod(mod, e.side as StageSide, ctx.rng, e.item);
+  const added = emotionMod(mod, e.side as StageSide, ctx.rng, e.item, client100On()); // 古代でない軽蔑も固定 (client100 の間、E-73 の 1.0 の行)
   return { applied: true, item: withMod(item, added), added: [added], removed: [] };
 }
 /** 属性の MOD を変える (フラックス)。変える物が無ければ打てない */
