@@ -15,13 +15,10 @@ import "../styles/emu-frame.css";
 
 /** エミュの面の枠の型 (U-49f、スイッチ emuFrame)。替える時は styles/emu-frame.css に変数の組を足して、ここをその名前にするだけ (オーナー 12-12「枠だけ即反映できるようにねまた変える時」)。g2 = 青銅の隅飾り */
 const EMU_FRAME = "g2";
-/** 枠を広げた画面 (オーナー 12-12「全前縁があって使われてる所に採用ね」、ブラックの順 = エミュ → 共通の面 → 記事 → デイリー → シミュ)。
- *  今はシミュ (page=sim-*) の外 = エミュ・デイリーの板・要望・使い方などのページと右の列・窓。シミュはオーナーに聞いてから */
-const frameOn = (p: string): boolean => !p.startsWith("page=sim-");
-/** 印: 枠を広げた画面の時だけ <html data-emu-frame="<型>"> */
-function markEmuFrame(on: boolean): void {
-  if (on) document.documentElement.setAttribute("data-emu-frame", EMU_FRAME);
-  else document.documentElement.removeAttribute("data-emu-frame");
+/** 印 <html data-emu-frame="<型>"> はどの画面にも付ける (オーナー 12-12「全前縁があって使われてる所に採用ね」、シミュも「ｂ」)。
+ *  どの面に枠が付くかは emu-frame.css の選び方で決める (エミュ・共通の面・デイリーの板・シミュのベース選びと完成の MOD) */
+function markEmuFrame(): void {
+  document.documentElement.setAttribute("data-emu-frame", EMU_FRAME);
 }
 
 /** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
@@ -62,7 +59,7 @@ function apply(on: boolean, choice: string): void {
 export function startLookMark(): void {
   if (!flag("forgeLook")) return;
   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
-  if (flag("emuFrame")) watch(() => frameOn(page.value), markEmuFrame, { immediate: true, flush: "sync" });
+  if (flag("emuFrame")) markEmuFrame();
   startCardMotion();
   // ① 画面の移り (U-49e): 移った画面を描いた直後・絵になる前 (同じコマ) に出し直す (印の無い画面では enterPage が何もしない)。
   // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)。
