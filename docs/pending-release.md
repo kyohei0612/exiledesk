@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 窓の二重の枠の直し (v1.0.1 の後に本番で見つけた、?page=post・?page=feedback の窓で古い外枠の内側に g2 の枠。スイッチ無し、見た目はオーナーの OK 待ち = 絵 progress/owner-snaps/frame-g2-double/) | ef2eed8f7 | 要望・記事を書く画面の窓の枠が二重に見えていたのを直しました | Fixed the doubled frame on the feedback and post-writing dialogs |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
