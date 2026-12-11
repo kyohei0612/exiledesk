@@ -150,9 +150,11 @@ function measureRow(): void {
   });
 }
 const onResizeH = (): void => { requestAnimationFrame(measureRow); };
-// 上の行 (流れの段と帯、11-11 から 1 行) の高さが変わったら測り直す (データが来て帯の中身が変わり 2 行 → 1 行になると、下に空きが残った)。上の行の高さは木の欄の高さに左右されない
+// 上の行 (流れの段と帯、11-11 から 1 行) の高さが変わったら測り直す (データが来て帯の中身が変わり 2 行 → 1 行になると、下に空きが残った)。上の行の高さは木の欄の高さに左右されない。
+// 段の入れ物 (row の親) も見る: 上の行より上に後から出る 1 行 (古いレシピ TreeOldRecipe・デイリーの順位 TreeDailyPast) は上の行の大きさを変えず段だけ押し下げ、
+// ページが 23px ほどはみ出して下へ送られた (12-11 オーナー 1920 幅「ページが微妙にスクロールして気持ち悪い。再表示で直った」)。測り直すと入れ物が元の高さに戻るので、もう一度鳴っても同じ値で止まる
 let headRo: ResizeObserver | null = null;
-onMounted(() => { window.addEventListener("resize", onResizeH); onResizeH(); const h = row.value?.previousElementSibling; if (h) { headRo = new ResizeObserver(onResizeH); headRo.observe(h); } });
+onMounted(() => { window.addEventListener("resize", onResizeH); onResizeH(); headRo = new ResizeObserver(onResizeH); const h = row.value?.previousElementSibling, box = row.value?.parentElement; if (h) headRo.observe(h); if (box) headRo.observe(box); });
 onBeforeUnmount(() => { window.removeEventListener("resize", onResizeH); headRo?.disconnect(); });
 /** 手 (見るだけ): どこを引いても画面が動き、箱は押せない (ComfyUI の手、見本の 6) */
 const hand = ref(false);
