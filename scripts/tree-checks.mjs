@@ -2,12 +2,11 @@
 /**
  * tree-checks.mjs — 木の確かめ (G-66、オーナー 12-07 夜「おｋ」)。木のコードを触った部長・係は、これを最後まで通してから「済」をブラックへ送る。
  *   ① レシピ回し R-06b・R-06c・R-06d (`node scripts/recipe-guards.mjs --force-recipes`)
- *   ② 枝の突き合わせ view G1 (`vitest run -c scripts/sim-watch/branch/vitest.config.ts`。KEY=<鍵> を前に置くと絞れる)
- * 両方通ったら印 data-cache/tree-checks-ok.json に「木のファイルの道と中身の sha256」(指紋) を書く。
+ *   (② 枝の突き合わせ view G1 は 12-11 に外した。オーナー「その確かめ自体消していいよ」)
+ * 通ったら印 data-cache/tree-checks-ok.json に「木のファイルの道と中身の sha256」(指紋) を書く。
  * 指紋の対象 = 木の置き場 (tree-checks-guard.cjs の TREE_DIRS) + recipe-guards.mjs --list-files の一覧。HEAD は控えとして書くだけ (commit だけでは止まらない)。
  * 見張り = .claude/hooks/tree-checks-guard.cjs (送る前に指紋を比べる。指紋の作り方はそこ 1 つ)。
- *   node scripts/tree-checks.mjs           … 回して印を書く (全部で 12 分ほど)
- *   KEY=<鍵> node scripts/tree-checks.mjs  … view G1 を絞る (使った KEY も印に書く)
+ *   node scripts/tree-checks.mjs           … 回して印を書く (1 分ほど)
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -35,7 +34,7 @@ const t0 = Date.now();
 const key = process.env.KEY || "";
 say(`始め${key ? ` (KEY=${key})` : ""}`);
 step("レシピ回し R-06b・R-06c・R-06d", [resolve(ROOT, "scripts/recipe-guards.mjs"), "--force-recipes"]);
-step("枝の突き合わせ view G1", [resolve(ROOT, "node_modules/vitest/vitest.mjs"), "run", "-c", "scripts/sim-watch/branch/vitest.config.ts"]);
+// 枝の突き合わせ view G1 は外した (オーナー 12-11「重い枝確認作業はその確かめ自体消していいよ」= 35 分かかり誤りを見つけた記録が無い)
 
 const files = execFileSync(process.execPath, [resolve(ROOT, "scripts/recipe-guards.mjs"), "--list-files"], { cwd: ROOT, encoding: "utf8", windowsHide: true })
   .split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
