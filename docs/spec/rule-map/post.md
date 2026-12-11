@@ -26,7 +26,7 @@
 | P-24 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/blog-post-tag-fill.mjs:(頭)・scripts/build-blog-pages.mjs:ugcHead・server/live/src/post/api.ts:tag・server/live/src/post/model.ts:PostTag ほか 5 |
 | P-25 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-mine.js:(頭)・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:editHref |
 | P-26 | 印 | scripts/_blog-cur-data.mjs:(頭)・scripts/_blog-cur.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:RULES・src/web/release-flags.ts:RELEASED |
-| P-27 | 印 | scripts/_blog-thumb-build.mjs:(頭)・scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-list.js:fetch・scripts/build-blog-pages.mjs:THUMB・scripts/post-og-fill.mjs:(頭) ほか 16 |
+| P-27 | 印 | scripts/_blog-thumb-build.mjs:(頭)・scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-list.js:fetch・scripts/build-blog-pages.mjs:THUMB・scripts/post-og-fill.mjs:(頭) ほか 17 |
 | P-20 | 印 | src/services/blog/blog-md.ts:ugcInline・src/services/blog/blog-md.ts:ugcLines・src/services/blog/blog-md.ts:ugcHtml・src/services/blog/blog-md.ts:blogHtml・src/views/post/PostEditor.vue:<template> ほか 9 |
 | P-21 | 印 | src/services/blog/blog-md.ts:ugcInline・src/services/blog/blog-md.ts:ugcHtml・src/services/blog/blog-md.ts:blogHtml・src/views/post/post-md.ts:postHtml・tests/blog-md-ugc.test.ts:(頭) |
 | P-22 | 印 | server/live/src/post/api.ts:postSave・server/live/src/post/model.ts:renderUgc・server/web/blog-u.js:(頭)・src/views/post/post-md.ts:(頭)・src/views/post/post-md.ts:postHtml |
@@ -66,7 +66,7 @@
 | P-105 | 印 | server/live/src/post/images.ts:nick・server/live/src/post/routes.ts:nick |
 | P-90 | 口 | — |
 | P-91 | 印 | src/web/visual-scene-table.ts:VG_SCENES |
-| P-98 | 印 | scripts/post-og-fill.mjs:(頭)・server/live/src/post/og.ts:(頭)・server/live/src/post/routes.ts:postRoute・server/web/blog-u.js:RE_OG・server/web/blog-u.js:ogAt ほか 1 |
+| P-98 | 印 | scripts/post-og-fill.mjs:(頭)・server/live/src/post/og.ts:(頭)・server/live/src/post/routes.ts:postRoute・server/web/blog-u.js:RE_OG・server/web/blog-u.js:ogAt ほか 4 |
 | P-94 | 印 | server/live/src/post/check.ts:(頭) |
 | P-95 | 印 | scripts/blog-post-review.mjs:(頭)・scripts/dev-post-servers.mjs:(頭)・server/live/src/post/routes.ts:db・server/live/src/types.ts:Env・server/web/blog-u.js:(頭) |
 

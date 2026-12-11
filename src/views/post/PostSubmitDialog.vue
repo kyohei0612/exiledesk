@@ -12,6 +12,7 @@ import type { PostDraft } from "./post-draft";
 import { errText, whyText } from "./post-words";
 import PostThumb from "./PostThumb.vue";
 import PostThumbPick from "./PostThumbPick.vue";
+import { sendOg } from "./post-og";
 import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ draft: PostDraft }>();
@@ -36,6 +37,8 @@ async function go(): Promise<void> {
     const r = await submitPost(d.id.value!);
     if (isErr(r)) { fail.value = r; return; }
     done.value = r;
+    // P-98: 公開した (直しが通った時も) ら、一覧の札と同じ自動のサムネを PNG にして OGP の絵として送る (待たない。送れなくても投稿は済み)
+    if (r.status === "published" && !r.why.length) void sendOg({ id: d.id.value!, title: d.title.value, tag: d.tag.value, lang: d.postLang.value, pick: d.thumb.value });
     if (r.status !== "published") d.status.value = r.status;
     d.rePending.value = r.rePending;
     d.why.value = r.why;

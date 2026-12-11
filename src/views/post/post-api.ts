@@ -94,6 +94,16 @@ export async function addImage(id: string, file: Blob, w: number, h: number): Pr
   try { return await answer(await fetch(`${WEB_API_BASE}/post/image`, { method: "POST", credentials: "omit", body: fd })); } catch { return { error: "net" }; }
 }
 
+/** OGP の絵を置く (P-98、1200×630 の PNG。作るのは post-og.ts)。出した記事だけ受ける */
+export async function putOg(id: string, png: Blob): Promise<{ ok: true; at: number; bytes: number } | PostErr> {
+  const me = who();
+  if (!me) return { error: "auth" };
+  const fd = new FormData();
+  fd.set("nick", me.nick); fd.set("code", me.code); fd.set("id", id);
+  fd.set("file", png, "og.png");
+  try { return await answer(await fetch(`${WEB_API_BASE}/post/og`, { method: "POST", credentials: "omit", body: fd })); } catch { return { error: "net" }; }
+}
+
 /** 記事の画像の場所 (画面に出す時)。後ろの #n=<n> は書く画面が番号を拾う印 (読むページの HTML には入らない) */
 export function imageUrl(id: string, n: number): string {
   return `${POST_FAKE ? fakeImageUrl(id, n) : `${BLOG_BASE}/blog/u/${id}/i/${n}`}#n=${n}`;
