@@ -137,6 +137,18 @@ export function tierIdOf(data: PatchData | null | undefined, r: ListRow, t: List
 /** 行の段のうち、その MOD (modId) の段だけ (同じ系統をまとめた行は段ごとに MOD が違う。麻痺のスタッフの「全てのスペル」と「全ての雷スペル」など)。
  * 行のまとめ方は変えない。11-20 デイリーの段そろえ (daily-gen.ts の floorTierOf) の頼み */
 export const tiersOfMod = (r: ListRow, modId: string): ListTier[] => r.tiers.filter((t) => (t.modId ?? r.id) === modId);
+/** 同じ MOD の id か (今は同じ文字。1.0 で id の付け替え・別名が出たらここだけ直す。系統違いの段まで同じと見るのは sameAimTarget) */
+export const sameModId = (a: string, b: string): boolean => a === b;
+/** データにその MOD があるか */
+export const modKnown = (data: PatchData, modId: string): boolean => data.mods.has(modId);
+/** その MOD の行 (束ねた行は段ごとに modId が違うので、行の id か段の modId で引く) */
+export const rowOfModId = (rows: readonly ListRow[], modId: string): ListRow | undefined =>
+  rows.find((x) => sameModId(x.id, modId) || x.tiers.some((t) => t.modId !== undefined && sameModId(t.modId, modId)));
+/** 白の品にその行が自然に付く割合 = 行の重み ÷ 同じ側の一般 MOD (group normal) の重みの合計 (合計 0 は 1 で割る) */
+export function sideShareOf(rows: readonly ListRow[], r: ListRow): number {
+  const total = rows.filter((x) => x.group === "normal" && x.side === r.side).reduce((n, x) => n + x.weight, 0) || 1;
+  return r.weight / total;
+}
 
 /** withoutAnyEle = 品に付いている一般の火・冷気・雷耐性 (aim-odds の anyEleMod) を付いていない物として数える (「いずれかの元素耐性」の行の出やすさ = 置いた後も変わらない数、E-80) */
 export interface ModListOpts { withoutAnyEle?: boolean }
@@ -265,4 +277,18 @@ export function aimLabel(data: PatchData | null, a: { modId: string; minTierInde
   const text = fillModText(oneOfMod(raw), tierDisplayRanges(tier));
   if (o.rank === false) return text;
   return `${text} (${tierRankLabel(raw.tiers.length - a.minTierIndex)})`;
+}
+
+/**
+ * 「T8 以上」の狙いの文を、当たりになる値の幅全部で出す (12-11 エミュの頼みで画面の aim-text.ts から移した。2026-10-23 モンキーテストの 6:
+ * 「最大ライフ (100-119)」にチェックすると狙いが「最大ライフ (10-19) T8 以上」と出て選び間違えたと思われた)。
+ * 幅 = 一番下の段の下の値から、このアイテムレベルで付く一番上の段の上の値まで
+ */
+export function aimRangeText(m: Mod, minTierIndex: number, ilvl: number): string {
+  const lo = m.tiers[minTierIndex];
+  if (!lo) return fillModText(m, []);
+  let top = minTierIndex;
+  for (let i = m.tiers.length - 1; i > minTierIndex; i--) if (m.tiers[i]!.ilvl <= ilvl) { top = i; break; }
+  const a = tierDisplayRanges(lo), b = tierDisplayRanges(m.tiers[top]!);
+  return fillModText(m, a.map(([x, y], i) => [Math.min(x!, b[i]?.[0] ?? x!), Math.max(y!, b[i]?.[1] ?? y!)]));
 }

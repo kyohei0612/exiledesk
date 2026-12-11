@@ -24,6 +24,7 @@ import { familyBlocked, occupiedKeysOf } from "../mods/mod-rules";
 import { craftedLimitOf, normalTierOf } from "./apply-essence";
 import { allMods, hasFractured, makeStageMod, room, skip, stageRuneIds, takenFamilies, unfracturable, withMod } from "./stage-core";
 import type { StageApply, StageItem, StageMod, StageSide } from "./types";
+import type { Force } from "./stage-draw";
 import { tr } from "../../i18n/lang";
 import { isAnyLevelMod, isCraftedSource, isDesecratedSource } from "./tier-rank";
 import { limitBlock } from "./spec/judge";
@@ -38,6 +39,9 @@ export function parseForce(key: string): { modId: string; rank: string | null; f
   const f = (["n", "e", "d", "f", "x", "u"] as const).find((x) => x === flag) ?? "n";
   return { modId, rank: rank || null, flag: f };
 }
+/** 指名の鍵の中身 → 始めの状態に付ける MOD の形 (印の立て方は forcesOf と同じ: f = フラクチャー・d = 冒涜) */
+export const startForceOf = (modId: string, rank: string | null, flag: ForceFlag): Force =>
+  ({ mod: modId, ...(rank ? { tier: rank } : {}), ...(flag === "f" ? { fractured: true } : flag === "d" ? { desecrated: true } : {}) });
 const SIDE_JA: Record<StageSide, string> = { prefix: "プレフィックス", suffix: "サフィックス" };
 /** この付け方のせいで付かない (品の状態ではない、StageApply.way) */
 const skipWay = (item: StageItem, reason: string): StageApply => ({ ...skip(item, reason), way: true });

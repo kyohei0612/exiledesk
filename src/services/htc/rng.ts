@@ -12,3 +12,9 @@ export function mulberry32(seed: number): () => number { // E-82 乱数はこれ
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/** 新しい種 (1〜2^31−1)。種を決めて mulberry32 に渡すだけの所はみなこれ (12-11 エミュ・チュートリアルの頼み。録画の種は呼ぶ側が先に見る) */
+export function randomSeed(): number {
+  const c = (globalThis as { crypto?: { getRandomValues?: (a: Uint32Array) => Uint32Array } }).crypto;
+  const n = c?.getRandomValues ? c.getRandomValues(new Uint32Array(1))[0]! : Math.floor(Math.random() * 4294967296);
+  return (n % 2147483647) + 1;
+}

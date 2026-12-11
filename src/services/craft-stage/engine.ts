@@ -62,6 +62,8 @@ export { familyBlocked, occupiedKeysOf } from "../mods/mod-rules";
 export type { ListRow, ListTier, ModGroup } from "./mod-list";
 export { isEssenceGroup } from "./mod-list";
 export { modListFor } from "./mod-list";
+// 行の引き (行の id か段の modId)・白の品に自然に付く割合・同じ MOD の id か・データにあるか・「その段以上」の値の幅の文 (12-11 デイリー・エミュの頼み)
+export { rowOfModId, sideShareOf, sameModId, modKnown, aimRangeText } from "./mod-list";
 export { previewUse } from "./use-preview";
 export { tierDisplayRanges } from "../mods/stat-scale";
 export { inGroup } from "../mods/item-classes";
@@ -83,7 +85,7 @@ export { REVEAL_SPEC } from "./spec/desecrate-specs";
 export { markFloorOf } from "./spec/desecrate-specs";
 // 指名で付ける手の鍵 (force:<modId>|<段>|<印>。印 n = 普通・f = フラクチャー・e = エッセンス・d = 冒涜)
 export type { ForceFlag } from "./apply-force";
-export { forceKey } from "./apply-force";
+export { forceKey, startForceOf } from "./apply-force";
 // 指名の手が付けられない理由と、それが付け方のせいか (始めの状態の窓も同じ鍵で聞く、M-19)
 export { forceReason } from "./apply-currency";
 // 持った瞬間の % (クラフト台の MOD 一覧と同じ) と狙う
@@ -154,7 +156,7 @@ export { fillModText } from "../htc/mod-text";
 export { tagLabel } from "../mods/tag-ja";
 
 // 乱数 (どの部も同じ乱数)
-export { mulberry32 } from "../htc/rng";
+export { mulberry32, randomSeed } from "../htc/rng";
 
 // エミュの画面が読んでいた物 (2026-10-23 エンジンの仕分け、付け替えの対応表 docs/org/emulator/notes/2026-10-23-emu-import-map.md)
 export { RUNE_BY_ID } from "../../vendor/poe2htc/engine/runes";
