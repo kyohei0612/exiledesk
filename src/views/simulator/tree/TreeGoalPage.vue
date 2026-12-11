@@ -350,9 +350,13 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <!-- 完成形のカード (ページの送りでも見えるよう上に留める。上端から 12px = ページの留まる物の top-3 と同じ、11-03) -->
       <!-- カードはエミュと同じ既定の幅 (480、スマホは全幅。10-24 オーナー「アイテム絵はシミュと同じ」) -->
       <!-- 右の列は貼り付けない (sticky だと列が画面より高い時に品質・ルーンの下が見切れた。窓全体の 1 つのスクロールで左の一覧と一緒に動く、11-08 夜オーナー「スクロールのセットで動かしちゃっていいよ」) -->
-      <div data-tree-goal-card class="flex shrink-0 flex-col gap-2 max-[106.25rem]:order-first pcv:w-[480px] pcv:max-w-full">
+      <!-- (view E4) 1700 未満の PC は表の上に積む。カード (480) の右が空いていたので、説明・ティア調整・ルーン・決めたをカードの右の列に並べる (12-11、デザイン部長の気づき)。1700 以上とスマホは縦の 1 列のまま -->
+      <div data-tree-goal-card class="flex shrink-0 flex-col gap-2 max-[106.25rem]:order-first pcv:w-[480px] pcv:max-w-full pcv:max-[106.25rem]:w-full pcv:max-[106.25rem]:flex-row pcv:max-[106.25rem]:items-start pcv:max-[106.25rem]:gap-6">
+       <div data-tree-goal-card-main class="flex min-w-0 flex-col gap-2 pcv:max-[106.25rem]:w-[480px] pcv:max-[106.25rem]:shrink-0">
         <p v-if="tapFrac.on.value" data-tree-goal-tap-frac class="break-words rounded border border-[#a3342a]/60 bg-[rgba(163,52,42,0.25)] px-2 py-1.5 text-[13px] text-mod-fractured">{{ tapFrac.note.value }}</p>
         <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => sameModId(x.modId, id)))" />
+       </div>
+       <div data-tree-goal-card-side class="flex min-w-0 flex-col gap-2 pcv:max-[106.25rem]:max-w-[560px] pcv:max-[106.25rem]:flex-1">
         <!-- 耐性フラックス適用 (S-31k 案 A): カードは変えた形、札の下に「◇ 使用: … (最後に打つ)」 -->
         <TreeGoalAnyNote big /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (hand C13 ①) -->
         <!-- 完成形の品質 (31% 以上はブリーチのエッセンスを木で打つ、行は完成形に足さない = S-31) -->
@@ -376,6 +380,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
             <li v-for="(line, k) in HELP" :key="k" :class="line[2] ? 'vo:hidden' : ''">{{ tr(line[0], line[1]) }}</li>
           </ul>
         </details>
+       </div>
       </div>
       <!-- スマホはカードの列が上に積まれるので、「決めた」は窓の一番下 (一覧の後) に普通に置く (貼り付けない、S-10d) -->
       <div class="py-2 pcv:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>

@@ -72,7 +72,7 @@
 | E1 | ○ | src/views/simulator/tree/TreeGoalPage.vue:<template> | — |
 | E2 | 口 | — | — |
 | E3 | ○ | — | src/views/simulator/tree/TreeGoalPage.vue:<template> (S-10d ほか 1 行) |
-| E4 | ○ | — | src/views/simulator/tree/TreeGoalPage.vue:<template> (S-10d ほか 1 行) |
+| E4 | ○ | src/views/simulator/tree/TreeGoalPage.vue:<template> | src/views/simulator/tree/TreeGoalPage.vue:<template> (S-10d ほか 1 行) |
 | F0 | 口 | src/views/simulator/tree/SimTreePage.vue:viewWidth | — |
 | F1 | 口 | src/views/simulator/tree/TreeMergeLayer.vue:COLOR | — |
 | F2 | ○ | src/utils/phone-pc-view.ts:(頭)・src/views/simulator/phone/phone-goal-steps.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/WebApp.vue:fitZoom | — |
