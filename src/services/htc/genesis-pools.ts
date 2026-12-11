@@ -21,6 +21,16 @@ export const isGenesisTreeMod = (data: Pick<PatchData, "mods">, modId: string): 
 /** その部位 (category) に創生の樹の MOD が出るか */
 export const genesisCategory = (category: string): boolean => GENESIS_CATEGORIES.has(category);
 
+/** 割れた湖 (Fragmented Mirror) のベース 8 個。創生の樹からは出ない (オーナーの読み、シミュの tree-genesis.ts から移した、E-18a) */
+const FRAGMENTED: ReadonlySet<string> = new Set(["Dusk Ring", "Gloam Ring", "Penumbra Ring", "Tenebrous Ring", "Dusk Amulet", "Gloam Amulet", "Penumbra Amulet", "Tenebrous Amulet"]);
+
+/**
+ * そのベースに創生の樹の MOD が付くか (category はエンジンの部位の id = Rings など)。
+ * 指輪・アミュレット・ベルト (割れた湖の 8 ベースを除く) と、暗黙で指輪の MOD が付く Grasping Mail (E-13「Can roll Ring Modifiers」)
+ */
+export const genesisBaseOk = (base: string, category: string): boolean =>
+  !FRAGMENTED.has(base) && (genesisCategory(category) || base === "Grasping Mail");
+
 export function genesisPools(data: PatchData): PatchData {
   const bases = new Map(data.bases);
   for (const [classId, b] of data.bases) {

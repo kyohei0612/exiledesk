@@ -31,14 +31,14 @@
 | E-11h | 印 | src/services/craft-stage/apply-essence.ts:ASTRID_EN・src/services/craft-stage/apply-essence.ts:craftedLimitOf・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/start-place.ts:PlacedMod・src/services/simulator/tree/tree-hit.ts:isEss ほか 3 |
 | E-11i | 印 | scripts/build-spell-tags-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/mod-list.ts:ListRow・src/services/htc/patch.ts:applyExtras ほか 9 |
 | E-12 | 印 | src/services/craft-stage/spec/use-words.ts:GROUP・src/services/mods/item-classes.ts:inGroup |
-| E-13 | 印 | src/services/htc/patch.ts:htcDropOnly・tests/grasping-mail.test.ts:it0・tests/mod-weights.test.ts:b |
+| E-13 | 印 | src/services/htc/genesis-pools.ts:genesisBaseOk・src/services/htc/patch.ts:htcDropOnly・tests/grasping-mail.test.ts:it0・tests/mod-weights.test.ts:b |
 | E-14 | 印 | src/services/craft-stage/stage-core.ts:rollValue |
 | E-15 | 印 | src/services/craft-stage/stage-bases.ts:STATS_100・src/services/craft-stage/stage-props.ts:implicitRows・src/services/htc/implicits-100.ts:(頭)・src/services/htc/patch.ts:s100・src/services/htc/patch.ts:applyExtras ほか 1 |
 | E-15a | 印 | src/services/craft-stage/stage-core.ts:magnitudeTagOfMod・src/services/simulator/paste/item-text.ts:tag |
 | E-16 | 印 | scripts/audit-poe2db-tags.mjs:now・src/services/htc/patch.ts:loadHtcPatch |
 | E-17 | 印 | src/vendor/poe2htc/engine/pool.ts:occupiedFamiliesOf |
 | E-18 | 印 | src/services/craft-stage/spec/judge.ts:stateBlock・src/services/craft-stage/spec/judge.ts:modlessBlock |
-| E-18a | 印 | src/services/htc/genesis-pools.ts:(頭)・src/services/htc/patch.ts:applyExtras・src/services/simulator/paste/item-text.ts:i・tests/genesis-pools.test.ts:(頭) |
+| E-18a | 印 | src/services/htc/genesis-pools.ts:(頭)・src/services/htc/genesis-pools.ts:FRAGMENTED・src/services/htc/patch.ts:applyExtras・src/services/simulator/paste/item-text.ts:i・tests/genesis-pools.test.ts:(頭) |
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) ほか 1 |
 | E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 7 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |

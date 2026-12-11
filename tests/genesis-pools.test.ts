@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
 import { freshItem } from "../src/services/craft-stage/run-plan";
 import { modListFor } from "../src/services/craft-stage/mod-list";
-import { isGenesisTreeMod } from "../src/services/htc/genesis-pools";
+import { genesisBaseOk, isGenesisTreeMod } from "../src/services/htc/genesis-pools";
 
 const data = loadPatch();
 /** 部位の最初のベース */
@@ -29,5 +29,11 @@ describe("創生の樹の MOD の部位", () => {
     const ids = [...(cls.pools.special?.prefixes ?? []), ...(cls.pools.special?.suffixes ?? [])];
     expect(ids.some((id) => id.includes("hand_wraps"))).toBe(true);
     expect(ids.some((id) => isGenesisTreeMod(data, id))).toBe(false);
+  });
+  it("ベースで答える口: 割れた湖の 8 ベースは外し、Grasping Mail は入れる", () => {
+    expect(genesisBaseOk(baseOf("Rings"), "Rings")).toBe(true);
+    expect(genesisBaseOk("Dusk Ring", "Rings")).toBe(false);
+    expect(genesisBaseOk("Grasping Mail", "Body_Armours")).toBe(true);
+    expect(genesisBaseOk(baseOf("TwoHand_Maces"), "TwoHand_Maces")).toBe(false);
   });
 });
