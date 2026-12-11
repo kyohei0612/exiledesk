@@ -71,6 +71,30 @@ html:root:root body :is([data-daily-play][data-daily-top-b], [data-sim-forge]) .
 html:root:root body :is([data-daily-play][data-daily-top-b], [data-sim-forge]) .forge-tab:focus-visible { outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%); outline-offset: -4px; }
 /* (U-86 ③、12-11 ブラックの 390 の撮り) 左の区画が狭い時 (sim-runbar の @container treehead、スマホ・狭い窓) は、道具の段 (最終チェック〜白紙) が窓の右へはみ出して
    MOD 一覧から先が押せなかった。ボタンの組は 1 行で折らない (S-94k3 ②) ので、入らない分は帯の中で横に送る。シミュの木・デイリーの挑戦の木 ([data-tree-bar]) とも */
+/* (U-86 ④、オーナー 12-11「つなげるならつなげるで狭いなら間隔あけてとかしないとへんだよここ」→ 案 A) 道具の段は組ごとにつなげる:
+   [最終チェック] [100 人回す|試走] [MOD 一覧] [戻す|やり直し] [探す|白紙]。組の中は隙間 0 で仕切りの線 1 本、組の間は 12px。片方が出ていない時は丸いまま (:has)。
+   ボタンの角は Tailwind の層の中の !important (100 人回すの丸み) に勝つため、一番前の層 theme に置く。シミュの木・デイリーの挑戦の木とも */
+@layer theme {
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] { column-gap: 0 !important; }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] :is([data-tree-top-tools], [data-tree-bar-tools], [data-tree-hand-find] > span) { gap: 0 !important; column-gap: 0 !important; }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] button { margin: 0 !important; border-radius: 8px !important; }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] :is([data-tree-test], [data-tree-modlist], [data-tree-run-few], [data-tree-redo]) { margin-right: 12px !important; }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-bar-scroll]:has([data-tree-run-few]) [data-tree-run],
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-top-tools]:has([data-tree-redo]) [data-tree-undo],
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-top-tools]:has([data-tree-clear]) [data-tree-hand-find-btn] { border-radius: 8px 0 0 8px !important; }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-bar-scroll]:has([data-tree-run]) [data-tree-run-few],
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-top-tools]:has([data-tree-undo]) [data-tree-redo],
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-top-tools]:has([data-tree-hand-find-btn]) [data-tree-clear] {
+    border-radius: 0 8px 8px 0 !important; box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.75), inset 2px 0 0 rgba(255, 220, 170, 0.08) !important;
+  }
+  /* デイリーの挑戦の木: 帯に出る [新規|コピー] も 1 組。白紙 (data-tree-own) は挑戦中は隠れる (daily-skin.css) ので、探すは丸いまま */
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two]:has([data-tree-tab-copy]) [data-tree-tab-add] { border-radius: 8px 0 0 8px !important; }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two]:has([data-tree-tab-add]) [data-tree-tab-copy] {
+    border-radius: 0 8px 8px 0 !important; box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.75), inset 2px 0 0 rgba(255, 220, 170, 0.08) !important;
+  }
+  html:root:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-tab-copy] { margin-right: 12px !important; }
+  html:root:root:root:root:root:root body [data-daily-play] [data-tree-page]:is([data-sim-forge], [data-tree-bar]) [data-tree-bar-two] [data-tree-top-tools] [data-tree-hand-find-btn] { border-radius: 8px !important; }
+}
 @container treehead (max-width: 720px) {
   html:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) > .g-panel [data-tree-head] > div[data-tree-bar-two] {
     overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain;
