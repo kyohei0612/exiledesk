@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
 import { computed, nextTick, ref, watch } from "vue";
-import { aimTierKey, heldAnyOf, tierRankLabel, type ListRow, type ListTier } from "../../services/craft-stage/engine";
+import { aimHits, aimTierKey, heldAnyOf, sameAimTarget, tierRankLabel, type AimTarget, type ListRow, type ListTier } from "../../services/craft-stage/engine";
 import { fmtPct } from "../../utils/format-pct";
 import { baseNameOf, tr } from "../../i18n/lang";
 import { keepPlace, scrollToTop } from "../../utils/keep-place";
@@ -84,14 +84,18 @@ const noDesecrated = computed(() => {
 });
 
 /** エミュレーターの「次の手で狙う」(その段以上)。狙い中の段をもう一度押すとやめる。押したら選ぶ窓 (StageAimPicker.vue) を開く */
-function isAim(modId: string, t: { name: string; ilvl: number }): boolean {
-  const idx = tierIndexOf(modId, t);
-  return s.aims.value.some((a) => a.modId === modId && a.minTierIndex === idx);
+function aimOn(modId: string, t: { name: string; ilvl: number }): AimTarget | undefined {
+  const d = s.data.value;
+  if (!d) return undefined;
+  const me = { modId, minTierIndex: tierIndexOf(modId, t) };
+  return s.aims.value.find((a) => sameAimTarget(d, a, me, { tier: true }));
 }
+const isAim = (modId: string, t: { name: string; ilvl: number }): boolean => !!aimOn(modId, t);
 /** 窓では押した段が最初からチェック済み (ほかの MOD も足せる。1 つだけならそのまま「確率を見る」) */
 function aimAt(modId: string, t: { name: string; ilvl: number; rank: string; tier: number; text: string }, el: Element): void {
   // やめる: 上の確率の一覧が消えて押した段が上へずれ、次のタップが棚に当たっていた (2026-10-09 スマホで確認)。押した段を同じ高さに残す
-  if (isAim(modId, t)) { keepPlace(el, () => { s.aims.value = s.aims.value.filter((a) => a.modId !== modId); }); return; }
+  const on = aimOn(modId, t);
+  if (on) { keepPlace(el, () => { s.aims.value = s.aims.value.filter((a) => a !== on); }); return; }
   const idx = tierIndexOf(modId, t);
   if (idx < 0) return;
   s.aimPicker.value = { seed: { modId, minTierIndex: idx, label: `${t.text} (${tierRankLabel(t.tier)})`, at: `${modId}:${t.rank}` } };
@@ -110,7 +114,7 @@ watch(() => s.modJump.value, (j) => {
   open.value = true;
   void nextTick(() => {
     const it = s.item.value;
-    const on = it ? [...it.prefixes, ...it.suffixes].find((m) => m.modId === j.modId) : undefined;
+    const on = it ? [...it.prefixes, ...it.suffixes].find((m) => aimHits(m, { modId: j.modId, minTierIndex: 0 })) : undefined;
     if (!table.value?.jumpTo(j.modId, on?.tierName ?? null)) return;
     if (props.overlay) s.modJump.value = null;
   });

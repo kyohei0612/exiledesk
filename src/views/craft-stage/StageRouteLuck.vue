@@ -6,7 +6,7 @@
   かなりの強運 (上位 10%) は計算機と同じ銅色の演出と音 (styles/spam-lucky.css)。X のシェアは計算機と同じカード (/s/<id>) に、題と主のカレンシーの絵を足す
 -->
 <script setup lang="ts">
-import { mulberry32, type StageItem, type StageMod } from "../../services/craft-stage/engine";
+import { mulberry32, sameStageMod, type StageItem, type StageMod } from "../../services/craft-stage/engine";
 import { medianOf, type SpamStats } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { usePhone } from "../../utils/use-phone";
@@ -72,7 +72,8 @@ const added = ref<StageMod[]>([]);
 /** 付いた瞬間の確率 (札の % と神演出。描き直すたびに写しを渡す) */
 const chanceMap = ref<ReadonlyMap<string, number>>(new Map());
 const removed = ref<StageMod[]>([]);
-const sameMod = (a: StageMod, b: StageMod): boolean => a.modId === b.modId && a.tierIndex === b.tierIndex && a.values.join() === b.values.join();
+/** 同じ MOD (エンジンの sameStageMod = 側・modId・段) で値も同じ (神のオーブの振り直しも付いた・消えたに出す) */
+const sameMod = (a: StageMod, b: StageMod): boolean => sameStageMod(a, b) && a.values.join() === b.values.join();
 function sync(): void {
   const before = item.value, now = run?.item ?? null;
   const was = before ? [...before.prefixes, ...before.suffixes] : [], is = now ? [...now.prefixes, ...now.suffixes] : [];

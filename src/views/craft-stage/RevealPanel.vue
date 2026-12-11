@@ -8,7 +8,7 @@
   候補は縦に 3 つ・文は真ん中、押すと金の枠で選んだ状態、下の「発現」で発現、引き直しは右下の回る矢印。プレ / サフィ・ティアはホバーで
 -->
 <script setup lang="ts">
-import { type StageMod, OMEN_KEY, jaOfOmen, reqOfItem, planSpec, revealKey, unrevealedCount } from "../../services/craft-stage/engine";
+import { type StageMod, aimHits, OMEN_KEY, jaOfOmen, reqOfItem, planSpec, revealKey, unrevealedCount } from "../../services/craft-stage/engine";
 import { modText, tr } from "../../i18n/lang";
 import { ref, watch } from "vue";
 import { useDismiss } from "../../utils/use-dismiss";
@@ -74,7 +74,7 @@ function confirm(): void {
   // ループの手で狙いの MOD (スピリット +50) が候補に出ている時は、それを選ばせる (2026-10-18 オーナー「それ以外の選択肢クリックはスピリット 50 を選択としてエラー」)
   const want = topicStep.value?.step.wantReveal;
   const list = rerolled.value ? craftStage.offers.value?.reroll : craftStage.offers.value?.first;
-  const isWant = (m: StageMod | undefined): boolean => !!m && !!want && m.modId === want.mod && (want.value == null || m.values[0] === want.value);
+  const isWant = (m: StageMod | undefined): boolean => !!m && !!want && aimHits(m, { modId: want.mod, minTierIndex: 0 }) && (want.value == null || m.values[0] === want.value);
   const wanted = list?.find(isWant);
   if (wanted && !isWant(list?.[chosen.value])) {
     lessonErr.value = tr(`${modText(wanted)} を選んで発現`, `Pick ${modText(wanted)} and Reveal`);

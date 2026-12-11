@@ -217,7 +217,7 @@ watch(() => s.base.value, () => { simEmuNote.value = null; }, { flush: "sync" })
 function fractureMod(m: StageMod): void {
   if (isPendingMark(m)) return; // M-18b リフォージ待ちの印の行 (FORGEMARKED) はフラクチャーにしない (外すのは素材を持って押す)
   if (m.fractured) { s.use(forceKey(m.modId, null, "u")); return; } // フラクチャー済みは右クリック (押しても) で外す (2026-10-18 オーナー)
-  const d = s.data.value; s.use(forceKey(m.modId, d?.mods.has(m.modId) ? `T${tierRankOf(d, m.modId, m.tierIndex)}` : null, "f"));
+  const d = s.data.value; s.use(forceKey(m.modId, d ? `T${tierRankOf(d, m.modId, m.tierIndex)}` : null, "f")); // データに無い MOD はエンジン (applyForce) が止める
 }
 /** 発現の候補が出ている時: 帯を「発現する MOD を選ぶ ↑」にしてパネルへ送る (骨 → 発現の流れ。2026-10-08 レビュー A3) */
 function scrollToReveal(): void { scrollToTop(document.querySelector("[data-reveal-panel]"), "smooth", "center"); }
