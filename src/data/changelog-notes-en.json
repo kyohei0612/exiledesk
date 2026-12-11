@@ -1,4 +1,12 @@
 {
+  "0.1.903": [
+    "Fixed the page shifting down slightly (cutting off the logo) when opening an old recipe in the Simulator.",
+    "In the Simulator, clicking the tree name now opens your recipes, with a new Rename button below it. Boxes no longer slide under the A/B/C column headers when moving the tree.",
+    "In the Simulator, buttons in the right column no longer get cut off by long tree names, and the whole column now scrolls as one. Only newly added tree boxes fade in, so existing boxes no longer vanish and reappear (e.g. when switching tabs). Clicking a box while zoomed out now enlarges it in place. The lines connecting the step circles (Base → Target mods → Tree → Results) are now aligned.",
+    "The post editor now shows that posts need at least 200 characters and how many more you need before you can post.",
+    "Fixed a brief flicker when switching between the Emulator, Simulator and Daily tabs.",
+    "Made the Simulator tree board larger: tighter spacing, and one-off notes now sit in a single small chip at the top right of the board (tap it to read them)."
+  ],
   "0.1.902": [
     "The site has a new look (Night Forge). The Crafting Stage, base picker, Simulator and Daily replace the image frames with flat panels and lines, with new motion for screen changes and crafting. The Crafting Stage entry now has Articles and Tutorial tiles, and the color switcher changes only the accent color.",
     "Refreshed the top bar and frame on the Simulator tree screen. The right-hand panel now sits beside the tree instead of overlapping it, and folds behind \"< Final item\" on narrow windows. Toolbar buttons are grouped (the side panel and buttons also apply to Daily challenge trees).",

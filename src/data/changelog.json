@@ -1,5 +1,47 @@
 [
  {
+  "v": "0.1.903",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで古いレシピを開いた時に、ページが少し下へずれてロゴが切れることがあったのを直しました。",
+    "en": "Fixed the page shifting down slightly (cutting off the logo) when opening an old recipe in the Simulator."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターで、ツリーの名前を押すとレシピの一覧が開くようにし、その下に「名前を変える」を足しました。木を動かしても上の A・B… の列の見出しの下に箱が隠れないようにしました。",
+    "en": "In the Simulator, clicking the tree name now opens your recipes, with a new Rename button below it. Boxes no longer slide under the A/B/C column headers when moving the tree."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの右の列で、長いツリーの名前でもボタンが切れないようにし、列全体を 1 つのスクロールにしました。ツリーの箱は新しく足した物だけがふわっと出るようにし、タブを替えた時などに今ある箱が一度消えて出直さないようにしました。縮めて見ている時に箱を押すと、その場で大きくなるようにしました。上の「ベース → 完成の MOD → ツリー → 結果」の丸をつなぐ線がずれていたのを直しました。",
+    "en": "In the Simulator, buttons in the right column no longer get cut off by long tree names, and the whole column now scrolls as one. Only newly added tree boxes fade in, so existing boxes no longer vanish and reappear (e.g. when switching tabs). Clicking a box while zoomed out now enlarges it in place. The lines connecting the step circles (Base → Target mods → Tree → Results) are now aligned."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事を書く画面で、本文が何字あれば投稿できるか (200 字以上) と、あと何字かが分かるようにしました。",
+    "en": "The post editor now shows that posts need at least 200 characters and how many more you need before you can post."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュレーター・シミュレーター・デイリーを切り替えた時に、画面が一瞬消えてから出直す (チラつく) のを直しました。",
+    "en": "Fixed a brief flicker when switching between the Emulator, Simulator and Daily tabs."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのツリーの板を広くしました。上下の余白を詰め、ツリーの説明の 1 行は板の右上の小さな札 1 つにまとめました (押すと全文)。",
+    "en": "Made the Simulator tree board larger: tighter spacing, and one-off notes now sit in a single small chip at the top right of the board (tap it to read them)."
+   }
+  ]
+ },
+ {
   "v": "0.1.902",
   "date": "2026-12-11",
   "items": [
@@ -812,18 +854,6 @@
     "area": "",
     "text": "デイリーのクラフトボックスに、箱の中身に関係なく投稿できるようにしました",
     "en": "Daily: you can now post to the craft box regardless of what is already in the box"
-   }
-  ]
- },
- {
-  "v": "0.1.863",
-  "date": "2026-12-03",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、外れ MOD がある状態で狙いを決めた時にも「低ティア MOD」の箱を出すように・エッセンスにフラックスを使って混沌耐性にした MOD を完成形の耐性として数えるようにしました",
-    "en": "Simulator tree: a \"low-tier mod\" box now also appears when you set a target while the item has miss mods, and a resistance changed to Chaos Resistance by flux on an essence mod now counts toward the goal item"
    }
   ]
  }
