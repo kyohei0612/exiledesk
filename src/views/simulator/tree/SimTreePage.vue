@@ -34,7 +34,7 @@ import { handName, outName } from "./tree-names";
 import { tr } from "../../../i18n/lang";
 import { pageZoom } from "../../../utils/zoom";
 import { fillHeldDefaults } from "./tree-held-use";
-import TreeRecipeBar from "./TreeRecipeBar.vue";
+import TreeRecipeBar from "./TreeRecipeBar.vue"; import TreeA3Side from "./TreeA3Side.vue"; import { a3On } from "./tree-a3"; const a3 = a3On(); // (view G9、スイッチ treeFx) 案 3 の右の列「人の行き先」
 import { setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { quickSave, rememberResume, resumeTree, unsaved } from "./tree-save"; import { useSimTabFresh } from "./use-sim-tab-fresh";
 import { openTreePage, setLeaveGuard, treeStep } from "../../../web/page";
 import { feedbackPage, recipesPage } from "../../../state/web-page";
@@ -440,7 +440,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
           {{ tr("手: 見るだけ (選択に戻すと組める)", "Hand: view only (switch to Select to edit)") }}
         </p>
         <!-- 縮めて見ている時の箱の編集 (等倍。枠の外・Esc で閉じる) -->
-        <div v-if="pop && doc.boxes[pop]" ref="popEl" data-tree-pop class="absolute z-30 w-max rounded-2xl border border-white/10 bg-[#0c0a08]/95 p-3 pb-12 pr-7 shadow-[0_10px_30px_rgba(0,0,0,0.7)]" :style="popStyle">
+        <div v-if="pop && doc.boxes[pop]" ref="popEl" data-tree-pop :class="a3 ? 'a3-panel' : ''" class="absolute z-30 w-max rounded-2xl border border-white/10 bg-[#0c0a08]/95 p-3 pb-12 pr-7 shadow-[0_10px_30px_rgba(0,0,0,0.7)]" :style="popStyle">
           <div class="relative" :style="{ width: `${BOX_W}px`, height: `${popBoxH}px` }">
             <TreeBox :box="doc.boxes[pop]!" :x="0" :y="0" :selected="true" :back-label="backLabel(doc.boxes[pop]!)" :issue="issueOf(doc.boxes[pop]!)" :bands="S().bd.bandsFor(pop)" @quit="popDo((x) => S().bd.onQuit(x))"
               @drag="() => {}" @band="(id) => popDo(() => (panel = { kind: 'hand', id }))" @aim="popDo((_, b) => onAim(b))" @plus="() => popDo((_, b) => startLink(b))"
@@ -461,6 +461,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
             <div data-tree-side-recipe data-tree-own class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 text-[13px]">
               <TreeRecipeBar @opened="v.openView()" />
             </div>
+            <TreeA3Side v-if="a3 && tr100.result.value" :result="tr100.result.value" />
             <TreeCanvasTools v-if="cur" :boxes="cur.rv.visible.value" :view="v.view.value" :zoom="zoom" @center="v.centerOn" @fit="v.fit" @zoom-in="v.zoomIn" @zoom-out="v.zoomOut" @reset="v.resetZoom" @map="mapOn = $event" />
           </div>
         </aside></Side.Define><Side.Use v-if="!sideGrid" /></div></Wrap><!-- (U-54 ①) 右の区画。中身の高さで板を伸ばさない (contain: size)。狭い窓の引き出しの間 (S-94hx2) は列を木の段へ移して木の枠の中に浮かべる --><div v-if="sideGrid && !t.needBase.value" v-show="!sideOff && !sideNarrow" data-tree-side-col class="flex min-h-0 w-[var(--side-like-w,298px)] shrink-0 [contain:size]"><Teleport defer :to="`[data-tree-row='${rowId}']`" :disabled="!sideNarrow"><Side.Use /></Teleport></div>

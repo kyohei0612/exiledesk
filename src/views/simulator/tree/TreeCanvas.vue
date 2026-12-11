@@ -25,13 +25,14 @@ import { useTreeSurface, type PageCtx } from "./use-tree-surface";
 import { usePlusHit } from "./plus-tap";
 import { SAME_TONES, spotArc, spotCss, type SpotArc } from "./tree-spot-arc";
 import { COPY_GAP } from "../../../services/simulator/tree/tree-row-tops";
-import { annulBackBox, backSpotOf, downStack, drawnBackOf, hiddenCount, linkCounts } from "../../../services/simulator/tree/tree-strip-fold";
+import { annulBackBox, backSpotOf, downStack, drawnBackOf, hiddenCount, linkCounts, stripFolds } from "../../../services/simulator/tree/tree-strip-fold";
 import TreeBackCopy from "./TreeBackCopy.vue";
 import { copyPickOf } from "./tree-one-mod-copy";
 import { craftStage as cs } from "../../../state/craft-stage";
 import { stepOf } from "./tree-fail";
 import { confirmFocus, confirmOpening, drawnLook } from "./confirm-focus";
 import { confirmSpot } from "./confirm-spot";
+import { treeFx, useTreeFx } from "./use-tree-fx";
 
 type Lane = { text: string };
 type ChipEdge = { chip?: unknown };
@@ -113,6 +114,15 @@ const chipOf = (id: string): { x: number; y: number; w: number; h: number; k: nu
   return { x: e.jx, y: e.jy, w: (c ? c.w : el?.offsetWidth) || 150, h: (c ? c.h : el?.offsetHeight) || 28, k: chipInv.value };
 };
 /** (start A5) 箱の本体・手の札の大きさの控え (描く時に DOM を読まない) */
+/** (view G7・G8、スイッチ treeFx) 育つ・道をたどる (部品は web/tree-fx.ts) */
+useTreeFx(root, paneEl, hoverBox, doc);
+/** (run C14、スイッチ treeFx) 回した後の来た人の割合 (来た人 ÷ 回した人、1 で止める)。線の太さ・箱の帯の元 (見た目はデザインの CSS)。回す前は null */
+const fxOn = !!treeFx();
+const dv = (x: number): string => (x >= 100 ? x.toFixed(0) : x.toFixed(1));
+const people = (id: string): { n: number; p: number; title: string } | null => { const r = fxOn ? tr100.result.value : null, st = r?.boxes[id], n = st?.reach; return r && st && n !== undefined ? { n, p: Math.min(1, n / Math.max(1, r.n)), title: tr(`来た人 ${n} 人 · 着くまで平均 ${dv(st.costIn)} 神 · ここから完成まで平均 ${dv(st.remain)} 神`, `${n} runs reached · avg ${dv(st.costIn)} div to get here · avg ${dv(st.remain)} div from here to done`) } : null; };
+/** (view G9、案 3) ↩ の箱から戻り先への赤い点線の弧 (今の木は ↩ の線を手の札に乗せた時だけ出す。案 3 ではいつも)。見た目は tree-a3.css の path.a3-back */
+const a3Backs = computed(() => { if (!fxOn || !rv.done.value) return []; const d = doc.value, f = stripFolds(d); return (shown.value as Box[]).filter((b) => b.back).flatMap((b) => { const to = backSpotOf(d, b.id, f); if (!to || to === b.id || !d.boxes[to]) return []; const p = posOf(b), q = posOf(d.boxes[to]!), up = q.y < p.y; return [{ id: b.id, to, d: spotArc(p.x + BOX_W / 2, up ? p.y - HEAD_TAG : p.y + bodyH(b.id), q, bodyH(to)) }]; }); });
+const pVar = (id: string): Record<string, string> | undefined => { const q = people(id); return q ? { '--p': String(q.p) } : undefined; };
 const sizes = usePaneSizes(root, [shown, shownEdges, stacks, () => rv.done.value, () => sf.folds.value]);
 const bodyH = (id: string): number => (sizes.box(id)?.h ?? root.value?.querySelector<HTMLElement>(`[data-tree-box][data-box-id="${id}"]`)?.offsetHeight) || v.flow.findNode(id)?.dimensions.height || BOX_H;
 /**
@@ -205,7 +215,7 @@ const HEAD_TAG = 14;
       :delete-key-code="null" :selection-key-code="null" :multi-selection-key-code="null" :auto-pan-on-node-drag="true"
       @pane-click="onPaneClick" @node-click="onNodeClick">
       <template #node-box="{ id }">
-        <TreeBox v-if="doc.boxes[id]" :box="doc.boxes[id]!"                 :selected="panel?.id === id" :back-label="backLabel(doc.boxes[id]!)" :view-only="viewOnly || hand || jt.dimOf(doc.boxes[id]!)" :gray="jt.dimOf(doc.boxes[id]!)" :guide="jt.targetOf(doc.boxes[id]!)" :settled="jt.settledOf(doc.boxes[id]!)" :glow="glowOf(doc.boxes[id]!)" :plus-far="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!) ? 1 / zoomRest : undefined" :swamp="tr100.result.value?.loopAt?.[id] ? Math.max(1, 1 / zoomRest) : 0" :issue="issueOf(doc.boxes[id]!)" :inv="inv" :plus-hit="plusHit" :bands="bd.bandsFor(id)" @quit="bd.onQuit(id)" :band-on="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!)" @band="(x, e) => (viewOnly ? (panel = { kind: 'hand', id: x }) : bd.onBand(x, e))"                @drag="startDrag(doc.boxes[id]!, $event)" @aim="onAim(doc.boxes[id]!)" @plus="(e) => onPlus(doc.boxes[id]!, 'next', e)"
+        <TreeBox v-if="doc.boxes[id]" :box="doc.boxes[id]!" :people="people(id)"                 :selected="panel?.id === id" :back-label="backLabel(doc.boxes[id]!)" :view-only="viewOnly || hand || jt.dimOf(doc.boxes[id]!)" :gray="jt.dimOf(doc.boxes[id]!)" :guide="jt.targetOf(doc.boxes[id]!)" :settled="jt.settledOf(doc.boxes[id]!)" :glow="glowOf(doc.boxes[id]!)" :plus-far="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!) ? 1 / zoomRest : undefined" :swamp="tr100.result.value?.loopAt?.[id] ? Math.max(1, 1 / zoomRest) : 0" :issue="issueOf(doc.boxes[id]!)" :inv="inv" :plus-hit="plusHit" :bands="bd.bandsFor(id)" @quit="bd.onQuit(id)" :band-on="viewOnly && !hand && !jt.dimOf(doc.boxes[id]!)" @band="(x, e) => (viewOnly ? (panel = { kind: 'hand', id: x }) : bd.onBand(x, e))"                @drag="startDrag(doc.boxes[id]!, $event)" @aim="onAim(doc.boxes[id]!)" @plus="(e) => onPlus(doc.boxes[id]!, 'next', e)"
           @done="onDone(doc.boxes[id]!)" @fail="onFail(doc.boxes[id]!)"
           @note="panel = { kind: 'note', id }" @base="t.goalPage.value = 1" @issue="openIssues" @back-go="goBack(doc.boxes[id]!)" @checked="t.edit((d: TreeDoc) => { delete d.boxes[id]!.check; })" @hover="(on) => (hoverBox = on ? id : hoverBox === id ? null : hoverBox)" />
       </template>
@@ -216,12 +226,13 @@ const HEAD_TAG = 14;
            この面の描き方の中に置いて Teleport で層へ出す。中身は包みの部品の中で描き、使う値が替わった時だけ描き直す -->
       <Teleport v-if="paneEl" :to="paneEl">
         <TreeZoomHold>
-        <svg data-tree-lines class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" style="z-index: -1">
+        <svg data-tree-lines class="pointer-events-none absolute left-0 top-0 overflow-visible" :class="fxOn ? 'a3-lines' : ''" width="1" height="1" style="z-index: -1">
           <!-- 札 → 下の箱は矢印なしで箱の上の縁までまっすぐ (箱 → 札の線と同じ形、10-25 オーナー「ここと同じにしようか」) -->
-          <g v-for="e in shownEdges" :key="e.id" data-tree-edge :data-edge-id="e.id" :data-hot="edgeHot(e) || undefined" :opacity="hoverBox && !edgeHot(e) ? 0.3 : 1" :filter="edgeHot(e) ? 'drop-shadow(0 0 4px rgba(243,194,107,0.9))' : undefined">
+          <g v-for="e in shownEdges" :key="e.id" data-tree-edge :data-edge-id="e.id" :style="pVar(e.id)" :data-hot="edgeHot(e) || undefined" :opacity="hoverBox && !edgeHot(e) ? 0.3 : 1" :filter="edgeHot(e) ? 'drop-shadow(0 0 4px rgba(243,194,107,0.9))' : undefined">
             <path :d="e.stem" :stroke="e.stemColor" :stroke-width="edgeHot(e) ? 3.5 : 2" fill="none" />
-            <path v-for="o in e.to.filter((x: LinkTo) => !hideLink(x))" :key="o.id" :data-tree-link-line="o.link || undefined" :d="o.d" :stroke="o.color" :stroke-width="edgeHot(e) && (edgeHot(e) === 'parent' || o.id === hoverBox) ? 3.5 : o.w ?? 2" stroke-linejoin="round" fill="none" />
+            <path v-for="o in e.to.filter((x: LinkTo) => !hideLink(x))" :key="o.id" :data-tree-link-line="o.link || undefined" :data-edge-to="o.id" :style="pVar(o.id)" :d="o.d" :stroke="o.color" :stroke-width="edgeHot(e) && (edgeHot(e) === 'parent' || o.id === hoverBox) ? 3.5 : o.w ?? 2" stroke-linejoin="round" fill="none" />
           </g>
+          <path v-for="a in a3Backs" :key="`a3-back-${a.id}`" class="a3-back" data-tree-a3-back :data-back-from="a.id" :data-back-to="a.to" :d="a.d" fill="none" />
           <!-- ↩ の畳みの戻り先への青い線は、手の札に乗せた時だけ (S-146b、11-14 オーナー「戻る時は手の札からカーソルホバーで青で表示したら？」) -->
         </svg>
         <!-- (スイッチ linkChipHover) 乗せた手の札から行き先の箱への弧の矢印 (流れる点線。札の後ろ・箱の前) -->

@@ -14,6 +14,7 @@ import type { MergeLine } from "./tree-merge";
 import { tr } from "../../../i18n/lang";
 import { reportTreeBug } from "./TreeBugReport.vue";
 import { veilKeep } from "../../../services/simulator/tree/tree-veil";
+import { treeFx } from "./use-tree-fx";
 const sd = useSurfaceDoc(); // この描き面の木 (start A5。面の外では今のタブの木)
 /** 止まりの札に乗せた時、その人の MOD と来た道 (S-72) */
 /** 止まりの札の小窓は 1 行 (S-72f、スイッチ stuckOneLine。11-18 オーナー「止まりの説明絶対誰も理解できんし俺もできない。1行で」)。
@@ -87,14 +88,19 @@ const marks = computed(() => !props.result ? [] : props.boxes.map((b) => {
   return { b, x: p.x, y: p.y, h: Math.max(BOX_H, props.heightOf?.(b.id) || 0), reach: int(`b:${b.id}`), inN: inKey ? int(inKey) : 0, outBack, stuck: int(`s:${b.id}`), moved: props.result!.moved[b.id] ?? 0, costIn: st?.costIn ?? 0, remain: st?.remain ?? 0, redo: redoLine(sd.doc.value, props.result!.swampRedo, b.id) };
 }));
 const div = (x: number): string => (x >= 100 ? x.toFixed(0) : x.toFixed(1));
+/** (run C14、スイッチ treeFx) 来た人の割合だけカードの中に下から水 (数え上げの値なので回している間は上がる)。見た目は web/tree-fx の .tfx-water (部品を読むと入る) */
+const fx = !!treeFx();
+const water = (m: { x: number; y: number; h: number; reach: number }): Record<string, string> => { const h = Math.round((m.h - 6) * Math.min(1, m.reach / Math.max(1, props.result?.n ?? 1))); return { left: `${m.x + 3}px`, width: `${BOX_W - 6}px`, top: `${m.y + m.h - 3 - h}px`, height: `${h}px` }; };
 </script>
 
 <template>
   <!-- 通った線 (箱の後ろ、組む画面の線の上に重ねる)。今は通った道の線・戻りの弧・回数の札は描かない (view C18) -->
   <template v-for="m in marks" :key="m.b.id">
     <!-- 誰も来ない箱は暗く -->
-    <div v-if="!m.reach" data-tree-run-veil class="pointer-events-none absolute z-[8] rounded-xl bg-black/55" :style="{ left: `${m.x}px`, top: `${m.y}px`, width: `${BOX_W}px`, height: `${bh}px` }" />
-    <span v-if="m.reach" data-tree-run-reach :data-box-id="m.b.id" class="pointer-events-auto absolute z-20 translate-x-[-100%] whitespace-nowrap rounded-full border border-amber-300/50 bg-[#1d160c]/95 px-2 text-[11px] tabular-nums text-amber-100 shadow-[0_2px_8px_rgba(0,0,0,0.6)] -translate-y-full"
+    <div v-if="!m.reach" data-tree-run-veil class="pointer-events-none absolute z-[8] rounded-xl" :class="fx ? 'bg-black/25' : 'bg-black/55'" :style="{ left: `${m.x}px`, top: `${m.y}px`, width: `${BOX_W}px`, height: `${bh}px` }" />
+    <!-- (run C14) 水: 箱の上に screen で重ねる (字の明るさを落とさない)、押す所は取らない -->
+    <div v-if="fx && m.reach" data-tree-water class="tfx-water z-[7]" :style="water(m)" />
+    <span v-if="m.reach && !fx" data-tree-run-reach :data-box-id="m.b.id" class="pointer-events-auto absolute z-20 translate-x-[-100%] whitespace-nowrap rounded-full border border-amber-300/50 bg-[#1d160c]/95 px-2 text-[11px] tabular-nums text-amber-100 shadow-[0_2px_8px_rgba(0,0,0,0.6)] -translate-y-full"
       :style="{ left: `${m.x + BOX_W - 6}px`, top: `${m.y - 2}px` }"
       :title="tr(`来た人 ${m.reach} 人 · 着くまで平均 ${div(m.costIn)} 神 · ここから完成まで平均 ${div(m.remain)} 神`, `${m.reach} runs reached · avg ${div(m.costIn)} div to get here · avg ${div(m.remain)} div from here to done`)">{{ tr(`${m.reach} 人`, `${m.reach} runs`) }}</span>
     <!-- (view C17) 札は箱の題・中の字に被せない (モンキー 11-01): 回数は箱の上の外、箱の下の札は本当の高さ m.h の下 -->
