@@ -5,15 +5,10 @@
 import { LIMITS } from "../gates";
 import { hasBadWord, nickWidth } from "../daily/nick";
 import { imageNumsOf, isTag, plainChars } from "./model";
-import { UGC_POST_LINK } from "../../../../src/services/blog/blog-md";
+/** P-37 の markup の形 UGC_MARKUP_LEFT は blog-md.ts の 1 か所 (偽の口 post-fake.ts と同じ物を読む) */
+import { UGC_MARKUP_LEFT, UGC_POST_LINK } from "../../../../src/services/blog/blog-md";
 
 export type WhyCode = "tag" | "title" | "too-short" | "too-long" | "bad-word" | "links" | "images" | "markup";
-
-/**
- * 人の md に残ってはいけない運営の部品の書き方 (P-37 の markup)。運営の描き方 (blog-md.ts の blogHtml の ugc でない形) が部品として読む所だけ:
- * 行の頭の `:::`・行の頭の `<svg`・引用の頭の `[!…]` (日英どちらの名前も)。文の途中の「<svg」は字のまま通す (人の記事の描き方 ugc は字を全部逃がす)
- */
-export const UGC_MARKUP_LEFT = /^\s*(?::::|<svg[\s>]|>\s*\[![^\]\n]+\])/im;
 
 /** リンク (`[字](先)`、画像の `![..](..)` は除く) の先。人の記事へのリンク (P-28) も入る */
 export const linkTargetsOf = (md: string): string[] => [...md.matchAll(/(?<!!)\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
