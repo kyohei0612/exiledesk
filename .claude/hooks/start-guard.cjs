@@ -14,7 +14,10 @@ function startBlock(tool, ti, input, title) {
   if (!/^ブラック/.test(String(title || ""))) return "";
   const turns = marks.ownerTurns(String(input.transcript_path || "")) || [];
   const last = turns[turns.length - 1] || "";
-  return WORD.test(last) ? "" : why;
+  if (WORD.test(last)) return "";
+  // 12-11 オーナー「出して　は最終チェック長がたってリリースまでの流れの言葉」: 最終チェック長を立てる時だけ「出して」でも通す (R-09 ③)
+  if (/最終チェック長/.test(String(ti.title || "")) && /出して/.test(last)) return "";
+  return why;
 }
 
 module.exports = { startBlock, WORD };
