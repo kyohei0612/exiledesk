@@ -1,0 +1,731 @@
+commit 83a2fc18ced44787adab74a7ee8c4369c30a4646
+Author: kyohei0612 <nekodori0612@gmail.com>
+Date:   Fri Dec 11 18:29:16 2026 +0900
+
+    feat(画面): シミュの木の動きの部品と案 3 の見た目の部品 (スイッチ treeFx、開発版だけ。RELEASED に入れない)。決まりは変えない (スイッチの下の試し。行はオーナーの見た目の OK の後)
+    
+    - web/tree-fx.ts・styles/tree-fx.css: 育つ・道をたどる・流れ・水・札の脈・強さ 強/弱/切 (既定 強、動きを減らす設定は切)・押す/ホイール/キーで即座に終わる・↩ の写しの札も道の外は暗く
+    - components/ui/FxLevelSwitch.vue: 「動き 強 ▾」(置くのはシミュの TreeCanvasTools)
+    - styles/tree-a3.css: 案 3「人が流れる」の部品 (.a3-*、オーナー 12-11「これはツリー作成からこの形ね」)。当て込みはシミュの係 (plan-mix 9)
+    - StageItemCard の flat (根に .st-flat。欄はそのまま、題の帯の絵・区切りの絵・明朝をやめる)
+    - card-motion の setNewBoxHook・look-mark で treeFx の時だけ読む・tree-forge-b の末尾は data-tree-fx の下だけ
+    - スイッチが切れた形 = 今と同じ: 本番の作りで見た目の見張り U-87 × 0 (決まり 82・JS エラー 0、デイリーのメンテで 5 場面は飛ばし)。型 0。中身の欄の比べ 4 本の木で違い 0
+    - 見た目の OK はオーナーの a3 の動画で (まだ)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/docs/org/design/notes/tree-motion-1211/mix/index.html b/docs/org/design/notes/tree-motion-1211/mix/index.html
+index 73c68d2f2..66c8f4c6b 100644
+--- a/docs/org/design/notes/tree-motion-1211/mix/index.html
++++ b/docs/org/design/notes/tree-motion-1211/mix/index.html
+@@ -25,7 +25,10 @@
+     // ?plain=1 = 今の本物のまま (見比べ用に動きの層を足さない)
+     // (Vite は new URL(`…`) を書き換えて ?v= を固定の字にしてしまうので、字は先に変数で作る = 毎回新しい tree-mix.js を読む)
+     const mixUrl = import.meta.url.replace(/index\.html.*$/, "") + "tree-mix.js?v=" + Date.now();
+-    if (!new URLSearchParams(location.search).has("plain")) {
++    // 12-11 夜から: 動きは本物の部品 (src/web/tree-fx.ts、スイッチ treeFx) が main.ts から入る。札は mix-fx.js。前のモックの層と皮は ?old=1 で
++    const qs = new URLSearchParams(location.search);
++    if (!qs.has("plain") && !qs.has("old")) await import(/* @vite-ignore */ mixUrl.replace(/tree-mix\.js/, "mix-fx.js"));
++    if (!qs.has("plain") && qs.has("old")) {
+       // 画面まるごとの見た目の案 (mix-skin.css、html.mix-skin の時だけ当たる)
+       const skin = document.createElement("link"); skin.rel = "stylesheet"; skin.href = mixUrl.replace(/tree-mix\.js/, "mix-skin.css"); document.head.appendChild(skin);
+       document.documentElement.classList.add("mix-skin");
+diff --git a/docs/org/design/notes/tree-motion-1211/mix/mix-fx.js b/docs/org/design/notes/tree-motion-1211/mix/mix-fx.js
+new file mode 100644
+index 000000000..3abdaf0d6
+--- /dev/null
++++ b/docs/org/design/notes/tree-motion-1211/mix/mix-fx.js
+@@ -0,0 +1,32 @@
++// モックの札 (12-11 夜・デザイン部長)。動きは本物の部品 src/web/tree-fx.ts (スイッチ treeFx、開発版では main.ts から入る) をそのまま使う。
++// ここは見本のための札だけ: 強さ (強 / 弱 / 切)・「▶ 流れ」(未設定のある木は 100 人回すが押せないので)・「↻ 育つ」(足した時の動きを今の箱で)・「✦ 札」(回し終えた時の札の脈)・木の切り替え。
++const fx = await import("/src/web/tree-fx.ts");
++const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
++const css = document.createElement("style");
++css.textContent = `
++.mix-badge { position: fixed; right: 14px; top: 58px; z-index: 9999; display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: 999px; font-size: 12px;
++  background: color-mix(in srgb, var(--exile-color-bg-canvas) 88%, transparent); border: 1px solid var(--exile-color-accent-focus); color: var(--exile-color-text-primary); }
++.mix-badge button { padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--exile-color-accent-focus) 45%, transparent); font: inherit; font-weight: 700; cursor: pointer; background: transparent; color: var(--exile-color-text-secondary); }
++.mix-badge button[data-on], .mix-badge button[data-act] { background: var(--exile-color-accent-focus); color: var(--exile-color-tab-on-ink, #1d0c02); border-color: transparent; }
++.mix-badge a { color: var(--exile-color-text-secondary); padding: 3px 8px; border-radius: 999px; text-decoration: none; }
++.mix-badge a[data-on] { color: var(--exile-color-accent-focus); outline: 1px solid var(--exile-color-accent-focus); }
++.mix-badge .seg { display: inline-flex; align-items: center; gap: 2px; color: var(--exile-color-text-tertiary); }`;
++document.head.appendChild(css);
++const TREES = [["", "r/s5UpXCCA"], ["jacket", "回せる木"], ["breach", "大きい木"]];
++const cur = new URLSearchParams(location.search).get("tree") ?? "";
++const badge = document.createElement("div"); badge.className = "mix-badge";
++badge.innerHTML = `<span class="seg" data-lv>動き <button data-v="strong">強</button><button data-v="soft">弱</button><button data-v="off">切</button></span>`
++  + `<button data-act="flow">▶ 流れ</button><button data-act="grow">↻ 育つ</button><button data-act="pulse">✦ 札</button>`
++  + `<span class="seg">木 ${TREES.map(([k, n]) => `<a href="${location.pathname}${k ? `?tree=${k}` : ""}" ${k === cur ? "data-on" : ""}>${n}</a>`).join("")}</span>`;
++document.body.appendChild(badge);
++const paint = () => $$("[data-lv] button", badge).forEach((b) => b.toggleAttribute("data-on", b.dataset.v === fx.fxLevel()));
++$$("[data-lv] button", badge).forEach((b) => (b.onclick = () => { fx.setFxLevel(b.dataset.v); paint(); }));
++paint();
++badge.addEventListener("click", (e) => {
++  const a = e.target.closest("[data-act]")?.dataset.act;
++  if (a === "flow") fx.flow();
++  // 育つ: 見本として下の段の箱 3 つを「今足した」形で動かす
++  if (a === "grow") { const s = fx.readShape(); if (s) fx.grow(Object.keys(s.edge).slice(-3), s); }
++  if (a === "pulse") fx.pulseChip($("[data-tree-run-sum]") ?? $("[data-tree-run-hold]"));
++});
++// 回し終えた時の札の脈と、窓を開かない形は木の中 (シミュの use-tree-fx.ts・TreeRunBar.vue) がする
+diff --git a/docs/org/design/notes/tree-motion-1211/plan-mix.md b/docs/org/design/notes/tree-motion-1211/plan-mix.md
+index fd48fa5a1..1ca14d140 100644
+--- a/docs/org/design/notes/tree-motion-1211/plan-mix.md
++++ b/docs/org/design/notes/tree-motion-1211/plan-mix.md
+@@ -13,7 +13,7 @@
+   - 札の「動き 強 / 弱 / 切」で強さを切り替える (既定は弱。動きを減らす設定では切)。「▶ 回した時の流れ」「↻ 育つ」で何度でも見られる。
+ - 録画と絵 = `progress/owner-snaps/tree-mix/`: `mix.mp4` (開く→道をたどる→流れ→引く→強→切→大きい木)、`compare.png` (今の本番と並べた絵)、`run-compare.png` (回す前・最中・後を今と案で並べた絵)、`skin-{1920,1440,1280x720}.png`。
+ 
+-## 1. 決めたい事 (設計図に足す行の案。G-20: コードより先にこの行を決める)
++## 1. 決めたい事 — 12-11 未明の元の案 (経緯。今の案は下の 1b)
+ | 紙 | 行 | 中身 (案) |
+ |---|---|---|
+ | shared-ui.md | U-49e ④ を言い直す | ツリーの動きは出来事の時だけ・短く: (a) 育つ = 開いた時は段の順に、後から増えた箱はその箱だけ、親から線が流れ落ち箱が降りる (b) 道をたどる = 箱に 350ms 乗せると根からの道が順に灯り、道の外は暗くするだけ (ぼかさない)、カメラが道へ寄り、上に手の並び。木の地に出ると戻す (c) 流れる = 100 人回すと線を点が流れ、箱がふっと光る、外れは赤く。止まった後は動きの無い今の木と同じに戻る (字の大きさ・明るさを動きのために下げない) |
+@@ -24,6 +24,61 @@
+ | sim-rules-run.md | 結果の窓 (**オーナー決め 12-11「札を光らせるだけ」**) | 回し終えた時は「100 人回した結果」の窓 (段 4) を開かず、木のまま道具の列の結果の札 (「100 人: 1 個 n 神・完成 n%」) を光らせるだけ (3 回脈打って、その後は金の縁の札のまま。動きの強さが切なら脈なしで縁だけ)。窓は「結果のまとめ」と段の札 4 から開く (今のまま)。今の「回し終えたら開く」(TreeRunBar の report を開く所、S-70 系) の言い直しになるので、本線はシミュ部長 |
+ | shared-ui.md | 木の画面の見た目 (新) | 画面まるごと鍛冶場の金具に: 木のタブと段の札 = 鎖の札 (今の段は溶けた金) / 道具の列 = 1 枚の金床の板、主役の「100 人回す」と「エミュレーターで試す」だけ溶けた金、群の間は真鍮の細線 / 結果の札は数を大きく / 右の欄 = 金具の枠、保存・レシピ・シェアは 1 本の帯 / 寄せ引きは丸い金具。カードの中は触らない |
+ 
++## 1b. 決めたい事 — 12-11 夜に今の main (0.1.904 の後) に合わせて書き直した案 (G-20: コードより先にこの行を決める)
++元の案の後に本番へ入った物: 炉の計器盤 U-86b (treeLookB、0.1.902)・木の板を広く treeRoom (0.1.903)・箱の出る動き a (U-49e ④、新しい箱だけ 120ms・今ある箱は消えない)・右の列の保存の帯 2 行・作る順の計器 (丸と線)。
++分かった事: モックの皮 (mix-skin.css) の当て先 (木のタブ・計器・道具の列・結果の札・右の欄・保存の帯・寄せ引き) は、もう tree-forge-b.css (U-86b) がみな持っている。1440 で皮の入 / 切を撮ると差は小さい (計器の下の板・木の地の縁・字の大きさくらい)。皮は `!important` だらけで U-54e (上書きの紙を足さない) にも合わない。
++
++### 決めなくてよい (オーナーが 12-11 に決めた物を行にするだけ)
++| 紙 | 行 | 中身 |
++|---|---|---|
++| sim-rules-run.md C 節 (新 C13) | 回し終えた時 | 「100 人回した結果」の窓 (段 4) を開かない (今の TreeRunBar.vue:65 の「回し終えたら report を開く」をやめる。試走・穴チェックの走行も同じ)。道具の列の結果の札 (`data-tree-run-sum`、「100 人: 1 個 n 神・完成 n%」) を 3 回脈打たせ、その後は金の縁の札のまま (木を変えたら縁は消える)。動きを減らす設定では脈なしで縁だけ。窓は帯の「結果のまとめ」と段の札 4 から開く (今のまま。C12 の開き直しも今のまま)。結果は動きを待たずに先に出す |
++| sim-rules-run.md C 節 (新 C14) | 回した後の水 | 来た人の割合 (その箱に来た人 ÷ 回した人) だけ、箱のカードの中に下から薄い青の水が溜まる。回している間は人数が増えるたびに上がり、回した後も残る (C4 の層と同じく、木を変えたら消える)。水は screen で重ね、MOD の行の字の明るさを落とさない。右上の「n 人」の札は今の 2 倍ほどの読める字に。来ない箱は黒い幕でなく少し沈めるだけ。動きを減らす設定では水面の波だけ止める (水位は出す) |
++
++### 決めの要る所 (1 つずつ、勧めは A)
++**決め 1. 画面の見た目 (入れる順の 2)**
++- A (勧め): U-86b に 3 つだけ足す (tree-forge-b.css、スイッチ `treeLookMix` の下): ① 木の地 (`.vue-flow`) の縁に真鍮の細線と四隅を少し暗く (奥行き) ② 結果の札の数を大きく (今 12px → 15px の明朝) と、決めなくてよい C13 の「金の縁」の見た目 ③ 計器と木のタブの下に盤の板を 1 枚敷く (今は地に浮いている)。部品と data-tree-* は今のまま、`!important` は足さない
++- B: モックの皮をまるごと (鎖の札・金床の板・丸い寄せ引き…)。12-11 に OK の出た計器盤 (U-86b) を別の形で作り直す事になる
++- C: 見た目は足さず、3 (道をたどる) へ進む
++
++**決め 2. 育つ (a) の範囲**
++- A (勧め): 今の a を土台に、**足した箱だけ**「親からの線が伸び (220ms) てから箱が 120ms で薄く出る」。木を開いた時・タブを戻した時・1 つ戻す / やり直し・レシピを読んだ時・一度に 8 を超えて増えた時は動かさない。**今ある箱は消えない・薄くならない・出直さない** (12-11 の a の決め。CSS の animation を箱や線にずっと付けておく形 = タブを戻すだけで全部が流れ直す形には戻さない。動きは card-motion.ts が新しい箱にだけ付けて、済んだら外す)。降りる幅・火花・揺れは無し
++- B: モックどおり開いた時に段の順に育つ。開くたびに全部の箱が出直して見えるので勧めない
++
++**決め 3. 強さの切り替え**
++- A (勧め): 切り替えは作らない。動きは 1 つの強さ (モックの「弱」= 揺れ・ぼかし・火花なし) と、動きを減らす設定で切 (U-49e と同じ)。ゲームの横で見て見づらくならない
++- B: 弱 / 強 / 切 の 3 つ。置き場の「設定の窓」は今サイトに無いので作るところから
++
++**決め 4. 道をたどる (b) のカメラ**
++- A (勧め): カメラは動かさない。箱に 350ms 乗せると根からの道が順に灯り、道の外は 50% に暗くするだけ (ぼかさない)、上に手の並び。木の地に出ると戻す。スマホ (指の端末) は長押し 400ms。乗せるたびに画面が動くと、木を組む手 (ドラッグ・押す所) がずれる
++- B: モックどおり道へ寄る (寄るだけで引かない。自分でホイール・ドラッグしたら上書きをやめる)
++
++**決め 5. 重さの線**
++- A (勧め): (a) は一度に 8 以下の新しい箱だけなので上限なし (今の箱 60 超えで切る `data-tree-many` は (a) では外す)。(b) は印の付け外しだけなので上限なし。(c) 流れるは線 40 本超えで点は線 1 本に 1 つ・箱の脈と外れの火花なし、箱 250 超えで流れなし (R-06 の 250 と同じ線)
++- B: 今の 60 を (a)(b)(c) 全部に
++
++### 決まった後に設計図へ書く行 (A なら)
++| 紙 | 行 | 中身 |
++|---|---|---|
++| shared-ui.md | U-49e ④ を言い直す | ツリーは出来事の時だけ・短く: (a) 育つ = 足した箱だけ、親からの線が伸び (220ms) 箱が 120ms で薄く出る。開いた・タブを戻した・戻す / やり直し・レシピを読んだ・8 を超えて増えた時は動かさない。今ある箱は消えない・出直さない (動きは新しい箱にだけ付けて済んだら外す。箱・線にずっと付けた CSS の animation では作らない) (b) 道をたどる (シミュの view の行) (c) 流れる = 100 人回す間、線を点が流れ箱がふっと光る、外れは赤く。止まった後は動きの無い木に戻る。字の大きさ・明るさを動きのために下げない。重さの線は決め 5 |
++| shared-ui.md | U-86b に足す | 決め 1 の A の 3 つ |
++| sim-rules-view.md D 節 (新) | 道をたどる | 決め 4 の A。道 = 根からその箱までの親の並び (戻りの線・つなぎの線は入れない) |
++| sim-rules-run.md | C13・C14 | 上の「決めなくてよい」2 行 |
++
++## 1c. オーナーの向き (12-11 夜、ブラック経由)「しっかりつりーとしてつかえるかたちで、あにめーしょんふるかつようでつくりこんでくれ　ただてのふだのかれんしーのあいこんはかれんしーのあいこんつこて」
++1b の決めはこれで決まった形として作った (作った物は 7):
++- 決め 1 = A (U-86b に足すのは木の窓の縁と四隅・結果の数 15px。計器の下の板は入れていない)。決め 2 = A (足した箱だけ育つ。今ある箱は消えない・出直さない)。決め 3 = **B (強 / 弱 / 切 を残す、既定は強 = 揺れと火花まで。オーナー 12-11「一旦モリモリでおけ」。動きを減らす設定の人は切に固定)**。決め 4 = A (カメラは動かさない = 使う手を動かさない)。決め 5 = A を直した形 (点は木全体で 160 まで・線 80 本超えは箱の光と火花なし・箱 250 超えは流れなし)。
++- 使える形の守りを行に足す: 動きは出来事の時だけ・押す / ホイール / キーで即座に終わる・層は押す所を取らない・箱を動かさない (育つ新しい箱だけ)・字の大きさと明るさを下げない・指の端末は長押し 400ms (さっと押すのは今どおり箱の窓)。
++- 手の札の絵: 木の手の札 (TreeHandChip) は**もう棚と同じ絵** (`craft-stage-shelf.ts` の `iconOfKey` を `tree-names.ts` の `handIcon` が引く)。開発版で棚の手 2353 個 (オーブ 27・ルーン 280・お告げ 21・骨 3・カタリスト 13・エッセンス 2001・印 6・発現) を総当たり: 絵が無いのは「発現」(カレンシーでない手、札は字だけ) と、指輪・アミュレット・ベルト以外での変質した鎖骨 (その部位の棚に出ない骨。ブリーチの指輪では絵が出る) の 2 つだけ。道をたどる時の上の手の並びも、札の img をそのまま写す (描いた絵・汎用の絵は使わない)。行: shared-ui に「手の札・手の並びの絵は棚と同じ iconOfKey だけ。絵の無い手は字だけ (描かない)」。
++- 強さの置き場 = **A に決まった** (12-11): 寄せ引きの丸い金具の列 (`data-tree-tools`、TreeCanvasTools = シミュ) に「動き 強 ▾」を 1 つ。部品は `src/components/ui/FxLevelSwitch.vue` (デザイン)、置いたのはシミュの係。
++
++## 7. 作った物 (12-11 夜、スイッチ treeFx・開発版だけ。commit はまだ)
++- `src/web/tree-fx.ts` (新、デザイン): readShape(pane) / grow / trace・untrace / flow / water・clearWater / pulseChip / skipAll / 強さ (fxLevel・setFxLevel、localStorage `tree-fx-level`)。親子は線の子の印 `data-edge-to` (シミュが TreeCanvas に足した) を先に、無ければ線の形から。startTreeFx は強さの印と「押す・ホイール・キーで即座に終わる」だけ。
++- 木の中から呼ぶのはシミュの係 (同じ 12-11 夜に別のセッションが作った、commit はまだ): `tree/use-tree-fx.ts` (育つ = use-tree の grown・道をたどる = hoverBox・流れ / 札の脈 = runFx)・TreeRunBar (treeFx の時は回し終えても窓を開かない)・TreeRunLayer (水 `.tfx-water` を箱ごとに、来ない箱の幕を薄く)・TreeCanvas (`data-edge-to`)。決まりの行は sim-rules-run C13・C14、sim-rules-view G7・G8。
++- `src/styles/tree-fx.css` (新、デザイン)。`card-motion.ts` に setNewBoxHook (treeFx の時は何もしない物を入れて、120ms の出る動きと育つが 2 重にならないように)。`look-mark.ts` で treeFx の時に読み込む。`tree-forge-b.css` の末尾に決め 1 の A (印 `data-tree-fx` の下・`!important` なし)。`release-flags-list.ts` に treeFx。
++- モック (`mix/index.html`) は本物の部品を使う形に替えた (札だけ `mix/mix-fx.js`。前の層と皮は `?old=1`)。
++- 確かめ (開発版 1440・Chrome): 道をたどる (r/s5UpXCCA、親子 46 を読めた・手の並びに本物の絵)・流れ (点 134・長い詰まり 0 回)・押すと流れが即座に消える (点 288 → 0)・回せる木で本物の 100 人回し → 水 49 箱・札の金の縁と 15px・育つの途中 (380ms で止めて撮った)。1920・1440・1280x720・844x390 の指の端末で横の送り 0。絵は共有メモ `design-tree-fx/`。
++- シミュの係の分 (結果の窓を開かない・「n 人」20px・`data-edge-to`・強さの切り替えを置く・木を変えたら札の金の縁を外す) は 12-11 夜に入った。残り: オーナーの動画の見た目の OK → commit。見張り check-forge-motion は tree-fx.css を見ていない (motion.css だけ) → 足すかは U-49e の行を決めた後。
++
+ ## 2. 持ち物 (`node scripts/owner-of.mjs <ファイル>` で確かめた)
+ | ファイル | 持ち物 | やる事 |
+ |---|---|---|
+@@ -48,3 +103,40 @@
+ - 親子は線の座標から推し量った (箱 47・親子 46)。本線では木のデータ (親の id) を渡す。
+ - カメラの寄せは Vue Flow の pane を一時的に上書きした。本線では setViewport を使い、自分で動かしたら止める。
+ - 今の決まりでは未設定のある木は 100 人回せないので、回した後の見え方は回せる木 (艶のあるジャケット) で見せた。
++
++## 6. シミュの係への頼み (入れる順の 3〜5。ブラックがシミュの係を立てる。1b の決めが A の時の形、B ならその行に読み替え)
++**12-11 夜: 全部入った (シミュの係 sim-tree-mix、use-tree-fx.ts ほか、commit はまだ)。下は頼んだ時の形 (経緯)。名前は作る時に `growBox` → `grow`・`lightPath` → `trace`・`flowDots` → `flow`・水は `.tfx-water` (web/tree-fx.ts・styles/tree-fx.css) に変わった。**
++デザインが持つ物 (先に作って渡す): `src/web/card-motion.ts` に木の外から呼べる小さな関数 = `growBox(boxEl, parentEdgeEls)` (線を伸ばしてから箱を出す、済んだら印を外す)・`lightPath(boxEls, edgeEls)` / `clearPath()` (道を灯す・外を暗く)・`flowDots(edgeEls, opts)` (点を流す、線 40 本超えは 1 本 1 つ)・`pulseChip(el)` (3 回脈打って金の縁)・水の CSS (`motion.css` に `[data-tree-water]` と `--water`)。動きを減らす設定・印 `data-look="forge"` の外では何もしない。
++シミュの係に頼む物 (tree/ のファイル、済みは `node scripts/tree-checks.mjs` の後 = G-66):
++1. **道をたどる (3)**: TreeCanvas / TreeBox で、箱に 350ms 乗せた時 (指の端末は長押し 400ms) に、木のデータの親の id で根からの箱と線を集めて `lightPath` を呼ぶ。戻りの線・つなぎの線は入れない。木の地に出たら `clearPath`。カメラは動かさない (決め 4 が B なら setViewport で寄せ、ホイール・ドラッグで上書きをやめる)。844x390 の横持ちの長押しも。
++2. **回し終えた時 (4)**: TreeRunBar.vue:65 の「回し終えたら report を開く」をやめ、`[data-tree-run-sum]` に `pulseChip`。金の縁は木を変えたら外す。段の札 4・「結果のまとめ」で開くのは今のまま (C12 も)。sim-rules-run.md の C13 を同じ commit で。
++3. **水 (4)**: 回している間・回した後、箱のカードの根に `data-tree-water` と `--water: <来た人 ÷ 回した人>` を書く (層 C4 と同じ時に付け外し)。右上の「n 人」の札の字を今の 2 倍ほどに、来ない箱は黒い幕でなく少し沈める。C14 を同じ commit で。
++4. **育つ・流れる (5)**: 箱が足された時、card-motion.ts の markNewTree が見分けた新しい箱 (8 以下) に親の線を添えて `growBox`。今ある箱・タブを戻した時は呼ばない (今ある箱が消えて出直す形に戻さない)。100 人回す間は `flowDots` (箱 250 超えは呼ばない)。重さ = 開いてから操作できるまでの時間を今と比べ R-06b の線を越えない。
++5. 確かめの木 = r/s5UpXCCA (本番の写し、オーナーの合否の木)・回せる木 r-bTnrLsat・大きい木 (ブリーチの指輪、mix/recipe-breach-ring.txt)。撮る幅は 1920・1440・1280x720・844x390 の指の端末・動きを減らす設定 (G-53)。
++
++## 8. 箱のカードと手の札に出ている項目 (オーナー 12-11「中身の表示する項目は厳守ね」。TreeBox.vue・TreeHandChip.vue・box-card.ts から)
++見た目はゲームのカードに似せなくてよいが、次は 1 つも落とさない・縮めない・乗せないと見えない所へ隠さない。今の treeFx はカードの中を変えていない (重ねるのは水・道の外の暗さ・光だけ)。
++**箱 (TreeBox)**
++- [x] 箱の頭: 結果の札 (`data-tree-legend` = 「〜が付いた」「外れ」「狙いが消えた」「完成」…と色)・消え方の札 `data-tree-shape-tag`・組み直した印 `data-tree-fresh`・狙いから外した印 `data-tree-orphan`・× 要らないの数 `data-tree-unwanted`・☑ 残したいの数 `data-tree-check`
++- [x] 未設定の ! (`data-tree-unset`)・沼った場所の枠 (`data-tree-swamp`)・見本が合わない時の印 (`data-sample-note`)
++- [x] カード (StageItemCard compact mods-only with-title quality-row): ベース名の題・品質の行・アイテムレベル (スタート)・MOD の行ごとに P/S と段 (P3・S1・「P3 以上」)・MOD の名前と値・外れ MOD・行の札 (フラクチャー・ルーン・エッセンス・合金・消えてもいい・冒涜 (未発現の字)・削減の ▼▲ など treeRowTags / lvRowTags)・ルーンの穴 (○)
++- [x] 分かれの文 `data-tree-branch-text`・打てない手 `data-tree-cant-hand`・スタートのベース / ＋MOD・失敗のボタン `data-tree-box-fail`・次の手の ＋ `data-tree-next`・段の帯 `data-tree-band` (ホイットル)
++**手の札 (TreeHandChip)**
++- [x] カレンシーの絵 (棚と同じ iconOfKey)・手の名前 (`data-tree-hand-name`、等級 (上級・完全) 込み)・お告げは行ごとに絵と名前 (`data-tree-hand-row`)・ルーン (`data-tree-hand-rune`)・持つ手 (`data-tree-hand-hold`)・札 (`data-tree-hand-tag` = 狙い無し・n MOD 残す・どれが消えてもよい・未発現 / 発現…)・戻り先 / つなぎの札 (`data-tree-hand-back-tag`・`link-tag`・`free-tag`)・分けの札 (`data-tree-split-chip`)・札の下の字 (`data-tree-hand-under` = 品質・削減など)
++確かめ方: 同じ木を `?off=treeFx` と入で開き、箱と札ごとの見えている字・絵の src を比べる (共有メモ design-tree-fx/fields-check.md)。
++**12-11 夜の結果 (画面・開発版 1440、treeFx 強 と ?off=treeFx)**: オーナーの木 r/d-ae81dbd929 箱 18・札 6、艶のあるジャケット 箱 49・札 24、ブリーチの指輪 箱 32・札 26、r/s5UpXCCA 箱 47・札 23 — 4 本とも箱の字と絵・札の字と絵の違い 0。上の項目は全部そのまま出ている (見た目を変えたら同じ比べをやり直す)。
++
++## 9. 12-11 夜の方向の変更 — 案 3「人が流れる」の見た目を作る時からずっと (オーナー「いやこれじゃなくて」「これはツリー作成からこの形ね」、ブラック経由)
++ゲームのカードに動きを重ねる形 (7) はやめ、a3-flow.html の見た目を本物の木に。中身の欄は 8 のとおり全部残す (カードは平らにして欄はそのまま)。動き (育つ・道・流れ・水・強さ) は 7 のまま使う。
++- **デザインが作った物** (U-54e のとおり部品の元で。上書きの紙・`!important` なし): `src/styles/tree-a3.css` (新、部品 `.a3-*`、web/tree-fx.ts が読む = スイッチ treeFx の時だけ)・`StageItemCard.vue` に `flat` (根に `.st-flat`: 題の帯の絵・区切りの絵・明朝・中央寄せをやめ、欄はそのまま)。見本の絵 = 共有メモ design-tree-fx/a3-try-1440.png (JS で印を仮に付けた試し)。
++- **シミュの係に頼む物** (tree/ のファイル、スイッチ treeFx の下だけ。デイリーの中の木は今のまま):
++  1. TreeBox の根 `[data-tree-box]`: `rounded-xl border-[1.5px] bg-gradient-to-b …` と `neon` の style の代わりに `class="a3-box"`・`data-a3` = start / hit / junk / any / branch (箱の種類)・完成なら `data-a3-end="main|fail"`・未設定 (issue) は `!border-rose…` の代わりに `data-a3-issue`・guide / glow は `data-a3-sel`・gray は `data-a3-gray`。
++  2. 枠の上に乗る頭の札の列 (`.head-a`) の代わりに、箱の中の 1 行目 `<div class="a3-k"><span class="a3-kind">当たりの箱 / 外れの箱 / 打った後の箱 / スタート / 分かれ目 (・完成)</span> + 今の印をそれぞれ <span class="a3-tag" data-a3-tone="good|bad|ac|sky|violet"> (data-tree-fresh・orphan・unwanted・check・shape-tag・予見・来た帯 の印と押す動きはそのまま)</div>`、2 行目に結果の名前 `data-tree-legend` を `class="a3-t"` (押すと狙いの窓は今のまま)。
++  3. カード: `<StageItemCard … :flat="a3">`、上の余白 `mt-3` → `mt-1`。
++  4. 回した後だけ、カードの下に `<div class="a3-n"><span><b>n</b> 人</span><span>p%</span></div><div class="a3-meter" style="--p:0.93"><i></i></div>` (回す前は出さない)。今の右上の大きい「n 人」の札はこれに替える。水 (.tfx-water) は残す。
++  5. TreeHandChip の根: 今の地と縁の class の代わりに `class="a3-hand"`、注 (当たるまで・+ お告げ・n MOD 残す…) は `.a3-hand-note` (欄は全部残す)。
++  6. 線の svg `[data-tree-lines]` に `class="a3-lines"` (線の色は CSS、svg の stroke の属性は CSS が勝つ。style で書いている所は外す)。回した後は各 `g[data-tree-edge]` の style に `--p: <子の箱に来た人 ÷ 回した人>` → 太さが人の数で変わる。回す前は書かない (細い同じ線)。
++  7. ↩ (戻り): 外れの箱から戻り先へ `<path class="a3-back">` の赤い点線の弧 (a3 の形)。今の写しの札 (TreeBackCopy) を残すかはオーナーに見せてから。
++  8. 右の列: 回した後に「人の行き先」 `.a3-side` (h4・`.a3-kpis` の `.a3-kpi` = 完成 n / 100・1 個あたり、`.a3-dist` の `.a3-r` = 完成 / ↩ 戻って再挑戦 / 止まり と `.a3-track` の `--p`)。
++  9. 窓 (手を選ぶ窓・箱の大写し) の外の板に `class="a3-panel"`。
++- 確かめ: 8 の比べ (design-tree-fx/fields.js・cmp.mjs) で欄の違い 0・4 幅・作る所 (白紙 → 手を足す → ＋ → ↩ → 未設定 → 最終チェック) から回すまでの動画 (オーナーのレシピ r/d-ae81dbd929)。
+diff --git a/docs/spec/rule-map/shared-ui.md b/docs/spec/rule-map/shared-ui.md
+index ad9f0b393..4d9d4e2c0 100644
+--- a/docs/spec/rule-map/shared-ui.md
++++ b/docs/spec/rule-map/shared-ui.md
+@@ -5,7 +5,7 @@
+ 
+ ## 数え
+ 
+-- 紙の行 137 (印 119・口 18・表 0)。印のある行 126・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
++- 紙の行 137 (印 119・口 18・表 0)。印のある行 127・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+ 
+ ## 行
+ 
+@@ -114,7 +114,7 @@
+ | U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 8 |
+ | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
+ | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
+-| U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on・src/web/card-motion.ts:check ほか 1 |
++| U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on・src/web/card-motion.ts:check ほか 2 |
+ | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
+ | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
+ | U-52 | 印 | src/web/WebApp.vue:<template> |
+@@ -133,7 +133,7 @@
+ | U-54b | 口 | — |
+ | U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:measure・src/views/simulator/tree/use-side-narrow.ts:mo |
+ | U-54d | 口 | — |
+-| U-54e | 口 | — |
++| U-54e | 口 | src/styles/tree-a3.css:<style>・src/styles/tree-forge-b.css:<style> |
+ | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
+ | U-60 | 口 | src/web/visual-scene-table.ts:VG_SCENES |
+ | U-61 | 口 | — |
+diff --git a/src/components/for-share/item/StageItemCard.vue b/src/components/for-share/item/StageItemCard.vue
+index b734b3f41..b03f7ce45 100644
+--- a/src/components/for-share/item/StageItemCard.vue
++++ b/src/components/for-share/item/StageItemCard.vue
+@@ -42,7 +42,7 @@ import { isGenesisModId } from "../mod-list/mod-source";
+  */
+ /** doomed: 今持っている物を打つと消える・入れ替わる・数値が変わる・固定される候補 (ゲームと同じく打つ前に色を付ける。2026-10-04 削減、2026-10-17 全部の手に) */
+ /** qualityRow = modsOnly でも品質の行を出す (スマホのシミュの箱、box B22。オーナー 11-01「カード内にゲーム仕様で品質かいてくれ」) */
+-const props = defineProps<{ qualityRow?: boolean; /** modsOnly でもソケットの丸 (刺さったルーンの絵) の行を出す (シミュの結果の箱、view C6) */ socketRow?: boolean; item: StageItem; /** カードの下の案内の代わりに出す 1 行 (聖別の見本、M-55) */ note?: string; /** 品質の行と暗黙の間の小さな見出し (シミュの完成形のカードの「完成形の MOD」、view A7) */ modsHead?: string; added: readonly StageMod[]; removed: readonly StageMod[]; holding: boolean; flashKey: number; minH?: number; compact?: boolean; focus?: string | null; width?: number; showTags?: boolean; doomed?: readonly string[]; /** 付く空き (側ごとに光らせる枠の数。spec/preview.ts) */ open?: Record<"prefix" | "suffix", number> | null; /** MOD の行に × を出して外せる (手で打つ画面) */ removable?: boolean; /** 付いた瞬間の確率 (無ければステージの工程から。スパムシミュレーターの運試しは自分の物を渡す) */ chances?: ReadonlyMap<string, number> | null; /** MOD の行ごとの札 (modId → 文と色。シミュの「外れ MOD」など。渡さなければ出ない) */ rowTags?: ReadonlyMap<string, RowTag> | null; /** フラクチャーの印の MOD (modId)。2 つ以上付いていれば 1 行「フラクチャー MOD ×n」にまとめ、ホバーで中身 (シミュの完成形、2026-10-23 オーナー) */ fractureGroup?: readonly string[] | null; /** × を出さずに、MOD の行の右クリックで fracture を出す (シミュの完成形。removable なら言わなくても出る) */ fracturable?: boolean; clickFracture?: boolean; /** 明示の MOD の行にホバーした時だけ小さな × (remove を出す)。ルーン・暗黙・列の幅は変えない (シミュの完成形、2026-10-24 オーナー「アイテムにつく UI から × で消したい」) */ rowRemove?: boolean; /** 段を「S2 以上」(英語 S2+) と出す。狙いの段 (シミュの完成形、2026-10-24 オーナー「S2 なら S2 以上って書かんと」)。一番上の段 (1) には付けない */ tierAtLeast?: boolean; /** MOD の行だけ (題の帯・種類・アイテムレベル・品質・ベースの値・ソケット・ルーン・エンチャント・暗黙を出さない。シミュのツリーの箱の中の小さなカード、2026-10-26 オーナー「枠は現状のアイテムの枠」) */ modsOnly?: boolean; /** 左の段の札 (P1・S2 以上・暗黙) の列と右の空きを半分ほどに・字を 10px に、空いた分 MOD の文を 16px に (シミュの細い右の列の完成形、10-26 夜オーナー「ティアの表示は小さくていいから、その分文字大きく」) */ tightTier?: boolean; /** modsOnly でも題の帯 (ベース名) だけは出す (シミュのツリーの箱、10-26 夜オーナー「『不在のアミュレット』っていう感じで枠作ってほしい」) */ withTitle?: boolean; /** MOD の行の札の後ろに押せる札 (modId → 文字・押された状態。押すと toggle)。渡さなければ出ない (シミュの完成形の「途中で消える」、オーナー 10-27 夜) */ rowToggles?: ReadonlyMap<string, RowToggle> | null; /** MOD の行の束 (modId → 束の番号)。渡すと (束が無くて null でも) 並びは全部プレ → 全部サフィ、各側の中は ふつう → エッセンス・合金 (束の番号の順)、冒涜だけ一番下。渡さなければ並びは今のまま (シミュの完成形、hand E25・U-10) */ rowGroup?: ReadonlyMap<string, number> | null}>();
++const props = defineProps<{ qualityRow?: boolean; /** modsOnly でもソケットの丸 (刺さったルーンの絵) の行を出す (シミュの結果の箱、view C6) */ socketRow?: boolean; item: StageItem; /** カードの下の案内の代わりに出す 1 行 (聖別の見本、M-55) */ note?: string; /** 品質の行と暗黙の間の小さな見出し (シミュの完成形のカードの「完成形の MOD」、view A7) */ modsHead?: string; added: readonly StageMod[]; removed: readonly StageMod[]; holding: boolean; flashKey: number; minH?: number; compact?: boolean; focus?: string | null; width?: number; showTags?: boolean; doomed?: readonly string[]; /** 付く空き (側ごとに光らせる枠の数。spec/preview.ts) */ open?: Record<"prefix" | "suffix", number> | null; /** MOD の行に × を出して外せる (手で打つ画面) */ removable?: boolean; /** 付いた瞬間の確率 (無ければステージの工程から。スパムシミュレーターの運試しは自分の物を渡す) */ chances?: ReadonlyMap<string, number> | null; /** MOD の行ごとの札 (modId → 文と色。シミュの「外れ MOD」など。渡さなければ出ない) */ rowTags?: ReadonlyMap<string, RowTag> | null; /** フラクチャーの印の MOD (modId)。2 つ以上付いていれば 1 行「フラクチャー MOD ×n」にまとめ、ホバーで中身 (シミュの完成形、2026-10-23 オーナー) */ fractureGroup?: readonly string[] | null; /** × を出さずに、MOD の行の右クリックで fracture を出す (シミュの完成形。removable なら言わなくても出る) */ fracturable?: boolean; clickFracture?: boolean; /** 明示の MOD の行にホバーした時だけ小さな × (remove を出す)。ルーン・暗黙・列の幅は変えない (シミュの完成形、2026-10-24 オーナー「アイテムにつく UI から × で消したい」) */ rowRemove?: boolean; /** 段を「S2 以上」(英語 S2+) と出す。狙いの段 (シミュの完成形、2026-10-24 オーナー「S2 なら S2 以上って書かんと」)。一番上の段 (1) には付けない */ tierAtLeast?: boolean; /** MOD の行だけ (題の帯・種類・アイテムレベル・品質・ベースの値・ソケット・ルーン・エンチャント・暗黙を出さない。シミュのツリーの箱の中の小さなカード、2026-10-26 オーナー「枠は現状のアイテムの枠」) */ modsOnly?: boolean; /** 左の段の札 (P1・S2 以上・暗黙) の列と右の空きを半分ほどに・字を 10px に、空いた分 MOD の文を 16px に (シミュの細い右の列の完成形、10-26 夜オーナー「ティアの表示は小さくていいから、その分文字大きく」) */ tightTier?: boolean; /** modsOnly でも題の帯 (ベース名) だけは出す (シミュのツリーの箱、10-26 夜オーナー「『不在のアミュレット』っていう感じで枠作ってほしい」) */ withTitle?: boolean; /** MOD の行の札の後ろに押せる札 (modId → 文字・押された状態。押すと toggle)。渡さなければ出ない (シミュの完成形の「途中で消える」、オーナー 10-27 夜) */ rowToggles?: ReadonlyMap<string, RowToggle> | null; /** MOD の行の束 (modId → 束の番号)。渡すと (束が無くて null でも) 並びは全部プレ → 全部サフィ、各側の中は ふつう → エッセンス・合金 (束の番号の順)、冒涜だけ一番下。渡さなければ並びは今のまま (シミュの完成形、hand E25・U-10) */ rowGroup?: ReadonlyMap<string, number> | null; /** 平らな形 (題の帯・区切りの絵・明朝をやめ、中身の欄はそのまま。シミュの木の案 3、スイッチ treeFx の時だけ。見た目は styles/tree-a3.css の .st-flat) */ flat?: boolean}>();
+ /** 完成形の札 (tightTier = シミュの右の列だけ) は MOD の行を縮めず折り返す (view A0、スイッチ goalCardFull) */
+ const fitOn = computed(() => !props.tightTier);
+ const toggleOf = (m: StageMod): RowToggle | null => (!m.unrevealed ? props.rowToggles?.get(m.modId) ?? null : null);
+@@ -276,7 +276,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value =
+   <div
+     data-stage-card class="st-card relative w-[480px] vo:w-full select-none border bg-card-bg shadow-[0_0_30px_rgba(0,0,0,0.6)] transition"
+     :style="{ ...(minH ? { minHeight: `${minH}px` } : {}), ...(width ? { width: `${width}px` } : {}) }"
+-    :class="[tone.frame, holding ? 'cursor-pointer ring-2 ring-amber-400/70 hover:ring-amber-300' : '', item.destroyed ? 'stage-destroyed' : '']"
++    :class="[tone.frame, holding ? 'cursor-pointer ring-2 ring-amber-400/70 hover:ring-amber-300' : '', item.destroyed ? 'stage-destroyed' : '', flat ? 'st-flat' : '']"
+     @click="holding && emit('use')"
+   >
+     <!-- 壊れた (可能性のオーブの外れ) -->
+diff --git a/src/components/ui/FxLevelSwitch.vue b/src/components/ui/FxLevelSwitch.vue
+new file mode 100644
+index 000000000..7a9044d95
+--- /dev/null
++++ b/src/components/ui/FxLevelSwitch.vue
+@@ -0,0 +1,28 @@
++<script setup lang="ts">
++/**
++ * FxLevelSwitch.vue — 木の動きの強さ「動き 強 ▾」(スイッチ treeFx、12-11 デザイン部長)。置き場は木の寄せ引きの列 (TreeCanvasTools、シミュの係が置く)。
++ * 強 = 揺れ・火花・はっきり光る (既定、オーナー 12-11「一旦モリモリでおけ」) / 弱 = 揺れなし・火花少なめ / 切 = 動かさない (水位と札の縁は出す)。
++ * 動きを減らす設定では切のまま選べない。部品 web/tree-fx.ts は動的に読む (スイッチが閉じた本番の作りに入れない)。
++ */
++import { onMounted, ref } from "vue";
++import { tr } from "../../i18n/lang";
++import type { FxLevel } from "../../web/tree-fx";
++
++const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
++const v = ref<FxLevel>("strong");
++let fx: typeof import("../../web/tree-fx") | null = null;
++onMounted(async () => { fx = await import("../../web/tree-fx"); v.value = fx.fxLevel(); });
++const set = (x: FxLevel): void => { v.value = x; fx?.setFxLevel(x); };
++const LABEL: Record<FxLevel, [string, string]> = { strong: ["強", "High"], soft: ["弱", "Low"], off: ["切", "Off"] };
++</script>
++
++<template>
++  <label data-tree-fx-level class="tap-y relative flex h-8 items-center gap-1 rounded-full border border-[color:var(--exile-color-border-subtle)] bg-[color:var(--exile-color-bg-canvas)] pl-3 pr-2 text-[12px] text-[color:var(--exile-color-text-secondary)]"
++    :title="quiet ? tr('動きを減らす設定なので切', 'Off (reduced motion is on)') : tr('木の動きの強さ (強: 揺れ・火花 / 弱: 控えめ / 切: 動かさない)', 'Tree animation (High: shake and sparks / Low: subtle / Off: none)')">
++    <span>{{ tr("動き", "Motion") }}</span>
++    <select :value="quiet ? 'off' : v" :disabled="quiet" class="cursor-pointer appearance-none bg-transparent pr-3 font-bold text-[color:var(--exile-color-accent-focus)] outline-none" :aria-label="tr('木の動きの強さ', 'Tree animation strength')" @change="set(($event.target as HTMLSelectElement).value as FxLevel)">
++      <option v-for="k in (['strong', 'soft', 'off'] as FxLevel[])" :key="k" :value="k">{{ tr(LABEL[k][0], LABEL[k][1]) }}</option>
++    </select>
++    <span aria-hidden="true" class="pointer-events-none absolute right-2 text-[10px] text-[color:var(--exile-color-accent-focus)]">▾</span>
++  </label>
++</template>
+diff --git a/src/styles/tree-a3.css b/src/styles/tree-a3.css
+new file mode 100644
+index 000000000..2deb4d586
+--- /dev/null
++++ b/src/styles/tree-a3.css
+@@ -0,0 +1,113 @@
++/* tree-a3.css — シミュの木の案 3「人が流れる」の見た目 (スイッチ treeFx の時だけ、web/tree-fx.ts が読む。デザイン部長 12-11)
++   見本: docs/org/design/notes/tree-motion-1211/a3-flow.html (オーナー 12-11「これはツリー作成からこの形ね」= 作る時からずっとこの形)。
++   部品の印 (.a3-*) は木の中 (シミュの TreeBox・TreeHandChip・線・右の列) がスイッチの下で付ける。印の無い所は今のまま。
++   中身の欄は消さない・縮めない (オーナー 12-11「中身の表示する項目は厳守」)。カードは StageItemCard の flat (.st-flat)。
++   上書きの強さ (:root:root・!important) は使わない (U-54e)。 */
++
++:root {
++  --a3-s1: rgb(24 20 18 / 0.94); --a3-s2: rgb(34 28 25 / 0.94); --a3-s3: rgb(52 42 36 / 0.95);
++  --a3-line: rgb(255 214 170 / 0.09); --a3-line-2: rgb(255 214 170 / 0.16);
++  --a3-tx: #f3ece4; --a3-tx-2: #b9ab9c; --a3-tx-3: #7c6f62;
++  --a3-ac: #ff8a3d; --a3-magic: #8fb0ff; --a3-rare: #ffd76a; --a3-good: #6ee7a0; --a3-bad: #ff7272; --a3-teal: #5fd0e0;
++  --a3-sh: 0 1px 0 rgb(255 240 220 / 0.06) inset, 0 18px 40px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 214 170 / 0.05);
++  --a3-f-ui: "Inter", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
++  --a3-f-num: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
++}
++
++/* ── 箱 (data-tree-box に .a3-box と data-a3 = 箱の種類) ── */
++[data-tree-box].a3-box {
++  --c: var(--a3-tx-3);
++  background: var(--a3-s1); border: 1px solid var(--a3-line-2); border-radius: 12px; box-shadow: var(--a3-sh);
++  padding: 8px 11px 10px; font-family: var(--a3-f-ui); color: var(--a3-tx);
++}
++[data-tree-box].a3-box[data-a3="start"] { --c: var(--a3-ac); }
++[data-tree-box].a3-box[data-a3="hit"] { --c: var(--a3-good); }
++[data-tree-box].a3-box[data-a3="junk"] { --c: var(--a3-bad); }
++[data-tree-box].a3-box[data-a3="any"] { --c: var(--a3-magic); }
++[data-tree-box].a3-box[data-a3="branch"] { --c: var(--a3-teal); }
++[data-tree-box].a3-box[data-a3-end] { border-color: color-mix(in srgb, var(--a3-good) 45%, var(--a3-line-2)); }
++[data-tree-box].a3-box[data-a3-end="fail"] { border-color: color-mix(in srgb, var(--a3-bad) 45%, var(--a3-line-2)); }
++/* 乗せた・選んだ・未設定 */
++[data-tree-box].a3-box:hover { border-color: color-mix(in srgb, var(--a3-ac) 45%, var(--a3-line-2)); }
++[data-tree-box].a3-box[data-a3-sel] { border-color: var(--a3-ac); box-shadow: var(--a3-sh), 0 0 0 2px color-mix(in srgb, var(--a3-ac) 55%, transparent), 0 0 24px color-mix(in srgb, var(--a3-ac) 30%, transparent); }
++[data-tree-box].a3-box[data-a3-issue] { border-color: var(--a3-bad); box-shadow: var(--a3-sh), 0 0 0 1px var(--a3-bad), 0 0 18px color-mix(in srgb, var(--a3-bad) 35%, transparent); }
++[data-tree-box].a3-box[data-a3-gray] { opacity: 0.5; filter: grayscale(1); }
++
++/* 1 行目: 色の点 + 箱の種類 (当たりの箱・外れの箱・打った後の箱・完成…) + 印の札 */
++.a3-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--a3-tx-3); }
++.a3-k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); flex-shrink: 0; }
++.a3-k > .a3-kind { color: color-mix(in srgb, var(--c) 70%, var(--a3-tx-2)); }
++/* 印の札 (組み直しで増えた・予見・来た帯・狙いに無い・× n・要確認・完成…)。色は札ごとの data-a3-tone */
++.a3-tag { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 999px; line-height: 17px; font-size: 10.5px; font-weight: 700; letter-spacing: 0; background: var(--a3-s3); color: var(--a3-tx-2); border: 1px solid var(--a3-line-2); white-space: nowrap; }
++.a3-tag[data-a3-tone="good"] { color: var(--a3-good); border-color: color-mix(in srgb, var(--a3-good) 40%, transparent); }
++.a3-tag[data-a3-tone="bad"] { color: var(--a3-bad); border-color: color-mix(in srgb, var(--a3-bad) 40%, transparent); }
++.a3-tag[data-a3-tone="ac"] { color: var(--a3-ac); border-color: color-mix(in srgb, var(--a3-ac) 45%, transparent); }
++.a3-tag[data-a3-tone="sky"] { color: var(--a3-magic); border-color: color-mix(in srgb, var(--a3-magic) 40%, transparent); }
++.a3-tag[data-a3-tone="violet"] { color: #c9b6ff; border-color: rgb(201 182 255 / 0.4); }
++button.a3-tag:hover { background: var(--a3-s2); color: var(--a3-tx); }
++
++/* 2 行目: 太い題 (結果の名前 = 〜が付いた など、始まりはベース名) */
++.a3-t { display: block; margin: 2px 0 4px; font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--a3-tx); overflow-wrap: anywhere; }
++button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline; }
++
++/* 箱の中のカード (StageItemCard flat): 中身の欄はそのまま、ゲームの枠の絵・明朝・中央寄せをやめる */
++.st-card.st-flat { border: 0; border-radius: 0; background: transparent; box-shadow: none; font-family: var(--a3-f-ui); }
++.st-card.st-flat .st-head.st-head { border: 0; border-image: none; min-height: 0; padding: 0; text-align: left; }
++.st-card.st-flat .st-name.st-name { font-size: 11.5px; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--a3-tx-2); text-shadow: none; }
++.st-card.st-flat .st-sep.st-sep { height: 1px; max-width: none; margin: 5px 0; background: var(--a3-line-2); }
++.st-card.st-flat > div { padding-left: 0; padding-right: 0; padding-bottom: 2px; text-align: left; font-size: 12px; }
++.st-card.st-flat [data-card-mod] { padding-left: 0; padding-right: 0; border-radius: 6px; }
++.st-card.st-flat [data-card-mod] > .flex-1, .st-card.st-flat [data-fracture-head] > .flex-1 { text-align: left; }
++.st-card.st-flat [data-card-mod] > :first-child { font-family: var(--a3-f-num); }
++.st-card.st-flat [data-card-quality-rows] { padding-top: 2px; }
++.st-card.st-flat [data-card-quality] { color: var(--a3-tx-3); font-size: 11.5px; }
++.st-card.st-flat [data-card-socket-row] { justify-content: flex-start; padding-top: 4px; }
++
++/* 回した後: n 人 と % と細い帯 (帯の長さ = --p、0〜1)。回す前は出さない (空の帯も出さない) */
++.a3-n { display: flex; justify-content: space-between; margin-top: 6px; font: 600 12px var(--a3-f-num); color: var(--a3-tx-2); }
++.a3-n > b { font-size: 15px; color: var(--a3-tx); font-weight: 700; }
++.a3-meter { height: 3px; margin-top: 5px; border-radius: 3px; background: var(--a3-s3); overflow: hidden; }
++.a3-meter > i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--c, var(--a3-ac)); transition: width 0.6s cubic-bezier(0.3, 0, 0.2, 1); }
++
++/* 箱の下の操作の行 (戻り先・完成・失敗・分ける) と下の ＋ */
++.a3-box [data-tree-box-under] button, .a3-box [data-tree-split-any] { border-radius: 999px; font-size: 11.5px; }
++.a3-box [data-tree-back-tag] { border: 1px dashed var(--a3-line-2); border-radius: 999px; padding: 0 8px; font-size: 11px; color: var(--a3-tx-2); }
++.a3-box [data-tree-back-tag][data-tree-back-done="fail"] { color: var(--a3-bad); border-color: color-mix(in srgb, var(--a3-bad) 40%, transparent); }
++.a3-box [data-tree-back-tag][data-tree-back-done="main"] { color: var(--a3-good); border-color: color-mix(in srgb, var(--a3-good) 40%, transparent); }
++.a3-box [data-tree-next] { width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--a3-ac) 60%, transparent); background: var(--a3-s2); color: var(--a3-ac); box-shadow: 0 0 12px color-mix(in srgb, var(--a3-ac) 25%, transparent); }
++.a3-box [data-tree-next]:hover { background: color-mix(in srgb, var(--a3-ac) 22%, var(--a3-s2)); }
++.a3-box [data-tree-next-stem] { width: 1.5px; background: color-mix(in srgb, var(--a3-ac) 45%, transparent); }
++.a3-box [data-tree-unset] { background: var(--a3-bad); box-shadow: 0 0 10px color-mix(in srgb, var(--a3-bad) 60%, transparent); }
++
++/* ── 手の札 (TreeHandChip の根に .a3-hand): 丸い札 = 絵 + 名前 + 小さい注 ── */
++.a3-hand { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--a3-s2); border: 1px solid var(--a3-line-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font: 600 12px var(--a3-f-ui); color: var(--a3-tx); }
++.a3-hand:hover { border-color: color-mix(in srgb, var(--a3-ac) 50%, var(--a3-line-2)); }
++.a3-hand img { width: 20px; height: 20px; object-fit: contain; }
++.a3-hand .a3-hand-note, .a3-hand [data-tree-hand-tag], .a3-hand [data-tree-hand-under] { font-style: italic; font-weight: 500; font-size: 11px; color: var(--a3-tx-3); }
++
++/* ── 線 (線の svg に .a3-lines)。回す前は細い同じ線、回した後は g に --p (0〜1) を書くと人の数だけ太る ── */
++.a3-lines path { stroke: var(--a3-ac); stroke-opacity: 0.45; stroke-linecap: round; }
++.a3-lines g[data-tree-edge] path { stroke-width: 1.5px; transition: stroke-width 0.6s cubic-bezier(0.3, 0, 0.2, 1), stroke-opacity 0.6s; }
++/* 回した後: 束 (g) の --p = 親の箱に来た人の割合 → 幹、子の線 path[data-edge-to] の --p = 子の箱に来た人の割合 → 枝 */
++.a3-lines g[data-tree-edge][style*="--p"] path { stroke-width: calc(1.5px + var(--p) * 14px); stroke-opacity: 0.7; }
++.a3-lines g[data-tree-edge] path[data-edge-to][style*="--p"] { stroke-width: calc(1.5px + var(--p) * 14px); stroke-opacity: 0.7; }
++/* 戻り (↩) は上の戻り先へ赤い点線の弧 */
++.a3-lines path.a3-back, path.a3-back { fill: none; stroke: var(--a3-bad); stroke-opacity: 0.55; stroke-width: 1.5px; stroke-dasharray: 4 5; }
++
++/* ── 右の列「人の行き先」(.a3-side) ── */
++.a3-side h4 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--a3-tx-3); }
++.a3-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
++.a3-kpi { padding: 10px; border-radius: 10px; background: var(--a3-s2); border: 1px solid var(--a3-line); }
++.a3-kpi > span { font-size: 11px; color: var(--a3-tx-3); }
++.a3-kpi > b { display: block; margin-top: 2px; font: 700 22px var(--a3-f-num); color: var(--a3-tx); }
++.a3-kpi > b small { font-size: 13px; color: var(--a3-tx-3); }
++.a3-dist { display: grid; gap: 8px; margin-top: 10px; }
++.a3-dist .a3-r { display: grid; grid-template-columns: 96px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; color: var(--a3-tx-2); }
++.a3-dist .a3-r > b { font-family: var(--a3-f-num); text-align: right; color: var(--a3-tx); }
++.a3-track { height: 6px; border-radius: 6px; background: var(--a3-s3); overflow: hidden; }
++.a3-track > i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--c, var(--a3-ac)); }
++
++/* ── 窓 (手を選ぶ窓・箱の大写し) の外側を同じ平らな板に (.a3-panel) ── */
++.a3-panel { background: var(--a3-s1); border: 1px solid var(--a3-line-2); border-radius: 14px; box-shadow: var(--a3-sh); font-family: var(--a3-f-ui); }
++
++@media (prefers-reduced-motion: reduce) { .a3-meter > i, .a3-lines g[data-tree-edge] path { transition: none; } }
+diff --git a/src/styles/tree-forge-b.css b/src/styles/tree-forge-b.css
+index 7b14f2718..4b0bf7133 100644
+--- a/src/styles/tree-forge-b.css
++++ b/src/styles/tree-forge-b.css
+@@ -238,3 +238,12 @@ html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][da
+   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-main] { min-height: 0; }
+   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-row] { flex: 1 1 0 !important; height: auto !important; min-height: 200px; }
+ }
++
++/* ---- 木の改修 (スイッチ treeFx の時だけ = <html data-tree-fx>、12-11 デザイン部長。plan-mix.md の決め 1 の A) ----
++   上書きの強さは足さない (U-54e): 窓の影は変数を言い直し、結果の数は字の大きさが今まで当たっていない所に置く */
++:root[data-tree-fx] [data-tree-page][data-tree-look-b] {
++  /* 木の窓の縁に真鍮の細線・四隅を少し暗く (奥行き)。真ん中の明るさは変えない */
++  --b-well-sh: inset 0 0 0 1px color-mix(in srgb, var(--exile-color-border-brass) 45%, transparent), inset 0 2px 8px rgba(0, 0, 0, .9), inset 0 0 90px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 226, 180, .08);
++}
++/* 結果の札の数を大きく (12px → 15px の明朝)。回し終えた時に光らせる札 (web/tree-fx.ts の pulseChip) */
++:root[data-tree-fx] [data-tree-page][data-tree-look-b] [data-tree-run-sum] { font-size: 15px; font-family: var(--exile-font-family-display); letter-spacing: .02em; }
+diff --git a/src/styles/tree-fx.css b/src/styles/tree-fx.css
+new file mode 100644
+index 000000000..44cc78823
+--- /dev/null
++++ b/src/styles/tree-fx.css
+@@ -0,0 +1,54 @@
++/* ============================================================
++ * tree-fx.css — シミュの木の動きの見た目 (web/tree-fx.ts、スイッチ treeFx・開発版だけ。12-11 デザイン部長)。
++ * 層 (.tfx-layer) は木の座標のまま Vue Flow の pane に入り、みな pointer-events: none (押す所を取らない)。
++ * 強さは <html data-tree-fx="strong|soft|off">。切と動きを減らす設定では、水位と札の金の縁だけ出す (波・脈・点・火花は出さない)。
++ * ============================================================ */
++.tfx-layer { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
++.tfx-layer svg { position: absolute; left: 0; top: 0; overflow: visible; }
++.tfx-back { z-index: -1; }
++.tfx-front { z-index: 6; }
++
++/* 育つ: 親からの溶けた線 */
++.tfx-molten { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1; filter: drop-shadow(0 0 5px var(--c)); }
++:root[data-tree-fx="strong"] .tfx-molten { stroke-width: 6; filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 14px var(--c)); }
++.tfx-spark { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
++:root[data-tree-fx="strong"] .tfx-spark { width: 5px; height: 5px; }
++
++/* 道をたどる: 道の線を根から灯す (今の線の上に細い光の線)。上に手の並び */
++.tfx-lit { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 1; filter: drop-shadow(0 0 6px var(--c)); }
++.tfx-crumbs { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 24px); overflow: hidden;
++  padding: 4px 8px; border-radius: 999px; pointer-events: none; white-space: nowrap;
++  background: color-mix(in srgb, var(--exile-color-bg-canvas) 88%, transparent); border: 1px solid color-mix(in srgb, var(--exile-color-accent-focus) 45%, transparent);
++  box-shadow: 0 6px 18px rgba(0, 0, 0, .5); animation: tfx-down 160ms cubic-bezier(.16, 1, .3, 1) both; }
++.tfx-step { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px 1px 4px; border-radius: 999px; font-size: 12px; color: var(--exile-color-text-primary);
++  border: 1px solid var(--exile-color-border-subtle); animation: tfx-in 180ms cubic-bezier(.16, 1, .3, 1) both; }
++.tfx-step + .tfx-step::before { content: "›"; margin: 0 6px 0 -2px; color: var(--exile-color-accent-focus); }
++.tfx-step img { width: 20px; height: 20px; object-fit: contain; }
++.tfx-step b { font-weight: 600; }
++@keyframes tfx-down { from { opacity: 0; transform: translate(-50%, -6px); } }
++@keyframes tfx-in { from { opacity: 0; transform: translateY(4px); } }
++
++/* 流れる: 線を流れる点 */
++.tfx-dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); offset-rotate: 0deg; opacity: 0; }
++:root[data-tree-fx="strong"] .tfx-dot { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 14px 4px var(--c); }
++
++/* 水: 来た人の割合だけカードの下から。screen で重ねるので字の明るさは落ちない。水面の波は切・動きを減らす設定で止める */
++.tfx-water { position: absolute; border-radius: 2px 2px 9px 9px; overflow: hidden; mix-blend-mode: screen;
++  transition: top 450ms cubic-bezier(.2, .8, .3, 1), height 450ms cubic-bezier(.2, .8, .3, 1);
++  background: linear-gradient(180deg, color-mix(in srgb, var(--exile-color-accent-cold) 32%, transparent), color-mix(in srgb, var(--exile-color-accent-cold) 16%, transparent)); }
++.tfx-water::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: color-mix(in srgb, var(--exile-color-accent-cold) 85%, transparent); box-shadow: 0 0 8px var(--exile-color-accent-cold); }
++.tfx-water::after { content: ""; position: absolute; left: -50%; top: -5px; width: 200%; height: 10px; opacity: .5;
++  background: radial-gradient(ellipse 18px 5px at 50% 100%, color-mix(in srgb, var(--exile-color-accent-cold) 70%, transparent) 60%, transparent 62%) 0 0 / 36px 10px repeat-x;
++  animation: tfx-wave 2.4s linear infinite; }
++:root[data-tree-fx="off"] .tfx-water::after { animation: none; }
++:root[data-tree-fx="off"] .tfx-water { transition: none; }
++@keyframes tfx-wave { to { transform: translateX(36px); } }
++
++/* 結果の札: 脈の後は金の縁のまま */
++[data-tfx-lit] { border-radius: 999px; box-shadow: 0 0 0 1px var(--exile-color-accent-focus); }
++
++@media (prefers-reduced-motion: reduce) {
++  .tfx-water::after { animation: none; }
++  .tfx-water { transition: none; }
++  .tfx-crumbs, .tfx-step { animation: none; }
++}
+diff --git a/src/web/card-motion.ts b/src/web/card-motion.ts
+index e4934ac87..b9dc5abe7 100644
+--- a/src/web/card-motion.ts
++++ b/src/web/card-motion.ts
+@@ -40,6 +40,9 @@ export function enterPage(): void {
+ const seenBoxes = new Map<string, Set<string>>();
+ /** 一度にこれより多く増えた時は、木ごと入れ替わったと見て動かさない */
+ const MANY_NEW = 8;
++/** 新しい箱を渡す先 (スイッチ treeFx の時は何もしない物が入る = 育つは木の中の use-tree-fx が web/tree-fx.ts の grow を呼ぶ)。無ければ .fx-box-new (120ms で薄く出る) */
++let newBoxHook: ((ids: string[]) => void) | null = null;
++export const setNewBoxHook = (f: (ids: string[]) => void): void => { newBoxHook = f; };
+ function markNewTree(): void {
+   const byTab = new Map<string, { e: HTMLElement; id: string }[]>();
+   for (const e of document.querySelectorAll<HTMLElement>("[data-tree-box][data-box-id]")) {
+@@ -55,6 +58,7 @@ function markNewTree(): void {
+     list.forEach((x) => set.add(x.id));
+     seenBoxes.set(tab, set);
+     if (!known || fresh.length > MANY_NEW) continue;
++    if (newBoxHook) { if (fresh.length) newBoxHook(fresh.map((x) => x.id)); continue; }
+     for (const x of fresh) restart(x.e, "fx-box-new", 400);
+   }
+ }
+diff --git a/src/web/look-mark.ts b/src/web/look-mark.ts
+index 56f90215a..71295c439 100644
+--- a/src/web/look-mark.ts
++++ b/src/web/look-mark.ts
+@@ -8,7 +8,7 @@ import { watch } from "vue";
+ import { flag } from "./release-flags";
+ import { page } from "./page";
+ import { siteSkin, skinOfChoice } from "../state/site-skin";
+-import { enterPage, startCardMotion } from "./card-motion";
++import { enterPage, setNewBoxHook, startCardMotion } from "./card-motion";
+ import "../styles/motion.css";
+ 
+ /** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
+@@ -50,6 +50,8 @@ export function startLookMark(): void {
+   if (!flag("forgeLook")) return;
+   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
+   startCardMotion();
++  // シミュの木の動き (スイッチ treeFx、開発版だけ。web/tree-fx.ts)。育つは木の中 (use-tree-fx の grown) が呼ぶので、card-motion の 120ms の出る動きは止める (2 重に動かさない)
++  if (flag("treeFx")) { setNewBoxHook(() => {}); void import("./tree-fx").then((m) => m.startTreeFx()); }
+   // ① 画面の移り (U-49e): 移った画面を描いた直後・絵になる前 (同じコマ) に出し直す (印の無い画面では enterPage が何もしない)。
+   // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)
+   watch(page, () => enterPage(), { flush: "post" });
+diff --git a/src/web/release-flags-list.ts b/src/web/release-flags-list.ts
+index 68d34407e..21cc144b1 100644
+--- a/src/web/release-flags-list.ts
++++ b/src/web/release-flags-list.ts
+@@ -51,5 +51,6 @@ export const FLAGS = {
+   modGoalBox:"MOD 一覧の窓 (ModListWin = シミュの木の帯・箱の側のボタン・デイリーの挑戦の帯) の一番上に「完成形の MOD」の枠 (U-12s、要望 e97f5b18 猫ごたつさん 12-09「完成品に載っているMODについて…強調表示や別枠で表示されていると、探す手間がより省ける」)。今の完成形 (デイリーのお題・シミュの完成形の設定) の狙いを側・一覧と同じ文・段の条件 (T3 以上)・今の % で並べ、押すと表のその行へ飛ぶ。表の同じ行 (いずれかの元素耐性の畳む行も) の頭に橙の帯と「完成形 T3 以上」の札。完成形が無い時は出さない。デザイン部長",
+   treeRoom: "シミュの木の板を広く (shared-ui U-86b、オーナー 12-11「ツリーを大きく見せたい個々の説明もどっかにやりたい。ようはツリーを作る枠が狭いんだよな」、OK 12-11): ページの上下・モードのタブの下・帯の 2 段目・帯と板の間・板の下の余白を詰め (tree-forge-b.css の終わり)、板を窓の下まで埋める。説明 (デイリーの順位・古いレシピ・ジュエル・外した決め) は板の右上の札 1 つ・押すと全部の小窓 (TreeInfoChips.vue)",
+   treeLookB: "シミュの木の画面の上の帯と木の外の枠 (右の完成形の設定・保存の帯・寄せ引き・木の板) を絵を使わず CSS だけの「炉の計器盤」に (案 B、オーナー 12-11「案Bかな」「たてて」。見た目は src/styles/tree-forge-b.css、根の印 data-tree-look-b。部品と data-tree-* の印は今のまま。デイリーの中の木は今のまま。見本 docs/org/design/notes/tree-bar-1211/)",
++  treeFx: "シミュの木の動き (U-49e ④ の言い直しの案、オーナー 12-11「しっかりつりーとしてつかえるかたちで、あにめーしょんふるかつようでつくりこんでくれ」): 足した箱だけ育つ (親からの線が伸びて箱が出る)・箱に乗せると根からの道が灯る (外は暗く、上に手の並び)・100 人回す間は線を点が流れる・来た人の割合だけカードに水が溜まる。強さは強 / 弱 / 切、動きを減らす設定では切。押す・ホイール・キーで動きはすぐ終わる。web/tree-fx.ts・styles/tree-fx.css。デザイン部長 (見本 docs/org/design/notes/tree-motion-1211/mix/)",
+   mark100: "1.0 のフォージマーク・ブラッドマークの素材 6 品 (engine E-43・E-43a、オーナー 12-09 OK の案 docs/org/emulator/notes/2026-12-09-e43-forge-draft.md): 素材の手でレアの品の選んだ MOD に印を付け、リフォージの手で印の MOD を固定 (フラクチャー) の MOD に置き換える。付く MOD は仮 = カオスと同じ選び方のランダムな MOD (中身は engine.md ⑦ の 7 で確かめ待ち)。棚に出す鍵は apply-mark.ts の markKeys (閉じている間は空で打てない)。ジン部長",
+ } as const;
+diff --git a/src/web/tree-fx.ts b/src/web/tree-fx.ts
+new file mode 100644
+index 000000000..e242b2ef8
+--- /dev/null
++++ b/src/web/tree-fx.ts
+@@ -0,0 +1,201 @@
++/**
++ * tree-fx.ts — シミュの木の動き (U-49e ④ の言い直しの案、スイッチ treeFx・開発版だけ。12-11 デザイン部長)。
++ * オーナー 12-11「しっかりツリーとして使える形で、アニメーションフル活用で作り込んでくれ」。
++ * 3 つ: 育つ (足した箱だけ、親からの線が伸びてから箱が出る) / 道をたどる (箱に乗せると根からの道が灯る) / 流れる (100 人回す間、線を点が流れる)
++ * と、回した後の水 (来た人の割合だけカードの下から溜まる) と結果の札の脈。
++ * 使える形の守り: 動きは出来事の時だけ・短く・押す / ホイール / キーで即座に終わる (skipAll)。層はみな pointer-events: none。
++ * 箱は動かさない (育つ時の新しい箱を除く) = 押す所がずれない。カメラは動かさない。字の大きさ・明るさは下げない。今ある箱は消えない・出直さない。
++ * 強さ 3 つ (強・弱・切、既定は強)。動きを減らす設定では切 (水位と札の金の縁は出す、波と脈は止める)。見た目は styles/tree-fx.css。
++ * 親子は、木の線 (data-tree-edge) に子の印 (data-edge-to) があればそれを、無ければ線の形 (始まりの箱・終わりの箱) から読む。
++ */
++import "../styles/tree-fx.css";
++import "../styles/tree-a3.css"; // 案 3 の見た目の部品 (.a3-*・カードの .st-flat。印は木の中が付ける)
++
++export type FxLevel = "strong" | "soft" | "off";
++const KEY = "tree-fx-level";
++const quiet = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
++let level: FxLevel = ((): FxLevel => { const v = localStorage.getItem(KEY); return v === "soft" || v === "off" ? v : "strong"; })(); // 既定は強 (オーナー 12-11「一旦モリモリでおけ」)
++/** 今効いている強さ (動きを減らす設定なら切) */
++export const fxLevel = (): FxLevel => (quiet() ? "off" : level);
++export function setFxLevel(v: FxLevel): void {
++  level = v; localStorage.setItem(KEY, v);
++  document.documentElement.setAttribute("data-tree-fx", fxLevel());
++  if (v === "off") { skipAll(); untrace(); }
++}
++const P = { strong: { spark: 10, glow: 34, dim: 0.4, dots: 7, drop: 18 }, soft: { spark: 3, glow: 16, dim: 0.55, dots: 3, drop: 0 } };
++const p = (): (typeof P)["soft"] => P[fxLevel() === "strong" ? "strong" : "soft"];
++/** 強の時だけ、木の枠を短く揺らす (220ms・数 px。押す・ホイールで即座に終わる) */
++function shake(s: Shape, delay: number, px: number): void {
++  if (fxLevel() !== "strong") return;
++  const el = s.pane.closest<HTMLElement>(".vue-flow"); if (!el) return;
++  keep(el.animate([{ transform: "none" }, { transform: `translate(${px}px, ${px / 2}px)` }, { transform: `translate(${-px * 0.7}px, ${-px / 3}px)` }, { transform: `translate(${(px * 2) / 5}px, 0)` }, { transform: "none" }], { delay, duration: 220 }));
++}
++const ease = "cubic-bezier(.16,1,.3,1)";
++const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document): T[] => [...r.querySelectorAll<T>(s)];
++
++/* ---- 木の形 ---- */
++type Box = { id: string; el: HTMLElement; node: HTMLElement; x: number; y: number; w: number; h: number };
++export type Shape = { pane: HTMLElement; box: Record<string, Box>; parent: Record<string, string>; edge: Record<string, string[]>; chain: (id: string) => string[] };
++/** 木の形を読む。pane = 木の描き面 (.vue-flow__transformationpane、タブごとの面のうち見えている物。無ければ最初の物) */
++export function readShape(paneIn?: HTMLElement | null): Shape | null {
++  const pane = paneIn ?? document.querySelector<HTMLElement>("[data-tree-page] .vue-flow__transformationpane"), svg = pane?.querySelector("[data-tree-lines]");
++  if (!pane || !svg) return null;
++  const box: Record<string, Box> = {};
++  for (const node of $$(".vue-flow__node", pane)) {
++    const el = node.querySelector<HTMLElement>("[data-tree-box][data-box-id]"); if (!el) continue;
++    const m = new DOMMatrix(getComputedStyle(node).transform); let x = m.e, y = m.f;
++    for (let e: HTMLElement | null = el; e && e !== node; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
++    box[el.dataset.boxId!] = { id: el.dataset.boxId!, el, node, x, y, w: el.offsetWidth, h: el.offsetHeight };
++  }
++  const list = Object.values(box);
++  const inside = (q: DOMPoint): Box | undefined => list.find((b) => q.x >= b.x - 4 && q.x <= b.x + b.w + 4 && q.y >= b.y - 4 && q.y <= b.y + b.h + 4);
++  const atTop = (q: DOMPoint): Box | undefined => list.find((b) => Math.abs(q.x - (b.x + b.w / 2)) < 40 && Math.abs(q.y - b.y) < 30);
++  const parent: Record<string, string> = {}, edge: Record<string, string[]> = {};
++  for (const g of $$<SVGGElement>(":scope > g[data-tree-edge]", svg)) {
++    const ps = $$<SVGPathElement>(":scope > path", g); if (ps.length < 2) continue;
++    const stem = ps[0]!, from = box[g.dataset.edgeId ?? ""] ?? inside(stem.getPointAtLength(0)); if (!from) continue;
++    for (const q of ps.slice(1)) {
++      const to = box[q.dataset.edgeTo ?? ""] ?? atTop(q.getPointAtLength(q.getTotalLength()));
++      if (to && to.id !== from.id) { parent[to.id] = from.id; edge[to.id] = [stem.getAttribute("d") ?? "", q.getAttribute("d") ?? ""]; }
++    }
++  }
++  const chain = (id: string): string[] => { const out: string[] = []; for (let x: string | undefined = id; x && !out.includes(x); x = parent[x]) out.unshift(x); return out; };
++  return { pane, box, parent, edge, chain };
++}
++
++/* ---- 層と後片付け ---- */
++const running = new Set<Animation>();
++const keep = (a: Animation, done?: () => void): Animation => { running.add(a); a.finished.then(() => { running.delete(a); done?.(); }, () => { running.delete(a); done?.(); }); return a; };
++/** 動いている物を全部すぐ終わらせる (押す・ホイール・キー。使う手を待たせない) */
++export function skipAll(): void { for (const a of [...running]) { try { a.finish(); } catch { a.cancel(); } } }
++function layer(s: Shape, back: boolean): HTMLElement {
++  const cls = back ? "tfx-layer tfx-back" : "tfx-layer tfx-front";
++  let l = s.pane.querySelector<HTMLElement>(back ? ":scope > .tfx-back" : ":scope > .tfx-front");
++  if (!l) { l = document.createElement("div"); l.className = cls; l.innerHTML = `<svg width="1" height="1"></svg>`; s.pane.appendChild(l); }
++  return l;
++}
++function path(l: HTMLElement, d: string, cls: string, color?: string): SVGPathElement {
++  const q = document.createElementNS("http://www.w3.org/2000/svg", "path");
++  q.setAttribute("d", d); q.setAttribute("pathLength", "1"); q.setAttribute("class", cls);
++  if (color) q.style.setProperty("--c", color);
++  l.querySelector("svg")!.appendChild(q); return q;
++}
++const kindOf = (b: Box): "hit" | "junk" | "done" => (/完成|Complete/.test(b.el.textContent?.slice(0, 80) ?? "") ? "done" : /外れ|消えた|Junk|lost/i.test(b.el.textContent?.slice(0, 50) ?? "") ? "junk" : "hit");
++const kindOfAny = (ids: string[], s: Shape): boolean => ids.some((id) => s.box[id] && kindOf(s.box[id]!) === "done");
++const COLOR = { hit: "var(--exile-color-accent-focus)", junk: "var(--exile-color-signal-down)", done: "var(--exile-color-signal-up)" };
++function sparks(l: HTMLElement, x: number, y: number, delay: number, n: number, color: string, seed: number): void {
++  for (let i = 0; i < n; i++) {
++    const r = ((i * 97 + seed * 31) % 100) / 100, a = Math.PI + (i / n) * Math.PI + (r - 0.5) * 0.6, dx = Math.cos(a) * 70 * (0.5 + r), dy = Math.sin(a) * 50 * (0.6 + r);
++    const s = document.createElement("i"); s.className = "tfx-spark"; s.style.cssText = `left:${x}px;top:${y}px;--c:${color}`; l.appendChild(s);
++    keep(s.animate([{ transform: "scale(1.3)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px)`, opacity: 1, offset: 0.45 }, { transform: `translate(${dx * 1.3}px, ${dy + 50}px) scale(.4)`, opacity: 0 }], { delay, duration: 600 + r * 300, easing: "cubic-bezier(.2,.7,.4,1)", fill: "both" }), () => s.remove());
++  }
++}
++
++/* ---- 育つ: 足した箱だけ。親からの線が伸び (220ms) てから箱が 120ms で出る。今ある箱は触らない ---- */
++export function grow(ids: string[], s = readShape()): void {
++  if (!s || fxLevel() === "off" || !ids.length) return;
++  const front = layer(s, false), back = layer(s, true), o = p();
++  ids.forEach((id, i) => {
++    const b = s.box[id]; if (!b) return;
++    const c = COLOR[kindOf(b)], t0 = i * 60;
++    for (const d of s.edge[id] ?? []) { const q = path(back, d, "tfx-molten", c); keep(q.animate([{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.5 }, { strokeDashoffset: 0, opacity: 0 }], { delay: t0, duration: 520, easing: "ease-out", fill: "both" }), () => q.remove()); }
++    keep(b.el.animate([{ opacity: 0, transform: `translateY(${-o.drop}px) scale(.97)` }, { opacity: 1, transform: "none" }], { delay: t0 + 200, duration: o.drop ? 220 : 120, easing: ease, fill: "backwards" }));
++    keep(b.el.animate([{ boxShadow: `0 0 0 2px ${c}, 0 0 ${o.glow}px ${c}` }, { boxShadow: "0 0 0 0 transparent" }], { delay: t0 + 320, duration: 600, easing: "ease-out" }));
++    sparks(front, b.x + b.w / 2, b.y, t0 + 300, o.spark, c, i + 1);
++    if (kindOf(b) === "done") sparks(front, b.x + b.w / 2, b.y + b.h / 2, t0 + 360, o.spark * 3, c, i + 7);
++  });
++  shake(s, 320, kindOfAny(ids, s) ? 6 : 3);
++}
++
++/* ---- 道をたどる: 乗せた箱まで根から順に灯る。道の外は暗くするだけ (ぼかさない・動かさない)。上に手の並び (手の札の本物の絵) ---- */
++let traced: { s: Shape; id: string; anims: Animation[]; crumbs: HTMLElement | null } | null = null;
++export function trace(id: string, s = readShape()): void {
++  if (!s || fxLevel() === "off" || traced?.id === id || !s.box[id]) return;
++  untrace();
++  const ch = s.chain(id), on = new Set(ch), back = layer(s, true), o = p(), c = COLOR[kindOf(s.box[id]!)];
++  const anims: Animation[] = [];
++  for (const b of Object.values(s.box)) if (!on.has(b.id)) anims.push(b.node.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, easing: ease, fill: "forwards" }));
++  for (const h of $$("[data-hand-of]", s.pane)) if (!on.has(h.dataset.handOf!) || h.dataset.handOf === id) anims.push(h.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, fill: "forwards" }));
++  for (const c of $$("[data-tree-back-copy], [data-tree-back-copy-line]", s.pane)) anims.push(c.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, fill: "forwards" })); // ↩ の写しの札は道に入らないので暗く (シミュの係の気づき 12-11)
++  ch.slice(1).forEach((x, k) => { for (const d of s.edge[x] ?? []) { const q = path(back, d, "tfx-lit", c); q.dataset.tfxTrace = ""; keep(q.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: k * 70, duration: 200, easing: "ease-out", fill: "both" })); } });
++  anims.push(s.box[id]!.el.animate([{ boxShadow: "0 0 0 0 transparent" }, { boxShadow: `0 0 0 2px ${c}, 0 0 ${o.glow}px ${c}` }], { delay: Math.max(0, ch.length - 2) * 70, duration: 200, fill: "forwards" }));
++  // 上に手の並び: 道の手の札を写す (絵は札の img = 棚と同じカレンシーの絵 iconOfKey のまま)
++  const host = s.pane.closest(".vue-flow")?.parentElement ?? null;
++  let crumbs: HTMLElement | null = null;
++  if (host && ch.length > 1) {
++    crumbs = document.createElement("div"); crumbs.className = "tfx-crumbs";
++    ch.slice(0, -1).forEach((x, k) => {
++      const chip = s.pane.querySelector<HTMLElement>(`[data-tree-hand][data-hand-of="${x}"]`); if (!chip) return;
++      const step = document.createElement("span"); step.className = "tfx-step"; step.style.animationDelay = `${k * 50}ms`;
++      for (const img of $$<HTMLImageElement>("img", chip).slice(0, 3)) { const i2 = document.createElement("img"); i2.src = img.src; i2.alt = ""; step.appendChild(i2); }
++      // 名前: お告げ付きの札 (行が 2 つ以上) は 1 行目のカレンシーの名前と「+ お告げ n」、1 つなら札の名前
++      const rows = $$("[data-tree-hand-row]", chip).map((r) => (r.textContent ?? "").replace(/^[\s・]+/, "").trim()).filter(Boolean);
++      const name = document.createElement("b");
++      name.textContent = rows.length > 1 ? `${rows[0]} + ${rows.length - 1}` : (chip.querySelector("[data-tree-hand-name]") ?? chip).textContent!.trim().replace(/\s+/g, " ").slice(0, 28);
++      step.appendChild(name);
++      crumbs!.appendChild(step);
++    });
++    if (crumbs.children.length) host.appendChild(crumbs); else crumbs = null;
++  }
++  traced = { s, id, anims, crumbs };
++}
++export function untrace(): void {
++  if (!traced) return;
++  const t = traced; traced = null;
++  for (const a of t.anims) a.cancel();
++  t.s.pane.querySelectorAll("[data-tfx-trace]").forEach((q) => q.remove());
++  t.crumbs?.remove();
++}
++
++/* ---- 流れる: 100 人回す間、線を点が流れて箱がふっと光る。外れは赤・完成は緑 ---- */
++export function flow(s = readShape()): void {
++  if (!s || fxLevel() === "off") return;
++  const ids = Object.keys(s.edge); if (!ids.length || Object.keys(s.box).length > 250) return;
++  // 重さ: 点は木全体で 160 まで (線が多い木は線 1 本あたりを減らす)。線が 80 本を超える木は箱の光と火花なし
++  const back = layer(s, true), front = layer(s, false), many = ids.length > 80, o = p(), per = Math.max(1, Math.min(o.dots, Math.floor(160 / ids.length)));
++  let k = 0;
++  for (const id of ids) {
++    const b = s.box[id]!, kind = kindOf(b), c = COLOR[kind], d0 = (s.chain(id).length - 2) * 260, n = per;
++    for (let i = 0; i < n; i++, k++) {
++      const dot = document.createElement("i"); dot.className = "tfx-dot"; dot.style.cssText = `offset-path:path("${s.edge[id]!.join(" ")}");--c:${c}`; back.appendChild(dot);
++      keep(dot.animate([{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.9 }, { offsetDistance: "100%", opacity: 0 }], { delay: d0 + ((k * 137) % 17) * 60, duration: 760, easing: "cubic-bezier(.45,.05,.55,.95)", fill: "both" }), () => dot.remove());
++    }
++    if (!many) keep(b.el.animate([{ boxShadow: "0 0 0 0 transparent" }, { boxShadow: `0 0 0 2px ${c}, 0 0 ${o.glow}px ${c}` }, { boxShadow: "0 0 0 0 transparent" }], { delay: d0 + 600, duration: 700 }));
++    if (kind === "done" && !many) { sparks(front, b.x + b.w / 2, b.y + b.h / 2, d0 + 700, o.spark * 2, c, 5); shake(s, d0 + 700, 5); }
++  }
++}
++
++/* ---- 水: 来た人の割合 (0〜1) だけ、カードの中に下から薄い青。回している間は上がり、回した後も残る ---- */
++export function water(ratio: Map<string, number>, s = readShape()): void {
++  if (!s) return;
++  const l = layer(s, false);
++  for (const el of $$(".tfx-water", l)) if (!ratio.has(el.dataset.id!)) el.remove();
++  for (const [id, r] of ratio) {
++    const b = s.box[id]; if (!b) continue;
++    let el = l.querySelector<HTMLElement>(`.tfx-water[data-id="${CSS.escape(id)}"]`);
++    if (!el) { el = document.createElement("div"); el.className = "tfx-water"; el.dataset.id = id; el.style.cssText = `left:${b.x + 3}px;width:${b.w - 6}px;top:${b.y + b.h - 3}px;height:0`; l.appendChild(el); void el.offsetWidth; }
++    const h = Math.round((b.h - 6) * Math.max(0, Math.min(1, r)));
++    el.style.cssText = `left:${b.x + 3}px;width:${b.w - 6}px;top:${b.y + b.h - 3 - h}px;height:${h}px`;
++  }
++}
++export const clearWater = (): void => { document.querySelectorAll(".tfx-water").forEach((e) => e.remove()); };
++
++/* ---- 結果の札: 3 回脈打って、その後は金の縁のまま (切なら縁だけ) ---- */
++export function pulseChip(el: HTMLElement | null): void {
++  if (!el) return;
++  el.setAttribute("data-tfx-lit", "");
++  if (fxLevel() !== "off") keep(el.animate([{ boxShadow: "0 0 0 0 var(--exile-color-accent-focus)" }, { boxShadow: "0 0 0 7px transparent, 0 0 22px var(--exile-color-accent-focus)" }, { boxShadow: "0 0 0 1px var(--exile-color-accent-focus)" }], { duration: 800, iterations: 3, easing: "ease-out" }));
++}
++
++/** 札の金の縁を外す (木を変えた時。シミュの係が呼ぶ) */
++export function unlitChip(): void { document.querySelectorAll("[data-tfx-lit]").forEach((e) => e.removeAttribute("data-tfx-lit")); }
++
++/* ---- 見張り (スイッチ treeFx の時だけ look-mark.ts が 1 回呼ぶ) ---- */
++let wired = false;
++/** 強さの印 (<html data-tree-fx>) と「押す・ホイール・キーで動きを即座に終わらせる」だけ。育つ・道をたどる・流れる・水・札の脈は木の中 (シミュの use-tree-fx.ts) が呼ぶ */
++export function startTreeFx(): void {
++  if (wired) return; wired = true;
++  document.documentElement.setAttribute("data-tree-fx", fxLevel());
++  const inTree = (e: Event): boolean => !!(e.target as Element | null)?.closest?.("[data-tree-page]");
++  for (const ev of ["pointerdown", "wheel", "keydown"] as const) addEventListener(ev, (e) => { if (inTree(e) || ev === "keydown") skipAll(); }, { capture: true, passive: true });
++}

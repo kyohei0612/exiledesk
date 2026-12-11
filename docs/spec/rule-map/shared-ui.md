@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 137 (印 119・口 18・表 0)。印のある行 127・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 137 (印 119・口 18・表 0)。印のある行 126・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -114,7 +114,7 @@
 | U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 8 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
-| U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on・src/web/card-motion.ts:check ほか 2 |
+| U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on・src/web/card-motion.ts:check ほか 1 |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |
@@ -133,7 +133,7 @@
 | U-54b | 口 | — |
 | U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:measure・src/views/simulator/tree/use-side-narrow.ts:mo |
 | U-54d | 口 | — |
-| U-54e | 口 | src/styles/tree-a3.css:<style>・src/styles/tree-forge-b.css:<style> |
+| U-54e | 口 | — |
 | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
 | U-60 | 口 | src/web/visual-scene-table.ts:VG_SCENES |
 | U-61 | 口 | — |

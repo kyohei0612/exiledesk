@@ -1,0 +1,89 @@
+commit 0c7decd38aab452312223517801f6a43809a6f6f
+Author: kyohei0612 <nekodori0612@gmail.com>
+Date:   Fri Dec 11 18:47:31 2026 +0900
+
+    feat(画面): 案 3 の木の ↩ の弧を普段は薄く・辿った箱の分だけ濃く、↩ の写しの札を平らな赤い点線に、人の行き先の行を揃える (U-49e ④・sim-rules-view G7・G9、スイッチ treeFx、開発版だけ)。決まりは変えない (スイッチの下の試し。行はオーナーの見た目の OK の後)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/docs/org/design/notes/tree-motion-1211/plan-mix.md b/docs/org/design/notes/tree-motion-1211/plan-mix.md
+index 1ca14d140..19ac0a41f 100644
+--- a/docs/org/design/notes/tree-motion-1211/plan-mix.md
++++ b/docs/org/design/notes/tree-motion-1211/plan-mix.md
+@@ -140,3 +140,8 @@
+   8. 右の列: 回した後に「人の行き先」 `.a3-side` (h4・`.a3-kpis` の `.a3-kpi` = 完成 n / 100・1 個あたり、`.a3-dist` の `.a3-r` = 完成 / ↩ 戻って再挑戦 / 止まり と `.a3-track` の `--p`)。
+   9. 窓 (手を選ぶ窓・箱の大写し) の外の板に `class="a3-panel"`。
+ - 確かめ: 8 の比べ (design-tree-fx/fields.js・cmp.mjs) で欄の違い 0・4 幅・作る所 (白紙 → 手を足す → ＋ → ↩ → 未設定 → 最終チェック) から回すまでの動画 (オーナーのレシピ r/d-ae81dbd929)。
++- **9 の結果 (12-11 夜、シミュの係の 1〜9 が入った後)**:
++  - 見張り (台本): 欄の欠け 4 本 0 (オーナー 18 箱/6 札・ジャケット 49/24・s5 47/23・ブリーチ 32/26。共有メモ design-tree-fx/fields-check.md)。型 0。スイッチを切った本番の作りの U-87 × 0 (83a2fc18c の時)。
++  - 画面: 1920・1440・1280x720・844x390 で崩れ 0。↩ の弧は普段は薄く、乗せた箱の分だけ濃く (tree-fx.ts の trace に足した)。↩ の写しの札は平らな赤い点線に。
++  - 動画: progress/owner-snaps/tree-mix/tree-a3-1211-owner.mp4 (オーナーの木: 白紙 → ＋ → 手を選ぶ窓 → 箱が育つ → 1 つ戻す → 道を辿る → ↩ の弧 → 最終チェックの未設定 2 → 強/弱/切、82 秒)・tree-a3-1211-run.mp4 (100 人はジャケットの木 r/bTnrLsat、オーナーの木は未設定 2 で回せないため。40 秒)。
++  - 残り: 1440x900 で回した後、右の列に人の行き先が足されてズームの道具が窓の下へ押し出される (列は流せる)。シミュの係へ伝えた。
+diff --git a/src/styles/tree-a3.css b/src/styles/tree-a3.css
+index 2deb4d586..cfde0440b 100644
+--- a/src/styles/tree-a3.css
++++ b/src/styles/tree-a3.css
+@@ -80,9 +80,9 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
+ .a3-box [data-tree-unset] { background: var(--a3-bad); box-shadow: 0 0 10px color-mix(in srgb, var(--a3-bad) 60%, transparent); }
+ 
+ /* ── 手の札 (TreeHandChip の根に .a3-hand): 丸い札 = 絵 + 名前 + 小さい注 ── */
+-.a3-hand { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--a3-s2); border: 1px solid var(--a3-line-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font: 600 12px var(--a3-f-ui); color: var(--a3-tx); }
++.a3-hand { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--a3-s2); border: 1px solid var(--a3-line-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font: 600 11.5px var(--a3-f-ui); color: var(--a3-tx); }
+ .a3-hand:hover { border-color: color-mix(in srgb, var(--a3-ac) 50%, var(--a3-line-2)); }
+-.a3-hand img { width: 20px; height: 20px; object-fit: contain; }
++.a3-hand img { width: 18px; height: 18px; object-fit: contain; }
+ .a3-hand .a3-hand-note, .a3-hand [data-tree-hand-tag], .a3-hand [data-tree-hand-under] { font-style: italic; font-weight: 500; font-size: 11px; color: var(--a3-tx-3); }
+ 
+ /* ── 線 (線の svg に .a3-lines)。回す前は細い同じ線、回した後は g に --p (0〜1) を書くと人の数だけ太る ── */
+@@ -92,7 +92,9 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
+ .a3-lines g[data-tree-edge][style*="--p"] path { stroke-width: calc(1.5px + var(--p) * 14px); stroke-opacity: 0.7; }
+ .a3-lines g[data-tree-edge] path[data-edge-to][style*="--p"] { stroke-width: calc(1.5px + var(--p) * 14px); stroke-opacity: 0.7; }
+ /* 戻り (↩) は上の戻り先へ赤い点線の弧 */
+-.a3-lines path.a3-back, path.a3-back { fill: none; stroke: var(--a3-bad); stroke-opacity: 0.55; stroke-width: 1.5px; stroke-dasharray: 4 5; }
++/* 普段は薄く (戻り先が遠い木では弧が木を横切るので、12-11 シミュの係の気づき)。乗せた箱の弧 (道をたどる) だけ濃く */
++.a3-lines path.a3-back, path.a3-back { fill: none; stroke: var(--a3-bad); stroke-opacity: 0.18; stroke-width: 1.2px; stroke-dasharray: 4 5; transition: stroke-opacity 0.18s; }
++.a3-lines path.a3-back[data-tfx-lit], path.a3-back[data-tfx-lit] { stroke-opacity: 0.85; stroke-width: 2px; }
+ 
+ /* ── 右の列「人の行き先」(.a3-side) ── */
+ .a3-side h4 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--a3-tx-3); }
+@@ -101,8 +103,10 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
+ .a3-kpi > span { font-size: 11px; color: var(--a3-tx-3); }
+ .a3-kpi > b { display: block; margin-top: 2px; font: 700 22px var(--a3-f-num); color: var(--a3-tx); }
+ .a3-kpi > b small { font-size: 13px; color: var(--a3-tx-3); }
+-.a3-dist { display: grid; gap: 8px; margin-top: 10px; }
+-.a3-dist .a3-r { display: grid; grid-template-columns: 96px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; color: var(--a3-tx-2); }
++/* 行の名前の長さが違っても帯の始まりをそろえる (列は .a3-dist が持ち、行は display: contents) */
++.a3-dist { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 10px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--a3-tx-2); }
++.a3-dist .a3-r { display: contents; }
++.a3-dist .a3-r > span { white-space: nowrap; }
+ .a3-dist .a3-r > b { font-family: var(--a3-f-num); text-align: right; color: var(--a3-tx); }
+ .a3-track { height: 6px; border-radius: 6px; background: var(--a3-s3); overflow: hidden; }
+ .a3-track > i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--c, var(--a3-ac)); }
+@@ -110,4 +114,7 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
+ /* ── 窓 (手を選ぶ窓・箱の大写し) の外側を同じ平らな板に (.a3-panel) ── */
+ .a3-panel { background: var(--a3-s1); border: 1px solid var(--a3-line-2); border-radius: 14px; box-shadow: var(--a3-sh); font-family: var(--a3-f-ui); }
+ 
++/* ↩ の写しの札 (TreeBackCopy) も案 3 の木の中では平らな丸い札に (木に .a3-box がある時だけ = デイリーの中の木は今のまま) */
++.vue-flow:has(.a3-box) [data-tree-back-copy] { border: 1px dashed color-mix(in srgb, var(--a3-bad) 45%, transparent); background: var(--a3-s2); color: var(--a3-tx-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font-family: var(--a3-f-ui); }
++.vue-flow:has(.a3-box) [data-tree-back-copy] [data-tree-back-copy-tag] { background: transparent; color: var(--a3-bad); }
+ @media (prefers-reduced-motion: reduce) { .a3-meter > i, .a3-lines g[data-tree-edge] path { transition: none; } }
+diff --git a/src/web/tree-fx.ts b/src/web/tree-fx.ts
+index e242b2ef8..a99eb4d06 100644
+--- a/src/web/tree-fx.ts
++++ b/src/web/tree-fx.ts
+@@ -117,6 +117,7 @@ export function trace(id: string, s = readShape()): void {
+   for (const b of Object.values(s.box)) if (!on.has(b.id)) anims.push(b.node.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, easing: ease, fill: "forwards" }));
+   for (const h of $$("[data-hand-of]", s.pane)) if (!on.has(h.dataset.handOf!) || h.dataset.handOf === id) anims.push(h.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, fill: "forwards" }));
+   for (const c of $$("[data-tree-back-copy], [data-tree-back-copy-line]", s.pane)) anims.push(c.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, fill: "forwards" })); // ↩ の写しの札は道に入らないので暗く (シミュの係の気づき 12-11)
++  for (const q of $$("path.a3-back", s.pane)) if (q.dataset.backFrom === id || q.dataset.backTo === id) q.dataset.tfxLit = ""; // 案 3: 乗せた箱の ↩ の弧だけ濃く
+   ch.slice(1).forEach((x, k) => { for (const d of s.edge[x] ?? []) { const q = path(back, d, "tfx-lit", c); q.dataset.tfxTrace = ""; keep(q.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: k * 70, duration: 200, easing: "ease-out", fill: "both" })); } });
+   anims.push(s.box[id]!.el.animate([{ boxShadow: "0 0 0 0 transparent" }, { boxShadow: `0 0 0 2px ${c}, 0 0 ${o.glow}px ${c}` }], { delay: Math.max(0, ch.length - 2) * 70, duration: 200, fill: "forwards" }));
+   // 上に手の並び: 道の手の札を写す (絵は札の img = 棚と同じカレンシーの絵 iconOfKey のまま)
+@@ -144,6 +145,7 @@ export function untrace(): void {
+   const t = traced; traced = null;
+   for (const a of t.anims) a.cancel();
+   t.s.pane.querySelectorAll("[data-tfx-trace]").forEach((q) => q.remove());
++  t.s.pane.querySelectorAll("path.a3-back[data-tfx-lit]").forEach((q) => q.removeAttribute("data-tfx-lit"));
+   t.crumbs?.remove();
+ }
+ 
