@@ -65,6 +65,34 @@ const weightFor = (r, tags) => {
   for (let i = 0; i < r.SpawnWeight_Tags.length; i++) if (tags.has(NEW.tags[r.SpawnWeight_Tags[i]]?.Id)) return r.SpawnWeight_Values[i];
   return 0;
 };
+// ---- 文の言い回し (オーナー 12-11「説明すべて同じにして」): 当たった 1.0 の行の文 (mods100 = build-mods-from-client.mjs を MODS_EXPORT_DIR で回した物) を
+// エミュの形 (値は #、印なし) にして、今の文と言い回しが違う MOD だけ texts に。値の入る所は段の値の「(a-b)」か 1 つの数だけを # にする (秒数などの決まった数はそのまま)
+const MEN = J(DM + "mods100/mods.en.json"), MJA = J(DM + "mods100/mods.ja.json");
+const strip = (x) => (x ?? "").replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1");
+const template = (text, ranges) => {
+  let out = strip(text);
+  for (const [a, b] of ranges) {
+    const tok = a === b ? String(Math.abs(a)) : `(${Math.min(Math.abs(a), Math.abs(b))}-${Math.max(Math.abs(a), Math.abs(b))})`;
+    const alt = a === b ? null : `(${a}-${b})`;
+    if (alt && out.includes(alt)) out = out.replace(alt, "#");
+    else if (out.includes(tok)) out = out.replace(tok, "#");
+    else return null; // 値の所が見つからない (文の作りが違う) → 当てない
+  }
+  return out;
+};
+const texts = {}; // modId → { en?, ja? }
+const textSeen = new Set();
+function wording(id, m, t, c) {
+  if (textSeen.has(id)) return;
+  textSeen.add(id);
+  const v = t.stats.map((s) => c.st.find((x) => x[0] === s)[1]);
+  const en = MEN[c.r.Id]?.text ? template(MEN[c.r.Id].text, v) : null, ja = MJA[c.r.Id]?.text ? template(MJA[c.r.Id].text, v) : null;
+  const e = {};
+  // 数の書き方 (エミュは段で変わらない数を文に書く) と increased / reduced (エミュが符号を返した段) だけの違いは言い回しの違いにしない
+  const norm = (x) => x.replace(/\(-?[\d.]+--?[\d.]+\)|-?[\d.]+|#/g, "#").replace(/\b(increased|reduced)\b/g, "inc").replace(/\b(more|less)\b/g, "more");
+  if (en && m.text && norm(en) !== norm(m.text)) { e.en = en; if (ja && ja !== en) e.ja = ja; } // 日本語の無い文 (クライアントが英語のまま) は ja を入れない = 紙に並べる
+  if (e.en || e.ja) texts[id] = e;
+}
 const tiers = []; // { mod, name, ilvl, from, to, toIlvl?, cid }
 const counts = { value: 0, level: 0, rebuilt: 0, jewel: 0, jewelText: 0, desecrated: 0 };
 const rebuilt = new Map(); // MOD の系統 → 部位 (作り替えで当てなかった物、紙用)
@@ -82,6 +110,7 @@ for (const [cid, b] of data.bases) {
       const cands = (byKey.get(k) ?? []).filter((c) => weightFor(c.r, tags) > 0);
       const vals = (c) => t.stats.map((s) => c.st.find((x) => x[0] === s)[1]);
       const same = (c) => c.r.Level === t.ilvl && (eq(vals(c), t.ranges) || eq(negRev(vals(c)), t.ranges));
+      if (cands.length) wording(id, m, t, cands.find(same) ?? cands.find((x) => x.r.Level === t.ilvl) ?? cands[0]);
       if (cands.some(same)) return;
       if (!cands.length) {
         counts.rebuilt++;
@@ -159,6 +188,8 @@ const out = {
   names: Object.fromEntries(Object.entries(RENAME).map(([to, from]) => [from, to])),
   rebuilt: Object.fromEntries([...rebuilt].map(([k, v]) => [k, [...v].sort()])),
   mods: byMod,
+  texts,
 };
 writeFileSync(OUT, JSON.stringify(out) + "\n");
+console.log(`文の言い回し ${Object.keys(texts).length} MOD (英 ${Object.values(texts).filter((x) => x.en).length}・日 ${Object.values(texts).filter((x) => x.ja).length})`);
 console.log(`${OUT}: MOD ${Object.keys(byMod).length}・段 ${rows} 行`, JSON.stringify(counts), "作り替え (当てない) の系統", rebuilt.size);

@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+/**
+ * check-client-100.mjs — スイッチ client100 (1.0、E-10 の client100 の行) の形の見張り。落ちたら exit 1
+ *
+ * CLIENT100=1 で読み込んで、次を見る (どれも 1.0 の表を作り直した後にも崩れない決まり):
+ *   1. 置き場 (normal・desecrated・essence) の id が全部 MOD を引ける・MOD の段が 1 つ以上・接頭 / 接尾の置き場と MOD の側が同じ
+ *   2. 新しい MOD (db-100.json の db100) は文と段の値の数が合う (# の数 = ranges の数)
+ *   3. 1.0 で足したベース (client-100-bases.json の row があって was の無い物) に、置き場の行・日本語名・数・要求・絵 (public/base-art の webp) がある
+ *   4. 1.0 のカレンシーの絵の鍵 (client-100-art.json) の webp が全部ある
+ *   5. カレンシーの重ね表 (currency-hover-100-ja/en.json) の品に名前 (n) があり、1.0 で増えた品は英日とも載る
+ *   6. スイッチを切った時も 1 の決まりが通る (1.0 の表を足しても 0.4 の形が崩れない)
+ *   node scripts/check-client-100.mjs
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
+const probe = `
+import { bundleEntry } from ${JSON.stringify("file:///" + resolve(ROOT, "scripts/_bundle-ts.mjs").replace(/\\/g, "/"))};
+process.chdir(${JSON.stringify(ROOT.replace(/\\/g, "/"))});
+const { loadPatchSync, baseCatalog } = await bundleEntry("scripts/_audit-poe2db-entry.ts");
+const d = loadPatchSync();
+const bad = [];
+for (const b of d.bases.values()) for (const g of ["normal", "desecrated", "essence"]) {
+  const p = b.pools[g]; if (!p) continue;
+  for (const [side, ids] of [["prefix", p.prefixes], ["suffix", p.suffixes]]) for (const id of ids) {
+    const m = d.mods.get(id);
+    if (!m) { bad.push("置き場の id が MOD を引けない " + b.id + " " + g + " " + id); continue; }
+    if (!m.tiers?.length) bad.push("段の無い MOD " + id);
+    if (m.type && m.type !== side && g !== "desecrated") bad.push("側が違う " + b.id + " " + g + " " + id + " (" + m.type + " を " + side + " に)");
+  }
+}
+const rows = {}; for (const b of d.bases.values()) for (const n of b.bases ?? []) rows[n] = b.id;
+console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).length, rows, bad }));
+`;
+const run = (on) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: ROOT, env: { ...process.env, CLIENT100: on ? "1" : "" }, encoding: "utf8", windowsHide: true, maxBuffer: 64 << 20 }).trim().split("\n").pop());
+const on = run(true), off = run(false);
+const fail = [...on.bad];
+
+const db = J("src/services/htc/db-100.json");
+for (const m of db.mods.filter((x) => x.db100)) for (const t of m.tiers) if ((m.text.match(/#/g) ?? []).length !== t.ranges.length) fail.push(`新しい MOD の文と値の数が合わない ${m.id} ${t.name}`);
+
+const B = J("src/services/htc/client-100-bases.json").bases;
+const art = (key) => existsSync(resolve(ROOT, `public/base-art/${key}.webp`));
+for (const [n, e] of Object.entries(B)) {
+  if (!e.row || e.was) continue;
+  if (!on.rows[n]) fail.push(`新しいベースに置き場の行が無い ${n}`);
+  if (!e.ja) fail.push(`新しいベースに日本語名が無い ${n}`);
+  if (!e.stats) fail.push(`新しいベースに数が無い ${n}`);
+  if (!e.req) fail.push(`新しいベースに要求が無い ${n}`);
+  if (!e.art || !art(e.art)) fail.push(`新しいベースの絵が無い ${n} (${e.art ?? "鍵無し"})`);
+}
+const CUR_ART = J("src/services/htc/client-100-art.json").currency;
+for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 のカレンシーの絵が無い ${n} (${key})`);
+
+const hen = J("src/i18n/currency-hover-100-en.json"), hja = J("src/i18n/currency-hover-100-ja.json");
+// 前からある品は英日それぞれ違う所だけ載る (片方だけで良い)。1.0 で増えた品 (今の辞書に無い) は英日とも名前が要る
+const baseEn = J("src/i18n/currency-hover-en.json");
+for (const k of new Set([...Object.keys(hen), ...Object.keys(hja)])) {
+  if (baseEn[k]) { if (!(hen[k] ?? hja[k]).n) fail.push(`カレンシーの重ね表の品に名前が無い ${k}`); continue; }
+  if (!hen[k]?.n || !hja[k]?.n) fail.push(`1.0 で増えた品が英日で揃わない ${k}`);
+}
+
+if (off.bad.length) fail.push(...off.bad.map((x) => `(切った時) ${x}`));
+
+console.log(`client100: MOD ${off.mods} → ${on.mods}・ベースの札 ${off.cat} → ${on.cat}・新しいベース ${Object.values(B).filter((e) => e.row && !e.was).length}・カレンシーの絵 ${Object.keys(CUR_ART).length}・重ね表 ${Object.keys(hen).length} 品`);
+if (fail.length) { console.log(`落ち ${fail.length}`); for (const f of fail.slice(0, 40)) console.log("  " + f); process.exit(1); }
+console.log("落ち 0");

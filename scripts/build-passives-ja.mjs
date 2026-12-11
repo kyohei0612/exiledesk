@@ -13,8 +13,9 @@ import { createRequire } from "node:module";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
-const dir = readdirSync(resolve(ROOT, "data-cache"))
-  .map((d) => resolve(ROOT, "data-cache", d, "tables"))
+// env DICTS_EXPORT_DIR があればその書き出しを読む (1.0 のクライアントなど、12-11)
+const dir = (process.env.DICTS_EXPORT_DIR ? [resolve(ROOT, process.env.DICTS_EXPORT_DIR, "tables")] : readdirSync(resolve(ROOT, "data-cache"))
+  .map((d) => resolve(ROOT, "data-cache", d, "tables")))
   .find((d) => existsSync(resolve(d, "English/PassiveSkills.json")) && existsSync(resolve(d, "Japanese/PassiveSkills.json")));
 if (!dir) {
   console.error("PassiveSkills が書き出されていない (data-cache/client-export-*/tables/{English,Japanese}/PassiveSkills.json)");
@@ -26,7 +27,8 @@ const out = {};
 en.forEach((r, i) => {
   const e = (r.Name ?? "").trim();
   const j = (ja[i]?.Name ?? "").trim();
-  if (e && j && e !== j && !(e in out)) out[e] = j;
+  // 日本語の側だけ [DNT…] の行がある (1.0、12-11)。採らない
+  if (e && j && e !== j && !j.startsWith("[DNT") && !(e in out)) out[e] = j;
 });
 const sorted = Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
 writeFileSync(resolve(ROOT, "src/i18n/passives-ja-client.json"), JSON.stringify(sorted, null, 0) + "\n");

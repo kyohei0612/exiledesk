@@ -5,58 +5,68 @@
  * 当てるのは「MOD の id・段の名前・レベル・前の値」がみな合う段だけで、値 (と変わった物はレベル) を 1.0 の物にする。
  * ジュエルの文に書き込まれた範囲「(3-7)」も直す。段の名前は 1.0 で綴りが直った物 (表の names) を 1.0 の物に。重み・置き場は触らない
  * (重みは poe2db 待ち、杖・スタッフ・フォーカスの作り替えは表の rebuilt に数えるだけ。紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md)。
+ * 言い回しの変わった MOD (表の texts、弓の追加の投射物など) は文も 1.0 の物に (オーナー 12-11「説明すべて同じにして」)。
  * 合わない段 (前の 1.0 の直し pools-100.ts と重なる段など) は飛ばす。patch.ts の applyExtras の最後で当てる。
  * スイッチ client100 (release-flags) が入っている時だけ。テストは環境変数 CLIENT100=1 の時だけ (golden を 0.4 の値のままにする)
  */
 import type { Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 import { client100On } from "./client-100-on";
 import table from "./client-100.json";
+import dbJson from "./db-100.json";
 
 type Row = [name: string, ilvl: number, from: number[][], to: number[][], toIlvl: number, text: 0 | 1];
 const MODS = (table as unknown as { mods: Record<string, Row[]> }).mods;
-/** 段の名前の綴りの直し (前 → 1.0。Galvanizing → Galvanising ほか) */
-const NAMES = (table as unknown as { names: Record<string, string> }).names;
 
 export { client100On };
 
 const same = (a: readonly (readonly number[])[], b: readonly (readonly number[])[]) => JSON.stringify(a) === JSON.stringify(b);
-const rangeText = ([a, b]: readonly number[]) => (a === b ? `${a}` : `(${a}-${b})`);
-/** 文に書き込まれた範囲を新しい値に (ジュエル) */
-const rewrite = (text: string | null | undefined, from: number[][], to: number[][]): string | null | undefined => {
-  let out = text;
-  from.forEach((r, k) => { out = out?.replace(rangeText(r), rangeText(to[k]!)); });
-  return out;
-};
 
 /** 当てた段の数・当たらなかった段の数 (報告・テスト用。最後に当てた時の物) */
 export const client100Stats = { hit: 0, miss: 0 };
 
-/** MOD の表に 1.0 の値を重ねる (スイッチが切れていれば data のまま) */
+/** poe2db の 1.0 の表 (db-100.json、scripts/build-db-100.mjs)。値・段・置き場・重み・文の正 (オーナー 12-11「dbに全て形合わせてくれ」) */
+type Pool = { prefixes: readonly string[]; suffixes: readonly string[] };
+const DB = dbJson as unknown as { noPage?: string[]; mods: Mod[]; pools: Record<string, Record<string, { add: { prefixes: string[]; suffixes: string[] }; remove: string[] }>> };
+
+/** MOD の表に 1.0 を重ねる (スイッチが切れていれば data のまま) */
 export function applyClient100(data: PatchData): PatchData {
   if (!client100On()) return data;
   client100Stats.hit = 0;
   client100Stats.miss = 0;
   const mods = new Map(data.mods);
+  for (const m of DB.mods) { if (mods.has(m.id)) client100Stats.hit++; mods.set(m.id, m); }
+  // poe2db に頁の無い部位 (キャノン・3 属性の兜 / 手袋 / 靴) は、1.0 の値をクライアントの表で (db-100.json の noPage)
+  const noPage = new Set(DB.noPage ?? []);
+  for (const [id, m] of clientValues100({ ...data, mods })) if (noPage.has(id.split("/")[0])) mods.set(id, m);
+  const bases = new Map(data.bases);
+  const edit = (p: Pool | undefined, x: { add: { prefixes: string[]; suffixes: string[] }; remove: string[] }): Pool => {
+    const drop = new Set(x.remove);
+    const cur = p ?? { prefixes: [], suffixes: [] };
+    return { prefixes: [...new Set([...cur.prefixes.filter((id) => !drop.has(id)), ...x.add.prefixes])], suffixes: [...new Set([...cur.suffixes.filter((id) => !drop.has(id)), ...x.add.suffixes])] };
+  };
+  for (const [cls, groups] of Object.entries(DB.pools)) {
+    const b = bases.get(cls);
+    if (!b) { client100Stats.miss++; continue; }
+    const pools = { ...b.pools } as unknown as Record<string, Pool>;
+    for (const [g, x] of Object.entries(groups)) pools[g] = edit(pools[g], x);
+    bases.set(cls, { ...b, pools: pools as unknown as typeof b.pools });
+  }
+  return { ...data, mods, bases };
+}
+
+/** クライアント 1.0.0.1 の値の表 (client-100.json) を当てた MOD (正は poe2db。画面で使うのは poe2db に頁の無い部位 = db-100.json の noPage だけ、ほかは照らし用) */
+export function clientValues100(data: PatchData): Map<string, Mod> {
+  const out = new Map<string, Mod>();
   for (const [id, rows] of Object.entries(MODS)) {
-    const m = mods.get(id);
-    if (!m) { client100Stats.miss += rows.length; continue; }
+    const m = data.mods.get(id);
+    if (!m) continue;
     let next: Mod = m;
-    for (const [name, ilvl, from, to, toIlvl, text] of rows) {
+    for (const [name, ilvl, from, to, toIlvl] of rows) {
       const i = next.tiers.findIndex((t) => t.name === name && t.ilvl === ilvl && same(t.ranges, from));
-      if (i < 0) { client100Stats.miss++; continue; }
-      client100Stats.hit++;
-      const tiers = next.tiers.map((t, k) => (k === i ? { ...t, ranges: to, ...(toIlvl ? { ilvl: toIlvl } : {}) } : t));
-      // レベルが変わった段があれば段の並び (ilvl の昇順) を保つ
-      if (toIlvl) tiers.sort((a, b) => a.ilvl - b.ilvl);
-      next = { ...next, tiers };
-      if (text) next = { ...next, text: rewrite(next.text, from, to) ?? null, ...(next.textJa ? { textJa: rewrite(next.textJa, from, to)! } : {}) };
+      if (i < 0) continue;
+      next = { ...next, tiers: next.tiers.map((t, k) => (k === i ? { ...t, ranges: to, ...(toIlvl ? { ilvl: toIlvl } : {}) } : t)) };
     }
-    if (next !== m) mods.set(id, next);
+    out.set(id, next);
   }
-  // 段の名前の綴り (値を当てた後。表の段の名前は前の綴りで書いてある)
-  for (const [id, m] of mods) {
-    if (!m.tiers.some((t) => NAMES[t.name])) continue;
-    mods.set(id, { ...m, tiers: m.tiers.map((t) => (NAMES[t.name] ? { ...t, name: NAMES[t.name]! } : t)) });
-  }
-  return { ...data, mods };
+  return out;
 }

@@ -15,6 +15,7 @@ import { RUNES_RAW } from "./stage-runes-data";
 const RUNES = RUNES_RAW as unknown as Record<string, { level?: number }>;
 import stageBases from "./stage-bases.json";
 import stageBases100 from "./stage-bases-100.json";
+import { baseReq100, baseStats100 } from "../htc/client-100-bases";
 import basesPob from "./stage-bases-pob.json";
 import gemsRaw from "../../i18n/gems-client.json";
 import vaal from "../../i18n/vaal-enchants.json";
@@ -55,6 +56,8 @@ const REQ_LEVEL_100: Record<string, number> = {
   "Sanctified Staff": 58, "Execratus Hammer": 57, "Paralysing Staff": 54, "Stratified Targe": 45, "Voltfang Talisman": 45,
 };
 const reqOf = (base: string): BaseReq | null => {
+  const c100 = baseReq100(base); // クライアント 1.0.0.1 (スイッチ client100)
+  if (c100) return c100;
   const r = REQS[base] ?? null;
   const lv = REQ_LEVEL_100[base];
   return lv == null ? r : { ...(r ?? {}), level: lv };
@@ -82,6 +85,8 @@ export function reqOfItem(item: StageItem): BaseReq | null { // E-11c 品の要�
 const STATS_100 = (stageBases100 as unknown as { bases: Record<string, Pick<BaseStats, "aps" | "crit">> }).bases;
 /** ベースの数値 (無ければ null) */
 export const baseStatsOf = (base: string): BaseStats | null => {
+  const c100 = baseStats100(base); // クライアント 1.0.0.1 (スイッチ client100)
+  if (c100) return c100;
   const b = BASES[base], s = STATS_100[base];
   return b ? (s ? { ...b, ...s } : b) : null;
 };

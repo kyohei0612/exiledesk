@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+/**
+ * check-currency-db-100.mjs — カレンシーの説明 (英語) を poe2db 1.0 の品の頁と比べる (スイッチ client100 の紙用)
+ *
+ * オーナー 12-11「dbに全て形合わせてくれ」= 説明の形の正は poe2db、日本語はクライアント (ブラック 269 経由)。
+ * 今の辞書 (currency-hover-en.json) に 1.0 の重ね (currency-hover-100-en.json) を足した物と、poe2db の品の頁 (us) の
+ * スタック・説明・付く MOD の一覧を、言葉の印 ([a|b] → b)・ダッシュ・空白をならして比べる。違いは --out の JSON と標準出力へ。
+ * --fix を付けると、違う品の英語の説明 (e)・スタック (s) を poe2db の文にして currency-hover-100-en.json に書く (日本語は替えない)。
+ *   node scripts/check-currency-db-100.mjs [--dir data-cache/poe2db-currency-2026-12-11/us] [--out <json>] [--fix]
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { argOf } from "./_poe2db-common.mjs";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const DIR = resolve(ROOT, argOf("dir", "data-cache/poe2db-currency-2026-12-11/us"));
+const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
+const OVER = "src/i18n/currency-hover-100-en.json";
+const base = J("src/i18n/currency-hover-en.json"), over = existsSync(resolve(ROOT, OVER)) ? J(OVER) : {};
+const now = { ...base };
+for (const [k, v] of Object.entries(over)) now[k] = { ...(base[k] ?? {}), ...v };
+const byName = new Map(Object.entries(now).map(([k, v]) => [v.n, k]));
+
+const plain = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, "$2").replace(/[—–]/g, "-").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").replace(/\s*%/g, "%").trim().toLowerCase();
+const text = (h) => h.replace(/<br[^>]*>/g, "\n").replace(/<\/div>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;?/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+/** 品の頁 → { s, e[], g[] } (一番上の品の塊だけ) */
+function parse(h) {
+  const at = h.indexOf("Stack Size:");
+  if (at < 0) return null;
+  const end = h.indexOf('class="tab-content"', at);
+  const block = h.slice(at, end > 0 ? Math.min(end, at + 40000) : at + 20000);
+  const lines = text(block).split("\n").map((l) => l.trim()).filter(Boolean);
+  const s = /^Stack Size: (.+)$/.exec(lines[0])?.[1]?.trim();
+  const e = [], g = [];
+  for (const l of lines.slice(1)) {
+    if (/^(Place into|Right click|Shift click|Can be used|Item Level|Requires|Level \d)/i.test(l) && !e.length) continue;
+    if (/^[A-Z][A-Za-z ]{1,24}: /.test(l) && !/^(Requires|Stack Size)/.test(l)) g.push(l);
+    else if (!g.length && e.length < 8) e.push(l);
+    else break;
+  }
+  return { s, e, g };
+}
+const res = { checked: 0, same: 0, noEntry: [], stack: [], desc: [], list: [] };
+const fixes = {};
+for (const f of readdirSync(DIR).filter((x) => x.endsWith(".html"))) {
+  const h = readFileSync(resolve(DIR, f), "utf8");
+  const name = /<title>([^<-]+?) - PoE2DB/.exec(h)?.[1]?.trim() ?? f.replace(/\.html$/, "").replace(/_/g, " ");
+  const d = parse(h);
+  if (!d) continue;
+  const key = byName.get(name);
+  if (!key) { res.noEntry.push(name); continue; }
+  res.checked++;
+  const cur = now[key];
+  let differ = false;
+  if (d.s && cur.s && plain(d.s) !== plain(cur.s)) { res.stack.push(`${name}: 今 ${cur.s} / poe2db ${d.s}`); differ = true; (fixes[key] ??= {}).s = d.s; }
+  const ce = plain((cur.e ?? []).join(" ")), de = plain(d.e.join(" "));
+  // 液体はマップに入れた時の効果の行が poe2db で前に付く = クラフトの文が末尾で同じなら同じ
+  if (de && !de.startsWith(ce) && !ce.startsWith(de) && !de.endsWith(ce)) { res.desc.push(`${name}: 今「${(cur.e ?? []).join(" ").replace(/\[([^\]|]*\|)?([^\]]*)\]/g, "$2")}」 / poe2db「${d.e.join(" ")}」`); differ = true; (fixes[key] ??= {}).e = d.e; }
+  if (d.g.length && cur.g) {
+    const cg = new Set(cur.g.flatMap((x) => x.l.map((l) => plain(`${x.h}: ${l}`))));
+    const miss = d.g.filter((l) => !cg.has(plain(l)));
+    if (miss.length) { res.list.push(`${name}: poe2db にあって今に無い ${miss.length} 行 (例 ${miss[0]})`); differ = true; (fixes[key] ??= {}).g = d.g; }
+  }
+  if (!differ) res.same++;
+}
+console.log(`比べた ${res.checked}・同じ ${res.same}・スタック ${res.stack.length}・説明 ${res.desc.length}・一覧 ${res.list.length}・辞書に無い名前 ${res.noEntry.length}`);
+for (const l of [...res.stack, ...res.desc, ...res.list].slice(0, 30)) console.log("  " + l.slice(0, 260));
+const out = argOf("out", "");
+if (out) writeFileSync(out, JSON.stringify(res, null, 1));
+if (process.argv.includes("--fix")) {
+  // 一覧 (g) は poe2db の行で作り直す。日本語: 見出しは今の辞書の英語 ⇔ 日本語の組から、行はクライアント 1.0 の MOD の文 (英語の形が同じ物) に値を入れる
+  const OVER_JA = "src/i18n/currency-hover-100-ja.json";
+  const baseJa = J("src/i18n/currency-hover-ja.json"), overJa = existsSync(resolve(ROOT, OVER_JA)) ? J(OVER_JA) : {};
+  const nowJa = { ...baseJa }; for (const [k, v] of Object.entries(overJa)) nowJa[k] = { ...(baseJa[k] ?? {}), ...v };
+  const headJa = new Map();
+  for (const [k, v] of Object.entries(now)) { const j = nowJa[k]; if (v.g && j?.g?.length === v.g.length) v.g.forEach((x, i) => headJa.set(x.h, j.g[i].h)); }
+  const DM = "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11/mods100";
+  const MEN = JSON.parse(readFileSync(`${DM}/mods.en.json`, "utf8")), MJA = JSON.parse(readFileSync(`${DM}/mods.ja.json`, "utf8"));
+  const NUM = /\(?-?\d+(?:\.\d+)?(?:[-—]-?\d+(?:\.\d+)?)?\)?/g;
+  const shape = (t) => t.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, "$2").replace(NUM, "#").replace(/\s+/g, " ").trim().toLowerCase();
+  const jaOf = new Map();
+  for (const [id, v] of Object.entries(MEN)) if (v.domain === "item" && v.text && MJA[id]?.text && !v.text.includes("\n") && !jaOf.has(shape(v.text))) jaOf.set(shape(v.text), MJA[id].text);
+  const noJa = [];
+  const lineJa = (en) => {
+    const ja = jaOf.get(shape(en));
+    if (!ja) { noJa.push(en); return en; }
+    const vals = en.match(NUM) ?? [];
+    let i = 0;
+    return ja.replace(NUM, (m) => (i < vals.length ? vals[i++] : m));
+  };
+  for (const [k, v] of Object.entries(fixes)) {
+    const en = { ...v }, ja = {};
+    if (v.g) {
+      const groups = [];
+      for (const l of v.g) {
+        const at = l.indexOf(": "), h = l.slice(0, at), line = l.slice(at + 2).replace(/—/g, "-");
+        const g = groups.find((x) => x.h === h) ?? (groups.push({ h, l: [] }), groups[groups.length - 1]);
+        g.l.push(line);
+      }
+      en.g = groups;
+      ja.g = groups.map((x) => ({ h: headJa.get(x.h) ?? `${x.h}に付く`, l: x.l.map(lineJa) }));
+    }
+    // 重ね表は品ごとに丸ごと置き換える (currency-hover.ts) = 今の品の全部に違う所を重ねて書く
+    over[k] = { ...now[k], ...en };
+    if (ja.g) overJa[k] = { ...(nowJa[k] ?? { n: now[k].n }), ...ja };
+  }
+  writeFileSync(resolve(ROOT, OVER), JSON.stringify(over) + "\n");
+  writeFileSync(resolve(ROOT, OVER_JA), JSON.stringify(overJa) + "\n");
+  console.log(`→ ${OVER}・${OVER_JA} に ${Object.keys(fixes).length} 品 (日本語の無い行 ${noJa.length}: ${noJa.slice(0, 8).join(" / ")})`);
+}

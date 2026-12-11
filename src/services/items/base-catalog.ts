@@ -12,6 +12,7 @@ import { classOfBase } from "../htc/bridge";
 import { baseStatsOf, FLASK_BASES, GEM_BASES } from "../craft-stage/stage-bases";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import removedBases from "./removed-bases.json";
+import { isFresh100 } from "../htc/client-100-bases";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { tr } from "../../i18n/lang";
 
@@ -90,7 +91,7 @@ export function classJa(cls: string, withAttr = true): string {
 const RUNE_MADE = /^(Runeforged|Runemastered|Runefather's) /;
 /** 今のゲームに無いベース (取引所の一覧に無い物、removed-bases.json)。極寒のワンドなど (2026-10-10) */
 const REMOVED = new Set<string>(removedBases.bases);
-export const isRemovedBase = (en: string): boolean => REMOVED.has(en);
+export const isRemovedBase = (en: string): boolean => REMOVED.has(en) && !isFresh100(en); // 1.0 で新しく入る名前 (Falchion など) は外さない
 /**
  * ユニーク専用のベース (白・マジック・レアの品がゲームに無い。E-18d、ベースの選びから外す、スイッチ rareStartBase)。
  * 出どころ = poe2db のベース 1 つずつのページ (中の名前がユニーク用・使うユニークが 1 つだけ・Starlit Ore などからの作り)。オーナー 11-20「ユニークはA」(ブラック 142 経由)
@@ -140,7 +141,7 @@ const shelfCls = (row: string): string => {
 /** 全ベース (extras: フラスコ・スキルジェムも) */
 export function baseCatalog(d: PatchData, extras: boolean): CatalogRow[] { // E-98
   const out: CatalogRow[] = Object.entries(htcBaseInfo()).flatMap(([en, i]): CatalogRow[] => {
-    const row = RUNE_MADE.test(en) || REMOVED.has(en) || isUniqueOnlyBase(en) ? null : classOfBase(d, en);
+    const row = RUNE_MADE.test(en) || isRemovedBase(en) || isUniqueOnlyBase(en) ? null : classOfBase(d, en);
     return row ? [{ en, ja: i.ja, cls: shelfCls(row.id), lvl: i.lvl, implicit: (i.implicits ?? []).map((x) => tr(x.ja, x.en || x.ja)).join(" / "), stats: baseStatLine(en) }] : [];
   });
   if (extras) {

@@ -46,10 +46,10 @@ import { decodeCsd, parseStatDescriptions, renderDescriptor } from "./parse-stat
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
-const EXPORT_DIR = resolve(ROOT, "data-cache/client-export-mods");
-const CSD_PATH = resolve(ROOT, "data-cache/client-export/files/Data@StatDescriptions@stat_descriptions.csd");
-const OUT_EN = resolve(ROOT, "data-cache/mods.en.json");
-const OUT_JA = resolve(ROOT, "data-cache/mods.ja.json");
+const EXPORT_DIR = resolve(ROOT, process.env.MODS_EXPORT_DIR ?? "data-cache/client-export-mods"); // 別の書き出し (1.0 の差の調べなど) は env で
+const CSD_PATH = resolve(ROOT, process.env.MODS_CSD ?? "data-cache/client-export/files/Data@StatDescriptions@stat_descriptions.csd");
+const OUT_EN = resolve(ROOT, process.env.MODS_OUT_EN ?? "data-cache/mods.en.json");
+const OUT_JA = resolve(ROOT, process.env.MODS_OUT_JA ?? "data-cache/mods.ja.json");
 
 const STEAM_CANDIDATES = [
   "C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2",

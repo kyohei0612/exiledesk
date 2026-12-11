@@ -18,7 +18,8 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..");
-export const EXPORT_DIR = resolve(ROOT, "data-cache/client-export");
+// 別の書き出し (1.0 のクライアントの辞書など) は env DICTS_EXPORT_DIR で替える。data-cache/client-export は 9 月の書き出しとして他の台本が読むので上書きしない (12-11)
+export const EXPORT_DIR = resolve(ROOT, process.env.DICTS_EXPORT_DIR ?? "data-cache/client-export");
 export const TRANSLATIONS = ["English", "Japanese"];
 
 /** MOD 文言 (全言語) の原本。pathofexile-dat は "/" を "@" に置換して保存する。 */

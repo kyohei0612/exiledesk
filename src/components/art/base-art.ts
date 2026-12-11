@@ -6,6 +6,7 @@
 import art from "./base-art.json";
 import { runeforgedOf } from "../../services/craft-stage/engine";
 import { assetUrl } from "../../services/assets/asset-packs";
+import { baseArt100 } from "../../services/htc/client-100-bases";
 
 const MAP = art as Record<string, string>;
 /**
@@ -20,6 +21,8 @@ const runeBaseOf = (en: string): string | undefined =>
 const RUNE_HEAD = /^(Runeforged|Runemastered|Runefather's) /;
 /** 絵の鍵: MAP に無いルーンフォージ版は元のベースへ戻す */
 const keyOf = (en: string): string | undefined => {
+  const c100 = baseArt100(en); // クライアント 1.0.0.1 の絵 (スイッチ client100、名前の入れ替わったベース・新しいベース)
+  if (c100) return c100;
   if (MAP[en] || !RUNE_HEAD.test(en)) return MAP[en];
   const plain = en.replace(RUNE_HEAD, "");
   return MAP[plain] ?? MAP[runeBaseOf(en) ?? ""];

@@ -31,6 +31,8 @@
  *   node scripts/build-dicts-from-client.mjs
  *   node scripts/build-dicts-from-client.mjs --steam "C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2"
  *   node scripts/build-dicts-from-client.mjs --patch 0.5.0.1
+ *   DICTS_EXPORT_DIR=<dir> node scripts/build-dicts-from-client.mjs   書き出し先を替える (client-export-config.mjs。1.0 の辞書は
+ *     ExileDesk-outside-keep/datamine-2026-12-11/dicts100、data-cache/client-export は 9 月の書き出しのまま残す。12-11)
  *
  * @date 2026-09-07
  */
@@ -160,7 +162,9 @@ async function exportTables(source) {
   const config = {
     ...source,
     translations: TRANSLATIONS,
-    files: CLIENT_FILES,
+    // 1.0.0.1 のクライアントには pathofexile-dat 15.2 が files の書き出しで必ず読む Art/UIDivinationImages.txt が無く落ちる (12-11)。
+    // 別の書き出し先 (DICTS_EXPORT_DIR) の時は辞書に要る tables だけにする (csd は datamine の scripts/get-csd.mjs で別に取る)
+    files: process.env.DICTS_EXPORT_DIR ? [] : CLIENT_FILES,
     tables: CLIENT_TABLES,
   };
   await writeFile(resolve(EXPORT_DIR, "config.json"), JSON.stringify(config, null, 2) + "\n", "utf8");
@@ -222,9 +226,11 @@ async function main() {
     log(`Words: unique-name Wordlist = ${uniqueWordlist[0]} (matched ${uniqueWordlist[1]} known uniques; tally ${JSON.stringify([...tally])})`);
     for (let i = 0; i < enW.length; i++) {
       if (enW[i].Wordlist !== uniqueWordlist[0]) continue;
-      const en = normText(enW[i].Text);
+      // 英語の画面の名前は Text2 (Text は古い名前・中の名前のまま残る行がある: Kingsguard → The Biting Gale など 1.0 で 81 行、12-11)。
+      // Text で引くと古い英語名に新しい日本語名が付いてしまうので Text2 で引く。[DNT] / [UNUSED] は採らない
+      const en = normText(enW[i].Text2) || normText(enW[i].Text);
       const ja = normText(jaW[i].Text2);
-      if (!en || !ja || en === ja) continue;
+      if (!en || !ja || en === ja || en.startsWith("[") || ja.startsWith("[")) continue;
       names[en] = ja;
     }
     log(`Words: ${Object.keys(names).length} translated unique names`);
@@ -240,7 +246,8 @@ async function main() {
   for (let i = 0; i < enF.length; i++) {
     const en = normFlavour(enF[i].Text);
     const ja = normFlavour(jaF[i].Text);
-    if (!en || !ja || en === ja) continue;
+    // 1.0 の日本語の表には訳の無い行が「WIP」で入っている (246 行、12-11)。前の訳を WIP で消さない
+    if (!en || !ja || en === ja || ja === "WIP" || /^(WIP|Coming soon)$/i.test(en)) continue;
     flavour[en] = ja;
   }
   log(`FlavourText: ${enF.length} rows -> ${Object.keys(flavour).length} translated`);

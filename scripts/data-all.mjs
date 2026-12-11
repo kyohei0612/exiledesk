@@ -68,6 +68,12 @@ const STEPS = [
   // クライアント 1.0.0.1 の差 (スイッチ client100、E-10 の 1.0 の行)。poe2db に合わせる直しの後のデータと比べるので fixes の後。1.0 の書き出しは ExileDesk の外 (引数で替える)
   { g: "client100", name: "1.0 の MOD の値・段のレベル (client-100.json)", cmd: n("build-client-100.mjs"), needs: ["client-export-mods", "client-export"] },
   { g: "client100", name: "1.0 のカレンシーの説明文の重ね (currency-hover-100-ja/en.json)", cmd: n("build-client-100-hover.mjs"), needs: ["client-export-currency-hover"] },
+  { g: "client100", name: "1.0 の装備のベースの差 (client-100-bases.json)", cmd: n("build-client-100-bases.mjs"), needs: ["client-export-baseinfo"] },
+  { g: "client100", name: "1.0 のベースとカレンシーの絵 (public/base-art・client-100-art.json)", cmd: n("build-client-100-art.mjs"), needs: [] },
+  // 12-11 夜おそく: 形・数・重みの正は poe2db (1.0)、クライアントは日本語だけ (オーナー「dbに全て形合わせてくれ」)。クライアントの表の後に poe2db で合わせる
+  { g: "client100", name: "1.0 の MOD・エッセンス・重み (poe2db、db-100.json)", cmd: n("build-db-100.mjs", "--cache", "data-cache/poe2db-pages-us-2026-12-11", "--prev", "data-cache/poe2db-pages-us-2026-12-09"), needs: [] },
+  { g: "client100", name: "1.0 のベースを poe2db に合わせる (client-100-bases.json の dbCheck)", cmd: n("build-db-100-bases.mjs"), needs: [] },
+  { g: "client100", name: "1.0 のカレンシーの説明を poe2db に合わせる (currency-hover-100-ja/en.json)", cmd: n("check-currency-db-100.mjs", "--fix"), needs: [] },
   { g: "trade", name: "トレードに並ぶベース (tradeable-bases.json、照らすだけ = E-01)", cmd: n("build-tradeable-bases.mjs"), needs: ["trade2-items.json"], net: true },
   { g: "trade", name: "トレードの stat の対応 (取りに行く)", cmd: n("build-trade2-stat-mapping.mjs"), needs: [], net: true },
   { g: "trade", name: "トレードの stat の文", cmd: n("build-trade2-stat-text.mjs"), needs: ["trade2-stats.json"] },

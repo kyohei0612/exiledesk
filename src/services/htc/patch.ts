@@ -30,6 +30,7 @@ import { withBloodMods } from "../craft-stage/blood-mods";
 import { applyPoe2dbValueFixes } from "./poe2db-value-fixes";
 import { applyPoe2dbImplicitFixes, implicitStatOrder } from "./poe2db-implicit-fixes";
 import { applyImplicits100, implicitStats100 } from "./implicits-100";
+import { applyBases100, implicitStatsBases100 } from "./client-100-bases";
 import { applySoulMods100 } from "./soul-mods-100";
 import { applyClient100 } from "./client-100";
 import runeWeights from "./rune-weights.json"; // E-03 公開値の無い重みは CoE (ルーンの特殊 MOD)
@@ -180,6 +181,8 @@ export function filledStatsOf(modId: string, tierIndex: number): { stats: string
  */
 type ImplicitStat = { stats: Array<[string, number, number]>; tags: string[] };
 export const implicitStatsOf = (base: string): ImplicitStat[] => {
+  const c100 = implicitStatsBases100(base); // クライアント 1.0.0.1 (スイッチ client100、client-100-bases.ts)
+  if (c100) return c100;
   const s100 = implicitStats100(base); // 1.0.0 で暗黙が替わったベース (implicits-100.ts、E-15 の 1.0 の行)
   if (s100) return s100;
   const raw = (implicitStats as unknown as Record<string, ImplicitStat[]>)[base] ?? [];
@@ -268,6 +271,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // 暗黙は poe2db に合わせる (ベルトのチャームスロット・同じ名前の別物など、poe2db-implicit-fixes.ts、2026-10-20 J5a)
   // その後に 1.0.0 の暗黙 (クロスボウ・メイス・矢筒・ベルト、implicits-100.ts、E-15 の 1.0 の行)
   baseInfo = applyImplicits100(applyPoe2dbImplicitFixes({ ...(extra.baseInfo ?? {}), ...(jewels?.baseInfo ?? {}) }));
+  // クライアント 1.0.0.1 のベース (名前・レベル・暗黙・元から持つスキル・新しいベース、スイッチ client100。client-100-bases.ts)
+  baseInfo = applyBases100(bases, baseInfo);
   jewelEmotions = jewels?.emotions ?? {};
   jewelEmotionNames = jewels?.emotionNames ?? {};
   extras = {
