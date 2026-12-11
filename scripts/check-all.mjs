@@ -55,7 +55,7 @@ const req = createRequire(import.meta.url);
 const { tree, env } = req(path.join(REPO, "scripts", "index-mirror.cjs")).mirrorIndex(gitDir, tmpIdx, { tag: "head", repo: REPO });
 const run = (s) => path.join(tree, s);
 // git の外の入力 (取ってきた写し) は main の作業場の物へ繋ぐ (読むだけ)
-for (const d of ["data-cache/poe2db-pages", "data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
+for (const d of ["data-cache/poe2db-pages", "data-cache/poe2db-pages-us-2026-12-11", "data-cache/poe2db-currency-2026-12-11", "data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
   const to = path.join(tree, d), from = path.join(REPO, d);
   if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(fs.realpathSync(from), to, "junction"); }
 }
@@ -90,6 +90,17 @@ const CHECKS = [
   // 外の正解の照らしで、写しが古い間は答えが動かないため (表 ⓪ 7、ブラック 269 の決め「取り直しと月 1」= 既知の赤の札の代わり、12-11)
   ["audit-poe2db-tags --check (E-01)", [run("scripts/audit-poe2db-tags.mjs"), "--check"], 180, false, { entries: [], outside: ["data-cache/poe2db-pages"], notice: true }],
   ["audit-poe2db-mods --check (E-01)", [run("scripts/audit-poe2db-mods.mjs"), "--check"], 180, false, { entries: [], outside: ["data-cache/poe2db-pages"], notice: true }],
+  // 1.0 (スイッチ client100) の見張り 4 本 (ジン部長 12-11、587e4897d。オーナー 12-11「その次見張りの適応かな」)。どれも読む物が変わった時と 30 日ごとだけ (AU-11)。
+  // check-poe2db-100 は 2 分かかるので取り込み全部 (craft-stage まで 208 ファイル) でなく、MOD のデータ・言葉・台本と 1.0 の写し (git の外) だけを引き金にする
+  ["check-client-100 (1.0 の形)", [run("scripts/check-client-100.mjs")], 300, false,
+    { entries: ["scripts/_audit-poe2db-entry.ts"], also: /^(scripts\/(check-client-100\.mjs|_bundle-ts\.mjs)$|src\/services\/htc\/(client|db)-100[^/]*\.json$|src\/services\/craft-stage\/marks-db-100\.json$|src\/components\/art\/base-art\.json$|src\/i18n\/currency-hover-(100-)?(ja|en)\.json$|public\/base-art\/)/ }],
+  ["check-poe2db-100 (1.0 の MOD と poe2db 1.0)", [run("scripts/check-poe2db-100.mjs")], 600, false,
+    { entries: [], also: /^(scripts\/(check-poe2db-100\.|audit-poe2db-mods\.mjs$|_audit-poe2db-entry\.ts$|_poe2db-common\.mjs$|_htc-base-tags\.mjs$|_bundle-ts\.mjs$)|src\/(vendor\/poe2htc|services\/htc|services\/mods)\/|src\/i18n\/(mod-text-ja(-htc)?|mods-bundle)\.json$|src\/web\/release-flags[^/]*\.ts$)/, outside: ["data-cache/poe2db-pages-us-2026-12-11"] }],
+  // 次の 2 本は poe2db 1.0 と違う段・品が 1 つでもあれば落ちる (6e335fe3c、ジン部長)
+  ["check-client-vs-db-100 (1.0 の値の差)", [run("scripts/check-client-vs-db-100.mjs")], 120, false,
+    { entries: [], also: /^(scripts\/(check-client-vs-db-100\.mjs|_poe2db-common\.mjs)|src\/services\/htc\/(client|db)-100\.json)$/ }],
+  ["check-currency-db-100 (1.0 のカレンシーの説明)", [run("scripts/check-currency-db-100.mjs")], 120, false,
+    { entries: [], also: /^(scripts\/(check-currency-db-100\.mjs|_poe2db-common\.mjs)|src\/i18n\/currency-hover-(100-)?en\.json)$/, outside: ["data-cache/poe2db-currency-2026-12-11/us"] }],
   ["check-data-fixes", [run("scripts/check-data-fixes.mjs")], 120],
   ["check-base-shelves", [run("scripts/check-base-shelves.mjs")], 120],
   // 12-10 B11 (呼ばれない見張りをつなぐ): 開き方の一致 (sim-rules-recipe E19、10 秒ほど)・生の色の数 (shared-ui の lint:hex、控えより増えたら赤)
