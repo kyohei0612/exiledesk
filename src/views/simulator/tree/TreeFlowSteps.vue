@@ -31,7 +31,7 @@ const why = (n: 1 | 2 | 3 | 4): string | undefined =>
     <template v-for="st in STEPS" :key="st.n">
       <span v-if="st.n > 1" class="opacity-40" aria-hidden="true">→</span>
       <button type="button" :data-tree-flow-step="st.n" class="g-tab !min-h-[30px] !px-3 !text-[13px] disabled:![filter:grayscale(0.8)] disabled:!opacity-70 vo:!px-1.5 vo:!text-[12px]" :class="current === st.n ? 'on' : ''" :disabled="!reached[st.n]" :title="why(st.n)" :aria-current="current === st.n ? 'step' : undefined" @click="emit('go', st.n)">
-        {{ st.n }} {{ tr(st.ja, st.en) }}
+        <b data-flow-n class="font-[inherit]">{{ st.n }}</b> {{ tr(st.ja, st.en) }}
         <span v-if="st.n === 1 && !noBase" class="ml-1 text-[11px] opacity-70 vo:hidden">{{ tr(jaTypeName(t.doc.value.base), t.doc.value.base) }}</span>
         <span v-if="st.n === 2" class="ml-1 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.goals.value.length }}</span>
       </button>

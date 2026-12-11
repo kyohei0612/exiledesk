@@ -12,6 +12,7 @@ import "../../../styles/forge-tools.css";
 import "../../../styles/forge-more.css";
 import "./sim-forge.css";
 import "./sim-runbar.css"; // (S-94k3 ④) 帯の頭の段の並べ直し (0.1.846 で本番入り。スイッチ runBarB の分かれ道は 12-04 に片付けた、G-56)
+import "../../../styles/tree-forge-b.css"; // (U-86b 案 B 炉の計器盤、スイッチ treeLookB) 上の帯と木の外の枠。根の印 data-tree-look-b の下だけ
 
 /** シミュの木の画面で鍛冶場の火を出すか (デイリーの挑戦の中の木には付けない) */
 export const simForgeHere = computed(() => !dailyPage.value);
