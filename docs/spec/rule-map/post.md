@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 58 (印 57・口 1・表 0)。印のある行 57・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 59 (印 58・口 1・表 0)。印のある行 58・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -54,7 +54,8 @@
 | P-74 | 印 | scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:me・server/live/src/post/react.ts:visibleRows・server/live/src/post/react.ts:postComment・server/live/src/post/react.ts:parent |
 | P-75 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:delBtn・scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:commentAct ほか 10 |
 | P-76 | 印 | scripts/_blog-ugc-react.js:(頭)・server/live/src/gates.ts:LIMITS・server/live/src/gates.ts:ROUTES・server/live/src/index.ts:(頭)・server/live/src/post/react.ts:(頭) ほか 4 |
-| P-77 | 印 | scripts/build-blog-pages.mjs:shareBar・server/web/blog-u-react.js:shareBar・server/web/blog-u.js:L |
+| P-77 | 印 | scripts/build-blog-pages.mjs:shareBar・scripts/check-post-plus.mjs:(頭)・server/web/blog-u-react.js:shareBar・server/web/blog-u.js:L・src/views/post/PostSubmitDialog.vue:xUrl |
+| P-77b | 印 | scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:posts・src/views/post/PostSubmitDialog.vue:xUrl・src/views/post/PostSubmitDialog.vue:<template> |
 | P-78 | 印 | server/live/src/gates.ts:ROUTES・server/live/src/post/routes.ts:REACT_PATHS・server/live/src/post/routes.ts:react・server/live/src/post/views.ts:(頭)・server/live/src/types.ts:Env ほか 2 |
 | P-79 | 印 | scripts/admin/comments.mjs:dropReactions・server/live/src/index.ts:scheduled・server/live/src/post/react.ts:dropReactions・server/live/src/post/views.ts:(頭)・server/web/blog-u-react.js:reactBlock |
 | P-79b | 印 | server/live/src/gates.ts:ROUTES・server/live/src/index.ts:(頭)・server/live/src/post/notice.ts:(頭)・server/live/src/post/routes.ts:REACT_PATHS・src/views/post/post-api.ts:PostNotice ほか 4 |
@@ -74,9 +75,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 50
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 49
 
-P-01・P-02・P-03・P-04・P-05・P-06・P-07・P-08・P-09・P-09b・P-24・P-25・P-26・P-27・P-22・P-23・P-30・P-31・P-32・P-33・P-34・P-35・P-35b・P-36・P-42・P-50・P-51・P-52・P-60・P-70・P-71・P-72・P-73・P-74・P-75・P-76・P-77・P-78・P-79・P-79b・P-100・P-101・P-103・P-104・P-105・P-90・P-91・P-98・P-94・P-95
+P-01・P-02・P-03・P-04・P-05・P-06・P-07・P-08・P-09・P-09b・P-24・P-25・P-26・P-27・P-22・P-23・P-30・P-31・P-32・P-33・P-34・P-35・P-35b・P-36・P-42・P-50・P-51・P-52・P-60・P-70・P-71・P-72・P-73・P-74・P-75・P-76・P-78・P-79・P-79b・P-100・P-101・P-103・P-104・P-105・P-90・P-91・P-98・P-94・P-95
 
 ## コードだけ (紙に無い行の名前)
 

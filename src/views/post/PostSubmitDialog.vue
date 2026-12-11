@@ -45,6 +45,8 @@ async function go(): Promise<void> {
   } finally { busy.value = false; }
 }
 const url = (): string => readUrl({ url: d.url.value || `/blog/u/${d.id.value}/` });
+/** P-77b: X の投稿の窓。形は P-77 のシェアの帯の X と同じ (text = 題、url = 読むページ) */
+const xUrl = (): string => `https://x.com/intent/post?text=${encodeURIComponent(d.title.value.trim())}&url=${encodeURIComponent(url())}`;
 async function copy(): Promise<void> {
   try { await navigator.clipboard.writeText(url()); copied.value = true; } catch { /* 写せない時は欄から手で */ }
 }
@@ -93,6 +95,8 @@ async function copy(): Promise<void> {
           <button type="button" class="g-btn sm" data-post-copy @click="copy">{{ copied ? tr("写した", "Copied") : tr("写す", "Copy") }}</button>
         </div>
         <div class="flex justify-end gap-2">
+          <!-- P-77b: 公開した時だけ (確認待ちは出さない) -->
+          <a v-if="flag('postShareX') && done.status === 'published'" :href="xUrl()" target="_blank" rel="noopener" class="g-btn sm" data-post-share-x>{{ tr("X にポスト", "Post on X") }}</a>
           <a :href="url()" target="_blank" rel="noopener" class="g-btn sm">{{ tr("読む", "Read") }}</a>
           <button type="button" class="g-btn sm" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
         </div>
