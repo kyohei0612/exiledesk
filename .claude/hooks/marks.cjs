@@ -129,11 +129,8 @@ function d1Block(cmd, cwd) {
     const sqls = [], files = [];
     for (const m of s.matchAll(/--command["'`]?(?:=|\s*,\s*|\s+)(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|`([^`]*)`|([^\s"'`]+))/g)) sqls.push(m[1] ?? m[2] ?? m[3] ?? m[4]);
     for (const m of s.matchAll(/--file["'`]?(?:=|\s*,\s*|\s+)("[^"]+"|'[^']+'|[^\s"',]+)/g)) files.push(winPath(m[1]));
-    for (const f of files) {
-      let t = null;
-      try { t = fs.readFileSync(path.resolve(cwd || process.cwd(), f), "utf8"); } catch {}
-      if (t === null || !readOnlySql(t)) found.push(`d1 execute --file ${f}`);
-    }
+    // --file は中身を問わず書きに数える (G-38b・_marks.mjs の isRemoteWrite と同じ。同じコマンドで先に書いた .sql は見張りの時に読めない)
+    for (const f of files) found.push(`d1 execute --file ${f}`);
     if (!sqls.length && !files.length) found.push("d1 execute --remote (SQL が読めない)");
     for (const q of sqls) if (!readOnlySql(q.replace(/\\"/g, '"'))) found.push(`d1 execute --command「${q.slice(0, 40)}」`);
   }

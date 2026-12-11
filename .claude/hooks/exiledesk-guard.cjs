@@ -244,7 +244,7 @@ process.stdin.on("end", () => {
   if (plan) {
     const p = String(plan);
     if (!/progress[\\/]/.test(p) || !/-run\.log/.test(p))
-      block("立てる頼みの文に進み具合の決まりが要る (G-45): 「進み具合は <共有メモ>\\progress\\<名前>.md の一番上の 今・詰まり・更新 を段ごとに書き換え、回す時は progress\\<名前>-run.log に区切りごとに 1 行足し、Monitor で見る (grep --line-buffered -E \"済み|中止|エラー|止ま|詰ま\")」を足してもう一度");
+      block("立てる頼みの文に進み具合の決まりが要る (G-45): 「進み具合は <共有メモ>\\progress\\<名前>.md の一番上の 今・詰まり・更新 を段ごとに書き換え、回す時は progress\\<名前>-run.log に区切りごとに 1 行足し、Monitor で node scripts/watch-run-log.mjs progress\\<名前>-run.log を通して見る」を足してもう一度");
     // Y-117 出しの頼みの記録の名前 (12-08 オーナー「おｋ」。release888-run.log で管理画面の出しの帯が止まって見えた)
     const rn = require(path.join(__dirname, "release-names.cjs")).releaseNamesBlock(p);
     if (rn) block(rn);
@@ -260,7 +260,7 @@ process.stdin.on("end", () => {
     // 12-10 棚卸し: 止めた 252 回の多くは短い裏の回し (git・build など)。止めるのは長く回る台本だけ (LONG_RUN)、ほかは知らせ
     const LONG_RUN = /\b(vitest|playwright)\b|\b(pnpm|npm)(\s+-\S+)*\s+(run\s+)?test\b|tree-checks|check-all|audit-run|pre-deploy-guard|visual-guard|recipe-guards|tree-open-speed|tree-drift-guard|sweep|crawl|bisect|sim-watch/;
     if (ti.run_in_background && !/-run\.log/.test(cmd) && !/\b(vite|dev:web|preview:prod|serve)\b|\b(pnpm|npm)(\s+-\S+)*\s+(run\s+)?preview\b/.test(cmd))
-      (LONG_RUN.test(cmd) ? block : (w) => notes.push(w))("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を見張る (grep で済み・中止・エラー・止ま・詰まの行だけ通す、G-45 ②)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
+      (LONG_RUN.test(cmd) ? block : (w) => notes.push(w))("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を node scripts/watch-run-log.mjs で見張る (済み・中止・エラー・止ま・詰まの行だけ、G-45 ②⑤)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
     // 作業場 ExileDesk-preview* での checkout / reset は出す・見張りの段取りなので通す
     const inPreview = /git\s+-C\s+["']?[^"'\s]*ExileDesk-preview/i.test(cmd);
 

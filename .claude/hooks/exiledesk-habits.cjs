@@ -58,7 +58,7 @@ process.stdin.on("end", () => {
     const prompt = String(input.prompt || "");
     // 部長の報告・自動チェックの番は、頭に system-reminder などが付くので文の中のどこかで見る (11-07 オーナーの番だけに出す)
     const ownerTurn = !/<cross-session-message|<side-sessions-event|<task-notification|【自動チェック|Another Claude session sent a message/.test(prompt);
-    // 11-29 オーナー「限界きたら教えてくらいでええよな」: SPARE (10 万) は紙だけ (送らない・聞かない)、知らせ・「たてて」は LONG (15 万 = 限界) の時だけ
+    // 11-29 オーナー「限界きたら教えてくらいでええよな」: SPARE (6 万) は紙だけ (送らない・聞かない)。12-03 から交代しない
     // 12-03 オーナー「こっからなおしにかんしては　一気通貫でやるから途中で交代はない」→「切って」: 10 万 (LONG) での交代・「たてて」の差し込みは出さない。
     // 会話は自動の要約で続くので、工程の最後まで走る。6 万 (SPARE) の控えの紙 (要約で忘れた時の助け) だけ残す
     if (n >= SPARE && firstTime(sid, SPARE))
@@ -82,10 +82,10 @@ process.stdin.on("end", () => {
       const key = (a) => a.map((s) => s.replace(/\s*\(\d+ 万\)$/, "")).join("・");
       // 12-03 交代なし (上の LONG の所と同じ): 【控え】の「たてて」は出さない
       st.longs = key(longs);
-      // 終わり (G-37 ①、オーナー 11-16「てか終わりにするんでしょ上限の奴」): 上限を超えた・交代した前の物はアーカイブする
+      // 終わり (G-37 ①、オーナー 11-16「てか終わりにするんでしょ上限の奴」): 交代した前の物 (題に「(前」) はアーカイブする
       const ends = endedSessions(tp, desk);
       if (ends.length && key(ends) !== st.ends)
-        process.stdout.write(`【終わり】会話が ${man(LONG)} を超えた / 交代した前のセッション: ${ends.join("・")}。引き継ぎが済んでいればアーカイブする (係は独立が前提 = G-26b (h) なので一緒には消えない。サーバー係は 1440 が止まるので見てから)。まだ引き継いでいなければ引き継がせてから (G-37 ①)。\n`);
+        process.stdout.write(`【終わり】交代した前のセッション (題に「(前」): ${ends.join("・")}。引き継ぎが済んでいればアーカイブする (係は独立が前提 = G-26b (h) なので一緒には消えない。サーバー係は 1440 が止まるので見てから)。まだ引き継いでいなければ引き継がせてから (G-37 ①)。\n`);
       st.ends = key(ends);
       // 片付け (G-26b (g)、オーナー 11-29「セッションルールせいりして　アーカイブされない」): 止まったままの係・前のブラックを毎番出す (0 になるまで)
       const idle = stoppedSessions(sid, desk);
@@ -108,7 +108,10 @@ process.stdin.on("end", () => {
   // 1. スクリーンショットの消し忘れ (このセッションの置き場だけ。G-36)
   // worktree のセッションは置き場の名前が PROJ--claude-worktrees-<名前> になる
   const projs = (() => { try { return fs.readdirSync(path.join(os.tmpdir(), "claude")).filter((d) => d.startsWith(PROJ)); } catch { return [PROJ]; } })();
+  // 12 月から置き場は Temp/claude/s/<12 桁>/scratchpad (名前にセッション id が無い)。会話の記録の頭の "scratchpadDirectory" で引く (G-36)
+  const sp = (() => { const m = String(readHead(tp, 200000) || "").match(/"scratchpadDirectory":"((?:[^"\\]|\\.)+)"/); try { return m ? JSON.parse(`"${m[1]}"`) : null; } catch { return null; } })();
   const dirs = [
+    ...(sp ? [sp] : []),
     ...projs.flatMap((p) => [path.join(os.tmpdir(), "claude", p, sid, "scratchpad"), path.join(os.tmpdir(), "claude", p, sid, "images")]),
     path.join(os.homedir(), ".claude", "projects", PROJ, sid, "tool-results"),
   ];
@@ -291,7 +294,7 @@ function longSessions(self, desk) {
   }
   return out;
 }
-// アーカイブしていない ExileDesk のセッション (worktree も) で、LONG 件を超えた物か題に「(前」がある物 (G-37 ①)。時間では絞らない (止まった物ほど古い)
+// アーカイブしていない ExileDesk のセッション (worktree も) で、題に「(前」がある物だけ (G-37 ①、12-10 D)。時間では絞らない (止まった物ほど古い)
 function endedSessions(self, desk) {
   const root = path.join(os.homedir(), ".claude", "projects");
   const out = [];
@@ -304,8 +307,8 @@ function endedSessions(self, desk) {
       if (path.resolve(p) === path.resolve(self) || !fs.existsSync(p)) continue;
       const before = /[(（]前/.test(info.title);
       const n = ctxTokens(p);
-      // 限界を超えても控えがまだ無い物は【控え】の方に出す (11-29)。【終わり】は交代した前の物と控えの立った物だけ
-      if (before || (n >= LONG && handedOver(info, desk))) out.push(`${info.title || cli.slice(0, 8)} (${man(n)})`);
+      // 【終わり】は交代した前の物 (題に「(前」) だけ。限界を超えただけの物はどの一覧にも出さない (G-37 ①、12-10 D)
+      if (before) out.push(`${info.title || cli.slice(0, 8)} (${man(n)})`);
     }
   }
   return out;
