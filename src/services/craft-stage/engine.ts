@@ -49,6 +49,8 @@ export { DEF } from "./defence";
 
 // 置き場・重み・段
 export { loadHtcPatch, htcBaseInfo } from "../htc/patch";
+// 創生の樹の MOD・出る部位とベース (E-18a)
+export { isGenesisTreeMod, genesisCategory, genesisBaseOk } from "../htc/genesis-pools";
 export { candidates } from "./stage-core";
 export { modTierWeight, CRAFTED_SOURCES, familiesOf } from "../../vendor/poe2htc/engine/pool";
 export { CURRENCY_FLOOR } from "../../vendor/poe2htc/engine/types";
