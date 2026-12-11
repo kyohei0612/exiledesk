@@ -19,7 +19,8 @@ export type VgType =
   | 8 // 押せる大きさ (スマホの場面だけ)
   | 9 // 数字が変わっても幅が同じ
   | 10 // JS のエラー 0 (場面ごと、開いてから測り終わるまで)
-  | 11; // 出てはいけない物の数が許し以下 (場面の下ごしらえが済んだ所で数える)
+  | 11 // 出てはいけない物の数が許し以下 (場面の下ごしらえが済んだ所で数える)
+  | 12; // 主な部品 (parts) が見えていて (幅・背 0 でない) 窓の左右の外へ tol px より出ない (12-11、本番 0.1.903 のシミュのベース選び)
 
 export interface VgScene {
   owner: VgOwner;
@@ -27,7 +28,7 @@ export interface VgScene {
   /** 開く道 (台本が ?rec=1 を足す)。{today} = 見本の daily.json の今日のお題の id、{yesterday} = 見本の daily.json の昨日 (締めた日)、{tree} = 見本の木 (オーナーの 12-03 のデイリーの木 r/s0hIXAlm、今日のお題と同じ品) の共有の中身 */
   url: string;
   /** 下ごしらえの名前 (台本の中の手順) */
-  prep: "simTree" | "dailyTree" | "simTreeHint" | "plain" | "emuCraft" | "emuRoutes" | "emuUse" | "emuModList" | "emuPhoneHold" | "emuPhonePin" | "simHand" | "simGoalMods" | "simTier";
+  prep: "simTree" | "dailyTree" | "simTreeHint" | "plain" | "emuCraft" | "emuRoutes" | "emuUse" | "emuModList" | "emuPhoneHold" | "emuPhonePin" | "simHand" | "simGoalMods" | "simTier" | "simOpen" | "simReport";
   /** 測る印 (今ある data-*) の置き場 */
   at: { file: string; has: string };
   /** 開いた後に待つ中身の印 (通信の後に出る物。plain の場面だけ) */
@@ -40,6 +41,8 @@ export interface VgScene {
 
 /** 測る幅 (日本語)。最初の 1 週は PC の 2 つ */
 export const VG_WIDTHS: ReadonlyArray<readonly [number, number]> = [[1920, 1080], [1280, 720]];
+/** シミュの 4 段の幅 (12-11)。スマホ横 844 は木を作らない (SimTreePage の viewPhone = 見るだけの形) ので、844 はベース選び (U) だけ */
+const SIM_STEP_W = [[1280, 720], [1440, 900]] as const;
 
 export const VG_SCENES = {
   A: { owner: "simulator", ja: "シミュの木 (見本の木、100 人回しの前・中・後)", url: "/web.html#recipe={tree}", prep: "simTree", at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-head" } },
@@ -65,6 +68,12 @@ export const VG_SCENES = {
   S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
   // 人が書く記事のページ (post.md P-02・P-91、12-05 デザイン部長): 操作の画面なので広告の枠を置かない。名前が無い端末では名前の窓、ある端末では自分の記事の一覧
   T: { owner: "design", ja: "人が書く記事のページ ?page=post (名前の窓か自分の記事の一覧)", url: "/web.html?page=post", prep: "plain", wait: "[data-post-nick], [data-post-list]", at: { file: "src/views/post/PostList.vue", has: "data-post-list" } },
+  // シミュの 4 段 (12-11 デザイン部長、ブラック 269)。本番 0.1.903 で木の板を広く (treeRoom) の縦の flex がベース選び (?page=sim-base) にも掛かり、タブと一覧が窓の右の外へ出たのを
+  // 場面が無く × 0 で通した。watch は付けない (崩れの元 src/styles/tree-forge-b.css はシミュの画面のファイルの外 = 付けると飛んでいた)
+  U: { owner: "simulator", ja: "シミュのベース選び ?page=sim-base (白紙の完成形の設定 1)", url: "/web.html?page=sim-base", prep: "plain", wait: "[data-rec=tree-goal] [data-tree-base-pick]", widths: [...SIM_STEP_W, [844, 390, true]], at: { file: "src/views/simulator/tree/TreeBasePick.vue", has: "data-tree-base-pick" } },
+  V: { owner: "simulator", ja: "シミュの完成の MOD (見本の木で流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: "data-tree-goal-steps" } },
+  W: { owner: "simulator", ja: "シミュのツリー (見本の木を開いただけ、回さない)", url: "/web.html#recipe={tree}", prep: "simOpen", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-room" } },
+  X: { owner: "simulator", ja: "シミュの結果 (見本の木を 100 人回した後のまとめ)", url: "/web.html#recipe={tree}", prep: "simReport", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/TreeRunReport.vue", has: "data-tree-run-report" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;
 
@@ -88,6 +97,8 @@ export interface VgRule {
   pin?: boolean;
   /** 型 ⑦: 窓を開くボタン (木の場面は 100 人回しの後に押せるまで待って押す) */
   open?: string;
+  /** 型 ⑫: 主な部品の印 (1 つずつ。見えている物が 1 つも無い・窓の左右の外へ出た物があれば ×) */
+  parts?: readonly string[];
   /** 型 ⑨: 測る間 (ms、既定 4500) */
   ms?: number;
 }
@@ -136,5 +147,10 @@ export const VG_RULES = {
   simSpill: { type: 4, ja: "A 完成形の札 (11-17 の札の右欠け)・Q・R・S の中の見える物が根の左右から出ない・頁の横のはみ出し 0", scenes: ["A", "Q", "R", "S"], sel: "[data-tree-goal], [data-rec=tree-hand], [data-rec=tree-goal], [data-tree-run-report], [data-tree-tier-bulk]", inner: true, tol: 1 },
   // tol 2 px: R の「×」のボタン 6 個が縦に 2 px 越える (両幅とも同じ、字の上下の余白と読んでいる = シミュ部長の残り)
   simClip: { type: 5, ja: "同じ根の中のボタンの中身が枠の内側を 2 px より越えない (「…」で切る作りは除く)", scenes: ["A", "Q", "R", "S"], sel: ":is([data-tree-goal], [data-rec=tree-hand], [data-rec=tree-goal], [data-tree-run-report], [data-tree-tier-bulk]) :is(button, a.g-btn, [role=tab])", px: true, tol: 2 },
-  simNoErr: { type: 10, ja: "シミュの場面 (A は回しまで・Q・R・S) で JS のエラー 0", scenes: ["A", "Q", "R", "S"], sel: "", tol: 0 },
+  simNoErr: { type: 10, ja: "シミュの場面 (A は回しまで・Q・R・S・U〜X) で JS のエラー 0", scenes: ["A", "Q", "R", "S", "U", "V", "W", "X"], sel: "", tol: 0 },
+  // 型 ⑫ (12-11): 主な部品が見えていて窓の左右の外へ出ない。0.1.903 のベース選びはタブ (data-mode-tabs)・流れの帯・一覧が窓の右の外 (1440 で x 1426〜)、頁の横のはみ出し (④) は 0 だった
+  simBaseIn: { type: 12, ja: "U のベース選びのタブの帯・流れの帯・上の行・ベースの一覧が見えていて窓の左右の外へ出ない", scenes: ["U"], sel: "", parts: ["[data-mode-tabs]", "[data-tree-goal-steps]", "[data-tree-base-pick]", "[data-rec=tree-goal] [data-base-group-head]"], tol: 1 },
+  simModsIn: { type: 12, ja: "V の完成の MOD のタブの帯・流れの帯・頁が見えていて窓の左右の外へ出ない", scenes: ["V"], sel: "", parts: ["[data-mode-tabs]", "[data-tree-goal-steps]", "[data-rec=tree-goal]"], tol: 1 },
+  simTreeIn: { type: 12, ja: "W のツリーの上の帯・タブ・左の区画・木の板が見えていて窓の左右の外へ出ない", scenes: ["W"], sel: "", parts: ["[data-tree-head]", "[data-tree-tabs]", "[data-tree-main]", "[data-tree-row]"], tol: 1 },
+  simReportIn: { type: 12, ja: "X の結果のまとめ・上の帯・タブが見えていて窓の左右の外へ出ない", scenes: ["X"], sel: "", parts: ["[data-tree-run-report]", "[data-tree-head]", "[data-tree-tabs]"], tol: 1 },
 } as const satisfies Record<string, VgRule>;

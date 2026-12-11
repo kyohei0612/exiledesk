@@ -179,6 +179,14 @@ const prepDaily = async (scene) => {
   await settle();
   return (await passCheck()) ? null : "100 人回すが押せない";
 };
+/** 下ごしらえ: シミュの木を開くだけ (simOpen = W) / 最終チェックを通して 100 人回し、結果のまとめが出るまで (simReport = X)。U-87 の 12-11 の場面 */
+const prepSimStep = async (s) => {
+  const why = await prepSim(s.prep === "simOpen", s);
+  if (why || s.prep === "simOpen") return why;
+  const h = await runPhases([]);
+  if (h.err) return h.err;
+  return (await c.until(`(() => { ${VIS} return [...document.querySelectorAll("[data-tree-run-report]")].some(vis); })()`, 15000)) ? null : "結果のまとめが出ない";
+};
 /** 下ごしらえ: 操作の画面 (D〜G)。plain = 開いた面の印を待つだけ、emuCraft = ベース選びの「金の指輪ですぐ試す」でクラフト台へ、emuRoutes = その後に棚の「スパムシミュレーター」 */
 const prepEmu = async (s) => {
   const mark = `(() => { ${VIS} return [...document.querySelectorAll("[${s.at.has}]")].some(vis); })()`;
@@ -260,10 +268,11 @@ for (const [w, h, mobile] of ALL_W) {
     const e0 = c.errors.length;
     await open(s);
     const simWin = s.prep in SIM_WIN_PREPS; // シミュの窓 = 木を開いて押して窓を出すだけ (回さない)
-    const emu = ["plain", "emuCraft", "emuRoutes", ...EMU_PREPS].includes(s.prep) || simWin;
+    const simStep = s.prep === "simOpen" || s.prep === "simReport"; // シミュの木を開くだけ / 回して結果を出す (場面 W・X、測りはエミュと同じ下ごしらえの直後)
+    const emu = ["plain", "emuCraft", "emuRoutes", ...EMU_PREPS].includes(s.prep) || simWin || simStep;
     // 2 段目のエミュの下ごしらえ (本物のマウス・打つ間の型 ②) は visual-guard-emu.mjs
     let still2 = null;
-    const why = EMU_PREPS.includes(s.prep) ? await prepEmu2(s, rules.filter(([, r]) => r.type === 2 && r.scenes.includes(id)), { c, sleep, settle, toCraft: () => prepEmu({ ...s, prep: "emuCraft", wait: undefined, at: { file: s.at.file, has: "data-stage-root" } }) }).then((x) => { still2 = x.still ?? null; return x.why; }) : simWin ? await prepSimWin(s, { c, sleep, settle, prepSim: () => prepSim(false, s) }) : emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);
+    const why = EMU_PREPS.includes(s.prep) ? await prepEmu2(s, rules.filter(([, r]) => r.type === 2 && r.scenes.includes(id)), { c, sleep, settle, toCraft: () => prepEmu({ ...s, prep: "emuCraft", wait: undefined, at: { file: s.at.file, has: "data-stage-root" } }) }).then((x) => { still2 = x.still ?? null; return x.why; }) : simWin ? await prepSimWin(s, { c, sleep, settle, prepSim: () => prepSim(false, s) }) : simStep ? await prepSimStep(s) : emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);
     if (why) { got[id] = { err: why, still: still2 ?? undefined }; log(`${w} ${id} 止まり: ${why} / ${String(await c.ev(WHY).catch(() => "")).slice(0, 400)}`); await c.shot(`${SNAP}/${id}-${w}-stop.png`); done(); continue; }
     await c.shot(`${SNAP}/${id}-${w}-pre.png`);
     // 型 ⑪ は下ごしらえが済んだ所 (木は回す前) で数える

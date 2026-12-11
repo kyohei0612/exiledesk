@@ -49,7 +49,12 @@ const dialogBox = (r) => r.pin ? pinTop(r) : `(() => { ${VIS} ${NAME} const a = 
   return { box: [Math.round(q.x), Math.round(q.y), Math.round(q.width), Math.round(q.height)], out: Math.round(out), btn: bs.length, notTop, cut, outBox }; })()`;
 
 /** 下ごしらえの直後に測る型か (⑨ は時間を取るので別に数える) */
-export const atPrep = (r, sceneCount) => r.type === 10 || r.type === 4 || r.type === 5 || r.type === 8 || r.type === 9 || (r.type === 1 && sceneCount === 1);
+/** 型 ⑫: 主な部品 (parts の印ごと) が見えていて (幅・背 0 でない) 窓の左右の外へ tol px より出ない。12-11 本番 0.1.903 のシミュのベース選び (タブと一覧が右の外) は絵の比べも ④ も素通りした */
+const partsIn = (r) => `(() => { ${VIS} const W = innerWidth, bad = [];
+  for (const s of ${Q(r.parts ?? [])}) { const es = [...document.querySelectorAll(s)].filter(vis); if (!es.length) { bad.push(s + " 見えない"); continue; }
+    for (const e of es) { const q = e.getBoundingClientRect(); const o = Math.max(-q.left, q.right - W); if (o > ${Number(r.tol)}) { bad.push(s + " 外 " + Math.round(o) + "px (" + Math.round(q.left) + ".." + Math.round(q.right) + " / 窓 " + W + ")"); break; } } }
+  return { parts: ${(r.parts ?? []).length}, n: bad.length, who: bad.slice(0, 6) }; })()`;
+export const atPrep = (r, sceneCount) => r.type === 10 || r.type === 4 || r.type === 5 || r.type === 8 || r.type === 9 || r.type === 12 || (r.type === 1 && sceneCount === 1);
 
 /** 測る式 (c.ev に渡す)。無い型は null */
 export function measureExpr(r) {
@@ -59,6 +64,7 @@ export function measureExpr(r) {
   if (r.type === 1) return rows(r);
   if (r.type === 9) return widthWatch(r);
   if (r.type === 7) return dialogBox(r);
+  if (r.type === 12) return partsIn(r);
   return null;
 }
 
@@ -72,6 +78,7 @@ export function judge(r, g) {
   if (r.type === 5) return { ok: g.all > 0 && g.n <= (r.px ? 0 : r.tol), val: `枠を越えた ${g.n} / ${g.all} (${g.who.join(",") || (g.first ? "例 " + g.first : "")})` };
   if (r.type === 8) return { ok: g.all > 0 && g.n === 0, val: `${r.tol} px 未満 ${g.n} / ${g.all} (${g.who.join(",")})` };
   if (r.type === 1) return g.n ? { ok: g.d <= r.tol && g.over === 0 && g.cut === 0, val: `行 ${g.n}・高さの差 ${g.d} px (最小 ${g.hmin})・行のはみ出し ${g.over}・欄の切れ ${g.cut}` } : { ok: false, val: "行が無い" };
+  if (r.type === 12) return { ok: g.parts > 0 && g.n === 0, val: `窓の外・見えない部品 ${g.n} / ${g.parts}${g.n ? ` (${g.who.join(",")})` : ""}` };
   if (r.type === 9) return g.none ? { ok: false, val: "数が無い" } : { ok: g.ticks >= 3 && g.dw <= r.tol && g.mv <= r.tol, val: `幅の揺れ ${g.dw} px (幅 ${g.w}・${g.ticks} 通り・最後 ${g.last})・横の組のずれ ${g.mv} px` };
   if (r.type === 7) {
     if (g.none) return { ok: false, val: `${r.sel} が出ない` };
